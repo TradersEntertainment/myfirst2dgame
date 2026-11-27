@@ -45,10 +45,12 @@ dark · Lale's right questioned **once**, without a word (P-3) · no act holds t
 widower, widower whose evening is appetite, a fear; Act II: dementia, a wrong, anger; Act III: an unnamed child, love
 unsaid).
 
-**At six households** (CONTENT_BUDGET.md): the board loses rows 6-Hilmi and 1-Saniye; shivers become **5** (act III
-has no reunion shiver: the act's shiver moves to **the girl seen from the belfry**, which then gets the hush — P-12b);
-costs **7** kinds (fails N-1's ≥ 8) unless the clock-change night's hidden kindness is counted: **this is the honest
-price of six** and is said to the director in the budget.
+**At six households** (CONTENT_BUDGET.md): the board loses rows 6-Hilmi and 1-Saniye. Act III then has no reunion that
+can carry its shiver, so the shiver moves to **the girl seen from the belfry at 05:17 on 31 Oct**, which gets the hush
+(P-12d): the count stays **6**. Costs fall to **7** kinds over seven households (fails N-1's ≥ 8) and reach 8 only if
+the clock-change night's hidden kindness (the 51 cards) is counted as a cost; the "cannot be cured" household (Fatma)
+is gone and only İsmail's refusal and the dark households hold the bar's refusal line. **This is the honest price of
+six** and is said to the director in `CONTENT_BUDGET.md`.
 
 ---
 
