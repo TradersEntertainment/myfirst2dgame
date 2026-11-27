@@ -208,7 +208,7 @@ automatic captures in section 15 replace this test.
 
 ## 13. Automatic capture switches (new diagnostics feature)
 
-Commit `763e3e4`, files `Shell/SunturnDirector.h/.cpp`, about 70 added lines (half of them comments).
+Commit `24c4f5a`, files `Shell/SunturnDirector.h/.cpp`, about 70 added lines (half of them comments).
 
 - `-SunturnShot=<seconds>`: parsed in `BeginPlay` next to `-SunturnHour` with
   `FParse::Value(FCommandLine::Get(), TEXT("SunturnShot="), FString&)` and our locale-proof
@@ -259,10 +259,10 @@ Engine APIs the new code touches (for the stub generator):
   `DefaultPlayerInputClass=/Script/EnhancedInput.EnhancedPlayerInput`,
   `DefaultInputComponentClass=/Script/EnhancedInput.EnhancedInputComponent`, `ConsoleKeys=Tilde`)
   and one blank line. Our comments and both `DebugExecBindings` sections are intact. I committed the
-  editor's version (commit `19a142f`) with one adjustment: the editor's explicit
+  editor's version (commit `2d01917`) with one adjustment: the editor's explicit
   `DefaultPlayerInputClass` line comes after our commented-out fallback, so uncommenting the fallback
   would have been overridden; the fallback note now tells the owner to edit those two lines instead.
-- **Derle.bat**: the `findstr` in `:failure` now also matches `/c:"Live Coding"` (commit `13d740a`).
+- **Derle.bat**: the `findstr` in `:failure` now also matches `/c:"Live Coding"` (commit `75b04d6`).
   Still pure ASCII with CRLF.
 
 ## 15. Auto capture
@@ -371,8 +371,8 @@ compiling), so it was not repeated.
 ## 16. State left behind (round 2)
 
 - Unreal Editor **closed** (no Unreal process running).
-- Tree clean except git-ignored folders. Commits of this round: `763e3e4` (auto capture), `13d740a`
-  (Derle.bat), `19a142f` (DefaultInput.ini), `e646b40` (AndroidFileServer off), and the evidence
+- Tree clean except git-ignored folders. Commits of this round: `24c4f5a` (auto capture), `75b04d6`
+  (Derle.bat), `2d01917` (DefaultInput.ini), `e646b40` (AndroidFileServer off), and the evidence
   commit containing this section.
 - Engine-side leftovers outside the repo: `Saved/Crashes/UECC-Windows-9E60DE194DC3328B0919729573F1041A_0000/`
   (git-ignored), screenshots `Saved/Screenshots/WindowsEditor/ScreenShot00000-00003.png`.
