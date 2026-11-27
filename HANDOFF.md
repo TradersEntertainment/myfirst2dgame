@@ -42,7 +42,8 @@ verified here with Blender renders.
 - The repository is cloned with GitHub Desktop to **`C:\Sunturn`** (project: `C:\Sunturn\Sunturn`).
   The owner's Desktop / Documents live inside OneDrive with Turkish letters in the path — never
   put the project there.
-- GPU / RAM / free disk: **still unknown — ask.** It decides the default quality (Lumen on/off).
+- GPU: **RTX 3090** (the probe runs at about 135 fps at Epic quality with software Lumen). RAM and free
+  disk were never asked; nothing has needed them yet.
 - **Remote Control works, with one detour.** The owner runs `claude remote-control` in a console
   in `C:\Sunturn` (answers: enable = y, spawn mode = 1 same-dir) and leaves the window open.
   `list_computer_folders` stays empty (the folder cannot be attached to the cloud session), but
@@ -82,18 +83,32 @@ The biggest open risk is readability by day; the first thing to build is the **r
   (run with `UnrealEditor.exe Sunturn.uproject -game -windowed -ResX=1920 -ResY=1080 -unattended ...`).
 - The PC helper session (`create_session` on the bridge environment, see §2) runs in permission mode Auto; it
   is briefed in English, commits and pushes to the session branch, and cannot press keys.
+  **Auto mode is something only the owner can give, on the PC**: `create_session` with `permission_mode: auto`
+  is refused while this (parent) session is in default mode, and a default-mode helper stalls at its first
+  permission prompt when the owner is away. So keep **one** helper session alive and reuse it with
+  `send_message` (the one from 2026-11-27 is `session_01KvFQytNkJcHtABVGxQo5dK`, title "PC derleme mühendisi");
+  open a new one only when the owner is at the PC to switch it to Auto.
 - **The Linux gate lags behind the PC after every helper round**: when the helper changes shell or setup code
   against the real headers, `native/mock_compile.sh` and `pipeline/tests/test_setup.py` fail here until the
   facts files, the stub generator and the fake `unreal` module are taught the same facts. Run that catch-up
   after each round (one agent), with the helper's REPORT.md as evidence.
 - Hardware ray tracing is pinned off (one start-up GPU hang with it on).
+- **Round 3 is caught up on the Linux side** (report: `docs/handoff/reports/gate3__catch-up-round3.md`): facts,
+  stubs and the fake `unreal` module know the run-time font recipe and the instanced-mesh material flags; the
+  gate is green again. Two changes made here are **waiting for a real build (PC round 4)**: the dial's phase
+  names in Turkish (`SunturnProbeSky.cpp` / `SunturnProbeUi.cpp`) and the setup package's flag roll-back and
+  `instancing_done` state mark (`sunturn_setup/importer.py`, `runner.py`).
 
 **Tools the owner connected today.**
 - **Tripo** (AI 3D models; annual plan, about 25,000 credits a month): the subscription credits work only
   through Tripo Studio and its **MCP server**, which is installed in Claude Code *on the owner's PC*
   (`claude mcp add ... tripo https://msapi.tripo3d.ai/mcp`, authorised). So model generation runs through a PC
   helper session. A REST key for `api.tripo3d.ai` is also stored as a network secret here, but that wallet has
-  **0 credits**. Nothing has been generated yet; the plan is a style test on 4-5 real assets before any production use.
+  **0 credits**. A **style test** (six assets, hard budget 1,500 credits) was handed to the PC helper on the
+  evening of 2026-11-27: results land in `pipeline/_explore/tripo_test/` (GLB files, previews, `manifest.json`,
+  `REPORT.md`). **If that folder is missing, the test did not run.** No production asset may come from Tripo
+  before the director has rendered the test set next to our own style-B assets and written the verdict into
+  `docs/STYLE_DECISION.md`. Prompts sent to Tripo never contain the game's, the owner's or the characters' names.
 - **ElevenLabs**: still broken — the secret is stored under the header `Authorization`; it must be `xi-api-key`.
 
 **Scheduled reminders no longer work.** After the trust elevation needed for the PC helper
@@ -115,20 +130,23 @@ into the same workflow as the critical path.
 | Unreal API reference | every engine API the shell may use, labelled VERIFIED / KNOWN / UNSURE | `docs/UE_API_FACTS.md`, `docs/ue_api_facts.json` |
 | Art style | technique chosen with export proof | `docs/STYLE_DECISION.md`, `previews/_explore/` |
 | Core architecture | module map, data formats, all headers, foundations (math, JSON, curves, strings, rng), native Makefile, lint, sample chapters | `docs/CORE_ARCHITECTURE.md`; `make -C native test-all` → 6 configurations, 54 tests |
-| **Mock-compile harness** (new) | stub headers generated from the facts JSON, UHT-ish lint, name-collision check, mutation self-test | `bash native/mock_compile.sh` → 15 files × 4 runs PASS; `--selftest` → 13 / 13 caught |
+| **Mock-compile harness** (new) | stub headers generated from the facts JSON, UHT-ish lint, name-collision check, mutation self-test | `bash native/mock_compile.sh` → 15 files × 4 runs PASS; `--selftest` → 17 / 17 caught (re-run after PC round 3) |
 | **Unreal shell probe** (step 1 done) | scaffold + ~5,500 lines in `Source/Sunturn/Shell/`, verified by mock compile, three adversarial reviews (compile / runtime / editor-setup), a fix pass and an independent release gate: 21 findings, 0 blockers, all majors fixed, verdict "ship" | `docs/SHELL_PROBE_STATUS.md`, `docs/handoff/reports/verify__*.md` |
-| **Editor setup script** (step 1 done) | `Sunturn/Content/Python/` + strict fake `unreal` module; reviewed and fixed (resumable imports, probe sounds first, intermediate manifests, no progress dialog) | `/opt/sunturn/venv/bin/python pipeline/tests/test_setup.py` → 47 tests OK |
-| **Owner's guide** | `docs/KURULUM.md` (Turkish first) + `Sunturn/Derle.bat` (build helper with log capture), written and then walked through by a "beginner" reviewer | the guide itself; the .bat has never run on Windows |
+| **Editor setup script** (step 1 done) | `Sunturn/Content/Python/` + strict fake `unreal` module; reviewed and fixed (resumable imports, probe sounds first, intermediate manifests, no progress dialog) | `/opt/sunturn/venv/bin/python pipeline/tests/test_setup.py` → 70 tests OK |
+| **Owner's guide** | `docs/KURULUM.md` (Turkish first) + `Sunturn/Derle.bat` (build helper with log capture), written and then walked through by a "beginner" reviewer | the guide itself; `Derle.bat` has run on the owner's PC (finds the engine on D: through the launcher's list) |
 
-### Verified only on the owner's PC (in progress)
-- **First real build** with UE 5.8.4 + MSVC: a helper session on the PC is building, fixing what
-  the real compiler rejects, launching the editor and checking the automatic import. Its report
-  and logs land in `docs/handoff/pc_runs/2026-11-27/` (REPORT.md). **If that folder is missing or
-  has no REPORT.md, the run did not finish: start again from §2.**
-- Still owed after a successful build: the owner presses Play, then F9 in daylight and at night
-  (before walking), and sends / the helper collects the two screenshots,
-  `Saved/SunturnDiagnostics.txt` and `Saved/Logs/SunturnSetup.log`. Compare with
-  `previews/assets/cal/cal_scene_expected.jpg` (positions and sizes of board, axes, cubes only).
+### Verified on the owner's PC (real engine, real compiler)
+- **The shell probe builds and runs** with UE 5.8.4 + MSVC 14.44: first build 0 errors; the automatic
+  import brought in 3 meshes and 239 sounds with 0 errors; three unattended capture rounds at five hours of
+  the day. Round 3 shows crisp TTF fonts, coloured stand-ins, the RGB axes, the checkered cubes and the mood
+  changing with the hour. Evidence: `docs/handoff/pc_runs/2026-11-27/` (REPORT.md §1-16 and "Round 3").
+- **Never exercised on the PC:** Play-in-Editor key handling (every capture ran with `-game`), the F-keys
+  pressed by a human, a packaged build, anything with sound (nobody has listened).
+- **Open after round 3** (details in the report): one start-up GPU hang in 15 runs (cause unknown;
+  `-unattended` keeps it from blocking on a dialog); stars are not drawn (nothing reads `StarVisibility`);
+  the emissive square barely blooms at night; the z = 40 calibration cube is hidden behind the board in the
+  reference layout itself; the dial's phase names are still English in the build the PC has (a Turkish-first
+  change was made on the Linux side afterwards and **has not been compiled by the real engine yet**).
 
 ### Interrupted in the first session (partial work is on disk, untouched since)
 - **Core M1** (data loading, expressions, rules, puzzle evaluators, validator) and **M2** (sky,

@@ -5,7 +5,6 @@
 #include "CoreMinimal.h"
 #include "UObject/Object.h"
 
-enum EObjectFlags : int32;
 class UPackageMap;
 class FLinkerInstancingContext;
 
@@ -16,8 +15,10 @@ enum ELoadFlags
 	LOAD_Quiet = 0x00002000,
 };
 
+// Facts: NewObject (VERIFIED in its three-argument form: NewObject<UFont>(this, NAME_None, RF_Transient)
+// compiled with UE 5.8.4). Not a catch-all: exactly (Outer, Name, Flags); EObjectFlags is in ObjectMacros.h.
 template <class T>
-T* NewObject(UObject* Outer, FName Name = NAME_None, EObjectFlags Flags = stub_def<EObjectFlags>())
+T* NewObject(UObject* Outer, FName Name = NAME_None, EObjectFlags Flags = RF_NoFlags)
 {
 	static_assert(std::is_base_of_v<UObject, T>, "NewObject<T>: T must be a UObject class");
 	(void)Outer;

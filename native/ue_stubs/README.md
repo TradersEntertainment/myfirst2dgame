@@ -17,7 +17,7 @@ a `double` to `float` implicitly, or shadows an engine member, the run fails.
 native/mock_compile.sh                      # all shell .cpp files, both compilers, both modes, then the lint
 native/mock_compile.sh SunturnHUD.cpp       # only some files (bare names or paths)
 native/mock_compile.sh --no-lint            # compiles only
-native/mock_compile.sh --selftest           # mutation self-test (14 injected errors must all be caught)
+native/mock_compile.sh --selftest           # mutation self-test (every injected error must be caught)
 python3 native/ue_stubs/uht_lint.py         # the lint alone
 python3 native/ue_stubs/uht_lint.py --refresh-names   # re-download the inherited-name lists (network)
 ```
@@ -46,9 +46,10 @@ Exit status is non-zero on any compile failure or lint ERROR. A full run takes a
   class-type arguments (an `FString` without `*`).
 - **fallback** (clang++, wide; only files that contain `requires`): compiled with `-DSTUB_FALLBACK_BRANCHES`,
   which hides the engine API the shell reaches only behind a C++20 `requires` check (`REQUIRES_GUARDED` in
-  `gen_stubs.py`: the Slate `FCanvasTextItem` overload, `FApp::GetGraphicsRHI`, `APlayerController::PlayerInput`).
-  All three exist on UE 5.8.4, so the normal runs take the "available" branch like the real build; this run
-  compiles the fallback branch (TECH_SPEC 9.6: both branches must compile).
+  `gen_stubs.py`: `FApp::GetGraphicsRHI`, `APlayerController::PlayerInput`; the Slate `FCanvasTextItem` overload left
+  the list in Round 3, when `SunturnHUD.cpp` dropped its `requires` check). Both exist on UE 5.8.4, so the normal runs
+  take the "available" branch like the real build; this run compiles the fallback branch (TECH_SPEC 9.6: both
+  branches must compile).
 - **format**: `TCHAR` is `char` so `UE_LOG` / `FString::Printf` can carry `__attribute__((format(printf)))`:
   `%s` with an `FString`, `%d` with `int64` / `size_t` / `double`, and missing arguments fail. (Unreal validates
   format strings at compile time in recent versions.) `int64` is `long long` as on Windows: use `%lld`.
@@ -99,11 +100,23 @@ and casting what it uses:
   `Fonts/CompositeFont.h` (SlateCore: `FCompositeFont`, `FStandaloneCompositeFont : FCompositeFont, FGCObject`,
   `EFontHinting`, `EFontLoadingPolicy` with only the enumerators the shell uses), the composite-font
   `FSlateFontInfo` constructor, `FFontOutlineSettings`, `FChar` (through `CoreMinimal.h`, as in the engine),
-  `IFileManager::Copy` with `COPY_OK` / `FILEREAD_None` / `FILEWRITE_None`. `FGCObject` is a member-less helper
-  base. The three `requires` checks of the shell now take the same "available" branch as on 5.8.4, so the branch
-  the engine compiles is the one the mock compile checks.
+  `IFileManager::Copy` with `COPY_OK` / `FILEREAD_None` / `FILEWRITE_None`. The `requires` checks of the shell
+  take the same "available" branch as on 5.8.4, so the branch the engine compiles is the one the mock compile checks.
+- Round 3 of the PC run (`[real build 2026-11-27, round 3]`, REPORT.md R3.1-R3.8) added, exactly as quoted: the
+  run-time font path (`UFont::GetMutableInternalCompositeFont()`, `EFontCacheType::Runtime` in `Engine/Font.h`, the
+  `FCompositeFont` file constructor, `FSlateFontInfo(const UObject*, const float, const FName& = NAME_None,
+  const FFontOutlineSettings& = FFontOutlineSettings())`), `RF_Transient` / `RF_NoFlags` (handwritten in
+  `UObject/ObjectMacros.h`; `NewObject` takes exactly `(Outer, Name, Flags)`, flags cannot be OR-ed here), the
+  `virtual` `CreateDynamicMaterialInstance(..., SourceMaterial = NULL, ...)`, `SetVectorParameterValue(FName,
+  FLinearColor)` by value and `UMeshComponent::GetNumMaterials()`.
+- `FGCObject` (facts entry, KNOWN, **internal only**) lives in `UObject/GCObject.h` (CoreUObject) and is abstract
+  with its two pure virtuals (`AddReferencedObjects(FReferenceCollector&)`, `GetReferencerName() const`), as in
+  UE 5.x; `FStandaloneCompositeFont` overrides both. Deriving from it without them fails to compile.
 - `MakeShared<T>(Args...)` is not a catch-all: like the engine's it is unconstrained, and its body performs
   `new T(std::forward<Args>(Args)...)`, so wrong arguments are a hard error (with the usual conversion warnings).
+  `NewObject<T>` likewise has exactly the three recorded parameters. Self-test cases `newobject-wrong-arguments`,
+  `newobject-too-many-arguments` and `font-object-constructor-wrong-type` prove that a wrong argument list to the
+  calls the shell makes is caught (the shell no longer calls `MakeShared` since Round 3).
   `TSharedPtr<T>` converts from `TSharedRef<U>` only when `U*` converts to `T*`. `ESPMode` is not modelled.
 - `FPaths::Combine` accepts one or more arguments that an `FString` can be built from (the engine's is a
   variadic template). Range-for over an `FString` yields `TCHAR`; the iterators are opaque (`*`, `++`, `!=` only),

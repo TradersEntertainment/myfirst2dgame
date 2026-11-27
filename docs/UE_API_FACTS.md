@@ -5,7 +5,7 @@ setup script (`Sunturn/Content/Python/`) may use (TECH_SPEC §9.1). The machine-
 `docs/ue_api_facts.json`; the mock-compile stub headers are generated from it, so **a member that is not
 in the JSON does not exist** as far as the shell is concerned.
 
-Unreal cannot run on the development machine. On **2026-11-27** the shell was compiled for the first time against a real engine (UE 5.8.4, MSVC 14.44, on the owner's PC): it built with 0 errors, and the facts that build settled are recorded in §2b and marked `[real build 2026-11-27]` in the JSON. Everything not marked that way is still from the documentation or from memory.
+Unreal cannot run on the development machine. On **2026-11-27** the shell was compiled for the first time against a real engine (UE 5.8.4, MSVC 14.44, on the owner's PC): it built with 0 errors, and the facts that build settled are recorded in §2b and marked `[real build 2026-11-27]` in the JSON. Everything not marked that way is still from the documentation or from memory. The PC helper's **Round 3** (same day: run-time UFont text, instanced-mesh usage on imported material instances, tinted stand-ins, ray tracing pinned off) is folded in as §2c and marked `[real build 2026-11-27, round 3]`.
 
 ## 0. How this was produced and what the labels mean
 
@@ -68,8 +68,10 @@ Counts (from `ue_api_facts.json`): see §11. Target engine per TECH_SPEC: **UE 5
 | Asset registry | `AssetData.object_path` removed (5.1); `asset_class` (Name) deprecated → `asset_class_path` (TopLevelAssetPath). | Build paths as `f"{package_name}.{asset_name}"`; class from `asset_class_path.asset_name` with fallback to `asset_class`. |
 | Materials (Python) | `recompile_material` returns error strings in 5.8 (None before). `set_material_usage` deprecated in 5.8 (`set_base_material_usage`). | Handle both. |
 | Fonts | `FSlateFontInfo::Size` became `float` (was int32) in 5.1. | Pass an int literal or float, never take its address as `int32*`. |
-| Fonts (5.6) | **Real header, 5.8.4:** every string/name constructor of `FSlateFontInfo` (`FString`, `FName`, `ANSICHAR*`, `WIDECHAR*`) is `UE_DEPRECATED(5.6, "Use constructor with FCompositeFont instead.")` (`SlateFontInfo.h:245-276`); the first build warned C4996. | Build a file font with `FSlateFontInfo(MakeShared<FStandaloneCompositeFont>(NAME_None, Path, EFontHinting::Default, EFontLoadingPolicy::LazyLoad), Size)` — and see the next row. |
-| Canvas text (5.8) | **From the 5.8.4 source:** `FCanvasTextItem` with an `FSlateFontInfo` whose `FontObject` is null (any font made from a file) **never draws** (`HasValidText()` is `Font != nullptr`, `CanvasItem.cpp:951-953`). | Draw TTF text through a `UFont*` (TTF imported as a UFont asset by the editor script), or an `FSlateFontInfo` whose `FontObject` is that UFont. |
+| Fonts (5.6) | **Real header, 5.8.4:** every string/name constructor of `FSlateFontInfo` (`FString`, `FName`, `ANSICHAR*`, `WIDECHAR*`) is `UE_DEPRECATED(5.6, "Use constructor with FCompositeFont instead.")` (`SlateFontInfo.h:245-276`); the first build warned C4996. | Do not use them. For a TTF file use the run-time UFont of the next row. |
+| Canvas text (5.8) | **From the 5.8.4 source:** `FCanvasTextItem` with an `FSlateFontInfo` whose `FontObject` is null (any font made from a file, e.g. the composite-font constructor) **never draws** (`HasValidText()` is `Font != nullptr`, `CanvasItem.cpp:951-953`). | **Run-time UFont (Round 3, compiled and drawn on 5.8.4):** `NewObject<UFont>(this, NAME_None, RF_Transient)`, `FontCacheType = EFontCacheType::Runtime`, `GetMutableInternalCompositeFont() = FCompositeFont(NAME_None, Path, EFontHinting::Default, EFontLoadingPolicy::LazyLoad)`, keep it in a `UPROPERTY`, draw with `FCanvasTextItem(Pos, Text, FSlateFontInfo(Font, Points), Color)`. No font asset needed (§5.5). |
+| Ray tracing (5.8.4) | `r.RayTracing` defaults to 0 on Windows (`DeferredShadingRenderer.cpp:278-279`); `r.Lumen.HardwareRayTracing` defaults to 1 "when available" (`LumenHardwareRayTracingCommon.cpp:17-18`), so an F9 value of 1 does not mean hardware RT is active. | Both pinned to False in `DefaultEngine.ini` (Round 3); F9 lists both. |
+| Material usage (5.8) | Imported glTF material instances lack the instanced-static-mesh usage; `UMaterialInstance::SetMaterialUsage` auto-fixes only in the editor outside Play, so `-game` and cooked builds draw the Default Material. Instances can override usage flags themselves (`base_property_overrides`). | Editor setup ORs bit 7 (`MATUSAGE_InstancedStaticMeshes`) into `override_usage_flags` and `usage_flags`, calls `update_material_instance`, saves (§6.8). |
 | Containers | `TArray::SetNum(N, bool)` → `SetNum(N, EAllowShrinking)` (5.4). | Call `SetNum(N)` with one argument. |
 | File I/O | `FFileHelper::SaveStringToFile` first parameter became `FStringView`. | Pass an `FString`; converts implicitly. |
 | Textures | `UTexture2D::Resource` member replaced by `GetResource()` (5.0). | Use `GetResource()`. |
@@ -137,8 +139,55 @@ Engine API settled by the build (details and lines in the §10 tables):
   keys are in the ini table as VERIFIED with `engine_serialised` (the lint accepts the editor's values). The
   AndroidFileServer plugin (`EnabledByDefault`) writes a `SecurityToken` into `DefaultEngine.ini`; the project
   disables the plugin in `Sunturn.uproject` (commit `e646b40`).
-- **Runtime observations** (not API facts): `r.Lumen.HardwareRayTracing` was 1 on the owner's PC (RTX 3090), with
+- **Runtime observations** (not API facts): `r.Lumen.HardwareRayTracing` read 1 on the owner's PC (RTX 3090), with
   one intermittent GPU crash on the first frames (Lumen + virtual shadow maps); 130-140 fps at 1920x1080.
+  **Corrected in Round 3:** that 1 was only the cvar's C++ default; the log says `Ray tracing is disabled ...
+  (r.RayTracing=0)`, so hardware ray tracing was never active and the hang happened with software Lumen (§2c).
+
+---
+
+## 2c. Facts from Round 3 of the PC run (UE 5.8.4, 2026-11-27)
+
+Primary evidence: `docs/handoff/pc_runs/2026-11-27/REPORT.md`, sections R3.1-R3.8 (commits `07339e8`, `17ee1aa`,
+`85820c9`, `6a8f926`, `2296122`, `c98ec65`, all built and run on the owner's PC), and the five captures in
+`docs/handoff/pc_runs/2026-11-27/auto3/`. JSON entries carry `[real build 2026-11-27, round 3]`. "Compiled" below
+means compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27; "source" means read from the 5.8.4 source by the helper.
+
+| API / fact | what the real engine has | label now |
+|---|---|---|
+| `UFont` | `UCLASS(MinimalAPI)`, `Engine/Classes/Engine/Font.h:109-110`; `FontCacheType` public UPROPERTY (line 116); `FCompositeFont& GetMutableInternalCompositeFont()` public inline (line 207). Compiled | VERIFIED (accessor new) |
+| `EFontCacheType::Runtime` | `Font.h:17-25`; compiled. Underlying `uint8` not quoted | VERIFIED (new entry) |
+| `UFont::GetCompositeFont()` | returns the internal composite font when `FontCacheType == Runtime` and `RuntimeFontSource == Asset` (default), `Engine/Private/Font.cpp:419-426` (source) | note |
+| `FCompositeFont(const FName& InFontName, FString InFontFilename, const EFontHinting InHinting, const EFontLoadingPolicy InLoadingPolicy)` | `SlateCore/Public/Fonts/CompositeFont.h:442`; compiled | VERIFIED (new) |
+| `FSlateFontInfo(const UObject* InFontObject, const float InSize, const FName& InTypefaceFontName = NAME_None, const FFontOutlineSettings& InOutlineSettings = FFontOutlineSettings())` | `SlateCore/Public/Fonts/SlateFontInfo.h:236`; compiled (with a run-time `UFont*`) | VERIFIED (was UNSURE, 3 parameters) |
+| `FCanvasTextItem(const FVector2D&, const FText&, const FSlateFontInfo&, const FLinearColor&)` | `Engine/Public/CanvasItem.h:514`; compiled unguarded. Draws with `FontObject` = run-time UFont (F9: `TTF (runtime UFont); 76 px em drawn 92 px tall`); still draws **nothing** with a file-only font info (`CanvasItem.h:448-451`, `CanvasItem.cpp:951-953`) | VERIFIED (was KNOWN) |
+| `FCanvasTextItem::DrawnSize` | `.Y` is the face's line height (`CharacterList.GetMaxHeight()`): 1.21x-1.44x the em is normal | note |
+| `NewObject<T>(UObject* Outer, FName, EObjectFlags)` with `RF_Transient` | `NewObject<UFont>(this, NAME_None, RF_Transient)` compiled | VERIFIED; `RF_Transient` VERIFIED, `RF_NoFlags` KNOWN |
+| `virtual UMaterialInstanceDynamic* UPrimitiveComponent::CreateDynamicMaterialInstance(int32 ElementIndex, UMaterialInterface* SourceMaterial = NULL, FName OptionalName = NAME_None)` | `Engine/Classes/Components/PrimitiveComponent.h:1629`; compiled | VERIFIED (declaration corrected: `virtual`, `NULL`) |
+| `void UMaterialInstanceDynamic::SetVectorParameterValue(FName, FLinearColor)` | `Engine/Public/Materials/MaterialInstanceDynamic.h:109` (by value); compiled | VERIFIED (was `const FLinearColor&`) |
+| `UMeshComponent::GetNumMaterials()` | `Components/MeshComponent.h:118`; compiled | VERIFIED (new on `UMeshComponent`) |
+| BasicShapeMaterial parameter `Color` | setting it has no visible effect (all stand-ins grey) | UNSURE, ineffective; stand-ins now use `tint_opaque` (`BaseColor`) |
+| `FStandaloneCompositeFont`, composite-font `FSlateFontInfo` constructor | still declared | **not used by the shell since Round 3** |
+| `FGCObject` | abstract: `AddReferencedObjects(FReferenceCollector&) = 0`, `GetReferencerName() const = 0`, header `UObject/GCObject.h` (CoreUObject). From knowledge of UE 5.x, not from the report | KNOWN, **internal only** (new entry) |
+| `r.RayTracing` | default 0, `Renderer/Private/DeferredShadingRenderer.cpp:278-279` (source); BaseEngine.ini enables it only for iOS / Android / Mac | VERIFIED (new cvar) |
+| `r.Lumen.HardwareRayTracing` | C++ default 1 "when available", `Renderer/Private/Lumen/LumenHardwareRayTracingCommon.cpp:17-18` (source) | VERIFIED (note corrected) |
+| `DefaultEngine.ini [/Script/Engine.RendererSettings]` `r.RayTracing=False`, `r.Lumen.HardwareRayTracing=False` | live values 0 in every Round 3 F9 report | VERIFIED (new ini lines) |
+| `-unattended` | `FApp::IsUnattended()` = `FParse::Param(FCommandLine::Get(), TEXT("UNATTENDED"))`, `Runtime/Core/Private/Misc/App.cpp:274-279`; the Windows crash handler then sets `bNoDialog` (`WindowsPlatformCrashContext.cpp:777`, `:977`): CrashReportClient starts without its dialog, the report still goes to `Saved/Crashes`, nothing waits for the owner; sending follows `bSendUnattendedBugReports` (line 783). Source | note (JSON `real_builds`, round 3) |
+
+**Editor Python (checked in UE 5.8.4 with a headless `-run=pythonscript`):**
+
+- `unreal.MaterialInstanceConstant.base_property_overrides` → struct `unreal.MaterialInstanceBasePropertyOverrides`
+  with int fields `override_usage_flags` and `usage_flags`, read and written with `get_editor_property` /
+  `set_editor_property` (the fields do **not** appear in `dir()`). C++: `bOverride_UsageFlags` / `UsageFlags`,
+  `Engine/Public/Materials/MaterialInstanceBasePropertyOverrides.h:78, 142`. Before the fix: `override_usage_flags =
+  262144` (bit 18), `usage_flags = 38010881`.
+- Usage bit 7 = `EMaterialUsage::MATUSAGE_InstancedStaticMeshes` (`Engine/Public/Materials/MaterialInterface.h`).
+  Overridden usage flags give the instance its own static-permutation shader map (`MaterialInstance.cpp:2422, 5713`).
+- `unreal.MaterialEditingLibrary.update_material_instance(mi)` and `EditorAssetLibrary.save_loaded_asset(mi, False)`
+  after writing the struct back; the next `-game` run had **no** `LogMaterial` warning and drew the imported materials.
+- Import layout confirmed: one `MaterialInstanceConstant` per glTF material at
+  `/Game/Sunturn/Gen/Meshes/<id>/<id>/Materials/<slot>`, parent `/InterchangeAssets/gltf/MaterialInstances/MI_Default_Opaque`
+  (engine plugin content, not ours: never modify it).
 
 ---
 
@@ -286,6 +335,8 @@ Ini lines (table generated from the JSON):
 | DefaultEngine.ini | `[/Script/Engine.RendererSettings]` | `r.ReflectionMethod=1` | KNOWN | Lumen reflections. |
 | DefaultEngine.ini | `[/Script/Engine.RendererSettings]` | `r.Shadow.Virtual.Enable=1` | KNOWN | Virtual shadow maps. |
 | DefaultEngine.ini | `[/Script/Engine.RendererSettings]` | `r.GenerateMeshDistanceFields=True` | KNOWN | Required by software Lumen; needs editor restart. |
+| DefaultEngine.ini | `[/Script/Engine.RendererSettings]` | `r.RayTracing=False` | VERIFIED | No hardware ray tracing (TECH_SPEC 9.5). Already the default on Windows; pinned to say what we mean. Read by UE 5.8.4 on 2026-11-27: live value r.RayTracing = 0 in every Round 3 F9 report (commit 07339e8). [real build 2026-11-27, round 3] |
+| DefaultEngine.ini | `[/Script/Engine.RendererSettings]` | `r.Lumen.HardwareRayTracing=False` | VERIFIED | Software Lumen only; the C++ default is 1 'when available' (LumenHardwareRayTracingCommon.cpp:17-18). Read by UE 5.8.4 on 2026-11-27: live value r.Lumen.HardwareRayTracing = 0 in every Round 3 F9 report (commit 07339e8). [real build 2026-11-27, round 3] |
 | DefaultEngine.ini | `[/Script/Engine.RendererSettings]` | `r.AllowStaticLighting=False` | KNOWN | No lightmaps. |
 | DefaultEngine.ini | `[/Script/Engine.RendererSettings]` | `r.DefaultFeature.AutoExposure.ExtendDefaultLuminanceRange=True` | KNOWN | Auto exposure min/max are EV100. |
 | DefaultEngine.ini | `[/Script/Engine.RendererSettings]` | `r.DefaultFeature.AutoExposure=True` | KNOWN |  |
@@ -420,11 +471,21 @@ in BeginPlay.
   (VERIFIED) or many tiles. Images: `FCanvasTileItem(Pos, Tex->GetResource(), Size, UV0, UV1, Color)`; skip if
   `GetResource()` is null.
 - Text (in order of preference):
-  1. **UFont asset per TTF** made by the editor script (`FontFileImportFactory` + `unreal.Font` with
-     `font_cache_type = RUNTIME`, VERIFIED names; manifest gives the path) → `FCanvasTextItem(Pos, FText, UFont*, Color)`
-     (KNOWN), size via `Item.Scale`, letter spacing via `HorizSpacingAdjust`.
-  2. ~~`FSlateFontInfo(TtfPath, Size)`~~ — **deprecated since 5.6**; its replacement `FSlateFontInfo(MakeShared<FStandaloneCompositeFont>(...), Size)` + the `FCanvasTextItem` Slate overload compiles on 5.8.4 but **draws nothing** (the item needs `FontObject`, a UFont; §2b). Not a working path.
-  3. `GEngine->GetLargeFont()` — KNOWN, always available, covers Turkish letters.
+  1. **Run-time UFont per TTF file** (what the shell does since Round 3; compiled with UE 5.8.4 / MSVC 14.44 and
+     drawn crisp in every Round 3 capture, §2c):
+     ```cpp
+     UFont* Font = NewObject<UFont>(this, NAME_None, RF_Transient);       // never saved
+     Font->FontCacheType = EFontCacheType::Runtime;                      // Slate font cache, not a bitmap atlas
+     Font->GetMutableInternalCompositeFont() =
+         FCompositeFont(NAME_None, AbsoluteTtfPath, EFontHinting::Default, EFontLoadingPolicy::LazyLoad);
+     FileFonts.Add(Font);                                                // UPROPERTY() TArray<TObjectPtr<UFont>>
+     FCanvasTextItem Item(Pos, FText::FromString(S), FSlateFontInfo(Font, Points), Color);
+     ```
+     No font asset, no import; the TTFs stay plain files. `DrawnSize.Y` is the line height (1.2-1.45x the em).
+  2. ~~`FSlateFontInfo(TtfPath, Size)`~~ — **deprecated since 5.6**; ~~`FSlateFontInfo(MakeShared<FStandaloneCompositeFont>(...), Size)`~~
+     compiles but **draws nothing** on the canvas (no `FontObject`; §2b). Not a working path.
+  3. `GEngine->GetLargeFont()` — KNOWN, always available, covers Turkish letters; an offline (bitmap) font, soft when
+     scaled 3-4x (the round-2 "smear").
   Measuring: `FCanvasTextItem::DrawnSize` after drawing, or `AHUD::GetTextSize` (VERIFIED, UFont only).
   The core should not depend on engine measurements for layout; if it must, measure once per string and cache.
 
@@ -483,7 +544,8 @@ and only set explicit cvars for things scalability does not cover (Lumen on/off:
 | `r.ReflectionMethod` | int | 0 None, 1 Lumen, 2 Screen space reflections. | KNOWN |  |
 | `r.Lumen.DiffuseIndirect.Allow` | int | Master switch for Lumen GI (1). | KNOWN |  |
 | `r.Lumen.Reflections.Allow` | int | Master switch for Lumen reflections (1). | KNOWN |  |
-| `r.Lumen.HardwareRayTracing` | int | 0 = software Lumen (mesh distance fields). Keep 0. | KNOWN | Needs SM6 + RT capable GPU when 1. Observed = 1 on the owner's PC run (2026-11-27, RTX 3090, not set by the project), with an intermittent GPU crash on the first frames (DXGI_ERROR_DEVICE_HUNG, Lumen + virtual shadow maps; REPORT.md section 15 item 1). [real build 2026-11-27, round 2] |
+| `r.RayTracing` | int | Hardware ray tracing support at all (read at startup). 0 = off. | VERIFIED | Defaults to 0 - Runtime/Renderer/Private/DeferredShadingRenderer.cpp:278-279 (5.8.4, read from the 5.8.4 source); BaseEngine.ini enables ray tracing only for iOS / Android / Mac. Pinned to 0 in DefaultEngine.ini (commit 07339e8) and listed in the F9 cvar report; live value 0 in every Round 3 report. [real build 2026-11-27, round 3] |
+| `r.Lumen.HardwareRayTracing` | int | 0 = software Lumen (mesh distance fields), 1 = hardware ray tracing when available. Keep 0. | VERIFIED | C++ default 1 ('when available') - Runtime/Renderer/Private/Lumen/LumenHardwareRayTracingCommon.cpp:17-18 (5.8.4, read from the 5.8.4 source). CORRECTION (Round 3): the round-2 F9 value 1 was only this default; hardware ray tracing was never active on the owner's PC (log: 'Ray tracing is disabled. Reason: disabled through project setting (r.RayTracing=0)'), so the round-2 GPU hang happened with software Lumen + virtual shadow maps. Pinned to 0 in DefaultEngine.ini since commit 07339e8; live value 0 in every Round 3 F9 report. [real build 2026-11-27, round 3] |
 | `r.Lumen.TraceMeshSDFs` | int | Software Lumen detail tracing against mesh SDFs. | UNSURE | Do not set; defaults are fine. |
 | `r.Shadow.Virtual.Enable` | int | Virtual shadow maps on/off. | KNOWN | Fallback when off: cascaded shadow maps. |
 | `r.Shadow.Virtual.ResolutionLodBiasDirectional` | float | VSM resolution bias for directional lights (negative = sharper, costlier). | KNOWN |  |
@@ -752,9 +814,18 @@ Material properties used (VERIFIED): `blend_mode`, `shading_model`, `two_sided`,
 editor the flag is added automatically, in a **cooked** build a missing flag makes the mesh render with the
 default material.
 
-### 6.8 Epic's glTF material instances (UNSURE — runtime discovery is mandatory)
+### 6.8 Epic's glTF material instances (runtime discovery is still mandatory)
+
+**Settled on 5.8.4 (Round 3, §2c):** the import creates one `MaterialInstanceConstant` per glTF material at
+`/Game/Sunturn/Gen/Meshes/<id>/<id>/Materials/<slot>`, parented to `/InterchangeAssets/gltf/MaterialInstances/MI_Default_Opaque`
+(plugin content, without the instanced-static-mesh usage). The setup (`importer.allow_instancing`) ORs usage bit 7
+into `base_property_overrides.override_usage_flags` and `.usage_flags` of every `/Game/` instance, writes the struct
+back, calls `MaterialEditingLibrary.update_material_instance` and saves; meshes whose instances are all done are
+marked in `Saved/SunturnImportState.json` (`"instancing_done"`) so later editor starts do not load them. The text
+below is the pre-run belief, kept for the parameter names (parent path corrected).
+
 What we believe (not verifiable here): Interchange creates `MaterialInstanceConstant`s whose parents live in
-the Interchange plugin content (paths like `/Interchange/gltf/MaterialInstances/MI_Default_Opaque`,
+the Interchange plugin content (paths like `/InterchangeAssets/gltf/MaterialInstances/MI_Default_Opaque` — seen on 5.8.4,
 `…_Opaque_DS` (double-sided), `…_Mask`, `…_Blend`, unlit variants), with parameters named like
 `BaseColorFactor`, `BaseColorTexture`, `MetallicFactor`, `RoughnessFactor`, `EmissiveFactor`,
 `EmissiveTexture`, `EmissiveStrength`, `AlphaCutoff`, `NormalTexture`. The older Datasmith-based
@@ -769,6 +840,7 @@ Cooking caveat (UNSURE): Epic's parent materials live in plugin content; whether
 (enhancement layer) with the flag set.
 
 ### 6.9 Fonts (editor side, for the UFont text path)
+**Not needed since Round 3:** the shell builds run-time UFonts from the TTF files itself (§5.5). Kept for reference.
 `FontFileImportFactory` (VERIFIED) imports `.ttf` into a `FontFace`; then create a `Font` asset
 (`at.create_asset(name, path, unreal.Font, unreal.FontFactory())`, VERIFIED class names) and set
 `font_cache_type = unreal.FontCacheType.RUNTIME`, `legacy_font_size` (e.g. 48). Wiring the FontFace into
@@ -839,7 +911,7 @@ fails, the shell falls back to the Slate path or `GEngine->GetLargeFont()`.
 | item | risk | fallback the shell/script must implement |
 |---|---|---|
 | Epic glTF MI parent paths & parameter names | names differ per version | editor script records parameter names (VERIFIED APIs) → manifest; shell matches heuristically; nothing found → no emissive animation, log |
-| `FSlateFontInfo(path, size)` + `FCanvasTextItem` Slate overload | **settled 2026-11-27:** the constructor is deprecated since 5.6; the composite-font replacement compiles but a file font never draws on the canvas (§2b) | UFont assets from the editor (FontFileImportFactory) → `GEngine->GetLargeFont()` |
+| `FSlateFontInfo(path, size)` + `FCanvasTextItem` Slate overload | **settled 2026-11-27:** the constructor is deprecated since 5.6; the composite-font replacement compiles but a file font never draws on the canvas (§2b). **Round 3:** a run-time UFont (`FontCacheType = Runtime`, internal composite font = the TTF) through `FSlateFontInfo(UFont*, Points)` compiles and draws (§2c, §5.5) | run-time UFont → `GEngine->GetLargeFont()` |
 | OGG import in 5.5 | importer may reject `.ogg` | check `SoundFactory.formats`; ship WAV twins |
 | Volumetric cloud default material path | path/cook | `LoadObject(..., LOAD_NoWarn)`; null → hide cloud component |
 | `GetAllScalarParameterInfo` | signature drift | manifest names, then `UMaterialInstance::ScalarParameterValues` (VERIFIED) |
@@ -1341,6 +1413,8 @@ kind **namespace** · module `CoreUObject` · include `UObject/ObjectMacros.h` �
 | `UPROPERTY()` | KNOWN |  | Required on every UObject pointer member that must stay alive (GC). Plain C++ members (std::unique_ptr, std::vector) must NOT be UPROPERTY. |
 | `UFUNCTION()` | KNOWN |  | Not needed by the shell (no Blueprints). |
 | `USTRUCT() / GENERATED_BODY()` | KNOWN |  |  |
+| `RF_Transient` | VERIFIED |  | Object flag: never saved. Passed to NewObject<UFont>(..., RF_Transient) in SunturnHUD.cpp; compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27. EObjectFlags is an unscoped enum declared in UObject/ObjectMacros.h (header KNOWN, not quoted). [real build 2026-11-27, round 3] |
+| `RF_NoFlags` | KNOWN |  | Default of NewObject's Flags parameter. [real build 2026-11-27, round 3] |
 
 ### `UObjectGlobals`
 
@@ -1348,7 +1422,7 @@ kind **namespace** · module `CoreUObject` · include `UObject/UObjectGlobals.h`
 
 | member | conf | python | note |
 |---|---|---|---|
-| `T* NewObject(UObject* Outer, FName Name = NAME_None, EObjectFlags Flags = RF_NoFlags)` | KNOWN |  | Template NewObject<T>(Outer). Name must be unique per Outer or NAME_None. |
+| `T* NewObject(UObject* Outer, FName Name = NAME_None, EObjectFlags Flags = RF_NoFlags)` | VERIFIED |  | Template NewObject<T>(Outer). Name must be unique per Outer or NAME_None. Round 3: NewObject<UFont>(this, NAME_None, RF_Transient) - three arguments, EObjectFlags last - compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27 (SunturnHUD.cpp, commit 17ee1aa). The real template has further defaulted parameters; the stubs declare these three only. [real build 2026-11-27, round 3] |
 | `T* LoadObject(UObject* Outer, const TCHAR* Name, const TCHAR* Filename = nullptr, uint32 LoadFlags = LOAD_None, UPackageMap* Sandbox = nullptr)` | KNOWN |  | LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Path/Asset.Asset")). Use LOAD_NoWarn \| LOAD_Quiet for probes. Returns nullptr on failure. |
 | `UObject* StaticLoadObject(UClass* Class, UObject* InOuter, const TCHAR* Name, const TCHAR* Filename = nullptr, uint32 LoadFlags = LOAD_None, UPackageMap* Sandbox = nullptr, bool bAllowObjectReconciliation = true, const FLinkerInstancingContext* InstancingContext = nullptr)` | KNOWN |  | Call with the first three arguments only. |
 | `UObject* StaticFindObject(UClass* Class, UObject* InOuter, const TCHAR* Name, bool ExactClass = false)` | UNSURE |  | Signature changed in 5.x (EFindObjectFlags). Not needed: use LoadObject. |
@@ -1634,7 +1708,7 @@ kind **class** · module `Engine` · include `CanvasItem.h` · base `FCanvasItem
 | member | conf | python | note |
 |---|---|---|---|
 | `FCanvasTextItem(const FVector2D& InPosition, const FText& InText, const UFont* InFont, const FLinearColor& InColor)` | KNOWN |  |  |
-| `FCanvasTextItem(const FVector2D& InPosition, const FText& InText, const FSlateFontInfo& InFontInfo, const FLinearColor& InColor)` | KNOWN |  | Slate-font variant. The 4-argument call compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27: SunturnHUD.cpp HasSlateFileFonts took the true branch (the C4996 for the deprecated FSlateFontInfo constructor was emitted from inside that branch, line 72, which also holds FCanvasTextItem(Pos, FText, *FontInfo, Color)). Exact header line not quoted; the earlier record had a fifth parameter 'const UFont* InFont = nullptr' that is not confirmed, so only the 4-parameter form is recorded and declared (stricter). Fallback when a font file is missing: UFont* / GEngine->GetLargeFont(). [real build 2026-11-27] RUNTIME (REPORT.md section 15, item 2, from the 5.8.4 source): with an FSlateFontInfo built from a file (FontObject null) the item NEVER DRAWS - FCanvasSimpleTextItem sets Font = Cast<const UFont>(InFontInfo.FontObject) (Runtime/Engine/Public/CanvasItem.h:448-451), HasValidText() is 'return Font != nullptr;' (Runtime/Engine/Private/UserInterface/CanvasItem.cpp:951-953) and FCanvasTextItemBase::Draw returns at once (CanvasItem.cpp:859-862), DrawnSize stays 0. Draw TTF text with a UFont* (TTF imported as a UFont asset) or an FSlateFontInfo whose FontObject is that UFont. [real build 2026-11-27, round 2] |
+| `FCanvasTextItem(const FVector2D& InPosition, const FText& InText, const FSlateFontInfo& InFontInfo, const FLinearColor& InColor)` | VERIFIED |  | Slate-font variant. The 4-argument call compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27: SunturnHUD.cpp HasSlateFileFonts took the true branch (the C4996 for the deprecated FSlateFontInfo constructor was emitted from inside that branch, line 72, which also holds FCanvasTextItem(Pos, FText, *FontInfo, Color)). Exact header line not quoted; the earlier record had a fifth parameter 'const UFont* InFont = nullptr' that is not confirmed, so only the 4-parameter form is recorded and declared (stricter). Fallback when a font file is missing: UFont* / GEngine->GetLargeFont(). [real build 2026-11-27] RUNTIME (REPORT.md section 15, item 2, from the 5.8.4 source): with an FSlateFontInfo built from a file (FontObject null) the item NEVER DRAWS - FCanvasSimpleTextItem sets Font = Cast<const UFont>(InFontInfo.FontObject) (Runtime/Engine/Public/CanvasItem.h:448-451), HasValidText() is 'return Font != nullptr;' (Runtime/Engine/Private/UserInterface/CanvasItem.cpp:951-953) and FCanvasTextItemBase::Draw returns at once (CanvasItem.cpp:859-862), DrawnSize stays 0. Draw TTF text with a UFont* (TTF imported as a UFont asset) or an FSlateFontInfo whose FontObject is that UFont. [real build 2026-11-27, round 2] Round 3: declared at Runtime/Engine/Public/CanvasItem.h:514 (5.8.4) as FCanvasTextItem(const FVector2D&, const FText&, const FSlateFontInfo&, const FLinearColor&); called unguarded (the requires check is gone) with FSlateFontInfo(UFont*, Points) in SunturnHUD.cpp; compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27. With FontObject = a run-time UFont it DRAWS (F9: 76 px em drawn 92 px tall). With a file-only FSlateFontInfo (FontObject null) it still draws nothing (FCanvasSimpleTextItem takes Font from FSlateFontInfo::FontObject, CanvasItem.h:448-451; nothing drawn without it, CanvasItem.cpp:951-953). [real build 2026-11-27, round 3] |
 | `FVector2D Scale` | KNOWN |  |  |
 | `bool bCentreX` | KNOWN |  |  |
 | `bool bCentreY` | KNOWN |  |  |
@@ -1642,7 +1716,7 @@ kind **class** · module `Engine` · include `CanvasItem.h` · base `FCanvasItem
 | `FLinearColor OutlineColor` | KNOWN |  |  |
 | `float HorizSpacingAdjust` | KNOWN |  | Extra pixels between glyphs (letter spacing for UFont text). |
 | `void EnableShadow(const FLinearColor& InColor, const FVector2D& InOffset = FVector2D(1.0f, 1.0f))` | KNOWN |  |  |
-| `FVector2D DrawnSize` | KNOWN |  | Filled after DrawItem: measured text size in pixels. |
+| `FVector2D DrawnSize` | KNOWN |  | Filled after DrawItem: measured text size in pixels. Round 3: DrawnSize.Y is the face's line height (CharacterList.GetMaxHeight()), so 1.21x (title) to 1.44x (ui, hand) the requested em is expected, not an error (read from the 5.8.4 source, F9 values of every capture). [real build 2026-11-27, round 3] |
 
 ### `FCanvasTileItem`
 
@@ -1730,39 +1804,54 @@ kind **enum** · module `SlateCore` · include `Fonts/CompositeFont.h` · class 
 |---|---|---|---|
 | `EFontLoadingPolicy::LazyLoad` | VERIFIED |  | compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27 (SunturnHUD.cpp, commit 80e775f). [real build 2026-11-27] |
 
+### `FGCObject` (new)
+
+kind **class** · module `CoreUObject` · include `UObject/GCObject.h` · class KNOWN · side cpp
+
+> INTERNAL ONLY - the shell must not derive from it or call it. Recorded so that FStandaloneCompositeFont (struct FStandaloneCompositeFont : public FCompositeFont, public FGCObject, CompositeFont.h:494) has its real shape in the stubs: an abstract base that lets a non-UObject keep UObjects alive. The two pure virtuals are from knowledge of UE 5.x (KNOWN), not from the PC report. [real build 2026-11-27, round 3]
+
+| member | conf | python | note |
+|---|---|---|---|
+| `virtual ~FGCObject()` | KNOWN |  | Engine-internal. [real build 2026-11-27, round 3] |
+| `virtual void AddReferencedObjects(FReferenceCollector& Collector) = 0` | KNOWN |  | Pure virtual. Engine-internal. [real build 2026-11-27, round 3] |
+| `virtual FString GetReferencerName() const = 0` | KNOWN |  | Pure virtual in UE 5.x (it had a default body in UE4). Engine-internal. [real build 2026-11-27, round 3] |
+
 ### `FCompositeFont` (new)
 
 kind **struct** · module `SlateCore` · include `Fonts/CompositeFont.h` · python `unreal.CompositeFont` · class VERIFIED · side cpp
 
-> Type of UFont::CompositeFont (by value) and the pointee of the FSlateFontInfo composite-font constructor. Base of FStandaloneCompositeFont (Runtime/SlateCore/Public/Fonts/CompositeFont.h:494). Members not recorded - do not use them. [real build 2026-11-27]
+> Type of UFont::CompositeFont (by value), the return type of UFont::GetMutableInternalCompositeFont(), and the pointee of the FSlateFontInfo composite-font constructor. Base of FStandaloneCompositeFont (Runtime/SlateCore/Public/Fonts/CompositeFont.h:494). Only the file constructor is recorded; other members - do not use them. [real build 2026-11-27] [real build 2026-11-27, round 3]
 
 | member | conf | python | note |
 |---|---|---|---|
+| `FCompositeFont(const FName& InFontName, FString InFontFilename, const EFontHinting InHinting, const EFontLoadingPolicy InLoadingPolicy)` | VERIFIED |  | Single-face composite font from a font file - Runtime/SlateCore/Public/Fonts/CompositeFont.h:442 (5.8.4). Called as FCompositeFont(NAME_None, Path, EFontHinting::Default, EFontLoadingPolicy::LazyLoad) with an absolute path in SunturnHUD.cpp (commit 17ee1aa); compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27. [real build 2026-11-27, round 3] |
 
 ### `FStandaloneCompositeFont` (new)
 
 kind **struct** · module `SlateCore` · include `Fonts/CompositeFont.h` · base `FCompositeFont` · class VERIFIED · side cpp
 
-> struct FStandaloneCompositeFont : public FCompositeFont, public FGCObject - Runtime/SlateCore/Public/Fonts/CompositeFont.h:494 (5.8.4). A composite font that keeps its own font faces alive; make it with MakeShared and hand it to FSlateFontInfo as TSharedPtr<const FCompositeFont>. compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27. [real build 2026-11-27]
+> struct FStandaloneCompositeFont : public FCompositeFont, public FGCObject - Runtime/SlateCore/Public/Fonts/CompositeFont.h:494 (5.8.4). A composite font that keeps its own font faces alive; make it with MakeShared and hand it to FSlateFontInfo as TSharedPtr<const FCompositeFont>. compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27. [real build 2026-11-27] Not used by the shell since Round 3 (commit 17ee1aa replaced it with a run-time UFont; an FSlateFontInfo holding only a composite font draws nothing on the canvas). Kept declared. [real build 2026-11-27, round 3]
 
 | member | conf | python | note |
 |---|---|---|---|
-| `FStandaloneCompositeFont(const FName& InFontName, FString InFontFilename, const EFontHinting InHinting, const EFontLoadingPolicy InLoadingPolicy)` | VERIFIED |  | Public - Runtime/SlateCore/Public/Fonts/CompositeFont.h:502 (5.8.4). Called as MakeShared<FStandaloneCompositeFont>(NAME_None, Path, EFontHinting::Default, EFontLoadingPolicy::LazyLoad) in SunturnHUD.cpp; compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27. [real build 2026-11-27] |
+| `FStandaloneCompositeFont(const FName& InFontName, FString InFontFilename, const EFontHinting InHinting, const EFontLoadingPolicy InLoadingPolicy)` | VERIFIED |  | Public - Runtime/SlateCore/Public/Fonts/CompositeFont.h:502 (5.8.4). Called as MakeShared<FStandaloneCompositeFont>(NAME_None, Path, EFontHinting::Default, EFontLoadingPolicy::LazyLoad) in SunturnHUD.cpp; compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27. [real build 2026-11-27] Not used by the shell since Round 3. [real build 2026-11-27, round 3] |
+| `virtual void AddReferencedObjects(FReferenceCollector& Collector) override` | KNOWN |  | Override of the FGCObject pure virtual. KNOWN by deduction, not quoted: FGCObject declares it pure and MakeShared<FStandaloneCompositeFont>(...) compiled on 5.8.4, so the struct is concrete. Engine-internal: the shell never calls it. [real build 2026-11-27, round 3] |
+| `virtual FString GetReferencerName() const override` | KNOWN |  | Override of the FGCObject pure virtual (same reasoning as AddReferencedObjects). Engine-internal. [real build 2026-11-27, round 3] |
 
 ### `FSlateFontInfo`
 
 kind **struct** · module `SlateCore` · include `Fonts/SlateFontInfo.h` · python `unreal.SlateFontInfo` · class VERIFIED · side cpp
 
-> Real 5.8.4 header: Runtime/SlateCore/Public/Fonts/SlateFontInfo.h. Build a font from a TTF file with the composite-font constructor; every string/name constructor is deprecated since 5.6. [real build 2026-11-27]
+> Real 5.8.4 header: Runtime/SlateCore/Public/Fonts/SlateFontInfo.h. Build a font from a TTF file with the composite-font constructor; every string/name constructor is deprecated since 5.6. [real build 2026-11-27] Since Round 3 the shell builds its file fonts with the font-object constructor around a run-time UFont (see UFont). [real build 2026-11-27, round 3]
 
 | member | conf | python | note |
 |---|---|---|---|
-| `FSlateFontInfo(TSharedPtr<const FCompositeFont> InCompositeFont, const float InSize, const FName& InTypefaceFontName = NAME_None, const FFontOutlineSettings& InOutlineSettings = FFontOutlineSettings())` | VERIFIED |  | Composite-font constructor, public, SLATECORE_API - Runtime/SlateCore/Public/Fonts/SlateFontInfo.h:227 (5.8.4). Used by SunturnHUD.cpp MakeFileFontInfo (commit 80e775f); compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27 (second build: 0 warnings). [real build 2026-11-27] RUNTIME: an FSlateFontInfo built this way has FontObject == null, so FCanvasTextItem draws nothing with it on 5.8 (see FCanvasTextItem; REPORT.md section 15 item 2). It compiles; it is not a way to draw TTF text on the canvas. [real build 2026-11-27, round 2] |
+| `FSlateFontInfo(TSharedPtr<const FCompositeFont> InCompositeFont, const float InSize, const FName& InTypefaceFontName = NAME_None, const FFontOutlineSettings& InOutlineSettings = FFontOutlineSettings())` | VERIFIED |  | Composite-font constructor, public, SLATECORE_API - Runtime/SlateCore/Public/Fonts/SlateFontInfo.h:227 (5.8.4). Used by SunturnHUD.cpp MakeFileFontInfo (commit 80e775f); compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27 (second build: 0 warnings). [real build 2026-11-27] RUNTIME: an FSlateFontInfo built this way has FontObject == null, so FCanvasTextItem draws nothing with it on 5.8 (see FCanvasTextItem; REPORT.md section 15 item 2). It compiles; it is not a way to draw TTF text on the canvas. [real build 2026-11-27, round 2] Not used by the shell since Round 3 (a font info without FontObject draws nothing on the canvas). [real build 2026-11-27, round 3] |
 | `FSlateFontInfo(const FString& InFontName, float InSize, EFontHinting InHinting = EFontHinting::Default, const FFontOutlineSettings& InOutlineSettings = FFontOutlineSettings())` | VERIFIED, **DEPRECATED 5.6** |  | DEPRECATED since 5.6 - do not use. Public, SLATECORE_API, but UE_DEPRECATED(5.6, "Use constructor with FCompositeFont instead.") - Runtime/SlateCore/Public/Fonts/SlateFontInfo.h:245-246 (5.8.4). The first real build warned C4996 at SunturnHUD.cpp(72,34); compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27. Replacement: the composite-font constructor with MakeShared<FStandaloneCompositeFont>(NAME_None, Path, EFontHinting::Default, EFontLoadingPolicy::LazyLoad), which is what this constructor does inside the engine (SlateCore/Private/Fonts/LegacySlateFontInfoCache.cpp:88; relative paths are tried against ProjectContentDir, then EngineContentDir, lines 64-77). Stubs: [[deprecated]], any use fails the mock compile. [real build 2026-11-27] |
 | `FSlateFontInfo(const FName& InFontName, float InSize, EFontHinting InHinting = EFontHinting::Default, const FFontOutlineSettings& InOutlineSettings = FFontOutlineSettings())` | UNSURE, **DEPRECATED 5.6** |  | DEPRECATED since 5.6 - do not use. FName font-name overload of the legacy constructor, Runtime/SlateCore/Public/Fonts/SlateFontInfo.h:256 (5.8.4); the PC report lists it as deprecated like the FString one ('Same for the FName, ANSICHAR*, WIDECHAR* overloads') but did not quote its exact parameter list, so the signature here is assumed and it stays UNSURE (not declared in the stubs: any use fails). Evidence: docs/handoff/pc_runs/2026-11-27/REPORT.md, section 5 item 1. [real build 2026-11-27] |
 | `FSlateFontInfo(const ANSICHAR* InFontName, float InSize, EFontHinting InHinting = EFontHinting::Default, const FFontOutlineSettings& InOutlineSettings = FFontOutlineSettings())` | UNSURE, **DEPRECATED 5.6** |  | DEPRECATED since 5.6 - do not use. ANSICHAR* font-name overload of the legacy constructor, Runtime/SlateCore/Public/Fonts/SlateFontInfo.h:266 (5.8.4); the PC report lists it as deprecated like the FString one ('Same for the FName, ANSICHAR*, WIDECHAR* overloads') but did not quote its exact parameter list, so the signature here is assumed and it stays UNSURE (not declared in the stubs: any use fails). Evidence: docs/handoff/pc_runs/2026-11-27/REPORT.md, section 5 item 1. [real build 2026-11-27] |
 | `FSlateFontInfo(const WIDECHAR* InFontName, float InSize, EFontHinting InHinting = EFontHinting::Default, const FFontOutlineSettings& InOutlineSettings = FFontOutlineSettings())` | UNSURE, **DEPRECATED 5.6** |  | DEPRECATED since 5.6 - do not use. WIDECHAR* font-name overload of the legacy constructor, Runtime/SlateCore/Public/Fonts/SlateFontInfo.h:276 (5.8.4); the PC report lists it as deprecated like the FString one ('Same for the FName, ANSICHAR*, WIDECHAR* overloads') but did not quote its exact parameter list, so the signature here is assumed and it stays UNSURE (not declared in the stubs: any use fails). Evidence: docs/handoff/pc_runs/2026-11-27/REPORT.md, section 5 item 1. [real build 2026-11-27] |
-| `FSlateFontInfo(const UObject* InFontObject, const float InSize, const FName& InTypefaceFontName = NAME_None)` | UNSURE |  | Font-object constructor (UFont asset). |
+| `FSlateFontInfo(const UObject* InFontObject, const float InSize, const FName& InTypefaceFontName = NAME_None, const FFontOutlineSettings& InOutlineSettings = FFontOutlineSettings())` | VERIFIED |  | Font-object constructor - Runtime/SlateCore/Public/Fonts/SlateFontInfo.h:236 (5.8.4); sets FontObject, which FCanvasTextItem needs to draw. Called as FSlateFontInfo(Font, float(Points)) with a run-time UFont* in SunturnHUD.cpp DrawSlateRun (commit 17ee1aa); compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27. Was UNSURE with three parameters. [real build 2026-11-27, round 3] |
 | `int32 LetterSpacing` | VERIFIED | `letter_spacing` | In 1/1000 em. |
 | `float Size` | VERIFIED | `size` | Points at 96 DPI: pixel height ~= Size * 96/72. Was int32 before UE 5.1. |
 | `TObjectPtr<const UObject> FontObject` | VERIFIED | `font_object` |  |
@@ -1778,15 +1867,28 @@ kind **class** · module `SlateCore` · include `Fonts/FontMeasure.h` · class K
 |---|---|---|---|
 | `FVector2D Measure(const FString& Text, const FSlateFontInfo& InFontInfo, float FontScale = 1.0f) const` | UNSURE |  | Return type became a deprecation-shim struct convertible to FVector2D in 5.2+; assign to FVector2D explicitly. |
 
+### `EFontCacheType` (new)
+
+kind **enum** · module `Engine` · include `Engine/Font.h` · python `unreal.FontCacheType` · class VERIFIED · side cpp
+
+> C++ enum class (uint8; underlying type KNOWN, not quoted) - Engine/Classes/Engine/Font.h:17-25 (5.8.4). Offline = pre-rendered bitmap atlas (what GEngine->GetLargeFont() is), Runtime = Slate font cache from the composite font. Only the enumerator the shell uses is recorded. [real build 2026-11-27, round 3]
+
+| member | conf | python | note |
+|---|---|---|---|
+| `EFontCacheType::Runtime` | VERIFIED | `RUNTIME` | Font.h:17-25 (5.8.4); assigned to UFont::FontCacheType in SunturnHUD.cpp; compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27. [real build 2026-11-27, round 3] |
+
 ### `UFont`
 
 kind **class** · module `Engine` · include `Engine/Font.h` · base `UObject` · python `unreal.Font` · class VERIFIED · side cpp
 
+> UCLASS(MinimalAPI) class UFont - Runtime/Engine/Classes/Engine/Font.h:109-110 (5.8.4). Run-time font recipe used by the shell since Round 3 (SunturnHUD.cpp MakeFileFont, commit 17ee1aa): NewObject<UFont>(this, NAME_None, RF_Transient); Font->FontCacheType = EFontCacheType::Runtime; Font->GetMutableInternalCompositeFont() = FCompositeFont(NAME_None, AbsoluteTtfPath, EFontHinting::Default, EFontLoadingPolicy::LazyLoad); keep the UFont in a UPROPERTY() TArray<TObjectPtr<UFont>>; draw with FCanvasTextItem(Pos, Text, FSlateFontInfo(Font, Points), Color). No font asset is imported or saved. UFont::GetCompositeFont() returns the internal composite font when FontCacheType == Runtime and RuntimeFontSource == Asset (the default) - Engine/Private/Font.cpp:419-426, read from the 5.8.4 source. Proof: F9 'font title: TTF (runtime UFont)' in every Round 3 capture, Slate loads the TTF files from disk, Turkish letters intact. compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27. [real build 2026-11-27, round 3]
+
 | member | conf | python | note |
 |---|---|---|---|
 | `int32 LegacyFontSize` | VERIFIED | `legacy_font_size` | Pixel size Canvas renders a runtime-cached UFont at (UNSURE behaviour; editor sets it). |
-| `EFontCacheType FontCacheType` | VERIFIED | `font_cache_type` |  |
-| `FCompositeFont CompositeFont` | VERIFIED | `composite_font` |  |
+| `EFontCacheType FontCacheType` | VERIFIED | `font_cache_type` | Public UPROPERTY - Engine/Classes/Engine/Font.h:116 (5.8.4). Set to EFontCacheType::Runtime by SunturnHUD.cpp before the composite font is filled; compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27. [real build 2026-11-27, round 3] |
+| `FCompositeFont CompositeFont` | VERIFIED | `composite_font` | The shell does not touch this member directly; it writes the same composite font through GetMutableInternalCompositeFont() (5.8.4). [real build 2026-11-27, round 3] |
+| `FCompositeFont& GetMutableInternalCompositeFont()` | VERIFIED |  | Public inline accessor - Engine/Classes/Engine/Font.h:207 (5.8.4). Assigned FCompositeFont(NAME_None, Path, EFontHinting::Default, EFontLoadingPolicy::LazyLoad) in SunturnHUD.cpp (commit 17ee1aa); compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27. [real build 2026-11-27, round 3] |
 
 ### `GEngine`
 
@@ -2016,10 +2118,10 @@ kind **class** · module `Engine` · include `Components/PrimitiveComponent.h` �
 | `void SetGenerateOverlapEvents(bool bInGenerateOverlapEvents)` | KNOWN |  | Not in the Python reference as a function (property generate_overlap_events is); KNOWN C++ setter. Optional - only a perf nicety. |
 | `void SetMaterial(int32 ElementIndex, UMaterialInterface* Material)` | VERIFIED | `set_material` |  |
 | `UMaterialInterface* GetMaterial(int32 ElementIndex) const` | VERIFIED | `get_material` |  |
-| `int32 GetNumMaterials() const` | VERIFIED | `get_num_materials` |  |
+| `int32 GetNumMaterials() const` | VERIFIED | `get_num_materials` | Round 3: called on a UMeshComponent*, which resolves to UMeshComponent::GetNumMaterials (Components/MeshComponent.h:118, 5.8.4); compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27. [real build 2026-11-27, round 3] |
 | `TArray<FName> GetMaterialSlotNames() const` | VERIFIED | `get_material_slot_names` |  |
 | `int32 GetMaterialIndex(FName MaterialSlotName) const` | VERIFIED | `get_material_index` |  |
-| `UMaterialInstanceDynamic* CreateDynamicMaterialInstance(int32 ElementIndex, UMaterialInterface* SourceMaterial = nullptr, FName OptionalName = NAME_None)` | VERIFIED | `create_dynamic_material_instance` | Creates + assigns a MID for that slot. Keep the returned pointer in a UPROPERTY. |
+| `virtual UMaterialInstanceDynamic* CreateDynamicMaterialInstance(int32 ElementIndex, UMaterialInterface* SourceMaterial = NULL, FName OptionalName = NAME_None)` | VERIFIED | `create_dynamic_material_instance` | Creates + assigns a MID for that slot. Keep the returned pointer in a UPROPERTY. Real declaration (virtual, default NULL) - Engine/Classes/Components/PrimitiveComponent.h:1629 (5.8.4). Called as Component->CreateDynamicMaterialInstance(Slot, TintMaterial) in SunturnScenery.cpp ApplyTint (commit 6a8f926); compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27. [real build 2026-11-27, round 3] |
 | `void SetBoundsScale(float NewBoundsScale = 1.f)` | VERIFIED | `set_bounds_scale` |  |
 | `float BoundsScale` | VERIFIED | `bounds_scale` |  |
 | `void SetCustomPrimitiveDataFloat(int32 DataIndex, float Value)` | VERIFIED | `set_custom_primitive_data_float` | Per-component material data without a MID (material: ScalarParameter with use_custom_primitive_data). |
@@ -2035,6 +2137,7 @@ kind **class** · module `Engine` · include `Components/MeshComponent.h` · bas
 | `void SetScalarParameterValueOnMaterials(const FName ParameterName, const float ParameterValue)` | VERIFIED | `set_scalar_parameter_value_on_materials` | Auto-creates MIDs on every slot. |
 | `void SetVectorParameterValueOnMaterials(const FName ParameterName, const FVector ParameterValue)` | VERIFIED | `set_vector_parameter_value_on_materials` | Takes FVector, not FLinearColor. |
 | `TArray<UMaterialInterface*> GetMaterials() const` | VERIFIED | `get_materials` |  |
+| `int32 GetNumMaterials() const` | VERIFIED | `get_num_materials` | Engine/Classes/Components/MeshComponent.h:118 (5.8.4), the UMeshComponent override of the UPrimitiveComponent member (that it overrides a virtual is KNOWN, not quoted). Loop bound in SunturnScenery.cpp ApplyTint; compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27. [real build 2026-11-27, round 3] |
 
 ### `UStaticMeshComponent`
 
@@ -2152,7 +2255,7 @@ kind **class** · module `Engine` · include `Materials/MaterialInstanceDynamic.
 |---|---|---|---|
 | `static UMaterialInstanceDynamic* Create(UMaterialInterface* ParentMaterial, UObject* InOuter)` | KNOWN |  | Not reflected (KNOWN). Outer = the owning actor/component. |
 | `void SetScalarParameterValue(FName ParameterName, float Value)` | VERIFIED | `set_scalar_parameter_value` | Silently ignored if the name does not exist. |
-| `void SetVectorParameterValue(FName ParameterName, const FLinearColor& Value)` | VERIFIED | `set_vector_parameter_value` |  |
+| `void SetVectorParameterValue(FName ParameterName, FLinearColor Value)` | VERIFIED | `set_vector_parameter_value` | Real parameter types (FName, FLinearColor) by value - Engine/Public/Materials/MaterialInstanceDynamic.h:109 (5.8.4; parameter names not quoted). Called with the tint colour on the dynamic instance of tint_opaque (parameter BaseColor) in SunturnScenery.cpp; compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27. [real build 2026-11-27, round 3] |
 | `void SetTextureParameterValue(FName ParameterName, UTexture* Value)` | VERIFIED | `set_texture_parameter_value` |  |
 | `float K2_GetScalarParameterValue(FName ParameterName)` | VERIFIED | `get_scalar_parameter_value` | C++ name has K2_ prefix; returns 0 if missing (cannot distinguish missing). |
 | `FLinearColor K2_GetVectorParameterValue(FName ParameterName)` | VERIFIED | `get_vector_parameter_value` |  |
@@ -3057,6 +3160,29 @@ kind **class** · module `UnrealEd` · include `MaterialInstanceConstantFactoryN
 |---|---|---|---|
 | `unreal.MaterialInstanceConstantFactoryNew()` | KNOWN |  |  |
 
+### `unreal.MaterialInstanceConstant` (new)
+
+kind **class** · module `Engine` · include `MaterialInstanceConstant.h` · base `MaterialInstance` · python `unreal.MaterialInstanceConstant` · class VERIFIED · side editor_python
+
+> What the glTF import creates per glTF material on 5.8.4: /Game/Sunturn/Gen/Meshes/<id>/<id>/Materials/<slot>, parent = engine plugin content /InterchangeAssets/gltf/MaterialInstances/MI_Default_Opaque (not ours). Python names checked in UE 5.8.4 with a headless -run=pythonscript on 2026-11-27 (docs/handoff/pc_runs/2026-11-27/REPORT.md R3.3). [real build 2026-11-27, round 3]
+
+| member | conf | python | note |
+|---|---|---|---|
+| `base_property_overrides: MaterialInstanceBasePropertyOverrides` | VERIFIED | `base_property_overrides` | Read with get_editor_property (returns a copy of the struct), change, write back with set_editor_property('base_property_overrides', bpo). C++: UMaterialInstance::BasePropertyOverrides. Checked in UE 5.8.4 (headless -run=pythonscript) on 2026-11-27. [real build 2026-11-27, round 3] |
+| `parent: MaterialInterface` | VERIFIED | `parent` | Same property as UMaterialInstance::Parent. On 5.8.4 imports: /InterchangeAssets/gltf/MaterialInstances/MI_Default_Opaque. [real build 2026-11-27, round 3] |
+
+### `unreal.MaterialInstanceBasePropertyOverrides` (new)
+
+kind **struct** · module `Engine` · include `MaterialInstanceBasePropertyOverrides.h` · base `StructBase` · python `unreal.MaterialInstanceBasePropertyOverrides` · class VERIFIED · side editor_python
+
+> C++ FMaterialInstanceBasePropertyOverrides: bOverride_UsageFlags (line 78) and UsageFlags (line 142) - Engine/Public/Materials/MaterialInstanceBasePropertyOverrides.h (5.8.4, read from the 5.8.4 source). Overridden usage flags count as overridden base properties (MaterialInstance.cpp:5713), which gives the instance its own static-permutation shader map (line 2422); UMaterialInstance::SetUsageByFlag is MaterialInstance.cpp:1746-1753. Without the instanced-mesh usage, UMaterialInstance::SetMaterialUsage auto-fixes only in the editor outside Play (GIsEditor && !bIsGame), so -game and cooked builds draw the Default Material ('missing usage flag InstancedStaticMeshes'). The two int fields do NOT appear in dir(): use get/set_editor_property. [real build 2026-11-27, round 3]
+
+| member | conf | python | note |
+|---|---|---|---|
+| `override_usage_flags: int` | VERIFIED | `override_usage_flags` | Bit mask of usages this instance overrides (C++ bOverride_UsageFlags, line 78). Before the fix on the imported instances: 262144 (bit 18). Checked in UE 5.8.4 (headless -run=pythonscript) on 2026-11-27. [real build 2026-11-27, round 3] |
+| `usage_flags: int` | VERIFIED | `usage_flags` | Bit mask of usage values (C++ UsageFlags, line 142). Before the fix: 38010881. Checked in UE 5.8.4 on 2026-11-27. [real build 2026-11-27, round 3] |
+| `usage bit 7 = EMaterialUsage::MATUSAGE_InstancedStaticMeshes` | VERIFIED |  | EMaterialUsage::MATUSAGE_InstancedStaticMeshes = 7 - Engine/Public/Materials/MaterialInterface.h (5.8.4, read from the 5.8.4 source; line not quoted). The setup ORs 1 << 7 into both fields (importer.ISM_USAGE_BIT); after that the next -game run had no LogMaterial warning and drew the imported materials on instanced meshes. [real build 2026-11-27, round 3] |
+
 ### `unreal.MaterialEditingLibrary`
 
 kind **class** · module `MaterialEditor` · include `MaterialEditingLibrary.h` · base `BlueprintFunctionLibrary` · python `unreal.MaterialEditingLibrary` · class VERIFIED · side editor_python
@@ -3075,7 +3201,7 @@ kind **class** · module `MaterialEditor` · include `MaterialEditingLibrary.h` 
 | `set_material_instance_scalar_parameter_value(instance, parameter_name, value, association=GLOBAL_PARAMETER) -> bool` | VERIFIED | `set_material_instance_scalar_parameter_value` |  |
 | `set_material_instance_vector_parameter_value(instance, parameter_name, value, association=GLOBAL_PARAMETER) -> bool` | VERIFIED | `set_material_instance_vector_parameter_value` |  |
 | `set_material_instance_texture_parameter_value(instance, parameter_name, value, association=GLOBAL_PARAMETER) -> bool` | VERIFIED | `set_material_instance_texture_parameter_value` |  |
-| `update_material_instance(instance)` | VERIFIED | `update_material_instance` |  |
+| `update_material_instance(instance)` | VERIFIED | `update_material_instance` | Used by the setup since Round 3: importer.allow_instancing calls it after writing base_property_overrides back onto a MaterialInstanceConstant; ran on UE 5.8.4 on 2026-11-27 (setup log: 'instanced-mesh usage set on' for cal_axes, cal_board, cal_cube). [real build 2026-11-27, round 3] |
 | `get_scalar_parameter_names(material) -> Array[Name]` | VERIFIED | `get_scalar_parameter_names` | Takes any MaterialInterface: the import script records parameter names of every imported material into gen_manifest.json. |
 | `get_vector_parameter_names(material) -> Array[Name]` | VERIFIED | `get_vector_parameter_names` |  |
 | `get_texture_parameter_names(material) -> Array[Name]` | VERIFIED | `get_texture_parameter_names` |  |
@@ -3825,7 +3951,7 @@ kind **namespace** · module `Engine` · include `(asset paths)` · class KNOWN
 | `/Engine/BasicShapes/Cone.Cone` | KNOWN |  | 100 cm, pivot at the centre. |
 | `/Engine/BasicShapes/Plane.Plane` | KNOWN |  | 100 x 100 cm, flat in XY, normal +Z. |
 | `/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial` | KNOWN |  | Default material of the basic shapes. |
-| `BasicShapeMaterial vector parameter "Color"` | UNSURE |  | Name believed to be Color. Fallback: unknown names are ignored by SetVectorParameterValueOnMaterials -> the stand-in keeps its default grey (no error). |
+| `BasicShapeMaterial vector parameter "Color"` | UNSURE |  | Name believed to be Color. Fallback: unknown names are ignored by SetVectorParameterValueOnMaterials -> the stand-in keeps its default grey (no error). [added by shell scaffold task] Round 3 (R3.4): setting it has NO visible effect on 5.8.4 - every stand-in stayed grey. The shell now colours stand-ins through dynamic instances of our own tint_opaque material (BaseColor) and keeps this only as the fallback when tint_opaque is missing. [real build 2026-11-27, round 3] |
 
 ## 10c. Additions and corrections by the mock-compile task (2026-11-27)
 
@@ -3896,15 +4022,41 @@ Marked `[real build 2026-11-27]` (round 2: `[real build 2026-11-27, round 2]`) i
 | DefaultInput.ini `[/Script/Engine.InputSettings]` | 27 editor-written keys (new) | VERIFIED, `engine_serialised` | written by the 5.8.4 editor (commit `2d01917`) |
 | `r.Lumen.HardwareRayTracing` | note: observed 1 on the owner's PC, intermittent GPU crash | KNOWN (unchanged) | REPORT §15 |
 
+## 10f. Corrections and additions from Round 3 of the PC run (2026-11-27)
+
+Marked `[real build 2026-11-27, round 3]` in the JSON; evidence and lines in §2c.
+
+| entry | member / change | label | evidence |
+|---|---|---|---|
+| `UFont` | class note (run-time recipe), `FontCacheType` note, `GetMutableInternalCompositeFont()` (new) | VERIFIED | `Font.h:109-110, 116, 207`; compiled |
+| `EFontCacheType` (new, `Engine/Font.h`) | `Runtime` | VERIFIED | `Font.h:17-25`; compiled |
+| `FCompositeFont` | file constructor (new) | VERIFIED | `CompositeFont.h:442`; compiled |
+| `FSlateFontInfo` | font-object constructor: UNSURE (3 parameters) → VERIFIED (4 parameters) | VERIFIED | `SlateFontInfo.h:236`; compiled |
+| `FSlateFontInfo`, `FStandaloneCompositeFont` | composite-font path marked "not used by the shell since Round 3" | unchanged | `17ee1aa` |
+| `FStandaloneCompositeFont` | `AddReferencedObjects` / `GetReferencerName` overrides (new) | KNOWN | deduced: concrete on 5.8.4 although `FGCObject` is abstract |
+| `FGCObject` (new, `UObject/GCObject.h`, CoreUObject) | two pure virtuals, virtual destructor; internal only | KNOWN | knowledge of UE 5.x (gate review finding) |
+| `FCanvasTextItem` | Slate overload KNOWN → VERIFIED; `DrawnSize` note | VERIFIED | `CanvasItem.h:514`; compiled |
+| `UObjectGlobals` | `NewObject` KNOWN → VERIFIED | VERIFIED | compiled with `RF_Transient` |
+| `UObjectMacros` | `RF_Transient` (new), `RF_NoFlags` (new) | VERIFIED / KNOWN | compiled |
+| `UPrimitiveComponent` | `CreateDynamicMaterialInstance` declaration corrected (`virtual`, `= NULL`); `GetNumMaterials` note | VERIFIED | `PrimitiveComponent.h:1629`; compiled |
+| `UMeshComponent` | `GetNumMaterials()` (new) | VERIFIED | `MeshComponent.h:118`; compiled |
+| `UMaterialInstanceDynamic` | `SetVectorParameterValue(FName, FLinearColor)` by value | VERIFIED | `MaterialInstanceDynamic.h:109`; compiled |
+| `EngineContent` | BasicShapeMaterial `Color`: ineffective | UNSURE | R3.4 pictures |
+| `unreal.MaterialInstanceConstant` (new), `unreal.MaterialInstanceBasePropertyOverrides` (new) | `base_property_overrides`, `parent`; `override_usage_flags`, `usage_flags`, usage bit 7 | VERIFIED | headless `-run=pythonscript` on 5.8.4 |
+| `unreal.MaterialEditingLibrary` | `update_material_instance`: used by the setup | VERIFIED (unchanged) | setup log |
+| cvars | `r.RayTracing` (new); `r.Lumen.HardwareRayTracing` KNOWN → VERIFIED, note corrected | VERIFIED | source lines in §2c |
+| ini | `r.RayTracing=False`, `r.Lumen.HardwareRayTracing=False` (new) | VERIFIED | live values 0 |
+| `real_builds` | Round 3 record, incl. `-unattended` behaviour | — | REPORT.md R3 |
+
 ## 11. Counts and spot-checks
 
 | item | VERIFIED | KNOWN | UNSURE | total |
 |---|---|---|---|---|
-| class/struct/enum members | 771 | 350 | 20 | 1141 |
-| console variables | 1 | 35 | 3 | 39 |
-| ini lines | 31 | 23 | 4 | 58 |
+| class/struct/enum members | 784 | 354 | 19 | 1157 |
+| console variables | 3 | 34 | 3 | 40 |
+| ini lines | 33 | 23 | 4 | 60 |
 
-Types/groups documented: 214. Members marked deprecated: 4 (all `FSlateFontInfo`, since 5.6). Python API pages downloaded and parsed: 283. Counts updated 2026-11-27 after the first real build (§2b, §10e).
+Types/groups documented: 218. Members marked deprecated: 4 (all `FSlateFontInfo`, since 5.6). Python API pages downloaded and parsed: 283. Counts updated 2026-11-27 after Round 3 of the PC run (§2c, §10f).
 
 ### 11.1 Spot-checks against the raw downloaded HTML
 

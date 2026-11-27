@@ -762,6 +762,220 @@ class RealEngineShapeTests(SetupTestBase):
 
 
 # ---------------------------------------------------------------------------
+# Instanced-mesh usage on imported material instances (PC run Round 3, REPORT.md R3.3)
+# ---------------------------------------------------------------------------
+
+ISM_BIT = 1 << 7          # EMaterialUsage::MATUSAGE_InstancedStaticMeshes = 7 (MaterialInterface.h, 5.8.4)
+
+
+class InstancingTests(SetupTestBase):
+    def imported_mis(self):
+        return sorted(p for p, a in SIM.assets.items()
+                      if isinstance(a, unreal.MaterialInstanceConstant) and p.startswith("/Game/Sunturn/Gen/Meshes/"))
+
+    def flags(self, path):
+        bpo = SIM.assets[path].get_editor_property("base_property_overrides")
+        return (bpo.get_editor_property("override_usage_flags"), bpo.get_editor_property("usage_flags"))
+
+    def mesh_loads(self):
+        return [p for p in SIM.load_calls if "/StaticMeshes/" in p]
+
+    def state(self):
+        with io.open(self.path("Saved", "SunturnImportState.json"), encoding="utf-8") as fh:
+            return json.load(fh)
+
+    def write_state(self, data):
+        with io.open(self.path("Saved", "SunturnImportState.json"), "w", encoding="utf-8") as fh:
+            json.dump(data, fh)
+
+    def test_import_layout_and_parent_as_on_ue_5_8_4(self):
+        m = self.run_setup()
+        for aid in self.mesh_ids:
+            for slot in m["meshes"][aid]["slots"]:
+                path = "/Game/Sunturn/Gen/Meshes/%s/%s/Materials/%s.%s" % (aid, aid, slot, slot)
+                mi = SIM.assets[path]
+                self.assertIsInstance(mi, unreal.MaterialInstanceConstant)
+                self.assertEqual(mi.get_editor_property("parent").get_path_name(),
+                                 "/InterchangeAssets/gltf/MaterialInstances/MI_Default_Opaque.MI_Default_Opaque")
+        # The struct fields are reached only through get/set_editor_property, like on 5.8.4.
+        bpo = SIM.assets[self.imported_mis()[0]].get_editor_property("base_property_overrides")
+        self.assertNotIn("usage_flags", dir(bpo))
+        self.assertNotIn("override_usage_flags", dir(bpo))
+
+    def test_flags_set_on_first_import(self):
+        self.run_setup()
+        mis = self.imported_mis()
+        self.assertGreaterEqual(len(mis), len(self.mesh_ids))
+        log = self.log_text()
+        for p in mis:
+            mask, flags = self.flags(p)
+            self.assertTrue(mask & ISM_BIT and flags & ISM_BIT, p)
+            # The other bits the import left (Nanite override etc.) are kept.
+            self.assertEqual(mask & ~ISM_BIT, unreal.IMPORTED_OVERRIDE_USAGE_FLAGS, p)
+            self.assertEqual(flags & ~ISM_BIT, unreal.IMPORTED_USAGE_FLAGS, p)
+            self.assertTrue(SIM.assets[p]._updated, "update_material_instance not called after the change: " + p)
+            self.assertFalse(SIM.assets[p]._dirty, "material instance not saved: " + p)
+            self.assertIn("instanced-mesh usage set on %s" % p, log)
+        self.assertEqual(sorted(SIM.mi_updates), mis)          # once each, nothing else
+        self.assertEqual(SIM.engine_content_writes, [])
+
+    def test_idempotent_on_the_second_run(self):
+        self.run_setup()
+        before = dict((p, self.flags(p)) for p in self.imported_mis())
+        SIM.mi_updates[:] = []
+        self.run_setup()
+        self.assertEqual(SIM.mi_updates, [])
+        self.assertEqual(dict((p, self.flags(p)) for p in self.imported_mis()), before)
+        self.assertEqual(self.log_text().count("instanced-mesh usage set on"), 0)
+
+    def test_direct_call_is_idempotent(self):
+        m = self.run_setup()
+        importer = importlib.import_module("sunturn_setup.importer")
+        SIM.mi_updates[:] = []
+        for e in m["meshes"].values():
+            self.assertEqual(importer.allow_instancing(e["path"]), 0)
+        self.assertEqual(SIM.mi_updates, [])
+
+    def test_only_game_assets_are_touched(self):
+        m = self.run_setup()
+        importer = importlib.import_module("sunturn_setup.importer")
+        aid = self.mesh_ids[0]
+        mesh = SIM.assets[m["meshes"][aid]["path"]]
+        slots = mesh.get_editor_property("static_materials")
+        plugin_mi = slots[0].get_editor_property("material_interface").get_editor_property("parent")
+        self.assertFalse(plugin_mi.get_path_name().startswith("/Game/"))
+        before = (plugin_mi.get_editor_property("base_property_overrides").get_editor_property("usage_flags"))
+        # A slot that points straight at engine plugin content, and one with a plain Material (not an instance).
+        plain = unreal.Material()._place("/Game/Sunturn/Gen/Materials/M_Plain.M_Plain")
+        slots[0].set_editor_property("material_interface", plugin_mi)
+        extra = unreal.StaticMaterial(material_interface=plain, material_slot_name="plain",
+                                      imported_material_slot_name="plain")
+        mesh.set_editor_property("static_materials", slots + [extra])
+        SIM.mi_updates[:] = []
+        self.assertEqual(importer.allow_instancing(m["meshes"][aid]["path"]), 0)
+        self.assertEqual(SIM.mi_updates, [])
+        self.assertEqual(SIM.engine_content_writes, [])
+        self.assertEqual(plugin_mi.get_editor_property("base_property_overrides").get_editor_property("usage_flags"),
+                         before)
+
+    def test_one_failing_material_does_not_stop_the_others(self):
+        # First find the paths the import will create, then make one of them fail.
+        aid = self.mesh_ids[0]
+        self.run_setup()
+        mis_of_first = [p for p in self.imported_mis() if "/Meshes/%s/" % aid in p]
+        bad = mis_of_first[0]
+        # Start over with a fresh import (force) so the fix runs again, now with one failure.
+        SIM.fail_mi_update.add(bad)
+        SIM.mi_updates[:] = []
+        m = self.run_setup(force=True)
+        self.assertEqual(sorted(m["meshes"]), self.mesh_ids)           # the import itself still succeeds
+        good = [p for p in self.imported_mis() if p != bad]
+        self.assertEqual(sorted(SIM.mi_updates), good)                 # every other instance was fixed
+        log = self.log_text()
+        self.assertIn("could not set the instanced-mesh usage on %s" % bad, log)
+        for p in good:
+            self.assertIn("instanced-mesh usage set on %s" % p, log)
+        # The mesh with the failure is not marked as done ...
+        rec = [r for r in self.state()["files"].values() if r["id"] == aid][0]
+        self.assertNotIn("instancing_done", rec)
+        others = [r for r in self.state()["files"].values() if r["kind"] == "mesh" and r["id"] != aid]
+        self.assertTrue(all(r.get("instancing_done") == r["path"] for r in others))
+        # ... and its old flags were put back (the save phase must not save it looking done) ...
+        mask, flags = self.flags(bad)
+        self.assertFalse(mask & ISM_BIT or flags & ISM_BIT)
+        # ... so the next start loads only that mesh again and fixes the instance.
+        SIM.fail_mi_update.clear()
+        SIM.mi_updates[:] = []
+        SIM.load_calls[:] = []
+        self.run_setup()
+        self.assertEqual(SIM.mi_updates, [bad])
+        self.assertEqual(sorted(set(self.mesh_loads())), [rec["path"]])
+        rec = [r for r in self.state()["files"].values() if r["id"] == aid][0]
+        self.assertEqual(rec.get("instancing_done"), rec["path"])
+
+    def test_state_marks_meshes_so_later_starts_do_not_load_them(self):
+        m = self.run_setup()
+        recs = [r for r in self.state()["files"].values() if r["kind"] == "mesh"]
+        self.assertEqual(len(recs), len(self.mesh_ids))
+        for r in recs:
+            self.assertEqual(r.get("instancing_done"), r["path"])
+        SIM.load_calls[:] = []
+        self.run_setup()
+        self.assertEqual(self.mesh_loads(), [], "an up-to-date, marked mesh was loaded on editor start")
+        self.assertEqual(sorted(self.manifest()["meshes"]), sorted(m["meshes"]))
+
+    def test_older_state_without_marks_is_fixed_once_then_marked(self):
+        self.run_setup()
+        st = self.state()
+        for r in st["files"].values():
+            r.pop("instancing_done", None)          # a state file written before Round 3
+        self.write_state(st)
+        # Pretend the meshes were imported before the fix: bit 7 clear again.
+        for p in self.imported_mis():
+            mi = SIM.assets[p]
+            mi.set_editor_property("base_property_overrides", unreal.MaterialInstanceBasePropertyOverrides(
+                override_usage_flags=unreal.IMPORTED_OVERRIDE_USAGE_FLAGS, usage_flags=unreal.IMPORTED_USAGE_FLAGS))
+        SIM.mi_updates[:] = []
+        SIM.import_calls[:] = []
+        SIM.load_calls[:] = []
+        self.run_setup()
+        self.assertEqual(SIM.import_calls, [])                         # nothing re-imported
+        self.assertEqual(sorted(SIM.mi_updates), self.imported_mis())  # but every instance fixed
+        self.assertEqual(len(set(self.mesh_loads())), len(self.mesh_ids))
+        for r in self.state()["files"].values():
+            if r["kind"] == "mesh":
+                self.assertEqual(r.get("instancing_done"), r["path"])
+        SIM.load_calls[:] = []
+        self.run_setup()
+        self.assertEqual(self.mesh_loads(), [])
+
+    def test_missing_or_broken_state_file_is_safe(self):
+        self.run_setup()
+        for content in (None, "{ not json"):
+            p = self.path("Saved", "SunturnImportState.json")
+            if content is None:
+                os.remove(p)
+            else:
+                with io.open(p, "w", encoding="utf-8") as fh:
+                    fh.write(content)
+            m = self.run_setup()
+            self.assertEqual(m["errors"], [])
+            self.assertEqual(sorted(m["meshes"]), self.mesh_ids)
+            for path in self.imported_mis():
+                mask, flags = self.flags(path)
+                self.assertTrue(mask & ISM_BIT and flags & ISM_BIT, path)
+            for r in self.state()["files"].values():
+                if r["kind"] == "mesh":
+                    self.assertEqual(r.get("instancing_done"), r["path"])
+
+    def test_mark_is_dropped_when_the_mesh_is_reimported(self):
+        self.run_setup()
+        target = self.mesh_ids[-1]
+        _write_dummy_glb(self.path("SourceAssets", "meshes", "cal", target + ".glb"), ["fresh_paint"])
+        SIM.mi_updates[:] = []
+        self.run_setup()
+        fresh = "/Game/Sunturn/Gen/Meshes/%s/%s/Materials/fresh_paint.fresh_paint" % (target, target)
+        self.assertEqual(SIM.mi_updates, [fresh])
+        self.assertTrue(self.flags(fresh)[1] & ISM_BIT)
+        rec = [r for r in self.state()["files"].values() if r["id"] == target][0]
+        self.assertEqual(rec.get("instancing_done"), rec["path"])
+
+    def test_engine_without_material_instance_constant_is_tolerated(self):
+        # c98ec65: an engine whose Python module lacks MaterialInstanceConstant -> nothing changed, no mark.
+        saved = unreal.MaterialInstanceConstant
+        try:
+            del unreal.MaterialInstanceConstant
+            m = self.run_setup()
+        finally:
+            unreal.MaterialInstanceConstant = saved
+        self.assertEqual(m["errors"], [])
+        self.assertEqual(SIM.mi_updates, [])
+        for r in self.state()["files"].values():
+            if r["kind"] == "mesh":
+                self.assertNotIn("instancing_done", r)
+
+
+# ---------------------------------------------------------------------------
 # Non-finite numbers (release-gate finding: the C++ reader rejects NaN / Infinity)
 # ---------------------------------------------------------------------------
 
@@ -1003,6 +1217,7 @@ class StaticChecks(unittest.TestCase):
                     used.add(node.attr)
             # names reached through strings: getattr(unreal, "X"), enum_value("Enum", ...), _expr(.., "Class")
             used.update(re.findall(r'"(MaterialExpression[A-Za-z0-9]+)"', src))
+            used.update(re.findall(r'getattr\((?:unreal|_unreal), "([A-Za-z0-9_]+)"', src))
             used.update(re.findall(r'enum_value\("([A-Za-z0-9]+)"', src))
             used.update(re.findall(r'_set_enum\(mat, "[a-z_]+", "([A-Za-z0-9]+)"', src))
             self.assertNotIn("_sim", src, "package must not touch the fake's test hooks")

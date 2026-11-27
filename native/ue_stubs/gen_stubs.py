@@ -164,19 +164,21 @@ HEADERS = {
     "CanvasItem.h": dict(classes=["FCanvasItem", "FCanvasTextItem", "FCanvasTileItem", "FCanvasLineItem",
                                   "FCanvasBoxItem"], includes=["BatchedElements.h"],
                          fwd=["class UFont", "class FTexture", "struct FSlateFontInfo"]),
-    # Fonts: real 5.8.4 layout (docs/handoff/pc_runs/2026-11-27/REPORT.md). SlateFontInfo.h needs
-    # CompositeFont.h (EFontHinting by value in its signatures, TSharedPtr<const FCompositeFont>).
-    # FStandaloneCompositeFont also derives from FGCObject (UObject/GCObject.h, CoreUObject): modelled
-    # here as a helper base without members, like AInfo / AController.
+    # Fonts: real 5.8.4 layout (docs/handoff/pc_runs/2026-11-27/REPORT.md, sections 5 and R3.2).
+    # SlateFontInfo.h needs CompositeFont.h (EFontHinting by value in its signatures,
+    # TSharedPtr<const FCompositeFont>). FStandaloneCompositeFont also derives from FGCObject
+    # (UObject/GCObject.h, CoreUObject): abstract, with its two pure virtuals (facts entry FGCObject,
+    # internal only), which FStandaloneCompositeFont overrides.
+    "UObject/GCObject.h": dict(classes=["FGCObject"], fwd=["class FReferenceCollector"]),
     "Fonts/CompositeFont.h": dict(classes=["EFontHinting", "EFontLoadingPolicy", "FCompositeFont",
                                            "FStandaloneCompositeFont"],
-                                  pre="class FGCObject\n{\npublic:\n\tvirtual ~FGCObject();\n};\n"),
+                                  includes=["UObject/GCObject.h"]),
     "Fonts/SlateFontInfo.h": dict(classes=["FFontOutlineSettings", "FSlateFontInfo"],
                                   includes=["UObject/ObjectPtr.h", "Fonts/CompositeFont.h"],
                                   fwd=["class UObject"]),
     "Fonts/FontMeasure.h": dict(classes=["FSlateFontMeasure"]),
-    "Engine/Font.h": dict(classes=["UFont"], includes=["UObject/Object.h", "Fonts/CompositeFont.h"],
-                          pre="enum class EFontCacheType : uint8;\n"),
+    # Run-time UFont (Round 3): EFontCacheType is declared in Font.h itself (lines 17-25).
+    "Engine/Font.h": dict(classes=["EFontCacheType", "UFont"], includes=["UObject/Object.h", "Fonts/CompositeFont.h"]),
     # ---- Engine: components ----
     "Components/PrimitiveComponent.h": dict(classes=["UPrimitiveComponent"], includes=["Components/SceneComponent.h"],
                                             fwd=["class UMaterialInterface", "class UMaterialInstanceDynamic"]),
@@ -281,6 +283,7 @@ ENUMS = {
     "EFileRead": ("plain", "int32"),
     "EFileWrite": ("plain", "int32"),
     "EFontLoadingPolicy": ("class", "uint8"),
+    "EFontCacheType": ("class", "uint8"),   # Engine/Font.h:17-25 (5.8.4); uint8 KNOWN
     # nested in other entries
     "EAttachmentRule": ("class", "uint8"),
     "FFileHelper::EEncodingOptions": ("class", "uint8"),
@@ -296,8 +299,9 @@ EXTRA_BASES = {
 # "available" branch like the real build; mock_compile.sh adds one "fallback" run per file with
 # -DSTUB_FALLBACK_BRANCHES, where these declarations are hidden and the fallback branch is compiled.
 # (class, member name, start of the facts "cpp" string)
+# Since Round 3 the Slate FCanvasTextItem overload is called unguarded (SunturnHUD.cpp has no
+# requires-check any more), so it is no longer listed here.
 REQUIRES_GUARDED = [
-    ("FCanvasTextItem", "FCanvasTextItem", "FCanvasTextItem(const FVector2D& InPosition, const FText& InText, const FSlateFontInfo&"),
     ("FApp", "GetGraphicsRHI", "static FString GetGraphicsRHI()"),
     ("APlayerController", "PlayerInput", "TObjectPtr<UPlayerInput> PlayerInput"),
 ]

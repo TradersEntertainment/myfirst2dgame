@@ -1,12 +1,40 @@
-# Shell probe status (after the first real build)
+# Shell probe status (after Round 3 of the PC run)
 
 Written 2026-11-27, after the first real Unreal Engine build on the owner's PC and the maintenance
-pass that followed it. It replaces the round-1 release-gate text, which was written before any
-real engine had seen the code. Evidence: `docs/handoff/pc_runs/2026-11-27/REPORT.md` (sections
-1-16) and the files next to it. Tree state: HEAD `1770c20` (plus the working tree at review time).
-To see everything that changed in this maintenance pass: `git diff 5be17e8 --stat`.
+pass that followed it; **updated the same day after the PC helper's Round 3** (commits `07339e8`,
+`17ee1aa`, `85820c9`, `6a8f926`, `2296122`, `c98ec65`, evidence commit `d6ae4db`) and the Linux-gate
+catch-up that followed it. Evidence: `docs/handoff/pc_runs/2026-11-27/REPORT.md` (sections 1-16 and
+R3.1-R3.8) and the files next to it (`auto/` = round 2 pictures, `auto3/` = Round 3 pictures).
+Tree state of this update: HEAD `575a0a0` plus the working tree of the gate catch-up.
 
-## Özet (Türkçe)
+## Standing rule: catch the Linux gate up after every PC round
+
+Every PC round changes the shell or the setup against the **real** engine, so it leaves the Linux
+gate behind (after Round 3: `SunturnHUD.cpp` failed the mock compile in all four runs, the lint
+rejected the two new ini lines, and the Python tests passed only because the new code returned
+early in the fake). After **every** PC round, before any further shell change is handed to the
+owner: fold every engine fact of the report into `docs/ue_api_facts.json` + `docs/UE_API_FACTS.md`
+(engine file and line, "compiled with UE 5.8.4 / MSVC 14.44 on <date>"), teach the stubs and the
+fake `unreal` module the same things strictly, add tests for the new behaviour, and get all three
+checks (section 3) green again. A green gate that is behind the real engine is not a gate.
+
+## Round 3 in short (Türkçe)
+
+- **Yazılar artık gerçek TTF ile çiziliyor.** Her TTF dosyası için oyun çalışırken küçük bir
+  `UFont` yapılıyor (kaydedilmiyor, içe aktarma yok). Başlık keskin, el yazısı satırı kendi
+  yazı tipinde, Türkçe harfler doğru. F9: `TTF (runtime UFont)`.
+- **Malzemeler instanced (çoğaltılmış) modellerde çalışıyor.** Kurulum, içe aktarılan her
+  malzeme örneğine "instanced static mesh" kullanım bitini (bit 7) koyuyor. Eksen okları kırmızı /
+  yeşil / mavi, küpler damalı ve etiketli. Artık `LogMaterial` uyarısı yok.
+- **Yer tutucular renkli** (Lale çivit mavisi, evler krem, çatılar kiremit, ağaçlar yeşil).
+- **Donanım ışın izleme kapalı** (`r.RayTracing=False`, `r.Lumen.HardwareRayTracing=False`);
+  zaten hiç açık değilmiş. Ekran kartı donması 15 denemede 1 kez oldu, o zamandan beri olmadı.
+- Beş otomatik çekimin hepsi (`-unattended`) kendiliğinden 0 koduyla bitti.
+- **Hâlâ açık:** nadir donma; yıldızlar çizilmiyor; ışıklı karede parlama (bloom) çok zayıf;
+  z = 40 küpü tahtanın arkasında (referans çizimde de); Play (PIE) içinde tuşlar hiç denenmedi.
+- Linux kontrolleri Round 3'e yetiştirildi; üçü de yeşil (bölüm 3).
+
+## Özet (Türkçe, ilk derleme)
 
 - **Derleme gerçek motorda çalıştı.** Unreal Engine 5.8.4 ve MSVC 14.44 ile ilk denemede
   derlendi: 0 hata, 1 uyarı (eski yazı tipi kurucusu). Uyarı düzeltildi; ikinci derleme 0 hata,
@@ -96,6 +124,22 @@ each of which took its own F9 report and screenshot:
 - The HUD's engine-font fallback works, and every HUD panel draws. Turkish letters are correct.
 - `-SunturnShotQuit` ends a `-game` run with exit code 0.
 
+### 2.4 Round 3: the probe's picture made technically right (REPORT R3.1-R3.8)
+
+Five `-unattended -game` captures (`auto3/r3_day1.jpg` 12.5, `r3_golden.jpg` 17.5, `r3_dusk.jpg`
+19.5, `r3_night.jpg` 22, `r3_dawn.jpg` 6.1), each with its F9 report; every run exited 0 by itself.
+
+| Item | Now verified on the real engine | Evidence |
+|---|---|---|
+| HUD fonts | The three TTFs draw through one **run-time `UFont`** each (`FontCacheType = Runtime`, internal composite font = the file, `RF_Transient`, kept in a `UPROPERTY`), via `FSlateFontInfo(UFont*, Points)` + `FCanvasTextItem`. No font asset. | F9 `font title: TTF (runtime UFont); 76 px em drawn 92 px tall` (ui 18/26, hand 26/37); Slate log loads the TTFs from disk; pictures |
+| Instanced-mesh material usage | The setup sets usage bit 7 (`MATUSAGE_InstancedStaticMeshes`) in `base_property_overrides` of every imported `/Game/` material instance, updates and saves it. Works for any future glTF asset. | setup log `instanced-mesh usage set on ...` (cal_axes, cal_board ×3, cal_cube); next `-game` run has no `LogMaterial` warning |
+| Tinted stand-ins | Engine shapes and missing-asset boxes get a dynamic instance of our `tint_opaque` (`BaseColor`) per slot; BasicShapeMaterial's `Color` did nothing. | pictures (missing-asset pink not exercised: nothing was missing) |
+| Line of sight | Near-row house at x = 3.5 removed (`probe.json` gap); cubes z = -3, 0, 4, 12 and the board fully visible. | pictures |
+| Ray tracing | Never active (the round-2 value 1 was the cvar default); now pinned off, live 0. | log `Ray tracing is disabled ... (r.RayTracing=0)`; F9 |
+| Stability | 5 consecutive dawn captures + 5 more, all exit 0; 1 hang in 15 `-game` runs over the day, none since the pin. Evidence, not proof. | REPORT R3.1 |
+| `-unattended` | A crash writes its report to `Saved/Crashes` without a dialog; nothing waits for the owner. | engine source (`App.cpp:274-279`, `WindowsPlatformCrashContext.cpp:777, 977`) |
+| Frame rate | day 135.7, golden 140.5, dusk 129.2, night 130.8, dawn 133.6 fps (1920×1080). | F9 |
+
 ---
 
 ## 3. The Linux gate, and how to run it
@@ -107,15 +151,34 @@ report quotes, tagged `[real build 2026-11-27]`. The stubs are generated from th
 | Check | Command (repo root) | What it does |
 |---|---|---|
 | Mock compile + lint | `bash native/mock_compile.sh` | Regenerates the stubs (`native/ue_stubs/gen_stubs.py`). Compiles the 15 shell `.cpp` files with clang++ and g++, each in two text modes, with `-Werror` (deprecated API is an error too). Files that use `requires` get a fifth "fallback" run with the guarded API hidden, so both branches still compile. Then `uht_lint.py` runs (UHT rules, includes vs Build.cs modules, ini keys vs the facts, ASCII, name collisions). |
-| Self-test | `bash native/mock_compile.sh --selftest` | Injects 14 known mistakes (one per class of error) and checks that each one fails |
+| Self-test | `bash native/mock_compile.sh --selftest` | Injects 17 known mistakes (one per class of error, incl. wrong `NewObject` / `FSlateFontInfo` argument lists since the Round 3 catch-up) and checks that each one fails |
 | Python setup | `/opt/sunturn/venv/bin/python pipeline/tests/test_setup.py` | Runs `sunturn_setup` against a fake `unreal` module that behaves like 5.8.4 |
 
-Results on this tree (run by this review):
-- `mock_compile: all passed`: 15 files × 4 runs PASS, plus the 3 fallback runs PASS.
-  The lint line is `uht_lint: 0 error(s), 8 warning(s)`. The warnings are 5 by-design gc-safety
-  notes and 3 UNSURE ini lines.
-- `selftest: 14 / 14 injected errors caught`.
-- `Ran 59 tests in 2.158s` / `OK`.
+Results on this tree (Round 3 catch-up, final run):
+- `mock_compile: all passed`: 15 files × 4 runs PASS (clang++ / g++ × wide / format), plus the 2
+  fallback runs PASS (`SunturnHUD.cpp` no longer uses `requires`). The lint line is
+  `uht_lint: 0 error(s), 8 warning(s)` (5 by-design gc-safety notes, 3 UNSURE ini lines).
+- `selftest: 17 / 17 injected errors caught`.
+- `Ran 70 tests in 3.336s` / `OK` (59 before the catch-up).
+
+What the Round 3 catch-up changed in the gate:
+- Facts: every Round 3 declaration with its engine file and line (`[real build 2026-11-27, round 3]`),
+  the two ini lines, `r.RayTracing`, the Python names of the usage fix, the `-unattended` notes.
+- Stubs: run-time font API, `RF_Transient`, corrected `CreateDynamicMaterialInstance` /
+  `SetVectorParameterValue`, `UMeshComponent::GetNumMaterials`; `FGCObject` is now abstract with its
+  two pure virtuals in `UObject/GCObject.h` (gate-review finding); the Slate `FCanvasTextItem`
+  overload is no longer `requires`-guarded (the HUD calls it directly).
+- Self-test: three new cases prove that a wrong argument list to the `NewObject<UFont>(...)` call and
+  to the `FSlateFontInfo(UFont*, ...)` constructor the shell uses is caught (gate-review finding; the
+  shell no longer calls `MakeShared`).
+- Python: the fake `unreal` module now has a faithful `MaterialInstanceConstant` (struct
+  `base_property_overrides` returned as a copy, int flags only through get/set_editor_property, the
+  5.8.4 pre-fix values 262144 / 38010881, parent `/InterchangeAssets/gltf/MaterialInstances/MI_Default_Opaque`)
+  and `MaterialEditingLibrary.update_material_instance`; 11 new tests cover `allow_instancing`. Two
+  package changes: a failed update now puts the old flags back (otherwise the save phase would save an
+  instance that only looks fixed and nothing would retry it), and meshes whose instances are all fixed
+  are marked in `Saved/SunturnImportState.json` (`"instancing_done"`), so editor starts no longer load
+  every mesh (REPORT R3.3 suggestion). A missing, broken or older state file only means one extra check.
 
 How far the gate can be trusted:
 - It models only the facts file. It cannot see MSVC-only warnings, UHT details, or anything at
@@ -141,12 +204,14 @@ These are all runtime questions. The `-game` runs answered some of them only in 
 
 | Item | What we know | What is still open |
 |---|---|---|
-| HUD with the three TTF fonts | **Answered: they do not draw on 5.8.** On 5.8.4, `FCanvasTextItem` built from a file-only `FSlateFontInfo` never draws: `Font` is `Cast<UFont>(FontObject)`, which is null, so `HasValidText()` is false (CanvasItem.h:448-451, CanvasItem.cpp:859-862, 951-953). The fallback switches to the engine font, as designed. | The fix, TTFs imported as `UFont` assets and drawn through a `UFont*`, is not written yet. Whether that draws is unverified. |
-| Exposure by hour | Seen in 4 pictures (section 6). | Not tuned and not judged by the owner. The values are still the hand calculation. Golden hour and morning were not captured. |
+| HUD with the three TTF fonts | **Answered in Round 3: they draw** through run-time UFonts (section 2.4). | The missing-TTF fallback path (engine font) was not exercised in Round 3. |
+| Exposure by hour | Seen in 5 pictures of Round 3 (section 6b), noon values measured (REPORT R3.7): no clipping. | Not tuned and not judged by the owner. Morning not captured. |
+| Stars | The mood table has a `stars` channel and `SunturnProbeSky.cpp` copies it to `StarVisibility`, but **nothing reads it**: the night sky is uniform navy. | Needs a star layer (sky-dome material): a new feature. |
+| Emissive bloom | The board's emissive square is the brightest thing at night but barely blooms (`EmissiveStrength` 10, scaled 0.3 + 0.7 · lamp). | Why it renders like a scene value of 1-2 is unknown (which parameter the Interchange parent multiplies, MID override, glTF emissive units). |
 | Depth of field | Seen at noon: the foreground row is strongly blurred, the board is sharp. | Not measured against the 10 px target. Not seen in PIE. |
 | Debug-key removal | In `-game` the ini had already emptied the list. The report line says `removed [], left [F3]`. | PIE was not tested (the editor's own bindings may differ). No key was pressed in any run, so F1/F2/F5/F9 were not tried by hand. |
 | Sound | The log says `ambience bed amb_kap_dawn_chorus started` and `... amb_pro_crickets started`. | Nobody listened. Volume, looping and fades are unverified. |
-| PIE in general | Not run. | `shot showui` inside PIE, F2 restore on Stop (minor item M3), setup still importing while PIE runs, `-SunturnShotQuit` in PIE (by source reading it only closes the PIE viewport). |
+| PIE in general | Not run. Every capture so far is `-game`; no key was ever pressed in Play-in-Editor. | `shot showui` inside PIE, F2 restore on Stop (minor item M3), setup still importing while PIE runs, `-SunturnShotQuit` in PIE (by source reading it only closes the PIE viewport). |
 | Packaged build | Not made. | The cloud cook path in DefaultGame.ini (UNSURE). |
 
 ---
@@ -155,22 +220,27 @@ These are all runtime questions. The `-game` runs answered some of them only in 
 
 | # | Risk | Symptom | Planned fix |
 |---|---|---|---|
-| 1 | **The TTF fonts never draw (certain on 5.8.4).** | Engine font everywhere. The big title is soft (an engine font scaled to 76 px). F9 says `engine font (TTF drew nothing)`. | Python setup: import `title.ttf`, `ui.ttf` and `hand.ttf` as `UFont` assets and record them in the manifest. HUD: draw with `FCanvasTextItem(Pos, FText, const UFont*, Color)`, or with an `FSlateFontInfo` whose `FontObject` is that UFont. Remove the dead Slate file-font branch. Its `requires` guard now only tests the `FCanvasTextItem` overload, and the comment at `SunturnHUD.cpp:41` still calls it UNSURE. |
-| 2 | **`cal_axes` and `cal_cube` render with the Default Material** (seen in every run). | The axis arrows are dark grey, not red/green/blue. The cubes are plain grey, with no checker and no label. Log: `missing usage flag InstancedStaticMeshes`. | First verify two things: the class of the imported material assets (probably Interchange material instances), and the `MaterialUsage` enum member, which is not in the facts. Then pick one: set the usage on the parent material in the setup and save it (only if the parent is our own asset); import as real materials; or draw the calibration meshes with a plain non-instanced `UStaticMeshComponent` in the shell. |
-| 3 | **Intermittent GPU crash** (1 of 6 runs, first frames). | Start-up crash, `DXGI_ERROR_DEVICE_HUNG`, exit code 3. Breadcrumbs are in VSM projection for the unbatched local light, in parallel with the Lumen radiance cache. RTX 3090, driver 610.88, `r.Lumen.HardwareRayTracing = 1`. | Collect more runs. If it repeats: turn off HW ray tracing for Lumen in the project (software Lumen), and/or use non-VSM shadows for the local light, or delay creating the local lights by a few frames. The `-SunturnSafe` path is the owner's way out. |
-| 4 | **Scenery covers the calibration view.** | The cubes at z = 4, 12 and 40 are hidden behind the dark back-row blocks. Big dark blocks and cone "trees" fill most of the frame. | Widen the back-row gap in `probe.json` (it must clear the line of sight to x ≈ 2..4 at z up to 40), or move that row behind z = 40. |
+| 1 | ~~The TTF fonts never draw~~ — **closed in Round 3** (run-time UFont). | — | — |
+| 2 | ~~`cal_axes` / `cal_cube` render with the Default Material~~ — **closed in Round 3** (usage bit 7 on the imported instances). | — | — |
+| 3 | **Rare GPU hang at start-up** (1 in 15 `-game` runs on 2026-11-27, none since ray tracing was pinned off; it happened with **software** Lumen — hardware ray tracing was never active). | Start-up crash, `DXGI_ERROR_DEVICE_HUNG`. Breadcrumbs (round 2) in VSM projection for the local light, in parallel with the Lumen radiance cache. RTX 3090, driver 610.88. | Keep collecting runs. Next suspects: VSM + Lumen on the first frames, the driver. Options: non-VSM shadows for the local light, or create the local lights a few frames later. `-SunturnSafe` is the owner's way out. |
+| 4 | **The z = 40 cube is hidden behind the board** — in the reference layout itself (`build_cal.py` `PROBE`, `GAME_CAM`: it projects to x 1059-1081, y 478-500, inside the board; `cal_scene_expected.jpg` shows 4 cubes too). The z = 4 and 12 cubes are visible since Round 3. | 4 cubes instead of 5. | A calibration-layout decision for the director: e.g. the far cube at x ≈ 3.5, and the reference render rebuilt with it. |
 | 5 | **Exposure and grading look off** (section 6). | The day reads dull, with the shadowed blocks nearly black. Dusk ("blue hour") is almost the same as night. Dawn is murky plum. | Retune with the pictures: raise the sky-light / fill at noon, lower dawn fog, separate blue hour from night (bias and EV clamp). Capture golden hour and morning too. |
 | 6 | **HUD text smears over bright, blurred backgrounds.** | The right half of "saatini kurardı" and "Kalite / Quality" look smeared (day, dawn). | Cause unknown. First test: dark backing panels behind the text. Then check whether the canvas is drawn before the upscaler / TSR. This may go away with real UFonts (risk 1). |
 | 7 | **PIE behaves differently from `-game`.** | Debug keys still active, no screenshot, or the F2 changes survive Stop. | The owner's first manual Play with F9 (section 8), or an automated PIE capture. |
 | 8 | **Asset-library folder fallback is wrong on 5.8.4.** | Only if the manifest is missing: every calibration mesh shows as a placeholder. | Add the guess `/Game/Sunturn/Gen/Meshes/<id>/<id>/StaticMeshes/<id>.<id>` in `SunturnAssetLibrary`. |
-| 9 | **Gate gaps.** | A future shell change passes Linux and fails on MSVC. | Add a self-test mutation for wrong `MakeShared` arguments. Make the `FGCObject` stub abstract (`AddReferencedObjects`, `GetReferencerName`) and put it in `UObject/GCObject.h`, where the engine has it; today it is a concrete class in `Fonts/CompositeFont.h`. Add a fallback-branch mutation to the self-test. |
+| 9 | **Gate gaps.** | A future shell change passes Linux and fails on MSVC. | Done in the Round 3 catch-up: wrong-argument mutations for `NewObject` / `FSlateFontInfo`, `FGCObject` abstract in `UObject/GCObject.h`. Still open: a fallback-branch mutation in the self-test. |
+| 11 | **Stars are not drawn.** | Night sky is uniform navy. | A star layer that reads `StarVisibility` (new feature). |
+| 12 | **Weak emissive bloom.** | The emissive square is white but has almost no glow at night. | Find which scalar the Interchange parent multiplies (REPORT R3.7 numbers). |
 | 10 | **Packaged build has no clouds** (cook path UNSURE). | Only in a packaged build. | Fix the path when packaging is first tried. |
 
 Smaller items:
 - **M3**: F2 restore when the start scalability is custom (−1). The owner's PC is −1, so this
   applies here.
-- The dial's phase names are English only (`noon`, `night`, `dawn`, `blue hour` from
-  `SunturnProbeSky.cpp`). In-game text should be Turkish first.
+- ~~The dial's phase names are English only~~ — fixed in the Round 3 catch-up (not yet built on
+  the PC): the dial shows the Turkish name (`gece`, `mavi saat`, `şafak`, `sabah`, `öğle`,
+  `altın saat`, `alacakaranlık`), the F1 overlay's hour line adds the English one in brackets.
+- The quality line "Kalite / Quality ..." (top right) overlaps the right end of the title plate in
+  every Round 3 picture.
 - `cal_axes` has degenerate tangents on some faces (editor warning). This is an asset-pipeline
   item.
 - `docs/KURULUM.md:487` and `:532` hard-code `C:\Program Files\Epic Games\UE_5.8`. On this PC the
@@ -223,6 +293,43 @@ The four pictures are `day.jpg` (12.5), `night.png` (22.0), `dawn.jpg` (6.1, ret
 
 ---
 
+## 6b. The Round 3 pictures (`docs/handoff/pc_runs/2026-11-27/auto3/`)
+
+I looked at all five (`r3_day1`, `r3_golden`, `r3_dusk`, `r3_night`, `r3_dawn`) next to
+`previews/assets/cal/cal_scene_expected.jpg`. The reference is a flat, grey studio render of the
+calibration set alone; the real pictures put the same set into the probe village under a real sky,
+so compare positions and sizes, not colours.
+
+**What now matches the reference**
+- The board "ÖN · FRONT" is in the same place and size, with its colour chart (red / green / blue,
+  grey, orange, navy), grey ramp, emissive square and the leaf on top. Its small print is too small
+  to read at 1920 wide (the headings read).
+- The axes have their colours: red X, green Y, blue Z, at the expected origin.
+- The cubes are checkered and labelled `cal_cube`, receding to the right as in the reference. Four
+  cubes are visible (z = -3, 0, 4, 12) — exactly the four the reference shows; the z = 40 cube is
+  behind the board in both (risk 4).
+- The text is crisp: the spaced serif title "SUNTURN · GÜNDÖNDÜ", the glyph line
+  `ğüşıöçİĞÜŞÖÇâîû · — …`, the handwritten line "Dedem kasabanın saatini kurardı." in the hand face,
+  the TR+EN help lines and the hex labels. No smear, even over the bright noon sky.
+- Stand-ins have colour: Lale indigo with a straw hat, houses cream, roofs terracotta, tree crowns
+  green, trunks brown, lantern post dark, ground green, path sand. Nothing is pink or missing.
+
+**What is still off (looking, not measuring)**
+- The dial label is English (`noon`, `golden hour`, `blue hour`, `night`, `dawn`) — fixed since in
+  the tree, waiting for a PC build.
+- Depth of field blurs everything behind the board strongly (trees, houses, the backdrop cones); the
+  reference has no blur. Intended look, but not yet judged against the 10 px target.
+- Golden hour (17.5) reads as a dim red-brown scene: warm low light from the left and the lamp pool
+  are there, but tree crowns are near-black silhouettes and the board is darkish.
+- Blue hour (19.5) is deep blue and readable, but still only slightly lighter than night; the warm
+  candle pool at x ≈ -4 reads well; the lantern head barely glows.
+- Night (22): dark navy, readable; **no stars**; the emissive square is white but has almost no bloom.
+- Dawn (6.1): pink-violet haze with dark plum silhouettes, the sun at the left horizon; readable but
+  murky, as before.
+- The quality line top right overlaps the title plate (all five pictures).
+
+---
+
 ## 7. How the automatic capture works (commit `24c4f5a`, REPORT §13, §15)
 
 Three command-line switches, read in `ASunturnDirector::BeginPlay`. The capture itself is in
@@ -250,11 +357,11 @@ real material, with no shader-compile placeholders.
 
 ## 8. Next steps
 
-1. Fonts as `UFont` assets (risk 1) and the calibration-mesh material usage (risk 2). These are
-   the two certain defects.
-2. Clear the back-row line of sight (risk 4), then retune exposure from new captures, including
-   golden hour and morning (risk 5).
-3. One manual Play by the owner: no walking, press F9 at noon, turn to night, press F9 again, and
-   say whether sound is heard. Store the result in `docs/handoff/pc_runs/<date>/owner_play/`.
-   This closes risk 7 and the sound row.
-4. If the GPU crash repeats, try software Lumen (risk 3).
+1. PC: build this tree once (the Turkish dial names, the setup's state mark and flag roll-back are
+   not built yet) and take one capture; then catch the Linux gate up again (standing rule above).
+2. Decide the calibration layout for the z = 40 cube (risk 4) and rebuild the reference with it.
+3. Stars (risk 11) and the emissive bloom (risk 12), then exposure tuning from captures incl. morning.
+4. One manual Play by the owner: press F9 at noon, turn to night, press F9 again, say whether sound
+   is heard. Store it in `docs/handoff/pc_runs/<date>/owner_play/`. This closes risk 7, the PIE key
+   handling and the sound row.
+5. Keep counting `-game` runs for the start-up hang (risk 3).

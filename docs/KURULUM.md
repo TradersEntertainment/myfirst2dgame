@@ -492,11 +492,14 @@ Aracı), sonra **Ctrl+V** ile doğrudan sohbete yapıştır.
 | Editör çöküyor | — | Hata penceresinin görüntüsünü ve `Saved\Logs\Sunturn.log`'u gönder. |
 
 **Güvenli mod (-SunturnSafe):** Ek görsel katmanları (bulutlar ve benzerleri) kapatır. Editörü
-kapat, **Başlat**'a `cmd` yaz, **Komut İstemi**'ni aç ve şunu yapıştır (motor başka yerdeyse
-yolu ona göre değiştir):
+kapat, **Başlat**'a `cmd` yaz, **Komut İstemi**'ni aç ve şunu yapıştır. İlk tırnak içindeki yol
+motorun kurulu olduğu klasördür; **senin bilgisayarında motor `D:\Epic Games\UE_5.8`
+klasöründe**, o yüzden senin için doğru satır şu:
 ```
-"C:\Program Files\Epic Games\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" "C:\Sunturn\Sunturn\Sunturn.uproject" -SunturnSafe
+"D:\Epic Games\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" "C:\Sunturn\Sunturn\Sunturn.uproject" -SunturnSafe
 ```
+(Motoru varsayılan yere kuran biri için aynı satır `"C:\Program Files\Epic Games\UE_5.8\Engine\…"`
+diye başlar. Emin değilsen `Sunturn\Derle.bat` çalışırken ekrana yazdığı "Motor / Engine" satırına bak.)
 Sağ üstteki kalite yazısının sonunda `(-SunturnSafe)` görünüyorsa güvenli moddasın.
 
 ---
@@ -554,7 +557,8 @@ sorun değil; bu rehberdeki elle yapılan yol her zaman çalışır.
   build is expected and only needs the log sent back.
 - Install **UE 5.8** (newest 5.8.x, not "5.9 Preview") via the Epic Games Launcher; untick
   editor debug symbols, engine source and extra target platforms. Default path
-  `C:\Program Files\Epic Games\UE_5.8`. Visual Studio and the repo can be done while it
+  `C:\Program Files\Epic Games\UE_5.8` (on the owner's PC the engine is in
+  `D:\Epic Games\UE_5.8`). Visual Studio and the repo can be done while it
   downloads; the build needs both finished. Expect UAC prompts (answer Yes).
 - **Visual Studio 2022 17.14+**: workloads Desktop development with C++, Game development with
   C++, .NET desktop development; components MSVC v143 (Latest) and Windows 11 SDK 10.0.22621.0.

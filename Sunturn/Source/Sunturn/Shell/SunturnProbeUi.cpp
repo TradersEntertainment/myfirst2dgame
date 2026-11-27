@@ -207,7 +207,7 @@ void FSunturnProbe::BuildUi(const FSunturnProbeUiInfo& Info, TArray<FSunturnUiCm
 	const int32 Minutes = int32(Hour * 60.0f + 0.5f) % (24 * 60);
 	const FString Clock = TwoDigits(Minutes / 60) + TEXT(":") + TwoDigits(Minutes % 60);
 	AddText(Ui, Clock, Cx, Cy - 60.0f, ESunturnFont::Ui, 36.0f, Cream, ESunturnAlign::Center, 1.0f);
-	AddText(Ui, FString(SunturnProbeSky::MoodName(Hour)), Cx, Cy + 16.0f, ESunturnFont::Hand, 26.0f, Brass, ESunturnAlign::Center, 0.0f);
+	AddText(Ui, FString(SunturnProbeSky::MoodNameTr(Hour)), Cx, Cy + 16.0f, ESunturnFont::Hand, 26.0f, Brass, ESunturnAlign::Center, 0.0f);
 
 	// ---- colour bars (bottom right) with hex labels ----
 	struct FSwatch { uint8 R; uint8 G; uint8 B; const TCHAR* Label; };

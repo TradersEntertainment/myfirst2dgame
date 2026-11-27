@@ -172,7 +172,7 @@ sock = obj({"pos": vec3, "yaw": num, "rot": quat, "color": color, "cd": num, "ra
 write("assets.schema.json", {"title": "assets.json", **obj({"format": {"const": 1}, "assets": {"type": "object",
   "propertyNames": {"pattern": "^[a-z0-9_]+$"}, "additionalProperties": obj({"bounds": box, "category": {"type": "string"},
   "layer": {"enum": ["fore", "play", "close", "mid", "distant"]}, "tris": {"type": "integer"},
-  "materials": {"type": "array", "items": {"type": "string", "pattern": "^(opaque|foliage|glass|water|glow|emit_[a-z0-9_]+)$"}},
+  "materials": {"type": "array", "items": {"type": "string", "pattern": "^((opaque|foliage|glass|water|glow)(_[a-z0-9]+)?|emit_[a-z0-9_]+)$"}},
   "sway": {"enum": ["none", "canopy", "tuft", "cloth"]}, "sockets": {"type": "object", "additionalProperties": sock},
   "preview": {"type": "string"}}, ["bounds"])}}, ["format", "assets"])})
 write("audio.schema.json", {"title": "audio.json", **obj({"format": {"const": 1}, "sounds": {"type": "object",

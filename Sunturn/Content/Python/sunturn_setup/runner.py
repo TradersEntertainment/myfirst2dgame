@@ -409,11 +409,7 @@ class Runner(object):
         for f in self.files:
             present[f.kind].add(f.id)
         meshes, audio = self._assemble(final=True)
-        # Meshes imported by an older setup (skipped as up to date) also need the
-        # instanced-mesh usage on their material instances; this is a no-op when set.
-        for entry in meshes.values():
-            if isinstance(entry, dict) and entry.get("path"):
-                importer.allow_instancing(entry["path"])
+        self._allow_instancing(meshes)
         for kind, old in (("mesh", prev["meshes"]), ("audio", prev["audio"])):
             gone = sorted(set(old) - present[kind])
             if gone:
@@ -421,6 +417,34 @@ class Runner(object):
                     len(gone), kind, ", ".join(gone[:10]) + (" ..." if len(gone) > 10 else "")))
         self.meshes, self.audio = meshes, audio
         self.phase = "manifest"
+
+    def _allow_instancing(self, meshes):
+        """Instanced-mesh usage on the material instances of every mesh in the manifest.
+
+        Meshes imported by an older setup (skipped as up to date) need it too. A mesh whose
+        instances all have it is marked in its import-state record ("instancing_done" = the
+        mesh path), so later editor starts skip it instead of loading every mesh. The mark goes
+        away with the record when the file is imported again; a missing, unreadable or older
+        state file simply has no marks, and every mesh is checked once more."""
+        records = {}
+        for f in self.files:
+            if f.kind == "mesh":
+                rec = (self.state or {}).get("files", {}).get(f.rel)
+                if isinstance(rec, dict):
+                    records[f.id] = rec
+        for mid, entry in sorted(meshes.items()):
+            path = entry.get("path") if isinstance(entry, dict) else None
+            if not path:
+                continue
+            rec = records.get(mid)
+            if rec is not None and rec.get("instancing_done") == path and rec.get("path") == path:
+                continue
+            _changed, complete = importer.instancing_pass(path)
+            if rec is not None and rec.get("path") == path:
+                if complete:
+                    rec["instancing_done"] = path
+                else:
+                    rec.pop("instancing_done", None)
 
     def _write_manifest(self, enhancements):
         m = manifest.build(self.meshes, self.audio, enhancements, self.errors, self.engine_version)

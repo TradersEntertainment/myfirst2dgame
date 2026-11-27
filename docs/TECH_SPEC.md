@@ -224,6 +224,9 @@ files in `pipeline/schemas/` and a validator CLI. Principles:
   `opaque` (default) · `foliage` (double-sided, alpha-masked, may sway) · `emit_<tag>`
   (emissive that the game dims/brightens: `emit_window`, `emit_lamp`, `emit_fire`, …) ·
   `glass` · `water` · `glow` (unlit soft sprite).
+  A slot name may carry one `_<tag>` suffix to tell apart several slots of the same behaviour
+  (`opaque_metal`, `foliage_vine`): the word before the first underscore selects the behaviour.
+  Two slots of one asset never share a name (importers may merge same-named materials).
   Material definition uses plain glTF PBR so Epic's importer builds stock materials:
   base-colour texture (sRGB JPEG, typically 512², max 1024²) and/or factors; roughness and
   metallic as **factors** unless a texture is really needed; emissive factor/texture with

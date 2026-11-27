@@ -98,6 +98,11 @@ class _Sim(object):
         #         this fake used before the real run. Kept as an explicit test option only.
         self.mesh_layout = "ue58"
         self.bounds_override = {}         # stem -> (bmin, bmax) in cm; lets a test inject NaN / inf
+        # added by the Round 3 gate catch-up (REPORT.md R3.3) --------------------------------
+        self.load_calls = []              # every EditorAssetLibrary.load_asset path (normalised)
+        self.mi_updates = []              # every MaterialEditingLibrary.update_material_instance path
+        self.fail_mi_update = set()       # object paths whose update_material_instance raises
+        self.engine_content_writes = []   # set_editor_property on a material outside /Game/ (must stay empty)
 
     # -- helpers used by tests -------------------------------------------
     def tick(self, n=1, dt=1.0 / 60.0):
@@ -315,6 +320,17 @@ class MeshNaniteSettings(_Struct):  # facts: unreal.MeshNaniteSettings.enabled V
     _PROPS = {"enabled": False}
 
 
+class MaterialInstanceBasePropertyOverrides(_Struct):
+    # facts: unreal.MaterialInstanceBasePropertyOverrides override_usage_flags / usage_flags VERIFIED
+    # (checked on UE 5.8.4 with a headless -run=pythonscript, REPORT.md R3.3). Plain ints, reached only
+    # through get/set_editor_property (they do not appear in dir(); _EditorProps exposes no attributes).
+    _UNAME = "MaterialInstanceBasePropertyOverrides"
+    _PROPS = {"override_usage_flags": 0, "usage_flags": 0}
+
+    def _copy(self):
+        return MaterialInstanceBasePropertyOverrides(**self._values)
+
+
 class MaterialStatistics(_Struct):  # facts: unreal.MaterialStatistics.num_pixel_shader_instructions VERIFIED
     _UNAME = "MaterialStatistics"
     _PROPS = {"num_pixel_shader_instructions": 0}
@@ -436,10 +452,40 @@ class Material(_Asset):            # facts: unreal.Material (python) + propertie
         self._outputs = {}                # MaterialProperty member name -> (expr, out)
 
 
-class _MaterialInstanceConstant(_Asset):   # created by imports only; package never names this class
+# The flags the real 5.8.4 import left on every imported instance before the fix (REPORT.md R3.3):
+# override_usage_flags = 262144 (bit 18, Nanite), usage_flags = 38010881. Bit 7 (instanced static
+# meshes) is clear in both.
+IMPORTED_OVERRIDE_USAGE_FLAGS = 262144
+IMPORTED_USAGE_FLAGS = 38010881
+
+
+class MaterialInstanceConstant(_Asset):
+    # facts: unreal.MaterialInstanceConstant parent / base_property_overrides VERIFIED (R3.3). Created by
+    # imports only (one per glTF material); the package reaches the class with getattr for isinstance.
     _UNAME = "MaterialInstanceConstant"
     _CLASS = "MaterialInstanceConstant"
-    _PROPS = {"parent": None}             # facts: UMaterialInstance.parent VERIFIED
+    _PROPS = {"parent": None,
+              "base_property_overrides": MaterialInstanceBasePropertyOverrides}
+
+    def get_editor_property(self, name):
+        value = _Asset.get_editor_property(self, name)
+        # A struct property comes back as a COPY (as in the real editor): changing the copy changes
+        # nothing until it is written back with set_editor_property.
+        return value._copy() if isinstance(value, MaterialInstanceBasePropertyOverrides) else value
+
+    def set_editor_property(self, name, value, notify_mode=None):
+        if name == "base_property_overrides" and not isinstance(value, MaterialInstanceBasePropertyOverrides):
+            raise TypeError("base_property_overrides needs a MaterialInstanceBasePropertyOverrides")
+        if not self._path.startswith("/Game/"):
+            _sim.engine_content_writes.append((self._path, name))
+        _Asset.set_editor_property(self, name, value._copy() if hasattr(value, "_copy") else value, notify_mode)
+        self._dirty = True
+        self._updated = False             # needs update_material_instance to take effect
+
+
+# Private alias used inside the fake, so a test can delete the public name (an engine whose Python
+# module has no MaterialInstanceConstant, commit c98ec65) and imports still work.
+_MaterialInstanceConstant = MaterialInstanceConstant
 
 
 class _Texture2D(_Asset):
@@ -584,6 +630,7 @@ class EditorAssetLibrary(object):  # facts: unreal.EditorAssetLibrary VERIFIED
 
     @staticmethod
     def load_asset(asset_path):                # facts: load_asset VERIFIED
+        _sim.load_calls.append(_norm_obj(asset_path))
         return _sim.assets.get(_norm_obj(asset_path))
 
     @staticmethod
@@ -695,13 +742,18 @@ def _create_mesh_assets(filename, dest, strategy, override):
     created = []
     mesh_dir, mat_dir, tex_dir = _mesh_layout_paths(dest, stem)
     flat = _sim.mesh_layout == "flat"
-    parent = Material()
-    parent._path = "/Interchange/gltf/MaterialInstances/MI_Default_Opaque.MI_Default_Opaque"
+    # Real 5.8.4 (REPORT.md R3.3): the parent of every imported instance is engine plugin content,
+    # itself a material instance, not ours (never placed in the project's asset registry here).
+    parent = _MaterialInstanceConstant()
+    parent._path = "/InterchangeAssets/gltf/MaterialInstances/MI_Default_Opaque.MI_Default_Opaque"
     mis = []
     for slot in info["slots"]:
         # Real 5.8.4: one material per glTF material, named after it (no prefix).
         name = ("MI_%s" % slot) if flat else slot
-        mi = _MaterialInstanceConstant(parent=parent)._place("%s/%s.%s" % (mat_dir, name, name))
+        bpo = MaterialInstanceBasePropertyOverrides(override_usage_flags=IMPORTED_OVERRIDE_USAGE_FLAGS,
+                                                    usage_flags=IMPORTED_USAGE_FLAGS)
+        mi = _MaterialInstanceConstant(parent=parent, base_property_overrides=bpo)._place(
+            "%s/%s.%s" % (mat_dir, name, name))
         mis.append(mi)
         created.append(mi._path)
     for i in range(info["images"]):
@@ -1034,6 +1086,15 @@ class MaterialEditingLibrary(object):   # facts: unreal.MaterialEditingLibrary V
         if errs:
             return list(errs)
         return None if _sim.recompile_returns_none else []
+
+    @staticmethod
+    def update_material_instance(instance):          # facts: MaterialEditingLibrary.update_material_instance VERIFIED
+        if not isinstance(instance, _MaterialInstanceConstant):
+            raise TypeError("update_material_instance needs a MaterialInstanceConstant")
+        if instance.get_path_name() in _sim.fail_mi_update:
+            raise RuntimeError("simulated update_material_instance failure for %s" % instance.get_path_name())
+        _sim.mi_updates.append(instance.get_path_name())
+        instance._updated = True
 
     @staticmethod
     def get_statistics(material):                    # facts: get_statistics VERIFIED

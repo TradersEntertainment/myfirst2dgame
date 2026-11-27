@@ -9,6 +9,16 @@
 
 #include "_stub/base.h"
 
+// Object flags (facts entry UObjectMacros: RF_Transient VERIFIED - NewObject<UFont>(this, NAME_None,
+// RF_Transient) compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27; RF_NoFlags KNOWN, NewObject's default).
+// Unscoped enum as in the engine; only the two recorded enumerators exist here. The underlying type is a
+// stub choice (the engine's ENUM_CLASS_FLAGS operators are not modelled: combining flags does not compile).
+enum EObjectFlags : int32
+{
+	RF_NoFlags = 0x00000000,
+	RF_Transient = 0x00000040,
+};
+
 #define UCLASS(...)
 #define USTRUCT(...)
 #define UPROPERTY(...)

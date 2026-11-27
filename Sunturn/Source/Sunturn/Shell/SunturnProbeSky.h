@@ -17,6 +17,10 @@ namespace SunturnProbeSky
 	// practical lights (lanterns) should be on at that hour; OutDaylight (0..1) how much it is day.
 	void Evaluate(float Hour, FSunturnSkyState& OutSky, float& OutLamp, float& OutDaylight);
 
-	// Name of the mood whose key is closest before the hour (for the overlay), e.g. "golden hour".
+	// English name of the mood whose key is closest before the hour, e.g. "golden hour"
+	// (F1 overlay / diagnostics only).
 	const TCHAR* MoodName(float Hour);
+
+	// The same mood in Turkish, lower case, e.g. "alt\u0131n saat" (shown on the clock dial).
+	const TCHAR* MoodNameTr(float Hour);
 }

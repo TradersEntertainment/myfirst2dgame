@@ -16,6 +16,7 @@
 #include "Shell/SunturnAssetLibrary.h"
 #include "Shell/SunturnAudio.h"
 #include "Shell/SunturnLog.h"
+#include "Shell/SunturnProbeSky.h"
 #include "Shell/SunturnScenery.h"
 #include "Shell/SunturnSkyRig.h"
 
@@ -147,8 +148,8 @@ void FSunturnDiagnostics::AppendOverlay(const FSunturnDiagContext& Ctx, TArray<F
 	{
 		const float Hour = Ctx.Frame->Sky.Hour;
 		const int32 Minutes = int32(Hour * 60.0f + 0.5f) % (24 * 60);
-		Lines.Add(FString::Printf(TEXT("hour %02d:%02d   sun %.2f lux (elev %.0f)   moon %.2f lux   exposure bias %.2f"),
-			Minutes / 60, Minutes % 60, Ctx.Frame->Sky.SunLux, Ctx.Frame->Sky.SunElevationDeg,
+		Lines.Add(FString::Printf(TEXT("hour %02d:%02d (%s)   sun %.2f lux (elev %.0f)   moon %.2f lux   exposure bias %.2f"),
+			Minutes / 60, Minutes % 60, SunturnProbeSky::MoodName(Hour), Ctx.Frame->Sky.SunLux, Ctx.Frame->Sky.SunElevationDeg,
 			Ctx.Frame->Sky.MoonLux, Ctx.Frame->Sky.ExposureBiasEv));
 	}
 	Lines.Add(FString::Printf(TEXT("quality: %s%s   viewport %dx%d"), *Ctx.QualityText,

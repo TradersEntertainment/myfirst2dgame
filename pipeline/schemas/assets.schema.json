@@ -47,7 +47,7 @@
       "type": "array",
       "items": {
        "type": "string",
-       "pattern": "^(opaque|foliage|glass|water|glow|emit_[a-z0-9_]+)$"
+       "pattern": "^((opaque|foliage|glass|water|glow)(_[a-z0-9]+)?|emit_[a-z0-9_]+)$"
       }
      },
      "sway": {

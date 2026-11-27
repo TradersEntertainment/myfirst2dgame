@@ -145,18 +145,30 @@ ISM_USAGE_BIT = 1 << 7
 def allow_instancing(object_path):
     """Let every imported material instance of this mesh draw on instanced static meshes.
 
+    Returns how many material instances were changed (see instancing_pass)."""
+    return instancing_pass(object_path)[0]
+
+
+def instancing_pass(object_path):
+    """Let every imported material instance of this mesh draw on instanced static meshes.
+
     The glTF import makes MaterialInstanceConstants in OUR folder whose parent is engine plugin
     content (/InterchangeAssets/gltf/...) without the "instanced static meshes" usage. The game
     then draws the Default Material on the shell's instanced scenery. Since UE 5.x a material
     instance can override usage flags itself (MaterialInstanceBasePropertyOverrides:
     bOverride_UsageFlags / UsageFlags, Python names override_usage_flags / usage_flags), which
-    gives it its own shaders. Only /Game/ instances are touched. Idempotent; returns how many
-    materials were changed (and saved)."""
+    gives it its own shaders. Only /Game/ instances are touched. Idempotent.
+
+    Returns (changed, complete): how many materials were changed (and saved), and whether every
+    /Game/ material instance of the mesh now has the usage (False when the mesh did not load, this
+    engine's Python has no MaterialInstanceConstant, or one material failed). The runner remembers
+    complete meshes in the import state so later editor starts do not load them again."""
     mesh = load(object_path)
     mic_class = getattr(unreal, "MaterialInstanceConstant", None)
     if mesh is None or mic_class is None:
-        return 0
+        return 0, False
     changed = 0
+    failed = 0
     for slot in getp(mesh, "static_materials", default=None, quiet=True) or []:
         mi = getp(slot, "material_interface", default=None, quiet=True)
         if mi is None or not isinstance(mi, mic_class):
@@ -164,12 +176,14 @@ def allow_instancing(object_path):
         path = mi.get_path_name()
         if not path.startswith("/Game/"):
             continue
+        original = None
         try:
             bpo = mi.get_editor_property("base_property_overrides")
             mask = int(bpo.get_editor_property("override_usage_flags"))
             flags = int(bpo.get_editor_property("usage_flags"))
             if (mask & ISM_USAGE_BIT) and (flags & ISM_USAGE_BIT):
                 continue
+            original = mi.get_editor_property("base_property_overrides")     # a copy, for the undo below
             bpo.set_editor_property("override_usage_flags", mask | ISM_USAGE_BIT)
             bpo.set_editor_property("usage_flags", flags | ISM_USAGE_BIT)
             mi.set_editor_property("base_property_overrides", bpo)
@@ -178,8 +192,16 @@ def allow_instancing(object_path):
             changed += 1
             LOG.info("instanced-mesh usage set on %s" % path)
         except Exception as exc:
+            failed += 1
             LOG.warn("could not set the instanced-mesh usage on %s: %s" % (path, exc))
-    return changed
+            # Put the old flags back, so the instance does not look done (and get saved that way
+            # by the save phase) when the update did not go through; the next start tries again.
+            if original is not None:
+                try:
+                    mi.set_editor_property("base_property_overrides", original)
+                except Exception as exc2:
+                    LOG.warn("could not restore the usage flags of %s: %s" % (path, exc2))
+    return changed, failed == 0
 
 
 def post_import_mesh_fixups(object_path):

@@ -24,7 +24,8 @@ namespace
 	struct FMoodKey
 	{
 		float Hour;
-		const TCHAR* Name;
+		const TCHAR* Name;     // English: F1 overlay / diagnostics only
+		const TCHAR* NameTr;   // Turkish, lower case: what the player sees on the dial
 		float V[ChCount];
 	};
 
@@ -35,23 +36,23 @@ namespace
 	// bias would lift night back to almost daytime brightness.
 	//            sun   moon  sunR  sunG  sunB  sky   tintR tintG tintB fogD   fogF  fogR  fogG  fogB  vol   cloud stars bias  tempK   sat   con   shR   shG   shB   hiR   hiG   hiB   bloom vign  grain lamp
 	const FMoodKey MoodKeys[] = {
-		{ 0.0f, TEXT("night"),
+		{ 0.0f, TEXT("night"), TEXT("gece"),
 			{ 0.0f, 0.25f, 1.0f, 0.6f, 0.4f, 1.8f, 0.60f, 0.70f, 1.00f, 0.025f, 0.20f, 0.010f, 0.015f, 0.035f, 0.35f, 0.25f, 1.0f, -0.3f, 6000.0f, 0.85f, 1.00f, 0.000f, 0.004f, 0.020f, 0.00f, 0.00f, 0.00f, 0.60f, 0.35f, 0.08f, 1.0f } },
-		{ 4.6f, TEXT("blue hour"),
+		{ 4.6f, TEXT("blue hour"), TEXT("mavi saat"),
 			{ 0.0f, 0.15f, 1.0f, 0.6f, 0.4f, 1.6f, 0.65f, 0.75f, 1.00f, 0.030f, 0.22f, 0.050f, 0.080f, 0.170f, 0.40f, 0.30f, 0.5f, 0.0f, 6200.0f, 0.95f, 1.00f, 0.004f, 0.004f, 0.018f, 0.00f, 0.00f, 0.00f, 0.55f, 0.32f, 0.06f, 1.0f } },
-		{ 5.7f, TEXT("dawn"),
+		{ 5.7f, TEXT("dawn"), TEXT("\u015Fafak"),
 			{ 1.5f, 0.03f, 1.0f, 0.62f, 0.42f, 1.2f, 1.00f, 0.85f, 0.88f, 0.050f, 0.35f, 0.420f, 0.380f, 0.450f, 0.60f, 0.30f, 0.1f, 0.2f, 6900.0f, 1.05f, 1.00f, 0.010f, 0.000f, 0.020f, 0.02f, 0.01f, 0.00f, 0.50f, 0.30f, 0.05f, 0.5f } },
-		{ 8.0f, TEXT("morning"),
+		{ 8.0f, TEXT("morning"), TEXT("sabah"),
 			{ 6.0f, 0.0f, 1.0f, 0.90f, 0.78f, 1.0f, 1.00f, 0.98f, 1.00f, 0.030f, 0.25f, 0.400f, 0.450f, 0.550f, 0.40f, 0.30f, 0.0f, 0.0f, 6600.0f, 1.05f, 1.02f, 0.010f, 0.000f, 0.020f, 0.01f, 0.005f, 0.00f, 0.40f, 0.28f, 0.05f, 0.0f } },
-		{ 12.5f, TEXT("noon"),
+		{ 12.5f, TEXT("noon"), TEXT("\u00F6\u011Fle"),
 			{ 10.0f, 0.0f, 1.0f, 0.97f, 0.92f, 1.0f, 1.00f, 1.00f, 1.00f, 0.015f, 0.20f, 0.450f, 0.550f, 0.700f, 0.20f, 0.35f, 0.0f, -0.2f, 6500.0f, 1.00f, 1.03f, 0.008f, 0.000f, 0.020f, 0.00f, 0.00f, 0.00f, 0.35f, 0.25f, 0.04f, 0.0f } },
-		{ 16.8f, TEXT("golden hour"),
+		{ 16.8f, TEXT("golden hour"), TEXT("alt\u0131n saat"),
 			{ 4.0f, 0.0f, 1.0f, 0.72f, 0.42f, 1.0f, 1.00f, 0.92f, 0.85f, 0.025f, 0.22f, 0.550f, 0.420f, 0.300f, 0.50f, 0.30f, 0.0f, 0.0f, 7200.0f, 1.12f, 1.04f, 0.012f, 0.000f, 0.022f, 0.03f, 0.015f, 0.00f, 0.45f, 0.30f, 0.05f, 0.1f } },
-		{ 18.3f, TEXT("dusk"),
+		{ 18.3f, TEXT("dusk"), TEXT("alacakaranl\u0131k"),
 			{ 1.2f, 0.03f, 1.0f, 0.50f, 0.32f, 1.2f, 0.95f, 0.80f, 0.85f, 0.030f, 0.25f, 0.400f, 0.250f, 0.250f, 0.60f, 0.30f, 0.1f, 0.2f, 7000.0f, 1.10f, 1.02f, 0.012f, 0.000f, 0.025f, 0.02f, 0.01f, 0.00f, 0.50f, 0.32f, 0.06f, 0.7f } },
-		{ 19.2f, TEXT("blue hour"),
+		{ 19.2f, TEXT("blue hour"), TEXT("mavi saat"),
 			{ 0.0f, 0.12f, 1.0f, 0.5f, 0.3f, 1.6f, 0.65f, 0.75f, 1.00f, 0.030f, 0.22f, 0.060f, 0.090f, 0.180f, 0.40f, 0.30f, 0.4f, 0.0f, 6200.0f, 0.95f, 1.00f, 0.004f, 0.004f, 0.018f, 0.00f, 0.00f, 0.00f, 0.55f, 0.32f, 0.06f, 1.0f } },
-		{ 21.0f, TEXT("night"),
+		{ 21.0f, TEXT("night"), TEXT("gece"),
 			{ 0.0f, 0.25f, 1.0f, 0.6f, 0.4f, 1.8f, 0.60f, 0.70f, 1.00f, 0.025f, 0.20f, 0.010f, 0.015f, 0.035f, 0.35f, 0.25f, 1.0f, -0.3f, 6000.0f, 0.85f, 1.00f, 0.000f, 0.004f, 0.020f, 0.00f, 0.00f, 0.00f, 0.60f, 0.35f, 0.08f, 1.0f } },
 	};
 
@@ -224,5 +225,16 @@ namespace SunturnProbeSky
 		}
 		const int32 Segment = FindSegment(H);
 		return MoodKeys[WrapIndex(Segment)].Name;
+	}
+
+	const TCHAR* MoodNameTr(float Hour)
+	{
+		float H = std::fmod(Hour, 24.0f);
+		if (H < 0.0f)
+		{
+			H += 24.0f;
+		}
+		const int32 Segment = FindSegment(H);
+		return MoodKeys[WrapIndex(Segment)].NameTr;
 	}
 }
