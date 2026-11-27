@@ -529,10 +529,8 @@ private:
     float accumulator_ = 0.0f;
     float pending_notches_ = 0.0f;
 
-    // Lale
-    float lale_x_ = 6.0f;
-    float lale_v_ = 0.0f;
-    float lale_facing_ = 1.0f;
+    // Lale (her movement lives in LaleBody / step_body)
+    LaleBody body_;
     bool astrolabe_ = false;
     float beat_t_ = -1.0f;           // kindling beat clock (<0: none)
     bool beat_struck_ = false;
@@ -575,6 +573,9 @@ private:
 
     std::array<Event, max_events> events_ = {};
     std::int32_t event_count_ = 0;
+    std::array<Feedback, max_feedback> feedback_ = {};
+    std::int32_t feedback_count_ = 0;
+    void push_feedback(FeedbackKind kind, float strength, float duration_s, Vec3 pos);
 };
 
 }  // namespace stdemo
