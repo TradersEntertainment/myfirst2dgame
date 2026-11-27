@@ -164,7 +164,7 @@ def main():
         print('%-52s %8.3f  %-14s %s %s' % (r['target'], r['value'], rng, 'PASS' if r['pass'] else 'FAIL', r['note']))
     if '--json' in sys.argv:
         with open(sys.argv[sys.argv.index('--json') + 1], 'w') as f:
-            json.dump(res, f, indent=1)
+            json.dump(res, f, indent=1, default=float)
 
 
 if __name__ == '__main__':

@@ -7,24 +7,23 @@
  "timing_s": {
   "atelier": 108.3,
   "peers": 0.0,
-  "world": 632.9,
-  "render_total": 357.9,
-  "compose": 0.6,
-  "key": 249.0
+  "world": 377.3,
+  "render_total": 647.5,
+  "compose": 0.7,
+  "key": 270.2
  },
  "log": [
   "figure rigged.glb: 51136 triangles, rig yes (80 joints), front rig (high): the toes (foot -> ball bones) and the left-right axis of the shoulders agree within 0 deg",
   "  geometry cue alone points 0 deg from the rig front (high)",
-  "rendered face_000.png 560x672 16 spp in 22.6 s",
-  "rendered face_040.png 560x672 16 spp in 19.6 s",
-  "rendered face_090.png 560x672 16 spp in 14.8 s",
-  "rendered portrait.png 800x800 32 spp in 45.4 s",
-  "rendered weights_000.png 424x360 4 spp in 2.3 s",
-  "rendered weights_090.png 158x360 4 spp in 0.8 s",
-  "rendered weights_180.png 424x360 4 spp in 1.5 s",
+  "rendered world_night_full.png 1920x1080 8 spp in 95.3 s",
+  "rendered world_night_3x.png 720x720 16 spp in 58.5 s",
+  "rendered world_morning_full.png 1920x1080 4 spp in 73.3 s",
+  "rendered world_morning_3x.png 720x720 8 spp in 38.7 s",
+  "rendered world_noon_full.png 1920x1080 4 spp in 69.4 s",
+  "rendered world_noon_3x.png 720x720 8 spp in 31.4 s",
   "figure rigged.glb: 51136 triangles, rig yes (80 joints), front rig (high): the toes (foot -> ball bones) and the left-right axis of the shoulders agree within 0 deg",
   "  geometry cue alone points 0 deg from the rig front (high)",
-  "rendered key.png 1920x1080 28 spp in 247.7 s"
+  "rendered key.png 1920x1080 20 spp in 268.1 s"
  ],
  "title": "lale_taslak_0b — taslak Lale",
  "idea": "Tripo 3. setin taslağı: uzun kömür rengi yün palto, kök boya atkı, keten yaka — bugüne kadarki tek Lale",
@@ -550,9 +549,9 @@
     669.8
    ],
    "oklab_L": {
-    "mean": 0.233,
-    "p5": 0.141,
-    "p98": 0.383
+    "mean": 0.237,
+    "p5": 0.123,
+    "p98": 0.413
    },
    "chroma_p95": 0.046
   },
@@ -565,8 +564,8 @@
     669.8
    ],
    "oklab_L": {
-    "mean": 0.379,
-    "p5": 0.191,
+    "mean": 0.371,
+    "p5": 0.166,
     "p98": 0.522
    },
    "chroma_p95": 0.09
@@ -580,11 +579,11 @@
     669.8
    ],
    "oklab_L": {
-    "mean": 0.56,
-    "p5": 0.359,
-    "p98": 0.726
+    "mean": 0.529,
+    "p5": 0.321,
+    "p98": 0.722
    },
-   "chroma_p95": 0.026
+   "chroma_p95": 0.027
   },
   "camera": {
    "dist": 21.0,
@@ -634,6 +633,7 @@
    "ik hand_l: off its target by 3.7 cm, pole angle -155",
    "ik hand_r: off its target by 7.1 cm, pole angle 150",
    "pose p8_diz_cokme: lowest point moved 1.1 cm to the ground",
+   "stand-ins: braid, lighter, pole",
    "key: flame at (1229, 756) px, head at (1155, 307) px of 1920x1080"
   ],
   "flame_px": [
@@ -643,6 +643,11 @@
   "head_px": [
    1155.073585510254,
    307.002317905426
+  ],
+  "standins": [
+   "braid",
+   "lighter",
+   "pole"
   ]
  }
 }

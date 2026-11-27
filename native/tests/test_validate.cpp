@@ -241,3 +241,25 @@ ST_TEST(validate_v18_reproduces_finding_f1_of_the_p2_walkthrough) {
     const ValidationReport proposed = run("[108.4, 0.85, 0.45]");
     ST_EXPECT(!has_code(proposed, "V18"));
 }
+
+// MECHANIC R6.2 / R6.9 as marked [action, 2026-11-27]: no hour changes collision. An hour gate on
+// a way Lale walks is warned about (an error once M3b replaces the rail); Lokum-only ways and
+// latch gates are not.
+ST_TEST(validate_R6_2_action_mark_no_hour_gate_on_lale_ways) {
+    Chapter c;
+    const ValidationReport r = validate_text(
+        "'rail': {'nodes': [{'id': 'n0', 'pos': [0, 0, 0]}, {'id': 'n1', 'pos': [5, 0, 0]}, {'id': 'n2', 'pos': [10, 0, 0]},"
+        "                  {'id': 'n3', 'pos': [15, 0, 0]}],"
+        "         'segments': [{'id': 's0', 'a': 'n0', 'b': 'n1', 'open_if': 'hour_in(5, 8)'},"
+        "                      {'id': 's1', 'a': 'n1', 'b': 'n2', 'who': 'companion', 'open_if': 'hour_in(5, 8)'},"
+        "                      {'id': 's2', 'a': 'n2', 'b': 'n3'}]}",
+        c);
+    std::int32_t on_s0 = 0;
+    std::int32_t on_s1 = 0;
+    for (const std::string& w : r.warnings) {
+        if (w.find("segment \"s0\": Lale's way opens by an hour") != std::string::npos) ++on_s0;
+        if (w.find("segment \"s1\": Lale's way opens by an hour") != std::string::npos) ++on_s1;
+    }
+    ST_EXPECT(on_s0 == 1);
+    ST_EXPECT(on_s1 == 0);
+}

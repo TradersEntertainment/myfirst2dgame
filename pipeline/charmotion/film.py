@@ -15,8 +15,7 @@ from PIL import Image
 from . import common
 from . import render as R
 
-LABEL = ("core: clips, fades, walk sync, lean, breathing, spring chains  |  PROTOTYPE (tool): spring-limit fix "
-         "+ capsule push-out  |  cloth: keyed tails & braid + springs (path b)")
+LABEL = "CORE: clips fades sync lean breath springs | PROTOTYPE: limit fix + push-out | cloth keyed+springs"
 
 
 def captions_for(dump):
@@ -37,6 +36,7 @@ def main(argv=None):
     ap.add_argument("--height", type=float, default=0.3)
     ap.add_argument("--max-frames", type=int, default=205)
     ap.add_argument("--gif-only", action="store_true")
+    ap.add_argument("--no-gif", action="store_true")
     ap.add_argument("--t0", type=float, default=0.0)
     ap.add_argument("--t1", type=float, default=-1)
     args = ap.parse_args(argv)
@@ -59,6 +59,8 @@ def main(argv=None):
         mp4 = os.path.join(out_dir, "lale_motion_test_01%s.mp4" % ("_day" if args.day else ""))
         R.encode(fdir, mp4)
         print("[film]", mp4)
+    if args.no_gif:
+        return
     # run loop: one cycle of the steady run, small, looping gif
     a = R.SEQ_TIMES["run1"][0] + 0.7
     fdir, n = R.film(dump, poser, out_dir, "runloop", res=(480, 270), samples=12, height_frac=0.42, t0=a, t1=a + 0.7,

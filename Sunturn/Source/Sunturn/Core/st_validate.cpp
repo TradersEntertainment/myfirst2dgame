@@ -959,6 +959,18 @@ void Validator::check_v11() {
         }
         if (!opens) e("V11", cat({"segment \"", s.id, "\" has an hour gate that no hour of the arc opens"}));
     }
+    // MECHANIC R6.2 / R6.9 as marked [action, 2026-11-27]: no hour changes any collision, and
+    // Lale's free body changes depth only through portals; an hour gate on a way Lale walks is a
+    // rail-era construct (a warning now, an error once M3b's platform body replaces the rail).
+    for (std::size_t i = 0; i < c_.segments.size(); ++i) {
+        const RailSegment& s = c_.segments[i];
+        if (s.open_if == no_expr || (static_cast<std::uint8_t>(s.who) & static_cast<std::uint8_t>(Who::Player)) == 0) continue;
+        std::vector<std::uint8_t> seen(c_.vars.size(), 0);
+        if (expr_is_time_only(c_, s.open_if) || reads_local(s.open_if, seen)) {
+            w("V11", cat({"segment \"", s.id, "\": Lale's way opens by an hour; no hour changes collision (R6.2 [action]) - "
+                          "gate a portal or latch the hour through a trigger"}));
+        }
+    }
     // Interactables / slots / spots whose availability reads a local hour are hour gates that are
     // not entry-tested: a pool walking away would take the prompt with it (R6.9).
     for (const InteractableSpec& s : c_.interactables) {

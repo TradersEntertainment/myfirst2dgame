@@ -10,7 +10,6 @@ The day is sampled every 10 minutes and each sign change is bisected to 1 s. A b
 threshold between two samples (an event pair less than 10 min apart) can be missed; that does not
 happen at 38.5 N.
 """
-import math
 from datetime import timedelta
 
 from . import ephem, timescale

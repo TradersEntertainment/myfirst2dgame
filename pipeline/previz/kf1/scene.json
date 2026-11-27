@@ -553,10 +553,11 @@
    "asset": "sat_brass_disc",
    "pos": [
     110.2,
-    0.0,
+    -0.03,
     0.4
    ],
-   "yaw": 15
+   "yaw": 15,
+   "state": "flush with the cobbles (lowered 3 cm after detail_cat_pots_disc showed the stone proud; finals rendered before this fix)"
   },
   {
    "name": "chairs",

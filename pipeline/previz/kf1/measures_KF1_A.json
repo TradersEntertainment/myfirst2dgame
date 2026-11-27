@@ -1,0 +1,106 @@
+[
+ {
+  "target": "frame mean L",
+  "value": 0.216,
+  "lo": 0.2,
+  "hi": 0.26,
+  "pass": true,
+  "note": ""
+ },
+ {
+  "target": "darkest 5 % L",
+  "value": 0.116,
+  "lo": 0.06,
+  "hi": null,
+  "pass": true,
+  "note": ""
+ },
+ {
+  "target": "moonlit lime wall L (x 109-110)",
+  "value": 0.279,
+  "lo": 0.24,
+  "hi": 0.3,
+  "pass": true,
+  "note": "n=35577"
+ },
+ {
+  "target": "lime wall 0.5 m from the lantern L",
+  "value": 0.848,
+  "lo": 0.75,
+  "hi": 0.85,
+  "pass": true,
+  "note": "n=2503"
+ },
+ {
+  "target": "clipped wall px beyond 0.25 m of the flame",
+  "value": 2275.0,
+  "lo": null,
+  "hi": 0,
+  "pass": false,
+  "note": ""
+ },
+ {
+  "target": "Lale coat vs lit wall dL",
+  "value": 0.213,
+  "lo": 0.3,
+  "hi": null,
+  "pass": false,
+  "note": "coat 0.10 (n=4111) wall 0.32"
+ },
+ {
+  "target": "chroma outside the pool, 95th pct",
+  "value": 0.066,
+  "lo": null,
+  "hi": 0.07,
+  "pass": true,
+  "note": "n=1795970"
+ },
+ {
+  "target": "honey pool C 95th pct (must exceed outside)",
+  "value": 0.093,
+  "lo": 0.07149283587932587,
+  "hi": null,
+  "pass": true,
+  "note": ""
+ },
+ {
+  "target": "bakery window L - lantern glass L (must be < 0)",
+  "value": -0.468,
+  "lo": null,
+  "hi": -0.02,
+  "pass": true,
+  "note": "bakery 0.53 lantern 0.99"
+ },
+ {
+  "target": "shop-clock dial px at 1080p",
+  "value": 59.575,
+  "lo": 59,
+  "hi": null,
+  "pass": true,
+  "note": ""
+ },
+ {
+  "target": "aperture px at 1080p (20 px floor)",
+  "value": 23.834,
+  "lo": 20,
+  "hi": null,
+  "pass": true,
+  "note": ""
+ },
+ {
+  "target": "tower shaft DOF blur px (<= 2)",
+  "value": 2.141,
+  "lo": null,
+  "hi": 2.0,
+  "pass": false,
+  "note": ""
+ },
+ {
+  "target": "fig framer DOF blur px (~13)",
+  "value": 13.958,
+  "lo": 8,
+  "hi": 20,
+  "pass": true,
+  "note": ""
+ }
+]

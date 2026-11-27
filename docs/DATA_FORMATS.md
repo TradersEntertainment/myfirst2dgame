@@ -575,20 +575,24 @@ flame also has a hidden **kindle serial** (saved) for R2.2.
 **What the world does by itself** (R10; chapters never author it):
 | Interaction | Input | Effect |
 |---|---|---|
-| **kindle Lokum** | E at Lokum (within `lokum.kindle_range`) | astrolabe lowered and `lale.matches`: a match, his flame takes the SKY hour; raised: the chosen light — Gök (the sky) or an owned lens, chosen with W/S (resets to Gök on each raise). The kneel beat ≈ 1.4 s, input locked, the sky stops (MECHANIC 2.2). Works with an item in hand (it stays lit and held). Matches and lenses kindle ONLY Lokum (R2.3) |
-| **flames meet** (R2) | E holding a hand flame at Lokum or at a flame prop in focus; or Lokum reaching a prop's wick when its `light_by` has `"lokum"` | one unlit → it takes the other's hour; both lit → the one kindled more recently (larger serial) gives; a fixed flame never takes; the taking prop's `catch_if` may refuse. The giving flame blooms |
-| **put out** | hold E 0.6 s at Lokum or a flame prop; with nothing in focus: pinch the held taper / pole | obeys `snuff` / `fixed` / `snuff_if`; `do_snuffed` |
+| **kindle Lokum** | Strike (pad X, J) or E at Lokum (within `lokum.kindle_range`) | astrolabe lowered and `lale.matches`: a match, his flame takes the SKY hour; raised: the chosen light — Gök (the sky) or an owned lens, chosen with W/S (resets to Gök on each raise). The kneel beat ≈ 1.4 s, input locked, the sky stops (MECHANIC 2.2). Works with an item in hand (it stays lit and held). Matches and lenses kindle ONLY Lokum (R2.3) |
+| **flames meet** (R2) | Strike or E holding a hand flame at Lokum or at a flame prop in focus; or Lokum reaching a prop's wick when its `light_by` has `"lokum"` | one unlit → it takes the other's hour; both lit → the one kindled more recently (larger serial) gives; a fixed flame never takes; the taking prop's `catch_if` may refuse. The giving flame blooms |
+| **put out** | the Cap (pad LB, K, F) held 0.6 s within 1.2 m of Lokum or a lit flame prop, or keyboard E held 0.6 s; a Cap tap (or a hold) with no lit flame in focus pinches the held taper / pole. The Strike never puts out | obeys `snuff` / `fixed` / `snuff_if`; `do_snuffed` |
 | **a hand flame goes out** | it leaves Lale's hand (put back, swapped, consumed) | R1.5 |
 
-**Inputs as implemented (M3, 2026-11-27; ACTION.md 2.2 is the table).** The fire acts (kindle,
-meet, put out) are **Strike** (pad X, keyboard J / left mouse) — and keyboard **E** (Interact) when no
-hand target is in focus; the hand interactions (pick up, put back, use an interactable, a slot) are
-**Hands** (pad B) — and keyboard E, hands first. So on the pad X never picks anything up and B never
-kindles; on the keyboard E does both, exactly as R10 says. Tap and hold are told apart on release
-(< 0.6 s = tap); a hold reaching 0.6 s puts out at once. The book (Journal) is N on the keyboard
-(the shell's mapping); Jump (pad A / Space, the rail body's cosmetic hop), Cap (pad LB tap / F) and
-Strike-held are polled (`st_platform.h` Button::Jump, Strike, Cap, Hands) and read by the action
-layer later. Kindling, meeting and putting out need her standing (A13: grounded, slower than
+**Inputs as implemented (integrator, 2026-11-27; MECHANIC R10 as marked [action] and ACTION.md 2.2
+are binding).** The fire acts (kindle, meet) are **Strike** (pad X, keyboard J / left mouse) and act
+**on press**; the Strike never puts anything out. Keyboard **E** (Interact) keeps the old table: hands
+first, and with no hand target in focus a tap is the fire act and a 0.6 s hold puts out (tap and hold
+told apart on release). **Cap** (pad LB while the astrolabe is lowered, K, F, right mouse): a tap
+pinches the held taper when no lit flame is in focus (K3); held 0.6 s standing within 1.2 m of a lit
+lamp or Lokum it puts that flame out (with nothing lit in focus the hold pinches the hand flame). The
+hand interactions (pick up, put back, use an interactable, a slot) are **Hands** (pad B) and keyboard
+E. So on the pad X never picks anything up and B never kindles. The book (Journal) is N / View. Menus
+confirm with E or pad A (`menu_confirm`: Interact or Jump), go back with Esc / Backspace / pad B (the
+shell sends Back for pad B in addition to Hands). Jump (pad A / Space, the rail body's cosmetic hop)
+and Strike-held are polled and read by the action layer (M3b). **R3.1 [action]:** a hand flame's
+pool counts only while Lale is grounded (the rail body is airborne during its hop). Kindling, meeting and putting out need her standing (A13: grounded, slower than
 0.5 m/s); raising the astrolabe while moving brakes her first. Lokum in Lale's pack can be kindled
 (he is on her back). **Focus:** Lokum is a fire target within `kindle_range` (3D, root to root); a
 flame prop when `|x(hand) − x(wick)| ≤ flame.radius` and the wick is at most 2.6 m above her feet; the
@@ -948,9 +952,9 @@ line number. Inputs are synthesised exactly like a player's.
 | `press <button>…` · `hold <button>… for <s>` | buttons: `left right up down hurry hop interact companion astrolabe turn_back turn_forward journal pause back jump strike cap hands` |
 | `turn_to <hour> [timeout <s>]` | raise the astrolabe and turn until `|hour − h| < 0.03` (lowered afterwards) |
 | **`select sky\|<lens>`** | raise the astrolabe and choose the kindling light (W/S); stays raised |
-| **`kindle sky\|<lens> [timeout <s>]`** | walk to within kindle range of Lokum, (`sky` without the astrolabe = a match; else raise, select), E at Lokum, wait until the kneel beat ended |
-| **`meet <flame> [timeout <s>]`** | walk to `lokum` or a flame prop and press E with the hand flame held (R2) |
-| **`put_out <flame> [timeout <s>]`** | walk there and hold E 0.6 s; `put_out taper` (the held item) pinches it |
+| **`kindle sky\|<lens> [timeout <s>]`** | walk to within kindle range of Lokum, (`sky` without the astrolabe = a match; else raise, select), Strike at Lokum, wait until the kneel beat ended |
+| **`meet <flame> [timeout <s>]`** | walk to `lokum` or a flame prop and press Strike with the hand flame held (R2) |
+| **`put_out <flame> [timeout <s>]`** | walk until the flame is in focus within 1.1 m, hold the Cap 0.75 s; `put_out taper` (the held item) pinches it |
 | `wait <s>` · `wait_until <expr> [timeout <s>]` · `expect <expr>` | let time pass · default timeout 30 s · fail unless true now |
 | `dump <name>` · `teleport <entity>` · `end` | FrameView JSON (`--dump-dir`) · debug only (rejected with `--strict`) · required last: the chapter is complete |
 
@@ -960,10 +964,11 @@ door fade or an interaction clip to end, unless a notebook page is open (the pre
 sends one frame with the edge and waits for the short interaction lock. `turn_to` finishes within
 0.004 h with the dial at rest (or when a cutscene takes the sky over on the way). `kindle sky` uses a
 match when no hand flame is held, else the astrolabe's Gök; `kindle`, `meet` and `put_out` walk until
-the target is the fire focus (see §5.12, inputs) and use **Strike**; `put_out <held item>` pinches where
+the target is the fire focus (see §5.12, inputs); `kindle` and `meet` press **Strike**, `put_out` holds
+the **Cap** (and walks on until the focus is within 1.1 m); `put_out <held item>` pinches where
 she stands (send Lokum away first if he is within reach: he is the nearer fire target). `end` waits
 up to 180 s for the chapter to complete. Expressions may use `state(lokum | lale | <item>, word)` for
-every mode word (the loader's chapter gets those words interned by Game).
+every mode word (`load_chapter_json` interns those words in every chapter).
 
 **Soak** (`st_sim --soak <seconds> [--seed n] [--recover]`): random tokens (walk, hurry, hop,
 interact, hold-interact, companion, raise + turn, select + strike, strike, hold strike) with the
@@ -976,7 +981,10 @@ state itself was cut, MECHANIC 11.16). Named trap seeds (CORE_DELTA 1.12) live i
 **Other st_sim modes:** `--dump-at T1,T2 --dump-dir D` (idle, sim seconds), `--dump-every FPS --from S
 --to S` (with `--solve`), `--layers both` (every dump also as `<name>_l1.json`, layer 1 only:
 no motes, pool lights, pool voices, glass tints, dressing; pools and debug anchors stay as data),
-`--debug-anchors` (fills `hour_anchors`), `--validate`, `--check-clips`, `--bench N`, `--strict`.
+`--debug-anchors` (fills `hour_anchors`), `--validate`, `--check-clips`, `--bench N` (timing of
+update(1/60 s) + frame(), and the heap allocations in the timed frames, counted by st_sim's own
+global operator new), `--strict`. `make -C native sim-asan` builds `build/st_sim_asan` (ASan + UBSan)
+for soak runs.
 
 ---
 
@@ -1388,6 +1396,17 @@ format features each needs are already in this document:
     notebook page with Interact, waits for `has_lens(dawn)` (the `lens` action follows a timed
     `lale_play`), expects the Dawn lamp's pool to be quiet at 06:00 (06:05 is within `quiet_h`),
     and gives the finale 60 s (the cat's 50 m `actor_go` is timed).
+28. **(integrator) The action marks applied to what the core already did:** the Strike acts on
+    press and never puts out; put out is the Cap held 0.6 s within 1.2 m (or keyboard E held);
+    a Cap tap pinches the taper (K3); a hand flame's pool counts only while Lale is grounded
+    (R3.1). The slice frames were regenerated (the kneel starts one frame earlier, on press).
+29. **(integrator) Emitter bindings now smooth** (R6.6) like every other binding, and every
+    smoothed binding settles exactly once the remaining ease is below 1e-6 (no denormal tails);
+    the slice frames' particle lists changed accordingly.
+30. **(integrator) Validator, V11 warning:** a segment Lale may use whose `open_if` reads an hour
+    (sky or local) is warned about: no hour changes collision (R6.2 [action]); gate a portal or
+    latch the hour through a trigger. It becomes an error with M3b's free body.
+31. **(integrator) The 22:00 lens is "Yatsı"** in Turkish (`loc/tr.json` `lens_evening`; DIRECTOR_NOTES 7).
 
 **Findings for the designers** (from walking P2 and I3 through the resolver):
 - **F1 · P2, the taper try is on the edge.** At the authored cat anchor (108.4, 0.75, 0.6) the

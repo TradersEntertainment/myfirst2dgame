@@ -113,6 +113,22 @@ $(BUILD)/st_sim: $(gcc20_CORE_OBJ) $(SIM_OBJ)
 	@echo "  LD  st_sim"
 	@$(gcc20_CXX) $(gcc20_FLAGS) $^ -o $@
 
+# st_sim under ASan + UBSan (integrator: soak runs). Not part of "all" or "test".
+#   make sim-asan && build/st_sim_asan --data ../Sunturn/Content/Sunturn/Data --chapter sandbox --soak 600 --recover
+SIM_ASAN_OBJ := $(BUILD)/asan/sim/st_sim.o
+$(SIM_ASAN_OBJ): $(SIM_SRC)
+	@mkdir -p $(@D)
+	@echo "  CXX [asan] sim/st_sim"
+	@$(asan_CXX) $(asan_FLAGS) $(WARN) -I$(CORE_DIR) -MMD -MP -c $< -o $@
+-include $(SIM_ASAN_OBJ:.o=.d)
+
+$(BUILD)/st_sim_asan: $(asan_CORE_OBJ) $(SIM_ASAN_OBJ)
+	@echo "  LD  st_sim_asan"
+	@$(asan_CXX) $(asan_FLAGS) $^ $(asan_LDFLAGS) -o $@
+
+sim-asan: $(BUILD)/st_sim_asan
+.PHONY: sim-asan
+
 all: $(foreach c,$(CONFIGS),$(BUILD)/$(c)/st_tests) $(BUILD)/st_sim
 
 configs:

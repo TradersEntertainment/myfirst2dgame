@@ -241,6 +241,8 @@ bool World::init(const Chapter& c, const Catalog& catalog, Log& log, const World
     }
     emitter_visible.assign(c.emitters.size(), 1);
     emitter_live.assign(c.emitters.size(), EmitterLive{});
+    emitter_binds.assign(c.emitters.size(), std::vector<BindState>{});
+    for (std::size_t i = 0; i < c.emitters.size(); ++i) emitter_binds[i].assign(c.emitters[i].binds.size(), BindState{});
     emitter_sound_pos_.assign(c.audio.emitters.size(), Vec3{});
     emitter_sound_here_.assign(c.audio.emitters.size(), 0.0f);
 
@@ -1556,15 +1558,9 @@ void World::step_props(float dt) {
                                                                      spec.velocity.y};
         const std::int32_t place = spec.place.of_place ? find_place(c, PlaceKind::Emitter, static_cast<Index>(i)) : -1;
         const EvalContext ctx = eval_ctx_here(place >= 0 ? local_hour_of_place(place) : sky_h, scratch);
-        // EmitterSpec bindings carry no runtime state of their own: smoothing lives in a scratch
-        // per emitter would cost memory; emitters use instant bindings.
-        for (const Binding& b : spec.binds) {
-            const float v = eval_binding(b, c, ctx);
-            if (b.param < 0 || b.param >= static_cast<std::int32_t>(EmitterParam::Count)) continue;
-            float& t = prm[static_cast<std::size_t>(b.param)];
-            if (b.mode == BindMode::Set) t = v;
-            else if (b.mode == BindMode::Mul) t *= v;
-            else t += v;
+        // R6.6: emitter bindings smooth like every other binding (state sized at load)
+        if (!spec.binds.empty()) {
+            apply_bindings(spec.binds, emitter_binds[i], c, ctx, dt, prm, static_cast<std::int32_t>(EmitterParam::Count));
         }
         l.enabled = emitter_visible[i] != 0 && (spec.when == no_expr || truthy(eval_chapter_expr(c, spec.when, ctx, 1.0f)));
         l.rate = max_of(0.0f, prm[static_cast<std::size_t>(EmitterParam::Rate)]);

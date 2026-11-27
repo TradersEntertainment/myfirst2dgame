@@ -4,7 +4,6 @@ Line figures are written here by hand as Bayer/Flamsteed designations (the conve
 stick figures; facts of the sky, not anyone's artwork). They are for checking and for the debug
 overlay only - the game never draws constellation lines.
 """
-import math
 import os
 
 import numpy as np

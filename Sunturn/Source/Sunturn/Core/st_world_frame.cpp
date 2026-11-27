@@ -799,6 +799,7 @@ bool World::restore_snapshot(const json::Value& snapshot, std::vector<std::strin
     // K2: the hysteresis memory, the dwell and binding smoothing are cleared and resolved fresh
     for (PropState& p : props) reset_bind_states(p.binds);
     for (LightState& l : lights) reset_bind_states(l.binds);
+    for (std::vector<BindState>& eb : emitter_binds) reset_bind_states(eb);
     reset_bind_states(sky_binds);
     hours.clear_memory();
     for (TaskSlot& t : tasks_) t.active = false;

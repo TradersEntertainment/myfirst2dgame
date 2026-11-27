@@ -18,8 +18,10 @@
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <filesystem>
+#include <new>
 #include <string>
 #include <string_view>
 #include <system_error>
@@ -36,6 +38,28 @@
 #include "st_sol.h"
 #include "st_str.h"
 #include "st_validate.h"
+
+// Counting allocator (integrator): every global operator new in this tool bumps a counter, so
+// --bench can report the steady-state allocations per frame (CORE_ARCHITECTURE 6: none wanted).
+namespace {
+std::uint64_t g_allocations = 0;
+}  // namespace
+void* operator new(std::size_t n) {
+    ++g_allocations;
+    void* p = std::malloc(n == 0 ? 1 : n);
+    if (p == nullptr) std::abort();
+    return p;
+}
+void* operator new[](std::size_t n) {
+    ++g_allocations;
+    void* p = std::malloc(n == 0 ? 1 : n);
+    if (p == nullptr) std::abort();
+    return p;
+}
+void operator delete(void* p) noexcept { std::free(p); }
+void operator delete[](void* p) noexcept { std::free(p); }
+void operator delete(void* p, std::size_t) noexcept { std::free(p); }
+void operator delete[](void* p, std::size_t) noexcept { std::free(p); }
 
 namespace {
 
@@ -510,13 +534,18 @@ int bench(const Args& a) {
     }
     std::vector<double> us;
     us.reserve(static_cast<std::size_t>(a.bench));
+    std::uint64_t allocs = 0;
+    std::uint64_t alloc_frames = 0;
     for (int i = 0; i < a.bench; ++i) {
         st::InputState in;
         in.move_x = (i / 240) % 2 == 0 ? 1.0f : -1.0f;
+        const std::uint64_t a0 = g_allocations;
         const auto t0 = std::chrono::steady_clock::now();
         g.update(1.0f / 60.0f, in);
         g.frame();
         const auto t1 = std::chrono::steady_clock::now();
+        allocs += g_allocations - a0;
+        if (g_allocations != a0) ++alloc_frames;
         us.push_back(std::chrono::duration<double, std::micro>(t1 - t0).count());
     }
     std::sort(us.begin(), us.end());
@@ -527,6 +556,9 @@ int bench(const Args& a) {
     const double p99 = us.empty() ? 0.0 : us[us.size() * 99 / 100];
     std::printf("st_sim --bench %s: %d frames of update(1/60 s = 2 sub-steps) + frame(): mean %.1f us, median %.1f us, p99 %.1f us (budget 500 us)\n",
                 a.chapter.c_str(), a.bench, mean, p50, p99);
+    std::printf("st_sim --bench %s: heap allocations in the timed frames: %llu in %llu of %d frames (%.2f per frame)\n",
+                a.chapter.c_str(), static_cast<unsigned long long>(allocs), static_cast<unsigned long long>(alloc_frames), a.bench,
+                a.bench > 0 ? static_cast<double>(allocs) / static_cast<double>(a.bench) : 0.0);
     return p50 < 500.0 ? 0 : 1;
 }
 

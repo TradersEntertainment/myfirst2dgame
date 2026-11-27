@@ -8,17 +8,21 @@ import os
 import shutil
 import struct
 import subprocess
+import tempfile
+from pathlib import Path
 
-PKG_DIR = os.path.dirname(os.path.abspath(__file__))
-PIPELINE_DIR = os.path.dirname(PKG_DIR)
-REPO = os.path.dirname(PIPELINE_DIR)
-PREVIEWS = os.path.join(REPO, 'previews', 'character')
-SCRATCH = os.environ.get('SUNTURN_CHARACTER_SCRATCH', '/tmp/sunturn-character')
-POSES_DIR = os.path.join(PKG_DIR, 'poses')
-TOOLS = os.environ.get('SUNTURN_TRIPO_TOOLS', '/tmp/sunturn-tripo-tools')
+# Paths are built with pathlib and handed on as str; nothing here is Linux-only. The two scratch
+# folders default to the system temp folder (/tmp on Linux, %TEMP% on Windows).
+PKG_DIR = str(Path(__file__).resolve().parent)
+PIPELINE_DIR = str(Path(PKG_DIR).parent)
+REPO = str(Path(PIPELINE_DIR).parent)
+PREVIEWS = str(Path(REPO) / 'previews' / 'character')
+SCRATCH = os.environ.get('SUNTURN_CHARACTER_SCRATCH') or str(Path(tempfile.gettempdir()) / 'sunturn-character')
+POSES_DIR = str(Path(PKG_DIR) / 'poses')
+TOOLS = os.environ.get('SUNTURN_TRIPO_TOOLS') or str(Path(tempfile.gettempdir()) / 'sunturn-tripo-tools')
 # the kit's decoder is used read-only (it is a plain Node script; we only run it)
-DECODER = os.path.join(PIPELINE_DIR, 'cozykit', 'tools', 'gltf_decode.mjs')
-ROUND1 = os.path.join(REPO, 'docs', 'design', 'character', 'lale_round1.json')
+DECODER = str(Path(PIPELINE_DIR) / 'cozykit' / 'tools' / 'gltf_decode.mjs')
+ROUND1 = str(Path(REPO) / 'docs' / 'design' / 'character' / 'lale_round1.json')
 
 # the test subjects of tonight (used for the silhouette line-up and as defaults)
 EXPLORE = os.path.join(PIPELINE_DIR, '_explore')
@@ -33,15 +37,19 @@ PEERS = [
      'height': 1.66},
 ]
 
-FONT_DIRS = ['/usr/share/fonts/truetype/liberation', '/usr/share/fonts/truetype/dejavu',
-             '/usr/share/fonts/truetype/freefont']
-# Liberation Serif carries the whole Turkish set (ş ğ ı İ ö ü ç); checked by font_check()
+# Fonts: the OFL fonts in the repository (pipeline/ui/fonts: EB Garamond 400 as ui.ttf, 500 as
+# title.ttf; licence OFL_EBGaramond.txt there), so a fresh checkout on any OS renders the same board.
+# They carry the whole Turkish set (ş ğ ı İ ö ü ç; checked by font_check()). System fonts are only a
+# fallback.
+UI_FONTS = str(Path(PIPELINE_DIR) / 'ui' / 'fonts')
+FONT_DIRS = [UI_FONTS, '/usr/share/fonts/truetype/liberation', '/usr/share/fonts/truetype/dejavu',
+             str(Path(os.environ.get('WINDIR', 'C:/Windows')) / 'Fonts')]
 FONTS = {
-    'serif': 'LiberationSerif-Regular.ttf',
-    'serif_italic': 'LiberationSerif-Italic.ttf',
-    'serif_bold': 'LiberationSerif-Bold.ttf',
-    'sans': 'LiberationSans-Regular.ttf',
-    'mono': 'DejaVuSansMono.ttf',
+    'serif': ['ui.ttf', 'LiberationSerif-Regular.ttf', 'georgia.ttf'],
+    'serif_italic': ['ui.ttf', 'LiberationSerif-Italic.ttf', 'georgiai.ttf'],
+    'serif_bold': ['title.ttf', 'LiberationSerif-Bold.ttf', 'georgiab.ttf'],
+    'sans': ['ui.ttf', 'LiberationSans-Regular.ttf', 'arial.ttf'],
+    'mono': ['ui.ttf', 'DejaVuSansMono.ttf', 'consola.ttf'],
 }
 TURKISH = 'şŞğĞıİöÖüÜçÇ'
 
@@ -52,12 +60,12 @@ def ensure_dir(d):
 
 
 def font_path(kind='serif'):
-    name = FONTS[kind]
-    for d in FONT_DIRS:
-        p = os.path.join(d, name)
-        if os.path.exists(p):
-            return p
-    raise FileNotFoundError(name)
+    for name in FONTS[kind]:
+        for d in FONT_DIRS:
+            p = Path(d) / name
+            if p.exists():
+                return str(p)
+    raise FileNotFoundError(FONTS[kind])
 
 
 def font_check(kind='serif'):
@@ -96,12 +104,14 @@ def decode(src):
         return src
     out = os.path.join(ensure_dir(os.path.join(SCRATCH, 'decoded')), hashlib.sha1(raw).hexdigest()[:20] + '.glb')
     if not os.path.exists(out):
-        if not shutil.which('node'):
+        node = shutil.which('node')
+        if not node:
             raise RuntimeError('node is needed to decode %s' % src)
         if not os.path.isdir(os.path.join(TOOLS, 'node_modules', '@gltf-transform')):
             raise RuntimeError('install the decoder: npm install --prefix %s @gltf-transform/core '
                                '@gltf-transform/extensions @gltf-transform/functions meshoptimizer' % TOOLS)
-        r = subprocess.run(['node', DECODER, src, out], capture_output=True, text=True, timeout=300)
+        env = dict(os.environ, SUNTURN_TRIPO_TOOLS=TOOLS)
+        r = subprocess.run([node, DECODER, str(src), str(out)], capture_output=True, text=True, timeout=300, env=env)
         if r.returncode != 0 or not os.path.exists(out):
             raise RuntimeError('decode failed: %s' % (r.stderr or r.stdout)[-2000:])
     return out
@@ -109,11 +119,12 @@ def decode(src):
 
 def resolve_subject(path):
     """A folder or a .glb -> (static model glb or None, rigged glb or None)."""
-    if os.path.isdir(path):
-        model = os.path.join(path, 'model.glb')
-        rig = os.path.join(path, 'rigged.glb')
-        return (model if os.path.exists(model) else None), (rig if os.path.exists(rig) else None)
-    return path, None
+    p = Path(path)
+    if p.is_dir():
+        model = p / 'model.glb'
+        rig = next((p / n for n in ('rigged.glb', 'rigged_export.glb') if (p / n).exists()), None)
+        return (str(model) if model.exists() else None), (str(rig) if rig else None)
+    return str(p), None
 
 
 def round1_variant(vid):

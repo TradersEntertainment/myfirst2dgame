@@ -15,6 +15,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <initializer_list>
+#include <iterator>
 #include <map>
 #include <string>
 #include <string_view>
@@ -3522,6 +3523,19 @@ LoadResult load_chapter_json(std::string_view file_name, std::string_view text, 
     Loader loader(file_name, catalog, out);
     r.ok = loader.run(text, r);
     if (!r.ok && r.errors.empty()) r.errors.push_back(std::string(file_name) + ": the chapter could not be loaded");
+    if (r.ok) {
+        // The engine's state words of items, Lokum and Lale exist in every chapter: intern them
+        // here, so that tools (Game::eval, solution scripts) can ask state(lokum, follow) even
+        // when the data never does, and the Chapter stays immutable after load (CORE_ARCHITECTURE 6).
+        auto add_words = [&out](const std::string_view* words, std::size_t n) {
+            for (std::size_t i = 0; i < n; ++i) {
+                if (find_string(out, words[i]) == no_str) out.strings.emplace_back(words[i]);
+            }
+        };
+        add_words(lokum_states, std::size(lokum_states));
+        add_words(lale_states, std::size(lale_states));
+        add_words(item_states, std::size(item_states));
+    }
     return r;
 }
 

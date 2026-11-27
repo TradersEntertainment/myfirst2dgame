@@ -79,11 +79,11 @@ def _interp(x, xs, ys):
 class SkySettings(object):
     """zenith_mag: natural+local night sky at the zenith, V mag/arcsec2.
     adaptation: 'dark' (dark-adapted eye, 20+ minutes away from lights) or 'lantern' (eye adapted to a
-    lantern-lit street: background adaptation luminance 0.01 cd/m2, about NELM 3.5).
+    lantern-lit street: background adaptation luminance 0.5 cd/m2, about NELM 3.5), or a number (nits).
     """
 
     def __init__(self, zenith_mag=21.2, k_v=K_V, light_domes=(), adaptation='dark', town_glow_nits=6e-5,
-                 milky_way=True, zodiacal=True, ground_reflectance=0.12):
+                 milky_way=True, zodiacal=True, ground_reflectance=0.05):
         self.zenith_mag = zenith_mag
         self.k_v = k_v
         self.light_domes = list(light_domes)
@@ -98,7 +98,7 @@ class SkySettings(object):
         return K_EXT * (self.k_v / K_V)
 
     def adaptation_nits(self):
-        return {'dark': 0.0, 'lantern': 0.01}.get(self.adaptation, float(self.adaptation)
+        return {'dark': 0.0, 'lantern': 0.5}.get(self.adaptation, float(self.adaptation)
                                                    if not isinstance(self.adaptation, str) else 0.0)
 
 
@@ -114,12 +114,12 @@ _TW_H = [20, 15, 10, 5, 2, 0, -2, -4, -6, -8, -10, -12, -14, -16, -18, -20, -24]
 _TW_L = [3.55, 3.4, 3.15, 2.75, 2.35, 2.0, 1.55, 0.85, 0.0, -0.85, -1.7, -2.5, -3.15, -3.75, -4.5, -5.6, -8.0]
 # glow strength (ratio to zenith), azimuth width (deg), height scale (deg)
 _GL_H = [20, 5, 0, -4, -8, -12, -16, -18, -24]
-_GL_A = [1.5, 3.0, 6.0, 12.0, 25.0, 40.0, 40.0, 30.0, 20.0]
+_GL_A = [1.5, 5.0, 14.0, 20.0, 30.0, 40.0, 40.0, 30.0, 20.0]
 _GL_S = [90, 80, 70, 55, 45, 38, 30, 28, 25]
 _GL_HT = [40, 25, 18, 11, 7, 4.5, 3.0, 2.5, 2.0]
 # colours
 _ZEN_H = [20, 5, 0, -6, -12, -18]
-_ZEN_C = [[0.60, 0.77, 1.0], [0.60, 0.77, 1.0], [0.55, 0.72, 1.0], [0.42, 0.58, 1.0], [0.40, 0.52, 1.0],
+_ZEN_C = [[0.55, 0.74, 1.0], [0.50, 0.70, 1.0], [0.45, 0.64, 1.0], [0.38, 0.54, 1.0], [0.40, 0.52, 1.0],
           [0.45, 0.55, 1.0]]
 _GLC_H = [20, 5, 0, -3, -6, -9, -12, -18]
 _GLC_C = [[1.0, 0.95, 0.85], [1.0, 0.85, 0.65], [1.0, 0.68, 0.42], [1.0, 0.55, 0.32], [1.0, 0.48, 0.28],
@@ -149,8 +149,7 @@ def twilight_sky(alt, daz, sun_alt):
     zen_col = _interp(sun_alt, _ZEN_H, zc)
     glow_col = _interp(sun_alt, _GLC_H, gc)
     # warm colour where the lobe dominates and low; yellow-grey transition by linear mixing above
-    wcol = np.exp(-0.5 * (daz / (0.8 * sig)) ** 2) * np.exp(-a / (1.6 * ht))
-    wcol = (amp * lobe / (horizon + amp * lobe)) ** 0.6 * 0.5 + 0.5 * wcol
+    wcol = np.exp(-0.5 * (daz / (0.65 * sig)) ** 2) * np.exp(-a / (1.3 * ht))
     wcol = np.clip(wcol, 0, 1)[..., None]
     col = zen_col * (1 - wcol) + glow_col * wcol
     rgb = lum[..., None] * col
@@ -163,7 +162,7 @@ def twilight_sky(alt, daz, sun_alt):
         belt = smoothstep(top, top + 2.0, a) * (1.0 - smoothstep(top + 5.0, top + 12.0, a))
         rgb = rgb * (1.0 - (0.35 * band * anti)[..., None])
         rgb = rgb + (lum * 0.30 * belt * anti)[..., None] * BELT_CHROMA
-        rgb = rgb * (1.0 - (0.0 * band)[..., None]) + (lum * 0.10 * band * anti)[..., None] * SHADOW_CHROMA
+        rgb = rgb + (lum * 0.10 * band * anti)[..., None] * SHADOW_CHROMA
     return rgb
 
 
@@ -288,12 +287,21 @@ ZL_CHROMA = chroma([1.0, 0.95, 0.86])
 # Limiting magnitude
 # ------------------------------------------------------------------------------------------------
 
+EYE_OFFSET = -0.3   # Schaefer's thresholds are for a trained observer who knows where to look
+
+
 def limiting_magnitude(background_nits):
-    """Naked-eye limiting magnitude for a point source on a background (Schaefer's fit of the
-    Blackwell/Knoll data, as popularised by Clark): NELM = 7.93 - 5 log10(10^(4.316 - B/5) + 1),
-    B in V mag/arcsec2. 21.2 -> 6.2; 19.0 (moonlit) -> 4.9; 17.5 (lantern-adapted) -> 3.5."""
-    b = nits_to_mag_arcsec2(background_nits)
-    return 7.93 - 5.0 * np.log10(np.power(10.0, 4.316 - b / 5.0) + 1.0)
+    """Naked-eye limiting magnitude of a point source on a background of luminance B (Schaefer 1990,
+    PASP 102, 212, after Hecht/Blackwell): threshold illuminance I = c1 (1 + sqrt(c2 B))^2 foot-candles,
+    B in nanoLamberts; night branch c1 = 10^-9.8, c2 = 10^-1.9, day branch c1 = 10^-8.35,
+    c2 = 10^-5.9; the more sensitive branch wins (continuous); m = -16.57 - 2.5 log10 I.
+    With EYE_OFFSET (-0.3, an ordinary attentive person): 21.2 mag/arcsec2 -> 5.9; moonlit 18.5 -> 4.1;
+    civil twilight (~5 nits) -> 2.1; 0.5 nits (eye adapted to a lantern-lit wall) -> 3.2; daylight
+    sky -> -3.7 (Venus can just be found by day)."""
+    b = np.maximum(np.asarray(background_nits, dtype=float), 1e-9) / NL_TO_NITS
+    i_night = 10.0 ** -9.8 * (1.0 + np.sqrt(10.0 ** -1.9 * b)) ** 2
+    i_day = 10.0 ** -8.35 * (1.0 + np.sqrt(10.0 ** -5.9 * b)) ** 2
+    return -16.57 - 2.5 * np.log10(np.minimum(i_night, i_day)) + EYE_OFFSET
 
 
 def extinction_rgb(alt_apparent, settings):

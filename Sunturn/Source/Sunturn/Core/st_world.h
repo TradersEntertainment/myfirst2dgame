@@ -296,6 +296,7 @@ public:
     std::vector<std::uint8_t> segment_open;   // gate state per segment (evaluated each step)
     std::vector<std::uint8_t> emitter_visible;
     std::vector<EmitterLive> emitter_live;
+    std::vector<std::vector<BindState>> emitter_binds;  // per emitter, per binding (R6.6 smoothing)
     RailGraph rail;
     Rules rules;
     Puzzles puzzles;

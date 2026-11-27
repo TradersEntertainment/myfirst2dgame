@@ -15,13 +15,50 @@ rötuşlanmaz: modelin ne olduğu görünür.
     [--poses DIR] [--draft] [--only turn,face,detail,palette,pose,sil,peers,world,key] [--compose-only]
 
 /opt/sunturn/venv/bin/python -m character.compare <id> <id> ... --out previews/character/<name>.jpg
-    [--labels "id=label,..."] [--title "..."]
+    [--labels "id=label,..."] [--title "..."] [--sheet costume|faces] [--rows key,turn,front,back,face,portrait,hands,nape,weights,night,sil]
 ```
+`--sheet costume` = ROUND1_PROTOCOL sheets a–d (front, ¾, back, face ¾, hand, nape, the skirt's leg weights);
+`--sheet faces` = a, e–h (the cover, the face in candle light, the face ¾, night 3×, silhouettes, ¾). Without
+`--sheet`: cover, atelier ¾, night 3×, silhouettes.
+
+## Render device, quality, Windows
+
+| variable | default | meaning |
+|---|---|---|
+| `SUNTURN_RENDER_DEVICE` | `CPU` | `CPU`: 2 threads (this shared Linux machine). `GPU`: Cycles on OptiX, falling back to CUDA, HIP, Metal, oneAPI; all threads. If no GPU is found it says so in the log and renders on the CPU. |
+| `SUNTURN_RENDER_QUALITY` | `1.0` | multiplies every sample count (e.g. `8` for final boards on an RTX 3090) |
+| `SUNTURN_RENDER_SCALE` | `1.0` (`1.5` when the quality is above 1.5) | multiplies the board's tile sizes (turnaround, faces, portrait, details, 3× crops, poses, key image); the game-size frames (1920×1080) and the silhouettes (117 px/m) never change |
+| `SUNTURN_CHARACTER_SCRATCH` | `<temp>/sunturn-character` | renders before conversion, decoded GLBs, the peers' silhouette cache |
+| `SUNTURN_TRIPO_TOOLS` | `<temp>/sunturn-tripo-tools` | the Node packages of the meshopt decoder |
+
+`<temp>` is Python's `tempfile.gettempdir()` (`/tmp` on Linux, `%TEMP%` on Windows). Paths are built with
+`pathlib` / `os.path` (portable); no shell command is called; Node is found with `shutil.which('node')`.
+
+**A Windows run needs:** Python 3.11 with `bpy` matching Blender 5.x, `numpy`, `scipy`, `pillow` (and
+optionally `fontTools`); Node 18+ on `PATH`; the decoder packages:
+`npm install --prefix %TEMP%\sunturn-tripo-tools @gltf-transform/core @gltf-transform/extensions @gltf-transform/functions meshoptimizer`
+(or set `SUNTURN_TRIPO_TOOLS` to where they are). Then, from `pipeline\`:
+```
+set SUNTURN_RENDER_DEVICE=GPU
+set SUNTURN_RENDER_QUALITY=8
+python -m character.board ..\pipeline\_explore\lale_round1\lale_r1_g --id lale_r1_g --standins scarf,braid,lighter,pole
+```
+Fonts come from the repository (`pipeline/ui/fonts/ui.ttf` and `title.ttf`: EB Garamond, SIL OFL 1.1, licence
+`pipeline/ui/fonts/OFL_EBGaramond.txt`), so the board's Turkish text renders the same on every machine; the
+system fonts are only a fallback. Not tested on Windows here (no Windows machine): the GPU path and Windows
+paths are written to the API, not proven.
 
 - A folder is read as `model.glb` + `rigged.glb` (the rig is used when present; `--no-rig` ignores it).
 - `--title` / `--idea`: default from `docs/design/character/lale_round1.json` when the id starts with a
   variant id (`v3_yabanci_a` → variant `v3_yabanci`).
 - `--draft`: small sizes and few samples, for development (about 6 minutes).
+- `--standins scarf,braid,lighter,pole`: the stand-ins of ROUND1_PROTOCOL §1 in the key image (a red band
+  wound at the throat, a 0.25 m braid loop with a pale band at the nape, the dead plastic lighter on the
+  cobbles by her knee, the 1.80 m pole lying along her line). Default `braid,lighter,pole` (the draft has its
+  own scarf); the round-1 variants use all four.
+- `--hours night,morning,noon`: which game-camera hours to render (the others stay from earlier runs).
+- A folder may hold `rigged.glb` or `rigged_export.glb` (round 1 has only the latter); a folder without
+  `model.glb` uses the rigged file for everything.
 - `--only` re-renders some parts; the others stay from the last run (`parts/parts.json` keeps them);
   `--compose-only` only lays the board out again.
 - Run with `nice -n 10`; the renderer uses 2 threads. One render at a time on this machine.
@@ -78,10 +115,13 @@ nice -n 10 /opt/sunturn/venv/bin/python -m character.board _explore/tripo_test3/
   **uncorrected**: where the coat tears or swallows the legs is shown as it is.
 - **Palette** — measured on the base-colour texture (area-weighted surface samples, k-means in OKLab),
   each swatch with OKLCh and its place against ART_DIRECTION 4.1's ceiling (C ≤ 0.065, accents ≤ 0.11).
-- **Key image** (`key.py`) — pose `p8_diz_cokme`; night; the camera ¾ front from her left at ≈ 60° to her
+- **Key image** (`key.py`) — pose `p8_diz_cokme`; night; the camera ¾ front from her left at 54° to her
   facing, 90 mm, at chest height, f/1.6 focused between her face and the flame; the lantern's flame placed on
-  the lower-right third, her face above it on the diagonal; lights: the candle (8 W point, honey), the match
-  (2 W point), a faint cold sky and a faint moon rim; wall 3 m behind her, out of focus.
+  the lower-right third crossing, her face above it on the diagonal; lights: the match (4 W point) and the
+  candle in Lokum's lantern (5 W point), a faint cold sky, a faint moon and a narrow cool rim behind her;
+  the foot of a lime-washed wall 4 m behind her, out of focus; the stand-ins of ROUND1_PROTOCOL §1 when asked.
+  Every figure is put in the same pose, set and light; the camera is solved per figure so that the flame and
+  her head land on the same places (the frame is fixed relative to her, not in absolute pixels).
 
 ## How the front is found
 

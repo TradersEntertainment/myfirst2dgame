@@ -78,6 +78,12 @@ void apply_bindings(const std::vector<Binding>& binds, std::vector<BindState>& s
         // Output smoothing (R6.6: the curve is evaluated at the new input; only the value eases).
         if (b.smooth > 0.0f && step > 0.0f && s.primed) {
             s.value = smooth_damp(s.value, raw, s.velocity, b.smooth, step);
+            // settle exactly once the ease is imperceptible: no denormal tails (a rate of 1e-29
+            // spawning nothing forever) and stable dumps
+            if (abs_of(s.value - raw) <= 1.0e-6f * max_of(1.0f, abs_of(raw)) && abs_of(s.velocity) <= 1.0e-5f) {
+                s.value = raw;
+                s.velocity = 0.0f;
+            }
         } else {
             s.value = raw;
             s.velocity = 0.0f;

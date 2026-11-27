@@ -167,8 +167,9 @@ Game::update(dt, input)                once per rendered frame
     World::step(1/120)                 CORE_DELTA 2, in this order:
        1  time      astrolabe raise / turn / RIM SELECTION (W/S while raised; resets to the sky on
                     each raise) → t (inertia, arc clamp; fixed / arc / loop; time_unlock);
-                    hour = t mod 24. Kindle (E at Lokum), meet (E with a lit hand flame at Lokum or
-                    a flame prop) and put out (hold E) are QUEUED here and run in step 10
+                    hour = t mod 24. The fire inputs (R10 as marked [action]: Strike on press = kindle /
+                    meet; Cap held 0.6 s within 1.2 m = put out, Cap tap = pinch; keyboard E = hands
+                    first, else tap = fire act / hold = put out) are read in step 10
        2  sky       Sky::update; builtins (hour, t, sun_elev, sun_x/y, moon_elev)
        3  gates     segment open_if, tested on ENTRY only (may read the previous step's local hours)
        4  player    locomotion (UNDER REDESIGN), rides, portals. Lale's movement is a replaceable
@@ -189,7 +190,8 @@ Game::update(dt, input)                once per rendered frame
        5  companion follow / pack / sent / stay / hint walk; the SETTLED flag; his reach animation
                     (1.2 ↔ 3.0 m, R3.2); hint walk → his pool off (reach 0, R3.3)
        6  HOUR FIELD sources = Lokum (unless on a hint walk), the flame in Lale's hand (taper 0.8,
-                    pole 0), lit flame props, beam band segments from the PREVIOUS step's beam
+                    pole 0; only while the body is grounded, R3.1 [action]: landing or leaving the
+                    ground marks the field dirty), lit flame props, beam band segments from the PREVIOUS step's beam
                     evaluator; resolve every place (st_hourlight) when step_index % 4 == 0 or
                     hours_dirty (any kindle, meet, put out, settle / rise, room change, load);
                     loops in authored order, ties by index → local hour + owner per place;
@@ -203,7 +205,8 @@ Game::update(dt, input)                once per rendered frame
                     Lokum (kindle prompt within kindle_range) / flame prop (meet, put out);
                     KINDLE (the kneel beat ≈ 1.4 s, input locked, the sky stops), MEET (R2: an unlit
                     flame takes; both burning: the younger gives; a fixed flame never takes;
-                    catch_if; do_lit / do_refused), PUT OUT (hold 0.6 s; snuff / snuff_if)
+                    catch_if; do_lit / do_refused; the taker is kindled on that step, R1.4 [action]),
+                    PUT OUT (Cap or E held 0.6 s; snuff / snuff_if; the Strike never puts out)
       11  camera, audio director (pool voices: gain from Lale's distance to each non-quiet pool),
           particles, MOTES (per pool, seeded by chapter seed and pool id: emit_pool_motes),
           the notebook page clock (line voices as AudioCmd on the Voice bus)
@@ -224,8 +227,8 @@ sub-step. Actions started by a trigger take effect in the world on the same sub-
 (`start_action` is immediate); their completion is seen by the fiber on the next sub-step.
 
 **Kindle serial.** Every kindling (match, lens, meet, `kindle` action) stores
-`serial = step_index` (plus a sub-order within the step for two kindlings in one step) on the
-flame that took the hour. R2.2 compares serials: larger = younger = gives. Serials are saved.
+`serial = step_index × 16 + order within the step (from 1)` (64-bit) on the flame that took the
+hour; flames lit at load carry 0. R2.2 compares serials: larger = younger = gives. Serials are saved.
 
 **Cost.** Per recompute ≤ 400 anchors × 24 sources distance tests (CORE_DELTA 2) at 30 Hz;
 ≤ 256 motes; everything sized at load. The 0.5 ms budget for update + frame (TECH_SPEC 4.1) is
@@ -338,10 +341,12 @@ Implement exactly this, nothing more:
 1. **Boot.** Locate `Content/Sunturn/Data`; `PlatformHooks` (`load_file`, `log`, optional
    `measure_text`); read `Saved/SunturnSave.json` → `Game::init`. Command line → `LaunchOptions`.
    `Game::load_chapter(launch chapter or "")`.
-2. **Tick.** Poll keys into `InputState` (*UNDER REDESIGN for movement keys*). The hour-light
-   uses no new button: Tab/LT raise, A/D/wheel/LB/RB turn, **W/S or stick ↑/↓ choose the kindling
-   light while raised**, **E/X tap = kindle or meet, hold 0.6 s = put out** (tap and hold are
-   told apart by the core on release), Q/Y come / go. `Game::update(DeltaSeconds, input)`.
+2. **Tick.** Poll keys into `InputState` by the table of ACTION.md 2.2 (the exact key-to-Button
+   mapping is in `docs/CORE_STATUS.md`, "Input"): Tab/LT raise, A/D/wheel/LB/RB turn, W/S or stick
+   ↑/↓ choose the kindling light while raised, **Strike (pad X, J, LMB) = kindle or meet on
+   press**, **Cap (pad LB, K, F, RMB) held 0.6 s = put out, tap = pinch**, **Hands (pad B) / E =
+   the hands** (E also does the standing fire acts: tap = fire act, hold = put out), Q/Y come / go,
+   N/View the book. `Game::update(DeltaSeconds, input)`.
 3. **Apply `FrameView`.** Names on `names_revision` change (assets → manifest; missing →
    placeholder box + one log line); statics on `static_revision`; dynamics / puppet parts /
    lights / beams by stable id, **swapping a component's mesh when its asset NameId changed**;
@@ -399,10 +404,25 @@ there is no separate `st_slice` tool (director's decision).
 - Modules hold `const Chapter*` / `const Catalog*`; cross-references are `Index` into chapter
   tables (`Chapter::flames`, `Chapter::places` included). No string lookups at runtime.
 - Plain structs with public state, behaviour in free functions or small classes. No inheritance
-  except `WorldQuery`/`RuleHost` (and `SymbolResolver` at load). `std::unique_ptr` only for pimpl.
+  except `WorldQuery`/`RuleHost`, `SymbolResolver` (at load) and **`PlayerBody`** (Lale's
+  replaceable body: `RailBody` today, M3b's `PlatformBody` next; one virtual call per sub-step).
+  `std::unique_ptr` only for pimpl, **the body** (made by `WorldConfig::body_factory` /
+  `Game::set_body_factory`, owned by the World) and **`GameImpl`'s Chapter and World**.
+  *Integrator's decision (2026-11-27) on M3's departures:* the body interface is the seam the
+  action layer needs (DIRECTOR_NOTES 10) and stays; the Chapter and World are held by
+  `unique_ptr` so that `load_chapter` builds the new pair completely and swaps it in only when
+  both succeeded (a failed load keeps the previous chapter), and so that the World's
+  `const Chapter*` stays valid without a move. The third departure is fixed in code: the engine's
+  state words of Lokum, Lale and items are interned by `load_chapter_json` itself, so the
+  Chapter is now truly immutable after load (Game no longer edits its copy).
 - No file-scope objects with dynamic initialisation; `constexpr` tables only.
 - Steady state does not allocate: `FrameView` vectors keep capacity; fibers are a pool of 64; CPU
   particles ≤ 512; motes ≤ 256; `HourField` reserved for the chapter's places and ≤ 24 sources.
+  `Game` keeps its `UiInput` between frames and rebuilds its lists in place. Measured by
+  `st_sim --bench` (its own counting operator new, 2026-11-27): 0.07 / 0.05 / 0.01 heap
+  allocations per frame on sandbox_hour / sandbox / calibration; what remains is a one-shot
+  `AudioCmd::sound` id longer than the small-string buffer (footsteps, ~2 per second) and rare
+  transitions (a bubble or a notebook page opening).
 - Callbacks into the platform are synchronous and must not call back into `Game`.
 - Pointers into vectors are never kept across a step that may resize them.
 

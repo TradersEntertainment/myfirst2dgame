@@ -8,6 +8,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <functional>
+#include <initializer_list>
 #include <memory>
 #include <string>
 #include <string_view>
@@ -83,6 +84,7 @@ public:
     }
     void apply_settings(const Settings& s);
     void build_ui_input(float dt, const InputState& input, UiInput& in);
+    UiInput ui_in;  // rebuilt every update, kept for its capacity
     Vec2 project(Vec3 p) const;
     void after_steps(float dt);
     void on_checkpoint(std::string_view id);
@@ -122,8 +124,46 @@ void GameImpl::apply_settings(const Settings& s) {
     write_save();
 }
 
+namespace {
+// Resets a UiInput to its defaults but keeps the capacity of its lists, so that rebuilding it
+// every frame does not allocate (CORE_ARCHITECTURE 6: the steady state does not allocate).
+void reset_ui_input(UiInput& in) {
+    UiInput fresh;
+    fresh.prompt.entries.swap(in.prompt.entries);
+    fresh.astrolabe.sockets.swap(in.astrolabe.sockets);
+    fresh.notebook.lines.swap(in.notebook.lines);
+    fresh.bubbles.swap(in.bubbles);
+    fresh.legend.swap(in.legend);
+    fresh.journal_chapters.swap(in.journal_chapters);
+    fresh.debug_lines.swap(in.debug_lines);
+    fresh.prompt.entries.clear();
+    fresh.astrolabe.sockets.clear();
+    // notebook.lines keeps its elements (and their strings): build_ui_input reuses them in place
+    fresh.bubbles.clear();
+    fresh.legend.clear();
+    fresh.journal_chapters.clear();
+    fresh.debug_lines.clear();
+    for (std::string* keep : {&in.title_numeral, &in.title_place, &in.title_name, &in.title_hour, &in.caption,
+                              &in.chapter_numeral, &in.chapter_place, &in.notebook.page_id, &in.notebook.heading,
+                              &in.notebook.sketch}) {
+        keep->clear();
+    }
+    fresh.title_numeral.swap(in.title_numeral);
+    fresh.title_place.swap(in.title_place);
+    fresh.title_name.swap(in.title_name);
+    fresh.title_hour.swap(in.title_hour);
+    fresh.caption.swap(in.caption);
+    fresh.chapter_numeral.swap(in.chapter_numeral);
+    fresh.chapter_place.swap(in.chapter_place);
+    fresh.notebook.page_id.swap(in.notebook.page_id);
+    fresh.notebook.heading.swap(in.notebook.heading);
+    fresh.notebook.sketch.swap(in.notebook.sketch);
+    in = std::move(fresh);
+}
+}  // namespace
+
 void GameImpl::build_ui_input(float dt, const InputState& input, UiInput& in) {
-    in = UiInput{};
+    reset_ui_input(in);
     in.dt = dt;
     in.input = input;
     in.settings = settings;
@@ -136,11 +176,12 @@ void GameImpl::build_ui_input(float dt, const InputState& input, UiInput& in) {
     // the arrival title card
     in.title_t = title_t;
     in.title_numeral = c.meta.numeral;
-    in.title_place = c.meta.place == no_str ? std::string() : std::string(loc.get(str_of(c, c.meta.place)));
-    in.title_name = c.meta.title == no_str ? std::string() : std::string(loc.get(str_of(c, c.meta.title)));
+    // assign() into strings kept by reset_ui_input: no allocation once warm
+    if (c.meta.place != no_str) in.title_place.assign(loc.get(str_of(c, c.meta.place)));
+    if (c.meta.title != no_str) in.title_name.assign(loc.get(str_of(c, c.meta.title)));
     format_clock(c.time.goal, settings.language, in.title_hour);
     in.chapter_numeral = c.meta.numeral;
-    in.chapter_place = in.title_place;
+    in.chapter_place.assign(in.title_place);
     // the world prompt over the focused thing (hands first, then Up, then Q)
     const Focus* f = nullptr;
     UiAction act = UiAction::Hands;  // ACTION 2.2: pad B, keyboard E
@@ -240,24 +281,31 @@ void GameImpl::build_ui_input(float dt, const InputState& input, UiInput& in) {
         n.visible = true;
         n.alpha = clamp01(w.present.notebook_t / 0.4f);
         n.lale_hand = pg.hand == NotebookHand::Lale;
-        n.page_id = pg.id;
-        n.sketch = pg.sketch == no_str ? std::string() : std::string(str_of(c, pg.sketch));
+        n.page_id.assign(pg.id);
+        n.sketch.assign(pg.sketch == no_str ? std::string_view() : str_of(c, pg.sketch));
         n.can_close = pg.close == NotebookClose::Input && w.notebook_can_close();
         const bool subs = notebook_needs_subtitle(settings);
-        for (const NotebookLine& ln : pg.lines) {
-            UiNotebookLine ul;
+        // the lines are rebuilt in place every frame: no allocation while a page stays open
+        n.lines.resize(pg.lines.size());
+        for (std::size_t li = 0; li < pg.lines.size(); ++li) {
+            const NotebookLine& ln = pg.lines[li];
+            UiNotebookLine& ul = n.lines[li];
             const std::string_view key = str_of(c, ln.text);
             std::string_view txt = loc.find(key, settings.voice_language);
             if (txt.empty()) txt = loc.get(key);
-            ul.text = std::string(txt);
+            ul.text.assign(txt);
+            ul.image.clear();
             ul.ink = notebook_line_ink(w.present.notebook_t, ln.at, ln.ink);
+            ul.subtitle.clear();
+            ul.subtitle_alpha = 0.0f;
             if (subs) {
                 const std::string_view sub = loc.find(key, settings.language);
-                ul.subtitle = std::string(sub.empty() ? loc.get(key) : sub);
+                ul.subtitle.assign(sub.empty() ? loc.get(key) : sub);
                 ul.subtitle_alpha = notebook_subtitle_alpha(w.present.notebook_t, ln.at);
             }
-            n.lines.push_back(std::move(ul));
         }
+    } else {
+        in.notebook.lines.clear();
     }
     // bubbles (a mechanism only), caption, overlays
     for (const Presentation::Bubble& b : w.present.bubbles) {
@@ -273,7 +321,7 @@ void GameImpl::build_ui_input(float dt, const InputState& input, UiInput& in) {
         in.bubbles.push_back(std::move(ub));
     }
     if (w.present.caption != no_str) {
-        in.caption = std::string(loc.get(str_of(c, w.present.caption)));
+        in.caption.assign(loc.get(str_of(c, w.present.caption)));
         const float total = max_of(0.01f, w.present.caption_total);
         const float shown = total - w.present.caption_left;
         in.caption_alpha = clamp01(min_of(shown / 0.4f, w.present.caption_left / 0.4f));
@@ -428,13 +476,8 @@ bool GameImpl::load(std::string_view id_in) {
         log.error(cat({"load_chapter(", target, "): the validator rejected the chapter"}));
         return false;
     }
-    // The state words of Lokum, Lale and items exist for every chapter; intern them so that
-    // Game::eval (st_sim expectations) can ask state(lokum, follow) even when the data never does.
-    for (std::string_view word : {"follow", "pack", "sent", "at_goal", "stay", "asleep", "ride", "scripted", "hint_walk",
-                                  "absent", "walk", "astrolabe", "interact", "hold", "portal", "kneel", "hidden", "world", "held",
-                                  "slot", "used"}) {
-        if (find_string(*ch, word) == no_str) ch->strings.emplace_back(word);
-    }
+    // (the engine's state words are interned by load_chapter_json itself: the Chapter is
+    // immutable from here on, CORE_ARCHITECTURE 6)
     WorldConfig cfg;
     cfg.loader = hooks.load_file;
     cfg.seed = launch.seed;
@@ -559,7 +602,7 @@ void Game::update(float dt, const InputState& input) {
     g.pending_pressed |= input.pressed;
     g.pending_notches += is_finite(input.turn_notches) ? input.turn_notches : 0.0f;
     // UI first: menus and an open notebook page consume input; a menu freezes the world
-    UiInput ui_in;
+    UiInput& ui_in = g.ui_in;  // kept between frames: its lists keep their capacity
     g.build_ui_input(step_dt, input, ui_in);
     UiOutput out;
     auto intern = [&g](std::string_view s) -> NameId { return g.world ? g.world->intern_name(s) : -1; };

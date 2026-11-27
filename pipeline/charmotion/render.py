@@ -478,19 +478,27 @@ def skeleton_picture(arm, out_dir):
 
 # ------------------------------------------------------------------------------------- film
 def night_street(arm):
-    """A plain dark street strip with a wall; a small warm lantern near the ground travelling with
-    her (a test light), a cool sky rim from behind."""
-    world((0.006, 0.008, 0.016), 1.0)
-    plane("cm_ground", (80, 8), (0, 2, 0), (0, 0, 0), (0.05, 0.048, 0.045), 0.85)
-    plane("cm_wall", (80, 6), (0, 2.6, 3), (math.pi / 2, 0, 0), (0.09, 0.08, 0.07), 0.95)
-    lan = add_light("cm_lantern", "POINT", (0, -0.6, 0.45), (0, 0, 0), 60, (1.0, 0.62, 0.3), 0.06)
-    rim = add_light("cm_rim", "AREA", (1.5, 2.2, 3.4), (math.radians(-50), 0, math.radians(160)), 350, (0.55, 0.68, 1.0), 3)
-    fill = add_light("cm_fill", "AREA", (-3, -6, 3), (math.radians(60), 0, math.radians(-25)), 60, (0.5, 0.6, 0.85), 6)
-    for n in ("cm_key",):
+    """A plain dark street strip with a wall; a small warm lantern near the ground that travels with
+    her (a test light), and a cool sky rim from behind and above that also follows her."""
+    world((0.004, 0.006, 0.012), 1.0)
+    plane("cm_ground", (80, 8), (0, 2, 0), (0, 0, 0), (0.06, 0.055, 0.05), 0.8)
+    plane("cm_wall", (80, 6), (0, 3.2, 3), (math.pi / 2, 0, 0), (0.07, 0.065, 0.06), 0.95)
+    lan = add_light("cm_lantern", "POINT", (0, -0.6, 0.45), (0, 0, 0), 30, (1.0, 0.6, 0.28), 0.05)
+    rim = add_light("cm_rim", "SPOT", (0, 1.4, 2.6), (0, 0, 0), 1400, (0.55, 0.68, 1.0), 0.3)
+    rim.data.spot_size = math.radians(40)
+    rim.data.spot_blend = 0.6
+    fill = add_light("cm_fill", "AREA", (0, -6, 3), (math.radians(60), 0, 0), 120, (0.5, 0.6, 0.85), 6)
+    sky = add_light("cm_sky", "SUN", (0, 0, 10), (math.radians(-35), 0, math.radians(180)), 0.25, (0.55, 0.65, 1.0))
+    for n in ("cm_key", "cm_sun"):
         o = bpy.data.objects.get(n)
         if o:
             bpy.data.objects.remove(o)
     return lan, rim, fill
+
+
+def aim(ob, target):
+    d = Vector(target) - ob.location
+    ob.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
 
 
 def day_street(arm):
@@ -509,11 +517,11 @@ def film(dump, poser, out_dir, name, res=(960, 540), samples=16, fps=24, height_
     t1 = t1 if t1 is not None else float(dump.t[-1])
     times = np.arange(t0, t1, 1.0 / fps)[:max_frames]
     sc = setup_render(res, samples)
-    lan = None
+    lan = rim = fill = None
     if day:
         day_street(None)
     else:
-        lan, _, _ = night_street(None)
+        lan, rim, fill = night_street(None)
     # perspective long lens from 16 m: frame height so that 1.66 m = height_frac of the frame
     cam = camera(lens=85)
     dist = 16.0
@@ -530,9 +538,13 @@ def film(dump, poser, out_dir, name, res=(960, 540), samples=16, fps=24, height_
         # the game camera follows with a little lag and a lead in the direction of travel
         target = px + 0.6
         camx = target if camx is None else camx + (target - camx) * 0.25
-        cam.location = (camx, -dist, frame_h * 0.42)
+        cam.location = (camx, -dist, 1.45)
         if lan is not None:
-            lan.location = (px + 0.55, -0.45, 0.42)
+            lan.location = (px + 0.5, -0.35, 0.4)
+            hy = float(dump.pos(i, "pelvis")[1])
+            rim.location = (px - 0.9, 1.3, hy + 1.9)
+            aim(rim, (px, 0.0, hy + 0.5))
+            fill.location = (camx, -6.0, 3.0)
         p = os.path.join(fdir, "f%04d.png" % k)
         sc.render.filepath = p
         bpy.ops.render.render(write_still=True)

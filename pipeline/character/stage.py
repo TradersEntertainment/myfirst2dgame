@@ -17,6 +17,44 @@ from . import common
 
 THREADS = 2
 LOG = []
+# SUNTURN_RENDER_DEVICE: CPU (default; 2 threads, for this shared machine) or GPU (Cycles on OptiX,
+# falling back to CUDA, then HIP / Metal / oneAPI; all threads). SUNTURN_RENDER_QUALITY: a multiplier
+# on every sample count (default 1.0). SUNTURN_RENDER_SCALE: a multiplier on the board's tile sizes
+# (default 1.0, or 1.5 when the quality is above 1.5); game-size frames and silhouettes keep their size.
+DEVICE = os.environ.get('SUNTURN_RENDER_DEVICE', 'CPU').strip().upper()
+QUALITY = float(os.environ.get('SUNTURN_RENDER_QUALITY', '1.0') or 1.0)
+SCALE = float(os.environ.get('SUNTURN_RENDER_SCALE') or (1.5 if QUALITY > 1.5 else 1.0))
+_GPU = None
+
+
+def _setup_gpu():
+    """Enable the first GPU backend that has devices. Returns its name or None."""
+    global _GPU
+    if _GPU is not None:
+        return _GPU or None
+    _GPU = ''
+    try:
+        prefs = bpy.context.preferences.addons['cycles'].preferences
+    except (KeyError, AttributeError):
+        return None
+    for kind in ('OPTIX', 'CUDA', 'HIP', 'METAL', 'ONEAPI'):
+        try:
+            prefs.compute_device_type = kind
+        except TypeError:
+            continue
+        try:
+            prefs.refresh_devices()
+        except AttributeError:
+            prefs.get_devices()
+        devs = [d for d in prefs.devices if d.type == kind]
+        if devs:
+            for d in prefs.devices:
+                d.use = (d.type == kind)
+            _GPU = kind
+            log('render device: %s (%s)' % (kind, ', '.join(d.name for d in devs)))
+            return kind
+    log('render device: GPU asked for, none found; CPU')
+    return None
 
 
 def log(msg):
@@ -35,6 +73,9 @@ def reset():
     sc.cycles.device = 'CPU'
     sc.render.threads_mode = 'FIXED'
     sc.render.threads = THREADS
+    if DEVICE == 'GPU' and _setup_gpu():
+        sc.cycles.device = 'GPU'
+        sc.render.threads_mode = 'AUTO'
     sc.cycles.use_denoising = True
     try:
         sc.cycles.denoiser = 'OPENIMAGEDENOISE'
@@ -67,7 +108,7 @@ def reset():
 def render(path, res, samples, exposure=None, transparent=False):
     sc = bpy.context.scene
     sc.render.resolution_x, sc.render.resolution_y = int(res[0]), int(res[1])
-    sc.cycles.samples = int(samples)
+    sc.cycles.samples = max(1, int(round(samples * QUALITY)))
     sc.render.film_transparent = transparent
     sc.render.image_settings.color_mode = 'RGBA' if transparent else 'RGB'
     if exposure is not None:
@@ -75,7 +116,7 @@ def render(path, res, samples, exposure=None, transparent=False):
     sc.render.filepath = path
     t = time.time()
     bpy.ops.render.render(write_still=True)
-    log('rendered %s %dx%d %d spp in %.1f s' % (os.path.basename(path), res[0], res[1], samples, time.time() - t))
+    log('rendered %s %dx%d %d spp in %.1f s' % (os.path.basename(path), res[0], res[1], sc.cycles.samples, time.time() - t))
     return path
 
 
@@ -1016,3 +1057,105 @@ def leg_weight_map(F, below_z=None):
         o = nt.nodes.new('ShaderNodeOutputMaterial')
         nt.links.new(e.outputs[0], o.inputs['Surface'])
     return m, stats
+
+
+# ---------------------------------------------------------------------------------------------
+# ROUND1_PROTOCOL 1: the cover's stand-ins (plain shapes, labelled as stand-ins wherever shown)
+# ---------------------------------------------------------------------------------------------
+
+def _posed_face_dir(F, bone='head'):
+    A3 = F.arm.matrix_world.to_3x3().normalized()
+    pb = F.arm.pose.bones[bone]
+    d = A3 @ pb.matrix.to_3x3() @ pb.bone.matrix_local.to_3x3().inverted() @ (A3.inverted() @ Vector((0, -1, 0)))
+    return d.normalized()
+
+
+def standin_scarf_band(F, hexcol='#922B2F'):
+    """A narrow red wool band wound close at the throat (the scarf's evening state, LALE v2), sized
+    to the posed neck: a flattened torus round the neck between neck_01 and the collar."""
+    A = F.arm.matrix_world
+    n0 = A @ F.arm.pose.bones['neck_01'].head
+    n1 = A @ F.arm.pose.bones['head'].head
+    axis = (n1 - n0).normalized()
+    c = n0 + axis * 0.035
+    co = world_points(F.meshes)
+    d = co - np.array(c)
+    along = d @ np.array(axis)
+    slab = d[np.abs(along) < 0.02]
+    radial = slab - np.outer(slab @ np.array(axis), np.array(axis))
+    r = np.linalg.norm(radial, axis=1)
+    r = r[r < 0.12]
+    R = float(np.percentile(r, 85)) + 0.012 if len(r) else 0.065
+    bpy.ops.mesh.primitive_torus_add(major_radius=R, minor_radius=0.019, major_segments=40, minor_segments=10, location=c)
+    o = bpy.context.active_object
+    o.rotation_mode = 'QUATERNION'
+    o.rotation_quaternion = axis.to_track_quat('Z', 'Y')
+    o.scale = (1.0, 1.0, 1.7)
+    for p in o.data.polygons:
+        p.use_smooth = True
+    o.data.materials.append(mat_flat('scarf_band', common.hex_to_linear(hexcol), rough=0.9, spec=0.15))
+    return [o]
+
+
+def standin_braid_loop(F, hair_hex='#2A231E', band_hex='#D8D0C0'):
+    """A 0.25 m tapered loop of hair from the nape (the braid doubled up) with a pale band: a stand-in."""
+    A = F.arm.matrix_world
+    h = A @ F.arm.pose.bones['head'].head
+    back = -_posed_face_dir(F)
+    co = world_points(F.meshes)
+    d = co - np.array(h)
+    near = d[(np.abs(d[:, 2]) < 0.03) & (np.linalg.norm(d[:, :2], axis=1) < 0.16)]
+    reach = float((near @ np.array(back)).max()) if len(near) else 0.08
+    top = h + back * (reach + 0.005)
+    up = Vector((0, 0, 1))
+    side = back.cross(up).normalized()
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.06, minor_radius=0.017, major_segments=32, minor_segments=8,
+                                     location=top - up * 0.10)
+    o = bpy.context.active_object
+    o.rotation_mode = 'QUATERNION'
+    o.rotation_quaternion = side.to_track_quat('Z', 'Y')    # the loop's plane holds up and back
+    o.scale = (1.0, 2.0, 1.0)
+    for p in o.data.polygons:
+        p.use_smooth = True
+    o.data.materials.append(mat_flat('braid_loop', common.hex_to_linear(hair_hex), rough=0.6))
+    bpy.ops.mesh.primitive_cylinder_add(radius=0.021, depth=0.022, vertices=16, location=top - up * 0.205 + back * 0.0)
+    b = bpy.context.active_object
+    b.data.materials.append(mat_flat('braid_band', common.hex_to_linear(band_hex), rough=0.8))
+    return [o, b]
+
+
+def standin_lighter(at, yaw_deg=20.0, hexcol='#4E7480'):
+    """The dead plastic lighter on the cobbles by her knee."""
+    bpy.ops.mesh.primitive_cube_add(size=1, location=(at[0], at[1], 0.0065))
+    o = bpy.context.active_object
+    o.scale = (0.025, 0.08, 0.012)
+    o.rotation_euler = (0, 0, math.radians(yaw_deg))
+    o.data.materials.append(mat_flat('lighter', common.hex_to_linear(hexcol), rough=0.35, spec=0.5))
+    return [o]
+
+
+def standin_pole_on_ground(start, direction, length=1.80, radius=0.014):
+    """The pole lying on the ground along her line: a 1.80 m cylinder with a hook-and-cup head stand-in."""
+    s = Vector(start)
+    d = Vector(direction).normalized()
+    a = s + Vector((0, 0, radius))
+    b = a + d * (length - 0.25)
+    objs = pole(a, b, length=length, head_beyond=0.25 - 0.0, radius=radius)
+    head = a + d * length
+    bpy.ops.mesh.primitive_cylinder_add(radius=0.026, depth=0.05, vertices=16, location=head - d * 0.04 + Vector((0, 0, 0.03)))
+    cup = bpy.context.active_object
+    cup.data.materials.append(mat_flat('cup', common.hex_to_linear('#8A7A55'), rough=0.45))
+    return objs + [cup]
+
+
+def link_light(light, receivers):
+    """Light linking (Cycles): `light` lights only `receivers` (a rim for the figure that must not paint
+    the wall behind her)."""
+    coll = bpy.data.collections.new(light.name + '_receivers')
+    for o in receivers:
+        coll.objects.link(o)
+    try:
+        light.light_linking.receiver_collection = coll
+        return True
+    except AttributeError:
+        return False

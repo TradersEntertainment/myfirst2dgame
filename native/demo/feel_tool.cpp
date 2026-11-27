@@ -1,0 +1,496 @@
+// feel_tool.cpp - the feel lab strip's native tool (phase A, docs/handoff/briefs/feel_lab.md).
+//
+//   feel_tool play [--data <dir>] [--record <file>]   the scripted play-through of zone 1 (prints
+//                                                     native/demo/feel_playthrough_A.txt; --record writes
+//                                                     its record, Content/Sunturn/Data/feel_playthrough_A_replay.txt)
+//   feel_tool replay <file> [--data <dir>]            plays a record (the owner's session from the PC, or
+//                                                     the play-through's): every mark digest, every event
+//                                                     and the end digest checked, the record written again
+//                                                     from the replay and compared byte for byte; prints
+//                                                     the measures. Exit 0 only when all of it matches.
+//   feel_tool probe-json                              writes Content/Sunturn/Data/probe_feel.json to stdout
+//   feel_tool dump-strip | dump-route | dump-arcs | dump-landings [--data <dir>]
+//                                                     JSON for the diagrams (previews/feel_lab, draw_feel.py)
+//
+// <dir> is Content/Sunturn/Data (feel.json is read from it; default ../../Sunturn/Content/Sunturn/Data).
+#include <array>
+#include <cmath>
+#include <cstdint>
+#include <cstdio>
+#include <cstring>
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include "Core/st_body.h"
+#include "Core/st_feel.h"
+#include "Core/st_str.h"
+#include "feel_script.h"
+#include "st_feel_lab.h"
+
+namespace {
+
+void out(const std::string& s) {
+    std::fwrite(s.data(), 1, s.size(), stdout);
+}
+
+bool read_file(const std::string& path, std::string& text) {
+    std::FILE* f = std::fopen(path.c_str(), "rb");
+    if (f == nullptr) {
+        return false;
+    }
+    text.clear();
+    char buf[65536];
+    std::size_t n = 0;
+    while ((n = std::fread(buf, 1, sizeof buf, f)) > 0) {
+        text.append(buf, n);
+    }
+    std::fclose(f);
+    return true;
+}
+
+bool write_file(const std::string& path, const std::string& text) {
+    std::FILE* f = std::fopen(path.c_str(), "wb");
+    if (f == nullptr) {
+        return false;
+    }
+    const bool ok = std::fwrite(text.data(), 1, text.size(), f) == text.size();
+    return std::fclose(f) == 0 && ok;
+}
+
+std::string num(double v) {
+    return st::fmt_num(v, 4);
+}
+
+std::string strip_crlf(const std::string& s) {
+    std::string r;
+    r.reserve(s.size());
+    std::size_t start = 0;
+    if (s.size() >= 3 && static_cast<unsigned char>(s[0]) == 0xEF && static_cast<unsigned char>(s[1]) == 0xBB &&
+        static_cast<unsigned char>(s[2]) == 0xBF) {
+        start = 3;
+    }
+    for (std::size_t i = start; i < s.size(); ++i) {
+        if (s[i] != '\r') {
+            r += s[i];
+        }
+    }
+    return r;
+}
+
+const char* look_tint(stdemo::StripLook l) {
+    switch (l) {
+        case stdemo::StripLook::Chalk: return "#ECE7DD";
+        case stdemo::StripLook::Stone: return "#D3CCBE";
+        case stdemo::StripLook::Foothold: return "#F7F4ED";
+        case stdemo::StripLook::Void: return "#2B2825";
+        case stdemo::StripLook::Dressing: return "#DEDAD2";
+    }
+    return "#ECE7DD";
+}
+
+const char* look_name(stdemo::StripLook l) {
+    switch (l) {
+        case stdemo::StripLook::Chalk: return "chalk";
+        case stdemo::StripLook::Stone: return "stone";
+        case stdemo::StripLook::Foothold: return "foothold";
+        case stdemo::StripLook::Void: return "void";
+        case stdemo::StripLook::Dressing: return "dressing";
+    }
+    return "?";
+}
+
+std::string xy(st::Vec2 v) {
+    return "[" + num(static_cast<double>(v.x)) + ", " + num(static_cast<double>(v.y)) + "]";
+}
+
+std::string collision_json(const st::Collision& c, const std::string& indent) {
+    std::string s = "{\n" + indent + "  \"plane_z\": " + num(static_cast<double>(c.plane_z)) + ",\n";
+    s += indent + "  \"segments\": [\n";
+    for (std::size_t i = 0; i < c.segments.size(); ++i) {
+        const st::CollisionSegment& g = c.segments[i];
+        const bool flat = g.a.y == g.b.y;
+        const char* kind = flat ? "ground" : "wall";
+        s += indent + "    {\"a\": " + xy(g.a) + ", \"b\": " + xy(g.b) + ", \"kind\": \"" + kind + "\"" +
+             (g.safe ? ", \"safe\": true" : "") + "}" + (i + 1 < c.segments.size() ? "," : "") + "\n";
+    }
+    s += indent + "  ],\n";
+    s += indent + "  \"voids\": [";
+    for (std::size_t i = 0; i < c.voids.size(); ++i) {
+        s += std::string(i > 0 ? ", " : "") + "{\"min\": " + xy(c.voids[i].lo) + ", \"max\": " + xy(c.voids[i].hi) + "}";
+    }
+    s += "]\n" + indent + "}";
+    return s;
+}
+
+// probe_feel.json: the probe file the shell loads with -SunturnProbeFile=probe_feel.
+std::string probe_json() {
+    const stdemo::Strip strip = stdemo::default_strip();
+    const stdemo::LabCameraParams cam;
+    std::string s = "{\n";
+    s += "  \"version\": 1,\n";
+    s += "  \"about\": \"The feel lab strip (his laboratuvari), phase A: a white test rig for the body (ACTION 2.3, A1), never a demo "
+         "of the game. Written by native/demo/feel_tool probe-json (make -C native/demo probe_feel); the test fails when this file "
+         "differs. collision = CORE_DELTA 10.2 (st::parse_collision); statics = the strip's blocks as engine shapes; lab = the "
+         "strip's numbers and the camera (TECH_SPEC 8, ACTION 6.3); texts = the HUD, Turkish first.\",\n";
+    s += "  \"demo\": \"feel_lab\",\n";
+    s += "  \"start_hour\": 10.5,\n";
+    s += "  \"texts\": {\n";
+    s += "    \"title\": \"His laboratuvarı — hareket denemesi\",\n";
+    s += "    \"title_en\": \"Feel lab — movement test\",\n";
+    s += "    \"not_game\": \"Bir deneme düzeneği; oyunun görüntüsü değildir.\",\n";
+    s += "    \"not_game_en\": \"A test rig, not the look of the game.\",\n";
+    s += "    \"help\": [\"A / D koş · Shift yürü · Boşluk zıpla (basılı tut: yüksek) · S aşağı · E başa dön\", "
+         "\"1 2 3 ayar · ↑ kamera 21 / 15 m · T titreşim sayfası · F1 ölçüler · F5 feel.json · Esc çıkış\"],\n";
+    s += "    \"help_en\": \"A/D run · Shift walk · Space jump (hold: higher) · S down · E back to the start · 1 2 3 setting · "
+         "Up camera 21/15 m · T rumble page · F1 numbers · F5 reload feel.json · Esc quit\",\n";
+    s += "    \"preset_changed\": \"ayar değişti\",\n";
+    s += "    \"preset_changed_en\": \"setting changed\",\n";
+    s += "    \"zone2\": \"Bölge 2 (demir): bu aşamada yapılmadı — yalnız beyaz dekor\",\n";
+    s += "    \"zone2_en\": \"Zone 2 (iron): not built in this phase — white set dressing only\",\n";
+    s += "    \"zone3\": \"Bölge 3 (akşam): bu aşamada yapılmadı — yalnız beyaz dekor\",\n";
+    s += "    \"zone3_en\": \"Zone 3 (evening): not built in this phase — white set dressing only\",\n";
+    s += "    \"camera_zone\": \"kamera 15 m (aksiyon bölgesi)\",\n";
+    s += "    \"camera_zone_en\": \"camera 15 m (action zone)\",\n";
+    s += "    \"replay\": \"kayıt oynatılıyor — dokunmayın\",\n";
+    s += "    \"replay_en\": \"a record is playing — hands off\",\n";
+    s += "    \"recording\": \"oturum kaydediliyor\",\n";
+    s += "    \"recording_en\": \"the session is being recorded\"\n";
+    s += "  },\n";
+    s += "  \"looks\": {\"body\": \"#F4F0E9\", \"body_far\": \"#DCD6CC\", \"coat\": \"#C9C1B3\", \"pole\": \"#8B6F4E\", "
+         "\"brass\": \"#C8A050\"},\n";
+    // statics: the ground behind the play plane, the blocks, the void's dark back
+    s += "  \"statics\": [\n";
+    std::vector<std::string> items;
+    items.push_back("    {\"asset\": \"shape_plane\", \"pos\": [61, -0.47, 21.2], \"scale\": [130, 1, 40], \"tint\": \"#D3CCBE\", "
+                    "\"shadows\": false}");
+    for (const stdemo::StripBlock& b : strip.blocks) {
+        const double cx = 0.5 * (static_cast<double>(b.x0) + static_cast<double>(b.x1));
+        const double cz = 0.5 * (static_cast<double>(b.z0) + static_cast<double>(b.z1));
+        const double w = static_cast<double>(b.x1) - static_cast<double>(b.x0);
+        const double h = static_cast<double>(b.y1) - static_cast<double>(b.y0);
+        const double d = static_cast<double>(b.z1) - static_cast<double>(b.z0);
+        items.push_back(std::string("    {\"asset\": \"") + (b.round ? "shape_cylinder" : "shape_cube") + "\", \"pos\": [" + num(cx) + ", " +
+                        num(static_cast<double>(b.y0)) + ", " + num(cz) + "], \"scale\": [" + num(w) + ", " + num(h) + ", " + num(d) +
+                        "], \"tint\": \"" + look_tint(b.look) + "\"}");
+    }
+    for (const st::CollisionBox& v : strip.collision.voids) {
+        const double cx = 0.5 * (static_cast<double>(v.lo.x) + static_cast<double>(v.hi.x));
+        items.push_back("    {\"asset\": \"shape_cube\", \"pos\": [" + num(cx) + ", " + num(static_cast<double>(v.lo.y)) +
+                        ", 0.9], \"scale\": [" + num(static_cast<double>(v.hi.x - v.lo.x)) + ", " +
+                        num(static_cast<double>(v.hi.y - v.lo.y) + 0.14) + ", 0.6], \"tint\": \"#2B2825\", \"shadows\": false}");
+    }
+    for (std::size_t i = 0; i < items.size(); ++i) {
+        s += items[i] + (i + 1 < items.size() ? ",\n" : "\n");
+    }
+    s += "  ],\n";
+    s += "  \"collision\": " + collision_json(strip.collision, "  ") + ",\n";
+    s += "  \"lab\": {\n";
+    s += "    \"about\": \"strip: start feet, zone extents, the 2.4 m gap (the gate's measure), the camera's x range; camera: TECH_SPEC 8 "
+         "(21 m, FOV 24.7, 2.6 m high, aim 1.9 m above the path, f/1.4 on 64 mm) and ACTION 6.3 (look-ahead 1.0 / 2.0 m; the "
+         "14-16 m action zone). Presentation only: F5 reloads it; records do not depend on the camera.\",\n";
+    s += "    \"strip\": {\"start\": " + xy(strip.start) + ", \"zone1\": [" + num(static_cast<double>(strip.zone1_x0)) + ", " +
+         num(static_cast<double>(strip.zone1_x1)) + "], \"zone2_x1\": " + num(static_cast<double>(strip.zone2_x1)) + ", \"zone3_x1\": " +
+         num(static_cast<double>(strip.zone3_x1)) + ", \"gap\": [" + num(static_cast<double>(strip.gap_x0)) + ", " +
+         num(static_cast<double>(strip.gap_x1)) + "], \"gap_top_y\": " + num(static_cast<double>(strip.gap_top_y)) +
+         ", \"gap_low_y\": " + num(static_cast<double>(strip.gap_low_y)) + ", \"camera_x\": [" +
+         num(static_cast<double>(strip.camera_x_lo)) + ", " + num(static_cast<double>(strip.camera_x_hi)) + "]},\n";
+    s += "    \"camera\": {\"distance\": " + num(static_cast<double>(cam.distance)) + ", \"zone_distance\": " +
+         num(static_cast<double>(cam.zone_distance)) + ", \"height\": " + num(static_cast<double>(cam.height)) +
+         ", \"target_height\": " + num(static_cast<double>(cam.target_height)) + ", \"fov_v\": " + num(static_cast<double>(cam.fov_v)) +
+         ", \"look_walk\": " + num(static_cast<double>(cam.look_walk)) + ", \"look_run\": " + num(static_cast<double>(cam.look_run)) +
+         ", \"smooth_s\": " + num(static_cast<double>(cam.smooth_s)) + ", \"fstop\": " + num(static_cast<double>(cam.fstop)) +
+         ", \"sensor_mm\": " + num(static_cast<double>(cam.sensor_mm)) + "}\n";
+    s += "  }\n";
+    s += "}\n";
+    return s;
+}
+
+std::string arg_value(int argc, char** argv, const char* key, const std::string& fallback) {
+    for (int i = 1; i + 1 < argc; ++i) {
+        if (std::strcmp(argv[i], key) == 0) {
+            return argv[i + 1];
+        }
+    }
+    return fallback;
+}
+
+std::string feel_text(const std::string& data) {
+    std::string text;
+    if (!read_file(data + "/feel.json", text)) {
+        std::fprintf(stderr, "feel_tool: could not read %s/feel.json (the base values are used)\n", data.c_str());
+    }
+    return text;
+}
+
+int cmd_play(int argc, char** argv, const std::string& data) {
+    const std::string record = arg_value(argc, argv, "--record", "");
+    stdemo::FeelRecorder rec;
+    feel_script::Playthrough play(false, record.empty() ? nullptr : &rec, feel_text(data));
+    const std::int32_t r = play.play();
+    if (!record.empty()) {
+        if (!write_file(record, rec.text(stdemo::lab_digest(play.lab())))) {
+            std::fprintf(stderr, "feel_tool: could not write %s\n", record.c_str());
+            return 2;
+        }
+    }
+    return r;
+}
+
+int cmd_replay(int argc, char** argv) {
+    if (argc < 3) {
+        std::fprintf(stderr, "usage: feel_tool replay <file>\n");
+        return 2;
+    }
+    const std::string path = argv[2];
+    std::string text;
+    if (!read_file(path, text)) {
+        std::fprintf(stderr, "feel_tool: could not read %s\n", path.c_str());
+        return 2;
+    }
+    stdemo::FeelRecord record;
+    stdemo::ReplayError err;
+    if (!stdemo::parse_feel_record(text, record, err)) {
+        out(path + " line " + st::fmt_int(err.line) + ": " + err.message + "\n");
+        return 1;
+    }
+    out("record " + path + ": session " + record.session + ", " + st::fmt_int(record.step_count) + " steps (" +
+        feel_script::fixed(static_cast<double>(record.step_count) / 120.0, 1) + " s), " + st::fmt_int(static_cast<std::int64_t>(record.marks.size())) +
+        " marks, " + st::fmt_int(static_cast<std::int64_t>(record.events.size())) + " events, " +
+        st::fmt_int(static_cast<std::int64_t>(record.retunes.size())) + " retunes, preset at the start " + record.preset + ", feel.json " +
+        stdemo::replay_hex(record.feel_hash) + "\n");
+    stdemo::FeelLab lab;
+    lab.init(stdemo::default_strip(), st::feel_defaults(), "");
+    stdemo::FeelRecorder again;
+    again.begin_like(record);
+    lab.set_recorder(&again, false);   // the retunes at 0 that begin applies are written by the lab itself
+    stdemo::FeelReplay rp;
+    std::string why;
+    if (!rp.begin(record, lab, 0.0f, why)) {
+        out("replay refused: " + why + "\n");
+        return 1;
+    }
+    // the marks at 0 were checked by begin; write them into the new record too
+    for (std::int32_t i = 0; i < rp.marks_hit_count(); ++i) {
+        again.mark(0, record.marks[static_cast<std::size_t>(rp.mark_hit(i))].name, rp.mark_hit_digest(i));
+    }
+    while (!rp.finished()) {
+        rp.step(lab, nullptr);
+        for (std::int32_t i = 0; i < rp.marks_hit_count(); ++i) {
+            const stdemo::ReplayMark& m = record.marks[static_cast<std::size_t>(rp.mark_hit(i))];
+            again.mark(m.at, m.name, rp.mark_hit_digest(i));
+            if (!rp.mark_hit_ok(i)) {
+                out("mark " + m.name + " after " + st::fmt_int(m.at) + " steps: digest " + stdemo::replay_hex(rp.mark_hit_digest(i)) +
+                    " expected " + stdemo::replay_hex(m.digest) + " MISMATCH\n");
+            }
+        }
+    }
+    const bool ok = rp.finish(lab);
+    for (std::int32_t i = 0; i < rp.mismatch_lines(); ++i) {
+        out("event MISMATCH " + rp.mismatch_line(i) + "\n");
+    }
+    lab.set_recorder(nullptr, false);
+    const std::string regenerated = again.text(stdemo::lab_digest(lab));
+    const bool same_text = regenerated == strip_crlf(text);
+    std::string m;
+    stdemo::append_measures(m, lab.measures());
+    out(m);
+    out("marks " + st::fmt_int(rp.marks_ok()) + " OK, " + st::fmt_int(rp.marks_bad()) + " MISMATCH; events " +
+        st::fmt_int(rp.events_matched()) + "/" + st::fmt_int(rp.events_expected()) + " matched; end digest " +
+        stdemo::replay_hex(stdemo::lab_digest(lab)) + " expected " + stdemo::replay_hex(record.final_digest) + (rp.final_ok() ? " OK" : " MISMATCH") +
+        "\n");
+    out(std::string("record written again from the replay: ") + (same_text ? "identical, byte for byte" : "DIFFERENT") + "\n");
+    out(std::string("replay RESULT ") + (ok && same_text ? "OK" : "FAILED") + "\n");
+    return ok && same_text ? 0 : 1;
+}
+
+// ---- diagram dumps (JSON) ----
+std::string trace_json(const std::vector<std::array<float, 3>>& pts) {
+    std::string s = "[";
+    for (std::size_t i = 0; i < pts.size(); ++i) {
+        s += std::string(i > 0 ? ", " : "") + "[" + num(static_cast<double>(pts[i][0])) + ", " + num(static_cast<double>(pts[i][1])) +
+             ", " + num(static_cast<double>(pts[i][2])) + "]";
+    }
+    return s + "]";
+}
+
+int cmd_dump_strip() {
+    const stdemo::Strip strip = stdemo::default_strip();
+    std::string s = "{\"blocks\": [";
+    for (std::size_t i = 0; i < strip.blocks.size(); ++i) {
+        const stdemo::StripBlock& b = strip.blocks[i];
+        s += std::string(i > 0 ? ", " : "") + "{\"x0\": " + num(static_cast<double>(b.x0)) + ", \"x1\": " + num(static_cast<double>(b.x1)) +
+             ", \"y0\": " + num(static_cast<double>(b.y0)) + ", \"y1\": " + num(static_cast<double>(b.y1)) + ", \"look\": \"" +
+             look_name(b.look) + "\", \"solid\": " + (b.solid ? "true" : "false") + ", \"round\": " + (b.round ? "true" : "false") + "}";
+    }
+    s += "], \"collision\": " + collision_json(strip.collision, "") + ", \"start\": " + xy(strip.start) + ", \"gap\": [" +
+         num(static_cast<double>(strip.gap_x0)) + ", " + num(static_cast<double>(strip.gap_x1)) + "], \"zone1\": [" +
+         num(static_cast<double>(strip.zone1_x0)) + ", " + num(static_cast<double>(strip.zone1_x1)) + "], \"zone2_x1\": " +
+         num(static_cast<double>(strip.zone2_x1)) + ", \"zone3_x1\": " + num(static_cast<double>(strip.zone3_x1)) + "}\n";
+    out(s);
+    return 0;
+}
+
+int cmd_dump_route(const std::string& data) {
+    feel_script::Playthrough play(true, nullptr, feel_text(data));
+    play.play();
+    std::string s = "{\"route\": [";
+    const std::vector<feel_script::RoutePoint>& r = play.route();
+    for (std::size_t i = 0; i < r.size(); ++i) {
+        s += std::string(i > 0 ? ", " : "") + "[" + st::fmt_int(r[i].step) + ", " + num(static_cast<double>(r[i].x)) + ", " +
+             num(static_cast<double>(r[i].y)) + ", " + st::fmt_int(r[i].phase) + ", " + st::fmt_int(r[i].section) + "]";
+    }
+    s += "], \"marks\": [";
+    for (std::size_t i = 0; i < play.mark_names().size(); ++i) {
+        s += std::string(i > 0 ? ", " : "") + "[\"" + play.mark_names()[i] + "\", " + st::fmt_int(play.mark_steps()[i]) + "]";
+    }
+    s += "]}\n";
+    out(s);
+    return 0;
+}
+
+// A running jump on the flat floor of zone 2 with each preset: the feet every step.
+int cmd_dump_arcs(const std::string& data) {
+    const std::string text = feel_text(data);
+    std::string s = "{\"arcs\": [";
+    for (std::int32_t k = 1; k <= 3; ++k) {
+        st::Feel feel = st::feel_defaults();
+        st::FeelReport rep;
+        st::parse_feel(text, st::fmt_int(k), feel, rep);
+        stdemo::Strip strip = stdemo::default_strip();
+        strip.start = st::Vec2{55.0f, -0.46f};
+        stdemo::FeelLab lab;
+        lab.init(strip, feel, text);
+        stdemo::LabInput run;
+        run.move = 1.0f;
+        for (std::int32_t i = 0; i < 60; ++i) {
+            lab.step(run);
+        }
+        const float x0 = lab.body().pos.x;
+        const float y0 = lab.body().pos.y;
+        std::vector<std::array<float, 3>> pts;
+        stdemo::LabInput j = run;
+        j.jump_pressed = true;
+        j.jump_held = true;
+        lab.step(j);
+        j.jump_pressed = false;
+        pts.push_back({0.0f, lab.body().pos.x - x0, lab.body().pos.y - y0});
+        std::int32_t n = 1;
+        while (lab.body().phase != st::BodyPhase::Grounded && n < 400) {
+            lab.step(j);
+            ++n;
+            pts.push_back({static_cast<float>(n), lab.body().pos.x - x0, lab.body().pos.y - y0});
+        }
+        s += std::string(k > 1 ? ", " : "") + "{\"preset\": " + st::fmt_int(k) + ", \"run_accel_time\": " +
+             num(static_cast<double>(feel.body.run_accel_time)) + ", \"apex_steps\": " + st::fmt_int(feel.body.jump_apex_steps) +
+             ", \"points\": " + trace_json(pts) + "}";
+    }
+    s += "]}\n";
+    out(s);
+    return 0;
+}
+
+// The landing classes on the strip's real drops: [name, start x, start y, how].
+int cmd_dump_landings(const std::string& data) {
+    const std::string text = feel_text(data);
+    struct Case {
+        const char* name;
+        float x;
+        float y;
+        float move;
+        bool walk;
+        bool jump;
+    };
+    const Case cases[] = {
+        {"running jump on flat floor (0.95 m)", 55.0f, -0.46f, 1.0f, false, true},
+        {"walk off H (1.6 m)", 46.5f, 1.14f, 1.0f, true, false},
+        {"run off H, stick forward (1.6 m)", 46.25f, 1.14f, 1.0f, false, false},
+        {"walk off P into the gap (2.2 m)", 38.2f, 1.74f, 1.0f, true, false},
+        {"run off F, stick forward (2.2 m)", 41.25f, 1.74f, 1.0f, false, false},
+    };
+    std::string s = "{\"cases\": [";
+    bool first = true;
+    for (const Case& c : cases) {
+        st::Feel feel = st::feel_defaults();
+        st::FeelReport rep;
+        st::parse_feel(text, "", feel, rep);
+        stdemo::Strip strip = stdemo::default_strip();
+        strip.start = st::Vec2{c.x, c.y};
+        stdemo::FeelLab lab;
+        lab.init(strip, feel, text);
+        stdemo::LabInput in;
+        in.move = c.move;
+        in.walk = c.walk;
+        std::vector<std::array<float, 3>> pts;
+        std::string cls = "-";
+        float speed = 0.0f;
+        std::int32_t pre = c.jump ? 50 : 0;
+        for (std::int32_t i = 0; i < pre; ++i) {
+            lab.step(in);
+        }
+        bool jumped = false;
+        bool left_ground = false;
+        for (std::int32_t i = 0; i < 400; ++i) {
+            stdemo::LabInput si = in;
+            if (c.jump && !jumped) {
+                si.jump_pressed = true;
+                si.jump_held = true;
+                jumped = true;
+            } else if (c.jump) {
+                si.jump_held = true;
+            }
+            lab.step(si);
+            if (lab.body().phase != st::BodyPhase::Grounded) {
+                left_ground = true;
+            }
+            if (left_ground) {
+                pts.push_back({static_cast<float>(i), lab.body().pos.x, lab.body().pos.y});
+            }
+            bool landed = false;
+            for (std::int32_t k = 0; k < lab.event_count(); ++k) {
+                if (lab.event_at(k).e.kind == st::BodyEventKind::Landed) {
+                    cls = std::string(st::landing_class_name(static_cast<st::LandingClass>(lab.event_at(k).e.detail)));
+                    speed = lab.event_at(k).e.speed;
+                    landed = true;
+                }
+            }
+            if (landed) {
+                for (std::int32_t k = 0; k < 40; ++k) {
+                    lab.step(in);
+                    pts.push_back({static_cast<float>(i + k + 1), lab.body().pos.x, lab.body().pos.y});
+                }
+                break;
+            }
+        }
+        s += std::string(first ? "" : ", ") + "{\"name\": \"" + c.name + "\", \"class\": \"" + cls + "\", \"speed\": " +
+             num(static_cast<double>(speed)) + ", \"points\": " + trace_json(pts) + "}";
+        first = false;
+    }
+    s += "]}\n";
+    out(s);
+    return 0;
+}
+
+}  // namespace
+
+int main(int argc, char** argv) {
+    if (argc < 2) {
+        std::fprintf(stderr, "usage: feel_tool play [--record <file>] | replay <file> | probe-json | dump-strip | dump-route | dump-arcs | "
+                             "dump-landings  [--data <dir>]\n");
+        return 2;
+    }
+    const std::string cmd = argv[1];
+    const std::string data = arg_value(argc, argv, "--data", "../../Sunturn/Content/Sunturn/Data");
+    if (cmd == "play") return cmd_play(argc, argv, data);
+    if (cmd == "replay") return cmd_replay(argc, argv);
+    if (cmd == "probe-json") {
+        out(probe_json());
+        return 0;
+    }
+    if (cmd == "dump-strip") return cmd_dump_strip();
+    if (cmd == "dump-route") return cmd_dump_route(data);
+    if (cmd == "dump-arcs") return cmd_dump_arcs(data);
+    if (cmd == "dump-landings") return cmd_dump_landings(data);
+    std::fprintf(stderr, "feel_tool: unknown command %s\n", cmd.c_str());
+    return 2;
+}

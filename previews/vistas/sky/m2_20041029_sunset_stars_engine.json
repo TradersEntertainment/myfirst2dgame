@@ -1,0 +1,24 @@
+{
+"utc": "2004-10-29T15:14:00",
+"lat": 38.5,
+"lon": 27.3,
+"facing_azimuth": 180.0,
+"note": "directions: ENU (x east, y north, z up) and scene S (+X right, +Y up, +Z into the screen) for a camera facing facing_azimuth; Unreal = 100*(x, -z, y) for positions, use the unit vector times the far-layer radius",
+"moon": {
+"alt": -7.342683183995548,
+"az": 57.152392225868525,
+"illuminated": 0.9771851126852442,
+"bright_limb_from_zenith": 113.68654192805525,
+"semidiameter_deg": 0.2502212956355054,
+"scene": [
+-0.8332268359952678,
+-0.1278034970374962,
+-0.5379584611494663
+]
+},
+"sun": {
+"alt": -0.18044974322353913,
+"az": 253.03901935888936
+},
+"stars": []
+}

@@ -109,3 +109,16 @@ L3/L4 `sat_far_hill` (landform mesh; or two cards: olive terraces + cemetery, ri
 Lale's own rig (her figure is posed on set 2's skeleton by heat weights); a rigged neighbour (so she can lean
 on the sill with the can in her hand); glass as separate parts in every glazed model (both lanterns, a
 window); three separate pots; a clock dial without painted hands.
+
+## 8. The three details (looked at)
+- `detail_lantern_clock_window.jpg`: the neighbour's face and white headscarf at the window, faint (bounce
+  light only), geraniums and lace beside her; the clock legible at 6:47, its window showing dusk and the sun;
+  the soldered lantern, the pierced cap's dots on the wall, the soot fan, the motes. Works.
+- `detail_lale_door_notice.jpg`: Lale in profile, head up, hands in her coat, against the honey wall; the black
+  bordered notice on the grey double door (unreadable), the worn step, the stone lintel. Works; her scarf reads
+  as a dark band, not madder red.
+- `detail_cat_pots_disc.jpg` (re-graded +1.3 stops for inspection; `detail_cat_pots_disc_frame_exposure.jpg`
+  is the frame's exposure, almost black): the cat is a fur lump on the large pot, the medium pot with leaves,
+  the small pot; **faults**: the shut-flower cards render as a black spiky shape, the vine stems are crude pale
+  zigzags, the brass disc's paving stone stood 3 cm proud of the cobbles (lowered in scene.json and the probe
+  after the finals; not re-rendered).

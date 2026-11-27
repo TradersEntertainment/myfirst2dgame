@@ -18,11 +18,27 @@ KEY_POSE = 'p8_diz_cokme'
 
 
 def render_key(F, pose, path, res=(1920, 1080), samples=160, log=None, side='left', fstop=1.6,
-               lens=90.0, candle_w=6.0, match_w=2.5, moon=2.0, sky=1.2, exposure=1.1, yaw=-54.0, wall_back=3.0,
-               flame_at=(0.64, 0.70), frame=1.9, rim_w=30.0):
+               lens=90.0, candle_w=5.0, match_w=4.0, moon=2.0, sky=1.2, exposure=1.1, yaw=-54.0, wall_back=3.0,
+               flame_at=(0.64, 0.70), frame=1.9, rim_w=30.0,
+               standins=('braid', 'lighter', 'pole')):
     log = log if log is not None else []
     r = posemod.apply(F, pose, log)
     made = posemod.build_props(F, pose, r, log, lit=True)
+    # ROUND1_PROTOCOL 1: the stand-ins (plain shapes): the scarf band at the throat, the braid loop, the
+    # dead plastic lighter on the cobbles by her knee, the 1.80 m pole lying along her line
+    k = F.height / 1.66
+    st = []
+    if 'scarf' in standins:
+        st += stage.standin_scarf_band(F)
+    if 'braid' in standins:
+        st += stage.standin_braid_loop(F)
+    if 'lighter' in standins:
+        st += stage.standin_lighter((-0.25 * k, -0.12 * k), yaw_deg=25)
+    if 'pole' in standins:
+        st += stage.standin_pole_on_ground((-0.36 * k, 0.62 * k, 0), (0.12, -1, 0), length=1.80)
+    if st:
+        posemod._keep_with(F, st)
+        log.append('stand-ins: %s' % ', '.join(sorted(standins)))
     # her front -Y at yaw 0; turn her so the camera (on -Y, looking +Y) sees her three-quarter front
     yaw = yaw if yaw is not None else (45.0 if side == 'right' else -45.0)          # 'right': we see her right side, the tortoise beyond her knee
     stage.set_yaw(F, yaw)

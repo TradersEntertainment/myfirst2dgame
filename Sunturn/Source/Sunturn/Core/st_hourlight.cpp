@@ -262,10 +262,26 @@ LaleShade lale_shade_box(Vec3 lale_root) {
     return s;
 }
 
+namespace {
+void resolve_with(const HourParams& p, const HourResolveInput& in, HourAnchorState* state, HourAnchorResult* anchors_out,
+                  HourSourceResult* sources_out);
+}  // namespace
+
 void resolve_hour_field(const HourResolveInput& in, HourAnchorState* state, HourAnchorResult* anchors_out,
                         HourSourceResult* sources_out) {
+    // HourParams owns strings and vectors: build the default only when no params are given
+    // (constructing it on every call allocated in the steady state).
+    if (in.params != nullptr) {
+        resolve_with(*in.params, in, state, anchors_out, sources_out);
+        return;
+    }
     const HourParams fallback = HourParams{};
-    const HourParams& p = in.params != nullptr ? *in.params : fallback;
+    resolve_with(fallback, in, state, anchors_out, sources_out);
+}
+
+namespace {
+void resolve_with(const HourParams& p, const HourResolveInput& in, HourAnchorState* state, HourAnchorResult* anchors_out,
+                  HourSourceResult* sources_out) {
     const float sky = hour_of(in.sky_hour);
     if (sources_out != nullptr) {
         for (std::int32_t i = 0; i < in.source_count; ++i) {
@@ -315,6 +331,7 @@ void resolve_hour_field(const HourResolveInput& in, HourAnchorState* state, Hour
         if (state != nullptr) state[a].owner = out.owner;
     }
 }
+}  // namespace
 
 void HourField::reserve(std::size_t anchors, std::size_t sources, std::size_t segments) {
     anchors_.reserve(anchors);

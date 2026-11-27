@@ -55,7 +55,8 @@ def _save_jpg(png, jpg, q=92):
 class Board:
     def __init__(self, a):
         self.a = a
-        self.Q = Q_DRAFT if a.draft else Q_FINAL
+        from . import stage
+        self.Q = _scaled(Q_DRAFT if a.draft else Q_FINAL, stage.SCALE)
         self.out = os.path.abspath(a.out or os.path.join(common.PREVIEWS, a.id))
         self.parts = common.ensure_dir(os.path.join(self.out, 'parts'))
         self.tmp = common.ensure_dir(os.path.join(common.SCRATCH, a.id))
@@ -314,11 +315,19 @@ class Board:
         full = Q['world_px']
         centre_w = (0.12, -0.1, 0.80 * F.height / 1.66)
         centre = stage.project(cam, centre_w, full)
-        out = {}
-        for hour in ('night', 'morning', 'noon'):
+        out = dict(self.meta.get('world', {}))
+        for hour in [h for h in ('night', 'morning', 'noon') if h in self.a.hours.split(',')]:
             for o in [o for o in bpy_objects() if o.type == 'LIGHT' and o.name.split('.')[0] in ('moon', 'sun')]:
                 bpy_remove([o])
+            for o in [o for o in bpy_objects() if o.name.startswith('rim_sky_world')]:
+                bpy_remove([o])
             info = stage.light_hour(hour)
+            if hour == 'night':
+                # the night sky's rim on her back edge (between her and the wall, above): what separates a
+                # dark coat from a dark street by night (LOOK_FRAME: Lale rimmed, ΔL >= 0.12)
+                rim = stage.area_light('rim_sky_world', (-0.7, 0.85, 2.5), (0.0, 0.0, 1.2), 0.5,
+                                       common.hex_to_linear('#8FA3C8'), 45.0, size_y=1.5)
+                stage.link_light(rim, list(F.meshes))           # it lights her only, never the wall
             stage.game_camera(cam, x_follow=FOLLOW_X)
             png = stage.render(self.tmp_png('world_%s_full' % hour), full, Q['world_spp'][hour], exposure=info['exposure'])
             fj = os.path.basename(_save_jpg(png, self.part('world_%s_full.jpg' % hour), q=94))
@@ -346,9 +355,11 @@ class Board:
             return
         log = []
         png = self.tmp_png('key')
-        r = key.render_key(F, ps[0], png, res=self.Q['key_px'], samples=self.Q['key_spp'], log=log)
+        sti = tuple(x for x in (self.a.standins or '').split(',') if x)
+        r = key.render_key(F, ps[0], png, res=self.Q['key_px'], samples=self.Q['key_spp'], log=log, standins=sti)
         _save_jpg(png, os.path.join(self.out, 'key.jpg'), q=94)
-        self.meta['key'] = {'file': 'key.jpg', 'log': log, 'flame_px': r['flame_px'], 'head_px': r['head_px']}
+        self.meta['key'] = {'file': 'key.jpg', 'log': log, 'flame_px': r['flame_px'], 'head_px': r['head_px'],
+                            'standins': list(sti)}
         self.meta['timing_s']['key'] = round(time.time() - t0, 1)
         self.save()
 
@@ -388,6 +399,19 @@ class Board:
         self.meta['sil_tortoise'] = 'sil_tortoise.png'
         self.meta['timing_s']['peers'] = round(time.time() - t0, 1)
         self.save()
+
+
+def _scaled(Q, k):
+    """Tile sizes times k (SUNTURN_RENDER_SCALE); the game frames (1920x1080, 1:1) and silhouettes keep theirs."""
+    if abs(k - 1.0) < 1e-6:
+        return dict(Q)
+    out = dict(Q)
+    r = lambda v: int(round(v * k / 2) * 2)
+    for key in ('turn_px', 'pose_px'):
+        out[key] = r(Q[key])
+    for key in ('face_px', 'portrait_px', 'detail_px', 'crop_px', 'key_px'):
+        out[key] = (r(Q[key][0]), r(Q[key][1]))
+    return out
 
 
 def _rot(p, yaw_deg):
@@ -443,6 +467,9 @@ def main(argv=None):
     ap.add_argument('--front-yaw', type=float, default=None, help='override: the front as a yaw in the file (deg, 0 = +X)')
     ap.add_argument('--poses', default=None, help='pose folder (default pipeline/character/poses)')
     ap.add_argument('--draft', action='store_true', help='small sizes, few samples (development)')
+    ap.add_argument('--standins', default='braid,lighter,pole',
+                    help='stand-ins in the key image (ROUND1_PROTOCOL 1): any of scarf,braid,lighter,pole; "" for none')
+    ap.add_argument('--hours', default='night,morning,noon', help='which hours of the world to render')
     ap.add_argument('--only', default='turn,face,detail,palette,weights,pose,sil,world,key,peers')
     ap.add_argument('--compose-only', action='store_true')
     a = ap.parse_args(argv)
