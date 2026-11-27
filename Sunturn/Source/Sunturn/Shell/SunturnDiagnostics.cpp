@@ -41,6 +41,7 @@ namespace
 		TEXT("r.VolumetricFog.GridPixelSize"),
 		TEXT("r.DepthOfFieldQuality"),
 		TEXT("r.ScreenPercentage"),
+		TEXT("r.RayTracing"),
 		TEXT("r.Lumen.HardwareRayTracing"),
 		TEXT("sg.ShadowQuality"),
 		TEXT("sg.GlobalIlluminationQuality"),

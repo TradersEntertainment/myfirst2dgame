@@ -138,6 +138,49 @@ def clear_folder(dest):
     return True
 
 
+# EMaterialUsage::MATUSAGE_InstancedStaticMeshes = 7 (Engine/Public/Materials/MaterialInterface.h, UE 5.8).
+ISM_USAGE_BIT = 1 << 7
+
+
+def allow_instancing(object_path):
+    """Let every imported material instance of this mesh draw on instanced static meshes.
+
+    The glTF import makes MaterialInstanceConstants in OUR folder whose parent is engine plugin
+    content (/InterchangeAssets/gltf/...) without the "instanced static meshes" usage. The game
+    then draws the Default Material on the shell's instanced scenery. Since UE 5.x a material
+    instance can override usage flags itself (MaterialInstanceBasePropertyOverrides:
+    bOverride_UsageFlags / UsageFlags, Python names override_usage_flags / usage_flags), which
+    gives it its own shaders. Only /Game/ instances are touched. Idempotent; returns how many
+    materials were changed (and saved)."""
+    mesh = load(object_path)
+    if mesh is None:
+        return 0
+    changed = 0
+    for slot in getp(mesh, "static_materials", default=None) or []:
+        mi = getp(slot, "material_interface", default=None, quiet=True)
+        if mi is None or not isinstance(mi, unreal.MaterialInstanceConstant):
+            continue
+        path = mi.get_path_name()
+        if not path.startswith("/Game/"):
+            continue
+        try:
+            bpo = mi.get_editor_property("base_property_overrides")
+            mask = int(bpo.get_editor_property("override_usage_flags"))
+            flags = int(bpo.get_editor_property("usage_flags"))
+            if (mask & ISM_USAGE_BIT) and (flags & ISM_USAGE_BIT):
+                continue
+            bpo.set_editor_property("override_usage_flags", mask | ISM_USAGE_BIT)
+            bpo.set_editor_property("usage_flags", flags | ISM_USAGE_BIT)
+            mi.set_editor_property("base_property_overrides", bpo)
+            unreal.MaterialEditingLibrary.update_material_instance(mi)
+            unreal.EditorAssetLibrary.save_loaded_asset(mi, False)
+            changed += 1
+            LOG.info("instanced-mesh usage set on %s" % path)
+        except Exception as exc:
+            LOG.warn("could not set the instanced-mesh usage on %s: %s" % (path, exc))
+    return changed
+
+
 def post_import_mesh_fixups(object_path):
     """Optional clean-ups on the imported mesh: no collision, no Nanite.
 
@@ -166,6 +209,7 @@ def post_import_mesh_fixups(object_path):
                 LOG.info("Nanite turned off on %s" % object_path)
     except Exception as exc:
         LOG.warn("Nanite settings of %s not changed: %s" % (object_path, exc))
+    allow_instancing(object_path)
     # Save now (not only at the end of the run): if the editor is closed in the
     # middle of the import, the next run trusts this mesh as it is on disk.
     # facts: EditorAssetLibrary.save_loaded_asset (VERIFIED)

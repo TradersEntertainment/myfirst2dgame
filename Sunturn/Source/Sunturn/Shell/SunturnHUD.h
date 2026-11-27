@@ -7,10 +7,10 @@
 // Supported commands: rect (filled / outlined), rounded rect (approximated with thin strips),
 // line, arc and circle outline (short line segments), filled circle (strips), image, text.
 //
-// Fonts: title.ttf, ui.ttf, hand.ttf from Content/Sunturn/Data/fonts are used directly through
-// Slate font info (no import needed). If a TTF is missing, or draws nothing, or this engine
-// build lacks the Slate font-file API (checked by the compiler, see SunturnHUD.cpp), that font
-// falls back to the engine's built-in font (GEngine->GetLargeFont()), which has Turkish letters.
+// Fonts: title.ttf, ui.ttf, hand.ttf from Content/Sunturn/Data/fonts are used directly from
+// disk (no import needed) through a small run-time UFont per file (see SunturnHUD.cpp). If a
+// TTF is missing or draws nothing, that font falls back to the engine's built-in font
+// (GEngine->GetLargeFont()), which has Turkish letters.
 #pragma once
 
 #include "CoreMinimal.h"
@@ -76,7 +76,12 @@ private:
 	float LastRequestedPx[3];
 	float LastDrawnHeight[3];
 
-	// Slate font descriptions by (font, point size); plain structs, no UObjects inside.
+	// One run-time UFont per TTF file (index as above; null when the file is missing). Made in
+	// InitFonts, never saved; this UPROPERTY keeps them alive for the HUD's lifetime.
+	UPROPERTY()
+	TArray<TObjectPtr<UFont>> FileFonts;
+
+	// Slate font descriptions by (font, point size); they point at the UFonts above.
 	TMap<int32, FSlateFontInfo> SlateFonts;
 
 	// Text widths measured on the previous draw (for centre / right alignment).

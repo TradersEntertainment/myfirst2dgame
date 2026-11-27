@@ -11,6 +11,8 @@
 #include "Engine/EngineTypes.h"
 #include "Engine/Scene.h"
 #include "Engine/StaticMesh.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "Materials/MaterialInterface.h"
 #include "GameFramework/Actor.h"
 #include "UObject/UObjectGlobals.h"
 
@@ -26,6 +28,9 @@ namespace
 
 	// The engine's BasicShapeMaterial exposes a vector parameter for its colour.
 	const TCHAR* const ShapeColorParameter = TEXT("Color");
+
+	// Colour parameter of our tint_opaque material (Content/Python/sunturn_setup/materials.py).
+	const TCHAR* const TintColorParameter = TEXT("BaseColor");
 }
 
 void USunturnScenery::Init(AActor* InHost, USceneComponent* InAttachParent, USunturnAssetLibrary* InLibrary, FSunturnDiagnostics* InDiagnostics)
@@ -56,7 +61,7 @@ FTransform USunturnScenery::MakeTransform(const FSunturnXformS& Xform, const FSu
 	return SunturnSpace::Transform(Final);
 }
 
-void USunturnScenery::ApplyTint(UMeshComponent* Component, const FString& TintHex)
+void USunturnScenery::ApplyTint(UMeshComponent* Component, const FString& TintHex, bool bStandIn)
 {
 	if (Component == nullptr || TintHex.IsEmpty())
 	{
@@ -73,6 +78,23 @@ void USunturnScenery::ApplyTint(UMeshComponent* Component, const FString& TintHe
 	}
 	// FLinearColor(FColor) converts sRGB to linear, which is what material parameters expect.
 	const FLinearColor Linear(Srgb);
+	// Stand-ins (engine shapes, missing-asset boxes): the engine's BasicShapeMaterial ignores
+	// colour, so use our own tint_opaque material (built by the editor setup, listed in the
+	// manifest, usable on instanced meshes) with one dynamic instance per material slot.
+	UMaterialInterface* TintMaterial = (bStandIn && Library != nullptr) ? Library->LoadEnhancement(TEXT("tint_opaque")) : nullptr;
+	if (TintMaterial != nullptr)
+	{
+		for (int32 Slot = 0; Slot < Component->GetNumMaterials(); ++Slot)
+		{
+			UMaterialInstanceDynamic* Mid = Component->CreateDynamicMaterialInstance(Slot, TintMaterial);
+			if (Mid != nullptr)
+			{
+				Mid->SetVectorParameterValue(FName(TintColorParameter), Linear);
+			}
+		}
+		return;
+	}
+	// Otherwise (no tint_opaque yet, or a real asset): the old way, grey if ignored.
 	// Creates a dynamic material instance on every slot (kept alive by the component itself).
 	// Unknown parameter names are ignored silently by the engine.
 	Component->SetVectorParameterValueOnMaterials(FName(ShapeColorParameter),
@@ -156,7 +178,7 @@ void USunturnScenery::ApplyStatics(const TArray<FSunturnPlacement>& Statics, uin
 		{
 			Tint = PlaceholderTint;
 		}
-		ApplyTint(Ism, Tint);
+		ApplyTint(Ism, Tint, Ref.Info.bPlaceholder || Ref.Info.bCenteredPivot);
 		StaticGroups.Add(Pair.Key, Ism);
 		StaticInstanceCount += Pair.Value.Num();
 	}
@@ -237,7 +259,7 @@ void USunturnScenery::ApplyDynamics(const TArray<FSunturnDynamicState>& Dynamics
 			{
 				Tint = PlaceholderTint;
 			}
-			ApplyTint(Comp, Tint);
+			ApplyTint(Comp, Tint, Info->bPlaceholder || Info->bCenteredPivot);
 			*AppliedTint = State.TintHex;
 		}
 

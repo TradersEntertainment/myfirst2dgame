@@ -50,7 +50,8 @@ public:
 private:
 	// The final U transform of one placement, including the stand-in size and pivot fix.
 	FTransform MakeTransform(const FSunturnXformS& Xform, const FSunturnMeshInfo& Info) const;
-	void ApplyTint(UMeshComponent* Component, const FString& TintHex);
+	// bStandIn: engine shape or missing-asset box -> drawn with our tint_opaque material.
+	void ApplyTint(UMeshComponent* Component, const FString& TintHex, bool bStandIn);
 	UStaticMeshComponent* CreateProp(int32 Id, const FSunturnDynamicState& State);
 	UPointLightComponent* CreateLight(const FSunturnLightState& State);
 

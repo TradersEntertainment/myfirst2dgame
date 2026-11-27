@@ -37,79 +37,24 @@ namespace
 		return C >= 0xD800 && C <= 0xDBFF;
 	}
 
-	// ---- TTF fonts through Slate, without risking the build ----
-	// Drawing a TTF file needs two engine calls that docs/UE_API_FACTS.md marks UNSURE:
-	// FSlateFontInfo built from a font-file path, and FCanvasTextItem taking a Slate font.
-	// Instead of calling them directly, the compiler is asked whether this engine has them:
-	// HasSlateFileFonts() is true when both calls compile and false otherwise. When it is false
-	// the Slate branch below is left out, every text uses the engine font, and the F1 overlay /
-	// F9 report say so. Either way the project compiles. (FontInfoT is always FSlateFontInfo;
-	// it is a template parameter only so the compiler tests the real engine type.)
-	// Builds a Slate font from one TTF file. The (path, size) constructor is deprecated since
-	// UE 5.6 (Fonts/SlateFontInfo.h); this does what that constructor did inside the engine
-	// (LegacySlateFontInfoCache.cpp): wrap the file in a one-font composite font, loaded lazily.
-	template <typename FontInfoT>
-	FontInfoT MakeFileFontInfo(const FString& Path, float Points)
+	// ---- TTF fonts straight from the files in Content/Sunturn/Data/fonts ----
+	// FCanvasTextItem only draws when its font info points at a UFont (UE 5.8
+	// CanvasItem.h:448-451 takes Font from FSlateFontInfo::FontObject, and
+	// CanvasItem.cpp:951-953 draws nothing when that is null). So each TTF gets a small
+	// UFont made at run time - never saved, no asset - whose "runtime" composite font has one
+	// entry: the TTF file on disk. Slate loads and rasterises the file at any size (crisp).
+	UFont* MakeFileFont(UObject* Outer, const FString& Path)
 	{
-		return FontInfoT(MakeShared<FStandaloneCompositeFont>(NAME_None, Path, EFontHinting::Default, EFontLoadingPolicy::LazyLoad), Points);
-	}
-
-	template <typename FontInfoT>
-	constexpr bool HasSlateFileFonts()
-	{
-		return requires (const FString& Path, float Points, const FVector2D& Pos, const FText& Text, const FLinearColor& Color)
+		UFont* Font = NewObject<UFont>(Outer, NAME_None, RF_Transient);
+		if (Font == nullptr)
 		{
-			MakeFileFontInfo<FontInfoT>(Path, Points);
-			FCanvasTextItem(Pos, Text, MakeFileFontInfo<FontInfoT>(Path, Points), Color);
-		};
-	}
-
-	// Draws Text with the TTF at FontPath (Points = Slate points). Returns false when this
-	// engine has no Slate file-font API (see above); the caller then uses the engine font.
-	template <typename FontInfoT>
-	bool DrawSlateText(UCanvas* TargetCanvas, TMap<int32, FontInfoT>& Cache, int32 CacheKey, const FString& FontPath,
-		float Points, const FVector2D& Pos, const FString& Text, const FLinearColor& Color, FVector2D& OutSize)
-	{
-		if constexpr (HasSlateFileFonts<FontInfoT>())
-		{
-			if (TargetCanvas == nullptr)
-			{
-				return false;
-			}
-			const FontInfoT* FontInfo = Cache.Find(CacheKey);
-			if (FontInfo == nullptr)
-			{
-				Cache.Add(CacheKey, MakeFileFontInfo<FontInfoT>(FontPath, Points));
-				FontInfo = Cache.Find(CacheKey);
-			}
-			if (FontInfo == nullptr)
-			{
-				return false;
-			}
-			FCanvasTextItem Item(Pos, FText::FromString(Text), *FontInfo, Color);
-			Item.BlendMode = SE_BLEND_Translucent;
-			TargetCanvas->DrawItem(Item);
-			OutSize = Item.DrawnSize;
-			return true;
+			return nullptr;
 		}
-		else
-		{
-			// Not available in this engine build: nothing to draw here.
-			static_cast<void>(TargetCanvas);
-			static_cast<void>(Cache);
-			static_cast<void>(CacheKey);
-			static_cast<void>(FontPath);
-			static_cast<void>(Points);
-			static_cast<void>(Pos);
-			static_cast<void>(Text);
-			static_cast<void>(Color);
-			static_cast<void>(OutSize);
-			return false;
-		}
+		Font->FontCacheType = EFontCacheType::Runtime;   // Slate font cache, not an offline atlas
+		Font->GetMutableInternalCompositeFont() =
+			FCompositeFont(NAME_None, Path, EFontHinting::Default, EFontLoadingPolicy::LazyLoad);
+		return Font;
 	}
-
-	// Decided once, at compile time, for the engine this project is built with.
-	constexpr bool bSlateFileFontsAvailable = HasSlateFileFonts<FSlateFontInfo>();
 }
 
 ASunturnHUD::ASunturnHUD()
@@ -132,6 +77,7 @@ void ASunturnHUD::InitFonts()
 		// Absolute path: Slate loads the TTF itself from disk (works with non-ASCII user names).
 		FontPaths[Index] = FPaths::ConvertRelativePathToFull(FontDir / FontFileNames[Index]);
 		bFontFileFound[Index] = FPaths::FileExists(FontPaths[Index]);
+		FileFonts.Add(bFontFileFound[Index] ? MakeFileFont(this, FontPaths[Index]) : nullptr);
 		if (bFontFileFound[Index])
 		{
 			UE_LOG(LogSunturn, Log, TEXT("font %s: %s"), FontLabels[Index], *FontPaths[Index]);
@@ -156,14 +102,7 @@ void ASunturnHUD::GetFontStatus(TArray<FString>& OutLines) const
 		const TCHAR* Mode = TEXT("engine font (TTF missing)");
 		if (bFontFileFound[Index])
 		{
-			if (!bSlateFileFontsAvailable)
-			{
-				Mode = TEXT("engine font (this engine build has no Slate font-file API)");
-			}
-			else
-			{
-				Mode = bSlateFontFailed[Index] ? TEXT("engine font (TTF drew nothing)") : TEXT("TTF via Slate");
-			}
+			Mode = bSlateFontFailed[Index] ? TEXT("engine font (TTF drew nothing)") : TEXT("TTF (runtime UFont)");
 		}
 		OutLines.Add(FString::Printf(TEXT("font %s: %s; last text %.0f px em drawn %.0f px tall"),
 			FontLabels[Index], Mode, LastRequestedPx[Index], LastDrawnHeight[Index]));
@@ -483,12 +422,12 @@ void ASunturnHUD::DrawRun(const FString& Text, int32 FontIndex, float PixelSize,
 	}
 }
 
-// The only function that uses Slate fonts. The engine calls themselves are in DrawSlateText
-// above, which compiles on every engine version (it falls back to "not available").
+// The only function that draws with the TTF files (through the run-time UFonts above).
 bool ASunturnHUD::DrawSlateRun(const FString& Text, int32 FontIndex, float PixelSize, const FVector2D& Pos,
 	const FLinearColor& Color, FVector2D& OutSize)
 {
-	if (Canvas == nullptr)
+	UFont* Font = FileFonts.IsValidIndex(FontIndex) ? FileFonts[FontIndex].Get() : nullptr;
+	if (Canvas == nullptr || Font == nullptr)
 	{
 		return false;
 	}
@@ -496,8 +435,21 @@ bool ASunturnHUD::DrawSlateRun(const FString& Text, int32 FontIndex, float Pixel
 	// Rounded to whole points so the font cache keeps only a few sizes.
 	const int32 Points = FMath::Clamp(int32(PixelSize * 0.75f + 0.5f), 4, 400);
 	const int32 Key = FontIndex * 1000 + Points;
-	return DrawSlateText<FSlateFontInfo>(Canvas.Get(), SlateFonts, Key, FontPaths[FontIndex], float(Points), Pos, Text,
-		Color, OutSize);
+	const FSlateFontInfo* FontInfo = SlateFonts.Find(Key);
+	if (FontInfo == nullptr)
+	{
+		SlateFonts.Add(Key, FSlateFontInfo(Font, float(Points)));
+		FontInfo = SlateFonts.Find(Key);
+	}
+	if (FontInfo == nullptr)
+	{
+		return false;
+	}
+	FCanvasTextItem Item(Pos, FText::FromString(Text), *FontInfo, Color);
+	Item.BlendMode = SE_BLEND_Translucent;
+	Canvas->DrawItem(Item);
+	OutSize = Item.DrawnSize;
+	return true;
 }
 
 void ASunturnHUD::DrawFallbackRun(const FString& Text, float PixelSize, const FVector2D& Pos,

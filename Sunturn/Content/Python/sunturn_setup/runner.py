@@ -409,6 +409,11 @@ class Runner(object):
         for f in self.files:
             present[f.kind].add(f.id)
         meshes, audio = self._assemble(final=True)
+        # Meshes imported by an older setup (skipped as up to date) also need the
+        # instanced-mesh usage on their material instances; this is a no-op when set.
+        for entry in meshes.values():
+            if isinstance(entry, dict) and entry.get("path"):
+                importer.allow_instancing(entry["path"])
         for kind, old in (("mesh", prev["meshes"]), ("audio", prev["audio"])):
             gone = sorted(set(old) - present[kind])
             if gone:
