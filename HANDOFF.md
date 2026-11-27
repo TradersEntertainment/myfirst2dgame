@@ -129,6 +129,41 @@ work. Either delegate with the **Agent tool** (its prompt is the whole context; 
 the completion notifications), or wait until the owner has written something like "devam et" again. A
 one-agent probe workflow ("quote the messages before this one") shows in five seconds what agents will see.
 
+## 2c. The owner changed the direction again, later the same evening — READ THIS
+
+**Verbatim spirit (2026-11-27, evening):** "I got a criticism during production: it must not look like a game
+for small children. Both the story and the world are for adults; it will be a deep, meaningful story and game;
+the best of everything, AAA."
+
+- The director's answer is **`docs/design/DIRECTION_V2.md`** (binding; it overrides the bible, the character
+  sheet, the art direction, the style decision and the chapter documents wherever they disagree, until those
+  are rewritten from it). In short: an atmospheric journey for adults about time, loss and letting go; Lale is
+  a woman of thirty-one who returns after her grandfather's (the town timekeeper's) death; the mechanic IS the
+  story (a kept light brings back the hour, not the person; nothing grows in a kept hour; the last act is to
+  put his lantern out); naturalistic proportions, worn real materials, a hushed palette in which only the light
+  has colour; skinned characters; high-fidelity PBR assets, mostly from Tripo at its HD setting; no picture
+  bubbles; the notebook as the only voice. "AAA" is defined honestly there.
+- **What stands:** the mechanic (`MECHANIC.md`), the puzzle logic of `CHAPTERS_V2.md`, the core, the shell,
+  the pipeline. **What is retired:** the storybook / toy look (style B), rigid-part puppets for people, the
+  frozen-town frame, "cozy" as a goal.
+- State of that turn when this was written: `pipeline/cozykit` is being finished by ONE agent as style-agnostic
+  infrastructure (contract profiles "storybook" / "cinematic", an ingest path for external GLB files); its
+  storybook assets are pipeline proofs only. The first Tripo test set (`pipeline/_explore/tripo_test/`, 14
+  models, toy prompts) is done; a second set in the new direction, with rigging and a walk cycle for the
+  character, was handed to the PC helper (`pipeline/_explore/tripo_test2/`; **if that folder is missing it did
+  not run**). The Blender readability experiment (`pipeline/_explore/hour_light/`) is in the OLD look: it
+  answers "do the cues read", not "is this the look".
+- **Still to do for the turn:** rewrite `GAME_BIBLE.md`, `CHARACTERS.md`, `ART_DIRECTION.md` and the chapter
+  documents from the brief (fiction and staging; puzzle steps stay); update `TECH_SPEC.md` §6.1, §6.2 and §8;
+  re-judge the eleven music pieces; produce ONE frame in the new look (Saatli, 05:17, grandfather's lantern) in
+  Blender and in the real engine - the owner judges the direction by that frame.
+
+**Never message a workflow's agent by its id.** `SendMessage` to an agent that is running inside a workflow
+does not reach that run: it RESUMES A COPY of the agent from its transcript. On 2026-11-27 this produced two
+cozykit leads writing the same files with different briefs for ten minutes (one moved six generators out, the
+other kept building them). To redirect a workflow, stop it (`TaskStop`) and start the remaining stages again
+with new briefs. Agents started with the Agent tool can be messaged safely.
+
 ## 3. State of the work
 
 ### Finished and verified here

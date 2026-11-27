@@ -1,9 +1,9 @@
-"""kap_vine_a: a climbing grapevine that grows up a wall and along the eaves.
+"""PROVISIONAL storybook content (pipeline proof; the storybook look was retired on 2026-11-27).
+kap_vine_a: a climbing grapevine that grows up a wall and along the eaves.
 
 Origin: on the ground at the root, with the wall plane at y = 0 (Blender) / z = 0 (S); the
-leaves sit in front of it (toward the camera). Place it against a front wall (kap_cottage_a: at
-x -1.75, z -1.75 in S, with the same yaw as the cottage). Split out of the cottage so the cottage
-stays small and the vine can sway on its own.
+leaves sit in front of it (toward the camera). Place it against a front wall. (It was split out of kap_cottage_a, now retired to
+pipeline/assets/_retired_storybook/, so the vine can sway on its own.)
 """
 from mathutils import Vector
 
@@ -12,7 +12,7 @@ from cozykit.foliage import foliage_cards
 from cozykit.registry import asset
 
 
-@asset('kap_vine_a', category='shrub', layer='close', sway='canopy', tags=['vine', 'grape', 'climber', 'kapadokya'])
+@asset('kap_vine_a', category='shrub', layer='close', sway='canopy', tags=['vine', 'grape', 'climber', 'kapadokya', 'provisional'])
 def vine_a(k):
     rng = k.rng()
     stem_at = k.atlas('stem', px=128)

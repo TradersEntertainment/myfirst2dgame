@@ -708,6 +708,26 @@ def build_grass_hg(n=1400, seed=8):
     return ob
 
 
+def build_flowers_hg(n=150, seed=17):
+    """Meadow flower drifts (style-B cards) on the verges and in the foreground, never in a yard."""
+    mat = bpy.data.materials.get('grass.foliage')
+    rng = random.Random(seed)
+    regs = [(0, 0, 0.5, 0.5), (0.5, 0, 1, 0.5)]
+    cards = []
+    for d in range(16):
+        cx = rng.uniform(-11, 11)
+        cy = rng.choice([rng.uniform(-6.5, -1.6), rng.uniform(6.5, 9.0)])
+        for i in range(n // 16):
+            x = cx + rng.gauss(0, 0.6); y = cy + rng.gauss(0, 0.35)
+            if abs(y - E.path_center(x)) < 1.2 or (-1.6 < y < 6.4):
+                continue
+            h = rng.uniform(0.16, 0.28)
+            cards.append(sbk.card_cross('f', (x, y, gh(x, y) - 0.02), h, h, mat, regs[d % 2], rot=rng.uniform(0, 3), n=2, normal_up=0.95))
+    ob = sbk.mesh_from_cards('flowers', cards, mat)
+    ob.visible_shadow = False
+    return ob
+
+
 def build_foreground_hg(seed=12):
     """Foreground frames the corners only (STYLE_DECISION): dark low clumps and ferns at the
     lower corners, kept below the path line, plus a few soft stones."""
@@ -742,10 +762,10 @@ MOODS = {
     'noon': dict(LK.MOODS['noon']),
     'blue': dict(
         sun_dir=(0.25, 0.85, 0.55), sun_color=(0.45, 0.58, 1.0), sun_strength=0.10, sun_angle=25.0,   # soft cool sky rim
-        sky_top=(0.012, 0.03, 0.12), sky_mid=(0.05, 0.09, 0.26), sky_hor=(0.22, 0.24, 0.48),
-        amb_color=(0.14, 0.22, 0.58), amb_strength=0.30,
-        haze=(0.10, 0.15, 0.34), haze_emit=0.55, exposure=1.15, look='AgX - Medium High Contrast',
-        stars=0.0, moon=False, cloud_tint=(0.36, 0.36, 0.62), cloud_emit=0.35, mist=0.35,
+        sky_top=(0.012, 0.028, 0.11), sky_mid=(0.07, 0.10, 0.30), sky_hor=(0.40, 0.30, 0.46),
+        amb_color=(0.15, 0.23, 0.62), amb_strength=0.36,
+        haze=(0.12, 0.15, 0.36), haze_emit=0.55, exposure=1.35, look='AgX - Medium High Contrast',
+        stars=0.0, moon=False, cloud_tint=(0.46, 0.38, 0.62), cloud_emit=0.35, mist=0.35,
     ),
 }
 MOODS['noon']['exposure'] = -0.7
@@ -835,7 +855,7 @@ class Garden:
             sbk.move(b, loc=(x, y, gh(x, y) - 0.12))
         E.build_pebbles()
         build_grass_hg()
-        E.build_meadow_flowers(n=110)
+        build_flowers_hg()
         build_foreground_hg()
 
     def build_characters(self):
