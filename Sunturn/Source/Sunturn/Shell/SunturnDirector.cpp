@@ -80,6 +80,27 @@ void ASunturnDirector::BeginPlay()
 	Diagnostics.Info(FString::Printf(TEXT("Sunturn shell starting, engine %s%s"),
 		*FEngineVersion::Current().ToString(), bSafeMode ? TEXT(", safe mode (-SunturnSafe)") : TEXT("")));
 
+	// -SunturnProbeFile=<name>: load Content/Sunturn/Data/<name>.json instead of probe.json.
+	// Only a-z, 0-9 and _ are accepted (a plain file name, never a path).
+	FString ProbeFileText;
+	if (FParse::Value(FCommandLine::Get(), TEXT("SunturnProbeFile="), ProbeFileText))
+	{
+		bool bNameOk = !ProbeFileText.IsEmpty();
+		for (const TCHAR Ch : ProbeFileText)
+		{
+			bNameOk = bNameOk && ((Ch >= TEXT('a') && Ch <= TEXT('z')) || (Ch >= TEXT('0') && Ch <= TEXT('9')) || Ch == TEXT('_'));
+		}
+		if (bNameOk)
+		{
+			ProbeFile = ProbeFileText;
+			Diagnostics.Info(FString::Printf(TEXT("-SunturnProbeFile=%s"), *ProbeFileText));
+		}
+		else
+		{
+			Diagnostics.Warn(FString::Printf(TEXT("-SunturnProbeFile=%s ignored (use only a-z, 0-9, _) - loading probe.json"), *ProbeFileText));
+		}
+	}
+
 	// ---- 1. data folder (TECH_SPEC 9.3 item 1) ----
 	DataDir = SunturnFiles::DataDir();
 	bDataDirFound = FPaths::DirectoryExists(DataDir);
@@ -112,7 +133,7 @@ void ASunturnDirector::BeginPlay()
 	if (bDataDirFound)
 	{
 		AssetLibrary->LoadManifest(DataDir);
-		Probe.Load(DataDir, Diagnostics);
+		Probe.Load(DataDir, ProbeFile, Diagnostics);
 		Probe.RegisterPlaceholders(*AssetLibrary.Get());
 	}
 
@@ -393,7 +414,7 @@ void ASunturnDirector::CycleQuality()
 
 void ASunturnDirector::ReloadData()
 {
-	Diagnostics.Info(TEXT("F5: reloading probe.json and gen_manifest.json"));
+	Diagnostics.Info(FString::Printf(TEXT("F5: reloading %s.json and gen_manifest.json"), *ProbeFile));
 	bDataDirFound = FPaths::DirectoryExists(DataDir);
 	if (Scenery != nullptr)
 	{
@@ -409,7 +430,7 @@ void ASunturnDirector::ReloadData()
 		return;
 	}
 	AssetLibrary->LoadManifest(DataDir);
-	Probe.Load(DataDir, Diagnostics);
+	Probe.Load(DataDir, ProbeFile, Diagnostics);
 	Probe.RegisterPlaceholders(*AssetLibrary.Get());
 }
 

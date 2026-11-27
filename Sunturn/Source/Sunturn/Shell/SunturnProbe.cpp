@@ -247,7 +247,7 @@ void FSunturnProbe::UseBuiltInScene()
 	CalibrationIds.Add(TEXT("cal_cube"));
 }
 
-bool FSunturnProbe::Load(const FString& DataDir, FSunturnDiagnostics& Diag)
+bool FSunturnProbe::Load(const FString& DataDir, const FString& FileStem, FSunturnDiagnostics& Diag)
 {
 	++StaticRevision;
 	Statics.Reset();
@@ -256,14 +256,15 @@ bool FSunturnProbe::Load(const FString& DataDir, FSunturnDiagnostics& Diag)
 	bHasBoard = false;
 	SetDefaultTexts();
 
-	const FString ProbePath = DataDir / TEXT("probe.json");
+	const FString FileName = FileStem + TEXT(".json");
+	const FString ProbePath = DataDir / FileName;
 	st::json::Value RootValue;
 	FString Error;
 	if (!SunturnFiles::LoadJsonFile(ProbePath, RootValue, Error))
 	{
-		Diag.Warn(FString::Printf(TEXT("probe.json %s - using the small built-in scene"), *Error));
+		Diag.Warn(FString::Printf(TEXT("%s %s - using the small built-in scene"), *FileName, *Error));
 		UseBuiltInScene();
-		Status = FString::Printf(TEXT("probe.json %s (built-in scene)"), *Error);
+		Status = FString::Printf(TEXT("%s %s (built-in scene)"), *FileName, *Error);
 		return false;
 	}
 	const st::json::Value* Root = &RootValue;
@@ -348,7 +349,7 @@ bool FSunturnProbe::Load(const FString& DataDir, FSunturnDiagnostics& Diag)
 		SetHour(StartHour->as_float(Hour));
 	}
 
-	Status = FString::Printf(TEXT("probe.json: %d static placements, %d calibration ids"), Statics.Num(), CalibrationIds.Num());
+	Status = FString::Printf(TEXT("%s: %d static placements, %d calibration ids"), *FileName, Statics.Num(), CalibrationIds.Num());
 	Diag.Info(Status);
 	return true;
 }

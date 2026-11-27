@@ -93,6 +93,7 @@ private:
 	FSunturnProbe Probe;
 	FSunturnFrame Frame;
 	FString DataDir;
+	FString ProbeFile = TEXT("probe");   // -SunturnProbeFile=<name>: Data/<name>.json
 	bool bDataDirFound = false;
 	bool bSafeMode = false;
 	int32 QualityPreset = -1;          // -1 = whatever the engine started with
