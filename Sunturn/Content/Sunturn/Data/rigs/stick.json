@@ -1,0 +1,375 @@
+{
+ "format": 1,
+ "id": "stick",
+ "height": 1.25,
+ "clips": "stick",
+ "joints": [
+  {
+   "name": "root",
+   "parent": null,
+   "pos": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "hips",
+   "parent": "root",
+   "pos": [
+    0,
+    0.62,
+    0
+   ]
+  },
+  {
+   "name": "spine",
+   "parent": "hips",
+   "pos": [
+    0,
+    0.2,
+    0
+   ]
+  },
+  {
+   "name": "neck",
+   "parent": "spine",
+   "pos": [
+    0,
+    0.26,
+    0
+   ]
+  },
+  {
+   "name": "head",
+   "parent": "neck",
+   "pos": [
+    0,
+    0.06,
+    0
+   ]
+  },
+  {
+   "name": "arm_l",
+   "parent": "spine",
+   "pos": [
+    -0.17,
+    0.22,
+    0
+   ]
+  },
+  {
+   "name": "hand_l",
+   "parent": "arm_l",
+   "pos": [
+    0,
+    -0.42,
+    0
+   ]
+  },
+  {
+   "name": "arm_r",
+   "parent": "spine",
+   "pos": [
+    0.17,
+    0.22,
+    0
+   ]
+  },
+  {
+   "name": "hand_r",
+   "parent": "arm_r",
+   "pos": [
+    0,
+    -0.42,
+    0
+   ]
+  },
+  {
+   "name": "leg_l",
+   "parent": "hips",
+   "pos": [
+    -0.08,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "foot_l",
+   "parent": "leg_l",
+   "pos": [
+    0,
+    -0.58,
+    0
+   ]
+  },
+  {
+   "name": "leg_r",
+   "parent": "hips",
+   "pos": [
+    0.08,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "foot_r",
+   "parent": "leg_r",
+   "pos": [
+    0,
+    -0.58,
+    0
+   ]
+  },
+  {
+   "name": "braid_1",
+   "parent": "head",
+   "pos": [
+    0,
+    0.1,
+    0.14
+   ]
+  },
+  {
+   "name": "braid_2",
+   "parent": "braid_1",
+   "pos": [
+    0,
+    -0.14,
+    0
+   ]
+  }
+ ],
+ "parts": [
+  {
+   "name": "torso",
+   "joint": "spine",
+   "asset": "cal_cube",
+   "pos": [
+    0,
+    0.12,
+    0
+   ],
+   "scale": [
+    0.28,
+    0.34,
+    0.16
+   ]
+  },
+  {
+   "name": "pelvis",
+   "joint": "hips",
+   "asset": "cal_cube",
+   "pos": [
+    0,
+    0.04,
+    0
+   ],
+   "scale": [
+    0.24,
+    0.12,
+    0.14
+   ]
+  },
+  {
+   "name": "head",
+   "joint": "head",
+   "asset": "cal_cube",
+   "pos": [
+    0,
+    0.17,
+    0
+   ],
+   "scale": [
+    0.3,
+    0.32,
+    0.28
+   ]
+  },
+  {
+   "name": "arm_l",
+   "joint": "arm_l",
+   "asset": "cal_cube",
+   "pos": [
+    0,
+    -0.2,
+    0
+   ],
+   "scale": [
+    0.07,
+    0.4,
+    0.07
+   ]
+  },
+  {
+   "name": "arm_r",
+   "joint": "arm_r",
+   "asset": "cal_cube",
+   "pos": [
+    0,
+    -0.2,
+    0
+   ],
+   "scale": [
+    0.07,
+    0.4,
+    0.07
+   ]
+  },
+  {
+   "name": "leg_l",
+   "joint": "leg_l",
+   "asset": "cal_cube",
+   "pos": [
+    0,
+    -0.28,
+    0
+   ],
+   "scale": [
+    0.09,
+    0.56,
+    0.09
+   ]
+  },
+  {
+   "name": "leg_r",
+   "joint": "leg_r",
+   "asset": "cal_cube",
+   "pos": [
+    0,
+    -0.28,
+    0
+   ],
+   "scale": [
+    0.09,
+    0.56,
+    0.09
+   ]
+  },
+  {
+   "name": "braid",
+   "joint": "braid_1",
+   "asset": "cal_cube",
+   "pos": [
+    0,
+    -0.08,
+    0
+   ],
+   "scale": [
+    0.05,
+    0.2,
+    0.05
+   ]
+  },
+  {
+   "name": "hat_straw",
+   "joint": "head",
+   "asset": "tmp_hat_straw",
+   "pos": [
+    0,
+    0.34,
+    0
+   ],
+   "set": "hat",
+   "variant": "straw"
+  },
+  {
+   "name": "hat_cold",
+   "joint": "head",
+   "asset": "tmp_hat_cold",
+   "pos": [
+    0,
+    0.33,
+    0
+   ],
+   "set": "hat",
+   "variant": "cold"
+  }
+ ],
+ "sockets": [
+  {
+   "name": "hand_r",
+   "joint": "hand_r",
+   "pos": [
+    0,
+    -0.04,
+    -0.02
+   ]
+  },
+  {
+   "name": "hand_l",
+   "joint": "hand_l",
+   "pos": [
+    0,
+    -0.04,
+    -0.02
+   ]
+  },
+  {
+   "name": "back",
+   "joint": "spine",
+   "pos": [
+    0,
+    0.12,
+    0.16
+   ]
+  },
+  {
+   "name": "head_top",
+   "joint": "head",
+   "pos": [
+    0,
+    0.36,
+    0
+   ]
+  },
+  {
+   "name": "lantern",
+   "joint": "spine",
+   "pos": [
+    0,
+    0.32,
+    0.05
+   ]
+  },
+  {
+   "name": "hip",
+   "joint": "hips",
+   "pos": [
+    0.15,
+    0.0,
+    -0.05
+   ]
+  }
+ ],
+ "springs": [
+  {
+   "name": "braid",
+   "joints": [
+    "braid_1",
+    "braid_2"
+   ],
+   "stiffness": 60,
+   "damping": 0.5,
+   "gravity": 1.0,
+   "wind": 0.3,
+   "limit": 45
+  }
+ ],
+ "look": {
+  "head": "head",
+  "neck": "neck",
+  "max_yaw": 60,
+  "max_pitch": 30,
+  "neck_share": 0.35,
+  "speed": 6
+ },
+ "breath": {
+  "joint": "spine",
+  "amplitude": 0.01,
+  "rate": 0.25
+ },
+ "outfit": {
+  "hat": "straw"
+ }
+}
