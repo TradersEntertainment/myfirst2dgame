@@ -174,30 +174,68 @@ def save_state(path, state, log):
         log.warn("could not write import state %s: %s" % (path, err))
 
 
-def plan_imports(files, state, prev_manifest, force, exists):
+def plan_imports(files, state, force, exists):
     """Return the files that need importing (each with .reason set).
+
+    The import state (Saved/SunturnImportState.json) is the source of truth: it
+    is saved after EVERY finished import, while gen_manifest.json is only
+    written at certain points. So a file is up to date when its state record has
+    the same SHA-1 and the asset that record names still exists - even if the
+    manifest does not list it (e.g. the editor was closed in the middle of the
+    first import; the next run then continues instead of starting over).
 
     exists(object_path) -> bool is supplied by the caller (asset registry check).
     """
     todo = []
-    prev_meshes = (prev_manifest or {}).get("meshes") or {}
-    prev_audio = (prev_manifest or {}).get("audio") or {}
     for f in files:
         rec = state["files"].get(f.rel)
-        prev = (prev_meshes if f.kind == "mesh" else prev_audio).get(f.id)
         if force:
             f.reason = "forced"
         elif not isinstance(rec, dict):
             f.reason = "new"
         elif rec.get("sha1") != f.sha1:
             f.reason = "changed"
-        elif not isinstance(prev, dict) or not prev.get("path"):
-            f.reason = "not in manifest"
-        elif prev.get("path") != rec.get("path"):
-            f.reason = "manifest and state disagree"
-        elif not exists(rec.get("path")):
+        elif not rec.get("path") or not exists(rec.get("path")):
             f.reason = "asset missing in project"
         else:
             continue
         todo.append(f)
     return todo
+
+
+def priority_sound_ids(paths, log):
+    """Sound ids the probe scene plays, from Content/Sunturn/Data/probe.json.
+
+    Reads only the string values of its "ambience" and "ui_sounds" objects, in
+    file order. These sounds are imported right after the meshes so the probe
+    works early. The file is optional: missing or odd -> [] (normal order).
+    """
+    if not os.path.isfile(paths.probe_path):
+        return []
+    data, err = read_json(paths.probe_path)
+    if err or not isinstance(data, dict):
+        log.warn("probe.json unreadable (%s); sounds are imported in plain order" % (err or "not an object"))
+        return []
+    out = []
+    for key in ("ambience", "ui_sounds"):
+        section = data.get(key)
+        if not isinstance(section, dict):
+            continue
+        for value in section.values():
+            if isinstance(value, str) and value and value not in out:
+                out.append(value)
+    return out
+
+
+def order_jobs(todo, first_sound_ids):
+    """Meshes first, then the sounds named in first_sound_ids (in that order),
+    then every other sound (stable: keeps the path order of scan_sources)."""
+    rank = dict((sid, i) for i, sid in enumerate(first_sound_ids))
+
+    def key(f):
+        if f.kind == "mesh":
+            return (0, 0)
+        if f.id in rank:
+            return (1, rank[f.id])
+        return (2, 0)
+    return sorted(todo, key=key)       # sorted() is stable

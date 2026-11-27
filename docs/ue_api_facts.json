@@ -406,6 +406,24 @@
      "python": "",
      "confidence": "KNOWN",
      "note": "Class. Conv.Get(), Conv.Length(); then FString(Conv.Length(), Conv.Get()). Works with embedded multi-byte Turkish letters."
+    },
+    {
+     "cpp": "const TCHAR* FUTF8ToTCHAR::Get() const",
+     "name": "Get",
+     "kind": "method",
+     "type": "const TCHAR*",
+     "python": "",
+     "confidence": "KNOWN",
+     "note": "Converted text (not NUL-terminated when built from pointer + length). Not reflected; the facts already prescribe FString(Converter.Length(), Converter.Get()) (see FString(int32 InCount, const TCHAR* InSrc)). [added by mock-compile task 2026-11-27]"
+    },
+    {
+     "cpp": "int32 FUTF8ToTCHAR::Length() const",
+     "name": "Length",
+     "kind": "method",
+     "type": "int32",
+     "python": "",
+     "confidence": "KNOWN",
+     "note": "Number of converted TCHARs. Not reflected; see Get(). [added by mock-compile task 2026-11-27]"
     }
    ],
    "class_confidence": "KNOWN",
@@ -1501,6 +1519,15 @@
      "python": "",
      "confidence": "KNOWN",
      "note": "[added by shell scaffold task]"
+    },
+    {
+     "cpp": "FVector2D()",
+     "name": "FVector2D",
+     "kind": "method",
+     "type": "",
+     "python": "",
+     "confidence": "KNOWN",
+     "note": "Default constructor; components are left uninitialised (assign X/Y before use). Evidence: Vector2D is a reflected struct (Python page unreal.Vector2D(x=0.0, y=0.0)); reflected structs must be default-constructible. [added by mock-compile task 2026-11-27]"
     }
    ],
    "python_file": "NoExportTypes.h",
@@ -1915,6 +1942,15 @@
      "python": "",
      "confidence": "KNOWN",
      "note": ""
+    },
+    {
+     "cpp": "FColor()",
+     "name": "FColor",
+     "kind": "method",
+     "type": "",
+     "python": "",
+     "confidence": "KNOWN",
+     "note": "Default constructor; channels are left uninitialised (assign before use). Evidence: Color is a reflected struct (Python page unreal.Color(b=0, g=0, r=0, a=0)); reflected structs must be default-constructible. [added by mock-compile task 2026-11-27]"
     }
    ],
    "python_file": "NoExportTypes.h",
@@ -3002,9 +3038,9 @@
    "kind": "struct",
    "module": "Engine",
    "include": "GameFramework/PlayerController.h",
-   "base": "",
+   "base": "FInputModeDataBase",
    "python": "",
-   "note": "",
+   "note": "Base FInputModeDataBase: required by the facts' own SetInputMode(const FInputModeDataBase&) + recipe SetInputMode(FInputModeGameOnly()). [added by mock-compile task 2026-11-27]",
    "members": [
     {
      "cpp": "FInputModeGameOnly()",
@@ -13310,6 +13346,71 @@
      "note": "Name believed to be Color. Fallback: unknown names are ignored by SetVectorParameterValueOnMaterials -> the stand-in keeps its default grey (no error). [added by shell scaffold task]"
     }
    ],
+   "class_confidence": "KNOWN",
+   "side": "cpp"
+  },
+  {
+   "name": "ModuleManager",
+   "kind": "namespace",
+   "module": "Core",
+   "include": "Modules/ModuleManager.h",
+   "base": "",
+   "python": "",
+   "note": "Game-module boilerplate from UE_API_FACTS.md section 3.3 (was only in the markdown). [added by mock-compile task 2026-11-27]",
+   "members": [
+    {
+     "cpp": "IMPLEMENT_PRIMARY_GAME_MODULE(FDefaultGameModuleImpl, Sunturn, \"Sunturn\");",
+     "name": "IMPLEMENT_PRIMARY_GAME_MODULE",
+     "kind": "macro",
+     "type": "",
+     "python": "",
+     "confidence": "KNOWN",
+     "note": "Third argument is a plain narrow literal (the macro applies TEXT() itself). [added by mock-compile task 2026-11-27]"
+    },
+    {
+     "cpp": "class FDefaultGameModuleImpl",
+     "name": "FDefaultGameModuleImpl",
+     "kind": "property",
+     "type": "",
+     "python": "",
+     "confidence": "KNOWN",
+     "note": "Default module implementation; only named in IMPLEMENT_PRIMARY_GAME_MODULE. [added by mock-compile task 2026-11-27]"
+    }
+   ],
+   "class_confidence": "KNOWN",
+   "side": "cpp"
+  },
+  {
+   "name": "FActorTickFunction",
+   "kind": "struct",
+   "module": "Engine",
+   "include": "Engine/EngineBaseTypes.h",
+   "base": "FTickFunction",
+   "python": "ActorTickFunction",
+   "note": "Type of AActor::PrimaryActorTick. Python pages ActorTickFunction / TickFunction (C++ file EngineBaseTypes.h) list tick_interval, start_with_tick_enabled, tick_group ... but not can_ever_tick. [added by mock-compile task 2026-11-27]",
+   "members": [
+    {
+     "cpp": "uint8 bCanEverTick : 1",
+     "name": "bCanEverTick",
+     "kind": "property",
+     "type": "uint8",
+     "python": "",
+     "confidence": "KNOWN",
+     "note": "Member of FTickFunction; not reflected. Facts section 5.1 already prescribes PrimaryActorTick.bCanEverTick = true. [added by mock-compile task 2026-11-27]"
+    }
+   ],
+   "class_confidence": "KNOWN",
+   "side": "cpp"
+  },
+  {
+   "name": "FActorComponentTickFunction",
+   "kind": "struct",
+   "module": "Engine",
+   "include": "Engine/EngineBaseTypes.h",
+   "base": "FTickFunction",
+   "python": "ActorComponentTickFunction",
+   "note": "Type of UActorComponent::PrimaryComponentTick (opaque: no member listed). [added by mock-compile task 2026-11-27]",
+   "members": [],
    "class_confidence": "KNOWN",
    "side": "cpp"
   }

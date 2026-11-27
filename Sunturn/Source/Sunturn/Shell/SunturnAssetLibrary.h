@@ -78,7 +78,7 @@ public:
 	// Engine material used for stand-in shapes (tinted through its "Color" parameter).
 	UMaterialInterface* GetShapeMaterial();
 
-	// Optional enhancement material from the manifest ("enhancements": {"painterly": {...}}).
+	// Optional enhancement material from the manifest ("enhancements": {"painterly_post": {...}}).
 	// Returns nullptr when absent, not ok, or not loadable.
 	UMaterialInterface* LoadEnhancement(const FString& EnhancementName);
 

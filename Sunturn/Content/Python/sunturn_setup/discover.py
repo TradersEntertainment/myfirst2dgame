@@ -185,4 +185,17 @@ def pick_sound(assets_now, before, asset_id, hints):
 
 
 def list_folder(package_path):
+    """Everything under one of our small mesh folders (forced rescan: cheap there)."""
     return assets_in(package_path, recursive=True, rescan=True)
+
+
+def list_audio_folder(package_path, rescan=False):
+    """The flat audio folder, normally WITHOUT a forced rescan.
+
+    A forced rescan re-reads every package already in the folder; doing that for
+    each of ~240 sounds made the first import stutter for minutes. Freshly
+    imported sounds are in memory, and get_assets_by_path lists in-memory assets
+    when include_only_on_disk_assets is False (the default; UE 5.8 Python
+    reference, AssetRegistry.get_assets_by_path). rescan=True is the rare fallback.
+    """
+    return assets_in(package_path, recursive=False, rescan=rescan)

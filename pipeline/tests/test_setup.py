@@ -143,7 +143,14 @@ class SetupTestBase(unittest.TestCase):
         self.assertLess(used, max_ticks, "setup did not finish")
         self.assertEqual(SIM.callback_errors, [], "a tick callback raised")
         self.assertEqual(SIM.dialogs, 0, "something would have opened a dialog")
+        self.assertEqual(SIM.progress_dialogs, 0, "a progress window would have popped up (first launch must be calm)")
         return self.manifest()
+
+    def write_probe(self, ambience=None, ui_sounds=None):
+        """A minimal Content/Sunturn/Data/probe.json (only the keys the setup reads)."""
+        data = {"version": 1, "ambience": ambience or {}, "ui_sounds": ui_sounds or {}}
+        with io.open(self.path("Content", "Sunturn", "Data", "probe.json"), "w", encoding="utf-8") as fh:
+            json.dump(data, fh)
 
     def manifest(self):
         with io.open(self.path("Content", "Sunturn", "Data", "gen_manifest.json"), encoding="utf-8") as fh:
@@ -190,6 +197,10 @@ class HappyPathTests(SetupTestBase):
         self.assertEqual(m["errors"], [])
         self.assertEqual(m["engine_version"], "5.5.1")
         self.assertEqual(self.summary(), (len(self.mesh_ids), len(self.audio_ids), 0))
+        # The summary is the last line, and the line before it tells a PIE player to press F5.
+        lines = self.log_text().rstrip("\n").splitlines()
+        self.assertRegex(lines[-1], SUMMARY_RE)
+        self.assertIn("F5", lines[-2])
         # Slots and bounds come from the real asset (checked against the sidecars).
         for aid, d in CAL.items():
             e = m["meshes"][aid]
@@ -301,7 +312,7 @@ class HappyPathTests(SetupTestBase):
         m = self.run_setup()
         self.assertValidManifest(m)
         self.assertNotIn("sfx_click", m["audio"])
-        self.assertEqual(sorted(m["meshes"]), self.mesh_ids)     # re-imported: manifest was lost
+        self.assertEqual(sorted(m["meshes"]), self.mesh_ids)     # rebuilt from the state records
         self.assertEqual(m["errors"], [])
 
     def test_paths_with_non_ascii_and_spaces(self):
@@ -413,18 +424,42 @@ class FailureTests(SetupTestBase):
         self.assertEqual(m["errors"], [])
 
     def test_ogg_not_supported(self):
+        with open(self.path("SourceAssets", "audio", "ambience", "amb_rain.ogg"), "wb") as fh:
+            fh.write(b"OggS rain")
         SIM.soundfactory_formats = ["wav;Wave Audio File"]
         SIM.default_audio_exts = ("wav",)
         m = self.run_setup(dt=0.5)
-        self.assertNotIn("mus_theme", m["audio"])
-        self.assertNotIn("amb_wind", m["audio"])
-        self.assertEqual(len(m["errors"]), 2)
+        oggs = ("amb_rain", "amb_wind", "mus_theme")
+        for aid in oggs:
+            self.assertNotIn(aid, m["audio"])
+        self.assertEqual(len(m["errors"]), 3)
         self.assertTrue(all(".wav twin" in e for e in m["errors"]))
         self.assertIn("soundfactory: skipped", m["errors"][0])
-        # The second .ogg is not tried again (saves the timeouts on 40+ files).
-        ogg_calls = [x for _s, x in SIM.import_calls if x in ("mus_theme", "amb_wind")]
-        self.assertEqual(ogg_calls, ["amb_wind"])
-        self.assertIn("an earlier .ogg", m["errors"][1])
+        # Two .ogg files failed while SoundFactory does not list .ogg: the format itself is
+        # unsupported, so the third is not tried (saves the timeouts on 40+ files).
+        ogg_calls = [x for _s, x in SIM.import_calls if x in oggs]
+        self.assertEqual(ogg_calls, ["amb_rain", "amb_wind"])
+        self.assertIn("could not be imported", m["errors"][2])
+        self.assertIn("mus_theme", m["errors"][2])
+
+    def test_one_bad_ogg_does_not_disable_the_other_oggs(self):
+        # F18: one undecodable .ogg must not silence every other .ogg of the run.
+        SIM.bad_audio = {"amb_wind"}                     # the first .ogg in the queue
+        m = self.run_setup(dt=0.5)
+        self.assertNotIn("amb_wind", m["audio"])
+        self.assertIn("mus_theme", m["audio"])
+        self.assertEqual(len(m["errors"]), 1)
+        self.assertIn("amb_wind", m["errors"][0])
+
+    def test_one_bad_ogg_with_default_importer_only(self):
+        # SoundFactory lacks .ogg but the default importer reads it: a single bad file
+        # followed by a good one must not trip the breaker either.
+        SIM.soundfactory_formats = ["wav;Wave Audio File"]
+        SIM.default_audio_exts = ("wav", "ogg")
+        SIM.bad_audio = {"amb_wind"}
+        m = self.run_setup(dt=0.5)
+        self.assertIn("mus_theme", m["audio"])
+        self.assertEqual(len(m["errors"]), 1)
 
     def test_ogg_through_default_importer(self):
         SIM.soundfactory_formats = ["wav;Wave Audio File"]
@@ -502,6 +537,18 @@ class FailureTests(SetupTestBase):
         self.assertEqual(m2["errors"], [])
         self.assertEqual(sorted(m2["audio"]), self.audio_ids)
 
+    def test_failed_reimport_keeps_the_working_asset(self):
+        # F21 (second part): a failed re-import must not drop an asset that still works.
+        first = self.run_setup()
+        aid = self.mesh_ids[0]
+        SIM.fail_delete_dirs = {"/Game/Sunturn/Gen/Meshes/" + aid}     # old mesh stays in place
+        for s in ("assettools_default", "assettools_override", "interchange_async"):
+            SIM.raise_in[s] = {aid}
+        m = self.run_setup(force=True)
+        self.assertEqual(m["meshes"][aid], first["meshes"][aid])
+        self.assertEqual(len(m["errors"]), 1)
+        self.assertIn("kept the previous asset", self.log_text())
+
     def test_unreal_paths_fail_falls_back_to_package_location(self):
         cfg = self.cfg
         orig = unreal.Paths.project_dir
@@ -511,6 +558,123 @@ class FailureTests(SetupTestBase):
         finally:
             unreal.Paths.project_dir = orig
         self.assertEqual(os.path.normpath(p.project_dir), os.path.normpath(os.path.join(PY_DIR, "..", "..")))
+
+
+# ---------------------------------------------------------------------------
+# Interrupted runs, ordering, cost (findings F16, F17)
+# ---------------------------------------------------------------------------
+
+class ResumeAndCostTests(SetupTestBase):
+    def _state_records(self):
+        try:
+            with io.open(self.path("Saved", "SunturnImportState.json"), encoding="utf-8") as fh:
+                return json.load(fh)["files"]
+        except (IOError, OSError, ValueError):
+            return {}
+
+    def test_interrupted_run_resumes_without_reimporting(self):
+        # F16: the owner closes the editor in the middle of the first import.
+        self.assertTrue(self.pkg.run())
+        want = len(self.mesh_ids) + 2
+        for _ in range(5000):
+            SIM.tick()
+            if len(self._state_records()) >= want:
+                break
+        done = sorted(r["id"] for r in self._state_records().values())
+        self.assertGreaterEqual(len(done), want)
+        self.assertLess(len(done), len(self.mesh_ids) + len(self.audio_ids))
+        # "Close the editor": callbacks gone, Python state gone, no manifest on disk.
+        SIM.callbacks.clear()
+        _purge_modules()
+        manifest_path = self.path("Content", "Sunturn", "Data", "gen_manifest.json")
+        if os.path.exists(manifest_path):
+            os.remove(manifest_path)
+        self.pkg = importlib.import_module("sunturn_setup")
+        SIM.import_calls[:] = []
+        m = self.run_setup()
+        again = sorted(x for _s, x in SIM.import_calls)
+        self.assertEqual(sorted(set(again) & set(done)), [], "finished files were imported again")
+        self.assertEqual(sorted(m["meshes"]), self.mesh_ids)
+        self.assertEqual(sorted(m["audio"]), self.audio_ids)
+        self.assertEqual(m["errors"], [])
+        self.assertValidManifest(m)
+
+    def test_mesh_is_saved_right_after_its_cleanup(self):
+        # An interrupted run trusts meshes as they are on disk: collision / Nanite
+        # clean-ups must already be saved when the mesh job finishes.
+        self.assertTrue(self.pkg.run())
+        mesh = None
+        for _ in range(5000):
+            SIM.tick()
+            done = [r for r in self._state_records().values() if r["kind"] == "mesh"]
+            if done:
+                mesh = unreal.EditorAssetLibrary.load_asset(done[0]["path"])
+                break
+        SIM.callbacks.clear()
+        self.assertIsNotNone(mesh)
+        self.assertFalse(mesh._nanite)
+        self.assertFalse(mesh._dirty, "mesh not saved after its clean-up")
+
+    def test_probe_sounds_first_and_manifest_written_early(self):
+        # F17: meshes, then the sounds probe.json plays, then the rest.
+        self.write_probe(ambience={"day": "mus_theme", "night": "missing_id"}, ui_sounds={"select": "sfx_click"})
+        self.assertTrue(self.pkg.run())
+        manifest_path = self.path("Content", "Sunturn", "Data", "gen_manifest.json")
+        early = None
+        for _ in range(5000):
+            SIM.tick()
+            calls = [x for _s, x in SIM.import_calls]
+            if early is None and os.path.exists(manifest_path):
+                early = (list(calls), self.manifest())
+            if not SIM.callbacks:
+                break
+        self.assertIsNotNone(early, "no manifest was ever written")
+        calls_then, m_then = early
+        self.assertEqual(sorted(m_then["meshes"]), self.mesh_ids)       # written right after the meshes
+        self.assertLess(len(m_then["audio"]), len(self.audio_ids))       # ... before all sounds were done
+        order = [x for _s, x in SIM.import_calls]
+        self.assertEqual(order[:len(self.mesh_ids)], self.mesh_ids)
+        self.assertEqual(order[len(self.mesh_ids):len(self.mesh_ids) + 2], ["mus_theme", "sfx_click"])
+        self.assertEqual(sorted(self.manifest()["audio"]), self.audio_ids)
+        self.assertEqual(self.manifest()["errors"], [])
+
+    def test_audio_polls_do_not_rescan_the_audio_folder(self):
+        # F17: no forced registry rescan of the flat audio folder per sound.
+        def audio_scans():
+            return [c for c in SIM.scan_calls if any(p.rstrip("/").endswith("/Gen/Audio") for p in c)]
+        self.run_setup()                                   # the import task reports the paths
+        self.assertEqual(audio_scans(), [])
+        SIM.no_import_hints = True                         # ... and when it does not
+        SIM.scan_calls[:] = []
+        m = self.run_setup(force=True)
+        self.assertEqual(sorted(m["audio"]), self.audio_ids)
+        self.assertEqual(audio_scans(), [])
+
+    def test_audio_found_without_hints_through_fallback_rescan(self):
+        # If the engine reports no imported paths and the registry lists new assets only
+        # after a scan, the occasional fallback rescan still finds every sound.
+        SIM.no_import_hints = True
+        SIM.registry_needs_scan = True
+        m = self.run_setup()
+        self.assertEqual(sorted(m["audio"]), self.audio_ids)
+        self.assertEqual(m["errors"], [])
+
+    def test_progress_line_every_few_seconds_during_a_long_wait(self):
+        runner = importlib.import_module("sunturn_setup.runner")
+        clock = {"t": 1000.0}
+
+        def fake_now():
+            clock["t"] += 0.05
+            return clock["t"]
+        orig = runner._now
+        runner._now = fake_now
+        try:
+            aid = self.mesh_ids[0]
+            SIM.never_complete["assettools_default"] = {aid}
+            self.run_setup(dt=0.5)
+        finally:
+            runner._now = orig
+        self.assertIn("still working on mesh %s" % self.mesh_ids[0], self.log_text())
 
 
 # ---------------------------------------------------------------------------
@@ -559,6 +723,16 @@ class InitUnrealTests(SetupTestBase):
             importlib.import_module("init_unreal")        # outside the editor: silently nothing
         finally:
             sys.modules["unreal"] = saved
+
+    def test_not_scheduled_outside_the_editor(self):
+        # F21: a -game / standalone process must never run the setup.
+        SIM.is_editor = False
+        importlib.import_module("init_unreal")
+        self.assertEqual(SIM.callbacks, {})
+        self.assertTrue(any("not the editor" in t for _l, t in SIM.output_log))
+        self.assertFalse(self.pkg.run())                  # also refused by hand
+        self.assertEqual(SIM.callbacks, {})
+        self.assertFalse(os.path.exists(self.path("Content", "Sunturn", "Data", "gen_manifest.json")))
 
     def test_disabled_by_environment(self):
         os.environ["SUNTURN_SETUP_DISABLE"] = "1"
@@ -643,6 +817,18 @@ class StaticChecks(unittest.TestCase):
         missing = sorted(n for n in used if n not in allowed)
         self.assertEqual(missing, [], "unreal names used but not in docs/ue_api_facts.json")
         self.assertGreater(len(used), 25)
+
+    def test_config_assigns_each_setting_once(self):
+        # F20: a setting defined twice silently ignores the first definition.
+        with io.open(os.path.join(PKG_DIR, "config.py"), encoding="utf-8") as fh:
+            tree = ast.parse(fh.read())
+        seen = {}
+        for node in tree.body:
+            if isinstance(node, ast.Assign):
+                for t in node.targets:
+                    if isinstance(t, ast.Name):
+                        seen[t.id] = seen.get(t.id, 0) + 1
+        self.assertEqual(sorted(k for k, n in seen.items() if n > 1), [])
 
     def test_no_cwd_or_locale_dependence(self):
         for path in _package_sources():

@@ -2,8 +2,6 @@
 #include "Shell/SunturnAssetLibrary.h"
 
 #include "CoreMinimal.h"
-#include "Dom/JsonObject.h"
-#include "Dom/JsonValue.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/Texture2D.h"
 #include "Materials/MaterialInstance.h"
@@ -14,6 +12,10 @@
 
 #include "Shell/SunturnDiagnostics.h"
 #include "Shell/SunturnFiles.h"
+
+#include "Core/st_json.h"
+
+#include <cstddef>
 
 namespace
 {
@@ -69,43 +71,57 @@ namespace
 
 	// The manifest lists slots either as plain strings ["opaque","emit_window"] or as objects
 	// [{"slot":"opaque","scalars":[...],"vectors":[...],"textures":[...]}]. Both are accepted.
-	void ReadSlotsAndParams(const TSharedPtr<FJsonObject>& Entry, FString& OutSlots, FString& OutParams)
+	void ReadSlotsAndParams(const st::json::Value& Entry, FString& OutSlots, FString& OutParams)
 	{
 		TArray<FString> SlotNames;
 		TArray<FString> ParamNames;
-		const TArray<TSharedPtr<FJsonValue>>* Slots = nullptr;
-		if (Entry.IsValid() && Entry->TryGetArrayField(TEXT("slots"), Slots) && Slots != nullptr)
+		const st::json::Value* Slots = SunturnFiles::GetArray(&Entry, "slots");
+		if (Slots != nullptr)
 		{
-			for (const TSharedPtr<FJsonValue>& Item : *Slots)
+			for (std::size_t Index = 0; Index < Slots->size(); ++Index)
 			{
-				if (!Item.IsValid())
+				const st::json::Value& Item = Slots->at(Index);
+				if (Item.is_string())
 				{
-					continue;
+					SlotNames.Add(SunturnFiles::Utf8ToString(Item.as_string()));
 				}
-				FString AsText;
-				const TSharedPtr<FJsonObject>* AsObject = nullptr;
-				if (Item->TryGetString(AsText))
+				else if (Item.is_object())
 				{
-					SlotNames.Add(AsText);
-				}
-				else if (Item->TryGetObject(AsObject) && AsObject != nullptr && AsObject->IsValid())
-				{
-					FString SlotName = SunturnFiles::GetString(*AsObject, TEXT("slot"), FString());
+					FString SlotName = SunturnFiles::GetString(&Item, "slot", FString());
 					if (SlotName.IsEmpty())
 					{
-						SlotName = SunturnFiles::GetString(*AsObject, TEXT("name"), FString(TEXT("?")));
+						SlotName = SunturnFiles::GetString(&Item, "name", FString(TEXT("?")));
 					}
 					SlotNames.Add(SlotName);
 					TArray<FString> Names;
-					SunturnFiles::GetStringArray(*AsObject, TEXT("scalars"), Names);
+					SunturnFiles::GetStringArray(&Item, "scalars", Names);
 					for (const FString& N : Names) { AddUniqueName(ParamNames, N); }
-					SunturnFiles::GetStringArray(*AsObject, TEXT("vectors"), Names);
+					SunturnFiles::GetStringArray(&Item, "vectors", Names);
 					for (const FString& N : Names) { AddUniqueName(ParamNames, N); }
 				}
 			}
 		}
 		OutSlots = JoinNames(SlotNames);
 		OutParams = JoinNames(ParamNames);
+	}
+
+	// Calls Visit(Id, Entry) for every "<id>": { ... } member of a manifest section such as
+	// "meshes": { "cal_board": { "path": ... } }. Members that are not objects are skipped.
+	template <typename FVisitor>
+	void ForEachEntry(const st::json::Value* Section, FVisitor&& Visit)
+	{
+		if (Section == nullptr)
+		{
+			return;
+		}
+		for (std::size_t Index = 0; Index < Section->size(); ++Index)
+		{
+			const st::json::Member& Item = Section->member(Index);
+			if (Item.value.is_object())
+			{
+				Visit(SunturnFiles::Utf8ToString(Item.key), Item.value);
+			}
+		}
 	}
 }
 
@@ -142,10 +158,10 @@ void USunturnAssetLibrary::LoadManifest(const FString& DataDir)
 	Misses = 0;
 
 	const FString ManifestPath = DataDir / TEXT("gen_manifest.json");
-	TSharedPtr<FJsonObject> Root;
+	st::json::Value Root;
 	FString Error;
 	bManifestFound = FPaths::FileExists(ManifestPath);
-	if (!SunturnFiles::LoadJsonObject(ManifestPath, Root, Error))
+	if (!SunturnFiles::LoadJsonFile(ManifestPath, Root, Error))
 	{
 		ManifestError = Error;
 		if (Diag != nullptr)
@@ -162,87 +178,56 @@ void USunturnAssetLibrary::LoadManifest(const FString& DataDir)
 		return;
 	}
 	bManifestParsed = true;
-	ManifestVersion = static_cast<int32>(SunturnFiles::GetNumber(Root, TEXT("version"), 0.0f));
-	ManifestEngineVersion = SunturnFiles::GetString(Root, TEXT("engine_version"), FString(TEXT("?")));
-	ManifestGeneratedAt = SunturnFiles::GetString(Root, TEXT("generated_at"), FString(TEXT("?")));
-	SunturnFiles::GetStringArray(Root, TEXT("errors"), ManifestErrors);
+	ManifestVersion = static_cast<int32>(SunturnFiles::GetNumber(&Root, "version", 0.0f));
+	ManifestEngineVersion = SunturnFiles::GetString(&Root, "engine_version", FString(TEXT("?")));
+	ManifestGeneratedAt = SunturnFiles::GetString(&Root, "generated_at", FString(TEXT("?")));
+	SunturnFiles::GetStringArray(&Root, "errors", ManifestErrors);
 
+	// Manifest contract (version 1, written by Content/Python/sunturn_setup):
 	// "meshes": { "<id>": { "path": "...", "slots": [...], "bounds_cm": [...] } }
-	const TSharedPtr<FJsonObject>* MeshSection = nullptr;
-	if (Root->TryGetObjectField(TEXT("meshes"), MeshSection) && MeshSection != nullptr && MeshSection->IsValid())
+	ForEachEntry(SunturnFiles::GetObject(&Root, "meshes"), [this](const FString& Id, const st::json::Value& Entry)
 	{
-		for (const auto& Pair : (*MeshSection)->Values)
+		const FString ObjectPath = SunturnFiles::GetString(&Entry, "path", FString());
+		if (!ObjectPath.IsEmpty())
 		{
-			const TSharedPtr<FJsonObject>* Entry = nullptr;
-			if (!Pair.Value.IsValid() || !Pair.Value->TryGetObject(Entry) || Entry == nullptr)
-			{
-				continue;
-			}
-			const FString ObjectPath = SunturnFiles::GetString(*Entry, TEXT("path"), FString());
-			if (!ObjectPath.IsEmpty())
-			{
-				ManifestMeshPaths.Add(Pair.Key, ObjectPath);
-			}
-			FString SlotText;
-			FString ParamText;
-			ReadSlotsAndParams(*Entry, SlotText, ParamText);
-			ManifestMeshSlots.Add(Pair.Key, SlotText);
-			ManifestMeshParams.Add(Pair.Key, ParamText);
+			ManifestMeshPaths.Add(Id, ObjectPath);
 		}
-	}
+		FString SlotText;
+		FString ParamText;
+		ReadSlotsAndParams(Entry, SlotText, ParamText);
+		ManifestMeshSlots.Add(Id, SlotText);
+		ManifestMeshParams.Add(Id, ParamText);
+	});
 
-	// "audio": { "<id>": { "path": "..." } }   and optional "textures" with the same shape.
-	const TSharedPtr<FJsonObject>* AudioSection = nullptr;
-	if (Root->TryGetObjectField(TEXT("audio"), AudioSection) && AudioSection != nullptr && AudioSection->IsValid())
+	// "audio": { "<id>": { "path": "..." } }   and an optional "textures" with the same shape.
+	ForEachEntry(SunturnFiles::GetObject(&Root, "audio"), [this](const FString& Id, const st::json::Value& Entry)
 	{
-		for (const auto& Pair : (*AudioSection)->Values)
+		const FString ObjectPath = SunturnFiles::GetString(&Entry, "path", FString());
+		if (!ObjectPath.IsEmpty())
 		{
-			const TSharedPtr<FJsonObject>* Entry = nullptr;
-			if (Pair.Value.IsValid() && Pair.Value->TryGetObject(Entry) && Entry != nullptr)
-			{
-				const FString ObjectPath = SunturnFiles::GetString(*Entry, TEXT("path"), FString());
-				if (!ObjectPath.IsEmpty())
-				{
-					ManifestAudioPaths.Add(Pair.Key, ObjectPath);
-				}
-			}
+			ManifestAudioPaths.Add(Id, ObjectPath);
 		}
-	}
-	const TSharedPtr<FJsonObject>* TextureSection = nullptr;
-	if (Root->TryGetObjectField(TEXT("textures"), TextureSection) && TextureSection != nullptr && TextureSection->IsValid())
+	});
+	ForEachEntry(SunturnFiles::GetObject(&Root, "textures"), [this](const FString& Id, const st::json::Value& Entry)
 	{
-		for (const auto& Pair : (*TextureSection)->Values)
+		const FString ObjectPath = SunturnFiles::GetString(&Entry, "path", FString());
+		if (!ObjectPath.IsEmpty())
 		{
-			const TSharedPtr<FJsonObject>* Entry = nullptr;
-			if (Pair.Value.IsValid() && Pair.Value->TryGetObject(Entry) && Entry != nullptr)
-			{
-				const FString ObjectPath = SunturnFiles::GetString(*Entry, TEXT("path"), FString());
-				if (!ObjectPath.IsEmpty())
-				{
-					ManifestTexturePaths.Add(Pair.Key, ObjectPath);
-				}
-			}
+			ManifestTexturePaths.Add(Id, ObjectPath);
 		}
-	}
+	});
 
 	// "enhancements": { "<name>": { "ok": true, "path": "..." } } - only ok entries are kept.
-	const TSharedPtr<FJsonObject>* EnhancementSection = nullptr;
-	if (Root->TryGetObjectField(TEXT("enhancements"), EnhancementSection) && EnhancementSection != nullptr && EnhancementSection->IsValid())
+	// Names in the contract: glow, tint_opaque, painterly_post, particles, sky_dome, water, wind_foliage.
+	ForEachEntry(SunturnFiles::GetObject(&Root, "enhancements"), [this](const FString& Id, const st::json::Value& Entry)
 	{
-		for (const auto& Pair : (*EnhancementSection)->Values)
+		const bool bOk = SunturnFiles::GetBool(&Entry, "ok", false);
+		const FString ObjectPath = SunturnFiles::GetString(&Entry, "path", FString());
+		if (bOk && !ObjectPath.IsEmpty())
 		{
-			const TSharedPtr<FJsonObject>* Entry = nullptr;
-			if (Pair.Value.IsValid() && Pair.Value->TryGetObject(Entry) && Entry != nullptr)
-			{
-				const bool bOk = SunturnFiles::GetBool(*Entry, TEXT("ok"), false);
-				const FString ObjectPath = SunturnFiles::GetString(*Entry, TEXT("path"), FString());
-				if (bOk && !ObjectPath.IsEmpty())
-				{
-					ManifestEnhancementPaths.Add(Pair.Key, ObjectPath);
-				}
-			}
+			ManifestEnhancementPaths.Add(Id, ObjectPath);
 		}
-	}
+	});
 
 	if (Diag != nullptr)
 	{

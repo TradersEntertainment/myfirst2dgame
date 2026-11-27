@@ -74,12 +74,25 @@ def _tick(delta_seconds):
         _state["busy"] = False
 
 
+def _is_editor():
+    """unreal.is_editor() (VERIFIED). Startup scripts may also run in a -game /
+    standalone process, where importing must never happen. If the call itself
+    fails, assume the editor (the safe default for the owner's normal case)."""
+    try:
+        return bool(_unreal.is_editor())
+    except Exception:
+        return True
+
+
 def _schedule():
     if _unreal is None:
         return
     try:
         if _os.environ.get("SUNTURN_SETUP_DISABLE", "").strip() in ("1", "true", "yes"):
             _say("info", "automatic setup disabled by SUNTURN_SETUP_DISABLE")
+            return
+        if not _is_editor():
+            _say("info", "not the editor (-game / standalone): setup not scheduled")
             return
         _state["handle"] = _unreal.register_slate_post_tick_callback(_tick)
         _say("info", "setup scheduled (runs when the editor has finished loading)")

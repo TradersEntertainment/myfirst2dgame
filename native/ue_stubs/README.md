@@ -1,0 +1,131 @@
+# Mock compile for the Unreal shell (`native/ue_stubs/`)
+
+Unreal Engine cannot run on the development machine, so nothing in `Sunturn/Source/Sunturn/Shell/` can be
+compiled for real here. This directory is the next best thing: **stub headers that declare exactly the engine
+API recorded in `docs/ue_api_facts.json` (VERIFIED and KNOWN entries only) and nothing else**, plus a script
+that syntax-checks every shell `.cpp` against them with two compilers and a small UHT/UBT-style lint.
+
+It is a strict gate, not a rubber stamp: if the shell uses an engine symbol that is not in the facts, uses one
+with the wrong signature, forgets an include, mixes narrow and wide text, passes an `FString` to `%s`, narrows
+a `double` to `float` implicitly, or shadows an engine member, the run fails.
+
+**A PASS here does not mean the shell compiles in Unreal.** Read "What it cannot catch" before trusting it.
+
+## How to run
+
+```bash
+native/mock_compile.sh                      # all shell .cpp files, both compilers, both modes, then the lint
+native/mock_compile.sh SunturnHUD.cpp       # only some files (bare names or paths)
+native/mock_compile.sh --no-lint            # compiles only
+native/mock_compile.sh --selftest           # mutation self-test (13 injected errors must all be caught)
+python3 native/ue_stubs/uht_lint.py         # the lint alone
+python3 native/ue_stubs/uht_lint.py --refresh-names   # re-download the inherited-name lists (network)
+```
+
+Output: a PASS/FAIL table per file x {clang++, g++} x {wide, format}; compiler logs in
+`/tmp/sunturn-stubs/logs/<file>.<compiler>.<mode>.log`; lint lines `ERROR [check] file:line: message`.
+Exit status is non-zero on any compile failure or lint ERROR. A full run takes about 10-20 s with `-j2`
+(`MOCK_JOBS` changes the parallelism).
+
+## Files
+
+| file | what |
+|---|---|
+| `gen_stubs.py` | Generates `include/` from the facts JSON + `handwritten/`. Run on every mock compile. |
+| `handwritten/` | What cannot be derived from the JSON: `TArray/TMap/TSet/TPair`, `FString/FName/FText`, math types, `TSharedPtr/Ref`, `TObjectPtr`, `TWeakObjectPtr`, `NewObject/LoadObject/Cast`, `UE_LOG` and log categories, `UCLASS/UPROPERTY/GENERATED_BODY`, `TEXT`/`TCHAR`, StringConv, the module macro. Each file names the facts entries it implements. |
+| `include/` | Build output (git-ignored). Engine include paths: `CoreMinimal.h`, `GameFramework/HUD.h`, `Components/...`. `include/uht/` holds the `X.generated.h` stand-ins for the shell headers. |
+| `uht_lint.py` | UHT/UBT-ish lint (list of checks at the top of the file). |
+| `inherited_names.json` | Reflected member names of `UObject`, `AActor`, `AInfo`, `AGameModeBase`, `AController`, `APlayerController`, `AHUD` from Epic's Python reference (so the name-collision check runs offline). |
+| `selftest.sh` | Mutation self-test. |
+| `../mock_compile.sh` | The driver. |
+
+## What the two modes and the flags mean
+
+- **wide**: `TCHAR` is `char16_t` and `TEXT("x")` is `u"x"`, like Windows (16-bit `TCHAR`). A narrow `"x"`
+  where `const TCHAR*` is expected fails. `UE_LOG` / `FString::Printf` require a `TEXT` literal and reject
+  class-type arguments (an `FString` without `*`).
+- **format**: `TCHAR` is `char` so `UE_LOG` / `FString::Printf` can carry `__attribute__((format(printf)))`:
+  `%s` with an `FString`, `%d` with `int64` / `size_t` / `double`, and missing arguments fail. (Unreal validates
+  format strings at compile time in recent versions.) `int64` is `long long` as on Windows: use `%lld`.
+  Two range warnings (`-Wtype-limits`, `-Wtautological-constant-out-of-range-compare`) are off in this mode
+  only, because comparing a `char` with UTF-16 surrogate constants is an artefact of the mode.
+- Errors (`-Werror`): `-Wall -Wextra` (minus unused-parameter / missing-field-initializers),
+  `-Wshadow` (g++: a local or parameter that shadows a member, inherited ones included - MSVC C4456-C4459 are
+  errors in Unreal), clang `-Wshadow-all`, `-Wundef` (C4668), `-Wformat=2`, `-Wreturn-type`,
+  `-Wunused-variable`, `-Wuninitialized` / clang `-Wsometimes-uninitialized`, `-Wfloat-conversion`,
+  clang `-Wimplicit-float-conversion` (double -> float), clang `-Wshorten-64-to-32`, `-Wsign-conversion`.
+  Policy: an explicit cast at every narrowing site (Unreal 5 math is double).
+
+## Modelling decisions (where the stubs are stricter than the engine)
+
+When unsure what the real engine does, the stubs model the **stricter** case so the shell ends up including
+and casting what it uses:
+
+- `CoreMinimal.h` provides containers, strings, math and shared pointers only. It does **not** provide logging
+  (`Logging/LogMacros.h`), `UObject` (`UObject/Object.h`), `TObjectPtr` (`UObject/ObjectPtr.h`),
+  `Cast/NewObject/LoadObject/IsValid` (`UObject/UObjectGlobals.h`), paths, files, JSON or StringConv. In the real
+  engine `Cast` lives in `Templates/Casts.h` and is very likely reachable through `GameFramework/Actor.h`; here it
+  is only reachable through `UObject/UObjectGlobals.h` (the facts' include for it).
+- An engine header includes only what it must: its base class header, headers of by-value members, and the
+  headers of enums used in its signatures. Everything else is forward-declared. E.g. `SpotLightComponent.h`
+  pulls in `PointLightComponent.h` (base class), but `PlayerController.h` does not provide `FKey`/`EKeys`
+  (`InputCoreTypes.h`), and no component header provides another unrelated component.
+- Only constructors listed in the facts exist. `FVector`, `FRotator`, `FQuat`, `FTransform`, `FLinearColor`
+  have **no default constructor** here (the engine has one); `FString`, `FName` cannot be built from a narrow
+  literal (the engine has an ANSI constructor); `FMath::Clamp/Min/Max` take one type `T` (UE5 also has mixed
+  float/double overloads); `FMath::Sin/Cos/...` take `float` only. Use explicit casts.
+- Default arguments that are not literals are replaced by `stub_def<T>()`, so the stubs do not have to
+  declare constants such as `FLinearColor::Black` that the facts do not list.
+- C++ access levels from the facts notes: `AActor::BeginPlay/EndPlay` protected, `FKey::KeyName` private,
+  `UStaticMesh::StaticMaterials` private, `FTransform` components protected.
+- UObject classes are non-copyable (UHT declares the copy/move constructors private); pointers to unrelated
+  UObject classes do not convert; `Cast<To>(From*)` requires both to be complete UObject classes.
+- `GENERATED_BODY()` works like UHT's: it pastes `CURRENT_FILE_ID` (defined by the header's `.generated.h`)
+  with `__LINE__`; the generated per-line macro declares `Super`, `ThisClass`, `StaticClass()` and leaves the
+  access level **private**.
+- UNSURE facts are **not declared**. Shell code that depends on them fails, on purpose.
+
+## What it can catch
+
+- A member, function, class or enumerator that is not VERIFIED/KNOWN in the facts.
+- Wrong argument count or types, const-correctness, double/float and 64/32-bit narrowing, sign changes,
+  `FLinearColor` passed where `FColor` is required (no implicit conversion), `FVector2D` vs other types.
+- Missing engine includes (within the stricter model above) and headers that are not self-contained.
+- Narrow/wide text mix-ups, format-string mismatches, missing format arguments.
+- Shadowing (g++ catches locals/parameters shadowing inherited members that the stubs declare; the lint
+  catches names reflected anywhere in the engine base classes, even those the stubs do not declare).
+- UHT-level mistakes: missing / misplaced `.generated.h`, missing `GENERATED_BODY`, wrong prefixes, UObject
+  pointer members without `UPROPERTY`, `UPROPERTY` on std or unsupported types, nested containers,
+  brace-initialised arrays in a UCLASS body.
+- Build/config: module dependencies vs. includes, `.uproject` validity, ini keys not in the facts, non-ASCII bytes.
+
+## What it cannot catch (be realistic)
+
+- **Anything MSVC-specific or UBT-specific**: MSVC's own diagnostics, two-phase lookup differences, warnings
+  that UBT turns into errors but g++/clang do not have, the real unity/PCH settings, linking (no symbol is ever
+  defined), the real UHT parser (the lint is a regex approximation).
+- **Whether the facts are right.** The stubs are only as true as `docs/ue_api_facts.json`. A KNOWN signature
+  that is wrong in the facts is wrong here too, and the mock compile will happily pass code that fails in Unreal.
+- **Real engine headers**: macros, templates, deprecations, `UE_DEPRECATED` warnings, include-order rules,
+  engine-version differences 5.3-5.8. Default argument values are not checked at all.
+- **Runtime behaviour**: GC, component registration order, rendering, input, file paths, packaging.
+- **Uninitialised-variable flow analysis in g++** (`-Wmaybe-uninitialized` needs optimisation; with
+  `-fsyntax-only` only clang's analysis runs).
+- **The portable core** (`Core/`): not compiled here (it has its own harness in `native/`).
+- The lint's local/parameter extraction for the name-collision check is heuristic (regex); it can miss a
+  declaration written in an unusual style.
+
+## How to add a newly verified API
+
+1. Verify it: fetch the class page once
+   (`https://dev.epicgames.com/documentation/en-us/unreal-engine/python-api/class/<Name>`, cache under `/tmp`)
+   and find the reflected name. Non-reflected C++ can only be KNOWN, and only with a concrete reason.
+2. Add it to **both** `docs/ue_api_facts.json` (atomic write: temp file, `json.loads` check, rename; keep
+   `indent=1, ensure_ascii=False`) and `docs/UE_API_FACTS.md`, with the right label and a note saying where the
+   evidence is. Then run `/opt/sunturn/venv/bin/python pipeline/tests/test_setup.py` (must stay green).
+3. If it is a member of a class that `gen_stubs.py` already maps to a header, nothing else is needed: the next
+   `mock_compile.sh` run regenerates the stubs. A new class needs an entry in `HEADERS` (include path, the
+   headers it really needs, forward declarations); a new enum needs its C++ shape in `ENUMS`; a template member
+   needs `TEMPLATE_MEMBERS`; a core template or macro goes into `handwritten/` (keep it minimal).
+4. Never add something to the stubs only to make the compile pass. If it cannot be verified, it stays out and
+   the shell must not use it (or must use it behind a documented, compiling fallback).

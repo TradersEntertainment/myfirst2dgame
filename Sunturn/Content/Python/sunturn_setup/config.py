@@ -39,8 +39,15 @@ LOOPING_CATEGORIES = ("music", "ambience", "loops")
 # wall clock) one tick may spend on them before yielding back to the editor.
 IMPORTS_PER_TICK = 3
 TICK_TIME_BUDGET_S = 0.75
-# Every N jobs the runner writes a progress line into the log.
+# Every N jobs the runner writes a progress line into the log...
 PROGRESS_EVERY = 10
+# ...and at least every this many seconds (wall clock) while it is busy, so the
+# Output Log never goes quiet during a long import.
+PROGRESS_INTERVAL_S = 5.0
+# gen_manifest.json is also written while importing (not only at the end): once
+# right after the meshes, once after the sounds the probe scene plays, and then
+# every N other sounds. The game can be tried before the whole setup finished.
+MANIFEST_EVERY_AUDIO = 25
 
 # Per-strategy timeouts. Time is measured as the sum of editor tick deltas
 # (seconds the editor actually ran) and as a tick count; BOTH must be exceeded
@@ -53,13 +60,18 @@ SYNC_STRATEGY_TIMEOUT_TICKS = 60
 # ...but if a sync import call returned and NOTHING at all appeared in the
 # destination after this long, the importer silently declined the file.
 SYNC_NOTHING_TIMEOUT_S = 10.0
-SYNC_NOTHING_TIMEOUT_TICKS = 20
+SYNC_NOTHING_TIMEOUT_TICKS = 200
+# Interchange "async" import (mesh strategy 3): it really runs in the background.
 ASYNC_STRATEGY_TIMEOUT_S = 180.0
 ASYNC_STRATEGY_TIMEOUT_TICKS = 60
-# ...but if a sync import call returned and NOTHING at all appeared in the
-# destination after this long, the importer silently declined the file.
-SYNC_NOTHING_TIMEOUT_S = 10.0
-SYNC_NOTHING_TIMEOUT_TICKS = 200
+# Sounds are found without a registry rescan (fast). If a sound has not shown up
+# after this many polls, every further Nth poll rescans the audio folder once
+# (slow but sure; see discover.py).
+AUDIO_RESCAN_EVERY = 10
+# .ogg circuit breaker: when SoundFactory does not list .ogg AND this many .ogg
+# files in a row produced nothing, the remaining .ogg files are skipped (each
+# would only wait for its timeouts). A single bad file never trips it.
+OGG_FAIL_STREAK = 2
 # The set of assets in a destination folder must stay identical for this many
 # consecutive polls before an import is considered finished (Interchange creates
 # the mesh, its materials and textures in several steps).
@@ -83,6 +95,8 @@ class Paths(object):
         self.audio_manifest = os.path.join(self.audio_source_dir, "audio_manifest.json")
         self.data_dir = os.path.join(project_dir, "Content", "Sunturn", "Data")
         self.manifest_path = os.path.join(self.data_dir, "gen_manifest.json")
+        # Read only: its "ambience" / "ui_sounds" ids are imported first (optional file).
+        self.probe_path = os.path.join(self.data_dir, "probe.json")
         self.state_path = os.path.join(saved_dir, "SunturnImportState.json")
         self.details_path = os.path.join(saved_dir, "SunturnSetupDetails.json")
         self.log_path = os.path.join(log_dir, "SunturnSetup.log")

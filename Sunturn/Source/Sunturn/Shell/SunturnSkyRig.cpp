@@ -163,10 +163,11 @@ void USunturnSkyRig::Create(AActor* InHost, USceneComponent* InAttachParent, USu
 		Post->Priority = 0.0f;
 		Post->RegisterComponent();
 
-		// Optional enhancement: painterly post material built by the editor script.
+		// Optional enhancement: painterly post material built by the editor script. The name is
+		// the manifest key "painterly_post" (manifest contract version 1, Content/Python).
 		if (!bSafeMode && InLibrary != nullptr)
 		{
-			PainterlyMaterial = InLibrary->LoadEnhancement(TEXT("painterly"));
+			PainterlyMaterial = InLibrary->LoadEnhancement(TEXT("painterly_post"));
 			if (PainterlyMaterial != nullptr)
 			{
 				Post->Settings.WeightedBlendables.Array.Add(FWeightedBlendable(1.0f, PainterlyMaterial.Get()));

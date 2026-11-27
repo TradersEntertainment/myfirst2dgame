@@ -1,0 +1,585 @@
+#!/usr/bin/env python3
+"""uht_lint.py - a small UHT / UBT-ish lint for the Unreal shell (Sunturn/Source/Sunturn/Shell/).
+
+Checks (ERROR = the real toolchain or our policy rejects it; WARN = review it):
+  generated-include  X.generated.h is the LAST #include of a header that declares UCLASS/USTRUCT,
+                     and its name matches the header.
+  generated-body     every UCLASS/USTRUCT has GENERATED_BODY() as the first line of its body.
+  prefix             class-name prefix matches the base (A actors, U objects, F structs, E enums).
+  uproperty-type     UPROPERTY only on types UHT supports; never std:: types; no nested containers.
+  gc-safety          every UObject pointer member of a UCLASS is a UPROPERTY (WARN for raw UObject
+                     pointers kept in plain structs).
+  uht-syntax         no brace-initialised arrays (or other brace initialisers of arrays) in UCLASS bodies.
+  self-contained     each shell header compiles when included first (against the stubs).
+  own-header-first   X.cpp includes "Shell/X.h" first when X.h exists.
+  monolithic         no Engine.h / EngineMinimal.h / UnrealEd.h.
+  stub-internal      shell code never includes _stub/... (stub-only helpers).
+  uproject           Sunturn.uproject is valid JSON and lists the module.
+  build-modules      Build.cs dependency modules cover the module of every engine header included
+                     (include -> module map from docs/ue_api_facts.json).
+  ini                the ini files parse and every key is in the facts ini table.
+  ascii              every file under Shell/ is pure ASCII.
+  name-collision     our members / locals / parameters must not reuse a member name of an engine
+                     base class (MSVC C4458/C4456 are errors in Unreal; UHT rejects a UPROPERTY that
+                     shadows an inherited one). Names come from Epic's Python reference pages, cached in
+                     native/ue_stubs/inherited_names.json (refresh with --refresh-names).
+
+Usage: uht_lint.py [--src DIR] [--repo DIR] [--refresh-names] [--no-compile]
+Exit status 1 when any ERROR was reported.
+"""
+
+import argparse
+import configparser
+import html
+import json
+import os
+import re
+import subprocess
+import sys
+import urllib.request
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+DEFAULT_REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
+NAMES_JSON = os.path.join(HERE, "inherited_names.json")
+PAGE_CACHE = "/tmp/sunturn-stubs/pages"
+PY_URL = "https://dev.epicgames.com/documentation/en-us/unreal-engine/python-api/class/%s"
+
+# Engine base classes our classes may derive from -> their Python page names (base chain included).
+ENGINE_CHAINS = {
+    "UObject": ["Object", "_ObjectBase"],
+    "AActor": ["Actor", "Object", "_ObjectBase"],
+    "AInfo": ["Info", "Actor", "Object", "_ObjectBase"],
+    "AGameModeBase": ["GameModeBase", "Info", "Actor", "Object", "_ObjectBase"],
+    "AController": ["Controller", "Actor", "Object", "_ObjectBase"],
+    "APlayerController": ["PlayerController", "Controller", "Actor", "Object", "_ObjectBase"],
+    "AHUD": ["HUD", "Actor", "Object", "_ObjectBase"],
+}
+
+# Includes that are not a facts class's "include" but whose module is certain.
+EXTRA_INCLUDE_MODULES = {
+    "CoreMinimal.h": "Core",
+}
+
+UHT_SCALARS = {"bool", "int8", "uint8", "int16", "uint16", "int32", "uint32", "int64", "uint64", "float", "double",
+               "FString", "FName", "FText"}
+UHT_TEMPLATES = {"TObjectPtr", "TArray", "TMap", "TSet", "TSubclassOf", "TWeakObjectPtr", "TSoftObjectPtr",
+                 "TSoftClassPtr", "TEnumAsByte"}
+CONTAINERS = {"TArray", "TMap", "TSet"}
+
+
+class Lint:
+    def __init__(self, repo, src, compile_headers=True):
+        self.repo = repo
+        self.src = src
+        self.shell = os.path.join(src, "Shell")
+        self.compile_headers = compile_headers
+        self.errors = []
+        self.warns = []
+        with open(os.path.join(repo, "docs", "ue_api_facts.json"), encoding="utf-8") as fh:
+            self.facts = json.load(fh)
+
+    def err(self, check, where, msg):
+        self.errors.append("ERROR [%s] %s: %s" % (check, where, msg))
+
+    def warn(self, check, where, msg):
+        self.warns.append("WARN  [%s] %s: %s" % (check, where, msg))
+
+    def rel(self, path):
+        return os.path.relpath(path, self.repo) if path.startswith(self.repo) else path
+
+    def files(self, ext):
+        return sorted(os.path.join(self.shell, f) for f in os.listdir(self.shell) if f.endswith(ext))
+
+    @staticmethod
+    def read(path):
+        with open(path, "rb") as fh:
+            return fh.read()
+
+    @staticmethod
+    def strip_comments(text, strings=True):
+        # keep line structure: drop comments; blank string literals (except in #include lines)
+        out = re.sub(r"/\*.*?\*/", lambda m: re.sub(r"[^\n]", " ", m.group(0)), text, flags=re.S)
+        out = re.sub(r"//[^\n]*", "", out)
+        if strings:
+            out = "\n".join(l if re.match(r"^\s*#\s*include", l) else re.sub(r'"(?:\\.|[^"\\])*"', '""', l)
+                            for l in out.split("\n"))
+        return out
+
+    # ------------------------------------------------------------------------------------------
+    def check_ascii(self):
+        for root, _d, files in os.walk(self.shell):
+            for f in files:
+                p = os.path.join(root, f)
+                data = self.read(p)
+                for i, line in enumerate(data.split(b"\n"), 1):
+                    if any(b > 127 for b in line):
+                        self.err("ascii", "%s:%d" % (self.rel(p), i), "non-ASCII byte")
+                        break
+
+    def parse_utypes(self, path):
+        """[(kind, name, base, decl_line, body_first_line_text, body_lines(list of (lineno, text)))]"""
+        text = self.strip_comments(self.read(path).decode("utf-8", "replace"))
+        lines = text.split("\n")
+        out = []
+        i = 0
+        while i < len(lines):
+            m = re.match(r"^\s*(UCLASS|USTRUCT)\s*\(", lines[i])
+            if not m:
+                i += 1
+                continue
+            kind = m.group(1)
+            j = i + 1
+            while j < len(lines) and not re.match(r"^\s*(class|struct)\b", lines[j]):
+                j += 1
+            if j >= len(lines):
+                break
+            d = re.match(r"^\s*(class|struct)\s+(?:\w+_API\s+)?(\w+)\s*(?::\s*public\s+(\w+))?", lines[j])
+            name, base = d.group(2), d.group(3)
+            # body
+            depth, k, body, started = 0, j, [], False
+            while k < len(lines):
+                for ch in lines[k]:
+                    if ch == "{":
+                        depth += 1
+                        started = True
+                    elif ch == "}":
+                        depth -= 1
+                body.append((k + 1, lines[k]))
+                if started and depth == 0:
+                    break
+                k += 1
+            out.append((kind, name, base, j + 1, body))
+            i = k + 1
+        return out
+
+    def check_headers(self):
+        for h in self.files(".h"):
+            r = self.rel(h)
+            raw = self.read(h).decode("utf-8", "replace")
+            text = self.strip_comments(raw)
+            incs = [(i, m.group(1)) for i, l in enumerate(text.split("\n"), 1)
+                    for m in [re.match(r'^\s*#\s*include\s+[<"]([^>"]+)[>"]', l)] if m]
+            utypes = self.parse_utypes(h)
+            base = os.path.basename(h)[:-2]
+            gen = [(i, inc) for i, inc in incs if inc.endswith(".generated.h")]
+            if utypes:
+                if not gen:
+                    self.err("generated-include", r, "declares %s but does not include %s.generated.h" % (utypes[0][0], base))
+                else:
+                    gi, ginc = gen[-1]
+                    if ginc != base + ".generated.h":
+                        self.err("generated-include", "%s:%d" % (r, gi), "includes %s, expected %s.generated.h" % (ginc, base))
+                    if incs[-1][1] != ginc:
+                        self.err("generated-include", "%s:%d" % (r, gi), "%s is not the last #include" % ginc)
+            elif gen:
+                self.err("generated-include", r, "includes a .generated.h but declares no UCLASS/USTRUCT")
+            for kind, name, cbase, line, body in utypes:
+                where = "%s:%d" % (r, line)
+                # generated body first
+                first = None
+                for ln, t in body:
+                    s = t.strip()
+                    if s.startswith(("class", "struct")) or s in ("{", ""):
+                        if "{" in s and s != "{":
+                            pass
+                        continue
+                    first = (ln, s)
+                    break
+                if not any("GENERATED_BODY" in t for _ln, t in body):
+                    self.err("generated-body", where, "%s %s has no GENERATED_BODY()" % (kind, name))
+                elif first and "GENERATED_BODY" not in first[1]:
+                    self.err("generated-body", "%s:%d" % (r, first[0]), "GENERATED_BODY() is not the first line of %s" % name)
+                # prefixes
+                if kind == "USTRUCT" and not name.startswith("F"):
+                    self.err("prefix", where, "USTRUCT %s must start with F" % name)
+                if kind == "UCLASS":
+                    want = None
+                    if cbase:
+                        if cbase.startswith("A"):
+                            want = "A"
+                        elif cbase.startswith("U"):
+                            want = "U"
+                    if want and not name.startswith(want):
+                        self.err("prefix", where, "UCLASS %s derives from %s and must start with %s" % (name, cbase, want))
+                self.check_class_body(r, name, kind, body)
+            # plain structs / classes holding raw UObject pointers (GC risk)
+            for i, l in enumerate(text.split("\n"), 1):
+                m = re.match(r"^\s*(?:const\s+)?([UA][A-Z]\w*)\s*\*\s*(\w+)\s*(=[^;]*)?;", l)
+                if m and not self.inside_utype(i, utypes):
+                    self.warn("gc-safety", "%s:%d" % (r, i),
+                              "raw %s* member '%s' in a plain struct/class is invisible to the GC: only keep it for "
+                              "the duration of a call, or own the object through a UPROPERTY elsewhere" % (m.group(1), m.group(2)))
+
+    @staticmethod
+    def inside_utype(line, utypes):
+        for _k, _n, _b, _l, body in utypes:
+            if body and body[0][0] <= line <= body[-1][0]:
+                return True
+        return False
+
+    def check_class_body(self, r, name, kind, body):
+        prev_uprop = False
+        pending_uprop_line = None
+        depth = 0
+        for ln, t in body:
+            s = t.strip()
+            d0 = depth
+            depth += t.count("{") - t.count("}")
+            if d0 != 1:      # only direct members (depth 1 inside the class braces)
+                continue
+            if s.startswith("UPROPERTY"):
+                prev_uprop = True
+                pending_uprop_line = ln
+                continue
+            if not s or s.startswith(("public:", "protected:", "private:", "GENERATED_BODY", "UFUNCTION")):
+                continue
+            is_member = s.endswith(";") and "(" not in s.split("=")[0] and not s.startswith(("using", "friend", "typedef", "static_assert", "enum", "struct", "class"))
+            if re.search(r"\[[^\]]*\]\s*(=\s*)?\{", s):
+                self.err("uht-syntax", "%s:%d" % (r, ln), "brace-initialised array inside a %s body (UHT): initialise it in the constructor" % kind)
+            if prev_uprop:
+                prev_uprop = False
+                if not is_member:
+                    self.err("uproperty-type", "%s:%d" % (r, pending_uprop_line), "UPROPERTY() not followed by a member declaration")
+                    continue
+                self.check_uprop_type(r, ln, s)
+                continue
+            if is_member:
+                decl = s.split("=")[0].rstrip(";").strip()
+                if re.search(r"\bTObjectPtr\s*<", decl) or re.match(r"^(const\s+)?[UA][A-Z]\w*\s*\*", decl) or \
+                        re.search(r"<\s*[UA][A-Z]\w*\s*\*", decl):
+                    if not decl.startswith("static"):
+                        self.err("gc-safety", "%s:%d" % (r, ln), "UObject pointer member without UPROPERTY(): %s" % decl)
+
+    def check_uprop_type(self, r, ln, s):
+        decl = s.split("=")[0].rstrip(";").strip()
+        m = re.match(r"^(.*?)([A-Za-z_]\w*)\s*(\[[^\]]*\])?$", decl)
+        typ = m.group(1).strip() if m else decl
+        where = "%s:%d" % (r, ln)
+        if "std::" in typ or typ.startswith(("std", "::std")):
+            self.err("uproperty-type", where, "UPROPERTY on a std type: %s" % typ)
+            return
+        names = re.findall(r"[A-Za-z_]\w*", typ)
+        for n in names:
+            if n in ("const",):
+                continue
+            if n in UHT_SCALARS or n in UHT_TEMPLATES:
+                continue
+            if re.match(r"^[UAFE][A-Z]\w*$", n):
+                continue
+            self.err("uproperty-type", where, "type '%s' is not a type UHT supports (%s)" % (n, typ))
+        # nested containers: a container inside the template arguments of a container
+        inner = re.findall(r"\b(TArray|TMap|TSet)\s*<", typ)
+        if len(inner) > 1:
+            self.err("uproperty-type", where, "nested containers are not supported by UHT: %s" % typ)
+        if re.search(r"\b(unsigned|long|short|char|int)\b", typ):
+            self.err("uproperty-type", where, "use Unreal sized types (int32, uint8 ...) in UPROPERTY: %s" % typ)
+
+    # ------------------------------------------------------------------------------------------
+    def includes_of(self, path):
+        text = self.strip_comments(self.read(path).decode("utf-8", "replace"))
+        return [(i, m.group(1)) for i, l in enumerate(text.split("\n"), 1)
+                for m in [re.match(r'^\s*#\s*include\s+([<"][^>"]+[>"])', l)] if m]
+
+    def check_cpp_and_modules(self):
+        inc_module = dict(EXTRA_INCLUDE_MODULES)
+        for c in self.facts["classes"]:
+            if c.get("side") != "cpp":
+                continue
+            inc = (c.get("include") or "").split(" ")[0]
+            if inc.endswith(".h"):
+                inc_module.setdefault(inc, c.get("module"))
+        build = os.path.join(self.src, "Sunturn.Build.cs")
+        btxt = self.strip_comments(self.read(build).decode("utf-8", "replace"), strings=False) if os.path.exists(build) else ""
+        deps = set()
+        for m in re.finditer(r"(Public|Private)DependencyModuleNames\.Add(?:Range)?\s*\(([^;]*)\)\s*;", btxt, re.S):
+            deps.update(re.findall(r'"(\w+)"', m.group(2)))
+        if not os.path.exists(build):
+            self.err("build-modules", "Sunturn.Build.cs", "missing")
+        used_modules = {}
+        for p in self.files(".h") + self.files(".cpp"):
+            r = self.rel(p)
+            for i, inc in self.includes_of(p):
+                name = inc[1:-1]
+                where = "%s:%d" % (r, i)
+                if inc.startswith("<"):
+                    if name not in ("cmath", "cstdint", "cstring", "cstdlib", "algorithm", "limits", "utility", "type_traits"):
+                        self.warn("build-modules", where, "system header <%s> (only portable C/C++ headers are expected)" % name)
+                    continue
+                if name.startswith("_stub/"):
+                    self.err("stub-internal", where, "includes a mock-compile helper %s" % name)
+                    continue
+                if os.path.basename(name) in ("Engine.h", "EngineMinimal.h", "UnrealEd.h") and "/" not in name:
+                    self.err("monolithic", where, "monolithic include %s" % name)
+                    continue
+                if name.endswith(".generated.h") or name.startswith(("Shell/", "Core/")):
+                    continue
+                mod = inc_module.get(name)
+                if mod is None:
+                    self.err("build-modules", where, "engine header %s is not the include of any facts entry (unknown module)" % name)
+                    continue
+                used_modules.setdefault(mod, []).append(where)
+        for mod, wheres in sorted(used_modules.items()):
+            if mod not in deps:
+                self.err("build-modules", "Sunturn.Build.cs", "module %s (needed by %s) is not a dependency" % (mod, ", ".join(wheres[:3])))
+        for mod in sorted(deps - set(used_modules)):
+            self.warn("build-modules", "Sunturn.Build.cs", "dependency module %s is listed but no shell include needs it" % mod)
+        # own header first
+        for p in self.files(".cpp"):
+            base = os.path.basename(p)[:-4]
+            incs = self.includes_of(p)
+            if os.path.exists(os.path.join(self.shell, base + ".h")):
+                if not incs or incs[0][1] != '"Shell/%s.h"' % base:
+                    self.err("own-header-first", self.rel(p), 'first #include must be "Shell/%s.h"' % base)
+
+    def check_self_contained(self):
+        if not self.compile_headers:
+            return
+        tmp = "/tmp/sunturn-stubs/selfcontained"
+        os.makedirs(tmp, exist_ok=True)
+        for h in self.files(".h"):
+            base = os.path.basename(h)
+            tu = os.path.join(tmp, base + ".cpp")
+            with open(tu, "w") as fh:
+                fh.write('#include "Shell/%s"\n' % base)
+            cmd = ["clang++", "-std=c++20", "-fsyntax-only", "-fno-exceptions", "-fno-rtti",
+                   "-I", os.path.join(HERE, "include"), "-I", os.path.join(HERE, "include", "uht"), "-I", self.src,
+                   "-Werror", "-Wall", "-Wextra", "-Wno-unused-parameter", "-Wshadow", "-Wundef", tu]
+            res = subprocess.run(cmd, capture_output=True, text=True)
+            if res.returncode != 0:
+                first = [l for l in res.stderr.split("\n") if "error" in l][:2]
+                self.err("self-contained", self.rel(h), "does not compile when included first: %s" % " | ".join(first))
+
+    # ------------------------------------------------------------------------------------------
+    def check_uproject(self):
+        p = os.path.join(os.path.dirname(os.path.dirname(self.src)), "..", "Sunturn.uproject")
+        p = os.path.normpath(os.path.join(self.repo, "Sunturn", "Sunturn.uproject"))
+        try:
+            with open(p, encoding="utf-8") as fh:
+                d = json.load(fh)
+        except Exception as e:  # noqa: BLE001 - report any parse problem
+            self.err("uproject", self.rel(p), "not valid JSON: %s" % e)
+            return
+        mods = [m for m in d.get("Modules", []) if m.get("Name") == "Sunturn"]
+        if not mods:
+            self.err("uproject", self.rel(p), "module Sunturn is not listed in Modules")
+        elif mods[0].get("Type") != "Runtime":
+            self.err("uproject", self.rel(p), "module Sunturn is not Type Runtime")
+        if d.get("FileVersion") != 3:
+            self.err("uproject", self.rel(p), "FileVersion is not 3")
+
+    def check_ini(self):
+        cfg = os.path.join(self.repo, "Sunturn", "Config")
+        table = {}
+        for k in self.facts.get("ini_keys", []):
+            line = k["line"]
+            key = line.split("=", 1)[0].strip()
+            table.setdefault((k["file"], k["section"]), {}).setdefault(key.lstrip("+-"), []).append((line, k["confidence"]))
+        for f in sorted(os.listdir(cfg)) if os.path.isdir(cfg) else []:
+            if not f.endswith(".ini"):
+                continue
+            p = os.path.join(cfg, f)
+            r = self.rel(p)
+            txt = self.read(p).decode("utf-8", "replace")
+            cp = configparser.ConfigParser(strict=False, interpolation=None, comment_prefixes=(";", "#"),
+                                           allow_no_value=True, delimiters=("=",))
+            cp.optionxform = str
+            try:
+                cp.read_string(txt)
+            except configparser.Error as e:
+                self.err("ini", r, "does not parse: %s" % str(e).split("\n")[0])
+                continue
+            section = None
+            for i, l in enumerate(txt.split("\n"), 1):
+                s = l.strip()
+                if not s or s.startswith((";", "#")):
+                    continue
+                m = re.match(r"^\[(.+)\]$", s)
+                if m:
+                    section = m.group(1)
+                    continue
+                if "=" not in s:
+                    self.err("ini", "%s:%d" % (r, i), "not a key=value line: %s" % s)
+                    continue
+                key = s.split("=", 1)[0].strip()
+                known = table.get((f, section), {})
+                entries = known.get(key.lstrip("+-"))
+                if not entries:
+                    self.err("ini", "%s:%d" % (r, i), "key not in the facts ini table: [%s] %s" % (section, s))
+                    continue
+                exact = [e for e in entries if e[0] == s]
+                if not exact:
+                    self.warn("ini", "%s:%d" % (r, i), "value differs from the facts table: %s (facts: %s)"
+                              % (s, " / ".join(e[0] for e in entries)))
+                elif exact[0][1] == "UNSURE":
+                    self.warn("ini", "%s:%d" % (r, i), "line is UNSURE in the facts: %s" % s)
+
+    # ------------------------------------------------------------------------------------------
+    @staticmethod
+    def snake_to_cpp(n):
+        parts = [p for p in n.split("_") if p]
+        out = []
+        for p in parts:
+            if re.match(r"^k2$", p):
+                out.append("K2_")
+            else:
+                out.append(p[:1].upper() + p[1:])
+        return "".join(out).replace("K2_", "K2_")
+
+    def load_names(self, refresh):
+        if os.path.exists(NAMES_JSON) and not refresh:
+            with open(NAMES_JSON, encoding="utf-8") as fh:
+                return json.load(fh)
+        os.makedirs(PAGE_CACHE, exist_ok=True)
+        pages = sorted({p for chain in ENGINE_CHAINS.values() for p in chain})
+        data = {"source": PY_URL % "<Name>", "note": "reflected property and method names (Python spelling) "
+                "extracted by native/ue_stubs/uht_lint.py --refresh-names; cpp = CamelCase guess "
+                "(bool properties also with a b prefix, K2_ methods also without it)", "classes": {}}
+        for p in pages:
+            path = os.path.join(PAGE_CACHE, p + ".html")
+            if not os.path.exists(path) or os.path.getsize(path) < 1000:
+                req = urllib.request.Request(PY_URL % p, headers={"User-Agent": "sunturn-lint"})
+                with urllib.request.urlopen(req, timeout=60) as resp, open(path, "wb") as fh:
+                    fh.write(resp.read())
+            t = open(path, encoding="utf-8").read()
+            ids = set(re.findall(r'id="unreal\.%s\.([a-z0-9_]+)"' % re.escape(p), t))
+            props = {}
+            for m in re.finditer(r'<span class="pre">([a-z0-9_]+)</span></code>\s*\(([^)]*)\)', t):
+                props[m.group(1)] = html.unescape(m.group(2))
+            names = sorted(ids | set(props))
+            cpp = set()
+            for n in names:
+                c = self.snake_to_cpp(n)
+                cpp.add(c)
+                if props.get(n, "").strip() == "bool":
+                    cpp.add("b" + c)
+                if c.startswith("K2_"):
+                    cpp.add(c[3:])
+            data["classes"][p] = {"python": names, "cpp": sorted(cpp)}
+        with open(NAMES_JSON, "w", encoding="utf-8") as fh:
+            json.dump(data, fh, indent=1, sort_keys=True)
+            fh.write("\n")
+        return data
+
+    def check_names(self, refresh):
+        try:
+            data = self.load_names(refresh)
+        except Exception as e:  # noqa: BLE001
+            self.err("name-collision", NAMES_JSON, "inherited names unavailable (offline and no cache?): %s" % e)
+            return
+        # facts C++ member names of the chain (exact spelling) as a second source
+        facts_names = {}
+        for c in self.facts["classes"]:
+            if c.get("side") == "cpp":
+                facts_names[c["name"]] = {m["name"] for m in c["members"] if m.get("kind") in ("property", "method", "static")}
+        for h in self.files(".h"):
+            for kind, name, cbase, line, body in self.parse_utypes(h):
+                if kind != "UCLASS" or cbase not in ENGINE_CHAINS:
+                    continue
+                inherited = {}
+                for page in ENGINE_CHAINS[cbase]:
+                    for n in data["classes"].get(page, {}).get("cpp", []):
+                        inherited.setdefault(n.lower(), "%s (Python %s)" % (n, page))
+                for fcls in ("UObject", "AActor", cbase):
+                    for n in facts_names.get(fcls, ()):
+                        inherited.setdefault(n.lower(), "%s (facts %s)" % (n, fcls))
+                # our members
+                own_methods = set()
+                depth = 0
+                for ln, t in body:
+                    d0 = depth
+                    depth += t.count("{") - t.count("}")
+                    if d0 != 1:
+                        continue
+                    s = t.strip()
+                    mm = re.match(r"^(?:virtual\s+|static\s+)?[\w:<>,\s\*&]+?\b(\w+)\s*\(", s)
+                    if mm:
+                        own_methods.add(mm.group(1))
+                        continue
+                    mv = re.match(r"^(?:const\s+)?[\w:<>,\s\*&]+?\b(\w+)\s*(\[[^\]]*\])?\s*(=[^;]*)?;$", s)
+                    if mv and not s.startswith(("using", "friend", "typedef", "return")):
+                        self.flag_name(h, ln, mv.group(1), "member of %s" % name, inherited)
+                cpp = h[:-2] + ".cpp"
+                if os.path.exists(cpp):
+                    self.check_cpp_names(cpp, name, inherited, own_methods)
+
+    def flag_name(self, path, ln, ident, what, inherited):
+        hit = inherited.get(ident.lower())
+        if not hit:
+            return
+        exact = hit.split(" ")[0] == ident
+        msg = "%s '%s' reuses inherited engine member %s" % (what, ident, hit)
+        if exact:
+            self.err("name-collision", "%s:%d" % (self.rel(path), ln), msg + " (C4458/C4456 or UHT shadowing error)")
+        else:
+            self.warn("name-collision", "%s:%d" % (self.rel(path), ln), msg + " (differs only in case: legal C++, confusing)")
+
+    def check_cpp_names(self, cpp, cname, inherited, own_methods):
+        text = self.strip_comments(self.read(cpp).decode("utf-8", "replace"))
+        lines = text.split("\n")
+        for m in re.finditer(r"\b%s::(\w+)\s*\(" % re.escape(cname), text):
+            start = text.count("\n", 0, m.start()) + 1
+            # params
+            i = m.end()
+            depth, j = 1, i
+            while j < len(text) and depth:
+                depth += {"(": 1, ")": -1}.get(text[j], 0)
+                j += 1
+            params = text[i:j - 1]
+            k = j
+            while k < len(text) and text[k] not in "{;":
+                k += 1
+            if k >= len(text) or text[k] != "{":
+                continue
+            for p in re.split(r",(?![^<]*>)", params):
+                p = p.split("=")[0].strip()
+                pm = re.search(r"(\w+)\s*(\[[^\]]*\])?$", p)
+                if pm and p != pm.group(1):
+                    self.flag_name(cpp, start, pm.group(1), "parameter of %s::%s" % (cname, m.group(1)), inherited)
+            depth, e = 0, k
+            while e < len(text):
+                if text[e] == "{":
+                    depth += 1
+                elif text[e] == "}":
+                    depth -= 1
+                    if depth == 0:
+                        break
+                e += 1
+            body_start_line = text.count("\n", 0, k) + 1
+            for off, l in enumerate(text[k:e].split("\n")):
+                for dm in re.finditer(r"(?:^|[;{(]|\bfor\s*\()\s*(?:const\s+|static\s+)*(?!return\b|else\b|delete\b|new\b|case\b|goto\b|using\b|throw\b)"
+                                      r"([A-Za-z_][\w:]*(?:\s*<[^;()]*?>)?)(?:\s*[\*&]+\s*|\s+)([A-Za-z_]\w*)\s*(=|;|\(|\{|\[|:(?!:))", l):
+                    typ, ident = dm.group(1), dm.group(2)
+                    if typ in ("return", "else", "delete", "new", "case", "goto", "using", "throw", "co_return"):
+                        continue
+                    self.flag_name(cpp, body_start_line + off, ident, "local in %s::%s" % (cname, m.group(1)), inherited)
+
+    # ------------------------------------------------------------------------------------------
+    def run(self, refresh):
+        self.check_ascii()
+        self.check_headers()
+        self.check_cpp_and_modules()
+        self.check_self_contained()
+        self.check_uproject()
+        self.check_ini()
+        self.check_names(refresh)
+        for w in self.warns:
+            print(w)
+        for e in self.errors:
+            print(e)
+        print("uht_lint: %d error(s), %d warning(s)" % (len(self.errors), len(self.warns)))
+        return 1 if self.errors else 0
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--repo", default=DEFAULT_REPO)
+    ap.add_argument("--src", default=None)
+    ap.add_argument("--refresh-names", action="store_true")
+    ap.add_argument("--no-compile", action="store_true")
+    a = ap.parse_args()
+    src = a.src or os.path.join(a.repo, "Sunturn", "Source", "Sunturn")
+    return Lint(a.repo, src, not a.no_compile).run(a.refresh_names)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

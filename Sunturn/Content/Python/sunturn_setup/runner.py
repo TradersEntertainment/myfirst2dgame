@@ -5,7 +5,11 @@ Phases (one or a few steps per editor tick, the editor stays responsive):
 
   wait_registry  wait until the asset registry finished its first scan
   scan           hash SourceAssets, compare with Saved/SunturnImportState.json
-  import         a few import jobs per tick; asynchronous ones are polled
+  import         a few import jobs per tick; asynchronous ones are polled.
+                 Order: meshes, then the sounds probe.json plays, then the rest.
+                 gen_manifest.json is also written during this phase (after the
+                 meshes, after the probe sounds, every N sounds), so the game
+                 can be tried early; a progress line appears every few seconds.
   discover       assemble manifest entries (fresh imports + verified old ones)
   manifest       write gen_manifest.json (meshes are usable even if later
                  phases crash the editor)
@@ -28,9 +32,18 @@ from .fileio import write_json_atomic
 from .log import LOG
 from .ueutil import asset_exists, asset_registry
 
+# Wall clock used for the tick time budget and the progress lines (the tests
+# replace it with a fake clock).
+_now = time.monotonic
+
 
 class _Progress(object):
-    """Optional ScopedSlowTask around one tick's import work (never required)."""
+    """Optional ScopedSlowTask around one tick's import work (never required).
+
+    No progress WINDOW is opened (no make_dialog): the first launch must stay
+    calm, and the Output Log gets a progress line every few seconds instead.
+    Without a window there is no Cancel button, so cancelled() is normally False.
+    """
 
     def __init__(self, work, desc):
         self.task = None
@@ -43,8 +56,6 @@ class _Progress(object):
         if self.task is not None:
             try:
                 self.task.__enter__()
-                if hasattr(self.task, "make_dialog_delayed"):
-                    self.task.make_dialog_delayed(1.0, True)   # only shows if the tick is slow
             except Exception:
                 self.task = None
         return self
@@ -92,8 +103,13 @@ class Runner(object):
         self.errors = []
         self.state = None
         self.prev = None
-        self.fresh = {"mesh": {}, "audio": {}}
+        self.fresh = {"mesh": {}, "audio": {}}      # imported in this run
+        self.carried = {"mesh": {}, "audio": {}}    # up to date, entry from manifest or state
         self.failed = {"mesh": set(), "audio": set()}
+        self.kept = set()                           # failed ids whose previous asset was kept
+        self.first_sounds = []                      # sound ids probe.json plays (imported early)
+        self.rest_audio_done = 0
+        self.last_progress = 0.0
         self.details = {"meshes": {}, "audio": {}}
         self.meshes = {}
         self.audio = {}
@@ -107,6 +123,11 @@ class Runner(object):
     def start(self, force=False):
         if self.handle is not None or self.phase not in ("idle", "done"):
             LOG.warn("setup already running (phase %s); not started again" % self.phase)
+            return False
+        if not _running_in_editor():
+            # A -game / standalone process: AssetTools & co. do not work there and
+            # a run would overwrite a good manifest with an empty one.
+            LOG.warn("not the editor (-game / standalone): setup not started")
             return False
         self._reset()
         self.force = bool(force)
@@ -184,10 +205,28 @@ class Runner(object):
         files, errs = scan.scan_sources(p, LOG)
         self.errors.extend(errs)
         self.files = files
-        todo = scan.plan_imports(files, self.state, self.prev, self.force, asset_exists)
+        todo = scan.plan_imports(files, self.state, self.force, asset_exists)
+        # Files that are up to date keep their entry: from the previous manifest when
+        # it agrees with the state record, else rebuilt from the state record (the
+        # manifest may be missing them after an interrupted first run).
+        queued = set(f.rel for f in todo)
+        for f in files:
+            if f.rel in queued:
+                continue
+            entry = self._entry_from_record(f)
+            if entry is None:
+                f.reason = "asset could not be described"
+                todo.append(f)
+            else:
+                self.carried[f.kind][f.id] = entry
+        self.first_sounds = scan.priority_sound_ids(p, LOG)
+        todo = scan.order_jobs(todo, self.first_sounds)
         n_mesh = sum(1 for f in files if f.kind == "mesh")
         LOG.info("found %d meshes and %d sounds in %s; %d to import" % (
             n_mesh, len(files) - n_mesh, p.source_dir, len(todo)))
+        if self.first_sounds and todo:
+            LOG.info("import order: meshes, then the probe sounds (%s), then the other sounds"
+                     % ", ".join(self.first_sounds))
         for f in todo:
             prev_path = ""
             if f.kind == "audio":
@@ -197,14 +236,31 @@ class Runner(object):
         self.jobs_total = len(self.queue)
         if not self.queue:
             LOG.info("nothing to import: everything is up to date")
+        self.last_progress = _now()
         self.phase = "import"
+
+    def _entry_from_record(self, f):
+        """Manifest entry for an up-to-date file, or None if it cannot be described."""
+        rec = self.state["files"].get(f.rel) or {}
+        path = rec.get("path") or ""
+        old = ((self.prev or {}).get("meshes" if f.kind == "mesh" else "audio") or {}).get(f.id)
+        if isinstance(old, dict) and old.get("path") == path and path:
+            return old
+        if f.kind == "audio":
+            return {"path": path} if path else None
+        entry, _details, err = discover.describe_mesh(path)
+        if err:
+            LOG.warn("mesh %s: %s; importing it again" % (f.id, err))
+            return None
+        LOG.info("mesh %s: manifest entry rebuilt from the import state (%s)" % (f.id, path))
+        return entry
 
     def _phase_import(self, dt):
         if not self.queue:
             self.phase = "discover"
             return
         started = 0
-        t0 = time.monotonic()
+        t0 = _now()
         desc = "Sunturn setup: importing %d/%d" % (self.jobs_done + 1, self.jobs_total)
         with _Progress(config.IMPORTS_PER_TICK + 1, desc) as progress:
             while self.queue:
@@ -219,7 +275,9 @@ class Runner(object):
                     job.step(dt)
                 else:
                     if job.phase == "prepare":
-                        if started >= config.IMPORTS_PER_TICK or time.monotonic() - t0 > config.TICK_TIME_BUDGET_S:
+                        # At least one new job per tick, then stop at the job or time budget.
+                        if started >= 1 and (started >= config.IMPORTS_PER_TICK
+                                             or _now() - t0 > config.TICK_TIME_BUDGET_S):
                             break
                         started += 1
                         progress.frame("%s %s" % (job.kind, job.src.id))
@@ -230,6 +288,13 @@ class Runner(object):
                     self._job_finished(job)
         if not self.queue:
             self.phase = "discover"
+            return
+        if _now() - self.last_progress >= config.PROGRESS_INTERVAL_S:
+            head = self.queue[0]
+            what = head.strategy if head.phase in ("start", "wait") and head.strategy else head.phase
+            LOG.info("import progress: %d/%d done; still working on %s %s (%s, %.0f s)" % (
+                self.jobs_done, self.jobs_total, head.kind, head.src.id, what, head.waited_s))
+            self.last_progress = _now()
 
     def _cancel_remaining(self):
         LOG.warn("import cancelled by the user; %d files left for the next run" % len(self.queue))
@@ -250,29 +315,90 @@ class Runner(object):
             d["source"] = src.rel
             self.details[bucket][src.id] = d
         else:
+            # The state record is kept: next run, plan_imports retries the file
+            # anyway when the record's asset is gone or the bytes changed.
             self.failed[src.kind].add(src.id)
-            self.state["files"].pop(src.rel, None)
             self.errors.append(job.error or "%s %s: import failed" % (src.kind, src.id))
             LOG.error(self.errors[-1])
         scan.save_state(self.paths.state_path, self.state, LOG)
         if self.jobs_done % config.PROGRESS_EVERY == 0 or self.jobs_done == self.jobs_total:
             LOG.info("import progress: %d/%d" % (self.jobs_done, self.jobs_total))
+            self.last_progress = _now()
+        self._maybe_write_partial_manifest(job)
+
+    def _group(self, job):
+        """0 = mesh, 1 = a sound probe.json plays, 2 = any other sound."""
+        if job.kind == "mesh":
+            return 0
+        return 1 if job.src.id in self.first_sounds else 2
+
+    def _maybe_write_partial_manifest(self, job):
+        """Write gen_manifest.json while importing, so the game can be tried early."""
+        if not self.queue:
+            return                            # the discover phase writes the full one next
+        group = self._group(job)
+        if group == 2:
+            self.rest_audio_done += 1
+        due = self._group(self.queue[0]) != group or (
+            group == 2 and self.rest_audio_done % config.MANIFEST_EVERY_AUDIO == 0)
+        if not due:
+            return
+        LOG.info("intermediate manifest (%d/%d imports done); in Play press F5 to load what is ready"
+                 % (self.jobs_done, self.jobs_total))
+        meshes, audio = self._assemble(final=False)
+        m = manifest.build(meshes, audio, dict((self.prev or {}).get("enhancements") or {}),
+                           self.errors, self.engine_version)
+        manifest.write(self.paths.manifest_path, m, LOG)
+
+    def _kept_entry(self, f):
+        """For a failed import: the previous entry, if its asset still exists."""
+        prev = self.prev or {}
+        old = (prev.get("meshes" if f.kind == "mesh" else "audio") or {}).get(f.id)
+        if isinstance(old, dict) and old.get("path") and asset_exists(old["path"]):
+            return old
+        rec = (self.state or {}).get("files", {}).get(f.rel) or {}
+        path = rec.get("path") or ""
+        if not path or not asset_exists(path):
+            return None
+        if f.kind == "audio":
+            return {"path": path}
+        entry, _details, err = discover.describe_mesh(path)
+        return None if err else entry
+
+    def _assemble(self, final):
+        """Manifest entries for every source file that has a usable asset."""
+        prev = self.prev or {}
+        meshes, audio = {}, {}
+        for f in self.files:
+            target = meshes if f.kind == "mesh" else audio
+            if f.id in self.fresh[f.kind]:
+                target[f.id] = self.fresh[f.kind][f.id]
+            elif f.id in self.carried[f.kind]:
+                target[f.id] = self.carried[f.kind][f.id]
+            elif f.id in self.failed[f.kind]:
+                # Keep a previous asset that still works (e.g. a failed re-import
+                # that could not remove it); otherwise the shell shows a placeholder.
+                if not final:
+                    continue
+                entry = self._kept_entry(f)
+                if entry is not None:
+                    target[f.id] = entry
+                    if f.id not in self.kept:
+                        self.kept.add(f.id)
+                        LOG.warn("%s %s: import failed, kept the previous asset %s" % (f.kind, f.id, entry["path"]))
+            elif not final:
+                # Still queued: the previous manifest entry (if any) is still the best answer.
+                old = (prev.get("meshes" if f.kind == "mesh" else "audio") or {}).get(f.id)
+                if isinstance(old, dict) and old.get("path"):
+                    target[f.id] = old
+        return meshes, audio
 
     def _phase_discover(self, dt):
         prev = self.prev or {"meshes": {}, "audio": {}, "enhancements": {}}
         present = {"mesh": set(), "audio": set()}
-        meshes, audio = {}, {}
         for f in self.files:
             present[f.kind].add(f.id)
-            target = meshes if f.kind == "mesh" else audio
-            if f.id in self.fresh[f.kind]:
-                target[f.id] = self.fresh[f.kind][f.id]
-            elif f.id in self.failed[f.kind]:
-                continue                      # error already recorded; shell shows a placeholder
-            else:
-                old = (prev["meshes"] if f.kind == "mesh" else prev["audio"]).get(f.id)
-                if isinstance(old, dict) and old.get("path"):
-                    target[f.id] = old
+        meshes, audio = self._assemble(final=True)
         for kind, old in (("mesh", prev["meshes"]), ("audio", prev["audio"])):
             gone = sorted(set(old) - present[kind])
             if gone:
@@ -332,6 +458,9 @@ class Runner(object):
         self.phase = "finish"
 
     def _phase_finish(self, dt):
+        if self.jobs_total:
+            LOG.info(u"Oyun Play (PIE) içinde açıksa F5'e basın ya da Stop ve tekrar Play: yeni varlıklar yüklenir."
+                     u" / If the game is running in Play (PIE), press F5 or Stop and Play again to load the new assets.")
         self.summary = "Sunturn setup finished: %d meshes, %d sounds, %d errors" % (
             len(self.meshes), len(self.audio), len(self.errors))
         if self.errors:
@@ -354,6 +483,16 @@ class Runner(object):
                 unreal.unregister_slate_post_tick_callback(handle)
             except Exception as exc:
                 LOG.warn("could not unregister tick callback: %s" % exc)
+
+
+def _running_in_editor():
+    """unreal.is_editor() (VERIFIED). If the call itself fails, assume the editor:
+    this package is only ever started from the editor's Python."""
+    try:
+        return bool(unreal.is_editor())
+    except Exception as exc:
+        LOG.warn("unreal.is_editor() failed (%s); assuming the editor" % exc)
+        return True
 
 
 RUNNER = Runner()

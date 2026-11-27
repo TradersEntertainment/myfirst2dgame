@@ -3581,15 +3581,37 @@ kind **namespace** · module `Engine` · include `(asset paths)` · class KNOWN
 | `/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial` | KNOWN |  | Default material of the basic shapes. |
 | `BasicShapeMaterial vector parameter "Color"` | UNSURE |  | Name believed to be Color. Fallback: unknown names are ignored by SetVectorParameterValueOnMaterials -> the stand-in keeps its default grey (no error). |
 
+## 10c. Additions and corrections by the mock-compile task (2026-11-27)
+
+The mock compile (`native/mock_compile.sh`, stubs generated from the JSON by `native/ue_stubs/gen_stubs.py`)
+needed these. Each is marked `[added by mock-compile task 2026-11-27]` in the JSON. None is VERIFIED: they are
+non-reflected C++ (the Python reference cannot show them), added only where this file already prescribes the
+usage or where reflection proves the property.
+
+| entry | member / change | label | evidence |
+|---|---|---|---|
+| `FVector2D` | `FVector2D()` (components uninitialised) | KNOWN | `unreal.Vector2D(x=0.0, y=0.0)` is a reflected struct; reflected structs must be default-constructible. |
+| `FColor` | `FColor()` (channels uninitialised) | KNOWN | `unreal.Color(b=0, g=0, r=0, a=0)` is a reflected struct (same argument). |
+| `FInputModeGameOnly` | base `FInputModeDataBase` (was empty) | KNOWN | Required by this file's own `SetInputMode(const FInputModeDataBase&)` + recipe `SetInputMode(FInputModeGameOnly())` (section 5.4). |
+| `StringConv` | `FUTF8ToTCHAR::Get()`, `FUTF8ToTCHAR::Length()` | KNOWN | The `FString(int32 InCount, const TCHAR* InSrc)` row already says "use with FUTF8ToTCHAR", which needs both. |
+| `ModuleManager` (new) | `IMPLEMENT_PRIMARY_GAME_MODULE`, `FDefaultGameModuleImpl` (`Modules/ModuleManager.h`, Core) | KNOWN | Section 3.3 already documented them; the JSON lacked them, so the include -> module check could not map the header. |
+| `FActorTickFunction` (new) | `uint8 bCanEverTick : 1` (`Engine/EngineBaseTypes.h`) | KNOWN | Section 5.1 prescribes `PrimaryActorTick.bCanEverTick = true`. Python pages `ActorTickFunction` / `TickFunction` (C++ file EngineBaseTypes.h) confirm the type and that `bCanEverTick` is not reflected. |
+| `FActorComponentTickFunction` (new) | type only, no member | KNOWN | Type of `UActorComponent::PrimaryComponentTick`; Python page `ActorComponentTickFunction` (EngineBaseTypes.h). |
+
+Not added (they stay UNSURE and the stubs do not declare them, so shell code that uses them fails the mock compile):
+`FJsonSerializer::Deserialize/Serialize`, `EKeys::MouseWheelAxis`, `FSlateFontInfo(path, size)`,
+the Slate overload of `FCanvasTextItem`, `UCanvas::K2_TextSize`, `FSlateFontMeasure::Measure`,
+`UMaterialInterface::GetAll*ParameterInfo`, `FImageUtils::ImportFileAsTexture2D`, `FApp::GetBuildVersion`, `GDynamicRHI`.
+
 ## 11. Counts and spot-checks
 
 | item | VERIFIED | KNOWN | UNSURE | total |
 |---|---|---|---|---|
-| class/struct/enum members | 752 | 339 | 19 | 1110 |
+| class/struct/enum members | 752 | 346 | 19 | 1117 |
 | console variables | 1 | 35 | 3 | 39 |
 | ini lines | 4 | 21 | 2 | 27 |
 
-Types/groups documented: 199. Python API pages downloaded and parsed: 283.
+Types/groups documented: 202. Python API pages downloaded and parsed: 283.
 
 ### 11.1 Spot-checks against the raw downloaded HTML
 

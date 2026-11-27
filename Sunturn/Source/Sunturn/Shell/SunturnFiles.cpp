@@ -3,12 +3,13 @@
 
 #include "CoreMinimal.h"
 #include "Containers/StringConv.h"
-#include "Dom/JsonObject.h"
-#include "Dom/JsonValue.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
-#include "Serialization/JsonReader.h"
-#include "Serialization/JsonSerializer.h"
+
+#include "Core/st_json.h"
+
+#include <cstddef>
+#include <string_view>
 
 namespace SunturnFiles
 {
@@ -19,57 +20,50 @@ namespace SunturnFiles
 		return Dir;
 	}
 
-	bool ReadUtf8File(const FString& FullPath, FString& OutText)
+	FString Utf8ToString(std::string_view Utf8)
 	{
-		OutText = FString();
-		TArray<uint8> Bytes;
-		if (!FFileHelper::LoadFileToArray(Bytes, *FullPath))
+		// Our data files are small; anything larger than 2^31 bytes is not one of them.
+		if (Utf8.empty() || Utf8.size() > static_cast<std::size_t>(0x7FFFFFFF))
 		{
-			return false;
-		}
-		int32 Start = 0;
-		// Skip a UTF-8 byte-order mark (EF BB BF) if an editor added one.
-		if (Bytes.Num() >= 3 && Bytes[0] == 0xEF && Bytes[1] == 0xBB && Bytes[2] == 0xBF)
-		{
-			Start = 3;
-		}
-		const int32 Count = Bytes.Num() - Start;
-		if (Count <= 0)
-		{
-			return true;   // an empty file is still a file
+			return FString();
 		}
 		// FUTF8ToTCHAR converts multi-byte UTF-8 (Turkish letters) to the engine's TCHAR text.
-		const ANSICHAR* Utf8 = reinterpret_cast<const ANSICHAR*>(Bytes.GetData() + Start);
-		FUTF8ToTCHAR Converter(Utf8, Count);
-		OutText = FString(Converter.Length(), Converter.Get());
-		return true;
+		FUTF8ToTCHAR Converter(Utf8.data(), static_cast<int32>(Utf8.size()));
+		return FString(Converter.Length(), Converter.Get());
 	}
 
-	bool LoadJsonObject(const FString& FullPath, TSharedPtr<FJsonObject>& OutObject, FString& OutError)
+	bool LoadJsonFile(const FString& FullPath, st::json::Value& OutRoot, FString& OutError)
 	{
-		OutObject.Reset();
+		OutRoot = st::json::Value();
 		OutError = FString();
 		if (!FPaths::FileExists(FullPath))
 		{
 			OutError = TEXT("missing");
 			return false;
 		}
-		FString Text;
-		if (!ReadUtf8File(FullPath, Text))
+		TArray<uint8> Bytes;
+		if (!FFileHelper::LoadFileToArray(Bytes, *FullPath))
 		{
 			OutError = TEXT("could not be read");
 			return false;
 		}
-		TSharedRef<TJsonReader<TCHAR>> Reader = TJsonReaderFactory<TCHAR>::Create(Text);
-		TSharedPtr<FJsonObject> Parsed;
-		// Two-argument form: present in every engine version we target (newer versions only
-		// add an optional third "flags" argument). A parse error returns false -> fallback.
-		if (!FJsonSerializer::Deserialize(Reader, Parsed) || !Parsed.IsValid())
+		// The core's parser takes the raw UTF-8 bytes (it skips a byte-order mark itself).
+		const std::string_view Text(reinterpret_cast<const char*>(Bytes.GetData()), static_cast<std::size_t>(Bytes.Num()));
+		st::json::ParseError ParseFailure;
+		if (!st::json::parse(Text, OutRoot, ParseFailure))
 		{
-			OutError = TEXT("not valid JSON");
+			OutError = FString::Printf(TEXT("not valid JSON (line %d, column %d: %s)"),
+				static_cast<int32>(ParseFailure.line), static_cast<int32>(ParseFailure.col),
+				*Utf8ToString(ParseFailure.message));
+			OutRoot = st::json::Value();
 			return false;
 		}
-		OutObject = Parsed;
+		if (!OutRoot.is_object())
+		{
+			OutError = TEXT("not valid here (the top level must be a JSON object { ... })");
+			OutRoot = st::json::Value();
+			return false;
+		}
 		return true;
 	}
 
@@ -163,71 +157,100 @@ namespace SunturnFiles
 		return true;
 	}
 
-	float GetNumber(const TSharedPtr<FJsonObject>& Obj, const TCHAR* Field, float Default)
+	const st::json::Value* GetObject(const st::json::Value* Obj, const char* Field)
 	{
-		double Value = 0.0;
-		if (Obj.IsValid() && Obj->TryGetNumberField(Field, Value))
+		if (Obj == nullptr || !Obj->is_object())
 		{
-			return static_cast<float>(Value);
+			return nullptr;
 		}
-		return Default;
+		const st::json::Value* Found = Obj->find(Field);
+		return (Found != nullptr && Found->is_object()) ? Found : nullptr;
 	}
 
-	FString GetString(const TSharedPtr<FJsonObject>& Obj, const TCHAR* Field, const FString& Default)
+	const st::json::Value* GetArray(const st::json::Value* Obj, const char* Field)
 	{
-		FString Value;
-		if (Obj.IsValid() && Obj->TryGetStringField(Field, Value))
+		if (Obj == nullptr || !Obj->is_object())
 		{
-			return Value;
+			return nullptr;
 		}
-		return Default;
+		const st::json::Value* Found = Obj->find(Field);
+		return (Found != nullptr && Found->is_array()) ? Found : nullptr;
 	}
 
-	bool GetBool(const TSharedPtr<FJsonObject>& Obj, const TCHAR* Field, bool Default)
+	float GetNumber(const st::json::Value* Obj, const char* Field, float Default)
 	{
-		bool Value = false;
-		if (Obj.IsValid() && Obj->TryGetBoolField(Field, Value))
+		if (Obj == nullptr || !Obj->is_object())
 		{
-			return Value;
+			return Default;
 		}
-		return Default;
+		const st::json::Value* Found = Obj->find(Field);
+		return (Found != nullptr) ? Found->as_float(Default) : Default;
 	}
 
-	bool GetVec3(const TSharedPtr<FJsonObject>& Obj, const TCHAR* Field, FSunturnVecS& Out)
+	FString GetString(const st::json::Value* Obj, const char* Field, const FString& Default)
 	{
-		const TArray<TSharedPtr<FJsonValue>>* Values = nullptr;
-		if (!Obj.IsValid() || !Obj->TryGetArrayField(Field, Values) || Values == nullptr || Values->Num() < 3)
+		if (Obj == nullptr || !Obj->is_object())
+		{
+			return Default;
+		}
+		const st::json::Value* Found = Obj->find(Field);
+		if (Found == nullptr || !Found->is_string())
+		{
+			return Default;
+		}
+		return Utf8ToString(Found->as_string());
+	}
+
+	bool GetBool(const st::json::Value* Obj, const char* Field, bool Default)
+	{
+		if (Obj == nullptr || !Obj->is_object())
+		{
+			return Default;
+		}
+		const st::json::Value* Found = Obj->find(Field);
+		return (Found != nullptr) ? Found->as_bool(Default) : Default;
+	}
+
+	bool ReadVec3(const st::json::Value& Array, FSunturnVecS& Out)
+	{
+		if (!Array.is_array() || Array.size() < 3)
 		{
 			return false;
 		}
-		double Components[3] = {0.0, 0.0, 0.0};
-		for (int32 Index = 0; Index < 3; ++Index)
+		float Components[3] = {0.0f, 0.0f, 0.0f};
+		for (std::size_t Index = 0; Index < 3; ++Index)
 		{
-			const TSharedPtr<FJsonValue>& Item = (*Values)[Index];
-			if (!Item.IsValid() || !Item->TryGetNumber(Components[Index]))
+			const st::json::Value& Item = Array.at(Index);
+			if (!Item.is_number())
 			{
 				return false;
 			}
+			Components[Index] = Item.as_float(0.0f);
 		}
-		Out = FSunturnVecS(static_cast<float>(Components[0]), static_cast<float>(Components[1]),
-			static_cast<float>(Components[2]));
+		Out = FSunturnVecS(Components[0], Components[1], Components[2]);
 		return true;
 	}
 
-	void GetStringArray(const TSharedPtr<FJsonObject>& Obj, const TCHAR* Field, TArray<FString>& Out)
+	bool GetVec3(const st::json::Value* Obj, const char* Field, FSunturnVecS& Out)
+	{
+		const st::json::Value* Values = GetArray(Obj, Field);
+		return Values != nullptr && ReadVec3(*Values, Out);
+	}
+
+	void GetStringArray(const st::json::Value* Obj, const char* Field, TArray<FString>& Out)
 	{
 		Out.Reset();
-		const TArray<TSharedPtr<FJsonValue>>* Values = nullptr;
-		if (!Obj.IsValid() || !Obj->TryGetArrayField(Field, Values) || Values == nullptr)
+		const st::json::Value* Values = GetArray(Obj, Field);
+		if (Values == nullptr)
 		{
 			return;
 		}
-		for (const TSharedPtr<FJsonValue>& Item : *Values)
+		for (std::size_t Index = 0; Index < Values->size(); ++Index)
 		{
-			FString Text;
-			if (Item.IsValid() && Item->TryGetString(Text))
+			const st::json::Value& Item = Values->at(Index);
+			if (Item.is_string())
 			{
-				Out.Add(Text);
+				Out.Add(Utf8ToString(Item.as_string()));
 			}
 		}
 	}

@@ -46,8 +46,8 @@ public:
 #ifdef STUB_FORMAT_MODE
 	static FString Printf(const TCHAR* Fmt, ...) __attribute__((format(printf, 1, 2)));
 #else
-	template <int32 N, class... Types>
-	static FString Printf(const TCHAR (&Fmt)[N], Types... Args)
+	template <std::size_t N, class... Types>
+	static FString Printf(const TCHAR (&Fmt)[N], [[maybe_unused]] Types... Args)
 	{
 		static_assert((stub_detail::is_vararg_ok_v<Types> && ...),
 			"FString::Printf: argument is not a number/pointer/enum (FString needs *Str)");

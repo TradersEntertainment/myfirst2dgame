@@ -35,6 +35,7 @@ struct FVector2D
 	double X;
 	double Y;
 
+	FVector2D();  // components uninitialised
 	FVector2D(double InX, double InY);
 	static const FVector2D UnitVector;
 	FVector2D operator+(const FVector2D& V) const;
@@ -87,6 +88,7 @@ struct FColor
 	uint8 B;
 	uint8 A;
 
+	FColor();  // channels uninitialised
 	FColor(uint8 InR, uint8 InG, uint8 InB, uint8 InA = 255);
 };
 

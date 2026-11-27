@@ -23,6 +23,9 @@ Sound strategies (config.AUDIO_STRATEGIES):
   soundfactory         AssetImportTask + SoundFactory (classic WAV importer);
                        skipped for .ogg if the factory does not list "ogg"
   assettools_default   AssetImportTask without factory (engine picks importer)
+A sound is found through the path the import task reports (checked with
+does_asset_exist), else in the audio folder listing without a forced rescan;
+only a sound that stays invisible gets an occasional rescan (config).
 
 Every task is "automated" (no dialogs). If that flag cannot be set we refuse to
 import rather than risk a modal dialog.
@@ -35,7 +38,7 @@ import unreal
 
 from . import config
 from .discover import (MESH_CLASS, SOUND_CLASS, classes_summary, describe_mesh,
-                       list_folder, pick_sound, pick_static_mesh)
+                       list_audio_folder, list_folder, pick_sound, pick_static_mesh)
 from .log import LOG
 from .ueutil import asset_exists, enum_value, getp, load, setp, setp_checked, to_str
 
@@ -163,6 +166,13 @@ def post_import_mesh_fixups(object_path):
                 LOG.info("Nanite turned off on %s" % object_path)
     except Exception as exc:
         LOG.warn("Nanite settings of %s not changed: %s" % (object_path, exc))
+    # Save now (not only at the end of the run): if the editor is closed in the
+    # middle of the import, the next run trusts this mesh as it is on disk.
+    # facts: EditorAssetLibrary.save_loaded_asset (VERIFIED)
+    try:
+        unreal.EditorAssetLibrary.save_loaded_asset(mesh, True)
+    except Exception as exc:
+        LOG.warn("save_loaded_asset(%s) failed: %s" % (object_path, exc))
 
 
 _SOUND_FORMATS = {}
@@ -441,6 +451,14 @@ class MeshJob(_Job):
                  (self.label, entry["path"], entry["slots"], entry["bounds_cm"]))
 
 
+def _object_path(path):
+    """"/Game/A/B" -> "/Game/A/B.B" (imported_object_paths may hold either form)."""
+    path = to_str(path)
+    if not path or "." in path.rsplit("/", 1)[-1]:
+        return path
+    return "%s.%s" % (path, path.rsplit("/", 1)[-1])
+
+
 class AudioJob(_Job):
     kind = "audio"
     strategies = config.AUDIO_STRATEGIES
@@ -453,10 +471,12 @@ class AudioJob(_Job):
 
     def prepare(self):
         if self._ext() == "ogg" and _SOUND_FORMATS.get("ogg_failed"):
-            # An earlier .ogg in this run could not be imported by any strategy:
-            # do not spend the timeouts again on every other .ogg.
-            self.attempts.append(("all", "skipped: an earlier .ogg could not be imported by this engine"
-                                         " - ship a .wav twin in SourceAssets"))
+            # Several .ogg files in a row produced nothing AND SoundFactory does not
+            # list .ogg: this engine cannot import the format. Do not spend the
+            # timeouts again on every other .ogg.
+            self.attempts.append(("all", "skipped: %d .ogg files in a row could not be imported and"
+                                         " SoundFactory does not list .ogg - ship a .wav twin in SourceAssets"
+                                  % config.OGG_FAIL_STREAK))
             self.index = len(self.strategies)
             return
         # A changed/forced sound: delete our previous asset so the new import is
@@ -477,16 +497,30 @@ class AudioJob(_Job):
             LOG.warn("make_directory(%s) failed: %s" % (self.dest, exc))
 
     def before_strategy(self):
-        self.before = set(a["object_path"] for a in list_folder(self.dest))
+        self.before = set(a["object_path"] for a in list_audio_folder(self.dest))
 
     def _ext(self):
         return os.path.splitext(self.src.abs_path)[1].lower().lstrip(".")
 
     def _give_up(self):
         _Job._give_up(self)
-        if self._ext() == "ogg" and all(("skipped" in why or "nothing" in why or "no SoundWave" in why)
-                                        for _n, why in self.attempts):
+        if self._ext() != "ogg" or _SOUND_FORMATS.get("ogg_failed"):
+            return
+        # Circuit breaker for an engine that cannot import .ogg at all. One bad
+        # file must not disable the others (the probe's ambience beds are .ogg),
+        # so it trips only when (1) SoundFactory does not list .ogg - the format
+        # itself is the problem - and (2) several .ogg files in a row produced
+        # nothing. Any .ogg success resets the streak (see _finish).
+        nothing = all(("skipped" in why or "nothing" in why or "no SoundWave" in why)
+                      for _n, why in self.attempts)
+        if not nothing or "ogg" in soundfactory_formats():
+            return
+        streak = _SOUND_FORMATS.get("ogg_fail_streak", 0) + 1
+        _SOUND_FORMATS["ogg_fail_streak"] = streak
+        if streak >= config.OGG_FAIL_STREAK:
             _SOUND_FORMATS["ogg_failed"] = True
+            LOG.warn("%d .ogg files in a row produced nothing and SoundFactory does not list .ogg:"
+                     " the remaining .ogg files are skipped - ship .wav twins in SourceAssets" % streak)
 
     def start_soundfactory(self):
         self.sync = True
@@ -504,9 +538,26 @@ class AudioJob(_Job):
         self._keep = [task]
         self.hints = run_task(task)
 
+    def _hinted_wave(self):
+        """The one SoundWave the import task reported, if it exists. No folder listing."""
+        found = []
+        for h in self.hints or []:
+            cand = _object_path(h)
+            if cand and cand not in found and asset_exists(cand):
+                obj = load(cand)
+                if obj is not None and isinstance(obj, unreal.SoundWave):
+                    found.append(cand)
+        return found[0] if len(found) == 1 else None
+
     def poll(self):
-        assets = list_folder(self.dest)
-        path, note = pick_sound(assets, self.before, self.src.id, self.hints)
+        path, note = self._hinted_wave(), ""
+        if not path:
+            # Fallback: list the folder. Normally without a forced rescan (cheap);
+            # only if the sound stays invisible, rescan every Nth poll.
+            n = config.AUDIO_RESCAN_EVERY
+            rescan = self.wait_ticks >= n and self.wait_ticks % n == 0
+            assets = list_audio_folder(self.dest, rescan=rescan)
+            path, note = pick_sound(assets, self.before, self.src.id, self.hints)
         self._track([{"object_path": path}] if path else [])
         if path and self.stable >= config.STABLE_POLLS:
             self._finish(path, note)
@@ -546,6 +597,8 @@ class AudioJob(_Job):
         self.attempts.append((self.strategy, "ok"))
         self.phase = "done"
         self._keep = []
+        if self._ext() == "ogg":
+            _SOUND_FORMATS["ogg_fail_streak"] = 0        # the format works: reset the breaker
         LOG.info("%s: imported as %s" % (self.label, path))
 
 

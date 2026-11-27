@@ -1,0 +1,3 @@
+# Build output of gen_stubs.py (regenerated on every mock_compile.sh run).
+include/
+__pycache__/

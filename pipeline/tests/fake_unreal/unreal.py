@@ -73,6 +73,13 @@ class _Sim(object):
         self.import_calls = []            # (strategy, stem)
         self.saved_dirs = []
         self.deleted = []
+        # added by the 2026-11-27 fix pass ------------------------------------
+        self.is_editor = True             # False = a -game / standalone process (unreal.is_editor())
+        self.scan_calls = []              # every scan_paths_synchronous call: list of paths
+        self.progress_dialogs = 0         # ScopedSlowTask.make_dialog / make_dialog_delayed calls
+        self.no_import_hints = False      # imports leave imported_object_paths empty
+        self.registry_needs_scan = False  # new assets stay unlisted until scan_paths_synchronous
+        self.bad_audio = set()            # sound stems that no importer can decode (nothing created)
 
     # -- helpers used by tests -------------------------------------------
     def tick(self, n=1, dt=1.0 / 60.0):
@@ -88,8 +95,9 @@ class _Sim(object):
                 else:
                     still.append(p)
             self.pending = still
-            for a in self.assets.values():
-                a._visible = True
+            if not self.registry_needs_scan:
+                for a in self.assets.values():
+                    a._visible = True
             self._call_callbacks(dt)
 
     def _call_callbacks(self, dt):
@@ -229,6 +237,10 @@ def unregister_slate_post_tick_callback(handle):    # facts: unreal (module) unr
     _sim.callbacks.pop(handle, None)
 
 
+def is_editor():                                   # facts: unreal (module) is_editor VERIFIED (python-api/module/unreal: "tells if the editor is running or not")
+    return bool(_sim.is_editor)
+
+
 def get_editor_subsystem(type_):                    # facts: unreal (module) get_editor_subsystem VERIFIED
     if type_ is StaticMeshEditorSubsystem:
         return _SMES
@@ -362,10 +374,10 @@ class ScopedSlowTask(object):      # facts: unreal.ScopedSlowTask(work, desc='',
         return False
 
     def make_dialog(self, can_cancel=False, allow_in_pie=False):    # facts: ScopedSlowTask.make_dialog VERIFIED
-        _sim.slow_frames += 0
+        _sim.progress_dialogs += 1    # a visible progress window: the first launch must stay calm
 
     def make_dialog_delayed(self, delay, can_cancel=False, allow_in_pie=False):  # facts: make_dialog_delayed VERIFIED (added)
-        _sim.slow_frames += 0
+        _sim.progress_dialogs += 1    # shows a window whenever one tick is slower than `delay`
 
     def enter_progress_frame(self, work=1.0, desc=""):   # facts: ScopedSlowTask.enter_progress_frame VERIFIED
         self._frames += 1
@@ -479,12 +491,15 @@ class AssetRegistry(_Object):      # facts: unreal.AssetRegistry VERIFIED
 
     def scan_paths_synchronous(self, paths, force_rescan=False, ignore_deny_list_scan_filters=False):
         # facts: AssetRegistry.scan_paths_synchronous VERIFIED
+        _sim.scan_calls.append([str(p) for p in paths])
         for p in paths:
             for obj in _sim.assets_under(p):
                 _sim.assets[obj]._visible = True
 
     def get_assets_by_path(self, package_path, recursive=False, include_only_on_disk_assets=False):
-        # facts: AssetRegistry.get_assets_by_path VERIFIED
+        # facts: AssetRegistry.get_assets_by_path VERIFIED. Simplification: assets created in memory
+        # show up one tick later (or at once after a scan), even though the 5.8 docs say UObjects
+        # are included when include_only_on_disk_assets=False. Stricter than the doc, on purpose.
         base = str(package_path).rstrip("/")
         out = []
         for obj_path, a in sorted(_sim.assets.items()):
@@ -732,11 +747,14 @@ class AssetTools(_Object):         # facts: unreal.AssetTools VERIFIED
                         continue                    # factory cannot import -> nothing created
                 elif ext not in _sim.default_audio_exts:
                     continue
+                if stem in _sim.bad_audio:
+                    continue                        # undecodable file: nothing created
                 fn = (lambda f=filename, d=dest: _create_sound(f, d))
             else:
                 continue
             created = _schedule(strategy, fn)
-            task._values["imported_object_paths"] = [p.split(".")[0] for p in created]
+            if not _sim.no_import_hints:
+                task._values["imported_object_paths"] = [p.split(".")[0] for p in created]
 
     def create_asset(self, asset_name, package_path, asset_class, factory, calling_context="None"):
         # facts: AssetTools.create_asset VERIFIED (overwrite_existing not passed: recent versions only)
