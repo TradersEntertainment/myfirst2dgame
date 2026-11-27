@@ -1,0 +1,47 @@
+{
+ "title": "Text body-height meter",
+ "subtitle": "2 text runs in 1 dumps · fonts /home/user/myfirst2dgame/Sunturn/Content/Sunturn/Data/fonts",
+ "pass": false,
+ "checks": [
+  {
+   "key": "ux.text_body_px_1080",
+   "value": 18.2,
+   "lo": 26,
+   "hi": null,
+   "bar": "U-3",
+   "P": false,
+   "pass": false,
+   "note": "'Kule saati' (ui 20 px) in planted; 1 of 2 runs < 26",
+   "label": "smallest body height at 1080p (px)"
+  },
+  {
+   "key": "ux.text_body_px_800",
+   "value": 12.2,
+   "lo": 9,
+   "hi": null,
+   "bar": "U-3",
+   "P": false,
+   "pass": true,
+   "note": "warn < 12: 0 runs",
+   "label": "smallest body height at 1280x800 (px)"
+  }
+ ],
+ "info": [],
+ "panels": [
+  "body heights at 1080p (px); red = under 26"
+ ],
+ "data": {
+  "small_runs": [
+   {
+    "dump": "planted",
+    "i": 0,
+    "s": "Kule saati",
+    "font": "ui",
+    "size": 20,
+    "body_1080": 18.2,
+    "body_800": 12.2
+   }
+  ],
+  "runs": 2
+ }
+}

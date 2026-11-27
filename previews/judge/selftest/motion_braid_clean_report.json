@@ -1,0 +1,192 @@
+{
+ "title": "Motion meters · clean braid",
+ "subtitle": "judge.synth · 240 samples at 60 Hz · clips walk > walk_b",
+ "pass": false,
+ "checks": [
+  {
+   "key": "motion.foot_drift_loop_mm",
+   "value": 0.0,
+   "lo": null,
+   "hi": 5,
+   "bar": "M-1",
+   "P": false,
+   "pass": true,
+   "note": "l foot, walk at 0.00 s; 2 contacts",
+   "label": "worst loop contact drift (mm)"
+  },
+  {
+   "key": "motion.foot_drift_trans_mm",
+   "value": 150.0,
+   "lo": null,
+   "hi": 15,
+   "bar": "M-1",
+   "P": false,
+   "pass": false,
+   "note": "r foot, walk at 0.52 s; 2 contacts",
+   "label": "worst transition contact (mm)"
+  },
+  {
+   "key": "motion.pop_body_mm",
+   "value": 397.8,
+   "lo": null,
+   "hi": 15,
+   "bar": "M-2",
+   "P": false,
+   "pass": false,
+   "note": "foot_l into idle at 1.00 s (1 changes)",
+   "label": "worst pop at a clip change, body (mm)"
+  },
+  {
+   "key": "motion.pop_tip_mm",
+   "value": 155.1,
+   "lo": null,
+   "hi": 40,
+   "bar": "M-2",
+   "P": false,
+   "pass": false,
+   "note": "braid_04 into idle at 1.00 s (1 changes)",
+   "label": "worst pop at a clip change, tips (mm)"
+  },
+  {
+   "key": "motion.pelvis_bob_walk_m",
+   "value": 0.04,
+   "lo": 0.03,
+   "hi": 0.05,
+   "bar": "M-4",
+   "P": true,
+   "pass": true,
+   "note": "head lag 0 ms",
+   "label": "pelvis bob in walk (m)"
+  },
+  {
+   "key": "motion.twin_corr",
+   "value": -0.58365,
+   "lo": null,
+   "hi": 0.5,
+   "bar": "M-6",
+   "P": true,
+   "pass": true,
+   "note": "",
+   "label": "left/right ball height corr in walk"
+  },
+  {
+   "key": "motion.penetrations",
+   "value": 0,
+   "lo": null,
+   "hi": 0,
+   "bar": "M-5",
+   "P": false,
+   "pass": true,
+   "note": "none",
+   "label": "chain tips inside the body (frames x tips)"
+  },
+  {
+   "key": "motion.spring_freq_err",
+   "value": 0.05177,
+   "lo": null,
+   "hi": 0.15,
+   "bar": "M-5",
+   "P": false,
+   "pass": true,
+   "note": "0.853 Hz vs design 0.900",
+   "label": "braid frequency error"
+  },
+  {
+   "key": "motion.settle_half_swings",
+   "value": 3,
+   "lo": null,
+   "hi": 3,
+   "bar": "M-5",
+   "P": false,
+   "pass": true,
+   "note": "first swing 30.0 deg",
+   "label": "braid half swings to settle"
+  },
+  {
+   "key": "motion.residual_deg",
+   "value": 3.04564,
+   "lo": null,
+   "hi": 2.0,
+   "bar": "M-5",
+   "P": false,
+   "pass": false,
+   "note": "",
+   "label": "braid residual 1 s after stop (deg)"
+  }
+ ],
+ "info": [],
+ "panels": [
+  "contact sheet, 12 frames",
+  "silhouettes at 194 px (game size), 8 frames",
+  "silhouettes at 40 px",
+  "spacing chart, world view at 30 Hz (dots grow with time; bars = step per frame)",
+  "timing bar: clip changes and events"
+ ],
+ "data": {
+  "contacts": [
+   {
+    "foot": "l",
+    "t0": 0.0,
+    "t1": 0.58333,
+    "clip": "walk",
+    "drift_mm": 0.0,
+    "transition": false
+   },
+   {
+    "foot": "l",
+    "t0": 1.01667,
+    "t1": 3.98333,
+    "clip": "idle",
+    "drift_mm": 0.0,
+    "transition": true
+   },
+   {
+    "foot": "r",
+    "t0": 0.0,
+    "t1": 0.08333,
+    "clip": "walk",
+    "drift_mm": 0.0,
+    "transition": false
+   },
+   {
+    "foot": "r",
+    "t0": 0.51667,
+    "t1": 3.98333,
+    "clip": "walk",
+    "drift_mm": 150.0,
+    "transition": true
+   }
+  ],
+  "pops": [
+   {
+    "t": 1.0,
+    "to": "idle",
+    "group": "body",
+    "joint": "foot_l",
+    "excess_mm": 397.8,
+    "key": "motion.pop_body_mm"
+   },
+   {
+    "t": 1.0,
+    "to": "idle",
+    "group": "tips",
+    "joint": "braid_04",
+    "excess_mm": 155.1,
+    "key": "motion.pop_tip_mm"
+   }
+  ],
+  "penetrations": {
+   "braid": 0
+  },
+  "springs": {
+   "braid": {
+    "freq_hz": 0.85341,
+    "first_swing_deg": 29.97528,
+    "half_swings_to_settle": 3,
+    "residual_deg_after_1s": 3.04564,
+    "freq_err": 0.05177
+   }
+  },
+  "fps": 60.0
+ }
+}

@@ -1,0 +1,36 @@
+{
+ "title": "Flash meter · planted: 5 Hz strobe",
+ "subtitle": "120 frames at dt 0.0167 s · synthetic strobe 5.0 Hz",
+ "pass": false,
+ "checks": [
+  {
+   "key": "fx.flashes_per_s",
+   "value": 5,
+   "lo": null,
+   "hi": 3,
+   "bar": "FX-8",
+   "P": false,
+   "pass": false,
+   "note": "9 flashes in 2.00 s",
+   "label": "worst flashes in any 1 s"
+  }
+ ],
+ "info": [],
+ "panels": [
+  "frame luminance; red = a flash (pair of opposing >= 25 %-area transitions)"
+ ],
+ "data": {
+  "flash_times": [
+   0.2,
+   0.4,
+   0.6,
+   0.8,
+   1.0,
+   1.2,
+   1.4,
+   1.6,
+   1.8
+  ],
+  "worst_per_s": 5
+ }
+}

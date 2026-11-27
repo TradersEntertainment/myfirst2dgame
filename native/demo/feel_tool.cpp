@@ -424,14 +424,19 @@ int cmd_dump_route(const std::string& data) {
     return 0;
 }
 
-// A running jump on the flat floor of zone 2 with each preset: the feet every step.
+// A running jump on the flat floor of zone 2 with each jump-length choice (keys 3 / 4 / 5, run-up 1),
+// and a running tap (choice 1 + 4, released after 2 steps: A1.4's minimum): the feet every step.
 int cmd_dump_arcs(const std::string& data) {
     const std::string text = feel_text(data);
     std::string s = "{\"arcs\": [";
-    for (std::int32_t k = 1; k <= 3; ++k) {
+    const std::int32_t keys[4] = {3, 4, 5, 0};
+    for (std::int32_t a = 0; a < 4; ++a) {
+        const std::int32_t key = keys[a];
+        const bool tap = key == 0;
+        const std::string choices = tap ? std::string("1+4") : "1+" + st::fmt_int(key);
         st::Feel feel = st::feel_defaults();
         st::FeelReport rep;
-        st::parse_feel(text, st::fmt_int(k), feel, rep);
+        st::parse_feel(text, choices, feel, rep);
         stdemo::Strip strip = stdemo::default_strip();
         strip.start = st::Vec2{55.0f, -0.46f};
         stdemo::FeelLab lab;
@@ -453,13 +458,15 @@ int cmd_dump_arcs(const std::string& data) {
         pts.push_back({1.0f, lab.body().pos.x - x0, lab.body().pos.y - y0});   // the press step is step 1
         std::int32_t n = 1;
         while (lab.body().phase != st::BodyPhase::Grounded && n < 400) {
+            j.jump_held = !tap || n < 2;
             lab.step(j);
             ++n;
             pts.push_back({static_cast<float>(n), lab.body().pos.x - x0, lab.body().pos.y - y0});
         }
-        s += std::string(k > 1 ? ", " : "") + "{\"preset\": " + st::fmt_int(k) + ", \"run_accel_time\": " +
-             num(static_cast<double>(feel.body.run_accel_time)) + ", \"apex_steps\": " + st::fmt_int(feel.body.jump_apex_steps) +
-             ", \"points\": " + trace_json(pts) + "}";
+        s += std::string(a > 0 ? ", " : "") + "{\"key\": " + st::fmt_int(key) + ", \"choices\": \"" + choices + "\", \"tap\": " +
+             (tap ? "true" : "false") + ", \"run_accel_time\": " + num(static_cast<double>(feel.body.run_accel_time)) +
+             ", \"apex_steps\": " + st::fmt_int(feel.body.jump_apex_steps) + ", \"fall_gravity\": " +
+             num(static_cast<double>(feel.body.fall_gravity)) + ", \"points\": " + trace_json(pts) + "}";
     }
     s += "]}\n";
     out(s);

@@ -1,0 +1,242 @@
+{
+ "title": "Binding lint",
+ "subtitle": "/tmp/score_56avx395/st_ui_old.cpp · 7 actions parsed",
+ "pass": false,
+ "checks": [
+  {
+   "key": "ux.binding_conflicts",
+   "value": 2,
+   "lo": null,
+   "hi": 0,
+   "bar": "U-4",
+   "P": false,
+   "pass": false,
+   "note": "play pad FaceButton:X: Interact/Strike; play kb Key:J: Journal/Strike",
+   "label": "one input, two verbs, one context"
+  }
+ ],
+ "info": [
+  "CONFLICT  play      pad FaceButton:X     Interact + Strike",
+  "CONFLICT  play      kb  Key:J            Journal + Strike   (if Strike to Key:J, as ACTION 2.2 signs)",
+  "DRIFT     Strike    kb  glyph MouseLeft, ACTION 2.2 says Key:J",
+  "DRIFT     Journal   kb  glyph Key:J, ACTION 2.2 says Key:N",
+  "UNBOUND   Astrolabe in astrolabe",
+  "UNBOUND   Astrolabe in play",
+  "UNBOUND   Back in astrolabe",
+  "UNBOUND   Back in menu",
+  "UNBOUND   Back in notebook",
+  "UNBOUND   Cap in play",
+  "UNBOUND   ChooseLight in astrolabe",
+  "UNBOUND   Down in menu",
+  "UNBOUND   Hands in play",
+  "UNBOUND   Hurry in play",
+  "UNBOUND   TurnSky in astrolabe",
+  "UNBOUND   Up in menu",
+  "shared across contexts (allowed): pad FaceButton:X: Interact, Strike"
+ ],
+ "panels": [],
+ "data": {
+  "table": {
+   "Move": {
+    "pad": [
+     "Stick:h"
+    ],
+    "kb": [
+     "Key:A",
+     "Key:D"
+    ],
+    "pad_glyph": "Stick",
+    "kb_glyph": "KeyPair:A"
+   },
+   "Jump": {
+    "pad": [
+     "FaceButton:A"
+    ],
+    "kb": [
+     "SpaceBar"
+    ],
+    "pad_glyph": "FaceButton:A",
+    "kb_glyph": "SpaceBar"
+   },
+   "Strike": {
+    "pad": [
+     "FaceButton:X"
+    ],
+    "kb": [
+     "MouseLeft"
+    ],
+    "pad_glyph": "FaceButton:X",
+    "kb_glyph": "MouseLeft"
+   },
+   "Interact": {
+    "pad": [
+     "FaceButton:X"
+    ],
+    "kb": [
+     "Key:E"
+    ],
+    "pad_glyph": "FaceButton:X",
+    "kb_glyph": "Key:E"
+   },
+   "Companion": {
+    "pad": [
+     "FaceButton:Y"
+    ],
+    "kb": [
+     "Key:Q"
+    ],
+    "pad_glyph": "FaceButton:Y",
+    "kb_glyph": "Key:Q"
+   },
+   "Journal": {
+    "pad": [
+     "View"
+    ],
+    "kb": [
+     "Key:J"
+    ],
+    "pad_glyph": "View",
+    "kb_glyph": "Key:J"
+   },
+   "Pause": {
+    "pad": [
+     "Menu"
+    ],
+    "kb": [
+     "WideKey:Esc"
+    ],
+    "pad_glyph": "Menu",
+    "kb_glyph": "WideKey:Esc"
+   }
+  },
+  "contexts": {
+   "play": [
+    "Move",
+    "Jump",
+    "Strike",
+    "Hands",
+    "Cap",
+    "Companion",
+    "Astrolabe",
+    "Hurry",
+    "Journal",
+    "Pause",
+    "Interact"
+   ],
+   "astrolabe": [
+    "Astrolabe",
+    "TurnSky",
+    "ChooseLight",
+    "Pause",
+    "Back"
+   ],
+   "menu": [
+    "Up",
+    "Down",
+    "Interact",
+    "Back"
+   ],
+   "notebook": [
+    "Interact",
+    "Back",
+    "Journal"
+   ]
+  },
+  "conflicts": [
+   {
+    "context": "play",
+    "device": "pad",
+    "input": "FaceButton:X",
+    "actions": [
+     "Interact",
+     "Strike"
+    ]
+   },
+   {
+    "context": "play",
+    "device": "kb",
+    "input": "Key:J",
+    "actions": [
+     "Journal",
+     "Strike"
+    ],
+    "if_moved": "Strike to Key:J"
+   }
+  ],
+  "unbound": [
+   {
+    "action": "Astrolabe",
+    "context": "astrolabe"
+   },
+   {
+    "action": "Astrolabe",
+    "context": "play"
+   },
+   {
+    "action": "Back",
+    "context": "astrolabe"
+   },
+   {
+    "action": "Back",
+    "context": "menu"
+   },
+   {
+    "action": "Back",
+    "context": "notebook"
+   },
+   {
+    "action": "Cap",
+    "context": "play"
+   },
+   {
+    "action": "ChooseLight",
+    "context": "astrolabe"
+   },
+   {
+    "action": "Down",
+    "context": "menu"
+   },
+   {
+    "action": "Hands",
+    "context": "play"
+   },
+   {
+    "action": "Hurry",
+    "context": "play"
+   },
+   {
+    "action": "TurnSky",
+    "context": "astrolabe"
+   },
+   {
+    "action": "Up",
+    "context": "menu"
+   }
+  ],
+  "drift": [
+   {
+    "action": "Strike",
+    "device": "kb",
+    "glyph": "MouseLeft",
+    "ACTION_2_2": "Key:J"
+   },
+   {
+    "action": "Journal",
+    "device": "kb",
+    "glyph": "Key:J",
+    "ACTION_2_2": "Key:N"
+   }
+  ],
+  "wrong_hand": [],
+  "shared": [
+   {
+    "device": "pad",
+    "input": "FaceButton:X",
+    "actions": [
+     "Interact",
+     "Strike"
+    ]
+   }
+  ]
+ }
+}

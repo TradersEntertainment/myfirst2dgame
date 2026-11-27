@@ -4,13 +4,13 @@ and the real traces that native/demo/feel_tool writes (no number is typed here):
 
   strip.png     zone 1 with its blocks and its collision (floors, walls, ceilings; safe ground; the
                 void box), the measures of the brief, and the whole strip below it
-  arcs.png      the running jump of the three blind presets (keys 1-3), feet every step
+  arcs.png      the running jump of each jump-length choice (keys 3 / 4 / 5) and a running tap, feet every step
   landings.png  the landing classes on the strip's real drops (a jump on flat floor, the 1.6 m and
                 2.2 m drops walked and run): the feet every step and the class the body chose
   route.png     the scripted play-through's route (feel_playthrough_A.txt), coloured by section
-  boxes.png     the body box (ACTION A1.1: 0.45 x 1.70 m, not a capsule) swept along the critical moments
-                of the play-through: the 0.6 m wall mantle, the 1.2 m ledge lip, the head bump under F,
-                the gap's edges (the brief's "capsules" diagram: the body is a box)
+
+The brief's "capsules" diagram belongs to phase B (the director's decision 8, 2026-11-27): for phase A
+the set is these four.
 
   python draw_feel.py --tool native/demo/build/gcc20/feel_tool --data Sunturn/Content/Sunturn/Data \
                       --out previews/feel_lab
@@ -186,9 +186,10 @@ def picture_arcs(tool, data, out):
     arcs = tool_json(tool, ["dump-arcs", "--data", data])["arcs"]
     img = Image.new("RGB", (1600, 800), BG)
     d = ImageDraw.Draw(img)
-    d.text((30, 18), "The running jump of the three blind presets (keys 1-3), feet every 1/120 s step", fill=INK, font=F26)
-    d.text((30, 54), "from feel_tool dump-arcs: a run-up to 3.6 m/s on flat floor, jump held; x from the take-off, y above the floor. "
-           "A dot every step, a ring every 10.", fill=FAINT, font=F14)
+    d.text((30, 18), "The running jump of each jump-length choice (keys 3 / 4 / 5) and a running tap, feet every 1/120 s step",
+           fill=INK, font=F26)
+    d.text((30, 54), "from feel_tool dump-arcs: a run-up to 3.6 m/s on flat floor (run-up choice 1), jump held (the tap: released after "
+           "2 steps); x from the take-off, y above the floor. A dot every step, a ring every 10.", fill=FAINT, font=F14)
     v = View(-0.2, 3.2, -0.1, 1.15, 70, 110, 1460, 560)
     for x10 in range(0, 33, 5):
         x = x10 / 10.0
@@ -201,11 +202,15 @@ def picture_arcs(tool, data, out):
         d.line([p, v.p(3.2, y)], fill=(232, 230, 224))
         d.text((p[0] - 40, p[1] - 8), "%.1f m" % y, fill=FAINT, font=F12)
     d.line([v.p(-0.2, 0), v.p(3.2, 0)], fill=INK, width=2)
-    colors = {1: (40, 110, 200), 2: (200, 80, 50), 3: (40, 150, 90)}
+    p35 = v.p(-0.2, 0.35)
+    d.line([p35, v.p(3.2, 0.35)], fill=(200, 196, 186), width=1)
+    d.text((p35[0] + 4, p35[1] - 16), "0.35 m (A1.4 minimum)", fill=FAINT, font=F12)
+    colors = {3: (200, 80, 50), 4: (40, 110, 200), 5: (40, 150, 90), 0: (120, 116, 108)}
+    lengths = {3: "2.25 m", 4: "2.5 m", 5: "2.8 m"}
     rows = []
-    for a in arcs:
+    for i, a in enumerate(arcs):
         pts = a["points"]
-        col = colors[a["preset"]]
+        col = colors[a["key"]]
         d.line([v.p(p[1], p[2]) for p in pts], fill=col, width=2)
         for p in pts:
             q = v.p(p[1], p[2])
@@ -214,11 +219,11 @@ def picture_arcs(tool, data, out):
         top = max(pts, key=lambda p: p[2])
         land = pts[-1]
         q = v.p(top[1], top[2])
-        d.text((q[0] - 30, q[1] - 22 - 18 * (a["preset"] - 1)), "%d: apex %.3f m at step %d" % (a["preset"], top[2], int(top[0])),
-               fill=col, font=F14)
-        rows.append((col, "preset %d: run-up %.2f s, apex step target %d -> apex %.3f m at step %d, length %.2f m, %d steps in the air"
-                     % (a["preset"], a["run_accel_time"], a["apex_steps"], top[2], int(top[0]), land[1], int(land[0]))))
-    legend(d, 90, 700, rows)
+        name = ("tap (%s)" % a["choices"]) if a["tap"] else ("key %d (%s)" % (a["key"], lengths[a["key"]]))
+        d.text((q[0] - 40, q[1] - 22 - 18 * i), "%s: apex %.3f m at step %d" % (name, top[2], int(top[0])), fill=col, font=F14)
+        rows.append((col, "%s: choices %s, apex step target %d, fall gravity %.2f -> apex %.3f m at step %d, length %.2f m, %d steps in the air"
+                     % (name, a["choices"], a["apex_steps"], a["fall_gravity"], top[2], int(top[0]), land[1], int(land[0]))))
+    legend(d, 90, 690, rows)
     img.save(os.path.join(out, "arcs.png"))
 
 
@@ -319,7 +324,7 @@ def picture_route(tool, data, out):
     draw_route(d, v, strip, pts, palette, 29.0, 53.0)
     top2 = v.bottom + 60
     v2 = View(52.0, 72.0, -1.0, 2.0, 40, top2, 1720, 250)
-    d.text((40, top2 - 24), "zone 2's floor (sections 13 - 16: the coyote landing, the buffered jump, the three presets' jumps)", fill=INK, font=F16)
+    d.text((40, top2 - 24), "zone 2's floor (sections 13 - 16: the coyote landing, the buffered jump, the running tap, the blind choices' jumps)", fill=INK, font=F16)
     draw_route(d, v2, strip, pts, palette, 52.0, 72.0)
     names = [m[0] for m in route["marks"]]
     ytop = v2.bottom + 30
@@ -333,62 +338,6 @@ def picture_route(tool, data, out):
 PHASE_COLOR = [(40, 130, 200), (60, 60, 60), (200, 120, 20), (220, 150, 30), (120, 120, 120)]
 
 
-def picture_boxes(tool, data, out):
-    strip = tool_json(tool, ["dump-strip"])
-    route = tool_json(tool, ["dump-route", "--data", data])
-    pts = route["route"]
-    section = {m[0]: i + 1 for i, m in enumerate(route["marks"])}
-    hw, hh = 0.225, 1.70
-    panels = [
-        ("the 0.6 m wall: a standing jump, then the mantle (section 3)", ["sec3_wall_steps"], 32.4, 35.0, -0.3, 2.9),
-        ("the 1.2 m ledge lip: a running jump from the terrace, then the mantle (section 4)", ["sec4_ledge_mantle"], 35.9, 38.7, 0.2, 3.9),
-        ("under F: the head bump, the ceiling grace, the corner correction (section 6)", ["sec6_ceiling"], 39.6, 42.8, -0.7, 2.7),
-        ("the gap's edges: the walk-off from P (section 5) and the running jump across (section 8)", ["sec5_gap_fall", "sec8_gap_jump"], 37.6, 41.9, -0.7, 4.0),
-    ]
-    img = Image.new("RGB", (1800, 1560), BG)
-    d = ImageDraw.Draw(img, "RGBA")
-    d.text((30, 18), "The body box along the play-through's critical moments (ACTION A1.1: a 0.45 x 1.70 m box)", fill=INK, font=F26)
-    d.text((30, 54), "from feel_tool dump-route (her feet every frame of 2 steps); a box every 3rd frame and at every change "
-           "of phase, coloured by phase; the collision as in strip.png (green safe floor, blue floor / ceiling, red wall)",
-           fill=FAINT, font=F14)
-    for i, (col, text) in enumerate([(PHASE_COLOR[0], "grounded"), (PHASE_COLOR[1], "airborne"), (PHASE_COLOR[2], "mantle"),
-                                     (PHASE_COLOR[3], "roll")]):
-        d.line([(30 + 170 * i, 90), (58 + 170 * i, 90)], fill=col, width=4)
-        d.text((66 + 170 * i, 82), text, fill=INK, font=F14)
-    cols, w, h = 2, 860, 640
-    for n, (title, marks, x0, x1, y0, y1) in enumerate(panels):
-        left = 30 + (n % cols) * (w + 30)
-        top = 120 + (n // cols) * (h + 60)
-        v = View(x0, x1, y0, y1, left, top + 26, w, h - 30)
-        d.text((left, top), title, fill=INK, font=F16)
-        draw_blocks(d, v, strip, dressing=False)
-        draw_collision(d, v, strip, width=3)
-        secs = {section[m] for m in marks if m in section}
-        sel = [p for p in pts if p[4] in secs and x0 - 0.3 <= p[1] <= x1 + 0.3]
-        for i in range(1, len(sel)):
-            a, b = sel[i - 1], sel[i]
-            if abs(b[1] - a[1]) > 1.0:
-                continue
-            d.line([v.p(a[1], a[2]), v.p(b[1], b[2])], fill=INK, width=2)
-        last_phase = None
-        for i, p in enumerate(sel):
-            if i % 3 != 0 and p[3] == last_phase:
-                continue
-            last_phase = p[3]
-            col = PHASE_COLOR[p[3] % len(PHASE_COLOR)]
-            if p[1] - hw < x0 or p[1] + hw > x1:
-                continue   # only boxes wholly inside this panel
-            q0, q1 = v.p(p[1] - hw, p[2] + hh), v.p(p[1] + hw, p[2])
-            d.rectangle([q0, q1], outline=col + (150,), width=1)
-        # the scale: one metre
-        sx, sy = v.p(x0 + 0.1, y0 + 0.1)
-        ex, _ = v.p(x0 + 1.1, y0 + 0.1)
-        d.line([(sx, sy), (ex, sy)], fill=INK, width=2)
-        d.text((sx, sy - 18), "1 m", fill=INK, font=F12)
-    img = img.crop((0, 0, 1800, 120 + 2 * (h + 60)))
-    img.save(os.path.join(out, "boxes.png"))
-
-
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--tool", required=True)
@@ -400,8 +349,7 @@ def main():
     picture_arcs(a.tool, a.data, a.out)
     picture_landings(a.tool, a.data, a.out)
     picture_route(a.tool, a.data, a.out)
-    picture_boxes(a.tool, a.data, a.out)
-    print("wrote strip.png arcs.png landings.png route.png boxes.png in " + a.out)
+    print("wrote strip.png arcs.png landings.png route.png in " + a.out)
 
 
 if __name__ == "__main__":

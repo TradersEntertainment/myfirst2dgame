@@ -1,0 +1,26 @@
+{
+ "title": "Repeat detector · clean: 90 s fresh bed",
+ "subtitle": "90.0 s; similarity of 0.25 s spectral frames at lags 5-120 s",
+ "pass": true,
+ "checks": [
+  {
+   "key": "audio.repeat_corr",
+   "value": 0.17775,
+   "lo": null,
+   "hi": 0.6,
+   "bar": "S-4",
+   "P": true,
+   "pass": true,
+   "note": "at lag 84.00 s",
+   "label": "strongest repeat below 120 s"
+  }
+ ],
+ "info": [],
+ "panels": [
+  ""
+ ],
+ "data": {
+  "peak_lag_s": 84.0,
+  "peak_sim": 0.17775
+ }
+}

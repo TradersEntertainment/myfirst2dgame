@@ -1,0 +1,31 @@
+{
+ "title": "Contrast meter · planted 3:1",
+ "subtitle": "1 text runs over the picture",
+ "pass": false,
+ "checks": [
+  {
+   "key": "ux.contrast",
+   "value": 3.0,
+   "lo": 4.5,
+   "hi": null,
+   "bar": "U-3",
+   "P": false,
+   "pass": false,
+   "note": "'Kule saati'; 1 of 1 runs < 4.5",
+   "label": "worst text contrast (p10, WCAG)"
+  }
+ ],
+ "info": [],
+ "panels": [
+  "the picture with the UI's non-text layers (text removed)"
+ ],
+ "data": {
+  "runs": [
+   {
+    "i": 0,
+    "s": "Kule saati",
+    "ratio_p10": 3.0
+   }
+  ]
+ }
+}

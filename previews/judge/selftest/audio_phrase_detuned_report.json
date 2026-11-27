@@ -1,0 +1,65 @@
+{
+ "title": "Phrase verifier · planted: note 4 +20 cents",
+ "subtitle": "7 notes in the score, 7 heard",
+ "pass": false,
+ "checks": [
+  {
+   "key": "audio.phrase_cents",
+   "value": 20.00038,
+   "lo": null,
+   "hi": 5,
+   "bar": "S-5",
+   "P": false,
+   "pass": false,
+   "note": "7 of 7 notes found",
+   "label": "worst interval error (cents)"
+  }
+ ],
+ "info": [],
+ "panels": [
+  "blue = score (transposed to the take), yellow = heard; cents per note: [0.0, -0.0, 0.0, 20.0, 0.0, -0.0, 0.0]"
+ ],
+ "data": {
+  "onsets": [
+   0.18,
+   0.68,
+   1.18,
+   1.68,
+   2.18,
+   2.68,
+   3.18
+  ],
+  "heard_midi": [
+   67.0,
+   69.99999,
+   71.99999,
+   74.2,
+   71.99999,
+   69.99999,
+   67.0
+  ],
+  "score_midi": [
+   67.0,
+   70.0,
+   72.0,
+   74.0,
+   72.0,
+   70.0,
+   67.0
+  ],
+  "n_heard": 7,
+  "n_score": 7,
+  "cents": [
+   0.0,
+   -0.0,
+   0.0,
+   20.0,
+   0.0,
+   -0.0,
+   0.0
+  ],
+  "worst_cents": 20.00038,
+  "transpose_semitones": -1e-05,
+  "count_ok": true
+ }
+}
