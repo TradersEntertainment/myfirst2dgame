@@ -85,6 +85,10 @@ void Playthrough::frame(const stdemo::LabInput& in, std::int32_t preset) {
     const std::uint32_t before = lab_.steps();
     lab_.update(frame_dt, in, keys);
     report_events();
+    if (tracking_ && y() > track_top_) {
+        track_top_ = y();
+        track_top_step_ = lab_.steps() - track_s0_;
+    }
     // the route (one point per body step is not visible from here: one per frame, with its last step)
     if (lab_.steps() != before) {
         RoutePoint p;
@@ -95,6 +99,14 @@ void Playthrough::frame(const stdemo::LabInput& in, std::int32_t preset) {
         p.section = section_;
         route_.push_back(p);
     }
+}
+
+void Playthrough::track() {
+    tracking_ = true;
+    track_ground_ = y();
+    track_top_ = y();
+    track_s0_ = lab_.steps();
+    track_top_step_ = 0;
 }
 
 void Playthrough::idle(float seconds) {
@@ -213,22 +225,15 @@ std::int32_t Playthrough::play() {
     heading("2. jumps on the floor: a tap, a standing jump, the standstill assist, held down (A1.4, A1.6)", "sec2_jumps");
     {
         go_to(31.0f, true);
-        float top = y();
-        const float ground = y();
+        track();
         jump(1.0f / 60.0f, 0.0f);   // a tap: released after 2 steps; the cut acts from step 6 (A1.4)
-        while (!grounded()) {
-            top = st::max_of(top, y());
-            frame(stdemo::LabInput());
-        }
-        line("  tap: apex " + fixed(static_cast<double>(top - ground), 3) + " m (A1.4: minimum 0.35 +- 0.02)");
+        wait_grounded(2.0f);
+        line("  tap: apex " + fixed(static_cast<double>(track_top_ - track_ground_), 3) + " m (A1.4: minimum 0.35 +- 0.02)");
         stop_and_settle();
-        top = y();
+        track();
         jump(0.6f, 0.0f);
-        while (!grounded()) {
-            top = st::max_of(top, y());
-            frame(stdemo::LabInput());
-        }
-        line("  standing jump held: apex " + fixed(static_cast<double>(top - ground), 3) + " m (2.3: 0.50 +- 0.01)");
+        wait_grounded(2.0f);
+        line("  standing jump held: apex " + fixed(static_cast<double>(track_top_ - track_ground_), 3) + " m (2.3: 0.50 +- 0.01)");
         stop_and_settle();
         go_to(30.6f, true);
         stdemo::LabInput in = move_in(1.0f);
@@ -375,7 +380,7 @@ std::int32_t Playthrough::play() {
     }
 
     // ---------------------------------------------------------------------------------------------
-    heading("10. the step block S (a standing jump mantles 0.6 m) and H: a mantle cancelled by a jump", "sec10_mantle_cancel");
+    heading("10. the step block S: a standing jump mantles 0.6 m; the mantle cancelled by a jump from step 24", "sec10_mantle_cancel");
     {
         go_to(44.70f, true);
         stdemo::LabInput in = move_in(1.0f);
@@ -383,19 +388,10 @@ std::int32_t Playthrough::play() {
         in.jump_held = true;
         frame(in);
         in.jump_pressed = false;
-        for (std::int32_t i = 0; i < 90 && !grounded(); ++i) {
+        for (std::int32_t i = 0; i < 30 && lab_.body().phase != st::BodyPhase::Mantle; ++i) {
             frame(in);
         }
-        stop_and_settle();
-        line("  on S: feet x " + fixed(static_cast<double>(x()), 2) + " y " + fixed(static_cast<double>(y()), 2));
-        go_to(45.15f, true);
-        run_until(45.55f, 1.0f);
-        jump(0.4f, 1.0f);
-        std::int32_t i = 0;
-        for (; i < 60 && lab_.body().phase != st::BodyPhase::Mantle; ++i) {
-            frame(move_in(1.0f));
-        }
-        while (lab_.body().phase == st::BodyPhase::Mantle && lab_.body().phase_steps < 25) {
+        while (lab_.body().phase == st::BodyPhase::Mantle && lab_.body().phase_steps < 24) {
             frame(move_in(1.0f));
         }
         if (lab_.body().phase == st::BodyPhase::Mantle) {
@@ -403,20 +399,24 @@ std::int32_t Playthrough::play() {
         }
         wait_grounded(2.0f);
         stop_and_settle();
-        line("  stands at x " + fixed(static_cast<double>(x()), 2) + " y " + fixed(static_cast<double>(y()), 2));
+        line("  stands at x " + fixed(static_cast<double>(x()), 2) + " y " + fixed(static_cast<double>(y()), 2) + " (S is x 45.0 - 46.2 at y 0.14)");
     }
 
     // ---------------------------------------------------------------------------------------------
-    heading("11. the 1.6 m drop from H at walking speed: a hard landing (no roll without speed)", "sec11_drop_hard");
+    heading("11. block H: a running jump from S mantles 1.0 m; the 1.6 m drop at walking speed is hard (no roll)", "sec11_drop_hard");
     {
-        if (y() > 1.0f) {
-            for (std::int32_t i = 0; i < 240 && !(grounded() && y() < -0.4f); ++i) {
-                frame(move_in(1.0f, true));
-            }
-            stop_and_settle();
-        } else {
-            line("  (the cancelled mantle's jump already carried her down: the drop was taken above)");
+        go_to(45.15f, true);
+        run_until(45.55f, 1.0f);
+        jump(0.4f, 1.0f);
+        for (std::int32_t i = 0; i < 90 && !grounded(); ++i) {
+            frame(move_in(1.0f));
         }
+        stop_and_settle();
+        line("  on H: feet x " + fixed(static_cast<double>(x()), 2) + " y " + fixed(static_cast<double>(y()), 2));
+        for (std::int32_t i = 0; i < 240 && !(grounded() && y() < -0.4f); ++i) {
+            frame(move_in(1.0f, true));
+        }
+        stop_and_settle();
         line("  feet x " + fixed(static_cast<double>(x()), 2) + " y " + fixed(static_cast<double>(y()), 2));
     }
 
@@ -425,8 +425,6 @@ std::int32_t Playthrough::play() {
     {
         go_to(49.2f, true);
         idle(0.2f);
-        const float fx = lab_.body().foothold.x;
-        const std::uint32_t s0 = lab_.steps();
         std::uint32_t cut_at = 0;
         std::uint32_t back_at = 0;
         for (std::int32_t i = 0; i < 240; ++i) {
@@ -437,10 +435,10 @@ std::int32_t Playthrough::play() {
             }
             if (back_at != 0) break;
         }
-        (void)s0;
         stop_and_settle();
-        line("  foothold x " + fixed(static_cast<double>(fx), 2) + "; cut back in " + st::fmt_int(static_cast<std::int64_t>(back_at - cut_at)) +
-             " steps (A14.2: <= 60); stands at x " + fixed(static_cast<double>(x()), 2));
+        line("  cut back in " + st::fmt_int(static_cast<std::int64_t>(back_at - cut_at)) +
+             " steps (A14.2: <= 60) to the last safe foothold: stands at x " + fixed(static_cast<double>(x()), 2) + " y " +
+             fixed(static_cast<double>(y()), 2));
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -491,23 +489,18 @@ std::int32_t Playthrough::play() {
             }
             hold(move_in(1.0f), 0.2f);
             const float x0 = x();
-            const float ground = y();
-            float top = ground;
-            std::uint32_t top_step = 0;
-            const std::uint32_t s0 = lab_.steps();
+            track();
             jump(0.6f, 1.0f);
             while (!grounded()) {
-                if (y() > top) {
-                    top = y();
-                    top_step = lab_.steps() - s0;
-                }
                 frame(move_in(1.0f));
             }
             const float land_x = lab_.body().pos.x;
+            const float top = track_top_ - track_ground_;
+            const std::uint32_t top_step = track_top_step_;
             line("  preset " + st::fmt_int(order[k]) + ": run-up to " + fixed(static_cast<double>(pb.run_speed), 1) + " m/s in " +
                  st::fmt_int(steps * 2) + " steps (accel time " + fixed(static_cast<double>(pb.run_accel_time), 2) +
-                 " s); jump length " + fixed(static_cast<double>(land_x - x0), 2) + " m, apex " + fixed(static_cast<double>(top - ground), 2) +
-                 " m near step " + st::fmt_int(static_cast<std::int64_t>(top_step)) + " (frames of 2 steps)");
+                 " s); jump length " + fixed(static_cast<double>(land_x - x0), 2) + " m, apex " + fixed(static_cast<double>(top), 2) +
+                 " m at step " + st::fmt_int(static_cast<std::int64_t>(top_step)) + " (+-1: sampled every frame of 2 steps)");
             stop_and_settle();
             start_x += 4.5f;
         }

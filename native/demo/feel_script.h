@@ -66,6 +66,13 @@ private:
     std::vector<std::string> mark_names_;
     std::vector<std::uint32_t> mark_steps_;
     std::int32_t section_ = 0;
+    // apex tracking (the highest feet since track())
+    void track();
+    bool tracking_ = false;
+    float track_ground_ = 0.0f;
+    float track_top_ = 0.0f;
+    std::uint32_t track_s0_ = 0;
+    std::uint32_t track_top_step_ = 0;
 };
 
 // Text helpers shared by the tool and the tests.

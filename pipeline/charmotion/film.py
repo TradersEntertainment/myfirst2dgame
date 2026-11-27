@@ -63,10 +63,10 @@ def main(argv=None):
         return
     # run loop: one cycle of the steady run, small, looping gif
     a = R.SEQ_TIMES["run1"][0] + 0.7
-    fdir, n = R.film(dump, poser, out_dir, "runloop", res=(480, 270), samples=12, height_frac=0.42, t0=a, t1=a + 0.7,
+    fdir, n = R.film(dump, poser, out_dir, "runloop_day" if args.day else "runloop", res=(480, 270), samples=12, height_frac=0.42, t0=a, t1=a + 0.7,
                      day=args.day, max_frames=17)
     frames = [Image.open(os.path.join(fdir, "f%04d.png" % k)).convert("P", palette=Image.ADAPTIVE, colors=128) for k in range(n)]
-    gif = os.path.join(out_dir, "lale_run_loop.gif")
+    gif = os.path.join(out_dir, "lale_run_loop%s.gif" % ("_day" if args.day else ""))
     frames[0].save(gif, save_all=True, append_images=frames[1:], duration=int(1000 / 24), loop=0, disposal=2)
     print("[film]", gif)
 
