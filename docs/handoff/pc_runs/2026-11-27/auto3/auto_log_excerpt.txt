@@ -1,0 +1,57 @@
+# Excerpt of Saved/Logs/Sunturn.log, round-3 "day" run (-unattended -SunturnHour=12.5 -SunturnShot=25 -SunturnShotName=r3_day1 -SunturnShotQuit).
+# Every LogSunturn line, then every line containing Error:, Warning: or ensure, then the Slate font-loading lines (user path replaced).
+
+## LogSunturn
+[2026.11.27-16.38.12:556][  0]LogSunturn: Sunturn shell starting, engine 5.8.4-58902052+++UE5+Release-5.8
+[2026.11.27-16.38.12:556][  0]LogSunturn: data folder: C:/Sunturn/Sunturn/Content/Sunturn/Data/
+[2026.11.27-16.38.12:557][  0]LogSunturn: manifest v1, engine 5.8.4, 3 meshes, 239 sounds, 2 enhancements, 0 import errors
+[2026.11.27-16.38.12:557][  0]LogSunturn: probe.json: 116 static placements, 3 calibration ids
+[2026.11.27-16.38.12:586][  0]LogSunturn: sky rig: sun ok, moon ok, atmosphere ok, sky light ok, fog ok, clouds ok, post ok
+[2026.11.27-16.38.12:587][  0]LogSunturn: -SunturnHour=12.5
+[2026.11.27-16.38.12:587][  0]LogSunturn: -SunturnShot=25
+[2026.11.27-16.38.12:587][  0]LogSunturn: player controller bound
+[2026.11.27-16.38.12:588][  0]LogSunturn: StartPlay: director spawned
+[2026.11.27-16.38.12:783][  0]LogSunturn: font title: C:/Sunturn/Sunturn/Content/Sunturn/Data/fonts/title.ttf
+[2026.11.27-16.38.12:783][  0]LogSunturn: font ui: C:/Sunturn/Sunturn/Content/Sunturn/Data/fonts/ui.ttf
+[2026.11.27-16.38.12:784][  0]LogSunturn: font hand: C:/Sunturn/Sunturn/Content/Sunturn/Data/fonts/hand.ttf
+[2026.11.27-16.38.12:784][  0]LogSunturn: font title: TTF (runtime UFont); last text 0 px em drawn 0 px tall
+[2026.11.27-16.38.12:784][  0]LogSunturn: font ui: TTF (runtime UFont); last text 0 px em drawn 0 px tall
+[2026.11.27-16.38.12:784][  0]LogSunturn: font hand: TTF (runtime UFont); last text 0 px em drawn 0 px tall
+[2026.11.27-16.38.13:416][  1]LogSunturn: engine debug keys: removed [], left [F3] (F3 = back to the lit view)
+[2026.11.27-16.38.13:508][  1]LogSunturn: statics built: 116 placements in 13 instanced groups (revision 1)
+[2026.11.27-16.38.13:545][  1]LogSunturn: ambience bed amb_kap_dawn_chorus started
+[2026.11.27-16.38.13:547][  1]LogSunturn: ambience bed amb_pro_crickets started
+[2026.11.27-16.38.38:342][167]LogSunturn: -SunturnShot: automatic F9
+[2026.11.27-16.38.38:344][167]LogSunturn: diagnostics written: C:/Sunturn/Sunturn/Saved/SunturnDiagnostics.txt
+[2026.11.27-16.38.41:708][519]LogSunturn: -SunturnShotQuit: ending the game
+
+## Error / Warning / ensure
+(plus 21 'LogEditorDataStorageUI: Warning: Unable to register widget factory' engine start-up lines, omitted)
+
+## Slate font loading
+[2026.11.27-16.38.12:785][  0]LogSlate: Display: Font face '../../../Engine/Content/Slate/Fonts/Roboto-Regular.ttf' subface index 0 successfully added to font face map in Game thread.
+[2026.11.27-16.38.13:551][  1]LogSlate: Display: Synchronously lazy loading font file 'C:/Sunturn/Sunturn/Content/Sunturn/Data/fonts/title.ttf' with subface index 0 in Game thread.
+[2026.11.27-16.38.13:552][  1]LogSlate: Display: Took 0.000498 seconds to synchronously load lazily loaded font 'C:/Sunturn/Sunturn/Content/Sunturn/Data/fonts/title.ttf' (496K) on Game thread.
+[2026.11.27-16.38.13:558][  1]LogSlate: Display: Freetype font face in memory successfully created with synchronously loaded raw font file 'C:/Sunturn/Sunturn/Content/Sunturn/Data/fonts/title.ttf' subface 0 in Game thread.
+[2026.11.27-16.38.13:559][  1]LogSlate: Display: Font face 'C:/Sunturn/Sunturn/Content/Sunturn/Data/fonts/title.ttf' subface index 0 successfully added to font face map in Game thread.
+[2026.11.27-16.38.13:574][  2]LogSlate: Display: Synchronously lazy loading font file 'C:/Sunturn/Sunturn/Content/Sunturn/Data/fonts/ui.ttf' with subface index 0 in Game thread.
+[2026.11.27-16.38.13:577][  2]LogSlate: Display: Took 0.000350 seconds to synchronously load lazily loaded font 'C:/Sunturn/Sunturn/Content/Sunturn/Data/fonts/ui.ttf' (81K) on Game thread.
+[2026.11.27-16.38.13:577][  2]LogSlate: Display: Freetype font face in memory successfully created with synchronously loaded raw font file 'C:/Sunturn/Sunturn/Content/Sunturn/Data/fonts/ui.ttf' subface 0 in Game thread.
+[2026.11.27-16.38.13:577][  2]LogSlate: Display: Font face 'C:/Sunturn/Sunturn/Content/Sunturn/Data/fonts/ui.ttf' subface index 0 successfully added to font face map in Game thread.
+[2026.11.27-16.38.13:577][  2]LogSlate: Display: Synchronously lazy loading font file 'C:/Sunturn/Sunturn/Content/Sunturn/Data/fonts/hand.ttf' with subface index 0 in Game thread.
+[2026.11.27-16.38.13:577][  2]LogSlate: Display: Took 0.000371 seconds to synchronously load lazily loaded font 'C:/Sunturn/Sunturn/Content/Sunturn/Data/fonts/hand.ttf' (200K) on Game thread.
+[2026.11.27-16.38.13:577][  2]LogSlate: Display: Freetype font face in memory successfully created with synchronously loaded raw font file 'C:/Sunturn/Sunturn/Content/Sunturn/Data/fonts/hand.ttf' subface 0 in Game thread.
+[2026.11.27-16.38.13:578][  2]LogSlate: Display: Font face 'C:/Sunturn/Sunturn/Content/Sunturn/Data/fonts/hand.ttf' subface index 0 successfully added to font face map in Game thread.
+[2026.11.27-16.38.13:589][  3]LogSlate: Display: Font face '../../../Engine/Content/Slate/Fonts/Roboto-Regular.ttf' subface index 0 successfully added to font face map in Game thread.
+[2026.11.27-16.38.13:551][  1]LogSlate: Display: Synchronously lazy loading font file 'C:/Sunturn/Sunturn/Content/Sunturn/Data/fonts/title.ttf' with subface index 0 in Game thread.
+[2026.11.27-16.38.13:552][  1]LogSlate: Display: Took 0.000498 seconds to synchronously load lazily loaded font 'C:/Sunturn/Sunturn/Content/Sunturn/Data/fonts/title.ttf' (496K) on Game thread.
+[2026.11.27-16.38.13:558][  1]LogSlate: Display: Freetype font face in memory successfully created with synchronously loaded raw font file 'C:/Sunturn/Sunturn/Content/Sunturn/Data/fonts/title.ttf' subface 0 in Game thread.
+[2026.11.27-16.38.13:559][  1]LogSlate: Display: Font face 'C:/Sunturn/Sunturn/Content/Sunturn/Data/fonts/title.ttf' subface index 0 successfully added to font face map in Game thread.
+[2026.11.27-16.38.13:574][  2]LogSlate: Display: Synchronously lazy loading font file 'C:/Sunturn/Sunturn/Content/Sunturn/Data/fonts/ui.ttf' with subface index 0 in Game thread.
+[2026.11.27-16.38.13:577][  2]LogSlate: Display: Took 0.000350 seconds to synchronously load lazily loaded font 'C:/Sunturn/Sunturn/Content/Sunturn/Data/fonts/ui.ttf' (81K) on Game thread.
+[2026.11.27-16.38.13:577][  2]LogSlate: Display: Freetype font face in memory successfully created with synchronously loaded raw font file 'C:/Sunturn/Sunturn/Content/Sunturn/Data/fonts/ui.ttf' subface 0 in Game thread.
+[2026.11.27-16.38.13:577][  2]LogSlate: Display: Font face 'C:/Sunturn/Sunturn/Content/Sunturn/Data/fonts/ui.ttf' subface index 0 successfully added to font face map in Game thread.
+[2026.11.27-16.38.13:577][  2]LogSlate: Display: Synchronously lazy loading font file 'C:/Sunturn/Sunturn/Content/Sunturn/Data/fonts/hand.ttf' with subface index 0 in Game thread.
+[2026.11.27-16.38.13:577][  2]LogSlate: Display: Took 0.000371 seconds to synchronously load lazily loaded font 'C:/Sunturn/Sunturn/Content/Sunturn/Data/fonts/hand.ttf' (200K) on Game thread.
+[2026.11.27-16.38.13:577][  2]LogSlate: Display: Freetype font face in memory successfully created with synchronously loaded raw font file 'C:/Sunturn/Sunturn/Content/Sunturn/Data/fonts/hand.ttf' subface 0 in Game thread.
+[2026.11.27-16.38.13:578][  2]LogSlate: Display: Font face 'C:/Sunturn/Sunturn/Content/Sunturn/Data/fonts/hand.ttf' subface index 0 successfully added to font face map in Game thread.
