@@ -41,6 +41,15 @@ SIM = unreal._sim
 SUMMARY_RE = re.compile(r"Sunturn setup finished: (\d+) meshes, (\d+) sounds, (\d+) errors")
 
 
+def _no_constants(name):
+    raise ValueError("non-standard JSON constant %s (the C++ reader is a strict RFC 8259 parser)" % name)
+
+
+def strict_json_loads(text):
+    """json.loads as strict as Core/st_json: NaN / Infinity / -Infinity are rejected."""
+    return json.loads(text, parse_constant=_no_constants)
+
+
 # ---------------------------------------------------------------------------
 # Fixtures
 # ---------------------------------------------------------------------------
@@ -91,7 +100,7 @@ class SetupTestBase(unittest.TestCase):
         # Windows-like project location with spaces and Turkish characters.
         self.project = os.path.join(self.tmp, "Kullanıcılar", "Ömer Çağrı", "Belgeler",
                                     "Unreal Projects", "Sunturn Oyun")
-        engine = os.path.join(self.tmp, "Program Files", "Epic Games", "UE_5.5", "Engine", "Binaries", "Win64")
+        engine = os.path.join(self.tmp, "Program Files", "Epic Games", "UE_5.8", "Engine", "Binaries", "Win64")
         os.makedirs(engine)
         SIM.reset(project_dir=self.project, engine_dir=engine)
         self._make_sources()
@@ -153,8 +162,9 @@ class SetupTestBase(unittest.TestCase):
             json.dump(data, fh)
 
     def manifest(self):
+        # Parsed as strictly as the C++ shell parses it (no NaN / Infinity).
         with io.open(self.path("Content", "Sunturn", "Data", "gen_manifest.json"), encoding="utf-8") as fh:
-            return json.load(fh)
+            return strict_json_loads(fh.read())
 
     def log_text(self):
         with io.open(self.path("Saved", "Logs", "SunturnSetup.log"), encoding="utf-8") as fh:
@@ -195,7 +205,7 @@ class HappyPathTests(SetupTestBase):
         self.assertEqual(sorted(m["meshes"]), self.mesh_ids)
         self.assertEqual(sorted(m["audio"]), self.audio_ids)
         self.assertEqual(m["errors"], [])
-        self.assertEqual(m["engine_version"], "5.5.1")
+        self.assertEqual(m["engine_version"], "5.8.4")
         self.assertEqual(self.summary(), (len(self.mesh_ids), len(self.audio_ids), 0))
         # The summary is the last line, and the line before it tells a PIE player to press F5.
         lines = self.log_text().rstrip("\n").splitlines()
@@ -410,8 +420,12 @@ class FailureTests(SetupTestBase):
         self.assertNotIn(aid, m["meshes"])
         self.assertEqual(len(m["errors"]), 1)
         self.assertIn("without a StaticMesh", m["errors"][0])
-        # Leftover materials of the failed attempts were cleaned between strategies.
-        self.assertTrue(all("MI_" in p or "/T_" in p for p in SIM.assets_under("/Game/Sunturn/Gen/Meshes/" + aid)))
+        # Leftovers of the failed attempts were cleaned between strategies: what is left is
+        # the materials / textures of the last attempt only (no mesh, no duplicates).
+        left = SIM.assets_under("/Game/Sunturn/Gen/Meshes/" + aid)
+        self.assertTrue(left)
+        self.assertTrue(all(SIM.assets[p]._CLASS in ("MaterialInstanceConstant", "Texture2D") for p in left))
+        self.assertEqual(len(left), len(set(p.rsplit("/", 1)[-1] for p in left)))
 
     def test_created_names_differ_from_file_names(self):
         aid = self.mesh_ids[-1]
@@ -419,8 +433,19 @@ class FailureTests(SetupTestBase):
         SIM.extra_mesh = {aid}
         m = self.run_setup()
         self.assertEqual(m["meshes"][aid]["path"],
-                         "/Game/Sunturn/Gen/Meshes/%s/SM_Imported_Thing.SM_Imported_Thing" % aid)
+                         "/Game/Sunturn/Gen/Meshes/%s/%s/StaticMeshes/SM_Imported_Thing.SM_Imported_Thing" % (aid, aid))
         self.assertEqual(m["audio"]["sfx_bell"]["path"], "/Game/Sunturn/Gen/Audio/SW_Bell_01.SW_Bell_01")
+        self.assertEqual(m["errors"], [])
+
+    def test_created_names_differ_in_the_flat_layout(self):
+        # The older flat layout (everything directly in the asset folder) still works.
+        SIM.mesh_layout = "flat"
+        aid = self.mesh_ids[-1]
+        SIM.rename = {aid: "SM_Imported_Thing"}
+        SIM.extra_mesh = {aid}
+        m = self.run_setup()
+        self.assertEqual(m["meshes"][aid]["path"],
+                         "/Game/Sunturn/Gen/Meshes/%s/SM_Imported_Thing.SM_Imported_Thing" % aid)
         self.assertEqual(m["errors"], [])
 
     def test_ogg_not_supported(self):
@@ -675,6 +700,173 @@ class ResumeAndCostTests(SetupTestBase):
         finally:
             runner._now = orig
         self.assertIn("still working on mesh %s" % self.mesh_ids[0], self.log_text())
+
+
+# ---------------------------------------------------------------------------
+# The shape a real Unreal Editor 5.8.4 produced (docs/handoff/pc_runs/2026-11-27)
+# ---------------------------------------------------------------------------
+
+class RealEngineShapeTests(SetupTestBase):
+    def details(self):
+        with io.open(self.path("Saved", "SunturnSetupDetails.json"), encoding="utf-8") as fh:
+            return json.load(fh)
+
+    def test_default_layout_is_the_one_seen_on_ue_5_8_4(self):
+        m = self.run_setup()
+        self.assertEqual(m["errors"], [])
+        details = self.details()
+        for aid in self.mesh_ids:
+            base = "/Game/Sunturn/Gen/Meshes/%s/%s" % (aid, aid)
+            self.assertEqual(m["meshes"][aid]["path"], "%s/StaticMeshes/%s.%s" % (base, aid, aid))
+            # One material per glTF material, named after it, in Materials/.
+            for slot in m["meshes"][aid]["slots"]:
+                self.assertIn("%s/Materials/%s.%s" % (base, slot, slot), SIM.assets)
+            # The default stack worked for every mesh (no fallback strategy needed).
+            self.assertEqual(details["meshes"][aid]["strategy"], "assettools_default")
+        if "cal_board" in CAL:
+            self.assertEqual(m["meshes"]["cal_board"]["slots"], ["opaque", "emit_test", "foliage"])
+            tex = sorted(p for p in SIM.assets_under("/Game/Sunturn/Gen/Meshes/cal_board/cal_board/Textures"))
+            self.assertEqual(tex, ["/Game/Sunturn/Gen/Meshes/cal_board/cal_board/Textures/%s.%s" % (n, n)
+                                   for n in ("cal_board_basecolor", "cal_board_leaf", "cal_board_mr")])
+        # SoundFactory lists .ogg on 5.8.4, so every .ogg goes through it.
+        self.assertIn("SoundFactory formats: wav, aif, aiff, ogg, flac, opus, mp3", self.log_text())
+        for aid in self.audio_ids:
+            self.assertEqual(details["audio"][aid]["strategy"], "soundfactory", aid)
+
+    def test_changed_mesh_replaces_the_whole_asset_folder(self):
+        self.run_setup()
+        aid = self.mesh_ids[-1]
+        folder = "/Game/Sunturn/Gen/Meshes/" + aid
+        old = set(SIM.assets_under(folder))
+        self.assertGreater(len(old), 1)
+        # New content: a single, differently named material, no textures.
+        _write_dummy_glb(self.path("SourceAssets", "meshes", "cal", aid + ".glb"), ["fresh_paint"])
+        SIM.deleted[:] = []
+        m = self.run_setup()
+        self.assertEqual(m["errors"], [])
+        self.assertEqual(m["meshes"][aid]["slots"], ["fresh_paint"])
+        base = "%s/%s" % (folder, aid)
+        self.assertEqual(sorted(SIM.assets_under(folder)),
+                         sorted(["%s/StaticMeshes/%s.%s" % (base, aid, aid),
+                                 "%s/Materials/fresh_paint.fresh_paint" % base]))
+        self.assertEqual(sorted(SIM.deleted), sorted(old))          # every old asset, nothing else
+
+    def test_slots_and_bounds_from_the_nested_mesh(self):
+        m = self.run_setup()
+        for aid, d in CAL.items():
+            self.assertEqual(sorted(m["meshes"][aid]["slots"]), sorted(d["materials"]))
+        for aid, e in m["meshes"].items():
+            b = e["bounds_cm"]
+            self.assertTrue(all(b[i] <= b[i + 3] for i in range(3)), aid)
+            self.assertGreater(b[3] - b[0], 0.0, aid)
+
+
+# ---------------------------------------------------------------------------
+# Non-finite numbers (release-gate finding: the C++ reader rejects NaN / Infinity)
+# ---------------------------------------------------------------------------
+
+class NonFiniteTests(SetupTestBase):
+    def test_manifest_write_refuses_nan_and_keeps_the_old_file(self):
+        manifest = importlib.import_module("sunturn_setup.manifest")
+        log = importlib.import_module("sunturn_setup.log").LOG
+        path = self.path("Content", "Sunturn", "Data", "gen_manifest.json")
+        good = manifest.build({}, {}, {}, [], "5.8.4")
+        self.assertTrue(manifest.write(path, good, log))
+        with io.open(path, encoding="utf-8") as fh:
+            before = fh.read()
+        bad = manifest.build({"cal_cube": {"path": "/Game/Sunturn/Gen/Meshes/cal_cube/cal_cube.cal_cube",
+                                           "slots": ["opaque"],
+                                           "bounds_cm": [float("nan"), 0.0, 0.0, 1.0, float("inf"), 1.0]}},
+                             {}, {}, [], "5.8.4")
+        self.assertIn("meshes.cal_cube.bounds_cm not finite", manifest.validate(bad))
+        self.assertFalse(manifest.write(path, bad, log))           # a normal write error, no exception
+        self.assertTrue(any("ERROR" in l and "could not write manifest" in l for l in log.lines))
+        with io.open(path, encoding="utf-8") as fh:
+            self.assertEqual(fh.read(), before)                    # the last good manifest stays
+        self.assertFalse(os.path.exists(path + ".tmp"))
+
+    def test_non_finite_bounds_become_zero_with_a_warning(self):
+        aid = self.mesh_ids[0]
+        nan, inf = float("nan"), float("inf")
+        SIM.bounds_override = {aid: ((-50.0, nan, 0.0), (50.0, 20.0, inf))}
+        m = self.run_setup()                                       # strict parse inside
+        self.assertEqual(m["errors"], [])
+        b = m["meshes"][aid]["bounds_cm"]
+        self.assertEqual(b, [-50.0, 0.0, 0.0, 50.0, 0.0, 0.0])
+        warn = [l for l in self.log_text().splitlines() if " WARN " in l and "non-finite" in l]
+        self.assertTrue(warn)
+        self.assertIn(aid, warn[0])
+        self.assertValidManifest(m)
+
+    def test_nan_in_a_previous_manifest_is_repaired(self):
+        first = self.run_setup()
+        aid = self.mesh_ids[0]
+        path = self.path("Content", "Sunturn", "Data", "gen_manifest.json")
+        with io.open(path, encoding="utf-8") as fh:
+            data = json.load(fh)
+        data["meshes"][aid]["bounds_cm"][1] = float("nan")        # as an older version could write it
+        with io.open(path, "w", encoding="utf-8") as fh:
+            fh.write(json.dumps(data))
+        SIM.import_calls[:] = []
+        m = self.run_setup()                                       # strict parse inside
+        self.assertEqual(SIM.import_calls, [])                     # re-described, not re-imported
+        self.assertEqual(m["meshes"][aid], first["meshes"][aid])
+        self.assertEqual(m["errors"], [])
+
+
+# ---------------------------------------------------------------------------
+# What the log says (review of the first real log, 2026-11-27)
+# ---------------------------------------------------------------------------
+
+class LogReviewTests(SetupTestBase):
+    def _with_clock(self, step, fn):
+        runner = importlib.import_module("sunturn_setup.runner")
+        clock = {"t": 1000.0}
+
+        def fake_now():
+            clock["t"] += step
+            return clock["t"]
+        orig = runner._now
+        runner._now = fake_now
+        try:
+            return fn()
+        finally:
+            runner._now = orig
+
+    def test_no_heartbeat_while_files_keep_finishing(self):
+        # Real log: "still working on audio X (soundfactory, 0 s)" right after X started,
+        # while other lines were appearing every second. The heartbeat is for silence only.
+        self._with_clock(0.5, self.run_setup)
+        self.assertNotIn("still working on", self.log_text())
+
+    def test_heartbeat_reports_wall_clock_time_of_the_job(self):
+        aid = self.mesh_ids[0]
+        SIM.never_complete["assettools_default"] = {aid}
+        self._with_clock(0.05, self.run_setup)
+        hits = re.findall(r"still working on mesh %s \(assettools_default, (\d+) s\)" % aid, self.log_text())
+        self.assertTrue(hits)
+        self.assertGreaterEqual(int(hits[0]), 4)                  # ~5 s of wall clock, not "0 s"
+
+    def test_intermediate_manifest_is_one_line(self):
+        self.write_probe(ambience={"day": "mus_theme"}, ui_sounds={"select": "sfx_click"})
+        self.run_setup()
+        lines = self.log_text().splitlines()
+        inter = [l for l in lines if "intermediate" in l]
+        self.assertTrue(inter)
+        for l in inter:
+            self.assertIn("manifest written", l)
+            self.assertIn("F5", l)
+
+    def test_final_manifest_line_counts_built_enhancements(self):
+        self.run_setup()
+        written = [l for l in self.log_text().splitlines() if "manifest written" in l]
+        self.assertIn("2 of 7 enhancements built", written[-1])
+
+    def test_summary_tells_the_duration(self):
+        self.run_setup()
+        last = self.log_text().rstrip("\n").splitlines()[-1]
+        self.assertRegex(last, SUMMARY_RE)
+        self.assertRegex(last, r"errors \(\d+ s\)$")
 
 
 # ---------------------------------------------------------------------------

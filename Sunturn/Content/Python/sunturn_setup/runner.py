@@ -109,7 +109,8 @@ class Runner(object):
         self.kept = set()                           # failed ids whose previous asset was kept
         self.first_sounds = []                      # sound ids probe.json plays (imported early)
         self.rest_audio_done = 0
-        self.last_progress = 0.0
+        self.last_progress = 0.0                    # wall clock of the last import log line
+        self.started_at = _now()                    # wall clock of start() (for the summary line)
         self.details = {"meshes": {}, "audio": {}}
         self.meshes = {}
         self.audio = {}
@@ -129,7 +130,7 @@ class Runner(object):
             # a run would overwrite a good manifest with an empty one.
             LOG.warn("not the editor (-game / standalone): setup not started")
             return False
-        self._reset()
+        self._reset()                               # also sets started_at
         self.force = bool(force)
         self.paths = config.resolve_paths(LOG.warn)
         LOG.begin(self.paths.log_path)
@@ -280,6 +281,7 @@ class Runner(object):
                                              or _now() - t0 > config.TICK_TIME_BUDGET_S):
                             break
                         started += 1
+                        job.started_at = _now()        # wall clock, for the heartbeat line
                         progress.frame("%s %s" % (job.kind, job.src.id))
                     job.stepped_tick = self.tick_no
                     job.step(0.0)
@@ -289,12 +291,18 @@ class Runner(object):
         if not self.queue:
             self.phase = "discover"
             return
-        if _now() - self.last_progress >= config.PROGRESS_INTERVAL_S:
+        # Heartbeat: only when the import log has been silent for PROGRESS_INTERVAL_S
+        # (every finished file logs a line and resets last_progress). The time shown
+        # is wall clock since the job started - the real 2026-11-27 log showed
+        # "(soundfactory, 0 s)" from the editor-tick sum, which read as "stuck".
+        now = _now()
+        if now - self.last_progress >= config.PROGRESS_INTERVAL_S:
             head = self.queue[0]
             what = head.strategy if head.phase in ("start", "wait") and head.strategy else head.phase
+            running = max(0.0, now - getattr(head, "started_at", now))
             LOG.info("import progress: %d/%d done; still working on %s %s (%s, %.0f s)" % (
-                self.jobs_done, self.jobs_total, head.kind, head.src.id, what, head.waited_s))
-            self.last_progress = _now()
+                self.jobs_done, self.jobs_total, head.kind, head.src.id, what, running))
+            self.last_progress = now
 
     def _cancel_remaining(self):
         LOG.warn("import cancelled by the user; %d files left for the next run" % len(self.queue))
@@ -323,7 +331,8 @@ class Runner(object):
         scan.save_state(self.paths.state_path, self.state, LOG)
         if self.jobs_done % config.PROGRESS_EVERY == 0 or self.jobs_done == self.jobs_total:
             LOG.info("import progress: %d/%d" % (self.jobs_done, self.jobs_total))
-            self.last_progress = _now()
+        # The job just logged its own result line: the log is not silent.
+        self.last_progress = _now()
         self._maybe_write_partial_manifest(job)
 
     def _group(self, job):
@@ -343,12 +352,13 @@ class Runner(object):
             group == 2 and self.rest_audio_done % config.MANIFEST_EVERY_AUDIO == 0)
         if not due:
             return
-        LOG.info("intermediate manifest (%d/%d imports done); in Play press F5 to load what is ready"
-                 % (self.jobs_done, self.jobs_total))
         meshes, audio = self._assemble(final=False)
         m = manifest.build(meshes, audio, dict((self.prev or {}).get("enhancements") or {}),
                            self.errors, self.engine_version)
-        manifest.write(self.paths.manifest_path, m, LOG)
+        # One log line (the real log had two per intermediate manifest).
+        manifest.write(self.paths.manifest_path, m, LOG,
+                       note="intermediate, %d/%d imports done; in Play press F5 to load what is ready"
+                       % (self.jobs_done, self.jobs_total))
 
     def _kept_entry(self, f):
         """For a failed import: the previous entry, if its asset still exists."""
@@ -461,8 +471,10 @@ class Runner(object):
         if self.jobs_total:
             LOG.info(u"Oyun Play (PIE) içinde açıksa F5'e basın ya da Stop ve tekrar Play: yeni varlıklar yüklenir."
                      u" / If the game is running in Play (PIE), press F5 or Stop and Play again to load the new assets.")
-        self.summary = "Sunturn setup finished: %d meshes, %d sounds, %d errors" % (
-            len(self.meshes), len(self.audio), len(self.errors))
+        # Keep the start of this line unchanged: docs/KURULUM.md and the shell's
+        # "assets missing" hint tell the owner to look for "Sunturn setup finished".
+        self.summary = "Sunturn setup finished: %d meshes, %d sounds, %d errors (%.0f s)" % (
+            len(self.meshes), len(self.audio), len(self.errors), max(0.0, _now() - self.started_at))
         if self.errors:
             LOG.warn(self.summary + " (see %s)" % (self.paths.log_path if self.paths else "the log"))
         else:

@@ -12,6 +12,9 @@ Simulation features (controlled by the test through `_sim`, which the package
 must never touch):
   * a content tree + asset registry (new assets show up in the registry one tick
     after creation, or at once after scan_paths_synchronous)
+  * the mesh folder layout a real UE 5.8.4 Interchange import produced (default,
+    see docs/handoff/pc_runs/2026-11-27/REPORT.md section 5 item 10) or the older
+    flat layout (`_sim.mesh_layout = "flat"`, a test option only)
   * imports that complete N ticks later (per strategy), strategies that raise,
     imports that never complete, files that produce no StaticMesh, created asset
     names that differ from the file name, OGG not supported by SoundFactory
@@ -39,8 +42,9 @@ class _Sim(object):
     def reset(self, project_dir=None, engine_dir=None):
         self.project_dir = project_dir or os.path.abspath("FakeProject")
         self.engine_bin_dir = engine_dir or os.path.join(os.path.dirname(self.project_dir),
-                                                         "Epic Games", "UE_5.5", "Engine", "Binaries", "Win64")
-        self.engine_version = "5.5.1-37670630+++UE5+Release-5.5"
+                                                         "Epic Games", "UE_5.8", "Engine", "Binaries", "Win64")
+        # The owner's PC, 2026-11-27: Engine 5.8.4, Changelist 58902052 (REPORT.md section 2).
+        self.engine_version = "5.8.4-58902052+++UE5+Release-5.8"
         self.assets = {}                  # object path -> _Asset
         self.dirs = set()
         self.pending = []                 # scheduled import completions
@@ -59,8 +63,12 @@ class _Sim(object):
         self.rename = {}                  # stem -> created asset name
         self.extra_mesh = set()           # stems that create a second (smaller) StaticMesh
         self.default_nanite = True        # meshes from the default stack come with Nanite on
+        # Extensions as the real SoundFactory listed them on 5.8.4 (SunturnSetup.log of
+        # 2026-11-27: "SoundFactory formats: wav, aif, aiff, ogg, flac, opus, mp3"). Only the
+        # part before ";" was logged; the descriptions after it are made up and unused.
         self.soundfactory_formats = ["wav;Wave Audio File", "aif;Audio Interchange File",
-                                     "ogg;OGG Vorbis bitstream format"]
+                                     "aiff;Audio Interchange File", "ogg;OGG Vorbis bitstream format",
+                                     "flac;FLAC Audio File", "opus;OPUS Audio File", "mp3;MP3 Audio File"]
         self.default_audio_exts = ("wav",)   # extensions the no-factory path can import
         self.pump_during_import = False
         self.fail_delete_dirs = set()
@@ -80,6 +88,16 @@ class _Sim(object):
         self.no_import_hints = False      # imports leave imported_object_paths empty
         self.registry_needs_scan = False  # new assets stay unlisted until scan_paths_synchronous
         self.bad_audio = set()            # sound stems that no importer can decode (nothing created)
+        # added by the 2026-11-27 reality pass (first real editor run) -------------
+        # "ue58": what Interchange really created on 5.8.4 for a file X imported to
+        #         <dest> = /Game/Sunturn/Gen/Meshes/X:
+        #           <dest>/X/StaticMeshes/X        the mesh
+        #           <dest>/X/Materials/<glTF material name>
+        #           <dest>/X/Textures/<glTF image name>
+        # "flat": everything directly in <dest> (MI_<slot>, T_<stem>_<i>, <stem>); the layout
+        #         this fake used before the real run. Kept as an explicit test option only.
+        self.mesh_layout = "ue58"
+        self.bounds_override = {}         # stem -> (bmin, bmax) in cm; lets a test inject NaN / inf
 
     # -- helpers used by tests -------------------------------------------
     def tick(self, n=1, dt=1.0 / 60.0):
@@ -646,8 +664,10 @@ def _read_glb(path):
     # glTF (x, y up, z) -> UE cm: U = 100 * (g.x, g.z, g.y)   (TECH_SPEC §3)
     bmin = (100.0 * lo[0], 100.0 * lo[2], 100.0 * lo[1])
     bmax = (100.0 * hi[0], 100.0 * hi[2], 100.0 * hi[1])
+    images = gltf.get("images") or []
     return {"mesh_name": meshes[0].get("name") if meshes else None, "slots": slots or ["None"],
-            "bmin": bmin, "bmax": bmax, "tris": tris, "images": len(gltf.get("images") or [])}
+            "bmin": bmin, "bmax": bmax, "tris": tris, "images": len(images),
+            "image_names": [im.get("name") or "" for im in images]}
 
 
 def _stem(path):
@@ -659,33 +679,53 @@ def _hit(table, strategy, stem):
     return "*" in s or stem in s
 
 
+def _mesh_layout_paths(dest, stem):
+    """(mesh folder, materials folder, textures folder) for the simulated layout."""
+    if _sim.mesh_layout == "flat":
+        return dest, dest, dest
+    if _sim.mesh_layout != "ue58":
+        raise ValueError("unknown _sim.mesh_layout %r" % (_sim.mesh_layout,))
+    base = "%s/%s" % (dest, stem)           # Interchange adds a folder named after the file
+    return base + "/StaticMeshes", base + "/Materials", base + "/Textures"
+
+
 def _create_mesh_assets(filename, dest, strategy, override):
     stem = _stem(filename)
     info = _read_glb(filename)
     created = []
+    mesh_dir, mat_dir, tex_dir = _mesh_layout_paths(dest, stem)
+    flat = _sim.mesh_layout == "flat"
     parent = Material()
     parent._path = "/Interchange/gltf/MaterialInstances/MI_Default_Opaque.MI_Default_Opaque"
     mis = []
     for slot in info["slots"]:
-        mi = _MaterialInstanceConstant(parent=parent)._place("%s/MI_%s.MI_%s" % (dest, slot, slot))
+        # Real 5.8.4: one material per glTF material, named after it (no prefix).
+        name = ("MI_%s" % slot) if flat else slot
+        mi = _MaterialInstanceConstant(parent=parent)._place("%s/%s.%s" % (mat_dir, name, name))
         mis.append(mi)
         created.append(mi._path)
     for i in range(info["images"]):
-        t = _Texture2D()._place("%s/T_%s_%d.T_%s_%d" % (dest, stem, i, stem, i))
+        # Real 5.8.4: textures named after the glTF image names (cal_board_basecolor, ...).
+        names = info.get("image_names") or []
+        name = ("T_%s_%d" % (stem, i)) if flat else (names[i] if i < len(names) and names[i]
+                                                       else "%s_%d" % (stem, i))
+        t = _Texture2D()._place("%s/%s.%s" % (tex_dir, name, name))
         created.append(t._path)
     if stem in _sim.no_static_mesh:
         return created
     name = _sim.rename.get(stem, stem)
-    mesh = StaticMesh()._place("%s/%s.%s" % (dest, name, name))
+    mesh = StaticMesh()._place("%s/%s.%s" % (mesh_dir, name, name))
     mesh.set_editor_property("static_materials", [
         StaticMaterial(material_interface=mis[i], material_slot_name=_Name(s), imported_material_slot_name=_Name(s))
         for i, s in enumerate(info["slots"])])
     mesh._bmin, mesh._bmax, mesh._tris = info["bmin"], info["bmax"], info["tris"]
+    if stem in _sim.bounds_override:
+        mesh._bmin, mesh._bmax = _sim.bounds_override[stem]
     mesh._nanite = _sim.default_nanite and not override
     mesh._collision = not override
     created.append(mesh._path)
     if stem in _sim.extra_mesh:
-        small = StaticMesh()._place("%s/%s_Part.%s_Part" % (dest, name, name))
+        small = StaticMesh()._place("%s/%s_Part.%s_Part" % (mesh_dir, name, name))
         small._tris = 1
         created.append(small._path)
     return created

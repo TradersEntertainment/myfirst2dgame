@@ -24,12 +24,19 @@ def read_json(path):
 
 
 def write_json_atomic(path, data):
-    """Write data as pretty UTF-8 JSON. Returns None on success, else an error string."""
+    """Write data as pretty UTF-8 JSON. Returns None on success, else an error string.
+
+    Strict JSON only (allow_nan=False): Python would otherwise write NaN / Infinity,
+    which are not JSON, and the C++ shell's reader (Core/st_json, RFC 8259 strict)
+    would reject the WHOLE file - every asset would disappear from the game. A
+    non-finite number therefore becomes a normal write error (ValueError) here,
+    before anything touches the disk, so the last good file stays in place.
+    """
     try:
         folder = os.path.dirname(path)
         if folder and not os.path.isdir(folder):
             os.makedirs(folder, exist_ok=True)
-        text = json.dumps(data, indent=2, ensure_ascii=False, sort_keys=False) + "\n"
+        text = json.dumps(data, indent=2, ensure_ascii=False, sort_keys=False, allow_nan=False) + "\n"
         tmp = path + ".tmp"
         with io.open(tmp, "w", encoding="utf-8", newline="\n") as fh:
             fh.write(text)

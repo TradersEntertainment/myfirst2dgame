@@ -15,11 +15,13 @@ Format (version 1, do not change without changing the shell):
 }
 Enhancement entries that are not built carry "ok": false, "path": "" and an
 extra human-readable "note" (extra keys are ignored by the shell).
-The file is written atomically (temp file + rename).
+The file is written atomically (temp file + rename) and as strict JSON: never
+NaN / Infinity (the shell's reader is RFC 8259 strict and would reject the file).
 """
 from __future__ import annotations
 
 import datetime
+import math
 import re
 
 from . import config
@@ -50,7 +52,27 @@ def load_previous(path, log):
     for key in ("meshes", "audio", "enhancements"):
         if not isinstance(data.get(key), dict):
             data[key] = {}
+    # Python's json reader accepts NaN / Infinity, the shell's does not. An entry
+    # with such bounds (written by an older version of this script) is dropped
+    # here, so the runner describes that mesh again from the asset instead of
+    # copying the bad numbers into the next manifest (which would then fail to write).
+    for mid in sorted(data["meshes"]):
+        e = data["meshes"][mid]
+        b = e.get("bounds_cm") if isinstance(e, dict) else None
+        if isinstance(b, list) and not _all_finite(b):
+            log.warn("previous manifest: mesh %s has non-finite bounds_cm; describing it again" % mid)
+            del data["meshes"][mid]
     return data
+
+
+def _all_finite(values):
+    """True when every value is an int/float that is not NaN or infinite."""
+    for v in values:
+        if isinstance(v, bool) or not isinstance(v, (int, float)):
+            return False
+        if not math.isfinite(v):
+            return False
+    return True
 
 
 def build(meshes, audio, enhancements, errors, engine_version):
@@ -91,6 +113,8 @@ def validate(manifest):
         b = e.get("bounds_cm")
         if not (isinstance(b, list) and len(b) == 6 and all(isinstance(v, (int, float)) for v in b)):
             problems.append("meshes.%s.bounds_cm bad" % mid)
+        elif not _all_finite(b):
+            problems.append("meshes.%s.bounds_cm not finite" % mid)
         elif any(b[i] > b[i + 3] for i in range(3)):
             problems.append("meshes.%s.bounds_cm min > max" % mid)
     for aid, e in manifest["audio"].items():
@@ -107,15 +131,23 @@ def validate(manifest):
     return problems
 
 
-def write(path, manifest, log):
-    """Validate (log problems, still write) and write atomically. True on success."""
+def write(path, manifest, log, note=""):
+    """Validate (log problems, still write) and write atomically. True on success.
+
+    A value JSON cannot hold (NaN / Infinity) makes the write fail with a normal
+    logged error; the previous file on disk is left untouched.
+    note: optional text put in brackets after "manifest written" (e.g. that this is
+    an intermediate manifest), so one log line says everything.
+    """
     for p in validate(manifest):
         log.warn("manifest self-check: %s" % p)
     err = write_json_atomic(path, manifest)
     if err:
-        log.error("could not write manifest %s: %s" % (path, err))
+        log.error("could not write manifest %s: %s (the previous file, if any, is unchanged)" % (path, err))
         return False
-    log.info("manifest written: %s (%d meshes, %d sounds, %d enhancements, %d errors)" % (
-        path, len(manifest["meshes"]), len(manifest["audio"]),
-        len(manifest["enhancements"]), len(manifest["errors"])))
+    enh = manifest["enhancements"]
+    built = sum(1 for e in enh.values() if isinstance(e, dict) and e.get("ok") is True)
+    log.info("manifest written%s: %s (%d meshes, %d sounds, %d of %d enhancements built, %d errors)" % (
+        (" (%s)" % note) if note else "", path, len(manifest["meshes"]), len(manifest["audio"]),
+        built, len(enh), len(manifest["errors"])))
     return True

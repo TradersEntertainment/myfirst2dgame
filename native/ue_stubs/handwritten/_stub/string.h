@@ -43,6 +43,28 @@ public:
 	bool IsEmpty() const;
 	const TCHAR* operator*() const;
 
+	// Ranged-for support (facts: FString "begin() / end()", compiled with UE 5.8.4). The engine's
+	// iterators are TArray ranged-for iterator types, not pointers: modelled as an opaque iterator
+	// with only what a range-for needs (no arithmetic, no conversion to TCHAR*).
+	class StubRangedForIterator
+	{
+	public:
+		TCHAR& operator*() const;
+		StubRangedForIterator& operator++();
+		bool operator!=(const StubRangedForIterator& Other) const;
+	};
+	class StubRangedForConstIterator
+	{
+	public:
+		const TCHAR& operator*() const;
+		StubRangedForConstIterator& operator++();
+		bool operator!=(const StubRangedForConstIterator& Other) const;
+	};
+	StubRangedForIterator begin();
+	StubRangedForIterator end();
+	StubRangedForConstIterator begin() const;
+	StubRangedForConstIterator end() const;
+
 #ifdef STUB_FORMAT_MODE
 	static FString Printf(const TCHAR* Fmt, ...) __attribute__((format(printf, 1, 2)));
 #else

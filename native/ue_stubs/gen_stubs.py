@@ -54,6 +54,7 @@ CORE_WRAPPERS = {
     "Math/BoxSphereBounds.h": ("_stub/math.h", ["FBoxSphereBounds"]),
     "Math/UnrealMathUtility.h": ("_stub/math.h", ["FMath"]),
     "Templates/SharedPointer.h": ("_stub/sharedptr.h", ["TSharedPtr", "TSharedRef", "MakeShared"]),
+    "Misc/Char.h": ("_stub/char.h", ["FChar"]),
 }
 
 # CoreMinimal.h pulls in the core containers, strings, math and shared pointers (as the engine's
@@ -63,7 +64,7 @@ COREMINIMAL_INCLUDES = [
     "Containers/Set.h", "Templates/Tuple.h", "UObject/NameTypes.h", "Internationalization/Text.h",
     "Math/Vector.h", "Math/Vector2D.h", "Math/Rotator.h", "Math/Quat.h",
     "Math/TransformNonVectorized.h", "Math/Color.h", "Math/Vector4.h", "Math/BoxSphereBounds.h",
-    "Math/UnrealMathUtility.h", "Templates/SharedPointer.h",
+    "Math/UnrealMathUtility.h", "Templates/SharedPointer.h", "Misc/Char.h",
 ]
 
 # Handwritten headers at real engine paths (copied verbatim) and the facts entries they implement.
@@ -84,7 +85,8 @@ HEADERS = {
     "Misc/Paths.h": dict(classes=["FPaths"]),
     "Misc/FileHelper.h": dict(classes=["FFileHelper"], fwd=["class IFileManager"],
                               pre="enum class EHashOptions : uint8;\n"),
-    "HAL/FileManager.h": dict(classes=["IFileManager"]),
+    "HAL/FileManager.h": dict(classes=["ECopyResult", "EFileRead", "EFileWrite", "IFileManager"],
+                              fwd=["class FCopyProgress"]),
     "HAL/PlatformFileManager.h": dict(classes=["IPlatformFile"]),
     "Misc/CommandLine.h": dict(classes=["FCommandLine"]),
     "Misc/Parse.h": dict(classes=["FParse"]),
@@ -273,6 +275,9 @@ ENUMS = {
     "ECameraProjectionMode": ("namespace", "int32"),
     "EAudioFaderCurve": ("class", "uint8"),
     "EFontHinting": ("class", "uint8"),
+    "ECopyResult": ("plain", "int32"),       # HAL/FileManager.h, unscoped (COPY_OK = 0x00)
+    "EFileRead": ("plain", "int32"),
+    "EFileWrite": ("plain", "int32"),
     "EFontLoadingPolicy": ("class", "uint8"),
     # nested in other entries
     "EAttachmentRule": ("class", "uint8"),
@@ -296,6 +301,11 @@ ACCESS = {
 TEMPLATE_MEMBERS = {
     ("AActor", "CreateDefaultSubobject"):
         "template <class TReturnType>\n\tTReturnType* CreateDefaultSubobject(FName SubobjectName, bool bTransient = false);",
+    # Real: template <typename... PathTypes> static FString Combine(PathTypes&&... InPaths). Constrained to
+    # what the engine's body accepts in practice (FString-constructible parts), not a catch-all.
+    ("FPaths", "Combine"):
+        "template <typename... PathTypes>\n\t\trequires (sizeof...(PathTypes) > 0 && (std::is_constructible_v<FString, PathTypes&&> && ...))\n"
+        "\tstatic FString Combine(PathTypes&&... InPaths);",
     ("UWorld", "SpawnActor"):
         "template <class T>\n\tT* SpawnActor(UClass* Class, FVector const& Location, FRotator const& Rotation, "
         "const FActorSpawnParameters& SpawnParameters = stub_def<FActorSpawnParameters>());",

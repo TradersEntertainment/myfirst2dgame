@@ -31,6 +31,7 @@ uobject-pointer-without-uproperty ||| SunturnSkyRig.h ||| 	UPROPERTY()\n	TObject
 private-member-access ||| SunturnCameraRig.cpp ||| void USunturnCameraRig::Apply(const FSunturnCameraState& State, APlayerController* PlayerController)\n{ ||| void USunturnCameraRig::Apply(const FSunturnCameraState& State, APlayerController* PlayerController)\n{\n	const FQuat SelfTestRot = FTransform::Identity.Rotation;\n	(void)SelfTestRot; ||| 0 ||| (is a protected member|is protected within)
 missing-generated-body ||| SunturnCameraRig.h ||| 	GENERATED_BODY()\n ||| \n ||| 1 ||| (\[generated-body\]|Super)
 local-named-like-engine-member ||| SunturnDirector.cpp ||| void ASunturnDirector::Tick(float DeltaSeconds)\n{ ||| void ASunturnDirector::Tick(float DeltaSeconds)\n{\n	const bool bHidden = false;\n	(void)bHidden; ||| 1 ||| \[name-collision\].*bHidden
+deprecated-engine-api ||| SunturnHUD.cpp ||| Cache.Add(CacheKey, MakeFileFontInfo<FontInfoT>(FontPath, Points)); ||| Cache.Add(CacheKey, FontInfoT(FontPath, Points)); ||| 0 ||| (is deprecated|deprecated-declarations)
 EOF
 )
 

@@ -250,6 +250,15 @@
      "python": "",
      "confidence": "KNOWN",
      "note": "Path join. [added by shell scaffold task]"
+    },
+    {
+     "cpp": "begin() / end() (ranged-for support)",
+     "name": "begin",
+     "kind": "method",
+     "type": "",
+     "python": "",
+     "confidence": "KNOWN",
+     "note": "for (const TCHAR Ch : Str) compiles - SunturnDirector.cpp (REPORT.md section 13 (auto-capture code, commit 24c4f5a, built first try with 0 warnings)), compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27. The iterators are engine types (TArray ranged-for iterators), not plain pointers: use them only in a range-for. Stubs: an opaque iterator with *, ++ and != only. [real build 2026-11-27, round 2]"
     }
    ],
    "class_confidence": "KNOWN",
@@ -527,6 +536,24 @@
      "python": "Paths.screen_shot_dir",
      "confidence": "VERIFIED",
      "note": "unreal.Paths.screen_shot_dir (anchor id in the 5.8 page). Folder the 'shot' console command writes ScreenShotNNNNN.png into (Saved/Screenshots/<platform>/). [added by shell fix pass 2026-11-27]"
+    },
+    {
+     "cpp": "template <typename... PathTypes> static FString Combine(PathTypes&&... InPaths)",
+     "name": "Combine",
+     "kind": "static",
+     "type": "FString",
+     "python": "",
+     "confidence": "KNOWN",
+     "note": "Joins path parts with '/'. FPaths::Combine(FString, FString) compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27 (SunturnDirector.cpp UpdateAutoShot, REPORT.md section 13 (auto-capture code, commit 24c4f5a, built first try with 0 warnings)). The template declaration was not quoted from the header (KNOWN); the stubs accept only arguments an FString can be built from. [real build 2026-11-27, round 2]"
+    },
+    {
+     "cpp": "static FString GetPath(const FString& InPath)",
+     "name": "GetPath",
+     "kind": "static",
+     "type": "FString",
+     "python": "",
+     "confidence": "KNOWN",
+     "note": "Directory part of a path, without the trailing slash. compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27 (SunturnDirector.cpp, REPORT.md section 13 (auto-capture code, commit 24c4f5a, built first try with 0 warnings)); exact declaration not quoted (the engine also has an FString&& overload). [real build 2026-11-27, round 2]"
     }
    ],
    "class_confidence": "KNOWN",
@@ -591,6 +618,72 @@
    "side": "cpp"
   },
   {
+   "name": "ECopyResult",
+   "kind": "enum",
+   "module": "Core",
+   "include": "HAL/FileManager.h",
+   "base": "",
+   "python": "",
+   "note": "Plain (unscoped) enum. The report quotes only the enumerator 'COPY_OK = 0x00' (HAL/FileManager.h:37); the enum's name is KNOWN, not quoted. Compare IFileManager::Copy's uint32 result with COPY_OK. [real build 2026-11-27, round 2]",
+   "members": [
+    {
+     "cpp": "COPY_OK",
+     "name": "COPY_OK",
+     "kind": "enumerator",
+     "type": "",
+     "python": "",
+     "confidence": "VERIFIED",
+     "note": "COPY_OK = 0x00 - Runtime/Core/Public/HAL/FileManager.h:37 (5.8.4); compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27. [real build 2026-11-27, round 2]"
+    }
+   ],
+   "class_confidence": "KNOWN",
+   "side": "cpp"
+  },
+  {
+   "name": "EFileRead",
+   "kind": "enum",
+   "module": "Core",
+   "include": "HAL/FileManager.h",
+   "base": "",
+   "python": "",
+   "note": "Plain enum of read flags; only FILEREAD_None (the default argument of IFileManager::Copy, HAL/FileManager.h:110) is recorded. [real build 2026-11-27, round 2]",
+   "members": [
+    {
+     "cpp": "FILEREAD_None",
+     "name": "FILEREAD_None",
+     "kind": "enumerator",
+     "type": "",
+     "python": "",
+     "confidence": "VERIFIED",
+     "note": "Default argument in the real IFileManager::Copy declaration (HAL/FileManager.h:110, 5.8.4). [real build 2026-11-27, round 2]"
+    }
+   ],
+   "class_confidence": "VERIFIED",
+   "side": "cpp"
+  },
+  {
+   "name": "EFileWrite",
+   "kind": "enum",
+   "module": "Core",
+   "include": "HAL/FileManager.h",
+   "base": "",
+   "python": "",
+   "note": "Plain enum of write flags; only FILEWRITE_None (the default argument of IFileManager::Copy, HAL/FileManager.h:110) is recorded. [real build 2026-11-27, round 2]",
+   "members": [
+    {
+     "cpp": "FILEWRITE_None",
+     "name": "FILEWRITE_None",
+     "kind": "enumerator",
+     "type": "",
+     "python": "",
+     "confidence": "VERIFIED",
+     "note": "Default argument in the real IFileManager::Copy declaration (HAL/FileManager.h:110, 5.8.4). [real build 2026-11-27, round 2]"
+    }
+   ],
+   "class_confidence": "VERIFIED",
+   "side": "cpp"
+  },
+  {
    "name": "IFileManager",
    "kind": "class",
    "module": "Core",
@@ -634,6 +727,15 @@
      "python": "",
      "confidence": "KNOWN",
      "note": "Tree=true creates parents."
+    },
+    {
+     "cpp": "virtual uint32 Copy(const TCHAR* Dest, const TCHAR* Src, bool Replace=1, bool EvenIfReadOnly=0, bool Attributes=0, FCopyProgress* Progress = nullptr, EFileRead ReadFlags=FILEREAD_None, EFileWrite WriteFlags=FILEWRITE_None) = 0",
+     "name": "Copy",
+     "kind": "method",
+     "type": "uint32",
+     "python": "",
+     "confidence": "VERIFIED",
+     "note": "Real declaration (pure virtual) - Runtime/Core/Public/HAL/FileManager.h:110 (5.8.4); compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27 (REPORT.md section 13 (auto-capture code, commit 24c4f5a, built first try with 0 warnings)). Returns COPY_OK (0) on success. Call as IFileManager::Get().Copy(*Dest, *Src). [real build 2026-11-27, round 2]"
     }
    ],
    "class_confidence": "KNOWN",
@@ -725,20 +827,42 @@
      "kind": "static",
      "type": "bool",
      "python": "",
-     "confidence": "KNOWN",
-     "note": "Param WITHOUT the dash: FParse::Param(FCommandLine::Get(), TEXT(\"SunturnSafe\"))."
+     "confidence": "VERIFIED",
+     "note": "Real declaration: static CORE_API bool Param(const TCHAR* Stream, const TCHAR* Param); - Runtime/Core/Public/Misc/Parse.h:127 (5.8.4); compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27 (REPORT.md section 13 (auto-capture code, commit 24c4f5a, built first try with 0 warnings)). Param WITHOUT the dash: FParse::Param(FCommandLine::Get(), TEXT(\"SunturnSafe\")). [real build 2026-11-27, round 2]"
     },
     {
-     "cpp": "static bool Value(const TCHAR* Stream, const TCHAR* Match, FString& Value, bool bShouldStopOnSeparator = true)",
+     "cpp": "static bool Value(const TCHAR* Stream, const TCHAR* Match, FString& Value, bool bShouldStopOnSeparator = true, const TCHAR** OptStreamGotTo = nullptr)",
      "name": "Value",
      "kind": "static",
      "type": "bool",
      "python": "",
-     "confidence": "KNOWN",
-     "note": "Match INCLUDES \"=\": TEXT(\"SunturnChapter=\"). Read numbers as FString and parse with the core (locale-proof)."
+     "confidence": "VERIFIED",
+     "note": "Real declaration: static CORE_API bool Value(const TCHAR* Stream, const TCHAR* Match, FString& Value, bool bShouldStopOnSeparator = true, const TCHAR** OptStreamGotTo = nullptr); - Runtime/Core/Public/Misc/Parse.h:71 (5.8.4); compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27 (REPORT.md section 13 (auto-capture code, commit 24c4f5a, built first try with 0 warnings)). Match INCLUDES \"=\": TEXT(\"SunturnChapter=\"). Read numbers as FString and parse with the core (locale-proof). [real build 2026-11-27, round 2]"
     }
    ],
    "class_confidence": "KNOWN",
+   "side": "cpp"
+  },
+  {
+   "name": "FChar",
+   "kind": "struct",
+   "module": "Core",
+   "include": "Misc/Char.h",
+   "base": "",
+   "python": "",
+   "note": "FChar = TChar<TCHAR>; reached through CoreMinimal.h (SunturnDirector.cpp uses it without including Misc/Char.h and compiled). Character classes are ASCII/Unicode tests, not locale-dependent. [real build 2026-11-27, round 2]",
+   "members": [
+    {
+     "cpp": "static bool IsAlnum(CharType Char)",
+     "name": "IsAlnum",
+     "kind": "static",
+     "type": "bool",
+     "python": "",
+     "confidence": "VERIFIED",
+     "note": "Member of template <typename CharType> struct TChar - Runtime/Core/Public/Misc/Char.h:219 (5.8.4); compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27 (REPORT.md section 13 (auto-capture code, commit 24c4f5a, built first try with 0 warnings)). [real build 2026-11-27, round 2]"
+    }
+   ],
+   "class_confidence": "VERIFIED",
    "side": "cpp"
   },
   {
@@ -3898,7 +4022,7 @@
      "type": "",
      "python": "",
      "confidence": "KNOWN",
-     "note": "Slate-font variant. The 4-argument call compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27: SunturnHUD.cpp HasSlateFileFonts took the true branch (the C4996 for the deprecated FSlateFontInfo constructor was emitted from inside that branch, line 72, which also holds FCanvasTextItem(Pos, FText, *FontInfo, Color)). Exact header line not quoted; the earlier record had a fifth parameter 'const UFont* InFont = nullptr' that is not confirmed, so only the 4-parameter form is recorded and declared (stricter). Fallback when a font file is missing: UFont* / GEngine->GetLargeFont(). [real build 2026-11-27]"
+     "note": "Slate-font variant. The 4-argument call compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27: SunturnHUD.cpp HasSlateFileFonts took the true branch (the C4996 for the deprecated FSlateFontInfo constructor was emitted from inside that branch, line 72, which also holds FCanvasTextItem(Pos, FText, *FontInfo, Color)). Exact header line not quoted; the earlier record had a fifth parameter 'const UFont* InFont = nullptr' that is not confirmed, so only the 4-parameter form is recorded and declared (stricter). Fallback when a font file is missing: UFont* / GEngine->GetLargeFont(). [real build 2026-11-27] RUNTIME (REPORT.md section 15, item 2, from the 5.8.4 source): with an FSlateFontInfo built from a file (FontObject null) the item NEVER DRAWS - FCanvasSimpleTextItem sets Font = Cast<const UFont>(InFontInfo.FontObject) (Runtime/Engine/Public/CanvasItem.h:448-451), HasValidText() is 'return Font != nullptr;' (Runtime/Engine/Private/UserInterface/CanvasItem.cpp:951-953) and FCanvasTextItemBase::Draw returns at once (CanvasItem.cpp:859-862), DrawnSize stays 0. Draw TTF text with a UFont* (TTF imported as a UFont asset) or an FSlateFontInfo whose FontObject is that UFont. [real build 2026-11-27, round 2]"
     },
     {
      "cpp": "FVector2D Scale",
@@ -4314,7 +4438,7 @@
      "type": "",
      "python": "",
      "confidence": "VERIFIED",
-     "note": "Composite-font constructor, public, SLATECORE_API - Runtime/SlateCore/Public/Fonts/SlateFontInfo.h:227 (5.8.4). Used by SunturnHUD.cpp MakeFileFontInfo (commit 80e775f); compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27 (second build: 0 warnings). [real build 2026-11-27]"
+     "note": "Composite-font constructor, public, SLATECORE_API - Runtime/SlateCore/Public/Fonts/SlateFontInfo.h:227 (5.8.4). Used by SunturnHUD.cpp MakeFileFontInfo (commit 80e775f); compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27 (second build: 0 warnings). [real build 2026-11-27] RUNTIME: an FSlateFontInfo built this way has FontObject == null, so FCanvasTextItem draws nothing with it on 5.8 (see FCanvasTextItem; REPORT.md section 15 item 2). It compiles; it is not a way to draw TTF text on the canvas. [real build 2026-11-27, round 2]"
     },
     {
      "cpp": "FSlateFontInfo(const FString& InFontName, float InSize, EFontHinting InHinting = EFontHinting::Default, const FFontOutlineSettings& InOutlineSettings = FFontOutlineSettings())",
@@ -4578,7 +4702,7 @@
      "type": "FString",
      "python": "",
      "confidence": "VERIFIED",
-     "note": "Real declaration: static CORE_API FString GetGraphicsRHI(); public - Runtime/Core/Public/Misc/App.h:104 (5.8.4); compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27 (SunturnDiagnostics.cpp GraphicsRhiName<FApp> takes the available branch). Name of the graphics RHI in use (\"D3D12\", \"Vulkan\" ...); runtime value still to be seen in the F9 report. [real build 2026-11-27]"
+     "note": "Real declaration: static CORE_API FString GetGraphicsRHI(); public - Runtime/Core/Public/Misc/App.h:104 (5.8.4); compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27 (SunturnDiagnostics.cpp GraphicsRhiName<FApp> takes the available branch). Name of the graphics RHI in use (\"D3D12\", \"Vulkan\" ...); runtime value still to be seen in the F9 report. [real build 2026-11-27] Runtime value on the owner's PC (RTX 3090): the F9 report shows 'graphics RHI: D3D12 (SM6)'. [real build 2026-11-27, round 2]"
     }
    ],
    "class_confidence": "KNOWN",
@@ -4779,7 +4903,7 @@
      "type": "void",
      "python": "quit_game",
      "confidence": "VERIFIED",
-     "note": ""
+     "note": "Real declaration: static ENGINE_API void QuitGame(const UObject* WorldContextObject, class APlayerController* SpecificPlayer, TEnumAsByte<EQuitPreference::Type> QuitPreference, bool bIgnorePlatformRestrictions); - Runtime/Engine/Classes/Kismet/KismetSystemLibrary.h:649 (5.8.4); compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27 (REPORT.md section 13 (auto-capture code, commit 24c4f5a, built first try with 0 warnings)). Runtime: 5 -game runs ended by themselves with exit code 0. In Play-in-Editor it only closes the PIE viewport, never the editor (it sends the console command 'quit'; KismetSystemLibrary.cpp:650-671, LocalPlayer.cpp:1333-1344, 1620-1623 - read in the source, not exercised in PIE). [real build 2026-11-27, round 2]"
     },
     {
      "cpp": "static FString GetEngineVersion()",
@@ -4833,7 +4957,7 @@
    "include": "Kismet/KismetSystemLibrary.h",
    "base": "",
    "python": "QuitPreference",
-   "note": "",
+   "note": "Real shape: namespace EQuitPreference { enum Type : int { Quit, Background, }; } - Runtime/Engine/Classes/Kismet/KismetSystemLibrary.h:67-75 (5.8.4). [real build 2026-11-27, round 2]",
    "members": [
     {
      "cpp": "EQuitPreference::Quit",
@@ -4843,6 +4967,15 @@
      "python": "QUIT",
      "confidence": "VERIFIED",
      "note": ""
+    },
+    {
+     "cpp": "EQuitPreference::Background",
+     "name": "Background",
+     "kind": "enumerator",
+     "type": "",
+     "python": "BACKGROUND",
+     "confidence": "VERIFIED",
+     "note": "Second enumerator in the real header (KismetSystemLibrary.h:67-75, 5.8.4). [real build 2026-11-27, round 2]"
     }
    ],
    "python_file": "KismetSystemLibrary.h",
@@ -13707,7 +13840,7 @@
    "type": "int",
    "meaning": "0 = software Lumen (mesh distance fields). Keep 0.",
    "confidence": "KNOWN",
-   "note": "Needs SM6 + RT capable GPU when 1."
+   "note": "Needs SM6 + RT capable GPU when 1. Observed = 1 on the owner's PC run (2026-11-27, RTX 3090, not set by the project), with an intermittent GPU crash on the first frames (DXGI_ERROR_DEVICE_HUNG, Lumen + virtual shadow maps; REPORT.md section 15 item 1). [real build 2026-11-27, round 2]"
   },
   {
    "name": "r.Lumen.TraceMeshSDFs",
@@ -14158,6 +14291,222 @@
    "line": "+DebugExecBindings=(Key=F3,Command=\"viewmode lit\")",
    "confidence": "UNSURE",
    "note": "See the line above. [added by shell fix pass 2026-11-27]"
+  },
+  {
+   "file": "DefaultInput.ini",
+   "section": "/Script/Engine.InputSettings",
+   "line": "-AxisConfig=(AxisKeyName=\"Gamepad_LeftX\",AxisProperties=(DeadZone=0.25,Exponent=1.f,Sensitivity=1.f))",
+   "confidence": "VERIFIED",
+   "note": "Engine default axis list (62 lines: '-AxisConfig=' removals and '+AxisConfig=' entries incl. MouseWheelAxis, triggers, gestures, XR controllers). Written by the UE 5.8.4 editor itself (it re-serialised [/Script/Engine.InputSettings] into DefaultInput.ini on 2026-11-27; committed as 2d01917, REPORT.md section 14): the key exists in 5.8.4 and the value is the editor's. engine_serialised: the lint accepts any value for this key. [real build 2026-11-27, round 2]",
+   "engine_serialised": true
+  },
+  {
+   "file": "DefaultInput.ini",
+   "section": "/Script/Engine.InputSettings",
+   "line": "bAltEnterTogglesFullscreen=True",
+   "confidence": "VERIFIED",
+   "note": "Written by the UE 5.8.4 editor itself (it re-serialised [/Script/Engine.InputSettings] into DefaultInput.ini on 2026-11-27; committed as 2d01917, REPORT.md section 14): the key exists in 5.8.4 and the value is the editor's. engine_serialised: the lint accepts any value for this key. [real build 2026-11-27, round 2]",
+   "engine_serialised": true
+  },
+  {
+   "file": "DefaultInput.ini",
+   "section": "/Script/Engine.InputSettings",
+   "line": "bF11TogglesFullscreen=True",
+   "confidence": "VERIFIED",
+   "note": "Written by the UE 5.8.4 editor itself (it re-serialised [/Script/Engine.InputSettings] into DefaultInput.ini on 2026-11-27; committed as 2d01917, REPORT.md section 14): the key exists in 5.8.4 and the value is the editor's. engine_serialised: the lint accepts any value for this key. [real build 2026-11-27, round 2]",
+   "engine_serialised": true
+  },
+  {
+   "file": "DefaultInput.ini",
+   "section": "/Script/Engine.InputSettings",
+   "line": "bUseMouseForTouch=False",
+   "confidence": "VERIFIED",
+   "note": "Written by the UE 5.8.4 editor itself (it re-serialised [/Script/Engine.InputSettings] into DefaultInput.ini on 2026-11-27; committed as 2d01917, REPORT.md section 14): the key exists in 5.8.4 and the value is the editor's. engine_serialised: the lint accepts any value for this key. [real build 2026-11-27, round 2]",
+   "engine_serialised": true
+  },
+  {
+   "file": "DefaultInput.ini",
+   "section": "/Script/Engine.InputSettings",
+   "line": "bEnableMouseSmoothing=True",
+   "confidence": "VERIFIED",
+   "note": "Written by the UE 5.8.4 editor itself (it re-serialised [/Script/Engine.InputSettings] into DefaultInput.ini on 2026-11-27; committed as 2d01917, REPORT.md section 14): the key exists in 5.8.4 and the value is the editor's. engine_serialised: the lint accepts any value for this key. [real build 2026-11-27, round 2]",
+   "engine_serialised": true
+  },
+  {
+   "file": "DefaultInput.ini",
+   "section": "/Script/Engine.InputSettings",
+   "line": "bEnableFOVScaling=True",
+   "confidence": "VERIFIED",
+   "note": "Written by the UE 5.8.4 editor itself (it re-serialised [/Script/Engine.InputSettings] into DefaultInput.ini on 2026-11-27; committed as 2d01917, REPORT.md section 14): the key exists in 5.8.4 and the value is the editor's. engine_serialised: the lint accepts any value for this key. [real build 2026-11-27, round 2]",
+   "engine_serialised": true
+  },
+  {
+   "file": "DefaultInput.ini",
+   "section": "/Script/Engine.InputSettings",
+   "line": "bCaptureMouseOnLaunch=True",
+   "confidence": "VERIFIED",
+   "note": "Written by the UE 5.8.4 editor itself (it re-serialised [/Script/Engine.InputSettings] into DefaultInput.ini on 2026-11-27; committed as 2d01917, REPORT.md section 14): the key exists in 5.8.4 and the value is the editor's. engine_serialised: the lint accepts any value for this key. [real build 2026-11-27, round 2]",
+   "engine_serialised": true
+  },
+  {
+   "file": "DefaultInput.ini",
+   "section": "/Script/Engine.InputSettings",
+   "line": "bEnableLegacyInputScales=True",
+   "confidence": "VERIFIED",
+   "note": "Written by the UE 5.8.4 editor itself (it re-serialised [/Script/Engine.InputSettings] into DefaultInput.ini on 2026-11-27; committed as 2d01917, REPORT.md section 14): the key exists in 5.8.4 and the value is the editor's. engine_serialised: the lint accepts any value for this key. [real build 2026-11-27, round 2]",
+   "engine_serialised": true
+  },
+  {
+   "file": "DefaultInput.ini",
+   "section": "/Script/Engine.InputSettings",
+   "line": "bEnableMotionControls=True",
+   "confidence": "VERIFIED",
+   "note": "Written by the UE 5.8.4 editor itself (it re-serialised [/Script/Engine.InputSettings] into DefaultInput.ini on 2026-11-27; committed as 2d01917, REPORT.md section 14): the key exists in 5.8.4 and the value is the editor's. engine_serialised: the lint accepts any value for this key. [real build 2026-11-27, round 2]",
+   "engine_serialised": true
+  },
+  {
+   "file": "DefaultInput.ini",
+   "section": "/Script/Engine.InputSettings",
+   "line": "bFilterInputByPlatformUser=False",
+   "confidence": "VERIFIED",
+   "note": "Written by the UE 5.8.4 editor itself (it re-serialised [/Script/Engine.InputSettings] into DefaultInput.ini on 2026-11-27; committed as 2d01917, REPORT.md section 14): the key exists in 5.8.4 and the value is the editor's. engine_serialised: the lint accepts any value for this key. [real build 2026-11-27, round 2]",
+   "engine_serialised": true
+  },
+  {
+   "file": "DefaultInput.ini",
+   "section": "/Script/Engine.InputSettings",
+   "line": "bShouldFlushPressedKeysOnViewportFocusLost=True",
+   "confidence": "VERIFIED",
+   "note": "Written by the UE 5.8.4 editor itself (it re-serialised [/Script/Engine.InputSettings] into DefaultInput.ini on 2026-11-27; committed as 2d01917, REPORT.md section 14): the key exists in 5.8.4 and the value is the editor's. engine_serialised: the lint accepts any value for this key. [real build 2026-11-27, round 2]",
+   "engine_serialised": true
+  },
+  {
+   "file": "DefaultInput.ini",
+   "section": "/Script/Engine.InputSettings",
+   "line": "bAlwaysShowTouchInterface=False",
+   "confidence": "VERIFIED",
+   "note": "Written by the UE 5.8.4 editor itself (it re-serialised [/Script/Engine.InputSettings] into DefaultInput.ini on 2026-11-27; committed as 2d01917, REPORT.md section 14): the key exists in 5.8.4 and the value is the editor's. engine_serialised: the lint accepts any value for this key. [real build 2026-11-27, round 2]",
+   "engine_serialised": true
+  },
+  {
+   "file": "DefaultInput.ini",
+   "section": "/Script/Engine.InputSettings",
+   "line": "bShowConsoleOnFourFingerTap=True",
+   "confidence": "VERIFIED",
+   "note": "Written by the UE 5.8.4 editor itself (it re-serialised [/Script/Engine.InputSettings] into DefaultInput.ini on 2026-11-27; committed as 2d01917, REPORT.md section 14): the key exists in 5.8.4 and the value is the editor's. engine_serialised: the lint accepts any value for this key. [real build 2026-11-27, round 2]",
+   "engine_serialised": true
+  },
+  {
+   "file": "DefaultInput.ini",
+   "section": "/Script/Engine.InputSettings",
+   "line": "bEnableGestureRecognizer=False",
+   "confidence": "VERIFIED",
+   "note": "Written by the UE 5.8.4 editor itself (it re-serialised [/Script/Engine.InputSettings] into DefaultInput.ini on 2026-11-27; committed as 2d01917, REPORT.md section 14): the key exists in 5.8.4 and the value is the editor's. engine_serialised: the lint accepts any value for this key. [real build 2026-11-27, round 2]",
+   "engine_serialised": true
+  },
+  {
+   "file": "DefaultInput.ini",
+   "section": "/Script/Engine.InputSettings",
+   "line": "bUseAutocorrect=False",
+   "confidence": "VERIFIED",
+   "note": "Written by the UE 5.8.4 editor itself (it re-serialised [/Script/Engine.InputSettings] into DefaultInput.ini on 2026-11-27; committed as 2d01917, REPORT.md section 14): the key exists in 5.8.4 and the value is the editor's. engine_serialised: the lint accepts any value for this key. [real build 2026-11-27, round 2]",
+   "engine_serialised": true
+  },
+  {
+   "file": "DefaultInput.ini",
+   "section": "/Script/Engine.InputSettings",
+   "line": "bEnabledLegacyMappingDeprecationWarnings=True",
+   "confidence": "VERIFIED",
+   "note": "Written by the UE 5.8.4 editor itself (it re-serialised [/Script/Engine.InputSettings] into DefaultInput.ini on 2026-11-27; committed as 2d01917, REPORT.md section 14): the key exists in 5.8.4 and the value is the editor's. engine_serialised: the lint accepts any value for this key. [real build 2026-11-27, round 2]",
+   "engine_serialised": true
+  },
+  {
+   "file": "DefaultInput.ini",
+   "section": "/Script/Engine.InputSettings",
+   "line": "bEnablePreferredInputAPIPreferences=False",
+   "confidence": "VERIFIED",
+   "note": "Written by the UE 5.8.4 editor itself (it re-serialised [/Script/Engine.InputSettings] into DefaultInput.ini on 2026-11-27; committed as 2d01917, REPORT.md section 14): the key exists in 5.8.4 and the value is the editor's. engine_serialised: the lint accepts any value for this key. [real build 2026-11-27, round 2]",
+   "engine_serialised": true
+  },
+  {
+   "file": "DefaultInput.ini",
+   "section": "/Script/Engine.InputSettings",
+   "line": "DefaultPreferredInputAPIList=",
+   "confidence": "VERIFIED",
+   "note": "Written by the UE 5.8.4 editor itself (it re-serialised [/Script/Engine.InputSettings] into DefaultInput.ini on 2026-11-27; committed as 2d01917, REPORT.md section 14): the key exists in 5.8.4 and the value is the editor's. engine_serialised: the lint accepts any value for this key. [real build 2026-11-27, round 2]",
+   "engine_serialised": true
+  },
+  {
+   "file": "DefaultInput.ini",
+   "section": "/Script/Engine.InputSettings",
+   "line": "DefaultViewportMouseCaptureMode=CapturePermanently_IncludingInitialMouseDown",
+   "confidence": "VERIFIED",
+   "note": "Written by the UE 5.8.4 editor itself (it re-serialised [/Script/Engine.InputSettings] into DefaultInput.ini on 2026-11-27; committed as 2d01917, REPORT.md section 14): the key exists in 5.8.4 and the value is the editor's. engine_serialised: the lint accepts any value for this key. [real build 2026-11-27, round 2]",
+   "engine_serialised": true
+  },
+  {
+   "file": "DefaultInput.ini",
+   "section": "/Script/Engine.InputSettings",
+   "line": "DefaultViewportMouseLockMode=LockOnCapture",
+   "confidence": "VERIFIED",
+   "note": "Written by the UE 5.8.4 editor itself (it re-serialised [/Script/Engine.InputSettings] into DefaultInput.ini on 2026-11-27; committed as 2d01917, REPORT.md section 14): the key exists in 5.8.4 and the value is the editor's. engine_serialised: the lint accepts any value for this key. [real build 2026-11-27, round 2]",
+   "engine_serialised": true
+  },
+  {
+   "file": "DefaultInput.ini",
+   "section": "/Script/Engine.InputSettings",
+   "line": "FOVScale=0.011110",
+   "confidence": "VERIFIED",
+   "note": "Written by the UE 5.8.4 editor itself (it re-serialised [/Script/Engine.InputSettings] into DefaultInput.ini on 2026-11-27; committed as 2d01917, REPORT.md section 14): the key exists in 5.8.4 and the value is the editor's. engine_serialised: the lint accepts any value for this key. [real build 2026-11-27, round 2]",
+   "engine_serialised": true
+  },
+  {
+   "file": "DefaultInput.ini",
+   "section": "/Script/Engine.InputSettings",
+   "line": "DoubleClickTime=0.200000",
+   "confidence": "VERIFIED",
+   "note": "Written by the UE 5.8.4 editor itself (it re-serialised [/Script/Engine.InputSettings] into DefaultInput.ini on 2026-11-27; committed as 2d01917, REPORT.md section 14): the key exists in 5.8.4 and the value is the editor's. engine_serialised: the lint accepts any value for this key. [real build 2026-11-27, round 2]",
+   "engine_serialised": true
+  },
+  {
+   "file": "DefaultInput.ini",
+   "section": "/Script/Engine.InputSettings",
+   "line": "DeprecatedActionAndAxisNames=()",
+   "confidence": "VERIFIED",
+   "note": "Written by the UE 5.8.4 editor itself (it re-serialised [/Script/Engine.InputSettings] into DefaultInput.ini on 2026-11-27; committed as 2d01917, REPORT.md section 14): the key exists in 5.8.4 and the value is the editor's. engine_serialised: the lint accepts any value for this key. [real build 2026-11-27, round 2]",
+   "engine_serialised": true
+  },
+  {
+   "file": "DefaultInput.ini",
+   "section": "/Script/Engine.InputSettings",
+   "line": "DefaultPlayerInputClass=/Script/EnhancedInput.EnhancedPlayerInput",
+   "confidence": "VERIFIED",
+   "note": "Proves Enhanced Input is the default player-input class in 5.8.4. Fallback if keys do nothing: /Script/Engine.PlayerInput (UNSURE fallback, see UE_API_FACTS.md section 2). Written by the UE 5.8.4 editor itself (it re-serialised [/Script/Engine.InputSettings] into DefaultInput.ini on 2026-11-27; committed as 2d01917, REPORT.md section 14): the key exists in 5.8.4 and the value is the editor's. engine_serialised: the lint accepts any value for this key. [real build 2026-11-27, round 2]",
+   "engine_serialised": true
+  },
+  {
+   "file": "DefaultInput.ini",
+   "section": "/Script/Engine.InputSettings",
+   "line": "DefaultInputComponentClass=/Script/EnhancedInput.EnhancedInputComponent",
+   "confidence": "VERIFIED",
+   "note": "Fallback: /Script/Engine.InputComponent (UNSURE fallback). Written by the UE 5.8.4 editor itself (it re-serialised [/Script/Engine.InputSettings] into DefaultInput.ini on 2026-11-27; committed as 2d01917, REPORT.md section 14): the key exists in 5.8.4 and the value is the editor's. engine_serialised: the lint accepts any value for this key. [real build 2026-11-27, round 2]",
+   "engine_serialised": true
+  },
+  {
+   "file": "DefaultInput.ini",
+   "section": "/Script/Engine.InputSettings",
+   "line": "DefaultTouchInterface=/Engine/MobileResources/HUD/DefaultVirtualJoysticks.DefaultVirtualJoysticks",
+   "confidence": "VERIFIED",
+   "note": "Written by the UE 5.8.4 editor itself (it re-serialised [/Script/Engine.InputSettings] into DefaultInput.ini on 2026-11-27; committed as 2d01917, REPORT.md section 14): the key exists in 5.8.4 and the value is the editor's. engine_serialised: the lint accepts any value for this key. [real build 2026-11-27, round 2]",
+   "engine_serialised": true
+  },
+  {
+   "file": "DefaultInput.ini",
+   "section": "/Script/Engine.InputSettings",
+   "line": "-ConsoleKeys=Tilde",
+   "confidence": "VERIFIED",
+   "note": "'-ConsoleKeys=Tilde' then '+ConsoleKeys=Tilde'. Written by the UE 5.8.4 editor itself (it re-serialised [/Script/Engine.InputSettings] into DefaultInput.ini on 2026-11-27; committed as 2d01917, REPORT.md section 14): the key exists in 5.8.4 and the value is the editor's. engine_serialised: the lint accepts any value for this key. [real build 2026-11-27, round 2]",
+   "engine_serialised": true
   }
  ],
  "deprecated_legend": "A member with \"deprecated\": \"<version>\" carries UE_DEPRECATED(<version>, ...) in the real engine. Do not use it: Unreal removes deprecated API about two releases later. The mock-compile stubs declare it [[deprecated]] and the mock compile treats any use as an error.",

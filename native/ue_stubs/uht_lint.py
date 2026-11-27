@@ -17,7 +17,8 @@ Checks (ERROR = the real toolchain or our policy rejects it; WARN = review it):
   uproject           Sunturn.uproject is valid JSON and lists the module.
   build-modules      Build.cs dependency modules cover the module of every engine header included
                      (include -> module map from docs/ue_api_facts.json).
-  ini                the ini files parse and every key is in the facts ini table.
+  ini                the ini files parse and every key is in the facts ini table (a value that differs from
+                     the table is a WARN, except for keys marked "engine_serialised": written by the editor).
   ascii              every file under Shell/ is pure ASCII.
   name-collision     our members / locals / parameters must not reuse a member name of an engine
                      base class (MSVC C4458/C4456 are errors in Unreal; UHT rejects a UPROPERTY that
@@ -374,7 +375,8 @@ class Lint:
         for k in self.facts.get("ini_keys", []):
             line = k["line"]
             key = line.split("=", 1)[0].strip()
-            table.setdefault((k["file"], k["section"]), {}).setdefault(key.lstrip("+-"), []).append((line, k["confidence"]))
+            table.setdefault((k["file"], k["section"]), {}).setdefault(key.lstrip("+-"), []).append(
+                (line, k["confidence"], bool(k.get("engine_serialised"))))
         for f in sorted(os.listdir(cfg)) if os.path.isdir(cfg) else []:
             if not f.endswith(".ini"):
                 continue
@@ -408,6 +410,9 @@ class Lint:
                     self.err("ini", "%s:%d" % (r, i), "key not in the facts ini table: [%s] %s" % (section, s))
                     continue
                 exact = [e for e in entries if e[0] == s]
+                if not exact and any(e[2] for e in entries):
+                    # "engine_serialised": the editor itself wrote this key (values are the editor's).
+                    continue
                 if not exact:
                     self.warn("ini", "%s:%d" % (r, i), "value differs from the facts table: %s (facts: %s)"
                               % (s, " / ".join(e[0] for e in entries)))

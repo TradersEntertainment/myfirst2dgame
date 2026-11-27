@@ -66,14 +66,33 @@ def pick_static_mesh(assets, asset_id):
     return best["object_path"], "%d meshes in folder; picked the largest" % len(meshes)
 
 
-def _num(value):
-    try:
-        f = float(value)
-    except Exception:
-        return None
-    if math.isnan(f) or math.isinf(f):
-        return None
-    return f
+def bounds_from_origin_extent(origin, extent, what):
+    """[minx, miny, minz, maxx, maxy, maxz] (cm) from a box origin and half-extent.
+
+    origin / extent: three raw values each (anything float() accepts).
+    Returns None only when a value is not a number at all (unreadable bounds).
+    A NaN or infinite value (a broken mesh) does not drop the mesh: that axis
+    becomes [0.0, 0.0] and a warning names the mesh. The manifest must never
+    hold NaN / Infinity (the C++ reader rejects the whole file), and zeroing
+    the whole axis keeps min <= max.
+    """
+    bad_axes = []
+    lo, hi = [], []
+    for i, axis in enumerate("xyz"):
+        try:
+            oi, ei = float(origin[i]), float(extent[i])
+        except Exception:
+            return None
+        mn, mx = oi - ei, oi + ei
+        if not all(math.isfinite(v) for v in (oi, ei, mn, mx)):
+            bad_axes.append(axis)
+            mn, mx = 0.0, 0.0
+        lo.append(round(mn, 3))
+        hi.append(round(mx, 3))
+    if bad_axes:
+        LOG.warn("%s: non-finite bounds on axis %s; written as 0.0 (check the mesh in Blender)"
+                 % (what, ", ".join(bad_axes)))
+    return lo + hi
 
 
 def _material_details(mi):
@@ -112,11 +131,9 @@ def describe_mesh(object_path):
         b = mesh.get_bounds()
         o = getp(b, "origin")
         e = getp(b, "box_extent")
-        oc = [_num(getp(o, k)) for k in ("x", "y", "z")]
-        ec = [_num(getp(e, k)) for k in ("x", "y", "z")]
-        if None not in oc and None not in ec:
-            bounds_cm = [round(oc[i] - ec[i], 3) for i in range(3)] + \
-                        [round(oc[i] + ec[i], 3) for i in range(3)]
+        bounds_cm = bounds_from_origin_extent([getp(o, k) for k in ("x", "y", "z")],
+                                              [getp(e, k) for k in ("x", "y", "z")],
+                                              object_path)
     except Exception as exc:
         LOG.warn("get_bounds(%s) failed: %s" % (object_path, exc))
     if bounds_cm is None:

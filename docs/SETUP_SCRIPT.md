@@ -26,9 +26,13 @@ azar azar çalışır; editör donmaz.
    sounds, then every 25 sounds. In Play, press F5 or Stop and Play again to load what is ready.
 4. İsteğe bağlı "geliştirme" malzemeleri kurulur (`glow`, `tint_opaque`); hata olursa sadece o
    malzeme "ok": false olur, oyun Epic'in hazır malzemeleriyle çalışır.
-5. Her şey kaydedilir; son satır: `Sunturn setup finished: N meshes, M sounds, K errors`.
-   Bir şey içe aktarıldıysa hemen önceki satır F5 / Stop + Play hatırlatmasıdır.
-   Çalışırken en az 5 saniyede bir `import progress: …` satırı yazılır. Pencere açılmaz.
+5. Her şey kaydedilir; son satır: `Sunturn setup finished: N meshes, M sounds, K errors (S s)`
+   (S = geçen süre / elapsed seconds). Bir şey içe aktarıldıysa hemen önceki satır F5 / Stop + Play
+   hatırlatmasıdır. Her dosya bitince bir satır yazılır; bir dosya 5 saniyeden uzun sürerse
+   `import progress: … still working on <dosya> (<yöntem>, N s)` satırı gelir (N = o dosyanın
+   başlamasından beri geçen gerçek süre). Pencere açılmaz.
+   / Every finished file logs a line; when one file takes longer than 5 s, a
+   `still working on …` line names it with the wall-clock seconds since it started.
 
 Re-running is always safe: unchanged files are skipped, and the manifest is rebuilt from what exists.
 
@@ -67,7 +71,7 @@ Aynı satırlar Output Log'da `[sunturn]` önekiyle görünür. Hata ayıklama i
 
 | key | meaning |
 |---|---|
-| `meshes.<assetId>.path` | StaticMesh object path, e.g. `/Game/Sunturn/Gen/Meshes/cal_cube/cal_cube.cal_cube` |
+| `meshes.<assetId>.path` | StaticMesh object path, e.g. `/Game/Sunturn/Gen/Meshes/cal_cube/cal_cube/StaticMeshes/cal_cube.cal_cube` (UE 5.8.4; never guessed, always read from the registry) |
 | `meshes.<assetId>.slots` | material slot names in slot order (`opaque`, `emit_window`, …) |
 | `meshes.<assetId>.bounds_cm` | mesh-local bounds `[minx,miny,minz,maxx,maxy,maxz]` in Unreal cm |
 | `audio.<id>.path` | SoundWave object path |
@@ -76,7 +80,10 @@ Aynı satırlar Output Log'da `[sunturn]` önekiyle görünür. Hata ayıklama i
 
 A mesh missing from `meshes` failed to import (see `errors`); the game shows a placeholder for it.
 The file is written atomically (`gen_manifest.json.tmp` + rename) several times per run, always in this
-same shape; an intermediate one simply lists fewer entries.
+same shape; an intermediate one simply lists fewer entries. It is strict JSON: never `NaN` / `Infinity`
+(the C++ reader would reject the whole file). A mesh whose bounds come back NaN / infinite gets `0.0` on
+that axis and a `WARN … non-finite bounds` line; a value that still cannot be written makes that one
+write fail with an `ERROR could not write manifest …` line and the previous file stays.
 
 Enhancement parameter names (for the shell): `glow` → `Color` (vector), `Intensity` (scalar);
 `tint_opaque` → `BaseColor` (vector), `Roughness` (scalar).
@@ -93,6 +100,38 @@ In `sunturn_setup/materials.py`:
    facts comment, then run `/opt/sunturn/venv/bin/python pipeline/tests/test_setup.py`.
 
 Stubs today (reported `"not built yet"`): `wind_foliage`, `water`, `sky_dome`, `particles`, `painterly_post`.
+
+## Gerçek Unreal Engine 5.8.4'te görülen (2026-11-27) / Seen on a real Unreal Engine 5.8.4 (2026-11-27)
+İlk gerçek çalıştırma, sahibin Windows 11 bilgisayarında (kanıt: `docs/handoff/pc_runs/2026-11-27/`,
+`SunturnSetup.log` ve `REPORT.md`). / First real run, on the owner's PC.
+
+- **Sonuç / result**: `Sunturn setup finished: 3 meshes, 239 sounds, 0 errors`, hiç WARN / ERROR yok.
+  242 dosya **46 s**'de (18:40:47 → 18:41:33): dosya taraması ~2 s, 3 mesh ~5 s, 239 ses ~36 s
+  (kısa `.wav`'lar saniyede ~20, müzik `.ogg`'ları 1-2 s), malzemeler + kayıt ~3 s. / 242 files in
+  46 s: scan ~2 s, meshes ~5 s, sounds ~36 s, materials + save ~3 s.
+- **Mesh yöntemi / mesh strategy**: `assettools_default` (Interchange'in varsayılan glTF yığını) üç
+  mesh'in üçünde de çalıştı; yedek yöntemlere gerek olmadı. Nanite her mesh'te kapatıldı.
+- **Klasör düzeni / layout**: `X` dosyası `/Game/Sunturn/Gen/Meshes/X` hedefine aktarılınca
+  Interchange dosya adında bir alt klasör ve tür klasörleri açar / Interchange adds a folder named
+  after the file and one folder per asset type:
+  ```
+  /Game/Sunturn/Gen/Meshes/X/X/StaticMeshes/X     the StaticMesh (manifest path …/X.X)
+  /Game/Sunturn/Gen/Meshes/X/X/Materials/<name>   one per glTF material, named after it (= slot name)
+  /Game/Sunturn/Gen/Meshes/X/X/Textures/<name>    named after the glTF images (cal_board_basecolor …)
+  ```
+  Betik isim tahmin etmez (registry'den okur), bu yüzden bu düzen değişiklik gerektirmedi. Değişen bir
+  mesh yeniden aktarılırken `Meshes/X/` klasörünün **tamamı** silinir. / Nothing needed changing: the
+  script reads names from the registry, and a changed mesh replaces the whole `Meshes/X/` folder.
+  Slots of `cal_board`: `['opaque', 'emit_test', 'foliage']`.
+- **SoundFactory biçimleri / formats**: `wav, aif, aiff, ogg, flac, opus, mp3`. Her `.ogg` (ambiyans,
+  döngü, müzik) `soundfactory` ile aktarıldı; `.wav` ikizine gerek yok. / Every `.ogg` imported.
+- Testlerdeki sahte `unreal` modülü (`pipeline/tests/fake_unreal`) artık varsayılan olarak tam bu
+  düzeni ve biçim listesini, motor sürümünü 5.8.4 olarak üretir; eski düz (flat) düzen yalnızca açık
+  bir test seçeneğidir (`_sim.mesh_layout = "flat"`). / The test fake now reproduces exactly this by
+  default; the old flat layout is an explicit test option.
+- Bilinen açık / open item (REPORT.md, round 2): `cal_axes` and `cal_cube` render with the Default
+  Material in `-game` ("missing usage flag InstancedStaticMeshes") — the imported materials need the
+  instanced-static-mesh usage. Not handled by the setup yet.
 
 ## Sık görülen sorunlar / Likely problems
 - **`.ogg` not imported** → log: `SoundFactory does not list .ogg` … `ship a .wav twin`. Fix: put a
