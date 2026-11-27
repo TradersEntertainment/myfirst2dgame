@@ -8,7 +8,7 @@ owner's profile path is replaced with `%USERPROFILE%`.
 ## 1. Result in one paragraph
 
 The **first build succeeded** (exit 0) with **0 errors and 1 warning** (C4996, deprecated
-`FSlateFontInfo(FString, float)`). I fixed the warning (commit `ddd1df1`); the second build
+`FSlateFontInfo(FString, float)`). I fixed the warning (commit `80e775f`); the second build
 is **0 errors, 0 warnings**. The editor opened and the Python setup finished in 46 s:
 `Sunturn setup finished: 3 meshes, 239 sounds, 0 errors`. No Core file needed any change.
 
@@ -39,7 +39,7 @@ None. MSVC 14.44 with Unreal's warning set accepted every shell and Core file on
 - **C4996** (deprecation), first build only:
   `SunturnHUD.cpp(72,34): warning C4996: 'FSlateFontInfo::FSlateFontInfo': Use constructor with FCompositeFont instead. - Please update your code to the new API before upgrading to the next release, otherwise your project will no longer compile.`
   Cause: `FSlateFontInfo(const FString&, float, ...)` is `UE_DEPRECATED(5.6, ...)`.
-  **Fixed** (commit `ddd1df1`): new helper `MakeFileFontInfo<FontInfoT>(Path, Points)` builds
+  **Fixed** (commit `80e775f`): new helper `MakeFileFontInfo<FontInfoT>(Path, Points)` builds
   `FontInfoT(MakeShared<FStandaloneCompositeFont>(NAME_None, Path, EFontHinting::Default, EFontLoadingPolicy::LazyLoad), Points)`
   — exactly what the deprecated constructor did inside the engine
   (`LegacySlateFontInfoCache.cpp:88`), minus the engine's own per-path cache (the HUD already
@@ -165,5 +165,33 @@ diagnostic. No Linux re-run needed for Core.
   AxisConfig defaults, adding `MouseWheelAxis`, trigger and gesture axes, plus one blank line).
   The director may want to decide whether to add the AFS section to `.gitignore`-style handling or
   pre-empt it.
-- Commits on `claude/quirky-pascal-11u958`: `ddd1df1` (HUD font fix) and the evidence commit
+- Commits on `claude/quirky-pascal-11u958`: `80e775f` (HUD font fix) and the evidence commit
   that contains this file.
+
+## 11. Derle.bat test
+
+Run non-interactively with the editor open: `cmd /c "C:\Sunturn\Sunturn\Derle.bat < nul"`
+(run twice; same output both times).
+
+- **Engine found by itself**: `Motor / engine: "D:\Epic Games\UE_5.8"`. Step that found it:
+  the **launcher list via PowerShell** (`:from_launcher_list`). I verified this by running that
+  subroutine alone in a scratch batch file: it sets `ENGINE=D:\Epic Games\UE_5.8`. The default
+  `C:\Program Files\...` check misses, the registry key does not exist, and the drive scan is
+  never reached.
+- **Log written**: `C:\Sunturn\Sunturn\Saved\Logs\SunturnBuild.log`, with the header lines
+  (`Sunturn build started Cum 27.11.2026 18:44:01,93`, engine, project), the full UBT output and
+  `Build.bat exit code: 6`. The previous log was copied to `SunturnBuild-prev.log` as designed.
+- **Build outcome** (expected, because the editor is open): UBT printed
+  `Invalidating makefile for SunturnEditor (DefaultEngine.ini modified)` (the editor's own ini
+  edit), then `Unable to build while Live Coding is active. Exit the editor and game, or press
+  Ctrl+Alt+F11 if iterating on code in the editor or game` and
+  `Result: Failed (OtherCompilationError)`, exit code **6**.
+- **Verdict printed correctly**: `HATA  (failure, kod / code 6)` with the send-this-file line;
+  the script itself exited 1. `pause` returned at once with `< nul`.
+- One cosmetic gap: the `Hata iceren satirlar / lines with errors:` list was **empty**, because
+  the Live Coding message contains no ": error"/"error:". `docs/KURULUM.md:469` already covers
+  "Live Coding" as a symptom; adding `/c:"Live Coding"` to the `findstr` in `:failure` would make
+  the reason visible in the window.
+- The BASARILI path was not exercised by Derle.bat itself (the editor is open), but the same
+  `Build.bat` command line returned 0 twice earlier in this run (section 3), and the script tests
+  `"%RESULT%"=="0"` for it.
