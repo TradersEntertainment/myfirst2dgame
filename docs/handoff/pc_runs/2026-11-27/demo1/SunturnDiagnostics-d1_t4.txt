@@ -1,0 +1,93 @@
+SUNTURN DIAGNOSTICS
+written: 2026.11.27-22.08.40
+engine: 5.8.4-58902052+++UE5+Release-5.8
+graphics RHI: D3D12 (SM6)
+platform: Windows   build: Development
+project dir: C:/Sunturn/Sunturn/
+command line: -windowed -ResX=1920 -ResY=1080 -unattended -SunturnShot=25 -SunturnShotName=d1_t4 -SunturnShotQuit -log -SunturnProbeFile=probe_demo -SunturnDemoState=t4 -game
+data dir: C:/Sunturn/Sunturn/Content/Sunturn/Data/ (found)
+fps: 115.0   viewport 1920x1080   quality: start (scalability -1) + Lumen   safe mode: no
+player controller: ok
+engine debug keys: removed [], left [F3] (F3 = back to the lit view)
+screenshot: requested together with this report - the newest ScreenShot*.png in C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/
+probe_demo.json: 150 static placements, 0 calibration ids; light maquette (hour_garden), state t4
+
+== fonts ==
+font title: TTF (runtime UFont); last text 34 px em drawn 42 px tall
+font ui: TTF (runtime UFont); last text 13 px em drawn 18 px tall
+font hand: TTF (runtime UFont); last text 26 px em drawn 37 px tall
+
+== assets (manifest, slots, material parameters) ==
+manifest v1, engine 5.8.4, 17 meshes, 239 sounds, 2 enhancements, 0 import errors
+manifest generated_at: 2026-11-27T18:48:01+00:00
+lookups: 7 hits, 0 misses
+missing: none
+mesh shape_plane: engine /Engine/BasicShapes/Plane.Plane size_m (1.00, 0.00, 1.00)
+mesh shape_cube: engine /Engine/BasicShapes/Cube.Cube size_m (1.00, 1.00, 1.00)
+mesh shape_cylinder: engine /Engine/BasicShapes/Cylinder.Cylinder size_m (1.00, 1.00, 1.00)
+mesh shape_sphere: engine /Engine/BasicShapes/Sphere.Sphere size_m (1.00, 1.00, 1.00)
+mesh shape_cone: engine /Engine/BasicShapes/Cone.Cone size_m (1.00, 1.00, 1.00)
+sound amb_kap_dawn_chorus: /Game/Sunturn/Gen/Audio/amb_kap_dawn_chorus.amb_kap_dawn_chorus
+sound amb_pro_crickets: /Game/Sunturn/Gen/Audio/amb_pro_crickets.amb_pro_crickets
+
+== scenery ==
+150 static instances in 14 groups, 77 props, 3 local lights
+
+== lighting state ==
+components: sun 1 moon 1 atmosphere 1 skylight 1 fog 1 clouds 1 post 1 painterly 0 lumen 1
+hour 20.00  sun dir S (0.815, -0.424, 0.395) elev -25.1 deg  0.000 lux  colour (1.00, 0.54, 0.34)
+sun light intensity actually set: 0.000 lux (core 0.000 + twilight sky floor)
+moon dir S (-0.815, 0.424, 0.395) elev 25.1 deg  0.195 lux
+sky light 1.73 tint (0.62, 0.72, 1.00)
+fog density 0.0279 falloff 0.207 colour (0.025, 0.041, 0.100) volumetric 0.37
+exposure clamp EV100 [-0.5, 4.0] bias -0.17  grade 6063K sat 0.89 contrast 1.00  bloom 0.58 vignette 0.33 grain 0.07
+camera S pos (12.00, 3.50, -25.00) target (12.00, 1.96, 0.00) vfov 24.70 focus 25.05 m f/8.0 sensor 300 mm
+light 5000: point at S (9.00, 0.55, 0.80) 8.00 cd radius 4.5 m
+light 5002: point at S (2.70, 2.00, 2.40) 6.00 cd radius 4.2 m
+light 5004: point at S (14.70, 2.00, 2.40) 6.00 cd radius 4.2 m
+audio: 2 ambience beds playing
+
+== console variables (live values) ==
+r.DynamicGlobalIlluminationMethod = 1
+r.ReflectionMethod = 1
+r.Shadow.Virtual.Enable = 1
+r.GenerateMeshDistanceFields = 1
+r.AllowStaticLighting = 0
+r.DefaultFeature.AutoExposure = 1
+r.DefaultFeature.AutoExposure.Method = 0
+r.DefaultFeature.AutoExposure.ExtendDefaultLuminanceRange = 1
+r.DefaultFeature.MotionBlur = 0
+r.DefaultFeature.Bloom = 1
+r.AntiAliasingMethod = 4
+r.SupportSkyAtmosphere = 1
+r.VolumetricFog = 1
+r.VolumetricFog.GridPixelSize = 8
+r.DepthOfFieldQuality = 2
+r.ScreenPercentage = 0
+r.RayTracing = 0
+r.Lumen.HardwareRayTracing = 0
+sg.ShadowQuality = 3
+sg.GlobalIlluminationQuality = 3
+sg.ReflectionQuality = 3
+sg.PostProcessQuality = 3
+sg.EffectsQuality = 3
+r.VSync = 0
+t.MaxFPS = 0
+
+== recent log (0 warnings, 0 errors) ==
+    Sunturn shell starting, engine 5.8.4-58902052+++UE5+Release-5.8
+    -SunturnProbeFile=probe_demo
+    -SunturnDemoState=t4
+    data folder: C:/Sunturn/Sunturn/Content/Sunturn/Data/
+    manifest v1, engine 5.8.4, 17 meshes, 239 sounds, 2 enhancements, 0 import errors
+    probe_demo.json: 150 static placements, 0 calibration ids; light maquette (hour_garden), state t4
+    sky rig: sun ok, moon ok, atmosphere ok, sky light ok, fog ok, clouds ok, post ok
+    -SunturnShot=25
+    player controller bound
+    font title: TTF (runtime UFont); last text 0 px em drawn 0 px tall
+    font ui: TTF (runtime UFont); last text 0 px em drawn 0 px tall
+    font hand: TTF (runtime UFont); last text 0 px em drawn 0 px tall
+    statics built: 150 placements in 14 instanced groups (revision 1)
+    ambience bed amb_kap_dawn_chorus started
+    ambience bed amb_pro_crickets started
+    -SunturnShot: automatic F9
