@@ -3,9 +3,12 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/PlayerController.h"
+#include "GameFramework/PlayerInput.h"
 #include "InputCoreTypes.h"
+#include "UObject/UObjectGlobals.h"   // Cast<>
 
 #include "Shell/SunturnDirector.h"
+#include "Shell/SunturnLog.h"
 
 namespace
 {
@@ -17,6 +20,57 @@ namespace
 			return 0.0f;
 		}
 		return Value;
+	}
+
+	// Development builds and Play-in-Editor bind F1..F5 and F9 to engine debug commands
+	// (wireframe, unlit, shader complexity, screenshot). Config/DefaultInput.ini already clears
+	// that list; this removes F1/F2/F5/F9 once more at run time, in case the ini did not reach
+	// the player-input class in use. The list's C++ access level is not documented, so the
+	// compiler is asked first (requires): if the member is not reachable this does nothing
+	// and only the ini applies. ControllerT is always APlayerController.
+	// Returns false when it should be tried again on a later frame (no player input yet).
+	template <typename ControllerT>
+	bool RemoveEngineDebugKeys(ControllerT& Controller, FString& OutNote)
+	{
+		if constexpr (requires (ControllerT& C, const FKeyBind& Bind) { C.PlayerInput->DebugExecBindings.Add(Bind); })
+		{
+			if (Controller.PlayerInput == nullptr)
+			{
+				OutNote = TEXT("engine debug keys: player input not created yet");
+				return false;
+			}
+			// The keys the shell uses itself (TECH_SPEC 9.3).
+			auto IsShellKey = [](const FKey& Key)
+			{
+				const FString KeyText = Key.GetFName().ToString();
+				return KeyText == EKeys::F1.GetFName().ToString() || KeyText == EKeys::F2.GetFName().ToString() ||
+					KeyText == EKeys::F5.GetFName().ToString() || KeyText == EKeys::F9.GetFName().ToString();
+			};
+			TArray<FKeyBind>& Bindings = Controller.PlayerInput->DebugExecBindings;
+			TArray<FKeyBind> Kept;
+			FString Removed;
+			FString Left;
+			for (const FKeyBind& Bind : Bindings)
+			{
+				FString& Target = IsShellKey(Bind.Key) ? Removed : Left;
+				Target += Target.IsEmpty() ? FString() : FString(TEXT(" "));
+				Target += Bind.Key.GetFName().ToString();
+				if (!IsShellKey(Bind.Key))
+				{
+					Kept.Add(Bind);
+				}
+			}
+			Bindings = Kept;
+			OutNote = FString::Printf(TEXT("engine debug keys: removed [%s], left [%s] (F3 = back to the lit view)"),
+				*Removed, *Left);
+			return true;
+		}
+		else
+		{
+			static_cast<void>(Controller);
+			OutNote = TEXT("engine debug keys: list not reachable in this engine build (only DefaultInput.ini applies)");
+			return true;
+		}
 	}
 }
 
@@ -38,6 +92,16 @@ void ASunturnPlayerController::PlayerTick(float DeltaTime)
 {
 	// Super first: it processes this frame's input, then we read the result.
 	Super::PlayerTick(DeltaTime);
+	if (!bDebugKeysChecked)
+	{
+		// Once, as soon as the player input object exists (normally the first tick).
+		APlayerController& AsEngineController = *this;
+		bDebugKeysChecked = RemoveEngineDebugKeys(AsEngineController, DebugKeysNote);
+		if (bDebugKeysChecked)
+		{
+			UE_LOG(LogSunturn, Log, TEXT("%s"), *DebugKeysNote);
+		}
+	}
 	PollInput();
 }
 
@@ -102,8 +166,8 @@ void ASunturnPlayerController::PollInput()
 	}
 	Pending.TurnAxis = FMath::Clamp(Turn, -1.0f, 1.0f);
 
-	// ---- mouse wheel: which of these reports differs between engine versions, so read both
-	// the scroll "keys" and the wheel axis, and use whichever says something this frame ----
+	// ---- mouse wheel: one notch = one scroll "key" press. (The wheel axis key is not used: its
+	// name is UNSURE in docs/UE_API_FACTS.md. Tab + A/D and LB/RB also turn the hour.) ----
 	float Notches = 0.0f;
 	if (WasInputKeyJustPressed(EKeys::MouseScrollUp))
 	{
@@ -112,10 +176,6 @@ void ASunturnPlayerController::PollInput()
 	if (WasInputKeyJustPressed(EKeys::MouseScrollDown))
 	{
 		Notches -= 1.0f;
-	}
-	if (Notches == 0.0f)
-	{
-		Notches = FMath::Clamp(GetInputAnalogKeyState(EKeys::MouseWheelAxis), -3.0f, 3.0f);
 	}
 	Pending.TurnNotches += Notches;
 

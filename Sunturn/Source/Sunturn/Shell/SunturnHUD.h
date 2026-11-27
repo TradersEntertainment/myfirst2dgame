@@ -8,8 +8,9 @@
 // line, arc and circle outline (short line segments), filled circle (strips), image, text.
 //
 // Fonts: title.ttf, ui.ttf, hand.ttf from Content/Sunturn/Data/fonts are used directly through
-// Slate font info (no import needed). If a TTF is missing, or draws nothing, that font falls
-// back to the engine's built-in font (GEngine->GetLargeFont()), which also has Turkish letters.
+// Slate font info (no import needed). If a TTF is missing, or draws nothing, or this engine
+// build lacks the Slate font-file API (checked by the compiler, see SunturnHUD.cpp), that font
+// falls back to the engine's built-in font (GEngine->GetLargeFont()), which has Turkish letters.
 #pragma once
 
 #include "CoreMinimal.h"

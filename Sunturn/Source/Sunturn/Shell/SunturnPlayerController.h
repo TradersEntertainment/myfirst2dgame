@@ -34,6 +34,9 @@ public:
 	void SetDirector(ASunturnDirector* InDirector);
 	ASunturnDirector* GetDirector() const;
 
+	// What happened to the engine's debug key bindings (F1/F2/F5/F9), for the F9 report.
+	const FString& GetDebugKeysNote() const { return DebugKeysNote; }
+
 protected:
 	virtual void BeginPlay() override;
 
@@ -42,4 +45,6 @@ private:
 
 	FSunturnInput Pending;
 	TWeakObjectPtr<AActor> DirectorActor;   // weak: the controller never keeps the director alive
+	bool bDebugKeysChecked = false;
+	FString DebugKeysNote;
 };

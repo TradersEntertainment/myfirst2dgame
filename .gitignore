@@ -24,3 +24,6 @@ pipeline/_explore/**/cache/
 pipeline/**/_tmp/
 *.blend1
 .DS_Store
+
+# Visual Studio folder view (if the repo root is opened in Visual Studio)
+.vs/

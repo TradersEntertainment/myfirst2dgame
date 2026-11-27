@@ -111,7 +111,9 @@ and casting what it uses:
 - **Runtime behaviour**: GC, component registration order, rendering, input, file paths, packaging.
 - **Uninitialised-variable flow analysis in g++** (`-Wmaybe-uninitialized` needs optimisation; with
   `-fsyntax-only` only clang's analysis runs).
-- **The portable core** (`Core/`): not compiled here (it has its own harness in `native/`).
+- **The portable core** (`Core/`): its `.cpp` files are not compiled here (they have their own harness in `native/`).
+  Only `Core/st_json.h`, which the shell includes, is parsed as part of the shell files; `selftest.sh` copies
+  `Core/` next to the mutated shell copies for that reason.
 - The lint's local/parameter extraction for the name-collision check is heuristic (regex); it can miss a
   declaration written in an unusual style.
 

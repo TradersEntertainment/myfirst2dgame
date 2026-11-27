@@ -302,7 +302,8 @@ class Lint:
                 name = inc[1:-1]
                 where = "%s:%d" % (r, i)
                 if inc.startswith("<"):
-                    if name not in ("cmath", "cstdint", "cstring", "cstdlib", "algorithm", "limits", "utility", "type_traits"):
+                    if name not in ("cmath", "cstddef", "cstdint", "cstring", "cstdlib", "algorithm", "limits", "string_view",
+                                    "utility", "type_traits"):
                         self.warn("build-modules", where, "system header <%s> (only portable C/C++ headers are expected)" % name)
                     continue
                 if name.startswith("_stub/"):

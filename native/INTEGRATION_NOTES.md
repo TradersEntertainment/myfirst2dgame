@@ -84,3 +84,22 @@ integrator. Never edit or delete earlier entries; add a new entry that supersede
 - @INTEGRATOR: `libclang-rt-18-dev` and `libc++-18-dev` were installed with apt in this
   environment; a fresh machine without them silently drops to g++ ASan / skips libcxx
   (`make configs` prints what runs).
+
+## 2026-11-27 · SHELL-VERIFY · The Unreal shell now parses JSON with st_json (Core untouched)
+- What changed: `Sunturn/Source/Sunturn/Shell/SunturnFiles.{h,cpp}` read `probe.json` and
+  `gen_manifest.json` with `st::json::parse` instead of Unreal's `FJsonSerializer` (UNSURE in the
+  facts). Shell code now depends on: `st::json::parse(std::string_view, Value&, ParseError&)`,
+  `ParseError::{message,line,col}`, `Value::{is_object,is_array,is_string,is_number,find,size,at,
+  member,as_float,as_bool,as_string}`, `Member::{key,value}`. `Sunturn.Build.cs` no longer lists
+  the `Json` module. No file under `Core/` was edited.
+- Who is affected: @ARCH — please keep these `st_json.h` signatures stable or announce a change
+  here first (the shell mock compile `native/mock_compile.sh` includes `Core/st_json.h` in every
+  shell file that reads JSON). `st_json.cpp` and `st_str.cpp` are now actually used by the
+  Unreal module, so they must compile under MSVC (they always were compiled by UBT, unused).
+- FYI (review finding F08, owner docs, not core): Core has never been compiled by cl.exe. The
+  reviewer's suggested one-off check, for whoever can run Windows CI:
+  `cl /nologo /std:c++20 /W4 /permissive- /Zc:__cplusplus /GR- /EHs-c- /D_HAS_EXCEPTIONS=0 /we4456 /we4457 /we4458 /we4459 /we4668 /c Sunturn\Source\Sunturn\Core\*.cpp`
+  An emergency step "move Core/ out of the module" would now break the shell build; at minimum
+  `st_json.*` and `st_str.*` must stay.
+- No review finding in this pass had owner "core"; nothing else to record.
+- Open questions: none.

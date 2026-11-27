@@ -37,8 +37,8 @@ namespace SunturnFiles
 
 	// Field access on a JSON object. Obj may be nullptr or not an object: then the field is
 	// "missing". Field names are plain ASCII, e.g. GetNumber(Root, "start_hour", 6.5f).
-	const st::json::Value* GetObject(const st::json::Value* Obj, const char* Field);   // nullptr unless an object
-	const st::json::Value* GetArray(const st::json::Value* Obj, const char* Field);    // nullptr unless an array
+	const st::json::Value* GetObjectField(const st::json::Value* Obj, const char* Field);   // nullptr unless an object
+	const st::json::Value* GetArrayField(const st::json::Value* Obj, const char* Field);    // nullptr unless an array
 
 	// These return Default when the field is missing or has the wrong type.
 	float GetNumber(const st::json::Value* Obj, const char* Field, float Default);

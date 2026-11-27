@@ -75,7 +75,7 @@ namespace
 	{
 		TArray<FString> SlotNames;
 		TArray<FString> ParamNames;
-		const st::json::Value* Slots = SunturnFiles::GetArray(&Entry, "slots");
+		const st::json::Value* Slots = SunturnFiles::GetArrayField(&Entry, "slots");
 		if (Slots != nullptr)
 		{
 			for (std::size_t Index = 0; Index < Slots->size(); ++Index)
@@ -185,7 +185,7 @@ void USunturnAssetLibrary::LoadManifest(const FString& DataDir)
 
 	// Manifest contract (version 1, written by Content/Python/sunturn_setup):
 	// "meshes": { "<id>": { "path": "...", "slots": [...], "bounds_cm": [...] } }
-	ForEachEntry(SunturnFiles::GetObject(&Root, "meshes"), [this](const FString& Id, const st::json::Value& Entry)
+	ForEachEntry(SunturnFiles::GetObjectField(&Root, "meshes"), [this](const FString& Id, const st::json::Value& Entry)
 	{
 		const FString ObjectPath = SunturnFiles::GetString(&Entry, "path", FString());
 		if (!ObjectPath.IsEmpty())
@@ -200,7 +200,7 @@ void USunturnAssetLibrary::LoadManifest(const FString& DataDir)
 	});
 
 	// "audio": { "<id>": { "path": "..." } }   and an optional "textures" with the same shape.
-	ForEachEntry(SunturnFiles::GetObject(&Root, "audio"), [this](const FString& Id, const st::json::Value& Entry)
+	ForEachEntry(SunturnFiles::GetObjectField(&Root, "audio"), [this](const FString& Id, const st::json::Value& Entry)
 	{
 		const FString ObjectPath = SunturnFiles::GetString(&Entry, "path", FString());
 		if (!ObjectPath.IsEmpty())
@@ -208,7 +208,7 @@ void USunturnAssetLibrary::LoadManifest(const FString& DataDir)
 			ManifestAudioPaths.Add(Id, ObjectPath);
 		}
 	});
-	ForEachEntry(SunturnFiles::GetObject(&Root, "textures"), [this](const FString& Id, const st::json::Value& Entry)
+	ForEachEntry(SunturnFiles::GetObjectField(&Root, "textures"), [this](const FString& Id, const st::json::Value& Entry)
 	{
 		const FString ObjectPath = SunturnFiles::GetString(&Entry, "path", FString());
 		if (!ObjectPath.IsEmpty())
@@ -219,7 +219,7 @@ void USunturnAssetLibrary::LoadManifest(const FString& DataDir)
 
 	// "enhancements": { "<name>": { "ok": true, "path": "..." } } - only ok entries are kept.
 	// Names in the contract: glow, tint_opaque, painterly_post, particles, sky_dome, water, wind_foliage.
-	ForEachEntry(SunturnFiles::GetObject(&Root, "enhancements"), [this](const FString& Id, const st::json::Value& Entry)
+	ForEachEntry(SunturnFiles::GetObjectField(&Root, "enhancements"), [this](const FString& Id, const st::json::Value& Entry)
 	{
 		const bool bOk = SunturnFiles::GetBool(&Entry, "ok", false);
 		const FString ObjectPath = SunturnFiles::GetString(&Entry, "path", FString());

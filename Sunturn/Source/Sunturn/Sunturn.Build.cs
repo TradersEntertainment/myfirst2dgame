@@ -3,7 +3,9 @@
 // The module folder holds two kinds of code:
 //   Core/   portable C++ (standard library only, no Unreal headers), written and tested elsewhere
 //   Shell/  Unreal glue (the only place Unreal headers appear)
-// UnrealBuildTool compiles every .cpp below this folder, both kinds alike.
+// UnrealBuildTool compiles every .cpp below this folder, both kinds alike. The shell already
+// uses one core file: Shell/SunturnFiles.cpp reads JSON with Core/st_json.h (so no engine JSON
+// module is needed).
 using System.IO;
 using UnrealBuildTool;
 
@@ -31,8 +33,7 @@ public class Sunturn : ModuleRules
 		PublicDependencyModuleNames.AddRange(new string[] {
 			"Core", "CoreUObject", "Engine",   // UObject, actors, components, canvas, audio
 			"InputCore",                       // FKey / EKeys (keyboard and gamepad polling)
-			"Slate", "SlateCore",              // FSlateFontInfo (TTF fonts for the canvas HUD)
-			"Json"                             // FJsonObject: gen_manifest.json and probe.json
+			"SlateCore"                        // FSlateFontInfo (TTF fonts for the canvas HUD)
 		});
 	}
 }

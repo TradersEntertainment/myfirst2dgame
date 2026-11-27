@@ -24,6 +24,7 @@ struct FSunturnProbeUiInfo
 	TArray<FString> MissingCalibration;  // calibration asset ids shown as placeholders
 	FString QualityText;
 	bool bSafeMode = false;
+	TArray<FString> NoticeLines;       // short-lived message (F9: where the files were written)
 };
 
 class FSunturnProbe

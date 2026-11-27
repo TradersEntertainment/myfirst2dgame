@@ -11,6 +11,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Engine/EngineTypes.h"
 #include "GameFramework/Actor.h"
 #include "UObject/ObjectPtr.h"
 #include "UObject/WeakObjectPtrTemplates.h"
@@ -49,10 +50,14 @@ public:
 
 protected:
 	virtual void BeginPlay() override;
+	// Puts the engine's scalability back as it was before F2 (in Play-in-Editor the editor
+	// viewport shares those settings and would otherwise stay at the last F2 choice).
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
 private:
 	void BindPlayerController();
 	void HandleShellKeys(const FSunturnInput& Input);
+	void WriteReportAndScreenshot();
 	void CycleQuality();
 	void ReloadData();
 	void BuildUi();
@@ -90,7 +95,14 @@ private:
 	bool bDataDirFound = false;
 	bool bSafeMode = false;
 	int32 QualityPreset = -1;          // -1 = whatever the engine started with
+	int32 StartScalabilityLevel = -1;  // overall level at BeginPlay (-1 = custom / unknown)
+	bool bQualityChanged = false;      // F2 was pressed at least once
 	FString QualityText;
+	float ElapsedSeconds = 0.0f;
+	float NoticeShowAt = 0.0f;         // the F9 notice appears after the screenshot was taken
+	float NoticeHideAt = 0.0f;
+	TArray<FString> NoticeLines;
+	bool bScreenshotRequested = false;
 	float SmoothedFps = 0.0f;
 	TArray<FString> FontLines;
 };

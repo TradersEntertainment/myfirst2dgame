@@ -51,7 +51,7 @@ namespace
 	// Calls ReadPlacement for every object in an array field.
 	void ReadPlacementArray(const st::json::Value* Root, const char* Field, TArray<FSunturnPlacement>& Out)
 	{
-		const st::json::Value* Items = SunturnFiles::GetArray(Root, Field);
+		const st::json::Value* Items = SunturnFiles::GetArrayField(Root, Field);
 		if (Items == nullptr)
 		{
 			return;
@@ -71,7 +71,7 @@ namespace
 	// "gap": [x0, x1] leaves that stretch empty (keeps the calibration objects in view).
 	void ExpandRows(const st::json::Value* Root, TArray<FSunturnPlacement>& Out)
 	{
-		const st::json::Value* Rows = SunturnFiles::GetArray(Root, "rows");
+		const st::json::Value* Rows = SunturnFiles::GetArrayField(Root, "rows");
 		if (Rows == nullptr)
 		{
 			return;
@@ -100,7 +100,7 @@ namespace
 			// Optional empty stretch [GapX0, GapX1]; [y, z] of the vector are ignored here.
 			float GapX0 = 0.0f;
 			float GapX1 = 0.0f;
-			const st::json::Value* Gap = SunturnFiles::GetArray(Row, "gap");
+			const st::json::Value* Gap = SunturnFiles::GetArrayField(Row, "gap");
 			const bool bHasGap = Gap != nullptr && Gap->size() >= 2 && Gap->at(0).is_number() && Gap->at(1).is_number();
 			if (bHasGap)
 			{
@@ -269,7 +269,7 @@ bool FSunturnProbe::Load(const FString& DataDir, FSunturnDiagnostics& Diag)
 	const st::json::Value* Root = &RootValue;
 
 	// ---- texts ----
-	if (const st::json::Value* Texts = SunturnFiles::GetObject(Root, "texts"))
+	if (const st::json::Value* Texts = SunturnFiles::GetObjectField(Root, "texts"))
 	{
 		TextTitle = SunturnFiles::GetString(Texts, "title", TextTitle);
 		TextGlyphs = SunturnFiles::GetString(Texts, "glyphs", TextGlyphs);
@@ -284,7 +284,7 @@ bool FSunturnProbe::Load(const FString& DataDir, FSunturnDiagnostics& Diag)
 	}
 
 	// ---- placeholder sizes: "placeholders": { "cal_board": [2, 2.09, 0.4] } ----
-	if (const st::json::Value* Sizes = SunturnFiles::GetObject(Root, "placeholders"))
+	if (const st::json::Value* Sizes = SunturnFiles::GetObjectField(Root, "placeholders"))
 	{
 		for (std::size_t Index = 0; Index < Sizes->size(); ++Index)
 		{
@@ -309,7 +309,7 @@ bool FSunturnProbe::Load(const FString& DataDir, FSunturnDiagnostics& Diag)
 	}
 
 	// ---- the calibration board is a moving prop (to test emissive control) ----
-	if (const st::json::Value* Board = SunturnFiles::GetObject(Root, "board"))
+	if (const st::json::Value* Board = SunturnFiles::GetObjectField(Root, "board"))
 	{
 		FSunturnPlacement BoardPlacement;
 		if (ReadPlacement(Board, BoardPlacement))
@@ -325,19 +325,19 @@ bool FSunturnProbe::Load(const FString& DataDir, FSunturnDiagnostics& Diag)
 	}
 
 	// ---- lights, sounds, start hour ----
-	if (const st::json::Value* Lantern = SunturnFiles::GetObject(Root, "lantern"))
+	if (const st::json::Value* Lantern = SunturnFiles::GetObjectField(Root, "lantern"))
 	{
 		LanternX = SunturnFiles::GetNumber(Lantern, "x", LanternX);
 		LanternZ = SunturnFiles::GetNumber(Lantern, "z", LanternZ);
 		LanternCd = SunturnFiles::GetNumber(Lantern, "cd", LanternCd);
 	}
 	LokumCd = SunturnFiles::GetNumber(Root, "lokum_light_cd", LokumCd);
-	if (const st::json::Value* Ambience = SunturnFiles::GetObject(Root, "ambience"))
+	if (const st::json::Value* Ambience = SunturnFiles::GetObjectField(Root, "ambience"))
 	{
 		AmbienceDay = SunturnFiles::GetString(Ambience, "day", FString());
 		AmbienceNight = SunturnFiles::GetString(Ambience, "night", FString());
 	}
-	if (const st::json::Value* UiSounds = SunturnFiles::GetObject(Root, "ui_sounds"))
+	if (const st::json::Value* UiSounds = SunturnFiles::GetObjectField(Root, "ui_sounds"))
 	{
 		UiSelectSound = SunturnFiles::GetString(UiSounds, "select", FString());
 	}

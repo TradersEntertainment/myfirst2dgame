@@ -46,6 +46,7 @@ while IFS= read -r line; do
 	dir="$WORK/$name"
 	mkdir -p "$dir/src"
 	cp -r "$SRC/Shell" "$dir/src/Shell"
+	cp -r "$SRC/Core" "$dir/src/Core"   # the shell includes Core/st_json.h (read only)
 	cp "$SRC/Sunturn.Build.cs" "$dir/src/"
 	if ! "$PY" - "$line" "$dir/src/Shell/$file" <<'PYEOF'
 import sys

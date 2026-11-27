@@ -6,6 +6,7 @@
 #include "HAL/IConsoleManager.h"
 #include "Kismet/GameplayStatics.h"
 #include "Kismet/KismetSystemLibrary.h"
+#include "Misc/App.h"
 #include "Misc/CommandLine.h"
 #include "Misc/DateTime.h"
 #include "Misc/EngineVersion.h"
@@ -53,6 +54,23 @@ namespace
 	FColor OverlayTextColor()
 	{
 		return FColor(220, 228, 236, 255);
+	}
+
+	// Name of the graphics API in use (D3D12, D3D11, Vulkan ...). FApp::GetGraphicsRHI is UNSURE
+	// in docs/UE_API_FACTS.md, so the compiler is asked whether it exists (requires); if not,
+	// the report points to the engine log instead. AppT is always FApp.
+	template <typename AppT>
+	FString GraphicsRhiName()
+	{
+		if constexpr (requires { AppT::GetGraphicsRHI(); })
+		{
+			const FString Name(AppT::GetGraphicsRHI());
+			return Name.IsEmpty() ? FString(TEXT("(empty)")) : Name;
+		}
+		else
+		{
+			return FString(TEXT("not available in this engine build - search Saved/Logs/Sunturn.log for \"RHI\""));
+		}
 	}
 
 	void AddOverlayLine(TArray<FSunturnUiCmd>& Ui, const FString& Text, float Y, FColor Color)
@@ -175,6 +193,7 @@ void FSunturnDiagnostics::AppendOverlay(const FSunturnDiagContext& Ctx, TArray<F
 	Lines.Add(Ctx.ProbeStatus);
 	Lines.Add(FString::Printf(TEXT("player controller: %s   warnings %d   errors %d"),
 		Ctx.bPlayerControllerFound ? TEXT("ok") : TEXT("NOT FOUND"), WarningCount, ErrorCount));
+	Lines.Add(FString::Printf(TEXT("F9 -> %s  +  screenshot in %s"), *GetReportPath(), *GetScreenshotDir()));
 	TArray<FString> Recent;
 	GetRecentLines(8, Recent);
 	for (const FString& Line : Recent)
@@ -206,6 +225,7 @@ bool FSunturnDiagnostics::WriteReport(const FSunturnDiagContext& Ctx, FString& O
 	Lines.Add(TEXT("SUNTURN DIAGNOSTICS"));
 	Lines.Add(FString::Printf(TEXT("written: %s"), *FDateTime::Now().ToString()));
 	Lines.Add(FString::Printf(TEXT("engine: %s"), *FEngineVersion::Current().ToString()));
+	Lines.Add(FString::Printf(TEXT("graphics RHI: %s"), *GraphicsRhiName<FApp>()));
 	Lines.Add(FString::Printf(TEXT("platform: %s   build: %s"), *UGameplayStatics::GetPlatformName(),
 		*UKismetSystemLibrary::GetBuildConfiguration()));
 	Lines.Add(FString::Printf(TEXT("project dir: %s"), *FPaths::ConvertRelativePathToFull(FPaths::ProjectDir())));
@@ -215,6 +235,10 @@ bool FSunturnDiagnostics::WriteReport(const FSunturnDiagContext& Ctx, FString& O
 	Lines.Add(FString::Printf(TEXT("fps: %.1f   viewport %dx%d   quality: %s   safe mode: %s"), Ctx.Fps,
 		Ctx.ViewportX, Ctx.ViewportY, *Ctx.QualityText, Ctx.bSafeMode ? TEXT("yes") : TEXT("no")));
 	Lines.Add(FString::Printf(TEXT("player controller: %s"), Ctx.bPlayerControllerFound ? TEXT("ok") : TEXT("NOT FOUND")));
+	Lines.Add(Ctx.DebugKeysNote.IsEmpty() ? FString(TEXT("engine debug keys: not checked yet")) : Ctx.DebugKeysNote);
+	Lines.Add(Ctx.bScreenshotRequested
+		? FString::Printf(TEXT("screenshot: requested together with this report - the newest ScreenShot*.png in %s"), *GetScreenshotDir())
+		: FString(TEXT("screenshot: not requested")));
 	Lines.Add(Ctx.ProbeStatus);
 
 	Lines.Add(TEXT(""));
@@ -290,7 +314,7 @@ bool FSunturnDiagnostics::WriteReport(const FSunturnDiagContext& Ctx, FString& O
 
 	const FString SavedDir = FPaths::ProjectSavedDir();
 	IFileManager::Get().MakeDirectory(*SavedDir, true);
-	OutPath = FPaths::ConvertRelativePathToFull(SavedDir / TEXT("SunturnDiagnostics.txt"));
+	OutPath = GetReportPath();
 	const bool bOk = FFileHelper::SaveStringToFile(Text, *OutPath, FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
 	if (bOk)
 	{
@@ -301,4 +325,14 @@ bool FSunturnDiagnostics::WriteReport(const FSunturnDiagContext& Ctx, FString& O
 		Error(FString::Printf(TEXT("could not write %s"), *OutPath));
 	}
 	return bOk;
+}
+
+FString FSunturnDiagnostics::GetReportPath()
+{
+	return FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("SunturnDiagnostics.txt"));
+}
+
+FString FSunturnDiagnostics::GetScreenshotDir()
+{
+	return FPaths::ConvertRelativePathToFull(FPaths::ScreenShotDir());
 }

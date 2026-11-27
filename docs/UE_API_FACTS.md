@@ -239,6 +239,10 @@ Ini lines (table generated from the JSON):
 | DefaultGame.ini | `[/Script/UnrealEd.ProjectPackagingSettings]` | `+DirectoriesToAlwaysCook=(Path="/Engine/EngineSky/VolumetricClouds")` | UNSURE | Only if the cloud default material is used; path UNSURE. |
 | DefaultGame.ini | `[/Script/UnrealEd.ProjectPackagingSettings]` | `+MapsToCook=(FilePath="/Engine/Maps/Entry")` | KNOWN | Make sure the startup map is cooked. |
 | DefaultInput.ini | `[-]` | `(none)` | KNOWN | We poll keys; no action/axis mappings needed. |
+| DefaultInput.ini | `[/Script/Engine.PlayerInput]` | `!DebugExecBindings=ClearArray` | KNOWN | Empties the engine's debug key list (property VERIFIED: PlayerInput.debug_exec_bindings, a config array). '!Key=ClearArray' is the standard ini syntax for clearing an inherited array. [added by shell fix pass 2026-11-27] |
+| DefaultInput.ini | `[/Script/Engine.PlayerInput]` | `+DebugExecBindings=(Key=F3,Command="viewmode lit")` | KNOWN | Keeps F3 as the way back to the lit view. KeyBind fields key / command VERIFIED. [added by shell fix pass 2026-11-27] |
+| DefaultInput.ini | `[/Script/EnhancedInput.EnhancedPlayerInput]` | `!DebugExecBindings=ClearArray` | UNSURE | Same for UEnhancedPlayerInput, in case its defaults read their own section instead of inheriting the cleared parent array. Harmless if redundant. [added by shell fix pass 2026-11-27] |
+| DefaultInput.ini | `[/Script/EnhancedInput.EnhancedPlayerInput]` | `+DebugExecBindings=(Key=F3,Command="viewmode lit")` | UNSURE | See the line above. [added by shell fix pass 2026-11-27] |
 
 Notes:
 - The `[/Script/EngineSettings.GameMapsSettings]` keys are VERIFIED via `unreal.GameMapsSettings`
@@ -845,6 +849,7 @@ kind **class** · module `Core` · include `Misc/Paths.h` · class KNOWN · side
 | `static bool DirectoryExists(const FString& InPath)` | VERIFIED | `Paths.directory_exists` |  |
 | `static FString GetCleanFilename(const FString& InPath)` | KNOWN |  |  |
 | `static FString GetBaseFilename(const FString& InPath, bool bRemovePath = true)` | KNOWN |  |  |
+| `static FString ScreenShotDir()` | VERIFIED | `Paths.screen_shot_dir` | unreal.Paths.screen_shot_dir (anchor id in the 5.8 page). Folder the 'shot' console command writes ScreenShotNNNNN.png into (Saved/Screenshots/<platform>/). [added by shell fix pass 2026-11-27] |
 
 ### `FFileHelper`
 
@@ -1154,8 +1159,8 @@ kind **class** · module `Json` · include `Serialization/JsonSerializer.h` · c
 
 | member | conf | python | note |
 |---|---|---|---|
-| `static bool Deserialize(const TSharedRef<TJsonReader<>>& Reader, TSharedPtr<FJsonObject>& OutObject)` | UNSURE |  | Template overloads changed across 5.x (EFlags parameter). Fallback: do not parse JSON in the shell; hand bytes to the core. |
-| `static bool Serialize(const TSharedRef<FJsonObject>& Object, const TSharedRef<TJsonWriter<>>& Writer)` | UNSURE |  |  |
+| `static bool Deserialize(const TSharedRef<TJsonReader<>>& Reader, TSharedPtr<FJsonObject>& OutObject)` | UNSURE |  | Template overloads changed across 5.x (EFlags parameter). Fallback: do not parse JSON in the shell; hand bytes to the core. Not used by the shell any more: JSON is parsed by Core/st_json (st::json::parse). [added by shell fix pass 2026-11-27] |
+| `static bool Serialize(const TSharedRef<FJsonObject>& Object, const TSharedRef<TJsonWriter<>>& Writer)` | UNSURE |  | Not used by the shell any more: JSON is parsed by Core/st_json (st::json::parse). [added by shell fix pass 2026-11-27] |
 
 ### `TJsonReaderFactory`
 
@@ -1322,6 +1327,7 @@ kind **class** · module `Engine` · include `GameFramework/PlayerController.h` 
 | `uint32 bAutoManageActiveCameraTarget : 1` | VERIFIED | `auto_manage_active_camera_target` | Set false in the PC constructor so possession/restart never steals the view target. |
 | `virtual void PlayerTick(float DeltaTime)` | KNOWN |  | Override to poll input after the PlayerInput processed this frame; call Super::PlayerTick(DeltaTime). |
 | `virtual FString ConsoleCommand(const FString& Command, bool bWriteToLog = true)` | KNOWN |  | Not reflected (KNOWN). UKismetSystemLibrary::ExecuteConsoleCommand is the reflected alternative. |
+| `TObjectPtr<UPlayerInput> PlayerInput` | KNOWN |  | Not on the Python page (transient). Public in C++ to our knowledge, null until SetPlayer. The shell reaches it only behind a requires-check (SunturnPlayerController.cpp RemoveEngineDebugKeys): if it is not accessible, only DefaultInput.ini clears the debug keys. [added by shell fix pass 2026-11-27] |
 
 ### `FInputModeGameOnly`
 
@@ -1371,7 +1377,7 @@ kind **struct** · module `InputCore` · include `InputCoreTypes.h` · class KNO
 | `static const FKey F9` | KNOWN |  |  |
 | `static const FKey MouseScrollUp` | KNOWN |  |  |
 | `static const FKey MouseScrollDown` | KNOWN |  |  |
-| `static const FKey MouseWheelAxis` | UNSURE |  | Polling the wheel is version-sensitive: read GetInputAnalogKeyState(MouseWheelAxis) AND WasInputKeyJustPressed(MouseScrollUp/Down); use whichever reports. |
+| `static const FKey MouseWheelAxis` | UNSURE |  | Polling the wheel is version-sensitive: read GetInputAnalogKeyState(MouseWheelAxis) AND WasInputKeyJustPressed(MouseScrollUp/Down); use whichever reports. Not used by the shell any more (only MouseScrollUp/Down). [added by shell fix pass 2026-11-27] |
 | `static const FKey LeftMouseButton` | KNOWN |  |  |
 | `static const FKey Gamepad_LeftX` | KNOWN |  |  |
 | `static const FKey Gamepad_LeftY` | KNOWN |  |  |
@@ -1393,6 +1399,27 @@ kind **struct** · module `InputCore` · include `InputCoreTypes.h` · class KNO
 | `static const FKey Gamepad_DPad_Down` | KNOWN |  |  |
 | `static const FKey Gamepad_DPad_Left` | KNOWN |  |  |
 | `static const FKey Gamepad_DPad_Right` | KNOWN |  |  |
+
+### `FKeyBind`
+
+kind **struct** · module `Engine` · include `GameFramework/PlayerInput.h` · class VERIFIED · side cpp
+
+> Python page KeyBind: C++ Source Module Engine, File PlayerInput.h. 'Struct containing mappings for legacy method of binding keys to exec commands.' [added by shell fix pass 2026-11-27]
+
+| member | conf | python | note |
+|---|---|---|---|
+| `FKey Key` | VERIFIED | `key` | 'The key to be bound to the command'. |
+| `FString Command` | VERIFIED | `command` | 'The command to execute when the key is pressed/released'. |
+
+### `UPlayerInput`
+
+kind **class** · module `Engine` · include `GameFramework/PlayerInput.h` · class VERIFIED · side cpp
+
+> Python page PlayerInput: C++ Source Module Engine, File PlayerInput.h. UEnhancedPlayerInput (Enhanced Input, the default class since 5.1) derives from it. [added by shell fix pass 2026-11-27]
+
+| member | conf | python | note |
+|---|---|---|---|
+| `TArray<FKeyBind> DebugExecBindings` | VERIFIED | `debug_exec_bindings` | Config property: 'Generic bindings of keys to Exec()-compatible strings for development purposes only'. Engine BaseInput.ini fills it for non-shipping builds incl. PIE (KNOWN: F1 viewmode wireframe, F2 unlit, F3 lit, F4 lit_detaillighting, F5 shadercomplexity, F9 shot showui) - these collide with the shell keys F1/F2/F5/F9. C++ access level is not shown by the reference: the shell edits it only behind a requires-check; DefaultInput.ini clears it (section 4). |
 
 ### `EViewTargetBlendFunction`
 
@@ -1457,7 +1484,7 @@ kind **class** · module `Engine` · include `CanvasItem.h` · base `FCanvasItem
 | member | conf | python | note |
 |---|---|---|---|
 | `FCanvasTextItem(const FVector2D& InPosition, const FText& InText, const UFont* InFont, const FLinearColor& InColor)` | KNOWN |  |  |
-| `FCanvasTextItem(const FVector2D& InPosition, const FText& InText, const FSlateFontInfo& InFontInfo, const FLinearColor& InColor, const UFont* InFont = nullptr)` | UNSURE |  | Slate-font variant. Fallback: UFont* from the manifest (TTF imported as Font asset) or GEngine->GetLargeFont(). |
+| `FCanvasTextItem(const FVector2D& InPosition, const FText& InText, const FSlateFontInfo& InFontInfo, const FLinearColor& InColor, const UFont* InFont = nullptr)` | UNSURE |  | Slate-font variant. Fallback: UFont* from the manifest (TTF imported as Font asset) or GEngine->GetLargeFont(). Behind the same requires-check as FSlateFontInfo(path, size) (SunturnHUD.cpp). [added by shell fix pass 2026-11-27] |
 | `FVector2D Scale` | KNOWN |  |  |
 | `bool bCentreX` | KNOWN |  |  |
 | `bool bCentreY` | KNOWN |  |  |
@@ -1530,7 +1557,7 @@ kind **struct** · module `SlateCore` · include `Fonts/SlateFontInfo.h` · pyth
 
 | member | conf | python | note |
 |---|---|---|---|
-| `FSlateFontInfo(const FString& InFontName, float InSize, EFontHinting InHinting = EFontHinting::Default)` | UNSURE |  | Legacy "font file path" constructor. Exists through 5.x to our knowledge but cannot be verified; size was int32 before 5.1 (an int literal works in both). Fallbacks: UFont asset from manifest, then GEngine->GetLargeFont(). |
+| `FSlateFontInfo(const FString& InFontName, float InSize, EFontHinting InHinting = EFontHinting::Default)` | UNSURE |  | Legacy "font file path" constructor. Exists through 5.x to our knowledge but cannot be verified; size was int32 before 5.1 (an int literal works in both). Fallbacks: UFont asset from manifest, then GEngine->GetLargeFont(). The shell calls it only behind a C++20 requires-check (SunturnHUD.cpp HasSlateFileFonts): if it does not compile, the TTF fonts are skipped and the engine font is used; the build never fails on it. [added by shell fix pass 2026-11-27] |
 | `FSlateFontInfo(const UObject* InFontObject, const float InSize, const FName& InTypefaceFontName = NAME_None)` | UNSURE |  | Font-object constructor (UFont asset). |
 | `int32 LetterSpacing` | VERIFIED | `letter_spacing` | In 1/1000 em. |
 | `float Size` | VERIFIED | `size` | Points at 96 DPI: pixel height ~= Size * 96/72. Was int32 before UE 5.1. |
@@ -1580,6 +1607,7 @@ kind **class** · module `Core` · include `Misc/App.h` · class KNOWN · side c
 | `static const TCHAR* GetProjectName()` | KNOWN |  |  |
 | `static FString GetBuildVersion()` | UNSURE |  |  |
 | `static double GetDeltaTime()` | KNOWN |  |  |
+| `static FString GetGraphicsRHI()` | UNSURE |  | Name of the graphics RHI in use ("D3D12", "Vulkan" ...). Not reflected; return type may be FString or const TCHAR*. The shell calls it only behind a C++20 requires-check (SunturnDiagnostics.cpp GraphicsRhiName<FApp>): if it does not compile, the F9 report says 'not available' and points to Saved/Logs/Sunturn.log. [added by shell fix pass 2026-11-27] |
 
 ### `FEngineVersion`
 
@@ -1626,7 +1654,7 @@ kind **class** · module `Engine` · include `Kismet/KismetSystemLibrary.h` · b
 
 | member | conf | python | note |
 |---|---|---|---|
-| `static void ExecuteConsoleCommand(const UObject* WorldContextObject, const FString& Command, APlayerController* SpecificPlayer = NULL)` | VERIFIED | `execute_console_command` |  |
+| `static void ExecuteConsoleCommand(const UObject* WorldContextObject, const FString& Command, APlayerController* SpecificPlayer = NULL)` | VERIFIED | `execute_console_command` | The shell sends "shot showui" on F9 (KNOWN: the command of Epic's own BaseInput.ini F9 debug binding; the engine saves the frame to FPaths::ScreenShotDir()/ScreenShotNNNNN.png). [added by shell fix pass 2026-11-27] |
 | `static void QuitGame(const UObject* WorldContextObject, APlayerController* SpecificPlayer, TEnumAsByte<EQuitPreference::Type> QuitPreference, bool bIgnorePlatformRestrictions)` | VERIFIED | `quit_game` |  |
 | `static FString GetEngineVersion()` | VERIFIED | `get_engine_version` |  |
 | `static FString GetProjectDirectory()` | VERIFIED | `get_project_directory` |  |
@@ -3603,15 +3631,36 @@ Not added (they stay UNSURE and the stubs do not declare them, so shell code tha
 the Slate overload of `FCanvasTextItem`, `UCanvas::K2_TextSize`, `FSlateFontMeasure::Measure`,
 `UMaterialInterface::GetAll*ParameterInfo`, `FImageUtils::ImportFileAsTexture2D`, `FApp::GetBuildVersion`, `GDynamicRHI`.
 
+## 10d. Additions and corrections by the shell fix pass (2026-11-27)
+
+Marked `[added by shell fix pass 2026-11-27]` in the JSON. Python pages fetched once into `/tmp/sunturn-fixcpp/pages/`
+(PlayerInput, KeyBind, PlayerController, Paths, SystemLibrary, GameUserSettings, EnhancedPlayerInput, GameViewportClient).
+
+| entry | member / change | label | evidence |
+|---|---|---|---|
+| `FPaths` | `static FString ScreenShotDir()` | VERIFIED | anchor `id="unreal.Paths.screen_shot_dir"` on the 5.8 Paths page. |
+| `UPlayerInput` (new, `GameFramework/PlayerInput.h`, Engine) | `TArray<FKeyBind> DebugExecBindings` | VERIFIED (name); C++ access not proven | PlayerInput page: "C++ Source: Module Engine, File PlayerInput.h", property `debug_exec_bindings (Array[KeyBind])` "Generic bindings of keys to Exec()-compatible strings for development purposes only". The shell edits it only behind a C++20 `requires` check, so a private member compiles to the ini-only fallback. |
+| `FKeyBind` (new, same header) | `FKey Key`, `FString Command` | VERIFIED | KeyBind page: File PlayerInput.h, properties `key (Key)`, `command (str)`. |
+| `APlayerController` | `TObjectPtr<UPlayerInput> PlayerInput` | KNOWN | Not on the Python page (transient). Used only behind the same `requires` check. |
+| `FApp` | `static FString GetGraphicsRHI()` | UNSURE | Not reflected, nothing on any Python page names the RHI. Used only behind `requires` (`SunturnDiagnostics.cpp`); fallback text points to the log. |
+| `UKismetSystemLibrary::ExecuteConsoleCommand` | note: the shell sends `shot showui` on F9 | KNOWN (command) | It is the command of Epic's own BaseInput.ini F9 debug binding; the file lands in `FPaths::ScreenShotDir()`. |
+| `FSlateFontInfo(path, size)`, Slate `FCanvasTextItem` | notes only, still UNSURE | UNSURE | Now behind a `requires` check in `SunturnHUD.cpp`: if either is missing the TTF path compiles out and the engine font is used. Checked here both ways: with the real stubs (fallback selected) and with scratch stubs that declare both (Slate branch selected, compiles warning-free under clang++/g++). |
+| `FJsonSerializer`, `EKeys::MouseWheelAxis` | notes only | UNSURE | No longer used by the shell (JSON: `Core/st_json`; wheel: `MouseScrollUp/Down`). |
+| DefaultInput.ini | `[/Script/Engine.PlayerInput] !DebugExecBindings=ClearArray`, `+DebugExecBindings=(Key=F3,Command="viewmode lit")` | KNOWN | Property VERIFIED above; `!Key=ClearArray` is the standard ini array-clear syntax. |
+| DefaultInput.ini | the same two lines under `[/Script/EnhancedInput.EnhancedPlayerInput]` | UNSURE | Only needed if the Enhanced Input player-input defaults read their own section; harmless if redundant. |
+
+Not reflected and therefore not added: the viewport view mode (`UGameViewportClient` has no view-mode member on its
+Python page), the GPU adapter name.
+
 ## 11. Counts and spot-checks
 
 | item | VERIFIED | KNOWN | UNSURE | total |
 |---|---|---|---|---|
-| class/struct/enum members | 752 | 346 | 19 | 1117 |
+| class/struct/enum members | 756 | 347 | 20 | 1123 |
 | console variables | 1 | 35 | 3 | 39 |
-| ini lines | 4 | 21 | 2 | 27 |
+| ini lines | 4 | 23 | 4 | 31 |
 
-Types/groups documented: 202. Python API pages downloaded and parsed: 283.
+Types/groups documented: 204. Python API pages downloaded and parsed: 283.
 
 ### 11.1 Spot-checks against the raw downloaded HTML
 

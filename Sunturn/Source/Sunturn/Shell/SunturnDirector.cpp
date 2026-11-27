@@ -9,6 +9,7 @@
 #include "GameFramework/GameUserSettings.h"
 #include "GameFramework/PlayerController.h"
 #include "Kismet/GameplayStatics.h"
+#include "Kismet/KismetSystemLibrary.h"
 #include "Misc/CommandLine.h"
 #include "Misc/EngineVersion.h"
 #include "Misc/Parse.h"
@@ -135,10 +136,26 @@ void ASunturnDirector::BeginPlay()
 
 	UGameUserSettings* UserSettings = UGameUserSettings::GetGameUserSettings();
 	const int32 StartLevel = (UserSettings != nullptr) ? UserSettings->GetOverallScalabilityLevel() : -1;
+	StartScalabilityLevel = StartLevel;
 	QualityText = FString::Printf(TEXT("start (scalability %d) + Lumen"), StartLevel);
 
 	// ---- 5. the player controller may not exist yet; Tick keeps trying ----
 	BindPlayerController();
+}
+
+void ASunturnDirector::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	if (bQualityChanged && StartScalabilityLevel >= 0)
+	{
+		UGameUserSettings* UserSettings = UGameUserSettings::GetGameUserSettings();
+		if (UserSettings != nullptr)
+		{
+			UserSettings->SetOverallScalabilityLevel(StartScalabilityLevel);
+			UserSettings->ApplyNonResolutionSettings();
+			Diagnostics.Info(FString::Printf(TEXT("quality restored to scalability %d (as before F2)"), StartScalabilityLevel));
+		}
+	}
+	Super::EndPlay(EndPlayReason);
 }
 
 void ASunturnDirector::BindPlayerController()
@@ -179,6 +196,7 @@ void ASunturnDirector::Tick(float DeltaSeconds)
 	{
 		return;
 	}
+	ElapsedSeconds += DeltaSeconds;
 	if (DeltaSeconds > 1e-4f)
 	{
 		const float Fps = 1.0f / DeltaSeconds;
@@ -242,9 +260,42 @@ void ASunturnDirector::HandleShellKeys(const FSunturnInput& Input)
 	}
 	if (Input.bWriteReport)
 	{
-		FString ReportPath;
-		Diagnostics.WriteReport(MakeDiagContext(), ReportPath);
+		WriteReportAndScreenshot();
 	}
+}
+
+void ASunturnDirector::WriteReportAndScreenshot()
+{
+	// 1. Screenshot: the engine's own "shot showui" console command (the same command Epic's
+	//    F9 debug key runs). The engine saves it at the end of this frame as
+	//    Saved/Screenshots/<platform>/ScreenShotNNNNN.png.
+	UKismetSystemLibrary::ExecuteConsoleCommand(this, TEXT("shot showui"), BoundController.Get());
+	bScreenshotRequested = true;
+
+	// 2. The text report (it says where both files are).
+	FString ReportPath;
+	const bool bOk = Diagnostics.WriteReport(MakeDiagContext(), ReportPath);
+
+	// 3. A short notice on screen (Turkish first). It appears half a second later, so it is
+	//    not in the screenshot itself, and stays for ten seconds.
+	const FString ShotDir = FSunturnDiagnostics::GetScreenshotDir();
+	NoticeLines.Reset();
+	if (bOk)
+	{
+		NoticeLines.Add(FString(TEXT("Rapor yaz\u0131ld\u0131: ")) + ReportPath);
+		NoticeLines.Add(FString(TEXT("Ekran g\u00F6r\u00FCnt\u00FCs\u00FC: bu klas\u00F6rdeki en yeni ScreenShot dosyas\u0131: ")) + ShotDir);
+		NoticeLines.Add(FString(TEXT("Report written: ")) + ReportPath);
+		NoticeLines.Add(FString(TEXT("Screenshot: the newest ScreenShot file in ")) + ShotDir);
+	}
+	else
+	{
+		NoticeLines.Add(FString(TEXT("Rapor yaz\u0131lamad\u0131: ")) + ReportPath);
+		NoticeLines.Add(TEXT("Proje klas\u00F6r\u00FCn\u00FCn yaz\u0131labilir oldu\u011Funu kontrol edin (OneDrive / salt okunur de\u011Fil) ve F9'a tekrar bas\u0131n."));
+		NoticeLines.Add(FString(TEXT("Could not write the report: ")) + ReportPath);
+		NoticeLines.Add(TEXT("Check that the project folder is writable (not read-only, not syncing) and press F9 again."));
+	}
+	NoticeShowAt = ElapsedSeconds + 0.5f;
+	NoticeHideAt = ElapsedSeconds + 10.5f;
 }
 
 void ASunturnDirector::CycleQuality()
@@ -258,6 +309,7 @@ void ASunturnDirector::CycleQuality()
 	{
 		UserSettings->SetOverallScalabilityLevel(Preset.Level);
 		UserSettings->ApplyNonResolutionSettings();
+		bQualityChanged = true;   // EndPlay puts the start level back
 	}
 	if (SkyRig != nullptr)
 	{
@@ -310,6 +362,11 @@ FSunturnDiagContext ASunturnDirector::MakeDiagContext() const
 		Ctx.ViewportY = CameraRig->GetViewportY();
 	}
 	Ctx.bPlayerControllerFound = BoundController.IsValid();
+	if (const ASunturnPlayerController* SunturnController = Cast<ASunturnPlayerController>(BoundController.Get()))
+	{
+		Ctx.DebugKeysNote = SunturnController->GetDebugKeysNote();
+	}
+	Ctx.bScreenshotRequested = bScreenshotRequested;
 	return Ctx;
 }
 
@@ -331,6 +388,10 @@ void ASunturnDirector::BuildUi()
 	}
 	Info.QualityText = QualityText;
 	Info.bSafeMode = bSafeMode;
+	if (ElapsedSeconds >= NoticeShowAt && ElapsedSeconds < NoticeHideAt)
+	{
+		Info.NoticeLines = NoticeLines;
+	}
 	Probe.BuildUi(Info, Frame.Ui);
 	if (Diagnostics.IsOverlayOn())
 	{

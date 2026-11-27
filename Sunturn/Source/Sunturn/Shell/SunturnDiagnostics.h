@@ -5,8 +5,9 @@
 // overlay and the F9 report can show the most recent lines.
 //
 // F9 writes <Project>/Saved/SunturnDiagnostics.txt (TECH_SPEC 9.3 item 4): engine version,
-// manifest summary, missing assets, material slot / parameter names, lighting state, live
-// console-variable values and the recent log. One file is enough to diagnose most problems.
+// graphics RHI, manifest summary, missing assets, material slot / parameter names, lighting
+// state, live console-variable values and the recent log. The director also asks the engine for
+// a screenshot (Saved/Screenshots/...). Those two files are enough to diagnose most problems.
 //
 // This is a plain C++ class (not a UObject). The director owns it by value.
 #pragma once
@@ -39,6 +40,8 @@ struct FSunturnDiagContext
 	int32 ViewportX = 0;
 	int32 ViewportY = 0;
 	bool bPlayerControllerFound = false;
+	FString DebugKeysNote;          // from the player controller: engine debug keys removed / left
+	bool bScreenshotRequested = false;   // F9 also asked the engine for a screenshot
 };
 
 class FSunturnDiagnostics
@@ -62,6 +65,10 @@ public:
 
 	// Writes Saved/SunturnDiagnostics.txt. Returns true on success; OutPath gets the full path.
 	bool WriteReport(const FSunturnDiagContext& Ctx, FString& OutPath);
+
+	// Where F9 puts its two files (full paths, for the report, the overlay and the notice).
+	static FString GetReportPath();       // <Project>/Saved/SunturnDiagnostics.txt
+	static FString GetScreenshotDir();    // <Project>/Saved/Screenshots/<platform>/ (engine's choice)
 
 private:
 	void Remember(const FString& Prefixed);

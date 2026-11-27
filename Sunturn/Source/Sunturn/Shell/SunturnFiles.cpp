@@ -157,7 +157,7 @@ namespace SunturnFiles
 		return true;
 	}
 
-	const st::json::Value* GetObject(const st::json::Value* Obj, const char* Field)
+	const st::json::Value* GetObjectField(const st::json::Value* Obj, const char* Field)
 	{
 		if (Obj == nullptr || !Obj->is_object())
 		{
@@ -167,7 +167,7 @@ namespace SunturnFiles
 		return (Found != nullptr && Found->is_object()) ? Found : nullptr;
 	}
 
-	const st::json::Value* GetArray(const st::json::Value* Obj, const char* Field)
+	const st::json::Value* GetArrayField(const st::json::Value* Obj, const char* Field)
 	{
 		if (Obj == nullptr || !Obj->is_object())
 		{
@@ -233,14 +233,14 @@ namespace SunturnFiles
 
 	bool GetVec3(const st::json::Value* Obj, const char* Field, FSunturnVecS& Out)
 	{
-		const st::json::Value* Values = GetArray(Obj, Field);
+		const st::json::Value* Values = GetArrayField(Obj, Field);
 		return Values != nullptr && ReadVec3(*Values, Out);
 	}
 
 	void GetStringArray(const st::json::Value* Obj, const char* Field, TArray<FString>& Out)
 	{
 		Out.Reset();
-		const st::json::Value* Values = GetArray(Obj, Field);
+		const st::json::Value* Values = GetArrayField(Obj, Field);
 		if (Values == nullptr)
 		{
 			return;

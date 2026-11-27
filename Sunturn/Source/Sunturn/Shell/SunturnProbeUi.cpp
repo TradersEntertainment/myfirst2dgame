@@ -170,6 +170,12 @@ void FSunturnProbe::BuildUi(const FSunturnProbeUiInfo& Info, TArray<FSunturnUiCm
 		AddNotePanel(Ui, Lines, 280.0f, 28.0f);
 	}
 
+	// ---- short-lived notice (F9 report written / failed), below the other notes ----
+	if (Info.NoticeLines.Num() > 0)
+	{
+		AddNotePanel(Ui, Info.NoticeLines, 520.0f, 22.0f);
+	}
+
 	// ---- hour dial (bottom left): a brass arc, the sun by day, the moon by night ----
 	const float Cx = 190.0f;
 	const float Cy = 905.0f;

@@ -134,11 +134,14 @@ HEADERS = {
                                          fwd=["class APlayerController", "class AHUD", "class APawn"],
                                          pre="SUBCLASSOF\nclass AInfo : public AActor\n{\n\tSTUB_ENGINE_UCLASS(AInfo, AActor)\n};\n"),
     "GameFramework/PlayerController.h": dict(classes=["FInputModeGameOnly", "APlayerController"],
-                                             includes=["GameFramework/Actor.h", "Camera/PlayerCameraManager.h"],
-                                             fwd=["struct FKey"],
+                                             includes=["GameFramework/Actor.h", "Camera/PlayerCameraManager.h",
+                                                       "UObject/ObjectPtr.h"],
+                                             fwd=["struct FKey", "class UPlayerInput"],
                                              pre="struct FViewTargetTransitionParams\n{\n\tFViewTargetTransitionParams();\n};\n"
                                                  "struct FInputModeDataBase\n{\n};\n"
                                                  "class AController : public AActor\n{\n\tSTUB_ENGINE_UCLASS(AController, AActor)\n};\n"),
+    "GameFramework/PlayerInput.h": dict(classes=["FKeyBind", "UPlayerInput"],
+                                        includes=["UObject/Object.h", "InputCoreTypes.h"]),
     "GameFramework/HUD.h": dict(classes=["AHUD"], includes=["GameFramework/Actor.h", "UObject/ObjectPtr.h"],
                                 fwd=["class UCanvas", "class UFont", "class UTexture", "class APlayerController"]),
     "GameFramework/GameUserSettings.h": dict(classes=["UGameUserSettings"], includes=["UObject/Object.h"]),
