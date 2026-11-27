@@ -73,6 +73,9 @@ void Puppet::init(const Rig& rig, const ClipSet& clips, const std::vector<std::p
     mask_root_ = no_index;
     part_outfit_.assign(rig.parts.size(), 1);
     part_shown_.assign(rig.parts.size(), 1);
+    part_emissive_.assign(rig.parts.size(), 1.0f);
+    part_scale_.assign(rig.parts.size(), Vec3{1.0f, 1.0f, 1.0f});
+    warned_.clear();
     apply_outfit();
     base_ = ClipLayerState{};
     upper_ = ClipLayerState{};
@@ -183,11 +186,15 @@ void Puppet::apply_outfit() {
 }
 
 void Puppet::warn_once(std::string_view what, std::string_view name) {
-    std::string key = cat({what, ":", name});
+    // Compare without building the key: repeated requests (every frame) never allocate.
     for (const std::string& w : warned_) {
-        if (w == key) return;
+        const std::string_view v = w;
+        if (v.size() == what.size() + 1 + name.size() && starts_with(v, what) && v[what.size()] == ':' &&
+            ends_with(v, name)) {
+            return;
+        }
     }
-    warned_.push_back(key);
+    warned_.push_back(cat({what, ":", name}));
     if (log_ != nullptr) {
         log_->warn(cat({"puppet ", rig_ != nullptr ? std::string_view(rig_->id) : std::string_view("?"), ": ", what,
                         " \"", name, "\""}));
@@ -357,6 +364,30 @@ bool Puppet::part_visible(std::size_t i) const {
 }
 
 void Puppet::reset_springs() { springs_ready_ = false; }
+
+std::string_view Puppet::outfit_variant(std::string_view set) const {
+    for (const auto& o : outfit_) {
+        if (o.first == set) return o.second;
+    }
+    return std::string_view();
+}
+
+Index Puppet::part_index(std::string_view part) const { return rig_ != nullptr ? rig_->part_index(part) : no_index; }
+
+void Puppet::set_part_emissive(std::size_t part, float emissive) {
+    if (!part_ok(part)) return;
+    part_emissive_[part] = is_finite(emissive) ? clamp_of(emissive, 0.0f, 1000.0f) : 1.0f;
+}
+
+void Puppet::set_part_scale(std::size_t part, Vec3 scale) {
+    if (!part_ok(part)) return;
+    const bool ok = is_finite(scale.x) && is_finite(scale.y) && is_finite(scale.z);
+    part_scale_[part] = ok ? Vec3{clamp_of(scale.x, 0.0f, 100.0f), clamp_of(scale.y, 0.0f, 100.0f),
+                                  clamp_of(scale.z, 0.0f, 100.0f)}
+                           : Vec3{1.0f, 1.0f, 1.0f};
+}
+
+float Puppet::part_emissive(std::size_t part) const { return part_ok(part) ? part_emissive_[part] : 1.0f; }
 
 // ---------------------------------------------------------------- sampling
 
@@ -573,10 +604,12 @@ void Puppet::forward_kinematics(Index from_joint) {
     for (std::size_t j = 0; j < n; ++j) {
         const Index parent = rig_->joints[j].parent;
         if (from_joint != no_index) {
-            const bool mine = static_cast<Index>(j) == from_joint ||
-                              (parent >= 0 && affected_[static_cast<std::size_t>(parent)] != 0);
-            affected_[j] = (mine && static_cast<Index>(j) != from_joint) ? 1 : (static_cast<Index>(j) == from_joint ? 1 : 0);
-            if (!mine || static_cast<Index>(j) == from_joint) continue;  // the joint itself was set by the caller
+            // Partial update: only the descendants of from_joint (whose model transform the
+            // caller has just changed) are recomputed.
+            const bool self = static_cast<Index>(j) == from_joint;
+            const bool below = parent >= 0 && affected_[static_cast<std::size_t>(parent)] != 0;
+            affected_[j] = (self || below) ? 1 : 0;
+            if (!below || self) continue;
         }
         Xform m;
         if (parent >= 0 && static_cast<std::size_t>(parent) < j) {
@@ -593,13 +626,14 @@ void Puppet::forward_kinematics(Index from_joint) {
 
 void Puppet::step_springs(float dt, Vec3 wind) {
     if (springs_.empty()) return;
-    // Sub-step budget for this update (fixed steps: results do not depend on the frame rate).
+    // Fixed sub-steps: the result does not depend on how the frame time is sliced, only the
+    // linear interpolation of the animated target across one frame does.
     std::int32_t steps = 0;
     if (springs_ready_) {
         spring_acc_ += dt;
         steps = static_cast<std::int32_t>(std::floor(spring_acc_ / spring_step));
         if (steps > spring_max_steps) {
-            steps = spring_max_steps;
+            steps = spring_max_steps;  // a very long frame: drop the excess time
             spring_acc_ = 0.0f;
         } else {
             spring_acc_ -= static_cast<float>(steps) * spring_step;
@@ -608,7 +642,7 @@ void Puppet::step_springs(float dt, Vec3 wind) {
     }
     const bool teleported = distance(root_.pos, root_prev_.pos) > teleport_distance;
     const bool reset = !springs_ready_ || teleported;
-    const float alpha = clamp01(spring_acc_ / spring_step);
+    const float h = spring_step;
     for (SpringNode& s : springs_) {
         const std::size_t j = static_cast<std::size_t>(s.joint);
         const SpringChain& chain = rig_->springs[s.chain];
@@ -619,7 +653,6 @@ void Puppet::step_springs(float dt, Vec3 wind) {
         const float len = s.length * abs_of(root_.scale.y);
         if (reset) {
             s.p = target;
-            s.p_sub_prev = target;
             s.v = Vec3{};
             s.target_prev = target;
             s.origin_prev = origin;
@@ -627,51 +660,48 @@ void Puppet::step_springs(float dt, Vec3 wind) {
         }
         const float k = chain.stiffness;
         const float c = 2.0f * chain.damping * std::sqrt(k);
+        const float denom = 1.0f + h * c + h * h * k;
         const Vec3 accel_const = Vec3{0.0f, -2.0f * chain.gravity, 0.0f} + wind * chain.wind;
         const float inv_n = steps > 0 ? 1.0f / static_cast<float>(steps) : 0.0f;
         const Vec3 target_vel = dt > 0.0f ? (target - s.target_prev) * (1.0f / dt) : Vec3{};
+        const float limit = chain.limit_deg * deg_to_rad;
         for (std::int32_t i = 0; i < steps; ++i) {
             const float a = static_cast<float>(i + 1) * inv_n;
             const Vec3 tgt = lerp(s.target_prev, target, a);
             const Vec3 org = lerp(s.origin_prev, origin, a);
-            s.p_sub_prev = s.p;
-            const Vec3 acc = (tgt - s.p) * k - (s.v - target_vel) * c + accel_const;
-            s.v += acc * spring_step;
-            s.p += s.v * spring_step;
+            // Implicit (backward Euler) spring-damper toward the animated tip:
+            //   v' = k (tgt - p) - c (v - v_tgt) + a  ->  v1 (1 + h c + h^2 k) = v0 + h (k (tgt - p0) + c v_tgt + a)
+            // unconditionally stable, so stiff or heavily damped chains never explode.
+            s.v = (s.v + ((tgt - s.p) * k + target_vel * c + accel_const) * h) * (1.0f / denom);
+            s.p += s.v * h;
             // Keep the bone length; drop the radial velocity.
+            const Vec3 anim_dir = normalized(tgt - org);
             Vec3 dir = s.p - org;
             const float dl = length(dir);
-            dir = dl > 1e-6f ? dir * (1.0f / dl) : normalized(tgt - org);
+            dir = dl > 1e-6f ? dir * (1.0f / dl) : anim_dir;
+            // Joint limit: at most limit_deg away from the animated direction.
+            const float ang = std::acos(clamp_of(dot(dir, anim_dir), -1.0f, 1.0f));
+            if (ang > limit && length_sq(anim_dir) > 0.5f) {
+                const Quat lim = slerp(Quat{}, quat_from_to(anim_dir, dir), ang > 1e-6f ? limit / ang : 0.0f);
+                dir = rotate(lim, anim_dir);
+                s.v *= 0.5f;
+            }
             s.p = org + dir * len;
             s.v -= dir * dot(s.v, dir);
-            // Joint limit: at most limit_deg away from the animated direction.
-            const Vec3 anim_dir = normalized(tgt - org);
-            const float cosang = clamp_of(dot(dir, anim_dir), -1.0f, 1.0f);
-            const float limit = chain.limit_deg * deg_to_rad;
-            if (std::acos(cosang) > limit) {
-                const Quat full = quat_from_to(anim_dir, dir);
-                const float ang = std::acos(cosang);
-                const Quat lim = slerp(Quat{}, full, ang > 1e-6f ? limit / ang : 0.0f);
-                const Vec3 ldir = rotate(lim, anim_dir);
-                s.p = org + ldir * len;
-                s.v = (s.v - ldir * dot(s.v, ldir)) * 0.5f;
-            }
             if (!is_finite(s.p.x) || !is_finite(s.p.y) || !is_finite(s.p.z) || !is_finite(s.v.x) ||
                 !is_finite(s.v.y) || !is_finite(s.v.z)) {
                 s.p = tgt;
                 s.v = Vec3{};
             }
         }
-        if (steps == 0 && distance(target, s.target_prev) > 0.0f) {
-            // No sub-step this update: carry the bone rigidly with its origin.
+        if (steps == 0) {
+            // No sub-step this update (dt shorter than one sub-step): carry the tip rigidly
+            // with its origin so the bone never stretches.
             s.p += origin - s.origin_prev;
-            s.p_sub_prev += origin - s.origin_prev;
         }
         s.target_prev = target;
         s.origin_prev = origin;
-        // Render the tip between the last two sub-steps (alpha = time left over).
-        const Vec3 shown = lerp(s.p_sub_prev, s.p, steps > 0 ? alpha : 1.0f);
-        const Vec3 want = normalized(shown - origin);
+        const Vec3 want = normalized(s.p - origin);
         const Vec3 anim = normalized(target - origin);
         if (length_sq(want) < 0.5f || length_sq(anim) < 0.5f) continue;
         const Quat delta_world = quat_from_to(anim, want);
@@ -720,6 +750,7 @@ Xform Puppet::part_world(std::size_t part) const {
         const float s = rig_->breath.amplitude * breath_s_;
         local.scale = mul(local.scale, Vec3{1.0f + 0.5f * s, 1.0f + s, 1.0f + 0.5f * s});
     }
+    local.scale = mul(local.scale, part_scale_[part]);
     return compose(joint_world(p.joint), local);
 }
 
@@ -734,12 +765,15 @@ void Puppet::emit_parts(PuppetView& view, std::vector<PuppetPart>& parts, const 
         p.asset = i < part_assets.size() ? part_assets[i] : -1;
         p.xform = part_world(i);
         p.visible = part_visible(i);
+        p.emissive = part_emissive_[i];
         parts.push_back(p);
     }
 }
 
 std::size_t Puppet::part_count() const { return rig_ == nullptr ? 0 : rig_->parts.size(); }
 
-const std::string& Puppet::part_asset(std::size_t i) const { return rig_->parts[i].asset; }
+std::string_view Puppet::part_asset(std::size_t i) const {
+    return part_ok(i) ? std::string_view(rig_->parts[i].asset) : std::string_view();
+}
 
 }  // namespace st

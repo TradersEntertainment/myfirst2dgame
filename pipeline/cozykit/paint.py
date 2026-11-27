@@ -509,7 +509,7 @@ def grass_card(size=256, seed=21, cols=('#4f7a34', '#8aa646', '#c4c069'), n=34, 
             t = s / steps
             x = x0 + lean * h * t * t
             y = size - 2 - h * t
-            w = size * 0.035 * (1 - t) + 1.2 * size / 256
+            w = size * 0.05 * (1 - t * 0.85) + 1.2 * size / 256
             col = C[0] * (1 - t) + C[1 + (i % 2)] * t
             stroke(img, x, y, np.pi / 2 + lean * t, h / steps * 2.2, w, jitter(col, rng, 0.04), 1.0, soft=0.15,
                    alpha_img=alpha)
@@ -551,12 +551,38 @@ def flower_card(size=256, seed=31, petals=('#f3e9d2',), centre='#e8a030', leaf=(
         pc = P[k % len(P)]
         for p in range(petal_n):
             a = p * 2 * np.pi / petal_n + rng.random() * 0.5
-            stroke(img, hx + np.cos(a) * r * 0.9, hy + np.sin(a) * r * 0.9, a, r * 2.0, r * 1.25,
+            stroke(img, hx + np.cos(a) * r * 0.8, hy + np.sin(a) * r * 0.8, a, r * 1.8, r * 1.55,
                    jitter(pc, rng, 0.05), 1.0, soft=0.15, alpha_img=alpha)
             stroke(img, hx + np.cos(a) * r * 0.7 - r * 0.25, hy + np.sin(a) * r * 0.7 - r * 0.3, a, r * 1.0,
                    r * 0.5, np.clip(jitter(pc, rng, 0.03) * 1.12, 0, 1), 0.5, soft=0.3)
         stroke(img, hx, hy, 0, r * 1.0, r * 1.0, C, 1.0, soft=0.2, alpha_img=alpha)
         stroke(img, hx - r * 0.15, hy - r * 0.2, 0, r * 0.45, r * 0.45, np.clip(C * 1.25, 0, 1), 0.7, soft=0.3)
+    alpha = (alpha > 0.5).astype(np.float32)
+    return np.concatenate([bleed(img, alpha), alpha[..., None]], -1)
+
+
+def bloom_cluster(size=256, seed=41, petals=('#d0473a', '#e0604a'), centre='#f2c14e',
+                  leaf=('#2f5a36', '#5e8a3e'), heads=7, head_r=0.075, n_leaves=40):
+    """A clump of leaves crowned with round flower heads (RGBA): potted plants, window boxes."""
+    rng = np.random.default_rng(seed)
+    out = leaf_cluster(size, rng, hexc(leaf[0]), hexc(leaf[1]), n_leaves=n_leaves, blob=0.34)
+    img = out[..., :3].copy()
+    alpha = out[..., 3].copy()
+    r = size * head_r
+    P = [hexc(c) for c in petals]
+    C = hexc(centre)
+    for k in range(heads):
+        a = rng.random() * 2 * np.pi
+        d = size * 0.26 * np.sqrt(rng.random())
+        hx = size / 2 + np.cos(a) * d
+        hy = size / 2 + np.sin(a) * d * 0.8 - size * 0.06
+        pc = P[k % len(P)]
+        for p in range(6):
+            b = p * np.pi / 3 + rng.random() * 0.4
+            stroke(img, hx + np.cos(b) * r * 0.55, hy + np.sin(b) * r * 0.55, b, r * 1.2, r * 1.0,
+                   jitter(pc, rng, 0.06), 1.0, soft=0.15, alpha_img=alpha)
+        stroke(img, hx - r * 0.2, hy - r * 0.25, 0.3, r * 0.9, r * 0.6, np.clip(pc * 1.2, 0, 1), 0.6, soft=0.3)
+        stroke(img, hx, hy, 0, r * 0.55, r * 0.55, C, 1.0, soft=0.2, alpha_img=alpha)
     alpha = (alpha > 0.5).astype(np.float32)
     return np.concatenate([bleed(img, alpha), alpha[..., None]], -1)
 

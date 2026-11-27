@@ -194,7 +194,8 @@ write("rig.schema.json", {"title": "rigs/<id>.json", **obj({"format": {"const": 
   "springs": {"type": "array", "items": obj({"name": id_, "joints": {"type": "array", "items": id_}, "stiffness": num,
               "damping": num, "gravity": num, "wind": num, "limit": num}, ["name", "joints"])},
   "look": obj({"head": id_, "neck": id_, "max_yaw": num, "max_pitch": num, "neck_share": num, "speed": num}),
-  "breath": obj({"joint": id_, "amplitude": num, "rate": num})}, ["format", "id", "joints", "parts"])})
+  "breath": obj({"joint": id_, "amplitude": num, "rate": num}),
+  "lean": obj({"joint": id_, "max": num}), "upper": id_}, ["format", "id", "joints", "parts"])})
 write("clips.schema.json", {"title": "clips/<id>.json", **obj({"format": {"const": 1}, "id": id_, "rig": id_, "fps": num,
   "clips": {"type": "array", "items": obj({"name": id_, "frames": {"type": "integer", "minimum": 1}, "loop": {"type": "boolean"},
             "root_speed": num, "tracks": {"type": "array", "items": obj({"joint": id_, "rot": {"type": "array", "items": num},

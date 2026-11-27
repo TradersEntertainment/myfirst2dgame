@@ -152,7 +152,7 @@ public:
     // holds the NameId of part_asset(i) for every part (resolved once by the caller).
     void emit_parts(PuppetView& view, std::vector<PuppetPart>& parts, const std::vector<NameId>& part_assets) const;
     std::size_t part_count() const;
-    const std::string& part_asset(std::size_t i) const;
+    std::string_view part_asset(std::size_t i) const;  // "" when out of range
     const Rig* rig() const { return rig_; }
 
 private:

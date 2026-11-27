@@ -254,6 +254,23 @@
     }
    },
    "additionalProperties": false
+  },
+  "lean": {
+   "type": "object",
+   "properties": {
+    "joint": {
+     "type": "string",
+     "pattern": "^[a-z0-9_]+$"
+    },
+    "max": {
+     "type": "number"
+    }
+   },
+   "additionalProperties": false
+  },
+  "upper": {
+   "type": "string",
+   "pattern": "^[a-z0-9_]+$"
   }
  },
  "additionalProperties": false,

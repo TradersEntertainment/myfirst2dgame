@@ -3,6 +3,10 @@
  "id": "stick",
  "height": 1.25,
  "clips": "stick",
+ "outfit": {
+  "hat": "straw",
+  "glass": "dawn"
+ },
  "joints": [
   {
    "name": "root",
@@ -136,6 +140,24 @@
    "pos": [
     0,
     -0.14,
+    0
+   ]
+  },
+  {
+   "name": "lantern_hook",
+   "parent": "hand_l",
+   "pos": [
+    0,
+    -0.05,
+    -0.03
+   ]
+  },
+  {
+   "name": "lantern_body",
+   "parent": "lantern_hook",
+   "pos": [
+    0,
+    -0.1,
     0
    ]
   }
@@ -284,6 +306,155 @@
    ],
    "set": "hat",
    "variant": "cold"
+  },
+  {
+   "name": "lantern_frame",
+   "joint": "lantern_body",
+   "asset": "tmp_lantern",
+   "pos": [
+    0,
+    -0.08,
+    0
+   ],
+   "scale": [
+    0.12,
+    0.16,
+    0.12
+   ]
+  },
+  {
+   "name": "glass_night",
+   "joint": "lantern_body",
+   "asset": "tmp_lantern_glass_night",
+   "pos": [
+    0,
+    -0.08,
+    0
+   ],
+   "scale": [
+    0.1,
+    0.12,
+    0.1
+   ],
+   "set": "glass",
+   "variant": "night"
+  },
+  {
+   "name": "glass_predawn",
+   "joint": "lantern_body",
+   "asset": "tmp_lantern_glass_predawn",
+   "pos": [
+    0,
+    -0.08,
+    0
+   ],
+   "scale": [
+    0.1,
+    0.12,
+    0.1
+   ],
+   "set": "glass",
+   "variant": "predawn"
+  },
+  {
+   "name": "glass_dawn",
+   "joint": "lantern_body",
+   "asset": "tmp_lantern_glass_dawn",
+   "pos": [
+    0,
+    -0.08,
+    0
+   ],
+   "scale": [
+    0.1,
+    0.12,
+    0.1
+   ],
+   "set": "glass",
+   "variant": "dawn"
+  },
+  {
+   "name": "glass_day",
+   "joint": "lantern_body",
+   "asset": "tmp_lantern_glass_day",
+   "pos": [
+    0,
+    -0.08,
+    0
+   ],
+   "scale": [
+    0.1,
+    0.12,
+    0.1
+   ],
+   "set": "glass",
+   "variant": "day"
+  },
+  {
+   "name": "glass_sunset",
+   "joint": "lantern_body",
+   "asset": "tmp_lantern_glass_sunset",
+   "pos": [
+    0,
+    -0.08,
+    0
+   ],
+   "scale": [
+    0.1,
+    0.12,
+    0.1
+   ],
+   "set": "glass",
+   "variant": "sunset"
+  },
+  {
+   "name": "glass_blue",
+   "joint": "lantern_body",
+   "asset": "tmp_lantern_glass_blue",
+   "pos": [
+    0,
+    -0.08,
+    0
+   ],
+   "scale": [
+    0.1,
+    0.12,
+    0.1
+   ],
+   "set": "glass",
+   "variant": "blue"
+  },
+  {
+   "name": "glass_evening",
+   "joint": "lantern_body",
+   "asset": "tmp_lantern_glass_evening",
+   "pos": [
+    0,
+    -0.08,
+    0
+   ],
+   "scale": [
+    0.1,
+    0.12,
+    0.1
+   ],
+   "set": "glass",
+   "variant": "evening"
+  },
+  {
+   "name": "flame",
+   "joint": "lantern_body",
+   "asset": "tmp_flame",
+   "pos": [
+    0,
+    -0.08,
+    0
+   ],
+   "scale": [
+    0.03,
+    0.05,
+    0.03
+   ]
   }
  ],
  "sockets": [
@@ -325,11 +496,11 @@
   },
   {
    "name": "lantern",
-   "joint": "spine",
+   "joint": "lantern_body",
    "pos": [
     0,
-    0.32,
-    0.05
+    -0.08,
+    0
    ]
   },
   {
@@ -354,6 +525,18 @@
    "gravity": 1.0,
    "wind": 0.3,
    "limit": 45
+  },
+  {
+   "name": "lantern",
+   "joints": [
+    "lantern_hook",
+    "lantern_body"
+   ],
+   "stiffness": 40,
+   "damping": 0.35,
+   "gravity": 1.5,
+   "wind": 0.2,
+   "limit": 70
   }
  ],
  "look": {
@@ -369,7 +552,9 @@
   "amplitude": 0.01,
   "rate": 0.25
  },
- "outfit": {
-  "hat": "straw"
- }
+ "lean": {
+  "joint": "spine",
+  "max": 10
+ },
+ "upper": "spine"
 }

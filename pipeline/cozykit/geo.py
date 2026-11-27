@@ -188,7 +188,7 @@ def torus(name, R, r, loc=(0, 0, 0), rot=(0, 0, 0), seg=16, rseg=8, slot='opaque
 
 
 def lathe(name, profile, segs=16, loc=(0, 0, 0), slot='opaque', region=None, scale=(1, 1, 1), rot=(0, 0, 0),
-          close_top=True, close_bottom=True, sharp_deg=60):
+          close_top=True, close_bottom=True, sharp_deg=60, facing='out'):
     """Surface of revolution with built-in UVs. profile: [(radius, z)] bottom -> top.
     u runs around (seam column duplicated), v along the profile length (0 bottom .. 1 top, i.e.
     'height as v' so painted top-light gradients and base dirt land right), squeezed into region."""
@@ -232,6 +232,14 @@ def lathe(name, profile, segs=16, loc=(0, 0, 0), slot='opaque', region=None, sca
     bm.from_mesh(ob.data)
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    score = 0.0
+    for f in bm.faces:
+        c = f.calc_center_median()
+        radial = Vector((c.x, c.y, 0.0))
+        if radial.length > 1e-6:
+            score += f.normal.dot(radial.normalized()) * f.calc_area()
+    if (score < 0) == (facing == 'out'):
+        bmesh.ops.reverse_faces(bm, faces=bm.faces)
     bm.to_mesh(ob.data)
     bm.free()
     move(ob, loc=loc, rot=rot, scale=scale)

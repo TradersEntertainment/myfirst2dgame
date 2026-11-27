@@ -50,7 +50,7 @@ def fan(k, at, g, n_cards, rows=(0, 1), seed=0, flower_regions=(), n_flowers=0, 
 def _grass(k, v):
     at = grass_atlas(k, v)
     k.material('foliage', at, rough=0.78)
-    return k.merge([fan(k, at, GRASS[v], GRASS[v]['cards'], seed=1)], sink=0.015)
+    return k.merge([fan(k, at, GRASS[v], GRASS[v]['cards'], seed=1)], sink=0.03)
 
 
 @asset('cmn_grass_tuft_a', category='tuft', layer='play', sway='tuft', tags=['grass', 'meadow'])
@@ -86,7 +86,8 @@ def _flowers(k, v):
                cols=g['lit'], n=24, height=(0.45, 0.9))
     for j in range(2):
         at.add('f%d' % j, (0.5 + j * 0.25, 0.0, 0.75 + j * 0.25, 1.0), paint.flower_card, seed=300 + j + ord(v),
-               petals=f['petals'][j:] + f['petals'][:j], centre=f['centre'], heads=4 + j, head_r=0.06)
+               petals=f['petals'][j:] + f['petals'][:j], centre=f['centre'], heads=3, head_r=0.075,
+               stem_h=(0.5, 0.8))
     k.material('foliage', at, rough=0.75)
     rng = k.rng(3)
     cards = []
@@ -95,12 +96,12 @@ def _flowers(k, v):
         reg = at.uv(('g%d' if back else 'h%d') % (i % 2), inset=0.01)
         cards.append(dict(pos=(rng.gauss(0, 0.07), 0.05 if back else 0.0, 0.0), w=rng.uniform(0.15, 0.22),
                           h=rng.uniform(0.16, 0.26), yaw=(i / 6 - 0.5) * 1.8, lean=0.05, bend=0.2, region=reg))
-    for j in range(4):
+    for j in range(3):
         reg = at.uv('f%d' % (j % 2), inset=0.0)
-        cards.append(dict(pos=(-0.12 + j * 0.08 + rng.uniform(-0.02, 0.02), -0.04 + rng.uniform(-0.02, 0.02), 0.0),
-                          w=rng.uniform(0.17, 0.22), h=rng.uniform(0.34, 0.44), yaw=(j / 3 - 0.5) * 1.2,
+        cards.append(dict(pos=(-0.09 + j * 0.09 + rng.uniform(-0.02, 0.02), -0.04 + rng.uniform(-0.02, 0.02), 0.0),
+                          w=rng.uniform(0.18, 0.22), h=rng.uniform(0.3, 0.36), yaw=(j / 2 - 0.5) * 1.2,
                           lean=rng.uniform(0.02, 0.12), bend=0.04, region=reg))
-    return k.merge([tuft_cards(k.id, cards)], sink=0.015)
+    return k.merge([tuft_cards(k.id, cards)], sink=0.03)
 
 
 @asset('cmn_flower_tuft_a', category='tuft', layer='play', sway='tuft', tags=['flower', 'meadow', 'white'])

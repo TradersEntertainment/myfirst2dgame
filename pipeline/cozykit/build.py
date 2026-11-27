@@ -2,7 +2,8 @@
 
 usage (from pipeline/):
   python -m cozykit.build <set> [ids...] [--preview] [--force] [--out <root>] [--night] [--list]
-    --preview   render previews for assets that were (re)built or lack one, then refresh _sheet.jpg
+    --preview   render previews that are missing or older than their .glb, then refresh _sheet.jpg
+                (with --force: re-render all of the selected assets)
     --force     rebuild even when the generator and kit sources are unchanged
     --out R     write meshes / previews under R instead of the repository (tests, reviewers)
     --list      list the registered assets of the set and exit
@@ -155,8 +156,11 @@ def main(argv=None):
         rebuilt.append(spec)
     if '--preview' in flags:
         from . import studio
-        todo = [s for s in specs if s.id not in failed and (s in rebuilt or not os.path.exists(
-            os.path.join(paths.preview_dir(s.set, out_root), s.id + '.jpg')))]
+        def stale(s):
+            jpg = os.path.join(paths.preview_dir(s.set, out_root), s.id + '.jpg')
+            glb = os.path.join(paths.mesh_dir(s.set, out_root), s.id + '.glb')
+            return not os.path.exists(jpg) or os.path.getmtime(jpg) < os.path.getmtime(glb)
+        todo = [s for s in specs if s.id not in failed and ('--force' in flags or stale(s))]
         for spec in todo:
             t0 = time.time()
             try:
