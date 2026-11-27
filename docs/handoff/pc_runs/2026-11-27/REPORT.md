@@ -903,9 +903,12 @@ Full report, pictures and log lines: `replay1/REPORT.md`.
     arguments`.
   - With that Core, the build had 0 errors and 0 warnings, including `Shell/Demo/st_demo_replay.cpp`. No
     shell changes were needed.
-- **Current HEAD (`d1b9cd7`):** compiles, but the link fails with `LNK1120: 14 unresolved externals`
-  (`st::World` flame, kneel and puppet members). The file `st_world_hour.cpp`, which `st_world.h` names, is not
-  in git.
+- **At `d1b9cd7`:** the link failed with 14 unresolved `st::World` members, because `st_world_hour.cpp`
+  was not in git.
+- **At `736b7ff`, after `629e296` added that file:** Core built and linked, but the shell failed with
+  `LNK2001 ASunturnPlayerController::EndPlay`, because its `.cpp` was not yet committed. I did not stub it.
+- **Final, at `abdfe0f`:** 0 errors, 0 warnings, no local change. Run (a) on this real Core is again
+  `RESULT OK` (same digests, 87 updates per second, exit 0).
 - **Runs:** run (a) (direct input) and run (b) (`-SunturnDemoReplayKeys`) both ended `RESULT OK`:
   - 10 / 10 marks, 71 / 71 events, digest `a94078ac4b25c0dc`, exit 0 / 0;
   - 86 and 88 updates per second; 0 frames waited in (b);
