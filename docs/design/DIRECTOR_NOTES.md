@@ -223,3 +223,59 @@ standing rule it creates. What was started within minutes:
   ends in something the owner can see, hear or hold; the owner hears results and the few decisions of taste and
   money — not questions about craft.
 
+## 13. Signed in the small hours of 2026-11-28: the town, the bar, the first wave
+
+**The town — `docs/design/SAATLI.md` (binding), with `saatli/HOUSEHOLDS.md`, `STORY_V3.md`, `SLICE_V3.md`; the
+owner's two pages `saatli/OZET_SAATLI_TR.md`.** Five scouts, four competing designs, three judges, a synthesis,
+four stress tests (workflow `sunturn-saatli-v3`, script in `tools/workflows/`). The owner's premise is its
+heart: the town is a clock, every numeral a household; on a twelve-hour dial each numeral comes twice a day, and
+*the baker's four in the morning and four in the afternoon no longer touch*. One street, Muvakkit Yokuşu, played
+by morning and by evening; reunions on a seam of two carried flames at the person's threshold, finished by a
+small act of the player's own hands; forty real days of the autumn of 2004; the first sunrise of the game is
+its last morning. The designer listed eleven questions "for the owner". By the owner's standing word the
+director decides what is craft and brings the owner only taste and money; so, decided here, each open to the
+owner's veto:
+1. All of version 1 in Saatli — **yes** (the owner's one real decision; asked twice, in `IKI_RUH_TR.md` and in
+   both summaries; work proceeds on yes).
+2. How many households are healed in version 1 — **decided by package `story-spine` with arithmetic** (the town
+   design says eight with three dark; the quality plan says six first). Until then nothing beyond the slice's
+   first household is built.
+3. The calendar is the grandfather's forty days in the autumn of 2004, Ramadan inside it — **yes**, shown,
+   never preached; the count of the fortieth day checked with people who keep the custom (package
+   `faith-and-mourning`).
+4. The karaltılar really frighten, and none is killed or struck — **yes** (the owner's "monsters", made of
+   people).
+5. Lale sees her eighteen-year-old self off on the bus — **yes**. It is the goodbye he never gave.
+6. The grandfather has one wrong that is never forgiven (Meliha's apprenticeship) — **yes**.
+7. One neighbour (İsmail) never forgives — **yes**.
+8. The sahur drummer Cemil stays, read by a Roma cultural consultant before text lock — **yes**.
+9. The slice (the arrival and the baker Rahmi) is built before anything else and the owner plays it first —
+   **yes**.
+10. A real, old, Aegean voice for the grandfather, cast during the slice — **the owner's** (money); recommended
+    yes; generated voice only for tests and casting.
+11. No "start at the player's real hour" option in version 1 — **agreed**.
+
+Dates that every document now obeys: the death in the first days of October 2004 (the sunset of 18:47), the
+arrival at 05:17 the morning after the funeral, the clocks put back on 31 October, the fortieth day on the first
+morning of the feast, 14 November 2004. (The first frame's sky was computed for the wrong year and my own note
+to its artist named the end of October: both are corrected in its second round from `pipeline/sky/`.)
+
+**The bar — `docs/QUALITY_BAR.md` is binding from now on** (ten discipline audits, two rounds of completeness
+critics, 214 packages merged into 107 rows in `docs/quality/GAP_PLAN.md`; the owner's two pages
+`docs/quality/OZET_KALITE_TR.md`). "Finished" is said only by a discipline's gate, in the place the player meets
+the thing, after the instruments and a blind viewer. The plan's waves and its ceiling (eight packages in
+progress, two renders and one native build at a time on this machine) are how work is started from now on.
+
+**Wave 1 started at once** (generic workflow `sunturn-package`: specialist → adversarial reviewer → close; one run
+per package, brief files in `docs/handoff/briefs/quality/`): `judge-kit`, `audio-direction-and-theme`,
+`story-spine`, `karalti-team` (phase 1), `lokum` (phase 1), `m0-ship-proof`. Waiting for a render slot:
+`flame-book` → `hour-look-2`, `colour-script`, `lale-body` (phase 1). Waiting for the build slot (the feel lab's
+close-out holds it): `follow-camera-v2`, `image-stack`; waiting for `story-spine`: `play-content-books`.
+`show-tomorrow-card` waits for a frame worth showing (the first frame scored 5 to 6 with strangers).
+
+**From the core's review, for the designers of the town** (`docs/handoff/reports/core2__integration-fix.md`): the
+chapter format cannot yet say "the same street by day and by night, with what persists" (a `day`, a `side`,
+per-side initial states, a town-wide save) and the prologue's rule puzzle P2 is not expressible under the
+kindness rules as written. `play-content-books` answers both with the smallest format additions; they become a
+core milestone after it.
+

@@ -7,15 +7,32 @@
  "timing_s": {
   "atelier": 149.3,
   "key": 130.1,
-  "render_total": 130.1,
-  "compose": 0.4,
+  "render_total": 285.8,
+  "compose": 0.7,
   "peers": 0.0,
-  "world": 75.5
+  "world": 136.5
  },
  "log": [
   "figure rigged.glb: 39792 triangles, rig yes (80 joints), front rig (high): the toes (foot -> ball bones) and the left-right axis of the shoulders agree within 1 deg",
   "  geometry cue alone points 1 deg from the rig front (high)",
-  "rendered key.png 1920x1080 20 spp in 128.5 s"
+  "rendered turn_000.png 720x800 12 spp in 34.5 s",
+  "rendered turn_045.png 540x800 12 spp in 18.5 s",
+  "rendered turn_090.png 244x800 12 spp in 8.0 s",
+  "rendered turn_135.png 550x800 12 spp in 17.3 s",
+  "rendered turn_180.png 720x800 12 spp in 21.4 s",
+  "rendered detail_eller.png 480x480 16 spp in 10.5 s",
+  "rendered detail_yaka.png 480x480 16 spp in 12.4 s",
+  "rendered detail_etek.png 480x480 16 spp in 11.7 s",
+  "rendered detail_ense.png 480x480 16 spp in 8.9 s",
+  "rendered weights_000.png 504x360 4 spp in 1.4 s",
+  "rendered weights_090.png 146x360 4 spp in 0.5 s",
+  "rendered weights_180.png 504x360 4 spp in 1.4 s",
+  "figure rigged.glb: 39792 triangles, rig yes (80 joints), front rig (high): the toes (foot -> ball bones) and the left-right axis of the shoulders agree within 1 deg",
+  "  geometry cue alone points 1 deg from the rig front (high)",
+  "rendered world_morning_full.png 1920x1080 4 spp in 49.0 s",
+  "rendered world_morning_3x.png 720x720 8 spp in 19.2 s",
+  "rendered world_noon_full.png 1920x1080 4 spp in 44.6 s",
+  "rendered world_noon_3x.png 720x720 8 spp in 19.0 s"
  ],
  "title": "lale_r1_b — Onun paltosu",
  "idea": "The man's coat pushed to the limit: clearly too big, heavier, to mid-calf; she is swallowed by it and stands inside it very straight. Tests the long tails against the leg read.",
@@ -374,7 +391,37 @@
    0.29,
    -0.334,
    0.281
-  ]
+  ],
+  "morning": {
+   "full": "world_morning_full.jpg",
+   "crop": "world_morning_3x.jpg",
+   "figure_px_tall": 194.1,
+   "crop_centre_px": [
+    785.8,
+    669.8
+   ],
+   "oklab_L": {
+    "mean": 0.371,
+    "p5": 0.166,
+    "p98": 0.522
+   },
+   "chroma_p95": 0.09
+  },
+  "noon": {
+   "full": "world_noon_full.jpg",
+   "crop": "world_noon_3x.jpg",
+   "figure_px_tall": 194.1,
+   "crop_centre_px": [
+    785.8,
+    669.8
+   ],
+   "oklab_L": {
+    "mean": 0.529,
+    "p5": 0.321,
+    "p98": 0.722
+   },
+   "chroma_p95": 0.027
+  }
  },
  "palette": {
   "swatches": [
