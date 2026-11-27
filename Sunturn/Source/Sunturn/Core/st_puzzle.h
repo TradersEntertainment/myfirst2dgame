@@ -4,6 +4,7 @@
 // answered by the world; water, embers, tides, wind are variables + bindings.
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 #include <vector>
 

@@ -1,35 +1,33 @@
-// st_validate.h - chapter validator: the structural proof that a chapter cannot softlock.
-// Owner: M1. Used by st_sim --validate, by Game::load_chapter (errors block loading in
-// development builds, warnings are logged) and by the pipeline.
+// st_validate.h - chapter validator: the structural proof that a chapter cannot softlock, and the
+// hour-light obligations V1..V18. Owner: M1. Used by native/build/st_validate_data (and
+// pipeline/validate_data.py), st_sim --validate, and Game::load_chapter (errors block loading in
+// development builds, warnings are logged).
 //
-// Checks (DATA_FORMATS.md "Validator"):
+// Structure (DATA_FORMATS 6.1):
 //  1. One id namespace; every reference resolves (done by the loader).
-//  2. Rail: every node reachable from the start with all gates open; every portal paired;
-//     ride paths are consecutive; companion-only segments start at a node the player can reach.
-//  3. Time: arc_lo < arc_hi <= arc_lo + 24; start and goal inside the arc; every hour window
-//     used by a hour track / between() bound lies in [0, 24] (else warning).
-//  4. Items: every item that is needed (interactable needs, slot accepts used by a puzzle) has
-//     a source (home or a give / place_item action); a consumed item is needed by exactly the
-//     interactables that consume it; items never start on drop:false segments.
-//  5. Gates: each segment gate (open_if) is classified as time-only (depends only on hour/t and
-//     computed variables of them) or state-dependent. A state-dependent gate that can become
-//     false again after being true (its variables are written by more than one action, or by a
-//     rearm trigger) must not separate any item home / slot / interactable needed later from
-//     the start -> warning "possible strand".
-//  6. Completion: some action list contains "complete"; it is reachable from a trigger or
-//     interactable.
-//  7. Solution script exists (file present).
-// The dynamic half of the proof is st_sim: the solution playthrough and the random soak.
-//  8. Hour-light obligations V1..V18 of docs/design/CORE_DELTA.md 5 (DATA_FORMATS 6.2). Each
-//     message starts with its code ("V7: ...") so tools and tests can match it. The dynamic
-//     obligations D1..D5 are st_sim's (--solve, --soak --recover, _alt.sol, recovery .sol,
-//     save/load byte-equality).
+//  2. Rail: every node reachable from the start with all gates open (portals and rides count).
+//  3. Time: hour windows of between(hour, ...) lie in [0, 24] (warning).
+//  4. Items: every item needed by an interactable or accepted by a gear peg has a source (a home,
+//     a give / place_item action); a consumed item needed by two interactables (warning).
+//  5. Gates: segment open_if classified (open / time-only / latch / re-closable state). A
+//     re-closable gate between the start and a needed thing is a "possible strand" (warning).
+//  6. Completion: some action list contains "complete" and is reachable from a trigger,
+//     interactable, slot, portal, ride or the notebook.
+// Hour-light (DATA_FORMATS 6.2; CORE_DELTA 5): V1..V18. Every message starts with its code
+// ("V7: ..."). D1..D5 are st_sim's (dynamic).
+//
+// THE STAND SET (UNDER REDESIGN with docs/design/ACTION.md): every obligation that asks where
+// Lale can stand (V3, V7's hand flame, V8, V14, V18) reads a StandSet supplied from outside. Today
+// rail_stand_set() samples every segment Lale may use every 0.25 m; a platforming movement model
+// supplies its own (reachable ground under its physics) and nothing else here changes.
 #pragma once
 
+#include <cstdint>
 #include <string>
 #include <vector>
 
 #include "st_chapter.h"
+#include "st_math.h"
 #include "st_types.h"
 
 namespace st {
@@ -42,7 +40,33 @@ struct ValidationReport {
     bool ok() const { return errors.empty(); }
 };
 
+// Where Lale can stand (her root), with connectivity under two assumptions about state gates.
+// region_open: connected component with every gate open (structure: what exists at all).
+// region_kept: connected component when every RE-CLOSABLE state gate is closed and every other
+// gate (none, time-only, latch) open: places that stay connected whatever she does (V3).
+// -1 = not reachable under that assumption.
+struct StandPoint {
+    Vec3 pos;
+    Index segment = no_index;            // rail model: the segment and arc length (informative)
+    float s = 0.0f;
+    std::int32_t region_open = -1;
+    std::int32_t region_kept = -1;
+};
+struct StandSet {
+    std::vector<StandPoint> points;
+    std::int32_t start_region_open = -1;  // the region of the start position
+    std::int32_t start_region_kept = -1;
+};
+
+// Today's provider: every segment the player may walk (who includes the player, kind not ride /
+// hidden) sampled every spacing metres, regions from rail connectivity (portals and rides join
+// their ends). Only points reachable from the start with all gates open get a region.
+StandSet rail_stand_set(const Chapter& chapter, float spacing = 0.25f);
+
+// Validates with the rail stand set.
 ValidationReport validate_chapter(const Chapter& chapter, const Catalog& catalog);
+// Validates with a stand set from another movement model.
+ValidationReport validate_chapter(const Chapter& chapter, const Catalog& catalog, const StandSet& stand);
 
 // Catalogue-level obligations (DATA_FORMATS 3.1, CORE_DELTA 1.1): the hour bands tile the 24 h
 // circle, every lens colour equals its band's colour, every band's hour voice and the lens notes
@@ -53,9 +77,13 @@ ValidationReport validate_catalog(const Catalog& catalog);
 // that themselves are time-only (no plain variables, no world queries).
 bool expr_is_time_only(const Chapter& chapter, ExprId e);
 
-// Rail reachability from a start position for who, treating gate expressions via gate_open
-// (nullptr = all gates open). Returns a per-node reachable flag.
+// Rail reachability from a start segment for who, through segments that segment_open allows
+// (nullptr = all gates open); portals and rides join their ends (player). Returns a per-node flag.
 std::vector<bool> reachable_nodes(const Chapter& chapter, Index start_segment, Who who,
                                   const std::vector<bool>* segment_open);
+
+// Gate class of a segment's open_if (rule 5, V3, V11).
+enum class GateClass : std::uint8_t { Open, Time, Latch, Reclosable };
+GateClass gate_class(const Chapter& chapter, Index segment);
 
 }  // namespace st

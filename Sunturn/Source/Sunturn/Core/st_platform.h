@@ -16,7 +16,11 @@ namespace st {
 // is relative, e.g. "chapters/sandbox.json". Returns false if the file does not exist.
 using FileLoader = std::function<bool(std::string_view path, std::string& out_bytes)>;
 
-enum class FontId : std::uint8_t { Title, Ui, Hand, Count };
+// Title: letter-spaced capitals; Ui: the serif for everything else set in type; Hand:
+// grandfather's hand in the notebook; HandLale (M4, additive): Lale's quick upright hand for
+// her closing lines (ART_DIRECTION 10: two different hands). A platform with fewer fonts maps
+// a missing one to Hand.
+enum class FontId : std::uint8_t { Title, Ui, Hand, HandLale, Count };
 
 // Optional precise text measurement by the platform (Unreal: FSlateFontMeasure). Returns the
 // advance width in virtual canvas pixels of utf8 set in font at size_px with the given extra
@@ -57,6 +61,12 @@ struct InputState {
     std::uint32_t down = 0;     // Button bits held now
     std::uint32_t pressed = 0;  // Button bits that went down since the last update (even if already released)
     InputDevice device = InputDevice::Keyboard;  // last used, selects prompt glyphs
+    // Mouse pointer for the menus (M4, additive): position in the virtual 1920x1080 canvas
+    // (< 0 = no pointer / hidden) and whether the primary button went down since the last
+    // update. The menus select what is under a pointer that moved and activate it on a click.
+    float pointer_x = -1.0f;
+    float pointer_y = -1.0f;
+    bool pointer_click = false;
 };
 
 inline bool is_down(const InputState& in, Button b) { return (in.down & button_bit(b)) != 0; }

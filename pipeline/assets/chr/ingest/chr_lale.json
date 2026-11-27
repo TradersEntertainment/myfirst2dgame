@@ -30,7 +30,8 @@
    "pose": "../poses/lale_kf1.json",
    "transfer": true,
    "source_yaw": -90,
-   "target_yaw": -90
+   "target_yaw": -90,
+   "weights": "auto"
   },
   "weld": 0.0001,
   "grade": {

@@ -29,8 +29,12 @@ Bu belgede her kural bir karede ölçülebilir:
 - **Yedi bölümün renk dizileri**, gecenin ve gündüzün ışık değerleri, Işığın Saati'nin gece ve
   gündüz nasıl göründüğü ve **on anahtar kare** aşağıdadır.
 
+Işıkta ve kadrajda kimden öğrendiğimiz de yazılı (kopyalamak için değil): Ara Güler'in Anadolu ve
+İstanbul sokakları, Hammershøi'nin sessiz odaları, Georges de La Tour'un tek mumla aydınlanan yüzleri,
+Nuri Bilge Ceylan'ın *Bir Zamanlar Anadolu'da*'sındaki gece. Her bölümün de kendi görsel fikri var (§1.1).
+
 Yeni görünüm tek bir kareyle sınanacak: *Saatli, 05:17, dedenin feneri* —
-`docs/design/LOOK_FRAME_BRIEF.md`.
+`docs/design/LOOK_FRAME_BRIEF.md` (değerlendirilen kare, iki saati aynı resimde gösteren B karesidir).
 
 ---
 
@@ -39,14 +43,43 @@ Yeni görünüm tek bir kareyle sınanacak: *Saatli, 05:17, dedenin feneri* —
 A street before dawn in a small Aegean town. Lime-washed walls gone blue in the last of the night,
 cobbles polished by a century of feet, a cat asleep on a pot. Over a workshop door one candle
 lantern is still burning, and its honey light lies on the wall like something that was left there
-on purpose. A woman in a dark wool coat stands in front of it with her bag at her feet, not quite
-touching it. Nothing in the frame is cute, nothing is shiny, nothing is new; everything is made
-with care and has been used for a long time. Most of the picture is quiet: earth, ash, bone, olive,
-rust, and air you can see. The light is the only thing that raises its voice. The picture should
-read as a painting at thumbnail size, as a lived-in place at full size, and as a story to anyone
-who stops and looks (a black-bordered notice pinned to the door; two tea glasses on the sill
-above). The reference register is the still frame of a patient film and the plate of a good
-illustrated novel for adults — never a toy box, never a fantasy game.
+on purpose. A woman in a dark wool coat stands in front of it with her bag still on her shoulder
+and her hands in her pockets, looking up at the window above it. Nothing in the frame is cute,
+nothing is shiny, nothing is new; everything is made with care and has been used for a long time.
+Most of the picture is quiet: earth, ash, bone, olive, rust, and air you can see. The light is the
+only thing that raises its voice. The picture should read as a painting at thumbnail size, as a
+lived-in place at full size, and as a story to anyone who stops and looks (a black-bordered notice
+pinned to the door; folding chairs from the condolence visits stacked against the wall; cigarette
+ends in the gutter). The reference register is the still frame of a patient film and the plate of a
+good illustrated novel for adults — never a toy box, never a fantasy game.
+
+### 1.1 What it is: references for light and composition, and one idea per chapter
+We learn light and composition from these, and copy nothing from them — no scene, no figure, no frame:
+- **Ara Güler's photographs of Anatolian and Istanbul streets (1950s–70s):** period and wear; people small
+  in a big, worn place; weather in the air; the dignity of ordinary work.
+- **Vilhelm Hammershøi's interiors:** rooms that hold their breath; one window as the key; grey, bone and
+  black with almost no colour; doors half open onto other rooms. Our interiors (the workshop, the hall in X,
+  Signe's cabin) start here.
+- **Georges de La Tour's candle paintings:** one small flame as the only key, a face and two hands lit from
+  it, everything else falling into warm dark. The pool of a lantern at night starts here.
+- **Nuri Bilge Ceylan, *Bir Zamanlar Anadolu'da* (2011):** Anatolian night under a few lights, faces lit by
+  a single oil lamp, wind in dark grass. For its light only: never its scenes (a young woman bringing tea by
+  a lamp is close to ours, and we do not stage it).
+
+Each chapter is built around one visual idea of its own, in shape before colour:
+- **Saatli (P, F):** the verticals of minaret, cypress and tower against long horizontal lime walls; one
+  warm point in a blue field. By day in F the same verticals throw shadows, and the square's circle (plane
+  tree, ring bench, mosaic) holds the centre.
+- **Kapadokya:** soft cones of tuff in rows into the mist; the launch field the one hard horizontal; the
+  balloon a vertical that grows out of it.
+- **Nil:** horizontal bands — field, channel, dyke, river, far bank — cut by the shaduf's diagonal and the
+  palms' verticals; shadows pooled under things.
+- **Prag:** four identical narrow façades in a row, the repetition broken only by light; the iron lines of
+  brackets and the basket line drawn across them.
+- **Japonya:** steep triangles of roofs and cedars in falling snow; the circle of the round window; the long
+  horizontal of the incense tray.
+- **Kuzey:** the ribs of cod racks against snow; the white vertical of the tower; the beam the only moving
+  line.
 
 ### What it is NOT (the traps, and how to recognise each in a frame)
 
@@ -85,13 +118,14 @@ Animals are the species, at the species' size and gait, with one individual trai
 - **Lokum**: an Anatolian spur-thighed tortoise (*Testudo graeca*). Carapace length **0.38 m**
   (`GAME_BIBLE.md`; old and unusually large for his kind — this is the one stylisation and it is
   deliberate), carapace height 0.17 m (≈ 45 % of length), head 0.05 m wide. Scutes worn smooth on
-  top with the growth rings still visible at the margins; one old crack mended with resin. His
-  **brass candle lantern**: 0.08 × 0.08 m, 0.16 m to the top of its ring, four glass panes, on a
-  leather harness (2 cm straps) padded with felt where it rests on the shell. Decades of wax drips
-  on the scutes behind it.
+  top with the growth rings still visible at the margins; the rear marginal scute on the left
+  chipped by a cart wheel long ago and healed rough. His **brass candle lantern**: 0.08 × 0.08 m,
+  0.16 m to the top of its ring, four glass panes, on a leather harness (2 cm straps) padded with
+  felt where it rests on the shell. Old wax drips on the felt pads only — never on the animal: the
+  pads show the care.
 - Cats: body 0.45–0.50 m without tail, 0.25 m at the shoulder; real cat heads (small). Dogs,
-  donkeys, the rooster, swallows, pigeons, ibises, monkeys, the hedgehog, reindeer: field-guide
-  proportions.
+  donkeys, the rooster, pigeons, cattle egrets, the hedgehog: field-guide proportions. No animal is
+  dressed or posed for the camera.
 
 ### 2.3 Architecture and furniture (real dimensions; wear and lean, not toy thickness)
 
@@ -196,13 +230,13 @@ seven colours, and the colours of its sky and key at its hour. Swatch chroma was
 
 | Ch. | Motif | Surface palette (dominant → accent) | Sky and key at the chapter's hour |
 |---|---|---|---|
-| **P Saatli** 05:17 | İznik-blue tile, hand-painted shop signs | lime wash `#D6D0C3` · andesite cobble `#5E5B55` · grey timber `#7B766C` · faded roof tile `#94705F` · sage shutter paint `#6C7563` · **accent** aged İznik cobalt-turquoise `#3D6680` | zenith `#182033` → sea horizon `#4A4A62` with a thin ash-rose seam `#6E5C66`; no sun (−8°); sky key `#8FA3C8`; shadow `#20283A` |
+| **P Saatli** 05:17 | Kütahya tile, hand-painted shop signs | lime wash `#D6D0C3` · andesite cobble `#5E5B55` · grey timber `#7B766C` · faded roof tile `#94705F` · sage shutter paint `#6C7563` · **accent** aged Kütahya cobalt-turquoise `#3D6680` | full night (sun ≈ −21°, early October): zenith `#182033` → horizon `#4A4A62` over the sea on the left and over the black ridge of the hills on the right; **no dawn seam**; stars; waning crescent low in the east; sky key `#8FA3C8`; shadow `#20283A` |
 | **I Kapadokya** 06:05 | carved tuff, woven colour | tuff `#C8B3A3` · tuff shadow `#8A7A72` · basalt cap and soot `#4C4744` · dry vine and grass `#958865` · walnut wood `#6B5646` · **accents** faded madder kilim `#A77A6F`, kilim indigo `#44506A` | before 05:45 zenith `#3A3F63` → `#9C8BA8`; at 06:05 sun 3–6° `#FFB27A`, horizon `#F0B48E`, shadow `#6C6F98` (lavender) |
-| **IV Nil** 12:00 | painted reliefs, reed | limestone `#D4CBB9` · sand and sandstone `#C9B293` · mudbrick `#998268` · palm and olive `#5D6248` · reed `#A39A6E` · **accents** faded Egyptian blue `#4E7480`, faded red ochre `#A3654A` | sun 75–85° `#FFF3E2`, zenith `#5F86B8` → dusty horizon `#C9D4DE`; short shadow `#5D6F8E`; interiors brown-violet dark, paint blooms only where light reaches |
+| **IV Nil** 12:00 | painted reliefs, reed | limestone `#D4CBB9` · sand and sandstone `#C9B293` · mudbrick `#998268` · palm and olive `#5D6248` · reed `#A39A6E` · **accents** faded Egyptian blue `#4E7480`, faded red ochre `#A3654A` | sun high `#FFF3E2` (the day band; no altitude is asserted — the visit is in November, the page's noon was in June), zenith `#5F86B8` → dusty horizon `#C9D4DE`; short shadow pooled under things `#5D6F8E`; interiors brown-violet dark, paint blooms only where light reaches |
 | **IX Prag** 20:00 | sgraffito, iron, gaslight | sgraffito light `#CDC6B6` · sgraffito dark `#5B5853` · blackened sandstone `#6C635A` · iron `#3B3A39` · old roof tile `#8A6254` · **accent** verdigris copper `#6E8A80`; gilt (metal) `#B39858` on the Orloj only | zenith `#22305E` → horizon `#4C5E92` (last gold `#C89A6A` before 19:30); gaslight `#FFB066`; shadow `#1A2242`; wet cobbles |
 | **X Japonya** 22:00 | lacquer, paper, snow | snow `#E1E4E6` · washi `#D9D1BE` · cedar and old timber `#5A4A3F` · thatch `#8A7A60` · granite `#888680` · sumi black `#25231F` · **accent** aged vermilion lacquer `#A86048` | night zenith `#0E1428` → `#1E2844`; moon `#B4C2DA` (0.2–0.3 lux); paper windows `#FFD39A`; shadow on snow `#2A3858` |
 | **XII Kuzey** 00:00 | tarred wood, brass, aurora | tarred wood `#39332F` · weathered grey timber `#8A8379` · faded red-ochre cabin `#8C6052` · wet rock `#585B5B` · ice and snow `#D5D9DA` · hemp rope and nets `#9A8F78`; brass (metal) `#A6894F` | zenith `#0B1226` → `#1A2640`; aurora (sky only) `#5FD8A0` / `#8D78D4`; moon `#B7C3D9` 0.15 lux; shadow `#0B1120` |
-| **F Saatli** day | the town whole: tile, signs, festival brass | sunlit lime wash `#DCD6C9` · cobble `#6A665F` · plane bark `#8C8A7C` · plane leaf `#6A7050` · roof tile `#9C7663` · **accents** İznik tile `#3D6680`, festival brass `#B49A62` | night as P until his lantern is out; then the first sunrise: sun 2–6° `#FFB27A`, sea horizon `#F2B48A`; noon `#FFF3E2`; the real 18:47 `#FF9E5E` |
+| **F Saatli** day | the town whole: tile, signs, wedding-lamp brass | sunlit lime wash `#DCD6C9` · cobble `#6A665F` · plane bark `#8C8A7C` · plane leaf `#6A7050` · roof tile `#9C7663` · **accents** Kütahya tile `#3D6680`, wedding-lamp brass `#B49A62` | night as P until his lantern is out; then the first sunrise over the hills on the right: sun 2–6° `#FFB27A`, hill horizon `#F2B48A`, the sea on the left from lead `#4A4F55` to silver `#AEB4B8`; noon `#FFF3E2`; the real 18:47 over the sea `#FF9E5E` |
 
 ### 4.4 Lale's own colours, and why they read in all seven
 | Part | Colour | Note |
@@ -238,7 +272,7 @@ surroundings. The units are those of `TECH_SPEC.md` §7 (sun 10 lux at stylised 
 
 | Hour (band) | Key | Key colour | Key level (§7 units) | Shadow (on lime wash) | Sky zenith → horizon |
 |---|---|---|---|---|---|
-| before dawn 04:00–05:45 | sky dome; moon if up | sky `#8FA3C8`, moon `#B7C3D9` | moon 0.15 lux; no sun | `#20283A` | `#182033` → `#4A4A62`, a rose-ash seam toward the sunrise |
+| before dawn 04:00–05:45 | sky dome; moon if up | sky `#8FA3C8`, moon `#B7C3D9` | moon 0.15 lux; no sun | `#20283A` | `#182033` → `#4A4A62`; a rose-ash seam toward the sunrise only in the last half hour before first light (never at P's 05:17, which is full night) |
 | dawn 05:45–08:30 | sun 2–10° | `#FFB27A` → `#FFD9B0` | 2.5–5 lux | `#6C6F98` lavender | `#5D6E95` → `#F0B48E` |
 | day 08:30–15:30 | sun high | `#FFF3E2` | 8–10 lux | `#5D6F8E` (small, cool) | `#5F86B8` → `#C9D4DE` |
 | sunset 15:30–19:30 | sun 2–10° | `#FF9E5E` | 3–4 lux | `#5B5A86` violet | `#4F5A86` → `#F2A06A` |
@@ -277,11 +311,11 @@ moonlit-wall target, raise the sky fill, not the exposure.
 |---|---|
 | P | low sea mist below the town (height fog, top ≈ y −2), a faint street haze that gives each practical a small halo (≤ 0.4 × the flame's reach, never a sphere), bakery chimney smoke, a moth at the street lamp, breath not visible (mild) |
 | I | valley mist thick before 06:30 and lit gold after sunrise; dust on the track; chimney and burner smoke; people's and the horse's breath in the cold |
-| IV | heat shimmer over sand at the calm noon; dust in the hall's blade of light; spray from the channel; pollen over the reeds |
-| IX | damp cobbles after rain (no falling rain in the play layer); river mist from 20:45; chimney smoke; small gaslight halos; chestnut leaves |
+| IV | dust over the track and in the hall's blade of light; spray from the channel; seed fluff over the reeds; haze on the far bank |
+| IX | damp cobbles and old snow in the gutters (December; no falling snow in the play layer); river mist from 20:45; chimney smoke; small gaslight halos |
 | X | falling snow (heavy → gentle → heavier with the hour track); hot-spring steam; incense smoke (straight in a kept light: the mechanic shows it); breath; snow falling from roofs at the bell |
-| XII | dry snow drift; breath clouds; the fog banks (opaque meshes, MECHANIC/CHAPTERS_V2 XII3); sea smoke at the dawn band; the aurora |
-| F | P's night; at the first sunrise the mist burns off, swallows, dust in the square by day, smoke from the simit cart's oven |
+| XII | dry snow drift; breath clouds; the sea-smoke banks (*frostrøyk*: opaque meshes, MECHANIC/CHAPTERS_V2 XII3), thick and pink at the dawn band; the aurora |
+| F | P's night; at the first sunrise the sea mist burns off, pigeons go up from the tower, dust in the square by day, smoke from the bakery chimney |
 
 ---
 
@@ -417,7 +451,11 @@ disturbs anything the puzzles read: flowers, laundry, pots.)
   (see the art-direction report); the animation never slides.
 
 Other animals: the same field-guide honesty. The cat runs on a cat's schedule; the rooster is a
-working bird, not a mascot; monkeys in X are snow monkeys, not comedians.
+working bird, not a mascot; an animal appears only where and when that animal would be (no monkeys at
+a spring at night, no puffins in winter). Lokum never performs for an authored shot: no head over a
+basket rim, no peeking from a bag, no lantern rising up a tower against the sky. His places abroad are
+things a tortoise goes to (a warm flat stone, a clump of mallow, a dry plank); only Saatli has his
+brass discs.
 
 ---
 
@@ -435,7 +473,7 @@ frame besides fire and sky.
 | Ch. | Bands that occur | How they separate from the chapter |
 |---|---|---|
 | P | lavender (the sky's own 05:17, quiet), **honey** (grandfather's 18:47) | honey is the complement of the blue night and the only warm light besides the bakery's paler bulb; lavender sits close to the ambient, so the quiet pool looks quiet — truthful |
-| I | lavender, rose | a lavender island in the gold valley, or a rose island in the lavender valley; tuff swings between both, so the same rock inside and outside the pool is the comparison |
+| I | lavender, rose | by day the pool is read **by its things only** — the limp sock, the still pennant, the straight steam, the hush (or the birdsong on the bench) — and by its motes; never a lavender or rose tint on rock or grass (§9.3–9.4). The comparison is the same cloth inside and outside the pool |
 | IV | day white-gold (quiet), **rose** (Dawn lens) | rose against white sand and limestone: a cool morning in the white noon; by day carried by motes and the farmer rising, not by light |
 | IX | honey, blue, vermilion, rose, white-gold | four houses, four hours against one blue street: the blue house is the real evening; the others read as warm or pale islands |
 | X | blue, vermilion, night green, white-gold (Noon), rose | white-gold on night snow is the most startling pool in the game; vermilion lamps never sit next to the aged lacquer (keep ≥ 3 m apart in frame) |
@@ -493,8 +531,10 @@ their own states, as designed).
   screen height when raised, bottom-left. The current rounded dark disc with a digital clock
   ("22:00") is a test overlay and must not survive into the game.
 - **The notebook page**: laid paper `#D9CFB8` with foxing and a soft gutter shadow, sepia ink
-  `#3A2E24`, graphite sketches, the only colour a small watercolour lantern in the band the place
-  needs (MECHANIC R11.3). Grandfather's lines and Lale's line are hand-lettered images drawn per
+  `#3A2E24`, graphite sketches, the only colour a watercolour wash in the band the place needs
+  (MECHANIC R11.3). Every sketch is something he could have drawn: the place as he saw it, at the
+  hour he lived there, washed in that hour's band; never a lantern placed at an answer
+  (`NOTEBOOK.md` lists them). Grandfather's lines and Lale's line are hand-lettered images drawn per
   line (two different hands: his careful, slanted, a little old-fashioned; hers quick and upright),
   not a handwriting font. 60 % of the screen height. The current rounded handwriting font
   ("Dedem kasabanın saatini kurardı.") reads childish and is retired.
@@ -516,7 +556,7 @@ that identifies the owner or the project. Prompts describe objects generically.
 `chipped`, `mended`, `faded paint`, `matte`, `low sheen`, `simplified large forms with crisp small
 details`, `restrained`, `muted earth colours`, `museum object`, `ethnographic`, `Anatolian`,
 `Aegean`, `vernacular architecture`, `traditional craft`, `the specific craft by name` (e.g.
-`wrought-iron wall bracket`, `İznik-style tile`, `copper tinned inside`), `studio lighting, neutral`
+`wrought-iron wall bracket`, `Kütahya-style tile`, `copper tinned inside`), `studio lighting, neutral`
 (for image inputs), `isolated on plain background`.
 
 ### 11.3 Words that pull toward toy or generic game art (do not use; put in the negative prompt)
@@ -562,10 +602,13 @@ are letterboxed 2.39:1.
 an iron bracket, flame at (104.6, 1.7, 0.9), honey glass; under its light the shop clock at 6:47
 with the sun sinking into the sea in its aperture, the akşam sefası open, the neighbour above at
 her sedir window with a tea glass and a small watering can; to the right the ginger cat asleep on
-the large pot in the blue. Lale stands under the lantern, bag at her feet; Lokum behind her, his
-glass lavender. Key: the lantern (honey, warm side light on the lime wash); fill: the pre-dawn sky.
-Palette P + honey. Feel: a held breath; the first wrongness that is not wrong — it is still his
-evening here.
+the large pot in the blue. On the door, the black-bordered notice; against the wall to the left, the
+folding chairs from the condolence visits, stacked. Lale stands near the lantern with her bag still on
+her shoulder, hands in her coat pockets, looking up at the lit window (the reaching hand is kept for
+F); Lokum behind her, his glass lavender. Key: the lantern (honey, warm side light on the lime wash);
+fill: the night sky. Palette P + honey. Feel: a held breath; the first wrongness that is not wrong —
+it is still his evening here. The judged picture is the poster framing (Frame B of the brief), which
+also holds the tower's dead face at 5:17 above the roofs.
 
 **KF2 — Saatli, 05:17: the doorstep (the first line).** Z0, x 0–14. Lale at the door of
 grandfather's house with her bag; Lokum asleep in his wicker basket on the step (x 4.0, z 0.9),
@@ -574,50 +617,58 @@ right, the tower small in the mid layer with its dead face at 5:17. Key: sky dom
 street lamp far right. Palette P, no warm flame anywhere: the frame waits for the first match.
 Feel: arrival after a funeral; cold hands. The notebook's first line fades in and out.
 
-**KF3 — Saatli, 18:47 in his corner: the second tea glass.** Workshop interior (a room), P3's
-optional lamp lit from an evening Lokum. His hanging oil lamp burns honey over the stove; the wall
-clock's aperture shows sunset; the kettle steams; on the tray between his chair and a low stool,
-two tea glasses stand ready, and nobody sits down. Above the bench, a child's drawing of a tortoise
-with a lantern, the paper gone brown. The rest of the room in pre-dawn blue through the window. Key: the lamp, high and
-warm; window fill cool. Palette P interior: grey timber, brass, kilim (faded madder, indigo).
-Feel: the shiver of P — the glass was set for her, every evening. Nothing is explained.
+**KF3 — Saatli, 05:17, 18:47 on the bench: the second tea glass (P2's shiver).** Outside, at the
+workshop step, x 108–112. Lokum settled on his brass disc at x 110.2, his flame standing up, his honey
+pool open over the stone bench: on the dented brass tray two tulip glasses of tea, poured and
+steaming, a spoon in each; the low wicker chair empty; the child's stool beside it, worn pale. The cat's
+pot empty (she has gone to her supper). Lale at the pot with the key in her hand, her head just turned to
+the bench. Outside the pool the blue night, the stacked chairs grey. Key: Lokum's flame, low and warm,
+lighting the glasses from the side; fill: the night sky. Palette P + honey. Feel: the glass was set for
+her, every evening. Nothing is explained. (The workshop interior with his lamp lit and the wristwatch
+under the loupe is an optional room, not the shiver; if a frame of it is wanted, it is "his corner, the
+wristwatch".)
 
 **KF4 — Kapadokya, 05:30 sky: the island of morning (I3 answer A).** Field zone (camera ≥ 24 m).
-The valley sunk in lavender stillness: tuff `#8A7A72` in blue shade, balloons dark and flat, the
-windsock limp at x 173; at x 161 the pilot standing in a rose pool of early light at his bench,
-looking at the sock, thumb up. Lokum settled at the bench. Key: the sky dome (cool) and, in the
-pool, Lokum's light. Palette I. Feel: you made the moment instead of waiting for it.
+The valley sunk in stillness before dawn: tuff `#8A7A72` in blue shade, the far balloons dark and
+flat, the windsock limp at x 173; at x 161 the pilot standing up at his bench in a small morning —
+rose dust rising round him, Lokum's light on his face and hands, birdsong only there — looking at the
+sock, thumb up. Lokum settled on the flat stone at the bench's end. Key: the sky dome (cool) and, in
+the pool, Lokum's light. Palette I. Feel: you made the moment instead of waiting for it.
 
 **KF5 — Nil, 12:00: the farmer rises (IV2).** The forecourt in white noon, shadows almost under
 the objects; the channel's leak plugged by Lokum at x 154.5; around him a rose pool of cool morning
-in which the old farmer gets up from lunch at x 152, waves his grandson along and goes to the
-shaduf at x 156.5; motes 8–10 cm, rose, rising slowly. Key: the sun overhead `#FFF3E2`. Palette IV;
+in which the old farmer gets up from lunch at x 152, wakes his grandson with a hand on his head and
+goes to the shaduf at x 156.5; motes 8–10 cm, rose, rising slowly. Key: the high sun `#FFF3E2`. Palette IV;
 the rose carried by motes and by the men moving, not by light. Feel: endurance; morning carried into
 the hardest hour.
 
 **KF6 — Prag, 20:15: the Street of Four Hours (poster).** Four identical narrow houses at x 70,
 76, 82, 88: frost, smoke, morning glories and the baker at 70 (rose); sheets out, cat belly-up,
 the seamstress at 76 (white-gold); akşam sefası, a curled cat, the clockmaker's tea at 82
-(vermilion); the real blue evening at 88 with the puppeteer. All four at their windows; the pulley
-basket on its way. Wet cobbles reflect all four lamps. Key: the sky (blue hour) and four
-practicals. Palette IX. Feel: neighbours who never share an hour, awake together once.
+(vermilion); the real blue evening at 88 with Marta at her workbench among the dismantled clock
+figures. All four at their windows; the basket stopped on its sagging line between 82 and 76, two
+old hands on it. Wet cobbles and old snow reflect three lamps and the blue sky. Key: the sky (blue
+hour) and three practicals. Palette IX. Feel: neighbours who never share an hour, awake together once.
 
-**KF7 — Japonya, 22:10: the moon in the round window (X3).** The hall open to the veranda; snow
-falling gently; the incense tray with the last weight dropping into the brass bowl; the round paper
-window with the moon in its painted path; outside, the log striker swinging into the bell; snow
-sliding from the pavilion roof. Lokum at the foot of the veranda steps, the monk with his broom
-still. Key: the moon through cloud, paper windows warm. Palette X. Feel: stillness that finally
-lets time go.
+**KF7 — Japonya, 22:05: the moon in the round window (X3, Answer A).** The hall's doors shut, one
+panel just slid open by the old nun, who has stepped out onto the veranda in her rubber boots, broom in
+hand, at the first stroke; snow falling gently; through the open panel the incense tray with the last
+weight dropped into the brass bowl and the round paper window with the moon arriving behind the clear
+glass in its painted path; outside, the log striker swinging into the bell; snow sliding from the
+pavilion roof. Lokum, called away from the cushion, in the snow at the foot of the veranda steps beside
+her stick of incense, the scarf round him. Key: the moon through cloud, paper glowing warm from the
+lamp inside. Palette X. Feel: stillness that finally lets time go.
 
 **KF8 — Kuzey, 00:00 sky: the blue lane (XII3, poster).** The beam from the lighthouse, lit from
-the keeper's fire at 20:00, sweeps through the fog banks; along it the fog is gone and a lane of
-clear blue water runs to the boat, which turns for home; on the pier the keeper at her window
+the keeper's fire at 20:00, sweeps through the banks of sea smoke; along it the smoke is gone and a
+lane of clear blue water runs to the boat and its small electric bow light, turning for home; on the
+pier the keeper at her window
 lantern (blue glass), the table behind her set for two; above, the aurora's first curtain. Key:
 the beam and the moon; aurora only in the sky. Palette XII. Feel: a boat comes home — not the one
 she waits for.
 
 **KF9 — Saatli, 05:17: six hours at once (F1, poster).** The square from the lane's end: the
-bakery corner at dawn (shutters open, the simit cart out), the plane tree in day (awnings, children),
+bakery corner at dawn (shutters open, the gevrek cart out), the plane tree in day (awnings, children),
 the tea house in his evening (stools down, backgammon), the walled fountain garden in blue (pigeons
 roosting, an old couple on the bench), the gate road at night (hedgehogs), and his lantern over the
 workshop door; the tower dark at 5:17 above them all. Key: six practicals and the sky. Palette P
@@ -626,7 +677,8 @@ and the knowledge of what comes next.
 
 **KF10 — Saatli, 06:05: the first sunrise (F2).** The clock room: the low sun coming through the
 frosted back of the great face, throwing the reversed numerals across the floor; Lale's hands on
-the winding crank; the hands of the clock set by the sun; through the belfry the sea turning gold.
+the winding crank; his prayer-time calendar by the window, the pencilled sunrise column; through the
+belfry the sun just clear of the hills and, the other way, the sea below going from lead to silver.
 Key: the sun, 3°, `#FFB27A`, raking. Palette F at dawn. Feel: "Bu sabah ben kurdum." — she lets
 the day come.
 
@@ -666,7 +718,22 @@ the day come.
 
 ---
 
-## 14. Staying clear of neighbours (add to `DIRECTION_V2.md` §3's list)
+## 14. Staying clear of neighbours (pictures only)
+
+The project's one list of neighbours, with what is ours in each case, is `docs/GAME_BIBLE.md` §11
+(story, mechanic and words). This section adds only steers for pictures, and repeats the picture
+consequences of that list:
+- **Osman Hamdi Bey, *Kaplumbağa Terbiyecisi*:** never compose an old man among tortoises, a figure in a
+  robe with tortoises at his feet, or an interior arranged like that painting.
+- ***Back to the Future*:** never make the stopped tower alone, its hands at 5:17, the hero of key art; it
+  is always seen with the lantern under it, or not at all.
+- ***The Gardens Between*, *Braid*:** no radial distortion, no rewinding streaks, no slowed-down particles
+  round a light.
+- ***Dark Souls III*:** after the lantern is blown out, no world-wide fade to black; one dark doorstep
+  between lit corners, and the sunrise follows.
+- ***Coco*:** no turned photograph, no altar of framed faces.
+- ***Great Expectations*, *Hugo*:** the workshop's stopped clocks are tagged repairs on plain walls, not a
+  shrine; the crate of lamps is a crate.
 
 - **Old Man's Journey** (a side-on journey through Mediterranean coastal towns, estrangement from a
   daughter): no pastel cut-paper towns, no landscape that reshapes under the player's hand, no
@@ -679,9 +746,10 @@ the day come.
   procession.
 - **Kentucky Route Zero**: no theatrical flat stage lighting, no magical-realist sets that open like
   scenery.
-- **Tanpınar's *Saatleri Ayarlama Enstitüsü*** (a clock-setting institute, a muvakkit): no
-  institute, no satire of clock-setting, no character resembling its muvakkit; grandfather is a
-  craftsman of one town.
+- **Tanpınar's *Saatleri Ayarlama Enstitüsü*** (a muvakkithane clock-repairer remembered by the boy
+  he formed): the kinship is owned in the bible, not denied. For pictures: no institute, no rows of
+  clocks being set in unison, no satirical bureaucracy; the muvakkit's room is one padlocked door in a
+  mosque wall and a quadrant on a bench.
 - **Tarkovsky's *Nostalghia*** (a lit candle carried across a drained pool in one long take): never
   stage Lale carrying a taper across a pool or a basin in a long take.
 - **Bergman's *Wild Strawberries*** (the clock without hands): no handless clock faces.

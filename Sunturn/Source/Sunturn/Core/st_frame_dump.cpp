@@ -78,6 +78,7 @@ std::string_view font_name(FontId id) {
         case FontId::Title: return "title";
         case FontId::Ui: return "ui";
         case FontId::Hand: return "hand";
+        case FontId::HandLale: return "hand_lale";
         case FontId::Count: break;
     }
     return "ui";

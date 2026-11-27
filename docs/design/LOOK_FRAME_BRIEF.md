@@ -7,24 +7,24 @@ puzzle state and anchors: `docs/design/CHAPTERS_V2.md` P (P2 on arrival); units:
 
 ## Sahip için
 
-Bu kare oyunun ilk dakikalarından biri: Lale, dedesinin atölyesinin kapısına gelmiş. Şafaktan önce,
-saat 05:17; kasaba mavi ve uykuda. Kapının solunda, demir bir kolda dedenin feneri hâlâ yanıyor;
-ışığı bal rengi. O ışığın içinde hâlâ dedenin son akşamı var: fenerin altındaki dükkân saati 6:47'yi
-gösteriyor ve küçük penceresinde güneş denize batıyor, akşam sefaları açık, üst kattaki komşu
-kadın penceresinde çayıyla. Biraz ötede, ışığın dışında, aynı evin öbür penceresi kepenkli, kedi
-saksının üstünde uyuyor.
+Bu kare oyunun ilk dakikalarından biri: Lale, dedesinin atölyesinin kapısına gelmiş. Saat 05:17;
+ekim başında bu saat henüz gece, kasaba mavi ve uykuda. Kapının solunda, demir bir kolda dedenin
+feneri hâlâ yanıyor; ışığı bal rengi. O ışığın içinde hâlâ dedenin son akşamı var: fenerin altındaki
+dükkân saati 6:47'yi gösteriyor ve küçük penceresinde güneş denize batıyor, akşam sefaları açık, üst
+kattaki komşu kadın penceresinde çayıyla. Biraz ötede, ışığın dışında, aynı evin öbür penceresi
+kepenkli, kedi saksının üstünde uyuyor. Yukarıda, damların üstünde, kulenin ölü kadranı 5:17'de.
 
 İlk bakışta "bu bir çocuk oyunu değil" dedirtecek üç şey:
-1. **Gerçek boyda, kadrajda küçük, yetişkin bir kadın**, fenerin önünde kıpırdamadan duruyor;
-   eli fenere uzanmış, değmeden durmuş; çantası ayağının dibinde. Kapıda siyah çerçeveli bir
-   vefat ilanı. Ölüm adıyla orada, kimse açıklamıyor.
-2. **Mavi bir kasabada tek bir bal rengi ışık**: fener kireç badanalı duvarı boyuyor, üstünde
-   yılların isi var, ışığın içinde toz zerreleri dönüyor, havada ince bir sis. Geri kalan her şey
-   kısık, eskimiş, gerçek: aşınmış eşik, soyulmuş boya, elle parlamış pirinç. Sinema ışığı;
-   oyuncak rengi yok.
-3. **O ışığın altında hâlâ dün akşam**: saat güneşi denize batırıyor, komşu çay içiyor; ışığın
-   dışında aynı ev kapalı, kedi karanlıkta uyuyor. Tek kelime yazı olmadan oyunun kuralı ve
-   yası aynı resimde.
+1. **İki saat aynı resimde.** Yukarıda kasabanın durmuş saati 5:17'yi, aşağıda fenerin ışığındaki
+   dükkân saati 6:47'yi gösteriyor. Kural ve yas tek kelime yazısız aynı karede: o küçük ışığın
+   altında hâlâ dünkü akşam.
+2. **Bir cenazenin ertesi sabahı, Türkiye'de nasılsa öyle.** Kapıda siyah çerçeveli bir vefat ilanı
+   (bu uzaklıktan okunmuyor; oyunda yanına giden okur); duvarın dibinde taziyeden kalan katlanır
+   sandalyeler üst üste; basamağın dibinde izmarit. Kimse bir şey açıklamıyor.
+3. **Gerçek boyda, kadrajda küçük, yetişkin bir kadın**: çantası hâlâ omzunda, elleri paltosunun
+   cebinde, fenere değil yukarıdaki ışıklı pencereye bakıyor. Fenere uzanan el finale saklı. Geri
+   kalan her şey kısık, eskimiş, gerçek; tek yüksek ses bal rengi ışık. Sinema ışığı; oyuncak rengi
+   yok.
 
 Çalışma sırası: (1) sahibin Tripo 2. set için kredi onayı (henüz verilmedi,
 `pipeline/_explore/tripo_test2/REPORT.md`); (2) üretim ve `cozykit.ingest`; (3) kodla yapılacak

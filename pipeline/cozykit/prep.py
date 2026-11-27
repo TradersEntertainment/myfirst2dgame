@@ -276,20 +276,25 @@ def pose_figure(target, cfg, intent_path, log):
             log.append('arm %s turned %.1f deg to the target' % (ua, math.degrees(cur.angle(tgt))))
         bpy.context.view_layer.update()
         bpy.ops.object.mode_set(mode='OBJECT')
-        # copy weights from the (deformed) source
-        for g in src.vertex_groups:
-            if target.vertex_groups.get(g.name) is None:
-                target.vertex_groups.new(name=g.name)
-        dt = target.modifiers.new('dt', 'DATA_TRANSFER')
-        dt.object = src
-        dt.use_vert_data = True
-        dt.data_types_verts = {'VGROUP_WEIGHTS'}
-        dt.vert_mapping = 'POLYINTERP_NEAREST'
-        dt.layers_vgroup_select_src = 'ALL'
-        dt.layers_vgroup_select_dst = 'NAME'
-        with bpy.context.temp_override(object=target, active_object=target, selected_objects=[target]):
-            bpy.ops.object.modifier_apply(modifier='dt')
+        mode = cfg.get('weights', 'transfer')
+        if mode != 'auto':
+            # copy weights from the (deformed) source, nearest surface, interpolated
+            for g in src.vertex_groups:
+                if target.vertex_groups.get(g.name) is None:
+                    target.vertex_groups.new(name=g.name)
+            dt = target.modifiers.new('dt', 'DATA_TRANSFER')
+            dt.object = src
+            dt.use_vert_data = True
+            dt.data_types_verts = {'VGROUP_WEIGHTS'}
+            dt.vert_mapping = 'POLYINTERP_NEAREST'
+            dt.layers_vgroup_select_src = 'ALL'
+            dt.layers_vgroup_select_dst = 'NAME'
+            with bpy.context.temp_override(object=target, active_object=target, selected_objects=[target]):
+                bpy.ops.object.modifier_apply(modifier='dt')
         # make the matched pose the rest pose
+        for o in bpy.context.scene.objects:
+            o.select_set(False)
+        arm.select_set(True)
         bpy.context.view_layer.objects.active = arm
         bpy.ops.object.mode_set(mode='POSE')
         bpy.ops.pose.select_all(action='SELECT')
@@ -297,7 +302,21 @@ def pose_figure(target, cfg, intent_path, log):
         bpy.ops.object.mode_set(mode='OBJECT')
         for o in skinned:
             bpy.data.objects.remove(o, do_unlink=True)
-        log.append('weights: %d groups transferred' % len(target.vertex_groups))
+        if mode == 'auto':
+            # Blender's heat weights from the fitted skeleton (deform bones only)
+            target.select_set(True)
+            arm.select_set(True)
+            bpy.context.view_layer.objects.active = arm
+            bpy.ops.object.parent_set(type='ARMATURE_AUTO')
+            mw = target.matrix_world.copy()
+            target.parent = None
+            target.matrix_world = mw
+            for m in list(target.modifiers):
+                target.modifiers.remove(m)
+            empty_groups = [g.name for g in target.vertex_groups]
+            log.append('weights: automatic (heat) from the fitted rig, %d groups' % len(empty_groups))
+        else:
+            log.append('weights: %d groups transferred' % len(target.vertex_groups))
     am = target.modifiers.new('arm', 'ARMATURE')
     am.object = arm
     # solve the pose: IK targets, look-at, extra local rotations (degrees, bone XYZ euler)
@@ -334,6 +353,13 @@ def pose_figure(target, cfg, intent_path, log):
     bpy.context.view_layer.update()
     bpy.ops.pose.select_all(action='SELECT')
     bpy.ops.pose.visual_transform_apply()
+    bpy.context.view_layer.update()
+    for ik in pose.get('ik', []):
+        pb = arm.pose.bones[ik['bone']]
+        w = arm.matrix_world @ pb.tail
+        g = target.vertex_groups.get(ik['bone'])
+        log.append('ik %s: tail at (%.2f, %.2f, %.2f) for target %s; group %s' % (
+            ik['bone'], w.x, w.y, w.z, ik['target'], 'present' if g else 'MISSING'))
     for pb in arm.pose.bones:
         for c in list(pb.constraints):
             pb.constraints.remove(c)
@@ -383,6 +409,8 @@ def before_flatten(cfg, intent_path, log):
             bpy.data.objects.remove(o, do_unlink=True)
     from . import geo
     geo.apply(target)
+    if cfg.get('weld'):                     # weld before skinning: split seams would tear when posed
+        after_orient(target, {'weld': cfg['weld']}, log)
     pose_figure(target, cfg['rig'], intent_path, log)
 
 
