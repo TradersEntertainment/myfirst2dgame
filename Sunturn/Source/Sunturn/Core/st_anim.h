@@ -49,6 +49,18 @@
 // springs stay smooth. Rotations change bone directions only: bone lengths are preserved
 // unless a clip has "pos" tracks.
 // Steady state does not allocate: every buffer is sized in init(); warnings are logged once.
+//
+// ---------------------------------------------------------------- skinned meshes (joint output)
+// Besides one transform per rigid part, the puppet outputs EVERY joint's transform each frame,
+// whether or not a part hangs on it (a rig with zero parts loads and animates). Joint order is
+// the rig's "joints" order (parents before children, index 0 = the root) and never changes
+// while the rig is loaded; names come once from joint_name(i) / Rig::joints[i].name. A platform
+// driving a skinned mesh maps each skeleton bone to a joint index by name once at load, then
+// every frame calls emit_joints() and sets each bone either to the world (scene space S,
+// root/facing applied, springs/look-at/lean included) transform or to the parent-relative one
+// (= inverse(world(parent)) * world(joint); for the root it is relative to the puppet root
+// transform). Rest pose = the rig's rest transforms, so the mesh must be bound in that pose
+// (the puppet faces -Z at yaw 0). Convert to Unreal with to_ue_pos / to_ue_quat (st_coords.h).
 #pragma once
 
 #include <cstddef>
@@ -152,6 +164,14 @@ public:
     // holds the NameId of part_asset(i) for every part (resolved once by the caller).
     void emit_parts(PuppetView& view, std::vector<PuppetPart>& parts, const std::vector<NameId>& part_assets) const;
     std::size_t part_count() const;
+    // ---- joints (skinned meshes): stable rig order, see the header comment.
+    std::size_t joint_count() const;
+    std::string_view joint_name(std::size_t joint) const;     // "" when out of range
+    Index joint_parent(std::size_t joint) const;              // no_index for the root
+    Xform joint_local(Index joint) const;                     // parent-relative, this frame
+    // Overwrites world (and local when given) with one transform per joint, in rig order.
+    // The vectors keep their capacity: no allocation after the first call.
+    void emit_joints(std::vector<Xform>& world, std::vector<Xform>* local) const;
     std::string_view part_asset(std::size_t i) const;  // "" when out of range
     const Rig* rig() const { return rig_; }
 

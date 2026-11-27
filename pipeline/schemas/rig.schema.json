@@ -277,7 +277,6 @@
  "required": [
   "format",
   "id",
-  "joints",
-  "parts"
+  "joints"
  ]
 }

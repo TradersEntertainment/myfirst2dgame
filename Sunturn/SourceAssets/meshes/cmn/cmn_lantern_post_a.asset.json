@@ -1,0 +1,85 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "storybook",
+  "assetId": "cmn_lantern_post_a",
+  "set": "cmn",
+  "category": "prop_medium",
+  "tags": [
+    "light",
+    "lantern",
+    "flame",
+    "wood",
+    "provisional"
+  ],
+  "default_layer": "play",
+  "sway": "none",
+  "file": "cmn_lantern_post_a.glb",
+  "fileBytes": 65772,
+  "glb_sha1": "61c662e2a2baff3fd5edf679ea756cb6be3031ce",
+  "bounds": {
+    "min": [
+      -0.2315,
+      0,
+      -0.2338
+    ],
+    "max": [
+      0.79,
+      2.8214,
+      0.2313
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    1.0215,
+    2.8214,
+    0.465
+  ],
+  "origin": "ground",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 920,
+  "budget": 4000,
+  "materials": [
+    "opaque",
+    "opaque_metal",
+    "emit_lamp"
+  ],
+  "textures": [
+    {
+      "name": "cmn_lantern_post_a_atlas",
+      "mime": "image/jpeg",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 23988
+    }
+  ],
+  "sockets": {
+    "light": {
+      "pos": [
+        0.62,
+        2.06,
+        -0.17
+      ],
+      "color": "#ffc070",
+      "cd": 20,
+      "radius": 8
+    },
+    "hang": {
+      "pos": [
+        0.62,
+        2.4,
+        0
+      ]
+    }
+  },
+  "preview": "previews/assets/cmn/cmn_lantern_post_a.jpg",
+  "generator": "pipeline/assets/cmn/lantern.py",
+  "source_hash": "071aeafb44fccdedc5d9cac6bba2526cd4d914e2",
+  "kit_version": "1.0"
+}

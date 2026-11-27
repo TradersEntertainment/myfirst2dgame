@@ -1,0 +1,19 @@
+{
+  "name": "storybook",
+  "about": "TECH_SPEC 6.1 as written in 2026-11: base colour + factors, small budgets, 1024 px. Provisional style-B content and the calibration set use it.",
+  "max_slots": 3,
+  "budgets": {
+    "hero_prop": 15000, "building": 20000, "prop_medium": 4000, "prop_small": 1200, "tree": 7000, "shrub": 3000,
+    "tuft": 120, "far_silhouette": 800, "landform": 20000, "creature": 4000, "calibration": 20000, "placeholder": 2000
+  },
+  "tex_max_px": 1024,
+  "texture_kinds": {
+    "baseColorTexture": "allow", "emissiveTexture": "allow", "metallicRoughnessTexture": "warn",
+    "normalTexture": "error", "occlusionTexture": "error"
+  },
+  "opaque_base_formats": ["jpeg"],
+  "data_formats": ["png", "jpeg"],
+  "size_guide_kb": 400,
+  "size_hard_kb": 2048,
+  "allowed_extensions": ["KHR_materials_emissive_strength"]
+}

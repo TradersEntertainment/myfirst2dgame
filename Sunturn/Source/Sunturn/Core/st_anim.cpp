@@ -291,6 +291,7 @@ void Puppet::play_upper(std::string_view name, std::string_view mask_root, float
         // Fade the layer out; the clip keeps playing until the weight reaches 0.
         upper_.target_weight = 0.0f;
         upper_.weight_rate = fade > 0.0f ? 1.0f / fade : 1e6f;
+        if (fade <= 0.0f) upper_.weight = 0.0f;  // a cut takes effect now, not on the next dt
         return;
     }
     const bool active = upper_.clip != nullptr && upper_.weight > 0.0f;
@@ -303,13 +304,17 @@ void Puppet::play_upper(std::string_view name, std::string_view mask_root, float
     }
     upper_.target_weight = weight;
     upper_.weight_rate = fade > 0.0f ? 1.0f / fade : 1e6f;
-    if (c == upper_.clip && c->loop && active) return;
+    if (c == upper_.clip && c->loop && active) {
+        if (fade <= 0.0f) upper_.weight = weight;
+        return;
+    }
     if (!active) {
         // Fading in from nothing: the layer weight does the blending, no cross-fade needed.
         start_layer(upper_, c, 0.0f, 1.0f, upper_pose_, snap_upper_);
-        upper_.weight = upper_.clip != nullptr && upper_.weight > 0.0f ? upper_.weight : 0.0f;
+        upper_.weight = fade <= 0.0f ? weight : 0.0f;
         return;
     }
+    if (fade <= 0.0f) upper_.weight = weight;
     start_layer(upper_, c, fade, 1.0f, upper_pose_, snap_upper_);
 }
 
@@ -767,6 +772,35 @@ void Puppet::emit_parts(PuppetView& view, std::vector<PuppetPart>& parts, const 
         p.visible = part_visible(i);
         p.emissive = part_emissive_[i];
         parts.push_back(p);
+    }
+}
+
+std::size_t Puppet::joint_count() const { return rig_ == nullptr ? 0 : model_.size(); }
+
+std::string_view Puppet::joint_name(std::size_t joint) const {
+    return rig_ != nullptr && joint < rig_->joints.size() ? std::string_view(rig_->joints[joint].name) : std::string_view();
+}
+
+Index Puppet::joint_parent(std::size_t joint) const {
+    return rig_ != nullptr && joint < rig_->joints.size() ? rig_->joints[joint].parent : no_index;
+}
+
+Xform Puppet::joint_local(Index joint) const {
+    if (joint < 0 || static_cast<std::size_t>(joint) >= model_.size()) return Xform{};
+    const Xform& m = model_[static_cast<std::size_t>(joint)];
+    const Index parent = rig_->joints[static_cast<std::size_t>(joint)].parent;
+    if (parent < 0 || static_cast<std::size_t>(parent) >= model_.size()) return m;
+    // Model transforms carry no scale, so the inverse is exact.
+    return compose(inverse(model_[static_cast<std::size_t>(parent)]), m);
+}
+
+void Puppet::emit_joints(std::vector<Xform>& world, std::vector<Xform>* local) const {
+    const std::size_t n = joint_count();
+    world.resize(n);
+    if (local != nullptr) local->resize(n);
+    for (std::size_t j = 0; j < n; ++j) {
+        world[j] = compose(root_, model_[j]);
+        if (local != nullptr) (*local)[j] = joint_local(static_cast<Index>(j));
     }
 }
 

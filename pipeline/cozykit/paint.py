@@ -354,8 +354,10 @@ def terracotta(size=512, seed=12, base_c='#c26a40', alt='#b05a34', bands=(), top
     B, A = hexc(base_c), hexc(alt)
     img = vgrad(size, size, B * 1.04, B * 0.95)
     k = size / 512.0
-    paint_strokes(img, rng, int(1800 * k * k), [B, A, B * 1.06], (14 * k, 40 * k), (4 * k, 9 * k), ang=0.0,
-                  ang_jit=0.15, opacity=(0.25, 0.55))
+    n = value_noise(size, size, 5, rng)[..., None]
+    img = img * (0.92 + 0.16 * n)
+    paint_strokes(img, rng, int(1400 * k * k), [B, A, B * 1.06, B * 0.94], (8 * k, 20 * k), (5 * k, 10 * k), ang=0.0,
+                  ang_jit=0.9, opacity=(0.2, 0.45))
     for (v, hgt, col) in bands:
         y0, y1 = int(v * size), int((v + hgt) * size)
         C = hexc(col)

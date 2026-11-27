@@ -18,6 +18,7 @@ import bpy
 
 from . import glb as glbmod
 from . import paths, sidecar, vocab
+from . import profile as profmod
 from . import KIT_VERSION
 
 EXPORT_KW = dict(export_format='GLB', use_selection=True, export_yup=True, export_apply=True,
@@ -55,8 +56,9 @@ def _check_object(ob, spec):
     if ob.parent is not None or ob.children:
         raise ExportError('%s: hierarchy is not allowed' % spec.id)
     names = [m.name if m else None for m in ob.data.materials]
-    if None in names or not (1 <= len(names) <= vocab.MAX_SLOTS):
-        raise ExportError('%s: material slots %r (1..3, no empty slots)' % (spec.id, names))
+    mx = profmod.get(spec.profile).max_slots
+    if None in names or not (1 <= len(names) <= mx):
+        raise ExportError('%s: material slots %r (1..%d, no empty slots)' % (spec.id, names, mx))
     for n in names:
         if not vocab.slot_ok(n):
             raise ExportError('%s: material %r not in the vocabulary' % (spec.id, n))
@@ -102,10 +104,14 @@ def normalise(raw, images):
     return glbmod.pack_glb(js2, b2), changed
 
 
-def export_asset(ob, spec, images, sockets_s, out_root=None):
+def export_asset(ob, spec, images, sockets_s, out_root=None, source_hash=None, generator=None):
     """Export, normalise, write sidecar. images: {blender image name: file}; sockets_s: S-space.
     Returns dict(glb=path, sidecar=path, analysis=..., wrote_glb=bool, wrote_sidecar=bool, notes=[])."""
-    from .registry import source_hash
+    from . import registry
+    if source_hash is None:
+        source_hash = registry.source_hash(spec)
+    if generator is None:
+        generator = paths.rel_to_repo(spec.module_path)
     _check_object(ob, spec)
     for o in bpy.context.scene.objects:
         o.select_set(o == ob)
@@ -123,7 +129,7 @@ def export_asset(ob, spec, images, sockets_s, out_root=None):
     wrote_glb = write_if_changed(glb_path, raw)
     a = sidecar.analyse(glbmod.read_glb(raw))
     sc = sidecar.make_sidecar(spec, glb_path, raw, a, paths.preview_rel(spec.set, spec.id),
-                              paths.rel_to_repo(spec.module_path), source_hash(spec), KIT_VERSION, sockets_s)
+                              generator, source_hash, KIT_VERSION, sockets_s)
     sc_path = os.path.join(out_dir, spec.id + '.asset.json')
     wrote_sc = write_if_changed(sc_path, sidecar.dumps(sc))
     return {'glb': glb_path, 'sidecar': sc_path, 'analysis': a, 'wrote_glb': wrote_glb, 'wrote_sidecar': wrote_sc,

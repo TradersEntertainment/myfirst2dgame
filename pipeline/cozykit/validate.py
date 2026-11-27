@@ -2,8 +2,10 @@
 no bpy) plus its sidecar. Fast, and runs anywhere Python 3 runs.
 
 usage (from pipeline/):
-  python -m cozykit.validate <file.glb | set directory | meshes root> ...  [--json] [--quiet]
+  python -m cozykit.validate <file.glb | set directory | meshes root> ...  [--profile P] [--json] [--quiet]
   python -m cozykit.validate --selftest
+The limits come from a profile (cozykit/profiles/*.json): the sidecar's "profile", else
+'storybook'; --profile forces one for every file.
 Exit status: 0 when no file has an error, 1 otherwise. Warnings never fail the run.
 
 Every rule has a code (V01..). docs/COZYKIT.md has the table.
@@ -14,6 +16,7 @@ import os
 import sys
 
 from . import glb as glbmod
+from . import profile as profmod
 from . import vocab
 from .sidecar import analyse
 
@@ -25,18 +28,18 @@ RULES = {
     'V05': 'no cameras, lights, animations, skins, morph targets',
     'V06': 'no COLOR_n / JOINTS / WEIGHTS attributes; POSITION + NORMAL (+ TEXCOORD_0) present; triangles only',
     'V07': 'only allowed extensions; nothing in extensionsRequired',
-    'V08': '1 to 3 materials, names in the slot vocabulary, unique, every one used, every primitive has one',
+    'V08': '1 to max_slots (profile) materials, names in the slot vocabulary, unique, every one used, every primitive has one',
     'V09': 'alphaMode MASK + doubleSided exactly on foliage slots; opaque / emit slots OPAQUE and single-sided',
     'V10': 'emit_* slots emit (emissive texture or factor), nothing else emits (except glow)',
-    'V11': 'textures embedded, JPEG / PNG, <= 1024 px; foliage base colour is PNG with alpha',
-    'V12': 'triangle count within the category budget; category known',
+    'V11': 'textures embedded, JPEG / PNG, <= tex_max_px; texture kinds allowed by the profile; foliage base colour is PNG with alpha',
+    'V12': 'triangle count within the category budget of the profile',
     'V13': 'sidecar present, parses, agrees with the file (id, triangles, materials, size, textures)',
     'V14': 'sidecar bounds equal the geometry within 1 mm',
     'V15': 'origin on the ground under the footprint (unless the sidecar says origin "custom")',
     'V16': 'sockets: valid names, positions near the asset, light sockets carry color / cd / radius',
-    'V17': 'file size: > 400 KB needs a sidecar size_reason (warning); > 2 MB is an error',
+    'V17': 'file size: above size_guide_kb needs a sidecar size_reason (then a warning); above size_hard_kb is an error',
     'V18': 'front: sidecar front = [0,0,-1]; foliage cards are wound to face the camera',
-    'V19': 'layer, sway, category values are valid',
+    'V19': 'layer, sway, category and profile values are valid',
     'V20': 'positions and normals finite; normals unit length',
 }
 
@@ -44,6 +47,7 @@ RULES = {
 class Report:
     def __init__(self, path):
         self.path = path
+        self.profile = None
         self.errors = []
         self.warnings = []
 
@@ -102,12 +106,34 @@ def _tex_refs(mat):
     return out
 
 
-def check_file(path, sidecar_path=None, expect_set=None):
-    """Validate one .glb and its sidecar. Returns a Report."""
+def _load_sidecar(path):
+    try:
+        with open(path, encoding='utf-8') as f:
+            return json.load(f), None
+    except OSError:
+        return None, None
+    except ValueError as e:
+        return None, str(e)
+
+
+def check_file(path, sidecar_path=None, expect_set=None, profile=None):
+    """Validate one .glb and its sidecar against a profile (name, Profile, or None: the sidecar's
+    "profile", else the default). Returns a Report (report.profile says which one was used)."""
     rep = Report(path)
     stem = os.path.basename(path)
     if stem.endswith('.glb'):
         stem = stem[:-4]
+    sidecar_path = sidecar_path or os.path.join(os.path.dirname(path), stem + '.asset.json')
+    sc0, _ = _load_sidecar(sidecar_path)
+    pname = profile.name if isinstance(profile, profmod.Profile) else profile
+    if pname is None:
+        pname = (sc0 or {}).get('profile') or profmod.DEFAULT
+    try:
+        P = profmod.get(pname)
+    except ValueError as e:
+        rep.err('V19', str(e))
+        P = profmod.get(profmod.DEFAULT)
+    rep.profile = P.name
     try:
         g = glbmod.read_glb(path)
     except (OSError, glbmod.GlbError) as e:
@@ -165,8 +191,8 @@ def check_file(path, sidecar_path=None, expect_set=None):
         rep.err('V05', 'lights present (KHR_lights_punctual)')
     # ---- V07 extensions ----------------------------------------------------------------
     for ext in js.get('extensionsUsed', []):
-        if ext not in vocab.ALLOWED_EXTENSIONS:
-            rep.err('V07', 'extension %s is not allowed (allowed: %s)' % (ext, ', '.join(vocab.ALLOWED_EXTENSIONS)))
+        if ext not in P.allowed_extensions:
+            rep.err('V07', 'extension %s is not allowed (allowed: %s)' % (ext, ', '.join(P.allowed_extensions)))
     if js.get('extensionsRequired'):
         rep.err('V07', 'extensionsRequired must be empty, got %r' % js['extensionsRequired'])
     # ---- V06 attributes / primitives ---------------------------------------------------
@@ -200,8 +226,8 @@ def check_file(path, sidecar_path=None, expect_set=None):
                 rep.err('V07', 'primitive %d carries extensions %r' % (k, list(prim['extensions'])))
     # ---- V08 materials -----------------------------------------------------------------
     names = [m.get('name', '') for m in mats]
-    if not (1 <= len(mats) <= vocab.MAX_SLOTS):
-        rep.err('V08', '%d materials; 1 to %d allowed' % (len(mats), vocab.MAX_SLOTS))
+    if not (1 <= len(mats) <= P.max_slots):
+        rep.err('V08', '%d materials; 1 to %d allowed (profile %s)' % (len(mats), P.max_slots, P.name))
     for n in names:
         if not vocab.slot_ok(n):
             rep.err('V08', 'material %r is not in the slot vocabulary' % n)
@@ -243,7 +269,7 @@ def check_file(path, sidecar_path=None, expect_set=None):
             if strength < 1.0 or strength > 60:
                 rep.warn('V10', '%s: emissive strength %.2f outside 1..60 nits' % (name, strength))
         for ext in m.get('extensions', {}):
-            if ext not in vocab.ALLOWED_EXTENSIONS:
+            if ext not in P.allowed_extensions:
                 rep.err('V07', '%s: material extension %s not allowed' % (name, ext))
         for role, ti, info in _tex_refs(m):
             if 'extensions' in info:
@@ -267,18 +293,24 @@ def check_file(path, sidecar_path=None, expect_set=None):
             fmt, w, h, _ = glbmod.image_info(raw)
             if fmt not in ('png', 'jpeg'):
                 rep.err('V11', '%s.%s image is %s (JPEG or PNG only)' % (name, role, fmt))
-            if max(w, h) > vocab.TEX_MAX_PX:
-                rep.err('V11', '%s.%s image %dx%d exceeds %d px' % (name, role, w, h, vocab.TEX_MAX_PX))
+            if max(w, h) > P.tex_max_px:
+                rep.err('V11', '%s.%s image %dx%d exceeds %d px (profile %s)' % (name, role, w, h, P.tex_max_px, P.name))
             if w and h and (w & (w - 1) or h & (h - 1)):
                 rep.warn('V11', '%s.%s image %dx%d is not a power of two' % (name, role, w, h))
-            if role in ('metallicRoughnessTexture', 'occlusionTexture', 'normalTexture'):
-                rep.warn('V11', '%s uses %s (roughness / metallic should be factors)' % (name, role))
+            rule = P.texture_kinds.get(role, 'error')
+            if rule == 'error':
+                rep.err('V11', '%s uses %s, which profile %s does not allow' % (name, role, P.name))
+            elif rule == 'warn':
+                rep.warn('V11', '%s uses %s (profile %s prefers factors)' % (name, role, P.name))
             if role == 'baseColorTexture':
                 if beh == 'foliage':
                     if fmt != 'png' or not _png_has_alpha(raw):
                         rep.err('V11', '%s: foliage base colour must be a PNG with alpha' % name)
-                elif beh in ('opaque', 'emit') and fmt == 'png':
-                    rep.warn('V11', '%s: opaque base colour is PNG (JPEG is the rule)' % name)
+                elif beh in ('opaque', 'emit') and fmt not in P.opaque_base_formats:
+                    rep.warn('V11', '%s: opaque base colour is %s (profile %s wants %s)'
+                             % (name, fmt, P.name, '/'.join(P.opaque_base_formats)))
+            elif fmt not in P.data_formats:
+                rep.err('V11', '%s.%s is %s (profile %s allows %s)' % (name, role, fmt, P.name, P.data_formats))
     # ---- geometry ------------------------------------------------------------------------
     try:
         a = analyse(g)
@@ -301,15 +333,12 @@ def check_file(path, sidecar_path=None, expect_set=None):
                     rep.err('V20', '%d normals are not finite unit vectors' % badn)
 
     # ---- sidecar -------------------------------------------------------------------------
-    sidecar_path = sidecar_path or os.path.join(os.path.dirname(path), stem + '.asset.json')
     if not os.path.exists(sidecar_path):
         rep.err('V13', 'missing sidecar %s' % os.path.basename(sidecar_path))
         return rep
-    try:
-        with open(sidecar_path, encoding='utf-8') as f:
-            sc = json.load(f)
-    except ValueError as e:
-        rep.err('V13', 'sidecar does not parse: %s' % e)
+    sc, perr = _load_sidecar(sidecar_path)
+    if sc is None:
+        rep.err('V13', 'sidecar does not parse: %s' % perr)
         return rep
     sid = sc.get('assetId')
     if sid != stem:
@@ -321,21 +350,21 @@ def check_file(path, sidecar_path=None, expect_set=None):
         if key not in sc:
             rep.err('V13', 'sidecar lacks %r' % key)
     if not legacy:
-        for key in ('default_layer', 'sway', 'front', 'origin', 'source_hash', 'preview', 'fileBytes'):
+        for key in ('default_layer', 'sway', 'front', 'origin', 'source_hash', 'preview', 'fileBytes', 'profile'):
             if key not in sc:
                 rep.err('V13', 'sidecar lacks %r' % key)
     # V19 enums
     cat = sc.get('category')
-    if cat not in vocab.BUDGETS:
-        rep.err('V19', 'category %r unknown (known: %s)' % (cat, ', '.join(vocab.CATEGORIES)))
+    if cat not in P.budgets:
+        rep.err('V19', 'category %r unknown in profile %s (known: %s)' % (cat, P.name, ', '.join(P.categories)))
     layer = sc.get('default_layer', sc.get('layer'))
     if layer is not None and layer not in vocab.LAYERS:
         rep.err('V19', 'default_layer %r not one of %s' % (layer, vocab.LAYERS))
     if sc.get('sway', 'none') not in vocab.SWAY:
         rep.err('V19', 'sway %r not one of %s' % (sc.get('sway'), vocab.SWAY))
     # V12 budget
-    if cat in vocab.BUDGETS and a['triangles'] > vocab.BUDGETS[cat]:
-        rep.err('V12', '%d triangles over the %s budget of %d' % (a['triangles'], cat, vocab.BUDGETS[cat]))
+    if cat in P.budgets and a['triangles'] > P.budgets[cat]:
+        rep.err('V12', '%d triangles over the %s budget of %d (profile %s)' % (a['triangles'], cat, P.budgets[cat], P.name))
     if 'budget' in sc and a['triangles'] > sc['budget']:
         rep.err('V12', '%d triangles over the asset budget of %d' % (a['triangles'], sc['budget']))
     # V13 agreement
@@ -411,13 +440,13 @@ def check_file(path, sidecar_path=None, expect_set=None):
             if not isinstance(rad, (int, float)) or not (vocab.LIGHT_RADIUS_RANGE[0] <= rad <= vocab.LIGHT_RADIUS_RANGE[1]):
                 rep.err('V16', 'light socket %r: radius %r outside %s' % (sname, rad, vocab.LIGHT_RADIUS_RANGE))
     # V17 file size
-    if g.size > vocab.SIZE_HARD_BYTES:
-        rep.err('V17', '%.0f KB exceeds the hard cap of %d KB' % (g.size / 1024, vocab.SIZE_HARD_BYTES // 1024))
-    elif g.size > vocab.SIZE_GUIDE_BYTES:
+    if g.size > P.size_hard_bytes:
+        rep.err('V17', '%.0f KB exceeds the hard cap of %d KB (profile %s)' % (g.size / 1024, P.size_hard_kb, P.name))
+    elif g.size > P.size_guide_bytes:
         if sc.get('size_reason'):
-            rep.warn('V17', '%.0f KB > 400 KB (reason: %s)' % (g.size / 1024, sc['size_reason']))
+            rep.warn('V17', '%.0f KB > %d KB (reason: %s)' % (g.size / 1024, P.size_guide_kb, sc['size_reason']))
         else:
-            rep.err('V17', '%.0f KB > 400 KB and the sidecar gives no size_reason' % (g.size / 1024))
+            rep.err('V17', '%.0f KB > %d KB and the sidecar gives no size_reason' % (g.size / 1024, P.size_guide_kb))
     # V18 front
     front = sc.get('front')
     if front is not None and list(front) != [0, 0, -1]:
@@ -472,9 +501,9 @@ def collect(paths):
     return glbs, orphans
 
 
-def run(paths, as_json=False, quiet=False, out=sys.stdout):
+def run(paths, as_json=False, quiet=False, out=sys.stdout, profile=None):
     glbs, orphans = collect(paths)
-    reports = [check_file(p) for p in glbs]
+    reports = [check_file(p, profile=profile) for p in glbs]
     for o in orphans:
         r = Report(o)
         r.err('V13', 'sidecar without a .glb')
@@ -490,7 +519,8 @@ def run(paths, as_json=False, quiet=False, out=sys.stdout):
             tag = 'OK  ' if r.ok else 'FAIL'
             if quiet and r.ok and not r.warnings:
                 continue
-            out.write('%s %s%s\n' % (tag, os.path.relpath(r.path), ('  (%d warnings)' % len(r.warnings)) if r.warnings else ''))
+            out.write('%s %s [%s]%s\n' % (tag, os.path.relpath(r.path), getattr(r, 'profile', '?'),
+                                            ('  (%d warnings)' % len(r.warnings)) if r.warnings else ''))
             for c, m in r.errors:
                 out.write('     error %s %s\n' % (c, m))
             for c, m in r.warnings:
@@ -508,13 +538,19 @@ def main(argv=None):
         for k, v in RULES.items():
             print(k, v)
         return 0
+    prof = None
+    if '--profile' in argv:
+        i = argv.index('--profile')
+        prof = argv[i + 1]
+        del argv[i:i + 2]
+        profmod.get(prof)
     as_json = '--json' in argv
     quiet = '--quiet' in argv
     paths = [a for a in argv if not a.startswith('--')]
     if not paths:
         print(__doc__)
         return 2
-    return run(paths, as_json=as_json, quiet=quiet)
+    return run(paths, as_json=as_json, quiet=quiet, profile=prof)
 
 
 if __name__ == '__main__':

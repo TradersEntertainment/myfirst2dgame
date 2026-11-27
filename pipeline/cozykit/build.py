@@ -39,18 +39,26 @@ class Ctx:
         from .paint import Atlas
         return Atlas('%s_%s' % (self.id, name), px=px, masked=masked, **kw)
 
-    def material(self, slot, atlas=None, color=(0.8, 0.8, 0.8), rough=None, metal=0.0, emit=0.0, emit_color=None):
-        """Declare a slot (declaration order = glTF material order). atlas: paint.Atlas or None."""
+    def material(self, slot, atlas=None, color=(0.8, 0.8, 0.8), rough=None, metal=0.0, emit=0.0, emit_color=None,
+                 normal=None, orm=None, occlusion=True):
+        """Declare a slot (declaration order = glTF material order). atlas: paint.Atlas or None.
+        normal / orm: paint.Atlas (or a file path) holding a tangent-space normal map / an
+        occlusion-roughness-metallic map; only profiles that allow them (cinematic) will validate."""
         from . import materials
         if slot in self.materials:
             raise ValueError('%s: slot %r declared twice' % (self.id, slot))
-        image = None
-        if atlas is not None:
-            path = atlas.file()
-            image = materials.load_image(path, atlas.name)
-            self.images[atlas.name] = path
+
+        def img(src, colorspace):
+            if src is None:
+                return None
+            path = src.file() if hasattr(src, 'file') else os.path.abspath(src)
+            name = os.path.splitext(os.path.basename(path))[0]
+            self.images[name] = path
+            return materials.load_image(path, name, colorspace)
+        image = img(atlas, 'sRGB')
         m = materials.slot_material(slot, image=image, color=color, rough=rough, metal=metal, emit=emit,
-                                    emit_color=emit_color)
+                                    emit_color=emit_color, normal=img(normal, 'Non-Color'), orm=img(orm, 'Non-Color'),
+                                    occlusion=occlusion)
         self.materials[slot] = m
         return m
 

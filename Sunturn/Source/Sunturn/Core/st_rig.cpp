@@ -272,7 +272,8 @@ bool parse_rig_json(std::string_view file_name, std::string_view text, Rig& out,
     }
 
     // Parts.
-    const json::Value* parts = f.req("parts");
+    // Optional: a rig for a skinned mesh may have no rigid parts at all (Puppet::emit_joints).
+    const json::Value* parts = f.opt("parts");
     if (parts != nullptr && (!parts->is_array() || parts->size() > max_parts)) {
         diag.error(*parts, "rig.parts must be an array of at most 256 parts");
     } else if (parts != nullptr) {
@@ -471,13 +472,17 @@ bool parse_clips_json(std::string_view file_name, std::string_view text, const R
     } else if (clips != nullptr) {
         out.clips.reserve(clips->size());
         for (std::size_t ci = 0; ci < clips->size(); ++ci) {
+            // The path names the clip when it has a readable name: clips[3] "walk".tracks[1] ...
             std::string where = path_of("clips", ci);
+            const json::Value* peek = clips->at(ci).is_object() ? clips->at(ci).find("name") : nullptr;
+            if (peek != nullptr && peek->is_string() && is_valid_id(peek->as_string())) {
+                where = cat({where, " \"", peek->as_string(), "\""});
+            }
             json::Fields cf(clips->at(ci), diag, where);
             if (!cf.valid()) continue;
             Clip c;
             c.fps = fps;
             c.name = cf.id("name");
-            if (!c.name.empty()) where = cat({where, " \"", c.name, "\""});
             c.frames = cf.int32("frames", 1);
             if (c.frames < 1 || c.frames > max_frames) {
                 diag.error(clips->at(ci), cat({where, ".frames must be 1..100000"}));

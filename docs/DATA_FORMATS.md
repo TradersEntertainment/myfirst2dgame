@@ -204,6 +204,20 @@ rig's `outfit`, overridden by `game.json` and by a chapter's `meta.outfit`. **So
 attachment points (code uses `hand_r`, `hand_l`, `back`, `head_top`, `lantern`, `hip`; data may
 use any). **Springs**: chains of joints that lag behind the animated pose (braid, poncho hem,
 tail, lantern). Required clip names: CORE_ARCHITECTURE §8.
+Also (M2): `"lean": {"joint": "spine", "max": 12}` (forward lean in degrees from the code's
+acceleration input) and `"upper": "spine"` (root joint of the upper-body layer mask; default the
+joint named `spine`). `parts` is optional: a rig may have no rigid parts at all.
+Validation is strict (unknown keys are errors; messages carry `file:line:col` and a JSON path such
+as `clips[3] "walk".tracks[1].rot`). A rig that cannot be loaded degrades to a one-box placeholder
+(`tmp_puppet`), clips that cannot be loaded to the rest pose — the game never stops on bad puppet
+data. Placeholder rig and clips: `native/tools/gen_stick_puppet.py` writes `rigs/stick.json` and
+`clips/stick.json` (two spring chains, the `hat` and the 7-band `glass` part sets, every contract clip).
+**Skinned meshes.** Besides one transform per part, the runtime outputs every joint's transform
+each frame (`Puppet::emit_joints`): world (scene space S, root and facing applied) and
+parent-relative, in the rig's `joints` order (stable while the rig is loaded; index 0 = root),
+whether or not a part hangs on the joint. A platform driving a skinned mesh maps each skeleton bone
+to a joint by name once at load, then sets the bones from that list every frame. The mesh must be
+bound in the rig's rest pose with the character facing −Z (the camera); convert with `to_ue_*`.
 
 ### 4.2 Clips `clips/<set>.json`
 ```json
@@ -627,6 +641,26 @@ One compact JSON object per frame; every FrameView field (CORE_ARCHITECTURE §4)
  "debug": ["..."]}
 ```
 `a`, `rig`, `kind`, `music`, `s` are indices into `names`. Positions/rotations are scene space.
+
+### P. Puppet dump (`native/build/st_puppet_dump`, M2; Blender frame strips of clips)
+Plays one clip on a puppet with the real runtime and writes every frame:
+`st_puppet_dump --rig stick --clip walk [--upper astrolabe_hold] [--seconds 2] [--fps 30] [--yaw 90]
+[--move 2.4] [--on-twos] [--outfit glass=night] [--wind 2] [--look x,y,z] [--joints] [--data DIR] [--out FILE]`
+(`--move` walks the root along its facing at that speed and syncs the clip to it). Exit 0 ok,
+1 data problems (dump still written with the placeholder / rest pose), 2 usage or I/O.
+```json
+{"format": 1, "kind": "puppet_dump", "rig": "stick", "clip": "walk", "upper": "", "fps": 30, "on_twos": false, "yaw": 90,
+ "parts": [{"name": "torso", "asset": "cal_cube", "joint": "spine"}],
+ "joints": [{"name": "root", "parent": -1}, {"name": "hips", "parent": 0}],
+ "frames": 60,
+ "samples": [{"t": 0.0, "events": ["footstep_l"], "root": [x, y, z],
+              "p": [[px, py, pz, qx, qy, qz, qw, sx, sy, sz, visible, emissive]],
+              "j": [[px, py, pz, qx, qy, qz, qw, sx, sy, sz]]}]}
+```
+`p` has one row per entry of `parts` (same order; scene-space world transform of the part mesh,
+`visible` 0/1 — hidden part-set variants stay in the list); `j` (only with `--joints`) one world
+transform per entry of `joints`. `t` is seconds from the clip start; `events` are the clip events
+crossed during the step that ended at `t`.
 
 ### U. UI draw-list dump (M4 rasteriser input)
 ```json

@@ -143,3 +143,18 @@ schemas:
 
 clean:
 	rm -rf $(BUILD)
+
+# M2 (additive): st_puppet_dump - dumps a puppet's part / joint transforms over time as JSON for
+# the Blender previz (DATA_FORMATS 9 "P"). Built with the gcc20 core objects like st_sim, and as
+# part of `make` and `make test` so it never rots.
+PUPPET_DUMP_OBJ := $(BUILD)/gcc20/tools/st_puppet_dump.o
+$(PUPPET_DUMP_OBJ): tools/st_puppet_dump.cpp
+	@mkdir -p $(@D)
+	@echo "  CXX [gcc20] tools/st_puppet_dump"
+	@$(gcc20_CXX) $(gcc20_FLAGS) $(WARN) -I$(CORE_DIR) -MMD -MP -c $< -o $@
+-include $(PUPPET_DUMP_OBJ:.o=.d)
+$(BUILD)/st_puppet_dump: $(gcc20_CORE_OBJ) $(PUPPET_DUMP_OBJ)
+	@echo "  LD  st_puppet_dump"
+	@$(gcc20_CXX) $(gcc20_FLAGS) $^ -o $@
+all: $(BUILD)/st_puppet_dump
+test-all: $(BUILD)/st_puppet_dump

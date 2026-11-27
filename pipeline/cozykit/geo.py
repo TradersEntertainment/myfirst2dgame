@@ -362,8 +362,9 @@ def boolean(ob, cutter, op='DIFFERENCE'):
     old = ob.data
     ob.modifiers.remove(mod)
     ob.data = me
-    me.name = old.name
+    keep = old.name
     bpy.data.meshes.remove(old)
+    me.name = keep
     bpy.data.objects.remove(cutter, do_unlink=True)
     me.materials.clear()
     if not me.uv_layers:

@@ -111,6 +111,9 @@ def swing(frames, amp, phase=0.0, axis=X):
     return [q_axis(axis, amp * math.sin(2 * math.pi * (i / frames) + phase)) for i in range(frames)]
 
 
+# Sign convention: rotations about X follow quat_from_pitch_deg (+ turns +Y toward +Z). The
+# puppet faces -Z (the camera) at yaw 0, so a limb hanging along -Y swings FORWARD with a
+# POSITIVE angle (reach, carry, sit) and a head tips its face down with a NEGATIVE one.
 def hold(frames, deg, axis=X):
     return [q_axis(axis, deg) for _ in range(frames)]
 
@@ -145,48 +148,48 @@ def build_clips():
     clips.append(walk("hurry", 20, 40, 35, 4.6, hip=0.02))
     clips.append(walk("walk_cold", 30, 22, 12, 2.4, hip=0.008))
     clips.append(clip("turn", 8, False, [("spine", [q_axis(Y, 180 * i / 7) for i in range(8)])]))
-    clips.append(clip("start", 6, False, [("spine", hold(6, 8))]))
-    clips.append(clip("stop", 6, False, [("spine", hold(6, -5))]))
+    clips.append(clip("start", 6, False, [("spine", hold(6, -8))]))
+    clips.append(clip("stop", 6, False, [("spine", hold(6, 5))]))
     hop_h = [[0, 0.62 + 0.25 * math.sin(math.pi * i / 13), 0] for i in range(14)]
-    clips.append(clip("hop", 14, False, [("leg_l", hold(14, -30)), ("leg_r", hold(14, 20))], [(13, "land")],
+    clips.append(clip("hop", 14, False, [("leg_l", hold(14, 30)), ("leg_r", hold(14, -20))], [(13, "land")],
                       pos_tracks=[("hips", hop_h)]))
     for nm, cw in [("carry_idle", None), ("carry_walk", 30), ("carry_hurry", 20), ("carry2_idle", None), ("carry2_walk", 30)]:
         n = cw or 30
-        arms = [("arm_r", hold(n, -70)), ("arm_l", hold(n, -70 if nm.startswith("carry2") else 10))]
+        arms = [("arm_r", hold(n, 70)), ("arm_l", hold(n, 70 if nm.startswith("carry2") else -10))]
         legs = [("leg_l", swing(cw, 28)), ("leg_r", swing(cw, 28, math.pi))] if cw else []
         clips.append(clip(nm, n, True, arms + legs, [(0, "footstep_l"), (n // 2, "footstep_r")] if cw else []))
-    for nm, deg in [("reach", -80), ("reach_low", -30), ("reach_high", -160), ("pick_up", -40), ("put_down", -40),
-                    ("give", -85), ("light_taper", -75), ("point", -90), ("wave", -150)]:
+    for nm, deg in [("reach", 80), ("reach_low", 30), ("reach_high", 160), ("pick_up", 40), ("put_down", 40),
+                    ("give", 85), ("light_taper", 75), ("point", 90), ("wave", 150)]:
         clips.append(clip(nm, 18, False, [("arm_r", arc(18, deg))], [(9, "contact")]))
     for nm in ["push", "pull_hold", "crank"]:
-        clips.append(clip(nm, 30, True, [("arm_r", swing(30, 25)), ("arm_l", swing(30, 25)), ("spine", hold(30, 12))]))
-    clips.append(clip("astrolabe_raise", 12, False, [("arm_r", ramp(12, 0, -100))], [(11, "chime")]))
-    clips.append(clip("astrolabe_hold", 30, True, [("arm_r", hold(30, -100)), ("head", hold(30, -15))]))
-    clips.append(clip("astrolabe_turn", 20, True, [("arm_r", hold(20, -100)), ("hand_r", swing(20, 25, 0, Z))],
+        clips.append(clip(nm, 30, True, [("arm_r", swing(30, 25)), ("arm_l", swing(30, 25)), ("spine", hold(30, -12))]))
+    clips.append(clip("astrolabe_raise", 12, False, [("arm_r", ramp(12, 0, 100))], [(11, "chime")]))
+    clips.append(clip("astrolabe_hold", 30, True, [("arm_r", hold(30, 100)), ("head", hold(30, -15))]))
+    clips.append(clip("astrolabe_turn", 20, True, [("arm_r", hold(20, 100)), ("hand_r", swing(20, 25, 0, Z))],
                       [(0, "ratchet"), (10, "ratchet")]))
-    clips.append(clip("astrolabe_lower", 12, False, [("arm_r", ramp(12, -100, 0))]))
+    clips.append(clip("astrolabe_lower", 12, False, [("arm_r", ramp(12, 100, 0))]))
     clips.append(walk("stairs_up", 30, 40, 18, 1.7))
     clips.append(walk("stairs_down", 30, 30, 18, 1.7))
     clips.append(clip("ladder", 30, True, [("arm_l", swing(30, 40)), ("arm_r", swing(30, 40, math.pi))]))
-    clips.append(clip("door_enter", 20, False, [("arm_r", hold(20, -60))]))
+    clips.append(clip("door_enter", 20, False, [("arm_r", hold(20, 60))]))
     for nm in ["sit", "ride_sit"]:
-        clips.append(clip(nm, 30, True, [("leg_l", hold(30, -90)), ("leg_r", hold(30, -90))]))
+        clips.append(clip(nm, 30, True, [("leg_l", hold(30, 90)), ("leg_r", hold(30, 90))]))
     clips.append(clip("ride_stand", 30, True, [("spine", swing(30, 2))]))
-    clips.append(clip("call", 24, False, [("arm_r", hold(24, -45)), ("head", hold(24, 15, Y))], [(6, "call")]))
+    clips.append(clip("call", 24, False, [("arm_r", hold(24, 45)), ("head", hold(24, 15, Y))], [(6, "call")]))
     for nm, axis, amp in [("nod", X, 15), ("shake_head", Y, 25)]:
         clips.append(clip(nm, 24, False, [("head", swing(24, amp, 0, axis))]))
-    clips.append(clip("cheer", 24, False, [("arm_l", hold(24, -170)), ("arm_r", hold(24, -170))]))
+    clips.append(clip("cheer", 24, False, [("arm_l", hold(24, 170)), ("arm_r", hold(24, 170))]))
     clips.append(clip("paint", 60, True, [("arm_r", swing(60, 15, 0, Z))]))
     # "The hour in the light" (CORE_DELTA M2): Lale's kindling clips. Full-body one-shots
     # (kneeling lowers the hips with a position track); contact = the frame the flame catches.
     kneel = [[0, 0.62 - 0.22 * math.sin(math.pi * i / 41), 0] for i in range(42)]
-    for nm, arm in [("kneel_kindle_match", -70), ("kneel_kindle_lens", -110)]:
-        clips.append(clip(nm, 42, False, [("leg_l", arc(42, -80)), ("leg_r", arc(42, -20)), ("arm_r", arc(42, arm)),
-                                          ("head", arc(42, 20))], [(24, "contact")], pos_tracks=[("hips", kneel)]))
-    clips.append(clip("blow_lantern", 30, False, [("arm_l", arc(30, -60)), ("head", arc(30, 18)), ("spine", arc(30, 8))],
+    for nm, arm in [("kneel_kindle_match", 70), ("kneel_kindle_lens", 110)]:
+        clips.append(clip(nm, 42, False, [("leg_l", arc(42, 80)), ("leg_r", arc(42, 20)), ("arm_r", arc(42, arm)),
+                                          ("head", arc(42, -20))], [(24, "contact")], pos_tracks=[("hips", kneel)]))
+    clips.append(clip("blow_lantern", 30, False, [("arm_l", arc(30, 60)), ("head", arc(30, -18)), ("spine", arc(30, -8))],
                       [(16, "contact")]))
-    clips.append(clip("pinch_taper", 18, False, [("arm_r", arc(18, -75)), ("hand_r", arc(18, 30, Z))], [(10, "contact")]))
-    clips.append(clip("reach_up_lamp", 24, False, [("arm_r", arc(24, -165)), ("head", arc(24, 25))], [(13, "contact")]))
+    clips.append(clip("pinch_taper", 18, False, [("arm_r", arc(18, 75)), ("hand_r", arc(18, 30, Z))], [(10, "contact")]))
+    clips.append(clip("reach_up_lamp", 24, False, [("arm_r", arc(24, 165)), ("head", arc(24, 25))], [(13, "contact")]))
     # companion / animal set (same skeleton, so Lokum and actors can share the stick rig)
     for nm in ["trot", "hide", "hidden", "unhide", "crane", "sleep", "wake", "stretch", "pack_ride", "hop_off",
                "light_offer", "peck", "crow", "fly", "blink", "sit_idle", "snore"]:

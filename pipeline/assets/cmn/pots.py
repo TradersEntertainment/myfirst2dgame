@@ -1,29 +1,11 @@
-"""Clay pots (cmn_pot_a/b/c) and planted flowerpots (cmn_flowerpot_a/b).
-
-Pots are lathed with a real lip and an inner wall (no see-through hole from above), painted
-terracotta with glazed bands. Flowerpots carry a card plant (foliage slot) instead of B's clay
-balls, so the plant reads soft and leafy next to the hard pot.
-"""
+"""PROVISIONAL storybook content (pipeline proof): cmn_flowerpot_a, a planted clay pot. The pot is
+lathed with a lip and an inner wall (no see-through hole); the plant is card foliage (opaque +
+foliage slots)."""
 from cozykit import geo, paint
 from cozykit.foliage import foliage_cards
 from cozykit.registry import asset
 
 from _cmn import SW, swatches
-
-# (height, radius, outer profile as (r fraction, z fraction) bottom -> rim, colours, bands)
-POTS = {
-    'a': dict(h=0.72, r=0.27, prof=[(0.0, 0.0), (0.55, 0.0), (0.74, 0.06), (0.97, 0.32), (1.0, 0.48), (0.84, 0.72),
-                                     (0.55, 0.85), (0.5, 0.93), (0.6, 0.98), (0.62, 1.0)],
-              base='#c26a40', alt='#b05a34', bands=[(0.22, 0.035, '#efe2c4'), (0.27, 0.05, '#3f7f86'),
-                                                     (0.34, 0.035, '#efe2c4')], lean=(0.01, 0.0)),
-    'b': dict(h=0.5, r=0.21, prof=[(0.0, 0.0), (0.6, 0.0), (0.86, 0.14), (1.0, 0.45), (0.92, 0.74), (0.72, 0.88),
-                                    (0.78, 0.97), (0.8, 1.0)],
-              base='#b8743e', alt='#a4643a', bands=[(0.2, 0.04, '#efe2c4'), (0.62, 0.03, '#3f7f86')], lean=(-0.015, 0.0)),
-    'c': dict(h=0.3, r=0.16, prof=[(0.0, 0.0), (0.72, 0.0), (0.95, 0.18), (1.0, 0.55), (0.94, 0.85), (1.02, 0.96),
-                                    (1.0, 1.0)],
-              base='#d08a52', alt='#bb7746', bands=[(0.12, 0.06, '#3f7f86'), (0.3, 0.03, '#efe2c4')], lean=(0.0, 0.0)),
-}
-
 
 def pot_parts(k, at, region_body, region_inside, h, r, prof, wall=0.022, segs=20, seed=0, lean=(0, 0)):
     outer = [(a * r, b * h) for a, b in prof]
@@ -43,38 +25,9 @@ def pot_parts(k, at, region_body, region_inside, h, r, prof, wall=0.022, segs=20
     return parts
 
 
-def _pot(k, v):
-    P = POTS[v]
-    at = k.atlas(px=512)
-    at.add('body', (0.0, 0.0, 0.75, 1.0), paint.terracotta, seed=12 + ord(v), base_c=P['base'], alt=P['alt'],
-           bands=P['bands'])
-    swatches(at, rect=(0.75, 0.75, 1.0, 1.0))
-    k.material('opaque', at, rough=0.72)
-    parts = pot_parts(k, at, at.uv('body', 0.01), at.cell('sw', SW['soil'], 0.1), P['h'], P['r'], P['prof'],
-                      seed=ord(v), lean=P['lean'])
-    return k.merge(parts)
-
-
-@asset('cmn_pot_a', category='prop_small', layer='play', tags=['clay', 'pot', 'container', 'tall'])
-def pot_a(k):
-    return _pot(k, 'a')
-
-
-@asset('cmn_pot_b', category='prop_small', layer='play', tags=['clay', 'pot', 'container'])
-def pot_b(k):
-    return _pot(k, 'b')
-
-
-@asset('cmn_pot_c', category='prop_small', layer='play', tags=['clay', 'pot', 'container', 'small'])
-def pot_c(k):
-    return _pot(k, 'c')
-
-
 PLANTS = {
     'a': dict(petals=('#d0473a', '#e0604a', '#c23a34'), centre='#f2c14e', pot='#c26a40', band='#efe2c4',
               leaf=[('#2b4a3a', '#3e6544'), ('#4a7a3a', '#7aa245')]),      # red geraniums
-    'b': dict(petals=('#efb83a', '#f0a23a', '#f6d060'), centre='#9a4a2a', pot='#b8743e', band='#3f7f86',
-              leaf=[('#2e4c3c', '#41684a'), ('#55843c', '#8cae4a')]),      # marigolds
 }
 
 
@@ -111,11 +64,6 @@ def _flowerpot(k, v):
     return k.merge(parts)
 
 
-@asset('cmn_flowerpot_a', category='prop_small', layer='play', sway='tuft', tags=['clay', 'pot', 'plant', 'flower', 'red'])
+@asset('cmn_flowerpot_a', category='prop_small', layer='play', sway='tuft', tags=['clay', 'pot', 'plant', 'flower', 'red', 'provisional'])
 def flowerpot_a(k):
     return _flowerpot(k, 'a')
-
-
-@asset('cmn_flowerpot_b', category='prop_small', layer='play', sway='tuft', tags=['clay', 'pot', 'plant', 'flower', 'yellow'])
-def flowerpot_b(k):
-    return _flowerpot(k, 'b')

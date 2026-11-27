@@ -1,4 +1,4 @@
-"""cmn_crate_a: a chunky slatted wooden crate (small prop, sits on the path edge, carries cats)."""
+"""PROVISIONAL storybook content (pipeline proof). cmn_crate_a: a chunky slatted wooden crate (small prop, sits on the path edge, carries cats)."""
 import math
 
 from cozykit import geo, paint
@@ -7,7 +7,7 @@ from cozykit.registry import asset
 from _cmn import SW, swatches
 
 
-@asset('cmn_crate_a', category='prop_small', layer='play', tags=['wood', 'crate', 'container', 'sit_on'])
+@asset('cmn_crate_a', category='prop_small', layer='play', tags=['wood', 'crate', 'container', 'sit_on', 'provisional'])
 def crate_a(k):
     rng = k.rng()
     at = k.atlas(px=512)

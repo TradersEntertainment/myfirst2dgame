@@ -2,7 +2,7 @@
 serialisation and the assets.json catalogue entry derived from it. Pure Python (stdlib).
 
 Sidecar fields (cozykit-sidecar/1), all positions and bounds in scene space S (metres):
-  format, assetId, set, category, tags, default_layer, sway, file, fileBytes, glb_sha1,
+  format, profile, assetId, set, category, tags, default_layer, sway, file, fileBytes, glb_sha1,
   bounds{min,max,space,units}, size, origin ('ground' | 'custom'), front ([0,0,-1]),
   triangles, budget, materials, textures[{name,mime,size,bytes}], sockets, preview,
   generator, source_hash, kit_version, [size_reason], [notes]
@@ -120,6 +120,7 @@ def make_sidecar(spec, glb_path, glb_bytes, analysis, preview_rel, generator_rel
     a = analysis
     sc = {
         'format': vocab.SIDECAR_FORMAT,
+        'profile': spec.profile,
         'assetId': spec.id,
         'set': spec.set,
         'category': spec.category,

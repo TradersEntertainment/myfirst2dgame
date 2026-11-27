@@ -1,4 +1,6 @@
-"""Shared colours for the cmn (common, every chapter) set.
+"""Shared colours for the cmn set. PROVISIONAL: the cmn assets here are storybook-style pipeline
+proofs (opaque, foliage, emissive + light socket); the art direction moved to a naturalistic,
+cinematic look on 2026-11-27 and they are not production content.
 
 cmn assets travel through every chapter's colour script, so they are tinted neutrals: warm
 woods, terracotta, cream, iron, brass, with no chapter accent baked in. Swatches are

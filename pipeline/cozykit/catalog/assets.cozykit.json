@@ -1,0 +1,9 @@
+{
+  "format": 1,
+  "assets": {
+    "cmn_crate_a": {"bounds": [[-0.4055, 0, -0.336], [0.4038, 0.5588, 0.3275]], "category": "prop_small", "layer": "play", "tris": 940, "materials": ["opaque"], "sway": "none", "preview": "previews/assets/cmn/cmn_crate_a.jpg"},
+    "cmn_flowerpot_a": {"bounds": [[-0.3131, 0, -0.1973], [0.2389, 0.6735, 0.219]], "category": "prop_small", "layer": "play", "tris": 488, "materials": ["opaque", "foliage"], "sway": "tuft", "preview": "previews/assets/cmn/cmn_flowerpot_a.jpg"},
+    "cmn_grass_tuft_a": {"bounds": [[-0.2294, -0.03, -0.1362], [0.1577, 0.3243, 0.1501]], "category": "tuft", "layer": "play", "tris": 40, "materials": ["foliage"], "sway": "tuft", "preview": "previews/assets/cmn/cmn_grass_tuft_a.jpg"},
+    "cmn_lantern_post_a": {"bounds": [[-0.2315, 0, -0.2338], [0.79, 2.8214, 0.2313]], "category": "prop_medium", "layer": "play", "tris": 920, "materials": ["opaque", "opaque_metal", "emit_lamp"], "sway": "none", "sockets": {"light": {"pos": [0.62, 2.06, -0.17], "color": "#ffc070", "cd": 20, "radius": 8}, "hang": {"pos": [0.62, 2.4, 0]}}, "preview": "previews/assets/cmn/cmn_lantern_post_a.jpg"}
+  }
+}

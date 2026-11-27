@@ -7,7 +7,8 @@
         ...
         return k.merge(parts)       # ONE mesh object, 1..3 slots
 
-Options: category (vocab.BUDGETS), layer (fore / play / close / mid / distant), sway (none / canopy /
+Options: profile ('storybook' default | 'cinematic' | any profiles/*.json), category (a key of the
+profile's budgets), layer (fore / play / close / mid / distant), sway (none / canopy /
 tuft / cloth), tags, budget (defaults to the category budget; may only be lower), origin
 ('ground' | 'custom'), size_reason (needed above 400 KB), notes. Sockets are declared inside the
 build function with k.socket(...) / k.light(...), in Blender space, next to the geometry they
@@ -22,14 +23,17 @@ import os
 import sys
 
 from . import paths, vocab
+from . import profile as profmod
 
 REGISTRY = {}           # id -> AssetSpec
 _LOADED = {}            # module path -> module
 
 
 class AssetSpec:
-    def __init__(self, id, fn, set, module_path, category, layer, sway, tags, budget, origin, size_reason, notes):
+    def __init__(self, id, fn, set, module_path, category, layer, sway, tags, budget, origin, size_reason, notes,
+                 profile=profmod.DEFAULT):
         self.id = id
+        self.profile = profile
         self.fn = fn
         self.set = set
         self.module_path = module_path
@@ -51,7 +55,7 @@ class RegistryError(Exception):
 
 
 def asset(id, category, layer='play', sway='none', tags=(), budget=None, origin='ground', size_reason=None,
-          notes=None):
+          notes=None, profile=profmod.DEFAULT):
     def deco(fn):
         mod_path = os.path.abspath(sys.modules[fn.__module__].__file__)
         set_name = os.path.basename(os.path.dirname(mod_path))
@@ -60,23 +64,24 @@ def asset(id, category, layer='play', sway='none', tags=(), budget=None, origin=
             errs.append('id %r is not [a-z0-9_]' % id)
         if not id.startswith(set_name + '_'):
             errs.append('id %r must start with the set prefix %r' % (id, set_name + '_'))
-        if category not in vocab.BUDGETS:
-            errs.append('category %r unknown (%s)' % (category, ', '.join(vocab.CATEGORIES)))
+        P = profmod.get(profile)
+        if category not in P.budgets:
+            errs.append('category %r unknown in profile %s (%s)' % (category, P.name, ', '.join(P.categories)))
         if layer not in vocab.LAYERS:
             errs.append('layer %r not in %s' % (layer, vocab.LAYERS))
         if sway not in vocab.SWAY:
             errs.append('sway %r not in %s' % (sway, vocab.SWAY))
         if origin not in ('ground', 'custom'):
             errs.append('origin %r must be ground or custom' % origin)
-        b = vocab.BUDGETS.get(category, 0) if budget is None else budget
-        if category in vocab.BUDGETS and b > vocab.BUDGETS[category]:
-            errs.append('budget %d above the %s budget %d' % (b, category, vocab.BUDGETS[category]))
+        b = P.budgets.get(category, 0) if budget is None else budget
+        if category in P.budgets and b > P.budgets[category]:
+            errs.append('budget %d above the %s budget %d' % (b, category, P.budgets[category]))
         if id in REGISTRY and REGISTRY[id].module_path != mod_path:
             errs.append('id %r registered twice (%s and %s)' % (id, REGISTRY[id].module_path, mod_path))
         if errs:
             raise RegistryError('; '.join(errs))
         REGISTRY[id] = AssetSpec(id, fn, set_name, mod_path, category, layer, sway, tags, b, origin, size_reason,
-                                 notes)
+                                 notes, profile)
         return fn
     return deco
 
@@ -118,7 +123,7 @@ def list_sets(src_root=None):
 
 
 # Kit files whose bytes are part of every asset's source hash (they shape the exported bytes).
-KIT_BUILD_SOURCES = ('__init__.py', 'vocab.py', 'paint.py', 'geo.py', 'foliage.py', 'materials.py', 'export.py',
+KIT_BUILD_SOURCES = ('__init__.py', 'vocab.py', 'profile.py', 'profiles/storybook.json', 'profiles/cinematic.json', 'paint.py', 'geo.py', 'foliage.py', 'materials.py', 'export.py',
                      'glb.py', 'sidecar.py', 'registry.py', 'build.py', 'paths.py')
 
 

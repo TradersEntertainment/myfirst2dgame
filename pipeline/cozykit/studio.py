@@ -196,7 +196,7 @@ def _scene(glb_path, sc, night):
     floor_col = (0.055, 0.06, 0.09) if night else (0.43, 0.41, 0.40)
     floor = geo.box('floor', (200, 200, 0.2), loc=(0, 0, -0.1), bevel=0)
     floor.data.materials.append(_flat_mat('floor', floor_col, 0.95, checker=None if night else 4.0))
-    mx = lo.x - 0.04 * frame - 0.2
+    mx = lo.x - 0.03 * frame - 0.36
     _mannequin(mx, centre.y, _flat_mat('mannequin', (0.30, 0.28, 0.36) if not night else (0.12, 0.12, 0.16), 0.8))
     # camera
     vfov = math.radians(22.0)

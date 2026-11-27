@@ -2,6 +2,8 @@
 and check that the validator flags each with the expected rule. Stdlib only.
 
     python -m cozykit.validate --selftest      ->  "selftest: N / N violations caught"
+It runs once per shipped profile (storybook, cinematic): mutations that depend on a limit (slot
+count, texture size, budget, file size, texture kinds) are generated from that profile's numbers.
 """
 import base64
 import copy
@@ -14,6 +16,7 @@ import tempfile
 import zlib
 
 from . import glb as glbmod
+from . import profile as profmod
 from . import vocab
 from .validate import check_file
 
@@ -81,8 +84,11 @@ def _card(z_front, size=0.4, y0=0.2, x0=0.0, facing=True):
 class Probe:
     """Parameters of the synthetic asset; every mutation changes some of them."""
 
-    def __init__(self):
+    def __init__(self, prof):
+        self.prof = prof
         self.asset_id = 'tst_probe'
+        self.extra_mats = 0
+        self.normal_map = False
         self.y_offset = 0.0
         self.card_facing = True
         self.extra_tris = 0
@@ -119,9 +125,17 @@ class Probe:
                  {'pos': cpos, 'nrm': cnrm, 'uv': cuv, 'idx': cidx, 'material': 1}]
         if self.color_attr:
             prims[0]['extra_attrs'] = {'COLOR_0': [1.0, 1.0, 1.0, 1.0] * (len(bpos) // 3)}
+        nxt = 2
         if self.emit_slot:
             epos, enrm, euv, eidx = _card(0.55, size=0.1, y0=0.7 + y, x0=0.3)
-            prims.append({'pos': epos, 'nrm': enrm, 'uv': euv, 'idx': eidx, 'material': 2})
+            prims.append({'pos': epos, 'nrm': enrm, 'uv': euv, 'idx': eidx, 'material': nxt})
+            nxt += 1
+        if self.extra_mat:
+            nxt += 1
+        for i in range(self.extra_mats):
+            epos, enrm, euv, eidx = _card(0.55, size=0.05, y0=0.2 + 0.06 * i + y, x0=-0.3)
+            prims.append({'pos': epos, 'nrm': enrm, 'uv': euv, 'idx': eidx, 'material': nxt})
+            nxt += 1
         return prims
 
     def materials(self):
@@ -147,11 +161,15 @@ class Probe:
             mats.append(em)
         if self.extra_mat:
             mats.append({'name': self.extra_mat, 'pbrMetallicRoughness': {'metallicFactor': 0}})
+        for i in range(self.extra_mats):
+            mats.append({'name': 'opaque_x%d' % i, 'pbrMetallicRoughness': {'metallicFactor': 0}})
+        if self.normal_map:
+            op['normalTexture'] = {'index': 0}
         return mats
 
     def images(self):
         op = ('probe_atlas', 'image/jpeg', TINY_JPEG)
-        if self.tex_px != 16:
+        if self.tex_px != 16:  # a PNG with the requested size (header is what the validator reads)
             op = ('probe_atlas', 'image/png', make_png(self.tex_px, self.tex_px, alpha=False))
         leaf = ('probe_leaf', 'image/png', make_png(16, 16, alpha=True))
         if self.foliage_jpeg:
@@ -172,12 +190,13 @@ def sidecar_for(data, probe, set_name='tst'):
     from .sidecar import analyse
     g = glbmod.read_glb(data)
     a = analyse(g)
-    return {'format': vocab.SIDECAR_FORMAT, 'assetId': probe.asset_id, 'set': set_name, 'category': probe.category,
+    return {'format': vocab.SIDECAR_FORMAT, 'profile': probe.prof.name, 'assetId': probe.asset_id, 'set': set_name,
+            'category': probe.category,
             'tags': ['selftest'], 'default_layer': 'play', 'sway': 'none', 'file': probe.asset_id + '.glb',
             'fileBytes': len(data),
             'bounds': {'min': [round(v, 4) for v in a['min']], 'max': [round(v, 4) for v in a['max']],
                        'space': 'S', 'units': 'm'},
-            'origin': 'ground', 'front': [0, 0, -1], 'triangles': a['triangles'], 'budget': vocab.BUDGETS[probe.category],
+            'origin': 'ground', 'front': [0, 0, -1], 'triangles': a['triangles'], 'budget': probe.prof.budgets[probe.category],
             'materials': a['materials'],
             'textures': [{'name': t['name'], 'mime': t['mime'], 'size': t['size'], 'bytes': t['bytes']} for t in a['textures']],
             'sockets': {'light': {'pos': [0.3, 0.75, -0.55], 'color': '#ffc070', 'cd': 20, 'radius': 8}},
@@ -350,7 +369,7 @@ MUTATIONS = [
     ('point primitive', 'V06', _edit(_points)),
     ('wrong material name', 'V08', _p(mat_names=['stone', 'foliage'])),
     ('duplicate material name', 'V08', _p(mat_names=['opaque', 'opaque'], foliage_mode='OPAQUE')),
-    ('fourth material', 'V08', _p(emit_slot='emit_lamp', extra_mat='opaque_extra')),
+    ('one material too many', 'V08', lambda p: _p(extra_mats=p.prof.max_slots - 1)(p)),
     ('primitive without material', 'V08', _edit(_no_material)),
     ('foliage not MASK', 'V09', _p(foliage_mode='OPAQUE')),
     ('foliage BLEND', 'V09', _p(foliage_mode='BLEND')),
@@ -358,7 +377,7 @@ MUTATIONS = [
     ('opaque double-sided', 'V09', _p(opaque_double=True)),
     ('emit slot without emission', 'V10', _p(emit_slot='emit_lamp', emit_without_emission=True)),
     ('emission on an opaque slot', 'V10', _p(emit_on_opaque=True)),
-    ('oversize texture 2048', 'V11', _p(tex_px=2048)),
+    ('oversize texture (2 x max)', 'V11', lambda p: _p(tex_px=2 * p.prof.tex_max_px)(p)),
     ('JPEG on foliage', 'V11', _p(foliage_jpeg=True)),
     ('external image uri', 'V11', _edit(_uri_image)),
     ('animation present', 'V05', _edit(_anim)),
@@ -377,14 +396,18 @@ MUTATIONS = [
     ('sidecar materials wrong', 'V13', _sc(_sc_mats)),
     ('sidecar fileBytes wrong', 'V13', _sc(_sc_bytes)),
     ('wrong bounds (5 mm)', 'V14', _sc(_sc_bounds)),
-    ('over category budget', 'V12', _p(category='tuft', extra_tris=200)),
+    ('over category budget', 'V12', lambda p: _p(category='tuft', extra_tris=p.prof.budgets['tuft'] + 10)(p)),
     ('over asset budget', 'V12', _sc(_sc_tiny_budget)),
     ('floating above ground', 'V15', _p(y_offset=0.3)),
     ('sunk below ground', 'V15', _p(y_offset=-0.4)),
     ('light socket without cd', 'V16', _sc(_sc_light)),
     ('socket far away', 'V16', _sc(_sc_socket_far)),
     ('bad socket name', 'V16', _sc(_sc_socket_name)),
-    ('too big without reason', 'V17', lambda p: (None, None, {'pad_bytes': 420 * 1024})),
+    ('too big without reason', 'V17', lambda p: (None, None, {'pad_bytes': p.prof.size_guide_bytes + 20 * 1024})),
+    ('over the hard size cap', 'V17', lambda p: (None, None, {'pad_bytes': p.prof.size_hard_bytes + 20 * 1024,
+                                                             'size_reason': 'selftest'})),
+    ('texture kind the profile forbids', 'V11', lambda p: _p(normal_map=True)(p), ('storybook',)),
+    ('unknown profile name', 'V19', _sc(lambda sc: sc.update(profile='glossy'))),
     ('front declared backwards', 'V18', _sc(_sc_front)),
     ('cards wound away from camera', 'V18', _p(card_facing=False)),
     ('unknown category', 'V19', _sc(_sc_category)),
@@ -394,8 +417,8 @@ MUTATIONS = [
 ]
 
 
-def _materialise(tmp, label, how):
-    p = Probe()
+def _materialise(tmp, label, how, prof):
+    p = Probe(prof)
     glb_edit, sc_edit, opts = how(p)
     data = p.build()
     if glb_edit is not None:
@@ -414,6 +437,8 @@ def _materialise(tmp, label, how):
         f.write(data)
     if not opts.get('no_sidecar'):
         sc = sidecar_for(data, p)
+        if opts.get('size_reason'):
+            sc['size_reason'] = opts['size_reason']
         if sc_edit is not None:
             sc_edit(sc)
         with open(os.path.join(d, file_id + '.asset.json'), 'w') as f:
@@ -421,31 +446,41 @@ def _materialise(tmp, label, how):
     return path
 
 
-def run_selftest(verbose=False, out=sys.stdout):
-    tmp = tempfile.mkdtemp(prefix='cozykit-selftest-')
-    try:
-        base = _materialise(tmp, 'base', lambda p: (None, None, {}))
-        rb = check_file(base)
-        base_ok = rb.ok and not rb.warnings
-        out.write('selftest: base asset %s (%d errors, %d warnings)\n'
-                  % ('clean' if base_ok else 'NOT CLEAN', len(rb.errors), len(rb.warnings)))
-        if not base_ok:
-            for c, m in rb.errors + rb.warnings:
-                out.write('   %s %s\n' % (c, m))
-        caught = 0
-        for label, code, how in MUTATIONS:
-            path = _materialise(tmp, label, how)
-            r = check_file(path)
-            hit = code in r.codes()
-            caught += hit
-            if verbose or not hit:
-                out.write('  %-34s expect %s  %s  %s\n' % (label, code, 'caught' if hit else 'MISSED',
-                                                           r.codes()))
-        n = len(MUTATIONS)
-        out.write('selftest: %d / %d violations caught\n' % (caught, n))
-        return 0 if (caught == n and base_ok) else 1
-    finally:
-        shutil.rmtree(tmp, ignore_errors=True)
+def run_selftest(verbose=False, out=sys.stdout, profiles=None):
+    total = caught_all = 0
+    clean = True
+    for pname in (profiles or profmod.names()):
+        prof = profmod.get(pname)
+        tmp = tempfile.mkdtemp(prefix='cozykit-selftest-')
+        try:
+            base = _materialise(tmp, 'base', lambda p: (None, None, {}), prof)
+            rb = check_file(base)
+            base_ok = rb.ok and not rb.warnings and rb.profile == pname
+            clean &= base_ok
+            out.write('selftest [%s]: base asset %s (%d errors, %d warnings)\n'
+                      % (pname, 'clean' if base_ok else 'NOT CLEAN', len(rb.errors), len(rb.warnings)))
+            if not base_ok:
+                for c, m in rb.errors + rb.warnings:
+                    out.write('   %s %s\n' % (c, m))
+            n = caught = 0
+            for entry in MUTATIONS:
+                label, code, how = entry[:3]
+                if len(entry) > 3 and pname not in entry[3]:
+                    continue
+                n += 1
+                path = _materialise(tmp, label, how, prof)
+                r = check_file(path)
+                hit = code in r.codes()
+                caught += hit
+                if verbose or not hit:
+                    out.write('  %-34s expect %s  %s  %s\n' % (label, code, 'caught' if hit else 'MISSED', r.codes()))
+            out.write('selftest [%s]: %d / %d violations caught\n' % (pname, caught, n))
+            total += n
+            caught_all += caught
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+    out.write('selftest: %d / %d violations caught\n' % (caught_all, total))
+    return 0 if (caught_all == total and clean) else 1
 
 
 if __name__ == '__main__':

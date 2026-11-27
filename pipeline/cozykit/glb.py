@@ -77,7 +77,11 @@ class Glb:
 
 
 def read_glb(path_or_bytes):
-    data = path_or_bytes if isinstance(path_or_bytes, (bytes, bytearray)) else open(path_or_bytes, 'rb').read()
+    if isinstance(path_or_bytes, (bytes, bytearray)):
+        data = path_or_bytes
+    else:
+        with open(path_or_bytes, 'rb') as f:
+            data = f.read()
     if len(data) < 20:
         raise GlbError('file too short for a GLB header')
     magic, version, length = struct.unpack_from('<III', data, 0)

@@ -1,0 +1,63 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "storybook",
+  "assetId": "cmn_grass_tuft_a",
+  "set": "cmn",
+  "category": "tuft",
+  "tags": [
+    "grass",
+    "meadow",
+    "provisional"
+  ],
+  "default_layer": "play",
+  "sway": "tuft",
+  "file": "cmn_grass_tuft_a.glb",
+  "fileBytes": 19788,
+  "glb_sha1": "3eda8859ab1c00a1ca433a5f2c59d240cf0c9d87",
+  "bounds": {
+    "min": [
+      -0.2294,
+      -0.03,
+      -0.1362
+    ],
+    "max": [
+      0.1577,
+      0.3243,
+      0.1501
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    0.3871,
+    0.3543,
+    0.2862
+  ],
+  "origin": "ground",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 40,
+  "budget": 120,
+  "materials": [
+    "foliage"
+  ],
+  "textures": [
+    {
+      "name": "cmn_grass_tuft_a_blades",
+      "mime": "image/png",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 16184
+    }
+  ],
+  "sockets": {},
+  "preview": "previews/assets/cmn/cmn_grass_tuft_a.jpg",
+  "generator": "pipeline/assets/cmn/tufts.py",
+  "source_hash": "ab81eca3f97615bb1716b4150f41bd8f3f596296",
+  "kit_version": "1.0"
+}

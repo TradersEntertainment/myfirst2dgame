@@ -1,5 +1,6 @@
-"""The asset contract in one place (pure Python, no bpy): material-slot vocabulary, categories
-and their triangle budgets, layers, sway modes, socket names, texture and size rules.
+"""The style-agnostic part of the asset contract (pure Python, no bpy): material-slot vocabulary,
+layers, sway modes, socket names, coordinate conventions, geometric tolerances. The numeric
+limits (budgets, slot count, texture sizes and kinds, file size) are in a profile (profile.py).
 
 Everything that checks or produces an asset (materials, export, sidecar, validate, catalog)
 reads these tables, so a rule changes in exactly one place. Sources: TECH_SPEC 6.1,
@@ -16,7 +17,6 @@ SIDECAR_FORMAT = 'cozykit-sidecar/1'
 # The word before the first underscore selects the runtime behaviour.
 SLOT_BEHAVIOURS = ('opaque', 'foliage', 'glass', 'water', 'glow', 'emit')
 SLOT_RE = re.compile(r'^((opaque|foliage|glass|water|glow)(_[a-z0-9]+)?|emit_[a-z0-9]+)$')
-MAX_SLOTS = 3
 
 
 def slot_behaviour(name):
@@ -29,23 +29,9 @@ def slot_ok(name):
 
 
 # ---------------------------------------------------------------------------------------------
-# categories and triangle budgets (TECH_SPEC 6.1; entries marked + are cozykit extensions)
+# categories: their triangle budgets, the slot count, texture and size limits live in a PROFILE
+# (cozykit/profile.py, profiles/*.json). Categories are the union over the shipped profiles.
 # ---------------------------------------------------------------------------------------------
-BUDGETS = {
-    'hero_prop': 15000,
-    'building': 20000,
-    'prop_medium': 4000,
-    'prop_small': 1200,
-    'tree': 7000,
-    'shrub': 3000,          # + bushes, hedges, vines, moss caps (card foliage smaller than a tree)
-    'tuft': 120,            # grass / flower tuft
-    'far_silhouette': 800,
-    'landform': 20000,      # + rocks, terrain pieces, fairy chimneys (landform specialist)
-    'calibration': 20000,   # + the verified calibration set (cal_*)
-    'placeholder': 2000,    # + tmp_*
-}
-CATEGORIES = tuple(BUDGETS)
-
 LAYERS = ('fore', 'play', 'close', 'mid', 'distant')   # DATA_FORMATS 3.2 / assets.schema.json
 SWAY = ('none', 'canopy', 'tuft', 'cloth')
 
@@ -59,11 +45,6 @@ ID_RE = re.compile(r'^[a-z0-9_]+$')
 # ---------------------------------------------------------------------------------------------
 # glTF rules
 # ---------------------------------------------------------------------------------------------
-ALLOWED_EXTENSIONS = ('KHR_materials_emissive_strength',)
-TEX_MAX_PX = 1024
-TEX_TYPICAL_PX = 512
-SIZE_GUIDE_BYTES = 400 * 1024          # above: warning, needs sidecar "size_reason"
-SIZE_HARD_BYTES = 2 * 1024 * 1024      # above: error, always
 BOUNDS_TOL_M = 0.001                   # sidecar bounds vs geometry
 GROUND_TOL_M = (-0.10, 0.002)          # allowed min y (S) for origin "ground"
 FOOTPRINT_SLAB_M = 0.10                # vertices within this height of the lowest point

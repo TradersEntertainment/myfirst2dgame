@@ -1,0 +1,65 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "storybook",
+  "assetId": "cmn_crate_a",
+  "set": "cmn",
+  "category": "prop_small",
+  "tags": [
+    "wood",
+    "crate",
+    "container",
+    "sit_on",
+    "provisional"
+  ],
+  "default_layer": "play",
+  "sway": "none",
+  "file": "cmn_crate_a.glb",
+  "fileBytes": 81284,
+  "glb_sha1": "5810c6bb7cdd1e37374fd1291fbf78286de68304",
+  "bounds": {
+    "min": [
+      -0.4055,
+      0,
+      -0.336
+    ],
+    "max": [
+      0.4038,
+      0.5588,
+      0.3275
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    0.8093,
+    0.5588,
+    0.6635
+  ],
+  "origin": "ground",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 940,
+  "budget": 1200,
+  "materials": [
+    "opaque"
+  ],
+  "textures": [
+    {
+      "name": "cmn_crate_a_atlas",
+      "mime": "image/jpeg",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 37262
+    }
+  ],
+  "sockets": {},
+  "preview": "previews/assets/cmn/cmn_crate_a.jpg",
+  "generator": "pipeline/assets/cmn/crate.py",
+  "source_hash": "3ab9f119a210532201f214dc18fde810ff493c64",
+  "kit_version": "1.0"
+}

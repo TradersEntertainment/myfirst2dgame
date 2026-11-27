@@ -1,0 +1,19 @@
+{
+  "name": "cinematic",
+  "about": "High-fidelity assets (naturalistic, weathered materials): normal and occlusion-roughness-metallic maps, base colour up to 2048 px, budgets about ten times storybook, up to four materials. Ingested generator models (Tripo) and new code-built assets use it.",
+  "max_slots": 4,
+  "budgets": {
+    "hero_prop": 150000, "building": 200000, "prop_medium": 40000, "prop_small": 12000, "tree": 70000, "shrub": 30000,
+    "tuft": 1200, "far_silhouette": 8000, "landform": 200000, "creature": 40000, "calibration": 20000, "placeholder": 2000
+  },
+  "tex_max_px": 2048,
+  "texture_kinds": {
+    "baseColorTexture": "allow", "emissiveTexture": "allow", "metallicRoughnessTexture": "allow",
+    "normalTexture": "allow", "occlusionTexture": "allow"
+  },
+  "opaque_base_formats": ["jpeg", "png"],
+  "data_formats": ["png", "jpeg"],
+  "size_guide_kb": 4096,
+  "size_hard_kb": 16384,
+  "allowed_extensions": ["KHR_materials_emissive_strength"]
+}
