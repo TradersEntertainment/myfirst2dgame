@@ -430,3 +430,40 @@ charmotion report has the numbers and the rest of the spring requests (capsules,
   calibration, sandbox, sandbox_hour PASS; `--soak 300 --seed 5 --recover` on all three: invariants
   held, recovery PASS; `--check-data` 35 files 0 errors; `--bench` (gcc20 -O2) median 75 us
   (sandbox_hour) / 96 us (sandbox) per update(1/60 s) + frame, p99 137 / 481 us on the shared machine.
+
+## 2026-11-27 · INTEGRATOR · M3's open items, the action marks, allocations, docs
+- **R10 / K3 as marked [action]** (`st_world.cpp` step_interactions, `st_world_hour.cpp`): the
+  Strike acts on press (kindle, meet) and never puts out; keyboard E keeps tap / hold-0.6 s; the
+  Cap tap pinches the hand flame when no lit flame is in focus (`World::cap_tap`), the Cap held
+  0.6 s puts out within 1.2 m (`World::fire_hold(bool by_cap)`). The dead const accessor
+  `World::fire_hold() const` and the unused `World::next_serial()` are gone (the serial formula is
+  documented at `kindle_flame`). `GameProbe::fire_focus_dist` added (st_sim's `put_out` walks to
+  ≤ 1.1 m and holds the Cap). Tests: `world_R10_action_marks_strike_never_puts_out_cap_does`.
+- **R3.1 as marked**: a hand flame's pool counts only while `body_->grounded()`; landing / leaving
+  marks the field dirty. Test: `world_R3_1_action_mark_hand_pool_only_while_grounded`.
+- **R6.2 as marked**: validator V11 warns about an hour-reading `open_if` on a segment Lale may
+  use. Test: `validate_R6_2_action_mark_no_hour_gate_on_lale_ways`.
+- **Inputs / UI** (`st_platform.h`, `st_ui.{h,cpp}`, `st_ui_menus.cpp`, `st_game.cpp`): Button
+  comments follow ACTION 2.2; `menu_confirm()` = Interact or Jump (pad A); a notebook page also
+  closes with Hands (pad B); `UiAction::Hands`, `UiAction::Cap` appended; glyphs: Interact = A / E,
+  Strike = X / J, Hands = B / E, Cap = LB / K, Journal keyboard = N. The kindle prompt shows the
+  Strike glyph, the put-out prompt the Cap glyph. The world prompt over a hands target is Hands.
+- **M3's departures:** PlayerBody virtual + unique_ptr, and GameImpl's Chapter/World unique_ptr
+  are accepted (CORE_ARCHITECTURE 6 amended with the reasons); the mode-word interning moved from
+  Game into `load_chapter_json` (the Chapter is immutable after load).
+- **Emitter bindings smooth** (R6.6): `World::emitter_binds`, reset with the others on restore.
+  `apply_bindings` settles a smoothed value exactly once within 1e-6 (no denormal tails).
+- **Allocations:** `Game` keeps its `UiInput` between frames (`reset_ui_input` keeps capacities;
+  notebook lines rebuilt in place; strings assigned, not constructed); `resolve_hour_field` no
+  longer builds a default `HourParams` on every call. `st_sim --bench` now also reports heap
+  allocations per frame (counting operator new in st_sim). Before: 18–24 per frame; after:
+  0.07 / 0.05 / 0.01 (sandbox_hour / sandbox / calibration).
+- **Data:** `loc/tr.json` `lens_evening` = "Yatsı"; the 14 slice frames regenerated (the kneel
+  starts on press; emitter smoothing).
+- **Makefile:** `sim-asan` target (`build/st_sim_asan`, not part of all/test).
+- **Build hygiene:** an object compiled while its header was being edited can carry a newer
+  timestamp than the header (found: a gcc17 `st_world.o` → segfault in the gcc17 run). I touched
+  st_world.h / st_game.h / st_platform.h / st_ui.h so every configuration rebuilds them, and ran the
+  final gate in a private BUILD directory.
+- **Open:** @SHELL everything in `docs/CORE_STATUS.md` §5–6. @M3b `docs/CORE_STATUS.md` §12
+  (including the walk/run modifier: `BodyIntent::walk = !hurry` inverts ACTION 2.2's Shift-walks).

@@ -1,0 +1,138 @@
+{
+ "id": "lale_r1_a",
+ "source": "pipeline/_explore/lale_round1/lale_r1_a/rigged_export.glb",
+ "rig": "pipeline/_explore/lale_round1/lale_r1_a/rigged_export.glb",
+ "height_m": 1.66,
+ "draft": false,
+ "timing_s": {
+  "atelier": 116.9
+ },
+ "log": [],
+ "title": "lale_r1_a — Vardiya sonu",
+ "idea": "The fused baseline: a night nurse of 2004 in her own plain clothes under a man's flea-market overcoat just below the knee; a lean, wiry body; the common face.",
+ "front": {
+  "method": "rig",
+  "vector": [
+   0.999921919913022,
+   -0.012496162509183175,
+   0.0
+  ],
+  "votes": {
+   "toes": [
+    1.0,
+    -0.025
+   ],
+   "shoulders (left x up)": [
+    1.0,
+    0.0
+   ]
+  },
+  "disagreement_deg": 1.4,
+  "confidence": "high",
+  "note": "the toes (foot -> ball bones) and the left-right axis of the shoulders agree within 1 deg",
+  "geometry_check": {
+   "deg_from_rig": 0.7,
+   "geometry_confidence": "high",
+   "note": "soles reach 12.6 cm beyond the ankles forward, -1.3 cm back; sole centroid 7.1 cm ahead of the ankles; lower body -2.5 cm forward of the upper; margin over the next direction 83 %; the angle refined by left-right mirror symmetry (345 -> 0 deg, mean mirror error 1.5 cm)"
+  },
+  "front_yaw_in_file_deg": -0.7
+ },
+ "triangles": 39338,
+ "joints": 80,
+ "landmarks": {
+  "head": {
+   "at": [
+    0.004,
+    -0.033,
+    1.571
+   ],
+   "from": "rig"
+  },
+  "crown": {
+   "at": [
+    0.004,
+    -0.033,
+    1.66
+   ],
+   "from": "rig"
+  },
+  "neck": {
+   "at": [
+    0.011,
+    -0.014,
+    1.397
+   ],
+   "from": "rig"
+  },
+  "chest": {
+   "at": [
+    0.011,
+    -0.014,
+    1.203
+   ],
+   "from": "rig"
+  },
+  "hand_r": {
+   "at": [
+    -0.575,
+    -0.018,
+    0.949
+   ],
+   "from": "rig"
+  },
+  "hand_l": {
+   "at": [
+    0.574,
+    0.001,
+    0.943
+   ],
+   "from": "rig"
+  },
+  "pelvis": {
+   "at": [
+    0.011,
+    -0.02,
+    0.898
+   ],
+   "from": "rig"
+  },
+  "feet": {
+   "at": [
+    0.007,
+    0.041,
+    0.126
+   ],
+   "from": "rig"
+  },
+  "height": {
+   "at": [
+    0.0,
+    0.0,
+    1.66
+   ],
+   "from": "measured"
+  }
+ },
+ "portrait": {
+  "yaw": 30,
+  "file": "portrait.jpg",
+  "light": "one warm point light (#FFB46B) at chest height, 0.36 m in front and 0.34 m to her left, plus a faint cool rim"
+ },
+ "faces": [
+  {
+   "yaw": 0,
+   "label": "ön",
+   "file": "face_000.jpg"
+  },
+  {
+   "yaw": 40,
+   "label": "üç çeyrek",
+   "file": "face_040.jpg"
+  },
+  {
+   "yaw": 90,
+   "label": "profil",
+   "file": "face_090.jpg"
+  }
+ ]
+}
