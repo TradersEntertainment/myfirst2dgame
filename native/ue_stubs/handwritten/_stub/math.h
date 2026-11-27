@@ -1,6 +1,6 @@
 // _stub/math.h - core math types (handwritten; members limited to the facts entries FVector,
 // FVector2D, FRotator, FQuat, FTransform, FLinearColor, FColor, FVector4, FBoxSphereBounds and
-// FMath in docs/ue_api_facts.json). UE5 large-world types are double; FLinearColor is float.
+// FMath in docs/ue_api_facts.json; the Round 7 additions are marked). UE5 large-world types are double; FLinearColor is float.
 // FVector2f / FVector3f are not in the facts and are therefore not declared at all.
 #pragma once
 
@@ -18,8 +18,11 @@ struct FVector
 	double Z;
 
 	FVector(double InX, double InY, double InZ);
+	explicit FVector(double InF);   // Round 7 (KNOWN): uniform, e.g. FVector(double(Scale))
 	static const FVector ZeroVector;
 	static const FVector OneVector;
+	static const FVector YAxisVector;   // Round 7 (KNOWN)
+	static const FVector ZAxisVector;   // Round 7 (KNOWN)
 	FRotator Rotation() const;
 	FVector GetSafeNormal(double Tolerance = stub_def<double>()) const;
 	FString ToString() const;
@@ -60,7 +63,9 @@ struct FQuat
 	double W;
 
 	FQuat(double InX, double InY, double InZ, double InW);
+	FQuat(FVector Axis, double AngleRad);   // Round 7 (KNOWN): axis-angle, radians
 	static const FQuat Identity;
+	FQuat operator*(const FQuat& Q) const;  // Round 7 (KNOWN)
 	void Normalize(double Tolerance = stub_def<double>());
 	FRotator Rotator() const;
 };
@@ -73,6 +78,7 @@ public:
 	static const FTransform Identity;
 	FVector GetLocation() const;
 	FQuat GetRotation() const;
+	void SetRotation(const FQuat& NewRotation);   // Round 7 (KNOWN)
 
 protected:
 	// Facts: "Private-ish in C++: use GetRotation()/SetRotation()" (protected in the engine).

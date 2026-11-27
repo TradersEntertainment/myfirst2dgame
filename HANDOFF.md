@@ -174,6 +174,81 @@ cozykit leads writing the same files with different briefs for ten minutes (one 
 other kept building them). To redirect a workflow, stop it (`TaskStop`) and start the remaining stages again
 with new briefs. Agents started with the Agent tool can be messaged safely.
 
+## 2d. The night of 2026-11-27 — the owner's later words, and where everything stands (READ THIS)
+
+**The owner's later instructions, in order (all binding; originals are Turkish):**
+1. *"Let me play a demo at the first possible moment."*
+2. *"Never, ever a moment without detail and without art; art in front, details for those who look; and a
+   story that gives goosebumps — not in the sense of horror."*
+3. *"Jumping, bouncing, hitting — these can have combos, rumble; you can research mechanics on the internet;
+   focus on it being fun."*
+4. *"Hair and such, the tortoise — they should move beautifully."*
+5. **The "İki Ruh" premise** (the owner's own idea): morning play and evening play are different games that
+   join; in the town everyone's morning soul and evening soul are coming apart and ours tries to save them.
+6. *"Have you prepared the visual of our main character? I want you to go to extreme lengths over it."*
+7. Standing: *"you have access to everything, run as many Opus agents as you need, do not ask me for
+   permission; make a very innovative game."* (So §4's old "one workflow at a time, ask first" no longer
+   holds; keep the owner informed, do not ask.)
+
+**The director's documents that answer them (read after `DIRECTION_V2.md`):**
+- `docs/design/DIRECTOR_NOTES.md` — signed decisions and the order of work (binding).
+- `docs/design/PREMISE_V3.md` — "İki Ruh" developed: morning souls and *karaltılar*, the four faces of the
+  day, the reunion at a **seam** where a morning pool and an evening pool touch, nothing is killed, the hour
+  on the pole is the tactics. **Director's default, pending the owner's word: all of version 1 happens in
+  Saatli (one town, twelve households).** The world-journey story written earlier the same evening
+  (`GAME_BIBLE.md`, `CHARACTERS.md`, `docs/chapters/*`) is the same man and the same notebook, but its frame
+  is superseded; the re-plot is task "İki Ruh integration" and has NOT been done.
+- `docs/design/ACTION.md` (+ `docs/design/action/`: five research digests, six contest entries) — the action
+  layer ("the evening's language": platformer movement, the lamplighter's pole, combos, haptics). Written by
+  workflow `sunturn-fun-layer` (script in `tools/workflows/`); **check whether its last stages finished**:
+  the owner's summary `docs/design/action/OZET_AKSIYON_TR.md` and the brief `docs/handoff/briefs/feel_lab.md`
+  are its final outputs. Until the director has read and signed ACTION.md it is a proposal.
+- `docs/design/character/` — Lale's design: `LALE.md` (who she is in body, clothes, silhouette, what moves,
+  morning and evening, the pole, ten poses), `lale_round1.json` (eight variants as exact generator prompts,
+  pole and bag prompts), `ROUND1_PROTOCOL.md` and `LALE_TR.md` once the workflow `sunturn-lale-design-1`
+  has finished its critique and revision. Name fix: the grandfather is **Sabri Efendi** (never "Usta").
+
+**What was running when this was written, and where each leaves its work:**
+| Work | Where the result lands | Then |
+|---|---|---|
+| Lale design workflow (designer → 3 critics → revision) | `docs/design/character/` | send the eight prompts to the PC helper (Tripo, HD, + rig `unreal` each); boards with `pipeline/character`; blind-viewer check; two finalists; round 2 |
+| Character studio (Agent) — brief `docs/handoff/briefs/character_studio.md` | `pipeline/character/`, `previews/character/<id>/board.jpg` | the instrument for judging every character model |
+| KF1 look frame (Agent) — brief `docs/handoff/briefs/kf1_look_frame.md` | `previews/kf1/` (passes, `KF1_A.jpg`, `KF1_B.jpg`), `pipeline/previz/kf1/`, `docs/handoff/briefs/kf1_pc_round.md` | blind "is this a children's game?" check; PC round for the engine frame; show the owner |
+| Maquette replay (Agent) — brief `docs/handoff/briefs/demo1_replay.md` | `Shell/Demo/st_demo_replay.*`, `native/demo/`, `Content/Sunturn/Data/probe_demo_replay.txt`, `docs/handoff/briefs/demo1_pc_round8.md` | run the gates yourself; send round 8 to the PC helper |
+| Linux gate catch-up after PC round 7 (Agent) | `docs/ue_api_facts.json`, `native/ue_stubs/`, `docs/handoff/reports/gate7__catch-up-round7.md` | `bash native/mock_compile.sh` must print "all passed" |
+| Core M4: UI, notebook, localisation, save (Agent) | `Core/st_ui*`, `st_loc*`, `st_save*`, `st_text*`, `native/tests/test_{ui,loc,save,text}.cpp` | verify with `make -C native JOBS=2 test`; save its report under `docs/handoff/reports/` |
+| Hour-light readability look-dev, OLD look (Agent) | `pipeline/_explore/hour_light/`, `/tmp/sunturn-hourlight*` | blind picture tests; fold into `MECHANIC.md` §4 |
+If a session dies, nothing of these can be resumed by id: read what is on disk, and re-brief from the brief
+files (they are complete and tested).
+
+**State of the engineering (verified by the director unless marked):**
+- Core: architect delta + `st_hourlight` done; **M1** (catalogue, chapter loader, rules, bindings, puzzles,
+  validator V1–V18, `native/build/st_validate_data`, `pipeline/validate_data.py`) verified — report
+  `docs/handoff/reports/core2__m1-data-rules.md`; **M2** (sky, mood, rig, anim) done; **M4** running;
+  **M3 (world simulation) is blocked on ACTION.md**: its brief `docs/handoff/briefs/core2/core_M3-world-sim.md`
+  still assumes rail movement and must be rewritten for platformer physics before use. Then the integrator,
+  three reviews and the fix round (briefs in `docs/handoff/briefs/core2/`).
+- Real engine (owner's PC, UE 5.8.4, MSVC 14.44, RTX 3090), rounds 1–7 in
+  `docs/handoff/pc_runs/2026-11-27/REPORT.md`:
+  round 6 — the **light maquette** ("Saat Bahçesi", a chalk-white test rig of the mechanic; never call it a
+  demo of the game) builds with 0 errors, 19 captures, started with `Sunturn\Oyna.bat`; **nobody has played
+  it yet** (hence the replay work); Esc did not quit;
+  round 7 — **characters**: a skinned FBX imports through Interchange (SkeletalMesh + Skeleton +
+  PhysicsAsset, 80 bones with mannequin names); a skinned meshopt GLB imports nothing; **bones driven by code
+  through `UPoseableMeshComponent` work** (80 joints, 7–8 µs per frame, the skin follows, no editor-made
+  asset); engine clips retargeted from Epic's mannequin collapse the body (a rig-scale problem, not fixed).
+- **Decision (director): characters are posed by the core.** Lale's motion is authored as key poses and
+  timing in our own data and sampled by the core; hair, scarf, coat tails, bag are the core's spring chains on
+  extra bones we add in Blender. Epic's mannequin clips are not used: nothing of Epic's, and nothing derived
+  from it, enters the repository.
+- Tripo: three test sets (`pipeline/_explore/tripo_test{,2,3}/`, evaluation in
+  `docs/handoff/reports/tripo__evaluation.md`). Use the HD family; good for adult character bases (rig spec
+  `unreal`), doors, fountains, lanterns, pots; not for trees, fur, foliage, or objects whose exact details
+  carry gameplay. Credits are spent only by the PC helper and only under the owner's own approval typed in
+  that session (given twice: "…up to 4,500 credits…", then "you have credit approval, everything is allowed").
+- The PC helper session (`session_01KvFQytNkJcHtABVGxQo5dK`, Auto mode) was idle and connected, with its
+  context nearly full; it re-reads briefs from files, so always send it a file path, never a long message.
+
 ## 3. State of the work
 
 ### Finished and verified here
@@ -232,8 +307,10 @@ core.
 - `mus_cmn_menu` is 76 s instead of ~90 s; prologue and finale themes share colour, not melody.
 
 ## 4. What to do next, in order
-The owner's quota is limited. **Run one workflow at a time, and tell the owner roughly how
-big each step is before starting it.** The workflow scripts are saved in `tools/workflows/` —
+**The list below is the plan of the first two sessions and is partly overtaken: read §2d first (the
+order of work is in `docs/design/DIRECTOR_NOTES.md` §2).** The owner has since given full autonomy
+("run as many Opus agents as you need, do not ask me"); keep them informed in short Turkish notes.
+The workflow scripts are saved in `tools/workflows/` —
 they cannot be resumed by run id in a new session, but their prompts are the tested briefs:
 reuse them stage by stage. (`sunturn-shell-verify-fix-*.js` is the step-1 script that ran in the
 second session: 10 Opus agents, 75 minutes, about 2.5 M sub-agent tokens.)

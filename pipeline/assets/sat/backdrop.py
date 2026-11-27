@@ -512,8 +512,8 @@ def cypress(k):
     at = k.atlas('sprays', px=1024, masked=True)
     for r in range(2):
         for c in range(2):
-            at.add_array('s%d%d' % (r, c), (c / 2, r / 2, (c + 1) / 2, (r + 1) / 2), _flora.spray, 'sprayv1',
-                         seed=950 + r * 2 + c)
+            at.add_array('s%d%d' % (r, c), (c / 2, r / 2, (c + 1) / 2, (r + 1) / 2), _flora.spray, 'sprayv2',
+                         seed=950 + r * 2 + c, cols=('#3E4A40', '#4A5648', '#34403A'))
     k.material('foliage', at, rough=0.8)
     lobes = []
     for i in range(14):
@@ -533,7 +533,7 @@ def fig_branch(k):
     at = k.atlas('leaves', px=1024, masked=True)
     for c in range(4):
         at.add_array('f%d' % c, (c / 4, 0, (c + 1) / 4, 1), _flora.leaves, 'figv1', seed=970 + c, n=4, shape='fig',
-                     length=(0.45, 0.6), width=0.95, cols=('#2C3228', '#343A2E', '#262B22'), spread=1.4)
+                     length=(0.45, 0.6), width=0.95, cols=('#3A4234', '#444C3C', '#30362C'), spread=1.4)
     k.material('foliage', at, rough=0.7)
     rng = k.rng('fig')
     cards = []
@@ -594,4 +594,181 @@ def condolence_chairs(k):
             else:
                 uv_project(o, at, 'wood', origin=(c * 0.11, 0, 0))
         parts += ch
+    return k.merge(parts)
+
+
+# ---------------------------------------------------------------------------------------------
+# depth: a plane tree in the foreground, an unlit wire lamp over the street, the town behind
+# ---------------------------------------------------------------------------------------------
+
+def _plane_bark(m, salt=0):
+    """Plane-tree bark: grey-olive outer bark shed in jigsaw patches showing cream and olive under it."""
+    s = surface
+    ids, f1, f2 = s.cells(m, 0.12, aspect=1.0, salt=salt, rows=False)
+    r = s.per_cell(ids, m.seed + salt)
+    pal = np.array([s.hexc(c) for c in ('#8C8A7C', '#A8A390', '#7A7D68', '#BDB6A0', '#6E6E60')])
+    m.col = pal[(r * len(pal)).astype(int) % len(pal)][ids]
+    edge = 1 - s.smooth(f2 - f1, 0.0, 0.01)
+    s.mark(m, edge, '#4E4E44', 0.6, hgt=-0.002)
+    m.hgt += s.smooth(f2 - f1, 0, 0.03) * 0.003
+    s.mark(m, s.smooth(m.noise(0.1, 3, salt=salt + 2), 0.4, 0.8), '#5E6150', 0.4)
+    m.rough[:] = 0.85
+
+
+@asset('sat_plane_fore', category='tree', layer='fore', sway='canopy', tags=['tree', 'plane', 'framer', 'kf1'],
+       profile='cinematic', notes='foreground framer at the right: an old plane trunk leaning in, one low branch reaching left.')
+def plane_fore(k):
+    at = surface.MapAtlas(k.id + '_bark', px=1024)
+    m = at.region('bark', (0, 0, 1, 1), 0, 0, 2.2, 2.2, seed=1101)
+    _plane_bark(m)
+    f = at.files()
+    la = k.atlas('leaves', px=1024, masked=True)
+    for c in range(4):
+        la.add_array('l%d' % c, (c / 4, 0, (c + 1) / 4, 1), _flora.leaves, 'planev1', seed=1110 + c, n=5, shape='fig',
+                     length=(0.35, 0.5), width=1.0, cols=('#4A5240', '#556048', '#3E4636', '#6A6A4E'), spread=1.6)
+    k.material('opaque', f['base'], normal=f['normal'], orm=f['orm'])
+    k.material('foliage', la, rough=0.75)
+    parts = []
+    trunk_pts = [(0.0, 0.0, -0.1), (-0.05, 0.02, 1.5), (-0.18, 0.0, 3.2), (-0.42, -0.05, 4.8), (-0.75, -0.1, 6.5),
+                 (-1.0, -0.12, 8.5)]
+    trunk = geo.tube('trunk', trunk_pts, [0.36, 0.3, 0.27, 0.24, 0.2, 0.16], sides=14, cap_start=True)
+    uv_project(trunk, at, 'bark')
+    parts.append(trunk)
+    # a root flare and a low branch reaching left over the street
+    for a in range(5):
+        ang = a * 2 * math.pi / 5 + 0.3
+        root = geo.tube('root', [(0, 0, 0.25), (0.35 * math.cos(ang), 0.35 * math.sin(ang), 0.02),
+                                 (0.55 * math.cos(ang), 0.55 * math.sin(ang), -0.04)], [0.12, 0.08, 0.04], sides=8)
+        uv_project(root, at, 'bark')
+        parts.append(root)
+    br = [(-0.3, 0.0, 4.2), (-1.4, -0.2, 4.9), (-2.8, -0.3, 5.2), (-4.2, -0.2, 5.1), (-5.4, -0.1, 4.8)]
+    branch = geo.tube('branch', br, [0.13, 0.1, 0.07, 0.05, 0.03], sides=10)
+    uv_project(branch, at, 'bark')
+    parts.append(branch)
+    rng = k.rng('plane')
+    cards = []
+    for i in range(90):
+        t = rng.random()
+        j = min(int(t * 4), 3)
+        a, b = br[j], br[j + 1]
+        f_ = t * 4 - j
+        p = [a[q] + (b[q] - a[q]) * f_ for q in range(3)]
+        cards.append(dict(pos=(p[0] + rng.gauss(0, 0.3), p[1] + rng.gauss(0, 0.4), p[2] - 0.3 + rng.gauss(0, 0.25)),
+                          w=rng.uniform(0.3, 0.45), h=rng.uniform(0.3, 0.45), yaw=rng.uniform(-0.9, 0.9),
+                          lean=rng.uniform(-0.5, 0.5), bend=0.1, region=la.uv('l%d' % rng.randrange(4), inset=0.01), segs=2))
+    for i in range(70):
+        p = trunk_pts[-1]
+        cards.append(dict(pos=(p[0] + rng.gauss(0, 0.8), p[1] + rng.gauss(0, 0.5), p[2] - 1.0 + rng.gauss(0, 0.8)),
+                          w=rng.uniform(0.3, 0.45), h=rng.uniform(0.3, 0.45), yaw=rng.uniform(-0.9, 0.9),
+                          lean=rng.uniform(-0.5, 0.5), bend=0.1, region=la.uv('l%d' % rng.randrange(4), inset=0.01), segs=2))
+    parts.append(tuft_cards('plane_leaves', cards))
+    return k.merge(parts, sink=0.05)
+
+
+@asset('sat_wire_lamp', category='prop_medium', layer='fore', origin='custom', tags=['wire', 'lamp', 'electric', 'framer', 'kf1'],
+       profile='cinematic', notes='origin = the lamp (unlit); the wire spans 15 m across the street near the lens.')
+def wire_lamp(k):
+    at = surface.MapAtlas(k.id + '_atlas', px=256)
+    e = at.region('enamel', (0, 0.5, 1, 1), 0, 0, 0.5, 0.25, seed=1201)
+    e.col[:] = surface.hexc('#3E4A44')
+    e.col *= (0.85 + 0.15 * e.noise(0.03, 3, salt=1))[..., None]
+    e.rough[:] = 0.4
+    i = at.region('wire', (0, 0, 1, 0.5), 0, 0, 0.5, 0.25, seed=1202)
+    i.col[:] = surface.hexc('#26241F')
+    i.rough[:] = 0.6
+    f = at.files()
+    k.material('opaque', f['base'], normal=f['normal'], orm=f['orm'])
+    parts = []
+    pts = []
+    for t in np.linspace(0, 1, 33):
+        x = -8.0 + 15.0 * t
+        sag = 0.55 * (1 - (2 * t - 1) ** 2)
+        pts.append((x, 0.0, 0.62 - sag + 0.3 * t))
+    w = geo.tube('wire', pts, [0.008] * len(pts), sides=5)
+    uv_project(w, at, 'wire')
+    parts.append(w)
+    drop = geo.tube('drop', [(0, 0, 0.1), (0, 0, 0.13)], [0.006, 0.006], sides=5)
+    uv_project(drop, at, 'wire')
+    shade = geo.lathe('shade', [(0.02, 0.1), (0.04, 0.095), (0.15, 0.03), (0.16, 0.0), (0.15, 0.002), (0.035, 0.085)],
+                      segs=18, region=at.rect('enamel'), close_top=False, close_bottom=False)
+    bulb = geo.sphere('bulb', 0.03, loc=(0, 0, 0.02), segs=10, rings=6)
+    uv_project(bulb, at, 'wire')
+    parts += [drop, shade, bulb]
+    return k.merge(parts)
+
+
+@asset('sat_town_layers', category='far_silhouette', layer='distant', origin='custom', tags=['town', 'far', 'kf1'],
+       profile='cinematic', notes='origin = scene (105, 0, 0); three layers of the town stepping up the hill behind '
+       '(z 26 / 60 / 150), a minaret, chimneys, a few early windows.')
+def town_layers(k):
+    at = surface.MapAtlas(k.id + '_atlas', px=512)
+    w = at.region('wall', (0, 0.5, 0.5, 1), 0, 0, 4, 4, seed=1301)
+    w.col = surface.lerp(surface.hexc('#B9B3A6'), surface.hexc('#A39B8C'), surface.smooth(w.noise(0.6, 3, salt=1), -0.5, 0.5))
+    w.rough[:] = 0.9
+    r = at.region('roof', (0.5, 0.5, 1, 1), 0, 0, 4, 4, seed=1302)
+    r.col = surface.lerp(surface.hexc('#6E584C'), surface.hexc('#5E4E44'), surface.smooth(r.noise(0.5, 3, salt=1), -0.5, 0.5))
+    r.rough[:] = 0.9
+    d = at.region('dark', (0, 0, 0.5, 0.5), 0, 0, 4, 4, seed=1303)
+    d.col[:] = surface.hexc('#2A2C30')
+    g = at.region('glow', (0.5, 0, 1, 0.5), 0, 0, 4, 4, seed=1304)
+    g.col[:] = surface.hexc('#F2D2A6')
+    f = at.files()
+    k.material('opaque', f['base'], normal=f['normal'], orm=f['orm'])
+    k.material('emit_window', f['base'], emit=4.0)
+    rng = k.rng('town')
+    parts = []
+    layers = [(26.0, 3.0, 0.11, -16, 22, 9), (60.0, 9.0, 0.12, -30, 40, 12), (150.0, 22.0, 0.1, -60, 90, 16)]
+    for li, (z, base, rise, x0, x1, n) in enumerate(layers):
+        x = x0
+        while x < x1:
+            wdt = rng.uniform(4, 8) * (1 + li * 0.4)
+            hgt = rng.uniform(4, 7) * (1 + li * 0.2)
+            yb = base + max(0.0, x - x0) * rise
+            body = slab('house', x, x + wdt, z, z + 6, yb - 6, yb + hgt)
+            uv_project(body, at, 'wall')
+            roof = geo.obj_from_pydata('roof', [(x - 0.3, z - 0.4, yb + hgt), (x + wdt + 0.3, z - 0.4, yb + hgt),
+                                               (x + wdt + 0.3, z + 3, yb + hgt + 1.6), (x - 0.3, z + 3, yb + hgt + 1.6)],
+                                       [(0, 1, 2, 3)], smooth=False)
+            uv_project(roof, at, 'roof')
+            parts += [body, roof]
+            for _ in range(2):
+                wx = x + rng.uniform(0.8, wdt - 1.2)
+                wz = yb + rng.uniform(1.0, hgt - 1.5)
+                lit = rng.random() < (0.08 if li < 2 else 0.05)
+                win = slab('win', wx, wx + 0.8, z - 0.05, z, wz, wz + 1.0, slot='emit_window' if lit else 'opaque')
+                uv_project(win, at, 'glow' if lit else 'dark')
+                parts.append(win)
+            if rng.random() < 0.4:
+                ch = slab('chimney', x + wdt * 0.7, x + wdt * 0.7 + 0.6, z + 1.0, z + 1.6, yb + hgt, yb + hgt + 2.2)
+                uv_project(ch, at, 'wall')
+                parts.append(ch)
+            x += wdt + rng.uniform(-0.5, 1.5)
+    # a slender minaret on the second layer (left of the tower as seen from the street)
+    mx, mz, mb = -13.0, 62.0, 9.0
+    shaft = geo.cyl('minaret', 1.1, 0.9, 26.0, loc=(mx, mz, mb + 13.0), segs=12)
+    bal = geo.cyl('serefe', 1.5, 1.5, 0.5, loc=(mx, mz, mb + 21.0), segs=12)
+    cone = geo.cyl('cone', 0.95, 0.02, 5.0, loc=(mx, mz, mb + 28.5), segs=12)
+    for o in (shaft, bal, cone):
+        uv_project(o, at, 'wall' if o.name != 'cone' else 'roof')
+        parts.append(o)
+    return k.merge(parts)
+
+
+@asset('sat_drain', category='prop_small', layer='play', tags=['iron', 'drain', 'kf1'], profile='cinematic',
+       notes='a cast-iron grate in the gutter, its bars worn bright on top.')
+def drain(k):
+    at = surface.MapAtlas(k.id + '_atlas', px=256)
+    m = at.region('iron', (0, 0, 1, 1), 0, 0, 0.4, 0.4, seed=1401)
+    surface.metal(m, 'iron', tarnish=0.6, polish=surface.smooth(m.noise(0.05, 3, salt=1), 0.2, 0.6) * 0.5)
+    surface.rust(m, surface.smooth(m.noise(0.02, 3, salt=2), 0.3, 0.8) * 0.7)
+    f = at.files()
+    k.material('opaque', f['base'], normal=f['normal'], orm=f['orm'])
+    parts = [slab('frame', -0.2, 0.2, -0.15, 0.15, -0.02, 0.0, bevel=0.004)]
+    hole = slab('hole', -0.17, 0.17, -0.12, 0.12, -0.08, -0.021)
+    parts.append(hole)
+    for i in range(7):
+        x = -0.15 + i * 0.05
+        parts.append(slab('bar', x - 0.008, x + 0.008, -0.12, 0.12, -0.03, 0.004, bevel=0.002))
+    for p in parts:
+        uv_project(p, at, 'iron')
     return k.merge(parts)

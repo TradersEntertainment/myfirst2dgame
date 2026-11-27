@@ -59,6 +59,10 @@ private:
 	uint8 Value;
 };
 
+// INDEX_NONE (facts entry CoreMiscDefines, KNOWN; Misc/CoreMiscDefines.h in the engine, reached through
+// CoreMinimal.h). Same shape as the engine's: an unnamed enum.
+enum { INDEX_NONE = -1 };
+
 // UObject class handle (opaque).
 class UClass;
 class UScriptStruct;

@@ -91,7 +91,7 @@ binding for every design made from now on:
 The writer, the art director, three adversarial reviewers and an editor rewrote `GAME_BIBLE.md`,
 `CHARACTERS.md`, `design/NOTEBOOK.md`, `chapters/*.md` (journey frame), `ART_DIRECTION.md`,
 `design/LOOK_FRAME_BRIEF.md` and `design/OZET_TR.md`. The director's answers to the editor's open questions:
-- **Calendar: yes.** Grandfather (Sabri Usta) born 1922, at sea 1946–52, dies in October 2004; Lale is 31; the
+- **Calendar: yes.** Grandfather (Sabri Efendi — never "Usta": `GAME_BIBLE.md` says why) born 1922, at sea 1946–52, dies in October 2004; Lale is 31; the
   town has electricity and the lantern is his ritual, which makes it stranger and better. The year is still
   never shown on screen.
 - **The look is judged by Frame B** ("the two clocks": the tower's 5:17 above, the shop clock's 6:47 under the
@@ -104,3 +104,25 @@ The writer, the art director, three adversarial reviewers and an editor rewrote 
 - **One town or the journey** is the owner's decision (see §6 and `PREMISE_V3.md`). Until then the journey
   chapters stand as written and nothing more is built on them; what this pass made — the man, the notebook's
   voice, the second tea glass, the northern secret, the art direction, KF1 — survives either way.
+
+## 8. Characters move by the core (decided after PC round 7, 2026-11-27 night)
+Evidence: `docs/handoff/pc_runs/2026-11-27/REPORT.md`, "Round 7". In the real engine a skinned figure from the
+outside generator (FBX, 80 joints with the engine mannequin's names) was posed **entirely by code** through a
+poseable mesh component: all 80 parent-relative transforms written every frame, 7–8 µs, the skin follows, no
+asset made in the editor. Engine clips retargeted from the engine's own mannequin did not work that night, and
+they would not be ours anyway.
+- **The core computes every joint of every person and animal** (`st_rig`, `st_anim`), the shell only skins.
+  One posing path serves play, cut scenes and the Blender previz; no Animation Blueprint enters the shell.
+- **Motion is authored by us as key poses and timing** (data in the core's formats, built and LOOKED AT in
+  Blender as pose sheets and motion strips from the game camera) and in-betweened by the core with the curves
+  the feel work decides. Few poses, strong silhouettes, exact timing: that is what makes a 2.5D body read at
+  18 % of the frame, and it keeps her motion hers. No motion-capture look, no engine sample clips.
+- **Secondary motion is the core's spring chains on real bones we add in Blender** (hair, scarf, coat skirt,
+  bag, the astrolabe on its chain, Lokum's lantern and bell): identical in previz and engine, stable at any
+  frame rate, each chain with its own frequency (`docs/design/character/LALE.md` §5 is the first full list).
+- **Nothing of the engine vendor's content, and nothing derived from it, is committed** — unchanged.
+- Consequences: the `character` profile of the kit must accept skins and extra bones and export FBX for the
+  engine (a skinned compressed GLB imports nothing there); the setup's import runner must learn skinned
+  meshes; `st_anim` grows from the stick puppet to the 80 + n joint humanoid (pose sets, blend, foot
+  planting, springs); the shell's experiment `SunturnSkelTest` becomes the real character component.
+

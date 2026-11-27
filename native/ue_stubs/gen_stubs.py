@@ -57,6 +57,7 @@ CORE_WRAPPERS = {
     "Math/UnrealMathUtility.h": ("_stub/math.h", ["FMath"]),
     "Templates/SharedPointer.h": ("_stub/sharedptr.h", ["TSharedPtr", "TSharedRef", "MakeShared"]),
     "Misc/Char.h": ("_stub/char.h", ["FChar"]),
+    "Misc/CoreMiscDefines.h": ("_stub/base.h", ["CoreMiscDefines"]),   # INDEX_NONE (Round 7)
 }
 
 # CoreMinimal.h pulls in the core containers, strings, math and shared pointers (as the engine's
@@ -66,7 +67,7 @@ COREMINIMAL_INCLUDES = [
     "Containers/Set.h", "Templates/Tuple.h", "UObject/NameTypes.h", "Internationalization/Text.h",
     "Math/Vector.h", "Math/Vector2D.h", "Math/Rotator.h", "Math/Quat.h",
     "Math/TransformNonVectorized.h", "Math/Color.h", "Math/Vector4.h", "Math/BoxSphereBounds.h",
-    "Math/UnrealMathUtility.h", "Templates/SharedPointer.h", "Misc/Char.h",
+    "Math/UnrealMathUtility.h", "Templates/SharedPointer.h", "Misc/Char.h", "Misc/CoreMiscDefines.h",
 ]
 
 # Handwritten headers at real engine paths (copied verbatim) and the facts entries they implement.
@@ -90,6 +91,7 @@ HEADERS = {
     "HAL/FileManager.h": dict(classes=["ECopyResult", "EFileRead", "EFileWrite", "IFileManager"],
                               fwd=["class FCopyProgress"]),
     "HAL/PlatformFileManager.h": dict(classes=["IPlatformFile"]),
+    "HAL/PlatformTime.h": dict(classes=["FPlatformTime"]),   # Round 7 (FPlatformTime::Seconds, KNOWN)
     "Misc/CommandLine.h": dict(classes=["FCommandLine"]),
     "Misc/Parse.h": dict(classes=["FParse"]),
     "Misc/DateTime.h": dict(classes=["FDateTime"]),
@@ -218,8 +220,24 @@ HEADERS = {
     "Sound/SoundBase.h": dict(classes=["USoundBase"], includes=["UObject/Object.h"]),
     "Sound/SoundWave.h": dict(classes=["USoundWave"], includes=["Sound/SoundBase.h"]),
     "Engine/StaticMesh.h": dict(classes=["FStaticMaterial", "UStaticMesh"], includes=["UObject/Object.h", "UObject/ObjectPtr.h"],
-                                fwd=["class UMaterialInterface", "struct FBox"],
-                                pre="class UStreamableRenderAsset : public UObject\n{\n\tSTUB_ENGINE_UCLASS(UStreamableRenderAsset, UObject)\n};\n"),
+                                fwd=["class UMaterialInterface", "struct FBox"], pre="STREAMABLE_RENDER_ASSET"),
+    # ---- Engine: skinned meshes and animation (PC Round 7, REPORT.md "API facts (UE 5.8.4) for the Linux gate") ----
+    # Stricter than the engine where the report is silent: SkinnedAsset.h / SkeletalMesh.h do not provide
+    # FReferenceSkeleton (include ReferenceSkeleton.h), the component headers do not provide the assets.
+    # Animation/AnimationAsset.h only forward-declares USkeleton, exactly like the real 5.8.4 header: the first
+    # Round 7 build failed with C2027 "use of undefined type 'USkeleton'" without Animation/Skeleton.h.
+    "ReferenceSkeleton.h": dict(classes=["FReferenceSkeleton"]),
+    "Engine/SkinnedAsset.h": dict(classes=["USkinnedAsset"], includes=["UObject/Object.h"],
+                                  fwd=["struct FReferenceSkeleton"], pre="STREAMABLE_RENDER_ASSET"),
+    "Engine/SkeletalMesh.h": dict(classes=["USkeletalMesh"], includes=["Engine/SkinnedAsset.h"]),
+    "Animation/Skeleton.h": dict(classes=["USkeleton"], includes=["UObject/Object.h"]),
+    "Animation/AnimationAsset.h": dict(classes=["UAnimationAsset"], includes=["UObject/Object.h"], fwd=["class USkeleton"]),
+    "Components/SkinnedMeshComponent.h": dict(classes=["EBoneSpaces", "USkinnedMeshComponent"],
+                                              includes=["Components/MeshComponent.h"], fwd=["class USkinnedAsset"]),
+    "Components/PoseableMeshComponent.h": dict(classes=["UPoseableMeshComponent"],
+                                               includes=["Components/SkinnedMeshComponent.h"]),
+    "Components/SkeletalMeshComponent.h": dict(classes=["USkeletalMeshComponent"],
+                                               includes=["Components/SkinnedMeshComponent.h"], fwd=["class UAnimationAsset"]),
     "Materials/MaterialParameters.h": dict(classes=["FMaterialParameterInfo"],
                                            pre="enum EMaterialParameterAssociation : int32;\n"),
     "Materials/MaterialInterface.h": dict(classes=["UMaterialInterface"], includes=["UObject/Object.h", "Engine/EngineTypes.h"],
@@ -243,6 +261,10 @@ PRE_SNIPPETS = {
     "BLUEPRINT_FUNCTION_LIBRARY": ("#ifndef STUB_BLUEPRINT_FUNCTION_LIBRARY\n#define STUB_BLUEPRINT_FUNCTION_LIBRARY\n"
                                    "class UBlueprintFunctionLibrary : public UObject\n{\n"
                                    "\tSTUB_ENGINE_UCLASS(UBlueprintFunctionLibrary, UObject)\n};\n#endif\n"),
+    # Base of UStaticMesh and USkinnedAsset (not in the facts; declares no member). Guarded: both headers define it.
+    "STREAMABLE_RENDER_ASSET": ("#ifndef STUB_STREAMABLE_RENDER_ASSET\n#define STUB_STREAMABLE_RENDER_ASSET\n"
+                                "class UStreamableRenderAsset : public UObject\n{\n"
+                                "\tSTUB_ENGINE_UCLASS(UStreamableRenderAsset, UObject)\n};\n#endif\n"),
 }
 
 # Facts base -> stub base where the facts name an intermediate class the stubs model differently.
@@ -284,6 +306,7 @@ ENUMS = {
     "EFileWrite": ("plain", "int32"),
     "EFontLoadingPolicy": ("class", "uint8"),
     "EFontCacheType": ("class", "uint8"),   # Engine/Font.h:17-25 (5.8.4); uint8 KNOWN
+    "EBoneSpaces": ("namespace", "int32"),  # SkinnedMeshComponent.h:135-147 (5.8.4): enum Type : int, no LocalSpace
     # nested in other entries
     "EAttachmentRule": ("class", "uint8"),
     "FFileHelper::EEncodingOptions": ("class", "uint8"),

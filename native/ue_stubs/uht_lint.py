@@ -17,6 +17,10 @@ Checks (ERROR = the real toolchain or our policy rejects it; WARN = review it):
   uproject           Sunturn.uproject is valid JSON and lists the module.
   build-modules      Build.cs dependency modules cover the module of every engine header included
                      (include -> module map from docs/ue_api_facts.json).
+  result-include     a shell file that dereferences (->) the result of an engine getter whose header only
+                     forward-declares the returned type includes that type's header too (facts members with
+                     "result_include"; Round 7 lesson: UAnimationAsset::GetSkeleton() -> USkeleton needs
+                     Animation/Skeleton.h, the real build failed with C2027 without it).
   ini                the ini files parse and every key is in the facts ini table (a value that differs from
                      the table is a WARN, except for keys marked "engine_serialised": written by the editor).
   ascii              every file under Shell/ is pure ASCII.
@@ -333,6 +337,30 @@ class Lint:
                 if not incs or incs[0][1] != '"Shell/%s.h"' % base:
                     self.err("own-header-first", self.rel(p), 'first #include must be "Shell/%s.h"' % base)
 
+    def check_result_includes(self):
+        """Getter results whose type the getter's header only forward-declares (facts "result_include")."""
+        rules = []
+        for c in self.facts["classes"]:
+            if c.get("side") != "cpp":
+                continue
+            for m in c["members"]:
+                inc = m.get("result_include")
+                if inc and m.get("confidence") != "UNSURE":
+                    typ = re.match(r"^(?:virtual\s+|static\s+)?(?:const\s+)?(\w+)", m["cpp"]).group(1)
+                    rules.append((c["name"], m["name"], typ, inc))
+        for p in self.files(".h") + self.files(".cpp"):
+            text = self.strip_comments(self.read(p).decode("utf-8", "replace"))
+            included = {inc[1:-1] for _i, inc in self.includes_of(p)}
+            for cname, mname, typ, inc in rules:
+                if inc in included:
+                    continue
+                for mm in re.finditer(r"\b%s\s*\([^()]*\)\s*->" % re.escape(mname), text):
+                    line = text.count("\n", 0, mm.start()) + 1
+                    self.err("result-include", "%s:%d" % (self.rel(p), line),
+                             "%s::%s() returns %s*, which its header only forward-declares: #include \"%s\" to use it "
+                             "(C2027 'use of undefined type' in the real build)" % (cname, mname, typ, inc))
+                    break
+
     def check_self_contained(self):
         if not self.compile_headers:
             return
@@ -564,6 +592,7 @@ class Lint:
         self.check_ascii()
         self.check_headers()
         self.check_cpp_and_modules()
+        self.check_result_includes()
         self.check_self_contained()
         self.check_uproject()
         self.check_ini()
