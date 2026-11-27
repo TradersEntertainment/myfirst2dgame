@@ -1,0 +1,64 @@
+// _stub/base.h - mock-compile support: basic integer types, TCHAR, TEXT and helpers.
+// Handwritten (not derivable from docs/ue_api_facts.json). Not an Unreal header: shell code
+// must never include anything under _stub/ directly (the uht lint rejects it).
+//
+// Text modes (selected by mock_compile.sh):
+//   default (wide mode): TCHAR is char16_t, TEXT("x") is u"x"  -> narrow/wide mix-ups fail.
+//   STUB_FORMAT_MODE:    TCHAR is char,     TEXT("x") is "x"   -> printf format checking.
+#pragma once
+
+#include <cstddef>
+#include <type_traits>
+#include <utility>
+#include <initializer_list>
+
+using int8 = signed char;
+using uint8 = unsigned char;
+using int16 = short;
+using uint16 = unsigned short;
+using int32 = int;
+using uint32 = unsigned int;
+using int64 = long long;            // as on Windows (LLP64): %lld, never %ld
+using uint64 = unsigned long long;
+using ANSICHAR = char;
+using UTF8CHAR = char;
+
+#ifdef STUB_FORMAT_MODE
+using TCHAR = char;
+#define TEXT(x) x
+#else
+using TCHAR = char16_t;
+#define STUB_WIDEN2(x) u##x
+#define TEXT(x) STUB_WIDEN2(x)
+#endif
+
+// Default arguments of engine functions are replaced by stub_def<T>() so that the stubs do not
+// have to declare every engine constant a default value mentions. Declared only (syntax-only).
+template <class T> T stub_def() noexcept;
+
+namespace stub_detail
+{
+	// Arguments allowed through a C variadic log / Printf call (wide mode check).
+	template <class T>
+	inline constexpr bool is_vararg_ok_v =
+		std::is_arithmetic_v<std::decay_t<T>> || std::is_pointer_v<std::decay_t<T>> ||
+		std::is_enum_v<std::decay_t<T>> || std::is_null_pointer_v<std::decay_t<T>>;
+}
+
+// TEnumAsByte (Containers/EnumAsByte.h, pulled in by CoreMinimal / every engine header that
+// declares a TEnumAsByte member). Only the enum constructor / conversion are modelled.
+template <class TEnum>
+class TEnumAsByte
+{
+public:
+	TEnumAsByte() : Value(0) {}
+	TEnumAsByte(TEnum InValue) : Value(static_cast<uint8>(InValue)) {}
+	operator TEnum() const { return static_cast<TEnum>(Value); }
+
+private:
+	uint8 Value;
+};
+
+// UObject class handle (opaque).
+class UClass;
+class UScriptStruct;
