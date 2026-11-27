@@ -93,6 +93,16 @@ The biggest open risk is readability by day; the first thing to build is the **r
   facts files, the stub generator and the fake `unreal` module are taught the same facts. Run that catch-up
   after each round (one agent), with the helper's REPORT.md as evidence.
 - Hardware ray tracing is pinned off (one start-up GPU hang with it on).
+- **PC rounds 4 and 5 (same evening), both 0 errors / 0 warnings** (REPORT.md "Round 4", "Round 5"; pictures in
+  `auto4/`, `auto5/`): the dial's phase names are Turkish; `-SunturnProbeFile=<name>` loads another probe file
+  (`probe_gallery.json` exists); **MSVC accepted M2's rewritten core files without a complaint**; the first 14
+  assets from `pipeline/cozykit` imported with 0 errors - masked two-sided foliage with its alpha and custom
+  normals intact, `opaque_metal` and `emit_lamp` slots present, `KHR_materials_emissive_strength` arriving as
+  the scalar `EmissiveStrength`, scales and orientation right. Learned: **statics have no emissive control**
+  (the shell scales `emit_*` only for dynamic props, so a lamp placed as a static burns all day); Interchange
+  makes one texture asset per material use of an image; the probe has **no camera switch** (no close-ups
+  unattended); the probe's built-in figure and lantern stand at x = -3 and x = 6. The Linux gate is green
+  after round 5 (mock compile, 70 setup tests).
 - **Round 3 is caught up on the Linux side** (report: `docs/handoff/reports/gate3__catch-up-round3.md`): facts,
   stubs and the fake `unreal` module know the run-time font recipe and the instanced-mesh material flags; the
   gate is green again. Two changes made here are **waiting for a real build (PC round 4)**: the dial's phase

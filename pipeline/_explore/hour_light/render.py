@@ -38,6 +38,7 @@ BASE = {
         little_sun_inner=12.0, little_sun_outer=16.0, little_sun_day=False,
         quiet_light_tint=True,
         rim=0.0, rim_power=3.0, fill_cd=0.0, figure=False,
+        mist=0.0, mist_h=0.9, sun_dir={}, little_sun_soft=0.15,
         mote_ring_frac=0.7, mote_float_h=1.6,
         mote_scale_jitter=(0.6, 1.4),
     ),
@@ -134,6 +135,46 @@ def ground_disc(g, center, reach, color, strength):
     ob = sbk.obj_from_pydata('hour_disc', [tuple(v) for v in verts], fl, uvs, additive_disc_mat('hg.disc', color, strength))
     ob.visible_shadow = False; ob.visible_diffuse = False; ob.visible_glossy = False
     return BL.link_dyn(g, ob)
+
+
+def mist_texture():
+    import numpy as np
+    import texgen as tg
+    p = os.path.join(sbk.TEX_DIR, 'hg_mist.png')
+    if not os.path.exists(p):
+        rng = np.random.default_rng(41)
+        h, w = 128, 512
+        n = tg.value_noise(h, w, 6, rng, 4)
+        t = np.linspace(-1, 1, h, dtype=np.float32)[:, None]
+        xs = np.linspace(-1, 1, w, dtype=np.float32)[None, :]
+        a = np.clip(1 - np.abs(t) ** 1.5, 0, 1) ** 1.4 * np.clip(1 - xs ** 2, 0, 1) ** 1.6 * (0.5 + 0.7 * n)
+        tg.save(np.concatenate([np.ones((h, w, 3), np.float32), np.clip(a, 0, 1)[..., None]], -1), 'hg_mist.png')
+    return sbk.load_image(p)
+
+
+def mist_cards(g, ground_c, reach, color, strength, hgt):
+    """Band-coloured ground mist in the pool: additive cards, soft on every edge (adds light only)."""
+    img = mist_texture()
+    m = bpy.data.materials.new('hg.poolmist')
+    nt = m.node_tree
+    for n in list(nt.nodes):
+        nt.nodes.remove(n)
+    out = nt.nodes.new('ShaderNodeOutputMaterial')
+    ti = nt.nodes.new('ShaderNodeTexImage'); ti.image = img
+    mul = nt.nodes.new('ShaderNodeMath'); mul.operation = 'MULTIPLY'; mul.inputs[1].default_value = strength
+    nt.links.new(ti.outputs['Alpha'], mul.inputs[0])
+    em = nt.nodes.new('ShaderNodeEmission'); em.inputs['Color'].default_value = (*color, 1)
+    nt.links.new(mul.outputs[0], em.inputs['Strength'])
+    tr = nt.nodes.new('ShaderNodeBsdfTransparent')
+    add = nt.nodes.new('ShaderNodeAddShader')
+    nt.links.new(tr.outputs[0], add.inputs[0]); nt.links.new(em.outputs[0], add.inputs[1])
+    nt.links.new(add.outputs[0], out.inputs[0])
+    for k, (dy, w, zc, hh) in enumerate([(-0.9, 1.7, 0.35, 0.7), (0.2, 2.0, 0.45, 0.9), (1.3, 1.6, 0.6, 1.0)]):
+        c = Vector((ground_c.x + (k - 1) * 0.25, ground_c.y + dy, BL.gh(ground_c.x, ground_c.y + dy) + zc * hgt / 0.9))
+        ob = sbk.emissive_card(f'poolmist{k}', tuple(c), (reach * w, hh * hgt / 0.9), color, 1.0, image=img)
+        ob.data.materials.clear(); ob.data.materials.append(m)
+        ob.visible_diffuse = False; ob.visible_glossy = False; ob.visible_shadow = False
+        BL.link_dyn(g, ob)
 
 
 def rim_copy(mat, color, strength, power):
@@ -326,19 +367,21 @@ def apply_frame(g, name, layers, cfg, extra=None):
             bname = HG.BANDS[band][0]
             ls_ok = P['little_sun_on'] and bname in SUN_DIR and (not day or P['little_sun_day'])
             if ls_ok and s['settled']:
-                d = Vector(SUN_DIR[bname]).normalized()
+                d = Vector(P['sun_dir'].get(bname, SUN_DIR[bname])).normalized()
                 pos = ground_c + d * P['little_sun_dist']
                 ld = bpy.data.lights.new('little_sun', 'SPOT')
                 ld.energy = P['little_sun_cd'] * BL.CD
                 ld.color = tuple(0.5 + 0.5 * c for c in tint)
                 ld.spot_size = math.radians(2 * P['little_sun_outer'])
                 ld.spot_blend = (P['little_sun_outer'] - P['little_sun_inner']) / P['little_sun_outer']
-                ld.shadow_soft_size = 0.15
+                ld.shadow_soft_size = P['little_sun_soft']
                 ob = bpy.data.objects.new('little_sun', ld)
                 ob.location = pos
                 ob.rotation_euler = (ground_c - pos).to_track_quat('-Z', 'Y').to_euler()
                 bpy.context.scene.collection.objects.link(ob)
                 BL.link_dyn(g, ob)
+            if P.get('mist', 0) > 0 and s['settled']:
+                mist_cards(g, ground_c, reach, tint, P['mist'], P['mist_h'])
         # look-dev: band-coloured rim on the objects that live by this pool's hour
         if P.get('rim', 0) > 0:
             for oid, o in st['objects'].items():
