@@ -625,7 +625,7 @@ def plane_fore(k):
     la = k.atlas('leaves', px=1024, masked=True)
     for c in range(4):
         la.add_array('l%d' % c, (c / 4, 0, (c + 1) / 4, 1), _flora.leaves, 'planev1', seed=1110 + c, n=5, shape='fig',
-                     length=(0.35, 0.5), width=1.0, cols=('#4A5240', '#556048', '#3E4636', '#6A6A4E'), spread=1.6)
+                     length=(0.35, 0.5), width=1.0, cols=('#6A7458', '#748060', '#5E6650', '#7E7E60'), spread=1.6)
     k.material('opaque', f['base'], normal=f['normal'], orm=f['orm'])
     k.material('foliage', la, rough=0.75)
     parts = []
@@ -703,7 +703,7 @@ def wire_lamp(k):
 def town_layers(k):
     at = surface.MapAtlas(k.id + '_atlas', px=512)
     w = at.region('wall', (0, 0.5, 0.5, 1), 0, 0, 4, 4, seed=1301)
-    w.col = surface.lerp(surface.hexc('#B9B3A6'), surface.hexc('#A39B8C'), surface.smooth(w.noise(0.6, 3, salt=1), -0.5, 0.5))
+    w.col = surface.lerp(surface.hexc('#9C968A'), surface.hexc('#8A8478'), surface.smooth(w.noise(0.6, 3, salt=1), -0.5, 0.5))
     w.rough[:] = 0.9
     r = at.region('roof', (0.5, 0.5, 1, 1), 0, 0, 4, 4, seed=1302)
     r.col = surface.lerp(surface.hexc('#6E584C'), surface.hexc('#5E4E44'), surface.smooth(r.noise(0.5, 3, salt=1), -0.5, 0.5))

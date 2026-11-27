@@ -577,8 +577,8 @@
     0.0,
     0.3
    ],
-   "yaw": -115,
-   "state": "pose lale_kf1; yaw -115 (brief ~-130) so the lantern rakes her cheek and scarf",
+   "yaw": -100,
+   "state": "pose lale_kf1; yaw -100 (brief ~-130): near profile, so the lantern lights her cheek, hands and scarf for the camera",
    "block": [
     [
      105.3,
@@ -819,7 +819,10 @@
     -7.0
    ],
    "yaw": -10,
-   "state": "foreground framer, right"
+   "state": "foreground framer, right",
+   "cameras": [
+    "A"
+   ]
   },
   {
    "name": "wire_lamp",
@@ -866,6 +869,20 @@
    "yaw": 0,
    "scale": 1.06,
    "state": "code dial plate (numerals, crazing) inside the generated bezel"
+  },
+  {
+   "name": "plane_fore_b",
+   "asset": "sat_plane_fore",
+   "pos": [
+    93.6,
+    0.0,
+    -9.5
+   ],
+   "yaw": 170,
+   "cameras": [
+    "B"
+   ],
+   "state": "foreground framer at the left edge of the poster"
   }
  ],
  "lights": [
@@ -926,8 +943,8 @@
    "cd": 6.0,
    "radius": 1.8,
    "source_radius": 0.01,
-   "shadow": false,
-   "note": "flame of cmn_lokum_lantern on the shell (brief: root + 0.45; the set-3 shell is lower)"
+   "shadow": true,
+   "note": "flame of cmn_lokum_lantern on the shell. Shadowed here (brief: no shadow) so the lantern base shields the shell 7 cm below the flame"
   },
   {
    "name": "bakery_bulb",
@@ -1068,7 +1085,7 @@
  },
  "grade": {
   "exposure": 0.38,
-  "fog_scale": 0.3,
+  "fog_scale": 1.0,
   "white_balance_k": 5600,
   "contrast": 1.08,
   "saturation": 0.92,
@@ -1089,7 +1106,7 @@
   "chromatic_aberration": 0,
   "lens_dirt": 0,
   "fog_gain": 1.0,
-  "fog_note": "fog_scale converts Unreal FogDensity 0.02 to a per-metre extinction for the previz (tuned so the house at 35 m keeps its contrast; the engine applies its own)"
+  "fog_note": "fog in Unreal units: density and height falloff are per 10 m (Unreal scales both by 1/1000 per cm)"
  },
  "far": {
   "about": "previz-only far layer (the engine has its own): the black ridge of the hills low on the right (east), the sea on the left (west), the lower town in sea mist below the street on the left",

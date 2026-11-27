@@ -79,8 +79,9 @@ def display_radiance(hexc, exposure):
 def fog(rgb, pos, sky, cam, F, G):
     """Exponential height fog (Unreal form): density(y) = d * exp(-k * y); optical depth along the
     view ray from 'start' metres; inscattered colour = 'inscattering' scaled to nits."""
-    d0 = F['density'] * G.get('fog_scale', 1.0)
-    k = F['height_falloff']
+    # Unreal's units: FogDensity and FogHeightFalloff are per 1000 cm internally -> per metre x 0.1
+    d0 = F['density'] * 0.1 * G.get('fog_scale', 1.0)
+    k = F['height_falloff'] * 0.1
     cam = np.asarray(cam, np.float64)
     p = np.where(sky[..., None], cam + (pos - cam) / np.maximum(np.linalg.norm(pos - cam, axis=-1, keepdims=True), 1e-6) * 600.0, pos)
     v = p - cam
