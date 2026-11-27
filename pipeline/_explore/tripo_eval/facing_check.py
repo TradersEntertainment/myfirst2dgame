@@ -6,7 +6,7 @@ import bpy
 from PIL import Image, ImageDraw
 import tcommon as T
 out = sys.argv[-1]
-pairs = [('tortoise', 'text'), ('tortoise', 'lowpoly'), ('tortoise', 'image'), ('rooster', 'text'), ('rooster', 'lowpoly'),
+pairs = [tuple(a.split(':')) for a in sys.argv[1:-1]] or [('tortoise', 'text'), ('tortoise', 'lowpoly'), ('tortoise', 'image'), ('rooster', 'text'), ('rooster', 'lowpoly'),
          ('cat_loaf', 'text'), ('cat_loaf', 'lowpoly'), ('donkey', 'text'), ('donkey', 'lowpoly'), ('chimney_house', 'text'), ('chimney_house', 'lowpoly')]
 C = 200
 sheet = Image.new('RGB', (C * len(pairs), C * 2), (40, 40, 40)); d = ImageDraw.Draw(sheet)

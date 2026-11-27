@@ -1,9 +1,53 @@
 {
  "_about": "Per asset: true size (axis 'height' = total height, 'length' = longest horizontal side, 'shoulder' = height of the back at the withers) and the yaw in degrees about +Z that turns each decoded file's face toward -Y (read off orient.jpg). Tripo files do not share one facing.",
- "tortoise":      {"axis": "length",   "metres": 0.38, "yaw": {"text": -90, "lowpoly": 180, "image": -135}},
- "rooster":       {"axis": "height",   "metres": 0.45, "yaw": {"text": 0, "lowpoly": 180}},
- "cat_loaf":      {"axis": "length",   "metres": 0.45, "yaw": {"text": -90, "lowpoly": -90}},
- "donkey":        {"axis": "shoulder", "metres": 1.10, "yaw": {"text": -90, "lowpoly": -90}},
- "chimney_house": {"axis": "height",   "metres": 9.0,  "yaw": {"text": -90, "lowpoly": -90}},
- "fountain":      {"axis": "height",   "metres": 2.0,  "yaw": {"default": -90}}
+ "tortoise": {
+  "axis": "length",
+  "metres": 0.38,
+  "yaw": {
+   "text": -90,
+   "lowpoly": 180,
+   "image": -135
+  }
+ },
+ "rooster": {
+  "axis": "height",
+  "metres": 0.45,
+  "yaw": {
+   "text": 0,
+   "lowpoly": 180
+  }
+ },
+ "cat_loaf": {
+  "axis": "length",
+  "metres": 0.45,
+  "yaw": {
+   "text": -90,
+   "lowpoly": -90
+  }
+ },
+ "donkey": {
+  "axis": "shoulder",
+  "metres": 1.1,
+  "yaw": {
+   "text": -90,
+   "lowpoly": -90
+  }
+ },
+ "chimney_house": {
+  "axis": "height",
+  "metres": 9.0,
+  "yaw": {
+   "text": -90,
+   "lowpoly": -90,
+   "image": -90
+  }
+ },
+ "fountain": {
+  "axis": "height",
+  "metres": 2.0,
+  "yaw": {
+   "text": -90,
+   "lowpoly": -90
+  }
+ }
 }
