@@ -25,6 +25,7 @@
 #include "Shell/SunturnPlayerController.h"
 #include "Shell/SunturnProbeSky.h"
 #include "Shell/SunturnScenery.h"
+#include "Shell/SunturnSkelTest.h"
 #include "Shell/SunturnSkyRig.h"
 
 namespace
@@ -159,6 +160,13 @@ void ASunturnDirector::BeginPlay()
 		AssetLibrary->LoadManifest(DataDir);
 		Probe.Load(DataDir, ProbeFile, Diagnostics);
 		Probe.RegisterPlaceholders(*AssetLibrary.Get());
+	}
+
+	// EXPERIMENT: -SunturnSkelTest=pose|anim spawns a skinned test figure (see SunturnSkelTest.h).
+	FString SkelMode;
+	if (FParse::Value(FCommandLine::Get(), TEXT("SunturnSkelTest="), SkelMode))
+	{
+		SkelTest = SunturnSkelTest::Spawn(this, SceneRoot.Get(), SkelMode, Diagnostics);
 	}
 
 	// The sky rig reads the manifest (optional enhancement materials), so it comes after it.
@@ -319,6 +327,10 @@ void ASunturnDirector::Tick(float DeltaSeconds)
 		SunturnProbeSky::Evaluate(12.0f, Frame.Sky, Lamp, Daylight);
 	}
 	SkyRig->Apply(Frame.Sky);
+	if (SkelTest != nullptr)
+	{
+		SunturnSkelTest::Update(SkelTest.Get(), ElapsedSeconds, Diagnostics);   // EXPERIMENT
+	}
 	CameraRig->Apply(Frame.Camera, Controller);
 
 	// 5. UI

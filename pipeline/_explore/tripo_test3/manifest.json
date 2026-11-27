@@ -1,0 +1,1485 @@
+{
+ "about": "Tripo test set 3 (the look frame assets, 2026-11-27). One entry per call. Credits: the Tripo MCP reports no cost or balance; see REPORT.md.",
+ "generation_calls": 14,
+ "files": [
+  {
+   "asset": "chr_lale",
+   "variant": "model",
+   "file": "chr_lale/model.glb",
+   "previews": [
+    "model_preview.webp"
+   ],
+   "tool": "tripo_text_to_model",
+   "params": {
+    "idempotency_key": "st3-chr_lale-1",
+    "family": "hd",
+    "model_version": "v3.1-20260211",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "standard",
+    "delight": true,
+    "quad": false,
+    "face_limit": 54000,
+    "prompt_text": "A woman of about thirty, life-size, 1.66 m, naturalistic adult proportions, A-pose with arms 40 degrees down and open hands; a long charcoal-brown undyed wool coat to below the knee, an unbleached linen shirt collar, a deep madder-red wool scarf, dark trousers, worn leather ankle boots; dark hair tied low at the nape with a few loose strands; calm neutral face, mouth closed; plain, well-made, worn travelling clothes, muted colours, matte fabric; seen from the front, one figure, no base",
+    "negative_prompt": "cartoon, toy, cute, chibi, stylized, figurine, miniature, clay, plasticine, plastic, glossy, shiny, saturated colours, neon, fantasy, magical glow, big head, big eyes, smiling face, rounded bevels, thick outlines, pristine, brand new, symmetrical perfection, base, pedestal, ground plane, text, logo"
+   },
+   "task_id": "01a21e51-026f-7606-b4ad-789da9fc020f",
+   "model_id": "01a21e52-182b-731c-9322-518da3cc4ffa",
+   "status": "success",
+   "credits": "not reported by the MCP (see REPORT.md)",
+   "seconds_server": 71.1,
+   "task_created": "2026-11-27T18:42:35.264Z",
+   "task_finished": "2026-11-27T18:43:46.346Z",
+   "glb_url": "https://tripo-data.rg1.data.tripo3d.com/creation/algo/mdl/<account>/01a21e51-026f-7606-b4ad-789da9fc020f/tripo_pbr_model_01a21e51-026f-7606-b4ad-789da9fc020f_meshopt.glb (signed; query string removed)",
+   "preview_url": "https://tripo-data-public.rg1.data.tripo3d.com/creation/algo/mdl/<account>/01a21e51-026f-7606-b4ad-789da9fc020f/studio_mesh.webp (signed; query string removed)",
+   "url_expires": "2026-11-28T18:44:20Z",
+   "stats": {
+    "file": "model.glb",
+    "file_bytes": 3309976,
+    "gltf_version": 2,
+    "generator": "gltfpack 1.2",
+    "meshes": 1,
+    "primitives": 1,
+    "materials": 1,
+    "material_names": [
+     "tripo_material_01a21e51-026f-7606-b4ad-789da9fc020f"
+    ],
+    "nodes": 1,
+    "triangles": 51136,
+    "vertices": 29532,
+    "extensions_used": [
+     "KHR_mesh_quantization",
+     "EXT_meshopt_compression"
+    ],
+    "textures": [
+     {
+      "index": 0,
+      "name": "Color_01a21e51-026f-7606-b4ad-789da9fc020f",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 724295
+     },
+     {
+      "index": 1,
+      "name": "ORM_01a21e51-026f-7606-b4ad-789da9fc020f",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 631138
+     },
+     {
+      "index": 2,
+      "name": "NormalGL_01a21e51-026f-7606-b4ad-789da9fc020f",
+      "mime": "image/png",
+      "encoding": "png",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 1571630
+     }
+    ],
+    "bbox_min": [
+     -0.1277,
+     -0.5,
+     -0.3958
+    ],
+    "bbox_max": [
+     0.1277,
+     0.5,
+     0.3958
+    ],
+    "bbox_size": [
+     0.2553,
+     1.0,
+     0.7915
+    ],
+    "skins": 0,
+    "animations": 0,
+    "skin_details": [],
+    "animation_details": []
+   }
+  },
+  {
+   "asset": "chr_neighbour",
+   "variant": "model",
+   "file": "chr_neighbour/model.glb",
+   "previews": [
+    "model_preview.webp"
+   ],
+   "tool": "tripo_text_to_model",
+   "params": {
+    "idempotency_key": "st3-chr_neighbour-1",
+    "family": "hd",
+    "model_version": "v3.1-20260211",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "standard",
+    "delight": true,
+    "quad": false,
+    "face_limit": 27000,
+    "prompt_text": "An older woman of about seventy, life-size, naturalistic proportions, seated, a dark wool cardigan over a faded printed cotton dress, a thin white headscarf tied loosely at the nape, a small tulip-shaped tea glass in one hand; calm face, mouth closed; matte; seen from the front, no base",
+    "negative_prompt": "cartoon, toy, cute, chibi, stylized, figurine, miniature, clay, plasticine, plastic, glossy, shiny, saturated colours, neon, fantasy, magical glow, big head, big eyes, smiling face, rounded bevels, thick outlines, pristine, brand new, symmetrical perfection, base, pedestal, ground plane, text, logo"
+   },
+   "task_id": "01a21e51-2d2c-73ab-933c-84eb0f863f06",
+   "model_id": "01a21e52-51d8-7694-b47e-cfa927d2379b",
+   "status": "success",
+   "credits": "not reported by the MCP (see REPORT.md)",
+   "seconds_server": 74.9,
+   "task_created": "2026-11-27T18:42:46.207Z",
+   "task_finished": "2026-11-27T18:44:01.111Z",
+   "glb_url": "https://tripo-data.rg1.data.tripo3d.com/creation/algo/mdl/<account>/01a21e51-2d2c-73ab-933c-84eb0f863f06/tripo_pbr_model_01a21e51-2d2c-73ab-933c-84eb0f863f06_meshopt.glb (signed; query string removed)",
+   "preview_url": "https://tripo-data-public.rg1.data.tripo3d.com/creation/algo/mdl/<account>/01a21e51-2d2c-73ab-933c-84eb0f863f06/studio_mesh.webp (signed; query string removed)",
+   "url_expires": "2026-11-28T18:44:40Z",
+   "stats": {
+    "file": "model.glb",
+    "file_bytes": 2971728,
+    "gltf_version": 2,
+    "generator": "gltfpack 1.2",
+    "meshes": 1,
+    "primitives": 1,
+    "materials": 1,
+    "material_names": [
+     "tripo_material_01a21e51-2d2c-73ab-933c-84eb0f863f06"
+    ],
+    "nodes": 1,
+    "triangles": 26306,
+    "vertices": 15739,
+    "extensions_used": [
+     "KHR_mesh_quantization",
+     "EXT_meshopt_compression"
+    ],
+    "textures": [
+     {
+      "index": 0,
+      "name": "Color_01a21e51-2d2c-73ab-933c-84eb0f863f06",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 743396
+     },
+     {
+      "index": 1,
+      "name": "ORM_01a21e51-2d2c-73ab-933c-84eb0f863f06",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 588057
+     },
+     {
+      "index": 2,
+      "name": "NormalGL_01a21e51-2d2c-73ab-933c-84eb0f863f06",
+      "mime": "image/png",
+      "encoding": "png",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 1431690
+     }
+    ],
+    "bbox_min": [
+     -0.3241,
+     -0.5,
+     -0.3043
+    ],
+    "bbox_max": [
+     0.3241,
+     0.5,
+     0.3043
+    ],
+    "bbox_size": [
+     0.6482,
+     1.0,
+     0.6086
+    ],
+    "skins": 0,
+    "animations": 0,
+    "skin_details": [],
+    "animation_details": []
+   }
+  },
+  {
+   "asset": "cmn_tortoise",
+   "variant": "model",
+   "file": "cmn_tortoise/model.glb",
+   "previews": [
+    "model_preview.webp"
+   ],
+   "tool": "tripo_text_to_model",
+   "params": {
+    "idempotency_key": "st3-cmn_tortoise-1",
+    "family": "hd",
+    "model_version": "v3.1-20260211",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "standard",
+    "delight": true,
+    "quad": false,
+    "face_limit": 36000,
+    "prompt_text": "An old spur-thighed tortoise, life-size, 38 cm shell, naturalistic, high domed shell with worn smooth scutes and growth rings at the edges, an old crack mended with dark resin, dull olive-brown and faded honey colours, scaly legs, small dark eyes, mouth closed, walking with the head extended; a real animal, matte; no lantern, no strap, no base",
+    "negative_prompt": "cartoon, toy, cute, chibi, stylized, figurine, miniature, clay, plasticine, plastic, glossy, shiny, saturated colours, neon, fantasy, magical glow, big head, big eyes, smiling face, rounded bevels, thick outlines, pristine, brand new, symmetrical perfection, base, pedestal, ground plane, text, logo"
+   },
+   "task_id": "01a21e51-5c8d-7346-acce-2d45e92a872d",
+   "model_id": "01a21e52-c7d3-790b-90cf-8e1e3a9bd342",
+   "status": "success",
+   "credits": "not reported by the MCP (see REPORT.md)",
+   "seconds_server": 93.0,
+   "task_created": "2026-11-27T18:42:58.338Z",
+   "task_finished": "2026-11-27T18:44:31.314Z",
+   "glb_url": "https://tripo-data.rg1.data.tripo3d.com/creation/algo/mdl/<account>/01a21e51-5c8d-7346-acce-2d45e92a872d/tripo_pbr_model_01a21e51-5c8d-7346-acce-2d45e92a872d_meshopt.glb (signed; query string removed)",
+   "preview_url": "https://tripo-data-public.rg1.data.tripo3d.com/creation/algo/mdl/<account>/01a21e51-5c8d-7346-acce-2d45e92a872d/studio_mesh.webp (signed; query string removed)",
+   "url_expires": "2026-11-28T18:44:58Z",
+   "stats": {
+    "file": "model.glb",
+    "file_bytes": 4964948,
+    "gltf_version": 2,
+    "generator": "gltfpack 1.2",
+    "meshes": 1,
+    "primitives": 1,
+    "materials": 1,
+    "material_names": [
+     "tripo_material_01a21e51-5c8d-7346-acce-2d45e92a872d"
+    ],
+    "nodes": 1,
+    "triangles": 35622,
+    "vertices": 21832,
+    "extensions_used": [
+     "KHR_mesh_quantization",
+     "EXT_meshopt_compression"
+    ],
+    "textures": [
+     {
+      "index": 0,
+      "name": "Color_01a21e51-5c8d-7346-acce-2d45e92a872d",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 1130464
+     },
+     {
+      "index": 1,
+      "name": "ORM_01a21e51-5c8d-7346-acce-2d45e92a872d",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 851619
+     },
+     {
+      "index": 2,
+      "name": "NormalGL_01a21e51-5c8d-7346-acce-2d45e92a872d",
+      "mime": "image/png",
+      "encoding": "png",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 2700313
+     }
+    ],
+    "bbox_min": [
+     -0.5,
+     -0.287,
+     -0.3273
+    ],
+    "bbox_max": [
+     0.5,
+     0.287,
+     0.3273
+    ],
+    "bbox_size": [
+     1.0,
+     0.5739,
+     0.6545
+    ],
+    "skins": 0,
+    "animations": 0,
+    "skin_details": [],
+    "animation_details": []
+   }
+  },
+  {
+   "asset": "cmn_lokum_lantern",
+   "variant": "model",
+   "file": "cmn_lokum_lantern/model.glb",
+   "previews": [
+    "model_preview.webp"
+   ],
+   "tool": "tripo_text_to_model",
+   "params": {
+    "idempotency_key": "st3-cmn_lokum_lantern-1",
+    "family": "hd",
+    "model_version": "v3.1-20260211",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "standard",
+    "delight": true,
+    "quad": false,
+    "face_limit": 10800,
+    "prompt_text": "A small antique brass candle lantern, 16 cm tall with its top ring, square, four clear glass panes, a short candle stub inside, domed cap with vent holes, tarnished brass polished at the edges by handling, wax drips; one object, no base",
+    "negative_prompt": "cartoon, toy, cute, chibi, stylized, figurine, miniature, clay, plasticine, plastic, glossy, shiny, saturated colours, neon, fantasy, magical glow, big head, big eyes, smiling face, rounded bevels, thick outlines, pristine, brand new, symmetrical perfection, base, pedestal, ground plane, text, logo"
+   },
+   "task_id": "01a21e51-9063-7308-ba10-fe7aebbb86cf",
+   "model_id": "01a21e53-8289-722e-b790-3e315a7e1802",
+   "status": "success",
+   "credits": "not reported by the MCP (see REPORT.md)",
+   "seconds_server": 127.5,
+   "task_created": "2026-11-27T18:43:11.605Z",
+   "task_finished": "2026-11-27T18:45:19.112Z",
+   "glb_url": "https://tripo-data.rg1.data.tripo3d.com/creation/algo/mdl/<account>/01a21e51-9063-7308-ba10-fe7aebbb86cf/tripo_pbr_model_01a21e51-9063-7308-ba10-fe7aebbb86cf_meshopt.glb (signed; query string removed)",
+   "preview_url": "https://tripo-data-public.rg1.data.tripo3d.com/creation/algo/mdl/<account>/01a21e51-9063-7308-ba10-fe7aebbb86cf/studio_mesh.webp (signed; query string removed)",
+   "url_expires": "2026-11-28T18:45:57Z",
+   "stats": {
+    "file": "model.glb",
+    "file_bytes": 2763620,
+    "gltf_version": 2,
+    "generator": "gltfpack 1.2",
+    "meshes": 1,
+    "primitives": 1,
+    "materials": 1,
+    "material_names": [
+     "tripo_material_01a21e51-9063-7308-ba10-fe7aebbb86cf"
+    ],
+    "nodes": 1,
+    "triangles": 9596,
+    "vertices": 7036,
+    "extensions_used": [
+     "KHR_mesh_quantization",
+     "EXT_meshopt_compression"
+    ],
+    "textures": [
+     {
+      "index": 0,
+      "name": "Color_01a21e51-9063-7308-ba10-fe7aebbb86cf",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 789194
+     },
+     {
+      "index": 1,
+      "name": "ORM_01a21e51-9063-7308-ba10-fe7aebbb86cf",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 721916
+     },
+     {
+      "index": 2,
+      "name": "NormalGL_01a21e51-9063-7308-ba10-fe7aebbb86cf",
+      "mime": "image/png",
+      "encoding": "png",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 1158696
+     }
+    ],
+    "bbox_min": [
+     -0.2121,
+     -0.5,
+     -0.2081
+    ],
+    "bbox_max": [
+     0.2121,
+     0.5,
+     0.2081
+    ],
+    "bbox_size": [
+     0.4242,
+     1.0,
+     0.4161
+    ],
+    "skins": 0,
+    "animations": 0,
+    "skin_details": [],
+    "animation_details": []
+   }
+  },
+  {
+   "asset": "sat_door_lantern",
+   "variant": "model",
+   "file": "sat_door_lantern/model.glb",
+   "previews": [
+    "model_preview.webp"
+   ],
+   "tool": "tripo_text_to_model",
+   "params": {
+    "idempotency_key": "st3-sat_door_lantern-1",
+    "family": "hd",
+    "model_version": "v3.1-20260211",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "standard",
+    "delight": true,
+    "quad": false,
+    "face_limit": 36000,
+    "prompt_text": "An old hand-made brass and tinned-iron hanging lantern from a small Aegean town, 40 cm tall, hexagonal body with six glass panes, one pane replaced by a slightly different piece of glass held with solder, a pierced domed cap with a ring on top, soot inside the top of the glass, a thick candle inside; tarnished, worn bright where hands open its little door; no bracket, no base",
+    "negative_prompt": "cartoon, toy, cute, chibi, stylized, figurine, miniature, clay, plasticine, plastic, glossy, shiny, saturated colours, neon, fantasy, magical glow, big head, big eyes, smiling face, rounded bevels, thick outlines, pristine, brand new, symmetrical perfection, base, pedestal, ground plane, text, logo"
+   },
+   "task_id": "01a21e52-039d-72d3-93fd-a972fa16d344",
+   "model_id": "01a21e53-4dc6-7cc9-8981-089a7563a3f6",
+   "status": "success",
+   "credits": "not reported by the MCP (see REPORT.md)",
+   "seconds_server": 84.5,
+   "task_created": "2026-11-27T18:43:41.104Z",
+   "task_finished": "2026-11-27T18:45:05.606Z",
+   "glb_url": "https://tripo-data.rg1.data.tripo3d.com/creation/algo/mdl/<account>/01a21e52-039d-72d3-93fd-a972fa16d344/tripo_pbr_model_01a21e52-039d-72d3-93fd-a972fa16d344_meshopt.glb (signed; query string removed)",
+   "preview_url": "https://tripo-data-public.rg1.data.tripo3d.com/creation/algo/mdl/<account>/01a21e52-039d-72d3-93fd-a972fa16d344/studio_mesh.webp (signed; query string removed)",
+   "url_expires": "2026-11-28T18:45:20Z",
+   "stats": {
+    "file": "model.glb",
+    "file_bytes": 3538980,
+    "gltf_version": 2,
+    "generator": "gltfpack 1.2",
+    "meshes": 1,
+    "primitives": 1,
+    "materials": 1,
+    "material_names": [
+     "tripo_material_01a21e52-039d-72d3-93fd-a972fa16d344"
+    ],
+    "nodes": 1,
+    "triangles": 33800,
+    "vertices": 21182,
+    "extensions_used": [
+     "KHR_mesh_quantization",
+     "EXT_meshopt_compression"
+    ],
+    "textures": [
+     {
+      "index": 0,
+      "name": "Color_01a21e52-039d-72d3-93fd-a972fa16d344",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 884992
+     },
+     {
+      "index": 1,
+      "name": "ORM_01a21e52-039d-72d3-93fd-a972fa16d344",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 905798
+     },
+     {
+      "index": 2,
+      "name": "NormalGL_01a21e52-039d-72d3-93fd-a972fa16d344",
+      "mime": "image/png",
+      "encoding": "png",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 1480181
+     }
+    ],
+    "bbox_min": [
+     -0.2349,
+     -0.5,
+     -0.265
+    ],
+    "bbox_max": [
+     0.2349,
+     0.5,
+     0.265
+    ],
+    "bbox_size": [
+     0.4698,
+     1.0,
+     0.53
+    ],
+    "skins": 0,
+    "animations": 0,
+    "skin_details": [],
+    "animation_details": []
+   }
+  },
+  {
+   "asset": "sat_workshop_door",
+   "variant": "model",
+   "file": "sat_workshop_door/model.glb",
+   "previews": [
+    "model_preview.webp"
+   ],
+   "tool": "tripo_text_to_model",
+   "params": {
+    "idempotency_key": "st3-sat_workshop_door-1",
+    "family": "hd",
+    "model_version": "v3.1-20260211",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "standard",
+    "delight": true,
+    "quad": false,
+    "face_limit": 36000,
+    "prompt_text": "A heavy old wooden shop door from a small Aegean town, 0.90 m wide and 2.05 m tall, vertical planks of grey weathered timber with faded blue paint left only in the cracks, hand-forged iron strap hinges and studs, a worn brass knob and an iron keyhole plate, the bottom edge patched with a tin strip; seen from the front; no frame, no wall",
+    "negative_prompt": "cartoon, toy, cute, chibi, stylized, figurine, miniature, clay, plasticine, plastic, glossy, shiny, saturated colours, neon, fantasy, magical glow, big head, big eyes, smiling face, rounded bevels, thick outlines, pristine, brand new, symmetrical perfection, base, pedestal, ground plane, text, logo"
+   },
+   "task_id": "01a21e52-3408-79b7-ab03-a380b6db8b58",
+   "model_id": "01a21e53-794b-7843-a14f-05ff636be6aa",
+   "status": "success",
+   "credits": "not reported by the MCP (see REPORT.md)",
+   "seconds_server": 83.2,
+   "task_created": "2026-11-27T18:43:53.498Z",
+   "task_finished": "2026-11-27T18:45:16.746Z",
+   "glb_url": "https://tripo-data.rg1.data.tripo3d.com/creation/algo/mdl/<account>/01a21e52-3408-79b7-ab03-a380b6db8b58/tripo_pbr_model_01a21e52-3408-79b7-ab03-a380b6db8b58_meshopt.glb (signed; query string removed)",
+   "preview_url": "https://tripo-data-public.rg1.data.tripo3d.com/creation/algo/mdl/<account>/01a21e52-3408-79b7-ab03-a380b6db8b58/studio_mesh.webp (signed; query string removed)",
+   "url_expires": "2026-11-28T18:45:38Z",
+   "stats": {
+    "file": "model.glb",
+    "file_bytes": 5134520,
+    "gltf_version": 2,
+    "generator": "gltfpack 1.2",
+    "meshes": 1,
+    "primitives": 1,
+    "materials": 1,
+    "material_names": [
+     "tripo_material_01a21e52-3408-79b7-ab03-a380b6db8b58"
+    ],
+    "nodes": 1,
+    "triangles": 31558,
+    "vertices": 19467,
+    "extensions_used": [
+     "KHR_mesh_quantization",
+     "EXT_meshopt_compression"
+    ],
+    "textures": [
+     {
+      "index": 0,
+      "name": "Color_01a21e52-3408-79b7-ab03-a380b6db8b58",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 1100119
+     },
+     {
+      "index": 1,
+      "name": "ORM_01a21e52-3408-79b7-ab03-a380b6db8b58",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 951377
+     },
+     {
+      "index": 2,
+      "name": "NormalGL_01a21e52-3408-79b7-ab03-a380b6db8b58",
+      "mime": "image/png",
+      "encoding": "png",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 2836257
+     }
+    ],
+    "bbox_min": [
+     -0.1396,
+     -0.5,
+     -0.3626
+    ],
+    "bbox_max": [
+     0.1396,
+     0.5,
+     0.3626
+    ],
+    "bbox_size": [
+     0.2792,
+     1.0,
+     0.7253
+    ],
+    "skins": 0,
+    "animations": 0,
+    "skin_details": [],
+    "animation_details": []
+   }
+  },
+  {
+   "asset": "sat_shop_clock",
+   "variant": "model",
+   "file": "sat_shop_clock/model.glb",
+   "previews": [
+    "model_preview.webp"
+   ],
+   "tool": "tripo_text_to_model",
+   "params": {
+    "idempotency_key": "st3-sat_shop_clock-1",
+    "family": "hd",
+    "model_version": "v3.1-20260211",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "standard",
+    "delight": true,
+    "quad": false,
+    "face_limit": 36000,
+    "prompt_text": "An old round wall clock for a shop front, 56 cm across, white enamel dial with black numerals, cracked enamel, brass bezel, a small semicircular window above the centre, no hands; seen from the front, no base",
+    "negative_prompt": "cartoon, toy, cute, chibi, stylized, figurine, miniature, clay, plasticine, plastic, glossy, shiny, saturated colours, neon, fantasy, magical glow, big head, big eyes, smiling face, rounded bevels, thick outlines, pristine, brand new, symmetrical perfection, base, pedestal, ground plane, text, logo"
+   },
+   "task_id": "01a21e52-6665-720a-b3c3-84c3ee3cd01b",
+   "model_id": "01a21e53-bd27-7e25-a97b-3e04755f3afe",
+   "status": "success",
+   "credits": "not reported by the MCP (see REPORT.md)",
+   "seconds_server": 87.7,
+   "task_created": "2026-11-27T18:44:06.39Z",
+   "task_finished": "2026-11-27T18:45:34.119Z",
+   "glb_url": "https://tripo-data.rg1.data.tripo3d.com/creation/algo/mdl/<account>/01a21e52-6665-720a-b3c3-84c3ee3cd01b/tripo_pbr_model_01a21e52-6665-720a-b3c3-84c3ee3cd01b_meshopt.glb (signed; query string removed)",
+   "preview_url": "https://tripo-data-public.rg1.data.tripo3d.com/creation/algo/mdl/<account>/01a21e52-6665-720a-b3c3-84c3ee3cd01b/studio_mesh.webp (signed; query string removed)",
+   "url_expires": "2026-11-28T18:45:57Z",
+   "stats": {
+    "file": "model.glb",
+    "file_bytes": 2730956,
+    "gltf_version": 2,
+    "generator": "gltfpack 1.2",
+    "meshes": 1,
+    "primitives": 1,
+    "materials": 1,
+    "material_names": [
+     "tripo_material_01a21e52-6665-720a-b3c3-84c3ee3cd01b"
+    ],
+    "nodes": 1,
+    "triangles": 35064,
+    "vertices": 20686,
+    "extensions_used": [
+     "KHR_mesh_quantization",
+     "EXT_meshopt_compression"
+    ],
+    "textures": [
+     {
+      "index": 0,
+      "name": "Color_01a21e52-6665-720a-b3c3-84c3ee3cd01b",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 674251
+     },
+     {
+      "index": 1,
+      "name": "ORM_01a21e52-6665-720a-b3c3-84c3ee3cd01b",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 580273
+     },
+     {
+      "index": 2,
+      "name": "NormalGL_01a21e52-6665-720a-b3c3-84c3ee3cd01b",
+      "mime": "image/png",
+      "encoding": "png",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 1215150
+     }
+    ],
+    "bbox_min": [
+     -0.1133,
+     -0.4997,
+     -0.5
+    ],
+    "bbox_max": [
+     0.1133,
+     0.4997,
+     0.5
+    ],
+    "bbox_size": [
+     0.2267,
+     0.9994,
+     1.0
+    ],
+    "skins": 0,
+    "animations": 0,
+    "skin_details": [],
+    "animation_details": []
+   }
+  },
+  {
+   "asset": "cmn_street_cat_loaf",
+   "variant": "model",
+   "file": "cmn_street_cat_loaf/model.glb",
+   "previews": [
+    "model_preview.webp"
+   ],
+   "tool": "tripo_text_to_model",
+   "params": {
+    "idempotency_key": "st3-cmn_street_cat_loaf-1",
+    "family": "hd",
+    "model_version": "v3.1-20260211",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "standard",
+    "delight": true,
+    "quad": false,
+    "face_limit": 36000,
+    "prompt_text": "A sleeping ginger-and-cream tabby street cat curled in a loaf, life-size, 45 cm body, naturalistic, short coat with faded stripes, eyes closed, ears relaxed, real cat proportions; matte; no base",
+    "negative_prompt": "cartoon, toy, cute, chibi, stylized, figurine, miniature, clay, plasticine, plastic, glossy, shiny, saturated colours, neon, fantasy, magical glow, big head, big eyes, smiling face, rounded bevels, thick outlines, pristine, brand new, symmetrical perfection, base, pedestal, ground plane, text, logo"
+   },
+   "task_id": "01a21e52-f02e-7d4b-9136-3bc05077a597",
+   "model_id": "01a21e54-4f39-774b-9a8a-b3c9f7e353a0",
+   "status": "success",
+   "credits": "not reported by the MCP (see REPORT.md)",
+   "seconds_server": 89.8,
+   "task_created": "2026-11-27T18:44:41.666Z",
+   "task_finished": "2026-11-27T18:46:11.513Z",
+   "glb_url": "https://tripo-data.rg1.data.tripo3d.com/creation/algo/mdl/<account>/01a21e52-f02e-7d4b-9136-3bc05077a597/tripo_pbr_model_01a21e52-f02e-7d4b-9136-3bc05077a597_meshopt.glb (signed; query string removed)",
+   "preview_url": "https://tripo-data-public.rg1.data.tripo3d.com/creation/algo/mdl/<account>/01a21e52-f02e-7d4b-9136-3bc05077a597/studio_mesh.webp (signed; query string removed)",
+   "url_expires": "2026-11-28T18:46:41Z",
+   "stats": {
+    "file": "model.glb",
+    "file_bytes": 4347804,
+    "gltf_version": 2,
+    "generator": "gltfpack 1.2",
+    "meshes": 1,
+    "primitives": 1,
+    "materials": 1,
+    "material_names": [
+     "tripo_material_01a21e52-f02e-7d4b-9136-3bc05077a597"
+    ],
+    "nodes": 1,
+    "triangles": 35824,
+    "vertices": 22423,
+    "extensions_used": [
+     "KHR_mesh_quantization",
+     "EXT_meshopt_compression"
+    ],
+    "textures": [
+     {
+      "index": 0,
+      "name": "Color_01a21e52-f02e-7d4b-9136-3bc05077a597",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 938870
+     },
+     {
+      "index": 1,
+      "name": "ORM_01a21e52-f02e-7d4b-9136-3bc05077a597",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 735586
+     },
+     {
+      "index": 2,
+      "name": "NormalGL_01a21e52-f02e-7d4b-9136-3bc05077a597",
+      "mime": "image/png",
+      "encoding": "png",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 2380786
+     }
+    ],
+    "bbox_min": [
+     -0.3951,
+     -0.2273,
+     -0.5
+    ],
+    "bbox_max": [
+     0.3951,
+     0.2273,
+     0.5
+    ],
+    "bbox_size": [
+     0.7902,
+     0.4546,
+     1.0
+    ],
+    "skins": 0,
+    "animations": 0,
+    "skin_details": [],
+    "animation_details": []
+   }
+  },
+  {
+   "asset": "sat_pots",
+   "variant": "model",
+   "file": "sat_pots/model.glb",
+   "previews": [
+    "model_preview.webp"
+   ],
+   "tool": "tripo_text_to_model",
+   "params": {
+    "idempotency_key": "st3-sat_pots-1",
+    "family": "hd",
+    "model_version": "v3.1-20260211",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "standard",
+    "delight": true,
+    "quad": false,
+    "face_limit": 36000,
+    "prompt_text": "Three old terracotta flower pots, 22 cm, 35 cm and 55 cm tall, sun-faded, white salt bloom, moss on one side, one mended with a twist of wire; empty; no base",
+    "negative_prompt": "cartoon, toy, cute, chibi, stylized, figurine, miniature, clay, plasticine, plastic, glossy, shiny, saturated colours, neon, fantasy, magical glow, big head, big eyes, smiling face, rounded bevels, thick outlines, pristine, brand new, symmetrical perfection, base, pedestal, ground plane, text, logo"
+   },
+   "task_id": "01a21e53-1dbf-7130-aede-d978d9ceb2c0",
+   "model_id": "01a21e54-892f-777a-9149-cc9ffb136951",
+   "status": "success",
+   "credits": "not reported by the MCP (see REPORT.md)",
+   "seconds_server": 93.0,
+   "task_created": "2026-11-27T18:44:53.327Z",
+   "task_finished": "2026-11-27T18:46:26.35Z",
+   "glb_url": "https://tripo-data.rg1.data.tripo3d.com/creation/algo/mdl/<account>/01a21e53-1dbf-7130-aede-d978d9ceb2c0/tripo_pbr_model_01a21e53-1dbf-7130-aede-d978d9ceb2c0_meshopt.glb (signed; query string removed)",
+   "preview_url": "https://tripo-data-public.rg1.data.tripo3d.com/creation/algo/mdl/<account>/01a21e53-1dbf-7130-aede-d978d9ceb2c0/studio_mesh.webp (signed; query string removed)",
+   "url_expires": "2026-11-28T18:47:00Z",
+   "stats": {
+    "file": "model.glb",
+    "file_bytes": 2646500,
+    "gltf_version": 2,
+    "generator": "gltfpack 1.2",
+    "meshes": 1,
+    "primitives": 1,
+    "materials": 1,
+    "material_names": [
+     "tripo_material_01a21e53-1dbf-7130-aede-d978d9ceb2c0"
+    ],
+    "nodes": 1,
+    "triangles": 35094,
+    "vertices": 19950,
+    "extensions_used": [
+     "KHR_mesh_quantization",
+     "EXT_meshopt_compression"
+    ],
+    "textures": [
+     {
+      "index": 0,
+      "name": "Color_01a21e53-1dbf-7130-aede-d978d9ceb2c0",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 375549
+     },
+     {
+      "index": 1,
+      "name": "ORM_01a21e53-1dbf-7130-aede-d978d9ceb2c0",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 318728
+     },
+     {
+      "index": 2,
+      "name": "NormalGL_01a21e53-1dbf-7130-aede-d978d9ceb2c0",
+      "mime": "image/png",
+      "encoding": "png",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 1697155
+     }
+    ],
+    "bbox_min": [
+     -0.4879,
+     -0.3113,
+     -0.5
+    ],
+    "bbox_max": [
+     0.4879,
+     0.3113,
+     0.5
+    ],
+    "bbox_size": [
+     0.9758,
+     0.6226,
+     1.0
+    ],
+    "skins": 0,
+    "animations": 0,
+    "skin_details": [],
+    "animation_details": []
+   }
+  },
+  {
+   "asset": "chr_lale_bag",
+   "variant": "model",
+   "file": "chr_lale_bag/model.glb",
+   "previews": [
+    "model_preview.webp"
+   ],
+   "tool": "tripo_text_to_model",
+   "params": {
+    "idempotency_key": "st3-chr_lale_bag-1",
+    "family": "hd",
+    "model_version": "v3.1-20260211",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "standard",
+    "delight": true,
+    "quad": false,
+    "face_limit": 10800,
+    "prompt_text": "A worn canvas and leather travel holdall, 50 cm long, soft, its handles darkened by hands; no base",
+    "negative_prompt": "cartoon, toy, cute, chibi, stylized, figurine, miniature, clay, plasticine, plastic, glossy, shiny, saturated colours, neon, fantasy, magical glow, big head, big eyes, smiling face, rounded bevels, thick outlines, pristine, brand new, symmetrical perfection, base, pedestal, ground plane, text, logo"
+   },
+   "task_id": "01a21e53-496f-763a-8bae-0459f5e31298",
+   "model_id": "01a21e54-b051-76fd-acba-d1a72ee7e380",
+   "status": "success",
+   "credits": "not reported by the MCP (see REPORT.md)",
+   "seconds_server": 91.9,
+   "task_created": "2026-11-27T18:45:04.513Z",
+   "task_finished": "2026-11-27T18:46:36.369Z",
+   "glb_url": "https://tripo-data.rg1.data.tripo3d.com/creation/algo/mdl/<account>/01a21e53-496f-763a-8bae-0459f5e31298/tripo_pbr_model_01a21e53-496f-763a-8bae-0459f5e31298_meshopt.glb (signed; query string removed)",
+   "preview_url": "https://tripo-data-public.rg1.data.tripo3d.com/creation/algo/mdl/<account>/01a21e53-496f-763a-8bae-0459f5e31298/studio_mesh.webp (signed; query string removed)",
+   "url_expires": "2026-11-28T18:47:18Z",
+   "stats": {
+    "file": "model.glb",
+    "file_bytes": 3782876,
+    "gltf_version": 2,
+    "generator": "gltfpack 1.2",
+    "meshes": 1,
+    "primitives": 1,
+    "materials": 1,
+    "material_names": [
+     "tripo_material_01a21e53-496f-763a-8bae-0459f5e31298"
+    ],
+    "nodes": 1,
+    "triangles": 10042,
+    "vertices": 6684,
+    "extensions_used": [
+     "KHR_mesh_quantization",
+     "EXT_meshopt_compression"
+    ],
+    "textures": [
+     {
+      "index": 0,
+      "name": "Color_01a21e53-496f-763a-8bae-0459f5e31298",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 793085
+     },
+     {
+      "index": 1,
+      "name": "ORM_01a21e53-496f-763a-8bae-0459f5e31298",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 762255
+     },
+     {
+      "index": 2,
+      "name": "NormalGL_01a21e53-496f-763a-8bae-0459f5e31298",
+      "mime": "image/png",
+      "encoding": "png",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 2136490
+     }
+    ],
+    "bbox_min": [
+     -0.2599,
+     -0.3552,
+     -0.5
+    ],
+    "bbox_max": [
+     0.2599,
+     0.3552,
+     0.5
+    ],
+    "bbox_size": [
+     0.5199,
+     0.7104,
+     1.0
+    ],
+    "skins": 0,
+    "animations": 0,
+    "skin_details": [],
+    "animation_details": []
+   }
+  },
+  {
+   "asset": "cmn_street_cat_loaf",
+   "variant": "model_retry",
+   "file": "cmn_street_cat_loaf/model_retry.glb",
+   "previews": [
+    "model_retry_preview.webp"
+   ],
+   "tool": "tripo_text_to_model",
+   "params": {
+    "idempotency_key": "st3-cmn_street_cat_loaf-2",
+    "family": "hd",
+    "model_version": "v3.1-20260211",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "standard",
+    "delight": true,
+    "quad": false,
+    "face_limit": 36000,
+    "prompt_text": "A sleeping ginger-and-cream tabby street cat curled in a loaf, life-size, 45 cm body, naturalistic, smooth short coat, clean simple surface, faded stripes, eyes closed, ears relaxed, real cat proportions; matte; no base",
+    "negative_prompt": "cartoon, toy, cute, chibi, stylized, figurine, miniature, clay, plasticine, plastic, glossy, shiny, saturated colours, neon, fantasy, magical glow, big head, big eyes, smiling face, rounded bevels, thick outlines, pristine, brand new, symmetrical perfection, base, pedestal, ground plane, text, logo"
+   },
+   "task_id": "01a21e60-90b0-7f34-b160-38dab4feb557",
+   "model_id": "01a21e61-ad97-7a20-83d6-33d695cdd9d8",
+   "status": "success",
+   "credits": "not reported by the MCP (see REPORT.md)",
+   "seconds_server": 72.9,
+   "task_created": "2026-11-27T18:59:34.723Z",
+   "task_finished": "2026-11-27T19:00:47.639Z",
+   "glb_url": "https://tripo-data.rg1.data.tripo3d.com/creation/algo/mdl/<account>/01a21e60-90b0-7f34-b160-38dab4feb557/tripo_pbr_model_01a21e60-90b0-7f34-b160-38dab4feb557_meshopt.glb (signed; query string removed)",
+   "preview_url": "https://tripo-data-public.rg1.data.tripo3d.com/creation/algo/mdl/<account>/01a21e60-90b0-7f34-b160-38dab4feb557/studio_mesh.webp (signed; query string removed)",
+   "url_expires": "2026-11-28T19:00:53Z",
+   "stats": {
+    "file": "model_retry.glb",
+    "file_bytes": 2808320,
+    "gltf_version": 2,
+    "generator": "gltfpack 1.2",
+    "meshes": 1,
+    "primitives": 1,
+    "materials": 1,
+    "material_names": [
+     "tripo_material_01a21e60-90b0-7f34-b160-38dab4feb557"
+    ],
+    "nodes": 1,
+    "triangles": 34744,
+    "vertices": 20160,
+    "extensions_used": [
+     "KHR_mesh_quantization",
+     "EXT_meshopt_compression"
+    ],
+    "textures": [
+     {
+      "index": 0,
+      "name": "Color_01a21e60-90b0-7f34-b160-38dab4feb557",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 489727
+     },
+     {
+      "index": 1,
+      "name": "ORM_01a21e60-90b0-7f34-b160-38dab4feb557",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 529021
+     },
+     {
+      "index": 2,
+      "name": "NormalGL_01a21e60-90b0-7f34-b160-38dab4feb557",
+      "mime": "image/png",
+      "encoding": "png",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 1527831
+     }
+    ],
+    "bbox_min": [
+     -0.4309,
+     -0.2531,
+     -0.5
+    ],
+    "bbox_max": [
+     0.4309,
+     0.2531,
+     0.5
+    ],
+    "bbox_size": [
+     0.8618,
+     0.5061,
+     1.0
+    ],
+    "skins": 0,
+    "animations": 0,
+    "skin_details": [],
+    "animation_details": []
+   }
+  },
+  {
+   "asset": "chr_lale",
+   "variant": "rigged",
+   "file": "chr_lale/rigged.glb",
+   "other_file": null,
+   "tool": "tripo_rig_model",
+   "params": {
+    "idempotency_key": "st3-chr_lale-rig-1",
+    "source_model_id": "01a21e52-182b-731c-9322-518da3cc4ffa",
+    "topology": "biped",
+    "spec": "unreal"
+   },
+   "task_id": "01a21e62-09e5-7db7-b230-a1e082dc5df2",
+   "model_id": "01a21e62-47a6-7ef5-bc47-7c0fd0b25f04",
+   "status": "success",
+   "credits": "not reported by the MCP (see REPORT.md)",
+   "seconds_server": 15.8,
+   "task_created": "2026-11-27T19:01:11.281Z",
+   "task_finished": "2026-11-27T19:01:27.078Z",
+   "server_numbers": {
+    "animation_clip": null
+   },
+   "glb_url": "https://tripo-data.rg1.data.tripo3d.com/creation/algo/mdl/<account>/01a21e62-09e5-7db7-b230-a1e082dc5df2/tripo_rigging_01a21e62-09e5-7db7-b230-a1e082dc5df2_meshopt.glb (signed; query string removed)",
+   "url_expires": "2026-11-28T19:01:51Z",
+   "stats": {
+    "file": "rigged.glb",
+    "file_bytes": 3435640,
+    "gltf_version": 2,
+    "generator": "gltfpack 1.2",
+    "meshes": 1,
+    "primitives": 1,
+    "materials": 1,
+    "material_names": [
+     "tripo_material_01a21e51-026f-7606-b4ad-789da9fc020f"
+    ],
+    "nodes": 82,
+    "triangles": 51136,
+    "vertices": 29537,
+    "extensions_used": [
+     "KHR_mesh_quantization",
+     "EXT_meshopt_compression"
+    ],
+    "textures": [
+     {
+      "index": 0,
+      "name": "NormalGL_01a21e51-026f-7606-b4ad-789da9fc020f",
+      "mime": "image/png",
+      "encoding": "png",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 1571630
+     },
+     {
+      "index": 1,
+      "name": "Color_01a21e51-026f-7606-b4ad-789da9fc020f",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 724295
+     },
+     {
+      "index": 2,
+      "name": "ORM_01a21e51-026f-7606-b4ad-789da9fc020f",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 631138
+     }
+    ],
+    "bbox_min": [
+     -0.1277,
+     0.0,
+     -0.3958
+    ],
+    "bbox_max": [
+     0.1277,
+     1.0,
+     0.3958
+    ],
+    "bbox_size": [
+     0.2553,
+     1.0,
+     0.7915
+    ],
+    "skins": 1,
+    "animations": 0,
+    "skin_details": [
+     {
+      "name": "Armature",
+      "joint_count": 80,
+      "root": "",
+      "joints": [
+       "root",
+       "pelvis",
+       "spine_01",
+       "spine_02",
+       "spine_03",
+       "spine_04",
+       "spine_05",
+       "neck_01",
+       "neck_02",
+       "head",
+       "clavicle_l",
+       "upperarm_l",
+       "lowerarm_l",
+       "lowerarm_twist_02_l",
+       "lowerarm_twist_01_l",
+       "hand_l",
+       "index_metacarpal_l",
+       "index_01_l",
+       "index_02_l",
+       "index_03_l",
+       "middle_metacarpal_l",
+       "middle_01_l",
+       "middle_02_l",
+       "middle_03_l",
+       "thumb_01_l",
+       "thumb_02_l",
+       "thumb_03_l",
+       "pinky_metacarpal_l",
+       "pinky_01_l",
+       "pinky_02_l",
+       "pinky_03_l",
+       "ring_metacarpal_l",
+       "ring_01_l",
+       "ring_02_l",
+       "ring_03_l",
+       "upperarm_twist_01_l",
+       "upperarm_twist_02_l",
+       "clavicle_r",
+       "upperarm_r",
+       "lowerarm_r",
+       "lowerarm_twist_02_r",
+       "lowerarm_twist_01_r",
+       "hand_r",
+       "pinky_metacarpal_r",
+       "pinky_01_r",
+       "pinky_02_r",
+       "pinky_03_r",
+       "ring_metacarpal_r",
+       "ring_01_r",
+       "ring_02_r",
+       "ring_03_r",
+       "middle_metacarpal_r",
+       "middle_01_r",
+       "middle_02_r",
+       "middle_03_r",
+       "index_metacarpal_r",
+       "index_01_r",
+       "index_02_r",
+       "index_03_r",
+       "thumb_01_r",
+       "thumb_02_r",
+       "thumb_03_r",
+       "upperarm_twist_01_r",
+       "upperarm_twist_02_r",
+       "thigh_r",
+       "calf_r",
+       "foot_r",
+       "ball_r",
+       "calf_twist_02_r",
+       "calf_twist_01_r",
+       "thigh_twist_01_r",
+       "thigh_twist_02_r",
+       "thigh_l",
+       "calf_l",
+       "foot_l",
+       "ball_l",
+       "calf_twist_02_l",
+       "calf_twist_01_l",
+       "thigh_twist_01_l",
+       "thigh_twist_02_l"
+      ]
+     }
+    ],
+    "animation_details": []
+   },
+   "message": null
+  },
+  {
+   "asset": "chr_lale",
+   "variant": "export_glb",
+   "file": "chr_lale/rigged_export.glb",
+   "other_file": null,
+   "tool": "tripo_export_model",
+   "params": {
+    "idempotency_key": "st3-chr_lale-export-glb-1",
+    "source_model_id": "01a21e62-47a6-7ef5-bc47-7c0fd0b25f04",
+    "format": "glb",
+    "name": "rigged_export"
+   },
+   "task_id": "01a21e62-ecdc-75ee-b7c5-9112801a69ea",
+   "model_id": null,
+   "status": "success",
+   "credits": "not reported by the MCP (see REPORT.md)",
+   "seconds_server": 10.5,
+   "task_created": "2026-11-27T19:02:09.386Z",
+   "task_finished": "2026-11-27T19:02:19.867Z",
+   "server_numbers": {
+    "animation_clip": null
+   },
+   "glb_url": null,
+   "url_expires": null,
+   "stats": {
+    "file": "rigged_export.glb",
+    "file_bytes": 2104028,
+    "gltf_version": 2,
+    "generator": "Tripo",
+    "meshes": 1,
+    "primitives": 1,
+    "materials": 1,
+    "material_names": [
+     "tripo_mat_01a21e62-ecdc-75ee-b7c5-9112801a69ea"
+    ],
+    "nodes": 82,
+    "triangles": 51136,
+    "vertices": 29535,
+    "extensions_used": [
+     "KHR_mesh_quantization",
+     "EXT_meshopt_compression"
+    ],
+    "textures": [
+     {
+      "index": 0,
+      "name": "rigged_export_normal",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 240116
+     },
+     {
+      "index": 1,
+      "name": "rigged_export_basecolor",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 724295
+     },
+     {
+      "index": 2,
+      "name": "rigged_export_rm",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 631138
+     }
+    ],
+    "bbox_min": [
+     -0.1277,
+     -0.0,
+     -0.3958
+    ],
+    "bbox_max": [
+     0.1277,
+     1.0,
+     0.3958
+    ],
+    "bbox_size": [
+     0.2553,
+     1.0,
+     0.7915
+    ],
+    "skins": 1,
+    "animations": 0,
+    "skin_details": [
+     {
+      "name": "Armature",
+      "joint_count": 80,
+      "root": "",
+      "joints": [
+       "root",
+       "pelvis",
+       "spine_01",
+       "spine_02",
+       "spine_03",
+       "spine_04",
+       "spine_05",
+       "neck_01",
+       "neck_02",
+       "head",
+       "clavicle_l",
+       "upperarm_l",
+       "lowerarm_l",
+       "lowerarm_twist_02_l",
+       "lowerarm_twist_01_l",
+       "hand_l",
+       "index_metacarpal_l",
+       "index_01_l",
+       "index_02_l",
+       "index_03_l",
+       "middle_metacarpal_l",
+       "middle_01_l",
+       "middle_02_l",
+       "middle_03_l",
+       "thumb_01_l",
+       "thumb_02_l",
+       "thumb_03_l",
+       "pinky_metacarpal_l",
+       "pinky_01_l",
+       "pinky_02_l",
+       "pinky_03_l",
+       "ring_metacarpal_l",
+       "ring_01_l",
+       "ring_02_l",
+       "ring_03_l",
+       "upperarm_twist_01_l",
+       "upperarm_twist_02_l",
+       "clavicle_r",
+       "upperarm_r",
+       "lowerarm_r",
+       "lowerarm_twist_02_r",
+       "lowerarm_twist_01_r",
+       "hand_r",
+       "pinky_metacarpal_r",
+       "pinky_01_r",
+       "pinky_02_r",
+       "pinky_03_r",
+       "ring_metacarpal_r",
+       "ring_01_r",
+       "ring_02_r",
+       "ring_03_r",
+       "middle_metacarpal_r",
+       "middle_01_r",
+       "middle_02_r",
+       "middle_03_r",
+       "index_metacarpal_r",
+       "index_01_r",
+       "index_02_r",
+       "index_03_r",
+       "thumb_01_r",
+       "thumb_02_r",
+       "thumb_03_r",
+       "upperarm_twist_01_r",
+       "upperarm_twist_02_r",
+       "thigh_r",
+       "calf_r",
+       "foot_r",
+       "ball_r",
+       "calf_twist_02_r",
+       "calf_twist_01_r",
+       "thigh_twist_01_r",
+       "thigh_twist_02_r",
+       "thigh_l",
+       "calf_l",
+       "foot_l",
+       "ball_l",
+       "calf_twist_02_l",
+       "calf_twist_01_l",
+       "thigh_twist_01_l",
+       "thigh_twist_02_l"
+      ]
+     }
+    ],
+    "animation_details": []
+   },
+   "message": null
+  },
+  {
+   "asset": "chr_lale",
+   "variant": "export_fbx",
+   "file": null,
+   "other_file": "chr_lale/rigged_export.fbx",
+   "tool": "tripo_export_model",
+   "params": {
+    "idempotency_key": "st3-chr_lale-export-fbx-1",
+    "source_model_id": "01a21e62-47a6-7ef5-bc47-7c0fd0b25f04",
+    "format": "fbx",
+    "texture_packaging": "embedded",
+    "name": "rigged_export"
+   },
+   "task_id": "01a21e63-c700-729d-82e6-be9c5a4b2369",
+   "model_id": null,
+   "status": "success",
+   "credits": "not reported by the MCP (see REPORT.md)",
+   "seconds_server": 23.6,
+   "task_created": "2026-11-27T19:03:05.232Z",
+   "task_finished": "2026-11-27T19:03:28.815Z",
+   "server_numbers": {
+    "animation_clip": null
+   },
+   "glb_url": null,
+   "url_expires": null,
+   "stats": null,
+   "message": null
+  }
+ ]
+}
