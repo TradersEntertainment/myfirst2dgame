@@ -520,6 +520,7 @@ struct ZoneSpec {
 //                      "set lokum.flame 1" = kindle from the sky, "0" = put out (R10 semantics)
 //   lokum.flame_hour   Output: his flame's hour, -1 when out
 //   lokum.settled      Output: 1 while he is settled (sent and arrived, staying, riding, asleep)
+//   lale.matches       Plain, writable: she has her matchbox (initial start.matches; V5)
 //   <flame>.lit        FlameLit, writable like lokum.flame, for every flame prop and flame item
 //   <flame>.hour       Output: the flame's hour, -1 when out
 //   <ride>.progress    Output 0..1 along the ride path; <ride>.active Output 0/1
@@ -780,8 +781,8 @@ struct CameraParams {
     float lookahead = 1.2f;             // metres ahead in the walking direction
     float smooth = 0.6f;                // follow smoothing time (s)
     float offset_x = 0.0f;
-    float aperture = 2.8f;
-    float sensor = 64.0f;               // mm
+    float aperture = 5.6f;              // a film camera, not a miniature (DIRECTION_V2 4.5)
+    float sensor = 36.0f;               // mm
     float focus_offset = 0.0f;          // added to the focus distance
     float letterbox = 0.0f;
     float x_lo = -float_big;            // clamp of the camera x (chapter ends)
@@ -889,6 +890,8 @@ struct StartSpec {
     Index holding = no_index;
     bool has_lokum_at = false;
     FlameInit lokum_flame;              // default out (R11.1: each chapter says)
+    bool matches = true;                // "matches": Lale has her matchbox (automatic var lale.matches,
+                                        // Plain, writable: P1 sets it when she pockets the box; V5)
 };
 
 // ------------------------------------------------------------------ the chapter

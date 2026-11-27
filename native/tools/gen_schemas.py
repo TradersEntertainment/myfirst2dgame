@@ -98,7 +98,7 @@ chapter = {
             "who": {"enum": ["both", "player", "companion"]}, "vehicle": id_, "seat": vec3, "lokum_seat": vec3, "speed": num,
             "ease": ease, "lale_clip": id_, "lokum_clip": id_, "shot": id_, "do_end": alist}, ["id", "path"])},
   "start": obj({"at": anchor, "facing": num, "lokum": {"enum": ["follow", "asleep", "absent"]}, "lokum_at": anchor,
-                "lokum_flame": flame_init, "holding": id_}, ["at"]),
+                "lokum_flame": flame_init, "matches": {"type": "boolean"}, "holding": id_}, ["at"]),
   "static": {"type": "array", "items": obj({"asset": id_, **placement, "layer": {"enum": ["fore", "play", "close", "mid", "distant"]},
              "shadows": {"type": "boolean"}, "scatter": {"type": "array", "items": {"type": "array", "items": num,
              "minItems": 5, "maxItems": 5}}}, ["asset"])},

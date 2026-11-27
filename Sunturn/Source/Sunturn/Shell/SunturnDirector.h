@@ -25,7 +25,10 @@
 class APlayerController;
 class ASunturnHUD;
 class UCameraComponent;
+class UInstancedStaticMeshComponent;
+class UMaterialInstanceDynamic;
 class USceneComponent;
+class UStaticMeshComponent;
 class USunturnAssetLibrary;
 class USunturnAudio;
 class USunturnCameraRig;
@@ -63,6 +66,9 @@ private:
 	void ReloadData();
 	void BuildUi();
 	FSunturnDiagContext MakeDiagContext() const;
+	// The light maquette's glow quads and motes (SunturnDirectorDemo.cpp).
+	void ApplyDemoVisuals();
+	void ClearDemoVisuals();
 
 	// ---- components made in the constructor ----
 	UPROPERTY()
@@ -114,4 +120,22 @@ private:
 	float QuitAtSeconds = -1.0f;       // -1 = no quit planned
 	float SmoothedFps = 0.0f;
 	TArray<FString> FontLines;
+
+	// ---- the light maquette (-SunturnProbeFile=probe_demo, -SunturnDemo, -SunturnDemoState=, -SunturnNoHud) ----
+	bool bNoHud = false;                 // -SunturnNoHud: no HUD at all (stills)
+
+	UPROPERTY()
+	TMap<int32, TObjectPtr<UStaticMeshComponent>> DemoGlowComps;
+
+	UPROPERTY()
+	TMap<int32, TObjectPtr<UMaterialInstanceDynamic>> DemoGlowMids;
+
+	UPROPERTY()
+	TArray<TObjectPtr<UInstancedStaticMeshComponent>> DemoMoteComps;
+
+	UPROPERTY()
+	TArray<TObjectPtr<UMaterialInstanceDynamic>> DemoMoteMids;
+
+	TMap<int32, FLinearColor> DemoGlowApplied;   // colour + intensity last sent (A = intensity)
+	bool bDemoUsesGlow = false;                  // the glow material was found when the visuals were made
 };

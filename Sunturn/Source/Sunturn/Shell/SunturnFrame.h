@@ -25,6 +25,8 @@ struct FSunturnInput
 	float TurnAxis = 0.0f;     // -1..1 continuous hour turning (LB/RB, or A/D while Tab is held)
 	float TurnNotches = 0.0f;  // mouse wheel notches since the last frame (+ = forward in time)
 	bool bGamepad = false;     // last input came from a gamepad
+	bool bInteract = false;    // E / gamepad X held (a press shorter than a frame still shows for one frame)
+	bool bCompanion = false;   // Q / gamepad Y held (same)
 
 	// Edges: true once when the key went down (kept until the director consumes them).
 	bool bToggleOverlay = false;  // F1

@@ -60,14 +60,33 @@ JOBS = {
         remove=('tree_hero', 'tree_small'),
         place=[('chimney_house', 'text', 'mat', -4.4, 7.6, 0, 'text/matte'), ('chimney_house', 'lowpoly', 'mat', 6.3, 7.4, 0, 'lowpoly/matte')],
         shots={'game': dict(target_x=0.4)}),
+    # every asset together: raw Tripo model (as generated) next to its ingested contract file
+    'all': dict(
+        layout={'lale': (1.75, 0.05)},
+        remove=('tree_hero', 'tree_small', 'boulder', 'bush1'),
+        place=[('donkey', 'text', 'as', -5.4, pc(-5.4, 0.5), 62, 'raw'), ('ingested', 'tpo_donkey_a', '', -3.3, pc(-3.3, 0.5), 62, 'ing'),
+               ('tortoise', 'image', 'as', -0.95, pc(-0.95, -0.15), 72, 'raw'), ('ingested', 'tpo_tortoise_a', '', -0.5, pc(-0.5, -0.15), 72, 'ing'),
+               ('rooster', 'lowpoly', 'as', 0.15, pc(0.15, -0.2), 60, 'raw'), ('ingested', 'tpo_rooster_a', '', 0.6, pc(0.6, -0.2), 60, 'ing'),
+               ('ingested', 'tpo_rooster_b', '', 1.05, pc(1.05, -0.2), 60, 'ing'),
+               ('cat_loaf', 'lowpoly', 'as', 2.3, pc(2.3, -0.35), 25, 'raw'), ('ingested', 'tpo_cat_a', '', 2.8, pc(2.8, -0.35), 25, 'ing'),
+               ('ingested', 'tpo_cat_b', '', 3.3, pc(3.3, -0.35), 25, 'ing'),
+               ('fountain', 'text', 'as', 4.6, pc(4.6, 1.0), 0, 'raw'), ('ingested', 'tpo_fountain_a', '', 5.9, pc(5.9, 1.0), 0, 'ing'),
+               ('chimney_house', 'text', 'as', -4.4, 7.6, 0, 'raw'), ('ingested', 'tpo_chimney_a', '', 6.3, 7.4, 0, 'ing')],
+        shots={'game': dict(target_x=0.0),
+               'close_l': dict(target_x=-2.6, path_y=0.2, dist=8.0, height=1.4, look_h=0.8, fstop=5.6),
+               'close_m': dict(target_x=1.2, path_y=0.0, dist=4.6, height=0.85, look_h=0.3, fstop=5.6),
+               'close_r': dict(target_x=5.25, path_y=0.9, dist=6.0, height=1.4, look_h=1.0, fstop=5.6)}),
 }
 
 
 def place_model(asset, variant, lk, x, y, yaw, sink=0.0):
-    ob = T.load_asset(asset, variant, name=f'tripo_{asset}_{variant}_{lk}')
-    T.set_look(ob, LOOKS.get(lk, lk))
+    if asset == 'ingested':   # a contract file written by ingest.py: already at true size, origin on the ground
+        ob = T.import_plain(os.path.join(HERE, 'ingested', variant + '.glb'), variant)
+    else:
+        ob = T.load_asset(asset, variant, name=f'tripo_{asset}_{variant}_{lk}')
+        T.set_look(ob, LOOKS.get(lk, lk))
     z = E.ground_height(x, y)
-    if asset == 'chimney_house':
+    if asset == 'chimney_house' or variant.startswith('tpo_chimney'):
         lo, hi = T.bounds(ob)
         # stand the broad base on the lowest ground point under its footprint
         z = min(E.ground_height(x + dx, y + dy) for dx in (lo[0], 0, hi[0]) for dy in (lo[1], 0, hi[1])) - 0.05
@@ -84,7 +103,7 @@ def camera(shot):
     return look.game_camera(tx, py, **kw)
 
 
-def run(job, res, samples, mood='dawn'):
+def run(job, res, samples, mood='dawn', shots=None):
     cfg = JOBS[job]
     S.LAYOUT.update(cfg.get('layout', {}))
     S.build_scene(mood)
@@ -98,8 +117,10 @@ def run(job, res, samples, mood='dawn'):
     os.makedirs(OUT, exist_ok=True)
     json.dump(dict(job=job, place=cfg['place']), open(f'{OUT}/{job}.json', 'w'))
     for name, shot in cfg['shots'].items():
+        if shots and name not in shots:
+            continue
         camera(shot)
-        look.render(f'{OUT}/{job}_{name}.png')
+        look.render(f'{OUT}/{job}_{mood}_{name}.png' if mood != 'dawn' else f'{OUT}/{job}_{name}.png')
         print('rendered', job, name)
 
 
@@ -108,4 +129,6 @@ if __name__ == '__main__':
     job = argv[0]
     res = tuple(int(v) for v in argv[1].split('x')) if len(argv) > 1 else (960, 540)
     samples = int(argv[2]) if len(argv) > 2 else 32
-    run(job, res, samples)
+    mood = argv[3] if len(argv) > 3 else 'dawn'
+    shots = argv[4].split(',') if len(argv) > 4 else None
+    run(job, res, samples, mood, shots)

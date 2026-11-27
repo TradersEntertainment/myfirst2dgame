@@ -12,6 +12,7 @@
 #include "CoreMinimal.h"
 
 #include "Shell/SunturnFrame.h"
+#include "Shell/Demo/st_demo.h"   // the light maquette's portable logic (no Unreal headers)
 
 class FSunturnDiagnostics;
 class USunturnAssetLibrary;
@@ -25,6 +26,42 @@ struct FSunturnProbeUiInfo
 	FString QualityText;
 	bool bSafeMode = false;
 	TArray<FString> NoticeLines;       // short-lived message (F9: where the files were written)
+};
+
+// ---- the light maquette (probe_demo.json, "demo": "hour_garden"): what the director draws besides
+// the frame. A glow is a camera-facing quad with the glow material (bright tint without it); motes
+// are drawn as one instanced group per hour band. ----
+struct FSunturnGlowState
+{
+	int32 Id = 0;
+	FSunturnVecS Pos;              // centre of the quad
+	float SizeX = 0.1f;            // metres
+	float SizeY = 0.1f;
+	FLinearColor Color = FLinearColor(1.0f, 1.0f, 1.0f);   // linear
+	float Intensity = 0.0f;        // emissive level; 0 hides it
+};
+
+struct FSunturnMoteGroup
+{
+	FLinearColor Color = FLinearColor(1.0f, 1.0f, 1.0f);
+	float Intensity = 0.0f;
+	TArray<FSunturnVecS> Pos;      // centres
+	TArray<float> Size;            // diameters, metres
+};
+
+// One engine-shape part of a look (probe_demo.json "looks" / "actors").
+struct FSunturnDemoPart
+{
+	FString AssetId;
+	FSunturnVecS Pos;              // the shape's base point (the shell lifts centred shapes itself)
+	FSunturnVecS Scale = FSunturnVecS(1.0f, 1.0f, 1.0f);
+	float YawDeg = 0.0f;
+	float PitchDeg = 0.0f;
+	float RollDeg = 0.0f;
+	FString TintHex;
+	uint8 Grow = 0;                // 0 scale with the weight, 1 hang from the top, 2 glow quad
+	bool bKneel = false;           // Lale's body parts lower while she kneels
+	bool bShadows = true;
 };
 
 class FSunturnProbe
@@ -55,9 +92,27 @@ public:
 	// Sound ids for UI feedback (may be empty).
 	const FString& GetUiSelectSound() const { return UiSelectSound; }
 
+	// ---- the light maquette (SunturnProbeDemo.cpp) ----
+	// -SunturnDemo: run the demo even if the probe file does not declare it.
+	void SetForceDemo(bool bForce) { bForceDemo = bForce; }
+	// -SunturnDemoState=<name>: start (and restart on F5) in an authored state. False: unknown name.
+	bool SetDemoState(const FString& Name);
+	bool IsDemo() const { return bDemo; }
+	const TArray<FSunturnGlowState>& GetDemoGlows() const { return DemoGlows; }
+	const TArray<FSunturnMoteGroup>& GetDemoMotes() const { return DemoMotes; }
+
+	// q = yaw * pitch * roll in scene space (degrees; TECH_SPEC 3).
+	static FSunturnQuatS MakeRotation(float YawDeg, float PitchDeg, float RollDeg);
+
 private:
 	void UseBuiltInScene();
 	void SetDefaultTexts();
+	void LoadDemo(const st::json::Value* Root, FSunturnDiagnostics& Diag);
+	void UpdateDemo(float DeltaSeconds, const FSunturnInput& Input, FSunturnFrame& Out);
+	void BuildDemoUi(const FSunturnProbeUiInfo& Info, TArray<FSunturnUiCmd>& Ui) const;
+	void AddHourDial(TArray<FSunturnUiCmd>& Ui, float DialHour) const;
+	void AddDemoPart(const FSunturnDemoPart& Part, int32 Id, const FSunturnVecS& Origin, float Facing, float Weight,
+		float Kneel, TArray<FSunturnDynamicState>& Out) const;
 
 	// ---- scene description (from probe.json) ----
 	TArray<FSunturnPlacement> Statics;
@@ -101,4 +156,31 @@ private:
 	float Daylight = 1.0f;
 	float TimeSeconds = 0.0f;
 	uint32 AppliedStaticRevision = 0xFFFFFFFFu;
+
+	// ---- the light maquette ----
+	bool bDemo = false;
+	bool bForceDemo = false;
+	FString DemoState;                       // the authored state to start in (empty: "start")
+	stdemo::Game DemoGame;
+	TArray<FSunturnGlowState> DemoGlows;
+	TArray<FSunturnMoteGroup> DemoMotes;
+	TArray<TArray<FSunturnDemoPart>> DemoLooks;   // [kind * 4 + state]
+	TArray<FSunturnDemoPart> DemoLale;
+	TArray<FSunturnDemoPart> DemoLokum;
+	TArray<FSunturnDemoPart> DemoTaper;
+	float GlassLokum = 0.24f;
+	float GlassTaper = 0.14f;
+	float GlassLamp = 0.44f;
+	float GlowWindowScale = 1.0f;
+	float GlowGlassScale = 1.0f;
+	float GlowMoteScale = 1.0f;
+	float ExposureDayEv = 0.0f;
+	float ExposureNightEv = 0.0f;
+	FString DemoTitle;
+	TArray<FString> DemoHelp;
+	TArray<FString> DemoGuide;
+	TArray<FString> DemoGuideEn;
+	TMap<FString, FString> DemoPrompts;
+	FString DemoClosing;
+	FString DemoClosingEn;
 };

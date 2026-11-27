@@ -8,21 +8,45 @@
   "light_cd_lamp": 25.0,
   "light_blend": 0.7,
   "disc_on": false,
-  "sun_dir": {"day": [-0.6, -0.35, 0.72], "dawn": [-0.8, -0.45, 0.4]},
-  "little_sun_aim": [1.4, 1.2],
+  "sun_dir": {
+   "day": [
+    -0.75,
+    -0.35,
+    0.56
+   ],
+   "dawn": [
+    -0.8,
+    -0.45,
+    0.4
+   ]
+  },
+  "little_sun_aim": [
+   1.4,
+   1.2
+  ],
   "little_sun_inner": 4.0,
   "little_sun_outer": 20.0,
   "mist_h": 0.5,
-  "mist_bands": ["predawn", "dawn"]
+  "mist_bands": [
+   "predawn",
+   "dawn"
+  ]
  },
  "day": {
-  "mote_scale": 4.0, "mote_emit": 6.0, "mote_count_mul": 1.5,
-  "little_sun_on": true, "little_sun_day": true, "little_sun_cd": 800.0,
+  "mote_scale": 4.0,
+  "mote_emit": 6.0,
+  "mote_count_mul": 1.5,
+  "little_sun_on": true,
+  "little_sun_day": true,
+  "little_sun_cd": 800.0,
   "mist": 0.9
  },
  "night": {
-  "mote_scale": 2.5, "mote_emit": 5.0, "mote_count_mul": 1.0,
-  "little_sun_on": true, "little_sun_cd": 400.0,
+  "mote_scale": 2.5,
+  "mote_emit": 5.0,
+  "mote_count_mul": 1.0,
+  "little_sun_on": true,
+  "little_sun_cd": 400.0,
   "mist": 0.45
  }
 }

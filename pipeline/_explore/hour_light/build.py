@@ -88,6 +88,22 @@ def build_ground():
                 if vv < 0.02:
                     vv = 0.02 + 0.03 * ((yy * 0.37) % 1.0)
                 uvs.append((ii / nx, vv))
+    # foreground falloff: the lawn darkens and cools toward the camera so the play band pops
+    nt = m.node_tree
+    bs = nt.nodes.get('Principled BSDF')
+    ti = [n for n in nt.nodes if n.type == 'TEX_IMAGE'][0]
+    tc = nt.nodes.new('ShaderNodeTexCoord')
+    sep = nt.nodes.new('ShaderNodeSeparateXYZ')
+    nt.links.new(tc.outputs['Object'], sep.inputs[0])
+    mr = nt.nodes.new('ShaderNodeMapRange')
+    mr.inputs['From Min'].default_value = -2.2; mr.inputs['From Max'].default_value = -10.0
+    mr.inputs['To Min'].default_value = 0.0; mr.inputs['To Max'].default_value = 1.0
+    nt.links.new(sep.outputs['Y'], mr.inputs['Value'])
+    mix = nt.nodes.new('ShaderNodeMix'); mix.data_type = 'RGBA'; mix.blend_type = 'MULTIPLY'
+    mix.inputs['B'].default_value = (0.42, 0.5, 0.52, 1)
+    nt.links.new(mr.outputs['Result'], mix.inputs['Factor'])
+    nt.links.new(ti.outputs['Color'], mix.inputs['A'])
+    nt.links.new(mix.outputs['Result'], bs.inputs['Base Color'])
     return sbk.obj_from_pydata('ground', verts, faces, uvs, m)
 
 
@@ -763,7 +779,26 @@ def build_foreground_hg(seed=12):
             hgt = rng.uniform(0.35, hmax)
             cards.append(sbk.card_cross('fg', (x, y, gh(x, y) - 0.05), hgt, hgt * 1.1, gm, (0, 0.5, 0.5, 1),
                                         rot=rng.uniform(0, math.pi), n=2, tilt=rng.uniform(-0.3, 0.3), normal_up=0.3))
-    objs.append(sbk.mesh_from_cards('fg_ferns', cards, gm))
+    # a soft dark band of ferns along the very bottom edge (<= ~10 % of the frame height)
+    for i in range(70):
+        x = rng.uniform(-5.2, 5.2); y = rng.uniform(-11.2, -9.9)
+        hgt = rng.uniform(0.3, 0.75) * (1.3 if abs(x) > 3.2 else 1.0)
+        cards.append(sbk.card_cross('fgb', (x, y, gh(x, y) - 0.05), hgt, hgt * 1.1, gm, (0, 0.5, 0.5, 1),
+                                    rot=rng.uniform(0, math.pi), n=2, tilt=rng.uniform(-0.35, 0.35), normal_up=0.2))
+    fe = sbk.mesh_from_cards('fg_ferns', cards, gm)
+    dm = bpy.data.materials.get('hg.fgfern')
+    if dm is None:
+        dm = bpy.data.materials.new('hg.fgfern')
+        nt = dm.node_tree; bs = nt.nodes.get('Principled BSDF')
+        ti = nt.nodes.new('ShaderNodeTexImage'); ti.image = gm.node_tree.nodes['Image Texture'].image
+        mul = nt.nodes.new('ShaderNodeMix'); mul.data_type = 'RGBA'; mul.blend_type = 'MULTIPLY'; mul.inputs['Factor'].default_value = 1.0
+        mul.inputs['B'].default_value = (0.32, 0.4, 0.38, 1)
+        nt.links.new(ti.outputs['Color'], mul.inputs['A']); nt.links.new(mul.outputs['Result'], bs.inputs['Base Color'])
+        rnd = nt.nodes.new('ShaderNodeMath'); rnd.operation = 'ROUND'
+        nt.links.new(ti.outputs['Alpha'], rnd.inputs[0]); nt.links.new(rnd.outputs[0], bs.inputs['Alpha'])
+        dm.use_backface_culling = False
+    fe.data.materials[0] = dm
+    objs.append(fe)
     m, _ = A.rock_mat()
     for k, (x, y, s) in enumerate([(-4.2, -6.0, 0.3), (-3.8, -5.7, 0.18), (4.4, -6.3, 0.28), (1.6, -7.8, 0.16)]):
         r = sbk.blob_rock(f'fg_rock{k}', s, loc=(x, y, gh(x, y) + s * 0.2), scale=(1.4, 1.0, 0.7), seed=k + 30, subdiv=2, rough=0.3, mat=m)

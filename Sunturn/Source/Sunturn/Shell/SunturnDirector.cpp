@@ -83,7 +83,8 @@ void ASunturnDirector::BeginPlay()
 	// -SunturnProbeFile=<name>: load Content/Sunturn/Data/<name>.json instead of probe.json.
 	// Only a-z, 0-9 and _ are accepted (a plain file name, never a path).
 	FString ProbeFileText;
-	if (FParse::Value(FCommandLine::Get(), TEXT("SunturnProbeFile="), ProbeFileText))
+	const bool bProbeFileGiven = FParse::Value(FCommandLine::Get(), TEXT("SunturnProbeFile="), ProbeFileText);
+	if (bProbeFileGiven)
 	{
 		bool bNameOk = !ProbeFileText.IsEmpty();
 		for (const TCHAR Ch : ProbeFileText)
@@ -100,6 +101,29 @@ void ASunturnDirector::BeginPlay()
 			Diagnostics.Warn(FString::Printf(TEXT("-SunturnProbeFile=%s ignored (use only a-z, 0-9, _) - loading probe.json"), *ProbeFileText));
 		}
 	}
+
+	// The light maquette: -SunturnDemo runs it (with probe_demo.json unless a probe file is named),
+	// -SunturnDemoState=<name> starts in an authored state, -SunturnNoHud draws no HUD at all.
+	const bool bForceDemo = FParse::Param(FCommandLine::Get(), TEXT("SunturnDemo"));
+	FString DemoStateText;
+	const bool bDemoStateGiven = FParse::Value(FCommandLine::Get(), TEXT("SunturnDemoState="), DemoStateText);
+	if ((bForceDemo || bDemoStateGiven) && !bProbeFileGiven)
+	{
+		ProbeFile = TEXT("probe_demo");
+	}
+	Probe.SetForceDemo(bForceDemo);
+	if (bDemoStateGiven)
+	{
+		if (Probe.SetDemoState(DemoStateText))
+		{
+			Diagnostics.Info(FString::Printf(TEXT("-SunturnDemoState=%s"), *DemoStateText));
+		}
+		else
+		{
+			Diagnostics.Warn(FString::Printf(TEXT("-SunturnDemoState=%s is not a state (start t0d t1 t2 t0n t3 t4 t6 foil)"), *DemoStateText));
+		}
+	}
+	bNoHud = FParse::Param(FCommandLine::Get(), TEXT("SunturnNoHud"));
 
 	// ---- 1. data folder (TECH_SPEC 9.3 item 1) ----
 	DataDir = SunturnFiles::DataDir();
@@ -284,6 +308,7 @@ void ASunturnDirector::Tick(float DeltaSeconds)
 		Scenery->ApplyStatics(Frame.Statics, Frame.StaticRevision);
 		Scenery->ApplyDynamics(Frame.Dynamics);
 		Scenery->ApplyLights(Frame.Lights);
+		ApplyDemoVisuals();
 		Audio->ApplyAmbience(Frame.Ambience);
 	}
 	else
@@ -424,6 +449,7 @@ void ASunturnDirector::ReloadData()
 	{
 		Audio->Clear();
 	}
+	ClearDemoVisuals();
 	if (!bDataDirFound || AssetLibrary == nullptr)
 	{
 		Diagnostics.Error(TEXT("data folder still missing"));
@@ -466,6 +492,10 @@ FSunturnDiagContext ASunturnDirector::MakeDiagContext() const
 void ASunturnDirector::BuildUi()
 {
 	Frame.Ui.Reset();
+	if (bNoHud)
+	{
+		return;   // -SunturnNoHud: stills without any HUD
+	}
 	FSunturnProbeUiInfo Info;
 	Info.bDataDirMissing = !bDataDirFound;
 	Info.bImportNotRun = (AssetLibrary != nullptr) && !AssetLibrary->HasManifest();

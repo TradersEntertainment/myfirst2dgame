@@ -46,5 +46,7 @@ private:
 	FSunturnInput Pending;
 	TWeakObjectPtr<AActor> DirectorActor;   // weak: the controller never keeps the director alive
 	bool bDebugKeysChecked = false;
+	bool bInteractLatch = false;    // E / X went down since the last ConsumeInput
+	bool bCompanionLatch = false;   // Q / Y went down since the last ConsumeInput
 	FString DebugKeysNote;
 };

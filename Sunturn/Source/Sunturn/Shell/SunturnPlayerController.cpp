@@ -179,6 +179,25 @@ void ASunturnPlayerController::PollInput()
 	}
 	Pending.TurnNotches += Notches;
 
+	// ---- E / gamepad X (interact) and Q / gamepad Y (Lokum): levels; the game tells tap from hold.
+	// A press that starts and ends between two director ticks is latched so it is never lost. ----
+	const bool bInteractNow = IsInputKeyDown(EKeys::E) || IsInputKeyDown(EKeys::Gamepad_FaceButton_Left);
+	const bool bCompanionNow = IsInputKeyDown(EKeys::Q) || IsInputKeyDown(EKeys::Gamepad_FaceButton_Top);
+	if (WasInputKeyJustPressed(EKeys::E) || WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Left))
+	{
+		bInteractLatch = true;
+	}
+	if (WasInputKeyJustPressed(EKeys::Q) || WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Top))
+	{
+		bCompanionLatch = true;
+	}
+	Pending.bInteract = bInteractNow || bInteractLatch;
+	Pending.bCompanion = bCompanionNow || bCompanionLatch;
+	if (IsInputKeyDown(EKeys::Gamepad_FaceButton_Left) || IsInputKeyDown(EKeys::Gamepad_FaceButton_Top))
+	{
+		Pending.bGamepad = true;
+	}
+
 	// ---- shell keys (edges are kept until the director consumes them) ----
 	if (WasInputKeyJustPressed(EKeys::F1)) { Pending.bToggleOverlay = true; }
 	if (WasInputKeyJustPressed(EKeys::F2)) { Pending.bCycleQuality = true; }
@@ -194,6 +213,9 @@ FSunturnInput ASunturnPlayerController::ConsumeInput()
 	Pending.bCycleQuality = false;
 	Pending.bReloadData = false;
 	Pending.bWriteReport = false;
+	// The latch has been seen once; from now on the key's real level decides.
+	bInteractLatch = false;
+	bCompanionLatch = false;
 	return Result;
 }
 

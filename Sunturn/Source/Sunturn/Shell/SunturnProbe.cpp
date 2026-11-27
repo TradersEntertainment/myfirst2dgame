@@ -41,7 +41,9 @@ namespace
 		FSunturnVecS Scale(1.0f, 1.0f, 1.0f);
 		SunturnFiles::GetVec3(Obj, "scale", Scale);
 		Out.Xform.Pos = Pos;
-		Out.Xform.Rot = SunturnSpace::YawQuat(SunturnFiles::GetNumber(Obj, "yaw", 0.0f));
+		// "pitch" and "roll" (degrees, optional) are used by the light maquette's pitched roofs and quads.
+		Out.Xform.Rot = FSunturnProbe::MakeRotation(SunturnFiles::GetNumber(Obj, "yaw", 0.0f),
+			SunturnFiles::GetNumber(Obj, "pitch", 0.0f), SunturnFiles::GetNumber(Obj, "roll", 0.0f));
 		Out.Xform.Scale = Scale;
 		Out.TintHex = SunturnFiles::GetString(Obj, "tint", FString());
 		Out.bCastShadows = SunturnFiles::GetBool(Obj, "shadows", true);
@@ -135,6 +137,40 @@ namespace
 				Placement.TintHex = Tint;
 				Placement.bCastShadows = bShadows;
 				Out.Add(Placement);
+			}
+		}
+	}
+
+	// "kits": [{ "at_x": [x, ...], "parts": [placements] }]: the same parts repeated at each x
+	// (the light maquette's four identical cottages).
+	void ExpandKits(const st::json::Value* Root, TArray<FSunturnPlacement>& Out)
+	{
+		const st::json::Value* Kits = SunturnFiles::GetArrayField(Root, "kits");
+		if (Kits == nullptr)
+		{
+			return;
+		}
+		for (std::size_t Index = 0; Index < Kits->size(); ++Index)
+		{
+			const st::json::Value* Kit = &Kits->at(Index);
+			const st::json::Value* AtX = SunturnFiles::GetArrayField(Kit, "at_x");
+			const st::json::Value* Parts = SunturnFiles::GetArrayField(Kit, "parts");
+			if (AtX == nullptr || Parts == nullptr)
+			{
+				continue;
+			}
+			for (std::size_t I = 0; I < AtX->size(); ++I)
+			{
+				const float X = AtX->at(I).as_float(0.0f);
+				for (std::size_t P = 0; P < Parts->size(); ++P)
+				{
+					FSunturnPlacement Placement;
+					if (ReadPlacement(&Parts->at(P), Placement))
+					{
+						Placement.Xform.Pos.X += X;
+						Out.Add(Placement);
+					}
+				}
 			}
 		}
 	}
@@ -250,6 +286,7 @@ void FSunturnProbe::UseBuiltInScene()
 bool FSunturnProbe::Load(const FString& DataDir, const FString& FileStem, FSunturnDiagnostics& Diag)
 {
 	++StaticRevision;
+	bDemo = false;
 	Statics.Reset();
 	CalibrationIds.Reset();
 	PlaceholderSizes.Empty();
@@ -301,6 +338,7 @@ bool FSunturnProbe::Load(const FString& DataDir, const FString& FileStem, FSuntu
 	// ---- statics and rows ----
 	ReadPlacementArray(Root, "statics", Statics);
 	ExpandRows(Root, Statics);
+	ExpandKits(Root, Statics);
 	for (const FSunturnPlacement& Placement : Statics)
 	{
 		if (Placement.AssetId.StartsWith(TEXT("cal_")) && !CalibrationIds.Contains(Placement.AssetId))
@@ -350,6 +388,7 @@ bool FSunturnProbe::Load(const FString& DataDir, const FString& FileStem, FSuntu
 	}
 
 	Status = FString::Printf(TEXT("%s: %d static placements, %d calibration ids"), *FileName, Statics.Num(), CalibrationIds.Num());
+	LoadDemo(Root, Diag);   // the light maquette, when the file (or -SunturnDemo) asks for it
 	Diag.Info(Status);
 	return true;
 }
@@ -371,10 +410,19 @@ void FSunturnProbe::SetHour(float NewHour)
 	}
 	Hour = H;
 	bHourInitialized = true;
+	if (bDemo)
+	{
+		DemoGame.set_sky_hour(H);
+	}
 }
 
 void FSunturnProbe::Update(float DeltaSeconds, const FSunturnInput& Input, FSunturnFrame& Out)
 {
+	if (bDemo)
+	{
+		UpdateDemo(DeltaSeconds, Input, Out);
+		return;
+	}
 	const float Dt = FMath::Clamp(DeltaSeconds, 0.0f, 0.1f);
 	TimeSeconds += Dt;
 

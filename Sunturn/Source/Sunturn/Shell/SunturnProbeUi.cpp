@@ -135,6 +135,11 @@ void FSunturnProbe::BuildUi(const FSunturnProbeUiInfo& Info, TArray<FSunturnUiCm
 		AddNotePanel(Ui, TextDataMissing, 360.0f, 40.0f);
 		return;
 	}
+	if (bDemo)
+	{
+		BuildDemoUi(Info, Ui);   // the light maquette's own HUD (SunturnProbeDemo.cpp)
+		return;
+	}
 
 	// ---- title card: elegant serif, wide letter spacing ----
 	AddRoundRect(Ui, 400.0f, 30.0f, 1120.0f, 118.0f, 28.0f, PanelDark);
@@ -178,38 +183,7 @@ void FSunturnProbe::BuildUi(const FSunturnProbeUiInfo& Info, TArray<FSunturnUiCm
 		AddNotePanel(Ui, Info.NoticeLines, 520.0f, 22.0f);
 	}
 
-	// ---- hour dial (bottom left): a brass arc, the sun by day, the moon by night ----
-	const float Cx = 190.0f;
-	const float Cy = 905.0f;
-	const float DialRadius = 100.0f;
-	AddCircle(Ui, Cx, Cy - 20.0f, 140.0f, 0.0f, PanelDark);
-	AddLine(Ui, Cx - 122.0f, Cy, Cx + 122.0f, Cy, 2.0f, Rgba(216, 180, 106, 160));
-	AddArc(Ui, Cx, Cy, DialRadius, 180.0f, 360.0f, 3.0f, Brass);
-	for (int32 Tick = 0; Tick <= 4; ++Tick)
-	{
-		// ticks every 3 hours from 06 to 18
-		const float A = (180.0f + 45.0f * float(Tick)) * 3.14159265f / 180.0f;
-		AddLine(Ui, Cx + (DialRadius - 9.0f) * std::cos(A), Cy + (DialRadius - 9.0f) * std::sin(A),
-			Cx + (DialRadius + 9.0f) * std::cos(A), Cy + (DialRadius + 9.0f) * std::sin(A), 2.0f, Brass);
-	}
-	const bool bDay = Hour >= 6.0f && Hour < 18.0f;
-	const float Along = bDay ? (Hour - 6.0f) / 12.0f : std::fmod(Hour + 6.0f, 24.0f) / 12.0f;   // 0..1 across the arc
-	const float DotAngle = (180.0f + 180.0f * FMath::Clamp(Along, 0.0f, 1.0f)) * 3.14159265f / 180.0f;
-	const float DotX = Cx + DialRadius * std::cos(DotAngle);
-	const float DotY = Cy + DialRadius * std::sin(DotAngle);
-	if (bDay)
-	{
-		AddCircle(Ui, DotX, DotY, 13.0f, 0.0f, Rgba(240, 176, 64, 255));
-		AddCircle(Ui, DotX, DotY, 19.0f, 2.0f, Rgba(240, 176, 64, 150));
-	}
-	else
-	{
-		AddCircle(Ui, DotX, DotY, 11.0f, 0.0f, Rgba(220, 230, 255, 255));
-	}
-	const int32 Minutes = int32(Hour * 60.0f + 0.5f) % (24 * 60);
-	const FString Clock = TwoDigits(Minutes / 60) + TEXT(":") + TwoDigits(Minutes % 60);
-	AddText(Ui, Clock, Cx, Cy - 60.0f, ESunturnFont::Ui, 36.0f, Cream, ESunturnAlign::Center, 1.0f);
-	AddText(Ui, FString(SunturnProbeSky::MoodNameTr(Hour)), Cx, Cy + 16.0f, ESunturnFont::Hand, 26.0f, Brass, ESunturnAlign::Center, 0.0f);
+	AddHourDial(Ui, Hour);
 
 	// ---- colour bars (bottom right) with hex labels ----
 	struct FSwatch { uint8 R; uint8 G; uint8 B; const TCHAR* Label; };
@@ -241,4 +215,43 @@ void FSunturnProbe::BuildUi(const FSunturnProbeUiInfo& Info, TArray<FSunturnUiCm
 		AddText(Ui, TextHelp[Index], 380.0f, 952.0f + 30.0f * float(Index), ESunturnFont::Ui, bLast ? 18.0f : 24.0f,
 			bLast ? Rgba(244, 233, 208, 190) : Cream, ESunturnAlign::Left, 0.0f);
 	}
+}
+
+// The hour dial (bottom left): a brass arc, the sun by day, the moon by night.
+void FSunturnProbe::AddHourDial(TArray<FSunturnUiCmd>& Ui, float DialHour) const
+{
+	const FColor Cream = Rgba(244, 233, 208, 255);
+	const FColor Brass = Rgba(216, 180, 106, 255);
+	const FColor PanelDark = Rgba(20, 24, 40, 120);
+	const float Cx = 190.0f;
+	const float Cy = 905.0f;
+	const float DialRadius = 100.0f;
+	AddCircle(Ui, Cx, Cy - 20.0f, 140.0f, 0.0f, PanelDark);
+	AddLine(Ui, Cx - 122.0f, Cy, Cx + 122.0f, Cy, 2.0f, Rgba(216, 180, 106, 160));
+	AddArc(Ui, Cx, Cy, DialRadius, 180.0f, 360.0f, 3.0f, Brass);
+	for (int32 Tick = 0; Tick <= 4; ++Tick)
+	{
+		// ticks every 3 hours from 06 to 18
+		const float A = (180.0f + 45.0f * float(Tick)) * 3.14159265f / 180.0f;
+		AddLine(Ui, Cx + (DialRadius - 9.0f) * std::cos(A), Cy + (DialRadius - 9.0f) * std::sin(A),
+			Cx + (DialRadius + 9.0f) * std::cos(A), Cy + (DialRadius + 9.0f) * std::sin(A), 2.0f, Brass);
+	}
+	const bool bDay = DialHour >= 6.0f && DialHour < 18.0f;
+	const float Along = bDay ? (DialHour - 6.0f) / 12.0f : std::fmod(DialHour + 6.0f, 24.0f) / 12.0f;   // 0..1 across the arc
+	const float DotAngle = (180.0f + 180.0f * FMath::Clamp(Along, 0.0f, 1.0f)) * 3.14159265f / 180.0f;
+	const float DotX = Cx + DialRadius * std::cos(DotAngle);
+	const float DotY = Cy + DialRadius * std::sin(DotAngle);
+	if (bDay)
+	{
+		AddCircle(Ui, DotX, DotY, 13.0f, 0.0f, Rgba(240, 176, 64, 255));
+		AddCircle(Ui, DotX, DotY, 19.0f, 2.0f, Rgba(240, 176, 64, 150));
+	}
+	else
+	{
+		AddCircle(Ui, DotX, DotY, 11.0f, 0.0f, Rgba(220, 230, 255, 255));
+	}
+	const int32 Minutes = int32(DialHour * 60.0f + 0.5f) % (24 * 60);
+	const FString Clock = TwoDigits(Minutes / 60) + TEXT(":") + TwoDigits(Minutes % 60);
+	AddText(Ui, Clock, Cx, Cy - 60.0f, ESunturnFont::Ui, 36.0f, Cream, ESunturnAlign::Center, 1.0f);
+	AddText(Ui, FString(SunturnProbeSky::MoodNameTr(DialHour)), Cx, Cy + 16.0f, ESunturnFont::Hand, 26.0f, Brass, ESunturnAlign::Center, 0.0f);
 }

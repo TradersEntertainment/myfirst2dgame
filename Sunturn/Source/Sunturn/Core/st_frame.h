@@ -168,8 +168,8 @@ struct CameraView {
     Vec3 target;                    // look-at point; up vector is +Y
     float fov_v_deg = 24.7f;        // vertical field of view
     float focus_distance_m = 16.0f; // DOF focus (distance from camera)
-    float aperture_fstop = 2.8f;    // physically based; small numbers = shallow
-    float sensor_width_mm = 64.0f;  // large virtual sensor -> miniature look
+    float aperture_fstop = 5.6f;    // physically based; small numbers = shallow
+    float sensor_width_mm = 36.0f;  // a film camera (DIRECTION_V2 4.5); larger sensors look like miniatures
     float letterbox = 0.0f;         // 0..1 (bars drawn by the UI list; informative here)
     float clip_start_m = 0.1f;
     bool cut = false;               // true on frames where the camera jumped (reset temporal effects)
