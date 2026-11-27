@@ -7,6 +7,7 @@
 #include "Engine/Engine.h"
 #include "Engine/Font.h"
 #include "Engine/Texture2D.h"
+#include "Fonts/CompositeFont.h"   // FStandaloneCompositeFont
 #include "Fonts/SlateFontInfo.h"
 #include "GameFramework/HUD.h"
 #include "GameFramework/PlayerController.h"
@@ -44,13 +45,22 @@ namespace
 	// the Slate branch below is left out, every text uses the engine font, and the F1 overlay /
 	// F9 report say so. Either way the project compiles. (FontInfoT is always FSlateFontInfo;
 	// it is a template parameter only so the compiler tests the real engine type.)
+	// Builds a Slate font from one TTF file. The (path, size) constructor is deprecated since
+	// UE 5.6 (Fonts/SlateFontInfo.h); this does what that constructor did inside the engine
+	// (LegacySlateFontInfoCache.cpp): wrap the file in a one-font composite font, loaded lazily.
+	template <typename FontInfoT>
+	FontInfoT MakeFileFontInfo(const FString& Path, float Points)
+	{
+		return FontInfoT(MakeShared<FStandaloneCompositeFont>(NAME_None, Path, EFontHinting::Default, EFontLoadingPolicy::LazyLoad), Points);
+	}
+
 	template <typename FontInfoT>
 	constexpr bool HasSlateFileFonts()
 	{
 		return requires (const FString& Path, float Points, const FVector2D& Pos, const FText& Text, const FLinearColor& Color)
 		{
-			FontInfoT(Path, Points);
-			FCanvasTextItem(Pos, Text, FontInfoT(Path, Points), Color);
+			MakeFileFontInfo<FontInfoT>(Path, Points);
+			FCanvasTextItem(Pos, Text, MakeFileFontInfo<FontInfoT>(Path, Points), Color);
 		};
 	}
 
@@ -69,7 +79,7 @@ namespace
 			const FontInfoT* FontInfo = Cache.Find(CacheKey);
 			if (FontInfo == nullptr)
 			{
-				Cache.Add(CacheKey, FontInfoT(FontPath, Points));
+				Cache.Add(CacheKey, MakeFileFontInfo<FontInfoT>(FontPath, Points));
 				FontInfo = Cache.Find(CacheKey);
 			}
 			if (FontInfo == nullptr)
