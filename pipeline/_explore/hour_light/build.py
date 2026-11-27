@@ -96,7 +96,7 @@ def build_ground():
 # ------------------------------------------------------------------------------------------
 HG_SW = [('#4a6cf0', '#5a7cff'),   # 0 morning-glory blue
          ('#f6f2ff', '#e8e4ff'),   # 1 glory throat white
-         ('#9a5cc0', '#8a4cb0'),   # 2 glory bud violet
+         ('#7a6a8a', '#6a5a7a'),   # 2 glory bud (shut, muted)
          ('#4f8a3a', '#3f7a30'),   # 3 leaf green
          ('#e0307e', '#d02870'),   # 4 aksam magenta
          ('#f6c63a', '#ecb82a'),   # 5 aksam yellow
@@ -377,7 +377,7 @@ def build_window_box(name, base):
         z = 0.17 + rng.uniform(0, 0.07)
         f = trumpet(name + f'_fo{i}', 0.072, 0.06, m, hsw(0), tilt=rng.uniform(55, 75), throat=hsw(1))
         sbk.move(f, loc=(x, -0.1, z)); opn.append(f)
-        b = sbk.cyl(name + f'_fb{i}', 0.022, 0.004, 0.08, loc=(x, -0.06, z + 0.02), rot=(rng.uniform(-0.3, 0.3), rng.uniform(-0.3, 0.3), 0), segs=6, mat=m)
+        b = sbk.cyl(name + f'_fb{i}', 0.015, 0.003, 0.06, loc=(x, -0.05, z + 0.0), rot=(rng.uniform(-0.3, 0.3), rng.uniform(-0.3, 0.3), 0), segs=6, mat=m)
         sbk.uv_fill(b, hsw(2)); sht.append(b)
     o = sbk.join(opn, name + '_open'); s = sbk.join(sht, name + '_shut')
     for ob in (body, o, s):
@@ -601,14 +601,14 @@ def build_stovepipe(name, base_x, wall_y, h_out=2.2, h_top=3.45, out=0.45):
     return pipe, top
 
 
-def build_smoke(name, top, seed=1, n=11, rise=2.0, drift=0.7):
-    mat = bpy.data.materials.get('hg.smoke') or soft_alpha_mat('hg.smoke', smoke_texture(), (0.86, 0.86, 0.88), alpha_mul=0.7)
+def build_smoke(name, top, seed=1, n=13, rise=2.1, drift=0.8):
+    mat = bpy.data.materials.get('hg.smoke') or soft_alpha_mat('hg.smoke', smoke_texture(), (0.9, 0.9, 0.92), alpha_mul=0.9)
     rng = random.Random(seed)
     verts, faces, uvs = [], [], []
     for i in range(n):
         t = i / (n - 1)
-        c = top + Vector((drift * t ** 1.4 + rng.uniform(-0.05, 0.05), rng.uniform(-0.05, 0.05), 0.12 + rise * t))
-        s = 0.22 + 0.55 * t
+        c = top + Vector((drift * t ** 1.4 + rng.uniform(-0.05, 0.05), rng.uniform(-0.05, 0.05), 0.08 + rise * t))
+        s = 0.26 + 0.6 * t
         b = len(verts)
         a = rng.uniform(0, math.pi)
         for (u, v) in ((-1, -1), (1, -1), (1, 1), (-1, 1)):

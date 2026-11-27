@@ -100,6 +100,7 @@ def generator_files(set_name, src_root=None):
 def load_set(set_name, src_root=None):
     """Import every generator module of a set (once) and return its specs sorted by id."""
     d = set_dir(set_name, src_root)
+    import bpy  # noqa: F401  generators may import mathutils / bmesh first; the bpy wheel needs bpy loaded before them
     if d not in sys.path:
         sys.path.insert(0, d)       # set-local helpers: files starting with '_' import as modules
     if paths.PIPELINE_DIR not in sys.path:

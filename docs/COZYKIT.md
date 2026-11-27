@@ -217,6 +217,7 @@ All other entries (`cal_*`, `tmp_*`, hand-written) keep their exact text and pos
 15. **New:** renaming a mesh to its old name before removing the old datablock yields `name.001`: remove first, then rename.
 16. **New:** occlusion is exported only through a node group named exactly `glTF Material Output` with a float input `Occlusion`; the importer does not create it, so imported ORM maps lose occlusion unless rebuilt (`materials.slot_material(orm=...)` does it).
 17. **New:** the bpy wheel cannot read meshopt / quantized glTF (Draco and meshopt bridges are missing; harmless error lines at start-up). Decode with Node first (ingest does).
+18. **New:** with the bpy wheel, `import mathutils` (or `bmesh`) fails unless `bpy` was imported first: `registry.load_set` imports bpy before any generator.
 
 ## 8. Verified here vs. only on the real engine
 

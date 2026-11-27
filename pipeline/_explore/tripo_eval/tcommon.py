@@ -35,6 +35,7 @@ def import_plain(path, name=None):
     ob.data.transform(ob.matrix_world)
     ob.matrix_world = Matrix.Identity(4)
     ob.parent = None
+    ob.rotation_mode = 'XYZ'   # the importer leaves objects in QUATERNION mode: rotation_euler would be ignored
     for o in new:
         if o is not ob:
             bpy.data.objects.remove(o, do_unlink=True)

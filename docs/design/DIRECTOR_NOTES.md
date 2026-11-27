@@ -1,0 +1,57 @@
+# Director's notes on the revised design (2026-11-27, late evening) — binding
+
+Read after `DIRECTION_V2.md`, `MECHANIC.md`, `CHAPTERS_V2.md` and `CORE_DELTA.md`. Where these notes differ
+from those documents, the notes win.
+
+## 1. Signed
+The revision of tonight (three stress tests, 70 findings, each accepted, accepted in part or rejected with a
+reason) is **signed**: `MECHANIC.md`, `CHAPTERS_V2.md` and `CORE_DELTA.md` are binding as they stand, with the
+confirmations and changes below.
+
+- **Grandfather's lantern** hangs over the workshop door and carries **18:47**, the sunset of his last evening.
+  It is a fixed flame until the last scene of the game, where the player puts it out. Confirmed.
+- **The rule line** is "Ateş, yakıldığı saati unutmaz." / "Fire does not forget the hour it was lit." Confirmed.
+- **"The younger flame gives"** (when two burning flames meet, the more recently kindled one gives its hour).
+  Confirmed. The bloom of the giving flame is the tell; S0 must show whether players read it.
+- **Kindling is E at Lokum; Q only calls and sends.** Confirmed.
+- **Lens colours and the seven bands** as revised. Confirmed.
+- **Akşam sefası** closes at 02:00 in the game (real four o'clocks stay open until morning). Kept as a
+  deliberate stylisation, because the prologue's first tell depends on it; the fact-checking review of the
+  story pass may propose a different evening plant if it finds a truthful one with a visible open / shut state.
+- **No hint previews, no picture bubbles, no hour chains by proximity, no mixing of hours** in version 1.
+
+## 2. The owner's newest instruction: a playable demo at the first possible moment
+The owner wants to PLAY something as soon as it can exist. So the order of work is now:
+
+1. **Test rig — "Saat Bahçesi", a white light maquette, tonight.** (The owner then added: never an artless
+   moment. So this is a TEST RIG for the mechanic and for the readability frames, dressed as a deliberate
+   object - a chalk-white architect's model in which the only colour is light - and it is never called a demo
+   of the game.) A small hand-built mini-game inside the Unreal probe: walk,
+   kindle Lokum, turn the sky, his light keeps its hour, carry the fire to a door lamp with a taper, a street at
+   several hours. Its logic is portable C++ tested natively (`Sunturn/Source/Sunturn/Shell/Demo/`,
+   `native/demo/`), its drawing uses only what the shell already has. Its authored states double as the
+   Unreal half of the S0 readability frames. Brief: `docs/handoff/briefs/demo1_hour_garden.md`.
+   This demo is NOT the core and decides nothing about the core's design; it is thrown away when the wired
+   core can play the same garden.
+2. **The core**, in the staged order of `CORE_DELTA.md` §7, without `st_slice` as a separate tool: the slice
+   frames are produced by `st_sim` once the world exists (S5).
+3. **The first demo of the game — one fully dressed scene:** Saatli, 05:17, the lantern over the workshop door,
+   with the prologue's rule puzzle, in the new look (assets from the second Tripo set and its follow-ups,
+   every screen-width dressed to the three-layer rule of `DIRECTION_V2.md` §4.6). It may run on the test rig's
+   demo logic if the real core is not ready; it may not look unfinished.
+4. **The vertical slice played by the real core:** Saatli (P) and Kapadokya (I), then the Street of Four Hours
+   as a stand-alone room.
+
+## 3. For the core team
+- Characters are skinned meshes posed through joint transforms (M2 already emits them); the FrameView carries
+  them. Rigid parts stay for mechanisms.
+- The notebook (a page of lines with a voice-over id per line; one closing line) is a core facility:
+  chapter data, one action, UI commands, audio commands.
+- The bubble action may remain as a mechanism; nothing is designed around it and no chapter uses it.
+- Camera depth-of-field defaults become gentle (a film camera, not a miniature); "on twos" is off by default.
+
+## 4. For everybody
+- The pictures of the Blender readability experiment (`previews/_explore/hour_light/`) and of demo 1 are in
+  placeholder looks. They answer "does the mechanic read and feel right", never "is this the look".
+- The look is judged by ONE frame: Saatli, 05:17, grandfather's lantern — `docs/design/LOOK_FRAME_BRIEF.md`
+  (written by the art-direction pass), built from the second Tripo set once the owner has approved its credits.

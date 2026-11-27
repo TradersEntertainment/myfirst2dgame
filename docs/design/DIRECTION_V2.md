@@ -7,6 +7,15 @@ Written by the creative director on 2026-11-27 after the owner's instruction of 
 > (It must not look like a game for small children. Story and world are for adults: a deep, meaningful story
 > and game. The best of everything.)
 
+Later the same evening the owner added two more instructions, equally binding:
+
+> "Asla ama asla detaysız ve sanatsız bir an olmasın. Hem sanat öne çıksın hem detaylar olsun, bakana görene.
+> Ve tüyler ürpertici bir hikâye olsun — korku anlamında değil."
+> (Never, ever a moment without detail and without art. Let the art stand out, and let there be details for
+> those who look and see. And let the story raise the hair on your arms — not in the sense of horror.)
+
+and: "İlk mümkün olduğu anda bana bir demo oynat." (Let me play a demo at the first possible moment.)
+
 This brief **overrides** the tone, the story frame, the character designs and the art direction of
 `docs/GAME_BIBLE.md`, `docs/CHARACTERS.md`, `docs/ART_DIRECTION.md`, `docs/STYLE_DECISION.md` and
 `docs/chapters/*.md` wherever they disagree with it, until those documents have been rewritten from it.
@@ -44,6 +53,27 @@ written for their parents.
 
 Not allowed any more: picture bubbles with icons, blushing dot-eyed faces, big heads, candy colours, toys as
 a visual metaphor, "cozy" as a goal, a child as the hero, magic that fixes loss.
+
+## 2b. The shiver (ürperti) — what the story must do to the player
+
+The owner asked for a story that raises the hair on your arms, and not by fear. That is a precise thing and
+it can be built: the shiver of recognition, of beauty that arrives too fast to defend against, of a meaning
+that closes like a hand. Rules:
+
+1. **Every chapter is built around one such moment**, and the document that designs a chapter names it in its
+   first lines. Examples the design already holds: the second tea glass (it was set for her, every evening);
+   the valley sinking into the hour before dawn while one small island of morning stays where the tortoise
+   sits; a street of neighbours who have not seen each other in years all at their windows at once; the boat
+   that comes home and is not the one awaited; the town alight at five hours at the same time; her hand on the
+   lantern — real darkness — and then the first sunrise she allows.
+2. **The player causes it.** The moment is the result of the thing the player has just done with the mechanic,
+   never a cutscene that happens to them. The rule of the game and the meaning of the scene arrive in the
+   same second.
+3. **It is not explained.** No line, no music sting that tells anyone what to feel. Sound leads: the scene
+   goes quiet first; then one sound that was not there before.
+4. **It costs something.** A shiver that asks nothing of Lale is decoration. In each of these moments she
+   learns a thing she would rather not have known, or gives up a thing she wanted to keep.
+5. **It is rationed.** One per chapter, two in the finale. Everything else in the chapter prepares it.
 
 ## 3. The story frame
 
@@ -122,7 +152,23 @@ time-shift sphere games: light, not a globe.
 5. **A film camera, not a miniature.** Side-on 2.5D with deep parallax; depth of field as a cinematographer
    would use it (the far layers soften; nothing looks like a toy on a table); 2.39:1 letterbox for the set
    pieces. Motion is smooth; the stop-motion "on twos" quantisation is retired.
-6. **Lived-in, not cluttered.** Detail where life is; empty wall, empty sky and silence are allowed and wanted.
+6. **Never a bare moment: three layers of made detail in every frame** (the owner's rule). *The large read* —
+   a composition that works as a painting at thumbnail size. *Life at hand scale* — the things people use,
+   worn where hands and feet have worn them: copper, kilims, tiles, carved brackets, ironwork, tools, food,
+   plants, animals; each place's own craft, drawn from the real thing and never generic. *The secret for those
+   who look* — in every screen-width at least one detail that tells part of the story to the person who stops:
+   pencil marks of a child's height on a door frame, a date scratched in a clock case, a second glass, a chair
+   turned to a window, a repair made by a different hand. These secrets ARE the storytelling of a game without
+   dialogue: each one is written down in the chapter document, placed on purpose, and none is ever explained.
+   The hush is in the COLOUR, not in the form: a restrained palette carrying rich, exact, ornamented craft.
+   Composition keeps it from becoming clutter: detail gathers where life is and where the eye is led, and the
+   surfaces between are never blank - they have wear, grain, mended places, light.
+6b. **The art stands in front.** This is a game people should stop playing to look at. Every chapter has a
+   signature art motif from its own culture that the frames are built around (İznik-blue tile and hand-painted
+   shop signs; carved tuff and woven colour; painted reliefs and reed; sgraffito, iron and gaslight;
+   lacquer, paper and snow; tarred wood, brass and aurora), and at least three frames designed as posters.
+   Nothing is shown to the owner or shipped that was not composed: no placeholder, no grey box, no
+   "programmer art" is ever presented as the game.
 7. **Interface as an instrument.** Thin brass, engraved lines, one serif; no mascots, no rounded cartoon
    panels, no celebratory sounds.
 8. **Fidelity.** The target machine has an RTX 3090 and Unreal 5 with Lumen. Assets are high-fidelity PBR
@@ -151,6 +197,11 @@ frame composed; every sound chosen. A short game with no weak scene rather than 
   its storybook assets are pipeline proofs only. `TECH_SPEC.md` §6.1 (budgets, texture kinds), §6.2 (puppets →
   skinned characters driven through joint transforms) and §8 (depth of field) are to be updated when the first
   cinematic assets have been through the pipeline and the real engine.
+- **Demos (the owner asked to play as early as possible, and never to be shown an artless moment):**
+  the first thing the owner plays AS THE GAME is one fully dressed scene - Saatli, 05:17, the lantern over
+  the workshop door, with the prologue's rule puzzle - not a prototype. A plain white "light maquette" of the
+  Hour Garden exists before that as a test rig for the mechanic (walk, kindle, turn the sky, carry the fire);
+  it may be offered to the owner as exactly that, a test rig, and never as a demo of the game.
 - **Proof before production:** a second Tripo test set in this direction (a woman in travelling clothes, the
   tortoise as an animal, a house front, a wall lantern, the workshop door, a street cat, an astrolabe, a plane
   tree, a fountain, flower pots; plus rigging and one walk cycle for the character), then **one frame** —

@@ -204,6 +204,11 @@ def apply_frame(g, name, layers, cfg, extra=None):
     for k in ('noon', 'blue'):
         for o in g.h[f'bd_{k}']:
             show(o, k == mood)
+    sm = bpy.data.materials.get('hg.smoke')
+    if sm is not None:   # smoke scatters the sky: a faint self-light at the blue hour so it reads
+        bs = sm.node_tree.nodes.get('Principled BSDF')
+        bs.inputs['Emission Color'].default_value = (0.42, 0.45, 0.62, 1) if not day else (1, 1, 1, 1)
+        bs.inputs['Emission Strength'].default_value = 0.0 if day else 0.22
     # --- layer 1: every object of the place by its local hour ---
     for oid, o in st['objects'].items():
         c = g.cot[o['cottage']]

@@ -1,0 +1,75 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "storybook",
+  "assetId": "kap_vine_a",
+  "set": "kap",
+  "category": "shrub",
+  "tags": [
+    "vine",
+    "grape",
+    "climber",
+    "kapadokya",
+    "provisional"
+  ],
+  "default_layer": "close",
+  "sway": "canopy",
+  "file": "kap_vine_a.glb",
+  "fileBytes": 75240,
+  "glb_sha1": "fdad64f777a1f579788783167638b0e1982bf027",
+  "bounds": {
+    "min": [
+      -0.3345,
+      0,
+      -0.52
+    ],
+    "max": [
+      2.6518,
+      3.1972,
+      0.4026
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    2.9863,
+    3.1972,
+    0.9226
+  ],
+  "origin": "ground",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 525,
+  "budget": 3000,
+  "materials": [
+    "opaque",
+    "foliage"
+  ],
+  "textures": [
+    {
+      "name": "kap_vine_a_stem",
+      "mime": "image/jpeg",
+      "size": [
+        128,
+        128
+      ],
+      "bytes": 2971
+    },
+    {
+      "name": "kap_vine_a_leaves",
+      "mime": "image/png",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 39348
+    }
+  ],
+  "sockets": {},
+  "preview": "previews/assets/kap/kap_vine_a.jpg",
+  "generator": "pipeline/assets/kap/vine.py",
+  "source_hash": "45c8920bdbfd122050a80d07bea92083aca8f979",
+  "kit_version": "1.0"
+}

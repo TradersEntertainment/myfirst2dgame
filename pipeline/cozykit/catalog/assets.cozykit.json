@@ -2,8 +2,18 @@
   "format": 1,
   "assets": {
     "cmn_crate_a": {"bounds": [[-0.4055, 0, -0.336], [0.4038, 0.5588, 0.3275]], "category": "prop_small", "layer": "play", "tris": 940, "materials": ["opaque"], "sway": "none", "preview": "previews/assets/cmn/cmn_crate_a.jpg"},
+    "cmn_flower_tuft_a": {"bounds": [[-0.1782, -0.03, -0.1308], [0.1965, 0.3211, 0.1327]], "category": "tuft", "layer": "play", "tris": 40, "materials": ["foliage"], "sway": "tuft", "preview": "previews/assets/cmn/cmn_flower_tuft_a.jpg"},
+    "cmn_flower_tuft_b": {"bounds": [[-0.1969, -0.03, -0.1216], [0.1759, 0.3247, 0.13]], "category": "tuft", "layer": "play", "tris": 40, "materials": ["foliage"], "sway": "tuft", "preview": "previews/assets/cmn/cmn_flower_tuft_b.jpg"},
+    "cmn_flower_tuft_c": {"bounds": [[-0.1967, -0.03, -0.1567], [0.2058, 0.3229, 0.1317]], "category": "tuft", "layer": "play", "tris": 40, "materials": ["foliage"], "sway": "tuft", "preview": "previews/assets/cmn/cmn_flower_tuft_c.jpg"},
     "cmn_flowerpot_a": {"bounds": [[-0.3131, 0, -0.1973], [0.2389, 0.6735, 0.219]], "category": "prop_small", "layer": "play", "tris": 488, "materials": ["opaque", "foliage"], "sway": "tuft", "preview": "previews/assets/cmn/cmn_flowerpot_a.jpg"},
+    "cmn_flowerpot_b": {"bounds": [[-0.2678, 0, -0.2142], [0.2787, 0.6651, 0.2361]], "category": "prop_small", "layer": "play", "tris": 488, "materials": ["opaque", "foliage"], "sway": "tuft", "preview": "previews/assets/cmn/cmn_flowerpot_b.jpg"},
     "cmn_grass_tuft_a": {"bounds": [[-0.2294, -0.03, -0.1362], [0.1577, 0.3243, 0.1501]], "category": "tuft", "layer": "play", "tris": 40, "materials": ["foliage"], "sway": "tuft", "preview": "previews/assets/cmn/cmn_grass_tuft_a.jpg"},
-    "cmn_lantern_post_a": {"bounds": [[-0.2315, 0, -0.2338], [0.79, 2.8214, 0.2313]], "category": "prop_medium", "layer": "play", "tris": 920, "materials": ["opaque", "opaque_metal", "emit_lamp"], "sway": "none", "sockets": {"light": {"pos": [0.62, 2.06, -0.17], "color": "#ffc070", "cd": 20, "radius": 8}, "hang": {"pos": [0.62, 2.4, 0]}}, "preview": "previews/assets/cmn/cmn_lantern_post_a.jpg"}
+    "cmn_grass_tuft_b": {"bounds": [[-0.1465, -0.03, -0.1436], [0.1823, 0.4187, 0.1241]], "category": "tuft", "layer": "play", "tris": 36, "materials": ["foliage"], "sway": "tuft", "preview": "previews/assets/cmn/cmn_grass_tuft_b.jpg"},
+    "cmn_grass_tuft_c": {"bounds": [[-0.2074, -0.03, -0.1398], [0.2061, 0.2735, 0.1636]], "category": "tuft", "layer": "play", "tris": 48, "materials": ["foliage"], "sway": "tuft", "preview": "previews/assets/cmn/cmn_grass_tuft_c.jpg"},
+    "cmn_lantern_post_a": {"bounds": [[-0.2315, 0, -0.2338], [0.79, 2.8214, 0.2313]], "category": "prop_medium", "layer": "play", "tris": 920, "materials": ["opaque", "opaque_metal", "emit_lamp"], "sway": "none", "sockets": {"light": {"pos": [0.62, 2.06, -0.17], "color": "#ffc070", "cd": 20, "radius": 8}, "hang": {"pos": [0.62, 2.4, 0]}}, "preview": "previews/assets/cmn/cmn_lantern_post_a.jpg"},
+    "cmn_pot_a": {"bounds": [[-0.2682, 0, -0.267], [0.2759, 0.7347, 0.2713]], "category": "prop_small", "layer": "play", "tris": 680, "materials": ["opaque"], "sway": "none", "preview": "previews/assets/cmn/cmn_pot_a.jpg"},
+    "cmn_pot_b": {"bounds": [[-0.2126, 0, -0.2114], [0.2114, 0.5095, 0.2117]], "category": "prop_small", "layer": "play", "tris": 520, "materials": ["opaque"], "sway": "none", "preview": "previews/assets/cmn/cmn_pot_b.jpg"},
+    "cmn_pot_c": {"bounds": [[-0.1653, 0, -0.1642], [0.1638, 0.3136, 0.1628]], "category": "prop_small", "layer": "play", "tris": 440, "materials": ["opaque"], "sway": "none", "preview": "previews/assets/cmn/cmn_pot_c.jpg"},
+    "kap_vine_a": {"bounds": [[-0.3345, 0, -0.52], [2.6518, 3.1972, 0.4026]], "category": "shrub", "layer": "close", "tris": 525, "materials": ["opaque", "foliage"], "sway": "canopy", "preview": "previews/assets/kap/kap_vine_a.jpg"}
   }
 }
