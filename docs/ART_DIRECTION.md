@@ -428,7 +428,7 @@ planes and a direction: brow, cheek and nose shadow, the angle of the head. So:
   bag strap, looks at a thing, wipes cold hands on the coat); feet planted, no sliding at any game
   speed; turns that lead with the head; culturally exact gestures (the Turkish "no" is an upward
   tilt of the head with raised brows; tea is held by the rim).
-- **Speed**: the walk is authored for the game's walking speed (2.4 m/s in `GAME_BIBLE.md` §6). For
+- **Speed**: the walk is authored for the game's walking speed (2.4 m/s so far; movement is being redesigned with the action layer, `DIRECTOR_NOTES.md` §5). For
   an adult that is a long, purposeful stride at the edge of a run; if it reads as hurrying, the
   design team lowers the speed (about 1.7 m/s reads as a calm adult walk). Feet never slide to
   fit a speed.

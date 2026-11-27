@@ -64,5 +64,58 @@
    "influence": 0.55
   }
  ],
- "rotate": {}
+ "rotate": {},
+ "solved": {
+  "about": "bone-local rotations [x, y, z, w] (Blender pose basis) after the IK solve, on the rest pose matched to this model; written by cozykit.prep",
+  "bones": {
+   "neck_01": [
+    0.0,
+    0.02771,
+    0.06617,
+    0.99742
+   ],
+   "head": [
+    0.0,
+    0.04686,
+    0.08061,
+    0.99564
+   ],
+   "clavicle_l": [
+    0.6236,
+    -0.33704,
+    -0.3798,
+    0.59438
+   ],
+   "upperarm_l": [
+    -0.35664,
+    0.10514,
+    0.04881,
+    0.92702
+   ],
+   "lowerarm_l": [
+    0.11902,
+    0.00445,
+    -0.46358,
+    0.87801
+   ],
+   "clavicle_r": [
+    0.34183,
+    0.45446,
+    0.48297,
+    0.66585
+   ],
+   "upperarm_r": [
+    -0.08425,
+    0.00829,
+    0.00821,
+    0.99638
+   ],
+   "lowerarm_r": [
+    -0.00829,
+    8e-05,
+    0.05995,
+    0.99817
+   ]
+  }
+ }
 }
