@@ -153,6 +153,7 @@ void ASunturnDirector::BeginPlay()
 		}
 	}
 	bNoHud = FParse::Param(FCommandLine::Get(), TEXT("SunturnNoHud"));
+	ReadKf1Switches();
 
 	// ---- 1. data folder (TECH_SPEC 9.3 item 1) ----
 	DataDir = SunturnFiles::DataDir();
@@ -188,6 +189,7 @@ void ASunturnDirector::BeginPlay()
 		AssetLibrary->LoadManifest(DataDir);
 		Probe.Load(DataDir, ProbeFile, Diagnostics);
 		Probe.RegisterPlaceholders(*AssetLibrary.Get());
+		ApplyKf1Switches();
 		if (bReplayNameOk && Probe.LoadDemoReplay(DataDir, ReplayFileText, Diagnostics))
 		{
 			Diagnostics.Info(FString::Printf(TEXT("-SunturnDemoReplay=%s%s: starts %.1f s after the level begins"), *ReplayFileText,
@@ -210,7 +212,11 @@ void ASunturnDirector::BeginPlay()
 	if (FParse::Value(FCommandLine::Get(), TEXT("SunturnHour="), HourText))
 	{
 		float Parsed = 0.0f;
-		if (SunturnFiles::ParseFloat(HourText, Parsed))
+		if (Probe.IsKf1())
+		{
+			Diagnostics.Info(FString::Printf(TEXT("-SunturnHour=%s ignored: KF1 is a fixed frame (its hour is in the file)"), *HourText));
+		}
+		else if (SunturnFiles::ParseFloat(HourText, Parsed))
 		{
 			Probe.SetHour(Parsed);
 			Diagnostics.Info(FString::Printf(TEXT("-SunturnHour=%s"), *HourText));
@@ -366,7 +372,7 @@ void ASunturnDirector::Tick(float DeltaSeconds)
 		{
 			Probe.Update(DeltaSeconds, Input, Frame);
 		}
-		Scenery->ApplyStatics(Frame.Statics, Frame.StaticRevision);
+		Scenery->ApplyStatics(Frame.Statics, Frame.StaticEmission, Frame.StaticRevision);
 		Scenery->ApplyDynamics(Frame.Dynamics);
 		Scenery->ApplyLights(Frame.Lights);
 		ApplyDemoVisuals();
@@ -536,6 +542,125 @@ void ASunturnDirector::ReloadData()
 	AssetLibrary->LoadManifest(DataDir);
 	Probe.Load(DataDir, ProbeFile, Diagnostics);
 	Probe.RegisterPlaceholders(*AssetLibrary.Get());
+	ApplyKf1Switches();
+}
+
+void ASunturnDirector::ReadKf1Switches()
+{
+	// -SunturnCam=<key>: a camera of the file's kf1.cameras (A, B, B_moon). Letters, digits and _ only.
+	FString CamText;
+	if (FParse::Value(FCommandLine::Get(), TEXT("SunturnCam="), CamText))
+	{
+		bool bOk = !CamText.IsEmpty();
+		for (const TCHAR Ch : CamText)
+		{
+			bOk = bOk && (FChar::IsAlnum(Ch) || Ch == TEXT('_'));
+		}
+		if (bOk)
+		{
+			Kf1CameraKey = CamText;
+		}
+		else
+		{
+			Diagnostics.Warn(FString::Printf(TEXT("-SunturnCam=%s ignored (use only A-Z, a-z, 0-9, _)"), *CamText));
+		}
+	}
+	// Three numbers "a,b,c" (our locale-proof parser; the comma separates, the point is the decimal mark).
+	auto ReadTriple = [this](const TCHAR* Switch, float (&Out)[3]) -> bool
+	{
+		FString Text;
+		// bShouldStopOnSeparator = false: by default FParse::Value ends the value at a comma (Misc/Parse.h:71).
+		if (!FParse::Value(FCommandLine::Get(), Switch, Text, false))
+		{
+			return false;
+		}
+		TArray<FString> Parts;
+		Text.ParseIntoArray(Parts, TEXT(","), true);
+		bool bOk = Parts.Num() == 3;
+		for (int32 Index = 0; bOk && Index < 3; ++Index)
+		{
+			bOk = SunturnFiles::ParseFloat(Parts[Index], Out[Index]);
+		}
+		if (!bOk)
+		{
+			Diagnostics.Warn(FString::Printf(TEXT("-%s%s ignored (expected three numbers a,b,c with a decimal point)"), Switch, *Text));
+		}
+		return bOk;
+	};
+	// -SunturnCamLook=x,y,z: aim the camera at that S point (metres); the focus follows.
+	float Look[3] = { 0.0f, 0.0f, 0.0f };
+	if (ReadTriple(TEXT("SunturnCamLook="), Look))
+	{
+		bKf1Look = true;
+		Kf1Look = FSunturnVecS(Look[0], Look[1], Look[2]);
+	}
+	// -SunturnKf1Rayleigh=r,g,b: the sky's hue (the atmosphere's Rayleigh colour).
+	float Rayleigh[3] = { 0.0f, 0.0f, 0.0f };
+	if (ReadTriple(TEXT("SunturnKf1Rayleigh="), Rayleigh))
+	{
+		bKf1Rayleigh = true;
+		Kf1Rayleigh = FLinearColor(Rayleigh[0], Rayleigh[1], Rayleigh[2]);
+	}
+	// -SunturnCamFov=<deg> (vertical) and the tuning values (numbers, our locale-proof parser).
+	struct FNumberSwitch { const TCHAR* Switch; const TCHAR* Name; };
+	const FNumberSwitch Numbers[] = {
+		{ TEXT("SunturnCamFov="), TEXT("fov") }, { TEXT("SunturnKf1Ev="), TEXT("ev") }, { TEXT("SunturnKf1Sky="), TEXT("sky") },
+		{ TEXT("SunturnKf1SkyLum="), TEXT("skylum") }, { TEXT("SunturnKf1Halo="), TEXT("halo") } };
+	for (const FNumberSwitch& Item : Numbers)
+	{
+		FString Text;
+		if (!FParse::Value(FCommandLine::Get(), Item.Switch, Text))
+		{
+			continue;
+		}
+		float Parsed = 0.0f;
+		if (!SunturnFiles::ParseFloat(Text, Parsed))
+		{
+			Diagnostics.Warn(FString::Printf(TEXT("-%s%s is not a number"), Item.Switch, *Text));
+			continue;
+		}
+		if (FString(Item.Name) == TEXT("fov"))
+		{
+			Kf1Fov = Parsed;
+		}
+		else
+		{
+			Kf1Tuning.Add(TPair<FString, float>(FString(Item.Name), Parsed));
+		}
+	}
+}
+
+void ASunturnDirector::ApplyKf1Switches()
+{
+	if (!Probe.IsKf1())
+	{
+		if (!Kf1CameraKey.IsEmpty() || bKf1Look || Kf1Fov > 0.0f || Kf1Tuning.Num() > 0 || bKf1Rayleigh)
+		{
+			Diagnostics.Warn(TEXT("-SunturnCam / -SunturnKf1* ignored: the probe file has no kf1 block"));
+		}
+		return;
+	}
+	if (!Kf1CameraKey.IsEmpty() && !Probe.SetKf1Camera(Kf1CameraKey))
+	{
+		Diagnostics.Warn(FString::Printf(TEXT("-SunturnCam=%s is not a camera of the file - keeping the default"), *Kf1CameraKey));
+	}
+	if (bKf1Look)
+	{
+		Probe.SetKf1CameraLook(Kf1Look);
+	}
+	if (Kf1Fov > 0.0f)
+	{
+		Probe.SetKf1CameraFov(Kf1Fov);
+	}
+	for (const TPair<FString, float>& Item : Kf1Tuning)
+	{
+		Probe.SetKf1Tuning(*Item.Key, Item.Value);
+	}
+	if (bKf1Rayleigh)
+	{
+		Probe.SetKf1Rayleigh(Kf1Rayleigh);
+	}
+	Diagnostics.Info(FString::Printf(TEXT("kf1 frame: %s"), *Probe.DescribeKf1()));
 }
 
 FSunturnDiagContext ASunturnDirector::MakeDiagContext() const
@@ -551,7 +676,7 @@ FSunturnDiagContext ASunturnDirector::MakeDiagContext() const
 	Ctx.bSafeMode = bSafeMode;
 	Ctx.DataDir = DataDir;
 	Ctx.bDataDirFound = bDataDirFound;
-	Ctx.ProbeStatus = Probe.GetStatus();
+	Ctx.ProbeStatus = Probe.IsKf1() ? Probe.GetStatus() + TEXT(" | kf1 ") + Probe.DescribeKf1() : Probe.GetStatus();
 	Ctx.FontLines = FontLines;
 	if (CameraRig != nullptr)
 	{
@@ -572,6 +697,7 @@ void ASunturnDirector::BuildUi()
 	Frame.Ui.Reset();
 	if (bNoHud)
 	{
+		Probe.AppendFrameOverlay(Frame.Ui);   // a KF1 letterbox belongs to the picture; nothing else is drawn
 		return;   // -SunturnNoHud: stills without any HUD
 	}
 	FSunturnProbeUiInfo Info;

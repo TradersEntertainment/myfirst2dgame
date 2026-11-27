@@ -67,6 +67,10 @@ private:
 	void CycleQuality();
 	void ReloadData();
 	void BuildUi();
+	// KF1 (probe_kf1.json): reads -SunturnCam= / -SunturnCamLook= / -SunturnCamFov= / -SunturnKf1*= once,
+	// and hands them to the probe after every load (F5 reloads the file).
+	void ReadKf1Switches();
+	void ApplyKf1Switches();
 	FSunturnDiagContext MakeDiagContext() const;
 	// Ends the game through the engine's quit (the unattended quit, the end of a replay, Esc).
 	void QuitThroughEngine(const FString& Why);
@@ -139,7 +143,16 @@ private:
 	TArray<FString> FontLines;
 
 	// ---- the light maquette (-SunturnProbeFile=probe_demo, -SunturnDemo, -SunturnDemoState=, -SunturnNoHud) ----
-	bool bNoHud = false;                 // -SunturnNoHud: no HUD at all (stills)
+	bool bNoHud = false;                 // -SunturnNoHud: no HUD at all (stills; a KF1 letterbox stays)
+
+	// ---- KF1 switches (kept so F5 can re-apply them) ----
+	FString Kf1CameraKey;                // -SunturnCam=<key>
+	bool bKf1Look = false;               // -SunturnCamLook=x,y,z (S, metres)
+	FSunturnVecS Kf1Look;
+	float Kf1Fov = -1.0f;                // -SunturnCamFov=<vertical degrees>
+	TArray<TPair<FString, float>> Kf1Tuning;   // -SunturnKf1Ev= / Sky= / SkyLum= / Halo=
+	bool bKf1Rayleigh = false;           // -SunturnKf1Rayleigh=r,g,b
+	FLinearColor Kf1Rayleigh = FLinearColor(1.0f, 1.0f, 1.0f);
 
 	UPROPERTY()
 	TMap<int32, TObjectPtr<UStaticMeshComponent>> DemoGlowComps;

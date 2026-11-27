@@ -31,6 +31,17 @@ namespace
 
 	// Colour parameter of our tint_opaque material (Content/Python/sunturn_setup/materials.py).
 	const TCHAR* const TintColorParameter = TEXT("BaseColor");
+
+	// Emissive controls of the glTF materials Interchange creates (KHR_materials_emissive_strength
+	// arrives as EmissiveStrength; round 5, docs/handoff/pc_runs/2026-11-27/REPORT.md R5).
+	const TCHAR* const EmissiveColorParameter = TEXT("EmissiveFactor");
+	const TCHAR* const EmissiveStrengthParameter = TEXT("EmissiveStrength");
+
+	// "glass" matches "glass" and "glass_mend"; "emit_fire" matches only "emit_fire" (and "emit_fire_*").
+	bool SlotMatches(const FString& SlotName, const FString& Wanted)
+	{
+		return SlotName.Equals(Wanted) || SlotName.StartsWith(Wanted + TEXT("_"));
+	}
 }
 
 void USunturnScenery::Init(AActor* InHost, USceneComponent* InAttachParent, USunturnAssetLibrary* InLibrary, FSunturnDiagnostics* InDiagnostics)
@@ -101,7 +112,54 @@ void USunturnScenery::ApplyTint(UMeshComponent* Component, const FString& TintHe
 		FVector(double(Linear.R), double(Linear.G), double(Linear.B)));
 }
 
-void USunturnScenery::ApplyStatics(const TArray<FSunturnPlacement>& Statics, uint32 Revision)
+int32 USunturnScenery::ApplySlotEmission(UMeshComponent* Component, const FSunturnMeshInfo& Info, const FString& AssetId,
+	const TArray<FSunturnSlotEmission>& Emission)
+{
+	int32 SlotsSet = 0;
+	if (Component == nullptr)
+	{
+		return 0;
+	}
+	for (const FSunturnSlotEmission& Entry : Emission)
+	{
+		if (Entry.AssetId != AssetId)
+		{
+			continue;
+		}
+		int32 Matched = 0;
+		// Info.SlotNames follows the mesh's static materials, so the index is the component's material index.
+		for (int32 Slot = 0; Slot < Info.SlotNames.Num() && Slot < Component->GetNumMaterials(); ++Slot)
+		{
+			if (!SlotMatches(Info.SlotNames[Slot], Entry.Slot))
+			{
+				continue;
+			}
+			UMaterialInstanceDynamic* Mid = Component->CreateDynamicMaterialInstance(Slot);
+			if (Mid == nullptr)
+			{
+				continue;
+			}
+			Mid->SetVectorParameterValue(FName(EmissiveColorParameter), Entry.Color);
+			Mid->SetScalarParameterValue(FName(EmissiveStrengthParameter), FMath::Max(0.0f, Entry.Nits));
+			++Matched;
+			if (Diag != nullptr)
+			{
+				Diag->Info(FString::Printf(TEXT("slot emission: %s slot %d '%s' EmissiveFactor (%.3f, %.3f, %.3f) EmissiveStrength %.2f (material %s)"),
+					*AssetId, Slot, *Info.SlotNames[Slot], Entry.Color.R, Entry.Color.G, Entry.Color.B, Entry.Nits,
+					Info.MaterialPaths.IsValidIndex(Slot) ? *Info.MaterialPaths[Slot] : TEXT("?")));
+			}
+		}
+		if (Matched == 0 && Diag != nullptr)
+		{
+			Diag->Warn(FString::Printf(TEXT("slot emission: %s has no slot '%s' (slots: %s)"), *AssetId, *Entry.Slot,
+				*FString::Join(Info.SlotNames, TEXT(", "))));
+		}
+		SlotsSet += Matched;
+	}
+	return SlotsSet;
+}
+
+void USunturnScenery::ApplyStatics(const TArray<FSunturnPlacement>& Statics, const TArray<FSunturnSlotEmission>& Emission, uint32 Revision)
 {
 	if (bStaticsBuilt && Revision == AppliedRevision)
 	{
@@ -179,6 +237,10 @@ void USunturnScenery::ApplyStatics(const TArray<FSunturnPlacement>& Statics, uin
 			Tint = PlaceholderTint;
 		}
 		ApplyTint(Ism, Tint, Ref.Info.bPlaceholder || Ref.Info.bCenteredPivot);
+		if (Emission.Num() > 0 && !Ref.Info.bPlaceholder)
+		{
+			ApplySlotEmission(Ism, Ref.Info, Example.AssetId, Emission);
+		}
 		StaticGroups.Add(Pair.Key, Ism);
 		StaticInstanceCount += Pair.Value.Num();
 	}
@@ -357,6 +419,7 @@ void USunturnScenery::ApplyLights(const TArray<FSunturnLightState>& Lights)
 		Light->SetAttenuationRadius(FMath::Max(1.0f, State.RadiusM * 100.0f));
 		Light->SetSourceRadius(FMath::Max(0.0f, State.SourceRadiusM * 100.0f));
 		Light->SetCastShadows(State.bShadows);
+		Light->SetVolumetricScatteringIntensity(FMath::Max(0.0f, State.VolumetricScattering));   // 1 = engine default
 		if (State.bSpot)
 		{
 			USpotLightComponent* Spot = Cast<USpotLightComponent>(Light);

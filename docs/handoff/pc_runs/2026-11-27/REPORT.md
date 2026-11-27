@@ -919,3 +919,28 @@ Full report, pictures and log lines: `replay1/REPORT.md`.
   The dusk stays lavender: that is the sky colour, not the exposure.
 - **Facts:** `FFileHelper::GenerateNextBitmapFilename` is at `FileHelper.cpp:861`; a fresh run reuses the
   lowest free number. `RequestExitWithStatus` is declared at `GenericPlatformMisc.h:1096`.
+
+
+---
+
+# Round 9 - KF1 in the engine
+
+Full report, pictures (A, B with letterbox, A close-up, side by side with Blender) and measurements: `kf1/REPORT.md`.
+
+- **Build and import:** build 0 errors / 0 warnings. 46 new `sat`/`chr`/`cmn` meshes imported (0 errors;
+  6 harmless Interchange "Renamed items" warnings).
+- **Shell, behind the probe file:**
+  - `-SunturnCam=A|B` (2.39 letterbox kept under `-SunturnNoHud`), `-SunturnCamLook`, `-SunturnCamFov`;
+  - lights from the file in candela and lux;
+  - the fixed night mood (manual exposure, fog, grade, sky luminance and hue);
+  - run-time emission on static slots.
+  - No core change.
+- **Light levels:** with exposure −2 EV, sky luminance ×100, sky light 3 and Rayleigh (0.30, 0.45, 1), frame A
+  measures as the previz: moonlit wall L 0.273 vs 0.271; pool 0.867 vs 0.895; cobbles 0.157 vs 0.164.
+- **Lumen holds the honey pool**, and the cobbles' wet line works.
+- **Missing:** the glass does not glow (translucent emission has no effect, A/B tested), no halo, no stars,
+  and the pierced cap throws a solid shadow.
+- **Frame rate:** 146 / 153 / 150 fps.
+- **Replay:** round 8 run (a) still `RESULT OK`.
+- **New engine facts:** the sky luminance factor feeds the sky-light capture; manual exposure puts white at
+  1.2 nits × 2^−bias; `FParse::Value` stops at commas unless told not to.

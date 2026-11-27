@@ -139,6 +139,15 @@ void FSunturnProbe::BuildUi(const FSunturnProbeUiInfo& Info, TArray<FSunturnUiCm
 		BuildDemoUi(Info, Ui);   // the light maquette's own HUD (SunturnProbeDemo.cpp)
 		return;
 	}
+	if (Kf1.bActive)
+	{
+		BuildKf1Ui(Ui);   // KF1: the letterbox and one caption line (SunturnProbeKf1.cpp)
+		if (Info.NoticeLines.Num() > 0)
+		{
+			AddNotePanel(Ui, Info.NoticeLines, 760.0f, 40.0f);   // the F9 notice
+		}
+		return;
+	}
 
 	// ---- title card: elegant serif, wide letter spacing ----
 	AddRoundRect(Ui, 400.0f, 30.0f, 1120.0f, 118.0f, 28.0f, PanelDark);

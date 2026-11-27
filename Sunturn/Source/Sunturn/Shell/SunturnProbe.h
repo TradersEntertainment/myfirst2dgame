@@ -66,6 +66,33 @@ struct FSunturnDemoPart
 	bool bShadows = true;
 };
 
+// ---- KF1, the first frame of the new look (probe_kf1.json "kf1"; SunturnProbeKf1.cpp) ----
+struct FSunturnKf1Camera
+{
+	FSunturnVecS Pos;
+	FSunturnVecS LookAt;
+	float VFovDeg = 24.7f;
+	float SensorWidthMm = 64.0f;
+	float Fstop = 1.4f;
+	float FocusM = 21.0f;
+	float Letterbox = 0.0f;        // aspect of the visible picture (2.39); 0 = none
+};
+
+struct FSunturnKf1
+{
+	bool bActive = false;
+	FSunturnSkyState Sky;                       // the fixed mood, built once at load
+	TArray<FSunturnLightState> Lights;          // point and spot lights in candela
+	TMap<FString, FSunturnKf1Camera> Cameras;   // "A", "B", ...
+	TArray<FSunturnSlotEmission> Emission;      // runtime materials, resolved to asset ids
+	FString CameraKey = TEXT("A");
+	bool bLookOverride = false;
+	FSunturnVecS LookOverride;
+	float FovOverride = -1.0f;
+	int32 LanternLightIndex = -1;               // the light called "lantern" (its halo is kept small)
+	FString Title;
+};
+
 class FSunturnProbe
 {
 public:
@@ -137,7 +164,24 @@ public:
 	// q = yaw * pitch * roll in scene space (degrees; TECH_SPEC 3).
 	static FSunturnQuatS MakeRotation(float YawDeg, float PitchDeg, float RollDeg);
 
+	// ---- KF1 (SunturnProbeKf1.cpp): a fixed frame from probe_kf1.json's "kf1" block ----
+	bool IsKf1() const { return Kf1.bActive; }
+	// -SunturnCam=<key>: one of kf1.cameras. False: unknown key (the camera stays).
+	bool SetKf1Camera(const FString& Key);
+	// -SunturnCamLook=x,y,z and -SunturnCamFov=<deg>: aim and zoom the chosen camera (focus follows the aim).
+	void SetKf1CameraLook(const FSunturnVecS& LookAt);
+	void SetKf1CameraFov(float VFovDeg);
+	// Tuning without a rebuild: -SunturnKf1Ev=, -SunturnKf1Sky=, -SunturnKf1SkyLum=, -SunturnKf1Halo=.
+	void SetKf1Tuning(const TCHAR* Name, float Value);
+	void SetKf1Rayleigh(const FLinearColor& Rayleigh);   // -SunturnKf1Rayleigh=r,g,b (the sky's hue)
+	FString DescribeKf1() const;
+	// What a still keeps even with -SunturnNoHud: the letterbox bars of a 2.39 camera.
+	void AppendFrameOverlay(TArray<FSunturnUiCmd>& Ui) const;
+
 private:
+	void LoadKf1(const st::json::Value* Root, FSunturnDiagnostics& Diag);
+	void UpdateKf1(FSunturnFrame& Out);
+	void BuildKf1Ui(TArray<FSunturnUiCmd>& Ui) const;
 	void UseBuiltInScene();
 	void SetDefaultTexts();
 	void LoadDemo(const st::json::Value* Root, FSunturnDiagnostics& Diag);
@@ -229,6 +273,9 @@ private:
 	TMap<FString, FString> DemoPromptsEn;     // the English line under the prompt
 	FString DemoClosing;
 	FString DemoClosingEn;
+
+	// ---- KF1 ----
+	FSunturnKf1 Kf1;
 
 	// ---- the replay ----
 	stdemo::Replay DemoReplay;

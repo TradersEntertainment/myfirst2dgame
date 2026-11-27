@@ -287,6 +287,7 @@ bool FSunturnProbe::Load(const FString& DataDir, const FString& FileStem, FSuntu
 {
 	++StaticRevision;
 	bDemo = false;
+	Kf1 = FSunturnKf1();
 	Statics.Reset();
 	CalibrationIds.Reset();
 	PlaceholderSizes.Empty();
@@ -389,6 +390,10 @@ bool FSunturnProbe::Load(const FString& DataDir, const FString& FileStem, FSuntu
 
 	Status = FString::Printf(TEXT("%s: %d static placements, %d calibration ids"), *FileName, Statics.Num(), CalibrationIds.Num());
 	LoadDemo(Root, Diag);   // the light maquette, when the file (or -SunturnDemo) asks for it
+	if (!bDemo)
+	{
+		LoadKf1(Root, Diag);   // KF1: a fixed frame, when the file has a "kf1" block
+	}
 	Diag.Info(Status);
 	return true;
 }
@@ -421,6 +426,11 @@ void FSunturnProbe::Update(float DeltaSeconds, const FSunturnInput& Input, FSunt
 	if (bDemo)
 	{
 		UpdateDemo(DeltaSeconds, Input, Out);
+		return;
+	}
+	if (Kf1.bActive)
+	{
+		UpdateKf1(Out);   // a fixed frame: no walking, no hour turning
 		return;
 	}
 	const float Dt = FMath::Clamp(DeltaSeconds, 0.0f, 0.1f);

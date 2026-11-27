@@ -122,6 +122,15 @@ struct FSunturnSkyState
 	float BloomThreshold = 1.0f;
 	float Vignette = 0.3f;
 	float Grain = 0.0f;
+
+	// ---- fixed looks (KF1, SunturnProbeKf1.cpp). The defaults keep the rig exactly as before. ----
+	FLinearColor SkyLuminanceFactor = FLinearColor(1.0f, 1.0f, 1.0f);   // the visible sky's brightness (engine default white)
+	FLinearColor RayleighScattering = FLinearColor(0.175287f, 0.409607f, 1.0f);   // the sky's hue (engine default, per km scale 1)
+	float FogScatteringDistribution = 0.6f;     // volumetric fog phase g (-0.9..0.9); 0.6 = the rig's old fixed value
+	float FogExtinctionScale = -1.0f;           // < 0: derived from FogVolumetric as before
+	float DirectionalVolumetric = -1.0f;        // sun / moon volumetric scattering; < 0: derived from FogVolumetric
+	bool bManualExposure = false;               // true: AEM_Manual, brightness set by ManualExposureBiasEv alone
+	float ManualExposureBiasEv = 0.0f;          // EV; 0 = white point at about 1.2 nits (lens attenuation 0.65)
 };
 
 // ---------------------------------------------------------------------------------------------
@@ -163,6 +172,17 @@ struct FSunturnLightState
 	float OuterConeDeg = 35.0f;
 	float SourceRadiusM = 0.05f;
 	bool bShadows = false;
+	float VolumetricScattering = 1.0f;   // the light's share of the volumetric fog (engine default 1)
+};
+
+// An emission set once on a material slot of every static placement of one asset (KF1 "runtime_materials").
+// Slot matches the slot name exactly or as a prefix before "_" ("glass" also covers "glass_mend").
+struct FSunturnSlotEmission
+{
+	FString AssetId;
+	FString Slot;
+	FLinearColor Color = FLinearColor(1.0f, 1.0f, 1.0f);   // linear
+	float Nits = 0.0f;                                     // written to the slot's EmissiveStrength
 };
 
 // ---------------------------------------------------------------------------------------------
@@ -233,6 +253,7 @@ struct FSunturnFrame
 {
 	uint32 StaticRevision = 0;                  // changes when Statics must be rebuilt
 	TArray<FSunturnPlacement> Statics;
+	TArray<FSunturnSlotEmission> StaticEmission;   // applied with the statics (same revision)
 	TArray<FSunturnDynamicState> Dynamics;
 	TArray<FSunturnLightState> Lights;
 	FSunturnSkyState Sky;

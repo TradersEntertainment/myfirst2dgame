@@ -49,6 +49,13 @@ namespace
 	{
 		return FVector4(1.0, 1.0, 1.0, double(Overall));
 	}
+
+	// The sun's and moon's share of the volumetric fog: derived from FogVolumetric unless a fixed look sets it.
+	float DirectionalVolumetric(const FSunturnSkyState& Sky)
+	{
+		return (Sky.DirectionalVolumetric >= 0.0f) ? FMath::Min(Sky.DirectionalVolumetric, 16.0f)
+			: 2.0f * FMath::Clamp(Sky.FogVolumetric, 0.0f, 1.0f);
+	}
 }
 
 void USunturnSkyRig::Create(AActor* InHost, USceneComponent* InAttachParent, USunturnAssetLibrary* InLibrary,
@@ -218,7 +225,7 @@ void USunturnSkyRig::Apply(const FSunturnSkyState& Sky)
 		LastSunIntensity = FMath::Max(FMath::Max(0.0f, Sky.SunLux), Twilight);
 		SunLight->SetIntensity(LastSunIntensity);
 		SunLight->SetLightColor(Sky.SunColor);
-		SunLight->SetVolumetricScatteringIntensity(2.0f * FMath::Clamp(Sky.FogVolumetric, 0.0f, 1.0f));
+		SunLight->SetVolumetricScatteringIntensity(DirectionalVolumetric(Sky));
 		const float Disc = FMath::Clamp(Sky.SunDiscScale, 0.0f, 4.0f);
 		SunLight->SetAtmosphereSunDiskColorScale(FLinearColor(Disc, Disc, Disc));
 	}
@@ -228,7 +235,23 @@ void USunturnSkyRig::Apply(const FSunturnSkyState& Sky)
 		MoonLight->SetWorldLocationAndRotation(FVector::ZeroVector, (-ToMoon).Rotation());
 		MoonLight->SetIntensity(FMath::Max(0.0f, Sky.MoonLux));
 		MoonLight->SetLightColor(Sky.MoonColor);
-		MoonLight->SetVolumetricScatteringIntensity(2.0f * FMath::Clamp(Sky.FogVolumetric, 0.0f, 1.0f));
+		MoonLight->SetVolumetricScatteringIntensity(DirectionalVolumetric(Sky));
+	}
+	if (Atmosphere != nullptr)
+	{
+		// Engine default white; only a fixed look (KF1) changes it, so the hour garden is untouched.
+		const FLinearColor& Factor = Sky.SkyLuminanceFactor;
+		if (!Factor.Equals(AppliedSkyLuminanceFactor))
+		{
+			Atmosphere->SetSkyLuminanceFactor(Factor);
+			AppliedSkyLuminanceFactor = Factor;
+		}
+		// The sky's hue: the engine's Earth Rayleigh colour unless a fixed look asks for another (scale untouched).
+		if (!Sky.RayleighScattering.Equals(AppliedRayleigh))
+		{
+			Atmosphere->SetRayleighScattering(Sky.RayleighScattering);
+			AppliedRayleigh = Sky.RayleighScattering;
+		}
 	}
 	if (SkyLight != nullptr)
 	{
@@ -242,9 +265,12 @@ void USunturnSkyRig::Apply(const FSunturnSkyState& Sky)
 		Fog->SetFogHeightFalloff(FMath::Clamp(Sky.FogHeightFalloff, 0.001f, 2.0f));
 		Fog->SetFogInscatteringColor(Sky.FogColor);
 		Fog->SetStartDistance(FMath::Max(0.0f, Sky.FogStartM * 100.0f));
-		Fog->SetVolumetricFogScatteringDistribution(0.6f);   // forward scattering: halos toward lights
+		// Forward scattering: halos toward lights (0.6 unless a fixed look asks for another value).
+		Fog->SetVolumetricFogScatteringDistribution(FMath::Clamp(Sky.FogScatteringDistribution, -0.9f, 0.9f));
 		Fog->SetVolumetricFogAlbedo(Sky.FogAlbedo.ToFColor(true));
-		Fog->SetVolumetricFogExtinctionScale(0.5f + 2.5f * FMath::Clamp(Sky.FogVolumetric, 0.0f, 1.0f));
+		const float Extinction = (Sky.FogExtinctionScale >= 0.0f) ? Sky.FogExtinctionScale
+			: 0.5f + 2.5f * FMath::Clamp(Sky.FogVolumetric, 0.0f, 1.0f);
+		Fog->SetVolumetricFogExtinctionScale(FMath::Clamp(Extinction, 0.0f, 10.0f));
 	}
 	if (Cloud != nullptr)
 	{
@@ -264,13 +290,17 @@ void USunturnSkyRig::ApplyPostProcess(const FSunturnSkyState& Sky)
 	FPostProcessSettings& PP = Post->Settings;
 
 	PP.bOverride_AutoExposureMethod = true;
-	PP.AutoExposureMethod = AEM_Histogram;
+	PP.AutoExposureMethod = Sky.bManualExposure ? AEM_Manual : AEM_Histogram;
 	PP.bOverride_AutoExposureMinBrightness = true;
 	PP.AutoExposureMinBrightness = ExposureMinEv100;
 	PP.bOverride_AutoExposureMaxBrightness = true;
 	PP.AutoExposureMaxBrightness = ExposureMaxEv100;
 	PP.bOverride_AutoExposureBias = true;
-	PP.AutoExposureBias = FMath::Clamp(Sky.ExposureBiasEv, -3.0f, 3.0f);
+	// Manual (a fixed look): the bias alone sets the brightness. With the physical camera exposure
+	// off, white is at 1.2 nits * 2^-bias (PostProcessEyeAdaptation.cpp, CalculateManualAutoExposure),
+	// so a night needs a much larger bias than the histogram's +-3.
+	PP.AutoExposureBias = Sky.bManualExposure ? FMath::Clamp(Sky.ManualExposureBiasEv, -15.0f, 15.0f)
+		: FMath::Clamp(Sky.ExposureBiasEv, -3.0f, 3.0f);
 	PP.bOverride_AutoExposureSpeedUp = true;
 	PP.AutoExposureSpeedUp = 2.0f;
 	PP.bOverride_AutoExposureSpeedDown = true;
@@ -339,4 +369,9 @@ void USunturnSkyRig::DescribeForReport(TArray<FString>& OutLines) const
 	OutLines.Add(FString::Printf(TEXT("exposure clamp EV100 [%.1f, %.1f] bias %.2f  grade %.0fK sat %.2f contrast %.2f  bloom %.2f vignette %.2f grain %.2f"),
 		ExposureMinEv100, ExposureMaxEv100, S.ExposureBiasEv, S.GradeTemperatureK, S.GradeSaturation, S.GradeContrast,
 		S.BloomIntensity, S.Vignette, S.Grain));
+	OutLines.Add(FString::Printf(TEXT("exposure %s (manual bias %.2f EV)  sky luminance factor (%.3f, %.3f, %.3f)  rayleigh (%.3f, %.3f, %.3f)  fog start %.1f m, phase g %.2f, extinction %.2f, sun/moon volumetric %.2f"),
+		S.bManualExposure ? TEXT("MANUAL") : TEXT("histogram"), S.ManualExposureBiasEv,
+		S.SkyLuminanceFactor.R, S.SkyLuminanceFactor.G, S.SkyLuminanceFactor.B,
+		S.RayleighScattering.R, S.RayleighScattering.G, S.RayleighScattering.B, S.FogStartM, S.FogScatteringDistribution,
+		S.FogExtinctionScale, DirectionalVolumetric(S)));
 }
