@@ -1,0 +1,6 @@
+{"format": "charmotion-pose/1", "name": "run_contact",
+ "about": "Run, right heel strikes ahead of the hip; pelvis turned with the right leg, shoulders counter; lean 10 deg from the ankle. Legs are placed by the gait (feet planted), so only the body is here.",
+ "pelvis": {"pos": [0, -0.035, -0.02], "rot": [-9, -7, 0]},
+ "fk": {"spine_01": [-2, 3, 0], "spine_02": [-2, 3, 0], "spine_03": [0, 3, 0], "spine_04": [0, 1, 0], "spine_05": [2, 2, 0],
+        "neck_01": [6, 0, 0], "neck_02": [3, 0, 0], "head": [2, 0, 0]},
+ "head_level": 0.6}

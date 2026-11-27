@@ -270,6 +270,7 @@ void ASunturnDirector::UpdateDemoReplay(float DeltaSeconds, const FSunturnInput&
 			return;
 		}
 		Probe.StartDemoReplay(Frame);
+		ReplayBeganAt = ElapsedSeconds;
 		NoteReplayMarks();
 		if (Probe.IsDemoReplayFinished())
 		{
@@ -325,6 +326,10 @@ void ASunturnDirector::UpdateDemoReplay(float DeltaSeconds, const FSunturnInput&
 	if (Probe.IsDemoReplayFinished())
 	{
 		const bool bOk = Probe.FinishDemoReplay();
+		const float RealSeconds = FMath::Max(ElapsedSeconds - ReplayBeganAt, 0.001f);
+		const int32 Updates = Probe.GetDemoReplayNextUpdate();
+		Diagnostics.Info(FString::Printf(TEXT("replay: %d updates in %.1f s of real time (%.0f per second, the still pictures included)"), Updates,
+			double(RealSeconds), double(float(Updates) / RealSeconds)));
 		if (bReplayKeys)
 		{
 			Diagnostics.Info(FString::Printf(TEXT("replay keys: %d frames waited for the controller to read the levels"), ReplayKeyWaits));
@@ -431,7 +436,7 @@ void ASunturnDirector::UpdateReplayCapture()
 		const FString Dest = FPaths::Combine(FSunturnDiagnostics::GetScreenshotDir(), Name);
 		if (IFileManager::Get().Copy(*Dest, *Source) == COPY_OK)
 		{
-			Diagnostics.Info(FString::Printf(TEXT("replay capture: %s (from %s)"), *Dest, *FPaths::GetCleanFilename(Source)));
+			Diagnostics.Info(FString::Printf(TEXT("replay capture: %s (from %s)"), *Dest, *Source));
 		}
 		else
 		{

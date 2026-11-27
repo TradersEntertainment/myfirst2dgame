@@ -1,0 +1,82 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "cinematic",
+  "assetId": "sat_clock_dial",
+  "set": "sat",
+  "category": "prop_small",
+  "tags": [
+    "clock",
+    "enamel",
+    "kf1"
+  ],
+  "default_layer": "play",
+  "sway": "none",
+  "file": "sat_clock_dial.glb",
+  "fileBytes": 389816,
+  "glb_sha1": "838695ef16a373ed98c6cafa56221eb9fd062a65",
+  "bounds": {
+    "min": [
+      -0.245,
+      -0.245,
+      -0.0015
+    ],
+    "max": [
+      0.245,
+      0.245,
+      0.0015
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    0.49,
+    0.49,
+    0.003
+  ],
+  "origin": "custom",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 252,
+  "budget": 12000,
+  "materials": [
+    "opaque"
+  ],
+  "textures": [
+    {
+      "name": "sat_clock_dial_atlas_normal",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 129729
+    },
+    {
+      "name": "sat_clock_dial_atlas_orm",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 6430
+    },
+    {
+      "name": "sat_clock_dial_atlas_base",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 242180
+    }
+  ],
+  "sockets": {},
+  "preview": "previews/assets/sat/sat_clock_dial.jpg",
+  "generator": "pipeline/assets/sat/clock_parts.py",
+  "source_hash": "cca8e7d4724d46b01c07b85b3ef5092ba643732b",
+  "kit_version": "1.0",
+  "notes": "origin = dial centre; sits inside the case bezel, in front of the generated dial (its painted hands)."
+}

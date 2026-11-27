@@ -1,0 +1,6 @@
+{"format": "charmotion-pose/1", "name": "run_down",
+ "about": "Run, the weight goes into the right leg: pelvis lowest, the free (left) hip drops, the spine gives a little.",
+ "pelvis": {"pos": [0, -0.08, -0.01], "rot": [-11, -3, -4]},
+ "fk": {"spine_01": [-3, 2, 1], "spine_02": [-2, 2, 1], "spine_03": [-1, 2, 0], "spine_04": [0, 1, 0], "spine_05": [1, 1, 0],
+        "neck_01": [7, 0, 0], "neck_02": [3, 0, 0], "head": [1, 0, 0]},
+ "head_level": 0.6}

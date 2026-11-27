@@ -1,0 +1,65 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "cinematic",
+  "assetId": "sat_fig_branch",
+  "set": "sat",
+  "category": "shrub",
+  "tags": [
+    "fig",
+    "framer",
+    "kf1"
+  ],
+  "default_layer": "fore",
+  "sway": "canopy",
+  "file": "sat_fig_branch.glb",
+  "fileBytes": 29388,
+  "glb_sha1": "bf3bba0afb36a55067dee5b61add4e2a2064f387",
+  "bounds": {
+    "min": [
+      -1.6543,
+      -0.3703,
+      -0.7104
+    ],
+    "max": [
+      0.5381,
+      1.2221,
+      0.4498
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    2.1925,
+    1.5923,
+    1.1602
+  ],
+  "origin": "custom",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 153,
+  "budget": 30000,
+  "materials": [
+    "foliage",
+    "opaque"
+  ],
+  "textures": [
+    {
+      "name": "sat_fig_branch_leaves",
+      "mime": "image/png",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 19394
+    }
+  ],
+  "sockets": {},
+  "preview": "previews/assets/sat/sat_fig_branch.jpg",
+  "generator": "pipeline/assets/sat/backdrop.py",
+  "source_hash": "05a3d2d6fc91e5018dde0962928fc1747fc5d060",
+  "kit_version": "1.0",
+  "notes": "Frame A's soft foreground framer (top-left, 7 m from the lens); origin = branch base."
+}

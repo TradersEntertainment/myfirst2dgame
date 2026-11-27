@@ -1,0 +1,82 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "cinematic",
+  "assetId": "sat_aperture_mask",
+  "set": "sat",
+  "category": "prop_small",
+  "tags": [
+    "clock",
+    "enamel",
+    "kf1"
+  ],
+  "default_layer": "play",
+  "sway": "none",
+  "file": "sat_aperture_mask.glb",
+  "fileBytes": 53880,
+  "glb_sha1": "3c15e02b0481705e98612baf31a791de0c2e6982",
+  "bounds": {
+    "min": [
+      -0.106,
+      -0.076,
+      -0.0039
+    ],
+    "max": [
+      0.106,
+      0.1358,
+      0.0009
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    0.212,
+    0.2118,
+    0.0048
+  ],
+  "origin": "custom",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 357,
+  "budget": 12000,
+  "materials": [
+    "opaque"
+  ],
+  "textures": [
+    {
+      "name": "sat_aperture_mask_atlas_normal",
+      "mime": "image/jpeg",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 3359
+    },
+    {
+      "name": "sat_aperture_mask_atlas_orm",
+      "mime": "image/jpeg",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 1822
+    },
+    {
+      "name": "sat_aperture_mask_atlas_base",
+      "mime": "image/jpeg",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 33923
+    }
+  ],
+  "sockets": {},
+  "preview": "previews/assets/sat/sat_aperture_mask.jpg",
+  "generator": "pipeline/assets/sat/clock_parts.py",
+  "source_hash": "7e46a63ad3abb3fc25e39afb9ca0ea82cafd4e41",
+  "kit_version": "1.0",
+  "notes": "origin = dial centre; static window over the disc (sea painted along its edge)."
+}

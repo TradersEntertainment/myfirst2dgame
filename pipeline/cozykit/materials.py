@@ -63,11 +63,7 @@ def slot_material(slot, image=None, color=(0.8, 0.8, 0.8), rough=None, metal=0.0
     if not vocab.slot_ok(slot):
         raise ValueError('material slot %r is not in the vocabulary (%s)' % (slot, vocab.SLOT_RE.pattern))
     beh = vocab.slot_behaviour(slot)
-    if beh == 'glass':      # cozykit/glass.py (added for KF1): plain-PBR old glass, alpha BLEND
-        from .glass import glass_material
-        return glass_material(slot, image=image, color=color, rough=rough, normal=normal,
-                              normal_strength=normal_strength)
-    if beh in ('water', 'glow'):
+    if beh in ('glass', 'water', 'glow'):
         raise NotImplementedError('slot behaviour %r is reserved for the look specialist (docs/COZYKIT.md)' % beh)
     if bpy.data.materials.get(slot) is not None:
         raise RuntimeError('a material named %r already exists in this scene (one asset per scene)' % slot)

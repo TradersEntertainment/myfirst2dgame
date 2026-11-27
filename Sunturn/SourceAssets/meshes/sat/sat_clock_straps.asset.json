@@ -1,0 +1,82 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "cinematic",
+  "assetId": "sat_clock_straps",
+  "set": "sat",
+  "category": "prop_small",
+  "tags": [
+    "iron",
+    "clock",
+    "kf1"
+  ],
+  "default_layer": "play",
+  "sway": "none",
+  "file": "sat_clock_straps.glb",
+  "fileBytes": 50812,
+  "glb_sha1": "3ba2816cc2948a167a4392d13b5e92b895612685",
+  "bounds": {
+    "min": [
+      -0.02,
+      -0.225,
+      -0.11
+    ],
+    "max": [
+      0.02,
+      0.225,
+      0
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    0.04,
+    0.45,
+    0.11
+  ],
+  "origin": "custom",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 256,
+  "budget": 12000,
+  "materials": [
+    "opaque"
+  ],
+  "textures": [
+    {
+      "name": "sat_clock_straps_atlas_normal",
+      "mime": "image/jpeg",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 18843
+    },
+    {
+      "name": "sat_clock_straps_atlas_orm",
+      "mime": "image/jpeg",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 9963
+    },
+    {
+      "name": "sat_clock_straps_atlas_base",
+      "mime": "image/jpeg",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 7962
+    }
+  ],
+  "sockets": {},
+  "preview": "previews/assets/sat/sat_clock_straps.jpg",
+  "generator": "pipeline/assets/sat/clock_parts.py",
+  "source_hash": "60f2a149124e04aa5a3ffca7788c7fd825ae60aa",
+  "kit_version": "1.0",
+  "notes": "origin = dial centre projected on the wall face; the case back sits 0.10 m off the wall."
+}

@@ -21,7 +21,7 @@ import math
 
 import numpy as np
 
-from cozykit import geo, surface
+from cozykit import geo, glass, surface
 from cozykit.foliage import foliage_cards, tuft_cards
 from cozykit.registry import asset
 
@@ -184,8 +184,10 @@ def house_row(k):
     A = surface.MapAtlas(k.id + '_wall', px=2048)
     cv = A.canvas(-5.2, 0.0, 10.4, 4.6, 196.0, seed=701)
     surface.rubble(cv, size_m=0.22, relief=0.008, aspect=1.6, salt=1)
-    up = surface.smooth(cv.Y - 2.3, 0.0, 0.05)
-    keep = surface.lime_wash(cv, cover=0.9, flake=surface.smooth(0.3 - cv.Y, 0, 0.3) * 0.5, salt=2, stone_show=0.25)
+    wounds = surface.smooth(0.3 + cv.noise(0.3, 3, salt=7) * 0.15 - cv.Y, 0, 0.05) \
+        + surface.smooth(cv.noise(0.6, 3, salt=8), 0.55, 0.7)
+    surface.plaster_over(cv, wounds, salt=9)
+    keep = surface.lime_wash(cv, cover=0.92, flake=surface.smooth(0.3 - cv.Y, 0, 0.3) * 0.5, salt=2, stone_show=0.0)
     surface.damp(cv, 0.45, salt=3)
     for (x0, x1, e) in ROW:
         surface.mark(cv, surface.smooth(0.3 - np.abs(cv.X - x1), 0, 0.3) * 0.0 + surface.smooth(cv.Y - (e - 0.3), 0, 0.3)
@@ -268,9 +270,11 @@ def bakery_corner(k):
     A = surface.MapAtlas(k.id + '_wall', px=2048)
     cv = A.canvas(BX0, 0.0, 9.0, 6.2, 160.0, seed=801)
     surface.rubble(cv, size_m=0.22, relief=0.008, aspect=1.6, salt=1)
+    surface.plaster_over(cv, surface.smooth(0.35 + cv.noise(0.3, 3, salt=7) * 0.15 - cv.Y, 0, 0.05)
+                         + surface.smooth(cv.noise(0.7, 3, salt=8), 0.6, 0.72), salt=9)
     surface.lime_wash(cv, colors=('#D6D0C3', '#CFC8B8', '#C9CCC8'), cover=0.9,
                       flake=surface.smooth(0.35 - cv.Y, 0, 0.3) * 0.5 + surface.smooth(0.4 - np.abs(cv.X - BX1), 0, 0.4) * 0.6,
-                      salt=2, stone_show=0.25)
+                      salt=2, stone_show=0.0)
     surface.damp(cv, 0.4, salt=3)
     # flour on the wall round the window, the old sign board above it (faded, unreadable)
     surface.mark(cv, surface.rect_mask(cv, WIN[0] - 0.2, WIN[1] + 0.2, 0.0, 0.5, 0.1) * 0.3, '#E2DDD2', 0.4)
@@ -305,7 +309,7 @@ def bakery_corner(k):
     k.material('opaque', fa['base'], normal=fa['normal'], orm=fa['orm'])
     S = k.atlas('steam', px=512)
     S.add_array('steam', (0, 0, 1, 1), _steam, 'steamv1', seed=3)
-    steam = k.material('glass_steam', S, color=(0.80, 0.76, 0.68), rough=0.6)
+    steam = glass.declare(k, 'glass_steam', S, color=(0.80, 0.76, 0.68), rough=0.6)
     bs = next(n for n in steam.node_tree.nodes if n.bl_idname == 'ShaderNodeBsdfPrincipled')
     bs.inputs['Alpha'].default_value = 0.55
     k.material('emit_oven', fv['base'], emit=10.0)
@@ -425,20 +429,21 @@ def bakery_corner(k):
 
 
 def _steam(size=512, seed=3):
-    """Steamed glass: a milky film, clearer runs where drops slid down, a wiped arc at hand height."""
+    """Steamed glass: a milky film, a few straight clearer runs where drops slid down, condensation
+    heavier at the bottom, a soft wiped patch at hand height."""
     rng = np.random.default_rng(seed)
     yy, xx = np.mgrid[0:size, 0:size].astype(np.float32) / size
-    a = np.full((size, size), 0.85, np.float32)
-    for _ in range(40):
-        x = rng.uniform(0, 1)
-        y0 = rng.uniform(0.0, 0.7)
-        L = rng.uniform(0.05, 0.4)
-        w = rng.uniform(0.002, 0.006)
-        run = np.exp(-((xx - x - 0.01 * np.sin(yy * 40)) / w) ** 2) * (yy > y0) * (yy < y0 + L)
-        a -= run * 0.45
-    wipe = np.exp(-((np.hypot(xx - 0.35, yy - 0.62) - 0.18) / 0.05) ** 2) * (yy > 0.5)
-    a -= wipe * 0.25
-    a = np.clip(a, 0.25, 1.0)
+    a = 0.8 + 0.12 * (1 - yy)                                   # yy = 0 at the top of the image
+    for _ in range(14):
+        x = rng.uniform(0.05, 0.95)
+        y0 = rng.uniform(0.05, 0.5)
+        L = rng.uniform(0.15, 0.5)
+        w = rng.uniform(0.0025, 0.004)
+        run = np.exp(-((xx - x) / w) ** 2) * (yy > y0) * (yy < y0 + L)
+        a -= run * 0.2
+    wipe = np.exp(-(((xx - 0.32) / 0.14) ** 2 + ((yy - 0.55) / 0.1) ** 2))
+    a -= wipe * 0.18
+    a = np.clip(a, 0.4, 1.0)
     img = np.zeros((size, size, 3), np.float32)
     img[:] = surface.hexc('#D9D1BE')
     return img * a[..., None]

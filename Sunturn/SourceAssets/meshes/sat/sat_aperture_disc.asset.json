@@ -1,0 +1,83 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "cinematic",
+  "assetId": "sat_aperture_disc",
+  "set": "sat",
+  "category": "prop_small",
+  "tags": [
+    "clock",
+    "enamel",
+    "driven",
+    "kf1"
+  ],
+  "default_layer": "play",
+  "sway": "none",
+  "file": "sat_aperture_disc.glb",
+  "fileBytes": 59972,
+  "glb_sha1": "8e649671aaa0f0a949d8e1dc67f26049c9a9949e",
+  "bounds": {
+    "min": [
+      -0.1,
+      -0.1,
+      -0.001
+    ],
+    "max": [
+      0.1,
+      0.1,
+      0.001
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    0.2,
+    0.2,
+    0.002
+  ],
+  "origin": "custom",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 188,
+  "budget": 12000,
+  "materials": [
+    "opaque"
+  ],
+  "textures": [
+    {
+      "name": "sat_aperture_disc_atlas_normal",
+      "mime": "image/jpeg",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 27477
+    },
+    {
+      "name": "sat_aperture_disc_atlas_orm",
+      "mime": "image/jpeg",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 1824
+    },
+    {
+      "name": "sat_aperture_disc_atlas_base",
+      "mime": "image/jpeg",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 21621
+    }
+  ],
+  "sockets": {},
+  "preview": "previews/assets/sat/sat_aperture_disc.jpg",
+  "generator": "pipeline/assets/sat/clock_parts.py",
+  "source_hash": "53479ef845ab2a4bbce2d9579164b088eaddce78",
+  "kit_version": "1.0",
+  "notes": "origin = disc centre; roll 72 deg = the sun half under the sea (18:47)."
+}

@@ -1,0 +1,83 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "cinematic",
+  "assetId": "sat_clock_tower",
+  "set": "sat",
+  "category": "building",
+  "tags": [
+    "stone",
+    "tower",
+    "clock",
+    "kf1"
+  ],
+  "default_layer": "mid",
+  "sway": "none",
+  "file": "sat_clock_tower.glb",
+  "fileBytes": 1039688,
+  "glb_sha1": "e98d89c38c1359dbe01ef3a8fc05a01eef6e2561",
+  "bounds": {
+    "min": [
+      -1.78,
+      0,
+      -1.8111
+    ],
+    "max": [
+      1.78,
+      20.52,
+      1.78
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    3.56,
+    20.52,
+    3.5911
+  ],
+  "origin": "ground",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 1632,
+  "budget": 200000,
+  "materials": [
+    "opaque"
+  ],
+  "textures": [
+    {
+      "name": "sat_clock_tower_stone_normal",
+      "mime": "image/jpeg",
+      "size": [
+        2048,
+        2048
+      ],
+      "bytes": 676290
+    },
+    {
+      "name": "sat_clock_tower_stone_orm",
+      "mime": "image/jpeg",
+      "size": [
+        2048,
+        2048
+      ],
+      "bytes": 55051
+    },
+    {
+      "name": "sat_clock_tower_stone_base",
+      "mime": "image/jpeg",
+      "size": [
+        2048,
+        2048
+      ],
+      "bytes": 246748
+    }
+  ],
+  "sockets": {},
+  "preview": "previews/assets/sat/sat_clock_tower.jpg",
+  "generator": "pipeline/assets/sat/backdrop.py",
+  "source_hash": "2985388ffd4c992096f019ab26a513c4b259dbc1",
+  "kit_version": "1.0",
+  "notes": "the town clock, stopped at 5:17 (hour hand 158.5 deg, minute 102 deg); face centre 13 m on the front."
+}

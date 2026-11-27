@@ -1,0 +1,83 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "cinematic",
+  "assetId": "sat_condolence_chairs",
+  "set": "sat",
+  "category": "prop_medium",
+  "tags": [
+    "chair",
+    "timber",
+    "funeral",
+    "kf1"
+  ],
+  "default_layer": "play",
+  "sway": "none",
+  "file": "sat_condolence_chairs.glb",
+  "fileBytes": 945644,
+  "glb_sha1": "318507214daeea81a066d6a61f745910555253cc",
+  "bounds": {
+    "min": [
+      -0.22,
+      0,
+      -0.327
+    ],
+    "max": [
+      0.22,
+      1.5242,
+      0.2534
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    0.44,
+    1.5242,
+    0.5804
+  ],
+  "origin": "ground",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 2640,
+  "budget": 40000,
+  "materials": [
+    "opaque"
+  ],
+  "textures": [
+    {
+      "name": "sat_condolence_chairs_atlas_normal",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 539576
+    },
+    {
+      "name": "sat_condolence_chairs_atlas_orm",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 164230
+    },
+    {
+      "name": "sat_condolence_chairs_atlas_base",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 126665
+    }
+  ],
+  "sockets": {},
+  "preview": "previews/assets/sat/sat_condolence_chairs.jpg",
+  "generator": "pipeline/assets/sat/backdrop.py",
+  "source_hash": "24c7250e51a6cd31ca050aa83072d9388b29d942",
+  "kit_version": "1.0",
+  "notes": "six folding chairs stacked after the condolence visits; a stencilled number on each back."
+}

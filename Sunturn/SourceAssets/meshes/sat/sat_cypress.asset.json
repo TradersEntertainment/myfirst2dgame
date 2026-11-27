@@ -1,0 +1,64 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "cinematic",
+  "assetId": "sat_cypress",
+  "set": "sat",
+  "category": "tree",
+  "tags": [
+    "tree",
+    "cypress",
+    "kf1"
+  ],
+  "default_layer": "mid",
+  "sway": "canopy",
+  "file": "sat_cypress.glb",
+  "fileBytes": 208200,
+  "glb_sha1": "49f35714fbb9b2640a4b8d6e2e64bbb813b3de2d",
+  "bounds": {
+    "min": [
+      -1.4775,
+      0,
+      -1.3149
+    ],
+    "max": [
+      1.4407,
+      11.3698,
+      1.4036
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    2.9182,
+    11.3698,
+    2.7185
+  ],
+  "origin": "ground",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 1828,
+  "budget": 70000,
+  "materials": [
+    "foliage",
+    "opaque"
+  ],
+  "textures": [
+    {
+      "name": "sat_cypress_sprays",
+      "mime": "image/png",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 78539
+    }
+  ],
+  "sockets": {},
+  "preview": "previews/assets/sat/sat_cypress.jpg",
+  "generator": "pipeline/assets/sat/backdrop.py",
+  "source_hash": "490d3496f0128f155afe58736826077ade593c66",
+  "kit_version": "1.0"
+}

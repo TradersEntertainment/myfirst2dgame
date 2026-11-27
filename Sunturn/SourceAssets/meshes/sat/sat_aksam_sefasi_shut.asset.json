@@ -1,0 +1,65 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "cinematic",
+  "assetId": "sat_aksam_sefasi_shut",
+  "set": "sat",
+  "category": "shrub",
+  "tags": [
+    "plant",
+    "flower",
+    "kf1",
+    "hour"
+  ],
+  "default_layer": "play",
+  "sway": "tuft",
+  "file": "sat_aksam_sefasi_shut.glb",
+  "fileBytes": 34160,
+  "glb_sha1": "e5ca51ea1456b84b8bea8516732c91393090f731",
+  "bounds": {
+    "min": [
+      -0.2227,
+      0,
+      -0.1602
+    ],
+    "max": [
+      0.3655,
+      0.411,
+      0.2499
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    0.5882,
+    0.411,
+    0.4101
+  ],
+  "origin": "ground",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 72,
+  "budget": 30000,
+  "materials": [
+    "foliage"
+  ],
+  "textures": [
+    {
+      "name": "sat_aksam_sefasi_shut_cards",
+      "mime": "image/png",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 28831
+    }
+  ],
+  "sockets": {},
+  "preview": "previews/assets/sat/sat_aksam_sefasi_shut.jpg",
+  "generator": "pipeline/assets/sat/pots_plants.py",
+  "source_hash": "6db21f3d7c08d1dee90565dfb6a71d00088cdb57",
+  "kit_version": "1.0",
+  "notes": "05:17 state: flowers shut. Planted at the back of the large pot, behind the cat."
+}

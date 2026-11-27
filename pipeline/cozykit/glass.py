@@ -16,6 +16,25 @@ GLASS_COLOR = (0.722, 0.787, 0.738)      # #DDE5DE linear
 GLASS_ALPHA = 0.10
 
 
+def declare(k, slot, atlas=None, color=None, rough=None, alpha=GLASS_ALPHA):
+    """Declare a glass slot on a build context (cozykit.build.Ctx) without touching materials.py:
+    the material is registered in k.materials (declaration order = glTF order) and its image, if
+    any, in k.images so the exporter embeds it."""
+    import os
+    from . import materials
+    if slot in k.materials:
+        raise ValueError('%s: slot %r declared twice' % (k.id, slot))
+    img = None
+    if atlas is not None:
+        path = atlas.file() if hasattr(atlas, 'file') else os.path.abspath(atlas)
+        name = os.path.splitext(os.path.basename(path))[0]
+        k.images[name] = path
+        img = materials.load_image(path, name, 'sRGB')
+    m = glass_material(slot, image=img, color=color, rough=rough, alpha=alpha)
+    k.materials[slot] = m
+    return m
+
+
 def glass_material(slot, image=None, color=None, rough=None, alpha=GLASS_ALPHA, normal=None, normal_strength=1.0):
     if vocab.slot_behaviour(slot) != 'glass':
         raise ValueError('%s is not a glass slot' % slot)

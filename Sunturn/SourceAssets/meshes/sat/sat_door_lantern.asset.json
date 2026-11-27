@@ -1,0 +1,112 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "cinematic",
+  "assetId": "sat_door_lantern",
+  "set": "sat",
+  "category": "prop_small",
+  "tags": [
+    "light",
+    "lantern",
+    "flame",
+    "brass",
+    "kf1"
+  ],
+  "default_layer": "play",
+  "sway": "none",
+  "file": "sat_door_lantern.glb",
+  "fileBytes": 353664,
+  "glb_sha1": "d36d99f7c73490158910ee4fd8badd53ff9a4eb6",
+  "bounds": {
+    "min": [
+      -0.118,
+      0,
+      -0.118
+    ],
+    "max": [
+      0.118,
+      0.42,
+      0.118
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    0.236,
+    0.42,
+    0.236
+  ],
+  "origin": "ground",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 2478,
+  "budget": 12000,
+  "materials": [
+    "opaque",
+    "glass",
+    "glass_mend",
+    "emit_fire"
+  ],
+  "textures": [
+    {
+      "name": "sat_door_lantern_atlas_normal",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 114570
+    },
+    {
+      "name": "sat_door_lantern_atlas_orm",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 60253
+    },
+    {
+      "name": "sat_door_lantern_atlas_base",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 68847
+    }
+  ],
+  "sockets": {
+    "light": {
+      "pos": [
+        0,
+        0.14,
+        0
+      ],
+      "color": "#FFB354",
+      "cd": 14,
+      "radius": 2.25
+    },
+    "hang": {
+      "pos": [
+        0,
+        0.42,
+        0
+      ]
+    },
+    "emit_flame": {
+      "pos": [
+        0,
+        0.14,
+        0
+      ]
+    }
+  },
+  "preview": "previews/assets/sat/sat_door_lantern.jpg",
+  "generator": "pipeline/assets/sat/door_lantern.py",
+  "source_hash": "4ea7e7d1dc158ae594cb9f02efd1fc3b69f9b338",
+  "kit_version": "1.0",
+  "notes": "KF1 anchor: flame point 0.14 above the origin; glass hour band is a runtime parameter; glass_mend = the soldered replacement pane (secret 2)."
+}

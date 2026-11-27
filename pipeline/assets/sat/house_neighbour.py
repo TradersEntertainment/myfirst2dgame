@@ -79,8 +79,8 @@ def paint_ground(cv):
     flake = corner * 0.7 + hands * 0.55 + tin * 0.5 + foot * 0.45
     # plaster over the rubble, fallen at the foot, at the corners and at two old wounds
     foot = s.smooth(0.32 + cv.noise(0.3, 3, salt=21) * 0.16 - cv.Y, 0.0, 0.06)
-    wounds = foot + corner * s.smooth(cv.noise(0.25, 3, salt=22), 0.0, 0.4) \
-        + s.smooth(0.28 - ((cv.X - 2.95) ** 2 + ((cv.Y - 1.25) * 1.4) ** 2) ** 0.5 + cv.noise(0.08, 3, salt=23) * 0.1, 0, 0.04) \
+    wounds = foot + corner * 0.6 * s.smooth(cv.noise(0.25, 3, salt=22), 0.2, 0.5) \
+        + s.smooth(0.16 - ((cv.X - 2.95) ** 2 + ((cv.Y - 1.25) * 1.4) ** 2) ** 0.5 + cv.noise(0.08, 3, salt=23) * 0.06, 0, 0.03) \
         + s.smooth(0.2 - ((cv.X + 2.55) ** 2 + ((cv.Y - 0.85) * 1.2) ** 2) ** 0.5 + cv.noise(0.08, 3, salt=24) * 0.08, 0, 0.04)
     hard = s.plaster_over(cv, wounds * (1 - dressed), salt=25)
     # the patch where a sign used to hang: newer, whiter plaster with four plug holes

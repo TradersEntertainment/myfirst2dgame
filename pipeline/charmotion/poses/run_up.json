@@ -1,0 +1,6 @@
+{"format": "charmotion-pose/1", "name": "run_up",
+ "about": "Run, flight: both feet off the ground, pelvis highest, the left thigh reaching.",
+ "pelvis": {"pos": [0, 0.0, -0.015], "rot": [-8, 6, 0]},
+ "fk": {"spine_01": [-2, -3, 0], "spine_02": [-2, -3, 0], "spine_03": [0, -3, 0], "spine_04": [0, -1, 0], "spine_05": [2, -2, 0],
+        "neck_01": [6, 0, 0], "neck_02": [3, 0, 0], "head": [3, 0, 0]},
+ "head_level": 0.6}

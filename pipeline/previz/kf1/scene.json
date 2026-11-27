@@ -6,8 +6,8 @@
   "pool": 18.7833
  },
  "asset_roots": [
-  "/tmp/sunturn-kf1/assets/Sunturn/SourceAssets/meshes",
-  "../../../Sunturn/SourceAssets/meshes"
+  "../../../Sunturn/SourceAssets/meshes",
+  "/tmp/sunturn-kf1/assets/Sunturn/SourceAssets/meshes"
  ],
  "placements": [
   {
@@ -653,7 +653,7 @@
    "emit": {
     "emit_fire": {
      "color": "#FFE2B0",
-     "nits": 20.0
+     "nits": 12.0
     }
    }
   },
@@ -894,13 +894,13 @@
    "name": "sky",
    "type": "sky",
    "color": "#4A5A7E",
-   "lux": 1.05,
+   "lux": 1.15,
    "visible": {
     "zenith": "#182033",
     "horizon": "#4A4A62",
     "stars": false
    },
-   "visible_gain": 0.8
+   "visible_gain": 0.7
   },
   {
    "name": "lantern",
@@ -1072,7 +1072,7 @@
   }
  },
  "grade": {
-  "exposure": 0.33,
+  "exposure": 0.3,
   "fog_scale": 2.0,
   "white_balance_k": 5600,
   "contrast": 1.08,
@@ -1148,10 +1148,11 @@
  ],
  "stars": {
   "about": "a no-DOF sky layer (ART_DIRECTION 6.2): fixed star directions projected per camera and drawn only on sky pixels, in post",
-  "count": 12000,
+  "count": 5000,
   "seed": 7,
-  "nits": 10.0,
-  "min_elev_deg": 3
+  "nits": 9.0,
+  "min_elev_deg": 3,
+  "sigma": 1.4
  },
  "clouds": {
   "about": "thin night cloud on the sky layer (post), low over the hills, faintly moonlit",

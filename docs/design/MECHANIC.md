@@ -1,7 +1,9 @@
 # Işığın Saati / The Hour in the Light — mechanic
 
 Status: **final, binding** (2026-11-27), revised after three stress tests (softlock, feasibility,
-player). Overrides older text in `GAME_BIBLE.md` where they differ. Story, tone and look:
+player). Overrides older text in `GAME_BIBLE.md` where they differ. **Amended the same night for the
+action layer** (`ACTION.md`, binding after its own stress test): each changed rule is marked
+*[action, 2026-11-27]*; the list is `ACTION.md` §4.3. Story, tone and look:
 `DIRECTION_V2.md` (binding). Companions: `CHAPTERS_V2.md` (the v1 puzzles), `CORE_DELTA.md`
 (what to build, the validator, the readability test). Record of the contest: `contest/`.
 
@@ -32,27 +34,43 @@ Numbered so that tests and data can cite them (`R5.2`). "Sky hour" is the chapte
     lamps, windows, the sun, the moon and the aurora are not flames: they carry no hour and light
     nothing. **Every visible open flame in a chapter is a flame prop** (validator V16): the rule
     is never visibly false.
+    *[action, 2026-11-27]* The lamplighter's pole is **grandfather's**: Lale finds it in P3 on his
+    bench, hoodless, and finishes the hood; from then on it is hers for the whole game. The IX
+    lamplighter no longer lends his pole.
 1.2 Every lit flame stores one **hour** `h ∈ [0, 24)`. It never changes while the flame burns:
     time passing, turning the sky, wind and water do not touch it.
 1.3 A flame is **kindled** in exactly one of three ways:
     (a) **struck fresh** with a match: it takes the sky hour of that moment;
     (b) **from another flame**: it takes that flame's hour (R2);
     (c) **through a lens**: it takes the lens's hour (R8).
-1.4 Kindling a burning flame replaces its hour (**rekindling**).
+1.4 Kindling a burning flame replaces its hour (**rekindling**). *[action, 2026-11-27]* **A flame
+    that takes an hour in a meeting is kindled on that step: it becomes the youngest flame in
+    play.** (Copy and paste with the pole depend on it: `ACTION.md` A6.1.)
 1.5 A flame goes out only when: the player puts it out (R10); a hand flame leaves Lale's hand
     (put back, swapped for another item, or **spent** lighting an ember, after which the taper
-    returns to its bundle); the chapter ends; or a script says so. Nothing goes out by itself.
+    returns to its bundle); the chapter ends; or a script says so; *[action, 2026-11-27]* or a
+    karaltı closes over the pole's open evening-side flame (`ACTION.md` A11.5). Lamps, Lokum and
+    fixed flames are never touched by a karaltı. Nothing goes out by itself.
 1.6 A **fixed flame** never takes another hour and cannot be put out, except where its data
     allows it once (`snuff_if`). v1 has two: **Grandpa's lantern** over the workshop door in
     Saatli (18:47, lit at sunset on his last evening; the finale's last act is putting it out)
     and **the keeper's lantern** on the pier in Kuzey (20:00, lit every evening for a boat).
+    *[action, 2026-11-27]* **Grandfather's lantern, one rule.** Until `lamps_ok` it is a port: a
+    capped pole or a taper takes 18:47 from it; it takes from no one; it is never planted on or
+    hooked. Once `lamps_ok` latches, and only then, the strike button held at it is the
+    cup-and-breathe: while held Lale cups her hands and breathes in; **letting go after at least
+    1.2 s is the breath out that blows it out** (sooner, the flame leans and stands back up).
 
 ### R2. When two flames meet: the younger gives
 2.1 Flames meet when Lale uses a held taper or pole on Lokum or on a flame prop, or when Lokum
-    reaches a prop's wick (companion interactable).
+    reaches a prop's wick (companion interactable). *[action, 2026-11-27]* With the pole, "uses"
+    is a **sweep** of a flame's port (standing, running or in the air) or the dip of the wick to
+    Lokum; **a pole meeting resolves on the step the sweep connects** (`ACTION.md` A2).
 2.2 If one of the two is unlit, it **takes** the other's hour. If both burn, the one **kindled
     more recently gives** its hour to the other ("genç alev verir"). A fixed flame never takes.
-    The giving flame blooms first, so the direction is visible.
+    The giving flame blooms first, so the direction is visible. *[action, 2026-11-27]* It blooms
+    **on the contact step**; the pole's collar takes its new band on the same step; for 2 s
+    afterwards the two flames' glass and motes breathe together.
 2.3 Matches and lenses kindle only Lokum's candle. Every other flame gets its hour from him,
     from a fixed flame, or from a flame that got it from them. Lokum is the hearth.
 
@@ -68,6 +86,11 @@ Numbered so that tests and data can cite them (`R5.2`). "Sky hour" is the chapte
 | Lamplighter's pole | 0 while carried (a hooded wick); it only carries | tip, when raised to a lamp |
 | Lamps, lanterns | authored: 1.5 m default, 2.5 m house and street lamps, 4.0 m festival lamps | authored |
 | Balloon burner | 0: light only | — |
+| *[action, 2026-11-27]* Pole **planted and held at a socket** | 1.5 m, grows over 48 steps, shuts in 12 on release | socket + 1.9 m up |
+
+*[action, 2026-11-27]* **Hand flames and the free body.** A hand flame (the taper; the pole tip at a
+meeting) counts in the hour field only while Lale is grounded on standable ground. In the air the
+taper's flame streams back to a bead (as on a hint walk, R3.3), so what is seen is still what counts.
 
 3.2 Settling grows Lokum's reach 1.2 → 3.0 m in 0.8 s (`out_back`); getting up shrinks it in
     0.5 s. Gameplay uses the animated value: what is seen is what counts.
@@ -75,6 +98,9 @@ Numbered so that tests and data can cite them (`R5.2`). "Sky hour" is the chapte
 3.4 **Anchor.** Each object of the place is tested at one point: a prop's base or authored
     `hour_anchor`; an actor's **home spot** (not where it walks), at chest height for people.
 3.5 **Hysteresis.** An anchor enters a pool at distance ≤ reach and leaves at > reach + 0.3 m.
+3.6 *[action, 2026-11-27, new]* **Wrapped lamps.** A karaltı may wrap only its own owner's door
+    lamp, and only while that lamp burns a morning-side hour (R7.5). A wrapped lamp keeps burning
+    and keeps its hour, but its pool counts for nothing while it is wrapped.
 
 ### R4. What stops hour-light
 4.1 **Rooms.** Hour-light reaches an anchor only in the flame's own room (everything outside all
@@ -97,13 +123,18 @@ Numbered so that tests and data can cite them (`R5.2`). "Sky hour" is the chapte
     volume, clouds, aurora, global wind and ambience, the tide and the sea are always the sky's,
     everywhere. **The sea never parts.**
 6.2 Never touched by any hour: Lale, Lokum, items, slots, latches, the astrolabe, the sun
-    direction used by shadow and beam puzzles, lens catching.
+    direction used by shadow and beam puzzles, lens catching. *[action, 2026-11-27]* Strike points
+    and routine fixtures never touch Lale's body; **no hour changes any collision in v1.**
 6.3 An object's look and routine are a function of its local hour (`by: "here"`, `clock: "here"`).
 6.4 **Only light is added.** A pool never makes darkness: a Noon pool at night hangs laundry out
     and closes night flowers; it does not paint daylight on walls.
 6.5 **Actors** read the hour at their home spot and react after it has held 0.5 s. A cat sent to
     supper by a pool at her pot stays at supper while her pot is lit, wherever she walks: no
     creature is herded by a pool's edge or frozen mid-stride.
+6.5a *[action, 2026-11-27, new]* **Karaltılar are the one exception.** They are not of the place:
+    a karaltı reads the hour at its own position every step, and a non-quiet morning-side pool
+    (R7.5) is a wall to it (it stops at the first edge across its path, reach + 0.3 m). Its
+    unveiling and calming are `ACTION.md` A11. Everything else keeps R6.5.
 6.6 **Bindings smooth their output** (0.6 s) and never sweep through the hours between. Clock
     hands are the exception: they jump (`interp: step`) with a 0.15 s tick-blink.
 6.7 **Things that count time** (`per: "sky_forward"`, e.g. the X incense ember) advance only
@@ -112,6 +143,9 @@ Numbered so that tests and data can cite them (`R5.2`). "Sky hour" is the chapte
 6.8 **Results latch** through triggers. Moving or changing a light afterwards changes looks and
     routines, never progress.
 6.9 **Rail gates** that read a local hour are tested only on entry. Nobody is ever stranded.
+    *[action, 2026-11-27]* Lale moves freely in **one play plane per space**; depth changes only
+    through portals (doors, stair transitions). An hour gate on a portal is tested on entry.
+    Lokum and people keep rails, Lokum's generated from the ground collision.
 
 ### R7. What an hour looks and sounds like
 7.1 Seven **bands**. A band names a flame's colour, how its motes drift and its hour voice.
@@ -135,6 +169,9 @@ Numbered so that tests and data can cite them (`R5.2`). "Sky hour" is the chapte
     strength only where at least one object of the place is inside ("the glints gather where
     something answers"), faintly otherwise.
 7.4 The full cue stack and its day and night tuning: §4.
+7.5 *[action, 2026-11-27, new]* **The two sides.** Bands 1–3 (before dawn, dawn, day) are the
+    **morning side**; bands 0 and 4–6 (night, sunset, blue hour, evening) are the **evening side**.
+    Used by karaltılar (R3.6, R6.5a) and reunions. The seam rule built on it stays unsigned (R12).
 
 ### R8. Lenses
 8.1 **Şafak / Dawn 06:05 · Öğle / Noon 12:00 · Mavi Saat / Blue Hour 20:00 · Akşam / Evening
@@ -168,6 +205,14 @@ Tap and hold are told apart **on release** (under 0.6 s = tap). If Lokum is fart
 the kindle prompt does not appear; Q calls him. Nothing is ever pending. There is no slot to
 fill and no "hold" mode: holding an hour is *turn the sky to it, kindle, turn the sky away*.
 
+*[action, 2026-11-27]* **Inputs with the pole** (full table: `ACTION.md` §2.2). Strike = gamepad X,
+keyboard J or the left mouse button: sweep, plant, vault, socket, and the meeting at Lokum (the dip).
+**Cap** = LB, K or the right mouse button (F also), a tap. **Put out** = the cap button **held 0.6 s**
+standing within 1.2 m of a lamp or Lokum (the strike button never puts out). **Hands** (pick up,
+open, push) = B / E; E on the keyboard keeps every standing fire act of the table above. Book = N.
+Pole meetings resolve **on press**; tap-or-hold-on-release is kept only for E and taper acts. The
+astrolabe and kindling need Lale **grounded and slower than 0.5 m/s**.
+
 ### R11. Lokum
 11.1 His candle is a flame like any other. Each chapter's data sets it at the start: out, or
      struck at the start hour.
@@ -179,6 +224,18 @@ fill and no "hold" mode: holding an hour is *turn the sky to it, kindle, turn th
      afterwards, the needed lens socket pulses, or a notch glows on the arc at the needed sky
      hour (the instrument, not the animal). Grandpa's notebook page for the place shows his
      sketch with a small lantern painted in the needed band. Nothing previews an answer.
+
+### R12–R15 *[action, 2026-11-27, new]*
+- **R12 Seams — placeholder, not signed.** Where a non-quiet morning-side pool and a non-quiet
+  evening-side pool both reach, the overlap is a seam; hours still never mix; a seam matters only to
+  karaltılar and reunions. Nothing seam-dependent is built before this rule is signed (PREMISE_V3 §7).
+- **R13 Strike points** (`ACTION.md` A9): authored per asset; routine fixtures exist only in the
+  states their local hour gives them and read it only from settled sources; never collide with Lale;
+  never feed a trigger.
+- **R14 The living** (`ACTION.md` A10): never struck; the check-swing; no strike point within 1.5 m of
+  an occupied window; people are soft obstacles.
+- **R15 Sockets** (`ACTION.md` A12): a pole planted and held at a socket is a 1.5 m pool (R3.1); its
+  release moves only light; sockets are deliveries for V7/V14.
 
 ---
 
@@ -295,6 +352,11 @@ He never shows anything on his shell and never knows anything ahead of time.
 The toolbox grows: carry (P) → keep (I) → bring from elsewhere (IV) → leave behind (IX) → hold
 still (X) → throw (XII) → put out (F).
 
+*[action, 2026-11-27]* **The hand, one new thing per chapter:** P jump (P1–P4); in Son Tur the sweep,
+the copy at his lantern, the plant and the vault · I the perfect plant · IV the long line (the step
+link) · IX copy and paste at speed, the socket hold, the first karaltı · X stillness (holding a socket
+a long time) · XII the hook, only if the feel lab admits it · F letting go.
+
 ---
 
 ## 7. Kindness: why nothing can softlock
@@ -304,21 +366,36 @@ Each property names the check that proves it (`CORE_DELTA.md` §5). None is assu
   reset only non-latch values (e.g. `reset ember`). — V1, V2.
 - **K2 Hours are a function plus hysteresis.** Local hours depend only on lit flames and their
   hours and reaches, Lokum's and Lale's positions, the sky hour, and the hysteresis memory
-  (owner per anchor, actor dwell). On load and checkpoint the memory is cleared and resolved
-  fresh. — D5.
+  (owner per anchor, actor dwell); *[action, 2026-11-27]* and each karaltı's wrap state (R3.6),
+  which no puzzle progress condition may read (morning puzzles are agent-free: no karaltı is in a
+  space while a progress condition there is open; V23). On load and checkpoint the memory is
+  cleared and resolved fresh. — D5.
 - **K3 Every flame the player lit can be put out or rekindled** from wherever she can be
   afterwards: Lokum by E (match, lens) or a hold-E; lamps by a hold-E or by a younger flame;
-  tapers and the pole by a pinch. Fixed flames sit near no progress anchor whose need they do
-  not meet. — V3, V4.
+  tapers and the pole by a pinch. *[action, 2026-11-27]* With the pole: the cap (tap) puts the
+  pole out, the cap held 0.6 s puts out a lamp or Lokum. Fixed flames sit near no progress anchor
+  whose need they do not meet. — V3, V4.
 - **K4 Canonical reset.** From any reachable state: call Lokum, rekindle him from the sky, put
   out or rekindle every other flame, turn the sky. — proven per puzzle by V14 (the flame-graph
   search) on top of the rail reachability of V3.
 - **K5 Witnesses.** Every hour condition on the progress path has a producible hour and a
   placement that delivers it. — V6–V9, V15, V17; `--solve` replays one witness per puzzle.
-- **K6 Rail.** Hour gates are tested on entry. — V11.
+- **K6 Rail.** Hour gates are tested on entry. — V11. *[action, 2026-11-27]* **Portals**: hour
+  gates on portals are tested on entry. — V11.
 - **K7 Toys never decide.** Lale's shade and dressing never feed a trigger. — V10.
+  *[action, 2026-11-27]* Nor do strike points, routine fixtures, the breath, the ember ribbon or
+  any grade (perfect / ordinary). — V10.
 - **K8 Nothing is used up.** Lenses, matches and taper bundles are endless; a spent taper goes
-  back to its bundle; wrong hours are harmless and always show something true.
+  back to its bundle; wrong hours are harmless and always show something true. *[action,
+  2026-11-27]* A wrong hour on the pole passes through a karaltı harmlessly; only evening-side fire
+  held near one can be closed over (K10).
+- **K9 Two lines** *[action, 2026-11-27]*. Every set piece and iron lane has a lower line that
+  always continues onward on the ground. — V22.
+- **K10 Only the pole's fire is lost** *[action, 2026-11-27]*. Nothing else can be lost by failure;
+  the walk back to a burning flame stays under 20 s. — V20.
+- **K11 Lokum can always be reached** *[action, 2026-11-27]*. From every foothold Lale can reach
+  there is a path back to a node where Lokum answers *come*; no barrier on a Lokum-only route is
+  lower than full height. — V24, V25.
 
 ---
 
@@ -329,8 +406,11 @@ Each property names the check that proves it (`CORE_DELTA.md` §5). None is assu
   taught rule because it conflicts with nearest-wins.
 - The hint preview; general occluders (only rooms and Lale's box stop light); the little sun as
   anything but a tested option; beams outside XII; any dry circle in water; local darkness;
-  flames that age or go out by weather; herding with pool edges; "stay anywhere" for Lokum
-  (paw marks keep the solution space finite and provable).
+  flames that age or go out by weather; herding with pool edges (*[action, 2026-11-27]* except
+  karaltılar, R6.5a); "stay anywhere" for Lokum (paw marks keep the solution space finite and
+  provable).
+- *[action, 2026-11-27]* Dash, double jump, wall jump, rope simulation, hour-dependent collision,
+  launch props, depth lanes, a combo counter or score, burn timers, unnamed karaltılar.
 - A prologue tableau: no frozen water, no bird mid-flap. Saatli sleeps and breathes.
 
 Growth for chapters II–XI: each adds a lens (08, 10, 14, 16, 18, 19, 23), which reopens old
@@ -449,3 +529,8 @@ From `contest/scout.json`.
     own dial or sign; people gesture); Lokum's hints are attention only (no glass flicker); motes
     are dust, not sparkles; no slapstick. The player test's "sad in the wrong way" finding is
     overruled where the director wants the empty chair (P3's two tea glasses): it is the point.
+20. *[action, 2026-11-27]* **The action layer** (`ACTION.md`, revised after its own stress test)
+    adds verbs, not hour logic: R1.1 (his pole), R1.4 (the taker is kindled on that step), R1.5 (a
+    karaltı can close over the pole's fire), R1.6 (the lantern's one rule), R2.1–2.2 (the sweep;
+    contact step), R3.1 (socket row; hand flames grounded), R3.6, R6.2, R6.5a, R6.9, R7.5, R10, R12–
+    R15, K2, K3, K6–K11, §6's hand column and §8. Everything else above is unchanged.

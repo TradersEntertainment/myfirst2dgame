@@ -335,7 +335,7 @@ def build_props(F, pose, res, log, lit=True):
     """Poles, matches, steps and the tortoise named by the pose. Returns a dict of what it made:
     {'objects': [...], 'lights': [...], 'flames': [world points], 'step': obj or None, 'tortoise': [...]}"""
     from . import stage
-    out = {'objects': [], 'lights': [], 'flames': [], 'step': None, 'tortoise': []}
+    out = {'objects': [], 'lights': [], 'flames': [], 'step': None, 'tortoise': [], 'markers': {}}
     k = F.height / float(pose.get('height_m', F.height))
     for pr in pose.get('props', []):
         if pr['kind'] == 'pole':
@@ -355,6 +355,7 @@ def build_props(F, pose, res, log, lit=True):
             out['objects'] += objs
             out['lights'] += lights
             out['flames'].append(np.array(flame))
+            out['markers']['match'] = _marker(F, 'mk_match', flame)
     for st in pose.get('set', []):
         if st['kind'] == 'step':
             w, d, h = (float(v) * k for v in st['size'])
@@ -373,11 +374,29 @@ def build_props(F, pose, res, log, lit=True):
             out['tortoise'] = [pair] + objs
             out['flames'].append(flame)
             _keep_with(F, [pair])
+            out['markers']['lantern'] = _marker(F, 'mk_lantern', flame)
     _keep_with(F, [o for o in out['objects'] if o.parent is None] + [l for l in out['lights'] if l.parent is None])
     return out
 
 
+def _marker(F, name, p):
+    e = bpy.data.objects.new(name, None)
+    bpy.context.scene.collection.objects.link(e)
+    e.location = Vector(p)
+    _keep_with(F, [e])
+    return e
+
+
+def marker_world(m):
+    return np.array(m.matrix_world.translation)
+
+
 def clear_props(made):
+    for m in made.get('markers', {}).values():
+        try:
+            bpy.data.objects.remove(m, do_unlink=True)
+        except ReferenceError:
+            pass
     for key in ('objects', 'lights', 'tortoise'):
         for o in made.get(key, []):
             try:

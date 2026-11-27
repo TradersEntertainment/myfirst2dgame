@@ -515,6 +515,7 @@ def project(cam, p, res):
     from bpy_extras.object_utils import world_to_camera_view
     sc = bpy.context.scene
     sc.render.resolution_x, sc.render.resolution_y = int(res[0]), int(res[1])
+    bpy.context.view_layer.update()
     v = world_to_camera_view(sc, cam, Vector(p))
     return (v.x * res[0], (1 - v.y) * res[1])
 
@@ -765,12 +766,12 @@ def _noise_mat(name, base_hex, dark_hex, scale, rough=0.9, bump=0.3, voronoi=Fal
     b.inputs['Roughness'].default_value = rough
     if 'Specular IOR Level' in b.inputs:
         b.inputs['Specular IOR Level'].default_value = 0.25
-    tc = nt.nodes.new('ShaderNodeTexCoord')
+    geo = nt.nodes.new('ShaderNodeNewGeometry')          # world position: scales are per metre
     if voronoi:
         vo = nt.nodes.new('ShaderNodeTexVoronoi')
         vo.feature = 'DISTANCE_TO_EDGE'
         vo.inputs['Scale'].default_value = scale
-        nt.links.new(tc.outputs['Object'], vo.inputs['Vector'])
+        nt.links.new(geo.outputs['Position'], vo.inputs['Vector'])
         src = vo.outputs['Distance']
         mr = nt.nodes.new('ShaderNodeMapRange')
         mr.inputs['From Min'].default_value, mr.inputs['From Max'].default_value = 0.0, 0.12
@@ -780,7 +781,7 @@ def _noise_mat(name, base_hex, dark_hex, scale, rough=0.9, bump=0.3, voronoi=Fal
         no = nt.nodes.new('ShaderNodeTexNoise')
         no.inputs['Scale'].default_value = scale
         no.inputs['Detail'].default_value = 8.0
-        nt.links.new(tc.outputs['Object'], no.inputs['Vector'])
+        nt.links.new(geo.outputs['Position'], no.inputs['Vector'])
         fac = no.outputs['Fac']
     ramp = nt.nodes.new('ShaderNodeValToRGB')
     ramp.color_ramp.elements[0].color = (*common.hex_to_linear(dark_hex), 1)
@@ -792,7 +793,7 @@ def _noise_mat(name, base_hex, dark_hex, scale, rough=0.9, bump=0.3, voronoi=Fal
     col = ramp.outputs[0]
     if band is not None:            # a darker damp plinth below band[0] metres
         sep = nt.nodes.new('ShaderNodeSeparateXYZ')
-        nt.links.new(tc.outputs['Object'], sep.inputs[0])
+        nt.links.new(geo.outputs['Position'], sep.inputs[0])
         mr = nt.nodes.new('ShaderNodeMapRange')
         mr.inputs['From Min'].default_value, mr.inputs['From Max'].default_value = band[0] - 0.08, band[0] + 0.08
         nt.links.new(sep.outputs['Z'], mr.inputs['Value'])
@@ -817,13 +818,14 @@ def _noise_mat(name, base_hex, dark_hex, scale, rough=0.9, bump=0.3, voronoi=Fal
     return m
 
 
-def build_street():
+def build_street(wall_y=None):
     """A strip of dark cobbled street, a stone gutter and a lime-washed wall behind (LOOK_FRAME's
     materials: andesite cobble #5E5B55, lime wash #D6D0C3 with a damp plinth), a door recess for scale."""
+    WALL_Y = globals()['WALL_Y'] if wall_y is None else wall_y
     bpy.ops.mesh.primitive_plane_add(size=1, location=(0, (WALL_Y - 30) / 2, 0))
     g = bpy.context.active_object
     g.scale = (40, 30 + WALL_Y, 1)
-    g.data.materials.append(_noise_mat('cobble', '#5E5B55', '#2E2C2A', 9.0, rough=0.82, bump=0.5, voronoi=True))
+    g.data.materials.append(_noise_mat('cobble', '#5E5B55', '#34322F', 6.5, rough=0.8, bump=0.6, voronoi=True))
     bpy.ops.mesh.primitive_cube_add(size=1, location=(0, WALL_Y + 0.3, 2.6))
     w = bpy.context.active_object
     w.scale = (40, 0.6, 5.2)
@@ -943,3 +945,23 @@ def match(base, lit=True):
         objs.append(fl)
         lights.append(point_light('match_light', flame, common.hex_to_linear('#FFB46B'), 0.35, radius=0.006))
     return objs, lights, flame
+
+
+def solve_shift(cam, point, want_px, res, iters=4):
+    """Camera shift so that `point` lands on pixel want_px (perspective unchanged). The pixel per
+    shift unit is measured, not assumed (it depends on the sensor fit)."""
+    cd = cam.data
+    for _ in range(iters):
+        x0, y0 = project(cam, point, res)
+        cd.shift_x += 0.01
+        x1, _ = project(cam, point, res)
+        cd.shift_x -= 0.01
+        cd.shift_y += 0.01
+        _, y1 = project(cam, point, res)
+        cd.shift_y -= 0.01
+        jx, jy = (x1 - x0) / 0.01, (y1 - y0) / 0.01
+        if abs(jx) > 1e-6:
+            cd.shift_x += (want_px[0] - x0) / jx
+        if abs(jy) > 1e-6:
+            cd.shift_y += (want_px[1] - y0) / jy
+    return project(cam, point, res)

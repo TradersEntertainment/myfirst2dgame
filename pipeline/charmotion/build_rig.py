@@ -1009,13 +1009,17 @@ def main(argv=None):
     c = spec["coat"]
     centre = np.array([pel[0], pel[2]])
     hs = c["joint_heights"]
+    red = (cols[:, 0] > 1.8 * cols[:, 1]) & (cols[:, 0] > 0.04)  # the scarf hangs in front of the coat
+    Vc = V[~red]
     REPORT["panel_joints"] = {}
     for k, phi in c["panels"].items():
         pts = []
-        for yy in hs + [REPORT["hem_y"] + 0.01]:
-            r = surface_radius(V, centre, yy, phi)
+        for yy in hs:
+            r = surface_radius(Vc, centre, yy, phi)
             r = (r if r is not None else 0.15) - 0.01
             pts.append(polar(centre, phi, r, yy))
+        p3, p4 = pts[-2], pts[-1]
+        pts.append(p4 + (p4 - p3) * (p4[1] - REPORT["hem_y"]) / (p3[1] - p4[1]))
         pts = np.array(pts)
         names_k = ["coat_%s_%02d" % (k, i + 1) for i in range(len(hs))]
         nb.chain(names_k, "pelvis", pts, "coat_%s_end" % k)

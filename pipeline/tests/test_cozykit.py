@@ -255,9 +255,10 @@ class RegistryTests(unittest.TestCase):
         ids = [s.id for s in specs]
         self.assertEqual(ids, ['cmn_crate_a', 'cmn_flower_tuft_a', 'cmn_flower_tuft_b', 'cmn_flower_tuft_c',
                                'cmn_flowerpot_a', 'cmn_flowerpot_b', 'cmn_grass_tuft_a', 'cmn_grass_tuft_b',
-                               'cmn_grass_tuft_c', 'cmn_lantern_post_a', 'cmn_pot_a', 'cmn_pot_b', 'cmn_pot_c'])
+                               'cmn_grass_tuft_c', 'cmn_lantern_post_a', 'cmn_lokum_lantern', 'cmn_pot_a', 'cmn_pot_b',
+                               'cmn_pot_c', 'cmn_taper_tin', 'cmn_watering_can_small'])      # KF1 added the last two + lokum
         self.assertEqual([s.id for s in registry.load_set('kap')], ['kap_vine_a'])
-        self.assertEqual(registry.list_sets(), ['cmn', 'kap'])          # _retired_storybook is ignored
+        self.assertEqual(registry.list_sets(), ['chr', 'cmn', 'kap', 'sat'])   # _retired_storybook is ignored; chr / sat from KF1
         for s in specs:
             self.assertTrue(s.id.startswith('cmn_'))
             P = profile.get(s.profile)

@@ -1,0 +1,20 @@
+{"format": "charmotion-clips/1", "id": "lale_draft", "fps": 120,
+ "about": "Timing of every clip: key times in seconds, the pose files they use, curves, and the gait (planted feet). Speeds from ACTION.md 2.3: walk 1.4, run 3.6 m/s.",
+ "clips": [
+  {"name": "run", "frames": 84, "loop": true, "root_speed": 3.6, "curve": "spline",
+   "gait": {
+     "r": {"stance": [0.0, 0.18], "contact_z": -0.24, "contact_pitch": -10, "off_pitch": 48, "flat_in": 0.25, "heel_off": 0.4,
+           "swing": [[0.22, 0.04, 0.26, 70], [0.5, 0.52, 0.30, 30], [0.78, 1.04, 0.12, -6]]},
+     "l": {"stance": [0.35, 0.53], "contact_z": -0.24, "contact_pitch": -10, "off_pitch": 48, "flat_in": 0.25, "heel_off": 0.4,
+           "swing": [[0.22, 0.04, 0.26, 70], [0.5, 0.52, 0.30, 30], [0.78, 1.04, 0.12, -6]]}},
+   "keys": [
+     {"t": 0.0, "pose": "run_contact", "arms": "run_arms_fwd"},
+     {"t": 0.07, "pose": "run_down"},
+     {"t": 0.17, "pose": "run_pass"},
+     {"t": 0.26, "pose": "run_up"},
+     {"t": 0.35, "pose": "run_contact", "mirror": true, "arms": "run_arms_back"},
+     {"t": 0.42, "pose": "run_down", "mirror": true},
+     {"t": 0.52, "pose": "run_pass", "mirror": true},
+     {"t": 0.61, "pose": "run_up", "mirror": true}],
+   "events": [{"frame": 0, "name": "footstep_r"}, {"frame": 42, "name": "footstep_l"}]}
+ ]}

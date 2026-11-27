@@ -1,21 +1,24 @@
 # Gündöndü / Sunturn — the action layer · "Tek Nefes" (One Breath)
 
-Status: **lead designer's synthesis, 2026-11-27, for the director's signature.** Binding once signed,
-in the same way as `MECHANIC.md`. It is built on entry E ("Tek Nefes", all three judges' winner) with
-the grafts and cuts of the three judgments (feel, soul, build), and it takes `PREMISE_V3.md` ("İki Ruh")
-as given. Record of the contest: `docs/design/action/entry_*.md`, `research_*.md`.
+Status: **binding** (revision 2, 2026-11-27, night), in the same way as `MECHANIC.md`. It replaces the
+lead designer's synthesis of the same date after its stress test: three adversaries (the thumb; the rule
+and the tone; the cost) filed 59 findings, and each one was accepted, accepted in part or rejected with a
+reason (Appendix B). It stands on `DIRECTION_V2.md`, `DIRECTOR_NOTES.md`, `PREMISE_V3.md` ("İki Ruh") and
+`MECHANIC.md` (whose changes are listed in §4.3 and written into it, dated). Record of the contest:
+`docs/design/action/entry_*.md`, `research_*.md`.
 
-For: a **designer** (verbs, rules, set pieces), an **engineer** (§3 rules A1–A14 and §10), an
-**animator** (§9). The **feel lab** (§11) is the first thing built from it.
+For: a **designer** (§1–§8), an **engineer** (§3 rules A1–A14, §10, §13), an **animator** (§9). The
+**feel lab** (§11, brief `docs/handoff/briefs/feel_lab.md`) is the first thing built from it.
 
-Marks used: **[S]** sourced through the research digests in `docs/design/action/`; **[D]** arithmetic
-from sourced or chosen numbers; **[P]** a proposal, a starting value to be tuned in the feel lab;
-**[?]** not sure, with the test that settles it. Times in seconds and in **core steps**
-(1 step = 1/120 s = 8.33 ms). Scene space as in TECH_SPEC §3 (metres, +X right, +Y up, +Z into the
-screen).
+Marks: **[S]** sourced through the research digests in `docs/design/action/`; **[D]** arithmetic from
+sourced or chosen numbers; **[P]** a starting value to be tuned in the feel lab; **[?]** not sure, with
+the test that settles it. Times in seconds and in **core steps** (1 step = 1/120 s = 8.33 ms). Scene space
+as TECH_SPEC §3 (metres, +X right, +Y up, +Z into the screen).
 
-Every number in this document is a **starting value to be tuned**, never a promise of feel. Nothing
-Unreal-side can be run on this machine; feel is judged only in the owner's hands on the owner's PC.
+Every number is a **starting value**, never a promise of feel. Nothing Unreal-side can run on this
+machine; feel is judged only in the owner's hands on the owner's PC. `feel.json` (§10.1) is the single
+source of every number below; the garden demo's `BodyParams` and the motion brief's assumed speeds are
+superseded by it.
 
 ---
 
@@ -25,48 +28,50 @@ Unreal-side can be run on this machine; feel is judged only in the owner's hands
 
 Lale carries her grandfather's lamplighter's pole through Saatli, and the pole is three things in one
 hand: something to **jump with**, something to **strike with**, and something that **carries an hour**.
-A sweep of the pole into a lamp is the rule's own moment, two flames meeting with the younger one giving
-its hour. A straight-down plant on polished iron throws her into the air; a running plant vaults her over
-a gap. A run of contacts without coming to rest is **one breath** (*tek nefes*): in it she can take an
-hour from one lamp and lay it on the next faster than the night can follow, and when her feet finally stop
-she breathes out and the street answers behind her, window after window, at the hours she gave it.
+A sweep of the pole into a lamp is the rule's own moment: two flames meet and the younger one gives its
+hour. A straight-down plant on polished iron throws her into the air; a running plant vaults her over a
+gap. A run of contacts without coming to rest is **one breath** (*tek nefes*): in it she can take an hour
+from one lamp and lay it on the next faster than the night can follow, and when her feet finally stop she
+breathes out and the street answers behind her, window after window, at the hours she gave it.
 
 In the evening the street has people's evening halves in it, the **karaltılar**. She does not fight them.
-She strikes the night off them with the right morning hour, holds them with light, and leads them home.
+She lifts the night off them with the right morning hour, holds them with light, and leads them home.
 
-**The thesis.** The action layer is not a second game. It is **R2 ("the younger flame gives") played at
-speed**, in a body that is a pleasure to move. Take the hour rule away and the strike is worthless,
-because the strike's only effect on fire *is* the rule.
+**The thesis.** The action layer is **R2 ("the younger flame gives") played at speed**, in a body that is
+a pleasure to move. Take the hour rule away and the strike is worthless, because the strike's only effect
+on fire *is* the rule. The layer adds verbs, never a second rule system.
 
-The player's grammar in two sentences (they are the whole tutorial, and no screen ever shows them):
+The player's grammar in two sentences (the whole tutorial; no screen shows them):
 - **"Plant for height, sweep for fire."** Down + strike is height in the air and distance on the ground.
 - **"A fresh fire paints; a capped pole listens."**
 
-### 1.2 The pleasures, and where each comes from
+### 1.2 The pleasures
 
 | Pleasure | Where it comes from | First felt |
 |---|---|---|
-| **Touch** | she leaves the ground within one step of the press; every contact freezes the world for a few steps while the flame alone keeps moving; the struck lamp sways on its bracket; rumble is written together with the sound (§6) | second 3 (the first jump); minute 1.5 (the first plant) |
-| **Mastery** | two grades of every timed input (plant, vault, hook release, socket hold), never a fail grade; reading which iron is in reach; copying and laying hours in the right order inside one breath | minute 10; chapter I |
-| **Flow** | every contact leaves her moving: a sweep in the air gives a small lift, a perfect plant keeps and adds speed, a breath survives a quick landing (the step link); nothing makes her stop | the first street of lamps |
-| **Power in the body** | each link of a breath adds reach to the sweep and speed to the run, the pole's flame stands taller and its collar brightens | the first breath of four links |
-| **Surprise** | the world answers *behind* her: a pool grows over 0.8 s (R2) and people react after 0.5 s (R6.5), so windows open and cats move after she has passed. She sees it from the top of her last bounce | P's set piece |
-| **Rhythm** | not gated. A bounce cycle is about 0.7 s (a walking heart); each link plays the next note of the town's stopped tower chime | P |
-| **The big move** | the running vault (4 m gaps) and, in each chapter, one socket release that throws her across a space | P (vault), I (release) |
-| **Care** | the karaltı unveiled for a moment, its face turned toward its own window; the calmed karaltı walking behind her at her pace | first evening |
+| **Touch** | she leaves the ground within one step of the press; every contact holds the world for a few steps while the flame alone keeps moving; the struck lamp sways; rumble is written with the sound (§6) | second 3 (the first jump); Son Tur (the first strike, P) |
+| **Mastery** | two grades of every timed input (plant, vault, socket hold), never a fail grade; reading which iron is in reach; copying and laying hours in the right order inside one breath | Son Tur; the Street at night |
+| **Flow** | every contact leaves her moving: an air sweep on a fixture gives a small lift, a perfect plant keeps and adds speed, a breath survives a quick landing or a roll (the step link) | the first line of lamps |
+| **Power in the body** | each link of a breath lengthens the **ember ribbon** that trails the pole tip and raises her run cap; every fourth link the place answers once | the first breath of four links |
+| **Surprise** | the world answers *behind* her: a pool grows over 0.8 s (R2) and people react after 0.5 s (R6.5), so windows open after she has passed | Son Tur |
+| **Rhythm** | not gated; a bounce cycle is about 0.7 s (a walking heart); each link plays the next note of the street's own iron (§6.4) | Son Tur |
+| **The big move** | the running vault, and the release of a perfectly held socket | Son Tur (vault), the Street (release) |
+| **Care** | the karaltı's face for a moment, turned to its own window; the calmed karaltı walking behind her at her pace | the first evening |
 
 ### 1.3 The first ten seconds, ten minutes, three hours
 
 - **Ten seconds, no pole.** She steps off the night bus. A low garden wall: she jumps it. Take-off is
   instant, the coat flares, the landing is a small knee bend, a dull scuff and one soft low-motor pulse.
-  That is all, and it must already be good. The body numbers (§2.3) are tuned for exactly this.
-- **Ten minutes.** She has the pole (hoodless, a cold stick: §8.1). A bollard planted on throws her up
-  with an iron note; a running plant vaults her over a gap in the lane; a cold lamp swept gives a dry wooden
-  *tock*. After P3 the hood is finished and the first fire goes on the pole.
+  That is all, and it must already be good.
+- **Ten minutes.** The morning after the funeral is the body only: walk, run, jump, land, the garden steps,
+  a handcart (P1–P2, MECHANIC's "morning is for thinking"). In P3 she finds the pole on his bench, its
+  hood half-threaded under the loupe, and finishes his repair. After P4 comes **Son Tur**, his round down
+  the tower lane: the first sweep rings a cold hanging bell, the first copy takes his lantern's 18:47,
+  the first plant, the first vault, and his six lamps lit in passing (§8.1).
 - **Three hours.** The verbs have not grown; what she can read has. Which lamp is younger than her pole?
-  Which shutter only opens at the baker's hour, and with it the stay-hook she needs? Which karaltı cannot
-  bear which morning? Where is the socket from which a release will throw her over the square? The hook
-  swing (A5) arrives once the iron staircases have been learned, as a third way of moving (§8, §12 Q4).
+  Which awning only rolls out at the baker's hour, and with it the iron arm she needs? Which morning hour
+  does this karaltı need, and where can she find it in the street? The hook swing (A5) enters only if the
+  lab shows the verbs go stale (§14 Q4).
 
 ---
 
@@ -78,1093 +83,952 @@ The player's grammar in two sentences (they are the whole tutorial, and no scree
 |---|---|
 | **Koş** / Run | grounded walk and run in the play plane |
 | **Sek** / Jump | a grounded adult jump with variable height; distance grows with run-up |
-| **Vur** / Strike: **süpürme** (sweep) | an arc of the pole forward and up: flames meet (R2), iron rings, bells sing, a karaltı is unveiled |
-| **Vur** / Strike: **çakma** (plant) | in the air with down held: the pole straight down onto polished iron, and she springs off it |
+| **Vur** / Strike: **süpürme** (sweep) | an arc of the pole: flames meet (R2), iron rings, bells sing, the night is lifted off a karaltı |
+| **Vur** / Strike: **çakma** (plant) | in the air with down held: the pole straight down onto polished iron, and she vaults off it |
 | **Atla** / Vault | on the ground, running, down + strike: she plants the pole and vaults |
-| **Asıl** / Hook | in the air, the strike held near an authored hook: the pole's iron hook catches and she swings (A5; built after the vertical slice's first pass, tested in the feel lab's phase E) |
 | **Dik** / Plant at a socket | standing at an iron socket with a lit pole, down + strike, held: the pole stands as a lamp; let go to release |
-| **Kapa** / Cap | a tap: the pole's hood closes; its flame is out |
-| **Söndür** / Put out | hold the strike 0.6 s, standing, at a lamp or Lokum: that flame is put out (R10) |
-| Astrolabe, kindling, Lokum | unchanged in meaning (R10, R11), now only while she is standing (A13) |
+| **Kapa** / Cap | a tap of the cap button: the pole's hood closes; its flame is out |
+| **Söndür** / Put out | the cap button **held 0.6 s**, standing at a lamp or at Lokum: she snuffs that flame with the hood (R10) |
+| **Asıl** / Hook | Tier 2, lab phase E only: the strike held near an authored hook catches and she swings (A5) |
+| Astrolabe, kindling, Lokum | unchanged in meaning (R10, R11), only while she stands still (A13) |
 
 ### 2.2 Inputs
 
 | Verb | Gamepad (Xbox layout) | Keyboard and mouse | Notes |
 |---|---|---|---|
-| Move | left stick (deflection below 0.6 walks) | A / D (run); hold **Left Shift** to walk | circular deadzone 0.30, stick clamped to length 1, blowback filter 3 steps [S→P] |
-| Down (plant, vault, socket) | stick down ≥ 0.5 | **S** | read only in combination with the strike |
-| **Jump** | **A** | **Space** | variable height |
-| **Strike** (sweep; with down: plant / vault / socket) | **X** | **J** or **left mouse button** | fires **on press**; aim is automatic, no cursor aim (§3.2) |
-| Strike held | hold **X** | hold **J** / **LMB** | in the air near a hook: catch (A5). Standing at a lamp or Lokum 0.6 s: put out. At a socket: keep the pole planted |
-| **Cap** | **LB** (tap) | **F** (tap) | LB turns the sky only while the astrolabe is raised; otherwise it caps |
-| **Interact with the hands** (pick up, open, push the cart, lift a pot, put back a taper) | **B** (moved from X) | **E** | E on the keyboard also does every standing fire act of R10 (kindle, meet, put out), exactly as before |
-| Fire acts at Lokum (kindle, meet) | **X** at Lokum | **E** or **J/LMB** at Lokum | a standing strike-press at Lokum is the kneel or the dip, never a sweep |
-| Astrolabe raise / turn / choose | LT / stick, LB, RB / stick ↑↓, D-pad | Tab / A, D, wheel / W, S | only standing and slower than 0.5 m/s (A13); pressing it while running brakes her to a stop over 0.2 s first |
+| Move | left stick (deflection below 0.6 walks) | A / D (run); hold **Left Shift** to walk | circular deadzone 0.30, clamped to length 1, blowback filter 3 steps [S→P] |
+| Down (plant, vault, socket) | stick **within 35° of straight down**: y ≤ −0.5 and \|x\| ≤ 0.7·\|y\| | **S** | read only together with the strike; holding down on the ground never brakes (A1.6) |
+| **Jump** | **A** | **Space** | variable height (A1.4) |
+| **Strike** | **X** | **J** or **left mouse button** | fires **on press**; aim is automatic (A2) |
+| Strike held | hold X | hold J / LMB | at a socket: keep the pole planted (A12); after `lamps_ok`, at grandfather's lantern: cup and breathe in (M16) |
+| **Cap** | **LB** tap | **K** or **right mouse button** tap (**F** also works) | LB turns the sky only while the astrolabe is raised |
+| **Put out** | LB **held 0.6 s**, standing within 1.2 m of a lamp or Lokum | K / RMB / F held 0.6 s | with a taper in hand and nothing in focus: a tap pinches the taper out |
+| **Hands** (pick up, open, push, lift, put back a taper) | **B** | **E** | E also does every standing fire act of R10 (kindle, meet) |
+| Fire acts at Lokum (kindle, meet) | X at Lokum | E, J or LMB at Lokum | a standing strike-press at Lokum is the kneel or the dip, never a sweep |
+| Astrolabe raise / turn / choose | LT / stick, LB, RB / stick ↑↓, D-pad | Tab / A, D, wheel / W, S | only grounded and slower than 0.5 m/s (A13) |
 | Lokum come / go | Y | Q | unchanged |
-| Book, pause | View, Menu | **N**, Esc | J is the strike now, so the book moves to **N** on the keyboard |
+| Book, pause | View, Menu | **N**, Esc | |
 
-One button, X, means **fire and contact**; B means **hands**. The keyboard needs only the right hand for
-J (or the mouse button) and F, so A/D, S and Space stay comfortable under the left. No input needs analog
-precision: pad and keyboard reach the same skill ceiling (target: perfect-grade rates within 15 %, §11).
+Keys are bound by **physical position**, not by letter, if the engine's input allows it (verify into
+`docs/ue_api_facts.json`; until then a Turkish F-layout keyboard moves the letters) [?]. **Full rebinding**
+is in the options (§6.6). The keyboard cap sits under the right hand (K beside J, or the right mouse
+button), so the left hand never lifts off A/D/S/Space to cap in the air. No input needs analog precision:
+pad and keyboard aim at the same skill ceiling (perfect-grade rates within 15 %, measured in the lab).
 
-**What is deliberately not here:** no dash, no double jump, no wall jump, no wall run, no air dash, no
-charge attack, no lock-on, no cursor aim, no rope simulation, no health, no score, no style letters, no
-combo counter, no ranged attack, no Lokum as a weapon. Design by subtraction [S, research_adult-action]:
-an instrument with few keys that each sound right.
+**What is deliberately not here:** no dash, double jump, wall jump, wall run, air dash, charge attack,
+lock-on, cursor aim, rope simulation, health, score, style letters, combo counter, ranged attack, launch
+props, Lokum as a weapon. Design by subtraction [S, research_adult-action].
 
 ### 2.3 Body numbers (a grown woman in a coat: the Limbo band, not the mascot band)
-
-All [P] unless marked. The judges asked for a snappier body than entry E: 0.11 s to full run and a
-running jump of about 2.5 m.
 
 | Quantity | Starting value | Steps | Reason |
 |---|---|---|---|
 | Walk | 1.4 m/s | — | research_feel §1 |
 | Run | **3.6 m/s** | — | brisk adult run |
-| Run cap growth inside a breath | +0.15 m/s per link, at most +0.6 (4.2 m/s) | — | power in the body (A7.6) |
-| 0 → run | **0.11 s** (32.7 m/s²) | 13 | Venturelli's 60–100 ms "responsive" band, nudged for weight [S→P]; lab range 0.10–0.14 s |
-| Run → stop, no input | 0.12 s (30 m/s²), a 0.10 m skid | 14 | never the 0.5 s limp stop [S] |
-| Turn bonus | +75 % acceleration while input opposes velocity | — | reactivity [S] |
-| Turn skid pose | 0.18 s | 22 | Limbo's turn [S] |
+| Run cap growth inside a breath | +0.15 m/s per link to link 4, +0.075 per link for links 5–8; at most +0.9 (4.5 m/s) | — | power in the body (A7.6) |
+| 0 → run | **0.11 s** (32.7 m/s²) | 13 | the 60–100 ms "responsive" band, nudged for weight [S→P]; lab 0.10–0.14 s |
+| Run → stop, no input | 0.12 s (30 m/s²), a 0.10 m skid | 14 | never a limp stop [S] |
+| Turn bonus | +75 % acceleration while input opposes velocity | — | [S] |
+| Turn skid pose | 0.18 s | 22 | [S] |
 | **Running jump** | apex **0.95 m**, time to apex **0.39 s** → g_up 12.49 m/s², v0 4.87 m/s | 47 | `g = 2h/t²`, `v0 = 2h/t` [S, D] |
-| Standing jump | apex 0.50 m (v0 3.53 m/s); v0 interpolated by \|vx\| / 3.6 | — | take-off speed grows with run-up [S] |
-| Standstill assist | a standing jump with the stick held sets vx to 2.5 m/s (70 % of run) | — | Psychonauts 2 [S] |
+| Standing jump | apex 0.50 m (v0 3.53 m/s); v0 interpolated by \|vx\| / 3.6 | — | [S] |
+| Standstill assist | a standing jump with the stick held sets vx to 2.5 m/s | — | [S] |
 | Fall gravity | × 1.8 = 22.5 m/s²; terminal 9.5 m/s | — | a heavier fall sells mass [S] |
-| Release cut (variable height) | after at least 6 steps of rise, g_cut = v0² / (2 · 0.35) = 33.9 m/s² → minimum jump 0.35 m | 6 | [S, D] |
-| Apex hang | gravity × 0.65 while \|vy\| < 0.8 m/s and jump is held | — | gentler than Celeste's × 0.5 |
-| Air control | 40 % of ground acceleration; may brake to 0, never reverses; air speed never exceeds take-off speed | — | Celeste 65 %, Limbo 0 % [S] |
-| Running-jump length | ≈ 0.72 s of air → **≈ 2.5 m** at run, ≈ 2.9 m at the grown cap | 86 | [D]; lab tests 2.25 / 2.5 / 2.8 m |
+| Release cut | A1.4: g_cut 33.9 m/s² → minimum jump 0.35 m | ≥ 6 | [S, D] |
+| Apex hang | gravity × 0.65 while \|vy\| < 0.8 m/s, **on every arc**, button held or not (A1.5) | — | gentler than Celeste's × 0.5 |
+| Air control | 40 % of ground acceleration; may brake to 0, never reverses; air speed never exceeds take-off speed | — | [S] |
+| Running-jump length | ≈ 0.72 s of air → **≈ 2.5 m** at run, ≈ 3.1 m at the grown cap | 86 | [D]; lab 2.25 / 2.5 / 2.8 m |
 | Take-off latency | feet leave the ground within **1 step** of the press | 1 | input beats animation [S] |
-| Momentum storage | jumping off a moving thing (a cart, a hoist) adds its velocity for 0.10 s after it stops | 12 | Celeste [S], from entry C |
+| Momentum storage | jumping off a moving thing (a cart) adds its velocity for 0.10 s after it stops | 12 | [S] |
 
-**Forgiveness** (invisible; integer step timers in the core):
+**Forgiveness** (invisible; integer step timers):
 
 | Timer | Value | Steps |
 |---|---|---|
-| Coyote time | 0.117 s; gravity × 0.3 for its first 10 steps so a late jump does not start low | 14 |
+| Coyote time | 0.117 s; gravity × 0.3 for its first 10 steps | 14 |
 | Jump buffer; strike buffer (also through landing recovery and hit-stop) | 0.108 s | 13 |
 | Head corner correction | up to 0.20 m sideways | — |
 | Ceiling grace (variable jump kept after a head bump) | 0.05 s | 6 |
 | Ledge mantle | hands pass within 0.30 m below a lip while moving toward it → mantle 0.36 s, cancellable into a jump after 24 steps | 43 / 24 |
-| Light landing (< 6.0 m/s, a fall under ~0.8 m) | recovery 4 steps | 4 |
-| Hard landing (6.0–8.5 m/s) | recovery 14 steps | 14 |
-| **Roll landing** (≥ 6.0 m/s, stick held forward, ground speed ≥ 2.6 m/s) | a 0.40 s roll that keeps 90 % of speed, instead of the hard landing | 48 |
-| Stumble (≥ 8.5 m/s, a fall of more than ~1.6 m, no roll) | 30 steps; no damage, ever | 30 |
-| Any buffered jump | cancels light, hard and stumble recovery | — |
-| Void cut | water and drops deeper than 4 m cut back in ≤ 0.5 s to the last safe foothold (any landing that lasted ≥ 6 steps on authored safe ground) | ≤ 60 |
-| Support vanishes | if what she stands on is taken away by a state change she gets 0.3 s of coyote ground | 36 |
+| **Light landing** (< 7.2 m/s: falls up to 1.15 m, so every jump and every ordinary bounce back to its own height) | recovery 4 steps | 4 |
+| **Hard landing** (≥ 7.2 m/s) | recovery 12 steps; the pelvis drop carries the weight (no separate clip) | 12 |
+| **Roll landing** (≥ 7.2 m/s, stick held forward, ground speed ≥ 2.6 m/s) | a 0.32 s roll keeping 90 % of speed, cancellable by a jump after step 8; **the breath stays alive through it** | 38 / 8 |
+| Any buffered jump | cancels light and hard recovery, and the roll after its step 8 | — |
+| Void cut | water and drops deeper than 4 m cut back in ≤ 0.5 s to the last safe foothold (a landing that lasted ≥ 6 steps on authored safe ground) | ≤ 60 |
 
-**A body without cartoon.** No non-uniform scaling. The coat is the squash and stretch: the hem lags 2–4
-frames, flares on take-off and slaps down on landing. Pelvis drop on landing ∝ `min(vy / 9.5, 1)`
-(0.05–0.25 m). She leans into acceleration. The run cycle's playback follows her real speed. Hair, braid,
-scarf, satchel, coat tails and the pole's hood and flame are the core's spring chains (DIRECTION_V2 §4.6c).
+There is no stumble (cut: §12). **A body without cartoon.** No non-uniform scaling; the coat is the squash
+and stretch (the hem lags 2–4 frames, flares on take-off, slaps on landing). Pelvis drop on landing ∝
+`min(vy / 9.5, 1)` (0.05–0.25 m). She leans into acceleration. The run cycle plays at her real speed.
+Hair, braid, scarf, satchel, coat tails and the pole's hood and flame are the core's spring chains.
 
 ### 2.4 The pole
 
-Grandfather's (Sabri Usta's) lamplighting pole, 1.8 m: three ash sections joined by brass sleeves, folding
-to 0.65 m on her satchel strap for buses and for climbing. At the tip a wick under a hinged brass **hood**
-whose glass collar shows the band of the flame's hour (R7.2); below it an iron hook. The grip is worn pale
-where his hand held it. Carried, its reach is **0** (R3.1): the pole carries an hour, it never lights the
-world around it. In P it is found **hoodless**: the hood lies on his bench under the loupe, his last repair,
-half-threaded (§8.1).
+Grandfather's (Sabri Efendi's) lamplighting pole, 1.8 m: three ash sections joined by brass sleeves,
+folding to 0.65 m on her satchel strap. At the tip a wick under a hinged brass **hood** whose glass collar
+shows the band of the flame's hour (R7.2); below it an iron hook. The grip is worn pale where his hand held
+it. Carried, its reach is **0** (R3.1): it carries an hour; it never lights the world around it. Lale finds
+it in P3 on his bench, **hoodless**: the hood lies under the loupe, half-threaded, his last repair. She
+finishes it (a 3 s close interact); the first fire on his pole is finishing his work.
 
-With a **taper** in her hand the pole is folded on her strap: she can walk and jump, X is the R10 meeting
-at a lamp or Lokum, and nothing else. **The taper is the morning's tool, the pole the evening's.**
+With a **taper** in her hand the pole is folded on her strap: she can walk and jump, X is the R10 meeting at
+a lamp or Lokum, and nothing else. **The taper is the morning's tool, the pole the evening's.**
 
 ### 2.5 Strike numbers
 
 | Verb | Timing | Reach and forces |
 |---|---|---|
-| **Sweep** | startup **3**, active **8**, recovery **14** steps; a jump cancels the recovery at any time; the next strike may start 6 steps into recovery | an arc from the shoulder (1.38 m above her feet), radius **1.75 m** (+0.1 per link, cap +0.4), from −35° to +80° of the facing horizontal. From 1.2 m away a 2.2 m port is 1.45 m off at 34°: inside [D]. On the ground it is an upper-body layer: she keeps running at 85 % speed |
-| **Hitch** (air sweep that connects with a fixture) | on the contact step | `vy = max(vy, +1.8 m/s)`, once per fixture per breath (a hand's height up) |
-| **Plant** | startup **2**; active until contact or landing (at most 30); **uncancellable** once in contact | a capsule straight down from her feet to **1.10 m** below them, **±0.45 m** sideways (widened from E's 0.95 / ±0.35 as E's own risk 3 anticipated). Ordinary: `vy = 5.0 m/s` (**1.00 m** above contact), `vx × 0.9`. **Perfect** (contact ≤ 8 steps after the press): `vy = 5.6 m/s` (**1.26 m**), `vx` kept + 0.4 m/s, capped at 4.4 m/s |
-| **Vault** | running ≥ 2.6 m/s, grounded, down + X: plant **12**, pivot **36**, then flight | apex **1.60 m** (feet), forward speed kept. **Perfect**: jump pressed within **±4 steps** of the pole's vertical (pivot step 18): apex 1.85 m, +0.3 m/s. Clears ≈ 3.5 m (ordinary) to ≈ 4.2 m (perfect) of gap or a 1.4 m wall [D]. Needs 2.4 m of headroom; authored *no-vault* volumes in interiors and near people |
-| **Hook** (A5) | strike held at step 12 after the press with a valid hook in range → catch; release by letting go | catch range 1.9 m from the shoulder, above shoulder height; rigid length = distance at catch, clamped 1.2–2.0 m; swing gravity 13.0 m/s²; damping 0.08/s; pump +2.5 m/s² tangential on the downswing; tangential cap 7 m/s; position projected back onto the circle every step [S]. Release: velocity kept, +10 % sideways drift for 0.2 s. **Tick release** 25°–60° past the bottom on the forward upswing: +0.8 m/s along the motion and +0.6 m/s up [from entry A] |
-| **Cap** | 8 steps, an upper-body additive thumb flick; works on the ground, in the air, on a hook | — |
-| **Socket plant** (A12) | standing within 0.6 m of a socket (she slides in from up to 1.5 m when slower than 2.6 m/s), down + X, then held: plant **30**, hood opens, pool grows **48** steps to 1.5 m | flame point = socket + 1.9 m up. **Lift** on release: 18 steps; the pool snaps shut in **12** steps |
-| **Put out** (lamp, Lokum) | standing, strike held **72** steps (0.6 s) | unchanged R10 |
+| **Sweep, grounded** | startup **3**, active **8**, recovery **14**; a jump cancels the recovery; the next strike may start 6 steps into recovery | an arc from the shoulder (1.38 m above her feet), radius **1.75 m**, from **−35° to +80°** of the facing horizontal; an upper-body layer, she keeps running at 85 % |
+| **Sweep, airborne** | as grounded | radius **1.90 m**, from **−75° to +40°** of the facing horizontal (centre −17.5°; while vy < 0 the centre used for choosing is −30°) |
+| **Hitch** (air sweep that connects with a fixture) | on the contact step | `vy = max(vy, +1.8 m/s)`, once per fixture per breath |
+| **Plant** | press → startup **2** → seeking up to **30** steps → latched → resolve | **latch**: a capsule straight down from her feet to **1.10 m** below them, **±0.45 m** sideways, finds plantable iron and holds it as the target. **Resolve**: the step her feet come within **0.15 m** above the iron's top while above it (the pole bends; she vaults off the iron). **Spring as an absolute apex**, not a velocity: ordinary apex = iron top + **1.00 m**, perfect = iron top + **1.35 m**; `vx × 0.9` ordinary, perfect keeps `vx` and adds 0.4 m/s (capped at max(4.4, the breath's run cap)). **Perfect** = the press came **0–10 steps before the resolve step** (≈ 83 ms; Kolaylıklar 16) |
+| **Vault** | running ≥ 2.6 m/s, grounded, down + X: plant **8**, pivot **24**, then flight; she leaves the ground on step 32 | apex **1.60 m** (feet), forward speed kept. **Perfect**: jump pressed within **±5 steps** of the pole's vertical (pivot step 12, cued by a tick and a wood creak): apex 1.85 m, +0.3 m/s. Clears ≈ 3.3 m (ordinary) to ≈ 3.8 m (perfect) lip to lip [D, to be measured]; needs 2.4 m of headroom; authored *no-vault* volumes indoors and near people |
+| **Cap** | 8 steps, an additive thumb flick; ground, air | — |
+| **Put out** | cap held 72 steps (0.6 s), standing within 1.2 m of a lamp or Lokum | the hood is brought down over the flame (R10) |
+| **Socket plant** (A12) | standing within 0.6 m of a socket (she slides in from up to 1.5 m when slower than 2.6 m/s), down + X, held: plant **30**, then the pool grows **48** steps to 1.5 m | flame point = socket + 1.9 m up. Release: lift **18** steps; the pool shuts in **12** |
 
-Typical timings [D]: an ordinary bounce cycle back to the same height takes 0.40 s up + 0.30 s down =
-**0.70 s**; a perfect one 0.45 + 0.34 = **0.79 s**. A cap (8 steps) fits easily inside a bounce's rise.
+Timings [D]: an ordinary bounce back to the same height takes 0.40 s up + 0.30 s down = **0.70 s**; a perfect
+one 0.465 + 0.346 = **0.81 s**. A cap fits inside a bounce's rise.
 
-### 2.6 What the geometry gives (a lamp post as the unit of level design)
+### 2.6 The lamp post as the unit of level design
 
-A Saatli lamp post: ladder bar 1.4 m, port 2.2 m, crown 2.6 m, sign bracket 2.1 m. A bollard 0.6 m. The
-plant reaches fixtures between her feet and 1.10 m below them; an ordinary bounce off a fixture at height
-*H* lifts her feet to *H* + 1.00 m, a perfect one to *H* + 1.26 m [D]:
+A Saatli lamp post: ladder bar 1.4 m, port 2.2 m, crown 2.6 m, sign bracket 2.1 m; a bollard 0.6 m. **The bar,
+the crown and the bracket are plant-only** (`sweep: false`) and **never standable**; only the port (and
+bells) answer a sweep. An ordinary bounce off iron at height *H* puts her feet at *H* + 1.00 m, a perfect
+one at *H* + 1.35 m [D]:
 - from the ground, a running jump (feet ≤ 0.95 m) reaches bollards, newel caps, a fountain spout, a cart rim;
-- bollard → bar: ordinary;
-- bar → crown: **perfect only** (feet to 2.66 m);
-- bar → sign bracket → crown: ordinary.
+- bollard → bar: ordinary (feet to 1.6 m);
+- bar → crown: **perfect only** (feet to 2.75 m, 0.15 m above the crown; ordinary reaches only 2.4 m);
+- bar → bracket → crown: ordinary (2.4 m, then 3.1 m).
 
-**Routes are staircases of iron; perfect plants open the steeper ones; the vault covers the gaps between
-them on the ground.** The critical path never needs a perfect grade (V18).
+**Routes are staircases of iron; perfect plants open the steeper ones; the vault covers the gaps on the
+ground.** The critical path never needs a perfect grade (V19).
 
 ---
 
-## 3. The strike, the bounce, the breath — rules A1–A14
+## 3. The rules A1–A14
 
-Numbered like `MECHANIC.md` so tests and data can cite them (`A7.4`). "Connect" means a strike that
-resolves against a valid target on some step. "Standable" means authored ground, roof, ledge or bar.
+Numbered like `MECHANIC.md` so tests and data can cite them (`A7.4`). "Connect" = a strike that resolves
+against a valid target. **"Standable" = authored ground, roof or ledge; never a bar, crown, bracket or
+strike point.**
 
 ### A1. The body
-1.1 Lale is a kinematic body in the play plane: a **0.45 × 1.70 m** box (the R4.2 shade box stays
-    0.45 × 1.25 m and unchanged), moving against authored 2D collision: segments, one-way ledges, narrow
-    footings, void volumes. Depth is a set of authored lanes joined at doors and stairs (R6.9 as changed).
-1.2 All movement numbers are §2.3; all forgiveness timers are integer steps.
-1.3 Hours never touch her body (R6.2). Strike points never collide with her (A9.4). The only collision an
-    hour can change is a launch prop's (A12.5), under its safety rules.
-1.4 No fall hurts her. Only void volumes cut back (A14.2).
+1.1 Lale is a kinematic body in **one play plane per space**: a **0.45 × 1.70 m** box (the R4.2 shade box
+    stays 0.45 × 1.25 m), moving against authored 2D collision: segments, one-way ledges, void volumes,
+    no-vault volumes, safe ground. Depth changes only through portals (doors, stair transitions with a cut
+    or a short scripted walk); an hour gate on a portal is tested on entry (R6.9 as changed). No lanes.
+1.2 All movement numbers are §2.3; all timers are integer steps; every number lives in `feel.json`.
+1.3 Hours never touch her body (R6.2). Strike points never collide with her (A9.4). **No hour changes any
+    collision in v1.**
+1.4 **The release cut** applies only while the jump button is the only input of this airborne stretch:
+    releasing it after at least 6 steps of rise switches to g_cut (minimum jump 0.35 m). Once the strike or
+    the cap has been pressed in the stretch, the arc is locked at full height. *Test:* jump, press X at
+    step 10, release A at step 12 → apex 0.95 m ± 0.01.
+1.5 **Fixed arcs**: bounces, vault flights and hitches set their arc and are never cut. **Apex hang** (× 0.65
+    while |vy| < 0.8) applies to every arc. *Tests:* a held and an unheld ordinary bounce reach the same
+    apex; the integrated apex of every fixed arc equals its target ± 0.01 m (A3.4).
+1.6 Holding down while grounded never brakes: her horizontal velocity is kept for 16 steps after down is
+    taken, so a down + X at a gap still finds her at vault speed.
+1.7 No fall hurts her. Only void volumes cut back (A14.2).
+1.8 **Hand flames and the free body.** A hand flame (the taper, or the pole tip at a meeting) counts in the
+    hour field only while Lale is grounded on standable ground. In the air the taper's flame streams back
+    and shrinks to a bead (as Lokum's on a hint walk, R3.3): what is seen is what counts. So the
+    validator's grounded StandSet stays a superset of every place a hand flame can deliver from.
 
 ### A2. The sweep
-2.1 X without down, on the ground or in the air, fires a sweep on the press step: startup 3, active 8,
-    recovery 14 (§2.5).
-2.2 **One target per strike.** The candidates are every valid strike point (A9) inside the arc. The one
-    nearest the arc's centre wins, preferring a target **ahead of her motion** (a 10° bonus). Ties: karaltı
-    > port > bell > iron.
-2.3 **No accidental overwrite.** A lit port whose hour the strike would change is chosen only if it is the
-    nearest to the arc's centre by a margin of at least **10°**. A strike aimed at a karaltı standing in
-    front of a lamp never touches the lamp (the karaltı > port priority of entry E is removed).
-2.4 A sweep that connects with a port is a **flame meeting** (R2 as changed: M4). It resolves on the
-    contact step. The giving flame blooms on that step, and the pole's collar takes its new band on that
-    step. The table of meetings is A6.
-2.5 A sweep on iron rings it; on a bell it sings; on a karaltı see A11; on anything living see A10.
-2.6 In the air, a connect with a fixture gives the **hitch** (§2.5), once per fixture per breath.
-2.7 A sweep that finds nothing is a whiff: no sound but cloth and air, no rumble, no hit-stop.
+2.1 X without down, grounded or airborne, fires a sweep on the press step (§2.5, ground or air arc).
+2.2 **One target per strike, chosen by category first, then by angle**: karaltı > port > bell > iron; within
+    the winning category the one nearest the arc's centre wins, with a 10° bonus for a target **ahead of her
+    motion**. Plant-only points (`sweep: false`) are never candidates.
+2.3 **No accidental overwrite.** A lit port whose hour the strike would change is chosen only if it beats
+    every **other port** in the arc by at least **10°** (iron and bells do not count against it). A meeting
+    that would change a **lit pole's** hour (a younger lit lamp) is chosen only on the same margin **and**
+    only if the lamp is ahead of her motion. A capped pole is a deliberate copy and has no margin.
+2.4 A sweep that connects with a port is a **flame meeting** (R2 as changed). It resolves on the contact
+    step; the giver blooms and the pole's collar takes its band on that step (A6).
+2.5 A sweep on iron rings it; on a bell it sings; on a karaltı see A11; near anything living see A10.
+2.6 Airborne, a connect with a fixture gives the **hitch** (§2.5), once per fixture per breath.
+2.7 A whiff: cloth and air only, no rumble, no hit-stop.
 
 ### A3. The plant (in the air)
-3.1 X with down held, in the air, is a plant: startup 2, active until contact or landing.
-3.2 It connects **only with marked iron and brass** (A9). Straight down only.
-3.3 Once in contact it cannot be cancelled. She springs off (§2.5): ordinary, or **perfect** when contact
-    comes ≤ 8 steps after the press. Pressing early is never wrong: the long active window is the buffer.
-3.4 **The plant never meets fire.** A plant on a lamp's crown bounces her and leaves the flame alone.
-3.5 Grandfather's lantern and its bracket are never a stepping stone: a plant there slides off with no
-    bounce, and the pole is lifted away from it.
+3.1 X with down held (§2.2), airborne, is a plant. Startup 2; then up to **30 seeking steps** in which the
+    capsule (1.10 m down, ±0.45 m) looks for plantable iron (A9). If none is found, the plant ends and the
+    strike is usable again on the next step; she simply falls.
+3.2 Once iron is found it is **latched**. The latch holds for up to 60 steps while she stays within ±0.45 m
+    of it horizontally; leaving that, landing elsewhere or running out ends it with nothing.
+3.3 **Resolve** on the step her feet come within 0.15 m above the latched iron's top: she vaults off it.
+    Once resolved it cannot be cancelled.
+3.4 **The spring is an absolute apex**: ordinary iron top + 1.00 m, perfect + 1.35 m. The core chooses vy
+    from the body's own apex table (built at load, including apex hang) so that the integrated apex meets the
+    target ± 0.01 m wherever between 0 and 0.15 m above the iron the resolve happened.
+3.5 **Perfect** when the press came 0–10 steps before the resolve step. An earlier press (the latch waiting
+    for her to come down) gives ordinary. *Test:* press at 40, 11, 10, 0 steps before resolve → ordinary,
+    ordinary, perfect, perfect. ("Son anda çakarsan daha yükseğe" is now literally true.)
+3.6 **The plant never meets fire.** A plant on a lamp's crown bounces her and leaves the flame alone.
+3.7 Grandfather's lantern and its bracket are never plantable: a plant there slides off with no bounce.
 
 ### A4. The vault (on the ground)
 4.1 X with down held, grounded, running at ≥ 2.6 m/s, outside a no-vault volume: she vaults (§2.5).
-4.2 Perfect grade: jump pressed within ±4 steps of the pole's vertical.
-4.3 The vault is a move, not a contact: it **adds no link** (A7.2). It can bridge a landing (A7.4).
-4.4 Down + X grounded and slower than 2.6 m/s: at a socket, the socket plant (A12); elsewhere a short
-    lean on the pole (0.3 s, no effect).
-4.5 Near a living thing (A10.3) the vault becomes a plain jump.
+4.2 **A jump pressed during the plant or pivot is held and evaluated at the pivot's vertical**; it never
+    cancels the vault. Perfect: within ±5 steps of pivot step 12. At the vertical the pole ticks (H 0.15
+    hold 4) and the wood creaks, so the moment can be learned.
+4.3 The vault is a move, not a contact: it adds no link (A7.2). It can bridge a landing (A7.4).
+4.4 Down + X grounded and slower than 2.6 m/s: at a socket, the socket plant (A12); anywhere else, an
+    ordinary sweep.
+4.5 A living thing within 1.0 m of the vault's path turns it into a plain jump.
 
-### A5. The hook (third movement verb; stage 2 of the build, tested in the feel lab's phase E)
-5.1 **Hook points** are authored on assets: lamp brackets, sign scrolls, a balcony rail's eye, a hoist
-    beam. They carry a polished spot like every strike point.
-5.2 A strike whose button is still held **12 steps** after the press, in the air, with a hook point within
-    1.9 m of the shoulder and above it, catches that hook (after the sweep has resolved whatever it hit:
-    she can light a bracket lamp and swing from its bracket in one move).
-5.3 A hook with a bird or any living thing on it is skipped (A10).
-5.4 The swing is a rigid-length pendulum projected back onto its circle every step (§2.5). No rope
-    simulation.
-5.5 Letting go releases. The tick release (25°–60° past the bottom on the forward upswing) adds +0.8 m/s
-    along the motion and +0.6 m/s up.
-5.6 A catch is a link (A7.2). Hanging still (tangential speed below 0.3 m/s) for 1.0 s ends the breath:
-    she breathes out on the hook.
-5.7 Grandfather's lantern bracket is never a hook.
+### A5. The hook (Tier 2; built only if lab phase E shows it is needed)
+5.1 Hook points are authored on assets (lamp brackets, sign scrolls, a balcony rail's eye, a hoist beam) and
+    carry a polished spot.
+5.2 A strike still held 12 steps after the press, airborne, with a hook point within 1.9 m of the shoulder
+    and above it, catches that hook (after the sweep has resolved whatever it hit).
+5.3 A hook with a bird or anything living within 0.25 m of it is skipped (A10).
+5.4 Rigid-length pendulum projected back onto its circle every step: length = distance at catch, clamped
+    1.2–2.0 m; swing gravity 13.0 m/s²; damping 0.08/s; pump +2.5 m/s² on the downswing; tangential cap
+    7 m/s [S].
+5.5 Letting go releases. Tick release 25°–60° past the bottom on the forward upswing: +0.8 m/s along the
+    motion, +0.6 m/s up.
+5.6 A catch is a link. Hanging still (below 0.3 m/s) for 1.0 s ends the breath.
+5.7 Grandfather's lantern bracket is never a hook. No hook within 1.5 m of an occupied window (A10.6).
 
-### A6. The meeting grammar (all of it is R2; nothing new)
+### A6. The meeting grammar (all of it is R2)
 
 | The pole | The flame swept | Result |
 |---|---|---|
 | lit | unlit | the flame **takes** the pole's hour (*fwump*) |
-| capped (unlit) | lit | the pole **takes** the flame's hour (*fwip*) |
-| lit | lit, older than the pole | the pole **gives**: the pole's hood blooms first |
-| lit | lit, younger than the pole | the flame **gives**: the lamp blooms first; the pole takes |
-| any | grandfather's lantern (fixed) | it never takes; a capped pole takes 18:47 |
+| capped (unlit) | lit | the pole **takes** the flame's hour (*fwip*): a copy |
+| lit | lit, older than the pole | the pole **gives**: its hood blooms first |
+| lit | lit, younger than the pole | the flame **gives**: the lamp blooms first; the pole takes (A2.3 margin) |
+| capped | grandfather's lantern, before `lamps_ok` | the pole takes 18:47 (a copy); the lantern takes from no one |
+| lit | grandfather's lantern, before `lamps_ok` | nothing passes: the lantern's flame leans away, a soft wooden tock (it takes from no one) |
+| any | grandfather's lantern, after `lamps_ok` | X does not strike: M16 (cup and breathe) |
 | unlit | unlit | a dry *tock*; nothing |
-| any | refused (`catch_if`) | the wick spits, a wooden tock; the lamp's dial shows what it takes |
+| any | refused (`catch_if`, `light_by`) | the wick spits, a wooden tock; the lamp's dial shows what it takes |
 
-6.1 By M2 (rule C3 of entry C, written into MECHANIC R1.4): **a flame that takes is kindled on that step**,
-    so after any meeting the taker is the youngest flame in play. This is what makes "paste" work:
-    - **Copy:** cap (LB / F), sweep the lamp whose hour you want.
+6.1 By M2 (MECHANIC R1.4 as changed): **a flame that takes is kindled on that step**, so after any meeting
+    the taker is the youngest flame in play. This is what makes "paste" work:
+    - **Copy:** cap, sweep the lamp whose hour you want.
     - **Paste:** sweep the next lamp. The pole took a moment ago, so it is younger than any other burning
       flame, and it gives.
-6.2 **Shared breathing** (a pure visual tell, from entry B): after a meeting, the two flames' glass and
-    motes brighten and dim together for 2 s, so the eye sees which two flames are now one fire.
+6.2 **Shared breathing** (a visual tell): after a meeting the two flames' glass and motes brighten and dim
+    together for 2 s.
+6.3 The pole's collar does its "weight then click" (rumble and sound) only on a deliberate copy (the pole
+    was capped). A lit pole that takes from a younger lamp gets the softer "edge then swell" and a visible
+    collar change, so an unwanted take is noticed.
 
 ### A7. The breath (*tek nefes*)
-7.1 **Starts** when her feet leave anything standable: a jump, a step off a ledge, a vault release, a
-    bounce, a hook catch from a ledge.
+7.1 **Starts** when her feet leave anything standable: a jump, a step off a ledge, a vault, a bounce.
 7.2 **Links.** Each connect with a *different* fixture, flame or karaltı adds one link: a sweep on a port
-    (including a dry tock and a refusal), on iron, on a bell, a right-hour sweep on a karaltı (A11.3), a
-    plant contact, a hook catch. A vault, a cap, a whiff and a wrong-hour pass add nothing.
-7.3 The same thing struck again in one breath bounces her and hitches her, but adds no link (THPS [S]).
-7.4 **The step** (from entry A, after Tony Hawk's manual [S]): a landing does not end the breath if she
-    jumps, vaults or leaves the ground again within **24 steps** (0.20 s), *provided the airborne stretch
-    before that landing added at least one link.* A step adds no link. (So flat streets can carry long
-    lines, but empty hops cannot keep a breath alive.)
-7.5 **Ends** when she lands and does not step; when she hangs still on a hook for 1.0 s; when she raises
-    the astrolabe, kneels at Lokum, interacts with her hands, bumps a person (A10.4) or stumbles. Nothing
-    else ends it: **no timer, no miss, no late press.** A whiff is just air.
-7.6 **Power in the body**, per link while the breath lasts: run cap +0.15 m/s (cap +0.6), sweep radius
-    +0.1 m (cap +0.4), the pole's flame +12 % taller (cap +60 %), the collar's emissive +10 % (cap +50 %).
-    All return over 0.6 s after the exhale.
-7.7 **The chime.** Each link plays the next note of the place's tower chime, in the struck material's
-    timbre. In Saatli it is the tower clock's **sixteen-note hour chime** (four quarter-phrases, an
-    original melody written for Saatli), stopped since 05:17: link *n* plays note *n*, and after sixteen
-    it holds on the last. The scale restarts after the exhale.
-7.8 **Her breath.** From link 2 her running breath falls silent: she is holding it. Ambience ducks −1 dB
-    per link to at most **−2 dB**. From link 3 the camera eases back 2 % per link to at most **4 %**
-    (switchable off). On the exhale she breathes out (short, medium, long by link count 0–2, 3–5, 6+), the
-    hush lifts and the hour voices of everything she lit come in together.
-7.9 **Nothing is lost when it ends.** No score, no counter, no number, no word. Every lamp she lit stays
-    lit (R1.5): the lit chain is the record.
-7.10 **The hush flag** (from entry D): when a ★ beat or a reunion is one step from latching, links play
-    only cloth and wood, rumble and hit-stop switch off, and the chime stops. Every shiver arrives in
-    quiet (DIRECTION_V2 §2b rule 3).
+    (including a dry tock and a refusal), on iron, on a bell, a right-hour lift on a karaltı, a plant
+    resolve, a hook catch. A vault, a cap, a whiff and a wrong-hour pass add nothing.
+7.3 The same thing struck again in one breath bounces or hitches her but adds no link.
+7.4 **The step.** A landing does not end the breath if she jumps, vaults or leaves the ground again within
+    **24 steps**, provided the airborne stretch before that landing added at least one link. **A roll keeps
+    the breath alive** for its whole length plus 24 steps. A step adds no link.
+7.5 **Ends** when she lands and does not step; when she raises the astrolabe, kneels at Lokum, uses her
+    hands, or bumps a person (A10.5). **No timer, no miss, no late press.**
+7.6 **Power in the body.** Run cap +0.15 m/s per link to link 4, +0.075 per link to link 8 (at most 4.5 m/s).
+    The **ember ribbon**: a trail of glowing motes from the pole tip, 0.35 m longer per link (cap 2.5 m),
+    drawn in the air and left hanging 0.6 s after the exhale before it drifts down as sparks. The reach of
+    the sweep does **not** grow. All return over 0.6 s after the exhale.
+7.7 **The place answers.** Every completed fourth link (4, 8, 12, 16) makes the place answer once, behind
+    or above her, from its authored answer set (pigeons lifting off a cornice, a row of awnings shivering,
+    a dog lifting its head in a doorway, a wind chime across the street). Each town has one optional
+    **"his round" line** of sixteen fixtures; laying all sixteen in one breath opens one optional thing
+    (a secret of DIRECTION_V2 §4.6), never required (V19), never counted.
+7.8 **The notes.** Each link plays the next note of the street's own **iron phrase**: a short authored phrase
+    in a pentatonic set native to Saatli, played on the fountain spouts, door knockers, brackets and the
+    struck material itself. The phrase walks; it never climbs as a scale. **The tower chime is never heard
+    until F** (§6.4).
+7.9 **Her breath.** From link 2 her running breath falls silent: she is holding it. Ambience ducks −1 dB per
+    link to at most −2 dB. From link 3 the camera eases back 2 % per link to at most 4 % (switchable off).
+    On the exhale she breathes out (short, medium, long by link count 0–2, 3–5, 6+), the hush lifts and the
+    hour voices of everything she lit come in together.
+7.10 **Nothing is lost when it ends.** No score, no counter, no number, no word. The lit chain is the record.
+7.11 **Hush volumes.** Every ★ progress anchor and every reunion threshold carries an authored hush volume
+    (default radius: the delivering flame's reach + 3 m). A link whose contact point or struck flame lies
+    inside plays cloth and wood only, with no rumble, no hit-stop, no note, and the exhale's world-answer
+    layer (7.7, 7.9) is suppressed inside it. After a ★ latch the hush holds 4 s. Every shiver arrives in
+    quiet (DIRECTION_V2 §2b.3). Lint V27.
+7.12 The breath, the ribbon, the answers and every grade **never feed a trigger** (K7).
 
 ### A8. Hit-stop
-8.1 Hit-stop freezes the world step: Lale, the struck thing, people, motes' drift, karaltılar. Input is
-    sampled and buffered through it. Rumble envelopes and audio keep running (the freeze is when the hand
-    feels them).
-8.2 **The flame never freezes** (from entry A): the pole's flame and the struck flame keep moving. For a
-    few frames everything holds except the fire.
-8.3 The struck object shivers during the freeze, 6 mm sideways decaying to 0 (up and down for a plant)
-    [S, Sakurai]; after it, lamps and bells swing on their brackets for 2–3 s (spring chains).
-8.4 Durations: §6.2. **Rules:** at most 16 steps for one event; a second hit within 30 steps (0.25 s)
-    gets half; three or more contacts within 60 steps (0.5 s) drop to 3 steps each; at most 30 steps of
-    freeze in any rolling 120 (Sakurai's crowd warning [S]); under the hush flag, 0.
-8.5 Hit-stop is presentation the core applies to its own step; it never changes outcomes (D5: a run
-    with hit-stop off produces the same latches and the same flame hours).
+8.1 Hit-stop freezes the world step: Lale, the struck thing, people, karaltılar, every gameplay timer (pool
+    growth, dwell, unveil, closing). Input is sampled and buffered through it. Rumble envelopes and audio
+    keep running.
+8.2 **The flame never freezes**, as presentation: the flame's spring chain, particles and emissive keep
+    animating in the frame while all gameplay state is held. For a few frames everything holds except the
+    fire.
+8.3 The struck object shivers during the freeze, 6 mm sideways decaying to 0 (up and down for a plant); after
+    it, lamps and bells swing on their brackets for 2–3 s.
+8.4 **Durations are even numbers of steps, 4 or more, or 0** (a 2-step freeze is one 60 Hz frame and reads as
+    a dropped frame). Table §6.2. A second contact within 30 steps gets max(4, half, rounded down to even);
+    three or more contacts within 60 steps get 4 each; **at most 16 frozen steps in any rolling 120**;
+    0 inside a hush volume. The link count never lengthens a freeze.
+8.5 **Determinism.** The hit-stop setting (On / Reduced / Off) is recorded in the replay header. Outcomes
+    depend on it only through the timing of input; no rule reads it. D5 is tested per setting, and a
+    re-aligned comparison (the same contacts at the same world steps) across settings gives identical latches
+    and flame hours.
 
 ### A9. What can be struck: strike points
-9.1 **Strike points are authored per asset**, not per placement: `strike: {kind: port | iron | bell |
-    hook | socket, sweep: bool, plant: bool, note, material, polish: bool}`. A lamp post knows its bar,
-    crown, port and bracket.
-9.2 **The polished spot.** Every strike point carries a small bright worn patch where the metal is rubbed
-    to its bare colour (Shovel Knight's lesson: strikable things are placed and marked [S]). In Saatli
-    these are the places his pole touched every evening for fifty years. **Polish only what a lamplighter
-    on foot and on a ladder could touch** (soul judgment): bell crowns, a roof ridge or a perfect-only crown
-    may be strikable but are **not** polished; they are marked instead by a pigeon's wear or a sign-painter's
-    brass. In F the five wedding-lamp brackets are the only brackets in Saatli with no polish at all.
-9.3 **Routine fixtures.** A strike point on an object of the place exists only in the states its local
-    hour gives it (a shutter's stay-hook while the shutter is open). One routine-fixture family per place.
-9.4 **Strike points never collide with Lale's body.** Only the pole meets them. A fixture that appears or
-    vanishes can never trap, shove or carry her.
-9.5 A plant resolves against the fixture's state on the contact step.
-9.6 Strike points, routine fixtures and the breath **never feed a trigger** (K7 as extended).
-9.7 Hours are **laid, not worn** (from entry C): only settled light changes a routine fixture or a launch
-    prop. A pool counts for them only if its flame point has moved less than 0.10 m in the last 36 steps.
-    Lamps and a settled Lokum count; a walking Lokum, a moving taper and the carried pole (reach 0 anyway)
-    do not.
-9.8 Routine fixtures change state after the local hour has held **0.2 s** at the anchor, then a **0.15 s**
-    telegraph (a hand on the shutter hook), then the state [P; judges cut C's 0.30 + 0.25 s; tuned in the
-    lab].
+9.1 **Strike points are authored per asset**: `strike: {kind: port | iron | bell | hook | socket, sweep:
+    bool, plant: bool, note, material, polish: bool}`. A lamp post knows its bar, crown, port and bracket.
+9.2 **The read.** Every strike point carries a **polished patch of at least 0.12 m** (≈ 14 px at 117 px/m),
+    rubbed to the bare metal. Every plant point reads the same at distance, crowns included; the story
+    difference (his polish versus a pigeon's wear on a crown he never reached) shows only up close. In F the
+    five wedding-lamp brackets are the only brackets in Saatli with no polish at all.
+9.3 **The glint.** The core raises a 2-frame emissive glint on every valid target the moment it enters strike
+    reach, and a soft glint on any plant point inside the capsule's forward projection 0.4 s ahead. Action
+    spaces may use a closer authored camera zone (14–16 m instead of 21 m).
+9.4 **Strike points never collide with Lale's body.** Only the pole meets them.
+9.5 **Routine fixtures.** A strike point on an object of the place exists only in the states its local hour
+    gives it. One family per place; **Saatli's is the shop awning arm** (rolled out in the day and sunset
+    bands, 08:30–19:30; the iron arm is plantable). Routine fixtures are never on homes with people at the
+    windows and are a separate kit from every progress tell in the same space (lint V26).
+9.6 **Laid, not worn.** A routine fixture reads its local hour **only from settled sources**, for its look and
+    its strike point alike: lamps, a settled Lokum, a held socket; a pool counts for it only if its flame
+    point has moved less than 0.10 m in the last 36 steps. So an awning never looks open while its arm is
+    absent.
+9.7 A routine fixture changes after its local hour has held **0.2 s**, then a **0.15 s** telegraph (the
+    shopkeeper's hand on the crank), then the state [P]. (It differs from an actor's 0.5 s dwell because a
+    strike point needs a visible warning before it appears or goes; both are in `feel.json`.)
+9.8 A plant resolves against the fixture's state on the resolve step.
+9.9 Strike points and routine fixtures **never feed a trigger** (K7).
 
 ### A10. The living
 10.1 **Never struck:** Lokum, people, morning souls, sleepwalkers, animals, birds, plants, windows,
      crockery, Lale's own things.
-10.2 At Lokum a strike-press is the slow dip of the wick to his lantern (the R2 meeting) or the kneel
-     (kindling): never a sweep.
-10.3 **Check-swing** (from entry A): if anything living is within 1.0 m of the sweep's arc, she gathers the
-     pole to her chest (a 0.25 s clip) and makes no contact. Vaults near the living become plain jumps.
-10.4 **People are soft obstacles.** Running into a person: she stops, lifts a hand, murmurs *pardon*; the
-     person steps aside; the breath ends. No rumble.
-10.5 A hook or crown with a bird on it is not a target until the bird has gone.
+10.2 At Lokum a strike-press is the slow dip of the wick to his lantern (the R2 meeting) or the kneel: never a
+     sweep.
+10.3 **Check-swing.** If a living thing is **inside the swept arc plus 0.25 m** (sweep), inside the plant
+     capsule plus 0.25 m (plant), or within 0.25 m of a hook (hook), she gathers the pole to her chest
+     (0.25 s) and makes no contact. The gather has its own soft sound (cloth, the pole's brass against her
+     coat button) and the animal visibly flinches, so the cause can be read.
+10.4 Vaults near the living become plain jumps (A4.5).
+10.5 **People are soft obstacles.** Running into a person: she stops and looks at them (a look-at, no clip),
+     a murmur; the person steps aside; the breath ends. No rumble.
+10.6 **Windows.** No strike point or hook within **1.5 m of an occupied window's anchor**. High lines run
+     along eave brackets, gutter hooks and awning arms above the shopfronts: she passes over lit rooms like a
+     cat on the roofs, never beside the faces. Sill cats sit on the side of the window away from the lamp.
+10.7 A crown or hook with a bird on it is not a target until the bird has gone.
+10.8 Lint V26: no animal path within 0.5 m of a scripted strike in a set piece.
 
-### A11. The karaltılar (from PREMISE_V3 §5; nothing is killed)
-11.1 **Its morning.** Every karaltı has its owner's **morning hour**, shown by the house's sun/moon sign
-     and by the lamp at the owner's door. "Right hour" means a pole flame in the same band.
-11.2 **Shared base behaviour.** If the lamp at its owner's door burns a morning-side hour, it **wraps** it
-     (R3.6: the pool counts for nothing; the window above stays dark). Otherwise it drifts at 1.0 m/s
-     toward any open evening-side flame within 8 m, Lale's pole included. It never enters a non-quiet
-     morning-side pool except to wrap its own door lamp; it never comes within 3.5 m of a settled Lokum.
-     Walking through it slows Lale to half speed, like wading; it never touches her otherwise.
-11.3 **Unveil (one strike).** A sweep with its right hour lifts the night off it like dust beaten from a
-     carpet. For **0.6 s** the person's face shows, turned **toward its own window, never toward Lale**. It
-     recoils 0.6 m and is **unveiled** for 4.0 s (480 steps): it stops, lets go of any lamp it wrapped, and
-     stands with its head turned to its house.
-11.4 **Settled by the rule, not by a count.** An unveiled karaltı is calmed by any one of:
-     (a) **its own morning:** the lamp it let go of opens its morning pool over it (0.8 s), and the light it
-         cannot bear moves it gently to the pool's edge (reach + 0.3 m, the R3.5 margin);
-     (b) **held light:** it stands at the edge of a non-quiet morning-side pool that Lale holds there, a
-         planted socket (A12) or a lamp she lit in the same breath;
-     (c) **a seam** reaching its anchor (R12, placeholder: built only once signed);
-     (d) **a second right-hour touch inside the same breath** as the unveil (a stitched breath).
-     Left alone unveiled for 4.0 s, the night settles back over it and it drifts again. **Lab variable B:**
-     entry E's three right-hour strikes, kept only if the lab shows (a)–(d) are too thin (§12 Q1).
-11.5 **Wrong hour: a soft, cold answer.** The pole passes through it as through smoke: a faint high tick,
-     smoke curling round the pole, the karaltı **leaning toward the pole** with its edge taking that band's
-     colour. No hit-stop, no hitch, no link. If the wrong hour is evening-side it **grows**: +10 % in size
-     per touch (cap +30 %), decaying over 6 s, and its closing distance (A11.6) grows with it.
-11.6 **It closes on fire.** If an open evening-side flame on the pole stays within **0.6 m** of it (0.8 m
-     when grown) for **48 steps**, it closes over it: the hood is shut (R1.5 as changed), she staggers back
-     0.5 m, and it drifts on. That is the whole penalty. It never touches lamps, Lokum or fixed flames.
-11.7 **Calmed:** it stands at the light's edge looking in at its own window. It follows an evening-side
-     flame on her pole at 2 m and 1.0 m/s, so leading it is *walking*. It stands still on a seam. Sweeps
-     no longer touch it (the pole lifts, as at the living). Brought to its threshold, where a morning pool
-     and an evening pool meet at the place's dawn or dusk, it can be **reunited** (PREMISE_V3 §4); the
-     reunion is never part of a set piece and is done with the astrolabe, standing.
-11.8 **Each karaltı is designed from its person.** The six rules above are the shared base; each household
-     adds **one signature behaviour**, a single parameter set on the same agent. Templates:
-     - *swallows flames* (a hungering half): it wraps **any** morning lamp in reach, moving lamp to lamp;
-     - *stitches the street shut* (a half that keeps others out): it lays a dark thread between two iron
-       fixtures, which removes their strike points until the thread is swept with its morning hour;
-     - *undoes what she did* (a half that will not let the day move): it re-wraps the last lamp Lale lit
-       within 6 s, walking her trail;
-     - *chases the light* (a half afraid of the dark): drawn to her pole when it is **capped**, not lit.
-     At most **two** karaltılar in a space and at most one signature behaviour active in the vertical
-     slice. Shapes: the person's silhouette pulled by what they suppress; uncanny and sad, never gross,
-     never comic.
-11.9 **Never:** health, damage numbers, a count, a death animation, a despawn, a victory sound. A calmed
-     karaltı walks behind her. The rumble for an unveil is a muffled thump; the calming is a swell no
-     stronger than L 0.30 (§6.1): **the calming is not a victory.**
-11.10 Never call it "combat", "combo" or "enemy" in player- or owner-facing text. The chain is *tek nefes*.
+### A11. The karaltılar (PREMISE_V3 §5; nothing is killed)
+11.1 **Its morning.** Every karaltı is half of a named person and carries that person's **morning hour**,
+     shown by the house's sun/moon sign. "Right hour" = a pole flame in that band. **No unnamed karaltılar in
+     v1.** At most two in a space.
+11.2 **Its want.** Each karaltı has an authored **want**: the thing its owner lost, learned in the morning
+     pass (the seamstress's toward an unfinished dress in her own window; the clockmaker's toward wherever his
+     story puts it). It walks at 1.0 m/s along its own authored loop between its home and its want.
+11.3 **Morning light is a wall** (MECHANIC R6.5a). It reads the hour at its own position every step. A
+     non-quiet morning-side pool (R7.5) stops it at the first edge across its path (reach + 0.3 m). It never
+     comes within 3.5 m of a settled Lokum.
+11.4 **Its lamp.** While its owner's door lamp burns a morning-side hour, it stands at home wrapped round it
+     (R3.6: the pool counts for nothing; the window above stays dark). It wraps **only** its own door lamp.
+     It never puts out or rekindles a lamp, Lokum or a fixed flame.
+11.5 **It reaches for evening fire.** If an open evening-side flame on her pole comes within **2.5 m**, it
+     telegraphs for **0.35 s** (42 steps: it leans, its edge brightens) and lunges at 2.6 m/s for 0.3 s
+     (36 steps), then returns to its loop. If an open evening-side pole flame stays within **0.9 m** of it for
+     **30 steps**, it closes over it: the hood is shut (R1.5 as changed), she steps back 0.5 m, it walks on.
+     That is the whole penalty. Walking through a karaltı slows her to half speed, like wading.
+11.6 **The lift (unveil).** A sweep with its right hour whose arc contains the karaltı's head is the
+     lamplighter's lift: the pole's hook end passes over its head and **lifts the night off it like a cloth
+     from a birdcage**. There is **no contact with its body**, no hit-stop, a rising low swell instead of a
+     thump. For **0.6 s** the person's face shows, turned toward its own window, never toward Lale; the
+     karaltı turns to its house (it is not pushed) and is **unveiled** for **4.0 s** (480 steps): it lets go
+     of its lamp and stands.
+11.7 **Settled by pools and positions only.** An unveiled karaltı is **calmed** the moment it stands within
+     reach + 0.3 m of a non-quiet pool **in its right band** (any flame: its own door lamp, a lamp she lit, a
+     socket she holds, a settled Lokum's pool where reachable) or on a seam (R12, built only once signed).
+     A second right-hour lift in the same breath extends the unveil by 2.0 s (feel only; it never calms by
+     itself). Left alone, the night settles back over it after the unveil and it resumes its loop (rewrapping
+     its lamp if that lamp still burns a morning-side hour). With *Karaltılar beklesin* (A14.6) the unveil
+     has no time limit.
+11.8 **Wrong hour: a soft, cold answer.** The pole passes through it as through smoke: a thin high tick,
+     smoke curling round the pole, the karaltı leaning toward the pole with its edge taking that band's
+     colour. No hit-stop, no hitch, no link, **no growth, no harm** (K8).
+11.9 **Calmed:** it stands at the light's edge looking in at its own window. It follows her at her own speed up
+     to **1.6 m/s**, keeping 2 m; when she runs faster it waits, head turned to its window, and **never loses
+     the follow**. It stands still on a seam. Sweeps no longer target it. Brought to its threshold it can be
+     **reunited** (PREMISE_V3 §4); the reunion is never part of a set piece and is done with the astrolabe,
+     standing. **A calmed karaltı is never lost** (A14.4).
+11.10 **Each karaltı is designed from its person** (PREMISE_V3 §5), never from a template. Its one authored
+     behaviour acts only through its own loop, its want, its own lamp and its position; it never changes a
+     puzzle's progress condition and never touches another lamp. Each reunion has its own authored sound and
+     rumble.
+11.11 **Morning puzzles are agent-free.** No karaltı is present in a space while a puzzle progress condition
+     there is open. Karaltı state feeds only calming and reunion conditions (V23).
+11.12 **Never:** health, damage numbers, a count, a death animation, a despawn, a victory sound. Never call it
+     "combat", "combo", "enemy" or (in Turkish) *dövüş, düşman, canavar, vurmak (bir karaltıya), dövmek* in
+     player- or owner-facing text. The chain is *tek nefes*; the act is *kaldırmak* (to lift).
 
-### A12. Sockets: the evening's hold and release (from entry D, without its fronts)
-12.1 **Sockets** (*sırık yuvası*) are authored points, like paw marks: an iron ring in the cobbles by a
-     gate, a lamplighter's rest stone, the worn ring beside the workshop door where Sabri Usta stood his
-     pole every sunset. Each is a strike point of kind `socket` with a polished spot.
-12.2 **Plant.** Standing at a socket with a **lit** pole, down + X held: she stands it upright and opens
-     the hood. While the button is held the pole is a **1.5 m pool** of its hour at socket + 1.9 m (R3.1 as
-     changed), and a hand flame at a fixed offset for every rule. She cannot walk; she can turn her head,
-     crouch, flinch, and **shift her footing by one stride** (within 0.6 m of the socket, keeping her hand on
-     the pole), which is how she steps onto a launch prop's pad.
-12.3 **Pressure and the perfect hold.** A karaltı reaching the edge of a held morning-side pool stops there
-     (A11.2) and presses: the pad feels a low rising pressure while it does. If the hood finishes opening
-     within **±8 steps** of the first contact of a karaltı (or of an authored arrival: a launch prop's
-     ambient state flipping) with the pool's edge, the hold is **perfect**: a single high-motor click, and the
-     release that follows is 25 % stronger.
-12.4 **Release.** Letting go lifts the pole: the pool snaps shut in 12 steps, and **everything it held
-     catches up at once** with its ambient hour (the sky's or another pool's), after a 0.2 s anticipation.
-12.5 **Launch props** are the only objects whose collision an hour may change. Each is a two-state
-     traversal prop placed only beside a socket in a set piece (a counterweighted flour-loft hatch, a
-     hoist beam, a folding stall board), with an **authored launch**: a vector and apex (1.5–3.0 m) that it
-     transfers to Lale if she stands on its launch pad when it flips. Their safety rules (from entry C):
-     a change that would add collision inside her box is held **pending** until her box is clear; never
-     from under her except as its authored launch; 0.3 s coyote ground if support vanishes; a 0.2 s
-     anticipation pose; they **never feed a trigger**; V21 enumerates them.
-12.6 A planted pole at a socket counts for puzzles exactly like a held taper at a fixed offset, so V7 and
-     V14 can list sockets as deliveries. Sockets are placed in puzzle spaces only where they add an honest
-     second answer.
-12.7 **His ring in F.** At the worn ring by the workshop door, planting and lifting launches nothing. It is
-     the one socket in the game whose release moves only the light.
+### A12. Sockets: the evening's hold and release (light only)
+12.1 **Sockets** (*sırık yuvası*) are authored points like paw marks: an iron ring in the cobbles, a
+     lamplighter's rest stone, the worn ring by the workshop door where Sabri Efendi stood his pole every
+     sunset. Kind `socket`, polished.
+12.2 **The preview.** While she stands within 1.5 m of a socket with a lit pole, the 1.5 m ring its pool will
+     make is drawn on the cobbles as a faint frost (morning bands) or chalk (evening bands) line.
+12.3 **Plant.** Down + X held: she stands it upright and opens the hood. While the button is held the pole is a
+     **1.5 m pool** of its hour at socket + 1.9 m (R3.1 as changed), and a hand flame at a fixed offset for
+     every rule. She cannot walk; she can turn her head, crouch and flinch.
+12.4 **Pressure and the perfect hold.** A karaltı stopped at the edge of a held morning-side pool presses: a
+     pulse in the hand every 0.5 s (§6.1). The hold is **perfect** when the pool reaches full size within
+     **±15 steps** of the first contact of a karaltı with its edge (a walking karaltı arriving, or the growing
+     edge reaching a standing one): one high-motor click, and the release's feedback is the stronger pattern.
+     (Perfect is feel only; it decides nothing.)
+12.5 **Release.** Letting go lifts the pole: the pool shuts in 12 steps and everything it held catches up with
+     its ambient hour after a 0.2 s anticipation. **Nothing is launched.**
+12.6 A held socket counts for puzzles like a held taper at a fixed offset, so V7 and V14 list sockets as
+     deliveries. Sockets go into puzzle spaces only where they add an honest second answer, and never within
+     reach + 0.3 m of a ★ anchor (V21).
+12.7 **His ring in F.** Planting and lifting at the worn ring by the workshop door moves only the light.
 
 ### A13. Stillness is a rule
-13.1 Raising the astrolabe, kindling at Lokum and every standing fire act need her **grounded and slower
-     than 0.5 m/s**. Pressing LT while running brakes her to a stop in 0.2 s first; it cannot be raised in
-     the air, on a hook or mid-vault.
-13.2 **The survey frame** (from entry C): raising the astrolabe inside an action space eases the camera
-     over 0.6 s to that space's authored frame, which shows every routine fixture and gap the turn will
-     change.
+13.1 Raising the astrolabe, kindling at Lokum and every standing fire act need her **grounded and slower than
+     0.5 m/s**. Pressing LT while running brakes her to a stop in 0.2 s first; never in the air.
+13.2 **The survey frame:** raising the astrolabe inside an action space eases the camera over 0.6 s to that
+     space's authored frame, which shows every routine fixture and gap the turn will change.
 13.3 **The sky turns in stillness; flames carry hours in motion.** No action verb turns the sky.
 
 ### A14. Failure and retry (kindness)
 14.1 **Lale never dies, is never hurt, never sees a fail screen.**
-14.2 A void (water, a drop deeper than 4 m) cuts back in ≤ 0.5 s to the last safe foothold. No death
-     animation; music keeps its bar; no line replays; no stinger (Inside's discipline [S]).
-14.3 **What can be lost: only the fire on the pole** (A11.6). The walk back to a burning flame (Lokum, a
-     lamp she lit, his lantern) is the cost, kept under 20 s by V19.
-14.4 **What can never be lost:** a latch (K1), a lit lamp, a calmed karaltı, a lens, a reunion, progress
-     of any kind. Nothing is undone by failure.
-14.5 **The two lines** (from entry B): every set piece has an **upper line** (dense iron, hooks, the
-     beautiful way) and a **lower line** that always continues onward on the ground. A missed plant drops her
-     to the lower line, never back to a start. V22 checks it.
-14.6 **Kolaylıklar** (assists, named neutrally): game speed 70–100 %; wider perfect windows (8 → 14 steps;
-     ±4 → ±8 for the vault); **automatic plant** (a strike in the air over marked iron plants without down);
-     karaltılar do not close on fire; hit-stop Reduced / Off; the breath camera off; after **five**
-     failures of the same set-piece leg, a quiet "skip" line in the pause menu only.
+14.2 A void cuts back in ≤ 0.5 s to the last safe foothold. No death animation; music keeps its bar; no
+     stinger.
+14.3 **What can be lost: only the fire on the pole** (A11.5). The walk back to a burning flame is the cost,
+     kept under 20 s by V20.
+14.4 **What can never be lost:** a latch, a lit lamp, a calmed karaltı, a lens, a reunion, progress of any kind.
+14.5 **The two lines.** Every set piece and iron lane has an **upper line** (dense iron, the beautiful way) and
+     a **lower line** that always continues onward on the ground. A missed plant drops her to the lower line,
+     never back to a start (V22).
+14.6 **Kolaylıklar** (assists, named neutrally): *Oyun hızı* 70–100 %; *Geniş zamanlama* (perfect plant 10 →
+     16 steps; vault ±5 → ±9; socket ±15 → ±25); *Kendiliğinden çakma* (a strike in the air over marked iron
+     plants without down); *Karaltılar beklesin* (the unveil has no time limit); *Karaltılar ateşe uzanmasın*
+     (no reach, no closing); *Basılı tut yerine dokun* (every hold becomes two taps: the first plants or
+     holds, the second is the release — still the release that acts, so M16's breath out survives); *Vuruş
+     donması* Reduced / Off; *Nefes kamerası* off; after five failures of the same set-piece leg, a quiet
+     "atla" line in the pause menu only.
 
 ---
 
 ## 4. The action layer and the hour rule are one thing
 
 ### 4.1 How
-
-- **The strike is a flame meeting.** R2.1 already says flames meet when Lale uses the pole on a flame
-  prop; the sweep is that use, done at speed and in the air. It carries no damage, no stun and no
-  "power", only hours.
-- **"The younger flame gives" is the combo's grammar** (A6). The order of touches inside one breath is the
-  skill.
+- **The strike is a flame meeting.** R2.1 already says flames meet when Lale uses the pole on a flame; the
+  sweep is that use, at speed and in the air. No damage, no stun, no power, only hours.
+- **"The younger flame gives" is the combo's grammar** (A6). The order of touches inside a breath is the skill.
 - **The pool's 0.8 s growth and the 0.5 s actor dwell become spectacle:** the street answers behind her.
-- **Routine fixtures** make the route depend on the hours she lays (A9.3); **launch props at sockets** make
-  one release per space a big move (A12).
-- **In the evening** the karaltılar react to the *hour* of what touches them (A11): "the hour on the pole is
-  the tactics" is A6 plus A11.
-- **Lokum stays the hearth** (R2.3): lenses and matches kindle only him; every chain begins at the tortoise
-  or at a fixed flame.
-- **The pole's carried reach stays 0.** Running through a street with a lit pole changes nothing; only a
-  deliberate strike or a planted, held pole does.
-- **The sky turns only in stillness** (A13): action and puzzle alternate by rule.
+- **Routine fixtures** make the route depend on the hours she lays, from settled light only (A9.5–9.7).
+- **In the evening** the karaltılar answer the *hour* of what touches them (A11): "the hour on the pole is the
+  tactics" is A6 plus A11.
+- **Lokum stays the hearth** (R2.3): lenses and matches kindle only him; every chain begins at the tortoise or at
+  a fixed flame.
+- **The pole's carried reach stays 0.** Only a deliberate strike or a planted, held pole changes anything.
+- **The sky turns only in stillness** (A13).
 
-### 4.2 Walkthrough 1 — the prologue's rule puzzle (P2, "The Cat's Supper"), with the new verbs
+### 4.2 The walkthroughs, re-checked
 
-*Situation:* minute 3. Lale has jumped walls since the bus, found the hoodless pole under the eaves at
-minute 1.5, vaulted a gap in the lane and planted on three newel caps.
+- **P2, "The Cat's Supper".** Lale has no pole yet (it is found in P3). P2 is played exactly as signed with the
+  taper, the lantern and Lokum; the free body adds only jumps on the way. The taper's pool counts only while she
+  is grounded (A1.8); the cat answers after 0.5 s of held hour. No strike point within 3 m of P2's anchors (V21);
+  the lantern's port is exempt by name because it is P2's intended source.
+- **I3, "The Calm".** Unchanged in logic. The field has no iron, no lamp and no socket (fixture density zero);
+  the astrolabe stops her (A13); the ridge path before it uses only what I2 has taught (§8.2), so the valley
+  shiver is not pre-taught. Hush volume on both anchors.
+- **IX2, "The Street of Four Hours", by day.** Faster in the hand, not easier: every new hour still comes from
+  Lokum or the sky; copy only moves hours that already exist. Overwrites are guarded (A2.3); windows and people are
+  never struck; no plant point within 1.5 m of a resident's window (A10.6).
+- **Lokum-sending puzzles (P3, I2, F1's garden).** Every barrier on a Lokum-only route is full height (≥ 2.6 m, or
+  a door to the ceiling), so the free body cannot skip the sending step (V24); and from every foothold she can
+  reach there is a way back to a node where Lokum answers *come* (V25).
 
-| Step | What the player does with the new verbs | Better | Breaks | Change |
-|---|---|---|---|---|
-| Arrives under the lantern | sweeps the lantern with the hoodless pole | a dry *tock*: the tip has no wick. A cold, honest answer and a foreshadow (the hood is on his bench, seen in P3) | if the pole had a hood, it would take 18:47 and give it to Lokum, solving P2 without ever discovering the taper (the signed teaching order) | **the hood is his unfinished repair**; the pole carries fire only after P3 (soul graft). P2 is solved exactly as signed |
-| Tries to climb to the neighbour's window | jumps and plants around the door | nothing strikable near the door except bollards on the lane; the bracket of his lantern slides her off (A3.5) | free movement could reach anchors from new places | anchors are home spots (R3.4); no strike point within 3 m of P2's anchors (lint V20, §4.6); his bracket is never a stepping stone |
-| Taper | E/B at the tin, X at the lantern | unchanged: the taper catches 18:47 | the taper in hand plus the pole: which hand? | with a taper in hand the pole is folded on her strap; X is the R10 meeting; she can still jump |
-| Taper by the cat | holds it near the pot | she can now jump with the taper: the taper's pool moves with her, but the cat answers only after 0.5 s of held hour (R6.5): no flicker | none | none |
-| Solution | taper → Lokum (younger gives) → send to the paw mark → cat to supper → pot → key | unchanged; the walk is quicker | none | none |
-| After P2 | the door, P3, the hood | **P3 gains one close interact at his bench**: she threads the wick and fits the hood (3 s, her hands, a close shot). His last repair finished by her: the first fire on his pole is an act of finishing his work | none | P3 gets the beat; Lale's clip `hood_repair` |
+### 4.3 Every change to `MECHANIC.md` (written into it, dated 2026-11-27)
 
-*Verdict:* P2 survives unchanged; its teaching order is protected by the hood; the verbs add only the walk
-and a cold, readable "no" at the lantern.
-
-### 4.3 Walkthrough 2 — Kapadokya's "The Calm" (I3)
-
-*Situation:* the field, one frame (camera at 20 m): bench at x 161, basket at 165, windsock at 173, paw
-marks 6 m apart. The Calm is the chapter's ★ beat and its stillest puzzle.
-
-| Step | With the new verbs | Better | Breaks | Change |
-|---|---|---|---|---|
-| Ropes, cart | B (hands) unties rope A, pushes the cart | unchanged | X used to be interact; at speed she would strike instead of untie | interact moves to **B** (§2.2) |
-| Turning the sky | LT while running | brakes her, raises; the field camera is already the survey frame | mid-air or mid-vault sky turns would bypass routes and the validator's finite search | A13: grounded and < 0.5 m/s |
-| Answer B: calm at the sock | kindle before 05:45, send Lokum to `paw_sock`, turn to daylight | the run between bench and sock is faster | **a lit pole held near the sock?** reach 0 while carried: nothing. A socket there would be a third delivery the validator must list | **no socket and no lamp in the field** (fixture density zero: the shiver's space is quiet by construction); any cave-door lamp on the ridge path stays ≥ reach + 0.3 m from both anchors (V20) |
-| Answer C: a taper held still | taper at either anchor | unchanged; "laid, not worn" (A9.7) does not apply to actors, so the held taper still answers after 0.5 s | none | none |
-| The pilot | she runs into him | he is a person: she stops, lifts a hand, *pardon* (A10.4); the breath ends | none | — |
-| The shiver | the valley sinks into lavender stillness except one island | the action set piece before it (§8.2) ends 1–3 minutes earlier, the iron thins, rumble is silent, hush flag on the latch step (A7.10) | a breath landing on the latch step would chime over the shiver | hush flag |
-
-*Verdict:* nothing in I3 gets easier to *solve*; the action layer is kept out of the field by fixture
-density and by the stillness rule. The kindle-under-one-sky idea is pre-taught in the legs (§8.2).
-
-### 4.4 Walkthrough 3 — the Street of Four Hours (IX2 by day; by night it is the set piece, §8.4)
-
-*Situation by day:* four identical houses at x 70, 76, 82, 88, each with the same kit; lamps at 2.2 m on
-the first three; the puppeteer at 88 keeps the sky's hour; the sky 18:40–21:30.
-
-| Step | With the new verbs | Better | Breaks | Change |
-|---|---|---|---|---|
-| Dawn → Lokum → pole → lamp 70 | she sweeps lamp 70 from the ground while running | **faster to do, not easier to solve**: every new hour still comes from Lokum (lenses kindle only him, R2.3) | none | none |
-| Noon → lamp 76, on the way past 70 | runs past 70 with a fresh Noon pole | — | **accidental overwrite:** a mis-aimed sweep at 70 paints it Noon (the pole is younger) | A2.2–2.3: one target, ahead of motion, a lit port that would change only with a 10° margin; never automatic |
-| Copy instead of returning to Lokum | caps, sweeps 70, pastes on 82 | a player who understands A6 saves walks | copy-paste could replace the lens beat | it cannot: the four hours still need Dawn, Noon and two sky kindlings; copy only moves hours that already exist |
-| Evening at 82 | turns the sky to 21:00–21:30 standing; survey frame shows the four signs | the survey frame shows all four windows at once | none | a **socket** (an iron ring in the arcade opposite 82) gives an honest second delivery for 82's evening (A12.6, listed in V7/V14) |
-| The basket | the puppeteer sends the rooster down | unchanged | free movement could let her climb to the windows | windows and people are never struck; the latch reads only residents' hours (K7) |
-| The new house kit | bollard, ladder bar, crown, sign bracket, stay-hooks (routine: present while that house's shutters are open) | by day the iron is a playground on the way, never required | routine fixtures appear and vanish with hours | they never collide with her (A9.4); only settled light changes them (A9.7) |
-
-*Verdict:* the morning puzzle is untouched in logic and quicker in the hand. The real change is at night
-(§8.4), where the same street becomes the set piece.
-
-### 4.5 What breaks in general, and the fix
-
-| Risk found in the walkthroughs | Fix |
-|---|---|
-| The pole would solve P2 before the taper is learned | hoodless until P3 (§8.1, M1) |
-| A lit pole that *takes* from a younger lamp reads as a bug | the giver blooms on the contact step, the collar changes on the same step, "weight then click" rumble differs from "edge then swell", shared breathing (A6.2), targeting margin (A2.3), copy taught first with only one lamp burning (I) |
-| Strike and interact on one button | interact to B (§2.2) |
-| Sky turned in the air | A13 |
-| Shivers drowned by chimes and rumble | hush flag (A7.10), fixture density, one set piece per chapter ending 1–3 minutes before the shiver (§7) |
-| Moving pole as a bubble of hour | reach 0 carried; "laid, not worn" (A9.7) |
-| Free body strands her | two lines (A14.5), void cut, lane gates tested on entry, V18–V22 |
-
-### 4.6 Every change to `MECHANIC.md`: old rule → new rule → why
-
-| # | Old | New | Why |
+| # | Rule | Change | Why |
 |---|---|---|---|
-| **M1** | R1.1: "the lamplighter's pole" is a flame (carries only) | **Grandfather's pole** is Lale's from P; in P it is **hoodless** and cannot hold fire until she finishes the hood at his bench (P3, chapter data `pole_hood: false`). The IX lamplighter no longer lends his pole; he watches hers | one tool for the whole game (fewer carriers, smaller V3/V14 search); protects P2's taper discovery; the first fire on his pole is finishing his work |
-| **M2** | R1.4: "Kindling a burning flame replaces its hour" | add: **"A flame that takes an hour in a meeting is kindled on that step: it becomes the youngest flame in play."** | "paste" (A6.1) and the relay depend on it; R1.4 implied it, nobody stated it (entry C's C3) |
-| **M3** | R1.5: a flame goes out only when the player puts it out, a hand flame leaves her hand, the chapter ends, or a script says so | add: **"…or a karaltı closes over the pole's open flame (A11.6)."** | the only teeth the opposition has; it costs a capability, not a life (Journey's torn scarf [S]); lamps, Lokum and fixed flames are never touched, so "nothing goes out by itself" stays true of the world |
-| **M4** | R2.1: flames meet when Lale *uses* a held taper or pole on Lokum or a flame prop | **"…when Lale sweeps a flame's port with the pole (standing, running or in the air), dips the pole or a taper to Lokum, uses a taper on a flame prop, or when Lokum reaches a wick. A pole meeting resolves on the step the sweep connects."** | input must beat animation; R10's tap-or-hold-on-release added up to 0.6 s of latency (the classic cause of limp controls [S]) |
-| **M5** | R2.2: "The giving flame blooms first" | add: **"on the contact step; the pole's collar takes its new band on the same step; for 2 s afterwards the two flames breathe together."** | readability of "the younger gives" at speed (the judges' second risk) |
-| **M6** | R3.1 table: pole "0 while carried … tip, when raised to a lamp" | add a row: **pole planted and held at a socket: 1.5 m; flame point socket + 1.9 m; grows over 48 steps, shuts in 12 on release** | sockets (A12): the evening's hold and release; enumerable like paw marks |
-| **M7** | (none) | new **R3.6 Wrapped lamps:** "A lamp wrapped by a karaltı keeps burning and keeps its hour, but its pool counts for nothing while it is wrapped." | the opposition presses on the light without putting flames out; precedent R3.3 (the hint bead) |
-| **M8** | R6.2: never touched by any hour: Lale, Lokum, items… | add: **"Strike points and routine fixtures never touch Lale's body. Launch props (R15.5) are the only collision an hour can change, and never become solid inside her box."** | hours shape routes without ever shoving or trapping her; the fairness rules of research_worldstate §8 |
-| **M9** | R6.9: rail gates read a local hour, tested on entry; K6 "Rail" | **lane gates:** Lale moves freely in the play plane; depth is a graph of authored lanes joined at doors and stairs; an hour gate is still tested on entry. K6 becomes "Lanes" | DIRECTOR_NOTES §5 moved the player off the rail; minimum text |
-| **M10** | R10 inputs table (E / X interact, Tab / LT, Q / Y) | the table of §2.2: strike X / J / LMB (sweep, plant, vault, socket, hook, fire acts); cap LB / F tap; hands B / E; put out = strike held 0.6 s standing; book N | X cannot be both strike and pick-up at speed; LB is free while the astrolabe is lowered |
-| **M11** | R10: "Tap and hold are told apart on release" | **kept only for standing E / taper acts.** Pole meetings resolve on press (M4); capping is its own tap; nothing is ever pending | latency; no accidental caps in the air (the hold-0.2 s cap of entry E is **cut**) |
-| **M12** | (none) | new **R12 Seams — placeholder [P], not signed by this document.** Entry E's proposal stands as the working text: bands 1–3 are the morning side, bands 4–6 and 0 the evening side; where a non-quiet morning-side pool and a non-quiet evening-side pool both reach, the overlap is a seam; hours still never mix; a seam matters only to karaltılar (A11.4c, A11.7) and to reunions | PREMISE_V3 §7 leaves the seam rule to its own round; nothing seam-dependent is built before it signs (build judgment) |
-| **M13** | (none) | new **R13 Strike points:** A9.1–A9.9 in full (authored per asset; routine fixtures exist only in the states their local hour gives; never collide; plant resolves at contact; never feed triggers; only settled light counts; 0.2 s dwell + 0.15 s telegraph) | the action layer touches the world only through authored, enumerable points |
-| **M14** | (none) | new **R14 The living:** A10 in full (never struck; check-swing; birds skip hooks; people are soft obstacles) | tone and the director's default on violence |
-| **M15** | (none) | new **R15 Sockets:** A12 in full, with **R15.5 launch props** | entry D's best moment without its fronts |
-| **M16** | R1.6 / F2: grandfather's lantern is put out by hold E | **put out by release:** at his lantern, X does not strike; while held she cups her hands and breathes in; **letting go after at least 1.2 s is the breath out that blows it out**; letting go sooner, the flame leans and stands; moving the stick lowers her hands. His bracket is never a stepping stone or a hook (A3.5, A5.7) | the story's last act in the hand: the thumb that learned to hold is asked to let go (§8.7) |
-| **M17** | R10: astrolabe when owned; kindle when Lokum within 2 m | **only while grounded and slower than 0.5 m/s** (A13); survey frame on raise | the quiet built into the rule; the validator's sky search stays at standing nodes |
-| **M18** | §6 teaching order: one rule idea per chapter | add a column "the hand": P jump, plant, vault, sweep (cold), first fire after P3; I perfect plant, copy in one lamp; IV the long line (step link); IX copy/paste at speed, socket release, the first karaltı; X stillness (holding a socket a long time); XII the hook swing in the storm rigging; F letting go | one new thing per chapter for the hand too |
-| **M19** | §7 kindness K1–K8 | K3 extended: the pole can always be capped (LB / F) or rekindled; K7 extended: strike points, routine fixtures, launch props, the breath and every grade **never feed a trigger**; new **K9 Two lines** (A14.5); new **K10 Only fire is lost** (A14.3–4) | the free body needs its own kindness guarantees |
-| **M20** | §8 not in v1 | add: dash, double jump, wall jump, rope simulation, moving hour fronts, hour-dependent collision except launch props, a combo counter or score, burn timers | scope and tone |
-| **M21** | validator V1–V17 | add **V18** critical path needs no perfect grade, no hook tick and no grown run cap; at most one routine fixture whose state comes from a lamp's hour on it; **V19** in every karaltı space a source of each karaltı's morning hour is within 20 s of travel from any point; **V20** no strike point or lamp within reach + 0.3 m of a ★ progress anchor unless the chapter intends it; **V21** sockets and launch props enumerated as deliveries and as state changes, with a witness; **V22** every set piece has an unbroken lower line | proofs for the new freedoms |
-| **M22** | R7.2 glass | add the shared-breathing tell (A6.2) to the glass and the motes | cheap readability for R2 |
-| — | **§11.8 "Saatli's street lamps are electric"** | **unchanged.** Entry E's "cold oil lamps everywhere" is put to the director as an explicit question (§12 Q9). P's set piece uses **his own round** of old oil bracket lamps on the tower lane instead (§8.1) | a signed chapter detail is not changed by an action proposal (all three judges) |
+| M1 | R1.1 | the pole is **grandfather's**, Lale's from P3, found hoodless; the IX lamplighter no longer lends his | one tool; protects P2's taper discovery; the first fire on his pole finishes his work |
+| M2 | R1.4 | "A flame that takes an hour in a meeting is kindled on that step: it becomes the youngest flame in play." | copy and paste depend on it |
+| M3 | R1.5 | "…or a karaltı closes over the pole's open flame (A11.5)." | the opposition's only teeth; lamps, Lokum and fixed flames are never touched |
+| M4 | R2.1 | meetings by the sweep (standing, running, airborne), the dip at Lokum, a taper at a flame, Lokum at a wick; a pole meeting resolves on the contact step | input beats animation |
+| M5 | R2.2 | the giver blooms on the contact step; the collar changes on the same step; 2 s of shared breathing | "the younger gives" read at speed |
+| M6 | R3.1 | new row: pole planted and held at a socket, 1.5 m at socket + 1.9 m; hand flames count only while Lale is grounded on standable ground | sockets; the validator's StandSet stays sound |
+| M7 | R3.6 new | wrapped lamps: a karaltı wraps only its own door lamp; it keeps burning and its hour, its pool counts for nothing while wrapped | pressure on light without putting flames out |
+| M8 | R6.2 | strike points and routine fixtures never touch Lale's body; **no hour changes collision in v1** | fairness; launch props are cut |
+| M9 | R6.5a new | karaltılar are the one exception to "no herding": they read the hour at their own position every step and non-quiet morning-side pools are walls to them | the evening's tactics, signed instead of implied |
+| M10 | R6.9, K6 | portal gates: one play plane per space, depth only through portals, hour gates tested on entry | no lanes |
+| M11 | R7.5 new | the two sides: bands 1–3 are the morning side, bands 0 and 4–6 the evening side (signed now; the seam rule stays unsigned) | A11 cannot be built without it |
+| M12 | R10 | the input table of §2.2: strike X/J/LMB, cap LB/K/RMB (tap), put out = cap held 0.6 s, hands B/E, book N; pole meetings resolve on press; tap-or-hold-on-release kept only for E/taper acts | latency; X never means put out |
+| M13 | R1.6 + F2 | grandfather's lantern: before `lamps_ok` a port (a capped pole copies 18:47; it takes from no one; never plantable); after `lamps_ok`, X held at it is cup-and-breathe and **letting go after ≥ 1.2 s blows it out** | one rule instead of three |
+| M14 | R12–R15 new | R12 seams (placeholder, unsigned); R13 strike points (A9); R14 the living (A10); R15 sockets (A12, light only) | the action layer touches the world only through authored, enumerable points |
+| M15 | §6 | a column "the hand" | one new thing per chapter for the hand too |
+| M16 | K2 | adds karaltı wrap state to the inputs of a local hour | the hour field stays a function |
+| M17 | K3, K7, K8 | K3: the pole can always be capped or rekindled; K7: strike points, routine fixtures, the breath and every grade never feed a trigger; K8: wrong hours stay harmless (the pole's fire can be closed over only by evening-side fire near a karaltı: K10) | — |
+| M18 | K9–K11 new | K9 two lines; K10 only the pole's fire is lost; K11 Lokum can always be reached (V25) | kindness for the free body |
+| M19 | §8 | not in v1: dash, double jump, wall jump, rope simulation, hour-dependent collision, launch props, a combo counter or score, burn timers, lanes; "herding with pool edges" kept out except for karaltılar (R6.5a) | scope |
+| — | §11.8 "street lamps are electric" | **unchanged** | P's set piece uses his own six oil lamps |
 
-Unchanged on purpose: R1.2, **R2.2 and R2.3**, R3.1's carried reach 0, R4 rooms, R5 which hour wins, R6.4
-only light is added, R7 bands, R8 lenses, R9 beams, R11 Lokum and his hints.
+Unchanged on purpose: R1.2, R2.3, R3.1's carried reach 0, R4, R5, R6.4, R7.1–7.4, R8, R9, R11.
 
 ---
 
 ## 5. Opposition, failure and retry
 
-### 5.1 Who opposes her, and when
-
 | Hour face (PREMISE_V3 §2) | What presses | Action density |
 |---|---|---|
-| **Morning** | nothing alive; gravity and gaps; the place's schedule | sparse iron; set pieces of pure movement (P's "Son Tur") |
-| **Evening** | the karaltılar (A11), drawn to evening fire, wrapping morning lamps | dense iron, sockets, one or two karaltılar per space |
-| **Noon** (open) | a person's shadow detached into a karaltı inside an evening pool | an island of action in a puzzle |
-| **Midnight** (open) | karaltılar at their strongest; a sleepwalker to protect | a sleepwalker is living: never struck, a soft obstacle she guides with light |
-| **Seams** | nothing: the reunion is still | no action |
+| **Morning** | nothing alive; gravity and gaps | body only before the pole; afterwards iron lanes of pure movement, never in a puzzle space with an open condition |
+| **Evening** | the karaltılar walking toward what their owners lost, reaching for evening fire, wrapping their own lamps | dense iron, sockets, one or two karaltılar per space |
+| **Noon / midnight** (open) | left to the premise's design round; the verbs need nothing new | — |
+| **Seams** | nothing: the reunion is still | none |
 
-Noon and midnight are left to the premise's design round; the verbs need nothing new for them.
+**Why it is not killing, and why it is still a fight.** Nothing is struck on its body. The lift removes night,
+not substance; what is under it is a face turned toward its own window, and the arc ends in a reunion. But the
+hand still meets **pressure** (they reach for her evening fire; her pole is the risk), **reading** (which hour,
+where to find it in the street), **position** (morning pools are walls; the ring preview), **timing** (lift and
+lay the right hour inside the unveil; the perfect hold), **resource** (the fire on the pole, and the walk back).
 
-### 5.2 Why it is not killing, and why it is still a fight
-
-Nothing is hurt or ended. A strike removes night, not substance; what is under it is a face turned toward
-its own window. The verb's arc ends in a reunion. But it is still a fight in the hand: **pressure** (they
-are drawn to her fire; her pole is the risk), **reading** (which hour, which signature), **position**
-(sockets and lamps fence a street; the 0.6 m closing distance), **timing** (the perfect socket hold, the
-stitched second touch), **resource** (the fire on the pole, and the walk back if it is lost).
-
-### 5.3 Failure, retry, kindness
-
-As A14. Summarised for the designer: **the only thing that can be lost is the fire on the pole, and the
-only cost is the walk back to a burning flame.** Lale never dies; voids cut back; lamps, latches, calmed
-karaltılar and lenses are permanent; a missed line drops to the lower line; respawn is not a load; assists
-include auto-plant, wider windows, no closing on fire, and a quiet skip after five failures.
+Failure, retry, kindness: A14. **The only thing that can be lost is the fire on the pole, and the only cost is the
+walk back to a burning flame.**
 
 ---
 
 ## 6. The feedback map
 
-Principle (Returnal's restraint [S]): a middle-ground baseline, peaks reserved. **The full stack
-(hit-stop + rumble peak + kick + sound peak) is spent only on the biggest events.** Rumble only on a
-confirmed contact, never on a miss. Every layer is written together with the sound and fired by the
-core on the contact step, so picture, sound and rumble are exactly in sync [S].
+Principle (Returnal's restraint [S]): a middle-ground baseline, peaks reserved. Rumble only on a confirmed
+contact, never on a miss. Every layer is written with the sound and fired by the core on the contact step.
 
 ### 6.1 Rumble for a plain dual-motor pad
 
-L = low motor (weight), H = high motor (edge). Patterns: `strength, hold steps, release steps`. **Minimum
-pulses: H ≥ 4 steps (≈ 33 ms), L ≥ 8 steps (≈ 67 ms)**; motor inertia makes shorter pulses mostly unfelt
-(research_haptics §0.2 [D]); measured on the owner's pad in the lab, lengthened to 45 ms / 90 ms if they
-blur. Class decides ducking.
+L = low motor (weight), H = high motor (edge). `strength, hold steps, release steps`. **Minimum pulses: H ≥ 4 steps
+(≈ 33 ms), L ≥ 8 steps (≈ 67 ms); mixer floor 0.12** (below it the motor is mostly unfelt), all re-measured on the
+owner's pad in lab phase 0 and tuned per pad.
 
 | Event | Pattern | Class |
 |---|---|---|
-| Footsteps, running, whiffs | **none** | — |
-| Cap (hood flick) | H 0.15 hold 4 (*Hareket*; off at slider 0) | 1 |
-| Jump take-off | H 0.10 hold 4 | 1 |
-| Landing (by fall speed) | L = 0.15 + 0.55k, hold 8 + 8k, release 6; H 0.20 hold 4; `k = clamp((v − 4)/8, 0, 1)`; nothing below 4 m/s | 2 |
-| Roll landing | L 0.20 hold 10 release 10 | 2 |
-| Sweep → flame **gives** (a fire being born: warm and slow) | H 0.30 hold 4 → L swell 0 → 0.18 over 24, release 36 | 2 |
-| Sweep → pole **takes** (weight passes up the pole, then the click in the hand) | L 0.22 hold 8 → H 0.25 hold 4 | 2 |
-| Dry tock | H 0.12 hold 4 | 1 |
+| Footsteps, running, whiffs, jump take-off | **none** (lab variant: take-off H 0.15 hold 4) | — |
+| Cap (hood flick) | H 0.15 hold 4 | 1 |
+| Landing (by fall speed) | L = 0.15 + 0.55k, hold 8 + 8k, release 6; H 0.20 hold 4 from 7.2 m/s; `k = clamp((v − 6)/3.5, 0, 1)`; nothing below 4 m/s | 2 |
+| Roll | L 0.20 hold 10 release 10 | 2 |
+| Sweep → flame **gives** | H 0.30 hold 4 → L swell 0 → 0.18 over 24, release 36 | 2 |
+| Sweep → pole **takes**, deliberate copy (weight then click) | L 0.22 hold 8 → H 0.25 hold 4 | 2 |
+| Sweep → lit pole takes from a younger lamp | H 0.25 hold 4 → L swell 0 → 0.15 over 24 (the "give" shape, softer) | 2 |
+| Dry tock | H 0.18 hold 4 | 1 |
 | Refused | H 0.45 hold 4, gap 4, H 0.20 hold 4 (the "no" shape) | 2 |
-| Sweep on iron (ring + hitch) | H 0.20 hold 4 + L 0.10 hold 8 | 1 |
+| Sweep on iron (ring + hitch) | H 0.20 hold 4 + L 0.12 hold 8 | 1 |
 | Plant, ordinary | H 0.28 hold 4 + L 0.30 hold 8 release 4 | 2 |
 | Plant, perfect | H 0.40 hold 5 + L 0.38 hold 10 release 6 | 2 |
-| Vault plant / perfect release | L 0.25 hold 8 / + H 0.30 hold 4 | 2 |
-| Hook catch (weight then edge, up the pole) | L 0.20–0.40 by speed hold 8 → H 0.20 hold 4 | 2 |
-| Swinging | L 0.04–0.10 at the bottom of each swing, by speed | 0 |
-| Hook tick release | H 0.18 hold 4 | 1 |
+| Vault plant / vertical tick / perfect release | L 0.25 hold 8 / H 0.15 hold 4 / + H 0.30 hold 4 | 2 |
 | Bell | L 0.25 attack 4 hold 10 release 40 + H 0.20 hold 4 | 2 |
-| Link bonus | + 0.05 H and + 0.04 L per link from link 2; cap + 0.20 / + 0.16 | — |
-| Karaltı, wrong hour (cold answer) | H 0.08 hold 4 | 1 |
-| Karaltı **unveiled** (a carpet beaten: muffled) | L 0.36 hold 8 release 10 + H 0.12 hold 4 | 2 |
-| Karaltı **calmed** (never a victory) | L swell 0 → **0.25** over 36, release 72, then 60 steps of rumble silence | 3 |
+| Link bonus (sound and rumble only) | + 0.02 H and + 0.016 L per link from link 2; cap **+ 0.10 / + 0.08** | — |
+| Karaltı, wrong hour (cold answer) | **H 0.16 hold 6** (a thin, distinct shape) | 1 |
+| Karaltı **lifted** (unveil) | L swell 0 → 0.22 over 30, release 30; no H | 2 |
+| Karaltı reaches (telegraph) | H 0.14 hold 4 at the lean | 1 |
 | Karaltı closes on her fire | L 0.45 hold 10 release 10, no H | 3 |
+| Karaltı **calmed** (never a victory) | authored per person, no stronger than L 0.30, a swell | 3 |
 | Socket plant / hood open | L 0.30 hold 8 / H 0.15 hold 4 | 2 |
-| Socket pressure (a karaltı pressing) | L ramp 0.05 → 0.30 while it presses | 2 |
+| Socket pressure | **a pulse every 0.5 s**: L 0.10 rising to 0.30 by the press time, hold 8, release 6 | 2 |
 | Perfect hold click | H 0.35 hold 4 | 2 |
 | Socket release (ordinary) | L 0.45 hold 10 release 10 + H 0.30 hold 4 | 3 |
-| **Socket release, the chapter's action peak** (once per chapter, the set piece's) | L **0.75** attack 1 hold 14 release 12 + H 0.55 hold 6; then **36 steps of silence** | 3 |
+| **The chapter's action peak** (once per chapter: the set piece's perfect vault in P; the release after a perfect hold in the Street) | L **0.75** attack 1 hold 14 release 12 + H 0.55 hold 6; then 36 steps in which classes 0–1 are silent | 3 |
 | Breath exhale (≥ 3 links) | L 0.25 hold 8 release 24, after the landing pulse; then 36 steps in which classes 0–1 are silent | 2 |
-| Bumping a person | **nothing** | — |
-| **Reserved peak** | L **0.9** swell over 60, hold 30, release 90: **only** the seam line drawing itself at a reunion, once per chapter | 3 |
-| F: the clock wound | after Lale winds the tower clock, **H 0.15 hold 4 once a second in step with the tower's tick**, the first periodic rumble of the game, until she leaves the clock room (fading over the last 8 ticks), under the first full sounding of the chime | story |
+| Bumping a person | nothing | — |
+| A reunion | authored per person, below L 0.75 | story |
+| **Reserved peak** | L **0.9** swell over 60, hold 30, release 90: **once in the game**, the first strike of the wound clock in F | story |
+| F: the clock ticking | H 0.15 hold 4 once a second in step with the tower, until she leaves the clock room | story |
 | F: grandfather's lantern | **nothing at all** | — |
 
-**Mixer** (in the core, natively tested): max per motor, never a sum; class 3 ducks classes 0–1 to 30 % for
-18 steps; floor 0.06; zero at once on pause, focus loss and under the hush flag. Hit-stop never freezes the
-envelopes. The shell plays **two numbers per frame** through two `PlayDynamicForceFeedback` handles (one per
-motor pair) **once that signature is confirmed on the owner's PC** (research_haptics §9; until then a
-`requires` check with a no-rumble fallback, TECH_SPEC §9.6).
+**Mixer** (core, natively tested): max per motor, never a sum; class 3 ducks classes 0–1 to 30 % for 18 steps;
+**forced silences (after a peak, an exhale, a calming) mute only classes 0–1, never a class-2 contact**; floor
+0.12; zero at once on pause, focus loss and inside a hush volume. Hit-stop never freezes the envelopes. The shell
+plays **two motor levels per frame** through the force-feedback call verified in lab phase 0 (§10.2).
 
 ### 6.2 Hit-stop (steps; rules A8)
 
 | Event | Steps |
 |---|---|
-| Sweep → flame gives / takes | 5 |
-| Sweep → dry tock / refused / iron | 2 / 3 / 3 |
+| Sweep → dry tock / iron / refused | 4 / 4 / 4 |
+| Sweep → flame gives / pole takes | 6 / 6 |
 | Sweep → bell | 8 |
-| Plant ordinary / perfect | 6 / 9 |
-| Vault plant / hook catch | 2 / 3 |
-| Karaltı unveiled / wrong hour / calmed | 8 (lab variant: 4, muffled) / **0** / 12 |
-| Socket release / perfect | 12 / 16 |
-| Per link from link 3 | + 1, at most + 3 |
-| Under the hush flag | 0 |
+| Plant ordinary / perfect | 6 / 8 |
+| Vault plant / hook catch | 4 / 4 |
+| Karaltı lifted / wrong hour / calmed | **0 / 0 / 0** |
+| Socket release / after a perfect hold | 12 / 16 |
+| Inside a hush volume | 0 |
 
-During every freeze the flame keeps moving (A8.2).
+Cap 16 frozen steps per rolling 120; repeats per A8.4. The flame keeps moving through every freeze (A8.2).
 
 ### 6.3 Camera
-
-- **Kicks, not shake** (one cycle, back over 10 steps): plant 2.5 cm down; sweep connect 1 cm along the
-  strike; vault release 2 cm back; hard landing 3 cm down. Caps 4 cm and 0.3° (1 cm ≈ 1.2 px at 21 m).
-- **Trauma shake** only for bells (0.15) and the chapter's action peak (0.3): decay 1.8/s, exponent 2,
-  deterministic value noise in the core.
-- **Framing:** re-centre on landing, never follow the arc, except during a breath of ≥ 3 links, when the
-  frame rises to hold her apex; dual forward focus with hysteresis; look-ahead 1.0 m walking, 2.0 m running
-  (Keren [S]); breath dolly 2 % per link, cap 4 %, settling over 1.2 s, switchable off; the survey frame
-  (A13.2); 2.39:1 letterbox only in set pieces.
+- **Kicks, not shake** (one cycle, back over 10 steps): plant 2.5 cm down; sweep connect 1 cm along the strike;
+  vault release 2 cm back; hard landing (≥ 7.2 m/s) 3 cm down. Caps 4 cm and 0.3°.
+- **Trauma shake** only for bells (0.15) and the chapter's action peak (0.3); deterministic value noise.
+- **Framing:** re-centre on landing, never follow the arc, except in a breath of ≥ 3 links, when the frame
+  rises to hold her apex; look-ahead 1.0 m walking, 2.0 m running; breath dolly 2 % per link (cap 4 %,
+  switchable off); the survey frame (A13.2); action spaces may use a 14–16 m camera zone (A9.3); 2.39:1
+  letterbox only in set pieces.
 
 ### 6.4 Sound
+Three layers per action: **body** (cloth, breath, a small effort, never a shout), **contact** (glass, iron, brass,
+wood: the thing's own), **world answer** (*fwump*, an awning, a bird lifting). Pitch ± 0.08 with round robins on
+cloth and footsteps. Link notes follow the street's iron phrase (A7.8). **The bigger the moment, the quieter the bed
+beneath it; the loudest thing in a breath is the street answering after she lands.**
 
-Three layers per action: **body** (cloth, breath, a small effort, never a shout), **contact** (glass, iron,
-brass, wood: the thing's own), **world answer** (*fwump*, a shutter, a bird lifting). Pitch ± 0.08 with
-round robins on cloth and footsteps. Link pitch follows the place's chime (A7.7), not semitones. Lale's
-breath follows exertion and stops inside a breath. **The bigger the moment, the quieter the bed beneath it;
-the loudest thing in a breath is the street answering after she lands.** Contact sounds are fired by the
-core on the contact step.
-
-**Saatli has no pulse** (from entries B and D): while the tower is stopped the town is dry, without a beat;
-the only melodic sound of the action layer is the chime's fragments that her breaths play. When she winds
-the clock in F, the whole sixteen-note chime sounds for the first time, the pad ticks with the tower, and
-the player recognises the tune of every good line they ever made in this town.
+**Saatli has no pulse and no chime.** While the tower is stopped the town is dry, without a beat, and its chime is
+never heard, not in fragments, not in her play. Her lines play the town's other iron: fountain spouts, door
+knockers, brackets, a tram wire where there is one. When she winds the clock in F the whole chime sounds for the
+first time, and inside it, as a quotation of intervals, the player can hear the phrase of their own lines.
 
 ### 6.5 Keyboard and mouse players
-
-Every visual and audio layer, plus substitutes for the motors [S→P, research_haptics §7]:
-- every low-motor pulse → a **sub-bass layer** (40–80 Hz, 60–150 ms) in the contact sound;
-- every high-motor edge → a crisp transient plus a **2-frame emissive flash** on the struck polished spot;
-- swells → a warm **bloom swell** on the flame and a faint vignette breath;
-- socket pressure → a low rising tone under the held pool;
-- the exhale and the hush for the breath; the tower tick in F as sound alone.
-Hit-stop is identical on every device. Nothing is carried by rumble alone. These substitutes stay on for
-pad players too.
+Every visual and audio layer, plus substitutes for the motors [S→P]: low-motor pulse → a **sub-bass layer**
+(40–80 Hz, 60–150 ms) in the contact sound; high-motor edge → a crisp transient and the **2-frame emissive flash**
+on the struck polished spot; swells → a warm bloom swell on the flame and a faint vignette breath; socket pressure
+pulses → a low pulse under the held pool; the tower tick in F as sound alone. Hit-stop is identical on every
+device. These substitutes stay on for pad players too.
 
 ### 6.6 Options (Turkish first)
-
-*Titreşim* on/off · *Titreşim gücü* 0–150 % · categories *Darbe* (strikes), *Hareket* (body), *Dünya*
-(fire, bells, sockets), *Hikâye* (story beats) · *Vuruş donması* (hit-stop) Açık / Azaltılmış / Kapalı ·
-*Kamera sarsıntısı* 0–10 · *Nefes kamerası* on/off · the assists of A14.6.
+*Titreşim* on/off · *Titreşim gücü* 0–150 % · categories *Darbe* (strikes), *Hareket* (body), *Dünya* (fire,
+bells, sockets), *Hikâye* (story beats) · *Vuruş donması* Açık / Azaltılmış / Kapalı · *Kamera sarsıntısı* 0–10 ·
+*Nefes kamerası* on/off · **Tuş atama** (full rebinding, pad and keyboard) · the assists of A14.6.
 
 ---
 
 ## 7. Quiet and motion: the pacing rules
 
-1. **The breath is the unit of action, and it is short** (1–4 s, a long one 8 s). Between breaths she is on
-   the ground and the street is answering.
-2. **Fixture density is the volume knob.** Mornings, interiors and the approach to every shiver have little
-   or no iron. The verbs still work and find nothing to answer them. Nobody takes a verb away.
-3. **The sky turns only in stillness** (A13). Every set piece has breaths built in by rule: kindling at Lokum
-   is a 1.4 s kneel with input locked; the astrolabe stops her.
-4. **The hearth does not travel.** Lokum never rides during action; he is settled at a paw mark (his 3 m
-   standing flame) and every action space radiates from him and returns to him.
-5. **One set piece per chapter, 60–150 s**, ending **1–3 minutes before** the chapter's shiver (Chen's
-   intensity graph; Celeste's respite [S]). After it the iron thins and the sound bed drops.
-6. **One action peak per chapter** (normally the set piece's socket release, L 0.75; in P the vault) and
-   **one story peak** (the reunion's seam, L 0.9). Nothing else uses the top of the rumble.
-7. **The hush flag** on every ★ latch (A7.10).
+1. **The breath is the unit of action, and it is short** (1–4 s, a long one 8 s).
+2. **Fixture density is the volume knob.** Puzzle spaces with an open condition, interiors and the approach to
+   every shiver have no iron (the verbs still work and find nothing to answer).
+3. **The sky turns only in stillness** (A13).
+4. **The hearth does not travel.** Lokum never rides during action; every action space radiates from him.
+5. **Per chapter: one set piece of 60–150 s and two iron lanes of 20–40 s** between puzzles, each with its two
+   lines; none in the **3 minutes before** the chapter's shiver, none in a ★ puzzle's space (V21). Under the
+   one-town premise the evening passes are the hand's home: roughly half of play is evening.
+6. **One action peak per chapter** (L 0.75) and **one reserved peak in the game** (L 0.9, F). Reunions have their
+   own authored shapes below the action peak.
+7. **Hush volumes** on every ★ anchor and reunion threshold (A7.11).
 8. **Rumble is silent most of the time:** no footstep texture, no continuous hum, nothing in cutscenes but
    authored beats.
-9. **Leading a calmed karaltı is a walk** (1.0 m/s): the fight ends in walking, never in a fanfare.
+9. **Leading a calmed karaltı is a walk:** the fight ends in walking, never in a fanfare.
 10. **The town answers behind her.** Rewards are seen after she has moved on, never in her face.
+11. **The morning after the funeral is quiet.** P before the pole is the body only.
 
 ---
 
 ## 8. What each chapter gains
 
-The chapter list is the signed one (`CHAPTERS_V2.md`). **The owner has not yet chosen between one town
-and the journey** (DIRECTOR_NOTES §7). So: P and F are Saatli either way and are designed in full; the
-**Street of Four Hours** is designed so that it can become a Saatli street (PREMISE_V3 §7); the journey
-chapters' set pieces are sketched, carry no new names, and each has a Saatli re-home. Nothing is built on
-the journey set pieces until the owner decides.
+The chapter list is the signed one (`CHAPTERS_V2.md`, whose action additions are written into it). **The owner has
+not yet chosen between one town and the journey.** P and F are Saatli either way and are designed in full; the
+Street of Four Hours is designed to become a Saatli street; journey set pieces are sketches, carry no new names, and
+each has a Saatli re-home. **The vertical slice of the action layer is P's "Son Tur" plus the Street at night**; I
+is not in it until the owner decides.
 
-### 8.1 P — Saatli, 05:17 · morning side, no karaltı · **vertical slice**
+### 8.1 P — Saatli, 05:17 · morning side, no karaltı · vertical slice
 
-**What the hand learns:** jump (minute 0–1, the bus-stop wall, garden steps, a handcart); the pole at
-minute 1.5, hoodless: plant on a bollard (first bounce), a dry *tock* on a cold lamp, **the first vault** over
-the gap where the lane's steps have fallen in (minute 2); newel caps on the stair (a short iron staircase,
-minute 2–3). P2 unchanged (§4.2). P3: **the hood** (his last repair, finished by her). The chalk arrows on
-Saatli's walls (her own shortcut as a girl, never washed off) mark the line of her first breaths: his round
-in rubbed iron, hers in chalk.
+**The hand:** P1–P2 the body only (the bus-stop wall, the garden steps, a handcart). P3: the pole, hoodless, on his
+bench; she threads the wick and fits the hood (3 s, her hands, a close shot). P4 unchanged. Then Son Tur. The chalk
+arrows on Saatli's walls, her shortcut as a girl, are **fresh**: he went on redrawing them after every rain. Never
+explained; placed for those who look.
 
-**Set piece — "Son Tur" / The Last Round** (≈ 90 s, after P4, from the tower down to the gate and the bus).
-- The stepped lane from the tower to the gate keeps **his own round**: six old oil bracket lamps that the
-  town replaced with electric lamps decades ago and that Sabri Usta went on lighting every evening anyway,
-  by habit, on his way home (a private ritual, like the lantern; §11.8 untouched: the street lamps are
-  electric, these six are his). Cold since he died.
-- She can go down the plain stairs (the lower line). Or she takes his evening down with her: cap, sweep his
-  lantern (18:47), and light his round as she goes. Each lamp opens a small honey pool. **Saatli's routine
-  fixture is the shutter:** at 18:47 the neighbours are up, their shutters swing open, and with them the
-  stay-hooks that make a high line along the house fronts (the upper line).
-- At each lit window someone is at their evening at five in the morning: tea, geraniums, a radio, a man in
-  his vest with a paper. Nobody sees her. They are at his hour.
-- **The action peak is the vault** over the fallen steps at the lane's last turn (≈ 3.8 m, a perfect vault
-  clears it with room; the plain stairs beside it are the lower line). P has no lens and no launch: a
-  release throws her only if the ambient hour flips a launch prop, and nothing in P can carry another hour
-  against 05:17 except his evening.
-- **His rest stone** at the same turn has an iron ring (the first socket). Planting the honey pole there and
-  letting go moves only the light: the small honey pool shuts and the street stays as it was. It is a
-  rehearsal of his ring in F (A12.7), placed so that a player who finds it does not know yet what it is for.
-  The first release with a launch is felt in I.
-- At the gate the bus idles; its headlights are the only light at 05:17 that is not a flame. She folds the
-  pole. From the bus step: a staircase of honey windows under a lavender sky. The player made it; nothing
-  says so.
+**Set piece — "Son Tur" / The Last Round** (≈ 90 s, after P4, from the tower foot past the workshop door and down
+the stepped lane to the gate and the bus).
+- **0–20 s, iron lane:** at the tower foot a cold hanging bell (the old fire bell): the first sweep of the game rings
+  it (8 steps of hit-stop, the bell's rumble, pigeons lifting into a high path along the eaves); two shop signs
+  swing for 2 s when swept and become hitches. Cold iron, real contact.
+- **The copy:** at the workshop door she caps and sweeps his lantern: the capped pole takes 18:47 (*fwip*, weight then
+  click). The lantern takes from no one.
+- **His round:** the stepped lane keeps six old oil bracket lamps the town replaced with electric ones decades ago and
+  that Sabri Efendi went on lighting every evening on his way home. Cold since he died. Each one swept opens a small
+  honey pool (the paste is trivial here: the lamps are unlit). At 18:47 the shops' **awning arms** roll out where the
+  pools reach them: the routine fixture, an upper line above the shopfronts, together with the eave brackets and
+  gutter hooks. People inside the pools are at their evening at five in the morning (tea, a radio, a man with a paper);
+  no strike point is within 1.5 m of their windows. Nobody sees her.
+- **The first plant** on a bollard below the first lamp; the first breath of four links gets the first answer
+  (pigeons off the cornice).
+- **The action peak is the vault** over the fallen steps at the lane's last turn: a **3.0 m** gap that an ordinary
+  vault clears with room; a **perfect** vault carries on to the upper landing **3.6 m** out (a visible extra: his
+  bench on the landing, where he rested). The plain stairs beside it are the lower line.
+- **His rest stone** at the same turn has an iron ring (the first socket): planting the honey pole and letting go moves
+  only the light. A rehearsal of his ring in F, not explained.
+- At the gate the bus idles. She folds the pole. From the bus step: a staircase of honey windows under a lavender sky.
 - Pacing: shiver (P2's second tea glass) → reward (P4) → motion (Son Tur) → stillness (the bus pulls away).
 
-### 8.2 I — Kapadokya, arc 04:45–07:15 · **vertical slice** · journey frame
+### 8.2 I — Kapadokya, arc 04:45–07:15 · journey frame (sketch, not in the slice)
 
-**The hand:** the perfect plant and **copy with only one lamp burning**; the first **socket release with a
-launch**. **Routine fixtures:** dovecote landing boards (open from first light, ≥ 05:45) and the company
-baskets' burner frames (standing only before first light) — the chapter's idea, "the sky gives calm or
-light, never both", in the legs before it reaches the head at I3.
+**The hand:** the perfect plant; copy with only one lamp burning. **The ridge path between I2 and I3** (≈ 90 s) uses
+only what I2 has taught: a cave-door lamp lit from Lokum at the current sky, and the copy. Its routine fixture is on
+one sky state only (the dovecote landing boards are out because the sky is already past 05:45); the boards are
+**plant-only strike points, never standable**. No kept hour against a turned sky before I3; no socket on the ridge.
+The field (I3) keeps zero fixtures. *Saatli re-home:* the roofs above the baker's at first light.
 
-**Set piece — the ridge path between I2 and I3** (≈ 100 s). Gully 1 is crossed on the dovecote boards (dawn
-only), gully 2 on the baskets (before dawn only). Answer: kindle Lokum before dawn, light the cave-door lamp
-by the baskets with lavender, turn the sky to dawn: boards everywhere, baskets in the lavender pool. *The
-copy* (optional): cap in the air over gully 1, take the cave lamp's hour in passing, paste it on the second
-lamp on the way down. **The action peak:** a socket in an old poplar-balcony hole in the tuff, beside a
-pigeon-keeper's hoist board. Before first light the board rests on the ledge (standable); at first light the
-keeper hauls it up to the loft door. Under the dawn sky it is up. She plants the lavender pole: after its
-dwell and telegraph the board comes down beside her, held in its before-dawn place by her light. She shifts
-onto it (one stride) and **lets go**: the held lavender shuts, the board swings up into its dawn state and
-throws her across gully 2 (apex 2.4 m). 12 steps of freeze, L 0.75, silence. Ends at the field's edge, 1–3 minutes before I3; the field itself has no iron (§4.3).
-*Risk:* islands of one hour echo I3's shiver image; the set piece's islands are lamp-sized, the shiver's is
-the valley [? previz]. *Saatli re-home:* the roofs above the baker's at first light, pigeon lofts and the
-baker's boards.
+### 8.3 IV — Nil, noon · journey frame (sketch)
 
-### 8.3 IV — Nil, noon · journey frame
+**The hand:** the long line (the step link on flat ground). **Set piece at the ferry and the relay (IV1, IV3)**: jetty
+bollards and sluice posts as iron. The shaduf of IV2 stays a working tool and is never a strike point; the farmer's
+channel posts may be plant iron outside IV2's space. *Saatli re-home:* the market at noon, awning frames.
 
-**The hand:** the **long line**: the step link (A7.4) carries breaths along the flat temple forecourt and
-the reed-boat jetty. **Set piece:** the irrigation channel's sluice posts and shaduf beams as iron (the
-shaduf's counterweight beam is a launch prop beside a socket at the farmer's field, flipped by a Dawn pole
-held against the noon). No karaltı (noon is open in the premise). *Saatli re-home:* the market at noon,
-awning frames and the well-sweep.
+### 8.4 IX — the Street of Four Hours, by night · vertical slice, the stand-alone room
 
-### 8.4 IX — the Street of Four Hours, by night · **vertical slice, the stand-alone room**
+**The room.** The four houses (x 70, 76, 82, 88) on the night pass, **before** the street's day is solved (the room
+starts in an authored state; in the full game it is the trace of the player's own morning pass). Sky 20:00 (blue
+band). Kit per house: kerb bollard, lamp post (bar 1.4 plant-only, port 2.2, crown 2.6 plant-only), sign bracket 2.1
+plant-only, an awning arm on the two ground-floor shops (the routine fixture), eave brackets above the windows. Lamps
+70 and 76 burn **Dawn** (her own morning traces: she took the seamstress for a morning person); 82 is unlit; **88 has
+no lamp** (the puppeteer keeps the sky's hour). One **socket** in the arcade opposite 80, on the clockmaker karaltı's
+loop. Lokum settled under the arcade at x 63 with Dawn, and he has the Noon lens. Her pole starts lit with the sky's
+blue (evening side).
 
-The four houses (x 70, 76, 82, 88) on the night pass: sky 20:00 (blue band); the day's puzzle solved. Each
-house's kit carries its iron: kerb bollard, lamp post (bar 1.4, port 2.2, crown 2.6), sign bracket 2.1, a
-small cold **threshold lamp** by each door (reach 1.5 m), stay-hooks while the shutters are open, and one
-**socket** (the iron ring in the arcade opposite 82) beside a folding stall board (a launch prop that stands
-up at the day band). Lokum is settled under the arcade at x 63, kindled with **Dawn** (rose). Lamp 70 still
-burns Dawn from the day (the baker kneads in a rose pool with frost on his sill). Lamp 76 burns Noon, but the
-**seamstress's karaltı** wraps it. Beyond 82 a second karaltı, the **clockmaker's**, drifts. Both use the
-base behaviour; the slice's one signature behaviour (A11.8) is chosen after the feel lab's phase D and added
-to the room then. Names are left to the households round.
+The **seamstress's karaltı** (morning hour: day band) stands wrapped round lamp 76 (it burns a morning-side hour).
+Its want: the unfinished dress on the form in her window. The **clockmaker's karaltı** (morning hour: dawn band; he
+wound his clocks at first light) walks its loop from his door at 82 toward its want at the street's end (placeholder
+until the households round names it) and back. Both are the base behaviour; each household's own behaviour (A11.10)
+is added after lab phase D.
 
-**Sixty seconds** (the revised beat sheet; the seam beats are built only after R12 signs, and until then the
-socket does their work):
-- **0:00** The arcade; the blue hour's city sound with the baker's rose island breathing frost 7 m away. She
-  looks at the wrapped lamp; so does the player.
-- **0:03** X at Lokum: the slow dip, not a strike. Rose on the collar. Rose is wrong for the seamstress (her
-  sign shows a high sun: the day band).
-- **0:07** The only white-gold in the street is inside the karaltı's grip. Lokum has the Noon lens too.
-- **0:09** She raises the astrolabe (she stops; the survey frame shows the four signs and the stay-hooks;
-  detent ticks under the thumb), chooses Noon, kneels (1.4 s). Lokum's glass goes white-gold; a pigeon under
-  the arcade struts out as if it were midday. Pole to Lokum: *fwip*.
-- **0:16** She runs. Bollard at x 73.5: **jump, down + X**, an iron *tonk*, 6 steps, she rises 1 m (link 1;
-  her breath stops). At the top: **X** across the karaltı's shoulder: 8 steps, a muffled thump in the palms,
-  night lifting like dust off a carpet, and for 0.6 s **a woman's face, turned toward her own window**
-  (link 2). It recoils, lets go of the lamp, and stands. (One strike: A11.3.)
-- **0:18** Falling past the lamp post: the ladder bar, down + X late: **perfect**, 9 steps, she rises 1.26 m
-  (link 3). The Noon pool opens from the released lamp over 0.8 s; the light the karaltı cannot bear moves it
-  to the pool's edge, where it stays, looking in (**calmed**, A11.4a: L swell 0.25, then nothing). Shutters
-  swing out with their stay-hooks; sheets unroll in the blue night; a cat rolls belly-up; at the window,
-  half a second later, the seamstress, sewing, lit like noon.
-- **0:20** Still in the breath: a stay-hook is now there; she plants on it (link 4) and is above the street.
-  She lands on the far kerb and jumps again within 0.2 s (a step) — but the second karaltı has seen her fire.
-- **0:24** The clockmaker's karaltı comes down the street toward her lit pole. Her pole carries Noon,
-  morning side: it is not drawn to *her*; it is drawn to the open evening sky-lamp at 88. She caps anyway
-  (LB: *tink*), plants on bollard 76, sweeps lamp 76 with the capped pole: **copy** (weight, then the click).
-- **0:27** Bounce on 76's bar, sweep cold lamp 82: **paste**, Noon. The clockmaker's house wakes into day
-  (his window empty: he keeps the evening; the wrong hour is harmless and true). Two noons now fence the
-  street; the karaltı wavers at the edge between them and cannot come forward. She lands; a long exhale; the
-  hush lifts; two hours are audible on one street.
-- **0:34** Walking. To hold the clockmaker's karaltı where it is, she needs morning light at its edge that
-  she controls. The socket opposite 82: she stops, plants the Noon pole, holds. The karaltı turns, reaches
-  the pool's edge exactly as the hood finishes opening: **perfect hold**, one click. It presses: a low rising
-  pressure in the palms. She holds. *(Seam version, after R12: she takes blue from 88 and lights the
-  threshold lamp by the seamstress's door, and the line where blue meets white-gold holds the first karaltı
-  at its own threshold.)*
-- **0:44** **The action peak.** Beside the ring is a stall board, folded up against the wall at night and
-  let down as a counter by day; it stands outside lamp 82's pool, so under the blue sky it is folded. Her held
-  Noon has let it down beside her. She shifts onto it, still holding. She lets go: the pool shuts in 12
-  steps, the board folds up into its evening place and throws her up and over the street to the clockmaker's
-  balcony rail (12 steps of freeze, L 0.75, 36 steps of silence), out of the karaltı's reach and above its
-  own window.
-- **0:52** From the rail, above the clockmaker's own window, she looks down: his karaltı is still held at
-  the edge of the two noons, its head turned up toward the window where his morning half is not (he keeps
-  the evening). She drops to the kerb, lands, breathes out.
-- **0:60** Stillness. One karaltı calm at its window, one held at the edge of two noons, two houses awake at
-  the wrong hours, the baker in his rose frost, the real evening at 88. The sky is still 20:00. The reunion is
-  minutes away and asks for the sky to be turned to the turning of the day: the next thing the player does,
-  standing still, with the astrolabe. The reunion carries the chapter's reserved L 0.9.
+**About sixty seconds:**
+- **0:00** The arcade. Her pole burns blue. The clockmaker's karaltı, passing, turns toward her evening fire at 2.5 m,
+  leans (its edge brightens), reaches: she skips back. The hour on the pole is the danger, from the first second.
+- **0:04** Back to Lokum. She raises the astrolabe (she stops; the survey frame shows the four signs), chooses Noon,
+  kneels (1.4 s): Lokum white-gold. X at Lokum: the dip; the fresh Lokum gives, the pole takes Noon. Morning side:
+  nothing reaches for it now.
+- **0:10** She runs. Bollard at x 73.5: jump, down + X late: perfect, she rises to 1.95 m (link 1, the ribbon starts,
+  her breath stops). Near the top, X over the seamstress's karaltı: **the lift**, the night drawn off like a cloth,
+  and for 0.6 s a woman's face turned to her own window (link 2). It lets go of lamp 76 and stands, unveiled.
+- **0:12** Falling past lamp 76, X at its port: the Noon pole (kindled at the dip) is younger than the lamp's Dawn, so
+  it **gives** (link 3). The pool opens over 0.8 s and reaches the karaltı: a right-band pool, so it is **calmed**
+  (A11.7: its own authored swell, no freeze). Half a second later, at the window, the seamstress's morning half sews in
+  noon light; the tailor's awning arm rolls out.
+- **0:14** Still in the breath: she plants on the new awning arm (link 4): the place answers (pigeons off the arcade).
+  She lands on the far kerb and jumps again within 0.2 s (a step).
+- **0:17** The clockmaker's karaltı comes down its loop. Noon is wrong for it (it would pass through as smoke). She
+  needs Dawn: **cap** (LB, *tink*), bounce on bollard 70, X at lamp 70: **copy** (weight, then the click). Dawn on the
+  pole, kindled this step.
+- **0:21** Bounce on 70's bar; X over the clockmaker's karaltı as it walks: the lift; his face toward his window. It
+  stops, unveiled, 1.4 m from the arcade ring.
+- **0:23** She lands, slides in to the ring; the frost line of the pool-to-be lies on the cobbles; she sets it under
+  the karaltı's feet and plants. The Dawn pool grows and its edge reaches the figure as it completes: **perfect hold**,
+  one click. Calmed. She holds; it stands at the edge looking up at his dark window.
+- **0:30** She lets go: the Dawn pool shuts, the street catches up, the chapter's action peak (L 0.75), then nothing.
+  A long exhale; the hush lifts; Noon and Dawn audible on one blue street.
+- **0:35** Walking. Two calmed karaltılar follow at her pace, heads turned to their windows. The reunion is next, and
+  asks for the sky turned to the turning of the day: standing still, with the astrolabe.
 
-The level must keep one property true at every moment: **two or three good next moves** (designer's lint,
-playtested). *Saatli re-home:* four Saatli households, Saatli's iron and polish, shutters as the routine
-fixture.
+Two or three good next moves at every moment (designer's lint, playtested). Every scripted strike lies inside its arc
+(V26). *Saatli re-home:* four Saatli households, Saatli's iron and polish, awning arms.
 
-### 8.5 X — the snow temple, evening · journey frame
+### 8.5 X — the snow temple, evening · journey frame (sketch)
 
-**The hand:** **stillness as a skill**: holding a socket a long time. **Set piece:** the stone-lantern path
-in snow (sparse iron, bells), one socket at the hall's threshold: the monk's doors close at 21:00; a held
-blue pole keeps them open while the incense burns (an action form of X3's answer B; the puzzle is
-unchanged). Releasing at the right moment lets the doors close behind her as she slips in. The peak is the
-quietest in the game: a release whose launch is a door closing. *Saatli re-home:* the mosque courtyard or the
-hamam at evening.
+**The hand:** stillness as a skill: holding a socket a long time. **Set piece on the stone-lantern path** (sparse
+iron, bells), with one socket there. X3's hall doors are untouched and are never a socket's subject. *Saatli re-home:*
+the mosque courtyard at evening.
 
-### 8.6 XII — the lighthouse, midnight · journey frame
+### 8.6 XII — the lighthouse, midnight · journey frame (sketch)
 
-**The hand:** **the hook swing** (A5), fully taught: the storm rigging of the pier, the lamp gallery's rail
-eyes, the hoist beam. **Set piece:** the climb to the lamp in wind (gust zones are *not* added; the rigging
-swings by authored animation only), lighting the great lamp's wick door with a sweep. The peak: a socket on
-the gallery and the hoist beam as launch prop, released to swing her onto the lamp deck. *Saatli re-home:*
-the clock tower's own scaffold and bell frame, climbed at midnight.
+**The hand:** the hook swing (A5), only if the lab admits it. **Set piece:** the climb in the pier's storm rigging,
+ending at the gallery, **before** XII2. The great lamp's wick door is **not a sweep target** (Lokum or a taper only):
+Lokum's hoist role stays. *Saatli re-home:* the clock tower's scaffold at midnight.
 
-### 8.7 F — Saatli, the whole day · after the lantern, the morning
+### 8.7 F — Saatli, the whole day
 
-**The hand:** letting go. **Set piece — "Beş Fener" in motion:** F1's five lamps hung and lit across the
-town (each corner its own tool as signed); between corners, the town's whole iron is open to her, every
-route she has learned, his polish everywhere, except on the five wedding brackets, the only bare iron in
-Saatli. Lale's own karaltı (PREMISE_V3 §6) is for the story round to place; the verbs need nothing new.
-- **The last breath under his pool.** The last line of F1 ends under grandfather's 18:47 pool. Normally the
-  exhale brings in the hour voices of everything she lit; here the chord **does not resolve**: the voices stop
-  as if broken, though she did not fall (from entry C). Nothing says why: this one hour was never part of the
-  day.
-- **The lantern (M16).** She presses X: **nothing strikes**, no rumble, no freeze — the first press of that
-  button in the whole game that answers nothing. She leans the pole against the wall. While the button is
-  held she cups her hands round the glass and **breathes in**, one long in-breath in a town gone quiet; the
-  camera does not move. **Letting go is the breath out, and it blows the lantern out.** (Under 1.2 s, the
-  flame leans and stands back up.) The thumb that learned all game that holding keeps the fire is asked to let
-  go.
-- **His ring by the door** (A12.7): planting and lifting there moves nothing but the light.
-- **The clock.** At the first sunrise she winds the clock and sets it by the sun. The clock strikes the whole
-  sixteen-note chime for the first time; the pad ticks once a second with the tower (§6.1). *"Bu sabah ben
-  kurdum."*
+**The hand:** letting go. **F1 stays a standing puzzle** with its five tools enforced by data (`CHAPTERS_V2.md` F1).
+**The run between corners comes after `lamps_ok`**, as the walk to the lantern: the town's whole iron open, his polish
+everywhere, except on the five wedding brackets, the only bare iron in Saatli.
+- **The last breath under his pool.** Its exhale's chord **does not resolve**: the voices stop as if broken, though
+  she did not fall. Nothing says why.
+- **The lantern (M13).** She leans the pole against the wall first, in plain view. She presses X: the first press of
+  that button whose answer is her hands, not the pole. While held she cups her hands round the glass and breathes in;
+  the camera does not move; nothing rumbles. **Letting go after at least 1.2 s is the breath out, and it blows the
+  lantern out.** (Sooner: the flame leans and stands back up.)
+- **His ring by the door** (A12.7): planting and lifting moves nothing but the light.
+- **The clock.** She winds it and sets it by the sun. The whole chime sounds for the first time (the reserved L 0.9);
+  then the pad ticks once a second with the tower. *"Bu sabah ben kurdum."*
 
 ---
 
 ## 9. The animation list
 
-Skinned clips on the generated Lale rig with spring chains (coat tails, scarf, braid, satchel, the pole's
-hood and flame) driven by the core. "Additive" means a layer over another clip. **Tier 0** = blocked
-mannequin clips for the feel lab (§11); **Tier 1** = the vertical slice; **Tier 2** = later.
+Motion is authored by us as key poses (DIRECTOR_NOTES §8) and in-betweened by the core; **everything that can be
+procedural is procedural**. Tier 0 = blocked mannequin clips for the lab; Tier 1 = the slice; Tier 2 = later.
 
-### 9.1 Lale
+### 9.1 Lale — Tier 1 keyed (16)
+idle · walk · run (pole carried) · turn skid · **air pose set** (rise / apex / fall: one 3-pose blend driven by vy,
+replacing take-off, rise, apex and fall) · land (light and hard by the existing pelvis drop) · mantle · sweep (one
+clip) · plant extend · spring off iron · vault run-plant · vault pivot-release · socket plant-in · socket hold (lift =
+plant-in reversed) · check-swing gather · hood repair (P3, close).
 
-| Group | Clips | Tier 1 | Tier 2 |
-|---|---|---|---|
-| Ground | idle; walk; run (pole carried); turn skid; run stop | 5 | idle fidget (1) |
-| Air | take-off running (one lead); take-off standing; rise; apex; fall; land light; land hard; stumble-recover; mantle | 9 | take-off other lead; **roll** (2) |
-| Pole | sweep ground (upper-body layer); sweep air up; sweep air down (an aim pair); plant extend; spring off iron; hitch; hood flick (additive); standing dip (Lokum and lamps; shared with the taper); snuff a lamp with the cap | 9 | — |
-| Vault | run-plant; pivot-and-release | 2 | — |
-| Socket | plant in; hold loop (with a flinch additive as a karaltı presses); lift | 3 | flinch as its own additive (1) |
-| Hook | — | 0 | catch; swing (forward and back poses of one blend); release (4) |
-| The living, opposition | check-swing (gather the pole); bump-and-*pardon*; stagger back (fire taken) | 3 | — |
-| Breath | inhale-hold (additive chest and shoulders); exhale (additive, three lengths by rate) | 2 | — |
-| Story | hood repair at his bench (P3, close) | 1 | F: hands cupped round the lantern, breathing in (1); narrow footing pair: land on a bar, balance (2) |
-| **Total** | | **34** | **12** (46 in all) |
+### 9.2 Lale — procedural in the core
+- the pole **slides along its own axis in the hand socket** so the tip meets the strike point exactly on the contact
+  step (no arm IK);
+- an **additive aim rotation** on clavicle and spine for the sweep (one clip covers every height and the air arc);
+- the hood flick as a rotation of the pole's own joint; put out = the existing `reach_up_lamp` plus the hood held down;
+- inhale-hold and exhale through `st_anim`'s breathing parameter;
+- people: stop plus a look-at (no *pardon* clip); stepping back when her fire is closed over: a root offset over the
+  hard-landing pose;
+- the ember ribbon is particles.
+Tier 2: roll; F's cupped hands at the lantern; the hook set (catch, swing poses, release).
 
-Honest note: the build judge asked for about 24 Lale clips in the slice. The grafts the feel and soul
-judges required (vault, socket, check-swing, *pardon*, hood repair) add about ten. If the slice must be cut,
-cut in this order: stumble-recover (use land hard), standing take-off (use running), the snuff clip (reuse
-the dip), the aim pair's second clip.
+**One clip contract.** The merged action + puzzle clip list replaces `st_player.h` `player_clip_names` (core team; see
+`CORE_DELTA.md` §10.8): rail-era clips (`hop`, `stairs_up/down`, `ladder`, `turn` on the spot) are retired before
+anything is keyed.
 
-### 9.2 Lokum
+### 9.3 Lokum
+New: **withdraw-and-peek** when a karaltı passes within 2 m (1 clip, Tier 1). Head tracking of Lale on iron is
+procedural. Never struck, thrown or carried in action.
 
-New: **withdraw-and-peek** (a karaltı passes within 2 m: head in, then out to look; 1 clip, Tier 1). Head
-tracking of Lale on iron is procedural. Everything else exists (M2: settle-bloom, rise-lower, flame sneeze,
-crane). His lantern swing and flame lean are spring chains. He is never struck, thrown, carried in action, or
-used as a weapon.
+### 9.4 Karaltı (one shared rig; silhouettes per person)
+Root motion plus held poses: walk, wrapped, lean (the reach), press at a pool's edge, calmed stand, follow-walk. The
+lift is a **material effect** (the night drawn off upward, the pale face plane shown 0.6 s), not a clip. Each
+household's behaviour: one pose each, Tier 2.
 
-### 9.3 Karaltı (one shared rig; silhouettes vary per person)
-
-Drift; wrap loop; unveiled (night lifting, face turned to the window: 2 variants); recoil; calmed stand
-(looking in); follow-walk; press at a pool's edge = **8** (Tier 1). Signature behaviours: one clip each
-(thread-laying, lamp-swallowing, trail-walking, cowering from the dark) = 4, Tier 2, per household designed.
-
-### 9.4 Townsfolk
-
-Step aside (shared, 1). Shutter, stall-board, hatch and hoist states belong to the chapter kits.
-
-### 9.5 Animation rules
-
-- Input beats animation: take-off within 1 step; bridge frames in the run cycle.
-- No squash and stretch on Lale's body; the coat does it.
-- The karaltı strike must read as **care**: the gesture beats dust from a hung carpet (a flat, sweeping
-  stroke, never a downward blow to a head), the face is turned toward its own window, never toward Lale.
-- The plant is a **vault off iron**, never riding a pogo stick; no tucked-knee bounce.
-- Her first sweep is too practised for someone who never did it: she walked his round with him as a girl.
+### 9.5 Rules
+Input beats animation. No squash and stretch on Lale; the coat does it. The lift reads as **care**: the hook end
+passes over the head, never a stroke toward a body. The plant is a **vault off iron**, never a pogo; no tucked knees.
+Her first sweep is practised: she walked his round with him as a girl.
 
 ---
 
-## 10. What the core must add, and what the Unreal side must add
+## 10. What the core and the shell must add
 
 ### 10.1 The core (portable C++, TECH_SPEC §4.1, natively tested; rule numbers in tests)
+1. **`st_body`** — the player body: kinematic controller in one play plane, §2.3 in data, integer timers, collision
+   (segments, one-way ledges, voids, no-vault, safe ground), the apex table (A3.4), landing classes, roll, mantle,
+   void cut, A1.4–1.8.
+2. **Collision and strike data**, authored in the Blender layout scene as named curves and empties and exported by
+   `pipeline/cozykit` into chapter JSON; strike points per asset in the catalogue (A9.1); sockets in chapter data.
+3. **`st_strike`** — sweep (ground and air arcs), plant (seek, latch, resolve, grade), vault, socket plant, cap and
+   put-out; target choice (A2.2–2.3); routine-state filter and settled-source rule (A9.5–9.7); the check-swing
+   (A10.3); meetings through the existing R2 code on the contact step.
+4. **`st_breath`** — links, the visited set, the step link, run-cap growth, ribbon length, answer index, note index,
+   exhale class, hush volumes.
+5. **`st_feedback`** — hit-stop scheduler (A8), camera kicks and trauma, rumble envelopes, classes and the mixer
+   producing **two motor levels per frame**, contact sounds as `AudioCmd` on the contact step, glints and keyboard
+   substitutes.
+6. **`st_karalti`** — loop and want, morning-pool walls (R6.5a), wrap, reach and closing, lift, settle (A11.7),
+   follow; per-person parameters; the seam evaluator behind a flag until R12 signs.
+7. **Sockets** in the hour field (the held pool as a hand-flame source).
+8. **Validator** V19–V27 (`CORE_DELTA.md` §5) with a **route bot** for movement proofs.
+9. **`st_sim`** — feel traces (`--trace feel`) byte-equal across runs; puzzle `.sol` scripts use `goto <stand point>`;
+   route scripts are separate.
+10. **FrameView:** `RumbleView {low, high}` every frame; `BreathView` (links, note, ribbon, hush); strike debug shapes;
+    Lale's pose request through the skinned-character path.
+11. **`feel.json`**: every tunable of §2 and §6, hot-reloadable (F5); the single source.
 
-1. **`st_body` — the player body** (replaces the rail for Lale; companions and people may stay on rails or
-   lanes): kinematic controller in the play plane, every §2.3 number in data, integer step timers, authored
-   2D collision (segments, one-way ledges, narrow footings, lanes joined at doors and stairs, void volumes,
-   no-vault volumes, safe ground), safe-foothold recording, the void cut, momentum storage. Tests: jump apex
-   and length per number, coyote, buffer, corner correction, mantle, landing classes, void cut, D5
-   determinism.
-2. **Collision data** per chapter: `collision: {segments, one_way, footings, lanes, voids, no_vault, safe}`
-   in scene metres; strike points per **asset** in the catalogue (`strike: [...]`, A9.1); hook points,
-   sockets and launch props (state collision sets, authored launch vector) in chapter data.
-3. **`st_strike` — the strike resolver:** sweep sector test, plant capsule test, vault, hook catch, socket
-   plant; target choice (A2.2–2.3); the routine-state filter (A9.3); "laid, not worn" (A9.7); dwell and
-   telegraph (A9.8); flame meetings through the existing R2 code on the contact step (M4); the check-swing
-   (A10.3).
-4. **`st_breath` — the breath tracker:** links, the visited set, the step link, per-link growth, chime note
-   index, exhale class, hush flag.
-5. **`st_feedback` — feedback:** the hit-stop scheduler with its rules (A8); camera kicks and trauma
-   (deterministic noise) into `CameraView`; rumble envelopes, classes and the mixer (§6.1) producing **two
-   motor levels per frame**; contact sounds as `AudioCmd` on the contact step; keyboard substitutes as
-   audio and emissive cues.
-6. **`st_karalti` — the agent:** steering in the plane, wrap, unveil, settle (A11.4), wrong-hour growth,
-   closing on fire, follow, edge-standing, signature parameters; and the **seam evaluator** (R12, behind a
-   flag until signed: an overlap test on existing pool data).
-7. **Sockets and launch props** in the hour field and props: the held pool as a hand-flame source (M6), the
-   pending-collision rule (A12.5), launch transfer.
-8. **Validator:** V18–V22 (§4.6 M21). V18's free-arc search is the unmeasured cost [?]: start with the
-   jump, plant and vault arcs as fixed parabolas between authored standables only.
-9. **`st_sim`:** feel traces (`--trace feel`: every input, contact, grade, link, hit-stop and motor level per
-   step) byte-equal across runs; `.sol` scripts for set pieces that play them with ordinary grades only.
-10. **FrameView additions** (`st_frame.h`): `RumbleView { float low; float high; }` set every frame (the
-    existing one-shot `FeedbackEvent` list stays as information for the platform: hit-stop, camera shake,
-    one-shot rumbles); `BreathView` (links, note, hush) for the audio director; strike debug shapes in
-    `debug` (sweep arc, plant capsule, targets, polish) for the F1 overlay; Lale's pose request (clip ids,
-    weights, the upper-body layer, additives) through the existing skinned-character path.
-11. **Data:** a `feel.json` of every tunable in §2 and §6, hot-reloadable (F5).
+The action layer adds **no new hour logic** beyond M2–M7, M9, M11 and M13.
 
-**The action layer adds no new hour logic** beyond M2–M7 and M12–M15. R2 meetings, pools, routines, bands,
-the astrolabe, `FeedbackEvent` and the spring chains already exist.
-
-### 10.2 The Unreal shell (thin; verified API only; TECH_SPEC §9)
-
-1. **Input polling** for the new keys (J, F, N, LMB, LB, B, stick down) through the existing polling
-   controller; key names added to `ue_api_facts.json` honestly where new.
-2. **Rumble:** two `PlayDynamicForceFeedback` handles (low pair, high pair) updated each frame from
-   `RumbleView`, stopped on pause and focus loss — **behind a `requires` check with a no-rumble fallback until
-   the signature is confirmed on the owner's PC** (research_haptics §9).
-3. **Hit-stop presentation:** on `Hitstop` events hold particle time and the pitch of looping sounds if it
-   wants (the core has already frozen its own step).
-4. **Keyboard substitutes:** the sub-bass and flash are ordinary core audio commands and emissive scales on
-   dynamic instances (existing paths).
-5. **Debug overlay** page on F1 with the live tunables and the strike shapes; F5 reloads `feel.json`.
-6. **Options UI** is the core's draw list; the shell stores nothing.
-7. The shell **plays no rumble, shake or hit-stop of its own** and makes no decision about any of them.
+### 10.2 The Unreal shell (thin; verified API only)
+1. Input polling for J, K, N, LMB, RMB, LB, B and stick down, bound by physical key if verified; key names added to
+   `ue_api_facts.json` honestly.
+2. **Rumble:** two motor levels per frame from `RumbleView`, through the force-feedback call that **lab phase 0
+   verifies against the real 5.8.4 headers** (candidates: `APlayerController::PlayDynamicForceFeedback` with a
+   handle, or `IInputInterface::SetForceFeedbackChannelValues` [?]); stopped on pause and focus loss. Nothing in
+   phase B is built until the owner says "I feel both motors".
+3. Hit-stop presentation: hold particle time if wanted (the core has frozen its own step).
+4. Keyboard substitutes are ordinary core audio commands and emissive scales.
+5. Debug overlay on F1 with live tunables and strike shapes; F5 reloads `feel.json`.
+6. Options and rebinding are the core's draw list; the shell stores nothing.
+7. The shell plays no rumble, shake or hit-stop of its own and decides none of them.
 
 ---
 
-## 11. THE FEEL LAB
+## 11. The feel lab (summary; brief: `docs/handoff/briefs/feel_lab.md`)
 
-The smallest playable test of the feel that can be added to the existing white test rig ("Saat Bahçesi",
-`docs/handoff/briefs/demo1_hour_garden.md`) so that the owner can hold it in their hands. It is a **test rig**
-in the chalk-white maquette look (the only colour is light), never called a demo of the game.
+A strip beside the white test rig ("Saat Bahçesi"), in the chalk-white maquette look, **never called a demo of the
+game**. **Its code is the game's code**: `st_body`, `st_strike`, `st_breath`, `st_feedback` and later `st_karalti` are
+written directly in `Sunturn/Source/Sunturn/Core/` with tests in `native/tests/`; the demo only builds the strip and
+calls them. Phases, each gated in two tiers (**the owner plus replay measures, binding**; outside testers optional and
+able only to raise a concern):
 
-### 11.1 Where and how
-
-- **Code:** a new module beside the garden, `Sunturn/Source/Sunturn/Shell/Demo/feel/` (namespace `stdemo`,
-  same hard rules as the garden: portable C++17/20, no Unreal includes, fixed 1/120 s steps, no per-step
-  allocation), tests in `native/demo/feel/`. It is written **as the core's future modules** (`st_body`,
-  `st_strike`, `st_breath`, `st_feedback`, a karaltı stand-in) with the rule numbers of this document, so its
-  tests and numbers carry over even if the code is rewritten by the core team.
-- **Data:** `Sunturn/Content/Sunturn/Data/probe_feel.json` (the strip and every tunable of §2 and §6), loaded
-  with `-SunturnProbeFile=probe_feel`; F5 reloads it on the PC without a rebuild. A `Hisset.bat` beside
-  `Oyna.bat`.
-- **The strip:** east of the garden's cottages, x 30 to 90, the same chalk white with brass for every strike
-  point and a brighter bare-metal patch for each polished spot:
-  - **zone 1, body (x 30–45):** a 0.6 m wall, garden steps, a 1.2 m ledge (mantle), a 2.4 m gap with a
-    lower path under it, a 4 m drop onto a floor, a 1.6 m drop for the roll, a void (a dark channel) with a
-    safe foothold before it;
-  - **zone 2, iron (x 45–70):** six lamp posts (bar 1.4, port 2.2, crown 2.6, sign bracket 2.1), four
-    bollards (0.6), two wall-bracket lamps, one bell, two houses whose shutters and stay-hooks follow their
-    local hour, a 3.5 m vault gap with a lower path, one socket beside one launch prop (a folding board,
-    apex 2.4 m), two hook brackets (phase E only);
-  - **zone 3, evening (x 70–90):** two houses with door lamps, sun/moon signs and threshold lamps; Lokum
-    settled with Dawn and Noon; the sky at 20:00; **one person-shaped karaltı stand-in** (a dark figure built
-    from the engine's basic shapes at a person's height and proportions, with a pale face plane that turns
-    toward its window when unveiled — never a column, so that the tone test is honest) wrapping one lamp; a
-    second for the third-encounter test.
-- **The mannequin:** the garden's stand-in with **about 10 blocked clips** (idle, run, take-off, rise/fall,
-  land, sweep layer, plant, spring, vault pivot, socket hold) and a single spring-chain coat tail so that
-  weight can be judged. Its look is not judged.
-- **Records:** every session writes its input stream; a native replay (`native/demo/feel/replay`) reproduces
-  the run byte for byte and prints the measures of §11.3.
-
-### 11.2 The order of building, and the gate after each phase
-
-Nothing in a later phase is built until the earlier gate passes in the owner's hands (or the director
-decides).
-
-| Phase | Build | **Gate: what must feel right before anything else is built** |
+| Phase | Build | Binding gate |
 |---|---|---|
-| **A · The body** | `st_body` subset: run, jump, forgiveness, mantle, landings, roll, void cut; the camera framing; live tunables; the overlay | with no instructions, a tester jumps and lands within 10 s and says the jump is "hers" (not floaty, not stiff); 0.11 s acceleration vs 0.14 s and 2.5 m vs 2.25 m jump compared blind; nobody falls into the 2.4 m gap more than twice without understanding why |
-| **B · Strike and plant** | sweep, plant, polished spots, lamps with the garden's R2 subset, hit-stop with its rules, rumble mixer and two handles (pad), sub-bass and flash (keyboard) | a tester strikes a lamp within 30 s and bounces within 60 s, unprompted; strike and plant are never confused (≤ 1 confusion in 10 minutes); the flame-never-freezes hit-stop reads as "weight", not as a stutter; the rumble API works on the owner's pad and the 30 ms / 60 ms floors are felt |
-| **C · The breath and the hour** | breath tracker (links, step link, growth, chime, exhale, hush), cap on LB/F, copy and paste, the vault, the socket and launch prop | **at least 3 of 5 testers copy and paste in one breath without being told** (after 20 minutes); accidental overwrites: fewer than 1 in 10 minutes, and every tester who overwrote can say why; the vault is found without being told; the socket release makes testers grin (asked, not scored) |
-| **D · The karaltı** | the person-shaped stand-in: unveil, settle by its own lamp, held at a socket's edge, wrong-hour cold answer, closing on fire; variant B (three strikes) behind a switch; muffled hit-stop variant | **hard gate: no tester describes the karaltı strike as violence** ("hitting", "beating", "killing", "enemy") in a free description; the fight is still interesting at the **third** encounter (asked: would you want a fourth?); one strike + rule vs three strikes compared |
-| **E · The hook** (optional toggle) | A5 on two brackets | runs only after D; settles §12 Q4 |
-
-### 11.3 Measures recorded (from the replays)
-
-Time to first jump, first strike, first plant, first vault, first copy-paste; perfect-grade rate per 10
-minutes (pad vs keyboard, target within 15 %); breath-length distribution; caps used; accidental overwrites;
-strike/plant confusions; karaltı encounters to calm; time spent standing still (the quiet must survive:
-in zone 3, at least a third of the time); keyboard vs pad descriptions.
-
-### 11.4 Protocol
-
-Five testers who have never seen the game, plus the owner; the owner's pad (a plain dual-motor Xbox-layout
-pad) and keyboard; 20 minutes each, no instructions except "this is a test of how it feels"; then three
-questions: describe what you did to the dark figure; what was the best moment; what felt wrong. Nothing on
-screen explains anything.
-
-### 11.5 What it does not decide
-
-The look; story beats; the seam rule; the chapter set pieces. It decides **numbers, the button map, the
-karaltı strike's tone and model, and whether the hook is needed.**
+| **0 · Rumble** | verify the force-feedback call on the owner's PC; a rumble test page (each motor 0.1–0.9; pulses 33/45/67/90 ms) | the owner: "I feel both motors" and names the shortest pulse they feel |
+| **A · The body** | run, jump, forgiveness, mantle, landings, roll, void cut; framing at the real 21 m camera; F5 tunables | the owner jumps and lands within 10 s unprompted, calls the jump "hers" (not floaty, not stiff), picks 0.11/0.14 s and 2.25/2.5/2.8 m blind; replay: no more than two falls into the 2.4 m gap |
+| **B · Strike and plant** | ground and air sweeps, plant latch/resolve, polished spots and glints, lamps with the R2 subset, hit-stop, rumble mixer, keyboard substitutes | the owner strikes within 30 s and bounces within 60 s; replay: ≤ 1 strike/plant confusion per 10 minutes, perfect rate pad vs keyboard within 15 %; the owner can name the next strikable thing at the real camera |
+| **C · The breath and the hour** | breath, ribbon, answers, cap/copy/paste, vault, socket hold | the owner finds copy and paste without the rules card within 20 minutes; replay: < 1 overwrite (lamp or pole) per 10 minutes; the vault found unprompted |
+| **D · The karaltı** | the person-shaped stand-in: loop, wall, wrap, reach and closing, lift, settle, follow; the three-lift variant behind a switch | the owner describes what they did to the figure in their own words first; none of *vurmak, dövmek, dayak, düşman, canavar, öldürmek* (or hitting, beating, killing, enemy); "did the third figure tell you something the first two didn't?"; a capture to 2–3 people the owner chooses, if possible |
+| **E · The hook** (optional) | A5 on two brackets | only if C/D show the verbs going stale |
 
 ---
 
-## 12. Open questions and the test that settles each
+## 12. The cut list (applied)
 
-| # | Question | Default until settled | The test |
+Cut from v1: **launch props** (and every hour-dependent collision); **lanes**; the **stumble** landing; the **standing
+take-off**, **snuff**, ***pardon*** and second aim clips; **I from the slice**; **sweep-radius growth**; the **tower
+chime's fragments** in play; the **unveil's hit-stop** and the beaten-carpet gesture; **wrong-hour growth**; the
+**0.3 s lean**; **the stitched second touch as a way to calm**; **template behaviours** (*swallows flames*, *stitches
+the street shut*, *undoes what she did*, *chases the light* as reusable types) and **unnamed karaltılar**; **holding X
+to put out**; **standable bars, crowns, brackets and dovecote boards**; **swinging rumble**; **the continuous socket
+hum**; **Lale's 2- and 3-step freezes**. Deferred: the hook (phase E), the seam rule (R12), noon and midnight play.
+
+---
+
+## 13. The order of building
+
+| # | Step | Done when |
+|---|---|---|
+| 1 | **Lab phase 0** (PC round): the force-feedback call verified into the facts files and stubs; rumble test page | the owner feels both motors |
+| 2 | `st_body` native, with every number tested; the strip's collision; **lab phase A** | phase A gate |
+| 3 | `st_strike`, `st_feedback` (hit-stop, mixer, kicks, glints); **lab phase B** | phase B gate |
+| 4 | `st_breath`, cap/copy/paste, vault, sockets; **lab phase C** | phase C gate |
+| 5 | `st_karalti` with the person-shaped stand-in; **lab phase D** | phase D gate |
+| 6 | Core M3 (world simulation) rewritten for the free body: `st_body` in the step, RailGraph kept only for Lokum's generated path and people | `make -C native test` green |
+| 7 | Validator V19–V27, route bot, `goto` puzzle proofs, collision export from Blender, the reachability overlay on previz stills | D1–D5 green on P |
+| 8 | The slice: P with Son Tur, then the Street at night as a stand-alone room | PC captures; the owner plays |
+| 9 | Lab phase E (hook) only if needed; then the remaining chapters' set pieces and iron lanes | per chapter D1–D5 and route bots |
+
+---
+
+## 14. Open questions and the test that settles each
+
+| # | Question | Default | The test |
 |---|---|---|---|
-| Q1 | Is the karaltı fight interesting and non-violent with **one strike + the rule** (A11.4), or does it need three strikes? | one strike + rule | lab phase D, both variants, five testers; violence in any free description fails the variant |
-| Q2 | Does "the younger gives" read in the air, or does a lit pole that *takes* look like a bug? | the tells of M5 and A6.2 | lab phase C: copy-paste rate ≥ 3/5; overwrite explanations |
-| Q3 | Body numbers: 0.11 vs 0.14 s acceleration; 2.25 / 2.5 / 2.8 m jump; plant capsule 1.10 / ±0.45 | §2 | lab phase A–B, blind A/B |
-| Q4 | Do two verbs plus vault and socket go stale by hour two — is the hook needed in v1? | the hook is designed (A5) and scheduled after the slice's first pass | lab phase E plus a 40-minute session on the iron zone: if testers stop using plants voluntarily after 20 minutes, the hook enters v1 |
-| Q5 | Do 0.2 s dwell + 0.15 s telegraph make routine fixtures feel like lag? | 0.2 + 0.15 | lab phase C with 0.1+0.1 / 0.2+0.15 / 0.3+0.25 |
-| Q6 | Is the hit-stop with breath camera seasick or stuttery on the owner's screen? | dolly cap 4 %, ducking −2 dB, rolling cap | lab, owner's PC, with the camera options toggled |
-| Q7 | Do the rumble patterns blur on the owner's pad? Does `PlayDynamicForceFeedback` exist with the assumed signature? | §6.1; fallback without rumble | PC helper round: verify the API into `ue_api_facts.json`; a rumble test page in the lab |
-| Q8 | Is the pole-vault read as childish (a pogo) or adult? | vault off iron, no tuck | lab with the first real Lale clips (Tier 1), not the mannequin |
-| Q9 | **Director:** should Saatli's street lamps become cold oil lamps (entry E's proposal), changing MECHANIC §11.8? | **no**; his six oil lamps on the tower lane carry P's set piece | director's decision; story round |
-| Q10 | The seam rule (R12) | placeholder; socket holds stand in | PREMISE_V3's design round |
-| Q11 | One town or the journey | P, F, the Street are designed for either; journey set pieces are sketches | the owner |
-| Q12 | Can the rigs from the generator carry hand and pole IK well enough for the sweep, plant and socket? | blocked mannequin in the lab | the second Tripo set's rigging test with one sweep and one plant clip |
-| Q13 | V18's cost: a free-arc reachability search with hours | fixed parabolas between standables only | prototype on the lab strip; time it |
-| Q14 | Do players miss a visible "combo" read, or is the flame, collar, chime and exhale enough for the owner's "kombo"? | flame +12 % per link, collar, chime, exhale | owner's word after the lab |
+| Q1 | Is one right-hour lift + the rule enough, or does the fight need three lifts? | one lift + rule | lab D, both variants |
+| Q2 | Does "the younger gives" read in the air? | the tells of A6 | lab C: copy/paste found; overwrite logs |
+| Q3 | Body numbers (0.11/0.14 s; 2.25/2.5/2.8 m; capsule 1.10/±0.45; resolve 0.15 m) | §2 | lab A–B |
+| Q4 | Do the verbs go stale by hour two without the hook? | no hook | lab E plus a 40-minute iron session |
+| Q5 | Does 0.2 + 0.15 s make awnings feel like lag? | 0.2 + 0.15 | lab C with 0.1+0.1 / 0.2+0.15 / 0.3+0.25 |
+| Q6 | Is hit-stop with the breath camera seasick on the owner's screen? | caps of A8, 4 % dolly | lab, camera options toggled |
+| Q7 | Does the force-feedback call exist as assumed, and which pulse lengths does the owner's pad render? | §6.1 | lab phase 0 |
+| Q8 | Is the vault read as adult? | vault off iron | lab with the first real Lale clips |
+| Q9 | Saatli's street lamps stay electric? | yes | director |
+| Q10 | The seam rule (R12) | placeholder | PREMISE_V3's round |
+| Q11 | One town or the journey | both designed for | the owner |
+| Q12 | Do the generated rigs carry the pole slide and aim additive well? | blocked mannequin | the first real clips |
+| Q13 | V19's route-bot cost | ground-to-ground arcs only | time it on the lab strip |
+| Q14 | Is the ember ribbon + answers + notes + exhale enough "kombo" for the owner? | yes | the owner's word after lab C |
+| Q15 | Do physical key bindings work on a Turkish F keyboard? | physical | PC round |
 
 ---
 
-## 13. Originality notes
+## 15. Originality notes
 
-Learned from many games; copied from none. No character, name, level or signature move is taken as it is.
+Learned from many games; copied from none. A web check (2026-11-27) found several small jam games titled
+"Lamplighter" in which a player lights lamps in a platformer: **lighting lamps while platforming is not new**, and
+nothing below claims it is.
 
-| Neighbour | What it does | How we differ |
+| Neighbour | What it does | How we differ, in the act and not only the words |
 |---|---|---|
-| **Shovel Knight / DuckTales** | straight down-pogo on a shovel or cane, only on marked things | we took the rule (straight, marked, uncancellable) and nothing visible: Lale **vaults off iron** with a 1.8 m pole and does not ride it; the plant never touches anything alive and never meets fire |
-| **Hollow Knight / Silksong** | pogo on enemies and spikes; diagonal dive | no pogo on anything hostile or alive; no hazards as springs; straight down only |
-| **Ori** (Bash) | launch off enemies, projectiles and lanterns with an aiming freeze | no launch off a lantern, no aim freeze; lamps are lit by the sweep and only their iron crowns bounce |
-| **The Pathless** | strike talismans to keep speed; auto-aim | our targets change the world's hour; the puzzle spaces use the same verb |
-| **Tony Hawk's Pro Skater / OlliOlli** | multiplier chains, the manual, perfect grades | no score, no banking, no counter; the step link and two grades only; the "multiplier" is a held breath and a street that answers |
-| **Dustforce** | combo by cleaning dust off creatures | closest image to the unveil; we have no letter grades, no meter; the karaltı is a person's half, unveiled once, calmed by its own light, and followed home |
-| **Persona** (Shadows: the self one will not face) | battles against one's suppressed self | premise-level neighbour only: no battle, no health, no defeat; the half is never fought, it is reunited at a seam made of two carried flames, standing still |
-| **Blasphemous / Castlevania / Bionic Commando** | flail and swing lines | we retired entry A's chain-and-bob; the hook is a rigid pole on a bracket, a lamplighter's real hook, released on the upswing |
-| **Rain World / escape sequences** | the time cycle as the threat | entry D's moving fronts are cut; time never chases her |
-| **Celeste** | forgiveness numbers, assists named neutrally | numbers and the assist philosophy only; no dash, no stamina, no climbing system |
-| **Limbo / Inside** | the grounded body; respawn without load | weight and run-up only; no trial-and-error deaths |
-| **Sky: Children of the Light** | a candle lights lanterns and others' candles | our flame carries an **hour** passed by a precedence rule at speed; no social light, no flight |
-| **Candleman** | a burn budget | nothing burns down (R1.5) |
-| **Rayman Legends, Hi-Fi Rush, NecroDancer** | music-timed action | nothing is gated to a beat; the chime follows links, not a tempo |
-| **Michael Ende, *Momo*** | grey men, stopped time, a tortoise | no grey stillness as an enemy (entry F's Durgunluk is cut); the karaltılar are half of living people, not thieves of time; Lokum is an animal |
+| **Kena: Bridge of Spirits** [moderately sure] | the feel of combat against the corruption of spirits' unresolved grief, cleansed and helped to let go | no combat at all on the body: the lift passes over the head; the karaltı is half of a living neighbour you meet by day, calmed by its own morning hour laid by the rule, and the reunion is two carried flames at a seam, standing still |
+| **Alan Wake** [sure] | light strips a darkness shell from person-shaped enemies before they are fought | no light weapon, no beam, no fight after: the right **hour**, not light, lifts the night, and the wrong hour passes through harmlessly |
+| **Sea of Solitude** [moderately sure] | loved ones appear as dark monstrous forms of what they suppress | no monster scale, no boss forms, ever: the karaltı is a person's own silhouette, the size of a person |
+| **Gris** [sure] | a wordless adult grief platformer with a dark figure | our grief is carried by a rule about hours and a town of living neighbours; no colour restored by progress, no chase |
+| **Planet of Lana** [sure] | a cinematic 2.5D side-on journey with an animal companion | Lokum is the hearth of a rule (every flame starts at him), slow and never a helper in movement |
+| **Shady Part of Me** [from the web check] | a girl and her detached shadow solve puzzles together | our halves belong to other people, and they are rejoined, not co-piloted |
+| **Shovel Knight / DuckTales** | straight down-pogo on marked things | we took the rule (straight, marked, uncancellable) and nothing visible: she vaults off iron with a 1.8 m pole |
+| **Hollow Knight / Silksong** | pogo on enemies and spikes | no pogo on anything hostile or alive; no hazards as springs |
+| **Ori** | launch off enemies and lanterns; light against dark | no launch off anything; lamps are lit by the sweep and only their iron bounces |
+| **The Pathless** | strike talismans to keep speed | our targets change the world's hour |
+| **Tony Hawk / OlliOlli** | chains, the manual, grades | no score, no banking, no counter; the step link and two grades only |
+| **Dustforce** | combo by cleaning dust off creatures | no grades, no meter; the karaltı is lifted once, calmed by its own light, and followed home |
+| **Persona** | battles against one's suppressed self | no battle, no defeat; the half is reunited at a seam |
+| **Celeste** | forgiveness numbers, assists named neutrally | numbers and philosophy only; no dash, no stamina, no climbing |
+| **Limbo / Inside** | the grounded body; respawn without load | weight only; no trial-and-error deaths |
+| **Sky: Children of the Light** | a candle lights others' candles | our flame carries an **hour** passed by a precedence rule at speed |
+| **Momo** (Michael Ende) | grey men, stopped time, a tortoise | the karaltılar are half of living people, not thieves of time; Lokum is an animal |
 
-**What we believe has not been done** (the worldstate scout found none; a small or jam game may exist [?]):
-at-speed strikes that copy and paste a continuous quantity (an hour) between many owned sources under a
-precedence rule (the younger gives), so that the order of touches in one airborne breath is the skill, the
-world's routines answer it behind the player, and the evening's opposition is calmed by laying the right hour
-rather than by damage.
+**What we believe has not been done** (no example found; a small game may exist [?]): at-speed strikes that copy and
+paste a continuous quantity (an hour) between many owned sources under a precedence rule (the younger gives), so that
+the order of touches in one breath is the skill, the world's routines answer it behind the player, and the evening's
+figures are calmed by laying the right hour rather than by damage. This sentence is not used in marketing until a
+fuller search ("shadow halves reunion game", "hour-carrying flame platformer") has been run again before release.
 
 Never used in the game or its marketing: "combo", "combat", "enemy", "kill", "timeshift", "time bubble".
-The chain is **tek nefes**.
 
 ---
 
-## Appendix — the rules card (what a player could learn from one page; Turkish first)
+## Appendix A — the rules card (Turkish first)
 
 > **SEK · VUR · ATLA · TUT**
 >
@@ -1173,33 +1037,102 @@ The chain is **tek nefes**.
 > **Vur** — Dedenin fener sırığıyla vur. Bir fenerin ağzına vurursan iki alev buluşur.
 > *Strike with grandfather's pole. Strike a lamp's port and two flames meet.*
 >
-> **Havada aşağı + Vur** — parlak demire çakarsın, sıçrarsın. Son anda çakarsan daha yükseğe.
-> *In the air, down + strike: plant on bright iron and spring off it. At the last moment, higher.*
+> **Havada aşağı + Vur** — parlak demire çakar, üstünden sıçrarsın. Son anda basarsan daha yükseğe.
+> *In the air, down + strike: plant on bright iron and spring off it. Press at the last moment for more height.*
 >
 > **Koşarken aşağı + Vur** — sırığa dayanıp atlarsın. · *Running, down + strike: vault.*
 >
-> **Kapa** (LB / F) — sırığın başlığı kapanır, alevi söner. · *Cap: the pole's flame is out.*
+> **Kapa** (LB / K) — sırığın başlığı kapanır, alevi söner. Bir fenerin ya da Lokum'un yanında basılı tutarsan
+> o alevi söndürürsün. · *Cap: the pole's flame is out. Held beside a lamp or Lokum: you put that flame out.*
 >
 > **Alevler buluşunca** · *When flames meet*
-> Yanan sırık, sönük fener → fener **senin saatini** alır. · Kapalı sırık, yanan fener → sen **onun
-> saatini** alırsın. · İkisi de yanıyorsa → **daha yeni yakılan verir**; veren önce parlar. · Dedenin feneri
-> kimseden almaz.
-> *Lit pole, dark lamp: the lamp takes your hour. Capped pole, lit lamp: you take its hour. Both lit: the
-> more recently kindled gives; the giver blooms first. Grandfather's lantern takes from no one.*
+> Yanan sırık, sönük fener → fener **senin saatini** alır. · Kapalı sırık, yanan fener → sen **onun saatini**
+> alırsın. · İkisi de yanıyorsa → **daha yeni yakılan verir**; veren önce parlar. · Dedenin feneri kimseden almaz.
+> *Lit pole, dark lamp: the lamp takes your hour. Capped pole, lit lamp: you take its hour. Both lit: the more
+> recently kindled gives; the giver blooms first. Grandfather's lantern takes from no one.*
 >
 > **Tek nefes** — Ayakların yerden kesildiği andan durana kadar bir nefestir. Durunca sokak cevap verir.
-> *From the moment your feet leave the ground until you stop is one breath. When you stop, the street
-> answers.*
+> *From the moment your feet leave the ground until you stop is one breath. When you stop, the street answers.*
 >
-> **Akşam** — Karaltılar ateşe çekilir. Sahibinin sabah saatini taşıyan sırıkla vur: üstündeki gece dökülür.
-> Yanlış saat içinden geçer. Kendi sabah ışığı onu yatıştırır.
-> *Karaltılar are drawn to fire. Strike with the pole carrying its owner's morning hour and the night falls
-> off it. A wrong hour passes through. Its own morning light calms it.*
+> **Akşam** — Karaltılar akşam ateşine uzanır. Sahibinin sabah saatini taşıyan sırıkla üstünden geç: gecesini
+> kaldırırsın. Yanlış saat içinden geçer, zarar vermez. Kendi sabah saatinin ışığı onu yatıştırır.
+> *Karaltılar reach for evening fire. Pass the pole carrying its owner's morning hour over it: you lift its night.
+> A wrong hour passes through, harmless. The light of its own morning hour calms it.*
 >
 > **Yuva** — Yanan sırığı demir halkaya dik, tut: ışığın orada kalır. Bırakınca her şey yetişir.
-> *Socket: plant the lit pole in an iron ring and hold: your light stays there. Let go and everything
-> catches up.*
+> *Socket: plant the lit pole in an iron ring and hold: your light stays there. Let go and everything catches up.*
 >
-> Lale düşmez, ölmez. Ateşini kaybedersen yanan bir alevden yeniden al. Parlak, aşınmış demir vurulabilir.
-> *Lale does not fall to harm or die. If you lose your fire, take it again from a burning flame. Bright,
-> worn iron can be struck.*
+> Lale düşüp incinmez, ölmez. Ateşini kaybedersen yanan bir alevden yeniden al. Parlak, aşınmış demir vurulabilir.
+> *Lale is never hurt and never dies. If you lose your fire, take it again from a burning flame. Bright, worn iron
+> can be struck.*
+
+---
+
+## Appendix B — the stress test, finding by finding
+
+A = accepted and the design changed; P = accepted in part; R = rejected. Section numbers of the old text are the
+findings' own; the new rule is given.
+
+| # | Source | Finding | Verdict | Where now |
+|---|---|---|---|---|
+| T1 | thumb | plant capsule makes bounce height vary; "perfect" the default | **A** | A3: latch buffer, resolve at 0.15 m, absolute apex, perfect 0–10 steps before resolve; perfect apex raised to +1.35 so bar → crown has 0.15 m to spare |
+| T2 | thumb | every running jump lands hard or rolls; the roll kills the breath | **P** | §2.3: light < 7.2, hard ≥ 7.2 (12), roll 38 steps cancellable after 8 and breath-keeping; landing rumble k from 6; **stumble cut entirely** (cost) instead of moving it to 9.3 |
+| T3 | thumb | a karaltı on the ground is outside the air sweep | **A** | §2.5 air arc −75°..+40°, 1.9 m, down-weighted when falling; one clip + aim additive; V26 |
+| T4 | thumb | holding X to put out runs a meeting first | **A** | put out = cap held 0.6 s (§2.2, M12) |
+| T5 | thumb | striking while rising cuts the jump | **A** | A1.4–1.5 with tests |
+| T6 | thumb | four targets on one lamp post; overwrite margin unmeetable | **A** | §2.6 plant-only bar/crown/bracket; A2.2 category first; A2.3 margin vs ports only |
+| T7 | thumb | diagonal stick plants; down brakes at the lip | **A** | §2.2 35° cone; A1.6 velocity kept 16 steps; lean cut (A4.4) |
+| T8 | thumb | vault slow, jump undefined, P's peak needs a perfect | **A** | plant 8 + pivot 24, perfect ±5 at step 12, held jump, tick + creak; P's gap 3.0 m, perfect reaches the landing at 3.6 m |
+| T9 | thumb | the breath has no payoff and can't be seen | **P** | answers every four links and "his round" line (A7.7); ember ribbon (A7.6); radius growth cut; run cap tapered to link 8. Not taken: the stopped tower hand twitching (the tower stays dead until F) |
+| T10 | thumb | the first ten minutes give the weakest feedback | **P** | the cold bell and swinging signs open Son Tur instead of a lane before P2 (the morning after the funeral stays the body only, see R14); dry tock 4 steps, H 0.18 |
+| T11 | thumb | the encounter is over in two seconds | **P** | the reach and closing at 0.9 m / 30 steps (A11.5); in the slice the wrapped lamp burns a wrong morning hour and the lift must be followed by laying the right hour, plus a copy for the second figure. Not taken: signature behaviours as "third-encounter variety" templates (see R16) |
+| T12 | thumb | the freeze budget stutters | **A** | A8.4, §6.2 even steps, 16 per 120, no link bonus on freezes |
+| T13 | thumb | rumble: links outrank peaks, silences swallow contacts, a hum, pulses below the floor | **A** | §6.1: bonus cap +0.10/+0.08, silences mute classes 0–1 only, pressure pulses, floor 0.12, wrong hour H 0.16 hold 6, take-off none, swinging none |
+| T14 | thumb | the keyboard cap is under the left index | **A** | cap = K / RMB (F kept); physical binding to verify; rebinding; lab check |
+| T15 | thumb | the check-swing bubble cancels strikes silently | **A** | A10.3 arc + 0.25 m, gather sound and flinch; V26 |
+| T16 | thumb | the perfect socket hold can't be read; nothing pulls the karaltı to a morning pool | **A** | A12.2 ring preview; ±15 steps; R6.5a walls; the slice's socket sits on the loop |
+| T17 | thumb | strike points too small; perfect-only routes unmarked | **A** | A9.2 0.12 m patches, same read for crowns; A9.3 glints |
+| T18 | thumb | long holds tire the thumb | **A** | *Basılı tut yerine dokun* (A14.6) |
+| T19 | thumb | the keyboard can't walk slowly enough to lead | **A** | A11.9 follow at her speed up to 1.6 m/s, never lost |
+| T20 | thumb | too little action | **P** | one set piece + two iron lanes per chapter (§7.5); "his round" line; evenings as half of play under the premise. Not taken: iron lanes in puzzle spaces with an open condition |
+| R1 | rule-tone | karaltılar herded by pools against R6.5/§8 | **A** | MECHANIC R6.5a, §8 amended, R7.5 sides signed |
+| R2 | rule-tone | an agent decides local hours; K2/V14 broken | **A** | K2 amended; A11.4 own lamp only; A11.11 agent-free puzzles; V23 |
+| R3 | rule-tone | the free body clears Lokum's gates and strands him | **A** | full-height barriers; V24, V25; K11 |
+| R4 | rule-tone | the lantern is three things at once | **A** | M13, A6 rows; V21 exemption by name; F's beat made honest (§8.7) |
+| R5 | rule-tone | putting out starts a meeting | **A** | = T4 |
+| R6 | rule-tone | the Street at night contradicts the solved day; check-swing blocks it | **A** | the night room starts before the day is solved, 82 unlit, no lamp at 88; A10.3 narrowed; sill cats away from lamps |
+| R7 | rule-tone | the ridge path pre-teaches I3 | **A** | §8.2; boards plant-only; launch props cut anyway |
+| R8 | rule-tone | set pieces sit on ★ puzzles | **A** | V21 hard; IV to the ferry/relay; X doors untouched; XII wick door not sweepable; F1 standing, run after `lamps_ok` |
+| R9 | rule-tone | F1's five tools collapse | **A** | CHAPTERS F1: `light_by` per corner, the bakery lamp inside the shop, the garden wall full height |
+| R10 | rule-tone | routine fixtures follow a second hour rule | **A** | A9.5–9.7: settled sources for look and hook alike; separate kit; the dwell difference stated |
+| R11 | rule-tone | wrong hours do harm | **A** | growth dropped (A11.8); K8 stays true |
+| R12 | rule-tone | the breath decides a permanent state | **A** | A11.7 pools and positions only; the second lift only extends the unveil |
+| R13 | rule-tone | the overwrite guard ignores the carried hour | **A** | A2.3, A6.3; pole overwrites logged separately in lab C |
+| R14 | rule-tone | the morning after the funeral is a platforming tutorial | **A** | P1–P4 body only; pole in P3; plant, vault and sweep taught in Son Tur |
+| R15 | rule-tone | the unveil is a blow; *dövmek* | **A** | A11.6 the lift: no body contact, no freeze, a swell; Turkish banned words; Turkish speakers in gate D |
+| R16 | rule-tone | a bestiary with a ritual peak | **P** | wants per person, no templates, no unnamed karaltılar, per-reunion sound and rumble, L 0.9 once in the game, the new gate question. Kept: one shared trait (the short reach for evening fire), because the pole's fire is the only thing that can be lost and needs a readable cause |
+| R17 | rule-tone | the stopped clock's chime spent from minute 2 | **A** | A7.8 the street's iron phrase; chime unheard until F; intervals quoted there |
+| R18 | rule-tone | windows become climbing iron | **A** | A10.6; check-swing extended to plant and hook (A10.3) |
+| R19 | rule-tone | the hush comes too late | **P** | authored hush volumes (A7.11, from C8) rather than a core prediction; 4 s hold after the latch; the exhale's world layer suppressed |
+| R20 | rule-tone | the closest neighbours are missing | **A** | §15 rows; web check run; the novelty sentence narrowed |
+| R21 | rule-tone | the hit-stop determinism claim is false | **A** | A8.5 |
+| R22 | rule-tone | "never touches lamps" contradicts wrapping | **A** | A11.4 |
+| R23 | rule-tone | thirteen-year-old chalk | **A** | §8.1: he redrew them |
+| C1 | cost | the lab is written twice | **A** | modules in `Core/`, tests in `native/tests/` (§11, brief) |
+| C2 | cost | rumble unverified and late | **A** | lab phase 0 first |
+| C3 | cost | gates need testers the project lacks | **A** | two tiers (§11) |
+| C4 | cost | the validator unsound with hand flames in the air | **P** | A1.8: hand flames count only while grounded on standable ground (the speed clause dropped: actors' dwell and V7 on stand points already cover walking); bars never standable |
+| C5 | cost | the animation bill | **A** | §9: 16 keyed clips, the rest procedural; one clip contract |
+| C6 | cost | `.sol` scripts break on every feel tweak | **A** | `goto <stand point>` for puzzles, route bots for movement (CORE_DELTA §10) |
+| C7 | cost | "the flame never freezes" vs determinism | **A** | A8.2 presentation only; A8.1 freezes every gameplay timer |
+| C8 | cost | the hush flag fires too late | **A** | A7.11 hush volumes; V27 |
+| C9 | cost | lanes are a subsystem | **A** | A1.1 one play plane per space; M10 |
+| C10 | cost | two maps for Lokum and Lale | **A** | Lokum's path generated from ground collision (CORE_DELTA §10.4) |
+| C11 | cost | launch props are expensive | **A** | cut (§12) |
+| C12 | cost | the slice builds a chapter the owner may delete | **A** | slice = Son Tur + the Street at night |
+| C13 | cost | polished spots are a few pixels | **A** | A9.2–9.3; lab at the real camera; closer action zones |
+| C14 | cost | platforming geometry typed as JSON | **A** | Blender authoring and export; reachability overlay; budget revised (CORE_DELTA §8, §10) |
+| C15 | cost | rail work still scheduled | **A** | CORE_DELTA §7, §10: the player rail contract withdrawn; RailGraph for Lokum and people; platform StandSet |
+| C16 | cost | three sources disagree on the body | **A** | `feel.json` the single source; the motion brief's 4.8 m/s / 1.15 m and the garden's 2.4 / 4.6 m/s are superseded (their owners amend them before any run or jump clip is keyed) |
+
+No finding was rejected outright; where one was taken only in part, the reason is in its row.

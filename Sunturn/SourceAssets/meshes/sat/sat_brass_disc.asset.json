@@ -1,0 +1,83 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "cinematic",
+  "assetId": "sat_brass_disc",
+  "set": "sat",
+  "category": "prop_small",
+  "tags": [
+    "brass",
+    "stone",
+    "lokum",
+    "kf1"
+  ],
+  "default_layer": "play",
+  "sway": "none",
+  "file": "sat_brass_disc.glb",
+  "fileBytes": 103856,
+  "glb_sha1": "ce7042f2261bc20baa943f5addc6d54646ac273f",
+  "bounds": {
+    "min": [
+      -0.1611,
+      0,
+      -0.1504
+    ],
+    "max": [
+      0.1596,
+      0.063,
+      0.1505
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    0.3207,
+    0.063,
+    0.3008
+  ],
+  "origin": "ground",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 264,
+  "budget": 12000,
+  "materials": [
+    "opaque"
+  ],
+  "textures": [
+    {
+      "name": "sat_brass_disc_atlas_normal",
+      "mime": "image/jpeg",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 56047
+    },
+    {
+      "name": "sat_brass_disc_atlas_orm",
+      "mime": "image/jpeg",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 20108
+    },
+    {
+      "name": "sat_brass_disc_atlas_base",
+      "mime": "image/jpeg",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 16184
+    }
+  ],
+  "sockets": {},
+  "preview": "previews/assets/sat/sat_brass_disc.jpg",
+  "generator": "pipeline/assets/sat/clock_parts.py",
+  "source_hash": "c99d3912db8df2f7c121adca9a0c59fd9ab26158",
+  "kit_version": "1.0",
+  "notes": "Lokum's place: engraved tortoise in a ring, flush in a dressed paving stone."
+}

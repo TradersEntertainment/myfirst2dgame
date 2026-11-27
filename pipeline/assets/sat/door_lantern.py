@@ -13,7 +13,7 @@ metal), glass, glass_mend, emit_fire. Light socket at the flame: #FFB354, 14 cd,
 """
 import math
 
-from cozykit import geo, surface
+from cozykit import geo, glass, surface
 from cozykit.registry import asset
 
 from _sat import uv_project
@@ -78,8 +78,8 @@ def door_lantern(k):
     at = _atlas(k)
     f = at.files()
     k.material('opaque', f['base'], normal=f['normal'], orm=f['orm'])
-    k.material('glass', None, color=(0.722, 0.787, 0.738), rough=0.06)
-    k.material('glass_mend', None, color=(0.70, 0.74, 0.58), rough=0.1)
+    glass.declare(k, 'glass', color=(0.722, 0.787, 0.738), rough=0.06)
+    glass.declare(k, 'glass_mend', color=(0.70, 0.74, 0.58), rough=0.1)
     k.material('emit_fire', f['base'], emit=45.0)
     parts = []
     br, tin, sol, wax, soot, fire = 'brass', 'tin', 'solder', 'wax', 'soot', 'fire'

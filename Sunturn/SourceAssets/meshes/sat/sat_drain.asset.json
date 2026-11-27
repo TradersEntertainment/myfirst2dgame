@@ -1,0 +1,82 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "cinematic",
+  "assetId": "sat_drain",
+  "set": "sat",
+  "category": "prop_small",
+  "tags": [
+    "iron",
+    "drain",
+    "kf1"
+  ],
+  "default_layer": "play",
+  "sway": "none",
+  "file": "sat_drain.glb",
+  "fileBytes": 45420,
+  "glb_sha1": "76f9cbfb4afb2f43d99954b8920768a35c5b0e8d",
+  "bounds": {
+    "min": [
+      -0.2,
+      0,
+      -0.15
+    ],
+    "max": [
+      0.2,
+      0.084,
+      0.15
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    0.4,
+    0.084,
+    0.3
+  ],
+  "origin": "ground",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 364,
+  "budget": 12000,
+  "materials": [
+    "opaque"
+  ],
+  "textures": [
+    {
+      "name": "sat_drain_atlas_normal",
+      "mime": "image/jpeg",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 6924
+    },
+    {
+      "name": "sat_drain_atlas_orm",
+      "mime": "image/jpeg",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 12523
+    },
+    {
+      "name": "sat_drain_atlas_base",
+      "mime": "image/jpeg",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 9015
+    }
+  ],
+  "sockets": {},
+  "preview": "previews/assets/sat/sat_drain.jpg",
+  "generator": "pipeline/assets/sat/backdrop.py",
+  "source_hash": "bb5b6a5b256d2c242b895694c0313f5923733dc0",
+  "kit_version": "1.0",
+  "notes": "a cast-iron grate in the gutter, its bars worn bright on top."
+}

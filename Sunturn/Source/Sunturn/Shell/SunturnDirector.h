@@ -159,6 +159,7 @@ private:
 	// ---- the replay (-SunturnDemoReplay=<file>, -SunturnDemoReplayKeys, -SunturnDemoReplayDelay=<s>) ----
 	bool bReplayKeys = false;            // the recorded levels go through the player controller
 	float ReplayStartAt = 10.0f;         // seconds after BeginPlay (the level, shaders and exposure settle)
+	float ReplayBeganAt = 0.0f;          // when it started (for the frames-per-second line)
 	float ReplayHoldUntil = -1.0f;       // a mark: the picture stands still until then
 	float ReplayShotAt = -1.0f;          // ... and is captured at this time
 	TArray<FString> ReplayHoldNames;     // replay_<nn>_<name>.png of the marks waiting for that capture

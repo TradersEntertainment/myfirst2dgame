@@ -5,6 +5,11 @@ Status: **final, binding** (2026-11-27, after the stress tests). Rules are cited
 (strict JSON, one id namespace, rules-language expressions) and `docs/CORE_ARCHITECTURE.md`
 (pure data, no chapter code, fixed step, FrameView). Nothing here needs a chapter-specific `if`.
 
+**Amended 2026-11-27 for the action layer** (`ACTION.md`, binding): the player leaves the rail.
+The movement model, its data, the strike and combo state, the feedback events, what replaces the
+rail-only reachability, and the new build order are **§10**. §5 (V3, V7, V11, V19–V27), §7 and §8
+are changed where marked *[action]*.
+
 **Where things stand (honest).** `st_world.cpp`, `st_bind.cpp`, `st_rules.cpp` and
 `st_validate.cpp` are stubs; reachability returns nothing and the validator says "not
 implemented". `pipeline/previz/` does not exist; cozykit has three calibration meshes and a stick
@@ -263,15 +268,15 @@ chime to evening pools).
 |---|---|---|
 | V1 | latches move forward (K1) | vars read by gates, progress `if`s or `complete` are latches; retry scripts and `reset` touch only non-latch values |
 | V2 | local-hour results latch | triggers reading `local_hour`/`hour_at`/`in_sky`/`clock: here` states have `rearm: false` and write a latch, unless `cosmetic` |
-| V3 | every player flame can be put out or rekindled (K3) | per carrier: Lokum (E / hold-E; in P the matchbox), lamps (`snuff` or a lighter in `light_by`), taper and pole (pinch); its interaction is reachable from every node reachable after it can first be lit (rail reachability with gate classes) |
+| V3 | every player flame can be put out or rekindled (K3) | per carrier: Lokum (E / hold-E; in P the matchbox), lamps (`snuff` or a lighter in `light_by`), taper and pole (pinch); its interaction is reachable from every node reachable after it can first be lit (rail reachability with gate classes). *[action]* reachability over the **platform StandSet** (§10.5), the cap and cap-hold as the pole's and lamps' put-out |
 | V4 | fixed flames never block | no progress anchor within a fixed flame's reach + 0.3 m unless the fixed hour satisfies it |
 | V5 | Lokum is recallable and rekindlable | nothing disables *come*; a matchbox is owned |
 | V6 | witness hours exist | per progress condition: producible hours H = arc (5 min samples) ∪ lenses owned earlier ∪ fixed flames; a witness per conjunct |
-| V7 | witness placements exist | per progress anchor: the sky, a paw mark's settled pool, a lightable prop's pool, or a rail point where the hand flame point (R3.1 offsets, exactly) is within 0.8 m; same room |
+| V7 | witness placements exist | per progress anchor: the sky, a paw mark's settled pool, a lightable prop's pool, or a rail point where the hand flame point (R3.1 offsets, exactly) is within 0.8 m; same room. *[action]* "rail point" → **stand point** of the platform StandSet (grounded only: hand flames count only while grounded, R3.1); **sockets** added as deliveries (1.5 m at socket + 1.9 m) |
 | V8 | conjunctions are separable | two anchors needing different hours have deliveries that do not cover both |
 | V9 | lens order | witnesses use only lenses caught earlier |
 | V10 | toys never decide | `lale_shade` objects absent from progress |
-| V11 | rail | hour gates are entry-tested (`open_if`) only |
+| V11 | rail | hour gates are entry-tested (`open_if`) only. *[action]* **portals**: one play plane per space; hour gates only on portals, entry-tested |
 | V12 | rooms sane | no overlaps; light never crosses a portal |
 | V13 | budget | ≤ 24 lit flames, ≤ 400 anchors, ≤ 6 rooms; per camera zone ≤ 12 local lights, ≤ 3 shadowed |
 | **V14** | **canonical reset per puzzle (K4)** | a small search per puzzle: state = (band or out for each relevant flame, Lokum's place among its paw marks / following / pack, the held item, the puzzle's latches); actions = kindle (sky by band reachable on the arc, owned lenses), meet with R2.2's serial order, put out with each carrier's rights, send/call, pick up / put back, turn the sky by band; anchor coverage from V7's delivery table. Assert every witness configuration is reachable from every reachable state. Fewer than 10⁴ states per puzzle |
@@ -279,6 +284,15 @@ chime to evening pools).
 | **V16** | the rule is never visibly false | every mesh tagged `open_flame` belongs to a flame prop |
 | **V17** | beams hit | every progress beam target is hit by at least one reachable wheel step, and every progress band anchor lies in the band at that step |
 | **V18** | no edge jitter | progress and teaching anchors are not within 0.2 m of any reach + margin edge of a delivery |
+| *[action]* **V19** | the critical path needs no perfect grade | the route bot (§10.6) crosses every critical-path route with ordinary grades only, the base run cap, no hook tick; at most one routine fixture on it whose state comes from a lamp's hour |
+| *[action]* **V20** | the walk back is short (K10) | in every karaltı space, from every stand point, a burning flame that can rekindle the pole is within 20 s of travel |
+| *[action]* **V21** | ★ anchors stay quiet of iron | no strike point, socket or set-piece route within reach + 0.3 m of a ★ progress anchor, none inside a ★ puzzle's space; exemptions by name only (P2: Grandpa's lantern port) |
+| *[action]* **V22** | two lines (K9) | every set piece and iron lane has an unbroken lower line on the ground to its exit |
+| *[action]* **V23** | morning puzzles are agent-free | no karaltı present in a space while a progress condition there is open; karaltı state is read only by calming and reunion conditions; every karaltı space's conditions are satisfiable with every karaltı calmed, and none depends on out-racing a karaltı |
+| *[action]* **V24** | Lokum's gates hold | every barrier on a Lokum-only route is ≥ 2.6 m (or a door to the ceiling) and out of mantle (0.30 m below a lip) and vault (1.85 m apex) reach |
+| *[action]* **V25** | Lokum can always be reached (K11) | from every Lale-reachable foothold there is a route back to a node of Lokum's generated path (two-way reachability); a one-way drop that breaks it gets a void cut or a climb back |
+| *[action]* **V26** | the living and the arcs (lint) | every scripted strike in a beat sheet lies inside its arc; no animal path within 0.5 m of a scripted strike; no strike point or hook within 1.5 m of an occupied window anchor; routine fixtures share no mesh family with a progress tell in the same space |
+| *[action]* **V27** | shivers arrive in quiet | every ★ progress anchor and reunion threshold sits inside a hush volume |
 | D1 | completable | `st_sim --solve`, one witness per puzzle (P2, I3, IV2, IX2, X2, X3, XII3, F1) and the F2 ending |
 | D2 | robust | `--soak`: no crash, no NaN, no needed item behind a closed state gate; the named trap seeds (§1.12) followed by the `.sol` complete |
 | D3 | second answers stay right | `solutions/<id>_alt.sol` per listed second answer |
@@ -286,6 +300,10 @@ chime to evening pools).
 | D5 | save/load | byte-equal dumps across a save and load mid-puzzle |
 
 A full state search of the world is not built in v1; V14 is deliberately abstract.
+*[action]* The action document's own numbering (old V18–V22 in the stress-tested draft) maps onto
+V19–V27 above; CORE_DELTA's V18 stays "no edge jitter". D1–D4 `.sol` scripts move Lale with
+`goto <stand point>` (§10.6); movement is proven separately by the route bot, so a change to
+`feel.json` reruns only the route bots.
 
 ---
 
@@ -370,6 +388,12 @@ through `-SunturnReplay`.
 | Slice | P and I as data, plus **IX2's street as a stand-alone room** (the wow must be in the vertical slice); shell wiring | D1–D5 green; PC captures |
 | Rest | IV, IX, X, XII, F | per chapter D1–D5 |
 
+*[action, 2026-11-27]* **This order is amended by §10.9.** In short: M1's "rail reachability" and M3's
+"player movement" on the rail are **withdrawn** (nothing of it was built beyond a stub); the feel lab
+builds `st_body`, `st_strike`, `st_breath`, `st_feedback` and `st_karalti` in the core, in phases, each
+gated in the owner's hands; M3 is rewritten for the free body; the validator's StandSet provider
+becomes the platform one; the slice is P (with Son Tur) and the Street at night.
+
 ---
 
 ## 8. Shared assets and honest cost
@@ -384,6 +408,14 @@ three outfits (IX), the keeper (XII), the hedgehog (F); the cat set must cover s
 and supper poses. Character style and fidelity follow `DIRECTION_V2.md` §4. Data
 work: a full-circle hour table for every `of_place` object a lens can reach; in IX and F that is
 3–5 band behaviours per house or corner. Engineering adds roughly a third to M3's surface.
+
+*[action, 2026-11-27]* **The chapter deltas above were written before free movement existed.** Each
+chapter now also needs collision, strike points, sockets, iron lanes and a set piece authored in the
+Blender layout scene, the route bot's overlay checked on previz stills, and PC rounds to feel it:
+budget **about 4–6 agent-days plus 2–3 PC rounds per chapter** on top of the deltas above
+[estimate]. Shared, once: the feel lab and its five core modules (≈ 8–12 agent-days, phases 0–D),
+the platform StandSet and route bot (≈ 3 days), the Blender collision export (≈ 2 days), the
+karaltı stand-in and then one per-person rig variant per household.
 
 ---
 
@@ -405,3 +437,157 @@ work: a full-circle hour table for every `of_place` object a lens can reach; in 
 7. **The S0 pictures are in the old look** (`DIRECTION_V2.md` §5): they test whether the cue reads,
    not how the game looks. Re-check the cue stack on the first cinematic frame (Saatli, 05:17,
    the lantern over the workshop door).
+
+---
+
+## 10. The movement model and the action layer *[action, 2026-11-27]*
+
+Source of every rule and number: `ACTION.md` (A1–A14, §2, §6). This section says how the core holds
+them. All of it is portable C++ under `Sunturn/Source/Sunturn/Core/` with tests in `native/tests/`,
+written first by the feel lab (`docs/handoff/briefs/feel_lab.md`) and then wired into the world step
+by M3. **The lab's code is the game's code**; nothing is written twice.
+
+### 10.1 Physics in the play plane (`st_body`)
+- **State:** position `(x, y)` in the space's play plane (z fixed per space), velocity `(vx, vy)`,
+  grounded flag and the segment under her, facing, and integer step timers (coyote, jump buffer,
+  strike buffer, landing recovery, roll, mantle, ceiling grace, momentum storage, held-down
+  velocity, void-cut). No floats accumulate time: every timer counts steps at 120 Hz.
+- **Integration:** semi-implicit Euler per step with the gravities of ACTION §2.3 (g_up 12.49, fall
+  ×1.8 = 22.5, g_cut 33.9, apex hang ×0.65 while |vy| < 0.8 on every arc, coyote ×0.3 for 10 steps),
+  terminal 9.5 m/s; air control 40 %, never reversing, never above take-off speed.
+- **The apex table** (A3.4): built at load from the same integrator, mapping a wanted apex height
+  to the launch vy that reaches it (hang included); used by plants, vaults and hitches. Test: every
+  fixed arc's integrated apex equals its target ± 0.01 m.
+- **Landing classes** by impact speed: light < 7.2 (4 steps), hard ≥ 7.2 (12), roll ≥ 7.2 with the
+  stick forward and ground speed ≥ 2.6 (38, jump-cancellable after 8, the breath kept). No stumble.
+- **Release cut and fixed arcs** (A1.4–1.5): the cut only while jump is the stretch's only input;
+  plants, vaults and hitches are fixed arcs.
+- **Void cut:** the last safe foothold is any landing that lasted ≥ 6 steps on `safe` ground; a void
+  volume or a drop deeper than 4 m returns her there within ≤ 60 steps.
+- **Hand flames** (R3.1 as amended): the body reports `grounded_on_standable`; the hour field takes
+  the hand flame only while it is true.
+
+### 10.2 Authored collision (data)
+```json
+"collision": {
+  "plane_z": 0.0,
+  "segments": [{"a": [70.0, 0.0], "b": [92.0, 0.0], "kind": "ground", "safe": true}],
+  "one_way":  [{"a": [74.0, 1.6], "b": [75.2, 1.6]}],
+  "voids":    [{"min": [40.0, -6.0], "max": [42.4, -0.2]}],
+  "no_vault": [{"min": [100.0, 0.0], "max": [112.0, 3.0]}],
+  "barriers": [{"id": "stair_gate", "a": [118.0, 0.0], "b": [118.0, 3.2], "lokum_only": true}]
+}
+```
+- One play plane per space; spaces are joined by **portals** (existing), whose hour gates are
+  entry-tested. No lanes.
+- Bars, crowns, brackets and every strike point are **never** collision.
+- **Authored in Blender**, not typed: the layout scene carries named curves (`col_ground_*`,
+  `col_oneway_*`, `col_barrier_*`) and boxes (`col_void_*`, `col_novault_*`); `pipeline/cozykit`
+  exports them into chapter JSON in scene metres. The same export writes **strike points' placements**
+  (their definitions live per asset in the catalogue) and **sockets**.
+
+### 10.3 Strike and combo state (`st_strike`, `st_breath`)
+- **Catalogue, per asset:** `strike: [{"kind": "port"|"iron"|"bell"|"hook"|"socket", "at": [x, y, z],
+  "sweep": bool, "plant": bool, "top": y, "note": id, "material": id, "polish": true,
+  "routine": {"by": "here", "present": [[8.5, 19.5]]}}]`.
+- **Strike machine** (per press): `Startup → Active → Recovery` for sweeps (3 / 8 / 14; ground or air
+  arc), `Startup → Seeking (≤ 30) → Latched (≤ 60) → Resolved` for plants (resolve at feet ≤ 0.15 m
+  above the top; grade = press-to-resolve ≤ 10 steps), `Plant (8) → Pivot (24) → Flight` for vaults
+  (held jump evaluated at pivot step 12 ± 5), `SocketPlant (30) → Grow (48) → Held → Lift (18)`.
+- **Target choice** (A2.2–2.3) is a pure function of (arc, candidates, motion, pole state) and is
+  unit-tested with the lamp-post layout of ACTION §2.6: category first, angle second, the 10° margin
+  only against other ports, the pole-overwrite margin, plant-only points excluded.
+- **Check-swing** (A10.3) tests living things against the swept sector + 0.25 m, the plant capsule
+  + 0.25 m, and hooks ± 0.25 m.
+- **Meetings** call the existing R2 code on the contact step with the new rule R1.4 (the taker's
+  kindle serial = the current step).
+- **Routine fixtures** read `local_hour` from **settled sources only** (a flame point that moved
+  < 0.10 m in the last 36 steps): one extra filter in the hour field's source list for that
+  object class; 0.2 s hold + 0.15 s telegraph.
+- **Breath state:** `{active, links, visited[ids] (fixed array, 64), step_timer, ribbon_len,
+  answer_index, note_index, run_cap_bonus, in_hush}`; links per A7.2; the step link and the roll per
+  A7.4; hush volumes are authored circles (`hush: [{"at": [x, y], "r": m}]`), default reach + 3 m
+  around each ★ anchor.
+
+### 10.4 Lokum and people
+- **Lokum's path is generated from the ground collision**: walkable ground segments joined where the
+  step up is ≤ 0.15 m and there is no gap, portals linked. A lint asserts every paw mark and every
+  `come` position lies on it, and following Lokum waits at the last connected point when Lale
+  leaves it. `RailGraph` remains for this generated path and for people; **the player's rail
+  contract in `st_rail.h` is withdrawn** (to be marked so by its owner, the core team).
+- **Karaltılar** (`st_karalti`): an agent per named karaltı with an authored loop (home ↔ want, a
+  polyline in the plane), speed 1.0 m/s; each step it reads the hour at its own position (R6.5a)
+  and stops at the first non-quiet morning-side pool edge across its path; it never comes within
+  3.5 m of a settled Lokum; wrap of its own door lamp (R3.6); reach (2.5 m, telegraph 42, lunge 36
+  at 2.6 m/s) and closing (0.9 m for 30 steps) against an open evening-side pole flame; the lift
+  (unveiled 480 steps, +240 on a second right-hour lift in the same breath); calming by pools and
+  positions only (A11.7); follow at her speed up to 1.6 m/s keeping 2 m. Every timer freezes with
+  hit-stop. Per-person behaviour is a parameter block that may act only through the loop, the want,
+  its own lamp and its position.
+
+### 10.5 What replaces rail-only reachability in the validator
+- **Platform StandSet provider** (`st_validate.h` already takes a StandSet from outside): stand
+  points sampled every 0.25 m along standable ground segments, one-way ledges and roofs (never bars,
+  crowns or strike points), each with its room. V3, V7, V8, V14 keep their code and read this set;
+  because hand flames count only while grounded (R3.1), the set is a superset of every hand-flame
+  delivery.
+- **Reachability graph** between stand points, built by the route bot's arc tables: walk edges along
+  connected ground; jump edges (running and standing parabolas, ordinary grades only); plant edges
+  (ordinary bounce off plantable iron, using the apex table); vault edges (ordinary); mantle edges;
+  drop edges (one-way). Hour-dependent edges: only routine fixtures, enumerated per band state
+  (V19 allows at most one on the critical path). Used by V3, V19, V20, V22, V24, V25.
+- **Cost guard:** ground-to-ground arcs between authored standables only, no free-arc search (the
+  old Q13 stays a timing question for the lab strip).
+
+### 10.6 Proofs: puzzle logic and movement apart
+- **Puzzle proofs (D1–D4)** keep `.sol` scripts but move Lale with **`goto <stand point>`** (the body
+  is placed on a StandSet point and grounded), so a feel change never breaks a puzzle proof.
+- **Movement proofs:** a **route bot** follows authored route markers (`routes: [{"id", "points",
+  "critical": bool}]`) with ordinary grades only and the base run cap; a failure names the gap or
+  height that grew too large. A `feel.json` change reruns only the route bots.
+- **`st_sim --trace feel`** prints every input, contact, grade, link, freeze and motor level per step;
+  byte-equal across runs and per hit-stop setting (A8.5).
+- **Reachability overlay:** `st_sim` writes the route bot's arcs (jump, plant, vault) as a debug layer
+  the Blender previz draws on the chapter still, so a layout is checked here before a PC round.
+
+### 10.7 Feedback events (`st_feedback`)
+- **Hit-stop scheduler:** even durations ≥ 4 or 0; repeats (max(4, half) within 30 steps; 4 each for 3+
+  in 60); rolling cap 16 per 120; 0 inside hush volumes. It freezes the world step and every gameplay
+  timer; the flame's spring chain, particles and emissive keep animating (presentation).
+- **Rumble:** envelopes `{motor, strength, attack, hold, release, class}` from ACTION §6.1; mixer = max
+  per motor, class-3 ducking of classes 0–1 to 30 % for 18 steps, forced silences mute classes 0–1
+  only, floor 0.12, link bonus capped +0.10 H / +0.08 L, zero on pause, focus loss and in hush
+  volumes. Output: **two levels per frame**.
+- **Camera:** kicks (plant 2.5 cm, connect 1 cm, vault 2 cm, hard landing 3 cm; caps 4 cm / 0.3°) and
+  trauma (bells 0.15, the chapter's peak 0.3) with deterministic value noise, into `CameraView`.
+- **Audio:** contact sounds as `AudioCmd` on the contact step; the iron-phrase note index; the sub-bass
+  layer for keyboard players.
+- **Glints:** a 2-frame emissive on a valid target entering reach; a soft glint on plant points inside
+  the capsule's forward projection 0.4 s ahead; the keyboard flash on the struck spot.
+- **FrameView** (`st_frame.h`, owned by the core team): `RumbleView {float low; float high;}` every frame;
+  `BreathView {links, note, ribbon_len, hush}`; strike debug shapes in `debug`; the existing one-shot
+  `FeedbackEvent` list stays for information (hit-stop, shake).
+
+### 10.8 Data and contracts
+- `Content/Sunturn/Data/feel.json`: every number of ACTION §2 and §6, hot-reloadable (F5); the single
+  source. The garden demo's `BodyParams` and the motion brief's assumed speeds are superseded.
+- **One clip contract:** `st_player.h` `player_clip_names` is replaced by the merged action + puzzle list
+  of ACTION §9 (16 keyed Lale clips plus the existing puzzle clips: `kneel_kindle`, `reach_up_lamp`,
+  `pick_up`, `put_down`, `push`, `pull_hold`, `astrolabe_*`, `door_enter`, `sit`, `ride_*`, `call`,
+  `point`, `light_taper`, gestures); `hop`, `stairs_up`, `stairs_down`, `ladder` and the on-the-spot
+  `turn` are retired before anything is keyed. (Core team edit; listed here so it is not forgotten.)
+- Chapter data: `collision`, `sockets`, `hush`, `routes`, `karaltilar` (id, owner, morning band, home,
+  want, loop, door lamp, per-person block).
+
+### 10.9 Build order (replaces §7's M1/M3 movement items)
+| Step | Builds | Done when |
+|---|---|---|
+| L0 | lab phase 0 on the owner's PC: the force-feedback call verified into `docs/ue_api_facts.json` and the stubs; rumble test page | the owner feels both motors |
+| L1 | `st_body` + its tests; lab phase A | phase A gate (ACTION §11) |
+| L2 | `st_strike`, `st_feedback` + tests; lab phase B | phase B gate |
+| L3 | `st_breath`, cap/copy/paste, vault, sockets; lab phase C | phase C gate |
+| L4 | `st_karalti` + the person-shaped stand-in; lab phase D | phase D gate |
+| M3′ | world simulation with `st_body` in step 4 (player), Lokum on his generated path, the hour field taking hand flames only while grounded, sockets as sources, karaltılar after actors | `make -C native test` green; P2 and I3 `.sol` (with `goto`) pass |
+| V′ | platform StandSet, reachability graph, route bot, V19–V27, collision export from Blender, overlay | D1–D5 green on P; route bots green |
+| Slice | P with Son Tur; the Street at night as a stand-alone room; shell wiring | PC captures; the owner plays |
+| L5 | lab phase E (hook) only if C/D show staleness | — |

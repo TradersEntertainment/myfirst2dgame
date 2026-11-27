@@ -1,0 +1,6 @@
+{"format": "charmotion-pose/1", "name": "run_pass",
+ "about": "Run, the left knee drives past the standing right leg; the body begins to rise.",
+ "pelvis": {"pos": [0, -0.05, -0.005], "rot": [-10, 3, -2]},
+ "fk": {"spine_01": [-2, -1, 0], "spine_02": [-2, -1, 0], "spine_03": [-1, -1, 0], "spine_04": [0, 0, 0], "spine_05": [1, -1, 0],
+        "neck_01": [6, 0, 0], "neck_02": [3, 0, 0], "head": [2, 0, 0]},
+ "head_level": 0.6}

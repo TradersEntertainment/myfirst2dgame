@@ -45,6 +45,15 @@ enum class Button : std::uint8_t {
     Pause,        // Esc / Start; also menu back
     Back,         // Backspace / B(pad): menu back, close journal
     DebugOverlay, // F1 toggles the overlay drawn by the core
+    // ACTION.md 2.2 (M3, additive): polled now, read by the action layer (M3b) later. The core
+    // already reads Strike for the fire acts at Lokum and at lamps (kindle, meet, put out with a
+    // 0.6 s hold) and Hands for the hand interactions; Interact (keyboard E) still does both,
+    // hands first. Jump is the action layer's jump (pad A / Space); the rail body treats it like
+    // Hop. Cap (pad LB tap / F) is unused until M3b. Strike held = Strike in InputState::down.
+    Jump,         // A(pad) / Space
+    Strike,       // X(pad) / J / left mouse button: fire and contact
+    Cap,          // LB(pad) tap while the astrolabe is lowered / F
+    Hands,        // B(pad) / E: pick up, open, push, put back (keyboard E = Interact does this too)
     Count
 };
 

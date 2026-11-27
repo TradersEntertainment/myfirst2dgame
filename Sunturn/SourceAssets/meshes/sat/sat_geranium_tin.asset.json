@@ -1,0 +1,91 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "cinematic",
+  "assetId": "sat_geranium_tin",
+  "set": "sat",
+  "category": "prop_small",
+  "tags": [
+    "plant",
+    "tin",
+    "kf1"
+  ],
+  "default_layer": "play",
+  "sway": "tuft",
+  "file": "sat_geranium_tin.glb",
+  "fileBytes": 102092,
+  "glb_sha1": "fdcd645ace86986ac9122dcba08e4aa77584a0c0",
+  "bounds": {
+    "min": [
+      -0.1356,
+      0,
+      -0.0776
+    ],
+    "max": [
+      0.1508,
+      0.3729,
+      0.0807
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    0.2864,
+    0.3729,
+    0.1583
+  ],
+  "origin": "ground",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 144,
+  "budget": 12000,
+  "materials": [
+    "foliage",
+    "opaque"
+  ],
+  "textures": [
+    {
+      "name": "sat_geranium_tin_cards",
+      "mime": "image/png",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 25443
+    },
+    {
+      "name": "sat_geranium_tin_tin_normal",
+      "mime": "image/jpeg",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 17020
+    },
+    {
+      "name": "sat_geranium_tin_tin_orm",
+      "mime": "image/jpeg",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 28883
+    },
+    {
+      "name": "sat_geranium_tin_tin_base",
+      "mime": "image/jpeg",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 22290
+    }
+  ],
+  "sockets": {},
+  "preview": "previews/assets/sat/sat_geranium_tin.jpg",
+  "generator": "pipeline/assets/sat/pots_plants.py",
+  "source_hash": "9d751b671ff96bae9451789d8dae4182c6a68803",
+  "kit_version": "1.0"
+}

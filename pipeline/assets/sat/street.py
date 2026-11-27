@@ -142,6 +142,17 @@ def street(k):
     puddle = geo.obj_from_pydata('puddle', pv, pf, slot='opaque_wet', smooth=True)
     _tile_uv(puddle)
     parts.append(puddle)
+    for j, (cx2, cy2, rx, ry) in enumerate(((-6.9, -2.6, 0.9, 0.5), (3.4, -3.4, 0.7, 0.35), (-2.6, -4.6, 0.5, 0.3))):
+        pv2 = [(cx2, cy2, z_fn(cx2, cy2) + 0.003)]
+        for i in range(20):
+            a = 2 * math.pi * i / 20
+            rr = 1.0 + prng.uniform(-0.25, 0.25)
+            x, y = cx2 + math.cos(a) * rx * rr, cy2 + math.sin(a) * ry * rr
+            pv2.append((x, y, z_fn(x, y) + 0.003))
+        p2 = geo.obj_from_pydata('wet%d' % j, pv2, [(0, 1 + i, 1 + (i + 1) % 20) for i in range(20)], slot='opaque_wet',
+                                 smooth=True)
+        _tile_uv(p2)
+        parts.append(p2)
     # the gutter: dished dressed slabs (0.3 wide, 4 cm deep)
     nx = 280
     verts, faces = [], []
@@ -181,7 +192,14 @@ def street(k):
         cards.append(dict(pos=(x, y, z), w=rng.uniform(0.08, 0.16), h=rng.uniform(0.06, 0.16), yaw=rng.uniform(-0.6, 0.6),
                           lean=rng.uniform(-0.1, 0.2), bend=0.1, region=leaf_at.uv('w%d' % rng.randrange(4), inset=0.01),
                           segs=2))
-    for i in range(55):
+    for i in range(110):
+        if i >= 55:
+            x = rng.uniform(-8, 6)
+            y = rng.uniform(-12, 0.2)
+            cards.append(dict(pos=(x, y, z_fn(x, y) - 0.004), w=rng.uniform(0.11, 0.17), h=rng.uniform(0.035, 0.06),
+                              yaw=rng.uniform(-0.9, 0.9), lean=rng.uniform(1.1, 1.3), bend=0.0,
+                              region=leaf_at.uv('d%d' % rng.randrange(2), inset=0.01), segs=1))
+            continue
         if i < 35:
             x = rng.uniform(-3.4, 3.6)
             y = rng.uniform(0.85, 1.05)

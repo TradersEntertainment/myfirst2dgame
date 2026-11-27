@@ -15,6 +15,14 @@ Authoring rules for every chapter:
 - Each "second right answer" ships as `solutions/<id>_alt.sol` or is cut.
 - Lokum's candle at chapter start: **P out (asleep), I out, IV out, IX out, X lit at 20:10, XII
   lit at 22:40, F out.**
+- *[action, 2026-11-27]* **What the free body forces** (`ACTION.md`, binding): every gate, wall or
+  fence that a Lokum-sending step depends on is **full height** (≥ 2.6 m, or a door to the
+  ceiling), never within mantle or vault reach (V24); from every foothold there is a way back to a
+  node where Lokum answers *come* (V25); **no strike point, socket or iron lane within reach +
+  0.3 m of a ★ anchor and none inside a ★ puzzle's space** (V21); no strike point within 1.5 m of
+  an occupied window; hush volumes on every ★ anchor (V27). Per chapter: one set piece and two
+  iron lanes, outside puzzle spaces with an open condition and out of the last 3 minutes before
+  the shiver. Every puzzle's logic below is unchanged.
 
 ---
 
@@ -81,7 +89,10 @@ strikes a match → a plain 05:17 flame (lavender glass). He wakes, stretches, t
 
 **P3 · Merdiven Altı / Under the Stairs** (minute 6–7.5) — sending.
 Stair gate latched; send Lokum through the 30 cm cupboard gap; he head-butts the latch
-(`gate_open`). *Optional:* light Grandpa's hanging lamp with a taper from an evening Lokum → his
+(`gate_open`). *[action, 2026-11-27]* The stair gate is a **door to the ceiling** of the stair
+shaft (V24), so no jump or mantle passes it. **His pole** lies on his bench in the workshop, the
+hood half-threaded under the loupe: Lale threads the wick and fits the hood (3 s close interact,
+clip `hood_repair`). The pole is hers from here on, capped and cold. *Optional:* light Grandpa's hanging lamp with a taper from an evening Lokum → his
 corner lives at 18:47: the wall clock's aperture shows sunset, the stove ticks warm, the kettle
 hums and two tea glasses stand ready on the tray, and nobody sits down (`DIRECTION_V2.md` §1: the
 hour comes back, not the person). It stays lit when they leave.
@@ -93,6 +104,20 @@ while the great face stays at 5:17, out of his light (foreshadows F). Otherwise 
 skipped; no kindle is ever scripted. Fade to the gate road: the town's own 05:17 life sees them
 off (the black cat pacing, the baker waving). Chapter complete.
 
+*[action, 2026-11-27]* **The hand in P.** P1–P4 are the body only: walk, run, jump, land (the
+bus-stop wall, the garden steps, a handcart); no strike point anywhere in P1–P2's spaces and none
+within 3 m of P2's anchors (the lantern's port is exempt by name: it is P2's intended source).
+**Set piece "Son Tur" / The Last Round** (≈ 90 s, between P4's fade and the gate road; `ACTION.md`
+§8.1): a cold hanging fire bell and two swinging shop signs at the tower foot (the first sweeps);
+cap and sweep Grandpa's lantern (the capped pole copies 18:47; the lantern takes from no one); his
+own round of six old oil bracket lamps down the stepped lane, lit in passing (honey pools; the
+shops' awning arms roll out where they reach: Saatli's routine fixture, plant-only); the first
+plant on a bollard; the **vault** over the fallen steps at the last turn (3.0 m gap; a perfect
+vault reaches the upper landing 3.6 m out with his resting bench; the plain stairs are the lower
+line); **his rest stone** with an iron ring (a socket: planting and letting go moves only the
+light). The lit windows inside the pools have no strike point within 1.5 m. The chalk arrows on
+the walls are fresh: he redrew them after every rain. Nothing in Son Tur is a progress condition.
+
 ### Hour table (P)
 | Object (`of_place`) | Anchor | 05:17 (sky) | 18:47 (Grandpa's) |
 |---|---|---|---|
@@ -103,7 +128,8 @@ off (the black cat pacing, the baker waving). Chapter complete.
 | Grandpa's stove (optional) | stove | cold | ticking warm, kettle hums |
 
 **Rooms:** workshop interior, stair shaft, clock room. **Latches:** `lokum_awake`, `has_key`,
-`door_open`, `gate_open`, `astrolabe_set`.
+`door_open`, `gate_open`, `astrolabe_set`. *[action, 2026-11-27]* Chapter data `pole_found` (P3,
+not a progress input) and `pole_hood: true` from the repair on.
 **Assets (≈ 1.5 days):** `sat_door_lantern`, `sat_shop_clock` with hands and aperture disc,
 `cmn_taper`, `sat_taper_tin`, akşam sefası in two states, the neighbour (townsperson rig + outfit:
 window idle, watering), shutter states, setting dial with aperture. Removed: `fish`.
@@ -134,7 +160,8 @@ sky lesson.
 crows; the pilot wakes (`pilot_awake`) and walks to his bench.
 
 **I2 · Ateşleyici / The Burner** — teaches kindling.
-Gate: send Lokum through the tunnel (`gate_open`). The pilot points at the burner. A taper at
+Gate: send Lokum through the tunnel (`gate_open`). *[action, 2026-11-27]* The field gate and the
+tuff wall beside it are full height (≥ 2.6 m, V24); the tunnel is the only way. The pilot points at the burner. A taper at
 Lokum does nothing (both cold; Lale pats her pocket for the matchbox). The prompt over Lokum shows E + a match: Lale
 kneels and strikes a fresh flame at the sky's hour; the rim shows his flame glyph. Taper from
 Lokum → burner (reach 0) → it roars, the envelope fills in three stages. When she next turns the
@@ -157,6 +184,14 @@ sky, his glyph stays put and a small cloud of motes appears around him: the firs
   pilot (which also refutes "he just needs a lamp"). A rose Lokum at the sock under a still sky:
   the sock flaps stiff in a small rose pool of breeze while every other cloth hangs still.
 - Board when `rope_a && rope_b && burner_lit && stage >= 3 && pilot_go`.
+
+*[action, 2026-11-27]* **The field has no iron, no lamp and no socket** (fixture density zero);
+hush volumes on `pilot` and `windsock`. **The ridge path between I2 and I3** (the chapter's set
+piece, a sketch until the owner decides on the journey) uses only what I2 taught: a cave-door lamp
+lit from Lokum at the current sky, and the copy. Its routine fixture (dovecote landing boards, out
+because the sky is already past 05:45) stays on one sky state, and the boards are **plant-only
+strike points, never standable**. No kept hour against a turned sky before I3; no socket on the
+ridge. I is not in the action layer's vertical slice.
 
 **I4 · İlk Işın / The First Ray** — unchanged; the catch reads the sky only. A settled Lokum's pool
 rides up with the basket (allowed in play, never in marketing; nothing of the place rides in it).
@@ -195,6 +230,10 @@ rides up with the basket (allowed in play, never in marketing; nothing of the pl
 
 **IV3 · Işık Aktarması / The Light Relay** — unchanged (sky).
 
+*[action, 2026-11-27]* **The set piece is at the ferry and the relay (IV1, IV3)**: jetty bollards
+and sluice posts as iron, the long line on flat ground. **The shaduf of IV2 is never a strike
+point** and stays the farmer's working tool; nothing in IV2's space is iron or a socket.
+
 **Assets (≈ 1.5 days):** farmer and grandson (townsperson rig, two outfits): lunch, rise, shaduf
 work; reed mat; the dynamic shaduf.
 
@@ -206,7 +245,9 @@ work; reed mat; the dynamic shaduf.
 the start.
 
 **IX1 · Fenerci / The Lamplighter** (bridge).
-The lamplighter lends his **pole** (carries a flame under a hood; no pool while carried). The five
+The lamplighter lends his **pole** (carries a flame under a hood; no pool while carried).
+*[action, 2026-11-27]* He no longer lends it: Lale carries grandfather's pole, and he watches her
+use it (the valve's lesson is unchanged: her pole lit from an 18:40 flame is refused). The five
 bridge gas lamps have a **clock valve** (`catch_if: between(kindle_hour, 19.5, 4.0)`). A pole lit
 from an 18:40 flame is refused even after the sky is turned to 20:00: the flame remembers (honey
 hood, the valve's tiny dial shows the moon). Fix: kindle Lokum after 19:30 and touch him with the
@@ -235,6 +276,16 @@ light their carved house signs (the door code, unchanged).
 - *Second answer:* the clockmaker accepts any evening-band flame.
 - *Pitch clip (storyboard):* one pole lighting the identical houses' lamps one after another,
   each house changing hour, then the wide shot.
+- *[action, 2026-11-27]* **By day** the house kit carries iron (kerb bollard; lamp post with a
+  plant-only bar 1.4 and crown 2.6; plant-only sign bracket 2.1; awning arms on ground-floor shops;
+  eave brackets above the windows), a playground on the way, never required, **no plant point
+  within 1.5 m of a resident's window**, cats on the sill away from the lamp. A lit pole sweeping a
+  lit lamp follows R2 with the overwrite guard (`ACTION.md` A2.3). The latch reads only residents'
+  hours, as before.
+- *[action, 2026-11-27]* **By night** the same street is the action layer's stand-alone room
+  (`ACTION.md` §8.4), played **before** the day is solved in its authored start state (lamps 70 and
+  76 burning Dawn, 82 unlit, **no lamp at 88**), with the seamstress's and the clockmaker's
+  karaltılar and one socket in the arcade. Nothing in the night room writes `street_ready`.
 
 **IX3 · Dişli Takımı / The Gear Train** — unchanged.
 
@@ -279,6 +330,10 @@ her to sunbathe; Lale standing between keeps her asleep.
 - *Wrong tries:* the bell under cloud rings beautifully; the monk points at the window and lays
   fresh incense (`reset ember 0`; never a latch).
 
+*[action, 2026-11-27]* **The set piece is on the stone-lantern path** (sparse iron, bells, one
+socket for the long hold), outside X2's anchors by reach + 0.3 m. **X3's hall doors are never a
+socket's subject** and nothing in X3's space is iron: Answer B stays exactly as written.
+
 **Assets (≈ 1 day):** five drifts in two poses, sliding doors with the monk's slide clip, cushion
 paw mark, snow cat on the rock (existing cat set).
 
@@ -295,6 +350,9 @@ hour.* Candle lit at 22:40. The sea never parts: the tide is the sky's.
 **Lokum lights the great lamp** (companion interactable, not a one-shot: it repeats whenever he is
 at the wick with a different hour). A taper bundle in the lantern room; the lamp also takes a
 taper (Lale climbs the ladder there anyway). `lamp_lit` latches the first time.
+*[action, 2026-11-27]* The great lamp's wick door is **not a sweep target** (`light_by: ["lokum",
+"taper"]`): Lokum's hoist role stays. The set piece (the climb in the pier's storm rigging) ends at
+the gallery **before** XII2.
 
 **XII3 · Kayıp Tekne / The Lost Boat** — ★.
 - On the pier the **keeper** lights her window lantern every evening at 20:00, as she has since
@@ -342,9 +400,21 @@ tool:
 A wrong hour wakes the corner at that hour (hedgehogs under the market awning at noon), relit
 freely. All five → `lamps_ok`. Saatli holds six hours at once: five lamps and his lantern.
 
+*[action, 2026-11-27]* **The five tools are enforced by data, not by habit**, so the pole cannot do
+every corner: the **bakery** lamp hangs inside the shop (a room; a sweep never crosses a portal;
+she carries a taper in); the **plane tree** lamp is the pole's (`light_by: ["pole"]`, too high for a
+hand); the **tea house** lamp takes only a taper (`light_by: ["taper"]`: "his evening, from his
+hand"); the **fountain garden** wall is full height and its gate a door to the top (V24): only
+Lokum through the gap; the **gate road** lamp hangs in a bramble arch the pole cannot swing into
+(`light_by: ["taper", "lokum"]`). **F1 is a standing puzzle:** no iron lane and no socket in its
+spaces; the run across the town's iron comes after `lamps_ok`, as the walk to the lantern.
+
 **F2 · Gündöndü / Sunturn** — the rule's last act.
 - With `lamps_ok`, and only then, Grandpa's lantern can be put out (`snuff_if: lamps_ok`); the
-  game never prompts it. Lale stands under it. Hold E: she cups her hands and blows. His honey
+  game never prompts it. Lale stands under it. Hold E: she cups her hands and blows.
+  *[action, 2026-11-27]* With the pole this is MECHANIC R1.6's one rule: she leans the pole
+  against the wall; the strike button held is her cupped hands and the breath in; **letting go
+  after ≥ 1.2 s is the breath out that blows it out**. No rumble. His honey
   pool closes: the shop clock falls back to 5:17, the neighbour's shutters close, the akşam
   sefası shut. The tea house lamp still carries his fire.
 - With his lantern out, the astrolabe turns Saatli's sky for the first time (`time_unlock`).

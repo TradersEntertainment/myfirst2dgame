@@ -1,0 +1,82 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "cinematic",
+  "assetId": "sat_cigarette_ends",
+  "set": "sat",
+  "category": "prop_small",
+  "tags": [
+    "litter",
+    "funeral",
+    "kf1"
+  ],
+  "default_layer": "play",
+  "sway": "none",
+  "file": "sat_cigarette_ends.glb",
+  "fileBytes": 19532,
+  "glb_sha1": "ffaac66fffea36930fa7f47932f9a854d21a0ad8",
+  "bounds": {
+    "min": [
+      -1.314,
+      -0.0307,
+      -1.068
+    ],
+    "max": [
+      1.2139,
+      0.0083,
+      0.2281
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    2.5279,
+    0.039,
+    1.2961
+  ],
+  "origin": "custom",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 168,
+  "budget": 12000,
+  "materials": [
+    "opaque"
+  ],
+  "textures": [
+    {
+      "name": "sat_cigarette_ends_atlas_normal",
+      "mime": "image/jpeg",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 2697
+    },
+    {
+      "name": "sat_cigarette_ends_atlas_orm",
+      "mime": "image/jpeg",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 745
+    },
+    {
+      "name": "sat_cigarette_ends_atlas_base",
+      "mime": "image/jpeg",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 5617
+    }
+  ],
+  "sockets": {},
+  "preview": "previews/assets/sat/sat_cigarette_ends.jpg",
+  "generator": "pipeline/assets/sat/street.py",
+  "source_hash": "69767d7d25085ac1d4428338f91a3ef87d5e5b22",
+  "kit_version": "1.0",
+  "notes": "origin = scene (106, 0, 0); six flattened ends in the gutter and against the step."
+}

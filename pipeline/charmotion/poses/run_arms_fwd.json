@@ -1,0 +1,6 @@
+{"format": "charmotion-pose/1", "name": "run_arms_fwd",
+ "about": "Run arms when the RIGHT foot strikes: the free left arm pumped forward (elbow ~90 deg), the right hand holding the pole in the trail carry (ACTION 2.4: 1.8 m; LALE 7: balance point at hip height, head up behind).",
+ "arms": {"l": {"wrist": [0.11, 1.12, -0.2], "elbow": [0.35, -0.9, 0.5], "clavicle": [0, 4, 0]},
+          "r": {"elbow": [-0.3, -0.3, 1.0]}},
+ "hands": {"l": {"fist": 0.55}, "r": {"fist": 1.0}},
+ "pole": {"grip": [-0.25, 0.86, 0.07], "angle": 156, "slide": 1.0, "side": -3}}

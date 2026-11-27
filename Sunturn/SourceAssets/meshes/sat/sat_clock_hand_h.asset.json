@@ -1,0 +1,83 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "cinematic",
+  "assetId": "sat_clock_hand_h",
+  "set": "sat",
+  "category": "prop_small",
+  "tags": [
+    "clock",
+    "brass",
+    "driven",
+    "kf1"
+  ],
+  "default_layer": "play",
+  "sway": "none",
+  "file": "sat_clock_hand_h.glb",
+  "fileBytes": 14908,
+  "glb_sha1": "fcaada0e99db6089df27aa7e500da6e7db12d5e2",
+  "bounds": {
+    "min": [
+      -0.0168,
+      -0.03,
+      -0.005
+    ],
+    "max": [
+      0.0168,
+      0.13,
+      0.001
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    0.0336,
+    0.16,
+    0.006
+  ],
+  "origin": "custom",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 96,
+  "budget": 12000,
+  "materials": [
+    "opaque"
+  ],
+  "textures": [
+    {
+      "name": "sat_clock_hand_h_atlas_normal",
+      "mime": "image/jpeg",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 1055
+    },
+    {
+      "name": "sat_clock_hand_h_atlas_orm",
+      "mime": "image/jpeg",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 5128
+    },
+    {
+      "name": "sat_clock_hand_h_atlas_base",
+      "mime": "image/jpeg",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 1899
+    }
+  ],
+  "sockets": {},
+  "preview": "previews/assets/sat/sat_clock_hand_h.jpg",
+  "generator": "pipeline/assets/sat/clock_parts.py",
+  "source_hash": "2a197a5eabdb8c4cf88bdc8ed1ad1bc5f61b3772",
+  "kit_version": "1.0",
+  "notes": "origin = arbor; points to 12 at rest; roll clockwise."
+}

@@ -1,0 +1,65 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "cinematic",
+  "assetId": "sat_aksam_sefasi_open",
+  "set": "sat",
+  "category": "shrub",
+  "tags": [
+    "plant",
+    "flower",
+    "kf1",
+    "hour"
+  ],
+  "default_layer": "play",
+  "sway": "tuft",
+  "file": "sat_aksam_sefasi_open.glb",
+  "fileBytes": 49708,
+  "glb_sha1": "1b1c086beccf5fd9c07563006f23b10ffe45d076",
+  "bounds": {
+    "min": [
+      -0.2712,
+      0,
+      -0.1497
+    ],
+    "max": [
+      0.2044,
+      0.3765,
+      0.1412
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    0.4756,
+    0.3765,
+    0.2909
+  ],
+  "origin": "ground",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 64,
+  "budget": 30000,
+  "materials": [
+    "foliage"
+  ],
+  "textures": [
+    {
+      "name": "sat_aksam_sefasi_open_cards",
+      "mime": "image/png",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 44811
+    }
+  ],
+  "sockets": {},
+  "preview": "previews/assets/sat/sat_aksam_sefasi_open.jpg",
+  "generator": "pipeline/assets/sat/pots_plants.py",
+  "source_hash": "31c4b311f80d462d4c0d506c7a25b0cfaf1b6027",
+  "kit_version": "1.0",
+  "notes": "18:47 state: flowers open (the pool hour)."
+}

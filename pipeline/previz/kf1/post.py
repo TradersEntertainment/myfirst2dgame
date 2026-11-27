@@ -113,8 +113,8 @@ def stars(shape, sky, scene, cam_key):
     az = rng.uniform(0, 2 * np.pi, n)
     el = np.arcsin(rng.uniform(np.sin(np.radians(S['min_elev_deg'])), 1.0, n))
     d = np.stack([np.cos(el) * np.sin(az), np.sin(el), np.cos(el) * np.cos(az)], -1)
-    mag = np.exp(rng.normal(0, 0.9, n))
-    mag = mag / mag.max() * 6 + 0.15
+    mag = np.exp(rng.normal(0, S.get('sigma', 0.9), n))
+    mag = np.minimum(mag / np.percentile(mag, 99.5), 1.0) * 6 + 0.05
     p = np.array(C['pos'], float)
     f = np.array(C['look_at'], float) - p
     f /= np.linalg.norm(f)

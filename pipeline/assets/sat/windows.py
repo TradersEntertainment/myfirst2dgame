@@ -16,7 +16,7 @@ import math
 
 import numpy as np
 
-from cozykit import geo, surface
+from cozykit import geo, glass, surface
 from cozykit.registry import asset
 
 from _sat import slab, uv_project
@@ -78,7 +78,7 @@ def window_open(k):
     lace.add_array('lace', (0, 0, 1, 1), _lace, 'lacev1', seed=1)
     k.material('opaque', fw['base'], normal=fw['normal'], orm=fw['orm'])
     k.material('opaque_room', fr_['base'], normal=fr_['normal'], orm=fr_['orm'])
-    k.material('glass', None, color=(0.722, 0.787, 0.738), rough=0.08)
+    glass.declare(k, 'glass', color=(0.722, 0.787, 0.738), rough=0.08)
     k.material('foliage_lace', lace, rough=0.9)
     parts = []
     hw = W / 2

@@ -19,7 +19,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'sat'))
 
-from cozykit import geo, surface  # noqa: E402
+from cozykit import geo, glass, surface  # noqa: E402
 from cozykit.registry import asset  # noqa: E402
 
 from _sat import slab, uv_project  # noqa: E402
@@ -48,7 +48,7 @@ def lokum_lantern(k):
     f.col = surface.lerp(surface.hexc('#FFB46B'), surface.hexc('#FFF0D0'), surface.smooth(f.Y, 0.02, 0.07))
     fl = at.files()
     k.material('opaque', fl['base'], normal=fl['normal'], orm=fl['orm'])
-    k.material('glass', None, color=(0.722, 0.787, 0.738), rough=0.07)
+    glass.declare(k, 'glass', color=(0.722, 0.787, 0.738), rough=0.07)
     k.material('emit_fire', fl['base'], emit=30.0)
     parts = []
     s = 0.04

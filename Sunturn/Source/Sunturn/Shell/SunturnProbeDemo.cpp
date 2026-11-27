@@ -626,7 +626,7 @@ void FSunturnProbe::StartDemoReplay(FSunturnFrame& Out)
 	ReplayDone = 0;
 	ReplayMarksOk = 0;
 	ReplayMarksBad = 0;
-	ReplayFirstBadMark.Reset();
+	ReplayFirstBadMark = FString();
 	ReplayEventsLogged = 0;
 	ReplayKeyDiffs = 0;
 	DemoReplayEvents.reset(DemoReplay, stdemo::replay_engine_hour_tolerance);
@@ -764,10 +764,12 @@ bool FSunturnProbe::FinishDemoReplay()
 	{
 		UE_LOG(LogSunturn, Warning, TEXT("replay keys: %d updates got other levels than the record"), static_cast<int32>(ReplayKeyDiffs));
 	}
-	UE_LOG(LogSunturn, Log, TEXT("replay finished: %d updates, %d marks (%d OK), events %d/%d matched, digest %s expected %s RESULT %s"),
-		static_cast<int32>(ReplayDone), static_cast<int32>(DemoReplay.marks.size()), static_cast<int32>(ReplayMarksOk),
-		static_cast<int32>(DemoReplayEvents.matched()), static_cast<int32>(DemoReplayEvents.expected_total()), *HexText(Digest),
-		*HexText(DemoReplay.final_digest), bOk ? TEXT("OK") : TEXT("FAILED"));
+	UE_LOG(LogSunturn, Log, TEXT("replay marks: %d OK, %d MISMATCH; event mismatches: %d"), static_cast<int32>(ReplayMarksOk),
+		static_cast<int32>(ReplayMarksBad), static_cast<int32>(DemoReplayEvents.mismatch_count()));
+	UE_LOG(LogSunturn, Log, TEXT("replay finished: %d updates, %d marks, events %d/%d matched, digest %s expected %s RESULT %s"),
+		static_cast<int32>(ReplayDone), static_cast<int32>(DemoReplay.marks.size()), static_cast<int32>(DemoReplayEvents.matched()),
+		static_cast<int32>(DemoReplayEvents.expected_total()), *HexText(Digest), *HexText(DemoReplay.final_digest),
+		bOk ? TEXT("OK") : TEXT("FAILED"));
 	bReplayPassed = bOk;
 	bReplayFinished = true;
 	return bOk;
