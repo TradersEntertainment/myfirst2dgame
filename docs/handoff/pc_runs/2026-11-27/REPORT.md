@@ -764,3 +764,10 @@ What the pictures show:
   `base_property_overrides.two_sided` / `blend_mode` (and `override_*`) instead; note these hold the instance's
   values even when not overridden (the masked / two-sided values above came from there).
 - `UDirectionalLightComponent::SetForwardShadingPriority(int32)` removes the twilight on-screen message.
+
+---
+
+# Round 6 - the light maquette
+
+Full report, the 19 pictures and their diagnostics: `demo1/REPORT.md`. Build 0 errors / 0 warnings (the new Demo and Core files included); 19 unattended runs exit 0; two shell fixes (HUD prompt overlap; one log line per player action) and three tuned values in `probe_demo.json` (lamps 6 cd, Lokum 8 cd, English help line); force feedback: `APlayerController::PlayDynamicForceFeedback` (`PlayerController.h:1315`), no asset, `Engine` only. Playing itself unverified (no key input in unattended runs).
+
