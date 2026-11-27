@@ -27,18 +27,18 @@
   },
   {
    "key": "motion.pop_body_mm",
-   "value": 9.4,
+   "value": 30.0,
    "lo": null,
    "hi": 15,
    "bar": "M-2",
    "P": false,
-   "pass": true,
+   "pass": false,
    "note": "foot_r into walk_b at 1.50 s (1 changes)",
    "label": "worst pop at a clip change, body (mm)"
   },
   {
    "key": "motion.pop_tip_mm",
-   "value": 0.0,
+   "value": 0.2,
    "lo": null,
    "hi": 40,
    "bar": "M-2",
@@ -154,7 +154,7 @@
     "to": "walk_b",
     "group": "body",
     "joint": "foot_r",
-    "excess_mm": 9.4,
+    "excess_mm": 30.0,
     "key": "motion.pop_body_mm"
    },
    {
@@ -162,7 +162,7 @@
     "to": "walk_b",
     "group": "tips",
     "joint": "braid_04",
-    "excess_mm": 0.0,
+    "excess_mm": 0.2,
     "key": "motion.pop_tip_mm"
    }
   ],

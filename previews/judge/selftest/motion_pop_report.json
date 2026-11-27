@@ -27,7 +27,7 @@
   },
   {
    "key": "motion.pop_body_mm",
-   "value": 54.9,
+   "value": 99.6,
    "lo": null,
    "hi": 15,
    "bar": "M-2",
@@ -38,7 +38,7 @@
   },
   {
    "key": "motion.pop_tip_mm",
-   "value": 0.0,
+   "value": 0.2,
    "lo": null,
    "hi": 40,
    "bar": "M-2",
@@ -154,7 +154,7 @@
     "to": "walk_b",
     "group": "body",
     "joint": "hand_l",
-    "excess_mm": 54.9,
+    "excess_mm": 99.6,
     "key": "motion.pop_body_mm"
    },
    {
@@ -162,7 +162,7 @@
     "to": "walk_b",
     "group": "tips",
     "joint": "braid_04",
-    "excess_mm": 0.0,
+    "excess_mm": 0.2,
     "key": "motion.pop_tip_mm"
    }
   ],

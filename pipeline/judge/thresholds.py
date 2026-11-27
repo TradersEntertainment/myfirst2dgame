@@ -29,6 +29,6 @@ def check(key, value, lo=None, hi=None):
     if value is None:
         ok = None
     else:
-        ok = (lo is None or value >= lo) and (hi is None or value <= hi)
+        ok = bool((lo is None or value >= lo) and (hi is None or value <= hi))
     return {"key": key, "value": value, "lo": lo, "hi": hi, "bar": t["bar"], "P": bool(t.get("P")),
             "pass": ok}

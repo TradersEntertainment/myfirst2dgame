@@ -9,9 +9,9 @@ per sample, events). Copied logic (never imported) from pipeline/charmotion/meas
 1. Foot drift per contact (ball joint below 4.5 cm and slower than 0.25 m/s vertically for >= 0.05 s):
    horizontal drift in mm; a contact within 0.25 s of a clip change counts as a transition (15 mm), the
    rest as loop contacts (5 mm).                                                                  M-1
-2. Pops at clip changes: the largest frame-to-frame jump of the body points (hands, feet, head, pelvis;
-   root removed) and of the chain tips within 3 frames of each change, minus the median jump of the
-   +-15 frame window, scaled to a 60 Hz frame.                                                    M-2
+2. Pops at clip changes: for the body points (hands, feet, head, pelvis; root removed) and the chain tips,
+   the frame step minus its local trend (mean of the two steps before and after), within 3 frames of each
+   change; a step discontinuity of d mm reads d mm at any frame rate.                             M-2
 3. Pelvis bob (peak-to-peak of pelvis height per stride, median) in walk and run clips, head lag (ms,
    cross-correlation of pelvis and head vertical velocity).                                       M-4
 4. Left / right twin correlation: the two balls' heights at zero lag inside walk / run (they must
@@ -101,24 +101,29 @@ def foot_contacts(D, trans_window=0.25):
     return out
 
 
-def clip_change_pops(D, pts=BODY, win=15, near=3):
+def clip_change_pops(D, pts=BODY, near=3):
+    """At every clip change: per joint (root removed) the frame step minus its local trend (the mean of the
+    two steps before and the two after), as vectors, in mm; the largest within `near` frames of the change.
+    A step discontinuity of d mm reads as d mm at any frame rate; smooth fast motion reads near zero."""
     names = [n for n in pts if n in D.idx]
     tips = [v[-1] for v in chains_of(D.names).values()]
     out = []
     rel = D.P - D.root[:, None, :]
-    jump = np.linalg.norm(np.diff(rel, axis=0), axis=2) * (D.fps / 60.0)   # mm per 60 Hz frame (m)
+    step = np.diff(rel, axis=0)                                  # (N-1, J, 3)
     for k in D.changes():
-        lo, hi = max(0, k - win), min(len(jump), k + win)
         for group, members, key in (("body", names, "motion.pop_body_mm"), ("tips", tips, "motion.pop_tip_mm")):
             if not members:
                 continue
             ids = [D.idx[n] for n in members]
-            w = jump[lo:hi][:, ids]
-            nb = jump[max(0, k - 1 - near):min(len(jump), k - 1 + near + 1)][:, ids]
-            excess = (nb.max(0) - np.median(w, 0)) * 1000
-            j = int(np.argmax(excess))
-            out.append({"t": float(D.t[k]), "to": D.clip[k], "group": group, "joint": members[j],
-                        "excess_mm": round(float(excess[j]), 1), "key": key})
+            best = (0.0, members[0], k)
+            for i in range(max(2, k - 1 - near), min(len(step) - 2, k - 1 + near + 1)):
+                trend = (step[i - 2] + step[i - 1] + step[i + 1] + step[i + 2])[ids] / 4.0
+                ex = np.linalg.norm(step[i][ids] - trend, axis=1) * 1000
+                j = int(np.argmax(ex))
+                if ex[j] > best[0]:
+                    best = (float(ex[j]), members[j], i + 1)
+            out.append({"t": float(D.t[k]), "to": D.clip[k], "group": group, "joint": best[1],
+                        "excess_mm": round(best[0], 1), "key": key})
     return out
 
 

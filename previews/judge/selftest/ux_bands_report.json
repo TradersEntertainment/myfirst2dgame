@@ -1,7 +1,7 @@
 {
  "title": "Hour bands · dE00 under colour-vision simulations",
  "subtitle": "MECHANIC R7.1 colours; boxed = cross-side pair (morning side vs evening side)",
- "pass": true,
+ "pass": false,
  "checks": [
   {
    "key": "ux.band_de00_cross",

@@ -324,9 +324,9 @@ def picture_route(tool, data, out):
     d.text((40, 88), "zone 1 (sections 0 - 13)", fill=INK, font=F16)
     draw_route(d, v, strip, pts, palette, 29.0, 53.0)
     top2 = v.bottom + 60
-    v2 = View(52.0, 72.0, -1.0, 2.0, 40, top2, 1720, 250)
+    v2 = View(52.0, 81.0, -1.0, 2.0, 40, top2, 1720, 250)
     d.text((40, top2 - 24), "zone 2's floor (sections 13 - 16: the coyote landing, the buffered jump, the running tap, the blind choices' jumps)", fill=INK, font=F16)
-    draw_route(d, v2, strip, pts, palette, 52.0, 72.0)
+    draw_route(d, v2, strip, pts, palette, 52.0, 81.0)
     names = [m[0] for m in route["marks"]]
     ytop = v2.bottom + 30
     for i, n in enumerate(names):
