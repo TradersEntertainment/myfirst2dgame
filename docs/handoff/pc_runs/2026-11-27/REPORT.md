@@ -460,7 +460,7 @@ the report follows the editor privacy setting `bSendUnattendedBugReports`, line 
   `MaterialInstanceConstant.base_property_overrides` → struct `MaterialInstanceBasePropertyOverrides` with
   `override_usage_flags` and `usage_flags` (ints, readable/writable via get/set_editor_property; they do not
   appear in `dir()`). Before the fix: `override_usage_flags = 262144` (bit 18, Nanite), `usage_flags = 38010881`.
-- Changed (Python, commits `85820c9` + `fece189`), described for the Linux tests:
+- Changed (Python, commits `85820c9` + `c98ec65`), described for the Linux tests:
   - `importer.py`: new constant `ISM_USAGE_BIT = 1 << 7` and new function `allow_instancing(object_path)`:
     loads the mesh; gets `unreal.MaterialInstanceConstant` with `getattr` (returns 0 if missing); for each
     entry of `mesh.static_materials` takes `material_interface`; skips it unless it is a
@@ -568,5 +568,5 @@ Frame rate (smoothed, F9): day 135.7, golden 140.5, dusk 129.2, night 130.8, daw
 
 `07339e8` ray tracing pinned off + `r.RayTracing` in F9 · `17ee1aa` HUD TTF via run-time UFont ·
 `85820c9` setup: instanced-mesh usage on imported material instances · `6a8f926` tinted stand-ins ·
-`2296122` probe.json gap · `fece189` setup hardening · plus the evidence commit with this section.
+`2296122` probe.json gap · `c98ec65` setup hardening · plus the evidence commit with this section.
 No Core file changed. No Unreal process is left running.
