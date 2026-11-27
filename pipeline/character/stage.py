@@ -208,28 +208,52 @@ def _front_from_geometry(co):
     toe_c_score = D @ toe_c
     lap = (low[:, :2].mean(0) - up[:, :2].mean(0)) if len(low) and len(up) else np.zeros(2)
     lap_score = D @ lap
-    prior = 0.15 * np.maximum(D[:, 0], 0)          # weak: the generator usually faces +X
+    prior = 0.02 * np.maximum(D[:, 0], 0)          # a tie-break only: the generator usually faces +X
     score = 0.5 * toe_score / (0.04 * H) + toe_c_score / (0.015 * H) + lap_score / (0.06 * H) + prior
     i = int(np.argmax(score))
     best = angs[i]
     opp = score[(i + 36) % 72]
     side = max(score[(i + 18) % 72], score[(i - 18) % 72])
     margin = (score[i] - max(opp, side)) / (abs(score[i]) + 1e-6)
-    deg = math.degrees(best) % 360
+    coarse = math.degrees(best) % 360
+    deg, sym = _refine_by_symmetry(co, coarse)
     snapped = round(deg / 90.0) * 90 % 360
-    if abs(((deg - snapped + 180) % 360) - 180) <= 15:
+    if abs(((deg - snapped + 180) % 360) - 180) <= 6:
         deg = snapped
     f = np.array([math.cos(math.radians(deg)), math.sin(math.radians(deg)), 0.0])
     conf = 'high' if margin > 0.5 else ('medium' if margin > 0.25 else 'low')
     return {
-        'method': 'geometry', 'vector': f.tolist(), 'deg': deg, 'confidence': conf, 'margin': round(float(margin), 2),
+        'method': 'geometry', 'vector': f.tolist(), 'deg': float(deg), 'confidence': conf, 'margin': round(float(margin), 2),
         'toe_forward_cm': round(float(toe[i] * 100), 1), 'toe_backward_cm': round(float(np.roll(toe, 36)[i] * 100), 1),
         'lap_offset_cm': round(float(lap_score[i] * 100), 1),
+        'coarse_deg': float(coarse), 'mirror_error_cm': round(sym * 100, 2),
         'sole_centroid_ahead_cm': round(float(toe_c_score[i] * 100), 1),
         'note': 'soles reach %.1f cm beyond the ankles forward, %.1f cm back; sole centroid %.1f cm ahead of the ankles; '
-                'lower body %.1f cm forward of the upper; margin over the next direction %.0f %%' % (
-                    toe[i] * 100, np.roll(toe, 36)[i] * 100, toe_c_score[i] * 100, lap_score[i] * 100, margin * 100),
+                'lower body %.1f cm forward of the upper; margin over the next direction %.0f %%; the angle refined '
+                'by left-right mirror symmetry (%.0f -> %.0f deg, mean mirror error %.1f cm)' % (
+                    toe[i] * 100, np.roll(toe, 36)[i] * 100, toe_c_score[i] * 100, lap_score[i] * 100, margin * 100,
+                    coarse, deg, sym * 100),
     }
+
+
+def _refine_by_symmetry(co, coarse_deg, span=35, step=1.0):
+    """The angle (near coarse_deg) whose vertical plane mirrors the figure best onto itself."""
+    from scipy.spatial import cKDTree
+    rng = np.random.default_rng(7)
+    pts = co[rng.choice(len(co), size=min(5000, len(co)), replace=False)]
+    c = np.array([pts[:, 0].mean(), pts[:, 1].mean(), 0.0])
+    p = pts - c
+    tree = cKDTree(p)
+    best = (1e9, coarse_deg)
+    for a in np.arange(coarse_deg - span, coarse_deg + span + 1e-6, step):
+        r = math.radians(a)
+        n = np.array([-math.sin(r), math.cos(r), 0.0])     # the left-right axis (normal of the mirror plane)
+        m = p - 2 * np.outer(p @ n, n)
+        d, _ = tree.query(m)
+        e = float(np.mean(d))
+        if e < best[0]:
+            best = (e, a)
+    return best[1] % 360, best[0]
 
 
 def load_figure(glb, rig=None, height=1.66, front_yaw=None, name='fig'):

@@ -666,10 +666,10 @@
     2.5
    ],
    "yaw": 0,
-   "state": "baker at work, bulb lit",
+   "state": "baker at work, bulb lit; steamed glass at 5 nits (brief 8: at 8 the big pane outshone the lantern in Frame B at thumbnail size)",
    "glass": {
     "color": "#F2D2A6",
-    "nits": 8.0
+    "nits": 5.0
    },
    "emit": {
     "emit_oven": {
@@ -1071,7 +1071,7 @@
  },
  "grade": {
   "exposure": 0.38,
-  "fog_scale": 3.0,
+  "fog_scale": 2.0,
   "white_balance_k": 5600,
   "contrast": 1.08,
   "saturation": 0.92,
@@ -1148,7 +1148,7 @@
   "about": "a no-DOF sky layer (ART_DIRECTION 6.2): fixed star directions projected per camera and drawn only on sky pixels, in post",
   "count": 12000,
   "seed": 7,
-  "nits": 14.0,
+  "nits": 10.0,
   "min_elev_deg": 3
  },
  "clouds": {

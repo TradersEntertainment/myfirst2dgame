@@ -195,9 +195,9 @@ def grade(rgb, pos, sky, scene, cam_key, crop=False):
     G = scene['grade']
     C = scene['cameras'][cam_key]
     x = rgb.astype(np.float64)
-    x = x + stars(x.shape[:2], sky, scene, cam_key)
     x = clouds(x, sky, scene, cam_key)
     x = fog(x, pos, sky, C['pos'], scene['atmosphere']['height_fog'], G)
+    x = x + stars(x.shape[:2], sky, scene, cam_key) * np.exp(-0.15 * G.get('fog_scale', 1.0))
     sm = scene['atmosphere'].get('sea_mist')
     if sm and cam_key in sm.get('frames', []):
         # sea mist: a dense layer below top_y (the lower town), thinning upward over 3 m

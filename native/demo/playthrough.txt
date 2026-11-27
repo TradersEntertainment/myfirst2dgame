@@ -1,16 +1,17 @@
 Saat Bahcesi (the white light maquette) - scripted play-through
 The game is driven only through stdemo::Input (60 updates per second, fixed 1/120 s steps).
 Columns: time since start (s), sky hour, what happened. Rule numbers: docs/design/MECHANIC.md.
+[mark ...]: the capture points of the replay record (Content/Sunturn/Data/probe_demo_replay.txt).
 
-== start: sky 18:45, everything unlit, Lale at x 6, Lokum behind her, the taper in its tin
-   0.00  18:45  street (start):
+== start: sky 18:45, everything unlit, Lale at x 6, Lokum behind her, the taper in its tin   [mark sec0_start]
+   0.00  18:45  street (start)   [mark street0_start]:
                  cottage 1: 18:45 by the sky | window lit, cat at_bowl, laundry in
                  cottage 2: 18:45 by the sky | window lit, cat at_bowl, laundry in
                  cottage 3: 18:45 by the sky | window lit, cat at_bowl, laundry in
                  cottage 4: 18:45 by the sky | window lit, cat at_bowl, laundry in
                  hours alive on the street: 1; motes: 0
 
-== 1. bring Lokum to cottage 1 and kindle him
+== 1. bring Lokum to cottage 1 and kindle him   [mark sec1_kindle_lokum]
    0.00  18:45  walk to x 1.60 (A / D)
    2.33  18:45  Lale at x 1.62, Lokum at x 4.53 (following)
    2.33  18:45  walk to x 4.10 (A / D)
@@ -21,25 +22,25 @@ Columns: time since start (s), sky hour, what happened. Rule numbers: docs/desig
    6.55  18:45  GUIDE 1/4 ticked: kindle Lokum's lantern
    7.05  18:45  tap Q: Lokum, stay  [prompt: Q = lokum_stay]
    7.07  18:45  Lokum settles: his flame stands up, reach 1.2 -> 3.0 m in 0.8 s
-   8.10  18:45  street (Lokum settled at cottage 1, his flame at the sky's hour: a quiet pool):
+   8.10  18:45  street (Lokum settled at cottage 1, his flame at the sky's hour: a quiet pool)   [mark street1_lokum_settled]:
                  cottage 1: 18:45 by lokum | window lit, cat at_bowl, laundry in
                  cottage 2: 18:45 by the sky | window lit, cat at_bowl, laundry in
                  cottage 3: 18:45 by the sky | window lit, cat at_bowl, laundry in
                  cottage 4: 18:45 by the sky | window lit, cat at_bowl, laundry in
                  hours alive on the street: 1; motes: 0
 
-== 2. turn the sky to the next morning; his light keeps its hour (R1.2)
+== 2. turn the sky to the next morning; his light keeps its hour (R1.2)   [mark sec2_turn_the_sky]
    8.10  18:45  raise the astrolabe (Tab) and turn the sky forward (D) toward 07:00
    9.62  21:47  GUIDE 2/4 ticked: turn the sky three hours away from his flame while it burns
   14.45  07:00  astrolabe lowered; the sky stands at 07:00
-  15.95  07:00  street (the sky at 07:00, cottage 1 still lives at 18:45):
+  15.95  07:00  street (the sky at 07:00, cottage 1 still lives at 18:45)   [mark street2_sky_at_0700]:
                  cottage 1: 18:45 by lokum | window lit, cat at_bowl, laundry in
                  cottage 2: 07:00 by the sky | window dark, cat at_door, laundry in
                  cottage 3: 07:00 by the sky | window dark, cat at_door, laundry in
                  cottage 4: 07:00 by the sky | window dark, cat at_door, laundry in
                  hours alive on the street: 2; motes: 18
 
-== 3. carry the fire on a taper to cottage 3's door lamp (R2.2)
+== 3. carry the fire on a taper to cottage 3's door lamp (R2.2)   [mark sec3_carry_the_fire]
   15.95  07:00  walk to x 7.40 (A / D)
   17.83  07:00  Lale at x 7.38, Lokum at x 3.03 (staying)
   17.83  07:00  tap E at the tin  [prompt: E = take_taper, hold E = none]
@@ -60,14 +61,14 @@ Columns: time since start (s), sky hour, what happened. Rule numbers: docs/desig
   25.65  07:00    cottage 3 morning_glory -> closed  (lives by 18:45 in lamp3's light)
   25.80  07:00    cottage 3 evening_flower -> open  (lives by 18:45 in lamp3's light)
   26.22  07:00    cottage 3 cat -> at_bowl  (lives by 18:45 in lamp3's light)
-  26.98  07:00  street (cottage 3's lamp keeps 18:45 under a morning sky):
+  26.98  07:00  street (cottage 3's lamp keeps 18:45 under a morning sky)   [mark street3_lamp3_keeps_1845]:
                  cottage 1: 18:45 by lokum | window lit, cat at_bowl, laundry in
                  cottage 2: 07:00 by the sky | window dark, cat at_door, laundry in
                  cottage 3: 18:45 by lamp3 | window lit, cat at_bowl, laundry in
                  cottage 4: 07:00 by the sky | window dark, cat at_door, laundry in
                  hours alive on the street: 2; motes: 37
 
-== 4. a third hour: put the taper back, rekindle Lokum under the morning sky, turn to noon
+== 4. a third hour: put the taper back, rekindle Lokum under the morning sky, turn to noon   [mark sec4_a_third_hour]
   26.98  07:00  walk to x 7.40 (A / D)
   30.53  07:00  Lale at x 7.41, Lokum at x 3.03 (staying)
   30.53  07:00  tap E at the tin  [prompt: E = return_taper, hold E = none]
@@ -75,7 +76,7 @@ Columns: time since start (s), sky hour, what happened. Rule numbers: docs/desig
   30.65  07:00  taper put back in the tin: it went out
   30.65  07:00  walk to x 4.10 (A / D)
   32.53  07:00  Lale at x 4.12, Lokum at x 3.03 (staying)
-  32.53  07:00  tap E at Lokum (empty hands: a fresh flame, R1.4 rekindling)  [prompt: E = kindle_lokum, hold E = put_out_lokum]
+  32.53  07:00  tap E at Lokum (empty hands, he burns 18:45: a fresh flame replaces it, R1.4 rekindling)  [prompt: E = rekindle_lokum, hold E = put_out_lokum]
   33.75  07:00  lokum rekindled: 07:00  (from the sky (struck fresh))
   33.75  07:00    cottage 1 window -> dark  (lives by 07:00 in lokum's light)
   33.75  07:00    cottage 1 morning_glory -> open  (lives by 07:00 in lokum's light)
@@ -86,11 +87,11 @@ Columns: time since start (s), sky hour, what happened. Rule numbers: docs/desig
   34.38  07:16  GUIDE 4/4 ticked: three different hours alive on the street at once
   34.38  07:16  GUIDE complete: the closing line appears ("Ates, yakildigi saati unutmaz.")
   36.98  12:00  astrolabe lowered; the sky stands at 12:00
-  38.98  12:00  street (the end: three hours alive at once):
+  38.98  12:00  street (the end: three hours alive at once)   [mark street4_three_hours]:
                  cottage 1: 07:00 by lokum | window dark, cat at_door, laundry in
                  cottage 2: 12:00 by the sky | window dark, cat stretched, laundry out
                  cottage 3: 18:45 by lamp3 | window lit, cat at_bowl, laundry in
                  cottage 4: 12:00 by the sky | window dark, cat stretched, laundry out
                  hours alive on the street: 3; motes: 32
 
-result: guide 1234 complete; 4678 steps; frame digest c11c4bb37f1d2a60
+result: guide 1234 complete; 4678 steps; frame digest ac69463c7858b247; replay digest a94078ac4b25c0dc
