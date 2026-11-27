@@ -10,7 +10,7 @@ The file holds:
            Lokum, the taper), as engine-shape parts that the shell scales by the logic's weights;
   garden   every number of the logic (read by stdemo::read_config; equal to the compiled defaults,
            which native/demo's tests check) - tune these on the PC with F5;
-  texts    the Turkish-first HUD words.
+  texts    the Turkish-first HUD words (prompts_en: the English line under each prompt).
 
 Engine shapes have their pivot in the middle; the shell lifts them by half their height along their
 own up axis (SunturnScenery::MakeTransform). So every part here is given by its CENTRE and converted
@@ -273,11 +273,12 @@ def texts():
         "help": [
             "Işık maketi: mekaniğin deneme düzeneği; oyunun görüntüsü değildir.",
             "A / D yürü · Shift acele · Tab + A / D ya da tekerlek: göğü çevir",
-            "E: yak, al, tut · E basılı: söndür · Q: Lokum kal / gel",
-            "Test rig for the mechanic, not the look of the game · A/D walk · Tab+A/D or wheel: sky · E use (hold: put out) · Q stay / come",
+            "E: yak, al, tut · E basılı: söndür · Q: Lokum kal / gel · Esc — çıkış",
+            "Test rig, not the look of the game · A/D walk · Tab+A/D or wheel: sky · E use (hold: put out) · Q stay / come · Esc quit",
         ],
         "prompts": {
             "kindle_lokum": "E — Lokum'un fenerini yak",
+            "rekindle_lokum": "E — Lokum'un fenerini yeniden yak",
             "take_taper": "E — bir mum al",
             "return_taper": "E — mumu yerine koy",
             "taper_to_lokum": "E — mumu Lokum'un fenerine tut",
@@ -287,6 +288,19 @@ def texts():
             "pinch_taper": "E'yi basılı tut — mumu söndür",
             "lokum_stay": "Q — Lokum: kal",
             "lokum_come": "Q — Lokum: gel",
+        },
+        "prompts_en": {
+            "kindle_lokum": "E: kindle Lokum's lantern",
+            "rekindle_lokum": "E: rekindle Lokum's lantern (a fresh flame at the sky's hour)",
+            "take_taper": "E: take a taper",
+            "return_taper": "E: put the taper back",
+            "taper_to_lokum": "E: hold the taper to Lokum's lantern",
+            "taper_to_lamp": "E: hold the taper to the lamp",
+            "put_out_lokum": "hold E: put out",
+            "put_out_lamp": "hold E: put out",
+            "pinch_taper": "hold E: pinch the taper out",
+            "lokum_stay": "Q: Lokum, stay",
+            "lokum_come": "Q: Lokum, come",
         },
         "guide": [
             "Lokum'un fenerini yak",
