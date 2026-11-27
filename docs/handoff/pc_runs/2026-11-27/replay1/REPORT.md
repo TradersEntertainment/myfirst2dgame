@@ -11,10 +11,13 @@ Brief: `docs/handoff/briefs/demo1_pc_round8.md`. Owner's PC: Windows 11, UE 5.8.
 - **Esc** quits in `-game` (twice, exit 0).
 - **Tuning:** I recommend `glow.exposure_ev_night` **0.8** and `garden.lamps.cd` **4** (measured below). The
   file is restored and not committed.
-- **Build:** the Shell compiled clean, but **Core did not build** at the round's commit (one MSVC error, below).
-  The runs used Core from `da914c1`, locally, never committed. At the current HEAD, Core builds and links,
-  but the shell link fails on `ASunturnPlayerController::EndPlay`, because `SunturnPlayerController.cpp`
-  was not committed with its header (section 1).
+- **Build, final:** HEAD **`abdfe0f` builds with 0 errors and 0 warnings**, with no local change, and
+  **run (a) on it is `RESULT OK` again**: the same 10 digests, 71/71 events, exit 0
+  (`replay_a_head_log.txt`).
+- **Build history:**
+  - At the round's commit, Core did not build (one MSVC error). The first runs therefore used Core of
+    `da914c1`, locally, never committed.
+  - Two later Linux commits each left a `.cpp` out for a while (section 1).
 
 ## 1. Build
 
@@ -55,12 +58,26 @@ C:\Sunturn\Sunturn\Source\Sunturn\Core\st_world.cpp(32,12): error C2660: 'st::Ca
   `StopMotors`, `GetRumblePathName`, `SendMotors` and `StopMotorsBecause` have no definitions either. Only
   the virtual `EndPlay` shows up at link time, because the vtable references it.
 - **I did not stub it.** It is the feel lab's new code, not round 8's, and an empty `EndPlay` would hide
-  "the motors stop on quit". The Linux side's `SunturnPlayerController.cpp` needs committing.
+  "the motors stop on quit". The file arrived with the next pull (see the final re-check below).
 - Both attempts are in `build_head_link_errors.txt`, verbatim.
 
-**The playable build:** the round-8 DLL (built 23:29) stays in `Binaries/`, because a failed link does not
-replace it. The game still starts: I checked with the second Esc test, after the first failed link. `Oyna.bat`
-does not build, so it works; `Derle.bat` fails until the `.cpp` arrives.
+The round-8 DLL (built 23:29) stayed in `Binaries/` through both failed links, because a failed link does not
+replace it. The game kept starting: I checked with the second Esc test.
+
+**Final re-check** (`abdfe0f`, after the next pull brought `SunturnPlayerController.cpp` with `EndPlay` at
+:277):
+- `Derle.bat`: **`Result: Succeeded`, 0 errors, 0 warnings, no local change.**
+- Then **run (a) once more on this real Core**, with the command of section 2:
+  ```
+  LogSunturn: replay marks: 10 OK, 0 MISMATCH; event mismatches: 0
+  LogSunturn: replay finished: 2339 updates, 10 marks, events 71/71 matched, digest a94078ac4b25c0dc expected a94078ac4b25c0dc RESULT OK
+  LogSunturn: replay: 2339 updates in 27.0 s of real time (87 per second, the still pictures included)
+  ```
+  Exit code 0 in 59 s, and the same action times.
+- The log now also shows the `sky turn starts / stops` lines: 8.1 s → 14.4 s (18.78 h → 7.00 h) and
+  34.3 s → 37.0 s (7.03 h → 12.00 h). There is also a `put out (flame 1)` line at 30.6 s.
+- The lines are in `replay_a_head_log.txt`. **So the round holds on the real Core**, not only on the
+  `da914c1` stand-in.
 
 ## 2. Run (a): the replay with direct input
 
@@ -215,5 +232,5 @@ today (19:17, a GPU crash dump; 21:46, an `ensure` in GLTFCore) are round 6's an
 ## 9. State left behind
 
 - `Sunturn/Source/Sunturn/Core` and `probe_demo.json`: equal to HEAD.
-- `Binaries`: the round-8 build (Core of `da914c1`), which works with `Oyna.bat`.
+- `Binaries`: the build of HEAD `abdfe0f` (real Core, 0 / 0), which works with `Oyna.bat`.
 - Not committed: the full logs `replay_a_full.log` / `replay_b_full.log` (kept on this PC, as nothing failed).

@@ -905,9 +905,10 @@ Full report, pictures and log lines: `replay1/REPORT.md`.
     shell changes were needed.
 - **At `d1b9cd7`:** the link failed with 14 unresolved `st::World` members, because `st_world_hour.cpp`
   was not in git.
-- **Current HEAD (`736b7ff`, after `629e296` added that file):** Core builds and links, but the shell fails
-  with `LNK2001 ASunturnPlayerController::EndPlay`. `SunturnPlayerController.cpp` was not committed with its
-  header, and I did not stub it.
+- **At `736b7ff`, after `629e296` added that file:** Core built and linked, but the shell failed with
+  `LNK2001 ASunturnPlayerController::EndPlay`, because its `.cpp` was not yet committed. I did not stub it.
+- **Final, at `abdfe0f`:** 0 errors, 0 warnings, no local change. Run (a) on this real Core is again
+  `RESULT OK` (same digests, 87 updates per second, exit 0).
 - **Runs:** run (a) (direct input) and run (b) (`-SunturnDemoReplayKeys`) both ended `RESULT OK`:
   - 10 / 10 marks, 71 / 71 events, digest `a94078ac4b25c0dc`, exit 0 / 0;
   - 86 and 88 updates per second; 0 frames waited in (b);
