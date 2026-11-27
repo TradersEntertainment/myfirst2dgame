@@ -50,9 +50,10 @@ public:
     void burst(Index emitter, std::uint32_t count);
     void update(float dt, const std::vector<EmitterLive>& live, Vec3 wind);
     // Emitter states for the platform and the CPU particles; kind_names[i] = NameId of emitter
-    // i's kind. Clears the reported bursts.
+    // i's kind. No side effects (frame() may be called twice).
     void fill(const std::vector<EmitterLive>& live, const std::vector<NameId>& kind_names,
-              std::vector<EmitterView>& emitters, std::vector<CpuParticle>& particles);
+              std::vector<EmitterView>& emitters, std::vector<CpuParticle>& particles) const;
+    void clear_bursts();             // start of each Game::update: bursts were reported once
     std::size_t count() const { return state_.particles.size(); }
 
 private:

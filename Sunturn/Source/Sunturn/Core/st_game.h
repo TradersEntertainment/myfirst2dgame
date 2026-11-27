@@ -12,6 +12,7 @@
 #pragma once
 
 #include <cstdint>
+#include <functional>
 #include <memory>
 #include <string>
 #include <string_view>
@@ -45,7 +46,23 @@ struct GameProbe {
     std::int32_t pools = 0;         // lit flames with a pool this frame
     std::string rim_selection;      // "sky" or the selected lens id
     std::string notebook_page;      // "" or the page on screen
+    // M3 additions (st_sim, tests)
+    float lale_speed = 0.0f;        // m/s
+    float lale_facing = 1.0f;
+    float time_velocity = 0.0f;     // hours per second (the astrolabe's inertia)
+    bool astrolabe_raised = false;
+    bool kneeling = false;
+    std::string fire_focus;         // "lokum", a flame prop id, or ""
+    std::uint64_t step_index = 0;
+    std::int32_t hold_left = 0;
+    std::string checkpoint;         // last checkpoint id of this chapter ("" none)
 };
+
+class PlayerBody;
+struct Chapter;
+
+// Builds Lale's body (tests plug in other bodies; empty = the rail body). See st_player.h.
+using GameBodyFactory = std::function<std::unique_ptr<PlayerBody>(const Chapter&)>;
 
 class Game {
 public:
@@ -88,6 +105,21 @@ public:
     // Hour-light debug layer: fills FrameView::hour_anchors from the next frame on (previz
     // --debug, st_sim dumps). Off by default; the F1 overlay also turns it on.
     void set_hour_debug(bool on);
+    // Hit-stop (ACTION A8, a seam for M3b): the next n fixed sub-steps hold the simulation
+    // (actors, rules, tweens, the sky, the body, Lokum) while the flame flicker and the UI move.
+    void request_hold(std::int32_t steps);
+    // Layer 1 only (MECHANIC 4; -SunturnSafe, previz --layers 1): frame() leaves out motes,
+    // pool lights, pool voices, glass tints and dressing. Same as Settings::safe_mode.
+    void set_safe_layers(bool on);
+    // Tests: the body for the next load_chapter (empty = the rail body).
+    void set_body_factory(GameBodyFactory factory);
+    // Platforms load the next chapter themselves after completion when false (st_sim, tests).
+    void set_auto_next(bool on);
+    // The current save text (what the last WriteSave carried, or the save as it is now).
+    std::string save_text() const;
+    // Expression results for many expressions without recompiling (st_sim): compile once.
+    std::int32_t compile_watch(std::string_view expr, std::string* error);
+    float eval_watch(std::int32_t id) const;
 
 private:
     std::unique_ptr<GameImpl> impl_;

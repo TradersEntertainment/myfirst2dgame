@@ -12,8 +12,8 @@
   "default_layer": "play",
   "sway": "none",
   "file": "sat_pot_l.glb",
-  "fileBytes": 481396,
-  "glb_sha1": "7c3f15813a113a99a2adb0c576e2cf0a5a0fe9af",
+  "fileBytes": 494636,
+  "glb_sha1": "7c7f2580160ff6481d5c91a731784b6c0c60e721",
   "bounds": {
     "min": [
       -0.2945,
@@ -70,7 +70,7 @@
         1024,
         1024
       ],
-      "bytes": 114595
+      "bytes": 127833
     }
   ],
   "sockets": {

@@ -93,108 +93,110 @@ def board(out, meta):
         C.text((W - M, 60 + i * 34), s, 23, 'serif', INK3, anchor='ra')
     C.rule(M, 206, W - M, 206)
 
-    # ------------------------------------------------------------------ row A: key + turnaround
-    yA, hA = 236, 720
+    # ------------------------------------------------------------------ row A: key | turnaround | day
+    yA, hA = 236, 640
     key = _open(out, 'key.jpg') if meta.get('key') else None
     x = M
     if key is not None:
-        r, _ = C.place(key.convert('RGB'), (x, yA, 1280, hA), align='left', valign='top')
-        C.caption(x, yA + hA + 12, 'Anahtar görüntü — Lokum’un fenerini yakmak için diz çökmüş',
+        kw = int(hA * 16 / 9)
+        C.place(key.convert('RGB'), (x, yA, kw, hA), align='left', valign='top')
+        C.caption(x, yA + hA + 10, 'Anahtar görüntü — Lokum’un fenerini yakmak için diz çökmüş',
                   'gece; 90 mm, f/1,6, göğüs hizası; önemli tek ışık fenerin mumu, ikincisi elindeki kibrit')
-        x = M + 1280 + 56
+        x += kw + 56
+    wd = meta.get('world', {})
+    day_w = 520 if wd else 0
     turns = meta.get('turnaround', [])
     if turns:
         ims = [_open(parts, t['file']) for t in turns]
-        gap = 10
+        gap = 8
         tw = sum(i.width for i in ims) + gap * (len(ims) - 1)
-        avail_w = W - M - x - 70
-        avail_h = hA - 10
+        avail_w = W - M - x - 64 - (day_w + 48 if day_w else 0)
+        avail_h = hA - 70
         s = min(avail_h / ims[0].height, avail_w / tw, 1.0)
-        xx = x + 70
-        top = yA + (hA - int(ims[0].height * s))
+        xx = x + 64
+        top = yA + hA - int(round(ims[0].height * s))
         ppm = turns[0]['px_per_m'] * s
-        # the height scale behind: faint lines at 0 / 0,5 / 1 / 1,5 m (exact: projected from the scene)
         tick = {h: top + v * s for h, v in turns[0]['ticks_px'].items()}
-        for i, (t, im) in enumerate(zip(turns, ims)):
+        for t, im in zip(turns, ims):
             im2 = im.resize((int(round(im.width * s)), int(round(im.height * s))), Image.LANCZOS) if s < 1 else im
             C.im.paste(im2, (int(xx), top))
-            ann = ImageDraw.Draw(C.im)
-            for h, yy in tick.items():
-                ann.line([(xx, yy), (xx + im2.width, yy)], fill=(70, 70, 68), width=1)
-            C.text((xx + im2.width / 2, top + im2.height + 12), t['label'], 24, 'serif', INK2, anchor='ma')
+            for h, yy in tick.items():                     # a faint height scale behind (projected, exact)
+                C.d.line([(xx, yy), (xx + im2.width, yy)], fill=(74, 74, 72), width=1)
+            C.text((xx + im2.width / 2, top + im2.height + 10), t['label'], 22, 'serif', INK2, anchor='ma')
             xx += im2.width + gap
         for h, yy in tick.items():
             lab = {'0.0': '0', '0.5': '0,5', '1.0': '1', '1.5': '1,5 m'}[h]
-            C.text((x + 60, yy), lab, 20, 'serif', INK3, anchor='rm')
-        C.caption(x, yA + hA + 12 + 30, '', None)
-        C.text((x, yA - 2), 'Dönüş — atölye ışığı', 26, 'serif', INK)
-        C.text((x, yA + 30), 'üst sol önden geniş yumuşak ana ışık, alçak soğuk dolgu, dar kenar ışığı; ortografik, beşi aynı ölçekte (%s px/m)' %
-               tr_num(ppm, 0), 21, 'serif_italic', INK3)
-    C.rule(M, yA + hA + 84, W - M, yA + hA + 84)
+            C.text((x + 56, yy), lab, 19, 'serif', INK3, anchor='rm')
+        C.text((x, yA - 4), 'Dönüş — atölye ışığı', 26, 'serif', INK)
+        C.text((x, yA + 28), 'üst sol önden geniş yumuşak ana ışık, alçak soğuk dolgu, dar kenar ışığı;', 20, 'serif_italic', INK3)
+        C.text((x, yA + 52), 'ortografik, beşi aynı ölçekte (%s px/m), koyu nötr zemin' % tr_num(ppm, 0), 20, 'serif_italic', INK3)
+    if wd:
+        dx = W - M - day_w
+        C.text((dx, yA - 4), 'Sabah ve öğle, oyun kamerasıyla', 26, 'serif', INK)
+        C.text((dx, yA + 28), 'tam kare ve aynı kameradan 3× büyütme', 20, 'serif_italic', INK3)
+        th = int((hA - 70 - 2 * 34) / 2)
+        for i, hour in enumerate(('morning', 'noon')):
+            f = _open(parts, wd[hour]['full'])
+            c3 = _open(parts, wd[hour]['crop'])
+            yy = yA + 70 + i * (th + 34)
+            fw = day_w - th - 10
+            C.place(f, (dx, yy, fw, th), align='left', valign='top')
+            C.place(c3, (dx + fw + 10, yy, th, th), align='left', valign='top')
+            lab = {'morning': 'sabah — alçak sıcak güneş soldan, uzun gölge, soğuk gök', 'noon': 'öğle — yüksek sert güneş, kısa gölge'}[hour]
+            C.text((dx, yy + th + 6), lab, 19, 'serif', INK2)
+    C.rule(M, yA + hA + 80, W - M, yA + hA + 80)
 
-    # ------------------------------------------------------------------ row B: in the world + face
-    yB, hB = yA + hA + 112, 540
-    wd = meta.get('world', {})
+    # ------------------------------------------------------------------ row B: night | portrait | face | details
+    yB, hB = yA + hA + 104, 480
     x = M
     if wd:
         nf = _open(parts, wd['night']['full'])
         n3 = _open(parts, wd['night']['crop'])
-        r, s = C.place(nf, (x, yB, 960, hB), align='left', valign='top')
-        C.caption(x, yB + hB + 12, 'Gece, oyun kamerasıyla (21 m, dikey açı 24,7°)',
-                  'tam kare, %%%d boyutunda; figür %s px (1080p’de); ışık: Lokum’un sırtındaki mum + gece göğü' % (round(s * 100), tr_num(wd['night']['figure_px_tall'], 0)))
-        x += 960 + 16
+        nw = int(hB * 16 / 9)
+        r, s = C.place(nf, (x, yB, nw, hB), align='left', valign='top')
+        C.caption(x, yB + hB + 10, 'Gece, oyun kamerasıyla (21 m, dikey açı 24,7°)',
+                  'tam kare %%%d küçültülmüş; 1080p’de figür %s px; ışık: Lokum’un mumu ve gece göğü' % (round(s * 100), tr_num(wd['night']['figure_px_tall'], 0)))
+        x += nw + 14
         C.place(n3, (x, yB, hB, hB), align='left', valign='top')
-        C.caption(x, yB + hB + 12, 'Gece, 3× büyütme', 'aynı kamera, 3× odak uzaklığı (yeniden çizildi, büyütülmedi)')
-        x += hB + 36
-        sw, sh = 480, 270
-        for i, hour in enumerate(('morning', 'noon')):
-            f = _open(parts, wd[hour]['full'])
-            c3 = _open(parts, wd[hour]['crop'])
-            yy = yB + i * (sh + 0)
-            C.place(f, (x, yy, sw, sh), align='left', valign='top')
-            C.place(c3, (x + sw + 12, yy, sh, sh), align='left', valign='top')
-            lab = {'morning': 'sabah: alçak sıcak güneş soldan, soğuk gök dolgusu', 'noon': 'öğle: yüksek sert güneş, kısa gölge'}[hour]
-            C.text((x + 8, yy + 8), lab, 20, 'serif', (230, 226, 218))
-        C.caption(x, yB + hB + 12, 'Sabah ve öğle', 'her biri tam kare ve 3× büyütme')
-        x += sw + 12 + sh + 36
+        C.caption(x, yB + hB + 10, 'Gece, 3× büyütme', 'aynı kamera, 3× odak: yeniden çizildi, büyütülmedi')
+        x += hB + 40
     por = _open(parts, meta.get('portrait', {}).get('file'))
     if por is not None:
         C.place(por, (x, yB, hB, hB), align='left', valign='top')
-        C.caption(x, yB + hB + 12, 'Portre', 'göğüs hizasında tutulan bir mum feneri gibi: tek sıcak ışık, alçaktan, yandan')
-        x += hB + 32
+        C.caption(x, yB + hB + 10, 'Portre', 'tek sıcak ışık, alçaktan, yandan')
+        x += hB + 40
     faces = meta.get('faces', [])
-    rest = W - M - x
     if faces:
-        fw = int((rest - 2 * 12) / 3)
-        fh = int(fw * 1.2)
+        fw = int(hB / 1.2)
         for i, f in enumerate(faces):
-            C.place(_open(parts, f['file']), (x + i * (fw + 12), yB, fw, fh), align='left', valign='top')
-        C.text((x, yB + fh + 8), 'Yüz — ön · üç çeyrek · profil (doku olduğu gibi, keskinleştirme yok)', 21, 'serif_italic', INK3)
+            C.place(_open(parts, f['file']), (x + i * (fw + 8), yB, fw, hB), align='left', valign='top')
+        C.caption(x, yB + hB + 10, 'Yüz — ön, üç çeyrek, profil', 'doku olduğu gibi: keskinleştirme, rötuş yok')
+        x += 3 * fw + 16 + 40
     dets = meta.get('details', [])
     if dets:
-        dy = yB + (int(((rest - 24) / 3) * 1.2) if faces else 0) + 44
-        dw = int((rest - 3 * 10) / 4)
-        dh = min(dw, yB + hB - dy)
+        rest = W - M - x
+        dw = int((rest - 10) / 2)
+        dh = int((hB - 10) / 2)
+        dd = min(dw, dh)
         for i, dt in enumerate(dets):
-            C.place(_open(parts, dt['file']), (x + i * (dw + 10), dy, dw, dh), align='left', valign='top')
-        C.caption(x, yB + hB + 12, 'Ayrıntılar', ' · '.join(dt['label'] for dt in dets))
-    C.rule(M, yB + hB + 84, W - M, yB + hB + 84)
+            C.place(_open(parts, dt['file']), (x + (i % 2) * (dd + 10), yB + (i // 2) * (dd + 10), dd, dd), align='left', valign='top')
+        C.caption(x, yB + hB + 10, 'Ayrıntılar', 'eller · yaka ve atkı · etek ve çizmeler · ense')
+    C.rule(M, yB + hB + 80, W - M, yB + hB + 80)
 
     # ------------------------------------------------------------------ row C (footer): silhouettes, poses, palette
-    yC = yB + hB + 112
-    hC = H - 48 - yC
+    yC = yB + hB + 104
+    hC = H - 40 - yC
     x = M
     C.text((x, yC - 4), 'Siluet — oyun boyunda, 1:1', 26, 'serif', INK)
-    C.text((x, yC + 28), '1080p’de 117 px/m: düz siyah, orta gri üstünde; küçük resim 64 px', 21, 'serif_italic', INK3)
-    sy = yC + 70
-    sil_h = hC - 70 - 40
-    panel = Image.new('RGB', (10, sil_h), SIL_GREY)
+    C.text((x, yC + 28), '117 px/m (1080p), gri üstünde düz siyah', 20, 'serif_italic', INK3)
+    sy = yC + 64
+    sil_h = hC - 64
     items = []
     st = _open(parts, meta.get('sil_standing', {}).get('file'))
     if st is not None:
-        items.append(('o', st))
-        thumb = st.resize((max(1, round(st.width * 64 / st.height)), 64), Image.LANCZOS)
-        items.append(('64 px', thumb))
+        items.append(('bu figür', st))
+        items.append(('64 px', st.resize((max(1, round(st.width * 64 / st.height)), 64), Image.LANCZOS)))
+        items.append(('40 px', st.resize((max(1, round(st.width * 40 / st.height)), 40), Image.LANCZOS)))
     tt = _open(parts, meta.get('sil_tortoise'))
     if tt is not None:
         items.append(('Lokum', tt))
@@ -202,64 +204,75 @@ def board(out, meta):
         im = _open(parts, p['file'])
         if im is not None:
             items.append((p['label'], im))
-    pw = sum(im.width + 28 for _, im in items) + 20
+    lf = _f('serif', 17)
+    cells = [max(im.width, int(C.d.textlength(lab, font=lf)) + 6) for lab, im in items]
+    pw = sum(cells) + 18 * (len(items) - 1) + 36
     panel = Image.new('RGB', (pw, sil_h), SIL_GREY)
-    xx = 20
-    base = sil_h - 34
-    for lab, im in items:
-        a = im.split()[-1]
-        panel.paste((0, 0, 0), (xx, base - im.height), a)
-        ImageDraw.Draw(panel).text((xx + im.width / 2, base + 6), lab, font=_f('serif', 19), fill=(40, 40, 40), anchor='ma')
-        xx += im.width + 28
+    pd = ImageDraw.Draw(panel)
+    xx = 18
+    base = sil_h - 32
+    for (lab, im), cw in zip(items, cells):
+        panel.paste((0, 0, 0), (xx + (cw - im.width) // 2, base - im.height), im.split()[-1])
+        pd.text((xx + cw / 2, base + 6), lab, font=lf, fill=(34, 34, 34), anchor='ma')
+        xx += cw + 18
     C.im.paste(panel, (x, sy))
-    x += pw + 48
-    # poses: lit above, silhouette below (1:1)
+    x += pw
+    if st is not None:
+        # the same silhouette on the 05:17 night value (ART_DIRECTION 5.2 shadow #20283A): the karaltı problem
+        nv = Image.new('RGB', (st.width + 40, sil_h), common.hex_to_rgb8('#20283A'))
+        nv.paste((0, 0, 0), (20, base - st.height), st.split()[-1])
+        ImageDraw.Draw(nv).text((nv.width / 2, base + 6), 'gece', font=lf, fill=(150, 156, 170), anchor='ma')
+        C.im.paste(nv, (x, sy))
+        x += nv.width
+    x += 48
     poses = meta.get('poses', [])
+    pal_w = 600
     if poses:
-        C.text((x, yC - 4), 'Pozlar — üretilmiş iskelet ve deri ağırlıklarıyla, düzeltilmeden', 26, 'serif', INK)
-        C.text((x, yC + 28), 'paltonun yırtıldığı, gerildiği, bacakları yuttuğu yerler olduğu gibi; sırık 2,4 m’lik düz bir yer tutucu', 21, 'serif_italic', INK3)
+        C.text((x, yC - 4), 'Pozlar — üretilmiş iskelet ve deri ağırlıklarıyla, düzeltilmeden; altta siluetleri (1:1)', 26, 'serif', INK)
+        C.text((x, yC + 28), 'paltonun yırtıldığı, gerildiği, bacakları yuttuğu yerler olduğu gibi; sırık 2,4 m’lik düz bir yer tutucu', 20, 'serif_italic', INK3)
         sils = [_open(parts, p['sil']) for p in poses]
         lits = [_open(parts, p['file']) for p in poses]
         max_sil = max(s.height for s in sils)
-        lit_h = hC - 70 - max_sil - 34 - 10
-        pal_w = 640
+        lit_h = sil_h - max_sil - 8 - 30
         avail = W - M - x - pal_w - 48
-        widths = [max(l.width * lit_h / l.height, s.width) for l, s in zip(lits, sils)]
-        gap = 14
-        k = min(1.0, (avail - gap * (len(poses) - 1)) / sum(widths))
+        gap = 12
+        k = 1.0
+        for _ in range(20):
+            cw = [max(l.width * lit_h * k / l.height, s.width) for l, s in zip(lits, sils)]
+            if sum(cw) + gap * (len(cw) - 1) <= avail:
+                break
+            k *= 0.95
         lh = int(lit_h * k)
         xx = x
-        for p, l, s, w in zip(poses, lits, sils, widths):
-            cw = int(w * k)
-            C.place(l, (xx, sy, max(cw, 10), lh), align='center', valign='bottom')
-            gy = sy + lit_h + 6
-            g = Image.new('RGB', (max(cw, s.width), max_sil + 8), SIL_GREY)
-            g.paste((0, 0, 0), ((g.width - s.width) // 2, g.height - s.height - 4), s.split()[-1])
+        for p, l, s, w in zip(poses, lits, sils, cw):
+            w = int(w)
+            C.place(l, (xx, sy + (lit_h - lh), w, lh), align='center', valign='bottom')
+            gy = sy + lit_h + 4
+            g = Image.new('RGB', (w, max_sil + 8), SIL_GREY)
+            g.paste((0, 0, 0), ((w - s.width) // 2, g.height - s.height - 4), s.split()[-1])
             C.im.paste(g, (xx, gy))
-            C.text((xx + max(cw, s.width) / 2, gy + g.height + 6), p['name_tr'], 17, 'serif', INK2, anchor='ma')
-            xx += max(cw, s.width) + gap
-        x = xx + 34
-    # palette
+            C.text((xx + w / 2, gy + g.height + 6), p['name_tr'], 16, 'serif', INK2, anchor='ma')
+            xx += w + gap
     pal = meta.get('palette', {})
     if pal.get('swatches'):
-        px0 = W - M - 640
+        px0 = W - M - pal_w
         C.text((px0, yC - 4), 'Palet — dokudan ölçüldü (OKLCh)', 26, 'serif', INK)
-        C.text((px0, yC + 28), 'tavan: dünya yüzeyleri C ≤ 0,065; vurgular ≤ 0,11; atkı tek istisna', 21, 'serif_italic', INK3)
+        C.text((px0, yC + 28), 'tavan: yüzeyler C ≤ 0,065; vurgular ≤ 0,11; atkı tek istisna', 20, 'serif_italic', INK3)
         yy = sy
         sws = [s for s in pal['swatches'] if s['share'] >= 0.01][:8]
-        rowh = min(38, int((hC - 70 - 60) / max(len(sws), 1)))
+        rowh = min(34, int((sil_h - 70) / max(len(sws), 1)))
         for s in sws:
-            C.d.rectangle([px0, yy, px0 + 70, yy + rowh - 6], fill=common.hex_to_rgb8(s['hex']))
+            C.d.rectangle([px0, yy, px0 + 64, yy + rowh - 6], fill=common.hex_to_rgb8(s['hex']))
             mark = {'tavanın altında': 'tavan altı', 'vurgu sınırında (≤ 0,11)': 'vurgu sınırı', 'tavanın üstünde': 'TAVAN ÜSTÜ'}[s['verdict']]
-            C.text((px0 + 84, yy + (rowh - 6) / 2), '%s  L %s  C %s  h %s°   %%%s   %s' % (
-                s['hex'], tr_num(s['L'], 2), tr_num(s['C'], 3), tr_num(s['h'], 0), tr_num(s['share'] * 100, 0), mark),
-                19, 'mono', INK2 if s['C'] <= 0.065 else (226, 190, 170), anchor='lm')
+            C.text((px0 + 76, yy + (rowh - 6) / 2), '%s L%s C%s h%s° %%%s %s' % (
+                s['hex'], tr_num(s['L'], 2), tr_num(s['C'], 3), tr_num(s['h'], 0).rjust(3), tr_num(s['share'] * 100, 0).rjust(2), mark),
+                17, 'mono', INK2 if s['C'] <= 0.065 else (226, 190, 170), anchor='lm')
             yy += rowh
         sat = pal['saturated']
-        C.text((px0, yy + 8), 'Tek doygun renk: %s (%s), C %s — atkı rengi #922B2F’ye uzaklık ΔE %s' % (
-            sat['hex'], sat['hue'], tr_num(sat['C'], 3), tr_num(sat['dE_to_scarf_922B2F'], 2)), 20, 'serif', INK)
-        C.text((px0, yy + 36), 'yüzeyin %%%s’i C 0,065’in, %%%s’i 0,11’in üstünde' % (
-            tr_num(pal['surface_over_ceiling'] * 100, 1), tr_num(pal['surface_over_accent'] * 100, 1)), 19, 'serif_italic', INK3)
+        C.text((px0, yy + 4), 'Tek doygun renk: %s, %s (C %s);' % (sat['hex'], sat['hue'].split(' /')[0], tr_num(sat['C'], 3)), 19, 'serif', INK)
+        C.text((px0, yy + 28), 'tasarımdaki atkı #922B2F’ye uzaklığı ΔE %s' % tr_num(sat['dE_to_scarf_922B2F'], 2), 19, 'serif', INK)
+        C.text((px0, yy + 52), 'yüzeyin %%%s’i C 0,065’in, %%%s’i 0,11’in üstünde' % (
+            tr_num(pal['surface_over_ceiling'] * 100, 1), tr_num(pal['surface_over_accent'] * 100, 1)), 18, 'serif_italic', INK3)
     p1 = os.path.join(out, 'board.jpg')
     C.im.save(p1, quality=92, subsampling=0)
     p2 = os.path.join(out, 'board_1920.jpg')

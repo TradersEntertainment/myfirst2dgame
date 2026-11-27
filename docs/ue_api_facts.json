@@ -3281,6 +3281,25 @@
      "python": "",
      "confidence": "VERIFIED",
      "note": "Real declaration: UPROPERTY(Transient) TObjectPtr<UPlayerInput> PlayerInput; public (the public: section starts at line 266) - Runtime/Engine/Classes/GameFramework/PlayerController.h:370 (5.8.4); compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27 (SunturnPlayerController.cpp RemoveEngineDebugKeys takes the available branch). Null until SetPlayer. [real build 2026-11-27]"
+    },
+    {
+     "cpp": "void PlayDynamicForceFeedback(float Intensity, float Duration, bool bAffectsLeftLarge, bool bAffectsLeftSmall, bool bAffectsRightLarge, bool bAffectsRightSmall, EDynamicForceFeedbackAction::Type Action, FLatentActionInfo LatentInfo)",
+     "name": "PlayDynamicForceFeedback",
+     "kind": "method",
+     "type": "void",
+     "python": "play_dynamic_force_feedback",
+     "confidence": "VERIFIED",
+     "note": "The reflected Blueprint LATENT overload: Python play_dynamic_force_feedback(intensity, duration=-1.0, affects_left_large=True, affects_left_small=True, affects_right_large=True, affects_right_small=True, action, latent_info) read in the 5.8 reference on 2026-11-27 ('If the value is negative it will play until stopped' is in docs/design/action/research_haptics.md 9.1). The engine spells the Action parameter TEnumAsByte<EDynamicForceFeedbackAction::Type>; the stubs model it as the plain enum (only overload resolution against the native overload depends on it). DO NOT CALL from C++: with a default FLatentActionInfo nothing plays (research_haptics 9.1). Declared so the shell's requires-check must pick the native overload by its uint64 handle argument. [feel lab phase 0, 2026-11-27]"
+    },
+    {
+     "cpp": "FDynamicForceFeedbackHandle PlayDynamicForceFeedback(float Intensity, float Duration, bool bAffectsLeftLarge, bool bAffectsLeftSmall, bool bAffectsRightLarge, bool bAffectsRightSmall, EDynamicForceFeedbackAction::Type Action = EDynamicForceFeedbackAction::Start, FDynamicForceFeedbackHandle ActionHandle = 0)",
+     "name": "PlayDynamicForceFeedback",
+     "kind": "method",
+     "type": "FDynamicForceFeedbackHandle",
+     "python": "",
+     "confidence": "UNSURE",
+     "note": "Force-feedback CANDIDATE (a) of feel lab phase 0: the NATIVE overload (two motor levels per frame through two handles: large = low motor, small = high motor; Start, then Update every frame, Stop). Exists in 5.8.4 at Engine/Classes/GameFramework/PlayerController.h:1315 (PC round 6 named the line); FDynamicForceFeedbackHandle is 'typedef uint64' (line 79, same prose). docs/handoff/pc_runs/2026-11-27/demo1/REPORT.md, 'Force feedback without an asset' (PC round 6) quotes this declaration in prose, not as a verbatim header excerpt and not compiled; kept UNSURE until the phase-0 PC round reads the 5.8.4 header (docs/handoff/briefs/feel_lab_pc_round0.md). Stubs: declared ONLY with -DSTUB_CANDIDATE_FORCE_FEEDBACK_A (mock_compile.sh run 'cand-a'); the shell reaches it only behind a requires-check (SunturnPlayerController.cpp, SunturnRumble::HasDynamicForceFeedback). [feel lab phase 0, 2026-11-27]",
+     "candidate": "force_feedback_a"
     }
    ],
    "python_file": "PlayerController.h",
@@ -3311,6 +3330,193 @@
     }
    ],
    "class_confidence": "KNOWN",
+   "side": "cpp"
+  },
+  {
+   "name": "EDynamicForceFeedbackAction",
+   "kind": "enum",
+   "module": "Engine",
+   "include": "GameFramework/PlayerController.h",
+   "base": "",
+   "python": "DynamicForceFeedbackAction",
+   "note": "Python page unreal.DynamicForceFeedbackAction (5.8 reference, read 2026-11-27 for feel lab phase 0): 'C++ Source: Module Engine, File PlayerController.h', START = 0, UPDATE = 1, STOP = 2. C++ shape (namespace EDynamicForceFeedbackAction { enum Type : int { Start, Update, Stop }; }, line 69) is quoted in prose by docs/handoff/pc_runs/2026-11-27/demo1/REPORT.md (round 6) and modelled so; the shell only writes EDynamicForceFeedbackAction::Start / Update / Stop, which is valid for a namespaced, a scoped or a plain enum. [feel lab phase 0, 2026-11-27]",
+   "members": [
+    {
+     "cpp": "EDynamicForceFeedbackAction::Start",
+     "name": "Start",
+     "kind": "enumerator",
+     "type": "",
+     "python": "START",
+     "confidence": "VERIFIED",
+     "note": "value 0 (Python START)"
+    },
+    {
+     "cpp": "EDynamicForceFeedbackAction::Update",
+     "name": "Update",
+     "kind": "enumerator",
+     "type": "",
+     "python": "UPDATE",
+     "confidence": "VERIFIED",
+     "note": "value 1 (Python UPDATE)"
+    },
+    {
+     "cpp": "EDynamicForceFeedbackAction::Stop",
+     "name": "Stop",
+     "kind": "enumerator",
+     "type": "",
+     "python": "STOP",
+     "confidence": "VERIFIED",
+     "note": "value 2 (Python STOP)"
+    }
+   ],
+   "python_file": "PlayerController.h",
+   "python_module": "Engine",
+   "python_bases": [
+    "EnumBase"
+   ],
+   "class_confidence": "VERIFIED",
+   "side": "cpp"
+  },
+  {
+   "name": "FForceFeedbackValues",
+   "kind": "struct",
+   "module": "ApplicationCore",
+   "include": "GenericPlatform/IInputInterface.h",
+   "base": "",
+   "python": "",
+   "note": "Four per-motor levels for IInputInterface::SetForceFeedbackChannelValues. The struct is named in docs/handoff/pc_runs/2026-11-27/demo1/REPORT.md (round 6, prose) next to ApplicationCore/Public/GenericPlatform/IInputInterface.h:332, 341; the class exists (KNOWN), its members are UNSURE. ApplicationCore is NOT in Sunturn.Build.cs: the shell uses only the struct's fields and pure virtual calls (no linked symbol), reached through public dependencies of Engine / SlateCore (unverified; uht_lint WARN 'build-modules'). [feel lab phase 0, 2026-11-27]",
+   "members": [
+    {
+     "cpp": "float LeftLarge",
+     "name": "LeftLarge",
+     "kind": "property",
+     "type": "float",
+     "python": "",
+     "confidence": "UNSURE",
+     "note": "Force-feedback CANDIDATE (b) of feel lab phase 0. Stubs: declared ONLY with -DSTUB_CANDIDATE_FORCE_FEEDBACK_B (mock_compile.sh run 'cand-b'); the shell reaches it behind a requires-check and includes the header only under __has_include. Field names from memory (LeftLarge / LeftSmall / RightLarge / RightSmall, large = low motor). [feel lab phase 0, 2026-11-27]",
+     "candidate": "force_feedback_b"
+    },
+    {
+     "cpp": "float LeftSmall",
+     "name": "LeftSmall",
+     "kind": "property",
+     "type": "float",
+     "python": "",
+     "confidence": "UNSURE",
+     "note": "Force-feedback CANDIDATE (b) of feel lab phase 0. Stubs: declared ONLY with -DSTUB_CANDIDATE_FORCE_FEEDBACK_B (mock_compile.sh run 'cand-b'); the shell reaches it behind a requires-check and includes the header only under __has_include. Field names from memory (LeftLarge / LeftSmall / RightLarge / RightSmall, large = low motor). [feel lab phase 0, 2026-11-27]",
+     "candidate": "force_feedback_b"
+    },
+    {
+     "cpp": "float RightLarge",
+     "name": "RightLarge",
+     "kind": "property",
+     "type": "float",
+     "python": "",
+     "confidence": "UNSURE",
+     "note": "Force-feedback CANDIDATE (b) of feel lab phase 0. Stubs: declared ONLY with -DSTUB_CANDIDATE_FORCE_FEEDBACK_B (mock_compile.sh run 'cand-b'); the shell reaches it behind a requires-check and includes the header only under __has_include. Field names from memory (LeftLarge / LeftSmall / RightLarge / RightSmall, large = low motor). [feel lab phase 0, 2026-11-27]",
+     "candidate": "force_feedback_b"
+    },
+    {
+     "cpp": "float RightSmall",
+     "name": "RightSmall",
+     "kind": "property",
+     "type": "float",
+     "python": "",
+     "confidence": "UNSURE",
+     "note": "Force-feedback CANDIDATE (b) of feel lab phase 0. Stubs: declared ONLY with -DSTUB_CANDIDATE_FORCE_FEEDBACK_B (mock_compile.sh run 'cand-b'); the shell reaches it behind a requires-check and includes the header only under __has_include. Field names from memory (LeftLarge / LeftSmall / RightLarge / RightSmall, large = low motor). [feel lab phase 0, 2026-11-27]",
+     "candidate": "force_feedback_b"
+    }
+   ],
+   "class_confidence": "KNOWN",
+   "side": "cpp"
+  },
+  {
+   "name": "IInputInterface",
+   "kind": "class",
+   "module": "ApplicationCore",
+   "include": "GenericPlatform/IInputInterface.h",
+   "base": "",
+   "python": "",
+   "note": "Platform input interface (ApplicationCore). Named with SetForceFeedbackChannelValue / SetForceFeedbackChannelValues at IInputInterface.h:332, 341 ('pure virtual') by PC round 6 (prose). The PlayerController writes these values itself every tick, so a value written here may be overwritten (research_haptics 9.3): candidate (b) is the fallback of candidate (a). [feel lab phase 0, 2026-11-27]",
+   "members": [
+    {
+     "cpp": "virtual void SetForceFeedbackChannelValues(int32 ControllerId, const FForceFeedbackValues& Values) = 0",
+     "name": "SetForceFeedbackChannelValues",
+     "kind": "method",
+     "type": "void",
+     "python": "",
+     "confidence": "UNSURE",
+     "note": "Force-feedback CANDIDATE (b) of feel lab phase 0. Stubs: declared ONLY with -DSTUB_CANDIDATE_FORCE_FEEDBACK_B (mock_compile.sh run 'cand-b'); the shell reaches it behind a requires-check and includes the header only under __has_include. docs/handoff/pc_runs/2026-11-27/demo1/REPORT.md, 'Force feedback without an asset' (PC round 6) quotes this declaration in prose, not as a verbatim header excerpt and not compiled; kept UNSURE until the phase-0 PC round reads the 5.8.4 header (docs/handoff/briefs/feel_lab_pc_round0.md). [feel lab phase 0, 2026-11-27]",
+     "candidate": "force_feedback_b"
+    }
+   ],
+   "class_confidence": "KNOWN",
+   "side": "cpp"
+  },
+  {
+   "name": "GenericApplication",
+   "kind": "class",
+   "module": "ApplicationCore",
+   "include": "GenericPlatform/GenericApplication.h",
+   "base": "",
+   "python": "",
+   "note": "The platform application (ApplicationCore). Class and header from memory of the engine (KNOWN, long-stable since UE4); the shell includes the header only under __has_include. [feel lab phase 0, 2026-11-27]",
+   "members": [
+    {
+     "cpp": "virtual IInputInterface* GetInputInterface()",
+     "name": "GetInputInterface",
+     "kind": "method",
+     "type": "IInputInterface*",
+     "python": "",
+     "confidence": "UNSURE",
+     "note": "Force-feedback CANDIDATE (b) of feel lab phase 0. Stubs: declared ONLY with -DSTUB_CANDIDATE_FORCE_FEEDBACK_B (mock_compile.sh run 'cand-b'); the shell reaches it behind a requires-check and includes the header only under __has_include. From memory; not read in any 5.8 header. [feel lab phase 0, 2026-11-27]",
+     "candidate": "force_feedback_b"
+    }
+   ],
+   "class_confidence": "KNOWN",
+   "side": "cpp"
+  },
+  {
+   "name": "FSlateApplicationBase",
+   "kind": "class",
+   "module": "SlateCore",
+   "include": "Application/SlateApplicationBase.h",
+   "base": "",
+   "python": "",
+   "note": "SlateCore's application base (SlateCore is in Sunturn.Build.cs; FSlateApplication itself is in Slate, which is not). Header path from memory; the shell includes it only under __has_include. Used only to reach the platform application's input interface for candidate (b). [feel lab phase 0, 2026-11-27]",
+   "members": [
+    {
+     "cpp": "static FSlateApplicationBase& Get()",
+     "name": "Get",
+     "kind": "static",
+     "type": "FSlateApplicationBase&",
+     "python": "",
+     "confidence": "UNSURE",
+     "note": "Force-feedback CANDIDATE (b) of feel lab phase 0. Stubs: declared ONLY with -DSTUB_CANDIDATE_FORCE_FEEDBACK_B (mock_compile.sh run 'cand-b'); the shell reaches it behind a requires-check and includes the header only under __has_include. From memory. [feel lab phase 0, 2026-11-27]",
+     "candidate": "force_feedback_b"
+    },
+    {
+     "cpp": "static bool IsInitialized()",
+     "name": "IsInitialized",
+     "kind": "static",
+     "type": "bool",
+     "python": "",
+     "confidence": "UNSURE",
+     "note": "Force-feedback CANDIDATE (b) of feel lab phase 0. Stubs: declared ONLY with -DSTUB_CANDIDATE_FORCE_FEEDBACK_B (mock_compile.sh run 'cand-b'); the shell reaches it behind a requires-check and includes the header only under __has_include. From memory. [feel lab phase 0, 2026-11-27]",
+     "candidate": "force_feedback_b"
+    },
+    {
+     "cpp": "TSharedPtr<GenericApplication> GetPlatformApplication()",
+     "name": "GetPlatformApplication",
+     "kind": "method",
+     "type": "TSharedPtr<GenericApplication>",
+     "python": "",
+     "confidence": "UNSURE",
+     "note": "Force-feedback CANDIDATE (b) of feel lab phase 0. Stubs: declared ONLY with -DSTUB_CANDIDATE_FORCE_FEEDBACK_B (mock_compile.sh run 'cand-b'); the shell reaches it behind a requires-check and includes the header only under __has_include. From memory (may be static or const in the engine; the shell calls it as Get().GetPlatformApplication(), valid for either). [feel lab phase 0, 2026-11-27]",
+     "candidate": "force_feedback_b"
+    }
+   ],
+   "class_confidence": "UNSURE",
    "side": "cpp"
   },
   {
@@ -3762,6 +3968,69 @@
      "python": "",
      "confidence": "KNOWN",
      "note": ""
+    },
+    {
+     "cpp": "static const FKey K",
+     "name": "K",
+     "kind": "property",
+     "type": "FKey",
+     "python": "",
+     "confidence": "KNOWN",
+     "note": "Feel lab: cap (ACTION 2.2: K beside J). Name stable since UE4 (letters A..Z, number row Zero..Nine). Bound by letter, not by physical position (ACTION 2.2 [?]): a Turkish F keyboard moves the letters. [feel lab phase 0, 2026-11-27]"
+    },
+    {
+     "cpp": "static const FKey F",
+     "name": "F",
+     "kind": "property",
+     "type": "FKey",
+     "python": "",
+     "confidence": "KNOWN",
+     "note": "Feel lab: cap, alternative (ACTION 2.2). Name stable since UE4 (letters A..Z, number row Zero..Nine). Bound by letter, not by physical position (ACTION 2.2 [?]): a Turkish F keyboard moves the letters. [feel lab phase 0, 2026-11-27]"
+    },
+    {
+     "cpp": "static const FKey T",
+     "name": "T",
+     "kind": "property",
+     "type": "FKey",
+     "python": "",
+     "confidence": "KNOWN",
+     "note": "Feel lab: opens / closes the rumble test page (phase 0). Name stable since UE4 (letters A..Z, number row Zero..Nine). Bound by letter, not by physical position (ACTION 2.2 [?]): a Turkish F keyboard moves the letters. [feel lab phase 0, 2026-11-27]"
+    },
+    {
+     "cpp": "static const FKey One",
+     "name": "One",
+     "kind": "property",
+     "type": "FKey",
+     "python": "",
+     "confidence": "KNOWN",
+     "note": "Number row 1: feel lab preset 1 (phase A). Name stable since UE4 (letters A..Z, number row Zero..Nine). Bound by letter, not by physical position (ACTION 2.2 [?]): a Turkish F keyboard moves the letters. [feel lab phase 0, 2026-11-27]"
+    },
+    {
+     "cpp": "static const FKey Two",
+     "name": "Two",
+     "kind": "property",
+     "type": "FKey",
+     "python": "",
+     "confidence": "KNOWN",
+     "note": "Number row 2: preset 2. Name stable since UE4 (letters A..Z, number row Zero..Nine). Bound by letter, not by physical position (ACTION 2.2 [?]): a Turkish F keyboard moves the letters. [feel lab phase 0, 2026-11-27]"
+    },
+    {
+     "cpp": "static const FKey Three",
+     "name": "Three",
+     "kind": "property",
+     "type": "FKey",
+     "python": "",
+     "confidence": "KNOWN",
+     "note": "Number row 3: preset 3. Name stable since UE4 (letters A..Z, number row Zero..Nine). Bound by letter, not by physical position (ACTION 2.2 [?]): a Turkish F keyboard moves the letters. [feel lab phase 0, 2026-11-27]"
+    },
+    {
+     "cpp": "static const FKey RightMouseButton",
+     "name": "RightMouseButton",
+     "kind": "property",
+     "type": "FKey",
+     "python": "",
+     "confidence": "KNOWN",
+     "note": "Feel lab: cap (ACTION 2.2: right mouse button). Name stable since UE4 (letters A..Z, number row Zero..Nine). Bound by letter, not by physical position (ACTION 2.2 [?]): a Turkish F keyboard moves the letters. [feel lab phase 0, 2026-11-27]"
     }
    ],
    "class_confidence": "KNOWN",
@@ -4918,6 +5187,16 @@
      "python": "",
      "confidence": "VERIFIED",
      "note": "Real declaration: static CORE_API FString GetGraphicsRHI(); public - Runtime/Core/Public/Misc/App.h:104 (5.8.4); compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27 (SunturnDiagnostics.cpp GraphicsRhiName<FApp> takes the available branch). Name of the graphics RHI in use (\"D3D12\", \"Vulkan\" ...); runtime value still to be seen in the F9 report. [real build 2026-11-27] Runtime value on the owner's PC (RTX 3090): the F9 report shows 'graphics RHI: D3D12 (SM6)'. [real build 2026-11-27, round 2]"
+    },
+    {
+     "cpp": "static bool HasFocus()",
+     "name": "HasFocus",
+     "kind": "static",
+     "type": "bool",
+     "python": "",
+     "confidence": "UNSURE",
+     "note": "CANDIDATE 'app_focus' (feel lab phase 0): whether the game window has focus, so the motors stop on focus loss (ACTION 6.1 'zero at once on pause, focus loss'). From memory of Misc/App.h, not read in any 5.8 header. Stubs: declared only in the mock compile's candidate runs (-DSTUB_CANDIDATE_APP_FOCUS, runs 'cand-a' and 'cand-b'); the shell reaches it behind a requires-check and otherwise assumes focus. [feel lab phase 0, 2026-11-27]",
+     "candidate": "app_focus"
     }
    ],
    "class_confidence": "KNOWN",
@@ -5083,6 +5362,15 @@
      "python": "get_platform_name",
      "confidence": "VERIFIED",
      "note": ""
+    },
+    {
+     "cpp": "static bool IsGamePaused(const UObject* WorldContextObject)",
+     "name": "IsGamePaused",
+     "kind": "static",
+     "type": "bool",
+     "python": "is_game_paused",
+     "confidence": "VERIFIED",
+     "note": "Python classmethod is_game_paused(world_context_object) -> bool, 'Returns the game's paused state', read in the 5.8 reference on 2026-11-27. C++ spelling follows its neighbours in this entry. Used by the shell to stop the motors while the game is paused. [feel lab phase 0, 2026-11-27]"
     }
    ],
    "python_file": "GameplayStatics.h",
@@ -15407,5 +15695,6 @@
    "content": "Manny / Quinn clips copied locally only into Sunturn/Content/Characters/ (from the engine's Templates/TemplateResources/High/Characters/Content/Mannequins) and excluded through .git/info/exclude; nothing committed.",
    "evidence": "docs/handoff/pc_runs/2026-11-27/REPORT.md (Round 7, sections B1-B3 and 'API facts (UE 5.8.4) for the Linux gate') and docs/handoff/pc_runs/2026-11-27/auto6/"
   }
- ]
+ ],
+ "candidate_legend": "A member with \"candidate\": \"<tag>\" is an UNSURE engine API that the shell reaches only behind a C++20 requires-check (TECH_SPEC 9.6). The mock-compile stubs declare it only inside #ifdef STUB_CANDIDATE_<TAG> (tag upper-cased), and native/mock_compile.sh compiles every file that uses requires once per candidate set ('cand-a': force_feedback_a + app_focus; 'cand-b': force_feedback_b + app_focus), so each branch compiles; the normal runs see none of them and compile the fallback. Promote a candidate (drop the tag, set VERIFIED with file and line) only from the real header."
 }

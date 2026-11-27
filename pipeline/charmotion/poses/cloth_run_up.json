@@ -1,0 +1,107 @@
+{
+ "format": "charmotion-pose/1",
+ "name": "cloth_run_up",
+ "about": "Keyed cloth, run flight: tails highest (~36 deg), fronts closing.",
+ "fk": {
+  "coat_fl_01": [
+   2,
+   0,
+   1
+  ],
+  "coat_fl_02": [
+   1,
+   0,
+   0
+  ],
+  "coat_fl_03": [
+   0,
+   0,
+   0
+  ],
+  "coat_fl_04": [
+   0,
+   0,
+   0
+  ],
+  "coat_fr_01": [
+   6,
+   0,
+   -3
+  ],
+  "coat_fr_02": [
+   3,
+   0,
+   -1
+  ],
+  "coat_fr_03": [
+   2,
+   0,
+   0
+  ],
+  "coat_fr_04": [
+   0,
+   0,
+   0
+  ],
+  "coat_bl_01": [
+   -10,
+   0,
+   1
+  ],
+  "coat_bl_02": [
+   -10,
+   0,
+   0
+  ],
+  "coat_bl_03": [
+   -9,
+   0,
+   0
+  ],
+  "coat_bl_04": [
+   -8,
+   0,
+   0
+  ],
+  "coat_br_01": [
+   -9,
+   0,
+   0
+  ],
+  "coat_br_02": [
+   -9,
+   0,
+   0
+  ],
+  "coat_br_03": [
+   -8,
+   0,
+   0
+  ],
+  "coat_br_04": [
+   -7,
+   0,
+   0
+  ],
+  "braid_01": [
+   -12,
+   0,
+   2
+  ],
+  "braid_02": [
+   -9,
+   0,
+   1
+  ],
+  "braid_03": [
+   -7,
+   0,
+   0
+  ],
+  "braid_04": [
+   -5,
+   0,
+   0
+  ]
+ }
+}

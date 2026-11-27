@@ -12,7 +12,7 @@
 // townsfolk and animals stay on rails and lanes for good (st_rail, st_companion, st_actors).
 // The body lives in the play plane: x right, y up; z is wherever the ground puts her.
 //
-// A body is stepped once per fixed sub-step with a BodyInput (already filtered by the state
+// A body is stepped once per fixed sub-step with a BodyIntent (already filtered by the state
 // machine: zero while she kneels, holds the astrolabe or is locked), and is told to place itself
 // (teleports, portals, chapter start, checkpoint restore) or to follow an attachment (rides,
 // scripted placement). navigate() turns a target into this step's input (st_sim "goto", the
@@ -79,12 +79,22 @@ constexpr std::string_view companion_clip_names[] = {
 // ---------------------------------------------------------------- the body interface
 
 // What the body may do this step. move_x / move_y are screen intents in -1..1 (x right, y up);
-// the state machine zeroes them while Lale may not move.
-struct BodyInput {
+// the state machine zeroes them while Lale may not move. (Named BodyIntent, not BodyInput: the
+// action layer's st_body.h owns st::BodyInput; a PlatformBody maps one onto the other field by
+// field each step - jump_pressed = jump, jump_held, down, strike / cap, walk = !hurry on the pad's
+// half-deflection rule - without copying any body state.)
+struct BodyIntent {
     float move_x = 0.0f;
     float move_y = 0.0f;
-    bool hurry = false;
+    bool hurry = false;         // rail body: hurry; a platformer body runs by default (walk = !hurry is its choice)
+    bool walk = false;          // ACTION 2.2 keyboard walk modifier (Left Shift)
     bool jump = false;          // pressed this step (rail body: a cosmetic hop)
+    bool jump_held = false;     // A1.4 the release cut
+    bool down = false;          // A1.6 stick in the down cone / S
+    bool strike_pressed = false;  // carried for st_strike (A1.4: locks the arc)
+    bool strike_held = false;
+    bool cap_pressed = false;
+    bool cap_held = false;
     bool brake = false;         // A13: stop over ~0.2 s (raising the astrolabe while moving)
     float speed_scale = 1.0f;   // scripted walks may slow her
 };
@@ -105,14 +115,18 @@ public:
     virtual void place_rail(RailPos pos, float facing);
     // One fixed sub-step. open[segment] != 0 if a gated segment may be entered now (rail bodies
     // test it on entry; others may ignore it).
-    virtual void step(const BodyInput& in, float dt, const std::vector<std::uint8_t>& open) = 0;
+    virtual void step(const BodyIntent& in, float dt, const std::vector<std::uint8_t>& open) = 0;
     // Rides and scripted placement: while attached the body follows pos and does not move.
     virtual void attach(Vec3 pos, float facing) = 0;
     virtual void detach() = 0;
     // Fills this step's input to walk toward target (scene space). Returns true once she is
     // within arrive_radius of the nearest point she can stand on near the target. A body may
     // move itself here (a test body that teleports); the rail body path-finds.
-    virtual bool navigate(Vec3 target, float arrive_radius, const std::vector<std::uint8_t>& open, BodyInput& out) = 0;
+    // Default: walk straight toward target.x (a body without path finding).
+    virtual bool navigate(Vec3 target, float arrive_radius, const std::vector<std::uint8_t>& open, BodyIntent& out);
+    // A hit-stop step (ACTION A8; World::request_hold): nothing moves; a body may buffer the
+    // presses of in (st_body: hold_body). Default: nothing.
+    virtual void hold(const BodyIntent& in);
 
     virtual Vec3 position() const = 0;      // her root (feet), scene space
     virtual Vec3 velocity() const = 0;      // m/s, scene space
@@ -124,6 +138,9 @@ public:
     virtual RailPos rail_pos() const;
     // A hop / jump arc height above the ground this step (presentation, clip choice).
     virtual float lift() const;
+    // Impact speed (m/s) when she landed on this step, else 0 (landing sounds, camera, M3b's
+    // feedback; st_body: the Landed event).
+    virtual float landing_speed() const;
 };
 
 // Movement tuning of the rail body (GAME_BIBLE 6; ACTION 2.3 numbers belong to M3b's body).
@@ -149,10 +166,10 @@ public:
     void init(const Chapter& chapter) override;
     void place(Vec3 pos, float facing) override;
     void place_rail(RailPos pos, float facing) override;
-    void step(const BodyInput& in, float dt, const std::vector<std::uint8_t>& open) override;
+    void step(const BodyIntent& in, float dt, const std::vector<std::uint8_t>& open) override;
     void attach(Vec3 pos, float facing) override;
     void detach() override;
-    bool navigate(Vec3 target, float arrive_radius, const std::vector<std::uint8_t>& open, BodyInput& out) override;
+    bool navigate(Vec3 target, float arrive_radius, const std::vector<std::uint8_t>& open, BodyIntent& out) override;
     Vec3 position() const override { return world_; }
     Vec3 velocity() const override { return velocity_; }
     bool grounded() const override { return hop_t_ < 0.0f; }

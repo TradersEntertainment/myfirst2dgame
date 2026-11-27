@@ -23,7 +23,6 @@ namespace {
 
 constexpr std::size_t task_capacity = 256;
 constexpr float interact_hold_s = 0.6f;   // R10: tap and hold told apart on release
-constexpr float kneel_total_s = 1.4f;     // MECHANIC 2.2
 
 float yaw_for_facing(float facing) { return facing >= 0.0f ? 90.0f : -90.0f; }
 
@@ -590,9 +589,17 @@ void World::drop_held_at_feet() {
 
 // ================================================================ the step
 
-void World::hold_step(float dt) {
+void World::hold_step(float dt, const InputState& input) {
     if (!(dt > 0.0f)) return;
     flicker_t_ += dt;
+    BodyIntent bi;
+    bi.jump = was_pressed(input, Button::Jump) || was_pressed(input, Button::Hop);
+    bi.jump_held = is_down(input, Button::Jump) || is_down(input, Button::Hop);
+    bi.strike_pressed = was_pressed(input, Button::Strike);
+    bi.strike_held = is_down(input, Button::Strike);
+    bi.cap_pressed = was_pressed(input, Button::Cap);
+    bi.cap_held = is_down(input, Button::Cap);
+    body_->hold(bi);
     if (hold_left_ > 0) --hold_left_;
 }
 
@@ -721,7 +728,7 @@ void World::step_gates() {
 
 void World::step_player(float dt, const InputState& in) {
     player.mode_time += dt;
-    BodyInput bi;
+    BodyIntent bi;
     const bool free = player.mode == PlayerMode::Walk && !locked();
     if (free) {
         float mx = in.move_x;
@@ -734,6 +741,13 @@ void World::step_player(float dt, const InputState& in) {
         bi.move_y = is_finite(my) ? clamp_of(my, -1.0f, 1.0f) : 0.0f;
         bi.hurry = is_down(in, Button::Hurry);
         bi.jump = was_pressed(in, Button::Hop) || was_pressed(in, Button::Jump);
+        bi.jump_held = is_down(in, Button::Hop) || is_down(in, Button::Jump);
+        bi.down = is_down(in, Button::Down) || in.move_y <= -0.5f;
+        bi.walk = !bi.hurry;
+        bi.strike_pressed = was_pressed(in, Button::Strike);
+        bi.strike_held = is_down(in, Button::Strike);
+        bi.cap_pressed = was_pressed(in, Button::Cap);
+        bi.cap_held = is_down(in, Button::Cap);
         if (fire_tracking_ || player.hold_interactable != no_index) {
             bi.move_x = 0.0f;  // a fire act or a hold interaction is standing work
             bi.move_y = 0.0f;
@@ -758,7 +772,7 @@ void World::step_player(float dt, const InputState& in) {
             finish_task(player.go_task);
             player.go_task = 0;
             if (player.mode == PlayerMode::Scripted) player.mode = PlayerMode::Walk;
-            bi = BodyInput{};
+            bi = BodyIntent{};
         }
     }
     if (player.mode == PlayerMode::Portal) {
@@ -1780,8 +1794,10 @@ void World::compute_focus() {
                 }
             }
             if (!may_meet && !flames[f].lit) continue;
-            if (dx >= best_fire) continue;
-            best_fire = dx;
+            // ranked by the 3D distance from her hand to the wick (Lokum: root to root)
+            const float rank = distance(lp + Vec3{0.25f * body_->facing(), 1.0f, 0.0f}, fp);
+            if (rank >= best_fire) continue;
+            best_fire = rank;
             fire_focus_ = Focus{};
             fire_focus_.kind = may_meet ? FocusKind::Meet : FocusKind::PutOut;
             fire_focus_.index = static_cast<Index>(f);
@@ -2078,7 +2094,7 @@ void World::open_notebook(Index page) {
 
 bool World::navigate(Vec3 target, float arrive_radius, InputState& out) {
     out = InputState{};
-    BodyInput bi;
+    BodyIntent bi;
     const bool arrived = body_->navigate(target, arrive_radius, segment_open, bi);
     out.move_x = bi.move_x;
     out.move_y = bi.move_y;
@@ -2411,8 +2427,6 @@ std::uint32_t World::start_action(const Action& a) {
             finish_task(time.tween_task);
             time.tween = true;
             time.tween_from = time.t;
-            TimeSpec spec = time_spec;
-            spec.mode = time_mode;
             time.tween_to = a.f0;
             if (time_mode == TimeMode::Loop) time.tween_to = time.t + hour_delta(hour_of(time.t), hour_of(a.f0));
             time.tween_time = a.time;

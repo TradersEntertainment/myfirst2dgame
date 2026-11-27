@@ -185,7 +185,7 @@ def house_row(k):
     cv = A.canvas(-5.2, 0.0, 10.4, 4.6, 196.0, seed=701)
     surface.rubble(cv, size_m=0.22, relief=0.008, aspect=1.6, salt=1)
     wounds = surface.smooth(0.3 + cv.noise(0.3, 3, salt=7) * 0.15 - cv.Y, 0, 0.05) \
-        + surface.smooth(cv.noise(0.6, 3, salt=8), 0.55, 0.7)
+        + surface.smooth(cv.noise(0.6, 3, salt=8), 0.72, 0.8)
     surface.plaster_over(cv, wounds, salt=9)
     keep = surface.lime_wash(cv, cover=0.92, flake=surface.smooth(0.3 - cv.Y, 0, 0.3) * 0.5, salt=2, stone_show=0.0)
     surface.damp(cv, 0.45, salt=3)
@@ -308,7 +308,7 @@ def bakery_corner(k):
     fv = G.files()
     k.material('opaque', fa['base'], normal=fa['normal'], orm=fa['orm'])
     S = k.atlas('steam', px=512)
-    S.add_array('steam', (0, 0, 1, 1), _steam, 'steamv1', seed=3)
+    S.add_array('steam', (0, 0, 1, 1), _steam, 'steamv2', seed=3)
     steam = glass.declare(k, 'glass_steam', S, color=(0.80, 0.76, 0.68), rough=0.6)
     bs = next(n for n in steam.node_tree.nodes if n.bl_idname == 'ShaderNodeBsdfPrincipled')
     bs.inputs['Alpha'].default_value = 0.55

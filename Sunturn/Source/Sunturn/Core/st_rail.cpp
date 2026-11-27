@@ -81,8 +81,7 @@ Vec3 RailGraph::departure(Index segment, Index node) const {
     return -s->path.tangent_at(s->path.length());
 }
 
-Index RailGraph::choose_next(Index node, Index from_segment, Vec2 intent, float travel_sign, Who who,
-                             const std::vector<std::uint8_t>& open) const {
+Index RailGraph::choose_next(Index node, Index from_segment, Vec2 intent, float travel_sign, Who who, const std::vector<std::uint8_t>& open) const {
     if (chapter_ == nullptr || node < 0 || static_cast<std::size_t>(node) >= chapter_->nodes.size()) return no_index;
     const RailNode& n = chapter_->nodes[static_cast<std::size_t>(node)];
     Vec3 incoming = {travel_sign, 0.0f, 0.0f};
@@ -126,8 +125,7 @@ Index RailGraph::choose_next(Index node, Index from_segment, Vec2 intent, float 
     return best;
 }
 
-RailMove RailGraph::advance_along(RailPos from, float dir, float dist, Vec2 intent, Who who,
-                                  const std::vector<std::uint8_t>& open) const {
+RailMove RailGraph::advance_along(RailPos from, float dir, float dist, Vec2 intent, Who who, const std::vector<std::uint8_t>& open) const {
     RailMove m;
     m.pos = from;
     m.dir = dir >= 0.0f ? 1.0f : -1.0f;
@@ -173,8 +171,7 @@ RailMove RailGraph::advance_along(RailPos from, float dir, float dist, Vec2 inte
     return m;
 }
 
-RailMove RailGraph::advance(RailPos from, float dir_along, float dist, Vec2 intent, Who who,
-                            const std::vector<std::uint8_t>& open) const {
+RailMove RailGraph::advance(RailPos from, float dir_along, float dist, Vec2 intent, Who who, const std::vector<std::uint8_t>& open) const {
     const RailSegment* s = seg_of(chapter_, from.segment);
     if (s == nullptr || dist == 0.0f || !is_finite(dist)) {
         RailMove m;
@@ -194,8 +191,7 @@ RailMove RailGraph::advance(RailPos from, float dir_along, float dist, Vec2 inte
     return advance_along(from, dir, dist, intent, who, open);
 }
 
-bool RailGraph::find_path(RailPos from, RailPos to, Who who, const std::vector<std::uint8_t>& open,
-                          std::vector<Index>& segments_out, float* length_out, bool respect_follow) const {
+bool RailGraph::find_path(RailPos from, RailPos to, Who who, const std::vector<std::uint8_t>& open, std::vector<Index>& segments_out, float* length_out, bool respect_follow) const {
     segments_out.clear();
     if (length_out != nullptr) *length_out = 0.0f;
     const RailSegment* fs = seg_of(chapter_, from.segment);

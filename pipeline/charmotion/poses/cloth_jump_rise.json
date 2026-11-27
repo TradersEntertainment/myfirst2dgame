@@ -1,0 +1,107 @@
+{
+ "format": "charmotion-pose/1",
+ "name": "cloth_jump_rise",
+ "about": "Keyed cloth, rise: the hem flares like a bell (fronts forward and out, tails back).",
+ "fk": {
+  "coat_fl_01": [
+   12,
+   0,
+   6
+  ],
+  "coat_fl_02": [
+   6,
+   0,
+   3
+  ],
+  "coat_fl_03": [
+   4,
+   0,
+   0
+  ],
+  "coat_fl_04": [
+   2,
+   0,
+   0
+  ],
+  "coat_fr_01": [
+   12,
+   0,
+   -6
+  ],
+  "coat_fr_02": [
+   6,
+   0,
+   -3
+  ],
+  "coat_fr_03": [
+   4,
+   0,
+   0
+  ],
+  "coat_fr_04": [
+   2,
+   0,
+   0
+  ],
+  "coat_bl_01": [
+   -12,
+   0,
+   4
+  ],
+  "coat_bl_02": [
+   -6,
+   0,
+   2
+  ],
+  "coat_bl_03": [
+   -4,
+   0,
+   0
+  ],
+  "coat_bl_04": [
+   -2,
+   0,
+   0
+  ],
+  "coat_br_01": [
+   -12,
+   0,
+   -4
+  ],
+  "coat_br_02": [
+   -6,
+   0,
+   -2
+  ],
+  "coat_br_03": [
+   -4,
+   0,
+   0
+  ],
+  "coat_br_04": [
+   -2,
+   0,
+   0
+  ],
+  "braid_01": [
+   -8,
+   0,
+   0
+  ],
+  "braid_02": [
+   -6,
+   0,
+   0
+  ],
+  "braid_03": [
+   -3,
+   0,
+   0
+  ],
+  "braid_04": [
+   0,
+   0,
+   0
+  ]
+ }
+}

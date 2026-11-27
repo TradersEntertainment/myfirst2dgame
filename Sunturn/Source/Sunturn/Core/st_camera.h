@@ -47,8 +47,9 @@ public:
     bool shot_settled() const;       // blend reached its end (shot / shot_end tasks)
     // follow_point: Lale's position; facing +-1; dt in seconds.
     void update(float dt, Vec3 follow_point, float facing);
-    // Writes the view; consumes the cut flag when consume_cut is true.
-    void fill(CameraView& out, bool consume_cut);
+    // Writes the view (no side effects: frame() may be called twice).
+    void fill(CameraView& out) const;
+    void clear_cut() { state_.cut_pending = false; }  // start of each Game::update
     const CameraState& state() const { return state_; }
     const Chapter* chapter() const { return chapter_; }
 

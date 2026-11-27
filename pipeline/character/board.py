@@ -20,13 +20,13 @@ import time
 from . import common
 
 Q_FINAL = {
-    'turn_px': 1000, 'turn_spp': 64,
-    'face_px': (600, 720), 'face_spp': 64, 'portrait_px': (900, 900), 'portrait_spp': 128,
-    'detail_px': (560, 560), 'detail_spp': 48,
-    'world_px': (1920, 1080), 'world_spp': {'night': 64, 'morning': 32, 'noon': 32},
-    'crop_px': (900, 900), 'crop_spp': {'night': 128, 'morning': 64, 'noon': 64},
-    'pose_px': 560, 'pose_spp': 32,
-    'key_px': (1920, 1080), 'key_spp': 200,
+    'turn_px': 1000, 'turn_spp': 48,
+    'face_px': (600, 720), 'face_spp': 48, 'portrait_px': (900, 900), 'portrait_spp': 96,
+    'detail_px': (560, 560), 'detail_spp': 32,
+    'world_px': (1920, 1080), 'world_spp': {'night': 24, 'morning': 12, 'noon': 12},
+    'crop_px': (900, 900), 'crop_spp': {'night': 64, 'morning': 32, 'noon': 32},
+    'pose_px': 560, 'pose_spp': 24,
+    'key_px': (1920, 1080), 'key_spp': 64,
 }
 Q_DRAFT = {
     'turn_px': 420, 'turn_spp': 12,
@@ -43,6 +43,7 @@ SIL_PPM = 117.0             # px per metre at the game camera in 1080p (ART_DIRE
 POSE_FRAME_H = 2.7
 WORLD_YAW = 65.0            # she faces screen right, turned 25 deg toward the camera
 CROP_FACTOR = 3
+FOLLOW_X = 1.6              # the camera looks 1.6 m ahead of her in her walking direction (ART_DIRECTION 6.1)
 
 
 def _save_jpg(png, jpg, q=92):
@@ -278,24 +279,25 @@ class Board:
         # Lokum at her feet, a little ahead of her and on the camera side, walking her way
         pair, flame, _ = stage.tortoise_with_lantern(loc=(0.30, -0.34, 0.0), yaw_deg=-25.0, lit=True, flame_w=1.4)
         cam = stage.camera('game')
-        stage.game_camera(cam, x_follow=1.6)
+        stage.game_camera(cam, x_follow=FOLLOW_X)
         full = Q['world_px']
-        centre = stage.project(cam, (0.1, 0.0, 0.80 * F.height / 1.66), full)
+        centre_w = (0.12, -0.1, 0.80 * F.height / 1.66)
+        centre = stage.project(cam, centre_w, full)
         out = {}
         for hour in ('night', 'morning', 'noon'):
             for o in [o for o in bpy_objects() if o.type == 'LIGHT' and o.name.split('.')[0] in ('moon', 'sun')]:
                 bpy_remove([o])
             info = stage.light_hour(hour)
-            stage.game_camera(cam, x_follow=1.6)
+            stage.game_camera(cam, x_follow=FOLLOW_X)
             png = stage.render(self.tmp_png('world_%s_full' % hour), full, Q['world_spp'][hour], exposure=info['exposure'])
             fj = os.path.basename(_save_jpg(png, self.part('world_%s_full.jpg' % hour), q=94))
             fig_px = stage.project(cam, (0.0, 0.0, F.height), full)[1], stage.project(cam, (0.0, 0.0, 0.0), full)[1]
-            stage.game_crop(cam, centre, CROP_FACTOR, Q['crop_px'], full)
+            stage.game_crop(cam, centre_w, CROP_FACTOR, Q['crop_px'])
             png = stage.render(self.tmp_png('world_%s_3x' % hour), Q['crop_px'], Q['crop_spp'][hour], exposure=info['exposure'])
             cj = os.path.basename(_save_jpg(png, self.part('world_%s_3x.jpg' % hour)))
             out[hour] = {'full': fj, 'crop': cj, 'figure_px_tall': round(fig_px[1] - fig_px[0], 1), 'crop_centre_px': [round(c, 1) for c in centre]}
             measure_frame(self.part('world_%s_full.jpg' % hour), out[hour])
-        out['camera'] = dict(stage.GAME_CAM, follow_x=1.6, note='ART_DIRECTION 6.1: 21 m, height 2.6 m, look 1.9 m, vertical FOV 24.7 deg; the figure ~18 % of the frame')
+        out['camera'] = dict(stage.GAME_CAM, follow_x=FOLLOW_X, note='ART_DIRECTION 6.1: 21 m, height 2.6 m, look 1.9 m, vertical FOV 24.7 deg; the figure ~18 % of the frame')
         out['tortoise_flame'] = [round(float(v), 3) for v in flame]
         self.meta['world'] = out
         self.meta['timing_s']['world'] = round(time.time() - t0, 1)

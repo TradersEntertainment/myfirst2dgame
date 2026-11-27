@@ -101,10 +101,11 @@ def main(argv=None):
     ap.add_argument("--drag", type=float, default=1.0)
     ap.add_argument("--wind", default="-0.6,0,0")
     ap.add_argument("--out", default="")
+    ap.add_argument("--tool", default="", help="another build of st_motion_dump (e.g. the prototype-fixed copy)")
     args = ap.parse_args(argv)
     spec = common.load_spec(args.spec)
     out = args.out or os.path.join(common.work_dir(args.tag), "dump_%s_%d.json" % (args.variant, args.fps))
-    run_dump(spec, args.tag, args.variant, args.fps, args.drag, args.wind, out)
+    run_dump(spec, args.tag, args.variant, args.fps, args.drag, args.wind, out, tool=args.tool or None)
     print(out)
 
 

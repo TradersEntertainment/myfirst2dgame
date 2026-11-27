@@ -352,7 +352,7 @@
    "asset": "chr_neighbour",
    "pos": [
     104.74,
-    2.69,
+    2.6,
     1.13
    ],
    "yaw": -20,
@@ -900,7 +900,7 @@
     "horizon": "#4A4A62",
     "stars": false
    },
-   "visible_gain": 0.7
+   "visible_gain": 0.58
   },
   {
    "name": "lantern",

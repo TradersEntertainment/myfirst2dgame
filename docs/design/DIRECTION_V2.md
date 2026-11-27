@@ -18,6 +18,9 @@ beautifully - are worked out in `docs/design/ACTION.md` and in §4.6c below):
 
 and: "İlk mümkün olduğu anda bana bir demo oynat." (Let me play a demo at the first possible moment.)
 
+and, later that night, on the pictures: **"Arka plan manzaralara dikkat et — ve sanatsal."** (Pay attention to
+the background landscapes — and make them artistic.) Worked out in §4.6d below.
+
 This brief **overrides** the tone, the story frame, the character designs and the art direction of
 `docs/GAME_BIBLE.md`, `docs/CHARACTERS.md`, `docs/ART_DIRECTION.md`, `docs/STYLE_DECISION.md` and
 `docs/chapters/*.md` wherever they disagree with it, until those documents have been rewritten from it.
@@ -180,6 +183,29 @@ time-shift sphere games: light, not a globe.
    settles with weight, and it never pops. Driven by the core's spring chains (stable at any frame rate) on
    real bones of the skinned characters, so that it is identical in the previz and in the engine; a character
    that moves like a statue with sliding feet is a rejected character.
+6d. **The backdrop is a painting, and the land is the largest clock** (the owner's rule: "arka plan
+   manzaralara dikkat et ve sanatsal"). What lies behind the play plane is never "background": it is half of
+   every frame and it is composed as a landscape painter would compose it.
+   - *A real place.* Each scene's vista is a true piece of its land, researched like its crafts: for Saatli
+     the old quarter climbing the hillside in broken terraces, olive groves held by dry-stone walls, the
+     cemetery's cypresses on one shoulder of the hill, the bare ridge, and to one side the fall to the plain
+     and the Aegean as a thin band with the back of an island on it. Never a row of boxes, never generic hills.
+   - *Painted with air.* Four or five large shapes, each of one value, each layer a step lighter, bluer and
+     softer than the one before it; a drawn skyline with varied intervals (the tower above all); detail dies
+     with distance. The frame must separate into its layers at thumbnail size.
+   - *The sky is half the painting and it is the real sky.* The stars are the stars of that date, hour and
+     latitude, with their magnitudes and colours; the moon is in its true phase and place; cloud is drawn, with
+     a direction. A game about time shows the oldest clock there is, correctly, for those who look.
+   - *The land tells the hour.* The first light on the ridge while the street is still blue, the sea turning
+     from pewter to white, the shadow of the hill crossing the valley, the town's windows coming on one by one:
+     the vista shows the SKY's hour grandly, so that a small pool of another hour reads against it.
+   - *Composed with the play.* The vista leads the eye to where the scene's meaning is and never competes with
+     the light that carries it; far windows are a drawn constellation, not scatter. In every scene one far thing
+     is placed to move the heart of the person who looks up from the puzzle.
+   - *Built as layers* (far cards with baked pictures per hour, mid-ground geometry, a sky) so that the same
+     painting exists in the previz and in the engine, with slow parallax when she runs.
+   Every scene document names its vista, its layers and its far secret; a scene whose backdrop was not composed
+   is not finished.
 7. **Interface as an instrument.** Thin brass, engraved lines, one serif; no mascots, no rounded cartoon
    panels, no celebratory sounds.
 8. **Fidelity.** The target machine has an RTX 3090 and Unreal 5 with Lumen. Assets are high-fidelity PBR

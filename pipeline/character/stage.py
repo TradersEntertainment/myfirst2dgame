@@ -405,8 +405,18 @@ def mat_flat(name, color_lin, rough=0.85, spec=0.3):
     return m
 
 
+def no_emission_sampling(m):
+    """Emissive shapes that only have to be SEEN (flames, glass) must not become thousands of mesh
+    lights: their light comes from a point light beside them. Keeps render times sane."""
+    try:
+        m.cycles.emission_sampling = 'NONE'
+    except (AttributeError, TypeError):
+        pass
+
+
 def mat_emit(name, color_lin, strength=1.0):
     m = bpy.data.materials.new(name)
+    no_emission_sampling(m)
     nt = m.node_tree
     for n in list(nt.nodes):
         nt.nodes.remove(n)
@@ -700,6 +710,7 @@ def tortoise_with_lantern(loc=(0, 0, 0), yaw_deg=0.0, lit=True, flame_w=1.2):
             o.visible_shadow = False        # the painted-opaque panes must not block their own candle
             for m in o.data.materials:
                 _glow_panes(m, 6.0, common.hex_to_linear('#FFB46B'))
+                no_emission_sampling(m)
         bpy.ops.mesh.primitive_uv_sphere_add(radius=0.008, segments=12, ring_count=8, location=flame_local)
         fl = bpy.context.active_object
         fl.scale = (0.8, 0.8, 1.9)
@@ -829,7 +840,7 @@ def build_street(wall_y=None):
     bpy.ops.mesh.primitive_cube_add(size=1, location=(0, WALL_Y + 0.3, 2.6))
     w = bpy.context.active_object
     w.scale = (40, 0.6, 5.2)
-    w.data.materials.append(_noise_mat('limewash', '#D6D0C3', '#B4AC9F', 7.0, rough=0.95, bump=0.12, band=(0.42, '#9C968A')))
+    w.data.materials.append(_noise_mat('limewash', '#D6D0C3', '#C2BAAC', 4.0, rough=0.95, bump=0.05, band=(0.42, '#9C968A')))
     # gutter: a shallow darker strip along the street
     bpy.ops.mesh.primitive_cube_add(size=1, location=(0, -1.0, 0.002))
     gu = bpy.context.active_object
@@ -862,49 +873,44 @@ def game_camera(cam, x_follow=0.0):
     cd.dof.use_dof = False
 
 
-def game_crop(cam, centre_px, factor, crop_res, full_res=(1920, 1080)):
-    """The same camera, `factor` times the focal length, shifted so that the crop is centred on
-    centre_px of the full frame: a true optical enlargement (rendered, not upscaled)."""
+def game_crop(cam, centre_world, factor, crop_res):
+    """The same camera position and direction, `factor` times the focal length, shifted so that
+    centre_world sits in the middle of the crop: a true optical enlargement (rendered, not upscaled)."""
     cd = cam.data
     game_camera(cam, cam.location.x)
-    base = cd.lens
-    # the full frame's vertical extent in sensor units is sensor_height; a crop of crop_res at factor
-    # covers crop_res/factor pixels of the full frame
-    cd.lens = base * factor
-    # shift is in units of the larger sensor dimension of the crop frame; with sensor_fit VERTICAL
-    # and a square / landscape crop the unit is the frame width in Blender's convention
-    fx, fy = full_res
-    cx, cy = centre_px
-    # offset from the full-frame centre, in full-frame pixels, then in crop-frame widths
-    dx = (cx - fx / 2.0) * factor / crop_res[0]
-    dy = -(cy - fy / 2.0) * factor / crop_res[0]
-    if crop_res[1] > crop_res[0]:
-        dx = (cx - fx / 2.0) * factor / crop_res[1]
-        dy = -(cy - fy / 2.0) * factor / crop_res[1]
-    cd.shift_x, cd.shift_y = dx, dy
+    cd.lens *= factor
+    return solve_shift(cam, centre_world, (crop_res[0] / 2.0, crop_res[1] / 2.0), crop_res)
 
 
-def light_hour(hour, flame_world=None):
+HOURS = {
+    'night': {'sky': 1.0, 'moon': 0.8, 'exposure': 0.0},
+    'morning': {'sky': 0.28, 'sun': 5.0, 'exposure': 0.0},
+    'noon': {'sky': 0.42, 'sun': 5.2, 'exposure': -0.15},
+}
+
+
+def light_hour(hour, flame_world=None, **over):
     """night: the honey candle on Lokum's back + the cold night sky + a thin moon rim from behind right;
     morning: a low warm sun raking from the left, a cool sky fill; noon: a high hard sun."""
-    sc = bpy.context.scene
+    P = dict(HOURS[hour], **over)
     if hour == 'night':
-        world_gradient('#182033', '#4A4A62', strength=0.05)
-        # moon: towards (0.75, 0.42, 0.51) in scene space -> Blender (x, y=z_scene, z=y_scene)
-        sun_light('moon', (0.75, 0.51, 0.42), common.hex_to_linear('#B7C3D9'), 0.06, angle_deg=0.6)
-        return {'exposure': 0.0}
+        world_gradient('#182033', '#4A4A62', strength=P['sky'])
+        # moon high on the right and a little in front: it must not put the street in the wall's
+        # shadow (a moon behind the wall, as in LOOK_FRAME, blacks out the play strip of this set)
+        sun_light('moon', (0.60, -0.20, 0.77), common.hex_to_linear('#B7C3D9'), P['moon'], angle_deg=0.6)
+        return {'exposure': P['exposure']}
     if hour == 'morning':
-        world_gradient('#5D6E95', '#F0B48E', strength=0.55)
+        world_gradient('#5D6E95', '#F0B48E', strength=P['sky'])
         # sun 7 deg above the horizon, from the left and a little from the camera's side
         az = math.radians(200)      # direction from the scene towards the sun: -X, slightly -Y
         el = math.radians(7)
         sun_light('sun', (math.cos(az) * math.cos(el), math.sin(az) * math.cos(el) * 0.45, math.sin(el)),
-                  common.hex_to_linear('#FFB27A'), 3.2, angle_deg=0.8)
-        return {'exposure': 0.0}
+                  common.hex_to_linear('#FFB27A'), P['sun'], angle_deg=0.8)
+        return {'exposure': P['exposure']}
     if hour == 'noon':
-        world_gradient('#5F86B8', '#C9D4DE', strength=0.7)
-        sun_light('sun', (-0.25, -0.35, 0.90), common.hex_to_linear('#FFF3E2'), 4.2, angle_deg=0.6)
-        return {'exposure': -0.2}
+        world_gradient('#5F86B8', '#C9D4DE', strength=P['sky'])
+        sun_light('sun', (-0.25, -0.35, 0.90), common.hex_to_linear('#FFF3E2'), P['sun'], angle_deg=0.6)
+        return {'exposure': P['exposure']}
     raise ValueError(hour)
 
 

@@ -1,0 +1,107 @@
+{
+ "format": "charmotion-pose/1",
+ "name": "cloth_jump_apex",
+ "about": "Keyed cloth, apex: the bell open and floating; the braid loop lifted back toward the shoulders.",
+ "fk": {
+  "coat_fl_01": [
+   18,
+   0,
+   8
+  ],
+  "coat_fl_02": [
+   10,
+   0,
+   4
+  ],
+  "coat_fl_03": [
+   6,
+   0,
+   0
+  ],
+  "coat_fl_04": [
+   4,
+   0,
+   0
+  ],
+  "coat_fr_01": [
+   18,
+   0,
+   -8
+  ],
+  "coat_fr_02": [
+   10,
+   0,
+   -4
+  ],
+  "coat_fr_03": [
+   6,
+   0,
+   0
+  ],
+  "coat_fr_04": [
+   4,
+   0,
+   0
+  ],
+  "coat_bl_01": [
+   -18,
+   0,
+   5
+  ],
+  "coat_bl_02": [
+   -10,
+   0,
+   2
+  ],
+  "coat_bl_03": [
+   -6,
+   0,
+   0
+  ],
+  "coat_bl_04": [
+   -4,
+   0,
+   0
+  ],
+  "coat_br_01": [
+   -18,
+   0,
+   -5
+  ],
+  "coat_br_02": [
+   -10,
+   0,
+   -2
+  ],
+  "coat_br_03": [
+   -6,
+   0,
+   0
+  ],
+  "coat_br_04": [
+   -4,
+   0,
+   0
+  ],
+  "braid_01": [
+   -25,
+   0,
+   0
+  ],
+  "braid_02": [
+   -15,
+   0,
+   0
+  ],
+  "braid_03": [
+   -10,
+   0,
+   0
+  ],
+  "braid_04": [
+   -5,
+   0,
+   0
+  ]
+ }
+}

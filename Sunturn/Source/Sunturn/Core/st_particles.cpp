@@ -39,6 +39,10 @@ void ParticleSystem::spawn(std::uint32_t e, const EmitterLive& l) {
     state_.particles.push_back(p);
 }
 
+void ParticleSystem::clear_bursts() {
+    for (std::uint32_t& b : state_.frame_burst) b = 0;
+}
+
 void ParticleSystem::update(float dt, const std::vector<EmitterLive>& live, Vec3 wind) {
     if (chapter_ == nullptr || !(dt > 0.0f) || !is_finite(dt)) return;
     const std::size_t n = min_of(live.size(), chapter_->emitters.size());
@@ -75,8 +79,7 @@ void ParticleSystem::update(float dt, const std::vector<EmitterLive>& live, Vec3
     }
 }
 
-void ParticleSystem::fill(const std::vector<EmitterLive>& live, const std::vector<NameId>& kind_names,
-                          std::vector<EmitterView>& emitters, std::vector<CpuParticle>& particles) {
+void ParticleSystem::fill(const std::vector<EmitterLive>& live, const std::vector<NameId>& kind_names, std::vector<EmitterView>& emitters, std::vector<CpuParticle>& particles) const {
     emitters.clear();
     particles.clear();
     if (chapter_ == nullptr) return;
@@ -98,7 +101,6 @@ void ParticleSystem::fill(const std::vector<EmitterLive>& live, const std::vecto
         v.velocity = l.velocity;
         v.wind_response = s.wind;
         v.burst = state_.frame_burst[e];
-        state_.frame_burst[e] = 0;
         emitters.push_back(v);
     }
     for (const ParticleSimState::P& p : state_.particles) {

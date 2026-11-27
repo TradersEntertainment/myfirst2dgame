@@ -190,7 +190,7 @@ void CameraDirector::update(float dt, Vec3 follow_point, float facing) {
     state_.primed = true;
 }
 
-void CameraDirector::fill(CameraView& out, bool consume_cut) {
+void CameraDirector::fill(CameraView& out) const {
     out = CameraView{};
     const CameraParams& p = state_.params;
     out.pos = state_.pos;
@@ -214,7 +214,6 @@ void CameraDirector::fill(CameraView& out, bool consume_cut) {
     }
     out.focus_distance_m = max_of(0.1f, focus);
     out.cut = state_.cut_pending;
-    if (consume_cut) state_.cut_pending = false;
 }
 
 }  // namespace st

@@ -2,7 +2,8 @@
 # without Unreal. Separate from native/Makefile on purpose (the core team owns that one).
 #
 #   make -C native/demo test          lint + every configuration: unit tests, replay round trips, the
-#                                     play-through and its replay record (both must equal the committed files)
+#                                     play-through and its replay record (both must equal the committed files),
+#                                     the feel lab's rumble test page (rumble_tests, test_rumble_page.cpp)
 #   make -C native/demo playthrough   regenerate native/demo/playthrough.txt (gcc20)
 #   make -C native/demo replay        regenerate Sunturn/Content/Sunturn/Data/probe_demo_replay.txt (gcc20)
 #   make -C native/demo previews      regenerate previews/demo1/*.png (draw_state.py, needs the venv)
@@ -79,13 +80,20 @@ $(BUILD)/$(1)/replay_tests: $$($(1)_OBJ) $(BUILD)/$(1)/tools/test_replay.o $(BUI
 	@echo "  LD  [$(1)] replay_tests"
 	@$$($(1)_CXX) $$($(1)_FLAGS) $$^ $$($(1)_LDFLAGS) -o $$@
 
-run-$(1): $(BUILD)/$(1)/demo_tests $(BUILD)/$(1)/demo_tool $(BUILD)/$(1)/replay_tests
+$(BUILD)/$(1)/rumble_tests: $$($(1)_OBJ) $(BUILD)/$(1)/tools/test_rumble_page.o
+	@echo "  LD  [$(1)] rumble_tests"
+	@$$($(1)_CXX) $$($(1)_FLAGS) $$^ $$($(1)_LDFLAGS) -o $$@
+
+run-$(1): $(BUILD)/$(1)/demo_tests $(BUILD)/$(1)/demo_tool $(BUILD)/$(1)/replay_tests $(BUILD)/$(1)/rumble_tests
 	@$(BUILD)/$(1)/demo_tests --data $(DATA) > $(BUILD)/$(1)/test.log 2>&1 || \
 	  (cat $(BUILD)/$(1)/test.log; echo "*** demo tests FAILED in configuration $(1)"; exit 1)
 	@tail -n 1 $(BUILD)/$(1)/test.log | sed 's/^/        [$(1)] /'
 	@$(BUILD)/$(1)/replay_tests --data $(DATA) > $(BUILD)/$(1)/replay_test.log 2>&1 || \
 	  (cat $(BUILD)/$(1)/replay_test.log; echo "*** replay tests FAILED in configuration $(1)"; exit 1)
 	@tail -n 1 $(BUILD)/$(1)/replay_test.log | sed 's/^/        [$(1)] replay /'
+	@$(BUILD)/$(1)/rumble_tests > $(BUILD)/$(1)/rumble_test.log 2>&1 || \
+	  (cat $(BUILD)/$(1)/rumble_test.log; echo "*** rumble page tests FAILED in configuration $(1)"; exit 1)
+	@tail -n 1 $(BUILD)/$(1)/rumble_test.log | sed 's/^/        [$(1)] /'
 	@$(BUILD)/$(1)/demo_tool play --record $(BUILD)/$(1)/probe_demo_replay.txt > $(BUILD)/$(1)/playthrough.txt 2>&1 || \
 	  (cat $(BUILD)/$(1)/playthrough.txt; echo "*** play-through FAILED in configuration $(1)"; exit 1)
 	@cmp -s $(BUILD)/$(1)/playthrough.txt playthrough.txt || \
@@ -98,12 +106,12 @@ run-$(1): $(BUILD)/$(1)/demo_tests $(BUILD)/$(1)/demo_tool $(BUILD)/$(1)/replay_
 	@echo "        [$(1)] replay record: identical to Content/Sunturn/Data/probe_demo_replay.txt"
 
 -include $$($(1)_OBJ:.o=.d) $(BUILD)/$(1)/tools/test_demo.d $(BUILD)/$(1)/tools/demo_tool.d \
-         $(BUILD)/$(1)/tools/demo_script.d $(BUILD)/$(1)/tools/test_replay.d
+         $(BUILD)/$(1)/tools/demo_script.d $(BUILD)/$(1)/tools/test_replay.d $(BUILD)/$(1)/tools/test_rumble_page.d
 endef
 
 $(foreach c,$(CONFIGS),$(eval $(call CONFIG_RULES,$(c))))
 
-all: $(foreach c,$(CONFIGS),$(BUILD)/$(c)/demo_tests $(BUILD)/$(c)/demo_tool $(BUILD)/$(c)/replay_tests)
+all: $(foreach c,$(CONFIGS),$(BUILD)/$(c)/demo_tests $(BUILD)/$(c)/demo_tool $(BUILD)/$(c)/replay_tests $(BUILD)/$(c)/rumble_tests)
 
 lint:
 	@python3 $(REPO)/native/lint_core.py $(DEMO_DIR)

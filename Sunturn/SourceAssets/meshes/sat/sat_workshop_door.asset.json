@@ -1,0 +1,84 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "cinematic",
+  "assetId": "sat_workshop_door",
+  "set": "sat",
+  "category": "prop_medium",
+  "tags": [
+    "door",
+    "timber",
+    "iron",
+    "brass",
+    "kf1"
+  ],
+  "default_layer": "play",
+  "sway": "none",
+  "file": "sat_workshop_door.glb",
+  "fileBytes": 3092400,
+  "glb_sha1": "bc63a3c4aace230388b2662dca39184da38f3e22",
+  "bounds": {
+    "min": [
+      -0.599,
+      0,
+      -0.2455
+    ],
+    "max": [
+      0.601,
+      2.0537,
+      0.1199
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    1.2,
+    2.0537,
+    0.3655
+  ],
+  "origin": "ground",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 24250,
+  "budget": 40000,
+  "materials": [
+    "opaque"
+  ],
+  "textures": [
+    {
+      "name": "sat_workshop_door_opaque_normal",
+      "mime": "image/jpeg",
+      "size": [
+        2048,
+        2048
+      ],
+      "bytes": 956567
+    },
+    {
+      "name": "sat_workshop_door_opaque_base",
+      "mime": "image/jpeg",
+      "size": [
+        2048,
+        2048
+      ],
+      "bytes": 639324
+    },
+    {
+      "name": "sat_workshop_door_opaque_orm",
+      "mime": "image/jpeg",
+      "size": [
+        2048,
+        2048
+      ],
+      "bytes": 630472
+    }
+  ],
+  "sockets": {},
+  "preview": "previews/assets/sat/sat_workshop_door.jpg",
+  "generator": "pipeline/assets/sat/ingest/sat_workshop_door.json",
+  "source_hash": "dc177ec570c5097d22d68199957cce47d96ae7c0",
+  "kit_version": "1.0",
+  "notes": "Tripo set 3 double leaf. Cut: the head beam above 88.5 % (the house has its own stone lintel). Stretched to 82.5 % in width (planks narrower) to fill the 1.20 x 2.05 opening (the opening was widened from 0.90 for this door)."
+}

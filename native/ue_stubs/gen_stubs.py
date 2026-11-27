@@ -15,6 +15,10 @@ Rules (see README.md):
     declare engine constants that the facts do not list.
   * Members with "deprecated": "<version>" (UE_DEPRECATED in the real engine) are declared
     [[deprecated]]; mock_compile.sh makes every use an error (-Werror=deprecated-declarations).
+  * UNSURE members with "candidate": "<tag>" (engine API the shell reaches only behind a requires-check,
+    feel lab phase 0) are declared inside #ifdef STUB_CANDIDATE_<TAG>: only mock_compile.sh's candidate
+    runs ("cand-a", "cand-b") see them, so each requires-guarded branch compiles; normal runs compile the
+    fallback.
 
 Usage: gen_stubs.py [--repo DIR] [--out DIR] [--quiet]
 """
@@ -139,12 +143,19 @@ HEADERS = {
     "GameFramework/GameModeBase.h": dict(classes=["AGameModeBase"], includes=["GameFramework/Actor.h"],
                                          fwd=["class APlayerController", "class AHUD", "class APawn"],
                                          pre="SUBCLASSOF\nclass AInfo : public AActor\n{\n\tSTUB_ENGINE_UCLASS(AInfo, AActor)\n};\n"),
-    "GameFramework/PlayerController.h": dict(classes=["FInputModeGameOnly", "APlayerController"],
+    # EDynamicForceFeedbackAction lives in PlayerController.h (Python page, feel lab phase 0). FLatentActionInfo is
+    # only the parameter type of the reflected latent PlayDynamicForceFeedback overload (helper, no facts members);
+    # FDynamicForceFeedbackHandle (typedef uint64, round-6 prose) exists only with candidate (a).
+    "GameFramework/PlayerController.h": dict(classes=["FInputModeGameOnly", "EDynamicForceFeedbackAction",
+                                                      "APlayerController"],
                                              includes=["GameFramework/Actor.h", "Camera/PlayerCameraManager.h",
                                                        "UObject/ObjectPtr.h"],
                                              fwd=["struct FKey", "class UPlayerInput"],
                                              pre="struct FViewTargetTransitionParams\n{\n\tFViewTargetTransitionParams();\n};\n"
                                                  "struct FInputModeDataBase\n{\n};\n"
+                                                 "struct FLatentActionInfo\n{\n\tFLatentActionInfo();\n};\n"
+                                                 "#ifdef STUB_CANDIDATE_FORCE_FEEDBACK_A  // UNSURE candidate (a), feel lab phase 0\n"
+                                                 "typedef uint64 FDynamicForceFeedbackHandle;\n#endif\n"
                                                  "class AController : public AActor\n{\n\tSTUB_ENGINE_UCLASS(AController, AActor)\n};\n"),
     "GameFramework/PlayerInput.h": dict(classes=["FKeyBind", "UPlayerInput"],
                                         includes=["UObject/Object.h", "InputCoreTypes.h"]),
@@ -254,6 +265,11 @@ HEADERS = {
     "TextureResource.h": dict(classes=["FTexture", "FTextureResource"]),
     "ImageUtils.h": dict(classes=["FImageUtils"], fwd=["class UTexture2D"]),
     "DynamicRHI.h": dict(classes=["RHI"]),
+    # ---- force feedback, candidate (b) (feel lab phase 0): every member is an UNSURE candidate, so in the normal
+    # runs these classes are empty and the shell's requires-check fails into its fallback. ----
+    "GenericPlatform/IInputInterface.h": dict(classes=["FForceFeedbackValues", "IInputInterface"]),
+    "GenericPlatform/GenericApplication.h": dict(classes=["GenericApplication"], fwd=["class IInputInterface"]),
+    "Application/SlateApplicationBase.h": dict(classes=["FSlateApplicationBase"], fwd=["class GenericApplication"]),
 }
 
 PRE_SNIPPETS = {
@@ -307,6 +323,7 @@ ENUMS = {
     "EFontLoadingPolicy": ("class", "uint8"),
     "EFontCacheType": ("class", "uint8"),   # Engine/Font.h:17-25 (5.8.4); uint8 KNOWN
     "EBoneSpaces": ("namespace", "int32"),  # SkinnedMeshComponent.h:135-147 (5.8.4): enum Type : int, no LocalSpace
+    "EDynamicForceFeedbackAction": ("namespace", "int32"),  # PlayerController.h:69 (round-6 prose): enum Type : int
     # nested in other entries
     "EAttachmentRule": ("class", "uint8"),
     "FFileHelper::EEncodingOptions": ("class", "uint8"),
@@ -449,6 +466,7 @@ class Gen:
         self.out = out
         self.facts, self.by_name = load_facts(repo)
         self.unsure = []
+        self.candidates = []   # (class, cpp, tag): UNSURE members declared only in a candidate run
         self.skipped = []
         self.used_entries = set()
         # Types that appear as "X()" in a default argument of a facts signature are proven
@@ -513,7 +531,12 @@ class Gen:
             if cpp.startswith("unreal.") or m["kind"] in ("macro",):
                 self.skipped.append((name, cpp, "python/macro form"))
                 continue
-            if m["confidence"] == "UNSURE":
+            tag = m.get("candidate")
+            if tag:
+                if m["confidence"] != "UNSURE" or not re.match(r"^[a-z][a-z0-9_]*$", tag):
+                    raise SystemExit("gen_stubs: candidate %s::%s must be UNSURE with a snake_case tag" % (name, cpp))
+                self.candidates.append((name, cpp, tag))
+            elif m["confidence"] == "UNSURE":
                 self.unsure.append((name, cpp))
                 sections["public"].append("\t// UNSURE, not declared: %s" % cpp)
                 continue
@@ -544,6 +567,9 @@ class Gen:
             acc = ACCESS.get((name, m["name"]), "public")
             if any(g[0] == name and g[1] == m["name"] and cpp.startswith(g[2]) for g in REQUIRES_GUARDED):
                 decl = "#ifndef STUB_FALLBACK_BRANCHES  // behind a requires-check in the shell\n\t%s\n#endif" % decl
+            if tag:
+                decl = ("#ifdef STUB_CANDIDATE_%s  // UNSURE candidate: declared only in the mock compile's candidate run\n"
+                        "\t%s\n#endif" % (tag.upper(), decl))
             sections[acc].append("\t" + decl)
         for qual, enumerators in nested_enums.items():
             full = name + "::" + qual if (name + "::" + qual) in ENUMS else qual
@@ -745,6 +771,8 @@ def main():
               % (len(HEADERS) + len(CORE_WRAPPERS) + 1, len(HANDWRITTEN_REAL), len(made), len(g.unsure)))
         for c, cpp in g.unsure:
             print("  UNSURE (not declared): %s :: %s" % (c, cpp))
+        for c, cpp, tag in g.candidates:
+            print("  candidate %s (declared only with -DSTUB_CANDIDATE_%s): %s :: %s" % (tag, tag.upper(), c, cpp))
     return 0
 
 

@@ -22,6 +22,20 @@ RailPos PlayerBody::rail_pos() const { return RailPos{}; }
 
 float PlayerBody::lift() const { return 0.0f; }
 
+float PlayerBody::landing_speed() const { return 0.0f; }
+
+void PlayerBody::hold(const BodyIntent& in) { (void)in; }
+
+bool PlayerBody::navigate(Vec3 target, float arrive_radius, const std::vector<std::uint8_t>& open, BodyIntent& out) {
+    (void)open;
+    out = BodyIntent{};
+    const float dx = target.x - position().x;
+    if (abs_of(dx) <= arrive_radius) return true;
+    out.move_x = clamp_of(dx / 0.8f, -1.0f, 1.0f);
+    if (abs_of(out.move_x) < 0.3f) out.move_x = dx > 0.0f ? 0.3f : -0.3f;
+    return false;
+}
+
 // ---------------------------------------------------------------- RailBody
 
 RailBody::RailBody(PlayerTuning tuning) : tuning_(tuning) {}
@@ -107,7 +121,7 @@ StandState RailBody::stand() const {
     return abs_of(speed_) < 0.5f ? StandState::Standing : StandState::Moving;
 }
 
-void RailBody::step(const BodyInput& in, float dt, const std::vector<std::uint8_t>& open) {
+void RailBody::step(const BodyIntent& in, float dt, const std::vector<std::uint8_t>& open) {
     if (!(dt > 0.0f) || !is_finite(dt)) return;
     prev_world_ = world_;
     if (attached_) {
@@ -183,8 +197,8 @@ void RailBody::step(const BodyInput& in, float dt, const std::vector<std::uint8_
     nav_age_ += dt;
 }
 
-bool RailBody::navigate(Vec3 target, float arrive_radius, const std::vector<std::uint8_t>& open, BodyInput& out) {
-    out = BodyInput{};
+bool RailBody::navigate(Vec3 target, float arrive_radius, const std::vector<std::uint8_t>& open, BodyIntent& out) {
+    out = BodyIntent{};
     if (chapter_ == nullptr || pos_.segment < 0) return false;
     if (attached_) return false;
     const RailPos goal = rail_.nearest(target, Who::Player);

@@ -54,6 +54,11 @@ def merge(a, b):
 
 
 def swap_lr(name):
+    for a, b in (("_fl_", "_fr_"), ("_bl_", "_br_"), ("strand_l_", "strand_r_")):
+        if a in name:
+            return name.replace(a, b)
+        if b in name:
+            return name.replace(b, a)
     if name.endswith("_l"):
         return name[:-2] + "_r"
     if name.endswith("_r"):
@@ -510,6 +515,12 @@ def build_keys(clip, spec_clips):
             arm_fk = load_pose(k["arms"]).get("fk", {})
             for j, v in arm_fk.items():
                 params["fk." + j] = np.array(v, float)
+        if "cloth" in k:
+            cl = load_pose(k["cloth"])
+            for j, v in cl.get("fk", {}).items():
+                jj = swap_lr(j) if k.get("mirror") else j
+                v = np.array(v, float)
+                params["fk." + jj] = np.array([v[0], -v[1], -v[2]]) if k.get("mirror") else v
         for nm, v in k.get("set", {}).items():
             params[nm] = np.array(v if isinstance(v, list) else [v], float)
         keys.append((float(k["t"]), params, k.get("curve", clip.get("curve", "spline"))))
@@ -621,13 +632,13 @@ def pole_butt(pb, t, T, gait):
     return p
 
 
-def track_list(sk, all_rot, all_pos, clipnames):
+def track_list(sk, all_rot, all_pos, clipnames, keyed_cloth=False):
     """Joints that ever differ from rest (rotation) or carry a pos change: tracked in every clip."""
     rot_j, pos_j = set(), set()
     for rots, poss in zip(all_rot, all_pos):
         for fr_rot, fr_pos in zip(rots, poss):
             for j in range(sk.n):
-                if sk.names[j] in sk.spring_joints:
+                if sk.names[j] in sk.spring_joints and not keyed_cloth:
                     continue
                 if Q.qangle(fr_rot[j], Q.qid()) > 0.01:
                     rot_j.add(j)
@@ -663,12 +674,12 @@ def main(argv=None):
         with open(args.preview, "w") as f:
             json.dump({"joints": sk.names, "parents": sk.parent, "clips": prev}, f)
         return
-    rot_j, pos_j = track_list(sk, [b[0] for b in baked.values()], [b[1] for b in baked.values()], names)
     clips_out = []
     for c in cs["clips"]:
         if c["name"] not in baked:
             continue
         rots, poss, mps, poles, dur = baked[c["name"]]
+        rot_j, pos_j = track_list(sk, [rots], [poss], [c["name"]], keyed_cloth=c.get("keyed_cloth", False))
         tracks = []
         for j in sorted(set(rot_j) | set(pos_j)):
             tr = {"joint": sk.names[j]}
@@ -698,7 +709,7 @@ def main(argv=None):
         for i, co in enumerate(clips_out):
             f.write("  " + json.dumps(co, separators=(",", ":")) + (",\n" if i + 1 < len(clips_out) else "\n"))
         f.write(" ]}\n")
-    print("[bake] wrote", path, os.path.getsize(path) // 1024, "KiB;", len(rot_j), "rotation tracks,", len(pos_j), "position tracks")
+    print("[bake] wrote", path, os.path.getsize(path) // 1024, "KiB")
 
 
 if __name__ == "__main__":

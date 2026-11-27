@@ -85,7 +85,7 @@ template <typename Intern>
 void AudioDirector::fill(AudioView& out, Intern intern) const {
     out.music = state_.music_track == no_str ? -1 : intern(str_of(*chapter_, state_.music_track));
     out.music_serial = state_.music_serial;
-    out.music_gain = state_.music_gain;
+    out.music_gain = state_.music_gain * state_.duck;
     if (chapter_ == nullptr) return;
     for (std::size_t i = 0; i < chapter_->audio.ambience.size(); ++i) {
         const AmbienceLayer& a = chapter_->audio.ambience[i];

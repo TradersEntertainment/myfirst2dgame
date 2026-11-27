@@ -1,0 +1,107 @@
+{
+ "format": "charmotion-pose/1",
+ "name": "cloth_jump_land",
+ "about": "Keyed cloth, touch-down: the feet are down, the hem still up (it comes down 2-4 frames later).",
+ "fk": {
+  "coat_fl_01": [
+   20,
+   0,
+   6
+  ],
+  "coat_fl_02": [
+   10,
+   0,
+   3
+  ],
+  "coat_fl_03": [
+   6,
+   0,
+   0
+  ],
+  "coat_fl_04": [
+   3,
+   0,
+   0
+  ],
+  "coat_fr_01": [
+   20,
+   0,
+   -6
+  ],
+  "coat_fr_02": [
+   10,
+   0,
+   -3
+  ],
+  "coat_fr_03": [
+   6,
+   0,
+   0
+  ],
+  "coat_fr_04": [
+   3,
+   0,
+   0
+  ],
+  "coat_bl_01": [
+   -20,
+   0,
+   4
+  ],
+  "coat_bl_02": [
+   -10,
+   0,
+   2
+  ],
+  "coat_bl_03": [
+   -6,
+   0,
+   0
+  ],
+  "coat_bl_04": [
+   -3,
+   0,
+   0
+  ],
+  "coat_br_01": [
+   -20,
+   0,
+   -4
+  ],
+  "coat_br_02": [
+   -10,
+   0,
+   -2
+  ],
+  "coat_br_03": [
+   -6,
+   0,
+   0
+  ],
+  "coat_br_04": [
+   -3,
+   0,
+   0
+  ],
+  "braid_01": [
+   -30,
+   0,
+   0
+  ],
+  "braid_02": [
+   -20,
+   0,
+   0
+  ],
+  "braid_03": [
+   -12,
+   0,
+   0
+  ],
+  "braid_04": [
+   -6,
+   0,
+   0
+  ]
+ }
+}

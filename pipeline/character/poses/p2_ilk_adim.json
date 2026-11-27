@@ -1,7 +1,7 @@
 {
  "format": "sunturn-pose/1",
  "id": "p2_ilk_adim",
- "name_tr": "Koşunun ilk adımı",
+ "name_tr": "Koşu: ilk adım",
  "name_en": "First step of a run",
  "about": "Zero anticipation: the body leans forward 12 deg from the ankle, the rear leg pushes, the front thigh rises; the coat has not caught up.",
  "pelvis": {

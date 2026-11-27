@@ -1,0 +1,114 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "cinematic",
+  "assetId": "sat_bakery_corner",
+  "set": "sat",
+  "category": "building",
+  "tags": [
+    "lime",
+    "bakery",
+    "window",
+    "kf1"
+  ],
+  "default_layer": "play",
+  "sway": "none",
+  "file": "sat_bakery_corner.glb",
+  "fileBytes": 1930608,
+  "glb_sha1": "cfde8e32f77d7fa2598f91a2ff91fade84c131b4",
+  "bounds": {
+    "min": [
+      -6.75,
+      0,
+      -0.8
+    ],
+    "max": [
+      6.75,
+      7.2787,
+      9.5
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    13.5,
+    7.2787,
+    10.3
+  ],
+  "origin": "custom",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 2462,
+  "budget": 200000,
+  "materials": [
+    "opaque",
+    "glass_steam",
+    "emit_oven"
+  ],
+  "textures": [
+    {
+      "name": "sat_bakery_corner_wall_normal",
+      "mime": "image/jpeg",
+      "size": [
+        2048,
+        2048
+      ],
+      "bytes": 969200
+    },
+    {
+      "name": "sat_bakery_corner_wall_orm",
+      "mime": "image/jpeg",
+      "size": [
+        2048,
+        2048
+      ],
+      "bytes": 525201
+    },
+    {
+      "name": "sat_bakery_corner_wall_base",
+      "mime": "image/jpeg",
+      "size": [
+        2048,
+        2048
+      ],
+      "bytes": 321275
+    },
+    {
+      "name": "sat_bakery_corner_steam",
+      "mime": "image/jpeg",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 20664
+    },
+    {
+      "name": "sat_bakery_corner_vents_base",
+      "mime": "image/jpeg",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 2673
+    }
+  ],
+  "sockets": {
+    "light_bulb": {
+      "pos": [
+        0.05,
+        1.4,
+        0.3
+      ],
+      "color": "#FFD1A0",
+      "cd": 20,
+      "radius": 4
+    }
+  },
+  "preview": "previews/assets/sat/sat_bakery_corner.jpg",
+  "generator": "pipeline/assets/sat/backdrop.py",
+  "source_hash": "5856050f1e252ea11297e13a4a84875c3ff1a805",
+  "kit_version": "1.0",
+  "notes": "origin = scene (98.25, 0, 2.5): the shop-window centre line on the face, ground."
+}

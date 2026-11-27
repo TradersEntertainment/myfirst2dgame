@@ -27,6 +27,7 @@ from mathutils import Matrix, Vector
 from . import common, qmath
 
 REPORT = {}
+HAIR_MASK = None  # vertices whose texture is hair (dark, not red), set in main
 
 
 def log(*a):
@@ -549,13 +550,17 @@ def build_braid(V, heads, spec, hair_rgb, arm, nb):
     as a heavy loop of about 0.25 m, folded at the bottom. Four bones down the loop."""
     hs = spec["hair"]["braid"]
     head = heads["head"]
+    # the generator's knot: the back-most HAIR-coloured vertices at the nape (the red scarf bulges
+    # further back below it; the loop is tied under the knot and hangs over the scarf)
+    hair = HAIR_MASK if HAIR_MASK is not None else np.ones(len(V), bool)
+    Vh = V[hair]
     best = None
-    for y in np.arange(1.36, 1.56, 0.005):
-        z = surface_back_z(V, y, head[0], 0.02, 0.006)
+    for y in np.arange(1.50, 1.535, 0.005):
+        z = surface_back_z(Vh, y, head[0], 0.03, 0.006)
         if z is not None and (best is None or z > best[1]):
             best = (y, z)
     REPORT["bun_peak"] = [float(best[0]), float(best[1])]
-    root = np.array([head[0], best[0] - 0.035, best[1] - 0.006])
+    root = np.array([head[0], best[0] - 0.008, best[1] + 0.006])
     pts = [root]
     clear = hs["width"] * 0.5 + hs["clearance"]
     L = hs["bone_length"]
@@ -1012,6 +1017,9 @@ def main(argv=None):
     # ---- new bones
     nb = NewBones()
     chains = []
+    global HAIR_MASK
+    lum2 = cols @ np.array([0.2126, 0.7152, 0.0722])
+    HAIR_MASK = (lum2 < 0.16) & ~((cols[:, 0] > 1.8 * cols[:, 1]) & (cols[:, 0] > 0.04)) & (V[:, 1] > 1.38)
     braid_objs = build_braid(V, heads, spec, hair_rgb, arm, nb)
     chains.append(("braid", ["braid_%02d" % (i + 1) for i in range(spec["hair"]["braid"]["bones"])]))
     st = strands(V, cols, heads, body, nb, spec)

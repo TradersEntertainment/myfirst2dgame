@@ -1,0 +1,83 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "cinematic",
+  "assetId": "sat_shop_clock",
+  "set": "sat",
+  "category": "prop_medium",
+  "tags": [
+    "clock",
+    "brass",
+    "enamel",
+    "kf1"
+  ],
+  "default_layer": "play",
+  "sway": "none",
+  "file": "sat_shop_clock.glb",
+  "fileBytes": 1118772,
+  "glb_sha1": "dfe21edf790f892959feadb8012469f334852763",
+  "bounds": {
+    "min": [
+      -0.2797,
+      0,
+      -0.0624
+    ],
+    "max": [
+      0.2803,
+      0.5597,
+      0.0625
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    0.56,
+    0.5597,
+    0.1248
+  ],
+  "origin": "ground",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 29400,
+  "budget": 40000,
+  "materials": [
+    "opaque"
+  ],
+  "textures": [
+    {
+      "name": "sat_shop_clock_opaque_normal",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 110140
+    },
+    {
+      "name": "sat_shop_clock_opaque_base",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 138465
+    },
+    {
+      "name": "sat_shop_clock_opaque_orm",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 133493
+    }
+  ],
+  "sockets": {},
+  "preview": "previews/assets/sat/sat_shop_clock.jpg",
+  "generator": "pipeline/assets/sat/ingest/sat_shop_clock.json",
+  "source_hash": "c93f013110a5fcf372f1be03aaf77f639909baae",
+  "kit_version": "1.0",
+  "notes": "Tripo set 3 case and dial; its hands (in front of the dial) cut away - ours are sat_clock_hand_h / _m at 6:47; the aperture is covered by sat_aperture_disc (code). White enamel re-graded to bone."
+}

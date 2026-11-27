@@ -1,0 +1,107 @@
+{
+ "format": "charmotion-pose/1",
+ "name": "cloth_jump_slap",
+ "about": "Keyed cloth, the hem slaps down past rest (overshoot inward); the braid drops onto the collar.",
+ "fk": {
+  "coat_fl_01": [
+   -5,
+   0,
+   -2
+  ],
+  "coat_fl_02": [
+   -3,
+   0,
+   0
+  ],
+  "coat_fl_03": [
+   0,
+   0,
+   0
+  ],
+  "coat_fl_04": [
+   0,
+   0,
+   0
+  ],
+  "coat_fr_01": [
+   -5,
+   0,
+   2
+  ],
+  "coat_fr_02": [
+   -3,
+   0,
+   0
+  ],
+  "coat_fr_03": [
+   0,
+   0,
+   0
+  ],
+  "coat_fr_04": [
+   0,
+   0,
+   0
+  ],
+  "coat_bl_01": [
+   5,
+   0,
+   -1
+  ],
+  "coat_bl_02": [
+   3,
+   0,
+   0
+  ],
+  "coat_bl_03": [
+   0,
+   0,
+   0
+  ],
+  "coat_bl_04": [
+   0,
+   0,
+   0
+  ],
+  "coat_br_01": [
+   5,
+   0,
+   1
+  ],
+  "coat_br_02": [
+   3,
+   0,
+   0
+  ],
+  "coat_br_03": [
+   0,
+   0,
+   0
+  ],
+  "coat_br_04": [
+   0,
+   0,
+   0
+  ],
+  "braid_01": [
+   10,
+   0,
+   0
+  ],
+  "braid_02": [
+   6,
+   0,
+   0
+  ],
+  "braid_03": [
+   3,
+   0,
+   0
+  ],
+  "braid_04": [
+   0,
+   0,
+   0
+  ]
+ }
+}

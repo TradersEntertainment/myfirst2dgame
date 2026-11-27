@@ -40,6 +40,7 @@
 #include <memory>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 #include "st_actors.h"
@@ -221,8 +222,9 @@ public:
     bool init(const Chapter& chapter, const Catalog& catalog, Log& log, const WorldConfig& config);
     // One fixed sub-step (1/120 s). input edges are only passed on the first sub-step.
     void step(float dt, const InputState& input, bool first_substep);
-    // A held sub-step (hit-stop): only the flame flicker clock advances.
-    void hold_step(float dt);
+    // A held sub-step (hit-stop): only the flame flicker clock advances; the body may buffer
+    // the presses (PlayerBody::hold); input edges are delivered on the first real step.
+    void hold_step(float dt, const InputState& input);
     // Fills the world-owned parts of the frame (names and statics on revision change,
     // dynamics, puppets and joints, lights, sky, camera, emitters, particles, beams, pools,
     // motes, audio loops). safe = layer 1 only (MECHANIC 4: no motes, pool lights, pool voices,
@@ -254,9 +256,14 @@ public:
     std::int32_t hold_left() const { return hold_left_; }
     void set_settings(const Settings& s);
     void set_hour_debug(bool on) { hour_debug_ = on; }
+    // Game offsets names / statics revisions per load so the platform always sees a change.
+    void set_revision_base(std::uint32_t base) { revision_base_ = base; }
     PlayerBody& body() { return *body_; }
     const PlayerBody& body() const { return *body_; }
     float local_hour_of_place(std::int32_t place) const;
+    NameId intern_name(std::string_view s) { return names_.intern(s); }
+    // The gameplay flame point of a flame entity (lokum, a flame prop, a flame item).
+    bool flame_point_of(EntityRef e, Vec3& out) const;
     std::int32_t active_hint() const;            // index into Chapter::hints, -1 none / override
     bool has_lens(std::string_view id) const;
     std::string_view rim_selection() const;      // "sky" or the selected lens id
@@ -437,6 +444,11 @@ private:
     float footstep_cool_ = 0.0f;
     Index lale_segment_ = no_index;
     std::vector<Vec3> light_pos_scratch_;
+    std::vector<Xform> joint_scratch_;
+    std::vector<Puzzles::GearInstance> gear_scratch_;
+    std::vector<NameId> emitter_kind_scratch_;
+    std::vector<std::vector<NameId>> part_assets_;
+    std::uint32_t revision_base_ = 0;
     std::vector<Index> slot_items_scratch_;           // nearest player segment (geometric; footsteps, on())
 };
 

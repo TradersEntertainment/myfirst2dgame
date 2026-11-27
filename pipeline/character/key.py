@@ -61,6 +61,8 @@ def render_key(F, pose, path, res=(1920, 1080), samples=160, log=None, side='lef
     cd.dof.aperture_fstop = fstop
     cd.dof.aperture_blades = 7
     sc = bpy.context.scene
+    sc.cycles.diffuse_bounces = 2
+    sc.cycles.glossy_bounces = 1
     sc.view_settings.look = 'AgX - Base Contrast' if 'AgX - Base Contrast' in [i.identifier for i in sc.view_settings.bl_rna.properties['look'].enum_items] else sc.view_settings.look
     stage.render(path, res, samples, exposure=exposure)
     return {'flame_px': (fx, fy), 'head_px': (hx, hy), 'made': made}

@@ -9,6 +9,16 @@
 // Esc asks the director to end the game (ConsumeEscape). For -SunturnDemoReplayKeys the director hands
 // over recorded levels (SetReplayKeys) that PollInput uses in place of the keys, at the point where
 // real keys are read, so everything after the key read runs the real path.
+//
+// Feel lab (docs/handoff/briefs/feel_lab.md, phases 0 and A):
+//   - input: the lab's fields of FSunturnInput (jump, strike, down, cap, hands, presets 1-3, the rumble
+//     page key and the page's navigation edges; ACTION 2.2) are polled here too;
+//   - rumble: SetMotorLevels(Low, High) once per frame and StopMotors(). The force-feedback call is chosen
+//     at compile time by a C++20 requires-check (TECH_SPEC 9.6) between two UNVERIFIED candidates:
+//     (a) APlayerController::PlayDynamicForceFeedback (native overload, two handles), (b) the platform
+//     input interface's SetForceFeedbackChannelValues; with neither, a silent fallback that sends nothing.
+//     GetRumblePathName() says which one this build compiled (logged at BeginPlay). The motors also stop on
+//     pause, focus loss, EndPlay (quit) and when no level arrived for 6 ticks (watchdog).
 #pragma once
 
 #include "CoreMinimal.h"
@@ -32,6 +42,12 @@ struct FSunturnReplayKeys
 	float TurnNotches = 0.0f;   // wheel notches
 	bool bInteract = false;     // E held
 	bool bCompanion = false;    // Q held
+	// Feel lab levels (a record of the garden leaves them false). Edges are derived from these levels.
+	bool bJump = false;         // Space / pad A held
+	bool bStrike = false;       // J / pad X held
+	bool bDown = false;         // S / stick down held
+	bool bCap = false;          // K / pad LB held
+	bool bHands = false;        // E / pad B held (the lab's hands; the garden's E stays bInteract)
 };
 
 UCLASS()
@@ -62,11 +78,28 @@ public:
 	// The Serial of the levels the last PollInput used (-1: none).
 	int32 GetReplayKeysPolled() const { return ReplayKeysPolled; }
 
+	// ---- rumble (feel lab phase 0) ----
+	// This frame's two motor levels, 0..1 (low = large / heavy motor, high = small / thin motor). Call once
+	// per frame; 0 / 0 stops the motors. Levels are clamped to 0..1 and sent as they are (floors and
+	// patterns are the caller's: Shell/Demo/st_rumble_page, later the core's mixer). Ignored (motors held
+	// at 0) while the game is paused or the window has no focus.
+	void SetMotorLevels(float Low, float High);
+	// Stops both motors at once (pause, focus loss, quit; also called by the controller itself).
+	void StopMotors();
+	// The compiled force-feedback path: "PlayDynamicForceFeedback", "IInputInterface" or "none".
+	const TCHAR* GetRumblePathName() const;
+	bool AreMotorsRunning() const { return bMotorsRunning; }
+	float GetSentLow() const { return SentLow; }
+	float GetSentHigh() const { return SentHigh; }
+
 protected:
 	virtual void BeginPlay() override;
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
 private:
 	void PollInput();
+	void SendMotors(float Low, float High);
+	void StopMotorsBecause(const TCHAR* Why);
 
 	FSunturnInput Pending;
 	TWeakObjectPtr<AActor> DirectorActor;   // weak: the controller never keeps the director alive
@@ -78,4 +111,23 @@ private:
 	FSunturnReplayKeys ReplayKeys;
 	int32 ReplayKeysPolled = -1;
 	FString DebugKeysNote;
+
+	// ---- feel lab input ----
+	bool bReplayJumpPrev = false;   // -SunturnDemoReplayKeys: last recorded levels (edges come from them)
+	bool bReplayStrikePrev = false;
+	bool bReplayCapPrev = false;
+	bool bReplayHandsPrev = false;
+
+	// ---- rumble ----
+	uint64 RumbleLowHandle = 0;     // candidate (a): the action on the large motors (0: none)
+	uint64 RumbleHighHandle = 0;    // candidate (a): the action on the small motors
+	bool bMotorsRunning = false;    // something non-zero was sent and not stopped yet
+	bool bRumbleBlocked = false;    // paused or unfocused at the last PlayerTick
+	int32 RumbleTick = 0;           // PlayerTick count
+	int32 RumbleLevelTick = -100;   // RumbleTick of the last SetMotorLevels
+	int32 RumbleOnTicks = 0;        // ticks since the motors started (for the log)
+	float SentLow = 0.0f;
+	float SentHigh = 0.0f;
+	float PeakLow = 0.0f;           // since the motors started (for the log)
+	float PeakHigh = 0.0f;
 };

@@ -189,3 +189,20 @@ The director's decisions on what it left open:
 - **One town or the journey** (Q11) is still the owner's; the slice the lab leads to is "Son Tur" (Saatli) and
   the Street at night, which stand in either structure.
 
+## 11. The owner on the pictures (2026-11-27, late night): "Arka plan manzaralara dikkat et ve sanatsal"
+Said after the owner had seen the first candidates of Lale and while the first frame of the new look was at
+its ninth pass. Binding, written into `DIRECTION_V2.md` as §4.6d: **the backdrop is a painting, and the land
+is the largest clock.** What follows from it tonight:
+- **KF1**: the artist's remaining passes put the backdrop and the sky first (a real Aegean hillside in layers
+  of air; the real stars of a late-October 05:15 at 38.5° N with Orion and Sirius, and an old moon low in the
+  east; the town's far windows as a drawn constellation). A `backdrop_study.jpg` must stand as a picture
+  without the street in front of it.
+- **A dedicated vista round** (workflow `sunturn-vistas`): how the best side-on games and the landscape
+  painters build depth; the real land of the Aegean hills hour by hour; an astronomically true sky as a tool
+  (`pipeline/sky/`: stars, moon and sun for any date, hour and latitude, tested against known positions);
+  the vista designs for Saatli's streets at the four faces of the day; a look-dev of three vistas in Blender;
+  the layer contract for the previz and the engine. Its documents become `docs/design/VISTAS.md` and a section
+  of `ART_DIRECTION.md`.
+- **Every scene document** from now on (the Saatli design in progress included) names its vista, its layers and
+  its far secret.
+

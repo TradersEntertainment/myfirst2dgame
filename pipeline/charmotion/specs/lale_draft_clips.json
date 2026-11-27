@@ -280,6 +280,133 @@
    ]
   },
   {
+   "name": "run_keyed",
+   "frames": 84,
+   "loop": true,
+   "root_speed": 3.6,
+   "curve": "spline",
+   "gait": {
+    "r": {
+     "stance": [
+      0.0,
+      0.18
+     ],
+     "contact_z": -0.24,
+     "contact_pitch": -10,
+     "off_pitch": 48,
+     "flat_in": 0.25,
+     "heel_off": 0.4,
+     "swing": [
+      [
+       0.22,
+       0.04,
+       0.26,
+       70
+      ],
+      [
+       0.5,
+       0.52,
+       0.3,
+       30
+      ],
+      [
+       0.78,
+       1.04,
+       0.12,
+       -6
+      ]
+     ]
+    },
+    "l": {
+     "stance": [
+      0.35,
+      0.53
+     ],
+     "contact_z": -0.24,
+     "contact_pitch": -10,
+     "off_pitch": 48,
+     "flat_in": 0.25,
+     "heel_off": 0.4,
+     "swing": [
+      [
+       0.22,
+       0.04,
+       0.26,
+       70
+      ],
+      [
+       0.5,
+       0.52,
+       0.3,
+       30
+      ],
+      [
+       0.78,
+       1.04,
+       0.12,
+       -6
+      ]
+     ]
+    }
+   },
+   "keys": [
+    {
+     "t": 0.0,
+     "pose": "run_contact",
+     "arms": "run_arms_fwd",
+     "cloth": "cloth_run_contact"
+    },
+    {
+     "t": 0.07,
+     "pose": "run_down"
+    },
+    {
+     "t": 0.17,
+     "pose": "run_pass"
+    },
+    {
+     "t": 0.26,
+     "pose": "run_up",
+     "cloth": "cloth_run_up"
+    },
+    {
+     "t": 0.35,
+     "pose": "run_contact",
+     "mirror": true,
+     "arms": "run_arms_back",
+     "cloth": "cloth_run_contact"
+    },
+    {
+     "t": 0.42,
+     "pose": "run_down",
+     "mirror": true
+    },
+    {
+     "t": 0.52,
+     "pose": "run_pass",
+     "mirror": true
+    },
+    {
+     "t": 0.61,
+     "pose": "run_up",
+     "mirror": true,
+     "cloth": "cloth_run_up"
+    }
+   ],
+   "events": [
+    {
+     "frame": 0,
+     "name": "footstep_r"
+    },
+    {
+     "frame": 42,
+     "name": "footstep_l"
+    }
+   ],
+   "keyed_cloth": true,
+   "about": "Path (b): the same run with the back tails, front panels and braid loop KEYED; the core springs add lag on top."
+  },
+  {
    "name": "jump",
    "frames": 125,
    "loop": false,
@@ -390,6 +517,129 @@
      "name": "footstep_r"
     }
    ]
+  },
+  {
+   "name": "jump_keyed",
+   "frames": 125,
+   "loop": false,
+   "root_speed": 3.6,
+   "curve": "spline",
+   "speed_profile": [
+    [
+     0,
+     3.6
+    ],
+    [
+     0.68,
+     3.6
+    ],
+    [
+     0.8,
+     2.7
+    ],
+    [
+     0.95,
+     3.4
+    ],
+    [
+     1.0333,
+     3.6
+    ]
+   ],
+   "about_root": "The tool moves the root: v0 4.87 m/s up, g 12.49 rising, 22.5 falling (ACTION 2.3): apex 0.95 m at 0.39 s, touch-down at 0.68 s; horizontal speed by speed_profile.",
+   "gait": {
+    "l": {
+     "stance": [
+      0.68,
+      0.9
+     ],
+     "x": 0.01,
+     "contact_z": -0.17,
+     "contact_pitch": -8,
+     "off_pitch": 42,
+     "flat_in": 0.2,
+     "heel_off": 0.5
+    },
+    "blend": 0.04
+   },
+   "keys": [
+    {
+     "t": 0.0,
+     "pose": "jump_takeoff",
+     "cloth": "cloth_jump_takeoff"
+    },
+    {
+     "t": 0.13,
+     "pose": "jump_rise",
+     "cloth": "cloth_jump_rise"
+    },
+    {
+     "t": 0.39,
+     "pose": "jump_apex",
+     "cloth": "cloth_jump_apex"
+    },
+    {
+     "t": 0.6,
+     "pose": "jump_fall",
+     "cloth": "cloth_jump_fall"
+    },
+    {
+     "t": 0.68,
+     "pose": "jump_land",
+     "curve": "ease_out",
+     "cloth": "cloth_jump_land"
+    },
+    {
+     "t": 0.775,
+     "pose": "jump_compress",
+     "curve": "ease",
+     "cloth": "cloth_jump_slap"
+    },
+    {
+     "t": 0.83,
+     "pose": "jump_compress",
+     "set": {
+      "fk.neck_01": [
+       -14,
+       0,
+       0
+      ],
+      "fk.head": [
+       -6,
+       0,
+       0
+      ]
+     },
+     "curve": "ease",
+     "cloth": "cloth_rest"
+    },
+    {
+     "t": 0.93,
+     "pose": "jump_push",
+     "cloth": "cloth_rest"
+    },
+    {
+     "t": 1.0333,
+     "pose": "jump_end",
+     "cloth": "cloth_run_contact"
+    }
+   ],
+   "events": [
+    {
+     "frame": 82,
+     "name": "land"
+    },
+    {
+     "frame": 82,
+     "name": "footstep_l"
+    },
+    {
+     "frame": 124,
+     "name": "footstep_r"
+    }
+   ],
+   "keyed_cloth": true,
+   "about": "Path (b): the jump with the hem bell, float, rise, late slap and the braid lift KEYED; springs add lag."
   },
   {
    "name": "stop",
