@@ -7,7 +7,7 @@ Side view (x right, y up; depth z is drawn only as a small number), one picture 
   - every thing of the place at its anchor, drawn by its state, labelled with its local hour; the
     label colour is the band colour of the hour it lives by (grey = the sky's hour);
   - every flame with its reach (the circle is the pool's section through the flame point, filled
-    faintly in the band colour; dashed when quiet), its hour and band;
+    faintly in the band colour; fainter when quiet), its hour and band;
   - the motes, Lale and Lokum, the sky hour and the guide.
 
   python draw_state.py --tool native/demo/build/gcc20/demo_tool --out previews/demo1 [states...]
@@ -179,7 +179,7 @@ def draw_state(d, img, s):
         s["distinct_hours"], len(s["motes"]), "".join(str(i + 1) if g else "-" for i, g in enumerate(s["guide"])))
     d.text((W - 16 - d.textlength(info, font=f_mid), 13), info, fill=(216, 180, 106), font=f_mid)
     legend = ("W pencere · G sabah sefası · A akşam sefası · C kedi · F kırağı · L çamaşır · S duman · T tabela  "
-              "| renk: yaşadığı saatin bandı (gri = gök) · daire: alevin erimi (kesik değil: kesit) · ince halka: erim + 0.3 m")
+              "| renk: yaşadığı saatin bandı (gri = gök) · daire: alevin erimi (x-y kesiti; sessiz havuz soluk) · ince halka: erim + 0.3 m (çıkış payı)")
     d.text((16, H - 22), legend, fill=(200, 194, 184), font=f_small)
     return img
 
