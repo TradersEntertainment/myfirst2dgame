@@ -1,0 +1,81 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "cinematic",
+  "assetId": "cmn_street_cat_loaf",
+  "set": "cmn",
+  "category": "creature",
+  "tags": [
+    "cat",
+    "kf1"
+  ],
+  "default_layer": "play",
+  "sway": "none",
+  "file": "cmn_street_cat_loaf.glb",
+  "fileBytes": 1289596,
+  "glb_sha1": "e7b9814eb1bc315fefa043b12015b26baa07743b",
+  "bounds": {
+    "min": [
+      -0.1911,
+      0,
+      -0.2263
+    ],
+    "max": [
+      0.1883,
+      0.2184,
+      0.2537
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    0.3794,
+    0.2184,
+    0.48
+  ],
+  "origin": "ground",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 29400,
+  "budget": 40000,
+  "materials": [
+    "opaque"
+  ],
+  "textures": [
+    {
+      "name": "cmn_street_cat_loaf_opaque_normal",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 188860
+    },
+    {
+      "name": "cmn_street_cat_loaf_opaque_base",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 158247
+    },
+    {
+      "name": "cmn_street_cat_loaf_opaque_orm",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 153278
+    }
+  ],
+  "sockets": {},
+  "preview": "previews/assets/cmn/cmn_street_cat_loaf.jpg",
+  "generator": "pipeline/assets/cmn/ingest/cmn_street_cat_loaf.json",
+  "source_hash": "6d48eec5fd51fdce0c19a37e9e14bcee75ae1a12",
+  "kit_version": "1.0",
+  "notes": "Tripo set 3 sleeping loaf; orange re-graded to faded ginger-and-cream (#A98A6C, C ~0.06)."
+}
