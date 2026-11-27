@@ -9,7 +9,7 @@
    "Işık maketi: mekaniğin deneme düzeneği; oyunun görüntüsü değildir.",
    "A / D yürü · Shift acele · Tab + A / D ya da tekerlek: göğü çevir",
    "E: yak, al, tut · E basılı: söndür · Q: Lokum kal / gel",
-   "Light maquette: a test rig for the mechanic, not the look of the game. A/D walk · Tab+A/D or wheel: turn the sky · E use (hold: put out) · Q Lokum stay / come"
+   "Test rig for the mechanic, not the look of the game · A/D walk · Tab+A/D or wheel: sky · E use (hold: put out) · Q stay / come"
   ],
   "prompts": {
    "kindle_lokum": "E — Lokum'un fenerini yak",
@@ -1817,14 +1817,14 @@
    ],
    "reach": 2.8,
    "grow_s": 0.8,
-   "cd": 30.0,
+   "cd": 6.0,
    "post": [
     -1.0,
     2.2,
     1.0
    ],
    "post_reach": 2.8,
-   "post_cd": 30.0
+   "post_cd": 6.0
   },
   "tin": {
    "cottage": 1,
@@ -1845,7 +1845,7 @@
    "bloom_s": 0.8,
    "shrink_s": 0.5,
    "kindle_range": 2.0,
-   "cd": 12.0
+   "cd": 8.0
   },
   "lale": {
    "walk": 2.4,
