@@ -1,0 +1,311 @@
+Loaded 39 tripo tools. Descriptions are condensed. The standard billing and entitlement text on the submitting tools is left out, and I can paste any tool's full schema text on request.
+
+Step 2: No tripo tool reports credit balance or pricing. The only read-only tools are the get and list tools, and none of them returns account balance. So I made no tool calls beyond loading the schemas, and no generation, export, or other task was started.
+
+Notation: name (type, required or optional; allowed values; default).
+
+1. mcp__tripo__tripo_cancel_model_task
+Cancels your own accepted or submitted model task. Admitting tasks can't be cancelled. Terminal tasks return their current state.
+- task_id (uuid, required, 36 chars)
+
+2. mcp__tripo__tripo_complete_model
+Fills missing geometry on an owned segmented model. Creates an async task.
+- idempotency_key (string, required, 1-128 chars)
+- source_model_id (uuid, required)
+- part_names (array of unique strings, optional, max 128 items, each 1-128 chars)
+
+3. mcp__tripo__tripo_copy_model
+Free shallow copy of your own model.
+- source_model_id (uuid, required)
+- idempotency_key (string, required, 1-128 chars)
+
+4. mcp__tripo__tripo_create_image_upload_grant
+Requests a short-lived PUT authorization for one image. Creates no task and no charge.
+- content_type (enum: image/png, image/jpeg, image/webp; required)
+- size_bytes (integer, required, 1 to 20971520)
+
+5. mcp__tripo__tripo_create_model_upload_grant
+Requests a PUT authorization for one model file. Creates no asset.
+- format (enum: glb, fbx, obj, stl; required)
+- size_bytes (integer, required, 1 to 104857600)
+
+6. mcp__tripo__tripo_export_model
+Converts or repackages an owned model. Creates an async task. For GLB, check tripo_get_model_asset first.
+- source_model_id (uuid, required)
+- idempotency_key (string, required, 1-128 chars)
+- format (enum: glb, fbx, obj, stl, usdz, 3mf; required)
+- name (string, optional, 1-240 chars; default "model")
+- texture_packaging (enum: zip, embedded; required for fbx and obj, omit for others)
+- texture_size (enum: 512, 1024, 2048, 4096, 8192; optional)
+- pack_uv (boolean, optional)
+- export_vertex_colors (boolean, optional; obj only)
+- fbx_preset (enum: blender, 3dsmax, mixamo; optional; fbx only)
+- export_orientation (enum: "", +x, -x, +y, -y, +z, -z; optional)
+
+7. mcp__tripo__tripo_generate_multiview_images
+Generates front, left, right and back views from one owned image. Starts an async task.
+- idempotency_key (string, required, 1-128 chars)
+- image_id (string, optional, 1-36 chars)
+- image_key (string, optional, 1-1024 chars)
+- model (enum: "", default; optional)
+
+8. mcp__tripo__tripo_generate_pbr
+Generates PBR material maps for an owned model. Creates an async task.
+- idempotency_key (string, required, 1-128 chars)
+- source_model_id (uuid, required)
+
+9. mcp__tripo__tripo_get_image_asset
+Reads one owned image asset.
+- image_id (uuid, required)
+
+10. mcp__tripo__tripo_get_image_task
+Reads an image task's state.
+- task_id (uuid, required)
+
+11. mcp__tripo__tripo_get_image_task_by_idempotency_key
+Recovers an original image task by key.
+- creation_tool (enum: tripo_generate_multiview_images, tripo_upscale_image, tripo_split_image; required)
+- idempotency_key (string, required, 1-128 chars)
+
+12. mcp__tripo__tripo_get_model_asset
+Reads a model summary, including the GLB model_url and the part catalogue.
+- model_id (uuid, required)
+
+13. mcp__tripo__tripo_get_model_export
+Reads an export and its download URL.
+- export_id (uuid, required)
+
+14. mcp__tripo__tripo_get_model_task
+Reads the state of a model, motion, retarget or export task.
+- task_id (uuid, required)
+
+15. mcp__tripo__tripo_get_model_task_by_idempotency_key
+Recovers an original model creation attempt by key.
+- creation_tool (enum: tripo_text_to_model, tripo_image_to_model, tripo_multiview_to_model, tripo_remesh_model, tripo_smart_low_poly_model, tripo_texture_model, tripo_generate_pbr, tripo_segment_model, tripo_complete_model, tripo_rig_model, tripo_text_to_motion, tripo_retarget_model, tripo_copy_model, tripo_uv_unwrap, tripo_texture_upscale, tripo_export_model, tripo_import_model; required)
+- idempotency_key (string, required, 1-128 chars)
+
+16. mcp__tripo__tripo_get_model_task_progress
+Reads a progress snapshot for a task.
+- task_id (uuid, required)
+
+17. mcp__tripo__tripo_get_motion_asset
+Reads a motion asset.
+- motion_id (uuid, required)
+
+18. mcp__tripo__tripo_image_to_model
+Generates a 3D model from an owned image. Creates an async task.
+- idempotency_key (string, required, 1-128 chars)
+- family (enum: hd, smart_mesh; required)
+- model_version (enum: v2.5-20250123, v3.0-20250812, v3.1-20260211, Nexus-v1.0-20260214, Nexus-v2.0-20260801; required)
+- texture (boolean; required)
+- image_id (string, optional, 1-36 chars)
+- image_key (string, optional, 1-1024 chars)
+- face_limit (integer, min 500; maximums depend on family and version; default is the applicable maximum for HD, 500 for Smart Mesh)
+- geometry_quality (enum: standard, detailed; HD v3.1 only; default standard)
+- quad (boolean; default true for Nexus v2, false otherwise)
+- symmetry (boolean; Nexus v2 only; default false)
+- generate_parts (boolean; HD only; requires texture=false)
+- segmentation_granularity (enum: simple, balanced, detailed; required when generate_parts=true)
+- pbr (boolean; requires texture=true)
+- texture_quality (enum: standard=2K, detailed=4K, extreme=8K; omit when texture=false)
+- delight (boolean; omit when texture=false)
+
+19. mcp__tripo__tripo_import_model
+Imports a model uploaded through a model upload grant. Creates an async task.
+- idempotency_key (string, required, 1-128 chars)
+- resource_key (string, required, 1-1024 chars)
+- skip_normalization (boolean, optional)
+- use_original_uv (boolean, optional)
+- transform_matrix (array of 16 numbers, optional)
+
+20. mcp__tripo__tripo_list_active_model_tasks
+Lists one page of active model tasks.
+- task_type (enum: image_to_model, text_to_model, multiview_to_model, remesh_model, texture, texture_apply, texture_upscale, uv_unwrap, pbr, export_model, import_model, segment_model, complete_model, rig_model, text_to_motion, retarget_model, copy_model; optional)
+- page_size (integer, 1-50; default 10)
+- page_token (string, optional, max 256 chars)
+
+21. mcp__tripo__tripo_list_image_assets
+Lists one page of image assets.
+- page_size (integer, 1-50; default 10)
+- page_token (string, optional, max 256 chars)
+
+22. mcp__tripo__tripo_list_model_assets
+Lists one page of model assets.
+- page_size (integer, 1-50; default 10)
+- page_token (string, optional, max 256 chars)
+
+23. mcp__tripo__tripo_list_model_exports
+Lists one page of exports.
+- source_model_id (uuid, optional)
+- page_size (integer, 1-50; default 10)
+- page_token (string, optional, max 256 chars)
+
+24. mcp__tripo__tripo_list_model_tasks
+Lists one page of model tasks.
+- task_type (same enum as tripo_list_active_model_tasks; optional)
+- page_size (integer, 1-50; default 10)
+- page_token (string, optional, max 256 chars)
+
+25. mcp__tripo__tripo_list_motion_assets
+Lists one page of motion assets.
+- action_type (string, optional, max 128 chars; omit to list all)
+- page_size (integer, 1-50; default 10)
+- page_token (string, optional, max 256 chars)
+
+26. mcp__tripo__tripo_list_motion_presets
+Lists enabled platform motion presets.
+- topology (string, optional, max 128 chars)
+- page_size (integer, 1-50; default 10)
+- page_token (string, optional, max 256 chars)
+
+27. mcp__tripo__tripo_multiview_to_model
+Generates a model from a front view plus at least one other view. Creates an async task.
+- idempotency_key (string, required, 1-128 chars)
+- family (enum: hd, smart_mesh; required)
+- model_version (same enum as tripo_image_to_model; required)
+- texture (boolean; required)
+- front (string, required, 1-1024 chars)
+- back, left, right (string, optional, 1-1024 chars each)
+- face_limit, geometry_quality, quad, symmetry, generate_parts, segmentation_granularity, pbr, texture_quality, delight: same rules as tripo_image_to_model
+
+28. mcp__tripo__tripo_remesh_model
+Remeshes an owned untextured, unsegmented, unrigged model. Creates an async task.
+- idempotency_key (string, required, 1-128 chars)
+- source_model_id (uuid, required)
+- face_limit (integer, required, 500 to 50000)
+- quad (boolean, required; false for triangles, true for quads)
+
+29. mcp__tripo__tripo_retarget_model
+Applies a preset or existing motion to a rigged model. Creates an async task.
+- idempotency_key (string, required, 1-128 chars)
+- source_model_id (uuid, required)
+- motion_id (string, required, 1-128 chars)
+- motion_source (enum: preset, user_generated; required)
+
+30. mcp__tripo__tripo_rig_model
+Rigs an owned whole model that is not already rigged. Creates an async task.
+- idempotency_key (string, required, 1-128 chars)
+- source_model_id (uuid, required)
+- topology (enum: biped, quadruped, hexapod, octopod, avian, serpentine, aquatic, others; required)
+- spec (enum: tripo, mixamo, actorcore, unity, unreal, vrm; optional; default tripo)
+
+31. mcp__tripo__tripo_segment_model
+Segments an owned whole model into parts. Creates an async task.
+- idempotency_key (string, required, 1-128 chars)
+- source_model_id (uuid, required)
+- segmentation_granularity (enum: simple, balanced, detailed; required)
+
+32. mcp__tripo__tripo_smart_low_poly_model
+Creates a smart low-poly version of an owned model. Creates an async task.
+- idempotency_key (string, required, 1-128 chars)
+- source_model_id (uuid, required)
+- face_limit (integer, required, 500 to 20000; quad=true lowers the maximum to 10000)
+- quad (boolean, required)
+- do_bake (boolean, required)
+- part_names (array of unique strings, required, 1-128 items, each 1-128 chars)
+
+33. mcp__tripo__tripo_split_image
+Splits one owned image. Creates an async task.
+- idempotency_key (string, required, 1-128 chars)
+- image_id (string, optional, 1-36 chars)
+- resource_key (string, optional, 1-1024 chars)
+- model (enum: "", default; optional)
+
+34. mcp__tripo__tripo_text_to_model
+Generates a 3D model from text. Creates an async task.
+- idempotency_key (string, required, 1-128 chars)
+- family (enum: hd, smart_mesh; required)
+- model_version (same enum as tripo_image_to_model; required)
+- texture (boolean; required)
+- prompt_text (string, required, 1-2000 chars)
+- negative_prompt (string, optional, 0-2000 chars; hd only)
+- face_limit, geometry_quality, quad, symmetry, generate_parts, segmentation_granularity, pbr, texture_quality, delight: same rules as tripo_image_to_model
+
+35. mcp__tripo__tripo_text_to_motion
+Creates a motion task from 1-5 ordered text segments. Creates an async task.
+- idempotency_key (string, required, 1-128 chars)
+- segments (array, required, 1-5 items; each item has:
+  - prompt (string, required, 1-1000 chars)
+  - duration_seconds (number, required, 1 to 10)
+  - waypoints (object, optional; points is an array of exactly 2 items, each with coordinates as an array of exactly 2 numbers))
+
+36. mcp__tripo__tripo_texture_model
+Creates new textures for an owned model. Creates an async task.
+- idempotency_key (string, required, 1-128 chars)
+- source_model_id (uuid, required)
+- texture_quality (enum: standard, detailed, extreme; required)
+- delight (boolean; required)
+- prompt_text (string, optional, 1-4000 chars)
+- image_id (string, optional, 1-36 chars)
+- image_key (string, optional, 1-1024 chars)
+- images (object, optional; front is required inside it, back, left and right optional, each 1-1024 chars)
+- part_names (array of unique strings, optional, max 128 items)
+- style_image_key (string, optional, 0-1024 chars)
+- texture_alignment (enum: original_image, geometry; optional)
+- texture_seed (integer, optional, -2147483648 to 2147483647)
+
+37. mcp__tripo__tripo_texture_upscale
+Upscales an owned model's textures. Creates an async task.
+- idempotency_key (string, required, 1-128 chars)
+- source_model_id (uuid, required)
+- texture_quality (enum: detailed, extreme; required)
+
+38. mcp__tripo__tripo_uv_unwrap
+Unwraps UVs for an owned model. Creates an async task.
+- idempotency_key (string, required, 1-128 chars)
+- source_model_id (uuid, required)
+
+39. mcp__tripo__tripo_upscale_image
+Upscales one owned image. Creates an async task.
+- idempotency_key (string, required, 1-128 chars)
+- image_id (string, optional, 1-36 chars)
+- resource_key (string, optional, 1-1024 chars)
+- model (enum: "", default; optional)
+
+
+---- verbatim descriptions of the main tools ----
+
+Tool descriptions, quoted verbatim from the schemas just loaded:
+
+TOOL: mcp__tripo__tripo_text_to_model
+Description: Generate a 3D model from text using current HD or Smart Mesh. Creates one asynchronous task for the current personal account with operation-specific entitlement rules. Plan concurrency slots are limited; wait for active tasks to finish rather than submitting large parallel batches. Supply a stable idempotency_key for this intent. Reusing the key returns its first task for valid replay arguments in the same model family; changed arguments never revise the original intent, and a changed family may conflict. Use a new key only for a new intent. The returned state is not a completion guarantee. On an unknown outcome recover by key, never automatically submit a replacement. This submits work. Credit usage and eligibility follow the documented operation rules; a non-credit operation may still require membership or quota. This tool does not verify account balance, remaining allowances or account-specific charges, and cannot guarantee a spending cap. Explain documented base-credit rules as reference information; if verified account cost or quota is a user precondition, pause until it is established.
+
+TOOL: mcp__tripo__tripo_image_to_model
+Description: Generate a 3D model from an owned image. Pass image_key from an upload grant object_key, or image_id if it refers to an uploaded input. For a generated image, download with tripo_get_image_asset, re-upload with tripo_create_image_upload_grant, and pass the upload object_key. Do not pass result_key, URLs, or filenames. Creates one asynchronous task for the current personal account with operation-specific entitlement rules. Plan concurrency slots are limited; wait for active tasks to finish rather than submitting large parallel batches. Supply a stable idempotency_key for this intent. Reusing the key returns its first task for valid replay arguments in the same model family; changed arguments never revise the original intent, and a changed family may conflict. Use a new key only for a new intent. The returned state is not a completion guarantee. On an unknown outcome recover by key, never automatically submit a replacement. This submits work. Credit usage and eligibility follow the documented operation rules; a non-credit operation may still require membership or quota. This tool does not verify account balance, remaining allowances or account-specific charges, and cannot guarantee a spending cap. Explain documented base-credit rules as reference information; if verified account cost or quota is a user precondition, pause until it is established.
+
+TOOL: mcp__tripo__tripo_smart_low_poly_model
+Description: Create a smart low-poly version of an owned model. Select 1-128 part_names from tripo_get_model_asset with parts_known=true. Triangle face_limit is 500-20000; quad=true lowers the maximum to 10000. Baking and topology choices are explicit. Creates one asynchronous task for the current personal account with operation-specific entitlement rules. Plan concurrency slots are limited; wait for active tasks to finish rather than submitting large parallel batches. Supply a stable idempotency_key for this intent. Reusing the key returns its first task for valid replay arguments in the same model family; changed arguments never revise the original intent, and a changed family may conflict. Use a new key only for a new intent. The returned state is not a completion guarantee. On an unknown outcome recover by key, never automatically submit a replacement. This submits work. Credit usage and eligibility follow the documented operation rules; a non-credit operation may still require membership or quota. This tool does not verify account balance, remaining allowances or account-specific charges, and cannot guarantee a spending cap. Explain documented base-credit rules as reference information; if verified account cost or quota is a user precondition, pause until it is established.
+
+TOOL: mcp__tripo__tripo_remesh_model
+Description: Remesh an owned untextured, unsegmented, unrigged whole model. Textured, segmented, or rigged models are rejected here; use tripo_smart_low_poly_model for textured or part-based polygon reduction. Set face_limit from 500 to 50000. Set quad=false for triangles or quad=true for quads. Creates one asynchronous task for the current personal account with operation-specific entitlement rules. Plan concurrency slots are limited; wait for active tasks to finish rather than submitting large parallel batches. Supply a stable idempotency_key for this intent. Reusing the key returns its first task for valid replay arguments in the same model family; changed arguments never revise the original intent, and a changed family may conflict. Use a new key only for a new intent. The returned state is not a completion guarantee. On an unknown outcome recover by key, never automatically submit a replacement. This submits work. Credit usage and eligibility follow the documented operation rules; a non-credit operation may still require membership or quota. This tool does not verify account balance, remaining allowances or account-specific charges, and cannot guarantee a spending cap. Explain documented base-credit rules as reference information; if verified account cost or quota is a user precondition, pause until it is established.
+
+TOOL: mcp__tripo__tripo_export_model
+Description: Convert or repackage an owned model. Before exporting GLB, check tripo_get_model_asset: its model_url already delivers the existing GLB without consuming export quota or requiring v3+ export entitlement; call tripo_export_model only for format conversion or explicit export options. pack_uv is available for every format; export_vertex_colors applies only to obj. fbx and obj require texture_packaging (for obj, embedded requires export_vertex_colors=true; textured obj requires zip); other formats omit texture_packaging. fbx_preset applies only to fbx. Use a safe name up to 240 bytes, or omit name to use model. After task success, pass task.export_id (not task_id) to tripo_get_model_export for the download URL. Creates an asynchronous task for the current personal account with operation-specific entitlement rules. Plan concurrency slots are limited; wait for active tasks to finish rather than submitting large parallel batches. Reuse the same idempotency_key to recover the first request; changed arguments do not revise it. The returned task is not a completion guarantee. Recover unknown outcomes by the original key. This submits work. Credit usage and eligibility follow the documented operation rules; a non-credit operation may still require membership or quota. This tool does not verify account balance, remaining allowances or account-specific charges, and cannot guarantee a spending cap. Explain documented base-credit rules as reference information; if verified account cost or quota is a user precondition, pause until it is established.
+
+TOOL: mcp__tripo__tripo_create_image_upload_grant
+Description: Request a short-lived HTTPS PUT authorization for one PNG, JPEG or WebP image of 1 byte to 20 MiB. Returns an opaque object_key, upload_url, exact required_headers and expiry; upload separately with the declared size. This creates no image task or asset and does not charge generation credits. A repeated call may issue a different authorization; never log the response.
+
+TOOL: mcp__tripo__tripo_get_model_asset
+Description: Read a model asset summary for the current personal Studio account, including short-lived GLB model_url delivery (usable directly without calling tripo_export_model when GLB suffices), migrated assets, and a bounded authoritative catalogue of undeleted part_names when parts_known=true. A false parts_known means the catalogue is unavailable, not that the model has no parts. Use only returned part names for operations requiring source parts. OpenAPI and other-account IDs are not accessible here.
+
+TOOL: mcp__tripo__tripo_get_model_task
+Description: Read the state of a personal Studio model, motion, retarget, or export task by task_id. On success, use model_ids with tripo_get_model_asset, motion_id with tripo_get_motion_asset, or export_id with tripo_get_model_export. Retargeting returns retarget_result.animation_clip and its model_id. OpenAPI (platform API key) task UUIDs are separate and cannot be queried here. Use this for terminal status or delivery rather than the progress-only tool.
+
+PARAMETER DESCRIPTIONS: mcp__tripo__tripo_text_to_model
+
+face_limit: Requested face limit, not a guaranteed output count. Minimum: 500. Omitted HD uses the applicable maximum below; omitted Smart Mesh uses the downstream default (500). HD maximum: 50000 for quad, 1000000 for triangles, or 2000000 for HD v3.1 triangles with geometry_quality=detailed. Smart Mesh Nexus v1 maximum: 20000 (triangles only). Nexus v2 maximum: 25000 for quad and 50000 for triangles.
+
+family: No description field is present in the schema for this parameter. It is only an enum with the values "hd" and "smart_mesh".
+
+model_version: Supported versions only: v2.5-20250123, v3.0-20250812, or v3.1-20260211 with family=hd; Nexus-v1.0-20260214 (P1) or Nexus-v2.0-20260801 (P2) with family=smart_mesh. Unlisted versions such as v3.5 are not available on this endpoint.
+
+texture_quality: Texture detail level: standard = 2K, detailed = 4K, extreme = 8K. Higher tiers require plan entitlement and cost additional credits. Omit when texture=false.
+
+pbr: PBR maps require texture=true. When texture=false, omit pbr even if its value would be false.
+
+delight: Remove baked lighting from textures. Omit when texture=false.
+
+quad: Defaults to true for Smart Mesh Nexus v2 and false for other versions. Nexus v1 supports triangles only.
+
+geometry_quality: Only supported on HD v3.1. Defaults to standard.
+
