@@ -1,98 +1,121 @@
 # SUNTURN · GÜNDÖNDÜ — Game Bible
 
-> *"Dedem kasabanın saatini kurardı. O gidince saat durdu. Defterinde on iki yer işaretliydi;
-> her birinde günün bir saati saklıydı."*
-> — "Grandpa kept the town's time. When he left, the clock stopped. Twelve places were marked
-> in his notebook; each of them kept one hour of the day."
+> *"Dedem kasabanın saatini kurardı."*
+> — "My grandfather wound the town's clock."
+> (The game's first line. Its last: *"Bu sabah ben kurdum."* — "This morning, I did.")
 
 This document is the creative source of truth. If something here conflicts with code or data,
-the bible wins unless the creative director (the main session) says otherwise.
+the bible wins unless the creative director (the main session) says otherwise. Story, tone and look
+follow the director's brief `docs/design/DIRECTION_V2.md`; the mechanic is specified in
+`docs/design/MECHANIC.md`, the v1 puzzles in `docs/design/CHAPTERS_V2.md`.
 
 **Originality rule (hard):** Sunturn is an original game. Never copy characters, names, levels,
-UI or specific scenes from any existing game or film. Real-world places and monuments are
+UI or specific scenes from any existing game, film or book. Real-world places and monuments are
 inspiration; we stylise them and never use trademarks or real people.
 
 ---
 
 ## 1. Pitch
 
-A cozy 2.5D side-scrolling walking adventure. A girl and an old tortoise travel the world to
-gather **the twelve hours of light** and restart the great clock of their home town. Every
-place they visit is somewhere people have kept time by sun, water, fire, bells or stars — and
-in every place the girl can gently **turn the sky** with her grandfather's astrolabe, sliding
-the hour back and forth to make shadows move, lamps wake, tides fall and roosters crow.
+An atmospheric 2.5D journey about time, loss and letting go. A woman comes home to a small Aegean
+town the night after her grandfather's funeral. The tower clock he wound every day has stopped at
+05:17. Over his workshop door the lantern he lit at sunset on his last evening is still burning,
+and in its light it is still his evening.
+
+**Ateş, yakıldığı saati unutmaz.** Fire does not forget the hour it was lit. Lale turns the
+sky of each place with his astrolabe, as he did; but every flame keeps the hour of its fire, and
+whatever its light touches lives by that hour. A taper lit at his lantern carries his evening. An
+old tortoise with a candle on his shell carries whatever hour she kindles for him. Lamps left
+burning keep their hours, so one street can hold four times of day at once.
 
 No enemies. No timers. No fail states. A game about time in which time is never against you.
 
 ### Pillars
-1. **Light is the hero.** Every scene is built around a readable key light, glowing practical
-   lights and deep atmosphere. Turning time is the most beautiful thing the player can do.
-2. **Handmade miniature world.** Chunky, rounded, slightly wonky; dense with small lived-in
-   props. It should feel like a diorama a patient grandfather built.
+1. **The light speaks.** A hushed world whose colour belongs to the light. Fire carries time:
+   the most beautiful thing the player does is pass an hour from one flame to another.
+2. **A real place at a real hour.** Worn stone, timber, brass and wool; people and animals who
+   keep their routines. An hour is what a place *does* at that hour.
 3. **Kind puzzles.** One clear idea per puzzle, readable in the scene, solvable by watching.
-   Always a diegetic hint available (Lokum looks at / walks toward what matters).
-4. **A real journey.** Each chapter is a different continent, hour, palette, instrument and
-   mechanism. Arriving somewhere new must feel like opening a new page of a picture book.
-5. **Quiet storytelling.** Almost no text. Pictograms, gestures, short lines in the journal.
+   Wrong hours are harmless and always show something true.
+4. **A real journey.** Each chapter is a different place, hour, person and way of living with
+   time. Arriving somewhere new must feel like opening a new page of an old notebook.
+5. **Quiet storytelling.** No dialogue trees and no icons over heads. Staging, light, gesture and
+   sound; a few lines of the notebook.
 
 ---
 
 ## 2. Characters
 
 ### Lale (player)
-- 12 years old. Curious, careful, hums when idle. Apprentice of her grandfather, the town
-  timekeeper (*muvakkit*).
-- **Silhouette:** wide-brim straw sun hat with a marigold ribbon; indigo poncho/cape with a
-  cream geometric border; terracotta trousers; brown boots; a wooden frame pack with a bedroll
-  and a small copper kettle; the brass astrolabe hangs at her hip; one thick dark braid with a
-  red tie. Warm olive skin, dot eyes, blush cheeks. Height 1.25 m, head ≈ 1/3.3 of height.
-- **Cold variant** (snow / arctic chapters): mustard knitted ear-flap cap instead of straw hat,
-  cream scarf, mittens. Same poncho.
-- She is a *puppet* made of rigid rounded parts (see TECH_SPEC §Puppets) — joints are visible
-  ball joints by design; secondary motion on braid, poncho hem, hat brim, kettle.
+- Thirty-one. Raised by her grandfather; left at eighteen, angry at a man who knew what time it
+  was everywhere and never had any for her; did not come back while he lived. She follows his
+  notebook to pay twelve debts and, though she would not say so, to learn who he was to others.
+- Travelling clothes, a wool coat or a light linen jacket by climate, a tulip-red scarf (her
+  name is the tulip), a canvas bag, his brass astrolabe at her hip, his matchbox in her pocket.
+  Naturalistic proportions; emotion is in posture.
 
 ### Lokum (companion)
-- Grandpa's old tortoise ("Lokum" = Turkish delight). ~38 cm long. Honey/olive scutes, wrinkly
-  neck, big gentle eyes. A tiny brass **candle lantern** is strapped on top of his shell with a
-  leather belt and a little bell. The candle is a real warm light source.
-- Slow but determined. Hides in his shell when startled, cranes his neck toward interesting
-  things (this is the hint system). Rides in Lale's pack basket when she runs far ahead.
-- **Abilities:** fits through low gaps; is heavy enough for pressure plates and plugging holes;
-  carries the flame (many puzzles need fire — Lale lights a taper from his candle); attracts
-  moths/fireflies at night.
+- Grandfather's tortoise since he was a boy, older than Lale's mother. A real animal: slow,
+  stubborn, unsentimental, there. About 38 cm long, worn honey-and-olive shell.
+- A small brass **candle lantern** is strapped to his shell so he can be found in the garden after
+  dark, as the gardens of the Tulip Era were lit by candles on the backs of tortoises. That candle
+  is the game's hearth: Lale strikes it with a match or kindles it through a lens, and every taper
+  and lamp in the journey takes its hour from him or from a fire that did.
+- Walking, his flame burns low and its light is small; when he settles somewhere, the flame
+  stands up and its light opens wide. The **glass** of his lantern shows the colour of his
+  flame's hour.
+- **Abilities:** fits through low gaps; heavy enough for pressure plates and plugging holes;
+  carries a flame where Lale cannot (gaps, a lighthouse hoist). He looks at what matters and,
+  if she is stuck, plods toward it: animal attention, never knowledge.
 
 ### Dede (grandfather)
-- Never seen alive; present through his notebook sketches, his handwriting, a photograph, and
-  the things he left with friends around the world. Each chapter's local helper knew him.
+- The town's *muvakkit*, the man who set the tower clock by the sun and every watch in town by the
+  tower. Never seen alive; present through his notebook (*Saatler Kitabı*, the Book of Hours),
+  his recorded voice reading its pages, his lantern, and the people in twelve places who knew him.
 
-### Local helpers (one per chapter)
-Simple puppet NPCs with 2–3 looping behaviours. They speak in **picture bubbles** (icons), never
-long text. Examples: the balloonist, the boatman, the lamplighter, the bell monk, the lighthouse
-keeper. Animals carry a lot of the charm: cats everywhere, a rooster, pigeons, a donkey, ibises,
-swans, snow monkeys, reindeer, puffins.
+### People of the places
+Each chapter is a short story about **one person, one hour, one way of living with time**: a
+balloon pilot (I), a shaduf farmer and his grandson (IV), a lamplighter and a street of
+neighbours (IX), a monk keeping vigil (X), a lighthouse keeper who still lights a lantern for a
+boat (XII). They murmur, unsubtitled, as overheard speech; they gesture. Animals carry a lot of
+the life: cats everywhere, a rooster, pigeons, swallows, ibises, snow monkeys, a hedgehog.
 
 ---
 
-## 3. The astrolabe (signature mechanic)
+## 3. The signature mechanic: the hour in the light
 
-- From Chapter I on, the player can raise the astrolabe and **turn the hour** smoothly within
-  the chapter's *time arc* (e.g. 04:45–07:15). The sun and moon move, shadows sweep, sky colour,
-  fog, stars, exposure and practical lights all respond continuously.
-- Time is an **environment parameter**, not a rewind: Lale, Lokum, carried items and puzzle
-  progress are unaffected. Things that are *of the place* follow the hour: flowers, animals,
-  people's routines, wind, tides, lamps, shadows, sunbeams.
-- Each chapter ends when a mechanism is set correctly **and** the sky is turned to the chapter's
-  hour: a ray of that hour's light is caught in one of twelve glass lenses on the astrolabe rim.
-- While turning: a thin arc UI shows the sun/moon position along the chapter's arc, with small
-  ticks for hours. No numbers are required to solve puzzles; everything is readable in-world.
+- **The sky.** From chapter I on, Lale raises the astrolabe and **turns the place's sky** within
+  the chapter's *time arc* (e.g. 04:45–07:15). Sun and moon move, shadows sweep; sky, fog, stars,
+  people's routines and animals all follow. Time is an environment parameter, not a rewind: Lale,
+  Lokum, carried things and progress are untouched.
+- **A flame keeps the hour it was lit in.** Kindled three ways: a **match** gives it the sky's hour
+  of that moment; a flame lit **from another flame** takes that flame's hour (when two burning
+  flames meet, the younger gives); a flame kindled **through a lens** takes the lens's hour. The
+  hour never changes while it burns. Holding an hour needs no special mode: turn the sky to it,
+  kindle Lokum, turn the sky away.
+- **What the light touches lives by that hour.** In a flame's pool of light, things that belong to
+  the place (flowers, cats, people at their windows, clocks, laundry, snow, fog) behave as at the
+  flame's hour. Hour-light only ever adds light and changes routines; it never makes darkness. It
+  stops at walls. Things that count time (an incense ember) stand still in a kept light.
+- **The look:** a pool of light with dust turning in it, in the colour of the hour, "glints, not a
+  globe". No dome, no edge. The first cue is always that the same things behave differently inside
+  and outside the light.
+- **The lenses are hours you can kindle.** Each chapter ends when its mechanism is set and the
+  sky turned to the place's hour; the first light of that hour is caught in one of twelve glass
+  lenses on the astrolabe rim. From then on that lens is a burning-glass of its hour: the only way
+  to bring an hour that a later place's sky cannot reach.
+- **The rim.** While the astrolabe is raised, a thin brass arc shows the sun or moon on the
+  chapter's arc, inside a faint ring of the whole day with the twelve lens sockets. A small flame
+  mark shows the hour of Lokum's candle: when the sky turns, the sun moves and the flame mark
+  stays. No numbers are needed to solve anything.
 
 ---
 
 ## 4. Core loop and controls
 
-Arrive (title card) → stroll and look → 2–3 small puzzles that teach the place's mechanism →
-finale alignment (mechanism + hour) → the light is caught → Lale paints a postcard into the
-journal → the journal map draws a dotted line to the next place.
+Arrive (title card) → walk and look → 2–3 puzzles that teach the place → the mechanism set and the
+sky at the place's hour → the light is caught → a line in the notebook → the map draws the next
+leg.
 
 | Action | Keyboard | Gamepad |
 |---|---|---|
@@ -100,44 +123,50 @@ journal → the journal map draws a dotted line to the next place.
 | Hurry | Shift | RT |
 | Hop | Space | A |
 | Interact / pick up / use | E | X |
-| Lokum: come / go there | Q | Y |
+| Kindle Lokum's candle (at him, within 2 m): a match, or with the astrolabe raised the chosen light | E (tap) | X (tap) |
+| Pass a flame (holding a taper or a pole, at Lokum or a lamp) | E | X |
+| Put a flame out (blow, snuff, pinch) | E (hold) | X (hold) |
+| Lokum: come / go to a paw mark | Q | Y |
 | Up / down (stairs, doors, boats) | W / S or ↑ / ↓ | Left stick up/down |
-| Raise astrolabe (hold) + turn | Tab (hold) + A/D or mouse wheel | LT (hold) + stick, or LB/RB |
-| Journal | J | Back/View |
+| Raise astrolabe (hold) + turn the sky | Tab (hold) + A/D or mouse wheel | LT (hold) + stick, or LB/RB |
+| Astrolabe raised: choose the sky or a lens to kindle with | W / S | stick or D-pad up/down |
+| Notebook | J | Back/View |
 | Pause | Esc | Start |
 | Debug overlay / quality / reload data | F1 / F2 / F5 | — |
 
 Movement is on a **rail graph**: a main path with side branches (stairs, doors, piers, rides).
-There is no falling, no death. Rides (balloon, boat, bucket lift) are short authored set pieces.
+There is no falling and no death. Rides (balloon, boat, bucket lift) are short authored set pieces.
 
-**Hints:** Lokum looks at the next relevant thing. After 45 s without progress he walks toward
-it. The journal page of the chapter shows grandpa's sketch of the mechanism.
+**Hints:** Lokum looks at the next relevant thing; after a while he cranes toward it, and if Lale
+is still stuck he plods over to it and back. The notebook's page for the place shows grandfather's
+sketch, with a small lantern painted in the colour of the hour it needs.
 
 ---
 
 ## 5. The dial — twelve hours around the world
 
-The full game is twelve chapters, one per hour-mark on the astrolabe, plus prologue and finale.
-**v1 ships the chapters marked ★**; the others appear on the dial as "yet to come".
+The full game is twelve chapters, one per hour on the astrolabe, plus prologue and finale.
+**v1 ships the chapters marked ★**; the others appear on the dial as "yet to come". Each caught
+lens is a **portable hour**.
 
-| # | Hour | Place (inspiration) | Timekeeper / mechanism | Palette |
-|---|---|---|---|---|
-| P ★ | 05:17 (stuck) | **Saatli** — Aegean hill town (fictional) | the stopped town clock | pre-dawn blue, warm windows |
-| I ★ | 06 dawn | **Kapadokya**, Türkiye — Valley of Balloons | rooster, dawn calm, first ray | peach rock, lavender shade, pastel balloons |
-| II | 08 morning | Samarkand, Uzbekistan — the Astronomer's Garden | meridian arc, tile star patterns | turquoise, cobalt, apricot |
-| III | 10 | Jaipur, India — the Shadow Garden | giant sundial, stepwell | pink sandstone, marigold, peacock |
-| IV ★ | 12 noon | **Nil**, Egypt — Temple of the Noon Sun | obelisk, water clock, mirror relay | sand gold, lapis, palm green |
-| V | 14 | Aegean island, Greece — Tower of the Winds | eight winds, windmills | white, sea blue, bougainvillea |
-| VI | 16 | Kenya savanna — the Standing Stones | animal rhythms, pillar shadows | amber, acacia green, dusty violet |
-| VII | 18 golden hour | Andes, Peru — the Hitching Post of the Sun | terraces, llamas, sun stone | gold, cloud white, deep green |
-| VIII | 19 sunset | Yucatán, Mexico — the Serpent of Light | stepped pyramid light-serpent | coral, jungle green, marigold |
-| IX ★ | 20 blue hour | **Prag**, Czechia — the Orloj | astronomical clock, gears, gas lamps | deep blue, amber windows, copper green |
-| X ★ | 22 evening | **Japonya** — the Snow Temple | incense clock, great bell | indigo snow, vermilion, paper-lantern gold |
-| XI | 23 night | Polynesia — the Star Compass | wayfinding by rising stars, canoe | teal lagoon, starfield, torch orange |
-| XII ★ | 00 midnight | **Kuzey**, Arctic Norway — the North Light | tide, lighthouse lens, aurora | navy, aurora green/violet, cabin red |
-| F ★ | 05:17 → sunrise | Saatli again | the clock runs | sunrise gold, festival bunting |
+| # | Hour | Place (inspiration) | Timekeeper / mechanism | Palette | Its lens kindles |
+|---|---|---|---|---|---|
+| P ★ | 05:17 (stopped) | **Saatli** — Aegean hill town (fictional) | the stopped town clock; grandfather's lantern (18:47) | pre-dawn blue, one honey lantern | — |
+| I ★ | 06:05 dawn | **Kapadokya**, Türkiye — Valley of Balloons | rooster, dawn calm, first ray | lavender to peach rock | **Şafak / Dawn**: early work, morning glories, frost, breakfast smoke |
+| II | 08 morning | Samarkand — the Astronomer's Garden | meridian arc, tile stars | turquoise, cobalt, apricot | — |
+| III | 10 | Jaipur — the Shadow Garden | giant sundial, stepwell | pink sandstone, marigold | — |
+| IV ★ | 12 noon | **Nil**, Egypt — Temple of the Noon Sun | obelisk, water clock, mirror relay | sand gold, lapis, palm green | **Öğle / Noon**: laundry out, windows open, snow slumps, fog clears |
+| V | 14 | Aegean island — Tower of the Winds | eight winds, windmills | white, sea blue | — |
+| VI | 16 | Kenya — the Standing Stones | animal rhythms, pillar shadows | amber, acacia, dusty violet | — |
+| VII | 18 golden hour | Andes — the Hitching Post of the Sun | terraces, sun stone | gold, cloud white | — |
+| VIII | 19 sunset | Yucatán — the Serpent of Light | stepped pyramid light | coral, jungle green | — |
+| IX ★ | 20 blue hour | **Prag**, Czechia — the Orloj | astronomical clock, gears, gas lamps | deep blue, amber windows, copper | **Mavi Saat / Blue Hour**: homecoming, gas valves open, boats turn for the pier |
+| X ★ | 22 evening | **Japonya** — the Snow Temple | incense clock, great bell | indigo snow, vermilion | **Akşam / Evening**: windows go dark, halls close |
+| XI | 23 night | Polynesia — the Star Compass | rising stars, canoe | teal lagoon, starfield | — |
+| XII ★ | 00 midnight | **Kuzey**, Arctic Norway — the North Light | tide, lighthouse lens, aurora | navy, aurora green | **Gece Yarısı / Midnight**: deep sleep, hedgehogs out, night flowers open |
+| F ★ | 05:17 → sunrise | Saatli again | the clock is wound again | first sunrise | — |
 
-Story note for v1: grandpa's notebook says *"Beş ışık saati yürütmeye yeter; kalanı onu doğru
+Story note for v1: grandfather's notebook says *"Beş ışık saati yürütmeye yeter; kalanı onu doğru
 tutar."* — five lights are enough to start the clock, the rest keep it true. So v1 has a real
 ending and the remaining seven chapters extend the journey later.
 
@@ -145,147 +174,114 @@ ending and the remaining seven chapters extend the journey later.
 
 ## 6. v1 chapter briefs
 
-Lengths are along the main path. Walking speed 2.4 m/s, hurry 4.6 m/s.
-Each brief lists **beats** (left → right), **puzzles**, **set piece**, and **life** (ambient charm).
-Chapter designers expand these into full scene files; they may add detail but must keep the
-puzzle ideas and the hour logic.
+Lengths are along the main path. Walking speed 2.4 m/s, hurry 4.6 m/s. Full puzzle detail:
+`docs/design/CHAPTERS_V2.md`; chapter designers expand these into scene files and keep the puzzle
+logic and the hour rules.
 
-### P — Saatli, "Duran Saat" (The Stopped Clock) · 05:17, time cannot be turned · ~160 m
-- **Look:** steep cobbled street of stone houses with wooden bay windows, vine pergolas, a
-  public fountain, a covered simit cart, a huge plane tree in the square, the clock tower with
-  hands frozen at 5:17. Pre-dawn blue with a few warm windows. Cats on every wall.
-- **Beats:** Lale's doorstep → street → fountain → square → workshop door (tower base) →
-  workshop interior (cut-away room) → tower stairs → clock room → town gate.
-- **Puzzles (tutorial):**
-  1. *Key under the pot.* Workshop door is locked. Three flowerpots by the door; a cat sits on
-     the right one. Offer the cat a fish from the fountain basin (pick up → use) → it moves →
-     key. *Teaches: interact, carry, use.*
-  2. *Wake Lokum.* In the workshop Lokum sleeps in a basket. Find matches on the desk, light his
-     shell candle → he wakes, stretches, follows. *Teaches: Lokum, flame.*
-  3. *Under the stairs.* The tower stair gate is latched from inside a low cupboard gap. Send
-     Lokum through (Q at the paw mark) → latch opens. *Teaches: sending Lokum.*
-  4. *The clock room.* Place the astrolabe on the brass pedestal → twelve empty lenses glow,
-     grandpa's notebook opens to the map. *Reward: the journey begins.*
-- **Life:** cats that turn their heads, a moth circling a street lamp, laundry, a snoring
-  window, distant sea line.
+### P — Saatli, "Duran Saat" (The Stopped Clock) · 05:17, the sky cannot be turned · ~160 m
+- **Look:** steep cobbled street of lime-washed houses with timber bay windows, vine pergolas, a
+  fountain, a covered simit cart, a great plane tree, the clock tower stopped at 5:17. Before
+  dawn: blue, asleep, alive (cats, a snore, a moth at an electric street lamp, the baker kneading).
+  Grandfather's lantern over the workshop door is the only open flame, the only honey light.
+- **Puzzles:** *Wake Lokum* — the matchbox on the sill; a match gives his candle a plain 05:17
+  flame, and nothing changes. ★ *The cat's supper* — under grandfather's lantern the shop clock's
+  sun sinks into the sea at 6:47, the four-o'clocks are open, a neighbour waters her geraniums at
+  her window. A taper lit there carries his evening; passed to Lokum and set down by the pots, it
+  sends the cat to her supper and frees the key. *Under the stairs* — send Lokum through the
+  cupboard gap. *The clock room* — the astrolabe on the pedestal; the journey begins.
 
 ### I — Kapadokya, "Balonların Vadisi" (Valley of Balloons) · arc 04:45–07:15 · hour 06:05 · ~260 m
-- **Look:** fairy chimneys, rock-cut houses with painted doors, pigeon lofts, vineyard rows,
-  pottery kilns and stacked pots, kilims on lines, a launch field with wicker baskets, cold mist
-  in the valley, a distant volcano silhouette. Dawn turns the rock from lavender to peach.
-- **Puzzles:**
-  1. *The rooster.* The balloonist snores inside a rock house and only wakes at cock-crow. The
-     rooster is off his perch, pecking far away. Carry corn to the perch → rooster returns →
-     **turn time to first light** → he crows → balloonist wakes and walks to the field.
-     *Teaches: astrolabe; creatures follow the hour.*
-  2. *The burner.* The launch pad gate is latched from inside; a low rock tunnel leads in →
-     send Lokum. The burner needs flame → light a taper from Lokum's candle → burner roars,
-     the envelope inflates in three stages.
-  3. *The calm.* The wind sock is stiff before ~05:50 and after ~06:40; the pilot will not fly.
-     Free two anchor ropes (one is pinned under a pottery cart — push it) and turn time into the
-     calm window → climb in.
-- **Set piece:** balloon ride over the valley among dozens of rising balloons; at the apex the
-  sun crests the ridge and the first ray hits the astrolabe → lens **Dawn**.
-- **Life:** pigeons that scatter and resettle, tea glasses steaming on a tray, a potter at the
-  wheel, a horse, drying apricots, blue nazar beads.
+- **Look:** fairy chimneys, rock-cut houses, pigeon lofts, vineyards, kilns, kilims on lines, a
+  launch field, cold mist; the rock turns from lavender to peach.
+- **Puzzles:** *The rooster* — corn to the perch, turn to first light; he crows and the pilot
+  wakes. *The burner* — Lale strikes Lokum's candle under the sky she wants; a taper carries it to
+  the burner; when she turns the sky on, his flame keeps its hour. ★ *The calm* — the windsock is
+  still only before dawn, the pilot will fly only in daylight, and the sky gives one or the other:
+  a lavender flame left by the sock, or a dawn flame left by the pilot's bench, gives both.
+- **Set piece:** the balloon rises among dozens; the first ray hits the astrolabe → lens **Dawn**.
 
 ### IV — Nil, "Öğle Güneşi Tapınağı" (Temple of the Noon Sun) · arc 10:00–14:00 · hour 12:00 · ~280 m
-- **Look:** river village of mudbrick and palms, a shaduf (counterweighted water lifter),
-  papyrus, ibises, white-sailed feluccas; across the river an avenue of statues, a pylon gate,
-  a forecourt with a tall obelisk and a water clock, a dark columned hall, a small sanctuary.
-- **Puzzles:**
-  1. *The ferry.* The boatman naps under a palm from late morning; the breeze dies at noon.
-     Turn time back to mid-morning → he is awake and the sail fills → ride across.
-     *Teaches: people keep hours too.*
-  2. *The water clock.* The temple door is counterweighted by a water vessel. Work the shaduf
-     to fill the channel; the vessel leaks through a hole → Lokum sits on it. Door opens.
-  3. *The light relay.* Inside, three bronze mirrors on pivots. A sunbeam enters through a high
-     slit and its angle depends on the hour. Rotate the mirrors (discrete steps) and turn time
-     to noon so the beam runs mirror → mirror → mirror → the golden disc in the sanctuary.
-- **Set piece:** the beam ignites the gold, the hall fills with bounced warm light, dust motes
-  shine, painted columns reveal their colours → lens **Noon**.
-- **Life:** a donkey, a scarab rolling its ball, temple cats, lotus pond, heat shimmer.
+- **Look:** a river village of mudbrick and palms, shadufs, papyrus, feluccas; across the river a
+  pylon gate, an obelisk and water clock, a dark columned hall.
+- **Puzzles:** *The ferry* — turn back to mid-morning: the boatman is awake, the sail fills.
+  ★ *The dawn shaduf* — the old farmer waters his field only at dawn, and no noon sky reaches dawn;
+  the Dawn lens does. Lokum, kindled with it and set on the channel's leak, plugs the hole and
+  brings morning to the farmer, who gets up from lunch and works the shaduf. *The light relay* —
+  mirrors, the noon sun, the golden disc.
+- **Set piece:** the beam ignites the gold, the hall fills with light → lens **Noon**.
 
 ### IX — Prag, "Orloj" (The Astronomical Clock) · arc 18:30–21:30 · hour 20:00 · ~260 m
-- **Look:** cobbled lane of pastel gothic/baroque houses with red roofs, a stone bridge with
-  statues and gas lamps over a river with swans, a little tram, a bakery, a marionette shop, the
-  old square with the astronomical clock tower. Sky goes from gold to deep blue.
-- **Puzzles:**
-  1. *The lamplighter.* The old lamplighter's knees are bad. Take his pole; lamps only catch
-     once it is dusk enough. Each lit lamp reveals a house sign (sun, moon, star, key …) — the
-     order is the code for the clock tower door.
-  2. *The marionette shop.* The clock's golden rooster figure is in the puppeteer's window.
-     He trades it for help: hang three marionettes on the right hooks (match by size/shadow).
-  3. *The gear train.* Inside the clock: place three loose gears on the right pegs to connect
-     the drive to the hands; Lokum plods in a small treadwheel to wind the weight.
-- **Set piece:** at 20:00 the clock strikes — figures parade in the windows, the rooster crows,
-  the astronomical dial glows → lens **Blue Hour**.
-- **Life:** swans, a busker's music box, bakery steam, a cat in the marionette window.
+- **Look:** a cobbled lane of old houses, a stone bridge with gas lamps, swans, a tram, the square
+  with the astronomical clock. Gold sky to deep blue.
+- **Puzzles:** *The lamplighter* — the bridge lamps' clock valves catch only a dusk flame, and the
+  flame remembers: a pole lit before dusk is refused even after the sky is turned. Lamps left
+  burning keep their hour and show the door code. ★ *The Street of Four Hours* — four identical
+  houses, three lamps: dawn for the baker, noon for the seamstress, late evening for the
+  clockmaker, the real evening for the puppeteer. Neighbours who share a street and never an hour
+  are at their windows together once, and the basket passes the golden rooster down to Lale.
+  *The gear train* — gears on pegs, Lokum in the treadwheel.
+- **Set piece:** at 20:00 the clock strikes and the figures parade → lens **Blue Hour**.
 
 ### X — Japonya, "Kar Tapınağı" (The Snow Temple) · arc 20:00–23:30 · hour 22:00 · ~250 m
-- **Look:** a snowy mountain village of steep thatched farmhouses with glowing windows,
-  snow-laden cedars, stone lanterns, a vermilion arched bridge over a steaming stream, a hot
-  spring with snow monkeys, bamboo bent under snow, a temple gate, a bell pavilion with a great
-  bronze bell and a hanging log, the hall with an incense clock. Soft falling snow.
-  (Not a tunnel of gates.)
-- **Puzzles:**
-  1. *The monkeys' trade.* The snow monkeys in the hot spring have taken the incense box. Shake
-     the yuzu tree so fruit drops and floats into the pool → they hand the box over.
-  2. *The stone lanterns.* Five stone lanterns along the temple steps. Light them with a taper
-     from Lokum's candle; each lit lantern melts a patch of snow and reveals a carved mark —
-     together they give the order of the three incense seals.
-  3. *Incense and bell.* Lay the seals in order on the incense clock and light it. As time is
-     turned forward the ember crawls along the track; small chimes drop at each mark. At the
-     last mark, pull back the log and strike the great bell.
-- **Set piece:** the bell's ring rolls down the valley, snow slides from roofs, the moon comes
-  out and every window answers → lens **Evening**.
-- **Life:** monkeys with towels on their heads, a tanuki statue, breath clouds, icicles.
+- **Look:** a snowy village of thatched farmhouses, cedars, stone lanterns, a steaming stream and
+  hot spring with snow monkeys, a bell pavilion, the hall with an incense clock. Falling snow.
+- **Puzzles:** *The monkeys' trade* — yuzu into the pool, the incense box back. ★ *The stone
+  lanterns* — lit with a noon flame, a lantern slumps the snow at its foot and shows a carved mark.
+  ★ *Incense and bell* — the ember counts an hour of sky and the bell strikes itself when it ends;
+  the monk lets her light it only while the hall is open, and by the sky's hour that is too early
+  for the moon in the window. Hold the ember still in Lokum's light, or hold the doors open in a
+  kept dusk.
+- **Set piece:** the bell rolls down the valley, snow slides from roofs, the moon comes out →
+  lens **Evening**.
 
 ### XII — Kuzey, "Kuzey Feneri" (The North Light) · arc 22:30–01:30 · hour 00:00 · ~270 m
-- **Look:** an arctic fjord village — red fishermen's cabins on stilts, cod drying racks, a
-  wooden pier, rowing boats, snowy peaks, a lighthouse on a skerry reached by a causeway.
-  Reindeer, sleeping puffins, a whale's back in the fjord. Aurora overhead grows toward midnight.
-- **Puzzles:**
-  1. *The tide.* The causeway is under water except at low tide. Turn time to low tide and cross.
-  2. *The lamp.* The lighthouse lamp is dark. Lokum cannot climb the tower — crank him up in the
-     bucket lift. Light the lamp from his candle; wipe the lens; set the shutter rhythm from the
-     keeper's chart (long–short–short).
-  3. *The lost boat.* A fishing boat is lost in the fog bank. Aim the beam (rotate the lens) to
-     lead it home, then turn time to midnight.
-- **Set piece:** at midnight the aurora's curtain crosses the lighthouse beam and pours colour
-  into the astrolabe → lens **Midnight**.
-- **Life:** puffins, a cat in a cabin window, steam from a sauna hut, creaking boats.
+- **Look:** a fjord village of red cabins on stilts, drying racks, a pier, a lighthouse on a
+  skerry over a causeway; aurora growing toward midnight.
+- **Puzzles:** *The tide* — turn to low tide and cross. *The lamp* — hoist Lokum up the tower; he
+  lights the great lamp himself; wipe the lens, set the rhythm. ★ *The lost boat* — the beam throws
+  its lamp's hour across the water and the fog answers to it. The keeper on the pier lights her
+  lantern every evening at 20:00 for a boat that never came back; lit from her fire, the beam
+  clears a blue lane and tonight's lost boat turns for home. Not the one she waits for.
+- **Set piece:** the aurora's curtain sinks through the beam → lens **Midnight**.
 
-### F — Saatli, "Gündöndü" (finale) · full day arc unlocked · ~120 m
-- Return through the gate, climb the tower, set the astrolabe into the clock. The player may now
-  turn a whole day freely: the clock runs, bells ring, the town wakes — shutters open, the simit
-  seller pushes his cart, children run, bunting unfurls, cats stretch in the first sun.
-- Credits roll over the postcards collected in the journal.
+### F — Saatli, "Gündöndü" (finale) · 05:17, then the whole day · ~120 m
+- ★ *The five lamps* — grandfather's never-hung festival lamps, each corner waiting for its hour
+  and each lamp asking a different tool (a lens, his pole, a fire from his own lantern, Lokum
+  through a gap): the town holds six hours at once.
+- *Gündöndü* — then, and only then, Lale puts his lantern out. The sky of Saatli turns for the
+  first time; each lamp closes as the sky reaches its hour; at the first sunrise she winds the
+  clock herself and it runs. *"Bu sabah ben kurdum."* Free play over the day, then the credits.
 
 ---
 
 ## 7. Presentation
 
-### UI (minimal, never cluttered)
-- **No persistent HUD.** The screen is the picture.
-- **Title card** on arrival: roman numeral · place name · the hour, in an elegant serif with wide
-  letter-spacing; fades after 5 s. Bilingual (TR/EN) — one language at a time.
-- **Prompts:** small round key/button glyph + pictogram above the thing, only when in range.
-- **Astrolabe arc:** appears while the astrolabe is raised: a thin brass arc with sun/moon.
-- **Picture bubbles** for NPCs; **journal** (J): map with dotted route, grandpa's sketches,
-  collected postcards, the twelve lenses.
-- **Pause menu:** continue, language, quality, sound, quit. All drawn from one draw-list.
-- Fonts: an elegant serif for titles, a friendly humanist sans for UI, a handwriting face for
-  the journal. All must cover Turkish (ğ ş ı İ ö ü ç).
+### UI (an instrument, never cluttered)
+- **No persistent HUD.** The screen is the picture. Thin brass, engraved lines, one serif.
+- **Title card** on arrival: roman numeral · place name · the hour; fades after 5 s. Bilingual
+  (TR/EN), one language at a time.
+- **Prompts:** a small key/button glyph above the thing, only in range. Over Lokum's lantern the
+  kindle prompt shows a match, or a tiny lens in its hour's colour.
+- **The astrolabe:** the brass arc with sun or moon; the faint 24-hour rim with the lens sockets;
+  Lokum's flame mark at his flame's hour; a small brass selector for the sky or a lens.
+- **Kindling:** Lale kneels; a match flares or the lens slides out of the rim and catches; the
+  flame bows to a bead and blooms in its new colour; the glass changes; the pool opens and the
+  things in it answer one by one, nearest first.
+- **Notebook** (J): the map, grandfather's pages and sketches, Lale's lines, the lenses with their
+  hours. **Pause:** continue, language, quality, sound, quit. All drawn from one draw list.
+- Fonts cover Turkish fully (ğ ş ı İ ö ü ç).
 
 ### Audio
-- Each chapter: one instrumental theme with regional colour (never pastiche-heavy, always warm
-  and slow), 2–4 ambience layers that follow the hour (dawn chorus → day bustle → crickets),
-  positional loops (river, fire, fountain), and a small foley set.
-- Signature sounds: the astrolabe's soft ratchet-and-chime while turning; Lokum's tiny bell;
-  the "light caught" glass-harmonica swell; the hometown clock's tick, which is absent in the
-  prologue and returns in the finale.
-- Tuned bell/chime notes (synthesised, exact pitch) for all musical puzzles.
+- Each chapter: one instrumental theme with regional colour, ambience that follows the hour,
+  positional loops (river, fire, fountain), a small foley set.
+- **The sound of an hour-light:** each hour colour has its own voice (dawn chorus, cicadas,
+  swallows and far gulls, the evening city, crickets and far tea glasses, night hush). Walking
+  into a pool walks Lale into another hour's sound; kindling fades the old voice out and the new
+  one in. Each lens has one glass note (Dawn C6, Noon D6, Blue Hour E6, Evening G6, Midnight A6).
+- Signature sounds: the astrolabe's ratchet while turning; the match strike and the candle
+  catching; the "light caught" glass swell; the hometown clock's tick, absent in the prologue,
+  back at the end.
 
 ### Tone words
-Warm, patient, curious, tender, a little funny. Never spooky, never frantic, never sarcastic.
+Quiet, luminous, humane. Melancholy without gloom; consolation without sweetness; dry,
+observational humour. Never spooky, never frantic, never cute.

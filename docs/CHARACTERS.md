@@ -1,5 +1,12 @@
 # SUNTURN — Character & Creature Sheets
 
+> **Superseded in part (2026-11-27).** `docs/design/DIRECTION_V2.md` is binding for story, ages,
+> proportions and look: Lale is thirty-one, people have naturalistic proportions, Lokum is a real
+> animal, there are no picture bubbles and no rigid-part puppets for people. This sheet will be
+> rewritten from it; until then, read the colours and parts below as a starting point only.
+> **Current and binding here:** Lokum's lantern, the kindling clips and the new characters
+> (sections marked *Işığın Saati*), which follow `docs/design/MECHANIC.md`.
+
 All figures are **rigid-part puppets** (TECH_SPEC §6.2): rounded parts that overlap at visible
 ball joints, like fine wooden / felt toys. No skinning. Charm comes from proportion, pose and
 secondary motion. Animation is posed "on twos" with smooth springs on dangly bits.
@@ -36,7 +43,10 @@ Colours are sRGB hex and are targets, not laws — keep the relationships.
 **Sockets:** hand_r (held item / astrolabe), hand_l, back (Lokum riding in the pack: only his
 head and lantern show above the bedroll), head_top.
 
-**Clips she needs** (final names come from the core's clip contract): idle (breathing, small
+**Clips she needs** (final names come from the core's clip contract). *Işığın Saati:* kneel and
+strike a match for Lokum (free hand; a held item stays in the other), kneel and kindle through a
+lens, cup hands and blow out a lantern (kneeling and standing), pinch a taper, reach up to a lamp
+with a taper or pole. Earlier list: idle (breathing, small
 weight shifts, looks around, hums), walk, hurry (jog with the hat held now and then), turn
 (through facing the camera), hop, carry walk (one hand forward holding an item), reach / use,
 hold-interact (crank, untie), push, astrolabe raise / hold / turn / lower, sit, ride (standing in
@@ -60,18 +70,31 @@ rocks once on her heels. She always glances back at Lokum when she has run ahead
 | leg_fl / fr / bl / br | stubby, scaly texture, tiny pale claws. |
 | tail | a tiny cone that wags when pleased. |
 | strap | dark leather belt around the shell with a brass buckle. |
-| lantern | tiny brass cage lantern on top of the shell: four posts, a cap with a ring, glass panes (`emit_lamp`), a candle stub. Real warm light (≈ 12 cd, gentle flicker). Sways on a spring. |
-| flame | soft glow sprite, hidden when the candle is out (prologue start). |
+| lantern | small brass cage lantern strapped on top of the shell: four posts, a cap with a ring, four glass panes in their own `glass` material slot, a candle stub. Real warm light (≈ 12 cd, gentle flicker). Sways on a spring. See *Işığın Saati: the lantern* below. |
+| flame | candle flame, always candle-warm whatever its hour; hidden when the candle is out. Low while he walks, standing when he settles, with a bloom curve when kindled. |
 | bell | pea-sized brass bell on the strap; tinkles on steps. |
 
-**Clips:** sleep (in basket), wake + stretch, idle (slow blink, look around), walk (slow diagonal
+**Clips:** sleep (in basket), wake + stretch, settle-bloom (shell lowers, flame stands up), rise (flame lowers), flame-sneeze (a curl of smoke when blown out), crane, idle (slow blink, look around), walk (slow diagonal
 gait, head bobs forward on each step), hurry (comic fast shuffle), look-at (neck extends),
 hide (everything retracts, shell rocks and settles), peek, sit / settle (shell lowers — used for
 pressure plates and plugging holes), happy wiggle, ride (head poking out of the pack),
 squeeze (flattens and shuffles through a low gap), push (head-butts a latch).
 
-**Personality:** unhurried, dignified, quietly proud of his lantern. Never anxious. When Lale
-solves something he does a tiny wiggle and the bell rings.
+**Personality:** unhurried, dignified, unsentimental. Never anxious. A real tortoise: no wiggles,
+no wags, no knowing looks.
+
+### Işığın Saati: the lantern
+- **Glass = the flame's hour.** The four panes are tinted with the band colour of his flame's hour
+  (a material parameter, not separate meshes): lavender `#B4A8F0` before dawn, rose-pink `#FFA8B8`
+  dawn, white-gold `#FFF2B0` day, honey-amber `#FFB347` sunset, blue `#7EA2FF` blue hour,
+  vermilion `#FF5E3A` evening, aurora green `#8AFFC8` night. Dark when the candle is out.
+- **Two flames.** Walking: a low flame (`kısık alev`), a small 1.2 m pool. Settled: the flame
+  stands up (`açık alev`) and the pool opens to 3 m. The change must be visible at game distance.
+- **Kindling:** the flame bows to a bead (0.25 s), holds, and blooms (1 → 0.3 → 1.25 → 1) as the
+  glass changes colour. On a hint walk the flame dips to a bead the whole way.
+- **Light:** 70 % band colour over candle warm; the flame mesh itself stays warm.
+- **Gameplay flame point:** 0.45 m above his root walking, 0.55 m settled; the lantern socket is
+  for drawing only.
 
 ---
 
@@ -105,3 +128,27 @@ Adults ~1.6–1.7 m, same toy proportions (head ≈ 1/4.5), simple faces, strong
 - Joints overlap generously so no gap ever opens in any pose of the clip set.
 - Every puppet must pass the silhouette test in each key pose, seen from the side.
 - Eyes are never dead: there is always a highlight and a blink.
+
+---
+
+## Işığın Saati: new characters the v1 chapters need (one line each; style per DIRECTION_V2)
+
+- **The neighbour (P):** an older woman at the window above the workshop door; shuttered at
+  05:17, in grandfather's evening at her open window with a tea glass, watering geraniums.
+- **The baker (P/F):** kneading at 05:17; tosses the ginger cat a crust when she comes for supper.
+- **The ginger cat (P):** asleep on the large pot; in an evening light trots to the bakery step.
+- **The pilot (I):** son of grandfather's friend; dozes on his bench in the dark, stands ready in
+  daylight, looks at the windsock, gives a thumbs-up.
+- **The shaduf farmer and his grandson (IV):** lunch in the palm shade at noon; at dawn he works
+  the shaduf.
+- **The Prague neighbours (IX):** one rig, three outfits: the baker (dawn, kneading at his
+  window), the seamstress (noon, at her machine), the clockmaker (late evening, tea); the
+  puppeteer keeps the real evening at the fourth window.
+- **The monk (X):** slides the hall doors shut at 21:00; lays fresh incense after a wrong bell.
+- **The snow cat (X, optional):** asleep on the warm rock by the fourth lantern; Lale's shadow
+  keeps her asleep in a noon light.
+- **The keeper (XII):** lights her window lantern on the pier every evening at 20:00; table set
+  for two; watches a boat come home that is not hers.
+- **The young fisherman (XII):** in the lost boat; rows home down the blue lane.
+- **The hedgehog (F):** comes out in the midnight corner (replaces the owl, an ill omen in
+  Turkish folk belief).

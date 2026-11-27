@@ -1,0 +1,76 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "storybook",
+  "assetId": "cmn_flowerpot_b",
+  "set": "cmn",
+  "category": "prop_small",
+  "tags": [
+    "clay",
+    "pot",
+    "plant",
+    "flower",
+    "yellow",
+    "provisional"
+  ],
+  "default_layer": "play",
+  "sway": "tuft",
+  "file": "cmn_flowerpot_b.glb",
+  "fileBytes": 74656,
+  "glb_sha1": "1c05524d97a8c0138d2c5d39998bf06e4901cbd1",
+  "bounds": {
+    "min": [
+      -0.2678,
+      0,
+      -0.2142
+    ],
+    "max": [
+      0.2787,
+      0.6651,
+      0.2361
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    0.5465,
+    0.6651,
+    0.4503
+  ],
+  "origin": "ground",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 488,
+  "budget": 1200,
+  "materials": [
+    "opaque",
+    "foliage"
+  ],
+  "textures": [
+    {
+      "name": "cmn_flowerpot_b_atlas",
+      "mime": "image/jpeg",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 23679
+    },
+    {
+      "name": "cmn_flowerpot_b_plant",
+      "mime": "image/png",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 25830
+    }
+  ],
+  "sockets": {},
+  "preview": "previews/assets/cmn/cmn_flowerpot_b.jpg",
+  "generator": "pipeline/assets/cmn/pots.py",
+  "source_hash": "2ddb6636d08d9142868c06dcb475d6c2d9d44742",
+  "kit_version": "1.0"
+}

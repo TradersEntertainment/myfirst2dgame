@@ -1,0 +1,64 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "storybook",
+  "assetId": "cmn_pot_b",
+  "set": "cmn",
+  "category": "prop_small",
+  "tags": [
+    "clay",
+    "pot",
+    "container",
+    "provisional"
+  ],
+  "default_layer": "play",
+  "sway": "none",
+  "file": "cmn_pot_b.glb",
+  "fileBytes": 41244,
+  "glb_sha1": "ab341e2a804402075f5ce63f89645e9f2945c058",
+  "bounds": {
+    "min": [
+      -0.2126,
+      0,
+      -0.2114
+    ],
+    "max": [
+      0.2114,
+      0.5095,
+      0.2117
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    0.4239,
+    0.5095,
+    0.4231
+  ],
+  "origin": "ground",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 520,
+  "budget": 1200,
+  "materials": [
+    "opaque"
+  ],
+  "textures": [
+    {
+      "name": "cmn_pot_b_atlas",
+      "mime": "image/jpeg",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 24042
+    }
+  ],
+  "sockets": {},
+  "preview": "previews/assets/cmn/cmn_pot_b.jpg",
+  "generator": "pipeline/assets/cmn/pots.py",
+  "source_hash": "8457bf21933bf2e08855d2ae780bc36a5fd0006a",
+  "kit_version": "1.0"
+}

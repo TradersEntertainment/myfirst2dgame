@@ -733,14 +733,14 @@ def build_foreground_hg(seed=12):
     lower corners, kept below the path line, plus a few soft stones."""
     dark = [('#121c22', '#1a2a2a'), ('#18282a', '#22382e'), ('#22382e', '#2e4a32'), ('#2e4a32', '#3e5a36')]
     objs = []
-    for k, (x, y, r) in enumerate([(-8.6, -6.5, 1.1), (-6.9, -7.6, 0.7), (8.4, -6.8, 1.15), (6.8, -8.0, 0.6)]):
+    for k, (x, y, r) in enumerate([(-4.6, -9.3, 0.8), (-3.7, -10.1, 0.5), (4.7, -9.5, 0.85), (3.8, -10.3, 0.45)]):
         b = A.build_bush(f'fg_bush{k}', seed=seed + k, radius=r, n_cards=170, card=0.5, pal=dark)
         sbk.move(b, loc=(x, y, gh(x, y) - 0.35 * r))
         objs.append(b)
     gm = bpy.data.materials.get('grass.foliage')
     rng = random.Random(seed)
     cards = []
-    for (cx, cy, n, hmax) in ((-7.6, -5.4, 16, 0.7), (7.5, -5.6, 14, 0.7), (-4.8, -7.2, 9, 0.5), (5.2, -7.4, 8, 0.5), (-1.0, -8.6, 6, 0.4)):
+    for (cx, cy, n, hmax) in ((-3.9, -8.4, 14, 0.75), (4.0, -8.6, 12, 0.75), (-5.2, -6.8, 8, 0.5), (5.3, -7.0, 8, 0.5), (-0.8, -9.8, 6, 0.45)):
         for i in range(n):
             x = cx + rng.gauss(0, 0.5); y = cy + rng.gauss(0, 0.3)
             hgt = rng.uniform(0.35, hmax)
@@ -748,7 +748,7 @@ def build_foreground_hg(seed=12):
                                         rot=rng.uniform(0, math.pi), n=2, tilt=rng.uniform(-0.3, 0.3), normal_up=0.3))
     objs.append(sbk.mesh_from_cards('fg_ferns', cards, gm))
     m, _ = A.rock_mat()
-    for k, (x, y, s) in enumerate([(-6.0, -6.0, 0.35), (-5.5, -5.6, 0.2), (6.3, -6.3, 0.3), (2.2, -6.8, 0.18)]):
+    for k, (x, y, s) in enumerate([(-4.2, -6.0, 0.3), (-3.8, -5.7, 0.18), (4.4, -6.3, 0.28), (1.6, -7.8, 0.16)]):
         r = sbk.blob_rock(f'fg_rock{k}', s, loc=(x, y, gh(x, y) + s * 0.2), scale=(1.4, 1.0, 0.7), seed=k + 30, subdiv=2, rough=0.3, mat=m)
         sbk.uv_box(r, A.QC)
         objs.append(r)

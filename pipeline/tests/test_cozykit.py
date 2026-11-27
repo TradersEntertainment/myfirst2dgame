@@ -149,14 +149,14 @@ class ValidatorTests(TmpCase):
 
     def test_cozykit_sets_pass(self):
         n = 0
-        for s in ('cmn',):
+        for s in ('cmn', 'kap'):
             d = os.path.join(MESHES, s)
             for f in sorted(os.listdir(d)):
                 if f.endswith('.glb'):
                     r = validate.check_file(os.path.join(d, f))
                     self.assertTrue(r.ok, (f, r.errors))
                     n += 1
-        self.assertGreaterEqual(n, 4)
+        self.assertEqual(n, 14)
 
 
 class ProfileTests(unittest.TestCase):
@@ -253,7 +253,11 @@ class RegistryTests(unittest.TestCase):
         from cozykit import registry
         specs = registry.load_set('cmn')
         ids = [s.id for s in specs]
-        self.assertEqual(ids, ['cmn_crate_a', 'cmn_flowerpot_a', 'cmn_grass_tuft_a', 'cmn_lantern_post_a'])
+        self.assertEqual(ids, ['cmn_crate_a', 'cmn_flower_tuft_a', 'cmn_flower_tuft_b', 'cmn_flower_tuft_c',
+                               'cmn_flowerpot_a', 'cmn_flowerpot_b', 'cmn_grass_tuft_a', 'cmn_grass_tuft_b',
+                               'cmn_grass_tuft_c', 'cmn_lantern_post_a', 'cmn_pot_a', 'cmn_pot_b', 'cmn_pot_c'])
+        self.assertEqual([s.id for s in registry.load_set('kap')], ['kap_vine_a'])
+        self.assertEqual(registry.list_sets(), ['cmn', 'kap'])          # _retired_storybook is ignored
         for s in specs:
             self.assertTrue(s.id.startswith('cmn_'))
             P = profile.get(s.profile)

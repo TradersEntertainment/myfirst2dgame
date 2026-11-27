@@ -318,7 +318,7 @@ Each property names the check that proves it (`CORE_DELTA.md` §5). None is assu
 - **K6 Rail.** Hour gates are tested on entry. — V11.
 - **K7 Toys never decide.** Lale's shade and dressing never feed a trigger. — V10.
 - **K8 Nothing is used up.** Lenses, matches and taper bundles are endless; a spent taper goes
-  back to its bundle; wrong hours are harmless and usually funny.
+  back to its bundle; wrong hours are harmless and always show something true.
 
 ---
 

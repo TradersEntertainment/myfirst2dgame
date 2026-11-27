@@ -156,8 +156,9 @@ drain_events() -> AudioCmd[], PlatformCmd[] sounds to play, save text to write, 
 `FrameView` (all in scene space S):
 - `chapter_static`: static placements (asset id + transform), sent once per chapter load
   (a `static_revision` counter tells the platform when to rebuild).
-- `dynamic_instances`: stable id, asset id, transform, visibility, emissive scale — props that move.
-- `puppets`: for each puppet, a list of part instances (asset id + transform).
+- `dynamic_instances`: stable id, asset id, transform, visibility, emissive scale, optional glass
+  `tint` — props that move.
+- `puppets`: for each puppet, a list of part instances (asset id + transform, optional `tint`).
 - `lights`: local lights (stable id, kind, position, direction, colour, intensity cd, radius,
   cone angles, shadow flag).
 - `sky`: the complete lighting state — sun/moon direction, colour, illuminance; sky tint;
@@ -169,6 +170,10 @@ drain_events() -> AudioCmd[], PlatformCmd[] sounds to play, save text to write, 
 - `particles`: emitter states (kind, volume box, density, colour, wind response) *and* a
   small CPU particle list for the fallback renderer.
 - `beams`: light-beam segments (start, end, width, colour, intensity) for mirror puzzles etc.
+- `hour_pools` and `motes`: the hour-light of the signature mechanic (each lit flame's pool:
+  centre, reach, hour, band, tint, strength; the dust motes in it). Pool lights and pool voices
+  travel as ordinary `lights` (at most three shadowed) and audio loops. Contract:
+  `docs/design/CORE_DELTA.md` §3.
 - `ui`: a **draw list** in a virtual 1920×1080 canvas: rects, rounded rects, lines, arcs,
   images (by id), text runs (string UTF-8, font id, size, colour, alignment, letter spacing).
   All layout, animation and localisation are done in the core.
@@ -211,6 +216,11 @@ files in `pipeline/schemas/` and a validator CLI. Principles:
   Puzzle evaluators (shadow, beam, sequence, gears, flow, weight) expose their state as variables.
   The format must be small enough to document on two pages and strict enough to validate.
 - Everything the player can softlock on must be detectable by the validator or the soak test.
+- **Hour-light** (`docs/design/MECHANIC.md`, data in `docs/design/CORE_DELTA.md` §1): flames are
+  data (`flame` blocks on props and items) and store an hour; objects opt in with `of_place` and
+  read their *local* hour (`by: "here"`, `clock: "here"`, `local_hour()`/`hour_at()` in
+  conditions); counters can run on forward sky time only (`per: "sky_forward"`). No chapter code:
+  every hour rule is generic and its kindness is checked by the validator (CORE_DELTA §5).
 
 ---
 
@@ -399,6 +409,8 @@ fix pass (reports: `docs/handoff/reports/verify__*.md`, status: `docs/SHELL_PROB
 |---|---|
 | Core logic | unit tests, sanitizers, 4 compiler/standard combinations |
 | Chapters | schema validator; solution-script playthrough in `st_sim`; fuzz soak |
+| Hour-light rules | validator V1–V18 incl. the per-puzzle flame-graph search; `.sol` and `_alt.sol`; save/load determinism (`docs/design/CORE_DELTA.md` §5) |
+| Hour-light readability | the stranger test on hand-placed Blender and Unreal frames before any chapter is data (`docs/design/CORE_DELTA.md` §6) |
 | Look of assets | cozykit preview renders (agents must *look* at them and iterate) |
 | Look of scenes | Blender previz of the chapter JSON through the game camera at several hours |
 | Animation | rendered frame strips of clips; sim frame dumps rendered in Blender |

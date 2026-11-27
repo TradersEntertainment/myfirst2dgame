@@ -4,28 +4,27 @@
 > Kurallar artık bir "profil" dosyasından gelir: eski oyuncak/masal görünümü için `storybook`, yeni yetişkin ve sinematik görünüm için `cinematic` (normal ve ORM dokuları, 2048 px, on kat üçgen bütçesi).
 > Tripo modelleri tek komutla içe alınır: sıkıştırma çözülür, gerçek boyuta ölçeklenir, önü kameraya çevrilir, zemine oturtulur, dokular küçültülür ve denetlenir.
 > Sonuçlara bakmak için: `previews/assets/cmn/_sheet.jpg` (her varlık dışa aktarılan dosyadan yeniden yüklenip çizilmiştir; gece kareleri lambanın gerçekten ışık verdiğini gösterir).
-> `cmn` setindeki dört varlık yalnızca boru hattının çalıştığını kanıtlayan **geçici** örneklerdir; yeni sanat yönüyle üretilecek gerçek içerik değildir.
+> `cmn` ve `kap` setlerindeki varlıklar (saksılar, çimen ve çiçek öbekleri, kasa, fener direği, asma) yalnızca boru hattının çalıştığını kanıtlayan **geçici** örneklerdir; yeni sanat yönüyle (bkz. `docs/design/DIRECTION_V2.md`) üretilecek gerçek içerik değildir.
 
 Owner: the cozykit lead (2026-11-27). Code: `pipeline/cozykit/`. Tests: `pipeline/tests/test_cozykit.py`.
 
 ## 0. What is infrastructure and what is provisional
 
 On 2026-11-27, while the kit was being built, the owner retired the toy / storybook look (style B)
-for a naturalistic, adult, cinematic direction, with assets increasingly coming from outside
-generators (Tripo: ~50k triangles, 2K base colour + ORM + normal maps) and from code only where code
-is best (terrain, foliage cards, scatter, simple architecture). So:
+for a naturalistic, adult, cinematic direction (`docs/design/DIRECTION_V2.md` §4: naturalistic
+proportions, real worn materials, low-chroma world where colour belongs to the light, high-fidelity
+PBR with base colour + normal + ORM at 2K where it shows, budgets about ten times the old ones). Assets
+come mainly from outside generators (Tripo at its HD setting) and from code only where code is best
+(terrain, foliage, scatter, sky, layout). **The `cinematic` profile is the contract for that work**;
+`storybook` stays only for the calibration set and the provisional proofs below. So:
 
 | Part | Status |
 |---|---|
 | contract, profiles, validator + mutation self-test, GLB reader / writer, sidecars, export + normaliser, byte stability, registry, build tool, catalogue tool, studio previews, ingest | **style-agnostic infrastructure** — keep |
 | `geo` (bevelled solids, lathe / tube with UVs, booleans, UV-into-atlas), `foliage` (cards with volume normals, camera-facing winding), `materials` (incl. normal / ORM) | infrastructure; also what code-built cinematic assets (terrain pieces, foliage, simple architecture) will use |
 | `paint` (numpy brush painter, leaf atlases, `Atlas`) | the **cache / atlas / encoder** machinery is infrastructure; the painters (stroke styles, palettes) are storybook-flavoured and **provisional** |
-| `pipeline/assets/cmn/` — `cmn_crate_a`, `cmn_grass_tuft_a`, `cmn_flowerpot_a`, `cmn_lantern_post_a` (profile `storybook`, tag `provisional`) | **pipeline proofs only**: opaque / foliage / opaque_metal + emissive / light socket. Not production art; do not polish |
-| `pipeline/assets/kap/vine.py` | not written by the cozykit lead (appeared during the run); never built or validated here |
-
-Dropped by the re-scope (generators moved out of the repo, never exported): bench, stone walls,
-bushes, sleeping cat, Kapadokya hero / small tree, cottage; also pots b/c, grass tufts b/c, flower
-tufts a/b/c (exported only to /tmp).
+| `pipeline/assets/cmn/` (crate, pots a-c, flowerpots a-b, grass tufts a-c, flower tufts a-c, lantern post) and `pipeline/assets/kap/` (vine) — profile `storybook`, tag `provisional` | **pipeline proofs only**: opaque, foliage, opaque + foliage, opaque_metal + emit_lamp with a light socket. Not production art; do not polish |
+| `pipeline/assets/_retired_storybook/` (bench, stone walls, bushes, sleeping cat, Kapadokya trees, cottage) | retired generators kept as reference code (README has their measured numbers); the build tool ignores folders starting with `_` |
 
 ## 1. Commands (run from `pipeline/` with `/opt/sunturn/venv/bin/python`)
 
@@ -38,11 +37,11 @@ tufts a/b/c (exported only to /tmp).
 | `python -m cozykit.validate --rules` | the rule table V01..V20. |
 | `python -m cozykit.catalog [--out F] [--check]` | assets.json fragment from all cozykit sidecars; default `pipeline/cozykit/catalog/assets.cozykit.json`. |
 | `python -m cozykit.catalog --merge-into <assets.json> [--check] [--dry-run]` | updates a catalogue in place (section 6). |
-| `python tests/test_cozykit.py` | 22 tests, ~15 s, no rendering. |
+| `python tests/test_cozykit.py` | 22 tests, ~15 s, no rendering (the ingest test needs Node + gltf-transform, else it is skipped). |
 
 The game catalogue `Sunturn/Content/Sunturn/Data/assets.json` is owned by the core team. To merge,
 the integrator runs `python -m cozykit.catalog --merge-into ../Sunturn/Content/Sunturn/Data/assets.json --check`
-(tested on copies: 35 foreign entries kept byte for byte, 4 added, second run is a no-op).
+(tested on copies: every foreign entry kept byte for byte, the cozykit entries added, a second run is a no-op).
 
 ## 2. The contract
 
@@ -87,6 +86,12 @@ builder for them yet (look specialist).
 | file size warning / hard cap | 400 KB / 2 MB | 4 MB / 16 MB |
 | budgets (tris) | hero_prop 15k, building 20k, prop_medium 4k, prop_small 1.2k, tree 7k, shrub 3k, tuft 120, far_silhouette 800, landform 20k, creature 4k | ten times storybook (calibration / placeholder unchanged) |
 
+`cinematic` is the contract for the new direction (DIRECTION_V2 §4.8): ingested Tripo props,
+animals, architecture details, and new code-built terrain / foliage / architecture. Its numbers are a
+first guess sized on the Tripo test files and must be confirmed on the real engine (TECH_SPEC 6.1 is
+to be updated after that). Skinned characters (DIRECTION_V2: characters are skinned meshes posed by
+the core) are NOT covered yet: V05 / V06 reject skins and JOINTS / WEIGHTS in both profiles; a
+`character` profile with an allow-skins switch is the next extension.
 A new profile is a new JSON file with the same keys. An asset's sidecar names its profile; the
 validator uses it unless `--profile` overrides. `shrub`, `landform`, `creature`, `calibration`,
 `placeholder` are cozykit additions to TECH_SPEC's category list.

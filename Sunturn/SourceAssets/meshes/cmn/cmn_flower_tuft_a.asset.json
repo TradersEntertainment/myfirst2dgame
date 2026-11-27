@@ -1,0 +1,64 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "storybook",
+  "assetId": "cmn_flower_tuft_a",
+  "set": "cmn",
+  "category": "tuft",
+  "tags": [
+    "flower",
+    "meadow",
+    "white",
+    "provisional"
+  ],
+  "default_layer": "play",
+  "sway": "tuft",
+  "file": "cmn_flower_tuft_a.glb",
+  "fileBytes": 15912,
+  "glb_sha1": "7000fb1a9cbdf8c16b85dd27e41f79a5c684b68a",
+  "bounds": {
+    "min": [
+      -0.1782,
+      -0.03,
+      -0.1308
+    ],
+    "max": [
+      0.1965,
+      0.3211,
+      0.1327
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    0.3746,
+    0.3511,
+    0.2635
+  ],
+  "origin": "ground",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 40,
+  "budget": 120,
+  "materials": [
+    "foliage"
+  ],
+  "textures": [
+    {
+      "name": "cmn_flower_tuft_a_plants",
+      "mime": "image/png",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 12320
+    }
+  ],
+  "sockets": {},
+  "preview": "previews/assets/cmn/cmn_flower_tuft_a.jpg",
+  "generator": "pipeline/assets/cmn/tufts.py",
+  "source_hash": "c26f5a4b225287b2c7d8df5c61d2e6e747b09f00",
+  "kit_version": "1.0"
+}
