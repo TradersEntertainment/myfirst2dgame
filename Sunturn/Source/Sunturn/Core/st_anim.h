@@ -133,6 +133,7 @@ public:
     const Rig* rig() const { return rig_; }
 
 private:
+    using Mask = std::vector<std::uint8_t>;
     struct JointPose {
         Quat rot;
         Vec3 pos;
@@ -156,7 +157,7 @@ private:
     void start_layer(ClipLayerState& layer, const Clip* clip, float fade, float speed,
                      const std::vector<JointPose>& current, std::vector<JointPose>& snapshot);
     void advance_layer(ClipLayerState& layer, float dt, bool collect);
-    void sample(const Clip* clip, float time, std::vector<JointPose>& pose, const std::vector<std::uint8_t>* mask) const;
+    void sample(const Clip* clip, float time, std::vector<JointPose>& pose, const Mask* mask) const;
     void eval_layer(const ClipLayerState& layer, const std::vector<JointPose>& under, std::vector<JointPose>& out,
                     const std::vector<JointPose>& snapshot, const std::vector<std::uint8_t>* mask);
     void collect_events(const Clip* clip, float t0, float t1, bool inclusive_start);

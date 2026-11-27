@@ -119,6 +119,16 @@ polls `git ls-remote` wakes the session when the PC helper pushes.
 **Concurrency.** A workflow here runs at most two agents at a time (4 CPU cores). Do not put a long side lane
 into the same workflow as the critical path.
 
+**The Workflow tool relays the owner's LATEST chat message to every agent as "the user request".** Learned the
+hard way on 2026-11-27: the owner asked a side question in the middle of the work ("could you reach Tripo?"),
+and every workflow launched after that told its agents that this question was the only user voice and that the
+computed task could not extend it - a look-dev agent then answered the question and built nothing, and the
+six "blind testers" behind it tested pictures that did not exist (2.5 minutes, 16 agents, no result). Workflows
+launched BEFORE the message kept working. So: after any narrow owner message, do not launch a workflow for big
+work. Either delegate with the **Agent tool** (its prompt is the whole context; chain the stages yourself on
+the completion notifications), or wait until the owner has written something like "devam et" again. A
+one-agent probe workflow ("quote the messages before this one") shows in five seconds what agents will see.
+
 ## 3. State of the work
 
 ### Finished and verified here

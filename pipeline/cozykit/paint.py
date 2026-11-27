@@ -680,7 +680,8 @@ class Atlas:
     def file(self):
         ext = 'png' if self.masked else 'jpg'
         key = self.spec_key()
-        path = os.path.join(paths.cache_dir('tex'), '%s_%s.%s' % (self.name, key[:16], ext))
+        # the file's basename becomes the glTF image name, so the hash goes into the folder
+        path = os.path.join(paths.cache_dir('tex/' + key[:20]), '%s.%s' % (self.name, ext))
         if not os.path.exists(path) or os.environ.get('COZYKIT_REPAINT'):
             data = self.encode()
             tmp = path + '.tmp%d' % os.getpid()

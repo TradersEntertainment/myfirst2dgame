@@ -360,8 +360,7 @@ void Puppet::reset_springs() { springs_ready_ = false; }
 
 // ---------------------------------------------------------------- sampling
 
-void Puppet::sample(const Clip* clip, float time, std::vector<JointPose>& pose,
-                    const std::vector<std::uint8_t>* mask) const {
+void Puppet::sample(const Clip* clip, float time, std::vector<JointPose>& pose, const Mask* mask) const {
     if (clip == nullptr || clip->frames < 1 || !(clip->fps > 0.0f)) return;
     const float d = clip->duration();
     float tt = time;

@@ -72,19 +72,57 @@ constexpr std::string_view builtin_names[] = {
 
 SkyField field_at(std::size_t i) { return static_cast<SkyField>(static_cast<std::uint8_t>(i)); }
 
-bool is_color_member(SkyField f, SkyField& group_r, std::size_t& channel) {
-    for (const FieldName& n : field_names) {
-        if (!n.color) continue;
-        const std::size_t r = static_cast<std::size_t>(n.field);
-        const std::size_t k = static_cast<std::size_t>(f);
-        if (k >= r && k < r + 3) {
-            group_r = n.field;
-            channel = k - r;
-            return true;
-        }
-    }
-    return false;
-}
+// Default value and sane range of every field, indexed by SkyField (one row per float, colour
+// channels included). Defaults are DATA_FORMATS 3.4; ranges are what fill_sky_view clamps to.
+struct FieldInfo {
+    float def;
+    float lo;
+    float hi;
+};
+
+constexpr float c_hi = 64.0f;  // linear HDR colour channels
+
+constexpr FieldInfo field_info[] = {
+    {10.0f, 0.0f, 200.0f},                                         // SunLux
+    {1.0f, 0.0f, c_hi}, {0.95f, 0.0f, c_hi}, {0.88f, 0.0f, c_hi},  // SunColor
+    {1.0f, 0.0f, 20.0f},                                           // SunDiscScale
+    {0.0f, 0.0f, 20.0f},                                           // MoonLux
+    {0.7f, 0.0f, c_hi}, {0.8f, 0.0f, c_hi}, {1.0f, 0.0f, c_hi},    // MoonColor
+    {0.25f, 0.0f, c_hi}, {0.45f, 0.0f, c_hi}, {0.85f, 0.0f, c_hi}, // ZenithColor
+    {0.75f, 0.0f, c_hi}, {0.8f, 0.0f, c_hi}, {0.9f, 0.0f, c_hi},   // HorizonColor
+    {1.0f, 0.0f, 20.0f},                                           // SkyLight
+    {1.0f, 0.0f, c_hi}, {1.0f, 0.0f, c_hi}, {1.0f, 0.0f, c_hi},    // SkyLightTint
+    {0.02f, 0.0f, 1.0f},                                           // FogDensity
+    {0.2f, 0.0f, 10.0f},                                           // FogFalloff
+    {0.0f, -1000.0f, 1000.0f},                                     // FogBaseHeight
+    {0.0f, 0.0f, 10000.0f},                                        // FogStart
+    {0.7f, 0.0f, c_hi}, {0.75f, 0.0f, c_hi}, {0.85f, 0.0f, c_hi},  // FogColor
+    {0.0f, 0.0f, 1.0f},                                            // FogVolumetric
+    {0.9f, 0.0f, c_hi}, {0.9f, 0.0f, c_hi}, {0.9f, 0.0f, c_hi},    // FogAlbedo
+    {0.3f, 0.0f, 1.0f},                                            // CloudCoverage
+    {0.5f, 0.0f, 1.0f},                                            // CloudDensity
+    {1.0f, 0.0f, c_hi}, {1.0f, 0.0f, c_hi}, {1.0f, 0.0f, c_hi},    // CloudColor
+    {1.0f, -100.0f, 100.0f},                                       // CloudSpeed
+    {0.0f, 0.0f, 1.0f},                                            // Stars
+    {0.0f, 0.0f, 1.0f},                                            // Aurora
+    {0.2f, 0.0f, c_hi}, {1.0f, 0.0f, c_hi}, {0.5f, 0.0f, c_hi},    // AuroraA (green)
+    {0.6f, 0.0f, c_hi}, {0.3f, 0.0f, c_hi}, {1.0f, 0.0f, c_hi},    // AuroraB (violet)
+    {0.5f, -60.0f, 60.0f},                                         // WindBase
+    {0.3f, 0.0f, 1.0f},                                            // WindGust
+    {0.0f, -16.0f, 16.0f},                                         // Exposure
+    {6500.0f, 1000.0f, 40000.0f},                                  // Temperature
+    {0.0f, -1.0f, 1.0f},                                           // Tint
+    {1.0f, 0.0f, 4.0f},                                            // Saturation
+    {1.0f, 0.0f, 4.0f},                                            // Contrast
+    {1.0f, 0.0f, 4.0f}, {1.0f, 0.0f, 4.0f}, {1.0f, 0.0f, 4.0f},    // Gain
+    {0.0f, -1.0f, 1.0f}, {0.0f, -1.0f, 1.0f}, {0.0f, -1.0f, 1.0f}, // ShadowTint
+    {0.0f, -1.0f, 1.0f}, {0.0f, -1.0f, 1.0f}, {0.0f, -1.0f, 1.0f}, // HighlightTint
+    {0.5f, 0.0f, 16.0f},                                           // Bloom
+    {1.0f, -1.0f, 64.0f},                                          // BloomThreshold
+    {0.3f, 0.0f, 1.0f},                                            // Vignette
+    {0.0f, 0.0f, 1.0f},                                            // Grain
+};
+static_assert(sizeof(field_info) / sizeof(field_info[0]) == sky_field_count, "one FieldInfo per SkyField");
 
 // Shared night base used by several presets.
 void night_base(Mood& m) {
@@ -173,93 +211,32 @@ bool sky_field_from_json_name(std::string_view name, SkyField& out, bool& is_col
 }
 
 void sky_field_range(SkyField f, float& lo, float& hi) {
-    lo = 0.0f;
-    hi = 64.0f;
-    SkyField group = SkyField::Count;
-    std::size_t channel = 0;
-    if (is_color_member(f, group, channel)) {
-        if (group == SkyField::ShadowTintR || group == SkyField::HighlightTintR) {
-            lo = -1.0f;
-            hi = 1.0f;
-        } else if (group == SkyField::GainR) {
-            hi = 4.0f;
-        }
+    const std::size_t i = static_cast<std::size_t>(f);
+    if (i >= sky_field_count) {
+        lo = 0.0f;
+        hi = 0.0f;
         return;
     }
-    switch (f) {
-        case SkyField::SunLux: hi = 200.0f; break;
-        case SkyField::MoonLux: hi = 20.0f; break;
-        case SkyField::SunDiscScale: hi = 20.0f; break;
-        case SkyField::SkyLight: hi = 20.0f; break;
-        case SkyField::FogDensity: hi = 1.0f; break;
-        case SkyField::FogFalloff: hi = 10.0f; break;
-        case SkyField::FogBaseHeight: lo = -1000.0f; hi = 1000.0f; break;
-        case SkyField::FogStart: hi = 10000.0f; break;
-        case SkyField::FogVolumetric:
-        case SkyField::CloudCoverage:
-        case SkyField::CloudDensity:
-        case SkyField::Stars:
-        case SkyField::Aurora:
-        case SkyField::WindGust:
-        case SkyField::Vignette:
-        case SkyField::Grain:
-            hi = 1.0f;
-            break;
-        case SkyField::CloudSpeed: lo = -100.0f; hi = 100.0f; break;
-        case SkyField::WindBase: lo = -60.0f; hi = 60.0f; break;
-        case SkyField::Exposure: lo = -16.0f; hi = 16.0f; break;
-        case SkyField::Temperature: lo = 1000.0f; hi = 40000.0f; break;
-        case SkyField::Tint: lo = -1.0f; hi = 1.0f; break;
-        case SkyField::Saturation:
-        case SkyField::Contrast:
-            hi = 4.0f;
-            break;
-        case SkyField::Bloom: hi = 16.0f; break;
-        case SkyField::BloomThreshold: lo = -1.0f; hi = 64.0f; break;
-        default: break;
-    }
+    lo = field_info[i].lo;
+    hi = field_info[i].hi;
+}
+
+float sky_field_default(SkyField f) {
+    const std::size_t i = static_cast<std::size_t>(f);
+    return i < sky_field_count ? field_info[i].def : 0.0f;
+}
+
+float sanitize_sky_field(SkyField f, float v) {
+    const std::size_t i = static_cast<std::size_t>(f);
+    if (i >= sky_field_count) return 0.0f;
+    const FieldInfo& fi = field_info[i];
+    if (!is_finite(v)) return fi.def;
+    return clamp_of(v, fi.lo, fi.hi);
 }
 
 Mood default_mood() {
     Mood m;
-    m.set(SkyField::SunLux, 10.0f);
-    m.set3(SkyField::SunColorR, 1.0f, 0.95f, 0.88f);
-    m.set(SkyField::SunDiscScale, 1.0f);
-    m.set(SkyField::MoonLux, 0.0f);
-    m.set3(SkyField::MoonColorR, 0.7f, 0.8f, 1.0f);
-    m.set3(SkyField::ZenithColorR, 0.25f, 0.45f, 0.85f);
-    m.set3(SkyField::HorizonColorR, 0.75f, 0.8f, 0.9f);
-    m.set(SkyField::SkyLight, 1.0f);
-    m.set3(SkyField::SkyLightTintR, 1.0f, 1.0f, 1.0f);
-    m.set(SkyField::FogDensity, 0.02f);
-    m.set(SkyField::FogFalloff, 0.2f);
-    m.set(SkyField::FogBaseHeight, 0.0f);
-    m.set(SkyField::FogStart, 0.0f);
-    m.set3(SkyField::FogColorR, 0.7f, 0.75f, 0.85f);
-    m.set(SkyField::FogVolumetric, 0.0f);
-    m.set3(SkyField::FogAlbedoR, 0.9f, 0.9f, 0.9f);
-    m.set(SkyField::CloudCoverage, 0.3f);
-    m.set(SkyField::CloudDensity, 0.5f);
-    m.set3(SkyField::CloudColorR, 1.0f, 1.0f, 1.0f);
-    m.set(SkyField::CloudSpeed, 1.0f);
-    m.set(SkyField::Stars, 0.0f);
-    m.set(SkyField::Aurora, 0.0f);
-    m.set3(SkyField::AuroraAR, 0.2f, 1.0f, 0.5f);
-    m.set3(SkyField::AuroraBR, 0.6f, 0.3f, 1.0f);
-    m.set(SkyField::WindBase, 0.5f);
-    m.set(SkyField::WindGust, 0.3f);
-    m.set(SkyField::Exposure, 0.0f);
-    m.set(SkyField::Temperature, 6500.0f);
-    m.set(SkyField::Tint, 0.0f);
-    m.set(SkyField::Saturation, 1.0f);
-    m.set(SkyField::Contrast, 1.0f);
-    m.set3(SkyField::GainR, 1.0f, 1.0f, 1.0f);
-    m.set3(SkyField::ShadowTintR, 0.0f, 0.0f, 0.0f);
-    m.set3(SkyField::HighlightTintR, 0.0f, 0.0f, 0.0f);
-    m.set(SkyField::Bloom, 0.5f);
-    m.set(SkyField::BloomThreshold, 1.0f);
-    m.set(SkyField::Vignette, 0.3f);
-    m.set(SkyField::Grain, 0.0f);
+    for (std::size_t i = 0; i < sky_field_count; ++i) m.v[i] = field_info[i].def;
     return m;
 }
 

@@ -58,9 +58,13 @@ std::string_view sky_field_json_name(SkyField f);
 // out). "<colour>.r|.g|.b" resolves to that single channel (is_color = false). Returns false
 // for unknown names.
 bool sky_field_from_json_name(std::string_view name, SkyField& out, bool& is_color);
-// Sane range of a field. Values outside are clamped by Sky::fill_view (never NaN, never a
+// Sane range of a field. Values outside are clamped by fill_sky_view (never NaN, never a
 // negative light). Colour channels: [0, 64] (linear, HDR allowed); additive tints [-1, 1].
 void sky_field_range(SkyField f, float& lo, float& hi);
+// Default of one field (DATA_FORMATS 3.4 table).
+float sky_field_default(SkyField f);
+// Non-finite -> the field's default, then clamped to its range. Pure, constexpr-table backed.
+float sanitize_sky_field(SkyField f, float v);
 // Neutral defaults (noon-ish, readable) used when a preset omits a field.
 Mood default_mood();
 
