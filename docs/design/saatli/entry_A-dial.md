@@ -673,7 +673,7 @@ His page is voiced when she takes a household's clock off the wall; her line com
 > III bekçi · IV otobüs* — and outside the circle, at the bottom left, a small square with no word.
 
 Other Lale lines (chart notes): VII **Otuz cam aynı anda.** (*Thirty glasses at once.*) · VIII **Adını söyledi. Bir
-kere.** (*He said her name. Once.*) · X **Yetmiş altıda torunları yazmış. Beton kurumadan.** (*The grandchildren
+kere.** (*He said her name. Once.*) · X **Doksan altıda torunları yazmış. Beton kurumadan.** (*The grandchildren
 wrote in '96. Before the concrete set.*) · XI **Saatimi verdim. Nabız sayacak.** (*I gave my watch. She'll count
 pulses.*) · XII **Fotoğrafı yerinde.** (*His photo is back.*) · I **"Anne" dedi.** (*She said "Mum".*) · II **Bir
 yaprak.** (*One leaf.*) · III **Davul yarıda kaldı.** (*The drum stopped halfway.*) · IV **Tabelayı indirdi.** (*She
@@ -726,3 +726,188 @@ morning. For one night.*)
 **What the ending costs:** his evening (the lantern and the woman at the window in it), the not-knowing, the leaving
 as a habit. **What it gives:** a running town that keeps its own seams, a door she can open, the second glass drunk.
 No twist; nobody explains.
+
+---
+
+## 6. The first three hours
+
+Everything up to the first reunion happens in **P's set** (S1, S2, the workshop, the tower) plus two interiors
+(the bakery, the tea house): one space played on two laps. That is the argument for the slice.
+
+### 6.1 0:00–0:15 · The prologue (P, unchanged except where marked)
+| Space | What happens | What it teaches |
+|---|---|---|
+| S1 bus stop → house | the bus's diesel going down; she jumps the low wall (ACTION 1.3, ten seconds); Lokum; the matchbox | run, jump, kindle at Lokum |
+| S1 lane, fountain | life without progress; the black cat; the sundial lines on the mosque wall | looking |
+| S2 workshop door | P2 ★ the second glass (unchanged) | carry an hour; the younger gives |
+| Workshop | the hood finished (3 s, hands); the cards; **new: the twelve tagged clocks**, each stopped at a different minute — those minutes are their owners' evening hours, for the looker | the debts exist |
+| Tower, clock room | P4: the astrolabe — **new: its face is the tower's face**, the same tile surround reduced to brass; the twelve empty sockets beside the numerals; the camera's title pull-back passes through the frosted face at 5:17 | the instrument is the tower |
+| S3 *Son Tur* (90 s) | ACTION 8.1 as signed: the bell, the copy at his lantern, his six lamps, the first plant, the vault (action peak), his rest-stone socket | sweep, copy, plant, vault, socket |
+| S3 gate | the 05:30 opens its door and leaves without her (new) | — |
+
+### 6.2 0:15–0:40 · The first afternoon, and the catch (7 Oct, 15:10)
+- **Workshop cot, 15:10.** She wakes (a 4 s clip: braid twisted into the collar). The trays on the bench: four
+  covered dishes, each with a face at a window across the square afterwards — Rahmi lifts a floured hand; Selahattin
+  touches his chest at the tea-house door and does not cross; Nebahat's shutter; Hüsnü raising his hat with Saniye
+  on his arm. *Teaches: these are people; each has a door.*
+- **The astrolabe on the step.** LT: she stops, the survey frame eases to the square. The hand is a sun just past III.
+  Turning back (LB): the sun climbs backward; the square fills — market stalls under the plane tree at 11:00,
+  schoolchildren at 07:45 — and at 07:09 the hand meets a small brass pointer at the tower's own hand with a dull
+  ratchet; on the ridge the sun stands at its rim and goes no lower. She tries twice; it is the same. *Teaches the
+  catch without a word; the tower above says 5:17.*
+- **Taking a clock off the wall.** Back inside, she lifts "Rahmi — çalar bozuk" from its nail: his page is read
+  (§5.2). The clock goes in her bag. *Teaches: a household is opened by its clock.* The other eleven stay on the wall.
+
+### 6.3 0:40–1:05 · The first dusk (the cover image)
+- **S2, sky turned forward to 18:40.** Shutters close, sodium lamps come on, the tea-house awning rolls out. Lokum's
+  candle went out on the way (data): her plastic lighter fails twice; she kneels and cups a match (**the cover frame**,
+  LALE.md). Honey glass.
+- **The dusk change** (3 s: bag onto the hook under the eaves, glove, pole joined, braid out) — the evening body.
+- **The first karaltı, at 18:45, sound first:** a dog whining at the bakery's side; a broad shape with its palms on the
+  oven wall. Approaching with her honey pole: at 3.5 m it leans, its edge brightens, it lunges (A11.5, with Rahmi's
+  longer reach); she skips back; if she lingers its night closes on her fire and the hood shuts (*tink*). *Teaches:
+  evening fire is the risk; this one wants warmth.*
+- **The other half of V.** She raises the astrolabe at Lokum and presses **W (öbür yarı)**: the moon-hand runs from V's
+  evening forward through the night to V's morning, 05:00 — the karaltı is gone the instant the sky crosses 04:00 —
+  and stops before the catch. Kneel: Lokum lavender, 05:00. W again: back to 17:50 (one backward run). Dip the pole:
+  05:00. *Teaches: the same number, the other half; the right hour is the number on the door (the lamp crown says V).*
+- **The lift.** On its loop it presses the oven wall for 3 s: the window. Bounce on the bakery bollard, X over its head:
+  the night comes off like a cloth from a birdcage, and for 0.6 s Rahmi's face in colour, turned to his upstairs
+  window. Unveiled 4 s. Lokum is settled on the bakery disc with 05:00: she walks the figure into his lavender pool —
+  **calmed**. It stands at the light's edge looking up at the window. *Teaches lift and calm.* (No progress is open in
+  the space during this: A11.11.)
+
+### 6.4 1:05–1:50 · V by morning: "İlk Somun" (seher, 05:00) ★ puzzle of the household
+- The sky to 05:00 (öbür yarı). The calmed karaltı vanishes (morning sky) — and is back, still calmed, when evening
+  returns (R19). Rahmi kneads; at 04:50 he steps out on the side step and looks at the stars; goes back in.
+- **What is missing:** the first tray comes out; he racks it and turns his back. Lokum looks at the rack.
+- **His upstairs window** is dark (he is downstairs). Book (N): his sketch of the bakery at five in the afternoon,
+  washed honey, the upstairs window open. *An evening thing, upstairs.*
+- **Try:** a taper lit at his lantern (P's skill) carried to the window: too low (0.8 m reach, the window is at 3.4 m).
+  **Try:** Lokum with 18:47 at the bakery disc: his 3 m pool reaches the step and the cat, not the window (4.1 m).
+- **Solution:** the bakery's outside stair to the roof terrace has an oil lamp of his on a bracket beside the upstairs
+  window (his stair lamp; the door lamp with the V crown hangs at the side step below). She climbs with the taper (free body; the pole folded: the taper is the morning's tool) and lights the lamp
+  from it: *fwump*. In its 2.5 m honey pool the upstairs window takes Rahmi's five o'clock: shutter open, divan, a strip
+  of pills and **a glucometer on the sill**. She looks at it 2 s (an authored look-at; the number reads 312 for whoever
+  stands close). Rahmi goes on kneading below, in the same frame. *Teaches: an evening hour by morning shows a
+  household's other half in its things; the lamp is the sun of its pool (BLIND lesson 1); evening-in-dark reads (the
+  readable case).*
+- The lamp stays lit, with 18:47: her trace in the town.
+
+### 6.5 1:50–2:35 · VII by day and by night (begun, not finished)
+- **07:30, the tea house:** Selahattin opens; knocks twice at the hatch; Gülten's hands take the glass. The back
+  kitchen and the front are **two rooms**: a lamp in the front changes nothing behind the hatch (R4). The puzzle
+  ("İki Oda") asks her to set both rooms to 19:30 at once by day — a taper through the front, Lokum sent through the
+  kitchen's cat-gap in the alley — and the two rooms show their evening together: thirty men's glasses in the front,
+  and Gülten alone at the back sink with the radio, looking at the hatch. *Teaches: light stops at walls; a marriage is
+  two rooms.* The clock "Selahattin — kapağı kapanmıyor" can now come off the wall.
+- **19:30, the alley:** the karaltı with the tray walks round the back. A first sight of a karaltı that changes space;
+  she can follow it through the alley portal. Its reunion is the second of the game, after V.
+
+### 6.6 2:35–3:00 · The first reunion (V, seher)
+- **The puzzle of the seam is an order.** Lokum is the only hearth, and he can carry one hour at a time.
+  (1) The step lamp needs 04:00: W to V's morning side, turn back to 04:00 (the catch a hand-width ahead), kneel:
+  Lokum lavender; dip the pole; sweep the step lamp: 04:00. (2) Only then Lokum takes the evening: a taper at his
+  grandfather's lantern, X at Lokum (P2's move, now known; the taper is younger, so it gives). (3) Back to dusk; Lokum
+  settled on the bakery disc, honey; the calmed karaltı follows her into his pool: an evening island.
+  Done the other way round, kneeling for 04:00 overwrites his evening — harmless, true, redone (K8). Second answer:
+  the **upstairs lamp she lit by morning** still keeps 18:47, so the evening can be copied from it instead of the
+  lantern. Both teach that flames are the town's only memory.
+- **The turn.** Sky to seher, 04:45. The step lamp's 04:00 pool (non-quiet) and Lokum's 18:47 pool overlap on the step;
+  the motes meet. At 04:50 Rahmi steps out to look at the sky, on the morning side; his karaltı stands on the seam, in
+  its island. Lale raises the astrolabe and stands. **The shiver** (§3, V): the hush, the bread singing, the torn loaf,
+  the man sitting down. Rumble: his authored swell (below L 0.75). Then she gives him his alarm clock; he looks at it
+  and puts it in his apron.
+- **That dusk** (sky forward to 18:40, then on the calendar the next day): Rahmi lights his own door lamp with a match.
+  She takes its fire on the pole, climbs (the workshop, the stair gate Lokum opened in P, the stairs), and lights the
+  lamp behind the **V** on the frosted face: the numeral shows reversed from inside, then the camera's only authored
+  move, out through the glass, shows it from the square. From now on it is visible from every lane. The astrolabe's
+  socket at V glows. Lale's line: *"Şeker 312. Kimseye söylememiş."*
+
+### 6.7 Where the first shiver falls; the vertical slice
+The first shiver is still P's second glass (≈ minute 6). The first **household** shiver is Rahmi's bread at ≈ 2:50.
+**The vertical slice = P + Son Tur + household V complete**, in P's set plus the bakery: it proves (1) one space on two
+laps, (2) the catch and öbür yarı, (3) an evening hour by morning revealing a household's other half, (4) lift and calm,
+(5) a seam at seher with a karaltı kept in an island, (6) persistence across turns, (7) the face lit from behind and
+seen from below. Its cost is one interior, one karaltı silhouette, one rigged townsman beyond P, and the numeral lamps.
+
+---
+
+## 7. Cost and risk, honestly
+
+### 7.1 Counts [P, my estimates]
+| Item | Count | Note |
+|---|---|---|
+| Exterior spaces | 6 lanes + roof line + cemetery (≈ 395 m, ≈ 24 frames) | each dressed for 5 faces of the day by light and routine, built once |
+| Interiors | workshop, tower stair, clock room (exist in P) + muvakkithane, bakery, tea house front and back, tobacco shed, fountain garden + 9 shallow cut-aways | cut-aways from the interior kit, 6–10 unique props each |
+| Unique set pieces / hero facades / kits | 10 / 13 / 6 | §2.5 |
+| Unique props | ≈ 13 × 8 + 60 town-wide ≈ 165 | the twelve tagged clocks are the most important dozen |
+| People with rigs | Lale, Lokum; 12 main (Rahmi, Nebahat, Selahattin, Hüsnü, Neriman, Hüseyin, Müzeyyen, Yusuf, Fatma, İsmail, Haydar, Sevim); 4 supporting (Saniye, Gülten, the imam, the bus driver); 1 townsfolk rig in 3 outfits; cats 3, dogs 2 | one human rig family; per DIRECTOR_NOTES §8 all posed by the core |
+| Karaltı | one shared rig, 13 silhouettes (incl. Lale's) | ACTION 9.4 |
+| Clips | Lale ≈ 16 (ACTION) + 14 story; Lokum ≈ 18; each main person ≈ 7 (routine, other spot, evening state, sleepwalk variant, reunion, after-habit, idle) ≈ 85; karaltı ≈ 10 shared + 13 signatures | key poses + core in-betweens |
+| Notebook | his voice ≈ 75 lines (12 pages × 5, Kule Saati 6, Akşamlar 5, the north 6); Lale ≈ 16 lines | one recording session each |
+| Murmurs | ≈ 150 short unsubtitled lines, native Aegean actors | |
+| Music | ≈ 8–10 min (theme over the title, the finale, credits); reunions are authored sound, never score | no stings (DIRECTION 2b) |
+| Ambience beds | 6 lanes × 5 faces, layered from ≈ 12 recordings | |
+
+### 7.2 What a very small team with a model generator builds, in order
+1. **Paper (2 weeks):** the town on one sheet; **the score** — every household's beats at each face (≈ 60 cells)
+   plus 13 reunion one-pagers. Locked before any art (Sexy Brutale's lesson [S]).
+2. **Core (portable, native tests):** R12, R16 (two laps, catch, öbür yarı), R17, R18, R19, karaltı windows; a
+   **dial validator** (≤ 2 karaltılar per space at any sky hour; no open morning condition shares a space with a
+   karaltı window, A11.11; every reunion has a witness under `--solve`).
+3. **White ring in the light maquette:** the whole loop in grey with 13 thresholds and placeholder figures; play the
+   score end to end. Nothing is dressed until the ring is fun white.
+4. **The slice** (§6.7) dressed to the KF1 standard.
+5. Household by household in calendar order, one lane fully dressed before the next; the generator makes props and
+   facades, code makes terrain, sky, scatter and the ring's layout; kits first, heroes where the eye stops.
+6. Finale last, when every other numeral can be lit.
+Honest scale: I cannot know the team; at 4–6 people this is a 2-year game, and the slice is ≈ 3 months after the core.
+If anything must go: drop the light households' karaltı chases (II, IV keep their seam and detail only), then the
+cemetery as play (keep it as backdrop), never the dial.
+
+### 7.3 The three biggest risks, and the cheapest test of each
+1. **The dial does not read** (players never learn that the face is the map and the number is the hour). *Test:* the
+   white ring, five strangers, 30 min without help, then "draw this town". Pass: 4/5 draw a ring with roughly placed
+   numbers, and 3/5 fetch a karaltı's right hour unaided. *Fallback:* the right hour reverts to band (A11 as signed);
+   the face stays the map.
+2. **Thirteen distinct reunions are too much design and the score breaks.** *Test:* write all thirteen as headless
+   `st_sim --solve` scripts in the white ring before any art; any household that costs over three designer-days to
+   make solvable and unlike the others is cut to *light*.
+3. **The catch and the backward run feel like friction.** *Test:* the 12-hour face, the catch and öbür yarı in the
+   existing light maquette; five first-timers go from 21:00 to IX's morning three times. Pass: ≤ 10 s by the third
+   try and they can say why it went backward ("it won't go through the dawn"). *Fallback:* the wedge is crossed by a
+   black-out skip, and the first sunrise is protected only by never staging dawn.
+Smaller risks, named: Clock Town comparisons (§8); dementia (VIII) and a lost infant (XI) need a sensitivity reader;
+Ramadan details (the drummer's custom of drumming at lit doors [?], sahur times of 2004, whether the morning ezan on
+14 Nov falls before 05:17 — Diyanet's 2004 imsakiye settles it) need a native check; the ring-round-a-knoll town is
+plausible but not modelled on a real one [?].
+
+---
+
+## 8. Originality: the nearest neighbours
+
+- **Majora's Mask (Nintendo, 2000), Clock Town.** The nearest, and close at the top level: a town round a central
+  clock tower in four districts, people on schedules learned by watching, a notebook of people, a couple reunited at
+  dawn, a calendar that ends in a festival. We stand apart: our clock is **stopped**, not counting down; nothing
+  resets; the households sit on the **numerals of the face** by their hours and the face is the map (Clock Town's
+  districts are compass names); the player turns a sky, never time; the reunion is a **seam built from two carried
+  flames**; the halves are one person's two souls; the forty days cannot be failed and end in a feast the house does
+  not keep. Never: a countdown display, compass-named quarters, a festival as the goal, masks, a schedule-bar UI.
+- **Ahmet Hamdi Tanpınar, *Saatleri Ayarlama Enstitüsü* (1961).** The Turkish neighbour every Turkish player will name:
+  setting clocks as the story of a society. His is satire of bureaucratic modernity; ours is a private craft and a
+  grief, quiet, never satirical. No institute, no fines for wrong clocks, no names or lines from it.
+- **Pathologic** (one town, a fixed count of days, people to save): no death, no attrition, no dread.
+- **The Sexy Brutale, Mutazione, Night in the Woods, Pentiment** (one place, routines, a community): ours carries hours
+  between two states of the same street; the evening is played with the body.
+- **Persona 4, Kingdom Hearts, Severance, Alan Wake** (split selves; light against darkness): no mind-worlds, no "I am
+  you", no struggle after the lift; the key is the hour on the door, not brightness; the reunion takes nothing from
+  either half (Severance's warning).
+- **Hollow Knight's Dirtmouth, Stardew's town** (a hub that fills): ours fills as lit numerals on a face seen from
+  every lane, never as shops.
+- **Braid** (time, a ring of different time): no rewind; the hour belongs to a flame and a door.
+- **Momo** (stays clear as MECHANIC §9 says); **Peter Pan** (no shadow is ever sewn); **Groundhog Day** (no loop).
+
+**What none of them has:** a twelve-hour face used as the truth of a person — one number, two hours, two souls — so
+that the instrument, the tower and the town are one dial, and the one person who left is the door the dial has no
+number for.

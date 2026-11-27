@@ -273,7 +273,15 @@ ST_TEST(ui_astrolabe_selector_hops_between_sky_and_sockets) {
 
 ST_TEST(ui_glyphs_follow_the_last_device) {
     ST_EXPECT_STR(ui_glyph_spec(UiAction::Interact, InputDevice::Keyboard).a, "E");
-    ST_EXPECT_STR(ui_glyph_spec(UiAction::Interact, InputDevice::Gamepad).a, "X");
+    // ACTION 2.2: A confirms, X strikes (the fire acts), B is the hands, LB caps, N is the book
+    ST_EXPECT_STR(ui_glyph_spec(UiAction::Interact, InputDevice::Gamepad).a, "A");
+    ST_EXPECT_STR(ui_glyph_spec(UiAction::Strike, InputDevice::Gamepad).a, "X");
+    ST_EXPECT_STR(ui_glyph_spec(UiAction::Strike, InputDevice::Keyboard).a, "J");
+    ST_EXPECT_STR(ui_glyph_spec(UiAction::Hands, InputDevice::Gamepad).a, "B");
+    ST_EXPECT_STR(ui_glyph_spec(UiAction::Hands, InputDevice::Keyboard).a, "E");
+    ST_EXPECT_STR(ui_glyph_spec(UiAction::Cap, InputDevice::Gamepad).a, "LB");
+    ST_EXPECT_STR(ui_glyph_spec(UiAction::Cap, InputDevice::Keyboard).a, "K");
+    ST_EXPECT_STR(ui_glyph_spec(UiAction::Journal, InputDevice::Keyboard).a, "N");
     ST_EXPECT_STR(ui_glyph_spec(UiAction::Companion, InputDevice::Keyboard).a, "Q");
     ST_EXPECT_STR(ui_glyph_spec(UiAction::Companion, InputDevice::Gamepad).a, "Y");
     ST_EXPECT(ui_glyph_spec(UiAction::Astrolabe, InputDevice::Gamepad).shape == GlyphShape::Trigger);

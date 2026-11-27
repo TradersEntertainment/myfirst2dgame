@@ -464,18 +464,21 @@ private:
             const st::GameProbe p0 = g_.probe();
             const bool pinch = v == "put_out" && target == p0.held_item;
             if (!pinch) {
-                if (!walk_to(target, c.timeout, [this, &target]() {
+                // put out with the cap needs her within 1.2 m of the flame (R10, ACTION 2.2)
+                const bool near = v == "put_out";
+                if (!walk_to(target, c.timeout, [this, &target, near]() {
                         const st::GameProbe q = g_.probe();
-                        return q.fire_focus == target && q.lale_speed < 0.1f;
+                        return q.fire_focus == target && q.lale_speed < 0.1f && (!near || q.fire_focus_dist <= 1.1f);
                     })) {
                     return false;
                 }
             }
             if (v == "meet") return press_bits(st::button_bit(st::Button::Strike), 3);
+            // put out: the cap held 0.6 s (the strike never puts out, MECHANIC R10 [action])
             const int n = static_cast<int>(0.75f / opt_.dt);
             for (int i = 0; i < n; ++i) {
                 st::InputState in;
-                in.down = st::button_bit(st::Button::Strike);
+                in.down = st::button_bit(st::Button::Cap);
                 if (i == 0) in.pressed = in.down;
                 if (!frame(in)) return false;
             }

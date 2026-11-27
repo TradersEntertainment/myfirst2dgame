@@ -111,7 +111,7 @@ def board(out, meta):
         gap = 8
         tw = sum(i.width for i in ims) + gap * (len(ims) - 1)
         avail_w = W - M - x - 64 - (day_w + 48 if day_w else 0)
-        avail_h = hA - 70
+        avail_h = hA - 92
         s = min(avail_h / ims[0].height, avail_w / tw, 1.0)
         xx = x + 64
         top = yA + hA - int(round(ims[0].height * s))
@@ -167,7 +167,7 @@ def board(out, meta):
         x += hB + 40
     faces = meta.get('faces', [])
     if faces:
-        fw = int(hB / 1.2)
+        fw = 320
         for i, f in enumerate(faces):
             C.place(_open(parts, f['file']), (x + i * (fw + 8), yB, fw, hB), align='left', valign='top')
         C.caption(x, yB + hB + 10, 'Yüz — ön, üç çeyrek, profil', 'doku olduğu gibi: keskinleştirme, rötuş yok')
@@ -175,12 +175,24 @@ def board(out, meta):
     dets = meta.get('details', [])
     if dets:
         rest = W - M - x
-        dw = int((rest - 10) / 2)
-        dh = int((hB - 10) / 2)
-        dd = min(dw, dh)
-        for i, dt in enumerate(dets):
-            C.place(_open(parts, dt['file']), (x + (i % 2) * (dd + 10), yB + (i // 2) * (dd + 10), dd, dd), align='left', valign='top')
-        C.caption(x, yB + hB + 10, 'Ayrıntılar', 'eller · yaka ve atkı · etek ve çizmeler · ense')
+        dd = min(int((rest - 20) / 3), int((hB - 10) / 2))
+        lw = meta.get('leg_weights')
+        cells = [(0, 0), (1, 0), (2, 0), (0, 1)] if lw else [(0, 0), (1, 0), (0, 1), (1, 1)]
+        for (cx, cy), dt in zip(cells, dets):
+            C.place(_open(parts, dt['file']), (x + cx * (dd + 10), yB + cy * (dd + 10), dd, dd), align='left', valign='top')
+        if lw:
+            ims = [_open(parts, v['file']) for v in lw['views']]
+            strip = Image.new('RGB', (sum(i.width for i in ims) + 6 * (len(ims) - 1), max(i.height for i in ims)), BG)
+            sx = 0
+            for i in ims:
+                strip.paste(i, (sx, 0))
+                sx += i.width + 6
+            wx, wy = x + dd + 10, yB + dd + 10
+            C.place(strip, (wx, wy, 2 * dd + 10, dd - 26), align='left', valign='top')
+            st = lw.get('stats', {})
+            C.text((wx, wy + dd - 22), 'bacak ağırlığı (siyah 0 · kırmızı 0,5 · sarı 1): kalça altının %%%s’i ≥ 0,9' % (
+                tr_num((st.get('share_over_0.9') or 0) * 100, 0)), 16, 'serif', INK2)
+        C.caption(x, yB + hB + 10, 'Ayrıntılar', 'eller · yaka ve atkı · etek ve çizmeler · ense%s' % (' · eteğin bacak ağırlığı' if lw else ''))
     C.rule(M, yB + hB + 80, W - M, yB + hB + 80)
 
     # ------------------------------------------------------------------ row C (footer): silhouettes, poses, palette
@@ -207,6 +219,10 @@ def board(out, meta):
     lf = _f('serif', 17)
     cells = [max(im.width, int(C.d.textlength(lab, font=lf)) + 6) for lab, im in items]
     pw = sum(cells) + 18 * (len(items) - 1) + 36
+    tallest = max(im.height for _, im in items) if items else 100
+    full_h = sil_h
+    sil_h = min(sil_h, tallest + 64)
+    sy = sy + (full_h - sil_h)
     panel = Image.new('RGB', (pw, sil_h), SIL_GREY)
     pd = ImageDraw.Draw(panel)
     xx = 18
@@ -217,14 +233,17 @@ def board(out, meta):
         xx += cw + 18
     C.im.paste(panel, (x, sy))
     x += pw
+    sil_top = sy
     if st is not None:
         # the same silhouette on the 05:17 night value (ART_DIRECTION 5.2 shadow #20283A): the karaltı problem
         nv = Image.new('RGB', (st.width + 40, sil_h), common.hex_to_rgb8('#20283A'))
+        sy = sil_top
         nv.paste((0, 0, 0), (20, base - st.height), st.split()[-1])
         ImageDraw.Draw(nv).text((nv.width / 2, base + 6), 'gece', font=lf, fill=(150, 156, 170), anchor='ma')
         C.im.paste(nv, (x, sy))
         x += nv.width
     x += 48
+    sy, sil_h = yC + 64, full_h
     poses = meta.get('poses', [])
     pal_w = 600
     if poses:

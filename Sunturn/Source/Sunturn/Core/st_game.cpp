@@ -143,7 +143,7 @@ void GameImpl::build_ui_input(float dt, const InputState& input, UiInput& in) {
     in.chapter_place = in.title_place;
     // the world prompt over the focused thing (hands first, then Up, then Q)
     const Focus* f = nullptr;
-    UiAction act = UiAction::Interact;
+    UiAction act = UiAction::Hands;  // ACTION 2.2: pad B, keyboard E
     if (w.hands_focus().kind != FocusKind::None) f = &w.hands_focus();
     else if (w.up_focus().kind != FocusKind::None) {
         f = &w.up_focus();
@@ -781,6 +781,7 @@ GameProbe Game::probe() const {
     if (p.focus.empty() && w.up_focus().kind == FocusKind::Portal) p.focus = c.portals[static_cast<std::size_t>(w.up_focus().index)].id;
     if (p.focus.empty() && w.companion_focus().kind == FocusKind::Spot) p.focus = c.spots[static_cast<std::size_t>(w.companion_focus().index)].id;
     const Focus& ff = w.fire_focus();
+    p.fire_focus_dist = ff.kind == FocusKind::None ? -1.0f : ff.dist;
     if (ff.kind == FocusKind::Kindle) p.fire_focus = "lokum";
     else if (ff.kind == FocusKind::Meet || ff.kind == FocusKind::PutOut) {
         const FlameRef& fr = c.flames[static_cast<std::size_t>(ff.index)];

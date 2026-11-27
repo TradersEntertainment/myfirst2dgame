@@ -275,6 +275,7 @@ bool World::init(const Chapter& c, const Catalog& catalog, Log& log, const World
     fire_tracking_ = false;
     cap_tracking_ = false;
     cap_held_ = 0.0f;
+    hand_grounded_ = true;
     hands_tracking_ = false;
     statics_sent_ = false;
 
@@ -2012,6 +2013,7 @@ void World::step_interactions(float dt, const InputState& in) {
         }
     }
     if (fire_tracking_ && fire_focus_.kind != FocusKind::None) fire_focus_.hold_progress = clamp01(player.interact_held / interact_hold_s);
+    if (cap_tracking_ && fire_focus_.kind != FocusKind::None) fire_focus_.hold_progress = clamp01(cap_held_ / interact_hold_s);
 }
 
 // ---------------------------------------------------------------- 11 presentation

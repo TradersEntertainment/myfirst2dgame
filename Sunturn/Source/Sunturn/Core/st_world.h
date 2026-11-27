@@ -269,7 +269,6 @@ public:
     std::string_view rim_selection() const;      // "sky" or the selected lens id
     const HourParams& params() const { return *params_; }
     std::uint64_t seed() const { return seed_; }
-    std::uint32_t next_serial();                  // R2.2 kindle serials (see st_world_hour.cpp)
     float flicker_time() const { return flicker_t_; }
     // Interaction focus (UI prompts)
     const Focus& hands_focus() const { return hands_focus_; }
@@ -418,6 +417,7 @@ private:
     Focus up_focus_;
     Focus companion_focus_;
     bool fire_tracking_ = false;              // keyboard E went down for a fire act and is being timed
+    bool hand_grounded_ = true;               // R3.1: last step's grounded() for the hand pool
     bool cap_tracking_ = false;               // the cap went down and is being timed (tap / hold 0.6 s)
     float cap_held_ = 0.0f;
     bool hands_tracking_ = false;             // a press-mode interactable with do_hold waits for release

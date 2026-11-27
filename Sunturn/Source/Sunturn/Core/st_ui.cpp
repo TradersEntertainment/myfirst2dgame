@@ -368,18 +368,21 @@ void draw_lens_bead(UiCtx& c, float cx, float cy, float r, Color glass, bool own
 
 GlyphSpec ui_glyph_spec(UiAction action, InputDevice device) {
     const bool pad = device == InputDevice::Gamepad;
-    // Provisional where the action layer is still being designed (ACTION.md): Jump, Strike.
+    // ACTION.md 2.2: X strikes and does the fire acts, B is the hands, A jumps and confirms in
+    // menus, LB caps (held: put out); keyboard J strikes, E is the hands, K caps, N opens the book.
     switch (action) {
         case UiAction::Move: return pad ? GlyphSpec{GlyphShape::Stick, "", "h"} : GlyphSpec{GlyphShape::KeyPair, "A", "D"};
         case UiAction::Jump: return pad ? GlyphSpec{GlyphShape::FaceButton, "A", ""} : GlyphSpec{GlyphShape::SpaceBar, "", ""};
-        case UiAction::Strike: return pad ? GlyphSpec{GlyphShape::FaceButton, "X", ""} : GlyphSpec{GlyphShape::MouseLeft, "", ""};
-        case UiAction::Interact: return pad ? GlyphSpec{GlyphShape::FaceButton, "X", ""} : GlyphSpec{GlyphShape::Key, "E", ""};
+        case UiAction::Strike: return pad ? GlyphSpec{GlyphShape::FaceButton, "X", ""} : GlyphSpec{GlyphShape::Key, "J", ""};
+        case UiAction::Interact: return pad ? GlyphSpec{GlyphShape::FaceButton, "A", ""} : GlyphSpec{GlyphShape::Key, "E", ""};
+        case UiAction::Hands: return pad ? GlyphSpec{GlyphShape::FaceButton, "B", ""} : GlyphSpec{GlyphShape::Key, "E", ""};
+        case UiAction::Cap: return pad ? GlyphSpec{GlyphShape::Shoulder, "LB", ""} : GlyphSpec{GlyphShape::Key, "K", ""};
         case UiAction::Companion: return pad ? GlyphSpec{GlyphShape::FaceButton, "Y", ""} : GlyphSpec{GlyphShape::Key, "Q", ""};
         case UiAction::Astrolabe: return pad ? GlyphSpec{GlyphShape::Trigger, "LT", ""} : GlyphSpec{GlyphShape::WideKey, "Tab", ""};
         case UiAction::TurnSky: return pad ? GlyphSpec{GlyphShape::ShoulderPair, "LB", "RB"} : GlyphSpec{GlyphShape::KeyPair, "A", "D"};
         case UiAction::ChooseLight: return pad ? GlyphSpec{GlyphShape::DpadVertical, "", ""} : GlyphSpec{GlyphShape::KeyColumn, "W", "S"};
         case UiAction::Hurry: return pad ? GlyphSpec{GlyphShape::Trigger, "RT", ""} : GlyphSpec{GlyphShape::WideKey, "Shift", ""};
-        case UiAction::Journal: return pad ? GlyphSpec{GlyphShape::View, "", ""} : GlyphSpec{GlyphShape::Key, "J", ""};
+        case UiAction::Journal: return pad ? GlyphSpec{GlyphShape::View, "", ""} : GlyphSpec{GlyphShape::Key, "N", ""};
         case UiAction::Pause: return pad ? GlyphSpec{GlyphShape::Menu, "", ""} : GlyphSpec{GlyphShape::WideKey, "Esc", ""};
         case UiAction::Back: return pad ? GlyphSpec{GlyphShape::FaceButton, "B", ""} : GlyphSpec{GlyphShape::WideKey, "Esc", ""};
         case UiAction::Up: return pad ? GlyphSpec{GlyphShape::Stick, "", "v"} : GlyphSpec{GlyphShape::Key, "W", ""};
@@ -701,7 +704,8 @@ void draw_chain_hook(UiCtx&, const UiChainHook&, float, float, float) {
 
 void draw_kindle_prompt(UiCtx& c, const UiKindlePrompt& k, float alpha) {
     if (!(alpha > 0.0f) || k.kind == UiPromptKind::None || !on_canvas(k.anchor.x, k.anchor.y)) return;
-    const GlyphSpec g = ui_glyph_spec(UiAction::Interact, c.device);
+    // R10 [action]: the fire acts are the strike (X / J); putting out is the cap held (LB / K)
+    const GlyphSpec g = ui_glyph_spec(k.kind == UiPromptKind::PutOut ? UiAction::Cap : UiAction::Strike, c.device);
     const bool has_icon = k.kind != UiPromptKind::Other;
     const float icon_w = has_icon ? 22.0f : 0.0f;
     const float gw = ui_glyph_width(g, prompt_glyph);

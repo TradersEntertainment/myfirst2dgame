@@ -53,6 +53,7 @@ struct GameProbe {
     bool astrolabe_raised = false;
     bool kneeling = false;
     std::string fire_focus;         // "lokum", a flame prop id, or ""
+    float fire_focus_dist = -1.0f;  // metres from Lale to the fire focus (-1 none; R10's 1.2 m cap reach)
     std::uint64_t step_index = 0;
     std::int32_t hold_left = 0;
     std::string checkpoint;         // last checkpoint id of this chapter ("" none)

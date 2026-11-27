@@ -784,8 +784,9 @@ def _noise_mat(name, base_hex, dark_hex, scale, rough=0.9, bump=0.3, voronoi=Fal
         vo.inputs['Scale'].default_value = scale
         nt.links.new(geo.outputs['Position'], vo.inputs['Vector'])
         src = vo.outputs['Distance']
-        mr = nt.nodes.new('ShaderNodeMapRange')
-        mr.inputs['From Min'].default_value, mr.inputs['From Max'].default_value = 0.0, 0.12
+        mr = nt.nodes.new('ShaderNodeMapRange')         # rounded stones: a dome from the joint inwards
+        mr.inputs['From Min'].default_value, mr.inputs['From Max'].default_value = 0.0, 0.35
+        mr.interpolation_type = 'SMOOTHSTEP'
         nt.links.new(src, mr.inputs['Value'])
         fac = mr.outputs[0]
     else:
@@ -829,23 +830,24 @@ def _noise_mat(name, base_hex, dark_hex, scale, rough=0.9, bump=0.3, voronoi=Fal
     return m
 
 
-def build_street(wall_y=None):
+def build_street(wall_y=None, gutter=True):
     """A strip of dark cobbled street, a stone gutter and a lime-washed wall behind (LOOK_FRAME's
     materials: andesite cobble #5E5B55, lime wash #D6D0C3 with a damp plinth), a door recess for scale."""
     WALL_Y = globals()['WALL_Y'] if wall_y is None else wall_y
     bpy.ops.mesh.primitive_plane_add(size=1, location=(0, (WALL_Y - 30) / 2, 0))
     g = bpy.context.active_object
     g.scale = (40, 30 + WALL_Y, 1)
-    g.data.materials.append(_noise_mat('cobble', '#5E5B55', '#34322F', 6.5, rough=0.8, bump=0.6, voronoi=True))
+    g.data.materials.append(_noise_mat('cobble', '#5E5B55', '#2C2A27', 7.0, rough=0.78, bump=0.9, voronoi=True))
     bpy.ops.mesh.primitive_cube_add(size=1, location=(0, WALL_Y + 0.3, 2.6))
     w = bpy.context.active_object
     w.scale = (40, 0.6, 5.2)
     w.data.materials.append(_noise_mat('limewash', '#D6D0C3', '#C2BAAC', 4.0, rough=0.95, bump=0.05, band=(0.42, '#9C968A')))
     # gutter: a shallow darker strip along the street
-    bpy.ops.mesh.primitive_cube_add(size=1, location=(0, -1.0, 0.002))
-    gu = bpy.context.active_object
-    gu.scale = (40, 0.22, 0.004)
-    gu.data.materials.append(mat_flat('gutter', common.hex_to_linear('#4A4743'), rough=0.6))
+    if gutter:
+        bpy.ops.mesh.primitive_cube_add(size=1, location=(0, -1.0, 0.002))
+        gu = bpy.context.active_object
+        gu.scale = (40, 0.22, 0.004)
+        gu.data.materials.append(mat_flat('gutter', common.hex_to_linear('#4A4743'), rough=0.6))
     # a door recess at x 2.6 (0.9 x 2.05, LOOK_FRAME's workshop door), a stone threshold
     bpy.ops.mesh.primitive_cube_add(size=1, location=(2.6, WALL_Y + 0.02, 1.025))
     d = bpy.context.active_object

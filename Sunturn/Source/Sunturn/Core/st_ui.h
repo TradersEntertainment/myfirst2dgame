@@ -57,10 +57,13 @@ Color ui_from_linear(Color linear);
 enum class MenuScreen : std::uint8_t { None, Pause, Journal, Language };
 
 // ---- Inputs and their glyphs ----
-// What a prompt asks for. The glyph set comes from the last used device. The action layer
-// (docs/design/ACTION.md, not written yet) may change bindings: the table is ui_glyph_spec().
+// What a prompt asks for. The glyph set comes from the last used device. The bindings are
+// ACTION.md 2.2 (signed 2026-11-27): the table is ui_glyph_spec(). Interact is the menu confirm
+// (pad A, keyboard E); Strike the fire acts (pad X, keyboard J); Hands the hand interactions
+// (pad B, keyboard E); Cap the put-out hold (pad LB, keyboard K).
 enum class UiAction : std::uint8_t {
-    Move, Jump, Strike, Interact, Companion, Astrolabe, TurnSky, ChooseLight, Hurry, Journal, Pause, Back, Up, Down, Count
+    Move, Jump, Strike, Interact, Companion, Astrolabe, TurnSky, ChooseLight, Hurry, Journal, Pause, Back, Up, Down,
+    Hands, Cap, Count
 };
 enum class GlyphShape : std::uint8_t {
     Key,          // a letter in a ring (E, Q, W ...)

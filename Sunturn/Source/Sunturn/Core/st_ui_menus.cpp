@@ -268,7 +268,7 @@ void Ui::handle_pause(const UiInput& in, UiOutput& result) {
             confirm_ = false;
             return;
         }
-        if (was_pressed(ip, Button::Interact) || clicked >= 0) {
+        if (menu_confirm(ip) || clicked >= 0) {
             if (clicked >= 0) confirm_cursor_ = clicked;
             if (confirm_cursor_ == 0) {
                 result.quit = true;
@@ -311,7 +311,7 @@ void Ui::handle_pause(const UiInput& in, UiOutput& result) {
             return;
         }
     }
-    if (was_pressed(ip, Button::Interact) || clicked >= 0) {
+    if (menu_confirm(ip) || clicked >= 0) {
         switch (static_cast<PauseItem>(cursor_)) {
             case PauseItem::Continue:
                 screen_ = MenuScreen::None;
@@ -376,7 +376,7 @@ void Ui::handle_language(const UiInput& in, UiOutput& result) {
             if (ip.pointer_click) clicked = i;
         }
     }
-    if (was_pressed(ip, Button::Interact) || clicked >= 0) {
+    if (menu_confirm(ip) || clicked >= 0) {
         if (clicked >= 0) cursor_ = clicked;
         result.settings.language = cursor_ == 1 ? "en" : "tr";
         result.settings_changed = result.settings.language != in.settings.language;
@@ -398,7 +398,7 @@ void Ui::build(const UiInput& in, UiList& out, UiOutput& result, const ImageInte
     last_pointer_x_ = in.input.pointer_x;
     last_pointer_y_ = in.input.pointer_y;
     if (screen_ == MenuScreen::None && in.notebook.visible && in.notebook.can_close &&
-        (was_pressed(in.input, Button::Interact) || in.input.pointer_click)) {
+        (menu_confirm(in.input) || was_pressed(in.input, Button::Hands) || in.input.pointer_click)) {
         result.notebook_closed = true;
     }
 

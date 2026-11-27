@@ -27,32 +27,35 @@ enum class FontId : std::uint8_t { Title, Ui, Hand, HandLale, Count };
 // letter spacing (px between glyphs). Empty function -> the core's deterministic approximation.
 using TextMeasure = std::function<float(FontId font, float size_px, std::string_view utf8, float letter_spacing_px)>;
 
-// Logical buttons. The shell maps keys/gamepad (GAME_BIBLE 4) to these; F1/F2/F5/F9 stay in
-// the shell except DebugOverlay which the core also draws.
+// Logical buttons. The shell maps keys/gamepad to these by the table of ACTION.md 2.2 (binding
+// since 2026-11-27; docs/CORE_STATUS.md "Input" has the full mapping); F1/F2/F5/F9 stay in the
+// shell except DebugOverlay which the core also draws.
 enum class Button : std::uint8_t {
     Left,         // A / Left arrow / stick left (also menu left)
     Right,        // D / Right arrow / stick right
     Up,           // W / Up / stick up (stairs, doors, menu up)
     Down,         // S / Down / stick down
     Hurry,        // Shift / RT
-    Hop,          // Space / A(pad)
-    Interact,     // E / X(pad); also menu confirm
+    Hop,          // legacy alias of Jump (the rail body treats both alike); the shell sends Jump
+    Interact,     // keyboard E only: hands first, else the standing fire act (R10); also menu confirm (pad A)
     Companion,    // Q / Y(pad)
     Astrolabe,    // Tab hold / LT hold
     TurnBack,     // LB (astrolabe turn backward while raised)
     TurnForward,  // RB
-    Journal,      // J / View
+    Journal,      // N / View(pad): the notebook / journal
     Pause,        // Esc / Start; also menu back
-    Back,         // Backspace / B(pad): menu back, close journal
+    Back,         // Backspace / B(pad) in menus: menu back, close journal (pad B also sends Hands)
     DebugOverlay, // F1 toggles the overlay drawn by the core
     // ACTION.md 2.2 (M3, additive): polled now, read by the action layer (M3b) later. The core
-    // already reads Strike for the fire acts at Lokum and at lamps (kindle, meet, put out with a
-    // 0.6 s hold) and Hands for the hand interactions; Interact (keyboard E) still does both,
+    // already reads Strike for the fire acts at Lokum and at lamps (kindle, meet; on press) and
+    // Hands for the hand interactions; Interact (keyboard E) still does both,
     // hands first. Jump is the action layer's jump (pad A / Space); the rail body treats it like
-    // Hop. Cap (pad LB tap / F) is unused until M3b. Strike held = Strike in InputState::down.
+    // Hop. Cap (pad LB / K / F / right mouse): a tap pinches the hand flame, held 0.6 s within
+    // 1.2 m of a lit lamp or Lokum it puts that flame out (the strike never puts out). Strike
+    // acts on press. Strike held = Strike in InputState::down (read by M3b).
     Jump,         // A(pad) / Space
     Strike,       // X(pad) / J / left mouse button: fire and contact
-    Cap,          // LB(pad) tap while the astrolabe is lowered / F
+    Cap,          // LB(pad) while the astrolabe is lowered / K / F / right mouse button
     Hands,        // B(pad) / E: pick up, open, push, put back (keyboard E = Interact does this too)
     Count
 };
@@ -80,6 +83,8 @@ struct InputState {
 
 inline bool is_down(const InputState& in, Button b) { return (in.down & button_bit(b)) != 0; }
 inline bool was_pressed(const InputState& in, Button b) { return (in.pressed & button_bit(b)) != 0; }
+// Menu confirm: keyboard E / Enter (Interact) or pad A (Jump; ACTION 2.2 gives pad A no Interact).
+inline bool menu_confirm(const InputState& in) { return was_pressed(in, Button::Interact) || was_pressed(in, Button::Jump); }
 
 // User settings. Persisted inside the save text by the core; the platform only applies them.
 struct Settings {

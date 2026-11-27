@@ -281,6 +281,55 @@ ST_TEST(world_K3_every_player_flame_can_be_put_out_R10_tap_and_hold) {
     ST_EXPECT(m3::eval(g, "lokum.flame") == 1.0f);
 }
 
+// MECHANIC R10 / K3 as marked [action, 2026-11-27] (ACTION 2.2): the strike acts on press and
+// never puts out; the cap held 0.6 s within 1.2 m puts out a lamp or Lokum; the cap tapped with
+// no lit flame in focus pinches the taper.
+ST_TEST(world_R10_action_marks_strike_never_puts_out_cap_does) {
+    st::Game g;
+    ST_EXPECT(m3::make_game(g));
+    ST_EXPECT(g.load_chapter("sandbox_hour"));
+    std::string err;
+    ST_EXPECT(m3::play(g, "wait_until arrived timeout 5\nkindle sky\ngoto taper_tin\npress interact\nmeet lokum\nmeet foil_lamp\n", &err));
+    ST_EXPECT(m3::eval(g, "foil_lamp.lit") == 1.0f);
+    // the strike held for 1.5 s at a lit lamp: still lit
+    ST_EXPECT(m3::play(g, "hold strike for 1.5\n", &err));
+    ST_EXPECT(m3::eval(g, "foil_lamp.lit") == 1.0f);
+    ST_EXPECT(m3::eval(g, "taper.lit") == 1.0f);
+    // the cap tapped with a lit lamp in focus pinches nothing
+    ST_EXPECT(m3::play(g, "hold cap for 0.2\nwait 0.2\n", &err));
+    ST_EXPECT(m3::eval(g, "taper.lit") == 1.0f);
+    ST_EXPECT(m3::eval(g, "foil_lamp.lit") == 1.0f);
+    // the cap held 0.6 s at the lamp puts it out
+    ST_EXPECT(m3::play(g, "put_out foil_lamp\n", &err));
+    ST_EXPECT(m3::eval(g, "foil_lamp.lit") == 0.0f);
+    // far from every flame, a cap tap pinches the taper
+    ST_EXPECT(m3::play(g, "goto paw_1\npress companion\ngoto n_e\nhold cap for 0.2\nwait 0.2\n", &err));
+    ST_EXPECT(m3::eval(g, "taper.lit") == 0.0f);
+    ST_EXPECT(err.empty());
+}
+
+// MECHANIC R3.1 as marked [action, 2026-11-27]: a hand flame counts only while Lale is grounded.
+ST_TEST(world_R3_1_action_mark_hand_pool_only_while_grounded) {
+    st::Game g;
+    ST_EXPECT(m3::make_game(g));
+    ST_EXPECT(g.load_chapter("sandbox_hour"));
+    std::string err;
+    ST_EXPECT(m3::play(g, "wait_until arrived timeout 5\nkindle sky\ngoto taper_tin\npress interact\nmeet lokum\nwait 0.5\n", &err));
+    ST_EXPECT(m3::eval(g, "taper.lit") == 1.0f);
+    const std::int32_t pools_ground = g.probe().pools;
+    st::InputState jump;
+    jump.pressed = jump.down = st::button_bit(st::Button::Jump);
+    m3::frames(g, 1, jump);
+    bool dropped = false;
+    for (int i = 0; i < 30; ++i) {
+        m3::frames(g, 1);
+        if (g.probe().pools < pools_ground) dropped = true;
+    }
+    ST_EXPECT(dropped);
+    m3::frames(g, 60);
+    ST_EXPECT(g.probe().pools == pools_ground);
+}
+
 ST_TEST(world_R1_6_fixed_flame_never_takes_and_snuff_if) {
     st::Game g;
     ST_EXPECT(m3::make_game(g));

@@ -20,13 +20,13 @@ import time
 from . import common
 
 Q_FINAL = {
-    'turn_px': 800, 'turn_spp': 16,
-    'face_px': (560, 672), 'face_spp': 16, 'portrait_px': (800, 800), 'portrait_spp': 32,
+    'turn_px': 800, 'turn_spp': 12,
+    'face_px': (560, 672), 'face_spp': 16, 'portrait_px': (800, 800), 'portrait_spp': 24,
     'detail_px': (480, 480), 'detail_spp': 16,
     'world_px': (1920, 1080), 'world_spp': {'night': 8, 'morning': 4, 'noon': 4},
     'crop_px': (720, 720), 'crop_spp': {'night': 16, 'morning': 8, 'noon': 8},
-    'pose_px': 520, 'pose_spp': 12,
-    'key_px': (1920, 1080), 'key_spp': 28,
+    'pose_px': 520, 'pose_spp': 8,
+    'key_px': (1920, 1080), 'key_spp': 20,
 }
 Q_DRAFT = {
     'turn_px': 420, 'turn_spp': 12,

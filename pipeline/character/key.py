@@ -19,7 +19,7 @@ KEY_POSE = 'p8_diz_cokme'
 
 def render_key(F, pose, path, res=(1920, 1080), samples=160, log=None, side='left', fstop=1.6,
                lens=90.0, candle_w=6.0, match_w=2.5, moon=2.0, sky=1.2, exposure=1.1, yaw=-54.0, wall_back=3.0,
-               flame_at=(0.64, 0.70), frame=1.9, rim_w=20.0):
+               flame_at=(0.64, 0.70), frame=1.9, rim_w=30.0):
     log = log if log is not None else []
     r = posemod.apply(F, pose, log)
     made = posemod.build_props(F, pose, r, log, lit=True)
@@ -33,7 +33,7 @@ def render_key(F, pose, path, res=(1920, 1080), samples=160, log=None, side='lef
         if o.type == 'LIGHT' and o.name.startswith('candle'):
             o.data.energy = candle_w
     # set: cobbles, the foot of a lime-washed wall 1.6 m behind her
-    stage.build_street(wall_y=stage.WALL_Y + wall_back)
+    stage.build_street(wall_y=stage.WALL_Y + wall_back, gutter=False)
     stage.world_gradient('#182033', '#2A2F44', strength=sky)
     stage.sun_light('moon_rim', (-0.55, 0.85, 0.55) if side == 'right' else (0.55, 0.85, 0.55),
                     common.hex_to_linear('#B7C3D9'), moon, angle_deg=2.0)

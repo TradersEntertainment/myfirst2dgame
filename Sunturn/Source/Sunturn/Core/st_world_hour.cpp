@@ -23,14 +23,6 @@ constexpr float strength_fade_s = 0.6f;
 constexpr float cap_put_out_m = 1.2f;  // R10 [action]: the cap held puts out within this of the flame
 }  // namespace
 
-std::uint32_t World::next_serial() {
-    // serial = step_index * 16 + order within the step (+1 so that every kindling is younger
-    // than the flames lit at load, which carry serial 0). Truncated to 32 bits only in this
-    // return value's type for the API; flames store the 64-bit value.
-    ++serial_sub_;
-    return static_cast<std::uint32_t>((step_index * 16u + serial_sub_) & 0xffffffffu);
-}
-
 std::int32_t World::flame_of(EntityRef e) const { return find_flame(*chapter, e); }
 
 bool World::flame_point_of(EntityRef e, Vec3& out) const {
@@ -73,7 +65,9 @@ std::uint32_t World::flame_pool(std::int32_t f) const {
     switch (fr.owner) {
         case FlameOwner::Lokum: return lokum.mode == CompanionMode::Absent ? 0u : 1u;
         case FlameOwner::Prop: return 100u + static_cast<std::uint32_t>(fr.index);
-        case FlameOwner::Item: return player.held_item == fr.index ? 2u : 0u;
+        // R3.1 [action, 2026-11-27]: a hand flame counts only while Lale is grounded (in the air
+        // it streams back to a bead, so what is seen is still what counts)
+        case FlameOwner::Item: return (player.held_item == fr.index && body_->grounded()) ? 2u : 0u;
     }
     return 0;
 }
@@ -182,7 +176,10 @@ void World::kindle_flame(std::int32_t f, float hour, bool bloom) {
     FlameState& s = flames[static_cast<std::size_t>(f)];
     s.lit = true;
     s.hour = hour_of(hour);
-    s.serial = (step_index * 16u) + (++serial_sub_);  // the same numbering as next_serial(), kept 64-bit
+    // R1.4 / R2.2: the kindled (or taking) flame becomes the youngest in play on this step.
+    // serial = step_index * 16 + order within the step (+1, so every kindling is younger than
+    // the flames lit at load, which carry serial 0).
+    s.serial = (step_index * 16u) + (++serial_sub_);
     if (bloom) s.bloom_t = 0.0f;
     hours_dirty = true;
     const FlameRef& fr = c.flames[static_cast<std::size_t>(f)];
@@ -464,6 +461,11 @@ void World::step_hour_field(float dt) {
             s.bloom_t += dt;
             if (s.bloom_t > 2.0f) s.bloom_t = -1.0f;
         }
+    }
+    const bool grounded_now = body_->grounded();
+    if (grounded_now != hand_grounded_) {
+        hand_grounded_ = grounded_now;  // R3.1 [action]: the hand pool switches on the step she lands / leaves
+        if (held_flame() >= 0) hours_dirty = true;
     }
     if (hours_dirty || step_index % 4u == 0u) {
         hours.clear_sources();
