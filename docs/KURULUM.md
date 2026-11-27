@@ -44,6 +44,10 @@ temelin üstüne kurulacak.
 Toplam: yaklaşık **1–1,5 saat senin zamanın**, artı birkaç saat bekleme. İki akşama bölmek
 çok iyi bir fikir: ilk akşam kurulumları başlat, ikinci akşam derle ve dene.
 
+**Zaman kazandıran ipucu:** 2. bölümde Unreal inmeye başlayınca beklemene gerek yok; o inerken
+3. bölüme (Visual Studio) ve 4. bölüme (projeyi indirmek) geçebilirsin. Ama **5. bölüme
+(derleme) ancak 2. ve 3. bölümün ikisi de bittikten sonra** geç.
+
 ---
 
 ## 1. Gerekenler
@@ -62,6 +66,11 @@ Toplam: yaklaşık **1–1,5 saat senin zamanın**, artı birkaç saat bekleme. 
 - **RAM (bellek):** Epic 32 GB öneriyor. 16 GB ile de çalışır, sadece daha yavaş olur.
   Bakmak için: **Ayarlar → Sistem → Hakkında**.
 - **Epic Games hesabı** (ücretsiz): <https://www.epicgames.com> üzerinden açabilirsin.
+- **Yönetici izni:** Kurulumlar sırasında Windows birkaç kez "**Bu uygulamanın cihazınızda
+  değişiklik yapmasına izin vermek istiyor musunuz?**" diye soracak. Bunlar beklenen
+  sorular: **Evet** de. (Bilgisayarda yönetici olmayan bir hesapla oturum açtıysan bu
+  sorularda yönetici şifresi istenir.)
+- **İnternet:** Toplam 40–60 GB'tan fazla indirme olacak. Kotalı bir bağlantıdaysan dikkat.
 - **GitHub hesabı** ve proje deposuna erişim: depo `TradersEntertainment/myfirst2dgame`.
   Tarayıcında <https://github.com/TradersEntertainment/myfirst2dgame> adresini açınca
   dosyaları görebiliyorsan erişimin var.
@@ -85,17 +94,20 @@ Türkçe harfler bazen sorun çıkarıyor.
    sekmesine geç.
 3. **ENGINE VERSIONS** (motor sürümleri) yazısının yanındaki **+** düğmesine tıkla. Yeni bir
    motor kutusu belirir.
-4. Kutudaki sürüm numarasına tıklayıp **5.8** ile başlayan en yeni sürümü seç (bugün 5.8.4).
-   **"5.9 Preview" seçme** — o bir deneme sürümü, bizim proje 5.8 için.
-5. **Install** (kur) düğmesine bas.
-6. Kurulum yeri sorulursa varsayılanı bırak: `C:\Program Files\Epic Games\UE_5.8`.
-   C diskin yetmiyorsa başka bir diske kurabilirsin; `D:\Epic Games\UE_5.8` gibi bir yer de
-   olur. (Derleme dosyamız bu iki biçimi tüm disklerde kendisi arar.)
-7. **Options** (seçenekler) düğmesine bas. "Unreal Engine Installation Options" adında ya da
-   ona benzer bir pencere açılır. Disk kazanmak için:
+4. Kutudaki sürüm numarasının yanındaki küçük oka tıklayıp **5.8** ile başlayan en yeni sürümü
+   seç (bugün 5.8.4). **"5.9 Preview" seçme** — o bir deneme sürümü, bizim proje 5.8 için.
+5. Kutudaki **Install** (kur) düğmesine bas. Küçük bir pencere açılır; 6. ve 7. adımlar bu
+   pencerede.
+6. **Kurulum yeri** (install location): varsayılanı bırak, genelde
+   `C:\Program Files\Epic Games\UE_5.8` yazar. C diskin yetmiyorsa **Browse** (gözat) ile
+   başka bir disk seçebilirsin, örneğin `D:\Epic Games\UE_5.8`. Seçtiğin yeri bir kâğıda yaz;
+   `Derle.bat` motoru normalde kendisi bulur, ama bulamazsa bu yolu soracağız.
+7. Aynı penceredeki **Options** (seçenekler) düğmesine bas. "Unreal Engine Installation
+   Options" adında ya da ona benzer bir pencere açılır. Disk kazanmak için:
    - **Core Components** (çekirdek parçalar): **işaretli kalsın** (zaten değiştirilemez).
    - **Editor symbols for debugging** (hata ayıklama sembolleri): **işareti kaldır**.
-     Bu tek başına kurulumu neredeyse iki katına çıkarıyor ve bize gerekmiyor.
+     Kullanıcıların söylediğine göre bu tek başına kurulumu neredeyse iki katına çıkarıyor;
+     bize gerekmiyor.
    - **Engine Source** (motorun kaynak kodu): işareti kaldır.
    - **Target Platforms** (hedef platformlar: Android, iOS, Linux …): hepsinin işaretini
      kaldır. Windows her zaman dahildir.
@@ -103,8 +115,9 @@ Türkçe harfler bazen sorun çıkarıyor.
      kaldır, bize gerekmiyor.
    Bu adlar senin ekranında biraz farklı olabilir; mantık aynı: "symbols", "source" ve
    başka platformlar kapalı, gerisi olduğu gibi.
-8. **Apply** ya da **Install** ile onayla. İndirme başlar. Onlarca GB indirir; bilgisayarı
-   açık bırak.
+8. **Apply** (uygula) ile seçenek penceresini kapat, sonra **Install** ile kurulumu başlat.
+   Windows izin isterse **Evet** de. İndirme başlar; kutuda bir ilerleme çubuğu görürsün.
+   Onlarca GB indirir; bilgisayarı açık bırak ve uyku moduna geçmesin.
 
 **Tamam işareti:** **Library** sekmesinde 5.8 kutusunda **Launch** (başlat) düğmesi
 görünüyorsa kurulum bitmiştir. **Launch'a basmana gerek yok**; projeyi daha sonra kendi
@@ -113,7 +126,8 @@ dosyasından açacağız.
 **Takılırsan:** Bazı kişilerde (Kasım 2026) **Library** boş görünüyor ve **+** düğmesi hiçbir şey
 yapmıyor. Epic bunu henüz düzeltmedi. Denenmiş bir çözüm yok, ama bildirilen bir yol:
 Launcher'ın mağazasından herhangi bir ücretsiz oyunu kurmaya başla (sonra silebilirsin);
-Launcher böylece eksik klasörlerini oluşturuyor. Olmazsa bana yaz.
+Launcher böylece eksik klasörlerini oluşturuyor. Bu yol kullanıcılardan duyuldu, Epic'ten
+değil; olmazsa ekran görüntüsüyle bana yaz.
 
 ---
 
@@ -125,7 +139,8 @@ tamamlayacağız. (Visual Studio'yu açıp kullanman gerekmeyecek; sadece parça
 
 ### 3.1 Sürümü kontrol et ve güncelle
 1. **Başlat** menüsüne `installer` yaz ve **Visual Studio Installer**'ı (Visual Studio
-   yükleyicisi) aç.
+   yükleyicisi) aç. Önce "yükleyicinin güncellenmesi gerekiyor" gibi bir soru çıkarsa
+   **Update** / **Tamam** de; birkaç dakika sürer, sonra kendisi açılır.
 2. **Visual Studio 2022** kartını bul. Kartta sürüm numarası yazar (ör. `17.14.…`).
    Unreal 5.8 için **17.14 veya daha yenisi** gerekiyor.
 3. Kartta **Update** (güncelle) düğmesi varsa bas ve bitmesini bekle.
@@ -160,8 +175,9 @@ tamamlayacağız. (Visual Studio'yu açıp kullanman gerekmeyecek; sadece parça
    Adlar birebir aynı olmayabilir; "MSVC v143" ve "10.0.22621" kısımlarını aramak yeterli.
 5. Sağ alttaki **Modify** düğmesine bas ve bitmesini bekle (20–60 dakika).
 
-**Tamam işareti:** Installer'da Visual Studio 2022 kartında **Update** düğmesi kalmamış ve
-**Launch** (başlat) görünüyor. Bilgisayarı bir kez yeniden başlatmak iyi olur.
+**Tamam işareti:** Installer'da Visual Studio 2022 kartında **Update** düğmesi kalmamış,
+sürüm `17.14` ile başlıyor ve **Launch** (başlat) görünüyor. Installer yeniden başlatma
+isterse yeniden başlat; istemese de bir kez yeniden başlatmak iyi olur.
 
 ---
 
@@ -179,14 +195,17 @@ Yani: **Masaüstü değil, Belgeler değil, OneDrive değil. `C:\Sunturn`.**
 
 ### 4.2 Yol A (önerilen): GitHub Desktop
 1. <https://desktop.github.com> adresinden **GitHub Desktop**'ı indir, kur ve GitHub
-   hesabınla giriş yap.
+   hesabınla giriş yap (**Sign in to GitHub.com**; tarayıcı açılır, orada onayla). Ardından
+   ad ve e-posta soran bir "Configure Git" ekranı gelebilir; olduğu gibi **Finish** /
+   **Continue** de.
 2. Menüden **File → Clone repository…** (dosya → depoyu kopyala) seç.
 3. **GitHub.com** sekmesinde listeden `TradersEntertainment/myfirst2dgame`'i seç.
    (Listede yoksa **URL** sekmesine geç ve
    `https://github.com/TradersEntertainment/myfirst2dgame` yaz.)
 4. Alttaki **Local Path** (bilgisayardaki yer) kutusundaki yazıyı **tamamen sil** ve
-   `C:\Sunturn` yaz.
-5. **Clone** (kopyala) düğmesine bas. Yaklaşık 300 MB indirir.
+   `C:\Sunturn` yaz. (`C:\Sunturn` klasörü daha önce yoksa en iyisi; varsa **boş** olmalı,
+   yoksa GitHub Desktop kopyalamayı reddeder.)
+5. **Clone** (kopyala) düğmesine bas. Birkaç yüz MB indirir.
 6. Çok önemli: **doğru dalı** (branch, yani projenin bir sürüm hattı) seç. Üstteki
    **Current Branch** (şu anki dal) düğmesine tıkla ve listeden
    **`claude/quirky-pascal-11u958`** dalını seç. (Listede yoksa önce **Fetch origin**'e bas.)
@@ -197,6 +216,10 @@ dosyalarını görüyorsun.
 > İsimler iki kez "Sunturn" diye geçiyor, bu doğru: `C:\Sunturn` deponun tamamı,
 > `C:\Sunturn\Sunturn` ise Unreal projesinin kendisi. Bu rehberde **proje klasörü** dediğim
 > yer hep **`C:\Sunturn\Sunturn`**.
+>
+> **Choose…** düğmesiyle klasör seçtiysen GitHub Desktop sonuna depo adını ekler ve proje
+> `C:\Sunturn\myfirst2dgame\Sunturn` olur. Bu da sorunsuz çalışır, yeniden indirmene gerek
+> yok; sadece bu rehberde `C:\Sunturn\Sunturn` gördüğün her yerde kendi yolunu düşün.
 
 > Windows dosya uzantılarını gizleyebilir: `Sunturn.uproject` sadece **Sunturn** diye ve
 > Unreal simgesiyle, `Derle.bat` da **Derle** diye ve dişli simgesiyle görünebilir. Bu normal.
@@ -239,17 +262,27 @@ dosya hazır olur.
    - **`HATA`** → hiç sorun değil, beklenen bir şey. Pencerede hatalı satırlar da listelenir.
      Bana **`C:\Sunturn\Sunturn\Saved\Logs\SunturnBuild.log`** dosyasını gönder (8. bölüm).
      İstersen pencerenin ekran görüntüsünü de ekle.
-   - "**Unreal Engine 5.8 bulunamadi**" → motoru başka bir yere kurmuşsun. `Derle.bat`'a
-     sağ tıkla → **Düzenle** (Edit) ya da **Birlikte aç → Not Defteri**. En üstteki
-     `set "UE_DIR="` satırını bul ve motor klasörünü eşittir işaretiyle tırnak arasına yaz,
-     örneğin `set "UE_DIR=E:\Oyunlar\Epic Games\UE_5.8"` (içinde **Engine** klasörü olan
-     klasör). Kaydet ve tekrar çift tıkla. Başka hiçbir satırı değiştirme.
-6. Herhangi bir tuşa basınca pencere kapanır.
+   - "**Unreal Engine 5.8 bulunamadi**" → önce Launcher'da kurulumun gerçekten bittiğine bak
+     (5.8 kutusunda **Launch** yazmalı). Bittiyse motoru alışılmadık bir yere kurmuşsun:
+     - Motorun yerini bul: 2. bölümde kâğıda yazdığın yol. Yazmadıysan **Dosya Gezgini**'nde
+       motoru kurduğun diski aç ve sağ üstteki arama kutusuna `UE_5.8` yaz. İçinde
+       **Engine** klasörü olan klasör lazım (ör. `E:\Oyunlar\Epic Games\UE_5.8`). O
+       klasördeyken Dosya Gezgini'nin üstündeki adres çubuğuna tıklarsan tam yolu görür ve
+       **Ctrl+C** ile kopyalayabilirsin.
+     - `Derle.bat`'a sağ tıkla → **Not Defteri'nde düzenle** (Edit in Notepad). Görmüyorsan
+       **Diğer seçenekleri göster** → **Düzenle** (Edit).
+     - En üstteki `set "UE_DIR="` satırını bul. Eşittir işaretiyle tırnağın **arasına** yolu
+       yaz; satır şöyle olsun: `set "UE_DIR=E:\Oyunlar\Epic Games\UE_5.8"`
+     - **Ctrl+S** ile kaydet, Not Defteri'ni kapat ve `Derle.bat`'a tekrar çift tıkla. Başka
+       hiçbir satırı değiştirme.
+6. Herhangi bir tuşa basınca pencere kapanır. (Pencere açılıp hemen kapanıyorsa bkz. 9.
+   bölüm.)
 
 ### 5.2 Yol B (alternatif): Visual Studio ile
 `Derle.bat` bir sebeple çalışmazsa:
 1. `Sunturn.uproject`'e sağ tıkla → **Diğer seçenekleri göster** (Show more options) →
-   **Generate Visual Studio project files** (Visual Studio proje dosyalarını oluştur).
+   **Generate Visual Studio project files** (Visual Studio proje dosyalarını oluştur). Bu
+   satırı göremiyorsan Yol C'ye geç ve bana yaz.
 2. Aynı klasörde `Sunturn.sln` dosyası belirir. Çift tıkla; Visual Studio açılır.
 3. Üstteki araç çubuğunda iki açılır kutu var: birini **Development Editor**, diğerini
    **Win64** yap.
@@ -274,7 +307,11 @@ göstermez. Bu yüzden Yol A'yı tercih ediyoruz.
 `Derle.bat` **BASARILI** dediyse `C:\Sunturn\Sunturn\Sunturn.uproject`'e çift tıkla.
 
 **Kendiliğinden olacaklar:**
-1. **Unreal Editor açılır.** Bir motor sürümü seçmeni isterse **5.8**'i seç.
+1. **Unreal Editor açılır.** Önce küçük bir açılış penceresi (yüzde sayacıyla) görünür; editör
+   ilk seferde birkaç dakika sonra açılır. Bir motor sürümü seçmeni isterse **5.8**'i seç.
+   Windows Güvenlik Duvarı "Unreal Editor'ün ağ erişimine izin ver" gibi bir soru sorarsa
+   **İzin ver** de (İptal de olur; bu deneme için ağ gerekmiyor). Windows "bu dosyayı nasıl
+   açmak istiyorsun?" diye sorarsa 9. bölümdeki ilgili satıra bak.
 2. **Shader derlemesi** (shader: ekran kartının resim çizmek için kullandığı küçük programlar).
    İlk açılışta binlerce tanesi hazırlanır. Açılış ekranında yüzde ilerler; editör açıldıktan
    sonra da sağ altta "Compiling Shaders" ya da benzer bir sayaç bir süre görünebilir.
@@ -285,7 +322,8 @@ göstermez. Bu yüzden Yol A'yı tercih ediyoruz.
    sürebilir.
 
 **Bittiğini nasıl anlarsın:**
-- Menüden **Window → Output Log** (pencere → çıktı günlüğü) aç. Kurulumun satırları
+- Menüden **Window → Output Log** (pencere → çıktı günlüğü) aç. (Editörün en alt
+  şeridinde de **Output Log** yazan bir düğme olabilir; o da aynı pencereyi açar.) Kurulumun satırları
   **`[sunturn]`** ile başlar; çalışırken en az 5 saniyede bir `import progress: …` yazar.
 - Bitince şuna benzer bir satır görürsün:
   **`Sunturn setup finished: 3 meshes, 239 sounds, 0 errors`**
@@ -298,8 +336,9 @@ göstermez. Bu yüzden Yol A'yı tercih ediyoruz.
   devam eder, ama zaman kaybedersin).
 - **Content Browser**'da (içerik tarayıcısı) dosyaları taşıma, silme, yeniden adlandırma.
 - Bilgisayarı uyku moduna sokma.
-- **Play**'e basmak serbest ama içe aktarma bitmeden basarsan pembe kutular görürsün (bkz. 9).
-  Beklemek en iyisi.
+- **Play**'e basma. İçe aktarma Play sırasında da devam ediyor ama bunun düzgün çalıştığını
+  henüz bilmiyoruz; basarsan pembe kutular görürsün (bkz. 9). **İlk Play'i
+  "Sunturn setup finished" satırını gördükten sonra yap.**
 
 Bu arada editörün ortasındaki görüntü **boş veya karanlık** olabilir. Bu normal: sahnedeki her
 şey **Play**'e basınca kod tarafından yaratılıyor.
@@ -315,8 +354,9 @@ sonraki açılışta tamamlıyor.
 1. Editörün üstündeki araç çubuğunda yeşil **▶ Play** (oynat) düğmesine bas.
    Editör penceresini tam ekran yaparsan görüntü daha büyük olur.
 2. **Önce resmin içine bir kez tıkla.** Tıklamazsan tuşlar oyuna değil editöre gider.
-3. Bitirmek için araç çubuğundaki kırmızı kare **Stop** (durdur) düğmesine bas ya da **Esc**'ye
-   bas. Fare imleci kaybolursa **Shift+F1** imleci geri verir.
+3. Oyun sırasında fare imleci görünmez; bu normal. İmleci geri almak için **Shift+F1**'e bas
+   (bu sırada bilgi paneli de açılıp kapanabilir, önemli değil). Bitirmek için araç çubuğundaki
+   kırmızı kare **Stop** (durdur) düğmesine bas. **Esc** de genelde oyunu durdurur.
 
 ### Tuşlar
 | Tuş | Ne yapar |
@@ -336,8 +376,10 @@ Oyun kolu (gamepad) da çalışır: sol çubuk yürür, **LB / RB** saati çevir
 ### Ne görmelisin?
 Başladığında saat **12:30** (öğle). İlk yürüyüşe kadar kamera sabit "kalibrasyon" açısında
 durur; bu açı **`C:\Sunturn\previews\assets\cal\cal_scene_expected.jpg`** resmiyle aynı açıdır.
-O resmi açıp yan yana koy. **Konumlar ve boyutlar** benzer olmalı; **ışık, gökyüzü ve renk
-tonları farklı olacak** (o resim başka bir programda, sade bir ışıkla çizildi), bu normal.
+O resmi açıp yan yana koy ve **sadece üç şeyi karşılaştır: ortadaki tahta, soldaki renkli
+oklar ve sağdaki küpler.** Bunların **konumları ve boyutları** benzer olmalı. **Işık, gökyüzü
+ve renk tonları farklı olacak** (o resim başka bir programda, sade bir ışıkla çizildi). Lale,
+Lokum, fener, köy, ağaçlar, sis ve bulutlar o resimde **yok**; Unreal'da görmen normal.
 
 Sahnede, ortadan dışa doğru:
 - **Ortada ölçü tahtası:** üstünde "**ÖN · FRONT**" yazan beyaz bir pano, altında Türkçe
@@ -419,6 +461,8 @@ Aracı), sonra **Ctrl+V** ile doğrudan sohbete yapıştır.
 
 | Belirti | Ne demek | Ne yap |
 |---|---|---|
+| `Derle.bat`'a çift tıklayınca siyah pencere açılıp **hemen kapanıyor** | Dosya bozulmuş ya da başka bir yoldan (zip, e-posta) gelmiş olabilir | Bana yaz; o arada 5.2'deki Visual Studio yolunu dene. |
+| `Sunturn.uproject`'e çift tıklayınca Windows "**bu dosyayı nasıl açmak istiyorsun?**" diye soruyor ya da Not Defteri açılıyor | Windows `.uproject` dosyalarını Unreal'la eşleştirmeyi unutmuş | Pencereyi kapat. Editörü 9. bölümün sonundaki **güvenli mod** komutuyla aç, sadece sondaki ` -SunturnSafe` kısmını yazma. |
 | Açarken motor sürümü sorusu çıkıyor (**Select Unreal Engine Version**) | Windows `.uproject` dosyasını hangi motorla açacağını bilmiyor | **5.8**'i seç. Proje "dönüştürmek" (convert) isterse **yapma**; pencereyi kapat ve bana ekran görüntüsünü gönder. |
 | "**…modules are missing or built with a different engine version… rebuild them now?**" | Derleme yapılmamış ya da güncellemeden sonra yeniden yapılmamış | **No** de, editörü kapat, `Derle.bat`'ı çalıştır, sonra tekrar aç. |
 | `Derle.bat` **HATA** diyor | Kodda gerçek derleyicinin bulduğu bir sorun var (beklenen) | `Saved\Logs\SunturnBuild.log`'u gönder. Başka bir şey değiştirme. |
@@ -433,6 +477,7 @@ Aracı), sonra **Ctrl+V** ile doğrudan sohbete yapıştır.
 | `Saved\Logs\SunturnSetup.log` **yok** | Python kurulum betiği hiç çalışmadı | Editörü açık tut, **Output Log**'da `[sunturn]` ara. **Edit → Plugins** (düzen → eklentiler) penceresinde "Python Editor Script Plugin"'in açık olduğuna bak. `Saved\Logs\Sunturn.log`'u gönder. |
 | Günlükte "**.ogg**" ile ilgili hata, ortam sesi yok | Unreal bu sürümde `.ogg` ses dosyalarını almıyor olabilir | Zararsız: görüntü testi yine geçerli. `SunturnSetup.log`'u gönder, ben `.wav` sürümlerini eklerim. |
 | Çok **düşük kare hızı** (fps; F1 panelinde yazar), takılma | Ekran kartı Lumen gibi ağır ışıklandırmayı zorlanıyor | **F2**'ye birkaç kez bas: "Medium, Lumen off" ya da "Low, Lumen off". Yetmezse editörü güvenli modda aç (aşağıda). |
+| **Stop**'tan sonra editördeki görüntü düşük kalitede (bulanık, sade) kaldı | F2 ile değiştirdiğin kalite bazı durumlarda Stop'ta geri alınmıyor | **Play**'e bas, sağ üstte **Epic + Lumen** yazana kadar **F2**'ye bas, sonra **Stop**. |
 | Editör çöküyor | — | Hata penceresinin görüntüsünü ve `Saved\Logs\Sunturn.log`'u gönder. |
 
 **Güvenli mod (-SunturnSafe):** Ek görsel katmanları (bulutlar ve benzerleri) kapatır. Editörü
@@ -484,20 +529,25 @@ oturumdan bu bağlantı her zaman kurulamayabilir. Bu rehberdeki elle yapılan y
   build is expected and only needs the log sent back.
 - Install **UE 5.8** (newest 5.8.x, not "5.9 Preview") via the Epic Games Launcher; untick
   editor debug symbols, engine source and extra target platforms. Default path
-  `C:\Program Files\Epic Games\UE_5.8`.
+  `C:\Program Files\Epic Games\UE_5.8`. Visual Studio and the repo can be done while it
+  downloads; the build needs both finished. Expect UAC prompts (answer Yes).
 - **Visual Studio 2022 17.14+**: workloads Desktop development with C++, Game development with
   C++, .NET desktop development; components MSVC v143 (Latest) and Windows 11 SDK 10.0.22621.0.
 - Clone `TradersEntertainment/myfirst2dgame`, branch `claude/quirky-pascal-11u958`, to
   **`C:\Sunturn`** (short ASCII path, not Desktop/Documents/OneDrive). Project folder:
   `C:\Sunturn\Sunturn`.
 - Build: double-click `Sunturn\Derle.bat` → `BASARILI` or `HATA`; full log in
-  `Saved\Logs\SunturnBuild.log`. Alternative: generate VS project files, Development Editor /
+  `Saved\Logs\SunturnBuild.log`. It finds the engine via the `UE_DIR` line, the default path,
+  the launcher's `LauncherInstalled.dat`, the registry, then `X:\Program Files\Epic Games\UE_5.8`,
+  `X:\Epic Games\UE_5.8` and `X:\UE_5.8` on every drive. Alternative: generate VS project files, Development Editor /
   Win64, Build Solution, copy the Output (Build) pane.
 - First open: shader compilation plus the automatic Python import; done when the Output Log /
   `Saved\Logs\SunturnSetup.log` shows `Sunturn setup finished: N meshes, M sounds, K errors`.
+  Do not press Play before that line (importing during PIE is unverified).
 - Play: click into the viewport; A/D walk, Shift hurry, Tab+A/D or wheel turn the hour, F1 overlay,
   F2 quality, F5 reload, F9 report + screenshot, F3 back to lit view. Compare with
-  `previews/assets/cal/cal_scene_expected.jpg` (positions and sizes, not lighting).
+  `previews/assets/cal/cal_scene_expected.jpg`: board, axes and cubes only (positions and
+  sizes, not lighting); Lale, Lokum, lantern, scenery, fog and clouds are not in that picture.
 - Send back: two F9 screenshots (day before walking, night), `Saved\SunturnDiagnostics.txt`,
   `Saved\Logs\SunturnSetup.log`; on build failure `Saved\Logs\SunturnBuild.log`; on crash
   `Saved\Logs\Sunturn.log`.
