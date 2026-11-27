@@ -11,7 +11,7 @@
 7. Bizim kendi resmimizden yapılan model (görüntüden 3B), resimdeki her şeyi kopyaladı: bulanıklığı, ışığı, hatta öndeki ağacı ve çerçeve izlerini bile. Girdi resmi temiz olursa en çok söz dinleyen yöntem bu.
 8. Kaplamalar küçük hayvanlarda 1024 piksel yeterli; 2048 ile farkı yakından bile göremedim. Büyük yapılara ise 2048 bile az geliyor.
 9. Tripo'nun "ortam gölgesi" (AO) kanalı boş geliyor. Hazırladığım içe alma betiği bu gölgeyi kendisi pişiriyor ve modeli kitin kurallarına uygun hale getiriyor.
-10. Öneri: yeni yön için 10 modellik ikinci bir deneme yapılsın (yaklaşık 13-15 çağrı; istemleri bölüm 8'de hazır). Kullanım için: hayvanlar ve küçük eşyalar evet, büyük yapılar ve araziler hayır, ana karakterler yalnızca temel model olarak.
+10. Ben çalışırken yeni yön için 10 modellik ikinci set de geldi. Onları da ölçtüm ve aynı sahnede gösterdim (bölüm 8b). Gerçekçi, yetişkin ve yıpranmış görünüyorlar; set 1'den çok daha iyiler. Cam (kapı camı, fener camı) ise boyanmış beyaz geliyor ve ayrıca yapılması gerekiyor. Kullanım için önerim: hayvanlar, küçük eşyalar ve kapı, çeşme gibi yapı parçaları evet; bütün bina, ağaç ve arazi hayır; kadın karakter yalnızca temel model olarak.
 
 ---
 
@@ -308,6 +308,18 @@ files it is 56-71 s, almost all of it the AO bake at 2048 px with 24 samples on 
 
 ## 8. Second test set: prompt plan for the new direction
 
+> **Overtaken while I worked.** The PC helper generated set 2 from the director's brief for the same ten
+> assets: 10 HD calls, 1 rig, 2 retargets and 2 exports (`pipeline/_explore/tripo_test2/`). Section 8b evaluates
+> it. The plan below is kept for the *next* round. Its prompts differ from set 2 in the points where set 2 missed:
+> - the tortoise's strap and candle lantern;
+> - the four-pane lantern with real glass;
+> - a facade only;
+> - an old massive trunk with no leaves;
+> - empty sign panels;
+> - an A-pose with 30 degrees of arm.
+>
+> It also asks for `texture_quality: detailed` only on assets seen close.
+
 A pre-dawn Anatolian town street and its people. All calls use `tripo_text_to_model`, `family: hd`,
 `model_version: v3.1-20260211`, `texture: true`, `pbr: true`, `delight: true`, `quad: false`. Prompts are
 generic, with no names. They describe one object, the real material and its wear. Every prompt ends with the same
@@ -346,6 +358,51 @@ prompt.
 **About 13-16 calls in total.** The `detailed` texture quality costs more credits per call, and the MCP cannot report
 credits. Count calls, and read the real figure in the Tripo account's credit history.
 
+## 8b. Set 2 (new direction), measured and seen
+
+Picture: `previews/_explore/tripo_eval/set2_neutral_stage.jpg`. Every model is as generated (full maps, no
+ingest) at true size on a neutral stage, with a lime-washed stand-in wall, quiet pre-dawn light, the game camera
+and closer shots, and night with one warm light in the wall lantern. Facing: all ten face +X
+(`set2_facing_as_delivered.jpg`). All are HD v3.1, standard 2K textures.
+
+| file | tris | verts (welded) | shells | holes | UV islands (<4) | UV used | true size m (w x d x h) | px/m at 2048 (p10-p90) | rough mean | metal area | AO mean |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| v2_astrolabe | 47,916 | 30,088 (23,870) | 1 | 0 | 340 (24) | 59 % | 0.07 x 0.18 x 0.22 | 5188 (3688-6301) | 0.751 | 5.2 % | 0.997 |
+| v2_flower_pots | 38,646 | 28,800 (19,049) | 5 | 0 | 1027 (77) | 52 % | 0.34 x 0.69 x 0.70 | 916 (650-1321) | 0.909 | 0.0 % | 0.998 |
+| v2_fountain | 58,452 | 33,544 (29,226) | 1 | 0 | 144 (17) | 63 % | 0.53 x 0.88 x 2.00 | 682 (584-796) | 0.815 | 2.1 % | 0.998 |
+| v2_house_front | 88,954 | 54,833 (44,425) | 1 | 0 | 730 (83) | 50 % | 5.46 x 6.35 x 7.00 | 93 (76-115) | 0.823 | 0.0 % | 0.997 |
+| v2_plane_tree | 93,616 | 65,120 (46,682) | 2 | 0 | 1583 (27) | 48 % | 7.00 x 6.13 x 9.00 | 127 (95-187) | 0.577 | 0.0 % | 0.997 |
+| v2_street_cat | 49,704 | 27,774 (24,850) | 1 | 0 | 102 (11) | 67 % | 0.18 x 0.23 x 0.32 | 3762 (2799-4545) | 0.829 | 0.0 % | 0.998 |
+| v2_tortoise | 57,180 | 33,602 (28,522) | 1 | 0 | 226 (14) | 64 % | 0.30 x 0.20 x 0.25 | 3482 (2763-4311) | 0.592 | 4.0 % | 0.998 |
+| v2_wall_lantern | 38,666 | 24,146 (19,247) | 2 | 0 | 239 (5) | 59 % | 0.65 x 0.60 x 0.90 | 1661 (1140-1977) | 0.564 | 3.5 % | 0.998 |
+| v2_woman | 77,334 | 43,427 (38,659) | 1 | 0 | 131 (11) | 63 % | 0.42 x 1.26 x 1.68 | 901 (703-1240) | 0.902 | 0.0 % | 0.998 |
+| v2_workshop_door | 56,250 | 32,490 (28,125) | 1 | 0 | 161 (19) | 62 % | 0.64 x 1.51 x 2.60 | 446 (331-564) | 0.876 | 0.1 % | 0.999 |
+
+What I see and measure:
+- **The prompt vocabulary did what section 4.2 predicted.** All ten read as real, adult, used things under our
+  light. The woman at 1.68 m beside a 2.6 m door and a 7 m house reads as a person in a street, not a toy. At
+  night the single warm lantern carries the scene. Roughness is now matte and believable (0.75-0.91 on most).
+- **The same technical traits as set 1:**
+  - Watertight single shells. The pots have 5 shells; the lantern and the tree have 2.
+  - The AO channel is empty (0.997-0.999), so the AO bake of the ingest is still needed.
+  - Facing is consistent this time (+X).
+- **Glass is not glass.** The door's glazing is painted as opaque off-white panels with stray dark streaks, and
+  the hurricane lamp's globe is a crumpled opaque white mesh. Every glazed object needs a `glass` slot made in the
+  ingest (a face selection or UV region), or a separate glass part built in code.
+- **Organic and thin things are weak.** Set 2's flower pots and plane tree have 1,027 and 1,583 UV islands; the tree
+  is thin, with solid leaf clumps. The cat has shard-like fur (the helper's note) and geometric whiskers. Trees,
+  foliage and fur stay with code: cards, grooming, our shaders.
+- **Big things lack texels.** The house is 93 px/m at 2048, against about 235 px/m needed at 4K for the close
+  layer (y = 5 m). The tree is 127 px/m. That confirms 2.2 and section 7: build massing in code with tiling
+  materials, and use Tripo for the pieces.
+- **The woman** is single-shell, 77k triangles, with a realistic face and clothes. Her arms are near horizontal (a
+  T-pose rather than the A-pose asked for). The helper's rig (`rigged.glb`) uses the UE5 mannequin naming:
+  promising as a base. I did not ingest or render the rigged file.
+- **Usable as they are, after ingest** (scale, pivot, AO, glass split): the fountain, the workshop door (but its
+  sign carries a clock with Roman numerals and needs a repaint if the sign must be ours), the tortoise (with the
+  wrong lamp and no strap), and the flower pots as background. **Not usable:** the plane tree. **Base only:** the
+  woman, and the house front once it is cut down to a facade.
+
 ## 9. What must be checked in the real engine
 
 - Normal maps: Tripo's are OpenGL (+Y). Check that Epic's importer flips them for Unreal (DirectX) or that the
@@ -372,12 +429,13 @@ Scripts (all in `pipeline/_explore/tripo_eval/`; Python with `/opt/sunturn/venv/
 - `orient.py`, `facing_check.py`: facing sheets.
 - `lookdev.py`: map-contribution strips.
 - `scene_eval.py`: the style-B diorama jobs; `sheets.py`: per-asset sheets.
-- `stage_eval.py`: the neutral stage for the new direction.
+- `stage_eval.py`: the neutral stage for the new direction (set 1, re-imported contract files).
+- `stage2_eval.py`: set 2 on the same stage, with a wall.
 - `ingest.py` + `ingest_jobs.json`: the prototype ingest.
 - `make_previews.py`: the composites.
 - `side_by_side.py`: the director's first script; superseded by `scene_eval.py` and `tcommon.py`.
 
-Pictures (`previews/_explore/tripo_eval/`): `hd_neutral_stage.jpg`, `overview_game_camera.jpg`,
+Pictures (`previews/_explore/tripo_eval/`): `set2_neutral_stage.jpg`, `set2_facing_as_delivered.jpg`, `hd_neutral_stage.jpg`, `overview_game_camera.jpg`,
 `ingested_overview.jpg`, `night_practicals.jpg`, `<asset>_sheet.jpg` (5), `maps_lookdev_a.jpg`,
 `maps_lookdev_b.jpg`, `facing_as_delivered.jpg`, plus the director's earlier `tortoise_*.jpg`.
 

@@ -70,3 +70,19 @@ The owner wants to PLAY something as soon as it can exist. So the order of work 
   scarf, coat tails, satchel, lantern), a true tortoise gait, wind. The character pipeline must therefore add
   spring bones to generated rigs (hair, cloth, lantern) and skin them; `pipeline/cozykit` needs a `character`
   profile (skins are rejected by both current profiles).
+
+## 6. THE OWNER'S PREMISE — "İki Ruh" (read `docs/design/PREMISE_V3.md`; binding)
+Late on the same night the owner gave the game its soul: in Saatli everybody's morning soul and evening soul
+are coming apart; mornings are for thinking (puzzles, no monsters), evenings for moving (the "monsters" are
+people's evening halves, the karaltılar), noon and midnight are the mixed poles, dawn and dusk are the seams;
+the morning's progress and the evening's progress join; Lale reunites the halves of a person where a morning
+flame's pool and an evening flame's pool touch. `PREMISE_V3.md` is the director's development of it and is
+binding for every design made from now on:
+- the ACTION LAYER (`ACTION.md`) is the evening's language and must be designed for it: what is struck are
+  lamps, bells and the night on a karaltı (nothing is killed); the hour carried on the pole is the tactics;
+  the judges, the synthesis and the stress tests of the action contest take this premise as given, even though
+  the entries were written before it existed;
+- the hour-light puzzles are the morning's language;
+- one deliberate rule change: where a morning pool and an evening pool touch there is a SEAM;
+- director's default, pending the owner's word: all of version 1 takes place in Saatli (twelve households);
+  the story and chapter documents are NOT rewritten for this until the owner has seen a one-page proposal.

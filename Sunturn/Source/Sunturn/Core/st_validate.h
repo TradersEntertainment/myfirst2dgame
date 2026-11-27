@@ -44,6 +44,11 @@ struct ValidationReport {
 
 ValidationReport validate_chapter(const Chapter& chapter, const Catalog& catalog);
 
+// Catalogue-level obligations (DATA_FORMATS 3.1, CORE_DELTA 1.1): the hour bands tile the 24 h
+// circle, every lens colour equals its band's colour, every band's hour voice and the lens notes
+// exist in audio.json (warnings for missing sounds), the chapter order names known lenses.
+ValidationReport validate_catalog(const Catalog& catalog);
+
 // True when the expression depends only on hour / t / sun / moon and on computed variables
 // that themselves are time-only (no plain variables, no world queries).
 bool expr_is_time_only(const Chapter& chapter, ExprId e);

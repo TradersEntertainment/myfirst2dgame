@@ -138,7 +138,7 @@ chapter = {
             {"do": "lens", "lens": "dawn"}, {"do": "lens", "lens": "noon"},
             {"do": "shot", "shot": "street", "time": 0}, {"do": "set", "var": "arrived", "value": 1}]},
         # T4 (a street of hours) latches, then the slice is complete (st_sim "end")
-        {"id": "street", "when": "hour_at(c1_window, 5.75, 8.5) && hour_at(c2_window, 8.5, 15.5) && "
+        {"id": "street_done", "when": "hour_at(c1_window, 5.75, 8.5) && hour_at(c2_window, 8.5, 15.5) && "
                                  "hour_at(c3_window, 19.5, 21.0) && hour_at(c4_window, 21.0, 23.0)",
          "do": [{"do": "set", "var": "street_ready", "value": 1}, {"do": "wait", "time": 4.0}, {"do": "complete"}]}],
     "camera": {

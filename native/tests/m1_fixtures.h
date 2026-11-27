@@ -84,18 +84,49 @@ inline std::string joined(const std::vector<std::string>& list) {
     return s;
 }
 
-// A minimal valid chapter; tests splice sections into it with chapter_with().
-inline std::string base_chapter_sections() {
-    return R"("format": 1, "id": "t", "meta": {"title": "t_title"},
-  "time": {"mode": "arc", "arc": [5, 8], "start": 6.0},
-  "sky": {},
-  "rail": {"nodes": [{"id": "n0", "pos": [0, 0, 0]}, {"id": "n1", "pos": [10, 0, 0]}],
-           "segments": [{"id": "s0", "a": "n0", "b": "n1"}]},
-  "start": {"at": "n0"})";
+// Whether a comma-separated list of top-level members ("a": 1, "b": {...}) has key at depth 0.
+inline bool top_level_key(const std::string& text, const std::string& key) {
+    const std::string needle = "\"" + key + "\":";
+    int depth = 0;
+    bool in_string = false;
+    for (std::size_t i = 0; i < text.size(); ++i) {
+        const char ch = text[i];
+        if (in_string) {
+            if (ch == '\\') ++i;
+            else if (ch == '"') in_string = false;
+            continue;
+        }
+        if (ch == '{' || ch == '[') ++depth;
+        else if (ch == '}' || ch == ']') --depth;
+        else if (ch == '"') {
+            if (depth == 0 && text.compare(i, needle.size(), needle) == 0) return true;
+            in_string = true;
+        }
+    }
+    return false;
 }
 
+// A minimal valid chapter; tests splice sections into it with chapter_with(). A base section
+// that the extra text also gives (e.g. "time" or "start") is replaced, not duplicated.
 inline std::string chapter_with(const std::string& extra) {
-    std::string s = "{" + base_chapter_sections();
+    const std::pair<const char*, const char*> base[] = {
+        {"format", "1"},
+        {"id", "\"t\""},
+        {"meta", "{\"title\": \"t_title\"}"},
+        {"time", "{\"mode\": \"arc\", \"arc\": [5, 8], \"start\": 6.0}"},
+        {"sky", "{}"},
+        {"rail", "{\"nodes\": [{\"id\": \"n0\", \"pos\": [0, 0, 0]}, {\"id\": \"n1\", \"pos\": [10, 0, 0]}], "
+                 "\"segments\": [{\"id\": \"s0\", \"a\": \"n0\", \"b\": \"n1\"}]}"},
+        {"start", "{\"at\": \"n0\"}"},
+    };
+    std::string s = "{";
+    bool first = true;
+    for (const auto& kv : base) {
+        if (top_level_key(extra, kv.first)) continue;
+        if (!first) s += ", ";
+        first = false;
+        s += std::string("\"") + kv.first + "\": " + kv.second;
+    }
     if (!extra.empty()) s += ", " + extra;
     s += "}";
     return s;

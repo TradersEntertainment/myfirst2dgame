@@ -49,7 +49,12 @@ struct InteractableState {
     std::int32_t used = 0;
 };
 
-// One running action list ("fiber"). Fibers form a tree through parallel actions.
+// Why a fiber is not running its next action (Fiber::block).
+enum class FiberBlock : std::uint8_t { None, Wait, Task, Children, Until, Tween, Checkpoint };
+
+// One running action list ("fiber"). Fibers form a tree through parallel and run actions.
+// Fibers run in creation order (deterministic); a fiber started during run_fibers runs its
+// first actions in the same sub-step.
 struct Fiber {
     ListId list = no_list;
     std::int32_t pc = 0;            // next action index within the list
@@ -65,6 +70,11 @@ struct Fiber {
     Ease tween_ease = Ease::Linear;
     EntityRef origin;               // trigger / interactable / script that started it (done())
     bool active = false;
+    FiberBlock block = FiberBlock::None;
+    ExprId until = no_expr;         // wait_until condition while block == Until
+    bool script_root = false;       // the fiber of a run script: its end marks the script done
+    float checkpoint_wait = 0.0f;   // seconds a checkpoint has waited for other lists
+    std::int32_t action = -1;       // index into Chapter::actions of the blocking action (checkpoint)
 };
 
 class Rules {
@@ -89,13 +99,19 @@ public:
     bool interactable_available(Index i, const float* builtins, const WorldQuery* world) const;
     // Whether the current held item satisfies needs / needs_if.
     bool interactable_satisfied(Index i, Index held_item, const float* builtins, const WorldQuery* world) const;
-    // Executes "do" (or "do_hold" when hold is true, or "do_missing" when unsatisfied).
-    // Returns true if an action list was started. Consuming the item is the world's job:
-    // check InteractableSpec::keep after this returns true.
+    // Executes "do" (or "do_hold" when hold is true and the interactable has one, or
+    // "do_missing" when unsatisfied). Returns true when the interactable was USED (satisfied:
+    // counted, "do"/"do_hold" started, progress marked); false when unsatisfied ("do_missing"
+    // runs if there is one) or unavailable. Consuming the item is the world's job: check
+    // InteractableSpec::keep after this returns true.
     bool use_interactable(Index i, bool hold, bool satisfied, RuleHost& host);
 
-    // Starts a named or anonymous list (scripts, ride ends, portal "do", slot do_put ...).
-    void start_list(ListId list, EntityRef origin);
+    // Starts a named or anonymous list (scripts, ride ends, portal "do", slot do_put, flame
+    // do_lit / do_refused / do_snuffed ...). Returns false when the list is empty / invalid or
+    // the fiber pool (64) is full (logged once).
+    bool start_list(ListId list, EntityRef origin);
+    // Starts a script by index (the run action with async: true does the same).
+    bool run_script(Index script);
     void stop_all(RuleHost& host);
     bool is_running(EntityRef origin) const;
 
@@ -109,6 +125,7 @@ public:
 
     // ---- queries used by WorldQuery::Done / Times ----
     std::int32_t trigger_fired(Index trigger) const;
+    std::int32_t active_fibers() const { return static_cast<std::int32_t>(order_.size()); }
     std::int32_t interactable_used(Index i) const;
     bool script_done(Index script) const;
 
@@ -144,6 +161,19 @@ private:
     std::uint32_t progress_serial_ = 0;
     float sky_clock_t_ = 0.0f;            // t at the previous update_variables (sky_forward)
     bool sky_clock_primed_ = false;
+    std::vector<std::int32_t> order_;     // active fiber slots in creation order
+    std::vector<std::uint8_t> computed_primed_;  // per var: a hold computed has a value
+    std::vector<EntityRef> flame_of_var_; // per var: the flame a FlameLit variable belongs to
+    bool pool_full_logged_ = false;
+
+    std::int32_t new_fiber(ListId list, EntityRef origin, std::int32_t parent);
+    void finish_fiber(std::int32_t f);
+    void cancel_fiber(std::int32_t f, RuleHost& host);
+    void run_fiber(std::int32_t f, float dt, const float* builtins, RuleHost& host, Puzzles& puzzles);
+    bool exec(std::int32_t f, const Action& a, std::int32_t action_index, const float* builtins, RuleHost& host,
+              Puzzles& puzzles);
+    float eval(ExprId e, const float* builtins, const WorldQuery* world) const;
+    void write_raw(VarId v, float value);
 };
 
 }  // namespace st

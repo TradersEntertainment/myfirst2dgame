@@ -158,3 +158,21 @@ $(BUILD)/st_puppet_dump: $(gcc20_CORE_OBJ) $(PUPPET_DUMP_OBJ)
 	@$(gcc20_CXX) $(gcc20_FLAGS) $^ -o $@
 all: $(BUILD)/st_puppet_dump
 test-all: $(BUILD)/st_puppet_dump
+
+# M1 (additive): st_validate_data - the static data validator (catalogue + every chapter through
+# the core's loader and st::validate_chapter, V1..V18). pipeline/validate_data.py wraps it.
+# Built with the gcc20 core objects like st_sim; part of `make` and `make test` so it never rots.
+VALIDATE_OBJ := $(BUILD)/gcc20/tools/st_validate_data.o
+$(VALIDATE_OBJ): tools/st_validate_data.cpp
+	@mkdir -p $(@D)
+	@echo "  CXX [gcc20] tools/st_validate_data"
+	@$(gcc20_CXX) $(gcc20_FLAGS) $(WARN) -I$(CORE_DIR) -MMD -MP -c $< -o $@
+-include $(VALIDATE_OBJ:.o=.d)
+$(BUILD)/st_validate_data: $(gcc20_CORE_OBJ) $(VALIDATE_OBJ)
+	@echo "  LD  st_validate_data"
+	@$(gcc20_CXX) $(gcc20_FLAGS) $^ -o $@
+all: $(BUILD)/st_validate_data
+test-all: $(BUILD)/st_validate_data
+validate: $(BUILD)/st_validate_data
+	@$(BUILD)/st_validate_data --data $(DATA_DIR) --all
+.PHONY: validate

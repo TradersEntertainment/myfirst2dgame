@@ -544,7 +544,7 @@ private:
     // ---------------------------------------------------------------- the first pass
     void register_id(const std::string& id, EntityKind kind, Index index, const Value& at, std::string_view path);
     void collect(const Value& root);
-    void collect_array(const Value& root, std::string_view key, EntityKind kind);
+    void collect_array(const Value& root, std::string_view key, EntityKind kind, std::string_view prefix = std::string_view());
     void declare_variables(const Value& root);
 
     // ---------------------------------------------------------------- sections
@@ -643,7 +643,7 @@ void Loader::register_id(const std::string& id, EntityKind kind, Index index, co
     if (kind != EntityKind::None) ids_.emplace(id, EntityRef{kind, index});
 }
 
-void Loader::collect_array(const Value& root, std::string_view key, EntityKind kind) {
+void Loader::collect_array(const Value& root, std::string_view key, EntityKind kind, std::string_view prefix) {
     const Value* arr = root.find(key);
     if (arr == nullptr || !arr->is_array()) return;
     for (std::size_t i = 0; i < arr->size(); ++i) {
@@ -651,7 +651,7 @@ void Loader::collect_array(const Value& root, std::string_view key, EntityKind k
         if (!e.is_object()) continue;
         const Value* id = e.find("id");
         if (id == nullptr || !id->is_string() || !is_valid_id(id->as_string())) continue;  // reported by the section
-        register_id(std::string(id->as_string()), kind, static_cast<Index>(i), *id, pi(key, i));
+        register_id(std::string(id->as_string()), kind, static_cast<Index>(i), *id, pi(cat({prefix, key}), i));
     }
 }
 
@@ -660,8 +660,8 @@ void Loader::collect(const Value& root) {
     ids_.emplace("lokum", lokum_ref());
     if (const Value* rail = root.find("rail")) {
         if (rail->is_object()) {
-            collect_array(*rail, "nodes", EntityKind::Node);
-            collect_array(*rail, "segments", EntityKind::Segment);
+            collect_array(*rail, "nodes", EntityKind::Node, "rail.");
+            collect_array(*rail, "segments", EntityKind::Segment, "rail.");
         }
     }
     collect_array(root, "portals", EntityKind::Portal);
@@ -678,13 +678,13 @@ void Loader::collect(const Value& root) {
     collect_array(root, "puzzles", EntityKind::Puzzle);
     collect_array(root, "particles", EntityKind::Emitter);
     if (const Value* cam = root.find("camera")) {
-        if (cam->is_object()) collect_array(*cam, "shots", EntityKind::Shot);
+        if (cam->is_object()) collect_array(*cam, "shots", EntityKind::Shot, "camera.");
     }
     if (const Value* au = root.find("audio")) {
-        if (au->is_object()) collect_array(*au, "emitters", EntityKind::None);  // reserved ids (sound emitters)
+        if (au->is_object()) collect_array(*au, "emitters", EntityKind::None, "audio.");  // reserved ids (sound emitters)
     }
     if (const Value* nb = root.find("notebook")) {
-        if (nb->is_object()) collect_array(*nb, "pages", EntityKind::Page);
+        if (nb->is_object()) collect_array(*nb, "pages", EntityKind::Page, "notebook.");
     }
     if (const Value* sc = root.find("scripts")) {
         if (sc->is_object()) {
@@ -2639,6 +2639,7 @@ void Loader::parse_puzzles(const Value& v) {
                         b.hour.half_width = num(hf, "half_width", 0.5f, 0.0f, 100.0f, hw);
                         b.hour.spread = num(hf, "spread", 0.0f, 0.0f, 10.0f, hw);
                         hf.finish();
+                        if (b.plane != BeamPlane::Ground) err(*h, hw, "an hour payload needs \"plane\": \"xz\" (the band is measured in the x/z plane, R9.1)");
                     }
                     if (const Value* src = f.req("source")) {
                         const std::string sw = pk(w, "source");

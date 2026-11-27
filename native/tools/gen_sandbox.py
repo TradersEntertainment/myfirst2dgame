@@ -110,7 +110,7 @@ chapter = {
    {"id": "old_sign", "asset": "tmp_disc", "at": [26.6, 1.6, 1.3], "of_place": T,
     "binds": [{"param": "emissive", "by": "here", "keys": [[6, 0], [18, 0], [18.5, 4], [23, 4]], "interp": "linear"}]},
    {"id": "buoy", "asset": "tmp_disc", "at": [50, 0, 30], "of_place": T,
-    "binds": [{"param": "y", "by": "here", "keys": [[5.75, 0.6], [8.5, 0.6], [8.6, 0], [5.6, 0]], "interp": "linear"}]},
+    "binds": [{"param": "y", "by": "here", "keys": [[5.6, 0], [5.75, 0.6], [8.5, 0.6], [8.6, 0]], "interp": "linear"}]},
    {"id": "room_clock_hand", "asset": "tmp_clock_hand", "at": [205.5, 2.5, 1.0], "of_place": T,
     "binds": [{"param": "roll", "by": "here", "keys": [[0, 0], [12, -360]], "cycle": 12, "interp": "linear", "smooth": 0,
                "blink": 0.15}]},
@@ -250,7 +250,7 @@ chapter = {
    "dawn_light": {"expr": "smooth(5.6, 6.2, hour)", "hold": "max"}
  },
  "integrators": {
-   "kettle": {"rate": "if(brazier_lit, 0.25, -0.05)", "min": 0, "max": 1, "initial": 0},
+   "kettle_heat": {"rate": "if(brazier_lit, 0.25, -0.05)", "min": 0, "max": 1, "initial": 0},
    "ember": {"rate": "2.0", "per": "sky_forward", "while": "incense_lit && in_sky(incense)", "min": 0, "max": 1,
              "initial": 0}
  },
@@ -265,7 +265,7 @@ chapter = {
      {"do": "actor_play", "actor": "rooster", "clip": "crow"},
      {"do": "sound", "sound": "tmp_rooster", "at": [8, 1.5, 0.8]},
      {"do": "set", "var": "crowed", "value": 1}, {"do": "checkpoint", "id": "cp_crow"}]},
-   {"id": "sundial", "when": "sundial.on", "do": [
+   {"id": "sundial_done", "when": "sundial.on", "do": [
      {"do": "place_item", "item": "gear_small", "at": {"seg": "s_ab", "x": 18.1}},
      {"do": "burst", "emitter": "sparkle", "count": 12}, {"do": "sound", "sound": "tmp_chime"}]},
    {"id": "beam", "when": "relay.disc", "delay": 0.5, "do": [
@@ -276,7 +276,7 @@ chapter = {
    {"id": "code_solved", "when": "code.done", "do": [
      {"do": "pose", "prop": "chest_lid", "pose": "open", "time": 0.8, "ease": "out_back"},
      {"do": "give", "item": "ticket"}, {"do": "checkpoint", "id": "cp_ticket"}]},
-   {"id": "kettle_boil", "when": "kettle > 0.9", "rearm": T, "do": [{"do": "burst", "emitter": "steam", "count": 15}]},
+   {"id": "kettle_boil", "when": "kettle_heat > 0.9", "rearm": T, "do": [{"do": "burst", "emitter": "steam", "count": 15}]},
    {"id": "light_caught", "when": "landed && hour_in(6.0, 6.2)", "do": [{"do": "run", "script": "finale"}]},
    {"id": "ember_done", "when": "ember >= 1", "do": [{"do": "set", "var": "ember_rung", "value": 1},
      {"do": "sound", "sound": "tmp_chime", "pitch": 1.5}]},
@@ -398,7 +398,7 @@ chapter = {
    "emitters": [
      {"id": "fire_snd", "sound": "tmp_fire_loop", "at": {"on": "brazier"}, "radius": 10, "gain": 1.0, "if": "brazier.lit"},
      {"id": "kettle_snd", "sound": "tmp_kettle_loop", "at": {"on": "kettle"}, "radius": 6,
-      "binds": [{"param": "gain", "by": "kettle", "keys": [[0.3, 0], [1, 1]]}]}
+      "binds": [{"param": "gain", "by": "kettle_heat", "keys": [[0.3, 0], [1, 1]]}]}
    ]
  },
  "particles": [
@@ -410,7 +410,7 @@ chapter = {
     "if": "brazier_lit"},
    {"id": "steam", "kind": "steam", "at": {"on": "kettle", "offset": [0, 0.25, 0]}, "box": [0.05, 0.05, 0.05],
     "rate": 0, "life": 2.5, "particle_size": 0.06, "color": "#ffffffaa", "velocity": [0, 0.3, 0], "wind": 1.0,
-    "binds": [{"param": "rate", "by": "kettle", "keys": [[0.4, 0], [1, 10]]}]},
+    "binds": [{"param": "rate", "by": "kettle_heat", "keys": [[0.4, 0], [1, 10]]}]},
    {"id": "incense_smoke", "kind": "smoke", "at": {"on": "incense", "offset": [0, 0.2, 0]}, "box": [0.04, 0.04, 0.04],
     "rate": 0, "life": 3.0, "particle_size": 0.03, "color": "#d8d4cc80", "velocity": [0, 0.25, 0], "wind": 0.2,
     "of_place": T, "hour_anchor": [19.0, 2.6, 1.0],

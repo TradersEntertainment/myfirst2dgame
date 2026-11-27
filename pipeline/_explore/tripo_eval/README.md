@@ -29,3 +29,9 @@ The PC helper generates with the Tripo MCP and pushes the raw files to `pipeline
 - It does not follow the brief closely (long upright neck, strap as a collar, small unlit lantern).
 - First impression, weak evidence: usable for background animals and clutter after scale / pivot / decimate /
   matte; not for the rigid-part hero puppets (Lale, Lokum), which stay hand-built.
+
+## Evaluation of both sets (sub-agent, 2026-11-27 night)
+See `EVALUATION.md`: measurements of all 14 set-1 files and all 10 set-2 files, the style-B diorama sheets,
+the neutral-stage renders for the new direction, the ingest prototype (`ingest.py`, eight committed contract
+files in `ingested/`, all passing `cozykit.validate`), proposals for `cozykit/ingest.py`, and the per-class
+recipe. Pictures: `previews/_explore/tripo_eval/`.

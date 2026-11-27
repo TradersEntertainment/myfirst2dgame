@@ -42,7 +42,7 @@ DECODE_EXT = ('EXT_meshopt_compression', 'KHR_mesh_quantization')
 UNSUPPORTED_EXT = ('KHR_draco_mesh_compression', 'KHR_texture_basisu')
 TOOLS = os.environ.get('SUNTURN_TRIPO_TOOLS', '/tmp/sunturn-tripo-tools')
 DECODER = os.path.join(paths.KIT_DIR, 'tools', 'gltf_decode.mjs')
-INGEST_SOURCES = ('ingest.py', 'tools/gltf_decode.mjs')
+INGEST_SOURCES = ('ingest.py', 'tools/gltf_decode.mjs', 'prep.py')
 
 
 class IngestError(Exception):
@@ -322,11 +322,17 @@ def ingest_one(src, intent, intent_path, out_root=None, force=False):
     plain, ext_before, ext_after = decode_if_needed(src)
     geo.reset_scene()
     bpy.ops.import_scene.gltf(filepath=plain)
+    prep_log = []
+    if intent.get('prep'):                  # cozykit/prep.py (added for KF1): pose / keep / cut / weld / grade
+        from . import prep
+        prep.before_flatten(intent['prep'], intent_path, prep_log)
     ob = _flatten(aid)
     tris_in = geo.tri_count(ob)
     yaw = math.radians(float(intent.get('yaw', 0.0)))
     if yaw:
         geo.move(ob, rot=(0, 0, yaw))
+    if intent.get('prep'):
+        prep.after_orient(ob, intent['prep'], prep_log)
     target = int(intent.get('budget', P.budgets[cat]))
     target = min(target, P.budgets[cat])
     before, after = _decimate(ob, target)
@@ -346,7 +352,7 @@ def ingest_one(src, intent, intent_path, out_root=None, force=False):
                               generator=paths.rel_to_repo(intent_path))
     res.update({'skipped': False, 'spec': spec, 'tris_in': tris_in, 'tris_out': after, 'scale': scale,
                 'ext_before': ext_before, 'ext_after': ext_after, 'slots': slots, 'texture_px': px,
-                'seconds': time.time() - t0, 'src_bytes': len(src_bytes)})
+                'seconds': time.time() - t0, 'src_bytes': len(src_bytes), 'prep': prep_log})
     return res
 
 
@@ -394,6 +400,8 @@ def main(argv=None):
                      ','.join(r['slots']), ', '.join('%s %dx%d %.0fKB' % (t['name'], t['size'][0], t['size'][1],
                                                                           t['bytes'] / 1024.0) for t in a['textures']),
                      r['bytes'] / 1024.0, r['src_bytes'] / 1024.0, r['seconds']))
+            for line in r.get('prep', []):
+                print('       prep: %s' % line)
         rep = check_file(os.path.join(paths.mesh_dir(spec.set, out_root), spec.id + '.glb'))
         for c, m in rep.errors:
             print('      error %s %s' % (c, m))

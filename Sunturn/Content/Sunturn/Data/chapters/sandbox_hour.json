@@ -722,7 +722,7 @@
       ]
     },
     {
-      "id": "street",
+      "id": "street_done",
       "when": "hour_at(c1_window, 5.75, 8.5) && hour_at(c2_window, 8.5, 15.5) && hour_at(c3_window, 19.5, 21.0) && hour_at(c4_window, 21.0, 23.0)",
       "do": [
         {"do": "set", "var": "street_ready", "value": 1},

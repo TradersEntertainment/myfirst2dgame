@@ -61,3 +61,13 @@ for part in ('a', 'b'):
         Image.open(p).save(os.path.join(OUT, f'maps_lookdev_{part}.jpg'), quality=86)
 Image.open(f'{W_}/orient.jpg').save(os.path.join(OUT, 'facing_as_delivered.jpg'), quality=86)
 print('done')
+
+# set 2 (new direction), raw models as generated, neutral pre-dawn stage
+if os.path.exists(f'{R}/set2_game.png'):
+    save(stack([(f'{R}/set2_game.png', 'set 2 (pipeline/_explore/tripo_test2), as generated, true size, quiet pre-dawn, game camera 16 m'),
+                (f'{R}/set2_close_people.png', 'closer: woman 1.68 m (Tripo HD 77k), street cat, tortoise with lantern, astrolabe; flower pots behind'),
+                (f'{R}/set2_close_wall.png', 'closer: workshop door with clock sign, wall lantern, wall fountain (on our lime-washed stand-in wall)'),
+                (f'{R}/set2_night.png', 'night: moon 0.12 + one warm light in the wall lantern')],
+               1280, 'no clean-up, no ingest: Tripo HD v3.1, standard 2K textures, full maps'),
+         'set2_neutral_stage.jpg')
+    Image.open(f'{W_}/orient2.jpg').save(os.path.join(OUT, 'set2_facing_as_delivered.jpg'), quality=86)

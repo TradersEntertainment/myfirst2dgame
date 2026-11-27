@@ -1,0 +1,17 @@
+{
+ "format": "sunturn-pose/1",
+ "id": "lale_kf1",
+ "about": "KF1: Lale stopped in front of grandfather's lantern. Figure metres, front -Y, her left +X, origin between the feet. Scene: root (105.3, 0, 0.3), yaw -130, the lantern flame 0.92 m ahead at 1.70. Left hand raised toward the flame and stopped short of it (as far as the arm reaches from where she stands); right arm hanging; head turned up a little toward the flame (her eyes 1.55, the flame 1.70).",
+ "height_m": 1.66,
+ "left_is_plus_x": true,
+ "target": [0.0, -0.92, 1.70],
+ "ik": [
+  {"bone": "hand_l", "chain": 3, "target": [0.05, -0.58, 1.56], "pole": [0.55, -0.05, 0.95], "pole_angle": -90},
+  {"bone": "hand_r", "chain": 2, "target": [-0.23, -0.05, 0.80], "pole": [-0.35, 0.4, 1.1], "pole_angle": -90}
+ ],
+ "look": [
+  {"bone": "neck_01", "target": [0.0, -0.92, 1.70], "influence": 0.25},
+  {"bone": "head", "target": [0.0, -0.92, 1.70], "influence": 0.55}
+ ],
+ "rotate": {}
+}

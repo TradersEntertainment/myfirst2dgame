@@ -311,7 +311,7 @@
         {
           "param": "y",
           "by": "here",
-          "keys": [[5.75, 0.6], [8.5, 0.6], [8.6, 0], [5.6, 0]],
+          "keys": [[5.6, 0], [5.75, 0.6], [8.5, 0.6], [8.6, 0]],
           "interp": "linear"
         }
       ]
@@ -819,7 +819,7 @@
   },
   "computed": {"calm": "between(hour, 5.9, 6.6)", "dawn_light": {"expr": "smooth(5.6, 6.2, hour)", "hold": "max"}},
   "integrators": {
-    "kettle": {"rate": "if(brazier_lit, 0.25, -0.05)", "min": 0, "max": 1, "initial": 0},
+    "kettle_heat": {"rate": "if(brazier_lit, 0.25, -0.05)", "min": 0, "max": 1, "initial": 0},
     "ember": {
       "rate": "2.0",
       "per": "sky_forward",
@@ -858,7 +858,7 @@
       ]
     },
     {
-      "id": "sundial",
+      "id": "sundial_done",
       "when": "sundial.on",
       "do": [
         {"do": "place_item", "item": "gear_small", "at": {"seg": "s_ab", "x": 18.1}},
@@ -895,7 +895,7 @@
     },
     {
       "id": "kettle_boil",
-      "when": "kettle > 0.9",
+      "when": "kettle_heat > 0.9",
       "rearm": true,
       "do": [
         {"do": "burst", "emitter": "steam", "count": 15}
@@ -1186,7 +1186,7 @@
         "at": {"on": "kettle"},
         "radius": 6,
         "binds": [
-          {"param": "gain", "by": "kettle", "keys": [[0.3, 0], [1, 1]]}
+          {"param": "gain", "by": "kettle_heat", "keys": [[0.3, 0], [1, 1]]}
         ]
       }
     ]
@@ -1233,7 +1233,7 @@
       "velocity": [0, 0.3, 0],
       "wind": 1.0,
       "binds": [
-        {"param": "rate", "by": "kettle", "keys": [[0.4, 0], [1, 10]]}
+        {"param": "rate", "by": "kettle_heat", "keys": [[0.4, 0], [1, 10]]}
       ]
     },
     {
