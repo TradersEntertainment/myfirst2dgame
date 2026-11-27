@@ -1,0 +1,348 @@
+{
+ "timeline": "previews/audio/kf1/kf1_a.json",
+ "out_mp4": "previews/kf1/KF1_A_sound.mp4",
+ "out_wav": "previews/audio/kf1/KF1_A_sound.wav",
+ "measured_wav": {
+  "lufs_i": -24.0,
+  "lra_lu": 14.4,
+  "true_peak_dbtp": -3.1
+ },
+ "measured_mp4_audio": {
+  "lufs_i": -24.1,
+  "lra_lu": 14.4,
+  "true_peak_dbtp": -3.0
+ },
+ "target_lufs": -24.0,
+ "ceiling_dbtp": -1.5,
+ "sources": [
+  {
+   "name": "hush",
+   "kind": "catalogue",
+   "id": "amb_pro_town_hush",
+   "status": "provisional"
+  },
+  {
+   "name": "room",
+   "kind": "catalogue",
+   "id": "amb_pro_workshop_room",
+   "status": "provisional"
+  },
+  {
+   "name": "lantern",
+   "kind": "catalogue",
+   "id": "loop_cmn_lantern_flame",
+   "status": "provisional"
+  },
+  {
+   "name": "shutter",
+   "kind": "catalogue",
+   "id": "sfx_kzy_shutter_clack",
+   "status": "provisional"
+  },
+  {
+   "name": "wind",
+   "kind": "synth",
+   "recipe": "wind",
+   "params": {
+    "seed": 41,
+    "gust_rate": 0.06
+   }
+  },
+  {
+   "name": "leaves",
+   "kind": "synth",
+   "recipe": "leaves",
+   "params": {
+    "seed": 42,
+    "gust_seed": 41,
+    "gust_rate": 0.06
+   }
+  },
+  {
+   "name": "wires",
+   "kind": "synth",
+   "recipe": "wires",
+   "params": {
+    "seed": 43,
+    "gust_seed": 41,
+    "gust_rate": 0.06
+   }
+  },
+  {
+   "name": "drips_l",
+   "kind": "synth",
+   "recipe": "drips",
+   "params": {
+    "seed": 44,
+    "rate": 0.35
+   }
+  },
+  {
+   "name": "drips_r",
+   "kind": "synth",
+   "recipe": "drips",
+   "params": {
+    "seed": 54,
+    "rate": 0.25
+   }
+  },
+  {
+   "name": "bakery",
+   "kind": "synth",
+   "recipe": "bakery",
+   "params": {
+    "seed": 45,
+    "mixer_on": [
+     0.0,
+     26.0
+    ],
+    "slaps": [
+     28.7,
+     29.6,
+     30.9,
+     32.3,
+     33.1,
+     40.6,
+     41.5
+    ],
+    "peel": 36.4,
+    "door": 44.2
+   }
+  },
+  {
+   "name": "dog",
+   "kind": "synth",
+   "recipe": "dog",
+   "params": {
+    "seed": 46,
+    "barks": [
+     [
+      5.4,
+      1.0
+     ],
+     [
+      6.1,
+      0.85
+     ]
+    ]
+   }
+  },
+  {
+   "name": "dog2",
+   "kind": "synth",
+   "recipe": "dog",
+   "params": {
+    "seed": 56,
+    "barks": [
+     [
+      8.2,
+      0.8
+     ],
+     [
+      42.6,
+      0.7
+     ]
+    ]
+   }
+  },
+  {
+   "name": "steps",
+   "kind": "synth",
+   "recipe": "crepe_steps",
+   "params": {
+    "seed": 47,
+    "times": [
+     12.4,
+     12.95,
+     13.51,
+     14.08,
+     14.67,
+     15.29,
+     15.95,
+     16.66,
+     17.45,
+     18.37
+    ],
+    "level": 1.0
+   }
+  },
+  {
+   "name": "cloth",
+   "kind": "synth",
+   "recipe": "cloth",
+   "params": {
+    "seed": 48,
+    "t0": 18.75,
+    "length": 0.8
+   }
+  },
+  {
+   "name": "bus",
+   "kind": "synth",
+   "recipe": "bus_far",
+   "params": {
+    "seed": 49,
+    "t0": 53.0,
+    "rise": 6.5
+   }
+  }
+ ],
+ "events": [
+  {
+   "src": "hush",
+   "t": 0.0,
+   "dur": 60.0,
+   "pan": 0.0,
+   "z": 3,
+   "gain_db": -6,
+   "note": "",
+   "rms_dbfs_pre_norm": -32.9
+  },
+  {
+   "src": "room",
+   "t": 0.0,
+   "dur": 60.0,
+   "pan": 0.05,
+   "z": 6,
+   "gain_db": -22,
+   "note": "Nebahat's open window above: a room's air",
+   "rms_dbfs_pre_norm": -63.3
+  },
+  {
+   "src": "wind",
+   "t": 0.0,
+   "dur": 60.0,
+   "pan": 0.25,
+   "z": 6,
+   "gain_db": -17,
+   "note": "",
+   "rms_dbfs_pre_norm": -50.2
+  },
+  {
+   "src": "leaves",
+   "t": 0.0,
+   "dur": 60.0,
+   "pan": 0.65,
+   "z": 4,
+   "gain_db": -9,
+   "note": "plane tree overhead, right",
+   "rms_dbfs_pre_norm": -37.8
+  },
+  {
+   "src": "wires",
+   "t": 0.0,
+   "dur": 60.0,
+   "pan": 0.35,
+   "z": 9,
+   "gain_db": -14,
+   "note": "",
+   "rms_dbfs_pre_norm": -60.8
+  },
+  {
+   "src": "drips_l",
+   "t": 0.0,
+   "dur": 60.0,
+   "pan": -0.35,
+   "z": 4,
+   "gain_db": -15,
+   "note": "",
+   "rms_dbfs_pre_norm": -52.5
+  },
+  {
+   "src": "drips_r",
+   "t": 0.0,
+   "dur": 60.0,
+   "pan": 0.5,
+   "z": 6,
+   "gain_db": -17,
+   "note": "",
+   "rms_dbfs_pre_norm": -59.1
+  },
+  {
+   "src": "bakery",
+   "t": 0.0,
+   "dur": 60.0,
+   "pan": -0.75,
+   "z": 11,
+   "gain_db": 0,
+   "note": "behind steamed glass, left",
+   "rms_dbfs_pre_norm": -37.0
+  },
+  {
+   "src": "lantern",
+   "t": 0.0,
+   "dur": 60.0,
+   "pan": -0.12,
+   "z": 2.5,
+   "gain_db": -3,
+   "note": "his lantern, the nearest thing",
+   "rms_dbfs_pre_norm": -38.0
+  },
+  {
+   "src": "dog",
+   "t": 0.0,
+   "dur": 60.0,
+   "pan": -0.75,
+   "z": 220,
+   "gain_db": 14,
+   "note": "",
+   "rms_dbfs_pre_norm": -63.0
+  },
+  {
+   "src": "dog2",
+   "t": 0.0,
+   "dur": 60.0,
+   "pan": -0.92,
+   "z": 420,
+   "gain_db": 16,
+   "note": "",
+   "rms_dbfs_pre_norm": -63.5
+  },
+  {
+   "src": "steps",
+   "t": 0.0,
+   "dur": 60.0,
+   "pan": [
+    0.6,
+    0.02
+   ],
+   "z": 4,
+   "gain_db": -7,
+   "note": "Lale's crepe soles, wet cobble, stopping",
+   "rms_dbfs_pre_norm": -44.8
+  },
+  {
+   "src": "cloth",
+   "t": 0.0,
+   "dur": 60.0,
+   "pan": 0.02,
+   "z": 4,
+   "gain_db": -9,
+   "note": "",
+   "rms_dbfs_pre_norm": -59.4
+  },
+  {
+   "src": "shutter",
+   "t": 27.1,
+   "dur": 0.11,
+   "pan": 0.45,
+   "z": 30,
+   "gain_db": -2,
+   "note": "",
+   "rms_dbfs_pre_norm": -53.1
+  },
+  {
+   "src": "bus",
+   "t": 0.0,
+   "dur": 60.0,
+   "pan": -0.3,
+   "z": 600,
+   "gain_db": 8,
+   "note": "the first bus, far below: the one new sound (not ducked)"
+  }
+ ],
+ "loudness_png": "previews/audio/kf1/KF1_A_sound_loudness.png",
+ "short_term_min_lufs": -39.6,
+ "short_term_max_lufs": -21.9,
+ "verdict": "none - measured only; for a human listener (docs/AUDIO_DIRECTION.md §11)"
+}

@@ -1,0 +1,106 @@
+{
+ "title": "Text meter · localisation",
+ "subtitle": "../Sunturn/Content/Sunturn/Data/loc · 59 tr keys, 59 en keys",
+ "pass": false,
+ "checks": [
+  {
+   "key": "text.loc_missing",
+   "value": 0,
+   "lo": null,
+   "hi": 0,
+   "bar": "N-8",
+   "P": false,
+   "pass": true,
+   "note": "only tr 0, only en 0, empty 0",
+   "label": "key parity and empty strings"
+  },
+  {
+   "key": "text.banned_hits",
+   "value": 7,
+   "lo": null,
+   "hi": 0,
+   "bar": "N-8",
+   "P": false,
+   "pass": false,
+   "note": "tr:lens_blue_hour(Mavi Saat), tr:journal_postcards(Kartpostal), tr:journal_lenses(Mercek), en:ch_sandbox_title(Test Garden), en:pc_sandbox(Test Garden), en:journal_sketches(Grandpa), en:nb_sbx_open_1(Test Garden)",
+   "label": "banned / retired-frame strings"
+  },
+  {
+   "key": "text.typography_hits",
+   "value": 1,
+   "lo": null,
+   "hi": 0,
+   "bar": "N-8",
+   "P": false,
+   "pass": false,
+   "note": "en:journal_sketches straight apostrophe",
+   "label": "typography"
+  }
+ ],
+ "info": [
+  "retired  tr lens_blue_hour                   Mavi Saat",
+  "retired  tr journal_postcards                Kartpostal",
+  "retired  tr journal_lenses                   Mercek",
+  "retired  en ch_sandbox_title                 Test Garden",
+  "retired  en pc_sandbox                       Test Garden",
+  "retired  en journal_sketches                 Grandpa",
+  "retired  en nb_sbx_open_1                    Test Garden"
+ ],
+ "panels": [],
+ "data": {
+  "only_tr": [],
+  "only_en": [],
+  "empty": [],
+  "hits": [
+   [
+    "tr",
+    "lens_blue_hour",
+    "retired",
+    "Mavi Saat"
+   ],
+   [
+    "tr",
+    "journal_postcards",
+    "retired",
+    "Kartpostal"
+   ],
+   [
+    "tr",
+    "journal_lenses",
+    "retired",
+    "Mercek"
+   ],
+   [
+    "en",
+    "ch_sandbox_title",
+    "retired",
+    "Test Garden"
+   ],
+   [
+    "en",
+    "pc_sandbox",
+    "retired",
+    "Test Garden"
+   ],
+   [
+    "en",
+    "journal_sketches",
+    "retired",
+    "Grandpa"
+   ],
+   [
+    "en",
+    "nb_sbx_open_1",
+    "retired",
+    "Test Garden"
+   ]
+  ],
+  "typography": [
+   [
+    "en",
+    "journal_sketches",
+    "straight apostrophe"
+   ]
+  ]
+ }
+}

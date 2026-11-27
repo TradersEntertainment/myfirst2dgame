@@ -1,0 +1,204 @@
+{
+ "title": "Text meter · notebook",
+ "subtitle": "../docs/design/NOTEBOOK.md · 49 spoken Turkish lines",
+ "pass": false,
+ "checks": [
+  {
+   "key": "text.voiced_lines",
+   "value": 49,
+   "lo": null,
+   "hi": 110,
+   "bar": "N-3",
+   "P": false,
+   "pass": true,
+   "note": "",
+   "label": "voiced lines"
+  },
+  {
+   "key": "text.voice_minutes",
+   "value": 4.8,
+   "lo": null,
+   "hi": 12,
+   "bar": "N-3",
+   "P": true,
+   "pass": true,
+   "note": "",
+   "label": "voice minutes"
+  },
+  {
+   "key": "text.banned_hits",
+   "value": 11,
+   "lo": null,
+   "hi": 0,
+   "bar": "N-8",
+   "P": false,
+   "pass": false,
+   "note": "Hıdır; Japonya; Kapadokya; Mansur; Shōkei",
+   "label": "banned / retired-frame words"
+  },
+  {
+   "key": "text.typography_hits",
+   "value": 8,
+   "lo": null,
+   "hi": 0,
+   "bar": "N-8",
+   "P": false,
+   "pass": false,
+   "note": "straight apostrophe",
+   "label": "Turkish typography"
+  }
+ ],
+ "info": [],
+ "panels": [
+  "voice minutes per section (rates [P] {'grandfather': 2.6, 'lale': 3.4})"
+ ],
+ "data": {
+  "lines": 49,
+  "voice_minutes": 4.79751,
+  "per_section": {
+   "The opening of": [
+    1,
+    0.06373
+   ],
+   "P — Saatli": [
+    7,
+    0.62745
+   ],
+   "I — Kapadokya": [
+    7,
+    0.69419
+   ],
+   "IV — Nil": [
+    7,
+    0.65649
+   ],
+   "IX — Prag": [
+    7,
+    0.88575
+   ],
+   "X — Japonya": [
+    7,
+    0.773
+   ],
+   "XII — Kuzey": [
+    7,
+    0.78544
+   ],
+   "F — Saatli": [
+    6,
+    0.31146
+   ]
+  },
+  "hits": [
+   [
+    "I — Kapadokya · Şafak · Hıdır",
+    "Hıdır balonu annesinin çarşaflarından dikti. On do",
+    "retired",
+    "Hıdır"
+   ],
+   [
+    "I — Kapadokya · Şafak · Hıdır",
+    "Eldivenlerimi camla birlikte Hıdır'a bıraktım.",
+    "retired",
+    "Hıdır"
+   ],
+   [
+    "IV — Nil · Öğle · Mansur",
+    "Sıtmaya tutuldum. Kırk gün Mansur'un anasının evin",
+    "retired",
+    "Mansur"
+   ],
+   [
+    "IV — Nil · Öğle · Mansur",
+    "Mansur on yaşındaydı. Öğlen suyumu o getirirdi, ya",
+    "retired",
+    "Mansur"
+   ],
+   [
+    "IV — Nil · Öğle · Mansur",
+    "Mansur saat istedi.",
+    "retired",
+    "Mansur"
+   ],
+   [
+    "X — Japonya · Yatsı · Shōkei",
+    "Shōkei geceyi tütsüyle ölçerdi. Koku değişince saa",
+    "retired",
+    "Shōkei"
+   ],
+   [
+    "I — Kapadokya · Şafak · Hıdır",
+    "(heading)",
+    "retired",
+    "Kapadokya"
+   ],
+   [
+    "I — Kapadokya · Şafak · Hıdır",
+    "(heading)",
+    "retired",
+    "Hıdır"
+   ],
+   [
+    "IV — Nil · Öğle · Mansur",
+    "(heading)",
+    "retired",
+    "Mansur"
+   ],
+   [
+    "X — Japonya · Yatsı · Shōkei",
+    "(heading)",
+    "retired",
+    "Japonya"
+   ],
+   [
+    "X — Japonya · Yatsı · Shōkei",
+    "(heading)",
+    "retired",
+    "Shōkei"
+   ]
+  ],
+  "typography": [
+   [
+    "I — Kapadokya · Şafak · Hıdır",
+    "Eldivenlerimi camla birlikte Hıdır'a bıraktım.",
+    "straight apostrophe"
+   ],
+   [
+    "IV — Nil · Öğle · Mansur",
+    "Sıtmaya tutuldum. Kırk gün Mansur'un anasının evin",
+    "straight apostrophe"
+   ],
+   [
+    "IX — Prag · Yatsıdan Önce · Dört komşu",
+    "Bir kış Ladislav'ın babasının çatı katında kaldım.",
+    "straight apostrophe"
+   ],
+   [
+    "IX — Prag · Yatsıdan Önce · Dört komşu",
+    "Věra bana palto dikti. Baharda Ladislav'la evlenec",
+    "straight apostrophe"
+   ],
+   [
+    "XII — Kuzey · Gece Yarısı · Signe",
+    "Halvor'un teknesi akşam sekizde dönerdi. Signe pen",
+    "straight apostrophe"
+   ],
+   [
+    "XII — Kuzey · Gece Yarısı · Signe",
+    "O gece sis vardı. Makine ikide kurulacaktı. Ben Si",
+    "straight apostrophe"
+   ],
+   [
+    "XII — Kuzey · Gece Yarısı · Signe",
+    "Camı Signe'ye bıraktım. Hiçbir şey demedim.",
+    "straight apostrophe"
+   ],
+   [
+    "F — Saatli · the back of the book: *Akşamlar* / Evenings",
+    "Fener 18.49. İki bardak. Lokum'un camı çatladı, de",
+    "straight apostrophe"
+   ]
+  ],
+  "feelings": []
+ }
+}

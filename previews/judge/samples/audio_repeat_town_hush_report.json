@@ -1,0 +1,37 @@
+{
+ "title": "Repeat detector · amb_pro_town_hush.ogg",
+ "subtitle": "27.4 s; similarity of 0.25 s spectral frames at lags 5-120 s",
+ "pass": false,
+ "checks": [
+  {
+   "key": "audio.repeat_min_lag_s",
+   "value": 27.4,
+   "lo": 120,
+   "hi": null,
+   "bar": "S-4",
+   "P": false,
+   "pass": false,
+   "note": "a looped bed shorter than 120 s repeats at its own length",
+   "label": "loop length of the file itself (s)"
+  },
+  {
+   "key": "audio.repeat_corr",
+   "value": 0.08373,
+   "lo": null,
+   "hi": 0.6,
+   "bar": "S-4",
+   "P": true,
+   "pass": true,
+   "note": "at lag 21.75 s",
+   "label": "strongest repeat below 120 s"
+  }
+ ],
+ "info": [],
+ "panels": [
+  ""
+ ],
+ "data": {
+  "peak_lag_s": 21.75,
+  "peak_sim": 0.08373
+ }
+}

@@ -20,6 +20,16 @@ from PIL import Image, ImageDraw
 
 from . import sheet as S
 
+
+def _read_json(p):
+    with open(p, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def _lines(p):
+    with open(p, encoding="utf-8") as f:
+        return f.read().splitlines(True)
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 VOWELS = set("aeıioöuüâîûAEIİOÖUÜÂÎÛ")
 
@@ -71,7 +81,7 @@ def parse_notebook(path):
     """[(section, speaker, text)] for the spoken Turkish lines."""
     out = []
     sec = ""
-    for raw in open(path, encoding="utf-8"):
+    for raw in _lines(path):
         line = raw.rstrip("\n")
         if line.startswith("## "):
             sec = line[3:].strip()
@@ -123,7 +133,7 @@ def notebook_sheet(path):
         typos += [(sec, t[:50], n) for n in ty]
         feels += [(sec, t[:50], w) for w in fe]
     # retired words may also sit in the section headings the page shows
-    for raw in open(path, encoding="utf-8"):
+    for raw in _lines(path):
         if raw.startswith("## "):
             for k, w in lint_line(raw[3:], "tr", R)[0]:
                 hits.append((raw[3:].strip()[:40], "(heading)", k, w))
@@ -144,8 +154,8 @@ def notebook_sheet(path):
 
 def loc_sheet(loc_dir):
     R = rules()
-    tr = json.load(open(os.path.join(loc_dir, "tr.json"), encoding="utf-8"))
-    en = json.load(open(os.path.join(loc_dir, "en.json"), encoding="utf-8"))
+    tr = _read_json(os.path.join(loc_dir, "tr.json"))
+    en = _read_json(os.path.join(loc_dir, "en.json"))
     ts, es = tr.get("strings", tr), en.get("strings", en)
     only_tr = sorted(set(ts) - set(es))
     only_en = sorted(set(es) - set(ts))

@@ -300,9 +300,13 @@ def report(x, fs, events=(), kind="mix", name="capture"):
     return sh
 
 
-def repeat_sheet(x, fs, name="bed"):
+def repeat_sheet(x, fs, name="bed", looped_file=True):
+    """looped_file: the file is played as a loop in the game, so it also repeats at its own length."""
     lags, sim = repeat_scan(x, fs)
     sh = S.Sheet("Repeat detector · " + name, "%.1f s; similarity of 0.25 s spectral frames at lags 5-120 s" % (len(x) / fs), panel_w=900)
+    if looped_file:
+        sh.check("audio.repeat_min_lag_s", round(len(x) / fs, 2), label="loop length of the file itself (s)",
+                 note="a looped bed shorter than 120 s repeats at its own length")
     sh.panel(plot_xy(lags, sim, hline=0.6, label="mean cosine similarity vs lag (s); red = 0.6"), "")
     if len(sim):
         i = int(np.argmax(sim))
@@ -421,6 +425,7 @@ def main(argv=None):
     ap.add_argument("--a", default="")
     ap.add_argument("--b", default="")
     ap.add_argument("--title", default="Dinleme · Listening")
+    ap.add_argument("--capture", action="store_true", help="repeat: the file is a capture, not a looped bed")
     ap.add_argument("--out", required=True)
     a = ap.parse_args(argv)
     if a.tool == "listen":
@@ -432,7 +437,7 @@ def main(argv=None):
     if a.tool == "report":
         sh = report(x, fs, load_events(a.events), a.kind, name)
     elif a.tool == "repeat":
-        sh = repeat_sheet(x, fs, name)
+        sh = repeat_sheet(x, fs, name, looped_file=not a.capture)
     else:
         sh, _ = phrase_sheet(x, fs, musicxml_midi(a.score), name)
     jpg, _ = sh.write(a.out)

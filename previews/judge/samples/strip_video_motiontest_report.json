@@ -1,0 +1,32 @@
+{
+ "title": "Strip · motion test film (video, 4 fps sample)",
+ "subtitle": "12 frames, dt 0.5000 s, ../previews/character/motion/lale_motion_test_01.mp4",
+ "pass": true,
+ "checks": [],
+ "info": [],
+ "panels": [
+  "contact sheet: 12 frames at fixed dt",
+  "onion skin (all frames; early blue, late orange)",
+  "spacing chart (tracked points; bars = step per frame)",
+  "silhouettes at 194 px (game size), 8 frames · ESTIMATED against the median frame (moving light enters it; give RGBA frames for a gate) (scaled from 3075 px wide)",
+  "silhouettes at 40 px (far), native pixels",
+  "timing bar with events"
+ ],
+ "data": {
+  "t": [
+   0.0,
+   0.5,
+   1.0,
+   1.5,
+   2.0,
+   2.5,
+   3.25,
+   3.75,
+   4.25,
+   4.75,
+   5.25,
+   5.75
+  ],
+  "events": []
+ }
+}

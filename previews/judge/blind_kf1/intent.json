@@ -1,0 +1,48 @@
+{
+ "names a woman (Lale)": [
+  "woman",
+  "girl",
+  "lady",
+  "kadın",
+  "kız",
+  "hanım"
+ ],
+ "names a man (the known misread)": [
+  "man=",
+  "men=",
+  "male",
+  "adam=",
+  "adamı",
+  "erkek",
+  "bey="
+ ],
+ "adults or teenagers, not small children": [
+  "adult",
+  "yetişkin",
+  "teen",
+  "genç",
+  "not for children",
+  "not a children"
+ ],
+ "night or evening": [
+  "night",
+  "evening",
+  "dusk",
+  "gece",
+  "akşam"
+ ],
+ "a lantern or the light by the door": [
+  "lantern",
+  "lamp",
+  "fener",
+  "lamba"
+ ],
+ "the shop clock": [
+  "clock",
+  "saat"
+ ],
+ "the woman at the window": [
+  "window",
+  "pencere"
+ ]
+}

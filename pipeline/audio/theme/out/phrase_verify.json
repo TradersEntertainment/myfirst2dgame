@@ -1,0 +1,432 @@
+{
+ "tool": "pipeline/audio/theme/phrase_verify.py",
+ "note": "measured, not heard",
+ "bells": {
+  "yegah": {
+   "hum": {
+    "want_hz": 73.336,
+    "got_hz": 73.309,
+    "error_cents": -0.65
+   },
+   "prime": {
+    "want_hz": 146.672,
+    "got_hz": 146.64,
+    "error_cents": -0.38
+   },
+   "tierce": {
+    "want_hz": 173.855,
+    "got_hz": 173.858,
+    "error_cents": 0.03
+   },
+   "quint": {
+    "want_hz": 220.0,
+    "got_hz": 220.002,
+    "error_cents": 0.02
+   },
+   "nominal": {
+    "want_hz": 293.345,
+    "got_hz": 293.344,
+    "error_cents": -0.01
+   },
+   "max_abs_error_prime_nominal_cents": 0.38,
+   "max_abs_error_all_cents": 0.65
+  },
+  "dugah": {
+   "hum": {
+    "want_hz": 110.0,
+    "got_hz": 109.976,
+    "error_cents": -0.38
+   },
+   "prime": {
+    "want_hz": 220.0,
+    "got_hz": 219.963,
+    "error_cents": -0.29
+   },
+   "tierce": {
+    "want_hz": 260.772,
+    "got_hz": 260.775,
+    "error_cents": 0.02
+   },
+   "quint": {
+    "want_hz": 329.987,
+    "got_hz": 329.99,
+    "error_cents": 0.02
+   },
+   "nominal": {
+    "want_hz": 440.0,
+    "got_hz": 439.99,
+    "error_cents": -0.04
+   },
+   "max_abs_error_prime_nominal_cents": 0.29,
+   "max_abs_error_all_cents": 0.38
+  },
+  "segah": {
+   "hum": {
+    "want_hz": 122.132,
+    "got_hz": 122.109,
+    "error_cents": -0.33
+   },
+   "prime": {
+    "want_hz": 244.265,
+    "got_hz": 244.226,
+    "error_cents": -0.27
+   },
+   "tierce": {
+    "want_hz": 293.345,
+    "got_hz": 293.349,
+    "error_cents": 0.02
+   },
+   "quint": {
+    "want_hz": 366.383,
+    "got_hz": 366.386,
+    "error_cents": 0.02
+   },
+   "nominal": {
+    "want_hz": 488.53,
+    "got_hz": 488.517,
+    "error_cents": -0.05
+   },
+   "max_abs_error_prime_nominal_cents": 0.27,
+   "max_abs_error_all_cents": 0.33
+  },
+  "cargah": {
+   "hum": {
+    "want_hz": 130.386,
+    "got_hz": 130.364,
+    "error_cents": -0.3
+   },
+   "prime": {
+    "want_hz": 260.772,
+    "got_hz": 260.732,
+    "error_cents": -0.26
+   },
+   "tierce": {
+    "want_hz": 309.099,
+    "got_hz": 309.103,
+    "error_cents": 0.02
+   },
+   "quint": {
+    "want_hz": 391.142,
+    "got_hz": 391.145,
+    "error_cents": 0.02
+   },
+   "nominal": {
+    "want_hz": 521.543,
+    "got_hz": 521.528,
+    "error_cents": -0.05
+   },
+   "max_abs_error_prime_nominal_cents": 0.26,
+   "max_abs_error_all_cents": 0.3
+  },
+  "neva": {
+   "hum": {
+    "want_hz": 146.672,
+    "got_hz": 146.651,
+    "error_cents": -0.25
+   },
+   "prime": {
+    "want_hz": 293.345,
+    "got_hz": 293.304,
+    "error_cents": -0.24
+   },
+   "tierce": {
+    "want_hz": 347.709,
+    "got_hz": 347.713,
+    "error_cents": 0.02
+   },
+   "quint": {
+    "want_hz": 440.0,
+    "got_hz": 440.004,
+    "error_cents": 0.02
+   },
+   "nominal": {
+    "want_hz": 586.69,
+    "got_hz": 586.67,
+    "error_cents": -0.06
+   },
+   "max_abs_error_prime_nominal_cents": 0.24,
+   "max_abs_error_all_cents": 0.25
+  },
+  "huseyni": {
+   "hum": {
+    "want_hz": 164.993,
+    "got_hz": 164.974,
+    "error_cents": -0.2
+   },
+   "prime": {
+    "want_hz": 329.987,
+    "got_hz": 329.945,
+    "error_cents": -0.22
+   },
+   "tierce": {
+    "want_hz": 391.142,
+    "got_hz": 391.146,
+    "error_cents": 0.02
+   },
+   "quint": {
+    "want_hz": 494.961,
+    "got_hz": 494.965,
+    "error_cents": 0.01
+   },
+   "nominal": {
+    "want_hz": 659.974,
+    "got_hz": 659.949,
+    "error_cents": -0.06
+   },
+   "max_abs_error_prime_nominal_cents": 0.22,
+   "max_abs_error_all_cents": 0.22
+  }
+ },
+ "chime_hour_dry_vs_score": {
+  "strokes_found": 22,
+  "score_notes": 22,
+  "matched": 22,
+  "missed_score_notes": [],
+  "pitch_class_error_cents": [
+   0.32,
+   0.34,
+   0.27,
+   0.3,
+   0.34,
+   0.38,
+   0.27,
+   0.33,
+   0.27,
+   0.33,
+   0.4,
+   0.34,
+   0.33,
+   0.27,
+   0.35,
+   0.34,
+   0.51,
+   0.5,
+   0.52,
+   0.52,
+   0.51,
+   0.51
+  ],
+  "interval_error_cents": [
+   0.02,
+   -0.07,
+   0.03,
+   0.04,
+   0.04,
+   -0.11,
+   0.06,
+   -0.06,
+   0.06,
+   0.07,
+   -0.06,
+   -0.01,
+   -0.06,
+   0.08,
+   -0.01,
+   0.17,
+   -0.01,
+   0.02,
+   0.0,
+   -0.01,
+   0.0
+  ],
+  "max_abs_interval_error_cents": 0.17,
+  "max_abs_pitch_class_error_cents": 0.52
+ },
+ "chime_hour_tower_vs_score": {
+  "strokes_found": 20,
+  "score_notes": 22,
+  "matched": 20,
+  "missed_score_notes": [
+   6,
+   11
+  ],
+  "pitch_class_error_cents": [
+   2.03,
+   1.31,
+   1.25,
+   2.0,
+   1.35,
+   0.78,
+   2.07,
+   1.24,
+   2.06,
+   1.57,
+   2.04,
+   1.27,
+   1.33,
+   2.1,
+   -0.48,
+   -0.43,
+   -0.46,
+   -0.43,
+   -0.44,
+   -0.46
+  ],
+  "interval_error_cents": [
+   -0.72,
+   -0.06,
+   0.75,
+   -0.65,
+   -0.57,
+   -0.83,
+   0.82,
+   -0.49,
+   -0.77,
+   0.06,
+   0.77,
+   -2.58,
+   0.05,
+   -0.03,
+   0.03,
+   -0.01,
+   -0.02
+  ],
+  "max_abs_interval_error_cents": 2.58,
+  "max_abs_pitch_class_error_cents": 2.1
+ },
+ "f_chime_strokes_tracked": 22,
+ "f_chime_vs_score": {
+  "strokes_found": 22,
+  "score_notes": 22,
+  "matched": 22,
+  "missed_score_notes": [],
+  "pitch_class_error_cents": [
+   2.06,
+   21.99,
+   -8.31,
+   -9.7,
+   0.81,
+   0.98,
+   -1.26,
+   2.05,
+   1.26,
+   4.71,
+   1.56,
+   -1.36,
+   2.13,
+   1.26,
+   1.34,
+   2.39,
+   -0.48,
+   -0.45,
+   7.25,
+   0.45,
+   -0.43,
+   10.99
+  ],
+  "interval_error_cents": [
+   19.93,
+   -30.3,
+   -1.39,
+   10.51,
+   0.17,
+   -2.24,
+   3.31,
+   -0.79,
+   3.45,
+   -3.15,
+   -2.92,
+   3.49,
+   -0.87,
+   0.08,
+   1.05,
+   -2.87,
+   0.03,
+   7.7,
+   -6.8,
+   -0.88,
+   11.42
+  ],
+  "max_abs_interval_error_cents": 30.3,
+  "max_abs_pitch_class_error_cents": 21.99
+ },
+ "iron_vs_score": {
+  "strokes_found": 16,
+  "score_notes": 16,
+  "matched": 16,
+  "missed_score_notes": [],
+  "pitch_class_error_cents": [
+   0.13,
+   0.22,
+   0.11,
+   0.18,
+   0.18,
+   0.12,
+   0.17,
+   0.14,
+   0.24,
+   0.21,
+   0.16,
+   0.23,
+   0.25,
+   0.09,
+   0.11,
+   0.11
+  ],
+  "interval_error_cents": [
+   0.09,
+   -0.11,
+   0.07,
+   0.0,
+   -0.06,
+   0.05,
+   -0.03,
+   0.1,
+   -0.03,
+   -0.05,
+   0.07,
+   0.02,
+   -0.16,
+   0.02,
+   -0.0
+  ],
+  "max_abs_interval_error_cents": 0.16,
+  "max_abs_pitch_class_error_cents": 0.25
+ },
+ "m2_iron_phrase_inside_f_chime": {
+  "longest_run_consecutive_intervals": 7,
+  "at(iron_index, chime_index)": [
+   0,
+   8
+  ],
+  "required": 6,
+  "pass": true
+ },
+ "m2_iron_phrase_inside_tower_chime_no_escapement": {
+  "longest_run_consecutive_intervals": 5,
+  "at(iron_index, chime_index)": [
+   8,
+   0
+  ]
+ },
+ "f_chime_strokes_beyond_10c": [
+  [
+   1,
+   21.99
+  ],
+  [
+   21,
+   10.99
+  ]
+ ],
+ "summary": {
+  "tower_chime_max_interval_error_cents": 2.58,
+  "m2_longest_run_tower_no_escapement": 5,
+  "f_chime_strokes_beyond_10c": [
+   [
+    1,
+    21.99
+   ],
+   [
+    21,
+    10.99
+   ]
+  ],
+  "bells_within_3c_prime_nominal": true,
+  "bells_max_abs_error_all_partials_cents": 0.65,
+  "chime_dry_max_interval_error_cents": 0.17,
+  "f_chime_max_interval_error_cents": 30.3,
+  "iron_max_interval_error_cents": 0.16,
+  "m2_longest_run": 7
+ }
+}

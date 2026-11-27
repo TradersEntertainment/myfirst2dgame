@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
+<score-partwise version="3.1">
+  <work><work-title>Demir ezgisi — akşam (A7.8)</work-title></work>
+  <identification><creator type="composer">GÜNDÖNDÜ audio direction (draft for a Turkish musician's reading)</creator><encoding><software>pipeline/audio/theme/chime.py</software></encoding></identification>
+  <part-list><score-part id="P1"><part-name>Sokağın demiri / the street's iron</part-name></score-part></part-list>
+  <part id="P1">
+    <measure number="1"><attributes><divisions>2</divisions><key><fifths>0</fifths></key><time><beats>6</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><direction placement="above"><direction-type><metronome><beat-unit>quarter</beat-unit><per-minute>66</per-minute></metronome></direction-type><sound tempo="66.0"/></direction>
+      <direction placement="above"><direction-type><words>Çeyrek — C</words></direction-type></direction>
+      <note><pitch><step>D</step><alter>-0.019</alter><octave>6</octave></pitch><duration>2</duration><type>quarter</type><lyric><text>Nevâ -1.9c</text></lyric></note>
+      <note><pitch><step>C</step><alter>-0.057</alter><octave>6</octave></pitch><duration>2</duration><type>quarter</type><lyric><text>Çargâh -5.7c</text></lyric></note>
+      <note><pitch><step>E</step><alter>0.019</alter><octave>6</octave></pitch><duration>2</duration><type>quarter</type><lyric><text>Hüseynî +1.9c</text></lyric></note>
+      <note><pitch><step>B</step><alter>-0.189</alter><octave>5</octave></pitch><duration>6</duration><type>half</type><dot/><accidental>slash-flat</accidental><lyric><text>Segâh -18.9c</text></lyric></note>
+    </measure>
+    <measure number="2">
+      <direction placement="above"><direction-type><words>Çeyrek — D</words></direction-type></direction>
+      <note><pitch><step>C</step><alter>-0.057</alter><octave>6</octave></pitch><duration>2</duration><type>quarter</type><lyric><text>Çargâh -5.7c</text></lyric></note>
+      <note><pitch><step>D</step><alter>-0.019</alter><octave>6</octave></pitch><duration>2</duration><type>quarter</type><lyric><text>Nevâ -1.9c</text></lyric></note>
+      <note><pitch><step>B</step><alter>-0.189</alter><octave>5</octave></pitch><duration>2</duration><type>quarter</type><accidental>slash-flat</accidental><lyric><text>Segâh -18.9c</text></lyric></note>
+      <note><pitch><step>A</step><octave>5</octave></pitch><duration>6</duration><type>half</type><dot/><lyric><text>Dügâh +0.0c</text></lyric></note>
+    </measure>
+    <measure number="3">
+      <direction placement="above"><direction-type><words>Çeyrek — A</words></direction-type></direction>
+      <note><pitch><step>C</step><alter>-0.057</alter><octave>6</octave></pitch><duration>2</duration><type>quarter</type><lyric><text>Çargâh -5.7c</text></lyric></note>
+      <note><pitch><step>B</step><alter>-0.189</alter><octave>5</octave></pitch><duration>2</duration><type>quarter</type><accidental>slash-flat</accidental><lyric><text>Segâh -18.9c</text></lyric></note>
+      <note><pitch><step>D</step><alter>-0.019</alter><octave>6</octave></pitch><duration>2</duration><type>quarter</type><lyric><text>Nevâ -1.9c</text></lyric></note>
+      <note><pitch><step>A</step><octave>5</octave></pitch><duration>6</duration><type>half</type><dot/><lyric><text>Dügâh +0.0c</text></lyric></note>
+    </measure>
+    <measure number="4">
+      <direction placement="above"><direction-type><words>Çeyrek — B</words></direction-type></direction>
+      <note><pitch><step>B</step><alter>-0.189</alter><octave>5</octave></pitch><duration>2</duration><type>quarter</type><accidental>slash-flat</accidental><lyric><text>Segâh -18.9c</text></lyric></note>
+      <note><pitch><step>E</step><alter>0.019</alter><octave>6</octave></pitch><duration>2</duration><type>quarter</type><lyric><text>Hüseynî +1.9c</text></lyric></note>
+      <note><pitch><step>D</step><alter>-0.019</alter><octave>6</octave></pitch><duration>2</duration><type>quarter</type><lyric><text>Nevâ -1.9c</text></lyric></note>
+      <note><pitch><step>C</step><alter>-0.057</alter><octave>6</octave></pitch><duration>6</duration><type>half</type><dot/><lyric><text>Çargâh -5.7c</text></lyric></note>
+    <barline location="right"><bar-style>light-heavy</bar-style></barline></measure>
+  </part>
+</score-partwise>

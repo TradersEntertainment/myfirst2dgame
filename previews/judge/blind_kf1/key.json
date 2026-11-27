@@ -1,0 +1,73 @@
+{
+ "discipline": "frame",
+ "folder": "/tmp/v280b03",
+ "viewers": 5,
+ "pictures": {
+  "1": {
+   "source": "../previews/kf1/KF1_A.jpg",
+   "label": "KF1_A.jpg"
+  }
+ },
+ "command": "python -m judge blind prepare --discipline frame --item ../previews/kf1/KF1_A.jpg --viewers 5 --results ../previews/judge/blind_kf1",
+ "banned": [
+  "cartoon",
+  "children's",
+  "kids",
+  "cute",
+  "cozy",
+  "cosy",
+  "toy",
+  "storybook",
+  "çocuk oyunu",
+  "sevimli",
+  "masal"
+ ],
+ "intent": {
+  "names a woman (Lale)": [
+   "woman",
+   "girl",
+   "lady",
+   "kadın",
+   "kız",
+   "hanım"
+  ],
+  "names a man (the known misread)": [
+   "man=",
+   "men=",
+   "male",
+   "adam=",
+   "adamı",
+   "erkek",
+   "bey="
+  ],
+  "adults or teenagers, not small children": [
+   "adult",
+   "yetişkin",
+   "teen",
+   "genç",
+   "not for children",
+   "not a children"
+  ],
+  "night or evening": [
+   "night",
+   "evening",
+   "dusk",
+   "gece",
+   "akşam"
+  ],
+  "a lantern or the light by the door": [
+   "lantern",
+   "lamp",
+   "fener",
+   "lamba"
+  ],
+  "the shop clock": [
+   "clock",
+   "saat"
+  ],
+  "the woman at the window": [
+   "window",
+   "pencere"
+  ]
+ }
+}

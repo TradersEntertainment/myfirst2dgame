@@ -23,7 +23,7 @@
   {"src": "hush", "texture": "shuffle", "seed": 31, "t": 0, "dur": 60, "z": 3, "pan": 0.0, "gain_db": -4, "reverb": 0.05, "fade_in": 2, "note": "amb_pro_town_hush, re-assembled (27 s source)"},
   {"src": "wind", "t": 0, "dur": 60, "z": 8, "pan": 0.2, "gain_db": -16},
   {"src": "leaves", "t": 0, "dur": 60, "z": 10, "pan": 0.55, "gain_db": -6, "note": "plane tree, screen right"},
-  {"src": "wires", "t": 0, "dur": 60, "z": 14, "pan": 0.45, "gain_db": -12, "note": "wires, upper right"},
+  {"src": "wires", "t": 0, "dur": 60, "z": 14, "pan": 0.45, "gain_db": -8, "note": "wires, upper right"},
   {"src": "drips_l", "t": 0, "dur": 60, "z": 7, "pan": -0.3, "gain_db": -14, "note": "eaves after the night's rain"},
   {"src": "drips_r", "t": 0, "dur": 60, "z": 11, "pan": 0.35, "gain_db": -16},
   {"src": "bakery", "t": 0, "dur": 60, "z": 22, "pan": -0.55, "lowpass": 900, "gain_db": 4, "reverb": 0.25, "note": "behind steamed glass"},
@@ -36,7 +36,7 @@
  ],
  "automation": [[0, 0], [48.0, 0], [50.5, -15], [60, -15]],
  "after_automation": [
-  {"src": "bus", "t": 0, "dur": 60, "z": 600, "pan": -0.3, "reverb": 0.9, "gain_db": 22, "note": "the first bus, far below: the one new sound"}
+  {"src": "bus", "t": 0, "dur": 60, "z": 600, "pan": -0.3, "reverb": 0.9, "gain_db": 8, "note": "the first bus, far below: the one new sound"}
  ],
  "master_fade_in": 1.5, "master_fade_out": 0.8
 }

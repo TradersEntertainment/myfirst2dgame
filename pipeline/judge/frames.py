@@ -51,10 +51,19 @@ def load_image(p, max_w=None):
 
 
 def from_images(pattern_or_list, dt, max_w=None):
+    """RGBA frames (a render with film transparency) give exact figure masks from their alpha."""
     files = sorted(glob.glob(pattern_or_list)) if isinstance(pattern_or_list, str) else list(pattern_or_list)
     if not files:
         raise FileNotFoundError("no frames match %r" % (pattern_or_list,))
-    return Clip([load_image(f, max_w) for f in files], dt, source=str(pattern_or_list))
+    frames, masks = [], []
+    for f in files:
+        im = Image.open(f)
+        if max_w and im.width > max_w:
+            im = im.resize((max_w, int(round(im.height * max_w / im.width))), Image.LANCZOS)
+        if im.mode == "RGBA":
+            masks.append(np.asarray(im)[..., 3] > 127)
+        frames.append(np.asarray(im.convert("RGB"), np.float32) / 255.0)
+    return Clip(frames, dt, masks=masks if len(masks) == len(frames) else None, source=str(pattern_or_list))
 
 
 def from_video(path, dt, max_w=640, t0=0.0, t1=None):

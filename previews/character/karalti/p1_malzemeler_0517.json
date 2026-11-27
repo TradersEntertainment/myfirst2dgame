@@ -1,0 +1,50 @@
+{
+ "shot": "materials",
+ "hour": "05:17",
+ "material": "kadife",
+ "samples": 1,
+ "resolution": [
+  2880,
+  1620
+ ],
+ "scale": 1.5,
+ "figures": {
+  "living_rahmi": {
+   "pixels": 7643,
+   "height_px": 201,
+   "body_L_mean": 0.2086,
+   "body_L_p05": 0.0304,
+   "body_L_p95": 0.3832,
+   "ring_L_mean": 0.3646,
+   "delta_L": 0.156
+  },
+  "kadife": {
+   "pixels": 10497,
+   "height_px": 191,
+   "body_L_mean": 0.1278,
+   "body_L_p05": 0.1107,
+   "body_L_p95": 0.15,
+   "ring_L_mean": 0.3875,
+   "delta_L": 0.2596
+  },
+  "tul": {
+   "pixels": 10718,
+   "height_px": 191,
+   "body_L_mean": 0.2411,
+   "body_L_p05": 0.1572,
+   "body_L_p95": 0.3369,
+   "ring_L_mean": 0.3868,
+   "delta_L": 0.1457
+  },
+  "tasvir": {
+   "pixels": 11027,
+   "height_px": 191,
+   "body_L_mean": 0.1535,
+   "body_L_p05": 0.1143,
+   "body_L_p95": 0.2431,
+   "ring_L_mean": 0.3315,
+   "delta_L": 0.178
+  }
+ },
+ "note": "OKLab L; ring = 0.3-0.8 m around the silhouette excluding figures; delta_L = ring - body"
+}

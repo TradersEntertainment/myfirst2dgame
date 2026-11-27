@@ -7,37 +7,32 @@
  "timing_s": {
   "atelier": 177.6,
   "key": 128.1,
-  "render_total": 147.2,
-  "compose": 0.6,
+  "render_total": 437.1,
+  "compose": 1.0,
   "peers": 0.0,
-  "world": 99.5
+  "world": 259.5
  },
  "log": [
   "figure rigged_export.glb: 41676 triangles, rig yes (80 joints), front rig (high): the toes (foot -> ball bones) and the left-right axis of the shoulders agree within 2 deg",
   "  geometry cue alone points 1 deg from the rig front (high)",
-  "rendered pose_p1_durus.png 150x520 8 spp in 4.4 s",
-  "rendered sil_pose_p1_durus.png 57x193 4 spp in 0.3 s",
-  "rendered pose_p2_ilk_adim.png 236x520 8 spp in 4.5 s",
-  "rendered sil_pose_p2_ilk_adim.png 119x184 4 spp in 0.4 s",
-  "rendered pose_p3_kosu.png 230x520 8 spp in 4.3 s",
-  "rendered sil_pose_p3_kosu.png 125x194 4 spp in 0.4 s",
-  "rendered pose_p4_sicrama.png 200x520 8 spp in 3.6 s",
-  "rendered sil_pose_p4_sicrama.png 85x230 4 spp in 0.4 s",
-  "rendered pose_p5_inis.png 232x520 8 spp in 4.8 s",
-  "rendered sil_pose_p5_inis.png 77x159 4 spp in 0.4 s",
-  "rendered pose_p6_vurus_hazirlik.png 444x520 8 spp in 6.2 s",
-  "rendered sil_pose_p6_vurus_hazirlik.png 281x209 4 spp in 0.6 s",
-  "rendered pose_p7_vurus.png 498x520 8 spp in 5.6 s",
-  "rendered sil_pose_p7_vurus.png 338x179 4 spp in 0.5 s",
-  "rendered pose_p8_diz_cokme.png 232x520 8 spp in 2.9 s",
-  "rendered sil_pose_p8_diz_cokme.png 129x151 4 spp in 0.3 s",
-  "rendered pose_p9_esikte.png 294x520 8 spp in 3.4 s",
-  "rendered sil_pose_p9_esikte.png 132x131 4 spp in 0.2 s",
-  "rendered sil_standing.png 57x193 4 spp in 0.1 s",
+  "rendered turn_000.png 444x800 12 spp in 24.1 s",
+  "rendered turn_045.png 358x800 12 spp in 15.8 s",
+  "rendered turn_090.png 220x800 12 spp in 10.3 s",
+  "rendered turn_135.png 364x800 12 spp in 19.0 s",
+  "rendered turn_180.png 444x800 12 spp in 27.5 s",
+  "rendered detail_eller.png 480x480 16 spp in 16.4 s",
+  "rendered detail_yaka.png 480x480 16 spp in 19.9 s",
+  "rendered detail_etek.png 480x480 16 spp in 18.1 s",
+  "rendered detail_ense.png 480x480 16 spp in 18.7 s",
+  "rendered weights_000.png 298x360 4 spp in 2.4 s",
+  "rendered weights_090.png 130x360 4 spp in 1.3 s",
+  "rendered weights_180.png 298x360 4 spp in 2.3 s",
   "figure rigged_export.glb: 41676 triangles, rig yes (80 joints), front rig (high): the toes (foot -> ball bones) and the left-right axis of the shoulders agree within 2 deg",
   "  geometry cue alone points 1 deg from the rig front (high)",
-  "rendered world_night_full.png 1920x1080 8 spp in 58.2 s",
-  "rendered world_night_3x.png 720x720 16 spp in 38.9 s"
+  "rendered world_morning_full.png 1920x1080 4 spp in 81.1 s",
+  "rendered world_morning_3x.png 720x720 8 spp in 40.0 s",
+  "rendered world_noon_full.png 1920x1080 4 spp in 92.2 s",
+  "rendered world_noon_3x.png 720x720 8 spp in 38.0 s"
  ],
  "title": "lale_r1_g — Keskin",
  "idea": "The baseline costume on a narrow, sharp, long-necked woman: a long nose, a narrow chin, small dark eyes close under straight brows.",
@@ -396,7 +391,37 @@
    0.29,
    -0.334,
    0.281
-  ]
+  ],
+  "morning": {
+   "full": "world_morning_full.jpg",
+   "crop": "world_morning_3x.jpg",
+   "figure_px_tall": 194.1,
+   "crop_centre_px": [
+    785.8,
+    669.8
+   ],
+   "oklab_L": {
+    "mean": 0.372,
+    "p5": 0.166,
+    "p98": 0.522
+   },
+   "chroma_p95": 0.09
+  },
+  "noon": {
+   "full": "world_noon_full.jpg",
+   "crop": "world_noon_3x.jpg",
+   "figure_px_tall": 194.1,
+   "crop_centre_px": [
+    785.8,
+    669.8
+   ],
+   "oklab_L": {
+    "mean": 0.529,
+    "p5": 0.322,
+    "p98": 0.722
+   },
+   "chroma_p95": 0.027
+  }
  },
  "palette": {
   "swatches": [

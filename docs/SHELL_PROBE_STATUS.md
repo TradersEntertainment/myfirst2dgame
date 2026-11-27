@@ -392,6 +392,13 @@ A test rig for the mechanic, never a demo of the game (DIRECTOR_NOTES 2.1). Brie
 - **Unverified (everything Unreal-side)**: that it builds with MSVC; that the glow quads face the camera
   (pitch -90) and are bright enough by day; ISM rebuild per frame cost; `FParse::Param("SunturnDemo")`
   matching; `-fullscreen` in `Oyna.bat`; gamepad face-button names at run time; exposure of a white scene.
+- **After PC round 8 (2026-11-27, `docs/handoff/pc_runs/2026-11-27/replay1/REPORT.md`)**: the night defaults are the
+  values the helper measured in the real engine, `glow.exposure_ev_night` 0.8 and `garden.lamps.cd` 4 (compiled
+  defaults `st_demo.h` / `SunturnProbeDemo.cpp`, generator `make_probe_demo.py`, `probe_demo.json`; the replay's
+  digests leave light values out, so the record and the play-through did not change). The prompt row sizes its
+  panel to its words and wraps when it must (`stdemo::prompt_layout` in `st_demo.h`; three prompts overflowed the
+  fixed 800 px panel at 1920 x 1080 in `a_09_three_hours.jpg`); test `prompt_row_fits` on the layout numbers.
+  Unverified: the 0.52 em width estimate against the real font (the engine measured 0.45 em).
 
 ## 10. Feel lab strip, phase A ("his laboratuvarı") — added 2026-11-27 (night), not yet built on the PC
 
@@ -406,26 +413,31 @@ A test rig for movement (the body of ACTION 2.3 / A1), never a demo of the game.
   white set dressing only), its collision (CORE_DELTA 10.2), the update loop at fixed 1/120 s steps with press
   edges latched to the first step of a frame, the mannequin's Tier 0 blocked poses and one spring-chain coat tail
   (presentation only: the body is bit for bit the bare `st::step_body`, tested), the camera (21 m, FOV 24.7,
-  re-centre on landing, never following the arc; Up / d-pad up switches to 15 m), the F1 lines, keys 1-3 (blind
-  presets), F5, E / pad B back to the start, the rumble page as a mode (the body gets no input while it is open),
+  re-centre on landing, never following the arc; Up / d-pad up switches to 15 m), the F1 lines, keys 1-5 (the two
+  blind choices of the director's decision 2: 1 / 2 the run-up 0.11 / 0.14 s, 3 / 4 / 5 the jump length 2.25 /
+  2.5 / 2.8 m; the lab starts on 1 + 4; only F1 names them), F5, E / pad B back to the start, the rumble page as a mode (the body gets no input while it is open),
   and records (`sunturn_feel_replay 1`, written with `st_demo_replay`'s number helpers). Tested natively by
-  `make -C native/demo test` (five configurations: 16 feel tests, the play-through `feel_playthrough_A.txt` and its
+  `make -C native/demo test` (five configurations: 20 feel tests, the play-through `feel_playthrough_A.txt` and its
   record compared byte for byte, the committed record replayed and re-written byte for byte, `probe_feel.json`
-  equal to what `feel_tool probe-json` writes). Diagrams: `previews/feel_lab/*.png` (`make -C native/demo
-  feel_previews`).
+  equal to what `feel_tool probe-json` writes, the play-through twice and its record once under `--trace feel`
+  giving byte-equal body traces). Diagrams (phase A's set: strip, arcs per length choice, landings, route):
+  `previews/feel_lab/*.png` (`make -C native/demo feel_previews`). The owner-facing words (HUD, `Hisset.bat`,
+  KURULUM 13) name keys only, never what the body can do; the rumble page shows patterns as numbers.
 - **Shell**: `SunturnProbeDemo.cpp` runs the lab through the garden's entry points when `probe_feel.json` says
   `"demo": "feel_lab"` (load / F5, update, HUD, replay); the mannequin is engine shapes (cube, cylinder, sphere)
   with tints from the file; the strip is `probe_feel.json`'s statics; the rumble page's levels go to
-  `Frame.Rumble`. The owner's session is written to `Saved/SunturnFeel_<date>.txt` every 10 s, on F5 and in
-  `ASunturnDirector::EndPlay` (fix round: a quit keeps the last seconds). The pad's stick reaches the lab raw
+  `Frame.Rumble`. The owner's session is written to `Saved/SunturnFeel_<date>.txt` every 10 s, on F5, in
+  `ASunturnDirector::QuitThroughEngine` (Esc, `-SunturnShotQuit`) and in `EndPlay` (window close): a quit keeps the
+  last seconds and a ten-second session leaves a whole record. The pad's stick reaches the lab raw
   (`FSunturnInput::LabStickX/Y`, keys apart in `LabKeysX`) and is shaped by the portable `stdemo::StickShaper`
   (ACTION 2.2: circular deadzone 0.30, length clamp, 3-step blowback filter; tested natively).
   `-SunturnDemoReplay=<file>` with `-SunturnProbeFile=probe_feel` plays a lab record (one step per rendered frame,
   a still and a capture at every mark, the digest checked as for the garden); `-SunturnDemoReplayKeys` sends its
   levels through the controller (`SunturnDirectorDemo.cpp`). `SunturnHUD.*` and the player controller are unchanged.
-- **Gate (Linux)**: mock compile all passed (18 files x 4 runs; the same 11 warnings as before), self-test 26/26,
-  `make -C native/demo test` all five configurations passed, Python 70 tests OK. No new engine API.
+- **Gate (Linux)**: see the close-out report `docs/handoff/reports/feel_lab__0A_final.md` for the last gate lines.
+  New engine names: `EKeys::Four`, `EKeys::Five` (KNOWN, the number row as `One`-`Three`).
 - **Unverified (everything Unreal-side)**: that it builds with MSVC (the new portable files included); the
   mannequin's shapes and rolls (`MakeRotation` roll about Z, the centred-pivot lift along the rotated up axis);
-  `FDateTime::Now().ToString()` as a file-name word; `SaveStringToFile` into `Saved/` every 10 s; the digest of the
+  `FDateTime::Now().ToString()` as a file-name word; that `EndPlay` runs on a window close and the record is
+  written before the process ends; `SaveStringToFile` into `Saved/` every 10 s; the digest of the
   engine replay (positions rounded to millimetres, events within 2 mm); the 21 m framing on the white strip by day.

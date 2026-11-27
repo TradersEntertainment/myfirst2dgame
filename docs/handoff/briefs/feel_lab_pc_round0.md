@@ -15,7 +15,7 @@ configurations (`make -C native/demo test`).
 ## 0. Where the page is
 
 The page lives in the feel lab: start `Sunturn\Hisset.bat`, then press **T** on the keyboard or **View** on the
-pad. The log writes `rumble page: <name>` when an item starts and `rumble page: delivered ...` when a pulse ends
+pad. The log writes `rumble page: item <n>: <name> [<shape>]` when an item starts and `rumble page: delivered ...` when a pulse ends
 (section 4). The round A brief (`feel_lab_pc_roundA.md`) runs in the same session; if both are run, do this one
 first.
 
@@ -23,7 +23,7 @@ first.
 
 | File | Change |
 |---|---|
-| `Shell/SunturnPlayerController.h/.cpp` | rumble: `SetMotorLevels(Low, High)` once per frame, `StopMotors()`; the force-feedback call chosen at compile time by `requires` checks between candidate (a) `APlayerController::PlayDynamicForceFeedback` (native overload, two handles: large motors = low, small motors = high; Start, Update every frame with duration -1, Stop) and candidate (b) the platform input interface's `SetForceFeedbackChannelValues`, else nothing; stops on pause (`UGameplayStatics::IsGamePaused`), focus loss (`FApp::HasFocus`, if it exists), `EndPlay` and after 6 ticks without a level. Input: the lab's fields (jump, strike, down, cap, hands, keys 1-3, T / View, arrows / d-pad, Enter) |
+| `Shell/SunturnPlayerController.h/.cpp` | rumble: `SetMotorLevels(Low, High)` once per frame, `StopMotors()`; the force-feedback call chosen at compile time by `requires` checks between candidate (a) `APlayerController::PlayDynamicForceFeedback` (native overload, two handles: large motors = low, small motors = high; Start, Update every frame with duration -1, Stop) and candidate (b) the platform input interface's `SetForceFeedbackChannelValues`, else nothing; stops on pause (`UGameplayStatics::IsGamePaused`), focus loss (`FApp::HasFocus`, if it exists), `EndPlay` and after 6 ticks without a level. Input: the lab's fields (jump, strike, down, cap, hands, keys 1-5, T / View, arrows / d-pad, Enter) |
 | `Shell/SunturnFrame.h` | new input fields (additive), `FSunturnRumbleState Rumble` in the frame |
 | `Shell/SunturnDirector.cpp` | zeroes `Frame.Rumble` before the simulation, hands it to `SetMotorLevels` after it |
 | `Shell/Demo/st_rumble_page.h/.cpp` | **new**, portable: the rumble test page (64 items) |
@@ -102,12 +102,13 @@ The page's keys (Turkish first on the page itself):
 
 The 64 items: 1-9 the low (heavy) motor alone at 0.10 ... 0.90 (on the page: "Ağır motor"); 10-18 the high (thin)
 motor alone ("İnce motor"); 19-26 pulses of 33 / 45 / 67 / 90 ms on each motor (three pulses each; at 1/120 s
-steps they are 33.3 / 41.7 / 66.7 / 91.7 ms); 27-64 every row of ACTION 6.1 (four rows are silent on purpose:
-"titreşim yok / none"). Rows of the body (take-off, landings, roll) keep their names on the page; the rows of later
-phases (B, C, D) and of the game show only a neutral label ("Desen 31 (C aşaması; adı o zaman)"), because their
-gates ask the owner to find those verbs without instructions and to describe the dark figure in their own words
-first. Their real names are in the log (`rumble page: <Turkish> / <English>`): read them there, never aloud to
-the owner.
+steps they are 33.3 / 41.7 / 66.7 / 91.7 ms); 27-64 every row of ACTION 6.1 (four rows are silent on purpose).
+**No pattern is named on the page** (the director's decision 3, 2026-11-27: no teaching text before a gate):
+the page shows each as a number with its motor levels and its length ("Desen 31 · ağır en çok 0,25 · ince en çok
+0,20 · 0,45 s") and its envelope as numbers ("Şekil: ağır 0,25 @0: 4 / 10 / 40 adım ..."); only the ladder and
+the pulses say which motor, how strong and how long. The real names of every pattern (the body's, the later
+phases' verbs, the dark figure's) and ACTION 6.1's notation are in the log only (`rumble page: item <n>: <Turkish>
+/ <English> [<shape>]`): read them there, never aloud to the owner, and never show the owner the log.
 At the default floor 0.12 the 0.10 rungs (items 1 and 10) are silent **by design**; play them again after one
 press of "down" (floor 0.08).
 
@@ -169,7 +170,12 @@ and bring back the log (the `rumble: on / off` lines still appear: the levels ar
 "no pad: nothing could be felt" and do **not** ask the owner the questions on their behalf, do not describe
 feelings, and do not mark the phase-0 gate as passed. Ask the owner whether a pad can be connected later.
 
-## 8. Bring back
+## 8. Bring back (what round 0 must prove first)
+
+First, in this order: (1) the force-feedback branch line and the real declarations of items 1, 3 and 8 (which call
+the shell really uses); (2) the owner's two answers word for word, with the shortest felt pulse **on each motor**
+as the delivered milliseconds of section 4; (3) the stop-at-quit step's result. Then the rest:
+
 
 `docs/handoff/pc_runs/<date>/feel_lab_round0/REPORT.md`: build result (errors, warnings, changes), the 14 header
 quotes of section 3 with file and line, the branch line, the pad, the per-item table and the log of section 4,

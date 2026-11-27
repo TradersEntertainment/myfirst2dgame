@@ -1,0 +1,369 @@
+{
+ "title": "Motion meters · d_fix_keyed_proto.json",
+ "subtitle": "st_motion_dump · 959 samples at 120 Hz · clips idle > walk > run_keyed > jump_keyed > run_keyed > stop > strike_overhead > idle",
+ "pass": false,
+ "checks": [
+  {
+   "key": "motion.foot_drift_loop_mm",
+   "value": 7.4,
+   "lo": null,
+   "hi": 5,
+   "bar": "M-1",
+   "P": false,
+   "pass": false,
+   "note": "l foot, walk at 1.54 s; 5 contacts",
+   "label": "worst loop contact drift (mm)"
+  },
+  {
+   "key": "motion.foot_drift_trans_mm",
+   "value": 279.3,
+   "lo": null,
+   "hi": 15,
+   "bar": "M-1",
+   "P": false,
+   "pass": false,
+   "note": "r foot, walk at 0.89 s; 11 contacts",
+   "label": "worst transition contact (mm)"
+  },
+  {
+   "key": "motion.pop_body_mm",
+   "value": 405.4,
+   "lo": null,
+   "hi": 15,
+   "bar": "M-2",
+   "P": false,
+   "pass": false,
+   "note": "hand_l into strike_overhead at 6.28 s (7 changes)",
+   "label": "worst pop at a clip change, body (mm)"
+  },
+  {
+   "key": "motion.pop_tip_mm",
+   "value": 156.7,
+   "lo": null,
+   "hi": 40,
+   "bar": "M-2",
+   "P": false,
+   "pass": false,
+   "note": "coat_fr_04 into run_keyed at 4.93 s (7 changes)",
+   "label": "worst pop at a clip change, tips (mm)"
+  },
+  {
+   "key": "motion.pelvis_bob_walk_m",
+   "value": 0.04268,
+   "lo": 0.03,
+   "hi": 0.05,
+   "bar": "M-4",
+   "P": true,
+   "pass": true,
+   "note": "head lag 0 ms",
+   "label": "pelvis bob in walk (m)"
+  },
+  {
+   "key": "motion.pelvis_bob_run_m",
+   "value": 0.08018,
+   "lo": 0.06,
+   "hi": 0.09,
+   "bar": "M-4",
+   "P": true,
+   "pass": true,
+   "note": "head lag 0 ms",
+   "label": "pelvis bob in run (m)"
+  },
+  {
+   "key": "motion.twin_corr",
+   "value": -0.85871,
+   "lo": null,
+   "hi": 0.5,
+   "bar": "M-6",
+   "P": true,
+   "pass": true,
+   "note": "",
+   "label": "left/right ball height corr in walk"
+  },
+  {
+   "key": "motion.twin_corr",
+   "value": -0.93179,
+   "lo": null,
+   "hi": 0.5,
+   "bar": "M-6",
+   "P": true,
+   "pass": true,
+   "note": "",
+   "label": "left/right ball height corr in run"
+  },
+  {
+   "key": "motion.penetrations",
+   "value": 257,
+   "lo": null,
+   "hi": 0,
+   "bar": "M-5",
+   "P": false,
+   "pass": false,
+   "note": "braid 2, coat_fl 161, coat_fr 75, coat_br 19",
+   "label": "chain tips inside the body (frames x tips)"
+  }
+ ],
+ "info": [],
+ "panels": [
+  "contact sheet, 12 frames",
+  "silhouettes at 194 px (game size), 8 frames",
+  "silhouettes at 40 px",
+  "spacing chart, world view at 30 Hz (dots grow with time; bars = step per frame)",
+  "timing bar: clip changes and events"
+ ],
+ "data": {
+  "contacts": [
+   {
+    "foot": "l",
+    "t0": 0.0,
+    "t1": 0.825,
+    "clip": "idle",
+    "drift_mm": 8.1,
+    "transition": true
+   },
+   {
+    "foot": "l",
+    "t0": 1.54167,
+    "t1": 2.0,
+    "clip": "walk",
+    "drift_mm": 7.4,
+    "transition": false
+   },
+   {
+    "foot": "l",
+    "t0": 2.71667,
+    "t1": 2.80833,
+    "clip": "run_keyed",
+    "drift_mm": 0.1,
+    "transition": false
+   },
+   {
+    "foot": "l",
+    "t0": 3.41667,
+    "t1": 3.50833,
+    "clip": "run_keyed",
+    "drift_mm": 0.1,
+    "transition": false
+   },
+   {
+    "foot": "l",
+    "t0": 4.625,
+    "t1": 4.76667,
+    "clip": "jump_keyed",
+    "drift_mm": 2.3,
+    "transition": true
+   },
+   {
+    "foot": "l",
+    "t0": 5.33333,
+    "t1": 5.425,
+    "clip": "run_keyed",
+    "drift_mm": 0.0,
+    "transition": false
+   },
+   {
+    "foot": "r",
+    "t0": 0.0,
+    "t1": 0.85,
+    "clip": "idle",
+    "drift_mm": 44.4,
+    "transition": true
+   },
+   {
+    "foot": "r",
+    "t0": 0.89167,
+    "t1": 1.0,
+    "clip": "walk",
+    "drift_mm": 279.3,
+    "transition": true
+   },
+   {
+    "foot": "r",
+    "t0": 1.05833,
+    "t1": 1.46667,
+    "clip": "walk",
+    "drift_mm": 24.9,
+    "transition": true
+   },
+   {
+    "foot": "r",
+    "t0": 2.075,
+    "t1": 2.31667,
+    "clip": "walk",
+    "drift_mm": 20.1,
+    "transition": true
+   },
+   {
+    "foot": "r",
+    "t0": 3.06667,
+    "t1": 3.15833,
+    "clip": "run_keyed",
+    "drift_mm": 0.1,
+    "transition": false
+   },
+   {
+    "foot": "r",
+    "t0": 3.76667,
+    "t1": 3.85833,
+    "clip": "run_keyed",
+    "drift_mm": 0.1,
+    "transition": true
+   },
+   {
+    "foot": "r",
+    "t0": 4.98333,
+    "t1": 5.075,
+    "clip": "run_keyed",
+    "drift_mm": 12.2,
+    "transition": true
+   },
+   {
+    "foot": "r",
+    "t0": 5.68333,
+    "t1": 5.775,
+    "clip": "run_keyed",
+    "drift_mm": 0.0,
+    "transition": true
+   },
+   {
+    "foot": "r",
+    "t0": 6.14167,
+    "t1": 6.325,
+    "clip": "stop",
+    "drift_mm": 0.7,
+    "transition": true
+   },
+   {
+    "foot": "r",
+    "t0": 6.44167,
+    "t1": 7.875,
+    "clip": "strike_overhead",
+    "drift_mm": 28.1,
+    "transition": true
+   }
+  ],
+  "pops": [
+   {
+    "t": 0.80833,
+    "to": "walk",
+    "group": "body",
+    "joint": "foot_r",
+    "excess_mm": 1.1,
+    "key": "motion.pop_body_mm"
+   },
+   {
+    "t": 0.80833,
+    "to": "walk",
+    "group": "tips",
+    "joint": "braid_04",
+    "excess_mm": 0.5,
+    "key": "motion.pop_tip_mm"
+   },
+   {
+    "t": 2.30833,
+    "to": "run_keyed",
+    "group": "body",
+    "joint": "hand_r",
+    "excess_mm": 7.5,
+    "key": "motion.pop_body_mm"
+   },
+   {
+    "t": 2.30833,
+    "to": "run_keyed",
+    "group": "tips",
+    "joint": "coat_fr_04",
+    "excess_mm": 17.5,
+    "key": "motion.pop_tip_mm"
+   },
+   {
+    "t": 3.90833,
+    "to": "jump_keyed",
+    "group": "body",
+    "joint": "hand_l",
+    "excess_mm": 56.3,
+    "key": "motion.pop_body_mm"
+   },
+   {
+    "t": 3.90833,
+    "to": "jump_keyed",
+    "group": "tips",
+    "joint": "coat_fl_04",
+    "excess_mm": 17.6,
+    "key": "motion.pop_tip_mm"
+   },
+   {
+    "t": 4.93333,
+    "to": "run_keyed",
+    "group": "body",
+    "joint": "foot_l",
+    "excess_mm": 16.8,
+    "key": "motion.pop_body_mm"
+   },
+   {
+    "t": 4.93333,
+    "to": "run_keyed",
+    "group": "tips",
+    "joint": "coat_fr_04",
+    "excess_mm": 156.7,
+    "key": "motion.pop_tip_mm"
+   },
+   {
+    "t": 5.98333,
+    "to": "stop",
+    "group": "body",
+    "joint": "foot_r",
+    "excess_mm": 20.8,
+    "key": "motion.pop_body_mm"
+   },
+   {
+    "t": 5.98333,
+    "to": "stop",
+    "group": "tips",
+    "joint": "strand_l_02",
+    "excess_mm": 19.3,
+    "key": "motion.pop_tip_mm"
+   },
+   {
+    "t": 6.28333,
+    "to": "strike_overhead",
+    "group": "body",
+    "joint": "hand_l",
+    "excess_mm": 405.4,
+    "key": "motion.pop_body_mm"
+   },
+   {
+    "t": 6.28333,
+    "to": "strike_overhead",
+    "group": "tips",
+    "joint": "strand_r_02",
+    "excess_mm": 81.5,
+    "key": "motion.pop_tip_mm"
+   },
+   {
+    "t": 6.55833,
+    "to": "idle",
+    "group": "body",
+    "joint": "foot_r",
+    "excess_mm": 3.4,
+    "key": "motion.pop_body_mm"
+   },
+   {
+    "t": 6.55833,
+    "to": "idle",
+    "group": "tips",
+    "joint": "coat_br_04",
+    "excess_mm": 27.4,
+    "key": "motion.pop_tip_mm"
+   }
+  ],
+  "penetrations": {
+   "braid": 2,
+   "coat_fl": 161,
+   "coat_bl": 0,
+   "coat_fr": 75,
+   "coat_br": 19
+  },
+  "springs": {},
+  "fps": 120.0
+ }
+}

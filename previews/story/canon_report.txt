@@ -1,4 +1,4 @@
-CANON CHECK - 91 files scanned in 8.0 s
+CANON CHECK - 93 files scanned in 9.0 s
 errors 58  warnings 4  superseded 21
 
 == ERROR / KF1 artist (round 2, docs/handoff/briefs/kf1_round2.md) ==

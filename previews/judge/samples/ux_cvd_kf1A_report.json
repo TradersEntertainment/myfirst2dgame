@@ -1,0 +1,16 @@
+{
+ "title": "Colour-vision sheet · pass_10_A.jpg",
+ "subtitle": "Machado 2009 severity 1.0; greyscale by relative luminance",
+ "pass": true,
+ "checks": [],
+ "info": [],
+ "panels": [
+  "normal",
+  "protan",
+  "deutan",
+  "tritan",
+  "grey",
+  "25 % size"
+ ],
+ "data": {}
+}

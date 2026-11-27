@@ -1,0 +1,31 @@
+{
+ "title": "Capture report · amb_pro_town_hush.ogg",
+ "subtitle": "27.4 s, 44100 Hz, 2 ch · kind: bed",
+ "pass": true,
+ "checks": [
+  {
+   "key": "audio.true_peak_dbtp",
+   "value": -11.36396,
+   "lo": null,
+   "hi": -1.0,
+   "bar": "S-9",
+   "P": false,
+   "pass": true,
+   "note": "",
+   "label": "true peak (dBTP)"
+  }
+ ],
+ "info": [
+  "integrated loudness -24.00 LUFS (no target for kind bed)",
+  "LRA 1.1 LU"
+ ],
+ "panels": [
+  "loudness: blue momentary (400 ms), yellow short-term (3 s); red = events"
+ ],
+ "data": {
+  "integrated_lufs": -24.00057,
+  "true_peak_dbtp": -11.36396,
+  "lra_lu": 1.14498,
+  "events": []
+ }
+}

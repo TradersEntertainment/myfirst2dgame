@@ -12,6 +12,7 @@ against the median frame).
 """
 import numpy as np
 from PIL import Image, ImageDraw
+from scipy import ndimage as ndi
 
 from . import sheet as S
 
@@ -61,6 +62,25 @@ def onion_skin(clip, width=600):
     return im.resize((width, int(round(im.height * width / im.width))), Image.LANCZOS)
 
 
+def picture_mask(frame, med, thr=0.08):
+    """Figure mask of a picture against the clip's median frame: difference above thr, opened (grain out),
+    closed, and only the largest blob plus blobs that touch its bounding box (a pole, a braid) kept."""
+    m = np.abs(frame - med).max(-1) > thr
+    m = ndi.binary_closing(ndi.binary_opening(m, iterations=1), iterations=2)
+    lab, n = ndi.label(m)
+    if n == 0:
+        return m
+    sizes = ndi.sum(m, lab, range(1, n + 1))
+    big = int(np.argmax(sizes)) + 1
+    ys, xs = np.where(lab == big)
+    y0, y1, x0, x1 = ys.min(), ys.max(), xs.min(), xs.max()
+    keep = {big}
+    for k, sl in enumerate(ndi.find_objects(lab), 1):
+        if sl and sizes[k - 1] >= 0.02 * sizes[big - 1] and sl[0].start <= y1 and sl[0].stop >= y0 and sl[1].start <= x1 and sl[1].stop >= x0:
+            keep.add(k)
+    return np.isin(lab, list(keep))
+
+
 def silhouette_row(clip, height, max_cells=12):
     """Black figures on paper white. One scale for the whole row: the median figure height becomes
     `height` pixels (194 = Lale at game size, 40 = far), so a crouch is shorter and a jump stays its size."""
@@ -70,7 +90,7 @@ def silhouette_row(clip, height, max_cells=12):
         med = np.median(np.stack(clip.frames), 0)
     crops = []
     for k in idx:
-        m = clip.masks[k] if clip.masks is not None else (np.abs(clip.frames[k] - med).max(-1) > 0.08)
+        m = clip.masks[k] if clip.masks is not None else picture_mask(clip.frames[k], med)
         ys, xs = np.where(m)
         if len(ys) == 0:
             crops.append(None)
@@ -163,7 +183,8 @@ def strip_sheet(clip, title, subtitle="", n=12):
     sh.panel(contact_sheet(c, cols=min(6, len(c))), "contact sheet: %d frames at fixed dt" % len(c))
     sh.panel(onion_skin(clip), "onion skin (all frames; early blue, late orange)", width=590)
     sh.panel(spacing_chart(clip), "spacing chart (tracked points; bars = step per frame)", width=590)
-    sh.panel(silhouette_row(c, 194), "silhouettes at 194 px (game size), native pixels", width=0)
+    est = "" if clip.masks is not None else " · ESTIMATED against the median frame (moving light enters it; give RGBA frames for a gate)"
+    sh.panel(silhouette_row(clip.pick(8), 194), "silhouettes at 194 px (game size), 8 frames" + est, width=0)
     sh.panel(silhouette_row(c, 40), "silhouettes at 40 px (far), native pixels", width=0)
     sh.panel(timing_bar(clip), "timing bar with events")
     sh.data["t"] = [float(x) for x in c.t]

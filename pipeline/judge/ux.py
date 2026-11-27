@@ -9,10 +9,10 @@
 - Body height (Xbox Accessibility Guideline 101's method): top of the ascender ('d') to the bottom of the
   descender ('p') of the run's own font at its drawn size, in pixels of the 1920x1080 canvas; scaled by
   2/3 for 1280x800. Fails < 26 px (1080p) and < 9 px (1280x800).
-- Contrast: the dump is drawn over the render without its text runs (pipeline/ui/raster.py, reused, not
-  copied); for each run the pixels under the inner 80 % of its box give the 10th-percentile worst WCAG
-  ratio against the run's colour (alpha-blended over that pixel). Halos and shadows drawn as their own text
-  runs are not credited (conservative).
+- Contrast: the dump is drawn over the render without the text itself (pipeline/ui/raster.py, reused, not
+  copied); copies of a run within 0.3 em (st_ui's halos) are drawn into that background, so the halo is
+  credited; for each run the pixels under the inner 80 % of its box give the 10th-percentile worst WCAG
+  ratio against the run's colour (alpha-blended over that pixel).
 - Colour vision: Machado 2009 at severity 1.0 (judge.color). Bands: the seven hour colours of MECHANIC
   R7.1; cross-side pairs (morning side = before dawn, dawn, day; evening side = night, sunset, blue, evening)
   must stay >= 15 dE00 [P] apart under every simulation.
@@ -32,6 +32,16 @@ from PIL import Image, ImageDraw, ImageFont
 
 from . import color
 from . import sheet as S
+
+
+def _read_json(p):
+    with open(p, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def _lines(p):
+    with open(p, encoding="utf-8") as f:
+        return f.read().splitlines(True)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
@@ -74,7 +84,7 @@ def text_runs(dump):
 def text_meter(dumps, fonts_dir=GAME_FONTS):
     rows = []
     for name, d in dumps:
-        for i, c in text_runs(d):
+        for (i, c), _halo in group_runs(d):
             bh = body_height(c.get("font", "ui"), c.get("size", 32), fonts_dir)
             rows.append({"dump": name, "i": i, "s": c["s"][:40], "font": c.get("font", "ui"), "size": c.get("size"),
                          "body_1080": round(bh, 1), "body_800": round(bh * 2 / 3, 1)})
@@ -111,21 +121,43 @@ def _raster():
     return raster
 
 
+def group_runs(dump):
+    """Text runs with the same string within 0.3 em of each other are one run: the most opaque member is the
+    text, the others are its halo or shadow (st_ui draws halos as offset translucent copies)."""
+    groups = []
+    for i, c in text_runs(dump):
+        size = c.get("size", 32)
+        for g in groups:
+            h = g[0][1]
+            if h["s"] == c["s"] and abs(h.get("x", 0) - c.get("x", 0)) < 0.3 * size and abs(h.get("y", 0) - c.get("y", 0)) < 0.3 * size:
+                g.append((i, c))
+                break
+        else:
+            groups.append([(i, c)])
+    out = []
+    for g in groups:
+        main = max(g, key=lambda ic: (ic[1].get("c", [1, 1, 1, 1]) + [1])[3])
+        out.append((main, [ic for ic in g if ic is not main]))
+    return out
+
+
 def contrast_meter(dump, render_img, fonts_dir=GAME_FONTS, name="ui"):
     raster = _raster()
     from pathlib import Path
     W, H = dump.get("canvas", [1920, 1080])
     base = render_img.convert("RGB").resize((W, H), Image.LANCZOS)
+    groups = group_runs(dump)
+    main_ids = {m[0] for m, _ in groups}
     r = raster.Raster(Path(fonts_dir), None, ss=1)
-    for c in dump.get("cmds", []):
-        if c.get("k") != "text":
+    for i, c in enumerate(dump.get("cmds", [])):
+        if i not in main_ids:                       # everything but the text itself: halos and shadows included
             r.draw(c)
     ui = r.result(1.0)
     bg = base.convert("RGBA")
     bg.alpha_composite(ui)
     bga = np.asarray(bg.convert("RGB"), np.float64) / 255.0
     rows = []
-    for i, c in text_runs(dump):
+    for (i, c), halo in groups:
         size = c.get("size", 32)
         f = _font(fonts_dir, c.get("font", "ui"), size)
         w = f.getlength(c["s"])
@@ -143,13 +175,16 @@ def contrast_meter(dump, render_img, fonts_dir=GAME_FONTS, name="ui"):
         a = col[3] if len(col) > 3 else 1.0
         fg = col[:3] * a + sub * (1 - a)
         ratios = color.contrast_ratio(fg, sub).ravel()
-        rows.append({"i": i, "s": c["s"][:40], "ratio_p10": round(float(np.percentile(ratios, 10)), 2)})
-    sh = S.Sheet("Contrast meter · " + name, "%d text runs over the picture" % len(rows), panel_w=900)
-    sh.panel(bg.convert("RGB"), "the picture with the UI's non-text layers (text removed)")
+        rows.append({"i": i, "s": c["s"][:40], "alpha": round(float(a), 3), "halo_copies": len(halo),
+                     "ratio_p10": round(float(np.percentile(ratios, 10)), 2)})
+    sh = S.Sheet("Contrast meter · " + name, "%d text runs over the picture (halo copies credited to the background)" % len(rows), panel_w=900)
+    sh.panel(bg.convert("RGB"), "the picture with the UI's layers and halos, text itself removed")
     if rows:
         worst = min(rows, key=lambda r: r["ratio_p10"])
         sh.check("ux.contrast", worst["ratio_p10"], label="worst text contrast (p10, WCAG)",
                  note="%r; %d of %d runs < 4.5" % (worst["s"], sum(1 for r in rows if r["ratio_p10"] < 4.5), len(rows)))
+        for r_ in sorted(rows, key=lambda r: r["ratio_p10"])[:8]:
+            sh.info("%5.2f : 1   %-30s alpha %.2f, %d halo copies" % (r_["ratio_p10"], r_["s"], r_["alpha"], r_["halo_copies"]))
     sh.data["runs"] = rows
     return sh, rows
 
@@ -280,7 +315,7 @@ def _conflicts(table, contexts):
 def binding_lint(src_text, ctx=None):
     """Conflicts in the glyph table as written; drift from ACTION 2.2's signed table; and the conflicts a
     one-verb-at-a-time migration to ACTION 2.2 would create (e.g. moving Strike to J while the book is on J)."""
-    ctx = ctx or json.load(open(os.path.join(HERE, "ux_contexts.json")))
+    ctx = ctx or _read_json(os.path.join(HERE, "ux_contexts.json"))
     table = parse_glyph_table(src_text)
     contexts = {k: list(v) for k, v in ctx["contexts"].items()}
     for fname, cname in ctx.get("functions", {}).items():
@@ -327,7 +362,7 @@ def binding_lint(src_text, ctx=None):
 
 
 def bindings_sheet(src_path=ST_UI, ctx=None, src_text=None):
-    text = src_text if src_text is not None else open(src_path, encoding="utf-8").read()
+    text = src_text if src_text is not None else "".join(_lines(src_path))
     r = binding_lint(text, ctx)
     sh = S.Sheet("Binding lint", "%s · %d actions parsed" % (src_path, len(r["table"])), panel_w=900)
     sh.check("ux.binding_conflicts", len(r["conflicts"]), label="one input, two verbs, one context",
@@ -351,7 +386,7 @@ def bindings_sheet(src_path=ST_UI, ctx=None, src_text=None):
 
 def _load_dumps(p):
     files = sorted(glob.glob(os.path.join(p, "*.json"))) if os.path.isdir(p) else [p]
-    return [(os.path.basename(f), json.load(open(f, encoding="utf-8"))) for f in files]
+    return [(os.path.basename(f), _read_json(f, encoding="utf-8")) for f in files]
 
 
 def main(argv=None):
@@ -367,11 +402,11 @@ def main(argv=None):
     if a.tool == "text":
         sh, _ = text_meter(_load_dumps(a.path), a.fonts)
     elif a.tool == "contrast":
-        sh, _ = contrast_meter(json.load(open(a.path, encoding="utf-8")), Image.open(a.over), a.fonts, os.path.basename(a.path))
+        sh, _ = contrast_meter(_read_json(a.path, encoding="utf-8"), Image.open(a.over), a.fonts, os.path.basename(a.path))
     elif a.tool == "cvd":
         sh = cvd_sheet(np.asarray(Image.open(a.path).convert("RGB"), np.float64) / 255, os.path.basename(a.path))
     elif a.tool == "bands":
-        sh, _ = bands_sheet(json.load(open(a.bands)) if a.bands else None)
+        sh, _ = bands_sheet(_read_json(a.bands) if a.bands else None)
     else:
         sh, _ = bindings_sheet(a.source)
     jpg, _ = sh.write(a.out)

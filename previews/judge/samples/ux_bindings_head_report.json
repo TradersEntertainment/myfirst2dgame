@@ -1,0 +1,328 @@
+{
+ "title": "Binding lint",
+ "subtitle": "/home/user/myfirst2dgame/Sunturn/Source/Sunturn/Core/st_ui.cpp · 16 actions parsed",
+ "pass": false,
+ "checks": [
+  {
+   "key": "ux.binding_conflicts",
+   "value": 1,
+   "lo": null,
+   "hi": 0,
+   "bar": "U-4",
+   "P": false,
+   "pass": false,
+   "note": "astrolabe kb WideKey:Esc: Back/Pause",
+   "label": "one input, two verbs, one context"
+  }
+ ],
+ "info": [
+  "CONFLICT  astrolabe kb  WideKey:Esc      Back + Pause",
+  "shared across contexts (allowed): pad FaceButton:B: Back, Hands",
+  "shared across contexts (allowed): pad Shoulder:LB: Cap, TurnSky",
+  "shared across contexts (allowed): pad Stick:v: Down, Up",
+  "shared across contexts (allowed): pad FaceButton:A: Interact, Jump",
+  "shared across contexts (allowed): kb WideKey:Esc: Back, Pause",
+  "shared across contexts (allowed): kb Key:W: ChooseLight, Up",
+  "shared across contexts (allowed): kb Key:S: ChooseLight, Down",
+  "shared across contexts (allowed): kb Key:E: Hands, Interact",
+  "shared across contexts (allowed): kb Key:A: Move, TurnSky",
+  "shared across contexts (allowed): kb Key:D: Move, TurnSky"
+ ],
+ "panels": [],
+ "data": {
+  "table": {
+   "Move": {
+    "pad": [
+     "Stick:h"
+    ],
+    "kb": [
+     "Key:A",
+     "Key:D"
+    ],
+    "pad_glyph": "Stick",
+    "kb_glyph": "KeyPair:A"
+   },
+   "Jump": {
+    "pad": [
+     "FaceButton:A"
+    ],
+    "kb": [
+     "SpaceBar"
+    ],
+    "pad_glyph": "FaceButton:A",
+    "kb_glyph": "SpaceBar"
+   },
+   "Strike": {
+    "pad": [
+     "FaceButton:X"
+    ],
+    "kb": [
+     "Key:J"
+    ],
+    "pad_glyph": "FaceButton:X",
+    "kb_glyph": "Key:J"
+   },
+   "Interact": {
+    "pad": [
+     "FaceButton:A"
+    ],
+    "kb": [
+     "Key:E"
+    ],
+    "pad_glyph": "FaceButton:A",
+    "kb_glyph": "Key:E"
+   },
+   "Hands": {
+    "pad": [
+     "FaceButton:B"
+    ],
+    "kb": [
+     "Key:E"
+    ],
+    "pad_glyph": "FaceButton:B",
+    "kb_glyph": "Key:E"
+   },
+   "Cap": {
+    "pad": [
+     "Shoulder:LB"
+    ],
+    "kb": [
+     "Key:K"
+    ],
+    "pad_glyph": "Shoulder:LB",
+    "kb_glyph": "Key:K"
+   },
+   "Companion": {
+    "pad": [
+     "FaceButton:Y"
+    ],
+    "kb": [
+     "Key:Q"
+    ],
+    "pad_glyph": "FaceButton:Y",
+    "kb_glyph": "Key:Q"
+   },
+   "Astrolabe": {
+    "pad": [
+     "Trigger:LT"
+    ],
+    "kb": [
+     "WideKey:Tab"
+    ],
+    "pad_glyph": "Trigger:LT",
+    "kb_glyph": "WideKey:Tab"
+   },
+   "TurnSky": {
+    "pad": [
+     "Shoulder:LB",
+     "Shoulder:RB"
+    ],
+    "kb": [
+     "Key:A",
+     "Key:D"
+    ],
+    "pad_glyph": "ShoulderPair:LB",
+    "kb_glyph": "KeyPair:A"
+   },
+   "ChooseLight": {
+    "pad": [
+     "DpadVertical"
+    ],
+    "kb": [
+     "Key:W",
+     "Key:S"
+    ],
+    "pad_glyph": "DpadVertical",
+    "kb_glyph": "KeyColumn:W"
+   },
+   "Hurry": {
+    "pad": [
+     "Trigger:RT"
+    ],
+    "kb": [
+     "WideKey:Shift"
+    ],
+    "pad_glyph": "Trigger:RT",
+    "kb_glyph": "WideKey:Shift"
+   },
+   "Journal": {
+    "pad": [
+     "View"
+    ],
+    "kb": [
+     "Key:N"
+    ],
+    "pad_glyph": "View",
+    "kb_glyph": "Key:N"
+   },
+   "Pause": {
+    "pad": [
+     "Menu"
+    ],
+    "kb": [
+     "WideKey:Esc"
+    ],
+    "pad_glyph": "Menu",
+    "kb_glyph": "WideKey:Esc"
+   },
+   "Back": {
+    "pad": [
+     "FaceButton:B"
+    ],
+    "kb": [
+     "WideKey:Esc"
+    ],
+    "pad_glyph": "FaceButton:B",
+    "kb_glyph": "WideKey:Esc"
+   },
+   "Up": {
+    "pad": [
+     "Stick:v"
+    ],
+    "kb": [
+     "Key:W"
+    ],
+    "pad_glyph": "Stick",
+    "kb_glyph": "Key:W"
+   },
+   "Down": {
+    "pad": [
+     "Stick:v"
+    ],
+    "kb": [
+     "Key:S"
+    ],
+    "pad_glyph": "Stick",
+    "kb_glyph": "Key:S"
+   }
+  },
+  "contexts": {
+   "play": [
+    "Move",
+    "Jump",
+    "Strike",
+    "Hands",
+    "Cap",
+    "Companion",
+    "Astrolabe",
+    "Hurry",
+    "Journal",
+    "Pause"
+   ],
+   "astrolabe": [
+    "Astrolabe",
+    "TurnSky",
+    "ChooseLight",
+    "Pause",
+    "Back"
+   ],
+   "menu": [
+    "Up",
+    "Down",
+    "Interact",
+    "Back"
+   ],
+   "notebook": [
+    "Interact",
+    "Back",
+    "Journal"
+   ]
+  },
+  "conflicts": [
+   {
+    "context": "astrolabe",
+    "device": "kb",
+    "input": "WideKey:Esc",
+    "actions": [
+     "Back",
+     "Pause"
+    ]
+   }
+  ],
+  "unbound": [],
+  "drift": [],
+  "wrong_hand": [],
+  "shared": [
+   {
+    "device": "pad",
+    "input": "FaceButton:B",
+    "actions": [
+     "Back",
+     "Hands"
+    ]
+   },
+   {
+    "device": "pad",
+    "input": "Shoulder:LB",
+    "actions": [
+     "Cap",
+     "TurnSky"
+    ]
+   },
+   {
+    "device": "pad",
+    "input": "Stick:v",
+    "actions": [
+     "Down",
+     "Up"
+    ]
+   },
+   {
+    "device": "pad",
+    "input": "FaceButton:A",
+    "actions": [
+     "Interact",
+     "Jump"
+    ]
+   },
+   {
+    "device": "kb",
+    "input": "WideKey:Esc",
+    "actions": [
+     "Back",
+     "Pause"
+    ]
+   },
+   {
+    "device": "kb",
+    "input": "Key:W",
+    "actions": [
+     "ChooseLight",
+     "Up"
+    ]
+   },
+   {
+    "device": "kb",
+    "input": "Key:S",
+    "actions": [
+     "ChooseLight",
+     "Down"
+    ]
+   },
+   {
+    "device": "kb",
+    "input": "Key:E",
+    "actions": [
+     "Hands",
+     "Interact"
+    ]
+   },
+   {
+    "device": "kb",
+    "input": "Key:A",
+    "actions": [
+     "Move",
+     "TurnSky"
+    ]
+   },
+   {
+    "device": "kb",
+    "input": "Key:D",
+    "actions": [
+     "Move",
+     "TurnSky"
+    ]
+   }
+  ]
+ }
+}

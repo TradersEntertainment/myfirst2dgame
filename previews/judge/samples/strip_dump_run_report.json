@@ -1,0 +1,41 @@
+{
+ "title": "Strip · core dump, run_keyed 2.3-3.9 s",
+ "subtitle": "12 frames, dt 0.1332 s, /tmp/sunturn-charmotion/d_fix_keyed_proto.json",
+ "pass": true,
+ "checks": [],
+ "info": [],
+ "panels": [
+  "contact sheet: 12 frames at fixed dt",
+  "onion skin (all frames; early blue, late orange)",
+  "spacing chart (tracked points; bars = step per frame)",
+  "silhouettes at 194 px (game size), native pixels",
+  "silhouettes at 40 px (far), native pixels",
+  "timing bar with events"
+ ],
+ "data": {
+  "t": [
+   2.3,
+   2.43333,
+   2.6,
+   2.73333,
+   2.86667,
+   3.03333,
+   3.16667,
+   3.33333,
+   3.46667,
+   3.6,
+   3.76667,
+   3.9
+  ],
+  "events": [
+   [
+    2.3,
+    "walk"
+   ],
+   [
+    2.33333,
+    "run_keyed"
+   ]
+  ]
+ }
+}

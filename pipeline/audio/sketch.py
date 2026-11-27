@@ -501,7 +501,15 @@ def render(tl_path):
     # loudness strip
     ts, st_l = short_term_curve(mix)
     png = base + "_loudness.png"
-    strip(png, ts, st_l, log, dur, tl.get("title", os.path.basename(out)), target)
+    marks = {}
+    for name, src in tl["sources"].items():
+        mk = list(src.get("times", [])) + [b[0] for b in src.get("barks", [])] + list(src.get("slaps") or [])
+        mk += [src[k] for k in ("peel", "door", "t0") if src.get(k) is not None]
+        if "mixer_on" in src:
+            mk += [float(src["mixer_on"][0]), float(src["mixer_on"][1])]
+        if mk:
+            marks[name] = mk
+    strip(png, ts, st_l, log, dur, tl.get("title", os.path.basename(out)), target, marks)
     rep = {"timeline": os.path.relpath(tl_path, REPO), "out_mp4": tl["out"], "out_wav": os.path.relpath(wav, REPO),
            "measured_wav": m, "measured_mp4_audio": m_mp4, "target_lufs": target, "ceiling_dbtp": ceiling,
            "sources": used, "events": log, "loudness_png": os.path.relpath(png, REPO),
@@ -512,11 +520,19 @@ def render(tl_path):
     return rep
 
 
-def strip(png, ts, vals, log, dur, title, target):
+def strip(png, ts, vals, log, dur, title, target, marks=None):
     from PIL import Image, ImageDraw
-    W, H = 1600, 520
+    from PIL import ImageFont
+
+    def _font(size):
+        try:
+            return ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', size)
+        except OSError:
+            return ImageFont.load_default()
+    W, H = 1600, 560
     im = Image.new("RGB", (W, H), (18, 20, 26))
     d = ImageDraw.Draw(im)
+    d.font = _font(15)
     L, R, T, B = 70, W - 20, 40, 300
     lo, hi = -60.0, -10.0
     X = lambda t: L + (R - L) * t / dur
@@ -537,7 +553,12 @@ def strip(png, ts, vals, log, dur, title, target):
         r = rows.setdefault(e["src"], len(rows))
         y = y0 + r * 15
         x0, x1 = X(e["t"]), X(min(dur, e["t"] + e["dur"]))
-        d.rectangle([x0, y, max(x0 + 2, x1), y + 9], fill=(110, 140, 190))
+        if marks and e["src"] in marks:
+            d.rectangle([x0, y + 4, max(x0 + 2, x1), y + 5], fill=(70, 80, 100))
+            for tm in marks[e["src"]]:
+                d.rectangle([X(tm) - 1, y, X(tm) + 2, y + 9], fill=(230, 190, 110))
+        else:
+            d.rectangle([x0, y, max(x0 + 2, x1), y + 9], fill=(110, 140, 190))
         d.text((4, y - 2), e["src"][:9], fill=(170, 170, 180))
     im.save(png)
 

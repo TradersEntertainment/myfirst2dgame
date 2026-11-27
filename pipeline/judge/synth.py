@@ -170,7 +170,7 @@ def walk_dump(seconds=3.0, fps=60, speed=1.4, stride=1.4, slide_mm=0.0, pop_mm=0
                 fy = 0.02
             else:
                 u = (ph - 0.6) / 0.4
-                fx = plant_x + stride * u
+                fx = plant_x + stride * (u * u * (3 - 2 * u))        # eased: no velocity jump at lift-off
                 fy = 0.02 + 0.12 * np.sin(np.pi * u)
             z = 0.1 if side == "r" else -0.1
             P["ball_" + side] = (fx, fy, z)

@@ -71,8 +71,23 @@ def carapace_front_fraction(meshes):
     return 1.0
 
 
+def weld(meshes):
+    """The generator's files split vertices at UV seams; the open seams leak a lantern's light through a
+    closed-looking shell. Weld coincident vertices (UVs are kept per loop)."""
+    import bmesh
+    n = 0
+    for o in meshes:
+        bm = bmesh.new(); bm.from_mesh(o.data)
+        before = len(bm.verts)
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
+        n += before - len(bm.verts)
+        bm.to_mesh(o.data); bm.free()
+    return n
+
+
 def load_tortoise():
     root, meshes = stage.load_prop(a.tortoise, 'length', 1.0)
+    meta['welded_vertices'] = weld(meshes)
     f = a.carapace_front or carapace_front_fraction(meshes)
     total = CARAPACE / f
     s = total / 1.0
@@ -100,6 +115,7 @@ def load_lantern(at=None, lit=False):
         root.location += Vector((at[0], at[1], at[2] - 0.010)) - base   # the felt pad: 1 cm into the crown's curve
         bpy.context.view_layer.update()
     fl = None
+    extra = []
     if lit:
         for o in meshes:
             o.visible_shadow = False
@@ -115,8 +131,9 @@ def load_lantern(at=None, lit=False):
         fl.data.materials.append(stage.mat_emit('flame', common.hex_to_linear('#FFE2B0'), 40.0))
         fl.visible_shadow = False
         pl = stage.point_light('candle', flame, common.hex_to_linear('#FFB46B'), 1.2, radius=0.010)
-        meta['flame_point_m'] = [round(float(v), 3) for v in flame]
-    return root, meshes
+        extra = [fl, pl]
+        meta['flame_point_above_ground_m'] = round(float(flame[2]), 3)
+    return root, meshes, extra
 
 
 def ortho(cam, centre, frame_h, yaw_deg, pitch_deg=6.0, dist=4.0):
@@ -189,7 +206,7 @@ if any(k in only for k in ('turn', 'close', 'lantern')):
     if 'lantern' in only:
         for o in list(troot.children_recursive) + [troot]:
             o.hide_render = True
-        lroot, lm = load_lantern()
+        lroot, lm, _ = load_lantern()
         lco = stage.world_points(lm)
         lroot.location.x += 1.5
         bpy.context.view_layer.update()
@@ -209,13 +226,10 @@ if 'world' in only:
     stage.set_yaw(F, 65.0)                    # as the studio's board: facing screen right, 25 deg to the camera
     troot, tm = load_tortoise()
     top = shell_top(tm)
-    lroot, lm = load_lantern(at=top, lit=True)
+    lroot, lm, lextra = load_lantern(at=top, lit=True)
     pair = stage.empty('lokum')
-    for o in (troot, lroot):
+    for o in [troot, lroot] + lextra:
         mw = o.matrix_world.copy(); o.parent = pair; o.matrix_world = mw
-    for o in bpy.data.objects:
-        if o.name.startswith('candle') or o.name.startswith('flame'):
-            mw = o.matrix_world.copy(); o.parent = pair; o.matrix_world = mw
     pair.location = (0.55, -0.30, 0.0)        # LALE.md 8: he plods into the space at her feet, ahead of her
     bpy.context.view_layer.update()
     cam = stage.camera('game')

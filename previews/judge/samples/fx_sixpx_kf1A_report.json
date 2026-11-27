@@ -1,0 +1,15 @@
+{
+ "title": "Six-pixel sheet",
+ "subtitle": "3 crops at 6 px wide, shown x12 (nearest); letters only",
+ "pass": true,
+ "checks": [],
+ "info": [],
+ "panels": [
+  "A",
+  "B",
+  "C"
+ ],
+ "data": {
+  "px": 6
+ }
+}

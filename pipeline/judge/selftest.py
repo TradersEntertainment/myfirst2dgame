@@ -1,4 +1,4 @@
-"""python -m judge selftest [--out previews/judge/selftest]
+"""python -m judge selftest [--out /tmp/sunturn-judge/selftest]
 
 Runs every plug-in on its clean case and its planted faults (judge.synth) and writes one sheet per case;
 prints one line per case: expected, got. Exit code 1 if any planted fault is missed or any clean case fails.
@@ -69,10 +69,10 @@ def cases(out):
     sh = audio.report(x, fs, [], "voice", "-23 LUFS tone")
     rec("audio_tone_-23", sh, False, "audio.voice_lufs", round(sh.data["integrated_lufs"], 3))
     x, fs = synth.bed(90, 30)
-    sh = audio.repeat_sheet(x, fs, "planted: 30 s loop")
+    sh = audio.repeat_sheet(x, fs, "planted: 30 s loop inside a 90 s capture", looped_file=False)
     rec("audio_loop_30s", sh, True, "audio.repeat_corr", round(sh.data["peak_lag_s"], 2))
     x, fs = synth.bed(90, None)
-    sh = audio.repeat_sheet(x, fs, "clean: 90 s fresh bed")
+    sh = audio.repeat_sheet(x, fs, "clean: 90 s fresh capture", looped_file=False)
     rec("audio_bed_clean", sh, False, "audio.repeat_corr", round(sh.data["peak_sim"], 3))
     tmp = tempfile.mkdtemp(prefix="score_", dir="/tmp")
     score = audio.musicxml_midi(synth.musicxml(synth.PHRASE_MIDI, os.path.join(tmp, "p.musicxml")))
@@ -133,7 +133,7 @@ void draw_kindle_prompt(UiCtx& c, const UiKindlePrompt& k, float alpha) {
 
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="judge selftest")
-    ap.add_argument("--out", default=os.path.join(REPO, "previews", "judge", "selftest"))
+    ap.add_argument("--out", default="/tmp/sunturn-judge/selftest")
     a = ap.parse_args(argv)
     res = cases(a.out)
     bad = 0

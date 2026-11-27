@@ -1,0 +1,267 @@
+{
+ "tempo_bpm": 66.0,
+ "koma_cents": 22.6415,
+ "bells": {
+  "yegah": {
+   "name": "Yegâh (D)",
+   "komas_from_dugah": -31,
+   "prime_hz": 146.672,
+   "cents_from_a4": -1901.89,
+   "cents_vs_12tet": -1.89,
+   "partials_hz": {
+    "hum": 73.336,
+    "prime": 146.672,
+    "tierce": 173.855,
+    "quint": 220.0,
+    "nominal": 293.345,
+    "deciem": 366.678,
+    "undeciem": 403.345,
+    "superquint": 440.0,
+    "octave_nominal": 586.69
+   },
+   "role": "hour bell: strikes the hours; tierce on acem (F)"
+  },
+  "dugah": {
+   "name": "Dügâh (A)",
+   "komas_from_dugah": 0,
+   "prime_hz": 220.0,
+   "cents_from_a4": -1200.0,
+   "cents_vs_12tet": 0.0,
+   "partials_hz": {
+    "hum": 110.0,
+    "prime": 220.0,
+    "tierce": 260.772,
+    "quint": 329.987,
+    "nominal": 440.0,
+    "deciem": 549.996,
+    "undeciem": 604.994,
+    "superquint": 659.974,
+    "octave_nominal": 880.0
+   },
+   "role": "karar of the chime; tierce on çargah (C)"
+  },
+  "segah": {
+   "name": "Segâh (B koma-flat)",
+   "komas_from_dugah": 8,
+   "prime_hz": 244.265,
+   "cents_from_a4": -1018.87,
+   "cents_vs_12tet": -18.87,
+   "partials_hz": {
+    "hum": 122.132,
+    "prime": 244.265,
+    "tierce": 293.345,
+    "quint": 366.383,
+    "nominal": 488.53,
+    "deciem": 610.658,
+    "undeciem": 671.722,
+    "superquint": 732.766,
+    "octave_nominal": 977.06
+   },
+   "role": "the koma-flat second; tierce tuned +317 c to land on neva (D); its quint lands on eviç"
+  },
+  "cargah": {
+   "name": "Çargâh (C)",
+   "komas_from_dugah": 13,
+   "prime_hz": 260.772,
+   "cents_from_a4": -905.66,
+   "cents_vs_12tet": -5.66,
+   "partials_hz": {
+    "hum": 130.386,
+    "prime": 260.772,
+    "tierce": 309.099,
+    "quint": 391.142,
+    "nominal": 521.543,
+    "deciem": 651.924,
+    "undeciem": 717.114,
+    "superquint": 782.284,
+    "octave_nominal": 1043.086
+   },
+   "role": "tierce a plain minor third (26 komas from A: off the scale - see THEME.md)"
+  },
+  "neva": {
+   "name": "Nevâ (D)",
+   "komas_from_dugah": 22,
+   "prime_hz": 293.345,
+   "cents_from_a4": -701.89,
+   "cents_vs_12tet": -1.89,
+   "partials_hz": {
+    "hum": 146.672,
+    "prime": 293.345,
+    "tierce": 347.709,
+    "quint": 440.0,
+    "nominal": 586.69,
+    "deciem": 733.356,
+    "undeciem": 806.69,
+    "superquint": 880.0,
+    "octave_nominal": 1173.38
+   },
+   "role": "the güçlü of Uşşak; tierce on acem (F)"
+  },
+  "huseyni": {
+   "name": "Hüseynî (E)",
+   "komas_from_dugah": 31,
+   "prime_hz": 329.987,
+   "cents_from_a4": -498.11,
+   "cents_vs_12tet": 1.89,
+   "partials_hz": {
+    "hum": 164.993,
+    "prime": 329.987,
+    "tierce": 391.142,
+    "quint": 494.961,
+    "nominal": 659.974,
+    "deciem": 824.961,
+    "undeciem": 907.455,
+    "superquint": 989.922,
+    "octave_nominal": 1319.948
+   },
+   "role": "the güçlü of Hüseyni; tierce on gerdaniye (G)"
+  }
+ },
+ "phrases": {
+  "A": [
+   "cargah",
+   "segah",
+   "neva",
+   "dugah"
+  ],
+  "B": [
+   "segah",
+   "huseyni",
+   "neva",
+   "cargah"
+  ],
+  "C": [
+   "neva",
+   "cargah",
+   "huseyni",
+   "segah"
+  ],
+  "D": [
+   "cargah",
+   "neva",
+   "segah",
+   "dugah"
+  ]
+ },
+ "quarters": {
+  "q1": [
+   "A"
+  ],
+  "q2": [
+   "A",
+   "B"
+  ],
+  "q3": [
+   "A",
+   "B",
+   "C"
+  ],
+  "q4": [
+   "A",
+   "B",
+   "C",
+   "D"
+  ]
+ },
+ "hour_sequence": [
+  "cargah",
+  "segah",
+  "neva",
+  "dugah",
+  "segah",
+  "huseyni",
+  "neva",
+  "cargah",
+  "neva",
+  "cargah",
+  "huseyni",
+  "segah",
+  "cargah",
+  "neva",
+  "segah",
+  "dugah"
+ ],
+ "iron_order": [
+  "C",
+  "D",
+  "A",
+  "B"
+ ],
+ "iron_sequence": [
+  "neva",
+  "cargah",
+  "huseyni",
+  "segah",
+  "cargah",
+  "neva",
+  "segah",
+  "dugah",
+  "cargah",
+  "segah",
+  "neva",
+  "dugah",
+  "segah",
+  "huseyni",
+  "neva",
+  "cargah"
+ ],
+ "hour_intervals_komas": [
+  -5,
+  14,
+  -22,
+  8,
+  23,
+  -9,
+  -9,
+  9,
+  -9,
+  18,
+  -23,
+  5,
+  9,
+  -14,
+  -8
+ ],
+ "iron_intervals_komas": [
+  -9,
+  18,
+  -23,
+  5,
+  9,
+  -14,
+  -8,
+  13,
+  -5,
+  14,
+  -22,
+  8,
+  23,
+  -9,
+  -9
+ ],
+ "checks": {
+  "westminster_triples_found": [],
+  "longest_stepwise_run_intervals": 2,
+  "iron_longest_rising_run": 2,
+  "iron_largest_leap_komas": 23,
+  "iron_in_hour_chime_longest_interval_run": 7,
+  "hour_semitone_intervals": [
+   -1,
+   3,
+   -5,
+   2,
+   5,
+   -2,
+   -2,
+   2,
+   -2,
+   4,
+   -5,
+   1,
+   2,
+   -3,
+   -2
+  ],
+  "pass": true
+ }
+}

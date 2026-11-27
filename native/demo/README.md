@@ -15,11 +15,11 @@ Builds and tests the portable logic of the light maquette "Saat Bahçesi"
 | `make_probe_demo.py` | writes `Content/Sunturn/Data/probe_demo.json` (looks, texts, the `garden` numbers) |
 | `draw_state.py` | side-view diagrams of the authored states (`make previews`) |
 | `test_rumble_page.cpp` | the feel lab's rumble test page, phase 0 (`rumble_tests`) |
-| `test_feel_lab.cpp` | the feel lab strip, phase A (`feel_tests`): the strip's measures and seamless collision, `probe_feel.json`, the update loop, take-off within a step and poses that never touch the body, the coat tail, the rumble page as a mode, the camera, presets and F5, records |
+| `test_feel_lab.cpp` | the feel lab strip, phase A (`feel_tests`): the strip's measures and seamless collision, `probe_feel.json`, the update loop, take-off within a step and poses that never touch the body, the coat tail, the rumble page as a mode, the camera, the two blind choices (keys 1-2 run-up, 3-5 length) and F5, the measures (gap falls after a jump apart, first input), records, a ten-second session's record, no teaching text in the owner's words |
 | `feel_script.h/.cpp` | the scripted play-through of the strip (driven only through `stdemo::LabInput`) |
 | `feel_tool.cpp` | `feel_tool play [--record <file>] [--trace feel <file>]`, `replay <file> [--tolerance <m>] [--trace feel <file>]` (a record from the PC: replayed and checked, events within 2 mm by default for a session, bit for bit for the script record; written again and compared byte for byte, a failure only for the script record; prints the measures), `probe-json`, `dump-strip / dump-route / dump-arcs / dump-landings`. `--trace feel` writes one `st::append_body_trace` line per body step: `make test` runs the play-through twice and its record once and requires byte-equal traces (the brief's determinism check) |
 | `feel_playthrough_A.txt` | what `feel_tool play` prints (the test fails if it changes); its record is `Content/Sunturn/Data/feel_playthrough_A_replay.txt` (`make feel_playthrough` regenerates both; `make probe_feel` regenerates `probe_feel.json`) |
-| `draw_feel.py` | side-view diagrams of the strip, the presets' arcs, the landing classes, the play-through's route and the body box along its critical moments (`boxes.png`; the brief's "capsules": the body is a 0.45 x 1.70 m box, ACTION A1.1) (`make feel_previews` -> `previews/feel_lab/`) |
+| `draw_feel.py` | the side-view diagrams of phase A (`make feel_previews` -> `previews/feel_lab/`): `strip.png` the strip with its collision; `arcs.png` the running jump of each jump-length choice (keys 3 / 4 / 5) and a running tap; `landings.png` the landing classes on the strip's real drops; `route.png` the route of the play-through. The brief's "capsules" diagram belongs to phase B (the director's decision 8, 2026-11-27): for phase A this set is complete, nothing is missing |
 
 ## The replay record
 
@@ -85,18 +85,33 @@ sunturn_feel_replay 1
 strip defaults                      stdemo::default_strip() (== probe_feel.json "collision")
 session <word>                      "script", or the date of the owner's session
 feel <digest>                       feel_text_hash of feel.json at the start (information)
-preset <key>                        1 2 3, or '-'
+preset <keys>                       the blind choices '<run-up>+<length>' (1 or 2, then 3, 4 or 5; the lab starts on 1+4), or '-'
 start <x> <y>                       her feet at the start
 tunes <n>  + n x  tune <key> <value>    the numbers: feel_defaults() with these fields changed
 counts <steps> <marks> <events> <retunes>
 in <n> <move> <buttons>             w walk, d down, J/j jump pressed/held, S/s strike, C/c cap, H/h hands, P pad
 ev <step> <kind> <detail> <speed> <x> <y> <segment>
-retune <at> <preset> <n>  + n tune lines    keys 1-3 or F5 after <at> steps (after the marks there)
+retune <at> <preset> <n>  + n tune lines    a switch of keys 1-5 (both choices from then on) or F5, after <at> steps
 mark <at> <name> <digest>           stdemo::lab_digest (positions and speeds in mm, the numbers in 1/10000)
 end <steps> <digest>
 ```
 
 The owner's session on the PC is written to `Saved/SunturnFeel_<date>.txt` every 10 s with a mark every 10 s
-(`t10s`, `t20s`, ...); `feel_tool replay <file>` replays it, checks every mark, event (within 2 mm: the PC's MSVC
+(`t10s`, `t20s`, ...), on F5, and once more when the lab quits (Esc, closing the window, `-SunturnShotQuit`:
+`ASunturnDirector::QuitThroughEngine` and `EndPlay` call `FlushFeelSession`; a ten-second session leaves a whole
+record, test `ten_second_session`); `feel_tool replay <file>` replays it, checks every mark, event (within 2 mm: the PC's MSVC
 may round floats differently) and the end, writes the record again from the replay and compares it byte for byte
 (information only for a session), and prints the measures of phase A.
+
+## The feel lab's blind choice and owner-facing words (the director's decisions, 2026-11-27)
+
+- **Two independent blind choices** (`feel.json` presets with a `group`): keys 1 / 2 the run-up (0.11 / 0.14 s,
+  nothing else), keys 3 / 4 / 5 the running jump's length (2.25 / 2.5 / 2.8 m: the same 0.95 m apex, the fall
+  gravity in the base ratio to the rise gravity, the landing threshold scaled so the same falls stay light and
+  hard). A combination is the preset string `"1+4"` (`st::parse_feel` applies the listed presets in order, at
+  most one per group, never a field twice). Nothing on screen names the active choice unless F1 is open; the
+  record stores both at the start and every switch with its step; the measures print the time per choice.
+- **No teaching text**: the HUD, `Hisset.bat` and KURULUM section 13 name the keys, say that this is a test rig and
+  not the game's picture and how to quit, never what the body can do (test `no_teaching_text`). The rumble page
+  shows every ACTION 6.1 pattern as a number with its motor levels and length; the names go to the log only
+  (`rumble_tests` `later_phase_names_hidden`).

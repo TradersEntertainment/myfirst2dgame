@@ -223,7 +223,13 @@ def spring_stats(sig, t, t_stop, design_hz=None):
     rest = x[-max(3, int(len(x) * 0.2)):].mean()
     x = x - rest
     zc = [tt[i - 1] + (tt[i] - tt[i - 1]) * x[i - 1] / (x[i - 1] - x[i]) for i in range(1, len(x)) if x[i - 1] * x[i] < 0]
-    period = 2 * float(np.mean(np.diff(zc[:6]))) if len(zc) >= 3 else float("nan")
+    # period from the spacing of the first extrema (independent of the rest value, which is biased while a
+    # weakly damped chain is still swinging); zero crossings as the fallback
+    ext = [i for i in range(1, len(x) - 1) if (x[i] - x[i - 1]) * (x[i + 1] - x[i]) < 0 and abs(x[i]) > 0.05 * np.abs(x).max()]
+    if len(ext) >= 3:
+        period = 2 * float(np.mean(np.diff(tt[ext][:6])))
+    else:
+        period = 2 * float(np.mean(np.diff(zc[:6]))) if len(zc) >= 3 else float("nan")
     segs = np.split(np.arange(len(x)), [int(np.searchsorted(tt, z)) for z in zc])
     peaks = [float(np.max(np.abs(x[s]))) for s in segs if len(s)]
     first = peaks[0] if peaks else 0.0

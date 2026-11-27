@@ -38,7 +38,7 @@
  ],
  "automation": [[0, 0], [47.5, 0], [50.0, -15], [60, -15]],
  "after_automation": [
-  {"src": "bus", "t": 0, "dur": 60, "z": 600, "pan": -0.3, "reverb": 0.9, "gain_db": 22, "note": "the first bus, far below: the one new sound"}
+  {"src": "bus", "t": 0, "dur": 60, "z": 600, "pan": -0.3, "reverb": 0.9, "gain_db": 8, "note": "the first bus, far below: the one new sound"}
  ],
  "master_fade_in": 1.5, "master_fade_out": 0.8
 }

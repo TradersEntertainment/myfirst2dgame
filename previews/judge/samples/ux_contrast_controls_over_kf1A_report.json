@@ -1,0 +1,112 @@
+{
+ "title": "Contrast meter · prompts_controls_gamepad_tr.json",
+ "subtitle": "11 text runs over the picture (halo copies credited to the background)",
+ "pass": true,
+ "checks": [
+  {
+   "key": "ux.contrast",
+   "value": 9.76,
+   "lo": 4.5,
+   "hi": null,
+   "bar": "U-3",
+   "P": false,
+   "pass": true,
+   "note": "'Vur'; 0 of 11 runs < 4.5",
+   "label": "worst text contrast (p10, WCAG)"
+  }
+ ],
+ "info": [
+  " 9.76 : 1   Vur                            alpha 0.92, 16 halo copies",
+  "10.40 : 1   Zıpla                          alpha 0.92, 16 halo copies",
+  "10.45 : 1   Usturlap                       alpha 0.92, 16 halo copies",
+  "10.53 : 1   Kullan                         alpha 0.92, 16 halo copies",
+  "10.61 : 1   Lokum                          alpha 0.92, 16 halo copies",
+  "10.67 : 1   Yürü                           alpha 0.92, 16 halo copies",
+  "12.17 : 1   LT                             alpha 1.00, 0 halo copies",
+  "12.19 : 1   A                              alpha 1.00, 0 halo copies"
+ ],
+ "panels": [
+  "the picture with the UI's layers and halos, text itself removed"
+ ],
+ "data": {
+  "runs": [
+   {
+    "i": 27,
+    "s": "Yürü",
+    "alpha": 0.92,
+    "halo_copies": 16,
+    "ratio_p10": 10.67
+   },
+   {
+    "i": 35,
+    "s": "A",
+    "alpha": 1.0,
+    "halo_copies": 0,
+    "ratio_p10": 12.21
+   },
+   {
+    "i": 52,
+    "s": "Zıpla",
+    "alpha": 0.92,
+    "halo_copies": 16,
+    "ratio_p10": 10.4
+   },
+   {
+    "i": 60,
+    "s": "X",
+    "alpha": 1.0,
+    "halo_copies": 0,
+    "ratio_p10": 12.2
+   },
+   {
+    "i": 77,
+    "s": "Vur",
+    "alpha": 0.92,
+    "halo_copies": 16,
+    "ratio_p10": 9.76
+   },
+   {
+    "i": 85,
+    "s": "A",
+    "alpha": 1.0,
+    "halo_copies": 0,
+    "ratio_p10": 12.19
+   },
+   {
+    "i": 102,
+    "s": "Kullan",
+    "alpha": 0.92,
+    "halo_copies": 16,
+    "ratio_p10": 10.53
+   },
+   {
+    "i": 110,
+    "s": "Y",
+    "alpha": 1.0,
+    "halo_copies": 0,
+    "ratio_p10": 12.76
+   },
+   {
+    "i": 127,
+    "s": "Lokum",
+    "alpha": 0.92,
+    "halo_copies": 16,
+    "ratio_p10": 10.61
+   },
+   {
+    "i": 134,
+    "s": "LT",
+    "alpha": 1.0,
+    "halo_copies": 0,
+    "ratio_p10": 12.17
+   },
+   {
+    "i": 152,
+    "s": "Usturlap",
+    "alpha": 0.92,
+    "halo_copies": 16,
+    "ratio_p10": 10.45
+   }
+  ]
+ }
+}

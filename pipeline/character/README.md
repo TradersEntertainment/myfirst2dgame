@@ -164,12 +164,14 @@ few centimetres.
 
 ## Time
 
-On this machine (Cycles CPU, 2 threads, OIDN denoiser, `nice -n 10`, other agents rendering): see
-`parts.json` → `timing_s`. A complete board with a rig took **about 13–15 minutes** (atelier ≈ 4, world ≈ 5,
-key ≈ 4); without a rig ≈ 7 (no poses, no key). `--draft` ≈ 5–6. The heavy parts are the three 1920×1080
-game frames and the key image. Emissive flames and glass use `emission_sampling = NONE` (their light comes
-from point lights): without that a lantern's 10k emissive triangles became mesh lights and a frame took 6×
-longer.
+On this machine (Cycles CPU, 2 threads, OIDN denoiser, `nice -n 10`, with other agents rendering): see
+`parts.json` → `timing_s`. Measured tonight, one complete board in one run: **v2_woman (rig) 12.7 min**
+(atelier 5.5, world 4.1, key 3.0); **chr_neighbour (no rig) 7.5 min**; the first complete draft-Lale run took
+15.8 min with higher sample counts, which were then lowered. Round 1 was rendered in passes (cover + face;
+night + poses + silhouettes; the rest): 13–19 min of rendering per variant in all. `--draft` ≈ 5–6 min. The
+heavy parts are the three 1920×1080 game frames and the key image. Emissive flames and glass use
+`emission_sampling = NONE` (their light comes from point lights): without that a lantern's 10k emissive
+triangles became mesh lights and a frame took 6× longer.
 
 ## Measured vs judged by eye
 

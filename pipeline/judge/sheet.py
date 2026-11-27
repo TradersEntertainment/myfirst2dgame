@@ -91,6 +91,9 @@ class Sheet:
     def panel(self, img, caption="", width=None):
         im = to_image(img)
         w = self.panel_w if width is None else (width or im.width)   # width=0: keep native size
+        if w > 2000:                                                    # never wider than a sheet can show
+            caption += " (scaled from %d px wide)" % w
+            w = 2000
         if im.width != w:
             h = max(1, int(round(im.height * w / im.width)))
             im = im.resize((w, h), Image.NEAREST if im.width * 3 <= w else Image.LANCZOS)
@@ -128,8 +131,8 @@ class Sheet:
             x += im.width + pad
         if row:
             rows.append(row)
-        W = max([pad + sum(im.width + pad for im, _ in r) for r in rows] + [900])
-        W = min(max(W, 900), max_w)
+        W = max([pad + sum(im.width + pad for im, _ in r) for r in rows] + [1300])
+        W = min(max(W, 1300), max_w)
         W = max([W] + [im.width + 2 * pad for im, _ in self.panels])   # a wide panel widens the sheet
         H = 70
         for r in rows:

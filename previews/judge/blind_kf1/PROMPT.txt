@@ -1,0 +1,18 @@
+Bu klasördeki resimlere bakmanızı istiyoruz: /tmp/v280b03
+Resimleri dosya numarası sırasıyla açın. Size ne olduklarını söylemiyoruz; kendi sözlerinizle, açık yüreklilikle cevap verin. Doğru cevap yok. Önce Bölüm 1'i tüm resimler için cevaplayın, sonra Bölüm 2'yi okuyun.
+Please look at the pictures in this folder: /tmp/v280b03
+Open them in file-number order. We are not telling you what they are; answer in your own words and be frank. There are no right answers. Answer Part 1 for every picture first; only then read Part 2.
+
+Bölüm 1 · Part 1
+1. Ne görüyorsunuz; ne oluyor? / What do you see; what is happening?
+2. Gözünüz önce nereye gidiyor, sonra nereye? / Where does your eye go first, and then where?
+3. Bu ne tür bir şeyden olabilir; kimin için yapılmış? / What could this be from; who is it made for?
+4. Bitmiş mi görünüyor? Bitmemiş, boş ya da yapay duran yer var mı? / Does it look finished? Is any part unfinished, empty or artificial?
+
+Bölüm 2 · Part 2 (Bölüm 1'i bitirdikten sonra okuyun · read only after finishing Part 1)
+5. Günün hangi saati, yılın hangi zamanı; nereden anlıyorsunuz? / What time of day and of year is it; how can you tell?
+6. Resimdeki kişi(ler) kim olabilir: yaş, cinsiyet, ne yapıyor? / Who might the person or people be: age, sex, what are they doing?
+7. Küçük çocuklar için mi, gençler mi, yetişkinler mi? / Is it for small children, teenagers or adults?
+8. 1 (birinin ilk 3B sahnesi) ile 10 (bildiğiniz en güzel atmosferik oyunlar) arasında kaç verirsiniz; en çok neyi değiştirmek puanı yükseltir? / From 1 (someone's first 3D scene) to 10 (the best-looking atmospheric games you know), what score; which one change would raise it most?
+
+Cevaplarınızı resim numarasıyla ve soru numarasıyla verin. · Answer by picture number and question number.

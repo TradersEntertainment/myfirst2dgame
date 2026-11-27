@@ -131,6 +131,8 @@ def prepare(items, discipline, results, viewers=5, seed=None, max_w=1920, intent
     for f in glob.glob(os.path.join(folder, "*")):
         os.remove(f)
     key = {"discipline": discipline, "folder": folder, "viewers": viewers, "pictures": {},
+           "command": "python -m judge blind prepare --discipline %s %s --viewers %d --results %s" % (
+               discipline, " ".join("--item " + i for i, _ in items), viewers, results),
            "banned": BANNED[discipline], "intent": intent or {}}
     for n, k in enumerate(order, 1):
         src, label = items[k]
@@ -158,13 +160,15 @@ RUN_MD = """# Blind round — how to run it
 Discipline: `{discipline}` · viewers: {viewers} · neutral folder: `{folder}` (pictures only).
 
 1. Start {viewers} fresh agents, **one per viewer**, with no project context: Agent tool, subagent type
-   `Explore` (it does not receive the project's instruction file). Do not run them in the project's
-   folder name in any message; do not say what the pictures are or what the test is for.
+   `Explore` (it does not receive the project's instruction file). Never mention the project, the game or
+   its folders in any message; do not say what the pictures are or what the test is for.
 2. Give each the text of `PROMPT.txt` **verbatim** (nothing before, nothing after). Ask for plain text.
 3. Paste each answer **verbatim** into `answers/V1.txt` … `answers/V{viewers}.txt` (first line may say the
    agent id and the time; nothing else added).
 4. Score: `cd pipeline && /opt/sunturn/venv/bin/python -m judge blind score --results {results}` and read
    `blind_report.jpg`. Then delete the neutral folder.
+
+If the neutral folder is gone (a reboot clears /tmp), prepare again with the command in `key.json` → "command".
 """
 
 
@@ -174,7 +178,9 @@ def _stem_hits(text, words):
     low = text.lower()
     hits = []
     for w in words:
-        for m in re.finditer(r"(?<!\w)%s" % re.escape(w.lower()), low):
+        # a word is a stem (Turkish suffixes follow it) unless it ends with "=": then it must end there too
+        pat = r"(?<!\w)%s(?!\w)" % re.escape(w[:-1].lower()) if w.endswith("=") else r"(?<!\w)%s" % re.escape(w.lower())
+        for m in re.finditer(pat, low):
             a = max(0, low.rfind("\n", 0, m.start()) + 1)
             b = low.find("\n", m.end())
             hits.append((w, text[a:b if b > 0 else None].strip()[:160]))

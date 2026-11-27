@@ -1,0 +1,578 @@
+{
+ "title": "Text body-height meter",
+ "subtitle": "541 text runs in 70 dumps · fonts /home/user/myfirst2dgame/Sunturn/Content/Sunturn/Data/fonts",
+ "pass": false,
+ "checks": [
+  {
+   "key": "ux.text_body_px_1080",
+   "value": 10.8,
+   "lo": 26,
+   "hi": null,
+   "bar": "U-3",
+   "P": false,
+   "pass": false,
+   "note": "'W' (ui 12.32 px) in astrolabe_4_three_lenses_selected_en.json; 290 of 541 runs < 26",
+   "label": "smallest body height at 1080p (px)"
+  },
+  {
+   "key": "ux.text_body_px_800",
+   "value": 7.2,
+   "lo": 9,
+   "hi": null,
+   "bar": "U-3",
+   "P": false,
+   "pass": false,
+   "note": "warn < 12: 98 runs",
+   "label": "smallest body height at 1280x800 (px)"
+  }
+ ],
+ "info": [],
+ "panels": [
+  "body heights at 1080p (px); red = under 26"
+ ],
+ "data": {
+  "small_runs": [
+   {
+    "dump": "astrolabe_4_three_lenses_selected_en.json",
+    "i": 181,
+    "s": "W",
+    "font": "ui",
+    "size": 12.32,
+    "body_1080": 10.8,
+    "body_800": 7.2
+   },
+   {
+    "dump": "astrolabe_4_three_lenses_selected_en.json",
+    "i": 182,
+    "s": "S",
+    "font": "ui",
+    "size": 12.32,
+    "body_1080": 10.8,
+    "body_800": 7.2
+   },
+   {
+    "dump": "astrolabe_4_three_lenses_selected_tr.json",
+    "i": 181,
+    "s": "W",
+    "font": "ui",
+    "size": 12.32,
+    "body_1080": 10.8,
+    "body_800": 7.2
+   },
+   {
+    "dump": "astrolabe_4_three_lenses_selected_tr.json",
+    "i": 182,
+    "s": "S",
+    "font": "ui",
+    "size": 12.32,
+    "body_1080": 10.8,
+    "body_800": 7.2
+   },
+   {
+    "dump": "prompts_astrolabe_controls_en.json",
+    "i": 263,
+    "s": "W",
+    "font": "ui",
+    "size": 12.32,
+    "body_1080": 10.8,
+    "body_800": 7.2
+   },
+   {
+    "dump": "prompts_astrolabe_controls_en.json",
+    "i": 264,
+    "s": "S",
+    "font": "ui",
+    "size": 12.32,
+    "body_1080": 10.8,
+    "body_800": 7.2
+   },
+   {
+    "dump": "prompts_astrolabe_controls_tr.json",
+    "i": 263,
+    "s": "W",
+    "font": "ui",
+    "size": 12.32,
+    "body_1080": 10.8,
+    "body_800": 7.2
+   },
+   {
+    "dump": "prompts_astrolabe_controls_tr.json",
+    "i": 264,
+    "s": "S",
+    "font": "ui",
+    "size": 12.32,
+    "body_1080": 10.8,
+    "body_800": 7.2
+   },
+   {
+    "dump": "prompts_controls_gamepad_en.json",
+    "i": 134,
+    "s": "LT",
+    "font": "ui",
+    "size": 12.6,
+    "body_1080": 11.0,
+    "body_800": 7.3
+   },
+   {
+    "dump": "prompts_controls_gamepad_tr.json",
+    "i": 134,
+    "s": "LT",
+    "font": "ui",
+    "size": 12.6,
+    "body_1080": 11.0,
+    "body_800": 7.3
+   },
+   {
+    "dump": "prompts_astrolabe_controls_en.json",
+    "i": 34,
+    "s": "W",
+    "font": "ui",
+    "size": 13.2,
+    "body_1080": 11.8,
+    "body_800": 7.8
+   },
+   {
+    "dump": "prompts_astrolabe_controls_en.json",
+    "i": 35,
+    "s": "S",
+    "font": "ui",
+    "size": 13.2,
+    "body_1080": 11.8,
+    "body_800": 7.8
+   },
+   {
+    "dump": "prompts_astrolabe_controls_tr.json",
+    "i": 34,
+    "s": "W",
+    "font": "ui",
+    "size": 13.2,
+    "body_1080": 11.8,
+    "body_800": 7.8
+   },
+   {
+    "dump": "prompts_astrolabe_controls_tr.json",
+    "i": 35,
+    "s": "S",
+    "font": "ui",
+    "size": 13.2,
+    "body_1080": 11.8,
+    "body_800": 7.8
+   },
+   {
+    "dump": "journal_lenses_en.json",
+    "i": 687,
+    "s": "Esc",
+    "font": "ui",
+    "size": 15,
+    "body_1080": 13.5,
+    "body_800": 9.0
+   },
+   {
+    "dump": "journal_lenses_tr.json",
+    "i": 687,
+    "s": "Esc",
+    "font": "ui",
+    "size": 15,
+    "body_1080": 13.5,
+    "body_800": 9.0
+   },
+   {
+    "dump": "journal_map_en.json",
+    "i": 665,
+    "s": "Esc",
+    "font": "ui",
+    "size": 15,
+    "body_1080": 13.5,
+    "body_800": 9.0
+   },
+   {
+    "dump": "journal_map_tr.json",
+    "i": 665,
+    "s": "Esc",
+    "font": "ui",
+    "size": 15,
+    "body_1080": 13.5,
+    "body_800": 9.0
+   },
+   {
+    "dump": "journal_pages_en.json",
+    "i": 470,
+    "s": "Esc",
+    "font": "ui",
+    "size": 15,
+    "body_1080": 13.5,
+    "body_800": 9.0
+   },
+   {
+    "dump": "journal_pages_tr.json",
+    "i": 470,
+    "s": "Esc",
+    "font": "ui",
+    "size": 15,
+    "body_1080": 13.5,
+    "body_800": 9.0
+   },
+   {
+    "dump": "journal_postcards_en.json",
+    "i": 498,
+    "s": "Esc",
+    "font": "ui",
+    "size": 15,
+    "body_1080": 13.5,
+    "body_800": 9.0
+   },
+   {
+    "dump": "journal_postcards_tr.json",
+    "i": 498,
+    "s": "Esc",
+    "font": "ui",
+    "size": 15,
+    "body_1080": 13.5,
+    "body_800": 9.0
+   },
+   {
+    "dump": "notebook_F_lale_last_en.json",
+    "i": 175,
+    "s": "E",
+    "font": "ui",
+    "size": 15.08,
+    "body_1080": 13.5,
+    "body_800": 9.0
+   },
+   {
+    "dump": "notebook_F_lale_last_tr.json",
+    "i": 175,
+    "s": "E",
+    "font": "ui",
+    "size": 15.08,
+    "body_1080": 13.5,
+    "body_800": 9.0
+   },
+   {
+    "dump": "notebook_I_page_en.json",
+    "i": 184,
+    "s": "E",
+    "font": "ui",
+    "size": 15.08,
+    "body_1080": 13.5,
+    "body_800": 9.0
+   },
+   {
+    "dump": "notebook_I_page_tr.json",
+    "i": 184,
+    "s": "E",
+    "font": "ui",
+    "size": 15.08,
+    "body_1080": 13.5,
+    "body_800": 9.0
+   },
+   {
+    "dump": "notebook_P_en_voice_en.json",
+    "i": 187,
+    "s": "E",
+    "font": "ui",
+    "size": 15.08,
+    "body_1080": 13.5,
+    "body_800": 9.0
+   },
+   {
+    "dump": "notebook_P_en_voice_tr.json",
+    "i": 187,
+    "s": "E",
+    "font": "ui",
+    "size": 15.08,
+    "body_1080": 13.5,
+    "body_800": 9.0
+   },
+   {
+    "dump": "notebook_P_lale_close_en.json",
+    "i": 175,
+    "s": "E",
+    "font": "ui",
+    "size": 15.08,
+    "body_1080": 13.5,
+    "body_800": 9.0
+   },
+   {
+    "dump": "notebook_P_lale_close_tr.json",
+    "i": 175,
+    "s": "E",
+    "font": "ui",
+    "size": 15.08,
+    "body_1080": 13.5,
+    "body_800": 9.0
+   },
+   {
+    "dump": "notebook_P_open_tr_voice_en.json",
+    "i": 186,
+    "s": "E",
+    "font": "ui",
+    "size": 15.08,
+    "body_1080": 13.5,
+    "body_800": 9.0
+   },
+   {
+    "dump": "notebook_P_open_tr_voice_tr.json",
+    "i": 186,
+    "s": "E",
+    "font": "ui",
+    "size": 15.08,
+    "body_1080": 13.5,
+    "body_800": 9.0
+   },
+   {
+    "dump": "notebook_XII_page_en.json",
+    "i": 185,
+    "s": "E",
+    "font": "ui",
+    "size": 15.08,
+    "body_1080": 13.5,
+    "body_800": 9.0
+   },
+   {
+    "dump": "notebook_XII_page_tr.json",
+    "i": 185,
+    "s": "E",
+    "font": "ui",
+    "size": 15.08,
+    "body_1080": 13.5,
+    "body_800": 9.0
+   },
+   {
+    "dump": "pause_menu_en.json",
+    "i": 411,
+    "s": "Esc",
+    "font": "ui",
+    "size": 15,
+    "body_1080": 13.5,
+    "body_800": 9.0
+   },
+   {
+    "dump": "pause_menu_tr.json",
+    "i": 411,
+    "s": "Esc",
+    "font": "ui",
+    "size": 15,
+    "body_1080": 13.5,
+    "body_800": 9.0
+   },
+   {
+    "dump": "pause_menu_volume_en.json",
+    "i": 411,
+    "s": "Esc",
+    "font": "ui",
+    "size": 15,
+    "body_1080": 13.5,
+    "body_800": 9.0
+   },
+   {
+    "dump": "pause_menu_volume_tr.json",
+    "i": 411,
+    "s": "Esc",
+    "font": "ui",
+    "size": 15,
+    "body_1080": 13.5,
+    "body_800": 9.0
+   },
+   {
+    "dump": "pause_quit_confirm_en.json",
+    "i": 465,
+    "s": "Esc",
+    "font": "ui",
+    "size": 15,
+    "body_1080": 13.5,
+    "body_800": 9.0
+   },
+   {
+    "dump": "pause_quit_confirm_tr.json",
+    "i": 465,
+    "s": "Esc",
+    "font": "ui",
+    "size": 15,
+    "body_1080": 13.5,
+    "body_800": 9.0
+   },
+   {
+    "dump": "prompts_controls_keyboard_en.json",
+    "i": 130,
+    "s": "Tab",
+    "font": "ui",
+    "size": 15,
+    "body_1080": 13.5,
+    "body_800": 9.0
+   },
+   {
+    "dump": "prompts_controls_keyboard_tr.json",
+    "i": 130,
+    "s": "Tab",
+    "font": "ui",
+    "size": 15,
+    "body_1080": 13.5,
+    "body_800": 9.0
+   },
+   {
+    "dump": "journal_lenses_en.json",
+    "i": 662,
+    "s": "A",
+    "font": "ui",
+    "size": 15.6,
+    "body_1080": 14.0,
+    "body_800": 9.3
+   },
+   {
+    "dump": "journal_lenses_en.json",
+    "i": 663,
+    "s": "D",
+    "font": "ui",
+    "size": 15.6,
+    "body_1080": 14.0,
+    "body_800": 9.3
+   },
+   {
+    "dump": "journal_lenses_tr.json",
+    "i": 662,
+    "s": "A",
+    "font": "ui",
+    "size": 15.6,
+    "body_1080": 14.0,
+    "body_800": 9.3
+   },
+   {
+    "dump": "journal_lenses_tr.json",
+    "i": 663,
+    "s": "D",
+    "font": "ui",
+    "size": 15.6,
+    "body_1080": 14.0,
+    "body_800": 9.3
+   },
+   {
+    "dump": "journal_map_en.json",
+    "i": 640,
+    "s": "A",
+    "font": "ui",
+    "size": 15.6,
+    "body_1080": 14.0,
+    "body_800": 9.3
+   },
+   {
+    "dump": "journal_map_en.json",
+    "i": 641,
+    "s": "D",
+    "font": "ui",
+    "size": 15.6,
+    "body_1080": 14.0,
+    "body_800": 9.3
+   },
+   {
+    "dump": "journal_map_tr.json",
+    "i": 640,
+    "s": "A",
+    "font": "ui",
+    "size": 15.6,
+    "body_1080": 14.0,
+    "body_800": 9.3
+   },
+   {
+    "dump": "journal_map_tr.json",
+    "i": 641,
+    "s": "D",
+    "font": "ui",
+    "size": 15.6,
+    "body_1080": 14.0,
+    "body_800": 9.3
+   },
+   {
+    "dump": "journal_pages_en.json",
+    "i": 445,
+    "s": "A",
+    "font": "ui",
+    "size": 15.6,
+    "body_1080": 14.0,
+    "body_800": 9.3
+   },
+   {
+    "dump": "journal_pages_en.json",
+    "i": 446,
+    "s": "D",
+    "font": "ui",
+    "size": 15.6,
+    "body_1080": 14.0,
+    "body_800": 9.3
+   },
+   {
+    "dump": "journal_pages_tr.json",
+    "i": 445,
+    "s": "A",
+    "font": "ui",
+    "size": 15.6,
+    "body_1080": 14.0,
+    "body_800": 9.3
+   },
+   {
+    "dump": "journal_pages_tr.json",
+    "i": 446,
+    "s": "D",
+    "font": "ui",
+    "size": 15.6,
+    "body_1080": 14.0,
+    "body_800": 9.3
+   },
+   {
+    "dump": "journal_postcards_en.json",
+    "i": 473,
+    "s": "A",
+    "font": "ui",
+    "size": 15.6,
+    "body_1080": 14.0,
+    "body_800": 9.3
+   },
+   {
+    "dump": "journal_postcards_en.json",
+    "i": 474,
+    "s": "D",
+    "font": "ui",
+    "size": 15.6,
+    "body_1080": 14.0,
+    "body_800": 9.3
+   },
+   {
+    "dump": "journal_postcards_tr.json",
+    "i": 473,
+    "s": "A",
+    "font": "ui",
+    "size": 15.6,
+    "body_1080": 14.0,
+    "body_800": 9.3
+   },
+   {
+    "dump": "journal_postcards_tr.json",
+    "i": 474,
+    "s": "D",
+    "font": "ui",
+    "size": 15.6,
+    "body_1080": 14.0,
+    "body_800": 9.3
+   },
+   {
+    "dump": "prompts_astrolabe_controls_en.json",
+    "i": 7,
+    "s": "A",
+    "font": "ui",
+    "size": 15.6,
+    "body_1080": 14.0,
+    "body_800": 9.3
+   },
+   {
+    "dump": "prompts_astrolabe_controls_en.json",
+    "i": 8,
+    "s": "D",
+    "font": "ui",
+    "size": 15.6,
+    "body_1080": 14.0,
+    "body_800": 9.3
+   }
+  ],
+  "runs": 541
+ }
+}

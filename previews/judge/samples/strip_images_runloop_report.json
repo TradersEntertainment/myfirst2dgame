@@ -1,0 +1,32 @@
+{
+ "title": "Strip · run loop film frames (image sequence)",
+ "subtitle": "12 frames, dt 0.0333 s, /tmp/sunturn-charmotion/film_runloop/*.png",
+ "pass": true,
+ "checks": [],
+ "info": [],
+ "panels": [
+  "contact sheet: 12 frames at fixed dt",
+  "onion skin (all frames; early blue, late orange)",
+  "spacing chart (tracked points; bars = step per frame)",
+  "silhouettes at 194 px (game size), 8 frames · ESTIMATED against the median frame (moving light enters it; give RGBA frames for a gate) (scaled from 2281 px wide)",
+  "silhouettes at 40 px (far), native pixels",
+  "timing bar with events"
+ ],
+ "data": {
+  "t": [
+   0.0,
+   0.0333,
+   0.0999,
+   0.1332,
+   0.1998,
+   0.2331,
+   0.2997,
+   0.333,
+   0.3996,
+   0.4329,
+   0.4995,
+   0.5328
+  ],
+  "events": []
+ }
+}

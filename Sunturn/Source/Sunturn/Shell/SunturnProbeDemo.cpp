@@ -30,7 +30,6 @@
 #include "Shell/Demo/st_demo_replay.h"
 #include "Shell/Demo/st_feel_lab.h"
 
-#include <array>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
