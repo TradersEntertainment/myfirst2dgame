@@ -53,7 +53,7 @@ CORE_WRAPPERS = {
     "Math/Vector4.h": ("_stub/math.h", ["FVector4"]),
     "Math/BoxSphereBounds.h": ("_stub/math.h", ["FBoxSphereBounds"]),
     "Math/UnrealMathUtility.h": ("_stub/math.h", ["FMath"]),
-    "Templates/SharedPointer.h": ("_stub/sharedptr.h", ["TSharedPtr", "TSharedRef"]),
+    "Templates/SharedPointer.h": ("_stub/sharedptr.h", ["TSharedPtr", "TSharedRef", "MakeShared"]),
 }
 
 # CoreMinimal.h pulls in the core containers, strings, math and shared pointers (as the engine's
@@ -160,11 +160,19 @@ HEADERS = {
     "CanvasItem.h": dict(classes=["FCanvasItem", "FCanvasTextItem", "FCanvasTileItem", "FCanvasLineItem",
                                   "FCanvasBoxItem"], includes=["BatchedElements.h"],
                          fwd=["class UFont", "class FTexture", "struct FSlateFontInfo"]),
-    "Fonts/SlateFontInfo.h": dict(classes=["FSlateFontInfo"], includes=["UObject/ObjectPtr.h"],
+    # Fonts: real 5.8.4 layout (docs/handoff/pc_runs/2026-11-27/REPORT.md). SlateFontInfo.h needs
+    # CompositeFont.h (EFontHinting by value in its signatures, TSharedPtr<const FCompositeFont>).
+    # FStandaloneCompositeFont also derives from FGCObject (UObject/GCObject.h, CoreUObject): modelled
+    # here as a helper base without members, like AInfo / AController.
+    "Fonts/CompositeFont.h": dict(classes=["EFontHinting", "EFontLoadingPolicy", "FCompositeFont",
+                                           "FStandaloneCompositeFont"],
+                                  pre="class FGCObject\n{\npublic:\n\tvirtual ~FGCObject();\n};\n"),
+    "Fonts/SlateFontInfo.h": dict(classes=["FFontOutlineSettings", "FSlateFontInfo"],
+                                  includes=["UObject/ObjectPtr.h", "Fonts/CompositeFont.h"],
                                   fwd=["class UObject"]),
     "Fonts/FontMeasure.h": dict(classes=["FSlateFontMeasure"]),
-    "Engine/Font.h": dict(classes=["UFont"], includes=["UObject/Object.h"],
-                          pre="enum class EFontCacheType : uint8;\nstruct FCompositeFont\n{\n};\n"),
+    "Engine/Font.h": dict(classes=["UFont"], includes=["UObject/Object.h", "Fonts/CompositeFont.h"],
+                          pre="enum class EFontCacheType : uint8;\n"),
     # ---- Engine: components ----
     "Components/PrimitiveComponent.h": dict(classes=["UPrimitiveComponent"], includes=["Components/SceneComponent.h"],
                                             fwd=["class UMaterialInterface", "class UMaterialInstanceDynamic"]),
@@ -264,9 +272,16 @@ ENUMS = {
     "EReflectionMethod": ("namespace", "int32"),
     "ECameraProjectionMode": ("namespace", "int32"),
     "EAudioFaderCurve": ("class", "uint8"),
+    "EFontHinting": ("class", "uint8"),
+    "EFontLoadingPolicy": ("class", "uint8"),
     # nested in other entries
     "EAttachmentRule": ("class", "uint8"),
     "FFileHelper::EEncodingOptions": ("class", "uint8"),
+}
+
+# Extra C++ base classes (the facts "base" field holds the first one only).
+EXTRA_BASES = {
+    "FStandaloneCompositeFont": ["FGCObject"],   # CompositeFont.h:494 (real 5.8.4 header)
 }
 
 # C++ access levels the Python reference cannot show (from the facts notes).
@@ -427,8 +442,9 @@ class Gen:
         is_uobject = name == "UObject" or (base is not None and name[0] in "UA" and name[1:2].isupper())
         key = "struct" if kind == "struct" else "class"
         head = "%s %s" % (key, name)
-        if base:
-            head += " : public %s" % base
+        bases = ([base] if base else []) + EXTRA_BASES.get(name, [])
+        if bases:
+            head += " : " + ", ".join("public %s" % b for b in bases)
         body = []
         nested_enums = {}
         sections = {"public": [], "protected": [], "private": []}
@@ -470,6 +486,11 @@ class Gen:
                     decl = rewrite_defaults(decl)
                 if decl.startswith("friend ") or not decl.endswith(";"):
                     decl = decl + ";"
+                if m.get("deprecated"):
+                    # UE_DEPRECATED(<version>, ...) in the real engine: declared [[deprecated]]; the mock
+                    # compile turns every use into an error (-Werror=deprecated-declarations).
+                    decl = '[[deprecated("UE_DEPRECATED(%s) in the real engine - see docs/ue_api_facts.json")]] %s' % (
+                        m["deprecated"], decl)
             acc = ACCESS.get((name, m["name"]), "public")
             sections[acc].append("\t" + decl)
         for qual, enumerators in nested_enums.items():

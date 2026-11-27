@@ -54,7 +54,10 @@ COMMON=(-std=c++20 -fsyntax-only -fno-exceptions -fno-rtti
 	-I"$STUBS/include" -I"$STUBS/include/uht" -I"$SRC"
 	-Werror -Wall -Wextra -Wno-unused-parameter -Wno-missing-field-initializers
 	-Wshadow -Wundef -Wformat=2 -Wreturn-type -Wunused-variable -Wuninitialized
-	-Wfloat-conversion -Wsign-conversion)
+	-Wfloat-conversion -Wsign-conversion
+	-Wdeprecated-declarations -Werror=deprecated-declarations)
+# Deprecated engine API (facts members with "deprecated": "<version>") is declared [[deprecated]] in the
+# stubs; using it is an error here because Unreal removes deprecated API about two releases later.
 CLANG_EXTRA=(-Wshadow-all -Wshorten-64-to-32 -Wimplicit-float-conversion -Wsometimes-uninitialized
 	-Wno-unused-private-field)
 GCC_EXTRA=(-Wmaybe-uninitialized)
