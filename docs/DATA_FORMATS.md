@@ -280,6 +280,9 @@ parent-relative, in the rig's `joints` order (stable while the rig is loaded; in
 whether or not a part hangs on the joint. A platform driving a skinned mesh maps each skeleton bone
 to a joint by name once at load, then sets the bones from that list every frame. The mesh must be
 bound in the rig's rest pose with the character facing −Z (the camera); convert with `to_ue_*`.
+The core sends these joints in the FrameView (`puppets[].joints`, world transforms, rig order) and
+the joint names once per rig (`rigs`); see CORE_ARCHITECTURE 4.9 and §9 D. People and animals
+are skinned (DIRECTION_V2 §4); rigid parts stay for mechanisms and props such as Lokum's lantern.
 
 ### 4.2 Clips `clips/<set>.json`
 ```json
@@ -437,7 +440,7 @@ item's `"at": {"slot": id}` — not both): put (holding an accepted item, slot e
 take (hands empty), swap (both). `lock_if` freezes the content. `holds(slot, item)` tests them.
 **Interactables**: prompt shown when in `radius` and `if` holds (and not used up when `once`).
 With `needs`, pressing while holding that item (and `needs_if` true) runs `do` and consumes the
-item unless `keep`; otherwise `do_missing` runs (typically a thought bubble). `mode: hold`
+item unless `keep`; otherwise `do_missing` runs (a gesture or a sound: no picture bubbles). `mode: hold`
 requires holding the key `hold_time` seconds; with `mode: press` and a `do_hold`, a long press
 runs `do_hold` instead of `do` (rhythm puzzles). `who: companion` interactables have no prompt:
 Lokum triggers them when he arrives within `radius`. `key`: `interact` (E), `up` (W), `down`,
@@ -521,199 +524,352 @@ paints into the journal (the previz renders it for the postcard image). `"soluti
 
 ---
 
+### 5.12 The hour-light: flames, things of the place, rooms (MECHANIC; CORE_DELTA 1)
+
+**Flames** (R1). A flame is a lit thing that can light another flame: Lokum's candle (always
+there, `start.lokum_flame`), and every prop or item with a `"flame"` block. Every visible open
+flame in a chapter must be a flame (V16): embers, ovens behind doors, electric lamps and windows
+are ordinary props. A lit flame stores ONE hour; it never changes while it burns (R1.2).
+```json
+{"id": "grandpa_lantern", "asset": "sat_door_lantern", "at": [104.6, 0.0, 0.9],
+ "flame": {"point": [0.0, 1.7, 0.0], "reach": 1.5, "lit": true, "hour": 18.783, "fixed": true,
+           "snuff_if": "lamps_ok"}},
+{"id": "gas_lamp_1", "asset": "prg_gas_lamp", "at": [131.0, 0.0, 0.8],
+ "flame": {"reach": 2.5, "light_by": ["pole"], "catch_if": "between(kindle_hour, 19.5, 4.0)",
+           "do_lit": [{"do": "set", "var": "lamp_1", "value": 1}],
+           "do_refused": [{"do": "sound", "sound": "tun_clock_tock"},
+                          {"do": "pose", "prop": "gas_lamp_1_dial", "pose": "pulse", "time": 0.6}]}},
+"items": [{"id": "taper", "asset": "cmn_taper", "at": {"slot": "taper_tin"}, "carry": "hand",
+           "consume": "return_home", "home_on_swap": true, "flame": {"reach": 0.8}},
+          {"id": "pole", "asset": "prg_pole", "at": {"on": "lamplighter", "socket": "hand_r"}, "carry": "both",
+           "home_on_swap": true, "flame": {"reach": 0.0}}]
+```
+| Key | Default | Meaning |
+|---|---|---|
+| `point` | the asset's `flame` socket, else the top centre of its bounds | the **gameplay** flame point, an offset in scene axes from the prop's position (R3.1; sockets only draw). Items: always the hand flame point (`hour_light.hand_flame_point`) |
+| `reach` | `prop_reach` 1.5 (props), `hand_reach` 0.8 (items) | pool radius in metres; 0 = it carries or lights only (the pole, a balloon burner) |
+| `lit`, `hour` / `from` | false | initial state: `"lit": true` with `"hour": h`, or `"from": "sky"` / `{"lens": id}` |
+| `fixed` | false | never takes another hour; cannot be put out (R1.6) … |
+| `snuff_if` | — | … except while this holds (Grandpa's lantern in F2: `lamps_ok`) |
+| `light_by` | every flame item of the chapter, and `"lokum"` | who may meet it: flame item ids, and `"lokum"` = Lokum lights it himself when he reaches its wick (a companion interaction, repeatable) |
+| `catch_if` | true | expression over **`kindle_hour`** (the hour it would take); false → it refuses: the wick spits, `do_refused` runs, it stays as it was |
+| `snuff` | `"hold"` | `"hold"`: hold E 0.6 s puts it out; `"never"`: only a younger flame can change it (needs a non-empty `light_by`: V3) |
+| `glass` | true | the platform tints the asset's `glass` slot with the band colour (R7.2) |
+| `cd` | `light.lamp_cd` (props), `taper_cd` (items) | candela of its pool light |
+| `radius` | 0.8 | meet / put-out focus: Lale within this distance along x of the flame point (*UNDER REDESIGN*) |
+| `do_lit`, `do_refused`, `do_snuffed` | — | action lists: it took an hour / refused / went out |
+
+Automatic variables per flame: `<id>.lit` (0/1; `set` 1 = kindle from the sky, 0 = put out) and
+`<id>.hour` (−1 when out); for Lokum `lokum.flame`, `lokum.flame_hour`, `lokum.settled`. Every
+flame also has a hidden **kindle serial** (saved) for R2.2.
+
+**What the world does by itself** (R10; chapters never author it):
+| Interaction | Input | Effect |
+|---|---|---|
+| **kindle Lokum** | E at Lokum (within `lokum.kindle_range`) | astrolabe lowered and `lale.matches`: a match, his flame takes the SKY hour; raised: the chosen light — Gök (the sky) or an owned lens, chosen with W/S (resets to Gök on each raise). The kneel beat ≈ 1.4 s, input locked, the sky stops (MECHANIC 2.2). Works with an item in hand (it stays lit and held). Matches and lenses kindle ONLY Lokum (R2.3) |
+| **flames meet** (R2) | E holding a hand flame at Lokum or at a flame prop in focus; or Lokum reaching a prop's wick when its `light_by` has `"lokum"` | one unlit → it takes the other's hour; both lit → the one kindled more recently (larger serial) gives; a fixed flame never takes; the taking prop's `catch_if` may refuse. The giving flame blooms |
+| **put out** | hold E 0.6 s at Lokum or a flame prop; with nothing in focus: pinch the held taper / pole | obeys `snuff` / `fixed` / `snuff_if`; `do_snuffed` |
+| **a hand flame goes out** | it leaves Lale's hand (put back, swapped, consumed) | R1.5 |
+
+**Things of the place** (R6). Only objects authored `"of_place": true` follow a local hour: props,
+lights, particle emitters, sound emitters and actors (with `"anchor"`). Each is tested at ONE
+point, its **anchor** (R3.4): `"hour_anchor": [x, y, z]` (absolute, fixed for the chapter),
+default the base placement; actors: `"anchor"` = their home spot, people at chest height — never
+where they walk. `"lale_shade": true` lets Lale's body (a 0.45 × 1.25 m box on her position,
+tested in the screen plane x/y) block hour-light for that object, except the flame in her own
+hand; such objects may never be read by progress (V10).
+```json
+{"id": "shop_clock_minute", "asset": "sat_clock_hand_m", "at": {"on": "shop_clock", "socket": "hub"},
+ "of_place": true, "hour_anchor": [105.2, 2.5, 1.0],
+ "binds": [{"param": "roll", "by": "here", "keys": [[0, 0], [1, -360]], "cycle": 1, "interp": "linear",
+            "smooth": 0, "blink": 0.15}]},
+{"id": "cat", "rig": "cmn_cat", "at": [108.4, 0.4, 0.6], "of_place": true, "clock": "here",
+ "anchor": [108.4, 0.75, 0.6],
+ "schedule": [{"from": 15.5, "to": 19.5, "at": [99.5, 0.0, 2.0], "state": "supper", "transition": "walk", "idle": ["eat", "sit"]},
+              {"from": 19.5, "to": 15.5, "at": [108.4, 0.4, 0.6], "state": "on_pot", "idle": ["sleep"]}]}
+```
+Never touched by any hour: the sky and everything in `SkyView`, the tide, the sea, global wind
+and ambience, Lale, Lokum, items, slots, latches, the astrolabe, the sun direction of shadow and
+beam puzzles, lens catching (R6.1, R6.2). **A pool only adds light** (R6.4): an hour table should
+change states and emissives, never darken.
+
+**Which hour an object lives by** — exactly what `Core/st_hourlight` computes:
+1. The candidates are the lit flames with a reach > 0 (Lokum: 1.2 m walking, 3.0 m settled,
+   animated; on a hint walk 0) whose flame point is within reach of the anchor (≤ reach), in the
+   same room (outdoors = one room), and — for a `lale_shade` object — not behind Lale. In XII the
+   lighthouse beam is a candidate where the anchor lies within `half_width + spread · d` of a
+   drawn segment, measured in the x/z plane (R9.1).
+2. The flame that owned the anchor last time stays a candidate up to reach + `exit_margin` (R3.5).
+3. A non-quiet pool beats a quiet one; then a point pool beats the beam; then the nearest; exact
+   ties: authored order (Lokum, the hand flame, props in file order, beams). The owner keeps the
+   anchor unless another candidate of the same class is more than `switch_margin` nearer (R5.2).
+4. No candidate: the sky hour. Otherwise the owner's hour — the **local hour** (R5.3). Hours
+   never mix.
+5. Results are recomputed every 4th step and at once after any kindle, meet, put-out, settle or
+   room change. On load and checkpoint the memory is cleared and resolved fresh (K2).
+
+What a local hour drives: `by: "here"` bindings (§1.3), `clock: "here"` schedules (§5.5),
+`local_hour()` / `hour_at()` / `in_sky()` / `lit_by()` in expressions (§R.1), counters
+`per: "sky_forward"` (§5.7). Results must **latch** through triggers (R6.8, V2) and rail gates that
+read a local hour are tested on entry only (R6.9, V11).
+
+**What a pool looks and sounds like** (R7, MECHANIC §4) — the core decides, the data tunes:
+motes in the band's colour and drift (non-quiet pools only), a pool light, the band's hour voice,
+the glass tint of the flame. A chapter may add a place voice to a band:
+`"hour_light": {"voices": [{"band": "evening", "sound": "x_temple_chime", "gain": 0.5}]}`.
+
+**Lenses** (R8) live in `game.json`; owning one is progress (`has_lens`). With the astrolabe
+raised W/S chooses Gök or an owned lens; E at Lokum kindles him with that lens's hour.
+
+### 5.13 The notebook (DIRECTION_V2 §3) — the only words of the game
+```json
+"notebook": {"open": "p_open",
+  "pages": [{"id": "p_open", "hand": "grandpa", "sketch": "sketch_sat_lantern",
+             "lines": [{"text": "nb_sat_1", "voice": "vo_sat_1", "at": 0.8, "ink": 2.0},
+                       {"text": "nb_sat_2", "voice": "vo_sat_2", "at": 5.6, "ink": 2.2}],
+             "hold": 3.0, "close": "input", "duck": 0.5},
+            {"id": "p_close", "hand": "lale", "lines": [{"text": "nb_sat_end", "voice": "vo_sat_end_lale", "at": 0.6}],
+             "close": "auto", "hold": 2.5}]}
+```
+A page opens after the arrival title card (`open`) or with the action `{"do": "notebook", "page":
+"p_close"}` (it blocks its list until the page closes, unless `async`). Its `lines` appear one
+after another at `at` seconds, written in handwriting over `ink` seconds (font `hand`); each
+line's voice-over starts with it: the sound `<voice>_<voice_language>`, falling back to
+`<voice>_tr` (Turkish first); a missing sound keeps the timing silently. The handwriting is in the
+VOICE language (what is heard is what is written); when that differs from the text language
+(`Settings.language`) and subtitles are on, the line appears as a quiet subtitle in the text
+language under the page. `hand`: `grandpa` (his pages) or `lale` (her closing line). `hold`:
+seconds after the last line before the page may close; `close`: `input` (Interact closes it)
+or `auto`. `duck`: music and ambience gain while it is open. Text keys live in `loc/*.json`;
+voices in `audio.json` (category `voice`). People in the world are never subtitled.
+
+---
+
 ## R. Rules reference (the two pages)
 
 ### R.1 Expressions
 Grammar: numbers (`3`, `0.5`, `.5`, `1e-3`), `true`/`false`, names (`calm`, `relay.disc`,
-`taper.lit`), calls `f(a, b)`, parentheses; operators by precedence low→high: `||`/`or`,
-`&&`/`and`, comparisons `< <= > >= == !=` (not chainable), `+ -`, `* / %`, unary `- ! not`.
-All values are numbers; comparisons and logic give 0/1; non-zero is true; `x / 0` and `x % 0`
-give 0. Every name must exist (variable, built-in, or an entity where a function expects one);
-errors point at the offending character.
+`taper.lit`), calls `f(a, b)`, parentheses; operators low→high: `||`/`or`, `&&`/`and`,
+comparisons `< <= > >= == !=` (not chainable), `+ -`, `* / %`, unary `- ! not`. All values are
+numbers; comparisons and logic give 0/1; non-zero is true; `x / 0` and `x % 0` give 0. Every name
+must exist; errors point at the offending character.
 
-**Built-ins**: `hour` [0,24) · `t` continuous hours · `sun_elev`, `moon_elev` (degrees) ·
-`sun_x`, `sun_y` (unit 2D direction toward the sun in the x/y play plane) · `pi`.
+**Built-ins**: `hour` [0,24) the SKY hour · `t` continuous hours · `sun_elev`, `moon_elev`
+(degrees) · `sun_x`, `sun_y` (unit 2D direction toward the sun in the x/y plane) · `pi` ·
+**`here`** the owner's local hour (only inside `binds` and in schedules / `if`s of an `of_place`
+owner) · **`kindle_hour`** the hour a flame is about to take (only inside `catch_if`).
 
-**Automatic variables**: `lokum.flame` (writable) · `<item>.lit` for flammable items (writable)
-· `<ride>.progress`, `<ride>.active` · puzzle outputs (§R.4).
+**Automatic variables**: `lokum.flame` (writable: 1 = kindle from the sky, 0 = put out) ·
+`lokum.flame_hour` (−1 when out) · `lokum.settled` · `lale.matches` (writable) · `<flame>.lit`
+(writable like `lokum.flame`) · `<flame>.hour` · `<ride>.progress`, `<ride>.active` · puzzle
+outputs (§R.4; beams: `<beam>.<target>`).
 
 **Functions** (entity arguments are bare ids; `who` defaults to `lale` and may be `lokum` or an
-actor/item id):
+actor / item; `e` = an `of_place` object; `f` = a flame: `lokum`, a flame prop or flame item):
 
 | Function | Value |
 |---|---|
-| `between(x, a, b)` | 1 if a ≤ x ≤ b; if a > b the interval wraps (hours: `between(hour, 22.5, 1.5)`) |
+| `between(x, a, b)` | 1 if a ≤ x ≤ b (inclusive); if a > b the interval wraps (`between(hour, 22.5, 1.5)`) |
 | `hour_in(a, b)` | `between(hour, a, b)` on the 24 h circle (b − a ≥ 24 = all day) |
-| `clamp(x, lo, hi)`, `min(a, b)`, `max(a, b)`, `abs`, `floor`, `ceil`, `round`, `frac`, `sign` | arithmetic |
-| `mod(a, b)` | a mod b with the sign of b |
-| `sin(x)`, `cos(x)` | radians |
-| `lerp(a, b, k)`, `smooth(e0, e1, x)`, `step(edge, x)` | interpolation / smoothstep / threshold |
-| `wave(x, period)` | 0.5 − 0.5·cos(2πx/period): 0 at x = 0, 1 at half period (tides) |
-| `if(c, a, b)` | a if c else b |
+| `clamp`, `min`, `max`, `abs`, `floor`, `ceil`, `round`, `frac`, `sign`, `mod` (sign of b), `sin`, `cos` (radians), `lerp`, `smooth` (smoothstep), `step(edge, x)`, `wave(x, period)` (0.5 − 0.5 cos 2πx/period), `if(c, a, b)` | arithmetic |
 | `holding(item)` / `holding()` | Lale holds that item / anything |
 | `holds(slot, item)` / `holds(slot)` | the slot contains that item / anything |
-| `at(place [, who])` | who is at a node (±0.5 m along the rail), spot, interactable, slot, prop, actor (their radius, default 0.75 m) or inside a zone |
-| `in_zone(zone [, who])` | who is inside the box |
-| `weight(zone)` | summed weight inside: Lale 1, Lokum 1, items and actors by their `weight` |
-| `on(segment [, who])` | who is on that segment |
-| `dist(a [, b])` | metres between two entities (b defaults to Lale) |
-| `pos_x(e)`, `pos_y(e)` | world position components |
-| `state(entity, name)` | 1 if in that state: actor → schedule `state` name or `scripted`, `hidden`; prop → pose name; item → `hidden`, `world`, `held`, `slot`, `used`; `lokum` → `follow`, `pack`, `sent`, `at_goal`, `stay`, `asleep`, `ride`, `scripted`, `hint_walk`, `absent`; `lale` → `walk`, `astrolabe`, `interact`, `hold`, `portal`, `ride`, `scripted` |
+| `at(place [, who])` | who is at a node (±0.5 m), spot, interactable, slot, prop, actor (their radius, default 0.75 m) or inside a zone |
+| `in_zone(zone [, who])`, `weight(zone)`, `on(segment [, who])` | inside the box · summed weight (Lale 1, Lokum 1, items and actors by `weight`) · on that segment |
+| `dist(a [, b])`, `pos_x(e)`, `pos_y(e)` | metres between entities (b = Lale) · world position |
+| `state(entity, name)` | actor → schedule `state` / `scripted` / `hidden`; prop → pose; item → `hidden world held slot used`; `lokum` → `follow pack sent at_goal stay asleep ride scripted hint_walk absent`; `lale` → `walk astrolabe interact hold portal ride scripted kneel` |
 | `done(e)`, `count(e)` | trigger fired / interactable used / script finished / ride completed; how many times |
-| `has_lens(id)` | the lens is in the player's collection (finale, journal) |
-| `locked()` | player input is locked (cutscene) |
+| `has_lens(id)`, `lens_hour(id)` | the lens is owned · its hour (game.json) |
+| `locked()` | player input is locked (a cutscene, the kneel beat, a notebook page) |
+| **`local_hour(e)`** | the hour e lives by (R5.3) |
+| **`hour_at(e, a, b)`** | `local_hour(e)` in the **half-open** window `[a, b)` on the 24 h circle (wraps when a > b) — written on band edges it agrees with the glass colour (V15) |
+| **`in_sky(e)`** | no flame's light reaches e (it lives by the sky) |
+| **`lit_by(e, f)`** | e's hour comes from flame f (or from beam puzzle f) |
+| **`lit(f)`, `flame_hour(f)`, `kept(f)`** | burns · its hour (−1 out) · burns and is not quiet |
+| **`band(h)`** | the band of an hour: 0 night, 1 before dawn, 2 dawn, 3 day, 4 sunset, 5 blue, 6 evening |
 
 ### R.2 Actions
-An action list is a JSON array of objects `{"do": "<verb>", ...}` run in order. **Timed**
-actions (marked ⏱) block the list until they finish unless `"async": true`. `at` is an anchor
-(§1.1), `time` seconds, `ease` an easing name (`linear`, `in_quad`, `out_quad`, `in_out_quad`,
-`in_cubic`, `out_cubic`, `in_out_cubic`, `in_quart`, `out_quart`, `in_out_quart`, `in_sine`,
-`out_sine`, `in_out_sine` (default), `in_expo`, `out_expo`, `in_out_expo`, `in_back`,
-`out_back`, `in_out_back`, `out_bounce`, `smooth`, `step`).
+An action list is a JSON array of `{"do": "<verb>", ...}` run in order. **Timed** actions (⏱)
+block the list until they finish unless `"async": true`. `at` is an anchor (§1.1), `time`
+seconds, `ease` an easing name (`linear`, `in_/out_/in_out_` × `quad cubic quart sine expo back`,
+`out_bounce`, `smooth`, `step`; default `in_out_sine`).
 
 | Verb | Fields | |
 |---|---|---|
-| `wait` | `time` | ⏱ |
-| `wait_until` | `if` | ⏱ until the expression is true |
+| `wait` · `wait_until` | `time` · `if` | ⏱ |
 | `parallel` | `lists: [[...], [...]]` | ⏱ until every list finished |
-| `run` / `stop` | `script` (+`async`) | ⏱ run a named script / stop a running one |
-| `set` / `add` | `var`, `value` (expr), `add`: optional `mod` (wraps the result to 0..mod−1) | |
-| `tween_var` | `var`, `to` (expr), `time`, `ease` | ⏱ |
-| `give` | `item` | puts the item in Lale's hands (the held one is dropped) |
-| `take` | `item` | removes the item from her hands for good |
-| `place_item` | `item`, `at` (anchor or `{"slot": id}`) | makes an item appear somewhere |
+| `run` / `stop` | `script` | ⏱ run / stop a named script |
+| `set` / `add` | `var`, `value` (expr); `add`: optional `mod` | a flame variable → kindle-from-sky / put out |
+| `reset` | `var`, optional `value` (default its initial) | only non-latch values (V1): retries |
+| `tween_var` | `var`, `to`, `time`, `ease` | ⏱ |
+| `give` / `take` / `place_item` | `item` (+ `at` / `{"slot"}`) | into her hands (held one dropped) · gone for good (or home, `consume`) · appears there |
 | `seq_push` / `seq_reset` | `puzzle`, `token` | sequence input |
-| `pose` | `prop`, `pose`, `time`, `ease` | ⏱ tween a prop |
-| `show` / `hide` | `target` (prop, light, particle emitter) | |
-| `actor_go` | `actor`, `at`, `speed` | ⏱ walk there |
-| `actor_play` | `actor`, `clip`, `loop` | ⏱ unless loop |
-| `actor_face` | `actor`, `target` (entity) or `yaw` | |
-| `actor_show` / `actor_hide` | `actor`, `time` | ⏱ fade |
-| `actor_resume` | `actor` | back to the schedule |
-| `bubble` | `who` (actor, `lale`, `lokum`), `icons: [...]`, `time` | picture bubble |
-| `lokum_come` / `lokum_stay` / `lokum_go` | `go`: `at`; `stay`: optional `at` | ⏱ `go` |
-| `lokum_sleep` / `lokum_wake` / `lokum_play` | `play`: `clip` | |
-| `lale_play` / `lale_face` / `lale_go` | `clip` / `dir` (±1) or `target` / `at` | ⏱ play, go |
-| `sound` | `sound`, optional `at`, `gain`, `pitch` | one-shot |
-| `music` | `state` | switch music state |
-| `shot` / `shot_end` | `shot`, `time` (blend) | ⏱ blend |
-| `lock_input` / `unlock_input` | | cutscene control |
-| `fade` | `to` (0 clear .. 1 covered), `time`, `color` | ⏱ |
-| `teleport` | `at`, `who`: `lale` / `lokum` / `both` | camera cuts |
-| `ride` | `ride` | ⏱ until arrival |
-| `title` | | the chapter title card |
-| `caption` | `text` (loc key), `time` | |
-| `burst` | `emitter`, `count` | particles |
-| `checkpoint` | `id` | waits for other lists to finish, then saves |
+| `pose` · `show` / `hide` | `prop`, `pose`, `time`, `ease` · `target` | ⏱ tween a prop · props, lights, emitters |
+| `actor_go` / `actor_play` / `actor_face` / `actor_show` / `actor_hide` / `actor_resume` | `actor` + `at`, `speed` / `clip`, `loop` / `target` or `yaw` / `time` | ⏱ go, play (unless loop), show, hide; resume = back to the schedule |
+| `bubble` | `who`, `icons`, `time` | kept as a mechanism; nothing is designed around it |
+| `lokum_come` / `lokum_stay` / `lokum_go` / `lokum_sleep` / `lokum_wake` / `lokum_play` | `at` / `clip` | ⏱ `go` |
+| `lale_play` / `lale_face` / `lale_go` | `clip` / `dir` or `target` / `at` | ⏱ play, go |
+| `kindle` | `target` (flame), `from`: `"sky"` \| `{"lens": id}` \| a flame id \| `{"hour": h}` | scripts and tests; obeys `fixed` and `catch_if` |
+| `snuff` | `target` (flame) | puts it out (scripts may put out a fixed flame) |
+| `flame_reach` | `target`, `to` (m), `time`, `ease` | ⏱ the pool grows / shrinks (F's shutters: `to` 0) |
+| `time_unlock` | `mode`: `"loop"` \| `"arc"` (+ `arc`) | F2: the astrolabe now turns the sky |
+| `notebook` | `page` | ⏱ show a notebook page (§5.13) |
+| `sound` · `music` | `sound`, `at`, `gain`, `pitch` · `state` | one-shot · music state |
+| `shot` / `shot_end` · `fade` | `shot`, `time` · `to`, `time`, `color` | ⏱ |
+| `lock_input` / `unlock_input` · `teleport` | · `at`, `who` | cutscene control · camera cuts |
+| `ride` · `title` · `caption` · `burst` | `ride` · — · `text`, `time` · `emitter`, `count` | ⏱ ride; `caption` is for tests only (no words in the game but the notebook) |
+| `checkpoint` | `id` | waits for other lists, then saves |
 | `hint` / `hint_clear` | `target` | override Lokum's hint target |
-| `lens` | `lens` | grant a lens (glass-harmonica swell, astrolabe glow) |
-| `journal` | `sketch` / `postcard: true` / `open: "map" \| "sketches" \| "postcards" \| "lenses"` | |
-| `hour_to` | `to`, `time`, `ease` | ⏱ move the sky (cutscenes; respects the arc) |
-| `credits` | | ⏱ credits over the collected postcards |
-| `complete` | | chapter done: save, journal route to `meta.next` |
+| `lens` · `journal` | `lens` · `sketch` / `postcard` / `open` | grant a lens · journal |
+| `hour_to` · `credits` · `complete` | `to`, `time`, `ease` · — · — | ⏱ move the sky (counts as forward sky) · ⏱ · chapter done |
 
-### R.3 Triggers, interactables, scripts — patterns
-- *Latch every puzzle result* into a plain variable with a trigger (`"when": "relay.disc", "do":
-  [{"do": "set", "var": "beam_done", "value": 1}]`). Later logic reads the latch, so turning time
-  away afterwards never undoes progress.
-- *Hour logic* uses `hour_in(a, b)`, computed variables, or keyed bindings — never `hour == x`.
+### R.3 Patterns
+- *Latch every result* into a plain variable with a trigger (`"when": "relay.disc", "do": [{"do":
+  "set", "var": "beam_done", "value": 1}]`). Later logic reads the latch (K1, V1, V2).
+- *Hour logic* on the sky: `hour_in(a, b)`, computed variables, keyed bindings — never
+  `hour == x`. On a local hour: `hour_at(e, a, b)` with windows on band edges (V15).
 - *Companion work*: a `send` spot + a companion-only segment + a `who: companion` interactable.
-- *Weight*: a `stay` spot + `weight(zone)` (Lokum and Lale both weigh 1; use positions far from
-  Lale's path when Lokum must do it).
+- *Weight*: a `stay` spot + `weight(zone)`.
+- *An hour at a place*: a paw mark (`stay` spot) whose settled 3 m pool covers the anchor; a lamp
+  (flame prop) lit by a taper; Lokum walking (1.2 m); the hand flame (0.8 m).
+- *Something that may be done with full hands or not*: two interactables at one spot with
+  exclusive `if`s (`!holding()` / `holding()`).
 
 ### R.4 Puzzle evaluators
-**shadow** — `{"id", "kind": "shadow", "gnomon": anchor of the tip, "plane": {"point", "normal"},
-"target": [x,y,z], "tolerance": 0.3, "light": "sun" | "moon" | light_id}`. Shadow point
-`s = tip − L·((tip − P)·n / (L·n))` with L toward the light (point lights: L = light − tip).
-Outputs `<id>.x .y .z` (shadow point), `<id>.dist`, `<id>.on` (1 when within tolerance, the light
-is above the plane and, for the sun/moon, above the horizon).
+**shadow** — `{"id", "kind": "shadow", "gnomon", "plane": {"point", "normal"}, "target",
+"tolerance", "light": "sun" | "moon" | light_id}` → `<id>.x .y .z .dist .on`.
 
-**beam** — `{"id", "kind": "beam", "plane_z", "source": {"pos": [x,y], "dir": "sun" | degrees,
-"dir_var": var, "step": deg, "accept": [lo, hi], "if": expr}, "mirrors": [{"id", "pos": [x,y],
-"length", "angle0", "step", "steps", "var", "two_sided"}], "blockers": [{"a", "b", "if"}],
-"targets": [{"id", "pos", "radius"}], "max_bounces": 8, "max_length": 60, "color", "width",
-"intensity"}`. A 2D ray in the plane z = `plane_z` (angles in degrees, 0 = +x, 90 = up). With
-`"dir": "sun"` the ray travels along sunlight: direction = −(sun_x, sun_y) normalised; the beam
-exists only while that direction lies in `accept` (a slit) and the sun is up. Mirror *line*
-angle = `angle0 + step · (var mod steps)`; reflection is specular; blockers stop the ray while
-their `if` holds (absent = always); the first target circle hit ends it. Outputs
-`<id>.<target>` (0/1), `<id>.<mirror>` (lit 0/1), `<id>.bounces`, `<id>.lit`. The beam is drawn
-as `BeamView` segments.
+**beam** — `{"id", "kind": "beam", "plane": "xy" | "xz", "plane_z" | "plane_y", "source": {"pos",
+"dir": "sun" | degrees, "dir_var", "step", "accept", "if"}, "mirrors": [...], "blockers": [...],
+"targets": [{"id", "pos", "radius"}], "max_bounces", "max_length", "color": colour | "band",
+"width", "intensity", "hour": {"from": flame_prop, "half_width", "spread"}}`. In the upright plane
+(`xy`, default) positions are (x, y), angles 0 = +x, 90 = up. In the horizontal plane (`xz`: XII's
+sweep over the sea) positions are (x, z) at height `plane_y`, angles 0 = +x, 90 = +z (away from the
+camera). Direction = `dir + step · dir_var`. With `"dir": "sun"` the ray travels along sunlight
+inside `accept`. Mirrors reflect; blockers stop while their `if` holds; the first target hit ends
+it. With `"hour"` the beam carries that flame's hour while it burns (R9): each drawn segment —
+the one hitting a target extended to the target's far edge — is a band of half width
+`half_width + spread · d` (d = path length) for the hour field (a point pool beats it, R9.2), and
+a target counts as lit exactly when hit. Outputs `<id>.<target>`, `<id>.<mirror>`, `<id>.bounces`,
+`<id>.lit`.
 
-**sequence** — `{"id", "kind": "sequence", "tokens": ["sun", "star", "moon"], "reset_on_wrong":
-true}`. `seq_push` with the expected next token advances; a wrong one counts an error and (with
-reset) restarts — a wrong token equal to the first token counts as the first step. Outputs
-`<id>.progress`, `<id>.done` (stays 1), `<id>.errors`.
+**sequence** — `{"id", "kind": "sequence", "tokens", "reset_on_wrong"}` → `.progress .done .errors`.
 
-**gears** — `{"id", "kind": "gears", "plane_z", "module": 0.05, "tolerance": 0.04, "speed": expr,
-"pegs": [{"id": "drive", "pos": [x,y], "teeth": 12} | {"id": "pa", "slot": "peg_a", "pos": [x,y]}],
-"gears": {"gear_small": 8, "gear_big": 16}, "drive": "drive", "output": "out"}`. A gear item in a
-peg's slot mounts it (radius = teeth · module / 2). Two mounted gears mesh when the peg distance
-equals r₁ + r₂ within tolerance. Connected = a mesh path from drive to output. Ratio = output
-turns per drive turn, sign alternating per mesh. `speed` is drive turns per second. Outputs
-`<id>.connected`, `<id>.ratio`, `<id>.speed`, `<id>.<peg>.angle` (degrees, bind props' `roll`
-to it), `<id>.<peg>.teeth`. Placed gears are drawn by the evaluator at their pegs.
+**gears** — `{"id", "kind": "gears", "plane_z", "module", "tolerance", "speed", "pegs", "gears",
+"drive", "output"}` → `.connected .ratio .speed .<peg>.angle .<peg>.teeth`.
 
 ---
 
 ## 6. Validator (st_validate + st_sim)
 
-Errors (chapter does not load): JSON/shape errors; unknown or duplicate ids; unresolved
-references; expression compile errors; computed-variable cycles; actions writing non-plain
-variables; unknown clip names for actors; portals not paired; ride paths not consecutive;
-`time` arc invalid (`arc[0] < arc[1] ≤ arc[0] + 24`, `start`/`goal` inside); a needed item with no
-source; nodes unreachable from the start with all gates open; no reachable `complete`.
-Warnings: asset ids missing from `assets.json` (`tmp_` ids allowed); `between(hour, …)` bounds
-outside 0..24; a state-dependent gate that can close again separating needed things from the
-start ("possible strand"); a consumed item needed in two places; interactables with `needs` but
-no `do_missing`. Dynamic proof: `st_sim --solve` must reach `complete`; `st_sim --soak 600`
-(random input) must never crash, produce NaN, or leave a state where a needed item lies behind a
-closed state gate with no way to reopen it.
+### 6.1 Structure (unchanged)
+Errors (the chapter does not load): JSON / shape errors; unknown or duplicate ids; unresolved
+references; expression compile errors (including `here` / `kindle_hour` outside their contexts);
+computed-variable cycles; actions writing non-plain variables (flame variables excepted); unknown
+clip names; portals not paired; ride paths not consecutive; an invalid `time` arc; a needed item
+with no source; nodes unreachable with all gates open; no reachable `complete`. Warnings: unknown
+asset / sound ids (`tmp_` allowed); `between(hour, …)` bounds outside 0..24; a state gate that can
+close again separating needed things ("possible strand"); a consumed item needed twice;
+`needs` without `do_missing`; an `of_place` owner that changes at no producible hour, or one a
+lens can reach without keys for the whole circle (CORE_DELTA 1.4).
+
+### 6.2 Hour-light obligations (CORE_DELTA 5; a hard gate before any v2 chapter is data)
+Definitions used by the checks. **Stand set S** — where Lale can stand: today every point of
+every segment she may use, sampled every 0.25 m, split by gate class; *it is an input supplied by
+the movement model and will be recomputed by ACTION.md's physics (UNDER REDESIGN)*. **Producible
+hours H** of a chapter: the arc sampled every 5 min ∪ the hours of lenses caught in EARLIER
+chapters (game.json order) ∪ the hours of fixed flames. **Deliveries** of an anchor: the sky; a
+paw mark whose settled pool (root + 0.55 m, 3.0 m) covers it; a lightable flame prop's pool; a
+point of S where the hand flame point (R3.1 offsets) is within 0.8 m; same room. **Progress** =
+everything read by gates, by the `if` of progress interactables and by `complete` chains.
+
+| # | Proves | How |
+|---|---|---|
+| V1 | latches only move forward (K1) | vars read by progress are latches; no action lowers one; `reset` / retry scripts touch only non-latches |
+| V2 | local-hour results latch | triggers whose `when` reads `local_hour`/`hour_at`/`in_sky`/`lit_by`/`here` (directly or through computed vars) or a `clock: here` state have `rearm: false` and write a latch, unless `cosmetic` |
+| V3 | every player flame can be put out or rekindled (K3) | per carrier: Lokum (E / hold-E; `lale.matches` reachable), lamps (`snuff: hold` or a lighter in `light_by`), taper and pole (pinch): its interaction is reachable in S from every place reachable after it can first be lit |
+| V4 | fixed flames never block | no progress anchor within a fixed flame's reach + 0.3 m unless the fixed hour satisfies it |
+| V5 | Lokum is recallable and rekindlable | nothing disables *come*; a matchbox is owned (`lale.matches` or a source that sets it) |
+| V6 | witness hours exist | per progress hour condition: a witness hour in H per conjunct |
+| V7 | witness placements exist | per progress anchor: a delivery (definitions above) with the witness hour |
+| V8 | conjunctions are separable | two anchors needing different hours have deliveries that do not cover both |
+| V9 | lens order | witnesses use only lenses caught earlier |
+| V10 | toys never decide | `lale_shade` objects absent from progress |
+| V11 | the rail is kind | hour gates are entry-tested `open_if` only (*the stand set's gates under ACTION.md*) |
+| V12 | rooms are sane | rooms do not overlap; no portal joins two places of one room |
+| V13 | budget | ≤ 24 lit flames, ≤ 400 anchors, ≤ 6 rooms; per camera zone ≤ 12 local lights, ≤ 3 shadowed |
+| V14 | canonical reset per puzzle (K4) | a small search per puzzle: state = (band or out for each relevant flame, Lokum's place among its paw marks / following / pack, the held item, the puzzle's latches); actions = kindle (sky by band reachable on the arc, owned lenses), meet with R2.2's serial order, put out by each carrier's rights, send / call, pick up / put back, turn the sky by band; anchor coverage from V7's table. Every witness configuration is reachable from every reachable state; < 10⁴ states per puzzle |
+| V15 | the glass tells the truth | for every progress window W and band B: the producible hours in B are all inside W or all outside |
+| V16 | the rule is never visibly false | every mesh tagged `open_flame` belongs to a flame prop |
+| V17 | beams hit | every progress beam target is hit at some reachable wheel step, and every progress band anchor lies in the band then |
+| V18 | no edge jitter | progress and teaching anchors are not within 0.2 m of any reach (+ margin) edge of a delivery |
+
+Messages start with the code (`"V7: ..."`). Each check has a positive and a negative test file.
+
+### 6.3 Dynamic proof (st_sim)
+| # | Proves | How |
+|---|---|---|
+| D1 | completable | `st_sim --solve`: one witness per ★ puzzle and the ending |
+| D2 | robust | `--soak N [--recover]`: random input incl. raise / select / kindle / meet / put-out / send tokens: no crash, no NaN, no needed item behind a closed state gate; the named trap seeds (CORE_DELTA 1.12) followed by the `.sol` complete |
+| D3 | second answers stay right | `solutions/<id>_alt.sol` per listed second answer |
+| D4 | recovery | one `.sol` per ★ puzzle from a canonical checkpoint after a scripted wrong setup |
+| D5 | save / load | byte-equal dumps across a save and load mid-puzzle |
+
+*Once Lale can jump (ACTION.md) these need rework:* the stand set S and everything defined on it
+(V3, V7, V8, V14, V18), V11 (gates vs collision), the soak's random tokens (D2), and `goto` in
+scripts (§8).
 
 ---
 
 ## 7. Save file (`Saved/SunturnSave.json`, written by the platform, made by the core)
 ```json
 {"format": 1,
- "settings": {"language": "tr", "quality": 3, "volume": {"master": 1, "music": 0.8, "sfx": 1, "ambience": 0.9},
-              "on_twos": true},
+ "settings": {"language": "tr", "voice_language": "tr", "subtitles": true, "quality": 3,
+              "volume": {"master": 1, "music": 0.8, "sfx": 1, "ambience": 0.9, "voice": 1}, "on_twos": false},
  "progress": {"completed": ["prologue", "kapadokya"], "lenses": ["dawn"], "postcards": ["kapadokya"],
               "sketches": ["kap_burner"]},
  "current": {"chapter": "nil", "checkpoint": "cp_ferry",
              "snapshot": {"t": 10.4, "vars": {"ferry_side": 1}, "fired": {"crow": 1}, "used": {"perch_use": 1},
-                          "scripts_done": ["intro"], "lale": {"seg": "s_pier", "s": 3.1, "facing": 1, "holding": ""},
-                          "lokum": {"mode": "follow", "seg": "s_pier", "s": 1.9, "flame": true},
-                          "items": {"taper": {"where": "world", "seg": "s_pier", "s": 2.0}},
+                          "scripts_done": ["intro"], "lale": {"seg": "s_pier", "s": 3.1, "facing": 1, "holding": "taper"},
+                          "lokum": {"mode": "follow", "seg": "s_pier", "s": 1.9, "flame": {"hour": 18.783, "serial": 412}},
+                          "flames": {"grandpa_lantern": {"hour": 18.783, "serial": 0, "reach": 1.5}, "lamp_70": null},
+                          "items": {"taper": {"where": "held", "flame": {"hour": 18.783, "serial": 410}}},
                           "slots": {"peg_a": "gear_small"}, "poses": {"gate": "open"},
                           "actors": {"boatman": {"mode": "schedule"}}}}}
 ```
-Unknown fields are ignored; a damaged file is reported and replaced (settings kept if readable).
-Snapshot keys are ids, so a chapter edit that renames things drops only the renamed parts.
+Per flame: hour, serial, current reach (scripts change it); `null` = out. Never saved: the
+hysteresis memory, actor dwell, binding smoothing, the rim selection, a hint walk, an open
+notebook page — on load and checkpoint they are cleared and resolved fresh (K2). Unknown fields
+are ignored; a damaged file is reported and replaced (settings kept if readable). Snapshot keys
+are ids. (`"lokum": {"flame": true}` of format 1 files is read as a flame struck at the snapshot's
+hour.)
 
 ---
 
 ## 8. Solution scripts (`solutions/<id>.sol`)
 
-Line based, `#` comments. Commands run in order; each waits until done or fails the run with
-the line number. Inputs are synthesised exactly like a player's, so a passing script proves the
-chapter is completable with real controls.
+Line based, `#` comments. Commands run in order; each waits until done or fails the run with the
+line number. Inputs are synthesised exactly like a player's.
 
 | Command | Meaning |
 |---|---|
-| `chapter <id>` | required first command |
-| `seed <n>` | rng seed (default 1) |
-| `hour <h>` | override the start time |
-| `walk left\|right [hurry] until <expr> [timeout <s>]` | hold the direction until the expression is true |
-| `goto <entity> [timeout <s>]` | path-find on the rail to a node / segment / interactable / item / slot / portal / spot / prop / actor and walk there with real inputs |
-| `press <button> [<button>…]` | press for one frame; buttons: `left right up down hurry hop interact companion astrolabe turn_back turn_forward journal pause back` |
-| `hold <button>… for <s>` | hold buttons |
-| `turn_to <hour> [timeout <s>]` | raise the astrolabe and turn until `|hour − h| < 0.03` |
-| `wait <s>` | let time pass |
-| `wait_until <expr> [timeout <s>]` | default timeout 30 s |
-| `expect <expr>` | fail unless true now |
-| `dump <name>` | write the FrameView JSON (`--dump-dir`) |
-| `teleport <entity>` | debug only (rejected with `--strict`) |
-| `end` | required last command: expects the chapter to be complete |
+| `chapter <id>` · `seed <n>` · `hour <h>` | required first · rng seed · override the start time |
+| `walk left\|right [hurry] until <expr> [timeout <s>]` | hold the direction until the expression is true (*UNDER REDESIGN*) |
+| `goto <entity> [timeout <s>]` | path-find to a node / segment / interactable / item / slot / portal / spot / prop / actor and walk there with real inputs (*UNDER REDESIGN*) |
+| `press <button>…` · `hold <button>… for <s>` | buttons: `left right up down hurry hop interact companion astrolabe turn_back turn_forward journal pause back` |
+| `turn_to <hour> [timeout <s>]` | raise the astrolabe and turn until `|hour − h| < 0.03` (lowered afterwards) |
+| **`select sky\|<lens>`** | raise the astrolabe and choose the kindling light (W/S); stays raised |
+| **`kindle sky\|<lens> [timeout <s>]`** | walk to within kindle range of Lokum, (`sky` without the astrolabe = a match; else raise, select), E at Lokum, wait until the kneel beat ended |
+| **`meet <flame> [timeout <s>]`** | walk to `lokum` or a flame prop and press E with the hand flame held (R2) |
+| **`put_out <flame> [timeout <s>]`** | walk there and hold E 0.6 s; `put_out taper` (the held item) pinches it |
+| `wait <s>` · `wait_until <expr> [timeout <s>]` · `expect <expr>` | let time pass · default timeout 30 s · fail unless true now |
+| `dump <name>` · `teleport <entity>` · `end` | FrameView JSON (`--dump-dir`) · debug only (rejected with `--strict`) · required last: the chapter is complete |
+
+**Soak** (`st_sim --soak <seconds> [--seed n] [--recover]`): random tokens (walk, hurry, hop,
+interact, hold-interact, companion, raise, turn, select, kindle, meet, put-out, send) with every
+invariant checked each step; `--recover` then plays the chapter's `.sol` from the soaked state
+through its canonical checkpoint and requires `end` (D2). Named trap seeds (CORE_DELTA 1.12) live
+in `solutions/<id>.traps` (one script fragment per trap, each followed by the `.sol`).
 
 ---
 
@@ -725,19 +881,35 @@ One compact JSON object per frame; every FrameView field (CORE_ARCHITECTURE §4)
 {"format": 1, "frame": 812, "chapter": "sandbox", "t": 6.5, "hour": 6.5, "paused": false,
  "names_revision": 3, "names": ["cal_board", "tmp_ground", "..."],
  "static_revision": 1, "statics": [{"a": 0, "p": [x,y,z], "q": [x,y,z,w], "s": [x,y,z], "l": "close", "sh": true}],
- "dynamics": [{"id": 7, "a": 4, "p": [...], "q": [...], "s": [...], "v": true, "e": 1, "o": 1, "sh": true}],
- "puppets": [{"id": 1, "rig": 9, "v": true, "root": [...], "parts": [{"a": 2, "p": [...], "q": [...], "s": [...], "v": true, "e": 1}]}],
- "lights": [{"id": 1, "kind": "point", "p": [...], "d": [...], "c": [r,g,b], "cd": 20, "r": 8, "cone": [20, 35], "src": 0.05, "sh": true}],
+ "dynamics": [{"id": 7, "a": 4, "p": [...], "q": [...], "s": [...], "v": true, "e": 1, "o": 1, "sh": true,
+               "tint": [r,g,b], "dr": true}],
+ "puppets": [{"id": 1, "rig": 9, "v": true, "root": [...],
+              "parts": [{"a": 2, "p": [...], "q": [...], "s": [...], "v": true, "e": 1, "tint": [r,g,b]}],
+              "joints": [[px, py, pz, qx, qy, qz, qw], "..."]}],
+ "rigs": [{"rig": 9, "joints": [12, 13, "...name ids"], "parents": [-1, 0, "..."]}],
+ "lights": [{"id": 5001, "kind": "point", "p": [...], "d": [...], "c": [r,g,b], "cd": 12, "r": 4.5, "cone": [20, 35],
+             "src": 0.05, "sh": true, "pool": 1, "dr": false}],
  "sky": {"hour": 6.5, "sun_dir": [...], "sun_lux": 3.9, "...every SkyView field by its C++ name": 0},
- "camera": {"p": [...], "t": [...], "fov": 24.7, "focus": 16.1, "fstop": 2.8, "sensor": 64, "letterbox": 0, "clip": 0.1, "cut": false},
+ "camera": {"p": [...], "t": [...], "fov": 24.7, "focus": 16.1, "fstop": 5.6, "sensor": 36, "letterbox": 0, "clip": 0.1, "cut": false},
  "emitters": [{"id": 1, "kind": 5, "c": [...], "h": [...], "rate": 12, "life": 6, "size": 0.015, "color": [r,g,b,a], "em": 0, "vel": [...], "wind": 0.6, "burst": 0}],
  "particles": [[emitter, x, y, z, size, r, g, b, a]],
  "beams": [{"id": 1000, "a": [...], "b": [...], "w": 0.12, "c": [r,g,b], "i": 12}],
- "audio": {"music": 3, "serial": 1, "gain": 0.9, "loops": [{"id": 1, "s": 5, "bus": "ambience", "pos3d": false, "p": [...], "r": 15, "g": 0.6, "pitch": 1}], "bus": [master, music, ambience, sfx], "listener": [...]},
+ "pools": [{"id": 1, "kind": "lantern", "c": [x,y,z], "r": 3.0, "h": 6.083, "band": 2, "tint": [r,g,b],
+            "str": 1, "ans": 1, "quiet": false},
+           {"id": 900, "kind": "beam", "c": [...], "r": 0, "h": 20.0, "band": 5, "tint": [...], "str": 1, "ans": 1,
+            "quiet": false, "b": [x,y,z]}],
+ "mote_asset": 41, "motes": [[pool, band, x, y, z, scale, intensity]],
+ "hour_anchors": [{"e": 17, "p": [x,y,z], "o": 1, "h": 6.083, "band": 2}],
+ "feedback": [{"kind": 0, "s": 0.6, "d": 0.2, "p": [x,y,z], "src": 0}],
+ "audio": {"music": 3, "serial": 1, "gain": 0.9, "loops": [{"id": 7001, "s": 5, "bus": "ambience", "pos3d": false, "p": [...], "r": 15, "g": 0.6, "pitch": 1}],
+           "bus": [master, music, ambience, sfx, voice], "listener": [...]},
  "ui": {"cmds": [...]},
  "debug": ["..."]}
 ```
-`a`, `rig`, `kind`, `music`, `s` are indices into `names`. Positions/rotations are scene space.
+`a`, `rig`, `kind` (emitters), `music`, `s`, `mote_asset`, `rigs[].joints[]`, `hour_anchors[].e`
+are indices into `names`. `tint` and `dr` appear only when set; `joints` only for puppets with
+joint output. `feedback[].kind`: 0 rumble, 1 rumble low, 2 rumble high, 3 camera shake, 4 hit-stop.
+`hour_anchors` is filled only with the debug layer on. Positions and rotations are scene space.
 
 ### P. Puppet dump (`native/build/st_puppet_dump`, M2; Blender frame strips of clips)
 Plays one clip on a puppet with the real runtime and writes every frame:
@@ -775,139 +947,332 @@ Colours sRGB 0..1 straight alpha; angles in degrees (0 = +x, clockwise on screen
 
 ---
 
-## Appendix A — the v1 chapters walked through the format
+---
 
-Each brief from GAME_BIBLE §6, expressed as data only. "→" means an action list. Design gaps
-found during this walk are marked **[fix]** and are already in the format above.
+## Appendix A — the vertical slice walked through the format
 
-### Sandbox (the reference implementation of this appendix)
-Rail 0–60 m + an interior at x 200–210 behind a door. Lokum starts asleep (`bell` →
-`lokum_wake`). Corn → perch (`needs: corn, keep: false`) → rooster schedule entry `if:
-corn_placed` → trigger `state(rooster, perched) && hour_in(5.9, 7.25)` → crow → `crowed`.
-Stairs branch to a terrace: taper (flammable) lit at Lokum → brazier (`needs_if: taper.lit`)
-→ light/emissive bindings, `kettle` integrator → steam binding. Shadow: gnomon tip
-(16, 0.6, 0.8), ground plane; with the sun path of §3.4 at 06:30 (e ≈ 13.8°, az ≈ −60°,
-d ≈ (−0.841, 0.239, 0.486)) the tip's shadow falls at ≈ (18.12, 0, −0.42): target
-(18.1, 0, −0.4) ± 0.3 → `place_item gear_small`. Door portal → gears (12-tooth drive at x 201,
-peg_a needs the 8-tooth gear at 0.5 m, peg_b the 16-tooth at 0.6 m, 12-tooth output at 0.7 m;
-ratio −1) and a three-button sequence (sun, star, moon) → `give ticket`. Send spot + tunnel
-(companion-only) + companion interactable → `latch_open` → gate segment opens. Stay spot on a
-plate; beam from a slit at (40, 3.5) accepting travel directions −25°..−8° (sunlight at 06:30
-travels ≈ −15.8°); mirror 1 at (42, 2.93) needs line angle −32.4° (`angle0` −99.9 + 3 steps of
-22.5°), mirror 2 at (43.5, 1.2) needs −6.6° (`angle0` −51.6 + 2 steps); the shutter blocker is
-open while `weight(plate_zone) >= 1`; target disc at (46, 3) → `beam_done`. Balloon basket
-(`needs: ticket`, `if` all done) → ride to a ledge → turn to 06:05 → finale script using every
-remaining action. Solution: `solutions/sandbox.sol`.
+The proof that the format can say the game: the two rule puzzles of the vertical slice (P2 and
+I3 of `docs/design/CHAPTERS_V2.md`) with their wrong tries and second answers, and the Hour
+Garden, as complete data fragments. Geometry is scene space; the rail is assumed at z = 0 in
+front of the doors (to be confirmed by the chapter builder). Every distance claimed below is
+replayed through the real resolver in `native/tests/test_hourlight.cpp`
+(`hourlight_proof_p2_cats_supper`, `hourlight_proof_i3_the_calm`,
+`hourlight_proof_hour_garden_pools_cover_their_own_cottage_only`). Findings for the designers
+are numbered F1… and collected in appendix B.
 
-### P — Saatli "Duran Saat" (fixed 05:17)
-`time: {"mode": "fixed", "start": 5.283, "astrolabe": false}`; `start.lokum: "asleep"`,
-`"lokum_flame": false`. Sky keys only around 05:17 (blue pre-dawn), windows lit by binds.
-1. *Key under the pot*: item `fish` at the fountain; actor `cat` (schedule default on the right
-   pot, reaction `look_at`); interactable `offer_fish` anchored `{"on": "cat"}`, `needs: fish,
-   keep: false` → `actor_go cat` to a wall, `actor_play eat`, `place_item key` at the pot;
-   interactable `workshop_lock` `needs: key, keep: false` → `set door_unlocked`; portal
-   `open_if: door_unlocked`.
-2. *Wake Lokum*: item `matches` on the desk; interactable `{"on": "lokum"}` `needs: matches,
-   keep: false` → `set lokum.flame 1`, `lokum_wake`, `lokum_play stretch`. **[fix]** Lokum's
-   candle needed to be data: automatic variable `lokum.flame`, `start.lokum_flame`.
-3. *Under the stairs*: send spot + companion segment into the cupboard + companion
-   interactable → `latch_open`; stair segment `open_if: latch_open`.
-4. *Clock room*: interactable `pedestal` → script: `shot`, `pose` astrolabe onto pedestal,
-   `burst`, `sound`, `journal open: map` **[fix: `journal open`]**, `complete`.
-Life: cats (`look_at`), moth particles (`kind: moths`) at a lamp, laundry props with wind
-bindings, snoring window (emitter loop).
+### Sandbox (the reference implementation of every feature)
+`chapters/sandbox.json` (generated by `native/tools/gen_sandbox.py`), solved by
+`solutions/sandbox.sol`. Rail 0–60 m + an interior room at x 200–210 behind a door. Besides the
+original puzzles (rooster, sundial, gears, code, tunnel, mirrors, balloon) it now holds every
+hour-light feature: Lokum's candle struck from the sky at the start (`lokum_flame`), the Dawn
+lens granted by `lens_case` and used to kindle him (`kindle dawn`), the taper as a hand flame
+(`flame`, `consume: return_home`, `home_on_swap`) carried down to him because a following Lokum
+waits at the stair foot (`follow: false`), a **lamp with `catch_if`** (`dawn_lamp`: only a
+dawn-band flame; `do_refused` pulses its dial), the brazier as a flame prop lit by the taper or by
+Lokum (`light_by`), the incense ember counting forward sky only while `in_sky(incense)`
+(`per: sky_forward`, `while`) with a `reset` retry, an `of_place` flower box with a `by: "here"`
+binding, clock hands with `cycle`, `smooth: 0`, `blink`, the cat with `clock: "here"`, the
+interior as a `room`, a fixed lantern with `snuff_if`, a cosmetic trigger on `hour_at`, hints with
+`hour`, `lens` and `spot`, a beam in the x/z plane carrying the dawn lamp's hour to a far buoy
+(`plane: "xz"`, `hour`, `color: "band"`), a chapter place voice (`hour_light.voices`), the
+notebook (an opening page in Grandpa's hand, a closing line in Lale's), and the new actions
+`kindle`, `snuff`, `flame_reach`, `time_unlock`, `reset`, `notebook`.
 
-### I — Kapadokya (arc 04:45–07:15, goal 06:05)
-1. *Rooster*: as in the sandbox; balloonist actor schedule: default asleep in the rock house
-   (`clip: snore`, emitter loop `if: !crowed`), entry `if: crowed` at the launch field with
-   `transition: walk`.
-2. *Burner*: send spot → low rock tunnel (companion-only) → companion interactable opens the pad
-   gate. Taper lit at Lokum; burner interactable `needs: taper, needs_if: taper.lit, keep: true`
-   → `tween_var envelope` to 0.33, `wait`, 0.66, `wait`, 1.0 with `burst` and `sound`;
-   envelope prop `binds scale` by `envelope`.
-3. *Calm*: computed `calm = between(hour, 5.83, 6.67)`; windsock `binds roll` by `calm`; sky
-   `binds wind` by `calm`. Rope 1: interactable `mode: hold` → `set rope1`. Rope 2: cart prop;
-   interactable `mode: hold, clip: push` → `pose cart moved`, `set cart_moved`; rope 2
-   interactable `if: cart_moved`. Basket interactable `if: rope1 && rope2 && burner_lit && calm`
-   → `ride`.
-Set piece: ride; dozens of balloon props `binds y` by `balloon_ride.progress` with different
-key curves **[fix: `<ride>.progress`]**; at the apex (`ride do_end` sets `landed`) the player
-turns to 06:05: trigger `landed && hour_in(6.0, 6.17)` → `shot`, `lens dawn`, postcard,
-`complete`. Life: pigeons (`scatter`), steaming tea glasses (steam emitter), potter actor
-(idle clip), horse, apricot props.
+### P2 · Kedinin Akşam Yemeği / The Cat's Supper (Saatli, fixed 05:17) ★
+```json
+"time": {"mode": "fixed", "start": 5.283, "goal": 5.283, "astrolabe": false},
+"start": {"at": "n_doorstep", "lokum": "asleep", "lokum_at": {"seg": "s_z0", "x": 4.0},
+          "lokum_flame": false, "matches": false},
+"props": [
+  {"id": "grandpa_lantern", "asset": "sat_door_lantern", "at": [104.6, 0.0, 0.9],
+   "flame": {"point": [0.0, 1.7, 0.0], "reach": 1.5, "lit": true, "hour": 18.783, "fixed": true}},
+  {"id": "shop_clock", "asset": "sat_shop_clock", "at": [105.2, 2.5, 1.0]},
+  {"id": "shop_clock_hour", "asset": "sat_clock_hand_h", "at": {"on": "shop_clock", "socket": "hub"},
+   "of_place": true, "hour_anchor": [105.2, 2.5, 1.0],
+   "binds": [{"param": "roll", "by": "here", "keys": [[0, 0], [12, -360]], "cycle": 12, "interp": "linear",
+              "smooth": 0, "blink": 0.15}]},
+  {"id": "shop_clock_minute", "asset": "sat_clock_hand_m", "at": {"on": "shop_clock", "socket": "hub"},
+   "of_place": true, "hour_anchor": [105.2, 2.5, 1.0],
+   "binds": [{"param": "roll", "by": "here", "keys": [[0, 0], [1, -360]], "cycle": 1, "interp": "linear",
+              "smooth": 0, "blink": 0.15}]},
+  {"id": "shop_clock_disc", "asset": "sat_clock_aperture", "at": {"on": "shop_clock", "socket": "aperture"},
+   "of_place": true, "hour_anchor": [105.2, 2.5, 1.0],
+   "binds": [{"param": "roll", "by": "here", "keys": [[0, 0], [24, -360]], "interp": "linear", "smooth": 0, "blink": 0.15}]},
+  {"id": "small_pot_flowers", "asset": "cmn_evening_flower", "at": [104.0, 1.0, 0.9], "of_place": true,
+   "binds": [{"param": "scale", "by": "here", "keys": [[1.9, 1.0], [2.05, 0.25], [16.35, 0.25], [16.5, 1.0]], "interp": "linear"}]},
+  {"id": "neighbour_shutters", "asset": "sat_shutters", "at": [104.8, 2.9, 1.25], "of_place": true,
+   "hour_anchor": [104.8, 2.9, 1.2],
+   "binds": [{"param": "yaw", "by": "here", "keys": [[15.4, 0], [15.5, 100], [19.4, 100], [19.5, 0]], "interp": "linear"}]},
+  {"id": "large_pot", "asset": "sat_pot_large", "at": [108.4, 0.0, 0.6]}],
+"actors": [
+  {"id": "neighbour", "rig": "chr_townswoman", "at": [104.8, 2.45, 1.9], "of_place": true, "clock": "here",
+   "anchor": [104.8, 2.9, 1.2], "outfit": {"look": "home"},
+   "schedule": [{"from": 15.5, "to": 19.5, "at": [104.8, 2.45, 1.45], "clip": "window_tea_watering", "state": "at_window",
+                 "transition": "fade"},
+                {"from": 0, "to": 24, "at": [104.8, 2.45, 2.4], "clip": "idle", "state": "away", "transition": "fade"}]},
+  {"id": "cat", "rig": "cmn_cat", "at": [108.4, 0.4, 0.6], "of_place": true, "clock": "here",
+   "anchor": [108.4, 0.85, 0.45],
+   "schedule": [{"from": 15.5, "to": 19.5, "at": [99.5, 0.0, 2.0], "state": "supper", "transition": "walk", "idle": ["eat", "sit"]},
+                {"from": 19.5, "to": 15.5, "at": [108.4, 0.4, 0.6], "state": "on_pot", "idle": ["sleep"]}]},
+  {"id": "baker", "rig": "chr_townsman", "at": [98.6, 0.0, 2.6], "outfit": {"look": "baker"}, "idle": ["knead"]}],
+"items": [{"id": "taper", "asset": "cmn_taper", "icon": "taper", "at": {"slot": "taper_tin"}, "flame": {"reach": 0.8},
+           "consume": "return_home", "home_on_swap": true},
+          {"id": "key", "asset": "sat_key", "icon": "key", "at": "hidden"}],
+"slots": [{"id": "taper_tin", "at": [104.2, 1.0, 0.9], "accepts": ["taper"], "radius": 0.6, "icon": "taper"}],
+"spots": [{"id": "paw_step", "kind": "stay", "at": {"seg": "s_z4", "x": 110.2}, "goal": "n_paw_step", "radius": 0.8, "icon": "paw"}],
+"interactables": [
+  {"id": "matchbox", "at": {"seg": "s_z0", "x": 5.2}, "radius": 0.8, "icon": "hand", "clip": "reach_high",
+   "do": [{"do": "set", "var": "lale.matches", "value": 1}, {"do": "hide", "target": "matchbox_prop"}]},
+  {"id": "lift_pot", "at": {"seg": "s_z4", "x": 108.9}, "radius": 0.8, "icon": "hand", "clip": "reach_low",
+   "if": "state(cat, supper) && !holding() && !has_key",
+   "do": [{"do": "pose", "prop": "large_pot", "pose": "tilted", "time": 0.6}, {"do": "give", "item": "key"},
+          {"do": "set", "var": "has_key", "value": 1}, {"do": "checkpoint", "id": "cp_key"}]},
+  {"id": "lift_pot_full", "at": {"seg": "s_z4", "x": 108.9}, "radius": 0.8, "once": false, "clip": "shake_head",
+   "if": "state(cat, supper) && holding() && !has_key", "do": [{"do": "sound", "sound": "sfx_cmn_pottery_clink"}]},
+  {"id": "pot_with_cat", "at": {"seg": "s_z4", "x": 108.9}, "radius": 0.8, "once": false, "clip": "reach_low",
+   "if": "!state(cat, supper) && !has_key", "do": [{"do": "actor_play", "actor": "cat", "clip": "ears_flat"}]},
+  {"id": "door_lock", "at": "n_door", "radius": 0.7, "icon": "key", "needs": "key", "keep": false,
+   "do": [{"do": "set", "var": "door_open", "value": 1}, {"do": "sound", "sound": "sfx_cmn_key_turn"}],
+   "do_missing": [{"do": "lale_play", "clip": "point"}, {"do": "actor_face", "actor": "cat", "target": "lale"}]}],
+"portals": [{"id": "door_out", "at": "n_door", "to": "door_in", "open_if": "door_open", "key": "up", "icon": "door"}],
+"vars": {"lokum_awake": 0, "has_key": 0, "door_open": 0},
+"triggers": [
+  {"id": "woke", "when": "lokum.flame", "do": [{"do": "lokum_wake"}, {"do": "lokum_play", "clip": "stretch"},
+   {"do": "set", "var": "lokum_awake", "value": 1}]},
+  {"id": "crust", "when": "state(cat, supper)", "rearm": true, "cosmetic": true, "delay": 4.0,
+   "do": [{"do": "actor_play", "actor": "baker", "clip": "toss_crust"}]}],
+"hints": [{"if": "!has_key", "target": "grandpa_lantern", "spot": "paw_step"}]
+```
+*On arrival:* the lantern's 1.5 m pool (non-quiet: 18:47 against 05:17) owns the shop clock
+(1.01 m: hands at 6:47, the aperture's sun sinking into the sea), the small pot (0.92 m: open), the
+neighbour's shutters and her anchor (1.25 m: open, she sits with tea; sunset band 15:30–19:30). The
+cat (3.98 m) lives by the sky: asleep on the pot.
+*Wake Lokum (P1):* the matchbox sets `lale.matches`; E at Lokum strikes a match: his flame takes
+05:17 (lavender glass) and `woke` runs. His walking 1.2 m pool is quiet: nothing changes.
+*Try plain Lokum:* Q at `paw_step` → settled at (110.2, 0, 0.9), flame point 0.55 m up, 3 m pool:
+it reaches the cat (1.88 m) but is quiet (05:17); the cat sleeps. It does not reach the lantern's
+objects (5.4 m), and even where pools overlapped, the non-quiet lantern would win (R5.2).
+*Try the taper:* take it from the tin, E at the lantern → meet: the taper is unlit, it takes
+18:47 (the lantern is fixed and gives). Held by the pot (Lale at x 108.15 facing right, the hand
+flame point at 108.4, 1.0, 0) it owns the cat's anchor (0.47 m at the proposed anchor, F1): after
+0.5 s (R6.5) she walks to supper at the bakery step, the baker tosses a crust (`crust`, cosmetic).
+`lift_pot_full` answers with a shake of the head: hands full. Put the taper back → out (R1.5) →
+after 0.5 s she walks home.
+*Solution:* taper lit at the lantern, E at Lokum → meet: Lokum's 05:17 flame was kindled before
+the taper's, so the younger flame gives (R2.2): Lokum takes 18:47, honey glass. Put the taper
+back (hands free), Q at the paw mark: the settled pool owns the cat (1.88 m; ≤ 2.8 m with the V18
+margin): supper; `lift_pot` → key (`has_key`, latched) → door.
+```
+# solutions/prologue.sol (P2 part)
+goto matchbox
+press interact
+kindle sky                       # a match: no astrolabe in P
+goto taper_tin
+press interact
+meet grandpa_lantern
+expect band(flame_hour(taper)) == 4
+meet lokum
+expect band(lokum.flame_hour) == 4
+goto taper_tin
+press interact
+goto paw_step
+press companion
+wait_until lokum.settled && state(cat, supper) timeout 20
+goto lift_pot
+press interact
+expect has_key
+goto door_lock
+press interact
+expect door_open
+# solutions/prologue_alt.sol (second answer: Lokum following with 18:47 at the pot)
+#   ... as above until the taper is back in the tin, then:
+walk right until pos_x(lale) > 109.3 timeout 10
+wait_until state(cat, supper) timeout 10   # Lokum trails 1.2 m behind her: at the pot
+goto lift_pot
+press interact
+expect has_key
+```
+Second answer geometry: Lale stands at 108.9–109.7 (the `lift_pot` spot, F3); a following Lokum
+trails `follow_gap` 1.2 m behind her, root at 107.7–108.5: his walking flame point is 0.61–0.92 m
+from the cat's anchor (reach 1.2, V18 margin kept).
 
-### IV — Nil (arc 10:00–14:00, goal 12:00)
-1. *Ferry*: boatman schedule `from 9.5 to 11.0 state awake` at the boat, `from 11.0 to 14.0
-   state asleep` under the palm; computed `breeze = 1 - smooth(11, 12, hour)` drives the sail
-   `binds scale_x`. Ferry interactable `if: state(boatman, awake)` → `actor_go boatman` aboard,
-   `ride ferry_east`; a return ride from the far pier with `if: state(boatman, awake)`; a
-   variable `ferry_side` selects the boatman's schedule entries (`if: ferry_side == 1`).
-2. *Water clock*: shaduf interactable (`once: false`, clip `crank`) → `add channel 0.25`;
-   integrators `channel: rate "-min(channel, 0.3)"`, `vessel: rate "min(channel, 0.3) - if(weight(hole_zone) >= 1, 0, 0.12)"`;
-   stay spot over the hole (Lokum plugs it); trigger `vessel > 0.95` → `set door_open`, `pose`
-   door; door prop also `binds y` by `vessel` for the counterweight motion.
-3. *Light relay*: beam with `dir: sun` through a high slit (`accept` window around the noon
-   direction), three mirrors (`var` each, rotated by interactables with `add … mod 8`), a
-   sanctuary disc target; trigger `relay.disc` (delay 0.5) → `beam_done`. Turning time to noon
-   is part of the solution because the slit only accepts the noon-ish direction.
-Set piece: `light_caught` script: gold disc `emissive` bind, hall lights `binds intensity` by
-`beam_done` with smoothing, dust motes burst, columns' `emissive` → `lens noon`.
+### I3 · Durgun Hava / The Calm (Kapadokya, arc 04:45–07:15, start 05:10) ★
+```json
+"time": {"mode": "arc", "arc": [4.75, 7.25], "start": 5.167, "goal": 6.083, "turn_rate": 0.6, "astrolabe": true},
+"start": {"at": "n_village", "lokum": "follow", "lokum_flame": false},
+"sky": {"binds": [{"param": "wind", "by": "hour", "keys": [[5.6, 0.2], [5.75, 3.0], [7.25, 3.0]], "interp": "linear"}]},
+"props": [
+  {"id": "burner", "asset": "kap_burner", "at": [165.0, 1.6, 0.4],
+   "flame": {"point": [0, 0.3, 0], "reach": 0, "light_by": ["taper"], "snuff": "never", "cd": 0,
+             "do_lit": [{"do": "set", "var": "burner_lit", "value": 1}, {"do": "run", "script": "fill_envelope"}]}},
+  {"id": "windsock", "asset": "kap_windsock", "at": [173.0, 0.0, 0.9], "of_place": true, "hour_anchor": [173.0, 0.9, 0.4],
+   "binds": [{"param": "roll", "by": "here", "keys": [[5.6, -80], [5.75, -10], [22.85, -10], [23.0, -80]], "interp": "linear"}]},
+  {"id": "pennant", "asset": "kap_pennant", "at": [173.4, 2.4, 0.9], "of_place": true, "hour_anchor": [173.0, 0.9, 0.4],
+   "binds": [{"param": "scale_x", "by": "here", "keys": [[5.6, 0.3], [5.75, 1.0], [22.85, 1.0], [23.0, 0.3]], "interp": "linear"}]}],
+"particles": [
+  {"id": "tea_steam", "kind": "steam", "at": [173.6, 0.7, 0.5], "box": [0.03, 0.03, 0.03], "rate": 4, "life": 2.0,
+   "particle_size": 0.02, "color": "#ffffff90", "velocity": [0, 0.25, 0], "wind": 1.0, "of_place": true,
+   "hour_anchor": [173.0, 0.9, 0.4],
+   "binds": [{"param": "speed_x", "by": "here", "keys": [[5.6, 0], [5.75, 0.6], [22.85, 0.6], [23.0, 0]], "interp": "linear"}]}],
+"actors": [
+  {"id": "pilot", "rig": "chr_pilot", "at": [150.0, 0, 3.0], "of_place": true, "clock": "here", "anchor": [161.0, 1.0, 0.6],
+   "schedule": [{"from": 5.75, "to": 23.0, "if": "pilot_awake", "at": [161.0, 0, 0.6], "clip": "stand_ready", "state": "ready"},
+                {"from": 23.0, "to": 5.75, "if": "pilot_awake", "at": [161.0, 0, 0.6], "clip": "doze", "state": "dozing"},
+                {"from": 0, "to": 24, "at": [150.0, 0, 3.0], "clip": "sleep", "state": "asleep"}]}],
+"spots": [{"id": "paw_bench", "kind": "stay", "at": {"seg": "s_field", "x": 161.6}, "goal": {"seg": "s_field", "x": 161.6}, "icon": "paw"},
+          {"id": "paw_sock", "kind": "stay", "at": {"seg": "s_field", "x": 172.4}, "goal": {"seg": "s_field", "x": 172.4}, "icon": "paw"}],
+"computed": {"light_at_pilot": "hour_at(pilot, 5.75, 23.0)", "calm_at_sock": "hour_at(windsock, 23.0, 5.75)"},
+"triggers": [
+  {"id": "go", "when": "pilot_awake && light_at_pilot && calm_at_sock", "delay": 0.6,
+   "do": [{"do": "actor_play", "actor": "pilot", "clip": "thumbs_up"}, {"do": "set", "var": "pilot_go", "value": 1},
+          {"do": "checkpoint", "id": "cp_calm"}]}],
+"interactables": [{"id": "basket", "at": {"seg": "s_field", "x": 165.0}, "radius": 1.0, "icon": "balloon",
+   "if": "rope_a && rope_b && burner_lit && stage >= 3 && pilot_go", "do": [{"do": "run", "script": "board"}]}],
+"hints": [{"if": "!pilot_go", "target": "windsock", "spot": "paw_sock", "hour": 5.5}]
+```
+*Why the sky alone cannot:* both anchors read the same sky hour; `[05:45, 23:00)` and
+`[23:00, 05:45)` are disjoint (half-open, V15), so no hour on the arc satisfies both (the proof
+test samples the arc every 5 minutes). The global wind and every other cloth follow the sky.
+*Answer B (hinted):* turn before 05:45, kindle Lokum from the sky (lavender, predawn), Q at
+`paw_sock`: his 3 m pool owns the sock's anchor (0.80 m at the proposed anchor, F2) and not the
+pilot (11.4 m; the pools of the two paw marks never touch). Turn to daylight: the pilot is up in
+the sky's dawn, the sock hangs limp in its lavender island → `go` (latched; V2: rearm false,
+writes a latch).
+*Answer A:* a daylight-kindled Lokum (the I2 flame, or kindle at ≥ 05:45) on `paw_bench` (0.96 m
+from the pilot's chest); turn the sky back before dawn: the valley sinks into predawn, the pilot
+stands in his rose island and the sock hangs limp in the sky's stillness.
+*Answer C:* the taper with the right hour held at either anchor while the sky gives the other
+(the hand flame point 0.6 m from the pilot; at the sock 0.72 m from the authored anchor — F2).
+*Wrong tries:* a lavender Lokum at the bench under a dark sky: a lavender pool and a dozing pilot;
+a rose Lokum at the sock in daylight: the sock flaps in its rose pool of breeze. Both are proved
+false in the test.
+```
+# solutions/kapadokya.sol (I3 part, answer B)
+turn_to 5.4
+kindle sky
+expect band(lokum.flame_hour) == 1
+goto paw_sock
+press companion
+wait_until lokum.settled timeout 20
+turn_to 6.3
+wait_until pilot_go timeout 5
+# kapadokya_alt.sol (answer A): kindle at 6.1, paw_bench, turn_to 5.1, wait_until pilot_go
+# kapadokya_alt2.sol (answer C): taper from a 05:20 Lokum, turn_to 6.3, goto the sock, hold still
+```
 
-### IX — Prag (arc 18:30–21:30, goal 20:00)
-1. *Lamplighter*: interactable on the lamplighter actor → `give pole`. Five lamp interactables
-   `needs: pole, keep: true, needs_if: "hour_in(19.6, 21.5)"` (too early → `do_missing` bubble
-   with a moon icon) → `set lamp_n`; lamp lights `binds intensity` by `lamp_n`; house sign props
-   `binds visible` by `lamp_n`. Tower door code: `sequence` puzzle with symbol-button
-   interactables (`seq_push`); trigger `code.done` → portal opens.
-2. *Marionettes*: three marionette items; three hook slots (`accepts` all three); computed
-   `hooks_ok = holds(hook1, puppet_big) && holds(hook2, puppet_mid) && holds(hook3, puppet_small)`;
-   shadow silhouettes are props; trigger `hooks_ok` → puppeteer `bubble`, `give rooster_fig`.
-3. *Gear train*: `gears` puzzle with three loose gear items and slots on pegs; stay spot in the
-   treadwheel; `speed: "if(at(wheel_spot, lokum), 0.3, 0)"`; integrator `wound: rate
-   "if(train.connected, abs(train.speed), 0) * 0.2"`; slot `rooster_slot` accepts `rooster_fig`.
-Set piece: trigger `wound >= 1 && holds(rooster_slot) && hour_in(19.95, 20.1)` → figures
-(`pose` tweens in `parallel`), rooster `actor_play crow`, dial `emissive` → `lens blue_hour`.
+### The Hour Garden (`chapters/sandbox_hour.json`, `solutions/sandbox_hour.sol`)
+Generated by `native/tools/gen_sandbox_hour.py`; assets in `docs/design/SLICE_ASSETS.md`. Four
+identical cottages at X = 3, 9, 15, 21, each with the same kit authored `of_place` (anchors
+relative to X): window light (−0.8, 1.5, 3.0; lit 05:00–06:45 and 18:30–23:00), morning glories
+(−0.8, 1.0, 2.85; open 05:45–11:30), evening flowers (0.6, 0.2, 2.7; open 16:30–02:00), the cat
+(0.5, 0.4, 2.6; curled 22–05, at the door 05–08:30, belly-up 11–15:30, at her bowl 18–20:30,
+curled otherwise), frost (0, 0.02, 2.0; 03:00–06:45), laundry (1.5, 1.0, 2.6; 08:30–17:30), chimney
+smoke (anchored at the stove 1.0, 1.2, 3.0; 05:15–08:00 and 18:00–20:30), the sun/moon sign
+(0.4, 2.3, 2.9; sun 06:00–18:30). A bracket lamp per door with its flame point at (X − 0.3, 2.0,
+2.4), reach 2.8; a paw mark per cottage where Lokum settles at (X, 0, 0.8); a taper tin on a post
+at x 9.8; a plain foil lamp in front of the path at (12, 2.0, −1.2). Every kit anchor of a cottage
+lies inside its own Lokum pool and lamp pool with the V18 margin, and outside every other
+cottage's pools with the exit margin (proved in the test). Time mode `loop`, `turn_rate` 2 h/s;
+the camera is the fixed `street` shot; Lale stands at x 6 for every frame. The arrival trigger
+grants Dawn and Noon (a test chapter). The script produces seven frames:
 
-### X — Japonya (arc 20:00–23:30, goal 22:00, outfit `{"hat": "cold"}`)
-1. *Monkeys*: yuzu tree interactable `mode: hold, clip: push` → `pose` fruit props falling and
-   floating; monkey actors `actor_go` to the fruit, `bubble`, then `place_item incense_box` at the
-   pool edge.
-2. *Stone lanterns*: five interactables `needs: taper, needs_if: taper.lit, keep: true` → `set
-   lantern_n`; snow patch props `binds opacity` by `lantern_n` (smooth 2 s) reveal carved marks.
-3. *Incense and bell*: three seal items and three slots on the incense clock; computed
-   `seals_ok`; interactable `if: seals_ok`, `needs: taper, needs_if: taper.lit` → `set lit_at` to
-   `t`, `set incense_lit 1`; computed `ember = if(incense_lit, clamp((t - lit_at) / 1.5, 0, 1), 0)`
-   with `hold: max` (turning time forward advances the ember, turning back never undoes it);
-   triggers at `ember >= 0.33/0.66/1` play tuned chimes; bell log interactable `mode: hold`,
-   `if: ember >= 1`.
-Set piece: script: bell sound, roof snow props `pose` slide (parallel), window emissives `binds`
-by `bell_rung` (smooth), `hour_to 22.0` (moon out) → `lens evening`.
+| Dump | Sky | State | Must read (CORE_DELTA 6.1) |
+|---|---|---|---|
+| `foil` | 20:00 | the foil lamp lit from a sky-kindled Lokum: quiet, no kit inside | not another hour |
+| `t0d` | 12:00 | Lokum (sky) settled at cottage 2, lamp 3 lit from him: quiet pools only | no difference |
+| `t1` | 12:00 | Lokum kindled through Dawn at cottage 2 | cottage 2 is morning |
+| `t2` | 12:00 | the taper carried his Dawn to lamp 3 (the younger gives); Lokum called away | cottage 3 is morning, the lamp brought it |
+| `t0n` | 20:00 | lamp 3 put out; Lokum (sky) settled at cottage 2 | no difference |
+| `t3` | 20:00 | Lokum kindled with Noon at cottage 2 | cottage 2 is midday |
+| `t4` | 20:00 | lamp 1 Dawn, Lokum Noon at 2, cottage 3 the sky's blue hour, lamp 4 Evening (22:00) | a street of hours |
 
-### XII — Kuzey (arc 22:30–01:30, goal 00:00 — crosses midnight)
-1. *Tide*: computed `tide = wave(t - 18.3, 12.42)` (continuous `t`, so no wrap seam); causeway
-   segment `open_if: "tide < 0.35"` (time-only gate: the validator knows the player can always
-   reopen it by turning time); water prop `binds y` by `tide`.
-2. *The lamp*: bucket lift = ride with `who: companion` started by a crank interactable
-   (`mode: hold`); at the top a `who: companion` interactable lights the wick (`if: lokum.flame`)
-   → `set lamp_lit`. Lens wiping: interactable on the gallery (ladder segment `who: player`; Lokum
-   waits below). Shutter rhythm: one interactable with `do` → `seq_push rhythm short` and
-   `do_hold` → `seq_push rhythm long`; `sequence` tokens `["long", "short", "short"]`.
-3. *Lost boat*: lens angle variable rotated by an interactable (`add … mod 12`); boat actor
-   schedule entry `if: lens_step == 7 && lamp_lit && rhythm.done` sails home (`transition:
-   walk`, slow `speed`); trigger `state(boat, home)` → `set boat_home`.
-Set piece: trigger `boat_home && hour_in(23.9, 0.1)` (wrap-aware) → sky `binds aurora` by
-`boat_home` (smooth), shot, `lens midnight`.
+T6 (the decoy: incoherent states), the P2 and IX2 frames, X-sun and the lamp-height frames are
+hand-placed S0 stills: the rules cannot (and must not) produce an incoherent state. `st_sim
+--dump-dir` writes the frames; `--layers 1` variants are a previz option on the same dumps.
 
-### F — Saatli "Gündöndü" (loop, full day)
-`time.mode: loop`; the astrolabe set into the clock (interactable) → clock hands props `binds
-roll` by `hour * 30` and `hour * 360`; the town wakes through actor schedules (shutters `pose` by
-binds on hour, simit seller schedule, children, cats `stretch` at sunrise), bunting `binds scale`
-by `smooth(6, 7, hour)`; the clock tick loop emitter `if: clock_running`. Ending: trigger
-`clock_running && hour_in(5.25, 5.35)` → `credits` **[fix: `credits` action]** → `complete`.
+### Chapters still to be rewritten from CHAPTERS_V2
+The walk-throughs below are **to be rewritten from CHAPTERS_V2** by the chapter builders; the
+format features each needs are already in this document:
+- **IV Nil (IV2 the Dawn Shaduf):** a lens kindling (`kindle` through Dawn), a paw mark whose
+  weight plugs the leak AND delivers the hour (`stay` spot + `weight(zone)` + the farmer
+  `clock: "here"`), `channel` rate `if(state(farmer, work), 0.12, 0) - if(lokum_on_hole, 0, 0.08)`.
+- **IX Prag (IX1, IX2):** `catch_if: "between(kindle_hour, 19.5, 4.0)"` on the gas lamps with
+  `light_by: ["pole"]` and `do_refused` (the valve's dial), the pole as a hand flame with reach 0,
+  four houses × one kit with `by: "here"` tables for every band a lens can reach (V7, lint).
+- **X Japonya (X2, X3):** `per: "sky_forward"` with `while: "incense_lit && in_sky(tray)"`, the hall
+  as a `room`, segment `follow: false` at the veranda steps, `reset ember 0`, `consume:
+  "return_home"` for the spent taper, `lale_shade` for the snow cat toy.
+- **XII Kuzey (XII2, XII3):** a beam with `plane: "xz"` and `hour: {"from": "lighthouse_lamp"}`,
+  `light_by` including `"lokum"` for the great lamp (repeatable), the keeper's fixed lantern,
+  `<beam>.<target>` and `hour_at(boat, 19.5, 21.0)`.
+- **F Saatli finale (F1, F2):** `snuff_if: "lamps_ok"` on Grandpa's fixed lantern, `time_unlock`,
+  `flame_reach` to 0 for the shutters (triggers on `hour_in` per lamp), five lamps with `do_lit`
+  latches per corner, the fountain garden as a `room` reached through a companion gap, and the
+  closing `notebook` page in Lale's hand.
 
-### Findings fixed in the format during this walk
-`lokum.flame` + `start.lokum_flame` (Lokum's candle can start unlit); `<ride>.progress` /
-`<ride>.active` (set pieces during rides); `journal open` (prologue map); `credits` (finale);
-`locked()` (solution scripts wait for cutscenes); `add … mod` (stepped mirrors, lens angles);
-`hold: max` on computed variables (embers that only advance); `do_hold` on press interactables
-(long/short rhythm); `needs_if` reused for hour-dependent use (lamps only catch at dusk).
+---
+
+## Appendix B — departures from CORE_DELTA.md, and findings for the designers
+
+**Departures** (the format above is binding; each item says why):
+1. **No `st_slice` tool.** The slice frames are seven `dump` lines of `solutions/sandbox_hour.sol`
+   played by `st_sim` (director's decision). Frame set `foil t0d t1 t2 t0n t3 t4`: the revised
+   CORE_DELTA has no T5, and T6 / P2 / IX2 / X-sun / lamp height are hand-placed only.
+2. **`hour_at(e, a, b)` is half-open `[a, b)`**, like a band; `between()` stays inclusive. With
+   inclusive windows the sky alone would solve I3 at exactly 05:45 (both "≥ 05:45" and "≤ 05:45").
+3. **Ranking when R5.2 and R9.2 meet:** non-quiet beats quiet first, then a point pool beats the
+   beam. A quiet point pool therefore does not erase a kept beam hour (R9.2 read literally would).
+4. **Hysteresis memory = the owner only** (the precise reading of R3.5): the owner keeps an
+   anchor up to reach + 0.3 m; any other pool needs ≤ reach to compete. Cheap, stable, tested.
+5. **Clock hands jump with `"smooth": 0, "blink": 0.15`**, not `"interp": "step"`: on the
+   CORE_DELTA example (minute hand, keys `[[0,0],[1,-360]]`, cycle 1) a step curve would move the
+   hand once an hour. `interp` keeps its meaning; `cycle` (undefined in CORE_DELTA) is the input's
+   period in hours.
+6. **Beam source keeps `"dir"`** (CORE_DELTA wrote `dir0`), and the x/z plane is `"plane": "xz"`
+   with positions (x, z) and angles 0 = +x, 90 = +z.
+7. **No `tween` action** (CORE_DELTA's `do_refused` example uses one): a refused lamp pulses its
+   dial with `pose`. The action set stays small.
+8. **`light_by` names flame ITEM ids plus `"lokum"`**; the default is every flame item of the
+   chapter plus Lokum (CORE_DELTA's literal default `["taper","pole","lokum"]` would name ids a
+   chapter may not have).
+9. **`start.matches` and the automatic `lale.matches`** are new: V5 requires an owned matchbox
+   and P1 has Lale pocket it.
+10. **`flame.radius`** (meet / put-out focus, measured along x) is new and *UNDER REDESIGN*.
+11. **Lale's shade is tested in the screen plane (x/y)**: what the player sees between the flame
+    and the object; her box has no depth.
+12. **One mote mesh `cmn_mote`** (MECHANIC 11.16 cut mote shapes); my brief's `cmn_mote_<band>` is
+    not used. Bands differ by colour and drift.
+13. **No general occluders** (R4.3, CORE_DELTA 1.5); my brief listed "occluders" for the sandbox:
+    not built. Rooms and Lale's box are the only blockers.
+14. **Glass is a tint** on the asset's `glass` slot (DynamicInstance / PuppetPart `tint`); the
+    stick rig's seven-band `glass` part set (M2) remains a fallback, not the contract.
+15. **Integrators: `"per": "second"` (default) | `"sky_forward"`**, rate per HOUR of sky.
+16. **`band(h)` and `lens_hour(id)` are world queries** (they read game.json), not constant-folded.
+17. **The pool voice gain** uses Lale's distance to the pool's sphere (0 inside), not "along the
+    path" (MECHANIC 4 layer 4): the same everywhere and independent of the movement model.
+18. **`time.mode: "fixed"` with `"astrolabe": true`** = raise to choose a light, the sky does not
+    turn (F before the lantern); `time_unlock` with `mode` changes it.
+19. **The notebook** (pages, timed lines, voice per line, subtitles, `notebook` action,
+    `AudioBus::Voice`) and **the feedback-event channel** are new (DIRECTION_V2, director).
+20. **Camera DOF defaults** f/5.6 on a 36 mm sensor (film camera), and `on_twos` defaults to off.
+21. **Validator obligations are phrased over a stand set S** supplied by the movement model, so
+    they survive ACTION.md; V1–V18 and D1–D5 of the revised CORE_DELTA replace "V1..V13, D1..D3".
+
+**Findings for the designers** (from walking P2 and I3 through the resolver):
+- **F1 · P2, the taper try is on the edge.** At the authored cat anchor (108.4, 0.75, 0.6) the
+  hand flame point comes no closer than 0.65 m (reach 0.8): 0.15 m from the edge, V18 would fail
+  and the teaching beat could flicker. Proposed anchor **(108.4, 0.85, 0.45)** (0.47 m); used above.
+- **F2 · I3, answer C at the sock is on the edge.** The authored anchor (173.0, 0.6, 0.6) is
+  0.72 m from the nearest hand flame point. Proposed **(173.0, 0.9, 0.4)** (0.41 m), used above;
+  or cut answer C at the sock (answer C at the pilot has 0.6 m).
+- **F3 · P2, the second answer depends on where Lale stands.** A following Lokum stays 1.2 m
+  behind her, so he is at the pot only when she stands past it. Put `lift_pot` at x 108.9 (Lale
+  lifts from the right; Lokum then stands at the pot): 0.61–0.92 m from the anchor.
+- **F4 · P, rail depth.** The walk-through assumes the rail at z 0 in front of the door and the
+  paw mark on the step at z 0.9 (like Lokum's basket in Z0). Confirm, or the distances change.
+- **F5 · P2, "hands full"** needs no new feature: a second interactable at the pot with
+  `holding()` in its `if`.
+- **F6 · I3, the pilot's schedule** needs `if: pilot_awake` on both daylight and dozing entries
+  and a default entry for before I1; the dozing entry is the "waving at the dark sky" staging.
+- **F7 · I2, "a taper at Lokum does nothing (both cold)"** holds as written: two unlit flames
+  meeting change nothing; the prompt then shows the match (`lale.matches`).

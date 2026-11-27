@@ -44,7 +44,6 @@
     "sfx_cmn_page_turn": {"file": "audio/sfx/sfx_cmn_page_turn.wav", "category": "ui", "gain": 0.5},
     "vo_sbx_open_1_tr": {"file": "audio/voice/vo_sbx_open_1_tr.ogg", "category": "voice", "gain": 1.0, "length": 4.0},
     "vo_sbx_open_2_tr": {"file": "audio/voice/vo_sbx_open_2_tr.ogg", "category": "voice", "gain": 1.0, "length": 4.0},
-    "vo_sbx_close_1_tr": {"file": "audio/voice/vo_sbx_close_1_tr.ogg", "category": "voice", "gain": 1.0, "length": 3.0},
-    "vo_hg_open_1_tr": {"file": "audio/voice/vo_hg_open_1_tr.ogg", "category": "voice", "gain": 1.0, "length": 4.0}
+    "vo_sbx_close_1_tr": {"file": "audio/voice/vo_sbx_close_1_tr.ogg", "category": "voice", "gain": 1.0, "length": 3.0}
   }
 }

@@ -365,3 +365,30 @@ real material, with no shader-compile placeholders.
    is heard. Store it in `docs/handoff/pc_runs/<date>/owner_play/`. This closes risk 7, the PIE key
    handling and the sound row.
 5. Keep counting `-game` runs for the start-up hang (risk 3).
+
+---
+
+## 9. Light maquette ("Saat Bahçesi", demo 1) — added 2026-11-27, not yet built on the PC
+
+A test rig for the mechanic, never a demo of the game (DIRECTOR_NOTES 2.1). Brief:
+`docs/handoff/briefs/demo1_hour_garden.md`; PC round: `docs/handoff/briefs/demo1_pc_round.md`.
+
+- **Logic** (`Shell/Demo/st_demo.h`, `st_demo_rules.cpp`, `st_demo_game.cpp`, namespace `stdemo`): portable
+  C++17/20 under TECH_SPEC 4.1 (lint_core clean), fixed 1/120 s steps, no allocation per step, deterministic.
+  Tested natively by `make -C native/demo test` (gcc17, gcc20, clang17, clang20, clang ASan+UBSan: 28 tests,
+  493 checks, plus the scripted play-through compared byte for byte with `native/demo/playthrough.txt`).
+  Diagrams of the states: `previews/demo1/*.png` (`make -C native/demo previews`).
+- **Shell**: the probe runs the demo when `probe_demo.json` says `"demo": "hour_garden"` or with
+  `-SunturnDemo`; `-SunturnDemoState=<start|t0d|t1|t2|t0n|t3|t4|t6|foil>` starts in an authored state (F5
+  restarts it); `-SunturnNoHud` draws no HUD. E / gamepad X and Q / gamepad Y are polled as levels with a
+  one-frame latch. Things and actors are engine shapes (tint material, chalk white and brass) scaled by the
+  logic's per-state weights; lit windows, lantern glass and motes are camera-facing quads with the glow
+  enhancement (spheres in the tint material without it); pool lights are point lights (colour 70 % band over
+  candle warm, at most three shadowed, decided by the logic). `probe.json` is unchanged.
+- **Gate**: mock compile all passed (17 files x 4 runs, 2 fallback runs), self-test 17/17, Python 70 tests OK,
+  `make -C native test` 6 configurations passed. No new engine API (first shell uses of `EKeys::E/Q`,
+  gamepad face buttons, `ClearInstances`, `SetScalarParameterValue`, `TCHAR_TO_UTF8`, `ToFColor`, all
+  already KNOWN / VERIFIED in the facts).
+- **Unverified (everything Unreal-side)**: that it builds with MSVC; that the glow quads face the camera
+  (pitch -90) and are bright enough by day; ISM rebuild per frame cost; `FParse::Param("SunturnDemo")`
+  matching; `-fullscreen` in `Oyna.bat`; gamepad face-button names at run time; exposure of a white scene.

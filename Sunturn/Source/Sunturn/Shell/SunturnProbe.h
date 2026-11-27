@@ -111,7 +111,7 @@ private:
 	void UpdateDemo(float DeltaSeconds, const FSunturnInput& Input, FSunturnFrame& Out);
 	void BuildDemoUi(const FSunturnProbeUiInfo& Info, TArray<FSunturnUiCmd>& Ui) const;
 	void AddHourDial(TArray<FSunturnUiCmd>& Ui, float DialHour) const;
-	void AddDemoPart(const FSunturnDemoPart& Part, int32 Id, const FSunturnVecS& Origin, float Facing, float Weight,
+	void AddDemoPart(const FSunturnDemoPart& Part, int32 Id, const FSunturnVecS& Origin, float PartFacing, float Weight,
 		float Kneel, TArray<FSunturnDynamicState>& Out) const;
 
 	// ---- scene description (from probe.json) ----

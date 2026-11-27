@@ -142,3 +142,101 @@ integrator. Never edit or delete earlier entries; add a new entry that supersede
   is rise 18, set 6, peak 45, az 60 → −60). @ARCH — band/tint helpers for the hour light are left to
   `st_hourlight` (CORE_DELTA S1) to avoid two definitions; the stick `glass` variants use the band ids
   of CORE_DELTA §1.1.
+
+## 2026-11-27 · ARCH · The hour-light delta (Işığın Saati): contracts, st_hourlight, data, docs
+**Read first:** `docs/CORE_ARCHITECTURE.md` (revision 2) and `docs/DATA_FORMATS.md` (§5.12, §5.13,
+§R, §6.2, §7, §8, §9 D, appendices A and B). The director's note of tonight: **player movement is
+UNDER REDESIGN** (`docs/design/ACTION.md` to come) — do not invest in `st_rail` / `st_player`
+player locomotion, the hop or the reach model beyond what the sandbox needs; the hour-light reads
+only Lale's position + facing (CORE_ARCHITECTURE 7.4).
+
+**New module (ARCH, implemented, 26 tests in `native/tests/test_hourlight.cpp`):**
+`Core/st_hourlight.{h,cpp}` — `HourParams`/`default_hour_params` (game.json `hour_light`), bands
+(`hour_band`, `hour_band_color`, `hour_in_window` = half-open, `hour_is_quiet`,
+`hour_bands_tile_circle`, `hour_band_index`), `pool_light_color`/`radius`, flame points
+(`lokum_flame_point`, `hand_flame_point`), `lokum_reach_at`, the resolver `resolve_hour_field` +
+`HourField` (sources ascending by pool id, anchors, rooms via `hour_room_of`, Lale's
+`lale_shade_box`, beams as x/z band segments, per-anchor owner memory), `HourDwell` +
+`hour_dwell_step/snap` (R6.5), `make_pool_view`, `pool_mote_count`, `mote_day_blend`,
+`emit_pool_motes` (deterministic, ≤ 256). Never allocates in `resolve_hour_field`.
+
+**Shared headers changed (all stubs still compile; `make test` green, 116 tests × 6 configs):**
+- `st_types.h`: `EntityKind::Page` (notebook pages).
+- `st_platform.h`: `AudioBus::Voice`; `Settings::voice_language`, `subtitles`, `volume_voice`;
+  `on_twos` default **false**.
+- `st_frame.h`: `DynamicInstance`/`PuppetPart` `tint`, `has_tint`; `DynamicInstance::dressing`;
+  `LightView::pool`, `dressing`; `PuppetView::first_joint/joint_count` + `FrameView::puppet_joints`,
+  `rigs`, `rig_joint_names`, `rig_joint_parents`; `HourSourceKind`, `HourPoolView`, `MoteView`,
+  `HourAnchorView`; `FrameView::hour_pools`, `motes`, `mote_asset`, `hour_anchors`, **`feedback`
+  (`FeedbackEvent`/`FeedbackKind`: rumble, shake, hit-stop — declared for ACTION.md, nobody
+  produces it yet)**; `AudioView::bus_voice`; `CameraView` defaults f/5.6, 36 mm.
+- `st_frame_dump.cpp`: all of it in the dump (DATA_FORMATS §9 D); `bus` now has 5 entries.
+- `st_expr.h/.cpp` (name tables, signatures only): `Builtin::Here`, `KindleHour`; `Func::LocalHour,
+  HourAt, InSky, LitBy, Lit, FlameHour, Kept, Band, LensHour` (all world queries); `Program::
+  reads_local_hour/reads_here/reads_kindle_hour` (set by the compiler); entity kind name "notebook page".
+- `st_chapter.h`: `BindInput` + `Binding::input/cycle/blink`; `KindleFrom`, `FlameInit`, `SnuffMode`,
+  `FlameSpec` (on `Prop` and `ItemSpec`; `ItemSpec::flammable/lit_var` removed), `PlaceSpec` (on
+  Prop, LightSpec, ActorSpec, EmitterSpec, SoundEmitter), `FlameOwner`/`FlameRef`
+  (`Chapter::flames`), `PlaceKind`/`PlaceRef` (`Chapter::places`), `HourVoiceExtra`
+  (`Chapter::hour_voices`), the notebook (`NotebookSpec` …, `Chapter::notebook`),
+  `RailSegment::follow`, `ScheduleClock` + `ActorSpec::clock`, `ItemConsume`, `home_on_swap`,
+  `ZoneSpec::room` + `Chapter::rooms`, `VarKind::FlameLit` (was `ItemFlag`), `IntegratorPer` +
+  `VarSpec::per/while_expr`, `TriggerSpec::cosmetic`, `HintSpec::spot/hour/lens`, actions `Kindle,
+  Snuff, FlameReach, TimeUnlock, Reset, Notebook`, `BeamPlane` (Upright/Ground) + `BeamSpec::
+  plane/plane_y/hour/color_band`, `StartSpec::lokum_flame` (now `FlameInit`) and `matches`,
+  `CameraParams` defaults f/5.6 / 36 mm, helpers `find_flame`, `find_place`, `flame_pool_id`
+  (implemented in st_chapter_load.cpp).
+- `st_catalog.h`: `SoundCategory::Voice`, `LensInfo::note`, `GameInfo::hour_light` (`HourParams`).
+- `st_rules.h`: `reset_sky_clock(t)` (stub implemented) + doc of flame-variable forwarding.
+- `st_world.h`: `RimState`, `FlameState`, `FocusKind::Kindle/Meet/PutOut`, `Presentation` notebook
+  fields, `World::rim/flames/hours/place_dwell/step_index/hours_dirty/time_mode`.
+- `st_game.h`: `GameProbe` hour-light fields; `Game::set_hour_debug` (stub).
+- `st_ui.h`: `UiLensSocket`, `UiPromptKind`, `UiAstrolabe`, `UiKindlePrompt`, `UiNotebookLine`,
+  `UiNotebook`; `UiInput::astrolabe/kindle_prompt/notebook/legend`; `UiOutput::notebook_closed`.
+- `st_validate.h`: comment (V1..V18 codes).
+- `native/sim/st_sim.cpp` (ARCH's parser part): verbs `select`, `kindle`, `meet`, `put_out`.
+
+**Data / tools:** `game.json` (lenses with notes and corrected Dawn / Evening colours,
+`hour_light`, chapter `sandbox_hour`), `audio.json` (+ hour voices, lens notes, flame sfx, voice
+lines; files still missing are listed in SLICE_ASSETS.md), `assets.json` (+ the slice's `sbx_*`,
+`cmn_taper`, `cmn_mote`, `cmn_hour_disc` entries, category `slice`), `loc/*.json`,
+`chapters/sandbox.json` (every hour-light feature) + `solutions/sandbox.sol`,
+`chapters/sandbox_hour.json` + `solutions/sandbox_hour.sol` (new; generator
+`native/tools/gen_sandbox_hour.py`), `pipeline/schemas/*` regenerated. `tests/test_data.cpp`
+iterates the action table and checks the sandbox covers the hour-light;
+`tests/test_contracts.cpp` checks the new dump fields. `native/tools/gen_stick.py` is retired
+(stale since M2; kept as history, not run).
+
+**What each engineer must implement:**
+- **@M1:** load everything above (DATA_FORMATS is the spec; errors with JSON paths; `"flammable":
+  true` → `"flame": {}`; `true` for `lokum_flame` → from sky); build `Chapter::flames` (Lokum first),
+  `places`, `rooms`, automatic variables (`lokum.flame` FlameLit, `lokum.flame_hour`,
+  `lokum.settled`, `lale.matches`, `<flame>.lit` FlameLit, `<flame>.hour`, beam `<id>.<target>`);
+  context checks for `here` / `kindle_hour`; the new functions' signatures are in st_expr.cpp —
+  evaluation goes to `WorldQuery` (`band`, `lens_hour` included); `reset`; set/add on FlameLit →
+  host kindle/snuff Action; sky_forward integrators (`reset_sky_clock`); `st_bind` with `here`
+  (owner's local hour supplied by the caller in `builtins[Here]`), output smoothing default
+  `here_smooth_s`, `cycle`, `blink`; the beam evaluator in the Ground plane with band segments
+  extended to the far edge of a hit target (hand them to M3 as `HourBeamSegment`s); V1–V18 with
+  the stand set as an input; catalogue: `hour_light` parsing + `hour_bands_tile_circle` + lens
+  colour = band colour checks.
+- **@M3:** CORE_ARCHITECTURE §3 step order and §7: flames (`World::flames`, serials from
+  `step_index`), kindle / meet / put-out interactions with the kneel beat, rim selection, Lokum's
+  settled flag and reach animation (`lokum_reach_at`), the hour field each 4th step or when dirty
+  (`HourField`), place dwell (`hour_dwell_step`), `clock: here` schedules, motes
+  (`emit_pool_motes` seeded by chapter seed), pool lights with the shadow cap, pool voices,
+  glass tints, joint output into `puppet_joints` + `rigs`, the notebook page clock and voice
+  `AudioCmd`s, snapshot fields, `Game::set_hour_debug`, `GameProbe` fields, st_sim verbs
+  `select/kindle/meet/put_out`, `--soak --recover`, and the seven slice frames from
+  `solutions/sandbox_hour.sol`. Add the kindling clip names to `st_player.h`. Puppet default
+  `on_twos_` (M2's st_anim.h) is still true: set it from `Settings::on_twos` (now false).
+- **@M4:** the astrolabe (`UiAstrolabe`), kindle prompt, notebook page (`UiNotebook`, hand font,
+  subtitles), journal hour legend, save settings `voice_language`, `subtitles`, `volume.voice`,
+  and the snapshot's flame fields (DATA_FORMATS §7).
+
+**Open questions:**
+- @DIRECTOR / designers: appendix B of DATA_FORMATS (21 departures, findings F1–F7: two vertical
+  slice anchors sit inside V18's 0.2 m edge band; proposed new anchors are used in the fragments).
+- @M3 @ACTION: how the meet / put-out focus works once Lale jumps (`flame.radius` is a rail-x stopgap).
+- @M1: whether `band()`/`lens_hour()` should be folded at load (they are world queries now).
+- @INTEGRATOR: the shell must handle `AudioBus::Voice` and an asset change on a stable id.

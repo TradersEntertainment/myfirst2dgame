@@ -251,6 +251,7 @@ def apply_frame(g, name, layers, cfg, extra=None):
         bs = sm.node_tree.nodes.get('Principled BSDF')
         bs.inputs['Emission Color'].default_value = (0.42, 0.45, 0.62, 1) if not day else (1, 1, 1, 1)
         bs.inputs['Emission Strength'].default_value = 0.0 if day else 0.22
+        bs.inputs['Base Color'].default_value = (0.66, 0.68, 0.76, 1) if day else (0.9, 0.9, 0.92, 1)
     # --- layer 1: every object of the place by its local hour ---
     for oid, o in st['objects'].items():
         c = g.cot[o['cottage']]

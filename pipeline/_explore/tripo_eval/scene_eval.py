@@ -107,7 +107,7 @@ def run(job, res, samples, mood='dawn', shots=None):
     cfg = JOBS[job]
     S.LAYOUT.update(cfg.get('layout', {}))
     S.build_scene(mood)
-    for n in cfg.get('remove', ()):
+    for n in tuple(cfg.get('remove', ())) + tuple(x for x in os.environ.get('TE_REMOVE', '').split(',') if x):
         for o in [o for o in bpy.data.objects if o.name.startswith(n)]:
             bpy.data.objects.remove(o, do_unlink=True)
     for (a, v, l, x, y, yaw, lab) in cfg['place']:

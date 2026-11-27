@@ -615,6 +615,15 @@ ST_TEST(hourlight_proof_p2_cats_supper) {
     ST_EXPECT(distance(walking.point, cat) <= 1.2f - 0.2f);
     ST_EXPECT(distance(evening.point, cat) <= 3.0f - 0.2f);
     ST_EXPECT(distance(lantern.point, window) <= 1.5f - 0.2f);
+    // Appendix A uses the proposed anchor (F1) and lift_pot at x 108.9 (F3): Lale at 108.9..109.7,
+    // a following Lokum 1.2 m behind her.
+    const Vec3 cat_proposed{108.4f, 0.85f, 0.45f};
+    ST_EXPECT(distance(evening.point, cat_proposed) <= 3.0f - 0.2f);
+    ST_EXPECT(distance(evening.point, clock) > 3.0f + p.exit_margin);
+    for (float lale_x = 108.9f; lale_x <= 109.71f; lale_x += 0.1f) {
+        const HourSource follow = point_source(1, lokum_flame_point(p, {lale_x - 1.2f, 0.0f, 0.0f}, 0.0f), 1.2f, 18.783f);
+        ST_EXPECT(distance(follow.point, cat_proposed) <= 1.2f - 0.2f);
+    }
 }
 
 ST_TEST(hourlight_proof_i3_the_calm) {
@@ -661,6 +670,9 @@ ST_TEST(hourlight_proof_i3_the_calm) {
     ST_EXPECT(solved({taper_sock}, 6.3f));
     ST_EXPECT(distance(taper_sock.point, sock) > 0.8f - 0.2f);              // 0.72: V18 would flag it
     ST_EXPECT(distance(taper_sock.point, Vec3{173.0f, 0.9f, 0.4f}) <= 0.6f);  // the proposed anchor
+    const Vec3 sock_proposed{173.0f, 0.9f, 0.4f};
+    ST_EXPECT(distance(at_sock.point, sock_proposed) <= 3.0f - 0.2f);
+    ST_EXPECT(distance(at_bench.point, sock_proposed) > 3.0f + p.exit_margin);
     // V15: the progress windows lie on band edges; the arc's bands are wholly in or out.
     ST_EXPECT_EQ(hour_band(p, 5.75f), static_cast<std::int32_t>(HourBand::Dawn));
     ST_EXPECT_EQ(hour_band(p, 5.7f), static_cast<std::int32_t>(HourBand::Predawn));

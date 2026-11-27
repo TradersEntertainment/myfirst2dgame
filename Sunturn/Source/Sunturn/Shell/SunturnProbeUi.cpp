@@ -126,7 +126,6 @@ namespace
 void FSunturnProbe::BuildUi(const FSunturnProbeUiInfo& Info, TArray<FSunturnUiCmd>& Ui) const
 {
 	const FColor Cream = Rgba(244, 233, 208, 255);
-	const FColor Brass = Rgba(216, 180, 106, 255);
 	const FColor PanelDark = Rgba(20, 24, 40, 120);
 
 	// ---- data folder missing: big message, nothing else (TECH_SPEC 9.3 item 1) ----

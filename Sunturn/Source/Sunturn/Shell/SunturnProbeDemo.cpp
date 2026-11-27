@@ -9,6 +9,7 @@
 #include "Shell/SunturnProbe.h"
 
 #include "CoreMinimal.h"
+#include "Containers/StringConv.h"
 
 #include "Shell/SunturnDiagnostics.h"
 #include "Shell/SunturnFiles.h"
@@ -291,14 +292,14 @@ void FSunturnProbe::LoadDemo(const st::json::Value* Root, FSunturnDiagnostics& D
 		DemoState.IsEmpty() ? TEXT("start") : *DemoState);
 }
 
-void FSunturnProbe::AddDemoPart(const FSunturnDemoPart& Part, int32 Id, const FSunturnVecS& Origin, float Facing,
+void FSunturnProbe::AddDemoPart(const FSunturnDemoPart& Part, int32 Id, const FSunturnVecS& Origin, float PartFacing,
 	float Weight, float Kneel, TArray<FSunturnDynamicState>& Out) const
 {
 	if (Weight <= 0.01f || Part.Grow == 2)
 	{
 		return;   // invisible, or a glow quad (drawn by the director)
 	}
-	const float Mirror = (Facing < 0.0f) ? -1.0f : 1.0f;
+	const float Mirror = (PartFacing < 0.0f) ? -1.0f : 1.0f;
 	FSunturnDynamicState State;
 	State.Id = Id;
 	State.AssetId = Part.AssetId;

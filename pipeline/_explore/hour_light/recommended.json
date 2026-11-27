@@ -10,9 +10,9 @@
   "disc_on": false,
   "sun_dir": {
    "day": [
-    -0.75,
-    -0.35,
-    0.56
+    -0.6,
+    -0.55,
+    0.58
    ],
    "dawn": [
     -0.8,
@@ -46,7 +46,7 @@
   "mote_emit": 5.0,
   "mote_count_mul": 1.0,
   "little_sun_on": true,
-  "little_sun_cd": 400.0,
+  "little_sun_cd": 550.0,
   "mist": 0.45
  }
 }

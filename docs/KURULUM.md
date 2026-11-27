@@ -550,6 +550,47 @@ sorun değil; bu rehberdeki elle yapılan yol her zaman çalışır.
 
 ---
 
+## 12. Işık maketini denemek
+
+**Saat Bahçesi** bir *ışık maketi*dir: mekaniğin deneme düzeneği; **oyunun görüntüsü değildir.**
+Tebeşir beyazı bir mimar maketi gibi yapıldı; içindeki tek renk ışıktır. Dört aynı ev, bir yol,
+Lale, Lokum ve fenerler var. Amacı, kuralı elinle denemek ve neyin yanlış hissettirdiğini bize
+söylemen.
+
+**Başlatmak:** önce her zamanki gibi `Derle.bat` ile derle (editör kapalı). Sonra
+`C:\Sunturn\Sunturn\Oyna.bat` dosyasına çift tıkla. Editör penceresi açılmaz; maket tam ekran
+açılır (ilk açılış 30–60 saniye sürebilir). Kapatmak için **Alt+F4**.
+
+| Tuş | Ne yapar |
+|---|---|
+| **A / D** | Lale yürür (**Shift** ile acele) |
+| **Tab** (basılı) + **A / D**, ya da **fare tekeri** | Göğü (saati) çevirir |
+| **E** (dokun) | Lokum'un fenerini yak · mum al / yerine koy · mumu bir fenere ya da Lokum'a tut |
+| **E** (basılı tut, ~0,6 sn) | Söndür (Lokum'un feneri, bir kapı feneri ya da elindeki mum) |
+| **Q** | Lokum: kal / gel |
+| Oyun kolu | **X** = E, **Y** = Q, **LT** = Tab, **LB / RB** göğü çevirir |
+
+Ekranın altında, o anda E ve Q'nun ne yapacağı yazar. Sol üstte dört deneme sırayla belirir;
+dördü de olunca tek bir cümle çıkar. Puan yok, kaybetmek yok.
+
+Ne denemeli: Lokum'un fenerini yak, ona "kal" de; göğü çevir ve onun ışığındaki evin kendi
+saatinde kaldığını gör. Teneke kutudan bir mum al, ateşi Lokum'dan al, bir kapı fenerine taşı.
+Sokakta aynı anda üç ayrı saat olsun.
+
+**Bize ne söyle:** neyin şaşırttığını, neyin yavaş ya da sıkıcı geldiğini (Lokum bilerek yavaş),
+ışığın gündüz görünüp görünmediğini, bir kuralın yanlış hissettirdiği anı. F9 her zamanki gibi
+rapor ve ekran görüntüsü yazar (`Saved\SunturnDiagnostics.txt`, `Saved\Screenshots\...`).
+
+Elle başlatmak istersen (Oyna.bat yerine):
+`"<motor klasörü>\Engine\Binaries\Win64\UnrealEditor.exe" "C:\Sunturn\Sunturn\Sunturn.uproject" -game -fullscreen -SunturnProbeFile=probe_demo`
+— sona `-SunturnDemoState=t1` eklersen hazır bir sahneyle başlar, `-SunturnNoHud` yazıları gizler.
+
+*(English: `Oyna.bat` starts the light maquette, a test rig for the mechanic, full screen with
+`-game -fullscreen -SunturnProbeFile=probe_demo`; build with `Derle.bat` first; Alt+F4 quits. Keys:
+A/D walk, Tab+A/D or wheel turn the sky, E use, hold E put out, Q Lokum stay/come.)*
+
+---
+
 ## English summary
 
 - Purpose: build and run the Sunturn **shell probe** (a calibration test scene, not the game) on
