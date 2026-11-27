@@ -109,6 +109,10 @@
        }
       ]
      },
+     "note": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]+$"
+     },
      "name": {
       "type": "string",
       "pattern": "^[a-z0-9_]+$"
@@ -120,6 +124,271 @@
      "hour"
     ]
    }
+  },
+  "hour_light": {
+   "type": "object",
+   "properties": {
+    "bands": {
+     "type": "array",
+     "minItems": 7,
+     "maxItems": 7,
+     "items": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "enum": [
+         "night",
+         "predawn",
+         "dawn",
+         "day",
+         "sunset",
+         "blue",
+         "evening"
+        ]
+       },
+       "from": {
+        "type": "number"
+       },
+       "to": {
+        "type": "number"
+       },
+       "color": {
+        "oneOf": [
+         {
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+         },
+         {
+          "type": "array",
+          "items": {
+           "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 4
+         }
+        ]
+       },
+       "drift": {
+        "enum": [
+         "hang",
+         "settle",
+         "rise",
+         "shimmer",
+         "sideways",
+         "spiral",
+         "sink"
+        ]
+       },
+       "voice": {
+        "type": "string",
+        "pattern": "^[a-z0-9_]+$"
+       }
+      },
+      "additionalProperties": false,
+      "required": [
+       "id",
+       "from",
+       "to",
+       "color"
+      ]
+     }
+    },
+    "quiet_h": {
+     "type": "number"
+    },
+    "exit_margin": {
+     "type": "number"
+    },
+    "switch_margin": {
+     "type": "number"
+    },
+    "actor_dwell_s": {
+     "type": "number"
+    },
+    "here_smooth_s": {
+     "type": "number"
+    },
+    "hand_flame_point": {
+     "type": "array",
+     "items": {
+      "type": "number"
+     },
+     "minItems": 2,
+     "maxItems": 2
+    },
+    "hand_reach": {
+     "type": "number"
+    },
+    "prop_reach": {
+     "type": "number"
+    },
+    "lokum": {
+     "type": "object",
+     "properties": {
+      "walk_reach": {
+       "type": "number"
+      },
+      "settled_reach": {
+       "type": "number"
+      },
+      "walk_y": {
+       "type": "number"
+      },
+      "settled_y": {
+       "type": "number"
+      },
+      "bloom_s": {
+       "type": "number"
+      },
+      "shrink_s": {
+       "type": "number"
+      },
+      "kindle_range": {
+       "type": "number"
+      }
+     },
+     "additionalProperties": false
+    },
+    "light": {
+     "type": "object",
+     "properties": {
+      "blend": {
+       "type": "number"
+      },
+      "max_shadowed": {
+       "type": "integer"
+      },
+      "candle_warm": {
+       "oneOf": [
+        {
+         "type": "string",
+         "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+        },
+        {
+         "type": "array",
+         "items": {
+          "type": "number"
+         },
+         "minItems": 3,
+         "maxItems": 4
+        }
+       ]
+      },
+      "lokum_cd": {
+       "type": "number"
+      },
+      "taper_cd": {
+       "type": "number"
+      },
+      "lamp_cd": {
+       "type": "number"
+      },
+      "attenuation": {
+       "type": "number"
+      }
+     },
+     "additionalProperties": false
+    },
+    "motes": {
+     "type": "object",
+     "properties": {
+      "per_m": {
+       "type": "number"
+      },
+      "min": {
+       "type": "integer"
+      },
+      "max": {
+       "type": "integer"
+      },
+      "max_total": {
+       "type": "integer"
+      },
+      "size_night": {
+       "type": "number"
+      },
+      "size_day": {
+       "type": "number"
+      },
+      "day_lux": {
+       "type": "array",
+       "items": {
+        "type": "number"
+       },
+       "minItems": 2,
+       "maxItems": 2
+      },
+      "faint": {
+       "type": "number"
+      },
+      "intensity_night": {
+       "type": "number"
+      },
+      "intensity_day": {
+       "type": "number"
+      }
+     },
+     "additionalProperties": false
+    },
+    "sounds": {
+     "type": "object",
+     "properties": {
+      "knee": {
+       "type": "string",
+       "pattern": "^[a-z0-9_]+$"
+      },
+      "match": {
+       "type": "string",
+       "pattern": "^[a-z0-9_]+$"
+      },
+      "catch": {
+       "type": "string",
+       "pattern": "^[a-z0-9_]+$"
+      },
+      "shimmer": {
+       "type": "string",
+       "pattern": "^[a-z0-9_]+$"
+      },
+      "settle": {
+       "type": "string",
+       "pattern": "^[a-z0-9_]+$"
+      },
+      "taper_catch": {
+       "type": "string",
+       "pattern": "^[a-z0-9_]+$"
+      },
+      "lamp_catch": {
+       "type": "string",
+       "pattern": "^[a-z0-9_]+$"
+      },
+      "refusal": {
+       "type": "string",
+       "pattern": "^[a-z0-9_]+$"
+      },
+      "snuff": {
+       "type": "string",
+       "pattern": "^[a-z0-9_]+$"
+      }
+     },
+     "additionalProperties": false
+    },
+    "budget": {
+     "type": "object",
+     "properties": {
+      "lit_flames": {
+       "type": "integer"
+      },
+      "anchors": {
+       "type": "integer"
+      },
+      "rooms": {
+       "type": "integer"
+      }
+     },
+     "additionalProperties": false
+    }
+   },
+   "additionalProperties": false
   }
  },
  "additionalProperties": false,

@@ -76,7 +76,7 @@ ST_TEST(data_loc_tables_match) {
 }
 
 ST_TEST(data_chapters_shape) {
-    const char* chapters[] = {"chapters/sandbox.json", "chapters/calibration.json"};
+    const char* chapters[] = {"chapters/sandbox.json", "chapters/calibration.json", "chapters/sandbox_hour.json"};
     const char* required[] = {"format", "id", "meta", "time", "sky", "rail", "start"};
     for (const char* c : chapters) {
         json::Value v;
@@ -108,5 +108,31 @@ ST_TEST(data_sandbox_covers_every_feature) {
     const char* kinds[] = {"\"shadow\"", "\"beam\"", "\"sequence\"", "\"gears\""};
     for (const char* k : kinds) {
         if (text.find(std::string("\"kind\": ") + k) == std::string::npos) ::st_test::fail(__FILE__, __LINE__, std::string("sandbox lacks puzzle ") + k);
+    }
+}
+
+ST_TEST(data_sandbox_covers_the_hour_light) {
+    // CORE_DELTA 1: every new authoring feature appears in the sandbox at least once.
+    std::string text;
+    if (!read_file(data_root() + "/chapters/sandbox.json", text)) {
+        ::st_test::fail(__FILE__, __LINE__, "cannot read sandbox.json");
+        return;
+    }
+    const char* needles[] = {"\"lokum_flame\": {\"from\": \"sky\"}", "\"flame\": {", "\"catch_if\"", "\"fixed\": true",
+                             "\"snuff_if\"", "\"light_by\"", "\"do_lit\"", "\"do_refused\"", "\"do_snuffed\"",
+                             "\"of_place\": true", "\"hour_anchor\"", "\"by\": \"here\"", "\"cycle\"", "\"blink\"",
+                             "\"clock\": \"here\"", "\"room\": true", "\"per\": \"sky_forward\"", "\"while\"",
+                             "\"consume\": \"return_home\"", "\"home_on_swap\": true", "\"follow\": false",
+                             "\"cosmetic\": true", "\"plane\": \"xz\"", "\"hour\": {\"from\"", "\"lens\": \"dawn\"",
+                             "\"spot\": \"paw\"", "\"notebook\": {", "\"hour_light\": {", "hour_at(", "in_sky(",
+                             "kindle_hour"};
+    for (const char* n : needles) {
+        if (text.find(n) == std::string::npos) ::st_test::fail(__FILE__, __LINE__, std::string("sandbox lacks ") + n);
+    }
+    std::string sol;
+    read_file(data_root() + "/solutions/sandbox.sol", sol);
+    const char* commands[] = {"\nkindle dawn", "\nkindle sky", "\nmeet lokum", "\nmeet dawn_lamp"};
+    for (const char* c : commands) {
+        if (sol.find(c) == std::string::npos) ::st_test::fail(__FILE__, __LINE__, std::string("sandbox.sol lacks ") + c);
     }
 }

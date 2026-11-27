@@ -59,7 +59,13 @@
       "journal",
       "hour_to",
       "complete",
-      "credits"
+      "credits",
+      "kindle",
+      "snuff",
+      "flame_reach",
+      "time_unlock",
+      "reset",
+      "notebook"
      ]
     },
     "time": {
@@ -385,6 +391,57 @@
       "postcards",
       "lenses"
      ]
+    },
+    "from": {
+     "oneOf": [
+      {
+       "type": "string",
+       "pattern": "^[a-z0-9_]+$"
+      },
+      {
+       "type": "object",
+       "properties": {
+        "lens": {
+         "type": "string",
+         "pattern": "^[a-z0-9_]+$"
+        }
+       },
+       "additionalProperties": false,
+       "required": [
+        "lens"
+       ]
+      },
+      {
+       "type": "object",
+       "properties": {
+        "hour": {
+         "type": "number"
+        }
+       },
+       "additionalProperties": false,
+       "required": [
+        "hour"
+       ]
+      }
+     ]
+    },
+    "mode": {
+     "enum": [
+      "arc",
+      "loop"
+     ]
+    },
+    "arc": {
+     "type": "array",
+     "items": {
+      "type": "number"
+     },
+     "minItems": 2,
+     "maxItems": 2
+    },
+    "page": {
+     "type": "string",
+     "pattern": "^[a-z0-9_]+$"
     }
    },
    "additionalProperties": false,
@@ -698,6 +755,12 @@
         ]
        },
        "smooth": {
+        "type": "number"
+       },
+       "cycle": {
+        "type": "number"
+       },
+       "blink": {
         "type": "number"
        }
       },
@@ -1116,6 +1179,9 @@
        "surface": {
         "type": "string",
         "pattern": "^[a-z0-9_]+$"
+       },
+       "follow": {
+        "type": "boolean"
        }
       },
       "additionalProperties": false,
@@ -1624,7 +1690,52 @@
      ]
     },
     "lokum_flame": {
-     "type": "boolean"
+     "oneOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "object",
+       "properties": {
+        "from": {
+         "oneOf": [
+          {
+           "const": "sky"
+          },
+          {
+           "type": "object",
+           "properties": {
+            "lens": {
+             "type": "string",
+             "pattern": "^[a-z0-9_]+$"
+            }
+           },
+           "additionalProperties": false,
+           "required": [
+            "lens"
+           ]
+          }
+         ]
+        }
+       },
+       "additionalProperties": false,
+       "required": [
+        "from"
+       ]
+      },
+      {
+       "type": "object",
+       "properties": {
+        "hour": {
+         "type": "number"
+        }
+       },
+       "additionalProperties": false,
+       "required": [
+        "hour"
+       ]
+      }
+     ]
     },
     "holding": {
      "type": "string",
@@ -2088,6 +2199,12 @@
         },
         "smooth": {
          "type": "number"
+        },
+        "cycle": {
+         "type": "number"
+        },
+        "blink": {
+         "type": "number"
         }
        },
        "additionalProperties": false,
@@ -2095,6 +2212,134 @@
         "param"
        ]
       }
+     },
+     "flame": {
+      "type": "object",
+      "properties": {
+       "point": {
+        "type": "array",
+        "items": {
+         "type": "number"
+        },
+        "minItems": 3,
+        "maxItems": 3
+       },
+       "reach": {
+        "type": "number"
+       },
+       "lit": {
+        "type": "boolean"
+       },
+       "hour": {
+        "type": "number"
+       },
+       "from": {
+        "oneOf": [
+         {
+          "const": "sky"
+         },
+         {
+          "type": "object",
+          "properties": {
+           "lens": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]+$"
+           }
+          },
+          "additionalProperties": false,
+          "required": [
+           "lens"
+          ]
+         }
+        ]
+       },
+       "fixed": {
+        "type": "boolean"
+       },
+       "snuff_if": {
+        "oneOf": [
+         {
+          "type": "string",
+          "minLength": 1
+         },
+         {
+          "type": "number"
+         },
+         {
+          "type": "boolean"
+         }
+        ]
+       },
+       "light_by": {
+        "type": "array",
+        "items": {
+         "type": "string",
+         "pattern": "^[a-z0-9_]+$"
+        }
+       },
+       "catch_if": {
+        "oneOf": [
+         {
+          "type": "string",
+          "minLength": 1
+         },
+         {
+          "type": "number"
+         },
+         {
+          "type": "boolean"
+         }
+        ]
+       },
+       "snuff": {
+        "enum": [
+         "hold",
+         "never"
+        ]
+       },
+       "glass": {
+        "type": "boolean"
+       },
+       "cd": {
+        "type": "number"
+       },
+       "radius": {
+        "type": "number"
+       },
+       "do_lit": {
+        "type": "array",
+        "items": {
+         "$ref": "#/$defs/action"
+        }
+       },
+       "do_refused": {
+        "type": "array",
+        "items": {
+         "$ref": "#/$defs/action"
+        }
+       },
+       "do_snuffed": {
+        "type": "array",
+        "items": {
+         "$ref": "#/$defs/action"
+        }
+       }
+      },
+      "additionalProperties": false
+     },
+     "of_place": {
+      "type": "boolean"
+     },
+     "hour_anchor": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+     },
+     "lale_shade": {
+      "type": "boolean"
      }
     },
     "additionalProperties": false,
@@ -2324,6 +2569,12 @@
         },
         "smooth": {
          "type": "number"
+        },
+        "cycle": {
+         "type": "number"
+        },
+        "blink": {
+         "type": "number"
         }
        },
        "additionalProperties": false,
@@ -2331,6 +2582,20 @@
         "param"
        ]
       }
+     },
+     "of_place": {
+      "type": "boolean"
+     },
+     "hour_anchor": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+     },
+     "lale_shade": {
+      "type": "boolean"
      }
     },
     "additionalProperties": false,
@@ -2574,6 +2839,12 @@
         },
         "smooth": {
          "type": "number"
+        },
+        "cycle": {
+         "type": "number"
+        },
+        "blink": {
+         "type": "number"
         }
        },
        "additionalProperties": false,
@@ -2581,6 +2852,26 @@
         "param"
        ]
       }
+     },
+     "of_place": {
+      "type": "boolean"
+     },
+     "anchor": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+     },
+     "lale_shade": {
+      "type": "boolean"
+     },
+     "clock": {
+      "enum": [
+       "sky",
+       "here"
+      ]
      },
      "schedule": {
       "type": "array",
@@ -2930,6 +3221,129 @@
       ]
      },
      "flammable": {
+      "type": "boolean"
+     },
+     "flame": {
+      "type": "object",
+      "properties": {
+       "point": {
+        "type": "array",
+        "items": {
+         "type": "number"
+        },
+        "minItems": 3,
+        "maxItems": 3
+       },
+       "reach": {
+        "type": "number"
+       },
+       "lit": {
+        "type": "boolean"
+       },
+       "hour": {
+        "type": "number"
+       },
+       "from": {
+        "oneOf": [
+         {
+          "const": "sky"
+         },
+         {
+          "type": "object",
+          "properties": {
+           "lens": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]+$"
+           }
+          },
+          "additionalProperties": false,
+          "required": [
+           "lens"
+          ]
+         }
+        ]
+       },
+       "fixed": {
+        "type": "boolean"
+       },
+       "snuff_if": {
+        "oneOf": [
+         {
+          "type": "string",
+          "minLength": 1
+         },
+         {
+          "type": "number"
+         },
+         {
+          "type": "boolean"
+         }
+        ]
+       },
+       "light_by": {
+        "type": "array",
+        "items": {
+         "type": "string",
+         "pattern": "^[a-z0-9_]+$"
+        }
+       },
+       "catch_if": {
+        "oneOf": [
+         {
+          "type": "string",
+          "minLength": 1
+         },
+         {
+          "type": "number"
+         },
+         {
+          "type": "boolean"
+         }
+        ]
+       },
+       "snuff": {
+        "enum": [
+         "hold",
+         "never"
+        ]
+       },
+       "glass": {
+        "type": "boolean"
+       },
+       "cd": {
+        "type": "number"
+       },
+       "radius": {
+        "type": "number"
+       },
+       "do_lit": {
+        "type": "array",
+        "items": {
+         "$ref": "#/$defs/action"
+        }
+       },
+       "do_refused": {
+        "type": "array",
+        "items": {
+         "$ref": "#/$defs/action"
+        }
+       },
+       "do_snuffed": {
+        "type": "array",
+        "items": {
+         "$ref": "#/$defs/action"
+        }
+       }
+      },
+      "additionalProperties": false
+     },
+     "consume": {
+      "enum": [
+       "gone",
+       "return_home"
+      ]
+     },
+     "home_on_swap": {
       "type": "boolean"
      }
     },
@@ -3628,6 +4042,9 @@
       },
       "minItems": 2,
       "maxItems": 2
+     },
+     "room": {
+      "type": "boolean"
      }
     },
     "additionalProperties": false,
@@ -3732,6 +4149,26 @@
      },
      "initial": {
       "type": "number"
+     },
+     "per": {
+      "enum": [
+       "second",
+       "sky_forward"
+      ]
+     },
+     "while": {
+      "oneOf": [
+       {
+        "type": "string",
+        "minLength": 1
+       },
+       {
+        "type": "number"
+       },
+       {
+        "type": "boolean"
+       }
+      ]
      }
     },
     "additionalProperties": false,
@@ -3774,6 +4211,9 @@
      },
      "delay": {
       "type": "number"
+     },
+     "cosmetic": {
+      "type": "boolean"
      }
     },
     "additionalProperties": false,
@@ -3816,6 +4256,17 @@
       ]
      },
      "target": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]+$"
+     },
+     "spot": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]+$"
+     },
+     "hour": {
+      "type": "number"
+     },
+     "lens": {
       "type": "string",
       "pattern": "^[a-z0-9_]+$"
      }
@@ -4012,6 +4463,34 @@
        "plane_z": {
         "type": "number"
        },
+       "plane": {
+        "enum": [
+         "xy",
+         "xz"
+        ]
+       },
+       "plane_y": {
+        "type": "number"
+       },
+       "hour": {
+        "type": "object",
+        "properties": {
+         "from": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]+$"
+         },
+         "half_width": {
+          "type": "number"
+         },
+         "spread": {
+          "type": "number"
+         }
+        },
+        "additionalProperties": false,
+        "required": [
+         "from"
+        ]
+       },
        "source": {
         "type": "object",
         "properties": {
@@ -4195,16 +4674,23 @@
        "color": {
         "oneOf": [
          {
-          "type": "string",
-          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+          "oneOf": [
+           {
+            "type": "string",
+            "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+           },
+           {
+            "type": "array",
+            "items": {
+             "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 4
+           }
+          ]
          },
          {
-          "type": "array",
-          "items": {
-           "type": "number"
-          },
-          "minItems": 3,
-          "maxItems": 4
+          "const": "band"
          }
         ]
        },
@@ -4731,6 +5217,12 @@
           },
           "smooth": {
            "type": "number"
+          },
+          "cycle": {
+           "type": "number"
+          },
+          "blink": {
+           "type": "number"
           }
          },
          "additionalProperties": false,
@@ -4961,6 +5453,12 @@
           },
           "smooth": {
            "type": "number"
+          },
+          "cycle": {
+           "type": "number"
+          },
+          "blink": {
+           "type": "number"
           }
          },
          "additionalProperties": false,
@@ -4968,6 +5466,20 @@
           "param"
          ]
         }
+       },
+       "of_place": {
+        "type": "boolean"
+       },
+       "hour_anchor": {
+        "type": "array",
+        "items": {
+         "type": "number"
+        },
+        "minItems": 3,
+        "maxItems": 3
+       },
+       "lale_shade": {
+        "type": "boolean"
        }
       },
       "additionalProperties": false,
@@ -5213,6 +5725,12 @@
         },
         "smooth": {
          "type": "number"
+        },
+        "cycle": {
+         "type": "number"
+        },
+        "blink": {
+         "type": "number"
         }
        },
        "additionalProperties": false,
@@ -5220,6 +5738,20 @@
         "param"
        ]
       }
+     },
+     "of_place": {
+      "type": "boolean"
+     },
+     "hour_anchor": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+     },
+     "lale_shade": {
+      "type": "boolean"
      }
     },
     "additionalProperties": false,
@@ -5248,6 +5780,123 @@
    "additionalProperties": false,
    "required": [
     "shot"
+   ]
+  },
+  "hour_light": {
+   "type": "object",
+   "properties": {
+    "voices": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "band": {
+        "enum": [
+         "night",
+         "predawn",
+         "dawn",
+         "day",
+         "sunset",
+         "blue",
+         "evening"
+        ]
+       },
+       "sound": {
+        "type": "string",
+        "pattern": "^[a-z0-9_]+$"
+       },
+       "gain": {
+        "type": "number"
+       }
+      },
+      "additionalProperties": false,
+      "required": [
+       "band",
+       "sound"
+      ]
+     }
+    }
+   },
+   "additionalProperties": false
+  },
+  "notebook": {
+   "type": "object",
+   "properties": {
+    "open": {
+     "type": "string",
+     "pattern": "^[a-z0-9_]+$"
+    },
+    "pages": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string",
+        "pattern": "^[a-z0-9_]+$"
+       },
+       "hand": {
+        "enum": [
+         "grandpa",
+         "lale"
+        ]
+       },
+       "sketch": {
+        "type": "string",
+        "pattern": "^[a-z0-9_]+$"
+       },
+       "lines": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+         "type": "object",
+         "properties": {
+          "text": {
+           "type": "string",
+           "pattern": "^[a-z0-9_]+$"
+          },
+          "voice": {
+           "type": "string",
+           "pattern": "^[a-z0-9_]+$"
+          },
+          "at": {
+           "type": "number"
+          },
+          "ink": {
+           "type": "number"
+          }
+         },
+         "additionalProperties": false,
+         "required": [
+          "text",
+          "at"
+         ]
+        }
+       },
+       "hold": {
+        "type": "number"
+       },
+       "close": {
+        "enum": [
+         "input",
+         "auto"
+        ]
+       },
+       "duck": {
+        "type": "number"
+       }
+      },
+      "additionalProperties": false,
+      "required": [
+       "id",
+       "lines"
+      ]
+     }
+    }
+   },
+   "additionalProperties": false,
+   "required": [
+    "pages"
    ]
   }
  },

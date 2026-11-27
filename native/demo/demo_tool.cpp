@@ -218,9 +218,12 @@ public:
         in.move_x = 1.0f;
         in.turn_axis = 1.0f;   // the shell turns A / D into the turn axis while Tab is held
         for (std::int32_t i = 0; i < 60 * 15; ++i) {
-            if (st::abs_of(st::hour_delta(f().sky_hour, hour)) < 0.02f) {
+            const float left = stdemo::wrap_hour(hour - f().sky_hour);   // forward distance
+            if (left <= 0.004f || left > 23.9f) {
                 break;
             }
+            in.turn_axis = st::clamp_of(left / 0.25f, 0.15f, 1.0f);   // ease in toward the hour
+            in.move_x = in.turn_axis;
             tick(in);
         }
         tick(Input{});

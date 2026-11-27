@@ -23,7 +23,8 @@
        "music",
        "ambience",
        "sfx",
-       "ui"
+       "ui",
+       "voice"
       ]
      },
      "loop": {

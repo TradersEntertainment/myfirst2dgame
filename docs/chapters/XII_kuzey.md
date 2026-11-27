@@ -1,112 +1,111 @@
-# Chapter XII — Kuzey, "Kuzey Feneri" (The North Light) — and the Finale
+# Chapter XII — Kuzey, "Kuzey Feneri" (The North Light)
 
-Director's brief. The chapter builder expands this to the level of `I_kapadokya.md` before building.
+Two-page brief, rewritten 2026-11-27. Puzzle logic: `CHAPTERS_V2.md` (binding, unchanged). Story:
+`GAME_BIBLE.md` §5 XII. The finale has moved to `F_saatli.md`. The chapter builder expands this to the level
+of `I_kapadokya.md` before building.
 
-- **Chapter id:** `xii_kuzey` · **asset set:** `kzy` · **numeral:** XII · **lens:** Midnight (aurora green)
-- **Time arc:** 22:30 → 01:30 (crosses midnight) · **start hour:** 22:40 · **the hour:** 00:00
-- **Length:** ~270 m plus a tall lighthouse · **Feeling:** vast, cold, clear — and one small
-  red cabin with a lit window. The sky is the spectacle; the puzzle is to answer it with a light
-  of our own.
-- **Cold variants** for Lale and Lokum as in Chapter X.
+**The shiver:** *a boat comes home, not the one awaited.* The great lamp, lit from the fire Signe keeps for
+her drowned husband and turning in the rhythm grandfather let stop, sweeps eight o'clock in the evening
+across the fog; a blue lane opens; a small boat's lantern turns in it. On the pier the old keeper takes one
+step toward the end of the boards — the same kind of boat, a lantern at the bow — and it comes out of the fog
+and it is a young man, soaked, rowing. She makes his rope fast. Then she sits him in the second chair.
 
-## Colour script
-dominant deep navy `#14213F` · secondary snow blue `#9FB4D6` · shadow black-blue `#0A1022` ·
-accent cabin red `#B8322A` + lamp amber `#FFC06A` · light aurora green `#6FE3A1` with violet `#9A7BE0`.
+- **Id** `xii_kuzey` · **set** `kzy` · **lens** Midnight (aurora green `#8AFFC8`) · **arc** 22:30 → 01:30 ·
+  **start** 22:40 · **hour** 00:00 · **Lokum** lit at 22:40 · **~270 m + a tall lighthouse** · **motif:** tarred
+  wood, brass and aurora
+- **What it tells:** the turn. Grandfather, the winter's winder of this light, was in Signe's house when the
+  clockwork was due; the light stood still; a light that does not turn is another lighthouse; Halvor's boat
+  went onto the skerry. Signe has lit a lantern in her window at eight every evening since, and set two
+  places. Lale winds the clockwork he did not, brings a stranger home, sees her grandfather's door lantern
+  hanging in Signe's window, and loses the simple shape of her anger.
 
-## Sky and hour
-- Polar winter night. A low moon, hard stars, **aurora** that is a faint arc at 22:30, builds
-  through 23:30, **surges 23:45–00:15**, and fades by 01:00. It reflects in the fjord.
-- Hour tracks: **tide** — high at 22:30, **low 23:00–23:40** (causeway exposed, tide pools,
-  a scuttling crab), high again by 00:30 · a **fog bank** drifts in from the sea by 23:30 ·
-  **village windows** lit until about 23:30 · sauna hut smoke until midnight · the **fishing boat**
-  circles lost inside the fog until it is guided home.
+## Three frames
+- **Opening:** the fjord village at 22:40, wide: red cabins on stilts, cod racks like ribs against the snow, the
+  dark lighthouse on its skerry, a faint aurora arc, fog lying on the water beyond the point; on the pier, a
+  big old woman ringing a fog bell with long pulls and then standing still to listen.
+- **Closing:** from the lighthouse gallery after midnight: the beam turning green-violet through the aurora's
+  curtain; far below, the pier, the young man's boat tied up, and Signe's window — a blue lantern and, behind
+  it, two people at a table.
+- **Poster:** the lighthouse beam carrying a blue lane through grey fog toward the pier, the boat in the lane,
+  the old woman at the end of the pier with her hand on a cleat, the aurora above all of it.
+
+## Colour and light
+Tarred black timber, red-oxide cabins faded to brick, snow blue, brass dull; saturated only in the aurora, the
+lamps and the hour-light. Polar winter night: low moon, hard stars, aurora building through 23:30, **surging
+23:45–00:15**, fading by 01:00, reflected in the fjord. **Hour tracks:** tide high at 22:30, **low 23:00–23:40**,
+high by 00:30 · fog lies on the sea all night (its banks answer only to the beam's hour; the sea never parts) ·
+cabin windows (electric) lit until about 23:30 · sauna smoke until midnight (stove behind its door) · the lost
+boat drifts in the fog until a blue-band beam reaches it.
 
 ## Beats (left → right)
-1. **The village** — a snowy quay; red **fishermen's cabins on stilts** (hero) with white frames
-   and warm windows; tall A-frame **cod drying racks**; nets, crab pots, barrels; a steaming
-   **sauna hut** with a bucket by the door; a kick-sled and skis; a cat in a window; a harnessed
-   **reindeer** breathing clouds; a small wooden church far off.
-2. **The pier** — a long plank pier with lamp posts, boats creaking at their moorings, ice
-   floes; **puffins** huddled asleep on a rock; a whale's back and blow far out; a seal's head.
-   The **keeper** (stout, oilskins and sou'wester, knew grandpa) rings the fog bell and stares
-   seaward: bubble — boat, fog, dark lighthouse. She hands Lale the lighthouse **key**.
-3. **The causeway** — a low stone path to the skerry, awash at high tide, strewn with weed and
-   starfish at low.
-4. **The skerry** — rock, a boathouse, the **lighthouse** (hero): white tower with a red band,
-   iron gallery, lantern room; a base door; outside, a **bucket hoist** with a crank and a paw mark.
-5. **Inside the tower** *(cut-away, four flights)* — the keeper's bunk, a stove, a ship in a
-   bottle, sea charts; on the wall the light's **signature chart**: long – short – short.
-6. **The lantern room** — the great **lens** (hero: concentric glass rings in a brass frame),
-   frosted over; the lamp; a clockwork with a **three-tab shutter drum** and a winding crank; a
-   **hand-wheel** that turns the whole lens to aim the beam (8 steps).
+1. **The village:** the quay, stilt cabins with white frames, cod racks, nets, crab pots, a sauna hut with a
+   bucket by the door, a kick-sled, a cat in a window, a reindeer breathing clouds.
+2. **The pier:** long plank pier, boats at their moorings, a fog bell on a post. **Signe's cabin** at the root of
+   the pier: **her window lantern** on an iron bracket stamped with **a sun over a key** (fixed flame **20:00**,
+   blue glass); inside, a table set for two, one photograph on the wall (a big young man on a gunwale).
+   Puffins asleep on a rock; a seal's head.
+3. **The causeway:** awash at high tide, weed and starfish at low.
+4. **The skerry:** rock, a boathouse, the lighthouse (white tower, red band, iron gallery), the base door, the
+   **bucket hoist** with crank and paw mark.
+5. **Inside the tower (four flights):** the keeper's old bunk, a stove (behind its door), sea charts, and on the
+   wall the light's **character chart**: long–short–short. Secret: on the bunk's frame, scratched small, a
+   tally of four-hour marks for one winter, ending in the middle of a row.
+6. **The lantern room:** the great lens (concentric glass rings in brass), frosted; the lamp; a clockwork with
+   a three-tab **shutter drum** and a **winding crank**; the hand-wheel that aims the beam (8 steps, one exactly
+   on the boat); a **taper bundle**.
 
-## Puzzles
-1. **The tide** *(the sea keeps hours)* — At the start the causeway is under water (bubble:
-   waves). Turn time to low tide; the sea draws back, pools glint, the path appears → cross.
-   (Entering is gated; once on it the player can always finish crossing.)
-2. **The lamp** *(Lokum's finest hour)* — Unlock the base door. Lokum cannot climb the tower:
-   paw mark at the hoist → he climbs into the bucket; crank it (hold) and his tiny lantern rises
-   up the white tower against the aurora. Upstairs: wipe the lens three times (each wipe clears a
-   third and lets sparkles through), light the lamp with a taper from Lokum, set the shutter tabs
-   to long – short – short from the chart, wind the clockwork → the beam sweeps out through the
-   snow in that rhythm.
-3. **The lost boat** *(aim, then the hour)* — Out in the fog a weak lantern flickers. Turn the
-   hand-wheel until the beam's sweep crosses it; with the right signature the boat's horn
-   answers, it turns and comes home to the pier where the keeper swings her lantern.
-   Then turn time to **midnight**.
+## Puzzles and staging
+**Opening:** title card; his page read over the village (`NOTEBOOK.md`). The refrain does not come.
 
-## Set piece
-At midnight the aurora surges and its curtain sinks through the lighthouse beam; the beam
-turns green and violet, the lens prisms throw colour round the room and into the astrolabe →
-lens **Midnight**. On the pier the keeper ties a red wool **tassel** to Lale's pack (souvenir 5).
-Postcard: the lighthouse and its coloured beam under the aurora, the red cabins small below.
+**At the pier:** Signe rings the bell, listens, rings. When Lale comes near, Signe sees the astrolabe; looks at
+Lale's face a long time; goes into her cabin; comes back with **the lighthouse key and the clear glass in one
+hand** and holds them out. Lale sets the glass in the rim. (Signe's lantern in the window is visible behind
+her the whole time: **this chapter's object insert** is its bracket — the stamped sun over a key — at the moment
+Lale first takes a taper to it, matched in framing to the insert of P.)
 
-## Life
-Puffins, the window cat, sauna steam, the whale, reindeer breath, glittering ice crystals in
-the lamplight, aurora in the water, a seal.
+**XII1 · The tide (sky; a lock).** Turn to low tide; the sea draws back; the causeway shows; tested on entry.
 
-## Sound
-Theme `mus_kzy_theme`. Ambience: arctic wind, fjord water and creaking boats, distant seabirds;
-the synthesised aurora pad follows aurora intensity. Positional: fog bell, sauna stove, pier
-lapping, clockwork. Foley: snow and plank footsteps, key, hoist crank, lens wipe, taper, shutter
-tabs, winding, beam hum, boat horn, the swell.
+**XII2 · The lamp.** Lokum onto the hoist's paw mark; he climbs into the bucket; Lale cranks (hold) and his small
+lantern rises up the white tower against the aurora. Upstairs: wipe the lens three times; **Lokum lights the
+great lamp** when settled at the wick (he repeats whenever he is there with a different hour; the lamp also
+takes a taper); set the drum's tabs to long–short–short from the chart; **wind the clockwork** (hold: the
+ratchet, the weight rising) → the beam sweeps out in its rhythm (`lamp_lit`).
+*Meaning:* her hands do what his did not. The game says nothing about it.
 
-## Hero assets
-stilt cabins, cod racks, pier, lighthouse (tower, gallery, lantern room), great lens (dynamic),
-shutter drum (dynamic), bucket hoist (dynamic), causeway + tide water plane (dynamic), fishing
-boat (actor), fog bank cards, aurora ribbons, snowy peaks in four depth layers, ice floes.
+**XII3 · The lost boat (★).**
+| Try | What the player sees and hears | What it tells |
+|---|---|---|
+| The beam at 22:40 (start flame) | The beam crosses the fog; the banks stay; somewhere in them a small lantern drifts; the boat's horn, far. | It needs another hour. |
+| Book (J) | His sketch: the pier, a lantern in a window, painted **blue**. | Her hour. |
+| **Dawn** beam | The fog thickens pink along the beam (sea-smoke); the horn sounds again, lost in it. | Morning makes it worse. |
+| **Noon** beam | A clean lane; the boat drifts in it; the young man eats bread on deck and **waves** at the light. | A clear sea isn't a reason to come home. |
+| Evening / Midnight beam | Fog stays. | |
+| **Deducible answer** | Taper from **Signe's lantern** → Lokum (the younger flame gives; his glass turns blue) → he lights the lamp at **20:00**. Aim the wheel to the boat's step. **The shiver** (above): the lane, the boat turning, Signe's step, the young man, the rope, the chair (`boat_home := sweep.boat && hour_at(boat, 19.5, 21.0) && rhythm.done`). | Homecoming is an hour. |
+| *Second answer* | The Blue Hour lens. | |
 
----
+**When the boat is in:** if Lale comes down, she kneels by the soaked young man on the pier, takes his wrist and
+counts against her watch (the only time she uses it for what it is for). Signe brings a blanket and leads him in
+to the second chair.
 
-# Finale — Saatli, "Gündöndü"
+**Set piece:** turn the sky to midnight; the aurora surges and its curtain sinks through the beam; the beam goes
+green and violet; the glass in the rim takes the colour → lens **Midnight**. **Lale's line:** *"Akşamları fener
+yakar, sabahları saat kurardı. Bir gece için."*
 
-- **Chapter id:** `f_saatli` · **asset sets:** `sat` + `fin` (festival dressing) · **hour:** starts
-  at the stuck 05:17, then the **full day** is unlocked and wraps.
-- **Feeling:** coming home, and letting go of the breath the prologue was holding.
+## Murmurs (Norwegian, native actors)
+Signe: almost nothing; to the young man, ordinary scolding and soup. The young man: chattering teeth, one word
+of thanks. The village: a radio's weather forecast behind a cabin wall, then off.
 
-## Flow
-1. The town gate at 05:17, exactly as we left it. For the first time the game walks
-   **right-to-left**: back up into the town, to the square, to the tower.
-2. The clock room: set the astrolabe in the pedestal. The lit lenses throw their colours
-   across the wheels; the pendulum trembles but does not swing. Prompt: raise the astrolabe
-   and turn.
-3. **The turn.** From 05:17 the hour finally moves. The sun rises out of the sea — the first
-   real sunrise of the game — the pendulum swings, and the **tick** that has been missing since
-   the first minute comes back. The view cuts to the square while the player keeps turning:
-   - 06:00 shutters open, the baker props his door · 06:30 the simit seller wheels out his cart
-     · 07:30 children run across the mosaic · 08:00 the tea house fills, stools come down ·
-     through the morning strings of **bunting** unfurl across the square, one colour per caught
-     lens · noon: the tower strikes twelve for the first time · evening: festival lanterns in
-     the plane tree · night: the lit town under stars — and round again.
-   Cats stretch in the first sun. Pigeons wheel. The player may play with the whole day freely.
-4. In grandpa's notebook a last line appears in his hand:
-   *"Zaman, paylaştığın kadar senindir."* — "Time is yours as far as you share it."
-5. Sit on the ring bench under the plane tree → **credits** over the journal's postcards.
-   Afterwards: free roaming, and chapter select from the journal.
+## Unsure without icons
+1. **Taking fire from Signe's lantern.** It is a fixed flame that never takes, and the taper bundle is upstairs.
+   The sketch (blue lantern in a window) and Lokum's crane at it carry the deduction; the Blue Hour lens is the
+   safety net. Test whether players think of the keeper's own lamp.
+2. **"Not the one she waits for"** relies on Signe's single step and the boat's likeness to Halvor's in the
+   photograph. Players who did not look at the photograph get only the rope and the chair. Accepted.
+3. **The two lanterns' sameness** depends on the inserts being framed alike in P and XII and on the stamped
+   mark reading at insert scale. Art must prove it.
 
-## Notes
-- Reuses every `sat` asset; adds `fin`: bunting strings (six colours, dynamic unfurl), festival
-  lanterns, open-state simit cart, tea-house tables with glasses, market awnings, children and
-  townsfolk puppets, open shutters, the working pendulum and turning clock hands.
-- The tower's hands must show the true hour at all times in this chapter.
-- Music `mus_fin_theme`: the prologue melody, blooming.
+## Asset delta (set `kzy`)
+Signe (bell, listen, long look, give key and glass, step, make fast a rope, lead in, pull out chair); the young
+man (row, wave with bread, shiver, sit); Signe's cabin interior with table for two and photograph; her window
+lantern on the stamped bracket; seven fog-bank meshes (two states); boat paths (home, drift) and horn; beam tint
+by band. Removed: the red-tassel souvenir, all bubbles, Lokum's knitted shell-cosy.

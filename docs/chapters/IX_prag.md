@@ -1,81 +1,102 @@
 # Chapter IX — Prag, "Orloj" (The Astronomical Clock)
 
-Director's brief. The chapter builder expands this to the level of `I_kapadokya.md` before building.
+Two-page brief, rewritten 2026-11-27. Puzzle logic: `CHAPTERS_V2.md` (binding, unchanged). Story:
+`GAME_BIBLE.md` §5 IX. The chapter builder expands this to the level of `I_kapadokya.md` before building.
 
-- **Chapter id:** `ix_prag` · **asset set:** `prg` · **numeral:** IX · **lens:** Blue Hour (blue-violet)
-- **Time arc:** 18:30 → 21:30 · **start hour:** 18:40 · **the hour:** 20:00
-- **Length:** ~260 m · **Feeling:** an autumn evening in an old city — gold draining into
-  deep blue while windows and gas lamps take over one by one. The cosiest lights in the game.
+**The shiver:** *the street awake at once.* With the third lamp lit, four identical houses hold four hours
+— frost and bread smoke, sheets drying in noon, a curled cat and a tea glass at eleven at night, the real
+blue evening — and four old friends who have not shared an hour in sixty years are at their windows
+together. They see each other. The basket starts down the old line with its squeak, and each puts a hand to
+it as it passes; at the two middle windows, two hands touch it at the same moment.
 
-## Colour script
-dominant twilight blue `#2A3B73` · secondary pastel plaster (salmon `#E2A48B`, cream `#EAD9B5`,
-sage `#9DB39A`) · shadow blue-black `#141A33` · accent gaslight amber `#FFB24D` + copper green
-`#5FA38C` · light late gold `#F6C777`. Autumn chestnut trees: rust and yellow.
+- **Id** `ix_prag` · **set** `prg` · **lens** Blue Hour (`#7EA2FF`) · **arc** 18:30 → 21:30 · **start** 18:40 ·
+  **hour** 20:00 · **Lokum** candle out · **~260 m** · **motif:** sgraffito, iron and gaslight
+- **What it tells:** a foreign lodger's attic was, for one winter, the one table four young neighbours
+  climbed to every evening, though one went to bed at eight and another worked till midnight; he left
+  before the spring wedding he was to witness; they have lived three doors apart ever since at four
+  different hours. Lale, who lives on night shifts among neighbours she never sees, finds out he could
+  gather strangers.
 
-## Sun and hour
-- Sun low on screen-left, sets about 19:20 behind the roofs; long gold light at the start,
-  then afterglow, then a clear deep-blue sky; first stars from 20:30.
-- Hour tracks: **windows** light progressively 19:00–20:15 · **gas lamps** can only be lit once
-  it is dusk (`dusk = hour ≥ 19.15`) · **bakery** open until 19:30 (steam, warm door) ·
-  **marionette shop** open until 20:30 · a little **tram** crosses the far end of the street on a
-  timetable (bell) · **bats** from 19:30 · **the Orloj strikes on the hour** (19:00, 20:00, 21:00)
-  — its figures only parade when the mechanism is repaired · river mist rises after 20:45.
+## Three frames
+- **Opening:** the lane at 18:40 under arcades: pastel and sgraffito house fronts, gold light low from the
+  left, a tram bell somewhere, the lamplighter on his bench on the bridge's first pier with the pole across
+  his knees; the Orloj's tower far above the roofs.
+- **Closing:** from the Orloj's balcony at 20:00: the square blue, the parade over, pigeons settling; beyond,
+  the bridge's five gas lamps lit in a row; and in the gap between roofs, the Street of Four Hours, its four
+  windows each a different colour of light.
+- **Poster:** the Street of Four Hours, wide, at blue hour: four identical narrow houses, four lamps at 2.2 m
+  — rose, white-gold, vermilion, and the fourth window under the real blue sky — four old people at four
+  windows, and the basket halfway along its line between them.
+
+## Colour and light
+Plaster in faded salmon, cream and sage; sgraffito (scratched two-tone plaster patterns: the chapter's
+craft) on every front; iron brackets, slate, copper gone green. Saturated only: the sky's gold-to-blue, gas
+flames, the hour-light. Sun sets ≈ 19:20 behind the roofs; afterglow; deep blue; first stars 20:30.
+**Hour tracks:** windows light 19:00–20:15 · the bakery at the lane's end open till 19:30 · Marta's shop open
+18:30–20:30 · the tram on its timetable · bats from 19:30 · the Orloj strikes on the hour (its figures move only
+once repaired) · river mist after 20:45.
 
 ## Beats (left → right)
-1. **The lane** — cobbles under arcades; tall pastel houses with ornate gables and painted
-   **house signs** (a sun, a key, a star, a moon, a swan, a lion — the old way of naming houses);
-   a **bakery** with a chimney-cake spit turning in the window; bicycles, flower boxes, a cat
-   behind glass; a **busker with a music box** playing the chapter theme; the old **lamplighter**
-   on a bench rubbing his knee, his ladder cart and long **lighting pole** beside him.
-2. **The stone bridge** — a long medieval bridge with statues on plinths and five **gas lamps**;
-   swans and a weir below; the skyline of towers and a castle on the hill in the far layers;
-   chestnut leaves drifting.
-3. **The old street** — narrower; the **marionette shop** (hero): a big window of hanging puppets
-   lit from inside, a carved sign; the **puppeteer** (stout, glasses, apron; grandpa's old friend)
-   in the doorway; in the window, the clock's **golden rooster** she repaired for him.
-4. **The square** — it opens wide: the **Orloj tower** (hero) with its astronomical dial (blue and
-   gold rings, zodiac ring, sun and moon hands), calendar dial, two small windows for the figure
-   parade, an empty rooster perch on top, and a door with a **five-symbol lock**; arcaded houses,
-   a fountain, market stalls folding up, pigeons, a horse carriage.
-5. **Inside the clock** *(interior, cut-away, three levels by stairs)* — oak frames, great wheels,
-   the weight drum; a **gear train with three empty pegs**; five loose gears on a shelf; a small
-   **treadwheel** for winding the weight; at the top a tiny balcony under the roof with the perch.
+1. **The lane** — arcades, house signs carved and painted (a sun, a key, a star, a moon, a swan, a lion),
+   bicycles, flower boxes, a cat behind glass.
+2. **The stone bridge** — statues on plinths, **five gas lamps with clock valves** (each a small brass dial
+   under the lamp), swans and a weir, the castle in the far layers, chestnut leaves drifting. Bohumil on his
+   bench.
+3. **The Street of Four Hours (x 70–88)** — **four identical narrow houses** at x 70, 76, 82, 88, same kit:
+   laundry line, window box with sabah sefası and akşam sefası, a cat on the sill, a **sun/moon house sign**
+   above the door showing the hour its resident keeps. Oil lamps on brackets at 2.2 m before the first three
+   windows (reach 2.5 m; any flame lights them). A pulley line runs along all four windows to a **basket** at
+   Marta's. Residents' anchors at the window, chest height. Secret: on the wall of 82, under the eaves, a
+   small round attic window with a cracked pane mended with a paper star.
+4. **The square** — the Orloj (astronomical dial, figure windows, empty rooster perch, a five-symbol door),
+   arcades, pigeons.
+5. **Inside the clock** (room, three levels) — wheels, weight drum, a gear train with three empty pegs, five
+   loose gears, a treadwheel.
 
-## Puzzles
-1. **The lamplighter** *(dusk as a key; a code revealed by light)* — He hands over the pole.
-   Light its wick from Lokum's candle. Before dusk a lamp will not catch (bubble: sun) → turn
-   time. Each lit lamp throws light on the plinth beside it and reveals a carved **house sign**;
-   the five signs in bridge order are the code for the tower door.
-2. **The marionette shop** *(shadows)* — She will part with the rooster if Lale helps dress the
-   window: three marionettes (knight, princess, jester) hang on three hooks; the lamp throws their
-   **shadows** on the back wall where three silhouettes are painted. Swap puppets between hooks
-   until every shadow fits its silhouette → she wraps the rooster (item).
-3. **The gear train** *(mechanism)* — Tower door: set the five dials to the bridge's signs.
-   Inside: only one combination of three of the five loose gears spans the pegs and meshes
-   (wrong ones spin free or do not fit, visibly). Paw mark at the treadwheel → Lokum plods
-   inside it and the weight creeps up (played for comedy and pride). Carry the rooster up and
-   set it on its perch.
+## Puzzles and staging
+**Opening:** title card; his page read over the lane (`NOTEBOOK.md`).
 
-## Set piece
-With everything in place, turn time to **20:00**. The clock strikes: the dial lights from
-within, bells, the two windows open and a parade of small figures passes — grandpa carved them
-as the people of his journey: a balloonist, a boatman, a lamplighter, a monk, a lighthouse
-keeper… — the rooster flaps and crows, every pigeon in the square lifts → lens **Blue Hour**.
-The puppeteer gives Lale a tiny **rooster marionette** (souvenir 3).
-Postcard: the square at blue hour from the tower balcony, the lit bridge beyond.
+**IX1 · The lamplighter.** Bohumil, rubbing his knee, holds the pole out across both palms as Lale passes;
+she takes it. The pole carries a flame under a hood (no pool while carried).
+- *Wrong:* pole lit from an 18:40 flame, raised to a lamp after the sky is turned to 20:00: the wick **spits**,
+  a wooden *tock*, and the lamp's little valve dial turns to show **the moon** — the hour it takes; the hood
+  stays honey.
+  *Tells:* the flame remembers when it was struck.
+- *Fix:* kindle Lokum after 19:30, touch him with the old pole: the younger flame gives, the hood turns blue;
+  the lamp catches with a *fwump*. Lit lamps keep their blue hour when the sky is turned back, and light the
+  carved signs on their plinths: the door code (a lock).
 
-## Life
-Swans that follow along the river, bakery steam, the cat in the marionette window, tram bell,
-music box, bats, drifting chestnut leaves, a couple under one umbrella far away.
+**IX2 · The Street of Four Hours (★).**
+| Interaction / try | What the player sees and hears | What it tells |
+|---|---|---|
+| Arrive (18:40) | x 70 shuttered (Jiří asleep; his whites drying on the line); x 76 shuttered (Věra away); x 82 dark (Ladislav at work); x 88 lit: Marta in her doorway among hanging marionettes, the golden rooster in her hands. Each sun/moon sign shows a different hour. | Four people, four hours. |
+| Approach Marta | She looks at the astrolabe, laughs once through her nose, shakes her head, **taps the line** so the basket swings, and **points along it** at the three closed windows. | The basket goes down the line, or not at all. |
+| Book (J) | His sketch: four houses, three little lanterns, painted rose, white-gold and vermilion. | Which hour where. |
+| Light lamp 70 with Dawn (Dawn → Lokum → pole → lamp) | Rose light; frost on the sill; bread smoke; morning glories open; the shutter opens and **Jiří** is kneading at his window. | One house given its hour. |
+| Lamp 76 with Noon | Sheets out, the cat belly-up, **Věra** at her treadle at the open window. | |
+| Lamp 82: sky to 21:00–21:30, Gök → Lokum → pole → lamp; then sky back before 20:30 | Akşam sefası open, the cat curled, **Ladislav** at his window with tea in a glass holder. (Any evening-band flame works.) | |
+| Wrong hours | Each lamp shows its house at the hour it was given: Jiří's shutters shut at noon and his whites on the line; Věra's shutters shut at night; the sign above each door says what its resident keeps. Relit freely. | True, harmless. |
+| **All four at windows** (`street_ready`) | **The shiver** (above). Sound leads: the street goes quiet but for its four hour voices side by side — dawn birds, noon insects, crickets and far tea glasses, the evening city — then **the pulley's squeak**. The basket passes 88 → 82 → 76 → 70; Marta's hand, Ladislav's and Věra's together, Jiří's floury one; then it comes down to Lale: the golden rooster, and the clear glass wrapped in a handkerchief. The camera holds the wide shot. | |
 
-## Sound
-Theme `mus_prg_theme` (begins diegetically from the busker's music box, then widens).
-Ambience: evening city murmur, river under the bridge, quiet night street. Positional: weir,
-bakery, music box, clockwork. Foley: cobbles, lamp ignite, puppet strings, dial clicks, gear
-click, ratchet, treadwheel, the strike (synthesised bells), automaton whirr, rooster.
+**IX3 · The gear train (a lock).** The door code; three of five gears that mesh (wrong ones spin free); Lokum
+in the treadwheel winding the weight; the rooster on its perch. **Set piece:** at 20:00 the clock strikes, the
+figures pass the windows, the rooster crows mechanically, the pigeons lift; the glass in the rim takes the blue
+→ lens **Blue Hour**. **Lale's line:** *"Yabancılara akşamlarını vermiş."*
 
-## Hero assets
-Orloj tower (with separate dial rings and hands, figure windows, perch), stone bridge with
-statues, gas lamp (dynamic emissive), marionette shop + three marionettes (dynamic), gear set and
-train frame (dynamic), treadwheel (dynamic), gabled houses with house signs, bakery, tram, chestnut
-trees, swans, skyline layers.
+**Object insert:** the four hands on the basket — the two middle ones touching — one second, from below.
+
+## Murmurs (Czech, native actors)
+Jiří to his dough; Věra counting stitches; Ladislav to his tea or to nobody; Marta to a marionette she is
+stringing. When all four are at their windows: **none of them speaks**. That silence is written.
+
+## Unsure without icons
+1. **Marta's rule** ("every window open") rests on the tap-and-point. If testers do not read it, add one
+   staging beat: when one window opens, Marta looks along the line to it and nods.
+2. **Lamp 82's hour** must be made by turning the sky late and back. The sketch's vermilion lantern and the
+   curled cat on 82's sign carry it; the clockmaker accepts any evening-band flame, which forgives a lot.
+
+## Asset delta (set `prg`)
+One narrow-house kit ×4 with sgraffito variants; one resident rig, four outfits (at window / away / asleep);
+laundry, window box, cat-on-sill and sun/moon sign in their states; pulley line and basket; bracket oil lamp;
+valve dial; Bohumil on his bench (hand over pole, rub knee). Removed: the marionette shadow puzzle's
+souvenir, all bubbles.

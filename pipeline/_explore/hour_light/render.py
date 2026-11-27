@@ -38,7 +38,8 @@ BASE = {
         little_sun_inner=12.0, little_sun_outer=16.0, little_sun_day=False,
         quiet_light_tint=True,
         rim=0.0, rim_power=3.0, fill_cd=0.0, figure=False,
-        mist=0.0, mist_h=0.9, sun_dir={}, little_sun_soft=0.15, sky_fill_w=0.0, sky_fill_bands=['dawn', 'day', 'sunset'], little_sun_aim=None,
+        mist=0.0, mist_h=0.9, sun_dir={}, little_sun_soft=0.15, sky_fill_w=0.0, sky_fill_bands=['dawn', 'day', 'sunset'], little_sun_aim=None, fixes=False,
+        mist_bands=['predawn', 'dawn'],
         mote_ring_frac=0.7, mote_float_h=1.6,
         mote_scale_jitter=(0.6, 1.4),
     ),
@@ -231,7 +232,7 @@ def apply_frame(g, name, layers, cfg, extra=None):
     extra = extra or {}
     g.clear_dynamic()
     clear_rims(g)
-    st = HG.frame_state(name)
+    st = HG.frame_state(name, fixes=bool(cfg['common'].get('fixes')))
     sky = st['sky']
     mood = BL.mood_of(sky)
     day = mood == 'noon'
@@ -390,7 +391,7 @@ def apply_frame(g, name, layers, cfg, extra=None):
                 a = LK.area_light('pool_sky', ground_c + Vector((0, -0.6, 4.5)), (0, 0, 0), 3.2, skyc, P['sky_fill_w'])
                 a.data.shape = 'DISK'
                 BL.link_dyn(g, a)
-            if P.get('mist', 0) > 0 and s['settled']:
+            if P.get('mist', 0) > 0 and s['settled'] and bname in P['mist_bands']:
                 mist_cards(g, ground_c, reach, tint, P['mist'], P['mist_h'])
         # look-dev: band-coloured rim on the objects that live by this pool's hour
         if P.get('rim', 0) > 0:

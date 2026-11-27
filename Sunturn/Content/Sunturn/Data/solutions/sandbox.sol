@@ -16,20 +16,35 @@ press interact
 wait_until state(rooster, perched) timeout 30
 turn_to 6.0
 wait_until crowed timeout 10
-# 3. stairs up to the terrace, take the taper, light it from Lokum's candle, light the brazier
+# 3. the hour-light: take the Dawn lens, kindle Lokum through it (R1.3c), carry his hour on the
+#    taper (R2: the younger flame gives) to the dawn lamp (catch_if), the brazier and the incense.
+#    Lokum does not follow up the stairs (s_stairs follow: false): he waits at their foot.
+goto lens_case
+press interact
+expect has_lens(dawn)
+kindle dawn
+expect lokum.flame && band(lokum.flame_hour) == 2
 goto taper
 press interact
 expect holding(taper)
-wait_until dist(lokum) < 1.5 timeout 15
-press interact
-expect taper.lit
-goto brazier_use
-press interact
+meet lokum
+expect taper.lit && flame_hour(taper) > 6.0
+meet dawn_lamp
+expect dawn_lamp_lit && kept(dawn_lamp)
+meet brazier
 expect brazier_lit
+goto incense_use
+press interact
+expect incense_lit && !holding(taper) && !taper.lit
+# a fresh flame from the sky (a match) replaces his Dawn hour (R1.4)
+kindle sky
+expect band(lokum.flame_hour) == 2 && lokum.flame_hour < 6.1
 # 4. the sundial: turn time until the gnomon's shadow hits the mark; the small gear appears
 goto n_b
 turn_to 6.5
 wait_until sundial.on timeout 5
+# half an hour of forward sky has burnt the incense down (per: sky_forward, R6.7)
+wait_until ember_rung timeout 5
 goto gear_small
 press interact
 expect holding(gear_small)
@@ -85,4 +100,5 @@ wait_until landed timeout 60
 turn_to 6.08
 wait_until finale_started timeout 10
 dump finale
+wait_until !old_lantern.lit timeout 20
 end

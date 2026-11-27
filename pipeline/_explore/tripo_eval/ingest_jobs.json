@@ -1,18 +1,247 @@
 [
- {"id": "tpo_tortoise_a", "src": "test_tortoise/image.glb", "asset": "tortoise", "variant": "image", "profile": "storybook", "category": "creature", "tags": ["animal"], "budget": 4000, "texture_px": 512, "maps": "factors", "ao": "bake", "out": "repo"},
- {"id": "tpo_rooster_a", "src": "test_rooster/lowpoly.glb", "asset": "rooster", "variant": "lowpoly", "profile": "storybook", "category": "creature", "tags": ["animal"], "budget": 4000, "texture_px": 512, "maps": "factors", "ao": "bake", "out": "repo"},
- {"id": "tpo_rooster_b", "src": "test_rooster/text.glb", "asset": "rooster", "variant": "text", "profile": "storybook", "category": "creature", "tags": ["animal"], "budget": 4000, "texture_px": 512, "maps": "factors", "ao": "bake", "out": "repo"},
- {"id": "tpo_cat_a", "src": "test_cat_loaf/lowpoly.glb", "asset": "cat_loaf", "variant": "lowpoly", "profile": "storybook", "category": "creature", "tags": ["animal"], "budget": 4000, "texture_px": 512, "maps": "factors", "ao": "bake", "out": "repo"},
- {"id": "tpo_cat_b", "src": "test_cat_loaf/text.glb", "asset": "cat_loaf", "variant": "text", "profile": "storybook", "category": "creature", "tags": ["animal"], "budget": 4000, "texture_px": 512, "maps": "factors", "ao": "bake", "out": "repo"},
- {"id": "tpo_donkey_a", "src": "test_donkey/text.glb", "asset": "donkey", "variant": "text", "profile": "storybook", "category": "creature", "tags": ["animal"], "budget": 4000, "texture_px": 512, "maps": "factors", "ao": "bake", "out": "repo"},
- {"id": "tpo_chimney_a", "src": "test_chimney_house/text.glb", "asset": "chimney_house", "variant": "text", "profile": "storybook", "category": "building", "layer": "close", "tags": ["rock"], "budget": 20000, "texture_px": 1024, "maps": "factors", "ao": "bake", "out": "repo"},
- {"id": "tpo_fountain_a", "src": "test_fountain/text.glb", "asset": "fountain", "variant": "text", "profile": "storybook", "category": "hero_prop", "tags": ["stone", "water"], "budget": 15000, "texture_px": 1024, "maps": "factors", "ao": "bake", "out": "repo"},
-
- {"id": "tpc_tortoise_t", "src": "test_tortoise/text.glb", "asset": "tortoise", "variant": "text", "profile": "cinematic", "category": "creature", "budget": 40000, "texture_px": [2048, 1024], "maps": "full", "ao": "bake", "out": "scratch"},
- {"id": "tpc_tortoise_i", "src": "test_tortoise/image.glb", "asset": "tortoise", "variant": "image", "profile": "cinematic", "category": "creature", "budget": 40000, "texture_px": [2048, 1024], "maps": "full", "ao": "bake", "out": "scratch"},
- {"id": "tpc_rooster_t", "src": "test_rooster/text.glb", "asset": "rooster", "variant": "text", "profile": "cinematic", "category": "creature", "budget": 40000, "texture_px": [2048, 1024], "maps": "full", "ao": "bake", "out": "scratch"},
- {"id": "tpc_cat_t", "src": "test_cat_loaf/text.glb", "asset": "cat_loaf", "variant": "text", "profile": "cinematic", "category": "creature", "budget": 40000, "texture_px": [2048, 1024], "maps": "full", "ao": "bake", "out": "scratch"},
- {"id": "tpc_donkey_t", "src": "test_donkey/text.glb", "asset": "donkey", "variant": "text", "profile": "cinematic", "category": "creature", "budget": 40000, "texture_px": [2048, 1024], "maps": "full", "ao": "bake", "out": "scratch"},
- {"id": "tpc_chimney_t", "src": "test_chimney_house/text.glb", "asset": "chimney_house", "variant": "text", "profile": "cinematic", "category": "building", "layer": "close", "budget": 200000, "texture_px": [2048, 1024], "maps": "full", "ao": "bake", "out": "scratch"},
- {"id": "tpc_fountain_t", "src": "test_fountain/text.glb", "asset": "fountain", "variant": "text", "profile": "cinematic", "category": "prop_medium", "budget": 40000, "texture_px": [2048, 1024], "maps": "full", "ao": "bake", "out": "scratch"}
+ {
+  "id": "tpo_tortoise_a",
+  "src": "test_tortoise/image.glb",
+  "asset": "tortoise",
+  "variant": "image",
+  "profile": "storybook",
+  "category": "creature",
+  "tags": [
+   "animal"
+  ],
+  "budget": 4000,
+  "texture_px": 512,
+  "maps": "factors",
+  "ao": "bake",
+  "out": "repo"
+ },
+ {
+  "id": "tpo_rooster_a",
+  "src": "test_rooster/lowpoly.glb",
+  "asset": "rooster",
+  "variant": "lowpoly",
+  "profile": "storybook",
+  "category": "creature",
+  "tags": [
+   "animal"
+  ],
+  "budget": 4000,
+  "texture_px": 512,
+  "maps": "factors",
+  "ao": "bake",
+  "out": "repo"
+ },
+ {
+  "id": "tpo_rooster_b",
+  "src": "test_rooster/text.glb",
+  "asset": "rooster",
+  "variant": "text",
+  "profile": "storybook",
+  "category": "creature",
+  "tags": [
+   "animal"
+  ],
+  "budget": 4000,
+  "texture_px": 512,
+  "maps": "factors",
+  "ao": "bake",
+  "out": "repo"
+ },
+ {
+  "id": "tpo_cat_a",
+  "src": "test_cat_loaf/lowpoly.glb",
+  "asset": "cat_loaf",
+  "variant": "lowpoly",
+  "profile": "storybook",
+  "category": "creature",
+  "tags": [
+   "animal"
+  ],
+  "budget": 4000,
+  "texture_px": 512,
+  "maps": "factors",
+  "ao": "bake",
+  "out": "repo"
+ },
+ {
+  "id": "tpo_cat_b",
+  "src": "test_cat_loaf/text.glb",
+  "asset": "cat_loaf",
+  "variant": "text",
+  "profile": "storybook",
+  "category": "creature",
+  "tags": [
+   "animal"
+  ],
+  "budget": 4000,
+  "texture_px": 512,
+  "maps": "factors",
+  "ao": "bake",
+  "out": "repo"
+ },
+ {
+  "id": "tpo_donkey_a",
+  "src": "test_donkey/text.glb",
+  "asset": "donkey",
+  "variant": "text",
+  "profile": "storybook",
+  "category": "creature",
+  "tags": [
+   "animal"
+  ],
+  "budget": 4000,
+  "texture_px": 512,
+  "maps": "factors",
+  "ao": "bake",
+  "out": "repo"
+ },
+ {
+  "id": "tpo_chimney_a",
+  "src": "test_chimney_house/text.glb",
+  "asset": "chimney_house",
+  "variant": "text",
+  "profile": "storybook",
+  "category": "building",
+  "layer": "close",
+  "tags": [
+   "rock"
+  ],
+  "budget": 14000,
+  "texture_px": 1024,
+  "maps": "factors",
+  "ao": "bake",
+  "out": "repo",
+  "size_reason": "9 m building in the close layer: 1024 px base colour needed (about 55 px per metre)"
+ },
+ {
+  "id": "tpo_fountain_a",
+  "src": "test_fountain/text.glb",
+  "asset": "fountain",
+  "variant": "text",
+  "profile": "storybook",
+  "category": "hero_prop",
+  "tags": [
+   "stone",
+   "water"
+  ],
+  "budget": 11000,
+  "texture_px": 1024,
+  "maps": "factors",
+  "ao": "bake",
+  "out": "repo",
+  "size_reason": "hero prop with a 1024 px base colour (two slots: stone and brass)"
+ },
+ {
+  "id": "tpc_tortoise_t",
+  "src": "test_tortoise/text.glb",
+  "asset": "tortoise",
+  "variant": "text",
+  "profile": "cinematic",
+  "category": "creature",
+  "budget": 40000,
+  "texture_px": [
+   2048,
+   1024
+  ],
+  "maps": "full",
+  "ao": "bake",
+  "out": "scratch"
+ },
+ {
+  "id": "tpc_tortoise_i",
+  "src": "test_tortoise/image.glb",
+  "asset": "tortoise",
+  "variant": "image",
+  "profile": "cinematic",
+  "category": "creature",
+  "budget": 40000,
+  "texture_px": [
+   2048,
+   1024
+  ],
+  "maps": "full",
+  "ao": "bake",
+  "out": "scratch"
+ },
+ {
+  "id": "tpc_rooster_t",
+  "src": "test_rooster/text.glb",
+  "asset": "rooster",
+  "variant": "text",
+  "profile": "cinematic",
+  "category": "creature",
+  "budget": 40000,
+  "texture_px": [
+   2048,
+   1024
+  ],
+  "maps": "full",
+  "ao": "bake",
+  "out": "scratch"
+ },
+ {
+  "id": "tpc_cat_t",
+  "src": "test_cat_loaf/text.glb",
+  "asset": "cat_loaf",
+  "variant": "text",
+  "profile": "cinematic",
+  "category": "creature",
+  "budget": 40000,
+  "texture_px": [
+   2048,
+   1024
+  ],
+  "maps": "full",
+  "ao": "bake",
+  "out": "scratch"
+ },
+ {
+  "id": "tpc_donkey_t",
+  "src": "test_donkey/text.glb",
+  "asset": "donkey",
+  "variant": "text",
+  "profile": "cinematic",
+  "category": "creature",
+  "budget": 40000,
+  "texture_px": [
+   2048,
+   1024
+  ],
+  "maps": "full",
+  "ao": "bake",
+  "out": "scratch"
+ },
+ {
+  "id": "tpc_chimney_t",
+  "src": "test_chimney_house/text.glb",
+  "asset": "chimney_house",
+  "variant": "text",
+  "profile": "cinematic",
+  "category": "building",
+  "layer": "close",
+  "budget": 200000,
+  "texture_px": [
+   2048,
+   1024
+  ],
+  "maps": "full",
+  "ao": "bake",
+  "out": "scratch"
+ },
+ {
+  "id": "tpc_fountain_t",
+  "src": "test_fountain/text.glb",
+  "asset": "fountain",
+  "variant": "text",
+  "profile": "cinematic",
+  "category": "prop_medium",
+  "budget": 40000,
+  "texture_px": [
+   2048,
+   1024
+  ],
+  "maps": "full",
+  "ao": "bake",
+  "out": "scratch"
+ }
 ]

@@ -104,6 +104,48 @@ std::string_view prompt_name(Prompt p) {
     return "none";
 }
 
+std::string_view feedback_name(FeedbackKind k) {
+    switch (k) {
+        case FeedbackKind::LokumKindled: return "lokum_kindled";
+        case FeedbackKind::LampLit: return "lamp_lit";
+        case FeedbackKind::FlameOut: return "flame_out";
+        case FeedbackKind::LokumSettled: return "lokum_settled";
+    }
+    return "?";
+}
+
+// ------------------------------------------------------------------------------------------------
+// Lale's body (kept apart from the hour logic; a jump will add vy and gravity here only)
+// ------------------------------------------------------------------------------------------------
+bool step_body(LaleBody& body, const BodyParams& p, float move, bool hurry, float dt) {
+    const float m = st::clamp_of(move, -1.0f, 1.0f);
+    const float top = hurry ? p.hurry : p.walk;
+    body.vx = st::move_toward(body.vx, m * top, p.accel * dt);
+    body.x += body.vx * dt;
+    if (body.x < p.x0 || body.x > p.x1) {
+        body.x = st::clamp_of(body.x, p.x0, p.x1);
+        body.vx = 0.0f;
+    }
+    // Vertical: gravity while airborne, landing on the ground plane y = 0. Nothing launches her
+    // tonight, so she stays on the ground; the state is real for the action layer to come.
+    if (!body.on_ground || body.y > 0.0f || body.vy > 0.0f) {
+        body.vy -= p.gravity * dt;
+        body.y += body.vy * dt;
+        if (body.y <= 0.0f) {
+            body.y = 0.0f;
+            body.vy = 0.0f;
+            body.on_ground = true;
+        } else {
+            body.on_ground = false;
+        }
+    }
+    if (st::abs_of(m) > 0.1f) {
+        body.facing = m > 0.0f ? 1.0f : -1.0f;
+        return true;
+    }
+    return false;
+}
+
 // ------------------------------------------------------------------------------------------------
 // Pure rules
 // ------------------------------------------------------------------------------------------------
@@ -264,6 +306,8 @@ Config default_config() {
     cfg.band_color[4] = hex_linear("#ffb347");   // sunset: honey-amber
     cfg.band_color[5] = hex_linear("#7ea2ff");   // blue hour
     cfg.band_color[6] = hex_linear("#ff5e3a");   // evening: vermilion
+    cfg.candle_warm = hex_linear("#ffcf98");     // candle warm (MECHANIC 4 layer 3)
+    cfg.window_color = hex_linear("#ffc282");    // a lit window's interior light
     return cfg;
 }
 

@@ -1,0 +1,855 @@
+{
+  "format": 1,
+  "id": "sandbox_hour",
+  "meta": {
+    "title": "ch_sandbox_hour_title",
+    "place": "ch_sandbox_hour_place",
+    "numeral": "H",
+    "hour_label": "20:00",
+    "lens": "",
+    "next": ""
+  },
+  "time": {
+    "mode": "loop",
+    "arc": [0, 24],
+    "start": 20.0,
+    "goal": 20.0,
+    "turn_rate": 2.0,
+    "inertia": 0.25,
+    "astrolabe": true
+  },
+  "sky": {
+    "sun": {"rise": 5.75, "set": 19.5, "peak_elev": 60, "az_rise": -70, "az_set": 70, "night_depth": 30},
+    "moon": {"rise": 19.0, "set": 6.5, "peak_elev": 45, "az_rise": 60, "az_set": -60, "night_depth": 20},
+    "moon_phase": 0.5,
+    "keys": [
+      {"hour": 0.0, "preset": "night_blue"},
+      {"hour": 5.0, "preset": "night_blue"},
+      {"hour": 5.75, "preset": "blue_hour"},
+      {"hour": 6.5, "preset": "dawn_warm"},
+      {"hour": 9.0, "preset": "morning_clear"},
+      {"hour": 12.0, "preset": "noon_clear"},
+      {"hour": 18.0, "preset": "dawn_warm"},
+      {"hour": 19.75, "preset": "blue_hour"},
+      {"hour": 21.5, "preset": "night_blue"}
+    ],
+    "gust_rate": 0.2
+  },
+  "rail": {
+    "nodes": [
+      {"id": "n_w", "pos": [-2, 0, 0]},
+      {"id": "n_c1", "pos": [3, 0, 0]},
+      {"id": "n_view", "pos": [6, 0, 0]},
+      {"id": "n_c2", "pos": [9, 0, 0]},
+      {"id": "n_foil", "pos": [12, 0, 0]},
+      {"id": "n_c3", "pos": [15, 0, 0]},
+      {"id": "n_c4", "pos": [21, 0, 0]},
+      {"id": "n_e", "pos": [26, 0, 0]},
+      {"id": "n_p1", "pos": [3.0, 0, 0.8]},
+      {"id": "n_p2", "pos": [9.0, 0, 0.8]},
+      {"id": "n_p3", "pos": [15.0, 0, 0.8]},
+      {"id": "n_p4", "pos": [21.0, 0, 0.8]}
+    ],
+    "segments": [
+      {"id": "s_w", "a": "n_w", "b": "n_c1", "surface": "sfx_cmn_step_stone_01", "priority": 1},
+      {"id": "s_1v", "a": "n_c1", "b": "n_view", "surface": "sfx_cmn_step_stone_01", "priority": 1},
+      {"id": "s_v2", "a": "n_view", "b": "n_c2", "surface": "sfx_cmn_step_stone_01", "priority": 1},
+      {"id": "s_2f", "a": "n_c2", "b": "n_foil", "surface": "sfx_cmn_step_stone_01", "priority": 1},
+      {"id": "s_f3", "a": "n_foil", "b": "n_c3", "surface": "sfx_cmn_step_stone_01", "priority": 1},
+      {"id": "s_34", "a": "n_c3", "b": "n_c4", "surface": "sfx_cmn_step_stone_01", "priority": 1},
+      {"id": "s_4e", "a": "n_c4", "b": "n_e", "surface": "sfx_cmn_step_stone_01", "priority": 1},
+      {"id": "s_p1", "a": "n_c1", "b": "n_p1", "who": "companion", "drop": false, "speed": 0.8},
+      {"id": "s_p2", "a": "n_c2", "b": "n_p2", "who": "companion", "drop": false, "speed": 0.8},
+      {"id": "s_p3", "a": "n_c3", "b": "n_p3", "who": "companion", "drop": false, "speed": 0.8},
+      {"id": "s_p4", "a": "n_c4", "b": "n_p4", "who": "companion", "drop": false, "speed": 0.8}
+    ]
+  },
+  "start": {
+    "at": "n_view",
+    "facing": 1,
+    "lokum": "follow",
+    "lokum_at": {"seg": "s_1v", "x": 4.8},
+    "lokum_flame": false
+  },
+  "static": [
+    {
+      "asset": "sbx_hedge",
+      "scatter": [
+        [0.0, 0, 4.6, 0, 1.0],
+        [6.0, 0, 4.6, 0, 1.0],
+        [12.0, 0, 4.6, 0, 1.0],
+        [18.0, 0, 4.6, 0, 1.0],
+        [24.0, 0, 4.6, 0, 1.0]
+      ],
+      "layer": "close"
+    }
+  ],
+  "props": [
+    {"id": "c1_house", "asset": "sbx_cottage", "at": [3.0, 0, 3.0]},
+    {
+      "id": "c1_window",
+      "asset": "sbx_window_glow",
+      "at": [2.2, 1.5, 3.04],
+      "of_place": true,
+      "hour_anchor": [2.2, 1.5, 3.0],
+      "binds": [
+        {
+          "param": "emissive",
+          "by": "here",
+          "keys": [[4.9, 0], [5.0, 1], [6.65, 1], [6.75, 0], [18.4, 0], [18.5, 1], [22.9, 1], [23.0, 0]],
+          "interp": "linear"
+        }
+      ]
+    },
+    {"id": "c1_window_box", "asset": "sbx_window_box", "at": [2.2, 0.95, 2.85]},
+    {
+      "id": "c1_glories",
+      "asset": "sbx_morning_glory",
+      "at": {"on": "c1_window_box", "socket": "blooms"},
+      "of_place": true,
+      "hour_anchor": [2.2, 1.0, 2.85],
+      "binds": [
+        {
+          "param": "scale",
+          "by": "here",
+          "keys": [[5.6, 0.25], [5.75, 1.0], [11.5, 1.0], [11.65, 0.25]],
+          "interp": "linear"
+        }
+      ]
+    },
+    {"id": "c1_clump", "asset": "sbx_evening_flower_clump", "at": [3.6, 0, 2.7]},
+    {
+      "id": "c1_evening_flowers",
+      "asset": "sbx_evening_flower",
+      "at": {"on": "c1_clump", "socket": "blooms"},
+      "of_place": true,
+      "hour_anchor": [3.6, 0.2, 2.7],
+      "binds": [
+        {
+          "param": "scale",
+          "by": "here",
+          "keys": [[1.9, 1.0], [2.05, 0.25], [16.35, 0.25], [16.5, 1.0]],
+          "interp": "linear"
+        }
+      ]
+    },
+    {
+      "id": "c1_frost",
+      "asset": "sbx_frost_patch",
+      "at": [3.0, 0.01, 2.0],
+      "of_place": true,
+      "hour_anchor": [3.0, 0.02, 2.0],
+      "binds": [
+        {
+          "param": "opacity",
+          "by": "here",
+          "keys": [[2.9, 0], [3.0, 1], [6.65, 1], [6.75, 0]],
+          "interp": "linear"
+        },
+        {
+          "param": "visible",
+          "by": "here",
+          "keys": [[2.9, 0], [3.0, 1], [6.7, 1], [6.75, 0]],
+          "interp": "step"
+        }
+      ]
+    },
+    {"id": "c1_line", "asset": "sbx_laundry_line", "at": [4.8, 0, 2.6]},
+    {
+      "id": "c1_laundry",
+      "asset": "sbx_laundry_cloth",
+      "at": {"on": "c1_line", "socket": "line"},
+      "of_place": true,
+      "hour_anchor": [4.5, 1.0, 2.6],
+      "binds": [
+        {
+          "param": "visible",
+          "by": "here",
+          "keys": [[8.4, 0], [8.5, 1], [17.5, 1], [17.6, 0]],
+          "interp": "step"
+        }
+      ]
+    },
+    {"id": "c1_sign", "asset": "sbx_house_sign", "at": [3.4, 2.3, 2.92]},
+    {
+      "id": "c1_sign_disc",
+      "asset": "sbx_sign_disc",
+      "at": {"on": "c1_sign", "socket": "disc"},
+      "of_place": true,
+      "hour_anchor": [3.4, 2.3, 2.9],
+      "binds": [
+        {
+          "param": "roll",
+          "by": "here",
+          "keys": [[5.9, 180], [6.0, 0], [18.4, 0], [18.5, 180]],
+          "interp": "linear",
+          "smooth": 0,
+          "blink": 0.15
+        }
+      ]
+    },
+    {
+      "id": "c1_lamp",
+      "asset": "sbx_bracket_lamp",
+      "at": [2.7, 2.0, 2.5],
+      "flame": {"point": [0, 0, -0.1], "reach": 2.8, "cd": 30, "radius": 0.8}
+    },
+    {"id": "c1_paw", "asset": "sbx_paw_mark", "at": [3.0, 0.005, 0.8]},
+    {"id": "c1_bowl", "asset": "sbx_cat_bowl", "at": [4.1, 0, 2.5]},
+    {"id": "c2_house", "asset": "sbx_cottage", "at": [9.0, 0, 3.0]},
+    {
+      "id": "c2_window",
+      "asset": "sbx_window_glow",
+      "at": [8.2, 1.5, 3.04],
+      "of_place": true,
+      "hour_anchor": [8.2, 1.5, 3.0],
+      "binds": [
+        {
+          "param": "emissive",
+          "by": "here",
+          "keys": [[4.9, 0], [5.0, 1], [6.65, 1], [6.75, 0], [18.4, 0], [18.5, 1], [22.9, 1], [23.0, 0]],
+          "interp": "linear"
+        }
+      ]
+    },
+    {"id": "c2_window_box", "asset": "sbx_window_box", "at": [8.2, 0.95, 2.85]},
+    {
+      "id": "c2_glories",
+      "asset": "sbx_morning_glory",
+      "at": {"on": "c2_window_box", "socket": "blooms"},
+      "of_place": true,
+      "hour_anchor": [8.2, 1.0, 2.85],
+      "binds": [
+        {
+          "param": "scale",
+          "by": "here",
+          "keys": [[5.6, 0.25], [5.75, 1.0], [11.5, 1.0], [11.65, 0.25]],
+          "interp": "linear"
+        }
+      ]
+    },
+    {"id": "c2_clump", "asset": "sbx_evening_flower_clump", "at": [9.6, 0, 2.7]},
+    {
+      "id": "c2_evening_flowers",
+      "asset": "sbx_evening_flower",
+      "at": {"on": "c2_clump", "socket": "blooms"},
+      "of_place": true,
+      "hour_anchor": [9.6, 0.2, 2.7],
+      "binds": [
+        {
+          "param": "scale",
+          "by": "here",
+          "keys": [[1.9, 1.0], [2.05, 0.25], [16.35, 0.25], [16.5, 1.0]],
+          "interp": "linear"
+        }
+      ]
+    },
+    {
+      "id": "c2_frost",
+      "asset": "sbx_frost_patch",
+      "at": [9.0, 0.01, 2.0],
+      "of_place": true,
+      "hour_anchor": [9.0, 0.02, 2.0],
+      "binds": [
+        {
+          "param": "opacity",
+          "by": "here",
+          "keys": [[2.9, 0], [3.0, 1], [6.65, 1], [6.75, 0]],
+          "interp": "linear"
+        },
+        {
+          "param": "visible",
+          "by": "here",
+          "keys": [[2.9, 0], [3.0, 1], [6.7, 1], [6.75, 0]],
+          "interp": "step"
+        }
+      ]
+    },
+    {"id": "c2_line", "asset": "sbx_laundry_line", "at": [10.8, 0, 2.6]},
+    {
+      "id": "c2_laundry",
+      "asset": "sbx_laundry_cloth",
+      "at": {"on": "c2_line", "socket": "line"},
+      "of_place": true,
+      "hour_anchor": [10.5, 1.0, 2.6],
+      "binds": [
+        {
+          "param": "visible",
+          "by": "here",
+          "keys": [[8.4, 0], [8.5, 1], [17.5, 1], [17.6, 0]],
+          "interp": "step"
+        }
+      ]
+    },
+    {"id": "c2_sign", "asset": "sbx_house_sign", "at": [9.4, 2.3, 2.92]},
+    {
+      "id": "c2_sign_disc",
+      "asset": "sbx_sign_disc",
+      "at": {"on": "c2_sign", "socket": "disc"},
+      "of_place": true,
+      "hour_anchor": [9.4, 2.3, 2.9],
+      "binds": [
+        {
+          "param": "roll",
+          "by": "here",
+          "keys": [[5.9, 180], [6.0, 0], [18.4, 0], [18.5, 180]],
+          "interp": "linear",
+          "smooth": 0,
+          "blink": 0.15
+        }
+      ]
+    },
+    {
+      "id": "c2_lamp",
+      "asset": "sbx_bracket_lamp",
+      "at": [8.7, 2.0, 2.5],
+      "flame": {"point": [0, 0, -0.1], "reach": 2.8, "cd": 30, "radius": 0.8}
+    },
+    {"id": "c2_paw", "asset": "sbx_paw_mark", "at": [9.0, 0.005, 0.8]},
+    {"id": "c2_bowl", "asset": "sbx_cat_bowl", "at": [10.1, 0, 2.5]},
+    {"id": "c3_house", "asset": "sbx_cottage", "at": [15.0, 0, 3.0]},
+    {
+      "id": "c3_window",
+      "asset": "sbx_window_glow",
+      "at": [14.2, 1.5, 3.04],
+      "of_place": true,
+      "hour_anchor": [14.2, 1.5, 3.0],
+      "binds": [
+        {
+          "param": "emissive",
+          "by": "here",
+          "keys": [[4.9, 0], [5.0, 1], [6.65, 1], [6.75, 0], [18.4, 0], [18.5, 1], [22.9, 1], [23.0, 0]],
+          "interp": "linear"
+        }
+      ]
+    },
+    {"id": "c3_window_box", "asset": "sbx_window_box", "at": [14.2, 0.95, 2.85]},
+    {
+      "id": "c3_glories",
+      "asset": "sbx_morning_glory",
+      "at": {"on": "c3_window_box", "socket": "blooms"},
+      "of_place": true,
+      "hour_anchor": [14.2, 1.0, 2.85],
+      "binds": [
+        {
+          "param": "scale",
+          "by": "here",
+          "keys": [[5.6, 0.25], [5.75, 1.0], [11.5, 1.0], [11.65, 0.25]],
+          "interp": "linear"
+        }
+      ]
+    },
+    {"id": "c3_clump", "asset": "sbx_evening_flower_clump", "at": [15.6, 0, 2.7]},
+    {
+      "id": "c3_evening_flowers",
+      "asset": "sbx_evening_flower",
+      "at": {"on": "c3_clump", "socket": "blooms"},
+      "of_place": true,
+      "hour_anchor": [15.6, 0.2, 2.7],
+      "binds": [
+        {
+          "param": "scale",
+          "by": "here",
+          "keys": [[1.9, 1.0], [2.05, 0.25], [16.35, 0.25], [16.5, 1.0]],
+          "interp": "linear"
+        }
+      ]
+    },
+    {
+      "id": "c3_frost",
+      "asset": "sbx_frost_patch",
+      "at": [15.0, 0.01, 2.0],
+      "of_place": true,
+      "hour_anchor": [15.0, 0.02, 2.0],
+      "binds": [
+        {
+          "param": "opacity",
+          "by": "here",
+          "keys": [[2.9, 0], [3.0, 1], [6.65, 1], [6.75, 0]],
+          "interp": "linear"
+        },
+        {
+          "param": "visible",
+          "by": "here",
+          "keys": [[2.9, 0], [3.0, 1], [6.7, 1], [6.75, 0]],
+          "interp": "step"
+        }
+      ]
+    },
+    {"id": "c3_line", "asset": "sbx_laundry_line", "at": [16.8, 0, 2.6]},
+    {
+      "id": "c3_laundry",
+      "asset": "sbx_laundry_cloth",
+      "at": {"on": "c3_line", "socket": "line"},
+      "of_place": true,
+      "hour_anchor": [16.5, 1.0, 2.6],
+      "binds": [
+        {
+          "param": "visible",
+          "by": "here",
+          "keys": [[8.4, 0], [8.5, 1], [17.5, 1], [17.6, 0]],
+          "interp": "step"
+        }
+      ]
+    },
+    {"id": "c3_sign", "asset": "sbx_house_sign", "at": [15.4, 2.3, 2.92]},
+    {
+      "id": "c3_sign_disc",
+      "asset": "sbx_sign_disc",
+      "at": {"on": "c3_sign", "socket": "disc"},
+      "of_place": true,
+      "hour_anchor": [15.4, 2.3, 2.9],
+      "binds": [
+        {
+          "param": "roll",
+          "by": "here",
+          "keys": [[5.9, 180], [6.0, 0], [18.4, 0], [18.5, 180]],
+          "interp": "linear",
+          "smooth": 0,
+          "blink": 0.15
+        }
+      ]
+    },
+    {
+      "id": "c3_lamp",
+      "asset": "sbx_bracket_lamp",
+      "at": [14.7, 2.0, 2.5],
+      "flame": {"point": [0, 0, -0.1], "reach": 2.8, "cd": 30, "radius": 0.8}
+    },
+    {"id": "c3_paw", "asset": "sbx_paw_mark", "at": [15.0, 0.005, 0.8]},
+    {"id": "c3_bowl", "asset": "sbx_cat_bowl", "at": [16.1, 0, 2.5]},
+    {"id": "c4_house", "asset": "sbx_cottage", "at": [21.0, 0, 3.0]},
+    {
+      "id": "c4_window",
+      "asset": "sbx_window_glow",
+      "at": [20.2, 1.5, 3.04],
+      "of_place": true,
+      "hour_anchor": [20.2, 1.5, 3.0],
+      "binds": [
+        {
+          "param": "emissive",
+          "by": "here",
+          "keys": [[4.9, 0], [5.0, 1], [6.65, 1], [6.75, 0], [18.4, 0], [18.5, 1], [22.9, 1], [23.0, 0]],
+          "interp": "linear"
+        }
+      ]
+    },
+    {"id": "c4_window_box", "asset": "sbx_window_box", "at": [20.2, 0.95, 2.85]},
+    {
+      "id": "c4_glories",
+      "asset": "sbx_morning_glory",
+      "at": {"on": "c4_window_box", "socket": "blooms"},
+      "of_place": true,
+      "hour_anchor": [20.2, 1.0, 2.85],
+      "binds": [
+        {
+          "param": "scale",
+          "by": "here",
+          "keys": [[5.6, 0.25], [5.75, 1.0], [11.5, 1.0], [11.65, 0.25]],
+          "interp": "linear"
+        }
+      ]
+    },
+    {"id": "c4_clump", "asset": "sbx_evening_flower_clump", "at": [21.6, 0, 2.7]},
+    {
+      "id": "c4_evening_flowers",
+      "asset": "sbx_evening_flower",
+      "at": {"on": "c4_clump", "socket": "blooms"},
+      "of_place": true,
+      "hour_anchor": [21.6, 0.2, 2.7],
+      "binds": [
+        {
+          "param": "scale",
+          "by": "here",
+          "keys": [[1.9, 1.0], [2.05, 0.25], [16.35, 0.25], [16.5, 1.0]],
+          "interp": "linear"
+        }
+      ]
+    },
+    {
+      "id": "c4_frost",
+      "asset": "sbx_frost_patch",
+      "at": [21.0, 0.01, 2.0],
+      "of_place": true,
+      "hour_anchor": [21.0, 0.02, 2.0],
+      "binds": [
+        {
+          "param": "opacity",
+          "by": "here",
+          "keys": [[2.9, 0], [3.0, 1], [6.65, 1], [6.75, 0]],
+          "interp": "linear"
+        },
+        {
+          "param": "visible",
+          "by": "here",
+          "keys": [[2.9, 0], [3.0, 1], [6.7, 1], [6.75, 0]],
+          "interp": "step"
+        }
+      ]
+    },
+    {"id": "c4_line", "asset": "sbx_laundry_line", "at": [22.8, 0, 2.6]},
+    {
+      "id": "c4_laundry",
+      "asset": "sbx_laundry_cloth",
+      "at": {"on": "c4_line", "socket": "line"},
+      "of_place": true,
+      "hour_anchor": [22.5, 1.0, 2.6],
+      "binds": [
+        {
+          "param": "visible",
+          "by": "here",
+          "keys": [[8.4, 0], [8.5, 1], [17.5, 1], [17.6, 0]],
+          "interp": "step"
+        }
+      ]
+    },
+    {"id": "c4_sign", "asset": "sbx_house_sign", "at": [21.4, 2.3, 2.92]},
+    {
+      "id": "c4_sign_disc",
+      "asset": "sbx_sign_disc",
+      "at": {"on": "c4_sign", "socket": "disc"},
+      "of_place": true,
+      "hour_anchor": [21.4, 2.3, 2.9],
+      "binds": [
+        {
+          "param": "roll",
+          "by": "here",
+          "keys": [[5.9, 180], [6.0, 0], [18.4, 0], [18.5, 180]],
+          "interp": "linear",
+          "smooth": 0,
+          "blink": 0.15
+        }
+      ]
+    },
+    {
+      "id": "c4_lamp",
+      "asset": "sbx_bracket_lamp",
+      "at": [20.7, 2.0, 2.5],
+      "flame": {"point": [0, 0, -0.1], "reach": 2.8, "cd": 30, "radius": 0.8}
+    },
+    {"id": "c4_paw", "asset": "sbx_paw_mark", "at": [21.0, 0.005, 0.8]},
+    {"id": "c4_bowl", "asset": "sbx_cat_bowl", "at": [22.1, 0, 2.5]},
+    {"id": "ground", "asset": "sbx_garden_ground", "at": [12, 0, 1.5]},
+    {"id": "taper_post", "asset": "sbx_taper_tin", "at": [9.8, 0, 0.5]},
+    {
+      "id": "foil_lamp",
+      "asset": "sbx_post_lamp",
+      "at": [12.0, 0, -1.2],
+      "flame": {"point": [0, 2.0, 0], "reach": 2.8, "cd": 30, "radius": 0.8}
+    }
+  ],
+  "actors": [
+    {
+      "id": "c1_cat",
+      "rig": "sbx_cat",
+      "at": [3.5, 0.4, 2.6],
+      "yaw": 0,
+      "speed": 0.5,
+      "of_place": true,
+      "clock": "here",
+      "anchor": [3.5, 0.4, 2.6],
+      "idle": ["curl"],
+      "schedule": [
+        {
+          "from": 22.0,
+          "to": 5.0,
+          "at": [3.5, 0.4, 2.6],
+          "clip": "curl",
+          "state": "curled",
+          "transition": "fade"
+        },
+        {"from": 5.0, "to": 8.5, "at": [3.15, 0, 2.75], "yaw": 0, "clip": "sit_door", "state": "at_door"},
+        {"from": 11.0, "to": 15.5, "at": [4.0, 0, 2.2], "yaw": -90, "clip": "belly_up", "state": "sprawled"},
+        {"from": 18.0, "to": 20.5, "at": [4.1, 0, 2.35], "yaw": 180, "clip": "eat", "state": "supper"},
+        {
+          "from": 0,
+          "to": 24,
+          "at": [3.5, 0.4, 2.6],
+          "clip": "curl",
+          "state": "curled",
+          "transition": "fade"
+        }
+      ]
+    },
+    {
+      "id": "c2_cat",
+      "rig": "sbx_cat",
+      "at": [9.5, 0.4, 2.6],
+      "yaw": 0,
+      "speed": 0.5,
+      "of_place": true,
+      "clock": "here",
+      "anchor": [9.5, 0.4, 2.6],
+      "idle": ["curl"],
+      "schedule": [
+        {
+          "from": 22.0,
+          "to": 5.0,
+          "at": [9.5, 0.4, 2.6],
+          "clip": "curl",
+          "state": "curled",
+          "transition": "fade"
+        },
+        {"from": 5.0, "to": 8.5, "at": [9.15, 0, 2.75], "yaw": 0, "clip": "sit_door", "state": "at_door"},
+        {
+          "from": 11.0,
+          "to": 15.5,
+          "at": [10.0, 0, 2.2],
+          "yaw": -90,
+          "clip": "belly_up",
+          "state": "sprawled"
+        },
+        {"from": 18.0, "to": 20.5, "at": [10.1, 0, 2.35], "yaw": 180, "clip": "eat", "state": "supper"},
+        {
+          "from": 0,
+          "to": 24,
+          "at": [9.5, 0.4, 2.6],
+          "clip": "curl",
+          "state": "curled",
+          "transition": "fade"
+        }
+      ]
+    },
+    {
+      "id": "c3_cat",
+      "rig": "sbx_cat",
+      "at": [15.5, 0.4, 2.6],
+      "yaw": 0,
+      "speed": 0.5,
+      "of_place": true,
+      "clock": "here",
+      "anchor": [15.5, 0.4, 2.6],
+      "idle": ["curl"],
+      "schedule": [
+        {
+          "from": 22.0,
+          "to": 5.0,
+          "at": [15.5, 0.4, 2.6],
+          "clip": "curl",
+          "state": "curled",
+          "transition": "fade"
+        },
+        {"from": 5.0, "to": 8.5, "at": [15.15, 0, 2.75], "yaw": 0, "clip": "sit_door", "state": "at_door"},
+        {
+          "from": 11.0,
+          "to": 15.5,
+          "at": [16.0, 0, 2.2],
+          "yaw": -90,
+          "clip": "belly_up",
+          "state": "sprawled"
+        },
+        {"from": 18.0, "to": 20.5, "at": [16.1, 0, 2.35], "yaw": 180, "clip": "eat", "state": "supper"},
+        {
+          "from": 0,
+          "to": 24,
+          "at": [15.5, 0.4, 2.6],
+          "clip": "curl",
+          "state": "curled",
+          "transition": "fade"
+        }
+      ]
+    },
+    {
+      "id": "c4_cat",
+      "rig": "sbx_cat",
+      "at": [21.5, 0.4, 2.6],
+      "yaw": 0,
+      "speed": 0.5,
+      "of_place": true,
+      "clock": "here",
+      "anchor": [21.5, 0.4, 2.6],
+      "idle": ["curl"],
+      "schedule": [
+        {
+          "from": 22.0,
+          "to": 5.0,
+          "at": [21.5, 0.4, 2.6],
+          "clip": "curl",
+          "state": "curled",
+          "transition": "fade"
+        },
+        {"from": 5.0, "to": 8.5, "at": [21.15, 0, 2.75], "yaw": 0, "clip": "sit_door", "state": "at_door"},
+        {
+          "from": 11.0,
+          "to": 15.5,
+          "at": [22.0, 0, 2.2],
+          "yaw": -90,
+          "clip": "belly_up",
+          "state": "sprawled"
+        },
+        {"from": 18.0, "to": 20.5, "at": [22.1, 0, 2.35], "yaw": 180, "clip": "eat", "state": "supper"},
+        {
+          "from": 0,
+          "to": 24,
+          "at": [21.5, 0.4, 2.6],
+          "clip": "curl",
+          "state": "curled",
+          "transition": "fade"
+        }
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "taper",
+      "asset": "cmn_taper",
+      "icon": "taper",
+      "at": {"slot": "taper_tin"},
+      "flame": {"reach": 0.8},
+      "consume": "return_home",
+      "home_on_swap": true
+    }
+  ],
+  "slots": [
+    {"id": "taper_tin", "at": [9.8, 0.95, 0.5], "accepts": ["taper"], "radius": 0.8, "icon": "taper"}
+  ],
+  "spots": [
+    {"id": "paw_1", "kind": "stay", "at": "n_c1", "goal": "n_p1", "radius": 0.8, "icon": "paw"},
+    {"id": "paw_2", "kind": "stay", "at": "n_c2", "goal": "n_p2", "radius": 0.8, "icon": "paw"},
+    {"id": "paw_3", "kind": "stay", "at": "n_c3", "goal": "n_p3", "radius": 0.8, "icon": "paw"},
+    {"id": "paw_4", "kind": "stay", "at": "n_c4", "goal": "n_p4", "radius": 0.8, "icon": "paw"}
+  ],
+  "vars": {"arrived": 0, "street_ready": 0},
+  "triggers": [
+    {
+      "id": "arrive",
+      "when": "t >= 0",
+      "do": [
+        {"do": "lens", "lens": "dawn"},
+        {"do": "lens", "lens": "noon"},
+        {"do": "shot", "shot": "street", "time": 0},
+        {"do": "set", "var": "arrived", "value": 1}
+      ]
+    },
+    {
+      "id": "street",
+      "when": "hour_at(c1_window, 5.75, 8.5) && hour_at(c2_window, 8.5, 15.5) && hour_at(c3_window, 19.5, 21.0) && hour_at(c4_window, 21.0, 23.0)",
+      "do": [
+        {"do": "set", "var": "street_ready", "value": 1},
+        {"do": "wait", "time": 4.0},
+        {"do": "complete"}
+      ]
+    }
+  ],
+  "camera": {
+    "defaults": {
+      "distance": 22,
+      "height": 3.0,
+      "look_height": 1.8,
+      "fov": 24.7,
+      "lookahead": 0,
+      "smooth": 0.6,
+      "aperture": 5.6,
+      "sensor": 36,
+      "x_lo": 12,
+      "x_hi": 12
+    },
+    "shots": [
+      {
+        "id": "street",
+        "pos": [12, 3.2, -19],
+        "look": [12, 1.6, 3.0],
+        "fov": 24.7,
+        "aperture": 5.6,
+        "blend": 0
+      }
+    ]
+  },
+  "audio": {
+    "music": {"default": "silence", "states": {"silence": {}}},
+    "ambience": [
+      {"sound": "amb_pro_town_hush", "gain": 0.5}
+    ]
+  },
+  "particles": [
+    {
+      "id": "c1_smoke",
+      "kind": "smoke",
+      "at": [4.0, 4.4, 3.4],
+      "box": [0.1, 0.1, 0.1],
+      "rate": 0,
+      "life": 4.0,
+      "particle_size": 0.12,
+      "color": "#cfc9c0a0",
+      "velocity": [0.05, 0.35, 0],
+      "wind": 0.8,
+      "of_place": true,
+      "hour_anchor": [4.0, 1.2, 3.0],
+      "binds": [
+        {
+          "param": "rate",
+          "by": "here",
+          "keys": [[5.1, 0], [5.25, 5], [7.9, 5], [8.0, 0], [17.9, 0], [18.0, 5], [20.4, 5], [20.5, 0]],
+          "interp": "linear"
+        }
+      ]
+    },
+    {
+      "id": "c2_smoke",
+      "kind": "smoke",
+      "at": [10.0, 4.4, 3.4],
+      "box": [0.1, 0.1, 0.1],
+      "rate": 0,
+      "life": 4.0,
+      "particle_size": 0.12,
+      "color": "#cfc9c0a0",
+      "velocity": [0.05, 0.35, 0],
+      "wind": 0.8,
+      "of_place": true,
+      "hour_anchor": [10.0, 1.2, 3.0],
+      "binds": [
+        {
+          "param": "rate",
+          "by": "here",
+          "keys": [[5.1, 0], [5.25, 5], [7.9, 5], [8.0, 0], [17.9, 0], [18.0, 5], [20.4, 5], [20.5, 0]],
+          "interp": "linear"
+        }
+      ]
+    },
+    {
+      "id": "c3_smoke",
+      "kind": "smoke",
+      "at": [16.0, 4.4, 3.4],
+      "box": [0.1, 0.1, 0.1],
+      "rate": 0,
+      "life": 4.0,
+      "particle_size": 0.12,
+      "color": "#cfc9c0a0",
+      "velocity": [0.05, 0.35, 0],
+      "wind": 0.8,
+      "of_place": true,
+      "hour_anchor": [16.0, 1.2, 3.0],
+      "binds": [
+        {
+          "param": "rate",
+          "by": "here",
+          "keys": [[5.1, 0], [5.25, 5], [7.9, 5], [8.0, 0], [17.9, 0], [18.0, 5], [20.4, 5], [20.5, 0]],
+          "interp": "linear"
+        }
+      ]
+    },
+    {
+      "id": "c4_smoke",
+      "kind": "smoke",
+      "at": [22.0, 4.4, 3.4],
+      "box": [0.1, 0.1, 0.1],
+      "rate": 0,
+      "life": 4.0,
+      "particle_size": 0.12,
+      "color": "#cfc9c0a0",
+      "velocity": [0.05, 0.35, 0],
+      "wind": 0.8,
+      "of_place": true,
+      "hour_anchor": [22.0, 1.2, 3.0],
+      "binds": [
+        {
+          "param": "rate",
+          "by": "here",
+          "keys": [[5.1, 0], [5.25, 5], [7.9, 5], [8.0, 0], [17.9, 0], [18.0, 5], [20.4, 5], [20.5, 0]],
+          "interp": "linear"
+        }
+      ]
+    }
+  ],
+  "solution": "solutions/sandbox_hour.sol"
+}

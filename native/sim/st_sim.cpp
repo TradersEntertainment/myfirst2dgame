@@ -128,6 +128,19 @@ bool parse_solution(const std::string& file, const std::string& text, std::vecto
         } else if (c.verb == "wait_until" || c.verb == "expect") {
             split_timeout(rest, c.expr, c.timeout, ok);
             ok = ok && !c.expr.empty();
+        } else if (c.verb == "select" || c.verb == "kindle") {
+            // select sky|<lens>: raise the astrolabe and choose the kindling light (R10).
+            // kindle sky|<lens> [timeout S]: walk to within kindle range of Lokum, raise, select,
+            // E at Lokum, wait until the kindling beat ended (MECHANIC 2.2). DATA_FORMATS 8.
+            ok = !words.empty() && st::is_valid_id(words[0]);
+            if (words.size() == 3) ok = ok && words[1] == "timeout" && st::parse_float(words[2], c.timeout);
+            else if (words.size() != 1) ok = false;
+        } else if (c.verb == "meet" || c.verb == "put_out") {
+            // meet <flame>: walk to lokum or a flame prop and press E with the lit hand flame (R2).
+            // put_out <flame>: walk there and hold E 0.6 s (the held taper / pole: pinch it).
+            ok = !words.empty() && st::is_valid_id(words[0]);
+            if (words.size() == 3) ok = ok && words[1] == "timeout" && st::parse_float(words[2], c.timeout);
+            else if (words.size() != 1) ok = false;
         } else if (c.verb == "dump") {
             ok = words.size() == 1 && st::is_valid_id(words[0]);
         } else if (c.verb == "end") {

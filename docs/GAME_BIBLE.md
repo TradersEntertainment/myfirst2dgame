@@ -168,8 +168,8 @@ still going on under a lantern no one could bring themselves to put out.
 - **Opening.** Black; Lale's voice: the first line. The night bus pulls away down the hill. She stands at
   the stop with one bag. Down the lane, on the step of the house she grew up in, Lokum asleep in his basket
   with a saucer of cut lettuce someone has left him, and on the cloth beside him the Book of Hours. She
-  opens it; his voice reads the first page (how to wind the clock). She tries the house door and does not
-  go in.
+  opens it; his voice reads the first page (how to wind the clock). If the player takes her to the house
+  door, she lays her palm on it and does not go in.
 - **P1 Wake Lokum** — the matchbox on the sill where he always kept it; she strikes a match and lights the
   tortoise's lantern, a plain 05:17 flame. *Meaning:* the first fire of the game is the present hour, and it
   changes nothing. She can do his small rituals; they do not bring anything back.

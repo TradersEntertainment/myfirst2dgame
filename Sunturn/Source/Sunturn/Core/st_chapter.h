@@ -54,8 +54,10 @@ enum class BindInput : std::uint8_t { Hour, Here, Expr };
 // "cycle" hours (default 24: keys may wrap past midnight); a clock's minute hand uses cycle 1
 // (keys over one hour), an hour hand cycle 12. For expressions cycle 0 (default) clamps.
 // R6.6: a here binding smooths its OUTPUT (default here_smooth_s = 0.6 s) and never sweeps
-// through the hours between; with interp "step" it jumps instead and, with blink > 0, the
-// owner is hidden for blink seconds at each jump (a clock hand's tick-blink).
+// through the hours between (the curve is evaluated at the new hour; only the output value
+// is eased). A clock hand jumps instead: "smooth": 0 with "blink": 0.15 - when the local hour
+// jumps by more than a minute in one step the owner is hidden for blink seconds and reappears
+// at the new value. (The curve's interp keeps its usual meaning, see DATA_FORMATS appendix B.)
 struct Binding {
     std::int32_t param = 0;   // index into the owner kind's parameter enum (PropParam, ...)
     ExprId by = no_expr;      // Expr input; no_expr for Hour / Here
@@ -64,7 +66,7 @@ struct Binding {
     BindMode mode = BindMode::Set;
     float smooth = 0.0f;      // critically damped OUTPUT smoothing time (s), 0 = none
     float cycle = 0.0f;       // period of the input (Hour/Here: 24 unless given; Expr: 0 = clamp)
-    float blink = 0.0f;       // seconds hidden at each step jump (interp step only)
+    float blink = 0.0f;       // seconds hidden when the input jumps (here bindings, smooth 0)
 };
 
 // ------------------------------------------------------------------ hour-light (CORE_DELTA 1)
@@ -104,6 +106,8 @@ struct FlameSpec {
     SnuffMode snuff = SnuffMode::Hold;   // "snuff": "hold" | "never" (never needs a lighter: V3)
     bool glass = true;                   // "glass": the shell tints the asset's glass slot by band
     float cd = -1.0f;                    // "cd": pool light candela (< 0: hour_light.light default by kind)
+    float radius = 0.8f;                 // "radius": meet / put-out focus: |x(Lale) - x(flame point)|
+                                         // (a lamp over a door is reached up to; UNDER REDESIGN with ACTION.md)
     ListId on_lit = no_list;             // "do_lit"
     ListId on_refused = no_list;         // "do_refused"
     ListId on_snuffed = no_list;         // "do_snuffed"

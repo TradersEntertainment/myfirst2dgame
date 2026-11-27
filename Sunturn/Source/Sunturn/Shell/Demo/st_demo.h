@@ -512,6 +512,7 @@ private:
     void resolve_things(float dt, bool snap_now);
     void step_pools(float dt, bool snap_now);
     void step_guide();
+    std::int32_t count_hours() const;
     void step_camera(float dt, bool snap_now);
     void build_frame();
     void build_motes();

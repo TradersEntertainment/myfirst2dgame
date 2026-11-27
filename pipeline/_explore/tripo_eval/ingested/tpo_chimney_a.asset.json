@@ -10,26 +10,26 @@
   "default_layer": "close",
   "sway": "none",
   "file": "tpo_chimney_a.glb",
-  "fileBytes": 678280,
-  "glb_sha1": "17452f1496b98411b2f9c71d58a6def5fa2db979",
+  "fileBytes": 540964,
+  "glb_sha1": "a7e0c016ceb98a83ac9c615e120e3855031dcef5",
   "bounds": {
     "min": [
-      -3.4086,
+      -3.4119,
       0,
-      -3.2616
+      -3.2548
     ],
     "max": [
-      3.4162,
-      9.0011,
-      3.4243
+      3.4157,
+      8.9981,
+      3.4352
     ],
     "space": "S",
     "units": "m"
   },
   "size": [
-    6.8247,
-    9.0011,
-    6.6859
+    6.8275,
+    8.9981,
+    6.69
   ],
   "origin": "ground",
   "front": [
@@ -37,8 +37,8 @@
     0,
     -1
   ],
-  "triangles": 19600,
-  "budget": 20000,
+  "triangles": 13720,
+  "budget": 14000,
   "materials": [
     "opaque"
   ],
@@ -50,13 +50,14 @@
         1024,
         1024
       ],
-      "bytes": 178990
+      "bytes": 180544
     }
   ],
   "sockets": {},
   "preview": "previews/_explore/tripo_eval/ingested_overview.jpg",
   "generator": "pipeline/_explore/tripo_eval/ingest_jobs.json",
-  "source_hash": "17452f1496b98411b2f9c71d58a6def5fa2db979",
+  "source_hash": "a7e0c016ceb98a83ac9c615e120e3855031dcef5",
   "kit_version": "tripo_eval-proto",
+  "size_reason": "9 m building in the close layer: 1024 px base colour needed (about 55 px per metre)",
   "notes": "Tripo test_chimney_house/text.glb ingested by pipeline/_explore/tripo_eval/ingest.py (research prototype)"
 }

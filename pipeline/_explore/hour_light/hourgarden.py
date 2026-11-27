@@ -223,10 +223,32 @@ def resolve(sky, sources, occluders=(), prev=None):
     return res
 
 
-def frame_state(name):
+# Proposed data fixes (FINDINGS.md): the laundry is tested at its near post instead of mid-line
+# (2.54 m from the 2.5 m lamp in T2; 2.93 m of Lokum's 3.0 m), and the T5 wall's z band starts
+# at 1.3 m so it shades the pot (crossing z 1.5) but not the laundry line (crossing z 1.07-1.19).
+FIX_LAUNDRY_ANCHOR = (1.55, 1.8, 2.0)
+FIX_WALL_Z = (1.3, 2.6)
+
+
+def frame_state(name, fixes=False):
     fr = FRAMES[name]
     srcs = fr['sources']()
-    res = resolve(fr['sky'], srcs, fr['occluders'])
+    occ = fr['occluders']
+    if fixes:
+        global OBJECT_TABLE
+        saved = OBJECT_TABLE
+        OBJECT_TABLE = [(k, FIX_LAUNDRY_ANCHOR if k == 'laundry' else a) for k, a in saved]
+        occ = [dict(o, z=FIX_WALL_Z) for o in occ]
+        try:
+            st = _frame_state(name, fr, srcs, occ)
+        finally:
+            OBJECT_TABLE = saved
+        return st
+    return _frame_state(name, fr, srcs, occ)
+
+
+def _frame_state(name, fr, srcs, occ):
+    res = resolve(fr['sky'], srcs, occ)
     states = {}
     for ob in objects():
         r = res[ob['id']]
@@ -236,7 +258,7 @@ def frame_state(name):
     for s in srcs:
         q = is_quiet(s['hour'], fr['sky'])
         pools.append(dict(s, quiet=q, band=band_of(s['hour'])))
-    return dict(name=name, sky=fr['sky'], sources=srcs, pools=pools, objects=states, occluders=fr['occluders'])
+    return dict(name=name, sky=fr['sky'], sources=srcs, pools=pools, objects=states, occluders=occ)
 
 
 def mote_count(reach, day, per_m=6.5, mn=8, mx=24, day_count=1.5):

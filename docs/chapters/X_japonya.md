@@ -1,86 +1,109 @@
 # Chapter X — Japonya, "Kar Tapınağı" (The Snow Temple)
 
-Director's brief. The chapter builder expands this to the level of `I_kapadokya.md` before building.
+Two-page brief, rewritten 2026-11-27. Puzzle logic: `CHAPTERS_V2.md` (binding, unchanged). Story:
+`GAME_BIBLE.md` §5 X. The chapter builder expands this to the level of `I_kapadokya.md` before building.
 
-- **Chapter id:** `x_japonya` · **asset set:** `jpn` · **numeral:** X · **lens:** Evening (vermilion-gold)
-- **Time arc:** 20:00 → 23:30 · **start hour:** 20:10 · **the hour:** 22:00
-- **Length:** ~250 m with a long stair · **Feeling:** snow-quiet. Every sound is close and soft;
-  every light has a halo. The first chapter where *duration* matters: an incense clock
-  measures one hour, and the player must make that hour end at the right moment.
-- **Cold variants:** Lale wears the wool cap, scarf and mittens; Lokum wears a little mustard
-  knitted shell-cosy with a hole for his lantern.
+**The shiver:** *the bell with the moon.* Lale has held the ember still in Lokum's light and then called him
+away; the ember runs; the last weight drops; the bell sounds by itself just as the moon comes into the round
+window, behind the clear glass set in its paper, for the first time in sixty winters. The ring rolls down
+the valley, snow slides off the pavilion roof — and the one sound after: the old nun, standing in the snow
+with her broom, laughs once, short and surprised.
 
-## Colour script
-dominant indigo snow-shadow `#3A4A7A` · secondary snow light `#DCE6F2` (never pure white) ·
-shadow blue-black `#151B33` · accent vermilion `#D9412B` + persimmon / yuzu `#F2A93B` ·
-light paper-lantern gold `#FFD08A`.
+- **Id** `x_japonya` · **set** `jpn` · **lens** Evening (vermilion `#FF5E3A`) · **arc** 20:00 → 23:30 · **start**
+  20:10 · **hour** 22:00 · **Lokum** lit at 20:10 · **~250 m with a long stair** · **motif:** lacquer, paper
+  and snow
+- **What it tells:** a young foreigner snowed in for a winter built five weights into the nun's incense clock
+  so the bell would ring by itself; it rings at ten, the moon comes at five past, and Shōkei has let it ring
+  five minutes early every night for sixty years. Lale learns she can stop time and wants to; she has to let
+  it go to finish his work; the nun never needed it finished. *Patience, and refusing to let time pass.*
 
-## Moon and hour
-- Night throughout. The moon rises behind the mountain on screen-left about 21:30 and clears
-  the cedar tops at 22:00. Cloud cover is heavy early, **breaks 21:45–22:30**, closes again.
-- Hour tracks: **snowfall** heavy at 20:00 → gentle by 22:00 → heavier after 23:00 ·
-  farmhouse **windows** go dark one by one from 21:00 · the **snow monkeys** soak in the pool
-  until 22:30 · stream **steam** thickens as the night cools · the **incense ember**: once lit at
-  hour *L*, progress = (hour − L) / 1 h, it crawls only as time moves forward.
+## Three frames
+- **Opening:** the village edge at 20:10 in falling snow: steep thatched farmhouses with lit paper windows,
+  persimmons drying under the eaves, small roadside stone figures in red bibs capped with snow; Lale in her
+  coat with the scarf now in her pocket, Lokum slow in the cold, his blue glass (lit at 20:10) the brightest thing.
+- **Closing:** the precinct after the bell: the pavilion and gate under the moon, the valley below with every
+  farmhouse window dark; Shōkei on the veranda laying tomorrow's incense in the tray; Lale on the second
+  cushion beside her.
+- **Poster:** the hall at 22:05 from the courtyard: the doors open (or shut), the long lacquer incense tray
+  with its smoke standing straight up in a tortoise's small light, the round window with the moon arriving
+  behind a disc of glass, the old nun in rubber boots with her broom stopped in the snow.
+
+## Colour and light
+Snow in blue-grey never white; black lacquer, raw cedar, paper glowing warm from inside; vermilion only on the
+bridge and the hour-light; stone lanterns' flames gold. The moon rises screen-left about 21:30, clears the
+cedars at 22:00; cloud heavy early, **breaks 21:45–22:30**. **Hour tracks:** snowfall heavy → gentle by 22:00 →
+heavier after 23:00 · farmhouse windows go dark one by one from 21:00 (the inn's paper lantern is electric) ·
+the monkeys soak till 22:30 · stream steam thickens · the hall doors open 05:00–21:00 (local) · the moon
+reaches the round window 22:05–22:20.
 
 ## Beats (left → right)
-1. **The village edge** — a snow path between steep thatched **farmhouses** (hero) with glowing
-   paper windows; strings of drying persimmons under the eaves; snowy terraces; wood piles; an
-   iced water-wheel hut; small roadside stone figures with red bibs and caps of snow; an inn with
-   a cloth door-curtain, a paper lantern and a round-bellied **tanuki statue**; a cat curled by
-   the bath-house chimney.
-2. **The stream** — a **vermilion arched bridge** (hero) over a steaming stream, stone lanterns
-   at both ends, icicles; beyond it a **bamboo** grove bowed across the path under its snow.
-3. **The hot spring** — dark rocks, a steaming pool, three or four **snow monkeys** soaking (one
-   with a towel on its head, a baby on its mother); on a rock beside the biggest one, the temple's
-   lacquered **incense box**; beside the pool a **yuzu tree** bright with fruit under snow.
-4. **The temple steps** *(stairs, +9 m)* — broad stone steps between giant cedars; five **stone
-   lanterns**, each with a cap of snow and a drift at its foot hiding a carved mark.
-5. **The precinct** — a two-storey wooden **gate** heavy with snow; a courtyard; the **bell
-   pavilion** (hero) with the great bronze bell and a log striker hung on ropes; the open hall
-   with the **incense clock** (a long lacquer tray with a winding incense track, three seal
-   sockets, five little bronze weights on threads above a brass bowl) and a **round window**
-   whose paper is painted with the moon's path and its place at the hour; a young round **monk**
-   sweeping snow.
+1. **Village edge:** thatched farmhouses, wood piles, an iced water-wheel hut, stone figures in red bibs, an inn
+   with a cloth door-curtain and a tanuki statue (honest local dressing), a cat by the bath-house chimney.
+2. **The stream:** a vermilion arched bridge over a steaming stream; stone lanterns at both ends; a bamboo grove
+   bowed under snow.
+3. **The hot spring:** dark rocks, a steaming pool, snow monkeys soaking (a mother with a baby on her back),
+   the lacquered **incense box** on a rock by the biggest; a yuzu tree heavy with fruit under snow.
+4. **The temple steps (+9 m):** cedars; **five stone lanterns** (x 152–184, reach 1.5 m), a drift at each foot
+   hiding a carved mark (three seal signs with one, two, three dots; two waves). A **grey snow cat** asleep on
+   the warm rock by lantern 4.
+5. **The precinct:** the gate; the bell pavilion with the great bell and a log striker; **the hall (a room)**:
+   the incense tray with three seal sockets and **five bronze weights** on threads above a bowl, the last tied
+   to the striker's release; **the round window**, its paper painted with the moon's path, and at the path's
+   mark **a clear glass disc set in the paper**; **sliding doors** (anchor on the veranda, 2.0 m from the
+   threshold paw mark); a **cushion paw mark** by the tray, reached through a **cat-gap**; following Lokum stops
+   at the foot of the veranda steps. Secret: on the veranda post by the bell rope, a notch at a tall man's
+   shoulder height, with a small sun-over-key cut beside it.
 
-## Puzzles
-1. **The bamboo and the monkeys' trade** — Shake the bowed bamboo: it springs up with a soft
-   avalanche (a dollop lands on Lale's cap). At the pool: the monkey will not give the box up
-   (bubble: fruit). Shake the yuzu tree twice → fruit drops and bobs in the water → delight;
-   the big monkey slides the **incense box** over (item; holds the pine, plum and sandalwood seals).
-   *(Journal note: a yuzu bath on the winter solstice — "kış gündönümü".)*
-2. **The stone lanterns** *(light reveals)* — Light each lantern with a taper from Lokum's
-   candle. Its warmth melts the drift at its foot and shows a carved mark: three of the five
-   show a seal sign with one, two or three dots (not in walking order), two show only a wave.
-   The dots give the order of the seals.
-3. **Incense and bell** *(measuring an hour)* — Set the three seals in the tray's sockets
-   (each socket cycles pine / plum / sandalwood) and light the track. Turning time forward makes
-   the ember crawl; at each quarter a bronze weight drops into the bowl with a chime. A wrong
-   order makes the ember sigh out at the junction (the monk hands over fresh seals; nothing is
-   ever lost). When the ember reaches the end, the log by the bell is released: hold to draw it
-   back, let go to strike.
-   The catch: the bell must sound **when the moon stands in the round window (22:00)** — so the
-   incense has to be lit at 21:00. A player who lit it at the wrong time simply hears a
-   beautiful bell under cloud, the monk points at the round window, and they try again.
+## Puzzles and staging
+**Opening:** title card; his page read over the village (`NOTEBOOK.md`).
 
-## Set piece
-The strike at the hour: the great bell's ring rolls down the valley, snow slides off the
-pavilion roof, the cloud opens and the moon floods the snow, and far below every farmhouse
-window lights again in answer → lens **Evening**. The monk ties a small cloth **amulet** to
-Lale's pack (souvenir 4). Postcard: the pavilion and gate under the moon, the lit valley beyond.
+**X1 · The monkeys' trade (a lock).** Shake the bowed bamboo: it springs up with a soft avalanche. The big
+monkey will not give up the box: he puts a hand on it and looks away. Shake the yuzu tree twice: fruit bobs
+in the pool; the monkeys go for it; the big one, distracted, lets the box slide; Lale takes it (pine, plum and
+sandalwood seals).
 
-## Life
-Monkeys, the tanuki statue, the cat, fox tracks crossing the path, snow dropping from branches,
-breath clouds, lantern halos in the falling snow.
+**Arrival at the hall:** Shōkei, sweeping the veranda, sees the astrolabe and sets out a **second cushion**
+beside her own; then goes on sweeping. At 21:00 (local) she slides the doors shut, one panel then the other,
+and bows once to the empty hall.
 
-## Sound
-Theme `mus_jpn_theme` (sparse, lots of silence). Ambience: snow-muffled wind, steaming stream,
-bamboo creak. Positional: stream, pool, lantern flames. Foley: snow footsteps, bamboo whump,
-fruit splash, monkey chatter, taper, incense catching, weight chimes (synthesised pentatonic),
-log swing, the great bell (synthesised), roof-snow slide.
+**X2 · The stone lanterns (★, Noon).**
+| Try | What the player sees and hears | What it tells |
+|---|---|---|
+| Lantern lit with an evening flame | It glows gold; the drift stays. | Light alone isn't it. |
+| Book (J) | His sketch: a lantern and a drift, the little lantern painted **white-gold**. | Noon. |
+| **Noon → Lokum → taper → lantern** | The drift slumps and drips (day band: `scale_y`), the snow dark with wet, the carved mark shows — while the lantern burns. | A borrowed noon in a snowfield. |
+| Snow cat (optional toy) | A Noon light wakes her; she stretches out to sunbathe on the rock in the snow; Lale standing between keeps her asleep. Never progress. | |
+*Second answer:* a Noon taper held at a drift's top, if V7 finds it.
 
-## Hero assets
-thatched farmhouse (two variants), vermilion bridge, stone lantern (dynamic emissive + snow cap),
-bowed bamboo (dynamic), hot-spring rocks and pool, yuzu tree, temple gate, bell pavilion + bell +
-log (dynamic), incense clock (dynamic ember, weights), round window, cedars, snow terrain and
-snow-capped everything.
+**X3 · Incense and bell (★, the kept light holds the ember).**
+| Try | What the player sees and hears | What it tells |
+|---|---|---|
+| Lay the seals | Each socket cycles pine / plum / sandalwood; the dots give the order. | |
+| Light the incense | Only while the doors stand open where they are: Shōkei watches, then nods at the tray; the taper is spent (back to its bundle). After 21:00 with the doors shut: Lale's hand stops at the closed door; Shōkei inside is a shadow on the paper. | She allows it while the hall is open. |
+| Turn the sky forward | The ember crawls along the groove; at each quarter a weight drops into the bowl with a chime; the scent changes (smoke colour shifts subtly). | It counts the sky. |
+| **Wrong: the sky alone** | Lit by 21:00, the ember ends by 22:00; the last weight pulls the striker; **the bell rings by itself under cloud — beautifully** — and the round window is empty. Shōkei, unhurried, **points with her chin at the window**, then lays fresh incense (`reset ember 0`; never a latch). | Five minutes short. His page said so. |
+| **Answer A (hold the ember)** | Light before 21:00, turn on, send Lokum to the cushion: in his light the ember **holds still**, the smoke stands straight up, the weights hang. Turn the sky on by what is missing; **call him away**; the ember runs again. | Stop time; then let it go. |
+| **Answer B (hold the doors)** | A blue-band Lokum (kindled from the sky at ~20:30) settled on the threshold paw mark keeps the doors open and Shōkei sweeping; turn to ~21:10, go in, light the incense; the tray is in another room, so the ember counts with the sky to ~22:10. | Keep the hour open. |
+| **Right** | **The shiver** (above). The moon behind the clear glass fills it vermilion-gold; Shōkei, after her laugh, takes the glass out of the paper and gives it to Lale → lens **Evening**. | |
+
+**Set piece:** the ring rolls down the valley; snow slides from the roofs; the cloud opens; below, the last
+farmhouse windows go dark (Evening: bedtime). **Lale's line:** *"Beş dakikayı ben düzelttim. Rahibenin buna hiç
+ihtiyacı olmamış."*
+
+**Object insert:** the ember held still in Lokum's light, smoke vertical, the next weight hanging — one breath.
+
+## Murmurs (Japanese, native actor)
+Shōkei's evening sutra under her breath while she sweeps; a word to the snow cat; at the wrong bell, nothing.
+
+## Unsure without icons
+1. **"The bell must ring with the moon."** Carried by the round window (the painted moon path and the glass
+   disc at its mark), the chin-point after the wrong bell, and the page. Players who missed the page may not
+   see why a beautiful bell is wrong; the chin-point is the whole of it. Test.
+2. **Answer B's logic** (a kept dusk keeps the doors open) is subtle; it is a second answer and may stay
+   undiscovered.
+
+## Asset delta (set `jpn`)
+Shōkei (sweep, slide doors, bow, set cushion, chin-point, lay incense, laugh, take out glass); second cushion;
+five drifts in two poses; sliding doors; cushion paw mark and cat-gap; round window with glass disc (two
+states: dark / moonlit); snow cat on the rock; electric paper lantern at the inn. Removed: the young round
+monk, the cloth-amulet souvenir, Lokum's knitted shell-cosy, all bubbles, towels on monkeys' heads.

@@ -26,6 +26,11 @@
     "journal_sketches": "Dedemin çizimleri",
     "journal_postcards": "Kartpostallar",
     "journal_lenses": "Mercekler",
-    "journal_yet_to_come": "Henüz gelmedi"
+    "journal_yet_to_come": "Henüz gelmedi",
+    "ch_sandbox_hour_title": "Saat Bahçesi",
+    "ch_sandbox_hour_place": "Saat Bahçesi — dört ev, bir ışık",
+    "nb_sbx_open_1": "Deneme bahçesi. Burada her şey bir kez denenir.",
+    "nb_sbx_open_2": "Ateş, yakıldığı saati unutmaz.",
+    "nb_sbx_close_1": "Fener söndü; sabah kendiliğinden geldi."
   }
 }

@@ -176,14 +176,17 @@ void Game::reset_world() {
     next_serial_ = 1;
     accumulator_ = 0.0f;
     pending_notches_ = 0.0f;
-    lale_x_ = cfg_.lale_start_x;
-    lale_v_ = 0.0f;
-    lale_facing_ = 1.0f;
+    body_.x = cfg_.lale_start_x;
+    body_.vx = 0.0f;
+    body_.facing = 1.0f;
+    body_.y = 0.0f;
+    body_.vy = 0.0f;
+    body_.on_ground = true;
     astrolabe_ = false;
     beat_t_ = -1.0f;
     beat_struck_ = false;
     taper_ = TaperState::InTin;
-    lokum_x_ = lale_x_ - cfg_.follow_gap;
+    lokum_x_ = body_.x - cfg_.follow_gap;
     lokum_facing_ = 1.0f;
     lokum_mode_ = LokumMode::Follow;
     reach_from_ = cfg_.walk_reach;
@@ -200,13 +203,14 @@ void Game::reset_world() {
     guide_complete_ = false;
     distinct_hours_ = 1;
     cam_follow_ = true;
-    cam_x_ = lale_x_;
+    cam_x_ = body_.x;
     cam_v_ = 0.0f;
     look_ahead_ = 0.0f;
-    cam_fixed_x_ = lale_x_;
+    cam_fixed_x_ = body_.x;
     cam_fixed_dist_ = cfg_.cam_distance;
     has_moved_ = false;
     event_count_ = 0;
+    feedback_count_ = 0;
 }
 
 bool Game::is_state_name(std::string_view name) {
@@ -289,6 +293,7 @@ bool Game::set_state(std::string_view name) {
     }
     snap();
     event_count_ = 0;   // the authored kindles are not "events" of play
+    feedback_count_ = 0;
     guide_ = {};
     build_frame();
     return true;
@@ -319,6 +324,7 @@ void Game::snap() {
     resolve_things(0.0f, true);
     step_pools(0.0f, true);
     step_camera(0.0f, true);
+    distinct_hours_ = count_hours();
 }
 
 // ------------------------------------------------------------------------------------------------
@@ -355,6 +361,11 @@ void Game::kindle(std::int32_t flame, float hour, std::int32_t from) {
     }
     start_bloom(flame, from >= 0 ? cfg_.taker_delay_s : 0.0f);
     push_event(EventKind::Kindled, flame, from, -1, was_lit ? 1 : 0, f.hour);
+    if (flame == static_cast<std::int32_t>(FlameId::Lokum)) {
+        push_feedback(FeedbackKind::LokumKindled, 0.6f, 0.35f, f.point);
+    } else if (is_lamp(flame)) {
+        push_feedback(FeedbackKind::LampLit, was_lit ? 0.4f : 0.7f, 0.3f, f.point);
+    }
 }
 
 void Game::put_out(std::int32_t flame) {
@@ -364,6 +375,7 @@ void Game::put_out(std::int32_t flame) {
     }
     f.lit = false;
     push_event(EventKind::PutOut, flame, -1, -1, 0, f.hour);
+    push_feedback(FeedbackKind::FlameOut, 0.3f, 0.2f, f.point);
 }
 
 void Game::meet(std::int32_t a, std::int32_t b) {
@@ -404,20 +416,20 @@ std::int32_t Game::focus_target() const {
     // 0 = Lokum, 1 = the tin, 2 + l = lamp l. The nearest along the path wins; ties keep this order.
     std::int32_t best = -1;
     float best_dx = st::float_big;
-    const float dlx = lokum_x_ - lale_x_;
+    const float dlx = lokum_x_ - body_.x;
     const float dlz = cfg_.lokum_z;
     if (std::sqrt(dlx * dlx + dlz * dlz) <= cfg_.kindle_range) {
         best = 0;
         best_dx = st::abs_of(dlx);
     }
     const float tin_x = cfg_.cottage_x[idx(cfg_.tin_cottage)] + cfg_.tin_offset.x;
-    const float dtin = st::abs_of(tin_x - lale_x_);
+    const float dtin = st::abs_of(tin_x - body_.x);
     if (dtin <= cfg_.interact_dx && dtin < best_dx) {
         best = 1;
         best_dx = dtin;
     }
     for (std::int32_t l = 0; l < lamp_count; ++l) {
-        const float d = st::abs_of(flames_[idx(lamp_flame(l))].point.x - lale_x_);
+        const float d = st::abs_of(flames_[idx(lamp_flame(l))].point.x - body_.x);
         if (d <= cfg_.interact_dx && d < best_dx) {
             best = 2 + l;
             best_dx = d;
@@ -440,7 +452,7 @@ void Game::compute_prompts() {
     if (astrolabe_) {
         // Raised: E at Lokum kindles with the chosen light (the rig has only Gok, the sky); no
         // meeting, no sending (R10).
-        const float dlx = lokum_x_ - lale_x_;
+        const float dlx = lokum_x_ - body_.x;
         if (std::sqrt(dlx * dlx + cfg_.lokum_z * cfg_.lokum_z) <= cfg_.kindle_range) {
             prompt_tap_ = Prompt::KindleLokum;
         }
@@ -537,6 +549,7 @@ void Game::do_hold() {
 // ------------------------------------------------------------------------------------------------
 void Game::update(float dt, const Input& in) {
     event_count_ = 0;
+    feedback_count_ = 0;
     const float d = st::clamp_of(dt, 0.0f, 0.25f);
     pending_notches_ += in.turn_notches;
     accumulator_ += d;
@@ -589,6 +602,7 @@ void Game::step_once(const Input& in) {
             reach_out_back_ = true;
             reach_t_ = 0.0f;
             push_event(EventKind::LokumStays, 0, -1, -1, 0, 0.0f);
+            push_feedback(FeedbackKind::LokumSettled, 0.5f, 0.25f, Vec3{lokum_x_, 0.0f, cfg_.lokum_z});
         } else if (prompt_q_ == Prompt::LokumCome) {
             lokum_mode_ = LokumMode::Follow;
             reach_from_ = lokum_reach_target();
@@ -634,17 +648,27 @@ void Game::step_once(const Input& in) {
 void Game::step_lale(const Input& in, float dt) {
     const bool locked = beat_t_ >= 0.0f || astrolabe_;
     const float move = locked ? 0.0f : st::clamp_of(in.move_x, -1.0f, 1.0f);
-    const float top = in.hurry ? cfg_.lale_hurry : cfg_.lale_walk;
-    lale_v_ = st::move_toward(lale_v_, move * top, cfg_.lale_accel * dt);
-    lale_x_ += lale_v_ * dt;
-    if (lale_x_ < cfg_.path_x0 || lale_x_ > cfg_.path_x1) {
-        lale_x_ = st::clamp_of(lale_x_, cfg_.path_x0, cfg_.path_x1);
-        lale_v_ = 0.0f;
-    }
-    if (st::abs_of(move) > 0.1f) {
-        lale_facing_ = move > 0.0f ? 1.0f : -1.0f;
+    BodyParams p;
+    p.walk = cfg_.lale_walk;
+    p.hurry = cfg_.lale_hurry;
+    p.accel = cfg_.lale_accel;
+    p.x0 = cfg_.path_x0;
+    p.x1 = cfg_.path_x1;
+    if (step_body(body_, p, move, in.hurry, dt)) {
         has_moved_ = true;
     }
+}
+
+void Game::push_feedback(FeedbackKind kind, float strength, float duration_s, Vec3 pos) {
+    if (feedback_count_ >= max_feedback) {
+        return;
+    }
+    Feedback& f = feedback_[idx(feedback_count_)];
+    f.kind = kind;
+    f.strength = st::clamp01(strength);
+    f.duration_s = duration_s;
+    f.pos = pos;
+    ++feedback_count_;
 }
 
 float Game::lokum_reach_target() const {
@@ -656,7 +680,7 @@ float Game::lokum_reach_target() const {
 void Game::step_lokum(float dt) {
     // MECHANIC 5: slow (about 0.6 m/s); he follows Lale or stays where he was told to.
     if (lokum_mode_ == LokumMode::Follow && beat_t_ < 0.0f) {
-        const float target = lale_x_ - lale_facing_ * cfg_.follow_gap;
+        const float target = body_.x - body_.facing * cfg_.follow_gap;
         const float d = target - lokum_x_;
         if (lokum_moving_) {
             if (st::abs_of(d) <= 0.05f) {
@@ -686,7 +710,7 @@ void Game::step_flames(float dt) {
     lf.point = Vec3{lokum_x_, staying ? cfg_.settled_y : cfg_.walk_y, cfg_.lokum_z};
     lf.reach = lf.lit ? lokum_reach_target() : 0.0f;   // R3.2: gameplay uses the animated value
     Flame& tf = flames_[idx(taper)];
-    tf.point = Vec3{lale_x_ + cfg_.hand_forward * lale_facing_, cfg_.hand_up, 0.0f};
+    tf.point = Vec3{body_.x + cfg_.hand_forward * body_.facing, cfg_.hand_up, 0.0f};
     tf.reach = (tf.exists && tf.lit) ? cfg_.taper_reach : 0.0f;
     for (std::int32_t l = 0; l < lamp_count; ++l) {
         Flame& f = flames_[idx(lamp_flame(l))];
@@ -787,6 +811,23 @@ void Game::step_pools(float dt, bool snap_now) {
     }
 }
 
+std::int32_t Game::count_hours() const {
+    // Hours alive on the street: the things' local hours, those within quiet_h counting as one.
+    std::array<float, thing_count> seen = {};
+    std::int32_t count = 0;
+    for (const Thing& t : things_) {
+        bool same = false;
+        for (std::int32_t j = 0; j < count; ++j) {
+            same = same || st::abs_of(st::hour_delta(seen[idx(j)], t.local_hour)) <= cfg_.quiet_h;
+        }
+        if (!same) {
+            seen[idx(count)] = t.local_hour;
+            ++count;
+        }
+    }
+    return count;
+}
+
 void Game::step_guide() {
     const Flame& lokum = flames_[idx(static_cast<std::int32_t>(FlameId::Lokum))];
     // 1: kindle Lokum.
@@ -801,18 +842,7 @@ void Game::step_guide() {
     }
     // 3: set in meet().
     // 4: three different hours alive on the street at once (hours within quiet_h count as one).
-    std::array<float, thing_count> seen = {};
-    std::int32_t count = 0;
-    for (const Thing& t : things_) {
-        bool same = false;
-        for (std::int32_t j = 0; j < count; ++j) {
-            same = same || st::abs_of(st::hour_delta(seen[idx(j)], t.local_hour)) <= cfg_.quiet_h;
-        }
-        if (!same) {
-            seen[idx(count)] = t.local_hour;
-            ++count;
-        }
-    }
+    const std::int32_t count = count_hours();
     distinct_hours_ = count;
     if (!guide_[3] && count >= 3) {
         guide_[3] = true;
@@ -835,8 +865,8 @@ void Game::step_camera(float dt, bool snap_now) {
         cam_v_ = 0.0f;
         return;
     }
-    look_ahead_ = st::move_toward(look_ahead_, has_moved_ ? lale_facing_ * cfg_.cam_look_ahead : 0.0f, 1.5f * dt);
-    const float target = lale_x_ + look_ahead_;
+    look_ahead_ = st::move_toward(look_ahead_, has_moved_ ? body_.facing * cfg_.cam_look_ahead : 0.0f, 1.5f * dt);
+    const float target = body_.x + look_ahead_;
     if (snap_now) {
         cam_x_ = target;
         cam_v_ = 0.0f;
@@ -861,8 +891,8 @@ void Game::build_frame() {
     o.sun_lux = sun_lux_at(cfg_, sky_hour_);
     o.day = st::smoothstep(cfg_.mote_day_lux0, cfg_.mote_day_lux1, o.sun_lux);
 
-    o.lale_pos = Vec3{lale_x_, 0.0f, 0.0f};
-    o.lale_facing = lale_facing_;
+    o.lale_pos = Vec3{body_.x, body_.y, 0.0f};
+    o.lale_facing = body_.facing;
     if (beat_t_ >= 0.0f) {
         const float down = st::clamp01(beat_t_ / 0.3f);
         const float up = st::clamp01((cfg_.kindle_beat_s - beat_t_) / 0.3f);
@@ -992,6 +1022,10 @@ void Game::build_frame() {
 
     o.events = events_;
     o.event_count = event_count_;
+    o.feedback = feedback_;
+    o.feedback_count = feedback_count_;
+    o.lale_on_ground = body_.on_ground;
+    o.lale_velocity = Vec3{body_.vx, body_.vy, 0.0f};
 }
 
 void Game::build_motes() {
@@ -1029,7 +1063,8 @@ void Game::build_motes() {
                 base.y = 0.05f + (0.05f - base.y) * 0.5f;   // never below the ground
             }
             const float p = frac(h4 + time_s_ * mote_rate(band) * (0.7f + 0.6f * h5));
-            const Vec3 pos = base + mote_drift(band, p, h5);
+            Vec3 pos = base + mote_drift(band, p, h5);
+            pos.y = st::max_of(pos.y, 0.02f);   // drift never takes a mote into the ground
             const float rn = st::distance(pos, f.mote_point) / reach;
             const float edge = 1.0f - st::smoothstep(0.55f, 1.0f, rn);
             const float life = std::sin(st::pi_f * p);

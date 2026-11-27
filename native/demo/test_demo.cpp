@@ -158,9 +158,12 @@ struct Bot {
         in.astrolabe = true;
         in.turn_axis = 1.0f;
         for (std::int32_t i = 0; i < 60 * 15; ++i) {
-            if (std::fabs(st::hour_delta(f().sky_hour, hour)) < 0.02f) {
+            const float left = stdemo::wrap_hour(hour - f().sky_hour);   // forward distance
+            if (left <= 0.004f || left > 23.9f) {
                 break;
             }
+            in.turn_axis = st::clamp_of(left / 0.25f, 0.15f, 1.0f);   // ease in toward the hour
+            in.move_x = in.turn_axis;
             tick(in);
         }
         tick(Input{});
@@ -240,7 +243,7 @@ void test_r1_5_taper_goes_out_when_returned(Suite& s) {
 // ================================================================================================
 void test_r2_2_younger_gives_both_directions(Suite& s) {
     Bot b;
-    b.walk_to(6.6f);                // Lokum follows to 5.5
+    b.walk_to(6.3f);                // Lokum follows to 5.2 (the tin at 7.4 is out of focus)
     b.idle(2.5f);
     b.kindle_lokum();               // Lokum 18:45 (serial 1)
     b.tap_q();                      // he stays (away from the lamps and the tin)
@@ -373,9 +376,19 @@ void test_r3_5_hysteresis(Suite& s) {
     s.expect(stdemo::in_pool(true, 3.1f, 2.8f, 0.3f), "R3.5: still inside at exactly reach + 0.3");
     s.expect(!stdemo::in_pool(true, 3.11f, 2.8f, 0.3f), "R3.5: leaves beyond reach + 0.3");
     s.expect(!stdemo::in_pool(true, 0.0f, 0.0f, 0.3f), "a pool with no reach holds nothing");
-    // In the game: a settled Lokum shrinking back to 1.2 m releases cottage 2 (the hour returns).
+    // In the game: a settled Lokum getting up (reach 3.0 -> 1.2 m) releases cottage 2: its things
+    // return to the sky's hour, the nearest first leaving last.
     Bot b("t1");
-    s.expect(b.owner_check(), "");
+    s.expect(b.th(thing(1, ThingKind::Window)).owner == lokum_i, "t1: cottage 2's window is in Lokum's pool");
+    b.tap_q();
+    b.idle(0.55f);
+    s.near(b.flame(lokum_i).reach, 1.2f, 1e-5f, "he is up: walking reach");
+    s.expect(b.th(thing(1, ThingKind::Window)).owner == -1, "after he gets up the window lives by the sky again");
+    // The frost anchor is about 1.4 m from his walking flame point: outside 1.2 m, but it was
+    // inside, and it leaves only beyond 1.2 + 0.3 m (R3.5).
+    s.expect(b.th(thing(1, ThingKind::Frost)).owner == lokum_i, "R3.5: the frost stays until he is 1.5 m away");
+    b.idle(1.5f);
+    s.expect(b.th(thing(1, ThingKind::Frost)).owner == -1, "R3.5: ... and leaves when he walks on");
 }
 
 // ================================================================================================
@@ -746,6 +759,92 @@ void test_guide_order(Suite& s) {
 }
 
 // ================================================================================================
+// Feedback events and Lale's body (the director's note for the action layer to come)
+// ================================================================================================
+std::int32_t count_feedback(const Frame& f, stdemo::FeedbackKind k) {
+    std::int32_t n = 0;
+    for (std::int32_t i = 0; i < f.feedback_count; ++i) {
+        n += f.feedback[ix(i)].kind == k ? 1 : 0;
+    }
+    return n;
+}
+
+void test_feedback_events(Suite& s) {
+    using stdemo::FeedbackKind;
+    Bot b;
+    std::int32_t kindled = 0;
+    std::int32_t settled = 0;
+    std::int32_t lamp = 0;
+    std::int32_t out_n = 0;
+    auto run = [&](const Input& in, std::int32_t n) {
+        for (std::int32_t i = 0; i < n; ++i) {
+            b.tick(in);
+            kindled += count_feedback(b.f(), FeedbackKind::LokumKindled);
+            settled += count_feedback(b.f(), FeedbackKind::LokumSettled);
+            lamp += count_feedback(b.f(), FeedbackKind::LampLit);
+            out_n += count_feedback(b.f(), FeedbackKind::FlameOut);
+            for (std::int32_t k = 0; k < b.f().feedback_count; ++k) {
+                const stdemo::Feedback& fb = b.f().feedback[ix(k)];
+                s.expect(fb.strength > 0.0f && fb.strength <= 1.0f && fb.duration_s > 0.0f, "feedback: strength 0..1, a duration");
+            }
+        }
+    };
+    Input e;
+    e.interact = true;
+    Input q;
+    q.companion = true;
+    run(e, 6);
+    run(Input{}, 100);
+    s.expect(kindled == 1, "feedback: Lokum kindled (once)");
+    run(q, 2);
+    run(Input{}, 2);
+    s.expect(settled == 1, "feedback: Lokum settling");
+    run(e, 40);   // hold E at Lokum: he goes out
+    run(Input{}, 2);
+    s.expect(out_n == 1, "feedback: a flame put out");
+    Bot c("t2");
+    c.walk_to(14.7f);
+    c.hold_e(0.7f);   // snuff lamp 3
+    Bot d;
+    d.kindle_lokum();
+    d.walk_to(7.4f);
+    d.tap_e();
+    d.walk_to(6.0f);
+    d.tap_e();
+    d.walk_to(8.7f);
+    Input tap;
+    tap.interact = true;
+    std::int32_t lit = 0;
+    for (std::int32_t i = 0; i < 6; ++i) {
+        d.tick(tap);
+        lit += count_feedback(d.f(), FeedbackKind::LampLit);
+    }
+    d.tick(Input{});
+    lit += count_feedback(d.f(), FeedbackKind::LampLit);
+    s.expect(lit == 1, "feedback: a lamp lit");
+    s.expect(lamp == 0, "no lamp feedback when no lamp was lit");
+}
+
+void test_lale_body(Suite& s) {
+    stdemo::LaleBody body;
+    stdemo::BodyParams p;
+    for (std::int32_t i = 0; i < 120; ++i) {
+        stdemo::step_body(body, p, 1.0f, false, stdemo::step_s);
+    }
+    s.near(body.vx, 2.4f, 1e-4f, "body: walks at 2.4 m/s");
+    s.expect(body.on_ground && body.y == 0.0f, "body: on the ground");
+    // y is a real variable: a body given an upward speed falls back and lands.
+    body.vy = 3.0f;
+    body.on_ground = false;
+    float peak = 0.0f;
+    for (std::int32_t i = 0; i < 240; ++i) {
+        stdemo::step_body(body, p, 0.0f, false, stdemo::step_s);
+        peak = st::max_of(peak, body.y);
+    }
+    s.expect(peak > 0.3f && body.on_ground && body.y == 0.0f, "body: gravity and landing work (for the action layer)");
+}
+
+// ================================================================================================
 // Authored states (CORE_DELTA 6.1 S0)
 // ================================================================================================
 std::array<std::int32_t, stdemo::kinds_per_cottage> cottage_states(const Frame& f, std::int32_t c) {
@@ -813,7 +912,7 @@ void test_states(Suite& s) {
         Bot b("t3");
         s.near(b.th(thing(1, ThingKind::Cat)).local_hour, 12.0f, 1e-6f, "t3: cottage 2 is midday");
         s.expect(b.th(thing(1, ThingKind::Cat)).state == 2, "t3: the cat is stretched out at night");
-        s.expect(b.th(thing(0, ThingKind::Cat)).state == 0, "t3: the neighbour's cat is curled up (20:30 rule: 20:00 is bowl? no)");
+        s.expect(b.th(thing(0, ThingKind::Cat)).state == 3, "t3: the neighbour's cat is at her bowl (20:00)");
     }
     {
         Bot b("t6");
@@ -898,7 +997,8 @@ void test_no_allocation_per_step(Suite& s) {
         in.companion = (i % 97) == 0;
         g.update(1.0f / 60.0f, in);
     }
-    s.expect(g_allocations == before, st::cat({"no allocation per step (", st::fmt_int(g_allocations - before), " seen)"}));
+    const std::int64_t seen = g_allocations - before;
+    s.expect(seen == 0, st::cat({"no allocation per step (", st::fmt_int(seen), " seen)"}));
 }
 
 // ================================================================================================
@@ -984,9 +1084,6 @@ struct Test {
 
 }  // namespace
 
-// (a member used by test_r3_5_hysteresis; defined here to keep the Bot small)
-namespace {
-}  // namespace
 
 int main(int argc, char** argv) {
     std::string data_dir;
@@ -1022,6 +1119,8 @@ int main(int argc, char** argv) {
         {"r10_tap_and_hold", test_r10_tap_and_hold},
         {"r10_lokum_q", test_r10_lokum_q},
         {"guide_order", test_guide_order},
+        {"feedback_events", test_feedback_events},
+        {"lale_body", test_lale_body},
         {"states", test_states},
         {"determinism", test_determinism},
         {"no_allocation_per_step", test_no_allocation_per_step},
