@@ -771,3 +771,122 @@ What the pictures show:
 
 Full report, the 19 pictures and their diagnostics: `demo1/REPORT.md`. Build 0 errors / 0 warnings (the new Demo and Core files included); 19 unattended runs exit 0; two shell fixes (HUD prompt overlap; one log line per player action) and three tuned values in `probe_demo.json` (lamps 6 cd, Lokum 8 cd, English help line); force feedback: `APlayerController::PlayDynamicForceFeedback` (`PlayerController.h:1315`), no asset, `Engine` only. Playing itself unverified (no key input in unattended runs).
 
+
+---
+
+# Round 7 - characters (can our people be skinned, posed and animated in the real engine?)
+
+Evidence in `auto6/`: `r7_pose_a..d.jpg` (four timed frames of the code-posed figure), `r7_pose_strip_x3.jpg`
+(the figure cut out of the four frames, 3x), `r7_compatible_skeleton_idle_and_walk_x3.jpg`,
+`r7_retargeted_walk_and_idle_x3.jpg`, `r7_rtg_idle_full.jpg`, `r7_skeltest_log_excerpt.txt`. Test mesh:
+`pipeline/_explore/tripo_test2/v2_woman/rigged_export.fbx` (Tripo rig, spec `unreal`, 80 joints).
+Experiment code: `Shell/SunturnSkelTest.h/.cpp`, active only with `-SunturnSkelTest=pose|anim` (one member and
+two calls in the director, all marked EXPERIMENT). Build: 0 errors / 0 warnings after one include fix (my own
+file needed `Animation/Skeleton.h` for `UAnimationAsset::GetSkeleton()`; the first build failed on that with C2027
+"use of undefined type 'USkeleton'" plus a follow-on C7595 printf-check error). The new Core files of the
+Linux side compiled clean in the same build.
+
+## B1. Import of a skinned mesh (Interchange, unattended)
+
+- **FBX works.** `AssetImportTask` with the project's default Interchange stack (headless `-run=pythonscript`)
+  created, in the destination folder: `rigged_export` **SkeletalMesh**, `rigged_export_Skeleton` **Skeleton**,
+  `rigged_export_PhysicsAsset` **PhysicsAsset**, one MaterialInstanceConstant (`tripo_mat_...`), four
+  textures (basecolor, normal, roughness, metallic). Bone names kept: `root, pelvis, spine_01 ... spine_05,
+  neck_01, neck_02, head, clavicle_l, upperarm_l ...`, **80 bones**.
+- Scale / orientation: the mesh arrives **100 cm tall, pivot at the feet, Z up, arm span along Y**, i.e. it faces
+  ±X. In the shell it needs yaw 90 to face the probe camera (verified) and scale 1.66 for 1.66 m.
+- One Interchange warning on every import: "BindPose matrix ... received two different matrices from FbxCluster and
+  FbxPose" (the editor runs in Turkish).
+- **The skinned GLB fails.** Tripo's `rigged.glb` (meshopt + quantised) imported nothing and hit an `ensure` in
+  `GLTFCore` (a non-unit-scaled axis in a matrix). Characters must come in as FBX (or as GLB without meshopt).
+- The setup's runner does not import skinned meshes yet; this was a separate headless script. Its experiment assets
+  live in the git-ignored `Content/Sunturn/Gen/Exp/`.
+
+## B2. Code-driven bones, no editor-made asset: **works**
+
+`-SunturnSkelTest=pose`: a `UPoseableMeshComponent` at the probe figure's place, `SetSkinnedAssetAndUpdate(mesh)`.
+Each frame **all 80 parent-relative bone transforms are written** into `BoneSpaceTransforms` (reference pose
+from `GetRefSkeleton().GetRefBonePose()`), then `upperarm_l / upperarm_r` swing ±35° about their local Z in
+opposition, `spine_03` bends ±12° about Y, `lowerarm_l` bends 45 ± 30° and `hand_l` turns 40°, followed by
+`MarkRefreshTransformDirty()`.
+- The four frames (shots at 6.0, 7.3, 8.1, 9.0 s) show different arm heights, the left forearm raised to the chest
+  in one, and a slight change of head position. **The skin follows**: the coat sleeves bend smoothly, the long coat
+  and the scarf stay attached; **no exploding or stray vertices**. (These are small test angles; the coat skirt has
+  no bones of its own, so walking legs will stretch it, as with any single-layer garment.)
+- **Cost: 7.2-8.4 µs per frame** for writing 80 bone transforms plus the five rotations (averages over about 260
+  frames, game thread, measured with `FPlatformTime::Seconds`; the first window was 12.5 µs). The skinning itself
+  happens on the GPU (not measured separately; frame rate unchanged at about 135 fps).
+- So the core can compute every joint itself (walk cycles, springs) and the engine only skins: no Animation
+  Blueprint, no animation asset, nothing made in the editor except the imported mesh.
+
+## B3. Engine animation on the same mesh: **not yet working**, but the path exists
+
+- **Content:** the engine install has the UE5 Manny / Quinn clips in
+  `Templates/TemplateResources/High/Characters/Content/Mannequins` (package path `/Game/Characters/Mannequins/...`:
+  `MM_Idle`, `MF_Unarmed_Walk_*`, jog, jump, ...). They were copied **locally only** into
+  `Sunturn/Content/Characters/` and excluded through `.git/info/exclude`. Nothing of it is committed. The old UE4
+  mannequin (`/Game/Mannequin`, `ThirdPersonWalk` ...) is also there but uses UE4 bone names.
+- **Direct use (names match):** Interchange ignored a skeleton set on the pipeline passed as task options (the mesh still got its own
+  skeleton). `SkeletalMesh.skeleton` is read-only from Python. Adding Manny's `SK_Mannequin` to the woman
+  skeleton's `compatible_skeletons` works (Python), and `PlayAnimation` then plays `MM_Idle`. But the mesh is
+  **wrecked**: stretched into a twisted ribbon, the head out of frame
+  (`r7_compatible_skeleton_idle_and_walk_x3.jpg`, left), and with the walk clip the figure is gone. The names match but the
+  bind poses and local bone axes do not, so name-based playback is not enough.
+- **IK retargeter driven from Python:** works end to end without the editor UI. `IKRigController.set_skeletal_mesh` +
+  `apply_auto_generated_retarget_definition()` produced the **same 29 chains on both rigs** (Spine, Neck, Head, legs,
+  feet, clavicles, arms, all fingers and metacarpals, retarget root `pelvis`). `IKRetargeterController.set_ik_rig`,
+  `add_default_ops`, `auto_map_chains(FUZZY)` and `auto_align_all_bones` were applied, then
+  `IKRetargetBatchOperation.duplicate_and_retarget(...)` produced `MF_Unarmed_Walk_Fwd_woman` and `MM_Idle_woman` on the
+  woman's own skeleton. (In 5.8 that function is deprecated in favour of `RunBatchRetarget(FIKRetargetBatchOperationInputs)`,
+  `IKRetargetBatchOperation.h:194, 205`; the Python call needs `AssetData`, not loaded assets.)
+- **But the retargeted clip collapses the body:** with `PlayAnimation(MM_Idle_woman)` the log shows head and pelvis
+  within 0.5 cm of each other at 86 cm height, and component bounds of about 2 cm (`r7_skeltest_log_excerpt.txt`).
+  The whole figure is a dot (`r7_rtg_idle_full.jpg`). That is a translation scale of roughly 1/100, almost certainly
+  the Tripo FBX's units / armature scale (the BindPose warning above points the same way). The code-posed path
+  avoids it because it reuses the mesh's own reference pose. **Not fixed tonight** (time-box). Next try: apply the
+  rig scale in Blender before import (or re-export the Tripo FBX with unit scale 1), then re-run the same Python
+  retarget.
+- `PlayAnimation` itself works without an Animation Blueprint: the single-node instance plays the asset (the log
+  confirms the clip and its skeleton), and bone positions change frame to frame.
+
+## Recommendation
+
+**Core-posed bones as the main path.** It is proven on the real engine, costs microseconds for 80 joints, needs no
+editor-made asset, and matches the design (the core already computes joints). Use engine clips only where a
+hand-animated cycle is worth it: locomotion polish, or a few action moves for the action layer. Feed them through
+the Python IK-retarget batch, once the rig scale problem is fixed, and **sample them in the core**. The core would
+read the clip's bone curves (an import step that bakes the retargeted clip to our own data), so the engine still only
+skins. That way one posing path serves everything, and no Animation Blueprint ever enters the shell.
+
+## API facts (UE 5.8.4) for the Linux gate
+
+- `class UPoseableMeshComponent : public USkinnedMeshComponent`, `Engine/Classes/Components/PoseableMeshComponent.h:17`;
+  `TArray<FTransform> BoneSpaceTransforms` (parent-relative, public in practice: declared after
+  `GENERATED_UCLASS_BODY()`, :28); `void SetBoneTransformByName(FName, const FTransform&, EBoneSpaces::Type)` :34
+  (also Location / Rotation / Scale variants :37-43); `void MarkRefreshTransformDirty()` :77;
+  `void RefreshBoneTransforms(FActorComponentTickFunction* = NULL)` :64.
+- `namespace EBoneSpaces { enum Type : int { WorldSpace, ComponentSpace /* LocalSpace commented out */ }; }`,
+  `Engine/Classes/Components/SkinnedMeshComponent.h:135-147`, so parent-space posing goes through
+  `BoneSpaceTransforms`, not through `SetBoneTransformByName`.
+- `virtual void USkinnedMeshComponent::SetSkinnedAssetAndUpdate(USkinnedAsset*, bool bReinitPose = true)`
+  `SkinnedMeshComponent.h:1208` (`SetSkeletalMesh` on this class is `UE_DEPRECATED(5.1)` :1184);
+  `USkinnedAsset* GetSkinnedAsset() const` :1223;
+  `FVector GetBoneLocation(FName, EBoneSpaces::Type Space = WorldSpace) const` :2014.
+- `virtual const FReferenceSkeleton& USkinnedAsset::GetRefSkeleton() const`, `Engine/Classes/Engine/SkinnedAsset.h:57`.
+- `struct FReferenceSkeleton`, `Engine/Public/ReferenceSkeleton.h:99`: `int32 GetNum() const` :245,
+  `const TArray<FTransform>& GetRefBonePose() const` :267, `int32 FindBoneIndex(const FName&) const` :315,
+  `FName GetBoneName(const int32) const` :346, `int32 GetParentIndex(const int32) const` :351.
+- `void USkeletalMeshComponent::PlayAnimation(UAnimationAsset* NewAnimToPlay, bool bLooping)`,
+  `Engine/Classes/Components/SkeletalMeshComponent.h:1258`; `SetAnimationMode` :1246, `SetAnimation` :1267,
+  `Play(bool)` :1276. `USkeleton* UAnimationAsset::GetSkeleton() const`, `Animation/AnimationAsset.h:1187`
+  (needs `Animation/Skeleton.h` to use the result).
+- Python (editor): `unreal.IKRigController.get_controller(rig)` with `set_skeletal_mesh`,
+  `apply_auto_generated_retarget_definition`, `apply_auto_fbik`, `get_retarget_chains`, `get_retarget_root`;
+  `unreal.IKRetargeterController` with `set_ik_rig(RetargetSourceOrTarget, rig)`, `add_default_ops`,
+  `auto_map_chains(AutoMapChainType, bool)`, `auto_align_all_bones`;
+  `unreal.IKRetargetBatchOperation.duplicate_and_retarget(assets_to_retarget: Array[AssetData], source_mesh,
+  target_mesh, ik_retarget_asset, search, replace, prefix, suffix, target_path, use_source_path,
+  include_referenced_assets, overwrite_existing_files)` (deprecated 5.8; `run_batch_retarget` replaces it);
+  `Skeleton.compatible_skeletons` (read / write); `SkeletalMesh.skeleton` is **read-only**.
+- Interchange: a skinned FBX → SkeletalMesh + `<name>_Skeleton` + `<name>_PhysicsAsset`; a skinned meshopt GLB →
+  nothing (`ensure` in GLTFCore).

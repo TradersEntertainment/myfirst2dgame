@@ -1,0 +1,10 @@
+skeltest pose: /Game/Sunturn/Gen/Exp/woman_fbx/rigged_export.rigged_export, 80 bones (root, pelvis, spine_01, spine_02, spine_03, spine_04, spine_05, neck_01, neck_02, head, clavicle_l, upperarm_l ...), scale 1.66, yaw 90
+skeltest pose: 80 bones set, 7.7 us per frame (avg of 208 frames), arm swing -27 deg
+skeltest pose: 80 bones set, 7.8 us per frame (avg of 253 frames), arm swing 35 deg
+skeltest pose: 80 bones set, 8.8 us per frame (avg of 259 frames), arm swing -18 deg
+skeltest pose: 80 bones set, 7.7 us per frame (avg of 210 frames), arm swing -11 deg
+skeltest anim: /Game/Sunturn/Gen/Exp/woman_fbx/rigged_export.rigged_export, 80 bones (root, pelvis, spine_01, spine_02, spine_03, spine_04, spine_05, neck_01, neck_02, head, clavicle_l, upperarm_l ...), scale 1.66, yaw 90
+skeltest anim: playing /Game/Sunturn/Gen/Exp/rtg4/MM_Idle_woman.MM_Idle_woman (skeleton /Game/Sunturn/Gen/Exp/woman_fbx/rigged_export_Skeleton.rigged_export_Skeleton)
+skeltest anim: head X=-298.746 Y=51.683 Z=86.568 pelvis X=-298.652 Y=51.678 Z=86.013 root X=-300.000 Y=50.000 Z=0.000 bounds origin X=-298.689 Y=51.706 Z=85.873 extent X=1.225 Y=1.000 Z=1.344 visible 1
+skeltest anim: head X=-299.154 Y=51.140 Z=86.493 pelvis X=-299.059 Y=51.149 Z=85.938 root X=-300.000 Y=50.000 Z=0.000 bounds origin X=-299.098 Y=51.169 Z=85.796 extent X=1.220 Y=1.011 Z=1.342 visible 1
+skeltest anim: head X=-298.919 Y=51.497 Z=86.602 pelvis X=-298.833 Y=51.498 Z=86.046 root X=-300.000 Y=50.000 Z=0.000 bounds origin X=-298.868 Y=51.522 Z=85.909 extent X=1.220 Y=1.010 Z=1.348 visible 1
