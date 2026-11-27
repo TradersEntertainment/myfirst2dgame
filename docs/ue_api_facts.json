@@ -3,7 +3,7 @@
  "notes": "side=cpp entries feed the stub headers; side=editor_python entries document the Python API (cpp field holds the Python call form). kind=macro/function members are free functions or macros.",
  "generated_by": "/tmp/sunturn-apifacts/tools/build.py",
  "confidence_legend": {
-  "VERIFIED": "name seen in Epic Python API reference (UE 5.8 docs)",
+  "VERIFIED": "name seen in Epic Python API reference (UE 5.8 docs), or declaration read in the real UE 5.8.4 engine headers / call compiled against UE 5.8.4 (the note then names the engine file and line)",
   "KNOWN": "not reflected; long-stable, signature known with high confidence",
   "UNSURE": "do not depend on it without the documented fallback"
  },
@@ -3039,8 +3039,8 @@
      "kind": "property",
      "type": "TObjectPtr<UPlayerInput>",
      "python": "",
-     "confidence": "KNOWN",
-     "note": "Not on the Python page (transient). Public in C++ to our knowledge, null until SetPlayer. The shell reaches it only behind a requires-check (SunturnPlayerController.cpp RemoveEngineDebugKeys): if it is not accessible, only DefaultInput.ini clears the debug keys. [added by shell fix pass 2026-11-27]"
+     "confidence": "VERIFIED",
+     "note": "Real declaration: UPROPERTY(Transient) TObjectPtr<UPlayerInput> PlayerInput; public (the public: section starts at line 266) - Runtime/Engine/Classes/GameFramework/PlayerController.h:370 (5.8.4); compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27 (SunturnPlayerController.cpp RemoveEngineDebugKeys takes the available branch). Null until SetPlayer. [real build 2026-11-27]"
     }
    ],
    "python_file": "PlayerController.h",
@@ -3586,7 +3586,7 @@
      "type": "TArray<FKeyBind>",
      "python": "debug_exec_bindings",
      "confidence": "VERIFIED",
-     "note": "Config property: 'Generic bindings of keys to Exec()-compatible strings for development purposes only'. Engine BaseInput.ini fills it for non-shipping builds incl. PIE (KNOWN: F1 viewmode wireframe, F2 unlit, F3 lit, F4 lit_detaillighting, F5 shadercomplexity, F9 shot showui) - these collide with the shell keys F1/F2/F5/F9. C++ access level is not shown by the reference: the shell edits it only behind a requires-check; DefaultInput.ini clears it (section 4)."
+     "note": "Real declaration: UPROPERTY(config, EditAnywhere, Category = \"Input\") TArray<struct FKeyBind> DebugExecBindings; public (the public: section starts at line 464) - Runtime/Engine/Classes/GameFramework/PlayerInput.h:467 (5.8.4); compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27. Config property: 'Generic bindings of keys to Exec()-compatible strings for development purposes only'. Engine BaseInput.ini fills it for non-shipping builds incl. PIE (KNOWN: F1 viewmode wireframe, F2 unlit, F3 lit, F4 lit_detaillighting, F5 shadercomplexity, F9 shot showui) - these collide with the shell keys F1/F2/F5/F9. The shell clears it at runtime (requires-check, available branch) and in DefaultInput.ini (section 4). [real build 2026-11-27]"
     }
    ]
   },
@@ -3892,13 +3892,13 @@
      "note": ""
     },
     {
-     "cpp": "FCanvasTextItem(const FVector2D& InPosition, const FText& InText, const FSlateFontInfo& InFontInfo, const FLinearColor& InColor, const UFont* InFont = nullptr)",
+     "cpp": "FCanvasTextItem(const FVector2D& InPosition, const FText& InText, const FSlateFontInfo& InFontInfo, const FLinearColor& InColor)",
      "name": "FCanvasTextItem",
      "kind": "method",
      "type": "",
      "python": "",
-     "confidence": "UNSURE",
-     "note": "Slate-font variant. Fallback: UFont* from the manifest (TTF imported as Font asset) or GEngine->GetLargeFont(). Behind the same requires-check as FSlateFontInfo(path, size) (SunturnHUD.cpp). [added by shell fix pass 2026-11-27]"
+     "confidence": "KNOWN",
+     "note": "Slate-font variant. The 4-argument call compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27: SunturnHUD.cpp HasSlateFileFonts took the true branch (the C4996 for the deprecated FSlateFontInfo constructor was emitted from inside that branch, line 72, which also holds FCanvasTextItem(Pos, FText, *FontInfo, Color)). Exact header line not quoted; the earlier record had a fifth parameter 'const UFont* InFont = nullptr' that is not confirmed, so only the 4-parameter form is recorded and declared (stricter). Fallback when a font file is missing: UFont* / GEngine->GetLargeFont(). [real build 2026-11-27]"
     },
     {
      "cpp": "FVector2D Scale",
@@ -4209,22 +4209,152 @@
    "side": "cpp"
   },
   {
+   "name": "FFontOutlineSettings",
+   "kind": "struct",
+   "module": "SlateCore",
+   "include": "Fonts/SlateFontInfo.h",
+   "base": "",
+   "python": "",
+   "note": "Only its default constructor is recorded: the real 5.8.4 header uses FFontOutlineSettings() as a default argument of the FSlateFontInfo constructors (Runtime/SlateCore/Public/Fonts/SlateFontInfo.h:227, 246); compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27. Members not recorded - do not use them. [real build 2026-11-27]",
+   "members": [],
+   "class_confidence": "VERIFIED",
+   "side": "cpp"
+  },
+  {
+   "name": "EFontHinting",
+   "kind": "enum",
+   "module": "SlateCore",
+   "include": "Fonts/CompositeFont.h",
+   "base": "",
+   "python": "",
+   "note": "C++ enum class (uint8). Only the enumerator the shell uses is recorded. EFontHinting::Default compiled with UE 5.8.4 (SunturnHUD.cpp MakeFileFontInfo, after including Fonts/CompositeFont.h and Fonts/SlateFontInfo.h); it is also the default argument of the deprecated FSlateFontInfo constructor (SlateFontInfo.h:246). The declaring header is CompositeFont.h to our knowledge (KNOWN). [real build 2026-11-27]",
+   "members": [
+    {
+     "cpp": "EFontHinting::Default",
+     "name": "Default",
+     "kind": "enumerator",
+     "type": "",
+     "python": "",
+     "confidence": "VERIFIED",
+     "note": "compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27 (SunturnHUD.cpp, commit 80e775f). [real build 2026-11-27]"
+    }
+   ],
+   "class_confidence": "VERIFIED",
+   "side": "cpp"
+  },
+  {
+   "name": "EFontLoadingPolicy",
+   "kind": "enum",
+   "module": "SlateCore",
+   "include": "Fonts/CompositeFont.h",
+   "base": "",
+   "python": "",
+   "note": "C++ enum class (uint8). Only the enumerator the shell uses is recorded. LazyLoad is what the engine's own legacy font path passes (SlateCore/Private/Fonts/LegacySlateFontInfoCache.cpp:88). [real build 2026-11-27]",
+   "members": [
+    {
+     "cpp": "EFontLoadingPolicy::LazyLoad",
+     "name": "LazyLoad",
+     "kind": "enumerator",
+     "type": "",
+     "python": "",
+     "confidence": "VERIFIED",
+     "note": "compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27 (SunturnHUD.cpp, commit 80e775f). [real build 2026-11-27]"
+    }
+   ],
+   "class_confidence": "VERIFIED",
+   "side": "cpp"
+  },
+  {
+   "name": "FCompositeFont",
+   "kind": "struct",
+   "module": "SlateCore",
+   "include": "Fonts/CompositeFont.h",
+   "base": "",
+   "python": "CompositeFont",
+   "note": "Type of UFont::CompositeFont (by value) and the pointee of the FSlateFontInfo composite-font constructor. Base of FStandaloneCompositeFont (Runtime/SlateCore/Public/Fonts/CompositeFont.h:494). Members not recorded - do not use them. [real build 2026-11-27]",
+   "members": [],
+   "class_confidence": "VERIFIED",
+   "side": "cpp"
+  },
+  {
+   "name": "FStandaloneCompositeFont",
+   "kind": "struct",
+   "module": "SlateCore",
+   "include": "Fonts/CompositeFont.h",
+   "base": "FCompositeFont",
+   "python": "",
+   "note": "struct FStandaloneCompositeFont : public FCompositeFont, public FGCObject - Runtime/SlateCore/Public/Fonts/CompositeFont.h:494 (5.8.4). A composite font that keeps its own font faces alive; make it with MakeShared and hand it to FSlateFontInfo as TSharedPtr<const FCompositeFont>. compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27. [real build 2026-11-27]",
+   "members": [
+    {
+     "cpp": "FStandaloneCompositeFont(const FName& InFontName, FString InFontFilename, const EFontHinting InHinting, const EFontLoadingPolicy InLoadingPolicy)",
+     "name": "FStandaloneCompositeFont",
+     "kind": "method",
+     "type": "",
+     "python": "",
+     "confidence": "VERIFIED",
+     "note": "Public - Runtime/SlateCore/Public/Fonts/CompositeFont.h:502 (5.8.4). Called as MakeShared<FStandaloneCompositeFont>(NAME_None, Path, EFontHinting::Default, EFontLoadingPolicy::LazyLoad) in SunturnHUD.cpp; compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27. [real build 2026-11-27]"
+    }
+   ],
+   "class_confidence": "VERIFIED",
+   "side": "cpp"
+  },
+  {
    "name": "FSlateFontInfo",
    "kind": "struct",
    "module": "SlateCore",
    "include": "Fonts/SlateFontInfo.h",
    "base": "",
    "python": "SlateFontInfo",
-   "note": "",
+   "note": "Real 5.8.4 header: Runtime/SlateCore/Public/Fonts/SlateFontInfo.h. Build a font from a TTF file with the composite-font constructor; every string/name constructor is deprecated since 5.6. [real build 2026-11-27]",
    "members": [
     {
-     "cpp": "FSlateFontInfo(const FString& InFontName, float InSize, EFontHinting InHinting = EFontHinting::Default)",
+     "cpp": "FSlateFontInfo(TSharedPtr<const FCompositeFont> InCompositeFont, const float InSize, const FName& InTypefaceFontName = NAME_None, const FFontOutlineSettings& InOutlineSettings = FFontOutlineSettings())",
+     "name": "FSlateFontInfo",
+     "kind": "method",
+     "type": "",
+     "python": "",
+     "confidence": "VERIFIED",
+     "note": "Composite-font constructor, public, SLATECORE_API - Runtime/SlateCore/Public/Fonts/SlateFontInfo.h:227 (5.8.4). Used by SunturnHUD.cpp MakeFileFontInfo (commit 80e775f); compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27 (second build: 0 warnings). [real build 2026-11-27]"
+    },
+    {
+     "cpp": "FSlateFontInfo(const FString& InFontName, float InSize, EFontHinting InHinting = EFontHinting::Default, const FFontOutlineSettings& InOutlineSettings = FFontOutlineSettings())",
+     "name": "FSlateFontInfo",
+     "kind": "method",
+     "type": "",
+     "python": "",
+     "confidence": "VERIFIED",
+     "note": "DEPRECATED since 5.6 - do not use. Public, SLATECORE_API, but UE_DEPRECATED(5.6, \"Use constructor with FCompositeFont instead.\") - Runtime/SlateCore/Public/Fonts/SlateFontInfo.h:245-246 (5.8.4). The first real build warned C4996 at SunturnHUD.cpp(72,34); compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27. Replacement: the composite-font constructor with MakeShared<FStandaloneCompositeFont>(NAME_None, Path, EFontHinting::Default, EFontLoadingPolicy::LazyLoad), which is what this constructor does inside the engine (SlateCore/Private/Fonts/LegacySlateFontInfoCache.cpp:88; relative paths are tried against ProjectContentDir, then EngineContentDir, lines 64-77). Stubs: [[deprecated]], any use fails the mock compile. [real build 2026-11-27]",
+     "deprecated": "5.6"
+    },
+    {
+     "cpp": "FSlateFontInfo(const FName& InFontName, float InSize, EFontHinting InHinting = EFontHinting::Default, const FFontOutlineSettings& InOutlineSettings = FFontOutlineSettings())",
      "name": "FSlateFontInfo",
      "kind": "method",
      "type": "",
      "python": "",
      "confidence": "UNSURE",
-     "note": "Legacy \"font file path\" constructor. Exists through 5.x to our knowledge but cannot be verified; size was int32 before 5.1 (an int literal works in both). Fallbacks: UFont asset from manifest, then GEngine->GetLargeFont(). The shell calls it only behind a C++20 requires-check (SunturnHUD.cpp HasSlateFileFonts): if it does not compile, the TTF fonts are skipped and the engine font is used; the build never fails on it. [added by shell fix pass 2026-11-27]"
+     "note": "DEPRECATED since 5.6 - do not use. FName font-name overload of the legacy constructor, Runtime/SlateCore/Public/Fonts/SlateFontInfo.h:256 (5.8.4); the PC report lists it as deprecated like the FString one ('Same for the FName, ANSICHAR*, WIDECHAR* overloads') but did not quote its exact parameter list, so the signature here is assumed and it stays UNSURE (not declared in the stubs: any use fails). Evidence: docs/handoff/pc_runs/2026-11-27/REPORT.md, section 5 item 1. [real build 2026-11-27]",
+     "deprecated": "5.6"
+    },
+    {
+     "cpp": "FSlateFontInfo(const ANSICHAR* InFontName, float InSize, EFontHinting InHinting = EFontHinting::Default, const FFontOutlineSettings& InOutlineSettings = FFontOutlineSettings())",
+     "name": "FSlateFontInfo",
+     "kind": "method",
+     "type": "",
+     "python": "",
+     "confidence": "UNSURE",
+     "note": "DEPRECATED since 5.6 - do not use. ANSICHAR* font-name overload of the legacy constructor, Runtime/SlateCore/Public/Fonts/SlateFontInfo.h:266 (5.8.4); the PC report lists it as deprecated like the FString one ('Same for the FName, ANSICHAR*, WIDECHAR* overloads') but did not quote its exact parameter list, so the signature here is assumed and it stays UNSURE (not declared in the stubs: any use fails). Evidence: docs/handoff/pc_runs/2026-11-27/REPORT.md, section 5 item 1. [real build 2026-11-27]",
+     "deprecated": "5.6"
+    },
+    {
+     "cpp": "FSlateFontInfo(const WIDECHAR* InFontName, float InSize, EFontHinting InHinting = EFontHinting::Default, const FFontOutlineSettings& InOutlineSettings = FFontOutlineSettings())",
+     "name": "FSlateFontInfo",
+     "kind": "method",
+     "type": "",
+     "python": "",
+     "confidence": "UNSURE",
+     "note": "DEPRECATED since 5.6 - do not use. WIDECHAR* font-name overload of the legacy constructor, Runtime/SlateCore/Public/Fonts/SlateFontInfo.h:276 (5.8.4); the PC report lists it as deprecated like the FString one ('Same for the FName, ANSICHAR*, WIDECHAR* overloads') but did not quote its exact parameter list, so the signature here is assumed and it stays UNSURE (not declared in the stubs: any use fails). Evidence: docs/handoff/pc_runs/2026-11-27/REPORT.md, section 5 item 1. [real build 2026-11-27]",
+     "deprecated": "5.6"
     },
     {
      "cpp": "FSlateFontInfo(const UObject* InFontObject, const float InSize, const FName& InTypefaceFontName = NAME_None)",
@@ -4447,8 +4577,8 @@
      "kind": "static",
      "type": "FString",
      "python": "",
-     "confidence": "UNSURE",
-     "note": "Name of the graphics RHI in use (\"D3D12\", \"Vulkan\" ...). Not reflected; return type may be FString or const TCHAR*. The shell calls it only behind a C++20 requires-check (SunturnDiagnostics.cpp GraphicsRhiName<FApp>): if it does not compile, the F9 report says 'not available' and points to Saved/Logs/Sunturn.log. [added by shell fix pass 2026-11-27]"
+     "confidence": "VERIFIED",
+     "note": "Real declaration: static CORE_API FString GetGraphicsRHI(); public - Runtime/Core/Public/Misc/App.h:104 (5.8.4); compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27 (SunturnDiagnostics.cpp GraphicsRhiName<FApp> takes the available branch). Name of the graphics RHI in use (\"D3D12\", \"Vulkan\" ...); runtime value still to be seen in the F9 report. [real build 2026-11-27]"
     }
    ],
    "class_confidence": "KNOWN",
@@ -9583,7 +9713,7 @@
      "type": "str",
      "python": "destination_path",
      "confidence": "VERIFIED",
-     "note": "/Game/Sunturn/Gen/Meshes/<assetId>"
+     "note": "/Game/Sunturn/Gen/Meshes/<assetId>. Real result on 5.8.4 (Interchange via import_asset_tasks, 2026-11-27): a glTF X imported to /Game/Sunturn/Gen/Meshes/X lands at /Game/Sunturn/Gen/Meshes/X/X/StaticMeshes/X, with sibling folders Materials/ (one material per glTF material, named after it) and Textures/. Never build the path by hand - discover it. [real build 2026-11-27]"
     },
     {
      "cpp": "destination_name: str",
@@ -10460,7 +10590,7 @@
      "type": "Array[str]",
      "python": "formats",
      "confidence": "VERIFIED",
-     "note": ""
+     "note": "On UE 5.8.4 (2026-11-27) the setup logged: wav, aif, aiff, ogg, flac, opus, mp3. OGG imports work (all 239 sounds imported through SoundFactory). [real build 2026-11-27]"
     },
     {
      "cpp": "auto_create_cue: bool",
@@ -13245,6 +13375,15 @@
      "python": "",
      "confidence": "KNOWN",
      "note": "[added by shell scaffold task]"
+    },
+    {
+     "cpp": "template <typename OtherType> TSharedPtr(const TSharedRef<OtherType>& InSharedRef)",
+     "name": "TSharedPtr",
+     "kind": "method",
+     "type": "",
+     "python": "",
+     "confidence": "KNOWN",
+     "note": "Implicit conversion from a shared reference whose pointer converts to T* (derived to base, adding const). TSharedRef<FStandaloneCompositeFont> -> TSharedPtr<const FCompositeFont> compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27 (SunturnHUD.cpp). The real template also carries the ESPMode parameter. [real build 2026-11-27]"
     }
    ],
    "class_confidence": "KNOWN",
@@ -13276,6 +13415,28 @@
      "python": "",
      "confidence": "KNOWN",
      "note": "[added by shell scaffold task]"
+    }
+   ],
+   "class_confidence": "KNOWN",
+   "side": "cpp"
+  },
+  {
+   "name": "MakeShared",
+   "kind": "namespace",
+   "module": "Core",
+   "include": "Templates/SharedPointer.h",
+   "base": "",
+   "python": "",
+   "note": "Free function template (via CoreMinimal.h). [real build 2026-11-27]",
+   "members": [
+    {
+     "cpp": "template <typename InObjectType, ESPMode InMode = ESPMode::ThreadSafe, typename... InArgTypes> TSharedRef<InObjectType, InMode> MakeShared(InArgTypes&&... Args)",
+     "name": "MakeShared",
+     "kind": "function",
+     "type": "TSharedRef<InObjectType, InMode>",
+     "python": "",
+     "confidence": "KNOWN",
+     "note": "Constructs InObjectType from Args. The call MakeShared<FStandaloneCompositeFont>(NAME_None, Path, EFontHinting::Default, EFontLoadingPolicy::LazyLoad), converted to TSharedPtr<const FCompositeFont>, compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27 (SunturnHUD.cpp; the engine uses the same call in LegacySlateFontInfoCache.cpp:88). The declaration itself was not quoted from the header (KNOWN). Stubs model ESPMode as absent: write MakeShared<T>(...) without the mode. [real build 2026-11-27]"
     }
    ],
    "class_confidence": "KNOWN",
@@ -13997,6 +14158,18 @@
    "line": "+DebugExecBindings=(Key=F3,Command=\"viewmode lit\")",
    "confidence": "UNSURE",
    "note": "See the line above. [added by shell fix pass 2026-11-27]"
+  }
+ ],
+ "deprecated_legend": "A member with \"deprecated\": \"<version>\" carries UE_DEPRECATED(<version>, ...) in the real engine. Do not use it: Unreal removes deprecated API about two releases later. The mock-compile stubs declare it [[deprecated]] and the mock compile treats any use as an error.",
+ "real_builds": [
+  {
+   "date": "2026-11-27",
+   "engine": "5.8.4 (Changelist 58902052, ++UE5+Release-5.8)",
+   "compiler": "MSVC 14.44.35207 (Visual Studio 2022 17.14, chosen by UnrealBuildTool with VS 2026 / MSVC 14.52 also installed)",
+   "windows_sdk": "10.0.22621.0",
+   "include_order": "EngineIncludeOrderVersion.Unreal5_8",
+   "result": "shell + Core compiled: first build 0 errors / 1 warning (C4996, deprecated FSlateFontInfo(FString, float)); after commit 80e775f 0 errors / 0 warnings. Everything else the shell calls compiled as written.",
+   "evidence": "docs/handoff/pc_runs/2026-11-27/REPORT.md"
   }
  ]
 }
