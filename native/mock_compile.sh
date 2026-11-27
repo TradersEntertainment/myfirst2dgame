@@ -7,8 +7,11 @@
 #   native/mock_compile.sh --selftest      mutation self-test (native/ue_stubs/selftest.sh)
 #   native/mock_compile.sh --no-lint       skip uht_lint.py
 #
-# Modes:  wide   = TCHAR is char16_t, TEXT("x") is u"x" (narrow/wide mix-ups fail)
-#         format = TCHAR is char, UE_LOG / FString::Printf carry a printf format attribute
+# Modes:  wide     = TCHAR is char16_t, TEXT("x") is u"x" (narrow/wide mix-ups fail)
+#         format   = TCHAR is char, UE_LOG / FString::Printf carry a printf format attribute
+#         fallback = clang++, wide, -DSTUB_FALLBACK_BRANCHES: the engine API the shell reaches only behind a
+#                    C++20 requires-check is hidden, so the fallback branch is compiled (TECH_SPEC 9.6: both
+#                    branches must compile). Only for files that contain "requires".
 # Exit status: 0 when every compile and the lint pass, 1 otherwise.
 # Environment: MOCK_JOBS (default 2), MOCK_LOGS (default /tmp/sunturn-stubs/logs),
 #              MOCK_SRC (default <repo>/Sunturn/Source/Sunturn; the self-test points it at a copy).
@@ -73,6 +76,9 @@ for f in "${FILES[@]}"; do
 			printf '%s %s %s\n' "$cc" "$mode" "$f" >>"$JOBLIST"
 		done
 	done
+	if grep -q 'requires' "$f"; then
+		printf '%s %s %s\n' clang++ fallback "$f" >>"$JOBLIST"
+	fi
 done
 
 # xargs cannot see bash arrays: re-declare them inside each job.
@@ -87,14 +93,15 @@ xargs -P "$JOBS" -L 1 bash -c '
 	# constants (surrogates) are meaningless there, so those two range warnings are off in that mode.
 	[ "$mode" = format ] && def=(-DSTUB_FORMAT_MODE -Wno-type-limits -Wno-tautological-constant-out-of-range-compare)
 	[ "$mode" = format ] && [ "$cc" = g++ ] && def=(-DSTUB_FORMAT_MODE -Wno-type-limits)
+	[ "$mode" = fallback ] && def=(-DSTUB_FALLBACK_BRANCHES)
 	log="'"$LOGS"'/$(basename "$f" .cpp).$cc.$mode.log"
 	if "$cc" "${COMMON[@]}" "${extra[@]}" "${def[@]}" "$f" >"$log" 2>&1; then echo PASS >"$log.status"; else echo FAIL >"$log.status"; fi
 ' <"$JOBLIST"
 
 # 4. table
 FAILS=0
-printf '\n%-34s %-11s %-11s %-11s %-11s\n' "file" "clang/wide" "clang/fmt" "gcc/wide" "gcc/fmt"
-printf '%-34s %-11s %-11s %-11s %-11s\n' "----" "----------" "---------" "--------" "-------"
+printf '\n%-34s %-11s %-11s %-11s %-11s %-11s\n' "file" "clang/wide" "clang/fmt" "gcc/wide" "gcc/fmt" "fallback"
+printf '%-34s %-11s %-11s %-11s %-11s %-11s\n' "----" "----------" "---------" "--------" "-------" "--------"
 for f in "${FILES[@]}"; do
 	b="$(basename "$f" .cpp)"
 	row=()
@@ -109,9 +116,21 @@ for f in "${FILES[@]}"; do
 			row+=("$s")
 		done
 	done
-	printf '%-34s %-11s %-11s %-11s %-11s\n' "$(basename "$f")" "${row[@]}"
+	if grep -q 'requires' "$f"; then
+		s="$(cat "$LOGS/$b.clang++.fallback.log.status" 2>/dev/null || echo MISSING)"
+		if [ "$s" != PASS ]; then
+			n="$(grep -c 'error' "$LOGS/$b.clang++.fallback.log" 2>/dev/null || echo 0)"
+			s="FAIL($n)"
+			FAILS=$((FAILS + 1))
+		fi
+		row+=("$s")
+	else
+		row+=("-")
+	fi
+	printf '%-34s %-11s %-11s %-11s %-11s %-11s\n' "$(basename "$f")" "${row[@]}"
 done
-echo "(logs: $LOGS/<file>.<compiler>.<mode>.log; FAIL(n) = number of lines mentioning 'error')"
+echo "(logs: $LOGS/<file>.<compiler>.<mode>.log; FAIL(n) = number of lines mentioning 'error';"
+echo " fallback = clang++ with the requires-guarded engine API hidden, only for files that use requires)"
 
 # 5. lint
 LINT_RC=0

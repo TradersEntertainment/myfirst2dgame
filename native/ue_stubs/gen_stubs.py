@@ -13,6 +13,8 @@ Rules (see README.md):
     forgets an include fails.
   * Default arguments that are not plain literals become stub_def<T>() so the stubs need not
     declare engine constants that the facts do not list.
+  * Members with "deprecated": "<version>" (UE_DEPRECATED in the real engine) are declared
+    [[deprecated]]; mock_compile.sh makes every use an error (-Werror=deprecated-declarations).
 
 Usage: gen_stubs.py [--repo DIR] [--out DIR] [--quiet]
 """
@@ -289,6 +291,17 @@ EXTRA_BASES = {
     "FStandaloneCompositeFont": ["FGCObject"],   # CompositeFont.h:494 (real 5.8.4 header)
 }
 
+# Engine API the shell reaches only behind a C++20 requires-check (TECH_SPEC 9.6: both branches must
+# compile in the mock compile). All of it exists on UE 5.8.4, so the normal mock-compile runs take the
+# "available" branch like the real build; mock_compile.sh adds one "fallback" run per file with
+# -DSTUB_FALLBACK_BRANCHES, where these declarations are hidden and the fallback branch is compiled.
+# (class, member name, start of the facts "cpp" string)
+REQUIRES_GUARDED = [
+    ("FCanvasTextItem", "FCanvasTextItem", "FCanvasTextItem(const FVector2D& InPosition, const FText& InText, const FSlateFontInfo&"),
+    ("FApp", "GetGraphicsRHI", "static FString GetGraphicsRHI()"),
+    ("APlayerController", "PlayerInput", "TObjectPtr<UPlayerInput> PlayerInput"),
+]
+
 # C++ access levels the Python reference cannot show (from the facts notes).
 ACCESS = {
     ("AActor", "BeginPlay"): "protected",   # note: "protected in AActor; override as protected"
@@ -502,6 +515,8 @@ class Gen:
                     decl = '[[deprecated("UE_DEPRECATED(%s) in the real engine - see docs/ue_api_facts.json")]] %s' % (
                         m["deprecated"], decl)
             acc = ACCESS.get((name, m["name"]), "public")
+            if any(g[0] == name and g[1] == m["name"] and cpp.startswith(g[2]) for g in REQUIRES_GUARDED):
+                decl = "#ifndef STUB_FALLBACK_BRANCHES  // behind a requires-check in the shell\n\t%s\n#endif" % decl
             sections[acc].append("\t" + decl)
         for qual, enumerators in nested_enums.items():
             full = name + "::" + qual if (name + "::" + qual) in ENUMS else qual
@@ -607,6 +622,10 @@ class Gen:
                                     "#pragma once\n\n" + "".join('#include "%s"\n' % i for i in COREMINIMAL_INCLUDES))
         for rel, spec in HEADERS.items():
             self.header(rel, spec)
+        for cls, mname, prefix in REQUIRES_GUARDED:
+            hits = [m for m in self.by_name[cls]["members"] if m["name"] == mname and m["cpp"].strip().startswith(prefix)]
+            if len(hits) != 1:
+                raise SystemExit("gen_stubs: REQUIRES_GUARDED entry %s::%s matches %d facts members" % (cls, mname, len(hits)))
         missing = sorted(set(self.by_name) - self.used_entries - SKIP_CLASSES)
         if missing:
             raise SystemExit("gen_stubs: facts entries with side=cpp not mapped to any header: %s" % missing)

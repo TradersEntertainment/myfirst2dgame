@@ -5,7 +5,7 @@ setup script (`Sunturn/Content/Python/`) may use (TECH_SPEC §9.1). The machine-
 `docs/ue_api_facts.json`; the mock-compile stub headers are generated from it, so **a member that is not
 in the JSON does not exist** as far as the shell is concerned.
 
-Nothing here was compiled against a real engine. Unreal cannot run on the development machine.
+Unreal cannot run on the development machine. On **2026-11-27** the shell was compiled for the first time against a real engine (UE 5.8.4, MSVC 14.44, on the owner's PC): it built with 0 errors, and the facts that build settled are recorded in §2b and marked `[real build 2026-11-27]` in the JSON. Everything not marked that way is still from the documentation or from memory.
 
 ## 0. How this was produced and what the labels mean
 
@@ -21,9 +21,10 @@ Nothing here was compiled against a real engine. Unreal cannot run on the develo
 
 | label | meaning | rule for shell code |
 |---|---|---|
-| **VERIFIED** | The reflected name was found in the 5.8 Python reference (the `python` column gives the exact name matched). The C++ spelling is derived from it (`fog_density` ↔ `FogDensity`, `enable_volumetric_fog` ↔ `bEnableVolumetricFog`). | Use freely, but read the version notes: 5.8 docs also list members that do not exist in 5.5. |
+| **VERIFIED** | The reflected name was found in the 5.8 Python reference (the `python` column gives the exact name matched). The C++ spelling is derived from it (`fog_density` ↔ `FogDensity`, `enable_volumetric_fog` ↔ `bEnableVolumetricFog`). **Or** (since 2026-11-27) the declaration was read in the real UE 5.8.4 headers or the call compiled against UE 5.8.4 — the note then names the engine file and line and says "compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27". | Use freely, but read the version notes: 5.8 docs also list members that do not exist in 5.5. |
 | **KNOWN** | Not reflected (or only the C++ overload differs from the reflected one). Long-stable API, signature known with high confidence. | Use. |
 | **UNSURE** | Anything else. | Never depend on it without the fallback written next to it. |
+| **DEPRECATED x.y** (extra mark) | The real engine declares it `UE_DEPRECATED(x.y, ...)` (JSON field `"deprecated": "x.y"`). | **Do not use.** Unreal removes deprecated API about two releases later. The mock-compile stubs declare it `[[deprecated]]` and the mock compile fails on any use. |
 
 Important caveat on VERIFIED: the Python reference proves the **name** of a reflected member and its
 reflected parameter types. It does **not** prove (1) the exact C++ casing of enumerators (Python upper-cases
@@ -67,12 +68,77 @@ Counts (from `ue_api_facts.json`): see §11. Target engine per TECH_SPEC: **UE 5
 | Asset registry | `AssetData.object_path` removed (5.1); `asset_class` (Name) deprecated → `asset_class_path` (TopLevelAssetPath). | Build paths as `f"{package_name}.{asset_name}"`; class from `asset_class_path.asset_name` with fallback to `asset_class`. |
 | Materials (Python) | `recompile_material` returns error strings in 5.8 (None before). `set_material_usage` deprecated in 5.8 (`set_base_material_usage`). | Handle both. |
 | Fonts | `FSlateFontInfo::Size` became `float` (was int32) in 5.1. | Pass an int literal or float, never take its address as `int32*`. |
+| Fonts (5.6) | **Real header, 5.8.4:** every string/name constructor of `FSlateFontInfo` (`FString`, `FName`, `ANSICHAR*`, `WIDECHAR*`) is `UE_DEPRECATED(5.6, "Use constructor with FCompositeFont instead.")` (`SlateFontInfo.h:245-276`); the first build warned C4996. | Build a file font with `FSlateFontInfo(MakeShared<FStandaloneCompositeFont>(NAME_None, Path, EFontHinting::Default, EFontLoadingPolicy::LazyLoad), Size)` — and see the next row. |
+| Canvas text (5.8) | **From the 5.8.4 source:** `FCanvasTextItem` with an `FSlateFontInfo` whose `FontObject` is null (any font made from a file) **never draws** (`HasValidText()` is `Font != nullptr`, `CanvasItem.cpp:951-953`). | Draw TTF text through a `UFont*` (TTF imported as a UFont asset by the editor script), or an `FSlateFontInfo` whose `FontObject` is that UFont. |
 | Containers | `TArray::SetNum(N, bool)` → `SetNum(N, EAllowShrinking)` (5.4). | Call `SetNum(N)` with one argument. |
 | File I/O | `FFileHelper::SaveStringToFile` first parameter became `FStringView`. | Pass an `FString`; converts implicitly. |
 | Textures | `UTexture2D::Resource` member replaced by `GetResource()` (5.0). | Use `GetResource()`. |
 | Static mesh | `UStaticMesh::StaticMaterials` private since 4.27; `UStaticMeshComponent::StaticMesh` private in 5.x. | `GetStaticMaterials()`, `GetStaticMesh()`. |
 | ISM | `AddInstance(Transform, bWorldSpace)` gained `bWorldSpace` in 5.0; `AddInstances` gained `bUpdateNavigation` later. | Call `AddInstance(T)` / `AddInstances(Ts, false)`. |
-| Input | UE 5.1+ makes Enhanced Input the default player-input class. `IsInputKeyDown`/`WasInputKeyJustPressed` still work (UEnhancedPlayerInput derives from UPlayerInput) — KNOWN to our best knowledge. | If key polling returns nothing on the owner's PC, add to `DefaultInput.ini`: `[/Script/Engine.InputSettings]` `DefaultPlayerInputClass=/Script/Engine.PlayerInput` and `DefaultInputComponentClass=/Script/Engine.InputComponent` (UNSURE fallback). |
+| Input | UE 5.1+ makes Enhanced Input the default player-input class (**confirmed on 5.8.4**: the editor writes `DefaultPlayerInputClass=/Script/EnhancedInput.EnhancedPlayerInput` into DefaultInput.ini). `IsInputKeyDown`/`WasInputKeyJustPressed` still work (UEnhancedPlayerInput derives from UPlayerInput) — KNOWN to our best knowledge. | If key polling returns nothing on the owner's PC, add to `DefaultInput.ini`: `[/Script/Engine.InputSettings]` `DefaultPlayerInputClass=/Script/Engine.PlayerInput` and `DefaultInputComponentClass=/Script/Engine.InputComponent` (UNSURE fallback). |
+
+---
+
+## 2b. Facts from the first real build (UE 5.8.4, 2026-11-27)
+
+Primary evidence: `docs/handoff/pc_runs/2026-11-27/REPORT.md` (a helper session on the owner's Windows 11 PC, real
+engine headers and logs; build logs next to it). It **outranks** anything in this file written from memory. Every
+JSON entry it changed carries `[real build 2026-11-27]` (round 2: `[real build 2026-11-27, round 2]`) and, in its
+note, the engine file and line plus the words "compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27".
+
+**Build environment** (also in the JSON under `real_builds`):
+
+| item | value |
+|---|---|
+| Engine | UE **5.8.4**, Changelist 58902052, `++UE5+Release-5.8`, installed at `D:\Epic Games\UE_5.8` (not under `C:\Program Files`) |
+| Compiler | UnrealBuildTool chose **Visual Studio 2022 / MSVC 14.44.35207** by itself, although **VS 2026 (MSVC 14.52)** is also installed — no switch needed |
+| Windows SDK | **10.0.22621.0** |
+| Include order | `EngineIncludeOrderVersion.Unreal5_8` |
+| Result | First full build (UHT, 15 shell + 28 Core `.cpp`) **0 errors, 1 warning** (C4996, deprecated `FSlateFontInfo(FString, float)` at `SunturnHUD.cpp(72,34)`); after commit `80e775f` **0 errors, 0 warnings**. Round 2 (auto-capture code, commit `24c4f5a`): built first try, 0 warnings. No Core file needed a change. |
+
+**Everything else the shell calls compiled as written** against 5.8.4 with MSVC 14.44. The three `requires`
+checks all take the "available" branch on 5.8.4 (Slate file fonts, `FApp::GetGraphicsRHI`,
+`PlayerInput->DebugExecBindings`).
+
+Engine API settled by the build (details and lines in the §10 tables):
+
+| API | what the real engine has | label now |
+|---|---|---|
+| `FSlateFontInfo(const FString&, float, EFontHinting = Default, const FFontOutlineSettings& = FFontOutlineSettings())` | public, `UE_DEPRECATED(5.6, ...)` — `Runtime/SlateCore/Public/Fonts/SlateFontInfo.h:245-246` | VERIFIED, **DEPRECATED 5.6** (stubs: `[[deprecated]]`) |
+| `FSlateFontInfo` `FName` / `ANSICHAR*` / `WIDECHAR*` overloads | lines 256, 266, 276; reported deprecated the same way, parameter lists not quoted | UNSURE, **DEPRECATED 5.6** (not declared) |
+| `FSlateFontInfo(TSharedPtr<const FCompositeFont> InCompositeFont, const float InSize, const FName& InTypefaceFontName = NAME_None, const FFontOutlineSettings& InOutlineSettings = FFontOutlineSettings())` | public, `SLATECORE_API` — `SlateFontInfo.h:227` | VERIFIED (new) |
+| `struct FStandaloneCompositeFont : public FCompositeFont, public FGCObject`, ctor `(const FName& InFontName, FString InFontFilename, const EFontHinting InHinting, const EFontLoadingPolicy InLoadingPolicy)` | `Runtime/SlateCore/Public/Fonts/CompositeFont.h:494, 502`, header `Fonts/CompositeFont.h`, module **SlateCore** | VERIFIED (new) |
+| `FCompositeFont`, `FFontOutlineSettings`, `EFontHinting::Default`, `EFontLoadingPolicy::LazyLoad` | types / enumerators the calls above use | VERIFIED (new; members not recorded) |
+| `MakeShared<T>(Args...)` → `TSharedRef<T>`, converting to `TSharedPtr<const Base>` | the call compiled; the engine's legacy font path does the same (`SlateCore/Private/Fonts/LegacySlateFontInfoCache.cpp:88`; relative paths tried against `ProjectContentDir`, then `EngineContentDir`, lines 64-77) | KNOWN (new) |
+| Slate overload of `FCanvasTextItem` (4 arguments) | compiled (the `requires` check took the true branch) — but **draws nothing** with a file font, see §2 | KNOWN (was UNSURE); 5th parameter not confirmed, dropped |
+| `static CORE_API FString FApp::GetGraphicsRHI();` | public — `Runtime/Core/Public/Misc/App.h:104`; runtime value `D3D12 (SM6)` | VERIFIED (was UNSURE) |
+| `APlayerController::PlayerInput` | `UPROPERTY(Transient) TObjectPtr<UPlayerInput> PlayerInput;`, **public** — `GameFramework/PlayerController.h:370` | VERIFIED (was KNOWN); access corrected to public |
+| `UPlayerInput::DebugExecBindings` | `UPROPERTY(config, EditAnywhere, Category = "Input") TArray<struct FKeyBind> DebugExecBindings;`, **public** — `GameFramework/PlayerInput.h:467` | VERIFIED; access corrected to public |
+| `FParse::Value` (FString), `FParse::Param` | `Misc/Parse.h:71` (with a 5th parameter `const TCHAR** OptStreamGotTo = nullptr`), `:127` | VERIFIED (were KNOWN) |
+| `FChar::IsAlnum` | `static bool IsAlnum(CharType Char)` in `TChar<CharType>`, `Misc/Char.h:219`, reached through `CoreMinimal.h` | VERIFIED (new) |
+| `IFileManager::Copy`, `COPY_OK` | `virtual uint32 Copy(const TCHAR* Dest, const TCHAR* Src, bool Replace=1, bool EvenIfReadOnly=0, bool Attributes=0, FCopyProgress* Progress = nullptr, EFileRead ReadFlags=FILEREAD_None, EFileWrite WriteFlags=FILEWRITE_None) = 0;` — `HAL/FileManager.h:110`; `COPY_OK = 0x00` line 37 | VERIFIED (new) |
+| `UKismetSystemLibrary::QuitGame`, `EQuitPreference` | `KismetSystemLibrary.h:649`; `namespace EQuitPreference { enum Type : int { Quit, Background, }; }` lines 67-75; in PIE it only closes the PIE viewport | VERIFIED (notes, `Background` added) |
+| `FPaths::Combine`, `FPaths::GetPath`, range-for over `FString` | used by the round-2 code, compiled; declarations not quoted | KNOWN (new) |
+
+**Editor side (Python setup, 46 s, `3 meshes, 239 sounds, 0 errors`):**
+
+- **Import layout.** A glTF `X` imported with `AssetImportTask` (`assettools_default`, which runs Interchange in
+  5.8) to `/Game/Sunturn/Gen/Meshes/X` lands at **`/Game/Sunturn/Gen/Meshes/X/X/StaticMeshes/X`**, with sibling
+  folders **`Materials/`** (one material per glTF material, named after it, e.g. `Materials/opaque`) and
+  **`Textures/`** (e.g. `Textures/cal_board_basecolor`), all under `/Game/Sunturn/Gen/Meshes/X/X/`. Never build
+  these paths by hand; the discovery recipe (§6.6) finds them.
+- **`SoundFactory` formats on 5.8.4:** `wav, aif, aiff, ogg, flac, opus, mp3`. OGG imports work (all 239 sounds,
+  every `.ogg` loop included).
+- **Material usage:** imported materials used on an instanced static mesh component log `missing usage flag
+  InstancedStaticMeshes! Default Material will be used in game.` and render with the default material until the
+  usage is set and the material saved (REPORT §15 item 3).
+- **Editor-written ini:** the editor re-serialises `[/Script/Engine.InputSettings]` into `DefaultInput.ini` (axis
+  list, input flags, `DefaultPlayerInputClass=/Script/EnhancedInput.EnhancedPlayerInput`, `ConsoleKeys`). Those
+  keys are in the ini table as VERIFIED with `engine_serialised` (the lint accepts the editor's values). The
+  AndroidFileServer plugin (`EnabledByDefault`) writes a `SecurityToken` into `DefaultEngine.ini`; the project
+  disables the plugin in `Sunturn.uproject` (commit `e646b40`).
+- **Runtime observations** (not API facts): `r.Lumen.HardwareRayTracing` was 1 on the owner's PC (RTX 3090), with
+  one intermittent GPU crash on the first frames (Lumen + virtual shadow maps); 130-140 fps at 1920x1080.
 
 ---
 
@@ -243,6 +309,33 @@ Ini lines (table generated from the JSON):
 | DefaultInput.ini | `[/Script/Engine.PlayerInput]` | `+DebugExecBindings=(Key=F3,Command="viewmode lit")` | KNOWN | Keeps F3 as the way back to the lit view. KeyBind fields key / command VERIFIED. [added by shell fix pass 2026-11-27] |
 | DefaultInput.ini | `[/Script/EnhancedInput.EnhancedPlayerInput]` | `!DebugExecBindings=ClearArray` | UNSURE | Same for UEnhancedPlayerInput, in case its defaults read their own section instead of inheriting the cleared parent array. Harmless if redundant. [added by shell fix pass 2026-11-27] |
 | DefaultInput.ini | `[/Script/EnhancedInput.EnhancedPlayerInput]` | `+DebugExecBindings=(Key=F3,Command="viewmode lit")` | UNSURE | See the line above. [added by shell fix pass 2026-11-27] |
+| DefaultInput.ini | `[/Script/Engine.InputSettings]` | `-AxisConfig=(AxisKeyName="Gamepad_LeftX",AxisProperties=(DeadZone=0.25,Exponent=1.f,Sensitivity=1.f))` | VERIFIED | Engine default axis list (62 lines: '-AxisConfig=' removals and '+AxisConfig=' entries incl. MouseWheelAxis, triggers, gestures, XR controllers). Written by the UE 5.8.4 editor itself (it re-serialised [/Script/Engine.InputSettings] into DefaultInput.ini on 2026-11-27; committed as 2d01917, REPORT.md section 14): the key exists in 5.8.4 and the value is the editor's. engine_serialised: the lint accepts any value for this key. [real build 2026-11-27, round 2] |
+| DefaultInput.ini | `[/Script/Engine.InputSettings]` | `bAltEnterTogglesFullscreen=True` | VERIFIED | Written by the UE 5.8.4 editor itself (it re-serialised [/Script/Engine.InputSettings] into DefaultInput.ini on 2026-11-27; committed as 2d01917, REPORT.md section 14): the key exists in 5.8.4 and the value is the editor's. engine_serialised: the lint accepts any value for this key. [real build 2026-11-27, round 2] |
+| DefaultInput.ini | `[/Script/Engine.InputSettings]` | `bF11TogglesFullscreen=True` | VERIFIED | Written by the UE 5.8.4 editor itself (it re-serialised [/Script/Engine.InputSettings] into DefaultInput.ini on 2026-11-27; committed as 2d01917, REPORT.md section 14): the key exists in 5.8.4 and the value is the editor's. engine_serialised: the lint accepts any value for this key. [real build 2026-11-27, round 2] |
+| DefaultInput.ini | `[/Script/Engine.InputSettings]` | `bUseMouseForTouch=False` | VERIFIED | Written by the UE 5.8.4 editor itself (it re-serialised [/Script/Engine.InputSettings] into DefaultInput.ini on 2026-11-27; committed as 2d01917, REPORT.md section 14): the key exists in 5.8.4 and the value is the editor's. engine_serialised: the lint accepts any value for this key. [real build 2026-11-27, round 2] |
+| DefaultInput.ini | `[/Script/Engine.InputSettings]` | `bEnableMouseSmoothing=True` | VERIFIED | Written by the UE 5.8.4 editor itself (it re-serialised [/Script/Engine.InputSettings] into DefaultInput.ini on 2026-11-27; committed as 2d01917, REPORT.md section 14): the key exists in 5.8.4 and the value is the editor's. engine_serialised: the lint accepts any value for this key. [real build 2026-11-27, round 2] |
+| DefaultInput.ini | `[/Script/Engine.InputSettings]` | `bEnableFOVScaling=True` | VERIFIED | Written by the UE 5.8.4 editor itself (it re-serialised [/Script/Engine.InputSettings] into DefaultInput.ini on 2026-11-27; committed as 2d01917, REPORT.md section 14): the key exists in 5.8.4 and the value is the editor's. engine_serialised: the lint accepts any value for this key. [real build 2026-11-27, round 2] |
+| DefaultInput.ini | `[/Script/Engine.InputSettings]` | `bCaptureMouseOnLaunch=True` | VERIFIED | Written by the UE 5.8.4 editor itself (it re-serialised [/Script/Engine.InputSettings] into DefaultInput.ini on 2026-11-27; committed as 2d01917, REPORT.md section 14): the key exists in 5.8.4 and the value is the editor's. engine_serialised: the lint accepts any value for this key. [real build 2026-11-27, round 2] |
+| DefaultInput.ini | `[/Script/Engine.InputSettings]` | `bEnableLegacyInputScales=True` | VERIFIED | Written by the UE 5.8.4 editor itself (it re-serialised [/Script/Engine.InputSettings] into DefaultInput.ini on 2026-11-27; committed as 2d01917, REPORT.md section 14): the key exists in 5.8.4 and the value is the editor's. engine_serialised: the lint accepts any value for this key. [real build 2026-11-27, round 2] |
+| DefaultInput.ini | `[/Script/Engine.InputSettings]` | `bEnableMotionControls=True` | VERIFIED | Written by the UE 5.8.4 editor itself (it re-serialised [/Script/Engine.InputSettings] into DefaultInput.ini on 2026-11-27; committed as 2d01917, REPORT.md section 14): the key exists in 5.8.4 and the value is the editor's. engine_serialised: the lint accepts any value for this key. [real build 2026-11-27, round 2] |
+| DefaultInput.ini | `[/Script/Engine.InputSettings]` | `bFilterInputByPlatformUser=False` | VERIFIED | Written by the UE 5.8.4 editor itself (it re-serialised [/Script/Engine.InputSettings] into DefaultInput.ini on 2026-11-27; committed as 2d01917, REPORT.md section 14): the key exists in 5.8.4 and the value is the editor's. engine_serialised: the lint accepts any value for this key. [real build 2026-11-27, round 2] |
+| DefaultInput.ini | `[/Script/Engine.InputSettings]` | `bShouldFlushPressedKeysOnViewportFocusLost=True` | VERIFIED | Written by the UE 5.8.4 editor itself (it re-serialised [/Script/Engine.InputSettings] into DefaultInput.ini on 2026-11-27; committed as 2d01917, REPORT.md section 14): the key exists in 5.8.4 and the value is the editor's. engine_serialised: the lint accepts any value for this key. [real build 2026-11-27, round 2] |
+| DefaultInput.ini | `[/Script/Engine.InputSettings]` | `bAlwaysShowTouchInterface=False` | VERIFIED | Written by the UE 5.8.4 editor itself (it re-serialised [/Script/Engine.InputSettings] into DefaultInput.ini on 2026-11-27; committed as 2d01917, REPORT.md section 14): the key exists in 5.8.4 and the value is the editor's. engine_serialised: the lint accepts any value for this key. [real build 2026-11-27, round 2] |
+| DefaultInput.ini | `[/Script/Engine.InputSettings]` | `bShowConsoleOnFourFingerTap=True` | VERIFIED | Written by the UE 5.8.4 editor itself (it re-serialised [/Script/Engine.InputSettings] into DefaultInput.ini on 2026-11-27; committed as 2d01917, REPORT.md section 14): the key exists in 5.8.4 and the value is the editor's. engine_serialised: the lint accepts any value for this key. [real build 2026-11-27, round 2] |
+| DefaultInput.ini | `[/Script/Engine.InputSettings]` | `bEnableGestureRecognizer=False` | VERIFIED | Written by the UE 5.8.4 editor itself (it re-serialised [/Script/Engine.InputSettings] into DefaultInput.ini on 2026-11-27; committed as 2d01917, REPORT.md section 14): the key exists in 5.8.4 and the value is the editor's. engine_serialised: the lint accepts any value for this key. [real build 2026-11-27, round 2] |
+| DefaultInput.ini | `[/Script/Engine.InputSettings]` | `bUseAutocorrect=False` | VERIFIED | Written by the UE 5.8.4 editor itself (it re-serialised [/Script/Engine.InputSettings] into DefaultInput.ini on 2026-11-27; committed as 2d01917, REPORT.md section 14): the key exists in 5.8.4 and the value is the editor's. engine_serialised: the lint accepts any value for this key. [real build 2026-11-27, round 2] |
+| DefaultInput.ini | `[/Script/Engine.InputSettings]` | `bEnabledLegacyMappingDeprecationWarnings=True` | VERIFIED | Written by the UE 5.8.4 editor itself (it re-serialised [/Script/Engine.InputSettings] into DefaultInput.ini on 2026-11-27; committed as 2d01917, REPORT.md section 14): the key exists in 5.8.4 and the value is the editor's. engine_serialised: the lint accepts any value for this key. [real build 2026-11-27, round 2] |
+| DefaultInput.ini | `[/Script/Engine.InputSettings]` | `bEnablePreferredInputAPIPreferences=False` | VERIFIED | Written by the UE 5.8.4 editor itself (it re-serialised [/Script/Engine.InputSettings] into DefaultInput.ini on 2026-11-27; committed as 2d01917, REPORT.md section 14): the key exists in 5.8.4 and the value is the editor's. engine_serialised: the lint accepts any value for this key. [real build 2026-11-27, round 2] |
+| DefaultInput.ini | `[/Script/Engine.InputSettings]` | `DefaultPreferredInputAPIList=` | VERIFIED | Written by the UE 5.8.4 editor itself (it re-serialised [/Script/Engine.InputSettings] into DefaultInput.ini on 2026-11-27; committed as 2d01917, REPORT.md section 14): the key exists in 5.8.4 and the value is the editor's. engine_serialised: the lint accepts any value for this key. [real build 2026-11-27, round 2] |
+| DefaultInput.ini | `[/Script/Engine.InputSettings]` | `DefaultViewportMouseCaptureMode=CapturePermanently_IncludingInitialMouseDown` | VERIFIED | Written by the UE 5.8.4 editor itself (it re-serialised [/Script/Engine.InputSettings] into DefaultInput.ini on 2026-11-27; committed as 2d01917, REPORT.md section 14): the key exists in 5.8.4 and the value is the editor's. engine_serialised: the lint accepts any value for this key. [real build 2026-11-27, round 2] |
+| DefaultInput.ini | `[/Script/Engine.InputSettings]` | `DefaultViewportMouseLockMode=LockOnCapture` | VERIFIED | Written by the UE 5.8.4 editor itself (it re-serialised [/Script/Engine.InputSettings] into DefaultInput.ini on 2026-11-27; committed as 2d01917, REPORT.md section 14): the key exists in 5.8.4 and the value is the editor's. engine_serialised: the lint accepts any value for this key. [real build 2026-11-27, round 2] |
+| DefaultInput.ini | `[/Script/Engine.InputSettings]` | `FOVScale=0.011110` | VERIFIED | Written by the UE 5.8.4 editor itself (it re-serialised [/Script/Engine.InputSettings] into DefaultInput.ini on 2026-11-27; committed as 2d01917, REPORT.md section 14): the key exists in 5.8.4 and the value is the editor's. engine_serialised: the lint accepts any value for this key. [real build 2026-11-27, round 2] |
+| DefaultInput.ini | `[/Script/Engine.InputSettings]` | `DoubleClickTime=0.200000` | VERIFIED | Written by the UE 5.8.4 editor itself (it re-serialised [/Script/Engine.InputSettings] into DefaultInput.ini on 2026-11-27; committed as 2d01917, REPORT.md section 14): the key exists in 5.8.4 and the value is the editor's. engine_serialised: the lint accepts any value for this key. [real build 2026-11-27, round 2] |
+| DefaultInput.ini | `[/Script/Engine.InputSettings]` | `DeprecatedActionAndAxisNames=()` | VERIFIED | Written by the UE 5.8.4 editor itself (it re-serialised [/Script/Engine.InputSettings] into DefaultInput.ini on 2026-11-27; committed as 2d01917, REPORT.md section 14): the key exists in 5.8.4 and the value is the editor's. engine_serialised: the lint accepts any value for this key. [real build 2026-11-27, round 2] |
+| DefaultInput.ini | `[/Script/Engine.InputSettings]` | `DefaultPlayerInputClass=/Script/EnhancedInput.EnhancedPlayerInput` | VERIFIED | Proves Enhanced Input is the default player-input class in 5.8.4. Fallback if keys do nothing: /Script/Engine.PlayerInput (UNSURE fallback, see UE_API_FACTS.md section 2). Written by the UE 5.8.4 editor itself (it re-serialised [/Script/Engine.InputSettings] into DefaultInput.ini on 2026-11-27; committed as 2d01917, REPORT.md section 14): the key exists in 5.8.4 and the value is the editor's. engine_serialised: the lint accepts any value for this key. [real build 2026-11-27, round 2] |
+| DefaultInput.ini | `[/Script/Engine.InputSettings]` | `DefaultInputComponentClass=/Script/EnhancedInput.EnhancedInputComponent` | VERIFIED | Fallback: /Script/Engine.InputComponent (UNSURE fallback). Written by the UE 5.8.4 editor itself (it re-serialised [/Script/Engine.InputSettings] into DefaultInput.ini on 2026-11-27; committed as 2d01917, REPORT.md section 14): the key exists in 5.8.4 and the value is the editor's. engine_serialised: the lint accepts any value for this key. [real build 2026-11-27, round 2] |
+| DefaultInput.ini | `[/Script/Engine.InputSettings]` | `DefaultTouchInterface=/Engine/MobileResources/HUD/DefaultVirtualJoysticks.DefaultVirtualJoysticks` | VERIFIED | Written by the UE 5.8.4 editor itself (it re-serialised [/Script/Engine.InputSettings] into DefaultInput.ini on 2026-11-27; committed as 2d01917, REPORT.md section 14): the key exists in 5.8.4 and the value is the editor's. engine_serialised: the lint accepts any value for this key. [real build 2026-11-27, round 2] |
+| DefaultInput.ini | `[/Script/Engine.InputSettings]` | `-ConsoleKeys=Tilde` | VERIFIED | '-ConsoleKeys=Tilde' then '+ConsoleKeys=Tilde'. Written by the UE 5.8.4 editor itself (it re-serialised [/Script/Engine.InputSettings] into DefaultInput.ini on 2026-11-27; committed as 2d01917, REPORT.md section 14): the key exists in 5.8.4 and the value is the editor's. engine_serialised: the lint accepts any value for this key. [real build 2026-11-27, round 2] |
 
 Notes:
 - The `[/Script/EngineSettings.GameMapsSettings]` keys are VERIFIED via `unreal.GameMapsSettings`
@@ -330,7 +423,7 @@ in BeginPlay.
   1. **UFont asset per TTF** made by the editor script (`FontFileImportFactory` + `unreal.Font` with
      `font_cache_type = RUNTIME`, VERIFIED names; manifest gives the path) → `FCanvasTextItem(Pos, FText, UFont*, Color)`
      (KNOWN), size via `Item.Scale`, letter spacing via `HorizSpacingAdjust`.
-  2. `FSlateFontInfo(TtfPath, Size)` legacy constructor + `FCanvasTextItem` Slate overload — **UNSURE**.
+  2. ~~`FSlateFontInfo(TtfPath, Size)`~~ — **deprecated since 5.6**; its replacement `FSlateFontInfo(MakeShared<FStandaloneCompositeFont>(...), Size)` + the `FCanvasTextItem` Slate overload compiles on 5.8.4 but **draws nothing** (the item needs `FontObject`, a UFont; §2b). Not a working path.
   3. `GEngine->GetLargeFont()` — KNOWN, always available, covers Turkish letters.
   Measuring: `FCanvasTextItem::DrawnSize` after drawing, or `AHUD::GetTextSize` (VERIFIED, UFont only).
   The core should not depend on engine measurements for layout; if it must, measure once per string and cache.
@@ -390,7 +483,7 @@ and only set explicit cvars for things scalability does not cover (Lumen on/off:
 | `r.ReflectionMethod` | int | 0 None, 1 Lumen, 2 Screen space reflections. | KNOWN |  |
 | `r.Lumen.DiffuseIndirect.Allow` | int | Master switch for Lumen GI (1). | KNOWN |  |
 | `r.Lumen.Reflections.Allow` | int | Master switch for Lumen reflections (1). | KNOWN |  |
-| `r.Lumen.HardwareRayTracing` | int | 0 = software Lumen (mesh distance fields). Keep 0. | KNOWN | Needs SM6 + RT capable GPU when 1. |
+| `r.Lumen.HardwareRayTracing` | int | 0 = software Lumen (mesh distance fields). Keep 0. | KNOWN | Needs SM6 + RT capable GPU when 1. Observed = 1 on the owner's PC run (2026-11-27, RTX 3090, not set by the project), with an intermittent GPU crash on the first frames (DXGI_ERROR_DEVICE_HUNG, Lumen + virtual shadow maps; REPORT.md section 15 item 1). [real build 2026-11-27, round 2] |
 | `r.Lumen.TraceMeshSDFs` | int | Software Lumen detail tracing against mesh SDFs. | UNSURE | Do not set; defaults are fine. |
 | `r.Shadow.Virtual.Enable` | int | Virtual shadow maps on/off. | KNOWN | Fallback when off: cascaded shadow maps. |
 | `r.Shadow.Virtual.ResolutionLodBiasDirectional` | float | VSM resolution bias for directional lights (negative = sharper, costlier). | KNOWN |  |
@@ -511,6 +604,7 @@ def import_glb_a(glb_path, dest_dir, use_override=False):
     task = unreal.AssetImportTask()
     setp(task, "filename", glb_path)
     setp(task, "destination_path", dest_dir)        # /Game/Sunturn/Gen/Meshes/<assetId>
+                                                     # 5.8.4 result: <dest>/<id>/StaticMeshes/<id> (+ Materials/, Textures/)
     setp(task, "automated", True)                   # no dialogs
     setp(task, "replace_existing", True)
     setp(task, "replace_existing_settings", True)
@@ -568,7 +662,7 @@ default stack, which is still fine), and `import_asset` blocking semantics (henc
 ### 6.5 Audio import
 - `.wav`: recipe A with `factory = unreal.SoundFactory()` (VERIFIED class, `auto_create_cue=False`) or no
   factory (Interchange audio exists in 5.8 docs; availability in 5.5 UNSURE).
-- `.ogg`: **UNSURE** whether 5.5's importer accepts OGG. Before importing, read
+- `.ogg`: works on **5.8.4** (2026-11-27: `SoundFactory` formats `wav, aif, aiff, ogg, flac, opus, mp3`, all 239 sounds imported). Still **UNSURE** whether 5.5's importer accepts OGG. Before importing, read
   `unreal.SoundFactory().get_editor_property("formats")` (VERIFIED) and look for `ogg`. Strong recommendation
   to the audio task: also ship a `.wav` twin of every loop in `SourceAssets/` — Unreal re-encodes on cook
   anyway, so WAV loses nothing and removes the only UNSURE step.
@@ -745,14 +839,14 @@ fails, the shell falls back to the Slate path or `GEngine->GetLargeFont()`.
 | item | risk | fallback the shell/script must implement |
 |---|---|---|
 | Epic glTF MI parent paths & parameter names | names differ per version | editor script records parameter names (VERIFIED APIs) → manifest; shell matches heuristically; nothing found → no emissive animation, log |
-| `FSlateFontInfo(path, size)` + `FCanvasTextItem` Slate overload | may be deprecated/changed | UFont assets from the editor (FontFileImportFactory) → `GEngine->GetLargeFont()` |
+| `FSlateFontInfo(path, size)` + `FCanvasTextItem` Slate overload | **settled 2026-11-27:** the constructor is deprecated since 5.6; the composite-font replacement compiles but a file font never draws on the canvas (§2b) | UFont assets from the editor (FontFileImportFactory) → `GEngine->GetLargeFont()` |
 | OGG import in 5.5 | importer may reject `.ogg` | check `SoundFactory.formats`; ship WAV twins |
 | Volumetric cloud default material path | path/cook | `LoadObject(..., LOAD_NoWarn)`; null → hide cloud component |
 | `GetAllScalarParameterInfo` | signature drift | manifest names, then `UMaterialInstance::ScalarParameterValues` (VERIFIED) |
 | SceneTextureLookup / GetDefaultSceneTextureUV in Custom HLSL | internal HLSL names | compile check (`recompile_material` errors / `get_statistics`) → manifest flag; shell enables painterly only if flagged |
 | Mouse wheel polling | which key reports | read both axis and scroll keys |
 | Interchange override pipelines via soft path | ignored on some versions | default glTF stack is acceptable; discovery recipe never assumes names |
-| `GDynamicRHI->GetName()` | diagnostics only | omit RHI name |
+| `GDynamicRHI->GetName()` | diagnostics only | not needed: `FApp::GetGraphicsRHI()` is VERIFIED on 5.8.4 |
 | `FImageUtils::ImportFileAsTexture2D` | may not exist | textures imported by the editor (manifest) |
 | Enhanced-Input default and key polling | polling could fail if a custom input class swallowed keys | DefaultInput.ini legacy class lines (§2) |
 
@@ -760,8 +854,9 @@ fails, the shell falls back to the Slate path or `GEngine->GetLargeFont()`.
 
 ## 9. Not verified here (honest list)
 
-- No C++ was compiled; no editor was run. C++ signatures of KNOWN items come from memory of UE 4.2x–5.x
-  sources.
+- Until 2026-11-27 no C++ was compiled and no editor was run. Since then: one real build on UE 5.8.4 / MSVC 14.44
+  (§2b). Everything the shell calls compiles on 5.8.4, but KNOWN signatures of members the shell does not call
+  still come from memory of UE 4.2x–5.x sources, and nothing was compiled against 5.3–5.7.
 - Enumerator C++ casing, default arguments, and C++ access levels are not provable from the Python reference.
 - Which members of the 5.8 reference are missing in 5.5 is judged from memory (flagged as "late addition").
 - Ini keys for renderer/packaging/Windows settings could not be checked (those settings classes are not in
@@ -796,6 +891,18 @@ kind **struct** · module `Core` · include `Containers/UnrealString.h` · class
 | `FString ToLower() const` | KNOWN |  | Engine ToLower is locale-independent for ASCII; still prefer explicit comparisons. |
 | `int32 ParseIntoArray(TArray<FString>& OutArray, const TCHAR* pchDelim, bool InCullEmpty = true) const` | KNOWN |  |  |
 | `FString operator/(const FString& Rhs) const` | KNOWN |  | Path join helper (adds "/"); declared as a friend operator in UE5. |
+| `FString TrimStartAndEnd() const` | KNOWN |  | [added by shell scaffold task] |
+| `FString& operator+=(const FString& Str)` | KNOWN |  | [added by shell scaffold task] |
+| `FString& operator+=(const TCHAR* Str)` | KNOWN |  | [added by shell scaffold task] |
+| `friend FString operator+(const FString& A, const FString& B)` | KNOWN |  | Also FString + const TCHAR* and const TCHAR* + FString. [added by shell scaffold task] |
+| `friend FString operator+(const FString& A, const TCHAR* B)` | KNOWN |  | [added by shell scaffold task] |
+| `friend FString operator+(const TCHAR* A, const FString& B)` | KNOWN |  | [added by shell scaffold task] |
+| `friend bool operator==(const FString& A, const FString& B)` | KNOWN |  | CASE-INSENSITIVE (like TMap<FString> keys). Use Equals(..., ESearchCase::CaseSensitive) when case matters. [added by shell scaffold task] |
+| `friend bool operator==(const FString& A, const TCHAR* B)` | KNOWN |  | [added by shell scaffold task] |
+| `friend bool operator!=(const FString& A, const FString& B)` | KNOWN |  | [added by shell scaffold task] |
+| `friend bool operator!=(const FString& A, const TCHAR* B)` | KNOWN |  | [added by shell scaffold task] |
+| `friend FString operator/(const FString& A, const TCHAR* B)` | KNOWN |  | Path join. [added by shell scaffold task] |
+| `begin() / end() (ranged-for support)` | KNOWN |  | for (const TCHAR Ch : Str) compiles - SunturnDirector.cpp (REPORT.md section 13 (auto-capture code, commit 24c4f5a, built first try with 0 warnings)), compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27. The iterators are engine types (TArray ranged-for iterators), not plain pointers: use them only in a range-for. Stubs: an opaque iterator with *, ++ and != only. [real build 2026-11-27, round 2] |
 
 ### `FName`
 
@@ -850,6 +957,8 @@ kind **class** · module `Core` · include `Misc/Paths.h` · class KNOWN · side
 | `static FString GetCleanFilename(const FString& InPath)` | KNOWN |  |  |
 | `static FString GetBaseFilename(const FString& InPath, bool bRemovePath = true)` | KNOWN |  |  |
 | `static FString ScreenShotDir()` | VERIFIED | `Paths.screen_shot_dir` | unreal.Paths.screen_shot_dir (anchor id in the 5.8 page). Folder the 'shot' console command writes ScreenShotNNNNN.png into (Saved/Screenshots/<platform>/). [added by shell fix pass 2026-11-27] |
+| `template <typename... PathTypes> static FString Combine(PathTypes&&... InPaths)` | KNOWN |  | Joins path parts with '/'. FPaths::Combine(FString, FString) compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27 (SunturnDirector.cpp UpdateAutoShot, REPORT.md section 13 (auto-capture code, commit 24c4f5a, built first try with 0 warnings)). The template declaration was not quoted from the header (KNOWN); the stubs accept only arguments an FString can be built from. [real build 2026-11-27, round 2] |
+| `static FString GetPath(const FString& InPath)` | KNOWN |  | Directory part of a path, without the trailing slash. compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27 (SunturnDirector.cpp, REPORT.md section 13 (auto-capture code, commit 24c4f5a, built first try with 0 warnings)); exact declaration not quoted (the engine also has an FString&& overload). [real build 2026-11-27, round 2] |
 
 ### `FFileHelper`
 
@@ -863,6 +972,36 @@ kind **class** · module `Core` · include `Misc/FileHelper.h` · class KNOWN ·
 | `static bool SaveArrayToFile(TArrayView<const uint8> Array, const TCHAR* Filename, IFileManager* FileManager = &IFileManager::Get(), uint32 WriteFlags = 0)` | KNOWN |  | Byte-exact write of core-produced UTF-8 (save text). |
 | `FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM` | KNOWN |  |  |
 
+### `ECopyResult` (new)
+
+kind **enum** · module `Core` · include `HAL/FileManager.h` · class KNOWN · side cpp
+
+> Plain (unscoped) enum. The report quotes only the enumerator 'COPY_OK = 0x00' (HAL/FileManager.h:37); the enum's name is KNOWN, not quoted. Compare IFileManager::Copy's uint32 result with COPY_OK. [real build 2026-11-27, round 2]
+
+| member | conf | python | note |
+|---|---|---|---|
+| `COPY_OK` | VERIFIED |  | COPY_OK = 0x00 - Runtime/Core/Public/HAL/FileManager.h:37 (5.8.4); compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27. [real build 2026-11-27, round 2] |
+
+### `EFileRead` (new)
+
+kind **enum** · module `Core` · include `HAL/FileManager.h` · class VERIFIED · side cpp
+
+> Plain enum of read flags; only FILEREAD_None (the default argument of IFileManager::Copy, HAL/FileManager.h:110) is recorded. [real build 2026-11-27, round 2]
+
+| member | conf | python | note |
+|---|---|---|---|
+| `FILEREAD_None` | VERIFIED |  | Default argument in the real IFileManager::Copy declaration (HAL/FileManager.h:110, 5.8.4). [real build 2026-11-27, round 2] |
+
+### `EFileWrite` (new)
+
+kind **enum** · module `Core` · include `HAL/FileManager.h` · class VERIFIED · side cpp
+
+> Plain enum of write flags; only FILEWRITE_None (the default argument of IFileManager::Copy, HAL/FileManager.h:110) is recorded. [real build 2026-11-27, round 2]
+
+| member | conf | python | note |
+|---|---|---|---|
+| `FILEWRITE_None` | VERIFIED |  | Default argument in the real IFileManager::Copy declaration (HAL/FileManager.h:110, 5.8.4). [real build 2026-11-27, round 2] |
+
 ### `IFileManager`
 
 kind **class** · module `Core` · include `HAL/FileManager.h` · class KNOWN · side cpp
@@ -873,6 +1012,7 @@ kind **class** · module `Core` · include `HAL/FileManager.h` · class KNOWN ·
 | `bool FileExists(const TCHAR* Filename)` | KNOWN |  |  |
 | `bool DirectoryExists(const TCHAR* InDirectory)` | KNOWN |  |  |
 | `bool MakeDirectory(const TCHAR* Path, bool Tree = false)` | KNOWN |  | Tree=true creates parents. |
+| `virtual uint32 Copy(const TCHAR* Dest, const TCHAR* Src, bool Replace=1, bool EvenIfReadOnly=0, bool Attributes=0, FCopyProgress* Progress = nullptr, EFileRead ReadFlags=FILEREAD_None, EFileWrite WriteFlags=FILEWRITE_None) = 0` | VERIFIED |  | Real declaration (pure virtual) - Runtime/Core/Public/HAL/FileManager.h:110 (5.8.4); compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27 (REPORT.md section 13 (auto-capture code, commit 24c4f5a, built first try with 0 warnings)). Returns COPY_OK (0) on success. Call as IFileManager::Get().Copy(*Dest, *Src). [real build 2026-11-27, round 2] |
 
 ### `IPlatformFile`
 
@@ -901,8 +1041,18 @@ kind **class** · module `Core` · include `Misc/Parse.h` · class KNOWN · side
 
 | member | conf | python | note |
 |---|---|---|---|
-| `static bool Param(const TCHAR* Stream, const TCHAR* Param)` | KNOWN |  | Param WITHOUT the dash: FParse::Param(FCommandLine::Get(), TEXT("SunturnSafe")). |
-| `static bool Value(const TCHAR* Stream, const TCHAR* Match, FString& Value, bool bShouldStopOnSeparator = true)` | KNOWN |  | Match INCLUDES "=": TEXT("SunturnChapter="). Read numbers as FString and parse with the core (locale-proof). |
+| `static bool Param(const TCHAR* Stream, const TCHAR* Param)` | VERIFIED |  | Real declaration: static CORE_API bool Param(const TCHAR* Stream, const TCHAR* Param); - Runtime/Core/Public/Misc/Parse.h:127 (5.8.4); compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27 (REPORT.md section 13 (auto-capture code, commit 24c4f5a, built first try with 0 warnings)). Param WITHOUT the dash: FParse::Param(FCommandLine::Get(), TEXT("SunturnSafe")). [real build 2026-11-27, round 2] |
+| `static bool Value(const TCHAR* Stream, const TCHAR* Match, FString& Value, bool bShouldStopOnSeparator = true, const TCHAR** OptStreamGotTo = nullptr)` | VERIFIED |  | Real declaration: static CORE_API bool Value(const TCHAR* Stream, const TCHAR* Match, FString& Value, bool bShouldStopOnSeparator = true, const TCHAR** OptStreamGotTo = nullptr); - Runtime/Core/Public/Misc/Parse.h:71 (5.8.4); compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27 (REPORT.md section 13 (auto-capture code, commit 24c4f5a, built first try with 0 warnings)). Match INCLUDES "=": TEXT("SunturnChapter="). Read numbers as FString and parse with the core (locale-proof). [real build 2026-11-27, round 2] |
+
+### `FChar` (new)
+
+kind **struct** · module `Core` · include `Misc/Char.h` · class VERIFIED · side cpp
+
+> FChar = TChar<TCHAR>; reached through CoreMinimal.h (SunturnDirector.cpp uses it without including Misc/Char.h and compiled). Character classes are ASCII/Unicode tests, not locale-dependent. [real build 2026-11-27, round 2]
+
+| member | conf | python | note |
+|---|---|---|---|
+| `static bool IsAlnum(CharType Char)` | VERIFIED |  | Member of template <typename CharType> struct TChar - Runtime/Core/Public/Misc/Char.h:219 (5.8.4); compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27 (REPORT.md section 13 (auto-capture code, commit 24c4f5a, built first try with 0 warnings)). [real build 2026-11-27, round 2] |
 
 ### `FDateTime`
 
@@ -1327,7 +1477,7 @@ kind **class** · module `Engine` · include `GameFramework/PlayerController.h` 
 | `uint32 bAutoManageActiveCameraTarget : 1` | VERIFIED | `auto_manage_active_camera_target` | Set false in the PC constructor so possession/restart never steals the view target. |
 | `virtual void PlayerTick(float DeltaTime)` | KNOWN |  | Override to poll input after the PlayerInput processed this frame; call Super::PlayerTick(DeltaTime). |
 | `virtual FString ConsoleCommand(const FString& Command, bool bWriteToLog = true)` | KNOWN |  | Not reflected (KNOWN). UKismetSystemLibrary::ExecuteConsoleCommand is the reflected alternative. |
-| `TObjectPtr<UPlayerInput> PlayerInput` | KNOWN |  | Not on the Python page (transient). Public in C++ to our knowledge, null until SetPlayer. The shell reaches it only behind a requires-check (SunturnPlayerController.cpp RemoveEngineDebugKeys): if it is not accessible, only DefaultInput.ini clears the debug keys. [added by shell fix pass 2026-11-27] |
+| `TObjectPtr<UPlayerInput> PlayerInput` | VERIFIED |  | Real declaration: UPROPERTY(Transient) TObjectPtr<UPlayerInput> PlayerInput; public (the public: section starts at line 266) - Runtime/Engine/Classes/GameFramework/PlayerController.h:370 (5.8.4); compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27 (SunturnPlayerController.cpp RemoveEngineDebugKeys takes the available branch). Null until SetPlayer. [real build 2026-11-27] |
 
 ### `FInputModeGameOnly`
 
@@ -1413,13 +1563,13 @@ kind **struct** · module `Engine` · include `GameFramework/PlayerInput.h` · c
 
 ### `UPlayerInput`
 
-kind **class** · module `Engine` · include `GameFramework/PlayerInput.h` · class VERIFIED · side cpp
+kind **class** · module `Engine` · include `GameFramework/PlayerInput.h` · base `UObject` · python `unreal.PlayerInput` · class VERIFIED · side cpp
 
 > Python page PlayerInput: C++ Source Module Engine, File PlayerInput.h. UEnhancedPlayerInput (Enhanced Input, the default class since 5.1) derives from it. [added by shell fix pass 2026-11-27]
 
 | member | conf | python | note |
 |---|---|---|---|
-| `TArray<FKeyBind> DebugExecBindings` | VERIFIED | `debug_exec_bindings` | Config property: 'Generic bindings of keys to Exec()-compatible strings for development purposes only'. Engine BaseInput.ini fills it for non-shipping builds incl. PIE (KNOWN: F1 viewmode wireframe, F2 unlit, F3 lit, F4 lit_detaillighting, F5 shadercomplexity, F9 shot showui) - these collide with the shell keys F1/F2/F5/F9. C++ access level is not shown by the reference: the shell edits it only behind a requires-check; DefaultInput.ini clears it (section 4). |
+| `TArray<FKeyBind> DebugExecBindings` | VERIFIED | `debug_exec_bindings` | Real declaration: UPROPERTY(config, EditAnywhere, Category = "Input") TArray<struct FKeyBind> DebugExecBindings; public (the public: section starts at line 464) - Runtime/Engine/Classes/GameFramework/PlayerInput.h:467 (5.8.4); compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27. Config property: 'Generic bindings of keys to Exec()-compatible strings for development purposes only'. Engine BaseInput.ini fills it for non-shipping builds incl. PIE (KNOWN: F1 viewmode wireframe, F2 unlit, F3 lit, F4 lit_detaillighting, F5 shadercomplexity, F9 shot showui) - these collide with the shell keys F1/F2/F5/F9. The shell clears it at runtime (requires-check, available branch) and in DefaultInput.ini (section 4). [real build 2026-11-27] |
 
 ### `EViewTargetBlendFunction`
 
@@ -1484,7 +1634,7 @@ kind **class** · module `Engine` · include `CanvasItem.h` · base `FCanvasItem
 | member | conf | python | note |
 |---|---|---|---|
 | `FCanvasTextItem(const FVector2D& InPosition, const FText& InText, const UFont* InFont, const FLinearColor& InColor)` | KNOWN |  |  |
-| `FCanvasTextItem(const FVector2D& InPosition, const FText& InText, const FSlateFontInfo& InFontInfo, const FLinearColor& InColor, const UFont* InFont = nullptr)` | UNSURE |  | Slate-font variant. Fallback: UFont* from the manifest (TTF imported as Font asset) or GEngine->GetLargeFont(). Behind the same requires-check as FSlateFontInfo(path, size) (SunturnHUD.cpp). [added by shell fix pass 2026-11-27] |
+| `FCanvasTextItem(const FVector2D& InPosition, const FText& InText, const FSlateFontInfo& InFontInfo, const FLinearColor& InColor)` | KNOWN |  | Slate-font variant. The 4-argument call compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27: SunturnHUD.cpp HasSlateFileFonts took the true branch (the C4996 for the deprecated FSlateFontInfo constructor was emitted from inside that branch, line 72, which also holds FCanvasTextItem(Pos, FText, *FontInfo, Color)). Exact header line not quoted; the earlier record had a fifth parameter 'const UFont* InFont = nullptr' that is not confirmed, so only the 4-parameter form is recorded and declared (stricter). Fallback when a font file is missing: UFont* / GEngine->GetLargeFont(). [real build 2026-11-27] RUNTIME (REPORT.md section 15, item 2, from the 5.8.4 source): with an FSlateFontInfo built from a file (FontObject null) the item NEVER DRAWS - FCanvasSimpleTextItem sets Font = Cast<const UFont>(InFontInfo.FontObject) (Runtime/Engine/Public/CanvasItem.h:448-451), HasValidText() is 'return Font != nullptr;' (Runtime/Engine/Private/UserInterface/CanvasItem.cpp:951-953) and FCanvasTextItemBase::Draw returns at once (CanvasItem.cpp:859-862), DrawnSize stays 0. Draw TTF text with a UFont* (TTF imported as a UFont asset) or an FSlateFontInfo whose FontObject is that UFont. [real build 2026-11-27, round 2] |
 | `FVector2D Scale` | KNOWN |  |  |
 | `bool bCentreX` | KNOWN |  |  |
 | `bool bCentreY` | KNOWN |  |  |
@@ -1551,13 +1701,67 @@ kind **enum** · module `Engine` · include `Engine/EngineTypes.h` · python `un
 | `BLEND_Additive` | VERIFIED | `BLEND_ADDITIVE` |  |
 | `BLEND_Modulate` | VERIFIED | `BLEND_MODULATE` |  |
 
+### `FFontOutlineSettings` (new)
+
+kind **struct** · module `SlateCore` · include `Fonts/SlateFontInfo.h` · class VERIFIED · side cpp
+
+> Only its default constructor is recorded: the real 5.8.4 header uses FFontOutlineSettings() as a default argument of the FSlateFontInfo constructors (Runtime/SlateCore/Public/Fonts/SlateFontInfo.h:227, 246); compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27. Members not recorded - do not use them. [real build 2026-11-27]
+
+| member | conf | python | note |
+|---|---|---|---|
+
+### `EFontHinting` (new)
+
+kind **enum** · module `SlateCore` · include `Fonts/CompositeFont.h` · class VERIFIED · side cpp
+
+> C++ enum class (uint8). Only the enumerator the shell uses is recorded. EFontHinting::Default compiled with UE 5.8.4 (SunturnHUD.cpp MakeFileFontInfo, after including Fonts/CompositeFont.h and Fonts/SlateFontInfo.h); it is also the default argument of the deprecated FSlateFontInfo constructor (SlateFontInfo.h:246). The declaring header is CompositeFont.h to our knowledge (KNOWN). [real build 2026-11-27]
+
+| member | conf | python | note |
+|---|---|---|---|
+| `EFontHinting::Default` | VERIFIED |  | compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27 (SunturnHUD.cpp, commit 80e775f). [real build 2026-11-27] |
+
+### `EFontLoadingPolicy` (new)
+
+kind **enum** · module `SlateCore` · include `Fonts/CompositeFont.h` · class VERIFIED · side cpp
+
+> C++ enum class (uint8). Only the enumerator the shell uses is recorded. LazyLoad is what the engine's own legacy font path passes (SlateCore/Private/Fonts/LegacySlateFontInfoCache.cpp:88). [real build 2026-11-27]
+
+| member | conf | python | note |
+|---|---|---|---|
+| `EFontLoadingPolicy::LazyLoad` | VERIFIED |  | compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27 (SunturnHUD.cpp, commit 80e775f). [real build 2026-11-27] |
+
+### `FCompositeFont` (new)
+
+kind **struct** · module `SlateCore` · include `Fonts/CompositeFont.h` · python `unreal.CompositeFont` · class VERIFIED · side cpp
+
+> Type of UFont::CompositeFont (by value) and the pointee of the FSlateFontInfo composite-font constructor. Base of FStandaloneCompositeFont (Runtime/SlateCore/Public/Fonts/CompositeFont.h:494). Members not recorded - do not use them. [real build 2026-11-27]
+
+| member | conf | python | note |
+|---|---|---|---|
+
+### `FStandaloneCompositeFont` (new)
+
+kind **struct** · module `SlateCore` · include `Fonts/CompositeFont.h` · base `FCompositeFont` · class VERIFIED · side cpp
+
+> struct FStandaloneCompositeFont : public FCompositeFont, public FGCObject - Runtime/SlateCore/Public/Fonts/CompositeFont.h:494 (5.8.4). A composite font that keeps its own font faces alive; make it with MakeShared and hand it to FSlateFontInfo as TSharedPtr<const FCompositeFont>. compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27. [real build 2026-11-27]
+
+| member | conf | python | note |
+|---|---|---|---|
+| `FStandaloneCompositeFont(const FName& InFontName, FString InFontFilename, const EFontHinting InHinting, const EFontLoadingPolicy InLoadingPolicy)` | VERIFIED |  | Public - Runtime/SlateCore/Public/Fonts/CompositeFont.h:502 (5.8.4). Called as MakeShared<FStandaloneCompositeFont>(NAME_None, Path, EFontHinting::Default, EFontLoadingPolicy::LazyLoad) in SunturnHUD.cpp; compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27. [real build 2026-11-27] |
+
 ### `FSlateFontInfo`
 
 kind **struct** · module `SlateCore` · include `Fonts/SlateFontInfo.h` · python `unreal.SlateFontInfo` · class VERIFIED · side cpp
 
+> Real 5.8.4 header: Runtime/SlateCore/Public/Fonts/SlateFontInfo.h. Build a font from a TTF file with the composite-font constructor; every string/name constructor is deprecated since 5.6. [real build 2026-11-27]
+
 | member | conf | python | note |
 |---|---|---|---|
-| `FSlateFontInfo(const FString& InFontName, float InSize, EFontHinting InHinting = EFontHinting::Default)` | UNSURE |  | Legacy "font file path" constructor. Exists through 5.x to our knowledge but cannot be verified; size was int32 before 5.1 (an int literal works in both). Fallbacks: UFont asset from manifest, then GEngine->GetLargeFont(). The shell calls it only behind a C++20 requires-check (SunturnHUD.cpp HasSlateFileFonts): if it does not compile, the TTF fonts are skipped and the engine font is used; the build never fails on it. [added by shell fix pass 2026-11-27] |
+| `FSlateFontInfo(TSharedPtr<const FCompositeFont> InCompositeFont, const float InSize, const FName& InTypefaceFontName = NAME_None, const FFontOutlineSettings& InOutlineSettings = FFontOutlineSettings())` | VERIFIED |  | Composite-font constructor, public, SLATECORE_API - Runtime/SlateCore/Public/Fonts/SlateFontInfo.h:227 (5.8.4). Used by SunturnHUD.cpp MakeFileFontInfo (commit 80e775f); compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27 (second build: 0 warnings). [real build 2026-11-27] RUNTIME: an FSlateFontInfo built this way has FontObject == null, so FCanvasTextItem draws nothing with it on 5.8 (see FCanvasTextItem; REPORT.md section 15 item 2). It compiles; it is not a way to draw TTF text on the canvas. [real build 2026-11-27, round 2] |
+| `FSlateFontInfo(const FString& InFontName, float InSize, EFontHinting InHinting = EFontHinting::Default, const FFontOutlineSettings& InOutlineSettings = FFontOutlineSettings())` | VERIFIED, **DEPRECATED 5.6** |  | DEPRECATED since 5.6 - do not use. Public, SLATECORE_API, but UE_DEPRECATED(5.6, "Use constructor with FCompositeFont instead.") - Runtime/SlateCore/Public/Fonts/SlateFontInfo.h:245-246 (5.8.4). The first real build warned C4996 at SunturnHUD.cpp(72,34); compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27. Replacement: the composite-font constructor with MakeShared<FStandaloneCompositeFont>(NAME_None, Path, EFontHinting::Default, EFontLoadingPolicy::LazyLoad), which is what this constructor does inside the engine (SlateCore/Private/Fonts/LegacySlateFontInfoCache.cpp:88; relative paths are tried against ProjectContentDir, then EngineContentDir, lines 64-77). Stubs: [[deprecated]], any use fails the mock compile. [real build 2026-11-27] |
+| `FSlateFontInfo(const FName& InFontName, float InSize, EFontHinting InHinting = EFontHinting::Default, const FFontOutlineSettings& InOutlineSettings = FFontOutlineSettings())` | UNSURE, **DEPRECATED 5.6** |  | DEPRECATED since 5.6 - do not use. FName font-name overload of the legacy constructor, Runtime/SlateCore/Public/Fonts/SlateFontInfo.h:256 (5.8.4); the PC report lists it as deprecated like the FString one ('Same for the FName, ANSICHAR*, WIDECHAR* overloads') but did not quote its exact parameter list, so the signature here is assumed and it stays UNSURE (not declared in the stubs: any use fails). Evidence: docs/handoff/pc_runs/2026-11-27/REPORT.md, section 5 item 1. [real build 2026-11-27] |
+| `FSlateFontInfo(const ANSICHAR* InFontName, float InSize, EFontHinting InHinting = EFontHinting::Default, const FFontOutlineSettings& InOutlineSettings = FFontOutlineSettings())` | UNSURE, **DEPRECATED 5.6** |  | DEPRECATED since 5.6 - do not use. ANSICHAR* font-name overload of the legacy constructor, Runtime/SlateCore/Public/Fonts/SlateFontInfo.h:266 (5.8.4); the PC report lists it as deprecated like the FString one ('Same for the FName, ANSICHAR*, WIDECHAR* overloads') but did not quote its exact parameter list, so the signature here is assumed and it stays UNSURE (not declared in the stubs: any use fails). Evidence: docs/handoff/pc_runs/2026-11-27/REPORT.md, section 5 item 1. [real build 2026-11-27] |
+| `FSlateFontInfo(const WIDECHAR* InFontName, float InSize, EFontHinting InHinting = EFontHinting::Default, const FFontOutlineSettings& InOutlineSettings = FFontOutlineSettings())` | UNSURE, **DEPRECATED 5.6** |  | DEPRECATED since 5.6 - do not use. WIDECHAR* font-name overload of the legacy constructor, Runtime/SlateCore/Public/Fonts/SlateFontInfo.h:276 (5.8.4); the PC report lists it as deprecated like the FString one ('Same for the FName, ANSICHAR*, WIDECHAR* overloads') but did not quote its exact parameter list, so the signature here is assumed and it stays UNSURE (not declared in the stubs: any use fails). Evidence: docs/handoff/pc_runs/2026-11-27/REPORT.md, section 5 item 1. [real build 2026-11-27] |
 | `FSlateFontInfo(const UObject* InFontObject, const float InSize, const FName& InTypefaceFontName = NAME_None)` | UNSURE |  | Font-object constructor (UFont asset). |
 | `int32 LetterSpacing` | VERIFIED | `letter_spacing` | In 1/1000 em. |
 | `float Size` | VERIFIED | `size` | Points at 96 DPI: pixel height ~= Size * 96/72. Was int32 before UE 5.1. |
@@ -1607,7 +1811,7 @@ kind **class** · module `Core` · include `Misc/App.h` · class KNOWN · side c
 | `static const TCHAR* GetProjectName()` | KNOWN |  |  |
 | `static FString GetBuildVersion()` | UNSURE |  |  |
 | `static double GetDeltaTime()` | KNOWN |  |  |
-| `static FString GetGraphicsRHI()` | UNSURE |  | Name of the graphics RHI in use ("D3D12", "Vulkan" ...). Not reflected; return type may be FString or const TCHAR*. The shell calls it only behind a C++20 requires-check (SunturnDiagnostics.cpp GraphicsRhiName<FApp>): if it does not compile, the F9 report says 'not available' and points to Saved/Logs/Sunturn.log. [added by shell fix pass 2026-11-27] |
+| `static FString GetGraphicsRHI()` | VERIFIED |  | Real declaration: static CORE_API FString GetGraphicsRHI(); public - Runtime/Core/Public/Misc/App.h:104 (5.8.4); compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27 (SunturnDiagnostics.cpp GraphicsRhiName<FApp> takes the available branch). Name of the graphics RHI in use ("D3D12", "Vulkan" ...); runtime value still to be seen in the F9 report. [real build 2026-11-27] Runtime value on the owner's PC (RTX 3090): the F9 report shows 'graphics RHI: D3D12 (SM6)'. [real build 2026-11-27, round 2] |
 
 ### `FEngineVersion`
 
@@ -1655,7 +1859,7 @@ kind **class** · module `Engine` · include `Kismet/KismetSystemLibrary.h` · b
 | member | conf | python | note |
 |---|---|---|---|
 | `static void ExecuteConsoleCommand(const UObject* WorldContextObject, const FString& Command, APlayerController* SpecificPlayer = NULL)` | VERIFIED | `execute_console_command` | The shell sends "shot showui" on F9 (KNOWN: the command of Epic's own BaseInput.ini F9 debug binding; the engine saves the frame to FPaths::ScreenShotDir()/ScreenShotNNNNN.png). [added by shell fix pass 2026-11-27] |
-| `static void QuitGame(const UObject* WorldContextObject, APlayerController* SpecificPlayer, TEnumAsByte<EQuitPreference::Type> QuitPreference, bool bIgnorePlatformRestrictions)` | VERIFIED | `quit_game` |  |
+| `static void QuitGame(const UObject* WorldContextObject, APlayerController* SpecificPlayer, TEnumAsByte<EQuitPreference::Type> QuitPreference, bool bIgnorePlatformRestrictions)` | VERIFIED | `quit_game` | Real declaration: static ENGINE_API void QuitGame(const UObject* WorldContextObject, class APlayerController* SpecificPlayer, TEnumAsByte<EQuitPreference::Type> QuitPreference, bool bIgnorePlatformRestrictions); - Runtime/Engine/Classes/Kismet/KismetSystemLibrary.h:649 (5.8.4); compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27 (REPORT.md section 13 (auto-capture code, commit 24c4f5a, built first try with 0 warnings)). Runtime: 5 -game runs ended by themselves with exit code 0. In Play-in-Editor it only closes the PIE viewport, never the editor (it sends the console command 'quit'; KismetSystemLibrary.cpp:650-671, LocalPlayer.cpp:1333-1344, 1620-1623 - read in the source, not exercised in PIE). [real build 2026-11-27, round 2] |
 | `static FString GetEngineVersion()` | VERIFIED | `get_engine_version` |  |
 | `static FString GetProjectDirectory()` | VERIFIED | `get_project_directory` |  |
 | `static FString GetProjectSavedDirectory()` | VERIFIED | `get_project_saved_directory` |  |
@@ -1665,9 +1869,12 @@ kind **class** · module `Engine` · include `Kismet/KismetSystemLibrary.h` · b
 
 kind **enum** · module `Engine` · include `Kismet/KismetSystemLibrary.h` · python `unreal.QuitPreference` · class VERIFIED · side cpp
 
+> Real shape: namespace EQuitPreference { enum Type : int { Quit, Background, }; } - Runtime/Engine/Classes/Kismet/KismetSystemLibrary.h:67-75 (5.8.4). [real build 2026-11-27, round 2]
+
 | member | conf | python | note |
 |---|---|---|---|
 | `EQuitPreference::Quit` | VERIFIED | `QUIT` |  |
+| `EQuitPreference::Background` | VERIFIED | `BACKGROUND` | Second enumerator in the real header (KismetSystemLibrary.h:67-75, 5.8.4). [real build 2026-11-27, round 2] |
 
 ### `UGameUserSettings`
 
@@ -2536,7 +2743,7 @@ kind **class** · module `UnrealEd` · include `AssetImportTask.h` · base `Obje
 | member | conf | python | note |
 |---|---|---|---|
 | `filename: str` | VERIFIED | `filename` |  |
-| `destination_path: str` | VERIFIED | `destination_path` | /Game/Sunturn/Gen/Meshes/<assetId> |
+| `destination_path: str` | VERIFIED | `destination_path` | /Game/Sunturn/Gen/Meshes/<assetId>. Real result on 5.8.4 (Interchange via import_asset_tasks, 2026-11-27): a glTF X imported to /Game/Sunturn/Gen/Meshes/X lands at /Game/Sunturn/Gen/Meshes/X/X/StaticMeshes/X, with sibling folders Materials/ (one material per glTF material, named after it) and Textures/. Never build the path by hand - discover it. [real build 2026-11-27] |
 | `destination_name: str` | VERIFIED | `destination_name` | IGNORED by Interchange (name comes from the pipeline). |
 | `automated: bool` | VERIFIED | `automated` | True = no dialogs. |
 | `replace_existing: bool` | VERIFIED | `replace_existing` |  |
@@ -2712,7 +2919,7 @@ kind **class** · module `AudioEditor` · include `SoundFactory.h` · base `Fact
 
 | member | conf | python | note |
 |---|---|---|---|
-| `formats: Array[str]` | VERIFIED | `formats` |  |
+| `formats: Array[str]` | VERIFIED | `formats` | On UE 5.8.4 (2026-11-27) the setup logged: wav, aif, aiff, ogg, flac, opus, mp3. OGG imports work (all 239 sounds imported through SoundFactory). [real build 2026-11-27] |
 | `auto_create_cue: bool` | VERIFIED | `auto_create_cue` | False: we want plain SoundWaves. |
 
 ### `unreal.FontFileImportFactory`
@@ -3538,17 +3745,18 @@ kind **struct** · module `Core` · include `Templates/Tuple.h` · class KNOWN
 
 ### `TSharedPtr` (new)
 
-kind **class** · module `Core` · include `Templates/SharedPointer.h` · class KNOWN
+kind **class** · module `Core` · include `Templates/SharedPointer.h` · class KNOWN · side cpp
 
-> Via CoreMinimal.h. Used by the Json module.
+> Via CoreMinimal.h. Used by the Json module. [added by shell scaffold task]
 
 | member | conf | python | note |
 |---|---|---|---|
-| `bool IsValid() const` | KNOWN |  |  |
-| `T* Get() const` | KNOWN |  |  |
-| `T* operator->() const` | KNOWN |  |  |
-| `T& operator*() const` | KNOWN |  |  |
-| `void Reset()` | KNOWN |  |  |
+| `bool IsValid() const` | KNOWN |  | [added by shell scaffold task] |
+| `T* Get() const` | KNOWN |  | [added by shell scaffold task] |
+| `T* operator->() const` | KNOWN |  | [added by shell scaffold task] |
+| `T& operator*() const` | KNOWN |  | [added by shell scaffold task] |
+| `void Reset()` | KNOWN |  | [added by shell scaffold task] |
+| `template <typename OtherType> TSharedPtr(const TSharedRef<OtherType>& InSharedRef)` | KNOWN |  | Implicit conversion from a shared reference whose pointer converts to T* (derived to base, adding const). TSharedRef<FStandaloneCompositeFont> -> TSharedPtr<const FCompositeFont> compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27 (SunturnHUD.cpp). The real template also carries the ESPMode parameter. [real build 2026-11-27] |
 
 ### `TSharedRef` (new)
 
@@ -3560,6 +3768,16 @@ kind **class** · module `Core` · include `Templates/SharedPointer.h` · class 
 |---|---|---|---|
 | `T* operator->() const` | KNOWN |  |  |
 | `T& Get() const` | KNOWN |  |  |
+
+### `MakeShared` (new)
+
+kind **namespace** · module `Core` · include `Templates/SharedPointer.h` · class KNOWN · side cpp
+
+> Free function template (via CoreMinimal.h). [real build 2026-11-27]
+
+| member | conf | python | note |
+|---|---|---|---|
+| `template <typename InObjectType, ESPMode InMode = ESPMode::ThreadSafe, typename... InArgTypes> TSharedRef<InObjectType, InMode> MakeShared(InArgTypes&&... Args)` | KNOWN |  | Constructs InObjectType from Args. The call MakeShared<FStandaloneCompositeFont>(NAME_None, Path, EFontHinting::Default, EFontLoadingPolicy::LazyLoad), converted to TSharedPtr<const FCompositeFont>, compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27 (SunturnHUD.cpp; the engine uses the same call in LegacySlateFontInfoCache.cpp:88). The declaration itself was not quoted from the header (KNOWN). Stubs model ESPMode as absent: write MakeShared<T>(...) without the mode. [real build 2026-11-27] |
 
 ### `FJsonValue` (new)
 
@@ -3652,15 +3870,41 @@ Marked `[added by shell fix pass 2026-11-27]` in the JSON. Python pages fetched 
 Not reflected and therefore not added: the viewport view mode (`UGameViewportClient` has no view-mode member on its
 Python page), the GPU adapter name.
 
+## 10e. Corrections from the first real build (2026-11-27)
+
+Marked `[real build 2026-11-27]` (round 2: `[real build 2026-11-27, round 2]`) in the JSON; summary and evidence in
+§2b. This supersedes the UNSURE / KNOWN labels that §10c and §10d gave the same members.
+
+| entry | member / change | label | evidence |
+|---|---|---|---|
+| `FSlateFontInfo` | `(const FString&, float, EFontHinting, const FFontOutlineSettings&)`: signature completed, **deprecated 5.6** | VERIFIED, DEPRECATED 5.6 | `SlateFontInfo.h:245-246`; C4996 in the first build |
+| `FSlateFontInfo` | `FName` / `ANSICHAR*` / `WIDECHAR*` overloads added as deprecated | UNSURE, DEPRECATED 5.6 | `SlateFontInfo.h:256, 266, 276` (parameter lists not quoted) |
+| `FSlateFontInfo` | composite-font constructor (new) | VERIFIED | `SlateFontInfo.h:227`; compiled |
+| `FFontOutlineSettings`, `FCompositeFont`, `FStandaloneCompositeFont`, `EFontHinting`, `EFontLoadingPolicy` (new, SlateCore) | types, the `FStandaloneCompositeFont` constructor, `Default` / `LazyLoad` | VERIFIED | `CompositeFont.h:494, 502`; compiled |
+| `MakeShared` (new), `TSharedPtr` | `MakeShared<T>(Args...)`; converting constructor from `TSharedRef<Other>` | KNOWN | compiled (call form) |
+| `FCanvasTextItem` | Slate overload: UNSURE → KNOWN, 4 parameters; runtime: draws nothing with a file font | KNOWN | compiled; `CanvasItem.h:448-451`, `CanvasItem.cpp:859-862, 951-953` |
+| `FApp` | `GetGraphicsRHI`: UNSURE → VERIFIED | VERIFIED | `App.h:104` |
+| `APlayerController` | `PlayerInput`: KNOWN → VERIFIED, public | VERIFIED | `PlayerController.h:266, 370` |
+| `UPlayerInput` | `DebugExecBindings`: access proven public | VERIFIED | `PlayerInput.h:464, 467` |
+| `FParse` | `Value` (5th parameter added), `Param`: KNOWN → VERIFIED | VERIFIED | `Parse.h:71, 127` |
+| `FChar` (new) | `IsAlnum` | VERIFIED | `Char.h:219` |
+| `IFileManager`, `ECopyResult`, `EFileRead`, `EFileWrite` | `Copy` (new), `COPY_OK`, `FILEREAD_None`, `FILEWRITE_None` | VERIFIED (enum name `ECopyResult` KNOWN) | `FileManager.h:37, 110` |
+| `UKismetSystemLibrary`, `EQuitPreference` | `QuitGame` note, `Background` added | VERIFIED | `KismetSystemLibrary.h:67-75, 649` |
+| `FPaths` | `Combine`, `GetPath` (new) | KNOWN | compiled |
+| `FString` | range-for (`begin()` / `end()`) | KNOWN | compiled |
+| `unreal.AssetImportTask`, `unreal.SoundFactory` | notes: real import layout, real format list | VERIFIED (unchanged) | setup log |
+| DefaultInput.ini `[/Script/Engine.InputSettings]` | 27 editor-written keys (new) | VERIFIED, `engine_serialised` | written by the 5.8.4 editor (commit `2d01917`) |
+| `r.Lumen.HardwareRayTracing` | note: observed 1 on the owner's PC, intermittent GPU crash | KNOWN (unchanged) | REPORT §15 |
+
 ## 11. Counts and spot-checks
 
 | item | VERIFIED | KNOWN | UNSURE | total |
 |---|---|---|---|---|
-| class/struct/enum members | 756 | 347 | 20 | 1123 |
+| class/struct/enum members | 771 | 350 | 20 | 1141 |
 | console variables | 1 | 35 | 3 | 39 |
-| ini lines | 4 | 23 | 4 | 31 |
+| ini lines | 31 | 23 | 4 | 58 |
 
-Types/groups documented: 204. Python API pages downloaded and parsed: 283.
+Types/groups documented: 214. Members marked deprecated: 4 (all `FSlateFontInfo`, since 5.6). Python API pages downloaded and parsed: 283. Counts updated 2026-11-27 after the first real build (§2b, §10e).
 
 ### 11.1 Spot-checks against the raw downloaded HTML
 

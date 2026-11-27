@@ -17,12 +17,12 @@ a `double` to `float` implicitly, or shadows an engine member, the run fails.
 native/mock_compile.sh                      # all shell .cpp files, both compilers, both modes, then the lint
 native/mock_compile.sh SunturnHUD.cpp       # only some files (bare names or paths)
 native/mock_compile.sh --no-lint            # compiles only
-native/mock_compile.sh --selftest           # mutation self-test (13 injected errors must all be caught)
+native/mock_compile.sh --selftest           # mutation self-test (14 injected errors must all be caught)
 python3 native/ue_stubs/uht_lint.py         # the lint alone
 python3 native/ue_stubs/uht_lint.py --refresh-names   # re-download the inherited-name lists (network)
 ```
 
-Output: a PASS/FAIL table per file x {clang++, g++} x {wide, format}; compiler logs in
+Output: a PASS/FAIL table per file x {clang++, g++} x {wide, format}, plus a `fallback` column; compiler logs in
 `/tmp/sunturn-stubs/logs/<file>.<compiler>.<mode>.log`; lint lines `ERROR [check] file:line: message`.
 Exit status is non-zero on any compile failure or lint ERROR. A full run takes about 10-20 s with `-j2`
 (`MOCK_JOBS` changes the parallelism).
@@ -32,7 +32,7 @@ Exit status is non-zero on any compile failure or lint ERROR. A full run takes a
 | file | what |
 |---|---|
 | `gen_stubs.py` | Generates `include/` from the facts JSON + `handwritten/`. Run on every mock compile. |
-| `handwritten/` | What cannot be derived from the JSON: `TArray/TMap/TSet/TPair`, `FString/FName/FText`, math types, `TSharedPtr/Ref`, `TObjectPtr`, `TWeakObjectPtr`, `NewObject/LoadObject/Cast`, `UE_LOG` and log categories, `UCLASS/UPROPERTY/GENERATED_BODY`, `TEXT`/`TCHAR`, StringConv, the module macro. Each file names the facts entries it implements. |
+| `handwritten/` | What cannot be derived from the JSON: `TArray/TMap/TSet/TPair`, `FString/FName/FText`, math types, `TSharedPtr/Ref`, `MakeShared`, `FChar`, `TObjectPtr`, `TWeakObjectPtr`, `NewObject/LoadObject/Cast`, `UE_LOG` and log categories, `UCLASS/UPROPERTY/GENERATED_BODY`, `TEXT`/`TCHAR`, StringConv, the module macro. Each file names the facts entries it implements. |
 | `include/` | Build output (git-ignored). Engine include paths: `CoreMinimal.h`, `GameFramework/HUD.h`, `Components/...`. `include/uht/` holds the `X.generated.h` stand-ins for the shell headers. |
 | `uht_lint.py` | UHT/UBT-ish lint (list of checks at the top of the file). |
 | `inherited_names.json` | Reflected member names of `UObject`, `AActor`, `AInfo`, `AGameModeBase`, `AController`, `APlayerController`, `AHUD` from Epic's Python reference (so the name-collision check runs offline). |
@@ -44,6 +44,11 @@ Exit status is non-zero on any compile failure or lint ERROR. A full run takes a
 - **wide**: `TCHAR` is `char16_t` and `TEXT("x")` is `u"x"`, like Windows (16-bit `TCHAR`). A narrow `"x"`
   where `const TCHAR*` is expected fails. `UE_LOG` / `FString::Printf` require a `TEXT` literal and reject
   class-type arguments (an `FString` without `*`).
+- **fallback** (clang++, wide; only files that contain `requires`): compiled with `-DSTUB_FALLBACK_BRANCHES`,
+  which hides the engine API the shell reaches only behind a C++20 `requires` check (`REQUIRES_GUARDED` in
+  `gen_stubs.py`: the Slate `FCanvasTextItem` overload, `FApp::GetGraphicsRHI`, `APlayerController::PlayerInput`).
+  All three exist on UE 5.8.4, so the normal runs take the "available" branch like the real build; this run
+  compiles the fallback branch (TECH_SPEC 9.6: both branches must compile).
 - **format**: `TCHAR` is `char` so `UE_LOG` / `FString::Printf` can carry `__attribute__((format(printf)))`:
   `%s` with an `FString`, `%d` with `int64` / `size_t` / `double`, and missing arguments fail. (Unreal validates
   format strings at compile time in recent versions.) `int64` is `long long` as on Windows: use `%lld`.
@@ -55,6 +60,11 @@ Exit status is non-zero on any compile failure or lint ERROR. A full run takes a
   `-Wunused-variable`, `-Wuninitialized` / clang `-Wsometimes-uninitialized`, `-Wfloat-conversion`,
   clang `-Wimplicit-float-conversion` (double -> float), clang `-Wshorten-64-to-32`, `-Wsign-conversion`.
   Policy: an explicit cast at every narrowing site (Unreal 5 math is double).
+- Deprecated engine API: facts members with `"deprecated": "<version>"` (the real engine has
+  `UE_DEPRECATED(<version>, ...)`) are declared `[[deprecated]]`, and `-Werror=deprecated-declarations` makes any
+  use an error, in templates too once they are instantiated. MSVC only warns (C4996), but Unreal removes deprecated
+  API about two releases later, so the gate does not let it through. Deprecated members that are UNSURE (exact
+  signature unknown) are not declared at all, which also fails any use.
 
 ## Modelling decisions (where the stubs are stricter than the engine)
 
@@ -84,6 +94,22 @@ and casting what it uses:
   with `__LINE__`; the generated per-line macro declares `Super`, `ThisClass`, `StaticClass()` and leaves the
   access level **private**.
 - UNSURE facts are **not declared**. Shell code that depends on them fails, on purpose.
+- Facts settled by the first real build (UE 5.8.4 / MSVC 14.44, 2026-11-27; `[real build 2026-11-27]` in the JSON,
+  evidence in `docs/handoff/pc_runs/2026-11-27/REPORT.md`) are declared exactly as the real headers have them:
+  `Fonts/CompositeFont.h` (SlateCore: `FCompositeFont`, `FStandaloneCompositeFont : FCompositeFont, FGCObject`,
+  `EFontHinting`, `EFontLoadingPolicy` with only the enumerators the shell uses), the composite-font
+  `FSlateFontInfo` constructor, `FFontOutlineSettings`, `FChar` (through `CoreMinimal.h`, as in the engine),
+  `IFileManager::Copy` with `COPY_OK` / `FILEREAD_None` / `FILEWRITE_None`. `FGCObject` is a member-less helper
+  base. The three `requires` checks of the shell now take the same "available" branch as on 5.8.4, so the branch
+  the engine compiles is the one the mock compile checks.
+- `MakeShared<T>(Args...)` is not a catch-all: like the engine's it is unconstrained, and its body performs
+  `new T(std::forward<Args>(Args)...)`, so wrong arguments are a hard error (with the usual conversion warnings).
+  `TSharedPtr<T>` converts from `TSharedRef<U>` only when `U*` converts to `T*`. `ESPMode` is not modelled.
+- `FPaths::Combine` accepts one or more arguments that an `FString` can be built from (the engine's is a
+  variadic template). Range-for over an `FString` yields `TCHAR`; the iterators are opaque (`*`, `++`, `!=` only),
+  because the engine's are TArray iterator types, not pointers.
+- Extra base classes that the facts' single `base` field cannot express are listed in `EXTRA_BASES` in
+  `gen_stubs.py`.
 
 ## What it can catch
 
@@ -98,6 +124,11 @@ and casting what it uses:
   pointer members without `UPROPERTY`, `UPROPERTY` on std or unsupported types, nested containers,
   brace-initialised arrays in a UCLASS body.
 - Build/config: module dependencies vs. includes, `.uproject` validity, ini keys not in the facts, non-ASCII bytes.
+  Ini keys marked `"engine_serialised"` in the facts (written by the editor itself, e.g. the
+  `[/Script/Engine.InputSettings]` section of `DefaultInput.ini`) are accepted with any value; other keys whose
+  value differs from the table are a WARN.
+- Use of deprecated engine API recorded in the facts (self-test case `deprecated-engine-api`: the deprecated
+  `FSlateFontInfo(path, size)` constructor).
 
 ## What it cannot catch (be realistic)
 
@@ -106,8 +137,9 @@ and casting what it uses:
   defined), the real UHT parser (the lint is a regex approximation).
 - **Whether the facts are right.** The stubs are only as true as `docs/ue_api_facts.json`. A KNOWN signature
   that is wrong in the facts is wrong here too, and the mock compile will happily pass code that fails in Unreal.
-- **Real engine headers**: macros, templates, deprecations, `UE_DEPRECATED` warnings, include-order rules,
-  engine-version differences 5.3-5.8. Default argument values are not checked at all.
+- **Real engine headers**: macros, templates, include-order rules, engine-version differences 5.3-5.8.
+  Deprecations are caught only where the facts record them (`"deprecated"`); default argument values are not
+  checked at all. One real build (UE 5.8.4, 2026-11-27) is the only engine evidence so far.
 - **Runtime behaviour**: GC, component registration order, rendering, input, file paths, packaging.
 - **Uninitialised-variable flow analysis in g++** (`-Wmaybe-uninitialized` needs optimisation; with
   `-fsyntax-only` only clang's analysis runs).
@@ -119,7 +151,9 @@ and casting what it uses:
 
 ## How to add a newly verified API
 
-1. Verify it: fetch the class page once
+1. Verify it. Best evidence: a real engine build or the real header (a helper session on the owner's PC; quote
+   the engine file and line and write "compiled with UE <version> / MSVC <version> on <date>" in the note). Else
+   fetch the class page once
    (`https://dev.epicgames.com/documentation/en-us/unreal-engine/python-api/class/<Name>`, cache under `/tmp`)
    and find the reflected name. Non-reflected C++ can only be KNOWN, and only with a concrete reason.
 2. Add it to **both** `docs/ue_api_facts.json` (atomic write: temp file, `json.loads` check, rename; keep
