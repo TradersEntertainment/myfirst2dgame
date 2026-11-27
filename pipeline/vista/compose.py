@@ -537,7 +537,18 @@ def compose(spec, plates_dir, date=None, time=None, include=None, exclude=('L2_p
         dd = dirs[band].copy()
         dd[:, 2] = math.sin(math.radians(0.15))
         dd /= np.linalg.norm(dd, axis=-1, keepdims=True)
-        sky_lin[band] = state.sky_rgb(dd)
+        sky_lin[band] = np.maximum(sky_lin[band], state.sky_rgb(dd))     # keep the sun's disc
+    # the sun's disc between the sea's dipped horizon and alt 0 (the tool stops drawing at alt 0)
+    su = state.sun
+    if -1.0 < su['alt'] < 0.6:
+        ang = np.degrees(np.arccos(np.clip(dirs @ np.asarray(su['enu']), -1, 1)))
+        r_s = su['semidiameter']
+        disc = (ang < r_s) & (res['alt'] > -dip) & (res['alt'] < 0.05)
+        if disc.any():
+            mu = np.sqrt(np.clip(1 - (ang[disc] / r_s) ** 2, 0, 1))
+            ext = skymodel.extinction_rgb(np.array(0.05), state.set)
+            sky_lin[disc] = np.maximum(sky_lin[disc], (1.6e9 * (1 - 0.6 * (1 - mu)))[:, None] * ext[None, :] *
+                                       skymodel.chroma([1.0, 0.97, 0.92])[None, :])
     sky_lin = sky_lin + tonemap.veiling_glare(res, state) * spec.get('sky', {}).get('glare', 1.0)
     alt_map = res['alt']
     la = tonemap.adaptation_luminance(res['extended'], alt_map, res.get('moon_mask'))

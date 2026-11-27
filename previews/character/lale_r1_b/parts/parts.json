@@ -5,7 +5,7 @@
  "height_m": 1.66,
  "draft": false,
  "timing_s": {
-  "atelier": 37.1,
+  "atelier": 149.3,
   "key": 130.1,
   "render_total": 130.1,
   "compose": 0.4,
@@ -375,5 +375,250 @@
    -0.334,
    0.281
   ]
+ },
+ "palette": {
+  "swatches": [
+   {
+    "hex": "#272320",
+    "share": 0.445,
+    "L": 0.259,
+    "C": 0.008,
+    "h": 59.3,
+    "C_p90": 0.01,
+    "under_ceiling": true,
+    "verdict": "tavanın altında"
+   },
+   {
+    "hex": "#201C18",
+    "share": 0.1477,
+    "L": 0.23,
+    "C": 0.01,
+    "h": 67.3,
+    "C_p90": 0.011,
+    "under_ceiling": true,
+    "verdict": "tavanın altında"
+   },
+   {
+    "hex": "#302C29",
+    "share": 0.1208,
+    "L": 0.296,
+    "C": 0.008,
+    "h": 59.4,
+    "C_p90": 0.034,
+    "under_ceiling": true,
+    "verdict": "tavanın altında"
+   },
+   {
+    "hex": "#554C3D",
+    "share": 0.1081,
+    "L": 0.421,
+    "C": 0.027,
+    "h": 80.5,
+    "C_p90": 0.031,
+    "under_ceiling": true,
+    "verdict": "tavanın altında"
+   },
+   {
+    "hex": "#665D4C",
+    "share": 0.0693,
+    "L": 0.482,
+    "C": 0.029,
+    "h": 83.3,
+    "C_p90": 0.031,
+    "under_ceiling": true,
+    "verdict": "tavanın altında"
+   },
+   {
+    "hex": "#C48268",
+    "share": 0.033,
+    "L": 0.668,
+    "C": 0.09,
+    "h": 42.3,
+    "C_p90": 0.101,
+    "under_ceiling": false,
+    "verdict": "vurgu sınırında (≤ 0,11)"
+   },
+   {
+    "hex": "#1E1109",
+    "share": 0.0327,
+    "L": 0.193,
+    "C": 0.027,
+    "h": 52.2,
+    "C_p90": 0.036,
+    "under_ceiling": true,
+    "verdict": "tavanın altında"
+   },
+   {
+    "hex": "#818584",
+    "share": 0.0304,
+    "L": 0.613,
+    "C": 0.005,
+    "h": 179.6,
+    "C_p90": 0.014,
+    "under_ceiling": true,
+    "verdict": "tavanın altında"
+   },
+   {
+    "hex": "#AD705A",
+    "share": 0.0129,
+    "L": 0.605,
+    "C": 0.085,
+    "h": 40.6,
+    "C_p90": 0.095,
+    "under_ceiling": false,
+    "verdict": "vurgu sınırında (≤ 0,11)"
+   }
+  ],
+  "saturated": {
+   "hex": "#C48268",
+   "C": 0.09,
+   "h": 42.3,
+   "hue": "turuncu-kırmızı / madder-orange",
+   "share": 0.033,
+   "dE_to_scarf_922B2F": 0.228,
+   "scarf_LCh": [
+    0.448,
+    0.138,
+    22.589
+   ]
+  },
+  "surface_over_ceiling": 0.0458,
+  "surface_over_accent": 0.0003,
+  "samples": 80000,
+  "method": "area-weighted surface samples of the base-colour texture, k-means (k=9) in OKLab with chroma weighted x2; swatch = cluster median"
+ },
+ "turnaround": [
+  {
+   "yaw": 0,
+   "label": "ön",
+   "file": "turn_000.jpg",
+   "px_per_m": 400.0,
+   "ticks_px": {
+    "0.0": 782.5385093688965,
+    "0.5": 583.2995653152466,
+    "1.0": 384.0606212615967,
+    "1.5": 184.8217010498047
+   },
+   "size": [
+    720,
+    800
+   ]
+  },
+  {
+   "yaw": 45,
+   "label": "üç çeyrek ön",
+   "file": "turn_045.jpg",
+   "px_per_m": 400.0,
+   "ticks_px": {
+    "0.0": 782.5385093688965,
+    "0.5": 583.2995653152466,
+    "1.0": 384.0606212615967,
+    "1.5": 184.8217010498047
+   },
+   "size": [
+    540,
+    800
+   ]
+  },
+  {
+   "yaw": 90,
+   "label": "profil",
+   "file": "turn_090.jpg",
+   "px_per_m": 400.0,
+   "ticks_px": {
+    "0.0": 782.5385093688965,
+    "0.5": 583.2995653152466,
+    "1.0": 384.0606212615967,
+    "1.5": 184.8217010498047
+   },
+   "size": [
+    244,
+    800
+   ]
+  },
+  {
+   "yaw": 135,
+   "label": "üç çeyrek arka",
+   "file": "turn_135.jpg",
+   "px_per_m": 400.0,
+   "ticks_px": {
+    "0.0": 782.5385093688965,
+    "0.5": 583.2995653152466,
+    "1.0": 384.0606212615967,
+    "1.5": 184.8217010498047
+   },
+   "size": [
+    550,
+    800
+   ]
+  },
+  {
+   "yaw": 180,
+   "label": "arka",
+   "file": "turn_180.jpg",
+   "px_per_m": 400.0,
+   "ticks_px": {
+    "0.0": 782.5385093688965,
+    "0.5": 583.2995653152466,
+    "1.0": 384.0606212615967,
+    "1.5": 184.8217010498047
+   },
+   "size": [
+    720,
+    800
+   ]
+  }
+ ],
+ "details": [
+  {
+   "key": "eller",
+   "label": "eller (sağ el)",
+   "file": "detail_eller.jpg",
+   "located_from": "rig"
+  },
+  {
+   "key": "yaka",
+   "label": "yaka ve atkı",
+   "file": "detail_yaka.jpg",
+   "located_from": "rig"
+  },
+  {
+   "key": "etek",
+   "label": "palto eteği ve çizmeler",
+   "file": "detail_etek.jpg",
+   "located_from": "measured"
+  },
+  {
+   "key": "ense",
+   "label": "başın arkası (saç nasıl toplanmış)",
+   "file": "detail_ense.jpg",
+   "located_from": "rig"
+  }
+ ],
+ "leg_weights": {
+  "views": [
+   {
+    "yaw": 0,
+    "label": "ön",
+    "file": "weights_000.jpg"
+   },
+   {
+    "yaw": 90,
+    "label": "profil",
+    "file": "weights_090.jpg"
+   },
+   {
+    "yaw": 180,
+    "label": "arka",
+    "file": "weights_180.jpg"
+   }
+  ],
+  "hip_z": 0.902,
+  "stats": {
+   "vertices_below_hip": 11673,
+   "share_over_0.3": 1.0,
+   "share_over_0.9": 0.927
+  },
+  "about": "total thigh+calf+foot influence per vertex below the hip: black 0, red 0.5, yellow 1; grey above the hip"
  }
 }
