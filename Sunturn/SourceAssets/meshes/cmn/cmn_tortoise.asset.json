@@ -1,0 +1,82 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "cinematic",
+  "assetId": "cmn_tortoise",
+  "set": "cmn",
+  "category": "creature",
+  "tags": [
+    "tortoise",
+    "lokum",
+    "kf1"
+  ],
+  "default_layer": "play",
+  "sway": "none",
+  "file": "cmn_tortoise.glb",
+  "fileBytes": 2751556,
+  "glb_sha1": "126a6967f243ead9bfb234a8107de9fa67e2399d",
+  "bounds": {
+    "min": [
+      -0.1636,
+      0,
+      -0.269
+    ],
+    "max": [
+      0.1636,
+      0.287,
+      0.231
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    0.3272,
+    0.287,
+    0.5
+  ],
+  "origin": "ground",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 29400,
+  "budget": 40000,
+  "materials": [
+    "opaque"
+  ],
+  "textures": [
+    {
+      "name": "cmn_tortoise_opaque_normal",
+      "mime": "image/jpeg",
+      "size": [
+        2048,
+        2048
+      ],
+      "bytes": 767344
+    },
+    {
+      "name": "cmn_tortoise_opaque_base",
+      "mime": "image/jpeg",
+      "size": [
+        2048,
+        2048
+      ],
+      "bytes": 646481
+    },
+    {
+      "name": "cmn_tortoise_opaque_orm",
+      "mime": "image/jpeg",
+      "size": [
+        2048,
+        2048
+      ],
+      "bytes": 562380
+    }
+  ],
+  "sockets": {},
+  "preview": "previews/assets/cmn/cmn_tortoise.jpg",
+  "generator": "pipeline/assets/cmn/ingest/cmn_tortoise.json",
+  "source_hash": "ee78e636d66719633aafee1b56526543f91dcc33",
+  "kit_version": "1.0",
+  "notes": "Tripo set 3 (no lantern). Sized by overall length 0.50 (shell ~0.38). The lantern is cmn_lokum_lantern (code)."
+}
