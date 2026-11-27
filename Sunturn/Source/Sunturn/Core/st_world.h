@@ -435,7 +435,9 @@ private:
     float lale_still_ = 0.0f;
     Vec3 lale_prev_;
     float footstep_cool_ = 0.0f;
-    Index lale_segment_ = no_index;           // nearest player segment (geometric; footsteps, on())
+    Index lale_segment_ = no_index;
+    std::vector<Vec3> light_pos_scratch_;
+    std::vector<Index> slot_items_scratch_;           // nearest player segment (geometric; footsteps, on())
 };
 
 }  // namespace st

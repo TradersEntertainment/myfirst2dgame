@@ -7,39 +7,149 @@
   "out_dir": "pipeline/_explore/lale/motion",
   "rig_json": "Sunturn/Content/Sunturn/Data/rigs/lale_draft.json",
   "clips_json": "Sunturn/Content/Sunturn/Data/clips/lale_draft.json",
-
   "hair": {
     "bun": "kept: the generator's nape knot becomes the place the doubled braid is tied (the loop hangs from under it)",
-    "braid": {"bones": 4, "bone_length": 0.065, "width": 0.04, "loop_gap": 0.026, "clearance": 0.012},
-    "strands": {"bones": 2, "use_generated_strands": true}
+    "braid": {
+      "bones": 4,
+      "bone_length": 0.065,
+      "width": 0.04,
+      "loop_gap": 0.026,
+      "clearance": 0.012
+    },
+    "strands": {
+      "bones": 2,
+      "use_generated_strands": true
+    }
   },
   "coat": {
-    "panels": {"fl": 35, "bl": 145, "fr": -35, "br": -145},
-    "joint_heights": [0.88, 0.755, 0.63, 0.505],
-    "hip_line": [0.86, 0.93],
+    "panels": {
+      "fl": 35,
+      "bl": 145,
+      "fr": -35,
+      "br": -145
+    },
+    "joint_heights": [
+      0.88,
+      0.755,
+      0.63,
+      0.505
+    ],
+    "hip_line": [
+      0.86,
+      0.93
+    ],
     "leg_cut_height": 0.585,
     "leg_radius": 0.072,
-    "vent_top": 0.70,
+    "vent_top": 0.7,
     "front_soft_deg": 14,
     "smooth_iterations": 8,
     "repair_legs": true,
     "knee_cut": 0.42
   },
-  "bag": {"hip_side": "left", "size": [0.30, 0.23, 0.07], "centre_y": 0.80, "back_offset": 0.05, "evening": false},
-  "astrolabe": {"diameter": 0.15, "chain": 0.12, "centre_y": 0.84},
-  "pole": {"length": 1.8, "butt_d": 0.030, "head_d": 0.026, "head_len": 0.22, "rest_grip_from_butt": 1.0},
-
+  "bag": {
+    "hip_side": "left",
+    "size": [
+      0.3,
+      0.23,
+      0.07
+    ],
+    "centre_y": 0.8,
+    "back_offset": 0.05,
+    "evening": false
+  },
+  "astrolabe": {
+    "diameter": 0.15,
+    "chain": 0.12,
+    "centre_y": 0.84
+  },
+  "pole": {
+    "length": 1.8,
+    "butt_d": 0.03,
+    "head_d": 0.026,
+    "head_len": 0.22,
+    "rest_grip_from_butt": 1.0
+  },
   "springs": {
     "_source": "LALE.md v2 5.1-5.5: stiffness = (2 pi f)^2, damping = zeta, gravity multiplier, limit_deg about the animated pose. wind is ours (LALE gives none): the response to the wind input, which st_motion_dump feeds with the field plus her own apparent wind.",
-    "braid":    {"f": 0.9, "stiffness": 32,  "damping": 0.35, "gravity": 1.2, "limit": 30, "wind": 0.10},
-    "strand_l": {"f": 2.2, "stiffness": 191, "damping": 0.2,  "gravity": 0.3, "limit": 25, "wind": 0.25},
-    "strand_r": {"f": 2.2, "stiffness": 191, "damping": 0.2,  "gravity": 0.3, "limit": 25, "wind": 0.25},
-    "coat_fl":  {"f": 1.2, "stiffness": 48,  "damping": 0.5,  "gravity": 1.3, "limit": 25, "wind": 0.12},
-    "coat_fr":  {"f": 1.2, "stiffness": 57,  "damping": 0.5,  "gravity": 1.0, "limit": 25, "wind": 0.14},
-    "coat_bl":  {"f": 1.4, "stiffness": 77,  "damping": 0.5,  "gravity": 1.0, "limit": 25, "wind": 0.16},
-    "coat_br":  {"f": 1.4, "stiffness": 77,  "damping": 0.5,  "gravity": 1.0, "limit": 25, "wind": 0.16},
-    "bag":      {"f": 1.0, "stiffness": 39,  "damping": 0.6,  "gravity": 2.0, "limit": 15, "wind": 0.03},
-    "astro":    {"f": 1.6, "stiffness": 101, "damping": 0.3,  "gravity": 1.0, "limit": 20, "wind": 0.02},
-    "watch":    {"f": 3.0, "stiffness": 355, "damping": 0.5,  "gravity": 1.0, "limit": 15, "wind": 0.0}
+    "braid": {
+      "f": 0.9,
+      "stiffness": 32,
+      "damping": 0.35,
+      "gravity": 1.2,
+      "limit": 30,
+      "wind": 0.05
+    },
+    "strand_l": {
+      "f": 2.2,
+      "stiffness": 191,
+      "damping": 0.2,
+      "gravity": 0.3,
+      "limit": 25,
+      "wind": 0.25
+    },
+    "strand_r": {
+      "f": 2.2,
+      "stiffness": 191,
+      "damping": 0.2,
+      "gravity": 0.3,
+      "limit": 25,
+      "wind": 0.25
+    },
+    "coat_fl": {
+      "f": 1.2,
+      "stiffness": 48,
+      "damping": 0.5,
+      "gravity": 1.3,
+      "limit": 25,
+      "wind": 0.12
+    },
+    "coat_fr": {
+      "f": 1.2,
+      "stiffness": 57,
+      "damping": 0.5,
+      "gravity": 1.0,
+      "limit": 25,
+      "wind": 0.14
+    },
+    "coat_bl": {
+      "f": 1.4,
+      "stiffness": 77,
+      "damping": 0.5,
+      "gravity": 1.0,
+      "limit": 25,
+      "wind": 0.16
+    },
+    "coat_br": {
+      "f": 1.4,
+      "stiffness": 77,
+      "damping": 0.5,
+      "gravity": 1.0,
+      "limit": 25,
+      "wind": 0.16
+    },
+    "bag": {
+      "f": 1.0,
+      "stiffness": 39,
+      "damping": 0.6,
+      "gravity": 2.0,
+      "limit": 15,
+      "wind": 0.03
+    },
+    "astro": {
+      "f": 1.6,
+      "stiffness": 101,
+      "damping": 0.3,
+      "gravity": 1.0,
+      "limit": 20,
+      "wind": 0.02
+    },
+    "watch": {
+      "f": 3.0,
+      "stiffness": 355,
+      "damping": 0.5,
+      "gravity": 1.0,
+      "limit": 15,
+      "wind": 0.0
+    }
   }
 }

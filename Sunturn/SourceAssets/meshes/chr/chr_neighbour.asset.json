@@ -1,0 +1,82 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "cinematic",
+  "assetId": "chr_neighbour",
+  "set": "chr",
+  "category": "creature",
+  "tags": [
+    "person",
+    "neighbour",
+    "kf1"
+  ],
+  "default_layer": "play",
+  "sway": "none",
+  "file": "chr_neighbour.glb",
+  "fileBytes": 622264,
+  "glb_sha1": "b3ce81e954e55ab25f7005e644b4ef5c959abcf6",
+  "bounds": {
+    "min": [
+      -0.346,
+      0,
+      -0.2115
+    ],
+    "max": [
+      0.346,
+      0.83,
+      0.1814
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    0.692,
+    0.83,
+    0.3929
+  ],
+  "origin": "ground",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 10542,
+  "budget": 40000,
+  "materials": [
+    "opaque"
+  ],
+  "textures": [
+    {
+      "name": "chr_neighbour_opaque_normal",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 81452
+    },
+    {
+      "name": "chr_neighbour_opaque_base",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 145923
+    },
+    {
+      "name": "chr_neighbour_opaque_orm",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 125972
+    }
+  ],
+  "sockets": {},
+  "preview": "previews/assets/chr/chr_neighbour.jpg",
+  "generator": "pipeline/assets/chr/ingest/chr_neighbour.json",
+  "source_hash": "32029660189e63999879d8412f9dd2fe632a70df",
+  "kit_version": "1.0",
+  "notes": "Tripo set 3, seated with a tea glass as generated (no rig: not posed). Cut to the upper body (the brief's 'seated, upper body'): below 30 % of the height, and the lap / knees in front (front 42 %, 30-56 % of the height) that would come through the wall when she leans out into the opening. Print dress re-graded to the ceiling."
+}

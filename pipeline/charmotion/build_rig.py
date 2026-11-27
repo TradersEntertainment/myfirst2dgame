@@ -632,7 +632,7 @@ def build_braid(V, heads, spec, hair_rgb, arm, nb):
             best_s = np.where(m, joint_s[i] + t * (joint_s[i + 1] - joint_s[i]), best_s)
         return best_s
     groups = chain_weights(chain_s(hair_v), joint_s, names, "head")
-    mat = material("lale_hair", hair_rgb, rough=0.5, sheen=0.3)
+    mat = material("lale_hair", hair_rgb * 0.8, rough=0.55)
     ob = make_object("lale_braid", hair_v, faces_all, arm, groups, mat)
     # the tie: a flat band of lamp wick round both layers at the nape
     cen = root + np.array([0, -0.012, 0.002])
@@ -701,7 +701,7 @@ def build_pole(heads, spec, arm, nb, rgb):
     hk = []
     for t in np.linspace(0, math.pi * 1.2, 9):
         hk.append(butt + up * (head_start + 0.06 + 0.03 * math.sin(t)) + np.array([0.012 + 0.03 * (1 - math.cos(t)), 0, 0]))
-    pieces.append(("iron", tube(np.array(hk), np.full(9, 0.004), 6, cap=True), "pole_head"))
+    pieces.append(("iron", tube(np.array(hk), np.full(9, 0.004), 6, cap=True), "pole"))
     mats = {"iron": material("pole_iron", srgb("#3A3835"), 0.5, 0.7), "wood": material("pole_ash", srgb("#6B5646"), 0.55),
             "brass": material("pole_brass", srgb("#B39858"), 0.35, 0.9)}
     obs = []
@@ -814,7 +814,7 @@ def build_astrolabe(V, heads, spec, arm, nb):
     end = disc + np.array([0, -a["diameter"], 0])
     nb.add("astro_chain", "pelvis", top, disc)
     nb.add("astro_disc", "astro_chain", disc, end)
-    brass = material("astro_brass", srgb("#B39858"), 0.3, 0.95)
+    brass = material("astro_brass", srgb("#8A7444"), 0.45, 0.9)
     steel = material("astro_chain", srgb("#8A8A88"), 0.4, 0.9)
     cen = disc + np.array([0, -a["diameter"] / 2, 0])
     path = np.array([cen + np.array([-0.005, 0, 0]), cen + np.array([0.005, 0, 0])])

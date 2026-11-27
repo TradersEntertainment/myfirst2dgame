@@ -1,0 +1,83 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "cinematic",
+  "assetId": "chr_lale_bag",
+  "set": "chr",
+  "category": "prop_small",
+  "tags": [
+    "bag",
+    "canvas",
+    "leather",
+    "kf1"
+  ],
+  "default_layer": "play",
+  "sway": "none",
+  "file": "chr_lale_bag.glb",
+  "fileBytes": 749940,
+  "glb_sha1": "557a7abd34ac0c9757b69d1039a44f1b1512e97a",
+  "bounds": {
+    "min": [
+      -0.13,
+      0,
+      -0.2496
+    ],
+    "max": [
+      0.1299,
+      0.3552,
+      0.2504
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    0.2599,
+    0.3552,
+    0.5
+  ],
+  "origin": "ground",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 10042,
+  "budget": 12000,
+  "materials": [
+    "opaque"
+  ],
+  "textures": [
+    {
+      "name": "chr_lale_bag_opaque_normal",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 155537
+    },
+    {
+      "name": "chr_lale_bag_opaque_base",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 143381
+    },
+    {
+      "name": "chr_lale_bag_opaque_orm",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 172850
+    }
+  ],
+  "sockets": {},
+  "preview": "previews/assets/chr/chr_lale_bag.jpg",
+  "generator": "pipeline/assets/chr/ingest/chr_lale_bag.json",
+  "source_hash": "1265b6cc8bb861c8400aeb34259ec00bd5ce15fd",
+  "kit_version": "1.0",
+  "notes": "Tripo set 3 holdall, re-graded (olive canvas toward #8C8371)."
+}

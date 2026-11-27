@@ -1,0 +1,82 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "cinematic",
+  "assetId": "chr_lale",
+  "set": "chr",
+  "category": "creature",
+  "tags": [
+    "person",
+    "lale",
+    "kf1"
+  ],
+  "default_layer": "play",
+  "sway": "none",
+  "file": "chr_lale.glb",
+  "fileBytes": 2195444,
+  "glb_sha1": "b3a11cbda12bd5be43ac88d4e31e000cef932a22",
+  "bounds": {
+    "min": [
+      -0.2497,
+      0,
+      -0.2
+    ],
+    "max": [
+      0.2752,
+      1.66,
+      0.217
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    0.5249,
+    1.66,
+    0.417
+  ],
+  "origin": "ground",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 39200,
+  "budget": 40000,
+  "materials": [
+    "opaque"
+  ],
+  "textures": [
+    {
+      "name": "chr_lale_opaque_normal",
+      "mime": "image/jpeg",
+      "size": [
+        2048,
+        2048
+      ],
+      "bytes": 407577
+    },
+    {
+      "name": "chr_lale_opaque_base",
+      "mime": "image/jpeg",
+      "size": [
+        2048,
+        2048
+      ],
+      "bytes": 407300
+    },
+    {
+      "name": "chr_lale_opaque_orm",
+      "mime": "image/jpeg",
+      "size": [
+        2048,
+        2048
+      ],
+      "bytes": 400673
+    }
+  ],
+  "sockets": {},
+  "preview": "previews/assets/chr/chr_lale.jpg",
+  "generator": "pipeline/assets/chr/ingest/chr_lale.json",
+  "source_hash": "9059f59432fdf33e125ce4c8b71eae2d20c09e8a",
+  "kit_version": "1.0",
+  "notes": "Tripo set 3 (brief prompt). Set 3 has no rig yet: skinned here by weight transfer from the set-2 rig (v2_woman/rigged.glb, UE mannequin names), posed from poses/lale_kf1.json, applied as a static mesh. Occlusion map dropped (Tripo ORM occlusion is empty)."
+}

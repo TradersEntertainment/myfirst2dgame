@@ -1,0 +1,82 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "cinematic",
+  "assetId": "chr_lale_bag_strap",
+  "set": "chr",
+  "category": "prop_small",
+  "tags": [
+    "leather",
+    "bag",
+    "kf1"
+  ],
+  "default_layer": "play",
+  "sway": "none",
+  "file": "chr_lale_bag_strap.glb",
+  "fileBytes": 30288,
+  "glb_sha1": "141c0f2706c297287be9712490eae54cc54797b4",
+  "bounds": {
+    "min": [
+      -0.262,
+      0.8981,
+      -0.1468
+    ],
+    "max": [
+      -0.1292,
+      1.4299,
+      0.1759
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    0.1328,
+    0.5317,
+    0.3228
+  ],
+  "origin": "custom",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 104,
+  "budget": 12000,
+  "materials": [
+    "opaque"
+  ],
+  "textures": [
+    {
+      "name": "chr_lale_bag_strap_atlas_normal",
+      "mime": "image/jpeg",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 1055
+    },
+    {
+      "name": "chr_lale_bag_strap_atlas_orm",
+      "mime": "image/jpeg",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 671
+    },
+    {
+      "name": "chr_lale_bag_strap_atlas_base",
+      "mime": "image/jpeg",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 21361
+    }
+  ],
+  "sockets": {},
+  "preview": "previews/assets/chr/chr_lale_bag_strap.jpg",
+  "generator": "pipeline/assets/chr/kf1_strap.py",
+  "source_hash": "ea994cbdb3830210e61eabc2390e85d492a12a25",
+  "kit_version": "1.0",
+  "notes": "origin = Lale's root; place with chr_lale's position and yaw."
+}
