@@ -220,7 +220,8 @@ def picture_arcs(tool, data, out):
         land = pts[-1]
         q = v.p(top[1], top[2])
         name = ("tap (%s)" % a["choices"]) if a["tap"] else ("key %d (%s)" % (a["key"], lengths[a["key"]]))
-        d.text((q[0] - 40, q[1] - 22 - 18 * i), "%s: apex %.3f m at step %d" % (name, top[2], int(top[0])), fill=col, font=F14)
+        at = (q[0] + 30, q[1] + 10) if a["tap"] else (q[0] - 40, q[1] - 22 - 18 * i)
+        d.text(at, "%s: apex %.3f m at step %d" % (name, top[2], int(top[0])), fill=col, font=F14)
         rows.append((col, "%s: choices %s, apex step target %d, fall gravity %.2f -> apex %.3f m at step %d, length %.2f m, %d steps in the air"
                      % (name, a["choices"], a["apex_steps"], a["fall_gravity"], top[2], int(top[0]), land[1], int(land[0]))))
     legend(d, 90, 690, rows)

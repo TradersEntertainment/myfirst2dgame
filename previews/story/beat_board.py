@@ -12,8 +12,8 @@ FONT = '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
 BOLD = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
 SERIF_B = '/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf'
 
-COLS = [('Act · days · 2004', 230), ('Household', 170), ('Seam (morning + evening · threshold · window)', 330),
-        ('Shiver or detail', 330), ('Kind of cost', 330), ("Lale's beat", 330), ('Her own split', 210), ('Tone', 220)]
+COLS = [('Act · days · 2004', 260), ('Household', 180), ('Seam: flames · door · window', 340),
+        ('Shiver or detail', 330), ('Kind of cost', 350), ("Lale's beat", 380), ('Her own split', 250), ('Tone', 250)]
 
 # (act colour key, cells..., shiver?, core?)  core: 'core' | 'stretch' | 'always'
 ROWS = [
@@ -70,8 +70,8 @@ def main():
     f_t = ImageFont.truetype(SERIF_B, 44)
     f_s = ImageFont.truetype(FONT, 22)
     f_h = ImageFont.truetype(BOLD, 20)
-    f = ImageFont.truetype(FONT, 19)
-    fb = ImageFont.truetype(BOLD, 19)
+    f = ImageFont.truetype(FONT, 21)
+    fb = ImageFont.truetype(BOLD, 21)
     x0, y = 70, 50
     d.text((x0, y), 'SAATLİ — the beat board (story-spine, proposed)', font=f_t, fill=INK)
     d.text((x0, y + 58), 'Kırk gün, 2004 sonbaharı · forty days, autumn 2004 · dates by the canon (day 1 = the burial, Wed 6 Oct) · '
@@ -85,7 +85,7 @@ def main():
     for (name, w), x in zip(COLS, xs):
         d.text((x + 8, y + 9), name, font=f_h, fill=(240, 236, 228))
     y += 40
-    row_h = 112
+    row_h = 120
     for act, cells, shiver, tier in ROWS:
         top = y
         d.rectangle([x0, top, x0 + 10, top + row_h], fill=ACT_COL[act])
@@ -99,7 +99,7 @@ def main():
             ly = top + 8
             for line in wrap(d, txt, font, w - 18)[:5]:
                 d.text((x + (16 if i == 0 else 8), ly), line, font=font, fill=col)
-                ly += 21
+                ly += 23
         d.line([x0, top + row_h, xs[-1], top + row_h], fill=(200, 194, 184), width=1)
         y += row_h
     for x in xs:
@@ -108,11 +108,15 @@ def main():
     y += 24
     counts = ('COUNTS (N-1)   shivers 6 (P, I, II, III, finale ×2)   ·   kinds of cost 9   ·   warm / funny 2 (Hayri, Cevdet) + two spoons   ·   '
               'refusal that stays 1 (İsmail) + 3 dark households   ·   her right questioned 1 (the full plate)')
-    d.text((x0, y), counts, font=fb, fill=INK)
-    y += 34
+    for line in wrap(d, counts, fb, xs[-1] - x0):
+        d.text((x0, y), line, font=fb, fill=INK)
+        y += 30
+    y += 6
     six = ('AT SIX (recommended core: Rahmi, Cevdet, Hayri, Meliha, İsmail, Nebahat + Lale)   the grey rows wait for the measured numbers; '
            "act III's shiver moves to the girl seen from the belfry; costs fall to 7 kinds (8 with the hidden kindness): the honest price of six.")
-    d.text((x0, y), six, font=f, fill=(90, 86, 80))
+    for line in wrap(d, six, f, xs[-1] - x0):
+        d.text((x0, y), line, font=f, fill=(90, 86, 80))
+        y += 28
     im.save(os.path.join(HERE, 'beat_board.png'), optimize=True)
     small = im.resize((W // 2, H // 2), Image.LANCZOS)
     small.save(os.path.join(HERE, 'beat_board_half.png'), optimize=True)
