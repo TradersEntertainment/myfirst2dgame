@@ -35,6 +35,10 @@ deprecated-engine-api ||| SunturnHUD.cpp ||| SlateFonts.Add(Key, FSlateFontInfo(
 newobject-wrong-arguments ||| SunturnHUD.cpp ||| NewObject<UFont>(Outer, NAME_None, RF_Transient) ||| NewObject<UFont>(Outer, RF_Transient, NAME_None) ||| 0 ||| (no matching function for call to 'NewObject'|no matching function for call to .NewObject<UFont>)
 newobject-too-many-arguments ||| SunturnHUD.cpp ||| NewObject<UFont>(Outer, NAME_None, RF_Transient) ||| NewObject<UFont>(Outer, NAME_None, RF_Transient, nullptr) ||| 0 ||| (no matching function for call to 'NewObject'|no matching function for call to .NewObject<UFont>)
 font-object-constructor-wrong-type ||| SunturnHUD.cpp ||| SlateFonts.Add(Key, FSlateFontInfo(Font, float(Points))); ||| SlateFonts.Add(Key, FSlateFontInfo(FileFonts, float(Points))); ||| 0 ||| (no matching constructor for initialization of 'FSlateFontInfo'|no matching function for call to .FSlateFontInfo::FSlateFontInfo)
+skeleton-only-forward-declared ||| SunturnSkelTest.cpp ||| #include "Animation/Skeleton.h" ||| // (include removed by self-test) ||| 0 ||| (incomplete type|member access into incomplete|invalid use of incomplete)
+skeleton-include-lint ||| SunturnSkelTest.cpp ||| #include "Animation/Skeleton.h" ||| // (include removed by self-test) ||| 1 ||| \[result-include\].*GetSkeleton
+bone-space-localspace ||| SunturnSkelTest.cpp ||| 		Pose->MarkRefreshTransformDirty(); ||| 		Pose->SetBoneTransformByName(FName(TEXT("hand_l")), RefPose[0], EBoneSpaces::LocalSpace);\n		Pose->MarkRefreshTransformDirty(); ||| 0 ||| (no member named 'LocalSpace'|'LocalSpace' is not a member)
+deprecated-setskeletalmesh ||| SunturnSkelTest.cpp ||| Component->SetSkinnedAssetAndUpdate(Mesh, true); ||| Component->SetSkeletalMesh(Mesh, true); ||| 0 ||| (no member named 'SetSkeletalMesh'|has no member named 'SetSkeletalMesh')
 EOF
 )
 

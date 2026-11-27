@@ -5,7 +5,7 @@ setup script (`Sunturn/Content/Python/`) may use (TECH_SPEC §9.1). The machine-
 `docs/ue_api_facts.json`; the mock-compile stub headers are generated from it, so **a member that is not
 in the JSON does not exist** as far as the shell is concerned.
 
-Unreal cannot run on the development machine. On **2026-11-27** the shell was compiled for the first time against a real engine (UE 5.8.4, MSVC 14.44, on the owner's PC): it built with 0 errors, and the facts that build settled are recorded in §2b and marked `[real build 2026-11-27]` in the JSON. Everything not marked that way is still from the documentation or from memory. The PC helper's **Round 3** (same day: run-time UFont text, instanced-mesh usage on imported material instances, tinted stand-ins, ray tracing pinned off) is folded in as §2c and marked `[real build 2026-11-27, round 3]`.
+Unreal cannot run on the development machine. On **2026-11-27** the shell was compiled for the first time against a real engine (UE 5.8.4, MSVC 14.44, on the owner's PC): it built with 0 errors, and the facts that build settled are recorded in §2b and marked `[real build 2026-11-27]` in the JSON. Everything not marked that way is still from the documentation or from memory. The PC helper's **Round 3** (same day: run-time UFont text, instanced-mesh usage on imported material instances, tinted stand-ins, ray tracing pinned off) is folded in as §2c and marked `[real build 2026-11-27, round 3]`. **Round 7** (characters: skinned mesh import, code-posed bones with `UPoseableMeshComponent`, `PlayAnimation`, IK retargeting from Python) is folded in as §2d and marked `[real build 2026-11-27, round 7]`. Rounds 4-6 have no section here (no `real_builds` record either).
 
 ## 0. How this was produced and what the labels mean
 
@@ -188,6 +188,76 @@ means compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27; "source" means read fro
 - Import layout confirmed: one `MaterialInstanceConstant` per glTF material at
   `/Game/Sunturn/Gen/Meshes/<id>/<id>/Materials/<slot>`, parent `/InterchangeAssets/gltf/MaterialInstances/MI_Default_Opaque`
   (engine plugin content, not ours: never modify it).
+
+---
+
+## 2d. Facts from Round 7 of the PC run (UE 5.8.4, 2026-11-27): characters
+
+Primary evidence: `docs/handoff/pc_runs/2026-11-27/REPORT.md`, "# Round 7 - characters" (B1-B3 and the block "API facts
+(UE 5.8.4) for the Linux gate"), pictures and log excerpt in `docs/handoff/pc_runs/2026-11-27/auto6/`. Code:
+`Shell/SunturnSkelTest.h/.cpp` (EXPERIMENT, commit `464d575`, active only with `-SunturnSkelTest=pose|anim`). Build:
+**0 errors / 0 warnings after one include fix**; the first build failed with **C2027 "use of undefined type 'USkeleton'"**
+(plus a follow-on C7595 printf-check error) because the file used `UAnimationAsset::GetSkeleton()` without
+`#include "Animation/Skeleton.h"`. JSON entries carry `[real build 2026-11-27, round 7]`. Labels: **VERIFIED** = the
+report quotes the declaration with engine file and line (and, where said, the shell compiled a call); **KNOWN** = the
+shell's round-7 code compiled it, but the report quotes no line, or the part is ours (parameter names, a return type);
+**UNSURE** = the report gives the line but not the parameter list: **not declared in the stubs**.
+
+| API / fact | what the real engine has | label |
+|---|---|---|
+| `UPoseableMeshComponent : USkinnedMeshComponent` | `Engine/Classes/Components/PoseableMeshComponent.h:17` | VERIFIED (new) |
+| `TArray<FTransform> BoneSpaceTransforms` | `:28`, parent-relative, rig order; public **only in practice** (after `GENERATED_UCLASS_BODY()` with no access specifier); written by the shell | VERIFIED |
+| `void SetBoneTransformByName(FName, const FTransform&, EBoneSpaces::Type)` | `:34`; Location / Rotation / Scale variants `:37-43` (lists not quoted) | VERIFIED; variants UNSURE |
+| `void RefreshBoneTransforms(FActorComponentTickFunction* = NULL)`, `void MarkRefreshTransformDirty()` | `:64`, `:77`; the shell calls `MarkRefreshTransformDirty()` | VERIFIED |
+| `namespace EBoneSpaces { enum Type : int { WorldSpace, ComponentSpace }; }` | `Engine/Classes/Components/SkinnedMeshComponent.h:135-147`; **`LocalSpace` is commented out** | VERIFIED (new) |
+| `virtual void USkinnedMeshComponent::SetSkinnedAssetAndUpdate(USkinnedAsset*, bool bReinitPose = true)` | `SkinnedMeshComponent.h:1208`; called | VERIFIED (new) |
+| `USkinnedMeshComponent::SetSkeletalMesh` | `UE_DEPRECATED(5.1)`, `:1184`; parameter list not quoted | UNSURE, **DEPRECATED 5.1** (not declared) |
+| `USkinnedAsset* GetSkinnedAsset() const`, `FVector GetBoneLocation(FName, EBoneSpaces::Type Space = WorldSpace) const` | `:1223`, `:2014`; both called | VERIFIED (new) |
+| `virtual const FReferenceSkeleton& USkinnedAsset::GetRefSkeleton() const` | `Engine/Classes/Engine/SkinnedAsset.h:57`; called | VERIFIED (new) |
+| `struct FReferenceSkeleton`: `GetNum` `:245`, `GetRefBonePose` `:267`, `FindBoneIndex(const FName&)` `:315`, `GetBoneName(const int32)` `:346`, `GetParentIndex(const int32)` `:351` | `Engine/Public/ReferenceSkeleton.h:99`; all but `GetParentIndex` called | VERIFIED (new) |
+| `void USkeletalMeshComponent::PlayAnimation(UAnimationAsset*, bool bLooping)` | `Engine/Classes/Components/SkeletalMeshComponent.h:1258`; called | VERIFIED (new) |
+| `SetAnimationMode` `:1246`, `SetAnimation` `:1267` | lines only | UNSURE (not declared) |
+| `Play(bool)` `:1276` | name, line and parameter type quoted; `void` and the parameter name are ours | KNOWN |
+| `USkeleton* UAnimationAsset::GetSkeleton() const` | `Animation/AnimationAsset.h:1187`; **`USkeleton` is only forward-declared there**: include `Animation/Skeleton.h` before using the result | VERIFIED (new); JSON `result_include` |
+| `USkeleton`, `USkeletalMesh`, `UAnimationAsset` classes, headers `Animation/Skeleton.h`, `Engine/SkeletalMesh.h`, `Animation/AnimationAsset.h` | compiled; bases (`UObject`, `USkinnedAsset`, `UObject`) not quoted (the `USkeletalMesh*` → `USkinnedAsset*` conversion compiled) | KNOWN (new) |
+| Base `UMeshComponent` of `USkinnedMeshComponent`, base `USkinnedMeshComponent` of `USkeletalMeshComponent`, base `UStreamableRenderAsset` of `USkinnedAsset` | implied by compiled calls, not quoted | KNOWN |
+| `FPlatformTime::Seconds()` (`HAL/PlatformTime.h`, Core) | used to time the pose update ("measured with `FPlatformTime::Seconds`"), compiled; no line quoted | KNOWN (new) |
+| `USceneComponent::SetRelativeRotation(FRotator, ...)`, `IsVisible()`, `Bounds`; `FQuat(FVector Axis, double AngleRad)`, `FQuat::operator*`; `FTransform::SetRotation`; `explicit FVector(double)`, `FVector::YAxisVector` / `ZAxisVector`; `INDEX_NONE` | used by `SunturnSkelTest.cpp`, compiled; no line quoted | KNOWN (new) |
+
+**Recipe: code-posed bones (B2, works on 5.8.4, no editor-made asset besides the imported mesh).**
+`NewObject<UPoseableMeshComponent>(Owner)`, `SetMobility(Movable)`, `SetupAttachment(Parent)`, `RegisterComponent()`,
+`SetSkinnedAssetAndUpdate(Mesh, true)`. Each frame: copy `GetSkinnedAsset()->GetRefSkeleton().GetRefBonePose()` (or the
+core's joint transforms, same order: index = `FReferenceSkeleton` bone index, map names once with `FindBoneIndex`) into
+`BoneSpaceTransforms` (parent-relative), then `MarkRefreshTransformDirty()`. 80 bones + 5 rotations: **7.2-8.4 µs per
+frame** on the game thread; skinning on the GPU, ~135 fps unchanged; the skin follows without stray vertices. Because
+`EBoneSpaces` has no parent space, `SetBoneTransformByName` is not the parent-relative path. Keep the component in a
+`UPROPERTY()`.
+
+**Engine animation (B3): the path exists, not usable yet.** `PlayAnimation(Asset, true)` plays through the single-node
+instance without an Animation Blueprint. Name-matched UE5 Manny clips (via `Skeleton.compatible_skeletons`) wreck the
+Tripo mesh (bind poses and bone axes differ); IK-retargeted clips collapse it (head and pelvis within 0.5 cm, bounds
+~2 cm: ~1/100 translation scale, almost certainly the Tripo FBX's units / armature scale; not fixed). The Manny / Quinn
+clips were copied locally only into `Sunturn/Content/Characters/` (excluded, nothing committed). The round recommends
+core-posed bones as the main path and baking any engine clip into our own data.
+
+**Editor Python and Interchange (headless `-run=pythonscript`, 5.8.4):**
+
+- A **skinned FBX** imports through the default Interchange stack (`AssetImportTask`) as `<name>` **SkeletalMesh** +
+  `<name>_Skeleton` + `<name>_PhysicsAsset` + one MaterialInstanceConstant + four textures; bone names kept (80). The
+  Tripo woman arrives 100 cm tall, pivot at the feet, Z up, facing ±X. Every import logs "BindPose matrix ... received
+  two different matrices from FbxCluster and FbxPose".
+- A **skinned meshopt + quantised GLB** imports **nothing** and hits an `ensure` in GLTFCore: characters come in as FBX
+  (or GLB without meshopt).
+- A skeleton set on the pipeline in the task options is ignored; `SkeletalMesh.skeleton` is **read-only** from Python;
+  `Skeleton.compatible_skeletons` is read/write.
+- `unreal.IKRigController.get_controller(rig)`: `set_skeletal_mesh`, `apply_auto_generated_retarget_definition` (29
+  chains on both rigs, retarget root `pelvis`), `apply_auto_fbik`, `get_retarget_chains`, `get_retarget_root`.
+  `unreal.IKRetargeterController`: `set_ik_rig(RetargetSourceOrTarget, rig)`, `add_default_ops`,
+  `auto_map_chains(AutoMapChainType, bool)` (FUZZY), `auto_align_all_bones`.
+  `unreal.IKRetargetBatchOperation.duplicate_and_retarget(...)` needs `AssetData`; **deprecated in 5.8** in favour of
+  `RunBatchRetarget(FIKRetargetBatchOperationInputs)` (`IKRetargetBatchOperation.h:194, 205`; Python `run_batch_retarget`).
+- **The setup's runner does not import skinned meshes yet** (the round used a separate script; its assets live in the
+  git-ignored `Content/Sunturn/Gen/Exp/`). Recorded only; the importer is unchanged.
 
 ---
 
@@ -1107,6 +1177,26 @@ kind **class** · module `Core` · include `Misc/CommandLine.h` · class KNOWN �
 |---|---|---|---|
 | `static const TCHAR* Get()` | KNOWN |  |  |
 
+### `FPlatformTime` (new)
+
+kind **struct** · module `Core` · include `HAL/PlatformTime.h` · class KNOWN · side cpp
+
+> Platform typedef in the engine (FWindowsPlatformTime on Windows); modelled as a struct. Header HAL/PlatformTime.h compiled in SunturnSkelTest.cpp (PC round 7). [real build 2026-11-27, round 7]
+
+| member | conf | python | note |
+|---|---|---|---|
+| `static double Seconds()` | KNOWN |  | Used to time the pose update (REPORT Round 7 B2: 'measured with FPlatformTime::Seconds'); compiled with UE 5.8.4 on 2026-11-27 in SunturnSkelTest.cpp (PC round 7), but the report quotes no declaration or line: KNOWN until a line is quoted. [real build 2026-11-27, round 7] |
+
+### `CoreMiscDefines` (new)
+
+kind **namespace** · module `Core` · include `Misc/CoreMiscDefines.h` · class KNOWN · side cpp
+
+> Core constants reached through CoreMinimal.h (handwritten in the stubs: _stub/base.h). [added by gate catch-up round 7]
+
+| member | conf | python | note |
+|---|---|---|---|
+| `INDEX_NONE` | KNOWN |  | enum { INDEX_NONE = -1 }; compared with FReferenceSkeleton::FindBoneIndex in SunturnSkelTest.cpp; compiled with UE 5.8.4 on 2026-11-27 in SunturnSkelTest.cpp (PC round 7), but the report quotes no declaration or line: KNOWN until a line is quoted. [real build 2026-11-27, round 7] |
+
 ### `FParse`
 
 kind **class** · module `Core` · include `Misc/Parse.h` · class KNOWN · side cpp
@@ -1243,8 +1333,11 @@ kind **struct** · module `Core` · include `Math/Vector.h` · python `unreal.Ve
 | `double Y` | VERIFIED | `y` |  |
 | `double Z` | VERIFIED | `z` |  |
 | `FVector(double InX, double InY, double InZ)` | KNOWN |  |  |
+| `explicit FVector(double InF)` | KNOWN |  | All three components = InF (uniform scale). compiled with UE 5.8.4 on 2026-11-27 in SunturnSkelTest.cpp (PC round 7), but the report quotes no declaration or line: KNOWN until a line is quoted. [real build 2026-11-27, round 7] |
 | `static const FVector ZeroVector` | KNOWN |  |  |
 | `static const FVector OneVector` | KNOWN |  |  |
+| `static const FVector YAxisVector` | KNOWN |  | (0, 1, 0). compiled with UE 5.8.4 on 2026-11-27 in SunturnSkelTest.cpp (PC round 7), but the report quotes no declaration or line: KNOWN until a line is quoted. [real build 2026-11-27, round 7] |
+| `static const FVector ZAxisVector` | KNOWN |  | (0, 0, 1). compiled with UE 5.8.4 on 2026-11-27 in SunturnSkelTest.cpp (PC round 7), but the report quotes no declaration or line: KNOWN until a line is quoted. [real build 2026-11-27, round 7] |
 | `FRotator Rotation() const` | KNOWN |  | Rotator whose +X points along this vector (roll 0). Use for camera look-at and light direction. |
 | `FVector GetSafeNormal(double Tolerance = UE_SMALL_NUMBER) const` | KNOWN |  |  |
 | `FString ToString() const` | KNOWN |  | For logging: *V.ToString(). |
@@ -1291,6 +1384,8 @@ kind **struct** · module `Core` · include `Math/Quat.h` · python `unreal.Quat
 | `static const FQuat Identity` | KNOWN |  |  |
 | `void Normalize(double Tolerance = UE_SMALL_NUMBER)` | KNOWN |  |  |
 | `FRotator Rotator() const` | KNOWN |  |  |
+| `FQuat(FVector Axis, double AngleRad)` | KNOWN |  | Axis-angle constructor (axis must be unit length, angle in radians). compiled with UE 5.8.4 on 2026-11-27 in SunturnSkelTest.cpp (PC round 7), but the report quotes no declaration or line: KNOWN until a line is quoted. [real build 2026-11-27, round 7] |
+| `FQuat operator*(const FQuat& Q) const` | KNOWN |  | Composition: A * B applies B first, then A. compiled with UE 5.8.4 on 2026-11-27 in SunturnSkelTest.cpp (PC round 7), but the report quotes no declaration or line: KNOWN until a line is quoted. [real build 2026-11-27, round 7] |
 
 ### `FTransform`
 
@@ -1308,6 +1403,7 @@ kind **struct** · module `Core` · include `Math/TransformNonVectorized.h` · p
 | `static const FTransform Identity` | KNOWN |  |  |
 | `FVector GetLocation() const` | KNOWN |  |  |
 | `FQuat GetRotation() const` | KNOWN |  |  |
+| `void SetRotation(const FQuat& NewRotation)` | KNOWN |  | compiled with UE 5.8.4 on 2026-11-27 in SunturnSkelTest.cpp (PC round 7), but the report quotes no declaration or line: KNOWN until a line is quoted. [real build 2026-11-27, round 7] |
 
 ### `FLinearColor`
 
@@ -2045,6 +2141,7 @@ kind **class** · module `Engine` · include `Components/SceneComponent.h` · ba
 | `void SetWorldTransform(const FTransform& NewTransform, bool bSweep = false, FHitResult* OutSweepHitResult = nullptr, ETeleportType Teleport = ETeleportType::None)` | VERIFIED | `set_world_transform` | Python name mirrors the K2_ (Blueprint) wrapper; the native C++ overload shown here is what C++ calls (KNOWN signature). |
 | `void SetRelativeTransform(const FTransform& NewTransform, bool bSweep = false, FHitResult* OutSweepHitResult = nullptr, ETeleportType Teleport = ETeleportType::None)` | VERIFIED | `set_relative_transform` | Python name mirrors the K2_ (Blueprint) wrapper; the native C++ overload shown here is what C++ calls (KNOWN signature). |
 | `void SetRelativeLocation(FVector NewLocation, bool bSweep = false, FHitResult* OutSweepHitResult = nullptr, ETeleportType Teleport = ETeleportType::None)` | VERIFIED | `set_relative_location` | Python name mirrors the K2_ (Blueprint) wrapper; the native C++ overload shown here is what C++ calls (KNOWN signature). |
+| `void SetRelativeRotation(FRotator NewRotation, bool bSweep = false, FHitResult* OutSweepHitResult = nullptr, ETeleportType Teleport = ETeleportType::None)` | KNOWN |  | Same shape as SetRelativeLocation (Python set_relative_rotation is the K2_ wrapper). compiled with UE 5.8.4 on 2026-11-27 in SunturnSkelTest.cpp (PC round 7), but the report quotes no declaration or line: KNOWN until a line is quoted. [real build 2026-11-27, round 7] |
 | `void SetWorldScale3D(FVector NewScale)` | VERIFIED | `set_world_scale3d` |  |
 | `void SetRelativeScale3D(FVector NewScale3D)` | VERIFIED | `set_relative_scale3d` |  |
 | `void SetVisibility(bool bNewVisibility, bool bPropagateToChildren = false)` | VERIFIED | `set_visibility` |  |
@@ -2056,6 +2153,8 @@ kind **class** · module `Engine` · include `Components/SceneComponent.h` · ba
 | `FTransform GetComponentTransform() const` | KNOWN |  | Inline accessor (KNOWN). |
 | `FVector GetComponentLocation() const` | KNOWN |  |  |
 | `FVector GetForwardVector() const` | VERIFIED | `get_forward_vector` |  |
+| `bool IsVisible() const` | KNOWN |  | Diagnostics in SunturnSkelTest.cpp (anim mode). compiled with UE 5.8.4 on 2026-11-27 in SunturnSkelTest.cpp (PC round 7), but the report quotes no declaration or line: KNOWN until a line is quoted. [real build 2026-11-27, round 7] |
+| `FBoxSphereBounds Bounds` | KNOWN |  | World-space bounds, read-only use (Origin / BoxExtent logged in SunturnSkelTest.cpp). compiled with UE 5.8.4 on 2026-11-27 in SunturnSkelTest.cpp (PC round 7), but the report quotes no declaration or line: KNOWN until a line is quoted. [real build 2026-11-27, round 7] |
 
 ### `FAttachmentTransformRules`
 
@@ -2170,6 +2269,59 @@ kind **class** · module `Engine` · include `Components/InstancedStaticMeshComp
 | `int32 NumCustomDataFloats` | VERIFIED | `num_custom_data_floats` |  |
 | `void SetCullDistances(int32 StartCullDistance, int32 EndCullDistance)` | VERIFIED | `set_cull_distances` |  |
 
+### `EBoneSpaces` (new)
+
+kind **enum** · module `Engine` · include `Components/SkinnedMeshComponent.h` · class VERIFIED · side cpp
+
+> namespace EBoneSpaces { enum Type : int { WorldSpace, ComponentSpace /* LocalSpace commented out */ }; } - Engine/Classes/Components/SkinnedMeshComponent.h:135-147 (5.8.4). There is NO parent-space (LocalSpace) enumerator: parent-relative posing goes through UPoseableMeshComponent::BoneSpaceTransforms, not through SetBoneTransformByName. docs/handoff/pc_runs/2026-11-27/REPORT.md, Round 7. [real build 2026-11-27, round 7]
+
+| member | conf | python | note |
+|---|---|---|---|
+| `EBoneSpaces::WorldSpace` | VERIFIED |  | SkinnedMeshComponent.h:135-147 (5.8.4); default of GetBoneLocation. [real build 2026-11-27, round 7] |
+| `EBoneSpaces::ComponentSpace` | VERIFIED |  | SkinnedMeshComponent.h:135-147 (5.8.4). [real build 2026-11-27, round 7] |
+
+### `USkinnedMeshComponent` (new)
+
+kind **class** · module `Engine` · include `Components/SkinnedMeshComponent.h` · base `UMeshComponent` · python `unreal.SkinnedMeshComponent` · class VERIFIED · side cpp
+
+> Base of UPoseableMeshComponent (PoseableMeshComponent.h:17) and USkeletalMeshComponent. The base UMeshComponent is KNOWN (not quoted by the report; the compiled calls SetMobility / SetupAttachment / SetRelative* / RegisterComponent on a USkinnedMeshComponent* in SunturnSkelTest.cpp prove it is a USceneComponent). The header only forward-declares USkinnedAsset in the stubs (stricter model). docs/handoff/pc_runs/2026-11-27/REPORT.md, Round 7. [real build 2026-11-27, round 7]
+
+| member | conf | python | note |
+|---|---|---|---|
+| `virtual void SetSkinnedAssetAndUpdate(USkinnedAsset* InSkinnedAsset, bool bReinitPose = true)` | VERIFIED |  | Engine/Classes/Components/SkinnedMeshComponent.h:1208 (5.8.4); called with a USkeletalMesh* after RegisterComponent in SunturnSkelTest.cpp; compiled with UE 5.8.4 on 2026-11-27 (PC round 7). Parameter name InSkinnedAsset is ours (the report quotes the type only). [real build 2026-11-27, round 7] |
+| `USkinnedAsset* GetSkinnedAsset() const` | VERIFIED |  | SkinnedMeshComponent.h:1223 (5.8.4); compiled with UE 5.8.4 on 2026-11-27 (PC round 7). [real build 2026-11-27, round 7] |
+| `FVector GetBoneLocation(FName BoneName, EBoneSpaces::Type Space = EBoneSpaces::WorldSpace) const` | VERIFIED |  | SkinnedMeshComponent.h:2014 (5.8.4); world space, cm, by default. compiled with UE 5.8.4 on 2026-11-27 (PC round 7). Parameter name BoneName is ours. [real build 2026-11-27, round 7] |
+| `void SetSkeletalMesh(USkeletalMesh* NewMesh, bool bReinitPose = true)` | UNSURE, **DEPRECATED 5.1** |  | UE_DEPRECATED(5.1) on USkinnedMeshComponent - SkinnedMeshComponent.h:1184 (5.8.4). Parameter list NOT quoted (written from memory), so it is UNSURE and the stubs do not declare it at all. Use SetSkinnedAssetAndUpdate. (USkeletalMeshComponent has its own SetSkeletalMesh, not recorded here.) [real build 2026-11-27, round 7] |
+
+### `UPoseableMeshComponent` (new)
+
+kind **class** · module `Engine` · include `Components/PoseableMeshComponent.h` · base `USkinnedMeshComponent` · python `unreal.PoseableMeshComponent` · class VERIFIED · side cpp
+
+> class UPoseableMeshComponent : public USkinnedMeshComponent - Engine/Classes/Components/PoseableMeshComponent.h:17 (5.8.4). Code-driven bones without any editor-made asset (B2): SetSkinnedAssetAndUpdate(mesh); each frame write all parent-relative transforms into BoneSpaceTransforms (reference pose from GetSkinnedAsset()->GetRefSkeleton().GetRefBonePose()), then MarkRefreshTransformDirty(). 80 bones + 5 rotations cost 7.2-8.4 us per frame on the game thread; skin follows without stray vertices. docs/handoff/pc_runs/2026-11-27/REPORT.md, Round 7. [real build 2026-11-27, round 7]
+
+| member | conf | python | note |
+|---|---|---|---|
+| `TArray<FTransform> BoneSpaceTransforms` | VERIFIED |  | PoseableMeshComponent.h:28 (5.8.4): parent-relative, rig order (index = FReferenceSkeleton bone index). Public only in practice: declared right after GENERATED_UCLASS_BODY() with no access specifier (fragile: an engine update could make it private). Written element-wise in SunturnSkelTest.cpp; compiled with UE 5.8.4 on 2026-11-27 (PC round 7). [real build 2026-11-27, round 7] |
+| `void SetBoneTransformByName(FName BoneName, const FTransform& InTransform, EBoneSpaces::Type BoneSpace)` | VERIFIED |  | PoseableMeshComponent.h:34 (5.8.4), declaration quoted by the report (parameter names are ours). Only WorldSpace / ComponentSpace exist (no LocalSpace). Not called by the shell. [real build 2026-11-27, round 7] |
+| `void SetBoneLocationByName(FName BoneName, FVector InLocation, EBoneSpaces::Type BoneSpace)` | UNSURE |  | Exists - PoseableMeshComponent.h:37-43 (Location / Rotation / Scale variants of SetBoneTransformByName); parameter list NOT quoted (from memory): not declared in the stubs. [real build 2026-11-27, round 7] |
+| `void SetBoneRotationByName(FName BoneName, FRotator InRotation, EBoneSpaces::Type BoneSpace)` | UNSURE |  | Exists - PoseableMeshComponent.h:37-43; parameter list NOT quoted (from memory): not declared. [real build 2026-11-27, round 7] |
+| `void SetBoneScaleByName(FName BoneName, FVector InScale3D, EBoneSpaces::Type BoneSpace)` | UNSURE |  | Exists - PoseableMeshComponent.h:37-43; parameter list NOT quoted (from memory): not declared. [real build 2026-11-27, round 7] |
+| `void RefreshBoneTransforms(FActorComponentTickFunction* TickFunction = NULL)` | VERIFIED |  | PoseableMeshComponent.h:64 (5.8.4), as quoted (an override in the engine; parameter name ours). Not called by the shell: MarkRefreshTransformDirty() is enough. [real build 2026-11-27, round 7] |
+| `void MarkRefreshTransformDirty()` | VERIFIED |  | PoseableMeshComponent.h:77 (5.8.4); called after writing BoneSpaceTransforms; compiled with UE 5.8.4 on 2026-11-27 (PC round 7). [real build 2026-11-27, round 7] |
+
+### `USkeletalMeshComponent` (new)
+
+kind **class** · module `Engine` · include `Components/SkeletalMeshComponent.h` · base `USkinnedMeshComponent` · python `unreal.SkeletalMeshComponent` · class VERIFIED · side cpp
+
+> Engine/Classes/Components/SkeletalMeshComponent.h (5.8.4). Base USkinnedMeshComponent is KNOWN (implied by the compiled assignment of NewObject<USkeletalMeshComponent> to a USkinnedMeshComponent* in SunturnSkelTest.cpp, not quoted). PlayAnimation plays an asset through the single-node instance without an Animation Blueprint (B3), but engine clips on the Tripo mesh are not usable yet (name-matched Manny clips wreck the mesh; retargeted clips collapse it to ~1/100 translation scale). Recommendation of the round: core-posed bones (UPoseableMeshComponent) as the main path. docs/handoff/pc_runs/2026-11-27/REPORT.md, Round 7. [real build 2026-11-27, round 7]
+
+| member | conf | python | note |
+|---|---|---|---|
+| `void PlayAnimation(UAnimationAsset* NewAnimToPlay, bool bLooping)` | VERIFIED |  | SkeletalMeshComponent.h:1258 (5.8.4); compiled with UE 5.8.4 on 2026-11-27 (PC round 7) (anim mode). [real build 2026-11-27, round 7] |
+| `void SetAnimationMode(EAnimationMode::Type InAnimationMode, bool bForceInitAnimScriptInstance = true)` | UNSURE |  | Exists - SkeletalMeshComponent.h:1246 (5.8.4); the report gives the line but not the parameter list (this one is from memory), and EAnimationMode is not recorded: not declared in the stubs. [real build 2026-11-27, round 7] |
+| `void SetAnimation(UAnimationAsset* NewAnimToPlay)` | UNSURE |  | Exists - SkeletalMeshComponent.h:1267 (5.8.4); parameter list not quoted (from memory): not declared. [real build 2026-11-27, round 7] |
+| `void Play(bool bLooping)` | KNOWN |  | SkeletalMeshComponent.h:1276 (5.8.4): the report quotes 'Play(bool)'; the return type void and the parameter name are ours. Not called by the shell. [real build 2026-11-27, round 7] |
+
 ### `UStaticMesh`
 
 kind **class** · module `Engine` · include `Engine/StaticMesh.h` · base `UStreamableRenderAsset` · python `unreal.StaticMesh` · class VERIFIED · side cpp
@@ -2193,6 +2345,60 @@ kind **struct** · module `Engine` · include `Engine/StaticMesh.h` · python `u
 | `TObjectPtr<UMaterialInterface> MaterialInterface` | VERIFIED | `material_interface` |  |
 | `FName MaterialSlotName` | VERIFIED | `material_slot_name` |  |
 | `FName ImportedMaterialSlotName` | VERIFIED | `imported_material_slot_name` |  |
+
+### `USkinnedAsset` (new)
+
+kind **class** · module `Engine` · include `Engine/SkinnedAsset.h` · base `UStreamableRenderAsset` · python `unreal.SkinnedAsset` · class VERIFIED · side cpp
+
+> Engine/Classes/Engine/SkinnedAsset.h (5.8.4). Base UStreamableRenderAsset is KNOWN (not quoted). docs/handoff/pc_runs/2026-11-27/REPORT.md, Round 7. [real build 2026-11-27, round 7]
+
+| member | conf | python | note |
+|---|---|---|---|
+| `virtual const FReferenceSkeleton& GetRefSkeleton() const` | VERIFIED |  | Engine/Classes/Engine/SkinnedAsset.h:57 (5.8.4); called on a USkeletalMesh* and on GetSkinnedAsset(); compiled with UE 5.8.4 on 2026-11-27 (PC round 7). Include ReferenceSkeleton.h to use the result. [real build 2026-11-27, round 7] |
+
+### `USkeletalMesh` (new)
+
+kind **class** · module `Engine` · include `Engine/SkeletalMesh.h` · base `USkinnedAsset` · python `unreal.SkeletalMesh` · class KNOWN · side cpp
+
+> Header Engine/SkeletalMesh.h compiled in SunturnSkelTest.cpp (PC round 7). Derives from USkinnedAsset: proven by the compiled implicit conversion USkeletalMesh* -> USkinnedAsset* (SetSkinnedAssetAndUpdate(Mesh, true)) and by Mesh->GetRefSkeleton(); direct base not quoted (KNOWN). No member of its own recorded. Import: a skinned FBX through Interchange gives <name> SkeletalMesh + <name>_Skeleton + <name>_PhysicsAsset; the Tripo test woman arrives 100 cm tall, pivot at the feet, Z up, facing +-X (needs yaw 90 and scale 1.66 in the shell). docs/handoff/pc_runs/2026-11-27/REPORT.md, Round 7. [real build 2026-11-27, round 7]
+
+| member | conf | python | note |
+|---|---|---|---|
+| (no member recorded) | | | |
+
+### `FReferenceSkeleton` (new)
+
+kind **struct** · module `Engine` · include `ReferenceSkeleton.h` · class VERIFIED · side cpp
+
+> struct FReferenceSkeleton - Engine/Public/ReferenceSkeleton.h:99 (5.8.4). Not reflected. Parameter names below are ours (the report quotes types). docs/handoff/pc_runs/2026-11-27/REPORT.md, Round 7. [real build 2026-11-27, round 7]
+
+| member | conf | python | note |
+|---|---|---|---|
+| `int32 GetNum() const` | VERIFIED |  | ReferenceSkeleton.h:245 (5.8.4); compiled with UE 5.8.4 on 2026-11-27 (PC round 7). [real build 2026-11-27, round 7] |
+| `const TArray<FTransform>& GetRefBonePose() const` | VERIFIED |  | ReferenceSkeleton.h:267 (5.8.4): parent-relative reference pose, rig order; compiled with UE 5.8.4 on 2026-11-27 (PC round 7). [real build 2026-11-27, round 7] |
+| `int32 FindBoneIndex(const FName& BoneName) const` | VERIFIED |  | ReferenceSkeleton.h:315 (5.8.4); INDEX_NONE when absent; compiled with UE 5.8.4 on 2026-11-27 (PC round 7). [real build 2026-11-27, round 7] |
+| `FName GetBoneName(const int32 BoneIndex) const` | VERIFIED |  | ReferenceSkeleton.h:346 (5.8.4); compiled with UE 5.8.4 on 2026-11-27 (PC round 7). [real build 2026-11-27, round 7] |
+| `int32 GetParentIndex(const int32 BoneIndex) const` | VERIFIED |  | ReferenceSkeleton.h:351 (5.8.4), declaration quoted by the report; not called by the shell. [real build 2026-11-27, round 7] |
+
+### `UAnimationAsset` (new)
+
+kind **class** · module `Engine` · include `Animation/AnimationAsset.h` · base `UObject` · python `unreal.AnimationAsset` · class VERIFIED · side cpp
+
+> Engine/Classes/Animation/AnimationAsset.h (5.8.4). Base UObject is KNOWN (the engine class also implements interfaces, not modelled). LESSON of the first Round 7 build: this header only forward-declares USkeleton, so using the result of GetSkeleton() without #include "Animation/Skeleton.h" fails with C2027 "use of undefined type 'USkeleton'" (plus a follow-on C7595 printf-check error). The stubs forward-declare it too and the lint (result-include) names the missing include. docs/handoff/pc_runs/2026-11-27/REPORT.md, Round 7. [real build 2026-11-27, round 7]
+
+| member | conf | python | note |
+|---|---|---|---|
+| `USkeleton* GetSkeleton() const` | VERIFIED |  | Animation/AnimationAsset.h:1187 (5.8.4); returns a type this header only forward-declares: include Animation/Skeleton.h before dereferencing it. compiled with UE 5.8.4 on 2026-11-27 (PC round 7) after the include fix. [real build 2026-11-27, round 7] |
+
+### `USkeleton` (new)
+
+kind **class** · module `Engine` · include `Animation/Skeleton.h` · base `UObject` · python `unreal.Skeleton` · class KNOWN · side cpp
+
+> Header Animation/Skeleton.h: the include fix of the first Round 7 build (C2027 without it); compiled with UE 5.8.4 on 2026-11-27. Base UObject KNOWN (the engine class also implements interfaces). No member of its own recorded (the shell only calls UObject::GetPathName on it). Python: Skeleton.compatible_skeletons is read/write (see unreal.Skeleton (python)). docs/handoff/pc_runs/2026-11-27/REPORT.md, Round 7. [real build 2026-11-27, round 7]
+
+| member | conf | python | note |
+|---|---|---|---|
+| (no member recorded) | | | |
 
 ### `UMaterialInterface`
 
@@ -2841,7 +3047,7 @@ kind **class** · module `Engine` · include `KismetSystemLibrary.h` · base `Bl
 
 kind **class** · module `UnrealEd` · include `AssetImportTask.h` · base `Object` · python `unreal.AssetImportTask` · class VERIFIED · side editor_python
 
-> Set with task.set_editor_property(name, value).
+> Set with task.set_editor_property(name, value). Round 7 (5.8.4, headless -run=pythonscript, project's default Interchange stack): a skinned FBX (Tripo rig, 80 joints) creates <name> SkeletalMesh, <name>_Skeleton Skeleton, <name>_PhysicsAsset PhysicsAsset, one MaterialInstanceConstant and four textures in the destination folder; bone names are kept; every import logs the Interchange warning 'BindPose matrix ... received two different matrices from FbxCluster and FbxPose'. A skinned meshopt + quantised GLB (Tripo rigged.glb) imports NOTHING and hits an ensure in GLTFCore (non-unit-scaled axis): characters come in as FBX (or GLB without meshopt). A skeleton set on the pipeline in the task options is ignored. The setup's runner does not import skinned meshes yet (the round used a separate script; assets in the git-ignored Content/Sunturn/Gen/Exp/). [real build 2026-11-27, round 7]
 
 | member | conf | python | note |
 |---|---|---|---|
@@ -3129,6 +3335,65 @@ kind **class** · module `Engine` · include `StaticMesh.h` · base `StreamableR
 | `static_materials: Array[StaticMaterial]` | VERIFIED | `static_materials` | mesh.get_editor_property("static_materials") -> each .material_slot_name, .material_interface |
 | `get_num_triangles(lod_index) -> int32` | VERIFIED | `get_num_triangles` |  |
 | `nanite_settings: MeshNaniteSettings` | VERIFIED | `nanite_settings` |  |
+
+### `unreal.IKRigController` (new)
+
+kind **class** · module `-` · include `-` · python `unreal.IKRigController` · class VERIFIED · side editor_python
+
+> IK Rig asset controller, driven entirely from Python (no editor UI). apply_auto_generated_retarget_definition gave the same 29 chains on the Tripo woman and on Manny (Spine, Neck, Head, legs, feet, clavicles, arms, fingers, metacarpals; retarget root pelvis). Module / header not recorded by the report. Called from a headless -run=pythonscript in UE 5.8.4 on 2026-11-27 (docs/handoff/pc_runs/2026-11-27/REPORT.md, Round 7, B3). [real build 2026-11-27, round 7]
+
+| member | conf | python | note |
+|---|---|---|---|
+| `unreal.IKRigController.get_controller(rig) -> IKRigController` | VERIFIED | `get_controller` | [real build 2026-11-27, round 7] |
+| `set_skeletal_mesh(mesh)` | VERIFIED | `set_skeletal_mesh` | [real build 2026-11-27, round 7] |
+| `apply_auto_generated_retarget_definition()` | VERIFIED | `apply_auto_generated_retarget_definition` | [real build 2026-11-27, round 7] |
+| `apply_auto_fbik()` | VERIFIED | `apply_auto_fbik` | [real build 2026-11-27, round 7] |
+| `get_retarget_chains()` | VERIFIED | `get_retarget_chains` | [real build 2026-11-27, round 7] |
+| `get_retarget_root()` | VERIFIED | `get_retarget_root` | [real build 2026-11-27, round 7] |
+
+### `unreal.IKRetargeterController` (new)
+
+kind **class** · module `-` · include `-` · python `unreal.IKRetargeterController` · class VERIFIED · side editor_python
+
+> IK Retargeter asset controller, driven from Python. How the controller object was obtained is not recorded in the report. Module / header not recorded. Called from a headless -run=pythonscript in UE 5.8.4 on 2026-11-27 (docs/handoff/pc_runs/2026-11-27/REPORT.md, Round 7, B3). [real build 2026-11-27, round 7]
+
+| member | conf | python | note |
+|---|---|---|---|
+| `set_ik_rig(RetargetSourceOrTarget, rig)` | VERIFIED | `set_ik_rig` | First argument: an unreal.RetargetSourceOrTarget value (source / target). [real build 2026-11-27, round 7] |
+| `add_default_ops()` | VERIFIED | `add_default_ops` | [real build 2026-11-27, round 7] |
+| `auto_map_chains(AutoMapChainType, bool)` | VERIFIED | `auto_map_chains` | Called with the FUZZY type of unreal.AutoMapChainType; meaning of the bool not recorded. [real build 2026-11-27, round 7] |
+| `auto_align_all_bones()` | VERIFIED | `auto_align_all_bones` | [real build 2026-11-27, round 7] |
+
+### `unreal.IKRetargetBatchOperation` (new)
+
+kind **class** · module `-` · include `IKRetargetBatchOperation.h` · python `unreal.IKRetargetBatchOperation` · class VERIFIED · side editor_python
+
+> Batch retarget of animation assets onto another skeleton. Result tonight: MF_Unarmed_Walk_Fwd_woman and MM_Idle_woman on the woman's own skeleton, but playing them collapses the figure (head and pelvis within 0.5 cm, bounds ~2 cm: a ~1/100 translation scale, almost certainly the Tripo FBX's units / armature scale). Next try: apply the rig scale in Blender before import. Called from a headless -run=pythonscript in UE 5.8.4 on 2026-11-27 (docs/handoff/pc_runs/2026-11-27/REPORT.md, Round 7, B3). [real build 2026-11-27, round 7]
+
+| member | conf | python | note |
+|---|---|---|---|
+| `duplicate_and_retarget(assets_to_retarget: Array[AssetData], source_mesh, target_mesh, ik_retarget_asset, search, replace, prefix, suffix, target_path, use_source_path, include_referenced_assets, overwrite_existing_files)` | VERIFIED, **DEPRECATED 5.8** | `duplicate_and_retarget` | Needs AssetData (not loaded assets) in assets_to_retarget. DEPRECATED in 5.8 in favour of RunBatchRetarget(FIKRetargetBatchOperationInputs) - IKRetargetBatchOperation.h:194, 205. [real build 2026-11-27, round 7] |
+| `run_batch_retarget(inputs)` | KNOWN | `run_batch_retarget` | Python name of the 5.8 replacement RunBatchRetarget(FIKRetargetBatchOperationInputs) (IKRetargetBatchOperation.h:194, 205); named by the report, not called tonight. [real build 2026-11-27, round 7] |
+
+### `unreal.Skeleton (python)` (new)
+
+kind **class** · module `Engine` · include `Animation/Skeleton.h` · python `unreal.Skeleton` · class VERIFIED · side editor_python
+
+> Called from a headless -run=pythonscript in UE 5.8.4 on 2026-11-27 (docs/handoff/pc_runs/2026-11-27/REPORT.md, Round 7, B3). [real build 2026-11-27, round 7]
+
+| member | conf | python | note |
+|---|---|---|---|
+| `compatible_skeletons: Array[...]` | VERIFIED | `compatible_skeletons` | Read / write. Adding Manny's SK_Mannequin to the woman skeleton's list lets PlayAnimation play MM_Idle, but the mesh is wrecked (bind poses and local bone axes differ although the names match): name-based playback is not enough. Element type not recorded. [real build 2026-11-27, round 7] |
+
+### `unreal.SkeletalMesh (python)` (new)
+
+kind **class** · module `Engine` · include `Engine/SkeletalMesh.h` · python `unreal.SkeletalMesh` · class VERIFIED · side editor_python
+
+> Called from a headless -run=pythonscript in UE 5.8.4 on 2026-11-27 (docs/handoff/pc_runs/2026-11-27/REPORT.md, Round 7, B3). [real build 2026-11-27, round 7]
+
+| member | conf | python | note |
+|---|---|---|---|
+| `skeleton: Skeleton` | VERIFIED | `skeleton` | READ-ONLY from Python on 5.8.4 (cannot re-point an imported mesh to another skeleton). Also: Interchange ignored a skeleton set on the pipeline passed as AssetImportTask options (the mesh still got its own skeleton). [real build 2026-11-27, round 7] |
 
 ### `unreal.StaticMeshEditorSubsystem`
 
@@ -4048,15 +4313,42 @@ Marked `[real build 2026-11-27, round 3]` in the JSON; evidence and lines in §2
 | ini | `r.RayTracing=False`, `r.Lumen.HardwareRayTracing=False` (new) | VERIFIED | live values 0 |
 | `real_builds` | Round 3 record, incl. `-unattended` behaviour | — | REPORT.md R3 |
 
+## 10g. Additions from Round 7 of the PC run (2026-11-27)
+
+Marked `[real build 2026-11-27, round 7]` in the JSON; evidence and lines in §2d. Nothing existing was downgraded or
+removed.
+
+| entry | member / change | label | evidence |
+|---|---|---|---|
+| `EBoneSpaces` (new, `Components/SkinnedMeshComponent.h`) | `WorldSpace`, `ComponentSpace` (no `LocalSpace`) | VERIFIED | `SkinnedMeshComponent.h:135-147` |
+| `USkinnedMeshComponent` (new) | `SetSkinnedAssetAndUpdate`, `GetSkinnedAsset`, `GetBoneLocation` | VERIFIED | `SkinnedMeshComponent.h:1208, 1223, 2014`; compiled |
+| `USkinnedMeshComponent` | `SetSkeletalMesh` | UNSURE, DEPRECATED 5.1 (not declared) | `:1184`, parameter list not quoted |
+| `UPoseableMeshComponent` (new) | `BoneSpaceTransforms`, `SetBoneTransformByName`, `RefreshBoneTransforms`, `MarkRefreshTransformDirty` | VERIFIED | `PoseableMeshComponent.h:17, 28, 34, 64, 77` |
+| `UPoseableMeshComponent` | `SetBoneLocationByName` / `SetBoneRotationByName` / `SetBoneScaleByName` | UNSURE (not declared) | `:37-43`, lists not quoted |
+| `USkeletalMeshComponent` (new) | `PlayAnimation` | VERIFIED | `SkeletalMeshComponent.h:1258`; compiled |
+| `USkeletalMeshComponent` | `SetAnimationMode`, `SetAnimation` | UNSURE (not declared) | `:1246, 1267`, lists not quoted |
+| `USkeletalMeshComponent` | `Play(bool)` | KNOWN | `:1276`; return type ours |
+| `USkinnedAsset` (new, `Engine/SkinnedAsset.h`) | `GetRefSkeleton` | VERIFIED | `SkinnedAsset.h:57`; compiled |
+| `FReferenceSkeleton` (new, `ReferenceSkeleton.h`) | `GetNum`, `GetRefBonePose`, `FindBoneIndex`, `GetBoneName`, `GetParentIndex` | VERIFIED | `ReferenceSkeleton.h:99, 245, 267, 315, 346, 351` |
+| `UAnimationAsset` (new, `Animation/AnimationAsset.h`) | `GetSkeleton` (`result_include`: `Animation/Skeleton.h`) | VERIFIED | `AnimationAsset.h:1187`; C2027 lesson |
+| `USkeleton` (new, `Animation/Skeleton.h`), `USkeletalMesh` (new, `Engine/SkeletalMesh.h`) | classes only, no member | KNOWN | compiled |
+| `FPlatformTime` (new, `HAL/PlatformTime.h`, Core) | `static double Seconds()` | KNOWN | compiled; no line quoted |
+| `CoreMiscDefines` (new, `Misc/CoreMiscDefines.h` via `CoreMinimal.h`) | `INDEX_NONE` | KNOWN | compiled |
+| `USceneComponent` | `SetRelativeRotation`, `IsVisible`, `Bounds` | KNOWN | compiled |
+| `FQuat`, `FTransform`, `FVector` | axis-angle constructor, `operator*`; `SetRotation`; `explicit FVector(double)`, `YAxisVector`, `ZAxisVector` | KNOWN | compiled |
+| `unreal.IKRigController`, `unreal.IKRetargeterController`, `unreal.IKRetargetBatchOperation`, `unreal.Skeleton (python)`, `unreal.SkeletalMesh (python)` (new) | methods and properties of §2d; `duplicate_and_retarget` deprecated 5.8; `run_batch_retarget` KNOWN | VERIFIED | headless Python on 5.8.4 |
+| `unreal.AssetImportTask` | note: skinned FBX / meshopt GLB behaviour; runner does not import skinned meshes yet | VERIFIED (unchanged) | B1 |
+| `real_builds` | Round 7 record with the C2027 lesson | — | REPORT.md Round 7 |
+
 ## 11. Counts and spot-checks
 
 | item | VERIFIED | KNOWN | UNSURE | total |
 |---|---|---|---|---|
-| class/struct/enum members | 784 | 354 | 19 | 1157 |
+| class/struct/enum members | 814 | 367 | 25 | 1206 |
 | console variables | 3 | 34 | 3 | 40 |
 | ini lines | 33 | 23 | 4 | 60 |
 
-Types/groups documented: 218. Members marked deprecated: 4 (all `FSlateFontInfo`, since 5.6). Python API pages downloaded and parsed: 283. Counts updated 2026-11-27 after Round 3 of the PC run (§2c, §10f).
+Types/groups documented: 234. Members marked deprecated: 6 (four `FSlateFontInfo`, since 5.6; `USkinnedMeshComponent::SetSkeletalMesh`, since 5.1; Python `IKRetargetBatchOperation.duplicate_and_retarget`, since 5.8). Python API pages downloaded and parsed: 283. Counts updated 2026-11-27 after Round 7 of the PC run (§2d, §10g).
 
 ### 11.1 Spot-checks against the raw downloaded HTML
 

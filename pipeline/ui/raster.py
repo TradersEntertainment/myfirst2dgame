@@ -319,12 +319,11 @@ def backdrop(kind: str, size=CANVAS, seed: int = 7) -> Image.Image:
     d2 = ((xx - gx * W) ** 2 + (yy - gy * H) ** 2) / (gr * H) ** 2
     glow = np.exp(-d2 * 3.0)[..., None]
     img = img + glow * (np.array(glow_c)[None, None, :] - img) * (0.55 if kind in ("night", "blue") else 0.3)
-    # air: a little haze near the horizon, vignette, grain
+    # air: a little haze near the horizon, vignette (no grain: the PNGs stay small)
     haze = np.exp(-((y - horizon) / 0.08) ** 2)[..., None]
     img = img + haze * (np.array(low)[None, None, :] - img) * 0.25
     vig = 1.0 - 0.35 * (((xx / W - 0.5) ** 2 + (yy / H - 0.5) ** 2) * 2.2)[..., None]
     img = img * np.clip(vig, 0.55, 1.0)
-    img = img + rng.normal(0, 3.0, img.shape)
     out = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8), "RGB")
     return out.filter(ImageFilter.GaussianBlur(1.2))
 

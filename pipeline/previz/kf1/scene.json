@@ -809,6 +809,63 @@
     "A"
    ],
    "block": []
+  },
+  {
+   "name": "plane_fore",
+   "asset": "sat_plane_fore",
+   "pos": [
+    110.7,
+    0.0,
+    -7.0
+   ],
+   "yaw": -10,
+   "state": "foreground framer, right"
+  },
+  {
+   "name": "wire_lamp",
+   "asset": "sat_wire_lamp",
+   "pos": [
+    106.5,
+    5.0,
+    -4.0
+   ],
+   "yaw": 0,
+   "cameras": [
+    "A"
+   ],
+   "state": "unlit; a framer near the lens of the game camera"
+  },
+  {
+   "name": "town_layers",
+   "asset": "sat_town_layers",
+   "pos": [
+    105.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 0
+  },
+  {
+   "name": "drain",
+   "asset": "sat_drain",
+   "pos": [
+    104.9,
+    -0.03,
+    -1.0
+   ],
+   "yaw": 0
+  },
+  {
+   "name": "clock_dial",
+   "asset": "sat_clock_dial",
+   "pos": [
+    105.2,
+    2.5,
+    0.915
+   ],
+   "yaw": 0,
+   "scale": 1.06,
+   "state": "code dial plate (numerals, crazing) inside the generated bezel"
   }
  ],
  "lights": [
@@ -1090,5 +1147,13 @@
   "seed": 7,
   "nits": 14.0,
   "min_elev_deg": 3
+ },
+ "clouds": {
+  "about": "thin night cloud on the sky layer (post), low over the hills, faintly moonlit",
+  "seed": 11,
+  "threshold": 0.3,
+  "height_deg": 14,
+  "opacity": 0.55,
+  "color": "#2E3448"
  }
 }

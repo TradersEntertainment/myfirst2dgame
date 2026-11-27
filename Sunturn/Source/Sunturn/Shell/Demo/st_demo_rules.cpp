@@ -91,6 +91,7 @@ std::string_view prompt_name(Prompt p) {
     switch (p) {
         case Prompt::None: return "none";
         case Prompt::KindleLokum: return "kindle_lokum";
+        case Prompt::RekindleLokum: return "rekindle_lokum";
         case Prompt::TakeTaper: return "take_taper";
         case Prompt::ReturnTaper: return "return_taper";
         case Prompt::TaperToLokum: return "taper_to_lokum";

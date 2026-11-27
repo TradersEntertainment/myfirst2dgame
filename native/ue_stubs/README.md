@@ -109,6 +109,21 @@ and casting what it uses:
   `UObject/ObjectMacros.h`; `NewObject` takes exactly `(Outer, Name, Flags)`, flags cannot be OR-ed here), the
   `virtual` `CreateDynamicMaterialInstance(..., SourceMaterial = NULL, ...)`, `SetVectorParameterValue(FName,
   FLinearColor)` by value and `UMeshComponent::GetNumMaterials()`.
+- Round 7 of the PC run (`[real build 2026-11-27, round 7]`, REPORT.md "# Round 7 - characters") added the skinned-mesh
+  API the EXPERIMENT `SunturnSkelTest.cpp` uses, as quoted: `Components/SkinnedMeshComponent.h` (`EBoneSpaces` with only
+  `WorldSpace` / `ComponentSpace` - the engine has `LocalSpace` commented out - and `USkinnedMeshComponent::
+  SetSkinnedAssetAndUpdate / GetSkinnedAsset / GetBoneLocation`), `Components/PoseableMeshComponent.h`
+  (`BoneSpaceTransforms`, `SetBoneTransformByName`, `RefreshBoneTransforms`, `MarkRefreshTransformDirty`),
+  `Components/SkeletalMeshComponent.h` (`PlayAnimation`, `Play`), `Engine/SkinnedAsset.h` (`GetRefSkeleton`),
+  `Engine/SkeletalMesh.h`, `ReferenceSkeleton.h`, `Animation/AnimationAsset.h`, `Animation/Skeleton.h`,
+  `HAL/PlatformTime.h`, and `INDEX_NONE` (in `_stub/base.h`, through `CoreMinimal.h`). Members whose parameter list the
+  report does not quote (`SetAnimationMode`, `SetAnimation`, the `SetBone*ByName` variants, the 5.1-deprecated
+  `USkinnedMeshComponent::SetSkeletalMesh`) are UNSURE and **not declared**. `Animation/AnimationAsset.h` only
+  forward-declares `USkeleton`, like the real header: the first real build of the round failed with C2027 "use of
+  undefined type 'USkeleton'" without `Animation/Skeleton.h`. The asset and component headers do not provide each
+  other or `FReferenceSkeleton` (stricter than the engine where the report is silent). `UStreamableRenderAsset` (base of
+  `UStaticMesh` and `USkinnedAsset`, no member) is a guarded snippet shared by both headers. Self-test cases
+  `skeleton-only-forward-declared`, `skeleton-include-lint`, `bone-space-localspace`, `deprecated-setskeletalmesh`.
 - `FGCObject` (facts entry, KNOWN, **internal only**) lives in `UObject/GCObject.h` (CoreUObject) and is abstract
   with its two pure virtuals (`AddReferencedObjects(FReferenceCollector&)`, `GetReferencerName() const`), as in
   UE 5.x; `FStandaloneCompositeFont` overrides both. Deriving from it without them fails to compile.
@@ -140,6 +155,10 @@ and casting what it uses:
   Ini keys marked `"engine_serialised"` in the facts (written by the editor itself, e.g. the
   `[/Script/Engine.InputSettings]` section of `DefaultInput.ini`) are accepted with any value; other keys whose
   value differs from the table are a WARN.
+- Dereferencing the result of an engine getter whose header only forward-declares the returned type without
+  including that type's header (lint `result-include`, driven by facts members with `"result_include"`; today
+  `UAnimationAsset::GetSkeleton()` -> `Animation/Skeleton.h`). The stub headers forward-declare the same way, so the
+  compile fails too ("incomplete type").
 - Use of deprecated engine API recorded in the facts (self-test case `deprecated-engine-api`: the deprecated
   `FSlateFontInfo(path, size)` constructor).
 

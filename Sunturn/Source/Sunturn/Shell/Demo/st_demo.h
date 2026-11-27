@@ -42,6 +42,9 @@ constexpr std::int32_t max_events = 32;     // per update() call
 constexpr std::int32_t band_count = 7;
 constexpr std::int32_t guide_count = 4;
 constexpr float step_s = 1.0f / 120.0f;     // the fixed sub-step
+// A burning Lokum whose hour is within this of the sky's (half a minute: the same clock minute)
+// would gain nothing from a fresh flame, so E offers no kindling there (R1.4, round 6).
+constexpr float same_hour_h = 0.5f / 60.0f;
 
 // ------------------------------------------------------------------------------------------------
 // Things of the place (CORE_DELTA 6.1 kit), one of each kind per cottage. Thing index =
@@ -250,7 +253,8 @@ struct Input {
 // ------------------------------------------------------------------------------------------------
 enum class Prompt : std::uint8_t {
     None,
-    KindleLokum,    // E: kindle Lokum (a fresh flame at the sky's hour)
+    KindleLokum,    // E: kindle Lokum (a fresh flame at the sky's hour; he is out)
+    RekindleLokum,  // E: he burns another hour: a fresh flame at the sky's hour replaces it (R1.4)
     TakeTaper,      // E: take a taper from the tin
     ReturnTaper,    // E: put the taper back (it goes out)
     TaperToLokum,   // E: hold the taper to Lokum's lantern (the flames meet, R2)

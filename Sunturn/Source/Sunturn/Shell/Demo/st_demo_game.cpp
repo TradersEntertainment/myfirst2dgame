@@ -449,12 +449,19 @@ void Game::compute_prompts() {
     const Flame& taper = flames_[idx(static_cast<std::int32_t>(FlameId::Taper))];
     const bool held = taper_ != TaperState::InTin;
     const std::int32_t focus = focus_target();
+    // E at Lokum strikes a fresh flame at the sky's hour (R1.3a). When he already burns, that
+    // replaces the hour he carries (R1.4): a prompt of its own; none when his hour is the sky's
+    // (a fresh flame would change nothing).
+    Prompt strike = Prompt::KindleLokum;
+    if (lokum.lit) {
+        strike = (st::abs_of(st::hour_delta(lokum.hour, sky_hour_)) < same_hour_h) ? Prompt::None : Prompt::RekindleLokum;
+    }
     if (astrolabe_) {
         // Raised: E at Lokum kindles with the chosen light (the rig has only Gok, the sky); no
         // meeting, no sending (R10).
         const float dlx = lokum_x_ - body_.x;
         if (std::sqrt(dlx * dlx + cfg_.lokum_z * cfg_.lokum_z) <= cfg_.kindle_range) {
-            prompt_tap_ = Prompt::KindleLokum;
+            prompt_tap_ = strike;
         }
         return;
     }
@@ -465,7 +472,7 @@ void Game::compute_prompts() {
                 prompt_tap_ = Prompt::TaperToLokum;
             }
         } else {
-            prompt_tap_ = Prompt::KindleLokum;
+            prompt_tap_ = strike;
         }
         if (lokum.lit) {
             prompt_hold_ = Prompt::PutOutLokum;
@@ -490,6 +497,7 @@ void Game::do_tap() {
     const std::int32_t taper = static_cast<std::int32_t>(FlameId::Taper);
     switch (prompt_tap_) {
         case Prompt::KindleLokum:
+        case Prompt::RekindleLokum:
             // MECHANIC 2.2: the kindling beat (Lale kneels, the sky stops); the match strikes at 1.1 s.
             beat_t_ = 0.0f;
             beat_struck_ = false;

@@ -141,6 +141,45 @@ def stars(shape, sky, scene, cam_key):
     return acc[..., None] * tint
 
 
+def clouds(rgb, sky, scene, cam_key):
+    """Thin night cloud on the sky layer: a fixed field in direction space (azimuth, elevation),
+    densest low over the hills, faintly lit by the moon; mixed over sky pixels only."""
+    S = scene.get('clouds')
+    if not S:
+        return rgb
+    from scipy.ndimage import map_coordinates
+    C = scene['cameras'][cam_key]
+    h, w = sky.shape
+    p = np.array(C['pos'], float)
+    f = np.array(C['look_at'], float) - p
+    f /= np.linalg.norm(f)
+    r = np.cross([0, 1.0, 0], f)
+    r /= np.linalg.norm(r)
+    u = np.cross(f, r)
+    t = np.tan(np.radians(C['vfov_deg']) / 2)
+    ar = C['aspect'][0] / C['aspect'][1]
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float64)
+    nx = (xx + 0.5) / w * 2 - 1
+    ny = 1 - (yy + 0.5) / h * 2
+    d = f[None, None] + r[None, None] * (nx * t * ar)[..., None] + u[None, None] * (ny * t)[..., None]
+    d /= np.linalg.norm(d, axis=-1, keepdims=True)
+    az = np.degrees(np.arctan2(d[..., 0], d[..., 2]))
+    el = np.degrees(np.arcsin(np.clip(d[..., 1], -1, 1)))
+    rng = np.random.default_rng(S['seed'])
+    field = np.zeros((90, 360))
+    for octv, amp in ((6, 1.0), (14, 0.5), (34, 0.25)):
+        g = rng.standard_normal((octv, octv * 4))
+        from scipy.ndimage import zoom
+        field += zoom(g, (90 / octv, 360 / (octv * 4)), order=3)[:90, :360] * amp
+    field = (field - field.mean()) / field.std()
+    # streaks: stretch along azimuth
+    v = map_coordinates(field, [np.clip(el * 1.6, 0, 89), (az + 180) % 360], order=1, mode='wrap')
+    dens = np.clip((v - S['threshold']) / 1.2, 0, 1) * np.exp(-np.clip(el, 0, 90) / S['height_deg'])
+    dens *= S['opacity'] * sky
+    col = display_radiance(S['color'], scene['grade']['exposure'])
+    return rgb * (1 - dens[..., None]) + col * dens[..., None]
+
+
 def bloom(x, thr, inten):
     lum = x.max(-1, keepdims=True)
     bright = x * np.clip((lum - thr) / np.maximum(lum, 1e-6), 0, None)
@@ -156,6 +195,7 @@ def grade(rgb, pos, sky, scene, cam_key, crop=False):
     C = scene['cameras'][cam_key]
     x = rgb.astype(np.float64)
     x = x + stars(x.shape[:2], sky, scene, cam_key)
+    x = clouds(x, sky, scene, cam_key)
     x = fog(x, pos, sky, C['pos'], scene['atmosphere']['height_fog'], G)
     sm = scene['atmosphere'].get('sea_mist')
     if sm and cam_key in sm.get('frames', []):
