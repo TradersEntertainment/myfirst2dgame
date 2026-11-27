@@ -154,6 +154,42 @@ class MapAtlas:
         self._open[name] = (m, (r0, r1, c0, c1))
         return m
 
+    def canvas(self, x0, y0, w_m, h_m, ppm, seed=0, base='#808080', rough=0.85):
+        """A free metric canvas (painted once across several atlas regions, so noise and wear run
+        on without seams); cut into the atlas with blit()."""
+        return Maps(int(round(w_m * ppm)), int(round(h_m * ppm)), x0, y0, w_m, h_m, seed=seed, base=base, rough=rough)
+
+    def blit(self, name, u0, v0, cv, x0, y0, w_m, h_m):
+        """Copy the window [x0, x0 + w_m] x [y0, y0 + h_m] of canvas cv into the atlas with its
+        lower-left corner at UV (u0, v0), at the canvas's own texel density. Registers `name` for
+        uv() / rect()."""
+        ppm = cv.ppm
+        c0 = int(round((x0 - cv.x0) * ppm))
+        r0 = int(round((cv.y0 + cv.h_m - (y0 + h_m)) * ppm))
+        wp, hp = int(round(w_m * ppm)), int(round(h_m * ppm))
+        wp = min(wp, cv.w - c0)
+        hp = min(hp, cv.h - r0)
+        ac0 = int(round(u0 * self.px))
+        ar1 = int(round((1 - v0) * self.px))
+        ar0 = ar1 - hp
+        if ar0 < 0 or ac0 + wp > self.px:
+            raise ValueError('%s: %dx%d px does not fit at uv (%.3f, %.3f)' % (name, wp, hp, u0, v0))
+        sl = (slice(r0, r0 + hp), slice(c0, c0 + wp))
+        dst = (slice(ar0, ar1), slice(ac0, ac0 + wp))
+        if not hasattr(cv, '_nrm'):
+            cv._nrm = normal_from_height(cv.hgt, cv.ppm, self.normal_strength)
+        self.col[dst] = cv.col[sl]
+        self.hgt[dst] = cv.hgt[sl]
+        self.rough[dst] = cv.rough[sl]
+        self.metal[dst] = cv.metal[sl]
+        self.ao[dst] = cv.ao[sl]
+        self.nrm[dst] = cv._nrm[sl]
+        u1 = (ac0 + wp) / float(self.px)
+        v1 = (self.px - ar0) / float(self.px)
+        self.rects[name] = (ac0 / float(self.px), (self.px - ar1) / float(self.px), u1, v1)
+        self.frames[name] = (x0, y0, wp / ppm, hp / ppm)
+        return self.rects[name]
+
     def uv(self, name, x, y):
         """UV of metric point (x, y) inside region `name`."""
         u0, v0, u1, v1 = self.rects[name]
