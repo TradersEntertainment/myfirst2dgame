@@ -1,6 +1,6 @@
 {
  "about": "Tripo style test (2026-11-27). One entry per generation. Credits: the Tripo MCP reports no cost or balance; see REPORT.md.",
- "generation_calls": 11,
+ "generation_calls": 14,
  "files": [
   {
    "asset": "test_tortoise",
@@ -1100,6 +1100,305 @@
     "skins": 0,
     "animations": 0
    }
+  },
+  {
+   "asset": "test_chimney_house",
+   "variant": "image",
+   "file": "test_chimney_house/image.glb",
+   "previews": [
+    "test_chimney_house/image_preview.webp"
+   ],
+   "tool": "tripo_image_to_model",
+   "params": {
+    "idempotency_key": "st-house-image-1",
+    "family": "hd",
+    "model_version": "v3.1-20260211",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "standard",
+    "delight": true,
+    "face_limit": 50000,
+    "image": "test_chimney_house/reference_image.png (uploaded through tripo_create_image_upload_grant + HTTP PUT; image_key not recorded)"
+   },
+   "task_id": "01a21e0d-e52c-7a19-8f6e-2545c597df4a",
+   "model_id": "01a21e0f-2366-7769-82e1-5f7bd66d12f0",
+   "status": "success",
+   "credits": "not reported by the MCP (see REPORT.md)",
+   "seconds_server": 81.5,
+   "task_created": "2026-11-27T17:29:16.859Z",
+   "task_finished": "2026-11-27T17:30:38.31Z",
+   "server_numbers": {
+    "risk_level": "normal",
+    "parts_known": "false"
+   },
+   "glb_url": "https://tripo-data.rg1.data.tripo3d.com/creation/algo/mdl/<account>/01a21e0d-e52c-7a19-8f6e-2545c597df4a/tripo_pbr_model_01a21e0d-e52c-7a19-8f6e-2545c597df4a_meshopt.glb (signed; query string removed)",
+   "preview_url": "https://tripo-data-public.rg1.data.tripo3d.com/creation/algo/mdl/<account>/01a21e0d-e52c-7a19-8f6e-2545c597df4a/studio_mesh.webp (signed; query string removed)",
+   "url_expires": "2026-11-28T17:31:11Z",
+   "stats": {
+    "file": "image.glb",
+    "file_bytes": 2299480,
+    "gltf_version": 2,
+    "generator": "gltfpack 1.2",
+    "meshes": 1,
+    "primitives": 1,
+    "materials": 1,
+    "material_names": [
+     "tripo_material_01a21e0d-e52c-7a19-8f6e-2545c597df4a"
+    ],
+    "nodes": 1,
+    "triangles": 46874,
+    "vertices": 27385,
+    "extensions_used": [
+     "KHR_mesh_quantization",
+     "EXT_meshopt_compression"
+    ],
+    "textures": [
+     {
+      "index": 0,
+      "name": "Color_01a21e0d-e52c-7a19-8f6e-2545c597df4a",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 494498
+     },
+     {
+      "index": 1,
+      "name": "ORM_01a21e0d-e52c-7a19-8f6e-2545c597df4a",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 582872
+     },
+     {
+      "index": 2,
+      "name": "NormalGL_01a21e0d-e52c-7a19-8f6e-2545c597df4a",
+      "mime": "image/png",
+      "encoding": "png",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 883149
+     }
+    ],
+    "bbox_min": [
+     -0.3465,
+     -0.5,
+     -0.2214
+    ],
+    "bbox_max": [
+     0.3465,
+     0.5,
+     0.2214
+    ],
+    "bbox_size": [
+     0.6931,
+     1.0,
+     0.4428
+    ],
+    "skins": 0,
+    "animations": 0
+   }
+  },
+  {
+   "asset": "test_fountain",
+   "variant": "text",
+   "file": "test_fountain/text.glb",
+   "previews": [
+    "test_fountain/text_preview.webp"
+   ],
+   "tool": "tripo_text_to_model",
+   "params": {
+    "idempotency_key": "st-fountain-text-1",
+    "family": "hd",
+    "model_version": "v3.1-20260211",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "standard",
+    "delight": true,
+    "face_limit": 50000,
+    "prompt_text": "An old public wall fountain of pale marble about 2 m tall: carved pointed arch, a brass spout over a stone basin, moss at the basin's edge, a brass cup hanging on a chain. Chunky and worn, not ornate realism. Stylized, hand-painted, storybook diorama miniature, chunky rounded forms, thick proportions, soft bevels, matte painted surfaces, clear big-medium-small detail. No photorealism, no baked-in lighting or cast shadows in the texture, neutral even lighting, a single object on a plain background.",
+    "negative_prompt": "photorealistic, realistic skin, realistic fur, baked shadows, harsh lighting, ground plane, base plate, multiple objects, text"
+   },
+   "task_id": "01a21e0e-36e1-7360-a0c6-d6ab0f420dd6",
+   "model_id": "01a21e0f-80d3-74e4-98c1-adc81a4633c2",
+   "status": "success",
+   "credits": "not reported by the MCP (see REPORT.md)",
+   "seconds_server": 84.4,
+   "task_created": "2026-11-27T17:29:37.778Z",
+   "task_finished": "2026-11-27T17:31:02.227Z",
+   "server_numbers": {
+    "risk_level": "normal",
+    "parts_known": "false"
+   },
+   "glb_url": "https://tripo-data.rg1.data.tripo3d.com/creation/algo/mdl/<account>/01a21e0e-36e1-7360-a0c6-d6ab0f420dd6/tripo_pbr_model_01a21e0e-36e1-7360-a0c6-d6ab0f420dd6_meshopt.glb (signed; query string removed)",
+   "preview_url": "https://tripo-data-public.rg1.data.tripo3d.com/creation/algo/mdl/<account>/01a21e0e-36e1-7360-a0c6-d6ab0f420dd6/studio_mesh.webp (signed; query string removed)",
+   "url_expires": "2026-11-28T17:31:30Z",
+   "stats": {
+    "file": "text.glb",
+    "file_bytes": 3398116,
+    "gltf_version": 2,
+    "generator": "gltfpack 1.2",
+    "meshes": 1,
+    "primitives": 1,
+    "materials": 1,
+    "material_names": [
+     "tripo_material_01a21e0e-36e1-7360-a0c6-d6ab0f420dd6"
+    ],
+    "nodes": 1,
+    "triangles": 47200,
+    "vertices": 27172,
+    "extensions_used": [
+     "KHR_mesh_quantization",
+     "EXT_meshopt_compression"
+    ],
+    "textures": [
+     {
+      "index": 0,
+      "name": "Color_01a21e0e-36e1-7360-a0c6-d6ab0f420dd6",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 646403
+     },
+     {
+      "index": 1,
+      "name": "ORM_01a21e0e-36e1-7360-a0c6-d6ab0f420dd6",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 404095
+     },
+     {
+      "index": 2,
+      "name": "NormalGL_01a21e0e-36e1-7360-a0c6-d6ab0f420dd6",
+      "mime": "image/png",
+      "encoding": "png",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 2002159
+     }
+    ],
+    "bbox_min": [
+     -0.2616,
+     -0.5,
+     -0.2589
+    ],
+    "bbox_max": [
+     0.2616,
+     0.5,
+     0.2589
+    ],
+    "bbox_size": [
+     0.5232,
+     1.0,
+     0.5179
+    ],
+    "skins": 0,
+    "animations": 0
+   }
+  },
+  {
+   "asset": "test_fountain",
+   "variant": "lowpoly",
+   "file": "test_fountain/lowpoly.glb",
+   "previews": [
+    "test_fountain/lowpoly_preview.webp"
+   ],
+   "tool": "tripo_text_to_model",
+   "params": {
+    "idempotency_key": "st-fountain-lowpoly-1",
+    "family": "smart_mesh",
+    "model_version": "Nexus-v2.0-20260801",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "standard",
+    "delight": true,
+    "face_limit": 8000,
+    "quad": false,
+    "prompt_text": "An old public wall fountain of pale marble about 2 m tall: carved pointed arch, a brass spout over a stone basin, moss at the basin's edge, a brass cup hanging on a chain. Chunky and worn, not ornate realism. Stylized, hand-painted, storybook diorama miniature, chunky rounded forms, thick proportions, soft bevels, matte painted surfaces, clear big-medium-small detail. No photorealism, no baked-in lighting or cast shadows in the texture, neutral even lighting, a single object on a plain background."
+   },
+   "task_id": "01a21e0e-66d8-782d-a377-f57cccbf02f8",
+   "model_id": "01a21e0f-46ef-79cf-8b56-6a04756283ee",
+   "status": "success",
+   "credits": "not reported by the MCP (see REPORT.md)",
+   "seconds_server": 57.3,
+   "task_created": "2026-11-27T17:29:50.066Z",
+   "task_finished": "2026-11-27T17:30:47.407Z",
+   "server_numbers": {
+    "risk_level": "normal",
+    "parts_known": "false"
+   },
+   "glb_url": "https://tripo-data.rg1.data.tripo3d.com/creation/algo/mdl/<account>/01a21e0e-66d8-782d-a377-f57cccbf02f8/tripo_pbr_model_01a21e0e-66d8-782d-a377-f57cccbf02f8_meshopt.glb (signed; query string removed)",
+   "preview_url": "https://tripo-data-public.rg1.data.tripo3d.com/creation/algo/mdl/<account>/01a21e0e-66d8-782d-a377-f57cccbf02f8/studio_mesh.webp (signed; query string removed)",
+   "url_expires": "2026-11-28T17:31:47Z",
+   "stats": {
+    "file": "lowpoly.glb",
+    "file_bytes": 3205804,
+    "gltf_version": 2,
+    "generator": "gltfpack 1.2",
+    "meshes": 1,
+    "primitives": 1,
+    "materials": 1,
+    "material_names": [
+     "tripo_material_01a21e0e-66d8-782d-a377-f57cccbf02f8"
+    ],
+    "nodes": 1,
+    "triangles": 8688,
+    "vertices": 5586,
+    "extensions_used": [
+     "KHR_mesh_quantization",
+     "EXT_meshopt_compression"
+    ],
+    "textures": [
+     {
+      "index": 0,
+      "name": "Color_01a21e0e-66d8-782d-a377-f57cccbf02f8",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 649876
+     },
+     {
+      "index": 1,
+      "name": "ORM_01a21e0e-66d8-782d-a377-f57cccbf02f8",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 383861
+     },
+     {
+      "index": 2,
+      "name": "NormalGL_01a21e0e-66d8-782d-a377-f57cccbf02f8",
+      "mime": "image/png",
+      "encoding": "png",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 2097491
+     }
+    ],
+    "bbox_min": [
+     -0.2161,
+     -0.4998,
+     -0.2336
+    ],
+    "bbox_max": [
+     0.2161,
+     0.4998,
+     0.2336
+    ],
+    "bbox_size": [
+     0.4321,
+     0.9995,
+     0.4673
+    ],
+    "skins": 0,
+    "animations": 0
+   }
   }
  ],
  "references": [
@@ -1114,9 +1413,5 @@
    "how": "crop x790-1020 y8-548 of previews/_explore/style_b_fluffy/dawn.png, upscaled 2x bicubic"
   }
  ],
- "not_generated": [
-  "test_chimney_house/image",
-  "test_fountain/text",
-  "test_fountain/lowpoly"
- ]
+ "not_generated": []
 }
