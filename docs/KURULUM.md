@@ -90,10 +90,12 @@ Türkçe harfler bazen sorun çıkarıyor.
 
 1. <https://www.unrealengine.com/download> adresine git, **Epic Games Launcher**'ı (Epic'in
    oyun ve motor yükleyicisi) indir ve kur. Açılınca Epic hesabınla giriş yap.
-2. Sol taraftaki menüden **Unreal Engine**'e tıkla, sonra üstteki **Library** (kitaplık)
-   sekmesine geç.
-3. **ENGINE VERSIONS** (motor sürümleri) yazısının yanındaki **+** düğmesine tıkla. Yeni bir
-   motor kutusu belirir.
+2. Sol taraftaki menüden **Unreal Engine**'e tıkla, sonra **en üstteki** sekmelerden
+   **Library**'ye geç. Launcher Türkçe ise bu sekmenin adı **Kütüphane**'dir. Dikkat: sol
+   menüde de bir "Kütüphane" var, o oyunların listesi; bize lazım olan üstteki sekme.
+3. **ENGINE VERSIONS** (Türkçe: **MOTOR SÜRÜMLERİ**) yazısının yanındaki **+** düğmesine tıkla.
+   Yeni bir motor kutusu belirir. (Burada zaten bir **5.8** kutusu varsa motor kuruludur:
+   kutuda **Update / Güncelle** yazıyorsa basıp son düzeltme sürümüne getir ve 3. bölüme geç.)
 4. Kutudaki sürüm numarasının yanındaki küçük oka tıklayıp **5.8** ile başlayan en yeni sürümü
    seç (bugün 5.8.4). **"5.9 Preview" seçme** — o bir deneme sürümü, bizim proje 5.8 için.
 5. Kutudaki **Install** (kur) düğmesine bas. Küçük bir pencere açılır; 6. ve 7. adımlar bu
@@ -119,8 +121,9 @@ Türkçe harfler bazen sorun çıkarıyor.
    Windows izin isterse **Evet** de. İndirme başlar; kutuda bir ilerleme çubuğu görürsün.
    Onlarca GB indirir; bilgisayarı açık bırak ve uyku moduna geçmesin.
 
-**Tamam işareti:** **Library** sekmesinde 5.8 kutusunda **Launch** (başlat) düğmesi
-görünüyorsa kurulum bitmiştir. **Launch'a basmana gerek yok**; projeyi daha sonra kendi
+**Tamam işareti:** **Library** sekmesinde 5.8 kutusunda **Launch** (Türkçe: **Başlat**) düğmesi
+görünüyorsa kurulum bitmiştir. Kutuda duraklat simgesi, yüzde ya da "Başlatılıyor" yazıyorsa
+hâlâ iniyor demektir. **Launch'a basmana gerek yok**; projeyi daha sonra kendi
 dosyasından açacağız.
 
 **Takılırsan:** Bazı kişilerde (Kasım 2026) **Library** boş görünüyor ve **+** düğmesi hiçbir şey
@@ -148,6 +151,14 @@ tamamlayacağız. (Visual Studio'yu açıp kullanman gerekmeyecek; sadece parça
    adresinden **Visual Studio 2022 Community** (ücretsiz) sürümünü indirip kur; aşağıdaki
    seçimleri kurulum sırasında yap.
 
+> Installer Türkçe ise düğmeler şöyle görünür: **Update** = **Güncelleştir**, **Modify** =
+> **Değiştir**, **Launch** = **Başlat**, **Workloads** = **İş yükleri**, **Individual
+> components** = **Bağımsız bileşenler**, **Installation details** = **Yükleme ayrıntıları**.
+> İş yüklerinin Türkçe adları: **C++ ile masaüstü geliştirme**, **C++ ile oyun geliştirme**,
+> **.NET masaüstü geliştirme**.
+>
+> Bilgisayarında hem 2022 hem 2026 varsa sorun değil; bu bölümdeki her şeyi **2022** kartında yap.
+>
 > Bilgisayarında sadece **Visual Studio 2026** varsa: Unreal 5.8 bazı bilgisayarlarda onunla
 > derlemeyi reddediyor ("Visual Studio 2022 must be installed" hatası bildirildi). En güvenli
 > yol, yanına Visual Studio 2022 Community'yi de kurmak. İkisi birlikte sorunsuz yaşar.
@@ -510,15 +521,29 @@ Proje klasöründeki dosyaları elle değiştirdiysen GitHub Desktop "çakışma
 ## 11. İsteğe bağlı: bilgisayarını Claude'a bağlamak
 
 Ben bulutta çalışıyorum ve senin bilgisayarına kendiliğimden ulaşamam; bu yüzden her deneme
-"sen çalıştır, bana gönder" diye ilerliyor. İstersen bunu kısaltabiliriz: bilgisayarına
-**Claude Desktop** uygulamasını kurup proje klasörünü **Settings → Claude Code → Remote
-Control** (ayarlar → Claude Code → uzaktan kontrol) sayfasında paylaşabilirsin (bu sayfa her
-sürümde klasör eklemeye izin vermeyebilir), ya da proje klasöründe açtığın bir terminalde
-`claude remote-control` komutunu çalıştırabilirsin. O zaman ben o klasörü kullanmak için izin
-isteyebilir, onay verirsen derlemeyi, çalıştırmayı ve günlükleri okumayı senin bilgisayarında
-kendim yapabilirim; gidip gelmelerin çoğu ortadan kalkar. Yine de bulutta çalışan bir
-oturumdan bu bağlantı her zaman kurulamayabilir. Bu rehberdeki elle yapılan yol ise her zaman
-çalışır.
+"sen çalıştır, bana gönder" diye ilerliyor. Bunu kısaltmanın denenmiş bir yolu var: bilgisayarında
+bir **yardımcı Claude oturumu** açmama izin verirsin; derlemeyi, hata düzeltmeyi ve günlükleri
+okumayı o yapar, ben buradan yönetirim.
+
+1. Bilgisayarında **Claude Code** kurulu olmalı ve **benimle konuştuğun hesapla** açık olmalı
+   (kontrol: komut satırında `claude` yaz, içinde `/status` yaz; hesap farklıysa `/login`).
+   Sonra `/exit` ile çık.
+2. **Başlat** menüsüne `cmd` yazıp **Komut İstemi**'ni aç ve sırayla şunları yaz:
+   ```
+   cd /d C:\Sunturn
+   claude remote-control
+   ```
+   Komut Claude'un sohbet kutusuna değil, **düz komut satırına** yazılır.
+3. Sorulara cevap: "Trust C:\Sunturn?" → **y**, "Enable Remote Control?" → **y**,
+   "Choose [1/2]" → **1** (same-dir). Ekranda **Connected** yazınca tamam.
+4. **Bu pencereyi kapatma.** Bana "açtım" yaz. İlk seferde Claude uygulamasında bir **onay kartı**
+   çıkar (bu oturumun bilgisayarını kullanmasına izin veriyor musun diye); kabul et.
+5. Yardımcı oturum komut çalıştırmak için izin sorarsa onayla (oturum boyunca izin veren
+   seçeneği seçersen her komutta sormaz). Unreal Editor ekranında kendiliğinden açılabilir;
+   dokunma. Durdurmak için o pencerede **Ctrl+C**.
+
+Yardımcı tuşa basamaz: **Play** ve **F9** yine sende (7. ve 8. bölüm). Bağlantı kurulamazsa da
+sorun değil; bu rehberdeki elle yapılan yol her zaman çalışır.
 
 ---
 
@@ -551,5 +576,6 @@ oturumdan bu bağlantı her zaman kurulamayabilir. Bu rehberdeki elle yapılan y
 - Send back: two F9 screenshots (day before walking, night), `Saved\SunturnDiagnostics.txt`,
   `Saved\Logs\SunturnSetup.log`; on build failure `Saved\Logs\SunturnBuild.log`; on crash
   `Saved\Logs\Sunturn.log`.
-- Optional: Claude Desktop Remote Control / `claude remote-control` may let Claude build and run
-  on the PC directly; the manual route always works.
+- Optional: run `claude remote-control` in `C:\Sunturn` (enable = y, spawn mode = 1) and keep the
+  window open; after a one-time approval card Claude can start a helper session on the PC that
+  builds, fixes and reads logs there. Play and F9 remain manual. The manual route always works.

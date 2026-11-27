@@ -33,11 +33,12 @@ Unreal cannot run in the cloud environment (no GPU, no engine download). All gam
 verified here with Blender renders.
 
 **The owner's PC (answers to the two questions the first session left open):**
-- Windows 11. **Unreal Engine 5.8.4** from the Epic Games Launcher (default path
-  `C:\Program Files\Epic Games\UE_5.8`). **Visual Studio 2022 17.14.45** with the workloads
-  "Game development with C++", "Desktop development with C++", ".NET desktop development".
-  Visual Studio 2026 (18.12.1) is installed side by side — Unreal 5.8 has reported problems with
-  it; we build with VS 2022 (MSVC 14.44).
+- Windows 11. **Unreal Engine 5.8.4** from the Epic Games Launcher, installed at
+  **`D:\Epic Games\UE_5.8`** (not the default `C:\Program Files\Epic Games\UE_5.8`).
+  **Visual Studio 2022 17.14.45** (MSVC 14.44.35207) with the workloads "Game development with
+  C++", "Desktop development with C++", ".NET desktop development". Visual Studio 2026 (18.12.1,
+  MSVC 14.52) is installed side by side — Unreal 5.8 has reported problems with it; we want the
+  VS 2022 toolchain (see the PC run report for which one UnrealBuildTool really picked).
 - The repository is cloned with GitHub Desktop to **`C:\Sunturn`** (project: `C:\Sunturn\Sunturn`).
   The owner's Desktop / Documents live inside OneDrive with Turkish letters in the path — never
   put the project there.
