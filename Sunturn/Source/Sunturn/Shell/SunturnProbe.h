@@ -159,6 +159,7 @@ private:
 
 	// ---- the light maquette ----
 	bool bDemo = false;
+	bool bDemoTurnLogged = false;   // the last sky-turn state written to the log (see UpdateDemo)
 	bool bForceDemo = false;
 	FString DemoState;                       // the authored state to start in (empty: "start")
 	stdemo::Game DemoGame;

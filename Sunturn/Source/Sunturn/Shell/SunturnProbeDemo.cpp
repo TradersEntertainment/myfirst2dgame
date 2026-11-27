@@ -13,6 +13,7 @@
 
 #include "Shell/SunturnDiagnostics.h"
 #include "Shell/SunturnFiles.h"
+#include "Shell/SunturnLog.h"
 #include "Shell/SunturnProbeSky.h"
 #include "Shell/SunturnSpace.h"
 
@@ -345,6 +346,39 @@ void FSunturnProbe::UpdateDemo(float DeltaSeconds, const FSunturnInput& Input, F
 	Hour = F.sky_hour;
 	TimeSeconds += DeltaSeconds;
 
+	// One log line per accepted player action (Saved/Logs/Sunturn.log, "LogSunturn: demo ..."), so a
+	// report from the owner can be matched to what the rig really did. Read-only; the game is untouched.
+	for (int32 Index = 0; Index < F.event_count && Index < stdemo::max_events; ++Index)
+	{
+		const stdemo::Event& Ev = F.events[static_cast<std::size_t>(Index)];
+		const TCHAR* What = nullptr;
+		switch (Ev.kind)
+		{
+		case stdemo::EventKind::Kindled:       What = TEXT("kindled"); break;
+		case stdemo::EventKind::PutOut:        What = TEXT("put out"); break;
+		case stdemo::EventKind::TaperTaken:    What = TEXT("taper taken"); break;
+		case stdemo::EventKind::TaperReturned: What = TEXT("taper returned"); break;
+		case stdemo::EventKind::LokumStays:    What = TEXT("Lokum stays (Q)"); break;
+		case stdemo::EventKind::LokumComes:    What = TEXT("Lokum comes (Q)"); break;
+		case stdemo::EventKind::GuideDone:     What = TEXT("guide item done"); break;
+		case stdemo::EventKind::GuideComplete: What = TEXT("guide complete"); break;
+		default: break;   // Bloom / ThingChanged: consequences, not actions
+		}
+		if (What != nullptr)
+		{
+			UE_LOG(LogSunturn, Log, TEXT("demo %.1fs: %s (flame %d, index %d, hour %.2f)"), TimeSeconds, What,
+				Ev.flame, Ev.index, double(Ev.hour));
+		}
+	}
+	// Turning the sky (Tab + A/D, wheel, LB/RB): one line when it starts and one when it stops.
+	const bool bTurningNow = FMath::Abs(Input.TurnAxis) > 0.01f || FMath::Abs(Input.TurnNotches) > 0.0f;
+	if (bTurningNow != bDemoTurnLogged)
+	{
+		bDemoTurnLogged = bTurningNow;
+		UE_LOG(LogSunturn, Log, TEXT("demo %.1fs: sky turn %s at %.2f h"), TimeSeconds, bTurningNow ? TEXT("starts") : TEXT("stops"),
+			double(F.sky_hour));
+	}
+
 	// ---- 2. sky (the probe's own day table) with the demo's exposure offsets ----
 	SunturnProbeSky::Evaluate(F.sky_hour, Out.Sky, Lamp, Daylight);
 	Out.Sky.ExposureBiasEv += FMath::Lerp(ExposureNightEv, ExposureDayEv, Daylight);
@@ -591,14 +625,15 @@ void FSunturnProbe::BuildDemoUi(const FSunturnProbeUiInfo& Info, TArray<FSunturn
 	AddPrompt(F.prompt_tap);
 	AddPrompt(F.prompt_hold);
 	AddPrompt(F.prompt_q);
+	// Above the help panel (which starts at y = 924 for four lines): at y = 930 the two overlapped.
 	if (!Prompt.IsEmpty())
 	{
-		UiRoundRect(Ui, 560.0f, 930.0f, 800.0f, 52.0f, 16.0f, Panel);
-		UiText(Ui, Prompt, 960.0f, 942.0f, ESunturnFont::Ui, 24.0f, Cream, ESunturnAlign::Center);
+		UiRoundRect(Ui, 560.0f, 852.0f, 800.0f, 52.0f, 16.0f, Panel);
+		UiText(Ui, Prompt, 960.0f, 864.0f, ESunturnFont::Ui, 24.0f, Cream, ESunturnAlign::Center);
 	}
 	if (F.hold_progress > 0.0f)
 	{
-		UiRect(Ui, 760.0f, 988.0f, 400.0f * F.hold_progress, 4.0f, Brass);
+		UiRect(Ui, 760.0f, 910.0f, 400.0f * F.hold_progress, 4.0f, Brass);
 	}
 
 	// ---- the help panel (bottom right, Turkish first) ----
