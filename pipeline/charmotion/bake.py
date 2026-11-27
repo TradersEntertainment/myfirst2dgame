@@ -640,13 +640,14 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--spec", default="lale_draft")
     ap.add_argument("--only", default="")
+    ap.add_argument("--tag", default="")
     ap.add_argument("--preview", default="", help="write the solved model-space joints as a pseudo dump (JSON)")
     args = ap.parse_args(argv)
     spec = common.load_spec(args.spec)
     with open(os.path.join(common.PKG, "specs", args.spec + "_clips.json"), encoding="utf-8") as f:
         cs = json.load(f)
     fps = cs["fps"]
-    sk = Skeleton(common.repo_path(spec["rig_json"]))
+    sk = Skeleton(common.rig_path(spec, args.tag))
     solver = Solver(sk)
     names = [c["name"] for c in cs["clips"] if not args.only or c["name"] in args.only.split(",")]
     baked = {}
@@ -691,7 +692,7 @@ def main(argv=None):
               "root_speed": c.get("root_speed", 0.0), "tracks": tracks, "events": c.get("events", [])}
         clips_out.append(co)
     out = {"format": 1, "id": spec["id"], "rig": spec["id"], "fps": fps, "clips": clips_out}
-    path = common.repo_path(spec["clips_json"])
+    path = common.clips_path(spec, args.tag)
     with open(path, "w", encoding="utf-8") as f:
         f.write('{"format": 1, "id": "%s", "rig": "%s", "fps": %s,\n "clips": [\n' % (spec["id"], spec["id"], json.dumps(fps)))
         for i, co in enumerate(clips_out):

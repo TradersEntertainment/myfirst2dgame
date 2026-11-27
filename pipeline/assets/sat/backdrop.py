@@ -350,13 +350,13 @@ def bakery_corner(k):
     bar = slab('bar', -0.02, 0.02, 0.05, 0.08, WIN[2], WIN[3])
     uv_project(bar, A, 'wood')
     parts.append(bar)
-    glass = slab('steam', WIN[0], WIN[1], 0.08, 0.085, WIN[2], WIN[3], slot='glass_steam')
-    uvg = glass.data.uv_layers[0].data
-    for p_ in glass.data.polygons:
+    pane = slab('steam', WIN[0], WIN[1], 0.08, 0.085, WIN[2], WIN[3], slot='glass_steam')
+    uvg = pane.data.uv_layers[0].data
+    for p_ in pane.data.polygons:
         for li in p_.loop_indices:
-            c = glass.data.vertices[glass.data.loops[li].vertex_index].co
+            c = pane.data.vertices[pane.data.loops[li].vertex_index].co
             uvg[li].uv = ((c.x - WIN[0]) / (WIN[1] - WIN[0]), (c.z - WIN[2]) / (WIN[3] - WIN[2]))
-    parts.append(glass)
+    parts.append(pane)
     for o in (grid('inner_back', -1.4, 1.4, 0.0, 3.0, y=1.6, nx=2, nz=2),
               grid('inner_floor', -1.4, 1.4, 0.1, 1.6, y=0.0, nx=2, nz=2)):
         uv_project(o, A, 'inside')

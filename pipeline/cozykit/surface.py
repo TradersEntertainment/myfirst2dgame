@@ -482,10 +482,13 @@ def terracotta(m, salt=0, bloom=0.4, moss_side=None, fade=0.5):
     """Terracotta: sun-faded, white salt bloom, moss on the shaded side (mask)."""
     n = m.noise(0.05, 4, salt=salt + 91)
     nl = m.noise(0.3, 3, salt=salt + 92)
-    col = lerp(hexc('#A3735C'), hexc('#B98A72'), np.clip(fade + nl * 0.3, 0, 1))
-    col = col * (0.93 + 0.08 * n[..., None])
-    salt_m = np.clip(smooth(m.noise(0.08, 4, salt=salt + 93), 0.1, 0.6) * bloom, 0, 1)
-    col = lerp(col, hexc('#CFC6B6'), salt_m * 0.8)
+    col = lerp(hexc('#9C705C'), hexc('#AE8770'), np.clip(fade + nl * 0.15, 0, 1))
+    col = col * (0.94 + 0.06 * n[..., None])
+    # salt bloom: fine crystalline crust, densest in a band above the soil line and at the foot
+    fine = m.noise(0.012, 3, salt=salt + 93)
+    band = smooth(m.noise(0.25, 3, salt=salt + 95), -0.2, 0.6)
+    salt_m = np.clip(smooth(fine, 0.25, 0.7) * band * bloom, 0, 1)
+    col = lerp(col, hexc('#C9C0B0'), salt_m * 0.6)
     if moss_side is not None:
         mm = np.clip(moss_side * smooth(m.noise(0.06, 4, salt=salt + 94), -0.1, 0.5), 0, 1)
         col = lerp(col, hexc('#5E6150'), mm * 0.8)

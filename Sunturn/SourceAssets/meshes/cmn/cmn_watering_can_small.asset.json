@@ -1,0 +1,81 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "cinematic",
+  "assetId": "cmn_watering_can_small",
+  "set": "cmn",
+  "category": "prop_small",
+  "tags": [
+    "copper",
+    "can",
+    "kf1"
+  ],
+  "default_layer": "play",
+  "sway": "none",
+  "file": "cmn_watering_can_small.glb",
+  "fileBytes": 125792,
+  "glb_sha1": "6849d4f00fc2d84d14623ad8482665951f3f2ec9",
+  "bounds": {
+    "min": [
+      -0.0832,
+      0,
+      -0.0659
+    ],
+    "max": [
+      0.1873,
+      0.1726,
+      0.0657
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    0.2704,
+    0.1726,
+    0.1316
+  ],
+  "origin": "ground",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 278,
+  "budget": 12000,
+  "materials": [
+    "opaque"
+  ],
+  "textures": [
+    {
+      "name": "cmn_watering_can_small_atlas_normal",
+      "mime": "image/jpeg",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 71084
+    },
+    {
+      "name": "cmn_watering_can_small_atlas_orm",
+      "mime": "image/jpeg",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 22867
+    },
+    {
+      "name": "cmn_watering_can_small_atlas_base",
+      "mime": "image/jpeg",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 19267
+    }
+  ],
+  "sockets": {},
+  "preview": "previews/assets/cmn/cmn_watering_can_small.jpg",
+  "generator": "pipeline/assets/cmn/kf1_props.py",
+  "source_hash": "664b41a23feb1560938b7f79a89f67c92edfaaac",
+  "kit_version": "1.0"
+}

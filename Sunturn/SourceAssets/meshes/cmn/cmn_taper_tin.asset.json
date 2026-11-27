@@ -1,0 +1,82 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "cinematic",
+  "assetId": "cmn_taper_tin",
+  "set": "cmn",
+  "category": "prop_small",
+  "tags": [
+    "tin",
+    "taper",
+    "kf1"
+  ],
+  "default_layer": "play",
+  "sway": "none",
+  "file": "cmn_taper_tin.glb",
+  "fileBytes": 153220,
+  "glb_sha1": "fd8e8885ccdb4d61e0ef77e5c137a6b94ab3c523",
+  "bounds": {
+    "min": [
+      -0.0603,
+      0,
+      -0.0406
+    ],
+    "max": [
+      0.0731,
+      0.3387,
+      0.065
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    0.1334,
+    0.3387,
+    0.1056
+  ],
+  "origin": "ground",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 448,
+  "budget": 12000,
+  "materials": [
+    "opaque"
+  ],
+  "textures": [
+    {
+      "name": "cmn_taper_tin_atlas_normal",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 21990
+    },
+    {
+      "name": "cmn_taper_tin_atlas_orm",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 38729
+    },
+    {
+      "name": "cmn_taper_tin_atlas_base",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 65405
+    }
+  ],
+  "sockets": {},
+  "preview": "previews/assets/cmn/cmn_taper_tin.jpg",
+  "generator": "pipeline/assets/cmn/kf1_props.py",
+  "source_hash": "f3e3d8944a2451a9de9cd564afc13a01502c134a",
+  "kit_version": "1.0",
+  "notes": "grandfather's taper tin; hung on a nail through a hole at the back top."
+}

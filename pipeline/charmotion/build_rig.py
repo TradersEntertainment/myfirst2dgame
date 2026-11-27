@@ -966,6 +966,11 @@ def main(argv=None):
     arm, body = import_figure(src)
     normalise(arm, body, spec["height"])
     heads = bone_heads(arm)
+    before = body.copy()
+    before.data = body.data.copy()
+    before.name = "lale_body_before"
+    bpy.context.scene.collection.objects.link(before)
+    before.hide_render = True
     V, W, names = mesh_arrays(body)
     uv = vertex_uv(body)
     img = base_image(body)

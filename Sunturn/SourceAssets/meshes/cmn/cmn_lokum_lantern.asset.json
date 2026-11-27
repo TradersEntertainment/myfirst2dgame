@@ -1,0 +1,98 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "cinematic",
+  "assetId": "cmn_lokum_lantern",
+  "set": "cmn",
+  "category": "prop_small",
+  "tags": [
+    "light",
+    "lantern",
+    "flame",
+    "brass",
+    "lokum",
+    "kf1"
+  ],
+  "default_layer": "play",
+  "sway": "none",
+  "file": "cmn_lokum_lantern.glb",
+  "fileBytes": 331292,
+  "glb_sha1": "4a2488366480a39739bae7093a20d400228415ca",
+  "bounds": {
+    "min": [
+      -0.2108,
+      -0.1374,
+      -0.1609
+    ],
+    "max": [
+      0.2108,
+      0.1632,
+      0.1609
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    0.4216,
+    0.3006,
+    0.3218
+  ],
+  "origin": "custom",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 848,
+  "budget": 12000,
+  "materials": [
+    "opaque",
+    "glass",
+    "emit_fire"
+  ],
+  "textures": [
+    {
+      "name": "cmn_lokum_lantern_atlas_normal",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 103849
+    },
+    {
+      "name": "cmn_lokum_lantern_atlas_orm",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 72562
+    },
+    {
+      "name": "cmn_lokum_lantern_atlas_base",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 116668
+    }
+  ],
+  "sockets": {
+    "light": {
+      "pos": [
+        0,
+        0.065,
+        0
+      ],
+      "color": "#CEACD3",
+      "cd": 6,
+      "radius": 1.8
+    }
+  },
+  "preview": "previews/assets/cmn/cmn_lokum_lantern.jpg",
+  "generator": "pipeline/assets/cmn/kf1_props.py",
+  "source_hash": "5a8f9fb70d961933cd9bab20a36d27ba5b3b867b",
+  "kit_version": "1.0",
+  "notes": "origin = base on the shell top; flame 0.065 above it."
+}
