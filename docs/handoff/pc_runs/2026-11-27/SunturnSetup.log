@@ -1,0 +1,555 @@
+2026-11-27 18:40:47 INFO  Sunturn setup 1.0.0 starting (force=False, engine 5.8.4)
+2026-11-27 18:40:47 INFO    project_dir   C:\Sunturn\Sunturn
+2026-11-27 18:40:47 INFO    source_dir    C:\Sunturn\Sunturn\SourceAssets
+2026-11-27 18:40:47 INFO    manifest_path C:\Sunturn\Sunturn\Content\Sunturn\Data\gen_manifest.json
+2026-11-27 18:40:47 INFO    state_path    C:\Sunturn\Sunturn\Saved\SunturnImportState.json
+2026-11-27 18:40:47 INFO    log_path      C:\Sunturn\Sunturn\Saved\Logs\SunturnSetup.log
+2026-11-27 18:40:49 INFO  found 3 meshes and 239 sounds in C:\Sunturn\Sunturn\SourceAssets; 242 to import
+2026-11-27 18:40:49 INFO  import order: meshes, then the probe sounds (amb_kap_dawn_chorus, amb_pro_crickets, ui_select), then the other sounds
+2026-11-27 18:40:49 INFO  mesh cal_axes (meshes/cal/cal_axes.glb): strategy assettools_default (new)
+2026-11-27 18:40:52 INFO  Nanite turned off on /Game/Sunturn/Gen/Meshes/cal_axes/cal_axes/StaticMeshes/cal_axes.cal_axes
+2026-11-27 18:40:52 INFO  mesh cal_axes (meshes/cal/cal_axes.glb): imported as /Game/Sunturn/Gen/Meshes/cal_axes/cal_axes/StaticMeshes/cal_axes.cal_axes, slots ['opaque'], bounds_cm [-5.0, -100.0, 0.0, 100.0, 5.0, 105.0]
+2026-11-27 18:40:52 INFO  mesh cal_board (meshes/cal/cal_board.glb): strategy assettools_default (new)
+2026-11-27 18:40:54 INFO  Nanite turned off on /Game/Sunturn/Gen/Meshes/cal_board/cal_board/StaticMeshes/cal_board.cal_board
+2026-11-27 18:40:54 INFO  mesh cal_board (meshes/cal/cal_board.glb): imported as /Game/Sunturn/Gen/Meshes/cal_board/cal_board/StaticMeshes/cal_board.cal_board, slots ['opaque', 'emit_test', 'foliage'], bounds_cm [-100.0, -20.0, 0.0, 100.0, 20.0, 209.0]
+2026-11-27 18:40:54 INFO  mesh cal_cube (meshes/cal/cal_cube.glb): strategy assettools_default (new)
+2026-11-27 18:40:54 INFO  Nanite turned off on /Game/Sunturn/Gen/Meshes/cal_cube/cal_cube/StaticMeshes/cal_cube.cal_cube
+2026-11-27 18:40:54 INFO  mesh cal_cube (meshes/cal/cal_cube.glb): imported as /Game/Sunturn/Gen/Meshes/cal_cube/cal_cube/StaticMeshes/cal_cube.cal_cube, slots ['opaque'], bounds_cm [-25.0, -25.0, 0.0, 25.0, 25.0, 50.0]
+2026-11-27 18:40:54 INFO  intermediate manifest (3/242 imports done); in Play press F5 to load what is ready
+2026-11-27 18:40:54 INFO  manifest written: C:\Sunturn\Sunturn\Content\Sunturn\Data\gen_manifest.json (3 meshes, 0 sounds, 0 enhancements, 0 errors)
+2026-11-27 18:40:54 INFO  audio amb_kap_dawn_chorus (audio/ambience/amb_kap_dawn_chorus.ogg): strategy soundfactory (new)
+2026-11-27 18:40:54 INFO  SoundFactory formats: wav, aif, aiff, ogg, flac, opus, mp3
+2026-11-27 18:40:55 INFO  import progress: 3/242 done; still working on audio amb_kap_dawn_chorus (soundfactory, 0 s)
+2026-11-27 18:40:55 INFO  audio amb_kap_dawn_chorus (audio/ambience/amb_kap_dawn_chorus.ogg): imported as /Game/Sunturn/Gen/Audio/amb_kap_dawn_chorus.amb_kap_dawn_chorus
+2026-11-27 18:40:55 INFO  audio amb_pro_crickets (audio/ambience/amb_pro_crickets.ogg): strategy soundfactory (new)
+2026-11-27 18:40:55 INFO  audio amb_pro_crickets (audio/ambience/amb_pro_crickets.ogg): imported as /Game/Sunturn/Gen/Audio/amb_pro_crickets.amb_pro_crickets
+2026-11-27 18:40:55 INFO  audio ui_select (audio/ui/ui_select.wav): strategy soundfactory (new)
+2026-11-27 18:40:56 INFO  audio ui_select (audio/ui/ui_select.wav): imported as /Game/Sunturn/Gen/Audio/ui_select.ui_select
+2026-11-27 18:40:56 INFO  intermediate manifest (6/242 imports done); in Play press F5 to load what is ready
+2026-11-27 18:40:56 INFO  manifest written: C:\Sunturn\Sunturn\Content\Sunturn\Data\gen_manifest.json (3 meshes, 3 sounds, 0 enhancements, 0 errors)
+2026-11-27 18:40:56 INFO  audio amb_fin_festival_square (audio/ambience/amb_fin_festival_square.ogg): strategy soundfactory (new)
+2026-11-27 18:40:56 INFO  audio amb_fin_festival_square (audio/ambience/amb_fin_festival_square.ogg): imported as /Game/Sunturn/Gen/Audio/amb_fin_festival_square.amb_fin_festival_square
+2026-11-27 18:40:56 INFO  audio amb_fin_morning_birds_sea (audio/ambience/amb_fin_morning_birds_sea.ogg): strategy soundfactory (new)
+2026-11-27 18:40:56 INFO  audio amb_fin_morning_birds_sea (audio/ambience/amb_fin_morning_birds_sea.ogg): imported as /Game/Sunturn/Gen/Audio/amb_fin_morning_birds_sea.amb_fin_morning_birds_sea
+2026-11-27 18:40:56 INFO  audio amb_fin_town_morning (audio/ambience/amb_fin_town_morning.ogg): strategy soundfactory (new)
+2026-11-27 18:40:57 INFO  audio amb_fin_town_morning (audio/ambience/amb_fin_town_morning.ogg): imported as /Game/Sunturn/Gen/Audio/amb_fin_town_morning.amb_fin_town_morning
+2026-11-27 18:40:57 INFO  audio amb_jpn_bamboo_snow (audio/ambience/amb_jpn_bamboo_snow.ogg): strategy soundfactory (new)
+2026-11-27 18:40:57 INFO  audio amb_jpn_bamboo_snow (audio/ambience/amb_jpn_bamboo_snow.ogg): imported as /Game/Sunturn/Gen/Audio/amb_jpn_bamboo_snow.amb_jpn_bamboo_snow
+2026-11-27 18:40:57 INFO  import progress: 10/242
+2026-11-27 18:40:57 INFO  audio amb_jpn_hot_spring (audio/ambience/amb_jpn_hot_spring.ogg): strategy soundfactory (new)
+2026-11-27 18:40:57 INFO  audio amb_jpn_hot_spring (audio/ambience/amb_jpn_hot_spring.ogg): imported as /Game/Sunturn/Gen/Audio/amb_jpn_hot_spring.amb_jpn_hot_spring
+2026-11-27 18:40:57 INFO  audio amb_jpn_snow_wind (audio/ambience/amb_jpn_snow_wind.ogg): strategy soundfactory (new)
+2026-11-27 18:40:58 INFO  audio amb_jpn_snow_wind (audio/ambience/amb_jpn_snow_wind.ogg): imported as /Game/Sunturn/Gen/Audio/amb_jpn_snow_wind.amb_jpn_snow_wind
+2026-11-27 18:40:58 INFO  audio amb_kap_launch_field (audio/ambience/amb_kap_launch_field.ogg): strategy soundfactory (new)
+2026-11-27 18:40:58 INFO  audio amb_kap_launch_field (audio/ambience/amb_kap_launch_field.ogg): imported as /Game/Sunturn/Gen/Audio/amb_kap_launch_field.amb_kap_launch_field
+2026-11-27 18:40:58 INFO  audio amb_kap_valley_wind (audio/ambience/amb_kap_valley_wind.ogg): strategy soundfactory (new)
+2026-11-27 18:40:59 INFO  audio amb_kap_valley_wind (audio/ambience/amb_kap_valley_wind.ogg): imported as /Game/Sunturn/Gen/Audio/amb_kap_valley_wind.amb_kap_valley_wind
+2026-11-27 18:40:59 INFO  audio amb_kap_village_waking (audio/ambience/amb_kap_village_waking.ogg): strategy soundfactory (new)
+2026-11-27 18:40:59 INFO  audio amb_kap_village_waking (audio/ambience/amb_kap_village_waking.ogg): imported as /Game/Sunturn/Gen/Audio/amb_kap_village_waking.amb_kap_village_waking
+2026-11-27 18:40:59 INFO  audio amb_kzy_arctic_wind (audio/ambience/amb_kzy_arctic_wind.ogg): strategy soundfactory (new)
+2026-11-27 18:40:59 INFO  audio amb_kzy_arctic_wind (audio/ambience/amb_kzy_arctic_wind.ogg): imported as /Game/Sunturn/Gen/Audio/amb_kzy_arctic_wind.amb_kzy_arctic_wind
+2026-11-27 18:40:59 INFO  audio amb_kzy_fjord_boats (audio/ambience/amb_kzy_fjord_boats.ogg): strategy soundfactory (new)
+2026-11-27 18:41:00 INFO  audio amb_kzy_fjord_boats (audio/ambience/amb_kzy_fjord_boats.ogg): imported as /Game/Sunturn/Gen/Audio/amb_kzy_fjord_boats.amb_kzy_fjord_boats
+2026-11-27 18:41:00 INFO  audio amb_kzy_seabirds (audio/ambience/amb_kzy_seabirds.ogg): strategy soundfactory (new)
+2026-11-27 18:41:00 INFO  audio amb_kzy_seabirds (audio/ambience/amb_kzy_seabirds.ogg): imported as /Game/Sunturn/Gen/Audio/amb_kzy_seabirds.amb_kzy_seabirds
+2026-11-27 18:41:00 INFO  audio amb_nil_palms_insects (audio/ambience/amb_nil_palms_insects.ogg): strategy soundfactory (new)
+2026-11-27 18:41:01 INFO  audio amb_nil_palms_insects (audio/ambience/amb_nil_palms_insects.ogg): imported as /Game/Sunturn/Gen/Audio/amb_nil_palms_insects.amb_nil_palms_insects
+2026-11-27 18:41:01 INFO  audio amb_nil_river_lapping (audio/ambience/amb_nil_river_lapping.ogg): strategy soundfactory (new)
+2026-11-27 18:41:01 INFO  audio amb_nil_river_lapping (audio/ambience/amb_nil_river_lapping.ogg): imported as /Game/Sunturn/Gen/Audio/amb_nil_river_lapping.amb_nil_river_lapping
+2026-11-27 18:41:01 INFO  import progress: 20/242
+2026-11-27 18:41:01 INFO  audio amb_nil_temple_interior (audio/ambience/amb_nil_temple_interior.ogg): strategy soundfactory (new)
+2026-11-27 18:41:02 INFO  audio amb_nil_temple_interior (audio/ambience/amb_nil_temple_interior.ogg): imported as /Game/Sunturn/Gen/Audio/amb_nil_temple_interior.amb_nil_temple_interior
+2026-11-27 18:41:02 INFO  audio amb_nil_village_day (audio/ambience/amb_nil_village_day.ogg): strategy soundfactory (new)
+2026-11-27 18:41:02 INFO  audio amb_nil_village_day (audio/ambience/amb_nil_village_day.ogg): imported as /Game/Sunturn/Gen/Audio/amb_nil_village_day.amb_nil_village_day
+2026-11-27 18:41:02 INFO  audio amb_prg_evening_city (audio/ambience/amb_prg_evening_city.ogg): strategy soundfactory (new)
+2026-11-27 18:41:02 INFO  audio amb_prg_evening_city (audio/ambience/amb_prg_evening_city.ogg): imported as /Game/Sunturn/Gen/Audio/amb_prg_evening_city.amb_prg_evening_city
+2026-11-27 18:41:02 INFO  audio amb_prg_night_street (audio/ambience/amb_prg_night_street.ogg): strategy soundfactory (new)
+2026-11-27 18:41:03 INFO  audio amb_prg_night_street (audio/ambience/amb_prg_night_street.ogg): imported as /Game/Sunturn/Gen/Audio/amb_prg_night_street.amb_prg_night_street
+2026-11-27 18:41:03 INFO  audio amb_prg_river_bridge (audio/ambience/amb_prg_river_bridge.ogg): strategy soundfactory (new)
+2026-11-27 18:41:03 INFO  audio amb_prg_river_bridge (audio/ambience/amb_prg_river_bridge.ogg): imported as /Game/Sunturn/Gen/Audio/amb_prg_river_bridge.amb_prg_river_bridge
+2026-11-27 18:41:03 INFO  audio amb_pro_town_hush (audio/ambience/amb_pro_town_hush.ogg): strategy soundfactory (new)
+2026-11-27 18:41:03 INFO  audio amb_pro_town_hush (audio/ambience/amb_pro_town_hush.ogg): imported as /Game/Sunturn/Gen/Audio/amb_pro_town_hush.amb_pro_town_hush
+2026-11-27 18:41:03 INFO  audio amb_pro_workshop_room (audio/ambience/amb_pro_workshop_room.ogg): strategy soundfactory (new)
+2026-11-27 18:41:04 INFO  audio amb_pro_workshop_room (audio/ambience/amb_pro_workshop_room.ogg): imported as /Game/Sunturn/Gen/Audio/amb_pro_workshop_room.amb_pro_workshop_room
+2026-11-27 18:41:04 INFO  audio loop_cmn_clock_tick (audio/loops/loop_cmn_clock_tick.ogg): strategy soundfactory (new)
+2026-11-27 18:41:04 INFO  audio loop_cmn_clock_tick (audio/loops/loop_cmn_clock_tick.ogg): imported as /Game/Sunturn/Gen/Audio/loop_cmn_clock_tick.loop_cmn_clock_tick
+2026-11-27 18:41:04 INFO  audio loop_cmn_fountain (audio/loops/loop_cmn_fountain.ogg): strategy soundfactory (new)
+2026-11-27 18:41:04 INFO  audio loop_cmn_fountain (audio/loops/loop_cmn_fountain.ogg): imported as /Game/Sunturn/Gen/Audio/loop_cmn_fountain.loop_cmn_fountain
+2026-11-27 18:41:04 INFO  audio loop_cmn_lantern_flame (audio/loops/loop_cmn_lantern_flame.ogg): strategy soundfactory (new)
+2026-11-27 18:41:04 INFO  audio loop_cmn_lantern_flame (audio/loops/loop_cmn_lantern_flame.ogg): imported as /Game/Sunturn/Gen/Audio/loop_cmn_lantern_flame.loop_cmn_lantern_flame
+2026-11-27 18:41:04 INFO  import progress: 30/242
+2026-11-27 18:41:04 INFO  audio loop_cmn_pouring_water (audio/loops/loop_cmn_pouring_water.ogg): strategy soundfactory (new)
+2026-11-27 18:41:05 INFO  audio loop_cmn_pouring_water (audio/loops/loop_cmn_pouring_water.ogg): imported as /Game/Sunturn/Gen/Audio/loop_cmn_pouring_water.loop_cmn_pouring_water
+2026-11-27 18:41:05 INFO  intermediate manifest (31/242 imports done); in Play press F5 to load what is ready
+2026-11-27 18:41:05 INFO  manifest written: C:\Sunturn\Sunturn\Content\Sunturn\Data\gen_manifest.json (3 meshes, 28 sounds, 0 enhancements, 0 errors)
+2026-11-27 18:41:05 INFO  audio loop_cmn_small_fire (audio/loops/loop_cmn_small_fire.ogg): strategy soundfactory (new)
+2026-11-27 18:41:05 INFO  audio loop_cmn_small_fire (audio/loops/loop_cmn_small_fire.ogg): imported as /Game/Sunturn/Gen/Audio/loop_cmn_small_fire.loop_cmn_small_fire
+2026-11-27 18:41:05 INFO  audio loop_cmn_stream (audio/loops/loop_cmn_stream.ogg): strategy soundfactory (new)
+2026-11-27 18:41:05 INFO  audio loop_cmn_stream (audio/loops/loop_cmn_stream.ogg): imported as /Game/Sunturn/Gen/Audio/loop_cmn_stream.loop_cmn_stream
+2026-11-27 18:41:05 INFO  audio loop_jpn_steam_vent (audio/loops/loop_jpn_steam_vent.ogg): strategy soundfactory (new)
+2026-11-27 18:41:05 INFO  audio loop_jpn_steam_vent (audio/loops/loop_jpn_steam_vent.ogg): imported as /Game/Sunturn/Gen/Audio/loop_jpn_steam_vent.loop_jpn_steam_vent
+2026-11-27 18:41:05 INFO  audio loop_kap_burner_roar (audio/loops/loop_kap_burner_roar.ogg): strategy soundfactory (new)
+2026-11-27 18:41:05 INFO  audio loop_kap_burner_roar (audio/loops/loop_kap_burner_roar.ogg): imported as /Game/Sunturn/Gen/Audio/loop_kap_burner_roar.loop_kap_burner_roar
+2026-11-27 18:41:05 INFO  audio loop_kap_potter_wheel (audio/loops/loop_kap_potter_wheel.ogg): strategy soundfactory (new)
+2026-11-27 18:41:06 INFO  audio loop_kap_potter_wheel (audio/loops/loop_kap_potter_wheel.ogg): imported as /Game/Sunturn/Gen/Audio/loop_kap_potter_wheel.loop_kap_potter_wheel
+2026-11-27 18:41:06 INFO  audio loop_kzy_pier_lapping (audio/loops/loop_kzy_pier_lapping.ogg): strategy soundfactory (new)
+2026-11-27 18:41:06 INFO  audio loop_kzy_pier_lapping (audio/loops/loop_kzy_pier_lapping.ogg): imported as /Game/Sunturn/Gen/Audio/loop_kzy_pier_lapping.loop_kzy_pier_lapping
+2026-11-27 18:41:06 INFO  audio loop_prg_gears_turning (audio/loops/loop_prg_gears_turning.ogg): strategy soundfactory (new)
+2026-11-27 18:41:06 INFO  audio loop_prg_gears_turning (audio/loops/loop_prg_gears_turning.ogg): imported as /Game/Sunturn/Gen/Audio/loop_prg_gears_turning.loop_prg_gears_turning
+2026-11-27 18:41:06 INFO  audio mus_cmn_arrival (audio/music/mus_cmn_arrival.ogg): strategy soundfactory (new)
+2026-11-27 18:41:06 INFO  audio mus_cmn_arrival (audio/music/mus_cmn_arrival.ogg): imported as /Game/Sunturn/Gen/Audio/mus_cmn_arrival.mus_cmn_arrival
+2026-11-27 18:41:06 INFO  audio mus_cmn_light_caught (audio/music/mus_cmn_light_caught.ogg): strategy soundfactory (new)
+2026-11-27 18:41:06 INFO  audio mus_cmn_light_caught (audio/music/mus_cmn_light_caught.ogg): imported as /Game/Sunturn/Gen/Audio/mus_cmn_light_caught.mus_cmn_light_caught
+2026-11-27 18:41:06 INFO  import progress: 40/242
+2026-11-27 18:41:06 INFO  audio mus_cmn_menu (audio/music/mus_cmn_menu.ogg): strategy soundfactory (new)
+2026-11-27 18:41:07 INFO  audio mus_cmn_menu (audio/music/mus_cmn_menu.ogg): imported as /Game/Sunturn/Gen/Audio/mus_cmn_menu.mus_cmn_menu
+2026-11-27 18:41:07 INFO  audio mus_cmn_postcard (audio/music/mus_cmn_postcard.ogg): strategy soundfactory (new)
+2026-11-27 18:41:07 INFO  audio mus_cmn_postcard (audio/music/mus_cmn_postcard.ogg): imported as /Game/Sunturn/Gen/Audio/mus_cmn_postcard.mus_cmn_postcard
+2026-11-27 18:41:07 INFO  audio mus_fin_theme (audio/music/mus_fin_theme.ogg): strategy soundfactory (new)
+2026-11-27 18:41:08 INFO  audio mus_fin_theme (audio/music/mus_fin_theme.ogg): imported as /Game/Sunturn/Gen/Audio/mus_fin_theme.mus_fin_theme
+2026-11-27 18:41:08 INFO  audio mus_jpn_theme (audio/music/mus_jpn_theme.ogg): strategy soundfactory (new)
+2026-11-27 18:41:10 INFO  audio mus_jpn_theme (audio/music/mus_jpn_theme.ogg): imported as /Game/Sunturn/Gen/Audio/mus_jpn_theme.mus_jpn_theme
+2026-11-27 18:41:10 INFO  audio mus_kap_theme (audio/music/mus_kap_theme.ogg): strategy soundfactory (new)
+2026-11-27 18:41:11 INFO  import progress: 44/242 done; still working on audio mus_kap_theme (soundfactory, 0 s)
+2026-11-27 18:41:11 INFO  audio mus_kap_theme (audio/music/mus_kap_theme.ogg): imported as /Game/Sunturn/Gen/Audio/mus_kap_theme.mus_kap_theme
+2026-11-27 18:41:11 INFO  audio mus_kzy_theme (audio/music/mus_kzy_theme.ogg): strategy soundfactory (new)
+2026-11-27 18:41:13 INFO  audio mus_kzy_theme (audio/music/mus_kzy_theme.ogg): imported as /Game/Sunturn/Gen/Audio/mus_kzy_theme.mus_kzy_theme
+2026-11-27 18:41:13 INFO  audio mus_nil_theme (audio/music/mus_nil_theme.ogg): strategy soundfactory (new)
+2026-11-27 18:41:14 INFO  audio mus_nil_theme (audio/music/mus_nil_theme.ogg): imported as /Game/Sunturn/Gen/Audio/mus_nil_theme.mus_nil_theme
+2026-11-27 18:41:14 INFO  audio mus_prg_theme (audio/music/mus_prg_theme.ogg): strategy soundfactory (new)
+2026-11-27 18:41:16 INFO  audio mus_prg_theme (audio/music/mus_prg_theme.ogg): imported as /Game/Sunturn/Gen/Audio/mus_prg_theme.mus_prg_theme
+2026-11-27 18:41:16 INFO  audio mus_pro_theme (audio/music/mus_pro_theme.ogg): strategy soundfactory (new)
+2026-11-27 18:41:17 INFO  import progress: 48/242 done; still working on audio mus_pro_theme (soundfactory, 0 s)
+2026-11-27 18:41:17 INFO  audio mus_pro_theme (audio/music/mus_pro_theme.ogg): imported as /Game/Sunturn/Gen/Audio/mus_pro_theme.mus_pro_theme
+2026-11-27 18:41:17 INFO  audio sfx_cmn_brush_paper (audio/sfx/sfx_cmn_brush_paper.wav): strategy soundfactory (new)
+2026-11-27 18:41:17 INFO  audio sfx_cmn_brush_paper (audio/sfx/sfx_cmn_brush_paper.wav): imported as /Game/Sunturn/Gen/Audio/sfx_cmn_brush_paper.sfx_cmn_brush_paper
+2026-11-27 18:41:17 INFO  import progress: 50/242
+2026-11-27 18:41:17 INFO  audio sfx_cmn_candle_catch (audio/sfx/sfx_cmn_candle_catch.wav): strategy soundfactory (new)
+2026-11-27 18:41:17 INFO  audio sfx_cmn_candle_catch (audio/sfx/sfx_cmn_candle_catch.wav): imported as /Game/Sunturn/Gen/Audio/sfx_cmn_candle_catch.sfx_cmn_candle_catch
+2026-11-27 18:41:17 INFO  audio sfx_cmn_cart_roll (audio/sfx/sfx_cmn_cart_roll.wav): strategy soundfactory (new)
+2026-11-27 18:41:17 INFO  audio sfx_cmn_cart_roll (audio/sfx/sfx_cmn_cart_roll.wav): imported as /Game/Sunturn/Gen/Audio/sfx_cmn_cart_roll.sfx_cmn_cart_roll
+2026-11-27 18:41:17 INFO  audio sfx_cmn_cat_meow (audio/sfx/sfx_cmn_cat_meow.wav): strategy soundfactory (new)
+2026-11-27 18:41:17 INFO  audio sfx_cmn_cat_meow (audio/sfx/sfx_cmn_cat_meow.wav): imported as /Game/Sunturn/Gen/Audio/sfx_cmn_cat_meow.sfx_cmn_cat_meow
+2026-11-27 18:41:17 INFO  audio sfx_cmn_cat_purr (audio/sfx/sfx_cmn_cat_purr.wav): strategy soundfactory (new)
+2026-11-27 18:41:17 INFO  audio sfx_cmn_cat_purr (audio/sfx/sfx_cmn_cat_purr.wav): imported as /Game/Sunturn/Gen/Audio/sfx_cmn_cat_purr.sfx_cmn_cat_purr
+2026-11-27 18:41:17 INFO  audio sfx_cmn_crank (audio/sfx/sfx_cmn_crank.wav): strategy soundfactory (new)
+2026-11-27 18:41:17 INFO  audio sfx_cmn_crank (audio/sfx/sfx_cmn_crank.wav): imported as /Game/Sunturn/Gen/Audio/sfx_cmn_crank.sfx_cmn_crank
+2026-11-27 18:41:17 INFO  audio sfx_cmn_door_stone (audio/sfx/sfx_cmn_door_stone.wav): strategy soundfactory (new)
+2026-11-27 18:41:17 INFO  audio sfx_cmn_door_stone (audio/sfx/sfx_cmn_door_stone.wav): imported as /Game/Sunturn/Gen/Audio/sfx_cmn_door_stone.sfx_cmn_door_stone
+2026-11-27 18:41:17 INFO  intermediate manifest (56/242 imports done); in Play press F5 to load what is ready
+2026-11-27 18:41:17 INFO  manifest written: C:\Sunturn\Sunturn\Content\Sunturn\Data\gen_manifest.json (3 meshes, 53 sounds, 0 enhancements, 0 errors)
+2026-11-27 18:41:17 INFO  audio sfx_cmn_door_wood (audio/sfx/sfx_cmn_door_wood.wav): strategy soundfactory (new)
+2026-11-27 18:41:17 INFO  audio sfx_cmn_door_wood (audio/sfx/sfx_cmn_door_wood.wav): imported as /Game/Sunturn/Gen/Audio/sfx_cmn_door_wood.sfx_cmn_door_wood
+2026-11-27 18:41:17 INFO  audio sfx_cmn_gate_latch (audio/sfx/sfx_cmn_gate_latch.wav): strategy soundfactory (new)
+2026-11-27 18:41:17 INFO  audio sfx_cmn_gate_latch (audio/sfx/sfx_cmn_gate_latch.wav): imported as /Game/Sunturn/Gen/Audio/sfx_cmn_gate_latch.sfx_cmn_gate_latch
+2026-11-27 18:41:17 INFO  audio sfx_cmn_hop (audio/sfx/sfx_cmn_hop.wav): strategy soundfactory (new)
+2026-11-27 18:41:17 INFO  audio sfx_cmn_hop (audio/sfx/sfx_cmn_hop.wav): imported as /Game/Sunturn/Gen/Audio/sfx_cmn_hop.sfx_cmn_hop
+2026-11-27 18:41:17 INFO  audio sfx_cmn_key_turn (audio/sfx/sfx_cmn_key_turn.wav): strategy soundfactory (new)
+2026-11-27 18:41:18 INFO  audio sfx_cmn_key_turn (audio/sfx/sfx_cmn_key_turn.wav): imported as /Game/Sunturn/Gen/Audio/sfx_cmn_key_turn.sfx_cmn_key_turn
+2026-11-27 18:41:18 INFO  import progress: 60/242
+2026-11-27 18:41:18 INFO  audio sfx_cmn_land (audio/sfx/sfx_cmn_land.wav): strategy soundfactory (new)
+2026-11-27 18:41:18 INFO  audio sfx_cmn_land (audio/sfx/sfx_cmn_land.wav): imported as /Game/Sunturn/Gen/Audio/sfx_cmn_land.sfx_cmn_land
+2026-11-27 18:41:18 INFO  audio sfx_cmn_lever (audio/sfx/sfx_cmn_lever.wav): strategy soundfactory (new)
+2026-11-27 18:41:18 INFO  audio sfx_cmn_lever (audio/sfx/sfx_cmn_lever.wav): imported as /Game/Sunturn/Gen/Audio/sfx_cmn_lever.sfx_cmn_lever
+2026-11-27 18:41:18 INFO  audio sfx_cmn_match_strike (audio/sfx/sfx_cmn_match_strike.wav): strategy soundfactory (new)
+2026-11-27 18:41:18 INFO  audio sfx_cmn_match_strike (audio/sfx/sfx_cmn_match_strike.wav): imported as /Game/Sunturn/Gen/Audio/sfx_cmn_match_strike.sfx_cmn_match_strike
+2026-11-27 18:41:18 INFO  audio sfx_cmn_page_turn (audio/sfx/sfx_cmn_page_turn.wav): strategy soundfactory (new)
+2026-11-27 18:41:18 INFO  audio sfx_cmn_page_turn (audio/sfx/sfx_cmn_page_turn.wav): imported as /Game/Sunturn/Gen/Audio/sfx_cmn_page_turn.sfx_cmn_page_turn
+2026-11-27 18:41:18 INFO  audio sfx_cmn_pencil_scribble (audio/sfx/sfx_cmn_pencil_scribble.wav): strategy soundfactory (new)
+2026-11-27 18:41:18 INFO  audio sfx_cmn_pencil_scribble (audio/sfx/sfx_cmn_pencil_scribble.wav): imported as /Game/Sunturn/Gen/Audio/sfx_cmn_pencil_scribble.sfx_cmn_pencil_scribble
+2026-11-27 18:41:18 INFO  audio sfx_cmn_pickup (audio/sfx/sfx_cmn_pickup.wav): strategy soundfactory (new)
+2026-11-27 18:41:18 INFO  audio sfx_cmn_pickup (audio/sfx/sfx_cmn_pickup.wav): imported as /Game/Sunturn/Gen/Audio/sfx_cmn_pickup.sfx_cmn_pickup
+2026-11-27 18:41:18 INFO  audio sfx_cmn_pigeon_flurry (audio/sfx/sfx_cmn_pigeon_flurry.wav): strategy soundfactory (new)
+2026-11-27 18:41:18 INFO  audio sfx_cmn_pigeon_flurry (audio/sfx/sfx_cmn_pigeon_flurry.wav): imported as /Game/Sunturn/Gen/Audio/sfx_cmn_pigeon_flurry.sfx_cmn_pigeon_flurry
+2026-11-27 18:41:18 INFO  audio sfx_cmn_pottery_clink (audio/sfx/sfx_cmn_pottery_clink.wav): strategy soundfactory (new)
+2026-11-27 18:41:18 INFO  audio sfx_cmn_pottery_clink (audio/sfx/sfx_cmn_pottery_clink.wav): imported as /Game/Sunturn/Gen/Audio/sfx_cmn_pottery_clink.sfx_cmn_pottery_clink
+2026-11-27 18:41:18 INFO  audio sfx_cmn_putdown (audio/sfx/sfx_cmn_putdown.wav): strategy soundfactory (new)
+2026-11-27 18:41:18 INFO  audio sfx_cmn_putdown (audio/sfx/sfx_cmn_putdown.wav): imported as /Game/Sunturn/Gen/Audio/sfx_cmn_putdown.sfx_cmn_putdown
+2026-11-27 18:41:18 INFO  audio sfx_cmn_rope_release (audio/sfx/sfx_cmn_rope_release.wav): strategy soundfactory (new)
+2026-11-27 18:41:18 INFO  audio sfx_cmn_rope_release (audio/sfx/sfx_cmn_rope_release.wav): imported as /Game/Sunturn/Gen/Audio/sfx_cmn_rope_release.sfx_cmn_rope_release
+2026-11-27 18:41:18 INFO  import progress: 70/242
+2026-11-27 18:41:18 INFO  audio sfx_cmn_shell_hide (audio/sfx/sfx_cmn_shell_hide.wav): strategy soundfactory (new)
+2026-11-27 18:41:18 INFO  audio sfx_cmn_shell_hide (audio/sfx/sfx_cmn_shell_hide.wav): imported as /Game/Sunturn/Gen/Audio/sfx_cmn_shell_hide.sfx_cmn_shell_hide
+2026-11-27 18:41:18 INFO  audio sfx_cmn_snore (audio/sfx/sfx_cmn_snore.wav): strategy soundfactory (new)
+2026-11-27 18:41:18 INFO  audio sfx_cmn_snore (audio/sfx/sfx_cmn_snore.wav): imported as /Game/Sunturn/Gen/Audio/sfx_cmn_snore.sfx_cmn_snore
+2026-11-27 18:41:18 INFO  audio sfx_cmn_step_cobble_01 (audio/sfx/sfx_cmn_step_cobble_01.wav): strategy soundfactory (new)
+2026-11-27 18:41:18 INFO  audio sfx_cmn_step_cobble_01 (audio/sfx/sfx_cmn_step_cobble_01.wav): imported as /Game/Sunturn/Gen/Audio/sfx_cmn_step_cobble_01.sfx_cmn_step_cobble_01
+2026-11-27 18:41:18 INFO  audio sfx_cmn_step_cobble_02 (audio/sfx/sfx_cmn_step_cobble_02.wav): strategy soundfactory (new)
+2026-11-27 18:41:18 INFO  audio sfx_cmn_step_cobble_02 (audio/sfx/sfx_cmn_step_cobble_02.wav): imported as /Game/Sunturn/Gen/Audio/sfx_cmn_step_cobble_02.sfx_cmn_step_cobble_02
+2026-11-27 18:41:18 INFO  audio sfx_cmn_step_cobble_03 (audio/sfx/sfx_cmn_step_cobble_03.wav): strategy soundfactory (new)
+2026-11-27 18:41:18 INFO  audio sfx_cmn_step_cobble_03 (audio/sfx/sfx_cmn_step_cobble_03.wav): imported as /Game/Sunturn/Gen/Audio/sfx_cmn_step_cobble_03.sfx_cmn_step_cobble_03
+2026-11-27 18:41:18 INFO  audio sfx_cmn_step_cobble_04 (audio/sfx/sfx_cmn_step_cobble_04.wav): strategy soundfactory (new)
+2026-11-27 18:41:18 INFO  audio sfx_cmn_step_cobble_04 (audio/sfx/sfx_cmn_step_cobble_04.wav): imported as /Game/Sunturn/Gen/Audio/sfx_cmn_step_cobble_04.sfx_cmn_step_cobble_04
+2026-11-27 18:41:18 INFO  audio sfx_cmn_step_earth_01 (audio/sfx/sfx_cmn_step_earth_01.wav): strategy soundfactory (new)
+2026-11-27 18:41:18 INFO  audio sfx_cmn_step_earth_01 (audio/sfx/sfx_cmn_step_earth_01.wav): imported as /Game/Sunturn/Gen/Audio/sfx_cmn_step_earth_01.sfx_cmn_step_earth_01
+2026-11-27 18:41:18 INFO  audio sfx_cmn_step_earth_02 (audio/sfx/sfx_cmn_step_earth_02.wav): strategy soundfactory (new)
+2026-11-27 18:41:18 INFO  audio sfx_cmn_step_earth_02 (audio/sfx/sfx_cmn_step_earth_02.wav): imported as /Game/Sunturn/Gen/Audio/sfx_cmn_step_earth_02.sfx_cmn_step_earth_02
+2026-11-27 18:41:18 INFO  audio sfx_cmn_step_earth_03 (audio/sfx/sfx_cmn_step_earth_03.wav): strategy soundfactory (new)
+2026-11-27 18:41:19 INFO  audio sfx_cmn_step_earth_03 (audio/sfx/sfx_cmn_step_earth_03.wav): imported as /Game/Sunturn/Gen/Audio/sfx_cmn_step_earth_03.sfx_cmn_step_earth_03
+2026-11-27 18:41:19 INFO  audio sfx_cmn_step_earth_04 (audio/sfx/sfx_cmn_step_earth_04.wav): strategy soundfactory (new)
+2026-11-27 18:41:19 INFO  audio sfx_cmn_step_earth_04 (audio/sfx/sfx_cmn_step_earth_04.wav): imported as /Game/Sunturn/Gen/Audio/sfx_cmn_step_earth_04.sfx_cmn_step_earth_04
+2026-11-27 18:41:19 INFO  import progress: 80/242
+2026-11-27 18:41:19 INFO  audio sfx_cmn_step_grass_01 (audio/sfx/sfx_cmn_step_grass_01.wav): strategy soundfactory (new)
+2026-11-27 18:41:19 INFO  audio sfx_cmn_step_grass_01 (audio/sfx/sfx_cmn_step_grass_01.wav): imported as /Game/Sunturn/Gen/Audio/sfx_cmn_step_grass_01.sfx_cmn_step_grass_01
+2026-11-27 18:41:19 INFO  intermediate manifest (81/242 imports done); in Play press F5 to load what is ready
+2026-11-27 18:41:19 INFO  manifest written: C:\Sunturn\Sunturn\Content\Sunturn\Data\gen_manifest.json (3 meshes, 78 sounds, 0 enhancements, 0 errors)
+2026-11-27 18:41:19 INFO  audio sfx_cmn_step_grass_02 (audio/sfx/sfx_cmn_step_grass_02.wav): strategy soundfactory (new)
+2026-11-27 18:41:19 INFO  audio sfx_cmn_step_grass_02 (audio/sfx/sfx_cmn_step_grass_02.wav): imported as /Game/Sunturn/Gen/Audio/sfx_cmn_step_grass_02.sfx_cmn_step_grass_02
+2026-11-27 18:41:19 INFO  audio sfx_cmn_step_grass_03 (audio/sfx/sfx_cmn_step_grass_03.wav): strategy soundfactory (new)
+2026-11-27 18:41:19 INFO  audio sfx_cmn_step_grass_03 (audio/sfx/sfx_cmn_step_grass_03.wav): imported as /Game/Sunturn/Gen/Audio/sfx_cmn_step_grass_03.sfx_cmn_step_grass_03
+2026-11-27 18:41:19 INFO  audio sfx_cmn_step_grass_04 (audio/sfx/sfx_cmn_step_grass_04.wav): strategy soundfactory (new)
+2026-11-27 18:41:19 INFO  audio sfx_cmn_step_grass_04 (audio/sfx/sfx_cmn_step_grass_04.wav): imported as /Game/Sunturn/Gen/Audio/sfx_cmn_step_grass_04.sfx_cmn_step_grass_04
+2026-11-27 18:41:19 INFO  audio sfx_cmn_step_sand_01 (audio/sfx/sfx_cmn_step_sand_01.wav): strategy soundfactory (new)
+2026-11-27 18:41:19 INFO  audio sfx_cmn_step_sand_01 (audio/sfx/sfx_cmn_step_sand_01.wav): imported as /Game/Sunturn/Gen/Audio/sfx_cmn_step_sand_01.sfx_cmn_step_sand_01
+2026-11-27 18:41:19 INFO  audio sfx_cmn_step_sand_02 (audio/sfx/sfx_cmn_step_sand_02.wav): strategy soundfactory (new)
+2026-11-27 18:41:19 INFO  audio sfx_cmn_step_sand_02 (audio/sfx/sfx_cmn_step_sand_02.wav): imported as /Game/Sunturn/Gen/Audio/sfx_cmn_step_sand_02.sfx_cmn_step_sand_02
+2026-11-27 18:41:19 INFO  audio sfx_cmn_step_sand_03 (audio/sfx/sfx_cmn_step_sand_03.wav): strategy soundfactory (new)
+2026-11-27 18:41:19 INFO  audio sfx_cmn_step_sand_03 (audio/sfx/sfx_cmn_step_sand_03.wav): imported as /Game/Sunturn/Gen/Audio/sfx_cmn_step_sand_03.sfx_cmn_step_sand_03
+2026-11-27 18:41:19 INFO  audio sfx_cmn_step_sand_04 (audio/sfx/sfx_cmn_step_sand_04.wav): strategy soundfactory (new)
+2026-11-27 18:41:19 INFO  audio sfx_cmn_step_sand_04 (audio/sfx/sfx_cmn_step_sand_04.wav): imported as /Game/Sunturn/Gen/Audio/sfx_cmn_step_sand_04.sfx_cmn_step_sand_04
+2026-11-27 18:41:19 INFO  audio sfx_cmn_step_snow_01 (audio/sfx/sfx_cmn_step_snow_01.wav): strategy soundfactory (new)
+2026-11-27 18:41:19 INFO  audio sfx_cmn_step_snow_01 (audio/sfx/sfx_cmn_step_snow_01.wav): imported as /Game/Sunturn/Gen/Audio/sfx_cmn_step_snow_01.sfx_cmn_step_snow_01
+2026-11-27 18:41:19 INFO  audio sfx_cmn_step_snow_02 (audio/sfx/sfx_cmn_step_snow_02.wav): strategy soundfactory (new)
+2026-11-27 18:41:19 INFO  audio sfx_cmn_step_snow_02 (audio/sfx/sfx_cmn_step_snow_02.wav): imported as /Game/Sunturn/Gen/Audio/sfx_cmn_step_snow_02.sfx_cmn_step_snow_02
+2026-11-27 18:41:19 INFO  import progress: 90/242
+2026-11-27 18:41:19 INFO  audio sfx_cmn_step_snow_03 (audio/sfx/sfx_cmn_step_snow_03.wav): strategy soundfactory (new)
+2026-11-27 18:41:19 INFO  audio sfx_cmn_step_snow_03 (audio/sfx/sfx_cmn_step_snow_03.wav): imported as /Game/Sunturn/Gen/Audio/sfx_cmn_step_snow_03.sfx_cmn_step_snow_03
+2026-11-27 18:41:19 INFO  audio sfx_cmn_step_snow_04 (audio/sfx/sfx_cmn_step_snow_04.wav): strategy soundfactory (new)
+2026-11-27 18:41:19 INFO  audio sfx_cmn_step_snow_04 (audio/sfx/sfx_cmn_step_snow_04.wav): imported as /Game/Sunturn/Gen/Audio/sfx_cmn_step_snow_04.sfx_cmn_step_snow_04
+2026-11-27 18:41:19 INFO  audio sfx_cmn_step_stone_01 (audio/sfx/sfx_cmn_step_stone_01.wav): strategy soundfactory (new)
+2026-11-27 18:41:19 INFO  audio sfx_cmn_step_stone_01 (audio/sfx/sfx_cmn_step_stone_01.wav): imported as /Game/Sunturn/Gen/Audio/sfx_cmn_step_stone_01.sfx_cmn_step_stone_01
+2026-11-27 18:41:19 INFO  audio sfx_cmn_step_stone_02 (audio/sfx/sfx_cmn_step_stone_02.wav): strategy soundfactory (new)
+2026-11-27 18:41:19 INFO  audio sfx_cmn_step_stone_02 (audio/sfx/sfx_cmn_step_stone_02.wav): imported as /Game/Sunturn/Gen/Audio/sfx_cmn_step_stone_02.sfx_cmn_step_stone_02
+2026-11-27 18:41:19 INFO  audio sfx_cmn_step_stone_03 (audio/sfx/sfx_cmn_step_stone_03.wav): strategy soundfactory (new)
+2026-11-27 18:41:19 INFO  audio sfx_cmn_step_stone_03 (audio/sfx/sfx_cmn_step_stone_03.wav): imported as /Game/Sunturn/Gen/Audio/sfx_cmn_step_stone_03.sfx_cmn_step_stone_03
+2026-11-27 18:41:19 INFO  audio sfx_cmn_step_stone_04 (audio/sfx/sfx_cmn_step_stone_04.wav): strategy soundfactory (new)
+2026-11-27 18:41:19 INFO  audio sfx_cmn_step_stone_04 (audio/sfx/sfx_cmn_step_stone_04.wav): imported as /Game/Sunturn/Gen/Audio/sfx_cmn_step_stone_04.sfx_cmn_step_stone_04
+2026-11-27 18:41:19 INFO  audio sfx_cmn_step_tortoise_01 (audio/sfx/sfx_cmn_step_tortoise_01.wav): strategy soundfactory (new)
+2026-11-27 18:41:19 INFO  audio sfx_cmn_step_tortoise_01 (audio/sfx/sfx_cmn_step_tortoise_01.wav): imported as /Game/Sunturn/Gen/Audio/sfx_cmn_step_tortoise_01.sfx_cmn_step_tortoise_01
+2026-11-27 18:41:19 INFO  audio sfx_cmn_step_tortoise_02 (audio/sfx/sfx_cmn_step_tortoise_02.wav): strategy soundfactory (new)
+2026-11-27 18:41:19 INFO  audio sfx_cmn_step_tortoise_02 (audio/sfx/sfx_cmn_step_tortoise_02.wav): imported as /Game/Sunturn/Gen/Audio/sfx_cmn_step_tortoise_02.sfx_cmn_step_tortoise_02
+2026-11-27 18:41:19 INFO  audio sfx_cmn_step_tortoise_03 (audio/sfx/sfx_cmn_step_tortoise_03.wav): strategy soundfactory (new)
+2026-11-27 18:41:19 INFO  audio sfx_cmn_step_tortoise_03 (audio/sfx/sfx_cmn_step_tortoise_03.wav): imported as /Game/Sunturn/Gen/Audio/sfx_cmn_step_tortoise_03.sfx_cmn_step_tortoise_03
+2026-11-27 18:41:19 INFO  audio sfx_cmn_step_tortoise_04 (audio/sfx/sfx_cmn_step_tortoise_04.wav): strategy soundfactory (new)
+2026-11-27 18:41:19 INFO  audio sfx_cmn_step_tortoise_04 (audio/sfx/sfx_cmn_step_tortoise_04.wav): imported as /Game/Sunturn/Gen/Audio/sfx_cmn_step_tortoise_04.sfx_cmn_step_tortoise_04
+2026-11-27 18:41:20 INFO  import progress: 100/242
+2026-11-27 18:41:20 INFO  audio sfx_cmn_step_wood_01 (audio/sfx/sfx_cmn_step_wood_01.wav): strategy soundfactory (new)
+2026-11-27 18:41:20 INFO  audio sfx_cmn_step_wood_01 (audio/sfx/sfx_cmn_step_wood_01.wav): imported as /Game/Sunturn/Gen/Audio/sfx_cmn_step_wood_01.sfx_cmn_step_wood_01
+2026-11-27 18:41:20 INFO  audio sfx_cmn_step_wood_02 (audio/sfx/sfx_cmn_step_wood_02.wav): strategy soundfactory (new)
+2026-11-27 18:41:20 INFO  audio sfx_cmn_step_wood_02 (audio/sfx/sfx_cmn_step_wood_02.wav): imported as /Game/Sunturn/Gen/Audio/sfx_cmn_step_wood_02.sfx_cmn_step_wood_02
+2026-11-27 18:41:20 INFO  audio sfx_cmn_step_wood_03 (audio/sfx/sfx_cmn_step_wood_03.wav): strategy soundfactory (new)
+2026-11-27 18:41:20 INFO  audio sfx_cmn_step_wood_03 (audio/sfx/sfx_cmn_step_wood_03.wav): imported as /Game/Sunturn/Gen/Audio/sfx_cmn_step_wood_03.sfx_cmn_step_wood_03
+2026-11-27 18:41:20 INFO  audio sfx_cmn_step_wood_04 (audio/sfx/sfx_cmn_step_wood_04.wav): strategy soundfactory (new)
+2026-11-27 18:41:20 INFO  audio sfx_cmn_step_wood_04 (audio/sfx/sfx_cmn_step_wood_04.wav): imported as /Game/Sunturn/Gen/Audio/sfx_cmn_step_wood_04.sfx_cmn_step_wood_04
+2026-11-27 18:41:20 INFO  audio sfx_jpn_bamboo_shake (audio/sfx/sfx_jpn_bamboo_shake.wav): strategy soundfactory (new)
+2026-11-27 18:41:20 INFO  audio sfx_jpn_bamboo_shake (audio/sfx/sfx_jpn_bamboo_shake.wav): imported as /Game/Sunturn/Gen/Audio/sfx_jpn_bamboo_shake.sfx_jpn_bamboo_shake
+2026-11-27 18:41:20 INFO  audio sfx_jpn_fruit_splash (audio/sfx/sfx_jpn_fruit_splash.wav): strategy soundfactory (new)
+2026-11-27 18:41:20 INFO  audio sfx_jpn_fruit_splash (audio/sfx/sfx_jpn_fruit_splash.wav): imported as /Game/Sunturn/Gen/Audio/sfx_jpn_fruit_splash.sfx_jpn_fruit_splash
+2026-11-27 18:41:20 INFO  intermediate manifest (106/242 imports done); in Play press F5 to load what is ready
+2026-11-27 18:41:20 INFO  manifest written: C:\Sunturn\Sunturn\Content\Sunturn\Data\gen_manifest.json (3 meshes, 103 sounds, 0 enhancements, 0 errors)
+2026-11-27 18:41:20 INFO  audio sfx_jpn_incense_catch (audio/sfx/sfx_jpn_incense_catch.wav): strategy soundfactory (new)
+2026-11-27 18:41:20 INFO  audio sfx_jpn_incense_catch (audio/sfx/sfx_jpn_incense_catch.wav): imported as /Game/Sunturn/Gen/Audio/sfx_jpn_incense_catch.sfx_jpn_incense_catch
+2026-11-27 18:41:20 INFO  audio sfx_jpn_log_swing (audio/sfx/sfx_jpn_log_swing.wav): strategy soundfactory (new)
+2026-11-27 18:41:20 INFO  audio sfx_jpn_log_swing (audio/sfx/sfx_jpn_log_swing.wav): imported as /Game/Sunturn/Gen/Audio/sfx_jpn_log_swing.sfx_jpn_log_swing
+2026-11-27 18:41:20 INFO  audio sfx_jpn_monkey_chatter (audio/sfx/sfx_jpn_monkey_chatter.wav): strategy soundfactory (new)
+2026-11-27 18:41:20 INFO  audio sfx_jpn_monkey_chatter (audio/sfx/sfx_jpn_monkey_chatter.wav): imported as /Game/Sunturn/Gen/Audio/sfx_jpn_monkey_chatter.sfx_jpn_monkey_chatter
+2026-11-27 18:41:20 INFO  audio sfx_jpn_snow_melt (audio/sfx/sfx_jpn_snow_melt.wav): strategy soundfactory (new)
+2026-11-27 18:41:20 INFO  audio sfx_jpn_snow_melt (audio/sfx/sfx_jpn_snow_melt.wav): imported as /Game/Sunturn/Gen/Audio/sfx_jpn_snow_melt.sfx_jpn_snow_melt
+2026-11-27 18:41:20 INFO  import progress: 110/242
+2026-11-27 18:41:20 INFO  audio sfx_jpn_snow_slide (audio/sfx/sfx_jpn_snow_slide.wav): strategy soundfactory (new)
+2026-11-27 18:41:20 INFO  audio sfx_jpn_snow_slide (audio/sfx/sfx_jpn_snow_slide.wav): imported as /Game/Sunturn/Gen/Audio/sfx_jpn_snow_slide.sfx_jpn_snow_slide
+2026-11-27 18:41:20 INFO  audio sfx_kap_balloon_inflate (audio/sfx/sfx_kap_balloon_inflate.wav): strategy soundfactory (new)
+2026-11-27 18:41:20 INFO  audio sfx_kap_balloon_inflate (audio/sfx/sfx_kap_balloon_inflate.wav): imported as /Game/Sunturn/Gen/Audio/sfx_kap_balloon_inflate.sfx_kap_balloon_inflate
+2026-11-27 18:41:20 INFO  audio sfx_kap_basket_creak (audio/sfx/sfx_kap_basket_creak.wav): strategy soundfactory (new)
+2026-11-27 18:41:20 INFO  audio sfx_kap_basket_creak (audio/sfx/sfx_kap_basket_creak.wav): imported as /Game/Sunturn/Gen/Audio/sfx_kap_basket_creak.sfx_kap_basket_creak
+2026-11-27 18:41:20 INFO  audio sfx_kap_burner_ignite (audio/sfx/sfx_kap_burner_ignite.wav): strategy soundfactory (new)
+2026-11-27 18:41:20 INFO  audio sfx_kap_burner_ignite (audio/sfx/sfx_kap_burner_ignite.wav): imported as /Game/Sunturn/Gen/Audio/sfx_kap_burner_ignite.sfx_kap_burner_ignite
+2026-11-27 18:41:20 INFO  audio sfx_kap_horse_snort (audio/sfx/sfx_kap_horse_snort.wav): strategy soundfactory (new)
+2026-11-27 18:41:20 INFO  audio sfx_kap_horse_snort (audio/sfx/sfx_kap_horse_snort.wav): imported as /Game/Sunturn/Gen/Audio/sfx_kap_horse_snort.sfx_kap_horse_snort
+2026-11-27 18:41:20 INFO  audio sfx_kap_rooster_crow (audio/sfx/sfx_kap_rooster_crow.wav): strategy soundfactory (new)
+2026-11-27 18:41:20 INFO  audio sfx_kap_rooster_crow (audio/sfx/sfx_kap_rooster_crow.wav): imported as /Game/Sunturn/Gen/Audio/sfx_kap_rooster_crow.sfx_kap_rooster_crow
+2026-11-27 18:41:20 INFO  audio sfx_kzy_boat_horn_far (audio/sfx/sfx_kzy_boat_horn_far.wav): strategy soundfactory (new)
+2026-11-27 18:41:20 INFO  audio sfx_kzy_boat_horn_far (audio/sfx/sfx_kzy_boat_horn_far.wav): imported as /Game/Sunturn/Gen/Audio/sfx_kzy_boat_horn_far.sfx_kzy_boat_horn_far
+2026-11-27 18:41:20 INFO  audio sfx_kzy_bucket_crank (audio/sfx/sfx_kzy_bucket_crank.wav): strategy soundfactory (new)
+2026-11-27 18:41:21 INFO  audio sfx_kzy_bucket_crank (audio/sfx/sfx_kzy_bucket_crank.wav): imported as /Game/Sunturn/Gen/Audio/sfx_kzy_bucket_crank.sfx_kzy_bucket_crank
+2026-11-27 18:41:21 INFO  audio sfx_kzy_lens_squeak (audio/sfx/sfx_kzy_lens_squeak.wav): strategy soundfactory (new)
+2026-11-27 18:41:21 INFO  audio sfx_kzy_lens_squeak (audio/sfx/sfx_kzy_lens_squeak.wav): imported as /Game/Sunturn/Gen/Audio/sfx_kzy_lens_squeak.sfx_kzy_lens_squeak
+2026-11-27 18:41:21 INFO  audio sfx_kzy_lighthouse_rumble (audio/sfx/sfx_kzy_lighthouse_rumble.wav): strategy soundfactory (new)
+2026-11-27 18:41:21 INFO  audio sfx_kzy_lighthouse_rumble (audio/sfx/sfx_kzy_lighthouse_rumble.wav): imported as /Game/Sunturn/Gen/Audio/sfx_kzy_lighthouse_rumble.sfx_kzy_lighthouse_rumble
+2026-11-27 18:41:21 INFO  import progress: 120/242
+2026-11-27 18:41:21 INFO  audio sfx_kzy_puffin (audio/sfx/sfx_kzy_puffin.wav): strategy soundfactory (new)
+2026-11-27 18:41:21 INFO  audio sfx_kzy_puffin (audio/sfx/sfx_kzy_puffin.wav): imported as /Game/Sunturn/Gen/Audio/sfx_kzy_puffin.sfx_kzy_puffin
+2026-11-27 18:41:21 INFO  audio sfx_kzy_reindeer_snort (audio/sfx/sfx_kzy_reindeer_snort.wav): strategy soundfactory (new)
+2026-11-27 18:41:21 INFO  audio sfx_kzy_reindeer_snort (audio/sfx/sfx_kzy_reindeer_snort.wav): imported as /Game/Sunturn/Gen/Audio/sfx_kzy_reindeer_snort.sfx_kzy_reindeer_snort
+2026-11-27 18:41:21 INFO  audio sfx_kzy_shutter_clack (audio/sfx/sfx_kzy_shutter_clack.wav): strategy soundfactory (new)
+2026-11-27 18:41:21 INFO  audio sfx_kzy_shutter_clack (audio/sfx/sfx_kzy_shutter_clack.wav): imported as /Game/Sunturn/Gen/Audio/sfx_kzy_shutter_clack.sfx_kzy_shutter_clack
+2026-11-27 18:41:21 INFO  audio sfx_kzy_whale_blow (audio/sfx/sfx_kzy_whale_blow.wav): strategy soundfactory (new)
+2026-11-27 18:41:21 INFO  audio sfx_kzy_whale_blow (audio/sfx/sfx_kzy_whale_blow.wav): imported as /Game/Sunturn/Gen/Audio/sfx_kzy_whale_blow.sfx_kzy_whale_blow
+2026-11-27 18:41:21 INFO  audio sfx_nil_boat_creak (audio/sfx/sfx_nil_boat_creak.wav): strategy soundfactory (new)
+2026-11-27 18:41:21 INFO  audio sfx_nil_boat_creak (audio/sfx/sfx_nil_boat_creak.wav): imported as /Game/Sunturn/Gen/Audio/sfx_nil_boat_creak.sfx_nil_boat_creak
+2026-11-27 18:41:21 INFO  audio sfx_nil_donkey (audio/sfx/sfx_nil_donkey.wav): strategy soundfactory (new)
+2026-11-27 18:41:21 INFO  audio sfx_nil_donkey (audio/sfx/sfx_nil_donkey.wav): imported as /Game/Sunturn/Gen/Audio/sfx_nil_donkey.sfx_nil_donkey
+2026-11-27 18:41:21 INFO  audio sfx_nil_ibis (audio/sfx/sfx_nil_ibis.wav): strategy soundfactory (new)
+2026-11-27 18:41:21 INFO  audio sfx_nil_ibis (audio/sfx/sfx_nil_ibis.wav): imported as /Game/Sunturn/Gen/Audio/sfx_nil_ibis.sfx_nil_ibis
+2026-11-27 18:41:21 INFO  audio sfx_nil_mirror_pivot (audio/sfx/sfx_nil_mirror_pivot.wav): strategy soundfactory (new)
+2026-11-27 18:41:21 INFO  audio sfx_nil_mirror_pivot (audio/sfx/sfx_nil_mirror_pivot.wav): imported as /Game/Sunturn/Gen/Audio/sfx_nil_mirror_pivot.sfx_nil_mirror_pivot
+2026-11-27 18:41:21 INFO  audio sfx_nil_sail_flap (audio/sfx/sfx_nil_sail_flap.wav): strategy soundfactory (new)
+2026-11-27 18:41:21 INFO  audio sfx_nil_sail_flap (audio/sfx/sfx_nil_sail_flap.wav): imported as /Game/Sunturn/Gen/Audio/sfx_nil_sail_flap.sfx_nil_sail_flap
+2026-11-27 18:41:21 INFO  audio sfx_nil_shaduf (audio/sfx/sfx_nil_shaduf.wav): strategy soundfactory (new)
+2026-11-27 18:41:21 INFO  audio sfx_nil_shaduf (audio/sfx/sfx_nil_shaduf.wav): imported as /Game/Sunturn/Gen/Audio/sfx_nil_shaduf.sfx_nil_shaduf
+2026-11-27 18:41:21 INFO  import progress: 130/242
+2026-11-27 18:41:21 INFO  audio sfx_nil_water_pour (audio/sfx/sfx_nil_water_pour.wav): strategy soundfactory (new)
+2026-11-27 18:41:21 INFO  audio sfx_nil_water_pour (audio/sfx/sfx_nil_water_pour.wav): imported as /Game/Sunturn/Gen/Audio/sfx_nil_water_pour.sfx_nil_water_pour
+2026-11-27 18:41:21 INFO  intermediate manifest (131/242 imports done); in Play press F5 to load what is ready
+2026-11-27 18:41:21 INFO  manifest written: C:\Sunturn\Sunturn\Content\Sunturn\Data\gen_manifest.json (3 meshes, 128 sounds, 0 enhancements, 0 errors)
+2026-11-27 18:41:21 INFO  audio sfx_prg_automaton_whirr (audio/sfx/sfx_prg_automaton_whirr.wav): strategy soundfactory (new)
+2026-11-27 18:41:21 INFO  audio sfx_prg_automaton_whirr (audio/sfx/sfx_prg_automaton_whirr.wav): imported as /Game/Sunturn/Gen/Audio/sfx_prg_automaton_whirr.sfx_prg_automaton_whirr
+2026-11-27 18:41:21 INFO  audio sfx_prg_clockwork_ratchet (audio/sfx/sfx_prg_clockwork_ratchet.wav): strategy soundfactory (new)
+2026-11-27 18:41:21 INFO  audio sfx_prg_clockwork_ratchet (audio/sfx/sfx_prg_clockwork_ratchet.wav): imported as /Game/Sunturn/Gen/Audio/sfx_prg_clockwork_ratchet.sfx_prg_clockwork_ratchet
+2026-11-27 18:41:21 INFO  audio sfx_prg_gas_lamp_ignite (audio/sfx/sfx_prg_gas_lamp_ignite.wav): strategy soundfactory (new)
+2026-11-27 18:41:21 INFO  audio sfx_prg_gas_lamp_ignite (audio/sfx/sfx_prg_gas_lamp_ignite.wav): imported as /Game/Sunturn/Gen/Audio/sfx_prg_gas_lamp_ignite.sfx_prg_gas_lamp_ignite
+2026-11-27 18:41:21 INFO  audio sfx_prg_gear_click (audio/sfx/sfx_prg_gear_click.wav): strategy soundfactory (new)
+2026-11-27 18:41:21 INFO  audio sfx_prg_gear_click (audio/sfx/sfx_prg_gear_click.wav): imported as /Game/Sunturn/Gen/Audio/sfx_prg_gear_click.sfx_prg_gear_click
+2026-11-27 18:41:21 INFO  audio sfx_prg_marionette_clack (audio/sfx/sfx_prg_marionette_clack.wav): strategy soundfactory (new)
+2026-11-27 18:41:21 INFO  audio sfx_prg_marionette_clack (audio/sfx/sfx_prg_marionette_clack.wav): imported as /Game/Sunturn/Gen/Audio/sfx_prg_marionette_clack.sfx_prg_marionette_clack
+2026-11-27 18:41:21 INFO  audio sfx_prg_swans (audio/sfx/sfx_prg_swans.wav): strategy soundfactory (new)
+2026-11-27 18:41:22 INFO  audio sfx_prg_swans (audio/sfx/sfx_prg_swans.wav): imported as /Game/Sunturn/Gen/Audio/sfx_prg_swans.sfx_prg_swans
+2026-11-27 18:41:22 INFO  audio sfx_prg_tram_pass (audio/sfx/sfx_prg_tram_pass.wav): strategy soundfactory (new)
+2026-11-27 18:41:22 INFO  audio sfx_prg_tram_pass (audio/sfx/sfx_prg_tram_pass.wav): imported as /Game/Sunturn/Gen/Audio/sfx_prg_tram_pass.sfx_prg_tram_pass
+2026-11-27 18:41:22 INFO  audio tun_astrolabe_arc_limit (audio/tuned/tun_astrolabe_arc_limit.wav): strategy soundfactory (new)
+2026-11-27 18:41:22 INFO  audio tun_astrolabe_arc_limit (audio/tuned/tun_astrolabe_arc_limit.wav): imported as /Game/Sunturn/Gen/Audio/tun_astrolabe_arc_limit.tun_astrolabe_arc_limit
+2026-11-27 18:41:22 INFO  audio tun_astrolabe_lower (audio/tuned/tun_astrolabe_lower.wav): strategy soundfactory (new)
+2026-11-27 18:41:22 INFO  audio tun_astrolabe_lower (audio/tuned/tun_astrolabe_lower.wav): imported as /Game/Sunturn/Gen/Audio/tun_astrolabe_lower.tun_astrolabe_lower
+2026-11-27 18:41:22 INFO  import progress: 140/242
+2026-11-27 18:41:22 INFO  audio tun_astrolabe_raise (audio/tuned/tun_astrolabe_raise.wav): strategy soundfactory (new)
+2026-11-27 18:41:22 INFO  audio tun_astrolabe_raise (audio/tuned/tun_astrolabe_raise.wav): imported as /Game/Sunturn/Gen/Audio/tun_astrolabe_raise.tun_astrolabe_raise
+2026-11-27 18:41:22 INFO  audio tun_astrolabe_tick_1 (audio/tuned/tun_astrolabe_tick_1.wav): strategy soundfactory (new)
+2026-11-27 18:41:22 INFO  audio tun_astrolabe_tick_1 (audio/tuned/tun_astrolabe_tick_1.wav): imported as /Game/Sunturn/Gen/Audio/tun_astrolabe_tick_1.tun_astrolabe_tick_1
+2026-11-27 18:41:22 INFO  audio tun_astrolabe_tick_2 (audio/tuned/tun_astrolabe_tick_2.wav): strategy soundfactory (new)
+2026-11-27 18:41:22 INFO  audio tun_astrolabe_tick_2 (audio/tuned/tun_astrolabe_tick_2.wav): imported as /Game/Sunturn/Gen/Audio/tun_astrolabe_tick_2.tun_astrolabe_tick_2
+2026-11-27 18:41:22 INFO  audio tun_astrolabe_tick_3 (audio/tuned/tun_astrolabe_tick_3.wav): strategy soundfactory (new)
+2026-11-27 18:41:22 INFO  audio tun_astrolabe_tick_3 (audio/tuned/tun_astrolabe_tick_3.wav): imported as /Game/Sunturn/Gen/Audio/tun_astrolabe_tick_3.tun_astrolabe_tick_3
+2026-11-27 18:41:22 INFO  audio tun_astrolabe_tick_4 (audio/tuned/tun_astrolabe_tick_4.wav): strategy soundfactory (new)
+2026-11-27 18:41:22 INFO  audio tun_astrolabe_tick_4 (audio/tuned/tun_astrolabe_tick_4.wav): imported as /Game/Sunturn/Gen/Audio/tun_astrolabe_tick_4.tun_astrolabe_tick_4
+2026-11-27 18:41:22 INFO  audio tun_astrolabe_tick_5 (audio/tuned/tun_astrolabe_tick_5.wav): strategy soundfactory (new)
+2026-11-27 18:41:22 INFO  audio tun_astrolabe_tick_5 (audio/tuned/tun_astrolabe_tick_5.wav): imported as /Game/Sunturn/Gen/Audio/tun_astrolabe_tick_5.tun_astrolabe_tick_5
+2026-11-27 18:41:22 INFO  audio tun_astrolabe_turn_loop (audio/tuned/tun_astrolabe_turn_loop.wav): strategy soundfactory (new)
+2026-11-27 18:41:22 INFO  audio tun_astrolabe_turn_loop (audio/tuned/tun_astrolabe_turn_loop.wav): imported as /Game/Sunturn/Gen/Audio/tun_astrolabe_turn_loop.tun_astrolabe_turn_loop
+2026-11-27 18:41:22 INFO  audio tun_astrolabe_window_found (audio/tuned/tun_astrolabe_window_found.wav): strategy soundfactory (new)
+2026-11-27 18:41:22 INFO  audio tun_astrolabe_window_found (audio/tuned/tun_astrolabe_window_found.wav): imported as /Game/Sunturn/Gen/Audio/tun_astrolabe_window_found.tun_astrolabe_window_found
+2026-11-27 18:41:22 INFO  audio tun_aurora_pad (audio/tuned/tun_aurora_pad.ogg): strategy soundfactory (new)
+2026-11-27 18:41:23 INFO  audio tun_aurora_pad (audio/tuned/tun_aurora_pad.ogg): imported as /Game/Sunturn/Gen/Audio/tun_aurora_pad.tun_aurora_pad
+2026-11-27 18:41:23 INFO  audio tun_beam_hum (audio/tuned/tun_beam_hum.ogg): strategy soundfactory (new)
+2026-11-27 18:41:23 INFO  audio tun_beam_hum (audio/tuned/tun_beam_hum.ogg): imported as /Game/Sunturn/Gen/Audio/tun_beam_hum.tun_beam_hum
+2026-11-27 18:41:23 INFO  import progress: 150/242
+2026-11-27 18:41:23 INFO  audio tun_bell_bronze_log_touch (audio/tuned/tun_bell_bronze_log_touch.wav): strategy soundfactory (new)
+2026-11-27 18:41:23 INFO  audio tun_bell_bronze_log_touch (audio/tuned/tun_bell_bronze_log_touch.wav): imported as /Game/Sunturn/Gen/Audio/tun_bell_bronze_log_touch.tun_bell_bronze_log_touch
+2026-11-27 18:41:23 INFO  audio tun_bell_bronze_strike_1 (audio/tuned/tun_bell_bronze_strike_1.wav): strategy soundfactory (new)
+2026-11-27 18:41:23 INFO  audio tun_bell_bronze_strike_1 (audio/tuned/tun_bell_bronze_strike_1.wav): imported as /Game/Sunturn/Gen/Audio/tun_bell_bronze_strike_1.tun_bell_bronze_strike_1
+2026-11-27 18:41:23 INFO  audio tun_bell_bronze_strike_2 (audio/tuned/tun_bell_bronze_strike_2.wav): strategy soundfactory (new)
+2026-11-27 18:41:23 INFO  audio tun_bell_bronze_strike_2 (audio/tuned/tun_bell_bronze_strike_2.wav): imported as /Game/Sunturn/Gen/Audio/tun_bell_bronze_strike_2.tun_bell_bronze_strike_2
+2026-11-27 18:41:23 INFO  audio tun_bell_bronze_strike_3 (audio/tuned/tun_bell_bronze_strike_3.wav): strategy soundfactory (new)
+2026-11-27 18:41:23 INFO  audio tun_bell_bronze_strike_3 (audio/tuned/tun_bell_bronze_strike_3.wav): imported as /Game/Sunturn/Gen/Audio/tun_bell_bronze_strike_3.tun_bell_bronze_strike_3
+2026-11-27 18:41:23 INFO  audio tun_bell_lokum_1 (audio/tuned/tun_bell_lokum_1.wav): strategy soundfactory (new)
+2026-11-27 18:41:23 INFO  audio tun_bell_lokum_1 (audio/tuned/tun_bell_lokum_1.wav): imported as /Game/Sunturn/Gen/Audio/tun_bell_lokum_1.tun_bell_lokum_1
+2026-11-27 18:41:23 INFO  audio tun_bell_lokum_2 (audio/tuned/tun_bell_lokum_2.wav): strategy soundfactory (new)
+2026-11-27 18:41:23 INFO  audio tun_bell_lokum_2 (audio/tuned/tun_bell_lokum_2.wav): imported as /Game/Sunturn/Gen/Audio/tun_bell_lokum_2.tun_bell_lokum_2
+2026-11-27 18:41:23 INFO  intermediate manifest (156/242 imports done); in Play press F5 to load what is ready
+2026-11-27 18:41:23 INFO  manifest written: C:\Sunturn\Sunturn\Content\Sunturn\Data\gen_manifest.json (3 meshes, 153 sounds, 0 enhancements, 0 errors)
+2026-11-27 18:41:23 INFO  audio tun_bell_lokum_3 (audio/tuned/tun_bell_lokum_3.wav): strategy soundfactory (new)
+2026-11-27 18:41:23 INFO  audio tun_bell_lokum_3 (audio/tuned/tun_bell_lokum_3.wav): imported as /Game/Sunturn/Gen/Audio/tun_bell_lokum_3.tun_bell_lokum_3
+2026-11-27 18:41:23 INFO  audio tun_bell_lokum_4 (audio/tuned/tun_bell_lokum_4.wav): strategy soundfactory (new)
+2026-11-27 18:41:23 INFO  audio tun_bell_lokum_4 (audio/tuned/tun_bell_lokum_4.wav): imported as /Game/Sunturn/Gen/Audio/tun_bell_lokum_4.tun_bell_lokum_4
+2026-11-27 18:41:24 INFO  audio tun_bell_lokum_5 (audio/tuned/tun_bell_lokum_5.wav): strategy soundfactory (new)
+2026-11-27 18:41:24 INFO  audio tun_bell_lokum_5 (audio/tuned/tun_bell_lokum_5.wav): imported as /Game/Sunturn/Gen/Audio/tun_bell_lokum_5.tun_bell_lokum_5
+2026-11-27 18:41:24 INFO  audio tun_bell_lokum_6 (audio/tuned/tun_bell_lokum_6.wav): strategy soundfactory (new)
+2026-11-27 18:41:24 INFO  audio tun_bell_lokum_6 (audio/tuned/tun_bell_lokum_6.wav): imported as /Game/Sunturn/Gen/Audio/tun_bell_lokum_6.tun_bell_lokum_6
+2026-11-27 18:41:24 INFO  import progress: 160/242
+2026-11-27 18:41:24 INFO  audio tun_bell_small_a5 (audio/tuned/tun_bell_small_a5.wav): strategy soundfactory (new)
+2026-11-27 18:41:24 INFO  audio tun_bell_small_a5 (audio/tuned/tun_bell_small_a5.wav): imported as /Game/Sunturn/Gen/Audio/tun_bell_small_a5.tun_bell_small_a5
+2026-11-27 18:41:24 INFO  audio tun_bell_small_a6 (audio/tuned/tun_bell_small_a6.wav): strategy soundfactory (new)
+2026-11-27 18:41:24 INFO  audio tun_bell_small_a6 (audio/tuned/tun_bell_small_a6.wav): imported as /Game/Sunturn/Gen/Audio/tun_bell_small_a6.tun_bell_small_a6
+2026-11-27 18:41:24 INFO  audio tun_bell_small_b5 (audio/tuned/tun_bell_small_b5.wav): strategy soundfactory (new)
+2026-11-27 18:41:24 INFO  audio tun_bell_small_b5 (audio/tuned/tun_bell_small_b5.wav): imported as /Game/Sunturn/Gen/Audio/tun_bell_small_b5.tun_bell_small_b5
+2026-11-27 18:41:24 INFO  audio tun_bell_small_b6 (audio/tuned/tun_bell_small_b6.wav): strategy soundfactory (new)
+2026-11-27 18:41:24 INFO  audio tun_bell_small_b6 (audio/tuned/tun_bell_small_b6.wav): imported as /Game/Sunturn/Gen/Audio/tun_bell_small_b6.tun_bell_small_b6
+2026-11-27 18:41:24 INFO  audio tun_bell_small_c5 (audio/tuned/tun_bell_small_c5.wav): strategy soundfactory (new)
+2026-11-27 18:41:24 INFO  audio tun_bell_small_c5 (audio/tuned/tun_bell_small_c5.wav): imported as /Game/Sunturn/Gen/Audio/tun_bell_small_c5.tun_bell_small_c5
+2026-11-27 18:41:24 INFO  audio tun_bell_small_c6 (audio/tuned/tun_bell_small_c6.wav): strategy soundfactory (new)
+2026-11-27 18:41:24 INFO  audio tun_bell_small_c6 (audio/tuned/tun_bell_small_c6.wav): imported as /Game/Sunturn/Gen/Audio/tun_bell_small_c6.tun_bell_small_c6
+2026-11-27 18:41:24 INFO  audio tun_bell_small_c7 (audio/tuned/tun_bell_small_c7.wav): strategy soundfactory (new)
+2026-11-27 18:41:24 INFO  audio tun_bell_small_c7 (audio/tuned/tun_bell_small_c7.wav): imported as /Game/Sunturn/Gen/Audio/tun_bell_small_c7.tun_bell_small_c7
+2026-11-27 18:41:24 INFO  audio tun_bell_small_d5 (audio/tuned/tun_bell_small_d5.wav): strategy soundfactory (new)
+2026-11-27 18:41:24 INFO  audio tun_bell_small_d5 (audio/tuned/tun_bell_small_d5.wav): imported as /Game/Sunturn/Gen/Audio/tun_bell_small_d5.tun_bell_small_d5
+2026-11-27 18:41:24 INFO  audio tun_bell_small_d6 (audio/tuned/tun_bell_small_d6.wav): strategy soundfactory (new)
+2026-11-27 18:41:24 INFO  audio tun_bell_small_d6 (audio/tuned/tun_bell_small_d6.wav): imported as /Game/Sunturn/Gen/Audio/tun_bell_small_d6.tun_bell_small_d6
+2026-11-27 18:41:24 INFO  audio tun_bell_small_e5 (audio/tuned/tun_bell_small_e5.wav): strategy soundfactory (new)
+2026-11-27 18:41:24 INFO  audio tun_bell_small_e5 (audio/tuned/tun_bell_small_e5.wav): imported as /Game/Sunturn/Gen/Audio/tun_bell_small_e5.tun_bell_small_e5
+2026-11-27 18:41:24 INFO  import progress: 170/242
+2026-11-27 18:41:24 INFO  audio tun_bell_small_e6 (audio/tuned/tun_bell_small_e6.wav): strategy soundfactory (new)
+2026-11-27 18:41:24 INFO  audio tun_bell_small_e6 (audio/tuned/tun_bell_small_e6.wav): imported as /Game/Sunturn/Gen/Audio/tun_bell_small_e6.tun_bell_small_e6
+2026-11-27 18:41:24 INFO  audio tun_bell_small_f5 (audio/tuned/tun_bell_small_f5.wav): strategy soundfactory (new)
+2026-11-27 18:41:24 INFO  audio tun_bell_small_f5 (audio/tuned/tun_bell_small_f5.wav): imported as /Game/Sunturn/Gen/Audio/tun_bell_small_f5.tun_bell_small_f5
+2026-11-27 18:41:24 INFO  audio tun_bell_small_f6 (audio/tuned/tun_bell_small_f6.wav): strategy soundfactory (new)
+2026-11-27 18:41:24 INFO  audio tun_bell_small_f6 (audio/tuned/tun_bell_small_f6.wav): imported as /Game/Sunturn/Gen/Audio/tun_bell_small_f6.tun_bell_small_f6
+2026-11-27 18:41:24 INFO  audio tun_bell_small_g5 (audio/tuned/tun_bell_small_g5.wav): strategy soundfactory (new)
+2026-11-27 18:41:25 INFO  audio tun_bell_small_g5 (audio/tuned/tun_bell_small_g5.wav): imported as /Game/Sunturn/Gen/Audio/tun_bell_small_g5.tun_bell_small_g5
+2026-11-27 18:41:25 INFO  audio tun_bell_small_g6 (audio/tuned/tun_bell_small_g6.wav): strategy soundfactory (new)
+2026-11-27 18:41:25 INFO  audio tun_bell_small_g6 (audio/tuned/tun_bell_small_g6.wav): imported as /Game/Sunturn/Gen/Audio/tun_bell_small_g6.tun_bell_small_g6
+2026-11-27 18:41:25 INFO  audio tun_bell_town_quarter (audio/tuned/tun_bell_town_quarter.wav): strategy soundfactory (new)
+2026-11-27 18:41:25 INFO  audio tun_bell_town_quarter (audio/tuned/tun_bell_town_quarter.wav): imported as /Game/Sunturn/Gen/Audio/tun_bell_town_quarter.tun_bell_town_quarter
+2026-11-27 18:41:25 INFO  audio tun_bell_town_strike (audio/tuned/tun_bell_town_strike.wav): strategy soundfactory (new)
+2026-11-27 18:41:25 INFO  audio tun_bell_town_strike (audio/tuned/tun_bell_town_strike.wav): imported as /Game/Sunturn/Gen/Audio/tun_bell_town_strike.tun_bell_town_strike
+2026-11-27 18:41:25 INFO  audio tun_chime_glass_a5 (audio/tuned/tun_chime_glass_a5.wav): strategy soundfactory (new)
+2026-11-27 18:41:25 INFO  audio tun_chime_glass_a5 (audio/tuned/tun_chime_glass_a5.wav): imported as /Game/Sunturn/Gen/Audio/tun_chime_glass_a5.tun_chime_glass_a5
+2026-11-27 18:41:25 INFO  audio tun_chime_glass_a6 (audio/tuned/tun_chime_glass_a6.wav): strategy soundfactory (new)
+2026-11-27 18:41:25 INFO  audio tun_chime_glass_a6 (audio/tuned/tun_chime_glass_a6.wav): imported as /Game/Sunturn/Gen/Audio/tun_chime_glass_a6.tun_chime_glass_a6
+2026-11-27 18:41:25 INFO  audio tun_chime_glass_b5 (audio/tuned/tun_chime_glass_b5.wav): strategy soundfactory (new)
+2026-11-27 18:41:25 INFO  audio tun_chime_glass_b5 (audio/tuned/tun_chime_glass_b5.wav): imported as /Game/Sunturn/Gen/Audio/tun_chime_glass_b5.tun_chime_glass_b5
+2026-11-27 18:41:25 INFO  import progress: 180/242
+2026-11-27 18:41:25 INFO  audio tun_chime_glass_b6 (audio/tuned/tun_chime_glass_b6.wav): strategy soundfactory (new)
+2026-11-27 18:41:25 INFO  audio tun_chime_glass_b6 (audio/tuned/tun_chime_glass_b6.wav): imported as /Game/Sunturn/Gen/Audio/tun_chime_glass_b6.tun_chime_glass_b6
+2026-11-27 18:41:25 INFO  intermediate manifest (181/242 imports done); in Play press F5 to load what is ready
+2026-11-27 18:41:25 INFO  manifest written: C:\Sunturn\Sunturn\Content\Sunturn\Data\gen_manifest.json (3 meshes, 178 sounds, 0 enhancements, 0 errors)
+2026-11-27 18:41:25 INFO  audio tun_chime_glass_c5 (audio/tuned/tun_chime_glass_c5.wav): strategy soundfactory (new)
+2026-11-27 18:41:25 INFO  audio tun_chime_glass_c5 (audio/tuned/tun_chime_glass_c5.wav): imported as /Game/Sunturn/Gen/Audio/tun_chime_glass_c5.tun_chime_glass_c5
+2026-11-27 18:41:25 INFO  audio tun_chime_glass_c6 (audio/tuned/tun_chime_glass_c6.wav): strategy soundfactory (new)
+2026-11-27 18:41:25 INFO  audio tun_chime_glass_c6 (audio/tuned/tun_chime_glass_c6.wav): imported as /Game/Sunturn/Gen/Audio/tun_chime_glass_c6.tun_chime_glass_c6
+2026-11-27 18:41:25 INFO  audio tun_chime_glass_c7 (audio/tuned/tun_chime_glass_c7.wav): strategy soundfactory (new)
+2026-11-27 18:41:25 INFO  audio tun_chime_glass_c7 (audio/tuned/tun_chime_glass_c7.wav): imported as /Game/Sunturn/Gen/Audio/tun_chime_glass_c7.tun_chime_glass_c7
+2026-11-27 18:41:25 INFO  audio tun_chime_glass_d5 (audio/tuned/tun_chime_glass_d5.wav): strategy soundfactory (new)
+2026-11-27 18:41:25 INFO  audio tun_chime_glass_d5 (audio/tuned/tun_chime_glass_d5.wav): imported as /Game/Sunturn/Gen/Audio/tun_chime_glass_d5.tun_chime_glass_d5
+2026-11-27 18:41:25 INFO  audio tun_chime_glass_d6 (audio/tuned/tun_chime_glass_d6.wav): strategy soundfactory (new)
+2026-11-27 18:41:26 INFO  audio tun_chime_glass_d6 (audio/tuned/tun_chime_glass_d6.wav): imported as /Game/Sunturn/Gen/Audio/tun_chime_glass_d6.tun_chime_glass_d6
+2026-11-27 18:41:26 INFO  audio tun_chime_glass_e5 (audio/tuned/tun_chime_glass_e5.wav): strategy soundfactory (new)
+2026-11-27 18:41:26 INFO  audio tun_chime_glass_e5 (audio/tuned/tun_chime_glass_e5.wav): imported as /Game/Sunturn/Gen/Audio/tun_chime_glass_e5.tun_chime_glass_e5
+2026-11-27 18:41:26 INFO  audio tun_chime_glass_e6 (audio/tuned/tun_chime_glass_e6.wav): strategy soundfactory (new)
+2026-11-27 18:41:26 INFO  audio tun_chime_glass_e6 (audio/tuned/tun_chime_glass_e6.wav): imported as /Game/Sunturn/Gen/Audio/tun_chime_glass_e6.tun_chime_glass_e6
+2026-11-27 18:41:26 INFO  audio tun_chime_glass_f5 (audio/tuned/tun_chime_glass_f5.wav): strategy soundfactory (new)
+2026-11-27 18:41:26 INFO  audio tun_chime_glass_f5 (audio/tuned/tun_chime_glass_f5.wav): imported as /Game/Sunturn/Gen/Audio/tun_chime_glass_f5.tun_chime_glass_f5
+2026-11-27 18:41:26 INFO  audio tun_chime_glass_f6 (audio/tuned/tun_chime_glass_f6.wav): strategy soundfactory (new)
+2026-11-27 18:41:26 INFO  audio tun_chime_glass_f6 (audio/tuned/tun_chime_glass_f6.wav): imported as /Game/Sunturn/Gen/Audio/tun_chime_glass_f6.tun_chime_glass_f6
+2026-11-27 18:41:26 INFO  import progress: 190/242
+2026-11-27 18:41:26 INFO  audio tun_chime_glass_g5 (audio/tuned/tun_chime_glass_g5.wav): strategy soundfactory (new)
+2026-11-27 18:41:26 INFO  audio tun_chime_glass_g5 (audio/tuned/tun_chime_glass_g5.wav): imported as /Game/Sunturn/Gen/Audio/tun_chime_glass_g5.tun_chime_glass_g5
+2026-11-27 18:41:26 INFO  audio tun_chime_glass_g6 (audio/tuned/tun_chime_glass_g6.wav): strategy soundfactory (new)
+2026-11-27 18:41:26 INFO  audio tun_chime_glass_g6 (audio/tuned/tun_chime_glass_g6.wav): imported as /Game/Sunturn/Gen/Audio/tun_chime_glass_g6.tun_chime_glass_g6
+2026-11-27 18:41:26 INFO  audio tun_clock_tick (audio/tuned/tun_clock_tick.wav): strategy soundfactory (new)
+2026-11-27 18:41:26 INFO  audio tun_clock_tick (audio/tuned/tun_clock_tick.wav): imported as /Game/Sunturn/Gen/Audio/tun_clock_tick.tun_clock_tick
+2026-11-27 18:41:26 INFO  audio tun_clock_tick_loop (audio/tuned/tun_clock_tick_loop.wav): strategy soundfactory (new)
+2026-11-27 18:41:26 INFO  audio tun_clock_tick_loop (audio/tuned/tun_clock_tick_loop.wav): imported as /Game/Sunturn/Gen/Audio/tun_clock_tick_loop.tun_clock_tick_loop
+2026-11-27 18:41:26 INFO  audio tun_clock_tock (audio/tuned/tun_clock_tock.wav): strategy soundfactory (new)
+2026-11-27 18:41:26 INFO  audio tun_clock_tock (audio/tuned/tun_clock_tock.wav): imported as /Game/Sunturn/Gen/Audio/tun_clock_tock.tun_clock_tock
+2026-11-27 18:41:26 INFO  audio tun_incense_chime_a5 (audio/tuned/tun_incense_chime_a5.wav): strategy soundfactory (new)
+2026-11-27 18:41:26 INFO  audio tun_incense_chime_a5 (audio/tuned/tun_incense_chime_a5.wav): imported as /Game/Sunturn/Gen/Audio/tun_incense_chime_a5.tun_incense_chime_a5
+2026-11-27 18:41:26 INFO  audio tun_incense_chime_c6 (audio/tuned/tun_incense_chime_c6.wav): strategy soundfactory (new)
+2026-11-27 18:41:26 INFO  audio tun_incense_chime_c6 (audio/tuned/tun_incense_chime_c6.wav): imported as /Game/Sunturn/Gen/Audio/tun_incense_chime_c6.tun_incense_chime_c6
+2026-11-27 18:41:26 INFO  audio tun_incense_chime_d6 (audio/tuned/tun_incense_chime_d6.wav): strategy soundfactory (new)
+2026-11-27 18:41:26 INFO  audio tun_incense_chime_d6 (audio/tuned/tun_incense_chime_d6.wav): imported as /Game/Sunturn/Gen/Audio/tun_incense_chime_d6.tun_incense_chime_d6
+2026-11-27 18:41:27 INFO  audio tun_incense_chime_e6 (audio/tuned/tun_incense_chime_e6.wav): strategy soundfactory (new)
+2026-11-27 18:41:27 INFO  audio tun_incense_chime_e6 (audio/tuned/tun_incense_chime_e6.wav): imported as /Game/Sunturn/Gen/Audio/tun_incense_chime_e6.tun_incense_chime_e6
+2026-11-27 18:41:27 INFO  audio tun_incense_chime_g5 (audio/tuned/tun_incense_chime_g5.wav): strategy soundfactory (new)
+2026-11-27 18:41:27 INFO  audio tun_incense_chime_g5 (audio/tuned/tun_incense_chime_g5.wav): imported as /Game/Sunturn/Gen/Audio/tun_incense_chime_g5.tun_incense_chime_g5
+2026-11-27 18:41:27 INFO  import progress: 200/242
+2026-11-27 18:41:27 INFO  audio tun_kalimba_a4 (audio/tuned/tun_kalimba_a4.wav): strategy soundfactory (new)
+2026-11-27 18:41:27 INFO  audio tun_kalimba_a4 (audio/tuned/tun_kalimba_a4.wav): imported as /Game/Sunturn/Gen/Audio/tun_kalimba_a4.tun_kalimba_a4
+2026-11-27 18:41:27 INFO  audio tun_kalimba_a5 (audio/tuned/tun_kalimba_a5.wav): strategy soundfactory (new)
+2026-11-27 18:41:27 INFO  audio tun_kalimba_a5 (audio/tuned/tun_kalimba_a5.wav): imported as /Game/Sunturn/Gen/Audio/tun_kalimba_a5.tun_kalimba_a5
+2026-11-27 18:41:27 INFO  audio tun_kalimba_b4 (audio/tuned/tun_kalimba_b4.wav): strategy soundfactory (new)
+2026-11-27 18:41:27 INFO  audio tun_kalimba_b4 (audio/tuned/tun_kalimba_b4.wav): imported as /Game/Sunturn/Gen/Audio/tun_kalimba_b4.tun_kalimba_b4
+2026-11-27 18:41:27 INFO  audio tun_kalimba_b5 (audio/tuned/tun_kalimba_b5.wav): strategy soundfactory (new)
+2026-11-27 18:41:27 INFO  audio tun_kalimba_b5 (audio/tuned/tun_kalimba_b5.wav): imported as /Game/Sunturn/Gen/Audio/tun_kalimba_b5.tun_kalimba_b5
+2026-11-27 18:41:27 INFO  audio tun_kalimba_c4 (audio/tuned/tun_kalimba_c4.wav): strategy soundfactory (new)
+2026-11-27 18:41:27 INFO  audio tun_kalimba_c4 (audio/tuned/tun_kalimba_c4.wav): imported as /Game/Sunturn/Gen/Audio/tun_kalimba_c4.tun_kalimba_c4
+2026-11-27 18:41:27 INFO  audio tun_kalimba_c5 (audio/tuned/tun_kalimba_c5.wav): strategy soundfactory (new)
+2026-11-27 18:41:27 INFO  audio tun_kalimba_c5 (audio/tuned/tun_kalimba_c5.wav): imported as /Game/Sunturn/Gen/Audio/tun_kalimba_c5.tun_kalimba_c5
+2026-11-27 18:41:27 INFO  intermediate manifest (206/242 imports done); in Play press F5 to load what is ready
+2026-11-27 18:41:27 INFO  manifest written: C:\Sunturn\Sunturn\Content\Sunturn\Data\gen_manifest.json (3 meshes, 203 sounds, 0 enhancements, 0 errors)
+2026-11-27 18:41:27 INFO  audio tun_kalimba_c6 (audio/tuned/tun_kalimba_c6.wav): strategy soundfactory (new)
+2026-11-27 18:41:27 INFO  audio tun_kalimba_c6 (audio/tuned/tun_kalimba_c6.wav): imported as /Game/Sunturn/Gen/Audio/tun_kalimba_c6.tun_kalimba_c6
+2026-11-27 18:41:27 INFO  audio tun_kalimba_d4 (audio/tuned/tun_kalimba_d4.wav): strategy soundfactory (new)
+2026-11-27 18:41:27 INFO  audio tun_kalimba_d4 (audio/tuned/tun_kalimba_d4.wav): imported as /Game/Sunturn/Gen/Audio/tun_kalimba_d4.tun_kalimba_d4
+2026-11-27 18:41:27 INFO  audio tun_kalimba_d5 (audio/tuned/tun_kalimba_d5.wav): strategy soundfactory (new)
+2026-11-27 18:41:27 INFO  audio tun_kalimba_d5 (audio/tuned/tun_kalimba_d5.wav): imported as /Game/Sunturn/Gen/Audio/tun_kalimba_d5.tun_kalimba_d5
+2026-11-27 18:41:27 INFO  audio tun_kalimba_e4 (audio/tuned/tun_kalimba_e4.wav): strategy soundfactory (new)
+2026-11-27 18:41:27 INFO  audio tun_kalimba_e4 (audio/tuned/tun_kalimba_e4.wav): imported as /Game/Sunturn/Gen/Audio/tun_kalimba_e4.tun_kalimba_e4
+2026-11-27 18:41:27 INFO  import progress: 210/242
+2026-11-27 18:41:27 INFO  audio tun_kalimba_e5 (audio/tuned/tun_kalimba_e5.wav): strategy soundfactory (new)
+2026-11-27 18:41:27 INFO  audio tun_kalimba_e5 (audio/tuned/tun_kalimba_e5.wav): imported as /Game/Sunturn/Gen/Audio/tun_kalimba_e5.tun_kalimba_e5
+2026-11-27 18:41:27 INFO  audio tun_kalimba_f4 (audio/tuned/tun_kalimba_f4.wav): strategy soundfactory (new)
+2026-11-27 18:41:27 INFO  audio tun_kalimba_f4 (audio/tuned/tun_kalimba_f4.wav): imported as /Game/Sunturn/Gen/Audio/tun_kalimba_f4.tun_kalimba_f4
+2026-11-27 18:41:28 INFO  audio tun_kalimba_f5 (audio/tuned/tun_kalimba_f5.wav): strategy soundfactory (new)
+2026-11-27 18:41:28 INFO  audio tun_kalimba_f5 (audio/tuned/tun_kalimba_f5.wav): imported as /Game/Sunturn/Gen/Audio/tun_kalimba_f5.tun_kalimba_f5
+2026-11-27 18:41:28 INFO  audio tun_kalimba_g4 (audio/tuned/tun_kalimba_g4.wav): strategy soundfactory (new)
+2026-11-27 18:41:28 INFO  audio tun_kalimba_g4 (audio/tuned/tun_kalimba_g4.wav): imported as /Game/Sunturn/Gen/Audio/tun_kalimba_g4.tun_kalimba_g4
+2026-11-27 18:41:28 INFO  audio tun_kalimba_g5 (audio/tuned/tun_kalimba_g5.wav): strategy soundfactory (new)
+2026-11-27 18:41:28 INFO  audio tun_kalimba_g5 (audio/tuned/tun_kalimba_g5.wav): imported as /Game/Sunturn/Gen/Audio/tun_kalimba_g5.tun_kalimba_g5
+2026-11-27 18:41:28 INFO  audio tun_lens_caught (audio/tuned/tun_lens_caught.wav): strategy soundfactory (new)
+2026-11-27 18:41:28 INFO  audio tun_lens_caught (audio/tuned/tun_lens_caught.wav): imported as /Game/Sunturn/Gen/Audio/tun_lens_caught.tun_lens_caught
+2026-11-27 18:41:28 INFO  audio tun_lens_caught_short (audio/tuned/tun_lens_caught_short.wav): strategy soundfactory (new)
+2026-11-27 18:41:28 INFO  audio tun_lens_caught_short (audio/tuned/tun_lens_caught_short.wav): imported as /Game/Sunturn/Gen/Audio/tun_lens_caught_short.tun_lens_caught_short
+2026-11-27 18:41:28 INFO  audio tun_music_box_a5 (audio/tuned/tun_music_box_a5.wav): strategy soundfactory (new)
+2026-11-27 18:41:28 INFO  audio tun_music_box_a5 (audio/tuned/tun_music_box_a5.wav): imported as /Game/Sunturn/Gen/Audio/tun_music_box_a5.tun_music_box_a5
+2026-11-27 18:41:28 INFO  audio tun_music_box_a6 (audio/tuned/tun_music_box_a6.wav): strategy soundfactory (new)
+2026-11-27 18:41:28 INFO  audio tun_music_box_a6 (audio/tuned/tun_music_box_a6.wav): imported as /Game/Sunturn/Gen/Audio/tun_music_box_a6.tun_music_box_a6
+2026-11-27 18:41:28 INFO  audio tun_music_box_b5 (audio/tuned/tun_music_box_b5.wav): strategy soundfactory (new)
+2026-11-27 18:41:28 INFO  audio tun_music_box_b5 (audio/tuned/tun_music_box_b5.wav): imported as /Game/Sunturn/Gen/Audio/tun_music_box_b5.tun_music_box_b5
+2026-11-27 18:41:28 INFO  import progress: 220/242
+2026-11-27 18:41:28 INFO  audio tun_music_box_b6 (audio/tuned/tun_music_box_b6.wav): strategy soundfactory (new)
+2026-11-27 18:41:28 INFO  audio tun_music_box_b6 (audio/tuned/tun_music_box_b6.wav): imported as /Game/Sunturn/Gen/Audio/tun_music_box_b6.tun_music_box_b6
+2026-11-27 18:41:28 INFO  audio tun_music_box_c5 (audio/tuned/tun_music_box_c5.wav): strategy soundfactory (new)
+2026-11-27 18:41:28 INFO  audio tun_music_box_c5 (audio/tuned/tun_music_box_c5.wav): imported as /Game/Sunturn/Gen/Audio/tun_music_box_c5.tun_music_box_c5
+2026-11-27 18:41:28 INFO  audio tun_music_box_c6 (audio/tuned/tun_music_box_c6.wav): strategy soundfactory (new)
+2026-11-27 18:41:28 INFO  audio tun_music_box_c6 (audio/tuned/tun_music_box_c6.wav): imported as /Game/Sunturn/Gen/Audio/tun_music_box_c6.tun_music_box_c6
+2026-11-27 18:41:28 INFO  audio tun_music_box_c7 (audio/tuned/tun_music_box_c7.wav): strategy soundfactory (new)
+2026-11-27 18:41:28 INFO  audio tun_music_box_c7 (audio/tuned/tun_music_box_c7.wav): imported as /Game/Sunturn/Gen/Audio/tun_music_box_c7.tun_music_box_c7
+2026-11-27 18:41:28 INFO  audio tun_music_box_d5 (audio/tuned/tun_music_box_d5.wav): strategy soundfactory (new)
+2026-11-27 18:41:28 INFO  audio tun_music_box_d5 (audio/tuned/tun_music_box_d5.wav): imported as /Game/Sunturn/Gen/Audio/tun_music_box_d5.tun_music_box_d5
+2026-11-27 18:41:28 INFO  audio tun_music_box_d6 (audio/tuned/tun_music_box_d6.wav): strategy soundfactory (new)
+2026-11-27 18:41:28 INFO  audio tun_music_box_d6 (audio/tuned/tun_music_box_d6.wav): imported as /Game/Sunturn/Gen/Audio/tun_music_box_d6.tun_music_box_d6
+2026-11-27 18:41:28 INFO  audio tun_music_box_e5 (audio/tuned/tun_music_box_e5.wav): strategy soundfactory (new)
+2026-11-27 18:41:28 INFO  audio tun_music_box_e5 (audio/tuned/tun_music_box_e5.wav): imported as /Game/Sunturn/Gen/Audio/tun_music_box_e5.tun_music_box_e5
+2026-11-27 18:41:28 INFO  audio tun_music_box_e6 (audio/tuned/tun_music_box_e6.wav): strategy soundfactory (new)
+2026-11-27 18:41:29 INFO  audio tun_music_box_e6 (audio/tuned/tun_music_box_e6.wav): imported as /Game/Sunturn/Gen/Audio/tun_music_box_e6.tun_music_box_e6
+2026-11-27 18:41:29 INFO  audio tun_music_box_f5 (audio/tuned/tun_music_box_f5.wav): strategy soundfactory (new)
+2026-11-27 18:41:29 INFO  audio tun_music_box_f5 (audio/tuned/tun_music_box_f5.wav): imported as /Game/Sunturn/Gen/Audio/tun_music_box_f5.tun_music_box_f5
+2026-11-27 18:41:29 INFO  audio tun_music_box_f6 (audio/tuned/tun_music_box_f6.wav): strategy soundfactory (new)
+2026-11-27 18:41:29 INFO  audio tun_music_box_f6 (audio/tuned/tun_music_box_f6.wav): imported as /Game/Sunturn/Gen/Audio/tun_music_box_f6.tun_music_box_f6
+2026-11-27 18:41:29 INFO  import progress: 230/242
+2026-11-27 18:41:29 INFO  audio tun_music_box_g5 (audio/tuned/tun_music_box_g5.wav): strategy soundfactory (new)
+2026-11-27 18:41:29 INFO  audio tun_music_box_g5 (audio/tuned/tun_music_box_g5.wav): imported as /Game/Sunturn/Gen/Audio/tun_music_box_g5.tun_music_box_g5
+2026-11-27 18:41:29 INFO  intermediate manifest (231/242 imports done); in Play press F5 to load what is ready
+2026-11-27 18:41:29 INFO  manifest written: C:\Sunturn\Sunturn\Content\Sunturn\Data\gen_manifest.json (3 meshes, 228 sounds, 0 enhancements, 0 errors)
+2026-11-27 18:41:29 INFO  audio tun_music_box_g6 (audio/tuned/tun_music_box_g6.wav): strategy soundfactory (new)
+2026-11-27 18:41:29 INFO  audio tun_music_box_g6 (audio/tuned/tun_music_box_g6.wav): imported as /Game/Sunturn/Gen/Audio/tun_music_box_g6.tun_music_box_g6
+2026-11-27 18:41:29 INFO  audio tun_wind_gust_1 (audio/tuned/tun_wind_gust_1.wav): strategy soundfactory (new)
+2026-11-27 18:41:29 INFO  audio tun_wind_gust_1 (audio/tuned/tun_wind_gust_1.wav): imported as /Game/Sunturn/Gen/Audio/tun_wind_gust_1.tun_wind_gust_1
+2026-11-27 18:41:29 INFO  audio tun_wind_gust_2 (audio/tuned/tun_wind_gust_2.wav): strategy soundfactory (new)
+2026-11-27 18:41:29 INFO  audio tun_wind_gust_2 (audio/tuned/tun_wind_gust_2.wav): imported as /Game/Sunturn/Gen/Audio/tun_wind_gust_2.tun_wind_gust_2
+2026-11-27 18:41:29 INFO  audio tun_wind_gust_3 (audio/tuned/tun_wind_gust_3.wav): strategy soundfactory (new)
+2026-11-27 18:41:29 INFO  audio tun_wind_gust_3 (audio/tuned/tun_wind_gust_3.wav): imported as /Game/Sunturn/Gen/Audio/tun_wind_gust_3.tun_wind_gust_3
+2026-11-27 18:41:29 INFO  audio tun_wind_gust_4 (audio/tuned/tun_wind_gust_4.wav): strategy soundfactory (new)
+2026-11-27 18:41:29 INFO  audio tun_wind_gust_4 (audio/tuned/tun_wind_gust_4.wav): imported as /Game/Sunturn/Gen/Audio/tun_wind_gust_4.tun_wind_gust_4
+2026-11-27 18:41:29 INFO  audio ui_back (audio/ui/ui_back.wav): strategy soundfactory (new)
+2026-11-27 18:41:29 INFO  audio ui_back (audio/ui/ui_back.wav): imported as /Game/Sunturn/Gen/Audio/ui_back.ui_back
+2026-11-27 18:41:29 INFO  audio ui_checkpoint (audio/ui/ui_checkpoint.wav): strategy soundfactory (new)
+2026-11-27 18:41:29 INFO  audio ui_checkpoint (audio/ui/ui_checkpoint.wav): imported as /Game/Sunturn/Gen/Audio/ui_checkpoint.ui_checkpoint
+2026-11-27 18:41:29 INFO  audio ui_menu_move (audio/ui/ui_menu_move.wav): strategy soundfactory (new)
+2026-11-27 18:41:29 INFO  audio ui_menu_move (audio/ui/ui_menu_move.wav): imported as /Game/Sunturn/Gen/Audio/ui_menu_move.ui_menu_move
+2026-11-27 18:41:29 INFO  audio ui_not_yet (audio/ui/ui_not_yet.wav): strategy soundfactory (new)
+2026-11-27 18:41:29 INFO  audio ui_not_yet (audio/ui/ui_not_yet.wav): imported as /Game/Sunturn/Gen/Audio/ui_not_yet.ui_not_yet
+2026-11-27 18:41:29 INFO  import progress: 240/242
+2026-11-27 18:41:29 INFO  audio ui_page_turn (audio/ui/ui_page_turn.wav): strategy soundfactory (new)
+2026-11-27 18:41:29 INFO  audio ui_page_turn (audio/ui/ui_page_turn.wav): imported as /Game/Sunturn/Gen/Audio/ui_page_turn.ui_page_turn
+2026-11-27 18:41:29 INFO  audio ui_title_whisper (audio/ui/ui_title_whisper.wav): strategy soundfactory (new)
+2026-11-27 18:41:30 INFO  audio ui_title_whisper (audio/ui/ui_title_whisper.wav): imported as /Game/Sunturn/Gen/Audio/ui_title_whisper.ui_title_whisper
+2026-11-27 18:41:30 INFO  import progress: 242/242
+2026-11-27 18:41:30 INFO  manifest written: C:\Sunturn\Sunturn\Content\Sunturn\Data\gen_manifest.json (3 meshes, 239 sounds, 0 enhancements, 0 errors)
+2026-11-27 18:41:31 INFO  /Game/Sunturn/Gen/Materials/M_Sunturn_Glow.M_Sunturn_Glow: 146 pixel shader instructions
+2026-11-27 18:41:31 INFO  enhancement glow built: /Game/Sunturn/Gen/Materials/M_Sunturn_Glow.M_Sunturn_Glow
+2026-11-27 18:41:32 INFO  /Game/Sunturn/Gen/Materials/M_Sunturn_TintOpaque.M_Sunturn_TintOpaque: 192 pixel shader instructions
+2026-11-27 18:41:32 INFO  enhancement tint_opaque built: /Game/Sunturn/Gen/Materials/M_Sunturn_TintOpaque.M_Sunturn_TintOpaque
+2026-11-27 18:41:32 INFO  manifest written: C:\Sunturn\Sunturn\Content\Sunturn\Data\gen_manifest.json (3 meshes, 239 sounds, 7 enhancements, 0 errors)
+2026-11-27 18:41:32 INFO  assets saved
+2026-11-27 18:41:33 INFO  Oyun Play (PIE) içinde açıksa F5'e basın ya da Stop ve tekrar Play: yeni varlıklar yüklenir. / If the game is running in Play (PIE), press F5 or Stop and Play again to load the new assets.
+2026-11-27 18:41:33 INFO  Sunturn setup finished: 3 meshes, 239 sounds, 0 errors

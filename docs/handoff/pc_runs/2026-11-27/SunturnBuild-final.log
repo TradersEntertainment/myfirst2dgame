@@ -1,0 +1,30 @@
+Using bundled DotNet SDK version: 10.0 win-x64
+Running UnrealBuildTool: dotnet "..\..\Engine\Binaries\DotNET\UnrealBuildTool\UnrealBuildTool.dll" SunturnEditor Win64 Development -Project="C:\Sunturn\Sunturn\Sunturn.uproject" -WaitMutex
+Log file: %USERPROFILE%\AppData\Local\UnrealBuildTool\Log.txt
+Determining max actions to execute in parallel (8 physical cores, 16 logical cores)
+  Executing up to 8 processes, one per physical core
+Using 'git status' to determine working set for adaptive non-unity build (C:\Sunturn).
+UbaServer - Listening on 0.0.0.0:1345
+Invalidating makefile for SunturnEditor (working set of source files changed)
+Building SunturnEditor...
+===== Toolchain Information =====
+Using ISPC compiler (D:\Epic Games\UE_5.8\Engine\Source\ThirdParty\Intel\ISPC\bin\Windows\ispc.exe)
+  Intel(r) Implicit SPMD Program Compiler (Intel(r) ISPC), 1.24.0 (build commit  @ 20250404, LLVM 18.1.2) 
+Using Visual Studio 14.44.35230 toolchain (C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Tools\MSVC\14.44.35207) and Windows 10.0.22621.0 SDK (C:\Program Files (x86)\Windows Kits\10).
+[Adaptive Build] Excluded from Sunturn unity file: SunturnHUD.cpp
+===== End Toolchain Information =====
+Using Unreal Build Accelerator local executor to run 4 action(s)
+  CPU 8 physical cores, 16 logical cores
+  Memory 63.81 GB physical, 29.43 GB/67.81 GB committed
+  UBA Storage capacity 40 GB
+[1/4] Compile [x64] SunturnHUD.cpp
+[2/4] Link [x64] UnrealEditor-Sunturn.lib
+[3/4] Link [x64] UnrealEditor-Sunturn.dll
+[4/4] WriteMetadata SunturnEditor.target [NoUba]
+
+Total time in Unreal Build Accelerator local executor: 13.64 seconds
+Output binary: D:\Epic Games\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe
+
+Result: Succeeded
+Total execution time: 16.38 seconds
+Trace written to file %USERPROFILE%\AppData\Local\UnrealBuildTool\Trace.uba with size 6.6kb
