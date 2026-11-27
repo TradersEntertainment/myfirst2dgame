@@ -1,0 +1,26 @@
+# Unreal generated
+Sunturn/Binaries/
+Sunturn/Intermediate/
+Sunturn/Saved/
+Sunturn/DerivedDataCache/
+Sunturn/.vs/
+Sunturn/*.sln
+Sunturn/*.xcworkspace
+Sunturn/Content/Sunturn/Gen/
+Sunturn/Content/Sunturn/Data/gen_manifest.json
+Sunturn/Content/Developers/
+Sunturn/Content/Collections/
+
+# native build
+native/build/
+
+# python
+__pycache__/
+*.pyc
+.venv/
+
+# pipeline scratch
+pipeline/_explore/**/cache/
+pipeline/**/_tmp/
+*.blend1
+.DS_Store
