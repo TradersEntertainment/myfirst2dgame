@@ -191,7 +191,7 @@ def build_lale(pose='walk'):
         sbk.uv_fill(eye, lsw(2)); face.append(eye)
         hl = sbk.sphere(f'hl{sx}', 0.0075, loc=(ex - 0.007, -hr * 0.93 - 0.011, hz + 0.011), segs=8, rings=5, mat=M)
         sbk.uv_fill(hl, lsw(3)); face.append(hl)
-        bl = sbk.sphere(f'blush{sx}', 0.03, loc=(sx * 0.098, -hr * 0.84, hz - 0.045), scale=(1.1, 0.35, 0.7), segs=10, rings=6, mat=M)
+        bl = sbk.sphere(f'blush{sx}', 0.03, loc=(sx * 0.094, -0.124, hz - 0.045), scale=(0.95, 0.28, 0.65), segs=10, rings=6, mat=M)
         sbk.uv_fill(bl, lsw(1)); face.append(bl)
         brow = capsule(f'brow{sx}', (ex - 0.022, -hr * 0.9, hz + 0.045 + sx * 0.0), (ex + 0.022, -hr * 0.9, hz + 0.05 - sx * 0.004), 0.006, 0.005, M, lsw(4), sides=6)
         face.append(brow)
@@ -204,7 +204,7 @@ def build_lale(pose='walk'):
     sbk.uv_fill(mouth, lsw(9)); face.append(mouth)
     P.add('head', [head, hair] + face, (0, 0, 0.86), 'torso')
     # --- hat (separate part for brim/secondary motion) ---
-    hat_prof = [(0.0, 0.0), (0.30, -0.035), (0.31, -0.02), (0.27, 0.0), (0.15, 0.012), (0.14, 0.03), (0.135, 0.09), (0.11, 0.125), (0.0, 0.135)]
+    hat_prof = [(0.0, 0.0), (0.33, -0.04), (0.34, -0.025), (0.29, -0.002), (0.15, 0.012), (0.14, 0.03), (0.135, 0.09), (0.11, 0.125), (0.0, 0.135)]
     hat = sbk.lathe('hat', hat_prof, segs=28, mat=M, region=(0.52, 0.02, 0.98, 0.48), close_top=False, close_bottom=True)
     rib = sbk.lathe('ribbon', [(0.145, 0.02), (0.145, 0.055)], segs=28, mat=M, region=lsw(6), close_top=False, close_bottom=False)
     sbk.uv_fill(rib, lsw(6))
@@ -218,16 +218,20 @@ def build_lale(pose='walk'):
     sbk.move(hat_ob, rot=(-0.18, 0.08, 0), loc=(0, 0.02, hz + 0.105))
     P.add('hat', hat_ob, (0, 0, hz + 0.1), 'head')
     # --- braid: chain of fat beads over her right shoulder (camera side) ending in a red tie ---
-    bp = [(-0.11, 0.08, hz - 0.03), (-0.14, 0.03, hz - 0.12), (-0.155, -0.03, hz - 0.2), (-0.16, -0.075, hz - 0.28),
-          (-0.155, -0.1, hz - 0.36), (-0.15, -0.11, hz - 0.43)]
+    bp = []
     beads = []
-    for k, p in enumerate(bp):
-        r = 0.04 - k * 0.003
-        b = sbk.sphere(f'braid{k}', r, loc=p, scale=(1, 1, 1.25), rot=(0.4 * (k % 2), 0, 0), segs=12, rings=8, mat=M)
+    nb = 10
+    for k in range(nb):
+        t = k / (nb - 1)
+        p = Vector((-0.115 - 0.04 * math.sin(t * 1.6), 0.07 - 0.18 * t, hz - 0.04 - 0.39 * t))
+        p.x += 0.009 * (1 if k % 2 else -1)
+        bp.append(tuple(p))
+        r = 0.036 - 0.01 * t
+        b = sbk.sphere(f'braid{k}', r, loc=p, scale=(1, 1, 1.35), rot=(0.5, 0.35 * (1 if k % 2 else -1), 0), segs=12, rings=8, mat=M)
         sbk.uv_fill(b, lsw(4)); beads.append(b)
-    tie = sbk.torus('tie', 0.024, 0.012, loc=(-0.15, -0.112, hz - 0.47), mat=M)
+    tie = sbk.torus('tie', 0.022, 0.011, loc=(bp[-1][0], bp[-1][1] - 0.01, hz - 0.46), mat=M)
     sbk.uv_fill(tie, lsw(5)); beads.append(tie)
-    tuft = sbk.sphere('tuft', 0.028, loc=(-0.15, -0.115, hz - 0.51), scale=(1, 1, 1.4), segs=10, rings=6, mat=M)
+    tuft = sbk.sphere('tuft', 0.026, loc=(bp[-1][0], bp[-1][1] - 0.012, hz - 0.5), scale=(1, 1, 1.4), segs=10, rings=6, mat=M)
     sbk.uv_fill(tuft, lsw(4)); beads.append(tuft)
     P.add('braid', beads, bp[0], 'head')
     # --- arms (cream sleeves under the poncho, ball joints, small skin hands) ---
@@ -259,18 +263,18 @@ def build_lale(pose='walk'):
     # --- frame pack: wooden rails, olive sack, bedroll on top, copper kettle at the side ---
     pk = []
     for sx in (-1, 1):
-        rail = sbk.box(f'rail{sx}', (0.035, 0.035, 0.62), loc=(sx * 0.12, 0.2, 0.75), bevel=0.01, mat=M)
+        rail = sbk.box(f'rail{sx}', (0.035, 0.035, 0.5), loc=(sx * 0.12, 0.2, 0.71), bevel=0.01, mat=M)
         sbk.uv_fill(rail, lsw(10)); pk.append(rail)
-        knob = ball(f'rknob{sx}', 0.025, (sx * 0.12, 0.2, 1.07), M, lsw(10)); pk.append(knob)
+        knob = ball(f'rknob{sx}', 0.025, (sx * 0.12, 0.2, 0.97), M, lsw(10)); pk.append(knob)
     for z in (0.5, 0.8):
         cb = sbk.box(f'cbar{z}', (0.27, 0.03, 0.03), loc=(0, 0.2, z), bevel=0.008, mat=M)
         sbk.uv_fill(cb, lsw(10)); pk.append(cb)
     sack = sbk.box('sack', (0.22, 0.14, 0.3), loc=(0, 0.17, 0.66), bevel=0.05, segs=3, mat=M)
     sbk.wonk(sack, 0.008, 6, 2); sbk.uv_fill(sack, lsw(14)); pk.append(sack)
-    roll = sbk.cyl('bedroll', 0.075, 0.075, 0.38, loc=(0, 0.21, 0.98), rot=(0, math.pi / 2, 0), segs=14, bevel=0.02, mat=M)
+    roll = sbk.cyl('bedroll', 0.062, 0.062, 0.34, loc=(0, 0.22, 0.9), rot=(0, math.pi / 2, 0), segs=14, bevel=0.02, mat=M)
     sbk.uv_box(roll, lsw(11)); pk.append(roll)
     for x in (-0.12, 0.12):
-        st = sbk.torus(f'rstrap{x}', 0.078, 0.009, loc=(x, 0.21, 0.98), rot=(0, math.pi / 2, 0), mat=M)
+        st = sbk.torus(f'rstrap{x}', 0.065, 0.009, loc=(x, 0.22, 0.9), rot=(0, math.pi / 2, 0), mat=M)
         sbk.uv_fill(st, lsw(9)); pk.append(st)
     for sx in (-1, 1):
         strap = capsule(f'sstrap{sx}', (sx * 0.08, 0.12, 0.84), (sx * 0.1, -0.03, 0.83), 0.012, 0.012, M, lsw(9), sides=6)
@@ -334,8 +338,8 @@ def build_lokum():
     belly = sbk.sphere('belly', 0.15, loc=(0, 0, 0.055), scale=(1.0, 1.2, 0.25), segs=16, rings=8, mat=M)
     sbk.uv_fill(belly, ksw(8))
     # strap over the shell + candle lantern on top + bell
-    strap = sbk.torus('strap', 0.15, 0.012, loc=(0, 0.0, 0.07), rot=(0, math.pi / 2, 0), scale=(1.0, 1.0, 0.92), seg=24, rseg=6, mat=M)
-    sbk.move(strap, scale=(1.08, 1, 1.0), pivot=(0, 0, 0.07))
+    strap = sbk.torus('strap', 0.155, 0.011, loc=(0, 0.0, 0.055), rot=(math.pi / 2, 0, 0), seg=16, rseg=6, mat=M, arc=0.5)
+    sbk.move(strap, scale=(1.08, 1, 1.0), pivot=(0, 0, 0.055))
     sbk.uv_fill(strap, ksw(3))
     buckle = sbk.box('buckle', (0.03, 0.012, 0.03), loc=(-0.163, 0, 0.09), bevel=0.004, mat=MET)
     sbk.uv_fill(buckle, ksw(4))
@@ -401,13 +405,23 @@ LOKUM_WALK = {
 
 
 def place_characters(lale_xy, lokum_xy, ground_h, lale_yaw=58, lokum_yaw=72):
-    """Pose both puppets and drop them on the path. Returns {'candle': world pos}."""
+    """Pose both puppets and drop them on the path. Returns {'candle': world pos, ...}."""
     P = build_lale()
     x, y = lale_xy
-    root = Matrix.Translation((x, y, ground_h(x, y) + 0.005)) @ Matrix.Rotation(math.radians(lale_yaw), 4, 'Z')
+    root = Matrix.Translation((x, y, ground_h(x, y))) @ Matrix.Rotation(math.radians(lale_yaw), 4, 'Z')
     P.pose(LALE_WALK, root)
+    snap(P.objects(), ground_h(x, y) + 0.004)
     K, cpos = build_lokum()
     x2, y2 = lokum_xy
-    root2 = Matrix.Translation((x2, y2, ground_h(x2, y2) + 0.0)) @ Matrix.Rotation(math.radians(lokum_yaw), 4, 'Z')
-    K.pose(LOKUM_WALK, root2)
-    return {'candle': root2 @ cpos, 'lale': P, 'lokum': K}
+    root2 = Matrix.Translation((x2, y2, ground_h(x2, y2))) @ Matrix.Rotation(math.radians(lokum_yaw), 4, 'Z')
+    mats = K.pose(LOKUM_WALK, root2)
+    dz = snap(K.objects(), ground_h(x2, y2) + 0.002)
+    return {'candle': (mats['shell'] @ cpos) + Vector((0, 0, dz)), 'lale': P, 'lokum': K}
+
+
+def snap(objs, z):
+    """Drop a posed puppet so its lowest point touches the ground (feet planted)."""
+    lo = min(v.co.z for o in objs for v in o.data.vertices)
+    for o in objs:
+        sbk.move(o, loc=(0, 0, z - lo))
+    return z - lo

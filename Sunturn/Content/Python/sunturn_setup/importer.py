@@ -1,0 +1,537 @@
+# -*- coding: utf-8 -*-
+"""Import ONE mesh or ONE sound, across several editor ticks.
+
+How an import job works (all waiting happens across ticks, never in a loop):
+
+  prepare  -> clear the destination so we can recognise what the import creates
+  start    -> run the current strategy (one engine call; it may finish at once
+              or keep working in the background)
+  wait     -> every tick: ask the asset registry what is in the destination.
+              Done when a StaticMesh / SoundWave is there and the folder content
+              stayed the same for a couple of polls. Timed out -> next strategy.
+  done / failed
+
+Mesh strategies, tried in order (config.MESH_STRATEGIES):
+  assettools_default   AssetImportTask through AssetTools, project default
+                       Interchange glTF stack (Epic's stock glTF materials)
+  assettools_override  same, with our own InterchangeGenericAssetsPipeline
+                       (no collision, no Nanite, keep normals, ignore vertex colour)
+  interchange_async    InterchangeManager.scripted_import_asset_async with the
+                       same pipeline; completion detected by polling
+
+Sound strategies (config.AUDIO_STRATEGIES):
+  soundfactory         AssetImportTask + SoundFactory (classic WAV importer);
+                       skipped for .ogg if the factory does not list "ogg"
+  assettools_default   AssetImportTask without factory (engine picks importer)
+
+Every task is "automated" (no dialogs). If that flag cannot be set we refuse to
+import rather than risk a modal dialog.
+"""
+from __future__ import annotations
+
+import os
+
+import unreal
+
+from . import config
+from .discover import (MESH_CLASS, SOUND_CLASS, classes_summary, describe_mesh,
+                       list_folder, pick_sound, pick_static_mesh)
+from .log import LOG
+from .ueutil import asset_exists, enum_value, getp, load, setp, setp_checked, to_str
+
+
+class ImportRefused(Exception):
+    """A strategy decided not to run (e.g. format not supported)."""
+
+
+# ---------------------------------------------------------------------------
+# Building blocks
+# ---------------------------------------------------------------------------
+
+def make_task(filename, dest, factory=None, options=None):
+    """An automated AssetImportTask (facts §6.3, all properties VERIFIED)."""
+    task = unreal.AssetImportTask()
+    if not setp(task, "filename", filename) or not setp(task, "destination_path", dest):
+        raise RuntimeError("could not set filename/destination_path on AssetImportTask")
+    if not setp_checked(task, "automated", True):
+        raise ImportRefused("AssetImportTask.automated could not be set; refusing (a dialog could open)")
+    setp(task, "replace_existing", True)
+    setp(task, "replace_existing_settings", True)
+    setp(task, "save", True)
+    setp(task, "async_", False)              # Python name has a trailing underscore
+    if factory is not None and not setp(task, "factory", factory):
+        raise RuntimeError("could not set AssetImportTask.factory")
+    if options is not None and not setp(task, "options", options):
+        raise RuntimeError("could not set AssetImportTask.options")
+    return task
+
+
+def run_task(task):
+    """AssetTools.import_asset_tasks([task]) and the reported object paths."""
+    tools = unreal.AssetToolsHelpers.get_asset_tools()
+    tools.import_asset_tasks([task])
+    paths = getp(task, "imported_object_paths", default=None, quiet=True) or []
+    return [to_str(p) for p in paths]
+
+
+def make_generic_pipeline():
+    """Our Interchange pipeline with the import settings we want (facts §6.2).
+
+    Every setting is optional: a property missing in this engine version only
+    produces a warning in the log.
+    """
+    p = unreal.InterchangeGenericAssetsPipeline()
+    setp(p, "use_source_name_for_asset", True)
+    setp(p, "asset_type_sub_folders", False, quiet=True)     # late addition
+    setp(p, "import_offset_uniform_scale", 1.0, quiet=True)
+    cm = getp(p, "common_meshes_properties", default=None)
+    if cm is not None:
+        v = enum_value("InterchangeForceMeshType", "IFMT_STATIC_MESH")
+        if v is not None:
+            setp(cm, "force_all_mesh_as_type", v)
+        v = enum_value("InterchangeVertexColorImportOption", "IVCIO_IGNORE")
+        if v is not None:
+            setp(cm, "vertex_color_import_option", v)     # never tint by vertex colour
+        setp(cm, "recompute_normals", False)               # keep the exported normals
+        setp(cm, "import_lods", False)
+    mp = getp(p, "mesh_pipeline", default=None)
+    if mp is not None:
+        setp(mp, "import_static_meshes", True)
+        setp(mp, "combine_static_meshes", False, quiet=True)   # deprecated in 5.8
+        setp(mp, "build_nanite", False)
+        if not setp(mp, "collision", False, quiet=True):
+            setp(mp, "import_collision", False)
+        setp(mp, "generate_lightmap_u_vs", False)
+    mat = getp(p, "material_pipeline", default=None)
+    if mat is not None:
+        setp(mat, "import_materials", True)
+        v = enum_value("InterchangeMaterialImportOption", "IMPORT_AS_MATERIAL_INSTANCES")
+        if v is not None:
+            setp(mat, "material_import", v)
+        v = enum_value("InterchangeMaterialSearchLocation", "LOCAL")
+        if v is not None:
+            setp(mat, "search_location", v)
+        tex = getp(mat, "texture_pipeline", default=None, quiet=True)
+        if tex is not None:
+            setp(tex, "import_textures", True)
+    return p
+
+
+def clear_folder(dest):
+    """Delete everything in one of OUR mesh folders. Returns True if now empty."""
+    before = list_folder(dest)
+    if not before:
+        return True
+    try:
+        ok = unreal.EditorAssetLibrary.delete_directory(dest)
+    except Exception as exc:
+        LOG.warn("delete_directory(%s) failed: %s" % (dest, exc))
+        ok = False
+    after = list_folder(dest)
+    if after:
+        LOG.warn("%s still holds %s after delete (delete returned %r)" % (dest, classes_summary(after), ok))
+        return False
+    LOG.info("cleared %s (%s)" % (dest, classes_summary(before)))
+    return True
+
+
+def post_import_mesh_fixups(object_path):
+    """Optional clean-ups on the imported mesh: no collision, no Nanite.
+
+    Matters for the default glTF stack, whose settings we do not control.
+    facts: StaticMeshEditorSubsystem.remove_collisions / get_nanite_settings /
+    set_nanite_settings, MeshNaniteSettings.enabled (all VERIFIED)."""
+    mesh = load(object_path)
+    if mesh is None:
+        return
+    try:
+        sub = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)
+    except Exception as exc:
+        LOG.warn("StaticMeshEditorSubsystem unavailable: %s" % exc)
+        return
+    if sub is None:
+        return
+    try:
+        sub.remove_collisions(mesh)
+    except Exception as exc:
+        LOG.warn("remove_collisions(%s) failed: %s" % (object_path, exc))
+    try:
+        nanite = sub.get_nanite_settings(mesh)
+        if nanite is not None and getp(nanite, "enabled", default=False, quiet=True):
+            if setp(nanite, "enabled", False):
+                sub.set_nanite_settings(mesh, nanite, True)
+                LOG.info("Nanite turned off on %s" % object_path)
+    except Exception as exc:
+        LOG.warn("Nanite settings of %s not changed: %s" % (object_path, exc))
+
+
+_SOUND_FORMATS = {}
+
+
+def soundfactory_formats():
+    """Lower-case extensions SoundFactory says it imports (cached)."""
+    if "list" in _SOUND_FORMATS:
+        return _SOUND_FORMATS["list"]
+    exts = []
+    try:
+        fac = unreal.SoundFactory()
+        for entry in getp(fac, "formats", default=None) or []:
+            ext = to_str(entry).split(";")[0].strip().lower().lstrip(".")
+            if ext:
+                exts.append(ext)
+    except Exception as exc:
+        LOG.warn("could not read SoundFactory formats: %s" % exc)
+    _SOUND_FORMATS["list"] = exts
+    LOG.info("SoundFactory formats: %s" % (", ".join(exts) or "(unknown)"))
+    return exts
+
+
+def reset_caches():
+    _SOUND_FORMATS.clear()
+
+
+# ---------------------------------------------------------------------------
+# Jobs
+# ---------------------------------------------------------------------------
+
+class _Job(object):
+    kind = "?"
+    strategies = ()
+
+    def __init__(self, src):
+        self.src = src
+        self.phase = "prepare"
+        self.index = 0
+        self.attempts = []           # [(strategy, outcome text)]
+        self.entry = None            # manifest entry on success
+        self.details = {}
+        self.error = None
+        self.notes = []
+        self._keep = []              # Python refs to engine objects used by a running import
+        self._reset_wait()
+
+    def _reset_wait(self):
+        self.waited_s = 0.0
+        self.wait_ticks = 0
+        self.last_sig = None
+        self.stable = 0
+        self.hints = []
+        self.sync = True
+
+    @property
+    def done(self):
+        return self.phase in ("done", "failed")
+
+    @property
+    def label(self):
+        return "%s %s (%s)" % (self.kind, self.src.id, self.src.rel)
+
+    @property
+    def strategy(self):
+        return self.strategies[self.index] if self.index < len(self.strategies) else None
+
+    # one call per tick (or several per tick while nothing is waiting)
+    def step(self, dt):
+        try:
+            if self.phase == "prepare":
+                self.prepare()
+                self.phase = "start"
+            elif self.phase == "start":
+                self._start_current()
+            elif self.phase == "wait":
+                self.waited_s += max(0.0, float(dt or 0.0))
+                self.wait_ticks += 1
+                self.poll()
+        except Exception as exc:          # a bug or an engine surprise: fail this strategy only
+            LOG.exception("%s: unexpected error in phase %s" % (self.label, self.phase))
+            self._strategy_failed("unexpected %s: %s" % (type(exc).__name__, exc))
+        return self.done
+
+    def _start_current(self):
+        name = self.strategy
+        if name is None:
+            self._give_up()
+            return
+        self._reset_wait()
+        self.before_strategy()
+        LOG.info("%s: strategy %s (%s)" % (self.label, name, self.src.reason))
+        try:
+            getattr(self, "start_" + name)()
+        except ImportRefused as exc:
+            self.attempts.append((name, "skipped: %s" % exc))
+            LOG.info("%s: %s skipped: %s" % (self.label, name, exc))
+            self._next()
+            return
+        except Exception as exc:
+            self._strategy_failed("raised %s: %s" % (type(exc).__name__, exc))
+            return
+        self.phase = "wait"
+        self.poll()                       # sync strategies are often finished already
+
+    def _next(self):
+        self.index += 1
+        self._keep = []
+        self.phase = "start" if self.strategy is not None else "failed"
+        if self.phase == "failed":
+            self._give_up()
+
+    def _strategy_failed(self, why):
+        name = self.strategy or "?"
+        self.attempts.append((name, why))
+        LOG.warn("%s: strategy %s failed: %s" % (self.label, name, why))
+        self._next()
+
+    def _give_up(self):
+        self.phase = "failed"
+        tried = "; ".join("%s: %s" % a for a in self.attempts) or "no strategy available"
+        self.error = "%s: import failed (%s)" % (self.label, tried)
+
+    def _timeouts(self):
+        if self.sync:
+            return config.SYNC_STRATEGY_TIMEOUT_S, config.SYNC_STRATEGY_TIMEOUT_TICKS
+        return config.ASYNC_STRATEGY_TIMEOUT_S, config.ASYNC_STRATEGY_TIMEOUT_TICKS
+
+    def _timed_out(self):
+        secs, ticks = self._timeouts()
+        return self.waited_s >= secs and self.wait_ticks >= ticks
+
+    def _track(self, considered):
+        sig = tuple(a["object_path"] for a in considered)
+        if sig != self.last_sig:
+            self.last_sig = sig
+            self.stable = 1
+        else:
+            self.stable += 1
+
+    # subclass hooks
+    def prepare(self):
+        pass
+
+    def before_strategy(self):
+        pass
+
+    def poll(self):
+        raise NotImplementedError
+
+
+class MeshJob(_Job):
+    kind = "mesh"
+    strategies = config.MESH_STRATEGIES
+
+    def __init__(self, src):
+        _Job.__init__(self, src)
+        self.dest = "%s/%s" % (config.MESH_ROOT, src.id)
+        self.before = set()
+        self.replace_mode = False
+
+    def prepare(self):
+        self._clear()
+
+    def before_strategy(self):
+        if self.index > 0:
+            self._clear()      # remove leftovers of the failed strategy
+
+    def _clear(self):
+        if clear_folder(self.dest):
+            self.before = set()
+            self.replace_mode = False
+        else:
+            # Could not empty the folder: remember what is there, the import will
+            # replace it in place (replace_existing=True).
+            self.before = set(a["object_path"] for a in list_folder(self.dest))
+            self.replace_mode = True
+            self.notes.append("destination could not be cleared; replacing in place")
+        try:
+            if not unreal.EditorAssetLibrary.does_directory_exist(self.dest):
+                unreal.EditorAssetLibrary.make_directory(self.dest)
+        except Exception as exc:
+            LOG.warn("make_directory(%s) failed (import will create it): %s" % (self.dest, exc))
+
+    # -- strategies --
+    def start_assettools_default(self):
+        self.sync = True
+        task = make_task(self.src.abs_path, self.dest)
+        self._keep = [task]
+        self.hints = run_task(task)
+
+    def start_assettools_override(self):
+        self.sync = True
+        pipeline = make_generic_pipeline()
+        ov = unreal.InterchangePipelineStackOverride()
+        ov.add_pipeline(pipeline)
+        task = make_task(self.src.abs_path, self.dest, options=ov)
+        self._keep = [pipeline, ov, task]
+        self.hints = run_task(task)
+
+    def start_interchange_async(self):
+        self.sync = False
+        im = unreal.InterchangeManager.get_interchange_manager_scripted()
+        source = unreal.InterchangeManager.create_source_data(self.src.abs_path)
+        if not im.can_translate_source_data(source):
+            raise ImportRefused("Interchange has no translator for this file")
+        params = unreal.ImportAssetParameters()
+        if not setp_checked(params, "is_automated", True):
+            raise ImportRefused("ImportAssetParameters.is_automated could not be set")
+        setp(params, "replace_existing", True, quiet=True)    # late addition
+        setp(params, "force_show_dialog", False, quiet=True)
+        pipeline = make_generic_pipeline()
+        try:
+            arr = params.get_editor_property("override_pipelines")
+            arr.append(unreal.SoftObjectPath(pipeline.get_path_name()))
+            params.set_editor_property("override_pipelines", arr)
+        except Exception as exc:
+            LOG.warn("override pipelines not set (%s); default stack used" % exc)
+        # Keep Python references until the import finished (garbage collection).
+        self._keep = [im, source, params, pipeline]
+        started = im.scripted_import_asset_async(self.dest, source, params)
+        if not started:
+            raise RuntimeError("scripted_import_asset_async returned False")
+
+    # -- completion --
+    def poll(self):
+        assets = list_folder(self.dest)
+        if self.replace_mode and self.sync:
+            considered = assets
+        else:
+            considered = [a for a in assets if a["object_path"] not in self.before]
+        self._track(considered)
+        has_mesh = any(a["class"] == MESH_CLASS for a in considered)
+        if has_mesh and self.stable >= config.STABLE_POLLS:
+            self._finish(considered)
+            return
+        if considered and not has_mesh:
+            # Import produced something, but no mesh. If that stays unchanged
+            # long enough, stop waiting early.
+            limit = 10 if self.sync else 120
+            if self.stable >= limit:
+                self._strategy_failed("import finished without a StaticMesh (got %s)" % classes_summary(considered))
+                return
+        if self._timed_out():
+            what = classes_summary(considered) if considered else "nothing appeared"
+            self._strategy_failed("timed out after %.0f s / %d ticks (%s)" % (self.waited_s, self.wait_ticks, what))
+
+    def _finish(self, considered):
+        path, note = pick_static_mesh(considered, self.src.id)
+        if not path:
+            self._strategy_failed(note)
+            return
+        if note:
+            self.notes.append(note)
+            LOG.info("%s: %s" % (self.label, note))
+        post_import_mesh_fixups(path)
+        entry, details, err = describe_mesh(path)
+        if err:
+            self._strategy_failed(err)
+            return
+        self.entry = entry
+        self.details = details or {}
+        self.details["strategy"] = self.strategy
+        self.details["created"] = [a["object_path"] for a in considered]
+        if self.notes:
+            self.details["notes"] = list(self.notes)
+        self.attempts.append((self.strategy, "ok"))
+        self.phase = "done"
+        self._keep = []
+        LOG.info("%s: imported as %s, slots %s, bounds_cm %s" %
+                 (self.label, entry["path"], entry["slots"], entry["bounds_cm"]))
+
+
+class AudioJob(_Job):
+    kind = "audio"
+    strategies = config.AUDIO_STRATEGIES
+
+    def __init__(self, src, previous_path=""):
+        _Job.__init__(self, src)
+        self.dest = config.AUDIO_ROOT
+        self.previous_path = previous_path or ""
+        self.before = set()
+
+    def prepare(self):
+        # A changed/forced sound: delete our previous asset so the new import is
+        # recognisable as "new". (Only ever an asset this script created.)
+        prev = self.previous_path
+        if prev and prev.startswith(config.AUDIO_ROOT + "/") and asset_exists(prev):
+            try:
+                if unreal.EditorAssetLibrary.delete_asset(prev):
+                    LOG.info("%s: removed previous %s" % (self.label, prev))
+                else:
+                    LOG.warn("%s: could not delete previous %s; replacing in place" % (self.label, prev))
+            except Exception as exc:
+                LOG.warn("%s: delete_asset(%s) failed: %s" % (self.label, prev, exc))
+        try:
+            if not unreal.EditorAssetLibrary.does_directory_exist(self.dest):
+                unreal.EditorAssetLibrary.make_directory(self.dest)
+        except Exception as exc:
+            LOG.warn("make_directory(%s) failed: %s" % (self.dest, exc))
+
+    def before_strategy(self):
+        self.before = set(a["object_path"] for a in list_folder(self.dest))
+
+    def _ext(self):
+        return os.path.splitext(self.src.abs_path)[1].lower().lstrip(".")
+
+    def start_soundfactory(self):
+        self.sync = True
+        if self._ext() not in soundfactory_formats():
+            raise ImportRefused("SoundFactory does not list .%s" % self._ext())
+        fac = unreal.SoundFactory()
+        setp(fac, "auto_create_cue", False)       # plain SoundWave, no SoundCue
+        task = make_task(self.src.abs_path, self.dest, factory=fac)
+        self._keep = [fac, task]
+        self.hints = run_task(task)
+
+    def start_assettools_default(self):
+        self.sync = True
+        task = make_task(self.src.abs_path, self.dest)
+        self._keep = [task]
+        self.hints = run_task(task)
+
+    def poll(self):
+        assets = list_folder(self.dest)
+        path, note = pick_sound(assets, self.before, self.src.id, self.hints)
+        self._track([{"object_path": path}] if path else [])
+        if path and self.stable >= config.STABLE_POLLS:
+            self._finish(path, note)
+            return
+        if self._timed_out():
+            hint = ""
+            if self._ext() == "ogg":
+                hint = " - this engine may not import OGG; ship a .wav twin in SourceAssets"
+            self._strategy_failed("timed out after %.0f s / %d ticks (%s)%s" %
+                                  (self.waited_s, self.wait_ticks, note or "no SoundWave", hint))
+
+    def _finish(self, path, note):
+        if note:
+            self.notes.append(note)
+            LOG.info("%s: %s" % (self.label, note))
+        wave = load(path)
+        if wave is None:
+            self._strategy_failed("created %s but could not load it" % path)
+            return
+        if not isinstance(wave, unreal.SoundWave):
+            self._strategy_failed("%s is not a SoundWave" % path)
+            return
+        looping = None
+        if self.src.loop is not None:
+            if setp_checked(wave, "looping", bool(self.src.loop)):
+                looping = bool(self.src.loop)
+                try:
+                    unreal.EditorAssetLibrary.save_loaded_asset(wave, True)
+                except Exception as exc:
+                    LOG.warn("save_loaded_asset(%s) failed: %s" % (path, exc))
+            else:
+                self.notes.append("looping flag not set (the game sets it at runtime)")
+        self.entry = {"path": path}
+        self.details = {"strategy": self.strategy, "looping": looping}
+        if self.notes:
+            self.details["notes"] = list(self.notes)
+        self.attempts.append((self.strategy, "ok"))
+        self.phase = "done"
+        self._keep = []
+        LOG.info("%s: imported as %s" % (self.label, path))
+
+
+def make_job(src, previous_path=""):
+    if src.kind == "mesh":
+        return MeshJob(src)
+    return AudioJob(src, previous_path)

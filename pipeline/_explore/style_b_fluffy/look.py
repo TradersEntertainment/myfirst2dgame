@@ -10,31 +10,31 @@ from mathutils import Vector
 # --------------------------------------------------------------------------------------------
 MOODS = {
     'dawn': dict(
-        sun_dir=(-0.85, 0.28, 0.24),        # direction the light TRAVELS FROM (towards the sun)
-        sun_color=(1.0, 0.62, 0.36), sun_strength=4.2, sun_angle=2.5,
+        sun_dir=(-0.95, -0.10, 0.28),        # direction TOWARDS the sun (light travels the other way)
+        sun_color=(1.0, 0.56, 0.28), sun_strength=10.0, sun_angle=2.5, sun_glow=(1.0, 0.62, 0.36),
         sky_top=(0.20, 0.26, 0.52), sky_mid=(0.62, 0.46, 0.55), sky_hor=(0.95, 0.66, 0.46),
-        amb_color=(0.42, 0.40, 0.62), amb_strength=0.85,
-        haze=(0.80, 0.60, 0.62), haze_emit=0.45, exposure=0.1,
+        amb_color=(0.40, 0.38, 0.70), amb_strength=0.32,
+        haze=(0.80, 0.60, 0.62), haze_emit=0.45, exposure=0.1, look='AgX - Medium High Contrast',
         window=1.6, lantern=0.45, candle=0.35, stars=0.0, moon=False,
         cloud_tint=(1.0, 0.78, 0.68), cloud_emit=0.9, mist=0.85,
     ),
     'night': dict(
-        sun_dir=(0.45, 0.55, 0.70),
-        sun_color=(0.55, 0.68, 1.0), sun_strength=0.32, sun_angle=1.0,
-        sky_top=(0.010, 0.016, 0.055), sky_mid=(0.030, 0.050, 0.13), sky_hor=(0.07, 0.10, 0.22),
-        amb_color=(0.10, 0.14, 0.30), amb_strength=0.30,
-        haze=(0.10, 0.14, 0.27), exposure=1.3,
-        window=6.0, lantern=1.0, candle=1.0, stars=1.0, moon=True,
-        cloud_tint=(0.25, 0.31, 0.5), cloud_emit=0.18, mist=0.25,
+        sun_dir=(-0.35, 0.55, 0.75),         # the moon: high, back-left (matches the visible disc)
+        sun_color=(0.52, 0.66, 1.0), sun_strength=0.55, sun_angle=1.0,
+        sky_top=(0.004, 0.008, 0.03), sky_mid=(0.015, 0.03, 0.085), sky_hor=(0.05, 0.075, 0.16),
+        amb_color=(0.10, 0.14, 0.32), amb_strength=0.16,
+        haze=(0.07, 0.10, 0.21), haze_emit=0.5, exposure=0.55, look='AgX - Medium High Contrast',
+        window=7.0, lantern=1.2, candle=1.2, stars=0.0, moon=True,
+        cloud_tint=(0.16, 0.2, 0.34), cloud_emit=0.25, mist=0.3,
     ),
     'noon': dict(
-        sun_dir=(-0.35, -0.45, 0.85),
-        sun_color=(1.0, 0.96, 0.88), sun_strength=6.0, sun_angle=2.0,
-        sky_top=(0.22, 0.42, 0.85), sky_mid=(0.48, 0.66, 0.92), sky_hor=(0.80, 0.86, 0.92),
-        amb_color=(0.50, 0.62, 0.90), amb_strength=0.9,
-        haze=(0.72, 0.80, 0.90), exposure=-0.45,
+        sun_dir=(-0.40, -0.40, 0.82),
+        sun_color=(1.0, 0.95, 0.86), sun_strength=7.0, sun_angle=2.0,
+        sky_top=(0.10, 0.28, 0.75), sky_mid=(0.32, 0.52, 0.88), sky_hor=(0.66, 0.78, 0.90),
+        amb_color=(0.45, 0.58, 0.95), amb_strength=0.55,
+        haze=(0.55, 0.68, 0.88), haze_emit=0.25, exposure=-0.7, look='AgX - Punchy',
         window=0.0, lantern=0.0, candle=0.15, stars=0.0, moon=False,
-        cloud_tint=(1.0, 1.0, 1.0), cloud_emit=1.15, mist=0.0,
+        cloud_tint=(1.0, 1.0, 1.0), cloud_emit=1.0, mist=0.0,
     ),
 }
 
@@ -97,10 +97,10 @@ def world_sky(mood, stars=0.0):
     if stars > 0:
         vor = nt.nodes.new('ShaderNodeTexVoronoi')
         vor.feature = 'F1'
-        vor.inputs['Scale'].default_value = 420.0
+        vor.inputs['Scale'].default_value = 160.0
         nt.links.new(tc.outputs['Generated'], vor.inputs['Vector'])
         mr = nt.nodes.new('ShaderNodeMapRange')
-        mr.inputs['From Min'].default_value = 0.035
+        mr.inputs['From Min'].default_value = 0.13
         mr.inputs['From Max'].default_value = 0.0
         mr.inputs['To Min'].default_value = 0.0
         mr.inputs['To Max'].default_value = 1.0
@@ -108,8 +108,8 @@ def world_sky(mood, stars=0.0):
         # random brightness per star
         rmul = nt.nodes.new('ShaderNodeMath'); rmul.operation = 'MULTIPLY'
         nt.links.new(mr.outputs['Result'], rmul.inputs[0])
-        pw = nt.nodes.new('ShaderNodeMath'); pw.operation = 'POWER'; pw.inputs[1].default_value = 3.0
-        nt.links.new(vor.outputs['Color'], pw.inputs[0])  # colour -> float (avg)
+        pw = nt.nodes.new('ShaderNodeMath'); pw.operation = 'GREATER_THAN'; pw.inputs[1].default_value = 0.72
+        nt.links.new(vor.outputs['Color'], pw.inputs[0])  # colour -> float (avg): keep ~6% of cells
         nt.links.new(pw.outputs[0], rmul.inputs[1])
         # fade towards horizon
         fade = nt.nodes.new('ShaderNodeMapRange')
@@ -117,7 +117,7 @@ def world_sky(mood, stars=0.0):
         nt.links.new(sep.outputs['Z'], fade.inputs['Value'])
         mul2 = nt.nodes.new('ShaderNodeMath'); mul2.operation = 'MULTIPLY'
         nt.links.new(rmul.outputs[0], mul2.inputs[0]); nt.links.new(fade.outputs['Result'], mul2.inputs[1])
-        mul3 = nt.nodes.new('ShaderNodeMath'); mul3.operation = 'MULTIPLY'; mul3.inputs[1].default_value = 6.0 * stars
+        mul3 = nt.nodes.new('ShaderNodeMath'); mul3.operation = 'MULTIPLY'; mul3.inputs[1].default_value = 12.0 * stars
         nt.links.new(mul2.outputs[0], mul3.inputs[0])
         add = nt.nodes.new('ShaderNodeMix'); add.data_type = 'RGBA'; add.blend_type = 'ADD'
         add.inputs['Factor'].default_value = 1.0
@@ -128,6 +128,19 @@ def world_sky(mood, stars=0.0):
         nt.links.new(mul3.outputs[0], starcol.inputs['B'])
         nt.links.new(starcol.outputs['Result'], add.inputs['B'])
         col_socket = add.outputs['Result']
+    if m.get('sun_glow'):
+        dot = nt.nodes.new('ShaderNodeVectorMath'); dot.operation = 'DOT_PRODUCT'
+        nt.links.new(tc.outputs['Generated'], dot.inputs[0])
+        sd = Vector(m['sun_dir']).normalized()
+        dot.inputs[1].default_value = sd[:]
+        pw = nt.nodes.new('ShaderNodeMath'); pw.operation = 'POWER'; pw.inputs[1].default_value = 6.0
+        cl = nt.nodes.new('ShaderNodeMath'); cl.operation = 'MAXIMUM'; cl.inputs[1].default_value = 0.0
+        nt.links.new(dot.outputs['Value'], cl.inputs[0]); nt.links.new(cl.outputs[0], pw.inputs[0])
+        gmix = nt.nodes.new('ShaderNodeMix'); gmix.data_type = 'RGBA'; gmix.blend_type = 'SCREEN'
+        nt.links.new(pw.outputs[0], gmix.inputs['Factor'])
+        nt.links.new(col_socket, gmix.inputs['A'])
+        gmix.inputs['B'].default_value = (*m['sun_glow'], 1)
+        col_socket = gmix.outputs['Result']
     nt.links.new(col_socket, sky_bg.inputs['Color'])
     sky_bg.inputs['Strength'].default_value = 1.0
     amb = nt.nodes.new('ShaderNodeBackground')
@@ -177,7 +190,7 @@ def area_light(name, loc, rot, size, color, power):
 
 
 def game_camera(target_x=0.0, path_y=0.0, dist=16.0, height=2.6, look_h=1.6, vfov=24.7, sensor=360.0,
-                fstop=1.4, focus_y=0.0, name='game_cam'):
+                fstop=2.0, focus_y=0.0, name='game_cam'):
     """TECH_SPEC 8: 16 m from the play plane, 2.6 m high, aimed at 1.6 m above the path,
     vertical FOV 24.7 deg, DOF focused on the play plane with a large virtual sensor."""
     cd = bpy.data.cameras.new(name)

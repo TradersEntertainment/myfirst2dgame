@@ -39,7 +39,10 @@ AMBI_LUFS = -24.0
 
 def S(id, fn, cat="tuned", group=None, norm="peak", midi=None, loop=False, fmt="wav",
       gain=0.8, note="", pitch_var=0.0):
-    return dict(id=id, fn=fn, category=cat, group=group or id, norm=norm, midi=midi, loop=loop,
+    sheet = "astrolabe" if id.startswith("tun_astrolabe") else ("lens" if id.startswith("tun_lens") else (group or id))
+    if cat == "ui":
+        sheet = "ui"
+    return dict(id=id, fn=fn, category=cat, group=group or id, sheet=sheet, norm=norm, midi=midi, loop=loop,
                 fmt=fmt, gain=gain, note=note, pitch_var=pitch_var)
 
 
@@ -84,20 +87,20 @@ def catalogue():
         L.append(S(f"tun_incense_chime_{note_name(m)}", lambda m=m: I.incense_chime(m, m),
                    group="incense_chime", norm="matched", midi=m, gain=0.6,
                    note="incense-clock weight-drop chime (rin bowl), C-pentatonic G5..E6"))
-    L.append(S("tun_astrolabe_raise", lambda: I.astrolabe_raise(70), group="astrolabe", norm="joint",
-               gain=0.7, note="raise: soft brass unfolding + rising shimmer, ~0.8 s"))
-    L.append(S("tun_astrolabe_lower", lambda: I.astrolabe_raise(71, lower=True), group="astrolabe",
-               norm="joint", gain=0.7, note="lower: brass folding + falling shimmer"))
+    L.append(S("tun_astrolabe_raise", lambda: I.astrolabe_raise(70), group=None, norm="peak",
+               gain=0.6, note="raise: soft brass unfolding + rising shimmer, ~0.8 s"))
+    L.append(S("tun_astrolabe_lower", lambda: I.astrolabe_raise(71, lower=True), group=None,
+               norm="peak", gain=0.7, note="lower: brass folding + falling shimmer"))
     for v in range(5):
         L.append(S(f"tun_astrolabe_tick_{v + 1}", lambda v=v: I.astrolabe_tick(v, 72), group="astrolabe_tick",
                    norm="matched", gain=0.5, pitch_var=0.03, note=f"ratchet tick round-robin {v + 1}/5"))
-    L.append(S("tun_astrolabe_turn_loop", lambda: I.astrolabe_turn_loop(73), group="astrolabe",
-               norm="joint", loop=True, gain=0.5,
+    L.append(S("tun_astrolabe_turn_loop", lambda: I.astrolabe_turn_loop(73), group=None,
+               norm="peak", loop=True, gain=0.35,
                note="4 s seamless turning loop (4 ticks/s + shimmer); designed for pitch 0.7x-1.5x"))
-    L.append(S("tun_astrolabe_arc_limit", lambda: I.astrolabe_arc_limit(74), group="astrolabe",
-               norm="joint", gain=0.7, note="end of the time arc: soft padded stop (not an error)"))
-    L.append(S("tun_astrolabe_window_found", lambda: I.astrolabe_window_found(75), group="astrolabe",
-               norm="joint", midi=60, gain=0.7, note="the hour is right: held C(add9) glass chord"))
+    L.append(S("tun_astrolabe_arc_limit", lambda: I.astrolabe_arc_limit(74), group=None,
+               norm="peak", gain=0.7, note="end of the time arc: soft padded stop (not an error)"))
+    L.append(S("tun_astrolabe_window_found", lambda: I.astrolabe_window_found(75), group=None,
+               norm="peak", midi=60, gain=0.7, note="the hour is right: held C(add9) glass chord"))
     L.append(S("tun_lens_caught", lambda: I.lens_caught(False, 80), group="lens", norm="peak",
                midi=60, gain=0.9, note="signature: 9 s glass-harmonica swell opening to C major + sparkles"))
     L.append(S("tun_lens_caught_short", lambda: I.lens_caught(True, 81), group="lens_short", norm="peak",
@@ -162,12 +165,15 @@ def verify(e, x):
     if e["midi"] is not None and e["group"] not in ("astrolabe", "lens", "lens_short"):
         f0 = mtof(e["midi"])
         dur = len(x) / SR
-        t0 = 0.25 if e["midi"] >= 50 else 1.0
+        # Beating pairs are designed with the stronger component exactly on pitch (see
+        # dsp.split_pair), so a long window that resolves the pair measures the pitch the ear
+        # follows.  0.25..1.75 s for small notes; 0.8..8.8 s for the C2 bell.
+        t0 = 0.25 if e["midi"] >= 50 else 0.8
         t1 = min(dur * 0.8, t0 + (8.0 if e["midi"] < 50 else 1.5))
         if e["id"] == "tun_bell_town_quarter":
             t0, t1 = 3.8, 9.0  # the final G3 hour bell
         if e["id"] == "tun_bell_bronze_log_touch":
-            t0, t1 = 0.3, 3.0
+            t0, t1 = 0.3, 2.5
         f, _ = A.peak_freq(x, t0, t1, f0 * 2 ** (-0.5 / 12), f0 * 2 ** (0.5 / 12))
         fd, _ = A.dominant_partial(x, t0, t1, 30, 12000)
         v["pitch_hz"] = round(f, 3)
@@ -183,7 +189,7 @@ def verify(e, x):
 # ----------------------------------------------------------------------------- manifest
 def merge_manifest(rows):
     os.makedirs(AUDIO, exist_ok=True)
-    lockp = MANIFEST + ".lock"
+    lockp = "/tmp/sunturn-synth/audio_manifest.lock"  # cooperative lock; never litter the asset dir
     with open(lockp, "w") as lk:
         fcntl.flock(lk, fcntl.LOCK_EX)
         data = {"entries": []}
@@ -230,7 +236,7 @@ def main():
     for e in entries:
         x = e["fn"]()
         if not e["loop"]:
-            x = trim_tail(x)
+            x = trim_tail(x, floor_db=-80.0)
         sig[e["id"]] = x
     sig = normalise(entries, sig)
     rows, report = [], {}
@@ -246,16 +252,24 @@ def main():
         x = A.load(path)
         v = verify(e, x)
         report[e["id"]] = v
-        rows.append(dict(id=e["id"], file=rel, category=e["category"], loop=e["loop"],
-                         duration_s=v["duration_s"], lufs=v["lufs"], peak_db=v["peak_db"],
-                         lufs_momentary_max=v["lufs_m_max"], midi_note=e["midi"], base_gain=e["gain"], pitch_variance=e["pitch_var"],
-                         channels=2, sample_rate=SR, source="synth", note=e["note"]))
+        row = dict(id=e["id"], file=rel, category=e["category"], loop=e["loop"],
+                   duration_s=v["duration_s"], lufs=v["lufs"], peak_db=v["peak_db"],
+                   lufs_momentary_max=v["lufs_m_max"], midi_note=e["midi"],
+                   base_gain=e["gain"], suggested_base_gain_db=round(db(e["gain"]), 1),
+                   pitch_variance=e["pitch_var"], channels=2, sample_rate=SR, source="synth",
+                   owner="audio_synth", note=e["note"])
+        if "pitch_cents" in v:
+            row["pitch_hz"] = v["pitch_hz"]
+            row["pitch_error_cents"] = v["pitch_cents"]
+        if "seam" in v:
+            row["seam"] = v["seam"]
+        rows.append(row)
     with open("/tmp/sunturn-synth/report.json", "w") as fh:
         json.dump(report, fh, indent=1)
     # inspection sheets per group
     groups = {}
     for e in entries:
-        groups.setdefault(e["group"], []).append(e)
+        groups.setdefault(e["sheet"], []).append(e)
     for g, es in groups.items():
         items = [(f"{e['id']}  {report[e['id']]['duration_s']}s  {report[e['id']]['lufs']} LUFS",
                   A.load(os.path.join(AUDIO, ('ui' if e['category'] == 'ui' else 'tuned'), f"{e['id']}.{e['fmt']}")),

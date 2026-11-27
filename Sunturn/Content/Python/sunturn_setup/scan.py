@@ -1,0 +1,203 @@
+# -*- coding: utf-8 -*-
+"""Find source files and decide which ones need (re)importing.
+
+SourceAssets/meshes/**/*.glb          -> mesh, id = file name without extension
+SourceAssets/audio/**/*.wav|*.ogg     -> sound, id = file name without extension
+
+Each file gets a SHA-1 of its bytes. Saved/SunturnImportState.json remembers the
+hash of every file that was imported successfully; a file is imported again only
+when it is new, its bytes changed, its Unreal asset disappeared, or force=True.
+
+This module does not import unreal (pure Python): existence checks are passed in.
+"""
+from __future__ import annotations
+
+import hashlib
+import os
+import re
+
+from . import config
+from .fileio import read_json, write_json_atomic
+
+_ID_RE = re.compile(r"^[a-z0-9_]+$")
+
+
+class SourceFile(object):
+    """One importable file."""
+
+    def __init__(self, kind, asset_id, abs_path, rel, category):
+        self.kind = kind            # "mesh" or "audio"
+        self.id = asset_id
+        self.abs_path = abs_path
+        self.rel = rel              # posix path relative to SourceAssets/, e.g. "meshes/cal/cal_cube.glb"
+        self.category = category    # mesh set ("cal") or audio category ("sfx")
+        self.sha1 = ""
+        self.loop = None            # audio only: True/False/None (unknown)
+        self.reason = ""            # why it is (re)imported
+
+    def __repr__(self):
+        return "SourceFile(%s %s %s)" % (self.kind, self.id, self.rel)
+
+
+def sha1_of(path):
+    h = hashlib.sha1()
+    with open(path, "rb") as fh:
+        while True:
+            chunk = fh.read(1 << 20)
+            if not chunk:
+                break
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _walk(root, exts):
+    """Yield absolute paths of files under root with one of exts (sorted, stable)."""
+    if not os.path.isdir(root):
+        return
+    for folder, dirs, files in os.walk(root):
+        dirs.sort()
+        for name in sorted(files):
+            if name.startswith("."):
+                continue
+            if os.path.splitext(name)[1].lower() in exts:
+                yield os.path.join(folder, name)
+
+
+def _rel(path, base):
+    return os.path.relpath(path, base).replace(os.sep, "/")
+
+
+def _audio_loop_table(paths, log):
+    """id -> loop flag from SourceAssets/audio/audio_manifest.json (optional)."""
+    data, err = read_json(paths.audio_manifest)
+    if err:
+        log.warn("audio_manifest.json unreadable (%s); loop flags from folder names" % err)
+    table = {}
+    if isinstance(data, dict):
+        for entry in data.get("sounds") or []:
+            if isinstance(entry, dict) and isinstance(entry.get("id"), str) and "loop" in entry:
+                table[entry["id"]] = bool(entry.get("loop"))
+    return table
+
+
+def scan_sources(paths, log):
+    """Walk SourceAssets. Returns (files, errors). Hashes every file."""
+    files = []
+    errors = []
+    seen_mesh = {}
+    for p in _walk(paths.mesh_source_dir, config.MESH_EXTS):
+        rel = _rel(p, paths.source_dir)
+        asset_id = os.path.splitext(os.path.basename(p))[0]
+        if asset_id in seen_mesh:
+            errors.append("mesh id %r appears twice (%s and %s); second one ignored"
+                          % (asset_id, seen_mesh[asset_id], rel))
+            continue
+        if not _ID_RE.match(asset_id):
+            log.warn("mesh id %r is not lowercase [a-z0-9_]; importing anyway" % asset_id)
+        parts = rel.split("/")
+        category = parts[1] if len(parts) > 2 else ""
+        seen_mesh[asset_id] = rel
+        files.append(SourceFile("mesh", asset_id, p, rel, category))
+
+    loops = _audio_loop_table(paths, log)
+    by_id = {}
+    for p in _walk(paths.audio_source_dir, config.AUDIO_EXTS):
+        rel = _rel(p, paths.source_dir)
+        asset_id = os.path.splitext(os.path.basename(p))[0]
+        ext = os.path.splitext(p)[1].lower()
+        parts = rel.split("/")
+        category = parts[1] if len(parts) > 2 else ""
+        sf = SourceFile("audio", asset_id, p, rel, category)
+        if asset_id in loops:
+            sf.loop = loops[asset_id]
+        elif category in config.LOOPING_CATEGORIES:
+            sf.loop = True
+        else:
+            sf.loop = False
+        prev = by_id.get(asset_id)
+        if prev is not None:
+            prev_ext = os.path.splitext(prev.abs_path)[1].lower()
+            if prev_ext != ext and ".wav" in (prev_ext, ext):
+                # A WAV twin of an OGG: WAV is always importable, so it wins.
+                keep = sf if ext == ".wav" else prev
+                drop = prev if keep is sf else sf
+                log.info("audio %s: using %s, ignoring twin %s" % (asset_id, keep.rel, drop.rel))
+                by_id[asset_id] = keep
+            else:
+                errors.append("audio id %r appears twice (%s and %s); second one ignored"
+                              % (asset_id, prev.rel, rel))
+            continue
+        if not _ID_RE.match(asset_id):
+            log.warn("audio id %r is not lowercase [a-z0-9_]; importing anyway" % asset_id)
+        by_id[asset_id] = sf
+    files.extend(sorted(by_id.values(), key=lambda f: f.rel))
+
+    for f in files:
+        try:
+            f.sha1 = sha1_of(f.abs_path)
+        except Exception as exc:
+            errors.append("cannot read %s: %s" % (f.rel, exc))
+            f.sha1 = ""
+    files = [f for f in files if f.sha1]
+    return files, errors
+
+
+# ---------------------------------------------------------------------------
+# Import state (Saved/SunturnImportState.json)
+# ---------------------------------------------------------------------------
+
+def empty_state():
+    return {"version": 1, "setup_version": config.SETUP_VERSION, "files": {}, "materials": {}}
+
+
+def load_state(path, log):
+    data, err = read_json(path)
+    if err:
+        log.warn("import state %s unreadable (%s); starting fresh" % (path, err))
+        return empty_state()
+    if not isinstance(data, dict) or data.get("setup_version") != config.SETUP_VERSION:
+        if data is not None:
+            log.info("import state is from another setup version; everything will be re-imported")
+        return empty_state()
+    data.setdefault("files", {})
+    data.setdefault("materials", {})
+    if not isinstance(data["files"], dict):
+        data["files"] = {}
+    if not isinstance(data["materials"], dict):
+        data["materials"] = {}
+    return data
+
+
+def save_state(path, state, log):
+    err = write_json_atomic(path, state)
+    if err:
+        log.warn("could not write import state %s: %s" % (path, err))
+
+
+def plan_imports(files, state, prev_manifest, force, exists):
+    """Return the files that need importing (each with .reason set).
+
+    exists(object_path) -> bool is supplied by the caller (asset registry check).
+    """
+    todo = []
+    prev_meshes = (prev_manifest or {}).get("meshes") or {}
+    prev_audio = (prev_manifest or {}).get("audio") or {}
+    for f in files:
+        rec = state["files"].get(f.rel)
+        prev = (prev_meshes if f.kind == "mesh" else prev_audio).get(f.id)
+        if force:
+            f.reason = "forced"
+        elif not isinstance(rec, dict):
+            f.reason = "new"
+        elif rec.get("sha1") != f.sha1:
+            f.reason = "changed"
+        elif not isinstance(prev, dict) or not prev.get("path"):
+            f.reason = "not in manifest"
+        elif prev.get("path") != rec.get("path"):
+            f.reason = "manifest and state disagree"
+        elif not exists(rec.get("path")):
+            f.reason = "asset missing in project"
+        else:
+            continue
+        todo.append(f)
+    return todo

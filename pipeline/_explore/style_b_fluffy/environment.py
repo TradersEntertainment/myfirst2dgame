@@ -55,7 +55,7 @@ def ground_height(x, y):
 
 def grass_atlas():
     img = np.zeros((1024, 1024, 4), np.float32)
-    specs = [dict(seed=21, cols=('#567f36', '#93b24a', '#c9cc68')), dict(seed=22, cols=('#4c7836', '#86a844', '#b4bc58')),
+    specs = [dict(seed=21, cols=('#6a8a3a', '#a2bc52', '#d2d272')), dict(seed=22, cols=('#62843a', '#94b24c', '#c2c662')),
              dict(seed=23, flowers=['#f3e9d2', '#f2c14e']), dict(seed=24, flowers=['#e98a3a', '#b9a3d6', '#f0a0a8'])]
     for k, s in enumerate(specs):
         g = tg.grass_card(512, **s)
@@ -95,8 +95,10 @@ def build_grass(name='grass', n=1100, seed=8, avoid=()):
         k = rng.choices([0, 1, 2, 3], [5, 4, 1.4, 1.2])[0]
         hgt = rng.uniform(0.22, 0.45) * (1.25 if d > 2.5 else 1.0)
         cards.append(sbk.card_cross(f'g{len(cards)}', (x, y, z), hgt, hgt * 1.25, mat, regs[k], rot=rng.uniform(0, math.pi), n=2,
-                                    tilt=rng.uniform(-0.15, 0.15)))
-    return sbk.mesh_from_cards(name, cards, mat)
+                                    tilt=rng.uniform(-0.15, 0.15), normal_up=0.92))
+    ob = sbk.mesh_from_cards(name, cards, mat)
+    ob.visible_shadow = False   # tufts don't cast (as in-engine grass usually doesn't)
+    return ob
 
 
 def build_pebbles(name='pebbles', n=45, seed=9):
@@ -182,8 +184,8 @@ def build_backdrop(mood_cfg):
     emit = mood_cfg.get('haze_emit', 0.9)
     objs = []
     # mid ground meadow strip between the diorama and the first hills
-    m0 = haze_mat('bd_meadow', grassc, haze, 0.12, emit=emit)
-    objs.append(ridge('bd_meadow', 14.0, (-60, 60), 0.6, 0.6, 0.08, 16, 1, m0, nseg=60))
+    m0 = haze_mat('bd_meadow', (0.40, 0.48, 0.22), haze, 0.18, emit=emit)
+    objs.append(ridge('bd_meadow', 13.5, (-60, 60), 0.0, 0.9, 0.08, 16, 1, m0, nseg=60))
     # layer 1: close hill + chimneys (y ~ 26)
     m1 = haze_mat('bd_l1', (0.78, 0.6, 0.5), haze, 0.28, emit=emit)
     objs.append(ridge('bd_l1', 26.0, (-70, 70), 1.0, 4.5, 0.05, 10, 2, m1, spires=((-14, 4, 9), (22, 5, 10))))
@@ -267,7 +269,7 @@ def build_mist(mood_cfg):
     if s <= 0:
         return objs
     col = mood_cfg['haze']
-    for k, (y, z, w, h, st) in enumerate([(20, 0.8, 120, 5, 0.5), (40, 2.0, 200, 9, 0.6), (90, 5, 380, 16, 0.7), (190, 10, 700, 30, 0.6)]):
+    for k, (y, z, w, h, st) in enumerate([(15, 1.0, 140, 2.6, 0.5), (19, 2.2, 140, 4, 0.45), (45, 4.5, 220, 9, 0.6), (100, 9, 400, 16, 0.7), (200, 16, 700, 30, 0.6)]):
         objs.append(sbk.emissive_card(f'mist{k}', (0, y, z), (w, h), col, st * s, image=im))
     return objs
 
@@ -281,7 +283,74 @@ def build_foreground(seed=12):
         sbk.move(b, loc=(x, y, ground_height(x, y) - 0.1))
         objs.append(b)
     m, _ = A.rock_mat()
-    rk = sbk.blob_rock('fg_rock', 0.5, loc=(3.6, -3.3, 0.15), scale=(1.4, 1.0, 0.8), seed=33, subdiv=2, mat=m)
-    sbk.uv_box(rk, (0.0, 0.0, 0.5, 0.5))
-    objs.append(rk)
+    # dark fern / tall-grass clumps (alpha cards, same atlas as the tufts)
+    gm = bpy.data.materials.get('grass.foliage')
+    rng = random.Random(seed)
+    cards = []
+    for (cx, cy, n) in ((-3.9, -3.2, 14), (4.1, -3.4, 12), (-1.6, -4.6, 9), (1.4, -4.9, 8), (-5.2, -4.4, 9)):
+        for i in range(n):
+            x = cx + rng.gauss(0, 0.35); y = cy + rng.gauss(0, 0.2)
+            hgt = rng.uniform(0.6, 1.0)
+            cards.append(sbk.card_cross('fg', (x, y, ground_height(x, y) - 0.05), hgt, hgt * 1.1, gm, (0, 0.5, 0.5, 1),
+                                        rot=rng.uniform(0, math.pi), n=2, tilt=rng.uniform(-0.3, 0.3), normal_up=0.3))
+    if gm is not None:
+        f = sbk.mesh_from_cards('fg_ferns', cards, gm)
+        objs.append(f)
     return objs
+
+
+def build_shadow_casters(seed=5):
+    """Off-screen canopy blobs (invisible to camera) that throw soft dappled shadows across
+    the foreground band - a classic stage-lighting 'cookie'. Same card technique as the tree."""
+    mat = bpy.data.materials.get('tree_hero_foliage')
+    objs = []
+    for k, (x, y, z, r) in enumerate([(-11.0, -6.2, 2.4, 1.5), (-13.0, -4.6, 2.6, 1.4), (-10.0, -3.1, 2.3, 1.0), (-14.5, -7.8, 3.0, 1.8), (-9.5, -5.2, 2.0, 0.9)]):
+        ob = sbk.foliage_cards(f'shadow_canopy{k}', [((x, y, z), r), ((x + 0.8, y + 0.4, z + 0.6), r * 0.7)], 160, 0.8, mat,
+                               seed=seed + k, shell=(0.3, 1.0))
+        ob.visible_camera = False
+        ob.visible_diffuse = False; ob.visible_glossy = False
+        objs.append(ob)
+    return objs
+
+
+def build_meadow_flowers(name='flowers', n=160, seed=17):
+    """Little flower clusters as tiny crossed cards in drifts on the verges."""
+    mat = bpy.data.materials.get('grass.foliage')
+    rng = random.Random(seed)
+    regs = [(0, 0, 0.5, 0.5), (0.5, 0, 1, 0.5)]
+    cards = []
+    for d in range(14):
+        cx = rng.uniform(-9, 9); cy = path_center(cx) + rng.choice([-1, 1]) * rng.uniform(1.2, 4.5)
+        for i in range(n // 14):
+            x = cx + rng.gauss(0, 0.5); y = cy + rng.gauss(0, 0.3)
+            if abs(y - path_center(x)) < 1.0:
+                continue
+            h = rng.uniform(0.18, 0.3)
+            cards.append(sbk.card_cross('f', (x, y, ground_height(x, y) - 0.02), h, h, mat, regs[d % 2], rot=rng.uniform(0, 3), n=2,
+                                        normal_up=0.95))
+    ob = sbk.mesh_from_cards(name, cards, mat)
+    ob.visible_shadow = False
+    return ob
+
+
+def build_stars(n=300, seed=3):
+    """Star field as tiny emissive quads on a far plane (survives denoising; in-engine this is
+    the sky-dome star texture)."""
+    rng = random.Random(seed)
+    m = bpy.data.materials.new('stars.glow')
+    nt = m.node_tree
+    for nd in list(nt.nodes):
+        nt.nodes.remove(nd)
+    out = nt.nodes.new('ShaderNodeOutputMaterial'); em = nt.nodes.new('ShaderNodeEmission')
+    em.inputs['Color'].default_value = (0.85, 0.9, 1.0, 1); em.inputs['Strength'].default_value = 40.0
+    nt.links.new(em.outputs[0], out.inputs[0])
+    verts, faces = [], []
+    for i in range(n):
+        x = rng.uniform(-220, 220); z = rng.uniform(20, 95)
+        s = rng.choice([0.12, 0.15, 0.2, 0.2, 0.28, 0.4])
+        b = len(verts)
+        verts += [(x - s, 520, z), (x + s, 520, z), (x + s, 520, z + s * 2), (x - s, 520, z + s * 2)]
+        faces.append((b, b + 1, b + 2, b + 3))
+    ob = sbk.obj_from_pydata('stars', verts, faces, mat=m, smooth=False)
+    ob.visible_shadow = False
+    return ob

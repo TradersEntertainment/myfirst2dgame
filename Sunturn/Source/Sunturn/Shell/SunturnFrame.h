@@ -1,0 +1,202 @@
+// SunturnFrame.h - plain data that flows through the shell once per frame.
+//
+// These structs mirror the portable core's st::InputState and st::FrameView (Core/st_frame.h,
+// Core/st_platform.h). Today the temporary probe (SunturnProbe) fills them; later the director
+// will fill them from the core's FrameView instead, and the subsystems that consume them
+// (sky rig, scenery, camera rig, HUD, audio) stay exactly as they are.
+//
+// They are plain C++ structs (not USTRUCTs): they hold no UObject pointers, so the garbage
+// collector does not need to know about them.
+#pragma once
+
+#include "CoreMinimal.h"
+
+#include "Shell/SunturnSpace.h"
+
+// ---------------------------------------------------------------------------------------------
+// Input (mirrors st::InputState plus the shell-only debug keys F1/F2/F5/F9)
+// ---------------------------------------------------------------------------------------------
+struct FSunturnInput
+{
+	float MoveX = 0.0f;        // -1..1 (A/D, arrows, left stick X)
+	float MoveY = 0.0f;        // -1..1 (W/S, arrows, left stick Y), +1 = up
+	bool bHurry = false;       // Shift / right trigger
+	bool bAstrolabe = false;   // Tab held / left trigger held
+	float TurnAxis = 0.0f;     // -1..1 continuous hour turning (LB/RB, or A/D while Tab is held)
+	float TurnNotches = 0.0f;  // mouse wheel notches since the last frame (+ = forward in time)
+	bool bGamepad = false;     // last input came from a gamepad
+
+	// Edges: true once when the key went down (kept until the director consumes them).
+	bool bToggleOverlay = false;  // F1
+	bool bCycleQuality = false;   // F2
+	bool bReloadData = false;     // F5
+	bool bWriteReport = false;    // F9
+};
+
+// ---------------------------------------------------------------------------------------------
+// Sky (mirrors st::SkyView, TECH_SPEC 4.2 / 7). Units: lux, candela-free, linear colours.
+// ---------------------------------------------------------------------------------------------
+struct FSunturnSkyState
+{
+	float Hour = 0.0f;                       // [0, 24)
+	FSunturnVecS SunDir = FSunturnVecS(0.0f, 1.0f, 0.0f);   // unit vector FROM the scene TOWARD the sun
+	float SunElevationDeg = 0.0f;
+	float SunLux = 0.0f;                     // stylised: noon 10, golden ~4, below horizon 0
+	FLinearColor SunColor = FLinearColor(1.0f, 1.0f, 1.0f);
+	float SunDiscScale = 1.0f;
+	FSunturnVecS MoonDir = FSunturnVecS(0.0f, 1.0f, 0.0f);  // toward the moon
+	float MoonElevationDeg = 0.0f;
+	float MoonLux = 0.0f;                    // 0.15..0.3 at night
+	FLinearColor MoonColor = FLinearColor(0.6f, 0.7f, 1.0f);
+	float MoonPhase = 0.5f;
+	FLinearColor ZenithColor = FLinearColor(0.2f, 0.35f, 0.8f);
+	FLinearColor HorizonColor = FLinearColor(0.6f, 0.7f, 0.9f);
+	float SkyLightIntensity = 1.0f;
+	FLinearColor SkyLightTint = FLinearColor(1.0f, 1.0f, 1.0f);
+	float FogDensity = 0.02f;
+	float FogHeightFalloff = 0.2f;
+	float FogBaseHeightM = 0.0f;
+	float FogStartM = 0.0f;
+	FLinearColor FogColor = FLinearColor(0.45f, 0.6f, 0.9f);
+	float FogVolumetric = 0.0f;              // 0..1
+	FLinearColor FogAlbedo = FLinearColor(0.9f, 0.9f, 0.9f);
+	float CloudCoverage = 0.3f;
+	float CloudDensity = 0.5f;
+	FLinearColor CloudColor = FLinearColor(1.0f, 1.0f, 1.0f);
+	float CloudSpeed = 1.0f;
+	float StarVisibility = 0.0f;
+	float Aurora = 0.0f;
+	FLinearColor AuroraColorA = FLinearColor(0.1f, 1.0f, 0.4f);
+	FLinearColor AuroraColorB = FLinearColor(0.6f, 0.2f, 1.0f);
+	FSunturnVecS Wind;
+	float Gust = 0.0f;
+	float ExposureBiasEv = 0.0f;
+	float GradeTemperatureK = 6500.0f;
+	float GradeTint = 0.0f;
+	float GradeSaturation = 1.0f;
+	float GradeContrast = 1.0f;
+	FLinearColor GradeGain = FLinearColor(1.0f, 1.0f, 1.0f);
+	FLinearColor GradeShadowTint = FLinearColor(0.0f, 0.0f, 0.0f);
+	FLinearColor GradeHighlightTint = FLinearColor(0.0f, 0.0f, 0.0f);
+	float BloomIntensity = 0.5f;
+	float BloomThreshold = 1.0f;
+	float Vignette = 0.3f;
+	float Grain = 0.0f;
+};
+
+// ---------------------------------------------------------------------------------------------
+// Scenery
+// ---------------------------------------------------------------------------------------------
+
+// A static placement (TECH_SPEC 4.2 chapter_static). Rebuilt only when the revision changes.
+struct FSunturnPlacement
+{
+	FString AssetId;
+	FSunturnXformS Xform;
+	FString TintHex;          // "#RRGGBB" for engine stand-in shapes; empty = keep the material
+	bool bCastShadows = true;
+};
+
+// A prop that may move every frame, addressed by a stable id.
+struct FSunturnDynamicState
+{
+	int32 Id = 0;
+	FString AssetId;
+	FSunturnXformS Xform;
+	bool bVisible = true;
+	float Emissive = 1.0f;    // multiplier on the asset's authored emit_* strength
+	FString TintHex;
+	bool bCastShadows = true;
+};
+
+// A local light (point or spot), addressed by a stable id. Intensity in candela.
+struct FSunturnLightState
+{
+	int32 Id = 0;
+	bool bSpot = false;
+	FSunturnVecS Pos;
+	FSunturnVecS Dir = FSunturnVecS(0.0f, -1.0f, 0.0f);
+	FLinearColor Color = FLinearColor(1.0f, 0.8f, 0.6f);
+	float IntensityCd = 0.0f;
+	float RadiusM = 8.0f;
+	float InnerConeDeg = 20.0f;
+	float OuterConeDeg = 35.0f;
+	float SourceRadiusM = 0.05f;
+	bool bShadows = false;
+};
+
+// ---------------------------------------------------------------------------------------------
+// Camera (TECH_SPEC 8)
+// ---------------------------------------------------------------------------------------------
+struct FSunturnCameraState
+{
+	FSunturnVecS Pos = FSunturnVecS(0.0f, 2.6f, -16.0f);
+	FSunturnVecS Target = FSunturnVecS(0.0f, 1.6f, 0.0f);
+	float FovVDeg = 24.7f;          // VERTICAL field of view
+	float FocusDistanceM = 16.0f;
+	float ApertureFstop = 2.8f;
+	float SensorWidthMm = 64.0f;
+};
+
+// ---------------------------------------------------------------------------------------------
+// Audio (non-positional beds; mirrors st::AudioLoop for the probe's needs)
+// ---------------------------------------------------------------------------------------------
+struct FSunturnAmbience
+{
+	FString SoundId;
+	float Gain = 1.0f;              // linear target gain
+};
+
+// ---------------------------------------------------------------------------------------------
+// UI draw list (mirrors st::UiCmd). Virtual 1920 x 1080 canvas, origin top-left, +y down.
+// ---------------------------------------------------------------------------------------------
+enum class ESunturnUiKind : uint8
+{
+	Rect,        // X,Y,W,H filled (Thickness 0) or outlined (Thickness > 0)
+	RoundRect,   // + Radius
+	Line,        // X,Y -> X2,Y2, Thickness
+	Arc,         // centre X,Y, Radius, A0..A1 degrees (0 = +x, clockwise because y is down)
+	Circle,      // centre X,Y, Radius, filled (Thickness 0) or outlined
+	Image,       // ImageId in rect X,Y,W,H, tinted by Color
+	Text         // Text at X,Y (Y = top of the line box), see Align
+};
+
+enum class ESunturnFont : uint8 { Title = 0, Ui = 1, Hand = 2 };
+enum class ESunturnAlign : uint8 { Left, Center, Right };
+
+struct FSunturnUiCmd
+{
+	ESunturnUiKind Kind = ESunturnUiKind::Rect;
+	float X = 0.0f;
+	float Y = 0.0f;
+	float W = 0.0f;
+	float H = 0.0f;
+	float X2 = 0.0f;
+	float Y2 = 0.0f;
+	float Radius = 0.0f;
+	float Thickness = 0.0f;
+	float A0 = 0.0f;
+	float A1 = 0.0f;
+	FColor Color = FColor(255, 255, 255, 255);   // sRGB, straight alpha (as in the core)
+	FString ImageId;
+	FString Text;
+	ESunturnFont Font = ESunturnFont::Ui;
+	ESunturnAlign Align = ESunturnAlign::Left;
+	float SizePx = 32.0f;                         // text em size in virtual pixels
+	float LetterSpacingPx = 0.0f;
+};
+
+// ---------------------------------------------------------------------------------------------
+// Everything for one frame (mirrors st::FrameView)
+// ---------------------------------------------------------------------------------------------
+struct FSunturnFrame
+{
+	uint32 StaticRevision = 0;                  // changes when Statics must be rebuilt
+	TArray<FSunturnPlacement> Statics;
+	TArray<FSunturnDynamicState> Dynamics;
+	TArray<FSunturnLightState> Lights;
+	FSunturnSkyState Sky;
+	FSunturnCameraState Camera;
+	TArray<FSunturnAmbience> Ambience;
+	TArray<FSunturnUiCmd> Ui;
+};

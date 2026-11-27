@@ -1,0 +1,122 @@
+// st_platform.h - everything the platform (Unreal shell, st_sim, previz) hands to the core and
+// receives back besides the FrameView. Owner: ARCH. See docs/CORE_ARCHITECTURE.md section 5.
+#pragma once
+
+#include <cstdint>
+#include <functional>
+#include <string>
+#include <string_view>
+
+#include "st_log.h"
+#include "st_math.h"
+
+namespace st {
+
+// Reads a whole file below the data root (Content/Sunturn/Data). path uses '/' separators and
+// is relative, e.g. "chapters/sandbox.json". Returns false if the file does not exist.
+using FileLoader = std::function<bool(std::string_view path, std::string& out_bytes)>;
+
+enum class FontId : std::uint8_t { Title, Ui, Hand, Count };
+
+// Optional precise text measurement by the platform (Unreal: FSlateFontMeasure). Returns the
+// advance width in virtual canvas pixels of utf8 set in font at size_px with the given extra
+// letter spacing (px between glyphs). Empty function -> the core's deterministic approximation.
+using TextMeasure = std::function<float(FontId font, float size_px, std::string_view utf8, float letter_spacing_px)>;
+
+// Logical buttons. The shell maps keys/gamepad (GAME_BIBLE 4) to these; F1/F2/F5/F9 stay in
+// the shell except DebugOverlay which the core also draws.
+enum class Button : std::uint8_t {
+    Left,         // A / Left arrow / stick left (also menu left)
+    Right,        // D / Right arrow / stick right
+    Up,           // W / Up / stick up (stairs, doors, menu up)
+    Down,         // S / Down / stick down
+    Hurry,        // Shift / RT
+    Hop,          // Space / A(pad)
+    Interact,     // E / X(pad); also menu confirm
+    Companion,    // Q / Y(pad)
+    Astrolabe,    // Tab hold / LT hold
+    TurnBack,     // LB (astrolabe turn backward while raised)
+    TurnForward,  // RB
+    Journal,      // J / View
+    Pause,        // Esc / Start; also menu back
+    Back,         // Backspace / B(pad): menu back, close journal
+    DebugOverlay, // F1 toggles the overlay drawn by the core
+    Count
+};
+
+constexpr std::uint32_t button_bit(Button b) { return 1u << static_cast<std::uint32_t>(b); }
+
+enum class InputDevice : std::uint8_t { Keyboard, Gamepad };
+
+// Input for one update() call. The platform polls once per rendered frame.
+struct InputState {
+    float move_x = 0.0f;        // -1..1, analog or digital (A/D, stick X)
+    float move_y = 0.0f;        // -1..1, +1 = up (W, stick up)
+    float turn = 0.0f;          // -1..1 analog astrolabe turn while raised (stick X / A,D)
+    float turn_notches = 0.0f;  // mouse wheel notches since the last update (+ = forward in time)
+    std::uint32_t down = 0;     // Button bits held now
+    std::uint32_t pressed = 0;  // Button bits that went down since the last update (even if already released)
+    InputDevice device = InputDevice::Keyboard;  // last used, selects prompt glyphs
+};
+
+inline bool is_down(const InputState& in, Button b) { return (in.down & button_bit(b)) != 0; }
+inline bool was_pressed(const InputState& in, Button b) { return (in.pressed & button_bit(b)) != 0; }
+
+// User settings. Persisted inside the save text by the core; the platform only applies them.
+struct Settings {
+    std::string language = "tr";  // "tr" or "en"
+    std::int32_t quality = 3;     // 1..4 (shell maps to scalability + Lumen)
+    float volume_master = 1.0f;   // 0..1
+    float volume_music = 0.8f;
+    float volume_sfx = 1.0f;
+    float volume_ambience = 0.9f;
+    bool on_twos = true;          // puppets animate at 12 fps
+    bool debug_overlay = false;
+    bool safe_mode = false;       // -SunturnSafe: the shell disables enhancement layers
+};
+
+// Command-line style overrides from the platform (-SunturnChapter=, -SunturnHour=).
+struct LaunchOptions {
+    std::string chapter;          // empty = from save / prologue
+    float hour = -1.0f;           // < 0 = chapter default
+    std::uint64_t seed = 1;       // deterministic seed for st::Rng streams
+    bool skip_title = false;      // tests / previz: no title card
+};
+
+// Everything the core needs from the platform at init.
+struct PlatformHooks {
+    FileLoader load_file;         // required
+    LogSink log;                  // optional (messages dropped if empty)
+    TextMeasure measure_text;     // optional
+};
+
+// ---- Events drained once per frame (Game::drain_events) ----
+
+enum class AudioBus : std::uint8_t { Music, Ambience, Sfx, Ui };
+
+// One-shot sound to start now. Continuous sounds (music, ambience, loops) are state in
+// FrameView::audio instead.
+struct AudioCmd {
+    std::string sound;            // audio catalogue id
+    AudioBus bus = AudioBus::Sfx;
+    bool positional = false;
+    Vec3 pos;                     // scene space, when positional
+    float gain = 1.0f;            // linear, already includes catalogue base gain and pitch variance
+    float pitch = 1.0f;           // playback rate multiplier
+};
+
+enum class PlatformCmdKind : std::uint8_t {
+    WriteSave,       // text = complete save file contents; write atomically
+    ApplyQuality,    // value = 1..4
+    Quit,            // the player chose Quit in the pause menu
+    ChapterLoaded,   // text = chapter id (informational: e.g. window title, diagnostics)
+    Diagnostics      // text = multi-line diagnostics block to append to SunturnDiagnostics.txt
+};
+
+struct PlatformCmd {
+    PlatformCmdKind kind = PlatformCmdKind::WriteSave;
+    std::string text;
+    std::int32_t value = 0;
+};
+
+}  // namespace st

@@ -1,0 +1,119 @@
+# -*- coding: utf-8 -*-
+"""Paths, content roots and tunables for the Sunturn editor setup.
+
+Everything that names a folder lives here so the other modules never build
+paths on their own. File-system paths are computed from the Unreal project
+directory (asked from the engine), never from the current working directory.
+
+Owner note (Turkish/English): bu dosyada sadece ayarlar var. / Only settings here.
+"""
+from __future__ import annotations
+
+import os
+
+# Version of this setup package. Bump SETUP_VERSION when the import recipe
+# changes in a way that requires re-importing everything (state files written by
+# an older version are then ignored).
+PACKAGE_VERSION = "1.0.0"
+SETUP_VERSION = 1
+MANIFEST_VERSION = 1          # gen_manifest.json "version" (shared with the C++ shell)
+
+# --- Unreal content roots (long package paths) ------------------------------
+GEN_ROOT = "/Game/Sunturn/Gen"
+MESH_ROOT = GEN_ROOT + "/Meshes"          # one folder per asset: MESH_ROOT/<assetId>/
+AUDIO_ROOT = GEN_ROOT + "/Audio"          # flat folder of SoundWaves
+MATERIALS_ROOT = GEN_ROOT + "/Materials"  # enhancement materials
+
+# --- Source file types -------------------------------------------------------
+MESH_EXTS = (".glb",)
+AUDIO_EXTS = (".wav", ".ogg")             # .wav wins when both exist for one id
+
+# Audio categories (sub-folder names) treated as looping when the audio manifest
+# does not say otherwise.
+LOOPING_CATEGORIES = ("music", "ambience", "loops")
+
+# --- Tick-driven runner tunables --------------------------------------------
+# init_unreal.py waits at least this many editor ticks AND until the asset
+# registry finished its first scan before starting.
+STARTUP_MIN_TICKS = 60
+# How many import jobs may be advanced per editor tick, and how long (seconds of
+# wall clock) one tick may spend on them before yielding back to the editor.
+IMPORTS_PER_TICK = 3
+TICK_TIME_BUDGET_S = 0.75
+# Every N jobs the runner writes a progress line into the log.
+PROGRESS_EVERY = 10
+
+# Per-strategy timeouts. Time is measured as the sum of editor tick deltas
+# (seconds the editor actually ran) and as a tick count; BOTH must be exceeded
+# before a strategy is declared timed out (guards against a frozen/slow editor
+# reporting huge deltas or a fast editor reporting tiny ones).
+SYNC_STRATEGY_TIMEOUT_S = 20.0
+SYNC_STRATEGY_TIMEOUT_TICKS = 40
+ASYNC_STRATEGY_TIMEOUT_S = 180.0
+ASYNC_STRATEGY_TIMEOUT_TICKS = 600
+# The set of assets in a destination folder must stay identical for this many
+# consecutive polls before an import is considered finished (Interchange creates
+# the mesh, its materials and textures in several steps).
+STABLE_POLLS = 2
+
+# Mesh import strategies in the order they are tried (names defined in importer.py).
+MESH_STRATEGIES = ("assettools_default", "assettools_override", "interchange_async")
+AUDIO_STRATEGIES = ("soundfactory", "assettools_default")
+
+
+class Paths(object):
+    """Resolved file-system locations. Build with resolve_paths()."""
+
+    def __init__(self, project_dir, saved_dir, log_dir):
+        self.project_dir = project_dir
+        self.saved_dir = saved_dir
+        self.log_dir = log_dir
+        self.source_dir = os.path.join(project_dir, "SourceAssets")
+        self.mesh_source_dir = os.path.join(self.source_dir, "meshes")
+        self.audio_source_dir = os.path.join(self.source_dir, "audio")
+        self.audio_manifest = os.path.join(self.audio_source_dir, "audio_manifest.json")
+        self.data_dir = os.path.join(project_dir, "Content", "Sunturn", "Data")
+        self.manifest_path = os.path.join(self.data_dir, "gen_manifest.json")
+        self.state_path = os.path.join(saved_dir, "SunturnImportState.json")
+        self.details_path = os.path.join(saved_dir, "SunturnSetupDetails.json")
+        self.log_path = os.path.join(log_dir, "SunturnSetup.log")
+
+    def as_dict(self):
+        return dict(self.__dict__)
+
+
+def _norm(path):
+    """Absolute, normalised, OS-native path (keeps non-ASCII characters)."""
+    return os.path.normpath(os.path.abspath(path))
+
+
+def _engine_dir(getter_name, warn):
+    """Ask unreal.Paths.<getter_name>() and make it absolute. None on failure."""
+    try:
+        import unreal  # noqa: WPS433 (only available inside the editor)
+        raw = getattr(unreal.Paths, getter_name)()
+        full = unreal.Paths.convert_relative_path_to_full(raw)
+        if full:
+            return _norm(full)
+    except Exception as exc:  # pragma: no cover - logged by caller
+        warn("unreal.Paths.%s() failed: %s" % (getter_name, exc))
+    return None
+
+
+def resolve_paths(warn=None):
+    """Resolve project paths. Engine first; fall back to this file's location.
+
+    This file lives at <Project>/Content/Python/sunturn_setup/config.py, so the
+    project directory is three levels above this package directory.
+    """
+    if warn is None:
+        def warn(_msg):
+            return None
+    project = _engine_dir("project_dir", warn)
+    if not project:
+        here = os.path.dirname(os.path.abspath(__file__))
+        project = _norm(os.path.join(here, "..", "..", ".."))
+        warn("project dir taken from the package location: %s" % project)
+    saved = _engine_dir("project_saved_dir", warn) or os.path.join(project, "Saved")
+    logs = _engine_dir("project_log_dir", warn) or os.path.join(saved, "Logs")
+    return Paths(project, saved, logs)

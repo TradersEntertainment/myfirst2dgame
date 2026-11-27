@@ -85,8 +85,8 @@ def make_mat(name, image=None, color=(0.8, 0.8, 0.8), rough=0.8, metal=0.0, emit
     nt.links.new(bs.outputs['BSDF'], out.inputs['Surface'])
     bs.inputs['Roughness'].default_value = rough
     bs.inputs['Metallic'].default_value = metal
-    if 'Specular IOR Level' in bs.inputs:
-        bs.inputs['Specular IOR Level'].default_value = spec
+    # Specular stays at the glTF default (0.5) so no KHR_materials_specular is exported:
+    # TECH_SPEC 6.1 allows only plain PBR + alpha mask / double-sided / emissive strength.
     if image is not None:
         ti = nt.nodes.new('ShaderNodeTexImage'); ti.location = (-400, 0)
         ti.image = image
@@ -669,4 +669,28 @@ def emissive_card(name, loc, size, color, strength, image=None, rot=(math.pi / 2
     for li, c in enumerate(arr):
         uvl[li].uv = ((c[axes[0]] - lo[axes[0]]) / ext[axes[0]], (c[axes[1]] - lo[axes[1]]) / ext[axes[1]])
     ob.visible_shadow = False
+    return ob
+
+
+def half_disc(name, r, thick, center, mat=None, segs=12):
+    """Semicircular slab (arched door/window tops), facing -Y, flat side down."""
+    cx, cy, cz = center
+    verts = []
+    for side in (-1, 1):
+        y = cy + side * thick / 2
+        verts.append((cx, y, cz))
+        for i in range(segs + 1):
+            a = math.pi * i / segs
+            verts.append((cx + r * math.cos(a), y, cz + r * math.sin(a)))
+    n = segs + 2
+    faces = []
+    for i in range(segs):
+        faces.append((0, i + 2, i + 1))                 # front fan (normal -Y)
+        faces.append((n, n + i + 1, n + i + 2))         # back fan
+        faces.append((i + 1, i + 2, n + i + 2, n + i + 1))
+    faces.append((0, 1, n + 1, n)); faces.append((0, n, n + segs + 1, segs + 1))
+    ob = obj_from_pydata(name, verts, faces, mat=mat, smooth=False)
+    bm = bmesh.new(); bm.from_mesh(ob.data)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.to_mesh(ob.data); bm.free()
     return ob

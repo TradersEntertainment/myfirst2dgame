@@ -40,8 +40,12 @@ REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 SOUNDS_JSON = os.path.join(HERE, "sounds.json")
 OUT_ROOT = os.path.join(REPO, "Sunturn", "SourceAssets", "audio")
 MANIFEST = os.path.join(OUT_ROOT, "audio_manifest.json")
-WORK = "/tmp/sunturn-audio"
+WORK = os.environ.get("SUNTURN_AUDIO_WORK", "/tmp/sunturn-audio")
 RAW = os.path.join(WORK, "raw")
+# raw downloads of an earlier run in another work dir are read (never written or deleted) when the current work
+# dir has none; --regen ignores them for the ids it regenerates
+LEGACY_RAW = [d for d in os.environ.get("SUNTURN_AUDIO_LEGACY_RAW", "/tmp/sunturn-audio/raw").split(":") if d and d != RAW]
+IGNORE_LEGACY: set[str] = set()
 STATE = os.path.join(WORK, "budget_state.json")
 API = "https://api.elevenlabs.io"
 HEADERS = {"xi-api-key": "proxy-injected", "Content-Type": "application/json", "Accept": "*/*"}
@@ -211,12 +215,16 @@ def raw_path(s: dict, fmt: str) -> str:
 
 
 def find_raw(s: dict) -> tuple[str, dict] | None:
-    meta = os.path.join(RAW, f"{s['id']}.json")
-    if not os.path.exists(meta):
-        return None
-    m = json.load(open(meta))
-    p = raw_path(s, m["format"])
-    return (p, m) if os.path.exists(p) else None
+    dirs = [RAW] + ([] if s["id"] in IGNORE_LEGACY else LEGACY_RAW)
+    for d in dirs:
+        meta = os.path.join(d, f"{s['id']}.json")
+        if not os.path.exists(meta):
+            continue
+        m = json.load(open(meta))
+        p = os.path.join(d, os.path.basename(raw_path(s, m["format"])))
+        if os.path.exists(p):
+            return p, m
+    return None
 
 
 def fetch(s: dict, svc: dict, budget: Budget) -> tuple[str, dict]:
@@ -241,9 +249,9 @@ def load_raw(p: str, meta: dict) -> np.ndarray:
 
 
 # ============================================================================ mastering
-def _prep(x: np.ndarray, ch: int) -> np.ndarray:
+def _prep(x: np.ndarray, ch: int, hp: float = 30.0) -> np.ndarray:
     x = al.to_channels(x, ch)
-    return al.highpass(al.remove_dc(x), 30.0)
+    return al.highpass(al.remove_dc(x), hp)
 
 
 def master_music(x: np.ndarray, s: dict) -> tuple[np.ndarray, dict]:
@@ -280,7 +288,7 @@ def _active_bounds(x: np.ndarray, guard_s: float, max_skip_s: float) -> tuple[in
 
 def master_loop(x: np.ndarray, s: dict) -> tuple[np.ndarray, dict]:
     m = s["master"]
-    x = _prep(x, m.get("channels", 2))
+    x = _prep(x, m.get("channels", 2), m.get("highpass_hz", 30.0))  # audio QA: rumble-heavy beds use 50-60 Hz
     info = {}
     if m.get("rhythmic"):
         on = al.onsets(x, min_gap_s=0.25, rel_db=-18)
@@ -307,55 +315,116 @@ def master_loop(x: np.ndarray, s: dict) -> tuple[np.ndarray, dict]:
     return y, {**info, **meas}
 
 
+def _trim_start(x: np.ndarray) -> np.ndarray:
+    """Start 3 ms before the first 2 ms window whose RMS is within 36 dB of the loudest window
+    (single stray samples / filter edge transients do not count as the start)."""
+    env = al.envelope_db(x, 0.002)
+    first = int(np.argmax(env > env.max() - 36))
+    return x[max(0, first * int(0.002 * al.SR) - int(0.003 * al.SR)):]
+
+
 def master_oneshot(x: np.ndarray, s: dict, max_s: float | None = None) -> np.ndarray:
     m = s["master"]
     if x.shape[1] != m.get("channels", 1):
         x = al.to_channels(x, m.get("channels", 1))
-    x = al.highpass(al.remove_dc(x), 30.0)
-    a = np.abs(x).max(axis=1)
-    thr = a.max() * 10 ** (-40 / 20)
-    st = max(0, int(np.argmax(a > thr)) - int(0.003 * al.SR))
-    x = x[st:]
+    x = al.highpass(al.remove_dc(x), m.get("highpass_hz", 30.0))
+    if m.get("window_s"):  # audio QA: keep only [loudest 5 ms - pre, + post] (one clean hit out of several)
+        pre, post = m["window_s"]
+        e5 = al.envelope_db(x, 0.005)
+        c = int(np.argmax(e5)) * int(0.005 * al.SR)
+        x = x[max(0, c - int(pre * al.SR)):c + int(post * al.SR)].copy()
+        nf = int(0.3 * len(x))
+        x[-nf:] *= (0.5 + 0.5 * np.cos(np.linspace(0, np.pi, nf)))[:, None]
+    x = _trim_start(x)
+    if m.get("reverb_s"):  # synthetic distance tail: decorrelated decaying-noise IR, wet mix
+        rng = np.random.default_rng(7)
+        n = int(m["reverb_s"] * al.SR)
+        decay = np.exp(-6.9 * np.arange(n) / n)[:, None]  # -60 dB over reverb_s
+        ir = rng.standard_normal((n, x.shape[1])) * decay
+        ir = al.highpass(ir.astype(np.float32), 200.0)
+        from scipy.signal import fftconvolve
+        wet = np.stack([fftconvolve(x[:, c], ir[:, c]) for c in range(x.shape[1])], 1)
+        wet *= np.sqrt(np.mean(x ** 2)) / max(np.sqrt(np.mean(wet[: len(x)] ** 2)), 1e-9)
+        dry = np.concatenate([x, np.zeros((n - 1, x.shape[1]), np.float32)])
+        x = (dry + m.get("reverb_wet", 0.35) * wet).astype(np.float32)
     env = al.envelope_db(x, 0.005)
     alive = np.nonzero(env > env.max() - 50)[0]
     end = min(len(x), (alive[-1] + 1) * int(0.005 * al.SR) + int(0.05 * al.SR))
     lim = int((max_s or m.get("max_s", 4.0)) * al.SR)
     capped = end > lim
-    end = min(end, lim)
-    x = x[:end]
-    fo = max(0.15, 0.25 * len(x) / al.SR) if capped else min(0.08, 0.2 * len(x) / al.SR)
-    x = al.fade(x, 0.001, fo)
+    x = x[:min(end, lim)]
+    x = al.remove_dc(_trim_start(x))  # the cap can remove the loudest part, which moves the relative threshold
+    n = len(x) / al.SR
+    fo = max(0.12, 0.25 * n) if capped else min(0.08, max(0.04, 0.3 * n))
+    if m.get("fade_out_s"):  # audio QA: takes that end while still sounding (purr, ratchet) need a real fade
+        fo = max(fo, m["fade_out_s"])
+    x = al.fade(x, 0.001, min(fo, 0.5 * n))
     x = x * (10 ** (m.get("peak_db", -3.0) / 20) / max(np.abs(x).max(), 1e-9))
     return x.astype(np.float32)
 
 
 def slice_steps(x: np.ndarray, s: dict) -> list[np.ndarray]:
-    """Cut a walking take into individual steps; keep the n most consistent ones."""
+    """Cut a walking take into single steps (rewritten by audio QA: the first version ran each step up to
+    ~40 ms before the next envelope PEAK, so slices often contained the next step's onset, and steps on a
+    noisy bed (grass, sand) were cut while still loud).
+    A step = the main transient (smoothed-envelope peak >= 0.4 s from its neighbours, >= 10 dB over the floor)
+    plus anything within `group_s` after it (heel-toe, snow crunch).  It ends at the earlier of: decay to
+    30 dB under its peak (or 3 dB over the floor), max_s, or `guard` before the NEXT step's rise.  Steps that
+    have not decayed by 15 dB at their end are rejected when enough clean ones exist.  A raised-cosine fade
+    over the last `fade_frac` of the step makes the end click-free."""
+    from scipy.signal import find_peaks
     m = s["master"]
-    x = al.highpass(al.remove_dc(al.to_channels(x, 1)), 30.0)
-    on = al.onsets(x, min_gap_s=0.22, rel_db=-22, hop_s=0.004)
-    segs = []
-    for k, o in enumerate(on):
-        a = max(0, o - int(0.004 * al.SR))
-        nxt = on[k + 1] - int(0.01 * al.SR) if k + 1 < len(on) else len(x)
-        b = min(nxt, a + int(m.get("max_s", 0.6) * al.SR))
-        seg = x[a:b]
-        if len(seg) < int(0.06 * al.SR) or o < int(0.02 * al.SR):
+    x = al.highpass(al.remove_dc(al.to_channels(x, 1)), m.get("highpass_hz", 60.0))
+    hs = 0.005
+    hop = int(hs * al.SR)
+    env = al.envelope_db(x, hs)
+    sm = np.convolve(env, np.ones(3) / 3, mode="same")  # 15 ms smoothing
+    floor = np.percentile(sm, 20)
+    pk, _ = find_peaks(sm, distance=int(0.4 / hs), prominence=10, height=floor + 10)
+    # rise point of each step: walk back from the peak while within 18 dB of it (max 80 ms)
+    rise = []
+    for p in pk:
+        a = p
+        while a > 0 and sm[a - 1] > sm[p] - 18 and (p - a) * hs < 0.08:
+            a -= 1
+        rise.append(max(0, a - 1))
+    group = int(m.get("group_s", 0.25) / hs)
+    guard = int(0.03 / hs)
+    max_n = int(m.get("max_s", 0.5) / hs)
+    cands = []
+    for k, p in enumerate(pk):
+        a = rise[k]
+        lim = min(len(sm) - 1, a + max_n, (rise[k + 1] - guard) if k + 1 < len(pk) else len(sm) - 1)
+        if lim - a < int(0.12 / hs) or a <= 1:
             continue
-        segs.append(seg)
-    if not segs:
+        b = min(p + group, lim)
+        while b < lim and sm[b] > max(sm[p] - 30, floor + 3):
+            b += 1
+        decay = sm[p] - np.max(sm[max(b - 4, a):b + 1])
+        cands.append((a * hop, (b + 1) * hop, float(sm[p]), float(decay)))
+    if not cands:
         return []
-    peaks = np.array([np.abs(g).max() for g in segs])
-    med = np.median(peaks)
-    order = np.argsort(np.abs(np.log(peaks / med)))
+    clean = [c for c in cands if c[3] >= 15]
+    pool = clean if len(clean) >= s.get("variants", 4) else sorted(cands, key=lambda c: -c[3])[: max(s.get("variants", 4), len(clean))]
+    lv = np.array([c[2] for c in pool])
+    order = np.argsort(np.abs(lv - np.median(lv)))
     chosen = sorted(order[: s.get("variants", 4)])
-    return [master_oneshot(segs[i], s, m.get("max_s", 0.6)) for i in chosen]
+    out = []
+    for i in chosen:
+        a, b = pool[i][0], pool[i][1]
+        seg = x[a:b].copy()
+        n = len(seg)
+        nf = max(int(0.04 * al.SR), int(m.get("fade_frac", 0.35) * n))
+        seg[-nf:] *= (0.5 + 0.5 * np.cos(np.linspace(0, np.pi, nf)))[:, None]
+        out.append(master_oneshot(seg, s, m.get("max_s", 0.5)))
+    return out
 
 
 # ============================================================================ manifest
 def manifest_update(entries: list[dict]) -> None:
     os.makedirs(OUT_ROOT, exist_ok=True)
-    with open(MANIFEST + ".lock", "w") as lk:
+    os.makedirs(WORK, exist_ok=True)
+    with open(os.path.join(WORK, "audio_manifest.lock"), "w") as lk:
         fcntl.flock(lk, fcntl.LOCK_EX)
         doc = None
         if os.path.exists(MANIFEST):
@@ -518,8 +587,9 @@ def main():
             for f in final_files(s):
                 if os.path.exists(f):
                     os.remove(f)
+            IGNORE_LEGACY.add(s["id"])
             r = find_raw(s)
-            if r:
+            if r and os.path.dirname(r[0]) == RAW:
                 os.remove(r[0])
                 os.remove(os.path.join(RAW, f"{s['id']}.json"))
     if args.remaster:

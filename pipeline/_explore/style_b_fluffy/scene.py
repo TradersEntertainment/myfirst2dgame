@@ -86,13 +86,17 @@ def build_scene(mood='dawn', with_chars=True):
     E.build_pebbles()
     avoid = [(L['cottage'][0], L['cottage'][1], 2.4), (L['tree'][0], L['tree'][1], 0.5), (L['crate'][0], L['crate'][1], 0.5)]
     E.build_grass(avoid=avoid)
+    E.build_meadow_flowers()
+    if mood != 'night':
+        E.build_shadow_casters()
     E.build_backdrop(m)
     E.build_clouds(m)
     E.build_mist(m)
     for o in E.build_foreground():
         pass
     if m['moon']:
-        E.build_moon()
+        E.build_moon(loc=(-18, 440, 54))
+        E.build_stars()
     # characters
     chars = {}
     if with_chars and C is not None:
@@ -111,8 +115,8 @@ def build_scene(mood='dawn', with_chars=True):
             sbk.set_emission(mat, m['window'], (1.0, 0.68, 0.32))
     if m['window'] > 0:
         cx, cy = L['cottage'][:2]
-        look.area_light('window_spill', (cx + 1.05, cy - 1.95, 1.55 + E.ground_height(cx, cy)), (math.radians(-90), 0, 0), 0.9, warm,
-                        25 * m['window'])
+        look.area_light('window_spill', (cx + 1.05, cy - 1.95, 1.55 + E.ground_height(cx, cy)), (math.radians(-90), 0, 0), 1.0, warm,
+                        40 * m['window'])
     if chars.get('candle') is not None and m['candle'] > 0:
         look.point_light('candle_light', chars['candle'], (1.0, 0.6, 0.25), 6 * m['candle'], radius=0.02)
     print(f'scene built in {time.time() - t0:.1f}s, objects={len(bpy.data.objects)}')
@@ -130,8 +134,12 @@ def main():
     res = tuple(int(v) for v in argv[2].split('x')) if len(argv) > 2 else (800, 450)
     samples = int(argv[3]) if len(argv) > 3 else 32
     shot = argv[4] if len(argv) > 4 else 'game'
+    for k, v in os.environ.items():   # quick look-dev overrides: SBM_sun_dir="-0.9,0.1,0.2"
+        if k.startswith('SBM_'):
+            key = k[4:]
+            look.MOODS[mood][key] = tuple(float(x) for x in v.split(',')) if ',' in v else (float(v) if v[0].isdigit() or v[0] == '-' else v)
     build_scene(mood)
-    look.setup_render(res, samples, exposure=look.MOODS[mood]['exposure'])
+    look.setup_render(res, samples, exposure=look.MOODS[mood]['exposure'], look=look.MOODS[mood].get('look', 'AgX - Medium High Contrast'))
     if shot == 'closeup':
         lx, ly = LAYOUT['lale']
         # ~5 m wide view of Lale and Lokum: same camera language, closer

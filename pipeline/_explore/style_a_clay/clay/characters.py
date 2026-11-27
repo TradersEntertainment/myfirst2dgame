@@ -16,7 +16,7 @@ from .nature import leaf_shape
 SKIN = ("#b97c55", "#e8b48c")
 INDIGO = ("#1f2a5e", "#3d4f9a")
 CREAM = "#f3e3c4"
-TERRA = ("#9b4a2e", "#d47a4e")
+TERRA = ("#8a4330", "#c56f4a")
 BOOT = ("#3f2a22", "#80553a")
 JOINT = ("#9a7350", "#e0b27e")   # pale wood ball joints
 HAIR = ("#20150f", "#4a3020")
@@ -94,7 +94,7 @@ def _paint_joint(ob, centre, r, seed=0):
 
 def build_lale():
     P = Puppet("lale")
-    hip_z, knee_z, ankle_z = 0.6, 0.33, 0.1
+    hip_z, knee_z, ankle_z = 0.55, 0.31, 0.1
     sh_z = 0.84
     # ---------------- head (with hair cap, ears, face) ----------------
     hc = np.array([0.0, 0.0, 1.06])
@@ -142,7 +142,7 @@ def build_lale():
         feats += [e, hl, brow]
     nose = C.sphere("nose", 0.022, loc=tuple(hc + np.array([0, -0.18, -0.035])), scale=(1.0, 0.8, 0.8), seg=12, rings=8)
     C.gouache(nose, SKIN[1], "#f0c09a", ao=0.0, noise=0.0)
-    mouth = C.tube("mouth", [tuple(hc + np.array([x, -0.168 + abs(x) * 0.25, -0.085 + 1.6 * x * x])) for x in np.linspace(-0.025, 0.025, 6)],
+    mouth = C.tube("mouth", [tuple(hc + np.array([x, -0.171 + abs(x) * 0.3, -0.088 + 22.0 * x * x])) for x in np.linspace(-0.025, 0.025, 6)],
                    0.0045, verts=6)
     C.flat(mouth, "#7a2e2e", 0.0)
     ears = []
@@ -156,7 +156,7 @@ def build_lale():
     C.finish(headob)
     P.add("head", headob, (0, 0, 0.88), "torso")
     # ---------------- hat ----------------
-    hz = hc[2] + 0.13
+    hz = hc[2] + 0.115
     brim = C.sphere("brim", 0.3, loc=(0, 0, hz), scale=(1.0, 1.0, 0.07), seg=40, rings=12)
     co = C.get_co(brim)
     r = np.linalg.norm(co[:, :2], axis=1)
@@ -180,8 +180,9 @@ def build_lale():
     C.gouache(rb, "#d9822a", MARIGOLD, ao=0.0, noise=0.05, seed=4, top_light=0.3)
     hat = C.join([straw, rb], "hat")
     C.finish(hat)
-    hat.rotation_euler = (math.radians(-6), math.radians(4), 0)
-    C.apply_transform(hat)
+    hat.data.transform(Matrix.Translation((0, 0, -hz)))
+    hat.data.transform(Matrix.Rotation(math.radians(-6), 4, "X") @ Matrix.Rotation(math.radians(4), 4, "Y"))
+    hat.data.transform(Matrix.Translation((0, 0, hz)))
     P.add("hat", hat, (0, 0, hz), "head")
     # ---------------- braid ----------------
     bpts = [hc + np.array([0, 0.15, -0.05])]
@@ -201,9 +202,9 @@ def build_lale():
     C.finish(braidob)
     P.add("braid", braidob, tuple(hc + np.array([0, 0.15, -0.05])), "head")
     # ---------------- torso: indigo poncho with cream geometric border ----------------
-    pon = C.blobs("poncho", [dict(t="ELLIPSOID", co=(0, 0.0, 0.76), r=0.17, s=(0.2, 0.14, 0.14)),
-                             dict(t="ELLIPSOID", co=(0, 0.0, 0.64), r=0.2, s=(0.27, 0.19, 0.16)),
-                             dict(t="ELLIPSOID", co=(0, 0.0, 0.56), r=0.2, s=(0.28, 0.2, 0.1))], res=0.008)
+    pon = C.blobs("poncho", [dict(t="ELLIPSOID", co=(0, 0.0, 0.77), r=0.16, s=(0.18, 0.13, 0.12)),
+                             dict(t="ELLIPSOID", co=(0, 0.0, 0.66), r=0.2, s=(0.25, 0.16, 0.15)),
+                             dict(t="ELLIPSOID", co=(0, 0.0, 0.56), r=0.2, s=(0.3, 0.19, 0.09))], res=0.008)
     co = C.get_co(pon)
     co[:, 2] = np.maximum(co[:, 2], 0.5 + 0.015 * np.sin(np.arctan2(co[:, 1], co[:, 0]) * 5))
     C.set_co(pon, co)

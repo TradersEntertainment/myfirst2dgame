@@ -243,6 +243,12 @@ def gain_to_lufs(x: np.ndarray, target: float, tp_ceiling: float = -1.0) -> tupl
             if m["true_peak_db"] + g > tp_ceiling:  # soft limiting of the rare peaks only
                 y = soft_limit(y, tp_ceiling - 0.3)
         m = ebur128(y)
+    # intersample overs (crackle, clicks): pull sample peaks down until the true peak is under the ceiling
+    for _ in range(4):
+        if not m["true_peak_db"] > tp_ceiling - 0.5:
+            break
+        y = soft_limit(y, peak_db(y) - (m["true_peak_db"] - tp_ceiling) - 0.8)
+        m = ebur128(y)
     return y.astype(np.float32), m
 
 

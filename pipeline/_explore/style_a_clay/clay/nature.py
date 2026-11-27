@@ -40,7 +40,7 @@ def cluster_layout(rng, clusters, r_scale=1.0):
             d = np.array([math.cos(a), math.sin(a) * 0.7, rng.uniform(-0.1, 0.6)])
             d = d / np.linalg.norm(d) * 0.6 + out * 0.5
             clumps.append((c + d * rb * 0.95, rb * rng.uniform(0.48, 0.64), 1))
-        for k in range(rng.randint(3, 6)):
+        for k in range(rng.randint(1, 3)):
             a = rng.uniform(0, 2 * math.pi)
             d = np.array([math.cos(a), math.sin(a) * 0.6, rng.uniform(-0.6, 0.3)])
             d = d / np.linalg.norm(d) * 0.75 + out * 0.45
@@ -51,11 +51,11 @@ def cluster_layout(rng, clusters, r_scale=1.0):
 
 def _billow(name, p, r, rng, res):
     """One leafy clump: a ball with a flatter underside and 2-3 lumps on top (a little cumulus)."""
-    el = [dict(t="ELLIPSOID", co=tuple(p), r=r, s=(r * 1.05, r * 0.95, r * 0.8))]
+    el = [dict(t="ELLIPSOID", co=tuple(p), r=r, s=(r * 1.15, r * 1.0, r * 0.66))]
     for k in range(rng.randint(2, 3)):
         a = rng.uniform(0, 2 * math.pi)
         q = p + np.array([math.cos(a) * r * 0.42, math.sin(a) * r * 0.32, r * rng.uniform(0.18, 0.38)])
-        el.append(dict(co=tuple(q), r=r * rng.uniform(0.5, 0.62)))
+        el.append(dict(t="ELLIPSOID", co=tuple(q), r=r * 0.6, s=(r * 0.62, r * 0.6, r * 0.48)))
     return C.blobs(name, el, res=res)
 
 
@@ -69,8 +69,8 @@ def leaf_shape(name, length=0.14, width=0.07, thick=0.018):
     return ob
 
 
-def canopy(name, clusters, seed=1, res=0.07, voxel=0.045, leaf_cell=0.16, leaf_amp=0.035,
-           dark="#203f3a", mid="#55874a", light="#bfd36c", ao_tint="#283c66", loose_leaves=26, r_scale=1.0,
+def canopy(name, clusters, seed=1, res=0.07, voxel=0.045, leaf_cell=0.17, leaf_amp=0.05,
+           dark="#22433f", mid="#5c9a52", light="#e2e585", ao_tint="#25406a", loose_leaves=26, r_scale=1.0,
            core=None):
     rng = C.rng(seed)
     clumps = cluster_layout(rng, clusters, r_scale)
@@ -87,8 +87,8 @@ def canopy(name, clusters, seed=1, res=0.07, voxel=0.045, leaf_cell=0.16, leaf_a
     allc = np.array([c[0] for c in clumps])
     zr = (allc[:, 2].min() - 1.0, allc[:, 2].max() + 0.8)
     # gradient dark->mid->light with height (sky-lit painting, valid at every hour)
-    C.gouache(ob, dark, mid, z_range=zr, grad_pow=0.8, noise=0.10, noise_scale=1.3, hue=0.05, ao=0.85,
-              ao_tint=ao_tint, ao_rays=10, ao_dist=1.0, seed=seed, top_light=0.0)
+    C.gouache(ob, dark, mid, z_range=zr, grad_pow=0.8, noise=0.10, noise_scale=1.3, hue=0.05, ao=0.65,
+              ao_tint=ao_tint, ao_rays=10, ao_dist=0.6, seed=seed, top_light=0.0)
     col = C.get_paint(ob)
     n = C.get_normals(ob)
     # each billow: lit cap, dark cool underside -> layered billows readable even in flat light
@@ -269,7 +269,7 @@ def fairy_chimney(name="fairy_chimney", loc=(0, 0, 0), height=7.5, seed=61, door
     n = C.get_normals(ob)
     # erosion strata: horizontal soft grooves
     groove = np.sin(co[:, 2] * 4.2 + C.fbm(co * 0.8, 2, seed=seed) * 2.0)
-    C.set_co(ob, co + n * (0.035 * np.clip(groove, -1, 0.2) + 0.08 * C.fbm(co * 0.9, 3, seed=seed))[:, None])
+    C.set_co(ob, co + n * (0.07 * np.clip(groove, -1, 0.2) + 0.08 * C.fbm(co * 0.9, 3, seed=seed))[:, None])
     co = C.get_co(ob)
     n = C.get_normals(ob)
     # carved door (arched recess facing the camera) and a tiny window
@@ -290,7 +290,7 @@ def fairy_chimney(name="fairy_chimney", loc=(0, 0, 0), height=7.5, seed=61, door
               ao=0.7, ao_rays=10, ao_dist=1.2, dirt=0.25, dirt_h=1.0, dirt_col="#8a6a6a", seed=seed, top_light=0.25)
     col = C.get_paint(ob)
     strata = np.clip(np.sin(co[:, 2] * 4.2 + C.fbm(co * 0.8, 2, seed=seed) * 2.0), 0, 1)
-    col *= (1 - 0.12 * strata)[:, None]
+    col *= (1 - 0.2 * strata)[:, None]
     capm = np.clip((co[:, 2] - (height * 0.84)) * 4, 0, 1)
     capcol = C.hexc("#5d4a55")
     col = col * (1 - capm[:, None]) + capcol[None] * capm[:, None] * (0.75 + 0.5 * np.clip(n[:, 2], 0, 1))[:, None]
@@ -301,7 +301,9 @@ def fairy_chimney(name="fairy_chimney", loc=(0, 0, 0), height=7.5, seed=61, door
     parts = [ob]
     if door:
         # painted blue door with frame inside the recess
-        d = C.rounded_box("door", (0.62, 0.08, 1.45), bevel=0.04, loc=(-0.05, -1.05, 0.78))
+        sel = door_soft > 0.6
+        dy = float(np.median(co2[sel, 1])) - 0.03 if sel.any() else -1.5
+        d = C.rounded_box("door", (0.62, 0.08, 1.45), bevel=0.04, loc=(-0.05, dy, 0.78))
         C.gouache(d, "#2d5f86", "#5c9bc3", noise=0.1, ao=0.4, ao_rays=6, ao_dist=0.2, seed=seed)
         C.set_mask(d, "woodv", 1.0)
         C.finish(d)
@@ -315,12 +317,18 @@ def fairy_chimney(name="fairy_chimney", loc=(0, 0, 0), height=7.5, seed=61, door
 
 def path_mask(x, y):
     """Soft mask of the path band (wavy edges)."""
-    edge = 0.95 + 0.18 * np.sin(x * 0.9 + 1.3) + 0.1 * np.sin(x * 2.3)
+    edge = 1.12 + 0.16 * np.sin(x * 0.9 + 1.3) + 0.08 * np.sin(x * 2.3)
     centre = 0.05 * np.sin(x * 0.4)
     return np.clip((edge - np.abs(y - centre)) / 0.18, 0, 1)
 
 
-def ground(name="ground", x0=-16, x1=16, y0=-7, y1=45, seed=71):
+def _front_drop(y):
+    """The diorama falls away gently in front of the path (foreground layer sits lower)."""
+    t = np.clip((-y - 1.6) / 5.0, 0, 1)
+    return -0.45 * t * t
+
+
+def ground(name="ground", x0=-16, x1=16, y0=-13, y1=45, seed=71):
     xs = np.arange(x0, x1 + 1e-6, 0.12)
     ys = np.concatenate([np.arange(y0, 6, 0.12), np.arange(6, 16, 0.35), np.arange(16, y1 + 1e-6, 1.2)])
     X, Y = np.meshgrid(xs, ys, indexing="ij")
@@ -330,6 +338,7 @@ def ground(name="ground", x0=-16, x1=16, y0=-7, y1=45, seed=71):
     z = z * (1 - 0.7 * pm) + 0.04 * (1 - pm)          # verges slightly raised
     back = np.clip((p[:, 1] - 3.0) / 10, 0, 1)
     z += back * (0.4 * C.fbm(p * 0.15, 3, seed=seed + 2) + 0.3)
+    z += _front_drop(p[:, 1])
     p[:, 2] = z
     nx, ny = len(xs), len(ys)
     faces = []
@@ -342,12 +351,12 @@ def ground(name="ground", x0=-16, x1=16, y0=-7, y1=45, seed=71):
     ob = C.new_mesh_object(name, me)
     C.shade_smooth(ob)
     # paint
-    grass_d, grass_l = C.hexc("#5f7a45"), C.hexc("#b5c46b")
+    grass_d, grass_l = C.hexc("#6a8748"), C.hexc("#cdd377")
     g = np.clip(0.5 + 0.8 * C.fbm(p * 0.5, 3, seed=seed + 4), 0, 1)
     col = grass_d[None] * (1 - g[:, None]) + grass_l[None] * g[:, None]
     dry = np.clip(C.fbm(p * 0.3, 2, seed=seed + 9) * 2, 0, 1)
     col = col * (1 - 0.35 * dry[:, None]) + C.hexc("#c8b071")[None] * 0.35 * dry[:, None]
-    earth_d, earth_l = C.hexc("#b07c5c"), C.hexc("#efc69a")
+    earth_d, earth_l = C.hexc("#c08a66"), C.hexc("#f6d3a6")
     e = np.clip(0.55 + 0.9 * C.fbm(p * np.array([0.8, 3.0, 1]), 3, seed=seed + 5), 0, 1)
     ruts = np.exp(-((np.abs(p[:, 1] - 0.05 * np.sin(p[:, 0] * 0.4)) - 0.42) / 0.09) ** 2)
     ecol = earth_d[None] * (1 - e[:, None]) + earth_l[None] * e[:, None]
@@ -355,6 +364,8 @@ def ground(name="ground", x0=-16, x1=16, y0=-7, y1=45, seed=71):
     edge = np.clip(pm * (1 - pm) * 4, 0, 1)
     col = col * (1 - pm[:, None]) + ecol * pm[:, None]
     col = col * (1 - 0.25 * edge[:, None]) + C.hexc("#8e7a4e")[None] * 0.25 * edge[:, None]
+    front = np.clip((-p[:, 1] - 1.8) / 4.0, 0, 1)
+    col = col * (1 - 0.35 * front[:, None]) + C.hexc("#2c3d34")[None] * 0.2 * front[:, None]
     # far ground lavender-peach (rock valley floor)
     far = np.clip((p[:, 1] - 8) / 20, 0, 1)
     col = col * (1 - far[:, None]) + C.hexc("#c99d84")[None] * far[:, None] * (0.9 + 0.2 * g[:, None])
@@ -371,6 +382,7 @@ def ground_height(x, y, seed=71):
     z = z * (1 - 0.7 * pm) + 0.04 * (1 - pm)
     back = np.clip((p[:, 1] - 3.0) / 10, 0, 1)
     z += back * (0.4 * C.fbm(p * 0.15, 3, seed=seed + 2) + 0.3)
+    z += _front_drop(p[:, 1])
     return float(z[0])
 
 
@@ -385,7 +397,7 @@ def grass_tuft(name, seed=0, blades=9, height=0.32, dark="#4c6b3c", light="#c4d0
         pts = [(bx, by, 0), (bx + math.cos(a) * lean * h * 0.25, by + math.sin(a) * lean * h * 0.25, h * 0.5),
                (bx + math.cos(a) * lean * h * 0.7, by + math.sin(a) * lean * h * 0.7, h * 0.85),
                (bx + math.cos(a) * lean * h * 1.1, by + math.sin(a) * lean * h * 1.1, h * 0.95)]
-        w = 0.022 * rng.uniform(0.8, 1.3)
+        w = 0.032 * rng.uniform(0.8, 1.3)
         b = C.tube("bl", pts, [w, w * 0.8, w * 0.5, w * 0.12], verts=4, cap=False)
         co = C.get_co(b)
         co[:, 1] = by + (co[:, 1] - by) * 0.5
@@ -436,7 +448,7 @@ def scatter_verges(seed=81, x0=-13, x1=13, coll=None, avoid=()):
     """Grass tufts, flowers and pebbles along the verges and on the path edges."""
     rng = C.rng(seed)
     tmpl = C.get_collection("_templates")
-    tufts = [grass_tuft("tuft%d" % i, seed=i, blades=rng.randint(7, 11)) for i in range(4)]
+    tufts = [grass_tuft("tuft%d" % i, seed=i, blades=rng.randint(6, 9)) for i in range(4)]
     tufts += [grass_tuft("tuftd%d" % i, seed=10 + i, dark="#3f5c3c", light="#93b25e", height=0.42) for i in range(2)]
     flowers = [grass_tuft("flw%d" % i, seed=20 + i, blades=6, flower=c, height=0.26)
                for i, c in enumerate(["#fbf1df", "#f2c14a", "#c9a3e6", "#fbf1df", "#ef8f6a"])]
@@ -454,17 +466,20 @@ def scatter_verges(seed=81, x0=-13, x1=13, coll=None, avoid=()):
                 return False
         return True
 
-    for i in range(900):
+    for i in range(1700):
         x = rng.uniform(x0, x1)
         side = rng.random()
-        if side < 0.42:
-            y = rng.uniform(-2.6, -0.85)
+        if side < 0.32:
+            y = rng.uniform(-3.2, -1.0)
         elif side < 0.9:
             y = rng.uniform(0.85, 4.5)
         else:
             y = rng.uniform(-0.9, 0.9)
         pm = path_mask(np.array([x]), np.array([y]))[0]
         if pm > 0.6 and rng.random() < 0.85:
+            continue
+        dens = C.fbm(np.array([[x * 0.8, y * 0.8, 3.0]]), 2, seed=77)[0]
+        if dens < 0.0 and rng.random() < 0.92:
             continue
         if not ok(x, y):
             continue
@@ -473,6 +488,8 @@ def scatter_verges(seed=81, x0=-13, x1=13, coll=None, avoid=()):
         if r < 0.72:
             t = rng.choice(tufts)
             s = rng.uniform(0.7, 1.4) * (0.75 if pm > 0.3 else 1.0)
+            if -1.6 < y < 0:
+                s *= 0.7
         elif r < 0.88:
             t = rng.choice(flowers)
             s = rng.uniform(0.8, 1.2)

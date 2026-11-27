@@ -45,7 +45,7 @@ def autocorr_pitch(x, t0, t1, fmin, fmax, band=True):
     seg = m[int(t0 * SR): int(t1 * SR)]
     if band:  # isolate the fundamental region so inharmonic partials cannot bias the lag
         f0 = np.sqrt(fmin * fmax)
-        sos = sps.butter(4, [f0 / 1.26, f0 * 1.26], "bandpass", fs=SR, output="sos")
+        sos = sps.butter(4, [f0 / 1.06, f0 * 1.06], "bandpass", fs=SR, output="sos")
         seg = sps.sosfiltfilt(sos, seg)
     seg = seg - seg.mean()
     n = len(seg)
@@ -135,7 +135,8 @@ def seam_score(x: np.ndarray):
     """Loop seam metrics on a file meant to repeat end->start.
     jump_ratio: |first-order step across the seam| / 99.9th pct of all steps (<1 is invisible).
     curv_ratio: same for the second difference (catches slope discontinuities).
-    spec_ratio: spectral flux across the seam / median flux elsewhere (~1 is invisible)."""
+    spec_ratio: max spectral flux at the seam / 95th pct of flux over the whole loop
+                (<=1: the seam is no more of an event than the loop's own content)."""
     m = x.mean(axis=1) if x.ndim == 2 else x
     d = np.abs(np.diff(m))
     seam = abs(m[0] - m[-1])
@@ -144,7 +145,9 @@ def seam_score(x: np.ndarray):
     # spectral flux with 2048 windows hop 512 on the looped signal
     xx = np.concatenate([m[-SR // 2:], m, m[: SR // 2]])
     f, t, Z = sps.stft(xx, SR, nperseg=2048, noverlap=1536)
-    A = np.log(np.abs(Z) + 1e-9)
+    # floor 60 dB below the loudest bin so codec-emptied / near-silent bins cannot dominate
+    mag = np.abs(Z)
+    A = np.log(np.maximum(mag, mag.max() * 1e-3))
     flux = np.sqrt(np.mean(np.diff(A, axis=1) ** 2, axis=0))
     seam_t = (SR // 2) / SR
     tt = t[1:]
@@ -152,7 +155,7 @@ def seam_score(x: np.ndarray):
     near = flux[max(seam_idx - 2, 0): seam_idx + 3].max()
     return dict(jump_ratio=float(seam / (np.percentile(d, 99.9) + 1e-12)),
                 curv_ratio=float(seam2 / (np.percentile(d2, 99.9) + 1e-12)),
-                spec_ratio=float(near / (np.median(flux) + 1e-12)))
+                spec_ratio=float(near / (np.percentile(flux, 95) + 1e-12)))
 
 
 # ----------------------------------------------------------------------------- pictures

@@ -2,6 +2,7 @@
 #include "st_math.h"
 
 #include <cmath>
+#include <cstddef>
 #include <cstdint>
 #include <string_view>
 

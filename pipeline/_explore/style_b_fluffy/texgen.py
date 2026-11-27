@@ -310,7 +310,7 @@ def paint_rock(size=512, seed=6, light='#e3c4a4', mid='#c9a585', shade='#9d7f7a'
         bands = 0.5 + 0.5 * np.sin(t * 38 + 3 * np.sin(t * 7))
         wob = value_noise(size, size, 8, rng) * 0.3
         b = np.clip(bands[:, None] + wob - 0.15, 0, 1)
-        img = img * (0.86 + 0.18 * b[..., None])
+        img = img * (0.76 + 0.34 * b[..., None])
     paint_strokes(img, rng, 3000, lambda x, y: img[int(y) % size, int(x) % size].copy() *
                   rng.uniform(0.92, 1.08), (14, 34), (4, 9), ang=0.0, ang_jit=0.25,
                   opacity=(0.4, 0.8))
@@ -531,9 +531,11 @@ def paint_ground(W=3072, H=1536, extent=((-15, 15), (-8, 7)), path_y=0.0, path_w
     wob = (np.sin(xs * 0.45) * 0.25 + np.sin(xs * 1.3 + 1) * 0.1 + (n1 - 0.5) * 0.5)
     dpath = np.abs(ys - path_y - wob)
     path = np.clip((path_w * 0.5 - dpath) / 0.25 + 0.5 * (n2 - 0.5) * 2, 0, 1)
-    G1, G2, G3 = hexc('#6f8f3e'), hexc('#8ea24a'), hexc('#a9ac58')
-    E1, E2 = hexc('#b89470'), hexc('#cfac82')
+    G1, G2, G3 = hexc('#5d7a30'), hexc('#7e943c'), hexc('#a2a64e')
+    E1, E2 = hexc('#c9a47c'), hexc('#dfc095')
+    big = value_noise(H, W, 4, rng, 2)[..., None]
     grass = G1 * (1 - n1[..., None]) + G2 * n1[..., None]
+    grass = grass * (0.78 + 0.4 * big) + hexc('#6a5a8a') * 0.06 * (1 - big)
     earth = E1 * (1 - n2[..., None]) + E2 * n2[..., None]
     img = (grass * (1 - path[..., None]) + earth * path[..., None]).astype(np.float32)
     # dry edge between path and grass

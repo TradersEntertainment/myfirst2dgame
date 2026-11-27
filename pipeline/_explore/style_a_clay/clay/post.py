@@ -140,6 +140,8 @@ def height_fog(rgb, dist, cam, fog):
         optical = optical + fog["mist_density"] * np.maximum(L - fog.get("mist_start", 12.0), 0) * np.exp(-f2 * hc2) * r2
     a = 1 - np.exp(-optical)
     a = np.minimum(a, fog.get("max_opacity", 0.97))
+    sky = dist >= 990.0
+    a = np.where(sky, np.minimum(a, fog.get("sky_opacity", 0.35)), a)
     col = np.asarray(fog["colour"], np.float32)[None, None] * np.ones_like(rgb)
     if fog.get("sun_power"):
         sd = np.asarray(fog["sun_dir"], np.float64)

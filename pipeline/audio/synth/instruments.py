@@ -28,6 +28,7 @@ def _ir(name: str):
                      predelay_ms=10),
         # airy shimmer hall for signature moments and pads
         "hall": dict(seed=15, rt60=2.4, er_ms=(10, 80), n_er=18, damp_hz=8000, tail_gain=0.55),
+        "hall_short": dict(seed=18, rt60=1.0, er_ms=(8, 60), n_er=16, damp_hz=8000, tail_gain=0.5),
         "clockroom": dict(seed=16, rt60=0.7, er_ms=(4, 30), n_er=14, damp_hz=5000, tail_gain=0.30),
     }
     return room_ir(**spaces[name])
@@ -89,6 +90,18 @@ def clean(x, hp=28.0, lp=17500.0):
     return filt(filt(x, "hp", hp, 0.6), "lp", lp, 0.6)
 
 
+def note_clean(x, f):
+    """Tuned note finishing: nothing musical lives below ~0.45 f0 (mallet/onset skirts)."""
+    hp = max(28.0, 0.45 * f)
+    return clean(filt(filt(x, "hp", hp, 0.7), "hp", hp, 0.7))  # 4th order
+
+
+def contact_for(f, periods, cap_ms):
+    """Mallet contact time as a fraction of the period (soft mallets on low notes,
+    proportionally shorter on small high bars, as players choose them)."""
+    return min(cap_ms, periods * 1000.0 / f)
+
+
 def scaled(modes, f):
     return [dict(m, f=m["r"] * f) for m in modes]
 
@@ -109,10 +122,10 @@ def bell_small(midi, seed=0):
         bal = 0.62 if k == 0 else r.uniform(0.35, 0.65)  # partial-depth beating, no dead nulls
         modes += split_pair(f * ratio, amp, T1 * tf, beat, bal)
     dur = T1 * 1.25 + 0.2
-    x = excite(modal_stereo(modes, dur, seed), 0.22, 1.2)
+    x = excite(modal_stereo(modes, dur, seed), contact_for(f, 0.12, 0.22), 1.2)
     x += click(len(x), seed + 7, 3000, 9000, 3.0, 0.02)
     x = reverb(x, _ir("small"), wet=0.22)
-    return clean(x)
+    return note_clean(x, f)
 
 
 # ============================================================================ chime_glass
@@ -125,12 +138,12 @@ def chime_glass(midi, seed=0):
     modes = []
     for k, (ratio, amp, tf) in enumerate(spec):
         modes += split_pair(f * ratio, amp, T1 * tf, 0.32 if k == 0 else r.uniform(0.7, 2.0),
-                            0.5 if k == 0 else r.uniform(0.4, 0.6))
+                            0.62 if k == 0 else r.uniform(0.4, 0.6))
     dur = T1 * 1.2 + 0.2
-    x = excite(modal_stereo(modes, dur, seed, 1.5), 1.1, 2.0)
-    x += click(len(x), seed + 3, 5000, 12000, 1.5, 0.004)  # tiny glassy 'ting' of contact
+    x = excite(modal_stereo(modes, dur, seed, 1.5), contact_for(f, 0.45, 1.1), 2.0)
+    x += click(len(x), seed + 3, 5000, 12000, 1.5, 0.002)  # tiny glassy 'ting' of contact
     x = reverb(x, _ir("hall"), wet=0.28)
-    return clean(x)
+    return note_clean(x, f)
 
 
 # ============================================================================ kalimba
@@ -139,17 +152,17 @@ def kalimba(midi, seed=0):
     nonlinearity, thumb-flesh pluck, and a hollow wooden box with a Helmholtz-ish resonance."""
     f = mtof(midi)
     T1 = 2.6 * (261.63 / f) ** 0.35
-    modes = split_pair(f, 1.0, T1, 0.25)
+    modes = split_pair(f, 1.0, T1, 0.25, 0.65)
     modes += [dict(f=2 * f, amp=0.07, t60=T1 * 0.35), dict(f=6.267 * f, amp=0.30, t60=0.42),
               dict(f=17.55 * f, amp=0.05, t60=0.12)]
     body = [dict(f=185, amp=0.10, t60=0.22), dict(f=410, amp=0.07, t60=0.14),
             dict(f=930, amp=0.05, t60=0.08), dict(f=1700, amp=0.03, t60=0.05)]
     dur = T1 * 1.25 + 0.2
-    x = excite(modal_stereo(modes, dur, seed, 1.5), 1.6, 1.8)
+    x = excite(modal_stereo(modes, dur, seed, 1.5), contact_for(f, 0.42, 1.6), 1.8)
     x += excite(modal_stereo(body, dur, seed + 1, 2.0), 3.0, 1.5)
     x += click(len(x), seed + 5, 400, 3500, 9.0, 0.012)  # thumb/nail on metal
     x = reverb(x, _ir("room"), wet=0.18)
-    return clean(x)
+    return clean(filt(x, "hp", 90.0, 0.7))  # keep the box resonance, lose the sub
 
 
 # ============================================================================ music box
@@ -158,7 +171,7 @@ def music_box(midi, seed=0):
     pin pluck with a tiny release click, small wooden case resonances."""
     f = mtof(midi)
     T1 = 2.2 * (523.25 / f) ** 0.45
-    modes = split_pair(f, 1.0, T1, 1.3)
+    modes = split_pair(f, 1.0, T1, 1.3, 0.64)  # two near-unison teeth, shallow chorus
     modes += [dict(f=2 * f, amp=0.10, t60=T1 * 0.4), dict(f=3 * f, amp=0.035, t60=T1 * 0.25),
               dict(f=6.267 * f, amp=0.20, t60=0.25)]
     body = [dict(f=360, amp=0.05, t60=0.10), dict(f=820, amp=0.06, t60=0.08),
@@ -168,23 +181,27 @@ def music_box(midi, seed=0):
     x += excite(modal_stereo(body, dur, seed + 1), 0.6)
     x += click(len(x), seed + 9, 5000, 14000, 1.2, 0.012)
     x = reverb(x, _ir("room"), wet=0.2)
-    return clean(x)
+    return clean(filt(x, "hp", 200.0, 0.7))
 
 
 # ============================================================================ great bronze bell
 BRONZE_SPEC = [  # ratio, amp, t60 (s), beat (Hz)
-    (1.000, 1.00, 15.0, 0.31), (2.080, 0.62, 11.0, 0.52), (2.710, 0.45, 8.5, 0.83),
-    (3.630, 0.36, 6.4, 1.15), (4.790, 0.27, 5.0, 0.70), (5.950, 0.19, 3.8, 1.60),
-    (7.420, 0.13, 2.8, 2.10), (9.100, 0.08, 2.0, 2.60), (11.20, 0.05, 1.4, 3.10),
-    (13.60, 0.03, 1.0, 3.60)]
+    (1.000, 1.00, 13.5, 0.31), (2.080, 0.62, 10.0, 0.52), (2.710, 0.45, 8.0, 0.83),
+    (3.630, 0.36, 6.2, 1.15), (4.790, 0.27, 4.8, 0.70), (5.950, 0.19, 3.6, 1.60),
+    (7.420, 0.13, 2.6, 2.10), (9.100, 0.08, 1.9, 2.60), (11.20, 0.05, 1.3, 3.10),
+    (13.60, 0.035, 0.95, 3.60),
+    # thin-shell 'gon' modes: bright for the first moment only
+    (17.10, 0.025, 0.70, 4.1), (21.40, 0.018, 0.50, 4.7), (26.30, 0.012, 0.36, 5.3)]
 
 
 def bronze_modes(f, strength):
     modes = []
     for k, (ratio, amp, t60, beat) in enumerate(BRONZE_SPEC):
         # harder strikes put relatively more energy into the upper modes
-        a = amp * (1.0 + 0.35 * (strength - 1) * min(k, 5) / 5)
-        rise = 0.35 if k == 0 else (0.12 if k == 1 else None)  # the hum blooms in
+        a = amp * (1.0 + 0.45 * (strength - 1) * min(k, 8) / 8)
+        # bloom: the hum and the 2nd partial fill in after the strike (energy flowing down
+        # from the shell modes), so the sound swells for a moment instead of only decaying
+        rise = {0: 0.45, 1: 0.7, 2: 0.25}.get(k)
         for m in split_pair(f * ratio, a, t60, beat, 0.6):
             if rise:
                 m["rise"] = rise
@@ -202,13 +219,15 @@ def log_thump(n, seed, level, contact_ms):
 
 
 def bell_bronze_strike(strength: int, seed=0):
-    """Great temple bell, C2 hum.  strength 1..3 (soft, medium, full)."""
+    """Great temple bell, C2 hum.  strength 1..3 (soft, medium, full).  A wooden log is soft
+    but heavy: contact 2-5 ms, so the first moment has some brightness that dies quickly and
+    leaves the beating hum blooming for ~15 s."""
     f = mtof(36)  # C2
-    contact = {1: 14.0, 2: 10.0, 3: 7.0}[strength]
-    amp = {1: 0.45, 2: 0.72, 3: 1.0}[strength]
-    dur = 15.0
-    x = excite(modal_stereo(bronze_modes(f, strength), dur, seed, 1.5), contact, 1.8) * amp
-    x += log_thump(len(x), seed + 4, 0.02 * amp * (0.6 + 0.4 * strength), contact)
+    contact = {1: 4.8, 2: 3.4, 3: 2.4}[strength]
+    amp = {1: 0.56, 2: 0.78, 3: 1.0}[strength]
+    dur = 16.0
+    x = excite(modal_stereo(bronze_modes(f, strength), dur, seed, 1.5), contact, 1.6) * amp
+    x += log_thump(len(x), seed + 4, 0.025 * amp * (0.6 + 0.4 * strength), contact)
     x = reverb(x, _ir("valley"), wet=0.30)
     return clean(x, hp=24)
 
@@ -219,9 +238,9 @@ def bell_bronze_log_touch(seed=0):
     f = mtof(36)
     dur = 5.0
     modes = [dict(m, amp=m["amp"] * (1.0 if m["f"] < 3 * f else 0.25),
-                  t60=m["t60"] * 0.35) for m in bronze_modes(f, 1)]
-    x = excite(modal_stereo(modes, dur, seed, 1.5), 28.0, 2.0) * 0.12
-    x += log_thump(len(x), seed + 4, 0.03, 20.0)
+                  t60=m["t60"] * 0.3) for m in bronze_modes(f, 1)]
+    x = excite(modal_stereo(modes, dur, seed, 1.5), 9.0, 2.0) * 0.5
+    x += log_thump(len(x), seed + 4, 0.25, 12.0)
     x = reverb(x, _ir("valley"), wet=0.25)
     return clean(x, hp=24)
 
@@ -241,7 +260,7 @@ def tower_bell(midi, seed=0, dur=None, gain=1.0):
     T = 7.0 * (196.0 / f) ** 0.6
     modes = []
     for ratio, amp, tf, beat in CHURCH_SPEC:
-        modes += split_pair(f * ratio, amp, T * tf, beat, 0.55)
+        modes += split_pair(f * ratio, amp, T * tf, beat, 0.6)
     dur = dur or T * 1.7
     x = excite(modal_stereo(modes, dur, seed, 2.0), 0.9, 1.4) * gain
     x += click(len(x), seed + 2, 1500, 7000, 4.0, 0.015 * gain)  # iron hammer on bronze
@@ -351,7 +370,7 @@ def incense_chime(midi, seed=0):
             (7.92, 0.08, 0.16, 3.3)]
     modes = []
     for ratio, amp, tf, beat in spec:
-        modes += split_pair(f * ratio, amp, T1 * tf, beat * r.uniform(0.85, 1.15), 0.5)
+        modes += split_pair(f * ratio, amp, T1 * tf, beat * r.uniform(0.85, 1.15), 0.58)
     dur = T1 * 1.2 + 0.4
     x = np.zeros((int(dur * SR) + SR // 2, 2))
     rel = click(int(0.1 * SR), seed + 1, 600, 4000, 6.0, 0.05)  # release latch
@@ -360,13 +379,13 @@ def incense_chime(midi, seed=0):
     place(x, ring, 0.09)
     place(x, ring, 0.09 + 0.085, 0.18)  # bounce
     x = reverb(x, _ir("room"), wet=0.25)
-    return clean(x)
+    return clean(filt(x, "hp", 250.0, 0.7))
 
 
 # ============================================================================ glass harmonica voice
 def glass_voice(f, n, env, seed, vib_cents=3.0):
     """Rubbed-glass tone: near-sine with a whisper of overtones, slow pitch wander and a
-    faint rub noise band.  env: amplitude array length n."""
+    faint rub noise band (4th-order, so it stays around the note).  env: amplitude, length n."""
     r = rng(seed)
     t = np.arange(n) / SR
     wander = np.zeros(n)
@@ -374,8 +393,8 @@ def glass_voice(f, n, env, seed, vib_cents=3.0):
         wander += np.sin(TAU * r.uniform(0.15, 0.7) * t + r.uniform(0, TAU)) / (k + 1)
     ratio = 2 ** (vib_cents * wander / 1.8 / 1200)
     ph = TAU * np.cumsum(f * ratio) / SR
-    y = np.sin(ph) + 0.06 * np.sin(2 * ph) + 0.025 * np.sin(3 * ph) + 0.015 * np.sin(2.71 * ph)
-    rub = filt(r.standard_normal(n), "bp", f, 6.0) * 0.06
+    y = np.sin(ph) + 0.06 * np.sin(2 * ph) + 0.025 * np.sin(3 * ph) + 0.012 * np.sin(2.71 * ph)
+    rub = filt(filt(r.standard_normal(n), "bp", f, 8.0), "bp", f, 8.0) * 0.12
     am = 1 + 0.04 * np.sin(TAU * r.uniform(2.5, 4.5) * t)
     return (y * am + rub) * env
 
@@ -392,55 +411,77 @@ def bell_sparkle(midi, seed, dur=2.5):
 
 # ============================================================================ lens caught
 def lens_caught(short=False, seed=0):
-    """The light is caught: rubbed glasses swell (E5, G5, C6 entering), then open into a wide
-    C major chord with bell sparkles, then a long tender decay."""
-    total = 2.5 if short else 9.0
-    open_t = 0.85 if short else 4.4
+    """The light is caught.  Iteration 3:
+    1. rubbed glasses swell from almost nothing (E5, then G5, then C6), convex crescendo;
+    2. a quick rising glass glissando-arpeggio leads into the opening;
+    3. the opening: a wide C-major chord of glass voices + a soft bell-chord strike, with a
+       shower of pentatonic bell sparkles thinning out;
+    4. the chord decays exponentially (not a flat organ hold) into a hall tail that ends
+       inside the file."""
+    # musical length; the hall tail completes the file to ~2.5 s / ~9 s
+    total = 1.75 if short else 7.3
+    open_t = 0.7 if short else 3.9
     n = int(total * SR)
     x = np.zeros((n, 2))
     r = rng(seed + 77)
-    # swell voices: (midi, enter time, pan)
-    swell = [(76, 0.0, -0.25), (79, 0.25 if short else 1.2, 0.3), (84, 0.5 if short else 2.3, 0.0)]
-    end_rel = total - (0.25 if short else 0.6)
+    tt_all = np.arange(n) / SR
+
+    def decay_env(a, atk, g, tau, end):
+        e = np.zeros(n)
+        i = int(a * SR)
+        tt = tt_all[i:] - a
+        e[i:] = g * ((1 - np.exp(-tt / atk)) if atk > 0 else 1.0) * np.exp(-tt / tau)
+        # cosine release to exactly zero by `end`
+        j = int(end * SR)
+        if j < n:
+            e[j:] = 0.0
+        k = int((end - 0.8 * (0.4 if short else 1.0)) * SR)
+        if 0 < k < j:
+            e[k:j] *= 0.5 + 0.5 * np.cos(np.linspace(0, np.pi, j - k))
+        return e
+
+    # 1. swell
+    swell = [(76, 0.0, -0.25), (79, 0.2 if short else 1.1, 0.3), (84, 0.4 if short else 2.2, 0.0)]
     for i, (m, t0, p) in enumerate(swell):
-        env = smooth_curve([(t0, 0.0), (open_t, 0.55 + 0.1 * i), (open_t + 0.25, 0.42),
-                            (end_rel, 0.0)], n)
-        # slight exponential (convex) shape on the swell so it blooms rather than ramps
-        env = env ** 1.4
-        v = glass_voice(mtof(m), n, env, seed + i)
-        x += pan(v, p)
-    # the opening chord: wide voicing, glass voices with soft attack
-    chord = [(48, -0.1, 0.35), (55, 0.15, 0.32), (60, -0.3, 0.42), (64, 0.35, 0.42),
-             (67, -0.4, 0.36), (72, 0.4, 0.30), (76, 0.0, 0.22), (79, 0.2, 0.15)]
+        rise = smooth_curve([(t0, 0.0), (open_t, 1.0)], n) ** 2.2  # convex: blooms late
+        g = 0.42 + 0.06 * i
+        e = rise * g * (tt_all <= open_t) + (tt_all > open_t) * decay_env(
+            open_t, 0.0, g, 0.5 if short else 1.4, total - 0.3)  # continuous at the opening
+        x += pan(glass_voice(mtof(m), n, e, seed + i), p)
+    # 2. rising glissando-arpeggio into the opening (C6 E6 G6 C7, last 0.4 s before it)
+    lead = [84, 88, 91, 96]
+    for k, m in enumerate(lead):
+        a = open_t - (0.32 if not short else 0.2) + k * (0.08 if not short else 0.05)
+        e = decay_env(a, 0.015, 0.10, 0.25, total - 0.2)
+        x += pan(glass_voice(mtof(m), n, e, seed + 60 + k, 1.0), -0.45 + 0.3 * k)
+    # 3. the opening chord: glass voices, wide C major, decaying
+    chord = [(48, -0.1, 0.30), (55, 0.15, 0.28), (60, -0.3, 0.40), (64, 0.35, 0.40),
+             (67, -0.4, 0.34), (72, 0.4, 0.28), (76, 0.0, 0.20), (79, 0.2, 0.13)]
     for i, (m, p, g) in enumerate(chord):
-        a = open_t + 0.02 * i
-        env = smooth_curve([(a - 0.02, 0.0), (a + (0.12 if short else 0.35), g),
-                            (a + (0.4 if short else 1.6), g * 0.75), (end_rel, 0.0)], n)
-        x += pan(glass_voice(mtof(m), n, env, seed + 20 + i, 2.0), p)
-    # bell sparkles (pentatonic C), denser at the opening, thinning out
+        e = decay_env(open_t + 0.015 * i, 0.06 if short else 0.12, g,
+                      (0.9 if short else 2.6) * (1.2 - 0.04 * i), total - 0.25)
+        x += pan(glass_voice(mtof(m), n, e, seed + 20 + i, 2.0), p)
+    for i, m in enumerate([72, 76, 79, 84]):  # soft bell chord on the downbeat
+        place(x, bell_sparkle(m, seed + 200 + i, dur=min(3.0, total - open_t)), open_t + 0.012 * i, 0.06)
+    # sparkles (C pentatonic), dense at the opening then thinning out
     k = 0
-    tt = open_t
-    stop = total - (0.9 if short else 2.6)
+    tt = open_t + 0.04
+    stop = total - (0.9 if short else 2.8)
     notes = [84, 86, 88, 91, 93, 96, 98, 100]
     while tt < stop:
         m = notes[int(r.integers(len(notes)))]
-        g = 0.22 * np.exp(-(tt - open_t) / (0.6 if short else 1.8)) * r.uniform(0.6, 1.0)
-        sp = bell_sparkle(m, seed + 300 + k, dur=min(2.2, total - tt))
+        g = 0.2 * np.exp(-(tt - open_t) / (0.5 if short else 1.6)) * r.uniform(0.6, 1.0)
+        sp = bell_sparkle(m, seed + 300 + k, dur=min(2.0, total - tt))
         sp = sp * np.array([1 + 0.5 * r.uniform(-1, 1), 1 + 0.5 * r.uniform(-1, 1)])
         place(x, sp, tt, g)
-        tt += r.uniform(0.05, 0.16) * (1 + (tt - open_t) * (1.5 if short else 0.45))
+        tt += r.uniform(0.05, 0.14) * (1 + (tt - open_t) * (1.5 if short else 0.5))
         k += 1
-    # a soft low bloom underneath the opening
-    env = smooth_curve([(open_t - 0.1, 0.0), (open_t + 0.6, 0.18), (end_rel, 0.0)], n)
-    x += pan(glass_voice(mtof(36), n, env, seed + 50, 1.0), 0.0)
-    x = reverb(x, _ir("hall"), wet=0.35)
-    x = x[:n]
-    x = fade(x, 0.0, 0.25 if short else 0.8)
-    return clean(x)
+    x = reverb(x, _ir("hall_short" if short else "hall"), wet=0.3 if short else 0.35)
+    return clean(x, hp=50)
 
 
 # ============================================================================ astrolabe
-def ratchet_tick(variant, seed=0, gain=1.0):
+def ratchet_tick(variant, seed=0, gain=1.0, soft=1.0):
     """Brass pawl over a fine gear: crisp click, a small brass body knock and a whisper of a
     tuned ping (C-pentatonic, one per round-robin variant)."""
     r = rng(7000 + variant)
@@ -449,9 +490,10 @@ def ratchet_tick(variant, seed=0, gain=1.0):
     pawl = [dict(f=2350 * j(), amp=0.5, t60=0.06), dict(f=3720 * j(), amp=0.45, t60=0.05),
             dict(f=5610 * j(), amp=0.3, t60=0.035), dict(f=7900 * j(), amp=0.15, t60=0.025)]
     body = [dict(f=880 * j(), amp=0.3, t60=0.07), dict(f=1460 * j(), amp=0.22, t60=0.06)]
-    x = excite(modal_stereo(pawl, n / SR, seed + variant), 0.15, 1.2)
-    x += excite(modal_stereo(body, n / SR, seed + variant + 1), 0.5)
-    x += click(n, seed + variant + 2, 2500, 11000, 0.7, 0.06)
+    # soft > 1: a felted pawl (longer contact, quieter click) for the continuous turning bed
+    x = excite(modal_stereo(pawl, n / SR, seed + variant), 0.15 * soft, 1.2)
+    x += excite(modal_stereo(body, n / SR, seed + variant + 1), 0.5 * soft)
+    x += click(n, seed + variant + 2, 2500, 11000 / soft, 0.7, 0.06 / soft ** 2)
     ping_m = [84, 86, 88, 91, 93][variant % 5]
     pf = mtof(ping_m)
     ping = split_pair(pf, 0.07, 0.45, 1.1) + [dict(f=2.756 * pf, amp=0.015, t60=0.15)]
@@ -464,34 +506,39 @@ def astrolabe_tick(variant, seed=0):
 
 
 def astrolabe_raise(seed=0, lower=False):
-    """Soft brass unfolding: rings sliding (moving friction band), three small detent clicks,
-    and a rising (or falling, for lower) glassy shimmer arpeggio."""
+    """Soft brass unfolding (iteration 2): airy brass slide (high-passed, quiet), three soft
+    detents as the rings lock, and the star of it - a rising (falling for lower) glass
+    shimmer: a glissando voice plus a C-major arpeggio of pings."""
     total = 0.8 if not lower else 0.7
-    n = int((total + 0.05) * SR)
+    n = int((total + 0.9) * SR)
     x = np.zeros((n, 2))
-    r = rng(seed + (50 if lower else 0))
-    # sliding brass friction: band noise whose centre glides
-    nz = colored_noise(n, seed + 1, -3.0)
-    fc = np.linspace(1400, 3200, n) if not lower else np.linspace(3000, 1300, n)
-    fr = tv_bandpass_fast(nz, fc, 1.6)
-    env = smooth_curve([(0, 0), (0.12, 1.0), (total * 0.75, 0.6), (total, 0.0)], n)
-    x += widen(fr * env * 0.05, 0.4)
-    # detent clicks as the rings lock
-    for k, t in enumerate([0.08, 0.30, 0.55] if not lower else [0.10, 0.32, 0.52]):
-        place(x, ratchet_tick(k + (2 if lower else 0), seed + 5 * k, 0.55)[: int(0.3 * SR)], t)
-    # shimmer: quick soft glass pings, rising (C E G C E) or falling
-    seq = [72, 76, 79, 84, 88] if not lower else [84, 79, 76, 72]
+    nz = colored_noise(n, seed + 1, -1.0)
+    fc = smooth_curve([(0, 1800), (total, 4200)] if not lower else [(0, 3800), (total, 1600)], n)
+    fr = filt(tv_bandpass_fast(nz, fc, 2.2, order=4), "hp", 900, 0.7)
+    env = smooth_curve([(0, 0), (0.1, 1.0), (total * 0.7, 0.5), (total, 0.0)], n)
+    x += widen(fr * env * 0.03, 0.4)
+    for k, t in enumerate([0.06, 0.28, 0.52] if not lower else [0.08, 0.3, 0.55]):
+        tk = filt(ratchet_tick(k + (2 if lower else 0), seed + 5 * k, 0.22, soft=1.6), "hp", 700, 0.7)
+        place(x, tk[: int(0.3 * SR)], t)
+    # glissando shimmer voice: G5 -> C7 (raise) or C7 -> G5 (lower), exponential glide
+    t = np.arange(n) / SR
+    f_a, f_b = (mtof(79), mtof(96)) if not lower else (mtof(96), mtof(79))
+    u = np.clip(t / total, 0, 1)
+    fglide = f_a * (f_b / f_a) ** (u ** 0.8)
+    ph = TAU * np.cumsum(fglide) / SR
+    genv = smooth_curve([(0, 0), (0.15, 0.05), (total * 0.85, 0.07), (total + 0.5, 0.0)], n)
+    x += widen(np.sin(ph) * genv + 0.15 * np.sin(2 * ph) * genv, 0.25)
+    seq = [72, 76, 79, 84, 88, 91] if not lower else [91, 84, 79, 76, 72]
     for k, m in enumerate(seq):
-        t = 0.12 + k * (0.11 if not lower else 0.12)
-        env = np.zeros(n)
-        a = int(t * SR)
-        L = n - a
-        tt = np.arange(L) / SR
-        env[a:] = (1 - np.exp(-tt / 0.03)) * np.exp(-tt / 0.32)
-        x += pan(glass_voice(mtof(m), n, env * 0.16, seed + 40 + k, 1.5), (-0.4 + 0.2 * k) * (1 if not lower else -1))
-    x = reverb(x, _ir("hall"), wet=0.25)
-    x = x[: int(total * SR + 0.45 * SR)]
-    return clean(fade(x, 0.0, 0.3))
+        tp = 0.1 + k * (0.11 if not lower else 0.12)
+        e = np.zeros(n)
+        a = int(tp * SR)
+        tt = np.arange(n - a) / SR
+        e[a:] = (1 - np.exp(-tt / 0.02)) * np.exp(-tt / 0.35)
+        x += pan(glass_voice(mtof(m), n, e * 0.18, seed + 40 + k, 1.5),
+                 (-0.5 + 0.2 * k) * (1 if not lower else -1))
+    x = reverb(x, _ir("hall_short"), wet=0.3)
+    return clean(x, hp=150)
 
 
 def astrolabe_turn_loop(seed=0, seconds=4):
@@ -505,19 +552,21 @@ def astrolabe_turn_loop(seed=0, seconds=4):
     rate = 4
     for k in range(seconds * rate):
         t = k / rate + r.uniform(-0.004, 0.004)
-        place_circ(x, ratchet_tick(k % 5, seed + k, undb(r.uniform(-1.2, 0.6)) * 0.8), t)
+        tk = ratchet_tick(k % 5, seed + k, undb(r.uniform(-1.2, 0.6)) * 0.5, soft=2.2)
+        tk = filt(filt(tk, "hp", 600, 0.7), "lp", 7000, 0.7)
+        place_circ(x, tk, t)
     t = np.arange(n) / SR
     # friction bed (periodic band noise), gently pumped at the tick rate
-    nz = band_noise_periodic(n, seed + 5, 2600, 2600)
+    nz = band_noise_periodic(n, seed + 5, 3200, 2200)
     pump = 0.6 + 0.4 * np.sin(TAU * rate * t - 0.5) ** 2
-    x += widen(nz * pump * 0.012, 0.3)
+    x += widen(nz * pump * 0.0035, 0.3)
     # shimmer: G6, C7, E7 pairs, frequencies quantised to 0.25 Hz, slow periodic AM
     q = lambda f: round(f * seconds) / seconds  # noqa: E731
     for i, m in enumerate([91, 96, 100, 103]):
         f = q(mtof(m))
         am = 0.5 - 0.5 * np.cos(TAU * t / seconds * (1 + i % 2) + i)
         tone = np.sin(TAU * f * t) + np.sin(TAU * (f + 0.5 * (i + 1)) * t + i)
-        x += pan(tone * am * 0.006 / (1 + i * 0.4), -0.5 + i / 3)
+        x += pan(tone * am * 0.011 / (1 + i * 0.4), -0.5 + i / 3)
     x = reverb(x, _ir("hall"), wet=0.22, circular=True)
     return circ_clean(x, hp=180, lp=10000)
 
@@ -556,8 +605,8 @@ def astrolabe_window_found(seed=0):
         x += pan(glass_voice(mtof(m), n, env, seed + i, 2.0), p)
     for i, m in enumerate([84, 91]):
         place(x, bell_sparkle(m, seed + 60 + i, 3.0), 0.02 + 0.09 * i, 0.12)
-    x = reverb(x, _ir("hall"), wet=0.3)[:n]
-    return clean(fade(x, 0, 0.3))
+    x = reverb(x, _ir("hall"), wet=0.3)
+    return clean(x)
 
 
 # ============================================================================ UI
@@ -572,7 +621,7 @@ def ui_menu_move(seed=0):
 
 def _pluck_note(midi, seed, decay=0.8):
     f = mtof(midi)
-    modes = split_pair(f, 1.0, decay, 0.4) + [dict(f=6.267 * f, amp=0.18, t60=0.2),
+    modes = split_pair(f, 1.0, decay, 0.4, 0.65) + [dict(f=6.267 * f, amp=0.18, t60=0.2),
                                                 dict(f=2 * f, amp=0.06, t60=decay * 0.4)]
     return excite(modal_stereo(modes, decay * 1.3, seed), 1.2, 1.6)
 
@@ -616,21 +665,21 @@ def ui_page_turn(seed=0):
 
 
 def ui_title_whisper(seed=0):
-    """Airy breath for the title card: noise through two slowly moving soft formants
-    (an 'hhaah' with no voice), and a far glass chord fading in."""
+    """Airy breath for the title card: high-passed noise through two slowly moving soft
+    formants (an 'hhaah' with no voice), and a far glass chord fading in."""
     total = 3.2
     n = int(total * SR)
-    nz = colored_noise(n, seed, -2.0)
-    f1 = smooth_curve([(0, 650), (1.6, 520), (3.2, 480)], n)
-    f2 = smooth_curve([(0, 1150), (1.6, 1700), (3.2, 1900)], n)
-    y = tv_bandpass_fast(nz, f1, 2.2) + 0.7 * tv_bandpass_fast(nz, f2, 2.5)
-    y += 0.25 * filt(nz, "hp", 4500, 0.7)
-    env = smooth_curve([(0, 0), (0.9, 1.0), (1.6, 0.8), (total - 0.05, 0)], n)
-    x = widen(y * env * 0.12, 0.6)
+    nz = filt(filt(colored_noise(n, seed, -1.0), "hp", 450, 0.7), "hp", 450, 0.7)
+    f1 = smooth_curve([(0, 900), (1.6, 1200), (3.2, 1050)], n)
+    f2 = smooth_curve([(0, 2300), (1.6, 2900), (3.2, 2600)], n)
+    y = tv_bandpass_fast(nz, f1, 2.5, order=4) + 0.8 * tv_bandpass_fast(nz, f2, 2.8, order=4)
+    y += 0.15 * filt(nz, "hp", 5000, 0.7)
+    env = smooth_curve([(0, 0), (0.9, 1.0), (1.6, 0.75), (total - 0.05, 0)], n)
+    x = widen(y * env * 0.4, 0.6)
     for i, m in enumerate([72, 79, 88]):
         e = smooth_curve([(0.4 + 0.2 * i, 0), (1.5, 0.05), (total - 0.1, 0)], n)
         x += pan(glass_voice(mtof(m), n, e, seed + i), -0.4 + 0.4 * i)
-    return clean(reverb(x, _ir("hall"), wet=0.3)[:n], hp=60)
+    return clean(reverb(x, _ir("hall"), wet=0.3), hp=200)
 
 
 def ui_not_yet(seed=0):
@@ -727,8 +776,9 @@ def wind_gust(variant, seed=0):
     peak_t = total * r.uniform(0.38, 0.5)
     f1 = smooth_curve([(0, 320), (peak_t, 620 * r.uniform(0.9, 1.15)), (total, 360)], n)
     f2 = smooth_curve([(0, 900), (peak_t * 1.1, 1500 * r.uniform(0.9, 1.1)), (total, 1000)], n)
-    y = 0.8 * tv_bandpass_fast(base, f1, 1.3) + 0.45 * tv_bandpass_fast(base, f2, 1.8)
-    y += 0.35 * filt(base, "lp", 250, 0.7)  # body
+    y = 0.8 * tv_bandpass_fast(base, f1, 1.6, order=4) + 0.5 * tv_bandpass_fast(base, f2, 2.0, order=4)
+    y += 0.12 * filt(filt(base, "lp", 300, 0.7), "hp", 110, 0.7)  # a little body, no rumble
+    y = filt(y, "lp", 5500, 0.7)
     tt = np.arange(n) / SR
     flutter = 1 + 0.12 * np.sin(TAU * 0.9 * tt + variant) + 0.06 * np.sin(TAU * 2.3 * tt)
     env = smooth_curve([(0, 0), (peak_t, 1.0), (total * 0.8, 0.35), (total, 0)], n) ** 1.3
@@ -738,4 +788,4 @@ def wind_gust(variant, seed=0):
     yd = widen(y, 0.6, variant)
     x = np.stack([yd[:, 0] * np.cos(a) * 1.41, yd[:, 1] * np.sin(a) * 1.41], axis=1)
     x = reverb(x, _ir("valley"), wet=0.15)[: n + SR // 2]
-    return clean(fade(x, 0.02, 0.4), hp=40)
+    return clean(fade(x, 0.02, 0.4), hp=100)

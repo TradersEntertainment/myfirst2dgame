@@ -43,8 +43,8 @@ LEAF_PAL_TREE = [('#1c3a3d', '#2e5446'), ('#2c5a3c', '#467a36'), ('#4f8634', '#7
                  ('#6f9c34', '#a4b843')]
 LEAF_PAL_BUSH = [('#223f3a', '#365c45'), ('#33603c', '#56803a'), ('#628f38', '#8fae44'),
                  ('#9db84c', '#dcd27a')]
-LEAF_PAL_OLIVE = [('#2a3f3c', '#41594c'), ('#3f5e4a', '#62805a'), ('#6f8c62', '#98ae7c'),
-                  ('#a8b98a', '#d9dcb0')]
+LEAF_PAL_OLIVE = [('#223a3a', '#35524a'), ('#36584a', '#527456'), ('#5c7f52', '#7e9c62'),
+                  ('#8aa468', '#b0bc7c')]
 
 
 def leaf_material(name, pal=LEAF_PAL_TREE, seed=11, shape='round'):
@@ -237,7 +237,7 @@ def build_cottage(name='cottage', seed=1, W=4.5, D=3.4, H=2.75, with_dressing=Tr
     door = sbk.box(name + '_door', (1.0, 0.1, 1.95), loc=(door_x, -D / 2 + 0.2, 0.975), bevel=0.03, mat=mat)
     sbk.uv_box(door, QC)
     parts.append(door)
-    dtop = sbk.cyl(name + '_doortop', 0.5, 0.5, 0.1, loc=(door_x, -D / 2 + 0.2, 1.95), rot=(math.pi / 2, 0, 0), segs=16, mat=mat)
+    dtop = sbk.half_disc(name + '_doortop', 0.5, 0.1, (door_x, -D / 2 + 0.2, 1.949), mat=mat, segs=16)
     sbk.uv_box(dtop, QC); parts.append(dtop)
     for zz in (0.45, 1.5):  # iron straps
         st = sbk.box(name + f'_strap{zz}', (0.82, 0.03, 0.07), loc=(door_x - 0.05, -D / 2 + 0.14, zz), bevel=0.012, mat=mat)
@@ -532,14 +532,20 @@ def rock_mat():
 
 def build_boulder(name='boulder', seed=4, size=(0.95, 0.75, 0.6)):
     m, _ = rock_mat()
-    ob = sbk.blob_rock(name, 1.0, scale=size, seed=seed, subdiv=3, rough=0.38, mat=m)
-    sbk.wonk(ob, 0.06, 2.2, seed)
-    sbk.move(ob, loc=(0, 0, size[2] * 0.5))
-    sbk.uv_cyl(ob, QA)
+    ob = sbk.blob_rock(name, 1.0, scale=size, seed=seed, subdiv=3, rough=0.42, mat=m)
+    sbk.wonk(ob, 0.07, 2.2, seed)
+    sbk.wonk(ob, 0.025, 6.0, seed + 1)
+    sbk.move(ob, loc=(0, 0, size[2] * 0.45))
+    sbk.uv_cyl(ob, QC)
+    ob2 = sbk.blob_rock(name + '_b', 0.45, scale=(1.2, 1.0, 0.75), seed=seed + 3, subdiv=3, rough=0.4, mat=m)
+    sbk.move(ob2, loc=(size[0] * 0.95, -size[1] * 0.35, 0.18))
+    sbk.uv_cyl(ob2, QC)
+    ob = sbk.join([ob, ob2], name)
     moss = leaf_material('moss_foliage', [('#2c4a30', '#3c5e34'), ('#46703a', '#5f8a3e'), ('#6f9440', '#8fae4a'),
                                           ('#8fae4a', '#b8c060')], seed=77)
     lob = [((size[0] * 0.15, -size[1] * 0.1, size[2] * 1.0), size[0] * 0.45), ((-size[0] * 0.35, 0.0, size[2] * 0.85), size[0] * 0.3)]
-    mc = sbk.foliage_cards(name + '_moss', lob, 110, 0.24, moss, seed=seed, normal_blend=0.8, face_camera=0.3, shell=(0.3, 0.6), up_bias=2.0)
+    lob.append(((size[0] * 0.95, -size[1] * 0.35, 0.45), 0.3))
+    mc = sbk.foliage_cards(name + '_moss', lob, 150, 0.24, moss, seed=seed, normal_blend=0.8, face_camera=0.3, shell=(0.35, 0.7), up_bias=2.0)
     return sbk.join([ob, mc], name)
 
 
@@ -560,7 +566,7 @@ def build_fairy_chimney(name='fairy_chimney', seed=5, h=6.2, r=1.25):
     parts = [col]
     door = sbk.box(name + '_door', (0.62, 0.08, 1.25), loc=(0.0, -r * 0.62, 0.66), bevel=0.02, mat=m)
     sbk.uv_fill(door, sbk.cell(1, 4, QD)); parts.append(door)
-    dt = sbk.cyl(name + '_doortop', 0.31, 0.31, 0.08, loc=(0.0, -r * 0.62, 1.28), rot=(math.pi / 2, 0, 0), segs=12, mat=m)
+    dt = sbk.half_disc(name + '_doortop', 0.31, 0.08, (0.0, -r * 0.62, 1.279), mat=m, segs=12)
     sbk.uv_fill(dt, sbk.cell(1, 4, QD)); parts.append(dt)
     wg = sbk.box(name + '_win', (0.3, 0.05, 0.36), loc=(0.15, -r * 0.42, h * 0.48), bevel=0.01, mat=win)
     sbk.uv_fill(wg, sbk.cell(2, 4, QD)); parts.append(wg)

@@ -249,7 +249,8 @@
     "lufs": -24.0,
     "format": "ogg",
     "channels": 2,
-    "xfade_s": 2.5
+    "xfade_s": 2.5,
+    "highpass_hz": 55.0
    },
    "gain_db": 0.0,
    "hours": "always",
@@ -289,7 +290,8 @@
     "lufs": -24.0,
     "format": "ogg",
     "channels": 2,
-    "xfade_s": 2.5
+    "xfade_s": 2.5,
+    "highpass_hz": 55.0
    },
    "gain_db": 0.0,
    "hours": "interior",
@@ -309,7 +311,8 @@
     "lufs": -24.0,
     "format": "ogg",
     "channels": 2,
-    "xfade_s": 2.5
+    "xfade_s": 2.5,
+    "highpass_hz": 55.0
    },
    "gain_db": 0.0,
    "hours": "04:45-07:15",
@@ -369,7 +372,8 @@
     "lufs": -24.0,
     "format": "ogg",
     "channels": 2,
-    "xfade_s": 2.5
+    "xfade_s": 2.5,
+    "highpass_hz": 55.0
    },
    "gain_db": -2.0,
    "hours": "05:40-07:15",
@@ -449,7 +453,8 @@
     "lufs": -24.0,
     "format": "ogg",
     "channels": 2,
-    "xfade_s": 2.5
+    "xfade_s": 2.5,
+    "highpass_hz": 55.0
    },
    "gain_db": 0.0,
    "hours": "interior",
@@ -529,7 +534,8 @@
     "lufs": -24.0,
     "format": "ogg",
     "channels": 2,
-    "xfade_s": 2.5
+    "xfade_s": 2.5,
+    "highpass_hz": 55.0
    },
    "gain_db": 0.0,
    "hours": "always",
@@ -939,8 +945,9 @@
     "peak_db": -3.0,
     "format": "wav",
     "channels": 1,
-    "max_s": 0.6,
-    "slice": true
+    "max_s": 0.5,
+    "slice": true,
+    "fade_frac": 0.5
    },
    "gain_db": -12.0,
    "pitch_variance": 0.05,
@@ -960,8 +967,9 @@
     "peak_db": -3.0,
     "format": "wav",
     "channels": 1,
-    "max_s": 0.6,
-    "slice": true
+    "max_s": 0.5,
+    "slice": true,
+    "fade_frac": 0.5
    },
    "gain_db": -12.0,
    "pitch_variance": 0.05,
@@ -975,14 +983,15 @@
    "duration_s": 6,
    "loop": false,
    "variants": 4,
-   "prompt": "A child walking slowly in small leather boots on soft short grass. Slow, evenly spaced single footsteps with clear gaps between them, close, clean dry recording, no music, no voices, no background noise.",
+   "prompt": "Single footsteps of a child in small leather boots walking slowly across short lawn grass: each step is one clear soft swish-thud followed by complete silence, about one step per second, no rustling between steps, close, clean dry recording, no music, no voices, no background noise.",
    "prompt_influence": 0.6,
    "master": {
     "peak_db": -3.0,
     "format": "wav",
     "channels": 1,
-    "max_s": 0.6,
-    "slice": true
+    "max_s": 0.5,
+    "slice": true,
+    "fade_frac": 0.5
    },
    "gain_db": -12.0,
    "pitch_variance": 0.05,
@@ -996,14 +1005,16 @@
    "duration_s": 6,
    "loop": false,
    "variants": 4,
-   "prompt": "A child walking slowly in small leather boots on dry sand. Slow, evenly spaced single footsteps with clear gaps between them, close, clean dry recording, no music, no voices, no background noise.",
+   "prompt": "Single footsteps of a child in small leather boots walking slowly on dry sand: each step is one short soft crunchy squish followed by complete silence, about one step per second, no shuffling between steps, close, clean dry recording, no music, no voices, no background noise.",
    "prompt_influence": 0.6,
    "master": {
     "peak_db": -3.0,
     "format": "wav",
     "channels": 1,
-    "max_s": 0.6,
-    "slice": true
+    "max_s": 0.45,
+    "slice": true,
+    "fade_frac": 0.5,
+    "group_s": 0.2
    },
    "gain_db": -12.0,
    "pitch_variance": 0.05,
@@ -1023,7 +1034,7 @@
     "peak_db": -3.0,
     "format": "wav",
     "channels": 1,
-    "max_s": 0.6,
+    "max_s": 0.5,
     "slice": true
    },
    "gain_db": -12.0,
@@ -1044,7 +1055,7 @@
     "peak_db": -3.0,
     "format": "wav",
     "channels": 1,
-    "max_s": 0.6,
+    "max_s": 0.5,
     "slice": true
    },
    "gain_db": -12.0,
@@ -1065,8 +1076,9 @@
     "peak_db": -3.0,
     "format": "wav",
     "channels": 1,
-    "max_s": 0.6,
-    "slice": true
+    "max_s": 0.5,
+    "slice": true,
+    "fade_frac": 0.5
    },
    "gain_db": -12.0,
    "pitch_variance": 0.05,
@@ -1086,7 +1098,7 @@
     "peak_db": -3.0,
     "format": "wav",
     "channels": 1,
-    "max_s": 0.6,
+    "max_s": 0.5,
     "slice": true
    },
    "gain_db": -16.0,
@@ -1107,7 +1119,8 @@
     "peak_db": -3.0,
     "format": "wav",
     "channels": 1,
-    "max_s": 1.5
+    "max_s": 0.55,
+    "highpass_hz": 60.0
    },
    "gain_db": -10,
    "note": "Lale hop take-off."
@@ -1126,7 +1139,7 @@
     "peak_db": -3.0,
     "format": "wav",
     "channels": 1,
-    "max_s": 1.5
+    "max_s": 0.35
    },
    "gain_db": -9,
    "note": "Lale hop landing."
@@ -1291,7 +1304,7 @@
    "duration_s": 1.5,
    "loop": false,
    "variants": 1,
-   "prompt": "A thick rope being untied and released, quick rope rub and a soft whip of slack. Single isolated sound effect, close and clean, dry studio recording, no music, no background noise.",
+   "prompt": "A thick hemp rope slipping loose from a wooden post: one quick rough rope-on-wood rub, then a soft swish as the slack rope falls to the ground. No clicks, no ratchet. Single isolated sound effect, close and clean, dry studio recording, no music, no background noise.",
    "prompt_influence": 0.6,
    "master": {
     "peak_db": -3.0,
@@ -1468,7 +1481,8 @@
     "peak_db": -3.0,
     "format": "wav",
     "channels": 1,
-    "max_s": 3.5
+    "max_s": 3.5,
+    "fade_out_s": 0.9
    },
    "gain_db": -10,
    "note": "Petting/near cats."
@@ -1791,7 +1805,8 @@
     "peak_db": -3.0,
     "format": "wav",
     "channels": 1,
-    "max_s": 2.0
+    "max_s": 2.0,
+    "fade_out_s": 0.3
    },
    "gain_db": -7,
    "note": "Treadwheel winding, weights."
@@ -1975,15 +1990,17 @@
    "duration_s": 4.0,
    "loop": false,
    "variants": 1,
-   "prompt": "A small fishing boat horn sounding once far away across a foggy fjord. Single isolated sound effect, close and clean, dry studio recording, no music, no background noise.",
+   "prompt": "A small fishing boat horn sounding once, far away across a foggy fjord, a soft low note that fades out naturally with a long gentle echo off the mountains. Single isolated sound effect, close and clean, dry studio recording, no music, no background noise.",
    "prompt_influence": 0.6,
    "master": {
     "peak_db": -3.0,
     "format": "wav",
     "channels": 2,
-    "max_s": 4.0
+    "max_s": 4.0,
+    "reverb_s": 2.2,
+    "reverb_wet": 0.45
    },
-   "gain_db": -6,
+   "gain_db": -14,
    "note": "Lost boat answers the beam."
   },
   {
@@ -2042,6 +2059,175 @@
    },
    "gain_db": -9,
    "note": "Painting the postcard."
+  },
+  {
+   "id": "sfx_cmn_snore",
+   "category": "sfx",
+   "chapter": "cmn",
+   "kind": "oneshot",
+   "duration_s": 4.0,
+   "loop": false,
+   "variants": 1,
+   "prompt": "An old man sleeping peacefully and snoring gently and comically: one slow soft rumbling inhale snore, then a small whistling exhale, warm and funny, no words Single isolated sound effect, close and clean, dry studio recording, no music, no background noise.",
+   "prompt_influence": 0.55,
+   "master": {
+    "peak_db": -3.0,
+    "format": "wav",
+    "channels": 1,
+    "max_s": 4.5
+   },
+   "gain_db": -8,
+   "note": "Snoring: prologue 'snoring window', Kapadokya balloonist (puzzle 1 cue), Nil boatman napping (puzzle 1).",
+   "added_by": "audio_qa"
+  },
+  {
+   "id": "sfx_kzy_shutter_clack",
+   "category": "sfx",
+   "chapter": "kzy",
+   "kind": "oneshot",
+   "duration_s": 1.0,
+   "loop": false,
+   "variants": 1,
+   "prompt": "One single short dry wooden clack, like a small heavy wooden shutter snapping closed, with a tiny brass latch click. Very short, nothing after it. Single isolated sound effect, close and clean, dry studio recording, no music, no background noise.",
+   "prompt_influence": 0.6,
+   "master": {
+    "peak_db": -3.0,
+    "format": "wav",
+    "channels": 1,
+    "max_s": 0.8,
+    "window_s": [
+     0.03,
+     0.2
+    ]
+   },
+   "gain_db": -8,
+   "note": "Lighthouse shutter rhythm (long-short-short) puzzle; play per open/close.",
+   "added_by": "audio_qa"
+  },
+  {
+   "id": "sfx_cmn_shell_hide",
+   "category": "sfx",
+   "chapter": "cmn",
+   "kind": "oneshot",
+   "duration_s": 1.5,
+   "loop": false,
+   "variants": 1,
+   "prompt": "A small tortoise quickly pulling its head and legs into its shell: a soft leathery shuffle and one gentle hollow knock of the shell on the ground Single isolated sound effect, close and clean, dry studio recording, no music, no background noise.",
+   "prompt_influence": 0.55,
+   "master": {
+    "peak_db": -3.0,
+    "format": "wav",
+    "channels": 1,
+    "max_s": 2.0
+   },
+   "gain_db": -10,
+   "note": "Lokum hides in his shell when startled (all chapters).",
+   "added_by": "audio_qa"
+  },
+  {
+   "id": "sfx_kap_horse_snort",
+   "category": "sfx",
+   "chapter": "kap",
+   "kind": "oneshot",
+   "duration_s": 2.0,
+   "loop": false,
+   "variants": 1,
+   "prompt": "A calm horse snorting softly and shaking its head, a little harness jingle Single isolated sound effect, close and clean, dry studio recording, no music, no background noise.",
+   "prompt_influence": 0.55,
+   "master": {
+    "peak_db": -3.0,
+    "format": "wav",
+    "channels": 1,
+    "max_s": 2.5
+   },
+   "gain_db": -10,
+   "note": "Kapadokya horse (life).",
+   "added_by": "audio_qa"
+  },
+  {
+   "id": "sfx_kap_basket_creak",
+   "category": "sfx",
+   "chapter": "kap",
+   "kind": "oneshot",
+   "duration_s": 1.5,
+   "loop": false,
+   "variants": 1,
+   "prompt": "A wicker hot-air balloon basket creaking as someone climbs in, soft woven reed creaks Single isolated sound effect, close and clean, dry studio recording, no music, no background noise.",
+   "prompt_influence": 0.55,
+   "master": {
+    "peak_db": -3.0,
+    "format": "wav",
+    "channels": 1,
+    "max_s": 2.0
+   },
+   "gain_db": -9,
+   "note": "Climbing into the balloon basket (puzzle 3 end).",
+   "added_by": "audio_qa"
+  },
+  {
+   "id": "sfx_prg_marionette_clack",
+   "category": "sfx",
+   "chapter": "prg",
+   "kind": "oneshot",
+   "duration_s": 1.5,
+   "loop": false,
+   "variants": 1,
+   "prompt": "A small wooden marionette being hung on a hook: light wooden limbs clacking together softly, strings swinging Single isolated sound effect, close and clean, dry studio recording, no music, no background noise.",
+   "prompt_influence": 0.55,
+   "master": {
+    "peak_db": -3.0,
+    "format": "wav",
+    "channels": 1,
+    "max_s": 2.0
+   },
+   "gain_db": -9,
+   "note": "Marionette shop puzzle: hanging a marionette.",
+   "added_by": "audio_qa"
+  },
+  {
+   "id": "sfx_jpn_snow_melt",
+   "category": "sfx",
+   "chapter": "jpn",
+   "kind": "oneshot",
+   "duration_s": 2.0,
+   "loop": false,
+   "variants": 1,
+   "prompt": "A small patch of snow melting beside a candle lantern: a soft gentle hiss and a few tiny water drips Single isolated sound effect, close and clean, dry studio recording, no music, no background noise.",
+   "prompt_influence": 0.55,
+   "master": {
+    "peak_db": -3.0,
+    "format": "wav",
+    "channels": 1,
+    "max_s": 2.5
+   },
+   "gain_db": -10,
+   "note": "Stone lantern lit: snow patch melts to reveal a carved mark (puzzle 2).",
+   "added_by": "audio_qa"
+  },
+  {
+   "id": "loop_kap_potter_wheel",
+   "category": "loops",
+   "chapter": "kap",
+   "kind": "loop",
+   "duration_s": 12,
+   "loop": true,
+   "variants": 1,
+   "prompt": "The smooth steady whirr of a spinning pottery wheel: a soft continuous low hum of the turning wooden wheel and gentle wet squelches of clay under hands. No knocks, no thumps, no kicks, no rhythm. Close, isolated, steady and continuous, no music, no voices, clean recording.",
+   "prompt_influence": 0.55,
+   "master": {
+    "lufs": -24.0,
+    "format": "ogg",
+    "channels": 2,
+    "xfade_s": 1.0,
+    "rhythmic": false,
+    "highpass_hz": 50.0
+   },
+   "gain_db": -6.0,
+   "spatial": {
+    "radius_m": 8
+   },
+   "note": "Kapadokya potter at the wheel (life), positional.",
+   "added_by": "audio_qa"
   }
  ]
 }

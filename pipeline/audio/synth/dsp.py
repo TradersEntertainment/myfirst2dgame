@@ -165,15 +165,17 @@ def filt(x, kind, f0, q=0.707, gain_db=0.0):
     return sps.lfilter(b, a, x, axis=0)
 
 
-def tv_bandpass_fast(x: np.ndarray, fc: np.ndarray, q: float, block: int = 64) -> np.ndarray:
+def tv_bandpass_fast(x: np.ndarray, fc: np.ndarray, q: float, block: int = 64, order: int = 2) -> np.ndarray:
     """Block-wise time-varying biquad band-pass (coefficients updated every `block` samples,
     filter state carried across) - fast enough for long signals."""
     out = np.zeros_like(x)
-    zi = np.zeros(2)
+    zis = [np.zeros(2) for _ in range(order // 2)]
     for s in range(0, len(x), block):
         e = min(s + block, len(x))
         b, a = biquad("bp", float(np.clip(fc[s], 30, SR * 0.45)), q)
-        y, zi = sps.lfilter(b, a, x[s:e], zi=zi)
+        y = x[s:e]
+        for k in range(len(zis)):  # cascaded sections -> steeper skirts
+            y, zis[k] = sps.lfilter(b, a, y, zi=zis[k])
         out[s:e] = y
     return out
 
@@ -199,14 +201,27 @@ def modal(modes, dur: float, seed: int = 0, onset_ms: float = 0.0) -> np.ndarray
         if m.get("rise"):
             env = env * (1.0 - np.exp(-t / m["rise"]))
         out += m["amp"] * env * np.sin(TAU * f * t + ph)
+    # never stop a ringing mode dead: a short raised-cosine fade over the last 8 % (max 1 s)
+    nf = min(int(0.08 * len(t)), SR)
+    if nf > 1:
+        out[-nf:] *= 0.5 + 0.5 * np.cos(np.linspace(0, np.pi, nf))
     return out
 
 
 def split_pair(f: float, amp: float, t60: float, beat_hz: float, balance: float = 0.5):
     """A degenerate mode split into two close modes -> slow beating at beat_hz.
-    Frequencies symmetric around f so the perceived/measured centre stays on f."""
-    return [dict(f=f - beat_hz / 2, amp=amp * balance, t60=t60),
-            dict(f=f + beat_hz / 2, amp=amp * (1 - balance), t60=t60)]
+
+    balance == 0.5: equal pair placed symmetrically around f (full-depth beating).
+    otherwise: the STRONGER component sits exactly on f and the weaker partner beat_hz above.
+    With unequal partners the ear (and the phase-average frequency) follows the stronger
+    component, so this keeps the perceived pitch exactly on f while the beating stays partial.
+    """
+    if balance == 0.5 or beat_hz == 0:
+        return [dict(f=f - beat_hz / 2, amp=amp * 0.5, t60=t60),
+                dict(f=f + beat_hz / 2, amp=amp * 0.5, t60=t60)]
+    strong = max(balance, 1 - balance)
+    return [dict(f=f, amp=amp * strong, t60=t60),
+            dict(f=f + beat_hz, amp=amp * (1 - strong), t60=t60)]
 
 
 def mallet_pulse(contact_ms: float, power: float = 1.5) -> np.ndarray:

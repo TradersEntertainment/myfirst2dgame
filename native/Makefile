@@ -1,0 +1,127 @@
+# Sunturn native harness. Builds the portable core (Sunturn/Source/Sunturn/Core) out of tree
+# in native/build/<config>/ for several compiler / standard / library configurations, runs the
+# unit tests, the lint, and the st_sim tool.
+#
+#   make            build everything (all configs + st_sim), run nothing
+#   make test       lint + build + run unit tests in every configuration (parallel, JOBS=4)
+#   make sim        build build/st_sim and run its data check over Content/Sunturn/Data
+#   make solve      play every chapter's solution script (needs the real M1/M3 modules)
+#   make lint       TECH_SPEC 4.1 checks on the core sources
+#   make clean
+#   make test-one CONFIG=gcc20 [FILTER=json]   one configuration, optional test filter
+#
+# Configurations: gcc17 gcc20 clang17 clang20 asan (clang, ASan+UBSan) and libcxx
+# (clang -stdlib=libc++, a second standard library catches missing std includes) when
+# libc++ is installed.
+
+CORE_DIR := ../Sunturn/Source/Sunturn/Core
+DATA_DIR := ../Sunturn/Content/Sunturn/Data
+BUILD    := build
+JOBS     ?= 4
+
+CORE_SRC := $(sort $(wildcard $(CORE_DIR)/*.cpp))
+TEST_SRC := $(sort $(wildcard tests/*.cpp))
+SIM_SRC  := sim/st_sim.cpp
+
+# TECH_SPEC 4.1 flags: every configuration uses exactly these plus its own extras.
+WARN := -fno-exceptions -fno-rtti -Wall -Wextra -Wpedantic -Wshadow -Wundef -Wconversion \
+        -Wsign-conversion -Wfloat-conversion -Wdouble-promotion -Werror
+
+HASH := \#
+LIBCXX_OK := $(shell printf '$(HASH)include <string>\nint main(){std::string s;return 0;}\n' | \
+               clang++ -stdlib=libc++ -x c++ - -o /dev/null >/dev/null 2>&1 && echo yes)
+
+# ASan+UBSan prefers clang (needs libclang-rt-18-dev); falls back to g++ (libasan) otherwise.
+CLANG_ASAN_OK := $(shell printf 'int main(){return 0;}\n' | \
+               clang++ -fsanitize=address,undefined -x c++ - -o /dev/null >/dev/null 2>&1 && echo yes)
+
+CONFIGS := gcc17 gcc20 clang17 clang20 asan
+ifeq ($(LIBCXX_OK),yes)
+CONFIGS += libcxx
+endif
+
+gcc17_CXX    := g++
+gcc17_FLAGS  := -std=c++17 -O0 -g
+gcc20_CXX    := g++
+gcc20_FLAGS  := -std=c++20 -O2
+clang17_CXX  := clang++
+clang17_FLAGS := -std=c++17 -O0 -g
+clang20_CXX  := clang++
+clang20_FLAGS := -std=c++20 -O2
+asan_CXX     := $(if $(filter yes,$(CLANG_ASAN_OK)),clang++,g++)
+asan_FLAGS   := -std=c++17 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer
+asan_LDFLAGS := -fsanitize=address,undefined
+libcxx_CXX   := clang++
+libcxx_FLAGS := -std=c++20 -O1 -stdlib=libc++
+libcxx_LDFLAGS := -stdlib=libc++
+
+.PHONY: all test test-all test-one sim solve lint clean configs
+.DEFAULT_GOAL := all
+
+define CONFIG_RULES
+$(1)_CORE_OBJ := $$(patsubst $(CORE_DIR)/%.cpp,$(BUILD)/$(1)/core/%.o,$(CORE_SRC))
+$(1)_TEST_OBJ := $$(patsubst tests/%.cpp,$(BUILD)/$(1)/tests/%.o,$(TEST_SRC))
+
+$(BUILD)/$(1)/core/%.o: $(CORE_DIR)/%.cpp
+	@mkdir -p $$(@D)
+	@echo "  CXX [$(1)] core/$$*"
+	@$$($(1)_CXX) $$($(1)_FLAGS) $(WARN) -MMD -MP -c $$< -o $$@
+
+$(BUILD)/$(1)/tests/%.o: tests/%.cpp
+	@mkdir -p $$(@D)
+	@echo "  CXX [$(1)] tests/$$*"
+	@$$($(1)_CXX) $$($(1)_FLAGS) $(WARN) -I$(CORE_DIR) -MMD -MP -c $$< -o $$@
+
+$(BUILD)/$(1)/st_tests: $$($(1)_CORE_OBJ) $$($(1)_TEST_OBJ)
+	@echo "  LD  [$(1)] st_tests"
+	@$$($(1)_CXX) $$($(1)_FLAGS) $$^ $$($(1)_LDFLAGS) -o $$@
+
+run-$(1): $(BUILD)/$(1)/st_tests
+	@echo "  RUN [$(1)] st_tests"
+	@ST_DATA_DIR=$(DATA_DIR) $(BUILD)/$(1)/st_tests $(FILTER) 2> $(BUILD)/$(1)/test.log || \
+	  (cat $(BUILD)/$(1)/test.log; echo "*** tests FAILED in configuration $(1)"; exit 1)
+	@tail -n 1 $(BUILD)/$(1)/test.log | sed 's/^/        [$(1)] /'
+
+-include $$($(1)_CORE_OBJ:.o=.d) $$($(1)_TEST_OBJ:.o=.d)
+endef
+
+$(foreach c,$(CONFIGS),$(eval $(call CONFIG_RULES,$(c))))
+
+# st_sim (built with the gcc20 objects so it shares their incremental build).
+SIM_OBJ := $(BUILD)/gcc20/sim/st_sim.o
+$(SIM_OBJ): $(SIM_SRC)
+	@mkdir -p $(@D)
+	@echo "  CXX [gcc20] sim/st_sim"
+	@$(gcc20_CXX) $(gcc20_FLAGS) $(WARN) -I$(CORE_DIR) -MMD -MP -c $< -o $@
+-include $(SIM_OBJ:.o=.d)
+
+$(BUILD)/st_sim: $(gcc20_CORE_OBJ) $(SIM_OBJ)
+	@echo "  LD  st_sim"
+	@$(gcc20_CXX) $(gcc20_FLAGS) $^ -o $@
+
+all: $(foreach c,$(CONFIGS),$(BUILD)/$(c)/st_tests) $(BUILD)/st_sim
+
+configs:
+	@echo "configurations: $(CONFIGS)"
+
+lint:
+	@python3 lint_core.py $(CORE_DIR)
+
+# make test: lint first, then all configurations in parallel.
+test:
+	@python3 lint_core.py $(CORE_DIR)
+	@$(MAKE) --no-print-directory -j$(JOBS) test-all
+
+test-all: $(foreach c,$(CONFIGS),run-$(c))
+	@echo "all $(words $(CONFIGS)) configurations passed: $(CONFIGS)"
+
+test-one: run-$(CONFIG)
+
+sim: $(BUILD)/st_sim
+	@$(BUILD)/st_sim --data $(DATA_DIR) --check-data
+
+solve: $(BUILD)/st_sim
+	@$(BUILD)/st_sim --data $(DATA_DIR) --solve-all
+
+clean:
+	rm -rf $(BUILD)
