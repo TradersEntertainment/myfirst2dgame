@@ -300,7 +300,14 @@ void ASunturnPlayerController::PlayerTick(float DeltaTime)
 	++RumbleTick;
 	const bool bPausedNow = UGameplayStatics::IsGamePaused(this);
 	const bool bFocusNow = SunturnRumble::AppHasFocus<FApp>();
-	bRumbleBlocked = bPausedNow || !bFocusNow;
+	const bool bBlockedNow = bPausedNow || !bFocusNow;
+	if (bBlockedNow != bRumbleBlocked)
+	{
+		// Logged on every change, so a PC run can tell "no level arrived" from "levels were held at 0".
+		UE_LOG(LogSunturn, Log, TEXT("rumble: %s (paused %d, focus %d)"),
+			bBlockedNow ? TEXT("held at 0") : TEXT("allowed again"), bPausedNow ? 1 : 0, bFocusNow ? 1 : 0);
+	}
+	bRumbleBlocked = bBlockedNow;
 	if (bMotorsRunning)
 	{
 		++RumbleOnTicks;
