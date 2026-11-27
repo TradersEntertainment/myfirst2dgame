@@ -195,3 +195,184 @@ Run non-interactively with the editor open: `cmd /c "C:\Sunturn\Sunturn\Derle.ba
 - The BASARILI path was not exercised by Derle.bat itself (the editor is open), but the same
   `Build.bat` command line returned 0 twice earlier in this run (section 3), and the script tests
   `"%RESULT%"=="0"` for it.
+
+---
+
+# Round 2 (director's follow-up, same day)
+
+## 12. Owner's Play test
+
+I watched for `Saved/SunturnDiagnostics.txt` and new files under `Saved/Screenshots` for 8 minutes
+(18:46-18:54 local). **Nothing appeared**: the owner did not press Play / F9 in that window. The
+automatic captures in section 15 replace this test.
+
+## 13. Automatic capture switches (new diagnostics feature)
+
+Commit `24c4f5a`, files `Shell/SunturnDirector.h/.cpp`, about 70 added lines (half of them comments).
+
+- `-SunturnShot=<seconds>`: parsed in `BeginPlay` next to `-SunturnHour` with
+  `FParse::Value(FCommandLine::Get(), TEXT("SunturnShot="), FString&)` and our locale-proof
+  `SunturnFiles::ParseFloat`. New `UpdateAutoShot()` is called in `Tick` right after
+  `HandleShellKeys`. When `ElapsedSeconds` (already the sum of Tick's `DeltaSeconds` since
+  BeginPlay) reaches the value, it calls `WriteReportAndScreenshot()` once (the F9 path,
+  unchanged: report + `shot showui` + on-screen notice).
+- `-SunturnShotName=<tag>`: `[A-Za-z0-9_]` only (checked with `FChar::IsAlnum` and `_`), else a
+  warning and no copy. After the report is written it is copied to
+  `Saved/SunturnDiagnostics-<tag>.txt` with `IFileManager::Get().Copy`.
+- `-SunturnShotQuit` (`FParse::Param`): 3 s after the capture,
+  `UKismetSystemLibrary::QuitGame(this, BoundController.Get(), EQuitPreference::Quit, false)`.
+  In PIE this cannot close the editor: QuitGame sends the console command `quit` to the player
+  controller (`KismetSystemLibrary.cpp:650-671`), and in the editor `ULocalPlayer::Exec_Editor`
+  routes `Exit`/`Quit` to `ULocalPlayer::HandleExitCommand` (`LocalPlayer.cpp:1620-1623`), which
+  only calls `ViewportClient->CloseRequested(...)` on the PIE viewport (`LocalPlayer.cpp:1333-1344`).
+  Not exercised in PIE here; verified by reading the source.
+- No timers, delegates or lambdas; key handling and the camera framing logic are untouched.
+- Built first try, **0 warnings** (29 s incremental). Verified at run time: 5 runs exited by
+  themselves 46-54 s after launch with exit code 0, each with its screenshot and tagged report.
+
+Engine APIs the new code touches (for the stub generator):
+
+| API | Declaration (UE 5.8.4) | Where |
+|---|---|---|
+| `FParse::Value` (FString) | `static CORE_API bool Value(const TCHAR* Stream, const TCHAR* Match, FString& Value, bool bShouldStopOnSeparator = true, const TCHAR** OptStreamGotTo = nullptr);` | `Runtime/Core/Public/Misc/Parse.h:71` |
+| `FParse::Param` | `static CORE_API bool Param(const TCHAR* Stream, const TCHAR* Param);` | `Misc/Parse.h:127` |
+| `FChar::IsAlnum` | `static bool IsAlnum(CharType Char)` in `TChar<CharType>` (`FChar` = `TChar<TCHAR>`) | `Runtime/Core/Public/Misc/Char.h:219` |
+| `IFileManager::Copy` | `virtual uint32 Copy(const TCHAR* Dest, const TCHAR* Src, bool Replace=1, bool EvenIfReadOnly=0, bool Attributes=0, FCopyProgress* Progress = nullptr, EFileRead ReadFlags=FILEREAD_None, EFileWrite WriteFlags=FILEWRITE_None) = 0;` | `Runtime/Core/Public/HAL/FileManager.h:110` (include `HAL/FileManager.h`) |
+| `COPY_OK` | enumerator `COPY_OK = 0x00` | `HAL/FileManager.h:37` |
+| `UKismetSystemLibrary::QuitGame` | `static ENGINE_API void QuitGame(const UObject* WorldContextObject, class APlayerController* SpecificPlayer, TEnumAsByte<EQuitPreference::Type> QuitPreference, bool bIgnorePlatformRestrictions);` | `Runtime/Engine/Classes/Kismet/KismetSystemLibrary.h:649` |
+| `EQuitPreference::Quit` | `namespace EQuitPreference { enum Type : int { Quit, Background, }; }` | `Kismet/KismetSystemLibrary.h:67-75` |
+| `FPaths::Combine`, `FPaths::GetPath`, `FMath::Max`, `FString::Printf` | already used by the shell | - |
+
+## 14. Project hygiene
+
+- **AndroidFileServer**: the token is created by the plugin's editor module
+  (`Engine/Plugins/Runtime/AndroidFileServer/Source/AndroidFileServerEditor/Private/AndroidFileServerRuntimeSettings.cpp:14`,
+  default `SecurityToken(TEXT("[AUTO]"))`, replaced by a new GUID at lines 32-35). The plugin is
+  `"EnabledByDefault": true` (`AndroidFileServer.uplugin:15`). I added
+  `{"Name": "AndroidFileServer", "Enabled": false}` to `Sunturn.uproject` (commit `e646b40`).
+  Test: `git checkout -- Sunturn/Config/DefaultEngine.ini`, build, launch the editor (the setup
+  ran again: `3 meshes, 239 sounds, 0 errors`), close it with `taskkill` (no `/F` needed):
+  **DefaultEngine.ini unchanged**, no new warning or error in the editor log. The build and the
+  `-game` runs work with the plugin off.
+- **DefaultInput.ini**: the editor only **added** lines: a full `[/Script/Engine.InputSettings]`
+  section (AxisConfig list incl. MouseWheelAxis and gesture axes, input flags,
+  `DefaultPlayerInputClass=/Script/EnhancedInput.EnhancedPlayerInput`,
+  `DefaultInputComponentClass=/Script/EnhancedInput.EnhancedInputComponent`, `ConsoleKeys=Tilde`)
+  and one blank line. Our comments and both `DebugExecBindings` sections are intact. I committed the
+  editor's version (commit `2d01917`) with one adjustment: the editor's explicit
+  `DefaultPlayerInputClass` line comes after our commented-out fallback, so uncommenting the fallback
+  would have been overridden; the fallback note now tells the owner to edit those two lines instead.
+- **Derle.bat**: the `findstr` in `:failure` now also matches `/c:"Live Coding"` (commit `75b04d6`).
+  Still pure ASCII with CRLF.
+
+## 15. Auto capture
+
+Command: `UnrealEditor.exe Sunturn.uproject -game -windowed -ResX=1920 -ResY=1080 -SunturnHour=<h>
+-SunturnShot=25 -SunturnShotName=<tag> -SunturnShotQuit -log`. Files in `auto/`: `day.jpg`,
+`dawn.jpg`, `dusk.jpg` (PNGs over 1.5 MB converted to JPEG q88 at full 1920x1080), `night.png`
+(1.44 MB, kept as PNG), `SunturnDiagnostics-{day,night,dawn,dusk}.txt`, `auto_log_excerpt.txt`
+(day run).
+
+| Run | Exit | Time |
+|---|---|---|
+| day 12.5 | 0 | 54 s |
+| night 22 | 0 | 46 s |
+| dawn 6.1, first try | **3, GPU crash** (see 1. below), no picture | 153 s |
+| dawn 6.1, retry | 0 | 46 s |
+| dusk 19.5 | 0 | 46 s |
+
+The first `day` picture already had all real materials (no grey default / checkerboard from shader
+compiling), so it was not repeated.
+
+### Findings common to all hours (most important first)
+
+1. **GPU crash, intermittent** (first dawn run, frames 1-3): `LogD3D12RHI: Error: GPU crash
+   detected: - Device 0 Removed: DXGI_ERROR_DEVICE_HUNG`, then `PageFault at VA GPUAddress
+   "0xFFFFFFFFBE1D1000"`, faulting shader `compute_02`. Active breadcrumbs: `Frame 1 > SceneRender >
+   Scene > RenderDeferredLighting > Lights > DirectLighting > VirtualShadowMapProjectionMaskBits /
+   UnbatchedLights > Entry.SunturnDirector_0` and, in parallel, `DiffuseIndirectAndAO >
+   LumenScreenProbeGather > UpdateWorldRadianceCaches > Integrate`. GPU: NVIDIA GeForce RTX 3090,
+   driver 610.88; `r.Lumen.HardwareRayTracing = 1`, virtual shadow maps on. The same command
+   succeeded on retry. Crash folder: `Saved/Crashes/UECC-Windows-9E60DE194DC3328B0919729573F1041A_0000/`
+   (Aftermath `.nv-gpudmp`, minidump, log; not copied because of size and privacy). It may be an
+   engine / driver issue on the first frames with HW-RT Lumen + VSM + an unbatched local light. I
+   changed nothing.
+2. **The three TTF fonts never draw; the engine font is used everywhere.** Diagnostics (all runs):
+   `font title: engine font (TTF drew nothing); last text 76 px em drawn 91 px tall`,
+   `font ui: engine font (TTF drew nothing); last text 18 px em drawn 22 px tall`,
+   `font hand: engine font (TTF drew nothing); last text 26 px em drawn 31 px tall`.
+   **Root cause, from the 5.8.4 source** (not caused by the composite-font change in `80e775f`):
+   `FCanvasSimpleTextItem(const FVector2D&, const FSlateFontInfo& InFontInfo, const FLinearColor&)`
+   sets `Font(Cast<const UFont>(InFontInfo.FontObject))` (`Runtime/Engine/Public/CanvasItem.h:448-451`).
+   For a font built from a file, `FontObject` is null, and `FCanvasSimpleTextItem::HasValidText()`
+   is `return Font != nullptr;` (`Runtime/Engine/Private/UserInterface/CanvasItem.cpp:951-953`), so
+   `FCanvasTextItemBase::Draw` returns at once (`CanvasItem.cpp:859-862`) and `DrawnSize` stays 0.
+   `FCanvasTextItem` with a file-only `FSlateFontInfo` can therefore never draw on 5.8. The probe's
+   fallback works as designed. The fix is the plan already in SHELL_PROBE_STATUS risk 2: import the
+   TTFs as `UFont` assets and draw with a `UFont*` (or an `FSlateFontInfo` whose `FontObject` is that
+   UFont). **Not changed** (report only). Turkish letters are intact with the engine font in every
+   picture (`ğüşıöçİĞÜŞÖÇâîû · — …`, "Dedem kasabanın saatini kurardı."). The big title is visibly
+   soft (engine font scaled up to a 76 px em).
+3. **`cal_axes` and `cal_cube` render with the Default Material**:
+   `LogMaterial: Warning: Material /Game/Sunturn/Gen/Meshes/cal_axes/cal_axes/Materials/opaque.opaque
+   missing usage flag InstancedStaticMeshes! Default Material will be used in game.`, the same for
+   `/Game/Sunturn/Gen/Meshes/cal_cube/cal_cube/Materials/opaque.opaque`, plus "The material instance
+   will recompile every editor launch until resaved." Effect: the axes gizmo arrows are dark grey
+   instead of red / green / blue, and the cubes are plain grey without their checker and label
+   texture. `cal_board` is fine (textured, colour chart correct). The fix belongs in the Python setup
+   (set the instanced-static-mesh usage on the imported materials or their parents and save) or in the
+   shell (a non-instanced component for calibration meshes). Not changed.
+4. Debug keys, every run: `engine debug keys: removed [], left [F3] (F3 = back to the lit view)`.
+   The ini already emptied the list in `-game`, so nothing was left to remove at run time (PIE not
+   tested).
+5. `graphics RHI: D3D12 (SM6)` (the `FApp::GetGraphicsRHI` branch works). Missing assets:
+   `missing: none`, `lookups: 10 hits, 0 misses`. Quality line `start (scalability -1) + Lumen`
+   (custom scalability on this PC, so minor item M3 applies here).
+6. Layout vs `cal_scene_expected.jpg` (reference scaled x1.5 to 1920 wide): **board** at x 830-1090,
+   y 490-685; reference 830-1089, 490-682: same place and size. **Axes origin** at about (575, 775);
+   reference (578, 777): same. **Near cube (z = -3)** at about (1430, 820); reference (1432, 825):
+   same. The cube at z = 0, at about (1340, 745), matches too. The cubes at z = 4, 12 and 40 are
+   **hidden behind the large dark scenery blocks** of the back row (I did not check probe.json's
+   exact x values; the [-4, 4] gap evidently does not keep that line of sight free). The object just
+   left of the axes (a grey cylinder with a round head and a flat hat, x of about -3) is presumably
+   Lale; it reads grey, not indigo.
+   A small warm-lit object at x of about -4 (local light 1) sits further left. Large dark
+   foreground and background blocks and tree-like cone / sphere shapes cover most of the frame. None
+   of this is in the reference.
+7. HUD: every panel draws (title, glyph line, handwritten line, clock dial with hour and phase name,
+   TR+EN help lines, colour swatches with hex labels, quality line top right). Nothing pink or
+   clipped. Parts of the HUD text over bright, blurred background (day, dawn) look smeared, for
+   example the right half of "saatini kurardı" and "Kalite / Quality". The cause is unknown; maybe
+   thin translucent engine-font text over a blurred bright background (canvas UI is drawn after
+   post-processing).
+8. Frame rate (smoothed, from the reports): day 141.4, night 134.1, dawn 131.7, dusk 132.3 fps at
+   1920x1080, Epic-level settings, Lumen HW-RT on.
+
+### Per hour
+
+- **Day (12.5, "noon")**: blue sky with soft clouds above and between the scenery; distant cone
+  backdrop hazy blue-grey; sun out of frame (elevation 63.8°, 10 lux set). Exposure: the ground and
+  the board are well exposed, but everything in shadow (big blocks, foreground trees) is very dark,
+  so the picture reads dull and contrasty rather than sunny. Depth of field: the foreground row
+  (top trees and cones) is strongly blurred, the far backdrop is soft, the board is sharp, as
+  designed. The emissive square on the board is plain white with no visible glow. The lantern
+  (light 2) is off (0 cd), as expected.
+- **Night (22.0)**: dark navy scene, still readable (the exposure clamp keeps the board legible;
+  arguably bright for night). The moon is out of frame (elevation 50°, 0.25 lux); no stars are
+  visible. The warm local light at x of about -4 makes a clear pool on the ground; the lantern post
+  at x = 6 (20 cd) shows only a faint glow at its head. The emissive square is the brightest thing
+  on the board, with a slight glow. Board colours readable but dim.
+- **Dawn (6.1, sun elevation 1.2°, retry run)**: pink-violet haze, strong fog (density 0.049,
+  volumetric 0.59) washing out the backdrop; the scenery silhouettes are dark plum. Exposure fine, a
+  bit murky. The board is warm-tinted and readable; the emissive square is white.
+- **Dusk (19.5, labelled "blue hour", sun elevation -18.7°)**: deep blue, like night but lighter;
+  the moon is out of frame. Exposure fine. The local light pool and the lantern glow look as at night.
+
+## 16. State left behind (round 2)
+
+- Unreal Editor **closed** (no Unreal process running).
+- Tree clean except git-ignored folders. Commits of this round: `24c4f5a` (auto capture), `75b04d6`
+  (Derle.bat), `2d01917` (DefaultInput.ini), `e646b40` (AndroidFileServer off), and the evidence
+  commit containing this section.
+- Engine-side leftovers outside the repo: `Saved/Crashes/UECC-Windows-9E60DE194DC3328B0919729573F1041A_0000/`
+  (git-ignored), screenshots `Saved/Screenshots/WindowsEditor/ScreenShot00000-00003.png`.

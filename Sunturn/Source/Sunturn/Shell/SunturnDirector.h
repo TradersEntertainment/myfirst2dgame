@@ -58,6 +58,7 @@ private:
 	void BindPlayerController();
 	void HandleShellKeys(const FSunturnInput& Input);
 	void WriteReportAndScreenshot();
+	void UpdateAutoShot();
 	void CycleQuality();
 	void ReloadData();
 	void BuildUi();
@@ -103,6 +104,13 @@ private:
 	float NoticeHideAt = 0.0f;
 	TArray<FString> NoticeLines;
 	bool bScreenshotRequested = false;
+	// Automatic capture from the command line (-SunturnShot=<s>, -SunturnShotName=<tag>,
+	// -SunturnShotQuit): the same as pressing F9 once, then optionally ending the game.
+	bool bShotPending = false;
+	float ShotAtSeconds = 0.0f;
+	FString ShotTag;                   // empty = no extra copy of the report
+	bool bShotQuit = false;
+	float QuitAtSeconds = -1.0f;       // -1 = no quit planned
 	float SmoothedFps = 0.0f;
 	TArray<FString> FontLines;
 };

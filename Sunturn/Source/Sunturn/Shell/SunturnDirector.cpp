@@ -8,6 +8,7 @@
 #include "Engine/World.h"
 #include "GameFramework/GameUserSettings.h"
 #include "GameFramework/PlayerController.h"
+#include "HAL/FileManager.h"       // IFileManager::Copy (the -SunturnShotName copy)
 #include "Kismet/GameplayStatics.h"
 #include "Kismet/KismetSystemLibrary.h"
 #include "Misc/CommandLine.h"
@@ -134,6 +135,44 @@ void ASunturnDirector::BeginPlay()
 		}
 	}
 
+	// -SunturnShot=<s>: press "F9" by itself <s> seconds after this BeginPlay (counted in Tick).
+	FString ShotText;
+	if (FParse::Value(FCommandLine::Get(), TEXT("SunturnShot="), ShotText))
+	{
+		float Parsed = 0.0f;
+		if (SunturnFiles::ParseFloat(ShotText, Parsed))
+		{
+			bShotPending = true;
+			ShotAtSeconds = FMath::Max(Parsed, 0.0f);
+			Diagnostics.Info(FString::Printf(TEXT("-SunturnShot=%s"), *ShotText));
+		}
+		else
+		{
+			Diagnostics.Warn(FString::Printf(TEXT("-SunturnShot=%s is not a number"), *ShotText));
+		}
+	}
+	// -SunturnShotName=<tag>: also keep a copy as Saved/SunturnDiagnostics-<tag>.txt.
+	// Only letters, digits and _ are accepted, so the tag is always a safe file name.
+	FString TagText;
+	if (FParse::Value(FCommandLine::Get(), TEXT("SunturnShotName="), TagText))
+	{
+		bool bTagOk = !TagText.IsEmpty();
+		for (const TCHAR Ch : TagText)
+		{
+			bTagOk = bTagOk && (FChar::IsAlnum(Ch) || Ch == TEXT('_'));
+		}
+		if (bTagOk)
+		{
+			ShotTag = TagText;
+		}
+		else
+		{
+			Diagnostics.Warn(FString::Printf(TEXT("-SunturnShotName=%s ignored (use only A-Z, a-z, 0-9, _)"), *TagText));
+		}
+	}
+	// -SunturnShotQuit: end the game about 3 seconds after the capture.
+	bShotQuit = FParse::Param(FCommandLine::Get(), TEXT("SunturnShotQuit"));
+
 	UGameUserSettings* UserSettings = UGameUserSettings::GetGameUserSettings();
 	const int32 StartLevel = (UserSettings != nullptr) ? UserSettings->GetOverallScalabilityLevel() : -1;
 	StartScalabilityLevel = StartLevel;
@@ -213,8 +252,9 @@ void ASunturnDirector::Tick(float DeltaSeconds)
 		Input = SunturnController->ConsumeInput();
 	}
 
-	// 2. shell keys
+	// 2. shell keys (and the automatic F9 of -SunturnShot)
 	HandleShellKeys(Input);
+	UpdateAutoShot();
 
 	// 3. simulation -> frame, 4. apply
 	if (bDataDirFound)
@@ -296,6 +336,38 @@ void ASunturnDirector::WriteReportAndScreenshot()
 	}
 	NoticeShowAt = ElapsedSeconds + 0.5f;
 	NoticeHideAt = ElapsedSeconds + 10.5f;
+}
+
+void ASunturnDirector::UpdateAutoShot()
+{
+	// ElapsedSeconds is the sum of Tick's DeltaSeconds since BeginPlay.
+	if (bShotPending && ElapsedSeconds >= ShotAtSeconds)
+	{
+		bShotPending = false;
+		Diagnostics.Info(TEXT("-SunturnShot: automatic F9"));
+		WriteReportAndScreenshot();   // exactly what F9 does
+		if (!ShotTag.IsEmpty())
+		{
+			const FString ReportPath = FSunturnDiagnostics::GetReportPath();
+			const FString TagPath = FPaths::Combine(FPaths::GetPath(ReportPath), FString::Printf(TEXT("SunturnDiagnostics-%s.txt"), *ShotTag));
+			if (IFileManager::Get().Copy(*TagPath, *ReportPath) != COPY_OK)
+			{
+				Diagnostics.Warn(FString::Printf(TEXT("could not copy the report to %s"), *TagPath));
+			}
+		}
+		if (bShotQuit)
+		{
+			QuitAtSeconds = ElapsedSeconds + 3.0f;   // leave time for the screenshot to be saved
+		}
+	}
+	if (QuitAtSeconds >= 0.0f && ElapsedSeconds >= QuitAtSeconds)
+	{
+		QuitAtSeconds = -1.0f;
+		Diagnostics.Info(TEXT("-SunturnShotQuit: ending the game"));
+		// The engine's "quit" command. In Play-in-Editor it only ends the Play session
+		// (ULocalPlayer::HandleExitCommand closes the PIE viewport), never the editor.
+		UKismetSystemLibrary::QuitGame(this, BoundController.Get(), EQuitPreference::Quit, false);
+	}
 }
 
 void ASunturnDirector::CycleQuality()
