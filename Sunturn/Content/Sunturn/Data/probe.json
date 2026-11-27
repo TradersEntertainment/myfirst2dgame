@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "about": "Shell probe scene (temporary, read by Shell/SunturnProbe.cpp). Scene space S: metres, +X right, +Y up, +Z into the screen.",
-  "start_hour": 6.5,
+  "about": "Shell probe scene (temporary, read by Shell/SunturnProbe.cpp). Scene space S: metres, +X right, +Y up, +Z into the screen. Rows may carry \"gap\": [x0, x1] (left empty so the calibration objects stay visible).",
+  "start_hour": 12.5,
   "texts": {
     "title": "SUNTURN · GÜNDÖNDÜ",
     "glyphs": "ğ ü ş ı ö ç İ Ğ Ü Ş Ö Ç â î û · — …",
@@ -13,9 +13,9 @@
       "Walk A/D · hurry Shift · turn time Tab+A/D, wheel, LB/RB · F1 info · F2 quality · F5 reload · F9 report"
     ],
     "import_missing": [
-      "Varlıklar henüz içe aktarılmadı. Unreal Editor'ü açın ve Python kurulumunun bitmesini bekleyin.",
+      "Varlıklar henüz içe aktarılmadı. Python kurulumu bitince (Output Log: 'Sunturn setup finished') F5'e basın ya da Stop ve tekrar Play.",
       "Günlük: Saved/Logs/SunturnSetup.log — şimdilik pembe yer tutucu kutular gösteriliyor.",
-      "Assets have not been imported yet. Open the Unreal Editor and wait for the Python setup to finish.",
+      "Assets have not been imported yet. When the Python setup has finished (Output Log: 'Sunturn setup finished'), press F5 or Stop and Play again.",
       "Log: Saved/Logs/SunturnSetup.log — pink placeholder boxes are shown for now."
     ],
     "calibration_missing": [
@@ -136,6 +136,10 @@
       "x0": -40,
       "x1": 40,
       "step": 7,
+      "gap": [
+        -4,
+        4
+      ],
       "z": -5.0,
       "scale": [
         0.7,
@@ -151,6 +155,10 @@
       "x0": -37,
       "x1": 40,
       "step": 9,
+      "gap": [
+        -4,
+        4
+      ],
       "z": -3.5,
       "scale": [
         1.2,
@@ -166,6 +174,10 @@
       "x0": -36,
       "x1": 36,
       "step": 6,
+      "gap": [
+        -4,
+        4
+      ],
       "z": 1.1,
       "scale": [
         0.45,

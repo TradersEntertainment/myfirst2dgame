@@ -91,7 +91,8 @@ private:
 	float Facing = 1.0f;
 	float WalkPhase = 0.0f;
 	float LokumX = -4.2f;
-	float CameraX = -3.0f;
+	float CameraX = 0.0f;              // starts on the calibration framing (see Update)
+	bool bHasMoved = false;            // false until the first walk input
 	float CameraVelocity = 0.0f;
 	float LookAhead = 0.0f;
 	float Lamp = 0.0f;

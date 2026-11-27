@@ -135,7 +135,7 @@ struct FSunturnCameraState
 	float FovVDeg = 24.7f;          // VERTICAL field of view
 	float FocusDistanceM = 16.0f;
 	float ApertureFstop = 2.8f;
-	float SensorWidthMm = 64.0f;
+	float SensorWidthMm = 300.0f;
 };
 
 // ---------------------------------------------------------------------------------------------

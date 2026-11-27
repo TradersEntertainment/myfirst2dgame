@@ -7,7 +7,7 @@ Sunturn/.vs/
 Sunturn/*.sln
 Sunturn/*.xcworkspace
 Sunturn/Content/Sunturn/Gen/
-Sunturn/Content/Sunturn/Data/gen_manifest.json
+Sunturn/Content/Sunturn/Data/gen_manifest.json*
 Sunturn/Content/Developers/
 Sunturn/Content/Collections/
 

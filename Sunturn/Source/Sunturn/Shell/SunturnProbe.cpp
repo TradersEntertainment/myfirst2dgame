@@ -2,8 +2,6 @@
 #include "Shell/SunturnProbe.h"
 
 #include "CoreMinimal.h"
-#include "Dom/JsonObject.h"
-#include "Dom/JsonValue.h"
 
 #include "Shell/SunturnAssetLibrary.h"
 #include "Shell/SunturnDiagnostics.h"
@@ -11,7 +9,10 @@
 #include "Shell/SunturnProbeSky.h"
 #include "Shell/SunturnSpace.h"
 
+#include "Core/st_json.h"
+
 #include <cmath>
+#include <cstddef>
 
 namespace
 {
@@ -27,79 +28,85 @@ namespace
 		return float(X & 0x00FFFFFFu) / 16777216.0f;
 	}
 
-	bool ReadPlacement(const TSharedPtr<FJsonObject>& Obj, FSunturnPlacement& Out)
+	bool ReadPlacement(const st::json::Value* Obj, FSunturnPlacement& Out)
 	{
 		Out = FSunturnPlacement();
-		Out.AssetId = SunturnFiles::GetString(Obj, TEXT("asset"), FString());
+		Out.AssetId = SunturnFiles::GetString(Obj, "asset", FString());
 		if (Out.AssetId.IsEmpty())
 		{
 			return false;
 		}
 		FSunturnVecS Pos;
-		SunturnFiles::GetVec3(Obj, TEXT("pos"), Pos);
+		SunturnFiles::GetVec3(Obj, "pos", Pos);
 		FSunturnVecS Scale(1.0f, 1.0f, 1.0f);
-		SunturnFiles::GetVec3(Obj, TEXT("scale"), Scale);
+		SunturnFiles::GetVec3(Obj, "scale", Scale);
 		Out.Xform.Pos = Pos;
-		Out.Xform.Rot = SunturnSpace::YawQuat(SunturnFiles::GetNumber(Obj, TEXT("yaw"), 0.0f));
+		Out.Xform.Rot = SunturnSpace::YawQuat(SunturnFiles::GetNumber(Obj, "yaw", 0.0f));
 		Out.Xform.Scale = Scale;
-		Out.TintHex = SunturnFiles::GetString(Obj, TEXT("tint"), FString());
-		Out.bCastShadows = SunturnFiles::GetBool(Obj, TEXT("shadows"), true);
+		Out.TintHex = SunturnFiles::GetString(Obj, "tint", FString());
+		Out.bCastShadows = SunturnFiles::GetBool(Obj, "shadows", true);
 		return true;
 	}
 
 	// Calls ReadPlacement for every object in an array field.
-	void ReadPlacementArray(const TSharedPtr<FJsonObject>& Root, const TCHAR* Field, TArray<FSunturnPlacement>& Out)
+	void ReadPlacementArray(const st::json::Value* Root, const char* Field, TArray<FSunturnPlacement>& Out)
 	{
-		const TArray<TSharedPtr<FJsonValue>>* Items = nullptr;
-		if (!Root.IsValid() || !Root->TryGetArrayField(Field, Items) || Items == nullptr)
+		const st::json::Value* Items = SunturnFiles::GetArray(Root, Field);
+		if (Items == nullptr)
 		{
 			return;
 		}
-		for (const TSharedPtr<FJsonValue>& Item : *Items)
+		for (std::size_t Index = 0; Index < Items->size(); ++Index)
 		{
-			const TSharedPtr<FJsonObject>* Obj = nullptr;
-			if (Item.IsValid() && Item->TryGetObject(Obj) && Obj != nullptr)
+			FSunturnPlacement Placement;
+			if (ReadPlacement(&Items->at(Index), Placement))
 			{
-				FSunturnPlacement Placement;
-				if (ReadPlacement(*Obj, Placement))
-				{
-					Out.Add(Placement);
-				}
+				Out.Add(Placement);
 			}
 		}
 	}
 
 	// "rows": a line of similar shapes along X at one depth (with a little deterministic variety).
 	// "jitter" 0 gives an exact grid, so two rows can be stacked (house + roof, trunk + crown).
-	void ExpandRows(const TSharedPtr<FJsonObject>& Root, TArray<FSunturnPlacement>& Out)
+	// "gap": [x0, x1] leaves that stretch empty (keeps the calibration objects in view).
+	void ExpandRows(const st::json::Value* Root, TArray<FSunturnPlacement>& Out)
 	{
-		const TArray<TSharedPtr<FJsonValue>>* Rows = nullptr;
-		if (!Root.IsValid() || !Root->TryGetArrayField(TEXT("rows"), Rows) || Rows == nullptr)
+		const st::json::Value* Rows = SunturnFiles::GetArray(Root, "rows");
+		if (Rows == nullptr)
 		{
 			return;
 		}
 		uint32 RowIndex = 0;
-		for (const TSharedPtr<FJsonValue>& Item : *Rows)
+		for (std::size_t Index = 0; Index < Rows->size(); ++Index)
 		{
 			++RowIndex;
-			const TSharedPtr<FJsonObject>* RowObj = nullptr;
-			if (!Item.IsValid() || !Item->TryGetObject(RowObj) || RowObj == nullptr)
+			const st::json::Value* Row = &Rows->at(Index);
+			if (!Row->is_object())
 			{
 				continue;
 			}
-			const TSharedPtr<FJsonObject>& Row = *RowObj;
-			const FString Asset = SunturnFiles::GetString(Row, TEXT("asset"), FString());
-			const float X0 = SunturnFiles::GetNumber(Row, TEXT("x0"), -30.0f);
-			const float X1 = SunturnFiles::GetNumber(Row, TEXT("x1"), 30.0f);
-			const float Step = SunturnFiles::GetNumber(Row, TEXT("step"), 5.0f);
-			const float Y = SunturnFiles::GetNumber(Row, TEXT("y"), 0.0f);
-			const float Z = SunturnFiles::GetNumber(Row, TEXT("z"), 10.0f);
-			const float Jitter = FMath::Clamp(SunturnFiles::GetNumber(Row, TEXT("jitter"), 0.2f), 0.0f, 0.9f);
-			const float YawJitter = SunturnFiles::GetNumber(Row, TEXT("yaw_jitter"), 20.0f);
+			const FString Asset = SunturnFiles::GetString(Row, "asset", FString());
+			const float X0 = SunturnFiles::GetNumber(Row, "x0", -30.0f);
+			const float X1 = SunturnFiles::GetNumber(Row, "x1", 30.0f);
+			const float Step = SunturnFiles::GetNumber(Row, "step", 5.0f);
+			const float Y = SunturnFiles::GetNumber(Row, "y", 0.0f);
+			const float Z = SunturnFiles::GetNumber(Row, "z", 10.0f);
+			const float Jitter = FMath::Clamp(SunturnFiles::GetNumber(Row, "jitter", 0.2f), 0.0f, 0.9f);
+			const float YawJitter = SunturnFiles::GetNumber(Row, "yaw_jitter", 20.0f);
 			FSunturnVecS Scale(1.0f, 1.0f, 1.0f);
-			SunturnFiles::GetVec3(Row, TEXT("scale"), Scale);
-			const FString Tint = SunturnFiles::GetString(Row, TEXT("tint"), FString());
-			const bool bShadows = SunturnFiles::GetBool(Row, TEXT("shadows"), true);
+			SunturnFiles::GetVec3(Row, "scale", Scale);
+			const FString Tint = SunturnFiles::GetString(Row, "tint", FString());
+			const bool bShadows = SunturnFiles::GetBool(Row, "shadows", true);
+			// Optional empty stretch [GapX0, GapX1]; [y, z] of the vector are ignored here.
+			float GapX0 = 0.0f;
+			float GapX1 = 0.0f;
+			const st::json::Value* Gap = SunturnFiles::GetArray(Row, "gap");
+			const bool bHasGap = Gap != nullptr && Gap->size() >= 2 && Gap->at(0).is_number() && Gap->at(1).is_number();
+			if (bHasGap)
+			{
+				GapX0 = Gap->at(0).as_float(0.0f);
+				GapX1 = Gap->at(1).as_float(0.0f);
+			}
 			if (Asset.IsEmpty() || Step <= 0.01f)
 			{
 				continue;
@@ -115,9 +122,14 @@ namespace
 				const float R2 = Hash01(RowIndex, uint32(I) * 3u + 1u);
 				const float R3 = Hash01(RowIndex, uint32(I) * 3u + 2u);
 				const float Size = 1.0f + Jitter * (2.0f * R1 - 1.0f);
+				const float PosX = BaseX + Step * 0.6f * Jitter * (R2 - 0.5f);
+				if (bHasGap && PosX >= GapX0 && PosX <= GapX1)
+				{
+					continue;
+				}
 				FSunturnPlacement Placement;
 				Placement.AssetId = Asset;
-				Placement.Xform.Pos = FSunturnVecS(BaseX + Step * 0.6f * Jitter * (R2 - 0.5f), Y, Z + Step * 0.4f * Jitter * (R3 - 0.5f));
+				Placement.Xform.Pos = FSunturnVecS(PosX, Y, Z + Step * 0.4f * Jitter * (R3 - 0.5f));
 				Placement.Xform.Rot = SunturnSpace::YawQuat(YawJitter * (2.0f * R3 - 1.0f));
 				Placement.Xform.Scale = FSunturnVecS(Scale.X * Size, Scale.Y * Size, Scale.Z * Size);
 				Placement.TintHex = Tint;
@@ -175,9 +187,9 @@ void FSunturnProbe::SetDefaultTexts()
 	TextHelp.Add(TEXT("F1 bilgi \u00B7 F2 kalite \u00B7 F5 verileri yeniden y\u00FCkle \u00B7 F9 rapor yaz"));
 	TextHelp.Add(TEXT("Walk A/D \u00B7 hurry Shift \u00B7 turn time Tab+A/D, wheel, LB/RB \u00B7 F1 info \u00B7 F2 quality \u00B7 F5 reload \u00B7 F9 report"));
 	TextImportMissing.Reset();
-	TextImportMissing.Add(TEXT("Varl\u0131klar hen\u00FCz i\u00E7e aktar\u0131lmad\u0131. Unreal Editor'\u00FC a\u00E7\u0131n ve Python kurulumunun bitmesini bekleyin."));
+	TextImportMissing.Add(TEXT("Varl\u0131klar hen\u00FCz i\u00E7e aktar\u0131lmad\u0131. Python kurulumu bitince (Output Log: 'Sunturn setup finished') F5'e bas\u0131n ya da Stop ve tekrar Play."));
 	TextImportMissing.Add(TEXT("G\u00FCnl\u00FCk: Saved/Logs/SunturnSetup.log \u2014 \u015Fimdilik pembe yer tutucu kutular g\u00F6steriliyor."));
-	TextImportMissing.Add(TEXT("Assets have not been imported yet. Open the Unreal Editor and wait for the Python setup to finish."));
+	TextImportMissing.Add(TEXT("Assets have not been imported yet. When the Python setup has finished (Output Log: 'Sunturn setup finished'), press F5 or Stop and Play again."));
 	TextImportMissing.Add(TEXT("Log: Saved/Logs/SunturnSetup.log \u2014 pink placeholder boxes are shown for now."));
 	TextCalibrationMissing.Reset();
 	TextCalibrationMissing.Add(TEXT("Kalibrasyon varl\u0131klar\u0131 eksik (pembe kutular):"));
@@ -245,48 +257,48 @@ bool FSunturnProbe::Load(const FString& DataDir, FSunturnDiagnostics& Diag)
 	SetDefaultTexts();
 
 	const FString ProbePath = DataDir / TEXT("probe.json");
-	TSharedPtr<FJsonObject> Root;
+	st::json::Value RootValue;
 	FString Error;
-	if (!SunturnFiles::LoadJsonObject(ProbePath, Root, Error))
+	if (!SunturnFiles::LoadJsonFile(ProbePath, RootValue, Error))
 	{
 		Diag.Warn(FString::Printf(TEXT("probe.json %s - using the small built-in scene"), *Error));
 		UseBuiltInScene();
 		Status = FString::Printf(TEXT("probe.json %s (built-in scene)"), *Error);
 		return false;
 	}
+	const st::json::Value* Root = &RootValue;
 
 	// ---- texts ----
-	const TSharedPtr<FJsonObject>* Texts = nullptr;
-	if (Root->TryGetObjectField(TEXT("texts"), Texts) && Texts != nullptr && Texts->IsValid())
+	if (const st::json::Value* Texts = SunturnFiles::GetObject(Root, "texts"))
 	{
-		TextTitle = SunturnFiles::GetString(*Texts, TEXT("title"), TextTitle);
-		TextGlyphs = SunturnFiles::GetString(*Texts, TEXT("glyphs"), TextGlyphs);
-		TextHandLine = SunturnFiles::GetString(*Texts, TEXT("hand_line"), TextHandLine);
+		TextTitle = SunturnFiles::GetString(Texts, "title", TextTitle);
+		TextGlyphs = SunturnFiles::GetString(Texts, "glyphs", TextGlyphs);
+		TextHandLine = SunturnFiles::GetString(Texts, "hand_line", TextHandLine);
 		TArray<FString> Lines;
-		SunturnFiles::GetStringArray(*Texts, TEXT("help"), Lines);
+		SunturnFiles::GetStringArray(Texts, "help", Lines);
 		if (Lines.Num() > 0) { TextHelp = Lines; }
-		SunturnFiles::GetStringArray(*Texts, TEXT("import_missing"), Lines);
+		SunturnFiles::GetStringArray(Texts, "import_missing", Lines);
 		if (Lines.Num() > 0) { TextImportMissing = Lines; }
-		SunturnFiles::GetStringArray(*Texts, TEXT("calibration_missing"), Lines);
+		SunturnFiles::GetStringArray(Texts, "calibration_missing", Lines);
 		if (Lines.Num() > 0) { TextCalibrationMissing = Lines; }
 	}
 
 	// ---- placeholder sizes: "placeholders": { "cal_board": [2, 2.09, 0.4] } ----
-	const TSharedPtr<FJsonObject>* Sizes = nullptr;
-	if (Root->TryGetObjectField(TEXT("placeholders"), Sizes) && Sizes != nullptr && Sizes->IsValid())
+	if (const st::json::Value* Sizes = SunturnFiles::GetObject(Root, "placeholders"))
 	{
-		for (const auto& Pair : (*Sizes)->Values)
+		for (std::size_t Index = 0; Index < Sizes->size(); ++Index)
 		{
+			const st::json::Member& Item = Sizes->member(Index);
 			FSunturnVecS Size;
-			if (SunturnFiles::GetVec3(*Sizes, *Pair.Key, Size))
+			if (SunturnFiles::ReadVec3(Item.value, Size))
 			{
-				PlaceholderSizes.Add(Pair.Key, Size);
+				PlaceholderSizes.Add(SunturnFiles::Utf8ToString(Item.key), Size);
 			}
 		}
 	}
 
 	// ---- statics and rows ----
-	ReadPlacementArray(Root, TEXT("statics"), Statics);
+	ReadPlacementArray(Root, "statics", Statics);
 	ExpandRows(Root, Statics);
 	for (const FSunturnPlacement& Placement : Statics)
 	{
@@ -297,11 +309,10 @@ bool FSunturnProbe::Load(const FString& DataDir, FSunturnDiagnostics& Diag)
 	}
 
 	// ---- the calibration board is a moving prop (to test emissive control) ----
-	const TSharedPtr<FJsonObject>* Board = nullptr;
-	if (Root->TryGetObjectField(TEXT("board"), Board) && Board != nullptr && Board->IsValid())
+	if (const st::json::Value* Board = SunturnFiles::GetObject(Root, "board"))
 	{
 		FSunturnPlacement BoardPlacement;
-		if (ReadPlacement(*Board, BoardPlacement))
+		if (ReadPlacement(Board, BoardPlacement))
 		{
 			BoardAsset = BoardPlacement.AssetId;
 			BoardXform = BoardPlacement.Xform;
@@ -314,30 +325,27 @@ bool FSunturnProbe::Load(const FString& DataDir, FSunturnDiagnostics& Diag)
 	}
 
 	// ---- lights, sounds, start hour ----
-	const TSharedPtr<FJsonObject>* Lantern = nullptr;
-	if (Root->TryGetObjectField(TEXT("lantern"), Lantern) && Lantern != nullptr && Lantern->IsValid())
+	if (const st::json::Value* Lantern = SunturnFiles::GetObject(Root, "lantern"))
 	{
-		LanternX = SunturnFiles::GetNumber(*Lantern, TEXT("x"), LanternX);
-		LanternZ = SunturnFiles::GetNumber(*Lantern, TEXT("z"), LanternZ);
-		LanternCd = SunturnFiles::GetNumber(*Lantern, TEXT("cd"), LanternCd);
+		LanternX = SunturnFiles::GetNumber(Lantern, "x", LanternX);
+		LanternZ = SunturnFiles::GetNumber(Lantern, "z", LanternZ);
+		LanternCd = SunturnFiles::GetNumber(Lantern, "cd", LanternCd);
 	}
-	LokumCd = SunturnFiles::GetNumber(Root, TEXT("lokum_light_cd"), LokumCd);
-	const TSharedPtr<FJsonObject>* Ambience = nullptr;
-	if (Root->TryGetObjectField(TEXT("ambience"), Ambience) && Ambience != nullptr && Ambience->IsValid())
+	LokumCd = SunturnFiles::GetNumber(Root, "lokum_light_cd", LokumCd);
+	if (const st::json::Value* Ambience = SunturnFiles::GetObject(Root, "ambience"))
 	{
-		AmbienceDay = SunturnFiles::GetString(*Ambience, TEXT("day"), FString());
-		AmbienceNight = SunturnFiles::GetString(*Ambience, TEXT("night"), FString());
+		AmbienceDay = SunturnFiles::GetString(Ambience, "day", FString());
+		AmbienceNight = SunturnFiles::GetString(Ambience, "night", FString());
 	}
-	const TSharedPtr<FJsonObject>* UiSounds = nullptr;
-	if (Root->TryGetObjectField(TEXT("ui_sounds"), UiSounds) && UiSounds != nullptr && UiSounds->IsValid())
+	if (const st::json::Value* UiSounds = SunturnFiles::GetObject(Root, "ui_sounds"))
 	{
-		UiSelectSound = SunturnFiles::GetString(*UiSounds, TEXT("select"), FString());
+		UiSelectSound = SunturnFiles::GetString(UiSounds, "select", FString());
 	}
 	// The start hour applies only once (F5 keeps the current hour; -SunturnHour= wins).
-	double StartHour = 0.0;
-	if (!bHourInitialized && Root->TryGetNumberField(TEXT("start_hour"), StartHour))
+	const st::json::Value* StartHour = Root->find("start_hour");
+	if (!bHourInitialized && StartHour != nullptr && StartHour->is_number())
 	{
-		SetHour(static_cast<float>(StartHour));
+		SetHour(StartHour->as_float(Hour));
 	}
 
 	Status = FString::Printf(TEXT("probe.json: %d static placements, %d calibration ids"), Statics.Num(), CalibrationIds.Num());
@@ -400,8 +408,15 @@ void FSunturnProbe::Update(float DeltaSeconds, const FSunturnInput& Input, FSunt
 	LokumX += FMath::Clamp((LokumTarget - LokumX) * 1.5f, -1.8f, 1.8f) * Dt;
 
 	// ---- camera: critically damped follow with look-ahead (TECH_SPEC 8) ----
-	LookAhead = MoveToward(LookAhead, Facing * 1.4f, 1.5f * Dt);
-	const float CameraTarget = LaleX + LookAhead;
+	// Until the player first walks, the camera holds the calibration framing (x = 0, the same
+	// shot as previews/assets/cal/cal_scene_expected.jpg), so a screenshot taken right after
+	// Play can be compared with that picture.
+	if (FMath::Abs(Move) > 0.1f)   // Move is 0 while Tab turns the hour, so that does not count
+	{
+		bHasMoved = true;
+	}
+	LookAhead = MoveToward(LookAhead, bHasMoved ? Facing * 1.4f : 0.0f, 1.5f * Dt);
+	const float CameraTarget = bHasMoved ? LaleX + LookAhead : 0.0f;
 	const float Omega = 2.5f;
 	const int32 Substeps = 4;
 	const float SubDt = Dt / float(Substeps);
@@ -420,8 +435,11 @@ void FSunturnProbe::Update(float DeltaSeconds, const FSunturnInput& Input, FSunt
 	Out.Camera.Target = FSunturnVecS(CameraX, 1.6f, 0.0f);
 	Out.Camera.FovVDeg = 24.7f;
 	Out.Camera.FocusDistanceM = std::sqrt(16.0f * 16.0f + 1.0f * 1.0f);
+	// Large virtual sensor: Unreal derives the focal length from sensor width and FOV, and the
+	// blur grows with it. 300 mm at f/2.8 blurs the fore layer by about 10 px at 1920 wide
+	// (64 mm gave about 2 px, which TSR hides): the "miniature" look of TECH_SPEC 8.
 	Out.Camera.ApertureFstop = 2.8f;
-	Out.Camera.SensorWidthMm = 64.0f;
+	Out.Camera.SensorWidthMm = 300.0f;
 
 	// ---- statics: only handed over when they changed ----
 	if (AppliedStaticRevision != StaticRevision)
