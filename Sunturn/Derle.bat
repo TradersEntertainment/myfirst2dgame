@@ -99,7 +99,7 @@ exit /b 0
 
 :failure
 echo  Hata iceren satirlar / lines with errors:
-findstr /i /c:": error" /c:"error:" "%LOG_FILE%"
+findstr /i /c:": error" /c:"error:" /c:"Live Coding" "%LOG_FILE%"
 echo.
 echo  ==========================================================================
 echo   HATA  (failure, kod / code %RESULT%)
