@@ -28,6 +28,7 @@ class UCameraComponent;
 class UInstancedStaticMeshComponent;
 class UMaterialInstanceDynamic;
 class USceneComponent;
+class USkinnedMeshComponent;
 class UStaticMeshComponent;
 class USunturnAssetLibrary;
 class USunturnAudio;
@@ -92,6 +93,10 @@ private:
 
 	UPROPERTY()
 	TObjectPtr<USunturnAudio> Audio;
+
+	// EXPERIMENT (-SunturnSkelTest=pose|anim, Shell/SunturnSkelTest.cpp); null unless the switch is given.
+	UPROPERTY()
+	TObjectPtr<USkinnedMeshComponent> SkelTest;
 
 	// ---- plain C++ state ----
 	TWeakObjectPtr<APlayerController> BoundController;
