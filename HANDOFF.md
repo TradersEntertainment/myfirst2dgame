@@ -55,6 +55,55 @@ verified here with Blender renders.
   is how compile errors get fixed without human round-trips. It cannot press keys in the editor;
   Play and F9 are still the owner's two-minute job.
 
+## 2b. News of the second session's evening (read this before §3 — it supersedes parts of it)
+
+**The owner changed the brief** (2026-11-27, verbatim spirit): "Make a very innovative game, go beyond the
+limits, everyone should say *wow, how is that a mechanic*; you have access to everything, run as many Opus
+agents as you need, do not ask me for permission; the rest is yours." Quota is no longer the constraint it was;
+still say how big a step is, but do not wait for an answer.
+
+**The signature mechanic was redesigned.** A design contest (five independent designers, the director's own
+seed, a prior-art researcher, three judges; record in `docs/design/contest/`) chose **"Işığın Saati / The Hour
+in the Light"**: the chapter's sky keeps its hour (astrolabe, as before), but *every flame remembers the hour it
+was lit in*, and whatever its light touches lives by that hour. Lokum's lantern carries an hour; a taper passes
+it from flame to flame; the collected lenses are burning-glasses that kindle their hour anywhere; shadow blocks
+it. Final design: `docs/design/MECHANIC.md`, `CHAPTERS_V2.md`, `CORE_DELTA.md`, Turkish one-pager
+`docs/design/OZET_TR.md` (written by the workflow `tools/workflows/sunturn-mechanic-design-*.js`; **if those files
+are missing, that workflow did not finish — re-run it**). The bible, the character sheet and the chapter
+documents are updated by the same workflow. Things to stay clear of: Michael Ende's *Momo* (girl, tortoise,
+frozen world, hours handed out) and the time-shift spheres of well-known games — "glints, not a globe".
+The biggest open risk is readability by day; the first thing to build is the **readability slice** described in
+`CORE_DELTA.md`.
+
+**The Unreal probe has been built and photographed on the owner's PC without the owner.**
+- Evidence and full reports: `docs/handoff/pc_runs/2026-11-27/` (REPORT.md, captures in `auto/`, `auto3/`).
+  First build: 0 errors. Import: 3 meshes, 239 sounds, 0 errors. GPU: RTX 3090, about 135 fps.
+- New shell switches for unattended runs: `-SunturnShot=<s>`, `-SunturnShotName=<tag>`, `-SunturnShotQuit`
+  (run with `UnrealEditor.exe Sunturn.uproject -game -windowed -ResX=1920 -ResY=1080 -unattended ...`).
+- The PC helper session (`create_session` on the bridge environment, see §2) runs in permission mode Auto; it
+  is briefed in English, commits and pushes to the session branch, and cannot press keys.
+- **The Linux gate lags behind the PC after every helper round**: when the helper changes shell or setup code
+  against the real headers, `native/mock_compile.sh` and `pipeline/tests/test_setup.py` fail here until the
+  facts files, the stub generator and the fake `unreal` module are taught the same facts. Run that catch-up
+  after each round (one agent), with the helper's REPORT.md as evidence.
+- Hardware ray tracing is pinned off (one start-up GPU hang with it on).
+
+**Tools the owner connected today.**
+- **Tripo** (AI 3D models; annual plan, about 25,000 credits a month): the subscription credits work only
+  through Tripo Studio and its **MCP server**, which is installed in Claude Code *on the owner's PC*
+  (`claude mcp add ... tripo https://msapi.tripo3d.ai/mcp`, authorised). So model generation runs through a PC
+  helper session. A REST key for `api.tripo3d.ai` is also stored as a network secret here, but that wallet has
+  **0 credits**. Nothing has been generated yet; the plan is a style test on 4-5 real assets before any production use.
+- **ElevenLabs**: still broken — the secret is stored under the header `Authorization`; it must be `xi-api-key`.
+
+**Scheduled reminders no longer work.** After the trust elevation needed for the PC helper
+(`confirm_repository_trust`), `send_later` / triggers into this session fail with ACCESS_DENIED. Chain work
+through task-completion wake-ups instead: workflows notify on completion, and a background shell loop that
+polls `git ls-remote` wakes the session when the PC helper pushes.
+
+**Concurrency.** A workflow here runs at most two agents at a time (4 CPU cores). Do not put a long side lane
+into the same workflow as the critical path.
+
 ## 3. State of the work
 
 ### Finished and verified here
