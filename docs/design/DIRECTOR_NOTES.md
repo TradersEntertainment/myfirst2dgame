@@ -86,3 +86,21 @@ binding for every design made from now on:
 - one deliberate rule change: where a morning pool and an evening pool touch there is a SEAM;
 - director's default, pending the owner's word: all of version 1 takes place in Saatli (twelve households);
   the story and chapter documents are NOT rewritten for this until the owner has seen a one-page proposal.
+
+## 7. The story and art pass is in (workflow `sunturn-story-art-v2`, reports `docs/handoff/reports/story2__*.md`)
+The writer, the art director, three adversarial reviewers and an editor rewrote `GAME_BIBLE.md`,
+`CHARACTERS.md`, `design/NOTEBOOK.md`, `chapters/*.md` (journey frame), `ART_DIRECTION.md`,
+`design/LOOK_FRAME_BRIEF.md` and `design/OZET_TR.md`. The director's answers to the editor's open questions:
+- **Calendar: yes.** Grandfather (Sabri Usta) born 1922, at sea 1946–52, dies in October 2004; Lale is 31; the
+  town has electricity and the lantern is his ritual, which makes it stranger and better. The year is still
+  never shown on screen.
+- **The look is judged by Frame B** ("the two clocks": the tower's 5:17 above, the shop clock's 6:47 under the
+  lantern), with Frame A as the gameplay and readability frame; 1920×1080 in Blender, larger only from the
+  real engine.
+- Nebahat's murmured line inside the pool, crossing a promise in the book with a held input, Lokum turning
+  toward a lit taper within 2 m as default behaviour, the Turkish label "Yatsı" for the 22:00 lens: **yes** to
+  all four, each to be checked for readability in the first playable scene.
+- **The name Lokum** stays unless the owner says otherwise.
+- **One town or the journey** is the owner's decision (see §6 and `PREMISE_V3.md`). Until then the journey
+  chapters stand as written and nothing more is built on them; what this pass made — the man, the notebook's
+  voice, the second tea glass, the northern secret, the art direction, KF1 — survives either way.
