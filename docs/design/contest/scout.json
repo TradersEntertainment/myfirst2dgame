@@ -1,0 +1,239 @@
+{
+ "summary": "All six entries are variants of one idea: a carried or placed zone where things live at a different time of day, sitting on top of the existing hour-turning sky. That shared core is not new. The closest precedent is The Legend of Zelda: Skyward Sword (2011). Its Timeshift Stones put a sphere of the past around a point, and inside that sphere machines run and creatures come alive. Its Timeshift Orb is built to be carried and set into sockets, and a Timeshift Stone rides on the Skipper's boat, carrying a moving circle of the past across the Sand Sea. Ary and the Secret of Seasons (2020) puts spheres of another season into the world: inside a sphere water freezes, plants change and snow falls. Its spheres form around the hero or are fired onto spots with a slingshot, and the studio published a devblog about them. Braid World 6 (a ring that slows time in a radius) and Unbound: Worlds Apart (a 2D portal bubble around the player where another world's rules apply) also support 'local zone of another state in a 2D or 2.5D scene'. Planet Alpha (2018, a 2.5D side-scroller) already sells 'turn the day and the world reacts', which is the base layer here. Flashlight games that show the past inside the light are common jam and indie fare (Brightened Past, Timelight, Duskbeam's beam-only reality). So none of the entries scores high on the 'pocket of another hour' alone. The new parts are specific: the zone is an hour of the day (a value you can pick and blend, not past versus present or a season); its contents are everyday routines; the hours are collected at real places and taken to other places; the carrier is a slow companion; and, mainly in A and C, the hour spreads by the ordinary physics of light (flame-to-flame inheritance, blocking, the player's own shadow, beams). I found no shipped game where the time of day is local and is spread by fire and shadow, though my searches cannot rule out small jam games. The biggest originality risk is not a game. Michael Ende's novel Momo (1973) has a time-keeper old man (Master Hora); a frozen city where only the girl and a tortoise (Cassiopeia) can move, because the girl carries an hour-lily; and hours as flowers or collectables. A frozen town in which only a girl and a tortoise carrying 'an hour' bring motion, with a grandfather figure behind the hours, reads as Momo. That affects the prologue of A, B, C, D and E most. Steer away by keeping the town's stuck-ness a calm stopped clock rather than a frozen tableau of people and water, and by not making the tortoise the only thing that moves. Keep Lokum's traits far from Cassiopeia's: no messages on his shell and no seeing the future. Do not frame the lenses as hours handed out by an old keeper of time.",
+ "concepts": [
+  {
+   "source": "entry-A",
+   "name_en": "The Hour in the Light",
+   "closest": [
+    {
+     "title": "The Legend of Zelda: Skyward Sword: Timeshift Stones and the carried Timeshift Orb",
+     "url": "https://zeldawiki.wiki/wiki/Timeshift_Stone",
+     "similarity": "high",
+     "note": "The same structure: a sphere around a source where another time holds, and things like machines and creatures come to life inside it. The Orb is carried and slotted in. It differs in that it is binary (past or present) and has no idea of light: no blocking, no inheritance, no beams."
+    },
+    {
+     "title": "Breath of the Wild: carrying the Blue Flame",
+     "url": "https://www.zeldadungeon.net/wiki/Blue_Flame",
+     "similarity": "medium",
+     "note": "A special flame is carried on a torch, lit pedestals keep it and become relay points, and the chain lights a furnace. That is A's rule 3 without the hour payload. Flame-relay puzzles are familiar; carrying an hour through them is the new part."
+    },
+    {
+     "title": "Braid, World 6 ring",
+     "url": "https://en.wikipedia.org/wiki/Braid_(video_game)",
+     "similarity": "medium",
+     "note": "A placed radius with different time behaviour. It changes the speed of time, not which hour it is, and has no light or shadow rules."
+    },
+    {
+     "title": "Flashlight-shows-the-past games (Brightened Past, Timelight, Duskbeam)",
+     "url": "https://wormadev.itch.io/duskbeam",
+     "similarity": "medium",
+     "note": "In these games the light cone defines a second reality or time. A replaces 'past versus present' with any hour and adds propagation by fire."
+    },
+    {
+     "title": "Sky: Children of the Light (passing a flame from candle to candle)",
+     "url": "https://www.thatskygame.com/",
+     "similarity": "low",
+     "note": "Shares the feeling of passing a flame between candles. The flame carries no state."
+    },
+    {
+     "title": "Majora's Mask and Planet Alpha (NPC and plant schedules by hour, but global)",
+     "url": "https://blog.playstation.com/archive/2018/03/12/control-an-alien-worlds-day-night-cycle-in-bewitching-ps4-puzzle-platformer-planet-alpha",
+     "similarity": "medium",
+     "note": "Both share 'the world reacts to the hour', and Planet Alpha does it in 2.5D. A makes that hour local."
+    }
+   ],
+   "novelty": 6,
+   "what_is_new": "The hour behaves like a property of light. It is carried by a flame, inherited when one flame lights another, blocked by occluders and by the player's own body (Lale as a 'time-shade'), and thrown along beams. Emergent uses fall out of that, such as herding animals with the edge of a pool or a 'rumour of morning' spreading from lamp to lamp. I found no shipped precedent for this combination; the radius pocket itself is not new.",
+   "originality_risk": "The frozen prologue town is close to Momo: water standing as glass, a pigeon hanging mid-flap, and only the girl and a tortoise whose light brings motion. The trailer shot of a dry circle walking through the sea also echoes Skyward Sword's timeshift boat on the sand sea, and the Moses parting-the-waters image. To steer clear, make the prologue a calmly stopped clock with breathing life (cats, wind) rather than a frozen tableau, and give Lokum no Cassiopeia traits. Lead the marketing with flames passing hours and Lale's shadow, not with the bubble. Never use the words 'timeshift' or 'hour-lily'."
+  },
+  {
+   "source": "entry-B",
+   "name_en": "The Pocket Hour (directional pocket sun)",
+   "closest": [
+    {
+     "title": "Skyward Sword: Timeshift Stones, the Timeshift Orb and the timeshift boat",
+     "url": "https://zeldawiki.wiki/wiki/Timeshift_Stone",
+     "similarity": "high",
+     "note": "A carried sphere of another time that moves through a world at a different time. B's moving island of night is the same toy with an hour in place of the past."
+    },
+    {
+     "title": "Ary and the Secret of Seasons: season spheres",
+     "url": "https://exiin.com/blog/deep-dive-in-the-seasons-spheres-ary-and-the-secret-of-seasons-devblog/",
+     "similarity": "high",
+     "note": "A local sphere of another season that changes plants, water and snow inside it. B's Noon pocket melting snow and closing flowers is the same readout with hours in place of seasons."
+    },
+    {
+     "title": "Unbound: Worlds Apart: portal bubble around the player",
+     "url": "https://www.godisageek.com/reviews/unbound-worlds-apart-review",
+     "similarity": "medium",
+     "note": "A 2D side-scroller where a circle around the hero applies another world's rules. It shows the 'bubble of other rules in 2D' look has already shipped."
+    },
+    {
+     "title": "Shadow puzzles where the player sets the sun direction (The Witness sun-angle puzzles, Shadowmatic, sundial puzzles in adventure games)",
+     "url": "https://en.wikipedia.org/wiki/The_Witness_(2016_video_game)",
+     "similarity": "medium",
+     "note": "B's Prague sundials and Nil sun-boat are classic 'aim the light to cast a shadow on a mark' puzzles. What is fresh is that the light comes from a lens hour."
+    },
+    {
+     "title": "Braid, World 6 ring",
+     "url": "https://en.wikipedia.org/wiki/Braid_(video_game)",
+     "similarity": "medium",
+     "note": "A radius of different time behaviour that changes speed rather than the hour."
+    }
+   ],
+   "novelty": 5,
+   "what_is_new": "The pocket is lit by a small sun from the lens hour's real direction in this place, so its shadows are puzzle inputs (sundials, level rays). In P the pocket also runs stopped time, and in the finale it grows to fill the town. The rest is the familiar carried bubble.",
+   "originality_risk": "The core 'island of night carried by a companion' image is very close to Skyward Sword's timeshift visuals and to Ary's season spheres, so a reviewer will say 'Timeshift Stone with hours'. The P chapter's clocks running only near the tortoise in a stopped town echoes Momo. To steer clear, make the directional sun and its shadows the signature visual and say less about 'the bubble'. Avoid a hard-edged spherical dome; a pool of light with glints reads differently from Zelda's blue-white sphere."
+  },
+  {
+   "source": "entry-C",
+   "name_en": "The Carried Hour (flames remember hours)",
+   "closest": [
+    {
+     "title": "Skyward Sword: Timeshift Stones and the carried orb",
+     "url": "https://zeldawiki.wiki/wiki/Timeshift_Stone",
+     "similarity": "high",
+     "note": "The entry names this itself: a carried pocket of another time. C differs by allowing many fixed pockets at once and a continuous hour."
+    },
+    {
+     "title": "Breath of the Wild: Blue Flame relay",
+     "url": "https://www.zeldadungeon.net/wiki/Blue_Flame",
+     "similarity": "medium",
+     "note": "A special flame is carried, kept by lit pedestals, and relit from them. C's 'a flame lit from another takes its hour and keeps it' is that relay with an hour payload."
+    },
+    {
+     "title": "Majora's Mask: overlapping NPC schedules (Anju and Kafei), and schedule puzzles in The Sexy Brutale",
+     "url": "https://en.wikipedia.org/wiki/The_Legend_of_Zelda:_Majora%27s_Mask",
+     "similarity": "medium",
+     "note": "Puzzles about whose routine overlaps whose. C's Street of Four Hours makes four schedules true at once in space rather than in time, which is a real twist."
+    },
+    {
+     "title": "Sky: Children of the Light: flame passing",
+     "url": "https://www.thatskygame.com/",
+     "similarity": "low",
+     "note": "A tonal neighbour only."
+    },
+    {
+     "title": "Ary and the Secret of Seasons: season spheres",
+     "url": "https://exiin.com/blog/deep-dive-in-the-seasons-spheres-ary-and-the-secret-of-seasons-devblog/",
+     "similarity": "medium",
+     "note": "Several local zones of another 'time of year' coexist. Ary forbids overlap; C spaces its pockets so they do not overlap, which is similar in practice."
+    }
+   ],
+   "novelty": 6,
+   "what_is_new": "Fire is the carrier of time. Inheritance makes many persistent pockets of different hours, so one street holds four times of day at once to satisfy concurrent schedules. Blocked light carries no hour. Fog that answers to the beam's hour gives a lighthouse that throws an hour. The Street of Four Hours puzzle is the strongest single idea among the six entries.",
+   "originality_risk": "The ticking-room prologue (clocks running only in the tortoise's light) and Grandpa's 'last afternoon' carried by the tortoise lean toward Momo's Cassiopeia and Master Hora, and the 16:40 amber glass makes Grandpa read as a giver of hours. Keep the story to Grandpa's warm memory, not a mystic keeper of time. Lead with flame inheritance, not with pockets, to stay clear of Skyward Sword."
+  },
+  {
+   "source": "entry-D",
+   "name_en": "The Pocket Hour (pour, pause, pocket sun)",
+   "closest": [
+    {
+     "title": "Skyward Sword: Timeshift Orb and boat",
+     "url": "https://zeldawiki.wiki/wiki/Timeshift_Stone",
+     "similarity": "high",
+     "note": "A carried sphere of another time. Even the stepping stones rising out of the sea inside the circle mirror sand turning back into water around the timeshift boat."
+    },
+    {
+     "title": "Braid World 6 ring, and Breath of the Wild Stasis",
+     "url": "https://en.wikipedia.org/wiki/Braid_(video_game)",
+     "similarity": "medium",
+     "note": "D's 'pin the current hour to pause an ember' is a local time-freeze field, which these games already have (the Braid ring slows time in a radius; Stasis freezes one object)."
+    },
+    {
+     "title": "Ary and the Secret of Seasons",
+     "url": "https://exiin.com/blog/deep-dive-in-the-seasons-spheres-ary-and-the-secret-of-seasons-devblog/",
+     "similarity": "high",
+     "note": "A local sphere of another season with environmental readouts."
+    },
+    {
+     "title": "The Gardens Between",
+     "url": "https://en.wikipedia.org/wiki/The_Gardens_Between",
+     "similarity": "low",
+     "note": "Matches the tone and the scrubbed time, and has a carried lantern, but the lantern holds light orbs, not an hour."
+    },
+    {
+     "title": "Shadow-clock and sundial puzzles (Tomb Raider, Myst-likes, The Witness)",
+     "url": "https://en.wikipedia.org/wiki/The_Witness_(2016_video_game)",
+     "similarity": "medium",
+     "note": "The Nil shadow clock and Prague sundial are familiar puzzle types fed by a new light source."
+    }
+   ],
+   "novelty": 5,
+   "what_is_new": "Pouring the current sky hour into the companion makes a 'pause' for things that run on time (the incense ember), and lens hours serve as shadow keys that a chapter's arc can never produce (a 9.5° sun at Egyptian noon). The pentatonic lens ring is a nice feel detail but not a mechanic.",
+   "originality_risk": "This is the closest of the six to a plain 'Timeshift bubble with hours'. The trailer shot (stones rising out of the sea around a walker) can read as Skyward Sword or as the parting of the sea. The finale growing a pocket over the town is shared with B, C and E. Make the pause-and-pour and the shadow-key puzzles the signature, and change the Kuzey trailer shot."
+  },
+  {
+   "source": "entry-E",
+   "name_en": "The Carried Hour (lantern globe)",
+   "closest": [
+    {
+     "title": "Momo by Michael Ende (novel): frozen city, a girl with an hour-lily, the tortoise Cassiopeia",
+     "url": "https://en.wikipedia.org/wiki/Momo_(novel)",
+     "similarity": "high",
+     "note": "Not a game, but E's prologue is that scene: a whole town frozen, and only the girl and a tortoise carrying 'an hour' move and bring motion. The 'globe of running 05:17' carried by a tortoise is the hour-lily in other clothes."
+    },
+    {
+     "title": "Skyward Sword: Timeshift Stones and the carried orb",
+     "url": "https://zeldawiki.wiki/wiki/Timeshift_Stone",
+     "similarity": "high",
+     "note": "A carried sphere where a stopped world (dead machines) runs again."
+    },
+    {
+     "title": "Ary and the Secret of Seasons",
+     "url": "https://exiin.com/blog/deep-dive-in-the-seasons-spheres-ary-and-the-secret-of-seasons-devblog/",
+     "similarity": "high",
+     "note": "A local sphere of another 'time' with thaw and freeze readouts, like the Japan snow puzzle."
+    },
+    {
+     "title": "Braid, World 6 ring",
+     "url": "https://en.wikipedia.org/wiki/Braid_(video_game)",
+     "similarity": "medium",
+     "note": "A local time field."
+    },
+    {
+     "title": "Quantum Break and TimeShift: local time bubbles",
+     "url": "https://en.wikipedia.org/wiki/Quantum_Break",
+     "similarity": "low",
+     "note": "Combat time bubbles."
+    }
+   ],
+   "novelty": 4,
+   "what_is_new": "Little beyond B and D. The modulate-tinted 'snow-globe' look is the main difference. The 'two figure windows that each want a different hour' puzzle and the puffins woken by dawn as a living marker are nice puzzle uses, but they are uses rather than a new mechanic.",
+   "originality_risk": "This is the highest Momo risk of the six: a frozen town that only moves inside the light of a tortoise's lantern, the girl as the only free mover, and the tortoise carrying the one running hour. To steer clear, drop the fully frozen town (stiff laundry, hanging water, cats frozen mid-yawn) and keep the town alive but stuck at one hour. The bubble look is also Skyward Sword's."
+  },
+  {
+   "source": "entry-F",
+   "name_en": "Hour Jars",
+   "closest": [
+    {
+     "title": "Ary and the Secret of Seasons: season spheres",
+     "url": "https://exiin.com/blog/deep-dive-in-the-seasons-spheres-ary-and-the-secret-of-seasons-devblog/",
+     "similarity": "high",
+     "note": "Very close: spheres of another season placed in the world (around Ary or fired onto spots), with freeze and thaw, blooming and snow inside. Ary forbids overlap and allows one sphere per season. F's overlap blending and eclipse are the differences."
+    },
+    {
+     "title": "Skyward Sword: Timeshift Stones and the Timeshift Orb",
+     "url": "https://zeldawiki.wiki/wiki/Timeshift_Stone",
+     "similarity": "high",
+     "note": "A sphere of another time that opens around a device, and the Orb set into authored sockets matches F's tripods. The 'Lokum carries a jar' part is the carried orb."
+    },
+    {
+     "title": "Colour-mixing light puzzles (overlap of two coloured lights gives a third)",
+     "url": "https://en.wikipedia.org/wiki/Hue_(video_game)",
+     "similarity": "medium",
+     "note": "F's 'dawn + noon overlap = mid-morning' is the colour-mix grammar applied to hours. Mixing puzzles are common; mixing hours is fresh."
+    },
+    {
+     "title": "Unbound: Worlds Apart",
+     "url": "https://www.godisageek.com/reviews/unbound-worlds-apart-review",
+     "similarity": "medium",
+     "note": "A placed or worn circle of other rules in 2D."
+    }
+   ],
+   "novelty": 5,
+   "what_is_new": "When two jars overlap, the overlap takes the hour halfway between them on the dial, so you can make an hour you do not own (16:00 from Noon and Blue Hour). Opposite hours make an 'eclipse' state that acts as its own key. Neither Ary nor Skyward Sword combines zones. The rest (stands, a carried jar) is established.",
+   "originality_risk": "Placing a lens on a tripod to open a dome of another season or time is visually and structurally Ary's season spheres plus Skyward Sword's orb socket. A visible soap-bubble dome makes the resemblance stronger. Make overlap mixing and the eclipse the hook, and design the visuals around the small orb sun or moon and its shadows rather than a sphere wall. The entry is also thin on rules, kindness and implementation compared with the others."
+  }
+ ]
+}
