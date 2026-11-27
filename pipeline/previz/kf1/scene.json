@@ -95,7 +95,7 @@
    "name": "door",
    "asset": "sat_workshop_door",
    "pos": [
-    106.0,
+    106.15,
     0.0,
     1.55
    ],
@@ -117,7 +117,7 @@
    "name": "notice",
    "asset": "sat_vefat_ilani",
    "pos": [
-    106.2,
+    106.36,
     1.6,
     1.355
    ],
@@ -224,11 +224,11 @@
    "asset": "sat_shop_clock",
    "pos": [
     105.2,
-    2.22,
+    2.2032,
     0.94
    ],
    "yaw": 0,
-   "state": "case back on the straps at z 1.00",
+   "state": "scaled 1.06 (ART 2.1: <= 10 % for readability; dial 59 px at the game camera)",
    "block": [
     [
      105.2,
@@ -239,7 +239,8 @@
      0.08,
      "#D8D0BE"
     ]
-   ]
+   ],
+   "scale": 1.06
   },
   {
    "name": "clock_straps",
@@ -249,19 +250,21 @@
     2.5,
     1.1
    ],
-   "yaw": 0
+   "yaw": 0,
+   "scale": 1.06
   },
   {
    "name": "clock_disc",
    "asset": "sat_aperture_disc",
    "pos": [
     105.2,
-    2.53,
+    2.5318,
     0.904
    ],
    "yaw": 0,
    "roll": 72.0,
-   "state": "sun half under the sea (18:47)"
+   "state": "sun half under the sea (18:47)",
+   "scale": 1.06
   },
   {
    "name": "clock_mask",
@@ -271,7 +274,8 @@
     2.5,
     0.9
    ],
-   "yaw": 0
+   "yaw": 0,
+   "scale": 1.06
   },
   {
    "name": "clock_minute",
@@ -283,7 +287,8 @@
    ],
    "yaw": 0,
    "roll": 282.0,
-   "state": "6:47"
+   "state": "6:47",
+   "scale": 1.06
   },
   {
    "name": "clock_hour",
@@ -295,7 +300,8 @@
    ],
    "yaw": 0,
    "roll": 203.5,
-   "state": "6:47"
+   "state": "6:47",
+   "scale": 1.06
   },
   {
    "name": "window_pool",
@@ -345,12 +351,12 @@
    "name": "neighbour",
    "asset": "chr_neighbour",
    "pos": [
-    104.6,
-    2.47,
-    1.72
+    104.74,
+    2.55,
+    1.24
    ],
-   "yaw": -12,
-   "state": "seated on the floor cushions, tea glass in her hand",
+   "yaw": -20,
+   "state": "upper body, leaning into the opening (chest anchor (104.8, 2.9, 1.2)), tea glass in her hand",
    "block": [
     [
      104.75,
@@ -647,7 +653,7 @@
    "emit": {
     "emit_fire": {
      "color": "#FFE2B0",
-     "nits": 30.0
+     "nits": 20.0
     }
    }
   },
@@ -828,13 +834,13 @@
    "name": "sky",
    "type": "sky",
    "color": "#4A5A7E",
-   "lux": 0.85,
+   "lux": 0.9,
    "visible": {
     "zenith": "#182033",
     "horizon": "#4A4A62",
-    "stars": true
+    "stars": false
    },
-   "star_nits": 1.2
+   "visible_gain": 0.8
   },
   {
    "name": "lantern",
@@ -882,7 +888,7 @@
   },
   {
    "name": "street_lamp",
-   "type": "point",
+   "type": "spot",
    "pos": [
     116.0,
     3.2,
@@ -892,7 +898,14 @@
    "cd": 15.0,
    "radius": 6.0,
    "source_radius": 0.04,
-   "shadow": false
+   "shadow": false,
+   "cone_deg": 130,
+   "direction": [
+    0,
+    -1,
+    -0.25
+   ],
+   "note": "enamel shade: a spot facing down (cone 130 deg), the same 15 cd on its axis"
   }
  ],
  "atmosphere": {
@@ -997,8 +1010,7 @@
  },
  "grade": {
   "exposure": 0.38,
-  "fog_scale": 1.0,
-  "fog_nits": 0.25,
+  "fog_scale": 0.3,
   "white_balance_k": 5600,
   "contrast": 1.08,
   "saturation": 0.92,
@@ -1017,19 +1029,21 @@
   "vignette": 0.25,
   "grain": 0.05,
   "chromatic_aberration": 0,
-  "lens_dirt": 0
+  "lens_dirt": 0,
+  "fog_gain": 1.0,
+  "fog_note": "fog_scale converts Unreal FogDensity 0.02 to a per-metre extinction for the previz (tuned so the house at 35 m keeps its contrast; the engine applies its own)"
  },
  "far": {
   "about": "previz-only far layer (the engine has its own): the black ridge of the hills low on the right (east), the sea on the left (west), the lower town in sea mist below the street on the left",
   "hills": {
    "x": [
-    118,
-    520
+    300,
+    1900
    ],
    "z": 2000,
    "height": [
-    150,
-    250
+    170,
+    260
    ],
    "color": "#0C1016",
    "seed": 3
@@ -1068,5 +1082,12 @@
   "Revised brief 2026-11-27 (Frame B judged; Lale hands in pockets, bag on shoulder, looking up; full night with stars, no dawn seam; condolence chairs; cigarette ends).",
   "Workshop opening 1.20 m (brief 0.90) to fit the set-3 double-leaf door without distortion.",
   "Condolence chairs at z 0.82 against the façade (brief z 1.3 is inside the 0.6 m wall)."
- ]
+ ],
+ "stars": {
+  "about": "a no-DOF sky layer (ART_DIRECTION 6.2): fixed star directions projected per camera and drawn only on sky pixels, in post",
+  "count": 12000,
+  "seed": 7,
+  "nits": 14.0,
+  "min_elev_deg": 3
+ }
 }

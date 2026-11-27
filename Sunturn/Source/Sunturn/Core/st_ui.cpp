@@ -30,6 +30,10 @@ UiCmd& push(UiList& out, UiKind k) {
     return out.cmds.back();
 }
 float fin(float v) { return is_finite(v) ? v : 0.0f; }
+// Widgets anchored far outside the canvas are skipped (and NaN anchors never reach a loop).
+bool on_canvas(float x, float y) {
+    return is_finite(x) && is_finite(y) && x > -2000.0f && x < ui_width + 2000.0f && y > -2000.0f && y < ui_height + 2000.0f;
+}
 }  // namespace
 
 Color ui_fade(Color c, float alpha) {
@@ -250,6 +254,11 @@ Vec2 polar(Vec2 o, float r, float deg) {
 // A filled teardrop by horizontal strokes (the draw list has no polygon): a round body of
 // radius r centred at (cx, cy) rising to a point at cy - height.
 void fill_teardrop(UiCtx& c, float cx, float cy, float r, float height, Color col) {
+    // strokes are 1 px apart: refuse coordinates where that would never end
+    if (!is_finite(cx) || !is_finite(cy) || abs_of(cx) > 1.0e5f || abs_of(cy) > 1.0e5f || !(r > 0.0f) || r > 500.0f ||
+        !(height > 0.0f) || height > 1000.0f) {
+        return;
+    }
     const float top = cy - height;
     const float bottom = cy + r;
     const float step = 1.0f;
@@ -430,7 +439,7 @@ void pill(UiCtx& c, float cx, float cy, float w, float h, float radius, Color co
 }  // namespace
 
 void draw_glyph(UiCtx& c, const GlyphSpec& g, float cx, float cy, float s, Color color, float alpha, float hold) {
-    if (alpha <= 0.0f) return;
+    if (!(alpha > 0.0f) || !on_canvas(cx, cy) || !(s > 0.0f) || s > 400.0f) return;
     const Color line = ui_fade(color, alpha);
     // On paper (a dark ink colour) the letters are ink; on the picture they are bone, and a soft
     // shadow under the whole glyph keeps it legible on a bright sky (a halo, not a box).
@@ -654,7 +663,7 @@ float entry_width(UiCtx& c, const UiPromptEntry& e, InputDevice dev) {
 }  // namespace
 
 void draw_prompt_group(UiCtx& c, const UiPromptGroup& g, float alpha, bool bottom_row) {
-    if (alpha <= 0.0f || g.entries.empty()) return;
+    if (!(alpha > 0.0f) || g.entries.empty() || (!bottom_row && !on_canvas(g.anchor.x, g.anchor.y))) return;
     float total = 0.0f;
     for (std::size_t i = 0; i < g.entries.size(); ++i) {
         total += entry_width(c, g.entries[i], c.device);
@@ -691,7 +700,7 @@ void draw_chain_hook(UiCtx&, const UiChainHook&, float, float, float) {
 }
 
 void draw_kindle_prompt(UiCtx& c, const UiKindlePrompt& k, float alpha) {
-    if (alpha <= 0.0f || k.kind == UiPromptKind::None) return;
+    if (!(alpha > 0.0f) || k.kind == UiPromptKind::None || !on_canvas(k.anchor.x, k.anchor.y)) return;
     const GlyphSpec g = ui_glyph_spec(UiAction::Interact, c.device);
     const bool has_icon = k.kind != UiPromptKind::Other;
     const float icon_w = has_icon ? 22.0f : 0.0f;
@@ -1024,7 +1033,7 @@ void draw_notebook(UiCtx& c, const UiNotebook& n) {
                 continue;
             }
             wrap_text(m, hand, size, 0.0f, line.text, col_w, fit);
-            need += lh_try * static_cast<float>(max_of<std::size_t>(fit.size(), 1)) + lh_try * 0.22f;
+            need += lh_try * 0.86f * static_cast<float>(max_of<std::size_t>(fit.size(), 1)) + lh_try * 0.36f;
         }
         if (need <= room || size <= min_size) break;
         size = max_of(min_size, size - 1.0f);
@@ -1052,8 +1061,9 @@ void draw_notebook(UiCtx& c, const UiNotebook& n) {
             const float k = pn > 0 ? clamp01(shown / static_cast<float>(pn)) : 1.0f;
             if (k > 0.0f) ink_text(c, piece, hand, size, text_x, y, ui_fade(ink, 0.94f * a), k);
             done += pn + 1;  // the space the wrap removed
-            y += lh;
+            y += lh * 0.86f;  // a wrapped line stays close to its first half
         }
+        y += lh * 0.14f;
         y += lh * 0.22f;
     }
 
@@ -1086,7 +1096,7 @@ void draw_caption(UiCtx& c, std::string_view text, float alpha) {
 
 void draw_bubble(UiCtx& c, const UiInput::Bubble& b) {
     // A small engraved sign: a brass ring holding the pictograms, a hairline down to the speaker.
-    if (b.alpha <= 0.0f || b.icons.empty()) return;
+    if (!(b.alpha > 0.0f) || b.icons.empty() || !on_canvas(b.anchor.x, b.anchor.y)) return;
     const float a = clamp01(b.alpha);
     const float icon = 38.0f;
     const std::size_t n = min_of<std::size_t>(b.icons.size(), 3);

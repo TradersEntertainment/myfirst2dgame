@@ -168,53 +168,137 @@ def sketch_kapadokya(path: Path):
     Image.alpha_composite(base, p.im).save(path)
 
 
-def watercolour_postcard(path: Path, sky_top, sky_low, land, shapes, seed, accents=()):
-    W, H = 580, 400
-    rng = np.random.default_rng(seed)
-    y = np.linspace(0, 1, H)[:, None, None]
-    img = np.array(sky_top)[None, None, :] * (1 - y) + np.array(sky_low)[None, None, :] * y
-    img = np.repeat(img, W, axis=1).astype(np.float32)
-    canvas = Image.fromarray(img.astype(np.uint8), "RGB").convert("RGBA")
-    for poly, col, blur in shapes:
-        layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-        jit = [(x + rng.normal(0, 1.2), y_ + rng.normal(0, 1.2)) for x, y_ in poly]
-        ImageDraw.Draw(layer).polygon(jit, fill=tuple(col) + (215,))
-        canvas = Image.alpha_composite(canvas, layer.filter(ImageFilter.GaussianBlur(blur)))
-    for (cx, cy, r, col) in accents:
-        layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-        ImageDraw.Draw(layer).ellipse([cx - r, cy - r, cx + r, cy + r], fill=tuple(col) + (220,))
-        canvas = Image.alpha_composite(canvas, layer.filter(ImageFilter.GaussianBlur(1.0)))
-    a = np.asarray(canvas).astype(np.float32)
-    grain = rng.normal(0, 5.0, a.shape[:2])[..., None]
-    fib = np.asarray(Image.fromarray((rng.random((H // 3, W // 3)) * 255).astype(np.uint8)).resize((W, H), Image.BICUBIC)).astype(np.float32)[..., None]
-    a[..., :3] = a[..., :3] + grain + (fib - 128) * 0.05
-    out = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), "RGBA").filter(ImageFilter.GaussianBlur(0.6))
-    out.convert("RGB").save(path)
+def _noise1d(n, rng, scale, octaves=3):
+    out = np.zeros(n)
+    for o in range(octaves):
+        k = max(2, int(n / (scale / (2 ** o))))
+        pts = rng.normal(0, 1.0 / (2 ** o), k + 2)
+        out += np.interp(np.linspace(0, k, n), np.arange(k + 2), pts)
+    return out
+
+
+class Painting:
+    """A small watercolour: layers of washes with soft, uneven edges, granulation and paper."""
+
+    def __init__(self, W, H, seed):
+        self.W, self.H = W, H
+        self.rng = np.random.default_rng(seed)
+        self.img = np.zeros((H, W, 3), np.float32)
+
+    def sky(self, top, mid, low, horizon):
+        y = np.linspace(0, 1, self.H)[:, None]
+        t = np.clip(y / horizon, 0, 1)
+        a = np.where(t < 0.55, t / 0.55, 1.0)[..., None]
+        b = np.clip((t - 0.55) / 0.45, 0, 1)[..., None]
+        col = np.array(top) * (1 - a) + np.array(mid) * a
+        col = col * (1 - b) + np.array(low) * b
+        self.img[:] = np.repeat(col, self.W, axis=1)
+
+    def streaks(self, y0, y1, color, n, alpha):
+        lay = Image.new("L", (self.W, self.H), 0)
+        d = ImageDraw.Draw(lay)
+        for _ in range(n):
+            cx, cy = self.rng.uniform(0, self.W), self.rng.uniform(y0, y1) * self.H
+            w, h = self.rng.uniform(80, 220), self.rng.uniform(4, 10)
+            d.ellipse([cx - w, cy - h, cx + w, cy + h], fill=255)
+        self.blend(np.asarray(lay.filter(ImageFilter.GaussianBlur(6))) / 255.0 * alpha, color)
+
+    def blend(self, mask, color, edge=0.0):
+        m = np.clip(mask, 0, 1)[..., None]
+        grain = self.rng.normal(1.0, 0.06, m.shape)
+        col = np.array(color, np.float32)
+        self.img = self.img * (1 - m * grain) + col * m * grain
+        if edge > 0:  # the darker rim of a drying wash
+            e = np.clip(m * (1 - m) * 4, 0, 1) ** 2 * edge
+            self.img = self.img * (1 - e) + (col * 0.7) * e
+
+    def ridge(self, base_y, amp, scale, color, soft=1.5, edge=0.25):
+        x = np.arange(self.W)
+        h = base_y * self.H + _noise1d(self.W, self.rng, scale) * amp
+        yy = np.arange(self.H)[:, None]
+        mask = (yy > h[None, :]).astype(np.float32)
+        mask = np.asarray(Image.fromarray((mask * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(soft))) / 255.0
+        self.blend(mask, color, edge)
+        return h
+
+    def shape(self, poly, color, soft=0.8, edge=0.3, alpha=1.0):
+        lay = Image.new("L", (self.W, self.H), 0)
+        jit = [(x + self.rng.normal(0, 0.6), y + self.rng.normal(0, 0.6)) for x, y in poly]
+        ImageDraw.Draw(lay).polygon(jit, fill=255)
+        self.blend(np.asarray(lay.filter(ImageFilter.GaussianBlur(soft))) / 255.0 * alpha, color, edge)
+
+    def ellipse(self, box, color, soft=0.8, alpha=1.0):
+        lay = Image.new("L", (self.W, self.H), 0)
+        ImageDraw.Draw(lay).ellipse(box, fill=255)
+        self.blend(np.asarray(lay.filter(ImageFilter.GaussianBlur(soft))) / 255.0 * alpha, color, 0.2)
+
+    def save(self, path):
+        fib = np.asarray(Image.fromarray((self.rng.random((self.H // 2, self.W // 2)) * 255).astype(np.uint8))
+                         .resize((self.W, self.H), Image.BICUBIC)).astype(np.float32)[..., None]
+        img = self.img * (0.97 + (fib / 255.0) * 0.05)
+        vig = np.ones((self.H, self.W, 1), np.float32)
+        yy, xx = np.mgrid[0:self.H, 0:self.W]
+        vig[..., 0] = 1.0 - 0.10 * (((xx / self.W - 0.5) ** 2 + (yy / self.H - 0.5) ** 2) * 3)
+        out = Image.fromarray(np.clip(img * vig, 0, 255).astype(np.uint8), "RGB").filter(ImageFilter.GaussianBlur(0.5))
+        out.save(path)
 
 
 def postcards(out: Path):
-    # Saatli at sundown: sea on the left, white houses, the clock tower
+    W, H = 580, 400
+    # Saatli at sundown: the sea to the west, the town on its hill, the clock tower, cypresses
+    p = Painting(W, H, 31)
+    p.sky((92, 104, 140), (196, 160, 150), (240, 190, 120), 0.62)
+    p.streaks(0.18, 0.45, (236, 200, 170), 7, 0.35)
+    p.ridge(0.60, 6, 300, (118, 128, 150), 2.0, 0.1)  # far headland
+    p.shape([(0, 0.63 * H), (W * 0.45, 0.63 * H), (W * 0.45, H), (0, H)], (86, 110, 136), 1.5, 0.0)  # the sea
+    p.shape([(30, 0.655 * H), (210, 0.655 * H), (210, 0.66 * H), (30, 0.662 * H)], (246, 214, 160), 1.5, 0.0, 0.7)  # glitter
+    # the hill rises from the shore (left) to the east (right); the town covers its slope
+    hill_y = lambda x: 0.66 * H - (x - W * 0.30) * 0.20
+    p.shape([(W * 0.26, 0.67 * H), (W * 0.30, hill_y(W * 0.30))] + [(x, hill_y(x) + 6 * math.sin(x / 37.0)) for x in np.linspace(W * 0.32, W, 14)]
+            + [(W, H), (W * 0.26, H)], (138, 122, 98), 1.5, 0.3)
+    rng = np.random.default_rng(5)
     houses = []
-    x = 140
-    rng = np.random.default_rng(4)
-    while x < 580:
-        w = int(rng.integers(50, 90))
-        h = int(rng.integers(60, 110))
-        houses.append(([(x, 300), (x, 300 - h), (x + w // 2, 300 - h - 18), (x + w, 300 - h), (x + w, 300)], (214, 206, 190), 1.2))
-        x += w + 4
-    watercolour_postcard(out / "postcard_prologue.png", (70, 84, 120), (236, 176, 110), (60, 60, 60),
-                         [([(0, 250), (200, 246), (200, 400), (0, 400)], (58, 82, 110), 2.0)] + houses +
-                         [([(300, 300), (300, 120), (318, 104), (336, 120), (336, 300)], (200, 190, 172), 1.0),
-                          ([(0, 300), (580, 300), (580, 400), (0, 400)], (96, 84, 70), 2.0)], 9,
-                         accents=[(318, 140, 7, (250, 236, 200)), (420, 250, 4, (255, 190, 110))])
-    # Kapadokya at dawn: rose sky, tuff chimneys, three balloons
-    chimneys = []
-    for cx, h, w in ((60, 170, 70), (150, 120, 60), (430, 190, 80), (520, 140, 60), (250, 90, 50)):
-        chimneys.append(([(cx - w // 2, 330), (cx - w // 5, 330 - h), (cx, 330 - h - 26), (cx + w // 5, 330 - h), (cx + w // 2, 330)],
-                         (206, 170, 150), 1.4))
-    watercolour_postcard(out / "postcard_kapadokya.png", (150, 140, 196), (250, 196, 190), (0, 0, 0),
-                         chimneys + [([(0, 330), (580, 330), (580, 400), (0, 400)], (170, 140, 120), 2.0)], 12,
-                         accents=[(330, 120, 18, (200, 90, 70)), (380, 160, 11, (230, 200, 120)), (290, 190, 8, (120, 140, 180))])
+    for _ in range(70):
+        x = rng.uniform(W * 0.33, W * 0.99)
+        top = hill_y(x) - 6 + rng.uniform(0, 0.16 * H)
+        w, h = rng.uniform(13, 26), rng.uniform(10, 20)
+        houses.append((top, x, w, h))
+    tx = W * 0.70
+    p.shape([(tx, hill_y(tx) - 92), (tx + 20, hill_y(tx) - 92), (tx + 20, hill_y(tx) + 10), (tx, hill_y(tx) + 10)], (222, 210, 188), 0.6, 0.35)
+    p.shape([(tx - 3, hill_y(tx) - 92), (tx + 10, hill_y(tx) - 106), (tx + 23, hill_y(tx) - 92)], (150, 96, 80), 0.6, 0.3)
+    p.ellipse([tx + 5, hill_y(tx) - 84, tx + 15, hill_y(tx) - 74], (246, 236, 210), 0.5)
+    for top, x, w, h in sorted(houses):
+        p.shape([(x, top), (x + w, top), (x + w, top + h), (x, top + h)], (226, 216, 196), 0.6, 0.35)
+        p.shape([(x + w * 0.62, top), (x + w, top), (x + w, top + h), (x + w * 0.62, top + h)], (170, 150, 140), 0.5, 0.0, 0.6)
+        if rng.random() < 0.35:
+            p.ellipse([x + w * 0.3, top + h * 0.4, x + w * 0.3 + 3, top + h * 0.4 + 4], (250, 200, 120), 0.4, 0.9)
+    for cx in (W * 0.36, W * 0.385, W * 0.95):
+        p.ellipse([cx - 6, hill_y(cx) - 40, cx + 6, hill_y(cx) + 14], (52, 62, 50), 1.0)
+    p.ridge(0.86, 4, 200, (96, 84, 70), 1.5, 0.2)
+    p.save(out / "postcard_prologue.png")
+
+    # Kapadokya at dawn: lavender and rose, ridges of tuff, the chimneys, balloons far off
+    p = Painting(W, H, 41)
+    p.sky((132, 126, 178), (214, 168, 186), (246, 206, 184), 0.60)
+    p.streaks(0.10, 0.40, (240, 206, 214), 6, 0.30)
+    p.ridge(0.55, 14, 240, (176, 150, 168), 2.5, 0.1)
+    p.ridge(0.62, 18, 180, (186, 150, 140), 2.0, 0.2)
+    rng = np.random.default_rng(8)
+    for cx, h, w in ((70, 120, 46), (110, 90, 36), (160, 140, 50), (410, 150, 54), (455, 110, 40), (520, 130, 46), (300, 80, 30)):
+        base = 0.80 * H
+        p.shape([(cx - w * 0.62, base), (cx - w * 0.2, base - h * 0.6), (cx - w * 0.14, base - h), (cx, base - h - 6), (cx + w * 0.14, base - h), (cx + w * 0.2, base - h * 0.6), (cx + w * 0.62, base)],
+                (214, 178, 150), 0.8, 0.4)
+        p.shape([(cx + w * 0.05, base - h + 4), (cx + w * 0.16, base - h), (cx + w / 2, base), (cx + w * 0.2, base)],
+                (176, 136, 120), 0.8, 0.0, 0.6)
+        p.ellipse([cx - w * 0.17, base - h - 10, cx + w * 0.17, base - h + 1], (122, 96, 86), 0.6)
+    for bx, by, r, col in ((250, 120, 14, (176, 84, 70)), (330, 160, 9, (196, 160, 96)), (205, 185, 6, (112, 120, 150)),
+                           (380, 95, 7, (150, 110, 90))):
+        p.ellipse([bx - r, by - r * 1.15, bx + r, by + r * 0.9], col, 0.5)
+        p.shape([(bx - r * 0.55, by + r * 0.85), (bx + r * 0.55, by + r * 0.85), (bx + r * 0.15, by + r * 1.25), (bx - r * 0.15, by + r * 1.25)],
+                tuple(int(c * 0.8) for c in col), 0.4, 0.0)
+        p.shape([(bx - 2, by + r * 1.3), (bx + 2, by + r * 1.3), (bx + 2, by + r * 1.6), (bx - 2, by + r * 1.6)], (70, 56, 50), 0.3, 0.0)
+    p.ridge(0.84, 6, 200, (160, 128, 110), 1.5, 0.25)
+    p.save(out / "postcard_kapadokya.png")
 
 
 def icons(out: Path):

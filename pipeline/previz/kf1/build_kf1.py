@@ -23,6 +23,7 @@ import sys
 import time
 
 import bpy
+import numpy as np
 from mathutils import Euler, Matrix, Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -187,13 +188,16 @@ def world(scene, sky, moon):
     sep = nt.nodes.new('ShaderNodeSeparateXYZ')
     nt.links.new(tc.outputs['Generated'], sep.inputs[0])
     vis = sky['visible']
-    k = sky.get('visible_scale', 0.15 / scene['grade']['exposure'])
+    import post as _post
+    zl = _post.srgb_lin(vis['zenith'])
+    k = float((_post.display_radiance(vis['zenith'], scene['grade']['exposure']) / np.maximum(zl, 1e-6)).mean()) \
+        * sky.get('visible_gain', 1.0)
     # elevation ramp: horizon -> zenith on dir.z; the ash-rose seam low on the right (+x)
     ramp = nt.nodes.new('ShaderNodeValToRGB')
     cr = ramp.color_ramp
     cr.elements[0].position = 0.0
     cr.elements[0].color = (*[c * k for c in srgb(vis['horizon'])], 1)
-    cr.elements[1].position = 0.55
+    cr.elements[1].position = 0.75
     cr.elements[1].color = (*[c * k for c in srgb(vis['zenith'])], 1)
     mz = nt.nodes.new('ShaderNodeMath')
     mz.operation = 'MAXIMUM'
@@ -201,7 +205,7 @@ def world(scene, sky, moon):
     nt.links.new(sep.outputs['Z'], mz.inputs[0])
     pw = nt.nodes.new('ShaderNodeMath')
     pw.operation = 'POWER'
-    pw.inputs[1].default_value = 0.6
+    pw.inputs[1].default_value = 1.0
     nt.links.new(mz.outputs[0], pw.inputs[0])
     nt.links.new(pw.outputs[0], ramp.inputs['Fac'])
     # seam factor = smoothstep(0.12, 0, z) * smoothstep(0.1, 0.9, x)
@@ -233,11 +237,11 @@ def world(scene, sky, moon):
         # stars: tiny Voronoi points on the direction sphere, above the horizon, camera rays only
         vo = nt.nodes.new('ShaderNodeTexVoronoi')
         vo.feature = 'F1'
-        vo.inputs['Scale'].default_value = 260.0
+        vo.inputs['Scale'].default_value = 120.0
         vo.inputs['Randomness'].default_value = 1.0
         nt.links.new(tc.outputs['Generated'], vo.inputs['Vector'])
         dm = nt.nodes.new('ShaderNodeMapRange')
-        dm.inputs['From Min'].default_value = 0.035
+        dm.inputs['From Min'].default_value = 0.12
         dm.inputs['From Max'].default_value = 0.0
         nt.links.new(vo.outputs['Distance'], dm.inputs['Value'])
         cm = nt.nodes.new('ShaderNodeMath')
@@ -247,7 +251,7 @@ def world(scene, sky, moon):
         nt.links.new(vo.outputs['Color'], rnd.inputs['Color'])
         thr = nt.nodes.new('ShaderNodeMath')
         thr.operation = 'GREATER_THAN'
-        thr.inputs[1].default_value = 0.72
+        thr.inputs[1].default_value = 0.8
         nt.links.new(rnd.outputs['Red'], thr.inputs[0])
         nt.links.new(thr.outputs[0], cm.inputs[1])
         hz = nt.nodes.new('ShaderNodeMapRange')
@@ -303,7 +307,10 @@ def sun_light(L):
 
 
 def point_light(L, scale=1.0):
-    ld = bpy.data.lights.new(L['name'], 'POINT')
+    ld = bpy.data.lights.new(L['name'], 'SPOT' if L['type'] == 'spot' else 'POINT')
+    if L['type'] == 'spot':
+        ld.spot_size = math.radians(L.get('cone_deg', 120))
+        ld.spot_blend = 0.6
     ld.energy = 4 * math.pi * L['cd'] * scale
     ld.color = srgb(L['color'])
     ld.shadow_soft_size = L.get('source_radius', 0.02)
@@ -334,6 +341,9 @@ def point_light(L, scale=1.0):
     ob = bpy.data.objects.new(L['name'], ld)
     bpy.context.scene.collection.objects.link(ob)
     ob.location = S2B(L['pos'])
+    if L['type'] == 'spot':
+        d = S2B(L['direction']).normalized()
+        ob.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
     return ob
 
 
@@ -447,7 +457,7 @@ def far_layer(scene):
         x = x0 + (x1 - x0) * i / n
         t = i / n
         y = h['height'][0] + (h['height'][1] - h['height'][0]) * (0.5 + 0.5 * math.sin(t * 3.1 + ph[0])) \
-            + 18 * math.sin(t * 17 + ph[1]) + 7 * math.sin(t * 41 + ph[2])
+            + 14 * math.sin(t * 7 + ph[1]) + 4 * math.sin(t * 19 + ph[2])
         verts += [(x, h['z'], -60.0), (x, h['z'], y)]
     for i in range(n):
         a = 2 * i
@@ -494,7 +504,7 @@ def camera(scene, key, res):
     cam.dof.aperture_fstop = C['fstop']
     cam.dof.focus_distance = C['focus_m']
     cam.clip_start = 0.5
-    cam.clip_end = 2000
+    cam.clip_end = 20000
     bpy.context.scene.camera = ob
     return ob
 
@@ -526,7 +536,7 @@ def build(scene, args):
     world(scene, lights['sky'], lights['moon'])
     sun_light(lights['moon'])
     for L in scene['lights']:
-        if L['type'] == 'point':
+        if L['type'] in ('point', 'spot'):
             point_light(L)
     far_layer(scene)
     if not args.no_halo:

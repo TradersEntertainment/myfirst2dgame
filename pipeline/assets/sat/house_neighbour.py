@@ -3,7 +3,7 @@
 Origin (custom) = the façade face at the door's centre line, on the street (scene (106.0, 0, 1.10)).
 Façade x -3.4..3.6 (scene 102.6..109.6), face at y = 0 (scene z 1.10), front toward -Y.
 Ground floor: lime-washed rubble stone 0.6 m thick, a dressed-stone door surround and corner quoins,
-the workshop door opening x -0.60..0.60 (1.20 m: widened from the brief's 0.90 for the set-3 double door) up to 2.05 with a 0.45 m reveal and a 0.25 m stone
+the workshop door opening x -0.45..0.75 (1.20 m, scene 105.55..106.75: widened to the right from the brief's 0.90 for the set-3 double door) up to 2.05 with a 0.45 m reveal and a 0.25 m stone
 lintel, a hollowed threshold, one worn step (0.16 m; scene z 0.25..0.55). A timber floor band at
 2.32..2.44 (upper floor at 2.35). Upper storey: lime-plastered timber frame with two sedir window
 openings 0.80 x 1.00 m, sills 2.75 (stone, 0.06 proud): x -1.95..-1.15 (the pool window) and
@@ -28,7 +28,7 @@ from cozykit.registry import asset
 from _sat import displace, grid, slab, uv_front, uv_project
 
 X0, X1 = -3.4, 3.6
-DOOR = (-0.6, 0.6, 0.0, 2.05)        # widened from 0.90 to 1.20 for the set-3 double-leaf door (ART 2.3: workshop doors 1.10-1.30)
+DOOR = (-0.45, 0.75, 0.0, 2.05)      # 1.20 m (brief 0.90) for the set-3 double door; left edge kept at the brief's x 105.55
 W1 = (-1.95, -1.15, 2.75, 3.75)
 W2 = (1.2, 2.0, 2.75, 3.75)
 LAMP_X = -1.4
@@ -73,7 +73,7 @@ def paint_ground(cv):
     cv.hgt = cv.hgt * (1 - dressed) + dressed * (0.006 + tool * 0.0008)
     # flaking: corners, hand height beside the door, the taper tin, the foot of the wall
     corner = s.smooth(0.5 - (cv.X - X0), 0.0, 0.4) + s.smooth(0.5 - (X1 - cv.X), 0.0, 0.4)
-    hands = s.smooth(0.35 - abs(cv.Y - 1.05), 0.0, 0.2) * (s.smooth(1.15 - abs(cv.X), 0.0, 0.5)) * (abs(cv.X) > 0.55)
+    hands = s.smooth(0.35 - abs(cv.Y - 1.05), 0.0, 0.2) * (s.smooth(1.15 - abs(cv.X - 0.15), 0.0, 0.5)) * (abs(cv.X - 0.15) > 0.55)
     tin = s.smooth(0.3 - ((cv.X + 1.8) ** 2 + ((cv.Y - 1.0) * 0.8) ** 2) ** 0.5, 0.0, 0.2)
     foot = s.smooth(0.25 - cv.Y, 0.0, 0.25)
     flake = corner * 0.7 + hands * 0.55 + tin * 0.5 + foot * 0.45
@@ -82,7 +82,7 @@ def paint_ground(cv):
     cv.col = s.lerp(cv.col, stone * 0.97, dressed * (1 - s.smooth(cv.noise(0.15, 3, salt=9), -0.2, 0.5)) * 0.55)
     s.damp(cv, height=0.4, salt=3)
     # hand grime beside the door (right, the latch side) and round the tin
-    grime = s.smooth(0.25 - abs(cv.Y - 1.05), 0.0, 0.22) * s.smooth(0.42 - abs(cv.X - 0.8), 0.0, 0.25)
+    grime = s.smooth(0.25 - abs(cv.Y - 1.05), 0.0, 0.22) * s.smooth(0.42 - abs(cv.X - 0.95), 0.0, 0.25)
     s.mark(cv, grime * (0.6 + 0.4 * cv.noise(0.03, 3, salt=10)), '#8A8274', 0.45, rough=0.7)
     s.mark(cv, tin * 0.7, '#9A9080', 0.35)
     # the soot tongue over the lantern (continues on the upper storey)
@@ -99,7 +99,7 @@ def paint_ground(cv):
     rep = s.rect_mask(cv, 2.2, 2.75, 0.35, 0.72, soft=0.03) * s.smooth(cv.noise(0.08, 3, salt=11), -0.6, 0.2)
     s.mark(cv, rep, '#A9A79F', 0.85, rough=0.8, hgt=0.002)
     # the house tile (aged İznik cobalt-turquoise on cream, crazed), right of the door at 1.85
-    tx, tz = 1.16, 1.86
+    tx, tz = 1.3, 1.86
     t = s.rect_mask(cv, tx - 0.07, tx + 0.07, tz - 0.07, tz + 0.07, soft=0.002)
     s.mark(cv, t, '#D3CBBB', 1.0, rough=0.25, hgt=0.006)
     ring = s.disc_mask(cv, tx, tz, 0.055, 0.003) - s.disc_mask(cv, tx, tz, 0.045, 0.003)
@@ -460,7 +460,7 @@ def house_neighbour(k):
     uv_project(lin, A, 'trim', origin=(-1.0, 0, -1.2))
     parts.append(lin)
     parts += stone_block('threshold', DOOR[0] - 0.02, DOOR[1] + 0.02, 0.0, 0.45, -0.02, 0.035, 0.012, A, 'trim', G)
-    parts += stone_block('step', -0.7, 0.7, -0.85, -0.02, -0.02, 0.16, 0.018, A, 'trim', G, nx=14, ny=8)
+    parts += stone_block('step', -0.55, 0.85, -0.85, -0.02, -0.02, 0.16, 0.018, A, 'trim', G, nx=14, ny=8)
     # floor band (timber beam face) and the side returns
     band = slab('band', X0 - 0.02, X1 + 0.02, -0.035, 0.1, GF_TOP, BAND_TOP, slot=R, bevel=0.01)
     geo.wonk(band, 0.004, 1.0, seed=4, sag=0.01)
@@ -518,15 +518,15 @@ def house_neighbour(k):
         uv_project(ins, C, 'iron', origin=(-0.6, 0, 0))
         parts += [ins, ins_arm]
     # an old tethering ring right of the door, and a stub of a forgotten bracket at the right
-    ring = geo.torus('ring', 0.035, 0.006, loc=(1.5, -0.03, 1.15), rot=(0, 0, 0), seg=16, rseg=6)
-    geo.move(ring, rot=(math.radians(80), 0, 0), pivot=(1.5, -0.03, 1.15))
-    staple = geo.box('staple', (0.025, 0.03, 0.025), loc=(1.5, -0.012, 1.19), bevel=0.004, segs=1)
+    ring = geo.torus('ring', 0.035, 0.006, loc=(1.6, -0.03, 1.15), rot=(0, 0, 0), seg=16, rseg=6)
+    geo.move(ring, rot=(math.radians(80), 0, 0), pivot=(1.6, -0.03, 1.15))
+    staple = geo.box('staple', (0.025, 0.03, 0.025), loc=(1.6, -0.012, 1.19), bevel=0.004, segs=1)
     stub = geo.box('stub', (0.03, 0.08, 0.03), loc=(3.0, -0.04, 2.0), bevel=0.004, segs=1)
     for o in (ring, staple, stub):
         uv_project(o, C, 'iron')
         parts.append(o)
     # the house tile stands 6 mm proud
-    tile = slab('tile', 1.09, 1.23, -0.006, 0.0, 1.79, 1.93, slot=G, bevel=0.002)
+    tile = slab('tile', 1.23, 1.37, -0.006, 0.0, 1.79, 1.93, slot=G, bevel=0.002)
     uv_front(tile, A, 'p3')
     parts.append(tile)
     k.socket('interact_door', (0.0, 0.3, 1.0))

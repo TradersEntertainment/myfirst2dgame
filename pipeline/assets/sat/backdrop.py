@@ -405,6 +405,12 @@ def bakery_corner(k):
     bal = slab('balcony', -1.05, 1.05, -0.4, 0.0, 3.84, 3.92, bevel=0.01)
     uv_project(bal, A, 'lane')
     parts.append(bal)
+    # the far end of the lane: the gable of a house across it (scene z 12), a dark window
+    back = grid('lane_end', BX1 - 0.3, BX1 + 4.5, 0.0, 7.0, y=9.5, nx=6, nz=6)
+    uv_project(back, A, 'lane')
+    win = slab('lane_end_win', BX1 + 1.2, BX1 + 1.9, 9.44, 9.5, 2.9, 3.9, bevel=0.01)
+    uv_project(win, A, 'wood')
+    parts += [back, win]
     # eaves and roof line of the corner house
     eave = slab('eave', BX0, BX1 + 0.4, -0.5, 0.0, 6.0, 6.08)
     uv_project(eave, A, 'wood')

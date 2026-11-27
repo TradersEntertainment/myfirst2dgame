@@ -59,6 +59,23 @@ def aces(x):
     return np.clip((x * (a * x + b)) / (x * (c * x + d) + e), 0, 1)
 
 
+def aces_inverse(y):
+    """x with aces(x) = y (per channel, numeric)."""
+    y = np.clip(np.asarray(y, float), 0, 0.98)
+    lo, hi = np.zeros_like(y), np.full_like(y, 50.0)
+    for _ in range(60):
+        mid = (lo + hi) / 2
+        m = aces(mid) < y
+        lo = np.where(m, mid, lo)
+        hi = np.where(m, hi, mid)
+    return (lo + hi) / 2
+
+
+def display_radiance(hexc, exposure):
+    """Scene radiance (nits) that the grade displays as this sRGB colour (before contrast / tint)."""
+    return aces_inverse(srgb_lin(hexc)) / exposure
+
+
 def fog(rgb, pos, sky, cam, F, G):
     """Exponential height fog (Unreal form): density(y) = d * exp(-k * y); optical depth along the
     view ray from 'start' metres; inscattered colour = 'inscattering' scaled to nits."""
@@ -77,8 +94,51 @@ def fog(rgb, pos, sky, cam, F, G):
         integ = np.where(np.abs(kk) > 1e-4, (1 - np.exp(-kk)) / np.where(np.abs(kk) > 1e-4, kk, 1.0), 1.0)
     tau = d0 * np.exp(-k * y0) * Leff * integ
     T = np.exp(-tau)[..., None]
-    ins = srgb_lin(F['inscattering']) * G.get('fog_nits', 0.25) / max(srgb_lin(F['inscattering']).max(), 1e-6)
+    ins = display_radiance(F['inscattering'], G['exposure']) * G.get('fog_gain', 1.0)
     return rgb * T + ins * (1 - T)
+
+
+def stars(shape, sky, scene, cam_key):
+    """No-DOF star layer: fixed directions (seeded) above the horizon, projected through the camera,
+    splatted as ~1 px gaussians on sky pixels only. Returns an (h, w, 3) radiance image in nits."""
+    S = scene.get('stars')
+    h, w = shape
+    out = np.zeros((h, w, 3))
+    if not S:
+        return out
+    C = scene['cameras'][cam_key]
+    rng = np.random.default_rng(S['seed'])
+    n = S['count']
+    az = rng.uniform(0, 2 * np.pi, n)
+    el = np.arcsin(rng.uniform(np.sin(np.radians(S['min_elev_deg'])), 1.0, n))
+    d = np.stack([np.cos(el) * np.sin(az), np.sin(el), np.cos(el) * np.cos(az)], -1)
+    mag = np.exp(rng.normal(0, 0.9, n))
+    mag = mag / mag.max() * 6 + 0.15
+    p = np.array(C['pos'], float)
+    f = np.array(C['look_at'], float) - p
+    f /= np.linalg.norm(f)
+    r = np.cross([0, 1.0, 0], f)
+    r /= np.linalg.norm(r)
+    u = np.cross(f, r)
+    t = np.tan(np.radians(C['vfov_deg']) / 2)
+    ar = C['aspect'][0] / C['aspect'][1]
+    z = d @ f
+    ok = z > 0.1
+    xs = ((d @ r) / z / (t * ar) + 1) / 2 * w
+    ys = (1 - (d @ u) / z / t) / 2 * h
+    acc = np.zeros((h, w))
+    for x, y, m, o in zip(xs, ys, mag, ok):
+        if not o or x < 1 or y < 1 or x >= w - 2 or y >= h - 2:
+            continue
+        xi, yi = int(x), int(y)
+        fx, fy = x - xi, y - yi
+        acc[yi, xi] += m * (1 - fx) * (1 - fy)
+        acc[yi, xi + 1] += m * fx * (1 - fy)
+        acc[yi + 1, xi] += m * (1 - fx) * fy
+        acc[yi + 1, xi + 1] += m * fx * fy
+    acc = gaussian_filter(acc, 0.5 * w / 1920.0 + 0.35) * S['nits'] * sky
+    tint = np.array([0.92, 0.95, 1.0])
+    return acc[..., None] * tint
 
 
 def bloom(x, thr, inten):
@@ -95,6 +155,7 @@ def grade(rgb, pos, sky, scene, cam_key, crop=False):
     G = scene['grade']
     C = scene['cameras'][cam_key]
     x = rgb.astype(np.float64)
+    x = x + stars(x.shape[:2], sky, scene, cam_key)
     x = fog(x, pos, sky, C['pos'], scene['atmosphere']['height_fog'], G)
     sm = scene['atmosphere'].get('sea_mist')
     if sm and cam_key in sm.get('frames', []):
@@ -103,7 +164,7 @@ def grade(rgb, pos, sky, scene, cam_key, crop=False):
         dist = np.linalg.norm(pos - np.asarray(C['pos']), axis=-1)
         a = 1 - np.exp(-sm['density'] * dist * np.clip(depth_below / 3.0, 0, 1))
         a = np.where(sky, 0.0, a)[..., None]
-        mist = srgb_lin('#8A93A6') * G.get('fog_nits', 0.25) * 1.6
+        mist = display_radiance('#4C5466', G['exposure'])
         x = x * (1 - a) + mist * a
     x = x * G['exposure']
     b = G['bloom']

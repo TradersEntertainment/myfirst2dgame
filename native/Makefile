@@ -176,3 +176,18 @@ test-all: $(BUILD)/st_validate_data
 validate: $(BUILD)/st_validate_data
 	@$(BUILD)/st_validate_data --data $(DATA_DIR) --all
 .PHONY: validate
+
+# M4 (additive): st_ui_preview - builds every UI widget and screen with the real st::Ui and writes
+# UI draw-list dumps (DATA_FORMATS 9 "U") for pipeline/ui/render_previews.py -> previews/ui/*.png.
+# Built with the gcc20 core objects like st_sim; part of `make` and `make test` so it never rots.
+UI_PREVIEW_OBJ := $(BUILD)/gcc20/tools/st_ui_preview.o
+$(UI_PREVIEW_OBJ): tools/st_ui_preview.cpp
+	@mkdir -p $(@D)
+	@echo "  CXX [gcc20] tools/st_ui_preview"
+	@$(gcc20_CXX) $(gcc20_FLAGS) $(WARN) -I$(CORE_DIR) -MMD -MP -c $< -o $@
+-include $(UI_PREVIEW_OBJ:.o=.d)
+$(BUILD)/st_ui_preview: $(gcc20_CORE_OBJ) $(UI_PREVIEW_OBJ)
+	@echo "  LD  st_ui_preview"
+	@$(gcc20_CXX) $(gcc20_FLAGS) $^ -o $@
+all: $(BUILD)/st_ui_preview
+test-all: $(BUILD)/st_ui_preview

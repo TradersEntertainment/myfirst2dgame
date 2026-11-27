@@ -19,7 +19,7 @@
  ],
  "size": {
   "axis": "height",
-  "metres": 1.18
+  "metres": 0.66
  },
  "yaw": -90,
  "budget": 30000,
@@ -29,7 +29,17 @@
   "grade": {
    "saturation": 0.55,
    "value": 0.95
-  }
+  },
+  "cut": [
+   [
+    0,
+    0,
+    0,
+    1,
+    1,
+    0.46
+   ]
+  ]
  },
- "notes": "Tripo set 3, seated with a tea glass as generated (no rig: not posed). Print dress re-graded to the ceiling."
+ "notes": "Tripo set 3, seated with a tea glass as generated (no rig: not posed). Cut to the upper body (the brief's 'seated, upper body'; the legs would come through the wall below the sill when she leans into the opening). Print dress re-graded to the ceiling."
 }
