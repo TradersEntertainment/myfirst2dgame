@@ -1,0 +1,201 @@
+{
+  "version": 1,
+  "about": "Asset gallery for the PC captures (-SunturnProbeFile=probe_gallery). Same format as probe.json. Ground and path from probe.json; no scenery rows, board or calibration set. Every cmn_ / kap_ asset once at true scale: the eight larger ones on the path (z = 0, x -4.2 .. 4.2, 1.2 m apart), the six tufts in front (z = -1.4, x -3.0 .. 3.0). Scene space S: metres, +X right, +Y up, +Z into the screen.",
+  "start_hour": 12.5,
+  "texts": {
+    "title": "SUNTURN · GÜNDÖNDÜ",
+    "glyphs": "ğ ü ş ı ö ç İ Ğ Ü Ş Ö Ç â î û · — …",
+    "hand_line": "Dedem kasabanın saatini kurardı.",
+    "help": [
+      "A / D: yürü · Shift: acele et",
+      "Tab + A / D, fare tekeri, LB / RB: saati çevir",
+      "F1 bilgi · F2 kalite · F5 verileri yeniden yükle · F9 rapor yaz",
+      "Walk A/D · hurry Shift · turn time Tab+A/D, wheel, LB/RB · F1 info · F2 quality · F5 reload · F9 report"
+    ],
+    "import_missing": [
+      "Varlıklar henüz içe aktarılmadı. Python kurulumu bitince (Output Log: 'Sunturn setup finished') F5'e basın ya da Stop ve tekrar Play.",
+      "Günlük: Saved/Logs/SunturnSetup.log — şimdilik pembe yer tutucu kutular gösteriliyor.",
+      "Assets have not been imported yet. When the Python setup has finished (Output Log: 'Sunturn setup finished'), press F5 or Stop and Play again.",
+      "Log: Saved/Logs/SunturnSetup.log — pink placeholder boxes are shown for now."
+    ],
+    "calibration_missing": [
+      "Kalibrasyon varlıkları eksik (pembe kutular):",
+      "Calibration assets missing (pink boxes):"
+    ]
+  },
+  "placeholders": {
+    "cal_board": [
+      2.0,
+      2.09,
+      0.4
+    ],
+    "cal_axes": [
+      1.05,
+      1.05,
+      1.05
+    ],
+    "cal_cube": [
+      0.5,
+      0.5,
+      0.5
+    ]
+  },
+  "statics": [
+    {
+      "asset": "shape_plane",
+      "pos": [
+        0,
+        0,
+        200
+      ],
+      "scale": [
+        900,
+        1,
+        460
+      ],
+      "tint": "#7A8A55",
+      "shadows": false
+    },
+    {
+      "asset": "shape_cube",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        120,
+        0.02,
+        1.6
+      ],
+      "tint": "#C9A97A",
+      "shadows": false
+    },
+    {
+      "asset": "cmn_lantern_post_a",
+      "pos": [
+        -4.2,
+        0,
+        0
+      ]
+    },
+    {
+      "asset": "cmn_crate_a",
+      "pos": [
+        -3.0,
+        0,
+        0
+      ]
+    },
+    {
+      "asset": "cmn_pot_a",
+      "pos": [
+        -1.8,
+        0,
+        0
+      ]
+    },
+    {
+      "asset": "cmn_pot_b",
+      "pos": [
+        -0.6,
+        0,
+        0
+      ]
+    },
+    {
+      "asset": "cmn_pot_c",
+      "pos": [
+        0.6,
+        0,
+        0
+      ]
+    },
+    {
+      "asset": "cmn_flowerpot_a",
+      "pos": [
+        1.8,
+        0,
+        0
+      ]
+    },
+    {
+      "asset": "cmn_flowerpot_b",
+      "pos": [
+        3.0,
+        0,
+        0
+      ]
+    },
+    {
+      "asset": "kap_vine_a",
+      "pos": [
+        4.2,
+        0,
+        0
+      ]
+    },
+    {
+      "asset": "cmn_grass_tuft_a",
+      "pos": [
+        -3.0,
+        0,
+        -1.4
+      ]
+    },
+    {
+      "asset": "cmn_grass_tuft_b",
+      "pos": [
+        -1.8,
+        0,
+        -1.4
+      ]
+    },
+    {
+      "asset": "cmn_grass_tuft_c",
+      "pos": [
+        -0.6,
+        0,
+        -1.4
+      ]
+    },
+    {
+      "asset": "cmn_flower_tuft_a",
+      "pos": [
+        0.6,
+        0,
+        -1.4
+      ]
+    },
+    {
+      "asset": "cmn_flower_tuft_b",
+      "pos": [
+        1.8,
+        0,
+        -1.4
+      ]
+    },
+    {
+      "asset": "cmn_flower_tuft_c",
+      "pos": [
+        3.0,
+        0,
+        -1.4
+      ]
+    }
+  ],
+  "rows": [],
+  "lantern": {
+    "x": 6.0,
+    "z": 0.9,
+    "cd": 20
+  },
+  "lokum_light_cd": 12,
+  "ambience": {
+    "day": "amb_kap_dawn_chorus",
+    "night": "amb_pro_crickets"
+  },
+  "ui_sounds": {
+    "select": "ui_select"
+  }
+}
