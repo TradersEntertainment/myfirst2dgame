@@ -5,6 +5,11 @@
 //
 // The JSON format is specified in docs/DATA_FORMATS.md; field comments below give the JSON key.
 // All references are resolved to indices at load; no runtime code looks ids up by string.
+// Hour-light additions (docs/design/CORE_DELTA.md 1; DATA_FORMATS 5.12-5.14): FlameSpec on props
+// and items, PlaceSpec (of_place / hour_anchor / lale_shade) on props, lights, actors, particle
+// emitters and sound emitters, Binding::input Here, ScheduleClock, rooms, the flame and place
+// tables, integrators per sky_forward, the new actions, hints with hour / lens / spot, beams in
+// the x/z plane with an hour, the notebook.
 #pragma once
 
 #include <cstdint>
@@ -39,16 +44,140 @@ struct Anchor {
 
 enum class BindMode : std::uint8_t { Set, Mul, Add };
 
-// "binds": [{"param": name, "by": expr = "hour", "keys": [[x, y], ...]?, "interp": "cubic",
-//            "mode": "set", "smooth": seconds}]
-// Value = curve(eval(by)) if keys are given, else eval(by). When by is exactly "hour" the curve
-// is cyclic over 24 h (keys may wrap past midnight, e.g. 22, 23.5, 0.5).
+// What a binding's curve reads: the sky hour ("by" absent or exactly "hour"), the owner's LOCAL
+// hour ("by": "here", MECHANIC R6.3; legal only on objects authored of_place), or an expression.
+enum class BindInput : std::uint8_t { Hour, Here, Expr };
+
+// "binds": [{"param": name, "by": expr = "hour" | "here", "keys": [[x, y], ...]?, "interp": "cubic",
+//            "mode": "set", "smooth": seconds, "cycle": period, "blink": seconds}]
+// Value = curve(input) if keys are given, else input. Hour and here inputs are cyclic over
+// "cycle" hours (default 24: keys may wrap past midnight); a clock's minute hand uses cycle 1
+// (keys over one hour), an hour hand cycle 12. For expressions cycle 0 (default) clamps.
+// R6.6: a here binding smooths its OUTPUT (default here_smooth_s = 0.6 s) and never sweeps
+// through the hours between; with interp "step" it jumps instead and, with blink > 0, the
+// owner is hidden for blink seconds at each jump (a clock hand's tick-blink).
 struct Binding {
     std::int32_t param = 0;   // index into the owner kind's parameter enum (PropParam, ...)
-    ExprId by = no_expr;      // no_expr = hour
+    ExprId by = no_expr;      // Expr input; no_expr for Hour / Here
+    BindInput input = BindInput::Hour;
     Track curve;              // empty = identity
     BindMode mode = BindMode::Set;
-    float smooth = 0.0f;      // critically damped smoothing time (s), 0 = none
+    float smooth = 0.0f;      // critically damped OUTPUT smoothing time (s), 0 = none
+    float cycle = 0.0f;       // period of the input (Hour/Here: 24 unless given; Expr: 0 = clamp)
+    float blink = 0.0f;       // seconds hidden at each step jump (interp step only)
+};
+
+// ------------------------------------------------------------------ hour-light (CORE_DELTA 1)
+
+// How a flame is kindled (MECHANIC R1.3): struck fresh at the sky hour, through a lens, from
+// another flame (it takes that flame's hour), or at a fixed hour (tests and scripts only).
+enum class KindleFrom : std::uint8_t { Out, Sky, Lens, Flame, Hour };
+
+// start.lokum_flame / flame "lit" + "hour" / "from" / the kindle action's "from".
+//   false | {"from": "sky"} (true is read as this) | {"from": {"lens": id}} | {"hour": h} |
+//   (kindle action only) {"from": flame_id}
+struct FlameInit {
+    KindleFrom from = KindleFrom::Out;
+    StrId lens = no_str;      // Lens: lens id (game.json)
+    EntityRef flame;          // Flame: lokum, a flame prop or a flame item
+    float hour = 0.0f;        // Hour
+};
+
+enum class SnuffMode : std::uint8_t { Hold, Never };
+
+// "flame": {...} on props (lamps, lanterns) and items (taper, pole). CORE_DELTA 1.3.
+// Defaults: props reach = hour_light prop_reach (1.5), items hand_reach (0.8); light_by =
+// every flame item of the chapter and lokum. An item's flame point is always the hand flame
+// point (R3.1); a prop's is its world position + point (scene axes), default the asset's
+// "flame" socket, else the top centre of its bounds.
+struct FlameSpec {
+    bool present = false;                // the owner has a "flame" block
+    Vec3 point;                          // "point"
+    bool has_point = false;
+    float reach = -1.0f;                 // "reach": < 0 = default for the owner kind; 0 = carries / lights only
+    FlameInit init;                      // "lit": true + "hour" | "from"
+    bool fixed = false;                  // "fixed": never takes another hour (R1.6)
+    ExprId snuff_if = no_expr;           // "snuff_if": a fixed flame may be put out only while true
+    std::vector<Index> light_by_items;   // "light_by": flame item ids that may meet it ...
+    bool light_by_lokum = true;          // ... and "lokum" (companion interactable at its wick)
+    ExprId catch_if = no_expr;           // "catch_if": expression over kindle_hour (refusal when false)
+    SnuffMode snuff = SnuffMode::Hold;   // "snuff": "hold" | "never" (never needs a lighter: V3)
+    bool glass = true;                   // "glass": the shell tints the asset's glass slot by band
+    float cd = -1.0f;                    // "cd": pool light candela (< 0: hour_light.light default by kind)
+    ListId on_lit = no_list;             // "do_lit"
+    ListId on_refused = no_list;         // "do_refused"
+    ListId on_snuffed = no_list;         // "do_snuffed"
+};
+
+// Opting in (R6.1): "of_place": true, "hour_anchor": [x,y,z] (actors: "anchor"), "lale_shade".
+// The anchor is an absolute scene position fixed for the chapter; default the owner's base
+// placement (actors: their default "at", their home spot, R3.4).
+struct PlaceSpec {
+    bool of_place = false;
+    bool has_anchor = false;
+    Vec3 anchor;
+    bool lale_shade = false;             // R4.2 (a toy: never read by progress, V10)
+};
+
+// The chapter's flames, built at load in this order: lokum (always entry 0), flame props in
+// authored order, flame items in authored order. Pool ids (FrameView): lokum 1, a prop 100 +
+// prop index, the item in Lale's hand 2 (an item flame burns only in her hand, R1.5).
+enum class FlameOwner : std::uint8_t { Lokum, Prop, Item };
+struct FlameRef {
+    FlameOwner owner = FlameOwner::Lokum;
+    Index index = no_index;              // prop / item index (no_index for lokum)
+    VarId lit_var = no_var;              // "lokum.flame" / "<id>.lit" (VarKind::FlameLit)
+    VarId hour_var = no_var;             // "lokum.flame_hour" / "<id>.hour" (Output, -1 when out)
+};
+
+// The chapter's of_place objects = the anchors of the hour field, built at load in this
+// order: props, lights, actors, particle emitters, sound emitters (each in authored order).
+enum class PlaceKind : std::uint8_t { Prop, Light, Actor, Emitter, Sound };
+struct PlaceRef {
+    PlaceKind kind = PlaceKind::Prop;
+    Index index = no_index;              // into the table of that kind
+    Vec3 anchor;                         // resolved at World::init for rail / entity placements
+    bool anchor_resolved = false;        // true when the loader could resolve it (World anchors)
+    bool lale_shade = false;
+};
+
+// Extra hour voices of a place (CORE_DELTA 4.4: X adds its temple chime to evening pools).
+// "hour_light": {"voices": [{"band": "evening", "sound": "x_temple_chime", "gain": 0.5}]}
+struct HourVoiceExtra {
+    std::int32_t band = 0;
+    StrId sound = no_str;
+    float gain = 1.0f;
+};
+
+// ------------------------------------------------------------------ the notebook (DIRECTION_V2 3)
+
+// "notebook": {"open": page_id, "pages": [{"id": "p_open", "hand": "grandpa" | "lale",
+//   "sketch": image_id, "lines": [{"text": loc_key, "voice": audio_stem, "at": 0.8, "ink": 1.6}],
+//   "hold": 3.0, "close": "input" | "auto", "duck": 0.5}]}
+// The only words of the game. A page shows its lines one after another in handwriting (font
+// "hand") in the VOICE language; each line's voice-over starts with it ("<voice>_<lang>", falling
+// back to "<voice>_tr"; a missing sound keeps the timing). When the voice language differs from
+// the text language a subtitle in the text language appears under the page (Settings).
+enum class NotebookHand : std::uint8_t { Grandpa, Lale };
+enum class NotebookClose : std::uint8_t { Input, Auto };
+struct NotebookLine {
+    StrId text = no_str;                 // loc key
+    StrId voice = no_str;                // audio id stem ("" = no voice)
+    float at = 0.0f;                     // seconds after the page opened (strictly increasing)
+    float ink = 1.6f;                    // seconds the handwriting takes to appear
+};
+struct NotebookPage {
+    std::string id;
+    NotebookHand hand = NotebookHand::Grandpa;
+    StrId sketch = no_str;               // optional image id (Grandpa's sketch of the place)
+    std::vector<NotebookLine> lines;
+    float hold = 3.0f;                   // seconds after the last line ended before it may close
+    NotebookClose close = NotebookClose::Input;
+    float duck = 0.5f;                   // music and ambience gain factor while open
+};
+struct NotebookSpec {
+    std::vector<NotebookPage> pages;
+    Index open = no_index;               // "open": page shown on arrival (after the title card)
 };
 
 enum class PropParam : std::uint8_t { X, Y, Z, Yaw, Pitch, Roll, Scale, ScaleX, ScaleY, ScaleZ, Emissive, Visible, Opacity, Count };
@@ -133,6 +262,8 @@ struct RailNode {
 //  "surface": "stone"}
 struct RailSegment {
     std::string id;
+    bool follow = true;                 // "follow": false = a FOLLOWING Lokum stops at its start;
+                                        // a sent Lokum passes (X3 hall)
     Index a = no_index;
     Index b = no_index;
     Polyline path;                      // a.pos, via..., b.pos
@@ -211,6 +342,8 @@ struct Prop {
     Index initial_pose = 0;
     std::vector<Binding> binds;         // PropParam
     bool cast_shadows = true;
+    FlameSpec flame;                    // "flame": a flame prop (lamp, lantern)
+    PlaceSpec place;                    // "of_place", "hour_anchor", "lale_shade"
 };
 
 // "lights": [{"id": "lamp1", "kind": "point", "at": ..., "dir": [0,-1,0], "color": "#ffc070",
@@ -229,10 +362,15 @@ struct LightSpec {
     bool shadows = false;
     float flicker = 0.0f;               // 0..1 noise amplitude on intensity
     std::vector<Binding> binds;         // LightParam
+    PlaceSpec place;
 };
 
 // Actors -----------------------------------------------------------------
 enum class Transition : std::uint8_t { Walk, Fade, Snap };
+
+// Which hour a schedule reads: the sky's, or ("clock": "here") the actor's local hour at its
+// home spot, after it held hour_light.actor_dwell_s (R6.5; needs of_place).
+enum class ScheduleClock : std::uint8_t { Sky, Here };
 
 // "schedule": [{"from": 5.5, "to": 6.2, "if": expr, "at": ..., "yaw": 0, "clip": "sleep",
 //               "idle": ["peck", "look"], "transition": "walk", "state": "asleep"}]
@@ -278,13 +416,19 @@ struct ActorSpec {
     float weight = 0.0f;                // for weight(zone)
     bool visible = true;
     std::vector<Binding> binds;         // ActorParam
+    ScheduleClock clock = ScheduleClock::Sky;  // "clock": "sky" | "here"
+    PlaceSpec place;                    // "of_place", "anchor" (people: chest height), "lale_shade"
 };
 
 // Items, slots, interactables -----------------------------------------
 enum class ItemCarry : std::uint8_t { Hand, Both, Back };
 
-// "items": [{"id": "corn", "asset": "tmp_corn", "icon": "corn", "at": ... | "hidden",
-//   "weight": 0.2, "carry": "hand", "flammable": false, "consumable": true}]
+// What consuming an item means (an interactable with keep: false, the take action).
+enum class ItemConsume : std::uint8_t { Gone, ReturnHome };
+
+// "items": [{"id": "taper", "asset": "cmn_taper", "icon": "taper", "at": ... | "hidden",
+//   "weight": 0.2, "carry": "hand", "flame": {"reach": 0.8}, "consume": "return_home",
+//   "home_on_swap": true}]   ("flammable": true is read as "flame": {})
 struct ItemSpec {
     std::string id;
     Index asset = no_index;
@@ -294,8 +438,9 @@ struct ItemSpec {
     Index home_slot = no_index;         // "at": {"slot": id}
     float weight = 0.0f;
     ItemCarry carry = ItemCarry::Hand;
-    bool flammable = false;             // can be lit from Lokum's candle (var "<item>.lit")
-    VarId lit_var = no_var;             // "<id>.lit" when flammable
+    FlameSpec flame;                    // a hand flame (taper, pole): burns only in Lale's hand (R1.5)
+    ItemConsume consume = ItemConsume::Gone;  // "consume": "return_home" = a spent taper goes back to its bundle, out
+    bool home_on_swap = false;          // "home_on_swap": a swapped-out item returns home, not to the new item's spot
 };
 
 // "slots": [{"id": "hook1", "at": ..., "accepts": ["puppet_a", "puppet_b"], "item": "puppet_a"?,
@@ -354,45 +499,69 @@ struct SpotSpec {
     StrId icon = no_str;
 };
 
-// "zones": [{"id": "plate", "box": [[x0,y0,z0],[x1,y1,z1]]}]  (axis-aligned box in S)
+// "zones": [{"id": "plate", "box": [[x0,y0,z0],[x1,y1,z1]], "room": true}]  (axis-aligned box in S)
+// A room partitions hour-light (R4.1): light reaches an anchor only in the flame's own room
+// (everything outside every room is one room, outdoors). Rooms may not overlap (V12).
 struct ZoneSpec {
     std::string id;
     Vec3 lo;
     Vec3 hi;
+    bool room = false;
 };
 
 // ------------------------------------------------------------------ rules
 
 // Automatic variables (declared by the loader, never in "vars"):
-//   lokum.flame        Plain, writable: Lokum's candle is lit (initial from start.lokum_flame)
-//   <item>.lit         ItemFlag, writable: for flammable items (lit from Lokum's candle)
+//   lokum.flame        FlameLit: Lokum's candle burns (initial from start.lokum_flame). Writable:
+//                      "set lokum.flame 1" = kindle from the sky, "0" = put out (R10 semantics)
+//   lokum.flame_hour   Output: his flame's hour, -1 when out
+//   lokum.settled      Output: 1 while he is settled (sent and arrived, staying, riding, asleep)
+//   <flame>.lit        FlameLit, writable like lokum.flame, for every flame prop and flame item
+//   <flame>.hour       Output: the flame's hour, -1 when out
 //   <ride>.progress    Output 0..1 along the ride path; <ride>.active Output 0/1
-//   <puzzle>.<field>   Output: evaluator state (see each evaluator)
-enum class VarKind : std::uint8_t { Plain, Computed, Integrator, Output, ItemFlag };
+//   <puzzle>.<field>   Output: evaluator state (see each evaluator; beams: <beam>.<target> hit flags)
+// FlameLit and Output variables are written only by the world (Rules::set_output); a set or
+// add action on a FlameLit variable is forwarded to the world as kindle-from-sky / snuff.
+enum class VarKind : std::uint8_t { Plain, Computed, Integrator, Output, FlameLit };
+
+// What an integrator's rate is per: real seconds (default), or forward sky time in HOURS
+// ("per": "sky_forward", R6.7): value += rate * max(0, t - t_previous) while "while" holds.
+// Turning the sky back, real seconds and jumps on load / checkpoint never count.
+enum class IntegratorPer : std::uint8_t { Seconds, SkyForward };
 
 struct VarSpec {
     std::string name;                   // dotted name
     VarKind kind = VarKind::Plain;
     float initial = 0.0f;
-    ExprId expr = no_expr;              // Computed: value; Integrator: rate per second
+    ExprId expr = no_expr;              // Computed: value; Integrator: rate
     std::int8_t hold = 0;               // Computed: 0 none, +1 keep maximum, -1 keep minimum
     float lo = -float_big;              // Integrator clamp
     float hi = float_big;
+    IntegratorPer per = IntegratorPer::Seconds;  // Integrator "per"
+    ExprId while_expr = no_expr;        // Integrator "while" (no_expr = always)
 };
 
-// "triggers": [{"id": "crow", "when": expr, "do": [...], "rearm": false, "delay": 0}]
+// "triggers": [{"id": "crow", "when": expr, "do": [...], "rearm": false, "delay": 0, "cosmetic": false}]
 struct TriggerSpec {
     std::string id;
     ExprId when = no_expr;
     ListId on_fire = no_list;
     bool rearm = false;                 // fires again after when becomes false then true
     float delay = 0.0f;                 // when must stay true this long (s)
+    bool cosmetic = false;              // V2: may read local hours without latching (looks only)
 };
 
-// "hints": [{"if": expr, "target": entity_id}]  first true entry wins
+// "hints": [{"if": expr, "target": entity_id, "spot": paw_spot, "hour": h | "lens": id}]
+// first true entry wins. L1 Lokum looks / cranes at target; L2 the hint walk to target (only
+// while following, his pool off: R11.3); L3 within 6 m with the astrolabe raised: the lens
+// socket pulses ("lens") or a notch glows on the arc at "hour". spot names the paw mark that
+// delivers the hour (the validator's witness, V7). No preview (DIRECTOR_NOTES 1).
 struct HintSpec {
     ExprId when = no_expr;
     EntityRef target;
+    Index spot = no_index;
+    float hour = -1.0f;                 // < 0 = none
+    StrId lens = no_str;
 };
 
 enum class ActionKind : std::uint8_t {
@@ -415,6 +584,8 @@ enum class ActionKind : std::uint8_t {
     // presentation
     Sound, Music, Shot, ShotEnd, LockInput, UnlockInput, Fade, Teleport, StartRide,
     Title, Caption, Burst, Checkpoint, Hint, HintClear, Lens, Journal, HourTo, Complete, Credits,
+    // hour-light and the notebook (CORE_DELTA 1.6; DIRECTION_V2 3)
+    Kindle, Snuff, FlameReach, TimeUnlock, Reset, Notebook,
     Count
 };
 
@@ -440,6 +611,13 @@ std::string_view action_name(ActionKind k);  // JSON "do" value, e.g. "tween_var
 //   checkpoint: name=id | hint: target=entity | lens: name=lens id
 //   journal: mode 0 sketch (name=sketch id), 1 postcard, 2 open (name=page)
 //   hour_to: f0=to (continuous hours), time, ease
+//   kindle: target=flame (lokum / flame prop / flame item), mode=KindleFrom (Sky, Lens: name=lens,
+//           Flame: target2=source flame, Hour: f0=hour). Obeys fixed / catch_if like a meet.
+//   snuff: target=flame (also a fixed flame: scripts may, R1.5)
+//   flame_reach: target=flame, f0=to (m), time, ease (F shutters close: to 0)
+//   time_unlock: mode=TimeMode (Arc: f0, f1 = new arc; Loop) - F2
+//   reset: var (Plain or Integrator, never a latch: V1), value (expr; no_expr = the initial value)
+//   notebook: target=Page (blocks until the page closed unless async)
 // async is only meaningful for timed actions.
 struct Action {
     ActionKind kind = ActionKind::Wait;
@@ -461,7 +639,7 @@ struct Action {
     bool async = false;                 // true: do not block the list on a timed action
     bool loop = false;                  // clips
     bool has_at = false;                // at is given (optional for sound / lokum_stay)
-    std::uint8_t mode = 0;              // journal: 0 sketch, 1 postcard, 2 open
+    std::uint8_t mode = 0;              // journal: 0 sketch, 1 postcard, 2 open; kindle: KindleFrom; time_unlock: TimeMode
     Color color = {0.0f, 0.0f, 0.0f, 1.0f};  // fade colour (linear)
 };
 
@@ -487,7 +665,9 @@ struct ShadowSpec {
     bool use_moon = false;
 };
 
-// Beam: 2D ray in the plane z = "plane_z".
+// Beam: 2D ray in the plane z = "plane_z" ("plane": "xy", default; coordinates are (x, y)) or
+// in the horizontal plane y = "plane_y" ("plane": "xz"; coordinates are (x, z); XII's sweep).
+enum class BeamPlane : std::uint8_t { Upright, Ground };  // "xy" (upright, z = plane_z) | "xz" (horizontal, y = plane_y)
 struct BeamSource {
     Vec2 pos;
     bool from_sun = false;              // "dir": "sun" -> direction of sunlight projected on x/y
@@ -518,9 +698,22 @@ struct BeamTarget {
     Vec2 pos;
     float radius = 0.25f;
 };
+// "hour": {"from": flame_prop, "half_width": 0.5, "spread": 0.035}: the beam carries that flame's
+// hour while it burns (R9.1); its band is a source of the hour field (pool id 900 + puzzle
+// index); "color": "band" tints the drawn beam by the band.
+struct BeamHour {
+    bool present = false;
+    Index from_prop = no_index;         // a flame prop
+    float half_width = 0.5f;
+    float spread = 0.0f;
+};
 // Outputs: <id>.<target> (1 when hit), <id>.<mirror> (1 when lit), <id>.bounces, <id>.lit.
 struct BeamSpec {
-    float plane_z = 0.0f;
+    BeamPlane plane = BeamPlane::Upright;
+    float plane_z = 0.0f;               // Upright: plane position
+    float plane_y = 0.0f;               // Ground: plane height
+    BeamHour hour;
+    bool color_band = false;            // "color": "band"
     BeamSource source;
     std::vector<BeamMirror> mirrors;
     std::vector<BeamBlocker> blockers;
@@ -644,6 +837,7 @@ struct SoundEmitter {                   // "emitters": [{"id": .., "sound": .., 
     float pitch = 1.0f;
     ExprId when = no_expr;
     std::vector<Binding> binds;         // param 0 = gain, 1 = pitch
+    PlaceSpec place;
 };
 struct AudioSpec {
     StrId music_default = no_str;
@@ -669,6 +863,7 @@ struct EmitterSpec {
     float wind = 1.0f;
     ExprId when = no_expr;
     std::vector<Binding> binds;         // EmitterParam
+    PlaceSpec place;
 };
 
 // "postcard": {"shot": id, "hour": 6.08, "caption": loc key}
@@ -681,7 +876,7 @@ struct PostcardSpec {
 enum class CompanionStart : std::uint8_t { Follow, Asleep, Absent };
 
 // "start": {"at": anchor, "facing": 1, "lokum": "follow"|"asleep"|"absent", "lokum_at": anchor,
-//           "holding": item?}
+//           "holding": item?, "lokum_flame": false | true | {"from": "sky"} | {"from": {"lens": id}} | {"hour": h}}
 struct StartSpec {
     Anchor at;
     float facing = 1.0f;                // +1 right, -1 left
@@ -689,7 +884,7 @@ struct StartSpec {
     Anchor lokum_at;
     Index holding = no_index;
     bool has_lokum_at = false;
-    bool lokum_flame = true;            // "lokum_flame": initial value of the variable lokum.flame
+    FlameInit lokum_flame;              // default out (R11.1: each chapter says)
 };
 
 // ------------------------------------------------------------------ the chapter
@@ -717,6 +912,7 @@ struct Chapter {
     std::vector<InteractableSpec> interactables;
     std::vector<SpotSpec> spots;
     std::vector<ZoneSpec> zones;
+    std::vector<Index> rooms;           // zone indices with room: true; room number = position + 1
 
     std::vector<VarSpec> vars;          // VarId; evaluation order of computed vars is topological
     std::vector<VarId> computed_order;
@@ -735,6 +931,10 @@ struct Chapter {
     CameraSpec camera;
     AudioSpec audio;
     std::vector<EmitterSpec> emitters;
+    std::vector<FlameRef> flames;       // [0] = lokum, then flame props, then flame items
+    std::vector<PlaceRef> places;       // the hour field's anchors (of_place objects)
+    std::vector<HourVoiceExtra> hour_voices;  // "hour_light": {"voices": [...]}
+    NotebookSpec notebook;              // "notebook"
     PostcardSpec postcard;
     std::string solution;               // "solution": path of the st_sim script
 
@@ -758,6 +958,13 @@ std::string_view var_name(const Chapter& c, VarId v);       // "" if none
 bool is_state_name(const Chapter& c, EntityRef e, std::string_view name);
 // Index of a prop's pose by name (no_index if none).
 Index find_pose(const Chapter& c, Index prop, StrId name);
+// Index into Chapter::flames of a flame entity (lokum, a flame prop, a flame item); -1 if the
+// entity has no flame.
+std::int32_t find_flame(const Chapter& c, EntityRef e);
+// Index into Chapter::places of an of_place entity; -1 if it is not of the place.
+std::int32_t find_place(const Chapter& c, PlaceKind kind, Index index);
+// Pool id of a flame (FlameRef order): lokum 1, prop 100 + prop index, item 2.
+std::uint32_t flame_pool_id(const FlameRef& f);
 
 class Catalog;
 

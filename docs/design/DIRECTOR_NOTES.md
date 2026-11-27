@@ -55,3 +55,18 @@ The owner wants to PLAY something as soon as it can exist. So the order of work 
   placeholder looks. They answer "does the mechanic read and feel right", never "is this the look".
 - The look is judged by ONE frame: Saatli, 05:17, grandfather's lantern — `docs/design/LOOK_FRAME_BRIEF.md`
   (written by the art-direction pass), built from the second Tripo set once the owner has approved its credits.
+
+## 5. Two more instructions from the owner (same night)
+- **"Focus on fun": jumping, bouncing, striking, combos, controller rumble.** The game gets an action layer.
+  It is being researched on the web and designed by contest tonight (`tools/workflows/sunturn-fun-layer-*.js`;
+  entries and research under `docs/design/action/`; result `docs/design/ACTION.md`, with a brief for a "feel
+  lab" inside the white test rig: `docs/handoff/briefs/feel_lab.md`). **If `ACTION.md` is missing, that
+  workflow did not finish.** Consequences already taken: the PLAYER's movement becomes free platformer physics
+  in the play plane (the rail-only model, "no falling, no physics", is under redesign; companions and people
+  may stay on rails); the core gets a generic feedback-event channel (rumble, camera shake, hit-stop). The
+  director's default on violence: the feel of combat, but nothing living is killed.
+- **"Hair and such, and the tortoise, must move beautifully."** Secondary motion is first-class
+  (`DIRECTION_V2.md` §4.6c): spring chains from the core on real bones of the skinned characters (braid, hair,
+  scarf, coat tails, satchel, lantern), a true tortoise gait, wind. The character pipeline must therefore add
+  spring bones to generated rigs (hair, cloth, lantern) and skin them; `pipeline/cozykit` needs a `character`
+  profile (skins are rejected by both current profiles).

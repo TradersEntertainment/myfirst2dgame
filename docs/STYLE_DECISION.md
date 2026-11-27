@@ -1,43 +1,42 @@
-# SUNTURN — Style decision
+# Üslup kararı / Style decision — 2026-11-27
 
-Decided by the creative director after looking at the style-exploration renders
-(`previews/_explore/`). Three techniques were commissioned; **B** finished with full export
-proof, **A** produced all its scene renders (no final report — the run was stopped to save the
-owner's usage quota), **C** (felt and paper craft) was never rendered.
+**Türkçe.** Bu sabah verilen karar şuydu: oyunun görünümü B tekniği, "masal kartları" olacaktı.
+Yuvarlak, tombul, eğri büğrü katı biçimler; elle boyanmış dokular; kartlardan yapılmış kabarık
+ağaçlar; iri başlı, nokta gözlü, top eklemli tahta kuklalar; masadaki bir maketi andıran büyük
+sensörlü alan derinliği; A tekniğinden de kaya biçimleri, çayır süsü ve uzak katman renkleri
+alınacaktı (`previews/_explore/style_b_fluffy/`, teknik rapor:
+`docs/handoff/reports/style__style_b_fluffy.md`).
 
-## Decision: technique B is the base — "storybook cards" — with three grafts from A
+Aynı akşam sahip, üretim sırasında aldığı bir eleştiri üzerine yönü değiştirdi: oyun çocuk
+oyununa benzememeli; hikâye de dünya da yetişkinler için. Bu karar o yüzden **emekliye
+ayrıldı**. Oyuncak görünüm, kaybı, yası ve zamanı anlatan bir hikâyeyi taşıyamazdı: iri baş ve
+nokta göz, yüzü ve duruşu konuşturmaz; şeker renkler, rengi ışığa bırakan bir dünyada Işığın
+Saati'ni boğar; maket bulanıklığı her kareyi küçük ve oyuncak gösterir.
 
-**Base (from B, `pipeline/_explore/style_b_fluffy/`):**
-- Hard things (buildings, props, rocks, puppets): bevelled low-to-mid-poly solids with baked
-  hand-painted base-colour textures that carry visible brush variation, contact dirt and baked AO.
-- Soft things (canopies, bushes, vines, grass): many alpha-masked cards with procedurally
-  painted leaf-cluster textures and normals blended toward the canopy volume, layered warm-lit
-  over cool-shadow leaves.
-- It is **export-proven**: `previews/_explore/style_b_fluffy/from_glb.png` is rendered from the
-  re-imported `.glb` files using only plain glTF PBR materials, and the look holds.
-- Its puppets set the bar: see `closeup.png` (Lale's hat, braid, blush, kilim border, kettle;
-  Lokum with his lantern).
+B tekniğinden kalan iş boşa gitmedi: dışa aktarma kanıtı, sıkı glTF sözleşmesi, doku önbelleği ve
+yaprak kartı tekniği `pipeline/cozykit` içinde üsluptan bağımsız altyapı olarak yaşıyor
+(`docs/COZYKIT.md`). Bu üslupla üretilmiş varlıklar yalnızca boru hattı kanıtıdır, oyunun içeriği
+değildir.
 
-**Grafts from A (`pipeline/_explore/style_a_clay/`):**
-1. **Rock and landform sculpting.** A's fairy chimneys (soft cone with a darker cap, sagging
-   and leaning) read as Cappadocia at a glance; B's chimney reads as a mushroom. Use A's softer,
-   rounder sculpting for all organic rock and terrain.
-2. **Meadow dressing.** A's scattered flower tufts and pebbles in the mid-ground make the
-   ground feel alive. Every scene gets this layer.
-3. **Far-layer colour.** A's hazy lavender / peach depth layers give real distance; B's far
-   background is nearly blank. Follow ART_DIRECTION §1 rule 3: three to five readable layers.
+Görünüm artık şu belgelerde: `docs/design/DIRECTION_V2.md` §4 (bağlayıcı yön), `docs/ART_DIRECTION.md`
+(kurallar, sayılar, renk dizileri, on anahtar kare, denetim listeleri) ve ilk sınama karesinin
+ayrıntısı `docs/design/LOOK_FRAME_BRIEF.md`.
 
-**Corrections to B before it becomes the toolkit:**
-- Foreground blur currently fills the bottom third of the frame with a dark soft mass. The
-  foreground layer should *frame the edges*, not carpet the frame: keep it to the corners and
-  lower edge (≤ 12 % of frame height on average), and reduce its blur slightly.
-- Night: the tree canopies go almost black. Add a cool moon rim and a little sky fill so
-  silhouettes keep their form (ART_DIRECTION §2: shadows are coloured, never just dark).
-- Roof tiles and stone blocks are excellent — keep exactly that chunkiness everywhere.
+**English.** Decided this morning: technique B, "storybook cards" — soft, chunky, wonky solids with
+hand-painted textures, fluffy card foliage, big-headed rigid-part puppets with ball joints and dot
+eyes, a large-sensor depth of field that read as a miniature — with grafts from technique A (rock
+sculpting, meadow dressing, far-layer colour).
 
-## What this means for production
-- `pipeline/cozykit` is seeded from B's modules (`sbk.py`, `texgen.py`, `assets.py`,
-  `environment.py`, `look.py`, `scene.py`) and takes A's rock / terrain builders.
-- B's full technical report (triangle counts, texture sizes, build and render times, bpy 5.3
-  pitfalls) is in `docs/handoff/reports/style__style_b_fluffy.md`.
-- Technique C remains unexplored. It is not needed; do not spend quota on it.
+Retired the same evening, after the owner's instruction that the game must not look like a game for
+small children: story and world are for adults. A toy look cannot carry a story of loss and time:
+big heads and dot eyes take emotion away from posture; candy colour drowns the hour-light in a
+world whose colour should belong to the light; the miniature depth of field makes every frame a
+model on a table.
+
+What survives is infrastructure, not style: the export proof, the glTF contract, the texture cache
+and the card-foliage technique live on in `pipeline/cozykit` (`docs/COZYKIT.md`); assets made in the
+old style are pipeline proofs only.
+
+The look now lives in `docs/design/DIRECTION_V2.md` §4 (binding), `docs/ART_DIRECTION.md` (the rules,
+numbers, palettes, key frames and checklists) and `docs/design/LOOK_FRAME_BRIEF.md` (the first frame
+in the new look).

@@ -37,6 +37,55 @@ struct UiBubble {
     float alpha = 1.0f;
 };
 
+// ---- The astrolabe of the hour-light (MECHANIC 2.1, CORE_DELTA 4.3). Hours, not angles: the
+// UI maps hours to the rim (24 h circle) itself. No numbers are ever drawn.
+struct UiLensSocket {
+    std::string lens;                  // lens id
+    float hour = 0.0f;                 // its hour (sockets at 06:05, 08, 10, 12, ... 00)
+    bool owned = false;                // owned ones glow in their band colour
+    Color color;                       // sRGB band colour
+    bool pulse = false;                // L3 hint: this socket pulses
+};
+enum class UiPromptKind : std::uint8_t { None, Match, Lens, Meet, PutOut, Other };
+struct UiAstrolabe {
+    float blend = 0.0f;                // 0 hidden .. 1 raised
+    float arc_lo = 0.0f;               // the chapter's arc (continuous hours): the rim's bright part
+    float arc_hi = 24.0f;
+    float sky_t = 12.0f;               // the sky hand
+    bool sun_up = true;                // sky hand drawn as sun or moon
+    bool turn_locked = false;          // fixed time (P, F before the lantern): the sky hand cannot move
+    std::vector<UiLensSocket> sockets; // the twelve sockets (unowned ones too)
+    std::int32_t selected = -1;        // -1 = Gok (around the sky hand), else index into sockets
+    bool show_selector_glyph = false;  // the up/down glyph until first used
+    bool lokum_flame_lit = false;      // Lokum's flame glyph: hollow when out
+    float lokum_flame_hour = 0.0f;
+    Color lokum_flame_color;           // sRGB band colour
+    float notch_hour = -1.0f;          // L3 hint: a notch glows on the arc at this hour (< 0 none)
+};
+struct UiKindlePrompt {
+    bool visible = false;
+    Vec2 anchor;                       // canvas px, above Lokum or the lamp
+    UiPromptKind kind = UiPromptKind::None;
+    Color tint;                        // sRGB: the lens colour (Lens), the flame's band (Meet)
+    float hold = 0.0f;                 // put-out hold progress 0..1
+};
+
+// ---- The notebook page (DIRECTION_V2 3; DATA_FORMATS 5.13): the only words of the game.
+struct UiNotebookLine {
+    std::string text;                  // handwriting, in the voice language (resolved by Game)
+    float ink = 0.0f;                  // 0..1 how much of the line has been written
+    std::string subtitle;              // the same line in the text language when they differ, else ""
+    float subtitle_alpha = 0.0f;
+};
+struct UiNotebook {
+    bool visible = false;
+    float alpha = 0.0f;                // page fade
+    bool lale_hand = false;            // Lale's closing line (her hand) instead of Grandpa's
+    std::string sketch;                // image id, "" = none
+    std::vector<UiNotebookLine> lines; // lines started so far
+    bool can_close = false;            // show the quiet "continue" glyph
+};
+
 struct UiJournalChapter {
     std::string id;
     std::string numeral;
@@ -75,6 +124,12 @@ struct UiInput {
     // caption
     std::string caption;               // localised, "" = none
     float caption_alpha = 0.0f;
+    // hour-light astrolabe, kindle prompt, notebook (the older astrolabe_* fields above stay
+    // for the arc-only drawing; the new widgets read these)
+    UiAstrolabe astrolabe;
+    UiKindlePrompt kindle_prompt;
+    UiNotebook notebook;
+    std::vector<UiLensSocket> legend;  // the journal's hour legend: every lens, its colour (CORE_DELTA 4.3)
     // overlays
     float fade = 0.0f;
     Color fade_color = {0.0f, 0.0f, 0.0f, 1.0f};
@@ -92,6 +147,7 @@ struct UiInput {
 };
 
 struct UiOutput {
+    bool notebook_closed = false;      // the player closed the notebook page (Interact after can_close)
     bool resume = false;
     bool quit = false;
     bool settings_changed = false;     // settings below differ from the input settings

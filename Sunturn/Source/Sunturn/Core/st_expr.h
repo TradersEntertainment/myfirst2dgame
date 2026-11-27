@@ -37,6 +37,11 @@ enum class Builtin : std::uint8_t {
     SunY,
     MoonElev,
     Pi,
+    // Hour-light context values (MECHANIC R6.3, CORE_DELTA 1.7). Only legal where the loader
+    // says so; elsewhere they are compile errors:
+    Here,        // the owner's local hour [0, 24): inside binds with by "here" and schedules
+                 // with clock "here" (the evaluator sets builtins[Here] per owner)
+    KindleHour,  // the hour a flame is about to take: inside a flame's catch_if only
     Count
 };
 
@@ -71,6 +76,20 @@ enum class Func : std::uint8_t {
     Holds,      // holds(slot [, item]): slot contains item / anything
     HasLens,    // has_lens(name): global progress (lens ids from game.json)
     Locked,     // locked(): player input is locked (a cutscene / lock_input is active)
+    // ---- hour-light (MECHANIC; CORE_DELTA 1.7). All answered by the world. "e" is an object
+    // authored of_place (prop, light, actor, particle emitter); "f" is a flame: lokum, a prop
+    // or an item with a flame block. Local hours come from the hour field of the last
+    // recompute (CORE_ARCHITECTURE 3, step 6).
+    LocalHour,  // local_hour(e): the hour e lives by [0, 24) (R5.3; the sky hour when no pool reaches it)
+    HourAt,     // hour_at(e, a, b): local_hour(e) in the HALF-OPEN window [a, b) on the 24 h
+                // circle (wrap-aware, like a band: CHAPTERS_V2 "local >= 05:45")
+    InSky,      // in_sky(e): no flame's light reaches e (it lives by the sky; R6.7 counters)
+    LitBy,      // lit_by(e, f): e's local hour comes from flame f, or from beam puzzle f (R9)
+    Lit,        // lit(f): the flame burns (0/1)
+    FlameHour,  // flame_hour(f): the flame's hour, -1 when out
+    Kept,       // kept(f): lit and not quiet (its hour is more than quiet_h from the sky's)
+    Band,       // band(h): band index 0..6 of an hour (0 night ... 6 evening; game.json bands)
+    LensHour,   // lens_hour(id): the hour of a lens from game.json (symbolic argument)
     Count
 };
 
@@ -106,6 +125,9 @@ struct Program {
     std::vector<VarId> reads;    // variables read (sorted, unique): dependency order, time-only analysis
     bool reads_hour = false;     // hour / t / sun / moon builtins or hour_in
     bool reads_world = false;    // any world query function
+    bool reads_local_hour = false;  // local_hour / hour_at / in_sky / lit_by or here (validator V2)
+    bool reads_here = false;        // the builtin here (legal only in here-contexts)
+    bool reads_kindle_hour = false; // the builtin kindle_hour (legal only in catch_if)
 };
 
 // Resolves names during compilation. Implemented by the chapter loader (M1).

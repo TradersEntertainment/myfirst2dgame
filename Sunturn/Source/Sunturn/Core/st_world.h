@@ -14,6 +14,7 @@
 #include "st_chapter.h"
 #include "st_companion.h"
 #include "st_frame.h"
+#include "st_hourlight.h"
 #include "st_items.h"
 #include "st_log.h"
 #include "st_particles.h"
@@ -41,8 +42,31 @@ struct TimeState {
     std::uint32_t tween_task = 0;  // hour_to action
 };
 
-// What the player can interact with right now (one at a time, nearest in front).
-enum class FocusKind : std::uint8_t { None, Interactable, Item, Slot, Portal, Spot, Companion };
+// Astrolabe rim selection (R10): the kindling light while raised. Resets to the sky on each raise.
+struct RimState {
+    std::int32_t selected = -1;         // -1 = Gok (the sky, a match); else index into owned lenses (catalogue order)
+    bool selector_used = false;         // the up/down glyph shows until first use in a chapter with a lens
+};
+
+// One flame's runtime state (Chapter::flames order: [0] Lokum, flame props, flame items).
+// Saved in the snapshot (DATA_FORMATS 7): hour, serial, current reach.
+struct FlameState {
+    bool lit = false;
+    float hour = 0.0f;                  // [0, 24); never changes while it burns (R1.2)
+    std::uint64_t serial = 0;           // kindle serial (step counter at kindling): R2.2 "the younger gives"
+    float reach = 0.0f;                 // current animated reach (Lokum: walk/settled animation; flame_reach)
+    float reach_from = 0.0f;            // animation start
+    float reach_to = 0.0f;              // animation target
+    float reach_t = 0.0f;               // seconds since the animation started
+    float bloom_t = -1.0f;              // >= 0: seconds since it bloomed (gave or was kindled; MECHANIC 2.2)
+    bool snuffed_once = false;          // a fixed flame put out through snuff_if (F2)
+    float strength = 0.0f;              // presentation fade of its pool (targets 0 while quiet)
+};
+
+// What the player can interact with right now (one at a time, nearest in front). Kindle
+// (E at Lokum: a match or the selected light), Meet (E with a lit hand flame at Lokum or a
+// flame prop: R2) and PutOut (hold E) are world-native (CORE_DELTA 1.3); chapters never author them.
+enum class FocusKind : std::uint8_t { None, Interactable, Item, Slot, Portal, Spot, Companion, Kindle, Meet, PutOut };
 struct Focus {
     FocusKind kind = FocusKind::None;
     Index index = no_index;
@@ -74,6 +98,12 @@ struct Presentation {
     StrId lens_granted = no_str;
     std::vector<StrId> journal_unlocks;
     StrId checkpoint = no_str;      // set when a checkpoint action ran this step
+    // The notebook page on screen (DIRECTION_V2 3): Game turns it into UiInput::notebook and
+    // the voice AudioCmds; the notebook action's task ends when it closes.
+    Index notebook_page = no_index; // Chapter::notebook.pages index, no_index = none
+    float notebook_t = 0.0f;        // seconds since the page opened
+    std::uint32_t notebook_task = 0;
+    std::int32_t notebook_next_line = 0;  // next line whose voice is still to be started
 };
 
 class World final : public RuleHost {
@@ -120,6 +150,14 @@ public:
     float builtins[static_cast<std::size_t>(Builtin::Count)] = {};
     SkyView sky_view;
     bool complete = false;
+    // ---- hour-light (CORE_DELTA 2, step 6; M3) ----
+    RimState rim;
+    std::vector<FlameState> flames;           // Chapter::flames order
+    HourField hours;                          // anchors = Chapter::places order
+    std::vector<HourDwell> place_dwell;       // per place (actors with clock "here" use it)
+    std::uint64_t step_index = 0;             // fixed sub-steps since load; kindle serials come from it
+    bool hours_dirty = true;                  // recompute now (kindle, meet, put out, settle, room change)
+    TimeMode time_mode = TimeMode::Arc;       // chapter time mode, changed by time_unlock
 
 private:
     Log* log_ = nullptr;

@@ -1,0 +1,62 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "storybook",
+  "assetId": "tpo_rooster_a",
+  "set": "tpo",
+  "category": "creature",
+  "tags": [
+    "animal"
+  ],
+  "default_layer": "play",
+  "sway": "none",
+  "file": "tpo_rooster_a.glb",
+  "fileBytes": 173292,
+  "glb_sha1": "bfde150385c8372957de2d9d61aa792be9f84d00",
+  "bounds": {
+    "min": [
+      -0.1547,
+      0,
+      -0.206
+    ],
+    "max": [
+      0.159,
+      0.4499,
+      0.3387
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    0.3137,
+    0.4499,
+    0.5447
+  ],
+  "origin": "ground",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 3920,
+  "budget": 4000,
+  "materials": [
+    "opaque"
+  ],
+  "textures": [
+    {
+      "name": "tpo_rooster_a_base",
+      "mime": "image/jpeg",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 58355
+    }
+  ],
+  "sockets": {},
+  "preview": "previews/_explore/tripo_eval/ingested_overview.jpg",
+  "generator": "pipeline/_explore/tripo_eval/ingest_jobs.json",
+  "source_hash": "bfde150385c8372957de2d9d61aa792be9f84d00",
+  "kit_version": "tripo_eval-proto",
+  "notes": "Tripo test_rooster/lowpoly.glb ingested by pipeline/_explore/tripo_eval/ingest.py (research prototype)"
+}

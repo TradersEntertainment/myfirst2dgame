@@ -420,11 +420,14 @@ private:
         float reach = 0.0f;
         float base_reach = 0.0f;    // lamps: the authored reach
         float grow = 1.0f;          // lamps: 0..1 pool growth after catching
-        float bloom_t = -1.0f;      // seconds since the bloom started (<0: none)
+        float bloom_t = 99.0f;      // seconds since the bloom started (negative: delayed start)
         float pool_strength = 0.0f;
         bool quiet = true;
         float answer = 0.0f;
         bool shadows = false;
+        Vec3 mote_point;            // where the pool last was (motes fade out there after a put-out)
+        float mote_reach = 0.0f;
+        std::int32_t mote_band = 0;
     };
     struct Thing {
         ThingKind kind = ThingKind::Window;

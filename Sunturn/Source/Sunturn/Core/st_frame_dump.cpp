@@ -475,6 +475,19 @@ void dump_frame_json(const FrameView& fv, const DumpOptions& opt, std::string& o
     }
     w.end_array();
 
+    w.key("feedback");
+    w.begin_array();
+    for (const FeedbackEvent& e : fv.feedback) {
+        w.begin_object();
+        w.kv_int("kind", static_cast<std::int64_t>(e.kind));
+        f(w, "s", e.strength);
+        f(w, "d", e.duration_s);
+        v3(w, "p", e.pos);
+        w.kv_int("src", e.source);
+        w.end_object();
+    }
+    w.end_array();
+
     w.key("audio");
     w.begin_object();
     w.kv_int("music", fv.audio.music);

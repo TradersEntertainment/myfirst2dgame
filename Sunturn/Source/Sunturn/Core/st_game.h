@@ -38,6 +38,13 @@ struct GameProbe {
     bool complete = false;
     bool input_locked = false;
     bool paused = false;
+    // hour-light (st_sim timelines, tests)
+    float lokum_flame_hour = -1.0f; // -1 when out
+    bool lokum_settled = false;
+    std::string held_flame;         // "" or the held item's flame state: "out" / "18.78"
+    std::int32_t pools = 0;         // lit flames with a pool this frame
+    std::string rim_selection;      // "sky" or the selected lens id
+    std::string notebook_page;      // "" or the page on screen
 };
 
 class Game {
@@ -78,6 +85,9 @@ public:
     // Path-finds for the player to a node/anchor id and returns the input that would follow
     // the path this frame (used by st_sim "goto").
     bool navigate_input(std::string_view target, InputState& out_input, bool* arrived);
+    // Hour-light debug layer: fills FrameView::hour_anchors from the next frame on (previz
+    // --debug, st_sim dumps). Off by default; the F1 overlay also turns it on.
+    void set_hour_debug(bool on);
 
 private:
     std::unique_ptr<GameImpl> impl_;

@@ -227,43 +227,89 @@ files in `pipeline/schemas/` and a validator CLI. Principles:
 ## 6. Assets
 
 ### 6.1 Mesh assets (`Sunturn/SourceAssets/meshes/<set>/<assetId>.glb`)
+- **Contract profiles.** The numeric limits come from a profile (`pipeline/cozykit/profiles/*.json`,
+  `docs/COZYKIT.md` §2); every sidecar names its profile and the validator applies it.
+  **`cinematic` is the game's profile** (`docs/design/DIRECTION_V2.md` §4.8, `docs/ART_DIRECTION.md`):
+  every new asset, code-built or ingested from an outside generator, uses it. `storybook` (the
+  numbers this section carried until 2026-11-27) remains only for the calibration set and the
+  provisional pipeline proofs. Skinned characters use a `character` profile (§6.2; not built yet).
 - **One mesh object per file**, named exactly `<assetId>`. Transforms applied, no hierarchy,
-  no cameras/lights/animations/skins in the file. Blender glTF exporter, `GLB`, `+Y up`,
-  **no vertex colours exported** (`export_vertex_color='NONE'`), no Draco, normals exported.
-- 1–3 materials per asset, named from this vocabulary (the name selects runtime behaviour):
+  no cameras/lights/animations/skins in the file (skins: `character` profile only, §6.2). Blender
+  glTF exporter, `GLB`, `+Y up`, **no vertex colours exported** (`export_vertex_color='NONE'`), no
+  Draco, no meshopt / quantization in the delivered file, normals exported.
+- 1–4 materials per asset (`cinematic`; 1–3 in `storybook`), named from this vocabulary (the name
+  selects runtime behaviour):
   `opaque` (default) · `foliage` (double-sided, alpha-masked, may sway) · `emit_<tag>`
   (emissive that the game dims/brightens: `emit_window`, `emit_lamp`, `emit_fire`, …) ·
   `glass` · `water` · `glow` (unlit soft sprite).
   A slot name may carry one `_<tag>` suffix to tell apart several slots of the same behaviour
   (`opaque_metal`, `foliage_vine`): the word before the first underscore selects the behaviour.
   Two slots of one asset never share a name (importers may merge same-named materials).
-  Material definition uses plain glTF PBR so Epic's importer builds stock materials:
-  base-colour texture (sRGB JPEG, typically 512², max 1024²) and/or factors; roughness and
-  metallic as **factors** unless a texture is really needed; emissive factor/texture with
-  `KHR_materials_emissive_strength`; `alphaMode MASK` + `doubleSided` for foliage.
-- Budgets (triangles): hero prop ≤ 15k · building ≤ 20k · medium prop ≤ 4k · small prop ≤ 1.2k ·
-  tree ≤ 7k · grass/flower tuft ≤ 120 · far-layer silhouette ≤ 800. File size typically < 400 KB.
+  Material definition uses plain glTF PBR so Epic's importer builds stock materials; the only
+  extension is `KHR_materials_emissive_strength`; `alphaMode MASK` + `doubleSided` for foliage.
+  - `cinematic`: base colour (sRGB JPEG, or PNG; foliage PNG with binary alpha), **normal map**
+    (tangent space, OpenGL +Y as exported) and **ORM** (occlusion R, roughness G, metallic B; one
+    image shared by `occlusionTexture` and `metallicRoughnessTexture`), all ≤ 2048². Sizes by use:
+    2048² for hero props, buildings, landforms, trees and creatures always on screen (Lokum);
+    1024² for medium props; 512–1024² for small props; 512² for tufts and far silhouettes (normal
+    map optional there). Base colours obey the chroma ceiling of `docs/ART_DIRECTION.md` §4.1.
+  - `storybook`: base-colour texture (sRGB JPEG, typically 512², max 1024²) and/or factors;
+    roughness and metallic as factors; no normal or occlusion maps.
+- Budgets (triangles):
+
+  | Category | `cinematic` | `storybook` |
+  |---|---|---|
+  | hero prop | 150k | 15k |
+  | building | 200k | 20k |
+  | landform | 200k | 20k |
+  | tree | 70k | 7k |
+  | creature | 40k | 4k |
+  | medium prop | 40k | 4k |
+  | shrub | 30k | 3k |
+  | small prop | 12k | 1.2k |
+  | grass/flower tuft | 1.2k | 120 |
+  | far-layer silhouette | 8k | 800 |
+
+  File size: `cinematic` guide 4 MB (above it the sidecar needs a `size_reason`), hard cap 16 MB;
+  `storybook` 400 KB / 2 MB. The `cinematic` numbers are a first guess sized on the generator test
+  files; a scene total (provisionally ≤ 6 M triangles in view per camera zone, no Nanite) is to be
+  measured on the owner's PC before the first dressed scene is final.
 - **Sidecar** `<assetId>.asset.json` next to the generator output: bounds (S-space, metres),
   category, tags, triangle count, material slots, default layer, optional `sockets`
   (named local transforms: `light` with colour/cd/radius, `hang`, `sit`, `emit`, `interact`),
   `sway` (none / canopy / tuft / cloth), and a preview image path.
 - Each generator renders a preview JPG (512², neutral three-point studio rig from cozykit) to
   `previews/assets/<set>/<assetId>.jpg`. Contact sheets are built per set.
-- Assets are produced only through `pipeline/cozykit` export so every file passes the validator
-  (naming, single mesh, bounds sanity, front direction marker, triangle budget, texture sizes,
-  no vertex colours, materials vocabulary).
+- Assets are produced only through `pipeline/cozykit` (generators, or `cozykit.ingest` for outside
+  generator files) so every file passes the validator for its profile (naming, single mesh, bounds
+  sanity, front direction marker, triangle budget, texture kinds and sizes, no vertex colours,
+  materials vocabulary).
 
-### 6.2 Puppets (characters, animals, NPCs)
-- A puppet is a **rigid-part figure**: a skeleton of joints (name, parent, rest transform) and
-  mesh parts attached to joints. No skinning. Joints overlap as ball joints by design.
-- `rigs/<id>.json`: joints, part → asset id mapping, proportions, attachment sockets (hand,
-  back, head-top), spring chains (braid, poncho hem, tail, lantern) with stiffness/damping.
+### 6.2 Characters and puppets (people, animals, mechanisms)
+- **Characters (people and animals) are skinned meshes posed by the core through joint
+  transforms.** A character file is one skinned mesh plus its skeleton (JOINTS / WEIGHTS, ≤ 4
+  influences per vertex), bound in the rig's rest pose with the figure facing −Z at yaw 0; no
+  animations in the file. It is validated under a `character` profile (cozykit extension, not
+  built yet: the `cinematic` limits plus skins allowed; budget provisionally 60k triangles for a
+  hero character, 30k for townsfolk and animals; textures as `cinematic`).
+- **Rigid-part puppets remain possible** (a skeleton of joints with mesh parts attached, no
+  skinning) for mechanisms (clock hands, shutters, the shaduf, gears, the bell striker) and as the
+  fallback for a character whose skinned mesh is missing.
+- `rigs/<id>.json`: joints (name, parent, rest transform; for a skinned character the joint names
+  equal the skeleton's bone names), optional part → asset id mapping, proportions, attachment
+  sockets (hand, back, head-top), spring chains (scarf, coat hem, tail, lantern) with
+  stiffness/damping.
 - `clips/<id>.json`: named clips; per joint rotation (quaternion) and optional translation
   tracks sampled at 30 fps; loop flag; events (footstep, bell). Authored as real Blender
-  keyframes in `pipeline/` and baked by cozykit.
+  keyframes in `pipeline/` (or retargeted from a generator's rig) and baked by cozykit.
 - The core samples, cross-fades and layers clips, adds procedural look-at, breathing, lean and
-  springs, optionally quantises time to 12 fps ("on twos") for the stop-motion feel, and emits
-  one transform per part.
+  springs, and emits one transform per joint every frame (`st_anim.h`: `emit_joints`, world or
+  parent-relative, rig order) and one per rigid part. Time quantisation to 12 fps ("on twos")
+  exists but is **off by default**.
+- The shell maps each skeleton bone to a joint index by name once at load and sets the bone
+  transforms every frame. The engine API for that is not yet in `docs/UE_API_FACTS.md`: it must be
+  verified there before use (§9.1); until then a missing skinned mesh or a failed bone mapping
+  falls back to the rigid parts or a placeholder plus a log line (§0).
 
 ### 6.3 Audio (`Sunturn/SourceAssets/audio/...`, catalogue `Content/Sunturn/Data/audio.json`)
 - Long loops (music, ambience): OGG Vorbis q6, 44.1 kHz stereo. Short sounds: WAV 16-bit 44.1 kHz.
@@ -282,7 +328,10 @@ files in `pipeline/schemas/` and a validator CLI. Principles:
 A deliberately simple, self-consistent scale:
 - Sun illuminance at stylised noon: **10 lux**; golden hour ≈ 4; blue hour sun 0, moon ≈ 0.15–0.3.
 - Local lights in **candela**. A lantern is 8–30 cd (≈ 2–7 lux at 2 m): invisible at noon,
-  dominant at night. Windows/embers as emissive **nits**: 4–25.
+  dominant at night. Emissive **nits**: windows 3–12 and embers / oven glow 4–15 (so no window
+  outshines a flame's glass), hour glass lit by its flame 8–16, flame cores 30–60.
+  (Changed 2026-11-27 from "windows/embers 4–25": the hour-light must be the loudest thing in the
+  frame, `docs/ART_DIRECTION.md` §5.3.)
 - Exposure: auto-exposure with a narrow clamp plus a per-mood bias from the core. The picture
   must never be black or blown out if absolute scales are off by 4× — relative values matter.
 - The sun travels a tilted arc chosen per chapter so shadows read well in side view (they fall
@@ -295,12 +344,22 @@ A deliberately simple, self-consistent scale:
 
 ## 8. Camera (defaults; chapters override per zone)
 
-Perspective, vertical FOV 24.7°, 16 m from the play plane, 2.6 m high, looking at a point 1.6 m
-above the path ⇒ about 12.5 × 7 m visible at the path. Lale is ≈ 18 % of the frame height.
-Critically damped follow, look-ahead in the walking direction, zone overrides (distance, height,
-FOV, offsets), authored shots for set pieces. Depth of field: focus on the play plane, physically
-based with a large virtual sensor so the foreground layer is clearly soft (miniature feel).
-The previz uses the same numbers.
+Perspective, vertical FOV 24.7° (a 32 mm lens on a Super 35 16:9 sensor), **21 m** from the play
+plane, 2.6 m high, looking at a point **1.9 m** above the path, look-ahead 1.6 m ⇒ about
+16.3 × 9.2 m visible at the path (≈ 117 px per metre at 1080 p). Lale (an adult, 1.66 m) is ≈ 18 %
+of the frame height. Critically damped follow (0.6 s), look-ahead in the walking direction, zone
+overrides (distance, height, FOV, offsets), authored shots for set pieces. Zone distances written
+for the old 16 m default scale by 1.3.
+
+Depth of field: **a film camera, not a miniature.** Physically based, focus on the play plane
+(focus offset 0), **sensor width 64 mm, f/1.4**. Expected blur diameter at 1920 px width: play
+plane ≤ 0.5 px, near layer (z ≤ 8) ≤ 2 px, mid layer 2–5 px, far layer 5–7 px; the soft foreground
+comes from framing pieces placed 4–9 m from the lens (9–29 px), not from a large sensor. The old
+defaults (16 m, a 300 mm virtual sensor at f/2.8 in the probe) blurred the near layer 4–7 px and
+read as a miniature; they are retired. Stars and tiny far emitters are drawn without DOF.
+Letterbox: 0 in play; **2.39:1** (bars 12.8 % of the frame height top and bottom) for set pieces
+and poster shots. Motion is smooth (no time quantisation). The previz uses the same numbers;
+the blur table is a thin-lens estimate to be confirmed on the real engine.
 
 ---
 
@@ -400,6 +459,16 @@ fix pass (reports: `docs/handoff/reports/verify__*.md`, status: `docs/SHELL_PROB
   Control (HANDOFF §2). Engine facts learned there from the real headers are folded back into
   `docs/UE_API_FACTS.md`, `docs/ue_api_facts.json` and the stub generator by the main session, so
   the Linux gate keeps matching the real engine.
+- **2026-11-27 — the cinematic direction** (`docs/design/DIRECTION_V2.md` §4, `docs/ART_DIRECTION.md`):
+  (1) §6.1 assets follow contract profiles; `cinematic` (normal + ORM maps up to 2048², up to four
+  materials, budgets ten times the old ones) is the game's, `storybook` is kept for calibration and
+  pipeline proofs; (2) §6.2 characters are skinned meshes posed by the core through joint
+  transforms, rigid-part puppets remain for mechanisms and as a fallback, "on twos" is off by
+  default, the bone-setting engine API must be verified before the shell uses it; (3) §7 emissive
+  ranges: windows 3–12 nits, embers 4–15, hour glass 8–16, flame cores 30–60; (4) §8 camera 21 m,
+  look height 1.9 m, look-ahead 1.6 m, DOF sensor 64 mm at f/1.4 (no miniature), 2.39:1 letterbox
+  for set pieces. To be confirmed by the first dressed frame in the real engine
+  (`docs/design/LOOK_FRAME_BRIEF.md`).
 
 ---
 

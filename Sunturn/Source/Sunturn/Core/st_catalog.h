@@ -8,6 +8,7 @@
 #include <utility>
 #include <vector>
 
+#include "st_hourlight.h"
 #include "st_math.h"
 #include "st_mood.h"
 #include "st_platform.h"
@@ -34,7 +35,7 @@ struct AssetInfo {
     bool placeholder = false;          // tmp_* or unknown: platforms draw a box of bounds
 };
 
-enum class SoundCategory : std::uint8_t { Music, Ambience, Sfx, Ui };
+enum class SoundCategory : std::uint8_t { Music, Ambience, Sfx, Ui, Voice };  // Voice: notebook voice-over
 
 struct SoundInfo {
     std::string id;
@@ -56,11 +57,15 @@ struct ChapterEntry {
     bool playable = true;              // false: "yet to come" on the dial
 };
 
+// game.json "lenses": [{"id": "dawn", "hour": 6.083, "color": "#ffa8b8", "note": "tun_chime_glass_c6",
+// "name": "lens_dawn"}]. The colour equals its band's (validator); "note" is the lens's glass
+// note played when it kindles (MECHANIC 2.2).
 struct LensInfo {
     std::string id;
     Color color;                       // sRGB for UI
     float hour = 0.0f;
     std::string name_key;              // loc key
+    std::string note;                  // sound id
 };
 
 struct PuppetInfo {
@@ -75,6 +80,9 @@ struct GameInfo {
     std::vector<LensInfo> lenses;
     std::string first;                   // chapter started on a new game
     std::string finale;
+    // "hour_light": bands, margins, Lokum's reaches, pool light and mote tuning (DATA_FORMATS
+    // 3.1). Absent keys keep default_hour_params(); the loader checks the bands tile the circle.
+    HourParams hour_light = default_hour_params();
 };
 
 class Catalog {

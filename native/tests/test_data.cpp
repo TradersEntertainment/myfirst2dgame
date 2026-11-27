@@ -5,6 +5,7 @@
 #include <string>
 #include <vector>
 
+#include "st_chapter.h"
 #include "st_json.h"
 #include "st_str.h"
 #include "st_test.h"
@@ -98,14 +99,9 @@ ST_TEST(data_sandbox_covers_every_feature) {
     }
     std::string text;
     read_file(data_root() + "/chapters/sandbox.json", text);
-    const char* actions[] = {"wait", "wait_until", "parallel", "run", "stop", "set", "add", "tween_var", "give",
-                             "take", "place_item", "seq_push", "seq_reset", "pose", "show", "hide", "actor_go",
-                             "actor_play", "actor_face", "actor_show", "actor_hide", "actor_resume", "bubble",
-                             "lokum_come", "lokum_stay", "lokum_go", "lokum_sleep", "lokum_wake", "lokum_play",
-                             "lale_play", "lale_face", "lale_go", "sound", "music", "shot", "shot_end",
-                             "lock_input", "unlock_input", "fade", "teleport", "ride", "title", "caption", "burst",
-                             "checkpoint", "hint", "hint_clear", "lens", "journal", "hour_to", "complete", "credits"};
-    for (const char* a : actions) {
+    // Every action of the Rules Reference, straight from the name table (new verbs included).
+    for (int i = 0; i < static_cast<int>(ActionKind::Count); ++i) {
+        const std::string a(action_name(static_cast<ActionKind>(i)));
         const std::string needle = std::string("\"do\": \"") + a + "\"";
         if (text.find(needle) == std::string::npos) ::st_test::fail(__FILE__, __LINE__, std::string("sandbox never uses action ") + a);
     }

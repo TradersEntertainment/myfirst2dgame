@@ -249,6 +249,28 @@ struct HourAnchorView {
     std::uint8_t band = 0;
 };
 
+// ---- Feedback events (generic; the ACTION layer, docs/design/ACTION.md, will be the main user) ----
+// Emitted by the core, obeyed by the platform: controller rumble, camera shake, hit-stop.
+// FrameView::feedback holds the events raised since the previous frame (cleared each frame).
+// The core has already applied hit-stop to its own simulation; Hitstop events only tell the
+// platform to hold presentation-side effects (particles, audio pitch) if it wants. Nobody
+// produces events yet; the platform must accept an empty list.
+enum class FeedbackKind : std::uint8_t {
+    Rumble,       // controller vibration; strength 0..1, duration_s
+    RumbleLow,    // low-frequency motor only (heavy, soft)
+    RumbleHigh,   // high-frequency motor only (light, sharp)
+    CameraShake,  // the core applies shake to CameraView itself; informative for the platform
+    Hitstop,      // the simulation froze for duration_s
+    Count
+};
+struct FeedbackEvent {
+    FeedbackKind kind = FeedbackKind::Rumble;
+    float strength = 0.0f;      // 0..1
+    float duration_s = 0.0f;
+    Vec3 pos;                   // scene position of the cause (platform may attenuate by distance)
+    std::uint32_t source = 0;   // stable id of the cause (0 = none), for de-duplication
+};
+
 // ---- UI draw list: virtual 1920x1080 canvas, origin top-left, +y down, pixels ----
 enum class UiKind : std::uint8_t {
     Rect,       // x,y,w,h filled (thickness 0) or outlined (thickness > 0)
@@ -344,6 +366,7 @@ struct FrameView {
     std::vector<MoteView> motes;                 // at most 256
     NameId mote_asset = -1;                       // "cmn_mote" (interned at chapter load)
     std::vector<HourAnchorView> hour_anchors;     // debug only (empty unless enabled)
+    std::vector<FeedbackEvent> feedback;          // raised since the previous frame (usually empty)
     UiList ui;
     AudioView audio;
     std::vector<std::string> debug;   // overlay lines (empty unless the overlay is on)

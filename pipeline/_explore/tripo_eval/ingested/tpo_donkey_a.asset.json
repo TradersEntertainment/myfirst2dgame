@@ -1,0 +1,62 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "storybook",
+  "assetId": "tpo_donkey_a",
+  "set": "tpo",
+  "category": "creature",
+  "tags": [
+    "animal"
+  ],
+  "default_layer": "play",
+  "sway": "none",
+  "file": "tpo_donkey_a.glb",
+  "fileBytes": 175108,
+  "glb_sha1": "56262b957e04ce1e65dab0c5bf04c0c6651ffe2c",
+  "bounds": {
+    "min": [
+      -0.8296,
+      0,
+      -1.2097
+    ],
+    "max": [
+      0.8182,
+      2.0551,
+      1.1118
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    1.6477,
+    2.0551,
+    2.3215
+  ],
+  "origin": "ground",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 3920,
+  "budget": 4000,
+  "materials": [
+    "opaque"
+  ],
+  "textures": [
+    {
+      "name": "tpo_donkey_a_base",
+      "mime": "image/jpeg",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 53042
+    }
+  ],
+  "sockets": {},
+  "preview": "previews/_explore/tripo_eval/ingested_overview.jpg",
+  "generator": "pipeline/_explore/tripo_eval/ingest_jobs.json",
+  "source_hash": "56262b957e04ce1e65dab0c5bf04c0c6651ffe2c",
+  "kit_version": "tripo_eval-proto",
+  "notes": "Tripo test_donkey/text.glb ingested by pipeline/_explore/tripo_eval/ingest.py (research prototype)"
+}

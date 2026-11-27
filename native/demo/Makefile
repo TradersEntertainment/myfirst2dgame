@@ -1,0 +1,107 @@
+# native/demo - builds and tests the light maquette's portable logic (Sunturn/Source/Sunturn/Shell/Demo)
+# without Unreal. Separate from native/Makefile on purpose (the core team owns that one).
+#
+#   make -C native/demo test          lint + every configuration: unit tests + the play-through
+#   make -C native/demo playthrough   regenerate native/demo/playthrough.txt (gcc20)
+#   make -C native/demo previews      regenerate previews/demo1/*.png (draw_state.py, needs the venv)
+#   make -C native/demo clean
+#
+# Configurations: gcc17 gcc20 clang17 clang20 (TECH_SPEC 4.1 warning flags) and asan
+# (clang -fsanitize=address,undefined when available, otherwise g++).
+
+REPO     := ../..
+SRC      := $(REPO)/Sunturn/Source/Sunturn
+DEMO_DIR := $(SRC)/Shell/Demo
+CORE_DIR := $(SRC)/Core
+BUILD    := build
+JOBS     ?= 2
+PY       ?= /opt/sunturn/venv/bin/python
+
+DEMO_SRC := $(sort $(wildcard $(DEMO_DIR)/*.cpp))
+CORE_SRC := $(CORE_DIR)/st_math.cpp $(CORE_DIR)/st_str.cpp $(CORE_DIR)/st_json.cpp
+
+WARN := -fno-exceptions -fno-rtti -Wall -Wextra -Wpedantic -Wshadow -Wundef -Wconversion \
+        -Wsign-conversion -Wfloat-conversion -Wdouble-promotion -Werror
+INC  := -I$(SRC) -I$(DEMO_DIR)
+
+CLANG_ASAN_OK := $(shell printf 'int main(){return 0;}\n' | \
+               clang++ -fsanitize=address,undefined -x c++ - -o /dev/null >/dev/null 2>&1 && echo yes)
+
+CONFIGS := gcc17 gcc20 clang17 clang20 asan
+
+gcc17_CXX    := g++
+gcc17_FLAGS  := -std=c++17 -O0 -g
+gcc20_CXX    := g++
+gcc20_FLAGS  := -std=c++20 -O2
+clang17_CXX  := clang++
+clang17_FLAGS := -std=c++17 -O0 -g
+clang20_CXX  := clang++
+clang20_FLAGS := -std=c++20 -O2
+asan_CXX     := $(if $(filter yes,$(CLANG_ASAN_OK)),clang++,g++)
+asan_FLAGS   := -std=c++17 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer
+asan_LDFLAGS := -fsanitize=address,undefined
+
+.PHONY: all test lint playthrough previews clean $(foreach c,$(CONFIGS),run-$(c))
+.DEFAULT_GOAL := all
+
+define CONFIG_RULES
+$(1)_OBJ := $$(patsubst $(DEMO_DIR)/%.cpp,$(BUILD)/$(1)/demo/%.o,$(DEMO_SRC)) \
+            $$(patsubst $(CORE_DIR)/%.cpp,$(BUILD)/$(1)/core/%.o,$(CORE_SRC))
+
+$(BUILD)/$(1)/demo/%.o: $(DEMO_DIR)/%.cpp
+	@mkdir -p $$(@D)
+	@echo "  CXX [$(1)] demo/$$*"
+	@$$($(1)_CXX) $$($(1)_FLAGS) $(WARN) $(INC) -MMD -MP -c $$< -o $$@
+
+$(BUILD)/$(1)/core/%.o: $(CORE_DIR)/%.cpp
+	@mkdir -p $$(@D)
+	@echo "  CXX [$(1)] core/$$*"
+	@$$($(1)_CXX) $$($(1)_FLAGS) $(WARN) -MMD -MP -c $$< -o $$@
+
+$(BUILD)/$(1)/tools/%.o: %.cpp
+	@mkdir -p $$(@D)
+	@echo "  CXX [$(1)] $$*"
+	@$$($(1)_CXX) $$($(1)_FLAGS) $(WARN) $(INC) -MMD -MP -c $$< -o $$@
+
+$(BUILD)/$(1)/demo_tests: $$($(1)_OBJ) $(BUILD)/$(1)/tools/test_demo.o
+	@echo "  LD  [$(1)] demo_tests"
+	@$$($(1)_CXX) $$($(1)_FLAGS) $$^ $$($(1)_LDFLAGS) -o $$@
+
+$(BUILD)/$(1)/demo_tool: $$($(1)_OBJ) $(BUILD)/$(1)/tools/demo_tool.o
+	@echo "  LD  [$(1)] demo_tool"
+	@$$($(1)_CXX) $$($(1)_FLAGS) $$^ $$($(1)_LDFLAGS) -o $$@
+
+run-$(1): $(BUILD)/$(1)/demo_tests $(BUILD)/$(1)/demo_tool
+	@$(BUILD)/$(1)/demo_tests --data $(REPO)/Sunturn/Content/Sunturn/Data > $(BUILD)/$(1)/test.log 2>&1 || \
+	  (cat $(BUILD)/$(1)/test.log; echo "*** demo tests FAILED in configuration $(1)"; exit 1)
+	@tail -n 1 $(BUILD)/$(1)/test.log | sed 's/^/        [$(1)] /'
+	@$(BUILD)/$(1)/demo_tool play > $(BUILD)/$(1)/playthrough.txt 2>&1 || \
+	  (cat $(BUILD)/$(1)/playthrough.txt; echo "*** play-through FAILED in configuration $(1)"; exit 1)
+	@cmp -s $(BUILD)/$(1)/playthrough.txt playthrough.txt || \
+	  (diff playthrough.txt $(BUILD)/$(1)/playthrough.txt | head -n 20; \
+	   echo "*** the play-through of $(1) differs from native/demo/playthrough.txt"; exit 1)
+	@echo "        [$(1)] play-through: all four guide items, identical to playthrough.txt"
+
+-include $$($(1)_OBJ:.o=.d) $(BUILD)/$(1)/tools/test_demo.d $(BUILD)/$(1)/tools/demo_tool.d
+endef
+
+$(foreach c,$(CONFIGS),$(eval $(call CONFIG_RULES,$(c))))
+
+all: $(foreach c,$(CONFIGS),$(BUILD)/$(c)/demo_tests $(BUILD)/$(c)/demo_tool)
+
+lint:
+	@python3 $(REPO)/native/lint_core.py $(DEMO_DIR)
+
+test: lint
+	@$(MAKE) --no-print-directory -j$(JOBS) $(foreach c,$(CONFIGS),run-$(c))
+	@echo "demo: all configurations passed ($(CONFIGS))"
+
+playthrough: $(BUILD)/gcc20/demo_tool
+	@$(BUILD)/gcc20/demo_tool play > playthrough.txt
+	@echo "wrote native/demo/playthrough.txt"
+
+previews: $(BUILD)/gcc20/demo_tool
+	@$(PY) draw_state.py --tool $(BUILD)/gcc20/demo_tool --out $(REPO)/previews/demo1
+
+clean:
+	rm -rf $(BUILD)

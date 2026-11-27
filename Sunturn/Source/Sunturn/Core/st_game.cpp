@@ -71,6 +71,8 @@ GameProbe Game::probe() const {
 
 bool Game::debug_teleport(std::string_view) { return false; }
 
+void Game::set_hour_debug(bool) {}
+
 bool Game::navigate_input(std::string_view, InputState& out_input, bool* arrived) {
     out_input = InputState{};
     if (arrived != nullptr) *arrived = false;

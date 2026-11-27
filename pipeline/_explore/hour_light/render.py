@@ -38,7 +38,7 @@ BASE = {
         little_sun_inner=12.0, little_sun_outer=16.0, little_sun_day=False,
         quiet_light_tint=True,
         rim=0.0, rim_power=3.0, fill_cd=0.0, figure=False,
-        mist=0.0, mist_h=0.9, sun_dir={}, little_sun_soft=0.15,
+        mist=0.0, mist_h=0.9, sun_dir={}, little_sun_soft=0.15, sky_fill_w=0.0, sky_fill_bands=['dawn', 'day', 'sunset'], little_sun_aim=None,
         mote_ring_frac=0.7, mote_float_h=1.6,
         mote_scale_jitter=(0.6, 1.4),
     ),
@@ -368,7 +368,11 @@ def apply_frame(g, name, layers, cfg, extra=None):
             ls_ok = P['little_sun_on'] and bname in SUN_DIR and (not day or P['little_sun_day'])
             if ls_ok and s['settled']:
                 d = Vector(P['sun_dir'].get(bname, SUN_DIR[bname])).normalized()
-                pos = ground_c + d * P['little_sun_dist']
+                aim = ground_c.copy()
+                if P.get('little_sun_aim'):
+                    back, up = P['little_sun_aim']
+                    aim = Vector((ground_c.x, ground_c.y + min(back, 2.8 - ground_c.y), ground_c.z + up))
+                pos = aim + d * P['little_sun_dist']
                 ld = bpy.data.lights.new('little_sun', 'SPOT')
                 ld.energy = P['little_sun_cd'] * BL.CD
                 ld.color = tuple(0.5 + 0.5 * c for c in tint)
@@ -377,9 +381,15 @@ def apply_frame(g, name, layers, cfg, extra=None):
                 ld.shadow_soft_size = P['little_sun_soft']
                 ob = bpy.data.objects.new('little_sun', ld)
                 ob.location = pos
-                ob.rotation_euler = (ground_c - pos).to_track_quat('-Z', 'Y').to_euler()
+                ob.rotation_euler = (aim - pos).to_track_quat('-Z', 'Y').to_euler()
                 bpy.context.scene.collection.objects.link(ob)
                 BL.link_dyn(g, ob)
+            if P.get('sky_fill_w', 0) > 0 and bname in P['sky_fill_bands'] and not day:
+                # that hour's sky over the pool: a big soft light from above (adds light only)
+                skyc = (0.62, 0.78, 1.0) if bname == 'day' else (1.0, 0.72, 0.78)
+                a = LK.area_light('pool_sky', ground_c + Vector((0, -0.6, 4.5)), (0, 0, 0), 3.2, skyc, P['sky_fill_w'])
+                a.data.shape = 'DISK'
+                BL.link_dyn(g, a)
             if P.get('mist', 0) > 0 and s['settled']:
                 mist_cards(g, ground_c, reach, tint, P['mist'], P['mist_h'])
         # look-dev: band-coloured rim on the objects that live by this pool's hour

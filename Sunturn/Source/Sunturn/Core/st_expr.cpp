@@ -21,10 +21,12 @@ namespace {
 constexpr std::string_view func_names[] = {
     "between", "hour_in", "clamp", "min", "max", "abs", "floor", "ceil", "round", "frac", "sign", "mod",
     "sin", "cos", "lerp", "smooth", "step", "if", "wave", "holding", "at", "in_zone", "weight", "on",
-    "dist", "pos_x", "pos_y", "state", "done", "count", "holds", "has_lens", "locked"};
+    "dist", "pos_x", "pos_y", "state", "done", "count", "holds", "has_lens", "locked",
+    "local_hour", "hour_at", "in_sky", "lit_by", "lit", "flame_hour", "kept", "band", "lens_hour"};
 static_assert(sizeof(func_names) / sizeof(func_names[0]) == static_cast<std::size_t>(Func::Count),
               "function name table must match Func");
-constexpr std::string_view builtin_names[] = {"hour", "t", "sun_elev", "sun_x", "sun_y", "moon_elev", "pi"};
+constexpr std::string_view builtin_names[] = {"hour", "t", "sun_elev", "sun_x", "sun_y", "moon_elev", "pi",
+                                              "here", "kindle_hour"};
 static_assert(sizeof(builtin_names) / sizeof(builtin_names[0]) == static_cast<std::size_t>(Builtin::Count),
               "builtin name table must match Builtin");
 
@@ -51,6 +53,11 @@ constexpr std::uint32_t mask_place =
 constexpr std::uint32_t mask_stateful =
     kind_bit(EntityKind::Actor) | kind_bit(EntityKind::Prop) | kind_bit(EntityKind::Item) |
     kind_bit(EntityKind::Player) | kind_bit(EntityKind::Companion);
+// Hour-light: objects that can be authored of_place, and flames (CORE_DELTA 1.3, 1.4).
+constexpr std::uint32_t mask_of_place =
+    kind_bit(EntityKind::Prop) | kind_bit(EntityKind::Light) | kind_bit(EntityKind::Actor) | kind_bit(EntityKind::Emitter);
+constexpr std::uint32_t mask_flame =
+    kind_bit(EntityKind::Prop) | kind_bit(EntityKind::Item) | kind_bit(EntityKind::Companion);
 constexpr std::uint32_t mask_done =
     kind_bit(EntityKind::Trigger) | kind_bit(EntityKind::Interactable) | kind_bit(EntityKind::Script) |
     kind_bit(EntityKind::Ride);
@@ -100,13 +107,22 @@ constexpr FuncSig func_sigs[] = {
     {1, 2, ae, ae, an, kind_bit(EntityKind::Slot), kind_bit(EntityKind::Item)},    // holds
     {1, 1, as, an, an, 0, 0},                                                      // has_lens
     {0, 0, an, an, an, 0, 0},                                                      // locked
+    {1, 1, ae, an, an, mask_of_place, 0},                                          // local_hour
+    {3, 3, ae, an, an, mask_of_place, 0},                                          // hour_at
+    {1, 1, ae, an, an, mask_of_place, 0},                                          // in_sky
+    {2, 2, ae, ae, an, mask_of_place, mask_flame | kind_bit(EntityKind::Puzzle)},  // lit_by
+    {1, 1, ae, an, an, mask_flame, 0},                                             // lit
+    {1, 1, ae, an, an, mask_flame, 0},                                             // flame_hour
+    {1, 1, ae, an, an, mask_flame, 0},                                             // kept
+    {1, 1, an, an, an, 0, 0},                                                      // band
+    {1, 1, as, an, an, 0, 0},                                                      // lens_hour
 };
 static_assert(sizeof(func_sigs) / sizeof(func_sigs[0]) == static_cast<std::size_t>(Func::Count),
               "signature table must match Func");
 
 constexpr std::string_view entity_kind_names[] = {
     "nothing", "lale", "lokum", "node", "segment", "portal", "ride", "zone", "spot", "prop", "light", "actor",
-    "item", "slot", "interactable", "trigger", "script", "puzzle", "emitter", "shot", "variable"};
+    "item", "slot", "interactable", "trigger", "script", "puzzle", "emitter", "shot", "variable", "notebook page"};
 static_assert(sizeof(entity_kind_names) / sizeof(entity_kind_names[0]) == static_cast<std::size_t>(EntityKind::Count),
               "entity kind names must match EntityKind");
 
@@ -619,6 +635,14 @@ private:
                 b == Builtin::MoonElev) {
                 out_.reads_hour = true;
             }
+            if (b == Builtin::Here) {
+                // M1: reject here outside a here-context (the resolver knows the context).
+                out_.reads_here = true;
+                out_.reads_local_hour = true;
+                out_.reads_hour = true;
+                out_.reads_world = true;
+            }
+            if (b == Builtin::KindleHour) out_.reads_kindle_hour = true;
             return;
         }
         const VarId v = sym_.find_var(name);
@@ -710,7 +734,7 @@ private:
                     Token sym;
                     if (!parse_symbol_arg(sym)) return;
                     const std::string_view text = lex_.text(sym);
-                    if (f == Func::HasLens) {
+                    if (f == Func::HasLens || f == Func::LensHour) {
                         if (!sym_.is_lens(text)) {
                             fail(sym.pos, std::string("unknown lens '") + std::string(text) + "' (lenses come from game.json)");
                             return;
@@ -747,6 +771,10 @@ private:
         // Defaults: "who" arguments default to lale.
         if ((f == Func::At || f == Func::InZone || f == Func::On || f == Func::Dist) && argc < 2) r1 = lale_ref();
         if (f == Func::HourIn) out_.reads_hour = true;
+        if (f == Func::LocalHour || f == Func::HourAt || f == Func::InSky || f == Func::LitBy) {
+            out_.reads_local_hour = true;
+            out_.reads_hour = true;
+        }
         if (func_is_world_query(f)) out_.reads_world = true;
         emit_call(f, numeric, r0, r1, name);
     }

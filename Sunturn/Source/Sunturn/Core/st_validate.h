@@ -20,6 +20,10 @@
 //     interactable.
 //  7. Solution script exists (file present).
 // The dynamic half of the proof is st_sim: the solution playthrough and the random soak.
+//  8. Hour-light obligations V1..V18 of docs/design/CORE_DELTA.md 5 (DATA_FORMATS 6.2). Each
+//     message starts with its code ("V7: ...") so tools and tests can match it. The dynamic
+//     obligations D1..D5 are st_sim's (--solve, --soak --recover, _alt.sol, recovery .sol,
+//     save/load byte-equality).
 #pragma once
 
 #include <string>

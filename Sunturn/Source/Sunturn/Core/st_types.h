@@ -51,6 +51,7 @@ enum class EntityKind : std::uint8_t {
     Emitter,
     Shot,
     Var,          // plain / computed / integrator variable
+    Page,         // notebook page ("notebook": {"pages": [...]}), target of the notebook action
     Count
 };
 

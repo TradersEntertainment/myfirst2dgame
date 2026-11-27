@@ -7,7 +7,9 @@ Written by the creative director on 2026-11-27 after the owner's instruction of 
 > (It must not look like a game for small children. Story and world are for adults: a deep, meaningful story
 > and game. The best of everything.)
 
-Later the same evening the owner added two more instructions, equally binding:
+Later the same evening the owner added more instructions, equally binding (the last two - an action layer
+that is FUN in the hand, with jumping, striking, combos and rumble; and hair, cloth and the tortoise moving
+beautifully - are worked out in `docs/design/ACTION.md` and in §4.6c below):
 
 > "Asla ama asla detaysız ve sanatsız bir an olmasın. Hem sanat öne çıksın hem detaylar olsun, bakana görene.
 > Ve tüyler ürpertici bir hikâye olsun — korku anlamında değil."
@@ -169,6 +171,15 @@ time-shift sphere games: light, not a globe.
    lacquer, paper and snow; tarred wood, brass and aurora), and at least three frames designed as posters.
    Nothing is shown to the owner or shipped that was not composed: no placeholder, no grey box, no
    "programmer art" is ever presented as the game.
+6c. **Everything that can move, moves — beautifully** (the owner's rule: "saçlar falan, kaplumbağa, güzel
+   oynasın hareket ederken"). Secondary motion is first-class, not polish: Lale's braid and loose hair, her
+   scarf, the tails of her coat, the strap and weight of her satchel, the pole's wick and flame; Lokum's gait
+   (a real tortoise walk: diagonal legs, the shell rocking, the neck reaching and withdrawing), his lantern
+   swinging on its strap and its flame leaning when he stops or turns; cloth, laundry, awnings, leaves, smoke,
+   water in the world. It answers her speed, her turns, her jumps and landings and the wind of the place, it
+   settles with weight, and it never pops. Driven by the core's spring chains (stable at any frame rate) on
+   real bones of the skinned characters, so that it is identical in the previz and in the engine; a character
+   that moves like a statue with sliding feet is a rejected character.
 7. **Interface as an instrument.** Thin brass, engraved lines, one serif; no mascots, no rounded cartoon
    panels, no celebratory sounds.
 8. **Fidelity.** The target machine has an RTX 3090 and Unreal 5 with Lumen. Assets are high-fidelity PBR

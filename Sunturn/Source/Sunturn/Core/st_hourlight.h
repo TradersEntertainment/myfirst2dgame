@@ -94,6 +94,19 @@ struct HourMoteParams {
     float intensity_day = 10.0f;   // ... and by day (must beat sunlit ground at ~2)
 };
 
+// One-shots of the world-native flame interactions (MECHANIC 2.2; CORE_DELTA 4.4). Sound ids.
+struct HourSounds {
+    std::string knee = "sfx_cmn_putdown";            // kneeling (wooden knee-tap)
+    std::string match = "sfx_cmn_match_strike";
+    std::string catch_wick = "sfx_cmn_candle_catch";  // Lokum's wick catches
+    std::string shimmer = "tun_band_shimmer";        // glass takes the band (pitched by band)
+    std::string settle = "sfx_cmn_tortoise_settle";  // Lokum settles, the flame stands up
+    std::string taper_catch = "sfx_cmn_taper_fwip";  // a taper catches
+    std::string lamp_catch = "sfx_prg_gas_lamp_ignite";  // a lamp catches ("fwump")
+    std::string refusal = "tun_clock_tock";          // catch_if refused (with the wick spitting)
+    std::string snuff = "sfx_cmn_snuff";             // blow / pinch
+};
+
 // Everything of game.json "hour_light" (DATA_FORMATS 3.1). default_hour_params() returns the
 // values of CORE_DELTA 1.1; the catalogue overrides what the file gives.
 struct HourParams {
@@ -110,6 +123,7 @@ struct HourParams {
     HourLokumParams lokum;
     HourLightParams light;
     HourMoteParams motes;
+    HourSounds sounds;
     std::int32_t max_lit_flames = 24;  // V13 budgets
     std::int32_t max_anchors = 400;
     std::int32_t max_rooms = 6;

@@ -1,0 +1,63 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "storybook",
+  "assetId": "tpo_fountain_a",
+  "set": "tpo",
+  "category": "hero_prop",
+  "tags": [
+    "stone",
+    "water"
+  ],
+  "default_layer": "play",
+  "sway": "none",
+  "file": "tpo_fountain_a.glb",
+  "fileBytes": 619744,
+  "glb_sha1": "3516200a016552dff06f4756564e08a8d5669e27",
+  "bounds": {
+    "min": [
+      -0.5085,
+      0,
+      -0.7602
+    ],
+    "max": [
+      0.5275,
+      2.0002,
+      0.2864
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    1.036,
+    2.0002,
+    1.0466
+  ],
+  "origin": "ground",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 14700,
+  "budget": 15000,
+  "materials": [
+    "opaque"
+  ],
+  "textures": [
+    {
+      "name": "tpo_fountain_a_base",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 224764
+    }
+  ],
+  "sockets": {},
+  "preview": "previews/_explore/tripo_eval/ingested_overview.jpg",
+  "generator": "pipeline/_explore/tripo_eval/ingest_jobs.json",
+  "source_hash": "3516200a016552dff06f4756564e08a8d5669e27",
+  "kit_version": "tripo_eval-proto",
+  "notes": "Tripo test_fountain/text.glb ingested by pipeline/_explore/tripo_eval/ingest.py (research prototype)"
+}

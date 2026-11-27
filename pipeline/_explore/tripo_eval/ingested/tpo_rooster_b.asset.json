@@ -1,0 +1,62 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "storybook",
+  "assetId": "tpo_rooster_b",
+  "set": "tpo",
+  "category": "creature",
+  "tags": [
+    "animal"
+  ],
+  "default_layer": "play",
+  "sway": "none",
+  "file": "tpo_rooster_b.glb",
+  "fileBytes": 187064,
+  "glb_sha1": "365671bdd31f59d11a7718a6f8685b9ae9bde5d3",
+  "bounds": {
+    "min": [
+      -0.1632,
+      0,
+      -0.1861
+    ],
+    "max": [
+      0.1608,
+      0.4497,
+      0.2656
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    0.324,
+    0.4497,
+    0.4518
+  ],
+  "origin": "ground",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 3920,
+  "budget": 4000,
+  "materials": [
+    "opaque"
+  ],
+  "textures": [
+    {
+      "name": "tpo_rooster_b_base",
+      "mime": "image/jpeg",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 63076
+    }
+  ],
+  "sockets": {},
+  "preview": "previews/_explore/tripo_eval/ingested_overview.jpg",
+  "generator": "pipeline/_explore/tripo_eval/ingest_jobs.json",
+  "source_hash": "365671bdd31f59d11a7718a6f8685b9ae9bde5d3",
+  "kit_version": "tripo_eval-proto",
+  "notes": "Tripo test_rooster/text.glb ingested by pipeline/_explore/tripo_eval/ingest.py (research prototype)"
+}

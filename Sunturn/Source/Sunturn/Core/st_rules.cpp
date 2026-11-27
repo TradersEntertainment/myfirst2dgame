@@ -55,6 +55,10 @@ bool Rules::script_done(Index) const { return false; }
 EntityRef Rules::hint_target(const float*, const WorldQuery*) const { return hint_override_; }
 void Rules::set_hint_override(EntityRef target) { hint_override_ = target; }
 void Rules::clear_hint_override() { hint_override_ = EntityRef{}; }
+void Rules::reset_sky_clock(float t) {
+    sky_clock_t_ = t;
+    sky_clock_primed_ = true;
+}
 void Rules::save(json::Value& out) const { out = json::Value::object(); }
 bool Rules::load(const json::Value&, std::vector<std::string>& errors) {
     errors.push_back("rules load not implemented yet (M1 stub)");

@@ -20,14 +20,38 @@
     {"id": "kuzey", "numeral": "XII", "map": [0.50, 0.18], "lens": "midnight", "playable": true},
     {"id": "finale", "numeral": "F", "map": [0.52, 0.42], "lens": "", "playable": true},
     {"id": "sandbox", "numeral": "0", "map": [0.10, 0.10], "lens": "test", "playable": true},
-    {"id": "calibration", "numeral": "C", "map": [0.12, 0.10], "lens": "", "playable": true}
+    {"id": "calibration", "numeral": "C", "map": [0.12, 0.10], "lens": "", "playable": true},
+    {"id": "sandbox_hour", "numeral": "H", "map": [0.14, 0.10], "lens": "", "playable": true}
   ],
   "lenses": [
-    {"id": "dawn", "hour": 6.0, "color": "#ffc89a", "name": "lens_dawn"},
-    {"id": "noon", "hour": 12.0, "color": "#fff2b0", "name": "lens_noon"},
-    {"id": "blue_hour", "hour": 20.0, "color": "#7ea2ff", "name": "lens_blue_hour"},
-    {"id": "evening", "hour": 22.0, "color": "#ffb36b", "name": "lens_evening"},
-    {"id": "midnight", "hour": 0.0, "color": "#8affc8", "name": "lens_midnight"},
-    {"id": "test", "hour": 6.08, "color": "#ffffff", "name": "lens_test"}
-  ]
+    {"id": "dawn", "hour": 6.083, "color": "#ffa8b8", "note": "tun_chime_glass_c6", "name": "lens_dawn"},
+    {"id": "noon", "hour": 12.0, "color": "#fff2b0", "note": "tun_chime_glass_d6", "name": "lens_noon"},
+    {"id": "blue_hour", "hour": 20.0, "color": "#7ea2ff", "note": "tun_chime_glass_e6", "name": "lens_blue_hour"},
+    {"id": "evening", "hour": 22.0, "color": "#ff5e3a", "note": "tun_chime_glass_g6", "name": "lens_evening"},
+    {"id": "midnight", "hour": 0.0, "color": "#8affc8", "note": "tun_chime_glass_a6", "name": "lens_midnight"},
+    {"id": "test", "hour": 6.083, "color": "#ffa8b8", "note": "tun_chime_glass_c6", "name": "lens_test"}
+  ],
+  "hour_light": {
+    "bands": [
+      {"id": "night", "from": 23.0, "to": 4.0, "color": "#8affc8", "drift": "hang", "voice": "amb_hour_night"},
+      {"id": "predawn", "from": 4.0, "to": 5.75, "color": "#b4a8f0", "drift": "settle", "voice": "amb_pro_town_hush"},
+      {"id": "dawn", "from": 5.75, "to": 8.5, "color": "#ffa8b8", "drift": "rise", "voice": "amb_kap_dawn_chorus"},
+      {"id": "day", "from": 8.5, "to": 15.5, "color": "#fff2b0", "drift": "shimmer", "voice": "amb_nil_palms_insects"},
+      {"id": "sunset", "from": 15.5, "to": 19.5, "color": "#ffb347", "drift": "sideways", "voice": "amb_hour_sunset"},
+      {"id": "blue", "from": 19.5, "to": 21.0, "color": "#7ea2ff", "drift": "spiral", "voice": "amb_prg_evening_city"},
+      {"id": "evening", "from": 21.0, "to": 23.0, "color": "#ff5e3a", "drift": "sink", "voice": "amb_hour_evening"}
+    ],
+    "quiet_h": 0.25, "exit_margin": 0.3, "switch_margin": 0.25, "actor_dwell_s": 0.5,
+    "here_smooth_s": 0.6, "hand_flame_point": [0.25, 1.0], "hand_reach": 0.8, "prop_reach": 1.5,
+    "lokum": {"walk_reach": 1.2, "settled_reach": 3.0, "walk_y": 0.45, "settled_y": 0.55,
+              "bloom_s": 0.8, "shrink_s": 0.5, "kindle_range": 2.0},
+    "light": {"blend": 0.7, "max_shadowed": 3, "candle_warm": "#ffb46b", "lokum_cd": 12, "taper_cd": 4,
+              "lamp_cd": 20, "attenuation": 1.5},
+    "motes": {"per_m": 6.5, "min": 8, "max": 24, "max_total": 256, "size_night": 0.03, "size_day": 0.09,
+              "day_lux": [4.0, 8.0], "faint": 0.3, "intensity_night": 3.0, "intensity_day": 10.0},
+    "sounds": {"knee": "sfx_cmn_putdown", "match": "sfx_cmn_match_strike", "catch": "sfx_cmn_candle_catch",
+               "shimmer": "tun_band_shimmer", "settle": "sfx_cmn_tortoise_settle", "taper_catch": "sfx_cmn_taper_fwip",
+               "lamp_catch": "sfx_prg_gas_lamp_ignite", "refusal": "tun_clock_tock", "snuff": "sfx_cmn_snuff"},
+    "budget": {"lit_flames": 24, "anchors": 400, "rooms": 6}
+  }
 }

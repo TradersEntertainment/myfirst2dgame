@@ -1,0 +1,62 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "storybook",
+  "assetId": "tpo_cat_a",
+  "set": "tpo",
+  "category": "creature",
+  "tags": [
+    "animal"
+  ],
+  "default_layer": "play",
+  "sway": "none",
+  "file": "tpo_cat_a.glb",
+  "fileBytes": 224616,
+  "glb_sha1": "f53e3974b059c5107e93d95ec4d8ac2d2769ee9b",
+  "bounds": {
+    "min": [
+      -0.225,
+      0,
+      -0.2131
+    ],
+    "max": [
+      0.225,
+      0.2174,
+      0.2131
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    0.4499,
+    0.2174,
+    0.4263
+  ],
+  "origin": "ground",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 3920,
+  "budget": 4000,
+  "materials": [
+    "opaque"
+  ],
+  "textures": [
+    {
+      "name": "tpo_cat_a_base",
+      "mime": "image/jpeg",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 62076
+    }
+  ],
+  "sockets": {},
+  "preview": "previews/_explore/tripo_eval/ingested_overview.jpg",
+  "generator": "pipeline/_explore/tripo_eval/ingest_jobs.json",
+  "source_hash": "f53e3974b059c5107e93d95ec4d8ac2d2769ee9b",
+  "kit_version": "tripo_eval-proto",
+  "notes": "Tripo test_cat_loaf/lowpoly.glb ingested by pipeline/_explore/tripo_eval/ingest.py (research prototype)"
+}

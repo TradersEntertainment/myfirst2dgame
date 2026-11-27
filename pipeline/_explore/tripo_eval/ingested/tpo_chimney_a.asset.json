@@ -1,0 +1,62 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "storybook",
+  "assetId": "tpo_chimney_a",
+  "set": "tpo",
+  "category": "building",
+  "tags": [
+    "rock"
+  ],
+  "default_layer": "close",
+  "sway": "none",
+  "file": "tpo_chimney_a.glb",
+  "fileBytes": 678280,
+  "glb_sha1": "17452f1496b98411b2f9c71d58a6def5fa2db979",
+  "bounds": {
+    "min": [
+      -3.4086,
+      0,
+      -3.2616
+    ],
+    "max": [
+      3.4162,
+      9.0011,
+      3.4243
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    6.8247,
+    9.0011,
+    6.6859
+  ],
+  "origin": "ground",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 19600,
+  "budget": 20000,
+  "materials": [
+    "opaque"
+  ],
+  "textures": [
+    {
+      "name": "tpo_chimney_a_base",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 178990
+    }
+  ],
+  "sockets": {},
+  "preview": "previews/_explore/tripo_eval/ingested_overview.jpg",
+  "generator": "pipeline/_explore/tripo_eval/ingest_jobs.json",
+  "source_hash": "17452f1496b98411b2f9c71d58a6def5fa2db979",
+  "kit_version": "tripo_eval-proto",
+  "notes": "Tripo test_chimney_house/text.glb ingested by pipeline/_explore/tripo_eval/ingest.py (research prototype)"
+}

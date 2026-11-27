@@ -2,6 +2,7 @@
 // final; load_chapter_json is a placeholder that reports "not implemented".
 #include <algorithm>
 #include <cstddef>
+#include <cstdint>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -22,7 +23,8 @@ constexpr std::string_view action_names[] = {
     "lokum_come", "lokum_stay", "lokum_go", "lokum_sleep", "lokum_wake", "lokum_play",
     "lale_play", "lale_face", "lale_go",
     "sound", "music", "shot", "shot_end", "lock_input", "unlock_input", "fade", "teleport", "ride",
-    "title", "caption", "burst", "checkpoint", "hint", "hint_clear", "lens", "journal", "hour_to", "complete", "credits"};
+    "title", "caption", "burst", "checkpoint", "hint", "hint_clear", "lens", "journal", "hour_to", "complete", "credits",
+    "kindle", "snuff", "flame_reach", "time_unlock", "reset", "notebook"};
 static_assert(sizeof(action_names) / sizeof(action_names[0]) == static_cast<std::size_t>(ActionKind::Count),
               "action name table must match ActionKind");
 }  // namespace
@@ -58,6 +60,33 @@ std::string_view entity_id(const Chapter& c, EntityRef r) {
         if (e.second == r) return e.first;
     }
     return std::string_view();
+}
+
+std::int32_t find_flame(const Chapter& c, EntityRef e) {
+    for (std::size_t i = 0; i < c.flames.size(); ++i) {
+        const FlameRef& f = c.flames[i];
+        const bool match = (f.owner == FlameOwner::Lokum && e.kind == EntityKind::Companion) ||
+                           (f.owner == FlameOwner::Prop && e.kind == EntityKind::Prop && f.index == e.index) ||
+                           (f.owner == FlameOwner::Item && e.kind == EntityKind::Item && f.index == e.index);
+        if (match) return static_cast<std::int32_t>(i);
+    }
+    return -1;
+}
+
+std::int32_t find_place(const Chapter& c, PlaceKind kind, Index index) {
+    for (std::size_t i = 0; i < c.places.size(); ++i) {
+        if (c.places[i].kind == kind && c.places[i].index == index) return static_cast<std::int32_t>(i);
+    }
+    return -1;
+}
+
+std::uint32_t flame_pool_id(const FlameRef& f) {
+    switch (f.owner) {
+        case FlameOwner::Lokum: return 1u;
+        case FlameOwner::Item: return 2u;
+        case FlameOwner::Prop: return 100u + static_cast<std::uint32_t>(f.index < 0 ? 0 : f.index);
+    }
+    return 0u;
 }
 
 LoadResult load_chapter_json(std::string_view file_name, std::string_view, const Catalog&, Chapter& out) {

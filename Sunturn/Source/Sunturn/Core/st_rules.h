@@ -7,6 +7,9 @@
 //    set, add, tween_var, seq_push, seq_reset (forwarded to Puzzles).
 //  - Every other action is forwarded to the RuleHost (the world, M3), which starts it and
 //    returns a task handle; the runner blocks on the handle unless the action is async.
+//    Hour-light: kindle, snuff, flame_reach, time_unlock and notebook go to the host; reset is a
+//    variable action (rules); set / add on a FlameLit variable (lokum.flame, <flame>.lit) is
+//    forwarded to the host as a kindle-from-sky (value != 0) or snuff (value 0) Action.
 //  - Expressions query the world through the same host (WorldQuery).
 #pragma once
 
@@ -118,6 +121,13 @@ public:
     // interactable used). The companion's 45 s hint timer resets on change.
     std::uint32_t progress_serial() const { return progress_serial_; }
 
+    // ---- sky-forward integrators (R6.7, CORE_DELTA 1.8) ----
+    // Integrators "per": "sky_forward" advance by rate * max(0, t - t_prev) (hours) while their
+    // "while" holds; update_variables reads t from builtins[Builtin::T]. The world calls this
+    // after any jump of t that is not the sky being turned (chapter start, checkpoint restore),
+    // so that the jump never counts. hour_to cutscenes and the astrolabe DO count.
+    void reset_sky_clock(float t);
+
     // ---- save / checkpoint ----
     void save(json::Value& out) const;
     bool load(const json::Value& in, std::vector<std::string>& errors);
@@ -132,6 +142,8 @@ private:
     std::vector<Fiber> fibers_;           // fixed capacity (64); no growth in steady state
     EntityRef hint_override_;
     std::uint32_t progress_serial_ = 0;
+    float sky_clock_t_ = 0.0f;            // t at the previous update_variables (sky_forward)
+    bool sky_clock_primed_ = false;
 };
 
 }  // namespace st
