@@ -229,13 +229,21 @@ def onsets(x: np.ndarray, min_gap_s: float = 0.2, rel_db: float = -24.0, hop_s: 
 
 
 def gain_to_lufs(x: np.ndarray, target: float, tp_ceiling: float = -1.0) -> tuple[np.ndarray, dict]:
-    m = ebur128(x)
-    g = target - m["lufs"]
-    y = x * (10 ** (g / 20))
-    tp = m["true_peak_db"] + g
-    if tp > tp_ceiling:  # soft-knee limiting of the rare peaks only
-        y = soft_limit(y, tp_ceiling - 0.3)
-    return y.astype(np.float32), ebur128(y)
+    # iterate: very quiet material sits under the -70 LUFS absolute gate before gain, so one pass undershoots
+    y = x
+    m = ebur128(y)
+    for _ in range(4):
+        if not np.isfinite(m["lufs"]):
+            y = y * 10 ** (30 / 20)
+        else:
+            g = target - m["lufs"]
+            if abs(g) < 0.15:
+                break
+            y = y * (10 ** (g / 20))
+            if m["true_peak_db"] + g > tp_ceiling:  # soft limiting of the rare peaks only
+                y = soft_limit(y, tp_ceiling - 0.3)
+        m = ebur128(y)
+    return y.astype(np.float32), m
 
 
 def soft_limit(x: np.ndarray, ceiling_db: float) -> np.ndarray:

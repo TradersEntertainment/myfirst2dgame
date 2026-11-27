@@ -2,6 +2,180 @@
  "version": 1,
  "sounds": [
   {
+   "id": "amb_kap_dawn_chorus",
+   "file": "ambience/amb_kap_dawn_chorus.ogg",
+   "category": "ambience",
+   "loop": true,
+   "duration_s": 27.4,
+   "lufs": -24.1,
+   "peak_db": -6.3,
+   "suggested_base_gain_db": 0.0,
+   "chapter": "kap",
+   "note": "Fades in from first light (~05:30), full by 06:15.",
+   "channels": 2,
+   "source": "elevenlabs",
+   "owner": "audio_recorded",
+   "seam": {
+    "level_jump_db": 2.41,
+    "level_ratio": 0.36,
+    "spec_dist_db": 5.52,
+    "spec_ratio": 0.89,
+    "click_ratio": 0.3,
+    "score": 0.89
+   },
+   "hours": "05:20-07:15",
+   "method": "equal_power_xfade",
+   "generator": {
+    "model": "eleven_text_to_sound_v2",
+    "format": "wav_44100"
+   }
+  },
+  {
+   "id": "amb_kap_launch_field",
+   "file": "ambience/amb_kap_launch_field.ogg",
+   "category": "ambience",
+   "loop": true,
+   "duration_s": 27.4,
+   "lufs": -24.1,
+   "peak_db": -10.1,
+   "suggested_base_gain_db": -2.0,
+   "chapter": "kap",
+   "note": "Launch field and balloon ride.",
+   "channels": 2,
+   "source": "elevenlabs",
+   "owner": "audio_recorded",
+   "seam": {
+    "level_jump_db": 3.58,
+    "level_ratio": 1.07,
+    "spec_dist_db": 3.78,
+    "spec_ratio": 0.84,
+    "click_ratio": 0.6,
+    "score": 1.07
+   },
+   "hours": "05:40-07:15",
+   "method": "equal_power_xfade",
+   "generator": {
+    "model": "eleven_text_to_sound_v2",
+    "format": "wav_44100"
+   }
+  },
+  {
+   "id": "amb_kap_valley_wind",
+   "file": "ambience/amb_kap_valley_wind.ogg",
+   "category": "ambience",
+   "loop": true,
+   "duration_s": 27.4,
+   "lufs": -24.1,
+   "peak_db": -11.3,
+   "suggested_base_gain_db": 0.0,
+   "chapter": "kap",
+   "note": "Kapadokya base bed, all hours; louder before 05:50 and after 06:40 (the wind sock).",
+   "channels": 2,
+   "source": "elevenlabs",
+   "owner": "audio_recorded",
+   "seam": {
+    "level_jump_db": 0.36,
+    "level_ratio": 0.17,
+    "spec_dist_db": 3.18,
+    "spec_ratio": 0.73,
+    "click_ratio": 0.87,
+    "score": 0.87
+   },
+   "hours": "04:45-07:15",
+   "method": "equal_power_xfade",
+   "generator": {
+    "model": "eleven_text_to_sound_v2",
+    "format": "wav_44100"
+   }
+  },
+  {
+   "id": "amb_kap_village_waking",
+   "file": "ambience/amb_kap_village_waking.ogg",
+   "category": "ambience",
+   "loop": true,
+   "duration_s": 27.4,
+   "lufs": -24.0,
+   "peak_db": -9.6,
+   "suggested_base_gain_db": -2.0,
+   "chapter": "kap",
+   "note": "Village beats; from ~06:00.",
+   "channels": 2,
+   "source": "elevenlabs",
+   "owner": "audio_recorded",
+   "seam": {
+    "level_jump_db": 1.78,
+    "level_ratio": 0.4,
+    "spec_dist_db": 5.33,
+    "spec_ratio": 1.01,
+    "click_ratio": 0.5,
+    "score": 1.01
+   },
+   "hours": "06:00-07:15",
+   "method": "equal_power_xfade",
+   "generator": {
+    "model": "eleven_text_to_sound_v2",
+    "format": "wav_44100"
+   }
+  },
+  {
+   "id": "amb_nil_river_lapping",
+   "file": "ambience/amb_nil_river_lapping.ogg",
+   "category": "ambience",
+   "loop": true,
+   "duration_s": 27.4,
+   "lufs": -24.2,
+   "peak_db": -3.6,
+   "suggested_base_gain_db": 0.0,
+   "chapter": "nil",
+   "note": "Nil riverbank and ferry.",
+   "channels": 2,
+   "source": "elevenlabs",
+   "owner": "audio_recorded",
+   "seam": {
+    "level_jump_db": 0.32,
+    "level_ratio": 0.04,
+    "spec_dist_db": 5.72,
+    "spec_ratio": 0.72,
+    "click_ratio": 0.2,
+    "score": 0.72
+   },
+   "hours": "always",
+   "method": "equal_power_xfade",
+   "generator": {
+    "model": "eleven_text_to_sound_v2",
+    "format": "wav_44100"
+   }
+  },
+  {
+   "id": "amb_pro_crickets",
+   "file": "ambience/amb_pro_crickets.ogg",
+   "category": "ambience",
+   "loop": true,
+   "duration_s": 27.4,
+   "lufs": -24.1,
+   "peak_db": -9.0,
+   "suggested_base_gain_db": -3.0,
+   "chapter": "pro",
+   "note": "Prologue street and square, under the bed; fades near tower.",
+   "channels": 2,
+   "source": "elevenlabs",
+   "owner": "audio_recorded",
+   "seam": {
+    "level_jump_db": 8.14,
+    "level_ratio": 1.48,
+    "spec_dist_db": 8.51,
+    "spec_ratio": 0.74,
+    "click_ratio": 0.89,
+    "score": 1.48
+   },
+   "hours": "always",
+   "method": "equal_power_xfade",
+   "generator": {
+    "model": "eleven_text_to_sound_v2",
+    "format": "wav_44100"
+   }
+  },
+  {
    "id": "amb_pro_town_hush",
    "file": "ambience/amb_pro_town_hush.ogg",
    "category": "ambience",
@@ -24,6 +198,35 @@
     "score": 0.8
    },
    "hours": "always",
+   "method": "equal_power_xfade",
+   "generator": {
+    "model": "eleven_text_to_sound_v2",
+    "format": "wav_44100"
+   }
+  },
+  {
+   "id": "amb_pro_workshop_room",
+   "file": "ambience/amb_pro_workshop_room.ogg",
+   "category": "ambience",
+   "loop": true,
+   "duration_s": 27.4,
+   "lufs": -28.2,
+   "peak_db": -8.6,
+   "suggested_base_gain_db": 0.0,
+   "chapter": "pro",
+   "note": "Prologue workshop interior, clock room, tower stairs.",
+   "channels": 2,
+   "source": "elevenlabs",
+   "owner": "audio_recorded",
+   "seam": {
+    "level_jump_db": 0.24,
+    "level_ratio": 0.05,
+    "spec_dist_db": 3.83,
+    "spec_ratio": 0.95,
+    "click_ratio": 1.04,
+    "score": 1.04
+   },
+   "hours": "interior",
    "method": "equal_power_xfade",
    "generator": {
     "model": "eleven_text_to_sound_v2",
@@ -59,6 +262,26 @@
    "generator": {
     "model": "eleven_text_to_sound_v2",
     "format": "wav_44100"
+   }
+  },
+  {
+   "id": "mus_cmn_arrival",
+   "file": "music/mus_cmn_arrival.ogg",
+   "category": "music",
+   "loop": false,
+   "duration_s": 7.45,
+   "lufs": -18.1,
+   "peak_db": -7.6,
+   "suggested_base_gain_db": -1.0,
+   "chapter": "cmn",
+   "note": "Plays under each chapter title card on arrival.",
+   "channels": 2,
+   "source": "elevenlabs",
+   "owner": "audio_recorded",
+   "tail_was_cut": false,
+   "generator": {
+    "model": "music_v2_5",
+    "format": "pcm_44100"
    }
   },
   {
