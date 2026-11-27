@@ -1,0 +1,2047 @@
+{
+ "version": 1,
+ "service": {
+  "music_model": [
+   "music_v2_5",
+   "music_v2"
+  ],
+  "sfx_model": [
+   "eleven_text_to_sound_v2"
+  ],
+  "music_formats": [
+   "pcm_44100",
+   "mp3_44100_192"
+  ],
+  "sfx_formats": [
+   "wav_44100",
+   "mp3_44100_192"
+  ],
+  "credits_per_second": {
+   "music": 15,
+   "sfx": 12
+  }
+ },
+ "defaults": {
+  "sample_rate": 44100,
+  "highpass_hz": 30
+ },
+ "sounds": [
+  {
+   "id": "mus_pro_theme",
+   "category": "music",
+   "chapter": "pro",
+   "kind": "music",
+   "duration_s": 120,
+   "loop": false,
+   "variants": 1,
+   "prompt": "A tender, hesitant solo piece for a single fretless oud played very softly and slowly, about 60 bpm with free rubato. Pre-dawn in a sleeping hill town by the sea: a simple, singable eight-bar melody in D minor that keeps reaching toward D major, with long pauses and plenty of air between phrases, like a child humming to herself. Intimate, close and warm, a little shy and curious. Only the one instrument throughout, no percussion, no clock, no ticking. Instrumental only, no vocals, no choir, no singing. Begins gently from near-silence and ends with a slow, natural ritardando and a soft final chord that rings out completely. Never dark, never spooky, never tense, no heavy drums, no electronic beats, no synth pads, no big cinematic hits.",
+   "master": {
+    "lufs": -18.0,
+    "format": "ogg",
+    "channels": 2,
+    "fade_in_s": 0.6,
+    "fade_out_s": 4.0
+   },
+   "gain_db": 0.0,
+   "note": "Prologue (Saatli at 05:17, the stopped clock). Plays after the doorstep intro; silence between plays."
+  },
+  {
+   "id": "mus_kap_theme",
+   "category": "music",
+   "chapter": "kap",
+   "kind": "music",
+   "duration_s": 165,
+   "loop": false,
+   "variants": 1,
+   "prompt": "Slow, warm dawn theme for a valley of fairy-chimney rocks as hot-air balloons rise. Gentle Anatolian colour used with restraint: a plucked long-necked saz carries a simple, hopeful melody, soft kanun arpeggios like sunlight on mist, a warm clarinet answers, light string pad of real acoustic strings, a very soft frame drum heartbeat enters only in the middle. Around 72 bpm, D major / mixolydian, airy and spacious, peach-coloured sunrise feeling, patient and tender with a little playful lift. Instrumental only, no vocals, no choir, no singing. Begins gently from near-silence and ends with a slow, natural ritardando and a soft final chord that rings out completely. Never dark, never spooky, never tense, no heavy drums, no electronic beats, no synth pads, no big cinematic hits.",
+   "master": {
+    "lufs": -18.0,
+    "format": "ogg",
+    "channels": 2,
+    "fade_in_s": 0.6,
+    "fade_out_s": 4.0
+   },
+   "gain_db": 0.0,
+   "note": "Chapter I Kapadokya (04:45-07:15). Main exploration theme."
+  },
+  {
+   "id": "mus_nil_theme",
+   "category": "music",
+   "chapter": "nil",
+   "kind": "music",
+   "duration_s": 165,
+   "loop": false,
+   "variants": 1,
+   "prompt": "Slow, sunny, peaceful theme for a palm-lined river village at high noon. Gentle North African and Middle Eastern colour used with taste: an oud plays a warm, unhurried melody, a soft breathy reed flute answers, a qanun shimmers like light on water, a hand drum keeps a light, lazy pulse, warm low strings underneath. Around 70 bpm, a hijaz-tinged but mostly bright major mood, golden and spacious, the drowsy calm of midday heat, curious and kind. Instrumental only, no vocals, no choir, no singing. Begins gently from near-silence and ends with a slow, natural ritardando and a soft final chord that rings out completely. Never dark, never spooky, never tense, no heavy drums, no electronic beats, no synth pads, no big cinematic hits.",
+   "master": {
+    "lufs": -18.0,
+    "format": "ogg",
+    "channels": 2,
+    "fade_in_s": 0.6,
+    "fade_out_s": 4.0
+   },
+   "gain_db": 0.0,
+   "note": "Chapter IV Nil (10:00-14:00). Main exploration theme."
+  },
+  {
+   "id": "mus_prg_theme",
+   "category": "music",
+   "chapter": "prg",
+   "kind": "music",
+   "duration_s": 165,
+   "loop": false,
+   "variants": 1,
+   "prompt": "Slow, cosy waltz for an old European city at blue hour as the gas lamps are lit. Central European colour with restraint: a soft accordion and a warm clarinet share a tender melody, a hammered dulcimer adds sparkle, pizzicato strings and a gentle upright bass keep a light three-four lilt, a tiny music box joins near the end. Around 84 bpm, G major with wistful turns, lamplit, a little playful like puppets dancing, never melancholy. Instrumental only, no vocals, no choir, no singing. Begins gently from near-silence and ends with a slow, natural ritardando and a soft final chord that rings out completely. Never dark, never spooky, never tense, no heavy drums, no electronic beats, no synth pads, no big cinematic hits.",
+   "master": {
+    "lufs": -18.0,
+    "format": "ogg",
+    "channels": 2,
+    "fade_in_s": 0.6,
+    "fade_out_s": 4.0
+   },
+   "gain_db": 0.0,
+   "note": "Chapter IX Prag (18:30-21:30). Main exploration theme."
+  },
+  {
+   "id": "mus_jpn_theme",
+   "category": "music",
+   "chapter": "jpn",
+   "kind": "music",
+   "duration_s": 165,
+   "loop": false,
+   "variants": 1,
+   "prompt": "Very slow, hushed and tender theme for a snowy mountain village at night with glowing paper lanterns. Japanese colour used with restraint: a koto plays sparse, gentle pentatonic phrases, a soft breathy bamboo flute sings a long warm melody, a felt piano and soft low strings give warmth underneath, lots of space like falling snow. Around 60 bpm, major pentatonic, calm, cosy and gently wondering, like warm tea on a cold evening. Instrumental only, no vocals, no choir, no singing. Begins gently from near-silence and ends with a slow, natural ritardando and a soft final chord that rings out completely. Never dark, never spooky, never tense, no heavy drums, no electronic beats, no synth pads, no big cinematic hits.",
+   "master": {
+    "lufs": -18.0,
+    "format": "ogg",
+    "channels": 2,
+    "fade_in_s": 0.6,
+    "fade_out_s": 4.0
+   },
+   "gain_db": 0.0,
+   "note": "Chapter X Japonya (20:00-23:30). Main exploration theme."
+  },
+  {
+   "id": "mus_kzy_theme",
+   "category": "music",
+   "chapter": "kzy",
+   "kind": "music",
+   "duration_s": 165,
+   "loop": false,
+   "variants": 1,
+   "prompt": "Slow, warm and wondrous theme for an arctic fishing village at midnight under the northern lights. Nordic folk colour with restraint: a solo fiddle with resonant sympathetic strings plays a simple lullaby-like melody, a gentle drone underneath, a celesta and glass-like harp twinkle like stars, warm low strings and a soft harmonium hold it all like a wool blanket. Around 62 bpm, D major, cosy and luminous, wonder not cold, the safety of a lit cabin window. Instrumental only, no vocals, no choir, no singing. Begins gently from near-silence and ends with a slow, natural ritardando and a soft final chord that rings out completely. Never dark, never spooky, never tense, no heavy drums, no electronic beats, no synth pads, no big cinematic hits.",
+   "master": {
+    "lufs": -18.0,
+    "format": "ogg",
+    "channels": 2,
+    "fade_in_s": 0.6,
+    "fade_out_s": 4.0
+   },
+   "gain_db": 0.0,
+   "note": "Chapter XII Kuzey (22:30-01:30). Main exploration theme."
+  },
+  {
+   "id": "mus_fin_theme",
+   "category": "music",
+   "chapter": "fin",
+   "kind": "music",
+   "duration_s": 120,
+   "loop": false,
+   "variants": 1,
+   "prompt": "Joyful but gentle sunrise finale for a hill town by the sea where everything wakes up. It starts with a soft solo oud phrase in D, then blooms: kanun, clarinet, a warm acoustic string ensemble, a light frame drum and hand claps far away, a little celesta sparkle, and the melody turns from minor to a full, bright D major, like festival bunting unfurling in the first sunlight. Around 76 bpm, full and happy yet tender, never bombastic, a warm hug of an ending. Instrumental only, no vocals, no choir, no singing. Begins gently from near-silence and ends with a slow, natural ritardando and a soft final chord that rings out completely. Never dark, never spooky, never tense, no heavy drums, no electronic beats, no synth pads, no big cinematic hits.",
+   "master": {
+    "lufs": -18.0,
+    "format": "ogg",
+    "channels": 2,
+    "fade_in_s": 0.6,
+    "fade_out_s": 4.0
+   },
+   "gain_db": 0.0,
+   "note": "Finale (Saatli, 05:17 -> sunrise). Under the clock restart and credits; the prologue's colour blooming."
+  },
+  {
+   "id": "mus_cmn_menu",
+   "category": "music",
+   "chapter": "cmn",
+   "kind": "music",
+   "duration_s": 90,
+   "loop": false,
+   "variants": 1,
+   "prompt": "Calm, cosy theme for leafing through a hand-drawn travel journal by a window. Felt piano and a nylon-string guitar share a simple, warm melody, a soft music box and gentle pizzicato strings add a little curiosity, a hint of a kanun at the end. Around 70 bpm, C major, intimate, nostalgic but happy, like a grandparent's notebook full of sketches. Instrumental only, no vocals, no choir, no singing. Begins gently from near-silence and ends with a slow, natural ritardando and a soft final chord that rings out completely. Never dark, never spooky, never tense, no heavy drums, no electronic beats, no synth pads, no big cinematic hits.",
+   "master": {
+    "lufs": -18.0,
+    "format": "ogg",
+    "channels": 2,
+    "fade_in_s": 0.6,
+    "fade_out_s": 4.0
+   },
+   "gain_db": 0.0,
+   "note": "Main menu and journal screen."
+  },
+  {
+   "id": "mus_cmn_light_caught",
+   "category": "music",
+   "chapter": "cmn",
+   "kind": "music",
+   "duration_s": 11,
+   "loop": false,
+   "variants": 1,
+   "prompt": "A short, magical swell of wonder, about ten seconds: a glass harmonica and bowed crystal glasses rise softly, a celesta and small high bells shimmer in a rising D major arpeggio, warm soft strings bloom underneath, then everything settles into one luminous sustained chord that rings out like a sigh of wonder. Instrumental, no vocals, no drums, gentle and tender, never dramatic.",
+   "master": {
+    "lufs": -18.0,
+    "format": "ogg",
+    "channels": 2,
+    "fade_in_s": 0.05,
+    "fade_out_s": 2.0
+   },
+   "gain_db": 0.0,
+   "note": "Plays when a chapter's ray of light is caught in an astrolabe lens (set-piece climax)."
+  },
+  {
+   "id": "mus_cmn_postcard",
+   "category": "music",
+   "chapter": "cmn",
+   "kind": "music",
+   "duration_s": 6,
+   "loop": false,
+   "variants": 1,
+   "prompt": "A tiny, cheerful musical sting about five seconds long: a nylon-string guitar and a music box play a short rising four-note figure that resolves sweetly in C major, a soft pizzicato pluck at the end and a gentle ring-out. Instrumental, no vocals, no drums, playful and warm.",
+   "master": {
+    "lufs": -18.0,
+    "format": "ogg",
+    "channels": 2,
+    "fade_in_s": 0.02,
+    "fade_out_s": 1.2
+   },
+   "gain_db": -2.0,
+   "note": "Plays when Lale paints the postcard into the journal."
+  },
+  {
+   "id": "mus_cmn_arrival",
+   "category": "music",
+   "chapter": "cmn",
+   "kind": "music",
+   "duration_s": 7.5,
+   "loop": false,
+   "variants": 1,
+   "prompt": "A short arrival motif about seven seconds long for opening a new page of a picture book: a soft kanun arpeggio, a warm clarinet plays a hopeful three-note rising phrase, soft strings swell gently and resolve to a bright open D major chord that rings out. Instrumental, no vocals, no drums, curious and tender.",
+   "master": {
+    "lufs": -18.0,
+    "format": "ogg",
+    "channels": 2,
+    "fade_in_s": 0.02,
+    "fade_out_s": 1.5
+   },
+   "gain_db": -1.0,
+   "note": "Plays under each chapter title card on arrival."
+  },
+  {
+   "id": "amb_pro_town_hush",
+   "category": "ambience",
+   "chapter": "pro",
+   "kind": "ambience",
+   "duration_s": 30,
+   "loop": true,
+   "variants": 1,
+   "prompt": "Pre-dawn hush in a sleeping stone hill town above the sea: very quiet air, soft distant sea surf far below, a faint breeze through vine leaves. Continuous, steady, natural field recording, stereo, no music, no voices up close, nothing sudden.",
+   "prompt_influence": 0.45,
+   "master": {
+    "lufs": -24.0,
+    "format": "ogg",
+    "channels": 2,
+    "xfade_s": 2.5
+   },
+   "gain_db": 0.0,
+   "hours": "always",
+   "note": "Prologue base bed, everywhere outdoors."
+  },
+  {
+   "id": "amb_pro_crickets",
+   "category": "ambience",
+   "chapter": "pro",
+   "kind": "ambience",
+   "duration_s": 30,
+   "loop": true,
+   "variants": 1,
+   "prompt": "A few sparse, gentle crickets in a quiet garden before dawn with a very soft breeze in the leaves of a large plane tree, calm and sleepy. Continuous, steady, natural field recording, stereo, no music, no voices up close, nothing sudden.",
+   "prompt_influence": 0.45,
+   "master": {
+    "lufs": -24.0,
+    "format": "ogg",
+    "channels": 2,
+    "xfade_s": 2.5
+   },
+   "gain_db": -3.0,
+   "hours": "always",
+   "note": "Prologue street and square, under the bed; fades near tower."
+  },
+  {
+   "id": "amb_pro_workshop_room",
+   "category": "ambience",
+   "chapter": "pro",
+   "kind": "ambience",
+   "duration_s": 30,
+   "loop": true,
+   "variants": 1,
+   "prompt": "Quiet small wooden workshop room at night, soft room tone, very faint creaks of old timber, muffled wind outside the shutters. Continuous, steady, natural field recording, stereo, no music, no voices up close, nothing sudden.",
+   "prompt_influence": 0.45,
+   "master": {
+    "lufs": -24.0,
+    "format": "ogg",
+    "channels": 2,
+    "xfade_s": 2.5
+   },
+   "gain_db": 0.0,
+   "hours": "interior",
+   "note": "Prologue workshop interior, clock room, tower stairs."
+  },
+  {
+   "id": "amb_kap_valley_wind",
+   "category": "ambience",
+   "chapter": "kap",
+   "kind": "ambience",
+   "duration_s": 30,
+   "loop": true,
+   "variants": 1,
+   "prompt": "Soft cold dawn wind flowing through a wide rocky valley, gentle airy whoosh, very calm, open space. Continuous, steady, natural field recording, stereo, no music, no voices up close, nothing sudden.",
+   "prompt_influence": 0.45,
+   "master": {
+    "lufs": -24.0,
+    "format": "ogg",
+    "channels": 2,
+    "xfade_s": 2.5
+   },
+   "gain_db": 0.0,
+   "hours": "04:45-07:15",
+   "note": "Kapadokya base bed, all hours; louder before 05:50 and after 06:40 (the wind sock)."
+  },
+  {
+   "id": "amb_kap_dawn_chorus",
+   "category": "ambience",
+   "chapter": "kap",
+   "kind": "ambience",
+   "duration_s": 30,
+   "loop": true,
+   "variants": 1,
+   "prompt": "Dawn chorus in a rural valley: many small songbirds singing gently at a distance, a far rooster once, cooing pigeons, peaceful early morning. Continuous, steady, natural field recording, stereo, no music, no voices up close, nothing sudden.",
+   "prompt_influence": 0.45,
+   "master": {
+    "lufs": -24.0,
+    "format": "ogg",
+    "channels": 2,
+    "xfade_s": 2.5
+   },
+   "gain_db": 0.0,
+   "hours": "05:20-07:15",
+   "note": "Fades in from first light (~05:30), full by 06:15."
+  },
+  {
+   "id": "amb_kap_village_waking",
+   "category": "ambience",
+   "chapter": "kap",
+   "kind": "ambience",
+   "duration_s": 30,
+   "loop": true,
+   "variants": 1,
+   "prompt": "A small village waking up in the distance: faint pottery and tea glass clinks, a far door, distant murmured voices, a far donkey cart, soft morning activity. Continuous, steady, natural field recording, stereo, no music, no voices up close, nothing sudden.",
+   "prompt_influence": 0.45,
+   "master": {
+    "lufs": -24.0,
+    "format": "ogg",
+    "channels": 2,
+    "xfade_s": 2.5
+   },
+   "gain_db": -2.0,
+   "hours": "06:00-07:15",
+   "note": "Village beats; from ~06:00."
+  },
+  {
+   "id": "amb_kap_launch_field",
+   "category": "ambience",
+   "chapter": "kap",
+   "kind": "ambience",
+   "duration_s": 30,
+   "loop": true,
+   "variants": 1,
+   "prompt": "Open field at dawn with hot-air balloon burners roaring softly far away across a valley in occasional long bursts, gentle wind, faint wicker creaks. Continuous, steady, natural field recording, stereo, no music, no voices up close, nothing sudden.",
+   "prompt_influence": 0.45,
+   "master": {
+    "lufs": -24.0,
+    "format": "ogg",
+    "channels": 2,
+    "xfade_s": 2.5
+   },
+   "gain_db": -2.0,
+   "hours": "05:40-07:15",
+   "note": "Launch field and balloon ride."
+  },
+  {
+   "id": "amb_nil_river_lapping",
+   "category": "ambience",
+   "chapter": "nil",
+   "kind": "ambience",
+   "duration_s": 30,
+   "loop": true,
+   "variants": 1,
+   "prompt": "Gentle river water lapping against a muddy bank and reeds, small soft ripples, calm warm day. Continuous, steady, natural field recording, stereo, no music, no voices up close, nothing sudden.",
+   "prompt_influence": 0.45,
+   "master": {
+    "lufs": -24.0,
+    "format": "ogg",
+    "channels": 2,
+    "xfade_s": 2.5
+   },
+   "gain_db": 0.0,
+   "hours": "always",
+   "note": "Nil riverbank and ferry."
+  },
+  {
+   "id": "amb_nil_palms_insects",
+   "category": "ambience",
+   "chapter": "nil",
+   "kind": "ambience",
+   "duration_s": 30,
+   "loop": true,
+   "variants": 1,
+   "prompt": "Midday heat by a river: dry palm fronds rustling softly in a light breeze, a steady gentle buzz of cicadas and small insects, sleepy and sunny. Continuous, steady, natural field recording, stereo, no music, no voices up close, nothing sudden.",
+   "prompt_influence": 0.45,
+   "master": {
+    "lufs": -24.0,
+    "format": "ogg",
+    "channels": 2,
+    "xfade_s": 2.5
+   },
+   "gain_db": 0.0,
+   "hours": "10:30-13:30",
+   "note": "Village and riverside; peak at noon."
+  },
+  {
+   "id": "amb_nil_village_day",
+   "category": "ambience",
+   "chapter": "nil",
+   "kind": "ambience",
+   "duration_s": 30,
+   "loop": true,
+   "variants": 1,
+   "prompt": "A quiet riverside village during the day from a distance: faint children playing far away, a donkey braying far off, soft chickens, distant chatter, calm. Continuous, steady, natural field recording, stereo, no music, no voices up close, nothing sudden.",
+   "prompt_influence": 0.45,
+   "master": {
+    "lufs": -24.0,
+    "format": "ogg",
+    "channels": 2,
+    "xfade_s": 2.5
+   },
+   "gain_db": -2.0,
+   "hours": "10:00-12:30",
+   "note": "Village beats; thins toward noon."
+  },
+  {
+   "id": "amb_nil_temple_interior",
+   "category": "ambience",
+   "chapter": "nil",
+   "kind": "ambience",
+   "duration_s": 30,
+   "loop": true,
+   "variants": 1,
+   "prompt": "Cool still air inside a huge dark stone temple hall: very soft airy room tone with a long gentle reverberant hush, faint distant breeze through high slits. Continuous, steady, natural field recording, stereo, no music, no voices up close, nothing sudden.",
+   "prompt_influence": 0.45,
+   "master": {
+    "lufs": -24.0,
+    "format": "ogg",
+    "channels": 2,
+    "xfade_s": 2.5
+   },
+   "gain_db": 0.0,
+   "hours": "interior",
+   "note": "Temple hall and sanctuary."
+  },
+  {
+   "id": "amb_prg_evening_city",
+   "category": "ambience",
+   "chapter": "prg",
+   "kind": "ambience",
+   "duration_s": 30,
+   "loop": true,
+   "variants": 1,
+   "prompt": "An old European city square in the evening from a distance: soft murmur of people, distant footsteps on cobblestones, a far tram rumble, calm and cosy. Continuous, steady, natural field recording, stereo, no music, no voices up close, nothing sudden.",
+   "prompt_influence": 0.45,
+   "master": {
+    "lufs": -24.0,
+    "format": "ogg",
+    "channels": 2,
+    "xfade_s": 2.5
+   },
+   "gain_db": 0.0,
+   "hours": "18:30-20:30",
+   "note": "Old square and lane, 18:30-20:00."
+  },
+  {
+   "id": "amb_prg_river_bridge",
+   "category": "ambience",
+   "chapter": "prg",
+   "kind": "ambience",
+   "duration_s": 30,
+   "loop": true,
+   "variants": 1,
+   "prompt": "A wide calm river flowing under an old stone bridge, soft water swirling around stone piers, gentle evening breeze, an occasional faint swan wing. Continuous, steady, natural field recording, stereo, no music, no voices up close, nothing sudden.",
+   "prompt_influence": 0.45,
+   "master": {
+    "lufs": -24.0,
+    "format": "ogg",
+    "channels": 2,
+    "xfade_s": 2.5
+   },
+   "gain_db": 0.0,
+   "hours": "always",
+   "note": "Stone bridge."
+  },
+  {
+   "id": "amb_prg_night_street",
+   "category": "ambience",
+   "chapter": "prg",
+   "kind": "ambience",
+   "duration_s": 30,
+   "loop": true,
+   "variants": 1,
+   "prompt": "A quiet cobbled side street at night: very calm, faint distant city hum, soft breeze, a far-off dog once, peaceful. Continuous, steady, natural field recording, stereo, no music, no voices up close, nothing sudden.",
+   "prompt_influence": 0.45,
+   "master": {
+    "lufs": -24.0,
+    "format": "ogg",
+    "channels": 2,
+    "xfade_s": 2.5
+   },
+   "gain_db": 0.0,
+   "hours": "19:45-21:30",
+   "note": "Lane after ~20:00 (replaces evening city)."
+  },
+  {
+   "id": "amb_jpn_snow_wind",
+   "category": "ambience",
+   "chapter": "jpn",
+   "kind": "ambience",
+   "duration_s": 30,
+   "loop": true,
+   "variants": 1,
+   "prompt": "Soft snow-muffled wind in a mountain village at night, hushed and padded, very gentle snowfall atmosphere, distant cedar trees sighing. Continuous, steady, natural field recording, stereo, no music, no voices up close, nothing sudden.",
+   "prompt_influence": 0.45,
+   "master": {
+    "lufs": -24.0,
+    "format": "ogg",
+    "channels": 2,
+    "xfade_s": 2.5
+   },
+   "gain_db": 0.0,
+   "hours": "always",
+   "note": "Japonya base bed, outdoors."
+  },
+  {
+   "id": "amb_jpn_hot_spring",
+   "category": "ambience",
+   "chapter": "jpn",
+   "kind": "ambience",
+   "duration_s": 30,
+   "loop": true,
+   "variants": 1,
+   "prompt": "A steaming hot spring and small stream in the snow: gentle bubbling and trickling water, soft steam hiss, calm night. Continuous, steady, natural field recording, stereo, no music, no voices up close, nothing sudden.",
+   "prompt_influence": 0.45,
+   "master": {
+    "lufs": -24.0,
+    "format": "ogg",
+    "channels": 2,
+    "xfade_s": 2.5
+   },
+   "gain_db": 0.0,
+   "hours": "always",
+   "note": "Hot spring and vermilion bridge."
+  },
+  {
+   "id": "amb_jpn_bamboo_snow",
+   "category": "ambience",
+   "chapter": "jpn",
+   "kind": "ambience",
+   "duration_s": 30,
+   "loop": true,
+   "variants": 1,
+   "prompt": "A bamboo grove heavy with snow at night: soft wooden creaking of bending bamboo stalks, faint snow pattering down, quiet. Continuous, steady, natural field recording, stereo, no music, no voices up close, nothing sudden.",
+   "prompt_influence": 0.45,
+   "master": {
+    "lufs": -24.0,
+    "format": "ogg",
+    "channels": 2,
+    "xfade_s": 2.5
+   },
+   "gain_db": -2.0,
+   "hours": "always",
+   "note": "Bamboo path and temple steps."
+  },
+  {
+   "id": "amb_kzy_arctic_wind",
+   "category": "ambience",
+   "chapter": "kzy",
+   "kind": "ambience",
+   "duration_s": 30,
+   "loop": true,
+   "variants": 1,
+   "prompt": "Calm cold arctic wind over a fjord at night, soft and wide, gentle gusts, a clear frozen stillness. Continuous, steady, natural field recording, stereo, no music, no voices up close, nothing sudden.",
+   "prompt_influence": 0.45,
+   "master": {
+    "lufs": -24.0,
+    "format": "ogg",
+    "channels": 2,
+    "xfade_s": 2.5
+   },
+   "gain_db": 0.0,
+   "hours": "always",
+   "note": "Kuzey base bed, outdoors."
+  },
+  {
+   "id": "amb_kzy_fjord_boats",
+   "category": "ambience",
+   "chapter": "kzy",
+   "kind": "ambience",
+   "duration_s": 30,
+   "loop": true,
+   "variants": 1,
+   "prompt": "Gentle fjord water lapping against wooden stilts and small rowing boats, soft wooden creaks of moored boats and ropes, calm night. Continuous, steady, natural field recording, stereo, no music, no voices up close, nothing sudden.",
+   "prompt_influence": 0.45,
+   "master": {
+    "lufs": -24.0,
+    "format": "ogg",
+    "channels": 2,
+    "xfade_s": 2.5
+   },
+   "gain_db": 0.0,
+   "hours": "always",
+   "note": "Pier, stilt cabins, causeway."
+  },
+  {
+   "id": "amb_kzy_seabirds",
+   "category": "ambience",
+   "chapter": "kzy",
+   "kind": "ambience",
+   "duration_s": 30,
+   "loop": true,
+   "variants": 1,
+   "prompt": "Distant seabirds calling softly over cold water far away, gentle waves on rocks, sparse and calm. Continuous, steady, natural field recording, stereo, no music, no voices up close, nothing sudden.",
+   "prompt_influence": 0.45,
+   "master": {
+    "lufs": -24.0,
+    "format": "ogg",
+    "channels": 2,
+    "xfade_s": 2.5
+   },
+   "gain_db": -3.0,
+   "hours": "22:30-00:30",
+   "note": "Skerry and lighthouse; thins toward midnight."
+  },
+  {
+   "id": "amb_fin_town_morning",
+   "category": "ambience",
+   "chapter": "fin",
+   "kind": "ambience",
+   "duration_s": 30,
+   "loop": true,
+   "variants": 1,
+   "prompt": "A small hill town by the sea waking in the morning: distant shutters opening, friendly murmur, a handcart rolling on cobbles, children laughing far away, cheerful and calm. Continuous, steady, natural field recording, stereo, no music, no voices up close, nothing sudden.",
+   "prompt_influence": 0.45,
+   "master": {
+    "lufs": -24.0,
+    "format": "ogg",
+    "channels": 2,
+    "xfade_s": 2.5
+   },
+   "gain_db": 0.0,
+   "hours": "05:30-12:00",
+   "note": "Finale after sunrise, town streets."
+  },
+  {
+   "id": "amb_fin_morning_birds_sea",
+   "category": "ambience",
+   "chapter": "fin",
+   "kind": "ambience",
+   "duration_s": 30,
+   "loop": true,
+   "variants": 1,
+   "prompt": "Early morning by the sea: swallows and sparrows chirping happily, soft distant waves, a light warm breeze in leaves. Continuous, steady, natural field recording, stereo, no music, no voices up close, nothing sudden.",
+   "prompt_influence": 0.45,
+   "master": {
+    "lufs": -24.0,
+    "format": "ogg",
+    "channels": 2,
+    "xfade_s": 2.5
+   },
+   "gain_db": 0.0,
+   "hours": "05:00-18:00",
+   "note": "Finale from first light; whole day."
+  },
+  {
+   "id": "amb_fin_festival_square",
+   "category": "ambience",
+   "chapter": "fin",
+   "kind": "ambience",
+   "duration_s": 30,
+   "loop": true,
+   "variants": 1,
+   "prompt": "A cheerful town square festival from a short distance: lively friendly chatter, children playing, cloth bunting flapping in the breeze, cups clinking, warm and happy. Continuous, steady, natural field recording, stereo, no music, no voices up close, nothing sudden.",
+   "prompt_influence": 0.45,
+   "master": {
+    "lufs": -24.0,
+    "format": "ogg",
+    "channels": 2,
+    "xfade_s": 2.5
+   },
+   "gain_db": -2.0,
+   "hours": "06:00-20:00",
+   "note": "Finale square after the clock runs."
+  },
+  {
+   "id": "loop_cmn_fountain",
+   "category": "loops",
+   "chapter": "cmn",
+   "kind": "loop",
+   "duration_s": 12,
+   "loop": true,
+   "variants": 1,
+   "prompt": "A small stone public fountain: water splashing gently into a stone basin. Close, isolated, steady and continuous, no music, no voices, clean recording.",
+   "prompt_influence": 0.55,
+   "master": {
+    "lufs": -24.0,
+    "format": "ogg",
+    "channels": 2,
+    "xfade_s": 1.0,
+    "rhythmic": false
+   },
+   "gain_db": -3.0,
+   "spatial": {
+    "radius_m": 14
+   },
+   "note": "Saatli fountain (prologue, finale); reusable for any fountain."
+  },
+  {
+   "id": "loop_cmn_small_fire",
+   "category": "loops",
+   "chapter": "cmn",
+   "kind": "loop",
+   "duration_s": 12,
+   "loop": true,
+   "variants": 1,
+   "prompt": "A small crackling wood fire, soft pops and gentle flames. Close, isolated, steady and continuous, no music, no voices, clean recording.",
+   "prompt_influence": 0.55,
+   "master": {
+    "lufs": -24.0,
+    "format": "ogg",
+    "channels": 2,
+    "xfade_s": 1.0,
+    "rhythmic": false
+   },
+   "gain_db": -3.0,
+   "spatial": {
+    "radius_m": 10
+   },
+   "note": "Pottery kiln, cabin stove, campfire."
+  },
+  {
+   "id": "loop_kap_burner_roar",
+   "category": "loops",
+   "chapter": "kap",
+   "kind": "loop",
+   "duration_s": 12,
+   "loop": true,
+   "variants": 1,
+   "prompt": "A hot-air balloon propane burner roaring steadily, a powerful but smooth whooshing flame. Close, isolated, steady and continuous, no music, no voices, clean recording.",
+   "prompt_influence": 0.55,
+   "master": {
+    "lufs": -24.0,
+    "format": "ogg",
+    "channels": 2,
+    "xfade_s": 1.0,
+    "rhythmic": false
+   },
+   "gain_db": -6.0,
+   "spatial": {
+    "radius_m": 25
+   },
+   "note": "Balloon burner while on (after ignition), inflation and ride."
+  },
+  {
+   "id": "loop_cmn_stream",
+   "category": "loops",
+   "chapter": "cmn",
+   "kind": "loop",
+   "duration_s": 12,
+   "loop": true,
+   "variants": 1,
+   "prompt": "A small brook babbling over stones. Close, isolated, steady and continuous, no music, no voices, clean recording.",
+   "prompt_influence": 0.55,
+   "master": {
+    "lufs": -24.0,
+    "format": "ogg",
+    "channels": 2,
+    "xfade_s": 1.0,
+    "rhythmic": false
+   },
+   "gain_db": -3.0,
+   "spatial": {
+    "radius_m": 14
+   },
+   "note": "Streams, irrigation channels (Nil), Japonya stream."
+  },
+  {
+   "id": "loop_cmn_pouring_water",
+   "category": "loops",
+   "chapter": "cmn",
+   "kind": "loop",
+   "duration_s": 12,
+   "loop": true,
+   "variants": 1,
+   "prompt": "Water pouring steadily from a spout into a channel. Close, isolated, steady and continuous, no music, no voices, clean recording.",
+   "prompt_influence": 0.55,
+   "master": {
+    "lufs": -24.0,
+    "format": "ogg",
+    "channels": 2,
+    "xfade_s": 1.0,
+    "rhythmic": false
+   },
+   "gain_db": -3.0,
+   "spatial": {
+    "radius_m": 10
+   },
+   "note": "Shaduf channel, water clock inflow."
+  },
+  {
+   "id": "loop_cmn_clock_tick",
+   "category": "loops",
+   "chapter": "cmn",
+   "kind": "loop",
+   "duration_s": 14,
+   "loop": true,
+   "variants": 1,
+   "prompt": "A large old mechanical tower clock mechanism ticking slowly and steadily, deep wooden and brass tick-tock about one tick per second. Close, isolated, steady and continuous, no music, no voices, clean recording.",
+   "prompt_influence": 0.55,
+   "master": {
+    "lufs": -24.0,
+    "format": "ogg",
+    "channels": 2,
+    "xfade_s": 1.0,
+    "rhythmic": true
+   },
+   "gain_db": -3.0,
+   "spatial": {
+    "radius_m": 20
+   },
+   "note": "The hometown clock: ABSENT in the prologue, returns in the finale. Also clock rooms."
+  },
+  {
+   "id": "loop_prg_gears_turning",
+   "category": "loops",
+   "chapter": "prg",
+   "kind": "loop",
+   "duration_s": 12,
+   "loop": true,
+   "variants": 1,
+   "prompt": "Large brass clockwork gears turning slowly, soft mechanical whirring with regular gentle clicks. Close, isolated, steady and continuous, no music, no voices, clean recording.",
+   "prompt_influence": 0.55,
+   "master": {
+    "lufs": -24.0,
+    "format": "ogg",
+    "channels": 2,
+    "xfade_s": 1.0,
+    "rhythmic": true
+   },
+   "gain_db": -3.0,
+   "spatial": {
+    "radius_m": 12
+   },
+   "note": "Inside the astronomical clock; gear train once connected."
+  },
+  {
+   "id": "loop_kzy_pier_lapping",
+   "category": "loops",
+   "chapter": "kzy",
+   "kind": "loop",
+   "duration_s": 12,
+   "loop": true,
+   "variants": 1,
+   "prompt": "Small waves lapping against a wooden pier and its posts, gentle hollow slaps. Close, isolated, steady and continuous, no music, no voices, clean recording.",
+   "prompt_influence": 0.55,
+   "master": {
+    "lufs": -24.0,
+    "format": "ogg",
+    "channels": 2,
+    "xfade_s": 1.0,
+    "rhythmic": false
+   },
+   "gain_db": -3.0,
+   "spatial": {
+    "radius_m": 12
+   },
+   "note": "Kuzey pier, Nil ferry landing."
+  },
+  {
+   "id": "loop_jpn_steam_vent",
+   "category": "loops",
+   "chapter": "jpn",
+   "kind": "loop",
+   "duration_s": 12,
+   "loop": true,
+   "variants": 1,
+   "prompt": "A steady gentle steam vent hissing softly from a hot spring. Close, isolated, steady and continuous, no music, no voices, clean recording.",
+   "prompt_influence": 0.55,
+   "master": {
+    "lufs": -24.0,
+    "format": "ogg",
+    "channels": 2,
+    "xfade_s": 1.0,
+    "rhythmic": false
+   },
+   "gain_db": -3.0,
+   "spatial": {
+    "radius_m": 8
+   },
+   "note": "Hot spring vents, sauna hut (Kuzey)."
+  },
+  {
+   "id": "loop_cmn_lantern_flame",
+   "category": "loops",
+   "chapter": "cmn",
+   "kind": "loop",
+   "duration_s": 10,
+   "loop": true,
+   "variants": 1,
+   "prompt": "A small oil lantern flame flickering softly, very quiet gentle fluttering and faint sputter. Close, isolated, steady and continuous, no music, no voices, clean recording.",
+   "prompt_influence": 0.55,
+   "master": {
+    "lufs": -24.0,
+    "format": "ogg",
+    "channels": 2,
+    "xfade_s": 1.0,
+    "rhythmic": false
+   },
+   "gain_db": -8.0,
+   "spatial": {
+    "radius_m": 4
+   },
+   "note": "Lokum's candle lantern up close, gas lamps, stone lanterns. Very quiet."
+  },
+  {
+   "id": "sfx_cmn_step_cobble",
+   "category": "sfx",
+   "chapter": "cmn",
+   "kind": "footsteps",
+   "duration_s": 6,
+   "loop": false,
+   "variants": 4,
+   "prompt": "A child walking slowly in small leather boots on old cobblestones. Slow, evenly spaced single footsteps with clear gaps between them, close, clean dry recording, no music, no voices, no background noise.",
+   "prompt_influence": 0.6,
+   "master": {
+    "peak_db": -3.0,
+    "format": "wav",
+    "channels": 1,
+    "max_s": 0.6,
+    "slice": true
+   },
+   "gain_db": -12.0,
+   "pitch_variance": 0.05,
+   "note": "Lale on cobble: Saatli, Prag."
+  },
+  {
+   "id": "sfx_cmn_step_earth",
+   "category": "sfx",
+   "chapter": "cmn",
+   "kind": "footsteps",
+   "duration_s": 6,
+   "loop": false,
+   "variants": 4,
+   "prompt": "A child walking slowly in small leather boots on dry packed earth path. Slow, evenly spaced single footsteps with clear gaps between them, close, clean dry recording, no music, no voices, no background noise.",
+   "prompt_influence": 0.6,
+   "master": {
+    "peak_db": -3.0,
+    "format": "wav",
+    "channels": 1,
+    "max_s": 0.6,
+    "slice": true
+   },
+   "gain_db": -12.0,
+   "pitch_variance": 0.05,
+   "note": "Lale on dirt paths: Kapadokya, Nil village."
+  },
+  {
+   "id": "sfx_cmn_step_grass",
+   "category": "sfx",
+   "chapter": "cmn",
+   "kind": "footsteps",
+   "duration_s": 6,
+   "loop": false,
+   "variants": 4,
+   "prompt": "A child walking slowly in small leather boots on soft short grass. Slow, evenly spaced single footsteps with clear gaps between them, close, clean dry recording, no music, no voices, no background noise.",
+   "prompt_influence": 0.6,
+   "master": {
+    "peak_db": -3.0,
+    "format": "wav",
+    "channels": 1,
+    "max_s": 0.6,
+    "slice": true
+   },
+   "gain_db": -12.0,
+   "pitch_variance": 0.05,
+   "note": "Lale on grass: Kapadokya fields, finale."
+  },
+  {
+   "id": "sfx_cmn_step_sand",
+   "category": "sfx",
+   "chapter": "cmn",
+   "kind": "footsteps",
+   "duration_s": 6,
+   "loop": false,
+   "variants": 4,
+   "prompt": "A child walking slowly in small leather boots on dry sand. Slow, evenly spaced single footsteps with clear gaps between them, close, clean dry recording, no music, no voices, no background noise.",
+   "prompt_influence": 0.6,
+   "master": {
+    "peak_db": -3.0,
+    "format": "wav",
+    "channels": 1,
+    "max_s": 0.6,
+    "slice": true
+   },
+   "gain_db": -12.0,
+   "pitch_variance": 0.05,
+   "note": "Lale on sand: Nil."
+  },
+  {
+   "id": "sfx_cmn_step_stone",
+   "category": "sfx",
+   "chapter": "cmn",
+   "kind": "footsteps",
+   "duration_s": 6,
+   "loop": false,
+   "variants": 4,
+   "prompt": "A child walking slowly in small leather boots on smooth stone temple floor slabs. Slow, evenly spaced single footsteps with clear gaps between them, close, clean dry recording, no music, no voices, no background noise.",
+   "prompt_influence": 0.6,
+   "master": {
+    "peak_db": -3.0,
+    "format": "wav",
+    "channels": 1,
+    "max_s": 0.6,
+    "slice": true
+   },
+   "gain_db": -12.0,
+   "pitch_variance": 0.05,
+   "note": "Lale on temple stone and stairs: Nil temple, Japonya steps, tower."
+  },
+  {
+   "id": "sfx_cmn_step_wood",
+   "category": "sfx",
+   "chapter": "cmn",
+   "kind": "footsteps",
+   "duration_s": 6,
+   "loop": false,
+   "variants": 4,
+   "prompt": "A child walking slowly in small leather boots on hollow wooden planks. Slow, evenly spaced single footsteps with clear gaps between them, close, clean dry recording, no music, no voices, no background noise.",
+   "prompt_influence": 0.6,
+   "master": {
+    "peak_db": -3.0,
+    "format": "wav",
+    "channels": 1,
+    "max_s": 0.6,
+    "slice": true
+   },
+   "gain_db": -12.0,
+   "pitch_variance": 0.05,
+   "note": "Lale on wood: piers, bridges, workshop floor, Kuzey."
+  },
+  {
+   "id": "sfx_cmn_step_snow",
+   "category": "sfx",
+   "chapter": "cmn",
+   "kind": "footsteps",
+   "duration_s": 6,
+   "loop": false,
+   "variants": 4,
+   "prompt": "A child walking slowly in small boots on fresh crunchy snow. Slow, evenly spaced single footsteps with clear gaps between them, close, clean dry recording, no music, no voices, no background noise.",
+   "prompt_influence": 0.6,
+   "master": {
+    "peak_db": -3.0,
+    "format": "wav",
+    "channels": 1,
+    "max_s": 0.6,
+    "slice": true
+   },
+   "gain_db": -12.0,
+   "pitch_variance": 0.05,
+   "note": "Lale on snow: Japonya, Kuzey."
+  },
+  {
+   "id": "sfx_cmn_step_tortoise",
+   "category": "sfx",
+   "chapter": "cmn",
+   "kind": "footsteps",
+   "duration_s": 6,
+   "loop": false,
+   "variants": 4,
+   "prompt": "A small tortoise walking slowly on a stone floor: tiny soft scrapes and gentle taps of little claws and shell, slow evenly spaced steps with gaps, close, clean dry recording, no music, no background noise.",
+   "prompt_influence": 0.6,
+   "master": {
+    "peak_db": -3.0,
+    "format": "wav",
+    "channels": 1,
+    "max_s": 0.6,
+    "slice": true
+   },
+   "gain_db": -16.0,
+   "pitch_variance": 0.08,
+   "note": "Lokum's tiny steps (all surfaces; play quietly)."
+  },
+  {
+   "id": "sfx_cmn_hop",
+   "category": "sfx",
+   "chapter": "cmn",
+   "kind": "oneshot",
+   "duration_s": 1.0,
+   "loop": false,
+   "variants": 1,
+   "prompt": "A light quick jump: soft cloth swish and a small push-off of a child's boots. Single isolated sound effect, close and clean, dry studio recording, no music, no background noise.",
+   "prompt_influence": 0.6,
+   "master": {
+    "peak_db": -3.0,
+    "format": "wav",
+    "channels": 1,
+    "max_s": 1.5
+   },
+   "gain_db": -10,
+   "note": "Lale hop take-off."
+  },
+  {
+   "id": "sfx_cmn_land",
+   "category": "sfx",
+   "chapter": "cmn",
+   "kind": "oneshot",
+   "duration_s": 1.0,
+   "loop": false,
+   "variants": 1,
+   "prompt": "A child landing lightly on both feet on the ground after a small hop, soft thud and cloth rustle. Single isolated sound effect, close and clean, dry studio recording, no music, no background noise.",
+   "prompt_influence": 0.6,
+   "master": {
+    "peak_db": -3.0,
+    "format": "wav",
+    "channels": 1,
+    "max_s": 1.5
+   },
+   "gain_db": -9,
+   "note": "Lale hop landing."
+  },
+  {
+   "id": "sfx_cmn_pickup",
+   "category": "sfx",
+   "chapter": "cmn",
+   "kind": "oneshot",
+   "duration_s": 1.0,
+   "loop": false,
+   "variants": 1,
+   "prompt": "Picking up a small object: a quick soft cloth rustle and a light grab. Single isolated sound effect, close and clean, dry studio recording, no music, no background noise.",
+   "prompt_influence": 0.6,
+   "master": {
+    "peak_db": -3.0,
+    "format": "wav",
+    "channels": 1,
+    "max_s": 1.5
+   },
+   "gain_db": -8,
+   "note": "Pick up any item."
+  },
+  {
+   "id": "sfx_cmn_putdown",
+   "category": "sfx",
+   "chapter": "cmn",
+   "kind": "oneshot",
+   "duration_s": 1.0,
+   "loop": false,
+   "variants": 1,
+   "prompt": "Putting a small object down gently on a wooden table, a soft knock. Single isolated sound effect, close and clean, dry studio recording, no music, no background noise.",
+   "prompt_influence": 0.6,
+   "master": {
+    "peak_db": -3.0,
+    "format": "wav",
+    "channels": 1,
+    "max_s": 1.5
+   },
+   "gain_db": -8,
+   "note": "Put down / place item."
+  },
+  {
+   "id": "sfx_cmn_door_wood",
+   "category": "sfx",
+   "chapter": "cmn",
+   "kind": "oneshot",
+   "duration_s": 2.5,
+   "loop": false,
+   "variants": 1,
+   "prompt": "An old wooden door opening slowly with a gentle creak of iron hinges. Single isolated sound effect, close and clean, dry studio recording, no music, no background noise.",
+   "prompt_influence": 0.6,
+   "master": {
+    "peak_db": -3.0,
+    "format": "wav",
+    "channels": 1,
+    "max_s": 3.0
+   },
+   "gain_db": -6,
+   "note": "Wooden doors, workshop door, cabins."
+  },
+  {
+   "id": "sfx_cmn_door_stone",
+   "category": "sfx",
+   "chapter": "cmn",
+   "kind": "oneshot",
+   "duration_s": 4.0,
+   "loop": false,
+   "variants": 1,
+   "prompt": "A heavy stone door grinding and sliding open slowly, deep rumble and scrape, ending with a soft settle. Single isolated sound effect, close and clean, dry studio recording, no music, no background noise.",
+   "prompt_influence": 0.6,
+   "master": {
+    "peak_db": -3.0,
+    "format": "wav",
+    "channels": 2,
+    "max_s": 4.0
+   },
+   "gain_db": -4,
+   "note": "Temple door (Nil), clock tower door (Prag)."
+  },
+  {
+   "id": "sfx_cmn_gate_latch",
+   "category": "sfx",
+   "chapter": "cmn",
+   "kind": "oneshot",
+   "duration_s": 1.2,
+   "loop": false,
+   "variants": 1,
+   "prompt": "A small iron gate latch lifting and clicking open. Single isolated sound effect, close and clean, dry studio recording, no music, no background noise.",
+   "prompt_influence": 0.6,
+   "master": {
+    "peak_db": -3.0,
+    "format": "wav",
+    "channels": 1,
+    "max_s": 1.7
+   },
+   "gain_db": -7,
+   "note": "Gates and latches (prologue stair gate, launch gate)."
+  },
+  {
+   "id": "sfx_cmn_key_turn",
+   "category": "sfx",
+   "chapter": "cmn",
+   "kind": "oneshot",
+   "duration_s": 1.2,
+   "loop": false,
+   "variants": 1,
+   "prompt": "An old iron key turning in a lock with a satisfying clunk. Single isolated sound effect, close and clean, dry studio recording, no music, no background noise.",
+   "prompt_influence": 0.6,
+   "master": {
+    "peak_db": -3.0,
+    "format": "wav",
+    "channels": 1,
+    "max_s": 1.7
+   },
+   "gain_db": -7,
+   "note": "Unlocking doors."
+  },
+  {
+   "id": "sfx_cmn_lever",
+   "category": "sfx",
+   "chapter": "cmn",
+   "kind": "oneshot",
+   "duration_s": 1.5,
+   "loop": false,
+   "variants": 1,
+   "prompt": "A wooden lever being pulled with a creak and a solid wooden clunk at the end. Single isolated sound effect, close and clean, dry studio recording, no music, no background noise.",
+   "prompt_influence": 0.6,
+   "master": {
+    "peak_db": -3.0,
+    "format": "wav",
+    "channels": 1,
+    "max_s": 2.0
+   },
+   "gain_db": -6,
+   "note": "Levers."
+  },
+  {
+   "id": "sfx_cmn_crank",
+   "category": "sfx",
+   "chapter": "cmn",
+   "kind": "oneshot",
+   "duration_s": 2.5,
+   "loop": false,
+   "variants": 1,
+   "prompt": "Turning a small iron hand crank a few rotations, ratcheting wooden and metal creaks. Single isolated sound effect, close and clean, dry studio recording, no music, no background noise.",
+   "prompt_influence": 0.6,
+   "master": {
+    "peak_db": -3.0,
+    "format": "wav",
+    "channels": 1,
+    "max_s": 3.0
+   },
+   "gain_db": -6,
+   "note": "Cranks (generic)."
+  },
+  {
+   "id": "sfx_cmn_rope_release",
+   "category": "sfx",
+   "chapter": "cmn",
+   "kind": "oneshot",
+   "duration_s": 1.5,
+   "loop": false,
+   "variants": 1,
+   "prompt": "A thick rope being untied and released, quick rope rub and a soft whip of slack. Single isolated sound effect, close and clean, dry studio recording, no music, no background noise.",
+   "prompt_influence": 0.6,
+   "master": {
+    "peak_db": -3.0,
+    "format": "wav",
+    "channels": 1,
+    "max_s": 2.0
+   },
+   "gain_db": -6,
+   "note": "Anchor ropes (Kapadokya), mooring lines."
+  },
+  {
+   "id": "sfx_cmn_cart_roll",
+   "category": "sfx",
+   "chapter": "cmn",
+   "kind": "oneshot",
+   "duration_s": 3.0,
+   "loop": false,
+   "variants": 1,
+   "prompt": "A small wooden handcart pushed and rolling a short way over a rough path, then stopping. Single isolated sound effect, close and clean, dry studio recording, no music, no background noise.",
+   "prompt_influence": 0.6,
+   "master": {
+    "peak_db": -3.0,
+    "format": "wav",
+    "channels": 2,
+    "max_s": 3.5
+   },
+   "gain_db": -6,
+   "note": "Pottery cart push (Kapadokya), simit cart."
+  },
+  {
+   "id": "sfx_cmn_pottery_clink",
+   "category": "sfx",
+   "chapter": "cmn",
+   "kind": "oneshot",
+   "duration_s": 1.0,
+   "loop": false,
+   "variants": 1,
+   "prompt": "Two clay pots gently clinking together. Single isolated sound effect, close and clean, dry studio recording, no music, no background noise.",
+   "prompt_influence": 0.6,
+   "master": {
+    "peak_db": -3.0,
+    "format": "wav",
+    "channels": 1,
+    "max_s": 1.5
+   },
+   "gain_db": -8,
+   "note": "Pots, jars, stacked pottery."
+  },
+  {
+   "id": "sfx_cmn_match_strike",
+   "category": "sfx",
+   "chapter": "cmn",
+   "kind": "oneshot",
+   "duration_s": 1.5,
+   "loop": false,
+   "variants": 1,
+   "prompt": "A wooden match being struck and flaring into a small flame. Single isolated sound effect, close and clean, dry studio recording, no music, no background noise.",
+   "prompt_influence": 0.6,
+   "master": {
+    "peak_db": -3.0,
+    "format": "wav",
+    "channels": 1,
+    "max_s": 2.0
+   },
+   "gain_db": -7,
+   "note": "Prologue: lighting Lokum's candle."
+  },
+  {
+   "id": "sfx_cmn_candle_catch",
+   "category": "sfx",
+   "chapter": "cmn",
+   "kind": "oneshot",
+   "duration_s": 1.5,
+   "loop": false,
+   "variants": 1,
+   "prompt": "A candle wick catching fire with a soft gentle whoosh and a tiny crackle. Single isolated sound effect, close and clean, dry studio recording, no music, no background noise.",
+   "prompt_influence": 0.6,
+   "master": {
+    "peak_db": -3.0,
+    "format": "wav",
+    "channels": 1,
+    "max_s": 2.0
+   },
+   "gain_db": -8,
+   "note": "Lighting tapers, candles, lanterns."
+  },
+  {
+   "id": "sfx_kap_burner_ignite",
+   "category": "sfx",
+   "chapter": "kap",
+   "kind": "oneshot",
+   "duration_s": 2.5,
+   "loop": false,
+   "variants": 1,
+   "prompt": "A hot-air balloon propane burner igniting with a click then a big roaring burst of flame. Single isolated sound effect, close and clean, dry studio recording, no music, no background noise.",
+   "prompt_influence": 0.6,
+   "master": {
+    "peak_db": -3.0,
+    "format": "wav",
+    "channels": 2,
+    "max_s": 3.0
+   },
+   "gain_db": -5,
+   "note": "Balloon burner lit (then start loop_kap_burner_roar)."
+  },
+  {
+   "id": "sfx_kap_balloon_inflate",
+   "category": "sfx",
+   "chapter": "kap",
+   "kind": "oneshot",
+   "duration_s": 4.0,
+   "loop": false,
+   "variants": 1,
+   "prompt": "A huge fabric balloon envelope filling with air, billowing and rustling cloth. Single isolated sound effect, close and clean, dry studio recording, no music, no background noise.",
+   "prompt_influence": 0.6,
+   "master": {
+    "peak_db": -3.0,
+    "format": "wav",
+    "channels": 2,
+    "max_s": 4.0
+   },
+   "gain_db": -6,
+   "note": "Envelope inflation stages."
+  },
+  {
+   "id": "sfx_kap_rooster_crow",
+   "category": "sfx",
+   "chapter": "kap",
+   "kind": "oneshot",
+   "duration_s": 3.0,
+   "loop": false,
+   "variants": 1,
+   "prompt": "A rooster crowing once at dawn, clear and proud. Single isolated sound effect, close and clean, dry studio recording, no music, no background noise.",
+   "prompt_influence": 0.5,
+   "master": {
+    "peak_db": -3.0,
+    "format": "wav",
+    "channels": 1,
+    "max_s": 3.5
+   },
+   "gain_db": -4,
+   "note": "Rooster crows at first light."
+  },
+  {
+   "id": "sfx_cmn_cat_meow",
+   "category": "sfx",
+   "chapter": "cmn",
+   "kind": "oneshot",
+   "duration_s": 1.2,
+   "loop": false,
+   "variants": 1,
+   "prompt": "A friendly small cat meowing once, sweet and curious. Single isolated sound effect, close and clean, dry studio recording, no music, no background noise.",
+   "prompt_influence": 0.5,
+   "master": {
+    "peak_db": -3.0,
+    "format": "wav",
+    "channels": 1,
+    "max_s": 1.7
+   },
+   "gain_db": -8,
+   "note": "Cats everywhere."
+  },
+  {
+   "id": "sfx_cmn_cat_purr",
+   "category": "sfx",
+   "chapter": "cmn",
+   "kind": "oneshot",
+   "duration_s": 3.0,
+   "loop": false,
+   "variants": 1,
+   "prompt": "A cat purring contentedly, soft and close. Single isolated sound effect, close and clean, dry studio recording, no music, no background noise.",
+   "prompt_influence": 0.5,
+   "master": {
+    "peak_db": -3.0,
+    "format": "wav",
+    "channels": 1,
+    "max_s": 3.5
+   },
+   "gain_db": -10,
+   "note": "Petting/near cats."
+  },
+  {
+   "id": "sfx_cmn_pigeon_flurry",
+   "category": "sfx",
+   "chapter": "cmn",
+   "kind": "oneshot",
+   "duration_s": 2.0,
+   "loop": false,
+   "variants": 1,
+   "prompt": "A small flock of pigeons taking off with a flurry of flapping wings. Single isolated sound effect, close and clean, dry studio recording, no music, no background noise.",
+   "prompt_influence": 0.6,
+   "master": {
+    "peak_db": -3.0,
+    "format": "wav",
+    "channels": 2,
+    "max_s": 2.5
+   },
+   "gain_db": -6,
+   "note": "Pigeons scatter (Kapadokya lofts, Prag)."
+  },
+  {
+   "id": "sfx_nil_donkey",
+   "category": "sfx",
+   "chapter": "nil",
+   "kind": "oneshot",
+   "duration_s": 3.0,
+   "loop": false,
+   "variants": 1,
+   "prompt": "A donkey braying once in a friendly way. Single isolated sound effect, close and clean, dry studio recording, no music, no background noise.",
+   "prompt_influence": 0.5,
+   "master": {
+    "peak_db": -3.0,
+    "format": "wav",
+    "channels": 1,
+    "max_s": 3.5
+   },
+   "gain_db": -6,
+   "note": "Nil donkey."
+  },
+  {
+   "id": "sfx_nil_ibis",
+   "category": "sfx",
+   "chapter": "nil",
+   "kind": "oneshot",
+   "duration_s": 1.5,
+   "loop": false,
+   "variants": 1,
+   "prompt": "A wading bird giving a short soft croaking call, an ibis. Single isolated sound effect, close and clean, dry studio recording, no music, no background noise.",
+   "prompt_influence": 0.5,
+   "master": {
+    "peak_db": -3.0,
+    "format": "wav",
+    "channels": 1,
+    "max_s": 2.0
+   },
+   "gain_db": -9,
+   "note": "Ibises by the river."
+  },
+  {
+   "id": "sfx_prg_swans",
+   "category": "sfx",
+   "chapter": "prg",
+   "kind": "oneshot",
+   "duration_s": 2.0,
+   "loop": false,
+   "variants": 1,
+   "prompt": "A swan calling softly with gentle wing flaps on water. Single isolated sound effect, close and clean, dry studio recording, no music, no background noise.",
+   "prompt_influence": 0.5,
+   "master": {
+    "peak_db": -3.0,
+    "format": "wav",
+    "channels": 1,
+    "max_s": 2.5
+   },
+   "gain_db": -8,
+   "note": "Swans under the bridge."
+  },
+  {
+   "id": "sfx_jpn_monkey_chatter",
+   "category": "sfx",
+   "chapter": "jpn",
+   "kind": "oneshot",
+   "duration_s": 2.5,
+   "loop": false,
+   "variants": 1,
+   "prompt": "Small monkeys chattering playfully, short cheerful squeaks and coos. Single isolated sound effect, close and clean, dry studio recording, no music, no background noise.",
+   "prompt_influence": 0.5,
+   "master": {
+    "peak_db": -3.0,
+    "format": "wav",
+    "channels": 1,
+    "max_s": 3.0
+   },
+   "gain_db": -7,
+   "note": "Snow monkeys in the hot spring."
+  },
+  {
+   "id": "sfx_kzy_reindeer_snort",
+   "category": "sfx",
+   "chapter": "kzy",
+   "kind": "oneshot",
+   "duration_s": 1.2,
+   "loop": false,
+   "variants": 1,
+   "prompt": "A reindeer snorting softly through its nose. Single isolated sound effect, close and clean, dry studio recording, no music, no background noise.",
+   "prompt_influence": 0.5,
+   "master": {
+    "peak_db": -3.0,
+    "format": "wav",
+    "channels": 1,
+    "max_s": 1.7
+   },
+   "gain_db": -8,
+   "note": "Reindeer."
+  },
+  {
+   "id": "sfx_kzy_puffin",
+   "category": "sfx",
+   "chapter": "kzy",
+   "kind": "oneshot",
+   "duration_s": 1.5,
+   "loop": false,
+   "variants": 1,
+   "prompt": "A puffin's low soft purring growl call. Single isolated sound effect, close and clean, dry studio recording, no music, no background noise.",
+   "prompt_influence": 0.5,
+   "master": {
+    "peak_db": -3.0,
+    "format": "wav",
+    "channels": 1,
+    "max_s": 2.0
+   },
+   "gain_db": -10,
+   "note": "Sleeping puffins."
+  },
+  {
+   "id": "sfx_kzy_whale_blow",
+   "category": "sfx",
+   "chapter": "kzy",
+   "kind": "oneshot",
+   "duration_s": 3.0,
+   "loop": false,
+   "variants": 1,
+   "prompt": "A whale surfacing and blowing a big soft spout of air and spray in the distance. Single isolated sound effect, close and clean, dry studio recording, no music, no background noise.",
+   "prompt_influence": 0.6,
+   "master": {
+    "peak_db": -3.0,
+    "format": "wav",
+    "channels": 2,
+    "max_s": 3.5
+   },
+   "gain_db": -6,
+   "note": "Whale in the fjord."
+  },
+  {
+   "id": "sfx_nil_mirror_pivot",
+   "category": "sfx",
+   "chapter": "nil",
+   "kind": "oneshot",
+   "duration_s": 1.5,
+   "loop": false,
+   "variants": 1,
+   "prompt": "A heavy bronze mirror on a stone pivot turning one step, a short grinding creak and a click. Single isolated sound effect, close and clean, dry studio recording, no music, no background noise.",
+   "prompt_influence": 0.6,
+   "master": {
+    "peak_db": -3.0,
+    "format": "wav",
+    "channels": 1,
+    "max_s": 2.0
+   },
+   "gain_db": -6,
+   "note": "Light relay mirror step."
+  },
+  {
+   "id": "sfx_nil_water_pour",
+   "category": "sfx",
+   "chapter": "nil",
+   "kind": "oneshot",
+   "duration_s": 2.5,
+   "loop": false,
+   "variants": 1,
+   "prompt": "Water poured from a clay jar into a stone vessel, short. Single isolated sound effect, close and clean, dry studio recording, no music, no background noise.",
+   "prompt_influence": 0.6,
+   "master": {
+    "peak_db": -3.0,
+    "format": "wav",
+    "channels": 1,
+    "max_s": 3.0
+   },
+   "gain_db": -6,
+   "note": "Filling vessels, water clock."
+  },
+  {
+   "id": "sfx_nil_shaduf",
+   "category": "sfx",
+   "chapter": "nil",
+   "kind": "oneshot",
+   "duration_s": 3.0,
+   "loop": false,
+   "variants": 1,
+   "prompt": "A wooden counterweighted well pole creaking down, a bucket dipping into water and splashing as it lifts. Single isolated sound effect, close and clean, dry studio recording, no music, no background noise.",
+   "prompt_influence": 0.6,
+   "master": {
+    "peak_db": -3.0,
+    "format": "wav",
+    "channels": 1,
+    "max_s": 3.5
+   },
+   "gain_db": -5,
+   "note": "Shaduf operation."
+  },
+  {
+   "id": "sfx_nil_sail_flap",
+   "category": "sfx",
+   "chapter": "nil",
+   "kind": "oneshot",
+   "duration_s": 2.0,
+   "loop": false,
+   "variants": 1,
+   "prompt": "A cotton boat sail flapping and filling with a gust of wind. Single isolated sound effect, close and clean, dry studio recording, no music, no background noise.",
+   "prompt_influence": 0.6,
+   "master": {
+    "peak_db": -3.0,
+    "format": "wav",
+    "channels": 2,
+    "max_s": 2.5
+   },
+   "gain_db": -6,
+   "note": "Felucca sail fills."
+  },
+  {
+   "id": "sfx_nil_boat_creak",
+   "category": "sfx",
+   "chapter": "nil",
+   "kind": "oneshot",
+   "duration_s": 2.5,
+   "loop": false,
+   "variants": 1,
+   "prompt": "A wooden boat creaking as someone steps aboard and it rocks gently. Single isolated sound effect, close and clean, dry studio recording, no music, no background noise.",
+   "prompt_influence": 0.6,
+   "master": {
+    "peak_db": -3.0,
+    "format": "wav",
+    "channels": 1,
+    "max_s": 3.0
+   },
+   "gain_db": -6,
+   "note": "Boarding ferries and rowing boats."
+  },
+  {
+   "id": "sfx_prg_gas_lamp_ignite",
+   "category": "sfx",
+   "chapter": "prg",
+   "kind": "oneshot",
+   "duration_s": 1.5,
+   "loop": false,
+   "variants": 1,
+   "prompt": "A gas street lamp lighting with a soft pop and a gentle steady hiss. Single isolated sound effect, close and clean, dry studio recording, no music, no background noise.",
+   "prompt_influence": 0.6,
+   "master": {
+    "peak_db": -3.0,
+    "format": "wav",
+    "channels": 1,
+    "max_s": 2.0
+   },
+   "gain_db": -7,
+   "note": "Lamplighter puzzle."
+  },
+  {
+   "id": "sfx_prg_tram_pass",
+   "category": "sfx",
+   "chapter": "prg",
+   "kind": "oneshot",
+   "duration_s": 4.0,
+   "loop": false,
+   "variants": 1,
+   "prompt": "A small old tram passing by on rails with a friendly ding of its bell, rolling past and away. Single isolated sound effect, close and clean, dry studio recording, no music, no background noise.",
+   "prompt_influence": 0.6,
+   "master": {
+    "peak_db": -3.0,
+    "format": "wav",
+    "channels": 2,
+    "max_s": 4.0
+   },
+   "gain_db": -6,
+   "note": "Little tram passing (Prag)."
+  },
+  {
+   "id": "sfx_prg_gear_click",
+   "category": "sfx",
+   "chapter": "prg",
+   "kind": "oneshot",
+   "duration_s": 0.6,
+   "loop": false,
+   "variants": 1,
+   "prompt": "A brass gear clicking firmly into place on a peg. Single isolated sound effect, close and clean, dry studio recording, no music, no background noise.",
+   "prompt_influence": 0.6,
+   "master": {
+    "peak_db": -3.0,
+    "format": "wav",
+    "channels": 1,
+    "max_s": 1.1
+   },
+   "gain_db": -6,
+   "note": "Gear placed correctly."
+  },
+  {
+   "id": "sfx_prg_clockwork_ratchet",
+   "category": "sfx",
+   "chapter": "prg",
+   "kind": "oneshot",
+   "duration_s": 1.5,
+   "loop": false,
+   "variants": 1,
+   "prompt": "A clockwork ratchet being wound a few clicks. Single isolated sound effect, close and clean, dry studio recording, no music, no background noise.",
+   "prompt_influence": 0.6,
+   "master": {
+    "peak_db": -3.0,
+    "format": "wav",
+    "channels": 1,
+    "max_s": 2.0
+   },
+   "gain_db": -7,
+   "note": "Treadwheel winding, weights."
+  },
+  {
+   "id": "sfx_prg_automaton_whirr",
+   "category": "sfx",
+   "chapter": "prg",
+   "kind": "oneshot",
+   "duration_s": 2.5,
+   "loop": false,
+   "variants": 1,
+   "prompt": "A small wooden clockwork figure whirring and moving with soft mechanical clicks. Single isolated sound effect, close and clean, dry studio recording, no music, no background noise.",
+   "prompt_influence": 0.6,
+   "master": {
+    "peak_db": -3.0,
+    "format": "wav",
+    "channels": 1,
+    "max_s": 3.0
+   },
+   "gain_db": -6,
+   "note": "Clock figures parade, marionettes."
+  },
+  {
+   "id": "sfx_jpn_snow_slide",
+   "category": "sfx",
+   "chapter": "jpn",
+   "kind": "oneshot",
+   "duration_s": 3.0,
+   "loop": false,
+   "variants": 1,
+   "prompt": "A large slab of snow sliding off a roof and landing softly in deep snow with a muffled whump. Single isolated sound effect, close and clean, dry studio recording, no music, no background noise.",
+   "prompt_influence": 0.6,
+   "master": {
+    "peak_db": -3.0,
+    "format": "wav",
+    "channels": 2,
+    "max_s": 3.5
+   },
+   "gain_db": -5,
+   "note": "Snow slides from roofs (set piece)."
+  },
+  {
+   "id": "sfx_jpn_bamboo_shake",
+   "category": "sfx",
+   "chapter": "jpn",
+   "kind": "oneshot",
+   "duration_s": 2.0,
+   "loop": false,
+   "variants": 1,
+   "prompt": "Bamboo stalks shaking and springing back up as snow falls off them, soft whoosh and patter. Single isolated sound effect, close and clean, dry studio recording, no music, no background noise.",
+   "prompt_influence": 0.6,
+   "master": {
+    "peak_db": -3.0,
+    "format": "wav",
+    "channels": 2,
+    "max_s": 2.5
+   },
+   "gain_db": -6,
+   "note": "Bamboo shaking off snow."
+  },
+  {
+   "id": "sfx_jpn_fruit_splash",
+   "category": "sfx",
+   "chapter": "jpn",
+   "kind": "oneshot",
+   "duration_s": 1.2,
+   "loop": false,
+   "variants": 1,
+   "prompt": "A small round fruit dropping into a warm pool with a soft plop and splash. Single isolated sound effect, close and clean, dry studio recording, no music, no background noise.",
+   "prompt_influence": 0.6,
+   "master": {
+    "peak_db": -3.0,
+    "format": "wav",
+    "channels": 1,
+    "max_s": 1.7
+   },
+   "gain_db": -7,
+   "note": "Yuzu falls into the hot spring."
+  },
+  {
+   "id": "sfx_jpn_incense_catch",
+   "category": "sfx",
+   "chapter": "jpn",
+   "kind": "oneshot",
+   "duration_s": 1.5,
+   "loop": false,
+   "variants": 1,
+   "prompt": "An incense stick catching fire with a tiny crackle and soft hiss. Single isolated sound effect, close and clean, dry studio recording, no music, no background noise.",
+   "prompt_influence": 0.6,
+   "master": {
+    "peak_db": -3.0,
+    "format": "wav",
+    "channels": 1,
+    "max_s": 2.0
+   },
+   "gain_db": -10,
+   "note": "Lighting the incense clock."
+  },
+  {
+   "id": "sfx_jpn_log_swing",
+   "category": "sfx",
+   "chapter": "jpn",
+   "kind": "oneshot",
+   "duration_s": 2.5,
+   "loop": false,
+   "variants": 1,
+   "prompt": "A heavy wooden log on ropes being pulled back and swung, rope creak and a deep wooden swoosh. Single isolated sound effect, close and clean, dry studio recording, no music, no background noise.",
+   "prompt_influence": 0.6,
+   "master": {
+    "peak_db": -3.0,
+    "format": "wav",
+    "channels": 1,
+    "max_s": 3.0
+   },
+   "gain_db": -5,
+   "note": "Pulling back the bell log (the bell strike itself is synthesised)."
+  },
+  {
+   "id": "sfx_kzy_lighthouse_rumble",
+   "category": "sfx",
+   "chapter": "kzy",
+   "kind": "oneshot",
+   "duration_s": 4.0,
+   "loop": false,
+   "variants": 1,
+   "prompt": "A heavy lighthouse lens mechanism starting to turn, deep low mechanical rumble and grinding. Single isolated sound effect, close and clean, dry studio recording, no music, no background noise.",
+   "prompt_influence": 0.6,
+   "master": {
+    "peak_db": -3.0,
+    "format": "wav",
+    "channels": 2,
+    "max_s": 4.0
+   },
+   "gain_db": -5,
+   "note": "Lens rotates / shutter mechanism."
+  },
+  {
+   "id": "sfx_kzy_lens_squeak",
+   "category": "sfx",
+   "chapter": "kzy",
+   "kind": "oneshot",
+   "duration_s": 1.2,
+   "loop": false,
+   "variants": 1,
+   "prompt": "A cloth wiping a large glass lens with a few short squeaks. Single isolated sound effect, close and clean, dry studio recording, no music, no background noise.",
+   "prompt_influence": 0.6,
+   "master": {
+    "peak_db": -3.0,
+    "format": "wav",
+    "channels": 1,
+    "max_s": 1.7
+   },
+   "gain_db": -8,
+   "note": "Wiping the lighthouse lens."
+  },
+  {
+   "id": "sfx_kzy_bucket_crank",
+   "category": "sfx",
+   "chapter": "kzy",
+   "kind": "oneshot",
+   "duration_s": 3.0,
+   "loop": false,
+   "variants": 1,
+   "prompt": "Winding an old iron crank that hoists a rope and wooden bucket, rhythmic creaking and clicking. Single isolated sound effect, close and clean, dry studio recording, no music, no background noise.",
+   "prompt_influence": 0.6,
+   "master": {
+    "peak_db": -3.0,
+    "format": "wav",
+    "channels": 1,
+    "max_s": 3.5
+   },
+   "gain_db": -6,
+   "note": "Bucket lift for Lokum."
+  },
+  {
+   "id": "sfx_kzy_boat_horn_far",
+   "category": "sfx",
+   "chapter": "kzy",
+   "kind": "oneshot",
+   "duration_s": 4.0,
+   "loop": false,
+   "variants": 1,
+   "prompt": "A small fishing boat horn sounding once far away across a foggy fjord. Single isolated sound effect, close and clean, dry studio recording, no music, no background noise.",
+   "prompt_influence": 0.6,
+   "master": {
+    "peak_db": -3.0,
+    "format": "wav",
+    "channels": 2,
+    "max_s": 4.0
+   },
+   "gain_db": -6,
+   "note": "Lost boat answers the beam."
+  },
+  {
+   "id": "sfx_cmn_page_turn",
+   "category": "sfx",
+   "chapter": "cmn",
+   "kind": "oneshot",
+   "duration_s": 1.0,
+   "loop": false,
+   "variants": 1,
+   "prompt": "Turning a single paper page of an old notebook. Single isolated sound effect, close and clean, dry studio recording, no music, no background noise.",
+   "prompt_influence": 0.6,
+   "master": {
+    "peak_db": -3.0,
+    "format": "wav",
+    "channels": 1,
+    "max_s": 1.5
+   },
+   "gain_db": -8,
+   "note": "Journal page turn."
+  },
+  {
+   "id": "sfx_cmn_pencil_scribble",
+   "category": "sfx",
+   "chapter": "cmn",
+   "kind": "oneshot",
+   "duration_s": 2.0,
+   "loop": false,
+   "variants": 1,
+   "prompt": "A pencil scribbling quickly on paper. Single isolated sound effect, close and clean, dry studio recording, no music, no background noise.",
+   "prompt_influence": 0.6,
+   "master": {
+    "peak_db": -3.0,
+    "format": "wav",
+    "channels": 1,
+    "max_s": 2.5
+   },
+   "gain_db": -9,
+   "note": "Journal notes, map dotted line drawing."
+  },
+  {
+   "id": "sfx_cmn_brush_paper",
+   "category": "sfx",
+   "chapter": "cmn",
+   "kind": "oneshot",
+   "duration_s": 2.0,
+   "loop": false,
+   "variants": 1,
+   "prompt": "A soft watercolor paint brush stroking on textured paper. Single isolated sound effect, close and clean, dry studio recording, no music, no background noise.",
+   "prompt_influence": 0.6,
+   "master": {
+    "peak_db": -3.0,
+    "format": "wav",
+    "channels": 1,
+    "max_s": 2.5
+   },
+   "gain_db": -9,
+   "note": "Painting the postcard."
+  }
+ ]
+}

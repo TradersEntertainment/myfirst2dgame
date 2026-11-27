@@ -1,0 +1,49 @@
+{
+  "assetId": "cal_cube",
+  "set": "cal",
+  "category": "calibration",
+  "file": "cal_cube.glb",
+  "bounds": {
+    "min": [
+      -0.25,
+      0,
+      -0.25
+    ],
+    "max": [
+      0.25,
+      0.5,
+      0.25
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    0.5,
+    0.5,
+    0.5
+  ],
+  "triangles": 12,
+  "materials": [
+    "opaque"
+  ],
+  "textures": [
+    {
+      "name": "cal_cube_basecolor",
+      "mime": "image/jpeg",
+      "size": [
+        512,
+        512
+      ]
+    }
+  ],
+  "sway": "none",
+  "preview": "previews/assets/cal/cal_cube.jpg",
+  "generator": "pipeline/assets/cal/build_cal.py",
+  "fileBytes": 48640,
+  "tags": [
+    "calibration",
+    "depth"
+  ],
+  "default_layer": "play",
+  "notes": "0.5 m cube, checker of 10 cm cells, 50 cm scale bar; same texture on every face, upright and un-mirrored from outside. Scene instances it at depths z = -3, 0, 4, 12, 40."
+}

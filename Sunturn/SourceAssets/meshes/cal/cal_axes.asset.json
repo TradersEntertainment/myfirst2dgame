@@ -1,0 +1,49 @@
+{
+  "assetId": "cal_axes",
+  "set": "cal",
+  "category": "calibration",
+  "file": "cal_axes.glb",
+  "bounds": {
+    "min": [
+      -0.05,
+      0,
+      -0.05
+    ],
+    "max": [
+      1,
+      1.05,
+      1
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    1.05,
+    1.05,
+    1.05
+  ],
+  "triangles": 282,
+  "materials": [
+    "opaque"
+  ],
+  "textures": [
+    {
+      "name": "cal_axes_basecolor",
+      "mime": "image/jpeg",
+      "size": [
+        64,
+        64
+      ]
+    }
+  ],
+  "sway": "none",
+  "preview": "previews/assets/cal/cal_axes.jpg",
+  "generator": "pipeline/assets/cal/build_cal.py",
+  "fileBytes": 19988,
+  "tags": [
+    "calibration",
+    "gizmo"
+  ],
+  "default_layer": "play",
+  "notes": "Grey 10 cm cube at origin (sits on the ground). Arrows 1 m from the cube centre (S y=0.05): red +X(S), green +Y(S, up), blue +Z(S, depth, away from camera) = +Y(B)."
+}

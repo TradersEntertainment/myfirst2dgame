@@ -1,0 +1,81 @@
+{
+  "assetId": "cal_board",
+  "set": "cal",
+  "category": "calibration",
+  "file": "cal_board.glb",
+  "bounds": {
+    "min": [
+      -1,
+      0,
+      -0.2
+    ],
+    "max": [
+      1,
+      2.09,
+      0.2
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    2,
+    2.09,
+    0.4
+  ],
+  "triangles": 40,
+  "materials": [
+    "opaque",
+    "emit_test",
+    "foliage"
+  ],
+  "textures": [
+    {
+      "name": "cal_board_basecolor",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "name": "cal_board_mr",
+      "mime": "image/png",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "name": "cal_board_leaf",
+      "mime": "image/png",
+      "size": [
+        256,
+        256
+      ]
+    }
+  ],
+  "sway": "none",
+  "preview": "previews/assets/cal/cal_board.jpg",
+  "generator": "pipeline/assets/cal/build_cal.py",
+  "fileBytes": 223256,
+  "tags": [
+    "calibration",
+    "sign",
+    "text",
+    "colour_chart",
+    "emissive",
+    "alpha_mask"
+  ],
+  "default_layer": "play",
+  "notes": "Front faces -Y(B) / -Z(S). Front texture: ÖN·FRONT, Turkish glyphs, +X/+Y arrows, ruler (0 at board centre, ticks 10 cm), colour chart, grey ramp, roughness 0.1/0.5/0.9 + brass. Back: ARKA·BACK. emit_test square 20 cm, strength 10. foliage leaf 30 cm on top edge at x=+0.70 m.",
+  "sockets": {
+    "emit": {
+      "pos": [
+        0.1938,
+        1.0555,
+        -0.054
+      ],
+      "material": "emit_test"
+    }
+  }
+}
