@@ -140,13 +140,7 @@ struct Fnv {
     void milli_hours(float hours) { put(static_cast<std::int64_t>(std::lround(static_cast<double>(hours) * 1000.0))); }
 };
 
-// ---- parsing ----
-struct Tokens {
-    std::array<std::string_view, 12> t = {};
-    std::size_t n = 0;
-    bool too_many = false;
-};
-
+// ---- parsing (Tokens is declared in st_demo_replay.h: the feel lab's records use it too) ----
 Tokens tokenize(std::string_view line) {
     Tokens out;
     std::size_t i = 0;

@@ -163,4 +163,27 @@ struct ReplayResult {
 };
 ReplayResult run_replay(const Replay& replay, Game& game, float hour_tolerance);
 
+// The number and line helpers of this format, shared with the feel lab's records (st_feel_lab.cpp,
+// "sunturn_feel_replay"), so both formats write and read numbers the same way: a float is a small
+// integer or 'x' + its 8 hex digits, a digest 16 hex digits, a name a-z 0-9 _ (at most 48).
+namespace replay_detail {
+std::uint32_t float_bits(float v);
+float bits_float(std::uint32_t u);
+void put_uint(std::string& s, std::uint64_t v);
+void put_int(std::string& s, std::int64_t v);
+void put_float(std::string& s, float v);
+void put_hex64(std::string& s, std::uint64_t v);
+struct Tokens {
+    std::array<std::string_view, 12> t = {};
+    std::size_t n = 0;
+    bool too_many = false;
+};
+Tokens tokenize(std::string_view line);
+bool read_u32(std::string_view s, std::uint32_t& out);
+bool read_i32(std::string_view s, std::int32_t& out);
+bool read_float(std::string_view s, float& out);
+bool read_hex64(std::string_view s, std::uint64_t& out);
+bool valid_name(std::string_view s);
+}  // namespace replay_detail
+
 }  // namespace stdemo
