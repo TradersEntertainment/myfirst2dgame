@@ -493,11 +493,15 @@ class AssetRegistry(_Object):      # facts: unreal.AssetRegistry VERIFIED
             pkg = obj_path.split(".", 1)[0]
             folder = pkg.rsplit("/", 1)[0]
             if folder == base or (recursive and folder.startswith(base + "/")):
-                out.append(AssetData(package_name=_Name(pkg), package_path=_Name(folder),
-                                     asset_name=_Name(pkg.rsplit("/", 1)[-1]),
-                                     asset_class_path=TopLevelAssetPath(package_name=_Name("/Script/Engine"),
-                                                                        asset_name=_Name(a._CLASS)),
-                                     asset_class=_Name(a._CLASS)))
+                fields = dict(package_name=_Name(pkg), package_path=_Name(folder),
+                              asset_name=_Name(pkg.rsplit("/", 1)[-1]),
+                              asset_class_path=TopLevelAssetPath(package_name=_Name("/Script/Engine"),
+                                                                 asset_name=_Name(a._CLASS)),
+                              asset_class=_Name(a._CLASS))
+                for key in list(fields):          # simulate older/newer engines lacking a field
+                    if ("AssetData", key) in _sim.missing_props:
+                        del fields[key]
+                out.append(AssetData(**fields))
         return out
 
 

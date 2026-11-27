@@ -1,0 +1,20 @@
+Sunturn UI fonts (read at runtime from this folder by Shell/SunturnHUD.cpp)
+
+title.ttf  Cormorant Garamond, weight 600 (SemiBold) - display serif for title cards
+           source: github.com/google/fonts  ofl/cormorantgaramond/CormorantGaramond[wght].ttf
+           licence: OFL_title_CormorantGaramond.txt (SIL Open Font License 1.1)
+ui.ttf     Nunito, weight 600 (SemiBold) - friendly sans for UI text
+           source: github.com/google/fonts  ofl/nunito/Nunito[wght].ttf
+           licence: OFL_ui_Nunito.txt (SIL Open Font License 1.1)
+hand.ttf   Patrick Hand Regular - handwriting for the journal
+           source: github.com/google/fonts  ofl/patrickhand/PatrickHand-Regular.ttf
+           licence: OFL_hand_PatrickHand.txt (SIL Open Font License 1.1)
+
+Modifications (allowed by the OFL; none of these fonts declares a Reserved Font Name):
+the variable fonts were instanced to a static weight with fontTools (varLib.instancer), and all
+three were subset with fontTools to Latin (Basic, Latin-1, Extended-A/B, Extended Additional),
+combining marks, general punctuation, currency, letterlike symbols, arrows, maths operators,
+geometric shapes, misc symbols and dingbats. Layout features (kerning, ligatures) are kept.
+
+Checked with fontTools: every font contains
+  ğ ü ş ı ö ç İ Ğ Ü Ş Ö Ç â î û  and  · — …

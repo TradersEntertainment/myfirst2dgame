@@ -1,0 +1,134 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "sunturn/game.schema.json",
+ "title": "game.json",
+ "type": "object",
+ "properties": {
+  "format": {
+   "const": 1
+  },
+  "first": {
+   "type": "string",
+   "pattern": "^[a-z0-9_]+$"
+  },
+  "finale": {
+   "type": "string",
+   "pattern": "^[a-z0-9_]+$"
+  },
+  "player": {
+   "type": "object",
+   "properties": {
+    "rig": {
+     "type": "string",
+     "pattern": "^[a-z0-9_]+$"
+    },
+    "outfit": {
+     "type": "object"
+    }
+   },
+   "additionalProperties": false,
+   "required": [
+    "rig"
+   ]
+  },
+  "companion": {
+   "type": "object",
+   "properties": {
+    "rig": {
+     "type": "string",
+     "pattern": "^[a-z0-9_]+$"
+    },
+    "outfit": {
+     "type": "object"
+    }
+   },
+   "additionalProperties": false,
+   "required": [
+    "rig"
+   ]
+  },
+  "chapters": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]+$"
+     },
+     "numeral": {
+      "type": "string"
+     },
+     "map": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      },
+      "minItems": 2,
+      "maxItems": 2
+     },
+     "lens": {
+      "type": "string"
+     },
+     "playable": {
+      "type": "boolean"
+     }
+    },
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "numeral"
+    ]
+   }
+  },
+  "lenses": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]+$"
+     },
+     "hour": {
+      "type": "number"
+     },
+     "color": {
+      "oneOf": [
+       {
+        "type": "string",
+        "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+       },
+       {
+        "type": "array",
+        "items": {
+         "type": "number"
+        },
+        "minItems": 3,
+        "maxItems": 4
+       }
+      ]
+     },
+     "name": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]+$"
+     }
+    },
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "hour"
+    ]
+   }
+  }
+ },
+ "additionalProperties": false,
+ "required": [
+  "format",
+  "first",
+  "chapters",
+  "lenses",
+  "player",
+  "companion"
+ ]
+}

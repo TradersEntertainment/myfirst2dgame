@@ -295,6 +295,11 @@ class _Job(object):
         secs, ticks = self._timeouts()
         return self.waited_s >= secs and self.wait_ticks >= ticks
 
+    def _nothing_timed_out(self):
+        """A sync import call returned long ago and created nothing at all."""
+        return (self.sync and self.waited_s >= config.SYNC_NOTHING_TIMEOUT_S
+                and self.wait_ticks >= config.SYNC_NOTHING_TIMEOUT_TICKS)
+
     def _track(self, considered):
         sig = tuple(a["object_path"] for a in considered)
         if sig != self.last_sig:
@@ -406,7 +411,7 @@ class MeshJob(_Job):
             if self.stable >= limit:
                 self._strategy_failed("import finished without a StaticMesh (got %s)" % classes_summary(considered))
                 return
-        if self._timed_out():
+        if self._timed_out() or (not considered and self._nothing_timed_out()):
             what = classes_summary(considered) if considered else "nothing appeared"
             self._strategy_failed("timed out after %.0f s / %d ticks (%s)" % (self.waited_s, self.wait_ticks, what))
 
@@ -447,6 +452,13 @@ class AudioJob(_Job):
         self.before = set()
 
     def prepare(self):
+        if self._ext() == "ogg" and _SOUND_FORMATS.get("ogg_failed"):
+            # An earlier .ogg in this run could not be imported by any strategy:
+            # do not spend the timeouts again on every other .ogg.
+            self.attempts.append(("all", "skipped: an earlier .ogg could not be imported by this engine"
+                                         " - ship a .wav twin in SourceAssets"))
+            self.index = len(self.strategies)
+            return
         # A changed/forced sound: delete our previous asset so the new import is
         # recognisable as "new". (Only ever an asset this script created.)
         prev = self.previous_path
@@ -469,6 +481,12 @@ class AudioJob(_Job):
 
     def _ext(self):
         return os.path.splitext(self.src.abs_path)[1].lower().lstrip(".")
+
+    def _give_up(self):
+        _Job._give_up(self)
+        if self._ext() == "ogg" and all(("skipped" in why or "nothing" in why or "no SoundWave" in why)
+                                        for _n, why in self.attempts):
+            _SOUND_FORMATS["ogg_failed"] = True
 
     def start_soundfactory(self):
         self.sync = True
@@ -493,7 +511,7 @@ class AudioJob(_Job):
         if path and self.stable >= config.STABLE_POLLS:
             self._finish(path, note)
             return
-        if self._timed_out():
+        if self._timed_out() or (not path and self._nothing_timed_out()):
             hint = ""
             if self._ext() == "ogg":
                 hint = " - this engine may not import OGG; ship a .wav twin in SourceAssets"

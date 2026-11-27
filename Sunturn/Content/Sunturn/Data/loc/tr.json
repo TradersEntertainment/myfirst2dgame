@@ -1,0 +1,31 @@
+{
+  "format": 1,
+  "lang": "tr",
+  "strings": {
+    "ch_sandbox_title": "Deneme Bahçesi",
+    "ch_sandbox_place": "Kumhane — her şeyin denendiği yer",
+    "ch_calibration_title": "Ayar Tahtası",
+    "ch_calibration_place": "Kalibrasyon",
+    "cap_sandbox_hello": "Lokum uyuyor. Çanı çal.",
+    "cap_sandbox_light": "Işık yakalandı.",
+    "pc_sandbox": "Deneme bahçesinde şafak.",
+    "lens_dawn": "Şafak",
+    "lens_noon": "Öğle",
+    "lens_blue_hour": "Mavi Saat",
+    "lens_evening": "Akşam",
+    "lens_midnight": "Gece Yarısı",
+    "lens_test": "Deneme",
+    "menu_continue": "Devam et",
+    "menu_language": "Dil",
+    "menu_quality": "Görüntü kalitesi",
+    "menu_sound": "Ses",
+    "menu_quit": "Çıkış",
+    "menu_lang_tr": "Türkçe",
+    "menu_lang_en": "English",
+    "journal_map": "Harita",
+    "journal_sketches": "Dedemin çizimleri",
+    "journal_postcards": "Kartpostallar",
+    "journal_lenses": "Mercekler",
+    "journal_yet_to_come": "Henüz gelmedi"
+  }
+}

@@ -1,0 +1,104 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "sunturn/clips.schema.json",
+ "title": "clips/<id>.json",
+ "type": "object",
+ "properties": {
+  "format": {
+   "const": 1
+  },
+  "id": {
+   "type": "string",
+   "pattern": "^[a-z0-9_]+$"
+  },
+  "rig": {
+   "type": "string",
+   "pattern": "^[a-z0-9_]+$"
+  },
+  "fps": {
+   "type": "number"
+  },
+  "clips": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]+$"
+     },
+     "frames": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "loop": {
+      "type": "boolean"
+     },
+     "root_speed": {
+      "type": "number"
+     },
+     "tracks": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "joint": {
+         "type": "string",
+         "pattern": "^[a-z0-9_]+$"
+        },
+        "rot": {
+         "type": "array",
+         "items": {
+          "type": "number"
+         }
+        },
+        "pos": {
+         "type": "array",
+         "items": {
+          "type": "number"
+         }
+        }
+       },
+       "additionalProperties": false,
+       "required": [
+        "joint"
+       ]
+      }
+     },
+     "events": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "frame": {
+         "type": "integer"
+        },
+        "name": {
+         "type": "string",
+         "pattern": "^[a-z0-9_]+$"
+        }
+       },
+       "additionalProperties": false,
+       "required": [
+        "frame",
+        "name"
+       ]
+      }
+     }
+    },
+    "additionalProperties": false,
+    "required": [
+     "name",
+     "frames",
+     "tracks"
+    ]
+   }
+  }
+ },
+ "additionalProperties": false,
+ "required": [
+  "format",
+  "rig",
+  "clips"
+ ]
+}

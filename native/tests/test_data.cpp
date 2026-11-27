@@ -104,7 +104,7 @@ ST_TEST(data_sandbox_covers_every_feature) {
                              "lokum_come", "lokum_stay", "lokum_go", "lokum_sleep", "lokum_wake", "lokum_play",
                              "lale_play", "lale_face", "lale_go", "sound", "music", "shot", "shot_end",
                              "lock_input", "unlock_input", "fade", "teleport", "ride", "title", "caption", "burst",
-                             "checkpoint", "hint", "hint_clear", "lens", "journal", "hour_to", "complete"};
+                             "checkpoint", "hint", "hint_clear", "lens", "journal", "hour_to", "complete", "credits"};
     for (const char* a : actions) {
         const std::string needle = std::string("\"do\": \"") + a + "\"";
         if (text.find(needle) == std::string::npos) ::st_test::fail(__FILE__, __LINE__, std::string("sandbox never uses action ") + a);

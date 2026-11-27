@@ -1,0 +1,659 @@
+# -*- coding: utf-8 -*-
+"""End-to-end tests of the Unreal editor setup package against the strict fake.
+
+Run:  /opt/sunturn/venv/bin/python pipeline/tests/test_setup.py
+  or  python -m pytest pipeline/tests/test_setup.py   (if pytest is installed)
+
+Nothing here touches Unreal; the fake `unreal` module (pipeline/tests/fake_unreal)
+implements only API listed in docs/UE_API_FACTS.md and raises AttributeError on
+anything else.
+"""
+import ast
+import importlib
+import io
+import json
+import os
+import re
+import shutil
+import struct
+import sys
+import tempfile
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.normpath(os.path.join(HERE, "..", ".."))
+PY_DIR = os.path.join(REPO, "Sunturn", "Content", "Python")
+PKG_DIR = os.path.join(PY_DIR, "sunturn_setup")
+FAKE_DIR = os.path.join(HERE, "fake_unreal")
+CAL_DIR = os.path.join(REPO, "Sunturn", "SourceAssets", "meshes", "cal")
+FACTS_JSON = os.path.join(REPO, "docs", "ue_api_facts.json")
+SCRATCH = "/tmp/sunturn-setup"
+
+sys.dont_write_bytecode = True        # keep Content/Python free of __pycache__
+
+for p in (FAKE_DIR, PY_DIR):
+    if p not in sys.path:
+        sys.path.insert(0, p)
+
+import unreal  # noqa: E402  (the fake)
+
+SIM = unreal._sim
+SUMMARY_RE = re.compile(r"Sunturn setup finished: (\d+) meshes, (\d+) sounds, (\d+) errors")
+
+
+# ---------------------------------------------------------------------------
+# Fixtures
+# ---------------------------------------------------------------------------
+
+def _write_dummy_glb(path, materials, size=(1.0, 1.0, 1.0)):
+    """A tiny valid GLB: one primitive per material, a box-ish bounds."""
+    sx, sy, sz = size
+    gltf = {"asset": {"version": "2.0"},
+            "materials": [{"name": m} for m in materials],
+            "accessors": [], "meshes": [{"name": os.path.splitext(os.path.basename(path))[0], "primitives": []}]}
+    for i, _m in enumerate(materials):
+        gltf["accessors"].append({"count": 3, "type": "VEC3", "componentType": 5126,
+                                  "min": [-sx / 2, 0.0, -sz / 2], "max": [sx / 2, sy, sz / 2]})
+        gltf["meshes"][0]["primitives"].append({"attributes": {"POSITION": i}, "material": i})
+    js = json.dumps(gltf).encode("utf-8")
+    js += b" " * ((4 - len(js) % 4) % 4)
+    data = struct.pack("<4sII", b"glTF", 2, 12 + 8 + len(js)) + struct.pack("<II", len(js), 0x4E4F534A) + js
+    with open(path, "wb") as fh:
+        fh.write(data)
+
+
+def _cal_sidecars():
+    out = {}
+    if os.path.isdir(CAL_DIR):
+        for name in sorted(os.listdir(CAL_DIR)):
+            if name.endswith(".asset.json"):
+                with io.open(os.path.join(CAL_DIR, name), encoding="utf-8") as fh:
+                    d = json.load(fh)
+                if os.path.isfile(os.path.join(CAL_DIR, d.get("file", ""))):
+                    out[d["assetId"]] = d
+    return out
+
+
+CAL = _cal_sidecars()
+USING_REAL_CAL = bool(CAL)
+
+
+def _purge_modules():
+    for name in list(sys.modules):
+        if name == "sunturn_setup" or name.startswith("sunturn_setup.") or name == "init_unreal":
+            del sys.modules[name]
+
+
+class SetupTestBase(unittest.TestCase):
+    def setUp(self):
+        os.makedirs(SCRATCH, exist_ok=True)
+        self.tmp = tempfile.mkdtemp(prefix="t_", dir=SCRATCH)
+        # Windows-like project location with spaces and Turkish characters.
+        self.project = os.path.join(self.tmp, "Kullanıcılar", "Ömer Çağrı", "Belgeler",
+                                    "Unreal Projects", "Sunturn Oyun")
+        engine = os.path.join(self.tmp, "Program Files", "Epic Games", "UE_5.5", "Engine", "Binaries", "Win64")
+        os.makedirs(engine)
+        SIM.reset(project_dir=self.project, engine_dir=engine)
+        self._make_sources()
+        _purge_modules()
+        self.pkg = importlib.import_module("sunturn_setup")
+        self.cfg = importlib.import_module("sunturn_setup.config")
+
+    def tearDown(self):
+        _purge_modules()
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    # -- source tree --------------------------------------------------------
+    def _make_sources(self):
+        src = os.path.join(self.project, "SourceAssets")
+        mesh_dir = os.path.join(src, "meshes", "cal")
+        os.makedirs(mesh_dir)
+        if USING_REAL_CAL:
+            for aid, d in CAL.items():
+                shutil.copyfile(os.path.join(CAL_DIR, d["file"]), os.path.join(mesh_dir, d["file"]))
+            self.mesh_ids = sorted(CAL)
+        else:   # colleague's calibration assets not there yet: temporary dummies
+            self.mesh_ids = ["cal_axes", "cal_board", "cal_cube"]
+            for aid in self.mesh_ids:
+                _write_dummy_glb(os.path.join(mesh_dir, aid + ".glb"), ["opaque", "emit_test"])
+        audio = os.path.join(src, "audio")
+        files = {"sfx/sfx_click.wav": None, "sfx/sfx_bell.wav": None, "loops/loop_fire.wav": None,
+                 "music/mus_theme.ogg": None, "ambience/amb_wind.ogg": None}
+        for rel in files:
+            path = os.path.join(audio, *rel.split("/"))
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, "wb") as fh:
+                fh.write(b"RIFF....WAVEfmt " + rel.encode("utf-8"))
+        manifest = {"version": 1, "sounds": [
+            {"id": "sfx_click", "loop": False}, {"id": "sfx_bell", "loop": False},
+            {"id": "loop_fire", "loop": True}, {"id": "mus_theme", "loop": True}]}
+        with io.open(os.path.join(audio, "audio_manifest.json"), "w", encoding="utf-8") as fh:
+            json.dump(manifest, fh)
+        self.audio_ids = ["amb_wind", "loop_fire", "mus_theme", "sfx_bell", "sfx_click"]
+        os.makedirs(os.path.join(self.project, "Content", "Sunturn", "Data"))
+
+    def path(self, *parts):
+        return os.path.join(self.project, *parts)
+
+    # -- running --------------------------------------------------------------
+    def run_setup(self, force=False, dt=1.0 / 60.0, max_ticks=50000):
+        started = self.pkg.run(force=force)
+        self.assertTrue(started)
+        used = SIM.run_until_idle(max_ticks=max_ticks, dt=dt)
+        self.assertLess(used, max_ticks, "setup did not finish")
+        self.assertEqual(SIM.callback_errors, [], "a tick callback raised")
+        self.assertEqual(SIM.dialogs, 0, "something would have opened a dialog")
+        return self.manifest()
+
+    def manifest(self):
+        with io.open(self.path("Content", "Sunturn", "Data", "gen_manifest.json"), encoding="utf-8") as fh:
+            return json.load(fh)
+
+    def log_text(self):
+        with io.open(self.path("Saved", "Logs", "SunturnSetup.log"), encoding="utf-8") as fh:
+            return fh.read()
+
+    def summary(self):
+        m = SUMMARY_RE.findall(self.log_text())
+        self.assertTrue(m, "summary line missing")
+        return tuple(int(x) for x in m[-1])
+
+    def assertValidManifest(self, m):
+        problems = importlib.import_module("sunturn_setup.manifest").validate(m)
+        self.assertEqual(problems, [])
+        self.assertEqual(set(m), {"version", "engine_version", "generated_at", "meshes", "audio",
+                                  "enhancements", "errors"})
+        self.assertEqual(m["version"], 1)
+        self.assertRegex(m["engine_version"], r"^\d+\.\d+\.\d+$")
+        self.assertRegex(m["generated_at"], r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d")
+        for aid, e in m["meshes"].items():
+            self.assertEqual(set(e), {"path", "slots", "bounds_cm"})
+            name = e["path"].rsplit("/", 1)[-1]
+            pkg, obj = name.split(".")
+            self.assertEqual(pkg, obj)
+            self.assertTrue(e["path"].startswith("/Game/Sunturn/Gen/Meshes/%s/" % aid))
+        for aid, e in m["audio"].items():
+            self.assertEqual(set(e), {"path"})
+            self.assertTrue(e["path"].startswith("/Game/Sunturn/Gen/Audio/"))
+
+
+# ---------------------------------------------------------------------------
+# Happy path and incremental behaviour
+# ---------------------------------------------------------------------------
+
+class HappyPathTests(SetupTestBase):
+    def test_end_to_end(self):
+        m = self.run_setup()
+        self.assertValidManifest(m)
+        self.assertEqual(sorted(m["meshes"]), self.mesh_ids)
+        self.assertEqual(sorted(m["audio"]), self.audio_ids)
+        self.assertEqual(m["errors"], [])
+        self.assertEqual(m["engine_version"], "5.5.1")
+        self.assertEqual(self.summary(), (len(self.mesh_ids), len(self.audio_ids), 0))
+        # Slots and bounds come from the real asset (checked against the sidecars).
+        for aid, d in CAL.items():
+            e = m["meshes"][aid]
+            self.assertEqual(sorted(e["slots"]), sorted(d["materials"]), aid)
+            smin, smax = d["bounds"]["min"], d["bounds"]["max"]
+            # S -> U: U = 100 * (S.x, -S.z, S.y)  (TECH_SPEC §3)
+            want = [100 * smin[0], -100 * smax[2], 100 * smin[1], 100 * smax[0], -100 * smin[2], 100 * smax[1]]
+            for got, exp in zip(e["bounds_cm"], want):
+                self.assertAlmostEqual(got, exp, delta=1.0, msg="%s bounds %s vs %s" % (aid, e["bounds_cm"], want))
+        # Meshes were cleaned up after the default-stack import.
+        for aid, e in m["meshes"].items():
+            mesh = unreal.EditorAssetLibrary.load_asset(e["path"])
+            self.assertFalse(mesh._nanite, aid)
+            self.assertFalse(mesh._collision, aid)
+        # Loop flags: from the audio manifest, else from the folder name.
+        loops = dict((aid, unreal.EditorAssetLibrary.load_asset(e["path"]).get_editor_property("looping"))
+                     for aid, e in m["audio"].items())
+        self.assertEqual(loops, {"amb_wind": True, "loop_fire": True, "mus_theme": True,
+                                 "sfx_bell": False, "sfx_click": False})
+        # Everything got saved.
+        self.assertIn("/Game/Sunturn/Gen", SIM.saved_dirs)
+        self.assertFalse(any(a._dirty for p, a in SIM.assets.items() if p.startswith("/Game/Sunturn/Gen/")))
+        # State + details files exist and are UTF-8 JSON.
+        for name in ("SunturnImportState.json", "SunturnSetupDetails.json"):
+            with io.open(self.path("Saved", name), encoding="utf-8") as fh:
+                json.load(fh)
+
+    def test_enhancements(self):
+        m = self.run_setup()
+        enh = m["enhancements"]
+        self.assertEqual(enh["glow"], {"ok": True, "path": "/Game/Sunturn/Gen/Materials/M_Sunturn_Glow.M_Sunturn_Glow"})
+        self.assertEqual(enh["tint_opaque"]["ok"], True)
+        for stub in ("wind_foliage", "water", "sky_dome", "particles", "painterly_post"):
+            self.assertEqual(enh[stub], {"ok": False, "path": "", "note": "not built yet"})
+        glow = unreal.EditorAssetLibrary.load_asset(enh["glow"]["path"])
+        self.assertIs(glow.get_editor_property("blend_mode"), unreal.BlendMode.BLEND_ADDITIVE)
+        self.assertIs(glow.get_editor_property("shading_model"), unreal.MaterialShadingModel.MSM_UNLIT)
+        self.assertTrue(glow.get_editor_property("used_with_instanced_static_meshes"))
+        self.assertEqual(sorted(str(n) for n in unreal.MaterialEditingLibrary.get_scalar_parameter_names(glow)),
+                         ["Intensity"])
+        self.assertEqual(sorted(str(n) for n in unreal.MaterialEditingLibrary.get_vector_parameter_names(glow)),
+                         ["Color"])
+        # Radial falloff: brightest in the centre, zero at the edges, symmetric.
+        centre = SIM.evaluate(glow, "MP_EMISSIVE_COLOR", (0.5, 0.5))
+        mid = SIM.evaluate(glow, "MP_EMISSIVE_COLOR", (0.75, 0.5))
+        edge = SIM.evaluate(glow, "MP_EMISSIVE_COLOR", (1.0, 0.5))
+        corner = SIM.evaluate(glow, "MP_EMISSIVE_COLOR", (0.0, 0.0))
+        self.assertAlmostEqual(centre[0], 1.0 * 4.0, places=5)          # Color.r * Intensity
+        self.assertGreater(mid[0], 0.0)
+        self.assertLess(mid[0], centre[0])
+        self.assertEqual(edge, (0.0, 0.0, 0.0))
+        self.assertEqual(corner, (0.0, 0.0, 0.0))
+        self.assertAlmostEqual(SIM.evaluate(glow, "MP_EMISSIVE_COLOR", (0.25, 0.5))[0], mid[0], places=6)
+        tint = unreal.EditorAssetLibrary.load_asset(enh["tint_opaque"]["path"])
+        self.assertIs(tint.get_editor_property("blend_mode"), unreal.BlendMode.BLEND_OPAQUE)
+        self.assertEqual(SIM.evaluate(tint, "MP_ROUGHNESS", (0, 0)), 0.8)
+        self.assertEqual(len(SIM.evaluate(tint, "MP_BASE_COLOR", (0, 0))), 3)
+
+    def test_incremental_rerun_imports_nothing(self):
+        first = self.run_setup()
+        SIM.import_calls[:] = []
+        n_assets = len(SIM.assets)
+        second = self.run_setup()
+        self.assertEqual(SIM.import_calls, [])
+        self.assertEqual(len(SIM.assets), n_assets)
+        self.assertEqual(first["meshes"], second["meshes"])
+        self.assertEqual(first["audio"], second["audio"])
+        self.assertEqual(first["enhancements"], second["enhancements"])
+        self.assertIn("nothing to import", self.log_text())
+        self.assertIn("enhancement glow up to date", self.log_text())
+        self.assertTrue(os.path.isfile(self.path("Saved", "Logs", "SunturnSetup-prev.log")))
+
+    def test_changed_file_is_reimported(self):
+        self.run_setup()
+        SIM.import_calls[:] = []
+        target = self.mesh_ids[-1]
+        with open(self.path("SourceAssets", "meshes", "cal", target + ".glb"), "ab") as fh:
+            fh.write(b"\0\0\0\0")                       # bytes after the GLB end: new hash, same content
+        with open(self.path("SourceAssets", "audio", "sfx", "sfx_bell.wav"), "ab") as fh:
+            fh.write(b"x")
+        m = self.run_setup()
+        self.assertEqual(sorted(stem for _s, stem in SIM.import_calls), sorted([target, "sfx_bell"]))
+        self.assertEqual(m["errors"], [])
+        self.assertEqual(sorted(m["meshes"]), self.mesh_ids)
+        self.assertIn("changed", self.log_text())
+
+    def test_force_reimports_everything(self):
+        self.run_setup()
+        SIM.import_calls[:] = []
+        m = self.run_setup(force=True)
+        self.assertEqual(len(SIM.import_calls), len(self.mesh_ids) + len(self.audio_ids))
+        self.assertEqual(m["errors"], [])
+        self.assertEqual(sorted(m["meshes"]), self.mesh_ids)
+
+    def test_asset_deleted_in_editor_is_reimported(self):
+        m = self.run_setup()
+        aid = self.mesh_ids[0]
+        unreal.EditorAssetLibrary.delete_directory("/Game/Sunturn/Gen/Meshes/" + aid)
+        SIM.import_calls[:] = []
+        m2 = self.run_setup()
+        self.assertEqual([s for _x, s in SIM.import_calls], [aid])
+        self.assertEqual(m2["meshes"][aid]["slots"], m["meshes"][aid]["slots"])
+
+    def test_removed_source_drops_entry_and_broken_manifest_recovers(self):
+        self.run_setup()
+        os.remove(self.path("SourceAssets", "audio", "sfx", "sfx_click.wav"))
+        with io.open(self.path("Content", "Sunturn", "Data", "gen_manifest.json"), "w", encoding="utf-8") as fh:
+            fh.write("{ broken")
+        m = self.run_setup()
+        self.assertValidManifest(m)
+        self.assertNotIn("sfx_click", m["audio"])
+        self.assertEqual(sorted(m["meshes"]), self.mesh_ids)     # re-imported: manifest was lost
+        self.assertEqual(m["errors"], [])
+
+    def test_paths_with_non_ascii_and_spaces(self):
+        cfg = self.cfg.resolve_paths()
+        self.assertEqual(os.path.normpath(cfg.project_dir), os.path.normpath(self.project))
+        self.assertIn("Ömer Çağrı", cfg.manifest_path)
+        self.run_setup()
+        self.assertTrue(os.path.isfile(cfg.log_path))
+        self.assertIn(u"Kullanıcılar", self.log_text())          # logged as UTF-8, no mojibake
+
+    def test_status_and_double_start(self):
+        self.assertTrue(self.pkg.run())
+        self.assertFalse(self.pkg.run())                         # already running
+        self.assertTrue(self.pkg.status()["running"])
+        SIM.run_until_idle()
+        st = self.pkg.status()
+        self.assertEqual(st["phase"], "done")
+        self.assertFalse(st["running"])
+        self.assertRegex(st["summary"], SUMMARY_RE)
+
+    def test_reentrant_tick_during_import(self):
+        SIM.pump_during_import = True
+        m = self.run_setup()
+        self.assertEqual(m["errors"], [])
+        self.assertEqual(len(SIM.import_calls), len(self.mesh_ids) + len(self.audio_ids))
+
+    def test_async_completion_of_assettools_import(self):
+        SIM.delay["assettools_default"] = 7                   # assets appear 7 ticks later
+        m = self.run_setup()
+        self.assertEqual(m["errors"], [])
+        self.assertEqual(sorted(m["meshes"]), self.mesh_ids)
+        self.assertEqual(sorted(m["audio"]), self.audio_ids)
+
+
+# ---------------------------------------------------------------------------
+# Failure modes
+# ---------------------------------------------------------------------------
+
+class FailureTests(SetupTestBase):
+    def details(self):
+        with io.open(self.path("Saved", "SunturnSetupDetails.json"), encoding="utf-8") as fh:
+            return json.load(fh)
+
+    def test_strategy_raises_then_next_strategy_works(self):
+        aid = self.mesh_ids[0]
+        SIM.raise_in["assettools_default"] = {aid}
+        m = self.run_setup()
+        self.assertEqual(m["errors"], [])
+        self.assertEqual(self.details()["meshes"][aid]["strategy"], "assettools_override")
+        self.assertIn("raised RuntimeError", self.log_text())
+
+    def test_all_strategies_raise(self):
+        aid = self.mesh_ids[1]
+        for s in ("assettools_default", "assettools_override", "interchange_async"):
+            SIM.raise_in[s] = {aid}
+        m = self.run_setup()
+        self.assertNotIn(aid, m["meshes"])
+        self.assertEqual(len(m["errors"]), 1)
+        self.assertIn(aid, m["errors"][0])
+        self.assertIn("assettools_default: raised", m["errors"][0])
+        self.assertIn("interchange_async: raised", m["errors"][0])
+        self.assertEqual(self.summary(), (len(self.mesh_ids) - 1, len(self.audio_ids), 1))
+        # Next run retries only the failed one and succeeds once the cause is gone.
+        SIM.raise_in.clear()
+        SIM.import_calls[:] = []
+        m2 = self.run_setup()
+        self.assertEqual([s for _x, s in SIM.import_calls], [aid])
+        self.assertEqual(m2["errors"], [])
+        self.assertIn(aid, m2["meshes"])
+
+    def test_import_never_completes_then_interchange_async_succeeds(self):
+        aid = self.mesh_ids[0]
+        SIM.never_complete["assettools_default"] = {aid}
+        SIM.never_complete["assettools_override"] = {aid}
+        SIM.delay["interchange_async"] = 25
+        m = self.run_setup(dt=0.5)
+        self.assertEqual(m["errors"], [])
+        self.assertEqual(self.details()["meshes"][aid]["strategy"], "interchange_async")
+        self.assertIn("timed out", self.log_text())
+
+    def test_import_never_completes_anywhere(self):
+        aid = self.mesh_ids[0]
+        for s in ("assettools_default", "assettools_override", "interchange_async"):
+            SIM.never_complete[s] = {aid}
+        m = self.run_setup(dt=0.5)
+        self.assertNotIn(aid, m["meshes"])
+        self.assertEqual(len(m["errors"]), 1)
+        self.assertIn("timed out", m["errors"][0])
+        self.assertIn("nothing appeared", m["errors"][0])
+
+    def test_file_without_static_mesh(self):
+        aid = self.mesh_ids[0]
+        SIM.no_static_mesh = {aid}
+        m = self.run_setup(dt=0.5)
+        self.assertNotIn(aid, m["meshes"])
+        self.assertEqual(len(m["errors"]), 1)
+        self.assertIn("without a StaticMesh", m["errors"][0])
+        # Leftover materials of the failed attempts were cleaned between strategies.
+        self.assertTrue(all("MI_" in p or "/T_" in p for p in SIM.assets_under("/Game/Sunturn/Gen/Meshes/" + aid)))
+
+    def test_created_names_differ_from_file_names(self):
+        aid = self.mesh_ids[-1]
+        SIM.rename = {aid: "SM_Imported_Thing", "sfx_bell": "SW_Bell_01"}
+        SIM.extra_mesh = {aid}
+        m = self.run_setup()
+        self.assertEqual(m["meshes"][aid]["path"],
+                         "/Game/Sunturn/Gen/Meshes/%s/SM_Imported_Thing.SM_Imported_Thing" % aid)
+        self.assertEqual(m["audio"]["sfx_bell"]["path"], "/Game/Sunturn/Gen/Audio/SW_Bell_01.SW_Bell_01")
+        self.assertEqual(m["errors"], [])
+
+    def test_ogg_not_supported(self):
+        SIM.soundfactory_formats = ["wav;Wave Audio File"]
+        SIM.default_audio_exts = ("wav",)
+        m = self.run_setup(dt=0.5)
+        self.assertNotIn("mus_theme", m["audio"])
+        self.assertNotIn("amb_wind", m["audio"])
+        self.assertEqual(len(m["errors"]), 2)
+        self.assertTrue(all(".wav twin" in e for e in m["errors"]))
+        self.assertIn("soundfactory: skipped", m["errors"][0])
+        # The second .ogg is not tried again (saves the timeouts on 40+ files).
+        ogg_calls = [x for _s, x in SIM.import_calls if x in ("mus_theme", "amb_wind")]
+        self.assertEqual(ogg_calls, ["amb_wind"])
+        self.assertIn("an earlier .ogg", m["errors"][1])
+
+    def test_ogg_through_default_importer(self):
+        SIM.soundfactory_formats = ["wav;Wave Audio File"]
+        SIM.default_audio_exts = ("wav", "ogg")
+        m = self.run_setup()
+        self.assertEqual(m["errors"], [])
+        self.assertEqual(self.details()["audio"]["mus_theme"]["strategy"], "assettools_default")
+
+    def test_wav_twin_wins(self):
+        twin = self.path("SourceAssets", "audio", "music", "mus_theme.wav")
+        with open(twin, "wb") as fh:
+            fh.write(b"RIFF twin")
+        m = self.run_setup()
+        self.assertEqual(m["errors"], [])
+        self.assertIn(("assettools_default", "mus_theme"), [(s, x) for s, x in SIM.import_calls])
+        self.assertIn("ignoring twin", self.log_text())
+
+    def test_duplicate_mesh_id(self):
+        other = self.path("SourceAssets", "meshes", "zzz")
+        os.makedirs(other)
+        shutil.copyfile(self.path("SourceAssets", "meshes", "cal", self.mesh_ids[0] + ".glb"),
+                        os.path.join(other, self.mesh_ids[0] + ".glb"))
+        m = self.run_setup()
+        self.assertEqual(len(m["errors"]), 1)
+        self.assertIn("appears twice", m["errors"][0])
+
+    def test_folder_cannot_be_cleared(self):
+        self.run_setup()
+        aid = self.mesh_ids[0]
+        SIM.fail_delete_dirs = {"/Game/Sunturn/Gen/Meshes/" + aid}
+        m = self.run_setup(force=True)
+        self.assertEqual(m["errors"], [])
+        self.assertIn(aid, m["meshes"])
+        self.assertIn("could not be cleared", json.dumps(self.details()["meshes"][aid]))
+
+    def test_material_failure_is_isolated(self):
+        SIM.compile_errors = {"M_Sunturn_Glow": ["[SM6] error X3004: undeclared identifier"]}
+        m = self.run_setup()
+        self.assertFalse(m["enhancements"]["glow"]["ok"])
+        self.assertEqual(m["enhancements"]["glow"]["path"], "")
+        self.assertTrue(m["enhancements"]["tint_opaque"]["ok"])
+        self.assertEqual(len(m["errors"]), 1)
+        self.assertIn("enhancement glow failed", m["errors"][0])
+        self.assertEqual(sorted(m["meshes"]), self.mesh_ids)
+        # Fixed next time: rebuilt in place (no create_asset over the existing one -> no dialog).
+        SIM.compile_errors = {}
+        m2 = self.run_setup()
+        self.assertTrue(m2["enhancements"]["glow"]["ok"])
+        self.assertEqual(m2["errors"], [])
+
+    def test_create_asset_refused(self):
+        SIM.fail_create = {"M_Sunturn_TintOpaque"}
+        m = self.run_setup()
+        self.assertFalse(m["enhancements"]["tint_opaque"]["ok"])
+        self.assertTrue(m["enhancements"]["glow"]["ok"])
+
+    def test_old_engine_asset_data_and_missing_pipeline_props(self):
+        SIM.missing_props = {("AssetData", "asset_class_path"),
+                             ("InterchangeGenericAssetsPipeline", "asset_type_sub_folders"),
+                             ("ImportAssetParameters", "replace_existing")}
+        SIM.recompile_returns_none = True
+        SIM.raise_in["assettools_default"] = set(self.mesh_ids)    # meshes must go through Interchange
+        SIM.raise_in["assettools_override"] = set(self.mesh_ids)
+        m = self.run_setup(dt=0.5)
+        self.assertEqual(m["errors"], [])
+        self.assertEqual(sorted(m["meshes"]), self.mesh_ids)
+        self.assertTrue(m["enhancements"]["glow"]["ok"])
+
+    def test_user_cancel(self):
+        SIM.cancel_after_frames = 2
+        m = self.run_setup()
+        self.assertTrue(any("cancelled" in e for e in m["errors"]))
+        SIM.cancel_after_frames = None
+        m2 = self.run_setup()
+        self.assertEqual(m2["errors"], [])
+        self.assertEqual(sorted(m2["audio"]), self.audio_ids)
+
+    def test_unreal_paths_fail_falls_back_to_package_location(self):
+        cfg = self.cfg
+        orig = unreal.Paths.project_dir
+        try:
+            unreal.Paths.project_dir = staticmethod(lambda: (_ for _ in ()).throw(RuntimeError("boom")))
+            p = cfg.resolve_paths()
+        finally:
+            unreal.Paths.project_dir = orig
+        self.assertEqual(os.path.normpath(p.project_dir), os.path.normpath(os.path.join(PY_DIR, "..", "..")))
+
+
+# ---------------------------------------------------------------------------
+# init_unreal.py
+# ---------------------------------------------------------------------------
+
+class InitUnrealTests(SetupTestBase):
+    def test_schedules_and_waits_for_registry(self):
+        SIM.registry_loading_ticks = 200
+        importlib.import_module("init_unreal")
+        self.assertEqual(len(SIM.callbacks), 1)
+        SIM.tick(150)
+        self.assertFalse(os.path.exists(self.path("Saved", "Logs", "SunturnSetup.log")))
+        used = SIM.run_until_idle()
+        self.assertLess(used, 20000)
+        self.assertEqual(SIM.callback_errors, [])
+        self.assertGreaterEqual(SIM.tick_count, 200)
+        m = self.manifest()
+        self.assertEqual(sorted(m["meshes"]), self.mesh_ids)
+
+    def test_package_import_failure_is_logged(self):
+        sys.modules["sunturn_setup"] = None             # makes "import sunturn_setup" raise ImportError
+        try:
+            importlib.import_module("init_unreal")
+            SIM.run_until_idle(max_ticks=500)
+        finally:
+            del sys.modules["sunturn_setup"]
+        self.assertEqual(SIM.callback_errors, [])
+        self.assertEqual(SIM.callbacks, {})
+        self.assertTrue(any(lvl == "error" and "could not be imported" in t for lvl, t in SIM.output_log))
+        self.assertFalse(os.path.exists(self.path("Content", "Sunturn", "Data", "gen_manifest.json")))
+
+    def test_register_failure_does_not_raise(self):
+        orig = unreal.register_slate_post_tick_callback
+        try:
+            unreal.register_slate_post_tick_callback = lambda cb: (_ for _ in ()).throw(RuntimeError("no slate"))
+            importlib.import_module("init_unreal")        # must not raise
+        finally:
+            unreal.register_slate_post_tick_callback = orig
+        self.assertTrue(any(lvl == "error" and "could not schedule" in t for lvl, t in SIM.output_log))
+
+    def test_without_unreal_module(self):
+        saved = sys.modules.get("unreal")
+        sys.modules["unreal"] = None
+        try:
+            importlib.import_module("init_unreal")        # outside the editor: silently nothing
+        finally:
+            sys.modules["unreal"] = saved
+
+    def test_disabled_by_environment(self):
+        os.environ["SUNTURN_SETUP_DISABLE"] = "1"
+        try:
+            importlib.import_module("init_unreal")
+        finally:
+            del os.environ["SUNTURN_SETUP_DISABLE"]
+        self.assertEqual(SIM.callbacks, {})
+
+    def test_setup_crash_inside_tick_is_contained(self):
+        importlib.import_module("init_unreal")
+        runner = importlib.import_module("sunturn_setup.runner")
+        orig = runner.Runner._phase_discover
+        runner.Runner._phase_discover = lambda self, dt: 1 / 0
+        try:
+            SIM.run_until_idle()
+        finally:
+            runner.Runner._phase_discover = orig
+        self.assertEqual(SIM.callback_errors, [])
+        self.assertIn("setup phase discover crashed", self.log_text())
+        self.assertGreaterEqual(self.summary()[2], 1)
+
+
+# ---------------------------------------------------------------------------
+# Static checks
+# ---------------------------------------------------------------------------
+
+def _package_sources():
+    files = [os.path.join(PY_DIR, "init_unreal.py")]
+    files += sorted(os.path.join(PKG_DIR, n) for n in os.listdir(PKG_DIR) if n.endswith(".py"))
+    return files
+
+
+def _facts_python_names():
+    """Top-level unreal.<Name> names documented in ue_api_facts.json."""
+    with io.open(FACTS_JSON, encoding="utf-8") as fh:
+        facts = json.load(fh)
+    names = set()
+    for c in facts["classes"]:
+        if c.get("side") == "editor_python":
+            n = c["name"]
+            if n.startswith("unreal.") and not n.startswith("unreal._"):
+                names.add(n[len("unreal."):].split(" ")[0])
+            for mem in c["members"]:
+                for txt in (mem.get("cpp", ""), mem.get("python", "")):
+                    for hit in re.findall(r"unreal\.([A-Za-z_][A-Za-z0-9_]*)", txt):
+                        names.add(hit)
+                    hit = re.match(r"([A-Z][A-Za-z0-9]+)\.", txt or "")
+                    if hit:
+                        names.add(hit.group(1))
+        if c.get("python"):
+            names.add(c["python"])
+    for c in facts["classes"]:
+        if c["name"] == "unreal (module)":
+            for mem in c["members"]:
+                names.add(mem["name"])
+    return names
+
+
+class StaticChecks(unittest.TestCase):
+    def test_python39_syntax(self):
+        for path in _package_sources():
+            with io.open(path, encoding="utf-8") as fh:
+                ast.parse(fh.read(), filename=path, feature_version=(3, 9))
+
+    def test_every_unreal_name_is_in_the_facts(self):
+        allowed = _facts_python_names()
+        used = set()
+        for path in _package_sources():
+            with io.open(path, encoding="utf-8") as fh:
+                src = fh.read()
+            tree = ast.parse(src)
+            for node in ast.walk(tree):
+                if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name) \
+                        and node.value.id in ("unreal", "_unreal"):
+                    used.add(node.attr)
+            # names reached through strings: getattr(unreal, "X"), enum_value("Enum", ...), _expr(.., "Class")
+            used.update(re.findall(r'"(MaterialExpression[A-Za-z0-9]+)"', src))
+            used.update(re.findall(r'enum_value\("([A-Za-z0-9]+)"', src))
+            used.update(re.findall(r'_set_enum\(mat, "[a-z_]+", "([A-Za-z0-9]+)"', src))
+            self.assertNotIn("_sim", src, "package must not touch the fake's test hooks")
+        missing = sorted(n for n in used if n not in allowed)
+        self.assertEqual(missing, [], "unreal names used but not in docs/ue_api_facts.json")
+        self.assertGreater(len(used), 25)
+
+    def test_no_cwd_or_locale_dependence(self):
+        for path in _package_sources():
+            with io.open(path, encoding="utf-8") as fh:
+                src = fh.read()
+            self.assertNotIn("os.getcwd", src)
+            self.assertNotIn("os.chdir", src)
+            for m in re.finditer(r"(?<![\w.])open\(([^)]*)\)", src):
+                args = m.group(1)
+                self.assertTrue("rb" in args or "encoding" in args, "%s: open(%s) without encoding" % (path, args))
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=1)

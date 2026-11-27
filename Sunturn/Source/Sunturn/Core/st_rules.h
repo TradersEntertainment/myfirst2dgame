@@ -66,8 +66,9 @@ struct Fiber {
 
 class Rules {
 public:
-    // Builds the variable table from the chapter. builtins must point to Builtin::Count floats
-    // owned by the caller (Game), updated before each step.
+    // Builds the variable table from the chapter (declared, automatic and output variables).
+    // The builtins arrays passed to the per-step calls hold Builtin::Count floats owned by the
+    // World and refreshed at the start of each step.
     void init(const Chapter& chapter, Log& log);
     void reset_to_initial();
 

@@ -1,0 +1,96 @@
+// SunturnDirector.h - the one actor that runs the game on the Unreal side.
+//
+// Spawned by ASunturnGameMode::StartPlay. It owns every shell subsystem and ticks them in a
+// fixed order each frame:
+//   1. input   (from ASunturnPlayerController, polled this frame)
+//   2. shell keys F1 / F2 / F5 / F9
+//   3. simulation: today the probe (SunturnProbe), later the portable core -> FSunturnFrame
+//   4. apply the frame: scenery, local lights, ambience, sky rig, camera rig
+//   5. UI draw list (drawn later in the frame by ASunturnHUD)
+// It is also the player's view target: the engine renders through its camera component.
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/Actor.h"
+#include "UObject/ObjectPtr.h"
+#include "UObject/WeakObjectPtrTemplates.h"
+
+#include "Shell/SunturnDiagnostics.h"
+#include "Shell/SunturnFrame.h"
+#include "Shell/SunturnProbe.h"
+
+#include "SunturnDirector.generated.h"
+
+class APlayerController;
+class ASunturnHUD;
+class UCameraComponent;
+class USceneComponent;
+class USunturnAssetLibrary;
+class USunturnAudio;
+class USunturnCameraRig;
+class USunturnScenery;
+class USunturnSkyRig;
+
+UCLASS()
+class ASunturnDirector : public AActor
+{
+	GENERATED_BODY()
+
+public:
+	ASunturnDirector();
+
+	virtual void Tick(float DeltaSeconds) override;
+
+	// ---- for the HUD ----
+	const TArray<FSunturnUiCmd>& GetUiList() const { return Frame.Ui; }
+	USunturnAssetLibrary* GetAssetLibrary() const;
+	FSunturnDiagnostics& GetDiagnostics() { return Diagnostics; }
+	void SetFontStatus(const ASunturnHUD& Hud);
+
+protected:
+	virtual void BeginPlay() override;
+
+private:
+	void BindPlayerController();
+	void HandleShellKeys(const FSunturnInput& Input);
+	void CycleQuality();
+	void ReloadData();
+	void BuildUi();
+	FSunturnDiagContext MakeDiagContext() const;
+
+	// ---- components made in the constructor ----
+	UPROPERTY()
+	TObjectPtr<USceneComponent> SceneRoot;
+
+	UPROPERTY()
+	TObjectPtr<UCameraComponent> Camera;
+
+	// ---- subsystems (UObjects created in BeginPlay, kept alive by these UPROPERTYs) ----
+	UPROPERTY()
+	TObjectPtr<USunturnAssetLibrary> AssetLibrary;
+
+	UPROPERTY()
+	TObjectPtr<USunturnScenery> Scenery;
+
+	UPROPERTY()
+	TObjectPtr<USunturnSkyRig> SkyRig;
+
+	UPROPERTY()
+	TObjectPtr<USunturnCameraRig> CameraRig;
+
+	UPROPERTY()
+	TObjectPtr<USunturnAudio> Audio;
+
+	// ---- plain C++ state ----
+	TWeakObjectPtr<APlayerController> BoundController;
+	FSunturnDiagnostics Diagnostics;
+	FSunturnProbe Probe;
+	FSunturnFrame Frame;
+	FString DataDir;
+	bool bDataDirFound = false;
+	bool bSafeMode = false;
+	int32 QualityPreset = -1;          // -1 = whatever the engine started with
+	FString QualityText;
+	float SmoothedFps = 0.0f;
+	TArray<FString> FontLines;
+};

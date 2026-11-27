@@ -5,6 +5,7 @@
 #include <cstdint>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 #include "st_math.h"
@@ -62,7 +63,14 @@ struct LensInfo {
     std::string name_key;              // loc key
 };
 
+struct PuppetInfo {
+    std::string rig;                     // rigs/<rig>.json (its "clips" names the clip set)
+    std::vector<std::pair<std::string, std::string>> outfit;  // part-set -> variant
+};
+
 struct GameInfo {
+    PuppetInfo player;                   // "player": {"rig": "lale", "outfit": {"hat": "straw"}}
+    PuppetInfo companion;                // "companion": {"rig": "lokum"}
     std::vector<ChapterEntry> chapters;  // dial / journal order
     std::vector<LensInfo> lenses;
     std::string first;                   // chapter started on a new game

@@ -1,0 +1,308 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "sunturn/sky_presets.schema.json",
+ "title": "sky_presets.json",
+ "type": "object",
+ "properties": {
+  "format": {
+   "const": 1
+  },
+  "presets": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "object",
+    "properties": {
+     "sun_lux": {
+      "type": "number"
+     },
+     "sun_color": {
+      "oneOf": [
+       {
+        "type": "string",
+        "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+       },
+       {
+        "type": "array",
+        "items": {
+         "type": "number"
+        },
+        "minItems": 3,
+        "maxItems": 4
+       }
+      ]
+     },
+     "sun_disc_scale": {
+      "type": "number"
+     },
+     "moon_lux": {
+      "type": "number"
+     },
+     "moon_color": {
+      "oneOf": [
+       {
+        "type": "string",
+        "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+       },
+       {
+        "type": "array",
+        "items": {
+         "type": "number"
+        },
+        "minItems": 3,
+        "maxItems": 4
+       }
+      ]
+     },
+     "zenith_color": {
+      "oneOf": [
+       {
+        "type": "string",
+        "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+       },
+       {
+        "type": "array",
+        "items": {
+         "type": "number"
+        },
+        "minItems": 3,
+        "maxItems": 4
+       }
+      ]
+     },
+     "horizon_color": {
+      "oneOf": [
+       {
+        "type": "string",
+        "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+       },
+       {
+        "type": "array",
+        "items": {
+         "type": "number"
+        },
+        "minItems": 3,
+        "maxItems": 4
+       }
+      ]
+     },
+     "sky_light": {
+      "type": "number"
+     },
+     "sky_light_tint": {
+      "oneOf": [
+       {
+        "type": "string",
+        "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+       },
+       {
+        "type": "array",
+        "items": {
+         "type": "number"
+        },
+        "minItems": 3,
+        "maxItems": 4
+       }
+      ]
+     },
+     "fog_density": {
+      "type": "number"
+     },
+     "fog_falloff": {
+      "type": "number"
+     },
+     "fog_base_height": {
+      "type": "number"
+     },
+     "fog_start": {
+      "type": "number"
+     },
+     "fog_color": {
+      "oneOf": [
+       {
+        "type": "string",
+        "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+       },
+       {
+        "type": "array",
+        "items": {
+         "type": "number"
+        },
+        "minItems": 3,
+        "maxItems": 4
+       }
+      ]
+     },
+     "fog_volumetric": {
+      "type": "number"
+     },
+     "fog_albedo": {
+      "oneOf": [
+       {
+        "type": "string",
+        "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+       },
+       {
+        "type": "array",
+        "items": {
+         "type": "number"
+        },
+        "minItems": 3,
+        "maxItems": 4
+       }
+      ]
+     },
+     "cloud_coverage": {
+      "type": "number"
+     },
+     "cloud_density": {
+      "type": "number"
+     },
+     "cloud_color": {
+      "oneOf": [
+       {
+        "type": "string",
+        "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+       },
+       {
+        "type": "array",
+        "items": {
+         "type": "number"
+        },
+        "minItems": 3,
+        "maxItems": 4
+       }
+      ]
+     },
+     "cloud_speed": {
+      "type": "number"
+     },
+     "stars": {
+      "type": "number"
+     },
+     "aurora": {
+      "type": "number"
+     },
+     "aurora_a": {
+      "oneOf": [
+       {
+        "type": "string",
+        "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+       },
+       {
+        "type": "array",
+        "items": {
+         "type": "number"
+        },
+        "minItems": 3,
+        "maxItems": 4
+       }
+      ]
+     },
+     "aurora_b": {
+      "oneOf": [
+       {
+        "type": "string",
+        "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+       },
+       {
+        "type": "array",
+        "items": {
+         "type": "number"
+        },
+        "minItems": 3,
+        "maxItems": 4
+       }
+      ]
+     },
+     "wind": {
+      "type": "number"
+     },
+     "gust": {
+      "type": "number"
+     },
+     "exposure": {
+      "type": "number"
+     },
+     "temperature": {
+      "type": "number"
+     },
+     "tint": {
+      "type": "number"
+     },
+     "saturation": {
+      "type": "number"
+     },
+     "contrast": {
+      "type": "number"
+     },
+     "gain": {
+      "oneOf": [
+       {
+        "type": "string",
+        "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+       },
+       {
+        "type": "array",
+        "items": {
+         "type": "number"
+        },
+        "minItems": 3,
+        "maxItems": 4
+       }
+      ]
+     },
+     "shadow_tint": {
+      "oneOf": [
+       {
+        "type": "string",
+        "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+       },
+       {
+        "type": "array",
+        "items": {
+         "type": "number"
+        },
+        "minItems": 3,
+        "maxItems": 4
+       }
+      ]
+     },
+     "highlight_tint": {
+      "oneOf": [
+       {
+        "type": "string",
+        "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+       },
+       {
+        "type": "array",
+        "items": {
+         "type": "number"
+        },
+        "minItems": 3,
+        "maxItems": 4
+       }
+      ]
+     },
+     "bloom": {
+      "type": "number"
+     },
+     "bloom_threshold": {
+      "type": "number"
+     },
+     "vignette": {
+      "type": "number"
+     },
+     "grain": {
+      "type": "number"
+     }
+    },
+    "additionalProperties": false
+   }
+  }
+ },
+ "additionalProperties": false,
+ "required": [
+  "format",
+  "presets"
+ ]
+}

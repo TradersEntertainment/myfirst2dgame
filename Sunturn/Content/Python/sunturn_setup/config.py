@@ -33,9 +33,8 @@ AUDIO_EXTS = (".wav", ".ogg")             # .wav wins when both exist for one id
 LOOPING_CATEGORIES = ("music", "ambience", "loops")
 
 # --- Tick-driven runner tunables --------------------------------------------
-# init_unreal.py waits at least this many editor ticks AND until the asset
-# registry finished its first scan before starting.
-STARTUP_MIN_TICKS = 60
+# (init_unreal.py has its own start-up wait: it must not import this package
+# before the editor is ready.)
 # How many import jobs may be advanced per editor tick, and how long (seconds of
 # wall clock) one tick may spend on them before yielding back to the editor.
 IMPORTS_PER_TICK = 3
@@ -47,10 +46,20 @@ PROGRESS_EVERY = 10
 # (seconds the editor actually ran) and as a tick count; BOTH must be exceeded
 # before a strategy is declared timed out (guards against a frozen/slow editor
 # reporting huge deltas or a fast editor reporting tiny ones).
-SYNC_STRATEGY_TIMEOUT_S = 20.0
-SYNC_STRATEGY_TIMEOUT_TICKS = 40
+# A "sync" strategy normally finishes inside the import call; the generous
+# timeout avoids starting a second strategy while a slow first one still runs.
+SYNC_STRATEGY_TIMEOUT_S = 60.0
+SYNC_STRATEGY_TIMEOUT_TICKS = 60
+# ...but if a sync import call returned and NOTHING at all appeared in the
+# destination after this long, the importer silently declined the file.
+SYNC_NOTHING_TIMEOUT_S = 10.0
+SYNC_NOTHING_TIMEOUT_TICKS = 20
 ASYNC_STRATEGY_TIMEOUT_S = 180.0
-ASYNC_STRATEGY_TIMEOUT_TICKS = 600
+ASYNC_STRATEGY_TIMEOUT_TICKS = 60
+# ...but if a sync import call returned and NOTHING at all appeared in the
+# destination after this long, the importer silently declined the file.
+SYNC_NOTHING_TIMEOUT_S = 10.0
+SYNC_NOTHING_TIMEOUT_TICKS = 200
 # The set of assets in a destination folder must stay identical for this many
 # consecutive polls before an import is considered finished (Interchange creates
 # the mesh, its materials and textures in several steps).

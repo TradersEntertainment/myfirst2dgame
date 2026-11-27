@@ -151,6 +151,105 @@
      "python": "",
      "confidence": "KNOWN",
      "note": "Path join helper (adds \"/\"); declared as a friend operator in UE5."
+    },
+    {
+     "cpp": "FString TrimStartAndEnd() const",
+     "name": "TrimStartAndEnd",
+     "kind": "method",
+     "type": "FString",
+     "python": "",
+     "confidence": "KNOWN",
+     "note": "[added by shell scaffold task]"
+    },
+    {
+     "cpp": "FString& operator+=(const FString& Str)",
+     "name": "operator+=",
+     "kind": "method",
+     "type": "FString&",
+     "python": "",
+     "confidence": "KNOWN",
+     "note": "[added by shell scaffold task]"
+    },
+    {
+     "cpp": "FString& operator+=(const TCHAR* Str)",
+     "name": "operator+=",
+     "kind": "method",
+     "type": "FString&",
+     "python": "",
+     "confidence": "KNOWN",
+     "note": "[added by shell scaffold task]"
+    },
+    {
+     "cpp": "friend FString operator+(const FString& A, const FString& B)",
+     "name": "operator+",
+     "kind": "method",
+     "type": "FString",
+     "python": "",
+     "confidence": "KNOWN",
+     "note": "Also FString + const TCHAR* and const TCHAR* + FString. [added by shell scaffold task]"
+    },
+    {
+     "cpp": "friend FString operator+(const FString& A, const TCHAR* B)",
+     "name": "operator+",
+     "kind": "method",
+     "type": "FString",
+     "python": "",
+     "confidence": "KNOWN",
+     "note": "[added by shell scaffold task]"
+    },
+    {
+     "cpp": "friend FString operator+(const TCHAR* A, const FString& B)",
+     "name": "operator+",
+     "kind": "method",
+     "type": "FString",
+     "python": "",
+     "confidence": "KNOWN",
+     "note": "[added by shell scaffold task]"
+    },
+    {
+     "cpp": "friend bool operator==(const FString& A, const FString& B)",
+     "name": "operator==",
+     "kind": "method",
+     "type": "bool",
+     "python": "",
+     "confidence": "KNOWN",
+     "note": "CASE-INSENSITIVE (like TMap<FString> keys). Use Equals(..., ESearchCase::CaseSensitive) when case matters. [added by shell scaffold task]"
+    },
+    {
+     "cpp": "friend bool operator==(const FString& A, const TCHAR* B)",
+     "name": "operator==",
+     "kind": "method",
+     "type": "bool",
+     "python": "",
+     "confidence": "KNOWN",
+     "note": "[added by shell scaffold task]"
+    },
+    {
+     "cpp": "friend bool operator!=(const FString& A, const FString& B)",
+     "name": "operator!=",
+     "kind": "method",
+     "type": "bool",
+     "python": "",
+     "confidence": "KNOWN",
+     "note": "[added by shell scaffold task]"
+    },
+    {
+     "cpp": "friend bool operator!=(const FString& A, const TCHAR* B)",
+     "name": "operator!=",
+     "kind": "method",
+     "type": "bool",
+     "python": "",
+     "confidence": "KNOWN",
+     "note": "[added by shell scaffold task]"
+    },
+    {
+     "cpp": "friend FString operator/(const FString& A, const TCHAR* B)",
+     "name": "operator/",
+     "kind": "method",
+     "type": "FString",
+     "python": "",
+     "confidence": "KNOWN",
+     "note": "Path join. [added by shell scaffold task]"
     }
    ],
    "class_confidence": "KNOWN",
@@ -200,6 +299,15 @@
      "python": "",
      "confidence": "KNOWN",
      "note": "Global constant meaning \"no name\"."
+    },
+    {
+     "cpp": "FName(EName N)",
+     "name": "FName",
+     "kind": "method",
+     "type": "",
+     "python": "",
+     "confidence": "KNOWN",
+     "note": "Lets NAME_None convert to FName. [added by shell scaffold task]"
     }
    ],
    "class_confidence": "KNOWN",
@@ -941,6 +1049,24 @@
      "python": "",
      "confidence": "KNOWN",
      "note": ""
+    },
+    {
+     "cpp": "bool Contains(const ElementType& Item) const",
+     "name": "Contains",
+     "kind": "method",
+     "type": "bool",
+     "python": "",
+     "confidence": "KNOWN",
+     "note": "[added by shell scaffold task]"
+    },
+    {
+     "cpp": "ElementType* begin() / end()",
+     "name": "begin",
+     "kind": "method",
+     "type": "",
+     "python": "",
+     "confidence": "KNOWN",
+     "note": "Range-based for: for (const T& X : Array). [added by shell scaffold task]"
     }
    ],
    "class_confidence": "KNOWN",
@@ -1008,6 +1134,24 @@
      "python": "",
      "confidence": "KNOWN",
      "note": ""
+    },
+    {
+     "cpp": "const ValueType* Find(const KeyType& Key) const",
+     "name": "Find",
+     "kind": "method",
+     "type": "const ValueType*",
+     "python": "",
+     "confidence": "KNOWN",
+     "note": "[added by shell scaffold task]"
+    },
+    {
+     "cpp": "ElementType* begin() / end()",
+     "name": "begin",
+     "kind": "method",
+     "type": "",
+     "python": "",
+     "confidence": "KNOWN",
+     "note": "Range-based for yields TPair<KeyType, ValueType>& with .Key and .Value. [added by shell scaffold task]"
     }
    ],
    "class_confidence": "KNOWN",
@@ -1039,6 +1183,24 @@
      "python": "",
      "confidence": "KNOWN",
      "note": ""
+    },
+    {
+     "cpp": "void Empty(int32 ExpectedNumElements = 0)",
+     "name": "Empty",
+     "kind": "method",
+     "type": "void",
+     "python": "",
+     "confidence": "KNOWN",
+     "note": "[added by shell scaffold task]"
+    },
+    {
+     "cpp": "int32 Num() const",
+     "name": "Num",
+     "kind": "method",
+     "type": "int32",
+     "python": "",
+     "confidence": "KNOWN",
+     "note": "[added by shell scaffold task]"
     }
    ],
    "class_confidence": "KNOWN",
@@ -1061,6 +1223,33 @@
      "python": "",
      "confidence": "KNOWN",
      "note": ""
+    },
+    {
+     "cpp": "T* operator->() const",
+     "name": "operator->",
+     "kind": "method",
+     "type": "T*",
+     "python": "",
+     "confidence": "KNOWN",
+     "note": "[added by shell scaffold task]"
+    },
+    {
+     "cpp": "operator T*() const",
+     "name": "operator T*",
+     "kind": "method",
+     "type": "",
+     "python": "",
+     "confidence": "KNOWN",
+     "note": "Implicit conversion to a raw pointer. Compare with nullptr directly. [added by shell scaffold task]"
+    },
+    {
+     "cpp": "TObjectPtr& operator=(T* Other)",
+     "name": "operator=",
+     "kind": "method",
+     "type": "",
+     "python": "",
+     "confidence": "KNOWN",
+     "note": "[added by shell scaffold task]"
     }
    ],
    "class_confidence": "KNOWN",
@@ -1092,6 +1281,15 @@
      "python": "",
      "confidence": "KNOWN",
      "note": ""
+    },
+    {
+     "cpp": "TWeakObjectPtr& operator=(U* Object)",
+     "name": "operator=",
+     "kind": "method",
+     "type": "",
+     "python": "",
+     "confidence": "KNOWN",
+     "note": "Assign from a raw pointer of T or a derived class. [added by shell scaffold task]"
     }
    ],
    "class_confidence": "KNOWN",
@@ -1195,6 +1393,42 @@
      "python": "",
      "confidence": "KNOWN",
      "note": ""
+    },
+    {
+     "cpp": "FVector operator+(const FVector& V) const",
+     "name": "operator+",
+     "kind": "method",
+     "type": "FVector",
+     "python": "",
+     "confidence": "KNOWN",
+     "note": "[added by shell scaffold task]"
+    },
+    {
+     "cpp": "FVector operator-(const FVector& V) const",
+     "name": "operator-",
+     "kind": "method",
+     "type": "FVector",
+     "python": "",
+     "confidence": "KNOWN",
+     "note": "[added by shell scaffold task]"
+    },
+    {
+     "cpp": "FVector operator-() const",
+     "name": "operator-",
+     "kind": "method",
+     "type": "FVector",
+     "python": "",
+     "confidence": "KNOWN",
+     "note": "[added by shell scaffold task]"
+    },
+    {
+     "cpp": "FVector operator*(double Scale) const",
+     "name": "operator*",
+     "kind": "method",
+     "type": "FVector",
+     "python": "",
+     "confidence": "KNOWN",
+     "note": "[added by shell scaffold task]"
     }
    ],
    "python_file": "NoExportTypes.h",
@@ -1249,6 +1483,24 @@
      "python": "",
      "confidence": "KNOWN",
      "note": "(1,1)"
+    },
+    {
+     "cpp": "FVector2D operator+(const FVector2D& V) const",
+     "name": "operator+",
+     "kind": "method",
+     "type": "FVector2D",
+     "python": "",
+     "confidence": "KNOWN",
+     "note": "[added by shell scaffold task]"
+    },
+    {
+     "cpp": "FVector2D operator-(const FVector2D& V) const",
+     "name": "operator-",
+     "kind": "method",
+     "type": "FVector2D",
+     "python": "",
+     "confidence": "KNOWN",
+     "note": "[added by shell scaffold task]"
     }
    ],
    "python_file": "NoExportTypes.h",
@@ -1798,6 +2050,33 @@
      "python": "",
      "confidence": "KNOWN",
      "note": ""
+    },
+    {
+     "cpp": "TMap<FString, TSharedPtr<FJsonValue>> Values",
+     "name": "Values",
+     "kind": "property",
+     "type": "TMap<FString, TSharedPtr<FJsonValue>>",
+     "python": "",
+     "confidence": "KNOWN",
+     "note": "Public member: iterate it to read an object with unknown keys (manifest sections). [added by shell scaffold task]"
+    },
+    {
+     "cpp": "bool TryGetBoolField(FStringView FieldName, bool& OutBool) const",
+     "name": "TryGetBoolField",
+     "kind": "method",
+     "type": "bool",
+     "python": "",
+     "confidence": "KNOWN",
+     "note": "[added by shell scaffold task]"
+    },
+    {
+     "cpp": "bool TryGetArrayField(FStringView FieldName, const TArray<TSharedPtr<FJsonValue>>*& OutArray) const",
+     "name": "TryGetArrayField",
+     "kind": "method",
+     "type": "bool",
+     "python": "",
+     "confidence": "KNOWN",
+     "note": "[added by shell scaffold task]"
     }
    ],
    "class_confidence": "KNOWN",
@@ -1931,6 +2210,15 @@
      "python": "",
      "confidence": "KNOWN",
      "note": ""
+    },
+    {
+     "cpp": "static UClass* StaticClass()",
+     "name": "StaticClass",
+     "kind": "macro",
+     "type": "UClass*",
+     "python": "",
+     "confidence": "KNOWN",
+     "note": "Generated by UHT for every UCLASS (ASunturnDirector::StaticClass()). [added by shell scaffold task]"
     }
    ],
    "class_confidence": "KNOWN",
@@ -12715,6 +13003,315 @@
    ],
    "class_confidence": "VERIFIED",
    "side": "editor_python"
+  },
+  {
+   "name": "FTextureParameterValue",
+   "kind": "struct",
+   "module": "Engine",
+   "include": "Materials/MaterialInstance.h",
+   "base": "",
+   "python": "unreal.TextureParameterValue",
+   "note": "Element of UMaterialInstance::TextureParameterValues. [added by shell scaffold task]",
+   "members": [
+    {
+     "cpp": "FMaterialParameterInfo ParameterInfo",
+     "name": "ParameterInfo",
+     "kind": "property",
+     "type": "FMaterialParameterInfo",
+     "python": "parameter_info",
+     "confidence": "VERIFIED",
+     "note": "[added by shell scaffold task]"
+    },
+    {
+     "cpp": "TObjectPtr<UTexture> ParameterValue",
+     "name": "ParameterValue",
+     "kind": "property",
+     "type": "TObjectPtr<UTexture>",
+     "python": "parameter_value",
+     "confidence": "VERIFIED",
+     "note": "[added by shell scaffold task]"
+    }
+   ],
+   "class_confidence": "VERIFIED",
+   "side": "cpp"
+  },
+  {
+   "name": "TPair",
+   "kind": "struct",
+   "module": "Core",
+   "include": "Templates/Tuple.h",
+   "base": "",
+   "python": "",
+   "note": "Element type of TMap (via CoreMinimal.h). [added by shell scaffold task]",
+   "members": [
+    {
+     "cpp": "KeyType Key",
+     "name": "Key",
+     "kind": "property",
+     "type": "",
+     "python": "",
+     "confidence": "KNOWN",
+     "note": "[added by shell scaffold task]"
+    },
+    {
+     "cpp": "ValueType Value",
+     "name": "Value",
+     "kind": "property",
+     "type": "",
+     "python": "",
+     "confidence": "KNOWN",
+     "note": "[added by shell scaffold task]"
+    }
+   ],
+   "class_confidence": "KNOWN",
+   "side": "cpp"
+  },
+  {
+   "name": "TSharedPtr",
+   "kind": "class",
+   "module": "Core",
+   "include": "Templates/SharedPointer.h",
+   "base": "",
+   "python": "",
+   "note": "Via CoreMinimal.h. Used by the Json module. [added by shell scaffold task]",
+   "members": [
+    {
+     "cpp": "bool IsValid() const",
+     "name": "IsValid",
+     "kind": "method",
+     "type": "bool",
+     "python": "",
+     "confidence": "KNOWN",
+     "note": "[added by shell scaffold task]"
+    },
+    {
+     "cpp": "T* Get() const",
+     "name": "Get",
+     "kind": "method",
+     "type": "T*",
+     "python": "",
+     "confidence": "KNOWN",
+     "note": "[added by shell scaffold task]"
+    },
+    {
+     "cpp": "T* operator->() const",
+     "name": "operator->",
+     "kind": "method",
+     "type": "T*",
+     "python": "",
+     "confidence": "KNOWN",
+     "note": "[added by shell scaffold task]"
+    },
+    {
+     "cpp": "T& operator*() const",
+     "name": "operator*",
+     "kind": "method",
+     "type": "T&",
+     "python": "",
+     "confidence": "KNOWN",
+     "note": "[added by shell scaffold task]"
+    },
+    {
+     "cpp": "void Reset()",
+     "name": "Reset",
+     "kind": "method",
+     "type": "void",
+     "python": "",
+     "confidence": "KNOWN",
+     "note": "[added by shell scaffold task]"
+    }
+   ],
+   "class_confidence": "KNOWN",
+   "side": "cpp"
+  },
+  {
+   "name": "TSharedRef",
+   "kind": "class",
+   "module": "Core",
+   "include": "Templates/SharedPointer.h",
+   "base": "",
+   "python": "",
+   "note": "Via CoreMinimal.h. Never null. [added by shell scaffold task]",
+   "members": [
+    {
+     "cpp": "T* operator->() const",
+     "name": "operator->",
+     "kind": "method",
+     "type": "T*",
+     "python": "",
+     "confidence": "KNOWN",
+     "note": "[added by shell scaffold task]"
+    },
+    {
+     "cpp": "T& Get() const",
+     "name": "Get",
+     "kind": "method",
+     "type": "T&",
+     "python": "",
+     "confidence": "KNOWN",
+     "note": "[added by shell scaffold task]"
+    }
+   ],
+   "class_confidence": "KNOWN",
+   "side": "cpp"
+  },
+  {
+   "name": "FJsonValue",
+   "kind": "class",
+   "module": "Json",
+   "include": "Dom/JsonValue.h",
+   "base": "",
+   "python": "",
+   "note": "Quiet TryGet* accessors (the As* accessors log errors on type mismatch). [added by shell scaffold task]",
+   "members": [
+    {
+     "cpp": "bool TryGetString(FString& OutString) const",
+     "name": "TryGetString",
+     "kind": "method",
+     "type": "bool",
+     "python": "",
+     "confidence": "KNOWN",
+     "note": "[added by shell scaffold task]"
+    },
+    {
+     "cpp": "bool TryGetNumber(double& OutNumber) const",
+     "name": "TryGetNumber",
+     "kind": "method",
+     "type": "bool",
+     "python": "",
+     "confidence": "KNOWN",
+     "note": "Has overloads for other number types; pass a double. [added by shell scaffold task]"
+    },
+    {
+     "cpp": "bool TryGetBool(bool& OutBool) const",
+     "name": "TryGetBool",
+     "kind": "method",
+     "type": "bool",
+     "python": "",
+     "confidence": "KNOWN",
+     "note": "[added by shell scaffold task]"
+    },
+    {
+     "cpp": "bool TryGetArray(const TArray<TSharedPtr<FJsonValue>>*& OutArray) const",
+     "name": "TryGetArray",
+     "kind": "method",
+     "type": "bool",
+     "python": "",
+     "confidence": "KNOWN",
+     "note": "[added by shell scaffold task]"
+    },
+    {
+     "cpp": "bool TryGetObject(const TSharedPtr<FJsonObject>*& Object) const",
+     "name": "TryGetObject",
+     "kind": "method",
+     "type": "bool",
+     "python": "",
+     "confidence": "KNOWN",
+     "note": "[added by shell scaffold task]"
+    }
+   ],
+   "class_confidence": "KNOWN",
+   "side": "cpp"
+  },
+  {
+   "name": "FTexture",
+   "kind": "class",
+   "module": "Engine",
+   "include": "TextureResource.h",
+   "base": "",
+   "python": "",
+   "note": "Render-thread texture base; FCanvasTileItem takes const FTexture*. [added by shell scaffold task]",
+   "members": [],
+   "class_confidence": "KNOWN",
+   "side": "cpp"
+  },
+  {
+   "name": "FTextureResource",
+   "kind": "class",
+   "module": "Engine",
+   "include": "TextureResource.h",
+   "base": "FTexture",
+   "python": "",
+   "note": "UTexture2D::GetResource() returns FTextureResource*. Include TextureResource.h where the pointer is passed as const FTexture* (the derived-to-base conversion needs the complete type). [added by shell scaffold task]",
+   "members": [],
+   "class_confidence": "KNOWN",
+   "side": "cpp"
+  },
+  {
+   "name": "EngineContent",
+   "kind": "namespace",
+   "module": "Engine",
+   "include": "(asset paths)",
+   "base": "",
+   "python": "",
+   "note": "Engine content the shell loads by path with LoadObject(..., LOAD_NoWarn | LOAD_Quiet) and null-checks. [added by shell scaffold task]",
+   "members": [
+    {
+     "cpp": "/Engine/BasicShapes/Cube.Cube",
+     "name": "Cube",
+     "kind": "property",
+     "type": "UStaticMesh",
+     "python": "",
+     "confidence": "KNOWN",
+     "note": "100 cm cube, pivot at the centre. Present in every engine install since UE4. [added by shell scaffold task]"
+    },
+    {
+     "cpp": "/Engine/BasicShapes/Sphere.Sphere",
+     "name": "Sphere",
+     "kind": "property",
+     "type": "UStaticMesh",
+     "python": "",
+     "confidence": "KNOWN",
+     "note": "100 cm diameter, pivot at the centre. [added by shell scaffold task]"
+    },
+    {
+     "cpp": "/Engine/BasicShapes/Cylinder.Cylinder",
+     "name": "Cylinder",
+     "kind": "property",
+     "type": "UStaticMesh",
+     "python": "",
+     "confidence": "KNOWN",
+     "note": "100 cm tall and wide, pivot at the centre. [added by shell scaffold task]"
+    },
+    {
+     "cpp": "/Engine/BasicShapes/Cone.Cone",
+     "name": "Cone",
+     "kind": "property",
+     "type": "UStaticMesh",
+     "python": "",
+     "confidence": "KNOWN",
+     "note": "100 cm, pivot at the centre. [added by shell scaffold task]"
+    },
+    {
+     "cpp": "/Engine/BasicShapes/Plane.Plane",
+     "name": "Plane",
+     "kind": "property",
+     "type": "UStaticMesh",
+     "python": "",
+     "confidence": "KNOWN",
+     "note": "100 x 100 cm, flat in XY, normal +Z. [added by shell scaffold task]"
+    },
+    {
+     "cpp": "/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial",
+     "name": "BasicShapeMaterial",
+     "kind": "property",
+     "type": "UMaterialInterface",
+     "python": "",
+     "confidence": "KNOWN",
+     "note": "Default material of the basic shapes. [added by shell scaffold task]"
+    },
+    {
+     "cpp": "BasicShapeMaterial vector parameter \"Color\"",
+     "name": "Color",
+     "kind": "property",
+     "type": "FLinearColor",
+     "python": "",
+     "confidence": "UNSURE",
+     "note": "Name believed to be Color. Fallback: unknown names are ignored by SetVectorParameterValueOnMaterials -> the stand-in keeps its default grey (no error). [added by shell scaffold task]"
+    }
+   ],
+   "class_confidence": "KNOWN",
+   "side": "cpp"
   }
  ],
  "cvars": [

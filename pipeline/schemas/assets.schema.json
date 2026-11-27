@@ -1,0 +1,127 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "sunturn/assets.schema.json",
+ "title": "assets.json",
+ "type": "object",
+ "properties": {
+  "format": {
+   "const": 1
+  },
+  "assets": {
+   "type": "object",
+   "propertyNames": {
+    "pattern": "^[a-z0-9_]+$"
+   },
+   "additionalProperties": {
+    "type": "object",
+    "properties": {
+     "bounds": {
+      "type": "array",
+      "items": {
+       "type": "array",
+       "items": {
+        "type": "number"
+       },
+       "minItems": 3,
+       "maxItems": 3
+      },
+      "minItems": 2,
+      "maxItems": 2
+     },
+     "category": {
+      "type": "string"
+     },
+     "layer": {
+      "enum": [
+       "fore",
+       "play",
+       "close",
+       "mid",
+       "distant"
+      ]
+     },
+     "tris": {
+      "type": "integer"
+     },
+     "materials": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "pattern": "^(opaque|foliage|glass|water|glow|emit_[a-z0-9_]+)$"
+      }
+     },
+     "sway": {
+      "enum": [
+       "none",
+       "canopy",
+       "tuft",
+       "cloth"
+      ]
+     },
+     "sockets": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "object",
+       "properties": {
+        "pos": {
+         "type": "array",
+         "items": {
+          "type": "number"
+         },
+         "minItems": 3,
+         "maxItems": 3
+        },
+        "yaw": {
+         "type": "number"
+        },
+        "rot": {
+         "type": "array",
+         "items": {
+          "type": "number"
+         },
+         "minItems": 4,
+         "maxItems": 4
+        },
+        "color": {
+         "oneOf": [
+          {
+           "type": "string",
+           "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+          },
+          {
+           "type": "array",
+           "items": {
+            "type": "number"
+           },
+           "minItems": 3,
+           "maxItems": 4
+          }
+         ]
+        },
+        "cd": {
+         "type": "number"
+        },
+        "radius": {
+         "type": "number"
+        }
+       },
+       "additionalProperties": false
+      }
+     },
+     "preview": {
+      "type": "string"
+     }
+    },
+    "additionalProperties": false,
+    "required": [
+     "bounds"
+    ]
+   }
+  }
+ },
+ "additionalProperties": false,
+ "required": [
+  "format",
+  "assets"
+ ]
+}

@@ -111,7 +111,7 @@ class Runner(object):
         self._reset()
         self.force = bool(force)
         self.paths = config.resolve_paths(LOG.warn)
-        LOG.open(self.paths.log_path)
+        LOG.begin(self.paths.log_path)
         self.engine_version = manifest.engine_version_string()
         LOG.info("Sunturn setup %s starting (force=%s, engine %s)" % (
             config.PACKAGE_VERSION, self.force, self.engine_version))

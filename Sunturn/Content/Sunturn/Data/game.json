@@ -1,0 +1,33 @@
+{
+  "format": 1,
+  "first": "prologue",
+  "finale": "finale",
+  "player": {"rig": "stick", "outfit": {"hat": "straw"}},
+  "companion": {"rig": "stick", "outfit": {}},
+  "chapters": [
+    {"id": "prologue", "numeral": "P", "map": [0.52, 0.42], "lens": "", "playable": true},
+    {"id": "kapadokya", "numeral": "I", "map": [0.58, 0.40], "lens": "dawn", "playable": true},
+    {"id": "samarkand", "numeral": "II", "map": [0.68, 0.38], "lens": "", "playable": false},
+    {"id": "jaipur", "numeral": "III", "map": [0.72, 0.48], "lens": "", "playable": false},
+    {"id": "nil", "numeral": "IV", "map": [0.56, 0.50], "lens": "noon", "playable": true},
+    {"id": "aegean", "numeral": "V", "map": [0.53, 0.44], "lens": "", "playable": false},
+    {"id": "kenya", "numeral": "VI", "map": [0.58, 0.62], "lens": "", "playable": false},
+    {"id": "andes", "numeral": "VII", "map": [0.28, 0.70], "lens": "", "playable": false},
+    {"id": "yucatan", "numeral": "VIII", "map": [0.20, 0.48], "lens": "", "playable": false},
+    {"id": "prag", "numeral": "IX", "map": [0.50, 0.32], "lens": "blue_hour", "playable": true},
+    {"id": "japonya", "numeral": "X", "map": [0.86, 0.40], "lens": "evening", "playable": true},
+    {"id": "polynesia", "numeral": "XI", "map": [0.05, 0.62], "lens": "", "playable": false},
+    {"id": "kuzey", "numeral": "XII", "map": [0.50, 0.18], "lens": "midnight", "playable": true},
+    {"id": "finale", "numeral": "F", "map": [0.52, 0.42], "lens": "", "playable": true},
+    {"id": "sandbox", "numeral": "0", "map": [0.10, 0.10], "lens": "test", "playable": true},
+    {"id": "calibration", "numeral": "C", "map": [0.12, 0.10], "lens": "", "playable": true}
+  ],
+  "lenses": [
+    {"id": "dawn", "hour": 6.0, "color": "#ffc89a", "name": "lens_dawn"},
+    {"id": "noon", "hour": 12.0, "color": "#fff2b0", "name": "lens_noon"},
+    {"id": "blue_hour", "hour": 20.0, "color": "#7ea2ff", "name": "lens_blue_hour"},
+    {"id": "evening", "hour": 22.0, "color": "#ffb36b", "name": "lens_evening"},
+    {"id": "midnight", "hour": 0.0, "color": "#8affc8", "name": "lens_midnight"},
+    {"id": "test", "hour": 6.08, "color": "#ffffff", "name": "lens_test"}
+  ]
+}

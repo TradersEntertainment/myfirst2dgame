@@ -1,0 +1,61 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "sunturn/audio.schema.json",
+ "title": "audio.json",
+ "type": "object",
+ "properties": {
+  "format": {
+   "const": 1
+  },
+  "sounds": {
+   "type": "object",
+   "propertyNames": {
+    "pattern": "^[a-z0-9_]+$"
+   },
+   "additionalProperties": {
+    "type": "object",
+    "properties": {
+     "file": {
+      "type": "string"
+     },
+     "category": {
+      "enum": [
+       "music",
+       "ambience",
+       "sfx",
+       "ui"
+      ]
+     },
+     "loop": {
+      "type": "boolean"
+     },
+     "gain": {
+      "type": "number"
+     },
+     "pitch_var": {
+      "type": "number"
+     },
+     "positional": {
+      "type": "boolean"
+     },
+     "radius": {
+      "type": "number"
+     },
+     "length": {
+      "type": "number"
+     }
+    },
+    "additionalProperties": false,
+    "required": [
+     "file",
+     "category"
+    ]
+   }
+  }
+ },
+ "additionalProperties": false,
+ "required": [
+  "format",
+  "sounds"
+ ]
+}

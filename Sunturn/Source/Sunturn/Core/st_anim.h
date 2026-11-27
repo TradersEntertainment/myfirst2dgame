@@ -1,6 +1,40 @@
 // st_anim.h - puppet animation runtime: sample, cross-fade and layer clips, procedural
 // look-at, breathing, lean, spring chains, optional 12 fps quantisation ("on twos"), and
 // one world transform per part. Owner: M2.
+//
+// ---------------------------------------------------------------- clip-name contract
+// Code-driven puppets request clips by name (CORE_ARCHITECTURE 8). Lookup is variant-aware:
+// "<name>_<variant>" first (variant "cold" in snow chapters, Puppet::set_variant), then
+// "<name>". A missing base-layer clip falls back to "idle" (logged once per name); a missing
+// "idle" leaves the rest pose. st_player.h holds the lists as code:
+//   Lale  (player_clip_names): idle idle_hum idle_look walk hurry turn start stop hop
+//         carry_idle carry_walk carry_hurry carry2_idle carry2_walk reach reach_low reach_high
+//         pick_up put_down give push pull_hold crank astrolabe_raise astrolabe_hold
+//         astrolabe_turn astrolabe_lower stairs_up stairs_down ladder door_enter sit ride_stand
+//         ride_sit call point light_taper wave nod shake_head cheer paint
+//   Lokum (companion_clip_names): idle walk trot turn hide hidden unhide crane sleep wake
+//         stretch sit push pack_ride hop_off ride_sit light_offer
+// Suggested layering: locomotion (idle/walk/hurry/stairs/ladder/ride) on the base layer;
+// carry_*, astrolabe_* and reach/give/point on the upper layer (mask root = rig "upper",
+// default joint "spine"), so Lale can walk while she holds the astrolabe.
+// Clip events the code listens to: footstep_l, footstep_r, land, contact, chime, ratchet,
+// bell, call (others are forwarded to audio as "<rig>_<event>" if such a sound exists).
+// Rig sockets the code uses: hand_r, hand_l, back, head_top, lantern, hip. Part set: hat.
+//
+// ---------------------------------------------------------------- evaluation order (update)
+//  1. advance layer clocks (speed, loop wrap / one-shot clamp), collect crossed events
+//  2. base layer: rest pose overridden by the base clip's tracks; during a cross-fade the
+//     previous clip (still playing) or a frozen snapshot (fade interrupted) is slerped in
+//  3. upper layer over the mask joints (tracked joints only), blended by its weight
+//  4. model-space additives: lean (lean joint), breathing (breath joint), look-at (neck,
+//     head; yaw/pitch clamped to the joint limits, smoothed)
+//  5. forward kinematics in model space (relative to the root transform)
+//  6. spring chains in world space with fixed 1/240 s sub-steps (stable for any frame dt),
+//     driven by root motion, gravity and wind; corrections written back as rotations
+//  7. parts: world = root * model(joint) * part.local (+ breathing swell on breath parts)
+// With on_twos the clip sampling time is quantised to 1/12 s; fades, procedural motion and
+// springs stay smooth. Rotations change bone directions only: bone lengths are preserved
+// unless a clip has "pos" tracks.
 #pragma once
 
 #include <cstddef>
@@ -11,83 +45,163 @@
 #include <vector>
 
 #include "st_frame.h"
+#include "st_log.h"
 #include "st_math.h"
 #include "st_rig.h"
 #include "st_types.h"
 
 namespace st {
 
-// A clip layer. Layer 0 is the full-body base; layer 1 is an additive-free override for a
-// joint subset (upper body: carrying, astrolabe raise) blended by weight.
+// One clip layer. Layer 0 (base) covers the full body; the upper layer overrides the tracked
+// joints under its mask root, blended by weight.
 struct ClipLayerState {
     const Clip* clip = nullptr;
-    const Clip* prev = nullptr;      // cross-fading from
-    float time = 0.0f;
+    const Clip* prev = nullptr;      // cross-fading from (still advancing)
+    float time = 0.0f;               // seconds into clip (unquantised)
     float prev_time = 0.0f;
     float fade = 0.0f;               // remaining fade time
     float fade_total = 0.0f;
     float speed = 1.0f;
-    float weight = 1.0f;
+    float prev_speed = 1.0f;
+    float weight = 1.0f;             // current layer weight (upper layer)
+    float target_weight = 1.0f;
+    float weight_rate = 0.0f;        // weight units per second
     bool finished = false;           // non-looping clip reached its end
+    bool from_snapshot = false;      // fading from a frozen pose (interrupted fade)
+    bool fresh = true;               // events at the start frame fire on the next update
 };
 
 class Puppet {
 public:
-    // outfit: (set, variant) pairs; parts of other variants are hidden. asset names are
-    // resolved to NameIds once through intern (FrameView::names owner).
+    // outfit: (set, variant) pairs overriding the rig's outfit; parts of other variants are
+    // hidden. A set with no chosen variant shows its first part. rig and clips must outlive
+    // the puppet. All buffers are sized here: update/emit do not allocate.
     void init(const Rig& rig, const ClipSet& clips, const std::vector<std::pair<std::string, std::string>>& outfit,
               std::uint32_t puppet_id);
-    void set_variant(std::string_view variant);  // clip variant suffix ("cold")
-    // Base layer: cross-fades to clip name over fade seconds. Unknown names fall back to "idle"
-    // (logged once). Re-playing the current looping clip does nothing.
+    void set_log(Log* log) { log_ = log; }           // problems are logged once each
+    void set_variant(std::string_view variant);      // clip variant suffix ("cold")
+    void set_outfit(std::string_view set, std::string_view variant);  // runtime part swap
+
+    // Base layer: cross-fades to clip name over fade seconds (0 = cut). Unknown names fall back
+    // to "idle" (logged once). Re-playing the current looping clip only updates the speed;
+    // re-playing a one-shot restarts it. speed < 0 is treated as 0.
     void play(std::string_view clip, float fade, float speed);
-    // Upper-body layer over the joints below mask_root (e.g. "spine"). weight 0 disables.
+    void set_speed(float speed);                     // base clip playback speed
+    // Walk sync: speed = ground_speed / clip.root_speed (unchanged if the clip has none).
+    void sync_speed(float ground_speed_mps);
+    // Upper-body layer over the joints below mask_root ("" = the rig's "upper" joint). The
+    // layer weight ramps to weight over fade seconds; weight <= 0 or clip "" fades it out.
+    // Unknown clips are logged once and stop the layer (no idle fallback here).
     void play_upper(std::string_view clip, std::string_view mask_root, float fade, float weight);
+    void stop_upper(float fade) { play_upper(std::string_view(), std::string_view(), fade, 0.0f); }
     bool finished() const;           // base clip finished (non-looping)
+    bool upper_finished() const;     // upper clip finished or no upper clip
     float base_time() const;
+    std::string_view base_clip() const;   // "" when none
+    std::string_view upper_clip() const;
+    float upper_weight() const { return upper_.weight; }
+    bool has_clip(std::string_view name) const;
 
     void set_root(const Xform& world);   // root transform (rail position, facing yaw)
+    void set_root_yaw(Vec3 pos, float yaw_deg);  // convenience: keeps the root scale
+    const Xform& root() const { return root_; }
     void set_look_target(const Vec3* world_target);  // nullptr = no look-at
-    void set_lean(float lean);           // -1..1 forward lean from acceleration
+    void set_lean(float lean);           // -1..1 forward lean from acceleration (smoothed)
     void set_on_twos(bool on);           // quantise sampled clip time to 12 fps
     void set_part_visible(std::string_view part, bool visible);
+    bool part_visible(std::size_t i) const;
+    void reset_springs();                // snap spring chains to the animated pose (teleports)
 
-    // Advances clips, springs (with wind), breathing. Collects clip events crossed this step.
+    // Advances clips, springs (with wind, m/s), breathing. Collects clip events crossed.
     void update(float dt, Vec3 wind);
     // Event names crossed since the last call (footsteps etc.), then clears.
     void drain_events(std::vector<std::string>& out);
+    // Same without copies: the events stay valid while the ClipSet lives.
+    const std::vector<const ClipEvent*>& pending_events() const { return events_; }
+    void clear_events() { events_.clear(); }
 
-    Xform socket_world(std::string_view socket) const;
-    Xform joint_world(Index joint) const;
+    Xform socket_world(std::string_view socket) const;  // root when unknown
+    Xform socket_world(Index socket) const;
+    Xform joint_world(Index joint) const;                // root when out of range
+    Xform joint_model(Index joint) const;                // relative to the root
+    Xform part_world(std::size_t part) const;
     // Appends this puppet's parts (world transforms) to parts and fills view. part_assets
     // holds the NameId of part_asset(i) for every part (resolved once by the caller).
     void emit_parts(PuppetView& view, std::vector<PuppetPart>& parts, const std::vector<NameId>& part_assets) const;
     std::size_t part_count() const;
     const std::string& part_asset(std::size_t i) const;
+    const Rig* rig() const { return rig_; }
 
 private:
+    struct JointPose {
+        Quat rot;
+        Vec3 pos;
+    };
+    struct SpringNode {
+        Index joint = no_index;
+        Vec3 tip_local;              // bone end in the joint's local frame
+        float length = 0.1f;
+        std::size_t chain = 0;
+        Vec3 p;                      // simulated tip (world)
+        Vec3 v;
+        Vec3 p_sub_prev;             // tip before the last sub-step (render interpolation)
+        Vec3 target_prev;            // animated tip at the previous update (world)
+        Vec3 origin_prev;
+    };
+
+    const Clip* resolve(std::string_view name, bool fallback_idle);
+    void warn_once(std::string_view what, std::string_view name);
+    void apply_outfit();
+    void build_mask(Index root_joint);
+    void start_layer(ClipLayerState& layer, const Clip* clip, float fade, float speed,
+                     const std::vector<JointPose>& current, std::vector<JointPose>& snapshot);
+    void advance_layer(ClipLayerState& layer, float dt, bool collect);
+    void sample(const Clip* clip, float time, std::vector<JointPose>& pose, const std::vector<std::uint8_t>* mask) const;
+    void eval_layer(const ClipLayerState& layer, const std::vector<JointPose>& under, std::vector<JointPose>& out,
+                    const std::vector<JointPose>& snapshot, const std::vector<std::uint8_t>* mask);
+    void collect_events(const Clip* clip, float t0, float t1, bool inclusive_start);
+    void forward_kinematics(Index from_joint);
     void solve_world();
+    void step_springs(float dt, Vec3 wind);
+
     const Rig* rig_ = nullptr;
     const ClipSet* clips_ = nullptr;
+    Log* log_ = nullptr;
     std::uint32_t id_ = 0;
     std::string variant_;
+    std::vector<std::pair<std::string, std::string>> outfit_;
+    std::vector<std::string> warned_;
     ClipLayerState base_;
     ClipLayerState upper_;
+    Index mask_root_ = no_index;
     std::vector<std::uint8_t> upper_mask_;
-    std::vector<Xform> local_;
-    std::vector<Xform> world_;
-    std::vector<std::uint8_t> part_visible_;
-    std::vector<Quat> spring_offsets_;
-    std::vector<Vec3> spring_vel_;
+    std::vector<JointPose> rest_;
+    std::vector<JointPose> base_pose_;     // base layer output
+    std::vector<JointPose> upper_pose_;    // upper layer output (mask joints; base elsewhere)
+    std::vector<JointPose> tmp_;
+    std::vector<JointPose> snap_base_;
+    std::vector<JointPose> snap_upper_;
+    std::vector<JointPose> local_;         // final local pose
+    std::vector<Quat> additive_;           // model-space additive rotation per joint
+    std::vector<Xform> model_;             // model space (relative to root_)
+    std::vector<std::uint8_t> affected_;
+    std::vector<std::uint8_t> part_outfit_;
+    std::vector<std::uint8_t> part_shown_;
+    std::vector<SpringNode> springs_;
+    std::vector<const ClipEvent*> events_;
     Xform root_;
+    Xform root_prev_;
     Vec3 look_target_;
     bool has_look_ = false;
     float look_yaw_ = 0.0f;
     float look_pitch_ = 0.0f;
+    float lean_target_ = 0.0f;
     float lean_ = 0.0f;
-    float breath_t_ = 0.0f;
+    float breath_phase_ = 0.0f;
+    float breath_s_ = 0.0f;
+    float spring_acc_ = 0.0f;
+    bool springs_ready_ = false;
     bool on_twos_ = true;
-    std::vector<std::string> events_;
 };
 
 }  // namespace st

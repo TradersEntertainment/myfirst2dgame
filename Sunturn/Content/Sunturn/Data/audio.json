@@ -1,0 +1,24 @@
+{
+  "format": 1,
+  "sounds": {
+    "tmp_theme": {"file": "audio/music/tmp_theme.ogg", "category": "music", "loop": false, "gain": 0.9, "length": 95.0},
+    "tmp_finale_theme": {"file": "audio/music/tmp_finale_theme.ogg", "category": "music", "loop": false, "gain": 0.9, "length": 60.0},
+    "tmp_amb_night": {"file": "audio/ambience/tmp_amb_night.ogg", "category": "ambience", "loop": true, "gain": 0.8},
+    "tmp_amb_dawn": {"file": "audio/ambience/tmp_amb_dawn.ogg", "category": "ambience", "loop": true, "gain": 0.8},
+    "tmp_amb_wind": {"file": "audio/ambience/tmp_amb_wind.ogg", "category": "ambience", "loop": true, "gain": 0.6},
+    "tmp_amb_room": {"file": "audio/ambience/tmp_amb_room.ogg", "category": "ambience", "loop": true, "gain": 0.7},
+    "tmp_fire_loop": {"file": "audio/sfx/tmp_fire_loop.ogg", "category": "sfx", "loop": true, "gain": 0.7, "positional": true, "radius": 10},
+    "tmp_kettle_loop": {"file": "audio/sfx/tmp_kettle_loop.ogg", "category": "sfx", "loop": true, "gain": 0.5, "positional": true, "radius": 6},
+    "tmp_rooster": {"file": "audio/sfx/tmp_rooster.wav", "category": "sfx", "gain": 0.9, "pitch_var": 0.03, "positional": true, "radius": 40},
+    "tmp_bell": {"file": "audio/sfx/tmp_bell.wav", "category": "sfx", "gain": 0.8, "pitch_var": 0.0, "positional": true, "radius": 20},
+    "tmp_click": {"file": "audio/sfx/tmp_click.wav", "category": "sfx", "gain": 0.7, "pitch_var": 0.05, "positional": true, "radius": 12},
+    "tmp_gate_open": {"file": "audio/sfx/tmp_gate_open.wav", "category": "sfx", "gain": 0.8, "positional": true, "radius": 20},
+    "tmp_chime": {"file": "audio/sfx/tmp_chime.wav", "category": "sfx", "gain": 0.8, "positional": false},
+    "tmp_light_caught": {"file": "audio/sfx/tmp_light_caught.wav", "category": "sfx", "gain": 1.0, "positional": false},
+    "tmp_pigeons": {"file": "audio/sfx/tmp_pigeons.wav", "category": "sfx", "gain": 0.7, "pitch_var": 0.08, "positional": true, "radius": 20},
+    "tmp_step_stone": {"file": "audio/sfx/tmp_step_stone.wav", "category": "sfx", "gain": 0.4, "pitch_var": 0.1, "positional": true, "radius": 10},
+    "tmp_step_wood": {"file": "audio/sfx/tmp_step_wood.wav", "category": "sfx", "gain": 0.4, "pitch_var": 0.1, "positional": true, "radius": 10},
+    "tmp_ui_open": {"file": "audio/ui/tmp_ui_open.wav", "category": "ui", "gain": 0.6},
+    "tmp_astrolabe_ratchet": {"file": "audio/ui/tmp_astrolabe_ratchet.wav", "category": "ui", "gain": 0.5, "pitch_var": 0.04}
+  }
+}

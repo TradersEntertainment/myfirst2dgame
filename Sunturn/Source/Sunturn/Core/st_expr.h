@@ -13,7 +13,10 @@
 //   name    := [a-z_][a-z0-9_]* ("." [a-z0-9_]+)*
 //
 // Values are float. Comparisons and logic yield 0 or 1; any non-zero value is true.
-// Division or modulo by zero yields 0. No short-circuit (expressions have no side effects).
+// Division or modulo by zero yields 0. "a % b" is mod(a, b) (result has the sign of b).
+// No short-circuit (expressions have no side effects). Keywords: and or not true false.
+// Identifiers are case-sensitive and lowercase; "pi" is a constant. Constant sub-expressions
+// are folded at compile time (pure numeric operators and functions only).
 #pragma once
 
 #include <cstdint>
@@ -67,6 +70,7 @@ enum class Func : std::uint8_t {
     Times,      // count(entity): how many times (trigger fired, interactable used)
     Holds,      // holds(slot [, item]): slot contains item / anything
     HasLens,    // has_lens(name): global progress (lens ids from game.json)
+    Locked,     // locked(): player input is locked (a cutscene / lock_input is active)
     Count
 };
 
@@ -113,7 +117,24 @@ public:
     virtual StrId intern(std::string_view s) = 0;
     // Whether a lens id exists in game.json (for has_lens).
     virtual bool is_lens(std::string_view id) const = 0;
+    // Whether name is a state the entity can be in (for state(entity, name)): schedule state
+    // names / scripted / hidden for actors, pose names for props, item and companion/player
+    // mode names. The default accepts everything.
+    virtual bool is_state_name(EntityRef entity, std::string_view name) const {
+        (void)entity;
+        (void)name;
+        return true;
+    }
 };
+
+// The entity refs the loader registers for "lale" and "lokum".
+constexpr EntityRef lale_ref() { return EntityRef{EntityKind::Player, 0}; }
+constexpr EntityRef lokum_ref() { return EntityRef{EntityKind::Companion, 0}; }
+
+// Hard limits of the language (compile errors beyond them).
+constexpr std::int32_t expr_max_depth = 32;
+constexpr std::int32_t expr_max_stack = 32;
+constexpr std::int32_t expr_max_length = 4096;  // source bytes
 
 struct CompileError {
     std::string message;
@@ -140,8 +161,18 @@ struct EvalContext {
     const WorldQuery* world = nullptr;
 };
 
-// Never allocates. Returns 0 for an empty program. NaN results are replaced by 0.
+// Never allocates. Returns 0 for an empty program. NaN/inf results are replaced by 0.
+// Malformed programs (not produced by compile_expr) evaluate to 0 instead of crashing.
 float eval_expr(const Program& p, const EvalContext& ctx);
+
+// Pure numeric function value (no world queries); used by the evaluator and constant
+// folding. args has the function's numeric arguments in call order.
+float eval_pure_func(Func f, const float* args, std::int32_t argc, const float* builtins);
+// True for functions answered by WorldQuery (holding, at, ... locked).
+bool func_is_world_query(Func f);
+// Parses a name of a builtin; false if unknown.
+bool builtin_from_name(std::string_view name, Builtin& out);
+bool func_from_name(std::string_view name, Func& out);
 inline bool truthy(float v) { return v != 0.0f; }
 
 }  // namespace st

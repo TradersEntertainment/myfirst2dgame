@@ -37,20 +37,20 @@ MOODS = {
         sky_power=1.0, sun_glow=("#ffd09a", 2.2, 6.0), stars=0.0, moon=False,
         window=1.6, lamp=2.5, lamp_w=8.0, candle_w=1.2, window_w=6.0,
         fog=dict(density=0.0045, falloff=0.06, base_h=0.0, colour="#d9b7b8", sun_power=1.4, sun_exp=6,
-                 sun_colour="#ffbf8a", start=6.0, max_dist=700.0, mist_density=0.03, mist_falloff=1.1,
+                 sun_colour="#ffbf8a", start=6.0, max_dist=700.0, mist_density=0.06, mist_falloff=1.0,
                  mist_h=0.0, mist_start=14.0, max_opacity=0.8),
         exposure=0.4, grade=dict(sat=1.25, shadow_tint=(0.94, 0.95, 1.08), highlight_tint=(1.05, 1.0, 0.94)),
-        bloom=dict(threshold=2.5, strength=0.3), samples=72),
+        bloom=dict(threshold=2.5, strength=0.3), samples=56),
     "night": dict(
-        to_sun=_dir((0.55, 0.65, 0.55)), sun_col=(0.6, 0.72, 1.0), sun_power=0.55, sun_angle=1.0,
-        amb_col=(0.12, 0.16, 0.34), amb_power=0.36,
+        to_sun=_dir((-0.3, 0.85, 0.45)), sun_col=(0.6, 0.72, 1.0), sun_power=0.7, sun_angle=1.0,
+        amb_col=(0.1, 0.14, 0.32), amb_power=0.26,
         sky=[(0.0, "#2b3a6a"), (0.06, "#25305e"), (0.25, "#18204a"), (1.0, "#0c1230")],
         sky_power=1.0, sun_glow=("#8fa4d8", 0.5, 30.0), stars=1.0, moon=True,
-        window=4.5, lamp=9.0, lamp_w=70.0, candle_w=6.0, window_w=16.0,
+        window=4.5, lamp=9.0, lamp_w=150.0, candle_w=7.0, window_w=30.0,
         fog=dict(density=0.004, falloff=0.06, base_h=0.0, colour="#2a3766", sun_power=0.0, start=6.0,
                  max_dist=700.0, mist_density=0.012, mist_falloff=1.0, mist_h=0.0, mist_start=14.0, max_opacity=0.75),
         exposure=1.35, grade=dict(sat=1.08, shadow_tint=(0.92, 0.97, 1.1), highlight_tint=(1.08, 1.0, 0.9)),
-        bloom=dict(threshold=1.2, strength=0.55), samples=112),
+        bloom=dict(threshold=1.2, strength=0.55), samples=96),
     "noon": dict(
         to_sun=_dir((-0.32, 0.3, 0.9)), sun_col=(1.0, 0.96, 0.9), sun_power=8.5, sun_angle=2.0,
         amb_col=(0.5, 0.62, 0.9), amb_power=0.85,
@@ -60,7 +60,7 @@ MOODS = {
         fog=dict(density=0.003, falloff=0.05, base_h=0.0, colour="#c6d3e2", sun_power=0.0, start=8.0,
                  max_dist=700.0, max_opacity=0.7),
         exposure=-0.55, grade=dict(sat=1.04, shadow_tint=(0.95, 0.98, 1.06), highlight_tint=(1.03, 1.0, 0.96)),
-        bloom=dict(threshold=4.0, strength=0.15), samples=64),
+        bloom=dict(threshold=4.0, strength=0.15), samples=48),
 }
 
 # --------------------------------------------------------------------------------------------
@@ -159,7 +159,7 @@ def build_world(m):
         Lk.new(sep.outputs["Z"], hz.inputs["Value"])
         b2 = Nn.new("ShaderNodeMath"); b2.operation = "MULTIPLY"
         Lk.new(bright.outputs[0], b2.inputs[0]); Lk.new(hz.outputs["Result"], b2.inputs[1])
-        b3 = Nn.new("ShaderNodeMath"); b3.operation = "MULTIPLY"; b3.inputs[1].default_value = 3.0 * m["stars"]
+        b3 = Nn.new("ShaderNodeMath"); b3.operation = "MULTIPLY"; b3.inputs[1].default_value = 9.0 * m["stars"]
         Lk.new(b2.outputs[0], b3.inputs[0])
         sc = Nn.new("ShaderNodeVectorMath"); sc.operation = "SCALE"
         sc.inputs[0].default_value = (0.9, 0.93, 1.0)
@@ -259,7 +259,7 @@ def build_scene(mood="dawn", characters=True, backdrop=True, scatter=True, foreg
     PR.picket_fence("fence", -9.5, -7.1, loc=(0, 1.9, 0.0), seed=11)
     if scatter:
         avoid = [(-7.2, -1.9, 1.0, 4.8), (-1.6, -1.1, 1.0, 1.4), (-0.4, 1.3, 0.9, 1.8), (4.1, 4.7, 2.2, 2.9),
-                 (5.4, 6.9, 0.4, 1.5), (-0.3, 2.6, -1.7, 0.75)]
+                 (5.4, 6.9, 0.4, 1.5), (-0.3, 2.6, -2.7, 0.75)]
         N.scatter_verges(avoid=avoid)
     # ---- near backdrop
     if backdrop:
@@ -312,7 +312,7 @@ def build_scene(mood="dawn", characters=True, backdrop=True, scatter=True, foreg
            B.WIN["z"] + B.WIN["h"] / 2)
     build_lights(m, (lpos[0], lpos[1], lpos[2] - 0.02), win, candle_pos)
     if m["moon"]:
-        moon_dir = Vector((0.36, 1.0, 0.115)).normalized()
+        moon_dir = Vector((-0.139, 0.99, 0.125)).normalized()
         mo = C.sphere("moon", 9.0, loc=tuple(Vector((0, -16, 2.6)) + moon_dir * 600), seg=32, rings=16)
         mat = C.mat_emit("emit_moon", "#e8eeff", 6.0, base="#e8eeff")
         C.finish(mo, mat)
@@ -330,7 +330,7 @@ def setup_render(res=(1600, 900), samples=64, threads=2):
     cy.device = "CPU"
     cy.samples = samples
     cy.use_adaptive_sampling = True
-    cy.adaptive_threshold = 0.02
+    cy.adaptive_threshold = 0.03
     cy.use_denoising = True
     try:
         cy.denoiser = "OPENIMAGEDENOISE"
@@ -395,7 +395,7 @@ def finish_exr(m, exr, out_png, painterly=None, fog=True):
     print("[post] wrote", out_png)
     if painterly:
         pr = P.kuwahara(rgb, radius=5, sectors=8, q=8.0)
-        pr = P.grade(pr, sat=1.08, contrast=1.04)
+        pr = P.grade(pr, sat=1.0, contrast=1.03)
         pr = P.paper(pr, 0.02)
         P.save_display(pr.astype(np.float32), painterly, sc, exposure=m["exposure"])
         print("[post] wrote", painterly)

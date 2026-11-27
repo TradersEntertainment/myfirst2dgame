@@ -1,0 +1,31 @@
+{
+  "format": 1,
+  "lang": "en",
+  "strings": {
+    "ch_sandbox_title": "The Test Garden",
+    "ch_sandbox_place": "Sandbox — where everything is tried",
+    "ch_calibration_title": "Calibration Board",
+    "ch_calibration_place": "Calibration",
+    "cap_sandbox_hello": "Lokum is asleep. Ring the bell.",
+    "cap_sandbox_light": "The light is caught.",
+    "pc_sandbox": "Dawn in the test garden.",
+    "lens_dawn": "Dawn",
+    "lens_noon": "Noon",
+    "lens_blue_hour": "Blue Hour",
+    "lens_evening": "Evening",
+    "lens_midnight": "Midnight",
+    "lens_test": "Test",
+    "menu_continue": "Continue",
+    "menu_language": "Language",
+    "menu_quality": "Picture quality",
+    "menu_sound": "Sound",
+    "menu_quit": "Quit",
+    "menu_lang_tr": "Türkçe",
+    "menu_lang_en": "English",
+    "journal_map": "Map",
+    "journal_sketches": "Grandpa's sketches",
+    "journal_postcards": "Postcards",
+    "journal_lenses": "Lenses",
+    "journal_yet_to_come": "Yet to come"
+  }
+}

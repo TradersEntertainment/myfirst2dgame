@@ -187,9 +187,13 @@ struct StaticItem {
     bool cast_shadows = true;
 };
 
+// Pose positions: for a prop with a World anchor ("at": [x,y,z]) xform.pos is the absolute
+// position (base pose = at). For rail / entity anchors xform.pos is relative to the resolved
+// anchor point (base pose = 0; the anchor's own offset is in Anchor::pos). Rotation and scale
+// are absolute in the parent frame. Fields a pose omits are copied from the base pose.
 struct PropPose {
     StrId name = no_str;
-    Xform xform;                        // absolute in the parent frame
+    Xform xform;
     float emissive = 1.0f;
     bool visible = true;
     float opacity = 1.0f;
@@ -359,6 +363,11 @@ struct ZoneSpec {
 
 // ------------------------------------------------------------------ rules
 
+// Automatic variables (declared by the loader, never in "vars"):
+//   lokum.flame        Plain, writable: Lokum's candle is lit (initial from start.lokum_flame)
+//   <item>.lit         ItemFlag, writable: for flammable items (lit from Lokum's candle)
+//   <ride>.progress    Output 0..1 along the ride path; <ride>.active Output 0/1
+//   <puzzle>.<field>   Output: evaluator state (see each evaluator)
 enum class VarKind : std::uint8_t { Plain, Computed, Integrator, Output, ItemFlag };
 
 struct VarSpec {
@@ -405,12 +414,33 @@ enum class ActionKind : std::uint8_t {
     LalePlay, LaleFace, LaleGo,
     // presentation
     Sound, Music, Shot, ShotEnd, LockInput, UnlockInput, Fade, Teleport, StartRide,
-    Title, Caption, Burst, Checkpoint, Hint, HintClear, Lens, Journal, HourTo, Complete,
+    Title, Caption, Burst, Checkpoint, Hint, HintClear, Lens, Journal, HourTo, Complete, Credits,
     Count
 };
 
 std::string_view action_name(ActionKind k);  // JSON "do" value, e.g. "tween_var"
 
+// Per-kind field use (the loader fills exactly these; DATA_FORMATS R.2 lists the JSON keys):
+//   wait: time | wait_until: value | parallel: list_first/list_count (Chapter::child_lists)
+//   run, stop: target=Script | set: var, value | add: var, value, f1=mod (0 = none)
+//   tween_var: var, value=to, time, ease | give, take: target=Item
+//   place_item: target=Item, at (World/Rail/Entity) or target2=Slot
+//   seq_push: target=Puzzle, name=token | seq_reset: target=Puzzle
+//   pose: target=Prop, name=pose name, time, ease | show, hide: target=Prop/Light/Emitter
+//   actor_go: target=Actor, at, f0=speed (0 = the actor's speed)
+//   actor_play: target=Actor, name=clip, loop | actor_face: target=Actor, target2=entity or f0=yaw
+//   actor_show, actor_hide: target=Actor, time | actor_resume: target=Actor
+//   bubble: target=Actor/Player/Companion, list_first/list_count (Chapter::str_pool icons), time
+//   lokum_stay: has_at, at | lokum_go: at | lokum_play, lale_play: name=clip
+//   lale_face: target2=entity or f0=dir (+1/-1) | lale_go: at
+//   sound: name=sound id, has_at/at, f0=gain, f1=pitch | music: name=state
+//   shot: target=Shot, time=blend (< 0: the shot's blend) | shot_end: time=blend
+//   fade: f0=to (0 clear..1 covered), time, color | teleport: at, who (Player/Companion/Both)
+//   ride: target=Ride | caption: name=loc key, time | burst: target=Emitter, f0=count
+//   checkpoint: name=id | hint: target=entity | lens: name=lens id
+//   journal: mode 0 sketch (name=sketch id), 1 postcard, 2 open (name=page)
+//   hour_to: f0=to (continuous hours), time, ease
+// async is only meaningful for timed actions.
 struct Action {
     ActionKind kind = ActionKind::Wait;
     std::uint32_t line = 0;             // source position for runtime diagnostics
@@ -430,6 +460,9 @@ struct Action {
     Who who = Who::Player;
     bool async = false;                 // true: do not block the list on a timed action
     bool loop = false;                  // clips
+    bool has_at = false;                // at is given (optional for sound / lokum_stay)
+    std::uint8_t mode = 0;              // journal: 0 sketch, 1 postcard, 2 open
+    Color color = {0.0f, 0.0f, 0.0f, 1.0f};  // fade colour (linear)
 };
 
 struct ActionList {
@@ -507,11 +540,12 @@ struct SequenceSpec {
 };
 
 // Gears: pegs are slots; gear items have tooth counts.
-// "pegs": [{"slot": "peg_a", "pos": [x,y]}], "gears": {"gear_small": 8, "gear_big": 16},
-// "module": 0.05 (radius = teeth * module / 2), "drive": "peg_drive", "drive_teeth": 12,
-// "output": "peg_out", "output_teeth": 12, "speed": expr (drive turns per second),
+// "pegs": [{"id": "drive", "pos": [x,y], "teeth": 12} (fixed gear) | {"id": "pa", "slot": "peg_a",
+// "pos": [x,y]}], "gears": {"gear_small": 8, "gear_big": 16}, "module": 0.05 (radius = teeth *
+// module / 2), "drive": peg id, "output": peg id, "speed": expr (drive turns per second),
 // "tolerance": 0.04, "plane_z": 0.
-// Outputs: <id>.connected, <id>.ratio, <id>.speed, <id>.<slot>.angle (degrees, for binds).
+// Outputs: <id>.connected, <id>.ratio, <id>.speed, <id>.<peg>.angle (degrees, for binds),
+// <id>.<peg>.teeth (mounted tooth count, 0 = empty).
 struct GearPeg {
     Index slot = no_index;              // slot index (drive/output pegs may be fixed gears without a slot)
     std::string id;
@@ -618,9 +652,9 @@ struct AudioSpec {
     std::vector<SoundEmitter> emitters;
 };
 
-// "particles": [{"id": "dust", "kind": "dust", "box": [[..],[..]] | "at" + "size", "rate": 20,
-//   "life": 4, "size": 0.02, "color": "#fff0d0", "emissive": 0, "velocity": [0,0.1,0],
-//   "wind": 1, "if": expr, "binds": [...]}]
+// "particles": [{"id": "dust", "kind": "dust", "at": anchor (box centre), "box": [sx, sy, sz]
+//   (full size, m), "rate": 20, "life": 4, "particle_size": 0.02, "color": "#fff0d0",
+//   "emissive": 0, "velocity": [0,0.1,0], "wind": 1, "if": expr, "binds": [...]}]
 struct EmitterSpec {
     std::string id;
     StrId kind = no_str;
@@ -655,6 +689,7 @@ struct StartSpec {
     Anchor lokum_at;
     Index holding = no_index;
     bool has_lokum_at = false;
+    bool lokum_flame = true;            // "lokum_flame": initial value of the variable lokum.flame
 };
 
 // ------------------------------------------------------------------ the chapter
@@ -705,6 +740,11 @@ struct Chapter {
 
     // id -> entity (one namespace for all ids). Sorted by name for binary search.
     std::vector<std::pair<std::string, EntityRef>> ids;
+    // variable name (dotted) -> VarId, sorted by name for binary search.
+    std::vector<std::pair<std::string, VarId>> var_index;
+    // Data the static validator / tools report (not needed at runtime).
+    std::vector<StrId> loc_keys;        // every loc key referenced (meta, captions, postcard)
+    std::vector<StrId> sound_ids;       // every sound id referenced
 };
 
 // Lookup helpers (binary search over Chapter::ids / strings).
@@ -712,9 +752,24 @@ EntityRef find_entity(const Chapter& c, std::string_view id);
 StrId find_string(const Chapter& c, std::string_view s);
 std::string_view str_of(const Chapter& c, StrId id);
 std::string_view entity_id(const Chapter& c, EntityRef r);  // "" if none
+VarId find_var(const Chapter& c, std::string_view name);    // no_var if none
+std::string_view var_name(const Chapter& c, VarId v);       // "" if none
+// Whether name is a state the entity can be in, for state(entity, name) (st_expr.h).
+bool is_state_name(const Chapter& c, EntityRef e, std::string_view name);
+// Index of a prop's pose by name (no_index if none).
+Index find_pose(const Chapter& c, Index prop, StrId name);
+
+class Catalog;
+
+// Compiles an expression against a loaded chapter (Game::eval, solution scripts, tools).
+// Names that need interning (state names) must already exist in the chapter's string table;
+// lens ids are checked against the catalog when given.
+bool compile_chapter_expr(const Chapter& c, const Catalog* catalog, std::string_view source, Program& out,
+                          CompileError& err);
+// Evaluates a compiled chapter expression (no_expr -> fallback).
+float eval_chapter_expr(const Chapter& c, ExprId e, const EvalContext& ctx, float fallback);
 
 // Loading ------------------------------------------------------------------
-class Catalog;
 struct LoadResult {
     bool ok = false;
     std::vector<std::string> errors;    // "file:line:col: message"

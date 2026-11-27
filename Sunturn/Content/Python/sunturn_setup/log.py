@@ -38,7 +38,7 @@ class SetupLog(object):
         self.counts = {"INFO": 0, "WARN": 0, "ERROR": 0}
 
     # -- file handling --------------------------------------------------
-    def open(self, path):
+    def begin(self, path):
         """Start a new log file for a run. Keeps the previous file as -prev."""
         self.lines = []
         self.counts = {"INFO": 0, "WARN": 0, "ERROR": 0}

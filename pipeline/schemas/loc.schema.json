@@ -1,0 +1,32 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "sunturn/loc.schema.json",
+ "title": "loc/<lang>.json",
+ "type": "object",
+ "properties": {
+  "format": {
+   "const": 1
+  },
+  "lang": {
+   "enum": [
+    "tr",
+    "en"
+   ]
+  },
+  "strings": {
+   "type": "object",
+   "propertyNames": {
+    "pattern": "^[a-z0-9_]+$"
+   },
+   "additionalProperties": {
+    "type": "string"
+   }
+  }
+ },
+ "additionalProperties": false,
+ "required": [
+  "format",
+  "lang",
+  "strings"
+ ]
+}

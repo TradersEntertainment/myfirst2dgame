@@ -1,0 +1,266 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "sunturn/rig.schema.json",
+ "title": "rigs/<id>.json",
+ "type": "object",
+ "properties": {
+  "format": {
+   "const": 1
+  },
+  "id": {
+   "type": "string",
+   "pattern": "^[a-z0-9_]+$"
+  },
+  "height": {
+   "type": "number"
+  },
+  "clips": {
+   "type": "string",
+   "pattern": "^[a-z0-9_]+$"
+  },
+  "outfit": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "string",
+    "pattern": "^[a-z0-9_]+$"
+   }
+  },
+  "joints": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]+$"
+     },
+     "parent": {
+      "oneOf": [
+       {
+        "type": "string",
+        "pattern": "^[a-z0-9_]+$"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "pos": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+     },
+     "rot": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      },
+      "minItems": 4,
+      "maxItems": 4
+     }
+    },
+    "additionalProperties": false,
+    "required": [
+     "name",
+     "parent"
+    ]
+   }
+  },
+  "parts": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]+$"
+     },
+     "joint": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]+$"
+     },
+     "asset": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]+$"
+     },
+     "pos": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+     },
+     "rot": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      },
+      "minItems": 4,
+      "maxItems": 4
+     },
+     "yaw": {
+      "type": "number"
+     },
+     "scale": {
+      "oneOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "array",
+        "items": {
+         "type": "number"
+        },
+        "minItems": 3,
+        "maxItems": 3
+       }
+      ]
+     },
+     "set": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]+$"
+     },
+     "variant": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]+$"
+     }
+    },
+    "additionalProperties": false,
+    "required": [
+     "name",
+     "joint",
+     "asset"
+    ]
+   }
+  },
+  "sockets": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]+$"
+     },
+     "joint": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]+$"
+     },
+     "pos": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+     },
+     "rot": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      },
+      "minItems": 4,
+      "maxItems": 4
+     }
+    },
+    "additionalProperties": false,
+    "required": [
+     "name",
+     "joint"
+    ]
+   }
+  },
+  "springs": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]+$"
+     },
+     "joints": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "pattern": "^[a-z0-9_]+$"
+      }
+     },
+     "stiffness": {
+      "type": "number"
+     },
+     "damping": {
+      "type": "number"
+     },
+     "gravity": {
+      "type": "number"
+     },
+     "wind": {
+      "type": "number"
+     },
+     "limit": {
+      "type": "number"
+     }
+    },
+    "additionalProperties": false,
+    "required": [
+     "name",
+     "joints"
+    ]
+   }
+  },
+  "look": {
+   "type": "object",
+   "properties": {
+    "head": {
+     "type": "string",
+     "pattern": "^[a-z0-9_]+$"
+    },
+    "neck": {
+     "type": "string",
+     "pattern": "^[a-z0-9_]+$"
+    },
+    "max_yaw": {
+     "type": "number"
+    },
+    "max_pitch": {
+     "type": "number"
+    },
+    "neck_share": {
+     "type": "number"
+    },
+    "speed": {
+     "type": "number"
+    }
+   },
+   "additionalProperties": false
+  },
+  "breath": {
+   "type": "object",
+   "properties": {
+    "joint": {
+     "type": "string",
+     "pattern": "^[a-z0-9_]+$"
+    },
+    "amplitude": {
+     "type": "number"
+    },
+    "rate": {
+     "type": "number"
+    }
+   },
+   "additionalProperties": false
+  }
+ },
+ "additionalProperties": false,
+ "required": [
+  "format",
+  "id",
+  "joints",
+  "parts"
+ ]
+}

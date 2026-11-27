@@ -1,0 +1,290 @@
+{
+  "version": 1,
+  "about": "Shell probe scene (temporary, read by Shell/SunturnProbe.cpp). Scene space S: metres, +X right, +Y up, +Z into the screen.",
+  "start_hour": 6.5,
+  "texts": {
+    "title": "SUNTURN · GÜNDÖNDÜ",
+    "glyphs": "ğ ü ş ı ö ç İ Ğ Ü Ş Ö Ç â î û · — …",
+    "hand_line": "Dedem kasabanın saatini kurardı.",
+    "help": [
+      "A / D: yürü · Shift: acele et",
+      "Tab + A / D, fare tekeri, LB / RB: saati çevir",
+      "F1 bilgi · F2 kalite · F5 verileri yeniden yükle · F9 rapor yaz",
+      "Walk A/D · hurry Shift · turn time Tab+A/D, wheel, LB/RB · F1 info · F2 quality · F5 reload · F9 report"
+    ],
+    "import_missing": [
+      "Varlıklar henüz içe aktarılmadı. Unreal Editor'ü açın ve Python kurulumunun bitmesini bekleyin.",
+      "Günlük: Saved/Logs/SunturnSetup.log — şimdilik pembe yer tutucu kutular gösteriliyor.",
+      "Assets have not been imported yet. Open the Unreal Editor and wait for the Python setup to finish.",
+      "Log: Saved/Logs/SunturnSetup.log — pink placeholder boxes are shown for now."
+    ],
+    "calibration_missing": [
+      "Kalibrasyon varlıkları eksik (pembe kutular):",
+      "Calibration assets missing (pink boxes):"
+    ]
+  },
+  "placeholders": {
+    "cal_board": [
+      2.0,
+      2.09,
+      0.4
+    ],
+    "cal_axes": [
+      1.05,
+      1.05,
+      1.05
+    ],
+    "cal_cube": [
+      0.5,
+      0.5,
+      0.5
+    ]
+  },
+  "board": {
+    "asset": "cal_board",
+    "pos": [
+      0,
+      0,
+      3
+    ],
+    "yaw": 0
+  },
+  "statics": [
+    {
+      "asset": "shape_plane",
+      "pos": [
+        0,
+        0,
+        200
+      ],
+      "scale": [
+        900,
+        1,
+        460
+      ],
+      "tint": "#7A8A55",
+      "shadows": false
+    },
+    {
+      "asset": "shape_cube",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        120,
+        0.02,
+        1.6
+      ],
+      "tint": "#C9A97A",
+      "shadows": false
+    },
+    {
+      "asset": "cal_axes",
+      "pos": [
+        -2.5,
+        0,
+        0
+      ]
+    },
+    {
+      "asset": "cal_cube",
+      "pos": [
+        2.5,
+        0,
+        -3
+      ]
+    },
+    {
+      "asset": "cal_cube",
+      "pos": [
+        2.5,
+        0,
+        0
+      ]
+    },
+    {
+      "asset": "cal_cube",
+      "pos": [
+        2.5,
+        0,
+        4
+      ]
+    },
+    {
+      "asset": "cal_cube",
+      "pos": [
+        2.5,
+        0,
+        12
+      ]
+    },
+    {
+      "asset": "cal_cube",
+      "pos": [
+        2.5,
+        0,
+        40
+      ]
+    }
+  ],
+  "rows": [
+    {
+      "layer": "fore",
+      "asset": "shape_cylinder",
+      "x0": -40,
+      "x1": 40,
+      "step": 7,
+      "z": -5.0,
+      "scale": [
+        0.7,
+        2.4,
+        0.7
+      ],
+      "tint": "#3E4A2E",
+      "jitter": 0.35
+    },
+    {
+      "layer": "fore",
+      "asset": "shape_sphere",
+      "x0": -37,
+      "x1": 40,
+      "step": 9,
+      "z": -3.5,
+      "scale": [
+        1.2,
+        0.8,
+        1.0
+      ],
+      "tint": "#56663A",
+      "jitter": 0.3
+    },
+    {
+      "layer": "play",
+      "asset": "shape_cube",
+      "x0": -36,
+      "x1": 36,
+      "step": 6,
+      "z": 1.1,
+      "scale": [
+        0.45,
+        0.45,
+        0.45
+      ],
+      "tint": "#B0683C",
+      "jitter": 0.25
+    },
+    {
+      "layer": "near",
+      "asset": "shape_cube",
+      "x0": -42,
+      "x1": 42,
+      "step": 6.5,
+      "z": 5.5,
+      "scale": [
+        3.0,
+        3.2,
+        3.0
+      ],
+      "tint": "#E8D8B8",
+      "jitter": 0.0,
+      "yaw_jitter": 0
+    },
+    {
+      "layer": "near",
+      "asset": "shape_cone",
+      "x0": -39,
+      "x1": 42,
+      "step": 6.5,
+      "y": 3.2,
+      "z": 5.5,
+      "scale": [
+        3.6,
+        1.4,
+        3.6
+      ],
+      "tint": "#B4553C",
+      "jitter": 0.0,
+      "yaw_jitter": 0
+    },
+    {
+      "layer": "mid",
+      "asset": "shape_cylinder",
+      "x0": -60,
+      "x1": 60,
+      "step": 8,
+      "z": 22,
+      "scale": [
+        1.0,
+        7.0,
+        1.0
+      ],
+      "tint": "#5E4B36",
+      "jitter": 0.0,
+      "yaw_jitter": 0
+    },
+    {
+      "layer": "mid",
+      "asset": "shape_sphere",
+      "x0": -60,
+      "x1": 60,
+      "step": 8,
+      "y": 5.5,
+      "z": 22,
+      "scale": [
+        5.0,
+        5.0,
+        5.0
+      ],
+      "tint": "#5F7A3E",
+      "jitter": 0.0,
+      "yaw_jitter": 0
+    },
+    {
+      "layer": "far",
+      "asset": "shape_cone",
+      "x0": -300,
+      "x1": 300,
+      "step": 55,
+      "z": 180,
+      "scale": [
+        70,
+        45,
+        70
+      ],
+      "tint": "#7C6A8C",
+      "jitter": 0.35,
+      "shadows": false
+    },
+    {
+      "layer": "far",
+      "asset": "shape_cone",
+      "x0": -330,
+      "x1": 330,
+      "step": 80,
+      "z": 420,
+      "scale": [
+        140,
+        90,
+        140
+      ],
+      "tint": "#8C8AA8",
+      "jitter": 0.3,
+      "shadows": false
+    }
+  ],
+  "lantern": {
+    "x": 6.0,
+    "z": 0.9,
+    "cd": 20
+  },
+  "lokum_light_cd": 12,
+  "ambience": {
+    "day": "amb_kap_dawn_chorus",
+    "night": "amb_pro_crickets"
+  },
+  "ui_sounds": {
+    "select": "ui_select"
+  }
+}

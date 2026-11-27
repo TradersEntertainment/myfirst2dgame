@@ -497,6 +497,22 @@ def scatter_verges(seed=81, x0=-13, x1=13, coll=None, avoid=()):
             t = rng.choice(pebbles)
             s = rng.uniform(0.6, 1.6)
         out.append(instance(t, "sc", (x, y, z - 0.01), (0, 0, rng.uniform(0, 6.28)), s, coll))
+    # front verge (between camera and path): odd-numbered flower patches and pebble groups
+    for k in range(26):
+        cxp, cyp = rng.uniform(x0 * 0.5, x1 * 0.5), rng.uniform(-4.6, -2.6)
+        if not ok(cxp, cyp):
+            continue
+        fl = rng.choice(flowers)
+        for j in range(rng.choice([3, 5, 7])):
+            x, y = cxp + rng.gauss(0, 0.25), cyp + rng.gauss(0, 0.18)
+            t = fl if rng.random() < 0.7 else rng.choice(tufts)
+            out.append(instance(t, "fp", (x, y, ground_height(x, y) - 0.01), (0, 0, rng.uniform(0, 6.28)),
+                                rng.uniform(0.8, 1.3), coll))
+        if rng.random() < 0.4:
+            for j in range(3):
+                x, y = cxp + rng.uniform(-0.5, 0.5), cyp + rng.uniform(-0.3, 0.3)
+                out.append(instance(rng.choice(pebbles), "fpb", (x, y, ground_height(x, y) - 0.02),
+                                    (0, 0, rng.uniform(0, 6.28)), rng.uniform(1.0, 2.2), coll))
     # cobbles in the path: flattened stones, in loose clusters
     for i in range(260):
         x = rng.uniform(x0, x1)

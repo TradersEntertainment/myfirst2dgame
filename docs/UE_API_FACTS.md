@@ -3351,15 +3351,245 @@ Checked with curl against `python-api/class/<Name>` (UE 5.8 docs) and mirrored i
 
 ---
 
+## 10b. Additions by the shell scaffold task
+
+Everything below was missing from the tables above and is used by `Sunturn/Source/Sunturn/Shell/`.
+`FTextureParameterValue` was checked against the Python reference page `class/TextureParameterValue`
+(anchors `unreal.TextureParameterValue.parameter_info` / `.parameter_value`, C++ source Module Engine,
+File MaterialInstance.h). The rest is non-reflected C++ (labelled KNOWN: long-stable, used daily in
+UE C++ code) or engine content paths (not API; KNOWN or UNSURE as marked, always loaded with a null check).
+
+Notes that matter:
+- `FString ==` and `TMap<FString, ...>` keys are case-INSENSITIVE. Ids in Sunturn are lowercase, so this is harmless.
+- `UTexture2D::GetResource()` returns `FTextureResource*`; passing it to `FCanvasTileItem(..., const FTexture*, ...)`
+  needs `#include "TextureResource.h"` (derived-to-base conversion of an otherwise incomplete type). The mock
+  compile caught this.
+- The mock compile (`g++ -Wshadow`, `clang -Wformat` with a narrow TCHAR) is generated from this JSON; a member that
+  is not listed fails to compile there. Shadowing of inherited engine members is only caught by g++ (like MSVC C4458).
+
+### `FString` (additions)
+
+kind **struct** · module `Core` · include `Containers/UnrealString.h` · class KNOWN
+
+| member | conf | python | note |
+|---|---|---|---|
+| `FString TrimStartAndEnd() const` | KNOWN |  |  |
+| `FString& operator+=(const FString& Str)` | KNOWN |  |  |
+| `FString& operator+=(const TCHAR* Str)` | KNOWN |  |  |
+| `friend FString operator+(const FString& A, const FString& B)` | KNOWN |  | Also FString + const TCHAR* and const TCHAR* + FString. |
+| `friend FString operator+(const FString& A, const TCHAR* B)` | KNOWN |  |  |
+| `friend FString operator+(const TCHAR* A, const FString& B)` | KNOWN |  |  |
+| `friend bool operator==(const FString& A, const FString& B)` | KNOWN |  | CASE-INSENSITIVE (like TMap<FString> keys). Use Equals(..., ESearchCase::CaseSensitive) when case matters. |
+| `friend bool operator==(const FString& A, const TCHAR* B)` | KNOWN |  |  |
+| `friend bool operator!=(const FString& A, const FString& B)` | KNOWN |  |  |
+| `friend bool operator!=(const FString& A, const TCHAR* B)` | KNOWN |  |  |
+| `friend FString operator/(const FString& A, const TCHAR* B)` | KNOWN |  | Path join. |
+
+### `FName` (additions)
+
+kind **struct** · module `Core` · include `UObject/NameTypes.h` · class KNOWN
+
+| member | conf | python | note |
+|---|---|---|---|
+| `FName(EName N)` | KNOWN |  | Lets NAME_None convert to FName. |
+
+### `TArray` (additions)
+
+kind **class** · module `Core` · include `Containers/Array.h` · class KNOWN
+
+| member | conf | python | note |
+|---|---|---|---|
+| `bool Contains(const ElementType& Item) const` | KNOWN |  |  |
+| `ElementType* begin() / end()` | KNOWN |  | Range-based for: for (const T& X : Array). |
+
+### `TMap` (additions)
+
+kind **class** · module `Core` · include `Containers/Map.h` · class KNOWN
+
+| member | conf | python | note |
+|---|---|---|---|
+| `const ValueType* Find(const KeyType& Key) const` | KNOWN |  |  |
+| `ElementType* begin() / end()` | KNOWN |  | Range-based for yields TPair<KeyType, ValueType>& with .Key and .Value. |
+
+### `TSet` (additions)
+
+kind **class** · module `Core` · include `Containers/Set.h` · class KNOWN
+
+| member | conf | python | note |
+|---|---|---|---|
+| `void Empty(int32 ExpectedNumElements = 0)` | KNOWN |  |  |
+| `int32 Num() const` | KNOWN |  |  |
+
+### `TObjectPtr` (additions)
+
+kind **class** · module `CoreUObject` · include `UObject/ObjectPtr.h` · class KNOWN
+
+> Use TObjectPtr<UType> for every UPROPERTY object member (UE5 style). Converts implicitly to UType*.
+
+| member | conf | python | note |
+|---|---|---|---|
+| `T* operator->() const` | KNOWN |  |  |
+| `operator T*() const` | KNOWN |  | Implicit conversion to a raw pointer. Compare with nullptr directly. |
+| `TObjectPtr& operator=(T* Other)` | KNOWN |  |  |
+
+### `TWeakObjectPtr` (additions)
+
+kind **struct** · module `CoreUObject` · include `UObject/WeakObjectPtrTemplates.h` · class KNOWN
+
+| member | conf | python | note |
+|---|---|---|---|
+| `TWeakObjectPtr& operator=(U* Object)` | KNOWN |  | Assign from a raw pointer of T or a derived class. |
+
+### `FVector` (additions)
+
+kind **struct** · module `Core` · include `Math/Vector.h` · class VERIFIED
+
+> UE5: FVector = UE::Math::TVector<double>. Components are double. FVector3f is the float variant.
+
+| member | conf | python | note |
+|---|---|---|---|
+| `FVector operator+(const FVector& V) const` | KNOWN |  |  |
+| `FVector operator-(const FVector& V) const` | KNOWN |  |  |
+| `FVector operator-() const` | KNOWN |  |  |
+| `FVector operator*(double Scale) const` | KNOWN |  |  |
+
+### `FVector2D` (additions)
+
+kind **struct** · module `Core` · include `Math/Vector2D.h` · class VERIFIED
+
+> UE5: double components. FVector2f = float. Canvas items take FVector2D.
+
+| member | conf | python | note |
+|---|---|---|---|
+| `FVector2D operator+(const FVector2D& V) const` | KNOWN |  |  |
+| `FVector2D operator-(const FVector2D& V) const` | KNOWN |  |  |
+
+### `FJsonObject` (additions)
+
+kind **class** · module `Json` · include `Dom/JsonObject.h` · class KNOWN
+
+> Only for small shell-side files; the core owns real JSON. Add "Json" to dependencies.
+
+| member | conf | python | note |
+|---|---|---|---|
+| `TMap<FString, TSharedPtr<FJsonValue>> Values` | KNOWN |  | Public member: iterate it to read an object with unknown keys (manifest sections). |
+| `bool TryGetBoolField(FStringView FieldName, bool& OutBool) const` | KNOWN |  |  |
+| `bool TryGetArrayField(FStringView FieldName, const TArray<TSharedPtr<FJsonValue>>*& OutArray) const` | KNOWN |  |  |
+
+### `UObjectMacros` (additions)
+
+kind **namespace** · module `CoreUObject` · include `UObject/ObjectMacros.h` · class KNOWN
+
+> Reflection macros (UHT).
+
+| member | conf | python | note |
+|---|---|---|---|
+| `static UClass* StaticClass()` | KNOWN |  | Generated by UHT for every UCLASS (ASunturnDirector::StaticClass()). |
+
+### `FTextureParameterValue` (new)
+
+kind **struct** · module `Engine` · include `Materials/MaterialInstance.h` · class VERIFIED
+
+> Element of UMaterialInstance::TextureParameterValues.
+
+| member | conf | python | note |
+|---|---|---|---|
+| `FMaterialParameterInfo ParameterInfo` | VERIFIED | `parameter_info` |  |
+| `TObjectPtr<UTexture> ParameterValue` | VERIFIED | `parameter_value` |  |
+
+### `TPair` (new)
+
+kind **struct** · module `Core` · include `Templates/Tuple.h` · class KNOWN
+
+> Element type of TMap (via CoreMinimal.h).
+
+| member | conf | python | note |
+|---|---|---|---|
+| `KeyType Key` | KNOWN |  |  |
+| `ValueType Value` | KNOWN |  |  |
+
+### `TSharedPtr` (new)
+
+kind **class** · module `Core` · include `Templates/SharedPointer.h` · class KNOWN
+
+> Via CoreMinimal.h. Used by the Json module.
+
+| member | conf | python | note |
+|---|---|---|---|
+| `bool IsValid() const` | KNOWN |  |  |
+| `T* Get() const` | KNOWN |  |  |
+| `T* operator->() const` | KNOWN |  |  |
+| `T& operator*() const` | KNOWN |  |  |
+| `void Reset()` | KNOWN |  |  |
+
+### `TSharedRef` (new)
+
+kind **class** · module `Core` · include `Templates/SharedPointer.h` · class KNOWN
+
+> Via CoreMinimal.h. Never null.
+
+| member | conf | python | note |
+|---|---|---|---|
+| `T* operator->() const` | KNOWN |  |  |
+| `T& Get() const` | KNOWN |  |  |
+
+### `FJsonValue` (new)
+
+kind **class** · module `Json` · include `Dom/JsonValue.h` · class KNOWN
+
+> Quiet TryGet* accessors (the As* accessors log errors on type mismatch).
+
+| member | conf | python | note |
+|---|---|---|---|
+| `bool TryGetString(FString& OutString) const` | KNOWN |  |  |
+| `bool TryGetNumber(double& OutNumber) const` | KNOWN |  | Has overloads for other number types; pass a double. |
+| `bool TryGetBool(bool& OutBool) const` | KNOWN |  |  |
+| `bool TryGetArray(const TArray<TSharedPtr<FJsonValue>>*& OutArray) const` | KNOWN |  |  |
+| `bool TryGetObject(const TSharedPtr<FJsonObject>*& Object) const` | KNOWN |  |  |
+
+### `FTexture` (new)
+
+kind **class** · module `Engine` · include `TextureResource.h` · class KNOWN
+
+> Render-thread texture base; FCanvasTileItem takes const FTexture*.
+
+| member | conf | python | note |
+|---|---|---|---|
+
+### `FTextureResource` (new)
+
+kind **class** · module `Engine` · include `TextureResource.h` · base `FTexture` · class KNOWN
+
+> UTexture2D::GetResource() returns FTextureResource*. Include TextureResource.h where the pointer is passed as const FTexture* (the derived-to-base conversion needs the complete type).
+
+| member | conf | python | note |
+|---|---|---|---|
+
+### `EngineContent` (new)
+
+kind **namespace** · module `Engine` · include `(asset paths)` · class KNOWN
+
+> Engine content the shell loads by path with LoadObject(..., LOAD_NoWarn | LOAD_Quiet) and null-checks.
+
+| member | conf | python | note |
+|---|---|---|---|
+| `/Engine/BasicShapes/Cube.Cube` | KNOWN |  | 100 cm cube, pivot at the centre. Present in every engine install since UE4. |
+| `/Engine/BasicShapes/Sphere.Sphere` | KNOWN |  | 100 cm diameter, pivot at the centre. |
+| `/Engine/BasicShapes/Cylinder.Cylinder` | KNOWN |  | 100 cm tall and wide, pivot at the centre. |
+| `/Engine/BasicShapes/Cone.Cone` | KNOWN |  | 100 cm, pivot at the centre. |
+| `/Engine/BasicShapes/Plane.Plane` | KNOWN |  | 100 x 100 cm, flat in XY, normal +Z. |
+| `/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial` | KNOWN |  | Default material of the basic shapes. |
+| `BasicShapeMaterial vector parameter "Color"` | UNSURE |  | Name believed to be Color. Fallback: unknown names are ignored by SetVectorParameterValueOnMaterials -> the stand-in keeps its default grey (no error). |
+
 ## 11. Counts and spot-checks
 
 | item | VERIFIED | KNOWN | UNSURE | total |
 |---|---|---|---|---|
-| class/struct/enum members | 741 | 287 | 17 | 1045 |
+| class/struct/enum members | 752 | 339 | 19 | 1110 |
 | console variables | 1 | 35 | 3 | 39 |
 | ini lines | 4 | 21 | 2 | 27 |
 
-Types/groups documented: 191. Python API pages downloaded and parsed: 283.
+Types/groups documented: 199. Python API pages downloaded and parsed: 283.
 
 ### 11.1 Spot-checks against the raw downloaded HTML
 

@@ -1,0 +1,339 @@
+// SunturnDirector.cpp - see SunturnDirector.h.
+#include "Shell/SunturnDirector.h"
+
+#include "CoreMinimal.h"
+#include "Camera/CameraComponent.h"
+#include "Components/SceneComponent.h"
+#include "Engine/EngineTypes.h"
+#include "Engine/World.h"
+#include "GameFramework/GameUserSettings.h"
+#include "GameFramework/PlayerController.h"
+#include "Kismet/GameplayStatics.h"
+#include "Misc/CommandLine.h"
+#include "Misc/EngineVersion.h"
+#include "Misc/Parse.h"
+#include "Misc/Paths.h"
+#include "UObject/UObjectGlobals.h"
+
+#include "Shell/SunturnAssetLibrary.h"
+#include "Shell/SunturnAudio.h"
+#include "Shell/SunturnCameraRig.h"
+#include "Shell/SunturnFiles.h"
+#include "Shell/SunturnHUD.h"
+#include "Shell/SunturnPlayerController.h"
+#include "Shell/SunturnProbeSky.h"
+#include "Shell/SunturnScenery.h"
+#include "Shell/SunturnSkyRig.h"
+
+namespace
+{
+	// F2 cycles through these. Scalability levels: 0 Low, 1 Medium, 2 High, 3 Epic.
+	struct FQualityPreset
+	{
+		int32 Level;
+		bool bLumen;
+		const TCHAR* Name;
+	};
+
+	const FQualityPreset QualityPresets[] = {
+		{3, true, TEXT("Epic + Lumen")},
+		{2, true, TEXT("High + Lumen")},
+		{3, false, TEXT("Epic, Lumen off")},
+		{1, false, TEXT("Medium, Lumen off")},
+		{0, false, TEXT("Low, Lumen off")},
+	};
+	const int32 NumQualityPresets = int32(sizeof(QualityPresets) / sizeof(QualityPresets[0]));
+}
+
+ASunturnDirector::ASunturnDirector()
+{
+	PrimaryActorTick.bCanEverTick = true;
+
+	// Constructor-only calls: CreateDefaultSubobject + SetupAttachment.
+	SceneRoot = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
+	SceneRoot->SetMobility(EComponentMobility::Movable);   // movable children need a movable parent
+	SetRootComponent(SceneRoot);
+
+	Camera = CreateDefaultSubobject<UCameraComponent>(TEXT("Camera"));
+	Camera->SetMobility(EComponentMobility::Movable);
+	Camera->SetupAttachment(SceneRoot);
+}
+
+USunturnAssetLibrary* ASunturnDirector::GetAssetLibrary() const
+{
+	return AssetLibrary.Get();
+}
+
+void ASunturnDirector::SetFontStatus(const ASunturnHUD& Hud)
+{
+	FontLines.Reset();
+	Hud.GetFontStatus(FontLines);
+}
+
+void ASunturnDirector::BeginPlay()
+{
+	Super::BeginPlay();
+
+	bSafeMode = FParse::Param(FCommandLine::Get(), TEXT("SunturnSafe"));
+	Diagnostics.Info(FString::Printf(TEXT("Sunturn shell starting, engine %s%s"),
+		*FEngineVersion::Current().ToString(), bSafeMode ? TEXT(", safe mode (-SunturnSafe)") : TEXT("")));
+
+	// ---- 1. data folder (TECH_SPEC 9.3 item 1) ----
+	DataDir = SunturnFiles::DataDir();
+	bDataDirFound = FPaths::DirectoryExists(DataDir);
+	if (bDataDirFound)
+	{
+		Diagnostics.Info(FString::Printf(TEXT("data folder: %s"), *FPaths::ConvertRelativePathToFull(DataDir)));
+	}
+	else
+	{
+		Diagnostics.Error(FString::Printf(TEXT("data folder NOT FOUND: %s"), *FPaths::ConvertRelativePathToFull(DataDir)));
+	}
+
+	// ---- 2. subsystems (outer = this actor) ----
+	AssetLibrary = NewObject<USunturnAssetLibrary>(this);
+	Scenery = NewObject<USunturnScenery>(this);
+	SkyRig = NewObject<USunturnSkyRig>(this);
+	CameraRig = NewObject<USunturnCameraRig>(this);
+	Audio = NewObject<USunturnAudio>(this);
+	if (AssetLibrary == nullptr || Scenery == nullptr || SkyRig == nullptr || CameraRig == nullptr || Audio == nullptr)
+	{
+		Diagnostics.Error(TEXT("could not create the shell subsystems"));
+		return;
+	}
+	AssetLibrary->Init(&Diagnostics);
+	Scenery->Init(this, SceneRoot.Get(), AssetLibrary.Get(), &Diagnostics);
+	CameraRig->Init(Camera.Get());
+	Audio->Init(this, SceneRoot.Get(), AssetLibrary.Get(), &Diagnostics);
+
+	// ---- 3. manifest + probe scene (TECH_SPEC 9.3 item 2: a missing manifest still boots) ----
+	if (bDataDirFound)
+	{
+		AssetLibrary->LoadManifest(DataDir);
+		Probe.Load(DataDir, Diagnostics);
+		Probe.RegisterPlaceholders(*AssetLibrary.Get());
+	}
+
+	// The sky rig reads the manifest (optional enhancement materials), so it comes after it.
+	SkyRig->Create(this, SceneRoot.Get(), AssetLibrary.Get(), &Diagnostics, bSafeMode);
+
+	// ---- 4. command line: -SunturnHour=<h> (parsed with our locale-proof parser) ----
+	FString HourText;
+	if (FParse::Value(FCommandLine::Get(), TEXT("SunturnHour="), HourText))
+	{
+		float Parsed = 0.0f;
+		if (SunturnFiles::ParseFloat(HourText, Parsed))
+		{
+			Probe.SetHour(Parsed);
+			Diagnostics.Info(FString::Printf(TEXT("-SunturnHour=%s"), *HourText));
+		}
+		else
+		{
+			Diagnostics.Warn(FString::Printf(TEXT("-SunturnHour=%s is not a number"), *HourText));
+		}
+	}
+
+	UGameUserSettings* UserSettings = UGameUserSettings::GetGameUserSettings();
+	const int32 StartLevel = (UserSettings != nullptr) ? UserSettings->GetOverallScalabilityLevel() : -1;
+	QualityText = FString::Printf(TEXT("start (scalability %d) + Lumen"), StartLevel);
+
+	// ---- 5. the player controller may not exist yet; Tick keeps trying ----
+	BindPlayerController();
+}
+
+void ASunturnDirector::BindPlayerController()
+{
+	APlayerController* Controller = BoundController.Get();
+	if (Controller == nullptr)
+	{
+		Controller = UGameplayStatics::GetPlayerController(this, 0);
+		if (Controller == nullptr)
+		{
+			return;   // not spawned yet - try again next frame
+		}
+		BoundController = Controller;
+		// Tick after the controller, so this frame's input is already polled.
+		AddTickPrerequisiteActor(Controller);
+		ASunturnPlayerController* SunturnController = Cast<ASunturnPlayerController>(Controller);
+		if (SunturnController != nullptr)
+		{
+			SunturnController->SetDirector(this);
+			Diagnostics.Info(TEXT("player controller bound"));
+		}
+		else
+		{
+			Diagnostics.Error(TEXT("player controller is not ASunturnPlayerController - no input, no HUD (check GlobalDefaultGameMode)"));
+		}
+	}
+	// We are the camera. Re-assert it if anything else took the view.
+	if (Controller->GetViewTarget() != this)
+	{
+		Controller->SetViewTarget(this);
+	}
+}
+
+void ASunturnDirector::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+	if (AssetLibrary == nullptr || Scenery == nullptr || SkyRig == nullptr || CameraRig == nullptr || Audio == nullptr)
+	{
+		return;
+	}
+	if (DeltaSeconds > 1e-4f)
+	{
+		const float Fps = 1.0f / DeltaSeconds;
+		SmoothedFps = (SmoothedFps <= 0.0f) ? Fps : FMath::Lerp(SmoothedFps, Fps, 0.05f);
+	}
+
+	// 1. input
+	BindPlayerController();
+	APlayerController* Controller = BoundController.Get();
+	FSunturnInput Input;
+	ASunturnPlayerController* SunturnController = Cast<ASunturnPlayerController>(Controller);
+	if (SunturnController != nullptr)
+	{
+		Input = SunturnController->ConsumeInput();
+	}
+
+	// 2. shell keys
+	HandleShellKeys(Input);
+
+	// 3. simulation -> frame, 4. apply
+	if (bDataDirFound)
+	{
+		Probe.Update(DeltaSeconds, Input, Frame);
+		Scenery->ApplyStatics(Frame.Statics, Frame.StaticRevision);
+		Scenery->ApplyDynamics(Frame.Dynamics);
+		Scenery->ApplyLights(Frame.Lights);
+		Audio->ApplyAmbience(Frame.Ambience);
+	}
+	else
+	{
+		// No data: no scene. Keep a calm noon sky so the message stays readable.
+		float Lamp = 0.0f;
+		float Daylight = 1.0f;
+		SunturnProbeSky::Evaluate(12.0f, Frame.Sky, Lamp, Daylight);
+	}
+	SkyRig->Apply(Frame.Sky);
+	CameraRig->Apply(Frame.Camera, Controller);
+
+	// 5. UI
+	BuildUi();
+}
+
+void ASunturnDirector::HandleShellKeys(const FSunturnInput& Input)
+{
+	const bool bAnyKey = Input.bToggleOverlay || Input.bCycleQuality || Input.bReloadData || Input.bWriteReport;
+	if (bAnyKey && Audio != nullptr && !Probe.GetUiSelectSound().IsEmpty())
+	{
+		Audio->PlayUi(Probe.GetUiSelectSound());
+	}
+	if (Input.bToggleOverlay)
+	{
+		Diagnostics.ToggleOverlay();
+	}
+	if (Input.bCycleQuality)
+	{
+		CycleQuality();
+	}
+	if (Input.bReloadData)
+	{
+		ReloadData();
+	}
+	if (Input.bWriteReport)
+	{
+		FString ReportPath;
+		Diagnostics.WriteReport(MakeDiagContext(), ReportPath);
+	}
+}
+
+void ASunturnDirector::CycleQuality()
+{
+	QualityPreset = (QualityPreset + 1) % NumQualityPresets;
+	const FQualityPreset& Preset = QualityPresets[QualityPreset];
+	// Scalability through the game user settings (not raw cvars, which would override the
+	// quality menu for good). Lumen on/off per view through the sky rig's post-process.
+	UGameUserSettings* UserSettings = UGameUserSettings::GetGameUserSettings();
+	if (UserSettings != nullptr)
+	{
+		UserSettings->SetOverallScalabilityLevel(Preset.Level);
+		UserSettings->ApplyNonResolutionSettings();
+	}
+	if (SkyRig != nullptr)
+	{
+		SkyRig->SetLumenEnabled(Preset.bLumen);
+	}
+	QualityText = Preset.Name;
+	Diagnostics.Info(FString::Printf(TEXT("F2 quality: %s"), Preset.Name));
+}
+
+void ASunturnDirector::ReloadData()
+{
+	Diagnostics.Info(TEXT("F5: reloading probe.json and gen_manifest.json"));
+	bDataDirFound = FPaths::DirectoryExists(DataDir);
+	if (Scenery != nullptr)
+	{
+		Scenery->Clear();
+	}
+	if (Audio != nullptr)
+	{
+		Audio->Clear();
+	}
+	if (!bDataDirFound || AssetLibrary == nullptr)
+	{
+		Diagnostics.Error(TEXT("data folder still missing"));
+		return;
+	}
+	AssetLibrary->LoadManifest(DataDir);
+	Probe.Load(DataDir, Diagnostics);
+	Probe.RegisterPlaceholders(*AssetLibrary.Get());
+}
+
+FSunturnDiagContext ASunturnDirector::MakeDiagContext() const
+{
+	FSunturnDiagContext Ctx;
+	Ctx.Library = AssetLibrary.Get();
+	Ctx.Scenery = Scenery.Get();
+	Ctx.SkyRig = SkyRig.Get();
+	Ctx.Audio = Audio.Get();
+	Ctx.Frame = &Frame;
+	Ctx.Fps = SmoothedFps;
+	Ctx.QualityText = QualityText;
+	Ctx.bSafeMode = bSafeMode;
+	Ctx.DataDir = DataDir;
+	Ctx.bDataDirFound = bDataDirFound;
+	Ctx.ProbeStatus = Probe.GetStatus();
+	Ctx.FontLines = FontLines;
+	if (CameraRig != nullptr)
+	{
+		Ctx.ViewportX = CameraRig->GetViewportX();
+		Ctx.ViewportY = CameraRig->GetViewportY();
+	}
+	Ctx.bPlayerControllerFound = BoundController.IsValid();
+	return Ctx;
+}
+
+void ASunturnDirector::BuildUi()
+{
+	Frame.Ui.Reset();
+	FSunturnProbeUiInfo Info;
+	Info.bDataDirMissing = !bDataDirFound;
+	Info.bImportNotRun = (AssetLibrary != nullptr) && !AssetLibrary->HasManifest();
+	if (AssetLibrary != nullptr)
+	{
+		for (const FString& Id : Probe.GetCalibrationIds())
+		{
+			if (AssetLibrary->IsAssetMissing(Id))
+			{
+				Info.MissingCalibration.Add(Id);
+			}
+		}
+	}
+	Info.QualityText = QualityText;
+	Info.bSafeMode = bSafeMode;
+	Probe.BuildUi(Info, Frame.Ui);
+	if (Diagnostics.IsOverlayOn())
+	{
+		Diagnostics.AppendOverlay(MakeDiagContext(), Frame.Ui);
+	}
+}

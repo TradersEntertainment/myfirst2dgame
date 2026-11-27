@@ -22,7 +22,7 @@ constexpr std::string_view action_names[] = {
     "lokum_come", "lokum_stay", "lokum_go", "lokum_sleep", "lokum_wake", "lokum_play",
     "lale_play", "lale_face", "lale_go",
     "sound", "music", "shot", "shot_end", "lock_input", "unlock_input", "fade", "teleport", "ride",
-    "title", "caption", "burst", "checkpoint", "hint", "hint_clear", "lens", "journal", "hour_to", "complete"};
+    "title", "caption", "burst", "checkpoint", "hint", "hint_clear", "lens", "journal", "hour_to", "complete", "credits"};
 static_assert(sizeof(action_names) / sizeof(action_names[0]) == static_cast<std::size_t>(ActionKind::Count),
               "action name table must match ActionKind");
 }  // namespace

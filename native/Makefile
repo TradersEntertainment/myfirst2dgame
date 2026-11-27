@@ -7,6 +7,7 @@
 #   make sim        build build/st_sim and run its data check over Content/Sunturn/Data
 #   make solve      play every chapter's solution script (needs the real M1/M3 modules)
 #   make lint       TECH_SPEC 4.1 checks on the core sources
+#   make schemas    validate every data file against pipeline/schemas (needs the Blender venv)
 #   make clean
 #   make test-one CONFIG=gcc20 [FILTER=json]   one configuration, optional test filter
 #
@@ -55,7 +56,7 @@ libcxx_CXX   := clang++
 libcxx_FLAGS := -std=c++20 -O1 -stdlib=libc++
 libcxx_LDFLAGS := -stdlib=libc++
 
-.PHONY: all test test-all test-one sim solve lint clean configs
+.PHONY: all test test-all test-one sim solve lint schemas headers clean configs
 .DEFAULT_GOAL := all
 
 define CONFIG_RULES
@@ -87,6 +88,19 @@ endef
 
 $(foreach c,$(CONFIGS),$(eval $(call CONFIG_RULES,$(c))))
 
+# Header self-containment: every core header compiles alone (catches missing std includes that
+# another header happened to provide). Uses libc++ when available (stricter transitive includes).
+HDR_CXX   := clang++
+HDR_FLAGS := -std=c++20 $(if $(filter yes,$(LIBCXX_OK)),-stdlib=libc++,)
+CORE_HDR  := $(sort $(wildcard $(CORE_DIR)/*.h))
+HDR_STAMP := $(patsubst $(CORE_DIR)/%.h,$(BUILD)/headers/%.ok,$(CORE_HDR))
+$(BUILD)/headers/%.ok: $(CORE_DIR)/%.h
+	@mkdir -p $(@D)
+	@printf '$(HASH)include "%s"\n' $*.h > $(BUILD)/headers/$*.cpp
+	@$(HDR_CXX) $(HDR_FLAGS) $(WARN) -I$(CORE_DIR) -fsyntax-only $(BUILD)/headers/$*.cpp && touch $@
+headers: $(HDR_STAMP)
+	@echo "        [headers] $(words $(CORE_HDR)) core headers compile on their own"
+
 # st_sim (built with the gcc20 objects so it shares their incremental build).
 SIM_OBJ := $(BUILD)/gcc20/sim/st_sim.o
 $(SIM_OBJ): $(SIM_SRC)
@@ -112,7 +126,7 @@ test:
 	@python3 lint_core.py $(CORE_DIR)
 	@$(MAKE) --no-print-directory -j$(JOBS) test-all
 
-test-all: $(foreach c,$(CONFIGS),run-$(c))
+test-all: headers $(foreach c,$(CONFIGS),run-$(c))
 	@echo "all $(words $(CONFIGS)) configurations passed: $(CONFIGS)"
 
 test-one: run-$(CONFIG)
@@ -122,6 +136,10 @@ sim: $(BUILD)/st_sim
 
 solve: $(BUILD)/st_sim
 	@$(BUILD)/st_sim --data $(DATA_DIR) --solve-all
+
+PYTHON_VENV ?= /opt/sunturn/venv/bin/python
+schemas:
+	@$(PYTHON_VENV) tools/validate_schemas.py $(DATA_DIR)
 
 clean:
 	rm -rf $(BUILD)
