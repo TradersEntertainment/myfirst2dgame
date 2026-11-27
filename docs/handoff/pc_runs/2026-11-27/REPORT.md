@@ -890,3 +890,29 @@ skins. That way one posing path serves everything, and no Animation Blueprint ev
   `Skeleton.compatible_skeletons` (read / write); `SkeletalMesh.skeleton` is **read-only**.
 - Interchange: a skinned FBX → SkeletalMesh + `<name>_Skeleton` + `<name>_PhysicsAsset`; a skinned meshopt GLB →
   nothing (`ensure` in GLTFCore).
+
+
+---
+
+# Round 8 - the engine plays the maquette's play-through by itself
+
+Full report, pictures and log lines: `replay1/REPORT.md`.
+
+- **Build:** Core failed at the round's commit, so the shell was built with Core of `da914c1` (local only):
+  - The error: `st_world.cpp(32,12): error C2660: 'st::CameraDirector::fill': function does not take 1
+    arguments`.
+  - With that Core, the build had 0 errors and 0 warnings, including `Shell/Demo/st_demo_replay.cpp`. No
+    shell changes were needed.
+- **Current HEAD (`d1b9cd7`):** compiles, but the link fails with `LNK1120: 14 unresolved externals`
+  (`st::World` flame, kneel and puppet members). The file `st_world_hour.cpp`, which `st_world.h` names, is not
+  in git.
+- **Runs:** run (a) (direct input) and run (b) (`-SunturnDemoReplayKeys`) both ended `RESULT OK`:
+  - 10 / 10 marks, 71 / 71 events, digest `a94078ac4b25c0dc`, exit 0 / 0;
+  - 86 and 88 updates per second; 0 frames waited in (b);
+  - the action times match `playthrough.txt` within 0.1 s.
+- **Pictures:** all five as specified. With three prompts the prompt text overflows its panel.
+- **Esc:** quits in `-game` within 1.9 s, exit 0; `EKeys::Escape` is VERIFIED.
+- **Tuning:** recommended `exposure_ev_night` 0.8 and `garden.lamps.cd` 4 (`probe_demo.json` not committed).
+  The dusk stays lavender: that is the sky colour, not the exposure.
+- **Facts:** `FFileHelper::GenerateNextBitmapFilename` is at `FileHelper.cpp:861`; a fresh run reuses the
+  lowest free number. `RequestExitWithStatus` is declared at `GenericPlatformMisc.h:1096`.
