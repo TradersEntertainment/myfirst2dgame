@@ -16,6 +16,14 @@ facts, culture and originality; play without icons). Where the brief still carri
 (Sadabad, İznik tile, "the hour without shadows", "every night", "a monk"), this document is the newer
 word and the brief's owner has been asked to align it.
 
+**A newer premise is waiting.** Later the same night the owner gave the game a new soul, developed by the
+director in `docs/design/PREMISE_V3.md` ("İki Ruh": morning souls and evening souls, the karaltılar, the
+seams of the day; the director's default is that all of version 1 takes place in Saatli). It is binding for
+every new design. By `DIRECTOR_NOTES.md` §6 this bible and the chapter documents are **not** rewritten for it
+until the owner has seen a one-page proposal; until then they describe the journey frame. Most of what is
+here — the man, the second glass, the northern secret, the notebook's voice, Lale, the rule, the ending — is
+meant to survive the change.
+
 **Originality rule (hard):** Sunturn is original. Never copy characters, names, levels, UI, scenes or lines
 from any game, film or book. Real places are inspiration; no trademarks, no real people. §11 lists the
 neighbours we stay clear of.
@@ -664,8 +672,10 @@ yet, and this table will be rewritten from it. Until then the story sets these l
 built from the same world and the same body — physical effort with weight (vaulting a garden wall,
 climbing tiled roofs, swinging on the lamplighter's pole, running the lighthouse stairs); "striking" is a
 real act with a real object (a mallet on a stuck shutter pin, the fog bell rung, a match struck at speed);
-rumble comes from the tower bell, the ratchet, the burner. No visible combo count, no score, no meter; a
-chain is rewarded by flow and sound only. Nothing living is killed. Time is never against the player in the
+rumble comes from the tower bell, the ratchet, the burner. Under `PREMISE_V3.md` what is struck are lamps,
+bells and the night on a karaltı, with a lit pole. No combo counter, score or meter drawn on the screen; a
+chain is rewarded by flow, sound and the lamps it leaves lit (light is the only score the world keeps).
+Nothing living is killed. Time is never against the player in the
 puzzles; there are no fail states in them.
 
 ### UI — an instrument

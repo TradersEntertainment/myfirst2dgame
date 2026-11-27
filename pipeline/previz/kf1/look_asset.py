@@ -18,6 +18,7 @@ def main():
         sc = bpy.context.scene
         bpy.ops.import_scene.gltf(filepath=glb)
         ob = [o for o in sc.objects if o.type == 'MESH'][0]
+        ob.rotation_mode = 'XYZ'
         ob.rotation_euler = (0, 0, math.radians(yaw))
         bpy.context.view_layer.update()
         bb = [ob.matrix_world @ Vector(c) for c in ob.bound_box]

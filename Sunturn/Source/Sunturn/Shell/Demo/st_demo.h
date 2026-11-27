@@ -160,10 +160,10 @@ struct Config {
     // ---- light (MECHANIC 4 layer 3, CORE_DELTA 3) ----
     float light_blend = 0.7f;
     Color candle_warm = {1.0f, 0.62f, 0.32f, 1.0f};        // linear
-    float lokum_cd = 12.0f;
+    float lokum_cd = 8.0f;
     float taper_cd = 4.0f;
-    float lamp_cd = 30.0f;
-    float post_cd = 30.0f;
+    float lamp_cd = 6.0f;
+    float post_cd = 6.0f;
     float attenuation_k = 1.5f;                // attenuation radius = reach x 1.5
     std::int32_t max_shadowed = 3;
     float glass_nits = 6.0f;

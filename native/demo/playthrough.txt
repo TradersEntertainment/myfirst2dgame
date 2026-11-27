@@ -93,4 +93,4 @@ Columns: time since start (s), sky hour, what happened. Rule numbers: docs/desig
                  cottage 4: 12:00 by the sky | window dark, cat stretched, laundry out
                  hours alive on the street: 3; motes: 32
 
-result: guide 1234 complete; 4678 steps; frame digest fa618e6fd5913fff
+result: guide 1234 complete; 4678 steps; frame digest c11c4bb37f1d2a60

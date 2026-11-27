@@ -11,35 +11,37 @@
  ],
  "ik": [
   {
-   "bone": "lowerarm_l",
-   "chain": 2,
+   "bone": "hand_l",
+   "chain": 3,
    "target": [
-    0.06,
-    -0.55,
-    1.55
+    0.07,
+    -0.34,
+    1.53
    ],
    "pole": [
-    0.5,
-    0.15,
-    0.9
+    0.35,
+    -0.15,
+    0.7
    ],
    "pole_angle": -90,
-   "about": "tail of the forearm = the wrist"
+   "about": "the head of hand_l = the wrist",
+   "use_tail": false
   },
   {
-   "bone": "lowerarm_r",
-   "chain": 2,
+   "bone": "hand_r",
+   "chain": 3,
    "target": [
-    -0.22,
-    -0.04,
-    0.84
+    -0.21,
+    -0.02,
+    0.82
    ],
    "pole": [
-    -0.3,
-    0.45,
-    1.1
+    -0.25,
+    0.5,
+    1.0
    ],
-   "pole_angle": -90
+   "pole_angle": -90,
+   "use_tail": false
   }
  ],
  "look": [
@@ -62,46 +64,5 @@
    "influence": 0.55
   }
  ],
- "rotate": {},
- "solved": {
-  "about": "bone-local rotations [x, y, z, w] (Blender pose basis) after the IK solve, on the rest pose matched to this model; written by cozykit.prep",
-  "bones": {
-   "neck_01": [
-    -0.0,
-    0.02823,
-    0.05726,
-    0.99796
-   ],
-   "head": [
-    -0.0,
-    0.0471,
-    0.07976,
-    0.9957
-   ],
-   "upperarm_l": [
-    0.52602,
-    0.4472,
-    -0.55511,
-    0.46387
-   ],
-   "lowerarm_l": [
-    -0.12416,
-    0.0,
-    0.11002,
-    0.98614
-   ],
-   "upperarm_r": [
-    0.23793,
-    0.6355,
-    0.0534,
-    0.73258
-   ],
-   "lowerarm_r": [
-    0.04513,
-    0.0,
-    0.165,
-    0.98526
-   ]
-  }
- }
+ "rotate": {}
 }

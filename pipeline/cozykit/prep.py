@@ -198,6 +198,43 @@ def _fit(ob_list, height, feet_at_zero=True):
     bpy.context.view_layer.update()
 
 
+def _fit_skeleton(arm, roots, head_tail_z):
+    import bpy
+    from mathutils import Matrix
+    bpy.context.view_layer.update()
+    mw = arm.matrix_world
+    pts = [mw @ b.head_local for b in arm.data.bones] + [mw @ b.tail_local for b in arm.data.bones]
+    z0 = min(p.z for p in pts)
+    hb = arm.data.bones.get('head')
+    z1 = (mw @ hb.tail_local).z if hb else max(p.z for p in pts)
+    pel = mw @ (arm.data.bones.get('pelvis') or arm.data.bones[0]).head_local
+    s = head_tail_z / (z1 - z0)
+    M = Matrix.Translation((0, 0, 0)) @ Matrix.Diagonal((s, s, s, 1.0)) @ Matrix.Translation((-pel.x, -pel.y, -z0))
+    for o in roots:
+        o.matrix_world = M @ o.matrix_world
+    bpy.context.view_layer.update()
+
+
+def _connect_tails(arm):
+    """glTF-imported bones have token lengths (a skin stores joints, not tails): point every bone
+    that has one main child (not a twist / ik / end helper) at that child's head, so IK chains
+    have their real lengths. Heads (the joints) do not move."""
+    import bpy
+    bpy.context.view_layer.objects.active = arm
+    arm.select_set(True)
+    bpy.ops.object.mode_set(mode='EDIT')
+    n = 0
+    for eb in arm.data.edit_bones:
+        kids = [c for c in eb.children if not any(t in c.name for t in ('twist', 'ik_', 'end', 'metacarpal'))]
+        if len(kids) == 1 or (kids and eb.name.startswith(('spine', 'neck'))):
+            k = kids[0]
+            if (k.head - eb.head).length > 1e-4:
+                eb.tail = k.head.copy()
+                n += 1
+    bpy.ops.object.mode_set(mode='OBJECT')
+    return n
+
+
 def _turn(ob_list, yaw_deg):
     import bpy
     from mathutils import Matrix
@@ -249,11 +286,22 @@ def pose_figure(target, cfg, intent_path, log):
     roots = [o for o in new if o.parent is None]
     _turn(roots, float(cfg.get('source_yaw', 0.0)))
     _turn([target], float(cfg.get('target_yaw', 0.0)))
-    _fit(roots, H)
     _fit([target], H)
+    if cfg.get('weights', 'transfer') == 'auto':
+        # the skeleton is fitted by its OWN bones (a glTF skin's mesh need not share its scale):
+        # feet on 0, the head bone's tail at crown_frac * H, centred on the pelvis
+        names = {o.name for o in skinned}
+        for o in skinned:
+            bpy.data.objects.remove(o, do_unlink=True)
+        skinned = []
+        roots = [o for o in bpy.context.scene.objects if o.parent is None and o is not target and o.name not in names]
+        _fit_skeleton(arm, roots, H * float(cfg.get('crown_frac', 0.95)))
+        log.append('skeleton: %d bone tails set to their child joints' % _connect_tails(arm))
+    else:
+        _fit(roots, H)
     bpy.context.view_layer.update()
     if cfg.get('transfer', True):
-        src = max(skinned, key=lambda o: len(o.data.vertices))
+        src = max(skinned, key=lambda o: len(o.data.vertices)) if skinned else None
         # turn the source's arms to the target's arm angle, so weights land on the right parts
         bpy.context.view_layer.objects.active = arm
         arm.select_set(True)
@@ -340,6 +388,7 @@ def pose_figure(target, cfg, intent_path, log):
         c = pb.constraints.new('IK')
         c.target = empty('ik_' + ik['bone'], ik['target'])
         c.chain_count = ik.get('chain', 2)
+        c.use_tail = bool(ik.get('use_tail', True))
         if 'pole' in ik:
             c.pole_target = empty('pole_' + ik['bone'], ik['pole'])
             c.pole_angle = math.radians(ik.get('pole_angle', -90))
@@ -356,7 +405,7 @@ def pose_figure(target, cfg, intent_path, log):
     bpy.context.view_layer.update()
     for ik in pose.get('ik', []):
         pb = arm.pose.bones[ik['bone']]
-        w = arm.matrix_world @ pb.tail
+        w = arm.matrix_world @ (pb.tail if ik.get('use_tail', True) else pb.head)
         g = target.vertex_groups.get(ik['bone'])
         log.append('ik %s: tail at (%.2f, %.2f, %.2f) for target %s; group %s' % (
             ik['bone'], w.x, w.y, w.z, ik['target'], 'present' if g else 'MISSING'))
