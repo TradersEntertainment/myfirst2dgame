@@ -1,12 +1,14 @@
 // st_anim.h - puppet animation runtime: sample, cross-fade and layer clips, procedural
-// look-at, breathing, lean, spring chains, optional 12 fps quantisation ("on twos"), and
-// one world transform per part. Owner: M2.
+// look-at, breathing, lean, spring chains, optional 12 fps quantisation ("on twos"), part sets
+// with run-time swaps, per-part emissive/scale, clip events, and one scene-space transform per
+// part. Owner: M2. Data: st_rig.h (DATA_FORMATS 4.1 / 4.2).
 //
 // ---------------------------------------------------------------- clip-name contract
 // Code-driven puppets request clips by name (CORE_ARCHITECTURE 8). Lookup is variant-aware:
 // "<name>_<variant>" first (variant "cold" in snow chapters, Puppet::set_variant), then
 // "<name>". A missing base-layer clip falls back to "idle" (logged once per name); a missing
-// "idle" leaves the rest pose. st_player.h holds the lists as code:
+// "idle" leaves the rest pose. Upper-layer clips never fall back (the layer just stays off).
+// st_player.h holds the lists as code (st_sim --check-clips uses them):
 //   Lale  (player_clip_names): idle idle_hum idle_look walk hurry turn start stop hop
 //         carry_idle carry_walk carry_hurry carry2_idle carry2_walk reach reach_low reach_high
 //         pick_up put_down give push pull_hold crank astrolabe_raise astrolabe_hold
@@ -14,12 +16,20 @@
 //         ride_sit call point light_taper wave nod shake_head cheer paint
 //   Lokum (companion_clip_names): idle walk trot turn hide hidden unhide crane sleep wake
 //         stretch sit push pack_ride hop_off ride_sit light_offer
+//   New for "the hour in the light" (docs/design/CORE_DELTA.md, M2; to be added to the
+//   st_player.h lists by M3 when the kindling code lands; the stick clips already have them):
+//   Lale  kneel_kindle_match kneel_kindle_lens blow_lantern pinch_taper reach_up_lamp
+//   Lokum settle_bloom rise_lower flame_sneeze crane_flicker
 // Suggested layering: locomotion (idle/walk/hurry/stairs/ladder/ride) on the base layer;
-// carry_*, astrolabe_* and reach/give/point on the upper layer (mask root = rig "upper",
-// default joint "spine"), so Lale can walk while she holds the astrolabe.
+// carry_*, astrolabe_*, reach*, give, point, pinch_taper on the upper layer (mask root = rig
+// "upper", default joint "spine"), so Lale can walk while she holds the astrolabe; kneel_* and
+// sit/sleep are full-body base clips.
 // Clip events the code listens to: footstep_l, footstep_r, land, contact, chime, ratchet,
 // bell, call (others are forwarded to audio as "<rig>_<event>" if such a sound exists).
-// Rig sockets the code uses: hand_r, hand_l, back, head_top, lantern, hip. Part set: hat.
+// Rig sockets the code uses: hand_r, hand_l, back, head_top, lantern, hip.
+// Part sets: hat (straw, cold); glass (the lantern glass shows the band of the flame's hour,
+// MECHANIC R7.2: night predawn dawn day sunset blue evening) - swap at run time with
+// set_outfit("glass", band_id); the flame part's size follows the reach (set_part_scale).
 //
 // ---------------------------------------------------------------- evaluation order (update)
 //  1. advance layer clocks (speed, loop wrap / one-shot clamp), collect crossed events
@@ -29,12 +39,16 @@
 //  4. model-space additives: lean (lean joint), breathing (breath joint), look-at (neck,
 //     head; yaw/pitch clamped to the joint limits, smoothed)
 //  5. forward kinematics in model space (relative to the root transform)
-//  6. spring chains in world space with fixed 1/240 s sub-steps (stable for any frame dt),
-//     driven by root motion, gravity and wind; corrections written back as rotations
-//  7. parts: world = root * model(joint) * part.local (+ breathing swell on breath parts)
+//  6. spring chains in world space with fixed 1/240 s sub-steps (implicit spring + damper:
+//     stable for any stiffness/damping in the data ranges and any frame dt), driven by root
+//     motion, gravity and wind; bone length kept; deviation clamped to the chain's limit;
+//     corrections written back as rotations
+//  7. parts: world = root * model(joint) * part.local (+ breathing swell on breath parts,
+//     x run-time part scale)
 // With on_twos the clip sampling time is quantised to 1/12 s; fades, procedural motion and
 // springs stay smooth. Rotations change bone directions only: bone lengths are preserved
 // unless a clip has "pos" tracks.
+// Steady state does not allocate: every buffer is sized in init(); warnings are logged once.
 #pragma once
 
 #include <cstddef>
@@ -110,6 +124,15 @@ public:
     void set_on_twos(bool on);           // quantise sampled clip time to 12 fps
     void set_part_visible(std::string_view part, bool visible);
     bool part_visible(std::size_t i) const;
+    // Active variant of a part set ("" when the set is unknown / has no choice).
+    std::string_view outfit_variant(std::string_view set) const;
+    // Per-part run-time multipliers (index = rig part index; out of range is ignored):
+    // emissive (PuppetPart::emissive, e.g. a flame's glow) and scale (e.g. the flame's size
+    // following its reach). Defaults 1.
+    void set_part_emissive(std::size_t part, float emissive);
+    void set_part_scale(std::size_t part, Vec3 scale);
+    float part_emissive(std::size_t part) const;
+    Index part_index(std::string_view part) const;
     void reset_springs();                // snap spring chains to the animated pose (teleports)
 
     // Advances clips, springs (with wind, m/s), breathing. Collects clip events crossed.
@@ -145,13 +168,13 @@ private:
         std::size_t chain = 0;
         Vec3 p;                      // simulated tip (world)
         Vec3 v;
-        Vec3 p_sub_prev;             // tip before the last sub-step (render interpolation)
         Vec3 target_prev;            // animated tip at the previous update (world)
         Vec3 origin_prev;
     };
 
     const Clip* resolve(std::string_view name, bool fallback_idle);
     void warn_once(std::string_view what, std::string_view name);
+    bool part_ok(std::size_t i) const { return rig_ != nullptr && i < rig_->parts.size(); }
     void apply_outfit();
     void build_mask(Index root_joint);
     void start_layer(ClipLayerState& layer, const Clip* clip, float fade, float speed,
@@ -188,6 +211,8 @@ private:
     std::vector<std::uint8_t> affected_;
     std::vector<std::uint8_t> part_outfit_;
     std::vector<std::uint8_t> part_shown_;
+    std::vector<float> part_emissive_;
+    std::vector<Vec3> part_scale_;
     std::vector<SpringNode> springs_;
     std::vector<const ClipEvent*> events_;
     Xform root_;

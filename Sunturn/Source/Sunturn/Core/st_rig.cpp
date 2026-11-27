@@ -10,6 +10,7 @@
 
 #include "st_json.h"
 #include "st_math.h"
+#include "st_platform.h"
 #include "st_str.h"
 
 namespace st {
@@ -17,6 +18,8 @@ namespace st {
 namespace {
 
 constexpr std::size_t max_joints = 256;
+constexpr std::size_t max_parts = 256;
+constexpr std::size_t max_chain = 32;
 constexpr std::int32_t max_frames = 100000;
 
 bool all_finite(const float* v, std::size_t n) {
@@ -197,6 +200,24 @@ void missing_clips(const ClipSet& clips, const std::string_view* names, std::siz
 
 // ---------------------------------------------------------------- rig
 
+namespace {
+
+std::string path_of(std::string_view base, std::size_t i) {
+    return cat({base, "[", fmt_int(static_cast<std::int64_t>(i)), "]"});
+}
+
+// Reads an optional array member; reports a non-array. Returns nullptr when absent or bad.
+const json::Value* opt_array(json::Fields& f, std::string_view key, std::string_view where) {
+    const json::Value* v = f.opt(key);
+    if (v != nullptr && !v->is_array()) {
+        f.diag().error(*v, cat({where, ".", key, " must be an array"}));
+        return nullptr;
+    }
+    return v;
+}
+
+}  // namespace
+
 bool parse_rig_json(std::string_view file_name, std::string_view text, Rig& out, std::vector<std::string>& errors) {
     out = Rig{};
     json::Value root;
@@ -211,19 +232,21 @@ bool parse_rig_json(std::string_view file_name, std::string_view text, Rig& out,
         collect(diag, errors);
         return false;
     }
-    if (f.int32("format", 0) != 1) diag.error(root, "rig: \"format\" must be 1");
+    if (f.int32("format", 0) != 1) diag.error(root, "rig.format must be 1");
     out.id = f.id("id");
     out.clips = f.id("clips", false);
     if (out.clips.empty()) out.clips = out.id;
     out.height = read_ranged(f, "height", 1.0f, 0.01f, 100.0f);
 
-    // Joints: parents before children.
+    // Joints: parents before children; exactly one root, first.
     const json::Value* joints = f.req("joints");
     if (joints != nullptr && (!joints->is_array() || joints->size() == 0 || joints->size() > max_joints)) {
         diag.error(*joints, "rig.joints must be an array of 1..256 joints");
     } else if (joints != nullptr) {
+        out.joints.reserve(joints->size());
         for (std::size_t i = 0; i < joints->size(); ++i) {
-            json::Fields jf(joints->at(i), diag, "joint");
+            const std::string where = path_of("joints", i);
+            json::Fields jf(joints->at(i), diag, where);
             if (!jf.valid()) continue;
             RigJoint j;
             j.name = jf.id("name");
@@ -231,18 +254,18 @@ bool parse_rig_json(std::string_view file_name, std::string_view text, Rig& out,
             if (parent != nullptr && !parent->is_null()) {
                 j.parent = parent->is_string() ? out.joint_index(parent->as_string()) : no_index;
                 if (j.parent == no_index) {
-                    diag.error(*parent, cat({"joint ", j.name, ": parent \"", parent->as_string(),
-                                             "\" must be a joint listed before it"}));
+                    diag.error(*parent, cat({where, ".parent: \"", parent->as_string(),
+                                             "\" must name a joint listed before this one (or be null for the root)"}));
                 }
             } else if (i > 0 && parent != nullptr) {
-                diag.warn(*parent, cat({"joint ", j.name, " is a second root (parent null)"}));
+                diag.error(*parent, cat({where, ".parent: only the first joint may be a root (parent null)"}));
             }
-            if (i == 0 && j.parent != no_index) diag.error(joints->at(i), "the first joint must have \"parent\": null");
+            if (i == 0 && j.parent != no_index) diag.error(joints->at(i), "joints[0] must be the root (\"parent\": null)");
             read_pos(jf, j.rest.pos);
             read_rot(jf, j.rest.rot);
             jf.finish();
             if (!j.name.empty() && out.joint_index(j.name) != no_index) {
-                diag.error(joints->at(i), cat({"duplicate joint name \"", j.name, "\""}));
+                diag.error(joints->at(i), cat({where, ": duplicate joint name \"", j.name, "\""}));
             }
             out.joints.push_back(std::move(j));
         }
@@ -250,11 +273,13 @@ bool parse_rig_json(std::string_view file_name, std::string_view text, Rig& out,
 
     // Parts.
     const json::Value* parts = f.req("parts");
-    if (parts != nullptr && !parts->is_array()) {
-        diag.error(*parts, "rig.parts must be an array");
+    if (parts != nullptr && (!parts->is_array() || parts->size() > max_parts)) {
+        diag.error(*parts, "rig.parts must be an array of at most 256 parts");
     } else if (parts != nullptr) {
+        out.parts.reserve(parts->size());
         for (std::size_t i = 0; i < parts->size(); ++i) {
-            json::Fields pf(parts->at(i), diag, "part");
+            const std::string where = path_of("parts", i);
+            json::Fields pf(parts->at(i), diag, where);
             if (!pf.valid()) continue;
             RigPart p;
             p.name = pf.id("name");
@@ -266,82 +291,84 @@ bool parse_rig_json(std::string_view file_name, std::string_view text, Rig& out,
             p.set = pf.id("set", false);
             p.variant = pf.id("variant", false);
             if (p.set.empty() != p.variant.empty()) {
-                diag.error(parts->at(i), cat({"part ", p.name, ": \"set\" and \"variant\" go together"}));
+                diag.error(parts->at(i), cat({where, ": \"set\" and \"variant\" go together"}));
             }
             pf.finish();
             if (!p.name.empty() && out.part_index(p.name) != no_index) {
-                diag.error(parts->at(i), cat({"duplicate part name \"", p.name, "\""}));
+                diag.error(parts->at(i), cat({where, ": duplicate part name \"", p.name, "\""}));
+            }
+            for (const RigPart& q : out.parts) {
+                if (!p.set.empty() && q.set == p.set && q.variant == p.variant) {
+                    diag.error(parts->at(i), cat({where, ": set \"", p.set, "\" already has a variant \"", p.variant,
+                                                  "\" (part ", q.name, ")"}));
+                }
             }
             out.parts.push_back(std::move(p));
         }
     }
 
     // Sockets.
-    if (const json::Value* sockets = f.opt("sockets")) {
-        if (!sockets->is_array()) {
-            diag.error(*sockets, "rig.sockets must be an array");
-        } else {
-            for (std::size_t i = 0; i < sockets->size(); ++i) {
-                json::Fields sf(sockets->at(i), diag, "socket");
-                if (!sf.valid()) continue;
-                RigSocket s;
-                s.name = sf.id("name");
-                s.joint = joint_ref(sf, out, "joint", true);
-                read_pos(sf, s.local.pos);
-                read_rot(sf, s.local.rot);
-                sf.finish();
-                if (!s.name.empty() && out.socket_index(s.name) != no_index) {
-                    diag.error(sockets->at(i), cat({"duplicate socket name \"", s.name, "\""}));
-                }
-                out.sockets.push_back(std::move(s));
+    if (const json::Value* sockets = opt_array(f, "sockets", "rig")) {
+        out.sockets.reserve(sockets->size());
+        for (std::size_t i = 0; i < sockets->size(); ++i) {
+            const std::string where = path_of("sockets", i);
+            json::Fields sf(sockets->at(i), diag, where);
+            if (!sf.valid()) continue;
+            RigSocket s;
+            s.name = sf.id("name");
+            s.joint = joint_ref(sf, out, "joint", true);
+            read_pos(sf, s.local.pos);
+            read_rot(sf, s.local.rot);
+            sf.finish();
+            if (!s.name.empty() && out.socket_index(s.name) != no_index) {
+                diag.error(sockets->at(i), cat({where, ": duplicate socket name \"", s.name, "\""}));
             }
+            out.sockets.push_back(std::move(s));
         }
     }
 
     // Springs: chains of joints, each the child of the previous one; a joint in one chain only.
-    if (const json::Value* springs = f.opt("springs")) {
-        if (!springs->is_array()) {
-            diag.error(*springs, "rig.springs must be an array");
-        } else {
-            std::vector<std::uint8_t> used(out.joints.size(), 0);
-            for (std::size_t i = 0; i < springs->size(); ++i) {
-                json::Fields sf(springs->at(i), diag, "spring");
-                if (!sf.valid()) continue;
-                SpringChain c;
-                c.name = sf.id("name");
-                const json::Value* js = sf.req("joints");
-                if (js != nullptr && (!js->is_array() || js->size() == 0)) {
-                    diag.error(*js, "spring.joints must be a non-empty array of joint names");
-                } else if (js != nullptr) {
-                    for (std::size_t k = 0; k < js->size(); ++k) {
-                        const json::Value& jv = js->at(k);
-                        const Index j = jv.is_string() ? out.joint_index(jv.as_string()) : no_index;
-                        if (j == no_index) {
-                            diag.error(jv, cat({"spring ", c.name, ": unknown joint \"", jv.as_string(), "\""}));
-                            continue;
-                        }
-                        const std::size_t ju = static_cast<std::size_t>(j);
-                        if (used[ju] != 0) diag.error(jv, cat({"spring ", c.name, ": joint \"", jv.as_string(),
-                                                               "\" is already in a spring chain"}));
-                        used[ju] = 1;
-                        if (!c.joints.empty() && out.joints[ju].parent != c.joints.back()) {
-                            diag.error(jv, cat({"spring ", c.name, ": \"", jv.as_string(),
-                                                "\" must be the child of the previous chain joint"}));
-                        }
-                        if (c.joints.empty() && out.joints[ju].parent == no_index) {
-                            diag.error(jv, cat({"spring ", c.name, ": the root joint cannot be in a spring"}));
-                        }
-                        c.joints.push_back(j);
+    if (const json::Value* springs = opt_array(f, "springs", "rig")) {
+        std::vector<std::uint8_t> used(out.joints.size(), 0);
+        for (std::size_t i = 0; i < springs->size(); ++i) {
+            const std::string where = path_of("springs", i);
+            json::Fields sf(springs->at(i), diag, where);
+            if (!sf.valid()) continue;
+            SpringChain c;
+            c.name = sf.id("name");
+            const json::Value* js = sf.req("joints");
+            if (js != nullptr && (!js->is_array() || js->size() == 0 || js->size() > max_chain)) {
+                diag.error(*js, cat({where, ".joints must be an array of 1..32 joint names"}));
+            } else if (js != nullptr) {
+                for (std::size_t k = 0; k < js->size(); ++k) {
+                    const json::Value& jv = js->at(k);
+                    const std::string jw = cat({where, ".joints[", fmt_int(static_cast<std::int64_t>(k)), "]"});
+                    const Index j = jv.is_string() ? out.joint_index(jv.as_string()) : no_index;
+                    if (j == no_index) {
+                        diag.error(jv, cat({jw, ": unknown joint \"", jv.as_string(), "\""}));
+                        continue;
                     }
+                    const std::size_t ju = static_cast<std::size_t>(j);
+                    if (used[ju] != 0) {
+                        diag.error(jv, cat({jw, ": joint \"", jv.as_string(), "\" is already in a spring chain"}));
+                    }
+                    used[ju] = 1;
+                    if (!c.joints.empty() && out.joints[ju].parent != c.joints.back()) {
+                        diag.error(jv, cat({jw, ": \"", jv.as_string(), "\" must be the child of the previous chain joint"}));
+                    }
+                    if (out.joints[ju].parent == no_index) {
+                        diag.error(jv, cat({jw, ": the root joint cannot be in a spring"}));
+                    }
+                    c.joints.push_back(j);
                 }
-                c.stiffness = read_ranged(sf, "stiffness", 60.0f, 0.1f, 10000.0f);
-                c.damping = read_ranged(sf, "damping", 0.5f, 0.0f, 10.0f);
-                c.gravity = read_ranged(sf, "gravity", 1.0f, -10.0f, 10.0f);
-                c.wind = read_ranged(sf, "wind", 0.3f, -10.0f, 10.0f);
-                c.limit_deg = read_ranged(sf, "limit", 45.0f, 0.0f, 180.0f);
-                sf.finish();
-                out.springs.push_back(std::move(c));
             }
+            c.stiffness = read_ranged(sf, "stiffness", 60.0f, 0.1f, 10000.0f);
+            c.damping = read_ranged(sf, "damping", 0.5f, 0.0f, 10.0f);
+            c.gravity = read_ranged(sf, "gravity", 1.0f, -10.0f, 10.0f);
+            c.wind = read_ranged(sf, "wind", 0.3f, -10.0f, 10.0f);
+            c.limit_deg = read_ranged(sf, "limit", 45.0f, 0.0f, 180.0f);
+            sf.finish();
+            out.springs.push_back(std::move(c));
         }
     }
 
@@ -429,7 +456,7 @@ bool parse_clips_json(std::string_view file_name, std::string_view text, const R
         collect(diag, errors);
         return false;
     }
-    if (f.int32("format", 0) != 1) diag.error(root, "clips: \"format\" must be 1");
+    if (f.int32("format", 0) != 1) diag.error(root, "clips.format must be 1");
     out.id = f.id("id", false);
     out.rig = f.id("rig");
     if (!out.rig.empty() && out.rig != rig.id) {
@@ -444,14 +471,16 @@ bool parse_clips_json(std::string_view file_name, std::string_view text, const R
     } else if (clips != nullptr) {
         out.clips.reserve(clips->size());
         for (std::size_t ci = 0; ci < clips->size(); ++ci) {
-            json::Fields cf(clips->at(ci), diag, "clip");
+            std::string where = path_of("clips", ci);
+            json::Fields cf(clips->at(ci), diag, where);
             if (!cf.valid()) continue;
             Clip c;
             c.fps = fps;
             c.name = cf.id("name");
+            if (!c.name.empty()) where = cat({where, " \"", c.name, "\""});
             c.frames = cf.int32("frames", 1);
             if (c.frames < 1 || c.frames > max_frames) {
-                diag.error(clips->at(ci), cat({"clip ", c.name, ": frames must be 1..100000"}));
+                diag.error(clips->at(ci), cat({where, ".frames must be 1..100000"}));
                 c.frames = 1;
             }
             c.loop = cf.flag("loop", true);
@@ -460,20 +489,21 @@ bool parse_clips_json(std::string_view file_name, std::string_view text, const R
             const std::size_t frames = static_cast<std::size_t>(c.frames);
             const json::Value* tracks = cf.req("tracks");
             if (tracks != nullptr && !tracks->is_array()) {
-                diag.error(*tracks, "clip.tracks must be an array");
+                diag.error(*tracks, cat({where, ".tracks must be an array"}));
             } else if (tracks != nullptr) {
                 for (std::size_t ti = 0; ti < tracks->size(); ++ti) {
-                    json::Fields tf(tracks->at(ti), diag, "track");
+                    const std::string tw = cat({where, ".tracks[", fmt_int(static_cast<std::int64_t>(ti)), "]"});
+                    json::Fields tf(tracks->at(ti), diag, tw);
                     if (!tf.valid()) continue;
                     ClipTrack t;
                     t.joint = joint_ref(tf, rig, "joint", true);
                     if (const json::Value* rot = tf.opt("rot")) {
-                        if (read_flat(*rot, frames * 4, flat, diag, cat({"clip ", c.name, " rot"}))) {
+                        if (read_flat(*rot, frames * 4, flat, diag, cat({tw, ".rot (frames x 4)"}))) {
                             t.rot.resize(frames);
                             for (std::size_t k = 0; k < frames; ++k) {
                                 Quat q{flat[4 * k], flat[4 * k + 1], flat[4 * k + 2], flat[4 * k + 3]};
                                 if (!(dot(q, q) > 1e-8f)) {
-                                    diag.error(*rot, cat({"clip ", c.name, ": zero quaternion at frame ",
+                                    diag.error(*rot, cat({tw, ".rot: zero quaternion at frame ",
                                                           fmt_int(static_cast<std::int64_t>(k))}));
                                     q = Quat{};
                                 }
@@ -485,7 +515,7 @@ bool parse_clips_json(std::string_view file_name, std::string_view text, const R
                         }
                     }
                     if (const json::Value* pos = tf.opt("pos")) {
-                        if (read_flat(*pos, frames * 3, flat, diag, cat({"clip ", c.name, " pos"}))) {
+                        if (read_flat(*pos, frames * 3, flat, diag, cat({tw, ".pos (frames x 3)"}))) {
                             t.pos.resize(frames);
                             for (std::size_t k = 0; k < frames; ++k) {
                                 t.pos[k] = Vec3{flat[3 * k], flat[3 * k + 1], flat[3 * k + 2]};
@@ -495,45 +525,42 @@ bool parse_clips_json(std::string_view file_name, std::string_view text, const R
                     tf.finish();
                     if (t.joint == no_index) continue;
                     if (t.rot.empty() && t.pos.empty()) {
-                        diag.warn(tracks->at(ti), cat({"clip ", c.name, ": track without rot or pos ignored"}));
+                        diag.warn(tracks->at(ti), cat({tw, ": track without rot or pos ignored"}));
                         continue;
                     }
                     const std::size_t ju = static_cast<std::size_t>(t.joint);
                     if (c.joint_track[ju] >= 0) {
-                        diag.error(tracks->at(ti), cat({"clip ", c.name, ": two tracks for joint \"",
-                                                        rig.joints[ju].name, "\""}));
+                        diag.error(tracks->at(ti), cat({tw, ": a second track for joint \"", rig.joints[ju].name, "\""}));
                         continue;
                     }
                     c.joint_track[ju] = static_cast<std::int32_t>(c.tracks.size());
                     c.tracks.push_back(std::move(t));
                 }
             }
-            if (const json::Value* events = cf.opt("events")) {
-                if (!events->is_array()) {
-                    diag.error(*events, "clip.events must be an array");
-                } else {
-                    for (std::size_t ei = 0; ei < events->size(); ++ei) {
-                        json::Fields ef(events->at(ei), diag, "event");
-                        if (!ef.valid()) continue;
-                        ClipEvent e;
-                        e.frame = ef.int32("frame", 0);
-                        e.name = ef.id("name");
-                        ef.finish();
-                        if (e.frame < 0 || e.frame >= c.frames) {
-                            diag.error(events->at(ei), cat({"clip ", c.name, ": event frame must be 0..frames-1"}));
-                            continue;
-                        }
-                        // Keep sorted by frame (stable).
-                        std::size_t pos = c.events.size();
-                        while (pos > 0 && c.events[pos - 1].frame > e.frame) --pos;
-                        c.events.insert(c.events.begin() + static_cast<std::ptrdiff_t>(pos), std::move(e));
+            if (const json::Value* events = opt_array(cf, "events", where)) {
+                for (std::size_t ei = 0; ei < events->size(); ++ei) {
+                    const std::string ew = cat({where, ".events[", fmt_int(static_cast<std::int64_t>(ei)), "]"});
+                    json::Fields ef(events->at(ei), diag, ew);
+                    if (!ef.valid()) continue;
+                    ClipEvent e;
+                    e.frame = ef.int32("frame", 0);
+                    e.name = ef.id("name");
+                    ef.finish();
+                    if (e.frame < 0 || e.frame >= c.frames) {
+                        diag.error(events->at(ei), cat({ew, ".frame must be 0..frames-1"}));
+                        continue;
                     }
+                    if (e.name.empty()) continue;
+                    // Keep sorted by frame (stable).
+                    std::size_t pos = c.events.size();
+                    while (pos > 0 && c.events[pos - 1].frame > e.frame) --pos;
+                    c.events.insert(c.events.begin() + static_cast<std::ptrdiff_t>(pos), std::move(e));
                 }
             }
             cf.finish();
             for (const Clip& other : out.clips) {
                 if (!c.name.empty() && other.name == c.name) {
-                    diag.error(clips->at(ci), cat({"duplicate clip name \"", c.name, "\""}));
+                    diag.error(clips->at(ci), cat({where, ": duplicate clip name \"", c.name, "\""}));
                 }
             }
             out.clips.push_back(std::move(c));
@@ -542,6 +569,56 @@ bool parse_clips_json(std::string_view file_name, std::string_view text, const R
     f.finish();
     collect(diag, errors);
     return diag.ok();
+}
+
+// ---------------------------------------------------------------- loading with fallbacks
+
+void make_placeholder_rig(std::string_view id, Rig& out) {
+    out = Rig{};
+    out.id = is_valid_id(id) ? std::string(id) : std::string("placeholder");
+    out.clips = out.id;
+    out.height = 1.0f;
+    RigJoint root;
+    root.name = "root";
+    out.joints.push_back(root);
+    RigPart body;
+    body.name = "body";
+    body.joint = 0;
+    body.asset = "tmp_puppet";
+    body.local.pos = Vec3{0.0f, 0.5f, 0.0f};
+    body.local.scale = Vec3{0.4f, 1.0f, 0.3f};
+    out.parts.push_back(body);
+}
+
+bool load_puppet_data(const FileLoader& loader, std::string_view rig_id, Rig& rig, ClipSet& clips,
+                      std::vector<std::string>& errors) {
+    clips = ClipSet{};
+    std::string text;
+    const std::string rig_path = cat({"rigs/", rig_id, ".json"});
+    bool ok = true;
+    if (!is_valid_id(rig_id) || !loader || !loader(rig_path, text)) {
+        errors.push_back(cat({rig_path, ": cannot read the rig (placeholder puppet used)"}));
+        make_placeholder_rig(rig_id, rig);
+        return false;
+    }
+    if (!parse_rig_json(rig_path, text, rig, errors)) {
+        errors.push_back(cat({rig_path, ": rig rejected (placeholder puppet used)"}));
+        make_placeholder_rig(rig_id, rig);
+        return false;
+    }
+    const std::string clip_path = cat({"clips/", rig.clips, ".json"});
+    text.clear();
+    if (!loader(clip_path, text)) {
+        errors.push_back(cat({clip_path, ": cannot read the clips (rest pose used)"}));
+        ok = false;
+    } else if (!parse_clips_json(clip_path, text, rig, clips, errors)) {
+        errors.push_back(cat({clip_path, ": clips rejected (rest pose used)"}));
+        clips = ClipSet{};
+        ok = false;
+    }
+    if (clips.id.empty()) clips.id = rig.clips;
+    if (clips.rig.empty()) clips.rig = rig.id;
+    return ok;
 }
 
 }  // namespace st

@@ -194,6 +194,12 @@ float elevation_of(Vec3 toward_body) {
     return std::asin(clamp_of(toward_body.y / l, -1.0f, 1.0f)) * rad_to_deg;
 }
 
+float azimuth_of(Vec3 toward_body) {
+    const float flat = toward_body.x * toward_body.x + toward_body.z * toward_body.z;
+    if (!(flat > 1e-12f)) return 0.0f;
+    return wrap_deg(std::atan2(toward_body.x, toward_body.z) * rad_to_deg);
+}
+
 // ---------------------------------------------------------------- the astrolabe
 
 float time_clamp(const TimeSpec& spec, float t) {
@@ -291,151 +297,150 @@ TimeLimit time_control_step(const TimeSpec& spec, float input, float dt, float& 
     return TimeLimit::None;
 }
 
-// ---------------------------------------------------------------- Sky
+// ---------------------------------------------------------------- the sky model
 
-bool Sky::init(const Chapter& chapter, const Catalog& catalog, std::vector<std::string>& errors) {
-    return build(chapter, &catalog, errors);
-}
-
-bool Sky::init(const Chapter& chapter, std::vector<std::string>& errors) { return build(chapter, nullptr, errors); }
-
-bool Sky::build(const Chapter& chapter, const Catalog* catalog, std::vector<std::string>& errors) {
-    chapter_ = &chapter;
-    reset_clock();
+bool set_sky_keys(SkyModel& model, std::vector<MoodKeyframe> keys, std::string_view where,
+                  std::vector<std::string>& errors) {
     bool ok = true;
-    // Resolve every key to a full mood; sort by wrapped hour (insertion sort: few keys).
-    struct Resolved {
-        float hour;
-        Mood mood;
-    };
-    std::vector<Resolved> keys;
-    keys.reserve(chapter.sky.keys.size());
-    for (std::size_t i = 0; i < chapter.sky.keys.size(); ++i) {
-        const MoodKey& k = chapter.sky.keys[i];
-        const std::string where = cat({chapter.meta.id, ": sky.keys[", fmt_int(static_cast<std::int64_t>(i)), "]"});
+    // Wrap into [0, 24), drop non-finite hours, then a stable insertion sort (few keys).
+    std::vector<MoodKeyframe> sorted;
+    sorted.reserve(keys.size());
+    for (std::size_t i = 0; i < keys.size(); ++i) {
+        MoodKeyframe k = keys[i];
+        const std::string what = cat({where, "[", fmt_int(static_cast<std::int64_t>(i)), "]"});
         if (!is_finite(k.hour)) {
-            errors.push_back(cat({where, ": hour is not a finite number (key dropped)"}));
+            errors.push_back(cat({what, ": hour is not a finite number (key dropped)"}));
             ok = false;
             continue;
         }
-        Resolved r;
-        r.hour = hour_of(k.hour);
-        r.mood = default_mood();
-        if (k.preset != no_str) {
-            const std::string_view name = str_of(chapter, k.preset);
-            if (!resolve_mood_preset(catalog, name, r.mood)) {
-                errors.push_back(cat({where, ": unknown sky preset \"", name, "\" (default mood used)"}));
-                ok = false;
-            }
-        }
-        apply_mood_overrides(r.mood, k.overrides);
-        std::size_t pos = keys.size();
+        k.hour = hour_of(k.hour);
         bool duplicate = false;
-        for (std::size_t j = 0; j < keys.size(); ++j) {
-            if (abs_of(keys[j].hour - r.hour) < 1e-4f) duplicate = true;
-            if (keys[j].hour > r.hour && pos == keys.size()) pos = j;
+        std::size_t pos = sorted.size();
+        for (std::size_t j = 0; j < sorted.size(); ++j) {
+            if (abs_of(hour_delta(sorted[j].hour, k.hour)) < 1e-4f) duplicate = true;
+            if (sorted[j].hour > k.hour && pos == sorted.size()) pos = j;
         }
         if (duplicate) {
-            errors.push_back(cat({where, ": two sky keys at hour ", fmt_num(static_cast<double>(r.hour), 3),
+            errors.push_back(cat({what, ": two sky keys at hour ", fmt_num(static_cast<double>(k.hour), 3),
                                   " (this one dropped)"}));
             ok = false;
             continue;
         }
-        keys.insert(keys.begin() + static_cast<std::ptrdiff_t>(pos), r);
+        sorted.insert(sorted.begin() + static_cast<std::ptrdiff_t>(pos), k);
     }
-    key_hours_.clear();
-    for (const Resolved& r : keys) key_hours_.push_back(r.hour);
-    std::vector<Key> track_keys(keys.size());
+    model.key_hours.clear();
+    for (const MoodKeyframe& k : sorted) model.key_hours.push_back(k.hour);
+    const Mood def = default_mood();
+    std::vector<Key> track_keys(sorted.size());
     for (std::size_t f = 0; f < sky_field_count; ++f) {
-        if (keys.empty()) {
-            tracks_[f].set_constant(default_mood().v[f]);
+        if (sorted.empty()) {
+            model.tracks[f].set_constant(def.v[f]);
             continue;
         }
-        for (std::size_t j = 0; j < keys.size(); ++j) {
-            track_keys[j].x = keys[j].hour;
-            track_keys[j].y = keys[j].mood.v[f];
+        const SkyField field = static_cast<SkyField>(static_cast<std::uint8_t>(f));
+        for (std::size_t j = 0; j < sorted.size(); ++j) {
+            track_keys[j].x = sorted[j].hour;
+            // Keys hold sanitised values: a NaN in a preset can never reach the tracks.
+            track_keys[j].y = sanitize_sky_field(field, sorted[j].mood.v[f]);
         }
-        if (!tracks_[f].set(track_keys, Interp::Cubic, hours_per_day)) {
-            tracks_[f].set_constant(keys[0].mood.v[f]);  // cannot happen with sorted finite keys
+        if (!model.tracks[f].set(track_keys, Interp::Cubic, hours_per_day)) {
+            model.tracks[f].set_constant(track_keys[0].y);  // cannot happen with sorted finite keys
         }
     }
     return ok;
 }
 
-void Sky::reset_clock() {
-    gust_cell_ = 0;
-    gust_frac_ = 0.0f;
-    gust01_ = 0.5f;
-    wander_ = 0.0f;
-    update(0.0f);
-}
-
-float Sky::noise_at(std::uint32_t seed_offset) const {
-    // Exact lattice values (integers below 2^24 are exact floats), smooth interpolation of the
-    // fraction: precision does not decay over a long session.
-    const std::uint32_t s = seed_ * 2654435761u + seed_offset;
-    const float a = value_noise_1d(static_cast<float>(gust_cell_), s);
-    const float b = value_noise_1d(static_cast<float>(gust_cell_ + 1), s);
-    const float f = gust_frac_;
-    return a + (b - a) * (f * f * (3.0f - 2.0f * f));
-}
-
-void Sky::update(float dt) {
-    if (!is_finite(dt) || dt < 0.0f) dt = 0.0f;
-    float rate = chapter_ != nullptr ? chapter_->sky.gust_rate : 0.25f;
-    if (!is_finite(rate) || rate < 0.0f) rate = 0.0f;
-    rate = min_of(rate, 20.0f);
-    gust_frac_ += min_of(dt, 1.0f) * rate;
-    if (gust_frac_ >= 1.0f) {
-        const float whole = std::floor(gust_frac_);
-        gust_frac_ -= whole;
-        gust_cell_ = (gust_cell_ + static_cast<std::int32_t>(whole)) & 0xFFFFFF;
+bool build_sky_model(const Chapter& chapter, const Catalog* catalog, SkyModel& out, std::vector<std::string>& errors) {
+    out.sun = chapter.sky.sun;
+    out.moon = chapter.sky.moon;
+    out.moon_phase = is_finite(chapter.sky.moon_phase) ? wrap(chapter.sky.moon_phase, 1.0f) : 0.5f;
+    out.gust_rate = is_finite(chapter.sky.gust_rate) ? clamp_of(chapter.sky.gust_rate, 0.0f, 20.0f) : 0.25f;
+    bool ok = true;
+    std::vector<MoodKeyframe> keys;
+    keys.reserve(chapter.sky.keys.size());
+    for (std::size_t i = 0; i < chapter.sky.keys.size(); ++i) {
+        const MoodKey& k = chapter.sky.keys[i];
+        MoodKeyframe r;
+        r.hour = k.hour;
+        r.mood = default_mood();
+        if (k.preset != no_str) {
+            const std::string_view name = str_of(chapter, k.preset);
+            if (!resolve_mood_preset(catalog, name, r.mood)) {
+                errors.push_back(cat({chapter.meta.id, ": sky.keys[", fmt_int(static_cast<std::int64_t>(i)),
+                                      "]: unknown sky preset \"", name, "\" (default mood used)"}));
+                ok = false;
+            }
+        }
+        apply_mood_overrides(r.mood, k.overrides);
+        keys.push_back(r);
     }
-    // Two octaves; biased so calm and full gusts both happen.
-    const float n = 0.7f * noise_at(1u) + 0.3f * noise_at(7u);
-    gust01_ = clamp01(0.5f + 0.8f * n);
-    wander_ = noise_at(13u);
+    if (!set_sky_keys(out, std::move(keys), cat({chapter.meta.id, ": sky.keys"}), errors)) ok = false;
+    return ok;
 }
 
-void Sky::mood_at(float t, Mood& out) const {
-    if (tracks_[0].empty()) {  // not initialised
-        out = default_mood();
-        return;
+void sample_mood(const SkyModel& model, float hour, Mood& out) {
+    const float h = is_finite(hour) ? hour_of(hour) : 12.0f;
+    for (std::size_t f = 0; f < sky_field_count; ++f) {
+        const Track& tr = model.tracks[f];
+        out.v[f] = tr.empty() ? sky_field_default(static_cast<SkyField>(static_cast<std::uint8_t>(f))) : tr.eval(h);
     }
-    const float h = is_finite(t) ? hour_of(t) : 12.0f;
-    for (std::size_t f = 0; f < sky_field_count; ++f) out.v[f] = tracks_[f].eval(h);
 }
 
-Mood Sky::mood_at(float t) const {
+Mood sample_mood(const SkyModel& model, float hour) {
     Mood m;
-    mood_at(t, m);
+    sample_mood(model, hour, m);
     return m;
 }
 
-void Sky::fill_view(float t, const Mood& mood_in, SkyView& out) const {
-    // Sanitise: non-finite -> default, then clamp to the field's range.
-    Mood m = mood_in;
-    const Mood def = default_mood();
+float sample_mood_field(const SkyModel& model, float hour, SkyField field) {
+    const std::size_t f = static_cast<std::size_t>(field);
+    if (f >= sky_field_count) return 0.0f;
+    const float h = is_finite(hour) ? hour_of(hour) : 12.0f;
+    const Track& tr = model.tracks[f];
+    return tr.empty() ? sky_field_default(field) : tr.eval(h);
+}
+
+GustSample gust_sample(std::uint32_t seed, std::int32_t cell, float frac) {
+    // Exact lattice values (integers below 2^24 are exact floats), smooth interpolation of the
+    // fraction: precision does not decay over a long session.
+    const float f = is_finite(frac) ? clamp01(frac) : 0.0f;
+    const float k = f * f * (3.0f - 2.0f * f);
+    const float x0 = static_cast<float>(cell & 0xFFFFFF);
+    const float x1 = static_cast<float>((cell + 1) & 0xFFFFFF);
+    auto noise = [&](std::uint32_t offset) {
+        const std::uint32_t s = seed * 2654435761u + offset;
+        const float a = value_noise_1d(x0, s);
+        const float b = value_noise_1d(x1, s);
+        return a + (b - a) * k;
+    };
+    GustSample g;
+    // Two octaves (the second at the same cells, other seed); biased so calm and full gusts
+    // both happen.
+    const float n = 0.7f * noise(1u) + 0.3f * noise(7u);
+    g.gust01 = clamp01(0.5f + 0.8f * n);
+    g.wander = clamp_of(noise(13u), -1.0f, 1.0f);
+    return g;
+}
+
+Vec3 wind_vector(const Mood& mood, GustSample g, float* gust_out) {
+    const float base = sanitize_sky_field(SkyField::WindBase, mood.get(SkyField::WindBase));
+    const float amp = sanitize_sky_field(SkyField::WindGust, mood.get(SkyField::WindGust));
+    const float g01 = is_finite(g.gust01) ? clamp01(g.gust01) : 0.5f;
+    const float wander = is_finite(g.wander) ? clamp_of(g.wander, -1.0f, 1.0f) : 0.0f;
+    if (gust_out != nullptr) *gust_out = clamp01(amp * g01);
+    return Vec3{base * (1.0f + 1.5f * amp * (g01 - 0.3f)), 0.0f, abs_of(base) * 0.2f * wander};
+}
+
+void fill_sky_view(const SkyModel& model, float t, const Mood& mood_in, GustSample gust, SkyView& out) {
+    Mood m;
     for (std::size_t f = 0; f < sky_field_count; ++f) {
-        float lo = 0.0f;
-        float hi = 0.0f;
-        sky_field_range(static_cast<SkyField>(static_cast<std::uint8_t>(f)), lo, hi);
-        const float v = is_finite(m.v[f]) ? m.v[f] : def.v[f];
-        m.v[f] = clamp_of(v, lo, hi);
+        m.v[f] = sanitize_sky_field(static_cast<SkyField>(static_cast<std::uint8_t>(f)), mood_in.v[f]);
     }
     const float tt = is_finite(t) ? t : 12.0f;
     out.t = tt;
     out.hour = hour_of(tt);
-    const BodyPath sun_path = chapter_ != nullptr ? chapter_->sky.sun : BodyPath{};
-    BodyPath moon_default;
-    moon_default.rise = 18.0f;
-    moon_default.set = 6.0f;
-    moon_default.az_rise = 60.0f;
-    moon_default.az_set = -60.0f;
-    moon_default.peak_elev = 45.0f;
-    const BodyPath moon_path = chapter_ != nullptr ? chapter_->sky.moon : moon_default;
-    const BodyState sun = body_state(sun_path, out.hour);
-    const BodyState moon = body_state(moon_path, out.hour);
+    const BodyState sun = body_state(model.sun, out.hour);
+    const BodyState moon = body_state(model.moon, out.hour);
 
     out.sun_dir = sun.dir;
     out.sun_elevation_deg = sun.elevation_deg;
@@ -443,8 +448,7 @@ void Sky::fill_view(float t, const Mood& mood_in, SkyView& out) const {
     out.sun_color = color_at(m, SkyField::SunColorR);
     out.sun_disc_scale = m.get(SkyField::SunDiscScale);
 
-    float phase = chapter_ != nullptr ? chapter_->sky.moon_phase : 0.5f;
-    phase = is_finite(phase) ? wrap(phase, 1.0f) : 0.5f;
+    const float phase = is_finite(model.moon_phase) ? wrap(model.moon_phase, 1.0f) : 0.5f;
     const float lit = 0.5f - 0.5f * std::cos(two_pi_f * phase);  // illuminated fraction
     out.moon_dir = moon.dir;
     out.moon_elevation_deg = moon.elevation_deg;
@@ -472,10 +476,9 @@ void Sky::fill_view(float t, const Mood& mood_in, SkyView& out) const {
     out.aurora_color_a = color_at(m, SkyField::AuroraAR);
     out.aurora_color_b = color_at(m, SkyField::AuroraBR);
 
-    const float base = m.get(SkyField::WindBase);
-    const float gust = m.get(SkyField::WindGust) * gust01_;
-    out.gust = clamp01(gust);
-    out.wind = Vec3{base * (1.0f + 1.2f * gust), 0.0f, abs_of(base) * 0.2f * wander_};
+    float g = 0.0f;
+    out.wind = wind_vector(m, gust, &g);
+    out.gust = g;
 
     out.exposure_bias_ev = m.get(SkyField::Exposure);
     out.grade_temperature_k = m.get(SkyField::Temperature);
@@ -491,10 +494,68 @@ void Sky::fill_view(float t, const Mood& mood_in, SkyView& out) const {
     out.grain = m.get(SkyField::Grain);
 }
 
-void Sky::sample(float t, SkyView& out) const {
+void sample_sky_view(const SkyModel& model, float t, GustSample gust, SkyView& out) {
+    Mood m;
+    sample_mood(model, is_finite(t) ? t : 12.0f, m);
+    fill_sky_view(model, t, m, gust, out);
+}
+
+// ---------------------------------------------------------------- Sky
+
+bool Sky::init(const Chapter& chapter, const Catalog& catalog, std::vector<std::string>& errors) {
+    model_ = SkyModel{};
+    const bool ok = build_sky_model(chapter, &catalog, model_, errors);
+    reset_clock();
+    return ok;
+}
+
+bool Sky::init(const Chapter& chapter, std::vector<std::string>& errors) {
+    model_ = SkyModel{};
+    const bool ok = build_sky_model(chapter, nullptr, model_, errors);
+    reset_clock();
+    return ok;
+}
+
+void Sky::init(const SkyModel& model) {
+    model_ = model;
+    reset_clock();
+}
+
+void Sky::set_seed(std::uint32_t seed_value) {
+    seed_ = seed_value;
+    gust_ = gust_sample(seed_, gust_cell_, gust_frac_);
+}
+
+void Sky::reset_clock() {
+    gust_cell_ = 0;
+    gust_frac_ = 0.0f;
+    gust_ = gust_sample(seed_, gust_cell_, gust_frac_);
+}
+
+void Sky::update(float dt) {
+    if (!is_finite(dt) || dt < 0.0f) dt = 0.0f;
+    float rate = model_.gust_rate;
+    if (!is_finite(rate) || rate < 0.0f) rate = 0.0f;
+    rate = min_of(rate, 20.0f);
+    gust_frac_ += min_of(dt, 1.0f) * rate;
+    if (gust_frac_ >= 1.0f) {
+        const float whole = std::floor(gust_frac_);
+        gust_frac_ -= whole;
+        gust_cell_ = (gust_cell_ + static_cast<std::int32_t>(whole)) & 0xFFFFFF;
+    }
+    gust_ = gust_sample(seed_, gust_cell_, gust_frac_);
+}
+
+void Sky::mood_at(float t, Mood& out) const { sample_mood(model_, is_finite(t) ? t : 12.0f, out); }
+
+Mood Sky::mood_at(float t) const {
     Mood m;
     mood_at(t, m);
-    fill_view(t, m, out);
+    return m;
 }
+
+void Sky::fill_view(float t, const Mood& mood, SkyView& out) const { fill_sky_view(model_, t, mood, gust_, out); }
+
+void Sky::sample(float t, SkyView& out) const { sample_sky_view(model_, t, gust_, out); }
 
 }  // namespace st

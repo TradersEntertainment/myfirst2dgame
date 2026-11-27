@@ -101,6 +101,16 @@ def move(ob, loc=(0, 0, 0), rot=(0, 0, 0), scale=(1, 1, 1), pivot=(0, 0, 0)):
     return ob
 
 
+_NV_OFFS = (Vector((0.0, 0.0, 0.0)), Vector((31.416, -47.853, 12.679)), Vector((-63.94, 18.71, -52.43)))
+
+
+def noise_vec(p):
+    """Deterministic noise vector in about [-1, 1]^3. Do NOT use mathutils.noise.noise_vector: it
+    reads hidden global state (it changes after read_factory_settings and between processes), which
+    breaks byte-stable output (bpy pitfall 12). Scalar noise.noise is stable."""
+    return Vector([noise.noise(p + o) for o in _NV_OFFS])
+
+
 def wonk(ob, amp=0.03, freq=0.8, seed=0, lean=(0.0, 0.0), zmin=None, sag=0.0):
     """Hand-made wobble: low-frequency noise displacement, a lean (shear proportional to height)
     and an optional sag of the top. ART_DIRECTION rule 4: no perfectly straight long edges."""
@@ -114,7 +124,7 @@ def wonk(ob, amp=0.03, freq=0.8, seed=0, lean=(0.0, 0.0), zmin=None, sag=0.0):
     xc, xw = (min(xs) + max(xs)) / 2, max((max(xs) - min(xs)) / 2, 1e-4)
     for v in ob.data.vertices:
         p = v.co.copy()
-        d = noise.noise_vector(p * freq + off)
+        d = noise_vec(p * freq + off)
         h = p.z - z0
         s = -sag * (1 - ((p.x - xc) / xw) ** 2) * (h / max(z1 - z0, 1e-4)) if sag else 0.0
         v.co = p + d * amp + Vector((lean[0] * h, lean[1] * h, s))

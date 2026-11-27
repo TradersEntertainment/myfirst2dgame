@@ -14,6 +14,7 @@
 #include <vector>
 
 #include "st_math.h"
+#include "st_platform.h"
 #include "st_types.h"
 
 namespace st {
@@ -125,13 +126,26 @@ struct ClipSet {
     const Clip* find(std::string_view name, std::string_view variant) const;
 };
 
-// Parsers append every problem as "file:line:col: message" (warnings carry "warning:") to
-// errors and keep going to report as much as possible; they return false when there was at
-// least one error (out is then unusable). Joints, parents, part/socket joints, spring chains,
-// set/variant pairs, quaternions (normalised; zero is an error), frame counts and event frames
-// are all validated, so the runtime never has to.
+// Parsers append every problem as "file:line:col: <json path>: message" (warnings carry
+// "warning:") to errors and keep going to report as much as possible; they return false when
+// there was at least one error (out is then unusable: use the fallbacks below). Strict:
+// unknown keys are errors (typo protection). Joints (one root, first; parents before
+// children), part/socket joints, spring chains (each joint the child of the previous one,
+// one chain per joint), set/variant pairs (unique), outfit choices, quaternions (normalised,
+// re-signed into one hemisphere per track; zero is an error), frame counts, track lengths and
+// event frames are all validated, so the runtime never has to.
 bool parse_rig_json(std::string_view file_name, std::string_view text, Rig& out, std::vector<std::string>& errors);
 bool parse_clips_json(std::string_view file_name, std::string_view text, const Rig& rig, ClipSet& out,
+                      std::vector<std::string>& errors);
+
+// A one-joint rig with a single box part (asset "tmp_puppet", drawn as a 0.5 m box when the
+// asset is missing): what a puppet degrades to when its rig cannot be loaded.
+void make_placeholder_rig(std::string_view id, Rig& out);
+// Reads rigs/<rig_id>.json and clips/<rig.clips>.json through the loader and parses both.
+// Never fails hard: an unreadable / invalid rig becomes make_placeholder_rig (rig_id), and
+// unreadable / invalid clips an empty set (the rest pose; Puppet logs missing clips once).
+// Problems are appended to errors. Returns true only when both files loaded cleanly.
+bool load_puppet_data(const FileLoader& loader, std::string_view rig_id, Rig& rig, ClipSet& clips,
                       std::vector<std::string>& errors);
 
 // Clip names the code requests that a clip set lacks (variant-aware; for st_sim --check-clips).
