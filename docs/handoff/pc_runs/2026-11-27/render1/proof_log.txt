@@ -1,0 +1,57 @@
+# tools/pc_render/proof.py on the owner's PC, 2026-11-27/28. One block per render: the command, Blender's own warnings, the RESULT line.
+# nvidia-smi: NVIDIA GeForce RTX 3090, 610.88, 24576 MiB
+# nvidia-smi header: NVIDIA-SMI 610.88, KMD Version 610.88, CUDA UMD Version 13.3; driver model WDDM (display attached)
+# CPU: 11th Gen Intel(R) Core(TM) i9-11900K @ 3.50GHz, 8 cores / 16 threads; RAM 64 GB
+# OS: Microsoft Windows 11 Pro 10.0.26300
+# Not in the blocks below (its record was overwritten by the later runs): the very first OptiX run, before denoising_use_gpu was set: 11.20 s, warm-up 1.88 s, GPU memory 2904 -> 4735 MiB, OIDN on the CPU. Its picture went to C:\.render-scratch\proof\ (the relative-path trap; see REPORT.md).
+
+## optix
+.render-venv\Scripts\python.exe tools\pc_render\proof.py --device OPTIX --width 1920 --height 1080 --samples 256 --out .render-scratch\proof\proof_optix.png
+C:\Sunturn\tools\pc_render\proof.py:43: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m.use_nodes = True
+C:\Sunturn\tools\pc_render\proof.py:84: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  world.use_nodes = True
+00:01.781  cycles           | WARNING HIPEW initialization failed: Error opening HIP dynamic library
+00:07.859  render           | Saved: 'C:\Sunturn\.render-scratch\proof\proof_optix.png'
+{"device":"OPTIX","width":1920,"height":1080,"samples":256,"seconds":5.45,"warmup_seconds":0.57,"gpu_mem_baseline_mib":2946,"gpu_mem_peak_mib":5371,"denoiser":"OPENIMAGEDENOISE","denoising_use_gpu":true,"adaptive_sampling":false,"threads":16,"bpy":"5.3.0","build_hash":"02f0899d78e3","python":"3.13.3","devices":[{"name":"NVIDIA GeForce RTX 3090","type":"CUDA","id":"CUDA_NVIDIA GeForce RTX 3090_0000:01:00","use":false},{"name":"11th Gen Intel Core i9-11900K @ 3.50GHz","type":"CPU","id":"CPU","use":false},{"name":"NVIDIA GeForce RTX 3090","type":"OPTIX","id":"CUDA_NVIDIA GeForce RTX 3090_0000:01:00_OptiX","use":true}],"out":"C:\\Sunturn\\.render-scratch\\proof\\proof_optix.png"}
+
+## optix_cpudenoise
+.render-venv\Scripts\python.exe tools\pc_render\proof.py --device OPTIX --width 1920 --height 1080 --samples 256 --cpu-denoise --out .render-scratch\proof\proof_optix_cpudenoise.png
+C:\Sunturn\tools\pc_render\proof.py:43: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m.use_nodes = True
+C:\Sunturn\tools\pc_render\proof.py:84: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  world.use_nodes = True
+00:01.766  cycles           | WARNING HIPEW initialization failed: Error opening HIP dynamic library
+00:13.469  render           | Saved: 'C:\Sunturn\.render-scratch\proof\proof_optix_cpudenoise.png'
+{"device":"OPTIX","width":1920,"height":1080,"samples":256,"seconds":11.07,"warmup_seconds":0.57,"gpu_mem_baseline_mib":2882,"gpu_mem_peak_mib":4653,"denoiser":"OPENIMAGEDENOISE","denoising_use_gpu":false,"adaptive_sampling":false,"threads":16,"bpy":"5.3.0","build_hash":"02f0899d78e3","python":"3.13.3","devices":[{"name":"NVIDIA GeForce RTX 3090","type":"CUDA","id":"CUDA_NVIDIA GeForce RTX 3090_0000:01:00","use":false},{"name":"11th Gen Intel Core i9-11900K @ 3.50GHz","type":"CPU","id":"CPU","use":false},{"name":"NVIDIA GeForce RTX 3090","type":"OPTIX","id":"CUDA_NVIDIA GeForce RTX 3090_0000:01:00_OptiX","use":true}],"out":"C:\\Sunturn\\.render-scratch\\proof\\proof_optix_cpudenoise.png"}
+
+## cuda
+.render-venv\Scripts\python.exe tools\pc_render\proof.py --device CUDA --width 1920 --height 1080 --samples 256 --out .render-scratch\proof\proof_cuda.png
+C:\Sunturn\tools\pc_render\proof.py:43: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m.use_nodes = True
+C:\Sunturn\tools\pc_render\proof.py:84: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  world.use_nodes = True
+00:01.797  cycles           | WARNING HIPEW initialization failed: Error opening HIP dynamic library
+00:08.343  render           | Saved: 'C:\Sunturn\.render-scratch\proof\proof_cuda.png'
+{"device":"CUDA","width":1920,"height":1080,"samples":256,"seconds":6.08,"warmup_seconds":0.41,"gpu_mem_baseline_mib":2880,"gpu_mem_peak_mib":4634,"denoiser":"OPENIMAGEDENOISE","denoising_use_gpu":true,"adaptive_sampling":false,"threads":16,"bpy":"5.3.0","build_hash":"02f0899d78e3","python":"3.13.3","devices":[{"name":"NVIDIA GeForce RTX 3090","type":"CUDA","id":"CUDA_NVIDIA GeForce RTX 3090_0000:01:00","use":true},{"name":"11th Gen Intel Core i9-11900K @ 3.50GHz","type":"CPU","id":"CPU","use":false},{"name":"NVIDIA GeForce RTX 3090","type":"OPTIX","id":"CUDA_NVIDIA GeForce RTX 3090_0000:01:00_OptiX","use":false}],"out":"C:\\Sunturn\\.render-scratch\\proof\\proof_cuda.png"}
+
+## cpu
+.render-venv\Scripts\python.exe tools\pc_render\proof.py --device CPU --width 1920 --height 1080 --samples 256 --out .render-scratch\proof\proof_cpu.png
+C:\Sunturn\tools\pc_render\proof.py:43: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m.use_nodes = True
+C:\Sunturn\tools\pc_render\proof.py:84: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  world.use_nodes = True
+00:01.781  cycles           | WARNING HIPEW initialization failed: Error opening HIP dynamic library
+02:16.234  render           | Saved: 'C:\Sunturn\.render-scratch\proof\proof_cpu.png'
+{"device":"CPU","width":1920,"height":1080,"samples":256,"seconds":134.27,"warmup_seconds":0.12,"gpu_mem_baseline_mib":2821,"gpu_mem_peak_mib":2983,"denoiser":"OPENIMAGEDENOISE","denoising_use_gpu":false,"adaptive_sampling":false,"threads":16,"bpy":"5.3.0","build_hash":"02f0899d78e3","python":"3.13.3","devices":[{"name":"NVIDIA GeForce RTX 3090","type":"CUDA","id":"CUDA_NVIDIA GeForce RTX 3090_0000:01:00","use":true},{"name":"11th Gen Intel Core i9-11900K @ 3.50GHz","type":"CPU","id":"CPU","use":false},{"name":"NVIDIA GeForce RTX 3090","type":"OPTIX","id":"CUDA_NVIDIA GeForce RTX 3090_0000:01:00_OptiX","use":true}],"out":"C:\\Sunturn\\.render-scratch\\proof\\proof_cpu.png"}
+
+## optix_4k
+.render-venv\Scripts\python.exe tools\pc_render\proof.py --device OPTIX --width 3840 --height 2160 --samples 512 --out .render-scratch\proof\proof_optix_4k.png
+C:\Sunturn\tools\pc_render\proof.py:43: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m.use_nodes = True
+C:\Sunturn\tools\pc_render\proof.py:84: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  world.use_nodes = True
+00:01.781  cycles           | WARNING HIPEW initialization failed: Error opening HIP dynamic library
+00:41.500  render           | Saved: 'C:\Sunturn\.render-scratch\proof\proof_optix_4k.png'
+{"device":"OPTIX","width":3840,"height":2160,"samples":512,"seconds":39.14,"warmup_seconds":0.54,"gpu_mem_baseline_mib":2942,"gpu_mem_peak_mib":6628,"denoiser":"OPENIMAGEDENOISE","denoising_use_gpu":true,"adaptive_sampling":false,"threads":16,"bpy":"5.3.0","build_hash":"02f0899d78e3","python":"3.13.3","devices":[{"name":"NVIDIA GeForce RTX 3090","type":"CUDA","id":"CUDA_NVIDIA GeForce RTX 3090_0000:01:00","use":false},{"name":"11th Gen Intel Core i9-11900K @ 3.50GHz","type":"CPU","id":"CPU","use":false},{"name":"NVIDIA GeForce RTX 3090","type":"OPTIX","id":"CUDA_NVIDIA GeForce RTX 3090_0000:01:00_OptiX","use":true}],"out":"C:\\Sunturn\\.render-scratch\\proof\\proof_optix_4k.png"}
+
