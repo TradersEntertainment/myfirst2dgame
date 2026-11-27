@@ -452,21 +452,79 @@ float rumble_item_level(const RumbleItem& item, RumbleMotor motor, std::int32_t 
 }
 
 bool rumble_item_named_on_page(const RumbleItem& item) {
-    return item.phase == RumblePhase::Zero || item.phase == RumblePhase::A;
+    // The director's decision 3 (2026-11-27): only the ladder and the pulses (motor, level, duration)
+    // are named on the page; every ACTION 6.1 pattern, the body's included, is a number with its motor
+    // levels and duration, so the page never tells the owner what a verb is or that it exists.
+    return item.kind == RumbleItemKind::Level || item.kind == RumbleItemKind::Pulse;
 }
 
 namespace rumble_detail {
 
-const char* phase_word(RumblePhase p) {
-    switch (p) {
-        case RumblePhase::Zero: return "0";
-        case RumblePhase::A: return "A";
-        case RumblePhase::B: return "B";
-        case RumblePhase::C: return "C";
-        case RumblePhase::D: return "D";
-        case RumblePhase::Game: return "";
+// The highest raw level of one motor over the item.
+float item_peak(const RumbleItem& item, RumbleMotor motor) {
+    float best = 0.0f;
+    for (std::int32_t k = 0; k < item.length; ++k) {
+        const float v = rumble_item_level(item, motor, k);
+        if (v > best) {
+            best = v;
+        }
     }
-    return "";
+    return best;
+}
+
+// "0,45 s" / "0.45 s" (hundredths of a second, rounded down from whole steps)
+std::string seconds_text(std::int32_t steps, bool comma) {
+    const std::int32_t hundredths = steps * 100 / 120;
+    const std::int32_t frac = hundredths % 100;
+    std::string s = int_text(hundredths / 100);
+    s += comma ? "," : ".";
+    s += static_cast<char>('0' + static_cast<char>(frac / 10));
+    s += static_cast<char>('0' + static_cast<char>(frac % 10));
+    s += " s";
+    return s;
+}
+
+// The envelope as numbers only (the page's shape line; the ACTION 6.1 notation, which carries words
+// such as "the give shape", goes to the log with the names): "agir 0,25 @0: 4 / 10 / 40 adim".
+std::string segments_text(const RumbleItem& item, bool tr) {
+    if (item.segment_count <= 0) {
+        return "-";
+    }
+    std::string s;
+    for (std::int32_t i = 0; i < item.segment_count && i < rumble_max_segments; ++i) {
+        const RumbleSegment& g = item.segments[static_cast<std::size_t>(i)];
+        if (i > 0) {
+            s += " \xc2\xb7 ";
+        }
+        if (tr) {
+            s += g.motor == RumbleMotor::Low ? "a\xc4\x9f\xc4\xb1r " : "ince ";
+        } else {
+            s += g.motor == RumbleMotor::Low ? "heavy " : "thin ";
+        }
+        if (g.attack > 0 && g.from != g.peak) {
+            s += fixed2(g.from, tr) + "\xe2\x86\x92";
+        }
+        s += fixed2(g.peak, tr);
+        s += " @" + int_text(g.start) + ": " + int_text(g.attack) + " / " + int_text(g.hold) + " / " + int_text(g.release);
+    }
+    s += tr ? " ad\xc4\xb1m (y\xc3\xbckselme / tutma / s\xc3\xb6nme)" : " steps (attack / hold / release)";
+    return s;
+}
+
+std::string pattern_label(std::int32_t index, bool tr) {
+    const RumbleItem& item = rumble_items()[static_cast<std::size_t>(index)];
+    std::string s = (tr ? "Desen " : "Pattern ") + int_text(index + 1);
+    if (item.kind == RumbleItemKind::Silent) {
+        s += tr ? " \xc2\xb7 titre\xc5\x9fim yok" : " \xc2\xb7 no rumble";
+        return s;
+    }
+    s += tr ? " \xc2\xb7 a\xc4\x9f\xc4\xb1r en \xc3\xa7ok " : " \xc2\xb7 heavy (low) peak ";
+    s += fixed2(item_peak(item, RumbleMotor::Low), tr);
+    s += tr ? " \xc2\xb7 ince en \xc3\xa7ok " : " \xc2\xb7 thin (high) peak ";
+    s += fixed2(item_peak(item, RumbleMotor::High), tr);
+    s += " \xc2\xb7 ";
+    s += seconds_text(item.length, tr);
+    return s;
 }
 
 }  // namespace rumble_detail
@@ -480,11 +538,7 @@ std::string rumble_item_label_tr(std::int32_t index) {
     if (rumble_item_named_on_page(item)) {
         return item.name_tr;
     }
-    const std::string n = rumble_detail::int_text(index + 1);
-    if (item.phase == RumblePhase::Game) {
-        return "Desen " + n + " (oyunun kendisi; ad\xc4\xb1 sonra)";
-    }
-    return "Desen " + n + " (" + rumble_detail::phase_word(item.phase) + " a\xc5\x9f" "amas\xc4\xb1; ad\xc4\xb1 o zaman)";
+    return rumble_detail::pattern_label(index, true);
 }
 
 std::string rumble_item_label_en(std::int32_t index) {
@@ -496,11 +550,7 @@ std::string rumble_item_label_en(std::int32_t index) {
     if (rumble_item_named_on_page(item)) {
         return item.name_en;
     }
-    const std::string n = rumble_detail::int_text(index + 1);
-    if (item.phase == RumblePhase::Game) {
-        return "Pattern " + n + " (the game itself; named later)";
-    }
-    return "Pattern " + n + " (phase " + std::string(rumble_detail::phase_word(item.phase)) + "; named then)";
+    return rumble_detail::pattern_label(index, false);
 }
 
 float rumble_floor_value(std::int32_t index) {
@@ -582,13 +632,13 @@ RumbleOutput RumblePage::update(float dt, const RumblePageKeys& keys) {
     out_ = RumbleOutput();
     out_.item = item_;
     ended_ = {};
-    const std::int64_t frame_us = dt > 0.0f && dt < 1000.0f ? static_cast<std::int64_t>(std::round(static_cast<double>(dt) * 1000000.0)) : 0;
+    const std::int64_t frame_us = dt > 0.0f && dt < 1000.0f ? static_cast<std::int64_t>(std::round(dt * 1000000.0f)) : 0;
     if (!open_) {
         note_delivered(0.0f, 0.0f, frame_us);
         return out_;
     }
     if (dt > 0.0f && dt < 1000.0f) {
-        carry_ticks_ += static_cast<std::int64_t>(std::round(static_cast<double>(dt) * static_cast<double>(rumble_ticks_per_second)));
+        carry_ticks_ += static_cast<std::int64_t>(std::round(dt * static_cast<float>(rumble_ticks_per_second)));
     }
     float max_low = 0.0f;
     float max_high = 0.0f;
@@ -681,7 +731,7 @@ std::string RumblePage::playing_name() const {
         return std::string();
     }
     const RumbleItem& item = rumble_items()[static_cast<std::size_t>(item_)];
-    return item.name_tr + " / " + item.name_en;
+    return "item " + rumble_detail::int_text(item_ + 1) + ": " + item.name_tr + " / " + item.name_en + " [" + item.shape + "]";
 }
 
 void RumblePage::text_lines(std::vector<std::string>& out) const {
@@ -702,8 +752,9 @@ void RumblePage::text_lines(std::vector<std::string>& out) const {
     out.push_back("Rumble test page (feel lab, phase 0)");
     out.push_back(number + " \xc2\xb7 " + rumble_item_label_tr(item_));
     out.push_back(number + " \xc2\xb7 " + rumble_item_label_en(item_));
-    out.push_back("\xc5\x9e" "ekil (ACTION 6.1 g\xc3\xb6sterimi): alttaki sat\xc4\xb1r");   // the notation stays English
-    out.push_back("Shape (ACTION 6.1): " + item.shape);
+    // Numbers only (the director's decision 3): the ACTION 6.1 notation goes to the log with the names.
+    out.push_back("\xc5\x9e" "ekil: " + rumble_detail::segments_text(item, true));
+    out.push_back("Shape: " + rumble_detail::segments_text(item, false));
 
     const std::string low_text = rumble_detail::fixed2(out_.low);
     const std::string high_text = rumble_detail::fixed2(out_.high);

@@ -276,7 +276,7 @@ frame go out through whichever of two **UNVERIFIED candidates** compiles, chosen
 | ApplicationCore module | Not in `Sunturn.Build.cs`. Header-only use (struct fields, pure virtual calls). Believed to be a public dependency of Engine and SlateCore (from memory). `uht_lint.py` `REACHED_THROUGH` turns the missing dependency into a WARN. | UNSURE |
 | `static bool FApp::HasFocus()` (`Misc/App.h`) | From memory; stops the motors on focus loss. Fallback: assume focus. | UNSURE, candidate `app_focus` |
 | `static bool UGameplayStatics::IsGamePaused(const UObject* WorldContextObject)` | Python `is_game_paused(world_context_object) -> bool` read 2026-11-27. Called unguarded (motors stop while paused). | VERIFIED (new) |
-| `EKeys::K`, `F`, `T`, `One`, `Two`, `Three`, `RightMouseButton` | Names stable since UE4. Bound by letter, not by physical position (a Turkish F keyboard moves them; ACTION 2.2 [?]). | KNOWN (new) |
+| `EKeys::K`, `F`, `T`, `One`, `Two`, `Three`, `Four`, `Five`, `RightMouseButton` | Names stable since UE4. Bound by letter, not by physical position (a Turkish F keyboard moves them; ACTION 2.2 [?]). | KNOWN (new) |
 
 Mock compile: the normal runs (clang++/g++ x wide/format) and `fallback` compile the silent fallback (no
 candidate declared). `cand-a` (`-DSTUB_CANDIDATE_FORCE_FEEDBACK_A -DSTUB_CANDIDATE_APP_FOCUS`) compiles branch (a),
@@ -1806,9 +1806,11 @@ kind **struct** · module `InputCore` · include `InputCoreTypes.h` · class KNO
 | `static const FKey K` | KNOWN |  | Feel lab: cap (ACTION 2.2). Bound by letter. [feel lab phase 0, 2026-11-27] |
 | `static const FKey F` | KNOWN |  | Feel lab: cap, alternative. [feel lab phase 0, 2026-11-27] |
 | `static const FKey T` | KNOWN |  | Feel lab: the rumble test page. [feel lab phase 0, 2026-11-27] |
-| `static const FKey One` | KNOWN |  | Number row 1: preset 1 (phase A). [feel lab phase 0, 2026-11-27] |
-| `static const FKey Two` | KNOWN |  | Preset 2. [feel lab phase 0, 2026-11-27] |
-| `static const FKey Three` | KNOWN |  | Preset 3. [feel lab phase 0, 2026-11-27] |
+| `static const FKey One` | KNOWN |  | Number row 1: blind choice 1 (run-up 0.11 s, phase A). [feel lab phase 0, 2026-11-27] |
+| `static const FKey Two` | KNOWN |  | Blind choice 2 (run-up 0.14 s). [feel lab phase 0, 2026-11-27] |
+| `static const FKey Three` | KNOWN |  | Blind choice 3 (jump length 2.25 m). [feel lab phase 0, 2026-11-27] |
+| `static const FKey Four` | KNOWN |  | Blind choice 4 (jump length 2.5 m). [feel lab phase A close-out, 2026-11-27] |
+| `static const FKey Five` | KNOWN |  | Blind choice 5 (jump length 2.8 m). [feel lab phase A close-out, 2026-11-27] |
 | `static const FKey RightMouseButton` | KNOWN |  | Feel lab: cap. [feel lab phase 0, 2026-11-27] |
 
 ### `FKeyBind`

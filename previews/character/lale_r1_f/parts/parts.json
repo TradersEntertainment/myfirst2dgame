@@ -5,39 +5,34 @@
  "height_m": 1.66,
  "draft": false,
  "timing_s": {
-  "atelier": 37.3,
+  "atelier": 165.4,
   "key": 131.9,
-  "render_total": 133.9,
-  "compose": 0.4,
+  "render_total": 331.4,
+  "compose": 0.9,
   "peers": 0.0,
-  "world": 96.5
+  "world": 166.0
  },
  "log": [
   "figure rigged.glb: 39386 triangles, rig yes (80 joints), front rig (high): the toes (foot -> ball bones) and the left-right axis of the shoulders agree within 2 deg",
   "  geometry cue alone points 1 deg from the rig front (high)",
-  "rendered pose_p1_durus.png 152x520 8 spp in 3.4 s",
-  "rendered sil_pose_p1_durus.png 54x194 4 spp in 0.1 s",
-  "rendered pose_p2_ilk_adim.png 218x520 8 spp in 2.8 s",
-  "rendered sil_pose_p2_ilk_adim.png 112x183 4 spp in 0.2 s",
-  "rendered pose_p3_kosu.png 232x520 8 spp in 3.0 s",
-  "rendered sil_pose_p3_kosu.png 123x194 4 spp in 0.3 s",
-  "rendered pose_p4_sicrama.png 194x520 8 spp in 2.6 s",
-  "rendered sil_pose_p4_sicrama.png 80x230 4 spp in 0.2 s",
-  "rendered pose_p5_inis.png 224x520 8 spp in 2.7 s",
-  "rendered sil_pose_p5_inis.png 71x161 4 spp in 0.1 s",
-  "rendered pose_p6_vurus_hazirlik.png 450x520 8 spp in 5.1 s",
-  "rendered sil_pose_p6_vurus_hazirlik.png 283x206 4 spp in 0.5 s",
-  "rendered pose_p7_vurus.png 502x520 8 spp in 5.4 s",
-  "rendered sil_pose_p7_vurus.png 336x180 4 spp in 0.5 s",
-  "rendered pose_p8_diz_cokme.png 230x520 8 spp in 3.0 s",
-  "rendered sil_pose_p8_diz_cokme.png 131x146 4 spp in 0.2 s",
-  "rendered pose_p9_esikte.png 292x520 8 spp in 3.2 s",
-  "rendered sil_pose_p9_esikte.png 132x133 4 spp in 0.2 s",
-  "rendered sil_standing.png 54x194 4 spp in 0.2 s",
+  "rendered turn_000.png 638x800 12 spp in 25.0 s",
+  "rendered turn_045.png 496x800 12 spp in 20.2 s",
+  "rendered turn_090.png 232x800 12 spp in 11.0 s",
+  "rendered turn_135.png 488x800 12 spp in 21.8 s",
+  "rendered turn_180.png 638x800 12 spp in 21.5 s",
+  "rendered detail_eller.png 480x480 16 spp in 12.3 s",
+  "rendered detail_yaka.png 480x480 16 spp in 15.6 s",
+  "rendered detail_etek.png 480x480 16 spp in 16.7 s",
+  "rendered detail_ense.png 480x480 16 spp in 14.2 s",
+  "rendered weights_000.png 442x360 4 spp in 2.1 s",
+  "rendered weights_090.png 138x360 4 spp in 0.8 s",
+  "rendered weights_180.png 442x360 4 spp in 2.0 s",
   "figure rigged.glb: 39386 triangles, rig yes (80 joints), front rig (high): the toes (foot -> ball bones) and the left-right axis of the shoulders agree within 2 deg",
   "  geometry cue alone points 1 deg from the rig front (high)",
-  "rendered world_night_full.png 1920x1080 8 spp in 66.0 s",
-  "rendered world_night_3x.png 720x720 16 spp in 28.1 s"
+  "rendered world_morning_full.png 1920x1080 4 spp in 54.6 s",
+  "rendered world_morning_3x.png 720x720 8 spp in 21.5 s",
+  "rendered world_noon_full.png 1920x1080 4 spp in 61.9 s",
+  "rendered world_noon_3x.png 720x720 8 spp in 22.5 s"
  ],
  "title": "lale_r1_f — Sağlam",
  "idea": "The baseline costume on a solid, broad-jawed, heavy-browed woman with strong shoulders and forearms: a nurse who lifts patients.",
@@ -396,6 +391,281 @@
    0.29,
    -0.334,
    0.281
-  ]
+  ],
+  "morning": {
+   "full": "world_morning_full.jpg",
+   "crop": "world_morning_3x.jpg",
+   "figure_px_tall": 194.1,
+   "crop_centre_px": [
+    785.8,
+    669.8
+   ],
+   "oklab_L": {
+    "mean": 0.371,
+    "p5": 0.166,
+    "p98": 0.522
+   },
+   "chroma_p95": 0.09
+  },
+  "noon": {
+   "full": "world_noon_full.jpg",
+   "crop": "world_noon_3x.jpg",
+   "figure_px_tall": 194.1,
+   "crop_centre_px": [
+    785.8,
+    669.8
+   ],
+   "oklab_L": {
+    "mean": 0.529,
+    "p5": 0.321,
+    "p98": 0.722
+   },
+   "chroma_p95": 0.027
+  }
+ },
+ "palette": {
+  "swatches": [
+   {
+    "hex": "#241B15",
+    "share": 0.3194,
+    "L": 0.231,
+    "C": 0.018,
+    "h": 55.3,
+    "C_p90": 0.021,
+    "under_ceiling": true,
+    "verdict": "tavanın altında"
+   },
+   {
+    "hex": "#2C231C",
+    "share": 0.2966,
+    "L": 0.264,
+    "C": 0.019,
+    "h": 59.7,
+    "C_p90": 0.021,
+    "under_ceiling": true,
+    "verdict": "tavanın altında"
+   },
+   {
+    "hex": "#493A25",
+    "share": 0.1684,
+    "L": 0.359,
+    "C": 0.039,
+    "h": 75.3,
+    "C_p90": 0.045,
+    "under_ceiling": true,
+    "verdict": "tavanın altında"
+   },
+   {
+    "hex": "#37200E",
+    "share": 0.0622,
+    "L": 0.269,
+    "C": 0.046,
+    "h": 57.2,
+    "C_p90": 0.053,
+    "under_ceiling": true,
+    "verdict": "tavanın altında"
+   },
+   {
+    "hex": "#594834",
+    "share": 0.0546,
+    "L": 0.414,
+    "C": 0.039,
+    "h": 71.0,
+    "C_p90": 0.042,
+    "under_ceiling": true,
+    "verdict": "tavanın altında"
+   },
+   {
+    "hex": "#BE7656",
+    "share": 0.0327,
+    "L": 0.636,
+    "C": 0.102,
+    "h": 44.5,
+    "C_p90": 0.11,
+    "under_ceiling": false,
+    "verdict": "vurgu sınırında (≤ 0,11)"
+   },
+   {
+    "hex": "#A86344",
+    "share": 0.0235,
+    "L": 0.57,
+    "C": 0.1,
+    "h": 44.5,
+    "C_p90": 0.109,
+    "under_ceiling": false,
+    "verdict": "vurgu sınırında (≤ 0,11)"
+   },
+   {
+    "hex": "#AFAA9C",
+    "share": 0.0218,
+    "L": 0.738,
+    "C": 0.021,
+    "h": 90.6,
+    "C_p90": 0.027,
+    "under_ceiling": true,
+    "verdict": "tavanın altında"
+   },
+   {
+    "hex": "#979183",
+    "share": 0.0207,
+    "L": 0.658,
+    "C": 0.021,
+    "h": 87.5,
+    "C_p90": 0.028,
+    "under_ceiling": true,
+    "verdict": "tavanın altında"
+   }
+  ],
+  "saturated": {
+   "hex": "#BE7656",
+   "C": 0.102,
+   "h": 44.5,
+   "hue": "turuncu-kırmızı / madder-orange",
+   "share": 0.0327,
+   "dE_to_scarf_922B2F": 0.196,
+   "scarf_LCh": [
+    0.448,
+    0.138,
+    22.589
+   ]
+  },
+  "surface_over_ceiling": 0.0567,
+  "surface_over_accent": 0.0051,
+  "samples": 80000,
+  "method": "area-weighted surface samples of the base-colour texture, k-means (k=9) in OKLab with chroma weighted x2; swatch = cluster median"
+ },
+ "turnaround": [
+  {
+   "yaw": 0,
+   "label": "ön",
+   "file": "turn_000.jpg",
+   "px_per_m": 400.0,
+   "ticks_px": {
+    "0.0": 782.5385093688965,
+    "0.5": 583.2995653152466,
+    "1.0": 384.0606212615967,
+    "1.5": 184.8217010498047
+   },
+   "size": [
+    638,
+    800
+   ]
+  },
+  {
+   "yaw": 45,
+   "label": "üç çeyrek ön",
+   "file": "turn_045.jpg",
+   "px_per_m": 400.0,
+   "ticks_px": {
+    "0.0": 782.5385093688965,
+    "0.5": 583.2995653152466,
+    "1.0": 384.0606212615967,
+    "1.5": 184.8217010498047
+   },
+   "size": [
+    496,
+    800
+   ]
+  },
+  {
+   "yaw": 90,
+   "label": "profil",
+   "file": "turn_090.jpg",
+   "px_per_m": 400.0,
+   "ticks_px": {
+    "0.0": 782.5385093688965,
+    "0.5": 583.2995653152466,
+    "1.0": 384.0606212615967,
+    "1.5": 184.8217010498047
+   },
+   "size": [
+    232,
+    800
+   ]
+  },
+  {
+   "yaw": 135,
+   "label": "üç çeyrek arka",
+   "file": "turn_135.jpg",
+   "px_per_m": 400.0,
+   "ticks_px": {
+    "0.0": 782.5385093688965,
+    "0.5": 583.2995653152466,
+    "1.0": 384.0606212615967,
+    "1.5": 184.8217010498047
+   },
+   "size": [
+    488,
+    800
+   ]
+  },
+  {
+   "yaw": 180,
+   "label": "arka",
+   "file": "turn_180.jpg",
+   "px_per_m": 400.0,
+   "ticks_px": {
+    "0.0": 782.5385093688965,
+    "0.5": 583.2995653152466,
+    "1.0": 384.0606212615967,
+    "1.5": 184.8217010498047
+   },
+   "size": [
+    638,
+    800
+   ]
+  }
+ ],
+ "details": [
+  {
+   "key": "eller",
+   "label": "eller (sağ el)",
+   "file": "detail_eller.jpg",
+   "located_from": "rig"
+  },
+  {
+   "key": "yaka",
+   "label": "yaka ve atkı",
+   "file": "detail_yaka.jpg",
+   "located_from": "rig"
+  },
+  {
+   "key": "etek",
+   "label": "palto eteği ve çizmeler",
+   "file": "detail_etek.jpg",
+   "located_from": "measured"
+  },
+  {
+   "key": "ense",
+   "label": "başın arkası (saç nasıl toplanmış)",
+   "file": "detail_ense.jpg",
+   "located_from": "rig"
+  }
+ ],
+ "leg_weights": {
+  "views": [
+   {
+    "yaw": 0,
+    "label": "ön",
+    "file": "weights_000.jpg"
+   },
+   {
+    "yaw": 90,
+    "label": "profil",
+    "file": "weights_090.jpg"
+   },
+   {
+    "yaw": 180,
+    "label": "arka",
+    "file": "weights_180.jpg"
+   }
+  ],
+  "hip_z": 0.857,
+  "stats": {
+   "vertices_below_hip": 10470,
+   "share_over_0.3": 0.993,
+   "share_over_0.9": 0.865
+  },
+  "about": "total thigh+calf+foot influence per vertex below the hip: black 0, red 0.5, yellow 1; grey above the hip"
  }
 }

@@ -1,0 +1,13 @@
+{
+ "_about": "Rules of the text meter (narrative N-02 essentials; QUALITY_BAR N-3, N-8). The full banned list, glossary and style guide belong to the nar-glossary-style package (GAP_PLAN row 37); this file holds the starting set and will be replaced by its glossary.json when that lands.",
+ "voice_rate_syll_per_s": {"grandfather": 2.6, "lale": 3.4},
+ "voice_rate_P": true,
+ "retired_frame": ["Kapadokya", "Japonya", "Mercek", "Kartpostal", "Mavi Saat", "Grandpa", "Test Garden", "Hıdır", "Mansur", "Shōkei"],
+ "retired_note": "From narrative-localisation N-02 (Kapadokya, Mercek, Kartpostal, Grandpa, Test Garden, Mavi Saat) and the journey chapters and people of NOTEBOOK.md that SAATLI.md / HOUSEHOLDS.md no longer contain. Common words that were also chapter names (Nil, Prag, Kuzey) are left out: they collide with ordinary text.",
+ "banned": {
+  "tr": ["harika", "muhteşem", "büyülü", "sihirli", "tebrikler", "aferin", "başardın", "rahatlatıcı", "efsanevi", "canavar", "yaratık", "hayalet"],
+  "en": ["cozy", "cosy", "epic", "magical", "relaxing", "you did it", "congratulations", "awesome", "amazing", "monster", "creature", "ghost", "achievement unlocked"]
+ },
+ "feeling_words_tr": ["üzgün", "üzüldüm", "mutlu", "mutluyum", "korktum", "yalnız hissettim", "özledim"],
+ "feeling_note": "A line that names a feeling is reported as information (QUALITY_BAR 0b 'any line that names a feeling'); the writer decides."
+}

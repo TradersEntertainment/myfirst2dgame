@@ -485,6 +485,9 @@ void ASunturnDirector::UpdateAutoShot()
 void ASunturnDirector::QuitThroughEngine(const FString& Why)
 {
 	Diagnostics.Info(Why);
+	// The feel lab's session record, before the engine's quit (Esc, -SunturnShotQuit, a finished
+	// replay): EndPlay writes it again if anything changed; a session of any length leaves a file.
+	Probe.FlushFeelSession();
 	// The engine's "quit" command. In Play-in-Editor it only ends the Play session
 	// (ULocalPlayer::HandleExitCommand closes the PIE viewport), never the editor. It carries no exit
 	// code: a replay's result is its "replay finished: ... RESULT" log line.

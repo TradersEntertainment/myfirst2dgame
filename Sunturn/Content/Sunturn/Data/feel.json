@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "about": "Gundondu his ayarlari (feel tunables): ACTION.md 2.3 ve A1 - bedenin her sayisi. The single source of every body number; st_feel.h feel_defaults() equals the body below (native test feel_defaults_equal_file). Timers are steps at 120 Hz. Some are targets the core turns into integrator constants at load: jump_apex_run + jump_apex_steps -> rise gravity and launch speed (apex hang included), min_jump_apex -> release-cut gravity (a standing jump released after release_min_steps), stop_steps + stop_skid -> the stop curve. F5 reloads; a bad value is refused and the old values stay. run_accel_time 0.11 s reaches run_speed on step 14 (0.11 x 120 = 13.2 steps; ACTION's '13' is the rounded figure). Presets 1-3 are the blind LENGTH choice of the phase A gate (keys 1-3, never labelled to the player), all at the same 0.11 s run-up so the pick answers one question: 1 = 2.55 m running jump (the signed default); 2 = 2.25 m; 3 = 2.82 m. The 0.11 / 0.14 s run-up is a separate blind A/B at the default length, set by the helper through F5 (docs/handoff/briefs/feel_lab_pc_roundA.md). A different jump length is the same 0.95 m arc in a shorter or longer time: fall gravity and terminal speed are scaled by 1/s^2 and 1/s, so EVERY LENGTH CHANGE ALSO CHANGES THE FALL WEIGHT (about +25 % for 2.25 m, -19 % for 2.82 m), with hard_landing_speed scaled so that falls up to 1.15 m stay light (native test feel_presets_1_2_3_blind_choices).",
+  "about": "Gundondu his ayarlari (feel tunables): ACTION.md 2.3 ve A1 - bedenin her sayisi. The single source of every body number; st_feel.h feel_defaults() equals the body below (native test feel_A1_2_defaults_equal_file). Timers are steps at 120 Hz. Some are targets the core turns into integrator constants at load: jump_apex_run + jump_apex_steps -> rise gravity and launch speed (apex hang included), min_jump_apex -> the release-cut gravities (a standing AND a running jump released after release_min_steps peak there), stop_steps + stop_skid -> the stop curve; max_floor_slope_tan is a tangent (no std::tan in the derivation). F5 reloads; a bad value is refused and the old values stay. run_accel_time 0.11 s reaches run_speed on step 14 (13.2 steps; inside ACTION's 13 +- 1). THE BLIND CHOICE of the phase A gate is two independent choices, never labelled to the player: keys 1 / 2 = the run-up (group runup: 0.11 / 0.14 s, nothing else changes); keys 3 / 4 / 5 = the running jump's length (group length: 2.25 / 2.5 / 2.8 m, the same 0.95 m apex in a shorter or longer time; fall gravity keeps the base ratio to the rise gravity (ACTION's x1.8 rule as built: 22.5 / 14.34), so a length change also changes the fall weight, and the landing threshold is scaled so the same falls stay light). The lab starts on '1+4' (= the base values). A combination never sets a field twice (native test feel_blind_choices_runup_and_length). While 3 or 5 is chosen, an F5 edit of jump_apex_steps, fall_gravity, terminal_speed or hard_landing_speed in 'body' is overridden by the choice; while 2 is chosen, an edit of run_accel_time is.",
   "body": {
     "box_width": 0.45,
     "box_height": 1.7,
@@ -14,7 +14,7 @@
     "turn_skid_steps": 22,
     "turn_skid_min_speed": 1.5,
     "step_up": 0.2,
-    "max_floor_slope_deg": 45,
+    "max_floor_slope_tan": 1,
     "run_cap_link_bonus_early": 0.15,
     "run_cap_link_bonus_late": 0.075,
     "run_cap_bonus_max": 0.9,
@@ -59,33 +59,51 @@
     "void_cut_steps": 30,
     "void_drop_depth": 4,
     "safe_foothold_steps": 6,
+    "foothold_setback": 0.3,
     "footstep_walk_stride": 0.7,
     "footstep_run_stride": 1.25
   },
   "presets": {
     "1": {
+      "group": "runup",
       "label": "1",
-      "about": "the signed default: 0.11 s run-up, running jump 2.55 m",
+      "about": "run-up 0.11 s (the base value; the signed default)",
       "body": {}
     },
     "2": {
+      "group": "runup",
       "label": "2",
-      "about": "0.11 s run-up, running jump 2.25 m (arc time x0.89; falls about 25 % heavier: fall gravity 28.2)",
+      "about": "run-up 0.14 s; nothing else changes",
       "body": {
-        "jump_apex_steps": 42,
-        "fall_gravity": 28.2,
-        "terminal_speed": 10.64,
-        "hard_landing_speed": 8.06
+        "run_accel_time": 0.14
       }
     },
     "3": {
+      "group": "length",
       "label": "3",
-      "about": "0.11 s run-up, running jump 2.82 m (arc time x1.11; falls about 19 % lighter: fall gravity 18.2)",
+      "about": "running jump 2.25 m: the same 0.95 m apex in x0.89 of the time (fall gravity 27.81 = the same ratio to its rise gravity as the base 22.5 to 14.34, about 24 % heavier; terminal speed scaled by the square root, the light / hard landing threshold too (rounded up by 1 %), so falls up to 1.15 m stay light and 1.6 m stay hard)",
+      "body": {
+        "jump_apex_steps": 42,
+        "fall_gravity": 27.81,
+        "terminal_speed": 10.56,
+        "hard_landing_speed": 8.1
+      }
+    },
+    "4": {
+      "group": "length",
+      "label": "4",
+      "about": "running jump about 2.5 m (the base values; the signed default)",
+      "body": {}
+    },
+    "5": {
+      "group": "length",
+      "label": "5",
+      "about": "running jump 2.8 m: the same 0.95 m apex in x1.11 of the time (fall gravity 18.62, about 17 % lighter; terminal speed and the landing threshold scaled the same way, the threshold rounded up by 1 %)",
       "body": {
         "jump_apex_steps": 52,
-        "fall_gravity": 18.2,
-        "terminal_speed": 8.55,
-        "hard_landing_speed": 6.5
+        "fall_gravity": 18.62,
+        "terminal_speed": 8.64,
+        "hard_landing_speed": 6.63
       }
     }
   }

@@ -345,7 +345,7 @@ bool valid_word(std::string_view s) {
     }
     for (char c : s) {
         const bool ok = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_' ||
-                        c == '.' || c == '-';
+                        c == '.' || c == '-' || c == '+';
         if (!ok) {
             return false;
         }
@@ -368,11 +368,30 @@ std::int32_t field_index(std::string_view key) {
     return -1;
 }
 
-std::int32_t preset_index(std::string_view preset) {
-    if (preset == "1") return 1;
-    if (preset == "2") return 2;
-    if (preset == "3") return 3;
-    return 0;
+// The blind choices named by a preset string ("1+4", "2", "-"): the run-up key (1 / 2) and the
+// length key (3 / 4 / 5); 0 for a group the string does not name.
+void choices_of(std::string_view preset, std::int32_t& runup, std::int32_t& length) {
+    runup = 0;
+    length = 0;
+    std::size_t from = 0;
+    while (from <= preset.size()) {
+        const std::size_t plus = preset.find('+', from);
+        const std::string_view key = preset.substr(from, plus == std::string_view::npos ? std::string_view::npos : plus - from);
+        if (key == "1" || key == "2") runup = key[0] - '0';
+        if (key == "3" || key == "4" || key == "5") length = key[0] - '0';
+        if (plus == std::string_view::npos) break;
+        from = plus + 1;
+    }
+}
+
+std::string choices_text(std::int32_t runup, std::int32_t length) {
+    std::string s;
+    if (runup > 0) st::append_int(s, runup);
+    if (length > 0) {
+        if (!s.empty()) s += '+';
+        st::append_int(s, length);
+    }
+    return s;
 }
 
 void put_tunes(std::string& s, const std::vector<FeelTune>& tunes) {
@@ -752,7 +771,7 @@ float StickShaper::shape(float x, float y, float dt) {
     }
     if (holding_) {
         const float frame_dt = std::isfinite(dt) ? st::clamp_of(dt, 0.0f, 1.0f) : 0.0f;
-        hold_left_us_ -= static_cast<std::int64_t>(std::round(static_cast<double>(frame_dt) * 1000000.0));
+        hold_left_us_ -= static_cast<std::int64_t>(std::round(frame_dt * 1000000.0f));   // <= 1e6: exact in float
         if (hold_left_us_ <= 0) {
             holding_ = false;
             armed_sign_ = 0;
@@ -787,7 +806,7 @@ void FeelLab::init(const Strip& strip, const st::Feel& feel, std::string_view fe
 void FeelLab::restart(const st::FeelBody& b, std::string_view preset, st::Vec2 start) {
     tuning_ = st::derive_body_tuning(b);
     preset_ = std::string(preset);
-    preset_index_ = lab_detail::preset_index(preset);
+    lab_detail::choices_of(preset_, runup_choice_, length_choice_);
     body_ = st::BodyMotion();
     st::place_body(body_, start, tuning_, strip_.collision);
     steps_ = 0;
@@ -799,6 +818,7 @@ void FeelLab::restart(const st::FeelBody& b, std::string_view preset, st::Vec2 s
     pending_jump_age_ = -1;
     air_start_x_ = body_.pos.x;
     air_start_y_ = body_.pos.y;
+    air_start_jump_ = false;
     measures_ = LabMeasures();
     event_count_ = 0;
     events_dropped_ = 0;
@@ -843,10 +863,10 @@ bool FeelLab::reload_feel(std::string_view text, st::FeelReport& report) {
 }
 
 bool FeelLab::select_preset(std::int32_t key, st::FeelReport& report) {
-    if (feel_text_.empty() || key < 1 || key > 3) {
+    if (feel_text_.empty() || key < 1 || key > lab_choice_keys) {
         return false;
     }
-    const std::string name = st::fmt_int(key);
+    const std::string name = key <= 2 ? lab_detail::choices_text(key, length_choice_) : lab_detail::choices_text(runup_choice_, key);
     st::Feel f;
     if (!st::parse_feel(feel_text_, name, f, report)) {
         return false;
@@ -859,7 +879,7 @@ bool FeelLab::select_preset(std::int32_t key, st::FeelReport& report) {
 void FeelLab::set_body_numbers(const st::FeelBody& b, std::string_view preset) {
     tuning_ = st::derive_body_tuning(b);
     preset_ = std::string(preset);
-    preset_index_ = lab_detail::preset_index(preset);
+    lab_detail::choices_of(preset_, runup_choice_, length_choice_);
     ++measures_.retunes;
     if (recorder_ != nullptr) {
         recorder_->retune(steps_, preset_.empty() ? std::string_view("-") : std::string_view(preset_), b);
@@ -882,7 +902,7 @@ void FeelLab::update(float dt, const LabInput& in, const LabFrameKeys& keys) {
     page_item_changed_ = false;
     event_count_ = 0;
     events_dropped_ = 0;
-    if (keys.preset >= 1 && keys.preset <= 3) {
+    if (keys.preset >= 1 && keys.preset <= lab_choice_keys) {
         st::FeelReport report;
         select_preset(keys.preset, report);
     }
@@ -915,7 +935,7 @@ void FeelLab::update(float dt, const LabInput& in, const LabFrameKeys& keys) {
     if (body_in.hands_pressed) pending_hands_ = true;
 
     // Integer time (lab_ticks_per_step ticks per 1/120 s step): no float drift decides a step count.
-    carry_ticks_ += static_cast<std::int64_t>(std::round(static_cast<double>(frame_dt) * static_cast<double>(lab_ticks_per_second)));
+    carry_ticks_ += static_cast<std::int64_t>(std::round(frame_dt * static_cast<float>(lab_ticks_per_second)));   // <= 30000: exact in float
     std::int32_t n = 0;
     while (carry_ticks_ >= lab_ticks_per_step && n < lab_max_steps_per_update) {
         carry_ticks_ -= lab_ticks_per_step;
@@ -1003,7 +1023,12 @@ void FeelLab::measure_step(const LabInput& in, const st::BodyEvents& ev, bool re
     LabMeasures& m = measures_;
     const std::int32_t now = static_cast<std::int32_t>(steps_ - 1u);
     m.steps = steps_;
-    m.steps_by_preset[static_cast<std::size_t>(preset_index_)] += 1u;
+    if (runup_choice_ > 0 || length_choice_ > 0) {
+        m.steps_by_choice[static_cast<std::size_t>(runup_choice_)] += runup_choice_ > 0 ? 1u : 0u;
+        m.steps_by_choice[static_cast<std::size_t>(length_choice_)] += length_choice_ > 0 ? 1u : 0u;
+    } else {
+        m.steps_by_choice[0] += 1u;
+    }
     const std::int32_t presses = (in.jump_pressed ? 1 : 0) + (in.strike_pressed ? 1 : 0) + (in.cap_pressed ? 1 : 0) +
                                  (in.hands_pressed ? 1 : 0);
     if (in.pad) {
@@ -1013,6 +1038,9 @@ void FeelLab::measure_step(const LabInput& in, const st::BodyEvents& ev, bool re
     }
     if (m.first_move_step < 0 && std::fabs(in.move) > 0.3f) {
         m.first_move_step = now;
+    }
+    if (m.first_input_step < 0 && (in.move != 0.0f || presses > 0 || in.jump_held || in.down || in.walk)) {
+        m.first_input_step = now;
     }
     if (returned) {
         ++m.returns;
@@ -1050,6 +1078,7 @@ void FeelLab::measure_step(const LabInput& in, const st::BodyEvents& ev, bool re
                 }
                 air_start_x_ = e.at.x;
                 air_start_y_ = e.at.y;
+                air_start_jump_ = k == st::TakeoffKind::Jump || k == st::TakeoffKind::CoyoteJump;
                 break;
             }
             case st::BodyEventKind::Landed: {
@@ -1063,6 +1092,9 @@ void FeelLab::measure_step(const LabInput& in, const st::BodyEvents& ev, bool re
                 if (e.at.x >= strip_.gap_x0 && e.at.x <= strip_.gap_x1 + 0.25f && e.at.y < strip_.gap_low_y + 0.05f &&
                     air_start_y_ > strip_.gap_low_y + 1.0f && air_start_x_ < strip_.gap_x1) {
                     ++m.gap_falls;
+                    if (air_start_jump_) {
+                        ++m.gap_falls_after_jump;
+                    }
                 }
                 if (e.at.y > strip_.gap_top_y - 0.05f && e.at.y < strip_.gap_top_y + 0.05f && e.at.x > strip_.gap_x1 - 0.3f &&
                     e.at.x < strip_.gap_x1 + 1.5f && air_start_x_ < strip_.gap_x0 + 0.5f) {
@@ -1518,12 +1550,21 @@ void FeelLab::overlay_lines(std::vector<std::string>& state, std::vector<std::st
     put_fixed(s, tuning_.g_up, 2);
     s += "  g_cut ";
     put_fixed(s, tuning_.g_cut, 2);
+    s += " / run ";
+    put_fixed(s, tuning_.g_cut_run, 2);
     s += "  v0 run ";
     put_fixed(s, tuning_.v0_run, 3);
     s += "  stand ";
     put_fixed(s, tuning_.v0_stand, 3);
     s += "  fall ";
     put_fixed(s, p.fall_gravity, 1);
+    state.push_back(s);
+    // The blind choice is named only here, behind F1 (the director's decision 2).
+    s = "k\xC3\xB6r se\xC3\xA7im / blind choice: ";
+    s += runup_choice_ == 1 ? "run-up 1 (0.11 s)" : (runup_choice_ == 2 ? "run-up 2 (0.14 s)" : "run-up -");
+    s += " \xC2\xB7 ";
+    s += length_choice_ == 3 ? "length 3 (2.25 m)" : (length_choice_ == 4 ? "length 4 (2.5 m)" : (length_choice_ == 5 ? "length 5 (2.8 m)" : "length -"));
+    s += "  [" + (preset_.empty() ? std::string("-") : preset_) + "]";
     state.push_back(s);
     s = "kamera / camera ";
     put_fixed(s, camera_.distance, 0);
@@ -1692,9 +1733,18 @@ void append_measures(std::string& out, const LabMeasures& m) {
     out += " steps), standing still ";
     put_seconds(out, m.steps_still);
     out += "\n";
+    when("  time to first input: ", m.first_input_step);
     when("  time to first move: ", m.first_move_step);
     when("  time to first jump: ", m.first_jump_step);
     when("  time to first landing: ", m.first_landing_step);
+    out += "  first input to first jump: ";
+    if (m.first_input_step < 0 || m.first_jump_step < 0) {
+        out += "never";
+    } else {
+        put_seconds(out, m.first_jump_step - m.first_input_step);
+        out += " (the gate: within 10 s)";
+    }
+    out += "\n";
     out += "  jumps ";
     put_i(out, m.jumps);
     out += ", coyote jumps ";
@@ -1735,7 +1785,11 @@ void append_measures(std::string& out, const LabMeasures& m) {
     out += "\n";
     out += "  falls into the 2.4 m gap: ";
     put_i(out, m.gap_falls);
-    out += " (gate: at most 2), crossings ";
+    out += " (gate: at most 2; after a jump ";
+    put_i(out, m.gap_falls_after_jump);
+    out += ", walked or dropped in ";
+    put_i(out, m.gap_falls - m.gap_falls_after_jump);
+    out += "), crossings ";
     put_i(out, m.gap_crossings);
     out += ", void cuts ";
     put_i(out, m.void_cuts);
@@ -1746,16 +1800,22 @@ void append_measures(std::string& out, const LabMeasures& m) {
     put_i(out, m.presses_keys);
     out += " / ";
     put_i(out, m.presses_pad);
-    out += ", retunes (keys 1-3, F5) ";
+    out += ", retunes (keys 1-5, F5) ";
     put_i(out, m.retunes);
     out += "\n";
-    out += "  time per preset: base ";
-    put_seconds(out, static_cast<std::int64_t>(m.steps_by_preset[0]));
-    for (std::size_t i = 1; i < 4; ++i) {
-        out += ", ";
-        put_i(out, static_cast<std::int64_t>(i));
-        out += ": ";
-        put_seconds(out, static_cast<std::int64_t>(m.steps_by_preset[i]));
+    out += "  time per blind choice: run-up 1 (0.11 s) ";
+    put_seconds(out, static_cast<std::int64_t>(m.steps_by_choice[1]));
+    out += ", 2 (0.14 s) ";
+    put_seconds(out, static_cast<std::int64_t>(m.steps_by_choice[2]));
+    out += "; length 3 (2.25 m) ";
+    put_seconds(out, static_cast<std::int64_t>(m.steps_by_choice[3]));
+    out += ", 4 (2.5 m) ";
+    put_seconds(out, static_cast<std::int64_t>(m.steps_by_choice[4]));
+    out += ", 5 (2.8 m) ";
+    put_seconds(out, static_cast<std::int64_t>(m.steps_by_choice[5]));
+    if (m.steps_by_choice[0] > 0u) {
+        out += "; none chosen ";
+        put_seconds(out, static_cast<std::int64_t>(m.steps_by_choice[0]));
     }
     out += "\n";
     out += "  motor levels of the events: none in phase A (the rumble mixer is phase B)\n";
@@ -1899,7 +1959,8 @@ std::string FeelRecorder::text(std::uint64_t final_digest) const {
     s += "#   strip defaults                 the strip: stdemo::default_strip() (== probe_feel.json \"collision\")\n";
     s += "#   session <word>                 \"script\", or when the owner's session began\n";
     s += "#   feel <digest>                  feel_text_hash of feel.json at the start (information only)\n";
-    s += "#   preset <key>                   the preset at the start: 1 2 3, or '-' for none\n";
+    s += "#   preset <keys>                  the blind choices at the start: '<run-up>+<length>' (1 or 2, then\n";
+    s += "#                                  3, 4 or 5; the lab starts on 1+4), or '-' for none\n";
     s += "#   start <x> <y>                  her feet at the start (st::place_body)\n";
     s += "#   tunes <n>                      then n lines 'tune <key> <value>': the numbers at the start are\n";
     s += "#                                  st::feel_defaults() with these fields changed\n";
@@ -1910,7 +1971,8 @@ std::string FeelRecorder::text(std::uint64_t final_digest) const {
     s += "#   ev <step> <kind> <detail> <speed> <x> <y> <segment>\n";
     s += "#                                  a body event of that step, in order (st::BodyEvents)\n";
     s += "#   retune <at> <preset> <n>       after <at> steps (and the marks there) the numbers become\n";
-    s += "#                                  st::feel_defaults() with the n 'tune' lines that follow (keys 1-3, F5)\n";
+    s += "#                                  st::feel_defaults() with the n 'tune' lines that follow; <preset>\n";
+    s += "#                                  is the choices from then on (every switch of keys 1-5, and F5)\n";
     s += "#   mark <at> <name> <digest>      a capture point after <at> steps and stdemo::lab_digest there\n";
     s += "#   end <steps> <digest>           the last line: the step count and the final digest\n";
     s += "# Numbers: a float is a small integer (\"0\", \"1\", \"-1\") or its IEEE-754 bit pattern written as\n";

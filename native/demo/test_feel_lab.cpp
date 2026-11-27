@@ -102,11 +102,19 @@ std::string feel_text() {
     return t;
 }
 
+// A lab as Hisset.bat starts it: feel.json with the starting blind choices 1 + 4 (the compiled
+// defaults when no --data is given).
 FeelLab make_lab(st::Vec2 start) {
     stdemo::Strip strip = stdemo::default_strip();
     strip.start = start;
+    const std::string text = feel_text();
+    st::Feel feel = st::feel_defaults();
+    st::FeelReport rep;
+    if (!text.empty() && !st::parse_feel(text, stdemo::lab_start_choices, feel, rep)) {
+        feel = st::feel_defaults();
+    }
     FeelLab lab;
-    lab.init(strip, st::feel_defaults(), feel_text());
+    lab.init(strip, feel, text);
     return lab;
 }
 
@@ -524,6 +532,9 @@ void test_camera(Suite& s) {
     s.expect(std::fabs((bx - ax) - 117.0f) < 2.0f, "about 117 px per metre at 21 m (" + f3(static_cast<double>(bx - ax)) + ")");
 }
 
+// The director's decision 2 (2026-11-27): keys 1 / 2 switch the run-up only, keys 3 / 4 / 5 the
+// jump length only; each key keeps the other choice; nothing on screen names them (only the F1
+// overlay); every switch is a record retune with its step.
 void test_presets_and_reload(Suite& s) {
     const std::string text = feel_text();
     if (text.empty()) {
@@ -532,21 +543,41 @@ void test_presets_and_reload(Suite& s) {
     }
     FeelLab lab = make_lab(st::Vec2{30.4f, 0.0f});
     st::FeelReport rep;
-    s.expect(lab.select_preset(2, rep), "key 2 selects preset 2");
-    s.expect(std::fabs(lab.numbers().run_accel_time - 0.11f) < 1.0e-6f && lab.numbers().jump_apex_steps == 42 && lab.preset() == "2",
-             "preset 2: the same 0.11 s run-up (one question per blind round), apex at step 42");
+    s.expect(lab.preset() == "1+4" && lab.runup_choice() == 1 && lab.length_choice() == 4, "the lab starts on 1 + 4");
+    const st::FeelBody base = lab.numbers();
+    s.expect(lab.select_preset(2, rep), "key 2 selects the 0.14 s run-up");
+    s.expect(lab.preset() == "2+4" && std::fabs(lab.numbers().run_accel_time - 0.14f) < 1.0e-6f, "key 2: run-up 0.14 s, length kept (" + lab.preset() + ")");
+    {
+        st::FeelBody back = lab.numbers();
+        back.run_accel_time = base.run_accel_time;
+        s.expect(st::feel_body_diff(back, base).empty(), "key 2 changes nothing but the run-up: " + st::feel_body_diff(back, base));
+    }
     s.expect(lab.preset_flash(), "a short 'setting chosen' shows (without a number)");
-    s.expect(lab.select_preset(3, rep) && lab.numbers().jump_apex_steps == 52, "key 3: apex at step 52");
-    s.expect(!lab.select_preset(4, rep), "there is no preset 4");
+    s.expect(lab.select_preset(3, rep) && lab.preset() == "2+3" && lab.numbers().jump_apex_steps == 42 &&
+                 std::fabs(lab.numbers().run_accel_time - 0.14f) < 1.0e-6f,
+             "key 3: length 2.25 m (apex at step 42), the run-up choice kept (" + lab.preset() + ")");
+    s.expect(lab.select_preset(5, rep) && lab.preset() == "2+5" && lab.numbers().jump_apex_steps == 52, "key 5: length 2.8 m (apex at step 52)");
+    s.expect(lab.select_preset(1, rep) && lab.preset() == "1+5" && std::fabs(lab.numbers().run_accel_time - 0.11f) < 1.0e-6f &&
+                 lab.numbers().jump_apex_steps == 52,
+             "key 1: run-up back to 0.11 s, length 5 kept");
+    s.expect(!lab.select_preset(6, rep) && !lab.select_preset(0, rep) && lab.preset() == "1+5", "keys outside 1-5 do nothing");
+    std::vector<std::string> state;
+    std::vector<std::string> tun;
+    lab.overlay_lines(state, tun);
+    bool named = false;
+    for (const std::string& l : state) {
+        if (l.find("run-up 1 (0.11 s)") != std::string::npos && l.find("length 5 (2.8 m)") != std::string::npos) named = true;
+    }
+    s.expect(named, "the F1 overlay (and only it) names both choices");
     st::FeelReport bad;
     const std::int32_t before = lab.numbers().jump_apex_steps;
     s.expect(!lab.reload_feel("{\"version\": 1, \"body\": {\"run_speed\": \"fast\"}}", bad) && !bad.errors.empty(),
              "F5 with a broken feel.json is refused with a message");
     s.expect(lab.numbers().jump_apex_steps == before, "and changes nothing");
     st::FeelReport ok;
-    s.expect(lab.reload_feel(text, ok), "F5 with the real feel.json reloads (keeping preset 3)");
-    s.expect(lab.numbers().jump_apex_steps == 52 && lab.preset() == "3", "the preset stays chosen across F5");
-    s.expect(lab.measures().retunes == 3, "every change of numbers is counted (" + st::fmt_int(lab.measures().retunes) + ")");
+    s.expect(lab.reload_feel(text, ok), "F5 with the real feel.json reloads (keeping the choices)");
+    s.expect(lab.numbers().jump_apex_steps == 52 && lab.preset() == "1+5", "the choices stay across F5");
+    s.expect(lab.measures().retunes == 5, "every change of numbers is counted (" + st::fmt_int(lab.measures().retunes) + ")");
     FeelLab none;
     none.init(stdemo::default_strip(), st::feel_defaults(), "");
     s.expect(!none.select_preset(1, rep), "with no feel.json text the keys do nothing");
@@ -576,6 +607,19 @@ void test_measures(Suite& s) {
         fall.step(w);
     }
     s.expect(fall.measures().gap_falls == 1 && fall.measures().landings[1] == 1, "walking off P: one fall into the gap, a hard landing");
+    s.expect(fall.measures().gap_falls_after_jump == 0, "a walk-off is not a missed jump");
+    // a running tap from P's lip falls short: a fall after a jump (the gate's reading, kept apart)
+    FeelLab miss = make_lab(st::Vec2{37.3f, 1.74f});
+    for (std::int32_t i = 0; i < 300; ++i) {
+        LabInput in = mv(1.0f);
+        in.jump_pressed = miss.body().pos.x >= 38.4f && miss.body().phase == st::BodyPhase::Grounded && miss.measures().jumps == 0;
+        in.jump_held = in.jump_pressed;
+        miss.step(in);
+        if (miss.measures().landings[0] + miss.measures().landings[1] + miss.measures().landings[2] > 0) break;
+    }
+    s.expect(miss.measures().gap_falls == 1 && miss.measures().gap_falls_after_jump == 1,
+             "a short jump from P: one fall, counted as after a jump (" + st::fmt_int(miss.measures().gap_falls_after_jump) + ")");
+    s.expect(miss.measures().first_input_step == 0, "the first input is step 0 here");
     FeelLab cross = make_lab(st::Vec2{37.3f, 1.74f});
     for (std::int32_t i = 0; i < 200; ++i) {
         LabInput in = mv(1.0f);
@@ -603,6 +647,8 @@ std::string record_session(stdemo::FeelRecorder& rec, FeelLab& lab) {
     lab.set_recorder(&rec, true);
     lab.mark("session_start");
     const LabFrameKeys none;
+    LabFrameKeys p3;
+    p3.preset = 3;
     LabFrameKeys p2;
     p2.preset = 2;
     for (std::int32_t f = 0; f < 900; ++f) {
@@ -613,7 +659,7 @@ std::string record_session(stdemo::FeelRecorder& rec, FeelLab& lab) {
         in.strike_pressed = f == 300;
         in.strike_held = f == 300;
         in.hands_pressed = f == 820;
-        lab.update(f % 3 == 0 ? 1.0f / 144.0f : 1.0f / 60.0f, in, f == 250 ? p2 : none);
+        lab.update(f % 3 == 0 ? 1.0f / 144.0f : 1.0f / 60.0f, in, f == 250 ? p3 : (f == 350 ? p2 : none));
         if (f == 500) {
             st::FeelReport rep;
             lab.reload_feel(feel_text(), rep);
@@ -667,7 +713,11 @@ void test_record_round_trip(Suite& s) {
     stdemo::FeelRecord r;
     stdemo::ReplayError err;
     s.expect(stdemo::parse_feel_record(text, r, err), "the session record parses (" + err.message + ")");
-    s.expect(r.retunes.size() == 2u && r.retunes[0].preset == "2", "two retunes: key 2 and F5 (" + st::fmt_int(static_cast<std::int64_t>(r.retunes.size())) + ")");
+    s.expect(r.preset == "1+4", "the record names both choices at the start (" + r.preset + ")");
+    s.expect(r.retunes.size() == 3u && r.retunes[0].preset == "1+3" && r.retunes[1].preset == "2+3" && r.retunes[2].preset == "2+3",
+             "three retunes, each with its step and both choices: key 3, key 2, F5 (" +
+                 st::fmt_int(static_cast<std::int64_t>(r.retunes.size())) + ")");
+    s.expect(r.retunes.size() == 3u && r.retunes[0].at < r.retunes[1].at && r.retunes[1].at < r.retunes[2].at, "in step order");
     s.expect(r.marks.size() >= 2u && r.marks[0].name == "session_start", "the session marks itself (start and every 10 s)");
     std::string regenerated;
     std::int32_t first_bad = -1;
@@ -779,6 +829,96 @@ void test_record_corrupt(Suite& s) {
     counts_line.replace(f2 + 1, f3p - f2 - 1, "100000000");
     huge.replace(hp + 1, he - hp - 1, counts_line);
     s.expect(!stdemo::parse_feel_record(huge, r, err), "a counts line claiming 1e8 events is refused (" + err.message + ")");
+}
+
+// The director's decision 6 (2026-11-27): a ten-second session leaves a complete record. The shell
+// writes FeelRecorder::text at every 10 s autosave and once more when the lab quits (Esc, window
+// close, -SunturnShotQuit: ASunturnDirector::QuitThroughEngine and EndPlay call FlushFeelSession);
+// what it writes at any moment is a whole record that replays.
+void test_ten_second_session(Suite& s) {
+    FeelLab lab = make_lab(st::Vec2{30.4f, 0.0f});
+    stdemo::FeelRecorder rec;
+    rec.begin(lab, "2026.11.27-22.00.00");
+    lab.set_recorder(&rec, true);
+    lab.mark("session_start");
+    const LabFrameKeys none;
+    for (std::int32_t f = 0; f < 600; ++f) {   // 10 s at 60 fps
+        LabInput in = mv(f < 300 ? 1.0f : 0.0f);
+        in.jump_pressed = f == 120;
+        in.jump_held = f >= 120 && f < 150;
+        lab.update(1.0f / 60.0f, in, none);
+    }
+    const std::string text = rec.text(stdemo::lab_digest(lab));
+    stdemo::FeelRecord r;
+    stdemo::ReplayError err;
+    s.expect(stdemo::parse_feel_record(text, r, err), "the 10 s record parses (" + err.message + ")");
+    s.expect(r.step_count == 1200u && r.marks.size() == 2u && r.marks[1].name == "t10s",
+             "1200 steps, the start mark and the 10 s mark (" + st::fmt_int(static_cast<std::int64_t>(r.step_count)) + ")");
+    std::string regenerated;
+    std::int32_t first_bad = -1;
+    std::string why;
+    s.expect(replay_text(text, regenerated, first_bad, why), "it replays to its end digest (" + why + ")");
+    // the record taken earlier (a quit at 4.5 s) is just as whole
+    FeelLab lab2 = make_lab(st::Vec2{30.4f, 0.0f});
+    stdemo::FeelRecorder rec2;
+    rec2.begin(lab2, "2026.11.27-22.01.00");
+    lab2.set_recorder(&rec2, true);
+    lab2.mark("session_start");
+    for (std::int32_t f = 0; f < 270; ++f) lab2.update(1.0f / 60.0f, mv(1.0f), none);
+    const std::string short_text = rec2.text(stdemo::lab_digest(lab2));
+    s.expect(replay_text(short_text, regenerated, first_bad, why), "a 4.5 s session's record replays too (" + why + ")");
+}
+
+// The director's decision 3 (2026-11-27): no teaching text before a gate. The owner-facing words of
+// the lab (the HUD's texts in probe_feel.json, Hisset.bat's lines, the KURULUM section) say only that
+// this is a test rig and not the game's picture, how to quit, and which keys exist; never what the
+// body can do (the mantle, the roll, holding jump longer, the gap, the void).
+void test_no_teaching_text(Suite& s) {
+    if (g_data_dir.empty()) {
+        s.expect(false, "--data is needed");
+        return;
+    }
+    const char* const banned[] = {"basılı tut", "tutun", "yuvarlan", "çıkıntı", "kenarına", "boşluğ", "2,4 m", "kanal", "yüksel",
+                                  "kısa kal", "S aşağı", "frenle", "mantle", "roll", "ledge", "the gap", "2.4 m", "hold for", "higher",
+                                  "void", "S down", "S asagi", "quarter second"};
+    auto check = [&s, &banned](const std::string& where, const std::string& text) {
+        for (const char* w : banned) {
+            s.expect(text.find(w) == std::string::npos, where + " teaches nothing (found '" + std::string(w) + "')");
+        }
+    };
+    std::string probe;
+    s.expect(read_file(g_data_dir + "/probe_feel.json", probe), "probe_feel.json exists");
+    const std::size_t t0 = probe.find("\"texts\"");
+    const std::size_t t1 = probe.find("\"looks\"");
+    s.expect(t0 != std::string::npos && t1 != std::string::npos && t0 < t1, "probe_feel.json has texts");
+    if (t0 != std::string::npos && t1 != std::string::npos && t0 < t1) {
+        const std::string texts = probe.substr(t0, t1 - t0);
+        check("probe_feel.json texts", texts);
+        s.expect(texts.find("Boşluk zıpla") != std::string::npos && texts.find("Esc çıkış") != std::string::npos &&
+                     texts.find("oyunun görüntüsü değildir") != std::string::npos,
+                 "the HUD names the keys, how to quit, and that it is not the game's picture");
+    }
+    std::string bat;
+    s.expect(read_file(g_data_dir + "/../../../Hisset.bat", bat), "Hisset.bat exists");
+    std::string echoes;
+    std::size_t at = 0;
+    while ((at = bat.find("\necho ", at)) != std::string::npos) {
+        const std::size_t eol = bat.find('\n', at + 1);
+        echoes += bat.substr(at + 1, eol == std::string::npos ? std::string::npos : eol - at - 1);
+        echoes += "\n";
+        at = eol == std::string::npos ? bat.size() : eol;
+    }
+    check("Hisset.bat's lines", echoes);
+    s.expect(echoes.find("oyunun goruntusu degildir") != std::string::npos && echoes.find("Esc cikis") != std::string::npos,
+             "Hisset.bat says it is a test rig and how to quit");
+    std::string kurulum;
+    s.expect(read_file(g_data_dir + "/../../../../docs/KURULUM.md", kurulum), "docs/KURULUM.md exists");
+    const std::size_t k0 = kurulum.find("## 13. His laboratuvar");
+    const std::size_t k1 = kurulum.find("## English summary", k0 == std::string::npos ? 0 : k0);
+    s.expect(k0 != std::string::npos && k1 != std::string::npos, "KURULUM has the lab's section");
+    if (k0 != std::string::npos && k1 != std::string::npos) {
+        check("KURULUM section 13", kurulum.substr(k0, k1 - k0));
+    }
 }
 
 // The brief's determinism check (`--trace feel`): the play-through twice gives byte-equal body traces.
@@ -893,6 +1033,8 @@ int main(int argc, char** argv) {
         {"measures", test_measures},
         {"record_round_trip", test_record_round_trip},
         {"record_corrupt", test_record_corrupt},
+        {"ten_second_session", test_ten_second_session},
+        {"no_teaching_text", test_no_teaching_text},
         {"committed_record", test_committed_record},
         {"trace_determinism", test_trace_determinism},
         {"no_allocation_per_step", test_no_allocation_per_step},

@@ -1,0 +1,14 @@
+Source: https://partner.steamgames.com/doc/gettingstarted/contentsurvey
+Retrieved: 2026-11-27 (UTC, by curl, text extracted from the HTML; layout lost, wording unchanged)
+Page says: (no date on page)
+Excerpt kept for the licence ledger docs/legal/LICENSES.md. Not legal advice.
+----
+3) Generative Artificial Intelligence Content
+The third part of the survey deals with generative artificial intelligence in your development or product.
+We are aware that many modern game development environments have AI powered tools built into them. Efficiency gains through the use of these tools is not the focus of this section. Instead, it is concerned with the use of AI in creating content that ships with your game, and is consumed by players. This includes content such as artwork, sound, narrative, localization, etc.
+If your game used AI services during development or incorporates AI services as a part of the product, this section will require you to describe that implementation in detail:
+Pre-Generated:
+ Any kind of content that ships with your game and is consumed by players that is created with the help of AI tools during development.  Under the Steam Distribution Agreement, you promise Valve that your game will not include illegal or infringing content, and that your game will be consistent with your marketing materials. In our prerelease review, we will evaluate the output of AI generated content in your game the same way we evaluate all non-AI content - including a check that your game meets those promises.
+Live-Generated:
+ Any kind of content created with the help of AI tools while the game is running. In addition to following the same rules as Pre-Generated AI content, this comes with an additional requirement - in the Content Survey, you'll need to tell us what kind of guardrails you're putting on your AI to ensure it's not generating illegal content. 
+As an aside, AI in games is rapidly evolving and we want to get it right. Many artists and creators are rightfully concerned about exploitation and misuse. But we also realize that technology and tools are going to change a bunch over the years, and there are lots of creative game developers out there figuring out ways to ethically use AI to make great entertainment.  If you plan to release a product on Steam and you think we're overlooking something important in regard to AI, 

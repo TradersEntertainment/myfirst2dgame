@@ -1,0 +1,86 @@
+{
+ "_about": "Which UiAction is live in which input context, for the binding lint (QUALITY_BAR U-4). From ACTION.md rev 2 §2.2 and the comment above enum UiAction in Core/st_ui.h (2026-11-27: 'Interact is the menu confirm'). One physical input may serve two actions only in different contexts. 'expected' is ACTION §2.2's table, so the lint also reports drift between the glyph table and the signed design.",
+ "contexts": {
+  "play": [
+   "Move",
+   "Jump",
+   "Strike",
+   "Hands",
+   "Cap",
+   "Companion",
+   "Astrolabe",
+   "Hurry",
+   "Journal",
+   "Pause"
+  ],
+  "astrolabe": [
+   "Astrolabe",
+   "TurnSky",
+   "ChooseLight",
+   "Pause",
+   "Back"
+  ],
+  "menu": [
+   "Up",
+   "Down",
+   "Interact",
+   "Back"
+  ],
+  "notebook": [
+   "Interact",
+   "Back",
+   "Journal"
+  ]
+ },
+ "expected": {
+  "Jump": {
+   "pad": "FaceButton:A",
+   "kb": "SpaceBar"
+  },
+  "Strike": {
+   "pad": "FaceButton:X",
+   "kb": "Key:J"
+  },
+  "Hands": {
+   "pad": "FaceButton:B",
+   "kb": "Key:E"
+  },
+  "Cap": {
+   "pad": "Shoulder:LB",
+   "kb": "Key:K"
+  },
+  "Companion": {
+   "pad": "FaceButton:Y",
+   "kb": "Key:Q"
+  },
+  "Journal": {
+   "pad": "View",
+   "kb": "Key:N"
+  },
+  "Pause": {
+   "pad": "Menu",
+   "kb": "WideKey:Esc"
+  }
+ },
+ "right_hand_keys": [
+  "J",
+  "K",
+  "L",
+  "U",
+  "I",
+  "O",
+  "P",
+  "H",
+  "N",
+  "M"
+ ],
+ "right_hand_actions": [
+  "Strike",
+  "Cap"
+ ],
+ "functions": {
+  "_about": "An action drawn by one of these functions in st_ui.cpp is live in that context too (derived from the source, so an old revision is judged by its own use).",
+  "draw_kindle_prompt": "play",
+  "menu_hints": "menu"
+ }
+}

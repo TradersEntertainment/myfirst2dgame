@@ -30,6 +30,7 @@
 #include "Shell/Demo/st_demo_replay.h"
 #include "Shell/Demo/st_feel_lab.h"
 
+#include <array>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
@@ -388,7 +389,7 @@ void FSunturnProbe::LoadDemo(const st::json::Value* Root, FSunturnDiagnostics& D
 	GlowGlassScale = SunturnFiles::GetNumber(Glow, "glass_scale", 1.0f);
 	GlowMoteScale = SunturnFiles::GetNumber(Glow, "mote_scale", 1.0f);
 	ExposureDayEv = SunturnFiles::GetNumber(Glow, "exposure_ev_day", 0.0f);
-	ExposureNightEv = SunturnFiles::GetNumber(Glow, "exposure_ev_night", 0.0f);
+	ExposureNightEv = SunturnFiles::GetNumber(Glow, "exposure_ev_night", 0.8f);   // PC round 8 measured 0.8
 
 	// ---- words (Turkish first; plain ASCII fallbacks so a broken file still says something) ----
 	const st::json::Value* Texts = SunturnFiles::GetObjectField(Root, "texts");
@@ -1068,37 +1069,63 @@ void FSunturnProbe::BuildDemoUi(const FSunturnProbeUiInfo& Info, TArray<FSunturn
 		}
 	}
 
-	// ---- the prompt line (bottom centre): what E, a held E and Q would do now ----
-	FString Prompt;
-	FString PromptEn;
-	auto AddPrompt = [this, &Prompt, &PromptEn](stdemo::Prompt Id)
+	// ---- the prompt row (bottom centre): what E, a held E and Q would do now ----
+	// stdemo::prompt_layout sizes the panel to its words and wraps a row that would not fit (PC round 8:
+	// three prompts overflowed the fixed 800 px panel). Turkish first; the English words under them.
+	FString PromptTr[stdemo::prompt_max];
+	FString PromptEnWords[stdemo::prompt_max];
+	int32 PromptCount = 0;
+	auto AddPrompt = [this, &PromptTr, &PromptEnWords, &PromptCount](stdemo::Prompt Id)
 	{
-		if (Id == stdemo::Prompt::None)
+		if (Id == stdemo::Prompt::None || PromptCount >= stdemo::prompt_max)
 		{
 			return;
 		}
 		const FString Key = SunturnFiles::Utf8ToString(stdemo::prompt_name(Id));
 		const FString* Words = DemoPrompts.Find(Key);
-		Prompt += Prompt.IsEmpty() ? FString() : FString(TEXT("     "));
-		Prompt += (Words != nullptr) ? *Words : Key;
-		if (const FString* WordsEn = DemoPromptsEn.Find(Key))
-		{
-			PromptEn += PromptEn.IsEmpty() ? FString() : FString(TEXT("   \u00B7   "));
-			PromptEn += *WordsEn;
-		}
+		const FString* WordsEn = DemoPromptsEn.Find(Key);
+		PromptTr[PromptCount] = (Words != nullptr) ? *Words : Key;
+		PromptEnWords[PromptCount] = (WordsEn != nullptr) ? *WordsEn : FString();
+		++PromptCount;
 	};
 	AddPrompt(F.prompt_tap);
 	AddPrompt(F.prompt_hold);
 	AddPrompt(F.prompt_q);
-	// Above the help panel (which starts at y = 924 for four lines): at y = 930 the two overlapped.
-	// Turkish first; the English words in a small line under them.
-	if (!Prompt.IsEmpty())
+	if (PromptCount > 0)
 	{
-		UiRoundRect(Ui, 560.0f, 846.0f, 800.0f, 60.0f, 16.0f, Panel);
-		UiText(Ui, Prompt, 960.0f, 852.0f, ESunturnFont::Ui, 24.0f, Cream, ESunturnAlign::Center);
-		if (!PromptEn.IsEmpty())
+		std::array<std::int32_t, stdemo::prompt_max> TrChars = {};
+		std::array<std::int32_t, stdemo::prompt_max> EnChars = {};
+		for (int32 Index = 0; Index < PromptCount; ++Index)
 		{
-			UiText(Ui, PromptEn, 960.0f, 884.0f, ESunturnFont::Ui, 14.0f, CreamFaint, ESunturnAlign::Center);
+			TrChars[std::size_t(Index)] = PromptTr[Index].Len();
+			EnChars[std::size_t(Index)] = PromptEnWords[Index].Len();
+		}
+		const stdemo::PromptLayout Layout = stdemo::prompt_layout(TrChars, EnChars, PromptCount);
+		UiRoundRect(Ui, Layout.panel_x, Layout.panel_y, Layout.panel_w, Layout.panel_h, 16.0f, Panel);
+		for (int32 Row = 0; Row < Layout.rows; ++Row)
+		{
+			FString Line;
+			FString LineEn;
+			for (int32 Index = 0; Index < PromptCount; ++Index)
+			{
+				if (Layout.row_of[std::size_t(Index)] != Row)
+				{
+					continue;
+				}
+				Line += Line.IsEmpty() ? FString() : FString(TEXT("     "));
+				Line += PromptTr[Index];
+				if (!PromptEnWords[Index].IsEmpty())
+				{
+					LineEn += LineEn.IsEmpty() ? FString() : FString(TEXT("   \u00B7   "));
+					LineEn += PromptEnWords[Index];
+				}
+			}
+			UiText(Ui, Line, 960.0f, Layout.text_y[std::size_t(Row)], ESunturnFont::Ui, stdemo::prompt_em_tr, Cream, ESunturnAlign::Center);
+			if (!LineEn.IsEmpty())
+			{
+				UiText(Ui, LineEn, 960.0f, Layout.text_en_y[std::size_t(Row)], ESunturnFont::Ui, stdemo::prompt_em_en, CreamFaint,
+					ESunturnAlign::Center);
+			}
 		}
 	}
 	if (F.hold_progress > 0.0f)
@@ -1166,7 +1193,7 @@ void FSunturnProbe::LoadFeelLab(const st::json::Value* Root, FSunturnDiagnostics
 	}
 	else
 	{
-		Diag.Error(FString::Printf(TEXT("feel lab: could not read %s - the compiled-in numbers are used and keys 1-3 do nothing"), *FeelPath));
+		Diag.Error(FString::Printf(TEXT("feel lab: could not read %s - the compiled-in numbers are used and keys 1-5 do nothing"), *FeelPath));
 	}
 
 	if (bFirst)
@@ -1174,7 +1201,7 @@ void FSunturnProbe::LoadFeelLab(const st::json::Value* Root, FSunturnDiagnostics
 		DemoGame.init(stdemo::default_config());   // unused by the lab; keeps SetHour safe
 		st::Feel Feel = st::feel_defaults();
 		st::FeelReport Report;
-		if (!FeelText.empty() && !st::parse_feel(FeelText, "", Feel, Report))
+		if (!FeelText.empty() && !st::parse_feel(FeelText, stdemo::lab_start_choices, Feel, Report))   // the blind choices 1 + 4 (= the base values)
 		{
 			for (const std::string& Line : Report.errors)
 			{
@@ -1274,9 +1301,10 @@ void FSunturnProbe::UpdateFeelLab(float DeltaSeconds, const FSunturnInput& Input
 	TimeSeconds += Dt;
 	if (Input.PresetPressed != 0)
 	{
-		// The log names the preset (the screen never does: the owner chooses blind).
-		UE_LOG(LogSunturn, Log, TEXT("lab %.1fs: key %d -> preset '%s'"), TimeSeconds, Input.PresetPressed,
-			*SunturnFiles::Utf8ToString(FeelLab.preset()));
+		// The log names the choices (the screen never does, unless F1 is open: the owner chooses blind).
+		UE_LOG(LogSunturn, Log, TEXT("lab %.1fs (step %d): key %d -> blind choices '%s' (run-up %d, length %d)"), TimeSeconds,
+			static_cast<int32>(FeelLab.steps()), Input.PresetPressed, *SunturnFiles::Utf8ToString(FeelLab.preset()),
+			FeelLab.runup_choice(), FeelLab.length_choice());
 	}
 	LogFeelLab();
 	DrawFeelLab(Out);
@@ -1483,7 +1511,7 @@ void FSunturnProbe::BuildFeelLabUi(const FSunturnProbeUiInfo& Info, TArray<FSunt
 			ESunturnAlign::Right);
 	}
 
-	// ---- "setting changed" for a second after keys 1-3, never which one (the owner chooses blind) ----
+	// ---- "setting chosen" for a second after keys 1-5, never which one (the owner chooses blind) ----
 	if (FeelLab.preset_flash())
 	{
 		UiRoundRect(Ui, 760.0f, 110.0f, 400.0f, 64.0f, 16.0f, Panel);

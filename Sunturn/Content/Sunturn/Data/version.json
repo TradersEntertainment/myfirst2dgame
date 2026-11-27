@@ -1,0 +1,10 @@
+{
+ "channel": "test",
+ "date": "2026-11-27",
+ "dirty": true,
+ "hash": "4fe3a85",
+ "label_en": "Gündöndü 0.1.0+4fe3a85.dirty · test build",
+ "label_tr": "Gündöndü 0.1.0+4fe3a85.dirty · deneme sürümü",
+ "string": "0.1.0+4fe3a85.dirty",
+ "version": "0.1.0"
+}

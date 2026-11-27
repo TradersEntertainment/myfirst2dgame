@@ -36,14 +36,15 @@ struct FeelBody {
     float walk_speed = 1.4f;              // m/s
     float run_speed = 3.6f;               // m/s (before the breath's run-cap bonus)
     float walk_stick_below = 0.6f;        // 2.2: stick deflection below this walks
-    float run_accel_time = 0.11f;         // s from 0 to run_speed (13 steps); lab presets 0.11 / 0.14
+    float run_accel_time = 0.11f;         // s from 0 to run_speed (step 14: 13 +- 1); blind run-up choice 0.11 / 0.14
     std::int32_t stop_steps = 14;         // steps from run_speed to 0 with no input
     float stop_skid = 0.10f;              // m travelled during that stop
     float turn_accel_bonus = 0.75f;       // +75 % acceleration while input opposes velocity
     std::int32_t turn_skid_steps = 22;    // the turn-skid pose
     float turn_skid_min_speed = 1.5f;     // [lab] m/s: slower turns show no skid pose
     float step_up = 0.20f;                // [lab] m: risers up to this are walked up (garden steps 0.18)
-    float max_floor_slope_deg = 45.0f;    // [lab] steeper segments are walls
+    float max_floor_slope_tan = 1.0f;     // [lab] tangent of the steepest walkable floor (1.0 = 45 deg);
+                                          // stored as the tangent so no std::tan decides a bit of a replay
 
     // 2.3 the run cap inside a breath (A7.6; read by st_breath through run_cap_bonus_for_links)
     float run_cap_link_bonus_early = 0.15f;  // m/s per link, links 1-4
@@ -100,6 +101,7 @@ struct FeelBody {
     std::int32_t void_cut_steps = 30;     // [lab] steps from entering a void to standing on the foothold (<= 60)
     float void_drop_depth = 4.0f;         // m below the last ground; 0 disables
     std::int32_t safe_foothold_steps = 6; // a landing on safe ground lasting this long is a foothold
+    float foothold_setback = 0.30f;       // [lab] m: the foothold is box_width + this inside its segment's ends
 
     // presentation and sound
     float footstep_walk_stride = 0.70f;   // [lab] m between footsteps at walk speed
@@ -109,7 +111,7 @@ struct FeelBody {
 struct Feel {
     std::int32_t version = 1;
     FeelBody body;
-    std::string preset;        // the preset applied ("" = the base values)
+    std::string preset;        // the presets applied ("" = the base values; "1+4" = presets 1 and 4)
     std::uint64_t source_hash = 0;  // feel_text_hash of the text it was parsed from (0 = defaults)
 };
 
@@ -122,16 +124,20 @@ struct FeelReport {
     bool ok() const { return errors.empty(); }
 };
 
-// Parses feel.json text. preset "" applies none; otherwise the member of "presets" with that key
-// (an unknown preset is an error). On success writes out (defaults <- body <- preset) and returns true.
-// On failure out is untouched. file_name is used in messages only.
+// Parses feel.json text. preset "" applies none; otherwise one preset key ("2") or several joined by
+// '+' ("2+4"), applied in that order. An unknown preset is an error. A preset may name a "group"
+// (the blind choices of the phase A gate: "runup" and "length"): two presets of one group cannot be
+// combined, and two combined presets may never set the same field (each choice changes nothing but
+// its own numbers). On success writes out (defaults <- body <- presets) and returns true. On failure
+// out is untouched. file_name is used in messages only.
 bool parse_feel(std::string_view text, std::string_view preset, Feel& out, FeelReport& report,
                 std::string_view file_name = "feel.json");
 
-// The preset keys of the file in file order with their "label" (both empty strings if absent).
+// The preset keys of the file in file order with their "label" and "group" (empty strings if absent).
 struct FeelPresetInfo {
     std::string key;
     std::string label;
+    std::string group;
 };
 bool list_feel_presets(std::string_view text, std::vector<FeelPresetInfo>& out, FeelReport& report);
 

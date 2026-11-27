@@ -1,7 +1,7 @@
 Sunturn - the feel lab strip (his laboratuvari), phase A: the scripted play-through of zone 1
 driven only through stdemo::LabInput at 60 frames per second (2 body steps a frame); times are
-lab time (steps of 1/120 s); positions are her feet in metres (scene x, y). Numbers: feel.json
-base values (run 3.60 m/s, running jump apex 0.95 m at step 47).
+lab time (steps of 1/120 s); positions are her feet in metres (scene x, y). Numbers: the lab's
+starting blind choices 1+4 = feel.json's base values (run 3.60 m/s, running jump apex 0.95 m at step 47).
 
 == 0. start: feet at x 30.40 on floor A (y 0.00)   [mark sec0_start]
 
@@ -92,45 +92,56 @@ base values (run 3.60 m/s, running jump apex 0.95 m at step 47).
 == 12. the void: walking into the dark channel cuts back to the safe foothold (A14.2)   [mark sec12_void_cut]
   31.067 s  took_off walk_off vy 0.00 at x 51.63 y -0.46
   31.233 s  void_cut at x 51.86 y -0.61
-  31.483 s  respawned at x 50.43 y -0.46
-  cut back in 30 steps (A14.2: <= 60) to the last safe foothold: stands at x 50.43 y -0.46
+  31.483 s  respawned at x 50.80 y -0.46
+  cut back in 30 steps (A14.2: <= 60) to the last safe foothold: stands at x 50.81 y -0.46
 
 == 13. over the void with a coyote jump: running off the edge, jump 8 steps later (2.3)   [mark sec13_coyote]
-  32.258 s  took_off walk_off vy 0.00 at x 51.65 y -0.46
-  32.317 s  took_off coyote_jump vy 5.25 at x 51.83 y -0.47
-  33.017 s  landed light 6.54 m/s at x 54.38 y -0.46
-  across: feet x 54.48 y -0.46
+  32.450 s  took_off walk_off vy 0.00 at x 51.64 y -0.46
+  32.517 s  took_off coyote_jump vy 5.25 at x 51.85 y -0.47
+  33.217 s  landed light 6.54 m/s at x 54.40 y -0.46
+  across: feet x 54.50 y -0.46
 
 == 14. the jump buffer: pressed again just before landing, the jump fires on landing (2.3)   [mark sec14_buffer]
-  34.417 s  took_off jump vy 5.25 at x 54.60 y -0.46
-  35.117 s  landed light 6.54 m/s at x 57.15 y -0.46
-  35.125 s  took_off jump vy 5.25 at x 57.15 y -0.46
-  35.800 s  landed light 6.45 m/s at x 59.61 y -0.46
+  34.650 s  took_off jump vy 5.25 at x 54.66 y -0.46
+  35.350 s  landed light 6.54 m/s at x 57.21 y -0.46
+  35.358 s  took_off jump vy 5.25 at x 57.21 y -0.46
+  36.017 s  landed light 6.47 m/s at x 59.61 y -0.46
+  40.367 s  took_off jump vy 5.25 at x 56.03 y -0.46
+  40.642 s  landed light 3.91 m/s at x 57.05 y -0.46
+  running tap at 3.60 m/s: apex 0.350 m (A1.4: minimum 0.35 +- 0.02)
 
-== 15. the three presets (keys 1-3, unlabelled): a running jump on flat floor with each   [mark sec15_presets]
-  38.083 s  took_off jump vy 5.86 at x 58.54 y -0.46
-  38.700 s  landed light 7.19 m/s at x 60.79 y -0.46
-  preset 2: run-up to 3.6 m/s in 14 steps (accel time 0.11 s); jump length 2.28 m, apex 0.95 m at step 42 (+-1: sampled every frame of 2 steps)
-  40.317 s  took_off jump vy 4.77 at x 63.07 y -0.46
-  41.092 s  landed light 5.85 m/s at x 65.89 y -0.46
-  preset 3: run-up to 3.6 m/s in 14 steps (accel time 0.11 s); jump length 2.82 m, apex 0.95 m at step 52 (+-1: sampled every frame of 2 steps)
-  42.300 s  took_off jump vy 5.25 at x 67.59 y -0.46
-  43.000 s  landed light 6.54 m/s at x 70.14 y -0.46
-  preset 1: run-up to 3.6 m/s in 14 steps (accel time 0.11 s); jump length 2.58 m, apex 0.95 m at step 46 (+-1: sampled every frame of 2 steps)
+== 15. the two blind choices (keys 1-2 run-up, 3-5 jump length; never named on screen)   [mark sec15_choices]
+  41.767 s  took_off jump vy 5.25 at x 58.65 y -0.46
+  42.467 s  landed light 6.54 m/s at x 61.20 y -0.46
+  key 2 (choices now 2+4): run-up to 3.6 m/s in 18 steps (accel time 0.14 s); jump length 2.58 m, apex 0.95 m at step 46 (+-1: sampled every frame of 2 steps)
+  43.583 s  took_off jump vy 5.25 at x 62.78 y -0.46
+  44.283 s  landed light 6.54 m/s at x 65.33 y -0.46
+  key 1 (choices now 1+4): run-up to 3.6 m/s in 14 steps (accel time 0.11 s); jump length 2.58 m, apex 0.95 m at step 46 (+-1: sampled every frame of 2 steps)
+  45.450 s  took_off jump vy 5.86 at x 66.98 y -0.46
+  46.075 s  landed light 7.32 m/s at x 69.26 y -0.46
+  key 3 (choices now 1+3): run-up to 3.6 m/s in 14 steps (accel time 0.11 s); jump length 2.28 m, apex 0.95 m at step 42 (+-1: sampled every frame of 2 steps)
+  47.450 s  took_off jump vy 4.77 at x 71.19 y -0.46
+  48.225 s  landed light 5.98 m/s at x 74.01 y -0.46
+  key 5 (choices now 1+5): run-up to 3.6 m/s in 14 steps (accel time 0.11 s); jump length 2.82 m, apex 0.95 m at step 52 (+-1: sampled every frame of 2 steps)
+  49.200 s  took_off jump vy 5.25 at x 75.38 y -0.46
+  49.900 s  landed light 6.54 m/s at x 77.93 y -0.46
+  key 4 (choices now 1+4): run-up to 3.6 m/s in 14 steps (accel time 0.11 s); jump length 2.58 m, apex 0.95 m at step 46 (+-1: sampled every frame of 2 steps)
 
 == 16. the end: she walks on into zone 2 (white set dressing only: phases B-D)   [mark sec16_end]
 
 measures (phase A; steps of 1/120 s):
-  played: 44.43 s (5332 steps), standing still 6.54 s
+  played: 51.33 s (6160 steps), standing still 7.33 s
+  time to first input: 0.50 s (step 60)
   time to first move: 0.50 s (step 60)
   time to first jump: 3.27 s (step 392)
   time to first landing: 3.64 s (step 437)
-  jumps 18, coyote jumps 1, walk-offs 6, take-off latency at most 0 step(s) (2.3: within 1)
-  landings light / hard / roll: 15 / 2 / 1, fastest 9.50 m/s
+  first input to first jump: 2.77 s (the gate: within 10 s)
+  jumps 21, coyote jumps 1, walk-offs 6, take-off latency at most 0 step(s) (2.3: within 1)
+  landings light / hard / roll: 18 / 2 / 1, fastest 9.50 m/s
   mantles 5 (jump-cancelled 1), rolls 1 (jump-cancelled 0), turn skids 1, head bumps 1, corner corrections 1
-  falls into the 2.4 m gap: 1 (gate: at most 2), crossings 1, void cuts 1, back to the start (E) 1
-  presses keyboard / pad: 20 / 0, retunes (keys 1-3, F5) 3
-  time per preset: base 37.75 s, 1: 2.47 s, 2: 2.23 s, 3: 1.98 s
+  falls into the 2.4 m gap: 1 (gate: at most 2; after a jump 0, walked or dropped in 1), crossings 1, void cuts 1, back to the start (E) 1
+  presses keyboard / pad: 23 / 0, retunes (keys 1-5, F5) 5
+  time per blind choice: run-up 1 (0.11 s) 49.48 s, 2 (0.14 s) 1.85 s; length 3 (2.25 m) 2.00 s, 4 (2.5 m) 47.58 s, 5 (2.8 m) 1.75 s
   motor levels of the events: none in phase A (the rumble mixer is phase B)
 every phase A verb seen: yes
-lab digest at the end: e7ccd901654005d1 (exact dc4ef76fc574e12a)
+lab digest at the end: 7fe29a716d6e7751 (exact e7339c99d9397a14)

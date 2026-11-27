@@ -1,0 +1,58 @@
+GÜNDÖNDÜ · SUNTURN — ÜÇÜNCÜ TARAF BİLEŞENLERİ / THIRD-PARTY COMPONENTS
+TASLAK / DRAFT 2026-11-27 — sürüm / version: see version.json in this folder
+(Backed by dated licences in docs/legal/ of the source repository. Draft: the director and the owner
+approve it before any public build; QUALITY_BAR §10 T-4.)
+
+Türkçe
+======
+
+Bu oyun aşağıdaki üçüncü taraf bileşenlerini ve araçlarla üretilmiş içeriği kullanır.
+
+1. Unreal® Engine
+   Bu oyun Unreal® Engine ile yapılmıştır. Unreal® Engine, Epic Games, Inc.'in ABD'de ve başka
+   yerlerde ticari markası ya da tescilli ticari markasıdır.
+   Unreal® Engine, Copyright 1998–2026, Epic Games, Inc. Tüm hakları saklıdır.
+   [DOĞRULANACAK: Epic EULA'nın istediği tam bildirim metni; docs/legal/LICENSES.md, "Unreal Engine" satırı.]
+
+2. Yazı tipleri (SIL Open Font License 1.1; lisans metinleri bu klasörde,
+   Sunturn/Content/Sunturn/Data/fonts/OFL_*.txt)
+   - Cormorant Garamond — Copyright 2015 the Cormorant Project Authors
+   - Nunito — Copyright 2014 The Nunito Project Authors
+   - Patrick Hand — Copyright (c) 2010-2012 Patrick Wagesreiter
+   Yazı tipleri alt kümelenmiş ve sabit kalınlığa indirgenmiştir (OFL'nin izin verdiği değişiklikler).
+
+3. Araçlarla üretilmiş içerik (ayrıntı: oyunun mağaza sayfasındaki yapay zekâ beyanı)
+   - Bazı 3B modellerin ilk biçimi Tripo ile üretilmiş, sonra yeniden işlenmiştir.
+   - Bazı ses efektleri ve ortam sesleri ElevenLabs ile üretilmiş, sonra düzenlenmiştir.
+   - Müzik: [karara göre].
+
+4. Yazılım kitaplıkları
+   Oyunun kendi kodu yalnızca C++ standart kitaplığını ve Unreal Engine modüllerini kullanır.
+   Başka bir üçüncü taraf kitaplığı içermez.
+
+English
+=======
+
+This game uses the following third-party components and tool-generated content.
+
+1. Unreal® Engine
+   This game was made with Unreal® Engine. Unreal® is a trademark or registered trademark of
+   Epic Games, Inc. in the United States of America and elsewhere.
+   Unreal® Engine, Copyright 1998–2026, Epic Games, Inc. All rights reserved.
+   [TO VERIFY: the exact notice the Epic EULA requires; docs/legal/LICENSES.md, row "Unreal Engine".]
+
+2. Fonts (SIL Open Font License 1.1; licence texts in this folder,
+   Sunturn/Content/Sunturn/Data/fonts/OFL_*.txt)
+   - Cormorant Garamond — Copyright 2015 the Cormorant Project Authors
+   - Nunito — Copyright 2014 The Nunito Project Authors
+   - Patrick Hand — Copyright (c) 2010-2012 Patrick Wagesreiter
+   The fonts are subset and instanced to a static weight (modifications the OFL allows).
+
+3. Tool-generated content (details: the AI disclosure on the game's store page)
+   - The first form of some 3D models was generated with Tripo and then reworked.
+   - Some sound effects and ambience were generated with ElevenLabs and then edited.
+   - Music: [per the verdict].
+
+4. Software libraries
+   The game's own code uses only the C++ standard library and Unreal Engine modules.
+   It contains no other third-party library.

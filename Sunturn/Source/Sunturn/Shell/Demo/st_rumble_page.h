@@ -22,10 +22,11 @@
 // What the pad really receives is whole frames: the page measures every delivered pulse (frames and
 // their summed dt) so the floor the owner names is the duration delivered, not the label.
 //
-// The names of patterns that belong to later lab phases (B, C, D) and to the game are NOT shown on
-// the page: their gates ask the owner to find those verbs without instructions (phase C "without the
-// rules card") and to describe the dark figure in their own words first (phase D). The page shows a
-// neutral label ("Desen 31 (C asamasi)"); the real names go to the log only (playing_name).
+// No pattern of ACTION 6.1 is named on the page (the director's decision 3, 2026-11-27: no teaching
+// text before a gate): the page shows each as a number with its motor levels and duration ("Desen 31
+// - agir en cok 0,25 - ince en cok 0,20 - 0,45 s") and the ACTION 6.1 shape line; the real names of
+// every pattern, those of later phases' verbs included, go to the log only (playing_name). The
+// ladder and the pulses keep their names: they say only which motor, how strong, how long.
 //
 // Portable C++17/20 (TECH_SPEC 4.1): standard library only, no exceptions / RTTI / locale functions /
 // macros. The shell owns the keys and the motors (Shell/SunturnPlayerController: SetMotorLevels,
@@ -50,8 +51,7 @@ constexpr std::int64_t rumble_ticks_per_second = 120 * rumble_ticks_per_step;
 
 enum class RumbleMotor : std::uint8_t { Low, High };   // low = large / heavy, high = small / thin
 
-// Which lab phase an item belongs to: Zero (the ladder and the pulses) and A (the body) are named on
-// the page; B, C, D and Game are shown with a neutral label until their own phase.
+// Which lab phase an item belongs to (for the log and the report; the page names none of the patterns).
 enum class RumblePhase : std::uint8_t { Zero, A, B, C, D, Game };
 
 enum class RumbleItemKind : std::uint8_t {
@@ -91,9 +91,9 @@ const std::vector<RumbleItem>& rumble_items();
 float rumble_item_level(const RumbleItem& item, RumbleMotor motor, std::int32_t step);
 // The floor values the page cycles through.
 float rumble_floor_value(std::int32_t index);
-// Is the item's real name shown on the page (phase Zero or A)?
+// Is the item's real name shown on the page (the ladder and the pulses only)?
 bool rumble_item_named_on_page(const RumbleItem& item);
-// What the page shows for item `index`: the real names, or the neutral label of a later phase.
+// What the page shows for item `index`: the ladder's / pulses' names, or "Desen N" with levels and length.
 std::string rumble_item_label_tr(std::int32_t index);
 std::string rumble_item_label_en(std::int32_t index);
 

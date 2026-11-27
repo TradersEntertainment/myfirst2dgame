@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <string>
 #include <vector>
 
@@ -114,31 +115,177 @@ ST_TEST(feel_A1_2_defaults_equal_file) {
     ST_EXPECT(f.preset.empty());
 }
 
-ST_TEST(feel_presets_1_2_3_blind_choices) {
+// Steps from rest to run_speed at full stick (flat ground).
+namespace feel_test {
+std::int32_t runup_steps(const BodyTuning& t) {
+    Collision c;
+    CollisionSegment g;
+    g.a = Vec2{-100.0f, 0.0f};
+    g.b = Vec2{400.0f, 0.0f};
+    c.segments.push_back(g);
+    BodyMotion s;
+    place_body(s, Vec2{0.0f, 0.0f}, t, c);
+    BodyEvents ev;
+    BodyInput in;
+    in.move = 1.0f;
+    std::int32_t n = 0;
+    while (s.vel.x < t.p.run_speed && n < 200) {
+        step_body(s, in, t, c, ev);
+        ++n;
+    }
+    return n;
+}
+}  // namespace feel_test
+
+// The director's decision 2 (2026-11-27): the blind choice is two independent choices. Keys 1 / 2
+// switch the run-up between 0.11 and 0.14 s and change nothing else; keys 3 / 4 / 5 switch the
+// running jump's length between 2.25, 2.5 and 2.8 m and change nothing else (the same apex, the x1.8
+// fall rule, landing classes scaled so the same falls stay light and hard).
+ST_TEST(feel_blind_choices_runup_and_length) {
     const std::string text = feel_test::feel_text();
     std::vector<FeelPresetInfo> presets;
     FeelReport rep;
     ST_EXPECT(list_feel_presets(text, presets, rep));
-    ST_EXPECT(presets.size() == 3);
-    const char* const keys[3] = {"1", "2", "3"};
-    // One question per blind round: the three lengths share the 0.11 s run-up (the 0.11 / 0.14 s
-    // run-up is its own A/B at the default length, through F5).
-    const float accel[3] = {0.11f, 0.11f, 0.11f};
-    const float length[3] = {2.5f, 2.25f, 2.8f};
-    for (std::size_t i = 0; i < 3 && i < presets.size(); ++i) {
+    ST_EXPECT(presets.size() == 5);
+    const char* const keys[5] = {"1", "2", "3", "4", "5"};
+    const char* const groups[5] = {"runup", "runup", "length", "length", "length"};
+    for (std::size_t i = 0; i < 5 && i < presets.size(); ++i) {
         ST_EXPECT_STR(presets[i].key, keys[i]);
         ST_EXPECT_STR(presets[i].label, keys[i]);  // unlabelled to the player
-        Feel f;
-        ST_EXPECT(parse_feel(text, keys[i], f, rep));
-        ST_EXPECT_STR(f.preset, keys[i]);
-        ST_EXPECT_NEAR(f.body.run_accel_time, accel[i], 1e-6);
-        const BodyTuning t = derive_body_tuning(f.body);
-        ST_EXPECT_NEAR(feel_test::jump_length(t), length[i], 0.1);
-        // every preset keeps the same apex and keeps falls up to 1.15 m light, and 1.6 m hard (2.3)
-        ST_EXPECT_NEAR(simulate_arc_rise(t, t.v0_run, -1, nullptr), 0.95f, 0.01);
-        ST_EXPECT(feel_test::walk_off_class(t, 1.15f) == LandingClass::Light);
-        ST_EXPECT(feel_test::walk_off_class(t, 1.6f) == LandingClass::Hard);
+        ST_EXPECT_STR(presets[i].group, groups[i]);
     }
+    Feel base;
+    ST_EXPECT(parse_feel(text, "", base, rep));
+    // the start of the lab: 1 + 4 is the base values exactly
+    Feel start;
+    ST_EXPECT(parse_feel(text, "1+4", start, rep));
+    ST_EXPECT_STR(start.preset, "1+4");
+    ST_EXPECT_STR(feel_body_diff(start.body, base.body), "");
+    // run-up: only run_accel_time differs, in every length
+    const char* const lengths[3] = {"3", "4", "5"};
+    const float want_length[3] = {2.25f, 2.5f, 2.8f};
+    for (std::size_t l = 0; l < 3; ++l) {
+        Feel a;
+        Feel b;
+        ST_EXPECT(parse_feel(text, std::string("1+") + lengths[l], a, rep));
+        ST_EXPECT(parse_feel(text, std::string("2+") + lengths[l], b, rep));
+        ST_EXPECT_NEAR(a.body.run_accel_time, 0.11f, 1e-6);
+        ST_EXPECT_NEAR(b.body.run_accel_time, 0.14f, 1e-6);
+        FeelBody b_back = b.body;
+        b_back.run_accel_time = a.body.run_accel_time;
+        ST_EXPECT_STR(feel_body_diff(a.body, b_back), "");
+        const BodyTuning ta = derive_body_tuning(a.body);
+        const BodyTuning tb = derive_body_tuning(b.body);
+        const std::int32_t na = feel_test::runup_steps(ta);
+        const std::int32_t nb = feel_test::runup_steps(tb);
+        ST_EXPECT(na >= 12 && na <= 14);  // 13 +- 1 (0.11 s = 13.2 steps)
+        ST_EXPECT(nb >= 16 && nb <= 18);  // 0.14 s = 16.8 steps
+        // length: the same for both run-ups (the run-up changes nothing else)
+        const float la = feel_test::jump_length(ta);
+        const float lb = feel_test::jump_length(tb);
+        ST_EXPECT_NEAR(la, want_length[l], 0.1);
+        ST_EXPECT_NEAR(la, lb, 1e-4);
+        // every length keeps the apex, the fall rule, and the same falls light / hard (2.3)
+        ST_EXPECT_NEAR(simulate_arc_rise(ta, ta.v0_run, -1, nullptr), 0.95f, 0.01);
+        ST_EXPECT_NEAR(a.body.fall_gravity / ta.g_up, base.body.fall_gravity / derive_body_tuning(base.body).g_up, 0.005);
+        ST_EXPECT(feel_test::walk_off_class(ta, 1.15f) == LandingClass::Light);
+        ST_EXPECT(feel_test::walk_off_class(ta, 1.6f) == LandingClass::Hard);
+        // a length choice touches only the length fields
+        FeelBody only_len = a.body;
+        only_len.jump_apex_steps = base.body.jump_apex_steps;
+        only_len.fall_gravity = base.body.fall_gravity;
+        only_len.terminal_speed = base.body.terminal_speed;
+        only_len.hard_landing_speed = base.body.hard_landing_speed;
+        ST_EXPECT_STR(feel_body_diff(only_len, base.body), "");
+    }
+    // combinations: two of one group, a field set twice, an unknown key: refused, nothing applied
+    Feel f = start;
+    ST_EXPECT(!parse_feel(text, "1+2", f, rep));
+    ST_EXPECT(!rep.errors.empty() && contains(rep.errors[0], "runup"));
+    ST_EXPECT(!parse_feel(text, "3+5", f, rep));
+    ST_EXPECT(!parse_feel(text, "1+9", f, rep));
+    ST_EXPECT(!parse_feel(text, "1+", f, rep));
+    ST_EXPECT_STR(f.preset, "1+4");
+    std::string twice = text;
+    replace_all(twice, "\"run_accel_time\": 0.14", "\"run_accel_time\": 0.14, \"fall_gravity\": 20");
+    ST_EXPECT(!parse_feel(twice, "2+3", f, rep));
+    ST_EXPECT(!rep.errors.empty() && contains(rep.errors[0], "also set by another preset"));
+    ST_EXPECT(parse_feel(twice, "2+4", f, rep));  // alone it is a legal (if mixed) preset
+}
+
+// The director's decision 9 (2026-11-27): the body's derived constants come from no std::pow or
+// std::tan (their last bits differ between C libraries; a session recorded on the owner's PC after an
+// F5 retune must replay here). derive_body_tuning's outputs pinned as bit patterns for the default
+// tuning and for each blind choice. If a deliberate change of the derivation moves them, print the
+// new patterns (the failure message shows them) and update this table in the same change.
+namespace feel_test {
+
+std::uint32_t bits(float v) {
+    std::uint32_t u = 0;
+    std::memcpy(&u, &v, sizeof u);
+    return u;
+}
+
+std::string hex_digits(std::uint64_t v, std::int32_t n) {
+    const char* const d = "0123456789abcdef";
+    std::string out(static_cast<std::size_t>(n), '0');
+    for (std::int32_t i = n - 1; i >= 0; --i) {
+        out[static_cast<std::size_t>(i)] = d[v & 0xFu];
+        v >>= 4;
+    }
+    return out;
+}
+std::string hex32(std::uint32_t v) { return hex_digits(v, 8); }
+std::string hex64(std::uint64_t v) { return hex_digits(v, 16); }
+
+std::uint64_t table_hash(const BodyTuning& t) {
+    std::uint64_t h = 14695981039346656037ull;
+    for (float v : t.apex_rise) {
+        const std::uint32_t u = bits(v);
+        for (std::int32_t k = 0; k < 4; ++k) {
+            h ^= static_cast<std::uint64_t>((u >> (8 * k)) & 0xFFu);
+            h *= 1099511628211ull;
+        }
+    }
+    return h;
+}
+
+std::string tuning_bits(const BodyTuning& t) {
+    const float v[10] = {t.run_accel, t.g_up, t.g_cut, t.g_cut_run, t.v0_run, t.v0_stand,
+                         t.stop_mult, t.stop_sub, t.floor_slope_tan, t.apex_table_max_vy};
+    std::string out;
+    for (float x : v) {
+        if (!out.empty()) out += ' ';
+        out += hex32(bits(x));
+    }
+    out += ' ';
+    out += hex64(table_hash(t));
+    return out;
+}
+
+}  // namespace feel_test
+
+ST_TEST(feel_derived_constants_pinned_as_bits) {
+    const std::string text = feel_test::feel_text();
+    const char* const combos[4] = {"1+4", "2+4", "1+3", "1+5"};
+    // run_accel g_up g_cut g_cut_run v0_run v0_stand stop_mult stop_sub floor_slope_tan apex_table_max_vy
+    // and an FNV-1a 64 of the apex table's 256 floats
+    const char* const want[4] = {
+        "4202e8ba 416582c9 41ccb6dc 42a2f916 40a823b6 4073fa65 3f4c5c52 3d049d43 3f800000 4145cb9f cc3c8086fb0e20ac",
+        "41cdb6db 416582c9 41ccb6dc 42a2f916 40a823b6 4073fa65 3f4c5c52 3d049d43 3f800000 4145cb9f cc3c8086fb0e20ac",
+        "4202e8ba 418dd222 4202828c 42ee1c36 40bb646f 4088142d 3f4c5c52 3d049d43 3f800000 415a1998 93d0102a39fbd8ff",
+        "4202e8ba 413de5db 41a20bf0 4271a2e6 40989e90 405ca10d 3f4c5c52 3d049d43 3f800000 41355d37 d0efef4a7e2e55a2",
+    };
+    for (std::size_t i = 0; i < 4; ++i) {
+        Feel f;
+        FeelReport rep;
+        ST_EXPECT(parse_feel(text, combos[i], f, rep));
+        const std::string got = feel_test::tuning_bits(derive_body_tuning(f.body));
+        if (got != want[i]) ::st_test::fail(__FILE__, __LINE__, std::string(combos[i]) + ": " + got);
+    }
+    // the compiled defaults are the 1+4 row too
+    const std::string d = feel_test::tuning_bits(derive_body_tuning(FeelBody{}));
+    if (d != want[0]) ::st_test::fail(__FILE__, __LINE__, std::string("defaults: ") + d);
 }
 
 ST_TEST(feel_bad_reload_changes_nothing) {

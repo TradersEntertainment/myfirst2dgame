@@ -23,11 +23,12 @@ set "EDITOR_REL=Engine\Binaries\Win64\UnrealEditor.exe"
 
 echo.
 echo  his laboratuvari: hareket ve vurus denemesi; oyunun goruntusu degildir
-echo  Tuslar: A/D kos, Shift yuru, Bosluk zipla, S asagi, E basa don, 1 2 3 ayar, Yukari ok kamera, T titresim, F1, F5, Esc cikis
+echo  Tuslar: A/D kos, Shift yuru, Bosluk zipla, Esc cikis
+echo  Duzenek: 1 2 ve 3 4 5 ayar, E basa don, Yukari ok kamera, T titresim, F1 sayilar, F5 feel.json
 echo.
 echo  Feel lab: a movement and striking test rig, not the look of the game.
-echo  Keys: A/D run, Shift walk, Space jump, S down, E back to the start, 1 2 3 settings, Up camera 21/15 m,
-echo  T rumble page, F1 live numbers, F5 reload feel.json, Esc quit.
+echo  Keys: A/D run, Shift walk, Space jump, Esc quit. Rig: 1 2 and 3 4 5 settings, E back to the start,
+echo  Up camera, T rumble page, F1 live numbers, F5 reload feel.json.
 echo.
 
 if not exist "%UPROJECT%" goto no_project

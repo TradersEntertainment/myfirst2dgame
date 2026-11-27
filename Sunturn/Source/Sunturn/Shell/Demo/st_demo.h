@@ -165,7 +165,7 @@ struct Config {
     Color candle_warm = {1.0f, 0.62f, 0.32f, 1.0f};        // linear
     float lokum_cd = 8.0f;
     float taper_cd = 4.0f;
-    float lamp_cd = 6.0f;
+    float lamp_cd = 4.0f;                      // measured on the owner's PC (pc_runs/2026-11-27/replay1, round 8)
     float post_cd = 6.0f;
     float attenuation_k = 1.5f;                // attenuation radius = reach x 1.5
     std::int32_t max_shadowed = 3;
@@ -582,5 +582,91 @@ private:
     std::int32_t feedback_count_ = 0;
     void push_feedback(FeedbackKind kind, float strength, float duration_s, Vec3 pos);
 };
+
+// ================================================================================================
+// The prompt row's layout (bottom centre of the 1920 x 1080 virtual canvas): what E, a held E and Q
+// would do now, Turkish 24 px with its English line 14 px under it. The panel sizes itself to its
+// content between prompt_min_w and prompt_max_w; prompts that do not fit wrap onto another row (the
+// panel grows upward; its bottom stays above the help panel). PC round 8 (pc_runs/2026-11-27/
+// replay1, a_09_three_hours.jpg) saw three prompts overflow the fixed 800 px panel: the text spanned
+// 866 px for 81 characters at 24 px (0.45 em per character); the estimate below is wider (0.52 em),
+// so a row the layout believes fits does fit. Widths come from character counts (UTF-8 code points;
+// FString::Len for the shell's Turkish text, all in the BMP).
+// ================================================================================================
+constexpr float prompt_em_tr = 24.0f;
+constexpr float prompt_em_en = 14.0f;
+constexpr float prompt_char_em = 0.52f;
+constexpr std::int32_t prompt_gap_tr = 5;      // "     " between Turkish prompts
+constexpr std::int32_t prompt_gap_en = 7;      // "   \u00B7   " between English prompts
+constexpr float prompt_pad = 28.0f;            // inside the panel, left and right
+constexpr float prompt_min_w = 800.0f;         // the panel of one or two short prompts (as before)
+constexpr float prompt_max_w = 1240.0f;
+constexpr float prompt_row_h = 46.0f;          // a Turkish line and its English line
+constexpr float prompt_panel_bottom = 906.0f;  // above the help panel (it starts at y = 924)
+constexpr std::int32_t prompt_max = 3;
+
+struct PromptLayout {
+    float panel_x = 560.0f;
+    float panel_y = 846.0f;
+    float panel_w = 800.0f;
+    float panel_h = 60.0f;
+    std::int32_t rows = 1;
+    std::array<std::int32_t, prompt_max> row_of = {};    // the row of each prompt, in the order given
+    std::array<float, prompt_max> row_w = {};            // estimated width of each row's Turkish line
+    std::array<float, prompt_max> row_en_w = {};         // ... and of its English line
+    std::array<float, prompt_max> text_y = {};           // top of each row's Turkish line
+    std::array<float, prompt_max> text_en_y = {};        // top of each row's English line
+};
+
+inline float prompt_text_w(std::int32_t chars, float em) {
+    return static_cast<float>(chars < 0 ? 0 : chars) * prompt_char_em * em;
+}
+
+// tr_chars / en_chars: the character counts of the first `count` prompts (count 0..3).
+inline PromptLayout prompt_layout(const std::array<std::int32_t, prompt_max>& tr_chars,
+                                  const std::array<std::int32_t, prompt_max>& en_chars, std::int32_t count) {
+    PromptLayout l;
+    const std::int32_t n = count < 0 ? 0 : (count > prompt_max ? prompt_max : count);
+    const float inner_max = prompt_max_w - 2.0f * prompt_pad;
+    std::array<std::int32_t, prompt_max> tr_row = {};
+    std::array<std::int32_t, prompt_max> en_row = {};
+    std::int32_t row = 0;
+    for (std::int32_t i = 0; i < n; ++i) {
+        const std::size_t r = static_cast<std::size_t>(row);
+        const std::int32_t tr_next = tr_row[r] + (tr_row[r] > 0 ? prompt_gap_tr : 0) + tr_chars[static_cast<std::size_t>(i)];
+        const std::int32_t en_next = en_row[r] + (en_row[r] > 0 ? prompt_gap_en : 0) + en_chars[static_cast<std::size_t>(i)];
+        const bool fits = prompt_text_w(tr_next, prompt_em_tr) <= inner_max && prompt_text_w(en_next, prompt_em_en) <= inner_max;
+        if (!fits && tr_row[r] > 0 && row + 1 < prompt_max) {
+            ++row;
+            const std::size_t r2 = static_cast<std::size_t>(row);
+            tr_row[r2] = tr_chars[static_cast<std::size_t>(i)];
+            en_row[r2] = en_chars[static_cast<std::size_t>(i)];
+        } else {
+            tr_row[r] = tr_next;
+            en_row[r] = en_next;
+        }
+        l.row_of[static_cast<std::size_t>(i)] = row;
+    }
+    l.rows = n > 0 ? row + 1 : 1;
+    float widest = 0.0f;
+    for (std::int32_t r = 0; r < l.rows; ++r) {
+        const std::size_t k = static_cast<std::size_t>(r);
+        l.row_w[k] = prompt_text_w(tr_row[k], prompt_em_tr);
+        l.row_en_w[k] = prompt_text_w(en_row[k], prompt_em_en);
+        widest = l.row_w[k] > widest ? l.row_w[k] : widest;
+        widest = l.row_en_w[k] > widest ? l.row_en_w[k] : widest;
+    }
+    float w = widest + 2.0f * prompt_pad;
+    w = w < prompt_min_w ? prompt_min_w : (w > prompt_max_w ? prompt_max_w : w);
+    l.panel_w = w;
+    l.panel_x = 960.0f - 0.5f * w;
+    l.panel_h = 14.0f + prompt_row_h * static_cast<float>(l.rows);
+    l.panel_y = prompt_panel_bottom - l.panel_h;
+    for (std::int32_t r = 0; r < l.rows; ++r) {
+        l.text_y[static_cast<std::size_t>(r)] = l.panel_y + 6.0f + prompt_row_h * static_cast<float>(r);
+        l.text_en_y[static_cast<std::size_t>(r)] = l.text_y[static_cast<std::size_t>(r)] + 32.0f;
+    }
+    return l;
+}
 
 }  // namespace stdemo

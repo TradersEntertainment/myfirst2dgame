@@ -153,12 +153,13 @@ std::string probe_json() {
     s += "    \"title_en\": \"Feel lab — movement test\",\n";
     s += "    \"not_game\": \"Bir deneme düzeneği; oyunun görüntüsü değildir.\",\n";
     s += "    \"not_game_en\": \"A test rig, not the look of the game.\",\n";
-    // Keys only, never how a verb behaves: the phase A gate wants the jump found without instructions.
-    // No arrow glyph: the HUD's ui.ttf (Nunito) has no U+2191.
-    s += "    \"help\": [\"A / D koş · Shift yürü · Boşluk zıpla · S aşağı · E başa dön\", "
-         "\"1 2 3 ayar · Yukarı ok kamera 21 / 15 m · T titreşim sayfası · F1 ölçüler · F5 feel.json · Esc çıkış\"],\n";
-    s += "    \"help_en\": \"A/D run · Shift walk · Space jump · S down · E back to the start · 1 2 3 setting · "
-         "Up arrow camera 21/15 m · T rumble page · F1 numbers · F5 reload feel.json · Esc quit\",\n";
+    // The director's decision 3 (2026-11-27): no teaching text before a gate. The owner-facing words say
+    // only that this is a test rig and not the game's picture, how to quit, and which keys exist; never
+    // what the body can do (native test no_teaching_text). No arrow glyph: ui.ttf (Nunito) has no U+2191.
+    s += "    \"help\": [\"A / D koş · Shift yürü · Boşluk zıpla · Esc çıkış\", "
+         "\"1 2 · 3 4 5 ayar · E başa dön · Yukarı ok kamera · T titreşim sayfası · F1 sayılar · F5 feel.json\"],\n";
+    s += "    \"help_en\": \"A/D run · Shift walk · Space jump · Esc quit · 1 2 · 3 4 5 setting · E back to the start · "
+         "Up arrow camera · T rumble page · F1 numbers · F5 reload feel.json\",\n";
     s += "    \"preset_changed\": \"ayar seçildi\",\n";
     s += "    \"preset_changed_en\": \"setting chosen\",\n";
     s += "    \"zone2\": \"Bölge 2 (demir): bu aşamada yapılmadı — yalnız beyaz dekor\",\n";

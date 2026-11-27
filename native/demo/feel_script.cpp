@@ -37,7 +37,7 @@ Playthrough::Playthrough(bool quiet, stdemo::FeelRecorder* recorder, std::string
     : quiet_(quiet), recorder_(recorder) {
     st::Feel feel = st::feel_defaults();
     st::FeelReport report;
-    if (!st::parse_feel(feel_text, "", feel, report)) {
+    if (!st::parse_feel(feel_text, stdemo::lab_start_choices, feel, report)) {
         feel = st::feel_defaults();
     }
     lab_.init(stdemo::default_strip(), feel, feel_text);
@@ -184,8 +184,8 @@ std::int32_t Playthrough::play() {
     const st::FeelBody& p0 = lab_.numbers();
     line("Sunturn - the feel lab strip (his laboratuvari), phase A: the scripted play-through of zone 1");
     line("driven only through stdemo::LabInput at 60 frames per second (2 body steps a frame); times are");
-    line("lab time (steps of 1/120 s); positions are her feet in metres (scene x, y). Numbers: feel.json");
-    line("base values (run " + fixed(static_cast<double>(p0.run_speed), 2) + " m/s, running jump apex " +
+    line("lab time (steps of 1/120 s); positions are her feet in metres (scene x, y). Numbers: the lab's");
+    line("starting blind choices " + lab_.preset() + " = feel.json's base values (run " + fixed(static_cast<double>(p0.run_speed), 2) + " m/s, running jump apex " +
          fixed(static_cast<double>(p0.jump_apex_run), 2) + " m at step " + st::fmt_int(p0.jump_apex_steps) + ").");
 
     // ---------------------------------------------------------------------------------------------
@@ -472,14 +472,26 @@ std::int32_t Playthrough::play() {
         jump(0.4f, 1.0f);   // in the air: buffered (13 steps), fires on the landing step
         wait_grounded(2.0f);
         stop_and_settle();
+        // A1.4 as decided (2026-11-27): a RUNNING tap also stays at the minimum jump.
+        go_to(54.8f, true);
+        run_until(56.0f, 1.0f);
+        track();
+        jump(1.0f / 60.0f, 1.0f);   // released after 2 steps; the cut acts from step 6
+        while (!grounded()) {
+            frame(move_in(1.0f));
+        }
+        line("  running tap at " + fixed(static_cast<double>(lab_.body().vel.x), 2) + " m/s: apex " +
+             fixed(static_cast<double>(track_top_ - track_ground_), 3) + " m (A1.4: minimum 0.35 +- 0.02)");
+        stop_and_settle();
     }
 
     // ---------------------------------------------------------------------------------------------
-    heading("15. the three presets (keys 1-3, unlabelled): a running jump on flat floor with each", "sec15_presets");
+    heading("15. the two blind choices (keys 1-2 run-up, 3-5 jump length; never named on screen)", "sec15_choices");
     {
-        const std::int32_t order[3] = {2, 3, 1};
+        // key 2 then 1: the run-up alone changes; then 3, 5, 4: the length alone changes.
+        const std::int32_t order[5] = {2, 1, 3, 5, 4};
         float start_x = 57.6f;
-        for (std::int32_t k = 0; k < 3; ++k) {
+        for (std::int32_t k = 0; k < 5; ++k) {
             go_to(start_x, true);
             frame(stdemo::LabInput(), order[k]);
             const st::FeelBody& pb = lab_.numbers();
@@ -498,12 +510,13 @@ std::int32_t Playthrough::play() {
             const float land_x = lab_.body().pos.x;
             const float top = track_top_ - track_ground_;
             const std::uint32_t top_step = track_top_step_;
-            line("  preset " + st::fmt_int(order[k]) + ": run-up to " + fixed(static_cast<double>(pb.run_speed), 1) + " m/s in " +
-                 st::fmt_int(steps * 2) + " steps (accel time " + fixed(static_cast<double>(pb.run_accel_time), 2) +
-                 " s); jump length " + fixed(static_cast<double>(land_x - x0), 2) + " m, apex " + fixed(static_cast<double>(top), 2) +
-                 " m at step " + st::fmt_int(static_cast<std::int64_t>(top_step)) + " (+-1: sampled every frame of 2 steps)");
+            line("  key " + st::fmt_int(order[k]) + " (choices now " + lab_.preset() + "): run-up to " +
+                 fixed(static_cast<double>(pb.run_speed), 1) + " m/s in " + st::fmt_int(steps * 2) + " steps (accel time " +
+                 fixed(static_cast<double>(pb.run_accel_time), 2) + " s); jump length " + fixed(static_cast<double>(land_x - x0), 2) +
+                 " m, apex " + fixed(static_cast<double>(top), 2) + " m at step " + st::fmt_int(static_cast<std::int64_t>(top_step)) +
+                 " (+-1: sampled every frame of 2 steps)");
             stop_and_settle();
-            start_x += 4.5f;
+            start_x += 4.2f;
         }
     }
 
@@ -526,7 +539,7 @@ std::int32_t Playthrough::play() {
     const bool all = r.jumps > 0 && r.coyote_jumps > 0 && r.landings[0] > 0 && r.landings[1] > 0 && r.landings[2] > 0 &&
                      r.mantles >= 3 && r.mantle_cancels > 0 && r.rolls > 0 && r.head_bumps > 0 && r.corner_corrections > 0 &&
                      r.turn_skids > 0 && r.void_cuts > 0 && r.gap_falls == 1 && r.gap_crossings >= 1 && r.returns == 1 &&
-                     r.retunes == 3 && r.max_takeoff_latency >= 0 && r.max_takeoff_latency <= 1;
+                     r.retunes == 5 && r.max_takeoff_latency >= 0 && r.max_takeoff_latency <= 1;
     line(std::string("every phase A verb seen: ") + (all ? "yes" : "NO"));
     line("lab digest at the end: " + stdemo::replay_hex(stdemo::lab_digest(lab_)) + " (exact " +
          stdemo::replay_hex(stdemo::lab_exact_digest(lab_)) + ")");

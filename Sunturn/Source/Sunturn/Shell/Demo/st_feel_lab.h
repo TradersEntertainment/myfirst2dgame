@@ -9,7 +9,8 @@
 //   with a safe foothold before it) as solid blocks; their collision (CORE_DELTA 10.2, the outline of
 //   the blocks with shared edges removed); zones 2 and 3 as white set dressing only (unfinished).
 // - FeelLab: the update loop around st::step_body at 1/120 s steps (A1.2) with press edges latched to
-//   the first step of a frame; keys 1-3 (blind presets of feel.json), F5 (reload feel.json), E / pad B
+//   the first step of a frame; keys 1-5 (the two blind choices of feel.json: run-up 1 / 2, jump
+//   length 3 / 4 / 5), F5 (reload feel.json), E / pad B
 //   (back to the start of zone 1, while grounded); the mannequin's Tier 0 blocked poses (ACTION 9.1)
 //   with one spring-chain coat tail (2.3: "the coat is the squash and stretch"); the camera (TECH_SPEC 8,
 //   ACTION 6.3: 21 m, FOV 24.7, re-centre on landing, never follow the arc, look-ahead 1.0 / 2.0 m) with
@@ -49,6 +50,13 @@ constexpr float lab_engine_tolerance = 0.002f;               // m and m/s: event
 constexpr std::uint32_t lab_session_mark_steps = 1200;       // a session record marks every 10 s
 constexpr std::int32_t lab_max_parts = 24;                   // mannequin parts per frame
 constexpr std::int32_t lab_coat_links = 4;                   // the spring-chain coat tail
+// The blind choice of the phase A gate (the director's decision 2, 2026-11-27): two independent
+// choices, never named on screen unless F1 is open. Keys 1 / 2: the run-up (feel.json presets of
+// group "runup", 0.11 / 0.14 s); keys 3 / 4 / 5: the running jump's length (group "length", 2.25 /
+// 2.5 / 2.8 m). The active pair is the preset string "<runup>+<length>"; the lab starts on 1 + 4 (the
+// base values). Every switch is a record retune with its step.
+constexpr std::string_view lab_start_choices = "1+4";
+constexpr std::int32_t lab_choice_keys = 5;
 
 // =================================================================================================
 // The strip
@@ -173,7 +181,7 @@ float lab_move(float keys_x, float stick_x);
 
 // The frame's shell keys (edges) that are never part of a record.
 struct LabFrameKeys {
-    std::int32_t preset = 0;      // 1, 2, 3: that preset of feel.json
+    std::int32_t preset = 0;      // 1 / 2: the run-up choice; 3 / 4 / 5: the jump-length choice
     bool page_toggle = false;     // T / pad View: the rumble test page
     bool nav_left = false;        // arrows / d-pad: the page's previous / next / play all / floor;
     bool nav_right = false;       //   up also switches the camera 21 m <-> 15 m while the page is closed
@@ -245,14 +253,16 @@ struct LabMeasures {
     std::int32_t corner_corrections = 0;
     std::int32_t turn_skids = 0;
     std::int32_t void_cuts = 0;
-    std::int32_t gap_falls = 0;               // the gate: no more than two
+    std::int32_t gap_falls = 0;               // the gate: no more than two (any landing on the lower path from the lips)
+    std::int32_t gap_falls_after_jump = 0;    // of those, the ones whose stretch began with a jump (a missed jump)
     std::int32_t gap_crossings = 0;
     std::int32_t returns = 0;                 // E / pad B: back to the start
     std::int32_t retunes = 0;                 // presets and F5
     std::int32_t presses_pad = 0;             // jump / strike / cap / hands presses by device
     std::int32_t presses_keys = 0;
     std::int32_t max_takeoff_latency = -1;    // steps from a jump press to its take-off (2.3: <= 1)
-    std::array<std::uint32_t, 4> steps_by_preset = {};   // [0] = the base values (no preset chosen)
+    std::array<std::uint32_t, 6> steps_by_choice = {};   // [1] [2] run-up, [3] [4] [5] length; [0] none chosen
+    std::int32_t first_input_step = -1;       // the first step with any move or press (the gate's "10 s" zero)
     std::int32_t steps_still = 0;             // grounded, |vx| < 0.05 and no input
 };
 
@@ -277,10 +287,14 @@ public:
     // F5: new strip collision and camera numbers keep the body where it is.
     void set_strip(const Strip& strip);
 
-    // F5: parse new feel.json text with the current preset. False: nothing changed (report says why).
+    // F5: parse new feel.json text with the current choices. False: nothing changed (report says why).
     bool reload_feel(std::string_view text, st::FeelReport& report);
-    // Keys 1-3. False: no text, or the preset is unknown / broken (nothing changed).
+    // Keys 1-5: key 1 / 2 replaces the run-up choice, 3 / 4 / 5 the length choice, the other stays.
+    // False: no text, or the preset is unknown / broken (nothing changed).
     bool select_preset(std::int32_t key, st::FeelReport& report);
+    // The active choices (0 when none of that group is active, e.g. a record that began on "-").
+    std::int32_t runup_choice() const { return runup_choice_; }
+    std::int32_t length_choice() const { return length_choice_; }
     // Sets the body's numbers (presets, F5, a record's retune); the body state carries over (st_body.h).
     void set_body_numbers(const st::FeelBody& b, std::string_view preset);
     // Back to a fresh start with these numbers (records: FeelReplay::begin): the body placed at
@@ -362,7 +376,8 @@ private:
     float stride_phase_ = 0.0f;
     std::int32_t preset_flash_steps_ = 0;
     std::uint32_t steps_ = 0;
-    std::int32_t preset_index_ = 0;   // 0 base, 1..3
+    std::int32_t runup_choice_ = 0;   // 1 / 2, 0 none
+    std::int32_t length_choice_ = 0;  // 3 / 4 / 5, 0 none
     std::int64_t carry_ticks_ = 0;   // frame time not yet stepped (lab_ticks_per_step per step)
     bool pending_jump_ = false;
     bool pending_strike_ = false;
@@ -371,6 +386,7 @@ private:
     std::int32_t pending_jump_age_ = -1;   // steps since an unanswered jump press (latency measure)
     float air_start_x_ = 0.0f;
     float air_start_y_ = 0.0f;
+    bool air_start_jump_ = false;   // the current airborne stretch began with a jump (measures)
     LabMeasures measures_;
     std::array<LabEvent, lab_max_update_events> events_ = {};
     std::int32_t event_count_ = 0;
@@ -433,7 +449,7 @@ struct FeelRecord {
     std::string strip;            // "defaults": recorded on default_strip()
     std::string session;          // a plain word: "script", or the session's date
     std::uint64_t feel_hash = 0;  // feel_text_hash of feel.json at the start (information)
-    std::string preset;           // the preset at the start ("-" none)
+    std::string preset;           // the choices at the start ("1+4"; "-" none)
     std::vector<FeelTune> start_tunes;
     st::Vec2 start;
     std::vector<FeelRun> runs;

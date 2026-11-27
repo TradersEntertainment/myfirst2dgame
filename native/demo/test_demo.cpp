@@ -1122,6 +1122,91 @@ void test_config(Suite& s, const std::string& data_dir) {
 }
 
 // ================================================================================================
+// PC round 8 (pc_runs/2026-11-27/replay1, a_05 and a_09): three prompts at once overflowed the fixed
+// 800 px panel at 1920 x 1080 (text 527 .. 1393 px). stdemo::prompt_layout sizes the panel to its
+// words or wraps the row; checked on the layout numbers with the real texts of probe_demo.json.
+void test_prompt_row_fits(Suite& s, const std::string& data_dir) {
+    std::string text;
+    st::json::Value root;
+    st::json::ParseError err;
+    if (!read_file(data_dir + "/probe_demo.json", text) || !st::json::parse(text, root, err)) {
+        s.expect(false, "probe_demo.json is readable");
+        return;
+    }
+    const st::json::Value* texts = root.find("texts");
+    const st::json::Value* prompts = texts != nullptr ? texts->find("prompts") : nullptr;
+    const st::json::Value* prompts_en = texts != nullptr ? texts->find("prompts_en") : nullptr;
+    if (prompts == nullptr || prompts_en == nullptr) {
+        s.expect(false, "probe_demo.json has prompts");
+        return;
+    }
+    auto chars = [](const st::json::Value* obj, std::string_view key) {
+        const st::json::Value* v = obj->find(key);
+        return v != nullptr ? static_cast<std::int32_t>(st::utf8_count(v->as_string())) : 0;
+    };
+    // the round-8 picture: rekindle Lokum + hold E to put out + Q come
+    const char* const three[3] = {"rekindle_lokum", "put_out_lokum", "lokum_come"};
+    std::array<std::int32_t, stdemo::prompt_max> tr = {};
+    std::array<std::int32_t, stdemo::prompt_max> en = {};
+    for (std::size_t i = 0; i < 3; ++i) {
+        tr[i] = chars(prompts, three[i]);
+        en[i] = chars(prompts_en, three[i]);
+    }
+    const std::int32_t line_chars = tr[0] + tr[1] + tr[2] + 2 * stdemo::prompt_gap_tr;
+    s.expect(line_chars == 81, st::cat({"the round-8 row is 81 characters (", st::fmt_int(line_chars), ")"}));
+    const stdemo::PromptLayout l = stdemo::prompt_layout(tr, en, 3);
+    s.expect(l.panel_x >= 0.0f && l.panel_x + l.panel_w <= 1920.0f, "the panel stays on the 1920 px canvas");
+    s.expect(l.panel_y + l.panel_h <= 920.0f && l.panel_y >= 600.0f, "the panel stays above the help panel (y 924)");
+    for (std::int32_t r = 0; r < l.rows; ++r) {
+        const std::size_t k = static_cast<std::size_t>(r);
+        s.expect(l.row_w[k] + 2.0f * stdemo::prompt_pad <= l.panel_w + 1.0e-3f && l.row_en_w[k] + 2.0f * stdemo::prompt_pad <= l.panel_w + 1.0e-3f,
+                 st::cat({"row ", st::fmt_int(r), " fits its panel (estimate)"}));
+    }
+    // what the engine measured for that row (866 px at 24 px) fits inside the panel with its padding
+    if (l.rows == 1) {
+        s.expect(866.0f + 2.0f * stdemo::prompt_pad <= l.panel_w, st::cat({"the measured 866 px row fits (panel ", num(l.panel_w), " px)"}));
+    }
+    s.expect(l.panel_w > 800.0f, "three prompts widen the panel past the old 800 px");
+    // every combination of three prompts the game can show fits
+    for (std::int32_t a = 1; a <= static_cast<std::int32_t>(Prompt::LokumCome); ++a) {
+        for (std::int32_t b = 1; b <= static_cast<std::int32_t>(Prompt::LokumCome); ++b) {
+            for (std::int32_t c = 1; c <= static_cast<std::int32_t>(Prompt::LokumCome); ++c) {
+                std::array<std::int32_t, stdemo::prompt_max> t3 = {};
+                std::array<std::int32_t, stdemo::prompt_max> e3 = {};
+                const std::int32_t ids[3] = {a, b, c};
+                for (std::size_t i = 0; i < 3; ++i) {
+                    t3[i] = chars(prompts, stdemo::prompt_name(static_cast<Prompt>(ids[i])));
+                    e3[i] = chars(prompts_en, stdemo::prompt_name(static_cast<Prompt>(ids[i])));
+                }
+                const stdemo::PromptLayout m = stdemo::prompt_layout(t3, e3, 3);
+                bool ok = m.panel_x >= 0.0f && m.panel_x + m.panel_w <= 1920.0f && m.panel_y + m.panel_h <= 920.0f;
+                for (std::int32_t r = 0; r < m.rows; ++r) {
+                    const std::size_t k = static_cast<std::size_t>(r);
+                    ok = ok && m.row_w[k] + 2.0f * stdemo::prompt_pad <= m.panel_w + 1.0e-3f &&
+                         m.row_en_w[k] + 2.0f * stdemo::prompt_pad <= m.panel_w + 1.0e-3f;
+                }
+                if (!ok) s.expect(false, st::cat({"prompts ", st::fmt_int(a), " ", st::fmt_int(b), " ", st::fmt_int(c), " fit"}));
+            }
+        }
+    }
+    // one prompt: the panel is the one round 8 photographed (800 x 60 at 560, 846; text at y 852 / 884)
+    std::array<std::int32_t, stdemo::prompt_max> t1 = {};
+    std::array<std::int32_t, stdemo::prompt_max> e1 = {};
+    t1[0] = chars(prompts, "kindle_lokum");
+    e1[0] = chars(prompts_en, "kindle_lokum");
+    const stdemo::PromptLayout one = stdemo::prompt_layout(t1, e1, 1);
+    s.expect(one.rows == 1 && one.panel_x == 560.0f && one.panel_y == 846.0f && one.panel_w == 800.0f && one.panel_h == 60.0f &&
+                 one.text_y[0] == 852.0f && one.text_en_y[0] == 884.0f,
+             "one prompt: the panel as before");
+    // too long for one row: it wraps, and the panel never passes its maximum
+    std::array<std::int32_t, stdemo::prompt_max> tl = {{60, 60, 60}};
+    std::array<std::int32_t, stdemo::prompt_max> el = {{60, 60, 60}};
+    const stdemo::PromptLayout wrap = stdemo::prompt_layout(tl, el, 3);
+    s.expect(wrap.rows >= 2 && wrap.panel_w <= stdemo::prompt_max_w && wrap.panel_y + wrap.panel_h == stdemo::prompt_panel_bottom,
+             st::cat({"long prompts wrap (", st::fmt_int(wrap.rows), " rows) and the panel grows upward"}));
+}
+
+// ================================================================================================
 struct Test {
     const char* name;
     void (*fn)(Suite&);
@@ -1188,6 +1273,13 @@ int main(int argc, char** argv) {
         const std::int32_t before = s.fails;
         test_config(s, data_dir);
         out(st::cat({s.fails == before ? "  ok   " : "  FAIL ", "config", "\n"}));
+        ++run;
+    }
+    if (filter.empty() || std::string_view("prompt_row_fits").find(filter) != std::string_view::npos) {
+        s.test = "prompt_row_fits";
+        const std::int32_t before = s.fails;
+        test_prompt_row_fits(s, data_dir);
+        out(st::cat({s.fails == before ? "  ok   " : "  FAIL ", "prompt_row_fits", "\n"}));
         ++run;
     }
     out(st::cat({s.fails == 0 ? "PASS" : "FAIL", ": ", st::fmt_int(run), " tests, ", st::fmt_int(s.checks), " checks, ",

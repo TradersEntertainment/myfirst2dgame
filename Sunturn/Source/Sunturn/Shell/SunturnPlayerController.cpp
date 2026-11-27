@@ -509,10 +509,13 @@ void ASunturnPlayerController::PollInput()
 	}
 	if (!bReplayKeys)
 	{
-		// Presets 1-3, the rumble page and its navigation (never part of a record).
+		// The blind choices 1-5 (1 / 2 run-up, 3 / 4 / 5 jump length), the rumble page and its
+		// navigation (never part of a record's input; a choice is recorded as a retune).
 		if (WasInputKeyJustPressed(EKeys::One)) { Pending.PresetPressed = 1; }
 		if (WasInputKeyJustPressed(EKeys::Two)) { Pending.PresetPressed = 2; }
 		if (WasInputKeyJustPressed(EKeys::Three)) { Pending.PresetPressed = 3; }
+		if (WasInputKeyJustPressed(EKeys::Four)) { Pending.PresetPressed = 4; }
+		if (WasInputKeyJustPressed(EKeys::Five)) { Pending.PresetPressed = 5; }
 		if (WasInputKeyJustPressed(EKeys::T) || WasInputKeyJustPressed(EKeys::Gamepad_Special_Left)) { Pending.bToggleRumblePage = true; }
 		if (WasInputKeyJustPressed(EKeys::Left) || WasInputKeyJustPressed(EKeys::Gamepad_DPad_Left)) { Pending.bNavLeftPressed = true; }
 		if (WasInputKeyJustPressed(EKeys::Right) || WasInputKeyJustPressed(EKeys::Gamepad_DPad_Right)) { Pending.bNavRightPressed = true; }

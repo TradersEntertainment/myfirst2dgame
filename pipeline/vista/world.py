@@ -390,7 +390,8 @@ def town_houses(lit=None, cull=None):
                         parts.append(hp)
             step = w + r.uniform(0.0, 2.5) + (r.uniform(4, 14) if gap else 0)
             # garden and terrace walls along the row where there is no house (stone, 1.2-2.2 m)
-            if (gap or lane) and (cull is None or cull(x, yrow)) and not (side == 'S' and abs(x) < 60 and yrow > -60):
+            lane_open = side == 'N' and yrow > 318 and 20 < x < 175
+            if (gap or lane) and not lane_open and (cull is None or cull(x, yrow)) and not (side == 'S' and abs(x) < 60 and yrow > -60):
                 wp = Part('wall', (x + step / 2, yrow - 4.5, 0))
                 gx0, gx1 = x, x + step
                 n = max(1, int(step / 3.0))

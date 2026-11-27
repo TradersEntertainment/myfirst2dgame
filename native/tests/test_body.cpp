@@ -266,6 +266,33 @@ ST_TEST(body_A1_4_min_jump_0_35_released_at_step_6) {
     ST_EXPECT_NEAR(j2.apex, j.apex, 1e-6);
 }
 
+ST_TEST(body_A1_4_running_tap_min_jump_0_35) {
+    // The director's decision 1 (2026-11-27): the minimum jump is an outcome for every jump, not only
+    // a standing one: a RUNNING jump released at step 6 also peaks at 0.35 +- 0.02 (it rose 0.63 m
+    // with one cut gravity derived from the standing jump), and so does one released at once.
+    for (std::int32_t release = 1; release <= 6; release += 5) {
+        Rig r(body_test::flat());
+        r.place(0.0f, 0.0f);
+        r.run_up(60);
+        ST_EXPECT_NEAR(r.s.vel.x, 3.6f, 1e-5);
+        const body_test::JumpResult j =
+            body_test::do_jump(r, 1.0f, [release](std::int32_t k) { return k <= release; }, body_test::no_extra);
+        ST_EXPECT_NEAR(j.apex, 0.35f, 0.02);
+    }
+    // the cut gravity lies between the standing and the running one at a half-speed take-off
+    const BodyTuning t = derive_body_tuning(FeelBody{});
+    ST_EXPECT(t.g_cut_run > t.g_cut);
+    ST_EXPECT_NEAR(jump_cut_gravity(t, 0.0f), t.g_cut, 1e-6);
+    ST_EXPECT_NEAR(jump_cut_gravity(t, 3.6f), t.g_cut_run, 1e-6);
+    ST_EXPECT_NEAR(jump_cut_gravity(t, 9.0f), t.g_cut_run, 1e-6);
+    // held, the running jump still reaches 0.95
+    Rig h(body_test::flat());
+    h.place(0.0f, 0.0f);
+    h.run_up(60);
+    const body_test::JumpResult full = body_test::do_jump(h, 1.0f, [](std::int32_t) { return true; }, body_test::no_extra);
+    ST_EXPECT_NEAR(full.apex, 0.95f, 0.01);
+}
+
 ST_TEST(body_A1_4_strike_at_10_release_at_12_apex_0_95) {
     // control: the release alone cuts the running jump
     Rig a(body_test::flat());
@@ -867,6 +894,60 @@ ST_TEST(body_A14_2_foothold_is_the_landing_not_the_brink) {
     for (std::int32_t k = 0; k < 600 && !q.had(BodyEventKind::Respawned); ++k) q.step(body_test::moving(0.5f));
     ST_EXPECT(q.had(BodyEventKind::Respawned));
     ST_EXPECT_NEAR(q.s.pos.x, landed_x, 1e-6);
+}
+
+ST_TEST(body_A14_2_foothold_set_back_from_the_brink) {
+    // The director's decision 5 (2026-11-27): a safe landing right at the brink of a void is not where
+    // the cut returns her: the foothold is box_width + foothold_setback (0.45 + 0.30 m) inside the
+    // ends of its ground, so she does not stand at the edge she fell from. The ground is two segments
+    // side by side (a 1.2 m foothold slab beside the floor, as on the lab's strip): the set-back is
+    // measured from the end of the ground, not of the short slab.
+    Collision c;
+    c.segments.push_back(body_test::seg(-10.0f, 0.0f, -1.2f, 0.0f, true));
+    c.segments.push_back(body_test::seg(-1.2f, 0.0f, 0.0f, 0.0f, true));
+    c.segments.push_back(body_test::seg(0.0f, -6.0f, 0.0f, 0.0f, true));
+    c.segments.push_back(body_test::seg(1.2f, -6.0f, 1.2f, 0.0f, true));
+    c.segments.push_back(body_test::seg(1.2f, 0.0f, 10.0f, 0.0f, true));
+    CollisionBox v;
+    v.lo = Vec2{0.0f, -6.0f};
+    v.hi = Vec2{1.2f, -0.6f};
+    c.voids.push_back(v);
+    Rig q(c);
+    q.place(-8.0f, 0.0f);
+    for (std::int32_t i = 0; i < 10; ++i) q.step(BodyInput{});
+    // land with the box just inside the brink (its right side 2 cm from x 0)
+    q.s.pos = Vec2{-0.245f, 0.3f};
+    q.s.phase = BodyPhase::Airborne;
+    q.ev.clear();
+    launch_body(q.s, q.t, 0.02f, 0.0f, q.ev);
+    float landed_x = 99.0f;
+    for (std::int32_t k = 0; k < 200 && landed_x > 50.0f; ++k) {
+        q.step(BodyInput{});
+        if (q.had(BodyEventKind::Landed)) landed_x = q.s.pos.x;
+    }
+    ST_EXPECT(landed_x > -0.3f && landed_x < -0.2f);
+    for (std::int32_t i = 0; i < 6; ++i) q.step(BodyInput{});
+    const float margin = q.t.p.box_width + q.t.p.foothold_setback;
+    ST_EXPECT_NEAR(q.s.foothold.x, -margin, 1e-5);
+    ST_EXPECT_NEAR(q.s.foothold.y, 0.0f, 1e-6);
+    // walk in: she comes back 0.75 m from the brink, standing, on safe ground
+    for (std::int32_t k = 0; k < 600 && !q.had(BodyEventKind::Respawned); ++k) q.step(body_test::moving(0.5f));
+    ST_EXPECT(q.had(BodyEventKind::Respawned));
+    ST_EXPECT_NEAR(q.s.pos.x, -margin, 1e-5);
+    ST_EXPECT(q.s.phase == BodyPhase::Grounded && q.s.support_safe);
+    // a landing far from both ends is kept as it is
+    Rig r(c);
+    r.place(-5.0f, 0.0f);
+    for (std::int32_t i = 0; i < 10; ++i) r.step(BodyInput{});
+    ST_EXPECT_NEAR(r.s.foothold.x, -5.0f, 1e-6);
+    // a segment shorter than two margins gives its middle (the 1.2 m ledge top of a narrow block)
+    Collision n;
+    n.segments.push_back(body_test::seg(2.0f, 1.0f, 3.0f, 1.0f, true));
+    n.segments.push_back(body_test::seg(-10.0f, 0.0f, 10.0f, 0.0f, true));
+    Rig m(n);
+    m.place(2.3f, 1.0f);
+    for (std::int32_t i = 0; i < 6; ++i) m.step(BodyInput{});
+    ST_EXPECT_NEAR(m.s.foothold.x, 2.5f, 1e-5);
 }
 
 ST_TEST(body_A14_2_drop_deeper_than_4_m_cuts_back) {

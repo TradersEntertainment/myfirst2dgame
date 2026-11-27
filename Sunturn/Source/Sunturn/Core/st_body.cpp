@@ -304,7 +304,8 @@ void derive_stop(float v0, std::int32_t n, float skid, float& mult, float& sub) 
     float c = 0.0f;
     for (std::int32_t it = 0; it < 60; ++it) {
         r = 0.5f * (lo + hi);
-        const float rn = std::pow(r, nf);
+        float rn = 1.0f;  // r^n by repeated products: no std::pow (its last bits differ between C libraries)
+        for (std::int32_t k = 0; k < n; ++k) rn *= r;
         c = v0 * rn * (1.0f - r) / (1.0f - rn);
         float v = v0;
         float dist = 0.0f;
@@ -480,6 +481,7 @@ void do_jump(BodyMotion& s, const BodyInput& in, const BodyTuning& t, Vec2 suppo
     if (add.x == 0.0f && add.y == 0.0f && s.stored_left > 0) add = s.stored_vel;
     s.vel.x += add.x;
     s.vel.y = v0 + max_of(0.0f, add.y);
+    s.cut_gravity = lerp(t.g_cut, t.g_cut_run, k);  // A1.4: a tap peaks at min_jump_apex standing or running
     if (s.phase == BodyPhase::Roll) emit(out, BodyEventKind::RollEnded, 1, 0.0f, s.pos, s.support);
     if (kind != TakeoffKind::CoyoteJump) s.ground_ref_y = s.pos.y;
     s.phase = BodyPhase::Airborne;
@@ -570,7 +572,7 @@ void air_move(BodyMotion& s, const BodyInput& in, const BodyTuning& t, const Col
             // A1.4 the release cut: only a jump, only while jump is the stretch's only input,
             // only after release_min_steps of rise. Fixed arcs (A1.5) are never cut.
             if (s.arc == ArcKind::Jump && !s.stretch_locked && !in.jump_held && s.air_steps > p.release_min_steps) {
-                g = t.g_cut;
+                g = s.cut_gravity;
                 s.cut_active = true;
             }
         }
@@ -655,6 +657,47 @@ void footsteps(BodyMotion& s, const BodyTuning& t, float moved, BodyEvents& out)
         emit(out, BodyEventKind::Footstep, static_cast<std::uint8_t>(s.next_foot), std::fabs(s.vel.x), s.pos, s.support);
         s.next_foot = 1 - s.next_foot;
     }
+}
+
+// A14.2 the foothold set back from the ends of its ground (box width + foothold_setback inside; a
+// flat segment is extended over the flat safe segments that continue it at the same height); ground
+// too short for that gives its middle. A sloped segment keeps the feet on it.
+Vec2 set_back_foothold(const Collision& c, const BodyTuning& t, Vec2 at, std::int32_t seg_index) {
+    if (seg_index < 0 || static_cast<std::size_t>(seg_index) >= c.segments.size()) return at;
+    const CollisionSegment& seg = c.segments[static_cast<std::size_t>(seg_index)];
+    const float margin = t.p.box_width + t.p.foothold_setback;
+    float xl = seg_min_x(seg);
+    float xr = seg_max_x(seg);
+    // the ends of the ground, not of one segment: walk over flat floors that continue it seamlessly
+    // (two blocks side by side at one height are two segments)
+    if (seg.a.y == seg.b.y) {
+        for (std::size_t pass = 0; pass < c.segments.size(); ++pass) {
+            bool grew = false;
+            for (const CollisionSegment& o : c.segments) {
+                if (o.a.y != o.b.y || o.a.y != seg.a.y || !blocks_body(o) || !collision_segment_usable(o) || !o.safe) continue;
+                if (o.kind == SegmentKind::OneWay) continue;
+                const float ol = seg_min_x(o);
+                const float orr = seg_max_x(o);
+                if (ol < xl && orr >= xl) {
+                    xl = ol;
+                    grew = true;
+                }
+                if (orr > xr && ol <= xr) {
+                    xr = orr;
+                    grew = true;
+                }
+            }
+            if (!grew) break;
+        }
+    }
+    float x = at.x;
+    if (xr - xl < 2.0f * margin) {
+        x = 0.5f * (xl + xr);
+    } else {
+        x = clamp_of(x, xl + margin, xr - margin);
+    }
+    if (x == at.x) return at;
+    return Vec2{x, floor_y_at(seg, x)};
 }
 
 void step_ground(BodyMotion& s, const BodyInput& in, const BodyTuning& t, const Collision& c, BodyEvents& out) {
@@ -745,10 +788,16 @@ void step_ground(BodyMotion& s, const BodyInput& in, const BodyTuning& t, const 
     // foothold is where the stretch began (the landing spot, or where she first stood fully on safe
     // ground), committed once the stretch has lasted safe_foothold_steps; it does not follow her
     // along the stretch, or a cut would return her to the brink she walked off.
+    // The foothold is also set back from the ends of the segment the stretch began on, by the box
+    // width + foothold_setback (A14.2 as decided 2026-11-27): a landing at the brink never returns
+    // her to the brink, from where the held stick would walk her straight back in.
     if (seg.safe && !moving && su.overlap >= p.box_width - 1.0e-3f) {
-        if (s.safe_steps == 0) s.safe_start = s.pos;
+        if (s.safe_steps == 0) {
+            s.safe_start = s.pos;
+            s.safe_start_seg = su.seg;
+        }
         if (s.safe_steps < counter_cap) ++s.safe_steps;
-        if (s.safe_steps == p.safe_foothold_steps) s.foothold = s.safe_start;
+        if (s.safe_steps == p.safe_foothold_steps) s.foothold = set_back_foothold(c, t, s.safe_start, s.safe_start_seg);
     } else {
         s.safe_steps = 0;
     }
@@ -965,6 +1014,26 @@ void read_boxes(const json::Value& arr, std::string_view what, std::vector<Colli
     }
 }
 
+// The cut gravity with which a jump launched at v0 and released after release_min_steps of rise
+// peaks at min_jump_apex (bisection against the step integrator itself).
+float solve_cut_gravity(const BodyTuning& t, float v0) {
+    const FeelBody& p = t.p;
+    float lo = t.g_up;
+    float hi = 4000.0f;
+    BodyTuning probe = t;
+    probe.g_cut = lo;
+    if (simulate_arc_rise(probe, v0, p.release_min_steps, nullptr) <= p.min_jump_apex) return lo;
+    for (std::int32_t it = 0; it < 60; ++it) {
+        probe.g_cut = 0.5f * (lo + hi);
+        if (simulate_arc_rise(probe, v0, p.release_min_steps, nullptr) > p.min_jump_apex) {
+            lo = probe.g_cut;
+        } else {
+            hi = probe.g_cut;
+        }
+    }
+    return 0.5f * (lo + hi);
+}
+
 }  // namespace body_detail
 
 // ---------------------------------------------------------------------------------------------
@@ -1094,7 +1163,7 @@ BodyTuning derive_body_tuning(const FeelBody& p) {
     BodyTuning t;
     t.p = p;
     t.run_accel = p.run_speed / p.run_accel_time;
-    t.floor_slope_tan = std::tan(clamp_of(p.max_floor_slope_deg, 0.0f, 80.0f) * deg_to_rad);
+    t.floor_slope_tan = clamp_of(p.max_floor_slope_tan, 0.0f, 6.0f);  // data, never std::tan (replays)
     body_detail::derive_stop(p.run_speed, p.stop_steps, p.stop_skid, t.stop_mult, t.stop_sub);
 
     // Rise gravity and launch speed so that, WITH the apex hang (A1.5), the running jump peaks at
@@ -1120,26 +1189,16 @@ BodyTuning derive_body_tuning(const FeelBody& p) {
     t.v0_run = apex_launch_vy(t, p.jump_apex_run);
     t.v0_stand = apex_launch_vy(t, p.jump_apex_stand);
 
-    // A1.4 the release cut gravity: a standing jump released after release_min_steps of rise peaks
-    // at min_jump_apex.
-    float lo = t.g_up;
-    float hi = 4000.0f;
-    BodyTuning probe = t;
-    probe.g_cut = lo;
-    if (simulate_arc_rise(probe, t.v0_stand, p.release_min_steps, nullptr) <= p.min_jump_apex) {
-        t.g_cut = lo;
-    } else {
-        for (std::int32_t it = 0; it < 60; ++it) {
-            probe.g_cut = 0.5f * (lo + hi);
-            if (simulate_arc_rise(probe, t.v0_stand, p.release_min_steps, nullptr) > p.min_jump_apex) {
-                lo = probe.g_cut;
-            } else {
-                hi = probe.g_cut;
-            }
-        }
-        t.g_cut = 0.5f * (lo + hi);
-    }
+    // A1.4 the release cut gravity: a jump released after release_min_steps of rise peaks at
+    // min_jump_apex, standing (g_cut) and running (g_cut_run).
+    t.g_cut = body_detail::solve_cut_gravity(t, t.v0_stand);
+    t.g_cut_run = max_of(t.g_cut, body_detail::solve_cut_gravity(t, t.v0_run));
     return t;
+}
+
+float jump_cut_gravity(const BodyTuning& t, float speed) {
+    const float k = t.p.run_speed > 0.0f ? clamp01(std::fabs(speed) / t.p.run_speed) : 0.0f;
+    return lerp(t.g_cut, t.g_cut_run, k);
 }
 
 float run_cap_bonus_for_links(const FeelBody& p, std::int32_t links) {
@@ -1389,6 +1448,7 @@ std::uint64_t body_digest(const BodyMotion& s) {
     h.i32(s.takeoff_dir);
     h.b(s.stretch_locked);
     h.b(s.cut_active);
+    h.f(s.cut_gravity);
     h.f(s.ground_ref_y);
     h.i32(s.jump_buffer_age);
     h.i32(s.strike_buffer_age);
@@ -1407,6 +1467,7 @@ std::uint64_t body_digest(const BodyMotion& s) {
     h.v2(s.foothold);
     h.i32(s.safe_steps);
     h.v2(s.safe_start);
+    h.i32(s.safe_start_seg);
     h.v2(s.void_entry);
     h.i32(static_cast<std::int32_t>(s.last_landing));
     h.f(s.last_landing_speed);

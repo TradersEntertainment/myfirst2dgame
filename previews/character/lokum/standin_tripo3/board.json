@@ -1,0 +1,66 @@
+{
+ "id": "standin_tripo3",
+ "tortoise": "pipeline/_explore/tripo_test3/cmn_tortoise/model.glb",
+ "lantern": "pipeline/_explore/tripo_test3/cmn_lokum_lantern/model.glb",
+ "draft": true,
+ "carapace_front_fraction": 0.84,
+ "total_length_m": 0.452,
+ "standing_height_m": 0.26,
+ "turn": [
+  {
+   "key": "yan",
+   "label": "side (head right)",
+   "file": "turn_yan.jpg"
+  },
+  {
+   "key": "on34",
+   "label": "three-quarter front",
+   "file": "turn_on34.jpg"
+  },
+  {
+   "key": "on",
+   "label": "front",
+   "file": "turn_on.jpg"
+  },
+  {
+   "key": "arka34",
+   "label": "three-quarter back",
+   "file": "turn_arka34.jpg"
+  },
+  {
+   "key": "arka",
+   "label": "back",
+   "file": "turn_arka.jpg"
+  },
+  {
+   "key": "ust",
+   "label": "top",
+   "file": "turn_ust.jpg"
+  }
+ ],
+ "close": [
+  {
+   "key": "bas",
+   "file": "close_bas.jpg"
+  },
+  {
+   "key": "bas_yan",
+   "file": "close_bas_yan.jpg"
+  },
+  {
+   "key": "onbacak",
+   "file": "close_onbacak.jpg"
+  },
+  {
+   "key": "arka",
+   "file": "close_arka.jpg"
+  }
+ ],
+ "lantern_part": "lantern_34.jpg",
+ "lantern_extent_m": [
+  0.068,
+  0.067,
+  0.16
+ ],
+ "seconds": 29.1
+}

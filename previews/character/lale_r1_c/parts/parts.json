@@ -7,15 +7,32 @@
  "timing_s": {
   "atelier": 138.8,
   "key": 160.8,
-  "render_total": 160.8,
-  "compose": 0.6,
+  "render_total": 261.4,
+  "compose": 0.8,
   "peers": 0.0,
-  "world": 127.3
+  "world": 122.5
  },
  "log": [
   "figure rigged_export.glb: 41250 triangles, rig yes (80 joints), front rig (high): the toes (foot -> ball bones) and the left-right axis of the shoulders agree within 0 deg",
   "  geometry cue alone points 0 deg from the rig front (high)",
-  "rendered key.png 1920x1080 20 spp in 159.5 s"
+  "rendered turn_000.png 654x800 12 spp in 19.8 s",
+  "rendered turn_045.png 498x800 12 spp in 15.2 s",
+  "rendered turn_090.png 220x800 12 spp in 7.1 s",
+  "rendered turn_135.png 498x800 12 spp in 15.4 s",
+  "rendered turn_180.png 654x800 12 spp in 26.8 s",
+  "rendered detail_eller.png 480x480 16 spp in 10.4 s",
+  "rendered detail_yaka.png 480x480 16 spp in 12.8 s",
+  "rendered detail_etek.png 480x480 16 spp in 13.1 s",
+  "rendered detail_ense.png 480x480 16 spp in 11.6 s",
+  "rendered weights_000.png 454x360 4 spp in 2.4 s",
+  "rendered weights_090.png 128x360 4 spp in 0.7 s",
+  "rendered weights_180.png 454x360 4 spp in 2.2 s",
+  "figure rigged_export.glb: 41250 triangles, rig yes (80 joints), front rig (high): the toes (foot -> ball bones) and the left-right axis of the shoulders agree within 0 deg",
+  "  geometry cue alone points 0 deg from the rig front (high)",
+  "rendered world_morning_full.png 1920x1080 4 spp in 47.4 s",
+  "rendered world_morning_3x.png 720x720 8 spp in 17.3 s",
+  "rendered world_noon_full.png 1920x1080 4 spp in 37.0 s",
+  "rendered world_noon_3x.png 720x720 8 spp in 16.2 s"
  ],
  "title": "lale_r1_c — Uykusuz",
  "idea": "Ten years of nights in the body: thinner, the knit thicker, the coat the same; the most inward silhouette.",
@@ -374,7 +391,37 @@
    0.29,
    -0.334,
    0.281
-  ]
+  ],
+  "morning": {
+   "full": "world_morning_full.jpg",
+   "crop": "world_morning_3x.jpg",
+   "figure_px_tall": 194.1,
+   "crop_centre_px": [
+    785.8,
+    669.8
+   ],
+   "oklab_L": {
+    "mean": 0.371,
+    "p5": 0.166,
+    "p98": 0.522
+   },
+   "chroma_p95": 0.09
+  },
+  "noon": {
+   "full": "world_noon_full.jpg",
+   "crop": "world_noon_3x.jpg",
+   "figure_px_tall": 194.1,
+   "crop_centre_px": [
+    785.8,
+    669.8
+   ],
+   "oklab_L": {
+    "mean": 0.529,
+    "p5": 0.321,
+    "p98": 0.722
+   },
+   "chroma_p95": 0.027
+  }
  },
  "palette": {
   "swatches": [

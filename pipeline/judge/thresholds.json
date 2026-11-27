@@ -1,0 +1,50 @@
+{
+ "_about": "Pass marks of the judge kit. Each entry: lo / hi (either may be null), bar = the QUALITY_BAR statement it serves, src = where the number comes from, P = true when it is a starting value the golden slice will recalibrate (QUALITY_BAR §12). Change a value here only with the director's line in QUALITY_BAR §12.",
+
+ "frame.mean_L_night":        {"lo": 0.20, "hi": 0.26, "bar": "A-4", "src": "ART_DIRECTION §5.4 / LOOK_FRAME_BRIEF §6 (KF1 measure.py)", "P": false},
+ "frame.p5_L_night":          {"lo": 0.06, "hi": null, "bar": "A-4", "src": "LOOK_FRAME_BRIEF §6 darkest 5 %", "P": false},
+ "frame.hue_band_share":      {"lo": null, "hi": 0.85, "bar": "A-2", "src": "art-environment B3: no 30 deg band > 85 % of chromatic pixels (C > 0.03)", "P": false},
+ "frame.light_hues_night":    {"lo": 2, "hi": null, "bar": "A-2", "src": "art-environment B3: >= 2 light hues each >= 1.5 % of the frame", "P": true},
+ "frame.sky_minus_wall_L":    {"lo": null, "hi": -0.04, "bar": "A-3", "src": "art-environment B4: night sky >= 0.04 L below the moonlit wall", "P": false},
+ "frame.dead_bands":          {"lo": null, "hi": 0, "bar": "A-3", "src": "art-environment B7: no horizontal tenth flat (dL <= 0.02 to neighbours) and empty (detail < 60 % of median)", "P": false},
+ "frame.rest_share":          {"lo": 0.30, "hi": null, "bar": "A-3", "src": "art-environment B8 / ART_DIRECTION §7.2", "P": true},
+ "frame.detail_share":        {"lo": null, "hi": 0.40, "bar": "A-3", "src": "art-environment B8 / ART_DIRECTION §7.2", "P": true},
+ "frame.layer_step_L":        {"lo": 0.04, "hi": null, "bar": "A-3", "src": "art-environment B6 (needs layer masks)", "P": false},
+
+ "fx.flashes_per_s":          {"lo": null, "hi": 3, "bar": "FX-8", "src": "WCAG 2.3.1 general flash: >= 10 % relative-luminance swing with the darker state < 0.80, over >= 25 % of the screen", "P": false},
+ "fx.idle_flicker_amp":       {"lo": null, "hi": 0.08, "bar": "FX-2", "src": "vfx F3: idle drift 0.5-3 Hz <= 8 % of mean", "P": true},
+ "fx.signal_correlation":     {"lo": 0.8, "hi": null, "bar": "FX-2", "src": "vfx F4: light, shape, glass, sound from one signal", "P": false},
+ "fx.pop_jump_ratio":         {"lo": null, "hi": 4.0, "bar": "FX-8", "src": "a frame-to-frame jump > 4x the region's median jump is a pop", "P": true},
+
+ "motion.foot_drift_loop_mm": {"lo": null, "hi": 5, "bar": "M-1", "src": "animation-acting M1", "P": false},
+ "motion.foot_drift_trans_mm":{"lo": null, "hi": 15, "bar": "M-1", "src": "animation-acting M1 (starts, stops, turns, clip changes)", "P": false},
+ "motion.pop_body_mm":        {"lo": null, "hi": 15, "bar": "M-2", "src": "per 60 Hz frame beyond the pose's own motion", "P": false},
+ "motion.pop_tip_mm":         {"lo": null, "hi": 40, "bar": "M-2", "src": "chain tips, per 60 Hz frame beyond own motion", "P": false},
+ "motion.pelvis_bob_walk_m":  {"lo": 0.03, "hi": 0.05, "bar": "M-4", "src": "QUALITY_BAR M-4", "P": true},
+ "motion.pelvis_bob_run_m":   {"lo": 0.06, "hi": 0.09, "bar": "M-4", "src": "QUALITY_BAR M-4", "P": true},
+ "motion.spring_freq_err":    {"lo": null, "hi": 0.15, "bar": "M-5", "src": "within +-15 % of the designed frequency", "P": false},
+ "motion.settle_half_swings": {"lo": null, "hi": 3, "bar": "M-5", "src": "settles in <= 1.5 swings (= 3 half swings)", "P": false},
+ "motion.residual_deg":       {"lo": null, "hi": 2.0, "bar": "M-5", "src": "< 2 deg residual after 1 s", "P": false},
+ "motion.twin_corr":          {"lo": null, "hi": 0.5, "bar": "M-6", "src": "left/right limbs at zero lag: > 0.5 means twinned (they must alternate)", "P": true},
+ "motion.penetrations":       {"lo": null, "hi": 0, "bar": "M-5", "src": "nothing through her body at the game camera", "P": false},
+
+ "audio.mix_lufs":            {"lo": -26, "hi": -22, "bar": "S-9", "src": "-24 LUFS +-2 integrated", "P": false},
+ "audio.voice_lufs":          {"lo": -24, "hi": -22, "bar": "S-7", "src": "-23 LUFS +-1", "P": false},
+ "audio.true_peak_dbtp":      {"lo": null, "hi": -1.0, "bar": "S-9", "src": "<= -1 dBTP", "P": false},
+ "audio.lra_default_lu":      {"lo": 12, "hi": null, "bar": "S-9", "src": "LRA >= 12 LU default mix", "P": false},
+ "audio.repeat_corr":         {"lo": null, "hi": 0.6, "bar": "S-4", "src": "audio P3: no loudness/chroma autocorrelation peak > 0.6 at lags < 120 s (bed length)", "P": true},
+ "audio.repeat_min_lag_s":    {"lo": 120, "hi": null, "bar": "S-4", "src": "no bed < 120 s", "P": false},
+ "audio.phrase_cents":        {"lo": null, "hi": 5, "bar": "S-5", "src": "struck iron within +-5 cents of the phrase", "P": false},
+
+ "ux.text_body_px_1080":      {"lo": 26, "hi": null, "bar": "U-3", "src": "body height >= 26 px at 1080p", "P": false},
+ "ux.text_body_px_800":       {"lo": 9, "hi": null, "bar": "U-3", "src": ">= 9 px at 1280x800 (warn < 12)", "P": false},
+ "ux.contrast":               {"lo": 4.5, "hi": null, "bar": "U-3", "src": "WCAG 4.5:1 over the real picture", "P": false},
+ "ux.band_de00_cross":        {"lo": 15, "hi": null, "bar": "U-5", "src": "cross-side band pairs must stay apart under every simulation; 15 dE00 is a starting value", "P": true},
+ "ux.binding_conflicts":      {"lo": null, "hi": 0, "bar": "U-4", "src": "one input never carries two verbs in one context", "P": false},
+
+ "text.voiced_lines":         {"lo": null, "hi": 110, "bar": "N-3", "src": "<= 110 voiced lines", "P": false},
+ "text.voice_minutes":        {"lo": null, "hi": 12, "bar": "N-3", "src": "<= 12 minutes; 2.6 syll/s old man [P], 3.4 Lale", "P": true},
+ "text.banned_hits":          {"lo": null, "hi": 0, "bar": "N-8", "src": "banned and retired-frame strings", "P": false},
+ "text.typography_hits":      {"lo": null, "hi": 0, "bar": "N-8", "src": "Turkish typography lint", "P": false},
+ "text.loc_missing":          {"lo": null, "hi": 0, "bar": "N-8", "src": "loc key parity", "P": false}
+}

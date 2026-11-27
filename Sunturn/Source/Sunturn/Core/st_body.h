@@ -107,12 +107,15 @@ struct BodyTuning {
     float run_accel = 0.0f;     // m/s^2 = run_speed / run_accel_time
     float g_up = 0.0f;          // rise gravity (derived so the running jump peaks at jump_apex_run on
                                 // step jump_apex_steps with the apex hang included)
-    float g_cut = 0.0f;         // release-cut gravity (derived from min_jump_apex, A1.4)
+    float g_cut = 0.0f;         // release-cut gravity of a standing jump (derived from min_jump_apex, A1.4)
+    float g_cut_run = 0.0f;     // release-cut gravity of a running jump: a running tap released after
+                                // release_min_steps also peaks at min_jump_apex (the director's reading
+                                // of A1.4, 2026-11-27); a jump's cut is lerped by |vx| / run_speed as v0 is
     float v0_run = 0.0f;        // launch speed of the running jump (from the apex table)
     float v0_stand = 0.0f;      // launch speed of the standing jump
     float stop_mult = 1.0f;     // stop curve per step: speed' = speed * stop_mult - stop_sub
     float stop_sub = 0.0f;
-    float floor_slope_tan = 1.0f;
+    float floor_slope_tan = 1.0f;  // = p.max_floor_slope_tan (data: no std::tan in the derivation)
     float apex_table_max_vy = 0.0f;
     std::array<float, body_apex_table_size> apex_rise = {};  // rise reached by vy = i * max / (N - 1)
 };
@@ -123,10 +126,13 @@ BodyTuning derive_body_tuning(const FeelBody& p);
 // hang, never cut) rises exactly `rise` metres above the launch point (to ~1e-4 m; rise clamped to
 // 0 .. the table's range, about 4.5 m).
 float apex_launch_vy(const BodyTuning& t, float rise);
-// The integrator alone: the apex of an arc launched at vy0. cut_after >= 0: the release cut acts
-// from airborne step cut_after + 1 (as a jump released then). apex_step: 1-based airborne step of
-// the highest point (the launch step is step 1). For tests and tools.
+// The integrator alone: the apex of an arc launched at vy0. cut_after >= 0: the release cut (gravity
+// t.g_cut) acts from airborne step cut_after + 1 (as a jump released then). apex_step: 1-based
+// airborne step of the highest point (the launch step is step 1). For tests and tools.
 float simulate_arc_rise(const BodyTuning& t, float vy0, std::int32_t cut_after, std::int32_t* apex_step);
+// The release-cut gravity of a jump that leaves at `speed` m/s (A1.4): g_cut standing, g_cut_run at
+// run_speed and above, lerped between (as the launch speed is).
+float jump_cut_gravity(const BodyTuning& t, float speed);
 
 // A7.6 run-cap growth for a breath of `links` links (st_breath writes it to BodyMotion::run_cap_bonus).
 float run_cap_bonus_for_links(const FeelBody& p, std::int32_t links);
@@ -191,6 +197,7 @@ struct BodyMotion {
     std::int32_t takeoff_dir = 0;      // sign of vx at take-off: air control never reverses it
     bool stretch_locked = false;       // strike or cap pressed in this stretch: no release cut (A1.4)
     bool cut_active = false;           // the release cut acted on this step
+    float cut_gravity = 0.0f;          // this jump's release-cut gravity (jump_cut_gravity at take-off)
     float ground_ref_y = 0.0f;         // feet height when she last left the ground (void drop depth)
 
     // --- timers (integer steps) ---
@@ -215,6 +222,7 @@ struct BodyMotion {
     Vec2 foothold;                       // the last safe foothold: where the last safe stretch began
     std::int32_t safe_steps = 0;         // consecutive steps fully on still, safe ground
     Vec2 safe_start;                     // where the current safe stretch began (the landing spot)
+    std::int32_t safe_start_seg = -1;    // the segment it began on (the foothold is set back from its ends)
     Vec2 void_entry;                     // where the cut began
 
     // --- the last landing (overlay, animation) ---

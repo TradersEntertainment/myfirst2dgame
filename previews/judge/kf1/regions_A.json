@@ -1,0 +1,3 @@
+{"_about": "Hand-drawn regions for previews/kf1/pass_10_A.jpg (fractions of the frame, [x0, y0, x1, y1]). The sky is not visible in frame A (roofs and the plane tree fill the top), so no sky region. wall = the moonlit plaster of the right-hand house, away from the lantern pool.",
+ "sky": [],
+ "wall": [[0.76, 0.28, 0.93, 0.40], [0.76, 0.46, 0.93, 0.57]]}

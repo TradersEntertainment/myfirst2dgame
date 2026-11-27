@@ -47,7 +47,7 @@ struct FSunturnInput
 	bool bHandsHeld = false;        // pad B / E
 	bool bHandsPressed = false;
 	bool bActionGamepad = false;    // the last jump / strike / cap / hands press came from the pad
-	int32 PresetPressed = 0;        // 1, 2 or 3 when that number key went down (edge), else 0
+	int32 PresetPressed = 0;        // 1-5 when that number key went down (edge), else 0: the lab's blind choices
 	bool bToggleRumblePage = false; // T / pad View (edge): the rumble test page (phase 0)
 	bool bNavLeftPressed = false;   // left arrow / d-pad left (edges; the rumble page's "previous")
 	bool bNavRightPressed = false;  // right arrow / d-pad right ("next")

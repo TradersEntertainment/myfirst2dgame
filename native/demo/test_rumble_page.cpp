@@ -415,36 +415,53 @@ void test_pulse_delivered(Suite& s) {
 
 // The names of later phases' patterns are not on the page (their gates ask for verbs found without
 // instructions and for the figure described in the owner's own words); the log keeps them.
+// The director's decision 3 (2026-11-27): no teaching text before a gate. The page shows every
+// ACTION 6.1 pattern as a number with its motor levels and duration, and its shape as numbers only;
+// the names (later phases' verbs, the body's own) go to the log only.
 void test_later_phase_names_hidden(Suite& s) {
     const std::int32_t copy = find_item("Sweep -> the pole takes, deliberate copy (weight then click)");
     const std::int32_t lifted = find_item("Karalti lifted (unveil)");
     const std::int32_t landing = find_item("Landing at 9.5 m/s (hardest)");
-    s.expect(copy >= 0 && lifted >= 0 && landing >= 0, "the rows exist");
-    s.expect(stdemo::rumble_item_label_tr(copy).find("kopya") == std::string::npos &&
-                 stdemo::rumble_item_label_en(copy).find("copy") == std::string::npos &&
-                 stdemo::rumble_item_label_tr(copy).find("C aşaması") != std::string::npos,
-             "phase C's copy row shows a neutral label: " + stdemo::rumble_item_label_tr(copy));
-    s.expect(stdemo::rumble_item_label_tr(lifted).find("Karaltı") == std::string::npos &&
-                 stdemo::rumble_item_label_en(lifted).find("Karalti") == std::string::npos,
-             "phase D's rows never name the figure: " + stdemo::rumble_item_label_tr(lifted));
-    s.expect(stdemo::rumble_item_label_tr(landing) == stdemo::rumble_items()[static_cast<std::size_t>(landing)].name_tr,
-             "phase A's landing rows keep their names");
+    const std::int32_t roll = find_item("Roll");
+    s.expect(copy >= 0 && lifted >= 0 && landing >= 0 && roll >= 0, "the rows exist");
+    s.expect(stdemo::rumble_item_label_tr(copy) .find("Desen " + num(static_cast<double>(copy + 1)) + " · ") == 0,
+             "a pattern is a number on the page: " + stdemo::rumble_item_label_tr(copy));
+    s.expect(stdemo::rumble_item_label_tr(roll).find("Yuvarlan") == std::string::npos &&
+                 stdemo::rumble_item_label_en(roll).find("Roll") == std::string::npos,
+             "the body's own rows are numbers too (the roll is never named): " + stdemo::rumble_item_label_tr(roll));
+    s.expect(stdemo::rumble_item_label_tr(landing).find("ağır en çok") != std::string::npos &&
+                 stdemo::rumble_item_label_tr(landing).find(" s") != std::string::npos,
+             "with its motor levels and its length: " + stdemo::rumble_item_label_tr(landing));
     std::int32_t hidden = 0;
+    std::int32_t named = 0;
+    const char* const words[] = {"Karalt", "kopya", "Sırık", "Savuruş", "Yuvarlan", "İniş", "Zıpla", "Çakma", "Yuva", "Çan",
+                                 "Karalti", "copy", "pole", "Sweep", "Roll", "Landing", "Jump", "Plant", "Socket", "Bell",
+                                 "give", "lean", "press", "person", "tick"};
     for (std::int32_t i = 0; i < static_cast<std::int32_t>(stdemo::rumble_items().size()); ++i) {
         const RumbleItem& it = stdemo::rumble_items()[static_cast<std::size_t>(i)];
-        const std::string tr = stdemo::rumble_item_label_tr(i);
-        if (!stdemo::rumble_item_named_on_page(it)) {
-            ++hidden;
-            s.expect(tr.find("Karalt") == std::string::npos && tr.find("kopya") == std::string::npos &&
-                         tr.find("Sırık") == std::string::npos && tr.find("Savuruş") == std::string::npos,
-                     "no later verb on the page: " + tr);
+        if (stdemo::rumble_item_named_on_page(it)) {
+            ++named;
+            s.expect(it.kind == RumbleItemKind::Level || it.kind == RumbleItemKind::Pulse, "only the ladder and the pulses are named");
+            continue;
+        }
+        ++hidden;
+        RumblePage page;
+        open_at(page, i);
+        std::vector<std::string> lines;
+        page.text_lines(lines);
+        for (const std::string& l : lines) {
+            for (const char* w : words) {
+                s.expect(l.find(w) == std::string::npos, "no verb on the page (item " + num(static_cast<double>(i + 1)) + "): " + l);
+            }
         }
     }
-    s.expect(hidden == 31, "31 rows of later phases and of the game are neutral on the page (" + num(static_cast<double>(hidden)) + ")");
+    s.expect(hidden == 38 && named == 26, "38 pattern rows are numbers, 26 ladder / pulse rows are named (" + num(static_cast<double>(hidden)) +
+                                              ", " + num(static_cast<double>(named)) + ")");
     RumblePage page;
     open_at(page, copy);
     page.update(step, key_play());
-    s.expect(page.playing_name().find("deliberate copy") != std::string::npos, "the log still names it: " + page.playing_name());
+    s.expect(page.playing_name().find("deliberate copy") != std::string::npos && page.playing_name().find("weight then click") != std::string::npos,
+             "the log still names it: " + page.playing_name());
 }
 
 void test_keys(Suite& s) {
@@ -497,7 +514,7 @@ void test_text_and_names(Suite& s) {
     s.expect(page.playing_name().empty(), "nothing playing: no name");
     page.update(step, key_next());
     page.update(step, key_play());
-    s.expect(page.playing_name() == "Ağır motor tek başına 0,20 / Low motor (heavy) alone at 0.20",
+    s.expect(page.playing_name() == "item 2: Ağır motor tek başına 0,20 / Low motor (heavy) alone at 0.20 [L 0.20 hold 120]",
              "the name of what plays (for the log): " + page.playing_name());
     page.text_lines(lines);
     s.expect(lines.size() >= 8 && lines[6].find("Çalıyor") == 0 && lines[7].find("Playing") == 0 &&

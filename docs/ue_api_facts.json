@@ -4024,6 +4024,24 @@
      "note": "Number row 3: preset 3. Name stable since UE4 (letters A..Z, number row Zero..Nine). Bound by letter, not by physical position (ACTION 2.2 [?]): a Turkish F keyboard moves the letters. [feel lab phase 0, 2026-11-27]"
     },
     {
+     "cpp": "static const FKey Four",
+     "name": "Four",
+     "kind": "property",
+     "type": "FKey",
+     "python": "",
+     "confidence": "KNOWN",
+     "note": "Number row 4: feel lab blind choice 4 (phase A: keys 1 / 2 the run-up, 3 / 4 / 5 the jump length). Name stable since UE4 (letters A..Z, number row Zero..Nine). Bound by letter, not by physical position (ACTION 2.2 [?]): a Turkish F keyboard moves the letters. [feel lab phase A close-out, 2026-11-27]"
+    },
+    {
+     "cpp": "static const FKey Five",
+     "name": "Five",
+     "kind": "property",
+     "type": "FKey",
+     "python": "",
+     "confidence": "KNOWN",
+     "note": "Number row 5: feel lab blind choice 5 (phase A: keys 1 / 2 the run-up, 3 / 4 / 5 the jump length). Name stable since UE4 (letters A..Z, number row Zero..Nine). Bound by letter, not by physical position (ACTION 2.2 [?]): a Turkish F keyboard moves the letters. [feel lab phase A close-out, 2026-11-27]"
+    },
+    {
      "cpp": "static const FKey RightMouseButton",
      "name": "RightMouseButton",
      "kind": "property",

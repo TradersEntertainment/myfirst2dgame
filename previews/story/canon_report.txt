@@ -1,0 +1,299 @@
+CANON CHECK - 91 files scanned in 8.0 s
+errors 58  warnings 4  superseded 21
+
+== ERROR / KF1 artist (round 2, docs/handoff/briefs/kf1_round2.md) ==
+- [calendar] the sky of 05:17 on 2026-10-05; canon 2004-10-07
+    at previews/kf1/PASSES.md:20
+    text: | 11 B | **director's notes 2 (the backdrop as a painting)**: the far town rebuilt as exportable layers - L2 the old quarter (broken terraces of houses with gable / hip / flat roofs at different angles, garden gaps with 
+    canon: 2004-10-07
+- [calendar] KF1 sky computed for 2026-10-05; the game is 2004 (canon 2004-10-07 05:17)
+    at previews/kf1/PASSES.md:20
+    text: | 11 B | **director's notes 2 (the backdrop as a painting)**: the far town rebuilt as exportable layers - L2 the old quarter (broken terraces of houses with gable / hip / flat roofs at different angles, garden gaps with 
+    canon: 2004-10-07
+    fix: re-render the sky with pipeline/sky: moment_state("2004-10-07", "05:17")
+== ERROR / director ==
+- [calendar] the story is set in autumn 2004 (signed); "some decades ago" / oil and gas lamps contradict it
+    at docs/design/DIRECTION_V2.md:100
+    text: **Saatli**, a small Aegean-Anatolian town with a clock tower, some decades ago: oil lamps, gas lamps, wind-up
+    canon: Saatli, autumn 2004 (never shown on screen); electricity; the lantern is his habit
+- [calendar] the story is set in autumn 2004 (signed); "some decades ago" / oil and gas lamps contradict it
+    at docs/design/DIRECTION_V2.md:101
+    text: clocks; the year is never stated.
+    canon: Saatli, autumn 2004 (never shown on screen); electricity; the lantern is his habit
+- [fact] Sadabad: the candle-tortoise image is told as "derler ki", without Sadabad (editor item 24)
+    at docs/design/DIRECTION_V2.md:122
+    text: Sadabad were lit in the Tulip Era, by candles on the backs of tortoises wandering among the tulips. (The
+    canon: "derler ki" (it is said), no place
+- [fact] İznik tile on a provincial Aegean town: Kütahya (editor item 36)
+    at docs/design/DIRECTION_V2.md:187
+    text: signature art motif from its own culture that the frames are built around (İznik-blue tile and hand-painted
+    canon: Kütahya
+- [calendar] "late October" for the prologue / the death: canon is death 5 Oct, arrival 7 Oct 05:17
+    at docs/design/DIRECTOR_NOTES.md:197
+    text: of air; the real stars of a late-October 05:15 at 38.5° N with Orion and Sirius, and an old moon low in the
+    canon: early October (7 Oct 2004)
+- [moon] at 05:17 on 7 Oct 2004 the moon is 44 % lit (last quarter 6 Oct), 57° high in the east; Venus is the bright thing low in the east
+    at docs/design/DIRECTOR_NOTES.md:197
+    text: of air; the real stars of a late-October 05:15 at 38.5° N with Orion and Sirius, and an old moon low in the
+    canon: a half moon high in the east; Venus low in the east
+== ERROR / lead designer (Saatli synthesis) ==
+- [clock-change] the 2004 change was 02:00 EEST -> 01:00 EET (01:00-02:00 happens twice), not 04:00 -> 03:00
+    at docs/design/SAATLI.md:100
+    text: sayarsınız?"*). Ramazan began Friday 15 October; the clocks went back on 31 October [? the hour: 04:00 → 03:00].
+    canon: 02:00 -> 01:00; "the double 01:00"
+    fix: canon calendar.clock_change
+- [day-count] range start: day 3 of mourning is Friday 08 Oct; text puts it on Thursday 07 Oct
+    at docs/design/SAATLI.md:104
+    text: | **Taziye** — condolence | Thu 7 – Thu 14 Oct (3–10) | folding chairs by his door, covered plates, the death notice, men unshaven; *"Başın sağ olsun" / "Dostlar sağ olsun"* from every neighbour she passes, once each; th
+    canon: day 3 = 2004-10-08
+    fix: either keep the date and say "day 2", or keep "day 3" and move it to 2004-10-08 (count from the burial, canon P-C1)
+- [day-count] range end: day 10 of mourning is Friday 15 Oct; text puts it on Thursday 14 Oct
+    at docs/design/SAATLI.md:104
+    text: | **Taziye** — condolence | Thu 7 – Thu 14 Oct (3–10) | folding chairs by his door, covered plates, the death notice, men unshaven; *"Başın sağ olsun" / "Dostlar sağ olsun"* from every neighbour she passes, once each; th
+    canon: day 10 = 2004-10-15
+    fix: either keep the date and say "day 9", or keep "day 10" and move it to 2004-10-15 (count from the burial, canon P-C1)
+- [day-count] range start: day 11 of mourning is Saturday 16 Oct; text puts it on Friday 15 Oct
+    at docs/design/SAATLI.md:105
+    text: | **Ramazan** | Fri 15 – Sat 30 Oct (11–26) | the drum before sahur (Cemil the davulcu, with Hayri beside him once Hayri is whole), kitchens lit at 03:30, the tea house empty by day and full after iftar, pide at dusk, th
+    canon: day 11 = 2004-10-16
+    fix: either keep the date and say "day 10", or keep "day 11" and move it to 2004-10-16 (count from the burial, canon P-C1)
+- [day-count] range end: day 26 of mourning is Sunday 31 Oct; text puts it on Saturday 30 Oct
+    at docs/design/SAATLI.md:105
+    text: | **Ramazan** | Fri 15 – Sat 30 Oct (11–26) | the drum before sahur (Cemil the davulcu, with Hayri beside him once Hayri is whole), kitchens lit at 03:30, the tea house empty by day and full after iftar, pide at dusk, th
+    canon: day 26 = 2004-10-31
+    fix: either keep the date and say "day 25", or keep "day 26" and move it to 2004-10-31 (count from the burial, canon P-C1)
+- [sun] 2004-10-07 civil dawn: text 06:52, pipeline/sky 06:45 (6 min)
+    at docs/design/SAATLI.md:111
+    text: | 7–8 Oct (3–4) | 06:52 | 07:17 | 18:44 | his 18:47 is *quiet* at sunset: the lantern vanishes into the dusk |
+    canon: 06:45
+- [sun] 2004-10-11 civil dawn: text 06:55, pipeline/sky 06:49 (6 min)
+    at docs/design/SAATLI.md:112
+    text: | 11 Oct (7) | 06:55 | 07:20 | 18:38 | Cevdet at gurup, lokma smoke |
+    canon: 06:49
+- [sun] 2004-10-15 civil dawn: text 06:59, pipeline/sky 06:53 (6 min)
+    at docs/design/SAATLI.md:113
+    text: | 15 Oct (11) | 06:59 | 07:24 | 18:31 | the gap passes a quarter hour |
+    canon: 06:53
+- [sun] 2004-10-30 civil dawn: text 07:13, pipeline/sky 07:07 (5 min)
+    at docs/design/SAATLI.md:114
+    text: | 30 Oct (26) | 07:13 | 07:39 | 18:12 | the last evening before the clocks go back |
+    canon: 07:07
+- [clock-change] the 2004 change was 02:00 EEST -> 01:00 EET (01:00-02:00 happens twice), not 04:00 -> 03:00
+    at docs/design/SAATLI.md:430
+    text: dawns happen between dates; the player never plays one until the last. The double 03:00 of 31 October is dressing
+    canon: 02:00 -> 01:00; "the double 01:00"
+    fix: canon calendar.clock_change
+- [day-count] ... and 9 more of the same kind in this file (see --json)
+    at docs/design/SAATLI.md
+- [sun] ... and 2 more of the same kind in this file (see --json)
+    at docs/design/SAATLI.md
+- [clock-change] the 2004 change was 02:00 EEST -> 01:00 EET (01:00-02:00 happens twice), not 04:00 -> 03:00
+    at docs/design/saatli/SLICE_V3.md:184
+    text: `shaded` on thresholds; the condolence flag (once per neighbour per date in the taziye dates). The double 03:00 of 31
+    canon: 02:00 -> 01:00; "the double 01:00"
+    fix: canon calendar.clock_change
+- [day-count] ordinal: day 3 of mourning is Friday 08 Oct; text puts it on Thursday 07 Oct
+    at docs/design/saatli/STORY_V3.md:152
+    text: ### P · Thursday 7 October, 05:17 — the third day (`P_saatli.md` as signed, three edits)
+    canon: day 3 = 2004-10-08
+    fix: either keep the date and say "day 2", or keep "day 3" and move it to 2004-10-08 (count from the burial, canon P-C1)
+- [day-count] P is called "the third day"; with the signed dates (arrival 7 Oct, the morning after the funeral; kırkı 14 Nov) it is day 2
+    at docs/design/saatli/STORY_V3.md:152
+    text: ### P · Thursday 7 October, 05:17 — the third day (`P_saatli.md` as signed, three edits)
+    canon: "the morning after the funeral" (day 2)
+    fix: canon P-C1
+- [ticket] return ticket "Paz 22.00" vs canon "Paz 23.45 / 17"
+    at docs/design/saatli/STORY_V3.md:199
+    text: 6.1 **Sunday 10 October.** The ink on her hand says *Paz 22.00*. At 19:30 the dolmuş for the İzmir coach stops at the bus
+    canon: Paz 23.45
+    fix: one ticket: İstanbul — Paz 23.45 / 17 (LALE.md v2 wins; canon P-C2)
+- [clock-change] the 2004 change was 02:00 EEST -> 01:00 EET (01:00-02:00 happens twice), not 04:00 -> 03:00
+    at docs/design/saatli/STORY_V3.md:230
+    text: 27.1 At 04:00 the clocks go back to 03:00 [? the 2004 hour]: 03:00 happens twice (dressing only; the sky ring stays 24 h).
+    canon: 02:00 -> 01:00; "the double 01:00"
+    fix: canon calendar.clock_change
+- [day-count] heading: day 39 of mourning is Saturday 13 Nov; text puts it on Friday 12 Nov
+    at docs/design/saatli/STORY_V3.md:249
+    text: ### Day 39 · Friday 12 November
+    canon: day 39 = 2004-11-13
+    fix: either keep the date and say "day 38", or keep "day 39" and move it to 2004-11-13 (count from the burial, canon P-C1)
+- [day-count] heading: day 40 of mourning is Sunday 14 Nov; text puts it on Saturday 13 Nov
+    at docs/design/saatli/STORY_V3.md:267
+    text: ### Day 40 · the fortieth (Saturday 13 November, arife — or Bayram morning if the kırk is counted from the burial [?])
+    canon: day 40 = 2004-11-14
+    fix: either keep the date and say "day 39", or keep "day 40" and move it to 2004-11-14 (count from the burial, canon P-C1)
+- [calendar] no sahur on Bayram morning (14 Nov): the last drum is the night of 12/13 Nov; day 40 wakes to no drum
+    at docs/design/saatli/STORY_V3.md:268
+    text: 40.1 04:20: the drum wakes her: Cemil and Hayri on the last night of sahur, every kitchen lit.
+    canon: 04:20 no drum (the first morning in thirty without one)
+- [ticket] return ticket "Paz 22.00" vs canon "Paz 23.45 / 17"
+    at docs/design/saatli/STORY_V3.md:332
+    text: | The back pocket and her return ticket | **kept** (*İstanbul — Pazar 22.00*); stays unused | P, day 6 |
+    canon: Paz 23.45
+    fix: one ticket: İstanbul — Paz 23.45 / 17 (LALE.md v2 wins; canon P-C2)
+== ERROR / lead designer (chapter P; STORY_V3 supersedes where they differ) ==
+- [story] the prologue ends with her NOT getting on the 05:30 (SAATLI §4.7)
+    at docs/chapters/P_saatli.md:304
+    text: through the bakery window, the honey point at the tower's foot. She walks to the 05:30 bus; getting on it
+    canon: she stands at its open door and does not get on; she pinches Lokum's candle at the cot
+== ERROR / narrative (package nar-notebook-v3) ==
+- [ticket] return ticket "Paz 22.00" vs canon "Paz 23.45 / 17"
+    at docs/design/NOTEBOOK.md:27
+    text: (*İstanbul — Pazar 22.00*). It stays there.
+    canon: Paz 23.45
+    fix: one ticket: İstanbul — Paz 23.45 / 17 (LALE.md v2 wins; canon P-C2)
+== ERROR / vista round (workflow sunturn-vistas) ==
+- [calendar] arrival / P on 29/10; canon 7 Oct 2004
+    at docs/design/vistas/VISTAS_DRAFT.md:148
+    text: | 29 Oct (P, arrival) | 06:07 | 07:09 | 07:36 (107°) | 08:31 | 37.9° | 18:16 (253°) | 18:44 | 19:46 |
+    canon: 7 Oct
+- [day-count] table: day 1 of mourning is Wednesday 06 Oct; text puts it on Wednesday 27 Oct
+    at docs/design/vistas/VISTAS_DRAFT.md:538
+    text: | Wed 27 Oct (1) | sunset 18:19, dusk ends **18:46**; full moon rising E at 18:47 | still, 30 km | burnt-gold grass, poplars yellow | his last lighting at 18:47; the lantern's hour |
+    canon: day 1 = 2004-10-06
+    fix: either keep the date and say "day 22", or keep "day 1" and move it to 2004-10-06 (count from the burial, canon P-C1)
+- [day-count] table: day 2 of mourning is Thursday 07 Oct; text puts it on Thursday 28 Oct
+    at docs/design/vistas/VISTAS_DRAFT.md:539
+    text: | Thu 28 Oct (2) | **eclipse 05:24–06:44**, copper moon low W | still | — | the funeral after the noon prayer; condolence chairs out |
+    canon: day 2 = 2004-10-07
+    fix: either keep the date and say "day 23", or keep "day 2" and move it to 2004-10-07 (count from the burial, canon P-C1)
+- [day-count] table: day 3 of mourning is Friday 08 Oct; text puts it on Friday 29 Oct
+    at docs/design/vistas/VISTAS_DRAFT.md:540
+    text: | Fri 29 Oct (3) | moon 99 %, 40° W at 05:17 | pastırma, 15 km, gold haze | flags on balconies (Republic Day) | **P: arrival 05:17 (B, moonlit, sahur lights)**; flags as far points (≤ C 0.11 at the near edge) |
+    canon: day 3 = 2004-10-08
+    fix: either keep the date and say "day 24", or keep "day 3" and move it to 2004-10-08 (count from the burial, canon P-C1)
+- [day-count] table: day 5 of mourning is Sunday 10 Oct; text puts it on Sunday 31 Oct
+    at docs/design/vistas/VISTAS_DRAFT.md:541
+    text: | Sun 31 Oct (5) | clocks back 04:00 → 03:00 | pastırma | — | every clock in town moves except the tower's |
+    canon: day 5 = 2004-10-10
+    fix: either keep the date and say "day 26", or keep "day 5" and move it to 2004-10-10 (count from the burial, canon P-C1)
+- [clock-change] the 2004 change was 02:00 EEST -> 01:00 EET (01:00-02:00 happens twice), not 04:00 -> 03:00
+    at docs/design/vistas/VISTAS_DRAFT.md:541
+    text: | Sun 31 Oct (5) | clocks back 04:00 → 03:00 | pastırma | — | every clock in town moves except the tower's |
+    canon: 02:00 -> 01:00; "the double 01:00"
+    fix: canon calendar.clock_change
+- [calendar] a 05:17 sky for 2004-10-29; canon P is 2004-10-07 05:17 (belfry 2004-10-31, last morning 2004-11-14)
+    at docs/design/vistas/VISTAS_DRAFT.md:638
+    text: - **Date and sky.** **2004-10-29 05:17 UTC+3** (02:17 UT): sun −27.7° (full night, no seam); moon **99 % waning, 40°
+    canon: 2004-10-07
+- [calendar] death on 27 Oct; canon 5 Oct 2004
+    at docs/design/vistas/VISTAS_DRAFT.md:692
+    text: 1. **The calendar** [D]. Death 27 Oct, funeral 28 Oct (the eclipse morning), arrival 29 Oct 05:17, kırkı 5 Dec. Then
+    canon: 5 Oct
+- [calendar] arrival / P on 29/10; canon 7 Oct 2004
+    at docs/design/vistas/VISTAS_DRAFT.md:692
+    text: 1. **The calendar** [D]. Death 27 Oct, funeral 28 Oct (the eclipse morning), arrival 29 Oct 05:17, kırkı 5 Dec. Then
+    canon: 7 Oct
+- [day-count] ... and 5 more of the same kind in this file (see --json)
+    at docs/design/vistas/VISTAS_DRAFT.md
+- [calendar] ... and 1 more of the same kind in this file (see --json)
+    at docs/design/vistas/VISTAS_DRAFT.md
+- [calendar] "late October" for the prologue / the death: canon is death 5 Oct, arrival 7 Oct 05:17
+    at docs/design/vistas/research_painters-craft.md:305
+    text: late October the 05:15 moon is full (or eclipsed) and in the west. After 31 Oct local time is UTC+2 (the
+    canon: early October (7 Oct 2004)
+- [calendar] "late October" for the prologue / the death: canon is death 5 Oct, arrival 7 Oct 05:17
+    at docs/design/vistas/research_the-real-land.md:35
+    text: The task says the timekeeper died **late October 2004**; `saatli/research_the-real-town.md` §0 built the calendar on a
+    canon: early October (7 Oct 2004)
+- [calendar] "late October" for the prologue / the death: canon is death 5 Oct, arrival 7 Oct 05:17
+    at docs/design/vistas/research_the-real-land.md:37
+    text: either. If the death is late October, the forty days run to early December and **the whole game sits inside the olive
+    canon: early October (7 Oct 2004)
+== WARN / lead designer (Saatli synthesis) ==
+- [role] Nebahat: his Book says "Postacının dulu" (the postman's widow)
+    at docs/design/saatli/HOUSEHOLDS.md:572
+    text: **Who.** 74, the post-office clerk's widow; forty years above the workshop; she found him in his chair at night with the
+    canon: the postman's widow
+- [calendar] with the canon count day 10 is Fri 15 Oct; the first sahur drum is the night of 14/15 Oct (day 9)
+    at docs/design/saatli/STORY_V3.md:213
+    text: coat over his shoulders and **one long blast of the whistle**. That night, the first of Ramazan, the drum: Cemil, and
+    canon: the drum first heard far off on night 9; Hayri beside Cemil from night 10
+- [calendar] day 40 is Bayram, not arife: the last iftar is the dusk of day 39 (13 Nov, ~16:59), inside Nebahat's scene
+    at docs/design/saatli/STORY_V3.md:302
+    text: - The last iftar at 16:59 (if arife). Lale carries Nebahat's clock up the stair; the door opens a hand's width; a hand
+    canon: move to day 39
+== WARN / lead designer (chapter P; STORY_V3 supersedes where they differ) ==
+- [sun] sun at 05:17 on 7 Oct is -23.2°, text "about 21° below"
+    at docs/chapters/P_saatli.md:40
+    text: - **05:17 in early October is full night** (the sun is about 21° below the horizon). No dawn seam. Stars;
+    canon: -23°
+== SUPERSEDED / document owner ==
+- [day-count] range start: day 3 of mourning is Friday 08 Oct; text puts it on Thursday 07 Oct
+    at docs/design/saatli/SAATLI_DRAFT.md:92
+    text: | **Taziye** — condolence | Thu 7 – Thu 14 Oct (3–10) | folding chairs by his door, covered plates on the step, the death notice, men unshaven; the women's *mevlit* upstairs at Nebahat's on day 3; *lokma* fried in the sq
+    canon: day 3 = 2004-10-08
+    fix: either keep the date and say "day 2", or keep "day 3" and move it to 2004-10-08 (count from the burial, canon P-C1)
+- [day-count] range end: day 10 of mourning is Friday 15 Oct; text puts it on Thursday 14 Oct
+    at docs/design/saatli/SAATLI_DRAFT.md:92
+    text: | **Taziye** — condolence | Thu 7 – Thu 14 Oct (3–10) | folding chairs by his door, covered plates on the step, the death notice, men unshaven; the women's *mevlit* upstairs at Nebahat's on day 3; *lokma* fried in the sq
+    canon: day 10 = 2004-10-15
+    fix: either keep the date and say "day 9", or keep "day 10" and move it to 2004-10-15 (count from the burial, canon P-C1)
+- [day-count] range start: day 11 of mourning is Saturday 16 Oct; text puts it on Friday 15 Oct
+    at docs/design/saatli/SAATLI_DRAFT.md:93
+    text: | **Ramazan** | Fri 15 – Sat 30 Oct (11–26) | the drum before *sahur*, kitchens lit at 03:30, the tea house empty by day and full after iftar, *pide* at dusk, the first rain | 6 Hilmi & Fatma, 9 Meliha, 11 Selahattin & G
+    canon: day 11 = 2004-10-16
+    fix: either keep the date and say "day 10", or keep "day 11" and move it to 2004-10-16 (count from the burial, canon P-C1)
+- [day-count] range end: day 26 of mourning is Sunday 31 Oct; text puts it on Saturday 30 Oct
+    at docs/design/saatli/SAATLI_DRAFT.md:93
+    text: | **Ramazan** | Fri 15 – Sat 30 Oct (11–26) | the drum before *sahur*, kitchens lit at 03:30, the tea house empty by day and full after iftar, *pide* at dusk, the first rain | 6 Hilmi & Fatma, 9 Meliha, 11 Selahattin & G
+    canon: day 26 = 2004-10-31
+    fix: either keep the date and say "day 25", or keep "day 26" and move it to 2004-10-31 (count from the burial, canon P-C1)
+- [ezan] the öğle ezan is not at 12:58: 12:58 is true noon; the call follows it by the temkin (~13:04 before 31 Oct, ~12:00 after)
+    at docs/design/saatli/SAATLI_DRAFT.md:199
+    text: | **Öğle** (12–15) | short shadows, half-shut shops, Kemal washing his car at 15:00; Hayri asleep on the ring bench | the noon ezan through a tired loudspeaker (12:58, then 11:54 after the 31st [S]), flies, a hose |
+    canon: true noon 12:58; öğle ezanı ~13:04
+    fix: say "true noon 12:58" or "the noon ezan, a few minutes after one"
+- [role] Nebahat: his Book says "Postacının dulu" (the postman's widow)
+    at docs/design/saatli/SAATLI_DRAFT.md:519
+    text: **Who.** 74, the post-office clerk's widow; forty years above the workshop; she found him in his chair at night with
+    canon: the postman's widow
+- [clock-change] the 2004 change was 02:00 EEST -> 01:00 EET (01:00-02:00 happens twice), not 04:00 -> 03:00
+    at docs/design/saatli/SAATLI_DRAFT.md:820
+    text: 7. **The clock-change night (30/31 October, day 27).** At 04:00 the clocks go back to 03:00 [S: confirm the 2004 hour]:
+    canon: 02:00 -> 01:00; "the double 01:00"
+    fix: canon calendar.clock_change
+- [clock-change] the 2004 change was 02:00 EEST -> 01:00 EET (01:00-02:00 happens twice), not 04:00 -> 03:00
+    at docs/design/saatli/SAATLI_DRAFT.md:821
+    text: 03:00 happens twice (dressing only). Through their windows the households set their clocks by hand, without him.
+    canon: 02:00 -> 01:00; "the double 01:00"
+    fix: canon calendar.clock_change
+- [day-count] ... and 3 more of the same kind in this file (see --json)
+    at docs/design/saatli/SAATLI_DRAFT.md
+- [ezan] the öğle ezan is not at 12:58: 12:58 is true noon; the call follows it by the temkin (~13:04 before 31 Oct, ~12:00 after)
+    at docs/design/saatli/entry_A-dial.md:182
+    text: blue smocks at 07:45, women's voices at doorsteps, tractors to the olives, the öğle ezan at 12:58 [S], the
+    canon: true noon 12:58; öğle ezanı ~13:04
+    fix: say "true noon 12:58" or "the noon ezan, a few minutes after one"
+- [story] the prologue ends with her NOT getting on the 05:30 (SAATLI §4.7)
+    at docs/design/saatli/entry_A-dial.md:603
+    text: | P: she boards the 05:30 | the bus leaves without her; *"Fenerini söndüremedim"* stays | she came for three days; the ticket in the book says Sunday |
+    canon: she stands at its open door and does not get on; she pinches Lokum's candle at the cot
+- [story] the prologue ends with her NOT getting on the 05:30 (SAATLI §4.7)
+    at docs/design/saatli/entry_C-nights.md:355
+    text: backpack. **Cost (Lale's):** the next morning he gets on the 05:30 to go back to İzmir and try again. From the
+    canon: she stands at its open door and does not get on; she pinches Lokum's candle at the cot
+- [day-count] range start: day 3 of mourning is Friday 08 Oct; text puts it on Thursday 07 Oct
+    at docs/design/saatli/entry_D-forty-days.md:69
+    text: | **Taziye** — condolence | Thu 7 – Thu 14 Oct (3–10) | folding chairs stacked by his door, covered pots on the step, the death notice, men unshaven, *lokma* fried in the square for his soul (Aegean [S]), crickets still 
+    canon: day 3 = 2004-10-08
+    fix: either keep the date and say "day 2", or keep "day 3" and move it to 2004-10-08 (count from the burial, canon P-C1)
+- [day-count] range end: day 10 of mourning is Friday 15 Oct; text puts it on Thursday 14 Oct
+    at docs/design/saatli/entry_D-forty-days.md:69
+    text: | **Taziye** — condolence | Thu 7 – Thu 14 Oct (3–10) | folding chairs stacked by his door, covered pots on the step, the death notice, men unshaven, *lokma* fried in the square for his soul (Aegean [S]), crickets still 
+    canon: day 10 = 2004-10-15
+    fix: either keep the date and say "day 9", or keep "day 10" and move it to 2004-10-15 (count from the burial, canon P-C1)
+- [day-count] range start: day 11 of mourning is Saturday 16 Oct; text puts it on Friday 15 Oct
+    at docs/design/saatli/entry_D-forty-days.md:70
+    text: | **Ramazan** | Fri 15 – Sat 30 Oct (11–26) | the drum before *sahur*, tables set before sunset, the tea house empty by day and full by night, *pide* smell at dusk, the first rain | Cemil (11), then Gülsüm, Saniye, Necmi
+    canon: day 11 = 2004-10-16
+    fix: either keep the date and say "day 10", or keep "day 11" and move it to 2004-10-16 (count from the burial, canon P-C1)
+- [day-count] range end: day 26 of mourning is Sunday 31 Oct; text puts it on Saturday 30 Oct
+    at docs/design/saatli/entry_D-forty-days.md:70
+    text: | **Ramazan** | Fri 15 – Sat 30 Oct (11–26) | the drum before *sahur*, tables set before sunset, the tea house empty by day and full by night, *pide* smell at dusk, the first rain | Cemil (11), then Gülsüm, Saniye, Necmi
+    canon: day 26 = 2004-10-31
+    fix: either keep the date and say "day 25", or keep "day 26" and move it to 2004-10-31 (count from the burial, canon P-C1)
+- [day-count] ... and 3 more of the same kind in this file (see --json)
+    at docs/design/saatli/entry_D-forty-days.md
+
+RESULT: FAIL (58 open errors)

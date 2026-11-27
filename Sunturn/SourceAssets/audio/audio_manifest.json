@@ -1,180 +1,6 @@
 {
- "version": 1,
+ "version": 2,
  "sounds": [
-  {
-   "id": "amb_fin_festival_square",
-   "file": "ambience/amb_fin_festival_square.ogg",
-   "category": "ambience",
-   "loop": true,
-   "duration_s": 27.4,
-   "lufs": -24.1,
-   "peak_db": -3.6,
-   "suggested_base_gain_db": -2.0,
-   "chapter": "fin",
-   "note": "Finale square after the clock runs.",
-   "channels": 2,
-   "source": "elevenlabs",
-   "owner": "audio_recorded",
-   "seam": {
-    "level_jump_db": 2.16,
-    "level_ratio": 0.42,
-    "spec_dist_db": 4.75,
-    "spec_ratio": 0.76,
-    "click_ratio": 0.44,
-    "score": 0.76
-   },
-   "hours": "06:00-20:00",
-   "method": "equal_power_xfade",
-   "generator": {
-    "model": "eleven_text_to_sound_v2",
-    "format": "wav_44100"
-   }
-  },
-  {
-   "id": "amb_fin_morning_birds_sea",
-   "file": "ambience/amb_fin_morning_birds_sea.ogg",
-   "category": "ambience",
-   "loop": true,
-   "duration_s": 27.4,
-   "lufs": -24.3,
-   "peak_db": -5.7,
-   "suggested_base_gain_db": 0.0,
-   "chapter": "fin",
-   "note": "Finale from first light; whole day.",
-   "channels": 2,
-   "source": "elevenlabs",
-   "owner": "audio_recorded",
-   "seam": {
-    "level_jump_db": 2.62,
-    "level_ratio": 0.35,
-    "spec_dist_db": 3.55,
-    "spec_ratio": 0.57,
-    "click_ratio": 0.28,
-    "score": 0.57
-   },
-   "hours": "05:00-18:00",
-   "method": "equal_power_xfade",
-   "generator": {
-    "model": "eleven_text_to_sound_v2",
-    "format": "wav_44100"
-   }
-  },
-  {
-   "id": "amb_fin_town_morning",
-   "file": "ambience/amb_fin_town_morning.ogg",
-   "category": "ambience",
-   "loop": true,
-   "duration_s": 27.4,
-   "lufs": -24.1,
-   "peak_db": -1.8,
-   "suggested_base_gain_db": 0.0,
-   "chapter": "fin",
-   "note": "Finale after sunrise, town streets.",
-   "channels": 2,
-   "source": "elevenlabs",
-   "owner": "audio_recorded",
-   "seam": {
-    "level_jump_db": 0.01,
-    "level_ratio": 0.0,
-    "spec_dist_db": 3.68,
-    "spec_ratio": 0.65,
-    "click_ratio": 0.36,
-    "score": 0.65
-   },
-   "hours": "05:30-12:00",
-   "method": "equal_power_xfade",
-   "generator": {
-    "model": "eleven_text_to_sound_v2",
-    "format": "wav_44100"
-   }
-  },
-  {
-   "id": "amb_jpn_bamboo_snow",
-   "file": "ambience/amb_jpn_bamboo_snow.ogg",
-   "category": "ambience",
-   "loop": true,
-   "duration_s": 27.1,
-   "lufs": -24.3,
-   "peak_db": -1.7,
-   "suggested_base_gain_db": -2.0,
-   "chapter": "jpn",
-   "note": "Bamboo path and temple steps.",
-   "channels": 2,
-   "source": "elevenlabs",
-   "owner": "audio_recorded",
-   "seam": {
-    "level_jump_db": 8.04,
-    "level_ratio": 0.57,
-    "spec_dist_db": 5.98,
-    "spec_ratio": 0.47,
-    "click_ratio": 0.29,
-    "score": 0.57
-   },
-   "hours": "always",
-   "method": "equal_power_xfade",
-   "generator": {
-    "model": "eleven_text_to_sound_v2",
-    "format": "wav_44100"
-   }
-  },
-  {
-   "id": "amb_jpn_hot_spring",
-   "file": "ambience/amb_jpn_hot_spring.ogg",
-   "category": "ambience",
-   "loop": true,
-   "duration_s": 27.4,
-   "lufs": -24.2,
-   "peak_db": -15.5,
-   "suggested_base_gain_db": 0.0,
-   "chapter": "jpn",
-   "note": "Hot spring and vermilion bridge.",
-   "channels": 2,
-   "source": "elevenlabs",
-   "owner": "audio_recorded",
-   "seam": {
-    "level_jump_db": 0.06,
-    "level_ratio": 0.08,
-    "spec_dist_db": 4.33,
-    "spec_ratio": 0.95,
-    "click_ratio": 0.91,
-    "score": 0.95
-   },
-   "hours": "always",
-   "method": "equal_power_xfade",
-   "generator": {
-    "model": "eleven_text_to_sound_v2",
-    "format": "wav_44100"
-   }
-  },
-  {
-   "id": "amb_jpn_snow_wind",
-   "file": "ambience/amb_jpn_snow_wind.ogg",
-   "category": "ambience",
-   "loop": true,
-   "duration_s": 27.4,
-   "lufs": -24.0,
-   "peak_db": -7.4,
-   "suggested_base_gain_db": 0.0,
-   "chapter": "jpn",
-   "note": "Japonya base bed, outdoors.",
-   "channels": 2,
-   "source": "elevenlabs",
-   "owner": "audio_recorded",
-   "seam": {
-    "level_jump_db": 0.86,
-    "level_ratio": 0.34,
-    "spec_dist_db": 1.77,
-    "spec_ratio": 0.39,
-    "click_ratio": 0.55,
-    "score": 0.55
-   },
-   "hours": "always",
-   "method": "equal_power_xfade",
-   "generator": {
-    "model": "eleven_text_to_sound_v2",
-    "format": "wav_44100"
-   }
-  },
   {
    "id": "amb_kap_dawn_chorus",
    "file": "ambience/amb_kap_dawn_chorus.ogg",
@@ -202,181 +28,15 @@
    "generator": {
     "model": "eleven_text_to_sound_v2",
     "format": "wav_44100"
-   }
-  },
-  {
-   "id": "amb_kap_launch_field",
-   "file": "ambience/amb_kap_launch_field.ogg",
-   "category": "ambience",
-   "loop": true,
-   "duration_s": 27.4,
-   "lufs": -24.0,
-   "peak_db": -9.2,
-   "suggested_base_gain_db": -2.0,
-   "chapter": "kap",
-   "note": "Launch field and balloon ride.",
-   "channels": 2,
-   "source": "elevenlabs",
-   "owner": "audio_recorded",
-   "seam": {
-    "level_jump_db": 2.77,
-    "level_ratio": 0.85,
-    "spec_dist_db": 3.42,
-    "spec_ratio": 0.75,
-    "click_ratio": 0.62,
-    "score": 0.85
    },
-   "hours": "05:40-07:15",
-   "method": "equal_power_xfade",
-   "generator": {
-    "model": "eleven_text_to_sound_v2",
-    "format": "wav_44100"
-   }
-  },
-  {
-   "id": "amb_kap_valley_wind",
-   "file": "ambience/amb_kap_valley_wind.ogg",
-   "category": "ambience",
-   "loop": true,
-   "duration_s": 27.4,
-   "lufs": -24.0,
-   "peak_db": -11.6,
-   "suggested_base_gain_db": 0.0,
-   "chapter": "kap",
-   "note": "Kapadokya base bed, all hours; louder before 05:50 and after 06:40 (the wind sock).",
-   "channels": 2,
-   "source": "elevenlabs",
-   "owner": "audio_recorded",
-   "seam": {
-    "level_jump_db": 0.44,
-    "level_ratio": 0.23,
-    "spec_dist_db": 2.74,
-    "spec_ratio": 0.63,
-    "click_ratio": 0.84,
-    "score": 0.84
-   },
-   "hours": "04:45-07:15",
-   "method": "equal_power_xfade",
-   "generator": {
-    "model": "eleven_text_to_sound_v2",
-    "format": "wav_44100"
-   }
-  },
-  {
-   "id": "amb_kap_village_waking",
-   "file": "ambience/amb_kap_village_waking.ogg",
-   "category": "ambience",
-   "loop": true,
-   "duration_s": 27.4,
-   "lufs": -24.0,
-   "peak_db": -9.6,
-   "suggested_base_gain_db": -2.0,
-   "chapter": "kap",
-   "note": "Village beats; from ~06:00.",
-   "channels": 2,
-   "source": "elevenlabs",
-   "owner": "audio_recorded",
-   "seam": {
-    "level_jump_db": 1.78,
-    "level_ratio": 0.4,
-    "spec_dist_db": 5.33,
-    "spec_ratio": 1.01,
-    "click_ratio": 0.5,
-    "score": 1.01
-   },
-   "hours": "06:00-07:15",
-   "method": "equal_power_xfade",
-   "generator": {
-    "model": "eleven_text_to_sound_v2",
-    "format": "wav_44100"
-   }
-  },
-  {
-   "id": "amb_kzy_arctic_wind",
-   "file": "ambience/amb_kzy_arctic_wind.ogg",
-   "category": "ambience",
-   "loop": true,
-   "duration_s": 27.4,
-   "lufs": -24.1,
-   "peak_db": -11.5,
-   "suggested_base_gain_db": 0.0,
-   "chapter": "kzy",
-   "note": "Kuzey base bed, outdoors.",
-   "channels": 2,
-   "source": "elevenlabs",
-   "owner": "audio_recorded",
-   "seam": {
-    "level_jump_db": 0.06,
-    "level_ratio": 0.03,
-    "spec_dist_db": 2.18,
-    "spec_ratio": 0.48,
-    "click_ratio": 0.96,
-    "score": 0.96
-   },
-   "hours": "always",
-   "method": "equal_power_xfade",
-   "generator": {
-    "model": "eleven_text_to_sound_v2",
-    "format": "wav_44100"
-   }
-  },
-  {
-   "id": "amb_kzy_fjord_boats",
-   "file": "ambience/amb_kzy_fjord_boats.ogg",
-   "category": "ambience",
-   "loop": true,
-   "duration_s": 27.0,
-   "lufs": -24.3,
-   "peak_db": -1.7,
-   "suggested_base_gain_db": 0.0,
-   "chapter": "kzy",
-   "note": "Pier, stilt cabins, causeway.",
-   "channels": 2,
-   "source": "elevenlabs",
-   "owner": "audio_recorded",
-   "seam": {
-    "level_jump_db": 4.77,
-    "level_ratio": 0.49,
-    "spec_dist_db": 6.69,
-    "spec_ratio": 0.75,
-    "click_ratio": 0.04,
-    "score": 0.75
-   },
-   "hours": "always",
-   "method": "equal_power_xfade",
-   "generator": {
-    "model": "eleven_text_to_sound_v2",
-    "format": "wav_44100"
-   }
-  },
-  {
-   "id": "amb_kzy_seabirds",
-   "file": "ambience/amb_kzy_seabirds.ogg",
-   "category": "ambience",
-   "loop": true,
-   "duration_s": 27.4,
-   "lufs": -24.1,
-   "peak_db": -10.6,
-   "suggested_base_gain_db": -3.0,
-   "chapter": "kzy",
-   "note": "Skerry and lighthouse; thins toward midnight.",
-   "channels": 2,
-   "source": "elevenlabs",
-   "owner": "audio_recorded",
-   "seam": {
-    "level_jump_db": 0.73,
-    "level_ratio": 0.36,
-    "spec_dist_db": 3.33,
-    "spec_ratio": 0.73,
-    "click_ratio": 0.55,
-    "score": 0.73
-   },
-   "hours": "22:30-00:30",
-   "method": "equal_power_xfade",
-   "generator": {
-    "model": "eleven_text_to_sound_v2",
-    "format": "wav_44100"
-   }
+   "status": "held",
+   "status_reason": "journey place (Kapadokya); a spring-like chorus is wrong for October; game.json band 'dawn' voice + probes use it",
+   "tags": [
+    "diegetic"
+   ],
+   "heard_by": null,
+   "verdict": null,
+   "licence": "elevenlabs-terms (ledger row pending)"
   },
   {
    "id": "amb_nil_palms_insects",
@@ -405,94 +65,15 @@
    "generator": {
     "model": "eleven_text_to_sound_v2",
     "format": "wav_44100"
-   }
-  },
-  {
-   "id": "amb_nil_river_lapping",
-   "file": "ambience/amb_nil_river_lapping.ogg",
-   "category": "ambience",
-   "loop": true,
-   "duration_s": 27.4,
-   "lufs": -24.2,
-   "peak_db": -3.6,
-   "suggested_base_gain_db": 0.0,
-   "chapter": "nil",
-   "note": "Nil riverbank and ferry.",
-   "channels": 2,
-   "source": "elevenlabs",
-   "owner": "audio_recorded",
-   "seam": {
-    "level_jump_db": 0.32,
-    "level_ratio": 0.04,
-    "spec_dist_db": 5.72,
-    "spec_ratio": 0.72,
-    "click_ratio": 0.2,
-    "score": 0.72
    },
-   "hours": "always",
-   "method": "equal_power_xfade",
-   "generator": {
-    "model": "eleven_text_to_sound_v2",
-    "format": "wav_44100"
-   }
-  },
-  {
-   "id": "amb_nil_temple_interior",
-   "file": "ambience/amb_nil_temple_interior.ogg",
-   "category": "ambience",
-   "loop": true,
-   "duration_s": 27.4,
-   "lufs": -24.0,
-   "peak_db": -10.8,
-   "suggested_base_gain_db": 0.0,
-   "chapter": "nil",
-   "note": "Temple hall and sanctuary.",
-   "channels": 2,
-   "source": "elevenlabs",
-   "owner": "audio_recorded",
-   "seam": {
-    "level_jump_db": 1.8,
-    "level_ratio": 0.36,
-    "spec_dist_db": 1.97,
-    "spec_ratio": 0.5,
-    "click_ratio": 0.54,
-    "score": 0.54
-   },
-   "hours": "interior",
-   "method": "equal_power_xfade",
-   "generator": {
-    "model": "eleven_text_to_sound_v2",
-    "format": "wav_44100"
-   }
-  },
-  {
-   "id": "amb_nil_village_day",
-   "file": "ambience/amb_nil_village_day.ogg",
-   "category": "ambience",
-   "loop": true,
-   "duration_s": 27.4,
-   "lufs": -24.1,
-   "peak_db": -1.7,
-   "suggested_base_gain_db": -2.0,
-   "chapter": "nil",
-   "note": "Village beats; thins toward noon.",
-   "channels": 2,
-   "source": "elevenlabs",
-   "owner": "audio_recorded",
-   "seam": {
-    "level_jump_db": 1.15,
-    "level_ratio": 0.19,
-    "spec_dist_db": 3.57,
-    "spec_ratio": 0.68,
-    "click_ratio": 0.54,
-    "score": 0.68
-   },
-   "hours": "10:00-12:30",
-   "method": "equal_power_xfade",
-   "generator": {
-    "model": "eleven_text_to_sound_v2",
-    "format": "wav_44100"
-   }
+   "status": "held",
+   "status_reason": "journey place (Nil); cicadas are wrong for October in Saatli; game.json band 'day' voice uses it",
+   "tags": [
+    "diegetic"
+   ],
+   "heard_by": null,
+   "verdict": null,
+   "licence": "elevenlabs-terms (ledger row pending)"
   },
   {
    "id": "amb_prg_evening_city",
@@ -521,65 +102,15 @@
    "generator": {
     "model": "eleven_text_to_sound_v2",
     "format": "wav_44100"
-   }
-  },
-  {
-   "id": "amb_prg_night_street",
-   "file": "ambience/amb_prg_night_street.ogg",
-   "category": "ambience",
-   "loop": true,
-   "duration_s": 27.4,
-   "lufs": -24.0,
-   "peak_db": -11.1,
-   "suggested_base_gain_db": 0.0,
-   "chapter": "prg",
-   "note": "Lane after ~20:00 (replaces evening city).",
-   "channels": 2,
-   "source": "elevenlabs",
-   "owner": "audio_recorded",
-   "seam": {
-    "level_jump_db": 0.19,
-    "level_ratio": 0.06,
-    "spec_dist_db": 2.46,
-    "spec_ratio": 0.55,
-    "click_ratio": 0.73,
-    "score": 0.73
    },
-   "hours": "19:45-21:30",
-   "method": "equal_power_xfade",
-   "generator": {
-    "model": "eleven_text_to_sound_v2",
-    "format": "wav_44100"
-   }
-  },
-  {
-   "id": "amb_prg_river_bridge",
-   "file": "ambience/amb_prg_river_bridge.ogg",
-   "category": "ambience",
-   "loop": true,
-   "duration_s": 27.4,
-   "lufs": -24.2,
-   "peak_db": -5.1,
-   "suggested_base_gain_db": 0.0,
-   "chapter": "prg",
-   "note": "Stone bridge.",
-   "channels": 2,
-   "source": "elevenlabs",
-   "owner": "audio_recorded",
-   "seam": {
-    "level_jump_db": 3.79,
-    "level_ratio": 0.63,
-    "spec_dist_db": 5.51,
-    "spec_ratio": 0.8,
-    "click_ratio": 0.21,
-    "score": 0.8
-   },
-   "hours": "always",
-   "method": "equal_power_xfade",
-   "generator": {
-    "model": "eleven_text_to_sound_v2",
-    "format": "wav_44100"
-   }
+   "status": "held",
+   "status_reason": "journey place (Prag); prompt carries a retired word; game.json band 'sunset' voice uses it",
+   "tags": [
+    "diegetic"
+   ],
+   "heard_by": null,
+   "verdict": null,
+   "licence": "elevenlabs-terms (ledger row pending)"
   },
   {
    "id": "amb_pro_crickets",
@@ -608,7 +139,17 @@
    "generator": {
     "model": "eleven_text_to_sound_v2",
     "format": "wav_44100"
-   }
+   },
+   "status": "provisional",
+   "status_reason": "neutral prompt; plausible early October; 27.4 s loop",
+   "tags": [
+    "diegetic",
+    "face:gece",
+    "calendar:ilk_gunler"
+   ],
+   "heard_by": null,
+   "verdict": null,
+   "licence": "elevenlabs-terms (ledger row pending)"
   },
   {
    "id": "amb_pro_town_hush",
@@ -637,7 +178,17 @@
    "generator": {
     "model": "eleven_text_to_sound_v2",
     "format": "wav_44100"
-   }
+   },
+   "status": "provisional",
+   "status_reason": "neutral prompt (pre-dawn hush, far sea); 27.4 s: too short for S-4 (<120 s) -> replace in town-clock-ambience",
+   "tags": [
+    "diegetic",
+    "face:tan",
+    "face:gece"
+   ],
+   "heard_by": null,
+   "verdict": null,
+   "licence": "elevenlabs-terms (ledger row pending)"
   },
   {
    "id": "amb_pro_workshop_room",
@@ -666,38 +217,15 @@
    "generator": {
     "model": "eleven_text_to_sound_v2",
     "format": "wav_44100"
-   }
-  },
-  {
-   "id": "loop_cmn_clock_tick",
-   "file": "loops/loop_cmn_clock_tick.ogg",
-   "category": "loops",
-   "loop": true,
-   "duration_s": 12.003,
-   "lufs": -24.1,
-   "peak_db": -5.8,
-   "suggested_base_gain_db": -3.0,
-   "chapter": "cmn",
-   "note": "The hometown clock: ABSENT in the prologue, returns in the finale. Also clock rooms.",
-   "channels": 2,
-   "source": "elevenlabs",
-   "owner": "audio_recorded",
-   "seam": {
-    "level_jump_db": 10.49,
-    "level_ratio": 0.32,
-    "spec_dist_db": 6.74,
-    "spec_ratio": 0.22,
-    "click_ratio": 0.0,
-    "score": 0.32
    },
-   "spatial": {
-    "radius_m": 20
-   },
-   "method": "onset_cut",
-   "generator": {
-    "model": "eleven_text_to_sound_v2",
-    "format": "wav_44100"
-   }
+   "status": "provisional",
+   "status_reason": "neutral room tone for the workshop/clock room; 27.4 s loop",
+   "tags": [
+    "diegetic"
+   ],
+   "heard_by": null,
+   "verdict": null,
+   "licence": "elevenlabs-terms (ledger row pending)"
   },
   {
    "id": "loop_cmn_fountain",
@@ -728,7 +256,15 @@
    "generator": {
     "model": "eleven_text_to_sound_v2",
     "format": "wav_44100"
-   }
+   },
+   "status": "provisional",
+   "status_reason": "neutral; Saatli's fountain/trough",
+   "tags": [
+    "diegetic"
+   ],
+   "heard_by": null,
+   "verdict": null,
+   "licence": "elevenlabs-terms (ledger row pending)"
   },
   {
    "id": "loop_cmn_lantern_flame",
@@ -759,7 +295,15 @@
    "generator": {
     "model": "eleven_text_to_sound_v2",
     "format": "wav_44100"
-   }
+   },
+   "status": "provisional",
+   "status_reason": "neutral; his lantern and the oil brackets (fire voice v0)",
+   "tags": [
+    "diegetic"
+   ],
+   "heard_by": null,
+   "verdict": null,
+   "licence": "elevenlabs-terms (ledger row pending)"
   },
   {
    "id": "loop_cmn_pouring_water",
@@ -790,7 +334,15 @@
    "generator": {
     "model": "eleven_text_to_sound_v2",
     "format": "wav_44100"
-   }
+   },
+   "status": "provisional",
+   "status_reason": "neutral; Fatma's can, a hose at noon",
+   "tags": [
+    "diegetic"
+   ],
+   "heard_by": null,
+   "verdict": null,
+   "licence": "elevenlabs-terms (ledger row pending)"
   },
   {
    "id": "loop_cmn_small_fire",
@@ -821,7 +373,15 @@
    "generator": {
     "model": "eleven_text_to_sound_v2",
     "format": "wav_44100"
-   }
+   },
+   "status": "provisional",
+   "status_reason": "neutral; the bakery oven mouth, a stove",
+   "tags": [
+    "diegetic"
+   ],
+   "heard_by": null,
+   "verdict": null,
+   "licence": "elevenlabs-terms (ledger row pending)"
   },
   {
    "id": "loop_cmn_stream",
@@ -852,11 +412,2056 @@
    "generator": {
     "model": "eleven_text_to_sound_v2",
     "format": "wav_44100"
-   }
+   },
+   "status": "provisional",
+   "status_reason": "neutral; gutter run-off after rain",
+   "tags": [
+    "diegetic"
+   ],
+   "heard_by": null,
+   "verdict": null,
+   "licence": "elevenlabs-terms (ledger row pending)"
+  },
+  {
+   "id": "sfx_cmn_candle_catch",
+   "file": "sfx/sfx_cmn_candle_catch.wav",
+   "category": "sfx",
+   "loop": false,
+   "duration_s": 1.216,
+   "lufs": -26.6,
+   "peak_db": -3.0,
+   "suggested_base_gain_db": -8,
+   "chapter": "cmn",
+   "note": "Lighting tapers, candles, lanterns.",
+   "channels": 1,
+   "source": "elevenlabs",
+   "owner": "audio_recorded",
+   "generator": {
+    "model": "eleven_text_to_sound_v2",
+    "format": "wav_44100"
+   },
+   "status": "provisional",
+   "status_reason": "neutral; fire voice 'catch' v0",
+   "tags": [
+    "diegetic"
+   ],
+   "heard_by": null,
+   "verdict": null,
+   "licence": "elevenlabs-terms (ledger row pending)"
+  },
+  {
+   "id": "sfx_cmn_cart_roll",
+   "file": "sfx/sfx_cmn_cart_roll.wav",
+   "category": "sfx",
+   "loop": false,
+   "duration_s": 2.494,
+   "lufs": -22.5,
+   "peak_db": -2.9,
+   "suggested_base_gain_db": -6,
+   "chapter": "cmn",
+   "note": "Pottery cart push (Kapadokya), simit cart.",
+   "channels": 2,
+   "source": "elevenlabs",
+   "owner": "audio_recorded",
+   "generator": {
+    "model": "eleven_text_to_sound_v2",
+    "format": "wav_44100"
+   },
+   "status": "provisional",
+   "status_reason": "neutral; a handcart (P1-P2 body only)",
+   "tags": [
+    "diegetic"
+   ],
+   "heard_by": null,
+   "verdict": null,
+   "licence": "elevenlabs-terms (ledger row pending)"
+  },
+  {
+   "id": "sfx_cmn_cat_meow",
+   "file": "sfx/sfx_cmn_cat_meow.wav",
+   "category": "sfx",
+   "loop": false,
+   "duration_s": 1.2,
+   "lufs": -13.1,
+   "peak_db": -3.0,
+   "suggested_base_gain_db": -8,
+   "chapter": "cmn",
+   "note": "Cats everywhere.",
+   "channels": 1,
+   "source": "elevenlabs",
+   "owner": "audio_recorded",
+   "generator": {
+    "model": "eleven_text_to_sound_v2",
+    "format": "wav_44100"
+   },
+   "status": "provisional",
+   "status_reason": "the ginger cat; prompt says 'sweet' -> listen first",
+   "tags": [
+    "diegetic"
+   ],
+   "heard_by": null,
+   "verdict": null,
+   "licence": "elevenlabs-terms (ledger row pending)"
+  },
+  {
+   "id": "sfx_cmn_cat_purr",
+   "file": "sfx/sfx_cmn_cat_purr.wav",
+   "category": "sfx",
+   "loop": false,
+   "duration_s": 2.996,
+   "lufs": -22.6,
+   "peak_db": -3.0,
+   "suggested_base_gain_db": -10,
+   "chapter": "cmn",
+   "note": "Petting/near cats.",
+   "channels": 1,
+   "source": "elevenlabs",
+   "owner": "audio_recorded",
+   "generator": {
+    "model": "eleven_text_to_sound_v2",
+    "format": "wav_44100"
+   },
+   "status": "provisional",
+   "status_reason": "the cat at her supper (§0c dry humour)",
+   "tags": [
+    "diegetic"
+   ],
+   "heard_by": null,
+   "verdict": null,
+   "licence": "elevenlabs-terms (ledger row pending)"
+  },
+  {
+   "id": "sfx_cmn_crank",
+   "file": "sfx/sfx_cmn_crank.wav",
+   "category": "sfx",
+   "loop": false,
+   "duration_s": 2.23,
+   "lufs": -20.0,
+   "peak_db": -2.4,
+   "suggested_base_gain_db": -6,
+   "chapter": "cmn",
+   "note": "Cranks (generic).",
+   "channels": 1,
+   "source": "elevenlabs",
+   "owner": "audio_recorded",
+   "generator": {
+    "model": "eleven_text_to_sound_v2",
+    "format": "wav_44100"
+   },
+   "status": "provisional",
+   "status_reason": "the grocer's awning crank / the tower's crank lifted and hung back",
+   "tags": [
+    "diegetic"
+   ],
+   "heard_by": null,
+   "verdict": null,
+   "licence": "elevenlabs-terms (ledger row pending)"
+  },
+  {
+   "id": "sfx_cmn_door_wood",
+   "file": "sfx/sfx_cmn_door_wood.wav",
+   "category": "sfx",
+   "loop": false,
+   "duration_s": 2.095,
+   "lufs": -16.0,
+   "peak_db": -2.8,
+   "suggested_base_gain_db": -6,
+   "chapter": "cmn",
+   "note": "Wooden doors, workshop door, cabins.",
+   "channels": 1,
+   "source": "elevenlabs",
+   "owner": "audio_recorded",
+   "generator": {
+    "model": "eleven_text_to_sound_v2",
+    "format": "wav_44100"
+   },
+   "status": "provisional",
+   "status_reason": "workshop door, house doors",
+   "tags": [
+    "diegetic"
+   ],
+   "heard_by": null,
+   "verdict": null,
+   "licence": "elevenlabs-terms (ledger row pending)"
+  },
+  {
+   "id": "sfx_cmn_gate_latch",
+   "file": "sfx/sfx_cmn_gate_latch.wav",
+   "category": "sfx",
+   "loop": false,
+   "duration_s": 0.678,
+   "lufs": -18.8,
+   "peak_db": -1.9,
+   "suggested_base_gain_db": -7,
+   "chapter": "cmn",
+   "note": "Gates and latches (prologue stair gate, launch gate).",
+   "channels": 1,
+   "source": "elevenlabs",
+   "owner": "audio_recorded",
+   "generator": {
+    "model": "eleven_text_to_sound_v2",
+    "format": "wav_44100"
+   },
+   "status": "provisional",
+   "status_reason": "the tower gate, P's stair gate",
+   "tags": [
+    "diegetic"
+   ],
+   "heard_by": null,
+   "verdict": null,
+   "licence": "elevenlabs-terms (ledger row pending)"
+  },
+  {
+   "id": "sfx_cmn_key_turn",
+   "file": "sfx/sfx_cmn_key_turn.wav",
+   "category": "sfx",
+   "loop": false,
+   "duration_s": 0.978,
+   "lufs": -21.1,
+   "peak_db": -2.9,
+   "suggested_base_gain_db": -7,
+   "chapter": "cmn",
+   "note": "Unlocking doors.",
+   "channels": 1,
+   "source": "elevenlabs",
+   "owner": "audio_recorded",
+   "generator": {
+    "model": "eleven_text_to_sound_v2",
+    "format": "wav_44100"
+   },
+   "status": "provisional",
+   "status_reason": "neutral",
+   "tags": [
+    "diegetic"
+   ],
+   "heard_by": null,
+   "verdict": null,
+   "licence": "elevenlabs-terms (ledger row pending)"
+  },
+  {
+   "id": "sfx_cmn_lever",
+   "file": "sfx/sfx_cmn_lever.wav",
+   "category": "sfx",
+   "loop": false,
+   "duration_s": 0.599,
+   "lufs": -23.1,
+   "peak_db": -2.9,
+   "suggested_base_gain_db": -6,
+   "chapter": "cmn",
+   "note": "Levers.",
+   "channels": 1,
+   "source": "elevenlabs",
+   "owner": "audio_recorded",
+   "generator": {
+    "model": "eleven_text_to_sound_v2",
+    "format": "wav_44100"
+   },
+   "status": "provisional",
+   "status_reason": "neutral",
+   "tags": [
+    "diegetic"
+   ],
+   "heard_by": null,
+   "verdict": null,
+   "licence": "elevenlabs-terms (ledger row pending)"
+  },
+  {
+   "id": "sfx_cmn_match_strike",
+   "file": "sfx/sfx_cmn_match_strike.wav",
+   "category": "sfx",
+   "loop": false,
+   "duration_s": 1.332,
+   "lufs": -20.8,
+   "peak_db": -2.6,
+   "suggested_base_gain_db": -7,
+   "chapter": "cmn",
+   "note": "Prologue: lighting Lokum's candle.",
+   "channels": 1,
+   "source": "elevenlabs",
+   "owner": "audio_recorded",
+   "generator": {
+    "model": "eleven_text_to_sound_v2",
+    "format": "wav_44100"
+   },
+   "status": "provisional",
+   "status_reason": "his matchbox (P1, the cover)",
+   "tags": [
+    "diegetic"
+   ],
+   "heard_by": null,
+   "verdict": null,
+   "licence": "elevenlabs-terms (ledger row pending)"
+  },
+  {
+   "id": "sfx_cmn_page_turn",
+   "file": "sfx/sfx_cmn_page_turn.wav",
+   "category": "sfx",
+   "loop": false,
+   "duration_s": 0.808,
+   "lufs": -26.2,
+   "peak_db": -3.0,
+   "suggested_base_gain_db": -8,
+   "chapter": "cmn",
+   "note": "Journal page turn.",
+   "channels": 1,
+   "source": "elevenlabs",
+   "owner": "audio_recorded",
+   "generator": {
+    "model": "eleven_text_to_sound_v2",
+    "format": "wav_44100"
+   },
+   "status": "provisional",
+   "status_reason": "the notebook",
+   "tags": [
+    "diegetic"
+   ],
+   "heard_by": null,
+   "verdict": null,
+   "licence": "elevenlabs-terms (ledger row pending)"
+  },
+  {
+   "id": "sfx_cmn_pencil_scribble",
+   "file": "sfx/sfx_cmn_pencil_scribble.wav",
+   "category": "sfx",
+   "loop": false,
+   "duration_s": 2.0,
+   "lufs": -18.0,
+   "peak_db": -2.6,
+   "suggested_base_gain_db": -9,
+   "chapter": "cmn",
+   "note": "Journal notes, map dotted line drawing.",
+   "channels": 1,
+   "source": "elevenlabs",
+   "owner": "audio_recorded",
+   "generator": {
+    "model": "eleven_text_to_sound_v2",
+    "format": "wav_44100"
+   },
+   "status": "provisional",
+   "status_reason": "Lale's one line in her own hand",
+   "tags": [
+    "diegetic"
+   ],
+   "heard_by": null,
+   "verdict": null,
+   "licence": "elevenlabs-terms (ledger row pending)"
+  },
+  {
+   "id": "sfx_cmn_pickup",
+   "file": "sfx/sfx_cmn_pickup.wav",
+   "category": "sfx",
+   "loop": false,
+   "duration_s": 1.0,
+   "lufs": -31.1,
+   "peak_db": -3.0,
+   "suggested_base_gain_db": -8,
+   "chapter": "cmn",
+   "note": "Pick up any item.",
+   "channels": 1,
+   "source": "elevenlabs",
+   "owner": "audio_recorded",
+   "generator": {
+    "model": "eleven_text_to_sound_v2",
+    "format": "wav_44100"
+   },
+   "status": "provisional",
+   "status_reason": "neutral cloth grab",
+   "tags": [
+    "diegetic"
+   ],
+   "heard_by": null,
+   "verdict": null,
+   "licence": "elevenlabs-terms (ledger row pending)"
+  },
+  {
+   "id": "sfx_cmn_pigeon_flurry",
+   "file": "sfx/sfx_cmn_pigeon_flurry.wav",
+   "category": "sfx",
+   "loop": false,
+   "duration_s": 1.527,
+   "lufs": -16.2,
+   "peak_db": -2.8,
+   "suggested_base_gain_db": -6,
+   "chapter": "cmn",
+   "note": "Pigeons scatter (Kapadokya lofts, Prag).",
+   "channels": 2,
+   "source": "elevenlabs",
+   "owner": "audio_recorded",
+   "generator": {
+    "model": "eleven_text_to_sound_v2",
+    "format": "wav_44100"
+   },
+   "status": "provisional",
+   "status_reason": "the world answer (A7.7: pigeons off a cornice)",
+   "tags": [
+    "diegetic"
+   ],
+   "heard_by": null,
+   "verdict": null,
+   "licence": "elevenlabs-terms (ledger row pending)"
+  },
+  {
+   "id": "sfx_cmn_pottery_clink",
+   "file": "sfx/sfx_cmn_pottery_clink.wav",
+   "category": "sfx",
+   "loop": false,
+   "duration_s": 1.0,
+   "lufs": -20.3,
+   "peak_db": -2.9,
+   "suggested_base_gain_db": -8,
+   "chapter": "cmn",
+   "note": "Pots, jars, stacked pottery.",
+   "channels": 1,
+   "source": "elevenlabs",
+   "owner": "audio_recorded",
+   "generator": {
+    "model": "eleven_text_to_sound_v2",
+    "format": "wav_44100"
+   },
+   "status": "provisional",
+   "status_reason": "plates, pots on the steps",
+   "tags": [
+    "diegetic"
+   ],
+   "heard_by": null,
+   "verdict": null,
+   "licence": "elevenlabs-terms (ledger row pending)"
+  },
+  {
+   "id": "sfx_cmn_putdown",
+   "file": "sfx/sfx_cmn_putdown.wav",
+   "category": "sfx",
+   "loop": false,
+   "duration_s": 0.205,
+   "lufs": -70.0,
+   "peak_db": -3.0,
+   "suggested_base_gain_db": -8,
+   "chapter": "cmn",
+   "note": "Put down / place item.",
+   "channels": 1,
+   "source": "elevenlabs",
+   "owner": "audio_recorded",
+   "generator": {
+    "model": "eleven_text_to_sound_v2",
+    "format": "wav_44100"
+   },
+   "status": "provisional",
+   "status_reason": "referenced by game.json hour_light.sounds.knee; neutral",
+   "tags": [
+    "diegetic"
+   ],
+   "heard_by": null,
+   "verdict": null,
+   "licence": "elevenlabs-terms (ledger row pending)"
+  },
+  {
+   "id": "sfx_cmn_shell_hide",
+   "file": "sfx/sfx_cmn_shell_hide.wav",
+   "category": "sfx",
+   "loop": false,
+   "duration_s": 1.48,
+   "lufs": -19.2,
+   "peak_db": -2.7,
+   "suggested_base_gain_db": -10,
+   "chapter": "cmn",
+   "note": "Lokum hides in his shell when startled (all chapters).",
+   "channels": 1,
+   "source": "elevenlabs",
+   "owner": "audio_recorded",
+   "generator": {
+    "model": "eleven_text_to_sound_v2",
+    "format": "wav_44100"
+   },
+   "status": "provisional",
+   "status_reason": "Lokum's withdrawal (S-5); spectrogram ambiguous -> listen",
+   "tags": [
+    "diegetic"
+   ],
+   "heard_by": null,
+   "verdict": null,
+   "licence": "elevenlabs-terms (ledger row pending)"
+  },
+  {
+   "id": "sfx_cmn_step_stone",
+   "file": "sfx/sfx_cmn_step_stone_01.wav",
+   "category": "sfx",
+   "loop": false,
+   "duration_s": 0.267,
+   "lufs": -70.0,
+   "peak_db": -3.0,
+   "suggested_base_gain_db": -12.0,
+   "chapter": "cmn",
+   "note": "Lale on temple stone and stairs: Nil temple, Japonya steps, tower.",
+   "channels": 1,
+   "source": "elevenlabs",
+   "owner": "audio_recorded",
+   "variants": [
+    "sfx/sfx_cmn_step_stone_01.wav",
+    "sfx/sfx_cmn_step_stone_02.wav",
+    "sfx/sfx_cmn_step_stone_03.wav",
+    "sfx/sfx_cmn_step_stone_04.wav"
+   ],
+   "pitch_variance": 0.05,
+   "generator": {
+    "model": "eleven_text_to_sound_v2",
+    "format": "wav_44100"
+   },
+   "status": "held",
+   "status_reason": "a child's boots (prompt); sandbox_hour's footstep surface uses sfx_cmn_step_stone_01",
+   "tags": [
+    "diegetic"
+   ],
+   "heard_by": null,
+   "verdict": null,
+   "licence": "elevenlabs-terms (ledger row pending)"
+  },
+  {
+   "id": "sfx_kap_rooster_crow",
+   "file": "sfx/sfx_kap_rooster_crow.wav",
+   "category": "sfx",
+   "loop": false,
+   "duration_s": 2.734,
+   "lufs": -15.2,
+   "peak_db": -2.9,
+   "suggested_base_gain_db": -4,
+   "chapter": "kap",
+   "note": "Rooster crows at first light.",
+   "channels": 1,
+   "source": "elevenlabs",
+   "owner": "audio_recorded",
+   "generator": {
+    "model": "eleven_text_to_sound_v2",
+    "format": "wav_44100"
+   },
+   "status": "provisional",
+   "status_reason": "roosters are in Saatli's tan; place-neutral take (rename sfx_sat_rooster_01 when replaced)",
+   "tags": [
+    "diegetic",
+    "face:tan"
+   ],
+   "heard_by": null,
+   "verdict": null,
+   "licence": "elevenlabs-terms (ledger row pending)"
+  },
+  {
+   "id": "sfx_kzy_shutter_clack",
+   "file": "sfx/sfx_kzy_shutter_clack.wav",
+   "category": "sfx",
+   "loop": false,
+   "duration_s": 0.115,
+   "lufs": -70.0,
+   "peak_db": -2.8,
+   "suggested_base_gain_db": -8,
+   "chapter": "kzy",
+   "note": "Lighthouse shutter rhythm (long-short-short) puzzle; play per open/close.",
+   "channels": 1,
+   "source": "elevenlabs",
+   "owner": "audio_recorded",
+   "generator": {
+    "model": "eleven_text_to_sound_v2",
+    "format": "wav_44100"
+   },
+   "status": "provisional",
+   "status_reason": "a wooden shutter closing with a latch: the neighbour's shutter (KF1); journey id, neutral sound",
+   "tags": [
+    "diegetic"
+   ],
+   "heard_by": null,
+   "verdict": null,
+   "licence": "elevenlabs-terms (ledger row pending)"
+  },
+  {
+   "id": "sfx_nil_water_pour",
+   "file": "sfx/sfx_nil_water_pour.wav",
+   "category": "sfx",
+   "loop": false,
+   "duration_s": 2.205,
+   "lufs": -22.5,
+   "peak_db": -3.0,
+   "suggested_base_gain_db": -6,
+   "chapter": "nil",
+   "note": "Filling vessels, water clock.",
+   "channels": 1,
+   "source": "elevenlabs",
+   "owner": "audio_recorded",
+   "generator": {
+    "model": "eleven_text_to_sound_v2",
+    "format": "wav_44100"
+   },
+   "status": "provisional",
+   "status_reason": "water from a jar: Fatma's can; journey id, neutral sound",
+   "tags": [
+    "diegetic"
+   ],
+   "heard_by": null,
+   "verdict": null,
+   "licence": "elevenlabs-terms (ledger row pending)"
+  },
+  {
+   "id": "sfx_prg_clockwork_ratchet",
+   "file": "sfx/sfx_prg_clockwork_ratchet.wav",
+   "category": "sfx",
+   "loop": false,
+   "duration_s": 1.387,
+   "lufs": -24.4,
+   "peak_db": -2.7,
+   "suggested_base_gain_db": -7,
+   "chapter": "prg",
+   "note": "Treadwheel winding, weights.",
+   "channels": 1,
+   "source": "elevenlabs",
+   "owner": "audio_recorded",
+   "generator": {
+    "model": "eleven_text_to_sound_v2",
+    "format": "wav_44100"
+   },
+   "status": "provisional",
+   "status_reason": "winding ratchet: the tower's crank in F, the workshop clocks",
+   "tags": [
+    "diegetic"
+   ],
+   "heard_by": null,
+   "verdict": null,
+   "licence": "elevenlabs-terms (ledger row pending)"
+  },
+  {
+   "id": "sfx_prg_gas_lamp_ignite",
+   "file": "sfx/sfx_prg_gas_lamp_ignite.wav",
+   "category": "sfx",
+   "loop": false,
+   "duration_s": 1.48,
+   "lufs": -28.2,
+   "peak_db": -2.5,
+   "suggested_base_gain_db": -7,
+   "chapter": "prg",
+   "note": "Lamplighter puzzle.",
+   "channels": 1,
+   "source": "elevenlabs",
+   "owner": "audio_recorded",
+   "generator": {
+    "model": "eleven_text_to_sound_v2",
+    "format": "wav_44100"
+   },
+   "status": "held",
+   "status_reason": "Saatli's lamps are oil, not gas; game.json hour_light.sounds.lamp_catch uses it",
+   "tags": [
+    "diegetic"
+   ],
+   "heard_by": null,
+   "verdict": null,
+   "licence": "elevenlabs-terms (ledger row pending)"
+  },
+  {
+   "id": "sfx_prg_gear_click",
+   "file": "sfx/sfx_prg_gear_click.wav",
+   "category": "sfx",
+   "loop": false,
+   "duration_s": 0.569,
+   "lufs": -25.1,
+   "peak_db": -3.0,
+   "suggested_base_gain_db": -6,
+   "chapter": "prg",
+   "note": "Gear placed correctly.",
+   "channels": 1,
+   "source": "elevenlabs",
+   "owner": "audio_recorded",
+   "generator": {
+    "model": "eleven_text_to_sound_v2",
+    "format": "wav_44100"
+   },
+   "status": "provisional",
+   "status_reason": "the watch repairer's bench in the workshop",
+   "tags": [
+    "diegetic"
+   ],
+   "heard_by": null,
+   "verdict": null,
+   "licence": "elevenlabs-terms (ledger row pending)"
+  },
+  {
+   "id": "tun_astrolabe_arc_limit",
+   "file": "tuned/tun_astrolabe_arc_limit.wav",
+   "category": "tuned",
+   "loop": false,
+   "duration_s": 1.0597,
+   "lufs": -23.23,
+   "peak_db": -3.0,
+   "lufs_momentary_max": -20.35,
+   "midi_note": null,
+   "base_gain": 0.7,
+   "suggested_base_gain_db": -3.1,
+   "pitch_variance": 0.0,
+   "channels": 2,
+   "sample_rate": 44100,
+   "source": "synth",
+   "owner": "audio_synth",
+   "note": "end of the time arc: soft padded stop (not an error)",
+   "status": "provisional",
+   "status_reason": "padded stop, not an error sound",
+   "tags": [
+    "diegetic"
+   ],
+   "heard_by": null,
+   "verdict": null,
+   "licence": "own (synthesised in-project)"
+  },
+  {
+   "id": "tun_astrolabe_tick_1",
+   "file": "tuned/tun_astrolabe_tick_1.wav",
+   "category": "tuned",
+   "loop": false,
+   "duration_s": 0.5573,
+   "lufs": -24.44,
+   "peak_db": -3.0,
+   "lufs_momentary_max": -24.44,
+   "midi_note": null,
+   "base_gain": 0.5,
+   "suggested_base_gain_db": -6.0,
+   "pitch_variance": 0.03,
+   "channels": 2,
+   "sample_rate": 44100,
+   "source": "synth",
+   "owner": "audio_synth",
+   "note": "ratchet tick round-robin 1/5",
+   "status": "provisional",
+   "status_reason": "astrolabe ratchet tick (brass, synth)",
+   "tags": [
+    "diegetic"
+   ],
+   "heard_by": null,
+   "verdict": null,
+   "licence": "own (synthesised in-project)"
+  },
+  {
+   "id": "tun_astrolabe_tick_2",
+   "file": "tuned/tun_astrolabe_tick_2.wav",
+   "category": "tuned",
+   "loop": false,
+   "duration_s": 0.5557,
+   "lufs": -24.44,
+   "peak_db": -4.07,
+   "lufs_momentary_max": -24.44,
+   "midi_note": null,
+   "base_gain": 0.5,
+   "suggested_base_gain_db": -6.0,
+   "pitch_variance": 0.03,
+   "channels": 2,
+   "sample_rate": 44100,
+   "source": "synth",
+   "owner": "audio_synth",
+   "note": "ratchet tick round-robin 2/5",
+   "status": "provisional",
+   "status_reason": "astrolabe ratchet tick",
+   "tags": [
+    "diegetic"
+   ],
+   "heard_by": null,
+   "verdict": null,
+   "licence": "own (synthesised in-project)"
+  },
+  {
+   "id": "tun_astrolabe_tick_3",
+   "file": "tuned/tun_astrolabe_tick_3.wav",
+   "category": "tuned",
+   "loop": false,
+   "duration_s": 0.554,
+   "lufs": -24.44,
+   "peak_db": -3.61,
+   "lufs_momentary_max": -24.44,
+   "midi_note": null,
+   "base_gain": 0.5,
+   "suggested_base_gain_db": -6.0,
+   "pitch_variance": 0.03,
+   "channels": 2,
+   "sample_rate": 44100,
+   "source": "synth",
+   "owner": "audio_synth",
+   "note": "ratchet tick round-robin 3/5",
+   "status": "provisional",
+   "status_reason": "astrolabe ratchet tick",
+   "tags": [
+    "diegetic"
+   ],
+   "heard_by": null,
+   "verdict": null,
+   "licence": "own (synthesised in-project)"
+  },
+  {
+   "id": "tun_astrolabe_tick_4",
+   "file": "tuned/tun_astrolabe_tick_4.wav",
+   "category": "tuned",
+   "loop": false,
+   "duration_s": 0.5532,
+   "lufs": -24.44,
+   "peak_db": -3.98,
+   "lufs_momentary_max": -24.44,
+   "midi_note": null,
+   "base_gain": 0.5,
+   "suggested_base_gain_db": -6.0,
+   "pitch_variance": 0.03,
+   "channels": 2,
+   "sample_rate": 44100,
+   "source": "synth",
+   "owner": "audio_synth",
+   "note": "ratchet tick round-robin 4/5",
+   "status": "provisional",
+   "status_reason": "astrolabe ratchet tick",
+   "tags": [
+    "diegetic"
+   ],
+   "heard_by": null,
+   "verdict": null,
+   "licence": "own (synthesised in-project)"
+  },
+  {
+   "id": "tun_astrolabe_tick_5",
+   "file": "tuned/tun_astrolabe_tick_5.wav",
+   "category": "tuned",
+   "loop": false,
+   "duration_s": 0.5494,
+   "lufs": -24.44,
+   "peak_db": -3.88,
+   "lufs_momentary_max": -24.44,
+   "midi_note": null,
+   "base_gain": 0.5,
+   "suggested_base_gain_db": -6.0,
+   "pitch_variance": 0.03,
+   "channels": 2,
+   "sample_rate": 44100,
+   "source": "synth",
+   "owner": "audio_synth",
+   "note": "ratchet tick round-robin 5/5",
+   "status": "provisional",
+   "status_reason": "astrolabe ratchet tick",
+   "tags": [
+    "diegetic"
+   ],
+   "heard_by": null,
+   "verdict": null,
+   "licence": "own (synthesised in-project)"
+  },
+  {
+   "id": "tun_bell_lokum_1",
+   "file": "tuned/tun_bell_lokum_1.wav",
+   "category": "tuned",
+   "loop": false,
+   "duration_s": 1.5048,
+   "lufs": -14.12,
+   "peak_db": -4.65,
+   "lufs_momentary_max": -9.91,
+   "midi_note": 93,
+   "base_gain": 0.45,
+   "suggested_base_gain_db": -6.9,
+   "pitch_variance": 0.0,
+   "channels": 2,
+   "sample_rate": 44100,
+   "source": "synth",
+   "owner": "audio_synth",
+   "note": "Lokum's small shell bell (A6), tinkle variant 1/6",
+   "pitch_hz": 1759.997,
+   "pitch_error_cents": -0.0,
+   "status": "provisional",
+   "status_reason": "Lokum's bell v0 (synth A6); re-render heavier, brass on a lantern (S-5)",
+   "tags": [
+    "diegetic"
+   ],
+   "heard_by": null,
+   "verdict": null,
+   "licence": "own (synthesised in-project)",
+   "note_original": "Lokum's tiny shell bell (A6), tinkle variant 1/6"
+  },
+  {
+   "id": "tun_bell_lokum_2",
+   "file": "tuned/tun_bell_lokum_2.wav",
+   "category": "tuned",
+   "loop": false,
+   "duration_s": 1.6444,
+   "lufs": -15.02,
+   "peak_db": -3.0,
+   "lufs_momentary_max": -9.91,
+   "midi_note": 93,
+   "base_gain": 0.45,
+   "suggested_base_gain_db": -6.9,
+   "pitch_variance": 0.0,
+   "channels": 2,
+   "sample_rate": 44100,
+   "source": "synth",
+   "owner": "audio_synth",
+   "note": "Lokum's small shell bell (A6), tinkle variant 2/6",
+   "pitch_hz": 1759.985,
+   "pitch_error_cents": -0.01,
+   "status": "provisional",
+   "status_reason": "Lokum's bell v0",
+   "tags": [
+    "diegetic"
+   ],
+   "heard_by": null,
+   "verdict": null,
+   "licence": "own (synthesised in-project)",
+   "note_original": "Lokum's tiny shell bell (A6), tinkle variant 2/6"
+  },
+  {
+   "id": "tun_bell_lokum_3",
+   "file": "tuned/tun_bell_lokum_3.wav",
+   "category": "tuned",
+   "loop": false,
+   "duration_s": 1.6588,
+   "lufs": -14.01,
+   "peak_db": -4.7,
+   "lufs_momentary_max": -9.91,
+   "midi_note": 93,
+   "base_gain": 0.45,
+   "suggested_base_gain_db": -6.9,
+   "pitch_variance": 0.0,
+   "channels": 2,
+   "sample_rate": 44100,
+   "source": "synth",
+   "owner": "audio_synth",
+   "note": "Lokum's small shell bell (A6), tinkle variant 3/6",
+   "pitch_hz": 1759.993,
+   "pitch_error_cents": -0.01,
+   "status": "provisional",
+   "status_reason": "Lokum's bell v0",
+   "tags": [
+    "diegetic"
+   ],
+   "heard_by": null,
+   "verdict": null,
+   "licence": "own (synthesised in-project)",
+   "note_original": "Lokum's tiny shell bell (A6), tinkle variant 3/6"
+  },
+  {
+   "id": "tun_bell_lokum_4",
+   "file": "tuned/tun_bell_lokum_4.wav",
+   "category": "tuned",
+   "loop": false,
+   "duration_s": 1.5206,
+   "lufs": -13.39,
+   "peak_db": -4.43,
+   "lufs_momentary_max": -9.91,
+   "midi_note": 93,
+   "base_gain": 0.45,
+   "suggested_base_gain_db": -6.9,
+   "pitch_variance": 0.0,
+   "channels": 2,
+   "sample_rate": 44100,
+   "source": "synth",
+   "owner": "audio_synth",
+   "note": "Lokum's small shell bell (A6), tinkle variant 4/6",
+   "pitch_hz": 1759.996,
+   "pitch_error_cents": -0.0,
+   "status": "provisional",
+   "status_reason": "Lokum's bell v0",
+   "tags": [
+    "diegetic"
+   ],
+   "heard_by": null,
+   "verdict": null,
+   "licence": "own (synthesised in-project)",
+   "note_original": "Lokum's tiny shell bell (A6), tinkle variant 4/6"
+  },
+  {
+   "id": "tun_bell_lokum_5",
+   "file": "tuned/tun_bell_lokum_5.wav",
+   "category": "tuned",
+   "loop": false,
+   "duration_s": 1.4878,
+   "lufs": -13.28,
+   "peak_db": -5.25,
+   "lufs_momentary_max": -9.91,
+   "midi_note": 93,
+   "base_gain": 0.45,
+   "suggested_base_gain_db": -6.9,
+   "pitch_variance": 0.0,
+   "channels": 2,
+   "sample_rate": 44100,
+   "source": "synth",
+   "owner": "audio_synth",
+   "note": "Lokum's small shell bell (A6), tinkle variant 5/6",
+   "pitch_hz": 1759.997,
+   "pitch_error_cents": -0.0,
+   "status": "provisional",
+   "status_reason": "Lokum's bell v0",
+   "tags": [
+    "diegetic"
+   ],
+   "heard_by": null,
+   "verdict": null,
+   "licence": "own (synthesised in-project)",
+   "note_original": "Lokum's tiny shell bell (A6), tinkle variant 5/6"
+  },
+  {
+   "id": "tun_bell_lokum_6",
+   "file": "tuned/tun_bell_lokum_6.wav",
+   "category": "tuned",
+   "loop": false,
+   "duration_s": 1.5984,
+   "lufs": -14.23,
+   "peak_db": -3.47,
+   "lufs_momentary_max": -9.91,
+   "midi_note": 93,
+   "base_gain": 0.45,
+   "suggested_base_gain_db": -6.9,
+   "pitch_variance": 0.0,
+   "channels": 2,
+   "sample_rate": 44100,
+   "source": "synth",
+   "owner": "audio_synth",
+   "note": "Lokum's small shell bell (A6), tinkle variant 6/6",
+   "pitch_hz": 1759.991,
+   "pitch_error_cents": -0.01,
+   "status": "provisional",
+   "status_reason": "Lokum's bell v0",
+   "tags": [
+    "diegetic"
+   ],
+   "heard_by": null,
+   "verdict": null,
+   "licence": "own (synthesised in-project)",
+   "note_original": "Lokum's tiny shell bell (A6), tinkle variant 6/6"
+  },
+  {
+   "id": "tun_chime_glass_a6",
+   "file": "tuned/tun_chime_glass_a6.wav",
+   "category": "tuned",
+   "loop": false,
+   "duration_s": 3.9293,
+   "lufs": -15.45,
+   "peak_db": -6.14,
+   "lufs_momentary_max": -9.58,
+   "midi_note": 93,
+   "base_gain": 0.6,
+   "suggested_base_gain_db": -4.4,
+   "pitch_variance": 0.0,
+   "channels": 2,
+   "sample_rate": 44100,
+   "source": "synth",
+   "owner": "audio_synth",
+   "note": "soft glass chime (astrolabe/UI), felt mallet",
+   "pitch_hz": 1760.148,
+   "pitch_error_cents": 0.15,
+   "status": "held",
+   "status_reason": "glass chime; game.json lens note",
+   "tags": [
+    "diegetic"
+   ],
+   "heard_by": null,
+   "verdict": null,
+   "licence": "own (synthesised in-project)"
+  },
+  {
+   "id": "tun_chime_glass_c6",
+   "file": "tuned/tun_chime_glass_c6.wav",
+   "category": "tuned",
+   "loop": false,
+   "duration_s": 4.3385,
+   "lufs": -14.64,
+   "peak_db": -5.71,
+   "lufs_momentary_max": -9.58,
+   "midi_note": 84,
+   "base_gain": 0.6,
+   "suggested_base_gain_db": -4.4,
+   "pitch_variance": 0.0,
+   "channels": 2,
+   "sample_rate": 44100,
+   "source": "synth",
+   "owner": "audio_synth",
+   "note": "soft glass chime (astrolabe/UI), felt mallet",
+   "pitch_hz": 1046.67,
+   "pitch_error_cents": 0.28,
+   "status": "held",
+   "status_reason": "glass chime (retired timbre); game.json lens note",
+   "tags": [
+    "diegetic"
+   ],
+   "heard_by": null,
+   "verdict": null,
+   "licence": "own (synthesised in-project)"
+  },
+  {
+   "id": "tun_chime_glass_d6",
+   "file": "tuned/tun_chime_glass_d6.wav",
+   "category": "tuned",
+   "loop": false,
+   "duration_s": 4.4466,
+   "lufs": -14.08,
+   "peak_db": -4.38,
+   "lufs_momentary_max": -9.58,
+   "midi_note": 86,
+   "base_gain": 0.6,
+   "suggested_base_gain_db": -4.4,
+   "pitch_variance": 0.0,
+   "channels": 2,
+   "sample_rate": 44100,
+   "source": "synth",
+   "owner": "audio_synth",
+   "note": "soft glass chime (astrolabe/UI), felt mallet",
+   "pitch_hz": 1174.793,
+   "pitch_error_cents": 0.2,
+   "status": "held",
+   "status_reason": "glass chime; game.json lens note",
+   "tags": [
+    "diegetic"
+   ],
+   "heard_by": null,
+   "verdict": null,
+   "licence": "own (synthesised in-project)"
+  },
+  {
+   "id": "tun_chime_glass_e6",
+   "file": "tuned/tun_chime_glass_e6.wav",
+   "category": "tuned",
+   "loop": false,
+   "duration_s": 4.4327,
+   "lufs": -13.98,
+   "peak_db": -5.54,
+   "lufs_momentary_max": -9.58,
+   "midi_note": 88,
+   "base_gain": 0.6,
+   "suggested_base_gain_db": -4.4,
+   "pitch_variance": 0.0,
+   "channels": 2,
+   "sample_rate": 44100,
+   "source": "synth",
+   "owner": "audio_synth",
+   "note": "soft glass chime (astrolabe/UI), felt mallet",
+   "pitch_hz": 1319.016,
+   "pitch_error_cents": 0.66,
+   "status": "held",
+   "status_reason": "glass chime; game.json lens note",
+   "tags": [
+    "diegetic"
+   ],
+   "heard_by": null,
+   "verdict": null,
+   "licence": "own (synthesised in-project)"
+  },
+  {
+   "id": "tun_chime_glass_g6",
+   "file": "tuned/tun_chime_glass_g6.wav",
+   "category": "tuned",
+   "loop": false,
+   "duration_s": 4.1461,
+   "lufs": -14.63,
+   "peak_db": -6.77,
+   "lufs_momentary_max": -9.58,
+   "midi_note": 91,
+   "base_gain": 0.6,
+   "suggested_base_gain_db": -4.4,
+   "pitch_variance": 0.0,
+   "channels": 2,
+   "sample_rate": 44100,
+   "source": "synth",
+   "owner": "audio_synth",
+   "note": "soft glass chime (astrolabe/UI), felt mallet",
+   "pitch_hz": 1568.092,
+   "pitch_error_cents": 0.12,
+   "status": "held",
+   "status_reason": "glass chime; game.json lens note",
+   "tags": [
+    "diegetic"
+   ],
+   "heard_by": null,
+   "verdict": null,
+   "licence": "own (synthesised in-project)"
+  },
+  {
+   "id": "tun_clock_tick",
+   "file": "tuned/tun_clock_tick.wav",
+   "category": "tuned",
+   "loop": false,
+   "duration_s": 0.7029,
+   "lufs": -25.43,
+   "peak_db": -4.65,
+   "lufs_momentary_max": -25.43,
+   "midi_note": null,
+   "base_gain": 0.6,
+   "suggested_base_gain_db": -4.4,
+   "pitch_variance": 0.02,
+   "channels": 2,
+   "sample_rate": 44100,
+   "source": "synth",
+   "owner": "audio_synth",
+   "note": "tower clock escapement: tick (bright pallet)",
+   "status": "keep",
+   "status_reason": "synth escapement; F and private clocks only (T7: never before F in Saatli's street)",
+   "tags": [
+    "diegetic",
+    "calendar:f_only"
+   ],
+   "heard_by": null,
+   "verdict": null,
+   "licence": "own (synthesised in-project)"
+  },
+  {
+   "id": "tun_clock_tick_loop",
+   "file": "tuned/tun_clock_tick_loop.wav",
+   "category": "tuned",
+   "loop": true,
+   "duration_s": 10.0,
+   "lufs": -26.21,
+   "peak_db": -3.0,
+   "lufs_momentary_max": -24.74,
+   "midi_note": null,
+   "base_gain": 0.6,
+   "suggested_base_gain_db": -4.4,
+   "pitch_variance": 0.0,
+   "channels": 2,
+   "sample_rate": 44100,
+   "source": "synth",
+   "owner": "audio_synth",
+   "note": "10 s seamless tick-tock loop, 1 beat/s (finale; absent in prologue)",
+   "seam": {
+    "jump_ratio": 0.0,
+    "curv_ratio": 0.001,
+    "spec_ratio": 0.0
+   },
+   "status": "keep",
+   "status_reason": "synth 1 beat/s loop: F only (the reserved peak, the clock ticking)",
+   "tags": [
+    "diegetic",
+    "calendar:f_only"
+   ],
+   "heard_by": null,
+   "verdict": null,
+   "licence": "own (synthesised in-project)"
+  },
+  {
+   "id": "tun_clock_tock",
+   "file": "tuned/tun_clock_tock.wav",
+   "category": "tuned",
+   "loop": false,
+   "duration_s": 0.7602,
+   "lufs": -27.53,
+   "peak_db": -6.28,
+   "lufs_momentary_max": -27.53,
+   "midi_note": null,
+   "base_gain": 0.6,
+   "suggested_base_gain_db": -4.4,
+   "pitch_variance": 0.02,
+   "channels": 2,
+   "sample_rate": 44100,
+   "source": "synth",
+   "owner": "audio_synth",
+   "note": "tower clock escapement: tock (rounder pallet)",
+   "status": "keep",
+   "status_reason": "synth escapement; the dry 'tock' of a fixed flame / refusal (ACTION §6.1); F clocks",
+   "tags": [
+    "diegetic"
+   ],
+   "heard_by": null,
+   "verdict": null,
+   "licence": "own (synthesised in-project)"
+  },
+  {
+   "id": "tun_wind_gust_1",
+   "file": "tuned/tun_wind_gust_1.wav",
+   "category": "tuned",
+   "loop": false,
+   "duration_s": 3.8939,
+   "lufs": -17.31,
+   "peak_db": -4.69,
+   "lufs_momentary_max": -13.19,
+   "midi_note": null,
+   "base_gain": 0.5,
+   "suggested_base_gain_db": -6.0,
+   "pitch_variance": 0.0,
+   "channels": 2,
+   "sample_rate": 44100,
+   "source": "synth",
+   "owner": "audio_synth",
+   "note": "soft wind gust swell 1/4",
+   "status": "keep",
+   "status_reason": "synth wind gust, neutral; weather:poyraz/lodos scatter",
+   "tags": [
+    "diegetic",
+    "weather:poyraz",
+    "weather:lodos"
+   ],
+   "heard_by": null,
+   "verdict": null,
+   "licence": "own (synthesised in-project)"
+  },
+  {
+   "id": "tun_wind_gust_2",
+   "file": "tuned/tun_wind_gust_2.wav",
+   "category": "tuned",
+   "loop": false,
+   "duration_s": 4.686,
+   "lufs": -16.56,
+   "peak_db": -3.0,
+   "lufs_momentary_max": -13.19,
+   "midi_note": null,
+   "base_gain": 0.5,
+   "suggested_base_gain_db": -6.0,
+   "pitch_variance": 0.0,
+   "channels": 2,
+   "sample_rate": 44100,
+   "source": "synth",
+   "owner": "audio_synth",
+   "note": "soft wind gust swell 2/4",
+   "status": "keep",
+   "status_reason": "synth wind gust, neutral; weather scatter",
+   "tags": [
+    "diegetic",
+    "weather:poyraz",
+    "weather:lodos"
+   ],
+   "heard_by": null,
+   "verdict": null,
+   "licence": "own (synthesised in-project)"
+  },
+  {
+   "id": "tun_wind_gust_3",
+   "file": "tuned/tun_wind_gust_3.wav",
+   "category": "tuned",
+   "loop": false,
+   "duration_s": 5.2716,
+   "lufs": -17.2,
+   "peak_db": -4.54,
+   "lufs_momentary_max": -13.19,
+   "midi_note": null,
+   "base_gain": 0.5,
+   "suggested_base_gain_db": -6.0,
+   "pitch_variance": 0.0,
+   "channels": 2,
+   "sample_rate": 44100,
+   "source": "synth",
+   "owner": "audio_synth",
+   "note": "soft wind gust swell 3/4",
+   "status": "keep",
+   "status_reason": "synth wind gust, neutral; weather scatter",
+   "tags": [
+    "diegetic",
+    "weather:poyraz",
+    "weather:lodos"
+   ],
+   "heard_by": null,
+   "verdict": null,
+   "licence": "own (synthesised in-project)"
+  },
+  {
+   "id": "tun_wind_gust_4",
+   "file": "tuned/tun_wind_gust_4.wav",
+   "category": "tuned",
+   "loop": false,
+   "duration_s": 4.2843,
+   "lufs": -17.49,
+   "peak_db": -3.46,
+   "lufs_momentary_max": -13.19,
+   "midi_note": null,
+   "base_gain": 0.5,
+   "suggested_base_gain_db": -6.0,
+   "pitch_variance": 0.0,
+   "channels": 2,
+   "sample_rate": 44100,
+   "source": "synth",
+   "owner": "audio_synth",
+   "note": "soft wind gust swell 4/4",
+   "status": "keep",
+   "status_reason": "synth wind gust, neutral; weather scatter",
+   "tags": [
+    "diegetic",
+    "weather:poyraz",
+    "weather:lodos"
+   ],
+   "heard_by": null,
+   "verdict": null,
+   "licence": "own (synthesised in-project)"
+  },
+  {
+   "id": "ui_back",
+   "file": "ui/ui_back.wav",
+   "category": "ui",
+   "loop": false,
+   "duration_s": 1.0902,
+   "lufs": -15.77,
+   "peak_db": -3.0,
+   "lufs_momentary_max": -13.96,
+   "midi_note": null,
+   "base_gain": 0.55,
+   "suggested_base_gain_db": -5.2,
+   "pitch_variance": 0.0,
+   "channels": 2,
+   "sample_rate": 44100,
+   "source": "synth",
+   "owner": "audio_synth",
+   "note": "back: two muted plucks G5->C5",
+   "status": "provisional",
+   "status_reason": "two muted plucks; instrument-world UI v0",
+   "tags": [
+    "ui"
+   ],
+   "heard_by": null,
+   "verdict": null,
+   "licence": "own (synthesised in-project)"
+  },
+  {
+   "id": "ui_menu_move",
+   "file": "ui/ui_menu_move.wav",
+   "category": "ui",
+   "loop": false,
+   "duration_s": 0.5232,
+   "lufs": -22.55,
+   "peak_db": -3.0,
+   "lufs_momentary_max": -22.55,
+   "midi_note": null,
+   "base_gain": 0.5,
+   "suggested_base_gain_db": -6.0,
+   "pitch_variance": 0.0,
+   "channels": 2,
+   "sample_rate": 44100,
+   "source": "synth",
+   "owner": "audio_synth",
+   "note": "menu cursor move: small soft wooden-glass tik",
+   "status": "provisional",
+   "status_reason": "soft wooden tik",
+   "tags": [
+    "ui"
+   ],
+   "heard_by": null,
+   "verdict": null,
+   "licence": "own (synthesised in-project)",
+   "note_original": "menu cursor move: tiny soft wooden-glass tik"
+  },
+  {
+   "id": "ui_not_yet",
+   "file": "ui/ui_not_yet.wav",
+   "category": "ui",
+   "loop": false,
+   "duration_s": 0.6946,
+   "lufs": -23.08,
+   "peak_db": -3.0,
+   "lufs_momentary_max": -20.98,
+   "midi_note": null,
+   "base_gain": 0.6,
+   "suggested_base_gain_db": -4.4,
+   "pitch_variance": 0.0,
+   "channels": 2,
+   "sample_rate": 44100,
+   "source": "synth",
+   "owner": "audio_synth",
+   "note": "'not yet': gentle wooden tock-tock (no fail sounds)",
+   "status": "provisional",
+   "status_reason": "wooden tock-tock, no fail sound",
+   "tags": [
+    "ui"
+   ],
+   "heard_by": null,
+   "verdict": null,
+   "licence": "own (synthesised in-project)"
+  },
+  {
+   "id": "ui_select",
+   "file": "ui/ui_select.wav",
+   "category": "ui",
+   "loop": false,
+   "duration_s": 1.3048,
+   "lufs": -15.78,
+   "peak_db": -3.0,
+   "lufs_momentary_max": -11.41,
+   "midi_note": null,
+   "base_gain": 0.6,
+   "suggested_base_gain_db": -4.4,
+   "pitch_variance": 0.0,
+   "channels": 2,
+   "sample_rate": 44100,
+   "source": "synth",
+   "owner": "audio_synth",
+   "note": "select: two plucks G5->C6",
+   "status": "provisional",
+   "status_reason": "two plucks; referenced by probe data; check it is not a rising reward figure",
+   "tags": [
+    "ui"
+   ],
+   "heard_by": null,
+   "verdict": null,
+   "licence": "own (synthesised in-project)"
+  }
+ ],
+ "direction": "docs/AUDIO_DIRECTION.md",
+ "retired": [
+  {
+   "id": "amb_fin_festival_square",
+   "file": "_archive_storybook/ambience/amb_fin_festival_square.ogg",
+   "category": "ambience",
+   "loop": true,
+   "duration_s": 27.4,
+   "lufs": -24.1,
+   "peak_db": -3.6,
+   "suggested_base_gain_db": -2.0,
+   "chapter": "fin",
+   "note": "Finale square after the clock runs.",
+   "channels": 2,
+   "source": "elevenlabs",
+   "owner": "audio_recorded",
+   "seam": {
+    "level_jump_db": 2.16,
+    "level_ratio": 0.42,
+    "spec_dist_db": 4.75,
+    "spec_ratio": 0.76,
+    "click_ratio": 0.44,
+    "score": 0.76
+   },
+   "hours": "06:00-20:00",
+   "method": "equal_power_xfade",
+   "generator": {
+    "model": "eleven_text_to_sound_v2",
+    "format": "wav_44100"
+   },
+   "status": "retired",
+   "retired_reason": "journey place (old finale); words: cheerful, children, happy",
+   "retired_on": "2026-11-27"
+  },
+  {
+   "id": "amb_fin_morning_birds_sea",
+   "file": "_archive_storybook/ambience/amb_fin_morning_birds_sea.ogg",
+   "category": "ambience",
+   "loop": true,
+   "duration_s": 27.4,
+   "lufs": -24.3,
+   "peak_db": -5.7,
+   "suggested_base_gain_db": 0.0,
+   "chapter": "fin",
+   "note": "Finale from first light; whole day.",
+   "channels": 2,
+   "source": "elevenlabs",
+   "owner": "audio_recorded",
+   "seam": {
+    "level_jump_db": 2.62,
+    "level_ratio": 0.35,
+    "spec_dist_db": 3.55,
+    "spec_ratio": 0.57,
+    "click_ratio": 0.28,
+    "score": 0.57
+   },
+   "hours": "05:00-18:00",
+   "method": "equal_power_xfade",
+   "generator": {
+    "model": "eleven_text_to_sound_v2",
+    "format": "wav_44100"
+   },
+   "status": "retired",
+   "retired_reason": "journey place (old finale); words: happily",
+   "retired_on": "2026-11-27"
+  },
+  {
+   "id": "amb_fin_town_morning",
+   "file": "_archive_storybook/ambience/amb_fin_town_morning.ogg",
+   "category": "ambience",
+   "loop": true,
+   "duration_s": 27.4,
+   "lufs": -24.1,
+   "peak_db": -1.8,
+   "suggested_base_gain_db": 0.0,
+   "chapter": "fin",
+   "note": "Finale after sunrise, town streets.",
+   "channels": 2,
+   "source": "elevenlabs",
+   "owner": "audio_recorded",
+   "seam": {
+    "level_jump_db": 0.01,
+    "level_ratio": 0.0,
+    "spec_dist_db": 3.68,
+    "spec_ratio": 0.65,
+    "click_ratio": 0.36,
+    "score": 0.65
+   },
+   "hours": "05:30-12:00",
+   "method": "equal_power_xfade",
+   "generator": {
+    "model": "eleven_text_to_sound_v2",
+    "format": "wav_44100"
+   },
+   "status": "retired",
+   "retired_reason": "journey place (old finale); words: cheerful, children",
+   "retired_on": "2026-11-27"
+  },
+  {
+   "id": "amb_jpn_bamboo_snow",
+   "file": "_archive_storybook/ambience/amb_jpn_bamboo_snow.ogg",
+   "category": "ambience",
+   "loop": true,
+   "duration_s": 27.1,
+   "lufs": -24.3,
+   "peak_db": -1.7,
+   "suggested_base_gain_db": -2.0,
+   "chapter": "jpn",
+   "note": "Bamboo path and temple steps.",
+   "channels": 2,
+   "source": "elevenlabs",
+   "owner": "audio_recorded",
+   "seam": {
+    "level_jump_db": 8.04,
+    "level_ratio": 0.57,
+    "spec_dist_db": 5.98,
+    "spec_ratio": 0.47,
+    "click_ratio": 0.29,
+    "score": 0.57
+   },
+   "hours": "always",
+   "method": "equal_power_xfade",
+   "generator": {
+    "model": "eleven_text_to_sound_v2",
+    "format": "wav_44100"
+   },
+   "status": "retired",
+   "retired_reason": "journey place (Japonya)",
+   "retired_on": "2026-11-27"
+  },
+  {
+   "id": "amb_jpn_hot_spring",
+   "file": "_archive_storybook/ambience/amb_jpn_hot_spring.ogg",
+   "category": "ambience",
+   "loop": true,
+   "duration_s": 27.4,
+   "lufs": -24.2,
+   "peak_db": -15.5,
+   "suggested_base_gain_db": 0.0,
+   "chapter": "jpn",
+   "note": "Hot spring and vermilion bridge.",
+   "channels": 2,
+   "source": "elevenlabs",
+   "owner": "audio_recorded",
+   "seam": {
+    "level_jump_db": 0.06,
+    "level_ratio": 0.08,
+    "spec_dist_db": 4.33,
+    "spec_ratio": 0.95,
+    "click_ratio": 0.91,
+    "score": 0.95
+   },
+   "hours": "always",
+   "method": "equal_power_xfade",
+   "generator": {
+    "model": "eleven_text_to_sound_v2",
+    "format": "wav_44100"
+   },
+   "status": "retired",
+   "retired_reason": "journey place (Japonya)",
+   "retired_on": "2026-11-27"
+  },
+  {
+   "id": "amb_jpn_snow_wind",
+   "file": "_archive_storybook/ambience/amb_jpn_snow_wind.ogg",
+   "category": "ambience",
+   "loop": true,
+   "duration_s": 27.4,
+   "lufs": -24.0,
+   "peak_db": -7.4,
+   "suggested_base_gain_db": 0.0,
+   "chapter": "jpn",
+   "note": "Japonya base bed, outdoors.",
+   "channels": 2,
+   "source": "elevenlabs",
+   "owner": "audio_recorded",
+   "seam": {
+    "level_jump_db": 0.86,
+    "level_ratio": 0.34,
+    "spec_dist_db": 1.77,
+    "spec_ratio": 0.39,
+    "click_ratio": 0.55,
+    "score": 0.55
+   },
+   "hours": "always",
+   "method": "equal_power_xfade",
+   "generator": {
+    "model": "eleven_text_to_sound_v2",
+    "format": "wav_44100"
+   },
+   "status": "retired",
+   "retired_reason": "journey place (Japonya)",
+   "retired_on": "2026-11-27"
+  },
+  {
+   "id": "amb_kap_launch_field",
+   "file": "_archive_storybook/ambience/amb_kap_launch_field.ogg",
+   "category": "ambience",
+   "loop": true,
+   "duration_s": 27.4,
+   "lufs": -24.0,
+   "peak_db": -9.2,
+   "suggested_base_gain_db": -2.0,
+   "chapter": "kap",
+   "note": "Launch field and balloon ride.",
+   "channels": 2,
+   "source": "elevenlabs",
+   "owner": "audio_recorded",
+   "seam": {
+    "level_jump_db": 2.77,
+    "level_ratio": 0.85,
+    "spec_dist_db": 3.42,
+    "spec_ratio": 0.75,
+    "click_ratio": 0.62,
+    "score": 0.85
+   },
+   "hours": "05:40-07:15",
+   "method": "equal_power_xfade",
+   "generator": {
+    "model": "eleven_text_to_sound_v2",
+    "format": "wav_44100"
+   },
+   "status": "retired",
+   "retired_reason": "journey place (Kapadokya)",
+   "retired_on": "2026-11-27"
+  },
+  {
+   "id": "amb_kap_valley_wind",
+   "file": "_archive_storybook/ambience/amb_kap_valley_wind.ogg",
+   "category": "ambience",
+   "loop": true,
+   "duration_s": 27.4,
+   "lufs": -24.0,
+   "peak_db": -11.6,
+   "suggested_base_gain_db": 0.0,
+   "chapter": "kap",
+   "note": "Kapadokya base bed, all hours; louder before 05:50 and after 06:40 (the wind sock).",
+   "channels": 2,
+   "source": "elevenlabs",
+   "owner": "audio_recorded",
+   "seam": {
+    "level_jump_db": 0.44,
+    "level_ratio": 0.23,
+    "spec_dist_db": 2.74,
+    "spec_ratio": 0.63,
+    "click_ratio": 0.84,
+    "score": 0.84
+   },
+   "hours": "04:45-07:15",
+   "method": "equal_power_xfade",
+   "generator": {
+    "model": "eleven_text_to_sound_v2",
+    "format": "wav_44100"
+   },
+   "status": "retired",
+   "retired_reason": "journey place (Kapadokya)",
+   "retired_on": "2026-11-27"
+  },
+  {
+   "id": "amb_kap_village_waking",
+   "file": "_archive_storybook/ambience/amb_kap_village_waking.ogg",
+   "category": "ambience",
+   "loop": true,
+   "duration_s": 27.4,
+   "lufs": -24.0,
+   "peak_db": -9.6,
+   "suggested_base_gain_db": -2.0,
+   "chapter": "kap",
+   "note": "Village beats; from ~06:00.",
+   "channels": 2,
+   "source": "elevenlabs",
+   "owner": "audio_recorded",
+   "seam": {
+    "level_jump_db": 1.78,
+    "level_ratio": 0.4,
+    "spec_dist_db": 5.33,
+    "spec_ratio": 1.01,
+    "click_ratio": 0.5,
+    "score": 1.01
+   },
+   "hours": "06:00-07:15",
+   "method": "equal_power_xfade",
+   "generator": {
+    "model": "eleven_text_to_sound_v2",
+    "format": "wav_44100"
+   },
+   "status": "retired",
+   "retired_reason": "journey place (Kapadokya)",
+   "retired_on": "2026-11-27"
+  },
+  {
+   "id": "amb_kzy_arctic_wind",
+   "file": "_archive_storybook/ambience/amb_kzy_arctic_wind.ogg",
+   "category": "ambience",
+   "loop": true,
+   "duration_s": 27.4,
+   "lufs": -24.1,
+   "peak_db": -11.5,
+   "suggested_base_gain_db": 0.0,
+   "chapter": "kzy",
+   "note": "Kuzey base bed, outdoors.",
+   "channels": 2,
+   "source": "elevenlabs",
+   "owner": "audio_recorded",
+   "seam": {
+    "level_jump_db": 0.06,
+    "level_ratio": 0.03,
+    "spec_dist_db": 2.18,
+    "spec_ratio": 0.48,
+    "click_ratio": 0.96,
+    "score": 0.96
+   },
+   "hours": "always",
+   "method": "equal_power_xfade",
+   "generator": {
+    "model": "eleven_text_to_sound_v2",
+    "format": "wav_44100"
+   },
+   "status": "retired",
+   "retired_reason": "journey place (Kuzey)",
+   "retired_on": "2026-11-27"
+  },
+  {
+   "id": "amb_kzy_fjord_boats",
+   "file": "_archive_storybook/ambience/amb_kzy_fjord_boats.ogg",
+   "category": "ambience",
+   "loop": true,
+   "duration_s": 27.0,
+   "lufs": -24.3,
+   "peak_db": -1.7,
+   "suggested_base_gain_db": 0.0,
+   "chapter": "kzy",
+   "note": "Pier, stilt cabins, causeway.",
+   "channels": 2,
+   "source": "elevenlabs",
+   "owner": "audio_recorded",
+   "seam": {
+    "level_jump_db": 4.77,
+    "level_ratio": 0.49,
+    "spec_dist_db": 6.69,
+    "spec_ratio": 0.75,
+    "click_ratio": 0.04,
+    "score": 0.75
+   },
+   "hours": "always",
+   "method": "equal_power_xfade",
+   "generator": {
+    "model": "eleven_text_to_sound_v2",
+    "format": "wav_44100"
+   },
+   "status": "retired",
+   "retired_reason": "journey place (Kuzey)",
+   "retired_on": "2026-11-27"
+  },
+  {
+   "id": "amb_kzy_seabirds",
+   "file": "_archive_storybook/ambience/amb_kzy_seabirds.ogg",
+   "category": "ambience",
+   "loop": true,
+   "duration_s": 27.4,
+   "lufs": -24.1,
+   "peak_db": -10.6,
+   "suggested_base_gain_db": -3.0,
+   "chapter": "kzy",
+   "note": "Skerry and lighthouse; thins toward midnight.",
+   "channels": 2,
+   "source": "elevenlabs",
+   "owner": "audio_recorded",
+   "seam": {
+    "level_jump_db": 0.73,
+    "level_ratio": 0.36,
+    "spec_dist_db": 3.33,
+    "spec_ratio": 0.73,
+    "click_ratio": 0.55,
+    "score": 0.73
+   },
+   "hours": "22:30-00:30",
+   "method": "equal_power_xfade",
+   "generator": {
+    "model": "eleven_text_to_sound_v2",
+    "format": "wav_44100"
+   },
+   "status": "retired",
+   "retired_reason": "journey place (Kuzey)",
+   "retired_on": "2026-11-27"
+  },
+  {
+   "id": "amb_nil_river_lapping",
+   "file": "_archive_storybook/ambience/amb_nil_river_lapping.ogg",
+   "category": "ambience",
+   "loop": true,
+   "duration_s": 27.4,
+   "lufs": -24.2,
+   "peak_db": -3.6,
+   "suggested_base_gain_db": 0.0,
+   "chapter": "nil",
+   "note": "Nil riverbank and ferry.",
+   "channels": 2,
+   "source": "elevenlabs",
+   "owner": "audio_recorded",
+   "seam": {
+    "level_jump_db": 0.32,
+    "level_ratio": 0.04,
+    "spec_dist_db": 5.72,
+    "spec_ratio": 0.72,
+    "click_ratio": 0.2,
+    "score": 0.72
+   },
+   "hours": "always",
+   "method": "equal_power_xfade",
+   "generator": {
+    "model": "eleven_text_to_sound_v2",
+    "format": "wav_44100"
+   },
+   "status": "retired",
+   "retired_reason": "journey place (Nil)",
+   "retired_on": "2026-11-27"
+  },
+  {
+   "id": "amb_nil_temple_interior",
+   "file": "_archive_storybook/ambience/amb_nil_temple_interior.ogg",
+   "category": "ambience",
+   "loop": true,
+   "duration_s": 27.4,
+   "lufs": -24.0,
+   "peak_db": -10.8,
+   "suggested_base_gain_db": 0.0,
+   "chapter": "nil",
+   "note": "Temple hall and sanctuary.",
+   "channels": 2,
+   "source": "elevenlabs",
+   "owner": "audio_recorded",
+   "seam": {
+    "level_jump_db": 1.8,
+    "level_ratio": 0.36,
+    "spec_dist_db": 1.97,
+    "spec_ratio": 0.5,
+    "click_ratio": 0.54,
+    "score": 0.54
+   },
+   "hours": "interior",
+   "method": "equal_power_xfade",
+   "generator": {
+    "model": "eleven_text_to_sound_v2",
+    "format": "wav_44100"
+   },
+   "status": "retired",
+   "retired_reason": "journey place (Nil)",
+   "retired_on": "2026-11-27"
+  },
+  {
+   "id": "amb_nil_village_day",
+   "file": "_archive_storybook/ambience/amb_nil_village_day.ogg",
+   "category": "ambience",
+   "loop": true,
+   "duration_s": 27.4,
+   "lufs": -24.1,
+   "peak_db": -1.7,
+   "suggested_base_gain_db": -2.0,
+   "chapter": "nil",
+   "note": "Village beats; thins toward noon.",
+   "channels": 2,
+   "source": "elevenlabs",
+   "owner": "audio_recorded",
+   "seam": {
+    "level_jump_db": 1.15,
+    "level_ratio": 0.19,
+    "spec_dist_db": 3.57,
+    "spec_ratio": 0.68,
+    "click_ratio": 0.54,
+    "score": 0.68
+   },
+   "hours": "10:00-12:30",
+   "method": "equal_power_xfade",
+   "generator": {
+    "model": "eleven_text_to_sound_v2",
+    "format": "wav_44100"
+   },
+   "status": "retired",
+   "retired_reason": "journey place (Nil); words: children",
+   "retired_on": "2026-11-27"
+  },
+  {
+   "id": "amb_prg_night_street",
+   "file": "_archive_storybook/ambience/amb_prg_night_street.ogg",
+   "category": "ambience",
+   "loop": true,
+   "duration_s": 27.4,
+   "lufs": -24.0,
+   "peak_db": -11.1,
+   "suggested_base_gain_db": 0.0,
+   "chapter": "prg",
+   "note": "Lane after ~20:00 (replaces evening city).",
+   "channels": 2,
+   "source": "elevenlabs",
+   "owner": "audio_recorded",
+   "seam": {
+    "level_jump_db": 0.19,
+    "level_ratio": 0.06,
+    "spec_dist_db": 2.46,
+    "spec_ratio": 0.55,
+    "click_ratio": 0.73,
+    "score": 0.73
+   },
+   "hours": "19:45-21:30",
+   "method": "equal_power_xfade",
+   "generator": {
+    "model": "eleven_text_to_sound_v2",
+    "format": "wav_44100"
+   },
+   "status": "retired",
+   "retired_reason": "journey place (Prag)",
+   "retired_on": "2026-11-27"
+  },
+  {
+   "id": "amb_prg_river_bridge",
+   "file": "_archive_storybook/ambience/amb_prg_river_bridge.ogg",
+   "category": "ambience",
+   "loop": true,
+   "duration_s": 27.4,
+   "lufs": -24.2,
+   "peak_db": -5.1,
+   "suggested_base_gain_db": 0.0,
+   "chapter": "prg",
+   "note": "Stone bridge.",
+   "channels": 2,
+   "source": "elevenlabs",
+   "owner": "audio_recorded",
+   "seam": {
+    "level_jump_db": 3.79,
+    "level_ratio": 0.63,
+    "spec_dist_db": 5.51,
+    "spec_ratio": 0.8,
+    "click_ratio": 0.21,
+    "score": 0.8
+   },
+   "hours": "always",
+   "method": "equal_power_xfade",
+   "generator": {
+    "model": "eleven_text_to_sound_v2",
+    "format": "wav_44100"
+   },
+   "status": "retired",
+   "retired_reason": "journey place (Prag)",
+   "retired_on": "2026-11-27"
+  },
+  {
+   "id": "loop_cmn_clock_tick",
+   "file": "_archive_storybook/loops/loop_cmn_clock_tick.ogg",
+   "category": "loops",
+   "loop": true,
+   "duration_s": 12.003,
+   "lufs": -24.1,
+   "peak_db": -5.8,
+   "suggested_base_gain_db": -3.0,
+   "chapter": "cmn",
+   "note": "The hometown clock: ABSENT in the prologue, returns in the finale. Also clock rooms.",
+   "channels": 2,
+   "source": "elevenlabs",
+   "owner": "audio_recorded",
+   "seam": {
+    "level_jump_db": 10.49,
+    "level_ratio": 0.32,
+    "spec_dist_db": 6.74,
+    "spec_ratio": 0.22,
+    "click_ratio": 0.0,
+    "score": 0.32
+   },
+   "spatial": {
+    "radius_m": 20
+   },
+   "method": "onset_cut",
+   "generator": {
+    "model": "eleven_text_to_sound_v2",
+    "format": "wav_44100"
+   },
+   "status": "retired",
+   "retired_reason": "generated tick: no pulse before F (T7); the synth escapement replaces it",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "loop_jpn_steam_vent",
-   "file": "loops/loop_jpn_steam_vent.ogg",
+   "file": "_archive_storybook/loops/loop_jpn_steam_vent.ogg",
    "category": "loops",
    "loop": true,
    "duration_s": 10.9,
@@ -883,11 +2488,14 @@
    "generator": {
     "model": "eleven_text_to_sound_v2",
     "format": "wav_44100"
-   }
+   },
+   "status": "retired",
+   "retired_reason": "journey place (Japonya)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "loop_kap_burner_roar",
-   "file": "loops/loop_kap_burner_roar.ogg",
+   "file": "_archive_storybook/loops/loop_kap_burner_roar.ogg",
    "category": "loops",
    "loop": true,
    "duration_s": 10.9,
@@ -914,11 +2522,14 @@
    "generator": {
     "model": "eleven_text_to_sound_v2",
     "format": "wav_44100"
-   }
+   },
+   "status": "retired",
+   "retired_reason": "journey place (Kapadokya)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "loop_kap_potter_wheel",
-   "file": "loops/loop_kap_potter_wheel.ogg",
+   "file": "_archive_storybook/loops/loop_kap_potter_wheel.ogg",
    "category": "loops",
    "loop": true,
    "duration_s": 10.9,
@@ -945,11 +2556,14 @@
    "generator": {
     "model": "eleven_text_to_sound_v2",
     "format": "wav_44100"
-   }
+   },
+   "status": "retired",
+   "retired_reason": "journey place (Kapadokya)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "loop_kzy_pier_lapping",
-   "file": "loops/loop_kzy_pier_lapping.ogg",
+   "file": "_archive_storybook/loops/loop_kzy_pier_lapping.ogg",
    "category": "loops",
    "loop": true,
    "duration_s": 10.7,
@@ -976,11 +2590,14 @@
    "generator": {
     "model": "eleven_text_to_sound_v2",
     "format": "wav_44100"
-   }
+   },
+   "status": "retired",
+   "retired_reason": "journey place (Kuzey)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "loop_prg_gears_turning",
-   "file": "loops/loop_prg_gears_turning.ogg",
+   "file": "_archive_storybook/loops/loop_prg_gears_turning.ogg",
    "category": "loops",
    "loop": true,
    "duration_s": 11.399,
@@ -1007,11 +2624,14 @@
    "generator": {
     "model": "eleven_text_to_sound_v2",
     "format": "wav_44100"
-   }
+   },
+   "status": "retired",
+   "retired_reason": "journey place (Prag)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "mus_cmn_arrival",
-   "file": "music/mus_cmn_arrival.ogg",
+   "file": "_archive_storybook/music/mus_cmn_arrival.ogg",
    "category": "music",
    "loop": false,
    "duration_s": 7.45,
@@ -1027,11 +2647,14 @@
    "generator": {
     "model": "music_v2_5",
     "format": "pcm_44100"
-   }
+   },
+   "status": "retired",
+   "retired_reason": "generated storybook score; music never carries the theme (S-2); no score before SCORE.md; words: picture book",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "mus_cmn_light_caught",
-   "file": "music/mus_cmn_light_caught.ogg",
+   "file": "_archive_storybook/music/mus_cmn_light_caught.ogg",
    "category": "music",
    "loop": false,
    "duration_s": 10.77,
@@ -1047,11 +2670,14 @@
    "generator": {
     "model": "music_v2_5",
     "format": "pcm_44100"
-   }
+   },
+   "status": "retired",
+   "retired_reason": "generated storybook score; music never carries the theme (S-2); no score before SCORE.md; words: celesta, glass harmonica, magical, shimmer",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "mus_cmn_menu",
-   "file": "music/mus_cmn_menu.ogg",
+   "file": "_archive_storybook/music/mus_cmn_menu.ogg",
    "category": "music",
    "loop": false,
    "duration_s": 76.07,
@@ -1067,11 +2693,14 @@
    "generator": {
     "model": "music_v2_5",
     "format": "pcm_44100"
-   }
+   },
+   "status": "retired",
+   "retired_reason": "generated storybook score; music never carries the theme (S-2); no score before SCORE.md; words: cosy, happy, music box, pizzicato",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "mus_cmn_postcard",
-   "file": "music/mus_cmn_postcard.ogg",
+   "file": "_archive_storybook/music/mus_cmn_postcard.ogg",
    "category": "music",
    "loop": false,
    "duration_s": 6.97,
@@ -1087,11 +2716,14 @@
    "generator": {
     "model": "music_v2_5",
     "format": "pcm_44100"
-   }
+   },
+   "status": "retired",
+   "retired_reason": "generated storybook score; music never carries the theme (S-2); no score before SCORE.md; words: cheerful, music box, pizzicato, playful, tiny",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "mus_fin_theme",
-   "file": "music/mus_fin_theme.ogg",
+   "file": "_archive_storybook/music/mus_fin_theme.ogg",
    "category": "music",
    "loop": false,
    "duration_s": 119.07,
@@ -1107,11 +2739,14 @@
    "generator": {
     "model": "music_v2_5",
     "format": "pcm_44100"
-   }
+   },
+   "status": "retired",
+   "retired_reason": "generated storybook score; music never carries the theme (S-2); no score before SCORE.md; words: celesta, happy, joyful, sparkle",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "mus_jpn_theme",
-   "file": "music/mus_jpn_theme.ogg",
+   "file": "_archive_storybook/music/mus_jpn_theme.ogg",
    "category": "music",
    "loop": false,
    "duration_s": 164.24,
@@ -1127,11 +2762,14 @@
    "generator": {
     "model": "music_v2_5",
     "format": "pcm_44100"
-   }
+   },
+   "status": "retired",
+   "retired_reason": "generated storybook score; music never carries the theme (S-2); no score before SCORE.md; words: cosy",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "mus_kap_theme",
-   "file": "music/mus_kap_theme.ogg",
+   "file": "_archive_storybook/music/mus_kap_theme.ogg",
    "category": "music",
    "loop": false,
    "duration_s": 164.21,
@@ -1147,11 +2785,14 @@
    "generator": {
     "model": "music_v2_5",
     "format": "pcm_44100"
-   }
+   },
+   "status": "retired",
+   "retired_reason": "generated storybook score; music never carries the theme (S-2); no score before SCORE.md; words: playful",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "mus_kzy_theme",
-   "file": "music/mus_kzy_theme.ogg",
+   "file": "_archive_storybook/music/mus_kzy_theme.ogg",
    "category": "music",
    "loop": false,
    "duration_s": 164.24,
@@ -1167,11 +2808,14 @@
    "generator": {
     "model": "music_v2_5",
     "format": "pcm_44100"
-   }
+   },
+   "status": "retired",
+   "retired_reason": "generated storybook score; music never carries the theme (S-2); no score before SCORE.md; words: celesta, cosy, lullaby",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "mus_nil_theme",
-   "file": "music/mus_nil_theme.ogg",
+   "file": "_archive_storybook/music/mus_nil_theme.ogg",
    "category": "music",
    "loop": false,
    "duration_s": 163.92,
@@ -1187,11 +2831,14 @@
    "generator": {
     "model": "music_v2_5",
     "format": "pcm_44100"
-   }
+   },
+   "status": "retired",
+   "retired_reason": "generated storybook score; music never carries the theme (S-2); no score before SCORE.md",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "mus_prg_theme",
-   "file": "music/mus_prg_theme.ogg",
+   "file": "_archive_storybook/music/mus_prg_theme.ogg",
    "category": "music",
    "loop": false,
    "duration_s": 163.75,
@@ -1207,11 +2854,14 @@
    "generator": {
     "model": "music_v2_5",
     "format": "pcm_44100"
-   }
+   },
+   "status": "retired",
+   "retired_reason": "generated storybook score; music never carries the theme (S-2); no score before SCORE.md; words: cosy, music box, pizzicato, playful, sparkle, tiny",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "mus_pro_theme",
-   "file": "music/mus_pro_theme.ogg",
+   "file": "_archive_storybook/music/mus_pro_theme.ogg",
    "category": "music",
    "loop": false,
    "duration_s": 119.25,
@@ -1227,11 +2877,14 @@
    "generator": {
     "model": "music_v2_5",
     "format": "pcm_44100"
-   }
+   },
+   "status": "retired",
+   "retired_reason": "generated storybook score; music never carries the theme (S-2); no score before SCORE.md; words: child",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "sfx_cmn_brush_paper",
-   "file": "sfx/sfx_cmn_brush_paper.wav",
+   "file": "_archive_storybook/sfx/sfx_cmn_brush_paper.wav",
    "category": "sfx",
    "loop": false,
    "duration_s": 2.0,
@@ -1246,106 +2899,14 @@
    "generator": {
     "model": "eleven_text_to_sound_v2",
     "format": "wav_44100"
-   }
-  },
-  {
-   "id": "sfx_cmn_candle_catch",
-   "file": "sfx/sfx_cmn_candle_catch.wav",
-   "category": "sfx",
-   "loop": false,
-   "duration_s": 1.216,
-   "lufs": -26.6,
-   "peak_db": -3.0,
-   "suggested_base_gain_db": -8,
-   "chapter": "cmn",
-   "note": "Lighting tapers, candles, lanterns.",
-   "channels": 1,
-   "source": "elevenlabs",
-   "owner": "audio_recorded",
-   "generator": {
-    "model": "eleven_text_to_sound_v2",
-    "format": "wav_44100"
-   }
-  },
-  {
-   "id": "sfx_cmn_cart_roll",
-   "file": "sfx/sfx_cmn_cart_roll.wav",
-   "category": "sfx",
-   "loop": false,
-   "duration_s": 2.494,
-   "lufs": -22.5,
-   "peak_db": -2.9,
-   "suggested_base_gain_db": -6,
-   "chapter": "cmn",
-   "note": "Pottery cart push (Kapadokya), simit cart.",
-   "channels": 2,
-   "source": "elevenlabs",
-   "owner": "audio_recorded",
-   "generator": {
-    "model": "eleven_text_to_sound_v2",
-    "format": "wav_44100"
-   }
-  },
-  {
-   "id": "sfx_cmn_cat_meow",
-   "file": "sfx/sfx_cmn_cat_meow.wav",
-   "category": "sfx",
-   "loop": false,
-   "duration_s": 1.2,
-   "lufs": -13.1,
-   "peak_db": -3.0,
-   "suggested_base_gain_db": -8,
-   "chapter": "cmn",
-   "note": "Cats everywhere.",
-   "channels": 1,
-   "source": "elevenlabs",
-   "owner": "audio_recorded",
-   "generator": {
-    "model": "eleven_text_to_sound_v2",
-    "format": "wav_44100"
-   }
-  },
-  {
-   "id": "sfx_cmn_cat_purr",
-   "file": "sfx/sfx_cmn_cat_purr.wav",
-   "category": "sfx",
-   "loop": false,
-   "duration_s": 2.996,
-   "lufs": -22.6,
-   "peak_db": -3.0,
-   "suggested_base_gain_db": -10,
-   "chapter": "cmn",
-   "note": "Petting/near cats.",
-   "channels": 1,
-   "source": "elevenlabs",
-   "owner": "audio_recorded",
-   "generator": {
-    "model": "eleven_text_to_sound_v2",
-    "format": "wav_44100"
-   }
-  },
-  {
-   "id": "sfx_cmn_crank",
-   "file": "sfx/sfx_cmn_crank.wav",
-   "category": "sfx",
-   "loop": false,
-   "duration_s": 2.23,
-   "lufs": -20.0,
-   "peak_db": -2.4,
-   "suggested_base_gain_db": -6,
-   "chapter": "cmn",
-   "note": "Cranks (generic).",
-   "channels": 1,
-   "source": "elevenlabs",
-   "owner": "audio_recorded",
-   "generator": {
-    "model": "eleven_text_to_sound_v2",
-    "format": "wav_44100"
-   }
+   },
+   "status": "retired",
+   "retired_reason": "not needed in Saatli",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "sfx_cmn_door_stone",
-   "file": "sfx/sfx_cmn_door_stone.wav",
+   "file": "_archive_storybook/sfx/sfx_cmn_door_stone.wav",
    "category": "sfx",
    "loop": false,
    "duration_s": 3.946,
@@ -1360,49 +2921,14 @@
    "generator": {
     "model": "eleven_text_to_sound_v2",
     "format": "wav_44100"
-   }
-  },
-  {
-   "id": "sfx_cmn_door_wood",
-   "file": "sfx/sfx_cmn_door_wood.wav",
-   "category": "sfx",
-   "loop": false,
-   "duration_s": 2.095,
-   "lufs": -16.0,
-   "peak_db": -2.8,
-   "suggested_base_gain_db": -6,
-   "chapter": "cmn",
-   "note": "Wooden doors, workshop door, cabins.",
-   "channels": 1,
-   "source": "elevenlabs",
-   "owner": "audio_recorded",
-   "generator": {
-    "model": "eleven_text_to_sound_v2",
-    "format": "wav_44100"
-   }
-  },
-  {
-   "id": "sfx_cmn_gate_latch",
-   "file": "sfx/sfx_cmn_gate_latch.wav",
-   "category": "sfx",
-   "loop": false,
-   "duration_s": 0.678,
-   "lufs": -18.8,
-   "peak_db": -1.9,
-   "suggested_base_gain_db": -7,
-   "chapter": "cmn",
-   "note": "Gates and latches (prologue stair gate, launch gate).",
-   "channels": 1,
-   "source": "elevenlabs",
-   "owner": "audio_recorded",
-   "generator": {
-    "model": "eleven_text_to_sound_v2",
-    "format": "wav_44100"
-   }
+   },
+   "status": "retired",
+   "retired_reason": "not needed in Saatli",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "sfx_cmn_hop",
-   "file": "sfx/sfx_cmn_hop.wav",
+   "file": "_archive_storybook/sfx/sfx_cmn_hop.wav",
    "category": "sfx",
    "loop": false,
    "duration_s": 0.549,
@@ -1417,30 +2943,14 @@
    "generator": {
     "model": "eleven_text_to_sound_v2",
     "format": "wav_44100"
-   }
-  },
-  {
-   "id": "sfx_cmn_key_turn",
-   "file": "sfx/sfx_cmn_key_turn.wav",
-   "category": "sfx",
-   "loop": false,
-   "duration_s": 0.978,
-   "lufs": -21.1,
-   "peak_db": -2.9,
-   "suggested_base_gain_db": -7,
-   "chapter": "cmn",
-   "note": "Unlocking doors.",
-   "channels": 1,
-   "source": "elevenlabs",
-   "owner": "audio_recorded",
-   "generator": {
-    "model": "eleven_text_to_sound_v2",
-    "format": "wav_44100"
-   }
+   },
+   "status": "retired",
+   "retired_reason": "a child's jump/landing; words: child",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "sfx_cmn_land",
-   "file": "sfx/sfx_cmn_land.wav",
+   "file": "_archive_storybook/sfx/sfx_cmn_land.wav",
    "category": "sfx",
    "loop": false,
    "duration_s": 0.35,
@@ -1455,163 +2965,14 @@
    "generator": {
     "model": "eleven_text_to_sound_v2",
     "format": "wav_44100"
-   }
-  },
-  {
-   "id": "sfx_cmn_lever",
-   "file": "sfx/sfx_cmn_lever.wav",
-   "category": "sfx",
-   "loop": false,
-   "duration_s": 0.599,
-   "lufs": -23.1,
-   "peak_db": -2.9,
-   "suggested_base_gain_db": -6,
-   "chapter": "cmn",
-   "note": "Levers.",
-   "channels": 1,
-   "source": "elevenlabs",
-   "owner": "audio_recorded",
-   "generator": {
-    "model": "eleven_text_to_sound_v2",
-    "format": "wav_44100"
-   }
-  },
-  {
-   "id": "sfx_cmn_match_strike",
-   "file": "sfx/sfx_cmn_match_strike.wav",
-   "category": "sfx",
-   "loop": false,
-   "duration_s": 1.332,
-   "lufs": -20.8,
-   "peak_db": -2.6,
-   "suggested_base_gain_db": -7,
-   "chapter": "cmn",
-   "note": "Prologue: lighting Lokum's candle.",
-   "channels": 1,
-   "source": "elevenlabs",
-   "owner": "audio_recorded",
-   "generator": {
-    "model": "eleven_text_to_sound_v2",
-    "format": "wav_44100"
-   }
-  },
-  {
-   "id": "sfx_cmn_page_turn",
-   "file": "sfx/sfx_cmn_page_turn.wav",
-   "category": "sfx",
-   "loop": false,
-   "duration_s": 0.808,
-   "lufs": -26.2,
-   "peak_db": -3.0,
-   "suggested_base_gain_db": -8,
-   "chapter": "cmn",
-   "note": "Journal page turn.",
-   "channels": 1,
-   "source": "elevenlabs",
-   "owner": "audio_recorded",
-   "generator": {
-    "model": "eleven_text_to_sound_v2",
-    "format": "wav_44100"
-   }
-  },
-  {
-   "id": "sfx_cmn_pencil_scribble",
-   "file": "sfx/sfx_cmn_pencil_scribble.wav",
-   "category": "sfx",
-   "loop": false,
-   "duration_s": 2.0,
-   "lufs": -18.0,
-   "peak_db": -2.6,
-   "suggested_base_gain_db": -9,
-   "chapter": "cmn",
-   "note": "Journal notes, map dotted line drawing.",
-   "channels": 1,
-   "source": "elevenlabs",
-   "owner": "audio_recorded",
-   "generator": {
-    "model": "eleven_text_to_sound_v2",
-    "format": "wav_44100"
-   }
-  },
-  {
-   "id": "sfx_cmn_pickup",
-   "file": "sfx/sfx_cmn_pickup.wav",
-   "category": "sfx",
-   "loop": false,
-   "duration_s": 1.0,
-   "lufs": -31.1,
-   "peak_db": -3.0,
-   "suggested_base_gain_db": -8,
-   "chapter": "cmn",
-   "note": "Pick up any item.",
-   "channels": 1,
-   "source": "elevenlabs",
-   "owner": "audio_recorded",
-   "generator": {
-    "model": "eleven_text_to_sound_v2",
-    "format": "wav_44100"
-   }
-  },
-  {
-   "id": "sfx_cmn_pigeon_flurry",
-   "file": "sfx/sfx_cmn_pigeon_flurry.wav",
-   "category": "sfx",
-   "loop": false,
-   "duration_s": 1.527,
-   "lufs": -16.2,
-   "peak_db": -2.8,
-   "suggested_base_gain_db": -6,
-   "chapter": "cmn",
-   "note": "Pigeons scatter (Kapadokya lofts, Prag).",
-   "channels": 2,
-   "source": "elevenlabs",
-   "owner": "audio_recorded",
-   "generator": {
-    "model": "eleven_text_to_sound_v2",
-    "format": "wav_44100"
-   }
-  },
-  {
-   "id": "sfx_cmn_pottery_clink",
-   "file": "sfx/sfx_cmn_pottery_clink.wav",
-   "category": "sfx",
-   "loop": false,
-   "duration_s": 1.0,
-   "lufs": -20.3,
-   "peak_db": -2.9,
-   "suggested_base_gain_db": -8,
-   "chapter": "cmn",
-   "note": "Pots, jars, stacked pottery.",
-   "channels": 1,
-   "source": "elevenlabs",
-   "owner": "audio_recorded",
-   "generator": {
-    "model": "eleven_text_to_sound_v2",
-    "format": "wav_44100"
-   }
-  },
-  {
-   "id": "sfx_cmn_putdown",
-   "file": "sfx/sfx_cmn_putdown.wav",
-   "category": "sfx",
-   "loop": false,
-   "duration_s": 0.205,
-   "lufs": -70.0,
-   "peak_db": -3.0,
-   "suggested_base_gain_db": -8,
-   "chapter": "cmn",
-   "note": "Put down / place item.",
-   "channels": 1,
-   "source": "elevenlabs",
-   "owner": "audio_recorded",
-   "generator": {
-    "model": "eleven_text_to_sound_v2",
-    "format": "wav_44100"
-   }
+   },
+   "status": "retired",
+   "retired_reason": "a child's jump/landing; words: child",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "sfx_cmn_rope_release",
-   "file": "sfx/sfx_cmn_rope_release.wav",
+   "file": "_archive_storybook/sfx/sfx_cmn_rope_release.wav",
    "category": "sfx",
    "loop": false,
    "duration_s": 1.267,
@@ -1626,30 +2987,14 @@
    "generator": {
     "model": "eleven_text_to_sound_v2",
     "format": "wav_44100"
-   }
-  },
-  {
-   "id": "sfx_cmn_shell_hide",
-   "file": "sfx/sfx_cmn_shell_hide.wav",
-   "category": "sfx",
-   "loop": false,
-   "duration_s": 1.48,
-   "lufs": -19.2,
-   "peak_db": -2.7,
-   "suggested_base_gain_db": -10,
-   "chapter": "cmn",
-   "note": "Lokum hides in his shell when startled (all chapters).",
-   "channels": 1,
-   "source": "elevenlabs",
-   "owner": "audio_recorded",
-   "generator": {
-    "model": "eleven_text_to_sound_v2",
-    "format": "wav_44100"
-   }
+   },
+   "status": "retired",
+   "retired_reason": "not needed in Saatli",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "sfx_cmn_snore",
-   "file": "sfx/sfx_cmn_snore.wav",
+   "file": "_archive_storybook/sfx/sfx_cmn_snore.wav",
    "category": "sfx",
    "loop": false,
    "duration_s": 3.811,
@@ -1664,11 +3009,14 @@
    "generator": {
     "model": "eleven_text_to_sound_v2",
     "format": "wav_44100"
-   }
+   },
+   "status": "retired",
+   "retired_reason": "comic snore + whistle (the snore stays in the game: a new plain take is needed); words: comically, funny, whistling exhale",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "sfx_cmn_step_cobble",
-   "file": "sfx/sfx_cmn_step_cobble_01.wav",
+   "file": "_archive_storybook/sfx/sfx_cmn_step_cobble_01.wav",
    "category": "sfx",
    "loop": false,
    "duration_s": 0.295,
@@ -1681,20 +3029,23 @@
    "source": "elevenlabs",
    "owner": "audio_recorded",
    "variants": [
-    "sfx/sfx_cmn_step_cobble_01.wav",
-    "sfx/sfx_cmn_step_cobble_02.wav",
-    "sfx/sfx_cmn_step_cobble_03.wav",
-    "sfx/sfx_cmn_step_cobble_04.wav"
+    "_archive_storybook/sfx/sfx_cmn_step_cobble_01.wav",
+    "_archive_storybook/sfx/sfx_cmn_step_cobble_02.wav",
+    "_archive_storybook/sfx/sfx_cmn_step_cobble_03.wav",
+    "_archive_storybook/sfx/sfx_cmn_step_cobble_04.wav"
    ],
    "pitch_variance": 0.05,
    "generator": {
     "model": "eleven_text_to_sound_v2",
     "format": "wav_44100"
-   }
+   },
+   "status": "retired",
+   "retired_reason": "footsteps prompted as a child's boots; words: child",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "sfx_cmn_step_earth",
-   "file": "sfx/sfx_cmn_step_earth_01.wav",
+   "file": "_archive_storybook/sfx/sfx_cmn_step_earth_01.wav",
    "category": "sfx",
    "loop": false,
    "duration_s": 0.329,
@@ -1707,20 +3058,23 @@
    "source": "elevenlabs",
    "owner": "audio_recorded",
    "variants": [
-    "sfx/sfx_cmn_step_earth_01.wav",
-    "sfx/sfx_cmn_step_earth_02.wav",
-    "sfx/sfx_cmn_step_earth_03.wav",
-    "sfx/sfx_cmn_step_earth_04.wav"
+    "_archive_storybook/sfx/sfx_cmn_step_earth_01.wav",
+    "_archive_storybook/sfx/sfx_cmn_step_earth_02.wav",
+    "_archive_storybook/sfx/sfx_cmn_step_earth_03.wav",
+    "_archive_storybook/sfx/sfx_cmn_step_earth_04.wav"
    ],
    "pitch_variance": 0.05,
    "generator": {
     "model": "eleven_text_to_sound_v2",
     "format": "wav_44100"
-   }
+   },
+   "status": "retired",
+   "retired_reason": "footsteps prompted as a child's boots; words: child",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "sfx_cmn_step_grass",
-   "file": "sfx/sfx_cmn_step_grass_01.wav",
+   "file": "_archive_storybook/sfx/sfx_cmn_step_grass_01.wav",
    "category": "sfx",
    "loop": false,
    "duration_s": 0.284,
@@ -1733,20 +3087,23 @@
    "source": "elevenlabs",
    "owner": "audio_recorded",
    "variants": [
-    "sfx/sfx_cmn_step_grass_01.wav",
-    "sfx/sfx_cmn_step_grass_02.wav",
-    "sfx/sfx_cmn_step_grass_03.wav",
-    "sfx/sfx_cmn_step_grass_04.wav"
+    "_archive_storybook/sfx/sfx_cmn_step_grass_01.wav",
+    "_archive_storybook/sfx/sfx_cmn_step_grass_02.wav",
+    "_archive_storybook/sfx/sfx_cmn_step_grass_03.wav",
+    "_archive_storybook/sfx/sfx_cmn_step_grass_04.wav"
    ],
    "pitch_variance": 0.05,
    "generator": {
     "model": "eleven_text_to_sound_v2",
     "format": "wav_44100"
-   }
+   },
+   "status": "retired",
+   "retired_reason": "footsteps prompted as a child's boots; words: child",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "sfx_cmn_step_sand",
-   "file": "sfx/sfx_cmn_step_sand_01.wav",
+   "file": "_archive_storybook/sfx/sfx_cmn_step_sand_01.wav",
    "category": "sfx",
    "loop": false,
    "duration_s": 0.329,
@@ -1759,20 +3116,23 @@
    "source": "elevenlabs",
    "owner": "audio_recorded",
    "variants": [
-    "sfx/sfx_cmn_step_sand_01.wav",
-    "sfx/sfx_cmn_step_sand_02.wav",
-    "sfx/sfx_cmn_step_sand_03.wav",
-    "sfx/sfx_cmn_step_sand_04.wav"
+    "_archive_storybook/sfx/sfx_cmn_step_sand_01.wav",
+    "_archive_storybook/sfx/sfx_cmn_step_sand_02.wav",
+    "_archive_storybook/sfx/sfx_cmn_step_sand_03.wav",
+    "_archive_storybook/sfx/sfx_cmn_step_sand_04.wav"
    ],
    "pitch_variance": 0.05,
    "generator": {
     "model": "eleven_text_to_sound_v2",
     "format": "wav_44100"
-   }
+   },
+   "status": "retired",
+   "retired_reason": "footsteps prompted as a child's boots; words: child",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "sfx_cmn_step_snow",
-   "file": "sfx/sfx_cmn_step_snow_01.wav",
+   "file": "_archive_storybook/sfx/sfx_cmn_step_snow_01.wav",
    "category": "sfx",
    "loop": false,
    "duration_s": 0.319,
@@ -1785,46 +3145,23 @@
    "source": "elevenlabs",
    "owner": "audio_recorded",
    "variants": [
-    "sfx/sfx_cmn_step_snow_01.wav",
-    "sfx/sfx_cmn_step_snow_02.wav",
-    "sfx/sfx_cmn_step_snow_03.wav",
-    "sfx/sfx_cmn_step_snow_04.wav"
+    "_archive_storybook/sfx/sfx_cmn_step_snow_01.wav",
+    "_archive_storybook/sfx/sfx_cmn_step_snow_02.wav",
+    "_archive_storybook/sfx/sfx_cmn_step_snow_03.wav",
+    "_archive_storybook/sfx/sfx_cmn_step_snow_04.wav"
    ],
    "pitch_variance": 0.05,
    "generator": {
     "model": "eleven_text_to_sound_v2",
     "format": "wav_44100"
-   }
-  },
-  {
-   "id": "sfx_cmn_step_stone",
-   "file": "sfx/sfx_cmn_step_stone_01.wav",
-   "category": "sfx",
-   "loop": false,
-   "duration_s": 0.267,
-   "lufs": -70.0,
-   "peak_db": -3.0,
-   "suggested_base_gain_db": -12.0,
-   "chapter": "cmn",
-   "note": "Lale on temple stone and stairs: Nil temple, Japonya steps, tower.",
-   "channels": 1,
-   "source": "elevenlabs",
-   "owner": "audio_recorded",
-   "variants": [
-    "sfx/sfx_cmn_step_stone_01.wav",
-    "sfx/sfx_cmn_step_stone_02.wav",
-    "sfx/sfx_cmn_step_stone_03.wav",
-    "sfx/sfx_cmn_step_stone_04.wav"
-   ],
-   "pitch_variance": 0.05,
-   "generator": {
-    "model": "eleven_text_to_sound_v2",
-    "format": "wav_44100"
-   }
+   },
+   "status": "retired",
+   "retired_reason": "footsteps prompted as a child's boots; words: child",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "sfx_cmn_step_tortoise",
-   "file": "sfx/sfx_cmn_step_tortoise_01.wav",
+   "file": "_archive_storybook/sfx/sfx_cmn_step_tortoise_01.wav",
    "category": "sfx",
    "loop": false,
    "duration_s": 0.308,
@@ -1837,20 +3174,23 @@
    "source": "elevenlabs",
    "owner": "audio_recorded",
    "variants": [
-    "sfx/sfx_cmn_step_tortoise_01.wav",
-    "sfx/sfx_cmn_step_tortoise_02.wav",
-    "sfx/sfx_cmn_step_tortoise_03.wav",
-    "sfx/sfx_cmn_step_tortoise_04.wav"
+    "_archive_storybook/sfx/sfx_cmn_step_tortoise_01.wav",
+    "_archive_storybook/sfx/sfx_cmn_step_tortoise_02.wav",
+    "_archive_storybook/sfx/sfx_cmn_step_tortoise_03.wav",
+    "_archive_storybook/sfx/sfx_cmn_step_tortoise_04.wav"
    ],
    "pitch_variance": 0.08,
    "generator": {
     "model": "eleven_text_to_sound_v2",
     "format": "wav_44100"
-   }
+   },
+   "status": "retired",
+   "retired_reason": "footsteps prompted as a child's boots; words: tiny",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "sfx_cmn_step_wood",
-   "file": "sfx/sfx_cmn_step_wood_01.wav",
+   "file": "_archive_storybook/sfx/sfx_cmn_step_wood_01.wav",
    "category": "sfx",
    "loop": false,
    "duration_s": 0.266,
@@ -1863,20 +3203,23 @@
    "source": "elevenlabs",
    "owner": "audio_recorded",
    "variants": [
-    "sfx/sfx_cmn_step_wood_01.wav",
-    "sfx/sfx_cmn_step_wood_02.wav",
-    "sfx/sfx_cmn_step_wood_03.wav",
-    "sfx/sfx_cmn_step_wood_04.wav"
+    "_archive_storybook/sfx/sfx_cmn_step_wood_01.wav",
+    "_archive_storybook/sfx/sfx_cmn_step_wood_02.wav",
+    "_archive_storybook/sfx/sfx_cmn_step_wood_03.wav",
+    "_archive_storybook/sfx/sfx_cmn_step_wood_04.wav"
    ],
    "pitch_variance": 0.05,
    "generator": {
     "model": "eleven_text_to_sound_v2",
     "format": "wav_44100"
-   }
+   },
+   "status": "retired",
+   "retired_reason": "footsteps prompted as a child's boots; words: child",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "sfx_jpn_bamboo_shake",
-   "file": "sfx/sfx_jpn_bamboo_shake.wav",
+   "file": "_archive_storybook/sfx/sfx_jpn_bamboo_shake.wav",
    "category": "sfx",
    "loop": false,
    "duration_s": 1.396,
@@ -1891,11 +3234,14 @@
    "generator": {
     "model": "eleven_text_to_sound_v2",
     "format": "wav_44100"
-   }
+   },
+   "status": "retired",
+   "retired_reason": "journey place (Japonya)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "sfx_jpn_fruit_splash",
-   "file": "sfx/sfx_jpn_fruit_splash.wav",
+   "file": "_archive_storybook/sfx/sfx_jpn_fruit_splash.wav",
    "category": "sfx",
    "loop": false,
    "duration_s": 0.474,
@@ -1910,11 +3256,14 @@
    "generator": {
     "model": "eleven_text_to_sound_v2",
     "format": "wav_44100"
-   }
+   },
+   "status": "retired",
+   "retired_reason": "journey place (Japonya)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "sfx_jpn_incense_catch",
-   "file": "sfx/sfx_jpn_incense_catch.wav",
+   "file": "_archive_storybook/sfx/sfx_jpn_incense_catch.wav",
    "category": "sfx",
    "loop": false,
    "duration_s": 1.023,
@@ -1929,11 +3278,14 @@
    "generator": {
     "model": "eleven_text_to_sound_v2",
     "format": "wav_44100"
-   }
+   },
+   "status": "retired",
+   "retired_reason": "journey place (Japonya); words: incense, tiny",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "sfx_jpn_log_swing",
-   "file": "sfx/sfx_jpn_log_swing.wav",
+   "file": "_archive_storybook/sfx/sfx_jpn_log_swing.wav",
    "category": "sfx",
    "loop": false,
    "duration_s": 2.125,
@@ -1948,11 +3300,14 @@
    "generator": {
     "model": "eleven_text_to_sound_v2",
     "format": "wav_44100"
-   }
+   },
+   "status": "retired",
+   "retired_reason": "journey place (Japonya)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "sfx_jpn_monkey_chatter",
-   "file": "sfx/sfx_jpn_monkey_chatter.wav",
+   "file": "_archive_storybook/sfx/sfx_jpn_monkey_chatter.wav",
    "category": "sfx",
    "loop": false,
    "duration_s": 2.48,
@@ -1967,11 +3322,14 @@
    "generator": {
     "model": "eleven_text_to_sound_v2",
     "format": "wav_44100"
-   }
+   },
+   "status": "retired",
+   "retired_reason": "journey place (Japonya); words: cheerful",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "sfx_jpn_snow_melt",
-   "file": "sfx/sfx_jpn_snow_melt.wav",
+   "file": "_archive_storybook/sfx/sfx_jpn_snow_melt.wav",
    "category": "sfx",
    "loop": false,
    "duration_s": 1.671,
@@ -1986,11 +3344,14 @@
    "generator": {
     "model": "eleven_text_to_sound_v2",
     "format": "wav_44100"
-   }
+   },
+   "status": "retired",
+   "retired_reason": "journey place (Japonya); words: tiny",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "sfx_jpn_snow_slide",
-   "file": "sfx/sfx_jpn_snow_slide.wav",
+   "file": "_archive_storybook/sfx/sfx_jpn_snow_slide.wav",
    "category": "sfx",
    "loop": false,
    "duration_s": 2.74,
@@ -2005,11 +3366,14 @@
    "generator": {
     "model": "eleven_text_to_sound_v2",
     "format": "wav_44100"
-   }
+   },
+   "status": "retired",
+   "retired_reason": "journey place (Japonya)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "sfx_kap_balloon_inflate",
-   "file": "sfx/sfx_kap_balloon_inflate.wav",
+   "file": "_archive_storybook/sfx/sfx_kap_balloon_inflate.wav",
    "category": "sfx",
    "loop": false,
    "duration_s": 3.841,
@@ -2024,11 +3388,14 @@
    "generator": {
     "model": "eleven_text_to_sound_v2",
     "format": "wav_44100"
-   }
+   },
+   "status": "retired",
+   "retired_reason": "journey place (Kapadokya)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "sfx_kap_basket_creak",
-   "file": "sfx/sfx_kap_basket_creak.wav",
+   "file": "_archive_storybook/sfx/sfx_kap_basket_creak.wav",
    "category": "sfx",
    "loop": false,
    "duration_s": 1.387,
@@ -2043,11 +3410,14 @@
    "generator": {
     "model": "eleven_text_to_sound_v2",
     "format": "wav_44100"
-   }
+   },
+   "status": "retired",
+   "retired_reason": "journey place (Kapadokya)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "sfx_kap_burner_ignite",
-   "file": "sfx/sfx_kap_burner_ignite.wav",
+   "file": "_archive_storybook/sfx/sfx_kap_burner_ignite.wav",
    "category": "sfx",
    "loop": false,
    "duration_s": 2.48,
@@ -2062,11 +3432,14 @@
    "generator": {
     "model": "eleven_text_to_sound_v2",
     "format": "wav_44100"
-   }
+   },
+   "status": "retired",
+   "retired_reason": "journey place (Kapadokya)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "sfx_kap_horse_snort",
-   "file": "sfx/sfx_kap_horse_snort.wav",
+   "file": "_archive_storybook/sfx/sfx_kap_horse_snort.wav",
    "category": "sfx",
    "loop": false,
    "duration_s": 1.615,
@@ -2081,30 +3454,14 @@
    "generator": {
     "model": "eleven_text_to_sound_v2",
     "format": "wav_44100"
-   }
-  },
-  {
-   "id": "sfx_kap_rooster_crow",
-   "file": "sfx/sfx_kap_rooster_crow.wav",
-   "category": "sfx",
-   "loop": false,
-   "duration_s": 2.734,
-   "lufs": -15.2,
-   "peak_db": -2.9,
-   "suggested_base_gain_db": -4,
-   "chapter": "kap",
-   "note": "Rooster crows at first light.",
-   "channels": 1,
-   "source": "elevenlabs",
-   "owner": "audio_recorded",
-   "generator": {
-    "model": "eleven_text_to_sound_v2",
-    "format": "wav_44100"
-   }
+   },
+   "status": "retired",
+   "retired_reason": "journey place (Kapadokya); words: jingle",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "sfx_kzy_boat_horn_far",
-   "file": "sfx/sfx_kzy_boat_horn_far.wav",
+   "file": "_archive_storybook/sfx/sfx_kzy_boat_horn_far.wav",
    "category": "sfx",
    "loop": false,
    "duration_s": 3.766,
@@ -2119,11 +3476,14 @@
    "generator": {
     "model": "eleven_text_to_sound_v2",
     "format": "wav_44100"
-   }
+   },
+   "status": "retired",
+   "retired_reason": "journey place (Kuzey)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "sfx_kzy_bucket_crank",
-   "file": "sfx/sfx_kzy_bucket_crank.wav",
+   "file": "_archive_storybook/sfx/sfx_kzy_bucket_crank.wav",
    "category": "sfx",
    "loop": false,
    "duration_s": 2.923,
@@ -2138,11 +3498,14 @@
    "generator": {
     "model": "eleven_text_to_sound_v2",
     "format": "wav_44100"
-   }
+   },
+   "status": "retired",
+   "retired_reason": "journey place (Kuzey)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "sfx_kzy_lens_squeak",
-   "file": "sfx/sfx_kzy_lens_squeak.wav",
+   "file": "_archive_storybook/sfx/sfx_kzy_lens_squeak.wav",
    "category": "sfx",
    "loop": false,
    "duration_s": 1.192,
@@ -2157,11 +3520,14 @@
    "generator": {
     "model": "eleven_text_to_sound_v2",
     "format": "wav_44100"
-   }
+   },
+   "status": "retired",
+   "retired_reason": "journey place (Kuzey)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "sfx_kzy_lighthouse_rumble",
-   "file": "sfx/sfx_kzy_lighthouse_rumble.wav",
+   "file": "_archive_storybook/sfx/sfx_kzy_lighthouse_rumble.wav",
    "category": "sfx",
    "loop": false,
    "duration_s": 3.931,
@@ -2176,11 +3542,14 @@
    "generator": {
     "model": "eleven_text_to_sound_v2",
     "format": "wav_44100"
-   }
+   },
+   "status": "retired",
+   "retired_reason": "journey place (Kuzey)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "sfx_kzy_puffin",
-   "file": "sfx/sfx_kzy_puffin.wav",
+   "file": "_archive_storybook/sfx/sfx_kzy_puffin.wav",
    "category": "sfx",
    "loop": false,
    "duration_s": 1.312,
@@ -2195,11 +3564,14 @@
    "generator": {
     "model": "eleven_text_to_sound_v2",
     "format": "wav_44100"
-   }
+   },
+   "status": "retired",
+   "retired_reason": "journey place (Kuzey)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "sfx_kzy_reindeer_snort",
-   "file": "sfx/sfx_kzy_reindeer_snort.wav",
+   "file": "_archive_storybook/sfx/sfx_kzy_reindeer_snort.wav",
    "category": "sfx",
    "loop": false,
    "duration_s": 0.838,
@@ -2214,30 +3586,14 @@
    "generator": {
     "model": "eleven_text_to_sound_v2",
     "format": "wav_44100"
-   }
-  },
-  {
-   "id": "sfx_kzy_shutter_clack",
-   "file": "sfx/sfx_kzy_shutter_clack.wav",
-   "category": "sfx",
-   "loop": false,
-   "duration_s": 0.115,
-   "lufs": -70.0,
-   "peak_db": -2.8,
-   "suggested_base_gain_db": -8,
-   "chapter": "kzy",
-   "note": "Lighthouse shutter rhythm (long-short-short) puzzle; play per open/close.",
-   "channels": 1,
-   "source": "elevenlabs",
-   "owner": "audio_recorded",
-   "generator": {
-    "model": "eleven_text_to_sound_v2",
-    "format": "wav_44100"
-   }
+   },
+   "status": "retired",
+   "retired_reason": "journey place (Kuzey)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "sfx_kzy_whale_blow",
-   "file": "sfx/sfx_kzy_whale_blow.wav",
+   "file": "_archive_storybook/sfx/sfx_kzy_whale_blow.wav",
    "category": "sfx",
    "loop": false,
    "duration_s": 1.815,
@@ -2252,11 +3608,14 @@
    "generator": {
     "model": "eleven_text_to_sound_v2",
     "format": "wav_44100"
-   }
+   },
+   "status": "retired",
+   "retired_reason": "journey place (Kuzey)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "sfx_nil_boat_creak",
-   "file": "sfx/sfx_nil_boat_creak.wav",
+   "file": "_archive_storybook/sfx/sfx_nil_boat_creak.wav",
    "category": "sfx",
    "loop": false,
    "duration_s": 1.207,
@@ -2271,11 +3630,14 @@
    "generator": {
     "model": "eleven_text_to_sound_v2",
     "format": "wav_44100"
-   }
+   },
+   "status": "retired",
+   "retired_reason": "journey place (Nil)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "sfx_nil_donkey",
-   "file": "sfx/sfx_nil_donkey.wav",
+   "file": "_archive_storybook/sfx/sfx_nil_donkey.wav",
    "category": "sfx",
    "loop": false,
    "duration_s": 2.799,
@@ -2290,11 +3652,14 @@
    "generator": {
     "model": "eleven_text_to_sound_v2",
     "format": "wav_44100"
-   }
+   },
+   "status": "retired",
+   "retired_reason": "journey place (Nil)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "sfx_nil_ibis",
-   "file": "sfx/sfx_nil_ibis.wav",
+   "file": "_archive_storybook/sfx/sfx_nil_ibis.wav",
    "category": "sfx",
    "loop": false,
    "duration_s": 1.062,
@@ -2309,11 +3674,14 @@
    "generator": {
     "model": "eleven_text_to_sound_v2",
     "format": "wav_44100"
-   }
+   },
+   "status": "retired",
+   "retired_reason": "journey place (Nil)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "sfx_nil_mirror_pivot",
-   "file": "sfx/sfx_nil_mirror_pivot.wav",
+   "file": "_archive_storybook/sfx/sfx_nil_mirror_pivot.wav",
    "category": "sfx",
    "loop": false,
    "duration_s": 0.554,
@@ -2328,11 +3696,14 @@
    "generator": {
     "model": "eleven_text_to_sound_v2",
     "format": "wav_44100"
-   }
+   },
+   "status": "retired",
+   "retired_reason": "journey place (Nil)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "sfx_nil_sail_flap",
-   "file": "sfx/sfx_nil_sail_flap.wav",
+   "file": "_archive_storybook/sfx/sfx_nil_sail_flap.wav",
    "category": "sfx",
    "loop": false,
    "duration_s": 1.806,
@@ -2347,11 +3718,14 @@
    "generator": {
     "model": "eleven_text_to_sound_v2",
     "format": "wav_44100"
-   }
+   },
+   "status": "retired",
+   "retired_reason": "journey place (Nil)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "sfx_nil_shaduf",
-   "file": "sfx/sfx_nil_shaduf.wav",
+   "file": "_archive_storybook/sfx/sfx_nil_shaduf.wav",
    "category": "sfx",
    "loop": false,
    "duration_s": 2.42,
@@ -2366,30 +3740,14 @@
    "generator": {
     "model": "eleven_text_to_sound_v2",
     "format": "wav_44100"
-   }
-  },
-  {
-   "id": "sfx_nil_water_pour",
-   "file": "sfx/sfx_nil_water_pour.wav",
-   "category": "sfx",
-   "loop": false,
-   "duration_s": 2.205,
-   "lufs": -22.5,
-   "peak_db": -3.0,
-   "suggested_base_gain_db": -6,
-   "chapter": "nil",
-   "note": "Filling vessels, water clock.",
-   "channels": 1,
-   "source": "elevenlabs",
-   "owner": "audio_recorded",
-   "generator": {
-    "model": "eleven_text_to_sound_v2",
-    "format": "wav_44100"
-   }
+   },
+   "status": "retired",
+   "retired_reason": "journey place (Nil)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "sfx_prg_automaton_whirr",
-   "file": "sfx/sfx_prg_automaton_whirr.wav",
+   "file": "_archive_storybook/sfx/sfx_prg_automaton_whirr.wav",
    "category": "sfx",
    "loop": false,
    "duration_s": 2.404,
@@ -2404,68 +3762,14 @@
    "generator": {
     "model": "eleven_text_to_sound_v2",
     "format": "wav_44100"
-   }
-  },
-  {
-   "id": "sfx_prg_clockwork_ratchet",
-   "file": "sfx/sfx_prg_clockwork_ratchet.wav",
-   "category": "sfx",
-   "loop": false,
-   "duration_s": 1.387,
-   "lufs": -24.4,
-   "peak_db": -2.7,
-   "suggested_base_gain_db": -7,
-   "chapter": "prg",
-   "note": "Treadwheel winding, weights.",
-   "channels": 1,
-   "source": "elevenlabs",
-   "owner": "audio_recorded",
-   "generator": {
-    "model": "eleven_text_to_sound_v2",
-    "format": "wav_44100"
-   }
-  },
-  {
-   "id": "sfx_prg_gas_lamp_ignite",
-   "file": "sfx/sfx_prg_gas_lamp_ignite.wav",
-   "category": "sfx",
-   "loop": false,
-   "duration_s": 1.48,
-   "lufs": -28.2,
-   "peak_db": -2.5,
-   "suggested_base_gain_db": -7,
-   "chapter": "prg",
-   "note": "Lamplighter puzzle.",
-   "channels": 1,
-   "source": "elevenlabs",
-   "owner": "audio_recorded",
-   "generator": {
-    "model": "eleven_text_to_sound_v2",
-    "format": "wav_44100"
-   }
-  },
-  {
-   "id": "sfx_prg_gear_click",
-   "file": "sfx/sfx_prg_gear_click.wav",
-   "category": "sfx",
-   "loop": false,
-   "duration_s": 0.569,
-   "lufs": -25.1,
-   "peak_db": -3.0,
-   "suggested_base_gain_db": -6,
-   "chapter": "prg",
-   "note": "Gear placed correctly.",
-   "channels": 1,
-   "source": "elevenlabs",
-   "owner": "audio_recorded",
-   "generator": {
-    "model": "eleven_text_to_sound_v2",
-    "format": "wav_44100"
-   }
+   },
+   "status": "retired",
+   "retired_reason": "journey place (Prag)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "sfx_prg_marionette_clack",
-   "file": "sfx/sfx_prg_marionette_clack.wav",
+   "file": "_archive_storybook/sfx/sfx_prg_marionette_clack.wav",
    "category": "sfx",
    "loop": false,
    "duration_s": 1.397,
@@ -2480,11 +3784,14 @@
    "generator": {
     "model": "eleven_text_to_sound_v2",
     "format": "wav_44100"
-   }
+   },
+   "status": "retired",
+   "retired_reason": "journey place (Prag)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "sfx_prg_swans",
-   "file": "sfx/sfx_prg_swans.wav",
+   "file": "_archive_storybook/sfx/sfx_prg_swans.wav",
    "category": "sfx",
    "loop": false,
    "duration_s": 1.387,
@@ -2499,11 +3806,14 @@
    "generator": {
     "model": "eleven_text_to_sound_v2",
     "format": "wav_44100"
-   }
+   },
+   "status": "retired",
+   "retired_reason": "journey place (Prag)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "sfx_prg_tram_pass",
-   "file": "sfx/sfx_prg_tram_pass.wav",
+   "file": "_archive_storybook/sfx/sfx_prg_tram_pass.wav",
    "category": "sfx",
    "loop": false,
    "duration_s": 3.687,
@@ -2518,30 +3828,14 @@
    "generator": {
     "model": "eleven_text_to_sound_v2",
     "format": "wav_44100"
-   }
-  },
-  {
-   "id": "tun_astrolabe_arc_limit",
-   "file": "tuned/tun_astrolabe_arc_limit.wav",
-   "category": "tuned",
-   "loop": false,
-   "duration_s": 1.0597,
-   "lufs": -23.23,
-   "peak_db": -3.0,
-   "lufs_momentary_max": -20.35,
-   "midi_note": null,
-   "base_gain": 0.7,
-   "suggested_base_gain_db": -3.1,
-   "pitch_variance": 0.0,
-   "channels": 2,
-   "sample_rate": 44100,
-   "source": "synth",
-   "owner": "audio_synth",
-   "note": "end of the time arc: soft padded stop (not an error)"
+   },
+   "status": "retired",
+   "retired_reason": "journey place (Prag)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "tun_astrolabe_lower",
-   "file": "tuned/tun_astrolabe_lower.wav",
+   "file": "_archive_storybook/tuned/tun_astrolabe_lower.wav",
    "category": "tuned",
    "loop": false,
    "duration_s": 2.3566,
@@ -2556,11 +3850,14 @@
    "sample_rate": 44100,
    "source": "synth",
    "owner": "audio_synth",
-   "note": "lower: brass folding + falling shimmer"
+   "note": "lower: brass folding + falling shimmer",
+   "status": "retired",
+   "retired_reason": "astrolabe motion with a glass shimmer layer (A1); re-render as dry brass (the ticks stay)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "tun_astrolabe_raise",
-   "file": "tuned/tun_astrolabe_raise.wav",
+   "file": "_archive_storybook/tuned/tun_astrolabe_raise.wav",
    "category": "tuned",
    "loop": false,
    "duration_s": 2.3956,
@@ -2575,106 +3872,14 @@
    "sample_rate": 44100,
    "source": "synth",
    "owner": "audio_synth",
-   "note": "raise: soft brass unfolding + rising shimmer, ~0.8 s"
-  },
-  {
-   "id": "tun_astrolabe_tick_1",
-   "file": "tuned/tun_astrolabe_tick_1.wav",
-   "category": "tuned",
-   "loop": false,
-   "duration_s": 0.5573,
-   "lufs": -24.44,
-   "peak_db": -3.0,
-   "lufs_momentary_max": -24.44,
-   "midi_note": null,
-   "base_gain": 0.5,
-   "suggested_base_gain_db": -6.0,
-   "pitch_variance": 0.03,
-   "channels": 2,
-   "sample_rate": 44100,
-   "source": "synth",
-   "owner": "audio_synth",
-   "note": "ratchet tick round-robin 1/5"
-  },
-  {
-   "id": "tun_astrolabe_tick_2",
-   "file": "tuned/tun_astrolabe_tick_2.wav",
-   "category": "tuned",
-   "loop": false,
-   "duration_s": 0.5557,
-   "lufs": -24.44,
-   "peak_db": -4.07,
-   "lufs_momentary_max": -24.44,
-   "midi_note": null,
-   "base_gain": 0.5,
-   "suggested_base_gain_db": -6.0,
-   "pitch_variance": 0.03,
-   "channels": 2,
-   "sample_rate": 44100,
-   "source": "synth",
-   "owner": "audio_synth",
-   "note": "ratchet tick round-robin 2/5"
-  },
-  {
-   "id": "tun_astrolabe_tick_3",
-   "file": "tuned/tun_astrolabe_tick_3.wav",
-   "category": "tuned",
-   "loop": false,
-   "duration_s": 0.554,
-   "lufs": -24.44,
-   "peak_db": -3.61,
-   "lufs_momentary_max": -24.44,
-   "midi_note": null,
-   "base_gain": 0.5,
-   "suggested_base_gain_db": -6.0,
-   "pitch_variance": 0.03,
-   "channels": 2,
-   "sample_rate": 44100,
-   "source": "synth",
-   "owner": "audio_synth",
-   "note": "ratchet tick round-robin 3/5"
-  },
-  {
-   "id": "tun_astrolabe_tick_4",
-   "file": "tuned/tun_astrolabe_tick_4.wav",
-   "category": "tuned",
-   "loop": false,
-   "duration_s": 0.5532,
-   "lufs": -24.44,
-   "peak_db": -3.98,
-   "lufs_momentary_max": -24.44,
-   "midi_note": null,
-   "base_gain": 0.5,
-   "suggested_base_gain_db": -6.0,
-   "pitch_variance": 0.03,
-   "channels": 2,
-   "sample_rate": 44100,
-   "source": "synth",
-   "owner": "audio_synth",
-   "note": "ratchet tick round-robin 4/5"
-  },
-  {
-   "id": "tun_astrolabe_tick_5",
-   "file": "tuned/tun_astrolabe_tick_5.wav",
-   "category": "tuned",
-   "loop": false,
-   "duration_s": 0.5494,
-   "lufs": -24.44,
-   "peak_db": -3.88,
-   "lufs_momentary_max": -24.44,
-   "midi_note": null,
-   "base_gain": 0.5,
-   "suggested_base_gain_db": -6.0,
-   "pitch_variance": 0.03,
-   "channels": 2,
-   "sample_rate": 44100,
-   "source": "synth",
-   "owner": "audio_synth",
-   "note": "ratchet tick round-robin 5/5"
+   "note": "raise: soft brass unfolding + rising shimmer, ~0.8 s",
+   "status": "retired",
+   "retired_reason": "astrolabe motion with a glass shimmer layer (A1); re-render as dry brass (the ticks stay)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "tun_astrolabe_turn_loop",
-   "file": "tuned/tun_astrolabe_turn_loop.wav",
+   "file": "_archive_storybook/tuned/tun_astrolabe_turn_loop.wav",
    "category": "tuned",
    "loop": true,
    "duration_s": 4.0,
@@ -2694,11 +3899,14 @@
     "jump_ratio": 0.085,
     "curv_ratio": 0.087,
     "spec_ratio": 1.063
-   }
+   },
+   "status": "retired",
+   "retired_reason": "astrolabe motion with a glass shimmer layer (A1); re-render as dry brass (the ticks stay)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "tun_astrolabe_window_found",
-   "file": "tuned/tun_astrolabe_window_found.wav",
+   "file": "_archive_storybook/tuned/tun_astrolabe_window_found.wav",
    "category": "tuned",
    "loop": false,
    "duration_s": 6.875,
@@ -2715,11 +3923,14 @@
    "owner": "audio_synth",
    "note": "the hour is right: held C(add9) glass chord",
    "pitch_hz": 261.613,
-   "pitch_error_cents": -0.08
+   "pitch_error_cents": -0.08,
+   "status": "retired",
+   "retired_reason": "glass swell / reward chord of the journey's light-caught moment (A1, A2)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "tun_aurora_pad",
-   "file": "tuned/tun_aurora_pad.ogg",
+   "file": "_archive_storybook/tuned/tun_aurora_pad.ogg",
    "category": "tuned",
    "loop": true,
    "duration_s": 30.0,
@@ -2739,11 +3950,14 @@
     "jump_ratio": 0.233,
     "curv_ratio": 0.409,
     "spec_ratio": 0.965
-   }
+   },
+   "status": "retired",
+   "retired_reason": "glass swell / reward chord of the journey's light-caught moment (A1, A2)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "tun_beam_hum",
-   "file": "tuned/tun_beam_hum.ogg",
+   "file": "_archive_storybook/tuned/tun_beam_hum.ogg",
    "category": "tuned",
    "loop": true,
    "duration_s": 6.0,
@@ -2763,11 +3977,14 @@
     "jump_ratio": 0.697,
     "curv_ratio": 0.276,
     "spec_ratio": 0.98
-   }
+   },
+   "status": "retired",
+   "retired_reason": "glass swell / reward chord of the journey's light-caught moment (A1, A2)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "tun_bell_bronze_log_touch",
-   "file": "tuned/tun_bell_bronze_log_touch.wav",
+   "file": "_archive_storybook/tuned/tun_bell_bronze_log_touch.wav",
    "category": "tuned",
    "loop": false,
    "duration_s": 4.6814,
@@ -2784,11 +4001,14 @@
    "owner": "audio_synth",
    "note": "soft pre-strike: the log just touches the bell",
    "pitch_hz": 65.273,
-   "pitch_error_cents": -3.52
+   "pitch_error_cents": -3.52,
+   "status": "retired",
+   "retired_reason": "the Japonya temple bell (journey place)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "tun_bell_bronze_strike_1",
-   "file": "tuned/tun_bell_bronze_strike_1.wav",
+   "file": "_archive_storybook/tuned/tun_bell_bronze_strike_1.wav",
    "category": "tuned",
    "loop": false,
    "duration_s": 15.7747,
@@ -2805,11 +4025,14 @@
    "owner": "audio_synth",
    "note": "great temple bell, C2 hum, strike strength 1/3 (relative level kept); 15 s bloom with slow beating",
    "pitch_hz": 65.396,
-   "pitch_error_cents": -0.26
+   "pitch_error_cents": -0.26,
+   "status": "retired",
+   "retired_reason": "the Japonya temple bell (journey place)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "tun_bell_bronze_strike_2",
-   "file": "tuned/tun_bell_bronze_strike_2.wav",
+   "file": "_archive_storybook/tuned/tun_bell_bronze_strike_2.wav",
    "category": "tuned",
    "loop": false,
    "duration_s": 15.8048,
@@ -2826,11 +4049,14 @@
    "owner": "audio_synth",
    "note": "great temple bell, C2 hum, strike strength 2/3 (relative level kept); 15 s bloom with slow beating",
    "pitch_hz": 65.396,
-   "pitch_error_cents": -0.26
+   "pitch_error_cents": -0.26,
+   "status": "retired",
+   "retired_reason": "the Japonya temple bell (journey place)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "tun_bell_bronze_strike_3",
-   "file": "tuned/tun_bell_bronze_strike_3.wav",
+   "file": "_archive_storybook/tuned/tun_bell_bronze_strike_3.wav",
    "category": "tuned",
    "loop": false,
    "duration_s": 15.8728,
@@ -2847,137 +4073,14 @@
    "owner": "audio_synth",
    "note": "great temple bell, C2 hum, strike strength 3/3 (relative level kept); 15 s bloom with slow beating",
    "pitch_hz": 65.398,
-   "pitch_error_cents": -0.22
-  },
-  {
-   "id": "tun_bell_lokum_1",
-   "file": "tuned/tun_bell_lokum_1.wav",
-   "category": "tuned",
-   "loop": false,
-   "duration_s": 1.5048,
-   "lufs": -14.12,
-   "peak_db": -4.65,
-   "lufs_momentary_max": -9.91,
-   "midi_note": 93,
-   "base_gain": 0.45,
-   "suggested_base_gain_db": -6.9,
-   "pitch_variance": 0.0,
-   "channels": 2,
-   "sample_rate": 44100,
-   "source": "synth",
-   "owner": "audio_synth",
-   "note": "Lokum's tiny shell bell (A6), tinkle variant 1/6",
-   "pitch_hz": 1759.997,
-   "pitch_error_cents": -0.0
-  },
-  {
-   "id": "tun_bell_lokum_2",
-   "file": "tuned/tun_bell_lokum_2.wav",
-   "category": "tuned",
-   "loop": false,
-   "duration_s": 1.6444,
-   "lufs": -15.02,
-   "peak_db": -3.0,
-   "lufs_momentary_max": -9.91,
-   "midi_note": 93,
-   "base_gain": 0.45,
-   "suggested_base_gain_db": -6.9,
-   "pitch_variance": 0.0,
-   "channels": 2,
-   "sample_rate": 44100,
-   "source": "synth",
-   "owner": "audio_synth",
-   "note": "Lokum's tiny shell bell (A6), tinkle variant 2/6",
-   "pitch_hz": 1759.985,
-   "pitch_error_cents": -0.01
-  },
-  {
-   "id": "tun_bell_lokum_3",
-   "file": "tuned/tun_bell_lokum_3.wav",
-   "category": "tuned",
-   "loop": false,
-   "duration_s": 1.6588,
-   "lufs": -14.01,
-   "peak_db": -4.7,
-   "lufs_momentary_max": -9.91,
-   "midi_note": 93,
-   "base_gain": 0.45,
-   "suggested_base_gain_db": -6.9,
-   "pitch_variance": 0.0,
-   "channels": 2,
-   "sample_rate": 44100,
-   "source": "synth",
-   "owner": "audio_synth",
-   "note": "Lokum's tiny shell bell (A6), tinkle variant 3/6",
-   "pitch_hz": 1759.993,
-   "pitch_error_cents": -0.01
-  },
-  {
-   "id": "tun_bell_lokum_4",
-   "file": "tuned/tun_bell_lokum_4.wav",
-   "category": "tuned",
-   "loop": false,
-   "duration_s": 1.5206,
-   "lufs": -13.39,
-   "peak_db": -4.43,
-   "lufs_momentary_max": -9.91,
-   "midi_note": 93,
-   "base_gain": 0.45,
-   "suggested_base_gain_db": -6.9,
-   "pitch_variance": 0.0,
-   "channels": 2,
-   "sample_rate": 44100,
-   "source": "synth",
-   "owner": "audio_synth",
-   "note": "Lokum's tiny shell bell (A6), tinkle variant 4/6",
-   "pitch_hz": 1759.996,
-   "pitch_error_cents": -0.0
-  },
-  {
-   "id": "tun_bell_lokum_5",
-   "file": "tuned/tun_bell_lokum_5.wav",
-   "category": "tuned",
-   "loop": false,
-   "duration_s": 1.4878,
-   "lufs": -13.28,
-   "peak_db": -5.25,
-   "lufs_momentary_max": -9.91,
-   "midi_note": 93,
-   "base_gain": 0.45,
-   "suggested_base_gain_db": -6.9,
-   "pitch_variance": 0.0,
-   "channels": 2,
-   "sample_rate": 44100,
-   "source": "synth",
-   "owner": "audio_synth",
-   "note": "Lokum's tiny shell bell (A6), tinkle variant 5/6",
-   "pitch_hz": 1759.997,
-   "pitch_error_cents": -0.0
-  },
-  {
-   "id": "tun_bell_lokum_6",
-   "file": "tuned/tun_bell_lokum_6.wav",
-   "category": "tuned",
-   "loop": false,
-   "duration_s": 1.5984,
-   "lufs": -14.23,
-   "peak_db": -3.47,
-   "lufs_momentary_max": -9.91,
-   "midi_note": 93,
-   "base_gain": 0.45,
-   "suggested_base_gain_db": -6.9,
-   "pitch_variance": 0.0,
-   "channels": 2,
-   "sample_rate": 44100,
-   "source": "synth",
-   "owner": "audio_synth",
-   "note": "Lokum's tiny shell bell (A6), tinkle variant 6/6",
-   "pitch_hz": 1759.991,
-   "pitch_error_cents": -0.01
+   "pitch_error_cents": -0.22,
+   "status": "retired",
+   "retired_reason": "the Japonya temple bell (journey place)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "tun_bell_small_a5",
-   "file": "tuned/tun_bell_small_a5.wav",
+   "file": "_archive_storybook/tuned/tun_bell_small_a5.wav",
    "category": "tuned",
    "loop": false,
    "duration_s": 3.2322,
@@ -2994,11 +4097,14 @@
    "owner": "audio_synth",
    "note": "small brass hand/shop bell A5 (pentatonic); tuned fundamental + tuned twelfth",
    "pitch_hz": 879.841,
-   "pitch_error_cents": -0.31
+   "pitch_error_cents": -0.31,
+   "status": "retired",
+   "retired_reason": "shop bells tuned to the retired C-pentatonic; the iron/brass set is re-rendered in the theme's pitch set",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "tun_bell_small_a6",
-   "file": "tuned/tun_bell_small_a6.wav",
+   "file": "_archive_storybook/tuned/tun_bell_small_a6.wav",
    "category": "tuned",
    "loop": false,
    "duration_s": 2.4558,
@@ -3015,11 +4121,14 @@
    "owner": "audio_synth",
    "note": "small brass hand/shop bell A6 (pentatonic); tuned fundamental + tuned twelfth",
    "pitch_hz": 1759.873,
-   "pitch_error_cents": -0.12
+   "pitch_error_cents": -0.12,
+   "status": "retired",
+   "retired_reason": "shop bells tuned to the retired C-pentatonic; the iron/brass set is re-rendered in the theme's pitch set",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "tun_bell_small_b5",
-   "file": "tuned/tun_bell_small_b5.wav",
+   "file": "_archive_storybook/tuned/tun_bell_small_b5.wav",
    "category": "tuned",
    "loop": false,
    "duration_s": 3.0981,
@@ -3036,11 +4145,14 @@
    "owner": "audio_synth",
    "note": "small brass hand/shop bell B5; tuned fundamental + tuned twelfth",
    "pitch_hz": 987.588,
-   "pitch_error_cents": -0.31
+   "pitch_error_cents": -0.31,
+   "status": "retired",
+   "retired_reason": "shop bells tuned to the retired C-pentatonic; the iron/brass set is re-rendered in the theme's pitch set",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "tun_bell_small_b6",
-   "file": "tuned/tun_bell_small_b6.wav",
+   "file": "_archive_storybook/tuned/tun_bell_small_b6.wav",
    "category": "tuned",
    "loop": false,
    "duration_s": 2.3161,
@@ -3057,11 +4169,14 @@
    "owner": "audio_synth",
    "note": "small brass hand/shop bell B6; tuned fundamental + tuned twelfth",
    "pitch_hz": 1975.413,
-   "pitch_error_cents": -0.11
+   "pitch_error_cents": -0.11,
+   "status": "retired",
+   "retired_reason": "shop bells tuned to the retired C-pentatonic; the iron/brass set is re-rendered in the theme's pitch set",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "tun_bell_small_c5",
-   "file": "tuned/tun_bell_small_c5.wav",
+   "file": "_archive_storybook/tuned/tun_bell_small_c5.wav",
    "category": "tuned",
    "loop": false,
    "duration_s": 4.3154,
@@ -3078,11 +4193,14 @@
    "owner": "audio_synth",
    "note": "small brass hand/shop bell C5 (pentatonic); tuned fundamental + tuned twelfth",
    "pitch_hz": 523.089,
-   "pitch_error_cents": -0.54
+   "pitch_error_cents": -0.54,
+   "status": "retired",
+   "retired_reason": "shop bells tuned to the retired C-pentatonic; the iron/brass set is re-rendered in the theme's pitch set",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "tun_bell_small_c6",
-   "file": "tuned/tun_bell_small_c6.wav",
+   "file": "_archive_storybook/tuned/tun_bell_small_c6.wav",
    "category": "tuned",
    "loop": false,
    "duration_s": 3.0518,
@@ -3099,11 +4217,14 @@
    "owner": "audio_synth",
    "note": "small brass hand/shop bell C6 (pentatonic); tuned fundamental + tuned twelfth",
    "pitch_hz": 1046.306,
-   "pitch_error_cents": -0.32
+   "pitch_error_cents": -0.32,
+   "status": "retired",
+   "retired_reason": "shop bells tuned to the retired C-pentatonic; the iron/brass set is re-rendered in the theme's pitch set",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "tun_bell_small_c7",
-   "file": "tuned/tun_bell_small_c7.wav",
+   "file": "_archive_storybook/tuned/tun_bell_small_c7.wav",
    "category": "tuned",
    "loop": false,
    "duration_s": 2.271,
@@ -3120,11 +4241,14 @@
    "owner": "audio_synth",
    "note": "small brass hand/shop bell C7 (pentatonic); tuned fundamental + tuned twelfth",
    "pitch_hz": 2092.884,
-   "pitch_error_cents": -0.1
+   "pitch_error_cents": -0.1,
+   "status": "retired",
+   "retired_reason": "shop bells tuned to the retired C-pentatonic; the iron/brass set is re-rendered in the theme's pitch set",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "tun_bell_small_d5",
-   "file": "tuned/tun_bell_small_d5.wav",
+   "file": "_archive_storybook/tuned/tun_bell_small_d5.wav",
    "category": "tuned",
    "loop": false,
    "duration_s": 4.0836,
@@ -3141,11 +4265,14 @@
    "owner": "audio_synth",
    "note": "small brass hand/shop bell D5 (pentatonic); tuned fundamental + tuned twelfth",
    "pitch_hz": 587.129,
-   "pitch_error_cents": -0.59
+   "pitch_error_cents": -0.59,
+   "status": "retired",
+   "retired_reason": "shop bells tuned to the retired C-pentatonic; the iron/brass set is re-rendered in the theme's pitch set",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "tun_bell_small_d6",
-   "file": "tuned/tun_bell_small_d6.wav",
+   "file": "_archive_storybook/tuned/tun_bell_small_d6.wav",
    "category": "tuned",
    "loop": false,
    "duration_s": 2.9319,
@@ -3162,11 +4289,14 @@
    "owner": "audio_synth",
    "note": "small brass hand/shop bell D6 (pentatonic); tuned fundamental + tuned twelfth",
    "pitch_hz": 1174.505,
-   "pitch_error_cents": -0.23
+   "pitch_error_cents": -0.23,
+   "status": "retired",
+   "retired_reason": "shop bells tuned to the retired C-pentatonic; the iron/brass set is re-rendered in the theme's pitch set",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "tun_bell_small_e5",
-   "file": "tuned/tun_bell_small_e5.wav",
+   "file": "_archive_storybook/tuned/tun_bell_small_e5.wav",
    "category": "tuned",
    "loop": false,
    "duration_s": 3.8229,
@@ -3183,11 +4313,14 @@
    "owner": "audio_synth",
    "note": "small brass hand/shop bell E5 (pentatonic); tuned fundamental + tuned twelfth",
    "pitch_hz": 659.058,
-   "pitch_error_cents": -0.52
+   "pitch_error_cents": -0.52,
+   "status": "retired",
+   "retired_reason": "shop bells tuned to the retired C-pentatonic; the iron/brass set is re-rendered in the theme's pitch set",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "tun_bell_small_e6",
-   "file": "tuned/tun_bell_small_e6.wav",
+   "file": "_archive_storybook/tuned/tun_bell_small_e6.wav",
    "category": "tuned",
    "loop": false,
    "duration_s": 2.7968,
@@ -3204,11 +4337,14 @@
    "owner": "audio_synth",
    "note": "small brass hand/shop bell E6 (pentatonic); tuned fundamental + tuned twelfth",
    "pitch_hz": 1318.376,
-   "pitch_error_cents": -0.18
+   "pitch_error_cents": -0.18,
+   "status": "retired",
+   "retired_reason": "shop bells tuned to the retired C-pentatonic; the iron/brass set is re-rendered in the theme's pitch set",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "tun_bell_small_f5",
-   "file": "tuned/tun_bell_small_f5.wav",
+   "file": "_archive_storybook/tuned/tun_bell_small_f5.wav",
    "category": "tuned",
    "loop": false,
    "duration_s": 3.4762,
@@ -3225,11 +4361,14 @@
    "owner": "audio_synth",
    "note": "small brass hand/shop bell F5; tuned fundamental + tuned twelfth",
    "pitch_hz": 698.271,
-   "pitch_error_cents": -0.46
+   "pitch_error_cents": -0.46,
+   "status": "retired",
+   "retired_reason": "shop bells tuned to the retired C-pentatonic; the iron/brass set is re-rendered in the theme's pitch set",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "tun_bell_small_f6",
-   "file": "tuned/tun_bell_small_f6.wav",
+   "file": "_archive_storybook/tuned/tun_bell_small_f6.wav",
    "category": "tuned",
    "loop": false,
    "duration_s": 2.7223,
@@ -3246,11 +4385,14 @@
    "owner": "audio_synth",
    "note": "small brass hand/shop bell F6; tuned fundamental + tuned twelfth",
    "pitch_hz": 1396.762,
-   "pitch_error_cents": -0.19
+   "pitch_error_cents": -0.19,
+   "status": "retired",
+   "retired_reason": "shop bells tuned to the retired C-pentatonic; the iron/brass set is re-rendered in the theme's pitch set",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "tun_bell_small_g5",
-   "file": "tuned/tun_bell_small_g5.wav",
+   "file": "_archive_storybook/tuned/tun_bell_small_g5.wav",
    "category": "tuned",
    "loop": false,
    "duration_s": 3.4671,
@@ -3267,11 +4409,14 @@
    "owner": "audio_synth",
    "note": "small brass hand/shop bell G5 (pentatonic); tuned fundamental + tuned twelfth",
    "pitch_hz": 783.828,
-   "pitch_error_cents": -0.36
+   "pitch_error_cents": -0.36,
+   "status": "retired",
+   "retired_reason": "shop bells tuned to the retired C-pentatonic; the iron/brass set is re-rendered in the theme's pitch set",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "tun_bell_small_g6",
-   "file": "tuned/tun_bell_small_g6.wav",
+   "file": "_archive_storybook/tuned/tun_bell_small_g6.wav",
    "category": "tuned",
    "loop": false,
    "duration_s": 2.5674,
@@ -3288,11 +4433,14 @@
    "owner": "audio_synth",
    "note": "small brass hand/shop bell G6 (pentatonic); tuned fundamental + tuned twelfth",
    "pitch_hz": 1567.78,
-   "pitch_error_cents": -0.22
+   "pitch_error_cents": -0.22,
+   "status": "retired",
+   "retired_reason": "shop bells tuned to the retired C-pentatonic; the iron/brass set is re-rendered in the theme's pitch set",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "tun_bell_town_quarter",
-   "file": "tuned/tun_bell_town_quarter.wav",
+   "file": "_archive_storybook/tuned/tun_bell_town_quarter.wav",
    "category": "tuned",
    "loop": false,
    "duration_s": 13.2568,
@@ -3309,11 +4457,14 @@
    "owner": "audio_synth",
    "note": "quarter chime, original phrase E4 D4 E4 C4 . D4 G3",
    "pitch_hz": 196.058,
-   "pitch_error_cents": 0.53
+   "pitch_error_cents": 0.53,
+   "status": "retired",
+   "retired_reason": "old town bell and an un-themed quarter phrase: replaced by the theme's bells (THEME.md), F only",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "tun_bell_town_strike",
-   "file": "tuned/tun_bell_town_strike.wav",
+   "file": "_archive_storybook/tuned/tun_bell_town_strike.wav",
    "category": "tuned",
    "loop": false,
    "duration_s": 11.68,
@@ -3330,11 +4481,14 @@
    "owner": "audio_synth",
    "note": "home-town clock bell G3 (prime; nominal G4 strongest), single strike",
    "pitch_hz": 196.061,
-   "pitch_error_cents": 0.56
+   "pitch_error_cents": 0.56,
+   "status": "retired",
+   "retired_reason": "old town bell and an un-themed quarter phrase: replaced by the theme's bells (THEME.md), F only",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "tun_chime_glass_a5",
-   "file": "tuned/tun_chime_glass_a5.wav",
+   "file": "_archive_storybook/tuned/tun_chime_glass_a5.wav",
    "category": "tuned",
    "loop": false,
    "duration_s": 4.8679,
@@ -3351,32 +4505,14 @@
    "owner": "audio_synth",
    "note": "soft glass chime (astrolabe/UI), felt mallet",
    "pitch_hz": 880.191,
-   "pitch_error_cents": 0.38
-  },
-  {
-   "id": "tun_chime_glass_a6",
-   "file": "tuned/tun_chime_glass_a6.wav",
-   "category": "tuned",
-   "loop": false,
-   "duration_s": 3.9293,
-   "lufs": -15.45,
-   "peak_db": -6.14,
-   "lufs_momentary_max": -9.58,
-   "midi_note": 93,
-   "base_gain": 0.6,
-   "suggested_base_gain_db": -4.4,
-   "pitch_variance": 0.0,
-   "channels": 2,
-   "sample_rate": 44100,
-   "source": "synth",
-   "owner": "audio_synth",
-   "note": "soft glass chime (astrolabe/UI), felt mallet",
-   "pitch_hz": 1760.148,
-   "pitch_error_cents": 0.15
+   "pitch_error_cents": 0.38,
+   "status": "retired",
+   "retired_reason": "retired toy/glass/temple timbre (A1)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "tun_chime_glass_b5",
-   "file": "tuned/tun_chime_glass_b5.wav",
+   "file": "_archive_storybook/tuned/tun_chime_glass_b5.wav",
    "category": "tuned",
    "loop": false,
    "duration_s": 4.7429,
@@ -3393,11 +4529,14 @@
    "owner": "audio_synth",
    "note": "soft glass chime (astrolabe/UI), felt mallet",
    "pitch_hz": 986.784,
-   "pitch_error_cents": -1.72
+   "pitch_error_cents": -1.72,
+   "status": "retired",
+   "retired_reason": "retired toy/glass/temple timbre (A1)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "tun_chime_glass_b6",
-   "file": "tuned/tun_chime_glass_b6.wav",
+   "file": "_archive_storybook/tuned/tun_chime_glass_b6.wav",
    "category": "tuned",
    "loop": false,
    "duration_s": 3.8752,
@@ -3414,11 +4553,14 @@
    "owner": "audio_synth",
    "note": "soft glass chime (astrolabe/UI), felt mallet",
    "pitch_hz": 1975.778,
-   "pitch_error_cents": 0.21
+   "pitch_error_cents": 0.21,
+   "status": "retired",
+   "retired_reason": "retired toy/glass/temple timbre (A1)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "tun_chime_glass_c5",
-   "file": "tuned/tun_chime_glass_c5.wav",
+   "file": "_archive_storybook/tuned/tun_chime_glass_c5.wav",
    "category": "tuned",
    "loop": false,
    "duration_s": 5.8284,
@@ -3435,32 +4577,14 @@
    "owner": "audio_synth",
    "note": "soft glass chime (astrolabe/UI), felt mallet",
    "pitch_hz": 523.194,
-   "pitch_error_cents": -0.19
-  },
-  {
-   "id": "tun_chime_glass_c6",
-   "file": "tuned/tun_chime_glass_c6.wav",
-   "category": "tuned",
-   "loop": false,
-   "duration_s": 4.3385,
-   "lufs": -14.64,
-   "peak_db": -5.71,
-   "lufs_momentary_max": -9.58,
-   "midi_note": 84,
-   "base_gain": 0.6,
-   "suggested_base_gain_db": -4.4,
-   "pitch_variance": 0.0,
-   "channels": 2,
-   "sample_rate": 44100,
-   "source": "synth",
-   "owner": "audio_synth",
-   "note": "soft glass chime (astrolabe/UI), felt mallet",
-   "pitch_hz": 1046.67,
-   "pitch_error_cents": 0.28
+   "pitch_error_cents": -0.19,
+   "status": "retired",
+   "retired_reason": "retired toy/glass/temple timbre (A1)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "tun_chime_glass_c7",
-   "file": "tuned/tun_chime_glass_c7.wav",
+   "file": "_archive_storybook/tuned/tun_chime_glass_c7.wav",
    "category": "tuned",
    "loop": false,
    "duration_s": 3.8267,
@@ -3477,11 +4601,14 @@
    "owner": "audio_synth",
    "note": "soft glass chime (astrolabe/UI), felt mallet",
    "pitch_hz": 2093.212,
-   "pitch_error_cents": 0.17
+   "pitch_error_cents": 0.17,
+   "status": "retired",
+   "retired_reason": "retired toy/glass/temple timbre (A1)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "tun_chime_glass_d5",
-   "file": "tuned/tun_chime_glass_d5.wav",
+   "file": "_archive_storybook/tuned/tun_chime_glass_d5.wav",
    "category": "tuned",
    "loop": false,
    "duration_s": 4.9173,
@@ -3498,32 +4625,14 @@
    "owner": "audio_synth",
    "note": "soft glass chime (astrolabe/UI), felt mallet",
    "pitch_hz": 587.557,
-   "pitch_error_cents": 0.67
-  },
-  {
-   "id": "tun_chime_glass_d6",
-   "file": "tuned/tun_chime_glass_d6.wav",
-   "category": "tuned",
-   "loop": false,
-   "duration_s": 4.4466,
-   "lufs": -14.08,
-   "peak_db": -4.38,
-   "lufs_momentary_max": -9.58,
-   "midi_note": 86,
-   "base_gain": 0.6,
-   "suggested_base_gain_db": -4.4,
-   "pitch_variance": 0.0,
-   "channels": 2,
-   "sample_rate": 44100,
-   "source": "synth",
-   "owner": "audio_synth",
-   "note": "soft glass chime (astrolabe/UI), felt mallet",
-   "pitch_hz": 1174.793,
-   "pitch_error_cents": 0.2
+   "pitch_error_cents": 0.67,
+   "status": "retired",
+   "retired_reason": "retired toy/glass/temple timbre (A1)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "tun_chime_glass_e5",
-   "file": "tuned/tun_chime_glass_e5.wav",
+   "file": "_archive_storybook/tuned/tun_chime_glass_e5.wav",
    "category": "tuned",
    "loop": false,
    "duration_s": 4.94,
@@ -3540,32 +4649,14 @@
    "owner": "audio_synth",
    "note": "soft glass chime (astrolabe/UI), felt mallet",
    "pitch_hz": 659.387,
-   "pitch_error_cents": 0.35
-  },
-  {
-   "id": "tun_chime_glass_e6",
-   "file": "tuned/tun_chime_glass_e6.wav",
-   "category": "tuned",
-   "loop": false,
-   "duration_s": 4.4327,
-   "lufs": -13.98,
-   "peak_db": -5.54,
-   "lufs_momentary_max": -9.58,
-   "midi_note": 88,
-   "base_gain": 0.6,
-   "suggested_base_gain_db": -4.4,
-   "pitch_variance": 0.0,
-   "channels": 2,
-   "sample_rate": 44100,
-   "source": "synth",
-   "owner": "audio_synth",
-   "note": "soft glass chime (astrolabe/UI), felt mallet",
-   "pitch_hz": 1319.016,
-   "pitch_error_cents": 0.66
+   "pitch_error_cents": 0.35,
+   "status": "retired",
+   "retired_reason": "retired toy/glass/temple timbre (A1)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "tun_chime_glass_f5",
-   "file": "tuned/tun_chime_glass_f5.wav",
+   "file": "_archive_storybook/tuned/tun_chime_glass_f5.wav",
    "category": "tuned",
    "loop": false,
    "duration_s": 5.0815,
@@ -3582,11 +4673,14 @@
    "owner": "audio_synth",
    "note": "soft glass chime (astrolabe/UI), felt mallet",
    "pitch_hz": 698.495,
-   "pitch_error_cents": 0.1
+   "pitch_error_cents": 0.1,
+   "status": "retired",
+   "retired_reason": "retired toy/glass/temple timbre (A1)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "tun_chime_glass_f6",
-   "file": "tuned/tun_chime_glass_f6.wav",
+   "file": "_archive_storybook/tuned/tun_chime_glass_f6.wav",
    "category": "tuned",
    "loop": false,
    "duration_s": 4.3115,
@@ -3603,11 +4697,14 @@
    "owner": "audio_synth",
    "note": "soft glass chime (astrolabe/UI), felt mallet",
    "pitch_hz": 1396.766,
-   "pitch_error_cents": -0.18
+   "pitch_error_cents": -0.18,
+   "status": "retired",
+   "retired_reason": "retired toy/glass/temple timbre (A1)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "tun_chime_glass_g5",
-   "file": "tuned/tun_chime_glass_g5.wav",
+   "file": "_archive_storybook/tuned/tun_chime_glass_g5.wav",
    "category": "tuned",
    "loop": false,
    "duration_s": 4.9482,
@@ -3624,94 +4721,14 @@
    "owner": "audio_synth",
    "note": "soft glass chime (astrolabe/UI), felt mallet",
    "pitch_hz": 783.924,
-   "pitch_error_cents": -0.15
-  },
-  {
-   "id": "tun_chime_glass_g6",
-   "file": "tuned/tun_chime_glass_g6.wav",
-   "category": "tuned",
-   "loop": false,
-   "duration_s": 4.1461,
-   "lufs": -14.63,
-   "peak_db": -6.77,
-   "lufs_momentary_max": -9.58,
-   "midi_note": 91,
-   "base_gain": 0.6,
-   "suggested_base_gain_db": -4.4,
-   "pitch_variance": 0.0,
-   "channels": 2,
-   "sample_rate": 44100,
-   "source": "synth",
-   "owner": "audio_synth",
-   "note": "soft glass chime (astrolabe/UI), felt mallet",
-   "pitch_hz": 1568.092,
-   "pitch_error_cents": 0.12
-  },
-  {
-   "id": "tun_clock_tick",
-   "file": "tuned/tun_clock_tick.wav",
-   "category": "tuned",
-   "loop": false,
-   "duration_s": 0.7029,
-   "lufs": -25.43,
-   "peak_db": -4.65,
-   "lufs_momentary_max": -25.43,
-   "midi_note": null,
-   "base_gain": 0.6,
-   "suggested_base_gain_db": -4.4,
-   "pitch_variance": 0.02,
-   "channels": 2,
-   "sample_rate": 44100,
-   "source": "synth",
-   "owner": "audio_synth",
-   "note": "tower clock escapement: tick (bright pallet)"
-  },
-  {
-   "id": "tun_clock_tick_loop",
-   "file": "tuned/tun_clock_tick_loop.wav",
-   "category": "tuned",
-   "loop": true,
-   "duration_s": 10.0,
-   "lufs": -26.21,
-   "peak_db": -3.0,
-   "lufs_momentary_max": -24.74,
-   "midi_note": null,
-   "base_gain": 0.6,
-   "suggested_base_gain_db": -4.4,
-   "pitch_variance": 0.0,
-   "channels": 2,
-   "sample_rate": 44100,
-   "source": "synth",
-   "owner": "audio_synth",
-   "note": "10 s seamless tick-tock loop, 1 beat/s (finale; absent in prologue)",
-   "seam": {
-    "jump_ratio": 0.0,
-    "curv_ratio": 0.001,
-    "spec_ratio": 0.0
-   }
-  },
-  {
-   "id": "tun_clock_tock",
-   "file": "tuned/tun_clock_tock.wav",
-   "category": "tuned",
-   "loop": false,
-   "duration_s": 0.7602,
-   "lufs": -27.53,
-   "peak_db": -6.28,
-   "lufs_momentary_max": -27.53,
-   "midi_note": null,
-   "base_gain": 0.6,
-   "suggested_base_gain_db": -4.4,
-   "pitch_variance": 0.02,
-   "channels": 2,
-   "sample_rate": 44100,
-   "source": "synth",
-   "owner": "audio_synth",
-   "note": "tower clock escapement: tock (rounder pallet)"
+   "pitch_error_cents": -0.15,
+   "status": "retired",
+   "retired_reason": "retired toy/glass/temple timbre (A1)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "tun_incense_chime_a5",
-   "file": "tuned/tun_incense_chime_a5.wav",
+   "file": "_archive_storybook/tuned/tun_incense_chime_a5.wav",
    "category": "tuned",
    "loop": false,
    "duration_s": 6.5191,
@@ -3728,11 +4745,14 @@
    "owner": "audio_synth",
    "note": "incense-clock weight-drop chime (rin bowl), C-pentatonic G5..E6",
    "pitch_hz": 879.738,
-   "pitch_error_cents": -0.51
+   "pitch_error_cents": -0.51,
+   "status": "retired",
+   "retired_reason": "retired toy/glass/temple timbre (A1)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "tun_incense_chime_c6",
-   "file": "tuned/tun_incense_chime_c6.wav",
+   "file": "_archive_storybook/tuned/tun_incense_chime_c6.wav",
    "category": "tuned",
    "loop": false,
    "duration_s": 6.0624,
@@ -3749,11 +4769,14 @@
    "owner": "audio_synth",
    "note": "incense-clock weight-drop chime (rin bowl), C-pentatonic G5..E6",
    "pitch_hz": 1046.112,
-   "pitch_error_cents": -0.65
+   "pitch_error_cents": -0.65,
+   "status": "retired",
+   "retired_reason": "retired toy/glass/temple timbre (A1)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "tun_incense_chime_d6",
-   "file": "tuned/tun_incense_chime_d6.wav",
+   "file": "_archive_storybook/tuned/tun_incense_chime_d6.wav",
    "category": "tuned",
    "loop": false,
    "duration_s": 5.5413,
@@ -3770,11 +4793,14 @@
    "owner": "audio_synth",
    "note": "incense-clock weight-drop chime (rin bowl), C-pentatonic G5..E6",
    "pitch_hz": 1174.613,
-   "pitch_error_cents": -0.07
+   "pitch_error_cents": -0.07,
+   "status": "retired",
+   "retired_reason": "retired toy/glass/temple timbre (A1)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "tun_incense_chime_e6",
-   "file": "tuned/tun_incense_chime_e6.wav",
+   "file": "_archive_storybook/tuned/tun_incense_chime_e6.wav",
    "category": "tuned",
    "loop": false,
    "duration_s": 5.0915,
@@ -3791,11 +4817,14 @@
    "owner": "audio_synth",
    "note": "incense-clock weight-drop chime (rin bowl), C-pentatonic G5..E6",
    "pitch_hz": 1318.307,
-   "pitch_error_cents": -0.27
+   "pitch_error_cents": -0.27,
+   "status": "retired",
+   "retired_reason": "retired toy/glass/temple timbre (A1)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "tun_incense_chime_g5",
-   "file": "tuned/tun_incense_chime_g5.wav",
+   "file": "_archive_storybook/tuned/tun_incense_chime_g5.wav",
    "category": "tuned",
    "loop": false,
    "duration_s": 6.8092,
@@ -3812,11 +4841,14 @@
    "owner": "audio_synth",
    "note": "incense-clock weight-drop chime (rin bowl), C-pentatonic G5..E6",
    "pitch_hz": 783.774,
-   "pitch_error_cents": -0.48
+   "pitch_error_cents": -0.48,
+   "status": "retired",
+   "retired_reason": "retired toy/glass/temple timbre (A1)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "tun_kalimba_a4",
-   "file": "tuned/tun_kalimba_a4.wav",
+   "file": "_archive_storybook/tuned/tun_kalimba_a4.wav",
    "category": "tuned",
    "loop": false,
    "duration_s": 2.7917,
@@ -3833,11 +4865,14 @@
    "owner": "audio_synth",
    "note": "warm thumb piano, puzzle feedback",
    "pitch_hz": 440.061,
-   "pitch_error_cents": 0.24
+   "pitch_error_cents": 0.24,
+   "status": "retired",
+   "retired_reason": "retired toy/glass/temple timbre (A1)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "tun_kalimba_a5",
-   "file": "tuned/tun_kalimba_a5.wav",
+   "file": "_archive_storybook/tuned/tun_kalimba_a5.wav",
    "category": "tuned",
    "loop": false,
    "duration_s": 2.0656,
@@ -3854,11 +4889,14 @@
    "owner": "audio_synth",
    "note": "warm thumb piano, puzzle feedback",
    "pitch_hz": 880.06,
-   "pitch_error_cents": 0.12
+   "pitch_error_cents": 0.12,
+   "status": "retired",
+   "retired_reason": "retired toy/glass/temple timbre (A1)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "tun_kalimba_b4",
-   "file": "tuned/tun_kalimba_b4.wav",
+   "file": "_archive_storybook/tuned/tun_kalimba_b4.wav",
    "category": "tuned",
    "loop": false,
    "duration_s": 2.6254,
@@ -3875,11 +4913,14 @@
    "owner": "audio_synth",
    "note": "warm thumb piano, puzzle feedback",
    "pitch_hz": 493.963,
-   "pitch_error_cents": 0.28
+   "pitch_error_cents": 0.28,
+   "status": "retired",
+   "retired_reason": "retired toy/glass/temple timbre (A1)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "tun_kalimba_b5",
-   "file": "tuned/tun_kalimba_b5.wav",
+   "file": "_archive_storybook/tuned/tun_kalimba_b5.wav",
    "category": "tuned",
    "loop": false,
    "duration_s": 1.9399,
@@ -3896,11 +4937,14 @@
    "owner": "audio_synth",
    "note": "warm thumb piano, puzzle feedback",
    "pitch_hz": 987.829,
-   "pitch_error_cents": 0.11
+   "pitch_error_cents": 0.11,
+   "status": "retired",
+   "retired_reason": "retired toy/glass/temple timbre (A1)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "tun_kalimba_c4",
-   "file": "tuned/tun_kalimba_c4.wav",
+   "file": "_archive_storybook/tuned/tun_kalimba_c4.wav",
    "category": "tuned",
    "loop": false,
    "duration_s": 3.345,
@@ -3917,11 +4961,14 @@
    "owner": "audio_synth",
    "note": "warm thumb piano, puzzle feedback",
    "pitch_hz": 261.687,
-   "pitch_error_cents": 0.41
+   "pitch_error_cents": 0.41,
+   "status": "retired",
+   "retired_reason": "retired toy/glass/temple timbre (A1)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "tun_kalimba_c5",
-   "file": "tuned/tun_kalimba_c5.wav",
+   "file": "_archive_storybook/tuned/tun_kalimba_c5.wav",
    "category": "tuned",
    "loop": false,
    "duration_s": 2.5817,
@@ -3938,11 +4985,14 @@
    "owner": "audio_synth",
    "note": "warm thumb piano, puzzle feedback",
    "pitch_hz": 523.312,
-   "pitch_error_cents": 0.2
+   "pitch_error_cents": 0.2,
+   "status": "retired",
+   "retired_reason": "retired toy/glass/temple timbre (A1)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "tun_kalimba_c6",
-   "file": "tuned/tun_kalimba_c6.wav",
+   "file": "_archive_storybook/tuned/tun_kalimba_c6.wav",
    "category": "tuned",
    "loop": false,
    "duration_s": 1.9969,
@@ -3959,11 +5009,14 @@
    "owner": "audio_synth",
    "note": "warm thumb piano, puzzle feedback",
    "pitch_hz": 1046.564,
-   "pitch_error_cents": 0.1
+   "pitch_error_cents": 0.1,
+   "status": "retired",
+   "retired_reason": "retired toy/glass/temple timbre (A1)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "tun_kalimba_d4",
-   "file": "tuned/tun_kalimba_d4.wav",
+   "file": "_archive_storybook/tuned/tun_kalimba_d4.wav",
    "category": "tuned",
    "loop": false,
    "duration_s": 3.2081,
@@ -3980,11 +5033,14 @@
    "owner": "audio_synth",
    "note": "warm thumb piano, puzzle feedback",
    "pitch_hz": 293.716,
-   "pitch_error_cents": 0.3
+   "pitch_error_cents": 0.3,
+   "status": "retired",
+   "retired_reason": "retired toy/glass/temple timbre (A1)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "tun_kalimba_d5",
-   "file": "tuned/tun_kalimba_d5.wav",
+   "file": "_archive_storybook/tuned/tun_kalimba_d5.wav",
    "category": "tuned",
    "loop": false,
    "duration_s": 2.5271,
@@ -4001,11 +5057,14 @@
    "owner": "audio_synth",
    "note": "warm thumb piano, puzzle feedback",
    "pitch_hz": 587.381,
-   "pitch_error_cents": 0.15
+   "pitch_error_cents": 0.15,
+   "status": "retired",
+   "retired_reason": "retired toy/glass/temple timbre (A1)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "tun_kalimba_e4",
-   "file": "tuned/tun_kalimba_e4.wav",
+   "file": "_archive_storybook/tuned/tun_kalimba_e4.wav",
    "category": "tuned",
    "loop": false,
    "duration_s": 3.0813,
@@ -4022,11 +5081,14 @@
    "owner": "audio_synth",
    "note": "warm thumb piano, puzzle feedback",
    "pitch_hz": 329.697,
-   "pitch_error_cents": 0.36
+   "pitch_error_cents": 0.36,
+   "status": "retired",
+   "retired_reason": "retired toy/glass/temple timbre (A1)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "tun_kalimba_e5",
-   "file": "tuned/tun_kalimba_e5.wav",
+   "file": "_archive_storybook/tuned/tun_kalimba_e5.wav",
    "category": "tuned",
    "loop": false,
    "duration_s": 2.3073,
@@ -4043,11 +5105,14 @@
    "owner": "audio_synth",
    "note": "warm thumb piano, puzzle feedback",
    "pitch_hz": 659.318,
-   "pitch_error_cents": 0.16
+   "pitch_error_cents": 0.16,
+   "status": "retired",
+   "retired_reason": "retired toy/glass/temple timbre (A1)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "tun_kalimba_f4",
-   "file": "tuned/tun_kalimba_f4.wav",
+   "file": "_archive_storybook/tuned/tun_kalimba_f4.wav",
    "category": "tuned",
    "loop": false,
    "duration_s": 3.021,
@@ -4064,11 +5129,14 @@
    "owner": "audio_synth",
    "note": "warm thumb piano, puzzle feedback",
    "pitch_hz": 349.291,
-   "pitch_error_cents": 0.31
+   "pitch_error_cents": 0.31,
+   "status": "retired",
+   "retired_reason": "retired toy/glass/temple timbre (A1)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "tun_kalimba_f5",
-   "file": "tuned/tun_kalimba_f5.wav",
+   "file": "_archive_storybook/tuned/tun_kalimba_f5.wav",
    "category": "tuned",
    "loop": false,
    "duration_s": 2.3593,
@@ -4085,11 +5153,14 @@
    "owner": "audio_synth",
    "note": "warm thumb piano, puzzle feedback",
    "pitch_hz": 698.527,
-   "pitch_error_cents": 0.17
+   "pitch_error_cents": 0.17,
+   "status": "retired",
+   "retired_reason": "retired toy/glass/temple timbre (A1)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "tun_kalimba_g4",
-   "file": "tuned/tun_kalimba_g4.wav",
+   "file": "_archive_storybook/tuned/tun_kalimba_g4.wav",
    "category": "tuned",
    "loop": false,
    "duration_s": 2.9324,
@@ -4106,11 +5177,14 @@
    "owner": "audio_synth",
    "note": "warm thumb piano, puzzle feedback",
    "pitch_hz": 392.047,
-   "pitch_error_cents": 0.23
+   "pitch_error_cents": 0.23,
+   "status": "retired",
+   "retired_reason": "retired toy/glass/temple timbre (A1)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "tun_kalimba_g5",
-   "file": "tuned/tun_kalimba_g5.wav",
+   "file": "_archive_storybook/tuned/tun_kalimba_g5.wav",
    "category": "tuned",
    "loop": false,
    "duration_s": 2.1888,
@@ -4127,11 +5201,14 @@
    "owner": "audio_synth",
    "note": "warm thumb piano, puzzle feedback",
    "pitch_hz": 784.059,
-   "pitch_error_cents": 0.15
+   "pitch_error_cents": 0.15,
+   "status": "retired",
+   "retired_reason": "retired toy/glass/temple timbre (A1)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "tun_lens_caught",
-   "file": "tuned/tun_lens_caught.wav",
+   "file": "_archive_storybook/tuned/tun_lens_caught.wav",
    "category": "tuned",
    "loop": false,
    "duration_s": 9.5993,
@@ -4146,11 +5223,14 @@
    "sample_rate": 44100,
    "source": "synth",
    "owner": "audio_synth",
-   "note": "signature: 9 s glass-harmonica swell opening to C major + sparkles"
+   "note": "signature: 9 s glass-harmonica swell opening to C major + sparkles",
+   "status": "retired",
+   "retired_reason": "glass swell / reward chord of the journey's light-caught moment (A1, A2)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "tun_lens_caught_short",
-   "file": "tuned/tun_lens_caught_short.wav",
+   "file": "_archive_storybook/tuned/tun_lens_caught_short.wav",
    "category": "tuned",
    "loop": false,
    "duration_s": 2.5317,
@@ -4165,11 +5245,14 @@
    "sample_rate": 44100,
    "source": "synth",
    "owner": "audio_synth",
-   "note": "2.5 s version of the light-caught swell"
+   "note": "2.5 s version of the light-caught swell",
+   "status": "retired",
+   "retired_reason": "glass swell / reward chord of the journey's light-caught moment (A1, A2)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "tun_music_box_a5",
-   "file": "tuned/tun_music_box_a5.wav",
+   "file": "_archive_storybook/tuned/tun_music_box_a5.wav",
    "category": "tuned",
    "loop": false,
    "duration_s": 2.3139,
@@ -4186,11 +5269,14 @@
    "owner": "audio_synth",
    "note": "busker's music-box comb (Prague)",
    "pitch_hz": 880.242,
-   "pitch_error_cents": 0.48
+   "pitch_error_cents": 0.48,
+   "status": "retired",
+   "retired_reason": "retired toy/glass/temple timbre (A1)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "tun_music_box_a6",
-   "file": "tuned/tun_music_box_a6.wav",
+   "file": "_archive_storybook/tuned/tun_music_box_a6.wav",
    "category": "tuned",
    "loop": false,
    "duration_s": 1.7225,
@@ -4207,11 +5293,14 @@
    "owner": "audio_synth",
    "note": "busker's music-box comb (Prague)",
    "pitch_hz": 1760.369,
-   "pitch_error_cents": 0.36
+   "pitch_error_cents": 0.36,
+   "status": "retired",
+   "retired_reason": "retired toy/glass/temple timbre (A1)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "tun_music_box_b5",
-   "file": "tuned/tun_music_box_b5.wav",
+   "file": "_archive_storybook/tuned/tun_music_box_b5.wav",
    "category": "tuned",
    "loop": false,
    "duration_s": 2.1749,
@@ -4228,11 +5317,14 @@
    "owner": "audio_synth",
    "note": "busker's music-box comb (Prague)",
    "pitch_hz": 988.063,
-   "pitch_error_cents": 0.52
+   "pitch_error_cents": 0.52,
+   "status": "retired",
+   "retired_reason": "retired toy/glass/temple timbre (A1)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "tun_music_box_b6",
-   "file": "tuned/tun_music_box_b6.wav",
+   "file": "_archive_storybook/tuned/tun_music_box_b6.wav",
    "category": "tuned",
    "loop": false,
    "duration_s": 1.6464,
@@ -4249,11 +5341,14 @@
    "owner": "audio_synth",
    "note": "busker's music-box comb (Prague)",
    "pitch_hz": 1975.905,
-   "pitch_error_cents": 0.33
+   "pitch_error_cents": 0.33,
+   "status": "retired",
+   "retired_reason": "retired toy/glass/temple timbre (A1)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "tun_music_box_c5",
-   "file": "tuned/tun_music_box_c5.wav",
+   "file": "_archive_storybook/tuned/tun_music_box_c5.wav",
    "category": "tuned",
    "loop": false,
    "duration_s": 2.7156,
@@ -4270,11 +5365,14 @@
    "owner": "audio_synth",
    "note": "busker's music-box comb (Prague)",
    "pitch_hz": 523.544,
-   "pitch_error_cents": 0.97
+   "pitch_error_cents": 0.97,
+   "status": "retired",
+   "retired_reason": "retired toy/glass/temple timbre (A1)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "tun_music_box_c6",
-   "file": "tuned/tun_music_box_c6.wav",
+   "file": "_archive_storybook/tuned/tun_music_box_c6.wav",
    "category": "tuned",
    "loop": false,
    "duration_s": 2.1546,
@@ -4291,11 +5389,14 @@
    "owner": "audio_synth",
    "note": "busker's music-box comb (Prague)",
    "pitch_hz": 1046.677,
-   "pitch_error_cents": 0.29
+   "pitch_error_cents": 0.29,
+   "status": "retired",
+   "retired_reason": "retired toy/glass/temple timbre (A1)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "tun_music_box_c7",
-   "file": "tuned/tun_music_box_c7.wav",
+   "file": "_archive_storybook/tuned/tun_music_box_c7.wav",
    "category": "tuned",
    "loop": false,
    "duration_s": 1.5868,
@@ -4312,11 +5413,14 @@
    "owner": "audio_synth",
    "note": "busker's music-box comb (Prague)",
    "pitch_hz": 2093.357,
-   "pitch_error_cents": 0.29
+   "pitch_error_cents": 0.29,
+   "status": "retired",
+   "retired_reason": "retired toy/glass/temple timbre (A1)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "tun_music_box_d5",
-   "file": "tuned/tun_music_box_d5.wav",
+   "file": "_archive_storybook/tuned/tun_music_box_d5.wav",
    "category": "tuned",
    "loop": false,
    "duration_s": 2.6866,
@@ -4333,11 +5437,14 @@
    "owner": "audio_synth",
    "note": "busker's music-box comb (Prague)",
    "pitch_hz": 587.474,
-   "pitch_error_cents": 0.42
+   "pitch_error_cents": 0.42,
+   "status": "retired",
+   "retired_reason": "retired toy/glass/temple timbre (A1)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "tun_music_box_d6",
-   "file": "tuned/tun_music_box_d6.wav",
+   "file": "_archive_storybook/tuned/tun_music_box_d6.wav",
    "category": "tuned",
    "loop": false,
    "duration_s": 1.8957,
@@ -4354,11 +5461,14 @@
    "owner": "audio_synth",
    "note": "busker's music-box comb (Prague)",
    "pitch_hz": 1174.905,
-   "pitch_error_cents": 0.36
+   "pitch_error_cents": 0.36,
+   "status": "retired",
+   "retired_reason": "retired toy/glass/temple timbre (A1)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "tun_music_box_e5",
-   "file": "tuned/tun_music_box_e5.wav",
+   "file": "_archive_storybook/tuned/tun_music_box_e5.wav",
    "category": "tuned",
    "loop": false,
    "duration_s": 2.5693,
@@ -4375,11 +5485,14 @@
    "owner": "audio_synth",
    "note": "busker's music-box comb (Prague)",
    "pitch_hz": 659.42,
-   "pitch_error_cents": 0.43
+   "pitch_error_cents": 0.43,
+   "status": "retired",
+   "retired_reason": "retired toy/glass/temple timbre (A1)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "tun_music_box_e6",
-   "file": "tuned/tun_music_box_e6.wav",
+   "file": "_archive_storybook/tuned/tun_music_box_e6.wav",
    "category": "tuned",
    "loop": false,
    "duration_s": 1.8263,
@@ -4396,11 +5509,14 @@
    "owner": "audio_synth",
    "note": "busker's music-box comb (Prague)",
    "pitch_hz": 1318.958,
-   "pitch_error_cents": 0.59
+   "pitch_error_cents": 0.59,
+   "status": "retired",
+   "retired_reason": "retired toy/glass/temple timbre (A1)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "tun_music_box_f5",
-   "file": "tuned/tun_music_box_f5.wav",
+   "file": "_archive_storybook/tuned/tun_music_box_f5.wav",
    "category": "tuned",
    "loop": false,
    "duration_s": 2.5594,
@@ -4417,11 +5533,14 @@
    "owner": "audio_synth",
    "note": "busker's music-box comb (Prague)",
    "pitch_hz": 698.657,
-   "pitch_error_cents": 0.5
+   "pitch_error_cents": 0.5,
+   "status": "retired",
+   "retired_reason": "retired toy/glass/temple timbre (A1)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "tun_music_box_f6",
-   "file": "tuned/tun_music_box_f6.wav",
+   "file": "_archive_storybook/tuned/tun_music_box_f6.wav",
    "category": "tuned",
    "loop": false,
    "duration_s": 1.8804,
@@ -4438,11 +5557,14 @@
    "owner": "audio_synth",
    "note": "busker's music-box comb (Prague)",
    "pitch_hz": 1397.196,
-   "pitch_error_cents": 0.35
+   "pitch_error_cents": 0.35,
+   "status": "retired",
+   "retired_reason": "retired toy/glass/temple timbre (A1)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "tun_music_box_g5",
-   "file": "tuned/tun_music_box_g5.wav",
+   "file": "_archive_storybook/tuned/tun_music_box_g5.wav",
    "category": "tuned",
    "loop": false,
    "duration_s": 2.4259,
@@ -4459,11 +5581,14 @@
    "owner": "audio_synth",
    "note": "busker's music-box comb (Prague)",
    "pitch_hz": 784.167,
-   "pitch_error_cents": 0.39
+   "pitch_error_cents": 0.39,
+   "status": "retired",
+   "retired_reason": "retired toy/glass/temple timbre (A1)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "tun_music_box_g6",
-   "file": "tuned/tun_music_box_g6.wav",
+   "file": "_archive_storybook/tuned/tun_music_box_g6.wav",
    "category": "tuned",
    "loop": false,
    "duration_s": 1.8144,
@@ -4480,106 +5605,14 @@
    "owner": "audio_synth",
    "note": "busker's music-box comb (Prague)",
    "pitch_hz": 1568.346,
-   "pitch_error_cents": 0.4
-  },
-  {
-   "id": "tun_wind_gust_1",
-   "file": "tuned/tun_wind_gust_1.wav",
-   "category": "tuned",
-   "loop": false,
-   "duration_s": 3.8939,
-   "lufs": -17.31,
-   "peak_db": -4.69,
-   "lufs_momentary_max": -13.19,
-   "midi_note": null,
-   "base_gain": 0.5,
-   "suggested_base_gain_db": -6.0,
-   "pitch_variance": 0.0,
-   "channels": 2,
-   "sample_rate": 44100,
-   "source": "synth",
-   "owner": "audio_synth",
-   "note": "soft wind gust swell 1/4"
-  },
-  {
-   "id": "tun_wind_gust_2",
-   "file": "tuned/tun_wind_gust_2.wav",
-   "category": "tuned",
-   "loop": false,
-   "duration_s": 4.686,
-   "lufs": -16.56,
-   "peak_db": -3.0,
-   "lufs_momentary_max": -13.19,
-   "midi_note": null,
-   "base_gain": 0.5,
-   "suggested_base_gain_db": -6.0,
-   "pitch_variance": 0.0,
-   "channels": 2,
-   "sample_rate": 44100,
-   "source": "synth",
-   "owner": "audio_synth",
-   "note": "soft wind gust swell 2/4"
-  },
-  {
-   "id": "tun_wind_gust_3",
-   "file": "tuned/tun_wind_gust_3.wav",
-   "category": "tuned",
-   "loop": false,
-   "duration_s": 5.2716,
-   "lufs": -17.2,
-   "peak_db": -4.54,
-   "lufs_momentary_max": -13.19,
-   "midi_note": null,
-   "base_gain": 0.5,
-   "suggested_base_gain_db": -6.0,
-   "pitch_variance": 0.0,
-   "channels": 2,
-   "sample_rate": 44100,
-   "source": "synth",
-   "owner": "audio_synth",
-   "note": "soft wind gust swell 3/4"
-  },
-  {
-   "id": "tun_wind_gust_4",
-   "file": "tuned/tun_wind_gust_4.wav",
-   "category": "tuned",
-   "loop": false,
-   "duration_s": 4.2843,
-   "lufs": -17.49,
-   "peak_db": -3.46,
-   "lufs_momentary_max": -13.19,
-   "midi_note": null,
-   "base_gain": 0.5,
-   "suggested_base_gain_db": -6.0,
-   "pitch_variance": 0.0,
-   "channels": 2,
-   "sample_rate": 44100,
-   "source": "synth",
-   "owner": "audio_synth",
-   "note": "soft wind gust swell 4/4"
-  },
-  {
-   "id": "ui_back",
-   "file": "ui/ui_back.wav",
-   "category": "ui",
-   "loop": false,
-   "duration_s": 1.0902,
-   "lufs": -15.77,
-   "peak_db": -3.0,
-   "lufs_momentary_max": -13.96,
-   "midi_note": null,
-   "base_gain": 0.55,
-   "suggested_base_gain_db": -5.2,
-   "pitch_variance": 0.0,
-   "channels": 2,
-   "sample_rate": 44100,
-   "source": "synth",
-   "owner": "audio_synth",
-   "note": "back: two muted plucks G5->C5"
+   "pitch_error_cents": 0.4,
+   "status": "retired",
+   "retired_reason": "retired toy/glass/temple timbre (A1)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "ui_checkpoint",
-   "file": "ui/ui_checkpoint.wav",
+   "file": "_archive_storybook/ui/ui_checkpoint.wav",
    "category": "ui",
    "loop": false,
    "duration_s": 2.4,
@@ -4594,49 +5627,14 @@
    "sample_rate": 44100,
    "source": "synth",
    "owner": "audio_synth",
-   "note": "checkpoint: warm C-E-G pluck arpeggio + glass"
-  },
-  {
-   "id": "ui_menu_move",
-   "file": "ui/ui_menu_move.wav",
-   "category": "ui",
-   "loop": false,
-   "duration_s": 0.5232,
-   "lufs": -22.55,
-   "peak_db": -3.0,
-   "lufs_momentary_max": -22.55,
-   "midi_note": null,
-   "base_gain": 0.5,
-   "suggested_base_gain_db": -6.0,
-   "pitch_variance": 0.0,
-   "channels": 2,
-   "sample_rate": 44100,
-   "source": "synth",
-   "owner": "audio_synth",
-   "note": "menu cursor move: tiny soft wooden-glass tik"
-  },
-  {
-   "id": "ui_not_yet",
-   "file": "ui/ui_not_yet.wav",
-   "category": "ui",
-   "loop": false,
-   "duration_s": 0.6946,
-   "lufs": -23.08,
-   "peak_db": -3.0,
-   "lufs_momentary_max": -20.98,
-   "midi_note": null,
-   "base_gain": 0.6,
-   "suggested_base_gain_db": -4.4,
-   "pitch_variance": 0.0,
-   "channels": 2,
-   "sample_rate": 44100,
-   "source": "synth",
-   "owner": "audio_synth",
-   "note": "'not yet': gentle wooden tock-tock (no fail sounds)"
+   "note": "checkpoint: warm C-E-G pluck arpeggio + glass",
+   "status": "retired",
+   "retired_reason": "C-E-G arpeggio: a reward figure (A2)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "ui_page_turn",
-   "file": "ui/ui_page_turn.wav",
+   "file": "_archive_storybook/ui/ui_page_turn.wav",
    "category": "ui",
    "loop": false,
    "duration_s": 1.089,
@@ -4651,30 +5649,14 @@
    "sample_rate": 44100,
    "source": "synth",
    "owner": "audio_synth",
-   "note": "journal page turn with shimmer"
-  },
-  {
-   "id": "ui_select",
-   "file": "ui/ui_select.wav",
-   "category": "ui",
-   "loop": false,
-   "duration_s": 1.3048,
-   "lufs": -15.78,
-   "peak_db": -3.0,
-   "lufs_momentary_max": -11.41,
-   "midi_note": null,
-   "base_gain": 0.6,
-   "suggested_base_gain_db": -4.4,
-   "pitch_variance": 0.0,
-   "channels": 2,
-   "sample_rate": 44100,
-   "source": "synth",
-   "owner": "audio_synth",
-   "note": "select: two plucks G5->C6"
+   "note": "journal page turn with shimmer",
+   "status": "retired",
+   "retired_reason": "UI with a glass shimmer layer (A1)",
+   "retired_on": "2026-11-27"
   },
   {
    "id": "ui_title_whisper",
-   "file": "ui/ui_title_whisper.wav",
+   "file": "_archive_storybook/ui/ui_title_whisper.wav",
    "category": "ui",
    "loop": false,
    "duration_s": 5.0433,
@@ -4689,7 +5671,10 @@
    "sample_rate": 44100,
    "source": "synth",
    "owner": "audio_synth",
-   "note": "title-card air whisper + far glass"
+   "note": "title-card air whisper + far glass",
+   "status": "retired",
+   "retired_reason": "UI with a glass shimmer layer (A1)",
+   "retired_on": "2026-11-27"
   }
  ]
 }

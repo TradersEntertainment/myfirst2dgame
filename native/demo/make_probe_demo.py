@@ -244,7 +244,7 @@ def garden():
                   "evening_open": [16.5, 2.0], "cat_curled": [22.0, 5.0], "cat_door": [5.0, 8.5],
                   "cat_stretched": [11.0, 15.5], "cat_bowl": [18.0, 20.5], "frost": [3.0, 6.75],
                   "laundry_out": [8.5, 17.5], "smoke": [[5.25, 8.0], [18.0, 20.5]], "sign_sun": [6.0, 18.5]},
-        "lamps": {"offset": [-0.3, 2.0, 2.4], "reach": 2.8, "grow_s": 0.8, "cd": 6.0,
+        "lamps": {"offset": [-0.3, 2.0, 2.4], "reach": 2.8, "grow_s": 0.8, "cd": 4.0,
                   "post": [-1.0, 2.2, 1.0], "post_reach": 2.8, "post_cd": 6.0},
         "tin": {"cottage": 1, "offset": [-1.6, 1.1, 2.9]},
         "lokum": {"z": 0.8, "speed": 0.6, "follow_gap": 1.1, "walk_reach": 1.2, "settled_reach": 3.0,
@@ -334,7 +334,7 @@ def main():
         "looks": looks(),
         "actors": actors(),
         "glow": {"window_scale": 1.0, "glass_scale": 1.0, "mote_scale": 1.0, "exposure_ev_day": 0.0,
-                 "exposure_ev_night": 0.0},
+                 "exposure_ev_night": 0.8},   # garden.lamps.cd 4 and EV 0.8: measured in the real engine (PC round 8)
         "ambience": {"day": "amb_kap_dawn_chorus", "night": "amb_pro_crickets"},
         "garden": garden(),
     }

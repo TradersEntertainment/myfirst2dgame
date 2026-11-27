@@ -1,0 +1,66 @@
+# The Linux gate on every push (QUALITY_BAR §10 T-6, technology-production P01).
+# Written 2026-11-27 by package m0-ship-proof; committed and pushed only by the director.
+# It runs exactly what agents run before a PC round: tools/ci/gate.sh (one table, red blocks the hand-off).
+# Never runs Blender, never renders, needs no secret.
+name: gate
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: gate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          lfs: false          # set to true the day docs/LFS_POLICY.md is applied (fonts are read at runtime)
+
+      - name: Compilers (gcc 13, clang 18 with libc++ and sanitizers)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends clang-18 libc++-18-dev libc++abi-18-dev libclang-rt-18-dev
+          sudo update-alternatives --install /usr/bin/clang++ clang++ /usr/bin/clang++-18 100
+          sudo update-alternatives --install /usr/bin/clang clang /usr/bin/clang-18 100
+          g++ --version | head -1
+          clang++ --version | head -1
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Python packages for the checks (no bpy)
+        run: python -m pip install --quiet jsonschema==4.26.0
+
+      - name: Gate
+        env:
+          GATE_JOBS: '4'
+          GATE_NICE: '0'
+          GATE_PY: python
+        run: |
+          bash tools/ci/gate.sh | tee gate.txt
+          exit ${PIPESTATUS[0]}
+
+      - name: Summary table
+        if: always()
+        run: |
+          if [ -f gate.txt ]; then
+            echo '## Gate' >> "$GITHUB_STEP_SUMMARY"
+            sed -n '/^| step |/,/^| \*\*total/p' gate.txt >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gate-logs
+          path: /tmp/sunturn-gate-run.*/gate-logs/
+          retention-days: 7

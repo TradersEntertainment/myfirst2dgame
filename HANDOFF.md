@@ -249,6 +249,65 @@ files (they are complete and tested).
 - The PC helper session (`session_01KvFQytNkJcHtABVGxQo5dK`, Auto mode) was idle and connected, with its
   context nearly full; it re-reads briefs from files, so always send it a file path, never a long message.
 
+## 2e. The small hours of 2026-11-28 — two more sentences from the owner, and the state after them (READ THIS FIRST)
+
+**The owner, on seeing the first pictures:** *"Pay attention to the background landscapes — and make them
+artistic."* and then the sentence that now governs everything: *"I should not have to say this kind of thing.
+Do not wait for me to tell you everything step by step; fill the gaps yourself, for the goal of an AAA game."*
+Both are in `DIRECTION_V2.md` (head and §4.6d) and in `CLAUDE.md`. **How the director works since then:** hold
+every discipline to `docs/QUALITY_BAR.md`, start what the plan says without asking, show the owner results, and
+ask them only about taste and money (at most three questions a week).
+
+**Signed that night (all binding; `docs/design/DIRECTOR_NOTES.md` §9–§13 hold every decision):**
+| What | Where | The owner's page |
+|---|---|---|
+| The town: one street by morning and by evening, a clock of households, forty real days of autumn 2004 | `docs/design/SAATLI.md`, `docs/design/saatli/{HOUSEHOLDS,STORY_V3,SLICE_V3}.md` | `docs/design/saatli/OZET_SAATLI_TR.md` |
+| The action layer "Tek Nefes" (revision 2) | `docs/design/ACTION.md`, marks in `MECHANIC.md`, `CORE_DELTA.md` §10 | `docs/design/action/OZET_AKSIYON_TR.md` |
+| The heroine's design v2 and her round-1 protocol | `docs/design/character/` | `LALE_TR.md` |
+| The quality bar and the one ranked plan (107 rows, in waves) | `docs/QUALITY_BAR.md`, `docs/quality/GAP_PLAN.md`, ten audits in `docs/quality/`, fifteen ready briefs in `docs/handoff/briefs/quality/` | `docs/quality/OZET_KALITE_TR.md` |
+| The backdrop rule; the vista round (in progress) | `DIRECTION_V2.md` §4.6d; `docs/design/vistas/`, `pipeline/sky/`, `pipeline/vista/` | `docs/design/vistas/OZET_MANZARA_TR.md` when it lands |
+
+**Verified by the director that night (the gates, run by hand):**
+- Core: integrated and reviewed — **293 tests, 0 failed, in each of six compiler configurations**; three sample
+  chapters solved by `st_sim`; slice frames byte-identical; `docs/CORE_STATUS.md` tells the shell team how to
+  drive `st::Game`. New Makefile targets `snapshot-check` and `committed` test the **committed** tree (the PC
+  builds commits, not this working tree — half-committed states broke its build twice that night).
+- Light maquette: the real engine **replayed the scripted play-through bit for bit** (PC round 8: RESULT OK in
+  both runs, same digests as Linux; Esc quits). Feel lab phases 0 and A built (the body in the core, a rumble
+  page, a white strip, `Sunturn\Hisset.bat`); its review close-out was running (`sunturn-feel-lab-0A-closeout`).
+- Shell gate: mock compile all passed, self-test 27/27, setup tests 70.
+- **Render farm on the owner's PC works**: bpy 5.3.0 + Cycles/OptiX on the RTX 3090, about 25× this machine; a
+  whole character board in 20 s (`docs/handoff/pc_runs/2026-11-27/render1/REPORT.md`; set-up commands there).
+  Pipeline tools must run on Windows from a fresh checkout to use it (absolute output paths, bundled fonts,
+  `SUNTURN_RENDER_DEVICE`, denoise on GPU).
+
+**What strangers said (blind viewers = fresh agents of type `Explore`, which get no project context; neutral
+folder; never tell them what a thing is):**
+- Hour-light stills (old look): day kept in the night reads 5/5; morning kept in midday 0/5 unprompted; nobody
+  reads what brought the hour. Lessons bind the design (`pipeline/_explore/hour_light/BLIND_ROUND1.md`).
+- The first frame of the new look, KF1: "not for children; a return; the eastern Mediterranean" — and **5 to 6
+  out of 10**: backdrop and people weak, both clocks misread, the heroine taken for "a man in a hat"
+  (`previews/kf1/BLIND_KF1.md`). Round 2 brief: `docs/handoff/briefs/kf1_round2.md` (waits for the vista study
+  and her finalist model).
+
+**Running when this was written — where each leaves its work:**
+| Work | Result lands in | Then |
+|---|---|---|
+| Wave 1 of the quality plan, one `sunturn-package` workflow per package (specialist → adversarial reviewer → close): `judge-kit`, `audio-direction-and-theme`, `story-spine`, `karalti-team` (phase 1), `lokum` (phase 1), `m0-ship-proof` | `docs/handoff/reports/quality__<id>.md` and each brief's own paths | open and run what they made; send their PC briefs; start the next packages as slots free (`GAP_PLAN.md`, wave 1 shifts B and C) |
+| Vista round (`sunturn-vistas`) | `docs/design/VISTAS.md`, `previews/vistas/manzaralar.jpg`, two briefs | look; show the owner; KF1 round 2 |
+| Character studio (Agent) — all eight candidates through the round-1 protocol | `previews/character/<id>/`, comparison sheets | blind viewers per candidate; two finalists; round 2 |
+| Feel lab close-out | `docs/handoff/reports/feel_lab__0A_final.md`, the two PC briefs | PC rounds; the owner's hands |
+| PC helper queue | KF1 in the engine → `core_pc_round9.md` → `lale_motion_pc_round.md` → feel lab rounds → final boards on the GPU | read each round in `docs/handoff/pc_runs/2026-11-27/REPORT.md`; catch the Linux gate up |
+To start a package of the plan: `Workflow({scriptPath: tools/workflows/sunturn-package-*.js, args: {id, title,
+scope, note, lens}})` — the script reads `docs/handoff/briefs/quality/<id>.md`. Ceiling: eight packages, two
+renders and one native build at a time on this machine.
+
+**The owner's only open decisions** (everything else is decided in `DIRECTOR_NOTES.md` §13 and stays open to
+their veto): version 1 entirely in Saatli (work proceeds on yes); a human voice for the grandfather (money);
+later, small budgets for a musician, readers and testers. Two facts they were asked for: which ElevenLabs plan
+made the existing sounds (the music licence verdict depends on it), and whether a second, weaker Windows PC
+exists.
+
 ## 3. State of the work
 
 ### Finished and verified here

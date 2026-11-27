@@ -1,0 +1,16 @@
+Source: https://elevenlabs.io/creative-terms
+Retrieved: 2026-11-27 (UTC, by curl, text extracted from the HTML; layout lost, wording unchanged)
+Page says: Last updated: 09 October 2026
+Excerpt kept for the licence ledger docs/legal/LICENSES.md. Not legal advice.
+----
+EXHIBIT 4: SOUND EFFECTS
+This Exhibit 4 applies to Sound Effects.
+1. Service Description.
+ “
+Sound Effects
+” is the ElevenLabs Service that generates sound effects audio from a text prompt. References in this Exhibit 4 to Output are to audio generated using Sound Effects, whether you generate it or lawfully obtain it through Community Sharing.
+2. Use of Output.
+ You may use, reproduce, modify, distribute, publicly perform, and display Output, including by incorporating it into films, trailers, advertising, video, games, applications, and other productions, subject to the Underlying ElevenLabs Agreement and the Prohibited Use Policy, and for commercial purposes only where your plan permits commercial use. You may exercise those rights only in respect of Output combined with other material, and you may not sell, resell, license, sublicense, distribute, or otherwise commercially exploit Output, or any part of it, on a standalone basis, or make Output available as isolated audio files or samples, or as part of any sound, sample, effects, or music library or other collection of sounds. Those restrictions do not apply to your making Output available through Community Sharing, or to the rights granted under Section 4 (Community Sharing) of these ElevenCreative Terms and Section 3 (Community Sharing) of this Exhibit 4, or to any other use ElevenLabs expressly permits in writing.
+3. Community Sharing.
+ Where ElevenLabs makes Community Sharing available for Sound Effects, you may use the controls it provides to enable or disable the sharing setting. When you enable sharing, ElevenLabs may select and share individual Outputs it considers suitable, for example based on user engagement, in the community sound effects library. Notwithstanding any broader license under the Underlying ElevenLabs Agreement, ElevenLabs will not make an Output available to other users through Community Sharing unless you have enabled sharing. Once you disable sharing, ElevenLabs will stop selecting new Outputs for sharing. Section 4 (Community Sharing) governs Shared Materials, the rights granted to ElevenLabs and other users, existing licenses, and removal.
+EXHIBIT 5: IMAGE & VIDEO

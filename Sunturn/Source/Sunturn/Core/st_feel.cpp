@@ -47,7 +47,7 @@ constexpr FieldDesc body_fields[] = {
     id("turn_skid_steps", 0.0f, 600.0f, &FeelBody::turn_skid_steps),
     fd("turn_skid_min_speed", 0.0f, 20.0f, &FeelBody::turn_skid_min_speed),
     fd("step_up", 0.0f, 1.0f, &FeelBody::step_up),
-    fd("max_floor_slope_deg", 0.0f, 80.0f, &FeelBody::max_floor_slope_deg),
+    fd("max_floor_slope_tan", 0.0f, 6.0f, &FeelBody::max_floor_slope_tan),
     fd("run_cap_link_bonus_early", 0.0f, 5.0f, &FeelBody::run_cap_link_bonus_early),
     fd("run_cap_link_bonus_late", 0.0f, 5.0f, &FeelBody::run_cap_link_bonus_late),
     fd("run_cap_bonus_max", 0.0f, 10.0f, &FeelBody::run_cap_bonus_max),
@@ -92,6 +92,7 @@ constexpr FieldDesc body_fields[] = {
     id("void_cut_steps", 1.0f, 60.0f, &FeelBody::void_cut_steps),
     fd("void_drop_depth", 0.0f, 1000.0f, &FeelBody::void_drop_depth),
     id("safe_foothold_steps", 1.0f, 600.0f, &FeelBody::safe_foothold_steps),
+    fd("foothold_setback", 0.0f, 10.0f, &FeelBody::foothold_setback),
     fd("footstep_walk_stride", 0.05f, 10.0f, &FeelBody::footstep_walk_stride),
     fd("footstep_run_stride", 0.05f, 10.0f, &FeelBody::footstep_run_stride),
 };
@@ -152,6 +153,48 @@ void check_body(const FeelBody& b, json::Diag& diag, const json::Value& at) {
     if (b.roll_cancel_steps > b.roll_steps) diag.error(at, "body: roll_cancel_steps must not exceed roll_steps");
     if (b.pelvis_drop_min > b.pelvis_drop_max) diag.error(at, "body: pelvis_drop_min must not exceed pelvis_drop_max");
     if (b.release_min_steps >= b.jump_apex_steps) diag.error(at, "body: release_min_steps must be below jump_apex_steps");
+}
+
+// Applies preset `key` (one member of "presets") onto b. groups_used / set_by carry what earlier
+// presets of the same combination did (one preset per group; no field set twice).
+void apply_preset(const json::Value* presets, std::string_view key, FeelBody& b, std::vector<std::string>& groups_used,
+                  std::vector<std::uint8_t>& set_by, json::Diag& diag, const json::Value& root) {
+    const json::Value* p = (presets != nullptr && presets->is_object() && !key.empty()) ? presets->find(key) : nullptr;
+    if (p == nullptr) {
+        diag.error(root, cat({"unknown preset '", key, "'"}));
+        return;
+    }
+    if (!p->is_object()) {
+        diag.error(*p, "a preset must be an object");
+        return;
+    }
+    for (std::size_t m = 0; m < p->size(); ++m) {
+        const json::Member& mem = p->member(m);
+        if (mem.key == "label" || mem.key == "about") continue;
+        if (mem.key == "group") {
+            if (!mem.value.is_string() || mem.value.as_string().empty()) {
+                diag.error(mem.value, cat({"presets.", key, ".group must be a word"}));
+                continue;
+            }
+            const std::string g(mem.value.as_string());
+            for (const std::string& u : groups_used) {
+                if (u == g) diag.error(mem.value, cat({"presets.", key, ": a second preset of group '", g, "' in one combination"}));
+            }
+            groups_used.push_back(g);
+        } else if (mem.key == "body") {
+            std::vector<std::uint8_t> seen(body_field_count, 0);
+            apply_body(mem.value, b, diag, &seen, cat({"presets.", key, ".body"}));
+            for (std::size_t i = 0; i < seen.size(); ++i) {
+                if (seen[i] == 0) continue;
+                if (set_by[i] != 0) {
+                    diag.error(mem.value, cat({"presets.", key, ".body.", body_fields[i].key, " is also set by another preset of the combination"}));
+                }
+                set_by[i] = 1;
+            }
+        } else {
+            diag.error(mem.value, cat({"presets.", key, ": unknown key '", mem.key, "'"}));
+        }
+    }
 }
 
 void copy_diag(const json::Diag& diag, FeelReport& report) {
@@ -278,21 +321,16 @@ bool parse_feel(std::string_view text, std::string_view preset, Feel& out, FeelR
     }
     if (presets != nullptr && !presets->is_object()) diag.error(*presets, "presets must be an object");
     if (!preset.empty()) {
-        const json::Value* p = (presets != nullptr && presets->is_object()) ? presets->find(preset) : nullptr;
-        if (p == nullptr) {
-            diag.error(root, cat({"unknown preset '", preset, "'"}));
-        } else if (!p->is_object()) {
-            diag.error(*p, "a preset must be an object");
-        } else {
-            for (std::size_t m = 0; m < p->size(); ++m) {
-                const json::Member& mem = p->member(m);
-                if (mem.key == "label" || mem.key == "about") continue;
-                if (mem.key == "body") {
-                    feel_detail::apply_body(mem.value, next.body, diag, nullptr, cat({"presets.", preset, ".body"}));
-                } else {
-                    diag.error(mem.value, cat({"presets.", preset, ": unknown key '", mem.key, "'"}));
-                }
-            }
+        // "2+4": several presets in order; at most one per group, never two setting the same field.
+        std::vector<std::string> groups_used;
+        std::vector<std::uint8_t> set_by(feel_detail::body_field_count, 0);
+        std::size_t from = 0;
+        for (;;) {
+            const std::size_t plus = preset.find('+', from);
+            const std::string_view key = preset.substr(from, plus == std::string_view::npos ? std::string_view::npos : plus - from);
+            feel_detail::apply_preset(presets, key, next.body, groups_used, set_by, diag, root);
+            if (plus == std::string_view::npos) break;
+            from = plus + 1;
         }
     }
     if (body != nullptr) feel_detail::check_body(next.body, diag, *body);
@@ -322,6 +360,8 @@ bool list_feel_presets(std::string_view text, std::vector<FeelPresetInfo>& out, 
         info.key = mem.key;
         const json::Value* label = mem.value.is_object() ? mem.value.find("label") : nullptr;
         if (label != nullptr) info.label = std::string(label->as_string());
+        const json::Value* group = mem.value.is_object() ? mem.value.find("group") : nullptr;
+        if (group != nullptr) info.group = std::string(group->as_string());
         out.push_back(info);
     }
     return true;
