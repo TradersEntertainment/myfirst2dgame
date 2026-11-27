@@ -175,10 +175,11 @@ class NewBones:
     def chain(self, names, parent, pts, end_name):
         prev = parent
         for i, nm in enumerate(names):
-            self.add(nm, prev, pts[i], pts[i + 1])
+            self.add(nm, prev, pts[i], pts[i + 1] if i + 1 < len(pts) else pts[i] + np.array([0, -0.1, 0]))
             prev = nm
-        d = pts[-1] - pts[-2]
-        self.add(end_name, prev, pts[-1], pts[-1] + d * 0.3)
+        if end_name:
+            d = pts[-1] - pts[-2]
+            self.add(end_name, prev, pts[-1], pts[-1] + d * 0.3)
 
     def create(self, arm):
         bpy.context.view_layer.objects.active = arm
@@ -544,18 +545,19 @@ def chain_weights(s_vals, joint_s, names, parent, root_blend=0.015):
 
 
 def build_braid(V, heads, spec, hair_rgb, arm, nb):
+    """LALE v2 5.1: a DOUBLED three-strand braid: tied at the nape (under the generator's knot), hanging
+    as a heavy loop of about 0.25 m, folded at the bottom. Four bones down the loop."""
     hs = spec["hair"]["braid"]
     head = heads["head"]
-    # the bun: back-most hair at the nape, near the centre line
     best = None
     for y in np.arange(1.36, 1.56, 0.005):
         z = surface_back_z(V, y, head[0], 0.02, 0.006)
         if z is not None and (best is None or z > best[1]):
             best = (y, z)
     REPORT["bun_peak"] = [float(best[0]), float(best[1])]
-    root = np.array([head[0], best[0] - 0.035, best[1] - 0.012])
+    root = np.array([head[0], best[0] - 0.035, best[1] - 0.006])
     pts = [root]
-    clear = hs["root_width"] * 0.5 + hs["clearance"]
+    clear = hs["width"] * 0.5 + hs["clearance"]
     L = hs["bone_length"]
     for i in range(hs["bones"]):
         cur = pts[-1]
@@ -563,7 +565,7 @@ def build_braid(V, heads, spec, hair_rgb, arm, nb):
         for dy in np.arange(0.02, L + 1e-4, 0.002):
             yy = cur[1] - dy
             z = surface_back_z(V, yy, head[0], 0.03, 0.01)
-            z = (z + clear * (1.0 - 0.45 * i / hs["bones"])) if z is not None else cur[2]
+            z = (z + clear) if z is not None else cur[2]
             z = max(z, cur[2] - 0.03)
             p = np.array([head[0], yy, z])
             if np.linalg.norm(p - cur) >= L:
@@ -574,81 +576,74 @@ def build_braid(V, heads, spec, hair_rgb, arm, nb):
         pts.append(cand)
     pts = np.array(pts)
     names = ["braid_%02d" % (i + 1) for i in range(hs["bones"])]
-    nb.chain(names, "head", pts, "braid_end")
+    nb.chain(names, "head", pts, None)
     REPORT["braid_joints"] = pts.tolist()
-    # ---- mesh: three strands plaited around the centre line
-    centre = catmull(pts, 12)
-    centre, svals, Ltot = resample(centre, 0.004)
     joint_s = [0.0]
     for i in range(1, len(pts)):
         joint_s.append(joint_s[-1] + np.linalg.norm(pts[i] - pts[i - 1]))
     joint_s = np.array(joint_s)
-    tie = hs["tie_at"]
+    # centre line of the doubled braid: down on one side, a U-turn at the fold, back up on the other
+    spine = catmull(pts, 10)
+    spine, sv, Lsp = resample(spine, 0.004)
+    g = hs["loop_gap"]
+    side = np.array([1.0, 0, 0])
+    down_leg = spine + side * (g / 2)
+    up_leg = (spine - side * (g / 2) + np.array([0, 0, 0.006]))[::-1]
+    fold = spine[-1]
+    Tf = spine[-1] - spine[-2]
+    Tf /= np.linalg.norm(Tf)
+    turn = []
+    for th in np.linspace(0, math.pi, 12)[1:-1]:
+        turn.append(fold + side * (g / 2) * math.cos(th) + Tf * (g / 2) * math.sin(th) + np.array([0, 0, 0.003 * math.sin(th)]))
+    centre = np.vstack([down_leg, np.array(turn), up_leg])
+    centre, svals, Ltot = resample(centre, 0.0055)
     T = np.gradient(centre, axis=0)
     T /= np.linalg.norm(T, axis=1, keepdims=True)
-    side = np.array([1.0, 0, 0])
-    verts_all, faces_all, s_all = [], [], []
+    depth = np.array([0, 0, 1.0])
+    verts_all, faces_all = [], []
     pitch = 0.05
-    m = svals <= tie
+    w = hs["width"]
     for k in range(3):
         ph = 2 * math.pi * k / 3
-        path, rad, fr = [], [], []
-        for i in np.where(m)[0]:
+        path, rad = [], []
+        for i in range(len(centre)):
             s = svals[i]
-            w = hs["root_width"] + (hs["tip_width"] - hs["root_width"]) * (s / tie) ** 0.8
-            a = side - T[i] * np.dot(side, T[i])
-            a /= np.linalg.norm(a)
+            a = np.cross(T[i], depth)
+            a /= max(np.linalg.norm(a), 1e-6)
             bvec = np.cross(T[i], a)
             th = 2 * math.pi * s / pitch + ph
-            r = w * 0.27
+            r = w * 0.26
             off = a * (w * 0.5 - r * 0.85) * math.sin(th) + bvec * r * 0.75 * math.sin(2 * th)
-            if s < 0.02:
-                off *= s / 0.02
             path.append(centre[i] + off)
             rad.append(r)
-            fr.append((a, bvec))
-        vv, ff = tube(np.array(path), np.array(rad), 7, frames=None, cap=True, ellipse=(1.25, 0.85))
+        vv, ff = tube(np.array(path), np.array(rad), 5, cap=True, ellipse=(1.25, 0.85))
         base = sum(len(x) for x in verts_all)
         verts_all.append(vv)
         faces_all += [tuple(i + base for i in f) for f in ff]
-        ss = np.repeat(svals[m], 7)
-        s_all.append(np.concatenate([ss, [0.0, svals[m][-1]]]))
-    braid_v = np.vstack(verts_all)
-    braid_s = np.concatenate(s_all)
-    # the brush below the tie: tapered locks splaying a little
-    rng = np.random.default_rng(7)
-    bv, bf, bs = [], [], []
-    i0 = int(np.searchsorted(svals, tie))
-    for k in range(9):
-        ang = 2 * math.pi * k / 9 + rng.uniform(-0.3, 0.3)
-        a = side - T[i0] * np.dot(side, T[i0])
-        a /= np.linalg.norm(a)
-        bvec = np.cross(T[i0], a)
-        spread = (math.cos(ang) * a + math.sin(ang) * bvec)
-        path, rad, sv = [], [], []
-        for t in np.linspace(0, 1, 7):
-            s = tie + t * hs["brush"] * rng.uniform(0.8, 1.1)
-            j = min(int(np.searchsorted(svals, min(s, svals[-1]))), len(centre) - 1)
-            p = centre[j] + T[j] * max(0.0, s - svals[j]) + spread * (0.006 + 0.012 * t)
-            path.append(p)
-            rad.append(0.0055 * (1 - t) + 0.0008)
-            sv.append(s)
-        vv, ff = tube(np.array(path), np.array(rad), 4, cap=False)
-        base = len(braid_v) + sum(len(x) for x in bv)
-        bv.append(vv)
-        bf += [tuple(i + base for i in f) for f in ff]
-        bs.append(np.repeat(sv, 4))
-    hair_v = np.vstack([braid_v] + bv)
-    hair_s = np.concatenate([braid_s] + bs)
-    groups = chain_weights(hair_s, joint_s, names, "head")
+    hair_v = np.vstack(verts_all)
+    # weights: arc length along the chain of the nearest point on the bone polyline
+    def chain_s(P):
+        best_s = np.zeros(len(P))
+        best_d = np.full(len(P), 9.0)
+        for i in range(len(pts) - 1):
+            d, t = seg_dist(P, pts[i], pts[i + 1])
+            m = d < best_d
+            best_d = np.where(m, d, best_d)
+            best_s = np.where(m, joint_s[i] + t * (joint_s[i + 1] - joint_s[i]), best_s)
+        return best_s
+    groups = chain_weights(chain_s(hair_v), joint_s, names, "head")
     mat = material("lale_hair", hair_rgb, rough=0.5, sheen=0.3)
-    ob = make_object("lale_braid", hair_v, faces_all + bf, arm, groups, mat)
-    # the tie (lamp wick)
-    path = np.array([centre[max(i0 - 3, 0)], centre[min(i0 + 2, len(centre) - 1)]])
-    vv, ff = tube(path, np.array([0.0135, 0.0135]), 10, cap=True)
-    g = chain_weights(np.full(len(vv), tie), joint_s, names, "head")
-    ob2 = make_object("lale_braid_tie", vv, ff, arm, g, material("lale_wick", srgb("#CFC4A8"), rough=0.9))
-    REPORT["braid_triangles"] = sum(len(p.vertices) - 2 for p in ob.data.polygons)
+    ob = make_object("lale_braid", hair_v, faces_all, arm, groups, mat)
+    # the tie: a flat band of lamp wick round both layers at the nape
+    cen = root + np.array([0, -0.012, 0.002])
+    path = np.array([cen + np.array([0, 0.009, 0]), cen - np.array([0, 0.009, 0])])
+    vv, ff = tube(path, np.array([1.0, 1.0]), 14, cap=True)
+    vv = cen + (vv - cen) * np.array([g / 2 + w * 0.62, 1.0, w * 0.6])
+    vv[:, 1] = np.clip(vv[:, 1], cen[1] - 0.009, cen[1] + 0.009)
+    g2 = chain_weights(np.zeros(len(vv)), joint_s, names, "head")
+    ob2 = make_object("lale_braid_tie", vv, ff, arm, g2, material("lale_wick", srgb("#CFC4A8"), rough=0.9))
+    ob.data.calc_loop_triangles()
+    REPORT["braid_triangles"] = len(ob.data.loop_triangles)
     return [ob, ob2]
 
 
@@ -672,7 +667,7 @@ def strands(V, cols_rgb, heads, body, nb, spec):
         b = xs[xs[:, 1] < bot + 0.02].mean(0)
         mid = 0.5 * (a + b)
         names = ["strand_%s_01" % side, "strand_%s_02" % side]
-        nb.chain(names, "head", np.array([a, mid, b]), "strand_%s_end" % side)
+        nb.chain(names, "head", np.array([a, mid, b]), None)
         L = top - bot
         t = (top - V[idx, 1]) / max(L, 1e-6)
         out[side] = (idx, t, names)
@@ -688,8 +683,7 @@ def build_pole(heads, spec, arm, nb, rgb):
     butt = grip - np.array([0, p["rest_grip_from_butt"], 0])
     head_start = L - p["head_len"]
     nb.add("pole", "hand_r", butt, butt + np.array([0, head_start, 0]))
-    nb.add("pole_head", "pole", butt + np.array([0, head_start, 0]), butt + np.array([0, L, 0]))
-    nb.add("hood", "pole_head", butt + np.array([0, L - 0.05, 0]), butt + np.array([0, L, 0]))
+    nb.add("hood", "pole", butt + np.array([0, L - 0.05, 0]), butt + np.array([0, L, 0]))
     up = np.array([0, 1.0, 0])
     parts = []
     # ferrule (iron), shaft (ash), collar + tube (brass), hood (brass), hook (iron)
@@ -699,8 +693,8 @@ def build_pole(heads, spec, arm, nb, rgb):
     pieces = [
         ("iron", cyl(0.0, 0.07, 0.012, 0.0165), "pole"),
         ("wood", cyl(0.06, head_start + 0.01, p["butt_d"] / 2, p["head_d"] / 2), "pole"),
-        ("brass", cyl(head_start, head_start + 0.035, 0.0165, 0.0165), "pole_head"),
-        ("brass", cyl(head_start + 0.03, L - 0.04, 0.011, 0.010), "pole_head"),
+        ("brass", cyl(head_start, head_start + 0.035, 0.0165, 0.0165), "pole"),
+        ("brass", cyl(head_start + 0.03, L - 0.04, 0.011, 0.010), "pole"),
         ("brass", cyl(L - 0.05, L, 0.016, 0.012, 10), "hood"),
     ]
     # hook: a bent rod on the side
@@ -732,12 +726,9 @@ def build_bag(V, heads, spec, arm, nb):
     centre = np.array([cx, y, zc])
     bottom = np.array([cx, y - h / 2, zc])
     strap_tab = top + np.array([0, 0.05, 0])
-    nb.add("bag_strap", "spine_02", strap_tab, top)
-    nb.add("bag_01", "bag_strap", top, centre)
-    nb.add("bag_02", "bag_01", bottom, bottom + np.array([0, -0.04, 0]))
+    nb.add("bag_01", "spine_02", strap_tab, top)
+    nb.add("bag_02", "bag_01", top, bottom)
     flap_hinge = top + np.array([d / 2, 0, 0])
-    nb.add("bag_flap", "bag_01", flap_hinge, flap_hinge + np.array([0.005, -0.12, 0]))
-    nb.add("bag_flap_end", "bag_flap", flap_hinge + np.array([0.005, -0.12, 0]), flap_hinge + np.array([0.005, -0.15, 0]))
     canvas = material("bag_canvas", srgb("#8C8371"), 0.85)
     leather = material("bag_leather", srgb("#5A4434"), 0.6)
     # body: a rounded box (bevelled cube via bmesh)
@@ -752,9 +743,9 @@ def build_bag(V, heads, spec, arm, nb):
         bm.free()
         return vv, ff
     vv, ff = box(centre, (d, h, w))
-    obs = [make_object("lale_bag", vv, ff, arm, {"bag_01": (list(range(len(vv))), [1.0] * len(vv))}, canvas)]
+    obs = [make_object("lale_bag", vv, ff, arm, {"bag_02": (list(range(len(vv))), [1.0] * len(vv))}, canvas)]
     vv, ff = box(flap_hinge + np.array([0.004, -0.06, 0]), (0.008, 0.12, w * 1.02))
-    obs.append(make_object("lale_bag_flap", vv, ff, arm, {"bag_flap": (list(range(len(vv))), [1.0] * len(vv))}, leather))
+    obs.append(make_object("lale_bag_flap", vv, ff, arm, {"bag_02": (list(range(len(vv))), [1.0] * len(vv))}, leather))
     # strap: from the bag's two upper corners, over the body to the right shoulder (front and back runs)
     sh = heads["clavicle_r"] + np.array([-0.02, 0.07, 0.0])
     strap_obs = []
@@ -796,8 +787,8 @@ def build_bag(V, heads, spec, arm, nb):
             ff.append((2 * k + i, 3 * k + i, 3 * k + i + 1, 2 * k + i + 1))
         # weights: bag_strap at the bottom, pelvis, spine_03, spine_05 up to the shoulder
         ys = vv[:, 1]
-        grp = {"bag_strap": ([], []), "pelvis": ([], []), "spine_03": ([], []), "spine_05": ([], []), "clavicle_r": ([], [])}
-        keys = [("bag_strap", top[1]), ("pelvis", top[1] + 0.10), ("spine_03", 1.12), ("spine_05", 1.32), ("clavicle_r", sh[1])]
+        grp = {"bag_01": ([], []), "pelvis": ([], []), "spine_03": ([], []), "spine_05": ([], []), "clavicle_r": ([], [])}
+        keys = [("bag_01", top[1]), ("pelvis", top[1] + 0.10), ("spine_03", 1.12), ("spine_05", 1.32), ("clavicle_r", sh[1])]
         for vi, yy in enumerate(ys):
             for j in range(len(keys) - 1):
                 (n0, y0), (n1, y1) = keys[j], keys[j + 1]
@@ -823,7 +814,6 @@ def build_astrolabe(V, heads, spec, arm, nb):
     end = disc + np.array([0, -a["diameter"], 0])
     nb.add("astro_chain", "pelvis", top, disc)
     nb.add("astro_disc", "astro_chain", disc, end)
-    nb.add("astro_end", "astro_disc", end, end + np.array([0, -0.03, 0]))
     brass = material("astro_brass", srgb("#B39858"), 0.3, 0.95)
     steel = material("astro_chain", srgb("#8A8A88"), 0.4, 0.9)
     cen = disc + np.array([0, -a["diameter"] / 2, 0])
@@ -834,6 +824,26 @@ def build_astrolabe(V, heads, spec, arm, nb):
     vv, ff = tube(path, np.array([0.0025, 0.0025]), 5, cap=True)
     obs.append(make_object("lale_astro_chain", vv, ff, arm, {"astro_chain": (list(range(len(vv))), [1.0] * len(vv))}, steel))
     return obs
+
+
+def knee_variant(body, ci, V, cut):
+    """A copy of the figure with the skirt cut at `cut` metres (the design's 'just below the knee')."""
+    kb = body.copy()
+    kb.data = body.data.copy()
+    kb.name = "lale_body_knee"
+    bpy.context.scene.collection.objects.link(kb)
+    coat = np.zeros(len(V), bool)
+    coat[ci] = True
+    bm = bmesh.new()
+    bm.from_mesh(kb.data)
+    bm.verts.ensure_lookup_table()
+    kill = [f for f in bm.faces if all(coat[v.index] and v.co.z < cut for v in f.verts)]
+    bmesh.ops.delete(bm, geom=kill, context="FACES")
+    bm.to_mesh(kb.data)
+    bm.free()
+    kb.hide_render = True
+    REPORT["knee_cut_faces_removed"] = len(kill)
+    return kb
 
 
 def build_repair_legs(heads, arm, rgb):
@@ -876,17 +886,11 @@ def write_rig_json(arm, spec, chains, path):
         p = heads[b.name] - (heads[b.parent.name] if b.parent else 0.0)
         joints.append({"name": b.name, "parent": b.parent.name if b.parent else None, "pos": [round(float(x), 5) for x in p]})
     sp = spec["springs"]
-    cal = spec.get("calibration", {})
     springs = []
     for name, js in chains:
         c = sp[name]
-        f = c["f"] * cal.get(name, cal.get("_all", 1.0))
-        if name == "coat_fl":
-            f = f / math.sqrt(c["m"])
-        k = (2 * math.pi * f) ** 2
-        springs.append({"name": name, "joints": js, "stiffness": round(k, 3), "damping": c["zeta"],
-                        "gravity": round(c["gravity"] * c["m"], 4), "wind": round(c["wind0"] / c["m"], 4),
-                        "limit": c["limit"]})
+        springs.append({"name": name, "joints": js, "stiffness": c["stiffness"], "damping": c["damping"],
+                        "gravity": c["gravity"], "wind": c["wind"], "limit": c["limit"]})
     hr = heads["hand_r"]
     hl = heads["hand_l"]
     rig = {"format": 1, "id": spec["id"], "height": spec["height"], "clips": spec["id"],
@@ -952,9 +956,13 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--spec", default="lale_draft")
     ap.add_argument("--no-export", action="store_true")
+    ap.add_argument("--source", default="", help="another rigged figure (same 80 joint names)")
+    ap.add_argument("--tag", default="", help="output tag for a re-run on another figure")
     args = ap.parse_args(argv)
     spec = common.load_spec(args.spec)
-    src = decode(common.repo_path(spec["source"]))
+    if args.tag:
+        common.SCRATCH = common.work_dir(args.tag)
+    src = decode(common.repo_path(args.source or spec["source"]))
     arm, body = import_figure(src)
     normalise(arm, body, spec["height"])
     heads = bone_heads(arm)
@@ -1022,7 +1030,7 @@ def main(argv=None):
         pts.append(p4 + (p4 - p3) * (p4[1] - REPORT["hem_y"]) / (p3[1] - p4[1]))
         pts = np.array(pts)
         names_k = ["coat_%s_%02d" % (k, i + 1) for i in range(len(hs))]
-        nb.chain(names_k, "pelvis", pts, "coat_%s_end" % k)
+        nb.chain(names_k, "pelvis", pts, None)
         chains.append(("coat_" + k, names_k))
         REPORT["panel_joints"][k] = pts.tolist()
     if c.get("collar"):
@@ -1030,13 +1038,11 @@ def main(argv=None):
             base = heads["spine_05"] + np.array([0.07 * sx, 0.13, 0.02])
             nb.add("collar_" + side, "spine_05", base, base + np.array([0.02 * sx, 0.06, 0.0]))
     bag_objs = build_bag(V, heads, spec, arm, nb)
-    chains.append(("bag", ["bag_strap", "bag_01"]))
-    chains.append(("bag_flap", ["bag_flap"]))
+    chains.append(("bag", ["bag_01", "bag_02"]))
     astro_objs = build_astrolabe(V, heads, spec, arm, nb)
     chains.append(("astro", ["astro_chain", "astro_disc"]))
     wbase = heads["spine_05"] + np.array([0.09, 0.02, -0.13])
     nb.add("watch", "spine_05", wbase, wbase + np.array([0, -0.04, 0]))
-    nb.add("watch_end", "watch", wbase + np.array([0, -0.04, 0]), wbase + np.array([0, -0.05, 0]))
     chains.append(("watch", ["watch"]))
     pole_objs = build_pole(heads, spec, arm, nb, None)
     nb.create(arm)
@@ -1075,10 +1081,14 @@ def main(argv=None):
     after["coat panels"] = round(float(sum(Wn[cband, aidx[n]].sum() for n in allnames if n.startswith("coat_")) / max(cband.sum(), 1)), 3)
     REPORT["skirt_weights_after_mean"] = after
     objs = [body] + braid_objs + bag_objs + astro_objs + pole_objs
+    if c.get("knee_cut"):
+        objs_knee = knee_variant(body, ci, V, c["knee_cut"])
+    for o in bag_objs:
+        o["evening_hidden"] = not spec["bag"].get("evening", False)
     if c.get("repair_legs"):
         objs += build_repair_legs(heads, arm, trouser_rgb)
     # ---- outputs
-    rig_path = common.repo_path(spec["rig_json"])
+    rig_path = common.rig_path(spec, args.tag)
     write_rig_json(arm, spec, chains, rig_path)
     REPORT["joints"] = len(arm.data.bones)
     REPORT["chains"] = chains
@@ -1095,7 +1105,7 @@ def main(argv=None):
             im.save()
     bpy.ops.wm.save_as_mainfile(filepath=common.scratch("lale_build.blend"))
     if not args.no_export:
-        export(arm, objs, common.repo_path(spec["out_dir"]))
+        export(arm, objs, os.path.join(common.repo_path(spec["out_dir"]), args.tag) if args.tag else common.repo_path(spec["out_dir"]))
     with open(common.scratch("build_report.json"), "w") as f:
         json.dump(REPORT, f, indent=1)
     log("joints", REPORT["joints"], "triangles", tris)

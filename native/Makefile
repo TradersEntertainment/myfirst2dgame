@@ -191,3 +191,19 @@ $(BUILD)/st_ui_preview: $(gcc20_CORE_OBJ) $(UI_PREVIEW_OBJ)
 	@$(gcc20_CXX) $(gcc20_FLAGS) $^ -o $@
 all: $(BUILD)/st_ui_preview
 test-all: $(BUILD)/st_ui_preview
+
+# charmotion (additive): st_motion_dump - plays a scripted SEQUENCE of clips on a puppet with the real
+# core runtime while moving the root (ground speed, jump arc, hit-stop) and dumps every joint's world
+# and parent-relative transform per frame (DATA_FORMATS 9 "P" + "l"). pipeline/charmotion drives it.
+# Built with the gcc20 core objects like st_puppet_dump; part of `make` and `make test` so it never rots.
+MOTION_DUMP_OBJ := $(BUILD)/gcc20/tools/st_motion_dump.o
+$(MOTION_DUMP_OBJ): tools/st_motion_dump.cpp
+	@mkdir -p $(@D)
+	@echo "  CXX [gcc20] tools/st_motion_dump"
+	@$(gcc20_CXX) $(gcc20_FLAGS) $(WARN) -I$(CORE_DIR) -MMD -MP -c $< -o $@
+-include $(MOTION_DUMP_OBJ:.o=.d)
+$(BUILD)/st_motion_dump: $(gcc20_CORE_OBJ) $(MOTION_DUMP_OBJ)
+	@echo "  LD  st_motion_dump"
+	@$(gcc20_CXX) $(gcc20_FLAGS) $^ -o $@
+all: $(BUILD)/st_motion_dump
+test-all: $(BUILD)/st_motion_dump
