@@ -603,7 +603,7 @@ Two editor starts with `-unattended` (setup finishes about 20 s after launch; ed
 - The state file is saved in the save phase of every run (`runner.py:490-491`), so the mark persists
   even when nothing is imported.
 
-## R4.3 New switch `-SunturnProbeFile=<name>` (commit `d2c60a4`)
+## R4.3 New switch `-SunturnProbeFile=<name>` (commit `681c515`)
 
 - `Shell/SunturnDirector.cpp:83-102`: parsed at the top of `BeginPlay`, before the first `Probe.Load`, with
   `FParse::Value(FCommandLine::Get(), TEXT("SunturnProbeFile="), FString&)`
@@ -621,7 +621,7 @@ Two editor starts with `-unattended` (setup finishes about 20 s after launch; ed
   `probe.json: 116 static placements, 3 calibration ids` (116 = 117 minus the house removed in round 3).
   F5 was not pressed (no key input in unattended runs); the reload path is checked by reading the code only.
 
-## R4.4 Quality line vs title plate (commit `1e6398a`)
+## R4.4 Quality line vs title plate (commit `ff22af0`)
 
 `Shell/SunturnProbeUi.cpp:155`: the right-aligned quality line moved from y = 22 to **y = 162**, under the
 plate (`AddRoundRect(Ui, 400, 30, 1120, 118, ...)` ends at y = 148), right of the centred glyph line (which
