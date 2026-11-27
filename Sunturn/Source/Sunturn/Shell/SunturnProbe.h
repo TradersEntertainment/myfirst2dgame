@@ -32,9 +32,10 @@ class FSunturnProbe
 public:
 	FSunturnProbe();
 
-	// Reads probe.json (falls back to a small built-in scene if it is missing or broken).
+	// Reads <DataDir>/<FileStem>.json, normally probe.json (-SunturnProbeFile= picks another);
+	// falls back to a small built-in scene if it is missing or broken.
 	// Returns true if the file was read. Bumps the static revision (statics get rebuilt).
-	bool Load(const FString& DataDir, FSunturnDiagnostics& Diag);
+	bool Load(const FString& DataDir, const FString& FileStem, FSunturnDiagnostics& Diag);
 
 	// Tells the asset library how big the calibration stand-ins must be.
 	void RegisterPlaceholders(USunturnAssetLibrary& Library) const;

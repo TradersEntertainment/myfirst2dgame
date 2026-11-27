@@ -1,124 +1,1122 @@
 {
-  "about": "Tripo style test (2026-11-27). One entry per downloaded file. Credits: the Tripo MCP reports no cost or balance; see REPORT.md.",
-  "files": [
-    {
-      "asset": "test_tortoise",
-      "variant": "text",
-      "file": "test_tortoise/text.glb",
-      "preview": "test_tortoise/text_preview.webp",
-      "tool": "tripo_text_to_model",
-      "params": {
-        "idempotency_key": "st-tortoise-text-1",
-        "family": "hd",
-        "model_version": "v3.1-20260211",
-        "texture": true,
-        "pbr": true,
-        "texture_quality": "standard",
-        "delight": true,
-        "face_limit": 50000,
-        "prompt_text": "An old tortoise about 38 cm long: a high, slightly lopsided dome shell with hexagonal scutes (honey-coloured centres, olive-brown rims), wrinkly olive neck, big gentle eyes with heavy lids, stubby legs; a dark leather strap around the shell holding a tiny brass cage lantern with a candle on top of the shell. A beloved wooden or felt toy, not a realistic reptile. Stylized, hand-painted, storybook diorama miniature, chunky rounded forms, thick proportions, soft bevels, matte painted surfaces, clear big-medium-small detail. No photorealism, no baked-in lighting or cast shadows in the texture, neutral even lighting, a single object on a plain background.",
-        "negative_prompt": "photorealistic, realistic reptile skin, baked shadows, harsh lighting, ground plane, base plate, multiple objects, text"
-      },
-      "task_id": "01a21df5-4540-7267-ad65-abf7a64bab75",
-      "model_id": "01a21df6-e5a3-7a8a-bc32-70b1b300e18c",
-      "credits": "not reported by the MCP (see REPORT.md)",
-      "seconds_server": 106,
-      "task_created": "2026-11-27T17:02:23.057Z",
-      "task_finished": "2026-11-27T17:04:09.635Z",
-      "server_numbers": {
-        "risk_level": "normal",
-        "parts_known": false
-      },
-      "glb_url": "https://tripo-data.rg1.data.tripo3d.com/creation/algo/mdl/<account>/01a21df5-4540-7267-ad65-abf7a64bab75/tripo_pbr_model_01a21df5-4540-7267-ad65-abf7a64bab75_meshopt.glb (signed; query string removed)",
-      "preview_url": "https://tripo-data-public.rg1.data.tripo3d.com/creation/algo/mdl/<account>/01a21df5-4540-7267-ad65-abf7a64bab75/studio_mesh.webp (signed; query string removed)",
-      "url_expires": "2026-11-28T17:04:45Z",
-      "stats": {
-        "file": "text.glb",
-        "file_bytes": 3968608,
-        "gltf_version": 2,
-        "generator": "gltfpack 1.2",
-        "meshes": 1,
-        "primitives": 1,
-        "materials": 1,
-        "material_names": [
-          "tripo_material_01a21df5-4540-7267-ad65-abf7a64bab75"
-        ],
-        "nodes": 1,
-        "triangles": 49224,
-        "vertices": 28748,
-        "extensions_used": [
-          "KHR_mesh_quantization",
-          "EXT_meshopt_compression"
-        ],
-        "textures": [
-          {
-            "index": 0,
-            "name": "Color_01a21df5-4540-7267-ad65-abf7a64bab75",
-            "mime": "image/jpeg",
-            "encoding": "jpeg",
-            "width": 2048,
-            "height": 2048,
-            "bytes": 815052
-          },
-          {
-            "index": 1,
-            "name": "ORM_01a21df5-4540-7267-ad65-abf7a64bab75",
-            "mime": "image/jpeg",
-            "encoding": "jpeg",
-            "width": 2048,
-            "height": 2048,
-            "bytes": 810244
-          },
-          {
-            "index": 2,
-            "name": "NormalGL_01a21df5-4540-7267-ad65-abf7a64bab75",
-            "mime": "image/png",
-            "encoding": "png",
-            "width": 2048,
-            "height": 2048,
-            "bytes": 1971539
-          }
-        ],
-        "bbox_min": [
-          -0.5,
-          -0.4343,
-          -0.3257
-        ],
-        "bbox_max": [
-          0.5,
-          0.4343,
-          0.3257
-        ],
-        "bbox_size": [
-          1.0,
-          0.8686,
-          0.6514
-        ],
-        "skins": 0,
-        "animations": 0
-      }
-    }
-  ],
-  "references": [
-    {
-      "asset": "test_tortoise",
-      "file": "test_tortoise/reference_image.png",
-      "how": "crop x515-705 y590-730 of previews/_explore/style_b_fluffy/closeup.png, upscaled 4x bicubic (no Tripo text-to-image tool exists)",
-      "used": false
-    },
-    {
-      "asset": "test_chimney_house",
-      "file": "test_chimney_house/reference_image.png",
-      "how": "crop x790-1020 y8-548 of previews/_explore/style_b_fluffy/dawn.png, upscaled 2x bicubic",
-      "used": false
-    }
-  ],
-  "not_generated": [
-    "test_tortoise lowpoly/image",
-    "test_rooster",
-    "test_cat_loaf",
-    "test_donkey",
-    "test_chimney_house",
-    "test_fountain (all variants): blocked, see REPORT.md"
-  ]
+ "about": "Tripo style test (2026-11-27). One entry per generation. Credits: the Tripo MCP reports no cost or balance; see REPORT.md.",
+ "generation_calls": 11,
+ "files": [
+  {
+   "asset": "test_tortoise",
+   "variant": "text",
+   "file": "test_tortoise/text.glb",
+   "previews": [
+    "test_tortoise/text_preview.webp"
+   ],
+   "tool": "tripo_text_to_model",
+   "params": {
+    "idempotency_key": "st-tortoise-text-1",
+    "family": "hd",
+    "model_version": "v3.1-20260211",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "standard",
+    "delight": true,
+    "face_limit": 50000,
+    "prompt_text": "An old tortoise about 38 cm long: a high, slightly lopsided dome shell with hexagonal scutes (honey-coloured centres, olive-brown rims), wrinkly olive neck, big gentle eyes with heavy lids, stubby legs; a dark leather strap around the shell holding a tiny brass cage lantern with a candle on top of the shell. A beloved wooden or felt toy, not a realistic reptile. Stylized, hand-painted, storybook diorama miniature, chunky rounded forms, thick proportions, soft bevels, matte painted surfaces, clear big-medium-small detail. No photorealism, no baked-in lighting or cast shadows in the texture, neutral even lighting, a single object on a plain background.",
+    "negative_prompt": "photorealistic, realistic reptile skin, baked shadows, harsh lighting, ground plane, base plate, multiple objects, text"
+   },
+   "task_id": "01a21df5-4540-7267-ad65-abf7a64bab75",
+   "model_id": "01a21df6-e5a3-7a8a-bc32-70b1b300e18c",
+   "status": "success",
+   "credits": "not reported by the MCP (see REPORT.md)",
+   "seconds_server": 106.6,
+   "task_created": "2026-11-27T17:02:23.057Z",
+   "task_finished": "2026-11-27T17:04:09.635Z",
+   "server_numbers": {
+    "risk_level": "normal",
+    "parts_known": "false"
+   },
+   "glb_url": "https://tripo-data.rg1.data.tripo3d.com/creation/algo/mdl/<account>/01a21df5-4540-7267-ad65-abf7a64bab75/tripo_pbr_model_01a21df5-4540-7267-ad65-abf7a64bab75_meshopt.glb (signed; query string removed)",
+   "preview_url": "https://tripo-data-public.rg1.data.tripo3d.com/creation/algo/mdl/<account>/01a21df5-4540-7267-ad65-abf7a64bab75/studio_mesh.webp (signed; query string removed)",
+   "url_expires": "2026-11-28T17:04:45Z",
+   "stats": {
+    "file": "text.glb",
+    "file_bytes": 3968608,
+    "gltf_version": 2,
+    "generator": "gltfpack 1.2",
+    "meshes": 1,
+    "primitives": 1,
+    "materials": 1,
+    "material_names": [
+     "tripo_material_01a21df5-4540-7267-ad65-abf7a64bab75"
+    ],
+    "nodes": 1,
+    "triangles": 49224,
+    "vertices": 28748,
+    "extensions_used": [
+     "KHR_mesh_quantization",
+     "EXT_meshopt_compression"
+    ],
+    "textures": [
+     {
+      "index": 0,
+      "name": "Color_01a21df5-4540-7267-ad65-abf7a64bab75",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 815052
+     },
+     {
+      "index": 1,
+      "name": "ORM_01a21df5-4540-7267-ad65-abf7a64bab75",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 810244
+     },
+     {
+      "index": 2,
+      "name": "NormalGL_01a21df5-4540-7267-ad65-abf7a64bab75",
+      "mime": "image/png",
+      "encoding": "png",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 1971539
+     }
+    ],
+    "bbox_min": [
+     -0.5,
+     -0.4343,
+     -0.3257
+    ],
+    "bbox_max": [
+     0.5,
+     0.4343,
+     0.3257
+    ],
+    "bbox_size": [
+     1.0,
+     0.8686,
+     0.6514
+    ],
+    "skins": 0,
+    "animations": 0
+   }
+  },
+  {
+   "asset": "test_tortoise",
+   "variant": "lowpoly",
+   "file": "test_tortoise/lowpoly.glb",
+   "previews": [
+    "test_tortoise/lowpoly_preview.webp"
+   ],
+   "tool": "tripo_text_to_model",
+   "params": {
+    "idempotency_key": "st-tortoise-lowpoly-1",
+    "family": "smart_mesh",
+    "model_version": "Nexus-v2.0-20260801",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "standard",
+    "delight": true,
+    "face_limit": 8000,
+    "quad": false,
+    "prompt_text": "An old tortoise about 38 cm long: a high, slightly lopsided dome shell with hexagonal scutes (honey-coloured centres, olive-brown rims), wrinkly olive neck, big gentle eyes with heavy lids, stubby legs; a dark leather strap around the shell holding a tiny brass cage lantern with a candle on top of the shell. A beloved wooden or felt toy, not a realistic reptile. Stylized, hand-painted, storybook diorama miniature, chunky rounded forms, thick proportions, soft bevels, matte painted surfaces, clear big-medium-small detail. No photorealism, no baked-in lighting or cast shadows in the texture, neutral even lighting, a single object on a plain background."
+   },
+   "task_id": "01a21e07-8764-752b-a5b0-3b5272a7d62e",
+   "model_id": "01a21e08-7071-75c4-bb20-f079a1c0a93f",
+   "status": "success",
+   "credits": "not reported by the MCP (see REPORT.md)",
+   "seconds_server": 59.6,
+   "task_created": "2026-11-27T17:22:19.646Z",
+   "task_finished": "2026-11-27T17:23:19.281Z",
+   "server_numbers": {
+    "risk_level": "normal",
+    "parts_known": "false"
+   },
+   "glb_url": "https://tripo-data.rg1.data.tripo3d.com/creation/algo/mdl/<account>/01a21e07-8764-752b-a5b0-3b5272a7d62e/tripo_pbr_model_01a21e07-8764-752b-a5b0-3b5272a7d62e_meshopt.glb (signed; query string removed)",
+   "preview_url": "https://tripo-data-public.rg1.data.tripo3d.com/creation/algo/mdl/<account>/01a21e07-8764-752b-a5b0-3b5272a7d62e/studio_mesh.webp (signed; query string removed)",
+   "url_expires": "2026-11-28T17:23:31Z",
+   "stats": {
+    "file": "lowpoly.glb",
+    "file_bytes": 3140436,
+    "gltf_version": 2,
+    "generator": "gltfpack 1.2",
+    "meshes": 1,
+    "primitives": 1,
+    "materials": 1,
+    "material_names": [
+     "tripo_material_01a21e07-8764-752b-a5b0-3b5272a7d62e"
+    ],
+    "nodes": 1,
+    "triangles": 8553,
+    "vertices": 5429,
+    "extensions_used": [
+     "KHR_mesh_quantization",
+     "EXT_meshopt_compression"
+    ],
+    "textures": [
+     {
+      "index": 0,
+      "name": "Color_01a21e07-8764-752b-a5b0-3b5272a7d62e",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 713935
+     },
+     {
+      "index": 1,
+      "name": "ORM_01a21e07-8764-752b-a5b0-3b5272a7d62e",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 719402
+     },
+     {
+      "index": 2,
+      "name": "NormalGL_01a21e07-8764-752b-a5b0-3b5272a7d62e",
+      "mime": "image/png",
+      "encoding": "png",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 1631337
+     }
+    ],
+    "bbox_min": [
+     -0.3284,
+     -0.3127,
+     -0.4998
+    ],
+    "bbox_max": [
+     0.3284,
+     0.3127,
+     0.4998
+    ],
+    "bbox_size": [
+     0.6567,
+     0.6255,
+     0.9995
+    ],
+    "skins": 0,
+    "animations": 0
+   }
+  },
+  {
+   "asset": "test_tortoise",
+   "variant": "image",
+   "file": "test_tortoise/image.glb",
+   "previews": [
+    "test_tortoise/image_preview.webp"
+   ],
+   "tool": "tripo_image_to_model",
+   "params": {
+    "idempotency_key": "st-tortoise-image-1",
+    "family": "hd",
+    "model_version": "v3.1-20260211",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "standard",
+    "delight": true,
+    "face_limit": 50000,
+    "image": "test_tortoise/reference_image.png (uploaded through tripo_create_image_upload_grant + HTTP PUT; image_key not recorded)"
+   },
+   "task_id": "01a21e0d-7f74-7068-9cf7-8a006c2bae3d",
+   "model_id": "01a21e0e-a539-7a0a-8159-879d005fde78",
+   "status": "success",
+   "credits": "not reported by the MCP (see REPORT.md)",
+   "seconds_server": 75.2,
+   "task_created": "2026-11-27T17:28:50.822Z",
+   "task_finished": "2026-11-27T17:30:06.009Z",
+   "server_numbers": {
+    "risk_level": "normal",
+    "parts_known": "false"
+   },
+   "glb_url": "https://tripo-data.rg1.data.tripo3d.com/creation/algo/mdl/<account>/01a21e0d-7f74-7068-9cf7-8a006c2bae3d/tripo_pbr_model_01a21e0d-7f74-7068-9cf7-8a006c2bae3d_meshopt.glb (signed; query string removed)",
+   "preview_url": "https://tripo-data-public.rg1.data.tripo3d.com/creation/algo/mdl/<account>/01a21e0d-7f74-7068-9cf7-8a006c2bae3d/studio_mesh.webp (signed; query string removed)",
+   "url_expires": "2026-11-28T17:30:11Z",
+   "stats": {
+    "file": "image.glb",
+    "file_bytes": 2045788,
+    "gltf_version": 2,
+    "generator": "gltfpack 1.2",
+    "meshes": 1,
+    "primitives": 1,
+    "materials": 1,
+    "material_names": [
+     "tripo_material_01a21e0d-7f74-7068-9cf7-8a006c2bae3d"
+    ],
+    "nodes": 1,
+    "triangles": 47826,
+    "vertices": 27351,
+    "extensions_used": [
+     "KHR_mesh_quantization",
+     "EXT_meshopt_compression"
+    ],
+    "textures": [
+     {
+      "index": 0,
+      "name": "Color_01a21e0d-7f74-7068-9cf7-8a006c2bae3d",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 431863
+     },
+     {
+      "index": 1,
+      "name": "ORM_01a21e0d-7f74-7068-9cf7-8a006c2bae3d",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 413156
+     },
+     {
+      "index": 2,
+      "name": "NormalGL_01a21e0d-7f74-7068-9cf7-8a006c2bae3d",
+      "mime": "image/png",
+      "encoding": "png",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 858970
+     }
+    ],
+    "bbox_min": [
+     -0.4199,
+     -0.3494,
+     -0.5
+    ],
+    "bbox_max": [
+     0.4199,
+     0.3494,
+     0.5
+    ],
+    "bbox_size": [
+     0.8398,
+     0.6987,
+     1.0
+    ],
+    "skins": 0,
+    "animations": 0
+   }
+  },
+  {
+   "asset": "test_rooster",
+   "variant": "text",
+   "file": "test_rooster/text.glb",
+   "previews": [
+    "test_rooster/text_preview.webp"
+   ],
+   "tool": "tripo_text_to_model",
+   "params": {
+    "idempotency_key": "st-rooster-text-1",
+    "family": "hd",
+    "model_version": "v3.1-20260211",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "standard",
+    "delight": true,
+    "face_limit": 50000,
+    "prompt_text": "A proud rooster: chest puffed out, big arched tail plumes, red comb and wattle, chunky toy proportions. Stylized, hand-painted, storybook diorama miniature, chunky rounded forms, thick proportions, soft bevels, matte painted surfaces, clear big-medium-small detail. No photorealism, no baked-in lighting or cast shadows in the texture, neutral even lighting, a single object on a plain background.",
+    "negative_prompt": "photorealistic, realistic skin, realistic fur, baked shadows, harsh lighting, ground plane, base plate, multiple objects, text"
+   },
+   "task_id": "01a21e07-b3cd-7570-87f6-200235f2f950",
+   "model_id": "01a21e09-2324-7b9f-a463-095a0df4a3d9",
+   "status": "success",
+   "credits": "not reported by the MCP (see REPORT.md)",
+   "seconds_server": 94.0,
+   "task_created": "2026-11-27T17:22:31.006Z",
+   "task_finished": "2026-11-27T17:24:05.029Z",
+   "server_numbers": {
+    "risk_level": "normal",
+    "parts_known": "false"
+   },
+   "glb_url": "https://tripo-data.rg1.data.tripo3d.com/creation/algo/mdl/<account>/01a21e07-b3cd-7570-87f6-200235f2f950/tripo_pbr_model_01a21e07-b3cd-7570-87f6-200235f2f950_meshopt.glb (signed; query string removed)",
+   "preview_url": "https://tripo-data-public.rg1.data.tripo3d.com/creation/algo/mdl/<account>/01a21e07-b3cd-7570-87f6-200235f2f950/studio_mesh.webp (signed; query string removed)",
+   "url_expires": "2026-11-28T17:24:13Z",
+   "stats": {
+    "file": "text.glb",
+    "file_bytes": 2785556,
+    "gltf_version": 2,
+    "generator": "gltfpack 1.2",
+    "meshes": 1,
+    "primitives": 1,
+    "materials": 1,
+    "material_names": [
+     "tripo_material_01a21e07-b3cd-7570-87f6-200235f2f950"
+    ],
+    "nodes": 1,
+    "triangles": 48052,
+    "vertices": 27452,
+    "extensions_used": [
+     "KHR_mesh_quantization",
+     "EXT_meshopt_compression"
+    ],
+    "textures": [
+     {
+      "index": 0,
+      "name": "Color_01a21e07-b3cd-7570-87f6-200235f2f950",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 454026
+     },
+     {
+      "index": 1,
+      "name": "ORM_01a21e07-b3cd-7570-87f6-200235f2f950",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 593370
+     },
+     {
+      "index": 2,
+      "name": "NormalGL_01a21e07-b3cd-7570-87f6-200235f2f950",
+      "mime": "image/png",
+      "encoding": "png",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 1383761
+     }
+    ],
+    "bbox_min": [
+     -0.3569,
+     -0.498,
+     -0.5
+    ],
+    "bbox_max": [
+     0.3569,
+     0.498,
+     0.5
+    ],
+    "bbox_size": [
+     0.7138,
+     0.996,
+     1.0
+    ],
+    "skins": 0,
+    "animations": 0
+   }
+  },
+  {
+   "asset": "test_rooster",
+   "variant": "lowpoly",
+   "file": "test_rooster/lowpoly.glb",
+   "previews": [
+    "test_rooster/lowpoly_preview.webp"
+   ],
+   "tool": "tripo_text_to_model",
+   "params": {
+    "idempotency_key": "st-rooster-lowpoly-1",
+    "family": "smart_mesh",
+    "model_version": "Nexus-v2.0-20260801",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "standard",
+    "delight": true,
+    "face_limit": 4000,
+    "quad": false,
+    "prompt_text": "A proud rooster: chest puffed out, big arched tail plumes, red comb and wattle, chunky toy proportions. Stylized, hand-painted, storybook diorama miniature, chunky rounded forms, thick proportions, soft bevels, matte painted surfaces, clear big-medium-small detail. No photorealism, no baked-in lighting or cast shadows in the texture, neutral even lighting, a single object on a plain background."
+   },
+   "task_id": "01a21e09-5b56-76b3-8099-9b54a44b55c1",
+   "model_id": "01a21e0a-0a4e-7255-94e8-07bb78f00587",
+   "status": "success",
+   "credits": "not reported by the MCP (see REPORT.md)",
+   "seconds_server": 44.8,
+   "task_created": "2026-11-27T17:24:19.44Z",
+   "task_finished": "2026-11-27T17:25:04.206Z",
+   "server_numbers": {
+    "risk_level": "normal",
+    "parts_known": "false"
+   },
+   "glb_url": "https://tripo-data.rg1.data.tripo3d.com/creation/algo/mdl/<account>/01a21e09-5b56-76b3-8099-9b54a44b55c1/tripo_pbr_model_01a21e09-5b56-76b3-8099-9b54a44b55c1_meshopt.glb (signed; query string removed)",
+   "preview_url": "https://tripo-data-public.rg1.data.tripo3d.com/creation/algo/mdl/<account>/01a21e09-5b56-76b3-8099-9b54a44b55c1/studio_mesh.webp (signed; query string removed)",
+   "url_expires": "2026-11-28T17:25:44Z",
+   "stats": {
+    "file": "lowpoly.glb",
+    "file_bytes": 1801576,
+    "gltf_version": 2,
+    "generator": "gltfpack 1.2",
+    "meshes": 1,
+    "primitives": 1,
+    "materials": 1,
+    "material_names": [
+     "tripo_material_01a21e09-5b56-76b3-8099-9b54a44b55c1"
+    ],
+    "nodes": 1,
+    "triangles": 4478,
+    "vertices": 3132,
+    "extensions_used": [
+     "KHR_mesh_quantization",
+     "EXT_meshopt_compression"
+    ],
+    "textures": [
+     {
+      "index": 0,
+      "name": "Color_01a21e09-5b56-76b3-8099-9b54a44b55c1",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 455262
+     },
+     {
+      "index": 1,
+      "name": "ORM_01a21e09-5b56-76b3-8099-9b54a44b55c1",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 279956
+     },
+     {
+      "index": 2,
+      "name": "NormalGL_01a21e09-5b56-76b3-8099-9b54a44b55c1",
+      "mime": "image/png",
+      "encoding": "png",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 1021050
+     }
+    ],
+    "bbox_min": [
+     -0.2878,
+     -0.4128,
+     -0.4998
+    ],
+    "bbox_max": [
+     0.2878,
+     0.4128,
+     0.4998
+    ],
+    "bbox_size": [
+     0.5757,
+     0.8257,
+     0.9995
+    ],
+    "skins": 0,
+    "animations": 0
+   }
+  },
+  {
+   "asset": "test_cat_loaf",
+   "variant": "text",
+   "file": "test_cat_loaf/text.glb",
+   "previews": [
+    "test_cat_loaf/text_preview.webp"
+   ],
+   "tool": "tripo_text_to_model",
+   "params": {
+    "idempotency_key": "st-cat-text-1",
+    "family": "hd",
+    "model_version": "v3.1-20260211",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "standard",
+    "delight": true,
+    "face_limit": 50000,
+    "prompt_text": "A tabby cat asleep in a loaf pose, round head, small triangular ears, tail curled round its body. Stylized, hand-painted, storybook diorama miniature, chunky rounded forms, thick proportions, soft bevels, matte painted surfaces, clear big-medium-small detail. No photorealism, no baked-in lighting or cast shadows in the texture, neutral even lighting, a single object on a plain background.",
+    "negative_prompt": "photorealistic, realistic skin, realistic fur, baked shadows, harsh lighting, ground plane, base plate, multiple objects, text"
+   },
+   "task_id": "01a21e09-8903-7ddd-89bb-456676b41e3c",
+   "model_id": "01a21e0a-b712-7db8-89e7-34861111eef7",
+   "status": "success",
+   "credits": "not reported by the MCP (see REPORT.md)",
+   "seconds_server": 77.3,
+   "task_created": "2026-11-27T17:24:31.125Z",
+   "task_finished": "2026-11-27T17:25:48.434Z",
+   "server_numbers": {
+    "risk_level": "normal",
+    "parts_known": "false"
+   },
+   "glb_url": "https://tripo-data.rg1.data.tripo3d.com/creation/algo/mdl/<account>/01a21e09-8903-7ddd-89bb-456676b41e3c/tripo_pbr_model_01a21e09-8903-7ddd-89bb-456676b41e3c_meshopt.glb (signed; query string removed)",
+   "preview_url": "https://tripo-data-public.rg1.data.tripo3d.com/creation/algo/mdl/<account>/01a21e09-8903-7ddd-89bb-456676b41e3c/studio_mesh.webp (signed; query string removed)",
+   "url_expires": "2026-11-28T17:26:02Z",
+   "stats": {
+    "file": "text.glb",
+    "file_bytes": 2617312,
+    "gltf_version": 2,
+    "generator": "gltfpack 1.2",
+    "meshes": 1,
+    "primitives": 1,
+    "materials": 1,
+    "material_names": [
+     "tripo_material_01a21e09-8903-7ddd-89bb-456676b41e3c"
+    ],
+    "nodes": 1,
+    "triangles": 48422,
+    "vertices": 27195,
+    "extensions_used": [
+     "KHR_mesh_quantization",
+     "EXT_meshopt_compression"
+    ],
+    "textures": [
+     {
+      "index": 0,
+      "name": "Color_01a21e09-8903-7ddd-89bb-456676b41e3c",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 463494
+     },
+     {
+      "index": 1,
+      "name": "ORM_01a21e09-8903-7ddd-89bb-456676b41e3c",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 461586
+     },
+     {
+      "index": 2,
+      "name": "NormalGL_01a21e09-8903-7ddd-89bb-456676b41e3c",
+      "mime": "image/png",
+      "encoding": "png",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 1345645
+     }
+    ],
+    "bbox_min": [
+     -0.4503,
+     -0.2704,
+     -0.5
+    ],
+    "bbox_max": [
+     0.4503,
+     0.2704,
+     0.5
+    ],
+    "bbox_size": [
+     0.9006,
+     0.5407,
+     1.0
+    ],
+    "skins": 0,
+    "animations": 0
+   }
+  },
+  {
+   "asset": "test_cat_loaf",
+   "variant": "lowpoly",
+   "file": "test_cat_loaf/lowpoly.glb",
+   "previews": [
+    "test_cat_loaf/lowpoly_preview.webp"
+   ],
+   "tool": "tripo_text_to_model",
+   "params": {
+    "idempotency_key": "st-cat-lowpoly-1",
+    "family": "smart_mesh",
+    "model_version": "Nexus-v2.0-20260801",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "standard",
+    "delight": true,
+    "face_limit": 4000,
+    "quad": false,
+    "prompt_text": "A tabby cat asleep in a loaf pose, round head, small triangular ears, tail curled round its body. Stylized, hand-painted, storybook diorama miniature, chunky rounded forms, thick proportions, soft bevels, matte painted surfaces, clear big-medium-small detail. No photorealism, no baked-in lighting or cast shadows in the texture, neutral even lighting, a single object on a plain background."
+   },
+   "task_id": "01a21e09-b523-70f7-a231-5b47d86f5fc6",
+   "model_id": "01a21e0a-9834-76d6-96c9-8d79ab474822",
+   "status": "success",
+   "credits": "not reported by the MCP (see REPORT.md)",
+   "seconds_server": 58.1,
+   "task_created": "2026-11-27T17:24:42.429Z",
+   "task_finished": "2026-11-27T17:25:40.532Z",
+   "server_numbers": {
+    "risk_level": "normal",
+    "parts_known": "false"
+   },
+   "glb_url": "https://tripo-data.rg1.data.tripo3d.com/creation/algo/mdl/<account>/01a21e09-b523-70f7-a231-5b47d86f5fc6/tripo_pbr_model_01a21e09-b523-70f7-a231-5b47d86f5fc6_meshopt.glb (signed; query string removed)",
+   "preview_url": "https://tripo-data-public.rg1.data.tripo3d.com/creation/algo/mdl/<account>/01a21e09-b523-70f7-a231-5b47d86f5fc6/studio_mesh.webp (signed; query string removed)",
+   "url_expires": "2026-11-28T17:26:19Z",
+   "stats": {
+    "file": "lowpoly.glb",
+    "file_bytes": 2643504,
+    "gltf_version": 2,
+    "generator": "gltfpack 1.2",
+    "meshes": 1,
+    "primitives": 1,
+    "materials": 1,
+    "material_names": [
+     "tripo_material_01a21e09-b523-70f7-a231-5b47d86f5fc6"
+    ],
+    "nodes": 1,
+    "triangles": 4230,
+    "vertices": 4556,
+    "extensions_used": [
+     "KHR_mesh_quantization",
+     "EXT_meshopt_compression"
+    ],
+    "textures": [
+     {
+      "index": 0,
+      "name": "Color_01a21e09-b523-70f7-a231-5b47d86f5fc6",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 540075
+     },
+     {
+      "index": 1,
+      "name": "ORM_01a21e09-b523-70f7-a231-5b47d86f5fc6",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 406790
+     },
+     {
+      "index": 2,
+      "name": "NormalGL_01a21e09-b523-70f7-a231-5b47d86f5fc6",
+      "mime": "image/png",
+      "encoding": "png",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 1634535
+     }
+    ],
+    "bbox_min": [
+     -0.4734,
+     -0.2415,
+     -0.4998
+    ],
+    "bbox_max": [
+     0.4734,
+     0.2415,
+     0.4998
+    ],
+    "bbox_size": [
+     0.9468,
+     0.4829,
+     0.9995
+    ],
+    "skins": 0,
+    "animations": 0
+   }
+  },
+  {
+   "asset": "test_donkey",
+   "variant": "text",
+   "file": "test_donkey/text.glb",
+   "previews": [
+    "test_donkey/text_preview.webp"
+   ],
+   "tool": "tripo_text_to_model",
+   "params": {
+    "idempotency_key": "st-donkey-text-1",
+    "family": "hd",
+    "model_version": "v3.1-20260211",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "standard",
+    "delight": true,
+    "face_limit": 50000,
+    "prompt_text": "A small grey-brown donkey standing, big ears, short legs, simple rope halter. Stylized, hand-painted, storybook diorama miniature, chunky rounded forms, thick proportions, soft bevels, matte painted surfaces, clear big-medium-small detail. No photorealism, no baked-in lighting or cast shadows in the texture, neutral even lighting, a single object on a plain background.",
+    "negative_prompt": "photorealistic, realistic skin, realistic fur, baked shadows, harsh lighting, ground plane, base plate, multiple objects, text"
+   },
+   "task_id": "01a21e0b-a621-78a8-8fc8-77c35ee58385",
+   "model_id": "01a21e0c-e21d-7ac7-bacc-13428e9a6027",
+   "status": "success",
+   "credits": "not reported by the MCP (see REPORT.md)",
+   "seconds_server": 80.9,
+   "task_created": "2026-11-27T17:26:49.648Z",
+   "task_finished": "2026-11-27T17:28:10.525Z",
+   "server_numbers": {
+    "risk_level": "normal",
+    "parts_known": "false"
+   },
+   "glb_url": "https://tripo-data.rg1.data.tripo3d.com/creation/algo/mdl/<account>/01a21e0b-a621-78a8-8fc8-77c35ee58385/tripo_pbr_model_01a21e0b-a621-78a8-8fc8-77c35ee58385_meshopt.glb (signed; query string removed)",
+   "preview_url": "https://tripo-data-public.rg1.data.tripo3d.com/creation/algo/mdl/<account>/01a21e0b-a621-78a8-8fc8-77c35ee58385/studio_mesh.webp (signed; query string removed)",
+   "url_expires": "2026-11-28T17:28:28Z",
+   "stats": {
+    "file": "text.glb",
+    "file_bytes": 3886308,
+    "gltf_version": 2,
+    "generator": "gltfpack 1.2",
+    "meshes": 1,
+    "primitives": 1,
+    "materials": 1,
+    "material_names": [
+     "tripo_material_01a21e0b-a621-78a8-8fc8-77c35ee58385"
+    ],
+    "nodes": 1,
+    "triangles": 48126,
+    "vertices": 27194,
+    "extensions_used": [
+     "KHR_mesh_quantization",
+     "EXT_meshopt_compression"
+    ],
+    "textures": [
+     {
+      "index": 0,
+      "name": "Color_01a21e0b-a621-78a8-8fc8-77c35ee58385",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 781855
+     },
+     {
+      "index": 1,
+      "name": "ORM_01a21e0b-a621-78a8-8fc8-77c35ee58385",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 741492
+     },
+     {
+      "index": 2,
+      "name": "NormalGL_01a21e0b-a621-78a8-8fc8-77c35ee58385",
+      "mime": "image/png",
+      "encoding": "png",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 2014893
+     }
+    ],
+    "bbox_min": [
+     -0.5,
+     -0.4425,
+     -0.3548
+    ],
+    "bbox_max": [
+     0.5,
+     0.4425,
+     0.3548
+    ],
+    "bbox_size": [
+     1.0,
+     0.885,
+     0.7097
+    ],
+    "skins": 0,
+    "animations": 0
+   }
+  },
+  {
+   "asset": "test_donkey",
+   "variant": "lowpoly",
+   "file": "test_donkey/lowpoly.glb",
+   "previews": [
+    "test_donkey/lowpoly_preview.webp"
+   ],
+   "tool": "tripo_text_to_model",
+   "params": {
+    "idempotency_key": "st-donkey-lowpoly-1",
+    "family": "smart_mesh",
+    "model_version": "Nexus-v2.0-20260801",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "standard",
+    "delight": true,
+    "face_limit": 6000,
+    "quad": false,
+    "prompt_text": "A small grey-brown donkey standing, big ears, short legs, simple rope halter. Stylized, hand-painted, storybook diorama miniature, chunky rounded forms, thick proportions, soft bevels, matte painted surfaces, clear big-medium-small detail. No photorealism, no baked-in lighting or cast shadows in the texture, neutral even lighting, a single object on a plain background."
+   },
+   "task_id": "01a21e0b-d2eb-7115-af79-c6271249aec1",
+   "model_id": "01a21e0c-af8a-7546-a045-2e085c7500d0",
+   "status": "success",
+   "credits": "not reported by the MCP (see REPORT.md)",
+   "seconds_server": 56.5,
+   "task_created": "2026-11-27T17:27:01.126Z",
+   "task_finished": "2026-11-27T17:27:57.578Z",
+   "server_numbers": {
+    "risk_level": "normal",
+    "parts_known": "false"
+   },
+   "glb_url": "https://tripo-data.rg1.data.tripo3d.com/creation/algo/mdl/<account>/01a21e0b-d2eb-7115-af79-c6271249aec1/tripo_pbr_model_01a21e0b-d2eb-7115-af79-c6271249aec1_meshopt.glb (signed; query string removed)",
+   "preview_url": "https://tripo-data-public.rg1.data.tripo3d.com/creation/algo/mdl/<account>/01a21e0b-d2eb-7115-af79-c6271249aec1/studio_mesh.webp (signed; query string removed)",
+   "url_expires": "2026-11-28T17:28:47Z",
+   "stats": {
+    "file": "lowpoly.glb",
+    "file_bytes": 2093476,
+    "gltf_version": 2,
+    "generator": "gltfpack 1.2",
+    "meshes": 1,
+    "primitives": 1,
+    "materials": 1,
+    "material_names": [
+     "tripo_material_01a21e0b-d2eb-7115-af79-c6271249aec1"
+    ],
+    "nodes": 1,
+    "triangles": 6174,
+    "vertices": 4029,
+    "extensions_used": [
+     "KHR_mesh_quantization",
+     "EXT_meshopt_compression"
+    ],
+    "textures": [
+     {
+      "index": 0,
+      "name": "Color_01a21e0b-d2eb-7115-af79-c6271249aec1",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 413215
+     },
+     {
+      "index": 1,
+      "name": "ORM_01a21e0b-d2eb-7115-af79-c6271249aec1",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 512846
+     },
+     {
+      "index": 2,
+      "name": "NormalGL_01a21e0b-d2eb-7115-af79-c6271249aec1",
+      "mime": "image/png",
+      "encoding": "png",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 1110695
+     }
+    ],
+    "bbox_min": [
+     -0.4773,
+     -0.4998,
+     -0.3767
+    ],
+    "bbox_max": [
+     0.4773,
+     0.4998,
+     0.3767
+    ],
+    "bbox_size": [
+     0.9546,
+     0.9995,
+     0.7534
+    ],
+    "skins": 0,
+    "animations": 0
+   }
+  },
+  {
+   "asset": "test_chimney_house",
+   "variant": "text",
+   "file": "test_chimney_house/text.glb",
+   "previews": [
+    "test_chimney_house/text_preview.webp"
+   ],
+   "tool": "tripo_text_to_model",
+   "params": {
+    "idempotency_key": "st-house-text-1",
+    "family": "hd",
+    "model_version": "v3.1-20260211",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "standard",
+    "delight": true,
+    "face_limit": 50000,
+    "prompt_text": "A \"fairy chimney\" rock house about 9 m tall: a soft, leaning cone of peach-rose volcanic tuff with a darker cap, a painted turquoise wooden door with a carved stone surround, two tiny deep windows, a short exterior stone stair. One piece of scenery, no ground plane. Stylized, hand-painted, storybook diorama miniature, chunky rounded forms, thick proportions, soft bevels, matte painted surfaces, clear big-medium-small detail. No photorealism, no baked-in lighting or cast shadows in the texture, neutral even lighting, a single object on a plain background.",
+    "negative_prompt": "photorealistic, realistic skin, realistic fur, baked shadows, harsh lighting, ground plane, base plate, multiple objects, text"
+   },
+   "task_id": "01a21e0c-03ab-7913-8add-f1c87d088acf",
+   "model_id": "01a21e0d-3930-7902-b27e-9a017626951c",
+   "status": "success",
+   "credits": "not reported by the MCP (see REPORT.md)",
+   "seconds_server": 79.2,
+   "task_created": "2026-11-27T17:27:13.597Z",
+   "task_finished": "2026-11-27T17:28:32.816Z",
+   "server_numbers": {
+    "risk_level": "normal",
+    "parts_known": "false"
+   },
+   "glb_url": "https://tripo-data.rg1.data.tripo3d.com/creation/algo/mdl/<account>/01a21e0c-03ab-7913-8add-f1c87d088acf/tripo_pbr_model_01a21e0c-03ab-7913-8add-f1c87d088acf_meshopt.glb (signed; query string removed)",
+   "preview_url": "https://tripo-data-public.rg1.data.tripo3d.com/creation/algo/mdl/<account>/01a21e0c-03ab-7913-8add-f1c87d088acf/studio_mesh.webp (signed; query string removed)",
+   "url_expires": "2026-11-28T17:29:13Z",
+   "stats": {
+    "file": "text.glb",
+    "file_bytes": 2925376,
+    "gltf_version": 2,
+    "generator": "gltfpack 1.2",
+    "meshes": 1,
+    "primitives": 1,
+    "materials": 1,
+    "material_names": [
+     "tripo_material_01a21e0c-03ab-7913-8add-f1c87d088acf"
+    ],
+    "nodes": 1,
+    "triangles": 47782,
+    "vertices": 26945,
+    "extensions_used": [
+     "KHR_mesh_quantization",
+     "EXT_meshopt_compression"
+    ],
+    "textures": [
+     {
+      "index": 0,
+      "name": "Color_01a21e0c-03ab-7913-8add-f1c87d088acf",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 526539
+     },
+     {
+      "index": 1,
+      "name": "ORM_01a21e0c-03ab-7913-8add-f1c87d088acf",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 629701
+     },
+     {
+      "index": 2,
+      "name": "NormalGL_01a21e0c-03ab-7913-8add-f1c87d088acf",
+      "mime": "image/png",
+      "encoding": "png",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 1427779
+     }
+    ],
+    "bbox_min": [
+     -0.3716,
+     -0.5,
+     -0.3792
+    ],
+    "bbox_max": [
+     0.3716,
+     0.5,
+     0.3792
+    ],
+    "bbox_size": [
+     0.7432,
+     1.0,
+     0.7585
+    ],
+    "skins": 0,
+    "animations": 0
+   }
+  },
+  {
+   "asset": "test_chimney_house",
+   "variant": "lowpoly",
+   "file": "test_chimney_house/lowpoly.glb",
+   "previews": [
+    "test_chimney_house/lowpoly_preview.webp"
+   ],
+   "tool": "tripo_text_to_model",
+   "params": {
+    "idempotency_key": "st-house-lowpoly-1",
+    "family": "smart_mesh",
+    "model_version": "Nexus-v2.0-20260801",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "standard",
+    "delight": true,
+    "face_limit": 20000,
+    "quad": false,
+    "prompt_text": "A \"fairy chimney\" rock house about 9 m tall: a soft, leaning cone of peach-rose volcanic tuff with a darker cap, a painted turquoise wooden door with a carved stone surround, two tiny deep windows, a short exterior stone stair. One piece of scenery, no ground plane. Stylized, hand-painted, storybook diorama miniature, chunky rounded forms, thick proportions, soft bevels, matte painted surfaces, clear big-medium-small detail. No photorealism, no baked-in lighting or cast shadows in the texture, neutral even lighting, a single object on a plain background."
+   },
+   "task_id": "01a21e0c-350b-7f0f-8d75-628d0501b0a6",
+   "model_id": "01a21e0d-6a3f-7ec6-ab18-1d30dab959b7",
+   "status": "success",
+   "credits": "not reported by the MCP (see REPORT.md)",
+   "seconds_server": 79.1,
+   "task_created": "2026-11-27T17:27:26.246Z",
+   "task_finished": "2026-11-27T17:28:45.375Z",
+   "server_numbers": {
+    "risk_level": "normal",
+    "parts_known": "false"
+   },
+   "glb_url": "https://tripo-data.rg1.data.tripo3d.com/creation/algo/mdl/<account>/01a21e0c-350b-7f0f-8d75-628d0501b0a6/tripo_pbr_model_01a21e0c-350b-7f0f-8d75-628d0501b0a6_meshopt.glb (signed; query string removed)",
+   "preview_url": "https://tripo-data-public.rg1.data.tripo3d.com/creation/algo/mdl/<account>/01a21e0c-350b-7f0f-8d75-628d0501b0a6/studio_mesh.webp (signed; query string removed)",
+   "url_expires": "2026-11-28T17:29:31Z",
+   "stats": {
+    "file": "lowpoly.glb",
+    "file_bytes": 2962620,
+    "gltf_version": 2,
+    "generator": "gltfpack 1.2",
+    "meshes": 1,
+    "primitives": 1,
+    "materials": 1,
+    "material_names": [
+     "tripo_material_01a21e0c-350b-7f0f-8d75-628d0501b0a6"
+    ],
+    "nodes": 1,
+    "triangles": 21017,
+    "vertices": 21005,
+    "extensions_used": [
+     "KHR_mesh_quantization",
+     "EXT_meshopt_compression"
+    ],
+    "textures": [
+     {
+      "index": 0,
+      "name": "Color_01a21e0c-350b-7f0f-8d75-628d0501b0a6",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 794940
+     },
+     {
+      "index": 1,
+      "name": "ORM_01a21e0c-350b-7f0f-8d75-628d0501b0a6",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 769147
+     },
+     {
+      "index": 2,
+      "name": "NormalGL_01a21e0c-350b-7f0f-8d75-628d0501b0a6",
+      "mime": "image/png",
+      "encoding": "png",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 1144979
+     }
+    ],
+    "bbox_min": [
+     -0.4919,
+     -0.4998,
+     -0.467
+    ],
+    "bbox_max": [
+     0.4919,
+     0.4998,
+     0.467
+    ],
+    "bbox_size": [
+     0.9839,
+     0.9995,
+     0.9341
+    ],
+    "skins": 0,
+    "animations": 0
+   }
+  }
+ ],
+ "references": [
+  {
+   "asset": "test_tortoise",
+   "file": "test_tortoise/reference_image.png",
+   "how": "crop x515-705 y590-730 of previews/_explore/style_b_fluffy/closeup.png, upscaled 4x bicubic (no Tripo text-to-image tool exists)"
+  },
+  {
+   "asset": "test_chimney_house",
+   "file": "test_chimney_house/reference_image.png",
+   "how": "crop x790-1020 y8-548 of previews/_explore/style_b_fluffy/dawn.png, upscaled 2x bicubic"
+  }
+ ],
+ "not_generated": [
+  "test_chimney_house/image",
+  "test_fountain/text",
+  "test_fountain/lowpoly"
+ ]
 }
