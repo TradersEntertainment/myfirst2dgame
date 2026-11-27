@@ -12,8 +12,9 @@ Brief: `docs/handoff/briefs/demo1_pc_round8.md`. Owner's PC: Windows 11, UE 5.8.
 - **Tuning:** I recommend `glow.exposure_ev_night` **0.8** and `garden.lamps.cd` **4** (measured below). The
   file is restored and not committed.
 - **Build:** the Shell compiled clean, but **Core did not build** at the round's commit (one MSVC error, below).
-  The runs used Core from `da914c1`, locally, never committed. The current HEAD fails to link instead,
-  because one Core file is missing from git (section 1).
+  The runs used Core from `da914c1`, locally, never committed. At the current HEAD, Core builds and links,
+  but the shell link fails on `ASunturnPlayerController::EndPlay`, because `SunturnPlayerController.cpp`
+  was not committed with its header (section 1).
 
 ## 1. Build
 
@@ -39,9 +40,27 @@ C:\Sunturn\Sunturn\Source\Sunturn\Core\st_world.cpp(32,12): error C2660: 'st::Ca
   `flame_pool`, `snuff_flame`, `kindle_action`, `step_kneel`, `fire_tap`, `fire_hold`, `lokum_wicks`,
   `init_puppets`, `step_puppets`. The 15 lines verbatim are in `build_head_link_errors.txt`.
 - `st_world.h:265` and `:364` name **`st_world_hour.cpp`**, and `st_world.cpp:4` names `st_world_frame.cpp`.
-  **Neither file is in git.** The snapshot probably left them out.
-- The round-8 DLL stays in `Binaries/`, so the game still starts (checked with the second Esc test, after
-  the failed link). `Oyna.bat` does not build, so it works. `Derle.bat` will fail until the file arrives.
+  Neither file was in git then.
+
+**Re-check after my push** (`736b7ff`): the pull brought `629e296`, which adds both files.
+- **Core now compiles and links**, with no compiler warning.
+- One **shell** symbol is still missing:
+  ```
+  SunturnPlayerController.cpp.obj : error LNK2001: unresolved external symbol "protected: virtual void __cdecl ASunturnPlayerController::EndPlay(enum EEndPlayReason::Type)" (?EndPlay@ASunturnPlayerController@@MEAAXW4Type@EEndPlayReason@@@Z)
+  C:\Sunturn\Sunturn\Binaries\Win64\UnrealEditor-Sunturn.dll : fatal error LNK1120: 1 unresolved externals
+  ```
+  The same `LNK2001` also comes from `Module.Sunturn.gen.cpp.obj`.
+- **Cause:** `629e296` added 52 lines to `SunturnPlayerController.h` (the feel lab's input and motors,
+  `EndPlay` at :97), but **`SunturnPlayerController.cpp` is not in that commit.** `SetMotorLevels`,
+  `StopMotors`, `GetRumblePathName`, `SendMotors` and `StopMotorsBecause` have no definitions either. Only
+  the virtual `EndPlay` shows up at link time, because the vtable references it.
+- **I did not stub it.** It is the feel lab's new code, not round 8's, and an empty `EndPlay` would hide
+  "the motors stop on quit". The Linux side's `SunturnPlayerController.cpp` needs committing.
+- Both attempts are in `build_head_link_errors.txt`, verbatim.
+
+**The playable build:** the round-8 DLL (built 23:29) stays in `Binaries/`, because a failed link does not
+replace it. The game still starts: I checked with the second Esc test, after the first failed link. `Oyna.bat`
+does not build, so it works; `Derle.bat` fails until the `.cpp` arrives.
 
 ## 2. Run (a): the replay with direct input
 
