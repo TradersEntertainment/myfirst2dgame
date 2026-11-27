@@ -23,8 +23,8 @@ Q_FINAL = {
     'turn_px': 800, 'turn_spp': 16,
     'face_px': (560, 672), 'face_spp': 16, 'portrait_px': (800, 800), 'portrait_spp': 32,
     'detail_px': (480, 480), 'detail_spp': 16,
-    'world_px': (1920, 1080), 'world_spp': {'night': 12, 'morning': 6, 'noon': 6},
-    'crop_px': (720, 720), 'crop_spp': {'night': 32, 'morning': 12, 'noon': 12},
+    'world_px': (1920, 1080), 'world_spp': {'night': 8, 'morning': 4, 'noon': 4},
+    'crop_px': (720, 720), 'crop_spp': {'night': 16, 'morning': 8, 'noon': 8},
     'pose_px': 520, 'pose_spp': 12,
     'key_px': (1920, 1080), 'key_spp': 28,
 }
@@ -157,8 +157,8 @@ class Board:
             lamp = stage.point_light('portrait_lantern', tuple(lp), common.hex_to_linear('#FFB46B'), 9.0, radius=0.03)
             rim = stage.area_light('portrait_rim', tuple(_rot(np.array([-0.9, 1.4, 1.9]), yaw)), tuple(_rot(head, yaw)),
                                    0.4, common.hex_to_linear('#8FA3C8'), 14.0)
-            tgt = _rot(tgt0 + np.array([0, 0, 0.01]), yaw)
-            stage.persp_camera(cam, tgt, 0, 0.60 * F.height / 1.66, lens=100, pitch_deg=1)
+            tgt = _rot(head + np.array([0, 0, -0.07 * F.height / 1.66]), yaw)
+            stage.persp_camera(cam, tgt, 0, 0.46 * F.height / 1.66, lens=100, pitch_deg=1)
             png = stage.render(self.tmp_png('portrait'), Q['portrait_px'], Q['portrait_spp'], exposure=0.3)
             self.meta['portrait'] = {'yaw': yaw, 'file': os.path.basename(_save_jpg(png, self.part('portrait.jpg'))),
                                      'light': 'one warm point light (#FFB46B) at chest height, 0.36 m in front and 0.34 m to her left, plus a faint cool rim'}
@@ -304,9 +304,11 @@ class Board:
             if ps:
                 posemod.apply(F, ps[0], [])
         stage.set_yaw(F, WORLD_YAW)
+        import bpy
+        bpy.context.scene.cycles.adaptive_threshold = 0.05
         stage.build_street()
         # Lokum at her feet, a little ahead of her and on the camera side, walking her way
-        pair, flame, _ = stage.tortoise_with_lantern(loc=(0.30, -0.34, 0.0), yaw_deg=-25.0, lit=True, flame_w=1.4)
+        pair, flame, _ = stage.tortoise_with_lantern(loc=(0.30, -0.34, 0.0), yaw_deg=-25.0, lit=True, flame_w=20.0)
         cam = stage.camera('game')
         stage.game_camera(cam, x_follow=FOLLOW_X)
         full = Q['world_px']

@@ -171,7 +171,21 @@ Game::update(dt, input)                once per rendered frame
                     a flame prop) and put out (hold E) are QUEUED here and run in step 10
        2  sky       Sky::update; builtins (hour, t, sun_elev, sun_x/y, moon_elev)
        3  gates     segment open_if, tested on ENTRY only (may read the previous step's local hours)
-       4  player    locomotion (UNDER REDESIGN), rides, portals
+       4  player    locomotion (UNDER REDESIGN), rides, portals. Lale's movement is a replaceable
+                    PlayerBody (st_player.h: position, velocity, grounded, facing, stand state,
+                    step(intent, dt), place, attach, navigate, hold); today the RailBody. Named,
+                    empty slots for the action layer (M3b), in this order inside step 4:
+          4a body     the body steps (M3b: st_body's kinematic platformer body behind PlayerBody)
+          4b strike   M3b: strike resolution (sweep / plant / vault / hook / socket targets); a flame
+                      meeting on the contact step goes through step 10's R2 code (World::meet_flames)
+          4c breath   M3b: the breath tracker (links, visited set, exhale class)
+          4d feedback M3b: hit-stop requests (World::request_hold / Game::request_hold), camera
+                      kicks, the two rumble motor levels; FrameView::feedback events
+                    A HOLD of N steps (hit-stop) is real now: those sub-steps run hold_step - the
+                    simulation (actors, rules, tweens, the sky, the body, Lokum, particles,
+                    step_index) stands still, the flame flicker clock and the UI move, input edges
+                    wait for the first real step (tested: afterwards the run equals the run
+                    without the hold, shifted by N steps)
        5  companion follow / pack / sent / stay / hint walk; the SETTLED flag; his reach animation
                     (1.2 ↔ 3.0 m, R3.2); hint walk → his pool off (reach 0, R3.3)
        6  HOUR FIELD sources = Lokum (unless on a hint walk), the flame in Lale's hand (taper 0.8,

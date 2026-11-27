@@ -18,8 +18,8 @@ KEY_POSE = 'p8_diz_cokme'
 
 
 def render_key(F, pose, path, res=(1920, 1080), samples=160, log=None, side='left', fstop=1.6,
-               lens=90.0, candle_w=8.0, match_w=2.0, moon=3.0, sky=1.6, exposure=0.6, yaw=-62.0, wall_back=3.0,
-               flame_at=(0.64, 0.70), frame=1.9):
+               lens=90.0, candle_w=6.0, match_w=2.5, moon=2.0, sky=1.2, exposure=1.1, yaw=-54.0, wall_back=3.0,
+               flame_at=(0.64, 0.70), frame=1.9, rim_w=20.0):
     log = log if log is not None else []
     r = posemod.apply(F, pose, log)
     made = posemod.build_props(F, pose, r, log, lit=True)
@@ -37,6 +37,13 @@ def render_key(F, pose, path, res=(1920, 1080), samples=160, log=None, side='lef
     stage.world_gradient('#182033', '#2A2F44', strength=sky)
     stage.sun_light('moon_rim', (-0.55, 0.85, 0.55) if side == 'right' else (0.55, 0.85, 0.55),
                     common.hex_to_linear('#B7C3D9'), moon, angle_deg=2.0)
+    # the faintest sky rim: a narrow cool area light behind her, above the shoulder (her back, the
+    # back of the head, the coat's back edge); it lights nothing in front of her
+    yr = math.radians(yaw)
+    back = Vector((-math.sin(yr), math.cos(yr), 0))                    # her back direction in the world
+    head0 = Vector(np.array(F.arm.matrix_world @ F.arm.pose.bones['head'].head))
+    rl = stage.area_light('rim_sky', tuple(head0 + back * 1.1 + Vector((0, 0.4, 0.8))), tuple(head0 + Vector((0, 0, -0.35))),
+                          0.25, common.hex_to_linear('#8FA3C8'), rim_w, size_y=1.6)
     bpy.context.view_layer.update()
     flame = Vector(posemod.marker_world(made['markers']['lantern']))
     head = Vector(np.array(F.arm.matrix_world @ F.arm.pose.bones['head'].head)) if F.arm else Vector((0, 0, 1.0))

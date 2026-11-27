@@ -13,8 +13,8 @@
   "default_layer": "play",
   "sway": "none",
   "file": "sat_house_row.glb",
-  "fileBytes": 2396744,
-  "glb_sha1": "3bc91000e7f274a8d4b92f4f89e8d97e3ec6e64f",
+  "fileBytes": 2357012,
+  "glb_sha1": "4bb9ef1e3ade4f7f724ab622dfb612d2cf0b78ca",
   "bounds": {
     "min": [
       -5.25,
@@ -54,7 +54,7 @@
         2048,
         2048
       ],
-      "bytes": 1203259
+      "bytes": 1176104
     },
     {
       "name": "sat_house_row_wall_orm",
@@ -63,7 +63,7 @@
         2048,
         2048
       ],
-      "bytes": 521214
+      "bytes": 510698
     },
     {
       "name": "sat_house_row_wall_base",
@@ -72,7 +72,7 @@
         2048,
         2048
       ],
-      "bytes": 354526
+      "bytes": 352468
     },
     {
       "name": "sat_house_row_roof_normal",
@@ -105,7 +105,7 @@
   "sockets": {},
   "preview": "previews/assets/sat/sat_house_row.jpg",
   "generator": "pipeline/assets/sat/backdrop.py",
-  "source_hash": "ed21ec1cc2c19d3b7240d07807ccbf5d9b798de9",
+  "source_hash": "0b26cec25f919c4ba919f200543df11702d19705",
   "kit_version": "1.0",
   "size_reason": "three façades and their roofs in two 2048 atlases",
   "notes": "origin = scene (114.8, 0, 1.30); the street lamp hangs on the middle house at x 116."

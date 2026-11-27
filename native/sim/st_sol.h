@@ -382,6 +382,14 @@ private:
                 if (b == st::Button::Astrolabe && v == "press") astro_held_ = false;
             }
             if (v == "press") {
+                // a player waits for a door's fade or an interaction clip to end before pressing
+                // (an open notebook page takes the press: that is how it closes)
+                for (int i = 0; i < 180; ++i) {
+                    const st::GameProbe q = g_.probe();
+                    if (!q.notebook_page.empty()) break;
+                    if (q.lale_mode == "walk" || q.lale_mode == "astrolabe") break;
+                    if (!frame(st::InputState{})) return false;
+                }
                 if (!press_bits(bits, 2)) return false;
                 // wait until an interaction clip's short lock is over (at most 1 s)
                 for (int i = 0; i < 60; ++i) {

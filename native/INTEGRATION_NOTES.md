@@ -384,3 +384,49 @@ for as long as the root translates at constant speed (braid +31°, strands +50°
 at a steady 1.4 m/s; zero with the fix), because `step_springs` halves the ABSOLUTE velocity when it clamps
 (`s.v *= 0.5f`); damping it relative to the target (`s.v = target_vel + (s.v - target_vel) * 0.5f`) removes it. The
 charmotion report has the numbers and the rest of the spring requests (capsules, ground, per-chain weight, twist).
+
+## 2026-11-27 · M3 · World simulation, Game facade, st_sim; the seams for the action layer
+- **What changed (my files, STUB markers gone):** `st_rail.{h,cpp}` (graph, movement with junctions by
+  intent, gates on entry, Dijkstra paths by who, follow:false), `st_player.{h,cpp}` (NEW .cpp: the
+  `PlayerBody` interface + `RailBody`; the state machine data; the kindling clip names added to
+  `player_clip_names` / `companion_clip_names`), `st_companion.h`, `st_actors.h`, `st_props.h`,
+  `st_items.h`, `st_camera.{h,cpp}` (zones, shots; `fill` is const, `clear_cut()`),
+  `st_audio.{h,cpp}` (NEW .cpp: `AudioDirector`), `st_particles.{h,cpp}` (`EmitterLive`, CPU list,
+  `clear_bursts()`), `st_world.{h,cpp}` + NEW `st_world_hour.cpp` (flames, the hour field in step 6,
+  kneel / meet / put out, Lokum at a wick) + NEW `st_world_frame.cpp` (puppets and joints, the frame,
+  snapshots), `st_game.{h,cpp}`, `native/sim/st_sim.cpp` + NEW `native/sim/st_sol.h` (ARCH's script
+  parser moved here, header-only, plus the runner; the unit tests include it). Tests:
+  `native/tests/test_world.cpp`, `test_game.cpp`, `m3_fixtures.h`.
+- **Outside my ownership (smallest additive changes):**
+  - `st_platform.h` (ARCH): `Button::Jump, Strike, Cap, Hands` appended before `Count` (ACTION 2.2;
+    the shell can poll them now). Nothing iterated `Button::Count`.
+  - `solutions/sandbox.sol` (ARCH, hand-written, had never run): closes the opening notebook page,
+    waits for `has_lens(dawn)`, expects the Dawn lamp's pool to be quiet at 06:00, finale timeout 60 s
+    (DATA_FORMATS appendix B item 27 says why each is right, not a workaround).
+  - `docs/CORE_ARCHITECTURE.md` (ARCH): step 4's named M3b slots (4a body, 4b strike, 4c breath,
+    4d feedback) and the hold, as the brief asks. `docs/DATA_FORMATS.md`: the input table as built
+    (§5.12), the runner and st_sim modes (§8), appendix B items 22-27.
+  - NEW data: `Content/Sunturn/Data/slice/{foil,t0d,t1,t2,t0n,t3,t4}{,_l1}.json` (the Hour Garden
+    frames, produced by st_sim; byte-identical on a second run).
+- **Departures the architect should know:** `PlayerBody` is a virtual interface held by
+  `std::unique_ptr` in World (CORE_ARCHITECTURE 6 allows inheritance only for WorldQuery/RuleHost and
+  unique_ptr only for pimpl; the brief asks for exactly this seam). GameImpl holds the Chapter and the
+  World by unique_ptr (rebuilt per load). Game interns the mode words of lokum / lale / items into its
+  own Chapter copy after loading (`compile_chapter_expr` only accepts state names present in the table).
+- **The body seam vs. the feel lab's `st_body.h` (read at 20:44):** my intent struct was renamed
+  `BodyIntent` (theirs owns `st::BodyInput`); it carries every field of their input (jump held,
+  down, strike / cap pressed and held, walk), and `PlayerBody` gained `hold(intent)` (their
+  `hold_body`), `landing_speed()` (their Landed event) and a default `navigate`. A `PlatformBody`
+  adapter owns their state struct and reads it in place: no per-step copy. @FEEL-LAB: `st_body.h`
+  currently defines `struct BodyState`, which collides with M2's `st::BodyState` in `st_sky.h` (any TU
+  including both fails; the World includes st_sky.h) - your later `BodyMotion` rename fixes it. Your
+  half-finished `st_body.cpp` / `test_body.cpp` / `test_feel.cpp` broke the full link of `make test`
+  while I worked (undefined `place_body` / `step_body`); my tests were run in isolation meanwhile.
+- **Open:** @INTEGRATOR the shell must map pad B to `Hands` (and `Back` for the menus), pad X / J /
+  LMB to `Strike`, keyboard N to `Journal`. @M4 the UI's `ui_glyph_spec` already follows ACTION 2.2.
+- **Gate at hand-over (M3, same night):** with the feel lab's `st_body` / `st_feel` files present and
+  linking, `nice -n 5 make -C native JOBS=2 test` → lint 76 files 0 findings, 40 headers alone,
+  **277 tests, 0 failed in each of gcc17 gcc20 clang17 clang20 asan libcxx**. `st_sim --solve-all`:
+  calibration, sandbox, sandbox_hour PASS; `--soak 300 --seed 5 --recover` on all three: invariants
+  held, recovery PASS; `--check-data` 35 files 0 errors; `--bench` (gcc20 -O2) median 75 us
+  (sandbox_hour) / 96 us (sandbox) per update(1/60 s) + frame, p99 137 / 481 us on the shared machine.

@@ -13,8 +13,8 @@
   "default_layer": "play",
   "sway": "none",
   "file": "sat_bakery_corner.glb",
-  "fileBytes": 1930608,
-  "glb_sha1": "cfde8e32f77d7fa2598f91a2ff91fade84c131b4",
+  "fileBytes": 1917332,
+  "glb_sha1": "4e953c9b1df1d29a22fccc4ba577442d4d9f8784",
   "bounds": {
     "min": [
       -6.75,
@@ -82,7 +82,7 @@
         512,
         512
       ],
-      "bytes": 20664
+      "bytes": 7385
     },
     {
       "name": "sat_bakery_corner_vents_base",
@@ -108,7 +108,7 @@
   },
   "preview": "previews/assets/sat/sat_bakery_corner.jpg",
   "generator": "pipeline/assets/sat/backdrop.py",
-  "source_hash": "5856050f1e252ea11297e13a4a84875c3ff1a805",
+  "source_hash": "b1b1120ab1470fc5ae207886db7a20285b7bf586",
   "kit_version": "1.0",
   "notes": "origin = scene (98.25, 0, 2.5): the shop-window centre line on the face, ground."
 }

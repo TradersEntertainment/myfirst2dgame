@@ -156,7 +156,7 @@ class ValidatorTests(TmpCase):
                     r = validate.check_file(os.path.join(d, f))
                     self.assertTrue(r.ok, (f, r.errors))
                     n += 1
-        self.assertEqual(n, 14)
+        self.assertEqual(n, 19)          # 14 + the five KF1 cmn assets (lokum lantern, taper tin, watering can, cat, tortoise)
 
 
 class ProfileTests(unittest.TestCase):

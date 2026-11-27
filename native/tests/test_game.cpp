@@ -88,7 +88,7 @@ ST_TEST(game_first_run_language_menu_freezes_the_world) {
     m3::frames(g, 30, in);
     ST_EXPECT(!g.frame().paused);
     ST_EXPECT(g.probe().lale.x > 6.2f);
-    ST_EXPECT(g.save_text().find("\"language_chosen\":true") != std::string::npos);
+    ST_EXPECT(g.save_text().find("\"language_chosen\": true") != std::string::npos);
 }
 
 ST_TEST(game_survives_nan_huge_dt_and_garbage_input) {

@@ -6,8 +6,8 @@
   "pool": 18.7833
  },
  "asset_roots": [
-  "/tmp/sunturn-kf1/assets/Sunturn/SourceAssets/meshes",
-  "../../../Sunturn/SourceAssets/meshes"
+  "../../../Sunturn/SourceAssets/meshes",
+  "/tmp/sunturn-kf1/assets/Sunturn/SourceAssets/meshes"
  ],
  "placements": [
   {

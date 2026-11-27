@@ -791,7 +791,7 @@ def _noise_mat(name, base_hex, dark_hex, scale, rough=0.9, bump=0.3, voronoi=Fal
     else:
         no = nt.nodes.new('ShaderNodeTexNoise')
         no.inputs['Scale'].default_value = scale
-        no.inputs['Detail'].default_value = 8.0
+        no.inputs['Detail'].default_value = 3.0
         nt.links.new(geo.outputs['Position'], no.inputs['Vector'])
         fac = no.outputs['Fac']
     ramp = nt.nodes.new('ShaderNodeValToRGB')

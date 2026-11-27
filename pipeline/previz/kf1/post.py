@@ -228,7 +228,7 @@ def moon(rgb, sky, scene, cam_key):
     col = display_radiance('#E8E2D0', scene['grade']['exposure']) * M['gain']
     es = display_radiance('#3E4660', scene['grade']['exposure'])
     glow = gaussian_filter(lit, R * 1.5 + 1) * 0.6
-    out = rgb * (1 - disc[..., None]) + (es * disc)[..., None] * 0 + es * disc[..., None] * 1.0
+    out = rgb * (1 - disc[..., None]) + es * disc[..., None]
     out = out + col * (lit[..., None] + glow[..., None] * 0.3)
     return np.where(sky[..., None], out, rgb)
 

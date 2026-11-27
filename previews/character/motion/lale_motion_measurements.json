@@ -2,13 +2,13 @@
  "tools": {
   "core": {
    "braid": {
-    "period_s": 0.842,
-    "freq_hz": 1.188,
-    "first_swing_deg": 24.8,
-    "half_swings_to_settle": 7,
+    "period_s": 2.033,
+    "freq_hz": 0.492,
+    "first_swing_deg": 35.4,
+    "half_swings_to_settle": 2,
     "design_f_hz": 0.9,
-    "steady_1.4mps_lean_deg": 31.2,
-    "limit_deg_per_bone": 30,
+    "steady_1.4mps_lean_deg": 33.4,
+    "limit_deg_per_bone": 15,
     "bones": 4
    },
    "strand_l": {
@@ -32,43 +32,43 @@
     "bones": 2
    },
    "coat_fl": {
-    "period_s": 0.717,
-    "freq_hz": 1.395,
-    "first_swing_deg": 63.0,
-    "half_swings_to_settle": 2,
+    "period_s": 1.0,
+    "freq_hz": 1.0,
+    "first_swing_deg": 50.8,
+    "half_swings_to_settle": 1,
     "design_f_hz": 1.103,
-    "steady_1.4mps_lean_deg": 24.3,
-    "limit_deg_per_bone": 25,
+    "steady_1.4mps_lean_deg": 51.8,
+    "limit_deg_per_bone": 13,
     "bones": 4
    },
    "coat_bl": {
-    "period_s": 0.756,
-    "freq_hz": 1.324,
-    "first_swing_deg": 37.0,
-    "half_swings_to_settle": 5,
+    "period_s": 1.1,
+    "freq_hz": 0.909,
+    "first_swing_deg": 53.5,
+    "half_swings_to_settle": 1,
     "design_f_hz": 1.397,
-    "steady_1.4mps_lean_deg": 35.7,
-    "limit_deg_per_bone": 25,
+    "steady_1.4mps_lean_deg": 33.9,
+    "limit_deg_per_bone": 13,
     "bones": 4
    },
    "coat_fr": {
-    "period_s": 0.853,
-    "freq_hz": 1.172,
-    "first_swing_deg": 44.6,
-    "half_swings_to_settle": 5,
+    "period_s": 1.017,
+    "freq_hz": 0.984,
+    "first_swing_deg": 52.2,
+    "half_swings_to_settle": 1,
     "design_f_hz": 1.202,
-    "steady_1.4mps_lean_deg": 32.1,
-    "limit_deg_per_bone": 25,
+    "steady_1.4mps_lean_deg": 51.8,
+    "limit_deg_per_bone": 13,
     "bones": 4
    },
    "coat_br": {
-    "period_s": 0.761,
-    "freq_hz": 1.314,
-    "first_swing_deg": 36.8,
-    "half_swings_to_settle": 5,
+    "period_s": 1.233,
+    "freq_hz": 0.811,
+    "first_swing_deg": 53.3,
+    "half_swings_to_settle": 1,
     "design_f_hz": 1.397,
-    "steady_1.4mps_lean_deg": 12.4,
-    "limit_deg_per_bone": 25,
+    "steady_1.4mps_lean_deg": 33.9,
+    "limit_deg_per_bone": 13,
     "bones": 4
    },
    "bag": {
@@ -104,13 +104,13 @@
   },
   "core+limit_fix (PROTOTYPE)": {
    "braid": {
-    "period_s": 0.789,
-    "freq_hz": 1.268,
-    "first_swing_deg": 99.0,
-    "half_swings_to_settle": 8,
+    "period_s": 0.762,
+    "freq_hz": 1.312,
+    "first_swing_deg": 48.3,
+    "half_swings_to_settle": 3,
     "design_f_hz": 0.9,
-    "steady_1.4mps_lean_deg": -5.0,
-    "limit_deg_per_bone": 30,
+    "steady_1.4mps_lean_deg": -9.8,
+    "limit_deg_per_bone": 15,
     "bones": 4
    },
    "strand_l": {
@@ -134,43 +134,43 @@
     "bones": 2
    },
    "coat_fl": {
-    "period_s": 0.853,
-    "freq_hz": 1.173,
-    "first_swing_deg": 11.8,
-    "half_swings_to_settle": 8,
+    "period_s": 0.97,
+    "freq_hz": 1.031,
+    "first_swing_deg": 52.0,
+    "half_swings_to_settle": 3,
     "design_f_hz": 1.103,
-    "steady_1.4mps_lean_deg": 2.3,
-    "limit_deg_per_bone": 25,
+    "steady_1.4mps_lean_deg": 0.7,
+    "limit_deg_per_bone": 13,
     "bones": 4
    },
    "coat_bl": {
-    "period_s": 0.74,
-    "freq_hz": 1.35,
-    "first_swing_deg": 5.6,
-    "half_swings_to_settle": 9,
+    "period_s": 0.95,
+    "freq_hz": 1.053,
+    "first_swing_deg": 49.5,
+    "half_swings_to_settle": 2,
     "design_f_hz": 1.397,
-    "steady_1.4mps_lean_deg": -2.1,
-    "limit_deg_per_bone": 25,
+    "steady_1.4mps_lean_deg": -2.0,
+    "limit_deg_per_bone": 13,
     "bones": 4
    },
    "coat_fr": {
-    "period_s": 0.842,
-    "freq_hz": 1.188,
-    "first_swing_deg": 17.5,
-    "half_swings_to_settle": 8,
+    "period_s": 0.947,
+    "freq_hz": 1.056,
+    "first_swing_deg": 50.9,
+    "half_swings_to_settle": 3,
     "design_f_hz": 1.202,
-    "steady_1.4mps_lean_deg": -0.0,
-    "limit_deg_per_bone": 25,
+    "steady_1.4mps_lean_deg": -0.8,
+    "limit_deg_per_bone": 13,
     "bones": 4
    },
    "coat_br": {
-    "period_s": 0.736,
-    "freq_hz": 1.359,
-    "first_swing_deg": 6.3,
-    "half_swings_to_settle": 9,
+    "period_s": 0.943,
+    "freq_hz": 1.06,
+    "first_swing_deg": 49.7,
+    "half_swings_to_settle": 3,
     "design_f_hz": 1.397,
-    "steady_1.4mps_lean_deg": -2.0,
-    "limit_deg_per_bone": 25,
+    "steady_1.4mps_lean_deg": -1.9,
+    "limit_deg_per_bone": 13,
     "bones": 4
    },
    "bag": {
@@ -211,7 +211,7 @@
     193,
     {
      "braid": 0,
-     "coat_fl": 235,
+     "coat_fl": 324,
      "coat_bl": 0,
      "coat_fr": 330,
      "coat_br": 0
@@ -220,10 +220,10 @@
    "jump_penetrations": [
     127,
     {
-     "braid": 0,
-     "coat_fl": 148,
-     "coat_bl": 0,
-     "coat_fr": 206,
+     "braid": 3,
+     "coat_fl": 188,
+     "coat_bl": 1,
+     "coat_fr": 201,
      "coat_br": 0
     }
    ]
@@ -233,9 +233,9 @@
     193,
     {
      "braid": 0,
-     "coat_fl": 245,
+     "coat_fl": 326,
      "coat_bl": 0,
-     "coat_fr": 286,
+     "coat_fr": 358,
      "coat_br": 0
     }
    ],
@@ -243,9 +243,9 @@
     127,
     {
      "braid": 0,
-     "coat_fl": 157,
+     "coat_fl": 194,
      "coat_bl": 0,
-     "coat_fr": 240,
+     "coat_fr": 221,
      "coat_br": 0
     }
    ]
@@ -254,21 +254,21 @@
    "run_penetrations": [
     193,
     {
-     "braid": 124,
-     "coat_fl": 318,
-     "coat_bl": 1,
-     "coat_fr": 345,
+     "braid": 174,
+     "coat_fl": 322,
+     "coat_bl": 9,
+     "coat_fr": 372,
      "coat_br": 3
     }
    ],
    "jump_penetrations": [
     127,
     {
-     "braid": 126,
-     "coat_fl": 127,
-     "coat_bl": 32,
-     "coat_fr": 244,
-     "coat_br": 44
+     "braid": 82,
+     "coat_fl": 182,
+     "coat_bl": 24,
+     "coat_fr": 283,
+     "coat_br": 42
     }
    ]
   },
@@ -276,21 +276,21 @@
    "run_penetrations": [
     193,
     {
-     "braid": 41,
-     "coat_fl": 265,
+     "braid": 18,
+     "coat_fl": 252,
      "coat_bl": 0,
-     "coat_fr": 309,
+     "coat_fr": 281,
      "coat_br": 0
     }
    ],
    "jump_penetrations": [
     127,
     {
-     "braid": 74,
-     "coat_fl": 122,
-     "coat_bl": 35,
-     "coat_fr": 146,
-     "coat_br": 43
+     "braid": 57,
+     "coat_fl": 156,
+     "coat_bl": 13,
+     "coat_fr": 144,
+     "coat_br": 39
     }
    ]
   },
@@ -298,29 +298,7 @@
    "run_penetrations": [
     193,
     {
-     "braid": 7,
-     "coat_fl": 59,
-     "coat_bl": 0,
-     "coat_fr": 53,
-     "coat_br": 0
-    }
-   ],
-   "jump_penetrations": [
-    127,
-    {
-     "braid": 2,
-     "coat_fl": 57,
-     "coat_bl": 1,
-     "coat_fr": 6,
-     "coat_br": 4
-    }
-   ]
-  },
-  "fix_keyed_proto": {
-   "run_penetrations": [
-    193,
-    {
-     "braid": 3,
+     "braid": 0,
      "coat_fl": 62,
      "coat_bl": 0,
      "coat_fr": 50,
@@ -330,9 +308,31 @@
    "jump_penetrations": [
     127,
     {
-     "braid": 3,
-     "coat_fl": 56,
+     "braid": 0,
+     "coat_fl": 59,
      "coat_bl": 3,
+     "coat_fr": 8,
+     "coat_br": 7
+    }
+   ]
+  },
+  "fix_keyed_proto": {
+   "run_penetrations": [
+    193,
+    {
+     "braid": 0,
+     "coat_fl": 59,
+     "coat_bl": 0,
+     "coat_fr": 47,
+     "coat_br": 0
+    }
+   ],
+   "jump_penetrations": [
+    127,
+    {
+     "braid": 2,
+     "coat_fl": 55,
+     "coat_bl": 0,
      "coat_fr": 9,
      "coat_br": 16
     }

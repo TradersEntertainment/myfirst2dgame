@@ -1,0 +1,95 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "cinematic",
+  "assetId": "sat_far_hill",
+  "set": "sat",
+  "category": "landform",
+  "tags": [
+    "olive",
+    "cypress",
+    "ridge",
+    "far",
+    "layer",
+    "kf1"
+  ],
+  "default_layer": "distant",
+  "sway": "none",
+  "file": "sat_far_hill.glb",
+  "fileBytes": 390844,
+  "glb_sha1": "2cc29b5572df798c8762d55c62b5483f1eeee9e3",
+  "bounds": {
+    "min": [
+      -1300,
+      -60,
+      109.75
+    ],
+    "max": [
+      1300,
+      551.6416,
+      1500
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    2600,
+    611.6416,
+    1390.25
+  ],
+  "origin": "custom",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 8606,
+  "budget": 20000,
+  "materials": [
+    "opaque",
+    "foliage"
+  ],
+  "textures": [
+    {
+      "name": "sat_far_hill_atlas_normal",
+      "mime": "image/jpeg",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 3359
+    },
+    {
+      "name": "sat_far_hill_atlas_orm",
+      "mime": "image/jpeg",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 1925
+    },
+    {
+      "name": "sat_far_hill_atlas_base",
+      "mime": "image/jpeg",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 20254
+    },
+    {
+      "name": "sat_far_hill_olives",
+      "mime": "image/png",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 17030
+    }
+  ],
+  "sockets": {},
+  "preview": "previews/assets/sat/sat_far_hill.jpg",
+  "generator": "pipeline/assets/sat/far.py",
+  "source_hash": "01e2b91fcd174090779dfa9c87996926952710e6",
+  "kit_version": "1.0",
+  "notes": "L3 olive terraces + the cemetery cypresses (z 120..420), L4 the bare ridge with one notch (z 1500). origin = scene (105, 0, 0)."
+}

@@ -1195,6 +1195,10 @@ void World::update_hints(float dt) {
         k.hint_target = target;
         k.no_progress_time = 0.0f;
         k.hint_walked = false;
+        if (k.mode == CompanionMode::HintWalk) {  // the target is no longer the hint: walk back
+            k.mode = CompanionMode::Follow;
+            k.path.clear();
+        }
     }
     if (rules.progress_serial() != k.last_progress_serial) {
         k.last_progress_serial = rules.progress_serial();
@@ -1768,10 +1772,10 @@ void World::compute_focus() {
         // R10: Lokum within kindle_range, or in the pack (then he is on her back)
         const float d = lokum.mode == CompanionMode::Pack ? 0.0f : distance(lokum.world_pos, lp);
         if (d <= params_->lokum.kindle_range) {
-            // ranked against wicks by the screen-plane (x/y) distance from her hand: what she sees
+            // ranked against wicks by the distance along x from her hand (what she reaches toward)
             const Vec3 hand = lp + Vec3{0.25f * body_->facing(), 1.0f, 0.0f};
             const Vec3 fl = lokum_flame_point(*params_, lokum.world_pos, 0.0f);
-            best_fire = lokum.mode == CompanionMode::Pack ? 0.0f : length(Vec2{fl.x - hand.x, fl.y - hand.y});
+            best_fire = lokum.mode == CompanionMode::Pack ? 0.0f : abs_of(fl.x - hand.x);
             fire_focus_.kind = FocusKind::Kindle;
             fire_focus_.index = 0;
             fire_focus_.pos = lokum.world_pos + Vec3{0.0f, 0.9f, 0.0f};
@@ -1798,9 +1802,9 @@ void World::compute_focus() {
                 }
             }
             if (!may_meet && !flames[f].lit) continue;
-            // ranked by the 3D distance from her hand to the wick (Lokum: root to root)
+            // ranked by the distance along x from her hand to the wick
             const Vec3 hand = lp + Vec3{0.25f * body_->facing(), 1.0f, 0.0f};
-            const float rank = length(Vec2{fp.x - hand.x, fp.y - hand.y});
+            const float rank = abs_of(fp.x - hand.x);
             if (rank >= best_fire) continue;
             best_fire = rank;
             fire_focus_ = Focus{};

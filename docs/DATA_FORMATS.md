@@ -580,6 +580,23 @@ flame also has a hidden **kindle serial** (saved) for R2.2.
 | **put out** | hold E 0.6 s at Lokum or a flame prop; with nothing in focus: pinch the held taper / pole | obeys `snuff` / `fixed` / `snuff_if`; `do_snuffed` |
 | **a hand flame goes out** | it leaves Lale's hand (put back, swapped, consumed) | R1.5 |
 
+**Inputs as implemented (M3, 2026-11-27; ACTION.md 2.2 is the table).** The fire acts (kindle,
+meet, put out) are **Strike** (pad X, keyboard J / left mouse) — and keyboard **E** (Interact) when no
+hand target is in focus; the hand interactions (pick up, put back, use an interactable, a slot) are
+**Hands** (pad B) — and keyboard E, hands first. So on the pad X never picks anything up and B never
+kindles; on the keyboard E does both, exactly as R10 says. Tap and hold are told apart on release
+(< 0.6 s = tap); a hold reaching 0.6 s puts out at once. The book (Journal) is N on the keyboard
+(the shell's mapping); Jump (pad A / Space, the rail body's cosmetic hop), Cap (pad LB tap / F) and
+Strike-held are polled (`st_platform.h` Button::Jump, Strike, Cap, Hands) and read by the action
+layer later. Kindling, meeting and putting out need her standing (A13: grounded, slower than
+0.5 m/s); raising the astrolabe while moving brakes her first. Lokum in Lale's pack can be kindled
+(he is on her back). **Focus:** Lokum is a fire target within `kindle_range` (3D, root to root); a
+flame prop when `|x(hand) − x(wick)| ≤ flame.radius` and the wick is at most 2.6 m above her feet; the
+nearer of the two along x (from her hand) wins. A prop is a meet target only while she holds a hand
+flame named in its `light_by`, else a put-out target while it burns. **Lokum at a wick:** settled
+(sent and arrived, staying, riding) with his flame point within 1.0 m of a `light_by: "lokum"` wick,
+R2 applies once per change of either flame (repeatable with a different hour).
+
 **Things of the place** (R6). Only objects authored `"of_place": true` follow a local hour: props,
 lights, particle emitters, sound emitters and actors (with `"anchor"`). Each is tested at ONE
 point, its **anchor** (R3.4): `"hour_anchor": [x, y, z]` (absolute, fixed for the chapter),
@@ -928,7 +945,7 @@ line number. Inputs are synthesised exactly like a player's.
 | `chapter <id>` · `seed <n>` · `hour <h>` | required first · rng seed · override the start time |
 | `walk left\|right [hurry] until <expr> [timeout <s>]` | hold the direction until the expression is true (*UNDER REDESIGN*) |
 | `goto <entity> [timeout <s>]` | path-find to a node / segment / interactable / item / slot / portal / spot / prop / actor and walk there with real inputs (*UNDER REDESIGN*) |
-| `press <button>…` · `hold <button>… for <s>` | buttons: `left right up down hurry hop interact companion astrolabe turn_back turn_forward journal pause back` |
+| `press <button>…` · `hold <button>… for <s>` | buttons: `left right up down hurry hop interact companion astrolabe turn_back turn_forward journal pause back jump strike cap hands` |
 | `turn_to <hour> [timeout <s>]` | raise the astrolabe and turn until `|hour − h| < 0.03` (lowered afterwards) |
 | **`select sky\|<lens>`** | raise the astrolabe and choose the kindling light (W/S); stays raised |
 | **`kindle sky\|<lens> [timeout <s>]`** | walk to within kindle range of Lokum, (`sky` without the astrolabe = a match; else raise, select), E at Lokum, wait until the kneel beat ended |
@@ -937,11 +954,29 @@ line number. Inputs are synthesised exactly like a player's.
 | `wait <s>` · `wait_until <expr> [timeout <s>]` · `expect <expr>` | let time pass · default timeout 30 s · fail unless true now |
 | `dump <name>` · `teleport <entity>` · `end` | FrameView JSON (`--dump-dir`) · debug only (rejected with `--strict`) · required last: the chapter is complete |
 
+**As implemented (M3; runner `native/sim/st_sol.h`, shared by `st_sim` and the unit tests).** One
+update of 1/60 s per frame. Buttons also `jump strike cap hands`. `press` first waits (≤ 3 s) for a
+door fade or an interaction clip to end, unless a notebook page is open (the press closes it), then
+sends one frame with the edge and waits for the short interaction lock. `turn_to` finishes within
+0.004 h with the dial at rest (or when a cutscene takes the sky over on the way). `kindle sky` uses a
+match when no hand flame is held, else the astrolabe's Gök; `kindle`, `meet` and `put_out` walk until
+the target is the fire focus (see §5.12, inputs) and use **Strike**; `put_out <held item>` pinches where
+she stands (send Lokum away first if he is within reach: he is the nearer fire target). `end` waits
+up to 180 s for the chapter to complete. Expressions may use `state(lokum | lale | <item>, word)` for
+every mode word (the loader's chapter gets those words interned by Game).
+
 **Soak** (`st_sim --soak <seconds> [--seed n] [--recover]`): random tokens (walk, hurry, hop,
-interact, hold-interact, companion, raise, turn, select, kindle, meet, put-out, send) with every
-invariant checked each step; `--recover` then plays the chapter's `.sol` from the soaked state
-through its canonical checkpoint and requires `end` (D2). Named trap seeds (CORE_DELTA 1.12) live
-in `solutions/<id>.traps` (one script fragment per trap, each followed by the `.sol`).
+interact, hold-interact, companion, raise + turn, select + strike, strike, hold strike) with the
+invariants checked every frame (finite time in [0, 24), finite positions, camera, pools, motes,
+dynamics; ≤ 256 motes). `--recover`: the soaked save keeps its progress and settings, the chapter
+restarts from its beginning and the `.sol` must reach `end` (the replay of the solution from the soaked
+state itself was cut, MECHANIC 11.16). Named trap seeds (CORE_DELTA 1.12) live in
+`solutions/<id>.traps`: blocks headed `# trap <name>`, each a script fragment played first, then the
+`.sol`. No sample chapter ships a `.traps` file yet.
+**Other st_sim modes:** `--dump-at T1,T2 --dump-dir D` (idle, sim seconds), `--dump-every FPS --from S
+--to S` (with `--solve`), `--layers both` (every dump also as `<name>_l1.json`, layer 1 only:
+no motes, pool lights, pool voices, glass tints, dressing; pools and debug anchors stay as data),
+`--debug-anchors` (fills `hour_anchors`), `--validate`, `--check-clips`, `--bench N`, `--strict`.
 
 ---
 
@@ -1333,6 +1368,26 @@ format features each needs are already in this document:
 20. **Camera DOF defaults** f/5.6 on a 36 mm sensor (film camera), and `on_twos` defaults to off.
 21. **Validator obligations are phrased over a stand set S** supplied by the movement model, so
     they survive ACTION.md; V1–V18 and D1–D5 of the revised CORE_DELTA replace "V1..V13, D1..D3".
+
+22. **(M3) Prop bindings on yaw / pitch / roll rotate the prop in its pose frame** (the extra
+    rotation starts at 0, `set` replaces it); `scale` multiplies the pose scale, `scale_x/y/z`
+    replace its components; x / y / z replace the pose position (absolute for `[x, y, z]` props,
+    relative to the anchor for rail / entity props). Particle emitter bindings are not smoothed.
+23. **(M3) Schedules use half-open windows `[from, to)`** on the 24 h circle, like bands
+    (`to - from >= 24` = all day), for the sky clock and for `clock: "here"` alike.
+24. **(M3) The arrival title card is data:** it shows when a `title` action runs (5 s); the
+    notebook's `open` page follows it, or opens 0.5 s after the load in a chapter with no `title`
+    action. A restored checkpoint skips the opening page.
+25. **(M3) Equal kindle serials** (two flames lit at load) meet as "the other flame gives": the
+    flame Lale acts with (or the prop Lokum reaches) takes. Every kindling at run time gets a
+    larger serial (step index x 16 + order in the step), so this only matters for load-lit pairs.
+26. **(M3) The slice frames** (CORE_DELTA 6.3, S5) are written by
+    `st_sim --chapter sandbox_hour --solve --dump-dir Content/Sunturn/Data/slice --layers both
+    --debug-anchors`: `foil t0d t1 t2 t0n t3 t4` and the `_l1` (layer 1 only) variants.
+27. **(M3) `sandbox.sol` corrections** (the script had never run): it now closes the opening
+    notebook page with Interact, waits for `has_lens(dawn)` (the `lens` action follows a timed
+    `lale_play`), expects the Dawn lamp's pool to be quiet at 06:00 (06:05 is within `quiet_h`),
+    and gives the finale 60 s (the cat's 50 m `actor_go` is timed).
 
 **Findings for the designers** (from walking P2 and I3 through the resolver):
 - **F1 · P2, the taper try is on the edge.** At the authored cat anchor (108.4, 0.75, 0.6) the

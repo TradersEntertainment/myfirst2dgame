@@ -1,0 +1,94 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "cinematic",
+  "assetId": "sat_far_quarter",
+  "set": "sat",
+  "category": "far_silhouette",
+  "tags": [
+    "town",
+    "far",
+    "layer",
+    "kf1"
+  ],
+  "default_layer": "distant",
+  "sway": "none",
+  "file": "sat_far_quarter.glb",
+  "fileBytes": 248196,
+  "glb_sha1": "9304fe3c307033093ced1447dd0e1eb03a942be5",
+  "bounds": {
+    "min": [
+      -40,
+      -4.9536,
+      20
+    ],
+    "max": [
+      80,
+      30.25,
+      100
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    120,
+    35.2036,
+    80
+  ],
+  "origin": "custom",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 3125,
+  "budget": 8000,
+  "materials": [
+    "opaque",
+    "emit_window",
+    "foliage"
+  ],
+  "textures": [
+    {
+      "name": "sat_far_quarter_atlas_normal",
+      "mime": "image/jpeg",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 3359
+    },
+    {
+      "name": "sat_far_quarter_atlas_orm",
+      "mime": "image/jpeg",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 1925
+    },
+    {
+      "name": "sat_far_quarter_atlas_base",
+      "mime": "image/jpeg",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 20254
+    },
+    {
+      "name": "sat_far_quarter_trees",
+      "mime": "image/png",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 12755
+    }
+  ],
+  "sockets": {},
+  "preview": "previews/assets/sat/sat_far_quarter.jpg",
+  "generator": "pipeline/assets/sat/far.py",
+  "source_hash": "4086bb168fb227ccc0f350668866dc8b04ca1ac7",
+  "kit_version": "1.0",
+  "notes": "L2: the old quarter climbing behind the street (z 22..95). origin = scene (105, 0, 0)."
+}

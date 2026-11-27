@@ -1,0 +1,86 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "cinematic",
+  "assetId": "sat_far_sea",
+  "set": "sat",
+  "category": "far_silhouette",
+  "tags": [
+    "sea",
+    "island",
+    "plain",
+    "far",
+    "layer",
+    "kf1"
+  ],
+  "default_layer": "distant",
+  "sway": "none",
+  "file": "sat_far_sea.glb",
+  "fileBytes": 14312,
+  "glb_sha1": "a537e145b45cc020311e65ba862592a466b1665f",
+  "bounds": {
+    "min": [
+      -30000,
+      -103.4436,
+      1500
+    ],
+    "max": [
+      -60,
+      247.2196,
+      40000
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    29940,
+    350.6633,
+    38500
+  ],
+  "origin": "custom",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 206,
+  "budget": 2000,
+  "materials": [
+    "opaque",
+    "emit_window"
+  ],
+  "textures": [
+    {
+      "name": "sat_far_sea_atlas_normal",
+      "mime": "image/jpeg",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 1055
+    },
+    {
+      "name": "sat_far_sea_atlas_orm",
+      "mime": "image/jpeg",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 730
+    },
+    {
+      "name": "sat_far_sea_atlas_base",
+      "mime": "image/jpeg",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 767
+    }
+  ],
+  "sockets": {},
+  "preview": "previews/assets/sat/sat_far_sea.jpg",
+  "generator": "pipeline/assets/sat/far.py",
+  "source_hash": "a6f5b0a603289023f70ff6d0bd2b2d8fbd30253f",
+  "kit_version": "1.0",
+  "notes": "L5: the plain far below with four lights, the sea band, the island (west, screen left)."
+}

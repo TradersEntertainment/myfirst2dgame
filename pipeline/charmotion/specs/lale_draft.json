@@ -70,14 +70,16 @@
     "rest_grip_from_butt": 1.0
   },
   "springs": {
-    "_source": "LALE.md v2 5.1-5.5: stiffness = (2 pi f)^2, damping = zeta, gravity multiplier, limit_deg about the animated pose. wind is ours (LALE gives none): the response to the wind input, which st_motion_dump feeds with the field plus her own apparent wind.",
+    "_source": "LALE.md v2 5.1-5.5: stiffness = (2 pi f)^2, damping = zeta, gravity multiplier, limit_deg about the animated pose. wind is ours (LALE gives none): the response to the wind input, which st_motion_dump feeds with the field plus her own apparent wind. TUNED after measuring (measure.py): the core's damping and limit act PER BONE and four bones accumulate, so LALE's chain values (zeta 0.35-0.5, limit 25-30) gave a 90-100 deg first swing of the hem and the braid on a hard stop and 3-4 visible swings; braid and coat use zeta 0.8-0.85 and 13-15 deg per bone (chain total 52-60 deg) to land on LALE's behaviour (one and a half swings). LALE's values are kept as lale_damping / lale_limit.",
     "braid": {
       "f": 0.9,
       "stiffness": 32,
-      "damping": 0.35,
+      "damping": 0.8,
       "gravity": 1.2,
-      "limit": 30,
-      "wind": 0.05
+      "limit": 15,
+      "wind": 0.05,
+      "lale_damping": 0.35,
+      "lale_limit": 30
     },
     "strand_l": {
       "f": 2.2,
@@ -98,34 +100,42 @@
     "coat_fl": {
       "f": 1.2,
       "stiffness": 48,
-      "damping": 0.5,
+      "damping": 0.85,
       "gravity": 1.3,
-      "limit": 25,
-      "wind": 0.12
+      "limit": 13,
+      "wind": 0.12,
+      "lale_damping": 0.5,
+      "lale_limit": 25
     },
     "coat_fr": {
       "f": 1.2,
       "stiffness": 57,
-      "damping": 0.5,
+      "damping": 0.85,
       "gravity": 1.0,
-      "limit": 25,
-      "wind": 0.14
+      "limit": 13,
+      "wind": 0.14,
+      "lale_damping": 0.5,
+      "lale_limit": 25
     },
     "coat_bl": {
       "f": 1.4,
       "stiffness": 77,
-      "damping": 0.5,
+      "damping": 0.85,
       "gravity": 1.0,
-      "limit": 25,
-      "wind": 0.16
+      "limit": 13,
+      "wind": 0.16,
+      "lale_damping": 0.5,
+      "lale_limit": 25
     },
     "coat_br": {
       "f": 1.4,
       "stiffness": 77,
-      "damping": 0.5,
+      "damping": 0.85,
       "gravity": 1.0,
-      "limit": 25,
-      "wind": 0.16
+      "limit": 13,
+      "wind": 0.16,
+      "lale_damping": 0.5,
+      "lale_limit": 25
     },
     "bag": {
       "f": 1.0,

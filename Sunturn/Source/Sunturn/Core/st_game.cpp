@@ -855,7 +855,7 @@ bool Game::navigate_input(std::string_view target, InputState& out_input, bool* 
     const EntityRef e = find_entity(*g.chapter, target);
     Vec3 p;
     float radius = 0.05f;
-    if (e.kind == EntityKind::Companion) radius = 0.6f;
+    if (e.kind == EntityKind::Companion) radius = 0.3f;
     if (e.kind == EntityKind::Interactable) {
         radius = min_of(0.25f, g.chapter->interactables[static_cast<std::size_t>(e.index)].radius * 0.5f);
     }

@@ -288,7 +288,8 @@ ST_TEST(world_R1_6_fixed_flame_never_takes_and_snuff_if) {
     // the old lantern is fixed at 18:47 with snuff_if finale_started
     ST_EXPECT_NEAR(m3::eval(g, "flame_hour(old_lantern)"), 18.783f, 0.001);
     std::string err;
-    ST_EXPECT(m3::play(g, "teleport n_e\nput_out old_lantern\n", &err));
+    ST_EXPECT(m3::play(g, "wait 0.1\nwait_until !locked() timeout 10\nwait_until locked() timeout 10\nwait 10\npress interact\n"
+                          "wait_until !locked() timeout 5\nteleport n_c\nput_out old_lantern\n", &err));
     ST_EXPECT(m3::eval(g, "old_lantern.lit") == 1.0f);  // refused: snuff_if is false
     ST_EXPECT_NEAR(m3::eval(g, "flame_hour(old_lantern)"), 18.783f, 0.001);
 }

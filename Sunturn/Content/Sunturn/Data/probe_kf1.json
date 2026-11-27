@@ -422,14 +422,6 @@
    "note": "frame A only (foreground framer near that lens)"
   },
   {
-   "asset": "sat_town_layers",
-   "pos": [
-    -1.0,
-    0.0,
-    0.0
-   ]
-  },
-  {
    "asset": "sat_drain",
    "pos": [
     -1.1,
@@ -448,6 +440,30 @@
     1.06,
     1.06,
     1.06
+   ]
+  },
+  {
+   "asset": "sat_far_quarter",
+   "pos": [
+    -1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "asset": "sat_far_hill",
+   "pos": [
+    -1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "asset": "sat_far_sea",
+   "pos": [
+    -1.0,
+    0.0,
+    0.0
    ]
   }
  ],
@@ -482,7 +498,7 @@
      "horizon": "#4A4A62",
      "stars": false
     },
-    "visible_gain": 0.7
+    "visible_gain": 0.58
    },
    {
     "name": "lantern",
@@ -593,6 +609,29 @@
     "sensor_width_mm": 64.0,
     "fstop": 1.4,
     "focus_m": 34.0
+   },
+   "B_moon": {
+    "pos": [
+     -1.2,
+     1.2,
+     -34.0
+    ],
+    "look_at": [
+     13.705,
+     6.0,
+     -3.441
+    ],
+    "vfov_deg": 48.0,
+    "visible_vfov_deg": 22.0,
+    "aspect": [
+     16,
+     9
+    ],
+    "letterbox": 2.39,
+    "sensor_width_mm": 64.0,
+    "fstop": 1.4,
+    "focus_m": 34.0,
+    "note": "study only: what a camera holding both the tower and the old moon would need (wider and turned east)"
    }
   },
   "atmosphere": {
@@ -616,6 +655,12 @@
      "A",
      "B"
     ]
+   },
+   "aerial": {
+    "about": "aerial perspective of the far layers (previz; the engine: the height fog plus baked far cards)",
+    "start": 40.0,
+    "length": 700.0,
+    "color": "#262A3A"
    }
   },
   "grade": {
@@ -689,6 +734,14 @@
      "emit_bulb": {
       "color": "#FFD1A0",
       "nits": 40.0
+     }
+    }
+   },
+   "far_sea": {
+    "emit": {
+     "emit_window": {
+      "color": "#F2C98E",
+      "nits": 12.0
      }
     }
    }
