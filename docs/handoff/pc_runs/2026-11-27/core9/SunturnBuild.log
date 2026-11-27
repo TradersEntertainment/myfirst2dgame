@@ -1,0 +1,103 @@
+
+ SUNTURN - derleme / build
+ Proje / project: "C:\Sunturn\Sunturn\Sunturn.uproject"
+ Once Unreal Editor'u kapat. / Close the Unreal Editor first.
+
+ Motor / engine:  "D:\Epic Games\UE_5.8"
+ Gunluk / log:    "C:\Sunturn\Sunturn\Saved\Logs\SunturnBuild.log"
+
+ Derleniyor. Bu 5-30 dakika surebilir; pencere uzun sure bos kalabilir, bu normal.
+ Building. This can take 5-30 minutes; the window may stay quiet for a long time.
+
+Sunturn build started Cmt 28.11.2026  2:47:19,39
+Engine: "D:\Epic Games\UE_5.8"
+Project: "C:\Sunturn\Sunturn\Sunturn.uproject"
+
+Using bundled DotNet SDK version: 10.0 win-x64
+Running UnrealBuildTool: dotnet "..\..\Engine\Binaries\DotNET\UnrealBuildTool\UnrealBuildTool.dll" SunturnEditor Win64 Development -Project="C:\Sunturn\Sunturn\Sunturn.uproject" -WaitMutex
+Log file: %USERPROFILE%\AppData\Local\UnrealBuildTool\Log.txt
+Determining max actions to execute in parallel (8 physical cores, 16 logical cores)
+  Executing up to 8 processes, one per physical core
+Using 'git status' to determine working set for adaptive non-unity build (C:\Sunturn).
+UbaServer - Listening on 0.0.0.0:1345
+Invalidating makefile for SunturnEditor (source file added)
+UHT compiled-in object format Default
+Building SunturnEditor...
+===== Toolchain Information =====
+Using ISPC compiler (D:\Epic Games\UE_5.8\Engine\Source\ThirdParty\Intel\ISPC\bin\Windows\ispc.exe)
+  Intel(r) Implicit SPMD Program Compiler (Intel(r) ISPC), 1.24.0 (build commit  @ 20250404, LLVM 18.1.2) 
+Using Visual Studio 14.44.35230 toolchain (C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Tools\MSVC\14.44.35207) and Windows 10.0.22621.0 SDK (C:\Program Files (x86)\Windows Kits\10).
+===== End Toolchain Information =====
+Using Unreal Build Accelerator local executor to run 52 action(s)
+  CPU 8 physical cores, 16 logical cores
+  Memory 63.81 GB physical, 30.72 GB/67.81 GB committed
+  UBA Storage capacity 40 GB
+[1/52] Compile [x64] SunturnGameMode.cpp
+[2/52] Compile [x64] SunturnDiagnostics.cpp
+[3/52] Compile [x64] Module.Sunturn.gen.cpp
+[4/52] Compile [x64] SunturnAudio.cpp
+[5/52] Compile [x64] SunturnCameraRig.cpp
+[6/52] Compile [x64] SunturnAssetLibrary.cpp
+[7/52] Compile [x64] SunturnDirector.cpp
+[8/52] Compile [x64] SunturnProbeKf1.cpp
+[9/52] Compile [x64] SunturnProbeSky.cpp
+[10/52] Compile [x64] SunturnProbeDemo.cpp
+[11/52] Compile [x64] SunturnProbe.cpp
+[12/52] Compile [x64] SunturnProbeUi.cpp
+[13/52] Compile [x64] SunturnDirectorDemo.cpp
+[14/52] Compile [x64] st_anim.cpp
+[15/52] Compile [x64] st_bind.cpp
+[16/52] Compile [x64] st_audio.cpp
+[17/52] Compile [x64] st_body.cpp
+[18/52] Compile [x64] st_camera.cpp
+[19/52] Compile [x64] st_demo_game.cpp
+[20/52] Compile [x64] SunturnPlayerController.cpp
+[21/52] Compile [x64] st_catalog.cpp
+[22/52] Compile [x64] st_demo_replay.cpp
+[23/52] Compile [x64] st_feel.cpp
+[24/52] Compile [x64] st_demo_rules.cpp
+[25/52] Compile [x64] st_frame_dump.cpp
+[26/52] Compile [x64] SunturnHUD.cpp
+[27/52] Compile [x64] st_feel_lab.cpp
+[28/52] Compile [x64] st_chapter_load.cpp
+[29/52] Compile [x64] st_particles.cpp
+[30/52] Compile [x64] st_hourlight.cpp
+[31/52] Compile [x64] st_player.cpp
+[32/52] Compile [x64] st_puzzle.cpp
+[33/52] Compile [x64] st_game.cpp
+[34/52] Compile [x64] st_rules.cpp
+[35/52] Compile [x64] st_rig.cpp
+[36/52] Compile [x64] st_text.cpp
+[37/52] Compile [x64] st_sky.cpp
+[38/52] Compile [x64] st_save.cpp
+[39/52] Compile [x64] st_rumble_page.cpp
+[40/52] Compile [x64] st_ui.cpp
+[41/52] Compile [x64] st_ui_menus.cpp
+[42/52] Compile [x64] st_validate_refs.cpp
+[43/52] Compile [x64] SunturnSkyRig.cpp
+[44/52] Compile [x64] st_world_hour.cpp
+[45/52] Compile [x64] st_validate.cpp
+[46/52] Compile [x64] st_world.cpp
+[47/52] Compile [x64] st_world_frame.cpp
+[48/52] Compile [x64] SunturnScenery.cpp
+[49/52] Compile [x64] SunturnSkelTest.cpp
+[50/52] Link [x64] UnrealEditor-Sunturn.lib
+[51/52] Link [x64] UnrealEditor-Sunturn.dll
+[52/52] WriteMetadata SunturnEditor.target [NoUba]
+
+Total time in Unreal Build Accelerator local executor: 46.04 seconds
+Output binary: D:\Epic Games\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe
+
+Result: Succeeded
+Total execution time: 50.80 seconds
+Trace written to file %USERPROFILE%\AppData\Local\UnrealBuildTool\Trace.uba with size 21.1kb
+
+Build.bat exit code: 0
+
+ ==========================================================================
+  BASARILI  (success)
+  Simdi bu klasordeki Sunturn.uproject dosyasina cift tikla.
+  Now double-click Sunturn.uproject in this folder.
+ ==========================================================================
+
+Press any key to continue . . . 

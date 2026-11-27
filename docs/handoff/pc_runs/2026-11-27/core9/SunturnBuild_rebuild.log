@@ -1,0 +1,93 @@
+Using bundled DotNet SDK version: 10.0 win-x64
+Running UnrealBuildTool: dotnet "..\..\Engine\Binaries\DotNET\UnrealBuildTool\UnrealBuildTool.dll" SunturnEditor Win64 Development -Project="C:\Sunturn\Sunturn\Sunturn.uproject" -WaitMutex -Rebuild
+Log file: %USERPROFILE%\AppData\Local\UnrealBuildTool\Log.txt
+Cleaning SunturnEditor binaries...
+Determining max actions to execute in parallel (8 physical cores, 16 logical cores)
+  Executing up to 8 processes, one per physical core
+Using 'git status' to determine working set for adaptive non-unity build (C:\Sunturn).
+Creating makefile for SunturnEditor (no existing makefile)
+UbaServer - Listening on 0.0.0.0:1345
+Building SunturnEditor...
+===== Toolchain Information =====
+Using ISPC compiler (D:\Epic Games\UE_5.8\Engine\Source\ThirdParty\Intel\ISPC\bin\Windows\ispc.exe)
+  Intel(r) Implicit SPMD Program Compiler (Intel(r) ISPC), 1.24.0 (build commit  @ 20250404, LLVM 18.1.2) 
+Using Visual Studio 14.44.35230 toolchain (C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Tools\MSVC\14.44.35207) and Windows 10.0.22621.0 SDK (C:\Program Files (x86)\Windows Kits\10).
+===== End Toolchain Information =====
+Using Unreal Build Accelerator local executor to run 67 action(s)
+  CPU 8 physical cores, 16 logical cores
+  Memory 63.81 GB physical, 30.08 GB/67.81 GB committed
+  UBA Storage capacity 40 GB
+[1/67] Compile [x64] PerModuleInline.gen.cpp
+[2/67] Compile [x64] SunturnFiles.cpp
+[3/67] Compile [x64] SunturnDiagnostics.cpp
+[4/67] Compile [x64] Module.Sunturn.gen.cpp
+[5/67] Compile [x64] SunturnAudio.cpp
+[6/67] Compile [x64] SunturnCameraRig.cpp
+[7/67] Compile [x64] SunturnAssetLibrary.cpp
+[8/67] Compile [x64] SunturnModule.cpp
+[9/67] Compile [x64] SunturnDirector.cpp
+[10/67] Compile [x64] SunturnGameMode.cpp
+[11/67] Compile [x64] SunturnProbeSky.cpp
+[12/67] Compile [x64] SunturnDirectorDemo.cpp
+[13/67] Compile [x64] SunturnProbeKf1.cpp
+[14/67] Compile [x64] SunturnProbeDemo.cpp
+[15/67] Compile [x64] SunturnProbe.cpp
+[16/67] Compile [x64] SunturnProbeUi.cpp
+[17/67] Compile [x64] st_audio.cpp
+[18/67] Compile [x64] st_anim.cpp
+[19/67] Compile [x64] st_bind.cpp
+[20/67] Compile [x64] st_body.cpp
+[21/67] Compile [x64] st_camera.cpp
+[22/67] Compile [x64] st_coords.cpp
+[23/67] Compile [x64] st_curve.cpp
+[24/67] Compile [x64] SunturnPlayerController.cpp
+[25/67] Compile [x64] st_catalog.cpp
+[26/67] Compile [x64] st_demo_game.cpp
+[27/67] Compile [x64] SunturnHUD.cpp
+[28/67] Compile [x64] st_demo_replay.cpp
+[29/67] Compile [x64] st_demo_rules.cpp
+[30/67] Compile [x64] st_feel.cpp
+[31/67] Compile [x64] st_expr.cpp
+[32/67] Compile [x64] st_frame_dump.cpp
+[33/67] Compile [x64] st_hourlight.cpp
+[34/67] Compile [x64] st_feel_lab.cpp
+[35/67] Compile [x64] st_log.cpp
+[36/67] Compile [x64] st_json.cpp
+[37/67] Compile [x64] st_math.cpp
+[38/67] Compile [x64] st_chapter_load.cpp
+[39/67] Compile [x64] st_game.cpp
+[40/67] Compile [x64] st_loc.cpp
+[41/67] Compile [x64] st_mood.cpp
+[42/67] Compile [x64] st_particles.cpp
+[43/67] Compile [x64] st_player.cpp
+[44/67] Compile [x64] st_rng.cpp
+[45/67] Compile [x64] st_rail.cpp
+[46/67] Compile [x64] st_puzzle.cpp
+[47/67] Compile [x64] st_rules.cpp
+[48/67] Compile [x64] st_rig.cpp
+[49/67] Compile [x64] st_save.cpp
+[50/67] Compile [x64] st_sky.cpp
+[51/67] Compile [x64] st_str.cpp
+[52/67] Compile [x64] SunturnSkyRig.cpp
+[53/67] Compile [x64] st_text.cpp
+[54/67] Compile [x64] st_rumble_page.cpp
+[55/67] Compile [x64] st_ui.cpp
+[56/67] Compile [x64] st_ui_menus.cpp
+[57/67] Compile Resource [x64] Default.rc2
+[58/67] Compile [x64] st_validate_refs.cpp
+[59/67] Compile [x64] st_world_hour.cpp
+[60/67] Compile [x64] st_validate.cpp
+[61/67] Compile [x64] SunturnScenery.cpp
+[62/67] Compile [x64] st_world.cpp
+[63/67] Compile [x64] st_world_frame.cpp
+[64/67] Compile [x64] SunturnSkelTest.cpp
+[65/67] Link [x64] UnrealEditor-Sunturn.lib
+[66/67] Link [x64] UnrealEditor-Sunturn.dll
+[67/67] WriteMetadata SunturnEditor.target [NoUba]
+
+Total time in Unreal Build Accelerator local executor: 47.88 seconds
+Output binary: D:\Epic Games\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe
+
+Result: Succeeded
+Total execution time: 64.26 seconds
+Trace written to file %USERPROFILE%\AppData\Local\UnrealBuildTool\Trace.uba with size 25.7kb

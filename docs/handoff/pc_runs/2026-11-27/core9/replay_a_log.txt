@@ -1,0 +1,44 @@
+[2026.11.27-23.50.29:886][  0]LogSunturn: replay: probe_demo_replay.txt loaded: 2339 updates, 10 marks, 71 events, start state start
+[2026.11.27-23.50.40:760][ 60]LogSunturn: replay started: 2339 updates, 10 marks (one recorded update per rendered frame, recorded dt)
+[2026.11.27-23.50.40:760][ 60]LogSunturn: replay mark sec0_start digest fc8e3c3ac0a577e1 expected fc8e3c3ac0a577e1 OK (after 0 updates)
+[2026.11.27-23.50.40:760][ 60]LogSunturn: replay mark street0_start digest fc8e3c3ac0a577e1 expected fc8e3c3ac0a577e1 OK (after 0 updates)
+[2026.11.27-23.50.40:760][ 60]LogSunturn: replay mark sec1_kindle_lokum digest fc8e3c3ac0a577e1 expected fc8e3c3ac0a577e1 OK (after 0 updates)
+[2026.11.27-23.50.43:550][277]LogSunturn: replay capture: C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/replay_00_sec0_start.png (from C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/ScreenShot00107.png)
+[2026.11.27-23.50.43:553][277]LogSunturn: replay capture: C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/replay_01_street0_start.png (from C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/ScreenShot00107.png)
+[2026.11.27-23.50.43:556][277]LogSunturn: replay capture: C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/replay_02_sec1_kindle_lokum.png (from C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/ScreenShot00107.png)
+[2026.11.27-23.50.46:414][576]LogSunturn: demo 6.6s: kindled (flame 0, index -1, hour 18.75)
+[2026.11.27-23.50.46:415][576]LogSunturn: demo 6.6s: guide item done (flame -1, index 0, hour 0.00)
+[2026.11.27-23.50.46:719][607]LogSunturn: demo 7.1s: Lokum stays (Q) (flame 0, index -1, hour 0.00)
+[2026.11.27-23.50.47:298][669]LogSunturn: replay mark street1_lokum_settled digest 21bc6982d28ef58b expected 21bc6982d28ef58b OK (after 486 updates)
+[2026.11.27-23.50.47:299][669]LogSunturn: replay mark sec2_turn_the_sky digest 21bc6982d28ef58b expected 21bc6982d28ef58b OK (after 486 updates)
+[2026.11.27-23.50.48:801][792]LogSunturn: demo 8.1s: sky turn starts at 18.78 h
+[2026.11.27-23.50.49:662][882]LogSunturn: demo 9.6s: guide item done (flame -1, index 1, hour 0.00)
+[2026.11.27-23.50.49:696][885]LogSunturn: replay capture: C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/replay_03_street1_lokum_settled.png (from C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/ScreenShot00108.png)
+[2026.11.27-23.50.49:698][885]LogSunturn: replay capture: C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/replay_04_sec2_turn_the_sky.png (from C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/ScreenShot00108.png)
+[2026.11.27-23.50.52:426][172]LogSunturn: demo 14.4s: sky turn stops at 7.00 h
+[2026.11.27-23.50.53:190][262]LogSunturn: replay mark street2_sky_at_0700 digest 9b079b1f1b529fd3 expected 9b079b1f1b529fd3 OK (after 957 updates)
+[2026.11.27-23.50.53:190][262]LogSunturn: replay mark sec3_carry_the_fire digest 9b079b1f1b529fd3 expected 9b079b1f1b529fd3 OK (after 957 updates)
+[2026.11.27-23.50.55:580][502]LogSunturn: replay capture: C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/replay_05_street2_sky_at_0700.png (from C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/ScreenShot00109.png)
+[2026.11.27-23.50.55:583][502]LogSunturn: replay capture: C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/replay_06_sec3_carry_the_fire.png (from C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/ScreenShot00109.png)
+[2026.11.27-23.50.55:733][520]LogSunturn: demo 17.9s: taper taken (flame 1, index -1, hour 0.00)
+[2026.11.27-23.50.56:792][640]LogSunturn: demo 19.9s: kindled (flame 1, index -1, hour 18.75)
+[2026.11.27-23.50.59:684][972]LogSunturn: demo 25.5s: kindled (flame 4, index -1, hour 18.75)
+[2026.11.27-23.50.59:685][972]LogSunturn: demo 25.5s: guide item done (flame -1, index 2, hour 0.00)
+[2026.11.27-23.51.00:464][ 62]LogSunturn: replay mark street3_lamp3_keeps_1845 digest 1eb47a5aebed42df expected 1eb47a5aebed42df OK (after 1619 updates)
+[2026.11.27-23.51.00:464][ 62]LogSunturn: replay mark sec4_a_third_hour digest 1eb47a5aebed42df expected 1eb47a5aebed42df OK (after 1619 updates)
+[2026.11.27-23.51.02:884][303]LogSunturn: replay capture: C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/replay_07_street3_lamp3_keeps_1845.png (from C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/ScreenShot00110.png)
+[2026.11.27-23.51.02:887][303]LogSunturn: replay capture: C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/replay_08_sec4_a_third_hour.png (from C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/ScreenShot00110.png)
+[2026.11.27-23.51.03:851][416]LogSunturn: demo 30.6s: put out (flame 1, index -1, hour 18.75)
+[2026.11.27-23.51.03:851][416]LogSunturn: demo 30.6s: taper returned (flame 1, index -1, hour 0.00)
+[2026.11.27-23.51.05:432][602]LogSunturn: demo 33.7s: kindled (flame 0, index -1, hour 7.00)
+[2026.11.27-23.51.05:706][633]LogSunturn: demo 34.3s: sky turn starts at 7.03 h
+[2026.11.27-23.51.05:769][640]LogSunturn: demo 34.4s: guide item done (flame -1, index 3, hour 0.00)
+[2026.11.27-23.51.05:769][640]LogSunturn: demo 34.4s: guide complete (flame -1, index -1, hour 0.00)
+[2026.11.27-23.51.07:126][796]LogSunturn: demo 37.0s: sky turn stops at 12.00 h
+[2026.11.27-23.51.08:105][916]LogSunturn: replay mark street4_three_hours digest a94078ac4b25c0dc expected a94078ac4b25c0dc OK (after 2339 updates)
+[2026.11.27-23.51.08:105][916]LogSunturn: replay marks: 10 OK, 0 MISMATCH; event mismatches: 0
+[2026.11.27-23.51.08:106][916]LogSunturn: replay finished: 2339 updates, 10 marks, events 71/71 matched, digest a94078ac4b25c0dc expected a94078ac4b25c0dc RESULT OK
+[2026.11.27-23.51.08:106][916]LogSunturn: replay: 2339 updates in 27.0 s of real time (87 per second, the still pictures included)
+[2026.11.27-23.51.08:106][916]LogSunturn: replay: RESULT OK
+[2026.11.27-23.51.10:478][169]LogSunturn: replay capture: C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/replay_09_street4_three_hours.png (from C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/ScreenShot00111.png)
+[2026.11.27-23.51.12:482][419]LogSunturn: replay finished (OK): ending the game

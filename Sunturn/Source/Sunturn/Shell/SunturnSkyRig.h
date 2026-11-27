@@ -90,4 +90,7 @@ private:
 	bool bPainterlyActive = false;
 	FSunturnSkyState LastSky;   // for the report
 	float LastSunIntensity = 0.0f;
+	FLinearColor AppliedSkyLuminanceFactor = FLinearColor(1.0f, 1.0f, 1.0f);   // the engine default
+	// The engine default (SkyAtmosphereComponent.cpp:108-109: Earth's 0.005802, 0.013558, 0.0331 per km over B).
+	FLinearColor AppliedRayleigh = FLinearColor(0.175287f, 0.409607f, 1.0f);
 };

@@ -35,7 +35,8 @@ class USunturnScenery : public UObject
 public:
 	void Init(AActor* InHost, USceneComponent* InAttachParent, USunturnAssetLibrary* InLibrary, FSunturnDiagnostics* InDiagnostics);
 
-	void ApplyStatics(const TArray<FSunturnPlacement>& Statics, uint32 Revision);
+	// Emission: slot emissions set once on every group of that asset (KF1 runtime materials; usually empty).
+	void ApplyStatics(const TArray<FSunturnPlacement>& Statics, const TArray<FSunturnSlotEmission>& Emission, uint32 Revision);
 	void ApplyDynamics(const TArray<FSunturnDynamicState>& Dynamics);
 	void ApplyLights(const TArray<FSunturnLightState>& Lights);
 
@@ -52,6 +53,9 @@ private:
 	FTransform MakeTransform(const FSunturnXformS& Xform, const FSunturnMeshInfo& Info) const;
 	// bStandIn: engine shape or missing-asset box -> drawn with our tint_opaque material.
 	void ApplyTint(UMeshComponent* Component, const FString& TintHex, bool bStandIn);
+	// One dynamic material per matching slot: EmissiveFactor = colour, EmissiveStrength = nits. Returns slots set.
+	int32 ApplySlotEmission(UMeshComponent* Component, const FSunturnMeshInfo& Info, const FString& AssetId,
+		const TArray<FSunturnSlotEmission>& Emission);
 	UStaticMeshComponent* CreateProp(int32 Id, const FSunturnDynamicState& State);
 	UPointLightComponent* CreateLight(const FSunturnLightState& State);
 
