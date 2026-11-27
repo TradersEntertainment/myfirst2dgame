@@ -1,5 +1,10 @@
 # Report: shell:python-setup (shell workflow)
 
+> **Note added after the step-1 verification (2026-11-27):** the import timeouts quoted below are out of date.
+> `Sunturn/Content/Python/sunturn_setup/config.py` and `docs/SETUP_SCRIPT.md` are authoritative
+> (sync "nothing appeared" 10 s / 200 ticks, async 180 s / 60 ticks). The package also changed in the fix pass:
+> see `docs/handoff/reports/verify__fix-python.md`.
+
 The editor-time setup package (TECH_SPEC §9.4, v1) is written, and all 36 tests pass against the strict fake `unreal` module. Nothing here ran inside Unreal: every claim about real engine behaviour below is untested until the owner opens the editor.
 
 **Files written**

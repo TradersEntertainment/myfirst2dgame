@@ -361,6 +361,33 @@ DX12, game mode class, maps. `DefaultGame.ini`: project name, stage `Content/Sun
 as non-UFS files for packaging. `.uproject`: plugins PythonScriptPlugin, EditorScriptingUtilities
 (and Interchange defaults); nothing experimental.
 
+### 9.6 Decisions from the first verification pass (binding)
+Made by the director after the stub-header mock compile, the three adversarial reviews and the
+fix pass (reports: `docs/handoff/reports/verify__*.md`, status: `docs/SHELL_PROBE_STATUS.md`).
+
+- **Engine and toolchain.** The owner builds with the launcher-installed Unreal Engine **5.8.x**
+  and Visual Studio 2022 17.14 (MSVC 14.44). `EngineAssociation` is `"5.8"`. Code stays valid for
+  5.5–5.7 where that costs nothing; 5.8 wins every conflict.
+- **JSON in the shell.** The shell reads `probe.json` and `gen_manifest.json` with the core's own
+  parser (`Core/st_json.h`, `Core/st_str.h`); Unreal's Json module is not a dependency. The shell
+  therefore already links against the core's foundations: `Core/` can never be moved out of the
+  module as an emergency measure.
+- **Engine API that cannot be verified.** Where the shell wants an engine API whose existence or
+  access level could not be verified, it detects it with a C++20 `requires` check in a
+  template-dependent context and carries a fallback branch that uses only VERIFIED / KNOWN API.
+  Both branches must compile in the mock compile. No "edit the code if it does not build" notes.
+- **Debug keys.** The engine's `DebugExecBindings` are cleared in `Config/DefaultInput.ini` (only
+  F3 = "viewmode lit" is kept as an escape key), so F1 / F2 / F5 / F9 belong to the shell. F9
+  writes the diagnostics report and takes the screenshot itself.
+- **Mock compile is a gate.** `native/mock_compile.sh` (stub headers generated from
+  `docs/ue_api_facts.json` by `native/ue_stubs/gen_stubs.py`, a UHT-ish lint, a name-collision
+  check against inherited engine members and a mutation self-test) must pass before any shell
+  change is handed to the owner. Zero-warning policy: an explicit cast at every narrowing site.
+- **Real-compiler feedback.** The owner's PC can host a helper Claude session through Remote
+  Control (HANDOFF §2). Engine facts learned there from the real headers are folded back into
+  `docs/UE_API_FACTS.md`, `docs/ue_api_facts.json` and the stub generator by the main session, so
+  the Linux gate keeps matching the real engine.
+
 ---
 
 ## 10. Verification strategy (what "done" means)

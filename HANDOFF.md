@@ -1,38 +1,60 @@
 # SUNTURN (Gündöndü) — Handoff
 
-Written when the first production session was paused because the owner's usage quota was
-running out and the project is moving to a new Claude account. **A new session has none of
-the previous conversation. This file plus `docs/` is the whole memory. Read it first.**
+Last updated 2026-11-27 by the **second** production session (branch
+`claude/quirky-pascal-11u958`). The first session was paused when the owner's usage quota ran
+out and the project moved to a new Claude account. **A new session has none of the previous
+conversations. This file plus `docs/` is the whole memory. Read it first.**
 
-Owner: Turkish-speaking, beginner with Unreal, on Windows. Talk to them in Turkish.
+Owner: Turkish-speaking, beginner with Unreal, on Windows 11. Talk to them in Turkish.
 The owner asked for: a cozy 2.5D world-journey adventure/puzzle game with very good visuals,
 in **Unreal Engine 5**, with the coding done by **Opus sub-agents** while the main session
-acts as the idea person / creative director.
+acts as the idea person / creative director. Quota is limited: **one workflow at a time, and
+say how many agents and roughly how long before every big step.**
 
 ---
 
 ## 1. Read these, in this order
 1. `docs/GAME_BIBLE.md` — the game (story, astrolabe mechanic, twelve-hour world tour, v1 scope).
-2. `docs/TECH_SPEC.md` — **binding** architecture and rules. §0 explains why it looks the way it does.
+2. `docs/TECH_SPEC.md` — **binding** architecture and rules. §0 explains why it looks the way it
+   does; §9.6 holds the decisions of the first verification pass.
 3. `docs/ART_DIRECTION.md`, `docs/STYLE_DECISION.md`, `docs/CHARACTERS.md`.
 4. `docs/chapters/*.md` — scene designs (P and I are fully detailed; IV, IX, X, XII, finale are director's briefs).
 5. `docs/CORE_ARCHITECTURE.md`, `docs/DATA_FORMATS.md`, `native/INTEGRATION_NOTES.md` — the core's design.
 6. `docs/UE_API_FACTS.md`, `docs/SETUP_SCRIPT.md`, `docs/AUDIO.md`.
-7. `docs/handoff/reports/*.md` — the final reports of every agent that finished (what they
-   built, what they verified, what they are unsure about). Read the one for whatever you touch.
+7. `docs/SHELL_PROBE_STATUS.md` — what the Unreal probe is, what was verified and how, ranked risks.
+   `docs/KURULUM.md` — the owner's Turkish setup guide (keep it true whenever keys, paths or steps change).
+8. `docs/handoff/reports/*.md` — the final reports of every agent that finished (`verify__*.md`
+   are the step-1 verification workflow). `docs/handoff/pc_runs/<date>/` — evidence from real
+   builds on the owner's PC. Read the ones for whatever you touch.
 
-## 2. The one constraint that shapes everything
-Unreal cannot run in the cloud environment (no GPU, no engine download). The owner compiles
-on their own PC. Therefore: all game logic is a **portable C++ core** tested here; Unreal is a
-**thin shell**; content is **glTF / OGG / JSON** verified here with Blender renders.
-Nothing Unreal-side has ever been compiled. Say so honestly whenever it matters.
+## 2. The one constraint that shapes everything — and how it loosened
+Unreal cannot run in the cloud environment (no GPU, no engine download). All game logic is a
+**portable C++ core** tested here; Unreal is a **thin shell**; content is **glTF / OGG / JSON**
+verified here with Blender renders.
 
-Two questions to the owner are **still unanswered** — ask again, they matter:
-1. Is UE5 installed? Which version, which OS? Is Visual Studio 2022 with the C++ game workload installed?
-2. Can they attach their PC to the session (Claude desktop app, or `claude remote-control` in
-   the project folder)? With it, the session can compile, run and screenshot Unreal itself.
+**The owner's PC (answers to the two questions the first session left open):**
+- Windows 11. **Unreal Engine 5.8.4** from the Epic Games Launcher (default path
+  `C:\Program Files\Epic Games\UE_5.8`). **Visual Studio 2022 17.14.45** with the workloads
+  "Game development with C++", "Desktop development with C++", ".NET desktop development".
+  Visual Studio 2026 (18.12.1) is installed side by side — Unreal 5.8 has reported problems with
+  it; we build with VS 2022 (MSVC 14.44).
+- The repository is cloned with GitHub Desktop to **`C:\Sunturn`** (project: `C:\Sunturn\Sunturn`).
+  The owner's Desktop / Documents live inside OneDrive with Turkish letters in the path — never
+  put the project there.
+- GPU / RAM / free disk: **still unknown — ask.** It decides the default quality (Lumen on/off).
+- **Remote Control works, with one detour.** The owner runs `claude remote-control` in a console
+  in `C:\Sunturn` (answers: enable = y, spawn mode = 1 same-dir) and leaves the window open.
+  `list_computer_folders` stays empty (the folder cannot be attached to the cloud session), but
+  `list_environments` then shows a **bridge** environment named like `DESKTOP-…:C:\Sunturn:…`,
+  and `create_session` with that `environment_id` starts a helper Claude session **on the PC**.
+  The first attempt is refused until the owner answers a trust card (`confirm_repository_trust`
+  with the digest the refusal gives). Brief that helper like a colleague (it has only the repo),
+  authorise it explicitly to commit and push to the session branch, and watch it with
+  `get_session` / `list_events`. It has the **real engine headers and the real compiler**: this
+  is how compile errors get fixed without human round-trips. It cannot press keys in the editor;
+  Play and F9 are still the owner's two-minute job.
 
-## 3. State of the work (as of the pause)
+## 3. State of the work
 
 ### Finished and verified here
 | Area | What exists | Evidence |
@@ -42,32 +64,45 @@ Two questions to the owner are **still unanswered** — ask again, they matter:
 | Calibration assets | `cal_board`, `cal_axes`, `cal_cube` + generator + expected-scene render | `Sunturn/SourceAssets/meshes/cal/`, `previews/assets/cal/` |
 | Unreal API reference | every engine API the shell may use, labelled VERIFIED / KNOWN / UNSURE | `docs/UE_API_FACTS.md`, `docs/ue_api_facts.json` |
 | Art style | technique chosen with export proof | `docs/STYLE_DECISION.md`, `previews/_explore/` |
-| Core architecture | module map, data formats, all headers, foundations (math, JSON, curves, strings, rng), native Makefile, lint, sample chapters | `docs/CORE_ARCHITECTURE.md`; report `core__core_architect.md` |
-| Editor setup script v1 | `Sunturn/Content/Python/` + strict fake `unreal` module | `python pipeline/tests/test_setup.py` → 36 tests OK |
+| Core architecture | module map, data formats, all headers, foundations (math, JSON, curves, strings, rng), native Makefile, lint, sample chapters | `docs/CORE_ARCHITECTURE.md`; `make -C native test-all` → 6 configurations, 54 tests |
+| **Mock-compile harness** (new) | stub headers generated from the facts JSON, UHT-ish lint, name-collision check, mutation self-test | `bash native/mock_compile.sh` → 15 files × 4 runs PASS; `--selftest` → 13 / 13 caught |
+| **Unreal shell probe** (step 1 done) | scaffold + ~5,500 lines in `Source/Sunturn/Shell/`, verified by mock compile, three adversarial reviews (compile / runtime / editor-setup), a fix pass and an independent release gate: 21 findings, 0 blockers, all majors fixed, verdict "ship" | `docs/SHELL_PROBE_STATUS.md`, `docs/handoff/reports/verify__*.md` |
+| **Editor setup script** (step 1 done) | `Sunturn/Content/Python/` + strict fake `unreal` module; reviewed and fixed (resumable imports, probe sounds first, intermediate manifests, no progress dialog) | `/opt/sunturn/venv/bin/python pipeline/tests/test_setup.py` → 47 tests OK |
+| **Owner's guide** | `docs/KURULUM.md` (Turkish first) + `Sunturn/Derle.bat` (build helper with log capture), written and then walked through by a "beginner" reviewer | the guide itself; the .bat has never run on Windows |
 
-### Written but NOT verified
-- **Unreal project scaffold and shell probe** (`Sunturn/Sunturn.uproject`, `Config/`,
-  `Source/`, about 5,300 lines in `Source/Sunturn/Shell/`). Author's self-review only.
-  The mock-compile harness, the three adversarial reviews and the fix pass **never ran**.
-  Expect compile errors. Do not tell the owner it is ready to build until §4 step 1 is done.
-- Editor setup script: tests pass against a fake module written by the same author; the
-  independent review never ran.
+### Verified only on the owner's PC (in progress)
+- **First real build** with UE 5.8.4 + MSVC: a helper session on the PC is building, fixing what
+  the real compiler rejects, launching the editor and checking the automatic import. Its report
+  and logs land in `docs/handoff/pc_runs/2026-11-27/` (REPORT.md). **If that folder is missing or
+  has no REPORT.md, the run did not finish: start again from §2.**
+- Still owed after a successful build: the owner presses Play, then F9 in daylight and at night
+  (before walking), and sends / the helper collects the two screenshots,
+  `Saved/SunturnDiagnostics.txt` and `Saved/Logs/SunturnSetup.log`. Compare with
+  `previews/assets/cal/cal_scene_expected.jpg` (positions and sizes of board, axes, cubes only).
 
-### Interrupted mid-flight (partial work is on disk)
+### Interrupted in the first session (partial work is on disk, untouched since)
 - **Core M1** (data loading, expressions, rules, puzzle evaluators, validator) and **M2** (sky,
-  puppet animation): both were roughly 30 minutes in when stopped. All 28 core `.cpp` files
-  pass a g++ syntax check, but `make -C native test` currently **fails at lint**
-  (`st_anim.cpp:364` file-scope object with dynamic initialisation). Unit-test status of the
-  half-done modules is unknown. Treat every M1/M2 file as "started, unfinished".
+  puppet animation): roughly 30 minutes in when stopped. All 28 core `.cpp` files compile
+  warning-free in the six configurations and the 54 existing tests pass, but `make -C native test`
+  **fails at lint** (`st_anim.cpp:364` file-scope object with dynamic initialisation). Unit-test
+  status of the half-done modules is unknown. Treat every M1/M2 file as "started, unfinished".
 - **Style A** finished its renders but returned no report; **style C** never started. Neither is needed.
 
 ### Not started
 Core M3 (world simulation, `st::Game` facade, `st_sim`), core M4 (UI draw list, loc, save),
 core integration + reviews; the Blender production toolkit (`pipeline/cozykit`); Lale and
 Lokum puppets, rigs, clips; every chapter's assets and scene files; wiring the shell to the
-core; the owner-facing setup guide.
+core.
 
 ### Small follow-ups
+- From the release gate (all minor): write the manifest with `allow_nan=False` and sanitise
+  non-finite bounds (`sunturn_setup/fileio.py`, `discover.py`); F2's quality restore is skipped
+  when the editor's scalability is "custom" (−1) — store / restore all groups; do not start new
+  import jobs while Play-in-Editor is active (needs a verified is-in-PIE query).
+- Fold the engine facts the PC helper learned from the real headers into `docs/UE_API_FACTS.md`,
+  `docs/ue_api_facts.json` and `native/ue_stubs/gen_stubs.py`, then re-run the mock compile.
+- The shell now uses `Core/st_json` + `st_str` (TECH_SPEC §9.6): the core has still never been
+  through `cl.exe` except via the PC build; the MSVC command line is in `native/INTEGRATION_NOTES.md`.
 - `Sunturn/SourceAssets/audio/tuned/` is 63 MB of stereo WAV: render long bells as OGG or mono.
 - Convert `SourceAssets/audio/audio_manifest.json` into the core's `Content/Sunturn/Data/audio.json`.
 - Two clock-tick loops exist (one generated, one synthesised): keep one.
@@ -75,20 +110,22 @@ core; the owner-facing setup guide.
 
 ## 4. What to do next, in order
 The owner's quota is limited. **Run one workflow at a time, and tell the owner roughly how
-big each step is before starting it.** The workflow scripts of the first session are saved in
-`tools/workflows/` — they cannot be resumed by run id in a new session, but their prompts are
-the tested briefs: reuse them stage by stage.
+big each step is before starting it.** The workflow scripts are saved in `tools/workflows/` —
+they cannot be resumed by run id in a new session, but their prompts are the tested briefs:
+reuse them stage by stage. (`sunturn-shell-verify-fix-*.js` is the step-1 script that ran in the
+second session: 10 Opus agents, 75 minutes, about 2.5 M sub-agent tokens.)
 
-1. **Verify and fix the Unreal shell** (≈ 5 agents): from
-   `tools/workflows/sunturn-ue-shell-probe-*.js` run only the *Verify* phase (stub-header mock
-   compile, then the compile / runtime / setup review lenses) and the *Fix* phase.
-   Then write the Turkish setup guide and ask the owner to build the probe and send back a
-   screenshot of the calibration scene, `Saved/SunturnDiagnostics.txt` and
-   `Saved/Logs/SunturnSetup.log`. Real compiler feedback is worth more than any review here.
+1. ~~Verify and fix the Unreal shell, write the Turkish setup guide.~~ **Done** (see §3). What
+   remains of it is the loop on the owner's PC: finish the real build, get the two screenshots and
+   the diagnostics, fix what they show (lighting balance and fonts are the likeliest), and fold
+   the learned engine facts back into the facts files and the stubs.
 2. **Finish the core** (≈ 8 agents): from `tools/workflows/sunturn-portable-core-*.js` skip the
    architect; re-run M1 and M2 with one extra line in their prompts — "your module was started
    by a previous engineer and left unfinished; read what exists, make `make -C native test`
    green first, then complete it" — then M3 ∥ M4, the integrator, the three reviews, the fix.
+   New since step 1: the Unreal build compiles every core `.cpp` with MSVC, so the core team must
+   keep to TECH_SPEC §4.1 strictly and read the SHELL-VERIFY entry in `native/INTEGRATION_NOTES.md`;
+   after a core milestone, have the PC helper rebuild.
 3. **Production toolkit and characters**: build `pipeline/cozykit` per `docs/STYLE_DECISION.md`
    (seed from `pipeline/_explore/style_b_fluffy/`, rock / terrain from `style_a_clay/`), then
    Lale and Lokum as rigid-part puppets with rigs and clips in the core's formats, with
@@ -97,30 +134,44 @@ the tested briefs: reuse them stage by stage.
    (`docs/chapters/I_kapadokya.md`): asset sets, scene files, rules, previz renders through the
    game camera at several hours, and a headless playthrough in `st_sim`.
 5. **Wire the shell to the core** (replace the probe driver with `st::Game`'s FrameView), mock
-   compile, review, push, owner builds.
+   compile, review, push, build on the owner's PC.
 6. Then chapters IV, IX, X, XII and the finale.
 
 Cheaper ways to work if quota is tight: fewer reviewers per stage; a lighter model for
-mechanical stages (lint fixes, format conversion, manifest work); never run three workflows at once.
+mechanical stages (lint fixes, format conversion, manifest work); never run two workflows at once.
 
 ## 5. Environment needed in a new session
-- Network: the first session ran with unrestricted network. If the new environment is limited,
-  it needs package registries (PyPI, npm, apt) plus `raw.githubusercontent.com` (fonts),
-  `dev.epicgames.com` (Unreal Python API reference used for verification) and, only if more
-  audio is generated, `api.elevenlabs.io`.
-- ElevenLabs: the first session used an API key stored by the owner as a **network secret**
-  for `api.elevenlabs.io` (header `xi-api-key`). It does not travel with the repository. Only
-  needed to generate more audio; about 30,200 credits were used for the v1 set.
-- Tools: `pipeline/setup_env.sh` recreates the Python environment with Blender
-  (`/opt/sunturn/venv`, about three minutes). Optional apt packages for extra compiler
-  configurations: `libc++-18-dev libc++abi-18-dev libclang-rt-18-dev`.
-- Branch: all work is on `claude/brave-shannon-hfl19u`.
+- Network: unrestricted in the second session's environment ("gfbgame"). If a new environment
+  is limited, it needs package registries (PyPI, npm, apt) plus `raw.githubusercontent.com`
+  (fonts), `dev.epicgames.com` (Unreal Python API reference used for verification) and, only if
+  more audio is generated, `api.elevenlabs.io`.
+- ElevenLabs: the key is stored as a **network secret** on the environment, but it was saved
+  under the header `Authorization` and every call returns 401. ElevenLabs wants the header
+  **`xi-api-key`** with no prefix: the owner must change the header name in the environment's
+  settings (Network secrets). Test without spending credits:
+  `curl -s https://api.elevenlabs.io/v1/user/subscription` (send no key header yourself).
+  Only needed to generate more audio; about 30,200 credits were used for the v1 set.
+- Tools: `bash pipeline/setup_env.sh` recreates the Python environment with Blender
+  (`/opt/sunturn/venv`, about three minutes; it is gone in every fresh container). For the full
+  compiler matrix: `apt-get update && apt-get install -y libc++-18-dev libc++abi-18-dev libclang-rt-18-dev`
+  (without them `make -C native configs` silently drops the libc++ configuration).
+- Checks to run before trusting the tree: `make -C native -j4 test-all` (skips the lint that is
+  known to fail), `bash native/mock_compile.sh`, `bash native/mock_compile.sh --selftest`,
+  `/opt/sunturn/venv/bin/python pipeline/tests/test_setup.py`.
+- Branch: the second session works on `claude/quirky-pascal-11u958` (the first session's
+  `claude/brave-shannon-hfl19u` is its ancestor). The owner's clone and `docs/KURULUM.md` name
+  the branch: if a new session gets a new branch, tell the owner to switch in GitHub Desktop and
+  update the guide.
+- A stop hook in the cloud environment asks for untracked files to be committed and pushed.
+  Agents therefore must not rely on `git diff HEAD` to see their own work: give them a fixed
+  baseline commit to diff against.
 
 ## 6. Decisions already made — do not reopen without the owner
-- Engine: Unreal Engine 5 (owner's explicit choice, for visuals).
+- Engine: Unreal Engine 5 (owner's explicit choice, for visuals); version 5.8.x, Visual Studio 2022.
 - Title, story, characters, the astrolabe mechanic, the twelve-hour dial, v1 = prologue +
   chapters I, IV, IX, X, XII + finale.
-- Architecture of TECH_SPEC §0–§9 (portable core, thin shell, glTF content, Blender previz).
+- Architecture of TECH_SPEC §0–§9 (portable core, thin shell, glTF content, Blender previz),
+  including the §9.6 decisions.
 - Art technique: `docs/STYLE_DECISION.md`.
 - Sub-agents doing the coding run on Opus (owner's request); the main session directs.
 - Sunturn is original: never copy characters, names, levels or UI from an existing game.
