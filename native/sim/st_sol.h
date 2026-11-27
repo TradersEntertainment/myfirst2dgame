@@ -310,7 +310,9 @@ private:
             }
             if (!frame(in)) return false;
         }
-        return fail("timeout walking to '" + target + "'");
+        const st::GameProbe q = g_.probe();
+        return fail("timeout walking to '" + target + "' (in focus: '" + q.fire_focus + "', speed " +
+                    st::fmt_num(static_cast<double>(q.lale_speed), 2) + ")");
     }
 
     bool raise_astrolabe(float timeout) {

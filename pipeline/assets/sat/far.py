@@ -214,12 +214,21 @@ def far_quarter(k):
         wire = geo.tube('wire', pts, [0.025] * len(pts), sides=4)
         uv_project(wire, at, 'dark')
         parts.append(wire)
+    # the minaret: thinner and further than the tower, on the left (west) of the quarter
+    mx, mz = -27.0, 72.0
+    mb = ground(mx, mz)
+    for (r0, r1, z0, z1, reg) in ((1.05, 0.95, mb - 1.0, mb + 6.0, 'wall'), (0.85, 0.8, mb + 6.0, mb + 19.0, 'wall'),
+                                  (1.25, 1.25, mb + 19.0, mb + 19.5, 'stone'), (0.78, 0.75, mb + 19.5, mb + 22.0, 'wall'),
+                                  (0.8, 0.02, mb + 22.0, mb + 26.5, 'roof')):
+        o = geo.cyl('minaret', r0, r1, z1 - z0, loc=(mx, mz, (z0 + z1) / 2), segs=12)
+        uv_project(o, at, reg)
+        parts.append(o)
     parts.append(tuft_cards('quarter_trees', cards))
     return k.merge(parts)
 
 
-@asset('sat_far_hill', category='far_silhouette', layer='distant', origin='custom', tags=['olive', 'cypress', 'ridge', 'far',
-       'layer', 'kf1'], budget=8000, profile='cinematic',
+@asset('sat_far_hill', category='landform', layer='distant', origin='custom', tags=['olive', 'cypress', 'ridge', 'far',
+       'layer', 'kf1'], budget=20000, profile='cinematic',
        notes='L3 olive terraces + the cemetery cypresses (z 120..420), L4 the bare ridge with one notch (z 1500). origin = scene (105, 0, 0).')
 def far_hill(k):
     at = _atlas(k)

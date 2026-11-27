@@ -371,3 +371,16 @@ UI image ids actually used now: `notebook_page` (optional paper), `sketch_<id>`,
 **Open:** strike / interact on the pad are both X (R10 vs. the ACTION entries): `ui_glyph_spec` is
 the one table to change once ACTION.md decides. The evening lens is "Akşam" in loc while
 GAME_BIBLE says "Yatsı" (content string, not changed).
+
+## charmotion (2026-11-27 night): `st_motion_dump` (additive tool, no core change)
+`native/tools/st_motion_dump.cpp` + one additive target in the Makefile (`build/st_motion_dump`, built with the
+gcc20 core objects like `st_puppet_dump`, part of `make` / `make test`). It plays a scripted SEQUENCE of clips on a
+puppet with the real `st::Puppet` while moving the root (ground speed with acceleration, a ballistic jump arc,
+hit-stop freezes) and writes the DATA_FORMATS 9 "P" dump plus `"l"` (every joint's parent-relative transform,
+`emit_joints(world, &local)`) and per-sample `clip`, `speed`, `frozen`, `wind`. Driven by `pipeline/charmotion`
+(`sequence.py`). Data: `rigs/lale_draft.json`, `clips/lale_draft.json` (both pass `st_sim --check-data` and
+`make schemas`). **For @M2 (finding, measured):** a spring chain that reaches `limit_deg` stays pinned at the limit
+for as long as the root translates at constant speed (braid +31°, strands +50°, coat tails +12…36°, astrolabe +40°
+at a steady 1.4 m/s; zero with the fix), because `step_springs` halves the ABSOLUTE velocity when it clamps
+(`s.v *= 0.5f`); damping it relative to the target (`s.v = target_vel + (s.v - target_vel) * 0.5f`) removes it. The
+charmotion report has the numbers and the rest of the spring requests (capsules, ground, per-chain weight, twist).

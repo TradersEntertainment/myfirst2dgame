@@ -199,6 +199,40 @@ def stars(shape, sky, scene, cam_key):
     return out * sky[..., None]
 
 
+def moon(rgb, sky, scene, cam_key):
+    """The old moon: a thin waning crescent at the brief's moon direction, lit limb toward the sun
+    (below the eastern horizon), earthshine faintly on the dark side. Drawn only where it is in frame."""
+    M = scene.get('moon_disc')
+    if not M:
+        return rgb
+    C = scene['cameras'][cam_key]
+    h, w = sky.shape
+    d = np.array(scene['lights'][1]['toward'], float)
+    d /= np.linalg.norm(d)
+    x, y, z = _proj(C, d[None], w, h)
+    if z[0] < 0.2 or not (-20 < x[0] < w + 20 and -20 < y[0] < h + 20):
+        return rgb
+    p, f, r, u, t, ar = _cam(C)
+    px_per_rad = h / 2 / t
+    R = np.radians(M['radius_deg']) * px_per_rad
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float64)
+    dx, dy = xx - x[0], yy - y[0]
+    disc = np.clip(R + 0.5 - np.hypot(dx, dy), 0, 1)
+    sun = _dir(np.array([M['sun_az']]), np.array([M['sun_alt']]))[0]
+    sx, sy, _ = _proj(C, (d + (sun - d) * 0.02)[None], w, h)
+    v = np.array([sx[0] - x[0], sy[0] - y[0]])
+    v /= max(np.linalg.norm(v), 1e-6)
+    k = 1 - 2 * M['phase']                       # terminator offset: lit fraction = phase
+    lit = np.clip((dx * v[0] + dy * v[1]) / max(R, 1e-6) - k, 0, 1) * 4
+    lit = np.clip(lit, 0, 1) * disc
+    col = display_radiance('#E8E2D0', scene['grade']['exposure']) * M['gain']
+    es = display_radiance('#3E4660', scene['grade']['exposure'])
+    glow = gaussian_filter(lit, R * 1.5 + 1) * 0.6
+    out = rgb * (1 - disc[..., None]) + (es * disc)[..., None] * 0 + es * disc[..., None] * 1.0
+    out = out + col * (lit[..., None] + glow[..., None] * 0.3)
+    return np.where(sky[..., None], out, rgb)
+
+
 def clouds(rgb, sky, scene, cam_key):
     """A few long strokes of thin high cloud, drawn in direction space (azimuth, altitude) so both
     cameras see the same sky; brighter on the side toward the (old) moon, which they catch."""
@@ -292,6 +326,7 @@ def grade(rgb, pos, sky, scene, cam_key, crop=False):
     C = scene['cameras'][cam_key]
     x = rgb.astype(np.float64)
     x = aerial(x, pos, sky, scene, cam_key)
+    x = moon(x, sky, scene, cam_key)
     x = clouds(x, sky, scene, cam_key)
     x = fog(x, pos, sky, C['pos'], scene['atmosphere']['height_fog'], G)
     x = x + stars(x.shape[:2], sky, scene, cam_key) * np.exp(-0.15 * G.get('fog_scale', 1.0))

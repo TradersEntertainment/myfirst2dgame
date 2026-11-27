@@ -1104,6 +1104,29 @@
    "sensor_width_mm": 64.0,
    "fstop": 1.4,
    "focus_m": 34.0
+  },
+  "B_moon": {
+   "pos": [
+    104.8,
+    1.2,
+    -34.0
+   ],
+   "look_at": [
+    119.705,
+    6.0,
+    -3.441
+   ],
+   "vfov_deg": 48.0,
+   "visible_vfov_deg": 22.0,
+   "aspect": [
+    16,
+    9
+   ],
+   "letterbox": 2.39,
+   "sensor_width_mm": 64.0,
+   "fstop": 1.4,
+   "focus_m": 34.0,
+   "note": "study only: what a camera holding both the tower and the old moon would need (wider and turned east)"
   }
  },
  "grade": {
@@ -1138,7 +1161,7 @@
  ],
  "stars": {
   "about": "the real sky of 05:17 on 2026-10-05 at 38.45 N 27.15 E (sky_kf1.json, make_sky.py), a no-DOF post layer",
-  "nits": 45.0,
+  "nits": 60.0,
   "ref_mag": 1.0,
   "limit_mag": 5.6,
   "milky_way_nits": 0.0,
@@ -1214,5 +1237,13 @@
     "opacity": 0.5599999999999999
    }
   ]
+ },
+ "moon_disc": {
+  "about": "the old moon at the brief's moon direction (az 55.8, alt 24.8): a 12 % waning crescent, lit limb toward the sun below the eastern horizon; not ephemeris-checked",
+  "radius_deg": 0.26,
+  "phase": 0.12,
+  "sun_az": 95.0,
+  "sun_alt": -21.0,
+  "gain": 1.0
  }
 }
