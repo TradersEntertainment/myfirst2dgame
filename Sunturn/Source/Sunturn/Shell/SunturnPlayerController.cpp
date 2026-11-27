@@ -491,6 +491,9 @@ void ASunturnPlayerController::PollInput()
 		bReplayCapPrev = bCapNow;
 		bReplayHandsPrev = bHandsNow;
 	}
+	Pending.LabStickX = bReplayKeys ? 0.0f : RawStickX;
+	Pending.LabStickY = bReplayKeys ? 0.0f : RawStickY;
+	Pending.LabKeysX = KeyboardX;   // the recorded level under -SunturnDemoReplayKeys (set above)
 	Pending.bJumpHeld = bJumpNow;
 	Pending.bStrikeHeld = bStrikeNow;
 	Pending.bDown = bDownNow;

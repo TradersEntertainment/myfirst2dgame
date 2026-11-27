@@ -163,5 +163,8 @@ def to_png(result, path=None, alt_map=None, la=None, quiet=0.85, gain=1.0, state
     img = np.clip(srgb_encode(disp) * 255.0 + 0.5 + dn, 0, 255).astype(np.uint8)
     im = Image.fromarray(img, 'RGB')
     if path:
-        im.save(path)
+        if path.lower().endswith(('.jpg', '.jpeg')):
+            im.save(path, quality=92, subsampling=0)
+        else:
+            im.save(path)
     return im, la

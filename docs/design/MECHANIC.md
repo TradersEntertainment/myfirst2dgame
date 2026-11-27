@@ -6,6 +6,9 @@ action layer** (`ACTION.md`, binding after its own stress test): each changed ru
 *[action, 2026-11-27]*; the list is `ACTION.md` §4.3. Story, tone and look:
 `DIRECTION_V2.md` (binding). Companions: `CHAPTERS_V2.md` (the v1 puzzles), `CORE_DELTA.md`
 (what to build, the validator, the readability test). Record of the contest: `contest/`.
+*[saatli, 2026-11-27]* **Amended again for version 1 in one town** (`SAATLI.md`, binding after four stress tests): each
+changed or added rule is marked *[saatli, 2026-11-27]*; the full rules R12 (signed) and R16–R21 and K12 live in
+`SAATLI.md` §4, summarised below at R12–R21. Where a mark and older text disagree, the mark wins; no older text is deleted.
 
 > **Ateş, yakıldığı saati unutmaz.** — Fire does not forget the hour it was lit.
 > (The contest's line, *Her alev, yakıldığı saati hatırlar*, said so that it stays true when a
@@ -51,6 +54,11 @@ Numbered so that tests and data can cite them (`R5.2`). "Sky hour" is the chapte
     returns to its bundle); the chapter ends; or a script says so; *[action, 2026-11-27]* or a
     karaltı closes over the pole's open evening-side flame (`ACTION.md` A11.5). Lamps, Lokum and
     fixed flames are never touched by a karaltı. Nothing goes out by itself.
+    *[saatli, 2026-11-27]* This holds for every karaltı verb: **hunger's gulp** and **drape** make a lamp's pool count for
+    nothing for a while (tactical state, R18); the lamp keeps burning and keeps its hour. A person may put out
+    their own lamp by a routine (an unwhole household pinches its door lamp at wake, `on_wake`; Rahmi pinches
+    Sevim's), seen as a hand at a wick. The prologue ends with **Lale pinching Lokum's candle** at the cot (no
+    candle burns out by itself in the night).
 1.6 A **fixed flame** never takes another hour and cannot be put out, except where its data
     allows it once (`snuff_if`). v1 has two: **Grandpa's lantern** over the workshop door in
     Saatli (18:47, lit at sunset on his last evening; the finale's last act is putting it out)
@@ -60,6 +68,9 @@ Numbered so that tests and data can cite them (`R5.2`). "Sky hour" is the chapte
     hooked. Once `lamps_ok` latches, and only then, the strike button held at it is the
     cup-and-breathe: while held Lale cups her hands and breathes in; **letting go after at least
     1.2 s is the breath out that blows it out** (sooner, the flame leans and stands back up).
+    *[saatli, 2026-11-27]* In Saatli v1 the two fixed flames are **Grandpa's lantern** (18:47, `snuff_if: nebahat_whole`, no
+    longer `lamps_ok`) and **Sevim's lamp** on the bakery's trough shelf (03:00, `snuff_if: rahmi_whole`, put out
+    by Rahmi's own fingers at his reunion). The keeper's lantern (Kuzey) is set aside with its chapter.
 
 ### R2. When two flames meet: the younger gives
 2.1 Flames meet when Lale uses a held taper or pole on Lokum or on a flame prop, or when Lokum
@@ -95,8 +106,19 @@ taper's flame streams back to a bead (as on a hint walk, R3.3), so what is seen 
 3.2 Settling grows Lokum's reach 1.2 → 3.0 m in 0.8 s (`out_back`); getting up shrinks it in
     0.5 s. Gameplay uses the animated value: what is seen is what counts.
 3.3 On a **hint walk** (R11.3) Lokum's flame dips to a bead and his pool counts for nothing.
+    *[saatli, 2026-11-27]* **In the pack** (and in his basket on Lale's arm) his flame also dips to a bead and his pool counts
+    for nothing: the table's "in the pack" under *walking* is withdrawn. Only a Lokum walking on the ground
+    carries an hour (1.2 m, slow); settled on a paw mark he is 3.0 m.
+3.3a *[saatli, 2026-11-27]* **Carried lamps** (new source kinds): a **person-carried lamp** (Fatma's hand lamp, Hayri's lantern
+    beside the drum, a sleepwalker's lantern) moves along that person's routine path with reach 1.5 m and counts
+    for seams only once it has stopped 0.5 s; **Lale's carried lantern** (Hayri's) is a hand flame of reach 1.5 m
+    that counts only while she is grounded (the hand-flame rule above). Flames a whole household's routine lights
+    are authored `wall: false` (R12.8).
 3.4 **Anchor.** Each object of the place is tested at one point: a prop's base or authored
     `hour_anchor`; an actor's **home spot** (not where it walks), at chest height for people.
+    *[saatli, 2026-11-27]* A person's schedule may give an **`anchor` per entry** (Hilmi's step bench from 08:00, his window at
+    dusk; Hayri's bench at noon, his kiosk bed at night): the anchor is tested where the entry says the person is.
+    A karaltı reads the hour at its own position at **chest height (root + 1.2 m)**.
 3.5 **Hysteresis.** An anchor enters a pool at distance ≤ reach and leaves at > reach + 0.3 m.
 3.6 *[action, 2026-11-27, new]* **Wrapped lamps.** A karaltı may wrap only its own owner's door
     lamp, and only while that lamp burns a morning-side hour (R7.5). A wrapped lamp keeps burning
@@ -126,6 +148,10 @@ taper's flame streams back to a bead (as on a hint walk, R3.3), so what is seen 
     direction used by shadow and beam puzzles, lens catching. *[action, 2026-11-27]* Strike points
     and routine fixtures never touch Lale's body; **no hour changes any collision in v1.**
 6.3 An object's look and routine are a function of its local hour (`by: "here"`, `clock: "here"`).
+    *[saatli, 2026-11-27]* **People keep this at every hour**, morning or evening: a living person's routine is a function of the
+    local hour at their (per-entry) anchor; only their **karaltı** is limited to evening-side light (R12.4a,
+    R16.2). An evening pool on a person by day plays their evening routine (Hilmi at tavla); their karaltı stands
+    up out of their shadow only where that routine says "asleep" or "away" (R16.4).
 6.4 **Only light is added.** A pool never makes darkness: a Noon pool at night hangs laundry out
     and closes night flowers; it does not paint daylight on walls.
 6.5 **Actors** read the hour at their home spot and react after it has held 0.5 s. A cat sent to
@@ -135,11 +161,19 @@ taper's flame streams back to a bead (as on a hint walk, R3.3), so what is seen 
     a karaltı reads the hour at its own position every step, and a non-quiet morning-side pool
     (R7.5) is a wall to it (it stops at the first edge across its path, reach + 0.3 m). Its
     unveiling and calming are `ACTION.md` A11. Everything else keeps R6.5.
+    *[saatli, 2026-11-27]* **The wall, final form** (R12.4): a karaltı cannot enter a point whose local hour, read at chest
+    height, is morning-side; it may stand on a seam, the face of that wall where evening light holds it up.
+    **Flames of whole households (`wall: false`) are no wall** (R12.8): their seams pin it six seconds and let it
+    pass. **A11.3's "never within 3.5 m of a settled Lokum" is withdrawn** (it forbade the first reunion's own seam).
+    A calmed karaltı follows its escort over a navigation graph (Lokum's generated path, outside stairs, portals);
+    an uncalmed one stays on its play plane and never uses a portal.
 6.6 **Bindings smooth their output** (0.6 s) and never sweep through the hours between. Clock
     hands are the exception: they jump (`interp: step`) with a 0.15 s tick-blink.
 6.7 **Things that count time** (`per: "sky_forward"`, e.g. the X incense ember) advance only
     while the sky is turned forward and only while they live by the sky's hour. In any flame's
     light they hold still; a lens never makes them jump.
+    *[saatli, 2026-11-27]* Sevim's sourdough crock is the first taught case (Rahmi's "Ekşi Maya"): seven months in her kept
+    03:00 have held it still; carried into the sky's hour and the sky turned forward, it rises.
 6.8 **Results latch** through triggers. Moving or changing a light afterwards changes looks and
     routines, never progress.
 6.9 **Rail gates** that read a local hour are tested only on entry. Nobody is ever stranded.
@@ -172,6 +206,9 @@ taper's flame streams back to a bead (as on a hint walk, R3.3), so what is seen 
 7.5 *[action, 2026-11-27, new]* **The two sides.** Bands 1–3 (before dawn, dawn, day) are the
     **morning side**; bands 0 and 4–6 (night, sunset, blue hour, evening) are the **evening side**.
     Used by karaltılar (R3.6, R6.5a) and reunions. The seam rule built on it stays unsigned (R12).
+    *[saatli, 2026-11-27]* The seam rule is now **signed** (R12 below and `SAATLI.md` §4). The dial pairs every numeral with one
+    hour on each side exactly on this line: numeral N's morning hour **M(N) = N for 4–12, N + 12 for 1–3**, its
+    evening hour M(N) + 12.
 
 ### R8. Lenses
 8.1 **Şafak / Dawn 06:05 · Öğle / Noon 12:00 · Mavi Saat / Blue Hour 20:00 · Akşam / Evening
@@ -181,6 +218,9 @@ taper's flame streams back to a bead (as on a hint walk, R3.3), so what is seen 
     itself and never runs out.
 8.3 Each chapter's arc leaves out an hour the place still needs; a lens caught earlier brings it.
     A puzzle may need only lenses caught earlier on the journey (validator V9).
+*[saatli, 2026-11-27]* **No lenses in version 1.** Saatli is one town: fire crosses by being kept, not by lenses. The twelve
+empty sockets on the rim stay empty, left for later towns; R2.3's lens kindling and R10's lens selector are
+dormant (W / S and the D-pad are given to *öbür yarı*, R19).
 
 ### R9. Beams (XII only)
 9.1 The lighthouse beam carries its lamp's hour. An anchor is in the beam's light when it lies
@@ -213,6 +253,11 @@ open, push) = B / E; E on the keyboard keeps every standing fire act of the tabl
 Pole meetings resolve **on press**; tap-or-hold-on-release is kept only for E and taper acts. The
 astrolabe and kindling need Lale **grounded and slower than 0.5 m/s**.
 
+*[saatli, 2026-11-27]* **Öbür yarı** (the other lap): with the astrolabe raised, **W** or **D-pad up** shows the same numeral on the
+other lap ghosted and **commits after a 0.4 s hold** (release before cancels): the sky hand jumps forward if the
+way is open, else backward round the clock (R19's tooth). Stick ←/→ and LB / RB still turn the sky; the sky hand
+has a **soft detent five minutes past each of the twelve studs** (§2.1).
+
 ### R11. Lokum
 11.1 His candle is a flame like any other. Each chapter's data sets it at the start: out, or
      struck at the start hour.
@@ -229,6 +274,7 @@ astrolabe and kindling need Lale **grounded and slower than 0.5 m/s**.
 - **R12 Seams — placeholder, not signed.** Where a non-quiet morning-side pool and a non-quiet
   evening-side pool both reach, the overlap is a seam; hours still never mix; a seam matters only to
   karaltılar and reunions. Nothing seam-dependent is built before this rule is signed (PREMISE_V3 §7).
+  *[saatli, 2026-11-27]* **R12 is signed; this placeholder is superseded** by the final form below.
 - **R13 Strike points** (`ACTION.md` A9): authored per asset; routine fixtures exist only in the
   states their local hour gives them and read it only from settled sources; never collide with Lale;
   never feed a trigger.
@@ -236,6 +282,53 @@ astrolabe and kindling need Lale **grounded and slower than 0.5 m/s**.
   an occupied window; people are soft obstacles.
 - **R15 Sockets** (`ACTION.md` A12): a pole planted and held at a socket is a 1.5 m pool (R3.1); its
   release moves only light; sockets are deliveries for V7/V14.
+
+### R12 (final) and R16–R21 *[saatli, 2026-11-27, new]* — full text `SAATLI.md` §4
+- **R12 Dikiş — the seam (signed).** For a non-quiet morning-side flame M and a non-quiet evening-side flame E in one
+  room, neither wrapped nor draped, with overlapping reaches, the seam is the set of points inside both reaches
+  **within 0.25 m of the plane bisecting their flame points** (a 0.5 m sheet), growing and moving with its pools in
+  0.8 s. Look: the motes of both pools drift to it and **stop**, a still curtain of two colours side by side; two
+  crossing coloured shadows on anything standing in it; both hour voices within 1 m; **no ring, no ground mark, no glow
+  of its own.** Hours still never mix (R5 and R3.5 unchanged). Karaltılar read at chest height (R3.4 mark); (a) exist
+  only where evening-side; (b) cannot enter morning-side points except `wall: false` pools; (c) an unveiled one reaching
+  a seam is calmed; (d) a calmed one stands on the sheet's evening half, costume and prop in colour, turned to its
+  window; (d′) when a seam goes during a turn it stays put and follows no one while the astrolabe is raised; (e) it
+  moves with a seam moving ≤ 0.6 m/s (not *freeze*); (f′) **on a seam it reads E's hour**, so it survives a turn into
+  the morning side (the dawn island). R12.5 sleepwalkers stop at seams; R12.6 whole households' seams **pin** uncalmed
+  karaltılar six seconds; R12.7 only karaltılar, sleepwalkers, reunions and pins read seams; **R12.8 a whole house
+  lets the night pass** (`wall: false`).
+- **R16 The dial.** Numeral N, M(N), E(N) (R7.5 mark). **The right hour is the numeral cell** [M(N), M(N) + 45 min),
+  cut at any band edge, replacing A11.1's band (band kept as the fallback if the clock test fails); a right band outside
+  the cell is a **near miss** (the cloth lifts to the shoulders and falls back); **a wrong band feeds the karaltı**
+  (+1.0 m reach until the sky is next turned or it is lifted). People keep R6.3 at every hour (mark); **loose shadow**
+  (noon): an evening pool on a person whose routine there says asleep or away lets their karaltı stand up and walk inside
+  that pool only, keeping its verb on tactical state, never lifted. **Karaltı time:** a karaltı walks from E(N) − 0.5 h
+  to + 1.5 h; **every karaltı freezes during a sky turn**; otherwise it stands at its station outside its own lit window.
+- **R17 Following and sleepwalking.** A calmed karaltı follows the nearest moving flame of its right hour within 6 m
+  (Lale's pole or taper, a walking Lokum, a person-carried lamp), keeping its distance, ≤ 1.6 m/s, over the navigation
+  graph; at forks it takes its own loop's way unless walled by morning light; it keeps its verb only where its data says
+  so and never on a seam or within 3 m of its threshold. **Sleepwalker** (midnight): a morning pool on a sleeping person
+  wakes their morning half, who walks the routine on morning-side ground only and stands asleep at the edge; never struck;
+  karaltılar press at its light and a draping one may drape the lamp that holds it.
+- **R18 Verbs** (closed list, tactical state only, never a latch, a routine- or sleepwalker-opened door, a door in a
+  remaining reunion's witness, or whether a flame is lit): hunger (with its gulp), wrap (a wrapped karaltı refuses the
+  lift), patrol (a tap caps any open pole flame within 3 m; the silent whistle), drape (cloths fall when the sky leaves
+  the evening side), speed, freeze (led by darkness when calmed; its seam forms around it), none. **Overwhelm:** the hood
+  shuts, the screen takes the person's grief for 1.5 s, she is set down beside the nearest burning flame she can rekindle
+  from; nothing else is lost.
+- **R19 The tooth.** While the tower is stopped the sky cannot cross sunrise in either direction; it ratchets against a
+  brass tooth a minute short; no flame can be struck at sunrise; the tooth lifts when the clock runs. Replaces F's
+  `time_unlock`.
+- **R20 The reunion.** Conditions: the household's morning latch set and its date reached; the threshold within 1.0 m of
+  a seam (M in the person's morning band, E any non-quiet evening flame); the morning soul at the threshold; the calmed
+  karaltı on the seam; the sky in a turning window (tan: civil dawn to the tooth; gurup: sunset ± 30 min); Lale, having
+  raised the astrolabe, **does the household's one close two-hand act**, which is the trigger. Nebahat's evening soul at
+  her window stands in for a karaltı (R20.6); Lale's own is lifted only by the real sunrise (R20.5).
+- **R21 What persists.** One table in `SAATLI.md` §4 decides it: flames keep their hours across turns and nights
+  (except `on_wake` pinches); latches, routine-opened doors and moved things persist; a calmed karaltı stays where she
+  left it across a turn and a night (if its spot is morning-lit when the sky rests, it reappears at the nearest
+  evening-side point of that pool's edge); drape cloths and feeding end with the evening; uncalmed karaltılar leave one
+  authored trace on tactical state.
 
 ---
 
@@ -246,6 +339,11 @@ The thin brass arc with the sun or moon (the **sky hand**) as before, inside a f
 **rim ring**: 24 hours as a circle, the chapter's arc its only bright part, the twelve lens
 sockets at their hours (06:05, 08, 10, 12, 14, 16, 18, 19, 20, 22, 23, 00), owned ones glowing in
 their band. No numbers.
+*[saatli, 2026-11-27]* In Saatli the rim also carries **twelve brass studs, no digits**, at the twelve morning hours M(N)
+(04:00 … 15:00), matching the tower's face; a whole household's stud is polished bright (the rim and the workshop's
+clock wall are the map of who is whole). The sky hand rests in a **soft detent five minutes past each stud**; the
+glyph of the lamp the pole last copied sits by its stud. The two turning windows of the date (tan, gurup) show as two
+bright arcs that drift through the forty days and leap an hour on 31 October. The lens sockets stay empty in v1.
 - **Lokum's flame glyph** sits on the ring at his flame's hour in its band, hollow when out.
   When Lale turns, the sky hand moves and the glyph stays: *the flame keeps its hour*, drawn.
 - **Selector:** a brass ring around the sky hand or one owned socket; a ↑/↓ glyph until first
@@ -370,14 +468,24 @@ Each property names the check that proves it (`CORE_DELTA.md` §5). None is assu
   which no puzzle progress condition may read (morning puzzles are agent-free: no karaltı is in a
   space while a progress condition there is open; V23). On load and checkpoint the memory is
   cleared and resolved fresh. — D5.
+  *[saatli, 2026-11-27]* Also each lamp's **drape** state and each lamp's **gulp** timer (R18), and each karaltı's feeding
+  (+1.0 m), all of which end with the evening or the next turn; no puzzle progress condition may read any of them.
+  The town snapshot carried across dates holds only flames and their hours, latches, moved things, door states and
+  calmed karaltılar' positions (`SAATLI.md` R21).
 - **K3 Every flame the player lit can be put out or rekindled** from wherever she can be
   afterwards: Lokum by E (match, lens) or a hold-E; lamps by a hold-E or by a younger flame;
   tapers and the pole by a pinch. *[action, 2026-11-27]* With the pole: the cap (tap) puts the
   pole out, the cap held 0.6 s puts out a lamp or Lokum. Fixed flames sit near no progress anchor
   whose need they do not meet. — V3, V4.
+  *[saatli, 2026-11-27]* Exempt by name: **reunion thresholds** inside a fixed flame's reach (Rahmi's, by Sevim's lamp;
+  Nebahat's, by his lantern), each with a proof that a non-fixed, non-quiet morning flame owns the morning soul's
+  anchor (V4′).
 - **K4 Canonical reset.** From any reachable state: call Lokum, rekindle him from the sky, put
   out or rekindle every other flame, turn the sky. — proven per puzzle by V14 (the flame-graph
   search) on top of the rail reachability of V3.
+  *[saatli, 2026-11-27]* V14's band quantisation becomes **numeral-cell quantisation** (V15′); and K4 is proven **per
+  reunion** (V31): from any spot a calmed karaltı can be left, a lead to its threshold exists over evening-side
+  ground under every interlock state of every legal order.
 - **K5 Witnesses.** Every hour condition on the progress path has a producible hour and a
   placement that delivers it. — V6–V9, V15, V17; `--solve` replays one witness per puzzle.
 - **K6 Rail.** Hour gates are tested on entry. — V11. *[action, 2026-11-27]* **Portals**: hour
@@ -389,6 +497,9 @@ Each property names the check that proves it (`CORE_DELTA.md` §5). None is assu
   back to its bundle; wrong hours are harmless and always show something true. *[action,
   2026-11-27]* A wrong hour on the pole passes through a karaltı harmlessly; only evening-side fire
   held near one can be closed over (K10).
+  *[saatli, 2026-11-27]* Amended for the owner's evening: **a wrong band feeds the karaltı** (it swells; reach +1.0 m until
+  the sky is next turned or it is lifted). It costs time and danger, never progress: nothing but the pole's fire is
+  ever lost (K10).
 - **K9 Two lines** *[action, 2026-11-27]*. Every set piece and iron lane has a lower line that
   always continues onward on the ground. — V22.
 - **K10 Only the pole's fire is lost** *[action, 2026-11-27]*. Nothing else can be lost by failure;
@@ -396,6 +507,10 @@ Each property names the check that proves it (`CORE_DELTA.md` §5). None is assu
 - **K11 Lokum can always be reached** *[action, 2026-11-27]*. From every foothold Lale can reach
   there is a path back to a node where Lokum answers *come*; no barrier on a Lokum-only route is
   lower than full height. — V24, V25.
+- **K12 A calendar, never a punishment** *[saatli, 2026-11-27]*. The date moves only when Lale sleeps on the cot, and the cot
+  accepts her only after the date's story latch (keyed to latches, not counts). The refusal is shown once (she looks
+  at the window and the light under the door); nothing is lost by the date moving. The player's real hour of day is
+  not offered in v1.
 
 ---
 
@@ -409,6 +524,8 @@ Each property names the check that proves it (`CORE_DELTA.md` §5). None is assu
   flames that age or go out by weather; herding with pool edges (*[action, 2026-11-27]* except
   karaltılar, R6.5a); "stay anywhere" for Lokum (paw marks keep the solution space finite and
   provable).
+- *[saatli, 2026-11-27]* Still not in v1: "stay anywhere" for Lokum (every Lokum position a witness uses is a disc, V36; his
+  basket is an ordinary pack ride); lenses; a karaltı putting out or rekindling any flame; mixing hours on a seam.
 - *[action, 2026-11-27]* Dash, double jump, wall jump, rope simulation, hour-dependent collision,
   launch props, depth lanes, a combo counter or score, burn timers, unnamed karaltılar.
 - A prologue tableau: no frozen water, no bird mid-flap. Saatli sleeps and breathes.
@@ -534,3 +651,6 @@ From `contest/scout.json`.
     karaltı can close over the pole's fire), R1.6 (the lantern's one rule), R2.1–2.2 (the sweep;
     contact step), R3.1 (socket row; hand flames grounded), R3.6, R6.2, R6.5a, R6.9, R7.5, R10, R12–
     R15, K2, K3, K6–K11, §6's hand column and §8. Everything else above is unchanged.
+21. *[saatli, 2026-11-27]* **Version 1 in one town** (`SAATLI.md`, after four stress tests, 73 findings decided in its Appendix A)
+    marks the header, R1.5, R1.6, R3.3, R3.3a, R3.4, R6.3, R6.5a, R6.7, R7.5, R8, R10, R12 (signed), R16–R21, §2.1,
+    K2, K3, K4, K8, K12 and §8. Everything else above is unchanged.

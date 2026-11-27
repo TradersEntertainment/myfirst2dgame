@@ -5,6 +5,7 @@
 // first) and determinism at 1/120 s steps. Run: make -C native/demo test (every configuration).
 //
 //   rumble_tests [filter]
+#include <cstddef>
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
@@ -144,7 +145,9 @@ void test_items_ladder(Suite& s) {
     s.expect(items[0].name_en == "Low motor (heavy) alone at 0.10", "first rung named: " + items[0].name_en);
     s.expect(items[17].name_en == "High motor (thin) alone at 0.90", "last rung named: " + items[17].name_en);
     // UTF-8 written as escapes in the shell tree reads back as Turkish text.
-    s.expect(items[0].name_tr == "Düşük motor (ağır) tek başına 0.10", "Turkish name of the first rung: " + items[0].name_tr);
+    // "Ağır" / "ince": the words of the owner's phase 0 question; the Turkish decimal comma.
+    s.expect(items[0].name_tr == "Ağır motor tek başına 0,10", "Turkish name of the first rung: " + items[0].name_tr);
+    s.expect(items[17].name_tr == "İnce motor tek başına 0,90", "Turkish name of the last rung: " + items[17].name_tr);
 }
 
 void test_items_pulses(Suite& s) {
@@ -172,6 +175,9 @@ void test_items_pulses(Suite& s) {
     }
     s.expect(pulses == 8, "8 pulse items (33 / 45 / 67 / 90 ms on each motor)");
     s.expect(find_item("High motor pulse 33 ms (4 steps = 33.3 ms), 3 times") >= 0, "the 33 ms high pulse is named");
+    const std::int32_t p33 = find_item("High motor pulse 33 ms (4 steps = 33.3 ms), 3 times");
+    s.expect(p33 >= 0 && items[static_cast<std::size_t>(p33)].name_tr == "İnce motor darbesi 33 ms (4 adım = 33,3 ms), 3 kez",
+             "its Turkish name: " + (p33 >= 0 ? items[static_cast<std::size_t>(p33)].name_tr : std::string()));
 }
 
 void test_items_action_table(Suite& s) {
@@ -361,6 +367,86 @@ void test_pulses_never_lost(Suite& s) {
     }
 }
 
+// Above 120 fps a frame can run no step: while an item plays the level of the step about to run is sent, never
+// a 0 / 0 that would stop and restart the motors mid-pattern (the owner's PC ran at 122 fps, MaxFPS 0).
+void test_no_gaps_above_120_fps(Suite& s) {
+    const float rates[3] = {122.0f, 144.0f, 240.0f};
+    for (std::int32_t r = 0; r < 3; ++r) {
+        RumblePage page;
+        open_at(page, 4);   // low 0.50, one second
+        const float dt = 1.0f / rates[r];
+        RumbleOutput o = page.update(dt, key_play());
+        std::int32_t zero = 0;
+        std::int32_t frames = 0;
+        while (page.is_playing() && frames < 1000) {
+            if (o.low == 0.0f) ++zero;
+            o = page.update(dt, no_keys);
+            ++frames;
+        }
+        s.expect(zero == 0, "a 0.50 rung at " + num(static_cast<double>(rates[r])) + " fps: no 0 / 0 frame while it plays (" +
+                                num(static_cast<double>(zero)) + " of " + num(static_cast<double>(frames)) + ")");
+        o = page.update(dt, no_keys);
+        o = page.update(dt, no_keys);
+        s.expect(o.low == 0.0f && !page.is_playing(), "and 0 once it ended");
+    }
+}
+
+// What the pad really receives: whole frames. The page measures each delivered pulse.
+void test_pulse_delivered(Suite& s) {
+    const std::int32_t at = find_item("Low motor pulse 45 ms (5 steps = 41.7 ms), 3 times");
+    RumblePage page;
+    open_at(page, at);
+    const float dt = 1.0f / 60.0f;
+    page.update(dt, key_play());
+    bool ended = false;
+    for (std::int32_t i = 0; i < 40 && !ended; ++i) {
+        page.update(dt, no_keys);
+        ended = page.pulse_ended(RumbleMotor::Low);
+    }
+    const stdemo::RumbleDelivered& d = page.last_delivered(RumbleMotor::Low);
+    s.expect(ended && d.frames == 3, "at 60 fps the 5-step (41.7 ms) pulse is sent for 3 frames (" + num(static_cast<double>(d.frames)) + ")");
+    s.expect(d.us >= 49990 && d.us <= 50010, "which is 50 ms delivered (" + num(static_cast<double>(d.us)) + " us)");
+    std::vector<std::string> lines;
+    page.text_lines(lines);
+    bool shown = false;
+    for (const std::string& l : lines) shown = shown || l == "Son darbe kola giden: ağır 50,0 ms (3 kare) · ince -";
+    s.expect(shown, "the page shows what was delivered, Turkish first");
+}
+
+// The names of later phases' patterns are not on the page (their gates ask for verbs found without
+// instructions and for the figure described in the owner's own words); the log keeps them.
+void test_later_phase_names_hidden(Suite& s) {
+    const std::int32_t copy = find_item("Sweep -> the pole takes, deliberate copy (weight then click)");
+    const std::int32_t lifted = find_item("Karalti lifted (unveil)");
+    const std::int32_t landing = find_item("Landing at 9.5 m/s (hardest)");
+    s.expect(copy >= 0 && lifted >= 0 && landing >= 0, "the rows exist");
+    s.expect(stdemo::rumble_item_label_tr(copy).find("kopya") == std::string::npos &&
+                 stdemo::rumble_item_label_en(copy).find("copy") == std::string::npos &&
+                 stdemo::rumble_item_label_tr(copy).find("C aşaması") != std::string::npos,
+             "phase C's copy row shows a neutral label: " + stdemo::rumble_item_label_tr(copy));
+    s.expect(stdemo::rumble_item_label_tr(lifted).find("Karaltı") == std::string::npos &&
+                 stdemo::rumble_item_label_en(lifted).find("Karalti") == std::string::npos,
+             "phase D's rows never name the figure: " + stdemo::rumble_item_label_tr(lifted));
+    s.expect(stdemo::rumble_item_label_tr(landing) == stdemo::rumble_items()[static_cast<std::size_t>(landing)].name_tr,
+             "phase A's landing rows keep their names");
+    std::int32_t hidden = 0;
+    for (std::int32_t i = 0; i < static_cast<std::int32_t>(stdemo::rumble_items().size()); ++i) {
+        const RumbleItem& it = stdemo::rumble_items()[static_cast<std::size_t>(i)];
+        const std::string tr = stdemo::rumble_item_label_tr(i);
+        if (!stdemo::rumble_item_named_on_page(it)) {
+            ++hidden;
+            s.expect(tr.find("Karalt") == std::string::npos && tr.find("kopya") == std::string::npos &&
+                         tr.find("Sırık") == std::string::npos && tr.find("Savuruş") == std::string::npos,
+                     "no later verb on the page: " + tr);
+        }
+    }
+    s.expect(hidden == 31, "31 rows of later phases and of the game are neutral on the page (" + num(static_cast<double>(hidden)) + ")");
+    RumblePage page;
+    open_at(page, copy);
+    page.update(step, key_play());
+    s.expect(page.playing_name().find("deliberate copy") != std::string::npos, "the log still names it: " + page.playing_name());
+}
+
 void test_keys(Suite& s) {
     RumblePage page;
     s.expect(!page.is_open(), "the page starts closed");
@@ -401,23 +487,23 @@ void test_text_and_names(Suite& s) {
              "closed: one Turkish line and its English line");
     page.update(step, key_toggle());
     page.text_lines(lines);
-    s.expect(lines.size() == 12, "open: six Turkish / English pairs, got " + num(static_cast<double>(lines.size())));
+    s.expect(lines.size() == 14, "open: seven Turkish / English pairs, got " + num(static_cast<double>(lines.size())));
     s.expect(lines.size() >= 2 && lines[0] == "Titreşim deneme sayfası (his laboratuvarı, aşama 0)" &&
                  lines[1] == "Rumble test page (feel lab, phase 0)",
              "the title, Turkish first");
-    s.expect(lines.size() >= 4 && lines[2] == "1/64 · Düşük motor (ağır) tek başına 0.10" &&
+    s.expect(lines.size() >= 4 && lines[2] == "1/64 · Ağır motor tek başına 0,10" &&
                  lines[3] == "1/64 · Low motor (heavy) alone at 0.10",
              "the item line names the item: " + (lines.size() >= 3 ? lines[2] : std::string()));
     s.expect(page.playing_name().empty(), "nothing playing: no name");
     page.update(step, key_next());
     page.update(step, key_play());
-    s.expect(page.playing_name() == "Düşük motor (ağır) tek başına 0.20 / Low motor (heavy) alone at 0.20",
+    s.expect(page.playing_name() == "Ağır motor tek başına 0,20 / Low motor (heavy) alone at 0.20",
              "the name of what plays (for the log): " + page.playing_name());
     page.text_lines(lines);
     s.expect(lines.size() >= 8 && lines[6].find("Çalıyor") == 0 && lines[7].find("Playing") == 0 &&
-                 lines[7].find("low 0.20") != std::string::npos,
+                 lines[7].find("heavy (low) 0.20") != std::string::npos && lines[6].find("ağır 0,20") != std::string::npos,
              "playing line with the levels: " + (lines.size() >= 8 ? lines[7] : std::string()));
-    s.expect(lines.size() >= 10 && lines[8] == "Taban 0.12: altındaki değerler gönderilmez", "the floor line");
+    s.expect(lines.size() >= 10 && lines[8] == "Taban 0,12: altındaki değerler gönderilmez", "the floor line");
 }
 
 // The same frame times and the same keys give the same levels bit for bit.
@@ -513,6 +599,9 @@ int main(int argc, char** argv) {
         {"floor_rung_and_cycle", test_floor_rung_and_cycle},
         {"ladder_on_the_page", test_ladder_on_the_page},
         {"pulses_never_lost", test_pulses_never_lost},
+        {"no_gaps_above_120_fps", test_no_gaps_above_120_fps},
+        {"pulse_delivered", test_pulse_delivered},
+        {"later_phase_names_hidden", test_later_phase_names_hidden},
         {"keys", test_keys},
         {"text_and_names", test_text_and_names},
         {"determinism_1_120", test_determinism},

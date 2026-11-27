@@ -724,6 +724,21 @@ ST_TEST(body_2_3_roll_needs_stick_forward_and_2_6) {
     ST_EXPECT(l2.landed && l2.cls == LandingClass::Hard);
 }
 
+ST_TEST(body_2_3_roll_boundary_2_6_m_s_ground_speed) {
+    // 2.3: a roll needs ground speed >= 2.6 m/s; 2.59 is hard, 2.60 rolls (run off the 1.6 m ledge)
+    const float speeds[2] = {2.59f, 2.60f};
+    const LandingClass want[2] = {LandingClass::Hard, LandingClass::Roll};
+    for (std::int32_t i = 0; i < 2; ++i) {
+        Rig r(body_test::ledge(1.6f));
+        FeelBody fb;
+        fb.run_speed = speeds[i];
+        r.t = derive_body_tuning(fb);
+        r.place(-3.0f, 1.6f);
+        const body_test::Landing l = body_test::drop_from(r, 1.0f, 0);
+        ST_EXPECT(l.landed && l.cls == want[i]);
+    }
+}
+
 ST_TEST(body_2_3_pelvis_drop_range) {
     const FeelBody p;
     ST_EXPECT_NEAR(landing_pelvis_drop(p, 0.0f), 0.05f, 1e-6);
@@ -806,6 +821,52 @@ ST_TEST(body_A14_2_void_cut_60_steps_to_last_6_step_safe_landing) {
     body_test::fall_in_void(r, cut, back);
     ST_EXPECT(cut && back);
     ST_EXPECT_NEAR(r.s.pos.x, 5.5f, 1e-6);
+}
+
+ST_TEST(body_A14_2_foothold_is_the_landing_not_the_brink) {
+    // A14.2: the foothold is where the last >= 6-step safe stretch began, not where she last walked.
+    // Floor to x 0, a 1.2 m void, floor beyond; walking right with the stick held from x -6 for 6 s
+    // gives exactly one cut, and she comes back at x -6, not at the brink (the old defect: 12 cuts
+    // in 15 s, each 106 steps after the last, because she stood again at x -0.226).
+    Collision c;
+    c.segments.push_back(body_test::seg(-10.0f, 0.0f, 0.0f, 0.0f, true));
+    c.segments.push_back(body_test::seg(0.0f, -6.0f, 0.0f, 0.0f, true));
+    c.segments.push_back(body_test::seg(1.2f, -6.0f, 1.2f, 0.0f, true));
+    c.segments.push_back(body_test::seg(1.2f, 0.0f, 10.0f, 0.0f, true));
+    CollisionBox v;
+    v.lo = Vec2{0.0f, -6.0f};
+    v.hi = Vec2{1.2f, -0.6f};
+    c.voids.push_back(v);
+    Rig r(c);
+    r.place(-6.0f, 0.0f);
+    std::int32_t cuts = 0;
+    float back_x = 99.0f;
+    for (std::int32_t k = 0; k < 720; ++k) {
+        r.step(body_test::moving(0.5f));
+        if (r.had(BodyEventKind::VoidCut)) ++cuts;
+        const BodyEvent* e = r.find(BodyEventKind::Respawned);
+        if (e != nullptr) back_x = e->at.x;
+    }
+    ST_EXPECT(cuts == 1);
+    ST_EXPECT_NEAR(back_x, -6.0f, 0.01);  // where she stood on her first step
+    // A landing that lasted: jump onto the floor at about x -3, stand 6 steps, walk into the void.
+    Rig q(c);
+    q.place(-8.0f, 0.0f);
+    for (std::int32_t i = 0; i < 10; ++i) q.step(BodyInput{});
+    q.s.pos = Vec2{-3.0f, 0.5f};
+    q.s.phase = BodyPhase::Airborne;
+    q.ev.clear();
+    launch_body(q.s, q.t, 0.05f, 0.0f, q.ev);
+    float landed_x = 99.0f;
+    for (std::int32_t k = 0; k < 200 && landed_x > 50.0f; ++k) {
+        q.step(BodyInput{});
+        if (q.had(BodyEventKind::Landed)) landed_x = q.s.pos.x;
+    }
+    for (std::int32_t i = 0; i < 6; ++i) q.step(BodyInput{});
+    ST_EXPECT_NEAR(q.s.foothold.x, landed_x, 1e-6);
+    for (std::int32_t k = 0; k < 600 && !q.had(BodyEventKind::Respawned); ++k) q.step(body_test::moving(0.5f));
+    ST_EXPECT(q.had(BodyEventKind::Respawned));
+    ST_EXPECT_NEAR(q.s.pos.x, landed_x, 1e-6);
 }
 
 ST_TEST(body_A14_2_drop_deeper_than_4_m_cuts_back) {
@@ -963,6 +1024,65 @@ ST_TEST(body_edge_ceiling_directly_above) {
     // walking under it is fine
     for (std::int32_t k = 0; k < 60; ++k) r.step(body_test::moving(1.0f));
     ST_EXPECT(r.s.pos.x > 1.0f);
+}
+
+ST_TEST(body_edge_step_up_needs_headroom) {
+    // 2.3 step_up: garden steps under a 1.80 m ceiling. The 0.18 m step would put her head at 1.88,
+    // so the step blocks her like a wall; walking, then jumping, the head never passes 1.80.
+    Collision c;
+    c.segments.push_back(body_test::seg(-5.0f, 0.0f, 1.0f, 0.0f));
+    c.segments.push_back(body_test::seg(1.0f, 0.0f, 1.0f, 0.18f));
+    c.segments.push_back(body_test::seg(1.0f, 0.18f, 9.0f, 0.18f));
+    c.segments.push_back(body_test::seg(0.5f, 1.80f, 9.0f, 1.80f));
+    Rig r(c);
+    r.place(0.0f, 0.0f);
+    float head = 0.0f;
+    for (std::int32_t k = 0; k < 240; ++k) {
+        r.step(body_test::moving(1.0f));
+        head = max_of(head, r.s.pos.y + r.t.p.box_height);
+    }
+    ST_EXPECT(head <= 1.80f + 1e-4f);
+    ST_EXPECT(r.s.pos.y == 0.0f && r.s.pos.x < 1.0f - 0.2f);
+    BodyInput j = body_test::moving(1.0f);
+    j.jump_pressed = true;
+    j.jump_held = true;
+    for (std::int32_t k = 0; k < 120; ++k) {
+        r.step(j);
+        j.jump_pressed = false;
+        head = max_of(head, r.s.pos.y + r.t.p.box_height);
+    }
+    ST_EXPECT(head <= 1.80f + 1e-4f);
+    // with headroom (the same steps, no ceiling) she walks up them
+    Collision open = c;
+    open.segments.pop_back();
+    Rig q(open);
+    q.place(0.0f, 0.0f);
+    for (std::int32_t k = 0; k < 240; ++k) q.step(body_test::moving(1.0f));
+    ST_EXPECT_NEAR(q.s.pos.y, 0.18f, 1e-5);
+}
+
+ST_TEST(body_edge_overlapping_ceiling_stops_the_rise) {
+    // A ceiling the box top already overlaps (placed with the head 1 cm into a 1.69 m ceiling) is a
+    // hit at t = 0: a jump bumps on its first step and the head never rises through it.
+    Collision c;
+    c.segments.push_back(body_test::seg(-500.0f, 0.0f, 500.0f, 0.0f));
+    c.segments.push_back(body_test::seg(-5.0f, 1.69f, 5.0f, 1.69f));
+    Rig r(c);
+    r.place(0.0f, 0.0f);
+    BodyInput j;
+    j.jump_pressed = true;
+    j.jump_held = true;
+    bool bumped = false;
+    float head = 0.0f;
+    for (std::int32_t k = 0; k < 120; ++k) {
+        r.step(j);
+        j.jump_pressed = false;
+        bumped = bumped || r.had(BodyEventKind::HeadBump);
+        head = max_of(head, r.s.pos.y + r.t.p.box_height);
+    }
+    ST_EXPECT(bumped);
+    ST_EXPECT(head <= 1.70f + 1e-4f);
+    ST_EXPECT(r.s.phase == BodyPhase::Grounded);
 }
 
 ST_TEST(body_edge_landing_exactly_on_a_one_way_lip) {

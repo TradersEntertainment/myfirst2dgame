@@ -17,6 +17,8 @@
 #                    STUB_CANDIDATE_<TAG>): cand-a = force_feedback_a + app_focus, cand-b = force_feedback_b +
 #                    app_focus (feel lab phase 0, two force-feedback candidates). The normal runs declare no
 #                    candidate, so they compile the fallback. Only for files that contain "requires".
+#         cand-ab  = clang++, wide, BOTH candidate sets declared (the likely real engine: IInputInterface
+#                    exists everywhere): the shell must still prefer candidate (a). Only with "requires".
 # Exit status: 0 when every compile and the lint pass, 1 otherwise.
 # Environment: MOCK_JOBS (default 2), MOCK_LOGS (default /tmp/sunturn-stubs/logs),
 #              MOCK_SRC (default <repo>/Sunturn/Source/Sunturn; the self-test points it at a copy).
@@ -85,6 +87,7 @@ for f in "${FILES[@]}"; do
 		printf '%s %s %s\n' clang++ fallback "$f" >>"$JOBLIST"
 		printf '%s %s %s\n' clang++ cand_a "$f" >>"$JOBLIST"
 		printf '%s %s %s\n' clang++ cand_b "$f" >>"$JOBLIST"
+		printf '%s %s %s\n' clang++ cand_ab "$f" >>"$JOBLIST"
 	fi
 done
 
@@ -103,14 +106,15 @@ xargs -P "$JOBS" -L 1 bash -c '
 	[ "$mode" = fallback ] && def=(-DSTUB_FALLBACK_BRANCHES)
 	[ "$mode" = cand_a ] && def=(-DSTUB_CANDIDATE_FORCE_FEEDBACK_A -DSTUB_CANDIDATE_APP_FOCUS)
 	[ "$mode" = cand_b ] && def=(-DSTUB_CANDIDATE_FORCE_FEEDBACK_B -DSTUB_CANDIDATE_APP_FOCUS)
+	[ "$mode" = cand_ab ] && def=(-DSTUB_CANDIDATE_FORCE_FEEDBACK_A -DSTUB_CANDIDATE_FORCE_FEEDBACK_B -DSTUB_CANDIDATE_APP_FOCUS)
 	log="'"$LOGS"'/$(basename "$f" .cpp).$cc.$mode.log"
 	if "$cc" "${COMMON[@]}" "${extra[@]}" "${def[@]}" "$f" >"$log" 2>&1; then echo PASS >"$log.status"; else echo FAIL >"$log.status"; fi
 ' <"$JOBLIST"
 
 # 4. table
 FAILS=0
-printf '\n%-34s %-11s %-11s %-11s %-11s %-11s %-11s %-11s\n' "file" "clang/wide" "clang/fmt" "gcc/wide" "gcc/fmt" "fallback" "cand-a" "cand-b"
-printf '%-34s %-11s %-11s %-11s %-11s %-11s %-11s %-11s\n' "----" "----------" "---------" "--------" "-------" "--------" "------" "------"
+printf '\n%-34s %-11s %-11s %-11s %-11s %-11s %-11s %-11s %-11s\n' "file" "clang/wide" "clang/fmt" "gcc/wide" "gcc/fmt" "fallback" "cand-a" "cand-b" "cand-ab"
+printf '%-34s %-11s %-11s %-11s %-11s %-11s %-11s %-11s %-11s\n' "----" "----------" "---------" "--------" "-------" "--------" "------" "------" "-------"
 for f in "${FILES[@]}"; do
 	b="$(basename "$f" .cpp)"
 	row=()
@@ -125,7 +129,7 @@ for f in "${FILES[@]}"; do
 			row+=("$s")
 		done
 	done
-	for mode in fallback cand_a cand_b; do
+	for mode in fallback cand_a cand_b cand_ab; do
 		if grep -q 'requires' "$f"; then
 			s="$(cat "$LOGS/$b.clang++.$mode.log.status" 2>/dev/null || echo MISSING)"
 			if [ "$s" != PASS ]; then
@@ -138,11 +142,12 @@ for f in "${FILES[@]}"; do
 			row+=("-")
 		fi
 	done
-	printf '%-34s %-11s %-11s %-11s %-11s %-11s %-11s %-11s\n' "$(basename "$f")" "${row[@]}"
+	printf '%-34s %-11s %-11s %-11s %-11s %-11s %-11s %-11s %-11s\n' "$(basename "$f")" "${row[@]}"
 done
 echo "(logs: $LOGS/<file>.<compiler>.<mode>.log; FAIL(n) = number of lines mentioning 'error';"
 echo " fallback = clang++ with the requires-guarded engine API hidden; cand-a / cand-b = clang++ with one set of"
-echo " UNSURE candidate engine API declared (facts \"candidate\"); these three only for files that use requires)"
+echo " UNSURE candidate engine API declared (facts \"candidate\"); cand-ab = both sets declared (a must win);"
+echo " these four only for files that use requires)"
 
 # 5. lint
 LINT_RC=0

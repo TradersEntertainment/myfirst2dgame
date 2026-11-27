@@ -126,6 +126,7 @@ bool World::init(const Chapter& c, const Catalog& catalog, Log& log, const World
     script_lock_ = 0;
     hold_left_ = 0;
     step_index = 0;
+    next_serial_ = 1;
     flicker_t_ = 0.0f;
 
     time_spec = c.time;
@@ -148,8 +149,12 @@ bool World::init(const Chapter& c, const Catalog& catalog, Log& log, const World
     ride_done.assign(c.rides.size(), 0);
 
     // body
-    body_ = config.body_factory ? config.body_factory() : nullptr;
-    if (!body_) body_ = std::make_unique<RailBody>();
+    {
+        std::unique_ptr<PlayerBody> inner = config.body_factory ? config.body_factory() : nullptr;
+        if (!inner) inner = std::make_unique<RailBody>();
+        body_ = std::make_unique<GuardedBody>(std::move(inner));  // the seam trusts no body (finite values only)
+        body_faults_logged_ = 0;
+    }
     body_->init(c);
     const Vec3 start_pos = c.start.at.kind == AnchorKind::Rail ? rail.point(c.start.at.rail) + c.start.at.pos : c.start.at.pos;
     if (c.start.at.kind == AnchorKind::Rail) body_->place_rail(c.start.at.rail, c.start.facing);
@@ -620,13 +625,8 @@ void World::step(float dt, const InputState& raw, bool first) {
         in.pressed = 0;
         in.turn_notches = 0.0f;
     }
-    // edges buffered during a hold arrive now (ACTION A8: the strike buffer survives a hit-stop)
-    in.pressed |= held_pressed_;
-    in.turn_notches += held_notches_;
-    held_pressed_ = 0;
-    held_notches_ = 0.0f;
+    // edges that arrived during a hold are kept by Game::update and delivered here (ACTION A8)
     flicker_t_ += dt;
-    serial_sub_ = 0;
 
     step_time(dt, in, first);             // 1
     step_sky(dt);                         // 2
@@ -804,6 +804,10 @@ void World::step_player(float dt, const InputState& in) {
     if (player.mode == PlayerMode::Ride) step_ride(dt);
     // 4a: the body (M3b's platformer body plugs in here behind the same interface)
     body_->step(bi, dt, segment_open);
+    if (body_->faults() != 0 && body_faults_logged_ == 0) {
+        body_faults_logged_ = body_->faults();
+        log_->warn("player body reported a non-finite position or velocity: held at the last good position");
+    }
     // 4b strike, 4c breath, 4d feedback: M3b (st_world.h)
     if (player.forced_facing != 0.0f && length(body_->velocity()) < 0.1f) {
         player.facing_blend = move_toward(player.facing_blend, player.forced_facing, dt / 0.18f);
@@ -1767,6 +1771,11 @@ void World::compute_focus() {
     }
     // fire acts: Lokum within kindle range (R10), or a flame prop within its radius along x
     float best_fire = 1.0e9f;
+    // A packed Lokum is on her back (distance 0, R10) and wins over every wick, except that a
+    // wick her hand flame may meet takes the focus from him: otherwise no lamp could ever be met
+    // while he rides in the pack (on player-only ways - ladders - he never hops off). Review:
+    // the lamp up a ladder that validated and then soft-locked.
+    bool packed_focus = false;
     if (lokum.mode != CompanionMode::Absent) {
         // R10: Lokum within kindle_range, or in the pack (then he is on her back)
         const float d = lokum.mode == CompanionMode::Pack ? 0.0f : distance(lokum.world_pos, lp);
@@ -1775,6 +1784,7 @@ void World::compute_focus() {
             const Vec3 hand = lp + Vec3{0.25f * body_->facing(), 1.0f, 0.0f};
             const Vec3 fl = lokum_flame_point(*params_, lokum.world_pos, 0.0f);
             best_fire = lokum.mode == CompanionMode::Pack ? 0.0f : abs_of(fl.x - hand.x);
+            packed_focus = lokum.mode == CompanionMode::Pack;
             fire_focus_.kind = FocusKind::Kindle;
             fire_focus_.index = 0;
             fire_focus_.pos = lokum.world_pos + Vec3{0.0f, 0.9f, 0.0f};
@@ -1804,7 +1814,8 @@ void World::compute_focus() {
             // ranked by the distance along x from her hand to the wick
             const Vec3 hand = lp + Vec3{0.25f * body_->facing(), 1.0f, 0.0f};
             const float rank = abs_of(fp.x - hand.x);
-            if (rank >= best_fire) continue;
+            if (rank >= best_fire && !(packed_focus && may_meet)) continue;
+            packed_focus = false;
             best_fire = rank;
             fire_focus_ = Focus{};
             fire_focus_.kind = may_meet ? FocusKind::Meet : FocusKind::PutOut;

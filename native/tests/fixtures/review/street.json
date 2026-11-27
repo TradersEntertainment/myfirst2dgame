@@ -1,0 +1,495 @@
+{
+ "format": 1,
+ "id": "street",
+ "meta": {
+  "title": "ch_sandbox_title",
+  "place": "ch_sandbox_place",
+  "numeral": "S",
+  "hour_label": "20:00",
+  "lens": "",
+  "next": ""
+ },
+ "time": {
+  "mode": "loop",
+  "start": 20.0,
+  "goal": 20.0,
+  "turn_rate": 2.0,
+  "inertia": 0.25,
+  "astrolabe": true
+ },
+ "sky": {
+  "sun": {
+   "rise": 6.0,
+   "set": 18.5,
+   "peak_elev": 50,
+   "az_rise": -70,
+   "az_set": 70,
+   "night_depth": 30
+  },
+  "moon": {
+   "rise": 19.0,
+   "set": 6.5,
+   "peak_elev": 45,
+   "az_rise": 60,
+   "az_set": -60,
+   "night_depth": 20
+  },
+  "moon_phase": 0.5,
+  "keys": [
+   {
+    "hour": 0.0,
+    "preset": "night_blue"
+   },
+   {
+    "hour": 5.75,
+    "preset": "blue_hour"
+   },
+   {
+    "hour": 7.0,
+    "preset": "dawn_warm"
+   },
+   {
+    "hour": 12.0,
+    "preset": "noon_clear"
+   },
+   {
+    "hour": 18.5,
+    "preset": "dawn_warm"
+   },
+   {
+    "hour": 20.0,
+    "preset": "blue_hour"
+   },
+   {
+    "hour": 21.5,
+    "preset": "night_blue"
+   }
+  ]
+ },
+ "rail": {
+  "nodes": [
+   {
+    "id": "n_w",
+    "pos": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "id": "n_lad_foot",
+    "pos": [
+     24.5,
+     0,
+     0
+    ]
+   },
+   {
+    "id": "n_e",
+    "pos": [
+     40,
+     0,
+     0
+    ]
+   },
+   {
+    "id": "n_landing",
+    "pos": [
+     24.5,
+     3.0,
+     0
+    ]
+   },
+   {
+    "id": "n_landing_e",
+    "pos": [
+     28.0,
+     3.0,
+     0
+    ]
+   },
+   {
+    "id": "n_in0",
+    "pos": [
+     200,
+     0,
+     0
+    ]
+   },
+   {
+    "id": "n_in1",
+    "pos": [
+     206,
+     0,
+     0
+    ]
+   }
+  ],
+  "segments": [
+   {
+    "id": "s_street_w",
+    "a": "n_w",
+    "b": "n_lad_foot"
+   },
+   {
+    "id": "s_street_e",
+    "a": "n_lad_foot",
+    "b": "n_e"
+   },
+   {
+    "id": "s_ladder",
+    "a": "n_lad_foot",
+    "b": "n_landing",
+    "kind": "ladder",
+    "who": "player",
+    "open_if": "ladder_out"
+   },
+   {
+    "id": "s_landing",
+    "a": "n_landing",
+    "b": "n_landing_e",
+    "who": "player"
+   },
+   {
+    "id": "s_in",
+    "a": "n_in0",
+    "b": "n_in1"
+   }
+  ]
+ },
+ "portals": [
+  {
+   "id": "upper_door",
+   "at": "n_landing_e",
+   "to": "upper_in",
+   "key": "up",
+   "icon": "door",
+   "open_if": "upper_open"
+  },
+  {
+   "id": "upper_in",
+   "at": "n_in0",
+   "to": "upper_door",
+   "key": "up",
+   "icon": "door"
+  }
+ ],
+ "start": {
+  "at": "n_w",
+  "facing": 1,
+  "lokum": "follow",
+  "lokum_flame": false,
+  "matches": true
+ },
+ "props": [
+  {
+   "id": "yard_lamp",
+   "asset": "tmp_lamp",
+   "at": [
+    8.4,
+    0,
+    1.0
+   ],
+   "flame": {
+    "point": [
+     0,
+     2.0,
+     0
+    ],
+    "reach": 1.5
+   }
+  },
+  {
+   "id": "yard_gate",
+   "asset": "tmp_gate",
+   "at": [
+    8.0,
+    0,
+    1.4
+   ],
+   "of_place": true,
+   "hour_anchor": [
+    8.0,
+    1.2,
+    1.0
+   ],
+   "binds": [
+    {
+     "param": "yaw",
+     "by": "here",
+     "keys": [
+      [
+       4.0,
+       0
+      ],
+      [
+       4.1,
+       0
+      ],
+      [
+       15.4,
+       0
+      ],
+      [
+       15.5,
+       70
+      ]
+     ],
+     "interp": "linear"
+    }
+   ]
+  },
+  {
+   "id": "ladder",
+   "asset": "tmp_ladder",
+   "at": [
+    24.5,
+    0,
+    0.6
+   ],
+   "pose": "stored",
+   "poses": {
+    "stored": {
+     "visible": false
+    },
+    "out": {
+     "visible": true
+    }
+   }
+  },
+  {
+   "id": "door_lamp",
+   "asset": "tmp_lamp",
+   "at": [
+    27.0,
+    3.0,
+    0.9
+   ],
+   "flame": {
+    "point": [
+     0,
+     1.8,
+     0
+    ],
+    "reach": 1.5
+   }
+  },
+  {
+   "id": "upper_bolt",
+   "asset": "tmp_bolt",
+   "at": [
+    27.5,
+    3.0,
+    1.0
+   ],
+   "of_place": true,
+   "hour_anchor": [
+    27.5,
+    4.0,
+    1.0
+   ],
+   "binds": [
+    {
+     "param": "x",
+     "by": "here",
+     "keys": [
+      [
+       5.75,
+       0.0
+      ],
+      [
+       6.0,
+       0.3
+      ],
+      [
+       15.25,
+       0.3
+      ],
+      [
+       15.5,
+       0.0
+      ]
+     ],
+     "interp": "linear"
+    }
+   ]
+  }
+ ],
+ "actors": [
+  {
+   "id": "nebahat",
+   "rig": "stick",
+   "at": [
+    20.0,
+    3.0,
+    1.6
+   ],
+   "of_place": true,
+   "clock": "here",
+   "anchor": [
+    20.0,
+    3.2,
+    1.2
+   ],
+   "schedule": [
+    {
+     "from": 7.0,
+     "to": 8.5,
+     "if": "yard_open",
+     "at": [
+      24.0,
+      0,
+      1.2
+     ],
+     "state": "ladder",
+     "transition": "walk"
+    },
+    {
+     "from": 0,
+     "to": 24,
+     "at": [
+      20.0,
+      3.0,
+      1.6
+     ],
+     "state": "home",
+     "transition": "fade"
+    }
+   ]
+  }
+ ],
+ "items": [
+  {
+   "id": "taper",
+   "asset": "cmn_taper",
+   "icon": "taper",
+   "at": {
+    "slot": "taper_tin"
+   },
+   "carry": "hand",
+   "flame": {
+    "reach": 0.8
+   },
+   "consume": "return_home",
+   "home_on_swap": true
+  }
+ ],
+ "slots": [
+  {
+   "id": "taper_tin",
+   "at": [
+    4.0,
+    1.0,
+    0.6
+   ],
+   "accepts": [
+    "taper"
+   ],
+   "radius": 0.6,
+   "icon": "taper"
+  }
+ ],
+ "zones": [
+  {
+   "id": "upstairs",
+   "box": [
+    [
+     198,
+     -1,
+     -3
+    ],
+    [
+     208,
+     5,
+     4
+    ]
+   ],
+   "room": true
+  }
+ ],
+ "vars": {
+  "yard_open": 0,
+  "ladder_out": 0,
+  "upper_open": 0
+ },
+ "triggers": [
+  {
+   "id": "t_yard",
+   "when": "hour_at(yard_gate, 15.5, 4.0) && hour_in(5.75, 12.0)",
+   "delay": 0.5,
+   "do": [
+    {
+     "do": "set",
+     "var": "yard_open",
+     "value": 1
+    }
+   ]
+  },
+  {
+   "id": "t_ladder",
+   "when": "state(nebahat, ladder)",
+   "delay": 1.0,
+   "do": [
+    {
+     "do": "pose",
+     "prop": "ladder",
+     "pose": "out",
+     "time": 0.3
+    },
+    {
+     "do": "set",
+     "var": "ladder_out",
+     "value": 1
+    }
+   ]
+  },
+  {
+   "id": "t_upper",
+   "when": "hour_at(upper_bolt, 5.75, 15.5) && hour_in(19.5, 23.0)",
+   "delay": 0.5,
+   "do": [
+    {
+     "do": "set",
+     "var": "upper_open",
+     "value": 1
+    }
+   ]
+  },
+  {
+   "id": "t_inside",
+   "when": "in_zone(upstairs)",
+   "do": [
+    {
+     "do": "complete"
+    }
+   ]
+  }
+ ],
+ "camera": {
+  "defaults": {
+   "distance": 18,
+   "height": 2.6,
+   "look_height": 1.6,
+   "fov": 24.7,
+   "x_lo": 2,
+   "x_hi": 206
+  }
+ },
+ "solution": "solutions/street.sol",
+ "spots": [
+  {
+   "id": "paw_foot",
+   "kind": "stay",
+   "at": {
+    "seg": "s_street_w",
+    "x": 22.0
+   },
+   "goal": {
+    "seg": "s_street_w",
+    "x": 21.0
+   },
+   "radius": 0.8,
+   "icon": "paw"
+  }
+ ]
+}

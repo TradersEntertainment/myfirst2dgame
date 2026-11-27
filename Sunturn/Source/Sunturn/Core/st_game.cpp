@@ -85,6 +85,11 @@ public:
     void apply_settings(const Settings& s);
     void build_ui_input(float dt, const InputState& input, UiInput& in);
     UiInput ui_in;  // rebuilt every update, kept for its capacity
+    // The camera the UI projects with: the world's camera as it stands when build_ui_input runs
+    // (filled there from World::camera), never the last frame() call's - frame() has no side
+    // effects, so update() must not depend on whether it was called (review: prompts at -1000
+    // in st_sim dumps, a one-frame lag in the shell).
+    CameraView ui_cam;
     Vec2 project(Vec3 p) const;
     void after_steps(float dt);
     void on_checkpoint(std::string_view id);
@@ -95,7 +100,7 @@ public:
 // ---------------------------------------------------------------- helpers
 
 Vec2 GameImpl::project(Vec3 p) const {
-    const CameraView& cam = frame.camera;
+    const CameraView& cam = ui_cam;
     const Vec3 fwd = normalized(cam.target - cam.pos);
     Vec3 right = normalized(cross(Vec3{0.0f, 1.0f, 0.0f}, fwd));
     if (length(right) < 0.5f) right = {1.0f, 0.0f, 0.0f};
@@ -171,6 +176,7 @@ void GameImpl::build_ui_input(float dt, const InputState& input, UiInput& in) {
     const World& w = *world;
     const Chapter& c = *chapter;
     const HourParams& hp = w.params();
+    w.camera.fill(ui_cam);
     in.allow_menus = !w.locked();
     in.world_paused = false;
     // the arrival title card
@@ -203,9 +209,12 @@ void GameImpl::build_ui_input(float dt, const InputState& input, UiInput& in) {
         e.hold_progress = f->hold_progress;
         in.prompt.entries.push_back(e);
     }
-    // the kindle prompt (R10): a match, a lens in its colour, a meet or a put out
+    // the kindle prompt (R10): a match, a lens in its colour, a meet or a put out. Shown beside
+    // the world prompt whenever the fire focus is set: since ACTION 2.2 the strike (X / J) and
+    // the hands (B / E) are different buttons, so the two prompts never compete for one key
+    // (review: the kindle prompt hidden at a paw spot, where the slice kindles Lokum).
     const Focus& ff = w.fire_focus();
-    if (ff.kind != FocusKind::None && !w.locked() && f == nullptr) {
+    if (ff.kind != FocusKind::None && !w.locked()) {
         UiKindlePrompt& k = in.kindle_prompt;
         k.visible = true;
         k.anchor = project(ff.pos);
@@ -328,7 +337,7 @@ void GameImpl::build_ui_input(float dt, const InputState& input, UiInput& in) {
     }
     in.fade = w.present.fade;
     in.fade_color = linear_to_srgb(w.present.fade_color);
-    in.letterbox = frame.camera.letterbox;
+    in.letterbox = ui_cam.letterbox;
     // the journal and its hour legend
     for (const LensInfo& li : catalog.game().lenses) {
         if (li.id == "test") continue;
@@ -581,6 +590,7 @@ bool Game::init(const PlatformHooks& hooks, const Settings& defaults, std::strin
     g.loc.set_log(&g.log);
     g.loc.set_language(g.settings.language);
     g.measurer.set_callback(hooks.measure_text);
+    if (hooks.has_image) g.ui.set_image_query(hooks.has_image);  // CORE_STATUS 4: only existing images are sent
     g.ui.init(&g.loc, &g.measurer);
     if (!g.save.language_chosen) g.ui.open(MenuScreen::Language);
     return true;

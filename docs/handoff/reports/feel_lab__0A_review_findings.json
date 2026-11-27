@@ -1,0 +1,362 @@
+[
+ {
+  "lens": "numbers",
+  "file": "Sunturn/Source/Sunturn/Core/st_body.cpp",
+  "where": "lines 719-725 (A14.2 safe foothold)",
+  "severity": "wrong",
+  "title": "The void-cut foothold follows her last walked position, so she comes back at the brink of the void and walks straight back in",
+  "evidence": "Line 722: `if (s.safe_steps >= p.safe_foothold_steps) s.foothold = s.pos;` runs on every step she stands on safe ground, so the foothold is wherever she last walked. ACTION 2.3 and A14.2 say the foothold is 'a landing that lasted >= 6 steps on authored safe ground'. h5 is a floor to x=0, a 1.2 m void, then a floor; she walks right at stick 0.5 from x -6. Result: 'respawn 1 at x -0.226 facing 1' (box edge at +0.001, where the floor ends at 0). Then 11 more respawns, each '106 steps after previous': 12 void cuts in 15 s, never escaping. h.cpp gives the same: 'pos -0.224,0.000'. The lab's own play-through shows it on the strip: feel_playthrough_A.txt:96 'stands at x 51.18', and the foothold slab ends at x 51.4 (51.4 - 0.225 = 51.175).",
+  "fix": "Record the foothold once per grounded stretch. Change line 722 to `if (s.safe_steps == p.safe_foothold_steps) s.foothold = landing_pos;`, where landing_pos is the s.pos saved on the Landed step. Alternatively, keep the per-step update but clamp the foothold at least box_width + 0.3 m inside the end of the support segment. Add a test: walking into the void with the stick held gives exactly 1 cut in 5 s."
+ },
+ {
+  "lens": "numbers",
+  "file": "Sunturn/Source/Sunturn/Core/st_body.cpp",
+  "where": "step-up and upward sweep (ground move with step_up 0.20; vertical sweep)",
+  "severity": "wrong",
+  "title": "Step-up ignores headroom, and a ceiling that already overlaps the box is ignored, so she passes through ceilings",
+  "evidence": "h4 setup: floor at 0 to x=1, a 0.18 m step, floor at 0.18, and a ceiling at 1.80 from x 0.5. After walking right for 120 steps: 'x 3.417 y 0.180 head 1.880 (ceiling 1.80)', so she stands 8 cm inside the ceiling. A jump from there reaches 'head max 2.830', straight through it. The same thing happens when place_body leaves her overlapping a ceiling 1 cm below her head (h3): k1 y 0.0308 vy 3.693, k12 head 2.0035, with no HeadBump. body_edge_ceiling_directly_above tests only a ceiling exactly at 1.70, never an overlap.",
+  "fix": "In the step-up, reject the step when the raised box overlaps any floor-from-below segment within its width, and block her as with a wall. In the upward sweep, count a ceiling the box top already overlaps as a hit at t = 0 (clamp vy to 0). Add a test: garden steps under a 1.80 ceiling must not let the head exceed 1.80."
+ },
+ {
+  "lens": "numbers",
+  "file": "Sunturn/Content/Sunturn/Data/feel.json",
+  "where": "presets \"2\" and \"3\"",
+  "severity": "wrong",
+  "title": "Presets mix the two blind choices (and fall weight), so the owner's pick cannot answer the gate's questions",
+  "evidence": "h2 diff against the base: preset 2 = 'run_accel_time=0.11 vs 0.14, jump_apex_steps=47 vs 42, fall_gravity=22.5 vs 28.2, terminal_speed=9.5 vs 10.64, hard_landing_speed=7.2 vs 8.06'. Preset 3 = 'jump_apex_steps 52, fall_gravity 18.2, terminal_speed 8.55, hard_landing_speed 6.5'. Brief line 115 asks the owner to pick between 0.11 and 0.14 s acceleration and between 2.25, 2.5 and 2.8 m jumps. The 0.14 s run-up exists only paired with the 2.25 m jump, and every length change also changes fall gravity by about ±25% (preset 2 lands a 1.6 m drop at 9.318 m/s, preset 3 at 7.523). Preset 3's 1.15 m fall is light by only 0.04 m/s (6.461 against 6.5).",
+  "fix": "This needs a director call; it can be done in data only. Put the three lengths on keys 1–3, all at 0.11 s. Test 0.14 s as a separate A/B at the default length, through the F5 knob table in feel_lab_pc_roundA.md (or a 4th preset). State in feel.json's 'about' fields that each length change also changes fall weight."
+ },
+ {
+  "lens": "numbers",
+  "file": "Sunturn/Source/Sunturn/Core/st_body.cpp",
+  "where": "derive_body_tuning, lines ~1091-1110 (g_up, g_cut, v0)",
+  "severity": "wrong",
+  "title": "Rise and cut gravities differ from ACTION's table, and a running tap rises 0.63 m (66% of the full jump)",
+  "evidence": "Measured tuning: 'g_up 14.3444 g_cut 25.5893 v0_run 5.2544 v0_stand 3.8122'. ACTION 2.3 has g_up 12.49, v0 4.87, v0_stand 3.53 and g_cut 33.9. Releasing a running jump at any step up to 6 gives 'apex 0.6303 len 1.800'. So the variable-height range of the most common jump is only 0.63–0.95 m. The standing minimum of 0.35 is met. Engineer 1 reports this choice in section 5; the binding numbers are still different.",
+  "fix": "Ask the director to confirm the deviation or replace it. If ACTION's intent was a short hop for the running jump too, add a feel.json field such as min_jump_apex_run and derive the cut per launch speed (lerp, like v0). Otherwise record g_up/g_cut 14.34/25.6 in ACTION 2.3 so the binding table matches the build."
+ },
+ {
+  "lens": "numbers",
+  "file": "native/demo/feel_tool.cpp",
+  "where": "command list in main(), lines ~477-494; native/sim/st_sim.cpp argument parser",
+  "severity": "wrong",
+  "title": "The brief's `--trace feel` determinism command does not exist",
+  "evidence": "Brief line 113: 'the same input stream twice gives byte-equal traces (`--trace feel`)'. The --trace search finds no such option in native/sim or native/demo/feel_tool.cpp. st_sim --help lists no --trace. append_body_trace is called only from native/tests/test_body.cpp. Determinism is checked only inside the test process; my two-run harness confirms that check (equal traces, digest c207174167a50b61).",
+  "fix": "Add `feel_tool trace <record>` (or an st_sim `--trace feel`) that replays a record and writes one append_body_trace line per step. Add a Makefile step that runs it twice and runs cmp on the two outputs."
+ },
+ {
+  "lens": "numbers",
+  "file": "native/tests/test_body.cpp",
+  "where": "body_2_3_roll_needs_stick_forward_and_2_6",
+  "severity": "polish",
+  "title": "The roll's 2.6 m/s boundary is not tested near the boundary",
+  "evidence": "The test only checks 1.4 m/s (stick 0.5) → Hard. I measured with run_speed overridden: 'run_speed 2.59 -> class 1' and 'run_speed 2.60 -> class 2'. The stick boundary is 0.59 → hard, 0.60 → roll. So the code is right but unguarded.",
+  "fix": "Add two cases with FeelBody run_speed 2.59 and 2.60 off the 1.6 m ledge, expecting Hard and Roll."
+ },
+ {
+  "lens": "numbers",
+  "file": "native/tests/test_feel.cpp",
+  "where": "feel_presets_1_2_3_blind_choices, line ~103",
+  "severity": "polish",
+  "title": "The preset test's comment says falls up to 1.15 m stay light in every preset, but nothing asserts it",
+  "evidence": "Line 103's comment says 'every preset keeps the same apex and keeps falls up to 1.15 m light'. Only the apex is asserted. Measured walk-off from 1.15 m: preset 1 7.181 against 7.2, preset 2 7.908 against 8.06, preset 3 6.461 against 6.5, a 0.039 m/s margin that an F5 tweak could break unnoticed.",
+  "fix": "Inside the loop, drop a Rig off ledge(1.15) with the preset's tuning and assert LandingClass::Light. Do the same off ledge(1.6) and assert Hard."
+ },
+ {
+  "lens": "numbers",
+  "file": "Sunturn/Content/Sunturn/Data/feel.json",
+  "where": "body.run_accel_time 0.11",
+  "severity": "polish",
+  "title": "The run-up reaches 3.6 m/s on step 14 (0.117 s), not ACTION's 13 steps",
+  "evidence": "Measured 'steps to 3.6: 14 (vel at 13: 3.5455)'. 3.6 / (32.727/120) = 13.2 steps, so step 14. This is within the brief's 13 ± 1 but at its edge; preset 2's '0.14 s' likewise takes 17 steps (0.142 s).",
+  "fix": "If 13 steps is meant, set run_accel_time to 0.1083 (13/120). Otherwise leave it and note in feel.json that it reaches full speed on step 14."
+ },
+ {
+  "lens": "portability",
+  "file": "native/demo/feel_tool.cpp",
+  "where": "replay command, line 269 (rp.begin(record, lab, 0.0f, why)) and the rewrite-compare after it; docs/handoff/briefs/feel_lab_pc_roundA.md line 116; engineer 3's report ('The owner's session ... can be replayed natively byte for byte')",
+  "severity": "risky",
+  "title": "A session recorded on the PC is replayed natively with zero tolerance and a byte-for-byte rewrite check, so any MSVC float difference reports FAILED",
+  "evidence": "I built feel_tool with FMA contraction (-mfma -mavx2 -ffp-contract=fast) as a stand-in for a compiler that rounds differently, and replayed the committed record. Result: 'events 102/114 matched; record written again from the replay: DIFFERENT; replay RESULT FAILED'. The 12 events differ only below the 4th decimal (for example footstep speed 2.2359 at (31.399, 0.000)); all 17 marks still pass. Fast-math gives 113/114. With stdemo::lab_engine_tolerance (0.002) passed instead of 0.0f, all 114 events match and all marks and the end digest are OK. A Saved/SunturnFeel_*.txt written by MSVC and brought back for native replay can therefore show false MISMATCHes. That is exactly the cross-compiler case the brief's 'records' are for. Bit-equality between MSVC and gcc has never been measured.",
+  "fix": "Add '--tolerance <m>' to 'feel_tool replay'. Default it to stdemo::lab_engine_tolerance when record.session != \"script\" (0 only for the committed script record). For non-script sessions, report the byte-for-byte rewrite as information, not as a failure. Change the brief line and the report to say 'replays natively within 2 mm', not 'byte for byte'."
+ },
+ {
+  "lens": "portability",
+  "file": "Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp",
+  "where": "lab_detail::Fnv::milli / tenk, lines 58-59 (used by lab_digest, the engine replay digest)",
+  "severity": "polish",
+  "title": "std::lround returns long, which is 32 bits on MSVC; the digest silently depends on that width",
+  "evidence": "g++ -Wuseless-cast flags st_feel_lab.cpp:58:31 and 59:30 'useless cast to type int64_t {aka long int}': on Linux long is 64-bit, on Windows (LLP64) it is 32-bit. For a value outside the int32 range lround is unspecified, and glibc and the MSVC CRT return different sentinels. Today's values stay far inside (largest |v|*1e4 is about 1e7, from void_drop_depth up to 1000), so this cannot break tonight's replay. It is also the 'No long' rule of TECH_SPEC 4.1 reached through the return type. The garden's st_demo_replay.cpp:139-140 already uses the same pattern.",
+  "fix": "Use std::llround (returns long long, 64 bits everywhere): put(static_cast<std::int64_t>(std::llround(static_cast<double>(v) * 1000.0))); and the same in tenk."
+ },
+ {
+  "lens": "portability",
+  "file": "Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.h",
+  "where": "st_feel_lab.h:333 carry_s_; st_feel_lab.cpp:58-59, 140, 149, 861-869; st_rumble_page.h:133; st_rumble_page.cpp:507-523",
+  "severity": "polish",
+  "title": "double used in Shell/Demo portable code against TECH_SPEC 4.1 ('double only inside the JSON number parser'); the lint does not catch it",
+  "evidence": "grep -n double finds these lines. lint_core.py over Shell/Demo reports 0 findings, so the rule is not enforced. The core itself has 102 double uses outside st_json.cpp, so this follows existing practice and decides nothing in the body. The fixed-step accumulators only decide how many steps a frame runs.",
+  "fix": "Either keep the step accumulator as an integer, e.g. std::int64_t carry_us_ += llround(frame_dt * 1e6) with steps of 1e6/120 µs, or ask the lead to relax the 4.1 wording to 'double allowed for accumulators and formatting'. Do not leave the rule unenforced."
+ },
+ {
+  "lens": "portability",
+  "file": "Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp",
+  "where": "parse_feel_record, the 'counts' branch (around lines 2079-2089): out.events.reserve(want_events) with want_events up to 100000000",
+  "severity": "polish",
+  "title": "A corrupted or hand-edited 'counts' line can make the record parser reserve about 2.8 GB before any data is checked; with exceptions off, an allocation failure aborts the engine",
+  "evidence": "want_events is accepted up to 1e8 and reserved at once. FeelRecordEvent is about 28 bytes (u32, enum, i32, float, Vec2, i32), so the reserve is about 2.8 GB. want_steps is up to 1e8 as well. Records come from Saved/ files that the owner carries between machines.",
+  "fix": "Reserve at most min(want_events, 65536u) (and the same for marks and retunes), or drop the reserve calls; the push_back checks against want_* already bound the sizes."
+ },
+ {
+  "lens": "portability",
+  "file": "Sunturn/Source/Sunturn/Core/st_feel.h",
+  "where": "struct FeelFieldInfo, lines 143-148",
+  "severity": "polish",
+  "title": "FeelFieldInfo::kind, lo and hi have no default initialisers (the only new core struct without them)",
+  "evidence": "From reading the header: key is a string_view, but kind, lo and hi are declared bare. feel_body_field() always brace-initialises all four, so nothing reads garbage today. A caller writing 'FeelFieldInfo f;' would get indeterminate values, and MSVC /analyze warns C26495. Every other new struct (BodyMotion, BodyEvent, FeelRun, FeelRecordEvent, Hit) initialises every member.",
+  "fix": "FeelFieldKind kind = FeelFieldKind::Float; float lo = 0.0f; float hi = 0.0f;"
+ },
+ {
+  "lens": "portability",
+  "file": "native/demo/feel_tool.cpp",
+  "where": "also native/demo/test_feel_lab.cpp, native/demo/test_rumble_page.cpp, native/tests/test_feel.cpp",
+  "severity": "polish",
+  "title": "Native tool and test files use std::size_t / std::int32_t without including <cstddef> / <cstdint> directly",
+  "evidence": "Script /tmp/sunturn-feel/review-portability/iwyu.py: feel_tool.cpp, test_feel_lab.cpp and test_rumble_page.cpp use std::size_t without <cstddef>; test_feel.cpp uses std::int32_t and std::size_t without <cstdint> or <cstddef>. Every shipped file (st_body, st_feel, st_feel_lab, st_rumble_page, st_demo_replay) includes all its std headers directly. These four are native-only and MSVC never compiles them.",
+  "fix": "Add #include <cstddef> to the three demo files, and #include <cstddef> plus #include <cstdint> to native/tests/test_feel.cpp."
+ },
+ {
+  "lens": "completeness",
+  "file": "Sunturn/Source/Sunturn/Shell/Demo/st_rumble_page.cpp",
+  "where": "RumblePage::update lines 501-526; SunturnPlayerController.cpp SetMotorLevels 554-563",
+  "severity": "risky",
+  "title": "Above 120 fps the rumble page sends 0/0 on frames with no step, so the motors stop and restart mid-pattern",
+  "evidence": "update() resets out_ and returns max over the steps run this frame. A frame with carry < 1/120 runs 0 steps, so it returns low = high = 0. SetMotorLevels(0,0) then calls StopMotorsBecause(\"levels 0\") (Stop action, then a new Start next frame). My scratch harness played a 0.50 rung: 17 of 100 frames were 0/0 at 144 fps and 1 of 100 at 122 fps. The owner's PC measured 'fps: 122.0 ... r.VSync = 0, t.MaxFPS = 0' (docs/handoff/pc_runs/2026-11-27/demo1/SunturnDiagnostics-d1_t2.txt). Phase 0's gate (both motors felt, the shortest pulse named) is measured through this path, and round 0 tells the helper to read every 'rumble: off' line.",
+  "fix": "In update(), when steps == 0 and the page is playing, return the previous frame's levels instead of 0 (keep last_low/last_high). Add a test at dt = 1/144 asserting no 0/0 frame inside a playing item."
+ },
+ {
+  "lens": "completeness",
+  "file": "Sunturn/Source/Sunturn/Shell/Demo/st_rumble_page.cpp",
+  "where": "add_pulses (lines 126-144) and the frame max in update()",
+  "severity": "risky",
+  "title": "Pulse lengths on the pad are rounded up to whole frames, but the labels name 1/120-step times",
+  "evidence": "The frame output is the max over that frame's steps. At 60 fps (2 steps a frame), the item labelled '45 ms (5 adım = 41.7 ms)' is sent for 3 frames = 50 ms, and '90 ms (11 adım = 91.7 ms)' for 6 frames = 100 ms. At 30 fps a 4-step '33 ms' pulse can last 1 or 2 frames (33 or 67 ms), depending on alignment. The owner's named shortest pulse becomes feel.json's floor (brief, Phase 0 gate), so the number recorded may not be the duration felt.",
+  "fix": "Start each pulse on a frame boundary and log the delivered length per pulse (frames × dt) next to the item name. In feel_lab_pc_round0.md §4, ask the helper to record fps and the logged 'ticks' for items 19-26."
+ },
+ {
+  "lens": "completeness",
+  "file": "Sunturn/Content/Sunturn/Data/probe_feel.json",
+  "where": "texts.help; docs/KURULUM.md §13 strip paragraph",
+  "severity": "wrong",
+  "title": "Owner-facing text teaches the mechanics that the Phase A gate wants found without instructions",
+  "evidence": "The HUD help is drawn every frame (BuildFeelLabUi, bottom right) and reads 'Boşluk zıpla (basılı tut: yüksek)', which states the variable height. KURULUM §13 says '1,2 m'lik bir çıkıntı (koşarak zıplayınca ellerinle tutunup çıkarsın)' (the mantle) and '(koşarken çubuk ileride inersen yuvarlanırsın)' (the roll). The brief's gate is 'jumps and lands within 10 s without instructions'. feel_lab_pc_roundA.md §4 tells the helper 'Do not explain anything before they play', while the screen and the setup guide explain it.",
+  "fix": "Make the help line list keys only ('Boşluk zıpla'). Move the strip paragraph of KURULUM §13 under a heading such as 'Oynadıktan sonra oku', or cut it to the obstacle list without verbs."
+ },
+ {
+  "lens": "completeness",
+  "file": "Sunturn/Source/Sunturn/Shell/Demo/st_rumble_page.cpp",
+  "where": "build_items rows of ACTION 6.1 (item names 27-64)",
+  "severity": "wrong",
+  "title": "Phase 0's page tells the owner the names of the phase C and D verbs before those gates",
+  "evidence": "The printed Turkish names include 'Savuruş → sırık alır, bilerek kopya (önce ağırlık, sonra tık)', 'Bağ bonusu ... 6. halka', 'Karaltı kaldırıldı (örtü açılır)', 'Karaltı sakinleşti (örnek; asla zafer değil)'. Phase C's gate is 'finds copy and paste without the rules card'. Phase D's binding first question asks the owner to describe the figure in their own words. The brief requires 'the patterns of §6.1 played one by one with their names', so the brief contradicts itself; this goes to the designer.",
+  "fix": "Show neutral labels for rows of later phases (for example 'Desen 31 (B aşaması)'); keep the real names in the log and the English line only, or behind F1."
+ },
+ {
+  "lens": "completeness",
+  "file": "native/demo/feel_tool.cpp",
+  "where": "main() usage, lines 477-494",
+  "severity": "wrong",
+  "title": "The brief's `--trace feel` determinism check does not exist",
+  "evidence": "The brief's Phase A test list ends 'determinism: the same input stream twice gives byte-equal traces (`--trace feel`)'. feel_tool accepts only play/replay/probe-json/dump-*; `grep 'trace feel'` finds nothing in native/demo or native/sim. Determinism is proven only inside test_body.cpp (body_determinism_same_input_byte_equal_trace), not on the lab strip or on a recorded session. No report states a reason.",
+  "fix": "Add `feel_tool play --trace feel <file>` (and `replay <rec> --trace feel <file>`) writing st::append_body_trace per step. In run-$(config), run it twice and cmp the outputs."
+ },
+ {
+  "lens": "completeness",
+  "file": "previews/feel_lab/",
+  "where": "directory listing: arcs.png landings.png route.png strip.png",
+  "severity": "wrong",
+  "title": "The 'capsules' diagram the gates list is missing, and landings.png replaces it without a stated reason",
+  "evidence": "The brief's gates: 'side-view diagrams in previews/feel_lab/ (strip, arcs, capsules, the route of the play-through)'. Only strip, arcs, landings and route exist. ACTION A1.1 makes the body a 0.45 × 1.70 box, not a capsule, so the brief is inconsistent with A1.1.",
+  "fix": "Draw the body box swept along the critical moments (wall mantle, 1.2 m ledge lip, head bump under F, gap edges) as boxes.png. Ask the designer to change 'capsules' to 'body boxes' in the brief."
+ },
+ {
+  "lens": "completeness",
+  "file": "Sunturn/Source/Sunturn/Shell/SunturnPlayerController.cpp",
+  "where": "lines 352-353 and 412; st_body.cpp:342",
+  "severity": "wrong",
+  "title": "ACTION 2.2's circular 0.30 deadzone and 3-step blowback filter are not implemented; the garden's 0.2 per-axis deadzone feeds the body",
+  "evidence": "StickX = DeadZone(GetInputAnalogKeyState(Gamepad_LeftX), 0.2f) is per-axis, not rescaled, and has no filter. FeelToLabInput passes Input.MoveX straight through, and st_body walks when fabs(move) < 0.6. ACTION 2.2: 'circular deadzone 0.30, clamped to length 1, blowback filter 3 steps'. So the pad's walk band is 0.2-0.6 instead of 0.3-0.6. A released stick snapping past centre is not filtered and can read as an opposing input (turn bonus, turn skid). Engineer 1 hands the deadzone to 'the shell or input layer'; no report mentions it.",
+  "fix": "Add a portable stdemo::shape_stick(x, y, history) in st_feel_lab (circular 0.30 deadzone rescaled to 0..1, length clamp, 3-step blowback hold), call it in FeelToLabInput, and test it natively."
+ },
+ {
+  "lens": "completeness",
+  "file": "docs/handoff/briefs/feel_lab_pc_roundA.md",
+  "where": "§5 knob table, row 'the jump is too low / too high'",
+  "severity": "risky",
+  "title": "The F5 knob table invites a change that cuts off half of zone 1",
+  "evidence": "The terrace is at y 0.54 and the 1.2 m ledge lip at 1.74; a mantle needs the feet within mantle_reach_below 0.30 of the lip, so jump_apex_run must be at least 0.90. The table suggests lowering jump_apex_run if 'too high', and st_feel.cpp:54 allows 0.05-5.0. At 0.85 or below, P, the 2.4 m gap, F and the 2.2 m roll cannot be reached, and the gap-fall gate measures nothing.",
+  "fix": "Add to the row: 'not below 0.90 (the 1.2 m ledge needs it)'. Optionally, the lab logs a warning on F5 when 0.54 + jump_apex_run < 1.74 − mantle_reach_below."
+ },
+ {
+  "lens": "completeness",
+  "file": "docs/design/ACTION.md",
+  "where": "§2.3 table and A1 (for the designer)",
+  "severity": "wrong",
+  "title": "§2.3's numbers contradict each other, so the tests had to reinterpret them",
+  "evidence": "(1) Stop: 30 m/s² from 3.6 m/s travels 3.6²/(2·30) = 0.216 m, not the 0.10 m skid. st_body uses a curve, speed' = 0.798·speed − 0.032. (2) Running jump: g_up 12.49 / v0 4.87 ignore the apex hang 'on every arc'; engineer 1 measured 0.964 m at step about 51 against 0.95 at 47, so the core derives 14.34 / 5.25. (3) Mantle: 'hands within 0.30 m below a lip' with a 1.70 m box would mantle every 1.2 m wall from standing; implemented at the feet. (4) g_cut 33.9 gives 0.35 m only for an unstated launch speed; the build derives 25.6 from the standing jump.",
+  "fix": "Designer: restate the stop as '14 steps, 0.10 m skid' with no deceleration figure; state jump targets as apex and steps with the hang included; replace 'hands' with 'feet'; define the minimum jump on the standing jump."
+ },
+ {
+  "lens": "completeness",
+  "file": "docs/handoff/briefs/feel_lab.md",
+  "where": "Phase A gate (for the designer)",
+  "severity": "wrong",
+  "title": "The blind choice and the gap gate cannot be measured as written",
+  "evidence": "(a) 'Picks between 0.11 / 0.14 s and 2.25 / 2.5 / 2.8 m blind (three presets on keys 1–3)': six combinations with three presets. feel.json pairs 0.14 s with 2.25 m (preset 2), so a preference for 2 cannot be read as acceleration or as length (arcs.png legend: preset 2 run-up 0.14 s, 2.25 m). (b) 'No more than two falls into the 2.4 m gap': st_feel_lab.cpp:1004 counts any landing on the lower path from the lip. The scripted walk-off in sec5 already uses 1 of the 2 ('falls into the 2.4 m gap: 1'), so exploring is counted as failing. (c) The '10 s without instructions' zero point is undefined (session start includes load and reading).",
+  "fix": "Designer: two blind rounds (keys 1-2 acceleration at 2.5 m; keys 1-3 length at 0.11 s), or six presets. Define the gap fall as a landing on the lower path within 1.5 s after a jump press on P. Measure 10 s from the first input."
+ },
+ {
+  "lens": "completeness",
+  "file": "docs/KURULUM.md",
+  "where": "§13",
+  "severity": "polish",
+  "title": "Turkish setup text: one wrong figure and two confusing lines",
+  "evidence": "(1) 'yarım saniyede son güvenli yere geri alınırsın': the trace shows void_cut at 31.233 s and respawned at 31.483 s, which is 0.25 s (void_cut_steps 30). (2) 'Pencere açılmaz; laboratuvar tam ekran açılır' reads as 'no window opens'; the editor window is meant. (3) The table row 'F1 | canlı sayılar: Lale'nin kutusu' contradicts 'İçindeki beyaz kukla Lale değildir' two paragraphs earlier.",
+  "fix": "'çeyrek saniyede (en geç yarım saniye)'; 'Editör penceresi açılmaz; laboratuvar tam ekran açılır'; 'kuklanın kutusu'."
+ },
+ {
+  "lens": "completeness",
+  "file": "Sunturn/Source/Sunturn/Shell/Demo/st_rumble_page.cpp",
+  "where": "item names and status lines (text_lines 594-622)",
+  "severity": "polish",
+  "title": "The rumble page's Turkish does not match the owner's questions and uses English decimals",
+  "evidence": "The pulses are 'Düşük motor nabzı …' / 'Yüksek motor nabzı …' and the status line says 'düşük 0.00 · yüksek 0.00'. The questions the owner is asked say 'ağır olanı ve ince olanı' and 'Ağır motorda da, ince motorda da'. 'Düşük motor' also reads as 'a broken motor'. Decimals are written '0.50', '33.3', while KURULUM uses '0,6 m'. The 'Şekil' line is English technical text ('L 0.50 hold 4, three times').",
+  "fix": "'Ağır motor darbesi 33 ms (4 adım = 33,3 ms), 3 kez' / 'İnce motor …'; status 'ağır 0,50 · ince 0,00'; decimal comma in Turkish lines; leave the shape line English-only."
+ },
+ {
+  "lens": "completeness",
+  "file": "Sunturn/Content/Sunturn/Data/probe_feel.json",
+  "where": "texts.help line 2; st_feel_lab.cpp:1471 overlay '(↑: 21 / 15 m)'",
+  "severity": "polish",
+  "title": "'↑' is not in the HUD's ui.ttf, so the camera key may render as a box",
+  "evidence": "fontTools cmap: ui.ttf (Nunito) has no U+2191; only title.ttf has it. Both the help line and the F1 line are drawn with ESunturnFont::Ui. A runtime UFont with a single TTF entry has no fallback face that is known to be guaranteed.",
+  "fix": "Write 'Yukarı ok' (help) and '(yukarı ok: 21 / 15 m)' (overlay)."
+ },
+ {
+  "lens": "completeness",
+  "file": "Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp",
+  "where": "overlay_lines line 1474; texts.replay; select_preset 789-800",
+  "severity": "polish",
+  "title": "Small truth and tone slips in the HUD and overlay",
+  "evidence": "(1) 'zipla / jumps' lacks the dotless ı ('zıpla'). (2) 'kayıt oynatılıyor — dokunmayın' uses the formal plural while every other line uses 'sen'. (3) select_preset always flashes 'ayar değişti', also when the key picks the numbers already active: the base start equals preset 1 (record line 'retune 5098 1 0' has 0 tunes), so pressing 1 first claims a change that did not happen.",
+  "fix": "'zıpla'; 'kayıt oynatılıyor — dokunma'; flash 'ayar seçildi' (true in every case and still blind)."
+ },
+ {
+  "lens": "completeness",
+  "file": "docs/handoff/briefs/feel_lab_pc_roundA.md",
+  "where": "§4 and §6",
+  "severity": "polish",
+  "title": "The round A brief drops the phase 0 follow-up question and never asks for the keyboard layout",
+  "evidence": "§6 asks round 0's two questions but not round 0's follow-up 'Ağır motorda da, ince motorda da en kısa hangisi?', which the phase 0 gate needs (one floor per motor). Keys are bound by letter (engineer 2, unverified item 7; ACTION 2.2 [?]). On a Turkish F keyboard A/D/S/E/T move. No brief asks the helper which layout the owner uses ('layout' or 'klavye d' found nothing in either brief or in KURULUM).",
+  "fix": "Copy round 0's follow-up into §6 item 2. Add to §4: 'note the keyboard layout (Türkçe Q or F)'."
+ },
+ {
+  "lens": "completeness",
+  "file": "Sunturn/Content/Sunturn/Data/feel.json",
+  "where": "no pulse-floor fields; st_rumble_page.h rumble_default_floor",
+  "severity": "polish",
+  "title": "Phase 0's gate numbers have nowhere to go yet",
+  "evidence": "The brief and feel_lab_pc_round0.md §6: 'Those two numbers become feel.json's pulse floors'. `grep -i 'pulse\\|floor' feel.json` finds only max_floor_slope_deg. The page's floor 0.12 is a compiled constant.",
+  "fix": "Add rumble.pulse_floor_low_ms / pulse_floor_high_ms / level_floor (33 / 67 / 0.12) to feel.json now, with the page reading level_floor, or say plainly in the report that phase B adds them."
+ },
+ {
+  "lens": "completeness",
+  "file": "Sunturn/Source/Sunturn/Core/st_body.h",
+  "where": "engineer reports, section 'edits the core team must make'",
+  "severity": "polish",
+  "title": "The final answers omit the core-team edit list the brief requires",
+  "evidence": "The brief's final answer must list 'the edits the core team must make ... (st_frame.h RumbleView / BreathView, st_player.h clip contract, st_rail.h ...)'. Engineer 1 says none are needed. Engineer 2 put two-level rumble in the shell's FSunturnFrame; st_frame.h still has only FeedbackKind Rumble/RumbleLow/RumbleHigh with duration_s (lines 259-267). No one states what st_frame.h needs for phase B's two levels per frame.",
+  "fix": "Add one paragraph to the phase report: 'st_frame.h: a RumbleView {low, high} per frame (or FSunturnRumbleState moved to core) before phase B'."
+ },
+ {
+  "lens": "shell",
+  "file": "Sunturn/Source/Sunturn/Shell/SunturnProbeDemo.cpp",
+  "where": "FSunturnProbe::UpdateFeelLab / SaveFeelSession (called only at TimeSeconds >= FeelNextSaveAt, first at 10 s, and on F5); ASunturnDirector::EndPlay in SunturnDirector.cpp:275",
+  "severity": "wrong",
+  "title": "The owner's session record is not flushed on quit: the last 10 s are lost, and a session under 10 s writes no file",
+  "evidence": "grep SaveFeelSession finds only SunturnProbeDemo.cpp:1229 (F5 path), :1286 (10 s timer) and its definition :1311. ASunturnDirector::EndPlay (SunturnDirector.cpp:275-287) only restores scalability. QuitThroughEngine (Esc) has no probe hook. feel_lab.md 'Records and measures': 'Every session writes its input stream'. The phase-A gate ('jumps and lands within 10 s', 'falls into the gap') is read from these files.",
+  "fix": "Add a public FSunturnProbe::FlushFeelSession() { SaveFeelSession(); } and call Probe.FlushFeelSession() at the top of ASunturnDirector::EndPlay (or just before QuitThroughEngine)."
+ },
+ {
+  "lens": "shell",
+  "file": "Sunturn/Source/Sunturn/Shell/SunturnProbeDemo.cpp",
+  "where": "FeelToLabInput: In.move = FMath::Clamp(Input.MoveX, -1, 1); MoveX comes from SunturnPlayerController.cpp PollInput: DeadZone(GetInputAnalogKeyState(Gamepad_LeftX), 0.2f) (DeadZone is a per-axis cut, no rescale)",
+  "severity": "wrong",
+  "title": "The pad stick reaches the body without ACTION 2.2's circular 0.30 deadzone and 3-step blowback filter",
+  "evidence": "ACTION.md 2.2 Move row: 'circular deadzone 0.30, clamped to length 1, blowback filter 3 steps'. The lab uses the garden's per-axis 0.2 cut (SunturnPlayerController.cpp:46-53). grep -i 'deadzone|blowback' finds nothing in st_feel_lab.cpp or st_body.cpp. Engineer 1: 'The shell or input layer applies the stick deadzone'. Without the filter, a released stick that springs back past centre gives a one-frame opposite move: a spurious turn or turn skid on the pad only, which the owner will judge.",
+  "fix": "In PollInput compute a lab-only FSunturnInput::LabMoveX: magnitude of (StickX, StickY) raw, 0 below 0.30, clamped to length 1, plus KeyboardX. Apply the 3-step blowback filter per body step in portable code: an opposite-sign move within 3 steps of |move| falling from at least 0.6 to under 0.3 is read as 0. Add a native test in test_feel_lab.cpp."
+ },
+ {
+  "lens": "shell",
+  "file": "Sunturn/Source/Sunturn/Shell/SunturnPlayerController.cpp",
+  "where": "EndPlay -> StopMotorsBecause -> SendDynamic(..., EDynamicForceFeedbackAction::Stop)",
+  "severity": "risky",
+  "title": "A Stop at EndPlay only removes the dynamic action; the zero reaches the pad on a later ProcessForceFeedbackAndHaptics tick that may never come at quit",
+  "evidence": "Code read: on quit the only stop is the Stop action at EndPlay. The round-6 notes (pc_runs/2026-11-27/demo1/REPORT.md:88-97) describe only the API, not when channel values are written to the device. Round0 brief item 6 asks about combining and pause, not about shutdown. Round0 section 4 lists 'motors still running ... after Esc' only as a thing to watch.",
+  "fix": "Make it an explicit numbered step in feel_lab_pc_round0.md section 4: open item 9 (low 0.90, 120 steps), press Play then Esc at once, and report whether the pad keeps buzzing after the window closes. Also add to section 3 item 6: 'is ProcessForceFeedbackAndHaptics / a channel reset run in EndPlay or Destroyed?'."
+ },
+ {
+  "lens": "shell",
+  "file": "native/ue_stubs/selftest.sh",
+  "where": "rumble-candidate-* cases; mock_compile.sh cand_a / cand_b modes",
+  "severity": "polish",
+  "title": "No gate run declares both candidates together, the likely real case (IInputInterface exists in every engine)",
+  "evidence": "mock_compile.sh:104-105 defines only A+focus or B+focus. My scratch run with -DSTUB_CANDIDATE_FORCE_FEEDBACK_A -DSTUB_CANDIDATE_FORCE_FEEDBACK_B selects path 1 and compiles. Nothing in the repository keeps that true.",
+  "fix": "Add mode cand_ab (-DSTUB_CANDIDATE_FORCE_FEEDBACK_A -DSTUB_CANDIDATE_FORCE_FEEDBACK_B) to mock_compile.sh, plus a selftest case 'rumble-both-prefers-a' whose static_assert fails only in *.cand_ab.log."
+ },
+ {
+  "lens": "shell",
+  "file": "Sunturn/Source/Sunturn/Shell/SunturnPlayerController.cpp",
+  "where": "HasDynamicForceFeedback / SendDynamic use EDynamicForceFeedbackAction::Update/Start/Stop, which do not depend on the template parameter",
+  "severity": "polish",
+  "title": "The 'neither candidate' fallback still needs EDynamicForceFeedbackAction to exist",
+  "evidence": "With the namespace stripped from a stub copy (/tmp/sunturn-feel/review-shell/s_noenum): 'SunturnPlayerController.cpp:129:5: error: use of undeclared identifier EDynamicForceFeedbackAction', rc=1. The facts mark the enum VERIFIED, and round 6 saw it at PlayerController.h:69, so this is low risk. The round0 brief already warns about it in section 2.",
+  "fix": "Leave as is, but correct the controller comment and the round0 brief, which say the enum is used 'outside the requires check'. It is used inside the requires expression and in the discarded branch, and both still need the name declared."
+ },
+ {
+  "lens": "shell",
+  "file": "native/ue_stubs/uht_lint.py",
+  "where": "REACHED_THROUGH = {\"ApplicationCore\": (\"Engine\", \"SlateCore\")}",
+  "severity": "polish",
+  "title": "A missing ApplicationCore dependency is now a WARN for every shell file, on an unverified belief",
+  "evidence": "mock log: 'WARN [build-modules] Sunturn.Build.cs: module ApplicationCore ... reached through the public dependencies of Engine / SlateCore (UNVERIFIED, header-only use)'. The rule is global, not limited to SunturnPlayerController.cpp's two __has_include-guarded includes.",
+  "fix": "Limit the downgrade to includes that sit inside a __has_include block (or to SunturnPlayerController.cpp). Remove it once round 0 item 13 has read Engine.Build.cs and SlateCore.Build.cs."
+ },
+ {
+  "lens": "shell",
+  "file": "docs/handoff/briefs/feel_lab_pc_round0.md",
+  "where": "sections 0, 2 and 6",
+  "severity": "polish",
+  "title": "Round-0 brief is stale and lacks the 'always last' question",
+  "evidence": "Section 0: 'The NEXT engineer of the lab wires it ... If the build you pulled has no lab yet', but the lab is wired now (SunturnProbeDemo.cpp logs 'rumble page:'). Section 2 says 'four extra configurations' and then lists three. Section 6 omits feel_lab.md's 'Always last: \"En iyi an neydi? En kötü an neydi? Bir saat daha oynamak ister miydin?\"' (present only in roundA).",
+  "fix": "Replace section 0 with 'the page lives in the lab: Hisset.bat, T / pad View'. Change 'four' to 'three'. Append the always-last question word for word, to be asked when round 0 is run on its own."
+ },
+ {
+  "lens": "shell",
+  "file": "docs/handoff/briefs/feel_lab_pc_roundA.md",
+  "where": "section 3 (unattended still) and section 4 (bring back every Saved/SunturnFeel_*.txt)",
+  "severity": "polish",
+  "title": "The unattended still run writes an idle session file that the helper is then told to bring back as the owner's",
+  "evidence": "The still command runs the live lab for about 20 s (-SunturnShot=20). LoadFeelLab starts recording at load, and UpdateFeelLab saves at TimeSeconds >= 10, so Saved/SunturnFeel_<date>.txt is written. Replays do not write one: LoadFeelReplay turns recording off at BeginPlay.",
+  "fix": "In section 4, tell the helper to bring back only the files written after the owner started Hisset.bat (by time stamp). Or turn off session recording when -SunturnShot is given."
+ },
+ {
+  "lens": "shell",
+  "file": "docs/KURULUM.md",
+  "where": "section 13",
+  "severity": "polish",
+  "title": "Two small inaccuracies in the owner's Turkish guide",
+  "evidence": "'içine düşersen yarım saniyede son güvenli yere geri alınırsın', but void_cut_steps 30 at 120 Hz is 0.25 s. The same section says the white mannequin 'Lale değildir', yet the F1 row says 'Lale'nin kutusu'.",
+  "fix": "Change to 'çeyrek saniyede' and 'kuklanın kutusu'."
+ }
+]

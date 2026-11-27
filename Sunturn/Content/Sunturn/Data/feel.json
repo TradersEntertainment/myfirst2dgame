@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "about": "Gundondu his ayarlari (feel tunables): ACTION.md 2.3 ve A1 - bedenin her sayisi. The single source of every body number; st_feel.h feel_defaults() equals the body below (native test feel_defaults_equal_file). Timers are steps at 120 Hz. Some are targets the core turns into integrator constants at load: jump_apex_run + jump_apex_steps -> rise gravity and launch speed (apex hang included), min_jump_apex -> release-cut gravity (a standing jump released after release_min_steps), stop_steps + stop_skid -> the stop curve. F5 reloads; a bad value is refused and the old values stay. Presets 1-3 are the blind choices of the phase A gate (keys 1-3, never labelled to the player): 1 = 0.11 s run-up, 2.55 m running jump (the signed default); 2 = 0.14 s, 2.25 m; 3 = 0.11 s, 2.82 m. A different jump length is the same 0.95 m arc in a shorter or longer time (fall gravity and terminal speed scaled by 1/s^2 and 1/s), with hard_landing_speed scaled so that falls up to 1.15 m stay light.",
+  "about": "Gundondu his ayarlari (feel tunables): ACTION.md 2.3 ve A1 - bedenin her sayisi. The single source of every body number; st_feel.h feel_defaults() equals the body below (native test feel_defaults_equal_file). Timers are steps at 120 Hz. Some are targets the core turns into integrator constants at load: jump_apex_run + jump_apex_steps -> rise gravity and launch speed (apex hang included), min_jump_apex -> release-cut gravity (a standing jump released after release_min_steps), stop_steps + stop_skid -> the stop curve. F5 reloads; a bad value is refused and the old values stay. run_accel_time 0.11 s reaches run_speed on step 14 (0.11 x 120 = 13.2 steps; ACTION's '13' is the rounded figure). Presets 1-3 are the blind LENGTH choice of the phase A gate (keys 1-3, never labelled to the player), all at the same 0.11 s run-up so the pick answers one question: 1 = 2.55 m running jump (the signed default); 2 = 2.25 m; 3 = 2.82 m. The 0.11 / 0.14 s run-up is a separate blind A/B at the default length, set by the helper through F5 (docs/handoff/briefs/feel_lab_pc_roundA.md). A different jump length is the same 0.95 m arc in a shorter or longer time: fall gravity and terminal speed are scaled by 1/s^2 and 1/s, so EVERY LENGTH CHANGE ALSO CHANGES THE FALL WEIGHT (about +25 % for 2.25 m, -19 % for 2.82 m), with hard_landing_speed scaled so that falls up to 1.15 m stay light (native test feel_presets_1_2_3_blind_choices).",
   "body": {
     "box_width": 0.45,
     "box_height": 1.7,
@@ -70,9 +70,8 @@
     },
     "2": {
       "label": "2",
-      "about": "0.14 s run-up, running jump 2.25 m (arc time x0.89)",
+      "about": "0.11 s run-up, running jump 2.25 m (arc time x0.89; falls about 25 % heavier: fall gravity 28.2)",
       "body": {
-        "run_accel_time": 0.14,
         "jump_apex_steps": 42,
         "fall_gravity": 28.2,
         "terminal_speed": 10.64,
@@ -81,9 +80,8 @@
     },
     "3": {
       "label": "3",
-      "about": "0.11 s run-up, running jump 2.82 m (arc time x1.11)",
+      "about": "0.11 s run-up, running jump 2.82 m (arc time x1.11; falls about 19 % lighter: fall gravity 18.2)",
       "body": {
-        "run_accel_time": 0.11,
         "jump_apex_steps": 52,
         "fall_gravity": 18.2,
         "terminal_speed": 8.55,

@@ -1,0 +1,256 @@
+{
+ "id": "study_c_morning",
+ "title_tr": "\u00dc\u00e7\u00fcnc\u00fc hafta, berrak sabah",
+ "title_en": "A clear morning in the third week",
+ "vista": "C",
+ "date": "2004-11-20",
+ "time": "08:05",
+ "lat": 38.5,
+ "lon": 26.9,
+ "camera": {
+  "name": "\u00dcst Yoku\u015f zone camera",
+  "pos_W": [
+   100.0,
+   330.0,
+   198.0
+  ],
+  "yaw": 0.0,
+  "pitch": 2.0,
+  "vfov": 24.7,
+  "aspect": 1.7778
+ },
+ "atmosphere": {
+  "name": "poyraz-clear above the fog",
+  "visibility_m": 60000,
+  "k_rgb": [
+   0.8,
+   1.0,
+   1.3
+  ],
+  "horizon_el": 1.0
+ },
+ "wind": {
+  "to_deg": 200.0,
+  "speed": 0.5
+ },
+ "layers": [
+  {
+   "id": "L1_near",
+   "range": [
+    0,
+    45
+   ]
+  },
+  {
+   "id": "L4_fringe",
+   "range": [
+    45,
+    470
+   ]
+  },
+  {
+   "id": "L5_flank",
+   "range": [
+    470,
+    1900
+   ]
+  },
+  {
+   "id": "L6_plain",
+   "range": [
+    1900,
+    7500
+   ]
+  },
+  {
+   "id": "L7_far",
+   "range": [
+    7500,
+    60000
+   ],
+   "az_step": 0.08
+  }
+ ],
+ "multi_key_layers": [
+  "L1_near"
+ ],
+ "frost": {
+  "layers": [
+   "L1_near"
+  ],
+  "times": [
+   "07:50",
+   "07:35",
+   "07:20"
+  ],
+  "amount": 0.75
+ },
+ "content": {
+  "olives": {
+   "rmin": 60,
+   "rmax": 2400,
+   "harvest": true,
+   "tractors": [
+    [
+     520,
+     960,
+     0.4
+    ],
+    [
+     880,
+     1500,
+     2.2
+    ]
+   ]
+  }
+ },
+ "near": [
+  {
+   "kind": "upper_lane",
+   "layer": "L1_near",
+   "y": 351.0
+  },
+  {
+   "kind": "north_fringe"
+  }
+ ],
+ "fog": {
+  "top": 38.0,
+  "soft": 6.0,
+  "albedo": 1.0,
+  "side_lit": 0.55,
+  "relief": 0.3
+ },
+ "smoke": {
+  "fraction": 0.55,
+  "rise": 26.0,
+  "opacity": 0.8,
+  "albedo": 0.6,
+  "inversion": 190.0,
+  "still": true
+ },
+ "clouds": [
+  {
+   "height": 9000,
+   "cover": 0.4,
+   "density": 2.4,
+   "scale_along": 18000,
+   "scale_across": 3000,
+   "wind_to_deg": 60,
+   "seed": 11,
+   "air_k": 6.0,
+   "gain": 1.5,
+   "band": [
+    -35,
+    12
+   ]
+  }
+ ],
+ "sea": {
+  "wind": 1.5,
+  "roughness": 0.7
+ },
+ "sky": {
+  "adaptation": "dark"
+ },
+ "land_slope": 0.2,
+ "grades": {
+  "sky": {
+   "top_L": 0.62,
+   "horizon": {
+    "dL": 0.17,
+    "height_deg": 5.0,
+    "tint": [
+     -0.004,
+     0.006
+    ]
+   }
+  },
+  "L7_far": {
+   "kuwahara": 3,
+   "compress": 0.6,
+   "target_L": 0.72
+  },
+  "sea": {
+   "target_L": 0.76,
+   "compress": 0.7
+  },
+  "L6_plain": {
+   "kuwahara": 2,
+   "target_L": 0.7
+  },
+  "L5_flank": {
+   "kuwahara": 3,
+   "compress": 0.85,
+   "target_L": 0.45
+  },
+  "L4_fringe": {
+   "kuwahara": 1,
+   "target_L": 0.42,
+   "compress": 1.1
+  },
+  "L1_near": {
+   "target_L": 0.38,
+   "compress": 1.1
+  }
+ },
+ "wires": [
+  [
+   [
+    60,
+    350,
+    201.5
+   ],
+   [
+    120,
+    349.5,
+    201.6
+   ]
+  ],
+  [
+   [
+    120,
+    349.5,
+    201.6
+   ],
+   [
+    178,
+    348,
+    203.0
+   ]
+  ]
+ ],
+ "far_secret": {
+  "what": "the 05:30 bus: by day its route is the one straight road crossing the plain to the cape's foot",
+  "where_W": [
+   -1350,
+   2000,
+   25
+  ]
+ },
+ "small_secrets": [
+  "the last persimmon on the bare tree",
+  "a tongue of dark press water (karasu) in the pale bay at the stream's mouth (from mid-November)"
+ ],
+ "movers": [
+  "smoke rising straight and flattening at the inversion",
+  "the fog lake breathing",
+  "olive crowns turning silver in a breeze",
+  "tractor and pickups on the tracks",
+  "families at the nets"
+ ],
+ "wire_opacity": 0.45,
+ "wire_sag": 0.045,
+ "wire_rgb": [
+  0.05,
+  0.05,
+  0.055
+ ],
+ "rubble": {
+  "layers": [
+   "L1_near",
+   "L4_fringe"
+  ],
+  "amount": 1.0
+ }
+}

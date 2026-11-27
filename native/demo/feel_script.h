@@ -28,8 +28,9 @@ struct RoutePoint {
 class Playthrough {
 public:
     // feel_text: Content/Sunturn/Data/feel.json (the presets come from it). quiet: no text output.
-    // recorder: may be null.
-    Playthrough(bool quiet, stdemo::FeelRecorder* recorder, std::string_view feel_text);
+    // recorder: may be null. trace: when given, one st::append_body_trace line per body step is
+    // appended to it (feel_tool play --trace feel).
+    Playthrough(bool quiet, stdemo::FeelRecorder* recorder, std::string_view feel_text, std::string* trace = nullptr);
 
     // Plays zone 1 and the presets. Returns 0 when every phase A verb was seen, else 1.
     std::int32_t play();

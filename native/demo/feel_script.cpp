@@ -33,7 +33,7 @@ std::string fixed(double v, std::int32_t decimals) {
     return st::fmt_fixed(v, decimals);
 }
 
-Playthrough::Playthrough(bool quiet, stdemo::FeelRecorder* recorder, std::string_view feel_text)
+Playthrough::Playthrough(bool quiet, stdemo::FeelRecorder* recorder, std::string_view feel_text, std::string* trace)
     : quiet_(quiet), recorder_(recorder) {
     st::Feel feel = st::feel_defaults();
     st::FeelReport report;
@@ -41,6 +41,7 @@ Playthrough::Playthrough(bool quiet, stdemo::FeelRecorder* recorder, std::string
         feel = st::feel_defaults();
     }
     lab_.init(stdemo::default_strip(), feel, feel_text);
+    lab_.set_trace(trace);
     if (recorder_ != nullptr) {
         recorder_->begin(lab_, "script");
         lab_.set_recorder(recorder_, false);
@@ -382,7 +383,7 @@ std::int32_t Playthrough::play() {
     // ---------------------------------------------------------------------------------------------
     heading("10. the step block S: a standing jump mantles 0.6 m; the mantle cancelled by a jump from step 24", "sec10_mantle_cancel");
     {
-        go_to(44.70f, true);
+        go_to(45.50f, true);
         stdemo::LabInput in = move_in(1.0f);
         in.jump_pressed = true;
         in.jump_held = true;
@@ -399,14 +400,14 @@ std::int32_t Playthrough::play() {
         }
         wait_grounded(2.0f);
         stop_and_settle();
-        line("  stands at x " + fixed(static_cast<double>(x()), 2) + " y " + fixed(static_cast<double>(y()), 2) + " (S is x 45.0 - 46.2 at y 0.14)");
+        line("  stands at x " + fixed(static_cast<double>(x()), 2) + " y " + fixed(static_cast<double>(y()), 2) + " (S is x 45.8 - 47.0 at y 0.14)");
     }
 
     // ---------------------------------------------------------------------------------------------
     heading("11. block H: a running jump from S mantles 1.0 m; the 1.6 m drop at walking speed is hard (no roll)", "sec11_drop_hard");
     {
-        go_to(45.15f, true);
-        run_until(45.55f, 1.0f);
+        go_to(45.95f, true);
+        run_until(46.35f, 1.0f);
         jump(0.4f, 1.0f);
         for (std::int32_t i = 0; i < 90 && !grounded(); ++i) {
             frame(move_in(1.0f));
@@ -423,7 +424,7 @@ std::int32_t Playthrough::play() {
     // ---------------------------------------------------------------------------------------------
     heading("12. the void: walking into the dark channel cuts back to the safe foothold (A14.2)", "sec12_void_cut");
     {
-        go_to(49.2f, true);
+        go_to(50.8f, true);
         idle(0.2f);
         std::uint32_t cut_at = 0;
         std::uint32_t back_at = 0;
@@ -444,7 +445,7 @@ std::int32_t Playthrough::play() {
     // ---------------------------------------------------------------------------------------------
     heading("13. over the void with a coyote jump: running off the edge, jump 8 steps later (2.3)", "sec13_coyote");
     {
-        go_to(48.9f, true);
+        go_to(50.5f, true);
         for (std::int32_t i = 0; i < 120 && grounded(); ++i) {
             frame(move_in(1.0f));
         }
@@ -458,8 +459,8 @@ std::int32_t Playthrough::play() {
     // ---------------------------------------------------------------------------------------------
     heading("14. the jump buffer: pressed again just before landing, the jump fires on landing (2.3)", "sec14_buffer");
     {
-        go_to(52.0f, true);
-        run_until(53.0f, 1.0f);
+        go_to(53.6f, true);
+        run_until(54.6f, 1.0f);
         jump(0.4f, 1.0f);
         const float ground = -0.46f;
         for (std::int32_t i = 0; i < 120; ++i) {
@@ -477,7 +478,7 @@ std::int32_t Playthrough::play() {
     heading("15. the three presets (keys 1-3, unlabelled): a running jump on flat floor with each", "sec15_presets");
     {
         const std::int32_t order[3] = {2, 3, 1};
-        float start_x = 56.0f;
+        float start_x = 57.6f;
         for (std::int32_t k = 0; k < 3; ++k) {
             go_to(start_x, true);
             frame(stdemo::LabInput(), order[k]);

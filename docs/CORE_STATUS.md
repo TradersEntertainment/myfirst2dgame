@@ -1,6 +1,6 @@
 # CORE_STATUS — what the core is tonight, and how to drive it
 
-*Integrator, 2026-11-27 (night). Türkçe özet en altta.* This page is written for the engineer who
+*Integrator, 2026-11-27 (night); review fixes the same night (§1a). Türkçe özet en altta.* This page is written for the engineer who
 wires the Unreal shell to `st::Game` next, from this page alone, and for whoever builds M3b (the
 platform body). Binding companions: `docs/TECH_SPEC.md`, `docs/CORE_ARCHITECTURE.md` (step order,
 FrameView contract §4), `docs/DATA_FORMATS.md` (data, scripts, dumps), `docs/design/MECHANIC.md`
@@ -11,7 +11,8 @@ FrameView contract §4), `docs/DATA_FORMATS.md` (data, scripts, dumps), `docs/de
 ## 1. What works (each item was run tonight; see §9 for the exact commands and results)
 
 - **The whole core builds and tests** in six configurations (gcc 17/20, clang 17/20, ASan+UBSan,
-  libc++): 280 tests (+3 tonight), lint clean, every core header compiles on its own.
+  libc++): 289 tests (280 + 9 review regressions tonight), lint clean (self-test 59/59, 77 files,
+  0 findings), every core header compiles on its own.
 - **Three chapters play to the end headlessly** through `Game` and `InputState` only:
   `calibration`, `sandbox` (the old mechanics sandbox), `sandbox_hour` (the Hour Garden, the
   readability slice). The seven slice frames (and their layer-1 variants) are byte-identical run to
@@ -23,8 +24,8 @@ FrameView contract §4), `docs/DATA_FORMATS.md` (data, scripts, dumps), `docs/de
 - **The action marks that touch what the core already did** (checked tonight, fixed where needed):
   R1.4 the taker of a meeting is kindled on that step (it gets the newest serial); R2.2 the giver
   blooms on the contact step; R3.1 a hand flame's pool counts only while Lale is grounded (new);
-  R6.2 no hour changes collision (true in the data; the validator now warns about any hour gate on a
-  way Lale walks); R10 inputs: the Strike acts on press and never puts out, the Cap held 0.6 s within
+  R6.2 no hour changes collision (true in the data; the validator's V11 makes any hour gate on a
+  way Lale may walk an **error**, a constant `open_if` excepted; portals keep entry-tested gates); R10 inputs: the Strike acts on press and never puts out, the Cap held 0.6 s within
   1.2 m puts out, a Cap tap pinches the taper (new); K3 holds.
 - **UI model, localisation, save, notebook page, journal, astrolabe** (M4), with the glyph table of
   ACTION 2.2 (pad A confirm, X strike, B hands, LB cap; keyboard E hands, J strike, K cap, N book).
@@ -33,6 +34,39 @@ FrameView contract §4), `docs/DATA_FORMATS.md` (data, scripts, dumps), `docs/de
 - **The seam for the action layer** (M3, kept intact): `PlayerBody` (replaceable body), named step
   slots 4a–4d, `Game::request_hold` (hit-stop of N sub-steps), `Game::set_body_factory`,
   `FrameView::feedback` (declared, empty today).
+
+## 1a. The review fixes (2026-11-27, night)
+
+Three reviewers (portability, logic, authoring) attacked the integrated core; every confirmed
+defect is fixed with a regression test in `native/tests/test_review_fixes.cpp`:
+
+- **Kindle serials are a monotonic counter** (`World::next_serial_`), continued after the largest
+  restored serial on every snapshot restore: after a reload the younger flame still gives (R2.2),
+  and any number of kindlings in one step stay ordered.
+- **A ride or scripted walk started by the kneel's kindle keeps its mode** when the kneel beat
+  ends (it froze Lale in mid-air for good before).
+- **The cap held at a lit flame in focus but beyond 1.2 m does nothing** (it pinched the taper).
+- **The body guard** (§7): no NaN / inf from a body reaches the camera, Lokum, the hour field or
+  the save.
+- **A packed Lokum yields the fire focus to a wick her hand flame may meet**: a lamp up a
+  player-only ladder can be met (it soft-locked); the rail body's `navigate` climbs a ladder at
+  its foot (Up / Down at the node), so `goto` and `meet` cross ladders.
+- **The kindle prompt shows beside a hands / Up / companion prompt** (X / J vs B / E are different
+  buttons since ACTION 2.2); **UI prompts are projected with the world's own camera** in
+  `update()`, not the last `frame()`'s (prompts were at −1000 in st_sim dumps; the `foil` slice
+  frame changed only by that).
+- **R6.2 as marked is an error** (V11), not a warning.
+- **References** (`check_chapter_references`, R1–R3): actor / player / companion rigs, every clip
+  named by actions, schedules, reactions, interactables and rides, and the loc keys of the title,
+  captions and notebook lines, reported by `st_sim --validate` and `st_validate_data` (warnings).
+  `st_sim --validate` now also prints the loader's own warnings (unknown assets, sounds, surfaces).
+- **`PlatformHooks::has_image`** installs the UI's image query (§4).
+- **Lint** catches unqualified std algorithm / `<cmath>` calls (`adl-std`), `if ((x = y))`
+  (`assign-in-cond`, MSVC C4706) and unary minus on unsigned (`unsigned-neg`, C4146).
+- **Snapshot hygiene**: `make -C native snapshot-check` (0 s) and `make -C native committed`
+  (builds and solves HEAD's own tree) before any commit that names a PC round; `make unity`
+  documents why unity builds stay off.
+- World's dead hold-edge buffer is gone (Game keeps the edges; §7).
 
 ## 2. What is deliberately not done (and who does it)
 
@@ -59,6 +93,7 @@ st::PlatformHooks hooks;
 hooks.load_file   = [](std::string_view rel, std::string& out) { ... read Content/Sunturn/Data/<rel> ... };
 hooks.log         = ...;                 // optional: forward to UE_LOG
 hooks.measure_text = ...;                // optional: FSlateFontMeasure; empty = the core's approximation
+hooks.has_image   = ...;                 // optional: does the shell have this UI image? (§4 ui)
 st::Settings defaults;                   // the core overrides them from the save
 st::LaunchOptions launch;                // -SunturnChapter=, -SunturnHour=, seed 1, skip_title
 std::string save = read("Saved/SunturnSave.json") or "";
@@ -76,7 +111,17 @@ play(audio_cmds); obey(platform_cmds);   // WriteSave (atomic write of text), Ap
 ```
 
 Rules: never call back into `Game` from a hook; never keep pointers into `FrameView` vectors
-across `update`; `frame()` has no side effects (call it once per frame). Shell keys stay in the
+across `update`; `frame()` has no side effects (call it once per frame; `update()` builds the UI
+with the world's own camera, so skipping a `frame()` call changes nothing - tested).
+
+**Chapter changes (load_chapter, a chapter's `complete` with auto-next, F5).** Ids are per
+chapter: after a change the same puppet / dynamic / light / emitter / loop id may name a
+different thing (another rig, another part count). The shell detects the change **before
+applying the frame** by `FrameView::chapter` (a new id) or `names_revision` / `static_revision`
+jumping (Game offsets them per load, so they always change): then destroy every id-keyed
+component and every skeletal-mesh binding and rebuild from this frame. The `ChapterLoaded`
+platform command arrives in the `drain_events` after that first frame; treat it as informative
+(save, title), never as the signal to rebuild. Shell keys stay in the
 shell: F1 toggles `Settings::debug_overlay` (also fills `hour_anchors`), F2 quality, F5
 `game.reload_data()`, F9 `game.diagnostics()`. `-SunturnSafe` → `Settings::safe_mode` (layers 2–6
 off; the game itself does not change).
@@ -100,7 +145,7 @@ straight alpha). Strings that repeat are `NameId` indices into `names`.
 | `puppets[]` (`id`, `rig`, `first_part`/`part_count`, `first_joint`/`joint_count`, `visible`, `root`) | ids: 1 Lale, 2 Lokum, 100 + actor index. Parts: `puppet_parts[first_part .. +part_count]` (`asset`, `xform`, `visible`, `emissive`, `tint`/`has_tint`), rigid meshes, mesh swap as dynamics. Joints: see §4.1 |
 | `puppet_joints[]` | WORLD transforms (S) of the joints of every puppet with `joint_count > 0`, in its rig's joint order |
 | `rigs[]`, `rig_joint_names[]`, `rig_joint_parents[]` | per rig: the joint names (NameIds) and parents (−1 = root), rebuilt only with `names_revision`. Map bone → joint index by name once per rig |
-| `lights[]` (`id`, `kind`, `pos`, `dir`, `color`, `intensity_cd`, `radius_m`, cones, `source_radius_m`, `shadows`, `pool`, `dressing`) | point / spot lights by stable id; candela; `intensity_cd == 0` may hide; `pool != 0` = the light of hour pool `pool` (id 5000 + pool): ordinary light, shadows only where flagged; `dressing` skipped in safe mode |
+| `lights[]` (`id`, `kind`, `pos`, `dir`, `color`, `intensity_cd`, `radius_m`, cones, `source_radius_m`, `shadows`, `pool`, `dressing`) | point / spot lights by stable id; candela; `intensity_cd == 0` may hide; `pool != 0` = the light of hour pool `pool` (id 5000 + pool): ordinary light, shadows only where flagged; `dressing` skipped in safe mode. **Shadow budget:** the `max_shadowed` cap (3) covers the pool lights only; authored lights with `shadows` come on top (V13 limits them per camera zone), so budget for pool cap + authored (4 were seen on the sandbox) |
 | `sky` (SkyView: sun/moon direction, elevation, lux, colours, phase; zenith/horizon; sky light; fog incl. volumetric; clouds; stars; aurora; wind, gust; exposure, grade, bloom, vignette, grain) | drive the sky rig and post process. Never compute sun angles or hours in the shell |
 | `camera` (`pos`, `target` (up = +Y), `fov_v_deg`, `focus_distance_m`, `aperture_fstop`, `sensor_width_mm`, `letterbox`, `clip_start_m`, `cut`) | cine camera; `cut` = reset temporal effects (TAA, motion blur) this frame; letterbox bars are already in `ui` |
 | `emitters[]` (`id`, `kind` NameId, `center`, `half_extent`, `rate`, `lifetime_s`, `size_m`, `color`, `emissive`, `velocity`, `wind_response`, `burst`) | Niagara (or equivalent) systems by id; `rate == 0` inactive; `burst` = extra particles this frame |
@@ -110,7 +155,7 @@ straight alpha). Strings that repeat are `NameId` indices into `names`.
 | `motes[]` (`pool`, `band`, `pos`, `scale`, `intensity`), `mote_asset` | ≤ 256 dust motes: ONE mesh (`mote_asset` = `cmn_mote`) with the additive glow material; colour = the band tint, emissive = `intensity`, uniform scale = `scale`. One instanced component per band is enough. Skip in safe mode |
 | `hour_anchors[]` | debug only (F1): label per anchor with owner pool id and local hour |
 | `feedback[]` (`kind` Rumble / RumbleLow / RumbleHigh / CameraShake / Hitstop, `strength`, `duration_s`, `pos`, `source`) | rumble through the force-feedback API if verified, else ignore; shake is already in `camera`; hit-stop is informative. **Always empty today; never crash on an unknown kind** |
-| `ui` (`cmds[]`, `text`) | the HUD: draw every command in order on a virtual 1920×1080 canvas (Rect, RoundRect, Line, Arc, Circle, Image, Text, ClipPush/Pop). Fonts by `FontId` (§6). An `Image` id the shell does not have is never sent (the core asks `Ui::set_image_query`) |
+| `ui` (`cmds[]`, `text`) | the HUD: draw every command in order on a virtual 1920×1080 canvas (Rect, RoundRect, Line, Arc, Circle, Image, Text, ClipPush/Pop). Fonts by `FontId` (§6). An `Image` id is never sent when the shell's `PlatformHooks::has_image` says it does not exist (installed as the UI's image query at `init`); with no hook every image is sent and a missing one is the shell's to handle (no labelled box from the core) |
 | `audio` (`music`, `music_serial`, `music_gain`, `loops[]` (`id`, `sound`, `bus`, `positional`, `pos`, `radius_m`, `gain`, `pitch`), bus gains, `listener`) | music restarts when `music_serial` changes; one audio component per loop id, ramp gains over ~0.1 s; pool voices are loops 7000 + pool id (skip in safe mode); the `Voice` bus is the notebook voice-over |
 | `debug[]` | overlay lines when the overlay is on |
 
@@ -157,8 +202,14 @@ held now), `pressed` (bits that went down since the last update, even if release
 
 **Exist but unused until M3b:** `Strike` held (sockets, the lantern's cup-and-breathe), `Cap`
 pressed with the pole (unconditional cap), the down cone with the strike (plant, vault),
-`Jump` held (variable height), the walk modifier (§8 item 6). Pad LB: send `Cap` while the
-astrolabe is lowered and `TurnBack` while it is raised (the core ignores Cap while raised).
+`Jump` held (variable height), the walk modifier (§8 item 6).
+
+**Pad LB and keyboard A / D need no astrolabe state in the shell** (the FrameView does not carry
+it): for pad LB send `Cap` **and** `TurnBack` together, for RB `TurnForward`; the core reads
+`TurnBack` / `TurnForward` only while the astrolabe is raised and starts no cap act while it is
+raised, so whichever does not apply is ignored (tested: `review_pad_lb_sends_cap_and_turn_back_...`).
+Keyboard A / D are always `move_x` (or `Left` / `Right`): the core turns the sky with them while
+raised and walks with them while lowered.
 Bind keys by physical position if the engine allows it (Turkish F keyboards).
 
 ## 6. Pending shell items (decided, not done in the core)
@@ -176,9 +227,24 @@ Bind keys by physical position if the engine allows it (Turkish F keyboards).
    (menus confirm with it); keyboard E → Interact; J / LMB → Strike; K / F / RMB → Cap; N → Journal.
 5. **Feedback**: accept `FrameView::feedback` (empty today) — rumble only through a verified API.
 6. **Saves**: `WriteSave` text is the whole file; write it atomically (temp + rename).
+7. **`bUseUnity` stays `false`** in `Sunturn.Build.cs` (TECH_SPEC 9.6). Core `.cpp` files keep
+   file-local helpers in anonymous namespaces whose names repeat across files (`fmt_f`,
+   `finite_in`, `text_w`, `polar`, `in_box`, ...): compiled as one unity blob the core does not
+   build (9 redefinition errors, `make -C native unity`). A developer `BuildConfiguration`
+   override that turns unity on breaks the core on the PC.
+8. **The MSVC floating-point model is unrecorded**: the next PC round copies the `/fp:` and
+   `/arch:` switches from a core `.obj`'s UBT response file into its report. Under `/fp:fast` the
+   core's NaN guards (`is_finite`) and cross-compiler replay digests are not safe; the fix would
+   be a per-module override for the core files (decide after the report).
+9. **`PlatformHooks::has_image`** (new, optional): answer whether a UI image id exists, so the
+   core never sends one the shell lacks.
 
 ## 7. The seam for the action layer (keep it intact)
 
+- **The guard**: the World wraps every body (the factory's or the rail body) in a `GuardedBody`:
+  a non-finite or absurd position is put back at the last good one, a bad velocity reads zero,
+  facing reads ±1; the first fault is logged once. A good body passes through bit for bit
+  (tested). M3b's body needs no NaN care of its own to keep the camera, Lokum and the save sane.
 - **`PlayerBody`** (`st_player.h`): `init`, `place`, `place_rail`, `step(intent, dt, open)`,
   `attach`/`detach`, `navigate`, `hold`, `position`, `velocity`, `grounded`, `facing`, `stand`,
   `rail_pos`, `lift`, `landing_speed`. Nothing outside `st_player`/`st_rail` knows about the rail.
@@ -191,8 +257,10 @@ Bind keys by physical position if the engine allows it (Turkish F keyboards).
 - **Named step slots** inside step 4 of `World::step`: 4a body, 4b strike, 4c breath, 4d
   feedback (CORE_ARCHITECTURE §3).
 - **The hold**: `Game::request_hold(n)` / `World::request_hold` freezes the simulation for n fixed
-  sub-steps (flicker and UI move; input edges wait); afterwards the run equals the unheld run
-  shifted by n steps (tested).
+  sub-steps (flicker and UI move); `Game::update` keeps the input edges that arrive during the
+  hold and delivers them on the first real step (World keeps none of its own: a lab that drives
+  World directly must do the same); afterwards the run equals the unheld run shifted by n steps
+  (tested).
 - **Meetings from contact**: `World::meet_flames(a, b)` is the one R2 path; a strike contact on a
   lamp must call it on the contact step.
 
@@ -232,6 +300,9 @@ native/build/st_sim --data $D --chapter sandbox --bench 3000
 make -C native sim-asan && native/build/st_sim_asan --data $D --chapter sandbox --soak 600 --seed 1 --recover
 /opt/sunturn/venv/bin/python pipeline/ui/raster.py <dump.json> -o out.png --backdrop night
 make -C native schemas                      # JSON schemas (Blender venv)
+native/build/st_sim --data $D --chapter sandbox_hour --validate   # loader + V1-V18 + R1-R3
+make -C native snapshot-check               # before a commit for the PC: nothing untracked/modified
+make -C native committed                    # HEAD's own tree: gcc20 tests + --solve-all (~100 s)
 ```
 
 ## 10. How to add a chapter
@@ -240,7 +311,9 @@ make -C native schemas                      # JSON schemas (Blender venv)
    worked example) and add `{"id": ..., "numeral": ..., "map": [...], "lens": ..., "playable": true}`
    to `game.json` `chapters`.
 2. Loc keys in `loc/tr.json` (first) and `loc/en.json`.
-3. `st_sim --data $D --chapter <id> --validate` until no errors (V1–V18 + V11's hour-gate warning).
+3. `st_sim --data $D --chapter <id> --validate` until no errors (loader, V1–V18, and the R1–R3
+   reference warnings: rigs, clip names, loc keys); `native/build/st_validate_data --data $D --all`
+   gives the same per file.
 4. Write `solutions/<id>.sol` (DATA_FORMATS §8) and run `--chapter <id> --solve` to the `end`.
 5. Soak it: `--soak 600 --seed n --recover` for a few seeds under `st_sim_asan`.
 6. Dump frames (`dump` lines or `--dump-at`) and look at them (previz, `raster.py`).
@@ -275,7 +348,7 @@ the integrator.
    changes.
 4. **The validator's stand set for the free body**: `rail_stand_set` today samples the rail; M3b
    needs the reachable footholds of the platform body (jump arcs, K9 two lines, K11 Lokum reachable,
-   V20 the walk back under 20 s, V22–V25), and V11's hour-gate warning becomes an error.
+   V20 the walk back under 20 s, V22–V25); V11's hour gate on Lale's ways is already an error.
 5. **Solution scripts with route bots**: `goto` today uses the body's `navigate`; a platform body
    needs a route bot (a planner over the stand set issuing jump/strike inputs) so `.sol` files keep
    driving the game through `InputState` only; new verbs (`jump`, `strike_at`, `plant`, `vault`).
@@ -303,3 +376,11 @@ basılı tutulmasıyla, 1,2 m içinde; kapağa dokunmak elindeki mumu söndürü
 yere bastığında saat taşıyor; parçacık bağları da yumuşuyor; her karede yapılan bellek ayırmaları
 20'den 0,1'in altına indi; 22:00 merceği "Yatsı". Kabuk ekibi motoru bu belgeden bağlayacak;
 yazı tiplerinin kopyalanması kabuk adımında. M3b (platform bedeni) ayrı bir iş, listesi §12'de.
+
+İnceleme düzeltmeleri (aynı gece): kayıttan dönünce "genç alev verir" artık ters işlemiyor; diz
+çökme anında başlayan bir yolculuk Lale'yi havada dondurmuyor; kapak 1,2 m'nin ötesinde mumu
+söndürmüyor; bozuk bir beden (NaN) kameraya ve kayda ulaşamıyor; Lokum sırttayken merdivendeki
+fenere ulaşılıyor ve `goto` merdiven çıkabiliyor; yakma işareti pati yerinin yanında da görünüyor
+ve ekran konumu doğru kamerayla hesaplanıyor; saat kapıları Lale'nin yolunda artık hata; doğrulayıcı
+iskeletleri, klip adlarını ve çeviri anahtarlarını da denetliyor; PC turundan önce `make
+snapshot-check` ve `make committed` çalıştırılacak.

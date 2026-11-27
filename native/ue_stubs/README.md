@@ -22,7 +22,7 @@ python3 native/ue_stubs/uht_lint.py         # the lint alone
 python3 native/ue_stubs/uht_lint.py --refresh-names   # re-download the inherited-name lists (network)
 ```
 
-Output: a PASS/FAIL table per file x {clang++, g++} x {wide, format}, plus `fallback`, `cand-a`, `cand-b` columns; compiler logs in
+Output: a PASS/FAIL table per file x {clang++, g++} x {wide, format}, plus `fallback`, `cand-a`, `cand-b`, `cand-ab` columns; compiler logs in
 `/tmp/sunturn-stubs/logs/<file>.<compiler>.<mode>.log`; lint lines `ERROR [check] file:line: message`.
 Exit status is non-zero on any compile failure or lint ERROR. A full run takes about 10-20 s with `-j2`
 (`MOCK_JOBS` changes the parallelism).

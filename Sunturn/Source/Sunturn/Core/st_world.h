@@ -29,9 +29,11 @@
 //
 // HOLD (hit-stop, ACTION A8): request_hold(n) makes the next n sub-steps hold_step()s: the
 // simulation (actors, rules, tweens, the sky, the body, Lokum, particles, step_index) stands
-// still while the flame flicker clock (pool light flicker, motes) and the UI advance. Input
-// edges that arrive during a hold are delivered on the first real step after it. After the
-// hold the simulation is exactly the run without it, shifted by n steps (tested).
+// still while the flame flicker clock (pool light flicker, motes) and the UI advance. World
+// keeps no input edges of its own during a hold: Game::update keeps the pending presses and
+// notches and delivers them on the first real step after it (a caller that drives World
+// directly must do the same). After the hold the simulation is exactly the run without it,
+// shifted by n steps (tested).
 #pragma once
 
 #include <cstddef>
@@ -321,7 +323,7 @@ public:
     std::vector<HourRoom> rooms;
     std::vector<HourDwell> place_dwell;       // per place (actors with clock "here" use it)
     std::vector<std::uint64_t> wick_memory;   // per flame: the serial pair Lokum last met it with
-    std::uint64_t step_index = 0;             // fixed sub-steps since load; kindle serials come from it
+    std::uint64_t step_index = 0;             // fixed sub-steps since load (not saved)
     bool hours_dirty = true;                  // recompute now (kindle, meet, put out, settle, room change)
     std::int32_t lale_room = 0;
     std::int32_t lokum_room = 0;
@@ -403,15 +405,14 @@ private:
     const HourParams* params_ = nullptr;
     WorldConfig config_;
     std::uint64_t seed_ = 1;
-    std::unique_ptr<PlayerBody> body_;
+    std::unique_ptr<GuardedBody> body_;       // the factory's body (or the rail body) inside the guard
+    std::uint32_t body_faults_logged_ = 0;
     std::vector<AudioCmd> audio_out_;
     std::vector<TaskSlot> tasks_;
     std::int32_t script_lock_ = 0;
     std::int32_t hold_left_ = 0;
-    std::uint32_t held_pressed_ = 0;          // input edges arriving during a hold
-    float held_notches_ = 0.0f;
     float flicker_t_ = 0.0f;                  // presentation clock (advances during a hold)
-    std::uint32_t serial_sub_ = 0;
+    std::uint64_t next_serial_ = 1;           // the kindle counter (R2.2); 0 = lit at load
     bool hour_debug_ = false;
     Focus hands_focus_;
     Focus fire_focus_;

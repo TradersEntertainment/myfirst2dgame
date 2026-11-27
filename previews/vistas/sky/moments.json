@@ -1,0 +1,764 @@
+[
+ {
+  "utc": "2004-10-29 02:17",
+  "local": "2004-10-29 05:17",
+  "sun": {
+   "alt": -27.37,
+   "az": 85.7
+  },
+  "moon": {
+   "alt": 37.69,
+   "az": 263.1,
+   "phase_en": "full moon",
+   "phase_tr": "dolunay",
+   "illuminated": 0.99,
+   "waxing": false,
+   "diameter_deg": 0.509,
+   "bright_limb_from_zenith_deg": 12.0,
+   "bright_limb_clock": 12,
+   "magnitude": -12.38,
+   "eclipse": null
+  },
+  "stars": [
+   {
+    "name": "Sirius",
+    "mag": -1.46,
+    "alt": 34.8,
+    "az": 177.6,
+    "compass": "S"
+   },
+   {
+    "name": "Capella",
+    "mag": 0.08,
+    "alt": 73.4,
+    "az": 303.4,
+    "compass": "WNW"
+   },
+   {
+    "name": "Rigel",
+    "mag": 0.12,
+    "alt": 39.5,
+    "az": 206.9,
+    "compass": "SSW"
+   },
+   {
+    "name": "Procyon",
+    "mag": 0.38,
+    "alt": 53.8,
+    "az": 153.0,
+    "compass": "SSE"
+   },
+   {
+    "name": "Betelgeuse",
+    "mag": 0.5,
+    "alt": 57.5,
+    "az": 199.6,
+    "compass": "SSW"
+   }
+  ],
+  "planets": [
+   {
+    "name": "venus",
+    "name_tr": "Venüs (Çoban Yıldızı)",
+    "mag": -3.8,
+    "alt": 7.7,
+    "az": 94.3,
+    "compass": "E",
+    "visible": true
+   },
+   {
+    "name": "mars",
+    "name_tr": "Mars",
+    "mag": 1.8,
+    "alt": -13.1,
+    "az": 89.4,
+    "compass": "E",
+    "visible": false
+   },
+   {
+    "name": "jupiter",
+    "name_tr": "Jüpiter",
+    "mag": -1.5,
+    "alt": 1.0,
+    "az": 92.8,
+    "compass": "E",
+    "visible": false
+   },
+   {
+    "name": "saturn",
+    "name_tr": "Satürn",
+    "mag": -0.0,
+    "alt": 65.2,
+    "az": 130.4,
+    "compass": "SE",
+    "visible": true
+   }
+  ],
+  "zenith_nits": 0.0044,
+  "zenith_mag_arcsec2": 18.47,
+  "nelm_zenith": 4.06,
+  "stars_visible": 119,
+  "galactic_centre": {
+   "alt": -75.7,
+   "az": 51.9
+  },
+  "galactic_anticentre": {
+   "alt": 75.7,
+   "az": 231.9
+  },
+  "cygnus_milky_way": {
+   "alt": -11.1,
+   "az": 339.0
+  },
+  "key": "m1_20041029_0517",
+  "title": "29 Ekim 2004, 05:17 - ölümün ertesi sabahı / the morning after the death"
+ },
+ {
+  "utc": "2004-10-29 15:14",
+  "local": "2004-10-29 18:14",
+  "sun": {
+   "alt": -0.18,
+   "az": 253.0
+  },
+  "moon": {
+   "alt": -7.34,
+   "az": 57.2,
+   "phase_en": "waning gibbous",
+   "phase_tr": "küçülen şişkin ay",
+   "illuminated": 0.977,
+   "waxing": false,
+   "diameter_deg": 0.5,
+   "bright_limb_from_zenith_deg": 113.7,
+   "bright_limb_clock": 8,
+   "magnitude": -12.21,
+   "eclipse": null
+  },
+  "stars": [],
+  "planets": [
+   {
+    "name": "venus",
+    "name_tr": "Venüs (Çoban Yıldızı)",
+    "mag": -3.8,
+    "alt": -16.9,
+    "az": 285.5,
+    "compass": "WNW",
+    "visible": false
+   },
+   {
+    "name": "mars",
+    "name_tr": "Mars",
+    "mag": 1.8,
+    "alt": -7.8,
+    "az": 266.2,
+    "compass": "W",
+    "visible": false
+   },
+   {
+    "name": "jupiter",
+    "name_tr": "Jüpiter",
+    "mag": -1.5,
+    "alt": -14.4,
+    "az": 279.3,
+    "compass": "W",
+    "visible": false
+   },
+   {
+    "name": "saturn",
+    "name_tr": "Satürn",
+    "mag": -0.0,
+    "alt": -30.7,
+    "az": 354.3,
+    "compass": "N",
+    "visible": false
+   }
+  ],
+  "zenith_nits": 67.7,
+  "zenith_mag_arcsec2": 8.01,
+  "nelm_zenith": 0.05,
+  "stars_visible": 0,
+  "galactic_centre": {
+   "alt": 17.8,
+   "az": 205.2
+  },
+  "galactic_anticentre": {
+   "alt": -17.8,
+   "az": 25.2
+  },
+  "cygnus_milky_way": {
+   "alt": 80.9,
+   "az": 98.5
+  },
+  "key": "m2_20041029_sunset",
+  "title": "29 Ekim 2004, gün batımı / sunset"
+ },
+ {
+  "utc": "2004-10-29 15:54",
+  "local": "2004-10-29 18:54",
+  "sun": {
+   "alt": -8.39,
+   "az": 259.1
+  },
+  "moon": {
+   "alt": -0.1,
+   "az": 63.3,
+   "phase_en": "waning gibbous",
+   "phase_tr": "küçülen şişkin ay",
+   "illuminated": 0.976,
+   "waxing": false,
+   "diameter_deg": 0.501,
+   "bright_limb_from_zenith_deg": 117.6,
+   "bright_limb_clock": 8,
+   "magnitude": -12.2,
+   "eclipse": null
+  },
+  "stars": [
+   {
+    "name": "Vega",
+    "mag": 0.03,
+    "alt": 70.7,
+    "az": 278.7,
+    "compass": "W"
+   },
+   {
+    "name": "Altair",
+    "mag": 0.77,
+    "alt": 59.8,
+    "az": 192.6,
+    "compass": "SSW"
+   },
+   {
+    "name": "Arcturus",
+    "mag": -0.04,
+    "alt": 11.8,
+    "az": 285.3,
+    "compass": "WNW"
+   },
+   {
+    "name": "Deneb",
+    "mag": 1.25,
+    "alt": 81.8,
+    "az": 32.5,
+    "compass": "NNE"
+   },
+   {
+    "name": "Fomalhaut",
+    "mag": 1.16,
+    "alt": 12.3,
+    "az": 144.8,
+    "compass": "SE"
+   }
+  ],
+  "planets": [
+   {
+    "name": "venus",
+    "name_tr": "Venüs (Çoban Yıldızı)",
+    "mag": -3.8,
+    "alt": -24.3,
+    "az": 292.7,
+    "compass": "WNW",
+    "visible": false
+   },
+   {
+    "name": "mars",
+    "name_tr": "Mars",
+    "mag": 1.8,
+    "alt": -15.6,
+    "az": 272.4,
+    "compass": "W",
+    "visible": false
+   },
+   {
+    "name": "jupiter",
+    "name_tr": "Jüpiter",
+    "mag": -1.5,
+    "alt": -22.0,
+    "az": 286.1,
+    "compass": "WNW",
+    "visible": false
+   },
+   {
+    "name": "saturn",
+    "name_tr": "Satürn",
+    "mag": -0.0,
+    "alt": -30.7,
+    "az": 5.2,
+    "compass": "N",
+    "visible": false
+   }
+  ],
+  "zenith_nits": 0.0975,
+  "zenith_mag_arcsec2": 15.11,
+  "nelm_zenith": 3.62,
+  "stars_visible": 68,
+  "galactic_centre": {
+   "alt": 14.0,
+   "az": 213.4
+  },
+  "galactic_anticentre": {
+   "alt": -14.0,
+   "az": 33.4
+  },
+  "cygnus_milky_way": {
+   "alt": 87.9,
+   "az": 153.6
+  },
+  "key": "m3_20041029_sunset40",
+  "title": "29 Ekim 2004, gün batımından 40 dk sonra / 40 min after sunset"
+ },
+ {
+  "utc": "2004-11-12 04:30",
+  "local": "2004-11-12 06:30",
+  "sun": {
+   "alt": -4.4,
+   "az": 109.3
+  },
+  "moon": {
+   "alt": -0.09,
+   "az": 112.5,
+   "phase_en": "new moon",
+   "phase_tr": "yeni ay (görünmez)",
+   "illuminated": 0.002,
+   "waxing": false,
+   "diameter_deg": 0.543,
+   "bright_limb_from_zenith_deg": 145.6,
+   "bright_limb_clock": 7,
+   "magnitude": -4.61,
+   "eclipse": null
+  },
+  "stars": [
+   {
+    "name": "Sirius",
+    "mag": -1.46,
+    "alt": 20.5,
+    "az": 226.4,
+    "compass": "SW"
+   },
+   {
+    "name": "Capella",
+    "mag": 0.08,
+    "alt": 41.2,
+    "az": 301.7,
+    "compass": "WNW"
+   },
+   {
+    "name": "Arcturus",
+    "mag": -0.04,
+    "alt": 29.2,
+    "az": 87.9,
+    "compass": "E"
+   },
+   {
+    "name": "Procyon",
+    "mag": 0.38,
+    "alt": 46.1,
+    "az": 228.7,
+    "compass": "SW"
+   },
+   {
+    "name": "Betelgeuse",
+    "mag": 0.5,
+    "alt": 29.8,
+    "az": 254.6,
+    "compass": "WSW"
+   }
+  ],
+  "planets": [
+   {
+    "name": "venus",
+    "name_tr": "Venüs (Çoban Yıldızı)",
+    "mag": -3.8,
+    "alt": 26.4,
+    "az": 121.4,
+    "compass": "ESE",
+    "visible": true
+   },
+   {
+    "name": "mars",
+    "name_tr": "Mars",
+    "mag": 1.7,
+    "alt": 13.8,
+    "az": 116.6,
+    "compass": "ESE",
+    "visible": false
+   },
+   {
+    "name": "jupiter",
+    "name_tr": "Jüpiter",
+    "mag": -1.5,
+    "alt": 32.6,
+    "az": 125.8,
+    "compass": "SE",
+    "visible": true
+   },
+   {
+    "name": "saturn",
+    "name_tr": "Satürn",
+    "mag": -0.1,
+    "alt": 60.6,
+    "az": 240.2,
+    "compass": "WSW",
+    "visible": true
+   }
+  ],
+  "zenith_nits": 4.81,
+  "zenith_mag_arcsec2": 10.88,
+  "nelm_zenith": 2.12,
+  "stars_visible": 14,
+  "galactic_centre": {
+   "alt": -40.1,
+   "az": 98.0
+  },
+  "galactic_anticentre": {
+   "alt": 40.1,
+   "az": 278.0
+  },
+  "cygnus_milky_way": {
+   "alt": -12.4,
+   "az": 17.3
+  },
+  "key": "m4_20041112_0630",
+  "title": "12 Kasım 2004, 06:30"
+ },
+ {
+  "utc": "2004-12-07 03:17",
+  "local": "2004-12-07 05:17",
+  "sun": {
+   "alt": -22.42,
+   "az": 101.8
+  },
+  "moon": {
+   "alt": 36.01,
+   "az": 131.1,
+   "phase_en": "waning crescent",
+   "phase_tr": "küçülen hilal",
+   "illuminated": 0.292,
+   "waxing": false,
+   "diameter_deg": 0.526,
+   "bright_limb_from_zenith_deg": 150.2,
+   "bright_limb_clock": 7,
+   "magnitude": -9.07,
+   "eclipse": null
+  },
+  "stars": [
+   {
+    "name": "Sirius",
+    "mag": -1.46,
+    "alt": 16.8,
+    "az": 231.5,
+    "compass": "SW"
+   },
+   {
+    "name": "Arcturus",
+    "mag": -0.04,
+    "alt": 34.1,
+    "az": 91.8,
+    "compass": "E"
+   },
+   {
+    "name": "Capella",
+    "mag": 0.08,
+    "alt": 37.0,
+    "az": 303.5,
+    "compass": "WNW"
+   },
+   {
+    "name": "Procyon",
+    "mag": 0.38,
+    "alt": 42.2,
+    "az": 235.6,
+    "compass": "SW"
+   },
+   {
+    "name": "Betelgeuse",
+    "mag": 0.5,
+    "alt": 25.0,
+    "az": 259.2,
+    "compass": "W"
+   }
+  ],
+  "planets": [
+   {
+    "name": "venus",
+    "name_tr": "Venüs (Çoban Yıldızı)",
+    "mag": -3.7,
+    "alt": 3.0,
+    "az": 112.6,
+    "compass": "ESE",
+    "visible": true
+   },
+   {
+    "name": "mars",
+    "name_tr": "Mars",
+    "mag": 1.7,
+    "alt": 3.1,
+    "az": 114.0,
+    "compass": "ESE",
+    "visible": false
+   },
+   {
+    "name": "jupiter",
+    "name_tr": "Jüpiter",
+    "mag": -1.6,
+    "alt": 32.9,
+    "az": 129.2,
+    "compass": "SE",
+    "visible": true
+   },
+   {
+    "name": "saturn",
+    "name_tr": "Satürn",
+    "mag": -0.2,
+    "alt": 55.7,
+    "az": 248.8,
+    "compass": "WSW",
+    "visible": true
+   }
+  ],
+  "zenith_nits": 0.000529,
+  "zenith_mag_arcsec2": 20.77,
+  "nelm_zenith": 5.69,
+  "stars_visible": 551,
+  "galactic_centre": {
+   "alt": -35.2,
+   "az": 101.3
+  },
+  "galactic_anticentre": {
+   "alt": 35.2,
+   "az": 281.3
+  },
+  "cygnus_milky_way": {
+   "alt": -10.7,
+   "az": 22.2
+  },
+  "key": "m5_20041207_0517",
+  "title": "7 Aralık 2004 (kırkıncı gün / fortieth day), 05:17"
+ },
+ {
+  "utc": "2004-12-07 04:45",
+  "local": "2004-12-07 06:45",
+  "sun": {
+   "alt": -6.08,
+   "az": 114.2
+  },
+  "moon": {
+   "alt": 45.69,
+   "az": 156.7,
+   "phase_en": "waning crescent",
+   "phase_tr": "küçülen hilal",
+   "illuminated": 0.286,
+   "waxing": false,
+   "diameter_deg": 0.527,
+   "bright_limb_from_zenith_deg": 131.9,
+   "bright_limb_clock": 8,
+   "magnitude": -9.04,
+   "eclipse": null
+  },
+  "stars": [
+   {
+    "name": "Arcturus",
+    "mag": -0.04,
+    "alt": 51.1,
+    "az": 108.5,
+    "compass": "ESE"
+   },
+   {
+    "name": "Capella",
+    "mag": 0.08,
+    "alt": 23.3,
+    "az": 311.2,
+    "compass": "NW"
+   },
+   {
+    "name": "Procyon",
+    "mag": 0.38,
+    "alt": 26.6,
+    "az": 254.5,
+    "compass": "WSW"
+   },
+   {
+    "name": "Vega",
+    "mag": 0.03,
+    "alt": 13.8,
+    "az": 51.0,
+    "compass": "NE"
+   },
+   {
+    "name": "Spica",
+    "mag": 0.98,
+    "alt": 34.5,
+    "az": 147.9,
+    "compass": "SSE"
+   }
+  ],
+  "planets": [
+   {
+    "name": "venus",
+    "name_tr": "Venüs (Çoban Yıldızı)",
+    "mag": -3.7,
+    "alt": 17.7,
+    "az": 128.0,
+    "compass": "SE",
+    "visible": true
+   },
+   {
+    "name": "mars",
+    "name_tr": "Mars",
+    "mag": 1.7,
+    "alt": 17.6,
+    "az": 129.4,
+    "compass": "SE",
+    "visible": false
+   },
+   {
+    "name": "jupiter",
+    "name_tr": "Jüpiter",
+    "mag": -1.6,
+    "alt": 43.7,
+    "az": 153.8,
+    "compass": "SSE",
+    "visible": true
+   },
+   {
+    "name": "saturn",
+    "name_tr": "Satürn",
+    "mag": -0.2,
+    "alt": 38.9,
+    "az": 266.6,
+    "compass": "W",
+    "visible": true
+   }
+  ],
+  "zenith_nits": 0.926,
+  "zenith_mag_arcsec2": 12.67,
+  "nelm_zenith": 2.98,
+  "stars_visible": 29,
+  "galactic_centre": {
+   "alt": -18.7,
+   "az": 112.5
+  },
+  "galactic_anticentre": {
+   "alt": 18.7,
+   "az": 292.5
+  },
+  "cygnus_milky_way": {
+   "alt": -2.1,
+   "az": 37.7
+  },
+  "key": "m6_20041207_dawn",
+  "title": "7 Aralık 2004, şafak (sivil şafak, güneş -6°) / dawn (civil dawn, sun -6 deg)"
+ },
+ {
+  "utc": "2004-10-28 02:17",
+  "local": "2004-10-28 05:17",
+  "sun": {
+   "alt": -27.19,
+   "az": 85.4
+  },
+  "moon": {
+   "alt": 26.02,
+   "az": 265.7,
+   "phase_en": "full moon",
+   "phase_tr": "dolunay",
+   "illuminated": 1.0,
+   "waxing": true,
+   "diameter_deg": 0.512,
+   "bright_limb_from_zenith_deg": 222.1,
+   "bright_limb_clock": 5,
+   "magnitude": -12.68,
+   "eclipse": "partial (umbral)"
+  },
+  "stars": [
+   {
+    "name": "Sirius",
+    "mag": -1.46,
+    "alt": 34.7,
+    "az": 176.5,
+    "compass": "S"
+   },
+   {
+    "name": "Capella",
+    "mag": 0.08,
+    "alt": 74.1,
+    "az": 304.2,
+    "compass": "NW"
+   },
+   {
+    "name": "Rigel",
+    "mag": 0.12,
+    "alt": 39.9,
+    "az": 205.7,
+    "compass": "SSW"
+   },
+   {
+    "name": "Procyon",
+    "mag": 0.38,
+    "alt": 53.5,
+    "az": 151.5,
+    "compass": "SSE"
+   },
+   {
+    "name": "Betelgeuse",
+    "mag": 0.5,
+    "alt": 57.8,
+    "az": 197.8,
+    "compass": "SSW"
+   }
+  ],
+  "planets": [
+   {
+    "name": "venus",
+    "name_tr": "Venüs (Çoban Yıldızı)",
+    "mag": -3.9,
+    "alt": 8.1,
+    "az": 94.1,
+    "compass": "E",
+    "visible": true
+   },
+   {
+    "name": "mars",
+    "name_tr": "Mars",
+    "mag": 1.8,
+    "alt": -13.2,
+    "az": 89.0,
+    "compass": "E",
+    "visible": false
+   },
+   {
+    "name": "jupiter",
+    "name_tr": "Jüpiter",
+    "mag": -1.5,
+    "alt": 0.5,
+    "az": 92.3,
+    "compass": "E",
+    "visible": false
+   },
+   {
+    "name": "saturn",
+    "name_tr": "Satürn",
+    "mag": -0.0,
+    "alt": 64.6,
+    "az": 128.8,
+    "compass": "SE",
+    "visible": true
+   }
+  ],
+  "zenith_nits": 0.00411,
+  "zenith_mag_arcsec2": 18.55,
+  "nelm_zenith": 4.12,
+  "stars_visible": 115,
+  "galactic_centre": {
+   "alt": -76.3,
+   "az": 49.3
+  },
+  "galactic_anticentre": {
+   "alt": 76.3,
+   "az": 229.3
+  },
+  "cygnus_milky_way": {
+   "alt": -10.9,
+   "az": 338.3
+  },
+  "key": "x1_20041028_0517_eclipse",
+  "title": "28 Ekim 2004, 05:17 - ölüm gecesi: tam ay tutulması / the night of the death: total lunar eclipse"
+ }
+]

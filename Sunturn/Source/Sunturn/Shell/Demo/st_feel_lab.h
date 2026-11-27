@@ -42,6 +42,8 @@ namespace stdemo {
 constexpr float lab_step_s = st::body_step_dt;              // 1/120 s (A1.2)
 constexpr std::int32_t lab_max_steps_per_update = 30;        // a frame longer than 0.25 s runs 0.25 s
 constexpr std::int32_t lab_max_update_events = 32;           // body events kept per frame (for the log)
+constexpr std::int64_t lab_ticks_per_step = 1000;            // the frame-time accumulator's integer unit
+constexpr std::int64_t lab_ticks_per_second = 120 * lab_ticks_per_step;
 constexpr std::int32_t feel_record_format = 1;
 constexpr float lab_engine_tolerance = 0.002f;               // m and m/s: events compared in the engine
 constexpr std::uint32_t lab_session_mark_steps = 1200;       // a session record marks every 10 s
@@ -118,6 +120,8 @@ struct LabCameraParams {
 // "camera": {...}}. Starts from default_strip() / LabCameraParams(); messages: "file:line:col: ..."
 // for every problem. False: an error (out values are the defaults then).
 bool read_probe_feel(std::string_view text, Strip& strip, LabCameraParams& camera, std::vector<std::string>& messages);
+// The same from an already parsed root (the shell's probe loader has it).
+bool read_probe_feel_value(const st::json::Value& root, Strip& strip, LabCameraParams& camera, std::vector<std::string>& messages);
 
 // =================================================================================================
 // Input, poses, camera, measures
@@ -139,6 +143,33 @@ struct LabInput {
     bool hands_pressed = false;
     bool pad = false;             // the last action press came from the pad (measures)
 };
+
+// ACTION 2.2 Move: the stick's circular deadzone 0.30 (no rescale: the 0.6 walk threshold stays a
+// physical deflection), the vector clamped to length 1, and the blowback filter: after the stick
+// was held at >= 0.6 and falls back (under 0.3, or straight past the centre), a move of the
+// opposite sign within 3 steps (3 x 1/120 s, counted in whole microseconds) reads as 0, so a
+// released stick that springs past the centre never turns her. Runs once per frame in the shell
+// before the frame's LabInput is built; its result is what a record stores. Keyboard moves never
+// pass through it (lab_move adds them after).
+constexpr float stick_deadzone = 0.30f;
+constexpr float stick_strong = 0.6f;          // held at least this far arms the filter
+constexpr float stick_released = 0.3f;        // under this the release has happened
+constexpr std::int64_t stick_blowback_us = 3 * 8333;   // 3 steps of 1/120 s
+
+class StickShaper {
+public:
+    // Raw stick (x right, y up) and the frame's dt in seconds; returns the stick's move x.
+    float shape(float x, float y, float dt);
+    void reset();
+
+private:
+    std::int32_t armed_sign_ = 0;      // the side the stick was strongly held to, 0 none
+    bool holding_ = false;             // the release happened; the hold is counting down
+    std::int64_t hold_left_us_ = 0;
+};
+
+// The move the lab reads: keyboard (-1, 0, +1) plus the shaped stick, clamped to -1..1.
+float lab_move(float keys_x, float stick_x);
 
 // The frame's shell keys (edges) that are never part of a record.
 struct LabFrameKeys {
@@ -256,6 +287,10 @@ public:
     // `start`, every counter, buffer, measure and the presentation reset. Nothing is recorded.
     void restart(const st::FeelBody& b, std::string_view preset, st::Vec2 start);
 
+    // Appends one st::append_body_trace line per fixed step from now on (null: none). The brief's
+    // determinism check (`feel_tool play|replay --trace feel <file>`, twice, cmp).
+    void set_trace(std::string* out) { trace_ = out; }
+
     // Records every step, retune and mark from now on (null: none). auto_marks: a mark every
     // lab_session_mark_steps steps (a live session; never during a replay).
     void set_recorder(FeelRecorder* recorder, bool auto_marks);
@@ -288,7 +323,7 @@ public:
     const RumbleOutput& rumble() const { return rumble_; }      // what to send this frame
     bool page_item_changed() const { return page_item_changed_; }
     bool camera_switched() const { return camera_switched_; }  // in the last update
-    bool preset_flash() const { return preset_flash_steps_ > 0; }   // "ayar degisti" shows now
+    bool preset_flash() const { return preset_flash_steps_ > 0; }   // "ayar secildi" shows now
     // Which zone the camera looks at (1, 2, 3).
     std::int32_t zone_in_view() const;
 
@@ -328,7 +363,7 @@ private:
     std::int32_t preset_flash_steps_ = 0;
     std::uint32_t steps_ = 0;
     std::int32_t preset_index_ = 0;   // 0 base, 1..3
-    double carry_s_ = 0.0;
+    std::int64_t carry_ticks_ = 0;   // frame time not yet stepped (lab_ticks_per_step per step)
     bool pending_jump_ = false;
     bool pending_strike_ = false;
     bool pending_cap_ = false;
@@ -347,6 +382,7 @@ private:
     bool page_last_playing_ = false;
     FeelRecorder* recorder_ = nullptr;
     bool auto_marks_ = false;
+    std::string* trace_ = nullptr;
 };
 
 // The digest of a lab state for records: integers only (positions in mm, speeds in mm/s, the

@@ -13,10 +13,19 @@
 // ACTION 6.1, default floor 0.12). The floor can be cycled 0.12 -> 0.08 -> 0.05 so the helper can play
 // the 0.10 rung, which the default floor silences on purpose. Motors are combined by max, never by sum.
 //
-// Time runs in fixed steps of 1/120 s (step_s), accumulated from the frame dt, so the page is
-// deterministic: the same dt sequence and the same keys give the same levels bit for bit. The levels
-// reported for a frame are the per-motor maximum over the steps that frame ran, so a 4-step pulse is
-// never lost, even at 30 frames per second.
+// Time runs in fixed steps of 1/120 s (step_s), accumulated from the frame dt in integer ticks, so
+// the page is deterministic: the same dt sequence and the same keys give the same levels bit for bit.
+// The levels reported for a frame are the per-motor maximum over the steps that frame ran, so a 4-step
+// pulse is never lost, even at 30 frames per second. A frame that runs no step (above 120 fps) sends
+// the level of the step about to run while an item plays, so the motors never stop and restart
+// mid-pattern.
+// What the pad really receives is whole frames: the page measures every delivered pulse (frames and
+// their summed dt) so the floor the owner names is the duration delivered, not the label.
+//
+// The names of patterns that belong to later lab phases (B, C, D) and to the game are NOT shown on
+// the page: their gates ask the owner to find those verbs without instructions (phase C "without the
+// rules card") and to describe the dark figure in their own words first (phase D). The page shows a
+// neutral label ("Desen 31 (C asamasi)"); the real names go to the log only (playing_name).
 //
 // Portable C++17/20 (TECH_SPEC 4.1): standard library only, no exceptions / RTTI / locale functions /
 // macros. The shell owns the keys and the motors (Shell/SunturnPlayerController: SetMotorLevels,
@@ -36,8 +45,14 @@ constexpr std::int32_t rumble_floor_count = 3;      // 0.12, 0.08, 0.05 (cycled 
 constexpr std::int32_t rumble_max_segments = 8;     // envelope pieces per item
 constexpr std::int32_t rumble_gap_steps = 72;       // silence between items in "play all" (0.6 s)
 constexpr std::int32_t rumble_max_steps_per_update = 240;   // a frame longer than 2 s is cut to 2 s
+constexpr std::int64_t rumble_ticks_per_step = 1000;        // the frame-time accumulator's integer unit
+constexpr std::int64_t rumble_ticks_per_second = 120 * rumble_ticks_per_step;
 
 enum class RumbleMotor : std::uint8_t { Low, High };   // low = large / heavy, high = small / thin
+
+// Which lab phase an item belongs to: Zero (the ladder and the pulses) and A (the body) are named on
+// the page; B, C, D and Game are shown with a neutral label until their own phase.
+enum class RumblePhase : std::uint8_t { Zero, A, B, C, D, Game };
 
 enum class RumbleItemKind : std::uint8_t {
     Level,     // one motor alone at a constant level
@@ -61,6 +76,7 @@ struct RumbleSegment {
 
 struct RumbleItem {
     RumbleItemKind kind = RumbleItemKind::Pattern;
+    RumblePhase phase = RumblePhase::Zero;
     std::string name_tr;        // UTF-8
     std::string name_en;
     std::string shape;          // the ACTION 6.1 notation, e.g. "H 0.45 hold 4, gap 4, H 0.20 hold 4"
@@ -75,6 +91,11 @@ const std::vector<RumbleItem>& rumble_items();
 float rumble_item_level(const RumbleItem& item, RumbleMotor motor, std::int32_t step);
 // The floor values the page cycles through.
 float rumble_floor_value(std::int32_t index);
+// Is the item's real name shown on the page (phase Zero or A)?
+bool rumble_item_named_on_page(const RumbleItem& item);
+// What the page shows for item `index`: the real names, or the neutral label of a later phase.
+std::string rumble_item_label_tr(std::int32_t index);
+std::string rumble_item_label_en(std::int32_t index);
 
 // Edges (true for one frame when the key went down). The shell maps the pad and the keyboard onto
 // these; see the key lines of the page (and the report of feel lab phase 0) for the map.
@@ -93,6 +114,13 @@ struct RumbleOutput {
     std::int32_t steps = 0;        // fixed steps this frame ran
     bool playing = false;
     std::int32_t item = 0;         // index into rumble_items()
+    bool held = false;             // a frame that ran no step: the previous frame's levels repeated
+};
+
+// A pulse as the pad received it: consecutive frames with a level above 0 on one motor.
+struct RumbleDelivered {
+    std::int32_t frames = 0;       // frames the motor was sent a level
+    std::int64_t us = 0;           // their summed frame time (microseconds)
 };
 
 class RumblePage {
@@ -110,6 +138,10 @@ public:
     std::int32_t item_step() const { return step_; }
     float current_floor() const { return rumble_floor_value(floor_index_); }
     const RumbleOutput& last_output() const { return out_; }
+    // A pulse ended on this frame on that motor (the log writes what was delivered).
+    bool pulse_ended(RumbleMotor motor) const { return ended_[motor == RumbleMotor::Low ? 0u : 1u]; }
+    // The last pulse delivered on that motor (frames and time).
+    const RumbleDelivered& last_delivered(RumbleMotor motor) const { return delivered_[motor == RumbleMotor::Low ? 0u : 1u]; }
 
     // "<name_tr> / <name_en>" of the item playing, empty when nothing plays (for the log).
     std::string playing_name() const;
@@ -121,6 +153,7 @@ public:
 
 private:
     void step_once(float& max_low, float& max_high);
+    void note_delivered(float low, float high, std::int64_t frame_us);
     void start_item(std::int32_t index);
 
     bool open_ = false;
@@ -130,8 +163,11 @@ private:
     std::int32_t step_ = 0;          // step within the current item
     std::int32_t gap_left_ = 0;      // play all: silent steps left before the next item
     std::int32_t floor_index_ = 0;
-    double carry_s_ = 0.0;           // time not yet turned into steps
+    std::int64_t carry_ticks_ = 0;   // time not yet turned into steps (rumble_ticks_per_step per step)
     RumbleOutput out_;
+    std::array<RumbleDelivered, 2> on_ = {};         // the pulse running now, per motor (low, high)
+    std::array<RumbleDelivered, 2> delivered_ = {};  // the last finished pulse, per motor
+    std::array<bool, 2> ended_ = {};
 };
 
 }  // namespace stdemo

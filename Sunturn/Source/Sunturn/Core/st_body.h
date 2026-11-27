@@ -212,8 +212,9 @@ struct BodyMotion {
     std::int32_t mantle_dir = 0;
 
     // --- the void cut ---
-    Vec2 foothold;                       // the last safe foothold
+    Vec2 foothold;                       // the last safe foothold: where the last safe stretch began
     std::int32_t safe_steps = 0;         // consecutive steps fully on still, safe ground
+    Vec2 safe_start;                     // where the current safe stretch began (the landing spot)
     Vec2 void_entry;                     // where the cut began
 
     // --- the last landing (overlay, animation) ---

@@ -32,6 +32,7 @@
 #include "st_frame_dump.h"
 #include "st_game.h"
 #include "st_json.h"
+#include "st_loc.h"
 #include "st_player.h"
 #include "st_rig.h"
 #include "st_rng.h"
@@ -41,9 +42,19 @@
 
 // Counting allocator (integrator): every global operator new in this tool bumps a counter, so
 // --bench can report the steady-state allocations per frame (CORE_ARCHITECTURE 6: none wanted).
+// Not under ASan (it owns the allocator; a replacement mixes new/free there): the count is 0.
+#if defined(__has_feature)
+#if __has_feature(address_sanitizer)
+#define ST_SIM_NO_COUNTING 1
+#endif
+#endif
+#if defined(__SANITIZE_ADDRESS__)
+#define ST_SIM_NO_COUNTING 1
+#endif
 namespace {
 std::uint64_t g_allocations = 0;
 }  // namespace
+#if !defined(ST_SIM_NO_COUNTING)
 void* operator new(std::size_t n) {
     ++g_allocations;
     void* p = std::malloc(n == 0 ? 1 : n);
@@ -60,6 +71,7 @@ void operator delete(void* p) noexcept { std::free(p); }
 void operator delete[](void* p) noexcept { std::free(p); }
 void operator delete(void* p, std::size_t) noexcept { std::free(p); }
 void operator delete[](void* p, std::size_t) noexcept { std::free(p); }
+#endif
 
 namespace {
 
@@ -484,11 +496,26 @@ int validate(const Args& a) {
     st::Chapter c;
     const st::LoadResult r = st::load_chapter_json("chapters/" + a.chapter + ".json", text, catalog, c);
     for (const std::string& e : r.errors) std::printf("error: %s\n", e.c_str());
+    // the loader's own warnings (unknown assets, sounds, surfaces) count too (review: they were dropped)
+    for (const std::string& w : r.warnings) std::printf("warning: %s\n", w.c_str());
     if (!r.ok) return 1;
     const st::ValidationReport v = st::validate_chapter(c, catalog);
     for (const std::string& e : v.errors) std::printf("error: %s\n", e.c_str());
     for (const std::string& w : v.warnings) std::printf("warning: %s\n", w.c_str());
-    std::printf("st_sim --validate %s: %zu errors, %zu warnings\n", a.chapter.c_str(), v.errors.size(), v.warnings.size());
+    // rigs, clip names and loc keys (R1..R3)
+    st::Loc loc;
+    {
+        std::string lt;
+        std::vector<std::string> le;
+        if (read_file(a.data + "/loc/tr.json", lt)) loc.load("tr", "loc/tr.json", lt, le);
+    }
+    std::vector<std::string> refs;
+    const st::FileLoader loader = [root](std::string_view path, std::string& out) { return read_file(root + "/" + std::string(path), out); };
+    st::check_chapter_references(c, catalog, loader, &loc, refs);
+    for (const std::string& w : refs) std::printf("warning: %s\n", w.c_str());
+    const std::size_t warn_count = r.warnings.size() + v.warnings.size() + refs.size();
+    std::printf("st_sim --validate %s: %zu errors, %zu warnings (%zu loader, %zu validator, %zu references)\n", a.chapter.c_str(),
+                v.errors.size(), warn_count, r.warnings.size(), v.warnings.size(), refs.size());
     return v.ok() ? 0 : 1;
 }
 

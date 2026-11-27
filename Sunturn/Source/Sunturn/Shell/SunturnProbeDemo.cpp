@@ -8,11 +8,16 @@
 // Brief: docs/handoff/briefs/demo1_hour_garden.md. Status: compiles against the stubs, unverified.
 // The replay of the scripted play-through (-SunturnDemoReplay=<file>, brief demo1_replay.md) feeds
 // the game the recorded updates instead of the player's input and checks itself against the record.
+// The feel lab strip (probe_feel.json, "demo": "feel_lab"; brief docs/handoff/briefs/feel_lab.md,
+// phase A) runs through the same entry points: its portable logic is Shell/Demo/st_feel_lab.h
+// (natively tested in native/demo); this file only feeds it and draws what it says.
 #include "Shell/SunturnProbe.h"
 
 #include "CoreMinimal.h"
 #include "Containers/StringConv.h"
+#include "Misc/DateTime.h"
 #include "Misc/FileHelper.h"
+#include "Misc/Paths.h"
 
 #include "Shell/SunturnDiagnostics.h"
 #include "Shell/SunturnFiles.h"
@@ -23,6 +28,7 @@
 #include "Core/st_json.h"
 #include "Shell/Demo/st_demo.h"
 #include "Shell/Demo/st_demo_replay.h"
+#include "Shell/Demo/st_feel_lab.h"
 
 #include <cmath>
 #include <cstddef>
@@ -187,6 +193,77 @@ namespace
 			In.interact ? TEXT(" E") : TEXT(""), In.companion ? TEXT(" Q") : TEXT(""));
 	}
 
+	// ---- the feel lab (ACTION 2.2): the pending input as the lab reads it, and the shell's keys ----
+	// ShapedStickX: the stick after stdemo::StickShaper (ACTION 2.2), 0 when the stick is not read.
+	stdemo::LabInput FeelToLabInput(const FSunturnInput& Input, float ShapedStickX)
+	{
+		stdemo::LabInput In;
+		In.move = stdemo::lab_move(Input.LabKeysX, ShapedStickX);
+		In.walk = Input.bHurry;   // Left Shift (the garden's hurry key) walks; the pad walks below 0.6 deflection
+		In.down = Input.bDown;
+		In.jump_held = Input.bJumpHeld;
+		In.jump_pressed = Input.bJumpPressed;
+		In.strike_held = Input.bStrikeHeld;
+		In.strike_pressed = Input.bStrikePressed;
+		In.cap_held = Input.bCapHeld;
+		In.cap_pressed = Input.bCapPressed;
+		In.hands_held = Input.bHandsHeld;
+		In.hands_pressed = Input.bHandsPressed;
+		In.pad = Input.bActionGamepad;
+		return In;
+	}
+
+	stdemo::LabFrameKeys FeelToLabKeys(const FSunturnInput& Input)
+	{
+		stdemo::LabFrameKeys Keys;
+		Keys.preset = Input.PresetPressed;
+		Keys.page_toggle = Input.bToggleRumblePage;
+		Keys.nav_left = Input.bNavLeftPressed;
+		Keys.nav_right = Input.bNavRightPressed;
+		Keys.nav_up = Input.bNavUpPressed;
+		Keys.nav_down = Input.bNavDownPressed;
+		Keys.confirm = Input.bConfirmPressed;
+		return Keys;
+	}
+
+	bool FeelSameInput(const stdemo::LabInput& A, const stdemo::LabInput& B)
+	{
+		return A.move == B.move && A.walk == B.walk && A.down == B.down && A.jump_held == B.jump_held &&
+			A.jump_pressed == B.jump_pressed && A.strike_held == B.strike_held && A.strike_pressed == B.strike_pressed &&
+			A.cap_held == B.cap_held && A.cap_pressed == B.cap_pressed && A.hands_held == B.hands_held &&
+			A.hands_pressed == B.hands_pressed;
+	}
+
+	FString FeelInputText(const stdemo::LabInput& In)
+	{
+		return FString::Printf(TEXT("move %.4f%s%s%s%s%s%s%s%s%s%s"), double(In.move), In.walk ? TEXT(" walk") : TEXT(""),
+			In.down ? TEXT(" down") : TEXT(""), In.jump_pressed ? TEXT(" J") : TEXT(""), In.jump_held ? TEXT(" j") : TEXT(""),
+			In.strike_pressed ? TEXT(" S") : TEXT(""), In.strike_held ? TEXT(" s") : TEXT(""), In.cap_pressed ? TEXT(" C") : TEXT(""),
+			In.cap_held ? TEXT(" c") : TEXT(""), In.hands_pressed ? TEXT(" H") : TEXT(""), In.hands_held ? TEXT(" h") : TEXT(""));
+	}
+
+	const TCHAR* FeelShapeAsset(stdemo::LabShape Shape)
+	{
+		switch (Shape)
+		{
+		case stdemo::LabShape::Cylinder: return TEXT("shape_cylinder");
+		case stdemo::LabShape::Sphere:   return TEXT("shape_sphere");
+		default:                         return TEXT("shape_cube");
+		}
+	}
+
+	const TCHAR* FeelTintKey(stdemo::LabTint Tint)
+	{
+		switch (Tint)
+		{
+		case stdemo::LabTint::BodyFar: return TEXT("body_far");
+		case stdemo::LabTint::Coat:    return TEXT("coat");
+		case stdemo::LabTint::Pole:    return TEXT("pole");
+		case stdemo::LabTint::Brass:   return TEXT("brass");
+		default:                       return TEXT("body");
+		}
+	}
+
 	FString ReplayEventText(const stdemo::ReplayEvent& Ev)
 	{
 		return SunturnFiles::Utf8ToString(stdemo::replay_event_text(Ev));
@@ -240,6 +317,12 @@ bool FSunturnProbe::SetDemoState(const FString& Name)
 void FSunturnProbe::LoadDemo(const st::json::Value* Root, FSunturnDiagnostics& Diag)
 {
 	const FString DemoKey = SunturnFiles::GetString(Root, "demo", FString());
+	if (DemoKey == TEXT("feel_lab"))
+	{
+		LoadFeelLab(Root, Diag);   // the feel lab strip (below)
+		return;
+	}
+	bFeelLab = false;
 	if (DemoKey != TEXT("hour_garden") && !bForceDemo)
 	{
 		return;
@@ -382,6 +465,11 @@ void FSunturnProbe::AddDemoPart(const FSunturnDemoPart& Part, int32 Id, const FS
 
 void FSunturnProbe::UpdateDemo(float DeltaSeconds, const FSunturnInput& Input, FSunturnFrame& Out)
 {
+	if (bFeelLab)
+	{
+		UpdateFeelLab(DeltaSeconds, Input, Out);
+		return;
+	}
 	// ---- 1. input -> the game (levels; the game finds taps, holds and edges itself) ----
 	StepDemo(FMath::Clamp(DeltaSeconds, 0.0f, 0.25f), ToDemoInput(Input), Out);
 }
@@ -588,6 +676,10 @@ bool FSunturnProbe::LoadDemoReplay(const FString& DataDir, const FString& FileNa
 	bReplayLoaded = false;
 	bReplayStarted = false;
 	bReplayFinished = false;
+	if (bFeelLab)
+	{
+		return LoadFeelReplay(DataDir, FileName, Diag);
+	}
 	if (!bDemo)
 	{
 		Diag.Error(FString::Printf(TEXT("replay: %s needs the light maquette (probe_demo.json); not started"), *FileName));
@@ -629,6 +721,27 @@ void FSunturnProbe::StartDemoReplay(FSunturnFrame& Out)
 	ReplayFirstBadMark = FString();
 	ReplayEventsLogged = 0;
 	ReplayKeyDiffs = 0;
+	if (bFeelLab)
+	{
+		std::string Why;
+		FeelMismatchesLogged = 0;
+		if (!FeelReplayer.begin(FeelReplayRecord, FeelLab, stdemo::lab_engine_tolerance, Why))
+		{
+			UE_LOG(LogSunturn, Error, TEXT("replay: %s"), *SunturnFiles::Utf8ToString(Why));
+			bReplayFinished = true;
+			return;
+		}
+		TimeSeconds = 0.0f;
+		UE_LOG(LogSunturn, Log, TEXT("replay started: %d updates (feel lab steps of 1/120 s), %d marks (one recorded step per rendered frame)"),
+			static_cast<int32>(FeelReplayRecord.step_count), static_cast<int32>(FeelReplayRecord.marks.size()));
+		DrawFeelLab(Out);
+		NoteFeelReplayMarks();
+		if (FeelReplayRecord.step_count == 0)
+		{
+			bReplayFinished = true;
+		}
+		return;
+	}
 	DemoReplayEvents.reset(DemoReplay, stdemo::replay_engine_hour_tolerance);
 	// The record's start with the numbers already loaded (probe_demo.json "garden").
 	DemoGame.set_state(DemoReplay.start_state);
@@ -655,6 +768,49 @@ void FSunturnProbe::StepDemoReplay(const FSunturnInput& Input, bool bUseInput, F
 	ReplayMarksHit.Reset();
 	if (!bReplayStarted || bReplayFinished)
 	{
+		return;
+	}
+	if (bFeelLab)
+	{
+		stdemo::LabInput Recorded;
+		if (!FeelReplayer.next_input(Recorded))
+		{
+			bReplayFinished = true;
+			return;
+		}
+		if (bUseInput)
+		{
+			// -SunturnDemoReplayKeys: the levels came through the player controller; say where they differ.
+			const stdemo::LabInput In = FeelToLabInput(Input, 0.0f);   // keys mode: no stick
+			if (!FeelSameInput(In, Recorded))
+			{
+				++ReplayKeyDiffs;
+				if (ReplayKeyDiffs <= 8)
+				{
+					UE_LOG(LogSunturn, Warning, TEXT("replay keys: update %d got [%s], the record has [%s]"), static_cast<int32>(ReplayDone),
+						*FeelInputText(In), *FeelInputText(Recorded));
+				}
+			}
+			FeelReplayer.step(FeelLab, &In);
+		}
+		else
+		{
+			FeelReplayer.step(FeelLab, nullptr);
+		}
+		TimeSeconds += stdemo::lab_step_s;
+		LogFeelLab();
+		DrawFeelLab(Out);
+		while (FeelMismatchesLogged < FeelReplayer.mismatch_lines())
+		{
+			UE_LOG(LogSunturn, Warning, TEXT("replay event MISMATCH %s"), *SunturnFiles::Utf8ToString(FeelReplayer.mismatch_line(FeelMismatchesLogged)));
+			++FeelMismatchesLogged;
+		}
+		ReplayDone = FeelReplayer.done();
+		NoteFeelReplayMarks();
+		if (FeelReplayer.finished())
+		{
+			bReplayFinished = true;
+		}
 		return;
 	}
 	float Dt = 0.0f;
@@ -737,6 +893,14 @@ void FSunturnProbe::LogDemoReplayMismatches()
 
 FString FSunturnProbe::GetDemoReplayMarkName(int32 Mark) const
 {
+	if (bFeelLab)
+	{
+		if (Mark < 0 || Mark >= static_cast<int32>(FeelReplayRecord.marks.size()))
+		{
+			return FString();
+		}
+		return SunturnFiles::Utf8ToString(FeelReplayRecord.marks[std::size_t(Mark)].name);
+	}
 	if (Mark < 0 || Mark >= static_cast<int32>(DemoReplay.marks.size()))
 	{
 		return FString();
@@ -746,6 +910,53 @@ FString FSunturnProbe::GetDemoReplayMarkName(int32 Mark) const
 
 bool FSunturnProbe::FinishDemoReplay()
 {
+	if (bFeelLab)
+	{
+		const bool bAllOk = FeelReplayer.finish(FeelLab);
+		while (FeelMismatchesLogged < FeelReplayer.mismatch_lines())
+		{
+			UE_LOG(LogSunturn, Warning, TEXT("replay event MISMATCH %s"), *SunturnFiles::Utf8ToString(FeelReplayer.mismatch_line(FeelMismatchesLogged)));
+			++FeelMismatchesLogged;
+		}
+		if (FeelReplayer.event_mismatches() > FeelReplayer.mismatch_lines())
+		{
+			UE_LOG(LogSunturn, Warning, TEXT("replay: %d more mismatching events not listed"),
+				static_cast<int32>(FeelReplayer.event_mismatches() - FeelReplayer.mismatch_lines()));
+		}
+		if (!ReplayFirstBadMark.IsEmpty())
+		{
+			UE_LOG(LogSunturn, Warning, TEXT("replay: the first mismatching mark is %s"), *ReplayFirstBadMark);
+		}
+		if (ReplayKeyDiffs > 0)
+		{
+			UE_LOG(LogSunturn, Warning, TEXT("replay keys: %d updates got other levels than the record"), static_cast<int32>(ReplayKeyDiffs));
+		}
+		const std::uint64_t LabDigest = stdemo::lab_digest(FeelLab);
+		UE_LOG(LogSunturn, Log, TEXT("replay marks: %d OK, %d MISMATCH; event mismatches: %d"), static_cast<int32>(FeelReplayer.marks_ok()),
+			static_cast<int32>(FeelReplayer.marks_bad()), static_cast<int32>(FeelReplayer.event_mismatches()));
+		UE_LOG(LogSunturn, Log, TEXT("replay finished: %d updates, %d marks, events %d/%d matched, digest %s expected %s RESULT %s"),
+			static_cast<int32>(FeelReplayer.done()), static_cast<int32>(FeelReplayRecord.marks.size()), static_cast<int32>(FeelReplayer.events_matched()),
+			static_cast<int32>(FeelReplayer.events_expected()), *HexText(LabDigest), *HexText(FeelReplayRecord.final_digest),
+			bAllOk ? TEXT("OK") : TEXT("FAILED"));
+		{
+			std::string Measures;
+			stdemo::append_measures(Measures, FeelLab.measures());
+			std::size_t Begin = 0;
+			while (Begin < Measures.size())
+			{
+				std::size_t End = Measures.find('\n', Begin);
+				if (End == std::string::npos)
+				{
+					End = Measures.size();
+				}
+				UE_LOG(LogSunturn, Log, TEXT("replay %s"), *SunturnFiles::Utf8ToString(std::string_view(Measures).substr(Begin, End - Begin)));
+				Begin = End + 1;
+			}
+		}
+		bReplayPassed = bAllOk;
+		bReplayFinished = true;
+		return bAllOk;
+	}
 	DemoReplayEvents.finish();
 	LogDemoReplayMismatches();
 	if (DemoReplayEvents.mismatch_count() > DemoReplayEvents.stored())
@@ -777,6 +988,11 @@ bool FSunturnProbe::FinishDemoReplay()
 
 void FSunturnProbe::BuildDemoUi(const FSunturnProbeUiInfo& Info, TArray<FSunturnUiCmd>& Ui) const
 {
+	if (bFeelLab)
+	{
+		BuildFeelLabUi(Info, Ui);
+		return;
+	}
 	const stdemo::Frame& F = DemoGame.frame();
 	const FColor Cream(244, 233, 208, 255);
 	const FColor CreamFaint(244, 233, 208, 150);
@@ -902,6 +1118,477 @@ void FSunturnProbe::BuildDemoUi(const FSunturnProbeUiInfo& Info, TArray<FSunturn
 			const bool bLast = (Index == DemoHelp.Num() - 1) && DemoHelp.Num() > 1;
 			UiText(Ui, DemoHelp[Index], X + 16.0f, Top + 10.0f + 26.0f * float(Index), ESunturnFont::Ui, bLast ? 13.0f : 17.0f,
 				bLast ? CreamFaint : Cream, ESunturnAlign::Left);
+		}
+	}
+}
+
+// ------------------------------------------------------------------------------------------------
+// The feel lab strip (probe_feel.json, "demo": "feel_lab"; brief docs/handoff/briefs/feel_lab.md,
+// phase A). The portable lab (Shell/Demo/st_feel_lab.h) owns the body, the poses, the camera, the
+// rumble page and the records; this part loads its files, feeds it the pending input, draws its
+// mannequin and HUD with the shapes and commands the garden already uses, writes the owner's session
+// record to Saved/ every 10 s, and plays records through the replay entry points above.
+// ------------------------------------------------------------------------------------------------
+void FSunturnProbe::LoadFeelLab(const st::json::Value* Root, FSunturnDiagnostics& Diag)
+{
+	const bool bFirst = !bFeelLab;
+	bDemo = true;
+	bFeelLab = true;
+
+	// ---- the strip and the camera (probe_feel.json "collision" and "lab") ----
+	stdemo::Strip Strip;
+	stdemo::LabCameraParams Camera;
+	std::vector<std::string> Messages;
+	const bool bStripOk = Root != nullptr && stdemo::read_probe_feel_value(*Root, Strip, Camera, Messages);
+	for (const std::string& Line : Messages)
+	{
+		if (bStripOk)
+		{
+			Diag.Warn(FString(TEXT("feel lab: ")) + SunturnFiles::Utf8ToString(Line));
+		}
+		else
+		{
+			Diag.Error(FString(TEXT("feel lab: ")) + SunturnFiles::Utf8ToString(Line));
+		}
+	}
+	if (!bStripOk)
+	{
+		Diag.Error(TEXT("feel lab: probe_feel.json has errors - the compiled-in strip and camera are used"));
+	}
+
+	// ---- feel.json: every tunable of the body (st_feel.h); F5 reads it again ----
+	const FString FeelPath = SunturnFiles::DataDir() / TEXT("feel.json");
+	std::string FeelText;
+	TArray<uint8> Bytes;
+	if (FFileHelper::LoadFileToArray(Bytes, *FeelPath))
+	{
+		FeelText.assign(reinterpret_cast<const char*>(Bytes.GetData()), static_cast<std::size_t>(Bytes.Num()));
+	}
+	else
+	{
+		Diag.Error(FString::Printf(TEXT("feel lab: could not read %s - the compiled-in numbers are used and keys 1-3 do nothing"), *FeelPath));
+	}
+
+	if (bFirst)
+	{
+		DemoGame.init(stdemo::default_config());   // unused by the lab; keeps SetHour safe
+		st::Feel Feel = st::feel_defaults();
+		st::FeelReport Report;
+		if (!FeelText.empty() && !st::parse_feel(FeelText, "", Feel, Report))
+		{
+			for (const std::string& Line : Report.errors)
+			{
+				Diag.Error(FString(TEXT("feel lab: ")) + SunturnFiles::Utf8ToString(Line));
+			}
+			Feel = st::feel_defaults();
+		}
+		for (const std::string& Line : Report.warnings)
+		{
+			Diag.Warn(FString(TEXT("feel lab: ")) + SunturnFiles::Utf8ToString(Line));
+		}
+		FeelLab.init(Strip, Feel, FeelText);
+		FeelLab.set_camera_params(Camera);
+		// The owner's session record (replayed natively by native/demo feel_tool replay <file>).
+		const FString Session = FDateTime::Now().ToString();
+		FeelSessionPath = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / FString::Printf(TEXT("SunturnFeel_%s.txt"), *Session));
+		FeelSession.begin(FeelLab, std::string(TCHAR_TO_UTF8(*Session)));
+		FeelLab.set_recorder(&FeelSession, true);
+		FeelLab.mark("session_start");
+		bFeelRecording = true;
+		FeelNextSaveAt = 10.0f;
+		FeelSavedSteps = 0xFFFFFFFFu;
+		Diag.Info(FString::Printf(TEXT("feel lab: feel.json %s, the session record is written every 10 s to %s"),
+			*HexText(FeelLab.feel_hash()), *FeelSessionPath));
+	}
+	else
+	{
+		// F5: the strip's numbers and the camera again; feel.json again with the preset kept. The body
+		// stays where it is. A bad feel.json changes nothing (the lab keeps the old numbers).
+		std::string Why;
+		if (!stdemo::collision_equal(Strip.collision, stdemo::default_strip().collision, Why))
+		{
+			Diag.Warn(FString::Printf(TEXT("feel lab: probe_feel.json's collision differs from the compiled strip (%s): this session's record will not replay"),
+				*SunturnFiles::Utf8ToString(Why)));
+		}
+		FeelLab.set_strip(Strip);
+		FeelLab.set_camera_params(Camera);
+		if (!FeelText.empty())
+		{
+			st::FeelReport Report;
+			if (FeelLab.reload_feel(FeelText, Report))
+			{
+				Diag.Info(FString::Printf(TEXT("F5: feel.json reloaded (%s)"), *HexText(FeelLab.feel_hash())));
+			}
+			else
+			{
+				for (const std::string& Line : Report.errors)
+				{
+					Diag.Error(FString(TEXT("F5: feel.json NOT applied (the old numbers stay): ")) + SunturnFiles::Utf8ToString(Line));
+				}
+			}
+		}
+		SaveFeelSession();
+	}
+
+	// ---- words (Turkish first; *_en lines under them) and the mannequin's tints ----
+	FeelTexts.Empty();
+	FeelHelp.Reset();
+	if (const st::json::Value* Texts = SunturnFiles::GetObjectField(Root, "texts"))
+	{
+		for (std::size_t Index = 0; Index < Texts->size(); ++Index)
+		{
+			const st::json::Member& Item = Texts->member(Index);
+			if (Item.value.is_string())
+			{
+				FeelTexts.Add(SunturnFiles::Utf8ToString(Item.key), SunturnFiles::Utf8ToString(Item.value.as_string()));
+			}
+		}
+		SunturnFiles::GetStringArray(Texts, "help", FeelHelp);
+	}
+	FeelLooks.Empty();
+	if (const st::json::Value* Looks = SunturnFiles::GetObjectField(Root, "looks"))
+	{
+		for (std::size_t Index = 0; Index < Looks->size(); ++Index)
+		{
+			const st::json::Member& Item = Looks->member(Index);
+			if (Item.value.is_string())
+			{
+				FeelLooks.Add(SunturnFiles::Utf8ToString(Item.key), SunturnFiles::Utf8ToString(Item.value.as_string()));
+			}
+		}
+	}
+	DemoGlows.Reset();
+	DemoMotes.Reset();
+	Status += TEXT("; feel lab strip (phase A)");
+}
+
+void FSunturnProbe::UpdateFeelLab(float DeltaSeconds, const FSunturnInput& Input, FSunturnFrame& Out)
+{
+	const float Dt = FMath::Clamp(DeltaSeconds, 0.0f, 0.25f);
+	if (Input.bToggleOverlay)
+	{
+		bFeelOverlay = !bFeelOverlay;
+	}
+	const float StickX = FeelStick.shape(Input.LabStickX, Input.LabStickY, Dt);
+	FeelLab.update(Dt, FeelToLabInput(Input, StickX), FeelToLabKeys(Input));
+	TimeSeconds += Dt;
+	if (Input.PresetPressed != 0)
+	{
+		// The log names the preset (the screen never does: the owner chooses blind).
+		UE_LOG(LogSunturn, Log, TEXT("lab %.1fs: key %d -> preset '%s'"), TimeSeconds, Input.PresetPressed,
+			*SunturnFiles::Utf8ToString(FeelLab.preset()));
+	}
+	LogFeelLab();
+	DrawFeelLab(Out);
+	Out.Rumble.Low = FeelLab.rumble().low;     // the rumble test page (phase 0); the body sends none in phase A
+	Out.Rumble.High = FeelLab.rumble().high;
+	if (bFeelRecording && TimeSeconds >= FeelNextSaveAt)
+	{
+		FeelNextSaveAt = TimeSeconds + 10.0f;
+		SaveFeelSession();
+	}
+}
+
+void FSunturnProbe::LogFeelLab()
+{
+	for (int32 Index = 0; Index < FeelLab.event_count(); ++Index)
+	{
+		const stdemo::LabEvent& Ev = FeelLab.event_at(Index);
+		if (Ev.e.kind == st::BodyEventKind::Footstep)
+		{
+			continue;
+		}
+		UE_LOG(LogSunturn, Log, TEXT("lab %.2fs: %s"), double(Ev.step) / 120.0, *SunturnFiles::Utf8ToString(stdemo::lab_event_text(Ev)));
+	}
+	if (FeelLab.page_item_changed())
+	{
+		UE_LOG(LogSunturn, Log, TEXT("rumble page: %s"), *SunturnFiles::Utf8ToString(FeelLab.page().playing_name()));
+	}
+	// What the pad really received: a pulse lasts whole frames (round 0 reads these "delivered" lines).
+	const stdemo::RumbleMotor Motors[2] = {stdemo::RumbleMotor::Low, stdemo::RumbleMotor::High};
+	for (int32 Index = 0; Index < 2; ++Index)
+	{
+		if (FeelLab.page().pulse_ended(Motors[Index]))
+		{
+			const stdemo::RumbleDelivered& Pulse = FeelLab.page().last_delivered(Motors[Index]);
+			UE_LOG(LogSunturn, Log, TEXT("rumble page: delivered %s %.1f ms (%d frames) at %.0f fps, item %d"),
+				Index == 0 ? TEXT("low") : TEXT("high"), double(Pulse.us) / 1000.0, static_cast<int32>(Pulse.frames),
+				Pulse.us > 0 ? double(Pulse.frames) * 1000000.0 / double(Pulse.us) : 0.0,
+				static_cast<int32>(FeelLab.page().current_item() + 1));
+		}
+	}
+	if (FeelLab.camera_switched())
+	{
+		UE_LOG(LogSunturn, Log, TEXT("lab: camera %.0f m"), double(FeelLab.camera().distance));
+	}
+}
+
+void FSunturnProbe::SaveFeelSession()
+{
+	if (!bFeelRecording || FeelSessionPath.IsEmpty() || FeelSavedSteps == FeelSession.step_count())
+	{
+		return;
+	}
+	const std::string Text = FeelSession.text(stdemo::lab_digest(FeelLab));
+	if (FFileHelper::SaveStringToFile(SunturnFiles::Utf8ToString(Text), *FeelSessionPath, FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM))
+	{
+		FeelSavedSteps = FeelSession.step_count();
+	}
+	else
+	{
+		UE_LOG(LogSunturn, Warning, TEXT("feel lab: could not write the session record %s"), *FeelSessionPath);
+		bFeelRecording = false;
+	}
+}
+
+void FSunturnProbe::DrawFeelLab(FSunturnFrame& Out)
+{
+	// ---- sky (the probe's own day table at the file's start hour) ----
+	SunturnProbeSky::Evaluate(Hour, Out.Sky, Lamp, Daylight);
+
+	// ---- camera (TECH_SPEC 8: 21 m, FOV 24.7; the lab frames it, ACTION 6.3) ----
+	const stdemo::LabCameraView& Cam = FeelLab.camera();
+	Out.Camera.Pos = ToS(Cam.pos);
+	Out.Camera.Target = ToS(Cam.target);
+	Out.Camera.FovVDeg = Cam.fov_v;
+	Out.Camera.FocusDistanceM = Cam.focus_m;
+	Out.Camera.ApertureFstop = Cam.fstop;
+	Out.Camera.SensorWidthMm = Cam.sensor_mm;
+
+	// ---- the strip: statics (probe_feel.json "statics") only when they changed ----
+	if (AppliedStaticRevision != StaticRevision)
+	{
+		Out.Statics = Statics;
+		Out.StaticRevision = StaticRevision;
+		AppliedStaticRevision = StaticRevision;
+	}
+
+	// ---- the mannequin: Tier 0 blocked poses and the coat tail, as engine shapes ----
+	Out.Dynamics.Reset();
+	const stdemo::LabPose& Pose = FeelLab.pose();
+	for (int32 Index = 0; Index < Pose.count && Index < stdemo::lab_max_parts; ++Index)
+	{
+		const stdemo::LabPart& Part = Pose.parts[std::size_t(Index)];
+		FSunturnDynamicState State;
+		State.Id = 100 + Part.id;
+		State.AssetId = FeelShapeAsset(Part.shape);
+		const FString* Tint = FeelLooks.Find(FString(FeelTintKey(Part.tint)));
+		State.TintHex = (Tint != nullptr) ? *Tint : FString(TEXT("#F4F0E9"));
+		State.bCastShadows = true;
+		State.Xform.Pos = ToS(Part.base);
+		State.Xform.Scale = FSunturnVecS(Part.size.x, Part.size.y, Part.size.z);
+		State.Xform.Rot = MakeRotation(0.0f, 0.0f, Part.roll_deg);
+		Out.Dynamics.Add(State);
+	}
+	Out.Lights.Reset();
+	Out.Ambience.Reset();
+	DemoGlows.Reset();
+}
+
+bool FSunturnProbe::LoadFeelReplay(const FString& DataDir, const FString& FileName, FSunturnDiagnostics& Diag)
+{
+	const FString Path = DataDir / FileName;
+	TArray<uint8> Bytes;
+	if (!FFileHelper::LoadFileToArray(Bytes, *Path))
+	{
+		Diag.Error(FString::Printf(TEXT("replay: could not read %s"), *Path));
+		return false;
+	}
+	const std::string_view Text(reinterpret_cast<const char*>(Bytes.GetData()), static_cast<std::size_t>(Bytes.Num()));
+	stdemo::ReplayError Error;
+	if (!stdemo::parse_feel_record(Text, FeelReplayRecord, Error))
+	{
+		Diag.Error(FString::Printf(TEXT("replay: %s line %d: %s"), *FileName, static_cast<int32>(Error.line),
+			*SunturnFiles::Utf8ToString(Error.message)));
+		return false;
+	}
+	// A replay drives the lab: no session record is written meanwhile.
+	FeelLab.set_recorder(nullptr, false);
+	bFeelRecording = false;
+	bReplayLoaded = true;
+	Diag.Info(FString::Printf(TEXT("replay: %s loaded (feel lab record, session %s): %d steps, %d marks, %d events, %d retunes"), *FileName,
+		*SunturnFiles::Utf8ToString(FeelReplayRecord.session), static_cast<int32>(FeelReplayRecord.step_count),
+		static_cast<int32>(FeelReplayRecord.marks.size()), static_cast<int32>(FeelReplayRecord.events.size()),
+		static_cast<int32>(FeelReplayRecord.retunes.size())));
+	return true;
+}
+
+void FSunturnProbe::NoteFeelReplayMarks()
+{
+	ReplayMarksHit.Reset();
+	for (int32 Index = 0; Index < FeelReplayer.marks_hit_count(); ++Index)
+	{
+		const int32 Mark = FeelReplayer.mark_hit(Index);
+		const bool bOk = FeelReplayer.mark_hit_ok(Index);
+		const FString Name = SunturnFiles::Utf8ToString(FeelReplayRecord.marks[std::size_t(Mark)].name);
+		if (bOk)
+		{
+			++ReplayMarksOk;
+		}
+		else
+		{
+			++ReplayMarksBad;
+			if (ReplayFirstBadMark.IsEmpty())
+			{
+				ReplayFirstBadMark = Name;
+			}
+		}
+		UE_LOG(LogSunturn, Log, TEXT("replay mark %s digest %s expected %s %s (after %d updates)"), *Name,
+			*HexText(FeelReplayer.mark_hit_digest(Index)), *HexText(FeelReplayRecord.marks[std::size_t(Mark)].digest),
+			bOk ? TEXT("OK") : TEXT("MISMATCH"), static_cast<int32>(FeelReplayer.done()));
+		ReplayMarksHit.Add(Mark);
+	}
+}
+
+bool FSunturnProbe::GetFeelReplayNextInput(stdemo::LabInput& Out) const
+{
+	return bFeelLab && bReplayStarted && !bReplayFinished && FeelReplayer.next_input(Out);
+}
+
+void FSunturnProbe::BuildFeelLabUi(const FSunturnProbeUiInfo& Info, TArray<FSunturnUiCmd>& Ui) const
+{
+	const FColor Ink(46, 44, 40, 255);
+	const FColor InkFaint(46, 44, 40, 170);
+	const FColor Cream(244, 233, 208, 255);
+	const FColor CreamFaint(244, 233, 208, 160);
+	const FColor Brass(200, 160, 80, 255);
+	const FColor Panel(20, 22, 30, 150);
+	auto Word = [this](const TCHAR* Key) -> FString
+	{
+		const FString* Found = FeelTexts.Find(FString(Key));
+		return (Found != nullptr) ? *Found : FString();
+	};
+
+	// ---- title (top left): a test rig, not the look of the game ----
+	UiText(Ui, Word(TEXT("title")), 48.0f, 30.0f, ESunturnFont::Title, 30.0f, Ink, ESunturnAlign::Left);
+	UiText(Ui, Word(TEXT("not_game")) + TEXT("   ") + Word(TEXT("title_en")) + TEXT(" \u00B7 ") + Word(TEXT("not_game_en")), 48.0f, 72.0f,
+		ESunturnFont::Ui, 15.0f, InkFaint, ESunturnAlign::Left);
+
+	// ---- small state lines (top right): recording, replay, the action-zone camera ----
+	float RightY = 30.0f;
+	if (bReplayStarted && !bReplayFinished)
+	{
+		UiText(Ui, Word(TEXT("replay")) + TEXT("  \u00B7  ") + Word(TEXT("replay_en")), 1872.0f, RightY, ESunturnFont::Ui, 18.0f, Ink, ESunturnAlign::Right);
+		RightY += 26.0f;
+	}
+	else if (bFeelRecording)
+	{
+		UiCircle(Ui, 1660.0f, RightY + 10.0f, 5.0f, 0.0f, FColor(170, 60, 50, 200));
+		UiText(Ui, Word(TEXT("recording")), 1872.0f, RightY, ESunturnFont::Ui, 14.0f, InkFaint, ESunturnAlign::Right);
+		RightY += 22.0f;
+	}
+	if (FeelLab.camera().zone)
+	{
+		UiText(Ui, Word(TEXT("camera_zone")) + TEXT(" \u00B7 ") + Word(TEXT("camera_zone_en")), 1872.0f, RightY, ESunturnFont::Ui, 14.0f, InkFaint,
+			ESunturnAlign::Right);
+	}
+
+	// ---- "setting changed" for a second after keys 1-3, never which one (the owner chooses blind) ----
+	if (FeelLab.preset_flash())
+	{
+		UiRoundRect(Ui, 760.0f, 110.0f, 400.0f, 64.0f, 16.0f, Panel);
+		UiText(Ui, Word(TEXT("preset_changed")), 960.0f, 116.0f, ESunturnFont::Ui, 26.0f, Cream, ESunturnAlign::Center);
+		UiText(Ui, Word(TEXT("preset_changed_en")), 960.0f, 150.0f, ESunturnFont::Ui, 14.0f, CreamFaint, ESunturnAlign::Center);
+	}
+
+	// ---- zones 2 and 3 are not built in this phase: say so when the camera looks there ----
+	const int32 Zone = FeelLab.zone_in_view();
+	if (Zone >= 2)
+	{
+		const FString Key = (Zone == 2) ? FString(TEXT("zone2")) : FString(TEXT("zone3"));
+		UiText(Ui, Word(*Key), 48.0f, 984.0f, ESunturnFont::Ui, 20.0f, Ink, ESunturnAlign::Left);
+		UiText(Ui, Word(*(Key + TEXT("_en"))), 48.0f, 1012.0f, ESunturnFont::Ui, 14.0f, InkFaint, ESunturnAlign::Left);
+	}
+
+	// ---- the rumble test page (phase 0), Turkish line then its English line ----
+	if (FeelLab.page().is_open())
+	{
+		std::vector<std::string> Lines;
+		FeelLab.page().text_lines(Lines);
+		const float H = 36.0f + 26.0f * float(Lines.size());
+		UiRoundRect(Ui, 420.0f, 180.0f, 1080.0f, H, 18.0f, Panel);
+		for (std::size_t Index = 0; Index < Lines.size(); ++Index)
+		{
+			const bool bTurkish = (Index % 2) == 0;
+			UiText(Ui, SunturnFiles::Utf8ToString(Lines[Index]), 450.0f, 198.0f + 26.0f * float(Index), ESunturnFont::Ui, bTurkish ? 20.0f : 15.0f,
+				bTurkish ? Cream : CreamFaint, ESunturnAlign::Left);
+		}
+	}
+
+	// ---- F1: the live numbers (right) and the body box drawn around her ----
+	if (bFeelOverlay)
+	{
+		std::vector<std::string> State;
+		std::vector<std::string> Tunables;
+		FeelLab.overlay_lines(State, Tunables);
+		const float X = 1232.0f;
+		const float W = 672.0f;
+		const float Rows = float((Tunables.size() + 2) / 3);
+		const float H = 28.0f + 17.0f * float(State.size()) + 12.0f + 15.0f * Rows;
+		UiRoundRect(Ui, X, 100.0f, W, H, 12.0f, Panel);
+		for (std::size_t Index = 0; Index < State.size(); ++Index)
+		{
+			UiText(Ui, SunturnFiles::Utf8ToString(State[Index]), X + 12.0f, 112.0f + 17.0f * float(Index), ESunturnFont::Ui, 13.0f, Cream,
+				ESunturnAlign::Left);
+		}
+		const float TopT = 112.0f + 17.0f * float(State.size()) + 12.0f;
+		const std::size_t PerColumn = (Tunables.size() + 2) / 3;
+		for (std::size_t Index = 0; Index < Tunables.size(); ++Index)
+		{
+			const std::size_t Column = (PerColumn > 0) ? Index / PerColumn : 0;
+			const std::size_t Row = (PerColumn > 0) ? Index % PerColumn : Index;
+			UiText(Ui, SunturnFiles::Utf8ToString(Tunables[Index]), X + 12.0f + 220.0f * float(Column), TopT + 15.0f * float(Row), ESunturnFont::Ui,
+				12.0f, CreamFaint, ESunturnAlign::Left);
+		}
+		st::Vec2 Lo;
+		st::Vec2 Hi;
+		st::body_box(FeelLab.body(), FeelLab.tuning(), Lo, Hi);
+		const float Z = FeelLab.strip().collision.plane_z;
+		const st::Vec3 Corners[4] = {st::Vec3{Lo.x, Lo.y, Z}, st::Vec3{Hi.x, Lo.y, Z}, st::Vec3{Hi.x, Hi.y, Z}, st::Vec3{Lo.x, Hi.y, Z}};
+		float Sx[4] = {0.0f, 0.0f, 0.0f, 0.0f};
+		float Sy[4] = {0.0f, 0.0f, 0.0f, 0.0f};
+		bool bAll = true;
+		for (int32 Index = 0; Index < 4; ++Index)
+		{
+			bAll = FeelLab.project(Corners[Index], Sx[Index], Sy[Index]) && bAll;
+		}
+		if (bAll)
+		{
+			for (int32 Index = 0; Index < 4; ++Index)
+			{
+				const int32 Next = (Index + 1) % 4;
+				UiLine(Ui, Sx[Index], Sy[Index], Sx[Next], Sy[Next], 2.0f, Brass);
+			}
+		}
+	}
+
+	// ---- notices (F9) as in the garden ----
+	if (Info.NoticeLines.Num() > 0)
+	{
+		const float Top = 520.0f;
+		UiRoundRect(Ui, 180.0f, Top, 1560.0f, 30.0f * float(Info.NoticeLines.Num()) + 36.0f, 22.0f, FColor(70, 22, 48, 205));
+		for (int32 Index = 0; Index < Info.NoticeLines.Num(); ++Index)
+		{
+			UiText(Ui, Info.NoticeLines[Index], 960.0f, Top + 18.0f + 30.0f * float(Index), ESunturnFont::Ui, 22.0f, Cream, ESunturnAlign::Center);
+		}
+	}
+
+	// ---- the keys (bottom right, Turkish first, the English line small) ----
+	if (FeelHelp.Num() > 0)
+	{
+		const FString HelpEn = Word(TEXT("help_en"));
+		const int32 Count = FeelHelp.Num() + (HelpEn.IsEmpty() ? 0 : 1);
+		const float W = 1000.0f;
+		const float X = 1920.0f - 32.0f - W;
+		const float Top = 1080.0f - 32.0f - 26.0f * float(Count) - 20.0f;
+		UiRoundRect(Ui, X, Top, W, 26.0f * float(Count) + 20.0f, 14.0f, Panel);
+		for (int32 Index = 0; Index < FeelHelp.Num(); ++Index)
+		{
+			UiText(Ui, FeelHelp[Index], X + 16.0f, Top + 10.0f + 26.0f * float(Index), ESunturnFont::Ui, 17.0f, Cream, ESunturnAlign::Left);
+		}
+		if (!HelpEn.IsEmpty())
+		{
+			UiText(Ui, HelpEn, X + 16.0f, Top + 10.0f + 26.0f * float(FeelHelp.Num()), ESunturnFont::Ui, 13.0f, CreamFaint, ESunturnAlign::Left);
 		}
 	}
 }

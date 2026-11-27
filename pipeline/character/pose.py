@@ -349,8 +349,16 @@ def build_props(F, pose, res, log, lit=True):
             log.append('prop pole %.1f m through %s' % (float(pr.get('length', 2.4)), pr['through']))
         elif pr['kind'] == 'match':
             s = pr.get('hand', 'hand_r')[-1]
-            pts = [head_world(F, n) for n in ('thumb_03_' + s, 'index_02_' + s) if n in F.arm.pose.bones]
+            pts = [head_world(F, n) for n in ('thumb_03_' + s, 'index_03_' + s) if n in F.arm.pose.bones]
             base = Vector(np.mean(pts, 0) if pts else grip_world(F, pr.get('hand', 'hand_r')))
+            # held between thumb and forefinger, standing up out of the fist: the stick starts at the
+            # top of the hand's skin there, so the hand never swallows the flame
+            co = stage.world_points(F.meshes)
+            near = co[np.linalg.norm(co[:, :2] - np.array(base[:2]), axis=1) < 0.025]
+            near = near[np.abs(near[:, 2] - base.z) < 0.08]
+            if len(near):
+                base.z = max(base.z, float(near[:, 2].max()) - 0.012)
+            log.append('prop match: base at (%.2f, %.2f, %.2f)' % tuple(base))
             objs, lights, flame = stage.match(base, lit=lit)
             out['objects'] += objs
             out['lights'] += lights

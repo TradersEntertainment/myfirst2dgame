@@ -1086,11 +1086,11 @@ def standin_scarf_band(F, hexcol='#922B2F'):
     r = np.linalg.norm(radial, axis=1)
     r = r[r < 0.12]
     R = float(np.percentile(r, 85)) + 0.012 if len(r) else 0.065
-    bpy.ops.mesh.primitive_torus_add(major_radius=R, minor_radius=0.019, major_segments=40, minor_segments=10, location=c)
+    bpy.ops.mesh.primitive_torus_add(major_radius=R, minor_radius=0.011, major_segments=40, minor_segments=10, location=c)
     o = bpy.context.active_object
     o.rotation_mode = 'QUATERNION'
     o.rotation_quaternion = axis.to_track_quat('Z', 'Y')
-    o.scale = (1.0, 1.0, 1.7)
+    o.scale = (1.0, 1.0, 3.2)                 # a 7 cm band of wool, not a tube
     for p in o.data.polygons:
         p.use_smooth = True
     o.data.materials.append(mat_flat('scarf_band', common.hex_to_linear(hexcol), rough=0.9, spec=0.15))

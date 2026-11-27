@@ -28,6 +28,7 @@
 
 #include "st_chapter.h"
 #include "st_math.h"
+#include "st_platform.h"
 #include "st_types.h"
 
 namespace st {
@@ -76,6 +77,16 @@ ValidationReport validate_catalog(const Catalog& catalog);
 // True when the expression depends only on hour / t / sun / moon and on computed variables
 // that themselves are time-only (no plain variables, no world queries).
 bool expr_is_time_only(const Chapter& chapter, ExprId e);
+
+class Loc;
+// The chapter's references to data outside it (DATA_FORMATS 6.1, R1..R3; warnings while
+// placeholders are allowed): R1 every rig (player, companion, actors) can be read; R2 every clip
+// named by actor_play / lale_play / lokum_play, a schedule's clip and idle list, an actor's idle
+// list, a reaction, an interactable's clip and a ride's lale_clip / lokum_clip exists in that
+// rig's clip set; R3 meta.title / meta.place, captions and notebook lines exist in loc/tr.json
+// (loc == nullptr skips R3). Used by st_sim --validate and st_validate_data.
+void check_chapter_references(const Chapter& chapter, const Catalog& catalog, const FileLoader& loader, const Loc* loc,
+                              std::vector<std::string>& warnings);
 
 // Rail reachability from a start segment for who, through segments that segment_open allows
 // (nullptr = all gates open); portals and rides join their ends (player). Returns a per-node flag.

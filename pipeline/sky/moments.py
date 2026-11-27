@@ -6,7 +6,8 @@ For each moment: the whole sky (equirect, and a dome chart with a debug overlay 
 lines and names), the game camera (TECH_SPEC 8: vertical FOV 24.7 deg, 16:9, looking 1.9 deg
 down) toward east, south and west, the same lens raised 12 deg (an authored look-up shot), a
 contact sheet, the list of what is where (MOMENTS.md, moments.json) and an engine star table.
-Linear float (.npy) and the Blender world (.hdr) go to the scratch folder (too big for the repo).
+Pictures are JPEG (q 92); linear float (.npy) and the Blender world (.hdr, 4096 x 2048, facing south)
+go to the scratch folder (too big for the repo).
 """
 import argparse
 import json
@@ -146,12 +147,12 @@ def run(out_dir, scratch, quick=False, only=None):
         md += ['## ' + title, '', '`' + key + '`', '', '```', where.text(info, ev), '```', '']
         # whole sky
         res = render.render(state, render.Equirect(eq_w))
-        tonemap.to_png(res, os.path.join(out_dir, key + '_sky_equirect.png'), state=state)
+        tonemap.to_png(res, os.path.join(out_dir, key + '_sky_equirect.jpg'), state=state)
         np.save(os.path.join(scratch, key + '_sky_equirect.npy'), res['linear'])
         res = render.render(state, render.Dome(dome_w))
         im, _ = tonemap.to_png(res, None, state=state)
-        im.save(os.path.join(out_dir, key + '_sky_dome.png'))
-        chart_overlay(im, res, state).save(os.path.join(out_dir, key + '_sky_dome_chart.png'))
+        im.save(os.path.join(out_dir, key + '_sky_dome.jpg'), quality=92)
+        chart_overlay(im, res, state).save(os.path.join(out_dir, key + '_sky_dome_chart.jpg'), quality=92)
         # cameras
         cams = []
         for tag, pitch in (('game', GAME_PITCH), ('lookup', LOOKUP_PITCH)):
@@ -160,7 +161,7 @@ def run(out_dir, scratch, quick=False, only=None):
                 res = render.render(state, cam)
                 im, _ = tonemap.to_png(res, None, state=state)
                 name = '%s_cam_%s_%s' % (key, tag, dn)
-                im.save(os.path.join(out_dir, name + '.png'))
+                im.save(os.path.join(out_dir, name + '.jpg'), quality=92)
                 np.save(os.path.join(scratch, name + '.npy'), res['linear'])
                 lab = camera_labels(chart_overlay(im.copy(), res, state), cam, state)
                 cams.append((tag, dn, im, lab))
@@ -168,7 +169,7 @@ def run(out_dir, scratch, quick=False, only=None):
         sw = cam_w // 2
         sh = cam_h // 2
         sheet = Image.new('RGB', (sh * 3 + sw * 2 + 40, max(sh * 3, sh * 3) + 70), (12, 12, 14))
-        dome = Image.open(os.path.join(out_dir, key + '_sky_dome_chart.png')).resize((sh * 3, sh * 3), Image.LANCZOS)
+        dome = Image.open(os.path.join(out_dir, key + '_sky_dome_chart.jpg')).resize((sh * 3, sh * 3), Image.LANCZOS)
         sheet.paste(dome, (0, 60))
         for k, (tag, dn, im, lab) in enumerate(cams):
             col = 0 if tag == 'game' else 1
@@ -187,13 +188,13 @@ def run(out_dir, scratch, quick=False, only=None):
             cam = render.Camera(state.moon['az'], state.moon['alt'], 3.0, 600, 600)
             res = render.render(state, cam)
             im, _ = tonemap.to_png(res, None, state=state)
-            im.save(os.path.join(out_dir, key + '_moon_3deg.png'))
+            im.save(os.path.join(out_dir, key + '_moon_3deg.jpg'), quality=92)
             # and a game-lens view that contains it (horizon low in the frame where possible)
             pitch = max(GAME_PITCH, state.moon['alt'] - 8.0)
             cam = render.Camera(state.moon['az'], pitch, 24.7, cam_w, cam_h)
             res = render.render(state, cam)
             im, _ = tonemap.to_png(res, None, state=state)
-            im.save(os.path.join(out_dir, key + '_cam_moon.png'))
+            im.save(os.path.join(out_dir, key + '_cam_moon.jpg'), quality=92)
         # Blender world and engine table (facing south)
         outputs.blender_world_image(state, 180.0, width=hdr_w, path_hdr=os.path.join(scratch, key + '_world_facing_S.hdr'))
         outputs.save_engine_table(os.path.join(out_dir, key + '_stars_engine.json'), state, n=300, facing_azimuth=180.0)

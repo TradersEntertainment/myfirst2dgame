@@ -142,9 +142,9 @@ std::uint64_t feel_text_hash(std::string_view text);
 enum class FeelFieldKind : std::uint8_t { Float, Int };
 struct FeelFieldInfo {
     std::string_view key;      // JSON key inside "body"
-    FeelFieldKind kind;
-    float lo;                  // accepted range (inclusive); values outside are a load error
-    float hi;
+    FeelFieldKind kind = FeelFieldKind::Float;
+    float lo = 0.0f;           // accepted range (inclusive); values outside are a load error
+    float hi = 0.0f;
 };
 std::size_t feel_body_field_count();
 FeelFieldInfo feel_body_field(std::size_t i);

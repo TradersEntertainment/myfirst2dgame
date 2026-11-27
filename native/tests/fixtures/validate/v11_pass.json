@@ -66,6 +66,7 @@
     "id": "s_dawn",
     "a": "n1",
     "b": "n2",
+    "who": "companion",
     "open_if": "hour_in(5.75, 8.0)"
    }
   ]

@@ -185,8 +185,11 @@ Game::update(dt, input)                once per rendered frame
                     A HOLD of N steps (hit-stop) is real now: those sub-steps run hold_step - the
                     simulation (actors, rules, tweens, the sky, the body, Lokum, particles,
                     step_index) stands still, the flame flicker clock and the UI move, input edges
-                    wait for the first real step (tested: afterwards the run equals the run
-                    without the hold, shifted by N steps)
+                    wait for the first real step - Game::update keeps them pending (World keeps
+                    none; a direct World caller must do the same) (tested: afterwards the run
+                    equals the run without the hold, shifted by N steps). Every body sits in a
+                    GuardedBody: what the World reads from it is always finite (a non-finite
+                    position puts it back at the last good one; facing reads ±1)
        5  companion follow / pack / sent / stay / hint walk; the SETTLED flag; his reach animation
                     (1.2 ↔ 3.0 m, R3.2); hint walk → his pool off (reach 0, R3.3)
        6  HOUR FIELD sources = Lokum (unless on a hint walk), the flame in Lale's hand (taper 0.8,
@@ -214,8 +217,11 @@ Game::update(dt, input)                once per rendered frame
 Game::frame()                          builds FrameView (no simulation)
   bindings applied (sky hour, here = the place's local hour, expressions) · puppets sampled and
   emitted (parts and joints) · glass tints from flame bands · hour_pools, motes, pool lights
-  (≤ max_shadowed shadowed: settled Lokum + the two prop flames nearest the frame centre) ·
-  beams / gears · UI draw list from UiInput (astrolabe, kindle prompt, notebook) · debug lines ·
+  (≤ max_shadowed shadowed: settled Lokum + the two prop flames nearest the frame centre; the
+  cap covers POOL lights only - authored lights with shadows come on top, limited per camera
+  zone by V13) ·
+  beams / gears · debug lines (the UI draw list is built in update(), projected with the
+  World camera as it stands then, so frame() stays free of side effects) ·
   feedback events raised since the last frame
 Game::drain_events(audio, platform)    one-shots and platform commands accumulated since last drain
 ```
@@ -226,9 +232,12 @@ resolved in step 6 of the same or the previous recompute; triggers (9) read them
 sub-step. Actions started by a trigger take effect in the world on the same sub-step
 (`start_action` is immediate); their completion is seen by the fiber on the next sub-step.
 
-**Kindle serial.** Every kindling (match, lens, meet, `kindle` action) stores
-`serial = step_index × 16 + order within the step (from 1)` (64-bit) on the flame that took the
-hour; flames lit at load carry 0. R2.2 compares serials: larger = younger = gives. Serials are saved.
+**Kindle serial.** Every kindling (match, lens, meet, `kindle` action) stores the next value of a
+monotonic 64-bit kindle counter (1, 2, 3 ...) on the flame that took the hour; flames lit at load
+carry 0. R2.2 compares serials: larger = younger = gives. Serials are saved, the counter is not:
+a snapshot restore sets it to the largest restored serial + 1, so a flame kindled after a reload
+is younger than every restored flame (the earlier `step_index × 16 + n` formula inverted R2.2
+after a reload, because `step_index` restarts at 0, and aliased 16+ kindlings in one step).
 
 **Cost.** Per recompute ≤ 400 anchors × 24 sources distance tests (CORE_DELTA 2) at 30 Hz;
 ≤ 256 motes; everything sized at load. The 0.5 ms budget for update + frame (TECH_SPEC 4.1) is
@@ -457,7 +466,9 @@ there is no separate `st_slice` tool (director's decision).
   taking prop's `catch_if` (over `kindle_hour`) may refuse → `do_refused`; success → `do_lit`
   (props) and the giving flame blooms.
 - **Put out** (hold E 0.6 s at Lokum / a flame prop, or with nothing in focus: pinch the held
-  taper or pole): `snuff: never` refuses; a fixed flame only while `snuff_if`; `do_snuffed`.
+  taper or pole; the Cap held 0.6 s puts out only within 1.2 m of the focused flame and does
+  nothing when a lit flame is in focus beyond that; a packed Lokum yields the fire focus to a
+  wick the hand flame may meet): `snuff: never` refuses; a fixed flame only while `snuff_if`; `do_snuffed`.
   A hand flame also goes out when it leaves the hand (put back, swapped, spent: R1.5).
 - Item flames burn only in Lale's hand; a spent item with `consume: return_home` returns home, out.
 

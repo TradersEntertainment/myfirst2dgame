@@ -27,7 +27,9 @@
 #pragma once
 
 #include <cstdint>
+#include <memory>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 #include "st_math.h"
@@ -200,6 +202,46 @@ private:
     Vec3 nav_target_;
     bool nav_valid_ = false;
     float nav_age_ = 0.0f;
+};
+
+// The guard the World puts around every body (the PlayerBody seam, ACTION 10.1). A body is new
+// code (M3b's platformer body, a lab's test body): whatever it reports, the World, the camera,
+// Lokum, the hour field and the save see only finite values. After every call that may move
+// the body (place, place_rail, step, attach, detach, navigate) the guard reads position,
+// velocity and facing once: a non-finite (or absurd, beyond 1e6 m / 1e4 m/s) position puts the
+// body back at the last good position (inner place()) and keeps reporting that position; a bad
+// velocity reads as zero; facing reads as +1 / -1 (a NaN or zero facing keeps the last one).
+// faults() counts the corrections; the World logs the first one. A well-behaved body passes
+// through unchanged, bit for bit.
+class GuardedBody final : public PlayerBody {
+public:
+    explicit GuardedBody(std::unique_ptr<PlayerBody> inner);
+    void init(const Chapter& chapter) override;
+    void place(Vec3 pos, float facing) override;
+    void place_rail(RailPos pos, float facing) override;
+    void step(const BodyIntent& in, float dt, const std::vector<std::uint8_t>& open) override;
+    void attach(Vec3 pos, float facing) override;
+    void detach() override;
+    bool navigate(Vec3 target, float arrive_radius, const std::vector<std::uint8_t>& open, BodyIntent& out) override;
+    void hold(const BodyIntent& in) override;
+    Vec3 position() const override { return pos_; }
+    Vec3 velocity() const override { return vel_; }
+    bool grounded() const override { return inner_->grounded(); }
+    float facing() const override { return facing_; }
+    StandState stand() const override { return inner_->stand(); }
+    RailPos rail_pos() const override { return inner_->rail_pos(); }
+    float lift() const override;
+    float landing_speed() const override;
+    std::uint32_t faults() const { return faults_; }
+    PlayerBody& inner() { return *inner_; }
+
+private:
+    void refresh();
+    std::unique_ptr<PlayerBody> inner_;
+    Vec3 pos_;
+    Vec3 vel_;
+    float facing_ = 1.0f;
+    std::uint32_t faults_ = 0;
 };
 
 // ---------------------------------------------------------------- the state machine

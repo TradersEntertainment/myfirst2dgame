@@ -54,6 +54,12 @@ struct FSunturnInput
 	bool bNavUpPressed = false;     // up arrow / d-pad up ("play all")
 	bool bNavDownPressed = false;   // down arrow / d-pad down ("floor")
 	bool bConfirmPressed = false;   // Enter (edge); the page plays on Enter or on bJumpPressed
+	// The lab's move (ACTION 2.2): the raw stick (no per-axis deadzone; the lab's portable
+	// stdemo::StickShaper applies the circular 0.30 deadzone, the length clamp and the 3-step blowback
+	// filter) and the keyboard's -1 / 0 / +1, kept apart so the filter never touches a key.
+	float LabStickX = 0.0f;         // raw left stick X (0 under -SunturnDemoReplayKeys)
+	float LabStickY = 0.0f;         // raw left stick Y, +1 = up
+	float LabKeysX = 0.0f;          // A / D / arrows (the recorded MoveX under -SunturnDemoReplayKeys)
 };
 
 // ---------------------------------------------------------------------------------------------

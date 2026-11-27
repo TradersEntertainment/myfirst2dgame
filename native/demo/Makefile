@@ -137,6 +137,15 @@ run-$(1): $(BUILD)/$(1)/demo_tests $(BUILD)/$(1)/demo_tool $(BUILD)/$(1)/replay_
 	@$(BUILD)/$(1)/feel_tool replay $(FEEL_REPLAY) > $(BUILD)/$(1)/feel_replay.log 2>&1 || \
 	  (cat $(BUILD)/$(1)/feel_replay.log; echo "*** the committed feel record does not replay in configuration $(1)"; exit 1)
 	@echo "        [$(1)] feel record: identical to Content/Sunturn/Data/feel_playthrough_A_replay.txt, replays byte for byte"
+	@$(BUILD)/$(1)/feel_tool play --data $(DATA) --trace feel $(BUILD)/$(1)/feel_trace_1.txt > /dev/null 2>&1 && \
+	 $(BUILD)/$(1)/feel_tool play --data $(DATA) --trace feel $(BUILD)/$(1)/feel_trace_2.txt > /dev/null 2>&1 && \
+	 $(BUILD)/$(1)/feel_tool replay $(FEEL_REPLAY) --trace feel $(BUILD)/$(1)/feel_trace_r.txt > /dev/null 2>&1 || \
+	  (echo "*** feel_tool --trace feel FAILED in configuration $(1)"; exit 1)
+	@test -s $(BUILD)/$(1)/feel_trace_1.txt && cmp -s $(BUILD)/$(1)/feel_trace_1.txt $(BUILD)/$(1)/feel_trace_2.txt || \
+	  (echo "*** --trace feel: the same input stream twice gave different body traces in configuration $(1)"; exit 1)
+	@cmp -s $(BUILD)/$(1)/feel_trace_1.txt $(BUILD)/$(1)/feel_trace_r.txt || \
+	  (echo "*** --trace feel: the committed record replayed traces differently from the play-through in configuration $(1)"; exit 1)
+	@echo "        [$(1)] --trace feel: the play-through twice and its record replayed give byte-equal body traces"
 	@$(BUILD)/$(1)/feel_tool probe-json > $(BUILD)/$(1)/probe_feel.json 2>&1 || \
 	  (cat $(BUILD)/$(1)/probe_feel.json; echo "*** feel_tool probe-json FAILED in configuration $(1)"; exit 1)
 	@cmp -s $(BUILD)/$(1)/probe_feel.json $(FEEL_PROBE) || \

@@ -252,14 +252,18 @@ ST_TEST(validate_R6_2_action_mark_no_hour_gate_on_lale_ways) {
         "                  {'id': 'n3', 'pos': [15, 0, 0]}],"
         "         'segments': [{'id': 's0', 'a': 'n0', 'b': 'n1', 'open_if': 'hour_in(5, 8)'},"
         "                      {'id': 's1', 'a': 'n1', 'b': 'n2', 'who': 'companion', 'open_if': 'hour_in(5, 8)'},"
-        "                      {'id': 's2', 'a': 'n2', 'b': 'n3'}]}",
+        "                      {'id': 's2', 'a': 'n2', 'b': 'n3', 'open_if': '1'}]}",
         c);
+    // binding since the marks: an error (was a warning); a constant open_if is not a gate
     std::int32_t on_s0 = 0;
     std::int32_t on_s1 = 0;
-    for (const std::string& w : r.warnings) {
+    std::int32_t on_s2 = 0;
+    for (const std::string& w : r.errors) {
         if (w.find("segment \"s0\": Lale's way opens by an hour") != std::string::npos) ++on_s0;
         if (w.find("segment \"s1\": Lale's way opens by an hour") != std::string::npos) ++on_s1;
+        if (w.find("segment \"s2\"") != std::string::npos) ++on_s2;
     }
     ST_EXPECT(on_s0 == 1);
     ST_EXPECT(on_s1 == 0);
+    ST_EXPECT(on_s2 == 0);
 }

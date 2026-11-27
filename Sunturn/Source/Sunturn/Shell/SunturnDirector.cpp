@@ -274,6 +274,9 @@ void ASunturnDirector::BeginPlay()
 
 void ASunturnDirector::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
+	// The feel lab's session record: written now, so a quit (Esc) keeps the last seconds and a
+	// session shorter than its 10 s autosave still leaves a file (does nothing outside the lab).
+	Probe.FlushFeelSession();
 	if (bQualityChanged && StartScalabilityLevel >= 0)
 	{
 		UGameUserSettings* UserSettings = UGameUserSettings::GetGameUserSettings();

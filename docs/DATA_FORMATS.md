@@ -43,6 +43,11 @@ Appendix B departures from CORE_DELTA and findings for the designers.
 - **Hours**: `t` is continuous chapter time (may exceed 24 when the arc crosses midnight, e.g.
   Kuzey 22.5..25.5); `hour = t mod 24`. Every hour window test is wrap-aware:
   `between(hour, 22.5, 1.5)` and `between(hour, 22.5, 25.5)` are the same interval.
+  **In `loop` mode `t` itself wraps into [0, 24)** (as implemented; measured by the review): there is
+  no "next day" and no built-in day counter. A `sky_forward` integrator does count across
+  midnight (it is the only way to build a day count today, and turning back never lowers it). A
+  day concept for the town (a `day` built-in, `t = day·24 + hour`) is a design question (review,
+  2026-11-27), not part of v1.
 - **Text** is never in chapter files: use loc keys (§3.5). Text the player reads is rare.
 
 ### 1.1 Anchors (`"at"`, `"goal"`, `"look"`)
@@ -596,8 +601,13 @@ pool counts only while Lale is grounded (the rail body is airborne during its ho
 0.5 m/s); raising the astrolabe while moving brakes her first. Lokum in Lale's pack can be kindled
 (he is on her back). **Focus:** Lokum is a fire target within `kindle_range` (3D, root to root); a
 flame prop when `|x(hand) − x(wick)| ≤ flame.radius` and the wick is at most 2.6 m above her feet; the
-nearer of the two along x (from her hand) wins. A prop is a meet target only while she holds a hand
-flame named in its `light_by`, else a put-out target while it burns. **Lokum at a wick:** settled
+nearer of the two along x (from her hand) wins - except that **a Lokum riding in the pack**
+(distance 0, always "nearest") yields to a wick her hand flame may meet, so a lamp on a player-only
+way (a ladder, where he never hops off) can be met. A prop is a meet target only while she holds a hand
+flame named in its `light_by`, else a put-out target while it burns. **Prompts:** the kindle prompt
+(Strike glyph; Cap glyph for put out) shows whenever a fire focus exists, beside the hands / Up /
+companion prompt if there is one (different buttons since ACTION 2.2). The 2.6 m height cap holds
+for every item today (a per-item vertical reach for the pole is a design question, F1 of Part 3). **Lokum at a wick:** settled
 (sent and arrived, staying, riding) with his flame point within 1.0 m of a `light_by: "lokum"` wick,
 R2 applies once per change of either flame (repeatable with a different hour).
 
@@ -814,13 +824,20 @@ other way round).
 ### 6.1 Structure (unchanged)
 Errors (the chapter does not load): JSON / shape errors; unknown or duplicate ids; unresolved
 references; expression compile errors (including `here` / `kindle_hour` outside their contexts);
-computed-variable cycles; actions writing non-plain variables (flame variables excepted); unknown
-clip names; portals not paired; ride paths not consecutive; an invalid `time` arc; a needed item
+computed-variable cycles; actions writing non-plain variables (flame variables excepted); portals not paired; ride paths not consecutive; an invalid `time` arc; a needed item
 with no source; nodes unreachable with all gates open; no reachable `complete`. Warnings: unknown
 asset / sound ids (`tmp_` allowed); `between(hour, …)` bounds outside 0..24; a state gate that can
 close again separating needed things ("possible strand"); a consumed item needed twice;
 `needs` without `do_missing`; an `of_place` owner that changes at no producible hour, or one a
 lens can reach without keys for the whole circle (CORE_DELTA 1.4).
+**References (R1–R3, warnings while placeholders are allowed; `check_chapter_references`, run by
+`st_sim --validate` and `st_validate_data`):** R1 every rig (the player's, the companion's, every
+actor's) can be read; R2 every clip named by `actor_play` / `lale_play` / `lokum_play`, a schedule
+entry's `clip` and `idle`, an actor's `idle`, a reaction's `clip`, an interactable's `clip` and a
+ride's `lale_clip` / `lokum_clip` exists in that rig's clip set (a missing clip falls back to `idle`
+at runtime); R3 `meta.title`, `meta.place`, captions and notebook lines exist in `loc/tr.json`.
+`st_sim --validate` prints the loader's warnings, the validator's and the references', and counts
+all three.
 
 ### 6.2 Hour-light obligations (CORE_DELTA 5; a hard gate before any v2 chapter is data)
 Definitions used by the checks. **Stand set S** — where Lale can stand: today every point of
@@ -844,7 +861,7 @@ everything read by gates, by the `if` of progress interactables and by `complete
 | V8 | conjunctions are separable | two anchors needing different hours have deliveries that do not cover both |
 | V9 | lens order | witnesses use only lenses caught earlier |
 | V10 | toys never decide | `lale_shade` objects absent from progress |
-| V11 | the rail is kind | hour gates are entry-tested `open_if` only (*the stand set's gates under ACTION.md*) |
+| V11 | the rail is kind | hour gates are entry-tested `open_if` only (*the stand set's gates under ACTION.md*); **error:** a segment Lale may walk (`who` player or both) whose `open_if` reads an hour (sky or local) — R6.2 as marked: no hour changes collision; portals keep entry-tested hour gates; a constant `open_if` is not a gate |
 | V12 | rooms are sane | rooms do not overlap; no portal joins two places of one room |
 | V13 | budget | ≤ 24 lit flames, ≤ 400 anchors, ≤ 6 rooms; per camera zone ≤ 12 local lights, ≤ 3 shadowed |
 | V14 | canonical reset per puzzle (K4) | a small search per puzzle: state = (band or out for each relevant flame, Lokum's place among its paw marks / following / pack, the held item, the puzzle's latches); actions = kindle (sky by band reachable on the arc, owned lenses), meet with R2.2's serial order, put out by each carrier's rights, send / call, pick up / put back, turn the sky by band; anchor coverage from V7's table. Every witness configuration is reachable from every reachable state; < 10⁴ states per puzzle |
@@ -877,6 +894,13 @@ core's loader and validator over every chapter).
 - V3 uses the stand set's `region_kept` (re-closable state gates closed): a lamp must be reachable in
   the start's kept region. V11 reads "hour gates" as: every time-only `open_if` opens at some hour of
   the arc, and no interactable or spot is available only under a local hour (latch it first, R6.9).
+- **Known gap (review, 2026-11-27), pending the director's P2 decision:** V2 / V11 trace local-hour
+  reads through computed variables, `local_hour` / `hour_at` / `here` and `state()` of a `clock:
+  here` actor, but NOT through an integrator's `rate` nor through positional queries (`in_zone`,
+  `at`, `dist`, `pos_x/y`) of a `clock: here` actor, whose position is a function of its local hour.
+  Such chapters validate today (the IV2 shaduf is written with an integrator on purpose). Whether
+  they are allowed (an availability gate is not a progress result) or traced is decided together
+  with P2 below; until then do not rely on either reading.
 - V14 is the abstract search of CORE_DELTA 5 per progress condition: state = band or out of Lokum, of
   up to three lamps that reach its anchors and of the hand flame, Lokum's place (following or one of up
   to six paw marks that reach them), the sky's band; actions = kindle Lokum (sky bands, owned lenses,
@@ -961,7 +985,9 @@ line number. Inputs are synthesised exactly like a player's.
 **As implemented (M3; runner `native/sim/st_sol.h`, shared by `st_sim` and the unit tests).** One
 update of 1/60 s per frame. Buttons also `jump strike cap hands`. `press` first waits (≤ 3 s) for a
 door fade or an interaction clip to end, unless a notebook page is open (the press closes it), then
-sends one frame with the edge and waits for the short interaction lock. `turn_to` finishes within
+sends one frame with the edge and waits for the short interaction lock - **not** for a timed
+action list the press started (a pose with a time, a wait): test its result with `wait_until`,
+not `expect`. `turn_to` finishes within
 0.004 h with the dial at rest (or when a cutscene takes the sky over on the way). `kindle sky` uses a
 match when no hand flame is held, else the astrolabe's Gök; `kindle`, `meet` and `put_out` walk until
 the target is the fire focus (see §5.12, inputs); `kindle` and `meet` press **Strike**, `put_out` holds
@@ -1199,7 +1225,7 @@ press companion
 wait_until lokum.settled && state(cat, supper) timeout 20
 goto lift_pot
 press interact
-expect has_key
+wait_until has_key timeout 2     # lift_pot plays a timed pose first (0.6 s): not set on the press
 goto door_lock
 press interact
 expect door_open
@@ -1209,7 +1235,7 @@ walk right until pos_x(lale) > 109.3 timeout 10
 wait_until state(cat, supper) timeout 10   # Lokum trails 1.2 m behind her: at the pot
 goto lift_pot
 press interact
-expect has_key
+wait_until has_key timeout 2
 ```
 Second answer geometry: Lale stands at 108.9–109.7 (the `lift_pot` spot, F3); a following Lokum
 trails `follow_gap` 1.2 m behind her, root at 107.7–108.5: his walking flame point is 0.61–0.92 m
@@ -1407,6 +1433,19 @@ format features each needs are already in this document:
     (sky or local) is warned about: no hour changes collision (R6.2 [action]); gate a portal or
     latch the hour through a trigger. It becomes an error with M3b's free body.
 31. **(integrator) The 22:00 lens is "Yatsı"** in Turkish (`loc/tr.json` `lens_evening`; DIRECTOR_NOTES 7).
+32. **(review fixes) V11's hour gate on Lale's ways is an error now** (item 30 superseded): the
+    `[action, 2026-11-27]` mark of R6.2 is binding. A constant `open_if` is not a gate.
+33. **(review fixes) Kindle serials** are a monotonic counter continued after a restore (R2.2
+    holds after a reload); **a packed Lokum yields the fire focus** to a wick the hand flame may
+    meet; **the rail body's `navigate` climbs a ladder** at its node (Up / Down, the junction
+    rule of §5.2), so `goto` / `meet` cross ladders; **the kindle prompt** shows beside a hands /
+    Up / companion prompt; **references** R1–R3 (§6.1).
+34. **(review) Appendix A's P2 does not validate as written** (V2 on `lift_pot`, V11 on the three
+    pot interactables: their availability reads `state(cat, supper)`, a `clock: here` actor);
+    every variant that validates (latching "the cat went to supper", or `in_zone(pot_zone, cat)`)
+    lets the taper wrong-try yield the key. P2 needs a director decision (an availability gate
+    exempt from V2 / V11 like a cosmetic trigger, or a redesign that latches only at the
+    solution); the appendix stays as the design intent until then.
 
 **Findings for the designers** (from walking P2 and I3 through the resolver):
 - **F1 · P2, the taper try is on the edge.** At the authored cat anchor (108.4, 0.75, 0.6) the

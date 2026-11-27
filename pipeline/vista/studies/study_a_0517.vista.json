@@ -1,0 +1,372 @@
+{
+ "id": "study_a_0517",
+ "title_tr": "05:17, iki saatin gecesi",
+ "title_en": "05:17, the night of the two clocks",
+ "vista": "B",
+ "date": "2004-10-29",
+ "time": "05:17",
+ "lat": 38.5,
+ "lon": 26.9,
+ "camera": {
+  "name": "KF1 Frame B",
+  "pos_W": [
+   2.2,
+   -43.6,
+   161.2
+  ],
+  "yaw": 0.0,
+  "pitch": 8.0,
+  "vfov": 22.0,
+  "aspect": 2.39
+ },
+ "atmosphere": {
+  "name": "pastirma",
+  "visibility_m": 15000,
+  "k_rgb": [
+   0.85,
+   1.0,
+   1.2
+  ]
+ },
+ "wind": {
+  "to_deg": 40.0,
+  "speed": 1.5
+ },
+ "layers": [
+  {
+   "id": "L2_play",
+   "range": [
+    0,
+    20
+   ],
+   "terrain": false
+  },
+  {
+   "id": "L3_square",
+   "range": [
+    20,
+    90
+   ]
+  },
+  {
+   "id": "L4_quarter",
+   "range": [
+    90,
+    470
+   ]
+  },
+  {
+   "id": "L5_knoll_flank",
+   "range": [
+    470,
+    1600
+   ]
+  },
+  {
+   "id": "L6_plain_bay",
+   "range": [
+    1600,
+    8500
+   ]
+  },
+  {
+   "id": "L7_cape",
+   "range": [
+    8500,
+    60000
+   ],
+   "az_step": 0.08
+  }
+ ],
+ "content": {
+  "windows": {
+   "threshold": 0.52
+  },
+  "olives": {
+   "rmin": 300,
+   "rmax": 2200
+  }
+ },
+ "near": [
+  {
+   "kind": "square_edge",
+   "layer": "L3_square"
+  },
+  {
+   "kind": "street_row",
+   "layer": "L2_play"
+  }
+ ],
+ "windows_light": {
+  "fraction": 1.0,
+  "nits": 5.0
+ },
+ "ring_lit": 18.0,
+ "far_lights": [
+  {
+   "layer": "L6_plain_bay",
+   "kind": "sodium",
+   "nits": 40,
+   "pos": [
+    [
+     -1352,
+     2400,
+     30
+    ],
+    [
+     -1351,
+     2700,
+     30
+    ],
+    [
+     -1349,
+     3000,
+     30
+    ],
+    [
+     -1346,
+     3300,
+     30
+    ],
+    [
+     -1343,
+     3600,
+     30
+    ],
+    [
+     -1339,
+     3900,
+     30
+    ],
+    [
+     -1335,
+     4200,
+     30
+    ],
+    [
+     -1331,
+     4500,
+     30
+    ],
+    [
+     -1327,
+     4800,
+     30
+    ],
+    [
+     -1324,
+     5100,
+     30
+    ],
+    [
+     -1321,
+     5400,
+     30
+    ]
+   ]
+  },
+  {
+   "layer": "L6_plain_bay",
+   "kind": "tungsten",
+   "nits": 25,
+   "pos": [
+    [
+     -1800,
+     3300,
+     18
+    ],
+    [
+     -1600,
+     5200,
+     14
+    ],
+    [
+     -2050,
+     4400,
+     12
+    ]
+   ]
+  }
+ ],
+ "boats": [
+  {
+   "nits": 60,
+   "pos": [
+    [
+     -2520,
+     7350,
+     1.5
+    ],
+    [
+     -2650,
+     7330,
+     1.5
+    ],
+    [
+     -2790,
+     7320,
+     1.5
+    ],
+    [
+     -2930,
+     7300,
+     1.5
+    ],
+    [
+     -3060,
+     7290,
+     1.5
+    ],
+    [
+     -3200,
+     7270,
+     1.5
+    ],
+    [
+     -3330,
+     7260,
+     1.5
+    ]
+   ]
+  }
+ ],
+ "clouds": [
+  {
+   "height": 8500,
+   "cover": 0.4,
+   "density": 2.8,
+   "scale_along": 16000,
+   "scale_across": 2600,
+   "wind_to_deg": 40,
+   "seed": 3,
+   "air_k": 8.0,
+   "gain": 6.0,
+   "octaves": 4,
+   "band": [
+    -70,
+    5
+   ]
+  }
+ ],
+ "smoke": {
+  "fraction": 0.2,
+  "rise": 14.0,
+  "opacity": 0.45,
+  "albedo": 0.75
+ },
+ "sea": {
+  "wind": 2.0
+ },
+ "sky": {
+  "adaptation": "dark",
+  "glare": 1.0
+ },
+ "lamps": [],
+ "play_lamp": {
+  "pos": [
+   2.0,
+   -8.9,
+   161.7
+  ],
+  "cd": 6.0,
+  "reach": 4.5,
+  "rgb": [
+   1.0,
+   0.7,
+   0.3
+  ]
+ },
+ "grades": {
+  "sky": {
+   "top_L": 0.25,
+   "horizon": {
+    "dL": 0.17,
+    "height_deg": 8.0,
+    "tint": [
+     -0.002,
+     -0.008
+    ]
+   },
+   "glows": [
+    {
+     "az": -35,
+     "dL": 0.02,
+     "width": 15,
+     "height_deg": 2.5,
+     "tint": [
+      0.005,
+      0.01
+     ]
+    },
+    {
+     "az": -80,
+     "dL": 0.05,
+     "width": 55,
+     "height_deg": 25.0,
+     "tint": [
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  "sea": {
+   "target_L": 0.3,
+   "compress": 0.6
+  },
+  "L7_cape": {
+   "kuwahara": 2,
+   "compress": 0.4,
+   "target_L": 0.27
+  },
+  "L6_plain_bay": {
+   "kuwahara": 2,
+   "compress": 0.55,
+   "target_L": 0.21
+  },
+  "L5_knoll_flank": {
+   "kuwahara": 2,
+   "compress": 0.7,
+   "target_L": 0.19
+  },
+  "L4_quarter": {
+   "kuwahara": 3,
+   "compress": 0.6,
+   "target_L": 0.21
+  },
+  "L3_square": {
+   "kuwahara": 1,
+   "compress": 0.7,
+   "target_L": 0.15
+  },
+  "L2_play": {
+   "target_L": 0.13
+  }
+ },
+ "far_secret": {
+  "what": "the fresh grave on the cemetery knoll: dark turned earth and a temporary wooden marker",
+  "where_W": [
+   242,
+   530,
+   262
+  ]
+ },
+ "small_secrets": [
+  "the minaret's balcony ring lit through Ramadan (dark from 14 Nov)",
+  "door-lamp flames of households made whole (none yet on the night of arrival)"
+ ],
+ "movers": [
+  "chimney smoke bent by the one wind (to NE)",
+  "cirrus drifting NE",
+  "the lamp boats' slow drift",
+  "a car's lights on the plain road (engine only)"
+ ],
+ "land_slope": 0.25,
+ "mist": {
+  "top": 152.0,
+  "visibility_m": 900.0,
+  "gain": 1.05,
+  "ramp_m": 80.0,
+  "max_m": 500.0
+ }
+}

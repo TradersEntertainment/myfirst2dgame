@@ -599,6 +599,62 @@ hour already is the sky's.)*
 
 ---
 
+## 13. His laboratuvarını denemek (hareket denemesi)
+
+**His laboratuvarı** bir *deneme düzeneğidir*: zıplamanın, koşmanın ve yere inişlerin elde nasıl
+hissettirdiğini denemek için yapılmış beyaz bir şerit. **Oyunun görüntüsü değildir.** İçindeki beyaz
+kukla Lale değildir; yalnız ağırlığı görmek için vardır (paltosunun eteği bir yay zinciridir, sırığın
+ucu pirinçtir). Bu aşamada (A) yalnız beden vardır: vuruş, fenerler ve karaltılar sonraki aşamalardır.
+Şeridin sağ tarafı (bölge 2 ve 3) yalnız beyaz dekordur ve ekranda "bu aşamada yapılmadı" yazar.
+
+**Başlatmak:** önce her zamanki gibi `Derle.bat` ile derle (editör kapalı). Sonra
+`C:\Sunturn\Sunturn\Hisset.bat` dosyasına çift tıkla. Editör penceresi açılmaz; laboratuvar tam ekran
+açılır (ilk açılış 30–60 saniye sürebilir). Kapatmak için **Esc**.
+
+| Tuş | Ne yapar |
+|---|---|
+| **A / D** (oyun kolunda sol çubuk) | koşar; **Shift** ile ya da çubuğu az iterek yürür |
+| **Boşluk** (kolda **A**) | zıplar |
+| **S** (çubuk aşağı) | aşağı (yerde hiç frenlemez) |
+| **E** (kolda **B**) | şeridin başına döner (yalnız yerdeyken) |
+| **1 / 2 / 3** | üç ayar; ekranda hangisi olduğu **yazmaz** (kör seçim), yalnız "ayar seçildi" |
+| **Yukarı ok** (kolda yön tuşu yukarı) | kamera 21 m ↔ 15 m (aksiyon bölgesi kamerası) |
+| **T** (kolda **View**) | titreşim sayfası (aşama 0) |
+| **F1** | canlı sayılar: kuklanın kutusu, son inişin hızı ve türü, sayaçlar |
+| **F5** | `feel.json` dosyasını yeniden okur (sayıları değiştirip denemek için) |
+| **Esc** | çıkış |
+
+Şeritte sırayla: 0,6 m'lik alçak bir duvar, üç basamak, 1,2 m'lik bir çıkıntı, 2,4 m'lik bir boşluk
+(altında bir alt yol var), 2,2 m ve 1,6 m'lik iki iniş ve karanlık bir kanal. Ölüm, ceza, puan yok.
+Gerisini oynayarak bul; aşağıdaki "Oynadıktan sonra oku" bölümünü ilk denemeden sonra oku.
+
+**Kayıt:** laboratuvar yaptığın her şeyi `Saved\SunturnFeel_<tarih>.txt` dosyasına yazar (10 saniyede
+bir ve çıkarken). Bu dosyalar küçüktür; bize gönder: Linux tarafında oynadığın oturum yeniden oynatılır
+ve ölçülür (ilk zıplama ne zaman, boşluğa kaç kez düşüldü, hangi ayarda ne kadar kalındı).
+
+**F5 ile ayar:** `Content\Sunturn\Data\feel.json` dosyasındaki sayıları (örneğin `jump_apex_run`,
+zıplamanın yüksekliği) Not Defteri ile değiştirip kaydet, laboratuvarda F5'e bas: yeni sayılar hemen
+geçer. Yanlış bir yazım reddedilir ve eski sayılar kalır. Kod hiçbir zaman değiştirilmez.
+
+**Oynadıktan sonra oku** (ilk denemede okuma; laboratuvar, zıplamayı talimatsız bulup bulmadığını
+ölçer): Boşluğu basılı tutarsan zıplama yükselir, dokunursan kısa kalır. 1,2 m'lik çıkıntıya koşarak
+zıplayınca kenarına tutunup çıkarsın. Yüksekten koşarken çubuk ileride inersen yuvarlanırsın. Karanlık
+kanala düşersen çeyrek saniyede (en geç yarım saniyede) son güvenli yere geri alınırsın.
+
+Elle başlatmak istersen:
+`"<motor klasörü>\Engine\Binaries\Win64\UnrealEditor.exe" "C:\Sunturn\Sunturn\Sunturn.uproject" -game -fullscreen -SunturnProbeFile=probe_feel`
+
+*(English: `Hisset.bat` starts the feel lab, a test rig for movement (phase A: the body), not the look of
+the game: `-game -fullscreen -SunturnProbeFile=probe_feel`; build with `Derle.bat` first; Esc quits. Keys:
+A/D run, Shift walk, Space jump, S down, E back to the start, 1 2 3 the blind settings (three jump lengths),
+Up arrow camera 21/15 m, T the rumble page, F1 live numbers, F5 reload `feel.json`. How the verbs behave
+(hold for higher, the mantle, the roll, the void cut back in a quarter second) is under "Oynadıktan sonra oku",
+to be read after the first try: the phase A gate measures whether the jump is found without instructions.
+The session is recorded to `Saved\SunturnFeel_<date>.txt` every 10 s and at quit; send those files. PC brief:
+`docs/handoff/briefs/feel_lab_pc_roundA.md`.)*
+
+---
+
 ## English summary
 
 - Purpose: build and run the Sunturn **shell probe** (a calibration test scene, not the game) on

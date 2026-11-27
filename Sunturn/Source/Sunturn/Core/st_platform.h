@@ -118,6 +118,10 @@ struct PlatformHooks {
     FileLoader load_file;         // required
     LogSink log;                  // optional (messages dropped if empty)
     TextMeasure measure_text;     // optional
+    // optional: does the platform have this UI image (a notebook sketch, an icon)? Installed as
+    // the UI's image query: an image it denies is never sent (no labelled box). Empty: every
+    // image is sent and a missing one is the shell's to handle.
+    std::function<bool(std::string_view)> has_image;
 };
 
 // ---- Events drained once per frame (Game::drain_events) ----

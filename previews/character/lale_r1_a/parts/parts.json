@@ -5,9 +5,35 @@
  "height_m": 1.66,
  "draft": false,
  "timing_s": {
-  "atelier": 116.9
+  "atelier": 153.2,
+  "key": 215.3,
+  "render_total": 334.3,
+  "compose": 1.1,
+  "peers": 1.3,
+  "world": 181.2
  },
- "log": [],
+ "log": [
+  "figure rigged_export.glb: 39338 triangles, rig yes (80 joints), front rig (high): the toes (foot -> ball bones) and the left-right axis of the shoulders agree within 1 deg",
+  "  geometry cue alone points 1 deg from the rig front (high)",
+  "rendered turn_000.png 614x800 12 spp in 24.1 s",
+  "rendered turn_045.png 470x800 12 spp in 17.5 s",
+  "rendered turn_090.png 246x800 12 spp in 9.8 s",
+  "rendered turn_135.png 480x800 12 spp in 17.4 s",
+  "rendered turn_180.png 614x800 12 spp in 19.4 s",
+  "rendered detail_eller.png 480x480 16 spp in 12.6 s",
+  "rendered detail_yaka.png 480x480 16 spp in 14.3 s",
+  "rendered detail_etek.png 480x480 16 spp in 14.8 s",
+  "rendered detail_ense.png 480x480 16 spp in 16.0 s",
+  "rendered weights_000.png 424x360 4 spp in 2.3 s",
+  "rendered weights_090.png 148x360 4 spp in 1.0 s",
+  "rendered weights_180.png 424x360 4 spp in 2.3 s",
+  "figure rigged_export.glb: 39338 triangles, rig yes (80 joints), front rig (high): the toes (foot -> ball bones) and the left-right axis of the shoulders agree within 1 deg",
+  "  geometry cue alone points 1 deg from the rig front (high)",
+  "rendered world_morning_full.png 1920x1080 4 spp in 65.0 s",
+  "rendered world_morning_3x.png 720x720 8 spp in 24.4 s",
+  "rendered world_noon_full.png 1920x1080 4 spp in 57.2 s",
+  "rendered world_noon_3x.png 720x720 8 spp in 28.7 s"
+ ],
  "title": "lale_r1_a — Vardiya sonu",
  "idea": "The fused baseline: a night nurse of 2004 in her own plain clothes under a man's flea-market overcoat just below the knee; a lean, wiry body; the common face.",
  "front": {
@@ -134,5 +160,512 @@
    "label": "profil",
    "file": "face_090.jpg"
   }
- ]
+ ],
+ "key": {
+  "file": "key.jpg",
+  "log": [
+   "ik foot_l: off its target by 0.0 cm, pole angle 5",
+   "ik foot_r: off its target by 0.0 cm, pole angle -5",
+   "ik hand_l: off its target by 2.9 cm, pole angle -135",
+   "ik hand_r: off its target by 7.3 cm, pole angle 130",
+   "pose p8_diz_cokme: lowest point moved 2.1 cm to the ground",
+   "prop match: base at (0.15, -0.39, 0.59)",
+   "stand-ins: braid, lighter, pole, scarf",
+   "key: flame at (1229, 756) px, head at (1151, 296) px of 1920x1080"
+  ],
+  "flame_px": [
+   1228.7999725341797,
+   755.9999871253967
+  ],
+  "head_px": [
+   1150.7584762573242,
+   296.366286277771
+  ],
+  "standins": [
+   "scarf",
+   "braid",
+   "lighter",
+   "pole"
+  ]
+ },
+ "poses": [
+  {
+   "id": "p1_durus",
+   "name_tr": "Duruş",
+   "name_en": "Standing, weight on one leg",
+   "file": "pose_p1_durus.jpg",
+   "sil": "sil_pose_p1_durus.png",
+   "view_yaw": 30.0,
+   "log": [
+    "ik foot_l: off its target by 0.0 cm, pole angle 5",
+    "ik foot_r: off its target by 0.0 cm, pole angle -5",
+    "ik hand_l: off its target by 0.0 cm, pole angle -135",
+    "ik hand_r: off its target by 0.0 cm, pole angle 130",
+    "pose p1_durus: lowest point moved 0.0 cm to the ground"
+   ],
+   "seconds": 6.1
+  },
+  {
+   "id": "p2_ilk_adim",
+   "name_tr": "Koşu: ilk adım",
+   "name_en": "First step of a run",
+   "file": "pose_p2_ilk_adim.jpg",
+   "sil": "sil_pose_p2_ilk_adim.png",
+   "view_yaw": 60.0,
+   "log": [
+    "ik foot_r: off its target by 1.4 cm, pole angle -5",
+    "ik foot_l: off its target by 0.0 cm, pole angle 5",
+    "ik hand_l: off its target by 0.0 cm, pole angle -135",
+    "ik hand_r: off its target by 6.0 cm, pole angle 130",
+    "pose p2_ilk_adim: lowest point moved -6.0 cm to the ground"
+   ],
+   "seconds": 6.5
+  },
+  {
+   "id": "p3_kosu",
+   "name_tr": "Koşu: orta",
+   "name_en": "Middle of a run",
+   "file": "pose_p3_kosu.jpg",
+   "sil": "sil_pose_p3_kosu.png",
+   "view_yaw": 60.0,
+   "log": [
+    "ik foot_r: off its target by 0.0 cm, pole angle -5",
+    "ik foot_l: off its target by 0.0 cm, pole angle 5",
+    "ik hand_r: off its target by 0.0 cm, pole angle 130",
+    "ik hand_l: off its target by 6.5 cm, pole angle -135",
+    "pose p3_kosu: lowest point moved 2.3 cm to 0.08 m up"
+   ],
+   "seconds": 6.4
+  },
+  {
+   "id": "p4_sicrama",
+   "name_tr": "Sıçrama tepesi",
+   "name_en": "Top of a jump, knees drawn up",
+   "file": "pose_p4_sicrama.jpg",
+   "sil": "sil_pose_p4_sicrama.png",
+   "view_yaw": 60.0,
+   "log": [
+    "ik foot_l: off its target by 0.0 cm, pole angle 5",
+    "ik foot_r: off its target by 0.0 cm, pole angle -5",
+    "ik hand_l: off its target by 0.0 cm, pole angle -135",
+    "ik hand_r: off its target by 0.0 cm, pole angle 130",
+    "pose p4_sicrama: lowest point moved 29.2 cm to 0.55 m up"
+   ],
+   "seconds": 5.4
+  },
+  {
+   "id": "p5_inis",
+   "name_tr": "İniş",
+   "name_en": "Landing",
+   "file": "pose_p5_inis.jpg",
+   "sil": "sil_pose_p5_inis.png",
+   "view_yaw": 40.0,
+   "log": [
+    "ik foot_l: off its target by 0.0 cm, pole angle 5",
+    "ik foot_r: off its target by 0.0 cm, pole angle -5",
+    "ik hand_l: off its target by 0.0 cm, pole angle -135",
+    "ik hand_r: off its target by 22.2 cm, pole angle 130",
+    "pose p5_inis: lowest point moved 0.2 cm to the ground"
+   ],
+   "seconds": 5.7
+  },
+  {
+   "id": "p6_vurus_hazirlik",
+   "name_tr": "Vuruş: hazırlık",
+   "name_en": "Overhead strike, wind-up",
+   "file": "pose_p6_vurus_hazirlik.jpg",
+   "sil": "sil_pose_p6_vurus_hazirlik.png",
+   "view_yaw": 60.0,
+   "log": [
+    "ik foot_l: off its target by 0.6 cm, pole angle 5",
+    "ik foot_r: off its target by 0.0 cm, pole angle -5",
+    "ik hand_l: off its target by 0.0 cm, pole angle -135",
+    "ik hand_r: off its target by 0.0 cm, pole angle 130",
+    "pose p6_vurus_hazirlik: lowest point moved -0.1 cm to the ground",
+    "prop pole 2.4 m through hand_r"
+   ],
+   "seconds": 10.9
+  },
+  {
+   "id": "p7_vurus",
+   "name_tr": "Vuruş: isabet",
+   "name_en": "Overhead strike, the hit",
+   "file": "pose_p7_vurus.jpg",
+   "sil": "sil_pose_p7_vurus.png",
+   "view_yaw": 60.0,
+   "log": [
+    "ik foot_l: off its target by 0.0 cm, pole angle 5",
+    "ik foot_r: off its target by 3.4 cm, pole angle -5",
+    "ik hand_r: off its target by 0.0 cm, pole angle 130",
+    "ik hand_l: off its target by 0.0 cm, pole angle -135",
+    "pose p7_vurus: lowest point moved 0.0 cm to the ground",
+    "prop pole 2.4 m through hand_r"
+   ],
+   "seconds": 8.5
+  },
+  {
+   "id": "p8_diz_cokme",
+   "name_tr": "Diz çökmek (fener)",
+   "name_en": "Kneeling to light the tortoise's lantern",
+   "file": "pose_p8_diz_cokme.jpg",
+   "sil": "sil_pose_p8_diz_cokme.png",
+   "view_yaw": 45.0,
+   "log": [
+    "ik foot_l: off its target by 0.0 cm, pole angle 5",
+    "ik foot_r: off its target by 0.0 cm, pole angle -5",
+    "ik hand_l: off its target by 2.9 cm, pole angle -135",
+    "ik hand_r: off its target by 7.3 cm, pole angle 130",
+    "pose p8_diz_cokme: lowest point moved 2.1 cm to the ground",
+    "prop match: base at (0.15, -0.39, 0.59)"
+   ],
+   "seconds": 6.1
+  },
+  {
+   "id": "p9_esikte",
+   "name_tr": "Eşikte oturmak",
+   "name_en": "Sitting on a door step",
+   "file": "pose_p9_esikte.jpg",
+   "sil": "sil_pose_p9_esikte.png",
+   "view_yaw": 50.0,
+   "log": [
+    "ik foot_l: off its target by 0.0 cm, pole angle 5",
+    "ik foot_r: off its target by 0.0 cm, pole angle -5",
+    "ik hand_l: off its target by 9.1 cm, pole angle -135",
+    "ik hand_r: off its target by 10.9 cm, pole angle 130",
+    "pose p9_esikte: lowest point moved 0.3 cm to the ground",
+    "seat: pelvis offset solved to -0.558 m so the seat rests on the 0.20 m step (2 passes)"
+   ],
+   "seconds": 5.5
+  }
+ ],
+ "sil_standing": {
+  "file": "sil_standing.png",
+  "pose": "p1_durus"
+ },
+ "peers": [
+  {
+   "id": "chr_neighbour",
+   "label": "komşu (oturan, 70)",
+   "file": "peer_chr_neighbour.png",
+   "height_m": 1.24
+  },
+  {
+   "id": "v2_woman",
+   "label": "v2 kadın",
+   "file": "peer_v2_woman.png",
+   "height_m": 1.66
+  },
+  {
+   "id": "chr_lale",
+   "label": "taslak Lale",
+   "file": "peer_chr_lale.png",
+   "height_m": 1.66
+  }
+ ],
+ "sil_tortoise": "sil_tortoise.png",
+ "world": {
+  "night": {
+   "full": "world_night_full.jpg",
+   "crop": "world_night_3x.jpg",
+   "figure_px_tall": 194.1,
+   "crop_centre_px": [
+    785.8,
+    669.8
+   ],
+   "oklab_L": {
+    "mean": 0.228,
+    "p5": 0.116,
+    "p98": 0.387
+   },
+   "chroma_p95": 0.046
+  },
+  "camera": {
+   "dist": 21.0,
+   "height": 2.6,
+   "look": 1.9,
+   "vfov": 24.7,
+   "follow_x": 1.6,
+   "note": "ART_DIRECTION 6.1: 21 m, height 2.6 m, look 1.9 m, vertical FOV 24.7 deg; the figure ~18 % of the frame"
+  },
+  "tortoise_flame": [
+   0.29,
+   -0.334,
+   0.281
+  ],
+  "morning": {
+   "full": "world_morning_full.jpg",
+   "crop": "world_morning_3x.jpg",
+   "figure_px_tall": 194.1,
+   "crop_centre_px": [
+    785.8,
+    669.8
+   ],
+   "oklab_L": {
+    "mean": 0.371,
+    "p5": 0.166,
+    "p98": 0.522
+   },
+   "chroma_p95": 0.09
+  },
+  "noon": {
+   "full": "world_noon_full.jpg",
+   "crop": "world_noon_3x.jpg",
+   "figure_px_tall": 194.1,
+   "crop_centre_px": [
+    785.8,
+    669.8
+   ],
+   "oklab_L": {
+    "mean": 0.529,
+    "p5": 0.321,
+    "p98": 0.722
+   },
+   "chroma_p95": 0.027
+  }
+ },
+ "palette": {
+  "swatches": [
+   {
+    "hex": "#241F1B",
+    "share": 0.3239,
+    "L": 0.244,
+    "C": 0.011,
+    "h": 60.9,
+    "C_p90": 0.014,
+    "under_ceiling": true,
+    "verdict": "tavanın altında"
+   },
+   {
+    "hex": "#1B1612",
+    "share": 0.2034,
+    "L": 0.205,
+    "C": 0.011,
+    "h": 60.8,
+    "C_p90": 0.016,
+    "under_ceiling": true,
+    "verdict": "tavanın altında"
+   },
+   {
+    "hex": "#2D2824",
+    "share": 0.1388,
+    "L": 0.281,
+    "C": 0.01,
+    "h": 61.1,
+    "C_p90": 0.022,
+    "under_ceiling": true,
+    "verdict": "tavanın altında"
+   },
+   {
+    "hex": "#61533E",
+    "share": 0.1073,
+    "L": 0.45,
+    "C": 0.037,
+    "h": 77.6,
+    "C_p90": 0.04,
+    "under_ceiling": true,
+    "verdict": "tavanın altında"
+   },
+   {
+    "hex": "#534531",
+    "share": 0.0848,
+    "L": 0.399,
+    "C": 0.037,
+    "h": 76.2,
+    "C_p90": 0.039,
+    "under_ceiling": true,
+    "verdict": "tavanın altında"
+   },
+   {
+    "hex": "#7A7D72",
+    "share": 0.0484,
+    "L": 0.584,
+    "C": 0.017,
+    "h": 119.3,
+    "C_p90": 0.021,
+    "under_ceiling": true,
+    "verdict": "tavanın altında"
+   },
+   {
+    "hex": "#2A1B10",
+    "share": 0.042,
+    "L": 0.238,
+    "C": 0.031,
+    "h": 56.9,
+    "C_p90": 0.036,
+    "under_ceiling": true,
+    "verdict": "tavanın altında"
+   },
+   {
+    "hex": "#BA7A5F",
+    "share": 0.0313,
+    "L": 0.64,
+    "C": 0.089,
+    "h": 43.6,
+    "C_p90": 0.101,
+    "under_ceiling": false,
+    "verdict": "vurgu sınırında (≤ 0,11)"
+   },
+   {
+    "hex": "#A46A51",
+    "share": 0.02,
+    "L": 0.58,
+    "C": 0.083,
+    "h": 44.0,
+    "C_p90": 0.091,
+    "under_ceiling": false,
+    "verdict": "vurgu sınırında (≤ 0,11)"
+   }
+  ],
+  "saturated": {
+   "hex": "#BA7A5F",
+   "C": 0.089,
+   "h": 43.6,
+   "hue": "turuncu-kırmızı / madder-orange",
+   "share": 0.0313,
+   "dE_to_scarf_922B2F": 0.201,
+   "scarf_LCh": [
+    0.448,
+    0.138,
+    22.589
+   ]
+  },
+  "surface_over_ceiling": 0.0498,
+  "surface_over_accent": 0.0005,
+  "samples": 80000,
+  "method": "area-weighted surface samples of the base-colour texture, k-means (k=9) in OKLab with chroma weighted x2; swatch = cluster median"
+ },
+ "turnaround": [
+  {
+   "yaw": 0,
+   "label": "ön",
+   "file": "turn_000.jpg",
+   "px_per_m": 400.0,
+   "ticks_px": {
+    "0.0": 782.5385093688965,
+    "0.5": 583.2995653152466,
+    "1.0": 384.0606212615967,
+    "1.5": 184.8217010498047
+   },
+   "size": [
+    614,
+    800
+   ]
+  },
+  {
+   "yaw": 45,
+   "label": "üç çeyrek ön",
+   "file": "turn_045.jpg",
+   "px_per_m": 400.0,
+   "ticks_px": {
+    "0.0": 782.5385093688965,
+    "0.5": 583.2995653152466,
+    "1.0": 384.0606212615967,
+    "1.5": 184.8217010498047
+   },
+   "size": [
+    470,
+    800
+   ]
+  },
+  {
+   "yaw": 90,
+   "label": "profil",
+   "file": "turn_090.jpg",
+   "px_per_m": 400.0,
+   "ticks_px": {
+    "0.0": 782.5385093688965,
+    "0.5": 583.2995653152466,
+    "1.0": 384.0606212615967,
+    "1.5": 184.8217010498047
+   },
+   "size": [
+    246,
+    800
+   ]
+  },
+  {
+   "yaw": 135,
+   "label": "üç çeyrek arka",
+   "file": "turn_135.jpg",
+   "px_per_m": 400.0,
+   "ticks_px": {
+    "0.0": 782.5385093688965,
+    "0.5": 583.2995653152466,
+    "1.0": 384.0606212615967,
+    "1.5": 184.8217010498047
+   },
+   "size": [
+    480,
+    800
+   ]
+  },
+  {
+   "yaw": 180,
+   "label": "arka",
+   "file": "turn_180.jpg",
+   "px_per_m": 400.0,
+   "ticks_px": {
+    "0.0": 782.5385093688965,
+    "0.5": 583.2995653152466,
+    "1.0": 384.0606212615967,
+    "1.5": 184.8217010498047
+   },
+   "size": [
+    614,
+    800
+   ]
+  }
+ ],
+ "details": [
+  {
+   "key": "eller",
+   "label": "eller (sağ el)",
+   "file": "detail_eller.jpg",
+   "located_from": "rig"
+  },
+  {
+   "key": "yaka",
+   "label": "yaka ve atkı",
+   "file": "detail_yaka.jpg",
+   "located_from": "rig"
+  },
+  {
+   "key": "etek",
+   "label": "palto eteği ve çizmeler",
+   "file": "detail_etek.jpg",
+   "located_from": "measured"
+  },
+  {
+   "key": "ense",
+   "label": "başın arkası (saç nasıl toplanmış)",
+   "file": "detail_ense.jpg",
+   "located_from": "rig"
+  }
+ ],
+ "leg_weights": {
+  "views": [
+   {
+    "yaw": 0,
+    "label": "ön",
+    "file": "weights_000.jpg"
+   },
+   {
+    "yaw": 90,
+    "label": "profil",
+    "file": "weights_090.jpg"
+   },
+   {
+    "yaw": 180,
+    "label": "arka",
+    "file": "weights_180.jpg"
+   }
+  ],
+  "hip_z": 0.928,
+  "stats": {
+   "vertices_below_hip": 13188,
+   "share_over_0.3": 0.96,
+   "share_over_0.9": 0.858
+  },
+  "about": "total thigh+calf+foot influence per vertex below the hip: black 0, red 0.5, yellow 1; grey above the hip"
+ }
 }

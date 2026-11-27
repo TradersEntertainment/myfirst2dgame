@@ -9,6 +9,9 @@
 // The replay of the scripted play-through (-SunturnDemoReplay=<file>): one recorded update per rendered
 // frame; at every mark the picture stands still, is captured with the F9 path ("shot showui") and the
 // engine's ScreenShotNNNNN.png is copied to replay_<nn>_<name>.png beside it; the quit at the end.
+// A feel lab record (-SunturnProbeFile=probe_feel -SunturnDemoReplay=<file>) plays through the same
+// path: one recorded body step per rendered frame; with -SunturnDemoReplayKeys its levels go through
+// the controller's feel-lab key reading (Space, J, S, K, E stand-ins).
 // Only engine API the shell already uses. Status: compiles against the stubs, unverified.
 #include "Shell/SunturnDirector.h"
 
@@ -30,6 +33,7 @@
 #include "Shell/SunturnProbe.h"
 #include "Shell/SunturnSpace.h"
 #include "Shell/Demo/st_demo.h"
+#include "Shell/Demo/st_feel_lab.h"
 
 namespace
 {
@@ -82,6 +86,23 @@ namespace
 		Keys.TurnNotches = In.turn_notches;
 		Keys.bInteract = In.interact;
 		Keys.bCompanion = In.companion;
+		return Keys;
+	}
+
+	// A feel lab step's input as the keys that would give it: A / D carry move, Shift the walk, and the
+	// held levels of jump / strike / down / cap / hands (a press is the level rising, so a recorded
+	// press counts as held for that step).
+	FSunturnReplayKeys ToFeelReplayKeys(int32 Serial, const stdemo::LabInput& In)
+	{
+		FSunturnReplayKeys Keys;
+		Keys.Serial = Serial;
+		Keys.MoveX = In.move;
+		Keys.bHurry = In.walk;
+		Keys.bJump = In.jump_held || In.jump_pressed;
+		Keys.bStrike = In.strike_held || In.strike_pressed;
+		Keys.bDown = In.down;
+		Keys.bCap = In.cap_held || In.cap_pressed;
+		Keys.bHands = In.hands_held || In.hands_pressed;
 		return Keys;
 	}
 
@@ -366,6 +387,15 @@ void ASunturnDirector::HandOverReplayKeys(ASunturnPlayerController* Controller)
 {
 	if (!bReplayKeys || Controller == nullptr)
 	{
+		return;
+	}
+	if (Probe.IsFeelLab())
+	{
+		stdemo::LabInput NextStep;
+		if (Probe.GetFeelReplayNextInput(NextStep))
+		{
+			Controller->SetReplayKeys(ToFeelReplayKeys(Probe.GetDemoReplayNextUpdate(), NextStep));
+		}
 		return;
 	}
 	stdemo::Input Next;

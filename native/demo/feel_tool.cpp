@@ -1,13 +1,25 @@
 // feel_tool.cpp - the feel lab strip's native tool (phase A, docs/handoff/briefs/feel_lab.md).
 //
-//   feel_tool play [--data <dir>] [--record <file>]   the scripted play-through of zone 1 (prints
+//   feel_tool play [--data <dir>] [--record <file>] [--trace feel <file>]
+//                                                     the scripted play-through of zone 1 (prints
 //                                                     native/demo/feel_playthrough_A.txt; --record writes
-//                                                     its record, Content/Sunturn/Data/feel_playthrough_A_replay.txt)
-//   feel_tool replay <file> [--data <dir>]            plays a record (the owner's session from the PC, or
+//                                                     its record, Content/Sunturn/Data/feel_playthrough_A_replay.txt;
+//                                                     --trace feel writes one st::append_body_trace line per
+//                                                     body step: the brief's determinism check runs it twice
+//                                                     and compares the files byte for byte)
+//   feel_tool replay <file> [--tolerance <m>] [--trace feel <file>]
+//                                                     plays a record (the owner's session from the PC, or
 //                                                     the play-through's): every mark digest, every event
-//                                                     and the end digest checked, the record written again
-//                                                     from the replay and compared byte for byte; prints
-//                                                     the measures. Exit 0 only when all of it matches.
+//                                                     and the end digest checked; prints the measures.
+//                                                     Events are compared within --tolerance metres (and m/s):
+//                                                     0 for the committed script record (session "script"),
+//                                                     stdemo::lab_engine_tolerance (2 mm) by default for any
+//                                                     other session, because a record made by another compiler
+//                                                     (MSVC on the PC) may round floats differently. The record
+//                                                     is written again from the replay and compared byte for
+//                                                     byte: a failure for the script record, information only
+//                                                     for a session. Exit 0 only when every check that counts
+//                                                     passes.
 //   feel_tool probe-json                              writes Content/Sunturn/Data/probe_feel.json to stdout
 //   feel_tool dump-strip | dump-route | dump-arcs | dump-landings [--data <dir>]
 //                                                     JSON for the diagrams (previews/feel_lab, draw_feel.py)
@@ -15,6 +27,7 @@
 // <dir> is Content/Sunturn/Data (feel.json is read from it; default ../../Sunturn/Content/Sunturn/Data).
 #include <array>
 #include <cmath>
+#include <cstddef>
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
@@ -140,19 +153,21 @@ std::string probe_json() {
     s += "    \"title_en\": \"Feel lab — movement test\",\n";
     s += "    \"not_game\": \"Bir deneme düzeneği; oyunun görüntüsü değildir.\",\n";
     s += "    \"not_game_en\": \"A test rig, not the look of the game.\",\n";
-    s += "    \"help\": [\"A / D koş · Shift yürü · Boşluk zıpla (basılı tut: yüksek) · S aşağı · E başa dön\", "
-         "\"1 2 3 ayar · ↑ kamera 21 / 15 m · T titreşim sayfası · F1 ölçüler · F5 feel.json · Esc çıkış\"],\n";
-    s += "    \"help_en\": \"A/D run · Shift walk · Space jump (hold: higher) · S down · E back to the start · 1 2 3 setting · "
-         "Up camera 21/15 m · T rumble page · F1 numbers · F5 reload feel.json · Esc quit\",\n";
-    s += "    \"preset_changed\": \"ayar değişti\",\n";
-    s += "    \"preset_changed_en\": \"setting changed\",\n";
+    // Keys only, never how a verb behaves: the phase A gate wants the jump found without instructions.
+    // No arrow glyph: the HUD's ui.ttf (Nunito) has no U+2191.
+    s += "    \"help\": [\"A / D koş · Shift yürü · Boşluk zıpla · S aşağı · E başa dön\", "
+         "\"1 2 3 ayar · Yukarı ok kamera 21 / 15 m · T titreşim sayfası · F1 ölçüler · F5 feel.json · Esc çıkış\"],\n";
+    s += "    \"help_en\": \"A/D run · Shift walk · Space jump · S down · E back to the start · 1 2 3 setting · "
+         "Up arrow camera 21/15 m · T rumble page · F1 numbers · F5 reload feel.json · Esc quit\",\n";
+    s += "    \"preset_changed\": \"ayar seçildi\",\n";
+    s += "    \"preset_changed_en\": \"setting chosen\",\n";
     s += "    \"zone2\": \"Bölge 2 (demir): bu aşamada yapılmadı — yalnız beyaz dekor\",\n";
     s += "    \"zone2_en\": \"Zone 2 (iron): not built in this phase — white set dressing only\",\n";
     s += "    \"zone3\": \"Bölge 3 (akşam): bu aşamada yapılmadı — yalnız beyaz dekor\",\n";
     s += "    \"zone3_en\": \"Zone 3 (evening): not built in this phase — white set dressing only\",\n";
     s += "    \"camera_zone\": \"kamera 15 m (aksiyon bölgesi)\",\n";
     s += "    \"camera_zone_en\": \"camera 15 m (action zone)\",\n";
-    s += "    \"replay\": \"kayıt oynatılıyor — dokunmayın\",\n";
+    s += "    \"replay\": \"kayıt oynatılıyor — dokunma\",\n";
     s += "    \"replay_en\": \"a record is playing — hands off\",\n";
     s += "    \"recording\": \"oturum kaydediliyor\",\n";
     s += "    \"recording_en\": \"the session is being recorded\"\n";
@@ -215,6 +230,26 @@ std::string arg_value(int argc, char** argv, const char* key, const std::string&
     return fallback;
 }
 
+// --trace feel <file> (or --trace <file>): the trace file, empty when not asked for.
+std::string trace_path(int argc, char** argv) {
+    for (int i = 1; i + 1 < argc; ++i) {
+        if (std::strcmp(argv[i], "--trace") == 0) {
+            if (std::strcmp(argv[i + 1], "feel") == 0) {
+                return i + 2 < argc ? std::string(argv[i + 2]) : std::string();
+            }
+            return argv[i + 1];
+        }
+    }
+    return std::string();
+}
+
+bool trace_asked(int argc, char** argv) {
+    for (int i = 1; i < argc; ++i) {
+        if (std::strcmp(argv[i], "--trace") == 0) return true;
+    }
+    return false;
+}
+
 std::string feel_text(const std::string& data) {
     std::string text;
     if (!read_file(data + "/feel.json", text)) {
@@ -225,14 +260,24 @@ std::string feel_text(const std::string& data) {
 
 int cmd_play(int argc, char** argv, const std::string& data) {
     const std::string record = arg_value(argc, argv, "--record", "");
+    const std::string trace = trace_path(argc, argv);
+    if (trace_asked(argc, argv) && trace.empty()) {
+        std::fprintf(stderr, "usage: feel_tool play --trace feel <file>\n");
+        return 2;
+    }
     stdemo::FeelRecorder rec;
-    feel_script::Playthrough play(false, record.empty() ? nullptr : &rec, feel_text(data));
+    std::string trace_text;
+    feel_script::Playthrough play(false, record.empty() ? nullptr : &rec, feel_text(data), trace.empty() ? nullptr : &trace_text);
     const std::int32_t r = play.play();
     if (!record.empty()) {
         if (!write_file(record, rec.text(stdemo::lab_digest(play.lab())))) {
             std::fprintf(stderr, "feel_tool: could not write %s\n", record.c_str());
             return 2;
         }
+    }
+    if (!trace.empty() && !write_file(trace, trace_text)) {
+        std::fprintf(stderr, "feel_tool: could not write %s\n", trace.c_str());
+        return 2;
     }
     return r;
 }
@@ -259,14 +304,36 @@ int cmd_replay(int argc, char** argv) {
         " marks, " + st::fmt_int(static_cast<std::int64_t>(record.events.size())) + " events, " +
         st::fmt_int(static_cast<std::int64_t>(record.retunes.size())) + " retunes, preset at the start " + record.preset + ", feel.json " +
         stdemo::replay_hex(record.feel_hash) + "\n");
+    const bool script = record.session == "script";
+    float tolerance = script ? 0.0f : stdemo::lab_engine_tolerance;
+    const std::string tol_text = arg_value(argc, argv, "--tolerance", "");
+    if (!tol_text.empty()) {
+        double v = 0.0;
+        if (!st::parse_double(tol_text, v) || !(v >= 0.0) || v > 1.0) {
+            std::fprintf(stderr, "feel_tool: --tolerance wants metres from 0 to 1, not %s\n", tol_text.c_str());
+            return 2;
+        }
+        tolerance = static_cast<float>(v);
+    }
+    const std::string trace = trace_path(argc, argv);
+    if (trace_asked(argc, argv) && trace.empty()) {
+        std::fprintf(stderr, "usage: feel_tool replay <file> --trace feel <file>\n");
+        return 2;
+    }
+    out("events compared within " + feel_script::fixed(static_cast<double>(tolerance) * 1000.0, 1) + " mm" +
+        (script ? " (the script record: bit for bit)" : " (a session record: another compiler may round differently)") + "\n");
+    std::string trace_text;
     stdemo::FeelLab lab;
     lab.init(stdemo::default_strip(), st::feel_defaults(), "");
+    if (!trace.empty()) {
+        lab.set_trace(&trace_text);
+    }
     stdemo::FeelRecorder again;
     again.begin_like(record);
     lab.set_recorder(&again, false);   // the retunes at 0 that begin applies are written by the lab itself
     stdemo::FeelReplay rp;
     std::string why;
-    if (!rp.begin(record, lab, 0.0f, why)) {
+    if (!rp.begin(record, lab, tolerance, why)) {
         out("replay refused: " + why + "\n");
         return 1;
     }
@@ -299,9 +366,16 @@ int cmd_replay(int argc, char** argv) {
         st::fmt_int(rp.events_matched()) + "/" + st::fmt_int(rp.events_expected()) + " matched; end digest " +
         stdemo::replay_hex(stdemo::lab_digest(lab)) + " expected " + stdemo::replay_hex(record.final_digest) + (rp.final_ok() ? " OK" : " MISMATCH") +
         "\n");
-    out(std::string("record written again from the replay: ") + (same_text ? "identical, byte for byte" : "DIFFERENT") + "\n");
-    out(std::string("replay RESULT ") + (ok && same_text ? "OK" : "FAILED") + "\n");
-    return ok && same_text ? 0 : 1;
+    lab.set_trace(nullptr);
+    if (!trace.empty() && !write_file(trace, trace_text)) {
+        std::fprintf(stderr, "feel_tool: could not write %s\n", trace.c_str());
+        return 2;
+    }
+    out(std::string("record written again from the replay: ") + (same_text ? "identical, byte for byte" : "DIFFERENT") +
+        (script ? "" : " (information only for a session record)") + "\n");
+    const bool pass = ok && (same_text || !script);
+    out(std::string("replay RESULT ") + (pass ? "OK" : "FAILED") + "\n");
+    return pass ? 0 : 1;
 }
 
 // ---- diagram dumps (JSON) ----
@@ -374,7 +448,8 @@ int cmd_dump_arcs(const std::string& data) {
         j.jump_held = true;
         lab.step(j);
         j.jump_pressed = false;
-        pts.push_back({0.0f, lab.body().pos.x - x0, lab.body().pos.y - y0});
+        pts.push_back({0.0f, 0.0f, 0.0f});   // her feet before the press
+        pts.push_back({1.0f, lab.body().pos.x - x0, lab.body().pos.y - y0});   // the press step is step 1
         std::int32_t n = 1;
         while (lab.body().phase != st::BodyPhase::Grounded && n < 400) {
             lab.step(j);
@@ -403,8 +478,8 @@ int cmd_dump_landings(const std::string& data) {
     };
     const Case cases[] = {
         {"running jump on flat floor (0.95 m)", 55.0f, -0.46f, 1.0f, false, true},
-        {"walk off H (1.6 m)", 46.5f, 1.14f, 1.0f, true, false},
-        {"run off H, stick forward (1.6 m)", 46.25f, 1.14f, 1.0f, false, false},
+        {"walk off H (1.6 m)", 47.5f, 1.14f, 1.0f, true, false},
+        {"run off H, stick forward (1.6 m)", 47.25f, 1.14f, 1.0f, false, false},
         {"walk off P into the gap (2.2 m)", 38.2f, 1.74f, 1.0f, true, false},
         {"run off F, stick forward (2.2 m)", 41.25f, 1.74f, 1.0f, false, false},
     };
@@ -475,8 +550,9 @@ int cmd_dump_landings(const std::string& data) {
 
 int main(int argc, char** argv) {
     if (argc < 2) {
-        std::fprintf(stderr, "usage: feel_tool play [--record <file>] | replay <file> | probe-json | dump-strip | dump-route | dump-arcs | "
-                             "dump-landings  [--data <dir>]\n");
+        std::fprintf(stderr, "usage: feel_tool play [--record <file>] [--trace feel <file>] | replay <file> [--tolerance <m>] "
+                             "[--trace feel <file>] | probe-json | dump-strip | dump-route | dump-arcs | dump-landings  "
+                             "[--data <dir>]\n");
         return 2;
     }
     const std::string cmd = argv[1];

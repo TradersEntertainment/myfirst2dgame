@@ -1,0 +1,455 @@
+{
+ "id": "chr_neighbour",
+ "source": "pipeline/_explore/tripo_test3/chr_neighbour/model.glb",
+ "rig": null,
+ "height_m": 1.24,
+ "draft": false,
+ "timing_s": {
+  "atelier": 216.3,
+  "peers": 0.0,
+  "world": 232.7,
+  "render_total": 449.1,
+  "compose": 0.6
+ },
+ "log": [
+  "figure model.glb: 26306 triangles, rig no, front geometry (high): soles reach 2.7 cm beyond the ankles forward, 0.8 cm back; sole centroid 7.8 cm ahead of the ankles; lower body 11.2 cm forward of the upper; margin over the next direction 100 %; the angle refined by left-right mirror symmetry (345 -> 0 deg, mean mirror error 2.5 cm)",
+  "rendered turn_000.png 390x800 12 spp in 12.9 s",
+  "rendered turn_045.png 404x800 12 spp in 12.7 s",
+  "rendered turn_090.png 410x800 12 spp in 13.3 s",
+  "rendered turn_135.png 396x800 12 spp in 13.5 s",
+  "rendered turn_180.png 390x800 12 spp in 13.5 s",
+  "rendered face_000.png 560x672 16 spp in 22.3 s",
+  "rendered face_040.png 560x672 16 spp in 21.6 s",
+  "rendered face_090.png 560x672 16 spp in 21.5 s",
+  "rendered portrait.png 800x800 24 spp in 45.6 s",
+  "rendered detail_eller.png 480x480 16 spp in 9.0 s",
+  "rendered detail_yaka.png 480x480 16 spp in 9.8 s",
+  "rendered detail_etek.png 480x480 16 spp in 10.5 s",
+  "rendered detail_ense.png 480x480 16 spp in 8.7 s",
+  "rendered sil_standing.png 99x148 4 spp in 0.2 s",
+  "figure model.glb: 26306 triangles, rig no, front geometry (high): soles reach 2.7 cm beyond the ankles forward, 0.8 cm back; sole centroid 7.8 cm ahead of the ankles; lower body 11.2 cm forward of the upper; margin over the next direction 100 %; the angle refined by left-right mirror symmetry (345 -> 0 deg, mean mirror error 2.5 cm)",
+  "rendered world_night_full.png 1920x1080 8 spp in 52.6 s",
+  "rendered world_night_3x.png 720x720 16 spp in 23.8 s",
+  "rendered world_morning_full.png 1920x1080 4 spp in 55.5 s",
+  "rendered world_morning_3x.png 720x720 8 spp in 24.6 s",
+  "rendered world_noon_full.png 1920x1080 4 spp in 48.3 s",
+  "rendered world_noon_3x.png 720x720 8 spp in 21.9 s"
+ ],
+ "title": "chr_neighbour — komşu kadın (70, oturan)",
+ "idea": "3. setin oturan yaşlı komşusu: iskeletsiz; ön yönü geometriden bulundu",
+ "front": {
+  "method": "geometry",
+  "vector": [
+   1.0,
+   0.0,
+   0.0
+  ],
+  "deg": 0.0,
+  "confidence": "high",
+  "margin": 1.0,
+  "toe_forward_cm": 2.7,
+  "toe_backward_cm": 0.8,
+  "lap_offset_cm": 11.2,
+  "coarse_deg": 345.0,
+  "mirror_error_cm": 2.47,
+  "sole_centroid_ahead_cm": 7.8,
+  "note": "soles reach 2.7 cm beyond the ankles forward, 0.8 cm back; sole centroid 7.8 cm ahead of the ankles; lower body 11.2 cm forward of the upper; margin over the next direction 100 %; the angle refined by left-right mirror symmetry (345 -> 0 deg, mean mirror error 2.5 cm)",
+  "front_yaw_in_file_deg": 0.0
+ },
+ "triangles": 26306,
+ "joints": 0,
+ "landmarks": {
+  "crown": {
+   "at": [
+    0.007,
+    0.034,
+    1.24
+   ],
+   "from": "geometry"
+  },
+  "head": {
+   "at": [
+    0.007,
+    0.034,
+    1.158
+   ],
+   "from": "geometry"
+  },
+  "neck": {
+   "at": [
+    -0.006,
+    0.046,
+    1.018
+   ],
+   "from": "geometry"
+  },
+  "chest": {
+   "at": [
+    0.0,
+    0.0,
+    0.893
+   ],
+   "from": "geometry"
+  },
+  "hand_l": {
+   "at": [
+    0.351,
+    0.091,
+    0.437
+   ],
+   "from": "geometry (outermost point between 30 and 70 % of the height)"
+  },
+  "hand_r": {
+   "at": [
+    -0.345,
+    0.075,
+    0.46
+   ],
+   "from": "geometry (outermost point between 30 and 70 % of the height)"
+  },
+  "pelvis": {
+   "at": [
+    0.0,
+    0.0,
+    0.657
+   ],
+   "from": "geometry"
+  },
+  "feet": {
+   "at": [
+    0.0,
+    0.0,
+    0.06
+   ],
+   "from": "geometry"
+  },
+  "height": {
+   "at": [
+    0.0,
+    0.0,
+    1.24
+   ],
+   "from": "measured"
+  }
+ },
+ "palette": {
+  "swatches": [
+   {
+    "hex": "#212121",
+    "share": 0.3854,
+    "L": 0.248,
+    "C": 0.0,
+    "h": 89.9,
+    "C_p90": 0.01,
+    "under_ceiling": true,
+    "verdict": "tavanın altında"
+   },
+   {
+    "hex": "#3C2F1F",
+    "share": 0.228,
+    "L": 0.315,
+    "C": 0.033,
+    "h": 72.0,
+    "C_p90": 0.036,
+    "under_ceiling": true,
+    "verdict": "tavanın altında"
+   },
+   {
+    "hex": "#161719",
+    "share": 0.1641,
+    "L": 0.204,
+    "C": 0.004,
+    "h": 264.5,
+    "C_p90": 0.011,
+    "under_ceiling": true,
+    "verdict": "tavanın altında"
+   },
+   {
+    "hex": "#D7D2C6",
+    "share": 0.0543,
+    "L": 0.864,
+    "C": 0.017,
+    "h": 88.0,
+    "C_p90": 0.023,
+    "under_ceiling": true,
+    "verdict": "tavanın altında"
+   },
+   {
+    "hex": "#8D6048",
+    "share": 0.0537,
+    "L": 0.531,
+    "C": 0.069,
+    "h": 48.8,
+    "C_p90": 0.076,
+    "under_ceiling": false,
+    "verdict": "vurgu sınırında (≤ 0,11)"
+   },
+   {
+    "hex": "#A77459",
+    "share": 0.0523,
+    "L": 0.605,
+    "C": 0.076,
+    "h": 48.7,
+    "C_p90": 0.082,
+    "under_ceiling": false,
+    "verdict": "vurgu sınırında (≤ 0,11)"
+   },
+   {
+    "hex": "#594D40",
+    "share": 0.0346,
+    "L": 0.428,
+    "C": 0.026,
+    "h": 69.3,
+    "C_p90": 0.049,
+    "under_ceiling": true,
+    "verdict": "tavanın altında"
+   },
+   {
+    "hex": "#A7A193",
+    "share": 0.0147,
+    "L": 0.71,
+    "C": 0.021,
+    "h": 87.5,
+    "C_p90": 0.029,
+    "under_ceiling": true,
+    "verdict": "tavanın altında"
+   },
+   {
+    "hex": "#505A3F",
+    "share": 0.013,
+    "L": 0.451,
+    "C": 0.044,
+    "h": 124.6,
+    "C_p90": 0.065,
+    "under_ceiling": true,
+    "verdict": "tavanın altında"
+   }
+  ],
+  "saturated": {
+   "hex": "#A77459",
+   "C": 0.076,
+   "h": 48.7,
+   "hue": "turuncu-kırmızı / madder-orange",
+   "share": 0.0523,
+   "dE_to_scarf_922B2F": 0.174,
+   "scarf_LCh": [
+    0.448,
+    0.138,
+    22.589
+   ]
+  },
+  "surface_over_ceiling": 0.0938,
+  "surface_over_accent": 0.0,
+  "samples": 80000,
+  "method": "area-weighted surface samples of the base-colour texture, k-means (k=9) in OKLab with chroma weighted x2; swatch = cluster median"
+ },
+ "turnaround": [
+  {
+   "yaw": 0,
+   "label": "ön",
+   "file": "turn_000.jpg",
+   "px_per_m": 400.0,
+   "ticks_px": {
+    "0.0": 782.5385093688965,
+    "0.5": 583.2995653152466,
+    "1.0": 384.0606212615967,
+    "1.5": 184.8217010498047
+   },
+   "size": [
+    390,
+    800
+   ]
+  },
+  {
+   "yaw": 45,
+   "label": "üç çeyrek ön",
+   "file": "turn_045.jpg",
+   "px_per_m": 400.0,
+   "ticks_px": {
+    "0.0": 782.5385093688965,
+    "0.5": 583.2995653152466,
+    "1.0": 384.0606212615967,
+    "1.5": 184.8217010498047
+   },
+   "size": [
+    404,
+    800
+   ]
+  },
+  {
+   "yaw": 90,
+   "label": "profil",
+   "file": "turn_090.jpg",
+   "px_per_m": 400.0,
+   "ticks_px": {
+    "0.0": 782.5385093688965,
+    "0.5": 583.2995653152466,
+    "1.0": 384.0606212615967,
+    "1.5": 184.8217010498047
+   },
+   "size": [
+    410,
+    800
+   ]
+  },
+  {
+   "yaw": 135,
+   "label": "üç çeyrek arka",
+   "file": "turn_135.jpg",
+   "px_per_m": 400.0,
+   "ticks_px": {
+    "0.0": 782.5385093688965,
+    "0.5": 583.2995653152466,
+    "1.0": 384.0606212615967,
+    "1.5": 184.8217010498047
+   },
+   "size": [
+    396,
+    800
+   ]
+  },
+  {
+   "yaw": 180,
+   "label": "arka",
+   "file": "turn_180.jpg",
+   "px_per_m": 400.0,
+   "ticks_px": {
+    "0.0": 782.5385093688965,
+    "0.5": 583.2995653152466,
+    "1.0": 384.0606212615967,
+    "1.5": 184.8217010498047
+   },
+   "size": [
+    390,
+    800
+   ]
+  }
+ ],
+ "portrait": {
+  "yaw": 30,
+  "file": "portrait.jpg",
+  "light": "one warm point light (#FFB46B) at chest height, 0.36 m in front and 0.34 m to her left, plus a faint cool rim"
+ },
+ "faces": [
+  {
+   "yaw": 0,
+   "label": "ön",
+   "file": "face_000.jpg"
+  },
+  {
+   "yaw": 40,
+   "label": "üç çeyrek",
+   "file": "face_040.jpg"
+  },
+  {
+   "yaw": 90,
+   "label": "profil",
+   "file": "face_090.jpg"
+  }
+ ],
+ "details": [
+  {
+   "key": "eller",
+   "label": "eller (sağ el)",
+   "file": "detail_eller.jpg",
+   "located_from": "geometry (outermost point between 30 and 70 % of the height)"
+  },
+  {
+   "key": "yaka",
+   "label": "yaka ve atkı",
+   "file": "detail_yaka.jpg",
+   "located_from": "geometry"
+  },
+  {
+   "key": "etek",
+   "label": "palto eteği ve çizmeler",
+   "file": "detail_etek.jpg",
+   "located_from": "measured"
+  },
+  {
+   "key": "ense",
+   "label": "başın arkası (saç nasıl toplanmış)",
+   "file": "detail_ense.jpg",
+   "located_from": "geometry"
+  }
+ ],
+ "sil_standing": {
+  "file": "sil_standing.png",
+  "pose": "as delivered"
+ },
+ "peers": [
+  {
+   "id": "v2_woman",
+   "label": "v2 kadın",
+   "file": "peer_v2_woman.png",
+   "height_m": 1.66
+  },
+  {
+   "id": "chr_lale",
+   "label": "taslak Lale",
+   "file": "peer_chr_lale.png",
+   "height_m": 1.66
+  }
+ ],
+ "sil_tortoise": "sil_tortoise.png",
+ "world": {
+  "night": {
+   "full": "world_night_full.jpg",
+   "crop": "world_night_3x.jpg",
+   "figure_px_tall": 144.9,
+   "crop_centre_px": [
+    785.8,
+    693.6
+   ],
+   "oklab_L": {
+    "mean": 0.228,
+    "p5": 0.116,
+    "p98": 0.387
+   },
+   "chroma_p95": 0.046
+  },
+  "morning": {
+   "full": "world_morning_full.jpg",
+   "crop": "world_morning_3x.jpg",
+   "figure_px_tall": 144.9,
+   "crop_centre_px": [
+    785.8,
+    693.6
+   ],
+   "oklab_L": {
+    "mean": 0.373,
+    "p5": 0.166,
+    "p98": 0.522
+   },
+   "chroma_p95": 0.09
+  },
+  "noon": {
+   "full": "world_noon_full.jpg",
+   "crop": "world_noon_3x.jpg",
+   "figure_px_tall": 144.9,
+   "crop_centre_px": [
+    785.8,
+    693.6
+   ],
+   "oklab_L": {
+    "mean": 0.529,
+    "p5": 0.321,
+    "p98": 0.722
+   },
+   "chroma_p95": 0.027
+  },
+  "camera": {
+   "dist": 21.0,
+   "height": 2.6,
+   "look": 1.9,
+   "vfov": 24.7,
+   "follow_x": 1.6,
+   "note": "ART_DIRECTION 6.1: 21 m, height 2.6 m, look 1.9 m, vertical FOV 24.7 deg; the figure ~18 % of the frame"
+  },
+  "tortoise_flame": [
+   0.29,
+   -0.334,
+   0.281
+  ]
+ }
+}

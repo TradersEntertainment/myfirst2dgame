@@ -9,16 +9,15 @@ force-feedback API in this project.
 
 **Nothing below has run in the engine.** Everything Unreal-side compiles against the stubs (`bash
 native/mock_compile.sh`: all passed, in four extra configurations for the rumble code: the fallback, candidate
-(a) alone, candidate (b) alone). The rumble test page itself is portable C++ tested natively in five
+(a) alone, candidate (b) alone, and both (a) and (b) declared together, the likely real case, where (a) must win). The rumble test page itself is portable C++ tested natively in five
 configurations (`make -C native/demo test`).
 
-## 0. Before you start: is the page wired?
+## 0. Where the page is
 
-The rumble test page is pure logic (`Shell/Demo/st_rumble_page.h/.cpp`, `stdemo::RumblePage`). The NEXT engineer
-of the lab wires it into the lab strip (`probe_feel`, `Hisset.bat`) together with phase A. **Run sections 3-6
-only in a build where that wiring exists**: the log shows `rumble page:` lines when the page opens (their exact
-words are the lab engineer's; the controller's own lines are fixed, see section 4). If the build you pulled has no
-lab yet, do sections 1, 2 and 5 (build, headers, regression) and say so.
+The page lives in the feel lab: start `Sunturn\Hisset.bat`, then press **T** on the keyboard or **View** on the
+pad. The log writes `rumble page: <name>` when an item starts and `rumble page: delivered ...` when a pulse ends
+(section 4). The round A brief (`feel_lab_pc_roundA.md`) runs in the same session; if both are run, do this one
+first.
 
 ## 1. What changed in the shell (this phase)
 
@@ -43,8 +42,10 @@ warning (text, file, line) and every change (diff). Two things you must **not** 
 Possible failure points, most likely first: `#include "Application/SlateApplicationBase.h"` /
 `"GenericPlatform/GenericApplication.h"` / `"GenericPlatform/IInputInterface.h"` are included only under
 `__has_include`, so a wrong path should drop candidate (b) silently, but an existing header that pulls in a
-module we do not depend on could still fail; `EDynamicForceFeedbackAction::Update` is used outside the requires
-check (in the requires expression itself), so the enum must be reachable through `GameFramework/PlayerController.h`.
+module we do not depend on could still fail; `EDynamicForceFeedbackAction` (Start / Update / Stop) is named inside
+the requires expression and in the branch that sends, and a requires expression does not excuse an undeclared
+name: even the "neither candidate" fallback needs the enum declared, reachable through
+`GameFramework/PlayerController.h` (round 6 saw it at line 69; the facts mark it VERIFIED).
 
 ## 3. Read the real 5.8.4 headers and record what is there
 
@@ -74,6 +75,7 @@ The Linux side regenerates the stubs from the JSON and re-runs the gate; do not 
 | 12 | `UGameplayStatics::IsGamePaused` | `Runtime/Engine/Classes/Kismet/GameplayStatics.h` |
 | 13 | is `ApplicationCore` a **public** dependency of `Engine` and of `SlateCore`? | `Runtime/Engine/Engine.Build.cs`, `Runtime/SlateCore/SlateCore.Build.cs` |
 | 14 | `EKeys::K`, `F`, `T`, `One`, `Two`, `Three`, `RightMouseButton`, `Gamepad_Special_Left` | `Runtime/InputCore/Classes/InputCoreTypes.h` |
+| 15 | at shutdown: is `ProcessForceFeedbackAndHaptics`, or a reset of the force-feedback channels to 0, run in `EndPlay` or `Destroyed` of the player controller (or of the local player / viewport)? Our only stop at quit is a `Stop` action sent in `EndPlay`; if the zero is written only on a later tick, the pad may keep buzzing after the window closes | `Runtime/Engine/Private/PlayerController.cpp`, `LocalPlayer.cpp` |
 
 Then **which branch compiled**: start the game once (any probe file) and copy this line from
 `Saved/Logs/Sunturn.log`:
@@ -98,9 +100,14 @@ The page's keys (Turkish first on the page itself):
 - **up arrow** / **d-pad up**: play all items in order from the current one (80 s from item 1, gaps of 0.6 s included);
 - **down arrow** / **d-pad down**: cycle the floor 0.12 -> 0.08 -> 0.05 (levels below the floor are never sent).
 
-The 64 items: 1-9 the low (heavy) motor alone at 0.10 ... 0.90; 10-18 the high (thin) motor alone; 19-26 pulses
-of 33 / 45 / 67 / 90 ms on each motor (three pulses each; at 1/120 s steps they are 33.3 / 41.7 / 66.7 / 91.7
-ms); 27-64 every row of ACTION 6.1 with its name (four rows are silent on purpose: "titreşim yok / none").
+The 64 items: 1-9 the low (heavy) motor alone at 0.10 ... 0.90 (on the page: "Ağır motor"); 10-18 the high (thin)
+motor alone ("İnce motor"); 19-26 pulses of 33 / 45 / 67 / 90 ms on each motor (three pulses each; at 1/120 s
+steps they are 33.3 / 41.7 / 66.7 / 91.7 ms); 27-64 every row of ACTION 6.1 (four rows are silent on purpose:
+"titreşim yok / none"). Rows of the body (take-off, landings, roll) keep their names on the page; the rows of later
+phases (B, C, D) and of the game show only a neutral label ("Desen 31 (C aşaması; adı o zaman)"), because their
+gates ask the owner to find those verbs without instructions and to describe the dark figure in their own words
+first. Their real names are in the log (`rumble page: <Turkish> / <English>`): read them there, never aloud to
+the owner.
 At the default floor 0.12 the 0.10 rungs (items 1 and 10) are silent **by design**; play them again after one
 press of "down" (floor 0.08).
 
@@ -115,7 +122,16 @@ Run "play all" once from item 1 (floor 0.12), then items 1 and 10 again at floor
 of the whole run (`grep "LogSunturn: rumble"`) and, per item, a row: number, name, what the log says (on / off,
 peaks, ticks), and what **you** feel in your own hand if you hold the pad (say that it is your impression). Things
 to watch: a level that never stops (an action that was not stopped), a pulse that is not felt at all, a pattern
-that feels like one long buzz, the motors still running after the window loses focus (Alt+Tab) or after Esc.
+that feels like one long buzz, the motors still running after the window loses focus (Alt+Tab).
+
+**Pulse lengths as delivered.** The pad receives whole frames, so a pulse lasts a whole number of frames: at 60 fps
+the "45 ms (5 steps)" pulse is sent for 3 frames = 50 ms. For items 19-26 copy the `rumble page: delivered low|high
+<ms> ms (<frames> frames) at <fps> fps` lines, and note the frame rate the F1 panel shows. The owner's shortest
+felt pulse is recorded as the **delivered** milliseconds of these lines, not as the label.
+
+**Stop at quit (numbered step, do it once):** open the page, go to item 9 (heavy motor at 0.90, one second), press
+Space to play it and **at once** press Esc to quit. Report whether the pad keeps buzzing after the window has
+closed, and for how long. Do the same with Alt+F4 if Esc closes too slowly to catch it.
 
 ## 5. Regression: the garden's replay with keys
 
@@ -139,8 +155,12 @@ explain what they should feel first. Bring back the answers **word for word**:
 
 The gate of phase 0 is the owner saying "I feel both motors" and naming the shortest pulse they feel **on each
 motor** (the page's item names say which motor and how many ms); if the answer to question 2 names only one
-motor, ask once, in Turkish: "Ağır motorda da, ince motorda da en kısa hangisi?" Those two numbers become
-`feel.json`'s pulse floors.
+motor, ask once, in Turkish: "Ağır motorda da, ince motorda da en kısa hangisi?" Those two numbers (as delivered,
+section 4) become `feel.json`'s pulse floors (phase B adds the fields `rumble.pulse_floor_low_ms`,
+`pulse_floor_high_ms` and `level_floor` with the mixer; today the page's floor 0.12 is a compiled constant).
+
+If this round is run on its own (round A not in the same session), ask last, word for word:
+"En iyi an neydi? En kötü an neydi? Bir saat daha oynamak ister miydin?"
 
 ## 7. If no pad is connected
 

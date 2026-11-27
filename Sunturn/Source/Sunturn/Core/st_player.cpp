@@ -5,11 +5,97 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <memory>
+#include <utility>
 #include <vector>
 
 #include "st_curve.h"
 
 namespace st {
+
+// ---------------------------------------------------------------- GuardedBody
+
+namespace {
+constexpr float guard_max_pos = 1.0e6f;   // metres: beyond this a position is a fault
+constexpr float guard_max_vel = 1.0e4f;   // m/s
+
+bool sane(Vec3 v, float limit) {
+    return is_finite(v.x) && is_finite(v.y) && is_finite(v.z) && abs_of(v.x) <= limit && abs_of(v.y) <= limit &&
+           abs_of(v.z) <= limit;
+}
+}  // namespace
+
+GuardedBody::GuardedBody(std::unique_ptr<PlayerBody> inner) : inner_(std::move(inner)) {}
+
+void GuardedBody::refresh() {
+    const float f = inner_->facing();
+    if (f > 0.0f) facing_ = 1.0f;
+    else if (f < 0.0f) facing_ = -1.0f;
+    const Vec3 p = inner_->position();
+    if (sane(p, guard_max_pos)) {
+        pos_ = p;
+    } else {
+        ++faults_;
+        inner_->place(pos_, facing_);  // back to the last good position (the body may still refuse)
+        const Vec3 q = inner_->position();
+        if (sane(q, guard_max_pos)) pos_ = q;
+    }
+    const Vec3 v = inner_->velocity();
+    if (sane(v, guard_max_vel)) {
+        vel_ = v;
+    } else {
+        if (sane(p, guard_max_pos)) ++faults_;  // counted once per refresh
+        vel_ = Vec3{};
+    }
+}
+
+void GuardedBody::init(const Chapter& chapter) {
+    inner_->init(chapter);
+    refresh();
+}
+
+void GuardedBody::place(Vec3 pos, float face) {
+    inner_->place(sane(pos, guard_max_pos) ? pos : pos_, face);
+    refresh();
+}
+
+void GuardedBody::place_rail(RailPos pos, float face) {
+    inner_->place_rail(pos, face);
+    refresh();
+}
+
+void GuardedBody::step(const BodyIntent& in, float dt, const std::vector<std::uint8_t>& open) {
+    inner_->step(in, dt, open);
+    refresh();
+}
+
+void GuardedBody::attach(Vec3 pos, float face) {
+    inner_->attach(sane(pos, guard_max_pos) ? pos : pos_, face);
+    refresh();
+}
+
+void GuardedBody::detach() {
+    inner_->detach();
+    refresh();
+}
+
+bool GuardedBody::navigate(Vec3 target, float arrive_radius, const std::vector<std::uint8_t>& open, BodyIntent& out) {
+    const bool arrived = inner_->navigate(target, arrive_radius, open, out);
+    refresh();
+    return arrived;
+}
+
+void GuardedBody::hold(const BodyIntent& in) { inner_->hold(in); }
+
+float GuardedBody::lift() const {
+    const float v = inner_->lift();
+    return is_finite(v) ? clamp_of(v, -100.0f, 100.0f) : 0.0f;
+}
+
+float GuardedBody::landing_speed() const {
+    const float v = inner_->landing_speed();
+    return is_finite(v) ? clamp_of(v, 0.0f, guard_max_vel) : 0.0f;
+}
 
 // ---------------------------------------------------------------- PlayerBody defaults
 
@@ -264,6 +350,22 @@ bool RailBody::navigate(Vec3 target, float arrive_radius, const std::vector<std:
                     my = c.y;
                     if (mx == 0.0f && c.x != 0.0f) mx = c.x;
                     break;
+                }
+            }
+            // at the node itself, the junction rule of DATA_FORMATS 5.2: a steep next segment (a
+            // ladder, steep stairs) is entered with Up / Down and no sideways input (the climb
+            // branch of step); from a steep segment onto a level one, sideways toward it.
+            // Review: goto timed out at a ladder's foot with speed 0.
+            if (to_node <= tuning_.node_snap * 0.9f) {
+                const RailSegment& ns = chapter_->segments[static_cast<std::size_t>(path_[1])];
+                const float leave = ns.a == node ? 1.0f : -1.0f;
+                const Vec3 nt = ns.path.tangent_at(ns.a == node ? 0.0f : ns.path.length()) * leave;
+                if (abs_of(nt.x) < 0.2f) {
+                    mx = 0.0f;
+                    my = (nt.y + 0.5f * nt.z) >= 0.0f ? 1.0f : -1.0f;
+                } else if (abs_of(t.x) < 0.2f) {
+                    mx = nt.x > 0.0f ? 1.0f : -1.0f;
+                    my = 0.0f;
                 }
             }
         }

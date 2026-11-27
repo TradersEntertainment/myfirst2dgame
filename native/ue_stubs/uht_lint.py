@@ -17,7 +17,9 @@ Checks (ERROR = the real toolchain or our policy rejects it; WARN = review it):
   uproject           Sunturn.uproject is valid JSON and lists the module.
   build-modules      Build.cs dependency modules cover the module of every engine header included
                      (include -> module map from docs/ue_api_facts.json); a module in REACHED_THROUGH that a
-                     listed module depends on publicly is a WARN instead (header-only use, unverified).
+                     listed module depends on publicly is a WARN instead (header-only use, unverified), and
+                     only when every include of that module sits inside a #if __has_include(...) block (a
+                     guarded, optional include); an unguarded include of it is still an ERROR.
   result-include     a shell file that dereferences (->) the result of an engine getter whose header only
                      forward-declares the returned type includes that type's header too (facts members with
                      "result_include"; Round 7 lesson: UAnimationAsset::GetSkeleton() -> USkeleton needs
@@ -66,7 +68,9 @@ ENGINE_CHAINS = {
 # pure virtual calls, no linked symbol. A use is a WARN, never silent; add the module to Build.cs if the PC build
 # says otherwise. ApplicationCore (feel lab phase 0, force-feedback candidate (b): GenericPlatform/IInputInterface.h,
 # GenericPlatform/GenericApplication.h) is believed to be a public dependency of Engine and SlateCore: from memory
-# of the engine's Build.cs files, UNVERIFIED.
+# of the engine's Build.cs files, UNVERIFIED. The downgrade applies only to includes inside a __has_include block
+# (SunturnPlayerController.cpp's two); remove the entry once PC round 0 item 13 has read Engine.Build.cs and
+# SlateCore.Build.cs (docs/handoff/briefs/feel_lab_pc_round0.md).
 REACHED_THROUGH = {
     "ApplicationCore": ("Engine", "SlateCore"),
 }
@@ -84,6 +88,36 @@ CONTAINERS = {"TArray", "TMap", "TSet"}
 
 
 class Lint:
+    @staticmethod
+    def has_include_guarded_lines(path):
+        """Line numbers (1-based) inside a #if / #elif branch whose condition uses __has_include."""
+        out = set()
+        stack = []   # per open #if: is the current branch a __has_include branch?
+        try:
+            with open(path, encoding="utf-8", errors="replace") as fh:
+                lines = fh.read().split("\n")
+        except OSError:
+            return out
+        for n, line in enumerate(lines, 1):
+            t = line.strip()
+            if t.startswith("#"):
+                d = t[1:].strip()
+                if d.startswith(("if ", "if(", "ifdef", "ifndef")):
+                    stack.append("__has_include" in d)
+                    continue
+                if d.startswith("elif") and stack:
+                    stack[-1] = "__has_include" in d
+                    continue
+                if d.startswith("else") and stack:
+                    stack[-1] = False
+                    continue
+                if d.startswith("endif") and stack:
+                    stack.pop()
+                    continue
+            if any(stack):
+                out.add(n)
+        return out
+
     def __init__(self, repo, src, compile_headers=True):
         self.repo = repo
         self.src = src
@@ -312,8 +346,10 @@ class Lint:
         if not os.path.exists(build):
             self.err("build-modules", "Sunturn.Build.cs", "missing")
         used_modules = {}
+        unguarded_modules = set()
         for p in self.files(".h") + self.files(".cpp"):
             r = self.rel(p)
+            guarded = self.has_include_guarded_lines(p)
             for i, inc in self.includes_of(p):
                 name = inc[1:-1]
                 where = "%s:%d" % (r, i)
@@ -335,8 +371,12 @@ class Lint:
                     self.err("build-modules", where, "engine header %s is not the include of any facts entry (unknown module)" % name)
                     continue
                 used_modules.setdefault(mod, []).append(where)
+                if i not in guarded:
+                    unguarded_modules.add(mod)
         for mod, wheres in sorted(used_modules.items()):
             via = [m for m in REACHED_THROUGH.get(mod, ()) if m in deps]
+            if mod in unguarded_modules:
+                via = []   # an include outside a __has_include block: the module must be a dependency
             if mod not in deps and via:
                 self.warn("build-modules", "Sunturn.Build.cs", "module %s (needed by %s) is not a dependency; reached "
                           "through the public dependencies of %s (UNVERIFIED, header-only use)" % (

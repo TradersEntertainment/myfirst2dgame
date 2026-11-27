@@ -177,9 +177,10 @@ void World::kindle_flame(std::int32_t f, float hour, bool bloom) {
     s.lit = true;
     s.hour = hour_of(hour);
     // R1.4 / R2.2: the kindled (or taking) flame becomes the youngest in play on this step.
-    // serial = step_index * 16 + order within the step (+1, so every kindling is younger than
-    // the flames lit at load, which carry serial 0).
-    s.serial = (step_index * 16u) + (++serial_sub_);
+    // A monotonic kindle counter: 1, 2, 3 ... (the flames lit at load carry serial 0). It is not
+    // saved; restore_snapshot continues it after the largest restored serial, so a flame kindled
+    // after a reload is always younger than every restored one (review: R2.2 after a reload).
+    s.serial = next_serial_++;
     if (bloom) s.bloom_t = 0.0f;
     hours_dirty = true;
     const FlameRef& fr = c.flames[static_cast<std::size_t>(f)];
@@ -327,8 +328,12 @@ void World::step_kneel(float dt) {
     }
     if (t1 >= kneel_end_s) {
         kneel.active = false;
-        player.mode = PlayerMode::Walk;
-        player.mode_time = 0.0f;
+        // only the kneel hands control back: a ride or a scripted walk started by the kindling
+        // (a trigger on the kneel's kindle) keeps its own mode (review: the frozen-ride soft-lock)
+        if (player.mode == PlayerMode::Kneel) {
+            player.mode = PlayerMode::Walk;
+            player.mode_time = 0.0f;
+        }
         time.raised = false;
     }
 }
@@ -370,11 +375,16 @@ void World::fire_hold(bool by_cap) {
              flames[static_cast<std::size_t>(fire_focus_.index)].lit) {
         target = static_cast<std::int32_t>(fire_focus_.index);
     }
-    // the cap puts out a lamp or Lokum only standing within 1.2 m of its flame (R10, ACTION 2.2)
-    if (by_cap && target >= 0 && fire_focus_.kind != FocusKind::Kindle && fire_focus_.dist > cap_put_out_m) target = -1;
-    if (by_cap && target == 0 && distance(lokum.world_pos, body_->position()) > cap_put_out_m &&
-        lokum.mode != CompanionMode::Pack) {
-        target = -1;
+    // the cap puts out a lamp or Lokum only standing within 1.2 m of its flame (R10, ACTION 2.2);
+    // a lit flame in focus but out of that range: nothing happens (the taper is pinched only
+    // "with nothing in focus" - review: the cap at 1.3 m from Lokum pinched the taper instead)
+    if (by_cap && target >= 0) {
+        bool out_of_range = false;
+        if (fire_focus_.kind != FocusKind::Kindle && fire_focus_.dist > cap_put_out_m) out_of_range = true;
+        if (target == 0 && distance(lokum.world_pos, body_->position()) > cap_put_out_m && lokum.mode != CompanionMode::Pack) {
+            out_of_range = true;
+        }
+        if (out_of_range) return;
     }
     if (target >= 0) {
         if (snuff_flame(target, false) && lale_rig_ >= 0) lale_puppet_.play_upper("blow_lantern", "", 0.15f, 1.0f);

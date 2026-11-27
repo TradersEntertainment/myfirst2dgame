@@ -1,5 +1,7 @@
 // test_feel.cpp - st_feel: feel.json is the single source (A1.2), the compiled defaults equal it,
 // a bad hot reload changes nothing, the blind presets of the phase A gate load and do what they say.
+#include <cstddef>
+#include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <string>
@@ -66,6 +68,36 @@ float jump_length(const BodyTuning& t) {
     return -1.0f;
 }
 
+// The landing class of a slow walk off a ledge of height h (stick 0.3, from 0.3 m before the lip).
+LandingClass walk_off_class(const BodyTuning& t, float h) {
+    Collision c;
+    CollisionSegment top;
+    top.a = Vec2{-100.0f, h};
+    top.b = Vec2{0.0f, h};
+    CollisionSegment wall;
+    wall.a = Vec2{0.0f, 0.0f};
+    wall.b = Vec2{0.0f, h};
+    CollisionSegment ground;
+    ground.a = Vec2{0.0f, 0.0f};
+    ground.b = Vec2{400.0f, 0.0f};
+    c.segments.push_back(top);
+    c.segments.push_back(wall);
+    c.segments.push_back(ground);
+    BodyMotion s;
+    place_body(s, Vec2{-0.3f, h}, t, c);
+    BodyEvents ev;
+    BodyInput in;
+    in.move = 0.3f;
+    for (std::int32_t k = 0; k < 600; ++k) {
+        step_body(s, in, t, c, ev);
+        for (std::int32_t e = 0; e < ev.count; ++e) {
+            const BodyEvent& b = ev.items[static_cast<std::size_t>(e)];
+            if (b.kind == BodyEventKind::Landed) return static_cast<LandingClass>(b.detail);
+        }
+    }
+    return LandingClass::Roll;  // never landed: fails both expectations
+}
+
 }  // namespace feel_test
 
 ST_TEST(feel_A1_2_defaults_equal_file) {
@@ -89,7 +121,9 @@ ST_TEST(feel_presets_1_2_3_blind_choices) {
     ST_EXPECT(list_feel_presets(text, presets, rep));
     ST_EXPECT(presets.size() == 3);
     const char* const keys[3] = {"1", "2", "3"};
-    const float accel[3] = {0.11f, 0.14f, 0.11f};
+    // One question per blind round: the three lengths share the 0.11 s run-up (the 0.11 / 0.14 s
+    // run-up is its own A/B at the default length, through F5).
+    const float accel[3] = {0.11f, 0.11f, 0.11f};
     const float length[3] = {2.5f, 2.25f, 2.8f};
     for (std::size_t i = 0; i < 3 && i < presets.size(); ++i) {
         ST_EXPECT_STR(presets[i].key, keys[i]);
@@ -100,8 +134,10 @@ ST_TEST(feel_presets_1_2_3_blind_choices) {
         ST_EXPECT_NEAR(f.body.run_accel_time, accel[i], 1e-6);
         const BodyTuning t = derive_body_tuning(f.body);
         ST_EXPECT_NEAR(feel_test::jump_length(t), length[i], 0.1);
-        // every preset keeps the same apex and keeps falls up to 1.15 m light
+        // every preset keeps the same apex and keeps falls up to 1.15 m light, and 1.6 m hard (2.3)
         ST_EXPECT_NEAR(simulate_arc_rise(t, t.v0_run, -1, nullptr), 0.95f, 0.01);
+        ST_EXPECT(feel_test::walk_off_class(t, 1.15f) == LandingClass::Light);
+        ST_EXPECT(feel_test::walk_off_class(t, 1.6f) == LandingClass::Hard);
     }
 }
 

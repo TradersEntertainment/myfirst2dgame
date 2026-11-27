@@ -467,3 +467,40 @@ charmotion report has the numbers and the rest of the spring requests (capsules,
   final gate in a private BUILD directory.
 - **Open:** @SHELL everything in `docs/CORE_STATUS.md` §5–6. @M3b `docs/CORE_STATUS.md` §12
   (including the walk/run modifier: `BodyIntent::walk = !hurry` inverts ACTION 2.2's Shift-walks).
+
+## 2026-11-27 · CORE FIX ROUND · the three reviews' findings
+- **R2.2 after a reload** (`st_world_hour.cpp` kindle_flame, `st_world_frame.cpp` restore,
+  `st_world.h`): kindle serials come from a monotonic `World::next_serial_` (1, 2, ...), not
+  `step_index * 16 + n`; a restore continues it after the largest restored serial. Also removes the
+  16-per-step aliasing. Test: `review_R2_2_a_flame_kindled_after_a_reload_is_younger_...`.
+- **Kneel end vs a ride** (`step_kneel`): the end of the beat returns to Walk only from Kneel; a
+  ride / lale_go started by the kindle keeps its mode. Test: `review_a_ride_started_by_the_kneels_kindle_completes`.
+- **Cap out of range** (`fire_hold`): a lit flame in focus beyond 1.2 m → nothing (it pinched the
+  taper). Test: `review_cap_held_beyond_reach_of_a_focused_flame_does_nothing`.
+- **Body guard** (`st_player.{h,cpp}` `GuardedBody`; World::body_ is a `unique_ptr<GuardedBody>`):
+  finite position / velocity, facing ±1, the first fault logged once; a good body passes bit for
+  bit. The PlayerBody interface is unchanged. Tests: `review_a_body_reporting_nan_...`,
+  `review_the_body_guard_passes_a_good_body_through_bit_for_bit`.
+- **Packed Lokum vs wicks** (`compute_focus`) and **ladders in navigate** (`RailBody::navigate`:
+  Up / Down at the node of a steep next segment, sideways off a steep one). Test (the authoring
+  reviewer's street chapter, `tests/fixtures/review/`): `review_a_lamp_up_a_ladder_is_met_with_lokum_in_the_pack`.
+- **Prompts** (`st_game.cpp`): the kindle prompt no longer needs an empty world prompt; the UI
+  projects with `World::camera` filled in `build_ui_input` (`GameImpl::ui_cam`), not the last
+  `frame()`. Slice `foil` / `foil_l1` changed by exactly that (the prompt was at -1000). Test:
+  `review_kindle_prompt_beside_the_paw_mark_prompt_and_independent_of_frame_calls`.
+- **V11 R6.2 → error**, constant `open_if` skipped (`Validator::expr_is_constant`); fixture
+  `validate/v11_pass.json`'s hour-gated segment is now `who: companion`.
+- **References R1–R3** (new `st_validate_refs.cpp`, `check_chapter_references` in st_validate.h),
+  wired into `st_sim --validate` (which now also prints the loader's warnings) and
+  `st_validate_data`. Test: `review_references_check_rigs_clips_and_loc_keys`.
+- **`PlatformHooks::has_image`** → `Ui::set_image_query` in `Game::init`.
+- **Dead hold edges** (`World::held_pressed_`, `held_notches_`) removed; the comment says Game keeps them.
+- **LB contract** documented and tested (`review_pad_lb_sends_cap_and_turn_back_together_...`).
+- **Lint:** `adl-std`, `assign-in-cond`, `unsigned-neg` (+9 self-tests).
+- **Makefile:** `snapshot-check`, `committed` (HEAD's own tree; leaves its /tmp directory for
+  the owner to delete), `unity` (fails by design: 9 collisions; bUseUnity stays false).
+- **Rejected / not mine:** Strike-on-release for taper acts (R10's "taper acts" keep
+  tap-or-hold on E and the Cap; the Strike has no hold meaning with a taper, ACTION 2.2 says
+  the strike fires on press); st_body's std::pow / std::tan (feel lab's files).
+- **Open:** @DIRECTOR P2 (Appendix B 34), V2 tracing of integrators / positional reads, the
+  unit of play for the town (day counter, town state), F1's high lamp; @PC the /fp and /arch switches.

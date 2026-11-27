@@ -14,6 +14,12 @@ Builds and tests the portable logic of the light maquette "Saat Bahçesi"
 | `playthrough.txt` | what `demo_tool play` prints (the test fails if it changes) |
 | `make_probe_demo.py` | writes `Content/Sunturn/Data/probe_demo.json` (looks, texts, the `garden` numbers) |
 | `draw_state.py` | side-view diagrams of the authored states (`make previews`) |
+| `test_rumble_page.cpp` | the feel lab's rumble test page, phase 0 (`rumble_tests`) |
+| `test_feel_lab.cpp` | the feel lab strip, phase A (`feel_tests`): the strip's measures and seamless collision, `probe_feel.json`, the update loop, take-off within a step and poses that never touch the body, the coat tail, the rumble page as a mode, the camera, presets and F5, records |
+| `feel_script.h/.cpp` | the scripted play-through of the strip (driven only through `stdemo::LabInput`) |
+| `feel_tool.cpp` | `feel_tool play [--record <file>] [--trace feel <file>]`, `replay <file> [--tolerance <m>] [--trace feel <file>]` (a record from the PC: replayed and checked, events within 2 mm by default for a session, bit for bit for the script record; written again and compared byte for byte, a failure only for the script record; prints the measures), `probe-json`, `dump-strip / dump-route / dump-arcs / dump-landings`. `--trace feel` writes one `st::append_body_trace` line per body step: `make test` runs the play-through twice and its record once and requires byte-equal traces (the brief's determinism check) |
+| `feel_playthrough_A.txt` | what `feel_tool play` prints (the test fails if it changes); its record is `Content/Sunturn/Data/feel_playthrough_A_replay.txt` (`make feel_playthrough` regenerates both; `make probe_feel` regenerates `probe_feel.json`) |
+| `draw_feel.py` | side-view diagrams of the strip, the presets' arcs, the landing classes, the play-through's route and the body box along its critical moments (`boxes.png`; the brief's "capsules": the body is a 0.45 x 1.70 m box, ACTION A1.1) (`make feel_previews` -> `previews/feel_lab/`) |
 
 ## The replay record
 
@@ -67,3 +73,30 @@ the final digest bit for bit (also on a used game put back with `set_state`, and
 garden); the committed record equals what the play-through records now and replays; one flipped input
 fails at the first mark after it (and every mark before it matches); truncated and corrupt records are
 refused with the right line; a replay update allocates nothing.
+
+## The feel lab's records (`sunturn_feel_replay 1`)
+
+The same line grammar and number helpers as above (`#` comments, blank lines, floats as small integers or `x` +
+8 hex digits, 16-hex-digit digests, CRLF and a byte-order mark accepted), but one item is one **body step of
+1/120 s**, not one frame, so a record does not depend on the frame rate it was played at:
+
+```
+sunturn_feel_replay 1
+strip defaults                      stdemo::default_strip() (== probe_feel.json "collision")
+session <word>                      "script", or the date of the owner's session
+feel <digest>                       feel_text_hash of feel.json at the start (information)
+preset <key>                        1 2 3, or '-'
+start <x> <y>                       her feet at the start
+tunes <n>  + n x  tune <key> <value>    the numbers: feel_defaults() with these fields changed
+counts <steps> <marks> <events> <retunes>
+in <n> <move> <buttons>             w walk, d down, J/j jump pressed/held, S/s strike, C/c cap, H/h hands, P pad
+ev <step> <kind> <detail> <speed> <x> <y> <segment>
+retune <at> <preset> <n>  + n tune lines    keys 1-3 or F5 after <at> steps (after the marks there)
+mark <at> <name> <digest>           stdemo::lab_digest (positions and speeds in mm, the numbers in 1/10000)
+end <steps> <digest>
+```
+
+The owner's session on the PC is written to `Saved/SunturnFeel_<date>.txt` every 10 s with a mark every 10 s
+(`t10s`, `t20s`, ...); `feel_tool replay <file>` replays it, checks every mark, event (within 2 mm: the PC's MSVC
+may round floats differently) and the end, writes the record again from the replay and compares it byte for byte
+(information only for a session), and prints the measures of phase A.

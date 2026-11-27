@@ -1,7 +1,7 @@
 // st_feel_lab.cpp - the feel lab strip, phase A: the strip, the update loop around st::step_body, the
 // mannequin's Tier 0 poses and coat tail, the camera, the overlay, the records. See st_feel_lab.h.
 //
-// The strip (scene metres, +X right, +Y up; the play plane z = 0). Zone 1, the body, x 29.6 - 50.8:
+// The strip (scene metres, +X right, +Y up; the play plane z = 0). Zone 1, the body, x 29.6 - 52.4:
 //   x 29.0 - 29.6   the west end wall (6 m)
 //   x 29.6 - 33.6   floor A, y 0 (the start: feet at x 30.4)                 room to run, stop and turn
 //   x 33.6 - 34.0   the 0.6 m wall (a running jump clears it; a standing jump mantles it)
@@ -12,12 +12,13 @@
 //                   1.49 m, 0.25 m below the lip: the mantle of 2.3)
 //   x 38.6 - 41.0   the 2.4 m gap; the lower path under it, y -0.46 (a fall into it is a 2.2 m drop)
 //   x 41.0 - 42.2   platform F, top 1.74, a 0.24 m slab: the lower path passes under it (1.96 m clear)
-//   x 42.2          the 2.2 m drop from F onto the lower path (2.8 m of floor to roll out)
-//   x 45.0 - 46.2   a 0.6 m step block S (y 0.14); x 46.2 - 47.2 block H (y 1.14: a 1.0 m mantle)
-//   x 47.2          the 1.6 m drop from H onto floor (y -0.46)
-//   x 48.6 - 49.8   the safe foothold (a paler slab) before the void
-//   x 49.8 - 50.8   the void: a dark channel 5.5 m deep; entering it cuts back (A14.2)
-// Zone 2 (x 50.8 - 75) and zone 3 (x 75 - 93) are flat floor at y -0.46 with white set dressing behind
+//   x 42.2          the 2.2 m drop from F onto the lower path (3.6 m of floor: a run off F lands about
+//                   2 m out and rolls about 1 m)
+//   x 45.8 - 47.0   a 0.6 m step block S (y 0.14); x 47.0 - 48.0 block H (y 1.14: a 1.0 m mantle)
+//   x 48.0          the 1.6 m drop from H onto floor (y -0.46; 3.4 m of floor before the void)
+//   x 50.2 - 51.4   the safe foothold (a paler slab) before the void
+//   x 51.4 - 52.4   the void: a dark channel 5.5 m deep; entering it cuts back (A14.2)
+// Zone 2 (x 52.4 - 75) and zone 3 (x 75 - 93) are flat floor at y -0.46 with white set dressing behind
 // the play plane only (posts, bollards, houses: unfinished, phases B-D). The east end wall at x 93.
 // Zone 1 is longer than the brief's 15 m (x 30 - 45): the drops need room for a roll and the start needs
 // room to run, stop and turn before the first obstacle; zones 2 and 3 move east by the same amount.
@@ -42,6 +43,7 @@ namespace stdemo {
 namespace lab_detail {
 
 constexpr float deg = 3.14159265f / 180.0f;
+constexpr std::uint32_t record_reserve_cap = 65536u;   // entries reserved up front when a record is read
 constexpr float two_pi = 6.28318531f;
 
 struct Fnv {
@@ -54,8 +56,10 @@ struct Fnv {
             u >>= 8u;
         }
     }
-    void milli(float v) { put(static_cast<std::int64_t>(std::lround(static_cast<double>(v) * 1000.0))); }
-    void tenk(float v) { put(static_cast<std::int64_t>(std::lround(static_cast<double>(v) * 10000.0))); }
+    // std::round (a double, half away from zero) cast to int64: 64 bits on every platform. std::lround returns
+    // long, which is 32 bits on MSVC (LLP64).
+    void milli(float v) { put(static_cast<std::int64_t>(std::round(static_cast<double>(v) * 1000.0))); }
+    void tenk(float v) { put(static_cast<std::int64_t>(std::round(static_cast<double>(v) * 10000.0))); }
     void bits(float v) { put(static_cast<std::int64_t>(replay_detail::float_bits(v))); }
 };
 
@@ -436,17 +440,17 @@ Strip default_strip() {
     s.blocks.push_back(block(35.45f, 35.7f, -6.0f, 0.36f, c, false));    // garden step 2
     s.blocks.push_back(block(35.7f, 37.0f, -6.0f, 0.54f, c, true));      // the terrace (step 3)
     s.blocks.push_back(block(37.0f, 38.6f, -6.0f, 1.74f, c, true));      // P: the 1.2 m ledge
-    s.blocks.push_back(block(38.6f, 45.0f, -6.0f, -0.46f, c, true));     // the lower path
+    s.blocks.push_back(block(38.6f, 45.8f, -6.0f, -0.46f, c, true));     // the lower path
     s.blocks.push_back(block(41.0f, 42.2f, 1.5f, 1.74f, c, true));       // F: across the 2.4 m gap
-    s.blocks.push_back(block(45.0f, 46.2f, -6.0f, 0.14f, c, true));      // S: a 0.6 m step block
-    s.blocks.push_back(block(46.2f, 47.2f, -6.0f, 1.14f, c, true));      // H: the 1.6 m drop
-    s.blocks.push_back(block(47.2f, 48.6f, -6.0f, -0.46f, c, true));     // floor
-    s.blocks.push_back(block(48.6f, 49.8f, -6.0f, -0.46f, StripLook::Foothold, true));   // the foothold
-    s.blocks.push_back(block(49.8f, 50.8f, -8.0f, -6.0f, StripLook::Void, false));       // the channel floor
-    s.blocks.push_back(block(50.8f, 93.0f, -6.0f, -0.46f, c, true));     // zones 2 and 3: flat floor
+    s.blocks.push_back(block(45.8f, 47.0f, -6.0f, 0.14f, c, true));      // S: a 0.6 m step block
+    s.blocks.push_back(block(47.0f, 48.0f, -6.0f, 1.14f, c, true));      // H: the 1.6 m drop
+    s.blocks.push_back(block(48.0f, 50.2f, -6.0f, -0.46f, c, true));     // floor
+    s.blocks.push_back(block(50.2f, 51.4f, -6.0f, -0.46f, StripLook::Foothold, true));   // the foothold
+    s.blocks.push_back(block(51.4f, 52.4f, -8.0f, -6.0f, StripLook::Void, false));       // the channel floor
+    s.blocks.push_back(block(52.4f, 93.0f, -6.0f, -0.46f, c, true));     // zones 2 and 3: flat floor
     s.blocks.push_back(block(93.0f, 93.6f, -6.0f, 6.0f, c, false));      // east end wall
     // Zone 2 (iron, phase B): six lamp posts, four bollards, two houses - white, behind the plane.
-    const float posts[6] = {53.0f, 56.5f, 60.0f, 63.5f, 67.0f, 70.5f};
+    const float posts[6] = {54.0f, 57.3f, 60.6f, 63.9f, 67.2f, 70.5f};
     const float post_h[6] = {2.6f, 2.2f, 2.6f, 2.1f, 2.6f, 2.2f};
     for (std::int32_t i = 0; i < 6; ++i) {
         s.blocks.push_back(dressing(posts[i] - 0.07f, posts[i] + 0.07f, -0.46f, -0.46f + post_h[i], 1.5f, 1.64f, true));
@@ -465,7 +469,7 @@ Strip default_strip() {
 
     s.start = st::Vec2{30.4f, 0.0f};
     s.zone1_x0 = 29.6f;
-    s.zone1_x1 = 50.8f;
+    s.zone1_x1 = 52.4f;
     s.zone2_x1 = 75.0f;
     s.zone3_x1 = 93.0f;
     s.gap_x0 = 38.6f;
@@ -534,8 +538,8 @@ void build_strip_collision(Strip& s) {
     }
     // The void: the channel between the foothold and zone 2, below the floor.
     st::CollisionBox v;
-    v.lo = st::Vec2{49.8f, -6.0f};
-    v.hi = st::Vec2{50.8f, -0.6f};
+    v.lo = st::Vec2{51.4f, -6.0f};
+    v.hi = st::Vec2{52.4f, -0.6f};
     s.collision.voids.push_back(v);
 }
 
@@ -630,6 +634,12 @@ bool read_probe_feel(std::string_view text, Strip& strip, LabCameraParams& camer
         messages.push_back(pe.format("probe_feel.json"));
         return false;
     }
+    return read_probe_feel_value(root, strip, camera, messages);
+}
+
+bool read_probe_feel_value(const st::json::Value& root, Strip& strip, LabCameraParams& camera, std::vector<std::string>& messages) {
+    strip = default_strip();
+    camera = LabCameraParams();
     if (!root.is_object()) {
         messages.push_back("probe_feel.json: not an object");
         return false;
@@ -712,6 +722,59 @@ bool read_probe_feel(std::string_view text, Strip& strip, LabCameraParams& camer
 }
 
 // =================================================================================================
+// The stick (ACTION 2.2 Move)
+// =================================================================================================
+float StickShaper::shape(float x, float y, float dt) {
+    if (!std::isfinite(x) || !std::isfinite(y)) {
+        x = 0.0f;
+        y = 0.0f;
+    }
+    // circular deadzone, then the length clamp (no rescale)
+    const float len = std::sqrt(x * x + y * y);
+    float sx = 0.0f;
+    if (len >= stick_deadzone) {
+        sx = len > 1.0f ? x / len : x;
+    }
+    const float mag = std::fabs(sx);
+    const std::int32_t sign = sx > 0.0f ? 1 : (sx < 0.0f ? -1 : 0);
+    // the blowback filter (a strong push to the other side during the hold is still blowback)
+    const bool opposite = armed_sign_ != 0 && sign == -armed_sign_;
+    if (mag >= stick_strong && !(holding_ && opposite)) {
+        armed_sign_ = sign;
+        holding_ = false;
+        hold_left_us_ = 0;
+    } else if (armed_sign_ != 0 && !holding_ && (mag < stick_released || opposite)) {
+        holding_ = true;
+        hold_left_us_ = stick_blowback_us;
+    }
+    if (holding_ && opposite) {
+        sx = 0.0f;
+    }
+    if (holding_) {
+        const float frame_dt = std::isfinite(dt) ? st::clamp_of(dt, 0.0f, 1.0f) : 0.0f;
+        hold_left_us_ -= static_cast<std::int64_t>(std::round(static_cast<double>(frame_dt) * 1000000.0));
+        if (hold_left_us_ <= 0) {
+            holding_ = false;
+            armed_sign_ = 0;
+            hold_left_us_ = 0;
+        }
+    }
+    return sx;
+}
+
+void StickShaper::reset() {
+    armed_sign_ = 0;
+    holding_ = false;
+    hold_left_us_ = 0;
+}
+
+float lab_move(float keys_x, float stick_x) {
+    const float k = std::isfinite(keys_x) ? keys_x : 0.0f;
+    const float m = std::isfinite(stick_x) ? stick_x : 0.0f;
+    return st::clamp_of(k + m, -1.0f, 1.0f);
+}
+
+// =================================================================================================
 // The lab
 // =================================================================================================
 void FeelLab::init(const Strip& strip, const st::Feel& feel, std::string_view feel_text) {
@@ -728,7 +791,7 @@ void FeelLab::restart(const st::FeelBody& b, std::string_view preset, st::Vec2 s
     body_ = st::BodyMotion();
     st::place_body(body_, start, tuning_, strip_.collision);
     steps_ = 0;
-    carry_s_ = 0.0;
+    carry_ticks_ = 0;
     pending_jump_ = false;
     pending_strike_ = false;
     pending_cap_ = false;
@@ -851,15 +914,15 @@ void FeelLab::update(float dt, const LabInput& in, const LabFrameKeys& keys) {
     if (body_in.cap_pressed) pending_cap_ = true;
     if (body_in.hands_pressed) pending_hands_ = true;
 
-    carry_s_ += static_cast<double>(frame_dt);
-    const double step_len = static_cast<double>(lab_step_s);
+    // Integer time (lab_ticks_per_step ticks per 1/120 s step): no float drift decides a step count.
+    carry_ticks_ += static_cast<std::int64_t>(std::round(static_cast<double>(frame_dt) * static_cast<double>(lab_ticks_per_second)));
     std::int32_t n = 0;
-    while (carry_s_ + 1.0e-7 >= step_len && n < lab_max_steps_per_update) {
-        carry_s_ -= step_len;
+    while (carry_ticks_ >= lab_ticks_per_step && n < lab_max_steps_per_update) {
+        carry_ticks_ -= lab_ticks_per_step;
         ++n;
     }
-    if (carry_s_ < 0.0) {
-        carry_s_ = 0.0;
+    if (n == lab_max_steps_per_update && carry_ticks_ >= lab_ticks_per_step) {
+        carry_ticks_ = 0;   // a frame longer than 0.25 s runs 0.25 s
     }
     for (std::int32_t i = 0; i < n; ++i) {
         LabInput si = body_in;
@@ -889,6 +952,9 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
         returned = true;
     } else {
         st::step_body(body_, lab_detail::body_input(in), tuning_, strip_.collision, ev);
+    }
+    if (trace_ != nullptr) {
+        st::append_body_trace(*trace_, body_, lab_detail::body_input(in), ev);
     }
     ++steps_;
     measure_step(in, ev, returned, was_grounded);
@@ -1060,14 +1126,16 @@ void FeelLab::step_coat() {
     for (std::int32_t iter = 0; iter < 3; ++iter) {
         for (std::size_t i = 1; i < c.p.size(); ++i) {
             // a gentle pull toward hanging (the cloth's own stiffness), then the link length
+            // (soft: the cloth gives a little, so the hem lags 2-4 frames behind a take-off, 2.3)
             const st::Vec2 want = c.p[i - 1] + rest * lab_detail::coat_link_len;
-            c.p[i] = c.p[i] + (want - c.p[i]) * 0.04f;
+            c.p[i] = c.p[i] + (want - c.p[i]) * 0.025f;
             const st::Vec2 d = c.p[i] - c.p[i - 1];
             const float len = st::length(d);
             if (len < 1.0e-5f || !std::isfinite(len)) {
                 c.p[i] = want;
             } else {
-                c.p[i] = c.p[i - 1] + d * (lab_detail::coat_link_len / len);
+                const float k = 0.4f;
+                c.p[i] = c.p[i] + d * (k * (lab_detail::coat_link_len - len) / len);
             }
         }
     }
@@ -1459,10 +1527,10 @@ void FeelLab::overlay_lines(std::vector<std::string>& state, std::vector<std::st
     state.push_back(s);
     s = "kamera / camera ";
     put_fixed(s, camera_.distance, 0);
-    s += " m (\xE2\x86\x91: 21 / 15 m)   pelvis drop ";
+    s += " m (yukar\xC4\xB1 ok: 21 / 15 m)   pelvis drop ";
     put_fixed(s, pose_.pelvis_drop, 3);
     state.push_back(s);
-    s = "zipla / jumps ";
+    s = "z\xC4\xB1pla / jumps ";
     put_i(s, measures_.jumps + measures_.coyote_jumps);
     s += "  ini\xC5\x9F L/H/R ";
     put_i(s, measures_.landings[0]);
@@ -2076,9 +2144,12 @@ bool parse_feel_record(std::string_view text, FeelRecord& out, ReplayError& err)
                 return fail(err, line_no, "'counts' too large");
             }
             have_counts = true;
-            out.marks.reserve(want_marks);
-            out.events.reserve(want_events);
-            out.retunes.reserve(want_retunes);
+            // Reserve at most a bounded amount: a corrupted or hand-edited counts line must not make
+            // the engine allocate gigabytes (exceptions are off: a failed allocation aborts). The
+            // push_back checks against want_* below bound the real sizes.
+            out.marks.reserve(st::min_of(want_marks, lab_detail::record_reserve_cap));
+            out.events.reserve(st::min_of(want_events, lab_detail::record_reserve_cap));
+            out.retunes.reserve(st::min_of(want_retunes, lab_detail::record_reserve_cap));
             continue;
         }
         if (!have_counts || out.strip.empty() || out.session.empty() || !have_feel || out.preset.empty() || !have_start ||

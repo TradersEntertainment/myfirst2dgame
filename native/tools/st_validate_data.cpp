@@ -20,6 +20,7 @@
 #include "st_catalog.h"
 #include "st_chapter.h"
 #include "st_json.h"
+#include "st_loc.h"
 #include "st_validate.h"
 
 namespace {
@@ -118,6 +119,16 @@ int main(int argc, char** argv) {
             if (std::find(chapters.begin(), chapters.end(), id) == chapters.end()) chapters.push_back(id);
         }
     }
+    // loc/tr.json for the reference check (R3)
+    st::Loc loc;
+    {
+        std::string lt;
+        std::vector<std::string> le;
+        if (read_file(data + "/loc/tr.json", lt)) loc.load("tr", "loc/tr.json", lt, le);
+    }
+    const st::FileLoader data_loader = [&data](std::string_view path, std::string& out) {
+        return read_file(data + "/" + std::string(path), out);
+    };
     std::vector<std::pair<std::string, std::string>> inputs;  // display name, path
     for (const std::string& id : chapters) inputs.emplace_back("chapters/" + id + ".json", data + "/chapters/" + id + ".json");
     for (const std::string& f : files) inputs.emplace_back(f, f);
@@ -140,6 +151,9 @@ int main(int argc, char** argv) {
             const st::ValidationReport vr = st::validate_chapter(chapter, catalog);
             for (const std::string& e : vr.errors) r.errors.push_back(in.first + ": " + e);
             for (const std::string& w : vr.warnings) r.warnings.push_back(in.first + ": warning: " + w);
+            std::vector<std::string> refs;
+            st::check_chapter_references(chapter, catalog, data_loader, &loc, refs);
+            for (const std::string& w : refs) r.warnings.push_back(in.first + ": warning: " + w);
         }
         reports.push_back(std::move(r));
     }

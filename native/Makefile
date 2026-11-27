@@ -223,3 +223,39 @@ $(BUILD)/st_motion_dump: $(gcc20_CORE_OBJ) $(MOTION_DUMP_OBJ)
 	@$(gcc20_CXX) $(gcc20_FLAGS) $^ -o $@
 all: $(BUILD)/st_motion_dump
 test-all: $(BUILD)/st_motion_dump
+
+# core fix round (review, 2026-11-27): tonight's MSVC error class was a PARTIAL SNAPSHOT - the
+# Linux gate builds the working tree (CORE_SRC is a wildcard) while the owner's PC builds the
+# commit. Before any commit or push that names a PC round:
+#   make snapshot-check   (0 s) refuses when a file under Sunturn/Source or native is untracked
+#                         or modified (git status --porcelain), i.e. not in the commit
+#   make committed        (~100 s) extracts HEAD's Core + Data + native (git archive) into a new
+#                         directory /tmp/sunturn-committed.XXXXXX, runs the gcc20 tests and
+#                         st_sim --solve-all there (catches stale callers too). The directory is
+#                         left in place and its path printed (delete it by hand when done).
+#   make unity            a one-TU syntax check of every core .cpp; it FAILS today by design
+#                         (anonymous-namespace helpers share names across files), which is why
+#                         Sunturn.Build.cs must keep bUseUnity = false (TECH_SPEC 9.6)
+snapshot-check:
+	@out=$$(git -C .. status --porcelain --untracked-files=all -- Sunturn/Source native); \
+	if [ -n "$$out" ]; then echo "$$out"; echo "snapshot-check: these files are not in the commit - commit them (or leave them out on purpose) before a PC round"; exit 1; fi; \
+	echo "snapshot-check: Sunturn/Source and native match HEAD"
+
+committed:
+	@d=$$(mktemp -d /tmp/sunturn-committed.XXXXXX) && \
+	git -C .. archive HEAD Sunturn/Source/Sunturn/Core Sunturn/Content/Sunturn/Data native | tar -x -C "$$d" && \
+	echo "committed: HEAD $$(git -C .. rev-parse --short HEAD) extracted to $$d" && \
+	$(MAKE) --no-print-directory -C "$$d/native" BUILD="$$d/build" JOBS=$(JOBS) test-one CONFIG=gcc20 && \
+	$(MAKE) --no-print-directory -C "$$d/native" BUILD="$$d/build" "$$d/build/st_sim" && \
+	"$$d/build/st_sim" --data "$$d/Sunturn/Content/Sunturn/Data" --solve-all --quiet; rc=$$?; \
+	echo "committed: the tree is in $$d (delete it by hand when done)"; \
+	if [ $$rc -eq 0 ]; then echo "committed: HEAD builds, tests and solves on its own"; else echo "committed: FAILED on HEAD"; fi; exit $$rc
+
+unity:
+	@mkdir -p $(BUILD)/unity
+	@for f in $(CORE_SRC); do printf '$(HASH)include "%s"\n' "$$(realpath $$f)"; done > $(BUILD)/unity/unity.cpp
+	@g++ -std=c++20 -fsyntax-only -I$(CORE_DIR) $(BUILD)/unity/unity.cpp 2> $(BUILD)/unity/unity.log; rc=$$?; \
+	n=$$(grep -c "error:" $(BUILD)/unity/unity.log); \
+	echo "unity: $$n error(s) compiling every core .cpp as one TU (log: $(BUILD)/unity/unity.log)"; exit $$rc
+
+.PHONY: snapshot-check committed unity

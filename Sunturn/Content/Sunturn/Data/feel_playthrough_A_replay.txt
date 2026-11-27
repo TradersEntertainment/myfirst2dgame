@@ -1,0 +1,312 @@
+# Sunturn - the feel lab strip (his laboratuvari): a record. Format 1.
+#
+# Plain text, one item per line; '#' starts a comment (to the end of the line); blank lines are
+# ignored. Steps are the body's fixed steps of 1/120 s (st::step_body), numbered from 0.
+#   sunturn_feel_replay 1          format and version (first line that is not a comment)
+#   strip defaults                 the strip: stdemo::default_strip() (== probe_feel.json "collision")
+#   session <word>                 "script", or when the owner's session began
+#   feel <digest>                  feel_text_hash of feel.json at the start (information only)
+#   preset <key>                   the preset at the start: 1 2 3, or '-' for none
+#   start <x> <y>                  her feet at the start (st::place_body)
+#   tunes <n>                      then n lines 'tune <key> <value>': the numbers at the start are
+#                                  st::feel_defaults() with these fields changed
+#   counts <steps> <marks> <events> <retunes>
+#   in <n> <move> <buttons>        the next n steps all get this input; buttons: w walk, d down,
+#                                  J / j jump pressed / held, S / s strike, C / c cap, H / h hands,
+#                                  P the press came from the pad, '-' none (in this order)
+#   ev <step> <kind> <detail> <speed> <x> <y> <segment>
+#                                  a body event of that step, in order (st::BodyEvents)
+#   retune <at> <preset> <n>       after <at> steps (and the marks there) the numbers become
+#                                  st::feel_defaults() with the n 'tune' lines that follow (keys 1-3, F5)
+#   mark <at> <name> <digest>      a capture point after <at> steps and stdemo::lab_digest there
+#   end <steps> <digest>           the last line: the step count and the final digest
+# Numbers: a float is a small integer ("0", "1", "-1") or its IEEE-754 bit pattern written as
+# 'x' and 8 hex digits, as in the light maquette's records (st_demo_replay.h), so it reads back bit
+# for bit; digests are 16 hex digits. Read by Shell/Demo/st_feel_lab.cpp (parse_feel_record);
+# natively: native/demo feel_tool replay <file>; in the engine: -SunturnProbeFile=probe_feel
+# -SunturnDemoReplay=<file>.
+
+sunturn_feel_replay 1
+strip defaults
+session script
+feel e99b7ba745319b14
+preset -
+start x41f33333 0
+tunes 0
+counts 5332 17 112 3
+mark 0 sec0_start f28aa6afcc497b53
+in 60 0 -
+mark 60 sec1_run_stop_turn a5a79f45a358ef53
+in 38 1 -
+in 14 0 -
+ev 99 footstep 0 x400f1907 x41fb3174 0 3
+in 42 -1 -
+in 36 1 -
+ev 154 turn_skid 0 x4047dac3 x41f30a3b 0 3
+ev 154 footstep 1 x4047dac3 x41f2d4f0 0 3
+in 26 0 -
+ev 191 footstep 0 x400f1907 x41f80967 0 3
+in 60 1 w
+ev 272 footstep 1 x3fb33333 x41fd9fe2 0 3
+in 24 0 -
+mark 300 sec2_jumps b52d95eb672d0ad6
+in 68 -1 w
+ev 355 footstep 0 x3fb33333 x41f9220c 0 3
+in 24 0 -
+in 1 0 Jj
+ev 392 took_off 0 x4073fa65 x41f7c064 0 -1
+in 1 0 j
+in 60 0 -
+ev 437 landed 0 x4080096b x41f7c064 0 3
+in 1 0 Jj
+ev 454 took_off 0 x4073fa65 x41f7c064 0 -1
+in 71 0 j
+ev 516 landed 0 x4097bab5 x41f7c064 0 3
+in 12 0 -
+in 32 -1 w
+ev 546 footstep 1 x3fb33333 x41f71afe 0 3
+in 24 0 -
+in 1 1 Jj
+ev 594 took_off 0 x4073fa65 x41f4b27f 0 -1
+in 63 1 j
+ev 656 landed 0 x4097bab5 x41ff3294 0 3
+in 26 0 -
+ev 661 footstep 0 x3f83ecfc x41ffcc9a 0 3
+in 156 -1 w
+ev 744 footstep 1 x3fb33333 x41fa79f5 0 3
+ev 804 footstep 0 x3fb33333 x41f4e049 0 3
+in 24 0 -
+in 36 1 -
+ev 896 footstep 1 x40666666 x41f7cd73 0 3
+in 40 0 d
+in 12 0 -
+mark 952 sec3_wall_steps 260f06c8d122af4d
+in 144 1 w
+ev 955 footstep 0 x3f8ba2e9 x41fd582e 0 3
+ev 1016 footstep 1 x3fb33333 x42018480 0 3
+ev 1076 footstep 0 x3fb33333 x42045138 0 3
+in 24 0 -
+in 1 1 Jj
+ev 1120 took_off 0 x4073fa65 x420555a7 0 -1
+in 55 1 j
+ev 1131 mantled 0 0 x42066666 x3f19999a 4
+ev 1174 mantle_ended 0 0 x4207b333 x3f19999a 4
+in 18 0 -
+in 178 1 w
+ev 1221 took_off 2 0 x4208ee64 x3f19999a -1
+ev 1256 landed 0 x40a3cccd x420a907a 0 7
+ev 1263 footstep 1 x3fb33333 x420ae418 0 7
+ev 1323 footstep 0 x3fb33333 x420db0d0 x3eb851ec 10
+in 24 0 -
+mark 1396 sec4_ledge_mantle a150c47ba1def7e5
+in 20 -1 w
+ev 1406 footstep 1 x3fb33333 x420fa514 x3f0a3d71 12
+in 24 0 -
+in 22 1 -
+in 1 1 Jj
+ev 1462 took_off 0 x40a823b6 x42110059 x3f0a3d71 -1
+in 59 1 j
+ev 1496 mantled 0 0 37 x3fdeb852 14
+in 18 1 -
+ev 1539 mantle_ended 0 0 x42154ccd x3fdeb852 14
+in 12 0 -
+mark 1552 sec5_gap_fall f1e0e0539be8bca1
+in 84 1 w
+ev 1561 footstep 0 x3fb33333 x4215ab70 x3fdeb852 14
+ev 1621 footstep 1 x3fb33333 x42187828 x3fdeb852 14
+in 24 0 -
+in 108 1 w
+ev 1704 footstep 0 x3fb33333 x421b4196 x3fdeb852 14
+ev 1705 took_off 2 0 x421b4d88 x3fdeb852 -1
+ev 1766 landed 1 x41180000 x421e2632 xbeeb851f 17
+in 24 0 -
+mark 1792 sec6_ceiling c3c3e146a069f885
+in 176 1 w
+ev 1800 footstep 1 x3fb33333 x421e9a5c xbeeb851f 17
+ev 1860 footstep 0 x3fb33333 x42216714 xbeeb851f 17
+ev 1920 footstep 1 x3fb33333 x422433cc xbeeb851f 17
+in 24 0 -
+in 1 0 Jj
+ev 1992 took_off 0 x4073fa65 x422686b3 xbeeb851f -1
+in 47 0 j
+ev 2001 head_bump 0 x40277979 x422686b3 xbe4cccd0 19
+ev 2027 landed 0 x4052999a x422686b3 xbeeb851f 17
+in 12 0 -
+in 62 1 w
+ev 2060 footstep 0 x3fb33333 x4226d964 xbeeb851f 17
+in 24 0 -
+in 1 0 Jj
+ev 2138 took_off 0 x4073fa65 x422973f7 xbeeb851f -1
+in 59 0 j
+ev 2147 corner_corrected 0 x3d80844a x4229b439 xbe49d6a7 19
+in 20 0 -
+ev 2200 landed 0 x4097bab5 x4229b439 xbeeb851f 17
+mark 2218 sec7_second_pass 19e22a10b10278ed
+in 1 0 Hh
+in 1 0 h
+in 36 0 -
+in 80 1 -
+ev 2303 footstep 0 x40666666 x41fd4137 0 3
+in 1 1 Jj
+ev 2336 took_off 0 x40a823b6 x420277a1 0 -1
+in 53 1 j
+in 70 1 -
+ev 2416 landed 0 x40b9618c x420c2fd9 x3e3851ec 8
+ev 2437 footstep 1 x40666666 x420eb4f1 x3f0a3d71 12
+in 1 1 Jj
+ev 2460 took_off 0 x40a823b6 x421158c1 x3f0a3d71 -1
+in 59 1 j
+ev 2494 mantled 0 0 37 x3fdeb852 14
+in 18 1 -
+ev 2537 mantle_ended 0 0 x42154ccd x3fdeb852 14
+in 12 0 -
+mark 2550 sec8_gap_jump a3b19dd7972fa3c8
+in 2 -1 w
+in 20 0 -
+in 46 1 -
+ev 2575 footstep 0 x3f8ba2e9 x421553a4 x3fdeb852 14
+in 1 1 Jj
+ev 2618 took_off 0 x40a823b6 x421a05de x3fdeb852 -1
+in 59 1 j
+in 26 1 -
+ev 2702 landed 0 x40d1618c x422438f6 x3fdeb852 18
+in 26 0 -
+ev 2707 footstep 1 x3faeed79 x42249d9e x3fdeb852 18
+mark 2730 sec9_drop_roll bbee58d31bbfce77
+in 12 1 w
+in 24 0 -
+in 142 1 -
+ev 2806 footstep 0 x40666666 x422985fb x3fdeb852 18
+ev 2808 took_off 2 0 x4229c36b x3fdeb852 -1
+ev 2869 landed 2 x41180000 x42311543 xbeeb851f 17
+ev 2869 rolled 0 x404f5c28 x42311543 xbeeb851f 17
+ev 2907 roll_ended 0 x404f5c28 x42352fe7 xbeeb851f 17
+in 26 0 -
+ev 2913 footstep 1 x3f383161 x42357ccd xbeeb851f 17
+mark 2934 sec10_mantle_cancel e8518e2b90362946
+in 12 1 w
+in 24 0 -
+in 1 1 Jj
+ev 2970 took_off 0 x4073fa65 x423622cb xbeeb851f -1
+in 11 1 j
+ev 2981 mantled 0 0 x42373333 x3e0f5c29 22
+in 24 1 -
+in 1 1 Jj
+ev 3006 mantle_ended 1 0 x423735de x3e0f5c29 22
+ev 3006 took_off 0 x4073fa65 x423735de x3e0f5c29 -1
+in 35 1 j
+in 44 0 -
+ev 3068 landed 0 x4097bab5 x423b199a x3e0f5c29 22
+mark 3086 sec11_drop_hard 7ffbee1c163a4d7c
+in 72 -1 w
+ev 3094 footstep 0 x3fb33333 x423ac6e9 x3e0f5c29 22
+ev 3154 footstep 1 x3fb33333 x4237fa31 x3e0f5c29 22
+in 24 0 -
+in 22 1 -
+in 1 1 Jj
+ev 3204 took_off 0 x40a823b6 x42399d22 x3e0f5c29 -1
+in 47 1 j
+ev 3225 mantled 0 0 47 x3f91eb85 24
+in 18 1 -
+ev 3268 mantle_ended 0 0 x423d4ccd x3f91eb85 24
+in 18 0 -
+in 132 1 w
+ev 3302 footstep 0 x3fb33333 x423decb4 x3f91eb85 24
+ev 3362 footstep 1 x3fb33333 x4240b96c x3f91eb85 24
+ev 3366 took_off 2 0 x4240e934 x3f91eb85 -1
+ev 3419 landed 1 x4107e667 x4243624e xbeeb851f 27
+in 24 0 -
+mark 3444 sec12_void_cut 9226fd8e4f24f807
+in 166 1 w
+ev 3452 footstep 0 x3fb33333 x4243d678 xbeeb851f 27
+ev 3512 footstep 1 x3fb33333 x4246a330 xbeeb851f 27
+ev 3572 footstep 0 x3fb33333 x42496fe8 xbeeb851f 28
+in 48 0 -
+in 122 1 w
+ev 3679 footstep 1 x3fb33333 x424c3956 xbeeb851f 28
+ev 3728 took_off 2 0 x424e82a8 xbeeb851f -1
+ev 3748 void_cut 0 0 x424f7190 xbf1bb334 -1
+ev 3778 respawned 0 0 x4249b794 xbeeb851f 28
+in 18 0 -
+mark 3798 sec13_coyote 762fe2f98e146c86
+in 6 1 w
+in 24 0 -
+in 50 1 -
+ev 3854 footstep 0 x40666666 x424c8f4a xbeeb851f 28
+ev 3871 took_off 2 0 x424e9982 xbeeb851f -1
+in 1 1 Jj
+ev 3878 took_off 1 x40a823b6 x424f51d2 xbef08f5d -1
+in 47 1 j
+in 64 0 -
+ev 3962 landed 0 x40d1618c x425984ea xbeeb851f 33
+ev 3967 footstep 1 x3f877f68 x4259d3e2 xbeeb851f 33
+mark 3990 sec14_buffer 774d48244a9f9e83
+in 76 -1 w
+ev 4049 footstep 0 x3fb33333 x42573768 xbeeb851f 33
+in 24 0 -
+in 40 1 -
+in 1 1 Jj
+ev 4130 took_off 0 x40a823b6 x425a67ff xbeeb851f -1
+in 47 1 j
+in 32 1 -
+in 1 1 Jj
+in 47 1 j
+ev 4214 landed 0 x40d1618c x42649b17 xbeeb851f 33
+ev 4215 took_off 0 x40a823b6 x42649b17 xbeeb851f -1
+in 66 0 -
+ev 4296 landed 0 x40ce5b0a x426e7207 xbeeb851f 33
+ev 4301 footstep 1 x3f877f68 x426ec0ff xbeeb851f 33
+mark 4324 sec15_presets b57065614dc5a22a
+in 182 -1 w
+ev 4383 footstep 0 x3fb33333 x426c2485 xbeeb851f 33
+ev 4443 footstep 1 x3fb33333 x426957cd xbeeb851f 33
+ev 4503 footstep 0 x3fb33333 x42668b15 xbeeb851f 33
+in 26 0 -
+retune 4530 2 4
+tune jump_apex_steps 42
+tune fall_gravity x41e1999a
+tune terminal_speed x412a3d71
+tune hard_landing_speed x4100f5c3
+in 38 1 -
+in 1 1 Jj
+ev 4570 took_off 0 x40bb646f x426a2578 xbeeb851f -1
+in 71 1 j
+in 4 1 -
+ev 4644 landed 0 x40e620ae x42732560 xbeeb851f 33
+in 26 0 -
+ev 4649 footstep 1 x3faeed79 x42738a08 xbeeb851f 33
+in 102 1 w
+ev 4729 footstep 0 x3fb33333 x42764680 xbeeb851f 33
+in 26 0 -
+retune 4798 3 4
+tune jump_apex_steps 52
+tune fall_gravity x4191999a
+tune terminal_speed x4108cccd
+tune hard_landing_speed x40d00000
+in 38 1 -
+ev 4829 footstep 1 x40666666 x427b5391 xbeeb851f 33
+in 1 1 Jj
+ev 4838 took_off 0 x40989e90 x427c4951 xbeeb851f -1
+in 71 1 j
+in 22 1 -
+ev 4931 landed 0 x40bb3a67 x4283c871 xbeeb851f 33
+in 26 0 -
+ev 4936 footstep 0 x3f877f68 x4283efee xbeeb851f 33
+in 54 1 w
+in 26 0 -
+retune 5036 1 0
+in 38 1 -
+ev 5063 footstep 1 x40666666 x4286740e xbeeb851f 33
+in 1 1 Jj
+ev 5076 took_off 0 x40a823b6 x42872c5e xbeeb851f -1
+in 71 1 j
+in 14 1 -
+ev 5160 landed 0 x40d1618c x428c45ea xbeeb851f 33
+in 26 0 -
+ev 5165 footstep 0 x3faeed79 x428c783f xbeeb851f 33
+mark 5188 sec16_end 036da123a7ef2596
+in 120 1 w
+ev 5245 footstep 1 x3fb33333 x428dd67a xbeeb851f 33
+ev 5305 footstep 0 x3fb33333 x428f3cd6 xbeeb851f 33
+in 24 0 -
+end 5332 e7ccd901654005d1

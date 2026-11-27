@@ -43,15 +43,15 @@ def build(ids, out, labels=None, title=None, root=None, row_keys=None):
     col_w = 520 if n <= 6 else max(300, int((3840 - 2 * M - 240 - gap * (n - 1)) / n))
     W = 2 * M + 240 + n * col_w + (n - 1) * gap
     ROWS = {
-        'key': ('Kapak (anahtar görüntü)', 'gece, diz çökmüş, kibrit ve fener', int(col_w * 9 / 16)),
+        'key': ('Kapak', 'gece, diz çökmüş', int(col_w * 1.32)),
         'turn': ('Atölye, üç çeyrek', 'aynı ölçek, aynı ışık', None),
         'front': ('Atölye, ön', 'aynı ölçek, aynı ışık', None),
         'back': ('Atölye, arka', 'aynı ölçek, aynı ışık', None),
-        'face': ('Yüz, üç çeyrek', 'atölye ışığı, doku olduğu gibi', int(col_w * 1.2)),
+        'face': ('Yüz, üç çeyrek', 'atölye ışığı', int(col_w * 1.2)),
         'portrait': ('Yüz, mum ışığında', 'tek sıcak ışık, alçaktan', col_w),
         'hands': ('Eller', 'sağ el', col_w),
         'nape': ('Ense', 'saç ve yaka arkadan', col_w),
-        'weights': ('Eteğin bacak ağırlığı', 'sarı = bacağa tam bağlı', int(col_w * 0.6)),
+        'weights': ('Eteğin bacak ağırlığı', 'sarı: bacağa bağlı', int(col_w * 0.6)),
         'night': ('Gece, oyun boyu ×3', 'aynı kamera, aynı ışık', col_w),
         'sil': ('Siluet, 1:1', 'ayakta · koşu · 40 px', None),
     }
@@ -107,6 +107,9 @@ def build(ids, out, labels=None, title=None, root=None, row_keys=None):
             pic = None
             if key == 'key' and m.get('key'):
                 pic = _img(root, i, 'key.jpg')
+                if pic is not None:      # the figure's part of the frame (her place is fixed by the camera solve)
+                    W_, H_ = pic.size
+                    pic = pic.crop((int(0.47 * W_), int(0.15 * H_), int(0.79 * W_), int(0.90 * H_)))
             elif key in ('turn', 'front', 'back'):
                 pic = turn_imgs[key][c]
                 if pic is not None:

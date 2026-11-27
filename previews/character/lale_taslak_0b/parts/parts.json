@@ -7,26 +7,22 @@
  "timing_s": {
   "atelier": 108.3,
   "peers": 0.0,
-  "world": 377.3,
-  "render_total": 647.5,
+  "world": 112.2,
+  "render_total": 280.6,
   "compose": 0.7,
-  "key": 270.2
+  "key": 168.4
  },
  "log": [
   "figure rigged.glb: 51136 triangles, rig yes (80 joints), front rig (high): the toes (foot -> ball bones) and the left-right axis of the shoulders agree within 0 deg",
   "  geometry cue alone points 0 deg from the rig front (high)",
-  "rendered world_night_full.png 1920x1080 8 spp in 95.3 s",
-  "rendered world_night_3x.png 720x720 16 spp in 58.5 s",
-  "rendered world_morning_full.png 1920x1080 4 spp in 73.3 s",
-  "rendered world_morning_3x.png 720x720 8 spp in 38.7 s",
-  "rendered world_noon_full.png 1920x1080 4 spp in 69.4 s",
-  "rendered world_noon_3x.png 720x720 8 spp in 31.4 s",
+  "rendered world_night_full.png 1920x1080 8 spp in 76.8 s",
+  "rendered world_night_3x.png 720x720 16 spp in 32.0 s",
   "figure rigged.glb: 51136 triangles, rig yes (80 joints), front rig (high): the toes (foot -> ball bones) and the left-right axis of the shoulders agree within 0 deg",
   "  geometry cue alone points 0 deg from the rig front (high)",
-  "rendered key.png 1920x1080 20 spp in 268.1 s"
+  "rendered key.png 1920x1080 20 spp in 166.8 s"
  ],
- "title": "lale_taslak_0b — taslak Lale",
- "idea": "Tripo 3. setin taslağı: uzun kömür rengi yün palto, kök boya atkı, keten yaka — bugüne kadarki tek Lale",
+ "title": "lale_taslak_0b",
+ "idea": "",
  "front": {
   "method": "rig",
   "vector": [
@@ -549,9 +545,9 @@
     669.8
    ],
    "oklab_L": {
-    "mean": 0.237,
-    "p5": 0.123,
-    "p98": 0.413
+    "mean": 0.227,
+    "p5": 0.116,
+    "p98": 0.387
    },
    "chroma_p95": 0.046
   },
@@ -633,6 +629,7 @@
    "ik hand_l: off its target by 3.7 cm, pole angle -155",
    "ik hand_r: off its target by 7.1 cm, pole angle 150",
    "pose p8_diz_cokme: lowest point moved 1.1 cm to the ground",
+   "prop match: base at (0.13, -0.41, 0.62)",
    "stand-ins: braid, lighter, pole",
    "key: flame at (1229, 756) px, head at (1155, 307) px of 1920x1080"
   ],

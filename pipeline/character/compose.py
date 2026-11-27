@@ -61,8 +61,10 @@ class Canvas:
 
 
 def _open(parts, name):
+    if not name:
+        return None
     p = os.path.join(parts, name)
-    return Image.open(p) if name and os.path.exists(p) else None
+    return Image.open(p) if os.path.exists(p) else None
 
 
 def _sil_on_grey(sil_img, pad=(14, 12)):

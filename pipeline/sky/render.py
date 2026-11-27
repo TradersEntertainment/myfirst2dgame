@@ -274,12 +274,14 @@ def moon_albedo(lat, lon):
     p = np.stack([np.cos(np.radians(lat)) * np.cos(np.radians(lon)), np.cos(np.radians(lat)) * np.sin(np.radians(lon)),
                   np.sin(np.radians(lat))], axis=-1)
     edge = model.fbm(p, octaves=4, base=4.0)
+    dark = np.zeros_like(lat)
     for la, lo, rla, rlo, f in _MARIA:
         dl = (lon - lo + 180) % 360 - 180
-        d = np.sqrt(((lat - la) / rla) ** 2 + (dl / rlo) ** 2) + 0.35 * (edge - 0.5)
-        w = 1.0 - model.smoothstep(0.75, 1.05, d)
-        a = a * (1 - w) + a * f * w
-    tex = 0.86 + 0.28 * model.fbm(p + 9.0, octaves=5, base=9.0)
+        d = np.sqrt(((lat - la) / (1.25 * rla)) ** 2 + (dl / (1.25 * rlo)) ** 2) + 0.55 * (edge - 0.5)
+        w = 1.0 - model.smoothstep(0.55, 1.3, d)
+        dark = np.maximum(dark, w * (1.0 - f))           # maria merge into one dark sea, no stacking
+    a = a * (1.0 - dark)
+    tex = 0.95 + 0.10 * model.fbm(p + 9.0, octaves=5, base=9.0)
     a = a * tex
     for la, lo, r, f in _CRATERS:
         dl = (lon - lo + 180) % 360 - 180

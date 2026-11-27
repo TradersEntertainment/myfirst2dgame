@@ -14,6 +14,7 @@
 #include "Shell/SunturnFrame.h"
 #include "Shell/Demo/st_demo.h"   // the light maquette's portable logic (no Unreal headers)
 #include "Shell/Demo/st_demo_replay.h"   // its replay records (no Unreal headers)
+#include "Shell/Demo/st_feel_lab.h"      // the feel lab strip, phase A (no Unreal headers)
 
 class FSunturnDiagnostics;
 class USunturnAssetLibrary;
@@ -124,6 +125,15 @@ public:
 	// Logs the summary line ("replay finished: ... RESULT OK|FAILED"); true when everything matched.
 	bool FinishDemoReplay();
 
+	// ---- the feel lab strip (probe_feel.json, "demo": "feel_lab"; SunturnProbeDemo.cpp) ----
+	// The same replay calls above play a feel lab record ("sunturn_feel_replay 1") when the lab runs.
+	bool IsFeelLab() const { return bFeelLab; }
+	// The recorded input of the next lab step (the -SunturnDemoReplayKeys path; false when none is left).
+	bool GetFeelReplayNextInput(stdemo::LabInput& Out) const;
+	// Writes the owner's session record now (the director calls it in EndPlay, so a quit keeps the
+	// last seconds and a session shorter than 10 s still leaves its file). Does nothing in a replay.
+	void FlushFeelSession() { SaveFeelSession(); }
+
 	// q = yaw * pitch * roll in scene space (degrees; TECH_SPEC 3).
 	static FSunturnQuatS MakeRotation(float YawDeg, float PitchDeg, float RollDeg);
 
@@ -137,6 +147,14 @@ private:
 	void LogDemoReplayMismatches();
 	void BuildDemoUi(const FSunturnProbeUiInfo& Info, TArray<FSunturnUiCmd>& Ui) const;
 	void AddHourDial(TArray<FSunturnUiCmd>& Ui, float DialHour) const;
+	void LoadFeelLab(const st::json::Value* Root, FSunturnDiagnostics& Diag);
+	void UpdateFeelLab(float DeltaSeconds, const FSunturnInput& Input, FSunturnFrame& Out);
+	void DrawFeelLab(FSunturnFrame& Out);
+	void LogFeelLab();
+	void SaveFeelSession();
+	bool LoadFeelReplay(const FString& DataDir, const FString& FileName, FSunturnDiagnostics& Diag);
+	void NoteFeelReplayMarks();
+	void BuildFeelLabUi(const FSunturnProbeUiInfo& Info, TArray<FSunturnUiCmd>& Ui) const;
 	void AddDemoPart(const FSunturnDemoPart& Part, int32 Id, const FSunturnVecS& Origin, float PartFacing, float Weight,
 		float Kneel, TArray<FSunturnDynamicState>& Out) const;
 
@@ -226,4 +244,21 @@ private:
 	int32 ReplayKeyDiffs = 0;          // keys mode: updates whose levels differed from the record
 	FString ReplayFirstBadMark;
 	TArray<int32> ReplayMarksHit;
+
+	// ---- the feel lab strip ----
+	bool bFeelLab = false;
+	bool bFeelOverlay = false;           // F1: the lab's live numbers (beside the diagnostics overlay)
+	stdemo::FeelLab FeelLab;
+	stdemo::StickShaper FeelStick;       // ACTION 2.2: circular deadzone 0.30, length clamp, blowback filter
+	stdemo::FeelRecorder FeelSession;    // the owner's session, written to Saved/ every 10 s
+	bool bFeelRecording = false;
+	FString FeelSessionPath;
+	float FeelNextSaveAt = 0.0f;
+	uint32 FeelSavedSteps = 0xFFFFFFFFu;
+	stdemo::FeelRecord FeelReplayRecord;
+	stdemo::FeelReplay FeelReplayer;
+	int32 FeelMismatchesLogged = 0;
+	TMap<FString, FString> FeelTexts;    // probe_feel.json "texts" (Turkish first, *_en English)
+	TArray<FString> FeelHelp;
+	TMap<FString, FString> FeelLooks;    // probe_feel.json "looks": mannequin tints
 };

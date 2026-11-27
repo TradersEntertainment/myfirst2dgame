@@ -36,8 +36,27 @@ import sys
 RULES = [
     "banned-ident", "all-caps", "preprocessor", "exceptions", "locale", "header", "iwyu",
     "unknown-std", "bare-std", "long", "u8-literal", "global-init", "using-std", "pragma-once",
-    "whitespace",
+    "whitespace", "adl-std", "assign-in-cond", "unsigned-neg",
 ]
+
+# std algorithms and <cmath> functions that must be called qualified: an unqualified call finds
+# them only by ADL through libstdc++'s transitive includes, which MSVC's STL does not provide
+# (and the iwyu rule only sees std::-qualified tokens). Review finding, 2026-11-27. Generic names
+# the core defines itself (st::rotate, ...) are deliberately not listed.
+ADL_STD_CALLS = {
+    "sort", "stable_sort", "partial_sort", "nth_element", "lower_bound", "upper_bound", "equal_range",
+    "binary_search", "accumulate", "iota", "min_element",
+    "max_element", "minmax_element", "any_of", "all_of", "none_of", "find_if", "find_if_not", "count_if",
+    "remove_if", "replace_if", "for_each", "copy_if", "fill_n",
+    "sqrt", "sqrtf", "sin", "cos", "tan", "asin", "acos", "atan", "atan2", "pow", "exp", "log", "log2",
+    "log10", "floor", "ceil", "fabs", "fmod", "round", "trunc", "hypot", "isnan", "isfinite", "isinf",
+    "lround", "copysign", "cbrt",
+}
+ADL_DECL_BEFORE = re.compile(r"(\b(float|double|int|bool|void|auto|inline|constexpr|static|char|unsigned)|[\w>]\s*[*&]?)\s+$")
+# if ((x = y)) / while ((x = y)): MSVC C4706 under /W4 (gcc and clang accept the extra parentheses)
+ASSIGN_IN_COND = re.compile(r"\b(if|while)\s*\(\s*\(([^()]*)\)\s*\)")
+# unary minus on an unsigned operand: MSVC C4146 (an error under /sdl)
+UNSIGNED_NEG = re.compile(r"(^|[=(,?:!&|<>+*/%\[{]|\breturn)\s*-\s*(static_cast\s*<\s*(std::)?(uint(8|16|32|64)_t|size_t|unsigned)\b|[0-9][0-9a-fA-FxX]*[uU]+[lL]*\b)")
 
 # Identifiers banned anywhere (TECH_SPEC 4.1 list + common Windows lowercase/CamelCase macros).
 BANNED_IDENTS = {
@@ -323,6 +342,21 @@ def lint_text(path: str, text: str, is_header: bool) -> list[Finding]:
                         + (f" (or {', '.join('<'+h+'>' for h in hdrs[1:])})" if len(hdrs) > 1 else ""))
         if re.search(r"\busing\s+namespace\s+std\b", l):
             add(ln, 1, "using-std", "'using namespace std' is banned")
+        # ---- unqualified std algorithm / cmath calls (ADL), C4706, C4146
+        for m in re.finditer(r"(?<![\w.:>])([a-z_][a-z0-9_]*)\s*\(", l):
+            name = m.group(1)
+            if name not in ADL_STD_CALLS:
+                continue
+            before = l[:m.start(1)]
+            keyword_before = re.search(r"\b(return|case|else|do|co_return)\s*$", before)
+            if before.rstrip().endswith(("->", ".", "::")) or (ADL_DECL_BEFORE.search(before) and not keyword_before):
+                continue
+            add(ln, m.start(1) + 1, "adl-std", f"unqualified call '{name}(': write std::{name} (MSVC does not find it by ADL)")
+        for m in ASSIGN_IN_COND.finditer(l):
+            if re.search(r"(?<![=!<>])=(?!=)", m.group(2)):
+                add(ln, m.start() + 1, "assign-in-cond", f"assignment inside {m.group(1)} ((...)): MSVC C4706; assign first, then test")
+        for m in UNSIGNED_NEG.finditer(l):
+            add(ln, m.start(2) + 1, "unsigned-neg", "unary minus on an unsigned value: MSVC C4146; write 0u - x or use a signed type")
 
     # ---- file-scope dynamic initialisation
     depth_kinds: list[str] = []  # 'ns' or 'other'
@@ -420,6 +454,12 @@ SELF_TESTS = [
     ("whitespace", "int a;\t\n"),
     ("whitespace", "int a; \n"),
     ("whitespace", "int a;"),
+    ("adl-std", "#include <algorithm>\n#include <vector>\nvoid f(std::vector<int>& v) { sort(v.begin(), v.end()); }\n"),
+    ("adl-std", "#include <cmath>\nfloat f(float x) { return floor(x); }\n"),
+    ("assign-in-cond", "int f(int y) { int x = 0; if ((x = y)) return 1; return x; }\n"),
+    ("assign-in-cond", "int f(int y) { int x = 0; while ((x = y - 1)) y = x; return y; }\n"),
+    ("unsigned-neg", "#include <cstdint>\nstd::uint32_t f(std::int32_t u) { std::uint32_t w = -static_cast<std::uint32_t>(u); return w; }\n"),
+    ("unsigned-neg", "unsigned f() { return -1u; }\n"),
 ]
 
 SELF_CLEAN = [
@@ -429,6 +469,10 @@ SELF_CLEAN = [
     "#include <cstdint>\nstruct A { float time = 0.0f; };\nfloat g(A a) { return a.time; }\n",
     "int f(int x) { return x; }  // lint-allow(banned-ident): demonstration of suppression syntax\n",
     "namespace st {\nconstexpr float pi_f = 3.14f;\nconst char* const names[] = {\"a\", \"b\"};\n}  // namespace st\n",
+    "#include <algorithm>\n#include <cmath>\n#include <vector>\nstruct C { void sort(); float floor(float x) const; };\n"
+    "float g(C& c, std::vector<int>& v, float x) { c.sort(); std::sort(v.begin(), v.end()); return c.floor(x) + std::floor(x); }\n",
+    "int f(int x, int y) { if ((x == y)) return 1; if ((x <= y)) return 2; return x - 1 - y; }\n",
+    "#include <cstdint>\nstd::int32_t f(std::int32_t a, std::uint32_t b) { return a - static_cast<std::int32_t>(b - 1u) + -static_cast<std::int32_t>(b); }\n",
 ]
 
 

@@ -178,6 +178,8 @@ Hit find_support(const Collision& c, const BodyTuning& t, Vec2 pos, float up, fl
 
 // The lowest ceiling over the footprint between the head and head + dy (dy >= 0): the underside
 // of solid floors and the bottom end of a wall inside the footprint. One-way ledges never are.
+// A ceiling the box top already overlaps (anywhere in its upper half, for example after a
+// place_body under a low ceiling) is found too, with y below the head: the rise stops at once.
 Hit find_ceiling(const Collision& c, const BodyTuning& t, Vec2 pos, float dy) {
     Hit h;
     const float hw = t.p.box_width * 0.5f;
@@ -198,7 +200,7 @@ Hit find_ceiling(const Collision& c, const BodyTuning& t, Vec2 pos, float dy) {
             if (!(bottom.x > xl && bottom.x < xr)) continue;
             u = bottom.y;
         }
-        if (u < head - contact_tol || u > head + dy) continue;
+        if (u < pos.y + 0.5f * t.p.box_height || u > head + dy) continue;
         if (!h.found || u < h.y) {
             h.found = true;
             h.y = u;
@@ -206,6 +208,21 @@ Hit find_ceiling(const Collision& c, const BodyTuning& t, Vec2 pos, float dy) {
         }
     }
     return h;
+}
+
+// Headroom for a step up (2.3 step_up): is the box with its feet at `feet` free of solid segments
+// above the feet? Shrunk by 1 mm, so the tread she stands on and a riser she touches never count.
+bool headroom_clear(const Collision& c, const BodyTuning& t, Vec2 feet) {
+    const float hw = t.p.box_width * 0.5f;
+    const float x0 = feet.x - hw + 1.0e-3f;
+    const float x1 = feet.x + hw - 1.0e-3f;
+    const float y0 = feet.y + 1.0e-3f;
+    const float y1 = feet.y + t.p.box_height - 1.0e-3f;
+    for (const CollisionSegment& s : c.segments) {
+        if (s.kind == SegmentKind::OneWay || !blocks_body(s) || !collision_segment_usable(s)) continue;
+        if (segment_hits_box(s, x0, y0, x1, y1)) return false;
+    }
+    return true;
 }
 
 // Is the box at pos free of solid segments (shrunk by 1 cm on every side)?
@@ -595,9 +612,10 @@ void air_move(BodyMotion& s, const BodyInput& in, const BodyTuning& t, const Col
                 s.pos.y += dy;
                 emit(out, BodyEventKind::CornerCorrected, 0, shift, s.pos, ce.seg);
             } else {
-                s.pos.y = ce.y - p.box_height;
+                const bool overlapping = ce.y < s.pos.y + p.box_height - contact_tol;
+                if (!overlapping) s.pos.y = ce.y - p.box_height;  // an overlap stops where it is (t = 0)
                 emit(out, BodyEventKind::HeadBump, 0, s.vel.y, s.pos, ce.seg);
-                if (p.ceiling_grace_steps > 0) {
+                if (p.ceiling_grace_steps > 0 && !overlapping) {
                     s.grace_vy = s.vel.y;
                     s.ceiling_grace_left = p.ceiling_grace_steps;
                 }
@@ -677,7 +695,14 @@ void step_ground(BodyMotion& s, const BodyInput& in, const BodyTuning& t, const 
     if (hit >= 0 && std::fabs(mx) < std::fabs(dx)) s.vel.x = 0.0f;
     s.pos.y += sv.y * body_step_dt;
 
-    const Hit su = find_support(c, t, s.pos, p.step_up, p.step_up);
+    Hit su = find_support(c, t, s.pos, p.step_up, p.step_up);
+    if (su.found && su.y > s.pos.y + contact_tol && !headroom_clear(c, t, Vec2{s.pos.x, su.y})) {
+        // 2.3 step up only where the raised box fits: under a low ceiling the step blocks her as a
+        // wall does (she never stands with her head inside a ceiling).
+        s.pos.x -= mx;
+        s.vel.x = 0.0f;
+        su = find_support(c, t, s.pos, p.step_up, p.step_up);
+    }
     if (!su.found) {
         // stepped (or rolled) off an edge: coyote time starts
         if (rolling) emit(out, BodyEventKind::RollEnded, 2, 0.0f, s.pos, s.support);
@@ -716,10 +741,14 @@ void step_ground(BodyMotion& s, const BodyInput& in, const BodyTuning& t, const 
         --s.stored_left;
     }
 
-    // A14.2 the safe foothold: fully on still, safe ground for safe_foothold_steps.
+    // A14.2 the safe foothold: "a landing that lasted >= 6 steps on authored safe ground". The
+    // foothold is where the stretch began (the landing spot, or where she first stood fully on safe
+    // ground), committed once the stretch has lasted safe_foothold_steps; it does not follow her
+    // along the stretch, or a cut would return her to the brink she walked off.
     if (seg.safe && !moving && su.overlap >= p.box_width - 1.0e-3f) {
+        if (s.safe_steps == 0) s.safe_start = s.pos;
         if (s.safe_steps < counter_cap) ++s.safe_steps;
-        if (s.safe_steps >= p.safe_foothold_steps) s.foothold = s.pos;
+        if (s.safe_steps == p.safe_foothold_steps) s.foothold = s.safe_start;
     } else {
         s.safe_steps = 0;
     }
@@ -1377,6 +1406,7 @@ std::uint64_t body_digest(const BodyMotion& s) {
     h.i32(s.mantle_dir);
     h.v2(s.foothold);
     h.i32(s.safe_steps);
+    h.v2(s.safe_start);
     h.v2(s.void_entry);
     h.i32(static_cast<std::int32_t>(s.last_landing));
     h.f(s.last_landing_speed);

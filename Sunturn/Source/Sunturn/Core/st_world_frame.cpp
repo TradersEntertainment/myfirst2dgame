@@ -733,6 +733,13 @@ bool World::restore_snapshot(const json::Value& snapshot, std::vector<std::strin
             if (player.held_item != e.index) flames[static_cast<std::size_t>(f)].lit = false;  // R1.5
         }
     }
+    // the kindle counter continues after the oldest-to-youngest order just restored (R2.2):
+    // every flame kindled from now on is younger than every flame in the save
+    {
+        std::uint64_t top = 0;
+        for (const FlameState& fs : flames) top = max_of(top, fs.serial);
+        next_serial_ = top + 1u;
+    }
     // Lokum (a hint walk is never saved: K2)
     lokum.path.clear();
     lokum.arrived = true;

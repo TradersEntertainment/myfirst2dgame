@@ -145,6 +145,7 @@ private:
     }
     void expand_reads(ExprId x, std::vector<VarId>& out, std::vector<std::uint8_t>& seen) const;
     bool reads_local(ExprId x, std::vector<std::uint8_t>& seen) const;
+    bool expr_is_constant(ExprId x) const;  // no variable, builtin or world query
     void hour_conds(ExprId x, std::int32_t group, std::vector<HourCond>& out, std::vector<std::uint8_t>& seen) const;
     void find_progress();
     bool list_is_progress(ListId l) const;
@@ -251,6 +252,15 @@ void Validator::expand_reads(ExprId x, std::vector<VarId>& out, std::vector<std:
         const VarSpec& s = c_.vars[static_cast<std::size_t>(v)];
         if (s.kind == VarKind::Computed) expand_reads(s.expr, out, seen);
     }
+}
+
+bool Validator::expr_is_constant(ExprId x) const {
+    const Program* p = prog(x);
+    if (p == nullptr) return true;
+    for (const Op& op : p->ops) {
+        if (op.code == OpCode::LoadVar || op.code == OpCode::LoadBuiltin || op.code == OpCode::Call) return false;
+    }
+    return true;
 }
 
 bool Validator::reads_local(ExprId x, std::vector<std::uint8_t>& seen) const {
@@ -959,15 +969,17 @@ void Validator::check_v11() {
         }
         if (!opens) e("V11", cat({"segment \"", s.id, "\" has an hour gate that no hour of the arc opens"}));
     }
-    // MECHANIC R6.2 / R6.9 as marked [action, 2026-11-27]: no hour changes any collision, and
-    // Lale's free body changes depth only through portals; an hour gate on a way Lale walks is a
-    // rail-era construct (a warning now, an error once M3b's platform body replaces the rail).
+    // MECHANIC R6.2 / R6.9 as marked [action, 2026-11-27] (binding): no hour changes any
+    // collision in v1, and Lale's free body changes depth only through portals. An hour gate on a
+    // way Lale may walk (who player or both) is an error; a portal's hour gate stays legal (tested
+    // on entry); a constant open_if reads no hour and is not a gate.
     for (std::size_t i = 0; i < c_.segments.size(); ++i) {
         const RailSegment& s = c_.segments[i];
         if (s.open_if == no_expr || (static_cast<std::uint8_t>(s.who) & static_cast<std::uint8_t>(Who::Player)) == 0) continue;
+        if (expr_is_constant(s.open_if)) continue;
         std::vector<std::uint8_t> seen(c_.vars.size(), 0);
         if (expr_is_time_only(c_, s.open_if) || reads_local(s.open_if, seen)) {
-            w("V11", cat({"segment \"", s.id, "\": Lale's way opens by an hour; no hour changes collision (R6.2 [action]) - "
+            e("V11", cat({"segment \"", s.id, "\": Lale's way opens by an hour; no hour changes collision (R6.2 [action]) - "
                           "gate a portal or latch the hour through a trigger"}));
         }
     }
