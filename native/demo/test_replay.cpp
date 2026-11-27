@@ -338,14 +338,22 @@ void test_flipped_input(Suite& s) {
             });
         expect_fails_at(s, join_lines(lines, lines.size()), u, "E at the tin dropped");
     }
-    // 2. One update of the first walk pushes the other way: Lale ends a few millimetres off.
+    // 2. One update in the middle of the first walk (full speed to the left) pushes right instead:
+    //    the run is split around it, and Lale ends a few millimetres off (positions count in mm).
     {
         std::vector<std::string> lines = split_lines(recorded().text);
         const std::int64_t u = flip_line(
             lines, "sec1_kindle_lokum",
-            [](const std::vector<std::string_view>& w) { return w[1] == "1" && w[3] != "0" && w[6] == "-"; },
             [](const std::vector<std::string_view>& w) {
-                return st::cat({w[0], " ", w[1], " ", w[2], " 1 ", w[4], " ", w[5], " ", w[6]});
+                std::int64_t n = 0;
+                return st::parse_int(w[1], n) && n >= 20 && w[3] == "-1" && w[6] == "-";
+            },
+            [](const std::vector<std::string_view>& w) {
+                std::int64_t n = 0;
+                st::parse_int(w[1], n);
+                const std::string rest = st::cat({" ", w[2], " -1 ", w[4], " ", w[5], " ", w[6]});
+                return st::cat({"in 10", rest, "\nin 1 ", w[2], " 1 ", w[4], " ", w[5], " ", w[6], "\nin ",
+                                st::fmt_int(n - 11), rest});
             });
         expect_fails_at(s, join_lines(lines, lines.size()), u, "one walking update flipped");
     }

@@ -45,8 +45,8 @@ KEY = {
     'T5': dict(sky_time_class='evening', part_at_other_time=True,
                parts=[dict(part='the middle cottage, except the flower pot to the right of the low stone wall', time_class='midday',
                            brought_by="the tortoise's candle lantern; the low wall shades the pot, which stays in the evening (open flowers)",
-                           evidence='window dark, cat sprawled, evening flowers in the left clump shut while the pot behind the wall is open; '
-                                    'note: the wall also blocks the laundry line, so no laundry here (resolver result)')]),
+                           evidence='window dark, laundry out, cat sprawled, no smoke, the clump left of the wall shut while the pot '
+                                    'behind the wall (in its shadow) has its evening flowers open')]),
 }
 
 
@@ -55,7 +55,11 @@ def main():
     if os.path.isdir(blind):
         shutil.rmtree(blind)
     os.makedirs(blind)
-    key = {'order': ORDER, 'question': 'CORE_DELTA 6.5 Q1-Q3', 'pictures': {}}
+    key = {'order': ORDER, 'question': 'CORE_DELTA 6.5 Q1-Q3',
+           'treatment': 'recommended (pipeline/_explore/hour_light/recommended.json), all cue layers, Cycles 1600x900',
+           'data_fixes': 'laundry tested at its near post (X+1.55, 1.8, 2.0); T5 wall z band 1.3-2.6; figure at the window 05:00-08:30',
+           'time_classes': 'morning / midday / evening / night; the sky hour is 12:00 (midday) or 20:00 (evening, blue hour)',
+           'pictures': {}}
     for i, fr in enumerate(ORDER, start=1):
         src = os.path.join(PREV, f'final_{fr}.jpg')
         shutil.copyfile(src, os.path.join(blind, f'{i}.jpg'))
