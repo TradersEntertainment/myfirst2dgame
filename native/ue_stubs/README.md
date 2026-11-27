@@ -22,7 +22,7 @@ python3 native/ue_stubs/uht_lint.py         # the lint alone
 python3 native/ue_stubs/uht_lint.py --refresh-names   # re-download the inherited-name lists (network)
 ```
 
-Output: a PASS/FAIL table per file x {clang++, g++} x {wide, format}, plus a `fallback` column; compiler logs in
+Output: a PASS/FAIL table per file x {clang++, g++} x {wide, format}, plus `fallback`, `cand-a`, `cand-b` columns; compiler logs in
 `/tmp/sunturn-stubs/logs/<file>.<compiler>.<mode>.log`; lint lines `ERROR [check] file:line: message`.
 Exit status is non-zero on any compile failure or lint ERROR. A full run takes about 10-20 s with `-j2`
 (`MOCK_JOBS` changes the parallelism).
@@ -50,6 +50,18 @@ Exit status is non-zero on any compile failure or lint ERROR. A full run takes a
   the list in Round 3, when `SunturnHUD.cpp` dropped its `requires` check). Both exist on UE 5.8.4, so the normal runs
   take the "available" branch like the real build; this run compiles the fallback branch (TECH_SPEC 9.6: both
   branches must compile).
+- **cand-a / cand-b** (clang++, wide; only files that contain `requires`): UNSURE facts members with
+  `"candidate": "<tag>"` are declared in the stubs inside `#ifdef STUB_CANDIDATE_<TAG>`, so no normal run sees them.
+  `cand-a` defines `STUB_CANDIDATE_FORCE_FEEDBACK_A` + `STUB_CANDIDATE_APP_FOCUS` (the native
+  `APlayerController::PlayDynamicForceFeedback` overload, `FApp::HasFocus`), `cand-b` defines
+  `STUB_CANDIDATE_FORCE_FEEDBACK_B` + `STUB_CANDIDATE_APP_FOCUS` (`IInputInterface::SetForceFeedbackChannelValues`,
+  `FForceFeedbackValues`, `GenericApplication::GetInputInterface`, `FSlateApplicationBase::Get / IsInitialized /
+  GetPlatformApplication`). Feel lab phase 0 (2026-11-27): the shell's rumble has two UNVERIFIED force-feedback
+  candidates and a silent fallback; these runs compile each candidate branch, the normal runs compile the fallback
+  (TECH_SPEC 9.6). A candidate is promoted (tag removed, VERIFIED with file and line) only from the real header.
+  The classes of candidate (b) exist in every run with no members (their headers are included by the shell only
+  under `__has_include`), so the normal runs also prove that the requires-check fails cleanly when a class exists
+  but its members do not.
 - **format**: `TCHAR` is `char` so `UE_LOG` / `FString::Printf` can carry `__attribute__((format(printf)))`:
   `%s` with an `FString`, `%d` with `int64` / `size_t` / `double`, and missing arguments fail. (Unreal validates
   format strings at compile time in recent versions.) `int64` is `long long` as on Windows: use `%lld`.
@@ -138,6 +150,17 @@ and casting what it uses:
   because the engine's are TArray iterator types, not pointers.
 - Extra base classes that the facts' single `base` field cannot express are listed in `EXTRA_BASES` in
   `gen_stubs.py`.
+
+- Feel lab phase 0 (2026-11-27, `docs/UE_API_FACTS.md` §2e): `EDynamicForceFeedbackAction` (VERIFIED from the Python
+  page, modelled as `namespace ... { enum Type : int32 }`) and the reflected latent `PlayDynamicForceFeedback` overload
+  (with a helper `FLatentActionInfo` that has only a default constructor) are declared in every run, so the shell's
+  requires-check must select the native overload by its `uint64` handle argument; `typedef uint64
+  FDynamicForceFeedbackHandle` exists only with candidate (a). `uht_lint.py` `REACHED_THROUGH` reports the
+  ApplicationCore headers of candidate (b) as a WARN (module not in Build.cs, header-only use, believed public
+  dependency of Engine / SlateCore - unverified) instead of an error. Self-test cases `rumble-candidate-a-selected`,
+  `rumble-candidate-b-selected`, `rumble-neither-falls-back` (a `static_assert` on `SunturnRumble::CompiledRumblePath`
+  that must fail in exactly the matching run's log: the self-test's optional 7th field is a log glob),
+  `rumble-candidate-a-wrong-arguments`, `rumble-candidate-b-wrong-field`.
 
 ## What it can catch
 

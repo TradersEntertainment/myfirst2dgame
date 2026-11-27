@@ -2,10 +2,40 @@
 #include "Shell/SunturnPlayerController.h"
 
 #include "CoreMinimal.h"
+#include "Engine/EngineTypes.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/PlayerInput.h"
 #include "InputCoreTypes.h"
+#include "Kismet/GameplayStatics.h"   // IsGamePaused (the motors stop while paused)
+#include "Misc/App.h"                 // FApp::HasFocus, behind a requires-check
 #include "UObject/UObjectGlobals.h"   // Cast<>
+
+// Force-feedback candidate (b) (feel lab phase 0): the platform input interface, reached through SlateCore's
+// application base. Every member it needs is UNVERIFIED and the header paths are from memory, so the headers
+// are included only when they exist; the requires-check below decides whether the calls compile.
+#if __has_include("Application/SlateApplicationBase.h") && __has_include("GenericPlatform/GenericApplication.h") && \
+	__has_include("GenericPlatform/IInputInterface.h")
+#include "Application/SlateApplicationBase.h"
+#include "GenericPlatform/GenericApplication.h"
+#include "GenericPlatform/IInputInterface.h"
+namespace SunturnRumble
+{
+	using FInputApp = FSlateApplicationBase;
+	using FInputValues = FForceFeedbackValues;
+}
+#else
+namespace SunturnRumble
+{
+	struct FNoInputApp
+	{
+	};
+	struct FNoInputValues
+	{
+	};
+	using FInputApp = FNoInputApp;
+	using FInputValues = FNoInputValues;
+}
+#endif
 
 #include "Shell/SunturnDirector.h"
 #include "Shell/SunturnLog.h"
@@ -74,6 +104,160 @@ namespace
 	}
 }
 
+// ---- rumble: two motor levels per frame through whichever force-feedback call this engine build has ----
+// TECH_SPEC 9.6: both candidates are UNVERIFIED (docs/ue_api_facts.json, "candidate"), so the compiler is asked
+// (requires) in a template-dependent context, in this order: (a) the native PlayDynamicForceFeedback overload
+// with a handle, (b) IInputInterface::SetForceFeedbackChannelValues, else nothing is sent (silent fallback).
+// native/mock_compile.sh compiles all three: runs "cand-a", "cand-b" and the normal runs (neither).
+namespace SunturnRumble
+{
+	enum class EPath : uint8
+	{
+		None,
+		DynamicForceFeedback,   // candidate (a)
+		InputInterface          // candidate (b)
+	};
+
+	// (a) APlayerController::PlayDynamicForceFeedback(Intensity, Duration, LeftLarge, LeftSmall, RightLarge,
+	// RightSmall, Action, Handle) returning a handle. The uint64 handle argument rules out the reflected latent
+	// overload (whose last parameter is an FLatentActionInfo).
+	template <typename ControllerT>
+	constexpr bool HasDynamicForceFeedback()
+	{
+		return requires (ControllerT& C, uint64 Handle) {
+			static_cast<uint64>(C.PlayDynamicForceFeedback(0.5f, -1.0f, true, false, true, false,
+				EDynamicForceFeedbackAction::Update, Handle));
+		};
+	}
+
+	// (b) FSlateApplicationBase::Get().GetPlatformApplication()->GetInputInterface()->
+	// SetForceFeedbackChannelValues(ControllerId, FForceFeedbackValues).
+	template <typename AppT, typename ValuesT>
+	constexpr bool HasInputInterfaceChannels()
+	{
+		return requires (ValuesT& Values, int32 ControllerId) {
+			ValuesT{};
+			static_cast<bool>(AppT::IsInitialized());
+			AppT::Get().GetPlatformApplication().Get()->GetInputInterface()->SetForceFeedbackChannelValues(ControllerId, Values);
+			Values.LeftLarge = 0.0f;
+			Values.LeftSmall = 0.0f;
+			Values.RightLarge = 0.0f;
+			Values.RightSmall = 0.0f;
+		};
+	}
+
+	template <typename ControllerT, typename AppT, typename ValuesT>
+	constexpr EPath SelectPath()
+	{
+		if constexpr (HasDynamicForceFeedback<ControllerT>())
+		{
+			return EPath::DynamicForceFeedback;
+		}
+		else if constexpr (HasInputInterfaceChannels<AppT, ValuesT>())
+		{
+			return EPath::InputInterface;
+		}
+		else
+		{
+			return EPath::None;
+		}
+	}
+
+	// The path this build compiled (logged at BeginPlay; the mock-compile self-test proves which one each
+	// candidate set selects).
+	constexpr EPath CompiledRumblePath = SelectPath<APlayerController, FInputApp, FInputValues>();
+
+	// (a) One motor pair (large = low motor, or small = high motor) through its own handle: Start once, Update
+	// every frame, Stop at 0. A negative duration plays until stopped (Python reference of the latent overload).
+	// A handle is replaced only by a non-zero return, so an Update that returns 0 never orphans the action.
+	template <typename ControllerT>
+	void SendDynamic(ControllerT& Controller, uint64& Handle, float Level, bool bLargeMotors)
+	{
+		if constexpr (HasDynamicForceFeedback<ControllerT>())
+		{
+			const bool bSmallMotors = !bLargeMotors;
+			if (Level <= 0.0f)
+			{
+				if (Handle != 0)
+				{
+					static_cast<void>(Controller.PlayDynamicForceFeedback(0.0f, 0.0f, bLargeMotors, bSmallMotors, bLargeMotors,
+						bSmallMotors, EDynamicForceFeedbackAction::Stop, Handle));
+					Handle = 0;
+				}
+				return;
+			}
+			const uint64 Returned = static_cast<uint64>(Controller.PlayDynamicForceFeedback(Level, -1.0f, bLargeMotors,
+				bSmallMotors, bLargeMotors, bSmallMotors,
+				Handle == 0 ? EDynamicForceFeedbackAction::Start : EDynamicForceFeedbackAction::Update, Handle));
+			if (Returned != 0)
+			{
+				Handle = Returned;
+			}
+		}
+		else
+		{
+			static_cast<void>(Controller);
+			static_cast<void>(Level);
+			static_cast<void>(bLargeMotors);
+			Handle = 0;
+		}
+	}
+
+	// (b) All four channels at once (large = low motor, small = high motor). False when nothing was sent.
+	template <typename AppT, typename ValuesT>
+	bool SendChannels(int32 ControllerId, float Low, float High)
+	{
+		if constexpr (HasInputInterfaceChannels<AppT, ValuesT>())
+		{
+			if (!AppT::IsInitialized())
+			{
+				return false;
+			}
+			auto* Platform = AppT::Get().GetPlatformApplication().Get();
+			if (Platform == nullptr)
+			{
+				return false;
+			}
+			auto* Input = Platform->GetInputInterface();
+			if (Input == nullptr)
+			{
+				return false;
+			}
+			ValuesT Values{};
+			Values.LeftLarge = Low;
+			Values.RightLarge = Low;
+			Values.LeftSmall = High;
+			Values.RightSmall = High;
+			Input->SetForceFeedbackChannelValues(ControllerId, Values);
+			return true;
+		}
+		else
+		{
+			static_cast<void>(ControllerId);
+			static_cast<void>(Low);
+			static_cast<void>(High);
+			return false;
+		}
+	}
+
+	// Whether the game window has focus (candidate "app_focus"); unknown -> assume it has (pause and EndPlay
+	// still stop the motors).
+	template <typename AppT>
+	bool AppHasFocus()
+	{
+		if constexpr (requires { static_cast<bool>(AppT::HasFocus()); })
+		{
+			return static_cast<bool>(AppT::HasFocus());
+		}
+		else
+		{
+			return true;
+		}
+	}
+
+	constexpr int32 WatchdogTicks = 6;   // no level for this many PlayerTicks: stop (the director stopped feeding)
+}
+
 ASunturnPlayerController::ASunturnPlayerController()
 {
 	// The director decides what the camera shows; never let the engine switch view targets.
@@ -86,6 +270,14 @@ void ASunturnPlayerController::BeginPlay()
 	Super::BeginPlay();
 	// Keys go to the game, not to UI widgets (there are none).
 	SetInputMode(FInputModeGameOnly());
+	UE_LOG(LogSunturn, Log, TEXT("rumble: force-feedback path '%s' compiled in (UNVERIFIED until the feel lab phase-0 PC round)"),
+		GetRumblePathName());
+}
+
+void ASunturnPlayerController::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	StopMotorsBecause(TEXT("end of play"));
+	Super::EndPlay(EndPlayReason);
 }
 
 void ASunturnPlayerController::PlayerTick(float DeltaTime)
@@ -103,6 +295,24 @@ void ASunturnPlayerController::PlayerTick(float DeltaTime)
 		}
 	}
 	PollInput();
+
+	// ---- rumble: pause, focus loss and the watchdog stop the motors ----
+	++RumbleTick;
+	const bool bPausedNow = UGameplayStatics::IsGamePaused(this);
+	const bool bFocusNow = SunturnRumble::AppHasFocus<FApp>();
+	bRumbleBlocked = bPausedNow || !bFocusNow;
+	if (bMotorsRunning)
+	{
+		++RumbleOnTicks;
+		if (bRumbleBlocked)
+		{
+			StopMotorsBecause(bPausedNow ? TEXT("game paused") : TEXT("window lost focus"));
+		}
+		else if (RumbleTick - RumbleLevelTick > SunturnRumble::WatchdogTicks)
+		{
+			StopMotorsBecause(TEXT("no level for 6 ticks (watchdog)"));
+		}
+	}
 }
 
 void ASunturnPlayerController::PollInput()
@@ -231,6 +441,76 @@ void ASunturnPlayerController::PollInput()
 		Pending.bGamepad = true;
 	}
 
+	// ---- feel lab (ACTION 2.2, phases 0 and A): new fields only; nothing above changes for the garden ----
+	const float RawStickX = GetInputAnalogKeyState(EKeys::Gamepad_LeftX);
+	const float RawStickY = GetInputAnalogKeyState(EKeys::Gamepad_LeftY);
+	// Down: the stick within 35 degrees of straight down (tan 35 = 0.70), and at least half way.
+	const bool bStickDown = RawStickY <= -0.5f && FMath::Abs(RawStickX) <= 0.7f * FMath::Abs(RawStickY);
+	// The cap's LB counts only while the astrolabe is not raised (LB turns the sky then).
+	const bool bCapPadAllowed = !Pending.bAstrolabe;
+	bool bJumpNow = IsInputKeyDown(EKeys::Gamepad_FaceButton_Bottom) || IsInputKeyDown(EKeys::SpaceBar);
+	bool bStrikeNow = IsInputKeyDown(EKeys::Gamepad_FaceButton_Left) || IsInputKeyDown(EKeys::J) ||
+		IsInputKeyDown(EKeys::LeftMouseButton);
+	bool bDownNow = bStickDown || IsInputKeyDown(EKeys::S);
+	bool bCapNow = (IsInputKeyDown(EKeys::Gamepad_LeftShoulder) && bCapPadAllowed) || IsInputKeyDown(EKeys::K) ||
+		IsInputKeyDown(EKeys::RightMouseButton) || IsInputKeyDown(EKeys::F);
+	bool bHandsNow = IsInputKeyDown(EKeys::Gamepad_FaceButton_Right) || IsInputKeyDown(EKeys::E);
+	bool bPadActionPressed = WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Bottom) ||
+		WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Left) ||
+		(WasInputKeyJustPressed(EKeys::Gamepad_LeftShoulder) && bCapPadAllowed) ||
+		WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Right);
+	bool bJumpEdge = WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Bottom) || WasInputKeyJustPressed(EKeys::SpaceBar);
+	bool bStrikeEdge = WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Left) || WasInputKeyJustPressed(EKeys::J) ||
+		WasInputKeyJustPressed(EKeys::LeftMouseButton);
+	bool bCapEdge = (WasInputKeyJustPressed(EKeys::Gamepad_LeftShoulder) && bCapPadAllowed) ||
+		WasInputKeyJustPressed(EKeys::K) || WasInputKeyJustPressed(EKeys::RightMouseButton) ||
+		WasInputKeyJustPressed(EKeys::F);
+	bool bHandsEdge = WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Right) || WasInputKeyJustPressed(EKeys::E);
+	if (bReplayKeys)
+	{
+		// -SunturnDemoReplayKeys: the recorded levels stand in; edges come from their changes.
+		bJumpNow = ReplayKeys.bJump;
+		bStrikeNow = ReplayKeys.bStrike;
+		bDownNow = ReplayKeys.bDown;
+		bCapNow = ReplayKeys.bCap;
+		bHandsNow = ReplayKeys.bHands;
+		bJumpEdge = bJumpNow && !bReplayJumpPrev;
+		bStrikeEdge = bStrikeNow && !bReplayStrikePrev;
+		bCapEdge = bCapNow && !bReplayCapPrev;
+		bHandsEdge = bHandsNow && !bReplayHandsPrev;
+		bPadActionPressed = false;
+		bReplayJumpPrev = bJumpNow;
+		bReplayStrikePrev = bStrikeNow;
+		bReplayCapPrev = bCapNow;
+		bReplayHandsPrev = bHandsNow;
+	}
+	Pending.bJumpHeld = bJumpNow;
+	Pending.bStrikeHeld = bStrikeNow;
+	Pending.bDown = bDownNow;
+	Pending.bCapHeld = bCapNow;
+	Pending.bHandsHeld = bHandsNow;
+	if (bJumpEdge) { Pending.bJumpPressed = true; }
+	if (bStrikeEdge) { Pending.bStrikePressed = true; }
+	if (bCapEdge) { Pending.bCapPressed = true; }
+	if (bHandsEdge) { Pending.bHandsPressed = true; }
+	if (bJumpEdge || bStrikeEdge || bCapEdge || bHandsEdge)
+	{
+		Pending.bActionGamepad = bPadActionPressed;
+	}
+	if (!bReplayKeys)
+	{
+		// Presets 1-3, the rumble page and its navigation (never part of a record).
+		if (WasInputKeyJustPressed(EKeys::One)) { Pending.PresetPressed = 1; }
+		if (WasInputKeyJustPressed(EKeys::Two)) { Pending.PresetPressed = 2; }
+		if (WasInputKeyJustPressed(EKeys::Three)) { Pending.PresetPressed = 3; }
+		if (WasInputKeyJustPressed(EKeys::T) || WasInputKeyJustPressed(EKeys::Gamepad_Special_Left)) { Pending.bToggleRumblePage = true; }
+		if (WasInputKeyJustPressed(EKeys::Left) || WasInputKeyJustPressed(EKeys::Gamepad_DPad_Left)) { Pending.bNavLeftPressed = true; }
+		if (WasInputKeyJustPressed(EKeys::Right) || WasInputKeyJustPressed(EKeys::Gamepad_DPad_Right)) { Pending.bNavRightPressed = true; }
+		if (WasInputKeyJustPressed(EKeys::Up) || WasInputKeyJustPressed(EKeys::Gamepad_DPad_Up)) { Pending.bNavUpPressed = true; }
+		if (WasInputKeyJustPressed(EKeys::Down) || WasInputKeyJustPressed(EKeys::Gamepad_DPad_Down)) { Pending.bNavDownPressed = true; }
+		if (WasInputKeyJustPressed(EKeys::Enter)) { Pending.bConfirmPressed = true; }
+	}
+
 	// ---- shell keys (edges are kept until the director consumes them) ----
 	if (WasInputKeyJustPressed(EKeys::F1)) { Pending.bToggleOverlay = true; }
 	if (WasInputKeyJustPressed(EKeys::F2)) { Pending.bCycleQuality = true; }
@@ -256,6 +536,94 @@ void ASunturnPlayerController::StopReplayKeys()
 	bReplayKeys = false;
 	ReplayKeys = FSunturnReplayKeys();
 	ReplayKeysPolled = -1;
+	bReplayJumpPrev = false;
+	bReplayStrikePrev = false;
+	bReplayCapPrev = false;
+	bReplayHandsPrev = false;
+}
+
+// ---- rumble ----
+
+void ASunturnPlayerController::SetMotorLevels(float Low, float High)
+{
+	RumbleLevelTick = RumbleTick;
+	// 0..1; anything not clearly above 0 (NaN included) is off.
+	const float ClampedLow = Low > 0.0005f ? FMath::Min(Low, 1.0f) : 0.0f;
+	const float ClampedHigh = High > 0.0005f ? FMath::Min(High, 1.0f) : 0.0f;
+	if (bRumbleBlocked || (ClampedLow <= 0.0f && ClampedHigh <= 0.0f))
+	{
+		StopMotorsBecause(bRumbleBlocked ? TEXT("paused or unfocused") : TEXT("levels 0"));
+		return;
+	}
+	if (!bMotorsRunning)
+	{
+		bMotorsRunning = true;
+		RumbleOnTicks = 0;
+		PeakLow = 0.0f;
+		PeakHigh = 0.0f;
+		UE_LOG(LogSunturn, Log, TEXT("rumble: on (low %.2f, high %.2f) via %s"), static_cast<double>(ClampedLow),
+			static_cast<double>(ClampedHigh), GetRumblePathName());
+	}
+	SendMotors(ClampedLow, ClampedHigh);
+	SentLow = ClampedLow;
+	SentHigh = ClampedHigh;
+	PeakLow = FMath::Max(PeakLow, ClampedLow);
+	PeakHigh = FMath::Max(PeakHigh, ClampedHigh);
+}
+
+void ASunturnPlayerController::StopMotors()
+{
+	StopMotorsBecause(TEXT("StopMotors"));
+}
+
+void ASunturnPlayerController::StopMotorsBecause(const TCHAR* Why)
+{
+	if (!bMotorsRunning && RumbleLowHandle == 0 && RumbleHighHandle == 0)
+	{
+		return;
+	}
+	SendMotors(0.0f, 0.0f);
+	if (bMotorsRunning)
+	{
+		UE_LOG(LogSunturn, Log, TEXT("rumble: off after %d ticks (peak low %.2f, high %.2f): %s"), RumbleOnTicks,
+			static_cast<double>(PeakLow), static_cast<double>(PeakHigh), Why);
+	}
+	bMotorsRunning = false;
+	SentLow = 0.0f;
+	SentHigh = 0.0f;
+}
+
+void ASunturnPlayerController::SendMotors(float Low, float High)
+{
+	APlayerController& AsEngineController = *this;
+	switch (SunturnRumble::CompiledRumblePath)
+	{
+	case SunturnRumble::EPath::DynamicForceFeedback:
+		SunturnRumble::SendDynamic(AsEngineController, RumbleLowHandle, Low, true);
+		SunturnRumble::SendDynamic(AsEngineController, RumbleHighHandle, High, false);
+		break;
+	case SunturnRumble::EPath::InputInterface:
+		// Controller 0: the only local player. (The PlayerController writes these channels itself every tick
+		// and may overwrite this value: see docs/handoff/briefs/feel_lab_pc_round0.md.)
+		static_cast<void>(SunturnRumble::SendChannels<SunturnRumble::FInputApp, SunturnRumble::FInputValues>(0, Low, High));
+		break;
+	case SunturnRumble::EPath::None:
+		break;
+	}
+}
+
+const TCHAR* ASunturnPlayerController::GetRumblePathName() const
+{
+	switch (SunturnRumble::CompiledRumblePath)
+	{
+	case SunturnRumble::EPath::DynamicForceFeedback:
+		return TEXT("PlayDynamicForceFeedback");
+	case SunturnRumble::EPath::InputInterface:
+		return TEXT("IInputInterface");
+	case SunturnRumble::EPath::None:
+		break;
+	}
+	return TEXT("none");
 }
 
 FSunturnInput ASunturnPlayerController::ConsumeInput()
@@ -266,6 +634,17 @@ FSunturnInput ASunturnPlayerController::ConsumeInput()
 	Pending.bCycleQuality = false;
 	Pending.bReloadData = false;
 	Pending.bWriteReport = false;
+	Pending.bJumpPressed = false;
+	Pending.bStrikePressed = false;
+	Pending.bCapPressed = false;
+	Pending.bHandsPressed = false;
+	Pending.PresetPressed = 0;
+	Pending.bToggleRumblePage = false;
+	Pending.bNavLeftPressed = false;
+	Pending.bNavRightPressed = false;
+	Pending.bNavUpPressed = false;
+	Pending.bNavDownPressed = false;
+	Pending.bConfirmPressed = false;
 	// The latch has been seen once; from now on the key's real level decides.
 	bInteractLatch = false;
 	bCompanionLatch = false;

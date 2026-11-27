@@ -1,5 +1,50 @@
-{"format": "charmotion-pose/1", "name": "walk_contact",
+{
+ "format": "charmotion-pose/1",
+ "name": "walk_contact",
  "about": "Walk, right heel strikes; pelvis lowest of the double support, turned with the right leg; shoulders counter; long, a little forward (evening gait, LALE 4).",
- "pelvis": {"pos": [0, -0.03, 0], "rot": [-3, -5, 0]},
- "fk": {"spine_01": [-1, 2, 0], "spine_02": [0, 2, 0], "spine_03": [0, 2, 0], "spine_05": [1, 2, 0], "neck_01": [2, -1, 0], "head": [0, -1, 0]},
- "head_level": 0.5}
+ "pelvis": {
+  "pos": [
+   0,
+   -0.04,
+   0
+  ],
+  "rot": [
+   -3,
+   -5,
+   0
+  ]
+ },
+ "fk": {
+  "spine_01": [
+   -1,
+   2,
+   0
+  ],
+  "spine_02": [
+   0,
+   2,
+   0
+  ],
+  "spine_03": [
+   0,
+   2,
+   0
+  ],
+  "spine_05": [
+   1,
+   2,
+   0
+  ],
+  "neck_01": [
+   2,
+   -1,
+   0
+  ],
+  "head": [
+   0,
+   -1,
+   0
+  ]
+ },
+ "head_level": 0.5
+}

@@ -206,3 +206,20 @@ is the largest clock.** What follows from it tonight:
 - **Every scene document** from now on (the Saatli design in progress included) names its vista, its layers and
   its far secret.
 
+## 12. "Do not wait for me to tell you everything; fill the gaps yourself" (the owner, 2026-11-27, late night)
+The owner had just had to point at the backgrounds, after having had to point at the childish look, the missing
+detail, the action, the hair and the heroine one at a time. Their sentence is in `DIRECTION_V2.md` (head) with the
+standing rule it creates. What was started within minutes:
+- **The quality audit** (workflow `sunturn-quality-bar`): ten discipline directors (environment art; characters
+  and creatures; animation and acting; camera and cinematics; audio; effects and atmosphere; narrative and
+  localisation; design, interface and accessibility; technology and production; identity and presentation) each
+  set their discipline's bar from the best practice, audit what exists tonight, and write work packages with the
+  sentence the owner will not have to say; three completeness critics (the owner's proxy, a launch reviewer, a
+  small-team realist) look for what nobody covered until a round finds nothing new; a synthesis writes
+  `docs/QUALITY_BAR.md` (binding), `docs/quality/GAP_PLAN.md` (ranked, in waves), fifteen ready briefs in
+  `docs/handoff/briefs/quality/` and the owner's two pages `docs/quality/OZET_KALITE_TR.md`.
+- **The vista round** (workflow `sunturn-vistas`, §11).
+- **How the director works from now on:** when the plan lands, wave 1 starts at once, without asking; each wave
+  ends in something the owner can see, hear or hold; the owner hears results and the few decisions of taste and
+  money — not questions about craft.
+

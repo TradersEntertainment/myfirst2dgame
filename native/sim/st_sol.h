@@ -403,13 +403,19 @@ private:
             for (int i = 0; i < n; ++i) {
                 const st::GameProbe p = g_.probe();
                 const float d = st::hour_delta(p.hour, st::hour_of(c.number));
-                if (std::fabs(d) < 0.01f && std::fabs(p.time_velocity) < 0.02f) {
+                if (p.input_locked && !p.astrolabe_raised && std::fabs(d) < 0.15f) {
+                    // a cutscene took over on the way (a trigger on the hour): the sky is the script's now
+                    astro_held_ = false;
+                    return true;
+                }
+                if (std::fabs(d) < 0.004f && std::fabs(p.time_velocity) < 0.01f) {
                     astro_held_ = false;
                     return idle_frames(2);
                 }
                 st::InputState in;
                 float turn = st::clamp_of(d / 0.4f, -1.0f, 1.0f);
-                if (std::fabs(turn) < 0.06f) turn = d > 0.0f ? 0.06f : -0.06f;
+                if (std::fabs(turn) < 0.03f) turn = d > 0.0f ? 0.03f : -0.03f;
+                if (std::fabs(d) < 0.004f) turn = 0.0f;  // there: let the dial's inertia settle
                 in.turn = turn;
                 if (!frame(in)) return false;
             }

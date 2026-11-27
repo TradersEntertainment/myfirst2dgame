@@ -971,3 +971,46 @@ def solve_shift(cam, point, want_px, res, iters=4):
         if abs(jy) > 1e-6:
             cd.shift_y += (want_px[1] - y0) / jy
     return project(cam, point, res)
+
+
+def leg_weight_map(F, below_z=None):
+    """Colour every vertex by its total leg influence (thigh + calf + foot + ball, twists included):
+    black 0, red 0.5, yellow 1. Above `below_z` (the hip line) the figure is shown flat grey. Returns
+    the material override and a few numbers. Shows how the generator's auto-rig binds the coat skirt."""
+    stats = {}
+    for ob in F.meshes:
+        idx = {g.index for g in ob.vertex_groups if any(k in g.name for k in ('thigh', 'calf', 'foot', 'ball'))}
+        n = len(ob.data.vertices)
+        w = np.zeros(n)
+        for v in ob.data.vertices:
+            for g in v.groups:
+                if g.group in idx:
+                    w[v.index] += g.weight
+        co = world_points([ob])
+        zmask = co[:, 2] < (below_z if below_z is not None else 1e9)
+        col = np.zeros((n, 4))
+        col[:, 3] = 1
+        r = np.clip(w * 2, 0, 1)
+        gch = np.clip(w * 2 - 1, 0, 1)
+        col[:, 0], col[:, 1], col[:, 2] = r, gch * 0.9, 0.05
+        col[~zmask, :3] = 0.18
+        a = ob.data.color_attributes.get('legw') or ob.data.color_attributes.new('legw', 'FLOAT_COLOR', 'POINT')
+        a.data.foreach_set('color', col.reshape(-1))
+        below = w[zmask]
+        stats = {'vertices_below_hip': int(zmask.sum()),
+                 'share_over_0.3': round(float((below > 0.3).mean()), 3) if len(below) else None,
+                 'share_over_0.9': round(float((below > 0.9).mean()), 3) if len(below) else None}
+    m = bpy.data.materials.get('legw_mat')
+    if m is None:
+        m = bpy.data.materials.new('legw_mat')
+        no_emission_sampling(m)
+        nt = m.node_tree
+        for nd in list(nt.nodes):
+            nt.nodes.remove(nd)
+        at = nt.nodes.new('ShaderNodeAttribute')
+        at.attribute_name = 'legw'
+        e = nt.nodes.new('ShaderNodeEmission')
+        nt.links.new(at.outputs['Color'], e.inputs['Color'])
+        o = nt.nodes.new('ShaderNodeOutputMaterial')
+        nt.links.new(e.outputs[0], o.inputs['Surface'])
+    return m, stats

@@ -32,9 +32,9 @@
     "r": {
      "stance": [
       0.0,
-      0.6
+      0.58
      ],
-     "contact_z": -0.33,
+     "contact_z": -0.31,
      "contact_pitch": -16,
      "off_pitch": 52,
      "flat_in": 0.15,
@@ -64,9 +64,9 @@
     "l": {
      "stance": [
       0.5333,
-      0.0667
+      0.0467
      ],
-     "contact_z": -0.33,
+     "contact_z": -0.31,
      "contact_pitch": -16,
      "off_pitch": 52,
      "flat_in": 0.15,

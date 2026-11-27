@@ -360,6 +360,20 @@ def apply_weights(body, ci, cols, keep, W, names, smooth_iter, edges):
         np.add.at(acc, b, Wn[a])
         avg = acc / np.maximum(deg, 1)[:, None]
         Wn[mask] = 0.5 * Wn[mask] + 0.5 * avg[mask]
+    # the importer splits vertices along UV seams: co-located copies must carry identical weights,
+    # or the skin opens along every seam ("cracks")
+    co = np.empty(n * 3)
+    me.vertices.foreach_get("co", co)
+    key = np.round(co.reshape(-1, 3) / 2e-5).astype(np.int64)
+    _, inv = np.unique(key, axis=0, return_inverse=True)
+    inv = inv.ravel()
+    sums = np.zeros((inv.max() + 1, Wn.shape[1]))
+    np.add.at(sums, inv, Wn)
+    cnt = np.bincount(inv)
+    shared = cnt[inv] > 1
+    Wn[shared] = (sums[inv] / cnt[inv][:, None])[shared]
+    mask |= shared & (co.reshape(-1, 3)[:, 2] < 1.0)
+    REPORT["seam_vertices_unified"] = int(shared.sum())
     # four influences
     order = np.argsort(-Wn, axis=1)
     keep4 = np.zeros_like(Wn, dtype=bool)
@@ -825,6 +839,8 @@ def build_astrolabe(V, heads, spec, arm, nb):
     path = np.array([cen + np.array([-0.005, 0, 0]), cen + np.array([0.005, 0, 0])])
     vv, ff = tube(path, np.array([a["diameter"] / 2, a["diameter"] / 2]), 20, cap=True)
     obs = [make_object("lale_astrolabe", vv, ff, arm, {"astro_disc": (list(range(len(vv))), [1.0] * len(vv))}, brass)]
+    for poly in obs[0].data.polygons:
+        poly.use_smooth = False  # a flat disc, not a ball
     path = np.array([top, disc])
     vv, ff = tube(path, np.array([0.0025, 0.0025]), 5, cap=True)
     obs.append(make_object("lale_astro_chain", vv, ff, arm, {"astro_chain": (list(range(len(vv))), [1.0] * len(vv))}, steel))
@@ -994,7 +1010,7 @@ def main(argv=None):
     hair_m = (V[:, 1] > 1.58) & (lum < 0.06)
     hair_rgb = cols[hair_m].mean(0) if hair_m.any() else np.array([0.02, 0.018, 0.016])
     trouser_m = (V[:, 1] > 0.22) & (V[:, 1] < 0.36)
-    trouser_rgb = np.median(cols[trouser_m], axis=0)
+    trouser_rgb = np.minimum(np.median(cols[trouser_m], axis=0), np.array(srgb("#33302C")))  # LALE 2.5 dark charcoal
     REPORT["hair_rgb_linear"] = hair_rgb.tolist()
     REPORT["trouser_rgb_linear"] = trouser_rgb.tolist()
     # ---- the generator's weights on the skirt, before (for the report)

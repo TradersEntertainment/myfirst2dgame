@@ -59,7 +59,7 @@ def script(variant="springs", clips_spec=None):
         "idle 0.8 speed=0",
         "walk 1.5 speed=%g accel=5 fade=0.3" % WALK,
         "run%s %.4f speed=%g accel=%g fade=0.15" % (sfx, run1, RUN, ACCEL_RUN),
-        "jump%s %.4f profile=%s arc=%g,%g,%g fade=0.05" % (sfx, jd, prof(jump["speed_profile"]), *JUMP_ARC),
+        "jump%s %.4f profile=%s arc=%g,%g,%g fade=0.05 sync=0" % (sfx, jd, prof(jump["speed_profile"]), *JUMP_ARC),
         "run%s %.4f speed=%g fade=0.06" % (sfx, run2, RUN),
         "stop %.4f profile=%s fade=0.06 sync=0" % (sd, prof(stop["speed_profile"])),
         "strike_overhead %.4f speed=0 fade=0.03 hitstop=%.4f,%d" % (kd, contact, HITSTOP_BELL),
@@ -86,7 +86,8 @@ def run_dump(spec, tag, variant, fps, drag, wind, out, x0=-6.0, tool=None):
 
 
 def find_tool():
-    for p in (os.path.join(common.NATIVE, "build", "st_motion_dump"), os.path.join(common.SCRATCH, "bin", "st_motion_dump")):
+    base = os.environ.get("CHARMOTION_SCRATCH", "/tmp/sunturn-charmotion")
+    for p in (os.path.join(common.NATIVE, "build", "st_motion_dump"), os.path.join(base, "bin", "st_motion_dump")):
         if os.path.exists(p):
             return p
     raise SystemExit("st_motion_dump not built: make -C native JOBS=2 build/st_motion_dump")

@@ -83,7 +83,7 @@ def fog(rgb, pos, sky, cam, F, G):
     d0 = F['density'] * 0.1 * G.get('fog_scale', 1.0)
     k = F['height_falloff'] * 0.1
     cam = np.asarray(cam, np.float64)
-    p = np.where(sky[..., None], cam + (pos - cam) / np.maximum(np.linalg.norm(pos - cam, axis=-1, keepdims=True), 1e-6) * 600.0, pos)
+    p = np.where(sky[..., None], cam + (pos - cam) / np.maximum(np.linalg.norm(pos - cam, axis=-1, keepdims=True), 1e-6) * 60.0, pos)
     v = p - cam
     L = np.linalg.norm(v, axis=-1)
     s = F['start']
@@ -99,109 +99,182 @@ def fog(rgb, pos, sky, cam, F, G):
     return rgb * T + ins * (1 - T)
 
 
+def _cam(C):
+    p = np.array(C['pos'], float)
+    f = np.array(C['look_at'], float) - p
+    f /= np.linalg.norm(f)
+    r = np.cross([0, 1.0, 0], f)
+    r /= np.linalg.norm(r)
+    u = np.cross(f, r)
+    t = np.tan(np.radians(C['vfov_deg']) / 2)
+    ar = C['aspect'][0] / C['aspect'][1]
+    return p, f, r, u, t, ar
+
+
+def _dir(az, alt):
+    az, alt = np.radians(az), np.radians(alt)
+    return np.stack([np.cos(alt) * np.sin(az), np.sin(alt), np.cos(alt) * np.cos(az)], -1)
+
+
+def _proj(C, d, w, h):
+    p, f, r, u, t, ar = _cam(C)
+    z = d @ f
+    x = ((d @ r) / np.maximum(z, 1e-6) / (t * ar) + 1) / 2 * w
+    y = (1 - (d @ u) / np.maximum(z, 1e-6) / t) / 2 * h
+    return x, y, z
+
+
+_SKY = None
+
+
+def _sky_data():
+    global _SKY
+    if _SKY is None:
+        import json
+        import os
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sky_kf1.json')) as f:
+            _SKY = json.load(f)
+    return _SKY
+
+
+def bv_rgb(bv):
+    """Approximate star colour from B-V (blue-white .. orange), linear, normalised to max 1."""
+    t = np.clip((bv + 0.3) / 2.0, 0, 1)
+    r = 0.78 + 0.22 * np.clip(t * 2.2, 0, 1)
+    g = 0.86 + 0.1 * (1 - abs(t - 0.35) * 2) - 0.18 * np.clip(t - 0.5, 0, 1)
+    b = 1.0 - 0.55 * np.clip(t - 0.2, 0, 1)
+    c = np.stack([r, g, b], -1)
+    return c / c.max(-1, keepdims=True)
+
+
 def stars(shape, sky, scene, cam_key):
-    """No-DOF star layer: fixed directions (seeded) above the horizon, projected through the camera,
-    splatted as ~1 px gaussians on sky pixels only. Returns an (h, w, 3) radiance image in nits."""
+    """The real sky of 05:17 (sky_kf1.json): every star to mag 5.8 at its computed place, flux by
+    magnitude, colour by B-V, ~1 px and sharp (a no-DOF sky layer, ART 6.2); plus the faint Milky Way."""
     S = scene.get('stars')
     h, w = shape
     out = np.zeros((h, w, 3))
     if not S:
         return out
     C = scene['cameras'][cam_key]
-    rng = np.random.default_rng(S['seed'])
-    n = S['count']
-    az = rng.uniform(0, 2 * np.pi, n)
-    el = np.arcsin(rng.uniform(np.sin(np.radians(S['min_elev_deg'])), 1.0, n))
-    d = np.stack([np.cos(el) * np.sin(az), np.sin(el), np.cos(el) * np.cos(az)], -1)
-    mag = np.exp(rng.normal(0, S.get('sigma', 0.9), n))
-    mag = np.minimum(mag / np.percentile(mag, 99.5), 1.0) * 6 + 0.05
-    p = np.array(C['pos'], float)
-    f = np.array(C['look_at'], float) - p
-    f /= np.linalg.norm(f)
-    r = np.cross([0, 1.0, 0], f)
-    r /= np.linalg.norm(r)
-    u = np.cross(f, r)
-    t = np.tan(np.radians(C['vfov_deg']) / 2)
-    ar = C['aspect'][0] / C['aspect'][1]
-    z = d @ f
-    ok = z > 0.1
-    xs = ((d @ r) / z / (t * ar) + 1) / 2 * w
-    ys = (1 - (d @ u) / z / t) / 2 * h
-    acc = np.zeros((h, w))
-    for x, y, m, o in zip(xs, ys, mag, ok):
-        if not o or x < 1 or y < 1 or x >= w - 2 or y >= h - 2:
+    D = _sky_data()
+    st = np.array([s[:4] for s in D['stars']], float)
+    d = _dir(st[:, 0], st[:, 1])
+    x, y, z = _proj(C, d, w, h)
+    flux = (10 ** (-0.4 * (st[:, 2] - S.get('ref_mag', 1.0)))) ** S.get('gamma', 0.75)
+    # extinction toward the horizon (airmass) and the limiting magnitude of a town before dawn
+    am = 1.0 / np.maximum(np.sin(np.radians(np.maximum(st[:, 1], 0.5))), 0.06)
+    flux *= 10 ** (-0.4 * 0.25 * (am - 1)) * (st[:, 2] < S.get('limit_mag', 5.6))
+    col = bv_rgb(st[:, 3])
+    scale = w / 1920.0
+    for k in range(len(st)):
+        if z[k] < 0.1 or not (1 <= x[k] < w - 2 and 1 <= y[k] < h - 2) or flux[k] < 1e-4:
             continue
-        xi, yi = int(x), int(y)
-        fx, fy = x - xi, y - yi
-        acc[yi, xi] += m * (1 - fx) * (1 - fy)
-        acc[yi, xi + 1] += m * fx * (1 - fy)
-        acc[yi + 1, xi] += m * (1 - fx) * fy
-        acc[yi + 1, xi + 1] += m * fx * fy
-    acc = gaussian_filter(acc, 0.5 * w / 1920.0 + 0.35) * S['nits'] * sky
-    tint = np.array([0.92, 0.95, 1.0])
-    return acc[..., None] * tint
+        xi, yi = int(x[k]), int(y[k])
+        fx, fy = x[k] - xi, y[k] - yi
+        v = flux[k] * col[k]
+        out[yi, xi] += v * (1 - fx) * (1 - fy)
+        out[yi, xi + 1] += v * fx * (1 - fy)
+        out[yi + 1, xi] += v * (1 - fx) * fy
+        out[yi + 1, xi + 1] += v * fx * fy
+    core = gaussian_filter(out, (0.45 * scale + 0.3, 0.45 * scale + 0.3, 0))
+    glow = gaussian_filter(out, (2.2 * scale, 2.2 * scale, 0)) * 0.12
+    out = (core + glow) * S['nits']
+    # the Milky Way: outline polygons rasterised in screen space, soft, very faint
+    from PIL import Image, ImageDraw
+    mw = Image.new('F', (w, h), 0.0)
+    dr = ImageDraw.Draw(mw)
+    for poly in D['milky_way']:
+        pts = np.array(poly['pts'], float)
+        if len(pts) < 3 or pts[:, 1].max() < -5:
+            continue
+        dd = _dir(pts[:, 0], pts[:, 1])
+        px, py, pz = _proj(C, dd, w, h)
+        if (pz < 0.2).any():
+            continue
+        lev = int(''.join(ch for ch in str(poly['level']) if ch.isdigit()) or 1)
+        dr.polygon(list(zip(px.tolist(), py.tolist())), fill=0.22 * lev)
+    mwa = gaussian_filter(np.asarray(mw, np.float64), 6 * scale + 1)
+    mwa = np.clip(mwa, 0, 1.2)
+    out += mwa[..., None] * np.array([0.85, 0.9, 1.0]) * S.get('milky_way_nits', 0.0)
+    return out * sky[..., None]
 
 
 def clouds(rgb, sky, scene, cam_key):
-    """Thin night cloud on the sky layer: a fixed field in direction space (azimuth, elevation),
-    densest low over the hills, faintly lit by the moon; mixed over sky pixels only."""
+    """A few long strokes of thin high cloud, drawn in direction space (azimuth, altitude) so both
+    cameras see the same sky; brighter on the side toward the (old) moon, which they catch."""
     S = scene.get('clouds')
     if not S:
         return rgb
-    from scipy.ndimage import map_coordinates
     C = scene['cameras'][cam_key]
     h, w = sky.shape
-    p = np.array(C['pos'], float)
-    f = np.array(C['look_at'], float) - p
-    f /= np.linalg.norm(f)
-    r = np.cross([0, 1.0, 0], f)
-    r /= np.linalg.norm(r)
-    u = np.cross(f, r)
-    t = np.tan(np.radians(C['vfov_deg']) / 2)
-    ar = C['aspect'][0] / C['aspect'][1]
+    p, f, r, u, t, ar = _cam(C)
     yy, xx = np.mgrid[0:h, 0:w].astype(np.float64)
     nx = (xx + 0.5) / w * 2 - 1
     ny = 1 - (yy + 0.5) / h * 2
     d = f[None, None] + r[None, None] * (nx * t * ar)[..., None] + u[None, None] * (ny * t)[..., None]
     d /= np.linalg.norm(d, axis=-1, keepdims=True)
     az = np.degrees(np.arctan2(d[..., 0], d[..., 2]))
-    el = np.degrees(np.arcsin(np.clip(d[..., 1], -1, 1)))
+    alt = np.degrees(np.arcsin(np.clip(d[..., 1], -1, 1)))
     rng = np.random.default_rng(S['seed'])
-    field = np.zeros((90, 360))
-    for octv, amp in ((6, 1.0), (14, 0.5), (34, 0.25)):
-        g = rng.standard_normal((octv, octv * 4))
-        from scipy.ndimage import zoom
-        field += zoom(g, (90 / octv, 360 / (octv * 4)), order=3)[:90, :360] * amp
-    field = (field - field.mean()) / field.std()
-    # streaks: stretch along azimuth
-    v = map_coordinates(field, [np.clip(el * 1.6, 0, 89), (az + 180) % 360], order=1, mode='wrap')
-    dens = np.clip((v - S['threshold']) / 1.2, 0, 1) * np.exp(-np.clip(el, 0, 90) / S['height_deg'])
-    dens *= S['opacity'] * sky
+    dens = np.zeros((h, w))
+    for st in S['strokes']:
+        pts = np.array(st['pts'], float)
+        best = np.full((h, w), 1e9)
+        along = np.zeros((h, w))
+        L = 0.0
+        for (a0, b0), (a1, b1) in zip(pts[:-1], pts[1:]):
+            da, db = a1 - a0, b1 - b0
+            l2 = da * da + db * db
+            tt = np.clip(((az - a0) * da + (alt - b0) * db) / l2, 0, 1)
+            dist = np.hypot(az - (a0 + tt * da), (alt - (b0 + tt * db)) * 2.2)
+            m = dist < best
+            best = np.where(m, dist, best)
+            along = np.where(m, L + tt * np.sqrt(l2), along)
+            L += np.sqrt(l2)
+        taper = np.sin(np.pi * np.clip(along / L, 0, 1)) ** 0.7
+        ripple = 0.7 + 0.3 * np.sin(along * 1.7 + rng.uniform(0, 6))
+        dens += np.exp(-(best / st['width']) ** 2) * taper * ripple * st['opacity']
+    dens = np.clip(dens, 0, 0.85) * sky
+    moon = np.array(scene['lights'][1]['toward'], float)
+    lit = np.clip((d @ (moon / np.linalg.norm(moon)) + 0.2) / 1.2, 0, 1) ** 2
     col = display_radiance(S['color'], scene['grade']['exposure'])
-    return rgb * (1 - dens[..., None]) + col * dens[..., None]
+    col_lit = display_radiance(S['color_lit'], scene['grade']['exposure'])
+    c = col[None, None] * (1 - lit[..., None]) + col_lit[None, None] * lit[..., None]
+    return rgb * (1 - dens[..., None]) + c * dens[..., None]
+
+
+def aerial(rgb, pos, sky, scene, cam_key):
+    """Aerial perspective for the far layers: with distance every layer moves toward one value a step
+    darker than the horizon sky (so the ridge stays a silhouette): lighter, bluer and flatter in steps."""
+    A = scene['atmosphere'].get('aerial')
+    if not A:
+        return rgb
+    C = scene['cameras'][cam_key]
+    dist = np.linalg.norm(pos - np.asarray(C['pos'], float), axis=-1)
+    T = np.exp(-np.maximum(dist - A['start'], 0) / A['length'])
+    T = np.where(sky, 1.0, T)[..., None]
+    col = display_radiance(A['color'], scene['grade']['exposure'])
+    return rgb * T + col * (1 - T)
 
 
 def halo(shape, pos, sky, scene, cam_key):
     """The lantern's small halo (brief: volumetric scattering low, radius <= 0.6 m, never a sphere):
-    a soft additive glow round the projected flame, falling off with the world distance of the
-    pixel's ray from the flame, weighted toward pixels in front of it (forward scattering)."""
+    a soft additive glow round the flame, falling off with the world distance of each pixel's view ray
+    from the flame, only where the ray passes the flame before it hits something."""
     H = scene['atmosphere']['volumetric']
-    h, w = shape
     L = [l for l in scene['lights'] if l['name'] == 'lantern'][0]
     C = scene['cameras'][cam_key]
     p = np.array(C['pos'], float)
     f = np.array(L['pos'], float)
-    q = np.where(sky[..., None], p + (pos - p) * 0 + 1e3, pos)
+    q = np.where(sky[..., None], p + 1e3, pos)
     v = q - p
     vn = v / np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-6)
     t = np.clip(((f - p)[None, None] * vn).sum(-1), 0, None)
-    closest = p + vn * t[..., None]
-    d = np.linalg.norm(closest - f, axis=-1)
+    d = np.linalg.norm(p + vn * t[..., None] - f, axis=-1)
     in_front = t < np.linalg.norm(q - p, axis=-1) + 0.05
     r = H.get('lantern_halo_max_radius', 0.6)
     g = np.exp(-(d / (r * 0.38)) ** 2) * in_front
-    col = srgb_lin(L['color'])
-    return g[..., None] * col * H.get('halo_nits', 1.2)
+    return g[..., None] * srgb_lin(L['color']) * H.get('halo_nits', 1.2)
 
 
 def bloom(x, thr, inten):
@@ -218,6 +291,7 @@ def grade(rgb, pos, sky, scene, cam_key, crop=False):
     G = scene['grade']
     C = scene['cameras'][cam_key]
     x = rgb.astype(np.float64)
+    x = aerial(x, pos, sky, scene, cam_key)
     x = clouds(x, sky, scene, cam_key)
     x = fog(x, pos, sky, C['pos'], scene['atmosphere']['height_fog'], G)
     x = x + stars(x.shape[:2], sky, scene, cam_key) * np.exp(-0.15 * G.get('fog_scale', 1.0))

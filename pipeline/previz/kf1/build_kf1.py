@@ -570,7 +570,7 @@ def build(scene, args):
     for L in scene['lights']:
         if L['type'] in ('point', 'spot'):
             point_light(L)
-    far_layer(scene)
+    far_layer(scene) if scene.get('far') else None
     if args.volume_halo:
         lantern_halo(scene)
     if not args.no_motes:

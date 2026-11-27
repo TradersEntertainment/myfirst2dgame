@@ -20,13 +20,13 @@ import time
 from . import common
 
 Q_FINAL = {
-    'turn_px': 1000, 'turn_spp': 48,
-    'face_px': (600, 720), 'face_spp': 48, 'portrait_px': (900, 900), 'portrait_spp': 96,
-    'detail_px': (560, 560), 'detail_spp': 32,
-    'world_px': (1920, 1080), 'world_spp': {'night': 24, 'morning': 12, 'noon': 12},
-    'crop_px': (900, 900), 'crop_spp': {'night': 64, 'morning': 32, 'noon': 32},
-    'pose_px': 560, 'pose_spp': 24,
-    'key_px': (1920, 1080), 'key_spp': 64,
+    'turn_px': 800, 'turn_spp': 16,
+    'face_px': (560, 672), 'face_spp': 16, 'portrait_px': (800, 800), 'portrait_spp': 32,
+    'detail_px': (480, 480), 'detail_spp': 16,
+    'world_px': (1920, 1080), 'world_spp': {'night': 12, 'morning': 6, 'noon': 6},
+    'crop_px': (720, 720), 'crop_spp': {'night': 32, 'morning': 12, 'noon': 12},
+    'pose_px': 520, 'pose_spp': 12,
+    'key_px': (1920, 1080), 'key_spp': 28,
 }
 Q_DRAFT = {
     'turn_px': 420, 'turn_spp': 12,
@@ -189,6 +189,35 @@ class Board:
                 dets.append({'key': key, 'label': label, 'file': os.path.basename(_save_jpg(png, self.part('detail_%s.jpg' % key))),
                              'located_from': src})
             self.meta['details'] = dets
+            stage.set_yaw(F, 0)
+        # --- the auto-rig's leg influence on the skirt (ROUND1_PROTOCOL sheet j)
+        if 'weights' in only and F.arm is not None:
+            import bpy
+            hip = float(min(F.rest['thigh_l'][2], F.rest['thigh_r'][2])) + 0.03
+            m, st = stage.leg_weight_map(F, below_z=hip)
+            vl = bpy.context.view_layer
+            vl.material_override = m
+            rig_objs['sweep'].hide_render = True
+            sc = bpy.context.scene
+            vt, lk = sc.view_settings.view_transform, sc.view_settings.look
+            sc.view_settings.view_transform = 'Standard'
+            sc.view_settings.look = 'None'
+            ws = []
+            for yaw, lab in ((0, 'ön'), (90, 'profil'), (180, 'arka')):
+                stage.set_yaw(F, yaw)
+                co = stage.figure_points(F)
+                x0, x1 = float(co[:, 0].min()), float(co[:, 0].max())
+                ppm = 360 / 1.2
+                stage.ortho_camera(cam, 0.55, 1.2, tilt_deg=0)
+                cam.location.x = (x0 + x1) / 2
+                res = (int(round(((x1 - x0) + 0.1) * ppm / 2) * 2), 360)
+                png = stage.render(self.tmp_png('weights_%03d' % yaw), res, 4)
+                ws.append({'yaw': yaw, 'label': lab, 'file': os.path.basename(_save_jpg(png, self.part('weights_%03d.jpg' % yaw)))})
+            sc.view_settings.view_transform, sc.view_settings.look = vt, lk
+            vl.material_override = None
+            rig_objs['sweep'].hide_render = False
+            self.meta['leg_weights'] = {'views': ws, 'hip_z': round(hip, 3), 'stats': st,
+                                        'about': 'total thigh+calf+foot influence per vertex below the hip: black 0, red 0.5, yellow 1; grey above the hip'}
             stage.set_yaw(F, 0)
         # --- poses: lit (atelier, three-quarter) and silhouette (game side view) in one pass
         if 'pose' in only and F.arm is not None:
@@ -412,7 +441,7 @@ def main(argv=None):
     ap.add_argument('--front-yaw', type=float, default=None, help='override: the front as a yaw in the file (deg, 0 = +X)')
     ap.add_argument('--poses', default=None, help='pose folder (default pipeline/character/poses)')
     ap.add_argument('--draft', action='store_true', help='small sizes, few samples (development)')
-    ap.add_argument('--only', default='turn,face,detail,palette,pose,sil,world,key,peers')
+    ap.add_argument('--only', default='turn,face,detail,palette,weights,pose,sil,world,key,peers')
     ap.add_argument('--compose-only', action='store_true')
     a = ap.parse_args(argv)
     glb, rig = common.resolve_subject(a.subject)
@@ -433,7 +462,7 @@ def main(argv=None):
     if not a.compose_only:
         from . import stage
         stage.LOG.clear()
-        if only & {'turn', 'face', 'detail', 'palette', 'pose', 'sil'}:
+        if only & {'turn', 'face', 'detail', 'palette', 'weights', 'pose', 'sil'}:
             B.phase_atelier(only)
         if 'peers' in only:
             B.phase_peers()

@@ -28,6 +28,10 @@ Non-negotiables (details in TECH_SPEC):
 - Agents never run state-changing git commands and write only inside their assigned directories.
 - The owner speaks Turkish: owner-facing docs and in-game text are Turkish first, English second.
 - Sunturn is original: never copy characters, names, levels or UI from existing games.
+- **Do not wait to be told (the owner, 2026-11-27):** hold every discipline to `docs/QUALITY_BAR.md` from the
+  start; ask "what would the best game of this kind have here that nobody asked for?" and do it, or log it in
+  `docs/quality/GAP_PLAN.md`. Backgrounds are paintings (`DIRECTION_V2.md` §4.6d). Ask the owner only about
+  taste and money.
 
 Useful commands (once the pieces exist):
 - `make -C native test` — build and test the core.

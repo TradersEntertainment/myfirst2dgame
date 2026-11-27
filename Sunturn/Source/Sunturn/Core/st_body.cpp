@@ -319,7 +319,7 @@ void emit(BodyEvents& out, BodyEventKind kind, std::uint8_t detail, float speed,
 
 // ---- pieces of a step ----
 
-void clear_stretch(BodyState& s) {
+void clear_stretch(BodyMotion& s) {
     s.arc = ArcKind::None;
     s.air_steps = 0;
     s.stretch_locked = false;
@@ -328,14 +328,14 @@ void clear_stretch(BodyState& s) {
     s.grace_vy = 0.0f;
 }
 
-Vec2 support_velocity(const BodyState& s, const Collision& c) {
+Vec2 support_velocity(const BodyMotion& s, const Collision& c) {
     if (s.support < 0 || static_cast<std::size_t>(s.support) >= c.segments.size()) return Vec2{};
     return seg_velocity(c.segments[static_cast<std::size_t>(s.support)]);
 }
 
 // Ground velocity (2.3): accelerate to the target, the turn bonus while input opposes velocity,
 // the stop curve when slowing or stopping. Returns true when this is a turn.
-bool ground_velocity(BodyState& s, const BodyInput& in, const BodyTuning& t) {
+bool ground_velocity(BodyMotion& s, const BodyInput& in, const BodyTuning& t) {
     const FeelBody& p = t.p;
     float target_speed = 0.0f;
     if (in.move != 0.0f) {
@@ -368,7 +368,7 @@ float stop_curve(float vx, const BodyTuning& t) {
 
 // 2.3 air control: 40 % of the ground acceleration; may brake to 0, never reverses the take-off
 // direction; never above the take-off speed.
-void air_control(BodyState& s, const BodyInput& in, const BodyTuning& t) {
+void air_control(BodyMotion& s, const BodyInput& in, const BodyTuning& t) {
     if (in.move == 0.0f) return;
     const float a = t.run_accel * t.p.air_control * body_step_dt;
     const float d = sgn(in.move);
@@ -382,7 +382,7 @@ void air_control(BodyState& s, const BodyInput& in, const BodyTuning& t) {
     if (std::fabs(vx) < cap) s.vel.x = move_toward(vx, d * cap, a);
 }
 
-void start_void_cut(BodyState& s, BodyEvents& out) {
+void start_void_cut(BodyMotion& s, BodyEvents& out) {
     s.phase = BodyPhase::VoidCut;
     s.phase_steps = 0;
     s.void_entry = s.pos;
@@ -395,7 +395,7 @@ void start_void_cut(BodyState& s, BodyEvents& out) {
 }
 
 // A14.2: a void volume, or a drop deeper than void_drop_depth below the last ground.
-void check_void(BodyState& s, const BodyTuning& t, const Collision& c, BodyEvents& out) {
+void check_void(BodyMotion& s, const BodyTuning& t, const Collision& c, BodyEvents& out) {
     if (s.phase == BodyPhase::VoidCut || s.phase == BodyPhase::Mantle) return;
     bool hit = false;
     for (const CollisionBox& b : c.voids) {
@@ -412,7 +412,7 @@ void check_void(BodyState& s, const BodyTuning& t, const Collision& c, BodyEvent
     if (hit) start_void_cut(s, out);
 }
 
-void land(BodyState& s, const BodyInput& in, const BodyTuning& t, const Collision& c, const Hit& su, BodyEvents& out) {
+void land(BodyMotion& s, const BodyInput& in, const BodyTuning& t, const Collision& c, const Hit& su, BodyEvents& out) {
     const FeelBody& p = t.p;
     const float impact = max_of(0.0f, -s.vel.y);
     const CollisionSegment& seg = c.segments[static_cast<std::size_t>(su.seg)];
@@ -450,7 +450,7 @@ void land(BodyState& s, const BodyInput& in, const BodyTuning& t, const Collisio
 
 // 2.3 the jump: launch speed by run-up, the standstill assist, momentum storage. Leaves her
 // airborne on airborne step 1; the caller integrates this step (take-off within 1 step).
-void do_jump(BodyState& s, const BodyInput& in, const BodyTuning& t, Vec2 support_vel, TakeoffKind kind,
+void do_jump(BodyMotion& s, const BodyInput& in, const BodyTuning& t, Vec2 support_vel, TakeoffKind kind,
              BodyEvents& out) {
     const FeelBody& p = t.p;
     const float speed = std::fabs(s.vel.x);
@@ -499,7 +499,7 @@ bool surface_continues(const Collision& c, const BodyTuning& t, Vec2 lip, std::i
 
 // 2.3 ledge mantle: airborne, the stick toward a lip, the feet within mantle_reach_below under it
 // (a narrowly missed ledge), the leading side at the lip, and she would not clear it on her own.
-void check_mantle(BodyState& s, const BodyInput& in, const BodyTuning& t, const Collision& c, BodyEvents& out) {
+void check_mantle(BodyMotion& s, const BodyInput& in, const BodyTuning& t, const Collision& c, BodyEvents& out) {
     if (s.phase != BodyPhase::Airborne) return;
     const FeelBody& p = t.p;
     const std::int32_t dir = in.move >= p.mantle_stick_min ? 1 : (in.move <= -p.mantle_stick_min ? -1 : 0);
@@ -542,7 +542,7 @@ void check_mantle(BodyState& s, const BodyInput& in, const BodyTuning& t, const 
 }
 
 // Gravity, the moves and the collisions of one airborne step (the stretch counters are already set).
-void air_move(BodyState& s, const BodyInput& in, const BodyTuning& t, const Collision& c, BodyEvents& out) {
+void air_move(BodyMotion& s, const BodyInput& in, const BodyTuning& t, const Collision& c, BodyEvents& out) {
     const FeelBody& p = t.p;
     air_control(s, in, t);
     s.cut_active = false;
@@ -616,7 +616,7 @@ void air_move(BodyState& s, const BodyInput& in, const BodyTuning& t, const Coll
     if (s.phase == BodyPhase::Airborne) check_mantle(s, in, t, c, out);
 }
 
-void step_air(BodyState& s, const BodyInput& in, const BodyTuning& t, const Collision& c, BodyEvents& out) {
+void step_air(BodyMotion& s, const BodyInput& in, const BodyTuning& t, const Collision& c, BodyEvents& out) {
     if (s.air_steps < counter_cap) ++s.air_steps;
     // 2.3 coyote time: a jump within coyote_steps of stepping off an edge.
     if (s.arc == ArcKind::WalkOff && s.air_steps <= t.p.coyote_steps && jump_buffered(s, t)) {
@@ -625,7 +625,7 @@ void step_air(BodyState& s, const BodyInput& in, const BodyTuning& t, const Coll
     air_move(s, in, t, c, out);
 }
 
-void footsteps(BodyState& s, const BodyTuning& t, float moved, BodyEvents& out) {
+void footsteps(BodyMotion& s, const BodyTuning& t, float moved, BodyEvents& out) {
     const FeelBody& p = t.p;
     if (moved <= 0.0f) return;
     s.stride_acc += moved;
@@ -639,7 +639,7 @@ void footsteps(BodyState& s, const BodyTuning& t, float moved, BodyEvents& out) 
     }
 }
 
-void step_ground(BodyState& s, const BodyInput& in, const BodyTuning& t, const Collision& c, BodyEvents& out) {
+void step_ground(BodyMotion& s, const BodyInput& in, const BodyTuning& t, const Collision& c, BodyEvents& out) {
     const FeelBody& p = t.p;
     const bool rolling = s.phase == BodyPhase::Roll;
     if (rolling && s.phase_steps < counter_cap) ++s.phase_steps;
@@ -724,10 +724,8 @@ void step_ground(BodyState& s, const BodyInput& in, const BodyTuning& t, const C
         s.safe_steps = 0;
     }
 
-    if (!rolling && s.recovery_class != LandingClass::Hard) footsteps(s, t, std::fabs(s.vel.x) * body_step_dt, out);
-    if (!rolling && s.recovery_left == 0 && s.recovery_class == LandingClass::Hard) {
-        footsteps(s, t, std::fabs(s.vel.x) * body_step_dt, out);
-    }
+    const bool hard_recovery = s.recovery_left > 0 && s.recovery_class == LandingClass::Hard;
+    if (!rolling && !hard_recovery) footsteps(s, t, std::fabs(s.vel.x) * body_step_dt, out);
 
     if (rolling && s.phase_steps >= p.roll_steps) {
         s.phase = BodyPhase::Grounded;
@@ -737,7 +735,7 @@ void step_ground(BodyState& s, const BodyInput& in, const BodyTuning& t, const C
     if (!rolling && s.recovery_left > 0) --s.recovery_left;
 }
 
-void mantle_path(const BodyState& s, const BodyTuning& t, std::int32_t k, Vec2& pos) {
+void mantle_path(const BodyMotion& s, const BodyTuning& t, std::int32_t k, Vec2& pos) {
     const FeelBody& p = t.p;
     const float hw = p.box_width * 0.5f;
     const std::int32_t split = p.mantle_cancel_steps;
@@ -757,7 +755,7 @@ void mantle_path(const BodyState& s, const BodyTuning& t, std::int32_t k, Vec2& 
     }
 }
 
-void stand_after(BodyState& s, const BodyTuning& t, const Collision& c) {
+void stand_after(BodyMotion& s, const BodyTuning& t, const Collision& c) {
     const Hit su = find_support(c, t, s.pos, place_up, place_up);
     s.vel = Vec2{};
     s.phase_steps = 0;
@@ -777,7 +775,7 @@ void stand_after(BodyState& s, const BodyTuning& t, const Collision& c) {
     }
 }
 
-void step_mantle(BodyState& s, const BodyInput& in, const BodyTuning& t, const Collision& c, BodyEvents& out) {
+void step_mantle(BodyMotion& s, const BodyInput& in, const BodyTuning& t, const Collision& c, BodyEvents& out) {
     const FeelBody& p = t.p;
     if (s.phase_steps < counter_cap) ++s.phase_steps;
     const std::int32_t k = s.phase_steps;
@@ -801,7 +799,7 @@ void step_mantle(BodyState& s, const BodyInput& in, const BodyTuning& t, const C
     }
 }
 
-void step_void(BodyState& s, const BodyTuning& t, const Collision& c, BodyEvents& out) {
+void step_void(BodyMotion& s, const BodyTuning& t, const Collision& c, BodyEvents& out) {
     if (s.phase_steps < counter_cap) ++s.phase_steps;
     if (s.phase_steps < t.p.void_cut_steps) return;
     s.pos = s.foothold;
@@ -814,7 +812,7 @@ void step_void(BodyState& s, const BodyTuning& t, const Collision& c, BodyEvents
     emit(out, BodyEventKind::Respawned, 0, 0.0f, s.pos, s.support);
 }
 
-void age_buffers(BodyState& s, const BodyTuning& t) {
+void age_buffers(BodyMotion& s, const BodyTuning& t) {
     if (s.jump_buffer_age >= 0) {
         ++s.jump_buffer_age;
         if (s.jump_buffer_age > t.p.jump_buffer_steps) s.jump_buffer_age = -1;
@@ -825,7 +823,7 @@ void age_buffers(BodyState& s, const BodyTuning& t) {
     }
 }
 
-void register_presses(BodyState& s, const BodyInput& in) {
+void register_presses(BodyMotion& s, const BodyInput& in) {
     if (in.jump_pressed) s.jump_buffer_age = 0;
     if (in.strike_pressed) s.strike_buffer_age = 0;
     // A1.4: once the strike or the cap is pressed in an airborne stretch, its arc is locked.
@@ -1135,9 +1133,9 @@ bool stick_in_down_cone(float x, float y) {
 
 // ---------------------------------------------------------------------------------------------
 
-void place_body(BodyState& s, Vec2 feet, const BodyTuning& t, const Collision& c) {
+void place_body(BodyMotion& s, Vec2 feet, const BodyTuning& t, const Collision& c) {
     const float bonus = s.run_cap_bonus;
-    s = BodyState{};
+    s = BodyMotion{};
     s.run_cap_bonus = bonus;
     s.pos = body_detail::finite2(feet) ? feet : Vec2{};
     s.foothold = s.pos;
@@ -1156,7 +1154,7 @@ void place_body(BodyState& s, Vec2 feet, const BodyTuning& t, const Collision& c
     }
 }
 
-void step_body(BodyState& s, const BodyInput& raw, const BodyTuning& t, const Collision& c, BodyEvents& out) {
+void step_body(BodyMotion& s, const BodyInput& raw, const BodyTuning& t, const Collision& c, BodyEvents& out) {
     out.clear();
     const BodyInput in = body_detail::sanitize(raw);
     ++s.step;
@@ -1199,13 +1197,13 @@ void step_body(BodyState& s, const BodyInput& raw, const BodyTuning& t, const Co
     }
 }
 
-void hold_body(BodyState& s, const BodyInput& raw, const BodyTuning& t) {
+void hold_body(BodyMotion& s, const BodyInput& raw, const BodyTuning& t) {
     (void)t;
     const BodyInput in = body_detail::sanitize(raw);
     body_detail::register_presses(s, in);
 }
 
-void launch_body(BodyState& s, const BodyTuning& t, float apex_rise, float vx, BodyEvents& out) {
+void launch_body(BodyMotion& s, const BodyTuning& t, float apex_rise, float vx, BodyEvents& out) {
     const float vy = apex_launch_vy(t, apex_rise);
     s.vel = Vec2{std::isfinite(vx) ? vx : 0.0f, vy};
     s.phase = BodyPhase::Airborne;
@@ -1223,23 +1221,23 @@ void launch_body(BodyState& s, const BodyTuning& t, float apex_rise, float vx, B
     body_detail::emit(out, BodyEventKind::TookOff, static_cast<std::uint8_t>(TakeoffKind::Launch), vy, s.pos, -1);
 }
 
-bool body_grounded(const BodyState& s) { return s.phase == BodyPhase::Grounded || s.phase == BodyPhase::Roll; }
+bool body_grounded(const BodyMotion& s) { return s.phase == BodyPhase::Grounded || s.phase == BodyPhase::Roll; }
 
-bool body_recovering(const BodyState& s) {
+bool body_recovering(const BodyMotion& s) {
     return s.phase == BodyPhase::Roll || (s.phase == BodyPhase::Grounded && s.recovery_left > 0);
 }
 
-bool jump_buffered(const BodyState& s, const BodyTuning& t) {
+bool jump_buffered(const BodyMotion& s, const BodyTuning& t) {
     return s.jump_buffer_age >= 0 && s.jump_buffer_age <= t.p.jump_buffer_steps;
 }
 
-bool strike_buffered(const BodyState& s, const BodyTuning& t) {
+bool strike_buffered(const BodyMotion& s, const BodyTuning& t) {
     return s.strike_buffer_age >= 0 && s.strike_buffer_age <= t.p.strike_buffer_steps;
 }
 
-void consume_strike_buffer(BodyState& s) { s.strike_buffer_age = -1; }
+void consume_strike_buffer(BodyMotion& s) { s.strike_buffer_age = -1; }
 
-void body_box(const BodyState& s, const BodyTuning& t, Vec2& lo, Vec2& hi) {
+void body_box(const BodyMotion& s, const BodyTuning& t, Vec2& lo, Vec2& hi) {
     const float hw = t.p.box_width * 0.5f;
     lo = Vec2{s.pos.x - hw, s.pos.y};
     hi = Vec2{s.pos.x + hw, s.pos.y + t.p.box_height};
@@ -1295,7 +1293,7 @@ std::string_view takeoff_kind_name(TakeoffKind k) {
     return "?";
 }
 
-void append_body_trace(std::string& out, const BodyState& s, const BodyInput& in, const BodyEvents& ev) {
+void append_body_trace(std::string& out, const BodyMotion& s, const BodyInput& in, const BodyEvents& ev) {
     using body_detail::put_float;
     append_int(out, static_cast<std::int64_t>(s.step));
     out += ' ';
@@ -1345,7 +1343,7 @@ void append_body_trace(std::string& out, const BodyState& s, const BodyInput& in
     out += '\n';
 }
 
-std::uint64_t body_digest(const BodyState& s) {
+std::uint64_t body_digest(const BodyMotion& s) {
     body_detail::Fnv h;
     h.v2(s.pos);
     h.v2(s.vel);

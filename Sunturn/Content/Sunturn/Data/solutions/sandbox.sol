@@ -1,7 +1,14 @@
 # Sandbox chapter solution. Every puzzle in order; see DATA_FORMATS.md appendix for the design.
 chapter sandbox
 seed 7
+wait 0.1
 wait_until !locked() timeout 10
+# grandfather's opening page (notebook.open) appears after the title card; Interact closes it
+# once its lines are written and its hold is over (DATA_FORMATS 5.13)
+wait_until locked() timeout 10
+wait 10
+press interact
+wait_until !locked() timeout 5
 dump arrive
 # 1. wake Lokum with the bell, pick up the corn
 goto bell
@@ -21,7 +28,8 @@ wait_until crowed timeout 10
 #    Lokum does not follow up the stairs (s_stairs follow: false): he waits at their foot.
 goto lens_case
 press interact
-expect has_lens(dawn)
+# the lens action follows Lale's pick_up clip (lale_play is timed): wait for it
+wait_until has_lens(dawn) timeout 3
 kindle dawn
 expect lokum.flame && band(lokum.flame_hour) == 2
 goto taper
@@ -30,7 +38,8 @@ expect holding(taper)
 meet lokum
 expect taper.lit && flame_hour(taper) > 6.0
 meet dawn_lamp
-expect dawn_lamp_lit && kept(dawn_lamp)
+# the sky stands at 06:00, within quiet_h of the Dawn lens's 06:05: the lamp's pool is quiet (R5.2)
+expect dawn_lamp_lit && dawn_lamp.lit && !kept(dawn_lamp)
 meet brazier
 expect brazier_lit
 goto incense_use
@@ -100,5 +109,6 @@ wait_until landed timeout 60
 turn_to 6.08
 wait_until finale_started timeout 10
 dump finale
-wait_until !old_lantern.lit timeout 20
+# the finale walks the cat about 50 m at 1.5 m/s (actor_go is timed) before the lantern goes out
+wait_until !old_lantern.lit timeout 60
 end

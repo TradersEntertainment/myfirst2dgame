@@ -352,6 +352,7 @@ void ASunturnDirector::Tick(float DeltaSeconds)
 	UpdateAutoShot();
 
 	// 3. simulation -> frame, 4. apply
+	Frame.Rumble = FSunturnRumbleState();   // the simulation sets the motor levels each frame (feel lab)
 	if (bDataDirFound)
 	{
 		if (Probe.HasDemoReplay())
@@ -381,6 +382,10 @@ void ASunturnDirector::Tick(float DeltaSeconds)
 		SunturnSkelTest::Update(SkelTest.Get(), ElapsedSeconds, Diagnostics);   // EXPERIMENT
 	}
 	CameraRig->Apply(Frame.Camera, Controller);
+	if (SunturnController != nullptr)
+	{
+		SunturnController->SetMotorLevels(Frame.Rumble.Low, Frame.Rumble.High);   // 0 / 0 stops the motors
+	}
 
 	// 5. UI
 	BuildUi();

@@ -7,7 +7,7 @@
 //   Feel feel = feel_defaults();                         // or parse_feel(text, preset, feel, report)
 //   BodyTuning tuning = derive_body_tuning(feel.body);  // again after every reload (F5)
 //   Collision col;  ... fill col.segments / voids / no_vault (or parse_collision) ...
-//   BodyState body; place_body(body, {x, y}, tuning, col);
+//   BodyMotion body; place_body(body, {x, y}, tuning, col);
 //   BodyEvents ev;
 //   every 1/120 s: step_body(body, input, tuning, col, ev);  then read body and ev.items[0 .. ev.count)
 //   a hit-stop step (A8): hold_body(body, input, tuning) instead (presses are buffered, nothing moves).
@@ -74,7 +74,7 @@ struct Collision {
     float plane_z = 0.0f;
     std::vector<CollisionSegment> segments;   // ground (floors, walls, ceilings), one-way ledges, barriers
     std::vector<CollisionBox> voids;          // water, chasms: entering one cuts back (A14.2)
-    std::vector<CollisionBox> no_vault;       // read by the vault (A4.1): BodyState::in_no_vault
+    std::vector<CollisionBox> no_vault;       // read by the vault (A4.1): BodyMotion::in_no_vault
 };
 
 // A segment is used only if its ends are finite and its length > 1e-4 m; a box only if finite and
@@ -128,7 +128,7 @@ float apex_launch_vy(const BodyTuning& t, float rise);
 // the highest point (the launch step is step 1). For tests and tools.
 float simulate_arc_rise(const BodyTuning& t, float vy0, std::int32_t cut_after, std::int32_t* apex_step);
 
-// A7.6 run-cap growth for a breath of `links` links (st_breath writes it to BodyState::run_cap_bonus).
+// A7.6 run-cap growth for a breath of `links` links (st_breath writes it to BodyMotion::run_cap_bonus).
 float run_cap_bonus_for_links(const FeelBody& p, std::int32_t links);
 // 2.3 presentation: the pelvis drop of a landing at `speed` m/s.
 float landing_pelvis_drop(const FeelBody& p, float speed);
@@ -170,7 +170,7 @@ enum class ArcKind : std::uint8_t {
 
 enum class LandingClass : std::uint8_t { Light, Hard, Roll };
 
-struct BodyState {
+struct BodyMotion {
     // --- read by everyone ---
     Vec2 pos;                          // feet (bottom centre of the box), play-plane metres
     Vec2 vel;                          // m/s; while grounded vel.x is relative to the support
@@ -268,26 +268,26 @@ struct BodyEvents {
 // Puts the body at feet position `feet` (a teleport, a respawn, M3's `goto <stand point>`): clears
 // every timer, velocity and buffer; if ground lies within 0.5 m below (or 0.05 m above) she stands
 // on it, else she is airborne. The foothold becomes this position. step restarts at 0.
-void place_body(BodyState& s, Vec2 feet, const BodyTuning& t, const Collision& c);
+void place_body(BodyMotion& s, Vec2 feet, const BodyTuning& t, const Collision& c);
 
 // One fixed step (1/120 s). Clears `out` and appends this step's events.
-void step_body(BodyState& s, const BodyInput& in, const BodyTuning& t, const Collision& c, BodyEvents& out);
+void step_body(BodyMotion& s, const BodyInput& in, const BodyTuning& t, const Collision& c, BodyEvents& out);
 
 // A hit-stop step (A8): presses go into the buffers (jump, strike; the strike / cap arc lock) and
 // nothing else changes: no timer advances, nothing moves.
-void hold_body(BodyState& s, const BodyInput& in, const BodyTuning& t);
+void hold_body(BodyMotion& s, const BodyInput& in, const BodyTuning& t);
 
 // A fixed arc (A1.5, A3.4): she leaves at vx with the vy whose integrated apex is `apex_rise` metres
 // above her feet now; never cut. Used by plants, vaults and hitches (st_strike). Emits TookOff(Launch).
-void launch_body(BodyState& s, const BodyTuning& t, float apex_rise, float vx, BodyEvents& out);
+void launch_body(BodyMotion& s, const BodyTuning& t, float apex_rise, float vx, BodyEvents& out);
 
-bool body_grounded(const BodyState& s);              // Grounded or Roll
-bool body_recovering(const BodyState& s);            // in landing recovery (Grounded) or rolling
-bool jump_buffered(const BodyState& s, const BodyTuning& t);
-bool strike_buffered(const BodyState& s, const BodyTuning& t);  // pressed within strike_buffer_steps
-void consume_strike_buffer(BodyState& s);
+bool body_grounded(const BodyMotion& s);              // Grounded or Roll
+bool body_recovering(const BodyMotion& s);            // in landing recovery (Grounded) or rolling
+bool jump_buffered(const BodyMotion& s, const BodyTuning& t);
+bool strike_buffered(const BodyMotion& s, const BodyTuning& t);  // pressed within strike_buffer_steps
+void consume_strike_buffer(BodyMotion& s);
 // The body box (min corner, max corner) at the current position.
-void body_box(const BodyState& s, const BodyTuning& t, Vec2& lo, Vec2& hi);
+void body_box(const BodyMotion& s, const BodyTuning& t, Vec2& lo, Vec2& hi);
 
 // ---------------------------------------------------------------------------------------------
 // Traces (determinism, `--trace feel`)
@@ -302,8 +302,8 @@ std::string_view takeoff_kind_name(TakeoffKind k);
 //   <step> <move> <buttons> <phase> <x> <y> <vx> <vy> <support> <arc> <air_steps> <jump_buf>
 //   <recovery> <phase_steps> [<event>:<detail>:<speed> ...]
 // buttons: w walk, d down, J/j jump pressed/held, S/s strike, C/c cap, '-' none.
-void append_body_trace(std::string& out, const BodyState& s, const BodyInput& in, const BodyEvents& ev);
+void append_body_trace(std::string& out, const BodyMotion& s, const BodyInput& in, const BodyEvents& ev);
 // FNV-1a 64 over the bit patterns of the whole state (every field above).
-std::uint64_t body_digest(const BodyState& s);
+std::uint64_t body_digest(const BodyMotion& s);
 
 }  // namespace st

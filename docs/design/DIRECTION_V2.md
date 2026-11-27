@@ -21,6 +21,21 @@ and: "İlk mümkün olduğu anda bana bir demo oynat." (Let me play a demo at th
 and, later that night, on the pictures: **"Arka plan manzaralara dikkat et — ve sanatsal."** (Pay attention to
 the background landscapes — and make them artistic.) Worked out in §4.6d below.
 
+and, a few minutes after that, the instruction that governs all the others:
+
+> **"Bu tarz şeyleri söylememe gerek kalmasın. Her şeyi adım adım söylememi bekleme; boşlukları sen doldur —
+> AAA oyun hedefi için."**
+> (I should not have to say this kind of thing. Do not wait for me to tell you everything step by step; fill
+> the gaps yourself — for the goal of an AAA game.)
+
+**The standing rule that follows (binding on the director and on every agent):** nobody waits for the owner to
+name a quality. Every discipline of the game — picture, land and sky, people and animals, motion, camera,
+sound and music, effects and weather, writing in both languages, interface and accessibility, performance and
+finish, the way the game presents itself — is held to the bar in `docs/QUALITY_BAR.md` from the start, and
+whoever touches a scene, a character, a sound or a system asks first: *what would the best game of this kind
+have here that we have not been asked for?* — and does it, or writes it down as a package in
+`docs/quality/GAP_PLAN.md`. The owner is asked only what is truly theirs to decide: taste and money.
+
 This brief **overrides** the tone, the story frame, the character designs and the art direction of
 `docs/GAME_BIBLE.md`, `docs/CHARACTERS.md`, `docs/ART_DIRECTION.md`, `docs/STYLE_DECISION.md` and
 `docs/chapters/*.md` wherever they disagree with it, until those documents have been rewritten from it.

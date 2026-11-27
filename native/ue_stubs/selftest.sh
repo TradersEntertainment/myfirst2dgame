@@ -15,8 +15,9 @@ PY="${PYTHON:-python3}"
 rm -rf "$WORK"
 mkdir -p "$WORK"
 
-# case | file | old text (first occurrence is replaced) | new text | lint? | expected regex
-# (fields separated by ' ||| '; \n in old/new means a newline)
+# case | file | old text (first occurrence is replaced) | new text | lint? | expected regex [| log glob]
+# (fields separated by ' ||| '; \n in old/new means a newline). The optional log glob limits where the
+# expected text is searched (e.g. '*.clang++.cand_a.log': only the candidate-(a) run may report it).
 CASES=$(cat <<'EOF'
 api-not-in-facts ||| SunturnSkyRig.cpp ||| 		SunLight->SetIntensity(10.0f); ||| 		SunLight->SetIntensity(10.0f);\n		SunLight->SetLightFunctionMaterial(nullptr); ||| 0 ||| no member named 'SetLightFunctionMaterial'
 wrong-arg-count ||| SunturnSkyRig.cpp ||| SunLight->SetAtmosphereSunLightIndex(0); ||| SunLight->SetAtmosphereSunLightIndex(0, true); ||| 0 ||| (too many arguments|no matching member function|no matching function)
@@ -39,6 +40,11 @@ skeleton-only-forward-declared ||| SunturnSkelTest.cpp ||| #include "Animation/S
 skeleton-include-lint ||| SunturnSkelTest.cpp ||| #include "Animation/Skeleton.h" ||| // (include removed by self-test) ||| 1 ||| \[result-include\].*GetSkeleton
 bone-space-localspace ||| SunturnSkelTest.cpp ||| 		Pose->MarkRefreshTransformDirty(); ||| 		Pose->SetBoneTransformByName(FName(TEXT("hand_l")), RefPose[0], EBoneSpaces::LocalSpace);\n		Pose->MarkRefreshTransformDirty(); ||| 0 ||| (no member named 'LocalSpace'|'LocalSpace' is not a member)
 deprecated-setskeletalmesh ||| SunturnSkelTest.cpp ||| Component->SetSkinnedAssetAndUpdate(Mesh, true); ||| Component->SetSkeletalMesh(Mesh, true); ||| 0 ||| (no member named 'SetSkeletalMesh'|has no member named 'SetSkeletalMesh')
+rumble-candidate-a-selected ||| SunturnPlayerController.cpp ||| 	constexpr EPath CompiledRumblePath = SelectPath<APlayerController, FInputApp, FInputValues>(); ||| 	constexpr EPath CompiledRumblePath = SelectPath<APlayerController, FInputApp, FInputValues>();\n	static_assert(CompiledRumblePath != EPath::DynamicForceFeedback, "selftest: candidate a selected"); ||| 0 ||| selftest: candidate a selected ||| *.clang++.cand_a.log
+rumble-candidate-b-selected ||| SunturnPlayerController.cpp ||| 	constexpr EPath CompiledRumblePath = SelectPath<APlayerController, FInputApp, FInputValues>(); ||| 	constexpr EPath CompiledRumblePath = SelectPath<APlayerController, FInputApp, FInputValues>();\n	static_assert(CompiledRumblePath != EPath::InputInterface, "selftest: candidate b selected"); ||| 0 ||| selftest: candidate b selected ||| *.clang++.cand_b.log
+rumble-neither-falls-back ||| SunturnPlayerController.cpp ||| 	constexpr EPath CompiledRumblePath = SelectPath<APlayerController, FInputApp, FInputValues>(); ||| 	constexpr EPath CompiledRumblePath = SelectPath<APlayerController, FInputApp, FInputValues>();\n	static_assert(CompiledRumblePath != EPath::None, "selftest: fallback selected"); ||| 0 ||| selftest: fallback selected ||| *.g++.format.log
+rumble-candidate-a-wrong-arguments ||| SunturnPlayerController.cpp ||| 					static_cast<void>(Controller.PlayDynamicForceFeedback(0.0f, 0.0f, bLargeMotors, bSmallMotors, bLargeMotors, ||| 					static_cast<void>(Controller.PlayDynamicForceFeedback(0.0f, bLargeMotors, bSmallMotors, bLargeMotors, ||| 0 ||| (no matching member function for call to 'PlayDynamicForceFeedback'|too few arguments) ||| *.clang++.cand_a.log
+rumble-candidate-b-wrong-field ||| SunturnPlayerController.cpp ||| 			Values.RightSmall = High;\n			Input-> ||| 			Values.RightSmal = High;\n			Input-> ||| 0 ||| no member named 'RightSmal' ||| *.clang++.cand_b.log
 EOF
 )
 
@@ -72,13 +78,19 @@ PYEOF
 	fi
 	use_lint="$(awk -F' \\|\\|\\| ' '{print $5}' <<<"$line")"
 	want="$(awk -F' \\|\\|\\| ' '{print $6}' <<<"$line")"
+	logglob="$(awk -F' \\|\\|\\| ' '{print $7}' <<<"$line")"
 	target="$file"
 	case "$file" in *.h) target="${file%.h}.cpp" ;; esac
 	flags=(--no-lint)
 	[ "$use_lint" = 1 ] && flags=()
 	MOCK_SRC="$dir/src" MOCK_LOGS="$dir/logs" bash "$HERE/../mock_compile.sh" "${flags[@]}" "$target" >"$dir/out.txt" 2>&1
 	rc=$?
-	hit="$(cat "$dir/out.txt" "$dir"/logs/*.log 2>/dev/null | grep -E -m1 -- "$want" | sed 's|^.*/Shell/||' | cut -c1-110)"
+	if [ -n "$logglob" ]; then
+		# shellcheck disable=SC2086  # the glob must expand
+		hit="$(cat "$dir"/logs/$logglob 2>/dev/null | grep -E -m1 -- "$want" | sed 's|^.*/Shell/||' | cut -c1-110)"
+	else
+		hit="$(cat "$dir/out.txt" "$dir"/logs/*.log 2>/dev/null | grep -E -m1 -- "$want" | sed 's|^.*/Shell/||' | cut -c1-110)"
+	fi
 	if [ $rc -ne 0 ] && [ -n "$hit" ]; then
 		CAUGHT=$((CAUGHT + 1))
 		printf '%-36s %-26s %-8s %s\n' "$name" "$file" "CAUGHT" "$hit"

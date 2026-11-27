@@ -24,6 +24,7 @@ Unreal cannot run on the development machine. On **2026-11-27** the shell was co
 | **VERIFIED** | The reflected name was found in the 5.8 Python reference (the `python` column gives the exact name matched). The C++ spelling is derived from it (`fog_density` ↔ `FogDensity`, `enable_volumetric_fog` ↔ `bEnableVolumetricFog`). **Or** (since 2026-11-27) the declaration was read in the real UE 5.8.4 headers or the call compiled against UE 5.8.4 — the note then names the engine file and line and says "compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27". | Use freely, but read the version notes: 5.8 docs also list members that do not exist in 5.5. |
 | **KNOWN** | Not reflected (or only the C++ overload differs from the reflected one). Long-stable API, signature known with high confidence. | Use. |
 | **UNSURE** | Anything else. | Never depend on it without the fallback written next to it. |
+| **candidate** (extra mark on UNSURE) | JSON field `"candidate": "<tag>"`: engine API the shell reaches **only behind a C++20 `requires` check** with a working fallback (TECH_SPEC 9.6). Feel lab phase 0 (2026-11-27). | Only inside a `requires`-guarded branch. The stubs declare it inside `#ifdef STUB_CANDIDATE_<TAG>`; `native/mock_compile.sh` compiles each requires-using file once per candidate set (`cand-a`, `cand-b`) so every branch compiles, while the normal runs see no candidate and compile the fallback. Promote only from the real header (file and line). |
 | **DEPRECATED x.y** (extra mark) | The real engine declares it `UE_DEPRECATED(x.y, ...)` (JSON field `"deprecated": "x.y"`). | **Do not use.** Unreal removes deprecated API about two releases later. The mock-compile stubs declare it `[[deprecated]]` and the mock compile fails on any use. |
 
 Important caveat on VERIFIED: the Python reference proves the **name** of a reflected member and its
@@ -258,6 +259,34 @@ core-posed bones as the main path and baking any engine clip into our own data.
   `RunBatchRetarget(FIKRetargetBatchOperationInputs)` (`IKRetargetBatchOperation.h:194, 205`; Python `run_batch_retarget`).
 - **The setup's runner does not import skinned meshes yet** (the round used a separate script; its assets live in the
   git-ignored `Content/Sunturn/Gen/Exp/`). Recorded only; the importer is unchanged.
+
+## 2e. Feel lab phase 0: rumble and the lab's keys (2026-11-27, NOT yet seen by a real build)
+
+Brief: `docs/handoff/briefs/feel_lab.md` (Phase 0); PC round: `docs/handoff/briefs/feel_lab_pc_round0.md`. Shell code:
+`Shell/SunturnPlayerController.cpp` (`SetMotorLevels`, `StopMotors`, namespace `SunturnRumble`). Two motor levels per
+frame go out through whichever of two **UNVERIFIED candidates** compiles, chosen by `requires` checks, else nothing:
+
+| API / fact | evidence | label |
+|---|---|---|
+| `namespace EDynamicForceFeedbackAction { enum Type : int { Start, Update, Stop }; }` (`GameFramework/PlayerController.h`) | Python page `unreal.DynamicForceFeedbackAction` read 2026-11-27: Engine / PlayerController.h, START 0, UPDATE 1, STOP 2. The C++ shape (line 69) only in round-6 prose. The shell writes `EDynamicForceFeedbackAction::Start/Update/Stop`, valid for any enum shape. | VERIFIED (new) |
+| `void PlayDynamicForceFeedback(..., Action, FLatentActionInfo LatentInfo)` (latent, reflected) | Python `play_dynamic_force_feedback(intensity, duration=-1.0, affects_left_large=True, ..., action, latent_info)`. Engine spells the action `TEnumAsByte<...>`; stubs use the plain enum. **Never call it from C++** (nothing plays with a default `FLatentActionInfo`). Declared so the requires-check has to tell the overloads apart. | VERIFIED (name) |
+| **(a)** `FDynamicForceFeedbackHandle PlayDynamicForceFeedback(float Intensity, float Duration, bool bAffectsLeftLarge, bool bAffectsLeftSmall, bool bAffectsRightLarge, bool bAffectsRightSmall, EDynamicForceFeedbackAction::Type Action = Start, FDynamicForceFeedbackHandle ActionHandle = 0)`, `typedef uint64 FDynamicForceFeedbackHandle` | PC round 6 named `PlayerController.h:1315` (and in `docs/handoff/pc_runs/2026-11-27/demo1/REPORT.md` wrote this list in prose, typedef line 79). Not compiled, not a verbatim excerpt. The shell: two handles (large = low motor, small = high motor), Start, Update each frame with duration -1, Stop at 0. | UNSURE, candidate `force_feedback_a` |
+| **(b)** `IInputInterface::SetForceFeedbackChannelValues(int32 ControllerId, const FForceFeedbackValues&) = 0`; `FForceFeedbackValues {LeftLarge, LeftSmall, RightLarge, RightSmall}` (`GenericPlatform/IInputInterface.h`, ApplicationCore) | Round-6 prose names `IInputInterface.h:332, 341` (pure virtual). Field names from memory. The PlayerController writes these channels itself every tick and may overwrite them (research_haptics 9.3): (b) is the fallback of (a). | UNSURE, candidate `force_feedback_b` |
+| (b) `FSlateApplicationBase::Get()`, `IsInitialized()`, `GetPlatformApplication()` (`Application/SlateApplicationBase.h`, SlateCore); `GenericApplication::GetInputInterface()` (`GenericPlatform/GenericApplication.h`, ApplicationCore) | From memory; the only route to the input interface without the Slate module (not in Build.cs). The shell includes these headers only under `__has_include`. | UNSURE, candidate `force_feedback_b` |
+| ApplicationCore module | Not in `Sunturn.Build.cs`. Header-only use (struct fields, pure virtual calls). Believed to be a public dependency of Engine and SlateCore (from memory). `uht_lint.py` `REACHED_THROUGH` turns the missing dependency into a WARN. | UNSURE |
+| `static bool FApp::HasFocus()` (`Misc/App.h`) | From memory; stops the motors on focus loss. Fallback: assume focus. | UNSURE, candidate `app_focus` |
+| `static bool UGameplayStatics::IsGamePaused(const UObject* WorldContextObject)` | Python `is_game_paused(world_context_object) -> bool` read 2026-11-27. Called unguarded (motors stop while paused). | VERIFIED (new) |
+| `EKeys::K`, `F`, `T`, `One`, `Two`, `Three`, `RightMouseButton` | Names stable since UE4. Bound by letter, not by physical position (a Turkish F keyboard moves them; ACTION 2.2 [?]). | KNOWN (new) |
+
+Mock compile: the normal runs (clang++/g++ x wide/format) and `fallback` compile the silent fallback (no
+candidate declared). `cand-a` (`-DSTUB_CANDIDATE_FORCE_FEEDBACK_A -DSTUB_CANDIDATE_APP_FOCUS`) compiles branch (a),
+`cand-b` (`-DSTUB_CANDIDATE_FORCE_FEEDBACK_B -DSTUB_CANDIDATE_APP_FOCUS`) branch (b). Self-test cases
+`rumble-candidate-a-selected`, `rumble-candidate-b-selected`, `rumble-neither-falls-back` prove which path each set
+selects (a `static_assert` on `SunturnRumble::CompiledRumblePath` fails only in the matching run's log), and
+`rumble-candidate-a-wrong-arguments`, `rumble-candidate-b-wrong-field` prove that each branch's body is really compiled.
+**What the PC round must settle:** the exact declarations (file and line) of both candidates, the enum's C++ shape, the
+route to the input interface, `FApp::HasFocus`, which branch the real build took (BeginPlay log line
+`rumble: force-feedback path '<name>'`), and whether `Update` with a negative duration keeps the action alive.
 
 ---
 
@@ -1647,7 +1676,62 @@ kind **class** · module `Engine` · include `GameFramework/PlayerController.h` 
 | `uint32 bAutoManageActiveCameraTarget : 1` | VERIFIED | `auto_manage_active_camera_target` | Set false in the PC constructor so possession/restart never steals the view target. |
 | `virtual void PlayerTick(float DeltaTime)` | KNOWN |  | Override to poll input after the PlayerInput processed this frame; call Super::PlayerTick(DeltaTime). |
 | `virtual FString ConsoleCommand(const FString& Command, bool bWriteToLog = true)` | KNOWN |  | Not reflected (KNOWN). UKismetSystemLibrary::ExecuteConsoleCommand is the reflected alternative. |
+| `void PlayDynamicForceFeedback(float Intensity, float Duration, bool bAffectsLeftLarge, bool bAffectsLeftSmall, bool bAffectsRightLarge, bool bAffectsRightSmall, EDynamicForceFeedbackAction::Type Action, FLatentActionInfo LatentInfo)` | VERIFIED | `play_dynamic_force_feedback` | The reflected LATENT overload (Python name read 2026-11-27); engine spells Action as TEnumAsByte. Do not call from C++. See §2e. [feel lab phase 0, 2026-11-27] |
+| `FDynamicForceFeedbackHandle PlayDynamicForceFeedback(float Intensity, float Duration, bool bAffectsLeftLarge, bool bAffectsLeftSmall, bool bAffectsRightLarge, bool bAffectsRightSmall, EDynamicForceFeedbackAction::Type Action = EDynamicForceFeedbackAction::Start, FDynamicForceFeedbackHandle ActionHandle = 0)` | UNSURE (candidate `force_feedback_a`) |  | Native overload, PlayerController.h:1315 per PC round 6 (prose list, not compiled). Stubs: only with -DSTUB_CANDIDATE_FORCE_FEEDBACK_A. Shell: behind a requires-check. See §2e. [feel lab phase 0, 2026-11-27] |
 | `TObjectPtr<UPlayerInput> PlayerInput` | VERIFIED |  | Real declaration: UPROPERTY(Transient) TObjectPtr<UPlayerInput> PlayerInput; public (the public: section starts at line 266) - Runtime/Engine/Classes/GameFramework/PlayerController.h:370 (5.8.4); compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27 (SunturnPlayerController.cpp RemoveEngineDebugKeys takes the available branch). Null until SetPlayer. [real build 2026-11-27] |
+
+### `EDynamicForceFeedbackAction` (new)
+
+kind **enum** · module `Engine` · include `GameFramework/PlayerController.h` · python `unreal.DynamicForceFeedbackAction` · class VERIFIED · side cpp
+
+> Python page read 2026-11-27: START 0, UPDATE 1, STOP 2. Modelled as `namespace EDynamicForceFeedbackAction { enum Type : int {...}; }` (round-6 prose, line 69). [feel lab phase 0, 2026-11-27]
+
+| member | conf | python | note |
+|---|---|---|---|
+| `EDynamicForceFeedbackAction::Start` | VERIFIED | `START` | value 0 |
+| `EDynamicForceFeedbackAction::Update` | VERIFIED | `UPDATE` | value 1 |
+| `EDynamicForceFeedbackAction::Stop` | VERIFIED | `STOP` | value 2 |
+
+### `FForceFeedbackValues` (new)
+
+kind **struct** · module `ApplicationCore` · include `GenericPlatform/IInputInterface.h` · class KNOWN · side cpp
+
+> Candidate (b) of feel lab phase 0. ApplicationCore is not in Build.cs (header-only use; uht_lint WARN). See §2e.
+
+| member | conf | python | note |
+|---|---|---|---|
+| `float LeftLarge` | UNSURE (candidate `force_feedback_b`) |  | From memory. Large = low motor. |
+| `float LeftSmall` | UNSURE (candidate `force_feedback_b`) |  | From memory. Small = high motor. |
+| `float RightLarge` | UNSURE (candidate `force_feedback_b`) |  | From memory. |
+| `float RightSmall` | UNSURE (candidate `force_feedback_b`) |  | From memory. |
+
+### `IInputInterface` (new)
+
+kind **class** · module `ApplicationCore` · include `GenericPlatform/IInputInterface.h` · class KNOWN · side cpp
+
+| member | conf | python | note |
+|---|---|---|---|
+| `virtual void SetForceFeedbackChannelValues(int32 ControllerId, const FForceFeedbackValues& Values) = 0` | UNSURE (candidate `force_feedback_b`) |  | IInputInterface.h:341 per PC round 6 (prose). The PlayerController writes these channels every tick and may overwrite them. |
+
+### `GenericApplication` (new)
+
+kind **class** · module `ApplicationCore` · include `GenericPlatform/GenericApplication.h` · class KNOWN · side cpp
+
+| member | conf | python | note |
+|---|---|---|---|
+| `virtual IInputInterface* GetInputInterface()` | UNSURE (candidate `force_feedback_b`) |  | From memory. |
+
+### `FSlateApplicationBase` (new)
+
+kind **class** · module `SlateCore` · include `Application/SlateApplicationBase.h` · class UNSURE · side cpp
+
+> Header path from memory; the shell includes it only under `__has_include`.
+
+| member | conf | python | note |
+|---|---|---|---|
+| `static FSlateApplicationBase& Get()` | UNSURE (candidate `force_feedback_b`) |  | From memory. |
+| `static bool IsInitialized()` | UNSURE (candidate `force_feedback_b`) |  | From memory. |
+| `TSharedPtr<GenericApplication> GetPlatformApplication()` | UNSURE (candidate `force_feedback_b`) |  | From memory (may be static or const; the shell's call form works for either). |
 
 ### `FInputModeGameOnly`
 
@@ -1719,6 +1803,13 @@ kind **struct** · module `InputCore` · include `InputCoreTypes.h` · class KNO
 | `static const FKey Gamepad_DPad_Down` | KNOWN |  |  |
 | `static const FKey Gamepad_DPad_Left` | KNOWN |  |  |
 | `static const FKey Gamepad_DPad_Right` | KNOWN |  |  |
+| `static const FKey K` | KNOWN |  | Feel lab: cap (ACTION 2.2). Bound by letter. [feel lab phase 0, 2026-11-27] |
+| `static const FKey F` | KNOWN |  | Feel lab: cap, alternative. [feel lab phase 0, 2026-11-27] |
+| `static const FKey T` | KNOWN |  | Feel lab: the rumble test page. [feel lab phase 0, 2026-11-27] |
+| `static const FKey One` | KNOWN |  | Number row 1: preset 1 (phase A). [feel lab phase 0, 2026-11-27] |
+| `static const FKey Two` | KNOWN |  | Preset 2. [feel lab phase 0, 2026-11-27] |
+| `static const FKey Three` | KNOWN |  | Preset 3. [feel lab phase 0, 2026-11-27] |
+| `static const FKey RightMouseButton` | KNOWN |  | Feel lab: cap. [feel lab phase 0, 2026-11-27] |
 
 ### `FKeyBind`
 
@@ -2010,6 +2101,7 @@ kind **class** · module `Core` · include `Misc/App.h` · class KNOWN · side c
 | `static FString GetBuildVersion()` | UNSURE |  |  |
 | `static double GetDeltaTime()` | KNOWN |  |  |
 | `static FString GetGraphicsRHI()` | VERIFIED |  | Real declaration: static CORE_API FString GetGraphicsRHI(); public - Runtime/Core/Public/Misc/App.h:104 (5.8.4); compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27 (SunturnDiagnostics.cpp GraphicsRhiName<FApp> takes the available branch). Name of the graphics RHI in use ("D3D12", "Vulkan" ...); runtime value still to be seen in the F9 report. [real build 2026-11-27] Runtime value on the owner's PC (RTX 3090): the F9 report shows 'graphics RHI: D3D12 (SM6)'. [real build 2026-11-27, round 2] |
+| `static bool HasFocus()` | UNSURE (candidate `app_focus`) |  | From memory. Motors stop on focus loss; behind a requires-check, fallback: assume focus. [feel lab phase 0, 2026-11-27] |
 
 ### `FEngineVersion`
 
@@ -2047,6 +2139,7 @@ kind **class** · module `Engine` · include `Kismet/GameplayStatics.h` · base 
 | `static double GetRealTimeSeconds(const UObject* WorldContextObject)` | VERIFIED | `get_real_time_seconds` | double in UE5 (float in UE4). |
 | `static double GetTimeSeconds(const UObject* WorldContextObject)` | VERIFIED | `get_time_seconds` |  |
 | `static FString GetPlatformName()` | VERIFIED | `get_platform_name` |  |
+| `static bool IsGamePaused(const UObject* WorldContextObject)` | VERIFIED | `is_game_paused` | Read 2026-11-27. The motors stop while paused. [feel lab phase 0, 2026-11-27] |
 
 ### `UKismetSystemLibrary`
 
@@ -4344,11 +4437,11 @@ removed.
 
 | item | VERIFIED | KNOWN | UNSURE | total |
 |---|---|---|---|---|
-| class/struct/enum members | 814 | 367 | 25 | 1206 |
+| class/struct/enum members | 819 | 374 | 36 | 1229 |
 | console variables | 3 | 34 | 3 | 40 |
 | ini lines | 33 | 23 | 4 | 60 |
 
-Types/groups documented: 234. Members marked deprecated: 6 (four `FSlateFontInfo`, since 5.6; `USkinnedMeshComponent::SetSkeletalMesh`, since 5.1; Python `IKRetargetBatchOperation.duplicate_and_retarget`, since 5.8). Python API pages downloaded and parsed: 283. Counts updated 2026-11-27 after Round 7 of the PC run (§2d, §10g).
+Types/groups documented: 234. Members marked deprecated: 6 (four `FSlateFontInfo`, since 5.6; `USkinnedMeshComponent::SetSkeletalMesh`, since 5.1; Python `IKRetargetBatchOperation.duplicate_and_retarget`, since 5.8). Python API pages downloaded and parsed: 283. Counts updated 2026-11-27 after Round 7 of the PC run (§2d, §10g), then for feel lab phase 0 (§2e: +5 VERIFIED, +7 KNOWN, +11 UNSURE of which all 11 are force-feedback / focus candidates; types 234 -> 239).
 
 ### 11.1 Spot-checks against the raw downloaded HTML
 

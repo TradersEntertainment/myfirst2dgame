@@ -16,7 +16,8 @@ Checks (ERROR = the real toolchain or our policy rejects it; WARN = review it):
   stub-internal      shell code never includes _stub/... (stub-only helpers).
   uproject           Sunturn.uproject is valid JSON and lists the module.
   build-modules      Build.cs dependency modules cover the module of every engine header included
-                     (include -> module map from docs/ue_api_facts.json).
+                     (include -> module map from docs/ue_api_facts.json); a module in REACHED_THROUGH that a
+                     listed module depends on publicly is a WARN instead (header-only use, unverified).
   result-include     a shell file that dereferences (->) the result of an engine getter whose header only
                      forward-declares the returned type includes that type's header too (facts members with
                      "result_include"; Round 7 lesson: UAnimationAsset::GetSkeleton() -> USkeleton needs
@@ -58,6 +59,16 @@ ENGINE_CHAINS = {
     "AController": ["Controller", "Actor", "Object", "_ObjectBase"],
     "APlayerController": ["PlayerController", "Controller", "Actor", "Object", "_ObjectBase"],
     "AHUD": ["HUD", "Actor", "Object", "_ObjectBase"],
+}
+
+# Modules the shell may reach WITHOUT listing them in Sunturn.Build.cs, because a listed module depends on them
+# publicly (their include paths come along) and the shell only uses their headers: plain structs, inline code and
+# pure virtual calls, no linked symbol. A use is a WARN, never silent; add the module to Build.cs if the PC build
+# says otherwise. ApplicationCore (feel lab phase 0, force-feedback candidate (b): GenericPlatform/IInputInterface.h,
+# GenericPlatform/GenericApplication.h) is believed to be a public dependency of Engine and SlateCore: from memory
+# of the engine's Build.cs files, UNVERIFIED.
+REACHED_THROUGH = {
+    "ApplicationCore": ("Engine", "SlateCore"),
 }
 
 # Includes that are not a facts class's "include" but whose module is certain.
@@ -325,7 +336,12 @@ class Lint:
                     continue
                 used_modules.setdefault(mod, []).append(where)
         for mod, wheres in sorted(used_modules.items()):
-            if mod not in deps:
+            via = [m for m in REACHED_THROUGH.get(mod, ()) if m in deps]
+            if mod not in deps and via:
+                self.warn("build-modules", "Sunturn.Build.cs", "module %s (needed by %s) is not a dependency; reached "
+                          "through the public dependencies of %s (UNVERIFIED, header-only use)" % (
+                              mod, ", ".join(wheres[:3]), " / ".join(via)))
+            elif mod not in deps:
                 self.err("build-modules", "Sunturn.Build.cs", "module %s (needed by %s) is not a dependency" % (mod, ", ".join(wheres[:3])))
         for mod in sorted(deps - set(used_modules)):
             self.warn("build-modules", "Sunturn.Build.cs", "dependency module %s is listed but no shell include needs it" % mod)

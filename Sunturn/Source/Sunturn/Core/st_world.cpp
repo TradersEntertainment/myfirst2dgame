@@ -677,7 +677,7 @@ void World::step_time(float dt, const InputState& in, bool first) {
             }
         }
         turn = in.turn;
-        if (abs_of(turn) < 0.05f) turn = in.move_x;
+        if (turn == 0.0f) turn = in.move_x;  // A / D turn the sky while raised
         if (is_down(in, Button::TurnForward)) turn += 1.0f;
         if (is_down(in, Button::TurnBack)) turn -= 1.0f;
         if (is_down(in, Button::Right) && abs_of(in.move_x) < 0.05f) turn += 1.0f;
@@ -1764,10 +1764,14 @@ void World::compute_focus() {
     }
     // fire acts: Lokum within kindle range (R10), or a flame prop within its radius along x
     float best_fire = 1.0e9f;
-    if (lokum.mode != CompanionMode::Absent && lokum.mode != CompanionMode::Pack) {
-        const float d = distance(lokum.world_pos, lp);
+    if (lokum.mode != CompanionMode::Absent) {
+        // R10: Lokum within kindle_range, or in the pack (then he is on her back)
+        const float d = lokum.mode == CompanionMode::Pack ? 0.0f : distance(lokum.world_pos, lp);
         if (d <= params_->lokum.kindle_range) {
-            best_fire = d;
+            // ranked against wicks by the screen-plane (x/y) distance from her hand: what she sees
+            const Vec3 hand = lp + Vec3{0.25f * body_->facing(), 1.0f, 0.0f};
+            const Vec3 fl = lokum_flame_point(*params_, lokum.world_pos, 0.0f);
+            best_fire = lokum.mode == CompanionMode::Pack ? 0.0f : length(Vec2{fl.x - hand.x, fl.y - hand.y});
             fire_focus_.kind = FocusKind::Kindle;
             fire_focus_.index = 0;
             fire_focus_.pos = lokum.world_pos + Vec3{0.0f, 0.9f, 0.0f};
@@ -1795,7 +1799,8 @@ void World::compute_focus() {
             }
             if (!may_meet && !flames[f].lit) continue;
             // ranked by the 3D distance from her hand to the wick (Lokum: root to root)
-            const float rank = distance(lp + Vec3{0.25f * body_->facing(), 1.0f, 0.0f}, fp);
+            const Vec3 hand = lp + Vec3{0.25f * body_->facing(), 1.0f, 0.0f};
+            const float rank = length(Vec2{fp.x - hand.x, fp.y - hand.y});
             if (rank >= best_fire) continue;
             best_fire = rank;
             fire_focus_ = Focus{};

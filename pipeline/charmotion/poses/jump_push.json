@@ -1,7 +1,75 @@
-{"format": "charmotion-pose/1", "base": "run_up", "name": "jump_push",
+{
+ "format": "charmotion-pose/1",
+ "base": "run_up",
+ "name": "jump_push",
  "about": "Out of the compression: the right leg swings through into the run's next contact.",
- "pelvis": {"pos": [0, -0.07, -0.02], "rot": [-11, -5, 0]},
- "legs": {"r": {"ankle": [-0.08, 0.24, -0.12], "pitch": 4}},
- "arms": {"l": {"wrist": [0.14, 1.06, -0.14], "elbow": [0.35, -0.9, 0.5]}, "r": {"elbow": [-0.3, -0.3, 1.0]}},
- "hands": {"l": {"fist": 0.55}, "r": {"fist": 1.0}},
- "pole": {"grip": [-0.25, 0.91, 0.06], "angle": 187, "slide": 1.0, "side": -3}}
+ "pelvis": {
+  "pos": [
+   0,
+   -0.07,
+   -0.02
+  ],
+  "rot": [
+   -11,
+   -5,
+   0
+  ]
+ },
+ "legs": {
+  "r": {
+   "ankle": [
+    -0.08,
+    0.24,
+    -0.12
+   ],
+   "pitch": 4
+  },
+  "l": {
+   "ankle": [
+    0.085,
+    0.3,
+    0.4
+   ],
+   "pitch": 60
+  }
+ },
+ "arms": {
+  "l": {
+   "wrist": [
+    0.14,
+    1.06,
+    -0.14
+   ],
+   "elbow": [
+    0.35,
+    -0.9,
+    0.5
+   ]
+  },
+  "r": {
+   "elbow": [
+    -0.3,
+    -0.3,
+    1.0
+   ]
+  }
+ },
+ "hands": {
+  "l": {
+   "fist": 0.55
+  },
+  "r": {
+   "fist": 1.0
+  }
+ },
+ "pole": {
+  "grip": [
+   -0.25,
+   0.91,
+   0.06
+  ],
+  "angle": 187,
+  "slide": 1.0,
+  "side": -3
+ }
+}

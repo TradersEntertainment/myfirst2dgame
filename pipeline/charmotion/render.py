@@ -551,6 +551,111 @@ def encode(fdir, out_mp4, fps=24):
     subprocess.run(cmd, check=True)
 
 
+# ------------------------------------------------------------------------------------- deliverables
+def stack(images, out, gap=6, bg=(20, 20, 24)):
+    W = max(i.width for i in images)
+    H = sum(i.height for i in images) + gap * (len(images) - 1)
+    big = Image.new("RGB", (W, H), bg)
+    y = 0
+    for im in images:
+        big.paste(im, (0, y))
+        y += im.height + gap
+    big.save(out)
+    return big
+
+
+def strip_no_sil(dump, poser, times, cell, view_h, title, samples=8):
+    return strip_frames(dump, poser, times, cell=cell, view_h=view_h, title=title, out=None, silhouette=False, samples=samples)
+
+
+def deliver(arm, scratch, what):
+    """All pictures from one Blender session. Dumps are read from the scratch folder."""
+    D = lambda v: Dump(os.path.join(scratch, "d_%s.json" % v))
+    out = PREV
+    main = D("fix_keyed_proto")
+    poser = Poser(arm, main.names)
+    T = SEQ_TIMES
+    if "pictures" in what:
+        skeleton_picture(arm, out)
+        weights_pictures(arm, out)
+        set_visibility()
+    studio()
+    if "beforeafter" in what:
+        d = D("fix_springs")
+        rows = []
+        for coat, lab in (("before", "BEFORE: the generator's skin weights (skirt on the thighs, no pelvis)"),
+                          ("long", "AFTER: leg influence stripped, skirt on pelvis + 4 panel chains (+ vent)")):
+            set_visibility(coat=coat)
+            rows.append(strip_frames(d, poser, [3.02, 3.1, 3.19, 3.27], cell=(300, 380), view_h=2.3, title=lab, samples=10))
+        set_visibility()
+        stack(rows, os.path.join(out, "lale_skirt_weights_before_after_run.png"))
+    if "hem" in what:
+        rows = []
+        times = list(np.linspace(T["run1"][0] + 0.7, T["run1"][0] + 1.4, 8))
+        for coat, lab in (("long", "coat as generated: hem 0.37 m (knee joint 0.47 m)"), ("knee", "skirt cut at 0.42 m (design: just below the knee)")):
+            set_visibility(coat=coat)
+            rows.append(strip_frames(main, poser, times, cell=(130, 230), view_h=1.95, title=lab, samples=8))
+        set_visibility()
+        stack(rows, os.path.join(out, "lale_coat_length_long_vs_knee_run_gamesize.png"))
+    if "variants" in what:
+        for clip, (t0, t1, n, vh) in (("run", (3.0, 3.6125, 8, 2.5)), ("jump", (3.92, 4.95, 10, 3.1))):
+            rows = []
+            for v, lab in (("core_springs", "(a) springs only, the core as it is"),
+                           ("core_keyed", "(b) keyed tails + braid, the core's springs as lag (core as it is)"),
+                           ("fix_springs", "(a') springs only, core + PROTOTYPE 1-line limit fix"),
+                           ("fix_keyed", "(b') keyed + springs, core + PROTOTYPE limit fix"),
+                           ("fix_keyed_proto", "(c) keyed + springs + limit fix + PROTOTYPE capsule push-out")):
+                d = D(v)
+                rows.append(strip_frames(d, poser, list(np.linspace(t0, t1, n)), cell=(200, 290), view_h=vh, title=lab, samples=8))
+            stack(rows, os.path.join(out, "lale_compare_%s_variants.png" % clip))
+    if "clips" in what:
+        spec = [("idle", T["idle2"][0] + 0.1, T["idle2"][1] - 0.02, 8, 2.3),
+                ("walk", T["walk"][0] + 0.5, T["walk"][0] + 0.5 + 1.0667, 9, 2.3),
+                ("run", T["run1"][0] + 0.7, T["run1"][0] + 0.7 + 0.7, 9, 2.4),
+                ("jump", T["jump"][0], T["jump"][1] + 0.02, 12, 3.1),
+                ("stop", T["stop"][0], T["stop"][1], 7, 2.6)]
+        for name, a, b, n, vh in spec:
+            strip_frames(main, poser, list(np.linspace(a, b, n)), cell=(220, 320), view_h=vh, title="%s  (core dump, path c; contact sheet + silhouette)" % name,
+                         out=os.path.join(out, "lale_strip_%s.png" % name), samples=8)
+        a, b = T["strike"]
+        ts = list(np.arange(a - 0.02, b + 0.05, 1 / 120.0))[::2]
+        strip_frames(main, poser, ts, cell=(150, 300), view_h=3.3, title="strike_overhead at 120 Hz (every 2nd step; 8-step hit-stop at contact)",
+                     out=os.path.join(out, "lale_strip_strike_120hz.png"), samples=8)
+    if "ghost" in what:
+        a, b = T["run1"][0] + 0.7, T["run1"][0] + 0.7 + 0.7
+        ghost_frame(main, poser, list(np.linspace(a, b, 9)), os.path.join(out, "lale_ghost_run.png"), "run, one cycle (0.70 s), core dump path c")
+        a, b = T["jump"]
+        ghost_frame(main, poser, list(np.linspace(a - 0.15, b + 0.1, 11)), os.path.join(out, "lale_ghost_jump.png"), "running jump: apex 0.95 m at 0.39 s, fall x1.8 (ACTION 2.3)")
+    if "slowmo" in what:
+        land = T["jump"][0] + 0.68
+        strip_frames(main, poser, list(np.arange(land - 0.06, land + 0.34, 1 / 72.0)), cell=(150, 300), view_h=2.6,
+                     title="landing, 3x slow (72 Hz): feet, hem, braid", out=os.path.join(out, "lale_slowmo_landing.png"), samples=8)
+        a, b = T["strike"]
+        strip_frames(main, poser, list(np.arange(a - 0.03, b + 0.25, 1 / 72.0)), cell=(150, 300), view_h=3.3,
+                     title="strike, 3x slow (72 Hz)", out=os.path.join(out, "lale_slowmo_strike.png"), samples=8)
+
+
+SEQ_TIMES = {}
+
+
+def load_seq_times(scratch):
+    """Segment start/end times from the sequence script (same order as charmotion.sequence)."""
+    p = os.path.join(scratch, "sequence_keyed.txt")
+    t = 0.0
+    names = ["idle1", "walk", "run1", "jump", "run2", "stop", "strike", "idle2"]
+    k = 0
+    for line in open(p):
+        line = line.split("#")[0].strip()
+        if not line:
+            continue
+        d = float(line.split()[1])
+        SEQ_TIMES[names[k]] = (t, t + d)
+        t += d
+        k += 1
+    # the hit-stop holds 8 steps inside the strike
+    SEQ_TIMES["strike"] = (SEQ_TIMES["strike"][0], SEQ_TIMES["strike"][1] + 8 / 120.0)
+
+
 # ------------------------------------------------------------------------------------- main
 def main(argv=None):
     ap = argparse.ArgumentParser()
@@ -577,6 +682,10 @@ def main(argv=None):
         common.SCRATCH = common.work_dir(args.tag)
     arm = open_build(args.tag)
     set_visibility(coat=args.coat)
+    if args.what == "deliver":
+        load_seq_times(common.SCRATCH)
+        deliver(arm, common.SCRATCH, args.name.split(","))
+        return
     if args.what == "weights":
         weights_pictures(arm, PREV)
         return

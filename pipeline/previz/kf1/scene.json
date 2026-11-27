@@ -6,8 +6,8 @@
   "pool": 18.7833
  },
  "asset_roots": [
-  "../../../Sunturn/SourceAssets/meshes",
-  "/tmp/sunturn-kf1/assets/Sunturn/SourceAssets/meshes"
+  "/tmp/sunturn-kf1/assets/Sunturn/SourceAssets/meshes",
+  "../../../Sunturn/SourceAssets/meshes"
  ],
  "placements": [
   {
@@ -839,16 +839,6 @@
    "state": "unlit; a framer near the lens of the game camera"
   },
   {
-   "name": "town_layers",
-   "asset": "sat_town_layers",
-   "pos": [
-    105.0,
-    0.0,
-    0.0
-   ],
-   "yaw": 0
-  },
-  {
    "name": "drain",
    "asset": "sat_drain",
    "pos": [
@@ -869,6 +859,45 @@
    "yaw": 0,
    "scale": 1.06,
    "state": "code dial plate (numerals, crazing) inside the generated bezel"
+  },
+  {
+   "name": "far_quarter",
+   "asset": "sat_far_quarter",
+   "pos": [
+    105.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 0,
+   "state": "backdrop layer"
+  },
+  {
+   "name": "far_hill",
+   "asset": "sat_far_hill",
+   "pos": [
+    105.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 0,
+   "state": "backdrop layer"
+  },
+  {
+   "name": "far_sea",
+   "asset": "sat_far_sea",
+   "pos": [
+    105.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 0,
+   "state": "backdrop layer",
+   "emit": {
+    "emit_window": {
+     "color": "#F2C98E",
+     "nits": 12.0
+    }
+   }
   }
  ],
  "lights": [
@@ -989,6 +1018,12 @@
     "A",
     "B"
    ]
+  },
+  "aerial": {
+   "about": "aerial perspective of the far layers (previz; the engine: the height fog plus baked far cards)",
+   "start": 40.0,
+   "length": 700.0,
+   "color": "#262A3A"
   }
  },
  "motes": {
@@ -1096,70 +1131,88 @@
   "fog_gain": 1.0,
   "fog_note": "fog in Unreal units (density and falloff per 10 m), x3 for the previz so the town layers separate as the volumetric fog of the engine would"
  },
- "far": {
-  "about": "previz-only far layer (the engine has its own): the black ridge of the hills low on the right (east), the sea on the left (west), the lower town in sea mist below the street on the left",
-  "hills": {
-   "x": [
-    300,
-    1900
-   ],
-   "z": 2000,
-   "height": [
-    170,
-    260
-   ],
-   "color": "#0C1016",
-   "seed": 3
-  },
-  "sea": {
-   "y": -38,
-   "x": [
-    -3000,
-    92
-   ],
-   "z": [
-    40,
-    6000
-   ],
-   "color": "#0E141C"
-  },
-  "lower_town": {
-   "x": [
-    40,
-    91
-   ],
-   "z": [
-    15,
-    160
-   ],
-   "y": [
-    -14,
-    -4
-   ],
-   "color": "#2A2E36",
-   "count": 40,
-   "seed": 5
-  }
- },
  "notes": [
   "Revised brief 2026-11-27 (Frame B judged; Lale hands in pockets, bag on shoulder, looking up; full night with stars, no dawn seam; condolence chairs; cigarette ends).",
   "Workshop opening 1.20 m (brief 0.90) to fit the set-3 double-leaf door without distortion.",
   "Condolence chairs at z 0.82 against the façade (brief z 1.3 is inside the 0.6 m wall)."
  ],
  "stars": {
-  "about": "a no-DOF sky layer (ART_DIRECTION 6.2): fixed star directions projected per camera and drawn only on sky pixels, in post",
-  "count": 5000,
-  "seed": 7,
-  "nits": 9.0,
-  "min_elev_deg": 3,
-  "sigma": 1.4
+  "about": "the real sky of 05:17 on 2026-10-05 at 38.45 N 27.15 E (sky_kf1.json, make_sky.py), a no-DOF post layer",
+  "nits": 45.0,
+  "ref_mag": 1.0,
+  "limit_mag": 5.6,
+  "milky_way_nits": 0.0,
+  "gamma": 0.7,
+  "note": "display compression of the magnitude range (flux^0.7) so the faint stars register at 1080p as the eye sees them"
  },
  "clouds": {
-  "about": "thin night cloud on the sky layer (post), low over the hills, faintly moonlit",
-  "seed": 11,
-  "threshold": 0.3,
-  "height_deg": 14,
-  "opacity": 0.55,
-  "color": "#2E3448"
+  "about": "a few long strokes of thin high cloud in direction space (azimuth, altitude), lit on the moon side",
+  "seed": 5,
+  "color": "#2C3346",
+  "color_lit": "#5A6480",
+  "strokes": [
+   {
+    "pts": [
+     [
+      -30,
+      10.5
+     ],
+     [
+      -12,
+      12.0
+     ],
+     [
+      6,
+      11.0
+     ],
+     [
+      22,
+      13.5
+     ],
+     [
+      40,
+      12.5
+     ]
+    ],
+    "width": 0.55,
+    "opacity": 0.7200000000000001
+   },
+   {
+    "pts": [
+     [
+      -8,
+      16.5
+     ],
+     [
+      10,
+      17.5
+     ],
+     [
+      30,
+      16.0
+     ]
+    ],
+    "width": 0.35,
+    "opacity": 0.48
+   },
+   {
+    "pts": [
+     [
+      8,
+      6.5
+     ],
+     [
+      24,
+      7.5
+     ],
+     [
+      46,
+      6.8
+     ]
+    ],
+    "width": 0.6,
+    "opacity": 0.5599999999999999
+   }
+  ]
  }
 }
