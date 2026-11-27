@@ -222,6 +222,9 @@ def window_shut(k):
                          -0.03, -0.024, zz + 0.03, zz + 0.06, bevel=0.002)
             uv_project(strap, at, 'iron')
             parts.append(strap)
+    gap = slab('missing_slat', 0.06, 0.36, -0.007, -0.004, 0.58, 0.63)
+    uv_project(gap, at, 'iron')
+    parts.append(gap)
     hook = geo.tube('hook', [(-0.05, -0.04, 0.5), (0.0, -0.045, 0.52), (0.05, -0.04, 0.5)], [0.004] * 3, sides=6)
     eye = geo.torus('eye', 0.012, 0.003, loc=(0.06, -0.035, 0.5), rot=(math.pi / 2, 0, 0), seg=10, rseg=5)
     for o in (hook, eye):

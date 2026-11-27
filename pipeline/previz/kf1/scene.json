@@ -351,11 +351,11 @@
    "name": "neighbour",
    "asset": "chr_neighbour",
    "pos": [
-    104.74,
-    2.55,
-    1.24
+    104.72,
+    2.68,
+    1.17
    ],
-   "yaw": -20,
+   "yaw": -25,
    "state": "upper body, leaning into the opening (chest anchor (104.8, 2.9, 1.2)), tea glass in her hand",
    "block": [
     [
@@ -577,8 +577,8 @@
     0.0,
     0.3
    ],
-   "yaw": -130,
-   "state": "pose lale_kf1: hands in pockets, looking up at the lit window",
+   "yaw": -115,
+   "state": "pose lale_kf1; yaw -115 (brief ~-130) so the lantern rakes her cheek and scarf",
    "block": [
     [
      105.3,
@@ -961,7 +961,8 @@
   ],
   "seed": 517,
   "drift": "sideways (band 4, sunset)",
-  "none_in": "lokum_candle"
+  "none_in": "lokum_candle",
+  "nits": 14.0
  },
  "cameras": {
   "A": {

@@ -1,0 +1,19 @@
+Proposed UI fonts (M4, 2026-11-27). Used by pipeline/ui/render_previews.py for previews/ui/*.png.
+NOT yet the game's fonts: the game reads Sunturn/Content/Sunturn/Data/fonts/{title,ui,hand}.ttf
+(Cormorant Garamond, Nunito, Patrick Hand). ART_DIRECTION 10 asks for one serif (EB Garamond is its
+candidate) and retires the rounded handwriting font as childish; it also asks for two different hands.
+To adopt these, the content owner copies them into Data/fonts (with the licences) and adds
+hand_lale.ttf to the shell's font list (st::FontId::HandLale; a shell without it falls back to hand).
+
+ui.ttf         EB Garamond, weight 400 (instanced from EBGaramond[wght].ttf with fontTools)
+title.ttf      EB Garamond, weight 500 (same source) - letter-spaced capitals of the title card
+               source: github.com/google/fonts ofl/ebgaramond ; licence OFL_EBGaramond.txt
+hand.ttf       Cedarville Cursive - grandfather's careful, slanted, old-fashioned hand
+               source: github.com/google/fonts ofl/cedarvillecursive ; licence OFL_CedarvilleCursive.txt
+hand_lale.ttf  Caveat, weight 500 (instanced) - Lale's quick, upright hand
+               source: github.com/google/fonts ofl/caveat ; licence OFL_Caveat.txt
+
+All SIL Open Font License 1.1; no Reserved Font Name is used by the instanced copies' file names.
+Checked with fontTools: each contains ğ ü ş ı ö ç İ Ğ Ü Ş Ö Ç â î û · — … (and ō ř ě for the
+names in NOTEBOOK.md).
+The core's fallback text measurement (st_text.cpp) is calibrated on these four files.

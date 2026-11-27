@@ -77,7 +77,20 @@ def paint_ground(cv):
     tin = s.smooth(0.3 - ((cv.X + 1.8) ** 2 + ((cv.Y - 1.0) * 0.8) ** 2) ** 0.5, 0.0, 0.2)
     foot = s.smooth(0.25 - cv.Y, 0.0, 0.25)
     flake = corner * 0.7 + hands * 0.55 + tin * 0.5 + foot * 0.45
-    keep = s.lime_wash(cv, cover=0.93, flake=flake, salt=2, stone_show=0.22)
+    # plaster over the rubble, fallen at the foot, at the corners and at two old wounds
+    foot = s.smooth(0.32 + cv.noise(0.3, 3, salt=21) * 0.16 - cv.Y, 0.0, 0.06)
+    wounds = foot + corner * s.smooth(cv.noise(0.25, 3, salt=22), 0.0, 0.4) \
+        + s.smooth(0.28 - ((cv.X - 2.95) ** 2 + ((cv.Y - 1.25) * 1.4) ** 2) ** 0.5 + cv.noise(0.08, 3, salt=23) * 0.1, 0, 0.04) \
+        + s.smooth(0.2 - ((cv.X + 2.55) ** 2 + ((cv.Y - 0.85) * 1.2) ** 2) ** 0.5 + cv.noise(0.08, 3, salt=24) * 0.08, 0, 0.04)
+    hard = s.plaster_over(cv, wounds * (1 - dressed), salt=25)
+    # the patch where a sign used to hang: newer, whiter plaster with four plug holes
+    sp = s.rect_mask(cv, -3.0, -2.35, 1.42, 1.82, soft=0.01)
+    s.mark(cv, sp, '#D3CEC2', 0.9, hgt=0.001)
+    for (hx, hz) in ((-2.95, 1.47), (-2.4, 1.47), (-2.95, 1.77), (-2.4, 1.77)):
+        s.mark(cv, s.disc_mask(cv, hx, hz, 0.006, 0.002), '#3A3634', 0.9, hgt=-0.003)
+    keep = s.lime_wash(cv, cover=0.95, flake=flake * 0.6, salt=2, stone_show=0.0)
+    # rain from the clock: a grey streak under it down to the lintel
+    s.stain(cv, -0.9, -0.7, 2.3, 0.7, color='#8C887E', strength=0.45, salt=26)
     # the surround keeps less wash: the stone frame reads
     cv.col = s.lerp(cv.col, stone * 0.97, dressed * (1 - s.smooth(cv.noise(0.15, 3, salt=9), -0.2, 0.5)) * 0.55)
     s.damp(cv, height=0.4, salt=3)
@@ -383,8 +396,12 @@ def roof(at, slot):
     x = xa + 0.2
     rng = __import__('random').Random(5)
     while x < xb - 0.1:
-        if rng.random() < 0.88:
-            cap = geo.half_disc('tile_end', 0.06, 0.02, (x + 0.1, ey - 0.005, ez + 0.0), slot=slot, segs=8)
+        if rng.random() < 0.85:
+            dz = rng.uniform(-0.015, 0.03)
+            r_ = rng.uniform(0.05, 0.07)
+            cap = geo.half_disc('tile_end', r_, 0.02, (x + 0.1 + rng.uniform(-0.02, 0.02), ey - 0.005 - rng.uniform(0, 0.05),
+                                                     ez + dz), slot=slot, segs=8)
+            geo.move(cap, rot=(0, rng.uniform(-0.12, 0.12), 0), pivot=(x + 0.1, ey, ez))
             uv_project(cap, at, 'tiles', origin=(0, 0, 0))
             parts.append(cap)
         x += 0.4
@@ -488,6 +505,10 @@ def house_neighbour(k):
         parts.append(lt)
     # eaves: soffit board, rafter ends, fascia-less tile edge
     board = slab('eave_board', X0 - 0.15, X1 + 0.15, -0.6, 0.0, EAVE - 0.03, EAVE, slot=R)
+    fascia = slab('fascia', X0 - 0.15, X1 + 0.15, -0.64, -0.58, EAVE - 0.12, EAVE + 0.02, slot=R, bevel=0.01)
+    geo.wonk(fascia, 0.008, 1.2, seed=9, sag=0.02)
+    uv_project(fascia, C, 'timber')
+    parts.append(fascia)
     uv_project(board, C, 'timber')
     parts.append(board)
     x = X0 + 0.1
@@ -529,5 +550,32 @@ def house_neighbour(k):
     tile = slab('tile', 1.23, 1.37, -0.006, 0.0, 1.79, 1.93, slot=G, bevel=0.002)
     uv_front(tile, A, 'p3')
     parts.append(tile)
+    # the electricity meter in its painted steel box right of the door, its cable up to the eaves line
+    mb = slab('meter', 1.75, 2.02, -0.13, -0.01, 1.55, 1.92, slot=R, bevel=0.008)
+    uv_project(mb, C, 'iron')
+    parts.append(mb)
+    mw = slab('meter_window', 1.82, 1.95, -0.135, -0.13, 1.72, 1.82, slot=G)
+    uv_project(mw, A, 'trim')
+    parts.append(mw)
+    mc = geo.tube('meter_cable', [(1.9, -0.05, 1.92), (1.92, -0.04, 2.3), (1.95, -0.04, 3.2), (1.98, -0.05, 4.1),
+                                  (2.0, -0.06, 4.17)], [0.007] * 5, sides=6)
+    uv_project(mc, C, 'iron', origin=(0, 0, 3.4))
+    parts.append(mc)
+    for zz in (2.6, 3.4):
+        clip = geo.box('clip', (0.03, 0.02, 0.015), loc=(1.94, -0.03, zz), bevel=0.003, segs=1)
+        uv_project(clip, C, 'iron')
+        parts.append(clip)
+    # a vine's bare stems climbing from the foot of the wall at the right, tied to two nails
+    vr = k.rng('vine')
+    for v in range(4):
+        pts = []
+        x, z = 2.7 + v * 0.06, 0.0
+        while z < 2.2 + v * 0.25:
+            pts.append((x, -0.03 - 0.01 * math.sin(z * 3 + v), z))
+            x += vr.uniform(-0.12, 0.14)
+            z += vr.uniform(0.18, 0.32)
+        st = geo.tube('vine', pts, [0.012 - 0.008 * i / len(pts) for i in range(len(pts))], sides=5)
+        uv_project(st, C, 'timber')
+        parts.append(st)
     k.socket('interact_door', (0.0, 0.3, 1.0))
     return k.merge(parts)

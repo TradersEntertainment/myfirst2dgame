@@ -1,0 +1,414 @@
+{
+ "about": "First round of generation for the player character (LALE.md). Eight different answers to 'who is she at first glance', three pole prompts and two bag prompts. Written 2026-11-27 by the character designer. Prompts use only generic words (ART_DIRECTION 11.1): never the game's, the town's or the character's name.",
+ "what_the_generator_is_asked_for": "An adult body, a face, the clothes, a close shell of hair with a small knot, a scarf wound close with the ends tucked in. NOT the braid, the loose scarf end, the bag, the pole, the glove: these are our separate meshes on our bones (LALE.md 5), because the generator fuses them.",
+ "prompt_length_note": "Each prompt is kept under 1024 characters (printed by the script that wrote this file); Tripo's text limit is believed to be 1024. Verify on the first call; if refused, drop the TAIL clause first.",
+ "common": {
+  "face": "face of thirty-one looking older from night work: long face, sallow olive skin, heavy straight dark brows, deep-set tired dark eyes, strong nose with a slight bump, wide closed mouth, no make-up",
+  "hair": "dark brown hair pulled back close to the head into one small low knot at the nape, two loose strands at the temples",
+  "scarf": "a narrow deep madder-red wool scarf wound once close round the neck",
+  "pose": "A-pose for rigging: feet apart, arms straight and 45 degrees away from the body, open empty hands, fingers apart",
+  "tail": "life-size 1.66 m, realistic adult proportions; matte, worn, muted colours; front view, no base",
+  "negative_prompt_character": "cartoon, toy, cute, chibi, stylized, figurine, miniature, clay, plasticine, plastic, glossy, shiny, saturated colours, neon, fantasy, magical glow, big head, big eyes, smiling face, rounded bevels, thick outlines, pristine, brand new, symmetrical perfection, base, pedestal, ground plane, text, logo, young girl, teenager, doll face, porcelain skin, make-up, lipstick, glamour, fashion model, T-pose, horizontal arms, raised arms, holding an object, weapon, staff, bag, hat, hood, long loose hair, braid, ponytail, armour, pouches, high heels",
+  "negative_prompt_source": "ART_DIRECTION 11.4 plus character-specific terms (doll, make-up, T-pose, held objects, braid, bag, hat)"
+ },
+ "variants": [
+  {
+   "id": "v1_vardiya_sonu",
+   "name_tr": "Vardiya sonu",
+   "name_en": "Off a night shift",
+   "idea": "A nurse at the end of a night shift: tidy, pinned, pale, still on duty in her body.",
+   "defence": "Her profession is the deepest fact of her (GAME_BIBLE: the hour before dawn is when her patients die); she came from the ward, not from the funeral. This is the baseline of LALE.md.",
+   "prompt": "A woman of thirty-one, a hospital night nurse at the end of her shift, slightly stooped shoulders, lean; a man's long single-breasted charcoal-brown wool overcoat to mid-calf, deep back vent, sleeves turned back once, open below the waist over dark trousers; linen shirt collar over a grey wool pullover; a small steel watch pinned upside down on the left lapel; flat brown lace-up ankle boots; a narrow deep madder-red wool scarf wound once close round the neck; dark brown hair pulled back close to the head into one small low knot at the nape, two loose strands at the temples; face of thirty-one looking older from night work: long face, sallow olive skin, heavy straight dark brows, deep-set tired dark eyes, strong nose with a slight bump, wide closed mouth, no make-up; A-pose for rigging: feet apart, arms straight and 45 degrees away from the body, open empty hands, fingers apart; life-size 1.66 m, realistic adult proportions; matte, worn, muted colours; front view, no base",
+   "checks": [
+    "Age: reads early-to-mid thirties and tired, not twenty-two and not fifty; the face is specific (asymmetry, brows, nose bump), not a doll.",
+    "Pose: arms at least 35 degrees below horizontal (sets 2 and 3 came back near T-pose); fingers separated; nothing in the hands.",
+    "Hair: a close shell over the skull with one small knot at the nape, nothing fused to the collar or the back (our braid is attached there).",
+    "Legs exist under the coat: open the mesh and look inside: two trouser legs up to the crotch; a visible gap between the coat hem and the calves from the side.",
+    "Scarf: narrow and close at the throat, jaw and neck visible; not a towel loop (the draft's fault).",
+    "Colours after delight, before our grade: coat L 0.30-0.38, skin not orange, nothing saturated except the scarf.",
+    "No invented objects (belts with pouches, studs, a bag, a hat, a second scarf).",
+    "In our light: render on the neutral stage like previews/character/lale_taslak_0.jpg, plus a game-camera frame at 05:17 by the lantern and a filled side silhouette at 160 px: can a stranger tell her from the townsfolk at a glance?",
+    "The watch on the lapel: present or not (it is ours to add if not).",
+    "The sleeves' turned-back band: a lighter stripe at each wrist."
+   ],
+   "negative_prompt": "cartoon, toy, cute, chibi, stylized, figurine, miniature, clay, plasticine, plastic, glossy, shiny, saturated colours, neon, fantasy, magical glow, big head, big eyes, smiling face, rounded bevels, thick outlines, pristine, brand new, symmetrical perfection, base, pedestal, ground plane, text, logo, young girl, teenager, doll face, porcelain skin, make-up, lipstick, glamour, fashion model, T-pose, horizontal arms, raised arms, holding an object, weapon, staff, bag, hat, hood, long loose hair, braid, ponytail, armour, pouches, high heels",
+   "settings": {
+    "tool": "tripo_text_to_model",
+    "family": "hd",
+    "model_version": "newest HD version the server lists at call time (v3.1-20260211 was the newest on 2026-11-27)",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 50000,
+    "face_limit_why": "hero budget 60k (TECH_SPEC 6.2) minus our added braid, coil, scarf end and bag (~9.5k); the generator overshoots 3-12 %"
+   },
+   "image_route": "round 1: text only (we have no naturalistic concept art of her; a render of the draft would copy the draft). Round 2, if chosen: fix in Blender, render neutral-grey front/side/back in A-pose at >= 1024 px, then tripo_multiview_to_model; tripo_texture_model if only the colours fail."
+  },
+  {
+   "id": "v2_onun_paltosu",
+   "name_tr": "Onun torunu",
+   "name_en": "His granddaughter",
+   "idea": "She stands like him and dresses like an old man: austere, severe, menswear too big at the shoulder.",
+   "defence": "'She is like him: exact, competent, unable to stay in a room with a feeling' (GAME_BIBLE). The man's coat is in her sheet already; this variant pushes it until the likeness is the first thing you see.",
+   "prompt": "A woman of thirty-one with an austere, severe bearing, tall-seeming, a little stooped like an old man; a heavy old man's dark brown wool overcoat too wide at the shoulders, to mid-calf, sleeves turned back, open below the waist; a collarless white cotton shirt buttoned to the throat; a dark grey wool waistcoat; dark wool trousers; old brown lace-up shoes; a narrow deep madder-red wool scarf wound once close round the neck; dark brown hair pulled back close to the head into one small low knot at the nape, two loose strands at the temples; face of thirty-one looking older from night work: long face, sallow olive skin, heavy straight dark brows, deep-set tired dark eyes, strong nose with a slight bump, wide closed mouth, no make-up; A-pose for rigging: feet apart, arms straight and 45 degrees away from the body, open empty hands, fingers apart; life-size 1.66 m, realistic adult proportions; matte, worn, muted colours; front view, no base",
+   "checks": [
+    "Age: reads early-to-mid thirties and tired, not twenty-two and not fifty; the face is specific (asymmetry, brows, nose bump), not a doll.",
+    "Pose: arms at least 35 degrees below horizontal (sets 2 and 3 came back near T-pose); fingers separated; nothing in the hands.",
+    "Hair: a close shell over the skull with one small knot at the nape, nothing fused to the collar or the back (our braid is attached there).",
+    "Legs exist under the coat: open the mesh and look inside: two trouser legs up to the crotch; a visible gap between the coat hem and the calves from the side.",
+    "Scarf: narrow and close at the throat, jaw and neck visible; not a towel loop (the draft's fault).",
+    "Colours after delight, before our grade: coat L 0.30-0.38, skin not orange, nothing saturated except the scarf.",
+    "No invented objects (belts with pouches, studs, a bag, a hat, a second scarf).",
+    "In our light: render on the neutral stage like previews/character/lale_taslak_0.jpg, plus a game-camera frame at 05:17 by the lantern and a filled side silhouette at 160 px: can a stranger tell her from the townsfolk at a glance?",
+    "Does the menswear read as hers or as a costume? It must look bought second-hand and worn for years.",
+    "Does she still read as a woman of 31 at 160 px, or as a man?"
+   ],
+   "negative_prompt": "cartoon, toy, cute, chibi, stylized, figurine, miniature, clay, plasticine, plastic, glossy, shiny, saturated colours, neon, fantasy, magical glow, big head, big eyes, smiling face, rounded bevels, thick outlines, pristine, brand new, symmetrical perfection, base, pedestal, ground plane, text, logo, young girl, teenager, doll face, porcelain skin, make-up, lipstick, glamour, fashion model, T-pose, horizontal arms, raised arms, holding an object, weapon, staff, bag, hat, hood, long loose hair, braid, ponytail, armour, pouches, high heels",
+   "settings": {
+    "tool": "tripo_text_to_model",
+    "family": "hd",
+    "model_version": "newest HD version the server lists at call time (v3.1-20260211 was the newest on 2026-11-27)",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 50000,
+    "face_limit_why": "hero budget 60k (TECH_SPEC 6.2) minus our added braid, coil, scarf end and bag (~9.5k); the generator overshoots 3-12 %"
+   },
+   "image_route": "round 1: text only (we have no naturalistic concept art of her; a render of the draft would copy the draft). Round 2, if chosen: fix in Blender, render neutral-grey front/side/back in A-pose at >= 1024 px, then tripo_multiview_to_model; tripo_texture_model if only the colours fail."
+  },
+  {
+   "id": "v3_yabanci",
+   "name_tr": "Yabancı",
+   "name_en": "The stranger from the city",
+   "idea": "The only person in town in city clothes of 2004: she does not belong here any more, and everyone can see it.",
+   "defence": "She left at eighteen and did not come back while he lived; Saatli is old, covered and slow, and she is from Istanbul. Motion would come from the braid and scarf only (a short coat has no tails).",
+   "prompt": "A woman of thirty-one, from a big city, lean, quick-looking; a plain dark charcoal wool coat to mid-thigh, single-breasted, unbuttoned; a thin dark grey fine-knit jumper over an unbleached linen shirt collar; slim black trousers; flat dark brown leather ankle boots with rubber soles; a narrow deep madder-red wool scarf wound once close round the neck; dark brown hair pulled back close to the head into one small low knot at the nape, two loose strands at the temples; face of thirty-one looking older from night work: long face, sallow olive skin, heavy straight dark brows, deep-set tired dark eyes, strong nose with a slight bump, wide closed mouth, no make-up; A-pose for rigging: feet apart, arms straight and 45 degrees away from the body, open empty hands, fingers apart; life-size 1.66 m, realistic adult proportions; matte, worn, muted colours; front view, no base",
+   "checks": [
+    "Age: reads early-to-mid thirties and tired, not twenty-two and not fifty; the face is specific (asymmetry, brows, nose bump), not a doll.",
+    "Pose: arms at least 35 degrees below horizontal (sets 2 and 3 came back near T-pose); fingers separated; nothing in the hands.",
+    "Hair: a close shell over the skull with one small knot at the nape, nothing fused to the collar or the back (our braid is attached there).",
+    "Legs exist under the coat: open the mesh and look inside: two trouser legs up to the crotch; a visible gap between the coat hem and the calves from the side.",
+    "Scarf: narrow and close at the throat, jaw and neck visible; not a towel loop (the draft's fault).",
+    "Colours after delight, before our grade: coat L 0.30-0.38, skin not orange, nothing saturated except the scarf.",
+    "No invented objects (belts with pouches, studs, a bag, a hat, a second scarf).",
+    "In our light: render on the neutral stage like previews/character/lale_taslak_0.jpg, plus a game-camera frame at 05:17 by the lantern and a filled side silhouette at 160 px: can a stranger tell her from the townsfolk at a glance?",
+    "Does the short coat still split and move (we would need two to four back panels)?",
+    "Does it look like 2004 and not like 2026 fashion or a game outfit?"
+   ],
+   "negative_prompt": "cartoon, toy, cute, chibi, stylized, figurine, miniature, clay, plasticine, plastic, glossy, shiny, saturated colours, neon, fantasy, magical glow, big head, big eyes, smiling face, rounded bevels, thick outlines, pristine, brand new, symmetrical perfection, base, pedestal, ground plane, text, logo, young girl, teenager, doll face, porcelain skin, make-up, lipstick, glamour, fashion model, T-pose, horizontal arms, raised arms, holding an object, weapon, staff, bag, hat, hood, long loose hair, braid, ponytail, armour, pouches, high heels",
+   "settings": {
+    "tool": "tripo_text_to_model",
+    "family": "hd",
+    "model_version": "newest HD version the server lists at call time (v3.1-20260211 was the newest on 2026-11-27)",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 50000,
+    "face_limit_why": "hero budget 60k (TECH_SPEC 6.2) minus our added braid, coil, scarf end and bag (~9.5k); the generator overshoots 3-12 %"
+   },
+   "image_route": "round 1: text only (we have no naturalistic concept art of her; a render of the draft would copy the draft). Round 2, if chosen: fix in Blender, render neutral-grey front/side/back in A-pose at >= 1024 px, then tripo_multiview_to_model; tripo_texture_model if only the colours fail."
+  },
+  {
+   "id": "v4_fenerci",
+   "name_tr": "Fenerci",
+   "name_en": "The lamplighter she becomes",
+   "idea": "She is already the one who keeps the lights: a working woman of the night in a long work coat.",
+   "defence": "PREMISE_V3: by evening she carries his pole and fire through the streets; the action layer is her job. Showing the end state first tests whether a worker's coat beats a city coat for the whole game.",
+   "prompt": "A woman of thirty-one who works at night with lamps and fire, lean and strong, practical; a long faded dark olive-brown waxed cotton work coat to mid-calf, patch pockets, deep back vent, soot on the cuffs, open below the waist; a dark wool waistcoat over a linen shirt; dark wool trousers; high-laced brown work boots; a narrow deep madder-red wool scarf wound once close round the neck; dark brown hair pulled back close to the head into one small low knot at the nape, two loose strands at the temples; face of thirty-one looking older from night work: long face, sallow olive skin, heavy straight dark brows, deep-set tired dark eyes, strong nose with a slight bump, wide closed mouth, no make-up; A-pose for rigging: feet apart, arms straight and 45 degrees away from the body, open empty hands, fingers apart; life-size 1.66 m, realistic adult proportions; matte, worn, muted colours; front view, no base",
+   "checks": [
+    "Age: reads early-to-mid thirties and tired, not twenty-two and not fifty; the face is specific (asymmetry, brows, nose bump), not a doll.",
+    "Pose: arms at least 35 degrees below horizontal (sets 2 and 3 came back near T-pose); fingers separated; nothing in the hands.",
+    "Hair: a close shell over the skull with one small knot at the nape, nothing fused to the collar or the back (our braid is attached there).",
+    "Legs exist under the coat: open the mesh and look inside: two trouser legs up to the crotch; a visible gap between the coat hem and the calves from the side.",
+    "Scarf: narrow and close at the throat, jaw and neck visible; not a towel loop (the draft's fault).",
+    "Colours after delight, before our grade: coat L 0.30-0.38, skin not orange, nothing saturated except the scarf.",
+    "No invented objects (belts with pouches, studs, a bag, a hat, a second scarf).",
+    "In our light: render on the neutral stage like previews/character/lale_taslak_0.jpg, plus a game-camera frame at 05:17 by the lantern and a filled side silhouette at 160 px: can a stranger tell her from the townsfolk at a glance?",
+    "Waxed cotton must not come out glossy (roughness >= 0.5 after ingest).",
+    "Does it slide toward a period costume or a game 'ranger'? If so it fails."
+   ],
+   "negative_prompt": "cartoon, toy, cute, chibi, stylized, figurine, miniature, clay, plasticine, plastic, glossy, shiny, saturated colours, neon, fantasy, magical glow, big head, big eyes, smiling face, rounded bevels, thick outlines, pristine, brand new, symmetrical perfection, base, pedestal, ground plane, text, logo, young girl, teenager, doll face, porcelain skin, make-up, lipstick, glamour, fashion model, T-pose, horizontal arms, raised arms, holding an object, weapon, staff, bag, hat, hood, long loose hair, braid, ponytail, armour, pouches, high heels",
+   "settings": {
+    "tool": "tripo_text_to_model",
+    "family": "hd",
+    "model_version": "newest HD version the server lists at call time (v3.1-20260211 was the newest on 2026-11-27)",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 50000,
+    "face_limit_why": "hero budget 60k (TECH_SPEC 6.2) minus our added braid, coil, scarf end and bag (~9.5k); the generator overshoots 3-12 %"
+   },
+   "image_route": "round 1: text only (we have no naturalistic concept art of her; a render of the draft would copy the draft). Round 2, if chosen: fix in Blender, render neutral-grey front/side/back in A-pose at >= 1024 px, then tripo_multiview_to_model; tripo_texture_model if only the colours fail."
+  },
+  {
+   "id": "v5_yas",
+   "name_tr": "Yas",
+   "name_en": "Mourning",
+   "idea": "She has come for a death: black from collar to boots, and the one red at the throat says the rest.",
+   "defence": "She arrives the night after his funeral and dresses for the condolence visits she cannot avoid. The most graphic answer: black and one red. Risky by night (value): tested on purpose.",
+   "prompt": "A woman of thirty-one in plain mourning clothes, composed, lean, straight-backed; a plain black wool overcoat to mid-calf, single-breasted, deep back vent, open below the waist; a black wool pullover with a small white linen collar showing; black wool trousers; plain black leather ankle boots; a narrow deep madder-red wool scarf wound once close round the neck; dark brown hair pulled back close to the head into one small low knot at the nape, two loose strands at the temples; face of thirty-one looking older from night work: long face, sallow olive skin, heavy straight dark brows, deep-set tired dark eyes, strong nose with a slight bump, wide closed mouth, no make-up; A-pose for rigging: feet apart, arms straight and 45 degrees away from the body, open empty hands, fingers apart; life-size 1.66 m, realistic adult proportions; matte, worn, muted colours; front view, no base",
+   "checks": [
+    "Age: reads early-to-mid thirties and tired, not twenty-two and not fifty; the face is specific (asymmetry, brows, nose bump), not a doll.",
+    "Pose: arms at least 35 degrees below horizontal (sets 2 and 3 came back near T-pose); fingers separated; nothing in the hands.",
+    "Hair: a close shell over the skull with one small knot at the nape, nothing fused to the collar or the back (our braid is attached there).",
+    "Legs exist under the coat: open the mesh and look inside: two trouser legs up to the crotch; a visible gap between the coat hem and the calves from the side.",
+    "Scarf: narrow and close at the throat, jaw and neck visible; not a towel loop (the draft's fault).",
+    "Colours after delight, before our grade: coat L 0.30-0.38, skin not orange, nothing saturated except the scarf.",
+    "No invented objects (belts with pouches, studs, a bag, a hat, a second scarf).",
+    "In our light: render on the neutral stage like previews/character/lale_taslak_0.jpg, plus a game-camera frame at 05:17 by the lantern and a filled side silhouette at 160 px: can a stranger tell her from the townsfolk at a glance?",
+    "Night test: does the black crush to nothing at 05:17 (ART_DIRECTION 5.4 asks delta-L >= 0.12 or a rim)?",
+    "Is the black a wool black (L about 0.22-0.26) and not a pure black?"
+   ],
+   "negative_prompt": "cartoon, toy, cute, chibi, stylized, figurine, miniature, clay, plasticine, plastic, glossy, shiny, saturated colours, neon, fantasy, magical glow, big head, big eyes, smiling face, rounded bevels, thick outlines, pristine, brand new, symmetrical perfection, base, pedestal, ground plane, text, logo, young girl, teenager, doll face, porcelain skin, make-up, lipstick, glamour, fashion model, T-pose, horizontal arms, raised arms, holding an object, weapon, staff, bag, hat, hood, long loose hair, braid, ponytail, armour, pouches, high heels",
+   "settings": {
+    "tool": "tripo_text_to_model",
+    "family": "hd",
+    "model_version": "newest HD version the server lists at call time (v3.1-20260211 was the newest on 2026-11-27)",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 50000,
+    "face_limit_why": "hero budget 60k (TECH_SPEC 6.2) minus our added braid, coil, scarf end and bag (~9.5k); the generator overshoots 3-12 %"
+   },
+   "image_route": "round 1: text only (we have no naturalistic concept art of her; a render of the draft would copy the draft). Round 2, if chosen: fix in Blender, render neutral-grey front/side/back in A-pose at >= 1024 px, then tripo_multiview_to_model; tripo_texture_model if only the colours fail."
+  },
+  {
+   "id": "v6_uykusuz",
+   "name_tr": "Uykusuz",
+   "name_en": "The sleepless",
+   "idea": "Ten years of nights in one body: thin, wrapped in too much wool, the shoulders up against a cold that is not there.",
+   "defence": "'Lale is split too: a night nurse who sleeps through mornings' (PREMISE_V3). The body as the first read rather than the clothes. Tests whether a smaller, more inward silhouette reads better in a hushed palette.",
+   "prompt": "A thin woman of thirty-one, exhausted from years of night work, shoulders a little raised and rounded; a long loose charcoal-brown wool coat to mid-calf, too big for her, open below the waist; under it a thick oatmeal hand-knitted roll-neck jumper, sleeves to the knuckles; dark wool trousers; worn flat brown ankle boots; a narrow deep madder-red wool scarf wound once close round the neck; dark brown hair pulled back close to the head into one small low knot at the nape, two loose strands at the temples; face of thirty-one looking older from night work: long face, sallow olive skin, heavy straight dark brows, deep-set tired dark eyes, strong nose with a slight bump, wide closed mouth, no make-up; A-pose for rigging: feet apart, arms straight and 45 degrees away from the body, open empty hands, fingers apart; life-size 1.66 m, realistic adult proportions; matte, worn, muted colours; front view, no base",
+   "checks": [
+    "Age: reads early-to-mid thirties and tired, not twenty-two and not fifty; the face is specific (asymmetry, brows, nose bump), not a doll.",
+    "Pose: arms at least 35 degrees below horizontal (sets 2 and 3 came back near T-pose); fingers separated; nothing in the hands.",
+    "Hair: a close shell over the skull with one small knot at the nape, nothing fused to the collar or the back (our braid is attached there).",
+    "Legs exist under the coat: open the mesh and look inside: two trouser legs up to the crotch; a visible gap between the coat hem and the calves from the side.",
+    "Scarf: narrow and close at the throat, jaw and neck visible; not a towel loop (the draft's fault).",
+    "Colours after delight, before our grade: coat L 0.30-0.38, skin not orange, nothing saturated except the scarf.",
+    "No invented objects (belts with pouches, studs, a bag, a hat, a second scarf).",
+    "In our light: render on the neutral stage like previews/character/lale_taslak_0.jpg, plus a game-camera frame at 05:17 by the lantern and a filled side silhouette at 160 px: can a stranger tell her from the townsfolk at a glance?",
+    "Hands must still be open and separate from the jumper sleeves (if the sleeves swallow the fingers, rigging fails).",
+    "Is she still a person who could run and vault, or only a victim?"
+   ],
+   "negative_prompt": "cartoon, toy, cute, chibi, stylized, figurine, miniature, clay, plasticine, plastic, glossy, shiny, saturated colours, neon, fantasy, magical glow, big head, big eyes, smiling face, rounded bevels, thick outlines, pristine, brand new, symmetrical perfection, base, pedestal, ground plane, text, logo, young girl, teenager, doll face, porcelain skin, make-up, lipstick, glamour, fashion model, T-pose, horizontal arms, raised arms, holding an object, weapon, staff, bag, hat, hood, long loose hair, braid, ponytail, armour, pouches, high heels",
+   "settings": {
+    "tool": "tripo_text_to_model",
+    "family": "hd",
+    "model_version": "newest HD version the server lists at call time (v3.1-20260211 was the newest on 2026-11-27)",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 50000,
+    "face_limit_why": "hero budget 60k (TECH_SPEC 6.2) minus our added braid, coil, scarf end and bag (~9.5k); the generator overshoots 3-12 %"
+   },
+   "image_route": "round 1: text only (we have no naturalistic concept art of her; a render of the draft would copy the draft). Round 2, if chosen: fix in Blender, render neutral-grey front/side/back in A-pose at >= 1024 px, then tripo_multiview_to_model; tripo_texture_model if only the colours fail."
+  },
+  {
+   "id": "v7_ege",
+   "name_tr": "Buralı",
+   "name_en": "Raised here",
+   "idea": "She belongs to this town though she says she does not: a long hand-knitted Aegean cardigan instead of a coat.",
+   "defence": "She was raised in Saatli from seven to eighteen; the town's women wear long knitted hirka and wool. The heavy knit swings differently from a coat (fewer, heavier panels). Defensible as what she would find in his house and put on.",
+   "prompt": "A woman of thirty-one from a small Aegean town, lean, straight-backed; a long heavy hand-knitted wool cardigan to the knee in undyed oat and dark brown, loosely belted, open below the belt; an unbleached linen shirt; wide dark wool trousers; flat brown leather lace-up shoes; a narrow deep madder-red wool scarf wound once close round the neck; dark brown hair pulled back close to the head into one small low knot at the nape, two loose strands at the temples; face of thirty-one looking older from night work: long face, sallow olive skin, heavy straight dark brows, deep-set tired dark eyes, strong nose with a slight bump, wide closed mouth, no make-up; A-pose for rigging: feet apart, arms straight and 45 degrees away from the body, open empty hands, fingers apart; life-size 1.66 m, realistic adult proportions; matte, worn, muted colours; front view, no base",
+   "checks": [
+    "Age: reads early-to-mid thirties and tired, not twenty-two and not fifty; the face is specific (asymmetry, brows, nose bump), not a doll.",
+    "Pose: arms at least 35 degrees below horizontal (sets 2 and 3 came back near T-pose); fingers separated; nothing in the hands.",
+    "Hair: a close shell over the skull with one small knot at the nape, nothing fused to the collar or the back (our braid is attached there).",
+    "Legs exist under the coat: open the mesh and look inside: two trouser legs up to the crotch; a visible gap between the coat hem and the calves from the side.",
+    "Scarf: narrow and close at the throat, jaw and neck visible; not a towel loop (the draft's fault).",
+    "Colours after delight, before our grade: coat L 0.30-0.38, skin not orange, nothing saturated except the scarf.",
+    "No invented objects (belts with pouches, studs, a bag, a hat, a second scarf).",
+    "In our light: render on the neutral stage like previews/character/lale_taslak_0.jpg, plus a game-camera frame at 05:17 by the lantern and a filled side silhouette at 160 px: can a stranger tell her from the townsfolk at a glance?",
+    "Knit surface: must read as knitted wool by texture, not as lumpy geometry (the shard problem of the cat).",
+    "Does she still differ enough from the townswomen (no headscarf; the braid will do the rest)?"
+   ],
+   "negative_prompt": "cartoon, toy, cute, chibi, stylized, figurine, miniature, clay, plasticine, plastic, glossy, shiny, saturated colours, neon, fantasy, magical glow, big head, big eyes, smiling face, rounded bevels, thick outlines, pristine, brand new, symmetrical perfection, base, pedestal, ground plane, text, logo, young girl, teenager, doll face, porcelain skin, make-up, lipstick, glamour, fashion model, T-pose, horizontal arms, raised arms, holding an object, weapon, staff, bag, hat, hood, long loose hair, braid, ponytail, armour, pouches, high heels",
+   "settings": {
+    "tool": "tripo_text_to_model",
+    "family": "hd",
+    "model_version": "newest HD version the server lists at call time (v3.1-20260211 was the newest on 2026-11-27)",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 50000,
+    "face_limit_why": "hero budget 60k (TECH_SPEC 6.2) minus our added braid, coil, scarf end and bag (~9.5k); the generator overshoots 3-12 %"
+   },
+   "image_route": "round 1: text only (we have no naturalistic concept art of her; a render of the draft would copy the draft). Round 2, if chosen: fix in Blender, render neutral-grey front/side/back in A-pose at >= 1024 px, then tripo_multiview_to_model; tripo_texture_model if only the colours fail."
+  },
+  {
+   "id": "v8_yolda",
+   "name_tr": "Hep yolda",
+   "name_en": "Always leaving",
+   "idea": "Built to move and good at leaving: a fitted three-quarter coat with a deep vent, boots laced high, sleeves pushed up.",
+   "defence": "'She is good at leaving' (GAME_BIBLE); the action layer asks for a body that reads in motion. The closest to the action research's needs without becoming an action heroine.",
+   "prompt": "A woman of thirty-one, lean and quick, a practical traveller; a fitted charcoal-brown wool coat to the knee, a half-belt at the back, deep back vent, sleeves pushed up, open below the waist; linen shirt collar over a grey wool pullover; dark trousers tucked into brown lace-up boots to mid-calf; a narrow deep madder-red wool scarf wound once close round the neck; dark brown hair pulled back close to the head into one small low knot at the nape, two loose strands at the temples; face of thirty-one looking older from night work: long face, sallow olive skin, heavy straight dark brows, deep-set tired dark eyes, strong nose with a slight bump, wide closed mouth, no make-up; A-pose for rigging: feet apart, arms straight and 45 degrees away from the body, open empty hands, fingers apart; life-size 1.66 m, realistic adult proportions; matte, worn, muted colours; front view, no base",
+   "checks": [
+    "Age: reads early-to-mid thirties and tired, not twenty-two and not fifty; the face is specific (asymmetry, brows, nose bump), not a doll.",
+    "Pose: arms at least 35 degrees below horizontal (sets 2 and 3 came back near T-pose); fingers separated; nothing in the hands.",
+    "Hair: a close shell over the skull with one small knot at the nape, nothing fused to the collar or the back (our braid is attached there).",
+    "Legs exist under the coat: open the mesh and look inside: two trouser legs up to the crotch; a visible gap between the coat hem and the calves from the side.",
+    "Scarf: narrow and close at the throat, jaw and neck visible; not a towel loop (the draft's fault).",
+    "Colours after delight, before our grade: coat L 0.30-0.38, skin not orange, nothing saturated except the scarf.",
+    "No invented objects (belts with pouches, studs, a bag, a hat, a second scarf).",
+    "In our light: render on the neutral stage like previews/character/lale_taslak_0.jpg, plus a game-camera frame at 05:17 by the lantern and a filled side silhouette at 160 px: can a stranger tell her from the townsfolk at a glance?",
+    "Does the half-belt and vent come out as real tailoring (they decide how the tails split)?",
+    "Too 'adventurer'? If it reads as a game hero at 160 px, it fails the brief."
+   ],
+   "negative_prompt": "cartoon, toy, cute, chibi, stylized, figurine, miniature, clay, plasticine, plastic, glossy, shiny, saturated colours, neon, fantasy, magical glow, big head, big eyes, smiling face, rounded bevels, thick outlines, pristine, brand new, symmetrical perfection, base, pedestal, ground plane, text, logo, young girl, teenager, doll face, porcelain skin, make-up, lipstick, glamour, fashion model, T-pose, horizontal arms, raised arms, holding an object, weapon, staff, bag, hat, hood, long loose hair, braid, ponytail, armour, pouches, high heels",
+   "settings": {
+    "tool": "tripo_text_to_model",
+    "family": "hd",
+    "model_version": "newest HD version the server lists at call time (v3.1-20260211 was the newest on 2026-11-27)",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 50000,
+    "face_limit_why": "hero budget 60k (TECH_SPEC 6.2) minus our added braid, coil, scarf end and bag (~9.5k); the generator overshoots 3-12 %"
+   },
+   "image_route": "round 1: text only (we have no naturalistic concept art of her; a render of the draft would copy the draft). Round 2, if chosen: fix in Blender, render neutral-grey front/side/back in A-pose at >= 1024 px, then tripo_multiview_to_model; tripo_texture_model if only the colours fail."
+  }
+ ],
+ "pole": [
+  {
+   "id": "pole_head_a_candlelighter",
+   "idea": "The design of LALE.md 7: hooded wick tube, bell snuffer, iron hook, brass collar.",
+   "prompt": "The brass head of an old hand-made lamplighter's pole, about 22 cm long, on a short stub of oiled ash shaft: a slim brass wick tube with a small hinged brass hood that closes over it, the hood with one narrow slot; on one side a small bell-shaped brass candle snuffer on a short arm; on the other a small forged iron hook curving back; a plain brass collar where it meets the shaft, with a tiny stamped mark; the hinge mended with brass wire; aged tarnished brass, polished bright only where fingers touch, soot inside the hood; a real working tool, matte; seen from the side, lying flat, one object, no base",
+   "settings": {
+    "tool": "tripo_text_to_model",
+    "family": "hd",
+    "model_version": "newest HD version the server lists at call time (v3.1-20260211 was the newest on 2026-11-27)",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 10800
+   },
+   "negative_prompt": "cartoon, toy, cute, chibi, stylized, figurine, miniature, clay, plasticine, plastic, glossy, shiny, saturated colours, neon, fantasy, magical glow, big head, big eyes, smiling face, rounded bevels, thick outlines, pristine, brand new, symmetrical perfection, base, pedestal, ground plane, text, logo, steampunk, ornate, gems, weapon, spear, magic staff, glowing, flame",
+   "checks": [
+    "The three parts (tube with hood, bell, hook) separate and readable from the side at 25 px.",
+    "Brass not new-gold (sets 2-3 made brass too bright): grade at ingest.",
+    "The hood can be cut off as its own part for the hinge; the slot can become a glass slot."
+   ]
+  },
+  {
+   "id": "pole_head_b_gaslighter",
+   "idea": "A plainer street lamplighter's head: wick in a pierced windshield cup and a long hook; fewer parts, a stronger silhouette.",
+   "prompt": "The iron and brass head of an old street lamplighter's pole, about 25 cm long, on a short stub of oiled ash shaft: a long forged iron hook bent back like a small crook for opening lamp doors and pulling valve chains, and beside it a short brass wick holder inside a small pierced brass windshield cup with a hinged lid; a brass collar binding both to the shaft; hammer marks on the iron, rust at the joints, tarnished brass; a real working tool, matte; seen from the side, lying flat, one object, no base",
+   "settings": {
+    "tool": "tripo_text_to_model",
+    "family": "hd",
+    "model_version": "newest HD version the server lists at call time (v3.1-20260211 was the newest on 2026-11-27)",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 10800
+   },
+   "negative_prompt": "cartoon, toy, cute, chibi, stylized, figurine, miniature, clay, plasticine, plastic, glossy, shiny, saturated colours, neon, fantasy, magical glow, big head, big eyes, smiling face, rounded bevels, thick outlines, pristine, brand new, symmetrical perfection, base, pedestal, ground plane, text, logo, steampunk, ornate, gems, weapon, spear, magic staff, glowing, flame",
+   "checks": [
+    "Does the crook make the whole pole read as a shepherd's crook or a bishop's staff (a failure)?",
+    "Compare with A at the game camera: which head reads as 'a light-carrying tool' at 25 px?"
+   ]
+  },
+  {
+   "id": "pole_full_test",
+   "idea": "The whole pole in one generation, as a test of thin long objects; the shaft is planned in code either way.",
+   "prompt": "A long old wooden lamplighter's pole, 1.95 m long and 3 cm thick, straight oiled ash darkened by hands, two paler polished grip zones, dents along the lower half; at the top a small brass head with a hooded wick tube, a small bell snuffer and a little iron hook; at the bottom a forged iron ferrule with a blunt worn point; matte, weathered, a real tool; lying horizontally, seen from the side, one object, no base",
+   "settings": {
+    "tool": "tripo_text_to_model",
+    "family": "hd",
+    "model_version": "newest HD version the server lists at call time (v3.1-20260211 was the newest on 2026-11-27)",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 20000
+   },
+   "negative_prompt": "cartoon, toy, cute, chibi, stylized, figurine, miniature, clay, plasticine, plastic, glossy, shiny, saturated colours, neon, fantasy, magical glow, big head, big eyes, smiling face, rounded bevels, thick outlines, pristine, brand new, symmetrical perfection, base, pedestal, ground plane, text, logo, steampunk, ornate, gems, weapon, spear, magic staff, glowing, flame",
+   "checks": [
+    "Expect thin-geometry failure (bent shaft, melted head); if the shaft is straight and the ferrule good, keep the ferrule.",
+    "Scale: the file is a 1-unit box; ingest to 1.95 m."
+   ]
+  }
+ ],
+ "bag": [
+  {
+   "id": "bag_a_messenger",
+   "idea": "Her daily bag of LALE.md 2.10: a brown canvas messenger bag, worn across the body.",
+   "prompt": "A worn brown canvas messenger bag, about 36 cm wide, 28 cm tall, 10 cm deep, soft and slightly sagging with things inside; a leather-edged flap curled at the corners; a small front pocket with the steel finger loops of bandage scissors sticking out; leather strap tabs with metal rings on both sides, the long shoulder strap itself not included; canvas darkened and rubbed on one side; matte, weathered, muted colours; seen from the front, one object, no base",
+   "settings": {
+    "tool": "tripo_text_to_model",
+    "family": "hd",
+    "model_version": "newest HD version the server lists at call time (v3.1-20260211 was the newest on 2026-11-27)",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 10800
+   },
+   "negative_prompt": "cartoon, toy, cute, chibi, stylized, figurine, miniature, clay, plasticine, plastic, glossy, shiny, saturated colours, neon, fantasy, magical glow, big head, big eyes, smiling face, rounded bevels, thick outlines, pristine, brand new, symmetrical perfection, base, pedestal, ground plane, text, logo, strap, studs, logo, zip, buckles",
+   "checks": [
+    "No strap (we build it as a skinned ribbon); if the generator adds one, cut it.",
+    "The scissors' loops: present and thin enough, or remove and add our own.",
+    "Soft sag, not a box."
+   ]
+  },
+  {
+   "id": "bag_b_haversack",
+   "idea": "An alternative: an old army-surplus canvas haversack, smaller and squarer, the kind sold in flea markets.",
+   "prompt": "An old army-surplus canvas haversack, about 30 cm wide and 25 cm tall, faded olive-brown canvas, one big flap closed by two worn leather straps with small metal buckles, a darker patch where it rubbed against a hip, a mended corner; strap tabs with metal rings on both sides, the long shoulder strap itself not included; matte, weathered; seen from the front, one object, no base",
+   "settings": {
+    "tool": "tripo_text_to_model",
+    "family": "hd",
+    "model_version": "newest HD version the server lists at call time (v3.1-20260211 was the newest on 2026-11-27)",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 10800
+   },
+   "negative_prompt": "cartoon, toy, cute, chibi, stylized, figurine, miniature, clay, plasticine, plastic, glossy, shiny, saturated colours, neon, fantasy, magical glow, big head, big eyes, smiling face, rounded bevels, thick outlines, pristine, brand new, symmetrical perfection, base, pedestal, ground plane, text, logo, strap, studs, logo, military insignia, zip",
+   "checks": [
+    "Olive must stay low in chroma (C <= 0.065) after grade.",
+    "Does it read as hers or as a soldier's? Insignia or stencils fail."
+   ]
+  }
+ ],
+ "plan": {
+  "calls_round1": "8 character + 3 pole + 2 bag = 13 text_to_model calls; no rig, no retarget, no export in round 1. Credits: the MCP reports none; ask the owner to read them from Tripo Studio.",
+  "then": [
+   "Download each GLB and preview into pipeline/_explore/lale_round1/<id>/ with a manifest (the set-3 layout).",
+   "Render every character variant on the neutral stage in our light like previews/character/lale_taslak_0.jpg (front, three-quarter, side, back, face), plus a game-camera frame at 05:17 by the lantern, a morning frame, and a filled side silhouette at 160 px. One contact sheet of all eight side by side at the same scale, next to the neighbour and the tortoise.",
+   "Show the owner the sheet with one Turkish line per variant (LALE_TR.md); the owner chooses one or two.",
+   "Round 2 on the chosen: Blender fix (arm angle, hair shell, palette grade), neutral-grey front/side/back renders at >= 1024 px, tripo_multiview_to_model (HD, detailed texture, face_limit 50000); then tripo_rig_model (biped, spec unreal) on the best, and our 49 joints and meshes."
+  ],
+  "do_not": [
+   "Put any name of the game, the town, the owner or the character into a prompt.",
+   "Ask the generator for the braid, the pole or the bag on the body.",
+   "Use a render of the first draft as an image input (it would copy the anonymity).",
+   "Use another game's art as a reference image."
+  ]
+ }
+}

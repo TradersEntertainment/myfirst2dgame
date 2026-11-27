@@ -242,8 +242,13 @@ body is behind the scene, so shadows fall along the path and slightly toward the
 ```json
 {"format": 1, "lang": "tr", "strings": {"ch_kapadokya_title": "Balonların Vadisi"}}
 ```
-Both files must have the same keys. Turkish first. Text is written in its final letter case
-(the core never upper-cases: dotted/dotless i). Keys are ids.
+Both files must have the same keys (`test_loc` checks the shipped tables and every key the UI
+draws). Turkish first: a key missing in the current language falls back to Turkish, then to any
+other table, then shows `[key]` (logged once). Text is written in its final letter case; the only
+case change the core makes is the arrival card's capitals, done with an explicit table
+(`utf8_to_upper`, `st_loc.h`): in Turkish i → İ and ı → I, never with locale functions. Placeholders
+are `{name}` (`{{` / `}}` are literal braces); both languages must use the same placeholders. Keys are
+ids. (M4, 2026-11-27.)
 
 ---
 
@@ -646,6 +651,13 @@ language under the page. `hand`: `grandpa` (his pages) or `lale` (her closing li
 seconds after the last line before the page may close; `close`: `input` (Interact closes it)
 or `auto`. `duck`: music and ambience gain while it is open. Text keys live in `loc/*.json`;
 voices in `audio.json` (category `voice`). People in the world are never subtitled.
+UI side (M4, `st_ui.h`): Game hands `UiInput::notebook` EVERY line of the open page (ink 0 for the
+ones not yet written) so the page is laid out once and nothing moves as lines appear; ink comes from
+`notebook_line_ink(page_t, at, ink)`, the subtitle's fade from `notebook_subtitle_alpha`, whether
+there is one from `notebook_needs_subtitle(settings)`, the voice id from `notebook_voice_sound`.
+Grandfather's lines are set in font `hand`, Lale's in `hand_lale`; a line may instead name a
+hand-lettered image (ART_DIRECTION 10), drawn only when the platform has it. The page's ledger
+heading (`Yer · Saat · Kim`, NOTEBOOK.md) and sketch image are optional.
 
 ---
 
@@ -891,7 +903,13 @@ scripts (§8).
                           "slots": {"peg_a": "gear_small"}, "poses": {"gate": "open"},
                           "actors": {"boatman": {"mode": "schedule"}}}}}
 ```
-Per flame: hour, serial, current reach (scripts change it); `null` = out. Never saved: the
+Per flame: hour, serial, current reach (scripts change it); `null` = out. Also read and written
+(M4, `ChapterSnapshot` in `st_save.h`): top-level `"language_chosen"` (the first-run choice was made),
+`progress.crossed` (chapters whose Söz Lale crossed through), `lale.pos` `[x, y, z]` (a free position
+for the action layer, optional), `lokum.spot` (the paw mark he was sent to), an item written as a bare
+string (`"taper": "held"`), a slot as `null` when empty. Hours are wrapped into [0, 24), serials are
+integers ≥ 0 (below 2^53), out-of-range settings are clamped; a damaged file keeps the `settings`
+object if it can still be cut out and parsed; a file of a newer format keeps only its settings. Never saved: the
 hysteresis memory, actor dwell, binding smoothing, the rim selection, a hint walk, an open
 notebook page — on load and checkpoint they are cleared and resolved fresh (K2). Unknown fields
 are ignored; a damaged file is reported and replaced (settings kept if readable). Snapshot keys
@@ -997,7 +1015,11 @@ crossed during the step that ended at `t`.
   {"k": "text", "s": "Balonların Vadisi", "font": "title", "size": 72, "x": 960, "y": 400, "align": "center", "ls": 8, "c": [...]},
   {"k": "clip_push", "x": .., "y": .., "w": .., "h": ..}, {"k": "clip_pop"}]}
 ```
-Colours sRGB 0..1 straight alpha; angles in degrees (0 = +x, clockwise on screen).
+Colours sRGB 0..1 straight alpha; angles in degrees (0 = +x, clockwise on screen). Arcs and circle
+outlines are centred on the radius. Text: `x` is the left edge / centre / right edge by `align`; `y`
+is the top of the line box and the baseline is 0.8 × `size` below it; `ls` is extra space between
+glyphs. Fonts: `title`, `ui`, `hand`, `hand_lale` (Lale's hand; a platform without it uses `hand`).
+Rasteriser: `pipeline/ui/raster.py`; every screen: `pipeline/ui/render_previews.py` → `previews/ui/`.
 
 ---
 

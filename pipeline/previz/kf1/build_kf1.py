@@ -172,9 +172,37 @@ def override_materials(ob, pl):
                     m.node_tree.links.new(tex.outputs['Color'], mix.inputs['A'])
                     mix.inputs['B'].default_value = (*[min(1.0, c * 1.6) for c in srgb(e['color'])], 1.0)
                     m.node_tree.links.new(mix.outputs['Result'], bs.inputs['Emission Color'])
-        # glass: let light and shadow pass (a lantern's panes must not shadow its own flame)
+        # glass in the previz: transparent + the runtime band emission (pattern from its base colour),
+        # no diffuse: a pane lit from 4 cm by its own flame must not turn into a white lamp
         if base.startswith('glass'):
-            m.blend_method = 'BLEND' if hasattr(m, 'blend_method') else None
+            g = pl.get('glass')
+            m = slot.material
+            nt = m.node_tree
+            bs = next(n for n in nt.nodes if n.bl_idname == 'ShaderNodeBsdfPrincipled')
+            out = next(n for n in nt.nodes if n.bl_idname == 'ShaderNodeOutputMaterial')
+            tr = nt.nodes.new('ShaderNodeBsdfTransparent')
+            gl = nt.nodes.new('ShaderNodeBsdfGlossy')
+            gl.inputs['Roughness'].default_value = 0.08
+            fr = nt.nodes.new('ShaderNodeLayerWeight')
+            fr.inputs['Blend'].default_value = 0.08
+            mx = nt.nodes.new('ShaderNodeMixShader')
+            nt.links.new(fr.outputs['Fresnel'], mx.inputs['Fac'])
+            nt.links.new(tr.outputs[0], mx.inputs[1])
+            nt.links.new(gl.outputs[0], mx.inputs[2])
+            sh = mx.outputs[0]
+            if g:
+                em = nt.nodes.new('ShaderNodeEmission')
+                col = bs.inputs['Emission Color']
+                if col.is_linked:
+                    nt.links.new(col.links[0].from_socket, em.inputs['Color'])
+                else:
+                    em.inputs['Color'].default_value = col.default_value
+                em.inputs['Strength'].default_value = g['nits']
+                ad = nt.nodes.new('ShaderNodeAddShader')
+                nt.links.new(sh, ad.inputs[0])
+                nt.links.new(em.outputs[0], ad.inputs[1])
+                sh = ad.outputs[0]
+            nt.links.new(sh, out.inputs['Surface'])
 
 
 # ---------------------------------------------------------------------------------------------
@@ -407,7 +435,11 @@ def motes(scene):
     nt.links.new(mul.outputs[0], add.inputs[0])
     add.inputs[1].default_value = M.get('nits', 6.0) * 0.25
     nt.links.new(add.outputs[0], em.inputs['Strength'])
-    nt.links.new(em.outputs[0], out.inputs['Surface'])
+    tr = nt.nodes.new('ShaderNodeBsdfTransparent')
+    ad = nt.nodes.new('ShaderNodeAddShader')
+    nt.links.new(tr.outputs[0], ad.inputs[0])
+    nt.links.new(em.outputs[0], ad.inputs[1])
+    nt.links.new(ad.outputs[0], out.inputs['Surface'])          # light only adds: a speck never darkens the wall
     obs = []
     n = 0
     tries = 0
@@ -558,7 +590,7 @@ def build(scene, args):
     sc.cycles.transmission_bounces = 6
     sc.cycles.volume_bounces = 1
     sc.cycles.transparent_max_bounces = 16
-    sc.cycles.sample_clamp_indirect = 3.0
+    sc.cycles.sample_clamp_indirect = 1.0
     sc.cycles.volume_step_rate = 4.0
     sc.render.threads_mode = 'FIXED'
     sc.render.threads = 2

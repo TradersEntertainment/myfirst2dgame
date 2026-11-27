@@ -299,3 +299,75 @@ iterates the action table and checks the sandbox covers the hour-light;
   V14 states (> 10^4): reported as a warning ("not proven"), never passed silently.
 - **@INTEGRATOR:** MSVC was not run. While I worked, M4's in-progress `st_ui.h/.cpp` briefly broke the
   core build (fixed by M4 within minutes); my tests do not depend on st_ui.
+
+## 2026-11-27 · M4 · UI model, localisation, save, the UI rasteriser
+**Found:** `st_ui`, `st_text`, `st_loc`, `st_save` were ARCH stubs (loc returned `[key]`, save wrote
+two fields, wrap did nothing, `Ui::build` drew only the fade). Rewritten completely.
+
+**What exists now (my files):**
+- `st_loc.{h,cpp}`: tables with fallback current → Turkish → any → `[key]` (logged once via
+  `Loc::set_log`), `find`, `missing_keys`, `format_problems` (placeholders differ between languages),
+  `{name}` substitution (`loc_format`, `Loc::format`), letter case by explicit table
+  (`utf8_to_upper/lower`, `upper_cp/lower_cp`: Basic Latin, Latin-1, Latin Ext-A, ß; Turkish i/İ ı/I),
+  `roman_numeral` / `parse_roman`, `format_clock` ("05.17" tr, "05:17" en).
+- `st_text.{h,cpp}`: calibrated per-font fallback measurement (classes × table measured on the fonts in
+  `pipeline/ui/fonts`), `line_height` (hands 1.55 em), greedy UTF-8-safe `wrap_text` (CRLF, empty
+  paragraphs, long words by code point; no allocation once warm), `utf8_prefix_bytes`.
+- `st_save.{h,cpp}`: tolerant save (DATA_FORMATS 7 + the additions written there), `sanitize_settings`,
+  settings salvage from a damaged file, newer format → settings only; typed snapshot
+  `ChapterSnapshot` / `SaveFlame` / `SaveItem` with `snapshot_to_json` / `snapshot_from_json`,
+  `save_flame_to_json` / `save_flame_from_json` (null = out, legacy `true` = struck at the snapshot's hour).
+- `st_ui.{h,cpp}` + new `st_ui_menus.cpp`: everything drawn with vector commands and text (the
+  Unreal HUD draws all of them; no image is needed for any widget). `Ui::set_image_query` tells the UI
+  which images exist; a missing one is never emitted (so the HUD's magenta box never shows).
+  Widgets: title card, prompt groups (several inputs, keyboard / gamepad glyph sets, hold rings),
+  `draw_chain_hook` (reserved, draws nothing), kindle prompt (match / lens / meet / put-out), the
+  astrolabe (rim, sockets, flame glyph, selector hop, ↑/↓ glyph, L3 pulse and notch, turn lock),
+  notebook page (two hands, ledger heading, sketch, ink reveal, subtitles, continue glyph), caption,
+  bubble sign, letterbox, fade, debug; menus: pause (11 rows, sliders, quit confirmation), journal
+  (map dial with the route, pages, postcards, lenses + hour legend), first-run language choice.
+  Keyboard / gamepad / pointer navigation. Pure helpers for tests and Game: `astrolabe_angle_deg`
+  (00:00 bottom, 06:00 left, 12:00 top, 18:00 right, clockwise), `astrolabe_arc_angles`,
+  `astrolabe_arc_contains`, `astrolabe_layout`, `pause_item_rect` …, `notebook_line_ink`,
+  `notebook_subtitle_alpha`, `notebook_needs_subtitle`, `notebook_voice_sound`, `ui_from_linear`.
+- Tests: `native/tests/test_{loc,text,save,ui}.cpp` (39 tests).
+- Tool: `native/tools/st_ui_preview.cpp` → `native/build/st_ui_preview`; `pipeline/ui/`
+  (`raster.py`, `render_previews.py`, `notebook_text.py`, `make_stand_ins.py`, `fonts/`, `images/`);
+  `previews/ui/*.png` (35 scenarios × tr, en + contact sheet).
+
+**Changes outside my files (small, additive):**
+- `st_platform.h`: `FontId::HandLale` (before `Count`); `InputState::pointer_x`, `pointer_y`
+  (virtual canvas px, < 0 none), `pointer_click`. `st_frame_dump.cpp`: font name `hand_lale`.
+- `native/Makefile`: appended the `st_ui_preview` target (`all`, `test-all` depend on it).
+- `docs/DATA_FORMATS.md`: §3.5 (fallback, case table, placeholders), §5.13 (UI side of the notebook),
+  §7 (save additions), §9 U (text baseline / fonts).
+- `Content/Sunturn/Data/loc/{tr,en}.json`: 29 UI keys added (menu_*, journal_pages, journal_hint_pages,
+  ctl_*). No content string changed.
+
+**`st_ui.h` contract changes (only Game will read them; nobody did yet):** UiInput lost the old
+single-prompt fields (`prompt_visible`, `prompt_icon`, `prompt_key`, …), the old arc-only astrolabe
+fields and the flat journal lists; it now has `prompt` / `controls` (`UiPromptGroup`), `astrolabe`,
+`kindle_prompt`, `notebook`, `legend`, `journal_chapters` (`UiJournalChapter` grew place, heading,
+hour, current, sketch, line, postcard), `allow_menus`, `title_name`, `chapter_numeral/place`.
+UiOutput gained `language_chosen`. `UiNotebook::lines` = EVERY line of the page (ink 0 = not yet
+written). `MenuScreen::Language`. UI colours are sRGB: convert band colours with `ui_from_linear`.
+
+**For @M3 (Game):** fill UiInput each frame (astrolabe from `World::rim` / flames / lens ownership;
+`show_selector_glyph` until first W/S in a chapter that offers a lens; kindle prompt over Lokum
+within `kindle_range`; prompts from the focus); open `MenuScreen::Language` when
+`SaveData::language_chosen` is false; apply `UiOutput::settings` when `settings_changed`; write
+`snapshot_to_json(ChapterSnapshot)` into `SaveData::snapshot` at checkpoints; call
+`Ui::set_image_query` with the manifest's image list if the platform can provide it.
+**For @SHELL:** fill `pointer_*`; load `hand_lale.ttf` as font index 3 (until then index 3 clamps to
+hand); text vertical placement: the core assumes the baseline 0.8 em under the given y (DATA_FORMATS
+9 U) — check against `DrawText` on the PC.
+**For @INTEGRATOR / content:** the proposed fonts are in `pipeline/ui/fonts` (EB Garamond, Cedarville
+Cursive, Caveat; OFL; FONTS.txt). The shipped `ui.ttf` (Nunito) and `hand.ttf` (Patrick Hand) are the
+ones ART_DIRECTION 10 retires; copying the proposed set into `Data/fonts` is the content owner's call.
+UI image ids actually used now: `notebook_page` (optional paper), `sketch_<id>`, `postcard_<chapter>`,
+`journal_map` (optional; else the dial is drawn), `icon_<name>` (bubble), per-line hand-lettered images
+(optional). The CORE_ARCHITECTURE 10 ids `astrolabe_*`, `ui_flame`, `ui_match`, `ui_lens`,
+`glyph_*`, `notebook_continue`, `title_ornament` are NOT needed (vector). @ARCH: update §10.
+**Open:** strike / interact on the pad are both X (R10 vs. the ACTION entries): `ui_glyph_spec` is
+the one table to change once ACTION.md decides. The evening lens is "Akşam" in loc while
+GAME_BIBLE says "Yatsı" (content string, not changed).

@@ -519,3 +519,21 @@ def paper(m, salt=0, yellow=0.4):
     m.col = lerp(hexc('#D9D1BE'), hexc('#CFC2A2'), np.clip(yellow + 0.2 * n, 0, 1))
     m.rough[:] = 0.9
     m.hgt += n * 0.0002
+
+
+def plaster_over(m, wounds, colors=('#C9C2B2', '#BDB5A4'), thick=0.004, salt=0):
+    """Lime plaster laid over what is painted (rubble), whole except where `wounds` (0..1) say it
+    has fallen: there the stone and mortar show, framed by a crisp broken edge a few mm high.
+    Plaster is smooth with low-frequency trowel variation; call lime_wash after it (stone_show=0)."""
+    n = m.noise(0.4, 4, salt=salt + 111)
+    nf = m.noise(0.03, 3, salt=salt + 112)
+    w = np.clip(wounds, 0, 1)
+    hard = smooth(w + nf * 0.15, 0.45, 0.55)
+    pc = lerp(hexc(colors[0]), hexc(colors[1]), smooth(n, -0.6, 0.6))
+    under_c, under_h = m.col.copy(), m.hgt.copy()
+    m.col = lerp(pc, under_c, hard)
+    m.hgt = under_h * hard + (1 - hard) * (thick + n * 0.0012 + nf * 0.0003)
+    edge = np.clip(blur(hard, 1.2) - hard, 0, 1)
+    m.col = lerp(m.col, m.col * 0.8, edge * 2.0)
+    m.ao *= 1 - edge * 0.5
+    return hard

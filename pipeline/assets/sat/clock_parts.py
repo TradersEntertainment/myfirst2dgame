@@ -15,6 +15,7 @@ sat_brass_disc: Lokum's place - a 0.12 m brass disc engraved with a small tortoi
 flush in a dressed paving stone, polished by feet (origin = disc centre on the ground).
 """
 import math
+import os
 
 import numpy as np
 
@@ -30,7 +31,8 @@ DISC_R = 0.10
 def _brass_atlas(k, polish=0.5):
     at = surface.MapAtlas(k.id + '_atlas', px=256)
     m = at.region('brass', (0, 0, 1, 1), 0, 0, 0.3, 0.3, seed=7)
-    surface.metal(m, 'brass', polish=np.full_like(m.X, polish), tarnish=0.5)
+    surface.metal(m, 'brass', polish=np.full_like(m.X, polish), tarnish=0.85)
+    m.col *= 0.7
     return at
 
 
@@ -299,3 +301,69 @@ def brass_disc(k):
     geo.wonk(stone, 0.003, 6.0, seed=2)
     uv_project(stone, at, 'stone', origin=(-0.16, -0.16, -0.16))
     return k.merge([disc, stone], sink=0.0)
+
+
+def _dial_paint(px=1024, seed=5):
+    """Bone enamel dial, 0.50 m: Arabic numerals (Cormorant Garamond, OFL, the project's title font),
+    a minute track, crazing, a hairline crack from the 2, chips at the rim, the maker's small oval."""
+    from PIL import Image, ImageDraw, ImageFont
+    font_path = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..',
+                                              'Sunturn', 'Content', 'Sunturn', 'Data', 'fonts', 'title.ttf'))
+    S = px
+    im = Image.new('RGB', (S, S), (216, 208, 190))
+    d = ImageDraw.Draw(im)
+    c = S / 2
+    R = S / 2 * 0.98
+    for i in range(60):
+        a = i * math.pi / 30
+        r0 = R * (0.86 if i % 5 == 0 else 0.9)
+        w = 5 if i % 5 == 0 else 2
+        d.line([(c + r0 * math.sin(a), c - r0 * math.cos(a)), (c + R * 0.94 * math.sin(a), c - R * 0.94 * math.cos(a))],
+               fill=(34, 32, 30), width=w)
+    d.ellipse([c - R * 0.945, c - R * 0.945, c + R * 0.945, c + R * 0.945], outline=(40, 38, 35), width=3)
+    try:
+        font = ImageFont.truetype(font_path, int(S * 0.1))
+    except OSError:
+        font = ImageFont.load_default()
+    for n in range(1, 13):
+        a = n * math.pi / 6
+        x, y = c + R * 0.72 * math.sin(a), c - R * 0.72 * math.cos(a)
+        t = str(n)
+        bb = d.textbbox((0, 0), t, font=font)
+        d.text((x - (bb[2] - bb[0]) / 2 - bb[0], y - (bb[3] - bb[1]) / 2 - bb[1]), t, fill=(30, 28, 26), font=font)
+    d.ellipse([c - S * 0.05, c + S * 0.2, c + S * 0.05, c + S * 0.26], outline=(70, 66, 60), width=2)
+    a = np.asarray(im, np.float32) / 255.0
+    rng = np.random.default_rng(seed)
+    n = surface.fbm((S, S), 60, rng, 4)
+    a *= (0.93 + 0.07 * n)[..., None]
+    yy, xx = np.mgrid[0:S, 0:S].astype(np.float32)
+    rr = np.hypot(xx - c, yy - c) / (S / 2)
+    a *= (1 - 0.18 * np.clip((rr - 0.8) / 0.2, 0, 1) * (0.5 + 0.5 * n))[..., None]   # grime at the rim
+    craze = np.abs(surface.fbm((S, S), 9, rng, 2)) < 0.03
+    a[craze] *= 0.82
+    crack = [(0.66, 0.24), (0.6, 0.33), (0.62, 0.41), (0.55, 0.47)]
+    im2 = Image.fromarray((a * 255).astype(np.uint8))
+    d2 = ImageDraw.Draw(im2)
+    d2.line([(x * S, y * S) for x, y in crack], fill=(90, 84, 74), width=2)
+    a = np.asarray(im2, np.float32) / 255.0
+    return a
+
+
+@asset('sat_clock_dial', category='prop_small', layer='play', origin='custom', tags=['clock', 'enamel', 'kf1'],
+       profile='cinematic', notes='origin = dial centre; sits inside the case bezel, in front of the generated dial (its painted hands).')
+def clock_dial(k):
+    import scipy.ndimage as nd
+    at = surface.MapAtlas(k.id + '_atlas', px=1024)
+    m = at.region('dial', (0, 0, 1, 1), -0.25, -0.25, 0.5, 0.5, seed=31)
+    m.col = _dial_paint(1024)
+    m.hgt += m.noise(0.01, 2, salt=1) * 0.0002
+    m.rough[:] = 0.3
+    f = at.files()
+    k.material('opaque', f['base'], normal=f['normal'], orm=f['orm'])
+    disc = geo.cyl('dial', 0.245, 0.245, 0.003, loc=(0, 0, 0), segs=64, rot=(math.pi / 2, 0, 0))
+    uv = disc.data.uv_layers[0].data
+    for p in disc.data.polygons:
+        for li in p.loop_indices:
+            c = disc.data.vertices[disc.data.loops[li].vertex_index].co
+            uv[li].uv = at.uv('dial', c.x, c.z)
+    return k.merge([disc])

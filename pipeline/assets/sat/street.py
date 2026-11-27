@@ -32,8 +32,9 @@ def _cobble_atlas(name, wet=False, px=2048):
     j = surface.smooth(m.hgt, 0.002, -0.006)
     surface.mark(m, j * surface.smooth(m.noise(0.05, 3, salt=4), -0.2, 0.6), '#4A463F', 0.5)
     if wet:
-        m.col = m.col * 0.72
-        m.rough = np.clip(m.rough * 0.55, 0.12, 1)
+        m.col = m.col * 0.62
+        m.rough = np.clip(m.rough * 0.3, 0.06, 1)
+        m.hgt *= 0.6
     # make the tile seamless: cross-fade the borders with the opposite side
     for arr in ('col', 'hgt', 'rough', 'ao'):
         a = getattr(m, arr)
@@ -49,16 +50,20 @@ def _cobble_atlas(name, wet=False, px=2048):
     return at
 
 
-def _tile_uv(ob):
+def _tile_uv(ob, rot=0.0, scale=1.0):
+    """Tiling UVs in metres; each ground piece gets its own rotation and scale so the 2.4 m repeat
+    does not line up across the street."""
     uv = ob.data.uv_layers[0].data
+    ca, sa = math.cos(rot), math.sin(rot)
     for p in ob.data.polygons:
         for li in p.loop_indices:
             c = ob.data.vertices[ob.data.loops[li].vertex_index].co
-            uv[li].uv = (c.x / TILE, c.y / TILE)
+            x, y = (c.x * ca - c.y * sa) * scale, (c.x * sa + c.y * ca) * scale
+            uv[li].uv = (x / TILE, y / TILE)
     return ob
 
 
-def _ground(name, x0, x1, y0, y1, step, slot, z_fn):
+def _ground(name, x0, x1, y0, y1, step, slot, z_fn, rot=0.0, scale=1.0):
     nx = max(1, int((x1 - x0) / step))
     ny = max(1, int((y1 - y0) / step))
     verts, faces = [], []
@@ -72,7 +77,7 @@ def _ground(name, x0, x1, y0, y1, step, slot, z_fn):
             a = j * (nx + 1) + i
             faces.append((a, a + 1, a + nx + 2, a + nx + 1))
     ob = geo.obj_from_pydata(name, verts, faces, slot=slot, smooth=True)
-    return _tile_uv(ob)
+    return _tile_uv(ob, rot, scale)
 
 
 @asset('sat_street', category='landform', layer='play', origin='custom', tags=['andesite', 'cobble', 'street', 'kf1'],
@@ -94,8 +99,12 @@ def street(k):
     fs = S.files()
     leaf_at = k.atlas('weeds', px=512, masked=True)
     for c in range(4):
-        leaf_at.add_array('w%d' % c, (c / 4, 0, (c + 1) / 4, 1), _flora.leaves, 'weedsv1', seed=330 + c, n=8,
+        leaf_at.add_array('w%d' % c, (c / 4, 0.5, (c + 1) / 4, 1), _flora.leaves, 'weedsv1', seed=330 + c, n=8,
                           shape='ovate', length=(0.25, 0.45), width=0.3, cols=('#4A5240', '#565C48', '#3E4436'))
+    for c in range(2):
+        leaf_at.add_array('d%d' % c, (c / 2, 0.0, (c + 1) / 2, 0.5), _flora.leaves, 'planeleafv1', seed=340 + c, n=3,
+                          shape='fig', length=(0.5, 0.7), width=1.0, cols=('#7A6A50', '#8C7A5A', '#5E5040'), spread=2.5,
+                          centre=(0.5, 0.75))
     k.material('opaque', A['base'], normal=A['normal'], orm=A['orm'])
     k.material('opaque_wet', W['base'], normal=W['normal'], orm=W['orm'])
     k.material('opaque_stone', fs['base'], normal=fs['normal'], orm=fs['orm'])
@@ -109,10 +118,30 @@ def street(k):
         return z
     parts = []
     X0, X1 = -14.0, 14.0
-    parts.append(_ground('cob_near', X0, X1, -20.0, -1.6, 0.35, 'opaque', z_fn))
+    # near street split in two strips with different UV rotation; the far side again; the wet bands
+    # along the gutter; a puddle in the dip on the walking line (it holds the lantern's reflection)
+    parts.append(_ground('cob_near', X0, X1, -20.0, -10.5, 0.4, 'opaque', z_fn, rot=0.41, scale=1.07))
+    parts.append(_ground('cob_mid', X0, X1, -10.5, -1.6, 0.3, 'opaque', z_fn, rot=-0.17, scale=0.94))
     parts.append(_ground('wet_a', X0, X1, -1.6, -1.15, 0.15, 'opaque_wet', z_fn))
-    parts.append(_ground('wet_b', X0, X1, -0.85, -0.45, 0.15, 'opaque_wet', z_fn))
-    parts.append(_ground('cob_far', X0, X1, -0.45, 12.0, 0.3, 'opaque', z_fn))
+    parts.append(_ground('wet_b', X0, X1, -0.85, -0.45, 0.15, 'opaque_wet', z_fn, rot=0.3))
+    parts.append(_ground('cob_far', X0, X1, -0.45, 12.0, 0.3, 'opaque', z_fn, rot=0.12, scale=1.03))
+    pud = []
+    pv, pf = [], []
+    cx, cy = -1.25, -7.9
+    nseg = 28
+    pv.append((cx, cy, z_fn(cx, cy) + 0.004))
+    prng = k.rng('puddle')
+    rad = [1.0 + 0.25 * math.sin(i * 0.9) + prng.uniform(-0.12, 0.12) for i in range(nseg)]
+    for i in range(nseg):
+        a = 2 * math.pi * i / nseg
+        x = cx + math.cos(a) * 1.15 * rad[i]
+        y = cy + math.sin(a) * 0.75 * rad[i]
+        pv.append((x, y, z_fn(x, y) + 0.004))
+    for i in range(nseg):
+        pf.append((0, 1 + i, 1 + (i + 1) % nseg))
+    puddle = geo.obj_from_pydata('puddle', pv, pf, slot='opaque_wet', smooth=True)
+    _tile_uv(puddle)
+    parts.append(puddle)
     # the gutter: dished dressed slabs (0.3 wide, 4 cm deep)
     nx = 280
     verts, faces = [], []
@@ -152,6 +181,16 @@ def street(k):
         cards.append(dict(pos=(x, y, z), w=rng.uniform(0.08, 0.16), h=rng.uniform(0.06, 0.16), yaw=rng.uniform(-0.6, 0.6),
                           lean=rng.uniform(-0.1, 0.2), bend=0.1, region=leaf_at.uv('w%d' % rng.randrange(4), inset=0.01),
                           segs=2))
+    for i in range(55):
+        if i < 35:
+            x = rng.uniform(-3.4, 3.6)
+            y = rng.uniform(0.85, 1.05)
+        else:
+            x = rng.uniform(-6, 6)
+            y = GUTTER_Y + rng.uniform(-0.1, 0.1)
+        cards.append(dict(pos=(x, y, z_fn(x, y) - 0.005), w=rng.uniform(0.12, 0.18), h=rng.uniform(0.04, 0.07),
+                          yaw=rng.uniform(-0.8, 0.8), lean=rng.uniform(0.9, 1.2), bend=0.0,
+                          region=leaf_at.uv('d%d' % rng.randrange(2), inset=0.01), segs=1))
     parts.append(tuft_cards('weeds', cards))
     return k.merge(parts)
 

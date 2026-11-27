@@ -1103,6 +1103,10 @@ void draw_bubble(UiCtx& c, const UiInput::Bubble& b) {
     const float w = static_cast<float>(n) * icon + static_cast<float>(n - 1) * 6.0f + 26.0f;
     const float h = icon + 18.0f;
     const float cy = b.anchor.y - 24.0f - h * 0.5f;
+    for (std::int32_t i = 0; i < 3; ++i) {  // a soft shade so the sign reads on a bright sky
+        const float g = 4.0f + 5.0f * static_cast<float>(i);
+        ui_round_rect(*c.out, b.anchor.x - (w + g) * 0.5f, cy - (h + g) * 0.5f, w + g, h + g, (h + g) * 0.5f, ui_fade(ui_shadow, 0.09f * a), 0.0f);
+    }
     pill(c, b.anchor.x, cy, w, h, h * 0.5f, ui_fade(ui_brass, 0.9f * a), 1.4f);
     ui_line(*c.out, b.anchor.x, cy + h * 0.5f, b.anchor.x, b.anchor.y - 4.0f, 1.2f, ui_fade(ui_brass, 0.8f * a));
     float x = b.anchor.x - w * 0.5f + 13.0f;
