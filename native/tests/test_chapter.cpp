@@ -242,7 +242,7 @@ ST_TEST(chapter_errors_are_precise) {
     expect_error(q("'time': {'mode': 'arc', 'arc': [5, 8], 'start': 9}"), "inside the arc", __FILE__, __LINE__);
 }
 
-ST_TEST(chapter_hour_light_contexts) {
+ST_TEST(chapter_r6_3_here_only_of_the_place_kindle_hour_only_in_catch_if) {
     // "here" only on things of the place (R6.3), kindle_hour only in catch_if.
     expect_error(q("'props': [{'id': 'p', 'at': [1, 0, 0], 'binds': [{'param': 'y', 'by': 'here'}]}]"), "needs the owner authored \"of_place\"", __FILE__, __LINE__);
     expect_error(q("'props': [{'id': 'p', 'at': [1, 0, 0], 'binds': [{'param': 'y', 'by': 'here * 2'}]}]"), "\"here\"", __FILE__, __LINE__);

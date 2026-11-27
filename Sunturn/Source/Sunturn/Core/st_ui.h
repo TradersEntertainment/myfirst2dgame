@@ -51,6 +51,8 @@ constexpr Color ui_graphite = {0.353f, 0.337f, 0.314f, 1.0f};     // #5A5650 pen
 constexpr Color ui_flame_core = {1.0f, 0.886f, 0.690f, 1.0f};     // #FFE2B0 candle core
 
 Color ui_fade(Color c, float alpha);   // c with its alpha multiplied (clamped 0..1)
+// The UI is sRGB; band colours from st_hourlight are linear: convert them with this.
+Color ui_from_linear(Color linear);
 
 enum class MenuScreen : std::uint8_t { None, Pause, Journal, Language };
 
@@ -156,7 +158,8 @@ struct UiNotebook {
     std::string page_id;               // seeds the paper's foxing (stable per page)
     std::string heading;               // his ledger heading ("Kapadokya · Şafak · Hıdır" / "Kule Saati"), "" = none
     std::string sketch;                // image id, "" = none
-    std::vector<UiNotebookLine> lines; // lines started so far
+    std::vector<UiNotebookLine> lines; // EVERY line of the page (ink 0 = not yet written): the page is
+                                       // laid out once from all of them, so nothing moves as lines appear
     bool can_close = false;            // show the quiet "continue" glyph
 };
 // Timing helpers for Game (DATA_FORMATS 5.13): a line starts at `at` seconds and is written

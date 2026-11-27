@@ -216,7 +216,7 @@ write("assets.schema.json", {"title": "assets.json", **obj({"format": {"const": 
   "layer": {"enum": ["fore", "play", "close", "mid", "distant"]}, "tris": {"type": "integer"},
   "materials": {"type": "array", "items": {"type": "string", "pattern": "^((opaque|foliage|glass|water|glow)(_[a-z0-9]+)?|emit_[a-z0-9_]+)$"}},
   "sway": {"enum": ["none", "canopy", "tuft", "cloth"]}, "sockets": {"type": "object", "additionalProperties": sock},
-  "preview": {"type": "string"}}, ["bounds"])}}, ["format", "assets"])})
+  "preview": {"type": "string"}, "tags": {"type": "array", "items": id_}}, ["bounds"])}}, ["format", "assets"])})
 write("audio.schema.json", {"title": "audio.json", **obj({"format": {"const": 1}, "sounds": {"type": "object",
   "propertyNames": {"pattern": "^[a-z0-9_]+$"}, "additionalProperties": obj({"file": {"type": "string"},
   "category": {"enum": ["music", "ambience", "sfx", "ui", "voice"]}, "loop": {"type": "boolean"}, "gain": num, "pitch_var": num,

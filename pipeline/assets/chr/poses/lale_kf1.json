@@ -1,47 +1,48 @@
 {
  "format": "sunturn-pose/1",
  "id": "lale_kf1",
- "about": "KF1: Lale stopped in front of grandfather's lantern. Figure metres, front -Y, her left +X, origin between the feet. Scene: root (105.3, 0, 0.3), yaw -130, the lantern flame 0.92 m ahead at 1.70. Left hand raised toward the flame and stopped short of it (as far as the arm reaches from where she stands); right arm hanging; head turned up a little toward the flame (her eyes 1.55, the flame 1.70).",
+ "about": "KF1 (revised brief, 2026-11-27): Lale at the workshop door, both hands in her coat pockets, her canvas bag still on her right shoulder (chr_lale_bag + chr_lale_bag_strap), head tilted up toward the neighbour's lit window above the lantern. Figure metres, front -Y, her left +X, origin between the feet. Scene: root (105.3, 0, 0.3), yaw -130; the window (sill 2.75, centre 3.2) is 1.17 m ahead. The reaching hand of the first version is kept for the finale (pose lale_f_reach).",
  "height_m": 1.66,
  "left_is_plus_x": true,
  "target": [
   0.0,
-  -0.92,
-  1.7
+  -1.17,
+  3.2
  ],
  "ik": [
   {
    "bone": "hand_l",
    "chain": 3,
+   "use_tail": false,
    "target": [
-    0.07,
-    -0.34,
-    1.53
+    0.14,
+    -0.03,
+    0.95
    ],
    "pole": [
-    0.35,
-    -0.15,
-    0.7
+    0.4,
+    0.45,
+    1.15
    ],
    "pole_angle": -90,
-   "about": "the head of hand_l = the wrist",
-   "use_tail": false
+   "about": "wrist into the left coat pocket"
   },
   {
    "bone": "hand_r",
    "chain": 3,
+   "use_tail": false,
    "target": [
-    -0.21,
-    -0.02,
-    0.82
+    -0.14,
+    -0.03,
+    0.95
    ],
    "pole": [
-    -0.25,
-    0.5,
-    1.0
+    -0.4,
+    0.45,
+    1.15
    ],
    "pole_angle": -90,
-   "use_tail": false
+   "about": "wrist into the right coat pocket"
   }
  ],
  "look": [
@@ -49,19 +50,19 @@
    "bone": "neck_01",
    "target": [
     0.0,
-    -0.92,
-    1.7
+    -1.17,
+    3.2
    ],
-   "influence": 0.25
+   "influence": 0.3
   },
   {
    "bone": "head",
    "target": [
     0.0,
-    -0.92,
-    1.7
+    -1.17,
+    3.2
    ],
-   "influence": 0.55
+   "influence": 0.5
   }
  ],
  "rotate": {},
@@ -70,51 +71,51 @@
   "bones": {
    "neck_01": [
     0.0,
-    0.02771,
-    0.06617,
-    0.99742
+    0.01654,
+    0.18164,
+    0.98323
    ],
    "head": [
     0.0,
-    0.04686,
-    0.08061,
-    0.99564
+    0.01982,
+    0.20298,
+    0.97898
    ],
    "clavicle_l": [
-    0.6236,
-    -0.33704,
-    -0.3798,
-    0.59438
+    0.16907,
+    0.32509,
+    -0.7412,
+    0.56245
    ],
    "upperarm_l": [
-    -0.35664,
-    0.10514,
-    0.04881,
-    0.92702
+    -0.3027,
+    0.07474,
+    0.03644,
+    0.94945
    ],
    "lowerarm_l": [
-    0.11902,
-    0.00445,
-    -0.46358,
-    0.87801
+    0.09783,
+    0.00268,
+    -0.35355,
+    0.93028
    ],
    "clavicle_r": [
-    0.34183,
-    0.45446,
-    0.48297,
-    0.66585
+    0.24842,
+    0.11995,
+    0.51504,
+    0.81156
    ],
    "upperarm_r": [
-    -0.08425,
-    0.00829,
-    0.00821,
-    0.99638
+    0.29757,
+    -0.07988,
+    -0.01039,
+    0.9513
    ],
    "lowerarm_r": [
-    -0.00829,
-    8e-05,
-    0.05995,
-    0.99817
+    0.11234,
+    -0.00278,
+    -0.37261,
+    0.92116
    ]
   }
  }

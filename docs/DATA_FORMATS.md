@@ -81,7 +81,7 @@ field can be bound:
 | `interp` | `"cubic"` | `step`, `linear`, `cubic` (monotone, never overshoots) |
 | `mode` | `"set"` | `set` replaces the authored value, `mul` multiplies, `add` adds |
 | `smooth` | 0 (`here`: 0.6) | seconds of critically damped smoothing of the OUTPUT (0 = immediate) |
-| `cycle` | 24 for `hour`/`here`, else none | period of the input in hours: the curve repeats every `cycle` (a minute hand: keys over `[0, 1]`, cycle 1; an hour hand: cycle 12) |
+| `cycle` | 24 for `hour`/`here`, else none | period of the input in hours: the curve repeats every `cycle` (a minute hand: keys over `[0, 1]`, cycle 1; an hour hand: cycle 12). Keys that span less than one cycle wrap from the last key to the first + `cycle`; keys that span EXACTLY one cycle (`[[0, 0], [1, -360]]`) are one full turn: the input is wrapped into the keys' span and the curve itself does not wrap (M1) |
 | `blink` | 0 | `here` bindings with `smooth: 0`: when the local hour jumps (a pool arrives or leaves) the owner hides for `blink` seconds and reappears at the new value — a clock's tick-blink (R6.6) |
 
 **`"by": "here"`** reads the owner's **local hour** (R5.3): the hour of the flame whose pool owns
@@ -187,9 +187,12 @@ Blue Hour 20.0 `#7ea2ff` E6 · Evening 22.0 `#ff5e3a` G6 · Midnight 0.0 `#8affc
 ```
 Generated from asset sidecars (TECH_SPEC 6.1). `bounds` in S metres relative to the origin;
 `layer` default for placements; `sway` none/canopy/tuft/cloth; `sockets` named local
-transforms (`pos`, `yaw`/`rot`), light sockets carry `color`, `cd`, `radius`. Ids starting with
-`cal_` are the calibration set; `tmp_` ids are placeholders (missing entries are allowed for
-`tmp_` and drawn as 0.5 m boxes; any other unknown id is a load error).
+transforms (`pos`, `yaw`/`rot`), light sockets carry `color`, `cd`, `radius`; a `flame` socket is
+the default gameplay flame point of a flame prop (§5.12). Optional `tags` (ids): `open_flame`
+marks a mesh that shows a visible open flame — only a flame prop may use it (validator V16). Ids
+starting with `cal_` are the calibration set; `tmp_` ids are placeholders (missing entries are
+allowed for `tmp_` and drawn as 0.5 m boxes; any other unknown id is a load WARNING — drawn as a
+placeholder box — so a chapter can be played before its art exists; the validator lists them).
 
 ### 3.3 `audio.json`
 ```json
@@ -435,8 +438,9 @@ only in Lale's hand and go out when they leave it (put back, swapped, spent). `c
 "return_home"`: when an interactable consumes it (`keep: false`) it goes back to its home, out,
 instead of being gone (a spent taper returns to its bundle, K8). `"flammable": true` is read as
 `"flame": {}`.
-**Slots** hold one item (pegs, hooks, pedestals; initial content either `slot.item` or the
-item's `"at": {"slot": id}` — not both): put (holding an accepted item, slot empty),
+**Slots** hold one item (pegs, hooks, pedestals; the initial content is the item whose
+`"at": {"slot": id}` names the slot; `slot.item` may repeat that id or be `null`, and naming an item
+that its own `"at"` places elsewhere is an error): put (holding an accepted item, slot empty),
 take (hands empty), swap (both). `lock_if` freezes the content. `holds(slot, item)` tests them.
 **Interactables**: prompt shown when in `radius` and `if` holds (and not used up when `once`).
 With `needs`, pressing while holding that item (and `needs_if` true) runs `do` and consumes the
@@ -718,7 +722,7 @@ seconds, `ease` an easing name (`linear`, `in_/out_/in_out_` × `quad cubic quar
 | `shot` / `shot_end` · `fade` | `shot`, `time` · `to`, `time`, `color` | ⏱ |
 | `lock_input` / `unlock_input` · `teleport` | · `at`, `who` | cutscene control · camera cuts |
 | `ride` · `title` · `caption` · `burst` | `ride` · — · `text`, `time` · `emitter`, `count` | ⏱ ride; `caption` is for tests only (no words in the game but the notebook) |
-| `checkpoint` | `id` | waits for other lists, then saves |
+| `checkpoint` | `id` | waits for other lists, then saves (it waits while another list — not one that waits on it — runs a world task, a tween or a parallel block; after 10 s it saves anyway and logs it) |
 | `hint` / `hint_clear` | `target` | override Lokum's hint target |
 | `lens` · `journal` | `lens` · `sketch` / `postcard` / `open` | grant a lens · journal |
 | `hour_to` · `credits` · `complete` | `to`, `time`, `ease` · — · — | ⏱ move the sky (counts as forward sky) · ⏱ · chapter done |
@@ -750,13 +754,25 @@ inside `accept`. Mirrors reflect; blockers stop while their `if` holds; the firs
 it. With `"hour"` the beam carries that flame's hour while it burns (R9): each drawn segment —
 the one hitting a target extended to the target's far edge — is a band of half width
 `half_width + spread · d` (d = path length) for the hour field (a point pool beats it, R9.2), and
-a target counts as lit exactly when hit. Outputs `<id>.<target>`, `<id>.<mirror>`, `<id>.bounces`,
-`<id>.lit`.
+a target counts as lit exactly when hit. An `"hour"` payload needs `"plane": "xz"` (the band is
+measured in the x/z plane). Outputs `<id>.<target>` (1 for the target hit), `<id>.<mirror>` (1 when the
+beam touched it), `<id>.bounces` (reflections), `<id>.lit` (the source emits: its `if` holds and, for
+sunlight, the sun is up and inside `accept`; an aimed direction is compared after wrapping to
+(−180, 180]). Mirrors are two-sided unless `"two_sided": false`: then the side the mirror's normal
+(its direction a→b turned +90°) points to reflects and the back blocks. After `max_bounces`
+reflections the next mirror stops the beam.
 
-**sequence** — `{"id", "kind": "sequence", "tokens", "reset_on_wrong"}` → `.progress .done .errors`.
+**sequence** — `{"id", "kind": "sequence", "tokens", "reset_on_wrong"}` → `.progress .done .errors`. A wrong token
+counts an error and (with `reset_on_wrong`) restarts the progress — at 1 when the wrong token is the
+first token. `.done` is a latch: once solved, pushes and `seq_reset` change nothing (K1).
 
 **gears** — `{"id", "kind": "gears", "plane_z", "module", "tolerance", "speed", "pegs", "gears",
-"drive", "output"}` → `.connected .ratio .speed .<peg>.angle .<peg>.teeth`.
+"drive", "output"}` → `.connected .ratio .speed .<peg>.angle .<peg>.teeth`. A peg is either a slot or a
+fixed gear with `teeth`. Two mounted gears mesh when their distance is `(t1 + t2) · module / 2` within
+`tolerance`; a loop of meshing gears that cannot turn consistently (three in a triangle) jams: nothing
+turns and `.connected` is 0. The drive turns at `speed` turns per second whenever nothing jams, and
+every gear it reaches turns with it (`.angle`, degrees); `.ratio` is output / drive (negative = the
+other way round).
 
 ---
 
@@ -804,7 +820,45 @@ everything read by gates, by the `if` of progress interactables and by `complete
 | V17 | beams hit | every progress beam target is hit at some reachable wheel step, and every progress band anchor lies in the band then |
 | V18 | no edge jitter | progress and teaching anchors are not within 0.2 m of any reach (+ margin) edge of a delivery |
 
-Messages start with the code (`"V7: ..."`). Each check has a positive and a negative test file.
+Messages start with the code (`"V7: ..."`). Each check has a positive and a negative test file
+(`native/tests/fixtures/validate/vNN_{pass,fail}.json`, written by `native/tools/gen_validate_fixtures.py`).
+Run it all with `pipeline/validate_data.py` (the schemas, then `native/build/st_validate_data`: the
+core's loader and validator over every chapter).
+
+**How the checks read the data (M1, `Core/st_validate.cpp`).**
+- *Progress* is found by a fixpoint: a list is a progress list when it contains `complete`, writes a
+  progress variable, or gives / places a needed item; the condition that starts it (trigger `when`,
+  interactable `if` / `needs_if`, slot `if`) and every gate `open_if` are progress conditions; the
+  variables they read (through computed ones) are progress variables. Puzzle outputs are results: the
+  trigger that latches `relay.disc` is progress, the mirror steps are not.
+- *Hour conditions* are `hour_at(e, a, b)` with constant bounds (`!hour_at` = the complement),
+  `in_sky(e)` and `lit_by(e, f)` inside progress conditions (also through computed variables).
+- *Producible hours H*: the arc every 5 minutes (a fixed chapter: its start hour; a loop: the day), the
+  lenses of EARLIER chapters in game.json order and lenses granted by a `lens` action in this chapter
+  (none without the astrolabe), fixed and initial flame hours. Lokum can carry the sky's, the lenses'
+  and the initial hours, and fixed hours when a hand flame exists to fetch them.
+- *Deliveries* per anchor: the sky (arc hours); every paw mark (`send` or `stay` spot goal + `settled_y`,
+  reach `settled_reach`); every flame prop whose pool reaches it (its `catch_if` evaluated per hour;
+  a fixed one only its hour); the hand flame at the stand point (both facings) whose flame point is
+  nearest, if within the item's reach; same room only.
+- V3 uses the stand set's `region_kept` (re-closable state gates closed): a lamp must be reachable in
+  the start's kept region. V11 reads "hour gates" as: every time-only `open_if` opens at some hour of
+  the arc, and no interactable or spot is available only under a local hour (latch it first, R6.9).
+- V14 is the abstract search of CORE_DELTA 5 per progress condition: state = band or out of Lokum, of
+  up to three lamps that reach its anchors and of the hand flame, Lokum's place (following or one of up
+  to six paw marks that reach them), the sky's band; actions = kindle Lokum (sky bands, owned lenses,
+  fetched fixed hours), meet (any lit flame can be made the younger by rekindling it, so either may
+  give), put out (hold / pinch; `snuff: never` lamps cannot), send / call, turn the sky to any band of
+  the arc; the local band follows R5 (non-quiet beats quiet — "quiet" read as "the sky's band" — then
+  the nearest). More than 10⁴ states is reported as a WARNING ("not proven"), never silently passed.
+- V18 covers progress anchors and teaching anchors (hint targets): within 0.2 m inside the reach or
+  within 0.2 m of reach + `exit_margin`, and within 0.2 m OUTSIDE a paw mark's settled reach.
+- V13 per camera zone counts the authored lights placed inside the zone's x range, the flame props
+  there and Lokum's pool light (≤ 12), and the authored shadowed lights (≤ `light.max_shadowed`).
+- *The stand set* (`st::StandSet`): points where Lale's root can be, each with a region under "every
+  gate open" and under "re-closable gates closed". Today `rail_stand_set()` samples every segment she
+  may walk every 0.25 m (portals and rides join their ends); a platforming movement model (ACTION.md)
+  supplies its own and calls `validate_chapter(chapter, catalog, stand)`.
 
 ### 6.3 Dynamic proof (st_sim)
 | # | Proves | How |

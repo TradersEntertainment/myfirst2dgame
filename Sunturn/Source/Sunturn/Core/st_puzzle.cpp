@@ -8,6 +8,7 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <initializer_list>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -350,10 +351,8 @@ void Puzzles::update_beam(std::size_t i, const PuzzleInputs& in, Rules& rules) {
         }
     }
     r.color = b.color;
-    if (b.color_band) {
-        const HourParams defaults = in.hour_params != nullptr ? HourParams{} : default_hour_params();
-        const HourParams& hp = in.hour_params != nullptr ? *in.hour_params : defaults;
-        r.color = r.carries_hour ? hour_band_color(hp, hour_band(hp, r.hour)) : b.color;
+    if (b.color_band && r.carries_hour && in.hour_params != nullptr) {
+        r.color = hour_band_color(*in.hour_params, hour_band(*in.hour_params, r.hour));  // no params: the authored colour
     }
     for (std::size_t k = 0; k < b.targets.size() + b.mirrors.size(); ++k) rules.set_output(out(i, k), 0.0f);
     rules.set_output(out(i, b.targets.size() + b.mirrors.size()), 0.0f);

@@ -53,6 +53,9 @@ enum class BindInput : std::uint8_t { Hour, Here, Expr };
 // Value = curve(input) if keys are given, else input. Hour and here inputs are cyclic over
 // "cycle" hours (default 24: keys may wrap past midnight); a clock's minute hand uses cycle 1
 // (keys over one hour), an hour hand cycle 12. For expressions cycle 0 (default) clamps.
+// Keys spanning less than a cycle: curve.period() == cycle (wraps last -> first + cycle). Keys
+// spanning EXACTLY one cycle (a clock hand [[0, 0], [1, -360]]): curve.period() == 0 and the
+// evaluator wraps the input into [first key, first key + cycle) (st_bind.h eval_binding).
 // R6.6: a here binding smooths its OUTPUT (default here_smooth_s = 0.6 s) and never sweeps
 // through the hours between (the curve is evaluated at the new hour; only the output value
 // is eased). A clock hand jumps instead: "smooth": 0 with "blink": 0.15 - when the local hour
@@ -96,7 +99,8 @@ struct FlameSpec {
     bool present = false;                // the owner has a "flame" block
     Vec3 point;                          // "point"
     bool has_point = false;
-    float reach = -1.0f;                 // "reach": < 0 = default for the owner kind; 0 = carries / lights only
+    float reach = -1.0f;                 // "reach": the loader fills the default for the owner kind (hour_light
+                                         // prop_reach / hand_reach); 0 = carries / lights only
     FlameInit init;                      // "lit": true + "hour" | "from"
     bool fixed = false;                  // "fixed": never takes another hour (R1.6)
     ExprId snuff_if = no_expr;           // "snuff_if": a fixed flame may be put out only while true
@@ -105,7 +109,7 @@ struct FlameSpec {
     ExprId catch_if = no_expr;           // "catch_if": expression over kindle_hour (refusal when false)
     SnuffMode snuff = SnuffMode::Hold;   // "snuff": "hold" | "never" (never needs a lighter: V3)
     bool glass = true;                   // "glass": the shell tints the asset's glass slot by band
-    float cd = -1.0f;                    // "cd": pool light candela (< 0: hour_light.light default by kind)
+    float cd = -1.0f;                    // "cd": pool light candela (the loader fills lamp_cd / taper_cd by kind)
     float radius = 0.8f;                 // "radius": meet / put-out focus: |x(Lale) - x(flame point)|
                                          // (a lamp over a door is reached up to; UNDER REDESIGN with ACTION.md)
     ListId on_lit = no_list;             // "do_lit"
@@ -140,8 +144,10 @@ enum class PlaceKind : std::uint8_t { Prop, Light, Actor, Emitter, Sound };
 struct PlaceRef {
     PlaceKind kind = PlaceKind::Prop;
     Index index = no_index;              // into the table of that kind
-    Vec3 anchor;                         // resolved at World::init for rail / entity placements
-    bool anchor_resolved = false;        // true when the loader could resolve it (World anchors)
+    Vec3 anchor;                         // hour_anchor / actor anchor, else the base placement resolved by
+                                         // the loader (rail: point + offset; entity: the parent's base
+                                         // placement, its asset socket and the offset)
+    bool anchor_resolved = false;        // true when the loader resolved it (always, today)
     bool lale_shade = false;
 };
 

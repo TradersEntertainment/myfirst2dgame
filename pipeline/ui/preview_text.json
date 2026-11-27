@@ -1,0 +1,233 @@
+{
+  "source": "docs/design/NOTEBOOK.md",
+  "pages": {
+    "P": {
+      "tr": [
+        "Kule saati her sabah kurulur, gün ağarırken.",
+        "Kırk iki tur. Son turu zorlama, elin anlar.",
+        "Cuma günleri iki damla yağ.",
+        "Ayarı güneşe göre yap, kimsenin saatine göre değil.",
+        "Fırıncı dörtte kalkar. Kedi akşamüstü fırının kapısında olur.",
+        "Kurulmazsa durur. Bu kadar."
+      ],
+      "en": [
+        "The tower clock is wound every morning, as the day breaks.",
+        "Forty-two turns. Don't force the last one; your hand will know.",
+        "Fridays, two drops of oil.",
+        "Set it by the sun, not by anybody's watch.",
+        "The baker is up at four. At sundown the cat is at the bakery door.",
+        "If it isn't wound, it stops. That's all."
+      ],
+      "lale": {
+        "tr": "Fenerini söndüremedim.",
+        "en": "I couldn't put out his lantern."
+      }
+    },
+    "I": {
+      "tr": [
+        "Hıdır balonu annesinin çarşaflarından dikti. On dokuz yama.",
+        "Bu vadide rüzgâr gün doğmadan durur, gün doğunca kalkar.",
+        "Karanlıkta uçurulmaz, rüzgârda da. Üç sabah bekledik.",
+        "Dördüncü sabah gemim kalkıyordu.",
+        "Eldivenlerimi camla birlikte Hıdır'a bıraktım.",
+        "Bir sabah gelirim, dedim."
+      ],
+      "en": [
+        "Hıdır sewed the balloon from his mother's sheets. Nineteen patches.",
+        "In this valley the wind drops before sunrise and gets up when the sun does.",
+        "You can't send it up in the dark, or in the wind. We waited three mornings.",
+        "On the fourth my ship was sailing.",
+        "I left my gloves with Hıdır, the glass inside.",
+        "I'll come some morning, I said."
+      ],
+      "lale": {
+        "tr": "İkinci eldivenler hiç giyilmemiş. Parmakları bükülmüyor.",
+        "en": "The second gloves were never worn. The fingers don't bend."
+      }
+    },
+    "IV": {
+      "tr": [
+        "Sıtmaya tutuldum. Kırk gün Mansur'un anasının evinde yattım.",
+        "Mansur on yaşındaydı. Öğlen suyumu o getirirdi, yalınayak.",
+        "Haziranda öğlen gölge insanın ayağının dibine çekilir.",
+        "Şadufu şafakta çekerler, öğlen gölgede yerler.",
+        "Mansur saat istedi.",
+        "Gelirken getiririm, dedim."
+      ],
+      "en": [
+        "I came down with the fever. I lay forty days in Mansur's mother's house.",
+        "Mansur was ten. At noon he brought my water, barefoot.",
+        "In June, at noon, a man's shadow pulls in under his feet.",
+        "They work the shaduf at dawn, and eat in the shade at noon.",
+        "Mansur asked for a watch.",
+        "I'll bring it when I come, I said."
+      ],
+      "lale": {
+        "tr": "Ben de yılbaşlarında kart yollardım.",
+        "en": "I used to send cards at New Year, too."
+      }
+    },
+    "IX": {
+      "tr": [
+        "Bir kış Ladislav'ın babasının çatı katında kaldım.",
+        "Akşamları dördü yukarı çıkardı: fırıncı Jiří, terzi Věra, oymacı Marta, Ladislav.",
+        "Jiří erken yatardı, Ladislav geç. Yine de gelirlerdi.",
+        "Tek masa, tek lamba. İpe bağlı bir sepetle birbirlerine ekmek, düğme, mektup yollarlardı.",
+        "Věra bana palto dikti. Baharda Ladislav'la evlenecekti; şahitlerinden biri ben olacaktım.",
+        "Baharda gelirim, dedim."
+      ],
+      "en": [
+        "One winter I lodged in the attic of Ladislav's father's house.",
+        "In the evenings the four of them came up: Jiří the baker, Věra the seamstress, Marta the carver, and Ladislav.",
+        "Jiří went to bed early, Ladislav late. They came all the same.",
+        "One table, one lamp. In a basket on a line they sent each other bread, buttons, letters.",
+        "Věra sewed me a coat. In the spring she was to marry Ladislav; I was to be one of their witnesses.",
+        "I'll come in the spring, I said."
+      ],
+      "lale": {
+        "tr": "Yabancılara akşamlarını vermiş.",
+        "en": "He gave strangers his evenings."
+      }
+    },
+    "X": {
+      "tr": [
+        "Kar yolu kapadı. Bir kış tapınakta kaldım.",
+        "Shōkei geceyi tütsüyle ölçerdi. Koku değişince saat değişir.",
+        "Kapılar dokuzda kapanır. Ay yuvarlak pencereye saat ondan sonra gelir.",
+        "Çan kendi çalsın diye tepsinin üstüne beş ağırlık astım.",
+        "Ay ona beş geçe geldi. Çan onda çaldı.",
+        "Gelecek kış düzeltirim, dedim."
+      ],
+      "en": [
+        "Snow closed the road. I stayed a winter at the temple.",
+        "Shōkei measured the night with incense. When the scent changes, the hour has changed.",
+        "The doors close at nine. The moon comes to the round window after ten o'clock.",
+        "So that the bell would ring by itself, I hung five weights over the tray.",
+        "The moon came at five past ten. The bell rang at ten.",
+        "I'll set it right next winter, I said."
+      ],
+      "lale": {
+        "tr": "Beş dakikayı ben düzelttim. Rahibenin buna hiç ihtiyacı olmamış.",
+        "en": "I set the five minutes right. The nun never needed it."
+      }
+    },
+    "XII": {
+      "tr": [
+        "Fenerin makinesi dört saatte bir kurulur. O kış onu ben kurardım.",
+        "Halvor'un teknesi akşam sekizde dönerdi. Signe pencereye fener koyardı.",
+        "O gece sis vardı. Makine ikide kurulacaktı. Ben Signe'deydim.",
+        "Işık dönmedi. Dönmeyen ışık başka bir fenerdir.",
+        "Halvor kayalara bindi.",
+        "Camı Signe'ye bıraktım. Hiçbir şey demedim."
+      ],
+      "en": [
+        "The lighthouse clockwork is wound every four hours. That winter I wound it.",
+        "Halvor's boat came home at eight in the evening. Signe put a lantern in the window.",
+        "That night there was fog. The clockwork was due at two. I was at Signe's.",
+        "The light did not turn. A light that does not turn is another lighthouse.",
+        "Halvor's boat went onto the rocks.",
+        "I left the glass with Signe. I said nothing."
+      ],
+      "lale": {
+        "tr": "Çocuğun nabzı yüz yirmiydi. Yarım saatte seksene indi.",
+        "en": "The boy's pulse was a hundred and twenty. In half an hour it was down to eighty."
+      }
+    },
+    "F": {
+      "tr": [
+        "Fener 18.53. İki bardak.",
+        "Fener 18.52. İki bardak. Yağmur.",
+        "Fener 18.50. İki bardak.",
+        "Fener 18.49. İki bardak. Lokum'un camı çatladı, değiştirdim.",
+        "Fener 18.47. İki bardak."
+      ],
+      "en": [
+        "Lantern 18.53. Two glasses.",
+        "Lantern 18.52. Two glasses. Rain.",
+        "Lantern 18.50. Two glasses.",
+        "Lantern 18.49. Two glasses. Lokum's pane cracked; replaced it.",
+        "Lantern 18.47. Two glasses."
+      ],
+      "lale": {
+        "tr": "Bu sabah ben kurdum.",
+        "en": "This morning, I did."
+      }
+    }
+  },
+  "headings": {
+    "I": {
+      "tr": "Kapadokya · Şafak · Hıdır",
+      "en": "Cappadocia · Dawn · Hıdır",
+      "v1": "told"
+    },
+    "II": {
+      "tr": "İsfahan · Sabah · Zülfiye",
+      "en": "Isfahan · Morning · Zülfiye",
+      "v1": "heading only"
+    },
+    "III": {
+      "tr": "Jaipur · Kuşluk · Devika",
+      "en": "Jaipur · Mid-morning · Devika",
+      "v1": "heading only"
+    },
+    "IV": {
+      "tr": "Nil · Öğle · Mansur",
+      "en": "Nile · Noon · Mansur",
+      "v1": "told"
+    },
+    "V": {
+      "tr": "Ada · Öğleden Sonra · Stavros",
+      "en": "The Island · Afternoon · Stavros",
+      "v1": "heading only"
+    },
+    "VI": {
+      "tr": "Turkana · İkindi · Lokorio",
+      "en": "Turkana · Late Afternoon · Lokorio",
+      "v1": "heading only"
+    },
+    "VII": {
+      "tr": "And Dağları · Akşamüstü · Rosa",
+      "en": "The Andes · Early Evening · Rosa",
+      "v1": "heading only"
+    },
+    "VIII": {
+      "tr": "Yukatan · Akşam · Petrona'nın oğlu",
+      "en": "Yucatán · Sunset · Petrona's son",
+      "v1": "heading only"
+    },
+    "IX": {
+      "tr": "Prag · Yatsıdan Önce · Dört komşu",
+      "en": "Prague · Blue Hour · Four neighbours",
+      "v1": "told"
+    },
+    "X": {
+      "tr": "Japonya · Yatsı · Shōkei",
+      "en": "Japan · Evening · Shōkei",
+      "v1": "told"
+    },
+    "XI": {
+      "tr": "Okyanus · Gece · (ad danışmanla seçilecek)",
+      "en": "The Ocean · Night · (name to be chosen)",
+      "v1": "heading only"
+    },
+    "XII": {
+      "tr": "Kuzey · Gece Yarısı · Signe",
+      "en": "The North · Midnight · Signe",
+      "v1": "told"
+    },
+    "P": {
+      "tr": "Kule Saati",
+      "en": "The Tower Clock",
+      "v1": "told"
+    },
+    "F": {
+      "tr": "Akşamlar",
+      "en": "Evenings",
+      "v1": "told"
+    }
+  },
+  "opening": {
+    "tr": "Dedem kasabanın saatini kurardı.",
+    "en": "My grandfather wound the town's clock."
+  }
+}

@@ -1,0 +1,203 @@
+{
+ "format": 1,
+ "id": "v12_pass",
+ "meta": {
+  "title": "vfix_title"
+ },
+ "time": {
+  "mode": "arc",
+  "arc": [
+   5.0,
+   8.0
+  ],
+  "start": 6.0,
+  "goal": 6.0,
+  "astrolabe": true
+ },
+ "sky": {},
+ "rail": {
+  "nodes": [
+   {
+    "id": "n0",
+    "pos": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "id": "n1",
+    "pos": [
+     30,
+     0,
+     0
+    ]
+   },
+   {
+    "id": "p_flower",
+    "pos": [
+     10,
+     0,
+     1.0
+    ]
+   }
+  ],
+  "segments": [
+   {
+    "id": "s0",
+    "a": "n0",
+    "b": "n1"
+   },
+   {
+    "id": "s_paw",
+    "a": "n0",
+    "b": "p_flower",
+    "who": "companion"
+   }
+  ]
+ },
+ "start": {
+  "at": "n0",
+  "lokum": "follow",
+  "lokum_flame": false,
+  "matches": true
+ },
+ "props": [
+  {
+   "id": "flower",
+   "asset": "tmp_flower",
+   "at": [
+    10,
+    0,
+    2.0
+   ],
+   "of_place": true,
+   "hour_anchor": [
+    10,
+    0.5,
+    2.0
+   ],
+   "binds": [
+    {
+     "param": "scale_y",
+     "by": "here",
+     "keys": [
+      [
+       5.5,
+       0.2
+      ],
+      [
+       5.75,
+       1.0
+      ],
+      [
+       8.25,
+       1.0
+      ],
+      [
+       8.5,
+       0.2
+      ]
+     ],
+     "interp": "linear"
+    }
+   ]
+  }
+ ],
+ "spots": [
+  {
+   "id": "paw",
+   "kind": "stay",
+   "at": {
+    "seg": "s0",
+    "x": 10.0
+   },
+   "goal": "p_flower",
+   "icon": "paw"
+  }
+ ],
+ "vars": {
+  "bloomed": 0,
+  "done_flag": 0
+ },
+ "triggers": [
+  {
+   "id": "bloom",
+   "when": "hour_at(flower, 5.75, 8.5)",
+   "do": [
+    {
+     "do": "set",
+     "var": "bloomed",
+     "value": 1
+    }
+   ]
+  },
+  {
+   "id": "fin",
+   "when": "done_flag",
+   "do": [
+    {
+     "do": "complete"
+    }
+   ]
+  }
+ ],
+ "interactables": [
+  {
+   "id": "lever",
+   "at": {
+    "seg": "s0",
+    "x": 2.0
+   },
+   "if": "bloomed",
+   "do": [
+    {
+     "do": "set",
+     "var": "done_flag",
+     "value": 1
+    }
+   ]
+  }
+ ],
+ "hints": [
+  {
+   "if": "!bloomed",
+   "target": "flower",
+   "spot": "paw"
+  }
+ ],
+ "zones": [
+  {
+   "id": "hall",
+   "box": [
+    [
+     100,
+     -1,
+     -2
+    ],
+    [
+     110,
+     5,
+     5
+    ]
+   ],
+   "room": true
+  },
+  {
+   "id": "shed",
+   "box": [
+    [
+     120,
+     -1,
+     -2
+    ],
+    [
+     130,
+     5,
+     5
+    ]
+   ],
+   "room": true
+  }
+ ]
+}

@@ -14,6 +14,7 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <initializer_list>
 #include <map>
 #include <string>
 #include <string_view>
@@ -30,6 +31,9 @@
 namespace st {
 
 namespace {
+
+std::string fmt_f(float v, std::int32_t decimals = 6) { return fmt_num(static_cast<double>(v), decimals); }
+
 constexpr std::string_view action_names[] = {
     "wait", "wait_until", "parallel", "run", "stop",
     "set", "add", "tween_var",
@@ -169,7 +173,7 @@ private:
         const Value* v = f.opt(key);
         if (v == nullptr) return fallback;
         if (!v->is_number() || !finite_in(v->as_float(0.0f), lo, hi)) {
-            err(*v, pk(path, key), cat({"expected a number in [", fmt_num(lo), ", ", fmt_num(hi), "]"}));
+            err(*v, pk(path, key), cat({"expected a number in [", fmt_f(lo), ", ", fmt_f(hi), "]"}));
             return fallback;
         }
         return v->as_float(fallback);
@@ -383,6 +387,30 @@ private:
         }
         const std::string_view id = v.as_string();
         if (cat_.sound(id) == nullptr && !starts_with(id, "tmp_")) warn(v, path, cat({"unknown sound \"", id, "\" (not in audio.json)"}));
+        const StrId s = intern(id);
+        add_unique(c_.sound_ids, s);
+        return s;
+    }
+    // A footstep set: a sound id, or the stem of a family of sounds ("<surface>_01", ...).
+    StrId surface_field(json::Fields& f, std::string_view path) {
+        const Value* v = f.opt("surface");
+        if (v == nullptr) return no_str;
+        if (!v->is_string() || !is_valid_id(v->as_string())) {
+            err(*v, pk(path, "surface"), "expected a footstep sound set id");
+            return no_str;
+        }
+        const std::string_view id = v->as_string();
+        bool known = starts_with(id, "tmp_") || cat_.sound(id) != nullptr;
+        for (const SoundInfo& snd : cat_.sounds()) known = known || (starts_with(snd.id, id) && snd.id.size() > id.size() && snd.id[id.size()] == '_');
+        if (!known) {
+            // "sfx_cmn_step_stone_01" names one take of the set "sfx_cmn_step_stone".
+            const std::size_t us = id.rfind('_');
+            if (us != std::string_view::npos) {
+                const std::string_view stem = id.substr(0, us);
+                for (const SoundInfo& snd : cat_.sounds()) known = known || starts_with(snd.id, stem);
+            }
+        }
+        if (!known) warn(*v, pk(path, "surface"), cat({"no footstep sounds \"", id, "\" or \"", id, "_*\" in audio.json"}));
         const StrId s = intern(id);
         add_unique(c_.sound_ids, s);
         return s;
@@ -935,14 +963,14 @@ bool Loader::anchor(const Value& v, std::string_view path, Anchor& out, bool all
         out.rail.segment = seg;
         if (has_s) {
             if (s < 0.0f || s > sg.path.length() + 1e-3f) {
-                err(v, path, cat({"s = ", fmt_num(s), " is outside segment \"", sg.id, "\" (length ", fmt_num(sg.path.length(), 3), ")"}));
+                err(v, path, cat({"s = ", fmt_f(s), " is outside segment \"", sg.id, "\" (length ", fmt_f(sg.path.length(), 3), ")"}));
                 return false;
             }
             out.rail.s = clamp_of(s, 0.0f, sg.path.length());
         } else if (has_x) {
             const float sx = sg.path.s_at_x(x);
             if (sx < 0.0f) {
-                err(v, path, cat({"x = ", fmt_num(x), " is not on segment \"", sg.id, "\""}));
+                err(v, path, cat({"x = ", fmt_f(x), " is not on segment \"", sg.id, "\""}));
                 return false;
             }
             out.rail.s = sx;
@@ -1116,7 +1144,7 @@ void Loader::binds(const Value& v, std::string_view path, BindOwner owner, bool 
                 if (b.cycle > 0.0f) {
                     const float span = ks.back().x - ks.front().x;
                     if (span > b.cycle + 1e-4f) {
-                        err(*keys, pk(w, "keys"), cat({"the keys span ", fmt_num(span), " but the cycle is ", fmt_num(b.cycle)}));
+                        err(*keys, pk(w, "keys"), cat({"the keys span ", fmt_f(span), " but the cycle is ", fmt_f(b.cycle)}));
                         ok = false;
                     } else if (span < b.cycle - 1e-4f) {
                         period = b.cycle;  // wraps from the last key to the first + cycle
@@ -1845,7 +1873,7 @@ void Loader::parse_rail(const Value& v) {
                 s.speed = num(sf, "speed", 1.0f, 0.05f, 10.0f, w);
                 s.priority = integer(sf, "priority", 0, -1000, 1000, w);
                 s.drop = flag(sf, "drop", true, w);
-                s.surface = sound_field(sf, "surface", false, w);
+                s.surface = surface_field(sf, w);
                 s.follow = flag(sf, "follow", true, w);
                 sf.finish();
             }

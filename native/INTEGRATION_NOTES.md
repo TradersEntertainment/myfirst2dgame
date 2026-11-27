@@ -240,3 +240,62 @@ iterates the action table and checks the sandbox covers the hour-light;
 - @M3 @ACTION: how the meet / put-out focus works once Lale jumps (`flame.radius` is a rail-x stopgap).
 - @M1: whether `band()`/`lens_hour()` should be folded at load (they are world queries now).
 - @INTEGRATOR: the shell must handle `AudioBus::Voice` and an asset change on a stable id.
+
+## 2026-11-27 · M1 · Catalogue, chapter loader, rules, bindings, puzzles, validator (V1–V18)
+- **What changed (my files, all implemented, STUB markers removed):** `st_catalog.cpp` (assets / audio /
+  game incl. `hour_light` / sky presets via M2's `parse_sky_presets` + built-ins; sorted tables, binary
+  search), `st_chapter_load.cpp` (the whole format of DATA_FORMATS 5 and R.2; JSON-path messages;
+  flame / place tables; automatic variables; computed order with cycle errors), `st_rules.cpp`,
+  `st_bind.cpp`, `st_puzzle.cpp`, `st_validate.cpp`; `st_expr` unchanged except tests. Tests:
+  `native/tests/test_{catalog,chapter,rules,bind,puzzle,validate}.cpp` (+ `m1_fixtures.h`, the
+  recording fake world `m1::FakeHost`), fixtures `native/tests/fixtures/validate/v01..v18_{pass,fail}.json`
+  from `native/tools/gen_validate_fixtures.py`. Tool: `native/tools/st_validate_data.cpp` →
+  `native/build/st_validate_data`; wrapper `pipeline/validate_data.py` (schemas + native validator).
+- **Header changes (my headers, additive):** `st_catalog.h`: `AssetInfo::tags`, `find_socket`,
+  `asset_has_tag`, `parse_hour_light_json`. `st_rules.h`: `FiberBlock`, new `Fiber` fields,
+  `start_list` returns bool, `run_script`, `active_fibers`; `use_interactable` returns true only when
+  the interactable was USED (do_missing → false). `st_bind.h`: `BindState` blink fields,
+  `reset_bind_states`, `apply_bindings(..., bool* hidden)` overload. `st_puzzle.h`:
+  `PuzzleInputs::hour_params`, `BeamResult` (target, bounces, hour payload, colour), `BeamHit`
+  (blocker, target_far, length), `Puzzles::add_hour_sources`, `gear_ratios`. `st_validate.h`:
+  `StandPoint` / `StandSet`, `rail_stand_set`, `validate_chapter(chapter, catalog, stand)`,
+  `validate_catalog`, `GateClass` / `gate_class`. `st_chapter.h`: comments only (flame reach / cd
+  defaults are filled by the loader; PlaceRef anchors always resolved; clock-hand cycle).
+- **Outside my ownership (smallest additive changes):**
+  - `native/Makefile`: appended the `st_validate_data` target (part of `all` / `test-all`) and `make validate`.
+  - `native/tools/gen_schemas.py` + `pipeline/schemas/assets.schema.json`: optional asset `"tags"` (V16).
+  - **Sample data bugs the loader found** (DATA_FORMATS 1: one id namespace; 1.3: keys increase):
+    `gen_sandbox.py` trigger `sundial` → `sundial_done` (clashed with the puzzle), integrator `kettle`
+    → `kettle_heat` (clashed with the prop; its three readers renamed), the buoy's here-keys written
+    increasing; `gen_sandbox_hour.py` trigger `street` → `street_done` (clashed with the shot).
+    Both chapters regenerated with the generators (the generators reproduced the old files byte for
+    byte first). No `.sol` referenced the renamed ids.
+  - `docs/DATA_FORMATS.md`: 1.3 (a curve spanning exactly one cycle = one turn), 3.2 (unknown asset
+    = warning; `tags`), 5.6 (slot.item), R.2 (checkpoint waiting), R.4 (sequence latch, beam outputs /
+    one-sided mirrors / hour payload needs xz, gears jamming), 6.2 ("How the checks read the data").
+- **@M3 — how to drive it (CORE_ARCHITECTURE 3):** `Catalog::load`; `load_chapter_json` then
+  `validate_chapter` (errors block in development). Per sub-step: `rules.update_variables(dt, builtins,
+  this)` (sky_forward reads `builtins[T]`; call `rules.reset_sky_clock(t)` after load / checkpoint /
+  any jump that is not the sky turning — `hour_to` and the astrolabe DO count) →
+  `puzzles.update(dt, inputs, rules)` (fill `sun_dir`/elev, `moon_dir`/elev, `light_positions`,
+  `slot_items`, `builtins`, `world`, `resolve_anchor` for gnomons on props, `hour_params`; the beam's
+  hour comes from `query(Lit/FlameHour, prop)`) → `rules.update_triggers` → `rules.run_fibers`.
+  Step 6: after the flame sources call `puzzles.add_hour_sources(hours, rooms)` (ids 900 + puzzle,
+  previous step's beam). `set`/`add` on `lokum.flame` / `<f>.lit` reach you as `start_action` with
+  `ActionKind::Kindle` (mode `KindleFrom::Sky`) or `Snuff`, target = the flame entity. The `kindle`
+  action: `mode` = KindleFrom, `name` = lens, `target2` = source flame, `f0` = hour. `hint` /
+  `hint_clear` are handled inside Rules (never forwarded). `checkpoint` reaches you only once the
+  other lists are idle (≤ 10 s). Bindings: set `builtins[Here]` to the owner's local hour (its place's
+  HourField result) before `apply_bindings(..., &hidden)`; hide the owner while `hidden` (R6.6
+  blink). `reset_bind_states` on load / checkpoint (K2). Puzzle outputs are written with
+  `set_output` (no progress); `Rules::set` marks progress.
+- **@M3 snapshot:** `Rules::save` writes `vars` (plain, integrators, held computed), `fired`, `used`,
+  `scripts_done`; `Rules::load` ignores unknown names and restores fired triggers disarmed (a
+  condition that is still true after a load is not an edge). Fibers are not saved (checkpoints are
+  between lists).
+- **@ARCH / designers:** V18 reproduces finding F1 (test `validate_v18_reproduces_finding_f1...`:
+  the authored cat anchor is flagged, the proposed one passes). F2–F4 are not checkable until P / I
+  exist as chapters; I did not move any anchor. `sandbox_hour`'s street trigger has 143 360 abstract
+  V14 states (> 10^4): reported as a warning ("not proven"), never passed silently.
+- **@INTEGRATOR:** MSVC was not run. While I worked, M4's in-progress `st_ui.h/.cpp` briefly broke the
+  core build (fixed by M4 within minutes); my tests do not depend on st_ui.

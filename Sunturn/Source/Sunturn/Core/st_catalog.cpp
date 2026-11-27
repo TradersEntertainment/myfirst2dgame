@@ -21,6 +21,8 @@ namespace st {
 
 namespace {
 
+std::string fmt_f(float v, std::int32_t decimals = 6) { return fmt_num(static_cast<double>(v), decimals); }
+
 std::string path_key(std::string_view base, std::string_view key) { return cat({base, "[\"", key, "\"]"}); }
 std::string path_index(std::string_view base, std::size_t i) {
     return cat({base, "[", fmt_int(static_cast<std::int64_t>(i)), "]"});
@@ -62,7 +64,7 @@ float range_num(json::Fields& f, std::string_view key, float fallback, float lo,
     const json::Value* v = f.opt(key);
     if (v == nullptr) return fallback;
     if (!v->is_number() || !finite_in(v->as_float(0.0f), lo, hi)) {
-        f.diag().error(*v, cat({what, ".", key, ": expected a number in [", fmt_num(lo), ", ", fmt_num(hi), "]"}));
+        f.diag().error(*v, cat({what, ".", key, ": expected a number in [", fmt_f(lo), ", ", fmt_f(hi), "]"}));
         return fallback;
     }
     return v->as_float(fallback);

@@ -468,3 +468,47 @@ ST_TEST(expr_name_tables) {
     ST_EXPECT(func_is_world_query(Func::Locked));
     ST_EXPECT(!func_is_world_query(Func::Wave));
 }
+
+ST_TEST(expr_hour_light_functions_and_context_flags) {
+    // CORE_DELTA 1.7: local_hour, hour_at, in_sky, lit_by, lit, flame_hour, kept, band, lens_hour
+    // are world queries; here and kindle_hour are context builtins the compiler flags for the
+    // loader's checks (R6.3: here only on things of the place; kindle_hour only in catch_if).
+    Env env;
+    env.sym.ents.push_back({"lamp", {EntityKind::Prop, 1}});
+    env.sym.ents.push_back({"sweep", {EntityKind::Puzzle, 0}});
+    env.sym.ents.push_back({"taper", {EntityKind::Item, 1}});
+    Program p;
+    CompileError e;
+    ST_EXPECT(env.compile("hour_at(perch, 5.75, 8.5) && in_sky(rooster)", p, e));
+    ST_EXPECT(p.reads_local_hour && p.reads_world && !p.reads_here && !p.reads_kindle_hour);
+    ST_EXPECT(env.compile("lit_by(perch, lokum) || lit_by(perch, sweep) || lit_by(perch, lamp)", p, e));
+    ST_EXPECT(p.reads_local_hour);
+    ST_EXPECT(env.compile("lit(taper) + flame_hour(lamp) + kept(lokum) + band(14) + lens_hour(dawn)", p, e));
+    ST_EXPECT(!p.reads_local_hour && p.reads_world);
+    std::int32_t calls = 0;
+    for (const Op& op : p.ops) calls += op.code == OpCode::Call ? 1 : 0;
+    ST_EXPECT_EQ(calls, 5);  // band() and lens_hour() are not folded: they read game.json (appendix B 16)
+    ST_EXPECT(env.compile("here * 30", p, e));
+    ST_EXPECT(p.reads_here && p.reads_local_hour);
+    ST_EXPECT(env.compile("between(kindle_hour, 19.5, 4)", p, e));
+    ST_EXPECT(p.reads_kindle_hour && !p.reads_here);
+    // Evaluation: here and kindle_hour come from the builtins the caller sets per owner / per meet.
+    env.builtins[static_cast<std::size_t>(Builtin::Here)] = 6.5f;
+    env.builtins[static_cast<std::size_t>(Builtin::KindleHour)] = 22.0f;
+    ST_EXPECT_NEAR(env.eval("here * 2"), 13.0f, 1e-6f);
+    ST_EXPECT_EQ(env.eval("between(kindle_hour, 19.5, 4)"), 1.0f);  // wraps midnight
+    env.builtins[static_cast<std::size_t>(Builtin::KindleHour)] = 18.783f;
+    ST_EXPECT_EQ(env.eval("between(kindle_hour, 19.5, 4)"), 0.0f);
+    // Argument kinds: the first argument of local_hour is an object, lit takes a flame kind.
+    std::string msg;
+    ST_EXPECT(env.error_at("local_hour(crow)", &msg) >= 0);
+    ST_EXPECT(msg.find("local_hour() expects") != std::string::npos);
+    ST_EXPECT(env.error_at("lit(plate_zone)") >= 0);
+    ST_EXPECT(env.error_at("lit_by(perch, crow)") >= 0);
+    ST_EXPECT(env.error_at("lens_hour(sunrise)", &msg) >= 0);
+    // World queries reach the WorldQuery with their entity arguments.
+    env.world.calls.clear();
+    env.world.answer = 12.0f;
+    ST_EXPECT_EQ(env.eval("local_hour(rooster)"), 12.0f);
+    ST_EXPECT(env.world.calls.size() == 1u && env.world.calls[0].f == Func::LocalHour && env.world.calls[0].a.kind == EntityKind::Actor);
+}

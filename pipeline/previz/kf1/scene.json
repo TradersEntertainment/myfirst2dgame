@@ -1,114 +1,1072 @@
 {
-  "format": "sunturn-kf1-scene/1",
-  "about": "KF1 - Saatli, 05:17, dedenin feneri. Scene space S (TECH_SPEC 3): metres, +X right, +Y up, +Z into the screen; yaw about +Y, 0 = front to the camera, + turns the front to +X; roll about +Z (clock hands, + = clockwise as seen from the camera). pos = the asset's origin (its sidecar says ground or custom). Lights in TECH_SPEC 7 units (lux, candela, nits). Source of every number: docs/design/LOOK_FRAME_BRIEF.md. 'block' is the block-out stand-in drawn only when the asset file is missing.",
-  "hour": {"sky": 5.2833, "pool": 18.7833},
-  "asset_roots": ["/tmp/sunturn-kf1/assets/Sunturn/SourceAssets/meshes", "../../../Sunturn/SourceAssets/meshes"],
-  "placements": [
-    {"name": "street", "asset": "sat_street", "pos": [106.0, 0.0, 0.0], "yaw": 0,
-     "block": [[106.0, -0.05, -4.0, 30.0, 0.1, 32.0, "#5E5B55"]]},
-    {"name": "house", "asset": "sat_house_neighbour", "pos": [106.0, 0.0, 1.10], "yaw": 0, "state": "pool window 18:47 / second window 05:17",
-     "block": [[106.1, 1.175, 1.40, 7.0, 2.35, 0.6, "#CFC8B8"], [106.1, 3.375, 1.40, 7.0, 2.05, 0.3, "#D6D0C3"],
-               [106.1, 5.1, 3.2, 7.4, 1.6, 4.4, "#94705F"], [106.0, 0.08, 0.40, 1.4, 0.16, 0.3, "#5E5B55"]]},
-    {"name": "door", "asset": "sat_workshop_door", "pos": [106.0, 0.0, 1.55], "yaw": 0,
-     "block": [[106.0, 1.025, 1.57, 1.2, 2.05, 0.05, "#7B766C"]]},
-    {"name": "notice", "asset": "sat_vefat_ilani", "pos": [106.02, 1.45, 1.535], "yaw": 0, "roll": 2.5,
-     "block": [[106.02, 1.45, 1.53, 0.21, 0.30, 0.005, "#D9D1BE"]]},
-    {"name": "bracket", "asset": "sat_lantern_bracket", "pos": [104.6, 2.20, 1.10], "yaw": 0,
-     "block": [[104.6, 2.12, 1.0, 0.03, 0.18, 0.22, "#2E2D2C"]]},
-    {"name": "lantern", "asset": "sat_door_lantern", "pos": [104.6, 1.56, 0.90], "yaw": 0, "state": "lit, hour 18:47, honey glass",
-     "glass": {"color": "#FFB347", "nits": 12.0},
-     "emit": {"emit_fire": {"color": "#FFE2B0", "nits": 45.0}},
-     "block": [[104.6, 1.90, 0.90, 0.20, 0.05, 0.20, "#B39858"], [104.6, 1.57, 0.90, 0.16, 0.03, 0.16, "#B39858"]]},
-    {"name": "taper_tin", "asset": "cmn_taper_tin", "pos": [104.2, 0.92, 1.05], "yaw": 0,
-     "block": [[104.2, 1.02, 1.05, 0.12, 0.20, 0.08, "#6E6142"]]},
-    {"name": "clock", "asset": "sat_shop_clock", "pos": [105.2, 2.50, 1.00], "yaw": 0, "state": "dial 0.50, case 0.56",
-     "block": [[105.2, 2.50, 0.96, 0.56, 0.56, 0.08, "#D8D0BE"]]},
-    {"name": "clock_disc", "asset": "sat_aperture_disc", "pos": [105.2, 2.54, 0.95], "yaw": 0, "roll": 79.0, "state": "sun into the sea (18:47)"},
-    {"name": "clock_hour", "asset": "sat_clock_hand_h", "pos": [105.2, 2.50, 0.925], "yaw": 0, "roll": 203.5, "state": "6:47"},
-    {"name": "clock_minute", "asset": "sat_clock_hand_m", "pos": [105.2, 2.50, 0.920], "yaw": 0, "roll": 282.0, "state": "6:47"},
-    {"name": "window_pool", "asset": "sat_sedir_window_open", "pos": [104.45, 2.75, 1.10], "yaw": 0, "state": "18:47 casements open, lace aside",
-     "block": [[104.45, 3.25, 1.2, 0.8, 1.0, 0.05, "#20222A"]]},
-    {"name": "window_dark", "asset": "sat_sedir_window_shut", "pos": [107.6, 2.75, 1.10], "yaw": 0, "state": "05:17 shutters closed",
-     "block": [[107.6, 3.25, 1.06, 0.84, 1.0, 0.05, "#6C7563"]]},
-    {"name": "neighbour", "asset": "chr_neighbour", "pos": [104.78, 2.38, 1.55], "yaw": -18, "state": "seated, tea in right hand, watering can in left",
-     "block": [[104.75, 3.05, 1.35, 0.42, 0.6, 0.3, "#3E4A5C"]]},
-    {"name": "geranium_tin_1", "asset": "sat_geranium_tin", "pos": [104.22, 2.81, 1.05], "yaw": 10},
-    {"name": "geranium_tin_2", "asset": "sat_geranium_tin", "pos": [104.44, 2.81, 1.04], "yaw": -25},
-    {"name": "geranium_tin_3", "asset": "sat_geranium_tin", "pos": [104.62, 2.81, 1.06], "yaw": 40},
-    {"name": "geranium_tin_4", "asset": "sat_geranium_tin", "pos": [107.55, 2.81, 1.04], "yaw": -5},
-    {"name": "tea_glass", "asset": "cmn_tea_glass", "pos": [104.78, 2.81, 1.12], "yaw": 0},
-    {"name": "watering_can", "asset": "cmn_watering_can_small", "pos": [104.5, 2.93, 1.05], "yaw": -70, "roll": -28},
-    {"name": "pot_s", "asset": "sat_pot_s", "pos": [104.0, 0.0, 0.6], "yaw": 20,
-     "block": [[104.0, 0.11, 0.6, 0.22, 0.22, 0.22, "#A3735C"]]},
-    {"name": "flowers_open", "asset": "sat_aksam_sefasi_open", "pos": [104.0, 0.20, 0.6], "yaw": 0, "state": "18:47 open",
-     "block": [[104.0, 0.55, 0.6, 0.35, 0.7, 0.3, "#4E5640"]]},
-    {"name": "pot_m", "asset": "sat_pot_m", "pos": [107.3, 0.0, 0.6], "yaw": -30,
-     "block": [[107.3, 0.175, 0.6, 0.34, 0.35, 0.34, "#A3735C"]]},
-    {"name": "pot_m_leaves", "asset": "sat_pot_m_leaves", "pos": [107.3, 0.31, 0.6], "yaw": 0},
-    {"name": "pot_l", "asset": "sat_pot_l", "pos": [108.4, 0.0, 0.6], "yaw": 60,
-     "block": [[108.4, 0.275, 0.6, 0.5, 0.55, 0.5, "#A3735C"]]},
-    {"name": "flowers_shut", "asset": "sat_aksam_sefasi_shut", "pos": [108.4, 0.50, 0.6], "yaw": 30, "state": "05:17 shut"},
-    {"name": "cat", "asset": "cmn_street_cat_loaf", "pos": [108.42, 0.55, 0.58], "yaw": 70, "state": "asleep, loaf",
-     "block": [[108.4, 0.66, 0.6, 0.42, 0.22, 0.25, "#A98A6C"]]},
-    {"name": "brass_disc", "asset": "sat_brass_disc", "pos": [110.2, 0.0, 0.40], "yaw": 15},
-    {"name": "lale", "asset": "chr_lale", "pos": [105.3, 0.0, 0.3], "yaw": -130, "state": "pose lale_kf1",
-     "block": [[105.3, 0.83, 0.3, 0.42, 1.66, 0.28, "#3B3631"]]},
-    {"name": "bag", "asset": "chr_lale_bag", "pos": [105.9, 0.0, 0.0], "yaw": 25,
-     "block": [[105.9, 0.15, 0.0, 0.5, 0.3, 0.25, "#8C8371"]]},
-    {"name": "lokum", "asset": "cmn_tortoise", "pos": [102.8, 0.0, -0.4], "yaw": 80, "state": "following, neck toward the lantern",
-     "block": [[102.8, 0.10, -0.4, 0.38, 0.18, 0.3, "#5D5A44"]]},
-    {"name": "lokum_lantern", "asset": "cmn_lokum_lantern", "pos": [102.80, 0.17, -0.40], "yaw": 80, "state": "lit, hour 05:17, lavender glass",
-     "glass": {"color": "#B4A8F0", "nits": 10.0},
-     "emit": {"emit_fire": {"color": "#FFE2B0", "nits": 30.0}},
-     "block": [[102.8, 0.32, -0.4, 0.09, 0.02, 0.09, "#B39858"]]},
-    {"name": "bakery", "asset": "sat_bakery_corner", "pos": [98.25, 0.0, 2.5], "yaw": 0, "state": "baker at work, bulb lit",
-     "emit": {"emit_window": {"color": "#F2D2A6", "nits": 8.0}, "emit_oven": {"color": "#FF8A3D", "nits": 10.0}},
-     "block": [[96.0, 2.6, 4.5, 9.0, 5.2, 4.0, "#C9CCC8"], [98.25, 1.55, 2.49, 1.5, 1.3, 0.02, "#F2D2A6"]]},
-    {"name": "tower", "asset": "sat_clock_tower", "pos": [102.6, 0.0, 9.6], "yaw": 0, "state": "dead face at 5:17",
-     "block": [[102.6, 8.5, 9.6, 3.2, 17.0, 3.2, "#8E8576"], [102.6, 18.75, 9.6, 3.4, 3.5, 3.4, "#6E6A63"]]},
-    {"name": "lane", "asset": "sat_lane_back", "pos": [100.8, 0.0, 2.5], "yaw": 0,
-     "block": [[100.0, 2.0, 7.0, 1.5, 4.0, 1.0, "#B8B2A6"]]},
-    {"name": "roofs_right", "asset": "sat_house_row", "pos": [114.8, 0.0, 1.30], "yaw": 0,
-     "block": [[114.8, 2.1, 1.6, 10.4, 4.2, 0.6, "#C9CCC8"], [114.8, 4.8, 3.5, 10.8, 1.4, 4.0, "#8A6254"]]},
-    {"name": "street_lamp", "asset": "sat_street_lamp", "pos": [116.0, 3.2, 1.3], "yaw": 0,
-     "emit": {"emit_bulb": {"color": "#FFD1A0", "nits": 40.0}}},
-    {"name": "cypress", "asset": "sat_cypress", "pos": [114.0, 0.0, 14.0], "yaw": 0,
-     "block": [[114.0, 6.0, 14.0, 1.6, 12.0, 1.6, "#1C2220"]]},
-    {"name": "fig_branch", "asset": "sat_fig_branch", "pos": [103.2, 3.6, -14.0], "yaw": 0,
-     "block": []}
-  ],
-  "lights": [
-    {"name": "sun", "type": "sun", "elevation_deg": -8, "lux": 0.0},
-    {"name": "moon", "type": "sun", "toward": [0.75, 0.42, 0.51], "color": "#B7C3D9", "lux": 0.15, "angle_deg": 0.5},
-    {"name": "sky", "type": "sky", "color": "#4A5A7E", "lux": 1.2,
-     "visible": {"zenith": "#182033", "horizon": "#4A4A62", "seam": "#6E5C66", "seam_side": "right"}},
-    {"name": "lantern", "type": "point", "pos": [104.6, 1.70, 0.90], "color": "#FFB354", "cd": 14.0, "radius": 2.25,
-     "source_radius": 0.02, "shadow": true, "flicker": "<= 8 % at 0.5-3 Hz (motion; not in a still)"},
-    {"name": "lokum_candle", "type": "point", "pos": [102.8, 0.45, -0.4], "color": "#CEACD3", "cd": 6.0, "radius": 1.8,
-     "source_radius": 0.01, "shadow": false},
-    {"name": "bakery_bulb", "type": "point", "pos": [98.3, 1.4, 2.8], "color": "#FFD1A0", "cd": 20.0, "radius": 4.0,
-     "source_radius": 0.03, "shadow": false},
-    {"name": "street_lamp", "type": "point", "pos": [116.0, 3.2, 1.0], "color": "#FFD1A0", "cd": 15.0, "radius": 6.0,
-     "source_radius": 0.04, "shadow": false}
-  ],
-  "atmosphere": {
-    "height_fog": {"density": 0.020, "height_falloff": 0.25, "inscattering": "#2A3550", "start": 8.0},
-    "volumetric": {"forward_scattering": 0.3, "albedo": "#C8CEDA", "lantern_halo_max_radius": 0.6},
-    "sea_mist": {"top_y": -2.0, "frame": "B"}
+ "format": "sunturn-kf1-scene/1",
+ "about": "KF1 - Saatli, 05:17, dedenin feneri. Scene space S (TECH_SPEC 3): metres, +X right, +Y up, +Z into the screen; yaw about +Y, 0 = front to the camera, + turns the front to +X; roll about +Z (clock hands, + = clockwise as seen from the camera). pos = the asset's origin (its sidecar says ground or custom). Lights in TECH_SPEC 7 units (lux, candela, nits). Source of every number: docs/design/LOOK_FRAME_BRIEF.md. 'block' is the block-out stand-in drawn only when the asset file is missing.",
+ "hour": {
+  "sky": 5.2833,
+  "pool": 18.7833
+ },
+ "asset_roots": [
+  "/tmp/sunturn-kf1/assets/Sunturn/SourceAssets/meshes",
+  "../../../Sunturn/SourceAssets/meshes"
+ ],
+ "placements": [
+  {
+   "name": "street",
+   "asset": "sat_street",
+   "pos": [
+    106.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 0,
+   "block": [
+    [
+     106.0,
+     -0.05,
+     -4.0,
+     30.0,
+     0.1,
+     32.0,
+     "#5E5B55"
+    ]
+   ]
   },
-  "motes": {"center": [104.6, 1.70, 0.90], "count": 36, "size_m": [0.015, 0.03], "reach": 1.5, "band": "#FFB347",
-            "attractors": [[105.2, 2.5, 0.92], [104.0, 0.9, 0.6], [104.6, 3.0, 1.05]], "seed": 517,
-            "drift": "sideways (band 4, sunset)", "none_in": "lokum_candle"},
-  "cameras": {
-    "A": {"pos": [105.4, 2.6, -21.0], "look_at": [105.4, 1.9, 0.0], "vfov_deg": 24.7, "aspect": [16, 9],
-          "sensor_width_mm": 64.0, "fstop": 1.4, "focus_m": 21.0, "letterbox": 0},
-    "B": {"pos": [104.8, 1.2, -34.0], "look_at": [104.8, 6.0, 0.0], "vfov_deg": 29.3, "visible_vfov_deg": 22.0,
-          "aspect": [16, 9], "letterbox": 2.39, "sensor_width_mm": 64.0, "fstop": 1.4, "focus_m": 34.0}
+  {
+   "name": "cigarette_ends",
+   "asset": "sat_cigarette_ends",
+   "pos": [
+    106.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 0,
+   "state": "six flattened ends, gutter and step foot"
   },
-  "grade": {
-    "exposure": 0.15, "fog_scale": 1.0, "fog_nits": 0.25, "white_balance_k": 5600, "contrast": 1.08, "saturation": 0.92,
-    "shadow_tint": ["#1C2333", 0.15], "highlight_tint": ["#FFF4E6", 0.05],
-    "bloom": {"intensity": 0.35, "threshold": 1.0}, "vignette": 0.25, "grain": 0.05,
-    "chromatic_aberration": 0, "lens_dirt": 0
+  {
+   "name": "house",
+   "asset": "sat_house_neighbour",
+   "pos": [
+    106.0,
+    0.0,
+    1.1
+   ],
+   "yaw": 0,
+   "state": "workshop opening widened to 1.20 m for the set-3 double door",
+   "block": [
+    [
+     106.1,
+     1.175,
+     1.4,
+     7.0,
+     2.35,
+     0.6,
+     "#CFC8B8"
+    ],
+    [
+     106.1,
+     3.375,
+     1.4,
+     7.0,
+     2.05,
+     0.3,
+     "#D6D0C3"
+    ],
+    [
+     106.1,
+     5.1,
+     3.2,
+     7.4,
+     1.6,
+     4.4,
+     "#94705F"
+    ],
+    [
+     106.0,
+     0.08,
+     0.4,
+     1.4,
+     0.16,
+     0.3,
+     "#5E5B55"
+    ]
+   ]
+  },
+  {
+   "name": "door",
+   "asset": "sat_workshop_door",
+   "pos": [
+    106.0,
+    0.0,
+    1.55
+   ],
+   "yaw": 0,
+   "state": "closed",
+   "block": [
+    [
+     106.0,
+     1.025,
+     1.57,
+     1.2,
+     2.05,
+     0.05,
+     "#7B766C"
+    ]
+   ]
+  },
+  {
+   "name": "notice",
+   "asset": "sat_vefat_ilani",
+   "pos": [
+    106.2,
+    1.6,
+    1.355
+   ],
+   "yaw": 0,
+   "roll": 3.0,
+   "state": "pinned on the right leaf; sheet centre y ~1.45",
+   "block": [
+    [
+     106.02,
+     1.45,
+     1.53,
+     0.21,
+     0.3,
+     0.005,
+     "#D9D1BE"
+    ]
+   ]
+  },
+  {
+   "name": "bracket",
+   "asset": "sat_lantern_bracket",
+   "pos": [
+    104.6,
+    2.2,
+    1.1
+   ],
+   "yaw": 0,
+   "block": [
+    [
+     104.6,
+     2.12,
+     1.0,
+     0.03,
+     0.18,
+     0.22,
+     "#2E2D2C"
+    ]
+   ]
+  },
+  {
+   "name": "lantern",
+   "asset": "sat_door_lantern",
+   "pos": [
+    104.6,
+    1.56,
+    0.9
+   ],
+   "yaw": 0,
+   "state": "lit, hour 18:47, honey glass",
+   "glass": {
+    "color": "#FFB347",
+    "nits": 12.0
+   },
+   "emit": {
+    "emit_fire": {
+     "color": "#FFE2B0",
+     "nits": 45.0
+    }
+   },
+   "block": [
+    [
+     104.6,
+     1.9,
+     0.9,
+     0.2,
+     0.05,
+     0.2,
+     "#B39858"
+    ],
+    [
+     104.6,
+     1.57,
+     0.9,
+     0.16,
+     0.03,
+     0.16,
+     "#B39858"
+    ]
+   ]
+  },
+  {
+   "name": "taper_tin",
+   "asset": "cmn_taper_tin",
+   "pos": [
+    104.2,
+    0.9,
+    1.05
+   ],
+   "yaw": 4,
+   "block": [
+    [
+     104.2,
+     1.02,
+     1.05,
+     0.12,
+     0.2,
+     0.08,
+     "#6E6142"
+    ]
+   ]
+  },
+  {
+   "name": "clock",
+   "asset": "sat_shop_clock",
+   "pos": [
+    105.2,
+    2.22,
+    0.94
+   ],
+   "yaw": 0,
+   "state": "case back on the straps at z 1.00",
+   "block": [
+    [
+     105.2,
+     2.5,
+     0.96,
+     0.56,
+     0.56,
+     0.08,
+     "#D8D0BE"
+    ]
+   ]
+  },
+  {
+   "name": "clock_straps",
+   "asset": "sat_clock_straps",
+   "pos": [
+    105.2,
+    2.5,
+    1.1
+   ],
+   "yaw": 0
+  },
+  {
+   "name": "clock_disc",
+   "asset": "sat_aperture_disc",
+   "pos": [
+    105.2,
+    2.53,
+    0.904
+   ],
+   "yaw": 0,
+   "roll": 72.0,
+   "state": "sun half under the sea (18:47)"
+  },
+  {
+   "name": "clock_mask",
+   "asset": "sat_aperture_mask",
+   "pos": [
+    105.2,
+    2.5,
+    0.9
+   ],
+   "yaw": 0
+  },
+  {
+   "name": "clock_minute",
+   "asset": "sat_clock_hand_m",
+   "pos": [
+    105.2,
+    2.5,
+    0.893
+   ],
+   "yaw": 0,
+   "roll": 282.0,
+   "state": "6:47"
+  },
+  {
+   "name": "clock_hour",
+   "asset": "sat_clock_hand_h",
+   "pos": [
+    105.2,
+    2.5,
+    0.896
+   ],
+   "yaw": 0,
+   "roll": 203.5,
+   "state": "6:47"
+  },
+  {
+   "name": "window_pool",
+   "asset": "sat_sedir_window_open",
+   "pos": [
+    104.45,
+    2.75,
+    1.1
+   ],
+   "yaw": 0,
+   "state": "18:47 casements open, lace aside",
+   "block": [
+    [
+     104.45,
+     3.25,
+     1.2,
+     0.8,
+     1.0,
+     0.05,
+     "#20222A"
+    ]
+   ]
+  },
+  {
+   "name": "window_dark",
+   "asset": "sat_sedir_window_shut",
+   "pos": [
+    107.6,
+    2.75,
+    1.1
+   ],
+   "yaw": 0,
+   "state": "05:17 shutters closed",
+   "block": [
+    [
+     107.6,
+     3.25,
+     1.06,
+     0.84,
+     1.0,
+     0.05,
+     "#6C7563"
+    ]
+   ]
+  },
+  {
+   "name": "neighbour",
+   "asset": "chr_neighbour",
+   "pos": [
+    104.6,
+    2.47,
+    1.72
+   ],
+   "yaw": -12,
+   "state": "seated on the floor cushions, tea glass in her hand",
+   "block": [
+    [
+     104.75,
+     3.05,
+     1.35,
+     0.42,
+     0.6,
+     0.3,
+     "#3E4A5C"
+    ]
+   ]
+  },
+  {
+   "name": "geranium_tin_1",
+   "asset": "sat_geranium_tin",
+   "pos": [
+    104.13,
+    2.75,
+    1.1
+   ],
+   "yaw": 10
+  },
+  {
+   "name": "geranium_tin_2",
+   "asset": "sat_geranium_tin",
+   "pos": [
+    104.31,
+    2.75,
+    1.1
+   ],
+   "yaw": -25
+  },
+  {
+   "name": "geranium_tin_3",
+   "asset": "sat_geranium_tin",
+   "pos": [
+    104.49,
+    2.75,
+    1.11
+   ],
+   "yaw": 40
+  },
+  {
+   "name": "geranium_tin_4",
+   "asset": "sat_geranium_tin",
+   "pos": [
+    107.6,
+    2.75,
+    1.1
+   ],
+   "yaw": -5
+  },
+  {
+   "name": "watering_can",
+   "asset": "cmn_watering_can_small",
+   "pos": [
+    104.68,
+    2.76,
+    1.11
+   ],
+   "yaw": -160,
+   "roll": -18
+  },
+  {
+   "name": "pot_s",
+   "asset": "sat_pot_s",
+   "pos": [
+    104.0,
+    0.0,
+    0.6
+   ],
+   "yaw": 20,
+   "block": [
+    [
+     104.0,
+     0.11,
+     0.6,
+     0.22,
+     0.22,
+     0.22,
+     "#A3735C"
+    ]
+   ]
+  },
+  {
+   "name": "flowers_open",
+   "asset": "sat_aksam_sefasi_open",
+   "pos": [
+    104.0,
+    0.19,
+    0.6
+   ],
+   "yaw": 0,
+   "state": "18:47 open",
+   "block": [
+    [
+     104.0,
+     0.55,
+     0.6,
+     0.35,
+     0.7,
+     0.3,
+     "#4E5640"
+    ]
+   ]
+  },
+  {
+   "name": "pot_m",
+   "asset": "sat_pot_m",
+   "pos": [
+    107.3,
+    0.0,
+    0.6
+   ],
+   "yaw": -30,
+   "block": [
+    [
+     107.3,
+     0.175,
+     0.6,
+     0.34,
+     0.35,
+     0.34,
+     "#A3735C"
+    ]
+   ]
+  },
+  {
+   "name": "pot_m_leaves",
+   "asset": "sat_pot_m_leaves",
+   "pos": [
+    107.3,
+    0.31,
+    0.6
+   ],
+   "yaw": 0
+  },
+  {
+   "name": "pot_l",
+   "asset": "sat_pot_l",
+   "pos": [
+    108.4,
+    0.0,
+    0.6
+   ],
+   "yaw": 60,
+   "block": [
+    [
+     108.4,
+     0.275,
+     0.6,
+     0.5,
+     0.55,
+     0.5,
+     "#A3735C"
+    ]
+   ]
+  },
+  {
+   "name": "flowers_shut",
+   "asset": "sat_aksam_sefasi_shut",
+   "pos": [
+    108.4,
+    0.49,
+    0.68
+   ],
+   "yaw": 0,
+   "state": "05:17 shut"
+  },
+  {
+   "name": "cat",
+   "asset": "cmn_street_cat_loaf",
+   "pos": [
+    108.42,
+    0.48,
+    0.56
+   ],
+   "yaw": 70,
+   "state": "asleep, loaf",
+   "block": [
+    [
+     108.4,
+     0.66,
+     0.6,
+     0.42,
+     0.22,
+     0.25,
+     "#A98A6C"
+    ]
+   ]
+  },
+  {
+   "name": "brass_disc",
+   "asset": "sat_brass_disc",
+   "pos": [
+    110.2,
+    0.0,
+    0.4
+   ],
+   "yaw": 15
+  },
+  {
+   "name": "chairs",
+   "asset": "sat_condolence_chairs",
+   "pos": [
+    102.95,
+    0.0,
+    0.82
+   ],
+   "yaw": 0,
+   "state": "six stacked; brief z 1.3 lies inside the wall, set against the face"
+  },
+  {
+   "name": "lale",
+   "asset": "chr_lale",
+   "pos": [
+    105.3,
+    0.0,
+    0.3
+   ],
+   "yaw": -130,
+   "state": "pose lale_kf1: hands in pockets, looking up at the lit window",
+   "block": [
+    [
+     105.3,
+     0.83,
+     0.3,
+     0.42,
+     1.66,
+     0.28,
+     "#3B3631"
+    ]
+   ]
+  },
+  {
+   "name": "bag",
+   "asset": "chr_lale_bag",
+   "parent": "lale",
+   "local": [
+    -0.25,
+    0.52,
+    0.03
+   ],
+   "yaw": 90,
+   "state": "on her right shoulder"
+  },
+  {
+   "name": "bag_strap",
+   "asset": "chr_lale_bag_strap",
+   "parent": "lale",
+   "local": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0
+  },
+  {
+   "name": "lokum",
+   "asset": "cmn_tortoise",
+   "pos": [
+    102.8,
+    0.0,
+    -0.4
+   ],
+   "yaw": 80,
+   "state": "following, neck toward the lantern",
+   "block": [
+    [
+     102.8,
+     0.1,
+     -0.4,
+     0.38,
+     0.18,
+     0.3,
+     "#5D5A44"
+    ]
+   ]
+  },
+  {
+   "name": "lokum_lantern",
+   "asset": "cmn_lokum_lantern",
+   "pos": [
+    102.78,
+    0.265,
+    -0.4
+   ],
+   "yaw": 80,
+   "state": "lit, hour 05:17, lavender glass",
+   "glass": {
+    "color": "#B4A8F0",
+    "nits": 10.0
+   },
+   "emit": {
+    "emit_fire": {
+     "color": "#FFE2B0",
+     "nits": 30.0
+    }
+   }
+  },
+  {
+   "name": "bakery",
+   "asset": "sat_bakery_corner",
+   "pos": [
+    98.25,
+    0.0,
+    2.5
+   ],
+   "yaw": 0,
+   "state": "baker at work, bulb lit",
+   "glass": {
+    "color": "#F2D2A6",
+    "nits": 8.0
+   },
+   "emit": {
+    "emit_oven": {
+     "color": "#FF8A3D",
+     "nits": 10.0
+    }
+   },
+   "block": [
+    [
+     96.0,
+     2.6,
+     4.5,
+     9.0,
+     5.2,
+     4.0,
+     "#C9CCC8"
+    ],
+    [
+     98.25,
+     1.55,
+     2.49,
+     1.5,
+     1.3,
+     0.02,
+     "#F2D2A6"
+    ]
+   ]
+  },
+  {
+   "name": "tower",
+   "asset": "sat_clock_tower",
+   "pos": [
+    102.6,
+    0.0,
+    9.6
+   ],
+   "yaw": 0,
+   "state": "dead face at 5:17",
+   "block": [
+    [
+     102.6,
+     8.5,
+     9.6,
+     3.2,
+     17.0,
+     3.2,
+     "#8E8576"
+    ],
+    [
+     102.6,
+     18.75,
+     9.6,
+     3.4,
+     3.5,
+     3.4,
+     "#6E6A63"
+    ]
+   ]
+  },
+  {
+   "name": "roofs_right",
+   "asset": "sat_house_row",
+   "pos": [
+    114.8,
+    0.0,
+    1.3
+   ],
+   "yaw": 0,
+   "block": [
+    [
+     114.8,
+     2.1,
+     1.6,
+     10.4,
+     4.2,
+     0.6,
+     "#C9CCC8"
+    ],
+    [
+     114.8,
+     4.8,
+     3.5,
+     10.8,
+     1.4,
+     4.0,
+     "#8A6254"
+    ]
+   ]
+  },
+  {
+   "name": "street_lamp",
+   "asset": "sat_street_lamp",
+   "pos": [
+    116.0,
+    3.2,
+    1.0
+   ],
+   "yaw": 0,
+   "emit": {
+    "emit_bulb": {
+     "color": "#FFD1A0",
+     "nits": 40.0
+    }
+   }
+  },
+  {
+   "name": "cypress",
+   "asset": "sat_cypress",
+   "pos": [
+    114.0,
+    0.0,
+    14.0
+   ],
+   "yaw": 0,
+   "block": [
+    [
+     114.0,
+     6.0,
+     14.0,
+     1.6,
+     12.0,
+     1.6,
+     "#1C2220"
+    ]
+   ]
+  },
+  {
+   "name": "fig_branch",
+   "asset": "sat_fig_branch",
+   "pos": [
+    103.2,
+    3.6,
+    -14.0
+   ],
+   "yaw": 0,
+   "cameras": [
+    "A"
+   ],
+   "block": []
   }
+ ],
+ "lights": [
+  {
+   "name": "sun",
+   "type": "sun",
+   "elevation_deg": -21,
+   "lux": 0.0
+  },
+  {
+   "name": "moon",
+   "type": "sun",
+   "toward": [
+    0.75,
+    0.42,
+    0.51
+   ],
+   "color": "#B7C3D9",
+   "lux": 0.15,
+   "angle_deg": 0.5
+  },
+  {
+   "name": "sky",
+   "type": "sky",
+   "color": "#4A5A7E",
+   "lux": 0.85,
+   "visible": {
+    "zenith": "#182033",
+    "horizon": "#4A4A62",
+    "stars": true
+   },
+   "star_nits": 1.2
+  },
+  {
+   "name": "lantern",
+   "type": "point",
+   "pos": [
+    104.6,
+    1.7,
+    0.9
+   ],
+   "color": "#FFB354",
+   "cd": 14.0,
+   "radius": 2.25,
+   "source_radius": 0.02,
+   "shadow": true,
+   "flicker": "<= 8 % at 0.5-3 Hz (motion; not in a still)"
+  },
+  {
+   "name": "lokum_candle",
+   "type": "point",
+   "pos": [
+    102.78,
+    0.33,
+    -0.4
+   ],
+   "color": "#CEACD3",
+   "cd": 6.0,
+   "radius": 1.8,
+   "source_radius": 0.01,
+   "shadow": false,
+   "note": "flame of cmn_lokum_lantern on the shell (brief: root + 0.45; the set-3 shell is lower)"
+  },
+  {
+   "name": "bakery_bulb",
+   "type": "point",
+   "pos": [
+    98.3,
+    1.4,
+    2.8
+   ],
+   "color": "#FFD1A0",
+   "cd": 20.0,
+   "radius": 4.0,
+   "source_radius": 0.03,
+   "shadow": false
+  },
+  {
+   "name": "street_lamp",
+   "type": "point",
+   "pos": [
+    116.0,
+    3.2,
+    1.0
+   ],
+   "color": "#FFD1A0",
+   "cd": 15.0,
+   "radius": 6.0,
+   "source_radius": 0.04,
+   "shadow": false
+  }
+ ],
+ "atmosphere": {
+  "height_fog": {
+   "density": 0.02,
+   "height_falloff": 0.25,
+   "inscattering": "#2A3550",
+   "start": 8.0
+  },
+  "volumetric": {
+   "forward_scattering": 0.3,
+   "albedo": "#C8CEDA",
+   "lantern_halo_max_radius": 0.6
+  },
+  "sea_mist": {
+   "top_y": -2.0,
+   "density": 0.06,
+   "frames": [
+    "A",
+    "B"
+   ]
+  }
+ },
+ "motes": {
+  "center": [
+   104.6,
+   1.7,
+   0.9
+  ],
+  "count": 36,
+  "size_m": [
+   0.015,
+   0.03
+  ],
+  "reach": 1.5,
+  "band": "#FFB347",
+  "attractors": [
+   [
+    105.2,
+    2.5,
+    0.92
+   ],
+   [
+    104.0,
+    0.9,
+    0.6
+   ],
+   [
+    104.6,
+    3.0,
+    1.05
+   ]
+  ],
+  "seed": 517,
+  "drift": "sideways (band 4, sunset)",
+  "none_in": "lokum_candle"
+ },
+ "cameras": {
+  "A": {
+   "pos": [
+    105.4,
+    2.6,
+    -21.0
+   ],
+   "look_at": [
+    105.4,
+    1.9,
+    0.0
+   ],
+   "vfov_deg": 24.7,
+   "aspect": [
+    16,
+    9
+   ],
+   "sensor_width_mm": 64.0,
+   "fstop": 1.4,
+   "focus_m": 21.0,
+   "letterbox": 0
+  },
+  "B": {
+   "pos": [
+    104.8,
+    1.2,
+    -34.0
+   ],
+   "look_at": [
+    104.8,
+    6.0,
+    0.0
+   ],
+   "vfov_deg": 29.3,
+   "visible_vfov_deg": 22.0,
+   "aspect": [
+    16,
+    9
+   ],
+   "letterbox": 2.39,
+   "sensor_width_mm": 64.0,
+   "fstop": 1.4,
+   "focus_m": 34.0
+  }
+ },
+ "grade": {
+  "exposure": 0.38,
+  "fog_scale": 1.0,
+  "fog_nits": 0.25,
+  "white_balance_k": 5600,
+  "contrast": 1.08,
+  "saturation": 0.92,
+  "shadow_tint": [
+   "#1C2333",
+   0.15
+  ],
+  "highlight_tint": [
+   "#FFF4E6",
+   0.05
+  ],
+  "bloom": {
+   "intensity": 0.35,
+   "threshold": 1.0
+  },
+  "vignette": 0.25,
+  "grain": 0.05,
+  "chromatic_aberration": 0,
+  "lens_dirt": 0
+ },
+ "far": {
+  "about": "previz-only far layer (the engine has its own): the black ridge of the hills low on the right (east), the sea on the left (west), the lower town in sea mist below the street on the left",
+  "hills": {
+   "x": [
+    118,
+    520
+   ],
+   "z": 2000,
+   "height": [
+    150,
+    250
+   ],
+   "color": "#0C1016",
+   "seed": 3
+  },
+  "sea": {
+   "y": -38,
+   "x": [
+    -3000,
+    92
+   ],
+   "z": [
+    40,
+    6000
+   ],
+   "color": "#0E141C"
+  },
+  "lower_town": {
+   "x": [
+    40,
+    91
+   ],
+   "z": [
+    15,
+    160
+   ],
+   "y": [
+    -14,
+    -4
+   ],
+   "color": "#2A2E36",
+   "count": 40,
+   "seed": 5
+  }
+ },
+ "notes": [
+  "Revised brief 2026-11-27 (Frame B judged; Lale hands in pockets, bag on shoulder, looking up; full night with stars, no dawn seam; condolence chairs; cigarette ends).",
+  "Workshop opening 1.20 m (brief 0.90) to fit the set-3 double-leaf door without distortion.",
+  "Condolence chairs at z 0.82 against the façade (brief z 1.3 is inside the 0.6 m wall)."
+ ]
 }

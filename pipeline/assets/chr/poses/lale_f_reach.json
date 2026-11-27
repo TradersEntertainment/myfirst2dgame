@@ -1,0 +1,67 @@
+{
+ "format": "sunturn-pose/1",
+ "id": "lale_f_reach",
+ "about": "The reaching hand (left hand raised toward grandfather's lantern, stopped short of it) - first KF1 version, kept for the finale F.",
+ "height_m": 1.66,
+ "left_is_plus_x": true,
+ "target": [
+  0.0,
+  -0.92,
+  1.7
+ ],
+ "ik": [
+  {
+   "bone": "hand_l",
+   "chain": 3,
+   "use_tail": false,
+   "target": [
+    0.07,
+    -0.34,
+    1.53
+   ],
+   "pole": [
+    0.35,
+    -0.15,
+    0.7
+   ],
+   "pole_angle": -90
+  },
+  {
+   "bone": "hand_r",
+   "chain": 3,
+   "use_tail": false,
+   "target": [
+    -0.21,
+    -0.02,
+    0.82
+   ],
+   "pole": [
+    -0.25,
+    0.5,
+    1.0
+   ],
+   "pole_angle": -90
+  }
+ ],
+ "look": [
+  {
+   "bone": "neck_01",
+   "target": [
+    0.0,
+    -0.92,
+    1.7
+   ],
+   "influence": 0.25
+  },
+  {
+   "bone": "head",
+   "target": [
+    0.0,
+    -0.92,
+    1.7
+   ],
+   "influence": 0.55
+  }
+ ],
+ "rotate": {}
+}

@@ -96,6 +96,15 @@ def grade(rgb, pos, sky, scene, cam_key, crop=False):
     C = scene['cameras'][cam_key]
     x = rgb.astype(np.float64)
     x = fog(x, pos, sky, C['pos'], scene['atmosphere']['height_fog'], G)
+    sm = scene['atmosphere'].get('sea_mist')
+    if sm and cam_key in sm.get('frames', []):
+        # sea mist: a dense layer below top_y (the lower town), thinning upward over 3 m
+        depth_below = np.clip(sm['top_y'] - pos[..., 1], 0, None)
+        dist = np.linalg.norm(pos - np.asarray(C['pos']), axis=-1)
+        a = 1 - np.exp(-sm['density'] * dist * np.clip(depth_below / 3.0, 0, 1))
+        a = np.where(sky, 0.0, a)[..., None]
+        mist = srgb_lin('#8A93A6') * G.get('fog_nits', 0.25) * 1.6
+        x = x * (1 - a) + mist * a
     x = x * G['exposure']
     b = G['bloom']
     x = bloom(x, b['threshold'], b['intensity'])

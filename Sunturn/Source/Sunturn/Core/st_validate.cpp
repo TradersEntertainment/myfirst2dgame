@@ -23,6 +23,7 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <initializer_list>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -37,6 +38,8 @@
 namespace st {
 
 namespace {
+
+std::string fmt_f(float v, std::int32_t decimals = 6) { return fmt_num(static_cast<double>(v), decimals); }
 
 // ---------------------------------------------------------------- small helpers
 
@@ -679,7 +682,7 @@ void Validator::check_structure() {
             if (xa.code != OpCode::LoadBuiltin || xa.a != static_cast<std::int32_t>(Builtin::Hour)) continue;
             if (oa.code != OpCode::Const || ob.code != OpCode::Const) continue;
             if (oa.k < 0.0f || oa.k > 24.0f || ob.k < 0.0f || ob.k > 24.0f) {
-                w("", cat({"between(hour, ", fmt_num(oa.k), ", ", fmt_num(ob.k), ") uses bounds outside 0..24 in \"", p.source, "\""}));
+                w("", cat({"between(hour, ", fmt_f(oa.k), ", ", fmt_f(ob.k), ") uses bounds outside 0..24 in \"", p.source, "\""}));
             }
         }
     }
@@ -700,7 +703,7 @@ void Validator::check_v1() {
                     e("V1", cat({"progress variable \"", s.name, "\" is set from an expression (\"", p != nullptr ? p->source : std::string(),
                                  "\"): latches take constants"}));
                 } else if (p->ops[0].k < s.initial) {
-                    e("V1", cat({"an action lowers the progress latch \"", s.name, "\" to ", fmt_num(p->ops[0].k), " (K1: latches move forward)"}));
+                    e("V1", cat({"an action lowers the progress latch \"", s.name, "\" to ", fmt_f(p->ops[0].k), " (K1: latches move forward)"}));
                 }
                 break;
             case ActionKind::Add:
@@ -794,7 +797,7 @@ void Validator::check_v3_v5() {
             kept = kept || (sp.region_kept >= 0 && sp.region_kept == stand_.start_region_kept);
         }
         if (!any && !c_.props[i].flame.light_by_lokum) {
-            e("V3", cat({"lamp \"", c_.props[i].id, "\" has no place where Lale can stand within its radius (", fmt_num(f.radius), " m along x)"}));
+            e("V3", cat({"lamp \"", c_.props[i].id, "\" has no place where Lale can stand within its radius (", fmt_f(f.radius), " m along x)"}));
         } else if (any && !kept) {
             e("V3", cat({"lamp \"", c_.props[i].id, "\" can be reached only through a gate that may close again: once lit it may stay out of reach (K3)"}));
         }
@@ -815,7 +818,7 @@ void Validator::check_v4() {
             if (hc.need == HourNeed::LitBy) satisfies = hc.flame == EntityRef{EntityKind::Prop, static_cast<Index>(i)};
             if (!satisfies) {
                 e("V4", cat({"fixed flame \"", pr.id, "\" (", hfmt(h), ") reaches the progress anchor of \"", place_name(hc.place), "\" (",
-                             fmt_num(distance(a, fp), 2), " m <= ", fmt_num(pr.flame.reach + hp_.exit_margin, 2), " m) and does not give the hour it needs"}));
+                             fmt_f(distance(a, fp), 2), " m <= ", fmt_f(pr.flame.reach + hp_.exit_margin, 2), " m) and does not give the hour it needs"}));
             }
         }
     }
@@ -1129,8 +1132,8 @@ void Validator::check_v18() {
                     case DeliveryKind::Hand: what = "the hand flame at its nearest stand point"; break;
                     default: what = "a delivery"; break;
                 }
-                e("V18", cat({"\"", place_name(static_cast<std::int32_t>(p)), "\" is ", fmt_num(d.dist, 2), " m from ", what, " (reach ",
-                              fmt_num(d.reach, 2), " m): within 0.2 m of the pool's edge, the result could flicker; move the anchor"}));
+                e("V18", cat({"\"", place_name(static_cast<std::int32_t>(p)), "\" is ", fmt_f(d.dist, 2), " m from ", what, " (reach ",
+                              fmt_f(d.reach, 2), " m): within 0.2 m of the pool's edge, the result could flicker; move the anchor"}));
             }
         }
         // Pools that just miss (outside by less than 0.2 m) also jitter.
@@ -1139,7 +1142,7 @@ void Validator::check_v18() {
             const float d = distance(fp, c_.places[p].anchor);
             const float out = d - hp_.lokum.settled_reach;
             if (out > 0.0f && out < band) {
-                e("V18", cat({"\"", place_name(static_cast<std::int32_t>(p)), "\" is ", fmt_num(out, 2), " m outside the pool of Lokum settled at \"",
+                e("V18", cat({"\"", place_name(static_cast<std::int32_t>(p)), "\" is ", fmt_f(out, 2), " m outside the pool of Lokum settled at \"",
                               c_.spots[s].id, "\": within 0.2 m of the edge"}));
             }
         }
@@ -1239,8 +1242,12 @@ void Validator::check_v14() {
                 hand = hand || d.kind == DeliveryKind::Hand;
             }
         }
-        if (paws.size() > 6) paws.resize(6);
-        if (lamps.size() > 3) lamps.resize(3);
+        if (paws.size() > 6 || lamps.size() > 3) {
+            w("V14", cat({prog_conds_[g].where, ": ", fmt_int(static_cast<std::int64_t>(lamps.size())), " lamps and ",
+                          fmt_int(static_cast<std::int64_t>(paws.size())),
+                          " paw marks reach its anchors (the abstract search takes at most 3 and 6): canonical reset not proven"}));
+            continue;
+        }
         // Encoding: band values 0..6, 7 = out. Lokum place 0 = following, 1 + k = paw k.
         const std::int32_t nb = 8;
         const std::int32_t places = 1 + static_cast<std::int32_t>(paws.size());
@@ -1608,7 +1615,7 @@ ValidationReport validate_catalog(const Catalog& catalog) {
         const std::int32_t band = hour_band(hp, l.hour);
         const Color bc = linear_to_srgb(hour_band_color(hp, band));
         if (std::fabs(bc.r - l.color.r) > 0.01f || std::fabs(bc.g - l.color.g) > 0.01f || std::fabs(bc.b - l.color.b) > 0.01f) {
-            r.errors.push_back(cat({"game.json: lens \"", l.id, "\" (", fmt_num(l.hour), " h) is not the colour of its band \"", hp.bands[band].id, "\""}));
+            r.errors.push_back(cat({"game.json: lens \"", l.id, "\" (", fmt_f(l.hour), " h) is not the colour of its band \"", hp.bands[band].id, "\""}));
         }
         if (!l.note.empty() && catalog.sound(l.note) == nullptr) {
             r.warnings.push_back(cat({"game.json: lens \"", l.id, "\" note \"", l.note, "\" is not in audio.json"}));

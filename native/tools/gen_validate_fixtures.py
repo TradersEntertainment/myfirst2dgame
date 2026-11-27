@@ -92,7 +92,7 @@ def fixtures():
     # V6 witness hours exist.
     p = base()
     n = base()
-    when(n, "hour_at(flower, 12.0, 13.0)")
+    when(n, "hour_at(flower, 13.0, 14.0)")
     f["v06"] = (p, n)
     # V7 witness placements exist (Noon only through a lens: Lokum must bring it).
     p = base()
@@ -150,8 +150,11 @@ def fixtures():
     n = base()
     n["props"] += [prop("lamp%02d" % i, 40 + i, flame={"point": [0, 2, 0], "reach": 0.5}) for i in range(24)]
     f["v13"] = (p, n)
-    # V14 canonical reset: a lamp that, once lit with the wrong hour, can never change again.
+    # V14 canonical reset: a lamp that, once lit with the wrong hour, can never change again (no
+    # paw mark: a settled Lokum with dawn would out-rank it and reset the puzzle).
     p = base()
+    p["spots"] = []
+    p["hints"] = []
     p["props"].append(prop("lamp", 10, z=2.4, flame={"point": [0, 1.0, 0], "reach": 1.5, "light_by": ["lokum"],
                                                        "catch_if": "between(kindle_hour, 4.0, 5.74)"}))
     n = copy.deepcopy(p)
@@ -181,7 +184,7 @@ def fixtures():
     p["triggers"].append({"id": "caught", "when": "sweep.buoy", "do": [{"do": "set", "var": "lit_buoy", "value": 1}]})
     p["interactables"][0]["if"] = "bloomed && lit_buoy"
     n = copy.deepcopy(p)
-    n["puzzles"][0]["source"]["step"] = 7
+    n["puzzles"][0]["source"]["step"] = 10
     f["v17"] = (p, n)
     # V18 no edge jitter: the settled pool reaches the flower 2.95 m away (reach 3.0).
     p = base()

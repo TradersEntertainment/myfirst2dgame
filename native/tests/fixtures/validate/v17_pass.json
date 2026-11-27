@@ -1,0 +1,249 @@
+{
+ "format": 1,
+ "id": "v17_pass",
+ "meta": {
+  "title": "vfix_title"
+ },
+ "time": {
+  "mode": "arc",
+  "arc": [
+   5.0,
+   8.0
+  ],
+  "start": 6.0,
+  "goal": 6.0,
+  "astrolabe": true
+ },
+ "sky": {},
+ "rail": {
+  "nodes": [
+   {
+    "id": "n0",
+    "pos": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "id": "n1",
+    "pos": [
+     30,
+     0,
+     0
+    ]
+   },
+   {
+    "id": "p_flower",
+    "pos": [
+     10,
+     0,
+     1.0
+    ]
+   }
+  ],
+  "segments": [
+   {
+    "id": "s0",
+    "a": "n0",
+    "b": "n1"
+   },
+   {
+    "id": "s_paw",
+    "a": "n0",
+    "b": "p_flower",
+    "who": "companion"
+   }
+  ]
+ },
+ "start": {
+  "at": "n0",
+  "lokum": "follow",
+  "lokum_flame": false,
+  "matches": true
+ },
+ "props": [
+  {
+   "id": "flower",
+   "asset": "tmp_flower",
+   "at": [
+    10,
+    0,
+    2.0
+   ],
+   "of_place": true,
+   "hour_anchor": [
+    10,
+    0.5,
+    2.0
+   ],
+   "binds": [
+    {
+     "param": "scale_y",
+     "by": "here",
+     "keys": [
+      [
+       5.5,
+       0.2
+      ],
+      [
+       5.75,
+       1.0
+      ],
+      [
+       8.25,
+       1.0
+      ],
+      [
+       8.5,
+       0.2
+      ]
+     ],
+     "interp": "linear"
+    }
+   ]
+  },
+  {
+   "id": "lamp",
+   "asset": "tmp_box",
+   "at": [
+    28,
+    0.0,
+    2.0
+   ],
+   "flame": {
+    "point": [
+     0,
+     2,
+     0
+    ],
+    "reach": 1.0
+   }
+  }
+ ],
+ "spots": [
+  {
+   "id": "paw",
+   "kind": "stay",
+   "at": {
+    "seg": "s0",
+    "x": 10.0
+   },
+   "goal": "p_flower",
+   "icon": "paw"
+  }
+ ],
+ "vars": {
+  "bloomed": 0,
+  "done_flag": 0,
+  "wheel": 0,
+  "lit_buoy": 0
+ },
+ "triggers": [
+  {
+   "id": "bloom",
+   "when": "hour_at(flower, 5.75, 8.5)",
+   "do": [
+    {
+     "do": "set",
+     "var": "bloomed",
+     "value": 1
+    }
+   ]
+  },
+  {
+   "id": "fin",
+   "when": "done_flag",
+   "do": [
+    {
+     "do": "complete"
+    }
+   ]
+  },
+  {
+   "id": "caught",
+   "when": "sweep.buoy",
+   "do": [
+    {
+     "do": "set",
+     "var": "lit_buoy",
+     "value": 1
+    }
+   ]
+  }
+ ],
+ "interactables": [
+  {
+   "id": "lever",
+   "at": {
+    "seg": "s0",
+    "x": 2.0
+   },
+   "if": "bloomed && lit_buoy",
+   "do": [
+    {
+     "do": "set",
+     "var": "done_flag",
+     "value": 1
+    }
+   ]
+  },
+  {
+   "id": "turn",
+   "at": {
+    "seg": "s0",
+    "x": 28.0
+   },
+   "once": false,
+   "do": [
+    {
+     "do": "add",
+     "var": "wheel",
+     "value": 1,
+     "mod": 8
+    }
+   ]
+  }
+ ],
+ "hints": [
+  {
+   "if": "!bloomed",
+   "target": "flower",
+   "spot": "paw"
+  }
+ ],
+ "puzzles": [
+  {
+   "id": "sweep",
+   "kind": "beam",
+   "plane": "xz",
+   "plane_y": 4.0,
+   "source": {
+    "pos": [
+     50,
+     2
+    ],
+    "dir": 45,
+    "dir_var": "wheel",
+    "step": 15
+   },
+   "hour": {
+    "from": "lamp",
+    "half_width": 0.5,
+    "spread": 0.03
+   },
+   "targets": [
+    {
+     "id": "buoy",
+     "pos": [
+      50,
+      30
+     ],
+     "radius": 2.0
+    }
+   ],
+   "max_length": 60,
+   "color": "band"
+  }
+ ]
+}

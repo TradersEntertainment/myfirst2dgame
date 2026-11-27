@@ -50,7 +50,7 @@ def wall_wobble(co):
 
 def paint_ground(cv):
     s = surface
-    s.rubble(cv, size_m=0.21, mortar_m=0.016, relief=0.012, aspect=1.7, salt=1)
+    s.rubble(cv, size_m=0.21, mortar_m=0.014, relief=0.006, aspect=1.7, salt=1)
     # dressed stone: door surround and corner quoins (alternating blocks), less washed
     dressed = 0
     z = 0.0
@@ -77,7 +77,7 @@ def paint_ground(cv):
     tin = s.smooth(0.3 - ((cv.X + 1.8) ** 2 + ((cv.Y - 1.0) * 0.8) ** 2) ** 0.5, 0.0, 0.2)
     foot = s.smooth(0.25 - cv.Y, 0.0, 0.25)
     flake = corner * 0.7 + hands * 0.55 + tin * 0.5 + foot * 0.45
-    keep = s.lime_wash(cv, cover=0.88, flake=flake, salt=2, stone_show=0.3)
+    keep = s.lime_wash(cv, cover=0.93, flake=flake, salt=2, stone_show=0.22)
     # the surround keeps less wash: the stone frame reads
     cv.col = s.lerp(cv.col, stone * 0.97, dressed * (1 - s.smooth(cv.noise(0.15, 3, salt=9), -0.2, 0.5)) * 0.55)
     s.damp(cv, height=0.4, salt=3)
@@ -138,13 +138,13 @@ def paint_upper(cv):
     for (a, b) in (((-3.35, 2.5), (-2.4, 3.2)), ((2.15, 3.2), (2.95, 4.35)), ((-0.55, 2.5), (0.45, 3.2))):
         frame = frame + s.line_mask(cv, [a, b], 0.08, soft=0.2)
     frame = surface.smooth(frame, 0.0, 1.0)
-    cv.hgt += frame * 0.0012
+    cv.hgt += frame * 0.0006
     crack = s.smooth(frame, 0.5, 0.95) * s.smooth(cv.noise(0.06, 3, salt=3), 0.1, 0.4)
     corner = s.smooth(0.6 - (cv.X - X0), 0.0, 0.5) + s.smooth(0.6 - (X1 - cv.X), 0.0, 0.5)
     eave = s.smooth(cv.Y - 4.05, 0.0, 0.3)
     s.lime_wash(cv, colors=('#D6D0C3', '#CFC8B8', '#C9CCC8'), cover=0.95, flake=corner * 0.6 + eave * 0.35 + crack * 0.5,
                 salt=4, stone_show=0.1)
-    s.mark(cv, crack, '#6E6A63', 0.5, hgt=-0.0008)
+    s.mark(cv, crack, '#8E8576', 0.25, hgt=-0.0005)
     # a fallen patch: lath and the old plaster edge (outside the pool, upper right)
     patch = s.rect_mask(cv, 2.55, 3.05, 3.85, 4.2, soft=0.04) * s.smooth(cv.noise(0.08, 3, salt=5), -0.4, 0.3)
     lath = (abs(((cv.Y - 3.85) / 0.035) % 1.0 - 0.5) < 0.32).astype('float32')
@@ -403,7 +403,7 @@ def roof(at, slot):
 def house_neighbour(k):
     import numpy as np  # noqa: F401
     # --- atlas A: ground floor + trims -------------------------------------------------------
-    A = surface.MapAtlas(k.id + '_gf', px=2048, normal_strength=1.0)
+    A = surface.MapAtlas(k.id + '_gf', px=2048, normal_strength=0.6)
     cv = A.canvas(X0, 0.0, X1 - X0, 2.35, PPM_GF, seed=101)
     paint_ground(cv)
     A.blit('p1', 0.0, 0.5, cv, X0, 0.0, -1.6 - X0, 2.35)

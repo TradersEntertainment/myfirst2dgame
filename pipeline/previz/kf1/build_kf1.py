@@ -74,6 +74,23 @@ def import_glb(path):
     return ob
 
 
+def resolve(pl, by_name):
+    """A placement with 'parent' is given in the parent's frame: local [x, y, z] (S) rotated by the
+    parent's yaw, its own yaw added."""
+    if 'parent' not in pl:
+        return pl
+    par = by_name[pl['parent']]
+    a = math.radians(par.get('yaw', 0.0))
+    lx, ly, lz = pl['local']
+    # S yaw: +theta turns the front (-Z) toward +X: x' = x cos + z sin ... (about +Y, left-handed S)
+    wx = par['pos'][0] + lx * math.cos(a) - lz * math.sin(a)
+    wz = par['pos'][2] + lx * math.sin(a) + lz * math.cos(a)
+    out = dict(pl)
+    out['pos'] = [wx, par['pos'][1] + ly, wz]
+    out['yaw'] = par.get('yaw', 0.0) + pl.get('yaw', 0.0)
+    return out
+
+
 def place(ob, pl):
     yaw = math.radians(pl.get('yaw', 0.0))
     roll = math.radians(pl.get('roll', 0.0))
@@ -126,6 +143,15 @@ def override_materials(ob, pl):
             bs = next(n for n in m.node_tree.nodes if n.bl_idname == 'ShaderNodeBsdfPrincipled')
             bs.inputs['Emission Color'].default_value = (*srgb(g['color']), 1.0)
             bs.inputs['Emission Strength'].default_value = g['nits']
+            if bs.inputs['Base Color'].is_linked:      # a patterned pane (steam, grime): emission follows it
+                tex = bs.inputs['Base Color'].links[0].from_node
+                mix = m.node_tree.nodes.new('ShaderNodeMix')
+                mix.data_type = 'RGBA'
+                mix.blend_type = 'MULTIPLY'
+                mix.inputs['Factor'].default_value = 1.0
+                m.node_tree.links.new(tex.outputs['Color'], mix.inputs['A'])
+                mix.inputs['B'].default_value = (*srgb(g['color']), 1.0)
+                m.node_tree.links.new(mix.outputs['Result'], bs.inputs['Emission Color'])
         if base.startswith('emit') and base in pl.get('emit', {}):
             e = pl['emit'][base]
             m = m.copy()
@@ -161,7 +187,7 @@ def world(scene, sky, moon):
     sep = nt.nodes.new('ShaderNodeSeparateXYZ')
     nt.links.new(tc.outputs['Generated'], sep.inputs[0])
     vis = sky['visible']
-    k = sky.get('visible_scale', 1.0)
+    k = sky.get('visible_scale', 0.15 / scene['grade']['exposure'])
     # elevation ramp: horizon -> zenith on dir.z; the ash-rose seam low on the right (+x)
     ramp = nt.nodes.new('ShaderNodeValToRGB')
     cr = ramp.color_ramp
@@ -197,9 +223,57 @@ def world(scene, sky, moon):
     mix.data_type = 'RGBA'
     nt.links.new(sm.outputs[0], mix.inputs['Factor'])
     nt.links.new(ramp.outputs['Color'], mix.inputs['A'])
-    mix.inputs['B'].default_value = (*[c * k for c in srgb(vis['seam'])], 1)
+    mix.inputs['B'].default_value = (*[c * k for c in srgb(vis.get('seam', vis['horizon']))], 1)
+    if 'seam' not in vis:
+        mix.inputs['Factor'].default_value = 0.0
+        for l in list(mix.inputs['Factor'].links):
+            nt.links.remove(l)
+    sky_col = mix.outputs['Result']
+    if vis.get('stars'):
+        # stars: tiny Voronoi points on the direction sphere, above the horizon, camera rays only
+        vo = nt.nodes.new('ShaderNodeTexVoronoi')
+        vo.feature = 'F1'
+        vo.inputs['Scale'].default_value = 260.0
+        vo.inputs['Randomness'].default_value = 1.0
+        nt.links.new(tc.outputs['Generated'], vo.inputs['Vector'])
+        dm = nt.nodes.new('ShaderNodeMapRange')
+        dm.inputs['From Min'].default_value = 0.035
+        dm.inputs['From Max'].default_value = 0.0
+        nt.links.new(vo.outputs['Distance'], dm.inputs['Value'])
+        cm = nt.nodes.new('ShaderNodeMath')
+        cm.operation = 'MULTIPLY'
+        nt.links.new(dm.outputs['Result'], cm.inputs[0])
+        rnd = nt.nodes.new('ShaderNodeSeparateColor')
+        nt.links.new(vo.outputs['Color'], rnd.inputs['Color'])
+        thr = nt.nodes.new('ShaderNodeMath')
+        thr.operation = 'GREATER_THAN'
+        thr.inputs[1].default_value = 0.72
+        nt.links.new(rnd.outputs['Red'], thr.inputs[0])
+        nt.links.new(thr.outputs[0], cm.inputs[1])
+        hz = nt.nodes.new('ShaderNodeMapRange')
+        hz.inputs['From Min'].default_value = 0.02
+        hz.inputs['From Max'].default_value = 0.12
+        nt.links.new(sep.outputs['Z'], hz.inputs['Value'])
+        c2 = nt.nodes.new('ShaderNodeMath')
+        c2.operation = 'MULTIPLY'
+        nt.links.new(cm.outputs[0], c2.inputs[0])
+        nt.links.new(hz.outputs['Result'], c2.inputs[1])
+        c3 = nt.nodes.new('ShaderNodeMath')
+        c3.operation = 'MULTIPLY'
+        c3.inputs[1].default_value = sky.get('star_nits', 0.25) * k
+        nt.links.new(c2.outputs[0], c3.inputs[0])
+        add = nt.nodes.new('ShaderNodeMix')
+        add.data_type = 'RGBA'
+        add.blend_type = 'ADD'
+        add.inputs['Factor'].default_value = 1.0
+        nt.links.new(sky_col, add.inputs['A'])
+        cc = nt.nodes.new('ShaderNodeCombineColor')
+        for ch in ('Red', 'Green', 'Blue'):
+            nt.links.new(c3.outputs[0], cc.inputs[ch])
+        nt.links.new(cc.outputs['Color'], add.inputs['B'])
+        sky_col = add.outputs['Result']
     bg_cam = nt.nodes.new('ShaderNodeBackground')
-    nt.links.new(mix.outputs['Result'], bg_cam.inputs['Color'])
+    nt.links.new(sky_col, bg_cam.inputs['Color'])
     bg_cam.inputs['Strength'].default_value = 1.0
     # lighting dome: uniform colour, radiance = lux / pi (horizontal illuminance = lux)
     bg_lit = nt.nodes.new('ShaderNodeBackground')
@@ -350,6 +424,59 @@ def motes(scene):
     return obs
 
 
+def far_layer(scene):
+    """Previz-only far layer: hills ridge (east, screen right), the sea (west, left), the lower town."""
+    F = scene.get('far')
+    if not F:
+        return
+    import bmesh
+    rng = random.Random(F['hills']['seed'])
+
+    def mat(name, hexc, rough=0.9):
+        m = bpy.data.materials.new(name)
+        bs = m.node_tree.nodes['Principled BSDF']
+        bs.inputs['Base Color'].default_value = (*srgb(hexc), 1)
+        bs.inputs['Roughness'].default_value = rough
+        return m
+    h = F['hills']
+    x0, x1 = h['x']
+    n = 60
+    verts, faces = [], []
+    ph = [rng.random() * 6.28 for _ in range(4)]
+    for i in range(n + 1):
+        x = x0 + (x1 - x0) * i / n
+        t = i / n
+        y = h['height'][0] + (h['height'][1] - h['height'][0]) * (0.5 + 0.5 * math.sin(t * 3.1 + ph[0])) \
+            + 18 * math.sin(t * 17 + ph[1]) + 7 * math.sin(t * 41 + ph[2])
+        verts += [(x, h['z'], -60.0), (x, h['z'], y)]
+    for i in range(n):
+        a = 2 * i
+        faces.append((a, a + 2, a + 3, a + 1))
+    me = bpy.data.meshes.new('hills')
+    me.from_pydata(verts, [], faces)
+    ob = bpy.data.objects.new('hills', me)
+    bpy.context.scene.collection.objects.link(ob)
+    me.materials.append(mat('hills', h['color']))
+    s_ = F['sea']
+    me = bpy.data.meshes.new('sea')
+    me.from_pydata([(s_['x'][0], s_['z'][0], s_['y']), (s_['x'][1], s_['z'][0], s_['y']),
+                    (s_['x'][1], s_['z'][1], s_['y']), (s_['x'][0], s_['z'][1], s_['y'])], [], [(0, 1, 2, 3)])
+    ob = bpy.data.objects.new('sea', me)
+    bpy.context.scene.collection.objects.link(ob)
+    me.materials.append(mat('sea', s_['color'], 0.15))
+    t = F['lower_town']
+    r2 = random.Random(t['seed'])
+    m = mat('lower_town', t['color'])
+    for i in range(t['count']):
+        x = r2.uniform(*t['x'])
+        z = r2.uniform(*t['z'])
+        y = r2.uniform(*t['y'])
+        bpy.ops.mesh.primitive_cube_add(size=1.0, location=(x, z, y))
+        o = bpy.context.object
+        o.scale = (r2.uniform(3, 7), r2.uniform(3, 6), r2.uniform(3, 6))
+        o.data.materials.append(m)
+
+
 def camera(scene, key, res):
     C = scene['cameras'][key]
     cam = bpy.data.cameras.new('cam_' + key)
@@ -377,9 +504,13 @@ def build(scene, args):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc = bpy.context.scene
     missing, used = [], []
+    by_name = {p['name']: p for p in scene['placements']}
     for pl in scene['placements']:
         if args.only and pl['name'] not in args.only:
             continue
+        if 'cameras' in pl and args.camera not in pl['cameras']:
+            continue
+        pl = resolve(pl, by_name)
         path = find_asset(scene, pl['asset'])
         if path:
             ob = import_glb(path)
@@ -397,6 +528,7 @@ def build(scene, args):
     for L in scene['lights']:
         if L['type'] == 'point':
             point_light(L)
+    far_layer(scene)
     if not args.no_halo:
         lantern_halo(scene)
     if not args.no_motes:
