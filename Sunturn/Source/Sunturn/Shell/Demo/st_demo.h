@@ -288,6 +288,50 @@ struct Event {
     float hour = 0.0f;
 };
 
+// Generic feedback events (for rumble / camera / sound later; the shell may ignore them today).
+enum class FeedbackKind : std::uint8_t {
+    LokumKindled,   // the match strikes and Lokum's flame blooms
+    LampLit,        // a lamp catches
+    FlameOut,       // any flame put out (blown, snuffed, pinched, returned)
+    LokumSettled    // Lokum settles with a low wooden thump
+};
+std::string_view feedback_name(FeedbackKind k);
+constexpr std::int32_t max_feedback = 16;   // per update() call
+
+struct Feedback {
+    FeedbackKind kind = FeedbackKind::LokumKindled;
+    float strength = 0.0f;     // 0..1
+    float duration_s = 0.0f;
+    Vec3 pos;
+};
+
+// ------------------------------------------------------------------------------------------------
+// Lale's body: movement kept apart from the flame / hour logic, so that a later action layer
+// (jump, bounce, strike) can extend it without touching the hour code. Tonight she only walks;
+// y and vy are real state already (she stays on the ground).
+// ------------------------------------------------------------------------------------------------
+struct LaleBody {
+    float x = 6.0f;
+    float y = 0.0f;
+    float vx = 0.0f;
+    float vy = 0.0f;
+    bool on_ground = true;
+    float facing = 1.0f;
+};
+
+struct BodyParams {
+    float walk = 2.4f;
+    float hurry = 4.6f;
+    float accel = 12.0f;
+    float gravity = 9.81f;
+    float x0 = -2.0f;          // path bounds
+    float x1 = 26.0f;
+};
+
+// One fixed step of the body. move in -1..1 (0 when locked). Returns true when she turned or
+// walked (for the camera's "has moved").
+bool step_body(LaleBody& body, const BodyParams& p, float move, bool hurry, float dt);
+
 struct ThingView {
     ThingKind kind = ThingKind::Window;
     std::int32_t cottage = 0;
@@ -379,6 +423,11 @@ struct Frame {
 
     std::array<Event, max_events> events = {};   // what happened during the last update()
     std::int32_t event_count = 0;
+
+    std::array<Feedback, max_feedback> feedback = {};   // feedback events of the last update()
+    std::int32_t feedback_count = 0;
+    bool lale_on_ground = true;
+    Vec3 lale_velocity;
 };
 
 // ------------------------------------------------------------------------------------------------
