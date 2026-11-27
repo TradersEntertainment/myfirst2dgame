@@ -661,3 +661,106 @@ same, two-thirds the size. Proof: no overlap in any of the four pictures (only 1
   (`Misc/Parse.h:71`), as used by every `-Sunturn*` switch.
 - The editor setup's "skip" of a marked mesh logs nothing, so tests on the fake module should assert on the
   state record, not on a log line.
+
+---
+
+# Round 5
+
+Evidence in `auto5/`: `r5_gallery_noon.jpg` (12.5), `r5_gallery_dusk.jpg` (18.25, dial "altın saat"),
+`r5_gallery_night.jpg` (22.0), all with `-SunturnProbeFile=probe_gallery -unattended`, exit 0 in 46 s, plus
+their `SunturnDiagnostics-r5_*.txt`.
+
+## R5.1 Build
+
+Pulled to `4af2406` (Core M2 rewrite of st_sky / st_mood / st_rig / st_anim, design and toolkit work).
+`Build.bat`: **Succeeded, 0 errors, 0 warnings** (26 s). UBT recompiled st_anim, st_bind, st_camera, st_catalog,
+st_chapter_load, st_mood, st_particles, st_puzzle, st_rail, st_rules, st_sky, st_rig, st_validate,
+st_world and seven shell files. **MSVC 14.44 had no complaint about any Core file**, so there is nothing to report
+verbatim and no fallback commit was needed. After my two fixes (R5.4): Succeeded, 0 warnings (16 s).
+
+## R5.2 Import of the 14 new assets (one unattended editor start)
+
+- `found 17 meshes and 239 sounds ...; 14 to import`. Every new mesh used strategy `assettools_default`.
+  **`Sunturn setup finished: 17 meshes, 239 sounds, 0 errors (7 s)`**, no WARN / ERROR lines.
+- Slot names in `gen_manifest.json`: `cmn_lantern_post_a ['opaque', 'opaque_metal', 'emit_lamp']` (both
+  present), `cmn_flowerpot_a/b ['opaque', 'foliage']`, `kap_vine_a ['opaque', 'foliage']`, the six tufts
+  `['foliage']`, pots and crate `['opaque']`. Bounds as authored (for example lantern post 282 cm tall,
+  pot_c 31 cm; tufts start at -3 cm, i.e. slightly sunk into the ground, as authored).
+- Instanced-mesh usage: `instanced-mesh usage set on ...` for every material instance of all 14 meshes
+  (21 instances, incl. `opaque_metal`, `emit_lamp` and every `foliage`), then the new summary line
+  `instancing: 14 meshes checked, 3 skipped (marked), 0 material instances changed, 0 incomplete`.
+  The 0 is because the post-import fixup had already set the flag. The 3 calibration meshes were skipped
+  because of their marks.
+- Materials as imported (headless `-run=pythonscript` probe):
+  - Opaque slots: parent `/InterchangeAssets/gltf/MaterialInstances/MI_Default_Opaque`, base
+    `/InterchangeAssets/gltf/M_Default`; blend opaque, one-sided.
+  - **Foliage slots: parent `MI_Default_Mask_DS`** (same base), inherited **BLEND_MASKED + two-sided**,
+    `AlphaCutoff = 0.5`. The source glTF materials say `alphaMode MASK`, `doubleSided`, no explicit cutoff
+    (so the glTF default 0.5).
+  - `emit_lamp`: `EmissiveTexture` + `BaseColorTexture`, `EmissiveStrength = 8.0` (from
+    `KHR_materials_emissive_strength`).
+  - Textures: base colour JPEG 512² atlases, foliage **palette PNGs (colour type 3) with tRNS**, imported as
+    `TC_DEFAULT`, sRGB, alpha not stripped. **The alpha survived**: the cards render as cut-out blades and
+    flowers.
+  - Importer quirk: `cmn_lantern_post_a.glb` contains **one** image, but Interchange created **four** texture
+    assets (`..._atlas`, `_atlas1`, `_atlas2`, `_atlas3`), one per material and texture use. Harmless for 14
+    assets; a memory and disk cost later.
+
+## R5.3 Gallery
+
+`Content/Sunturn/Data/probe_gallery.json` (commit `210f62d`): probe.json's ground plane and path, no rows,
+board or calibration set. On the path (z = 0, x = -4.2 ... 4.2, 1.2 m apart): lantern post, crate, pot a, b, c,
+flowerpot a, b, vine. In front (z = -1.4, x = -3.0 ... 3.0): grass tufts a-c, flower tufts a-c.
+F9: `probe_gallery.json: 16 static placements, 0 calibration ids`, `lookups: 20 hits, 0 misses`, `missing: none`.
+**Closer framing: not possible.** The camera has no switch and probe files have no camera block; the
+start framing is fixed (pos (0, 2.6, -16)). Not added, as asked.
+
+What the pictures show:
+- **Tufts and pot foliage shade as soft volumes, not flat cards**: rounded clumps with continuous shading;
+  no card edge or dark backface is visible from this camera. The custom normals evidently came through
+  (Interchange kept the authored normals). Front-row tufts are slightly soft from depth of field.
+- **No dark backfaces** on the two-sided foliage at any hour.
+- **JPEG textures clean** at this distance (pot bands, crate planks, terracotta); no blocking visible.
+- **Lantern glass: lit at noon, dusk and night alike.** The shell scales `emit_*` slots by hour only for
+  **dynamic props** (`USunturnScenery::ApplyDynamics`, the `PropEmissive` path). The gallery places every asset
+  as a **static** (instanced), where no emissive control exists, so the lamp burns at its authored 8.0 all day.
+  Fix options for later: apply the emissive scale per instanced group too (one dynamic material per group), or
+  place emissive assets as props.
+- The emissive glass does not light its surroundings (there is no light component); the warm pool at the
+  post's foot is the probe's built-in candle light (x of about -4.1), not the lantern.
+- The probe's own figure ("Lale", x = -3) stands **on top of the crate** placed at x = -3.0. Built-in props are
+  fixed in code, so the gallery should leave x = -3 and x = 6 free next time.
+- At dusk and night a few vine leaves near the built-in lantern post (x = 6, 20 cd) burn nearly white: a
+  point light very close to bright two-sided cards.
+- Nothing pink, nothing missing, nothing mirrored (the lantern arm points to +X as authored). Scales look
+  right (2.82 m post, 0.74 m pot_a, 0.31 m pot_c, about 0.3 m tufts, next to the 1.25 m probe figure).
+
+## R5.4 Two small fixes
+
+- (a) `Shell/SunturnSkyRig.cpp`: `SunLight->SetForwardShadingPriority(1)` (moon stays 0), commit `77b6ad3`.
+  API: `ENGINE_API void UDirectionalLightComponent::SetForwardShadingPriority(int32 NewValue)`
+  (`Engine/Classes/Components/DirectionalLightComponent.h:320`). **Verified**: the on-screen message is gone at
+  18.25 (`r5_gallery_dusk.jpg`; it was in `auto4/r4_golden.jpg`).
+- (b) `Content/Python/sunturn_setup/runner.py` `_allow_instancing`: counts and logs
+  `instancing: N meshes checked, M skipped (marked), K material instances changed, J incomplete`
+  (commit `392cbad`). Python detail for the Linux tests: counters `checked`, `skipped`, `changed`,
+  `incomplete`; `skipped += 1` before the existing `continue`; `n_changed, complete = importer.instancing_pass(path)`;
+  `checked += 1; changed += n_changed; incomplete += (not complete)`; one `LOG.info` after the loop (also when
+  `meshes` is empty). `pipeline/tests/test_setup.py`: 70 tests OK. Real editor: the line above.
+
+## R5.5 Not verified
+
+- Close-ups of the foliage (no camera switch).
+- Lantern emissive scaling by hour (not possible for statics, see R5.3).
+
+## For the Linux gate (engine facts)
+
+- Interchange glTF: `alphaMode MASK` + `doubleSided` → parent `/InterchangeAssets/gltf/MaterialInstances/MI_Default_Mask_DS`
+  (masked, two-sided); opaque → `MI_Default_Opaque`; both on base `/InterchangeAssets/gltf/M_Default`. The glTF
+  default alpha cutoff 0.5 arrives as the scalar parameter `AlphaCutoff`.
+- Interchange creates one texture asset per material use of an image (one glTF image → `atlas`, `atlas1`, ...).
+- `KHR_materials_emissive_strength` arrives as the scalar `EmissiveStrength` on the instance.
+- In 5.8 Python, `MaterialInstanceConstant` has no `is_two_sided()` (AttributeError); read
+  `base_property_overrides.two_sided` / `blend_mode` (and `override_*`) instead; note these hold the instance's
+  values even when not overridden (the masked / two-sided values above came from there).
+- `UDirectionalLightComponent::SetForwardShadingPriority(int32)` removes the twilight on-screen message.
