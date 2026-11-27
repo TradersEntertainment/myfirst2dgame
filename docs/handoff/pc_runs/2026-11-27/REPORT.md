@@ -376,3 +376,197 @@ compiling), so it was not repeated.
   commit containing this section.
 - Engine-side leftovers outside the repo: `Saved/Crashes/UECC-Windows-9E60DE194DC3328B0919729573F1041A_0000/`
   (git-ignored), screenshots `Saved/Screenshots/WindowsEditor/ScreenShot00000-00003.png`.
+
+---
+
+# Round 3: make the probe's picture technically right
+
+Evidence: `auto3/` holds `r3_day1.jpg` (12.5), `r3_golden.jpg` (17.5), `r3_dusk.jpg` (19.5, "blue hour"),
+`r3_night.jpg` (22), `r3_dawn.jpg` (6.1), all 1920x1080 JPEG q90, their `SunturnDiagnostics-r3_*.txt`,
+and `auto_log_excerpt.txt` (day run: every LogSunturn line, every Error / Warning / ensure line, the
+TTF loading lines). Every capture exited 0 by itself.
+
+**`-unattended`**: every `-game` run in this round has it. In the engine, `FApp::IsUnattended()` is
+`FParse::Param(FCommandLine::Get(), TEXT("UNATTENDED"))` (`Runtime/Core/Private/Misc/App.cpp:274-279`).
+The Windows crash handler then sets `bNoDialog` (`Runtime/Core/Private/Windows/WindowsPlatformCrashContext.cpp:777`
+and `:977`), so on a crash the CrashReportClient is started without its user dialog. The crash
+report is still written to `Saved/Crashes`, and nothing waits for the owner. (Whether it then sends
+the report follows the editor privacy setting `bSendUnattendedBugReports`, line 783.)
+
+## R3.1 Stability (hardware ray tracing)
+
+- Found: hardware ray tracing was **never active** on this PC. The run log says
+  `LogRendererCore: Ray tracing is disabled. Reason: disabled through project setting (r.RayTracing=0)`.
+  `r.RayTracing` defaults to 0 (`Runtime/Renderer/Private/DeferredShadingRenderer.cpp:278-279`), and
+  BaseEngine.ini enables it only for iOS / Android / Mac (`[...IOSRuntimeSettings] RayTracingMode=Full`,
+  `[...AndroidRuntimeSettings] bEnableRayTracing=true`, `[...MacTargetSettings] bEnableRayTracing=true`).
+  The F9 value `r.Lumen.HardwareRayTracing = 1` was only that cvar's C++ default
+  (`Runtime/Renderer/Private/Lumen/LumenHardwareRayTracingCommon.cpp:17-18`, "when available"). So the
+  round-2 GPU hang happened with **software** Lumen + virtual shadow maps; its cause is still unknown.
+- Changed (commit `07339e8`): `DefaultEngine.ini [/Script/Engine.RendererSettings]` now has
+  `r.RayTracing=False` and `r.Lumen.HardwareRayTracing=False`. `r.RayTracing` was added to the F9 cvar list.
+  Live values in every round-3 report: `r.RayTracing = 0`, `r.Lumen.HardwareRayTracing = 0`.
+- Proof: five consecutive `-unattended` dawn captures (`dawn_s1..s5`), **all exit 0**, 46-47 s
+  each, plus 5 more round-3 captures, all exit 0. Over the whole day: 1 hang in 15 `-game` runs, none
+  since. That is evidence, not proof, that the hang is rare. If it comes back, the next suspects are
+  VSM + Lumen on the first frames (the breadcrumbs of round 2) and the 610.88 driver.
+
+## R3.2 Fonts
+
+- Found (5.8.4 source): `FCanvasSimpleTextItem` takes its font from `FSlateFontInfo::FontObject`
+  (`Engine/Public/CanvasItem.h:448-451`) and draws nothing without one
+  (`Engine/Private/UserInterface/CanvasItem.cpp:951-953`). `UFont::GetCompositeFont()`
+  (`Engine/Private/Font.cpp:419-426`) returns the UFont's own internal composite font when
+  `FontCacheType == Runtime` and `RuntimeFontSource == Asset` (the default). `FSlateFontInfo::GetCompositeFont()`
+  asks the `FontObject` through `IFontProviderInterface` (`SlateCore/Private/Fonts/SlateFontInfo.cpp:192-199`).
+- Changed (commit `17ee1aa`, `Shell/SunturnHUD.h/.cpp`): for each TTF the HUD creates
+  `NewObject<UFont>(this, NAME_None, RF_Transient)`, sets `FontCacheType = EFontCacheType::Runtime` and
+  `GetMutableInternalCompositeFont() = FCompositeFont(NAME_None, Path, EFontHinting::Default, EFontLoadingPolicy::LazyLoad)`,
+  and keeps it in `UPROPERTY() TArray<TObjectPtr<UFont>> FileFonts`. Text is drawn with
+  `FCanvasTextItem(Pos, Text, FSlateFontInfo(Font, Points), Color)`. No font asset is imported or saved;
+  the TTFs stay plain files in `Content/Sunturn/Data/fonts`. The `requires` guard and its template
+  are gone (the API is verified); the engine-font fallback stays for a missing or empty TTF.
+- Proof: F9, all runs: `font title: TTF (runtime UFont); last text 76 px em drawn 92 px tall`,
+  `font ui: ... 18 px em drawn 26 px tall`, `font hand: ... 26 px em drawn 37 px tall`. The log shows
+  Slate loading `.../fonts/title.ttf`, `ui.ttf` and `hand.ttf` from disk. The drawn height is
+  `FCanvasTextItem::DrawnSize.Y`, i.e. the face's line height (`CharacterList.GetMaxHeight()`), so
+  1.21x (title) to 1.44x (ui, hand) the em is expected, not an error. In the pictures the serif title
+  is crisp, its letter spacing works, the handwritten line uses the hand face, and the Turkish line
+  `ğüşıöçİĞÜŞÖÇâîû · — …` and "Dedem kasabanın saatini kurardı." are intact.
+- Engine APIs: `UFont` (`Engine/Classes/Engine/Font.h:109-110`, `UCLASS(MinimalAPI)`),
+  `UFont::FontCacheType` (public UPROPERTY, line 116), `EFontCacheType::Runtime` (lines 17-25),
+  `FCompositeFont& UFont::GetMutableInternalCompositeFont()` (inline, line 207),
+  `FCompositeFont(const FName& InFontName, FString InFontFilename, const EFontHinting InHinting, const EFontLoadingPolicy InLoadingPolicy)`
+  (`SlateCore/Public/Fonts/CompositeFont.h:442`), `FSlateFontInfo(const UObject* InFontObject, const float InSize, const FName& InTypefaceFontName = NAME_None, const FFontOutlineSettings& InOutlineSettings = FFontOutlineSettings())`
+  (`SlateCore/Public/Fonts/SlateFontInfo.h:236`), `FCanvasTextItem(const FVector2D&, const FText&, const FSlateFontInfo&, const FLinearColor&)`
+  (`Engine/Public/CanvasItem.h:514`), `NewObject<T>(UObject* Outer, FName, EObjectFlags)` with `RF_Transient`.
+  Stubs: the font-file `FSlateFontInfo(FString, float)` constructor and `FStandaloneCompositeFont` are no
+  longer used by the shell.
+
+## R3.3 Materials on instanced meshes
+
+- Found: the importer created, for every glTF material, a `MaterialInstanceConstant` in our folder
+  (`/Game/Sunturn/Gen/Meshes/<id>/<id>/Materials/<slot>`) whose parent is engine plugin content,
+  `/InterchangeAssets/gltf/MaterialInstances/MI_Default_Opaque`. That parent is not ours. But UE 5.8
+  material instances carry their own usage flags: `FMaterialInstanceBasePropertyOverrides::bOverride_UsageFlags`
+  and `UsageFlags` (`Engine/Public/Materials/MaterialInstanceBasePropertyOverrides.h:78, 142`),
+  `UMaterialInstance::SetUsageByFlag` (`Engine/Private/Materials/MaterialInstance.cpp:1746-1753`), and
+  overridden usage flags count as overridden base properties (line 5713), which gives the instance its
+  own static-permutation shader map (line 2422). The warning came from `UMaterialInstance::SetMaterialUsage`,
+  which only auto-fixes in the editor outside Play (`MaterialInstance.cpp`, the `GIsEditor && !bIsGame`
+  branch), so `-game` and cooked builds draw the Default Material.
+  `EMaterialUsage::MATUSAGE_InstancedStaticMeshes = 7` (`Engine/Public/Materials/MaterialInterface.h`).
+  Python names, checked in this engine with a headless `-run=pythonscript`:
+  `MaterialInstanceConstant.base_property_overrides` → struct `MaterialInstanceBasePropertyOverrides` with
+  `override_usage_flags` and `usage_flags` (ints, readable/writable via get/set_editor_property; they do not
+  appear in `dir()`). Before the fix: `override_usage_flags = 262144` (bit 18, Nanite), `usage_flags = 38010881`.
+- Changed (Python, commits `85820c9` + `c98ec65`), described for the Linux tests:
+  - `importer.py`: new constant `ISM_USAGE_BIT = 1 << 7` and new function `allow_instancing(object_path)`:
+    loads the mesh; gets `unreal.MaterialInstanceConstant` with `getattr` (returns 0 if missing); for each
+    entry of `mesh.static_materials` takes `material_interface`; skips it unless it is a
+    MaterialInstanceConstant whose `get_path_name()` starts with `/Game/`; reads
+    `base_property_overrides`; if bit 7 is already set in both `override_usage_flags` and `usage_flags`,
+    skips; otherwise ORs bit 7 into both, writes the struct back with
+    `set_editor_property("base_property_overrides", bpo)`, calls
+    `unreal.MaterialEditingLibrary.update_material_instance(mi)` and
+    `unreal.EditorAssetLibrary.save_loaded_asset(mi, False)`, logs
+    `instanced-mesh usage set on <path>`. Any exception per material is logged as a warning and skipped.
+    Returns the number changed.
+  - `importer.post_import_mesh_fixups()` calls `allow_instancing(object_path)` after the Nanite step
+    (every new mesh import).
+  - `runner._phase_discover()` calls `importer.allow_instancing(entry["path"])` for every assembled mesh
+    entry. This covers meshes skipped as up to date; it is a no-op when the flag is set, but it does load
+    every mesh once per editor start. That is fine for 3 meshes; for hundreds, a "done" mark in the state file would
+    avoid it (not done).
+  - `pipeline/tests/test_setup.py`: 59 tests OK on Windows Python 3 after the change (fake `unreal` module).
+- Proof: the setup run logged `instanced-mesh usage set on` for cal_axes `opaque`, cal_board `opaque`,
+  `emit_test`, `foliage`, and cal_cube `opaque`. The next `-game` run has **no** `LogMaterial` warning,
+  and the pictures show red / green / blue axes and checkered, labelled cubes. This holds for any
+  number of future glTF assets, because every import goes through the same fixup and nothing depends
+  on the editor auto-fixing.
+
+## R3.4 Stand-in colours
+
+- Found: `USunturnScenery::ApplyTint` set the vector parameter `Color` on BasicShapeMaterial, which
+  has no effect, so every stand-in was grey. The manifest lists `tint_opaque` (ok, `M_Sunturn_TintOpaque`,
+  parameters `BaseColor` / `Roughness`, built with `used_with_instanced_static_meshes = True` in
+  `materials.py`).
+- Changed (commit `6a8f926`, `Shell/SunturnScenery.h/.cpp`): `ApplyTint(Component, TintHex, bool bStandIn)`.
+  For stand-ins (engine shapes: `bCenteredPivot`, or missing-asset boxes: `bPlaceholder`) with
+  `tint_opaque` loadable via `USunturnAssetLibrary::LoadEnhancement`, every material slot gets
+  `Component->CreateDynamicMaterialInstance(Slot, TintMaterial)` and
+  `SetVectorParameterValue("BaseColor", linear colour)`. Otherwise the old path stays (grey fallback).
+  Missing-asset boxes should now get the intended pink (not exercised: no asset was missing).
+- Engine APIs: `virtual UMaterialInstanceDynamic* UPrimitiveComponent::CreateDynamicMaterialInstance(int32 ElementIndex, UMaterialInterface* SourceMaterial = NULL, FName OptionalName = NAME_None)`
+  (`Engine/Classes/Components/PrimitiveComponent.h:1629`), `void UMaterialInstanceDynamic::SetVectorParameterValue(FName, FLinearColor)`
+  (`Engine/Public/Materials/MaterialInstanceDynamic.h:109`), `UMeshComponent::GetNumMaterials()`
+  (`Components/MeshComponent.h:118`).
+- Proof: Lale indigo with a straw hat, houses cream, roofs terracotta, trees green, trunks brown, play
+  row cubes terracotta, ground green, path sand, lantern post dark, in every picture.
+
+## R3.5 Line of sight
+
+- Found with the real camera (pos (0, 2.6, -16), target (0, 1.6, 0), vfov 24.7 at 1920x1080; projection
+  checked against the round-2 picture): the near-row house at x = 3.5 (spans x 2..5, front face z = 4)
+  hid the z = 12 cube behind its left face and stood right behind the z = 4 cube. The **z = 40 cube
+  projects to x 1059-1081, y 478-500, which is inside the board (x 830-1090, top y ≈ 490)**. The board sits
+  at z = 3, exactly as in `pipeline/assets/cal/build_cal.py` (`PROBE`, `GAME_CAM`). So the far cube is
+  hidden by the board in `cal_scene_expected.jpg` too (it shows 4 cubes).
+- Changed (commit `2296122`): `probe.json` near house row: `"gap": [1, 6]` (removes the one house at x = 3.5).
+- Proof: cubes z = -3, 0, 4 and 12 and the board are fully visible in every round-3 picture. **The z = 40
+  cube is still hidden behind the board.** Showing it needs a calibration position change (for example the
+  cube row at x = 3.5 instead of 2.5, or the far cube alone at x of about 3.5), and the reference render
+  would have to change with it. I left that for you, because it changes the calibration layout.
+
+## R3.6 HUD smear
+
+- Found: the smear was the old fallback. `GEngine->GetLargeFont()` is an offline (bitmap-atlas) Roboto
+  scaled 3-4x (`DrawFallbackRun`, `Item.Scale`), drawn as thin light text over a bright, depth-of-field-
+  blurred background. The canvas is drawn after post-processing, so neither TSR nor motion blur
+  (`r.DefaultFeature.MotionBlur=False`) touches it.
+- Changed: nothing beyond R3.2.
+- Proof: an enlarged crop of "Kalite / Quality: start (scalability -1) + Lumen" over the bright sky in
+  `r3_day1` shows sharp glyph edges on both the bright and the dark background.
+
+## R3.7 Light (report only, no tuning)
+
+Pictures: day, golden hour, blue hour (19.5), night, dawn: all coherent, nothing pink, black or missing.
+Frame rate (smoothed, F9): day 135.7, golden 140.5, dusk 129.2, night 130.8, dawn 133.6 fps.
+
+- **Noon values** from `r3_day1` PNG (mean of a patch; scene-linear = sRGB-decoded display value, i.e. after
+  tonemapping, not HDR scene luminance):
+  sunlit ground sRGB (162, 172, 112), linear (0.36, 0.41, 0.16), patch max 180, so **no clipping**.
+  Sky (patch between the trees) sRGB (142, 165, 180), linear (0.27, 0.38, 0.46).
+  Shadowed block face (cream house front, the sun is behind the scene at elevation 63.8°): sRGB
+  (140, 127, 89), linear (0.26, 0.21, 0.10).
+  Cast shadow on the ground: sRGB (53, 54, 38), linear (0.035, 0.037, 0.019), about 11:1 below the sunlit ground.
+  Backlit dark trunks (tint #5E4B36): sRGB about (34, 22, 29).
+  Verdict: no clipping; shadowed faces of light objects are well above black; only dark-albedo objects in
+  shadow approach black. Not a plain bug, so nothing changed.
+- **Stars**: the probe's mood table has a `stars` channel (1.0 at night, 0.5 blue hour, 0.1 dawn/dusk),
+  and `SunturnProbeSky.cpp:199` copies it to `FSunturnSkyState::StarVisibility`. **Nothing reads it**: no
+  code in `SunturnSkyRig.cpp` (or anywhere else) uses `StarVisibility`. The night sky is uniform dark navy
+  (sample sRGB (0, 5, 30)) with no stars. Drawing stars needs a star layer (a sky-dome material or
+  similar), which is a new feature, so it was not added.
+- **Emissive square at night**: it is the brightest thing on the board (square sRGB (226, 224, 220) vs
+  board surface (53, 47, 46)), but it is **not clipped and shows almost no bloom** (4 px outside: (60, 53, 49);
+  15 px: (48, 43, 43)). The emissive control works: the authored `EmissiveStrength` of `cal_board/emit_test`
+  is 10.0 (read with `MaterialEditingLibrary.get_material_instance_scalar_parameter_value`), the shell
+  scales it by `0.3 + 0.7 * lamp` (1.0 at night) through `SetScalarParameterValueOnMaterials`, and
+  `EmissiveFactor` is (1, 0.86, 0.68). With the night exposure clamp (EV100 >= -0.5, bias -0.3) a strength
+  of 10 should land far above white and bloom (bloom 0.60), but the rendered value looks like a scene value
+  of about 1-2. I could not pin down why within this round (candidates: the scalar the shell sets is not
+  the one the Interchange parent multiplies; a dynamic-instance override not reaching the emit_test slot;
+  the glTF emissive unit conversion in the Interchange material). Open, with the numbers above; I changed
+  nothing.
+- Golden hour 17.5 (sun elevation 6.2°, 2.68 lux): warm low light from the left, long shadows, warm sky;
+  board readable. Dawn 6.1: pink-violet haze, fine. Blue hour 19.5: deep blue, the warm candle pool at
+  x of about -4 reads well. Night 22: dark navy, readable; the lantern head (20 cd) only glows faintly
+  (sRGB (50, 42, 38)).
+
+## R3.8 Commits of this round
+
+`07339e8` ray tracing pinned off + `r.RayTracing` in F9 · `17ee1aa` HUD TTF via run-time UFont ·
+`85820c9` setup: instanced-mesh usage on imported material instances · `6a8f926` tinted stand-ins ·
+`2296122` probe.json gap · `c98ec65` setup hardening · plus the evidence commit with this section.
+No Core file changed. No Unreal process is left running.

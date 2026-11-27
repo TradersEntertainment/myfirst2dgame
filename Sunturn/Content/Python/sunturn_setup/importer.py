@@ -153,12 +153,13 @@ def allow_instancing(object_path):
     gives it its own shaders. Only /Game/ instances are touched. Idempotent; returns how many
     materials were changed (and saved)."""
     mesh = load(object_path)
-    if mesh is None:
+    mic_class = getattr(unreal, "MaterialInstanceConstant", None)
+    if mesh is None or mic_class is None:
         return 0
     changed = 0
-    for slot in getp(mesh, "static_materials", default=None) or []:
+    for slot in getp(mesh, "static_materials", default=None, quiet=True) or []:
         mi = getp(slot, "material_interface", default=None, quiet=True)
-        if mi is None or not isinstance(mi, unreal.MaterialInstanceConstant):
+        if mi is None or not isinstance(mi, mic_class):
             continue
         path = mi.get_path_name()
         if not path.startswith("/Game/"):
