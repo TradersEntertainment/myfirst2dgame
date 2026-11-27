@@ -1,0 +1,90 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "cinematic",
+  "assetId": "sat_pot_l",
+  "set": "sat",
+  "category": "prop_small",
+  "tags": [
+    "terracotta",
+    "pot",
+    "kf1"
+  ],
+  "default_layer": "play",
+  "sway": "none",
+  "file": "sat_pot_l.glb",
+  "fileBytes": 481396,
+  "glb_sha1": "7c3f15813a113a99a2adb0c576e2cf0a5a0fe9af",
+  "bounds": {
+    "min": [
+      -0.2945,
+      0,
+      -0.2942
+    ],
+    "max": [
+      0.295,
+      0.5534,
+      0.2945
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    0.5895,
+    0.5534,
+    0.5887
+  ],
+  "origin": "ground",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 1402,
+  "budget": 12000,
+  "materials": [
+    "opaque"
+  ],
+  "textures": [
+    {
+      "name": "sat_pot_l_atlas_normal",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 250659
+    },
+    {
+      "name": "sat_pot_l_atlas_orm",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 65389
+    },
+    {
+      "name": "sat_pot_l_atlas_base",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 114595
+    }
+  ],
+  "sockets": {
+    "sit": {
+      "pos": [
+        0,
+        0.495,
+        0
+      ]
+    }
+  },
+  "preview": "previews/assets/sat/sat_pot_l.jpg",
+  "generator": "pipeline/assets/sat/pots_plants.py",
+  "source_hash": "e2e8bf9b609fd69a013199b49f8c1be4e5b399d2",
+  "kit_version": "1.0",
+  "notes": "cracked and mended with a twist of wire; the key lies under it (unseen)."
+}

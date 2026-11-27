@@ -414,7 +414,10 @@ class Gait:
         op = g.get("off_pitch", 35.0)
 
         def stance_at(tt):
-            u = ((tt - tc) % T) / (((to - tc) % T) or T)
+            if self.loop:
+                u = ((tt - tc) % T) / (((to - tc) % T) or T)
+            else:
+                u = min(1.0, max(0.0, (tt - tc) / max(to - tc, 1e-6)))
             z_shift = self.ground_shift(tc, tt % T if self.loop else tt)
             # pitch profile: heel strike -> flat by flat_in, flat until heel_off, then toe-off
             fi = g.get("flat_in", 0.15)
@@ -449,6 +452,8 @@ class Gait:
         in_stance = ((t - tc) % T) <= ((to - tc) % T) if self.loop else (tc <= t <= to)
         if in_stance:
             return stance_at(t)
+        if not self.loop:
+            return None
         # swing from liftoff (to) to next contact (tc + T)
         a_off, p_off, toe_off = stance_at(to - 1e-6)
         a_on, p_on, _ = stance_at(tc + 1e-6)
@@ -570,7 +575,21 @@ def bake_clip(sk, solver, clip, spec_clips, fps):
         if gait is not None:
             for s in ("l", "r"):
                 if s in clip["gait"]:
-                    fo[s] = gait.foot(s, t)
+                    res = gait.foot(s, t)
+                    if res is not None:
+                        fo[s] = res
+                    elif not loop:
+                        # one-shot: keyed ankle outside the stance, blended into the planted one
+                        tc, to = clip["gait"][s]["stance"]
+                        edge = tc if t < tc else to
+                        dd = abs(t - edge)
+                        bw = clip["gait"].get("blend", 0.05)
+                        if dd < bw and "leg.%s.ankle" % s in P:
+                            w = Q.smooth(1 - dd / bw)
+                            a2, p2, t2 = gait.foot(s, edge)
+                            ka = np.asarray(P["leg.%s.ankle" % s])
+                            kp = float(P.get("leg.%s.pitch" % s, [0.0])[0])
+                            fo[s] = (ka + (a2 - ka) * w, kp + (p2 - kp) * w, t2 * w)
         if gait is not None and "pole_butt" in clip["gait"]:
             pb = clip["gait"]["pole_butt"]
             P["pole.butt"] = pole_butt(pb, t, duration, gait)

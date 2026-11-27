@@ -1,0 +1,89 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "cinematic",
+  "assetId": "sat_pot_s",
+  "set": "sat",
+  "category": "prop_small",
+  "tags": [
+    "terracotta",
+    "pot",
+    "kf1"
+  ],
+  "default_layer": "play",
+  "sway": "none",
+  "file": "sat_pot_s.glb",
+  "fileBytes": 314240,
+  "glb_sha1": "4e9ef4eeff698f6e2a4413a2a35526c5c9d3550f",
+  "bounds": {
+    "min": [
+      -0.1179,
+      0,
+      -0.1173
+    ],
+    "max": [
+      0.1176,
+      0.2212,
+      0.1176
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    0.2355,
+    0.2212,
+    0.2349
+  ],
+  "origin": "ground",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 892,
+  "budget": 12000,
+  "materials": [
+    "opaque"
+  ],
+  "textures": [
+    {
+      "name": "sat_pot_s_atlas_normal",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 173216
+    },
+    {
+      "name": "sat_pot_s_atlas_orm",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 39451
+    },
+    {
+      "name": "sat_pot_s_atlas_base",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 68927
+    }
+  ],
+  "sockets": {
+    "sit": {
+      "pos": [
+        0,
+        0.198,
+        0
+      ]
+    }
+  },
+  "preview": "previews/assets/sat/sat_pot_s.jpg",
+  "generator": "pipeline/assets/sat/pots_plants.py",
+  "source_hash": "ba2a7eed3f2fd58fa63d785570e7d350cfe22ff3",
+  "kit_version": "1.0"
+}

@@ -125,7 +125,7 @@ bell and the swinging signs, A8 hit-stop (even durations, repeats, rolling cap 1
 presentation while every gameplay timer is held), the rumble mixer (§6.1: max per motor, classes, ducking, silences
 that never mute class 2, floor, link bonus cap) producing two levels per frame, camera kicks, keyboard substitutes
 (sub-bass layer, 2-frame emissive flash). Keyboard map: J / LMB strike, **K / RMB cap** (F also), S down, Space jump;
-pad: X, LB, stick-down cone (A2.2 of §2.2: y ≤ −0.5 and |x| ≤ 0.7·|y|), A.
+pad: X, LB, the stick-down cone of ACTION §2.2 (y ≤ −0.5 and |x| ≤ 0.7·|y|), A.
 
 Native tests: on the lamp-post layout of ACTION §2.6, from 1.2 m away at rest, the sweep chooses the **port**
 (never bar, crown or bracket); with a karaltı stand-in in the arc it chooses the karaltı; the overwrite margin is

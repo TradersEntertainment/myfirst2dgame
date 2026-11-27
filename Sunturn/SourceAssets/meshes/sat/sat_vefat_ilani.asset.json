@@ -1,0 +1,82 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "cinematic",
+  "assetId": "sat_vefat_ilani",
+  "set": "sat",
+  "category": "prop_small",
+  "tags": [
+    "paper",
+    "notice",
+    "kf1"
+  ],
+  "default_layer": "play",
+  "sway": "none",
+  "file": "sat_vefat_ilani.glb",
+  "fileBytes": 57980,
+  "glb_sha1": "079d65873de20a61f4a0b5b42535d01835672dc0",
+  "bounds": {
+    "min": [
+      -0.105,
+      -0.3,
+      -0.047
+    ],
+    "max": [
+      0.105,
+      0,
+      -0.001
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    0.21,
+    0.3,
+    0.046
+  ],
+  "origin": "custom",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 272,
+  "budget": 12000,
+  "materials": [
+    "opaque"
+  ],
+  "textures": [
+    {
+      "name": "sat_vefat_ilani_atlas_normal",
+      "mime": "image/jpeg",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 20680
+    },
+    {
+      "name": "sat_vefat_ilani_atlas_orm",
+      "mime": "image/jpeg",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 2979
+    },
+    {
+      "name": "sat_vefat_ilani_atlas_base",
+      "mime": "image/jpeg",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 24411
+    }
+  ],
+  "sockets": {},
+  "preview": "previews/assets/sat/sat_vefat_ilani.jpg",
+  "generator": "pipeline/assets/sat/clock_parts.py",
+  "source_hash": "0058a212de2107a2287ec3d4903f199f759288f2",
+  "kit_version": "1.0",
+  "notes": "origin = the pin; the printed notice hangs below it; no name, nothing readable."
+}

@@ -1,0 +1,5 @@
+{"format": "charmotion-pose/1", "name": "walk_down",
+ "about": "Walk, the weight lands in the right leg: knee gives, the left hip drops.",
+ "pelvis": {"pos": [0, -0.038, 0], "rot": [-3, -3, -3]},
+ "fk": {"spine_01": [-1, 1, 1], "spine_02": [0, 1, 1], "spine_03": [0, 1, 0], "spine_05": [1, 1, 0], "neck_01": [2, 0, 0], "head": [0, 0, 0]},
+ "head_level": 0.5}

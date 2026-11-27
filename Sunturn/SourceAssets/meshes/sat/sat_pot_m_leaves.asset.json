@@ -1,0 +1,64 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "cinematic",
+  "assetId": "sat_pot_m_leaves",
+  "set": "sat",
+  "category": "shrub",
+  "tags": [
+    "plant",
+    "kf1"
+  ],
+  "default_layer": "play",
+  "sway": "tuft",
+  "file": "sat_pot_m_leaves.glb",
+  "fileBytes": 30956,
+  "glb_sha1": "02958ca7d33e917a150e8f2b3ee43921ec5ea772",
+  "bounds": {
+    "min": [
+      -0.2481,
+      0,
+      -0.1619
+    ],
+    "max": [
+      0.1685,
+      0.3322,
+      0.1351
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    0.4166,
+    0.3322,
+    0.297
+  ],
+  "origin": "ground",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 246,
+  "budget": 30000,
+  "materials": [
+    "foliage",
+    "opaque"
+  ],
+  "textures": [
+    {
+      "name": "sat_pot_m_leaves_cards",
+      "mime": "image/png",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 19304
+    }
+  ],
+  "sockets": {},
+  "preview": "previews/assets/sat/sat_pot_m_leaves.jpg",
+  "generator": "pipeline/assets/sat/pots_plants.py",
+  "source_hash": "6a7f05cc6ddd70f3aa6b2f6eeefce275c9e5ba92",
+  "kit_version": "1.0",
+  "notes": "plain leaves; the snail sits on the pot rim (an opaque part)."
+}

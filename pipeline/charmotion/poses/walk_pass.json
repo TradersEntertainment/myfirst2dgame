@@ -1,0 +1,5 @@
+{"format": "charmotion-pose/1", "name": "walk_pass",
+ "about": "Walk, passing: the body vaults over the straight right leg, pelvis highest.",
+ "pelvis": {"pos": [0, 0.004, 0], "rot": [-3, 0, -2]},
+ "fk": {"spine_01": [-1, 0, 0.5], "spine_02": [0, 0, 0], "spine_03": [0, 0, 0], "spine_05": [1, 0, 0], "neck_01": [2, 0, 0], "head": [0, 0, 0]},
+ "head_level": 0.5}

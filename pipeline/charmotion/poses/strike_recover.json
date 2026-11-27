@@ -1,0 +1,5 @@
+{"format": "charmotion-pose/1", "base": "strike_follow", "name": "strike_recover",
+ "about": "Recovery: the pole comes back up to a low guard, weight back between the feet.",
+ "pelvis": {"pos": [0, -0.045, -0.02], "rot": [-7, -4, 0]},
+ "fk": {"spine_01": [-2, -2, 0], "spine_02": [-2, -2, 0], "spine_03": [-1, -1, 0], "spine_05": [0, -1, 0], "neck_01": [3, 0, 0], "head": [0, 0, 0]},
+ "pole": {"grip": [-0.06, 1.05, -0.3], "angle": -8, "slide": 0.12, "side": -3}}

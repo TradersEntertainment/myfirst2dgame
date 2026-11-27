@@ -1,0 +1,12 @@
+{"format": "charmotion-pose/1", "name": "idle_a",
+ "about": "Idle, weight on the LEFT leg (LALE 1.1): pelvis over the left foot, left hip up, right knee soft, shoulders level against the hip; the pole planted upright beside the right foot, right hand on it, left hand hanging. Split stance (left foot ahead) so that the stop and the strike settle into it without a step.",
+ "pelvis": {"pos": [0.03, -0.018, 0.02], "rot": [-1, 5, 4]},
+ "fk": {"spine_01": [-1, -1, -2], "spine_02": [-1, -1, -2], "spine_03": [1, -1, -1], "spine_04": [1, 0, 0], "spine_05": [2, -1, 0],
+        "neck_01": [-2, 2, 0], "neck_02": [-2, 1, 0], "head": [-4, 3, 1]},
+ "legs": {"l": {"ankle": [0.1, 0.126, -0.08], "pitch": 0, "knee": 4},
+          "r": {"ankle": [-0.1, 0.126, 0.22], "pitch": 0, "knee": 18}},
+ "arms": {"l": {"wrist": [0.2, 0.84, 0.03], "elbow": [0.3, -0.2, 1.0], "clavicle": [0, 0, -3]},
+          "r": {"elbow": [-0.6, -0.5, 0.6]}},
+ "hands": {"l": {"fist": 0.35}, "r": {"fist": 1.0}},
+ "pole": {"butt": [-0.34, 0.0, -0.06], "angle": 87, "slide": 1.12, "side": -3},
+ "head_level": 0.0}

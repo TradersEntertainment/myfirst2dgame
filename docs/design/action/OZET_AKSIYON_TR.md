@@ -1,59 +1,68 @@
 # Aksiyon katmanı — bir sayfalık özet (sahibi için)
 
-Tam tasarım: `docs/design/ACTION.md` (İngilizce; tasarımcı, mühendis ve animatör için). Bu sayfa onun
-özeti. Buradaki bütün sayılar başlangıç değeri; asıl karar, düzeneği senin elinde denediğinde verilecek.
+Tam tasarım: `docs/design/ACTION.md` (İngilizce, bağlayıcı). Bu sayfa onun özeti. Tasarım yazıldıktan sonra üç
+eleştirmen ona saldırdı (biri başparmağın gözüyle, biri kural ve ton gözüyle, biri maliyet gözüyle); 59 bulgunun
+hepsine tek tek cevap verildi ve tasarım buna göre değişti. Sayıların hepsi başlangıç değeri: son kararı sen,
+elinde deneyince vereceksin.
 
-## Ne seçildi, neden
-Altı tasarım yarıştı, üç jüri (his, ruh, yapılabilirlik) üçü de aynı tasarımı seçti: **"Tek Nefes"**.
-Sebep: vuruş, oyunun kuralının kendisi. Sırık bir fenere değince iki alev buluşur, daha yeni yakılan
-saatini verir. Kuralı oyundan çıkarırsan vuruş bir işe yaramaz. Üstelik en az parçayla en çok hissi veren,
-küçük bir ekibin gerçekten parlatabileceği tasarım bu. Diğer tasarımların en iyi fikirleri buna eklendi.
+## Ellerinle ne yapacaksın
+Lale'nin elinde dedesinin fener sırığı var: 1,8 metre, ucunda pirinç başlıklı bir fitil. Bu sırık üç şey birden:
+**zıplamak**, **vurmak** ve **bir saati taşımak** için.
 
-## Lale'nin elindekiler
-- **Sek (zıpla):** basınca bir adımda yerden kalkar; koşarak ≈ 2,5 m uzağa gider. Ağır bir paltolu kadın,
-  çizgi film kahramanı değil.
-- **Vur:** dedesinin fener sırığı. Fenere vurursa alevler buluşur; havada **aşağı + vur** ile parlak demire
-  çakıp sıçrar (son anda basarsa daha yükseğe); koşarken **aşağı + vur** ile sırığa dayanıp 4 m'lik
-  boşluk aşar.
-- **Kapa (LB / F):** sırığın başlığını kapatır. Kapalı sırık bir fenerin saatini **alır**, taze yanan sırık
-  bir sonrakine **verir**: "zamanı sopayla kopyala-yapıştır".
-- **Yuva:** yanan sırığı demir bir halkaya dikip tutarsa ışığı orada kalır; bırakınca her şey bir anda
-  yetişir ve yanındaki kapak, tahta ya da vinç onu karşıya fırlatır. Her bölümün en büyük hareketi bu.
-- **Asılma (sonra):** fener kollarına takılıp sallanmak; düzenekte denenecek, gerekirse eklenecek.
-- Atılma (dash), çift zıplama, duvar koşusu, can, puan, sayaç **yok**.
+- **Sek (zıpla):** Tuşa bastığın anda yerden kalkar. Koşarak ≈ 2,5 m gider. Ağır paltolu bir kadın, çizgi film
+  kahramanı değil; ama kolda hafif ve hızlı.
+- **Vur:** Sırığı savurursun. Bir fenerin ağzına değerse iki alev buluşur ve **daha yeni yakılan saatini verir**.
+  Yani vuruş, oyunun kuralının kendisi.
+- **Havada aşağı + vur:** Parlak demire çakar, sırığın üstünden sıçrarsın. **Son anda basarsan daha yükseğe.**
+- **Koşarken aşağı + vur:** Sırığa dayanıp boşluğun üstünden atlarsın.
+- **Kapa (LB / K):** Başlık kapanır, sırık söner. Kapalı sırıkla bir fenere vurursan **onun saatini alırsın**,
+  hemen ardından bir sonraki fenere vurursan **o saati verirsin**: zamanı sopayla kopyala-yapıştır. Bir fenerin ya
+  da Lokum'un yanında basılı tutarsan o alevi söndürürsün.
+- **Yuva:** Yanan sırığı demir bir halkaya dikip tutarsan ışığın orada kalır; bırakınca her şey yetişir.
+- Atılma, çift zıplama, can, puan, sayaç **yok**. Az tuş, her biri doğru ses veren bir çalgı gibi.
 
-## "Kombo" = tek nefes
-Ayakları yerden kesildiği andan durana kadar bir nefes. Her yeni dokunuş bir halka: kasabanın durmuş
-saat kulesinin melodisinden bir nota daha çalar, sırığın alevi biraz daha uzar, Lale biraz daha hızlı
-koşar, nefesini tutar. Durunca nefesini bırakır ve sokak arkasında cevap verir: pencereler açılır, kediler
-kalkar. Hiç yazı, hiç sayı yok. Bütün oyun boyunca parça parça çaldığın melodiyi, Lale saati kurduğunda
-ilk kez bütün olarak duyarsın.
+## Neden eğlenceli olacak
+- **Tek nefes (kombo):** Ayakların yerden kesildiği andan durana kadar bir nefes. Her yeni dokunuş bir halka:
+  sırığın ucundan uzayan bir **kıvılcım izi** havada kalır, Lale biraz daha hızlı koşar, her halkada sokağın
+  demirinden bir nota çalar, her dört halkada kasaba bir kez cevap verir (güvercinler havalanır, tenteler
+  titrer). Durunca Lale nefesini bırakır ve sokak arkasında, verdiğin saatlerle uyanır. Hiç yazı, hiç sayı yok.
+- **El hissi:** Her temasta dünya bir an durur, **yalnızca alev kıpırdamaya devam eder**. Titreşim ses gibi
+  yazıldı: ağırlık alçak motorda, keskinlik yüksek motorda; "veriyor", "alıyor" ve "hayır" ayrı ayrı hissedilir.
+  En güçlü titreşim bölüm başına bir kez, oyun boyunca tek bir en büyük an: saatin ilk kez çaldığı an. Klavyede
+  titreşim yerine derin bir bas ve vurulan demirde kısa bir parlama.
+- **Ustalık:** Her zamanlı hareketin iki derecesi var, "başarısız" diye bir derece yok. Yüksek yollar ustalara,
+  alçak yol herkese açık; düşen hiçbir zaman başa dönmez.
 
-## Titreşim, donma, ses
-İki motorlu sıradan bir kol için her olaya ayrı bir desen: ağırlık (alçak motor) ve keskinlik (yüksek
-motor). Her temasta dünya birkaç kare donar, **yalnızca alev kıpırdamaya devam eder**. En güçlü titreşim
-yalnızca iki yerde: her bölümün yuva fırlatması ve bir insanın iki yarısının kavuştuğu an. Klavye
-oynayanlara titreşim yerine derin bir bas sesi ve vurulan demirde kısa bir parlama. Dedenin fenerini
-söndürürken hiçbir şey titremez.
+## Hikâyede ne anlama geliyor
+- Sabah, cenazenin ertesi günü, Lale yalnızca yürür ve zıplar. Sırığı dedesinin tezgâhında, başlığı yarım takılı
+  bulur ve **onun son tamirini bitirir**. Sırıktaki ilk ateş, dedesinin yarım kalan işini tamamlamaktır.
+- Prolog'un sonunda **"Son Tur"**: dedesinin her akşam alışkanlıkla yaktığı altı eski yağ lambası. Lale onun
+  fenerinden 18:47'yi alıp merdivenli sokaktan inerken lambaları bir bir yakar; pencerelerde komşular sabahın
+  beşinde onun akşamını yaşar.
+- Akşam sokaklarında **karaltılar** var: insanların akşam yarıları. Kimse vurulmaz, kimse ölmez. Doğru sabah
+  saatini taşıyan sırığı başının üstünden geçirince, kafesin üstünden örtü kaldırır gibi **gecesini kaldırırsın**;
+  bir an yüzü görünür, Lale'ye değil kendi penceresine dönük. Kendi sabah saatinin ışığı onu yatıştırır ve
+  arkandan gelir. Yanlış saat içinden geçer, zarar vermez. Akşam ateşine uzanırlar; fazla yaklaşırsan yalnızca
+  sırıktaki ateşi söndürürler. **Kaybedilebilecek tek şey o ateş**; bedeli yanan bir aleve geri yürümek.
+- Kulenin durmuş saatinin melodisi oyun boyunca hiç çalmaz. Finalde Lale saati kurduğunda ilk kez bütün olarak
+  duyulur ve içinde, senin oynadığın notaların aralıkları gizlidir.
+- Dedenin fenerini söndürürken hiçbir şey titremez: tuşu bütün oyun boyunca tutmayı öğrenen başparmağından,
+  sonunda bırakması istenir. Bırakmak, nefesi vermektir.
 
-## Karaltılar (akşamın "canavarları")
-Kimse öldürülmez. Sahibinin sabah saatini taşıyan sırıkla tek bir vuruş, üstündeki geceyi halıdan toz
-silker gibi döker; bir an yüzü görünür, Lale'ye değil kendi penceresine dönük. Sonra onu sakinleştiren
-kural olur: kendi sabah ışığı, Lale'nin tuttuğu ışık ya da aynı nefeste ikinci bir dokunuş. Yanlış saat
-içinden geçer, karaltı büyür. Fazla yaklaşırsa yalnızca sırıktaki ateşi söndürür. **Kaybedilebilecek tek
-şey sırıktaki ateş**; bedeli yanan bir aleve geri yürümek. Lale düşüp ölmez, hiçbir ilerleme geri gitmez.
+## İlk ne deneyeceksin: "his laboratuvarı"
+Beyaz ışık maketinin yanında 60 metrelik bir sokak, aynı tebeşir beyazı görünüşte (oyunun görüntüsü değil).
+Sırayla: **(0)** önce kolunun iki motorunu gerçekten hissettiğini doğrulayan bir titreşim sayfası; **(A)** yalnızca
+beden: zıplama doğru mu; **(B)** vuruş ve çakma; **(C)** tek nefes, kopyala-yapıştır, sırıkla atlama, yuva;
+**(D)** insan biçimli bir karaltı. Her adımdan sonra sana birkaç soru soracağız; sen "evet, bu güzel" demeden bir
+sonrakine geçilmez. En katı soru: "Karanlık figüre ne yaptın?" — cevabında "vurdum, dövdüm" geçmemeli.
 
-## Önce ne yapılacak: "his laboratuvarı"
-Beyaz ışık maketinin yanına 60 metrelik bir sokak: önce yalnızca beden (zıplama doğru mu), sonra vuruş
-ve çakma, sonra tek nefes ve kopyala-yapıştır, en son insan biçimli bir karaltı. Her adım senin elinde
-"evet, bu güzel" demeden bir sonrakine geçilmez. En katı sınav: beş kişiden hiçbiri karaltıya vuruşu
-"dövmek" diye anlatmamalı.
+## Senden beklenen kararlar (evet / hayır)
+1. Sürüm 1 tek kasabada, Saatli'de mi geçsin? (Önerim: evet.)
+2. Karaltı yalnızca sırıktaki ateşi söndürebilsin, başka hiçbir şeyi alamasın mı? (Önerim: evet.)
+3. Fırlatan kapaklar ve tahtalar (eski tasarımdaki büyük fırlatmalar) çıkarılsın mı? (Önerim: evet; en büyük an
+   mükemmel bir sırık atlayışı ve uzun bir nefes.)
+4. Asılıp sallanma, ancak laboratuvar sıkıcılık gösterirse eklensin mi? (Önerim: evet.)
+5. Saatli'nin sokak lambaları elektrikli kalsın mı? (Önerim: evet; dedenin altı yağ lambası ayrı bir ritüel.)
 
-## Senden ya da yönetmenden beklenen kararlar
-1. Bir kasaba mı, dünya yolculuğu mu (bölüm sahneleri buna göre yerleşecek).
-2. Saatli'nin sokak lambaları elektrikli kalsın mı (şimdilik evet; dedenin kendi altı eski gaz lambası
-   ayrı bir ritüel olarak eklendi).
-3. Laboratuvardan sonra: asılma gerekli mi, karaltı tek vuruşla mı üç vuruşla mı.
-
-Emin olmadığımız şeyler dürüstçe yazıldı: hissin kendisi, titreşim komutunun senin bilgisayarında
-çalışması ve karaltı vuruşunun tonu ancak senin elinde anlaşılacak.
+Emin olmadığımız şeyler dürüstçe yazıldı: hissin kendisi, titreşim komutunun senin bilgisayarında çalışması ve
+karaltı sahnesinin tonu ancak senin elinde anlaşılacak.

@@ -1,0 +1,9 @@
+{"format": "charmotion-pose/1", "name": "jump_takeoff",
+ "about": "Running jump, the step after the press (ACTION: feet leave the ground within one step; LALE 9.3 zero anticipation): the right toe still pushing, the left knee driven up, the left arm thrown forward-up, the pole kept in the trail carry.",
+ "pelvis": {"pos": [0, -0.02, -0.01], "rot": [-10, 6, 0]},
+ "fk": {"spine_01": [-2, -3, 0], "spine_02": [-1, -3, 0], "spine_03": [1, -2, 0], "spine_05": [3, -2, 0], "neck_01": [5, 0, 0], "neck_02": [2, 0, 0], "head": [0, 0, 0]},
+ "legs": {"l": {"ankle": [0.09, 0.42, -0.18], "pitch": 15}, "r": {"ankle": [-0.08, 0.2, 0.42], "pitch": 50}},
+ "arms": {"l": {"wrist": [0.12, 1.26, -0.2], "elbow": [0.4, -0.9, 0.4]}, "r": {"elbow": [-0.3, -0.3, 1.0]}},
+ "hands": {"l": {"fist": 0.5}, "r": {"fist": 1.0}},
+ "pole": {"grip": [-0.25, 0.9, 0.06], "angle": 158, "slide": 1.0, "side": -3},
+ "head_level": 0.5}

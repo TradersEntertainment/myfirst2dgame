@@ -1,0 +1,93 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "cinematic",
+  "assetId": "sat_plane_fore",
+  "set": "sat",
+  "category": "tree",
+  "tags": [
+    "tree",
+    "plane",
+    "framer",
+    "kf1"
+  ],
+  "default_layer": "fore",
+  "sway": "canopy",
+  "file": "sat_plane_fore.glb",
+  "fileBytes": 530652,
+  "glb_sha1": "02da37088d8a83c455121b1fe4198d764cd82585",
+  "bounds": {
+    "min": [
+      -5.4963,
+      -0.05,
+      -1.4746
+    ],
+    "max": [
+      1.4406,
+      9.8446,
+      1.2759
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    6.9369,
+    9.8946,
+    2.7505
+  ],
+  "origin": "ground",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 1098,
+  "budget": 70000,
+  "materials": [
+    "opaque",
+    "foliage"
+  ],
+  "textures": [
+    {
+      "name": "sat_plane_fore_bark_normal",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 320823
+    },
+    {
+      "name": "sat_plane_fore_bark_orm",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 6432
+    },
+    {
+      "name": "sat_plane_fore_bark_base",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 130316
+    },
+    {
+      "name": "sat_plane_fore_leaves",
+      "mime": "image/png",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 18544
+    }
+  ],
+  "sockets": {},
+  "preview": "previews/assets/sat/sat_plane_fore.jpg",
+  "generator": "pipeline/assets/sat/backdrop.py",
+  "source_hash": "11c53d5bd8ed539aca511657053601595e0faea3",
+  "kit_version": "1.0",
+  "notes": "foreground framer at the right: an old plane trunk leaning in, one low branch reaching left."
+}

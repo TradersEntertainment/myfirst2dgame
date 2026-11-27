@@ -1,0 +1,5 @@
+{"format": "charmotion-pose/1", "name": "walk_up",
+ "about": "Walk, up: the right heel rises, the body falls forward into the next step.",
+ "pelvis": {"pos": [0, -0.008, -0.005], "rot": [-3, 3, 0]},
+ "fk": {"spine_01": [-1, -1, 0], "spine_02": [0, -1, 0], "spine_03": [0, -1, 0], "spine_05": [1, -1, 0], "neck_01": [2, 1, 0], "head": [0, 1, 0]},
+ "head_level": 0.5}

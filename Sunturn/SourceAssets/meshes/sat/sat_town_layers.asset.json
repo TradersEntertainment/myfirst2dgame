@@ -1,0 +1,83 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "cinematic",
+  "assetId": "sat_town_layers",
+  "set": "sat",
+  "category": "far_silhouette",
+  "tags": [
+    "town",
+    "far",
+    "kf1"
+  ],
+  "default_layer": "distant",
+  "sway": "none",
+  "file": "sat_town_layers.glb",
+  "fileBytes": 120348,
+  "glb_sha1": "1ccfbfc60358bca5b1f7336d8b8efe813901b157",
+  "bounds": {
+    "min": [
+      -70.3,
+      -5.6416,
+      23.8529
+    ],
+    "max": [
+      97.7734,
+      49.504,
+      167.7556
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    168.0734,
+    55.1456,
+    143.9027
+  ],
+  "origin": "custom",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 1538,
+  "budget": 8000,
+  "materials": [
+    "opaque",
+    "emit_window"
+  ],
+  "textures": [
+    {
+      "name": "sat_town_layers_atlas_normal",
+      "mime": "image/jpeg",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 3359
+    },
+    {
+      "name": "sat_town_layers_atlas_orm",
+      "mime": "image/jpeg",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 1830
+    },
+    {
+      "name": "sat_town_layers_atlas_base",
+      "mime": "image/jpeg",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 7719
+    }
+  ],
+  "sockets": {},
+  "preview": "previews/assets/sat/sat_town_layers.jpg",
+  "generator": "pipeline/assets/sat/backdrop.py",
+  "source_hash": "a2b92aeffff6b23e57a3714e68edf5cc2a031112",
+  "kit_version": "1.0",
+  "notes": "origin = scene (105, 0, 0); three layers of the town stepping up the hill behind (z 26 / 60 / 150), a minaret, chimneys, a few early windows."
+}

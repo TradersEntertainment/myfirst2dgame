@@ -1,0 +1,112 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "cinematic",
+  "assetId": "sat_house_row",
+  "set": "sat",
+  "category": "building",
+  "tags": [
+    "lime",
+    "stone",
+    "house",
+    "kf1"
+  ],
+  "default_layer": "play",
+  "sway": "none",
+  "file": "sat_house_row.glb",
+  "fileBytes": 2396744,
+  "glb_sha1": "3bc91000e7f274a8d4b92f4f89e8d97e3ec6e64f",
+  "bounds": {
+    "min": [
+      -5.25,
+      0,
+      -0.5
+    ],
+    "max": [
+      5.25,
+      5.8,
+      2.5
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    10.5,
+    5.8,
+    3
+  ],
+  "origin": "custom",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 1424,
+  "budget": 200000,
+  "materials": [
+    "opaque",
+    "opaque_roof"
+  ],
+  "textures": [
+    {
+      "name": "sat_house_row_wall_normal",
+      "mime": "image/jpeg",
+      "size": [
+        2048,
+        2048
+      ],
+      "bytes": 1203259
+    },
+    {
+      "name": "sat_house_row_wall_orm",
+      "mime": "image/jpeg",
+      "size": [
+        2048,
+        2048
+      ],
+      "bytes": 521214
+    },
+    {
+      "name": "sat_house_row_wall_base",
+      "mime": "image/jpeg",
+      "size": [
+        2048,
+        2048
+      ],
+      "bytes": 354526
+    },
+    {
+      "name": "sat_house_row_roof_normal",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 151675
+    },
+    {
+      "name": "sat_house_row_roof_orm",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 6816
+    },
+    {
+      "name": "sat_house_row_roof_base",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 107434
+    }
+  ],
+  "sockets": {},
+  "preview": "previews/assets/sat/sat_house_row.jpg",
+  "generator": "pipeline/assets/sat/backdrop.py",
+  "source_hash": "ed21ec1cc2c19d3b7240d07807ccbf5d9b798de9",
+  "kit_version": "1.0",
+  "size_reason": "three façades and their roofs in two 2048 atlases",
+  "notes": "origin = scene (114.8, 0, 1.30); the street lamp hangs on the middle house at x 116."
+}

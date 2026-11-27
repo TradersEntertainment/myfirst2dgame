@@ -1,0 +1,90 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "cinematic",
+  "assetId": "sat_lantern_bracket",
+  "set": "sat",
+  "category": "prop_small",
+  "tags": [
+    "iron",
+    "bracket",
+    "kf1"
+  ],
+  "default_layer": "play",
+  "sway": "none",
+  "file": "sat_lantern_bracket.glb",
+  "fileBytes": 151916,
+  "glb_sha1": "ffcaabf3fb0eef6176be59db8358c7dbd5ecb021",
+  "bounds": {
+    "min": [
+      -0.0225,
+      -0.2253,
+      -0.2115
+    ],
+    "max": [
+      0.0225,
+      0.0497,
+      0.0004
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    0.045,
+    0.275,
+    0.2119
+  ],
+  "origin": "custom",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 850,
+  "budget": 12000,
+  "materials": [
+    "opaque"
+  ],
+  "textures": [
+    {
+      "name": "sat_lantern_bracket_atlas_normal",
+      "mime": "image/jpeg",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 66872
+    },
+    {
+      "name": "sat_lantern_bracket_atlas_orm",
+      "mime": "image/jpeg",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 27281
+    },
+    {
+      "name": "sat_lantern_bracket_atlas_base",
+      "mime": "image/jpeg",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 21549
+    }
+  ],
+  "sockets": {
+    "hang": {
+      "pos": [
+        0,
+        -0.22,
+        -0.2
+      ]
+    }
+  },
+  "preview": "previews/assets/sat/sat_lantern_bracket.jpg",
+  "generator": "pipeline/assets/sat/lantern_bracket.py",
+  "source_hash": "2399ba70b5275e29a6f7841cf7ad8f261ca74605",
+  "kit_version": "1.0",
+  "notes": "origin = wall fixing; the lantern ring hangs 0.22 below it, 0.20 out from the wall."
+}

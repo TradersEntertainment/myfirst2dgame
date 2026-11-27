@@ -17,8 +17,9 @@ from . import common, pose as posemod, stage
 KEY_POSE = 'p8_diz_cokme'
 
 
-def render_key(F, pose, path, res=(1920, 1080), samples=160, log=None, side='right', fstop=2.0,
-               lens=90.0, candle_w=12.0, match_w=3.0, moon=1.0, sky=0.5, exposure=0.0, yaw=None, wall_back=2.5, flame_at=(0.64, 0.64)):
+def render_key(F, pose, path, res=(1920, 1080), samples=160, log=None, side='left', fstop=1.6,
+               lens=90.0, candle_w=8.0, match_w=2.0, moon=3.0, sky=1.6, exposure=0.6, yaw=-62.0, wall_back=3.0,
+               flame_at=(0.64, 0.70), frame=1.9):
     log = log if log is not None else []
     r = posemod.apply(F, pose, log)
     made = posemod.build_props(F, pose, r, log, lit=True)
@@ -46,7 +47,7 @@ def render_key(F, pose, path, res=(1920, 1080), samples=160, log=None, side='rig
     chest = 0.62 * (head.z) + 0.1
     mid = (flame + head) / 2
     fov = 2 * math.atan(cd.sensor_height / 2 / lens)
-    frame_h = 1.95 * F.height / 1.66
+    frame_h = frame * F.height / 1.66
     d = (frame_h / 2) / math.tan(fov / 2)
     cam.location = (mid.x, mid.y - d, chest)
     cam.rotation_mode = 'XYZ'

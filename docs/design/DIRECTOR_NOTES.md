@@ -163,3 +163,29 @@ Two points where this design meets the action layer (`ACTION.md`), decided so th
   push-out for thigh, calf, spine and clavicle; a ground half-space; a per-chain runtime weight; a twist
   limit). The evidence decides whether that addition enters the core as part of M3b.
 
+## 10. The action layer is signed (2026-11-27, night) — `docs/design/ACTION.md`, revision 2, "Tek Nefes"
+Six designs competed, three judges (feel, soul, build) chose the same one, three stress tests (the thumb; the
+rule and the tone; the cost) returned 59 findings, and the lead designer decided every one (ACTION.md
+Appendix B; none rejected outright). The document, the 27 dated marks it made in `MECHANIC.md`, the marks in
+`CHAPTERS_V2.md` and `CORE_DELTA.md` (§10 is new) and the brief `docs/handoff/briefs/feel_lab.md` are
+**binding**. The owner's page is `docs/design/action/OZET_AKSIYON_TR.md`. In ten words: plant for height,
+sweep for fire; a capped pole listens.
+
+The director's decisions on what it left open:
+- **Saatli's street lamps stay electric** (Q9: no); his six oil lamps on the tower lane carry P's set piece.
+- **The pole**: ACTION's numbers, LALE.md's look (the amendment at the head of `LALE.md` §7): 1.80 m, three ash
+  sections on brass sleeves, folded on the bag strap by morning, joined at dusk; hook + lidded wick cup; the
+  iron butt plants.
+- **The lab's code is the game's code** (stress finding C1, accepted): `st_body`, `st_strike`, `st_breath`,
+  `st_feedback`, `st_karalti` are written once, in `Core/`, with a native test for every number, by the feel
+  lab's engineers; the lab itself only builds a strip beside the maquette. Core M3 (running tonight) leaves the
+  seam for them (a replaceable body, named step slots, a hold of N steps) and does not write them.
+- **The karaltı is lifted, never struck** (the hook end passes over its head; no contact, no freeze), and the
+  first question of that phase's gate is the owner's own description of what they did to the figure.
+- **Order of building**: phase 0 (rumble on the owner's own pad) and phase A (the body) are built now, in one
+  step, because neither needs the other; B, C, D each wait for the owner's hands on the phase before
+  (`feel_lab.md`). Where the owner is away, the replay measures and the director decide, and the owner's word
+  overrides afterwards.
+- **One town or the journey** (Q11) is still the owner's; the slice the lab leads to is "Son Tur" (Saatli) and
+  the Street at night, which stand in either structure.
+

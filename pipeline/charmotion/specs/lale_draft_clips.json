@@ -1,20 +1,543 @@
-{"format": "charmotion-clips/1", "id": "lale_draft", "fps": 120,
+{
+ "format": "charmotion-clips/1",
+ "id": "lale_draft",
+ "fps": 120,
  "about": "Timing of every clip: key times in seconds, the pose files they use, curves, and the gait (planted feet). Speeds from ACTION.md 2.3: walk 1.4, run 3.6 m/s.",
  "clips": [
-  {"name": "run", "frames": 84, "loop": true, "root_speed": 3.6, "curve": "spline",
-   "gait": {
-     "r": {"stance": [0.0, 0.18], "contact_z": -0.24, "contact_pitch": -10, "off_pitch": 48, "flat_in": 0.25, "heel_off": 0.4,
-           "swing": [[0.22, 0.04, 0.26, 70], [0.5, 0.52, 0.30, 30], [0.78, 1.04, 0.12, -6]]},
-     "l": {"stance": [0.35, 0.53], "contact_z": -0.24, "contact_pitch": -10, "off_pitch": 48, "flat_in": 0.25, "heel_off": 0.4,
-           "swing": [[0.22, 0.04, 0.26, 70], [0.5, 0.52, 0.30, 30], [0.78, 1.04, 0.12, -6]]}},
+  {
+   "name": "idle",
+   "frames": 480,
+   "loop": true,
+   "root_speed": 0.0,
+   "curve": "spline",
    "keys": [
-     {"t": 0.0, "pose": "run_contact", "arms": "run_arms_fwd"},
-     {"t": 0.07, "pose": "run_down"},
-     {"t": 0.17, "pose": "run_pass"},
-     {"t": 0.26, "pose": "run_up"},
-     {"t": 0.35, "pose": "run_contact", "mirror": true, "arms": "run_arms_back"},
-     {"t": 0.42, "pose": "run_down", "mirror": true},
-     {"t": 0.52, "pose": "run_pass", "mirror": true},
-     {"t": 0.61, "pose": "run_up", "mirror": true}],
-   "events": [{"frame": 0, "name": "footstep_r"}, {"frame": 42, "name": "footstep_l"}]}
- ]}
+    {
+     "t": 0.0,
+     "pose": "idle_a"
+    },
+    {
+     "t": 2.1,
+     "pose": "idle_b"
+    }
+   ],
+   "events": []
+  },
+  {
+   "name": "walk",
+   "frames": 128,
+   "loop": true,
+   "root_speed": 1.4,
+   "curve": "spline",
+   "gait": {
+    "r": {
+     "stance": [
+      0.0,
+      0.6
+     ],
+     "contact_z": -0.33,
+     "contact_pitch": -16,
+     "off_pitch": 52,
+     "flat_in": 0.15,
+     "heel_off": 0.55,
+     "toe_pivot": 30,
+     "swing": [
+      [
+       0.3,
+       0.18,
+       0.08,
+       40
+      ],
+      [
+       0.55,
+       0.6,
+       0.06,
+       4
+      ],
+      [
+       0.85,
+       1.02,
+       0.025,
+       -14
+      ]
+     ]
+    },
+    "l": {
+     "stance": [
+      0.5333,
+      0.0667
+     ],
+     "contact_z": -0.33,
+     "contact_pitch": -16,
+     "off_pitch": 52,
+     "flat_in": 0.15,
+     "heel_off": 0.55,
+     "toe_pivot": 30,
+     "swing": [
+      [
+       0.3,
+       0.18,
+       0.08,
+       40
+      ],
+      [
+       0.55,
+       0.6,
+       0.06,
+       4
+      ],
+      [
+       0.85,
+       1.02,
+       0.025,
+       -14
+      ]
+     ]
+    },
+    "pole_butt": {
+     "stance": [
+      0.0,
+      0.36
+     ],
+     "x": -0.33,
+     "contact_z": -0.28,
+     "lift": 0.07
+    }
+   },
+   "keys": [
+    {
+     "t": 0.0,
+     "pose": "walk_contact",
+     "arms": "walk_arms_a"
+    },
+    {
+     "t": 0.1,
+     "pose": "walk_down"
+    },
+    {
+     "t": 0.27,
+     "pose": "walk_pass"
+    },
+    {
+     "t": 0.42,
+     "pose": "walk_up"
+    },
+    {
+     "t": 0.5333,
+     "pose": "walk_contact",
+     "mirror": true,
+     "arms": "walk_arms_b"
+    },
+    {
+     "t": 0.6333,
+     "pose": "walk_down",
+     "mirror": true
+    },
+    {
+     "t": 0.8033,
+     "pose": "walk_pass",
+     "mirror": true
+    },
+    {
+     "t": 0.9533,
+     "pose": "walk_up",
+     "mirror": true
+    }
+   ],
+   "events": [
+    {
+     "frame": 0,
+     "name": "footstep_r"
+    },
+    {
+     "frame": 0,
+     "name": "pole_tap"
+    },
+    {
+     "frame": 64,
+     "name": "footstep_l"
+    }
+   ]
+  },
+  {
+   "name": "run",
+   "frames": 84,
+   "loop": true,
+   "root_speed": 3.6,
+   "curve": "spline",
+   "gait": {
+    "r": {
+     "stance": [
+      0.0,
+      0.18
+     ],
+     "contact_z": -0.24,
+     "contact_pitch": -10,
+     "off_pitch": 48,
+     "flat_in": 0.25,
+     "heel_off": 0.4,
+     "swing": [
+      [
+       0.22,
+       0.04,
+       0.26,
+       70
+      ],
+      [
+       0.5,
+       0.52,
+       0.3,
+       30
+      ],
+      [
+       0.78,
+       1.04,
+       0.12,
+       -6
+      ]
+     ]
+    },
+    "l": {
+     "stance": [
+      0.35,
+      0.53
+     ],
+     "contact_z": -0.24,
+     "contact_pitch": -10,
+     "off_pitch": 48,
+     "flat_in": 0.25,
+     "heel_off": 0.4,
+     "swing": [
+      [
+       0.22,
+       0.04,
+       0.26,
+       70
+      ],
+      [
+       0.5,
+       0.52,
+       0.3,
+       30
+      ],
+      [
+       0.78,
+       1.04,
+       0.12,
+       -6
+      ]
+     ]
+    }
+   },
+   "keys": [
+    {
+     "t": 0.0,
+     "pose": "run_contact",
+     "arms": "run_arms_fwd"
+    },
+    {
+     "t": 0.07,
+     "pose": "run_down"
+    },
+    {
+     "t": 0.17,
+     "pose": "run_pass"
+    },
+    {
+     "t": 0.26,
+     "pose": "run_up"
+    },
+    {
+     "t": 0.35,
+     "pose": "run_contact",
+     "mirror": true,
+     "arms": "run_arms_back"
+    },
+    {
+     "t": 0.42,
+     "pose": "run_down",
+     "mirror": true
+    },
+    {
+     "t": 0.52,
+     "pose": "run_pass",
+     "mirror": true
+    },
+    {
+     "t": 0.61,
+     "pose": "run_up",
+     "mirror": true
+    }
+   ],
+   "events": [
+    {
+     "frame": 0,
+     "name": "footstep_r"
+    },
+    {
+     "frame": 42,
+     "name": "footstep_l"
+    }
+   ]
+  },
+  {
+   "name": "jump",
+   "frames": 125,
+   "loop": false,
+   "root_speed": 3.6,
+   "curve": "spline",
+   "speed_profile": [
+    [
+     0,
+     3.6
+    ],
+    [
+     0.68,
+     3.6
+    ],
+    [
+     0.8,
+     2.7
+    ],
+    [
+     0.95,
+     3.4
+    ],
+    [
+     1.0333,
+     3.6
+    ]
+   ],
+   "about_root": "The tool moves the root: v0 4.87 m/s up, g 12.49 rising, 22.5 falling (ACTION 2.3): apex 0.95 m at 0.39 s, touch-down at 0.68 s; horizontal speed by speed_profile.",
+   "gait": {
+    "l": {
+     "stance": [
+      0.68,
+      0.9
+     ],
+     "x": 0.01,
+     "contact_z": -0.17,
+     "contact_pitch": -8,
+     "off_pitch": 42,
+     "flat_in": 0.2,
+     "heel_off": 0.5
+    },
+    "blend": 0.04
+   },
+   "keys": [
+    {
+     "t": 0.0,
+     "pose": "jump_takeoff"
+    },
+    {
+     "t": 0.13,
+     "pose": "jump_rise"
+    },
+    {
+     "t": 0.39,
+     "pose": "jump_apex"
+    },
+    {
+     "t": 0.6,
+     "pose": "jump_fall"
+    },
+    {
+     "t": 0.68,
+     "pose": "jump_land",
+     "curve": "ease_out"
+    },
+    {
+     "t": 0.775,
+     "pose": "jump_compress",
+     "curve": "ease"
+    },
+    {
+     "t": 0.83,
+     "pose": "jump_compress",
+     "set": {
+      "fk.neck_01": [
+       -14,
+       0,
+       0
+      ],
+      "fk.head": [
+       -6,
+       0,
+       0
+      ]
+     },
+     "curve": "ease"
+    },
+    {
+     "t": 0.93,
+     "pose": "jump_push"
+    },
+    {
+     "t": 1.0333,
+     "pose": "jump_end"
+    }
+   ],
+   "events": [
+    {
+     "frame": 82,
+     "name": "land"
+    },
+    {
+     "frame": 82,
+     "name": "footstep_l"
+    },
+    {
+     "frame": 124,
+     "name": "footstep_r"
+    }
+   ]
+  },
+  {
+   "name": "stop",
+   "frames": 37,
+   "loop": false,
+   "root_speed": 0.0,
+   "curve": "ease",
+   "speed_profile": [
+    [
+     0,
+     3.6
+    ],
+    [
+     0.12,
+     0.0
+    ],
+    [
+     0.3,
+     0.0
+    ]
+   ],
+   "gait": {
+    "l": {
+     "stance": [
+      0.0,
+      0.3
+     ],
+     "x": 0.02,
+     "contact_z": -0.3,
+     "contact_pitch": -6,
+     "off_pitch": 0,
+     "flat_in": 0.3,
+     "heel_off": 0.99
+    },
+    "r": {
+     "stance": [
+      0.15,
+      0.3
+     ],
+     "x": -0.032,
+     "contact_z": 0.22,
+     "contact_pitch": 0,
+     "off_pitch": 0,
+     "flat_in": 0.1,
+     "heel_off": 0.99
+    },
+    "blend": 0.05
+   },
+   "keys": [
+    {
+     "t": 0.0,
+     "pose": "run_contact",
+     "mirror": true,
+     "arms": "run_arms_back",
+     "set": {
+      "leg.r.ankle": [
+       -0.08,
+       0.22,
+       0.4
+      ],
+      "leg.r.pitch": 45
+     }
+    },
+    {
+     "t": 0.1,
+     "pose": "stop_brake",
+     "curve": "ease"
+    },
+    {
+     "t": 0.3,
+     "pose": "stop_settle"
+    }
+   ],
+   "events": [
+    {
+     "frame": 0,
+     "name": "footstep_l"
+    },
+    {
+     "frame": 18,
+     "name": "footstep_r"
+    }
+   ]
+  },
+  {
+   "name": "strike_overhead",
+   "frames": 26,
+   "loop": false,
+   "root_speed": 0.0,
+   "about": "ACTION 2.5 sweep: startup 3, active 8, recovery 14 steps of 1/120 s; contact at the middle of the active window (frame 7); the held contact is the game's hit-stop (8 steps for a bell), applied by st_motion_dump, not keyed.",
+   "gait": {
+    "l": {
+     "stance": [
+      0.0,
+      0.21
+     ],
+     "x": 0.02,
+     "contact_z": -0.084,
+     "contact_pitch": 0,
+     "off_pitch": 0,
+     "flat_in": 0.0,
+     "heel_off": 0.99
+    },
+    "r": {
+     "stance": [
+      0.0,
+      0.21
+     ],
+     "x": -0.032,
+     "contact_z": 0.22,
+     "contact_pitch": 0,
+     "off_pitch": 24,
+     "flat_in": 0.0,
+     "heel_off": 0.2
+    }
+   },
+   "keys": [
+    {
+     "t": 0.0,
+     "pose": "stop_settle",
+     "curve": "snap"
+    },
+    {
+     "t": 0.025,
+     "pose": "strike_windup",
+     "curve": "ease_in"
+    },
+    {
+     "t": 0.0583,
+     "pose": "strike_contact",
+     "curve": "linear"
+    },
+    {
+     "t": 0.0917,
+     "pose": "strike_follow",
+     "curve": "snap"
+    },
+    {
+     "t": 0.2083,
+     "pose": "strike_recover"
+    }
+   ],
+   "events": [
+    {
+     "frame": 7,
+     "name": "contact"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,84 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "cinematic",
+  "assetId": "sat_wire_lamp",
+  "set": "sat",
+  "category": "prop_medium",
+  "tags": [
+    "wire",
+    "lamp",
+    "electric",
+    "framer",
+    "kf1"
+  ],
+  "default_layer": "fore",
+  "sway": "none",
+  "file": "sat_wire_lamp.glb",
+  "fileBytes": 28520,
+  "glb_sha1": "c05fc00509be4f8da07372291d27c5d7c91f9756",
+  "bounds": {
+    "min": [
+      -8.0009,
+      -0.01,
+      -0.1576
+    ],
+    "max": [
+      7.0039,
+      0.9275,
+      0.1576
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    15.0049,
+    0.9375,
+    0.3151
+  ],
+  "origin": "custom",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 620,
+  "budget": 40000,
+  "materials": [
+    "opaque"
+  ],
+  "textures": [
+    {
+      "name": "sat_wire_lamp_atlas_normal",
+      "mime": "image/jpeg",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 1055
+    },
+    {
+      "name": "sat_wire_lamp_atlas_orm",
+      "mime": "image/jpeg",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 676
+    },
+    {
+      "name": "sat_wire_lamp_atlas_base",
+      "mime": "image/jpeg",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 3590
+    }
+  ],
+  "sockets": {},
+  "preview": "previews/assets/sat/sat_wire_lamp.jpg",
+  "generator": "pipeline/assets/sat/backdrop.py",
+  "source_hash": "40e957a1bb4db6e5dfeb67a4c1f66fcd70a47aa0",
+  "kit_version": "1.0",
+  "notes": "origin = the lamp (unlit); the wire spans 15 m across the street near the lens."
+}

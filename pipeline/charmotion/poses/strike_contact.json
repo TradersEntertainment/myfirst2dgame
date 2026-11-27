@@ -1,0 +1,6 @@
+{"format": "charmotion-pose/1", "base": "strike_windup", "name": "strike_contact",
+ "about": "The contact pose (the game's hit-stop holds it): one long line from the rear (right) toe through the hips and the extended arms to the flame end, 25 deg above the facing horizontal; hips driven through, chin up.",
+ "pelvis": {"pos": [0, -0.03, -0.06], "rot": [-7, -7, 0]},
+ "fk": {"spine_01": [-3, -3, 0], "spine_02": [-2, -3, 0], "spine_03": [-1, -2, 0], "spine_05": [0, -2, 0], "neck_01": [-4, 0, 0], "head": [-2, 0, 0]},
+ "arms": {"l": {"on_pole": 0.42, "elbow": [0.4, -0.6, 0.6]}, "r": {"elbow": [-0.5, -0.7, 0.4]}},
+ "pole": {"grip": [-0.04, 1.42, -0.34], "angle": 25, "slide": 0.12, "side": -4}}

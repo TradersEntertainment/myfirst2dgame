@@ -1,0 +1,150 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "cinematic",
+  "assetId": "sat_house_neighbour",
+  "set": "sat",
+  "category": "building",
+  "tags": [
+    "lime",
+    "stone",
+    "timber",
+    "tile",
+    "house",
+    "kf1"
+  ],
+  "default_layer": "play",
+  "sway": "none",
+  "file": "sat_house_neighbour.glb",
+  "fileBytes": 5034192,
+  "glb_sha1": "69caf4c38d2df351bfcbf15744dd8763f33cc287",
+  "bounds": {
+    "min": [
+      -3.55,
+      -0.02,
+      -0.85
+    ],
+    "max": [
+      3.75,
+      5.9056,
+      6.4
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    7.3,
+    5.9256,
+    7.25
+  ],
+  "origin": "custom",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 28568,
+  "budget": 200000,
+  "materials": [
+    "opaque",
+    "opaque_upper",
+    "opaque_roof"
+  ],
+  "textures": [
+    {
+      "name": "sat_house_neighbour_gf_normal",
+      "mime": "image/jpeg",
+      "size": [
+        2048,
+        2048
+      ],
+      "bytes": 773345
+    },
+    {
+      "name": "sat_house_neighbour_gf_orm",
+      "mime": "image/jpeg",
+      "size": [
+        2048,
+        2048
+      ],
+      "bytes": 373000
+    },
+    {
+      "name": "sat_house_neighbour_gf_base",
+      "mime": "image/jpeg",
+      "size": [
+        2048,
+        2048
+      ],
+      "bytes": 289435
+    },
+    {
+      "name": "sat_house_neighbour_up_normal",
+      "mime": "image/jpeg",
+      "size": [
+        2048,
+        2048
+      ],
+      "bytes": 534920
+    },
+    {
+      "name": "sat_house_neighbour_up_orm",
+      "mime": "image/jpeg",
+      "size": [
+        2048,
+        2048
+      ],
+      "bytes": 202478
+    },
+    {
+      "name": "sat_house_neighbour_up_base",
+      "mime": "image/jpeg",
+      "size": [
+        2048,
+        2048
+      ],
+      "bytes": 204291
+    },
+    {
+      "name": "sat_house_neighbour_roof_normal",
+      "mime": "image/jpeg",
+      "size": [
+        2048,
+        2048
+      ],
+      "bytes": 1134380
+    },
+    {
+      "name": "sat_house_neighbour_roof_orm",
+      "mime": "image/jpeg",
+      "size": [
+        2048,
+        2048
+      ],
+      "bytes": 257885
+    },
+    {
+      "name": "sat_house_neighbour_roof_base",
+      "mime": "image/jpeg",
+      "size": [
+        2048,
+        2048
+      ],
+      "bytes": 457641
+    }
+  ],
+  "sockets": {
+    "interact_door": {
+      "pos": [
+        0,
+        1,
+        0.3
+      ]
+    }
+  },
+  "preview": "previews/assets/sat/sat_house_neighbour.jpg",
+  "generator": "pipeline/assets/sat/house_neighbour.py",
+  "source_hash": "f37275a399169d7e74c80c163178afec39167127",
+  "kit_version": "1.0",
+  "size_reason": "three 2048 atlases (ground floor ~436 px/m, upper ~512 px/m, roof and timber): the hero wall of KF1",
+  "notes": "origin = façade face at the door centre line, ground. Openings on the KF1 anchors."
+}

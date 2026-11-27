@@ -829,7 +829,7 @@ def build_street(wall_y=None):
     bpy.ops.mesh.primitive_cube_add(size=1, location=(0, WALL_Y + 0.3, 2.6))
     w = bpy.context.active_object
     w.scale = (40, 0.6, 5.2)
-    w.data.materials.append(_noise_mat('limewash', '#D6D0C3', '#AFA79A', 3.0, rough=0.95, bump=0.08, band=(0.42, '#9C968A')))
+    w.data.materials.append(_noise_mat('limewash', '#D6D0C3', '#B4AC9F', 7.0, rough=0.95, bump=0.12, band=(0.42, '#9C968A')))
     # gutter: a shallow darker strip along the street
     bpy.ops.mesh.primitive_cube_add(size=1, location=(0, -1.0, 0.002))
     gu = bpy.context.active_object
@@ -937,10 +937,10 @@ def match(base, lit=True):
     objs, lights = [stick, head], []
     flame = base + Vector((0, 0, 0.056))
     if lit:
-        bpy.ops.mesh.primitive_uv_sphere_add(radius=0.0045, segments=12, ring_count=8, location=flame)
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=0.0035, segments=12, ring_count=8, location=flame)
         fl = bpy.context.active_object
-        fl.scale = (0.75, 0.75, 2.2)
-        fl.data.materials.append(mat_emit('match_flame', common.hex_to_linear('#FFD9A0'), 40.0))
+        fl.scale = (0.7, 0.7, 2.0)
+        fl.data.materials.append(mat_emit('match_flame', common.hex_to_linear('#FFD9A0'), 25.0))
         fl.visible_shadow = False
         objs.append(fl)
         lights.append(point_light('match_light', flame, common.hex_to_linear('#FFB46B'), 0.35, radius=0.006))

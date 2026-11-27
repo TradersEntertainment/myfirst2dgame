@@ -1,0 +1,4 @@
+{"format": "charmotion-pose/1", "base": "jump_fall", "name": "jump_land",
+ "about": "Touch-down on the left foot (the right still in the air behind).",
+ "pelvis": {"pos": [0, -0.05, 0], "rot": [-10, -3, 0]},
+ "legs": {"r": {"ankle": [-0.08, 0.3, 0.22], "pitch": 35}}}

@@ -1,0 +1,124 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "cinematic",
+  "assetId": "sat_sedir_window_open",
+  "set": "sat",
+  "category": "prop_medium",
+  "tags": [
+    "window",
+    "timber",
+    "lace",
+    "room",
+    "kf1",
+    "hour"
+  ],
+  "default_layer": "play",
+  "sway": "none",
+  "file": "sat_sedir_window_open.glb",
+  "fileBytes": 1131432,
+  "glb_sha1": "c147af7660e766b98458860a7aa9fa3254cc236c",
+  "bounds": {
+    "min": [
+      -1.3,
+      -0.4059,
+      0.0589
+    ],
+    "max": [
+      1.5,
+      1.55,
+      2.8
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    2.8,
+    1.9559,
+    2.7411
+  ],
+  "origin": "custom",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 2112,
+  "budget": 40000,
+  "materials": [
+    "opaque",
+    "opaque_room",
+    "glass",
+    "foliage_lace"
+  ],
+  "textures": [
+    {
+      "name": "sat_sedir_window_open_wood_normal",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 455617
+    },
+    {
+      "name": "sat_sedir_window_open_wood_orm",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 135692
+    },
+    {
+      "name": "sat_sedir_window_open_wood_base",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 108835
+    },
+    {
+      "name": "sat_sedir_window_open_room_normal",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 103437
+    },
+    {
+      "name": "sat_sedir_window_open_room_orm",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 93568
+    },
+    {
+      "name": "sat_sedir_window_open_room_base",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 143905
+    },
+    {
+      "name": "sat_sedir_window_open_lace",
+      "mime": "image/png",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 4887
+    }
+  ],
+  "sockets": {},
+  "preview": "previews/assets/sat/sat_sedir_window_open.jpg",
+  "generator": "pipeline/assets/sat/windows.py",
+  "source_hash": "60c4c368ec63f681f9627d889008c6fb1e7835a3",
+  "kit_version": "1.0",
+  "notes": "18:47 state. origin = opening centre at the sill top on the wall face."
+}

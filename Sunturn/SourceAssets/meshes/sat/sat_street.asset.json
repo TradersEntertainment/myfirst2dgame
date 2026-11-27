@@ -1,0 +1,150 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "cinematic",
+  "assetId": "sat_street",
+  "set": "sat",
+  "category": "landform",
+  "tags": [
+    "andesite",
+    "cobble",
+    "street",
+    "kf1"
+  ],
+  "default_layer": "play",
+  "sway": "none",
+  "file": "sat_street.glb",
+  "fileBytes": 3958548,
+  "glb_sha1": "f3df16936f2d332d1eac351d7ead152d352c5fe1",
+  "bounds": {
+    "min": [
+      -14.4371,
+      -0.0883,
+      -20.0011
+    ],
+    "max": [
+      14,
+      0.882,
+      12.0027
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    28.4371,
+    0.9702,
+    32.0039
+  ],
+  "origin": "custom",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 20956,
+  "budget": 200000,
+  "materials": [
+    "opaque",
+    "opaque_wet",
+    "opaque_stone",
+    "foliage"
+  ],
+  "textures": [
+    {
+      "name": "sat_street_cob_normal",
+      "mime": "image/jpeg",
+      "size": [
+        2048,
+        2048
+      ],
+      "bytes": 1394976
+    },
+    {
+      "name": "sat_street_cob_orm",
+      "mime": "image/jpeg",
+      "size": [
+        2048,
+        2048
+      ],
+      "bytes": 491450
+    },
+    {
+      "name": "sat_street_cob_base",
+      "mime": "image/jpeg",
+      "size": [
+        2048,
+        2048
+      ],
+      "bytes": 243095
+    },
+    {
+      "name": "sat_street_wet_normal",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 410755
+    },
+    {
+      "name": "sat_street_wet_orm",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 158572
+    },
+    {
+      "name": "sat_street_wet_base",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 81544
+    },
+    {
+      "name": "sat_street_stone_normal",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 559943
+    },
+    {
+      "name": "sat_street_stone_orm",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 42274
+    },
+    {
+      "name": "sat_street_stone_base",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 45691
+    },
+    {
+      "name": "sat_street_weeds",
+      "mime": "image/png",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 9666
+    }
+  ],
+  "sockets": {},
+  "preview": "previews/assets/sat/sat_street.jpg",
+  "generator": "pipeline/assets/sat/street.py",
+  "source_hash": "207ff3bb6d4d80d0c150c6666b510adc5796ddd7",
+  "kit_version": "1.0",
+  "size_reason": "tiling 2048 cobbles + a wet variant + stone and weeds: the nearest surface to the lens",
+  "notes": "origin = scene (106, 0, 0); cobble UVs tile every 2.4 m (sampler REPEAT)."
+}

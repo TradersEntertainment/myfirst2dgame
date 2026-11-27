@@ -1,0 +1,83 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "cinematic",
+  "assetId": "sat_sedir_window_shut",
+  "set": "sat",
+  "category": "prop_medium",
+  "tags": [
+    "window",
+    "shutter",
+    "kf1",
+    "hour"
+  ],
+  "default_layer": "play",
+  "sway": "none",
+  "file": "sat_sedir_window_shut.glb",
+  "fileBytes": 733304,
+  "glb_sha1": "dc189afbe941716baf361348634f5087651a08cd",
+  "bounds": {
+    "min": [
+      -0.4,
+      0,
+      -0.049
+    ],
+    "max": [
+      0.4,
+      1,
+      0.13
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    0.8,
+    1,
+    0.179
+  ],
+  "origin": "custom",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 726,
+  "budget": 40000,
+  "materials": [
+    "opaque"
+  ],
+  "textures": [
+    {
+      "name": "sat_sedir_window_shut_wood_normal",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 455617
+    },
+    {
+      "name": "sat_sedir_window_shut_wood_orm",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 136106
+    },
+    {
+      "name": "sat_sedir_window_shut_wood_base",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 109023
+    }
+  ],
+  "sockets": {},
+  "preview": "previews/assets/sat/sat_sedir_window_shut.jpg",
+  "generator": "pipeline/assets/sat/windows.py",
+  "source_hash": "6dbec43ff5800654b3bc2d7c4462ce3f254108f9",
+  "kit_version": "1.0",
+  "notes": "05:17 state. origin = opening centre at the sill top on the wall face."
+}

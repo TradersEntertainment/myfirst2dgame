@@ -386,6 +386,24 @@ collar, never the scarf.
 
 ## 7. The pole — *fenerci sırığı*, his
 
+> **Director's amendment (2026-11-27, after `docs/design/ACTION.md` revision 2 was signed).** Where this
+> section and ACTION.md §2.4–2.5 differ, **ACTION.md gives the numbers and the mechanics, this section gives
+> the look.** Binding from now on:
+> - **Length 1.80 m** (not 1.95): every reach, arc and vault number of the action layer is built on it. It is
+>   still longer than she is.
+> - **Three ash sections joined by two brass sleeves; it folds to 0.65 m.** The "three polished grip zones"
+>   below are the three sections: his hands wore each one pale, and the sleeves carry the dents. By morning it
+>   rides folded on her bag's strap (the bag is morning-only, §5.4), which keeps the morning silhouette compact
+>   and her hands free for the taper and the basket; **at the first dusk she joins it — two clicks — as part of
+>   the ritual of the braid.** In the evening it is never folded.
+> - **The head is one design in both documents:** the forged iron hook, and beside it the pierced brass wick
+>   cup under its hinged slotted lid — the lid is ACTION's "hood" (the *Kapa* verb closes it), and the slot's
+>   small glass collar shows the band colour of the hour the flame carries. She finds the pole in P3 on his
+>   bench with the lid off, under the loupe, his last repair, and finishes it herself.
+> - **The iron-shod butt plants and vaults; the flame end sweeps and stays up.** The pole is never spun.
+> - Stand-ins and prompts that say 1.95 m are read as 1.80 m (the `pole_full_test` prompt may run as written:
+>   it is a test of thin long objects, and the shaft is built in code either way).
+
 Made by him in 1972 to hang the five wedding lanterns at Feride's wedding; used for thirty-two years to light
 and trim his own lantern; hung under the eaves the day he died (`GAME_BIBLE.md` F). Not a London lamplighter's
 pole and not a church candle-lighter: **what a watchmaker-tinkerer in an Aegean hill town would forge to lift

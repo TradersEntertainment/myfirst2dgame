@@ -1,0 +1,84 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "cinematic",
+  "assetId": "sat_street_lamp",
+  "set": "sat",
+  "category": "prop_small",
+  "tags": [
+    "light",
+    "electric",
+    "enamel",
+    "kf1"
+  ],
+  "default_layer": "play",
+  "sway": "none",
+  "file": "sat_street_lamp.glb",
+  "fileBytes": 98832,
+  "glb_sha1": "b0fb81365c584c39cbd86fe67c0d0f1057a85586",
+  "bounds": {
+    "min": [
+      -0.172,
+      -0.055,
+      -0.172
+    ],
+    "max": [
+      0.3034,
+      0.9018,
+      0.306
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    0.4754,
+    0.9568,
+    0.478
+  ],
+  "origin": "custom",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 651,
+  "budget": 12000,
+  "materials": [
+    "opaque",
+    "emit_bulb"
+  ],
+  "textures": [
+    {
+      "name": "sat_street_lamp_atlas_normal",
+      "mime": "image/jpeg",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 8643
+    },
+    {
+      "name": "sat_street_lamp_atlas_orm",
+      "mime": "image/jpeg",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 40185
+    },
+    {
+      "name": "sat_street_lamp_atlas_base",
+      "mime": "image/jpeg",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 25848
+    }
+  ],
+  "sockets": {},
+  "preview": "previews/assets/sat/sat_street_lamp.jpg",
+  "generator": "pipeline/assets/sat/backdrop.py",
+  "source_hash": "d5623bff821a74139c0d55ec00f7fef5c92f0fa6",
+  "kit_version": "1.0",
+  "notes": "origin = the bulb; the arm reaches 0.30 m back to the wall; a moth at the bulb."
+}

@@ -1,0 +1,5 @@
+{"format": "charmotion-pose/1", "name": "walk_arms_a",
+ "about": "Walk arms at the RIGHT heel strike: the left arm forward; the pole is a staff in the right hand whose iron butt is planted by the gait (one tap every second step).",
+ "arms": {"l": {"wrist": [0.17, 0.87, -0.15], "elbow": [0.3, -0.3, 1.0]}, "r": {"elbow": [-0.7, -0.5, 0.5]}},
+ "hands": {"l": {"fist": 0.35}, "r": {"fist": 1.0}},
+ "pole": {"angle": 99, "slide": 1.1, "side": -4}}
