@@ -35,6 +35,43 @@ with a cinematic, naturalistic look. For the core this changes little, but it ch
   id per line, subtitles);
 - the camera is a film camera, not a miniature: depth of field defaults are gentler (data, not code).
 
+LATER THE SAME NIGHT the owner added two things, and the director has written them down. Read both before you
+design anything: /home/user/myfirst2dgame/docs/design/PREMISE_V3.md ("İki Ruh": the town's morning and evening have come apart;
+mornings are for thinking, evenings for moving) and /home/user/myfirst2dgame/docs/design/ACTION.md (the action layer "Tek Nefes":
+Lale runs, jumps, strikes and vaults with her grandfather's lamplighter's pole; read section 2 - verbs, inputs, body
+numbers -, the headings of section 3 - rules A1..A14 -, and section 10.1 - what the core must add). What this
+means for YOU, exactly:
+- **You do NOT implement the action layer.** Its feel is being proven first in a "feel lab" outside the core
+  (Sunturn/Source/Sunturn/Shell/Demo/feel/, written as the core's future modules st_body, st_strike, st_breath,
+  st_feedback); it enters the core later as milestone M3b, from tested code. Karaltılar, seams, day and night
+  passes of the premise are not designed in data yet either: nothing of them is yours.
+- **You make the core ready for it, so that M3b is an addition and not a rewrite:**
+  (a) LALE'S BODY IS A REPLACEABLE COMPONENT. Everything that asks where she is, how fast she moves, whether she
+      stands, what she can reach (rules: dist / at / on; the companion's follow; the camera director; the hour
+      field's hand flame; interaction reach; the save; footsteps) talks to a small body interface in the play
+      plane (position, velocity, grounded, facing, stand state; step(input, dt)). Today's implementation is the
+      rail body you build now (walk / hurry on the rail graph, as designed). ACTION's kinematic platformer body
+      (run, jump, mantle, landings, the void cut; authored 2D collision) will be dropped in behind the same
+      interface. No virtual-call cost concerns at this scale; no RTTI. M1's validator already takes its
+      "where can Lale stand" from a StandSet provider (rail_stand_set today): keep that seam.
+      Lokum, townsfolk and animals stay on rails and lanes for good.
+  (b) THE STEP ORDER HAS NAMED, EMPTY SLOTS where M3b will run: body -> strike resolution (flame meetings go
+      through the existing R2 code on the contact step) -> breath -> feedback (hit-stop, camera kick, the two
+      rumble motor levels) - documented in CORE_ARCHITECTURE.md next to CORE_DELTA 2.1's order, each with one
+      line saying what will happen there. A hit-stop will freeze the world's step for a few steps while
+      flames keep moving: make "the step can be told to hold everything except the flame flicker and the UI"
+      a real, tested capability of Game::update now (a hold of N steps requested through one function), because
+      retrofitting that into a finished step is what hurts.
+  (c) INPUT: st_platform.h's InputState gains, additively, the buttons of ACTION 2.2 that the core does not
+      use yet (jump, strike, strike-held, down, cap, hands) so the shell can already poll them; the existing
+      interact / companion / astrolabe inputs keep working exactly as the mechanic documents say. Where
+      ACTION 2.2 moves an input (interact with the hands goes to B / E; X / J is the strike and the fire acts
+      at Lokum; the book moves to N), implement the NEW table and say so in DATA_FORMATS.md.
+  (d) FrameView: do not add RumbleView / BreathView yet; leave them to M3b. The existing FeedbackEvent list stays.
+- Characters are skinned and **posed by the core** (/home/user/myfirst2dgame/docs/design/DIRECTOR_NOTES.md section 8, decided after a
+  real-engine test tonight): every puppet's joints go out in the FrameView each frame (M2 built emit_joints);
+  make sure Lale's and Lokum's joints are in every frame you assemble, with stable order per rig.
+
 Core location: /home/user/myfirst2dgame/Sunturn/Source/Sunturn/Core/  (namespace st). Native harness: /home/user/myfirst2dgame/native/ (never touch native/ue_stubs/ or
 native/mock_compile.sh - another team owns them).
 The hard rules of TECH_SPEC 4.1 are not style preferences. Extra traps to respect:
@@ -49,17 +86,22 @@ The hard rules of TECH_SPEC 4.1 are not style preferences. Extra traps to respec
   24; hour = t mod 24. Every "between hours" test, and every distance between two hours, must be wrap-aware.
 
 Working conditions:
-- A colleague is building a small stand-alone test rig tonight in Sunturn/Source/Sunturn/Shell/Demo/ and
-  native/demo/ (the "light maquette"): it is not part of the core, has its own build, and is not yours to touch;
-  it may include a few core headers (st_math, st_str, st_json), so do not break their signatures.
+- A small stand-alone test rig lives in Sunturn/Source/Sunturn/Shell/Demo/ and native/demo/ (the "light
+  maquette"; a colleague is adding a replay to it tonight, and the feel lab will be built beside it): it is not
+  part of the core, has its own build, and is not yours to touch; it includes a few core headers (st_math,
+  st_str, st_json), so do not break their signatures.
+- Another colleague is making the main character's first motion test tonight: new data files
+  Sunturn/Content/Sunturn/Data/rigs/lale_draft.json and clips/lale_draft.json, a new tool
+  native/tools/st_motion_dump.cpp and one additive target in native/Makefile. They use st_rig / st_anim
+  read-only. If their data breaks "make sim" for a moment, it is theirs to fix: note it, do not touch it.
 - Other teams are in the repository right now: an art toolkit team (pipeline/cozykit, pipeline/previz,
   pipeline/assets, previews/, Sunturn/SourceAssets/) and the Unreal shell (Sunturn/Source/Sunturn/Shell/,
   Sunturn/Content/Python/). Write only where your task says. Never run a git command that changes state (no add,
   commit, checkout, stash, reset, restore); reading is fine. The director commits snapshots while you work, so
-  HEAD moves; to see what the people before you in this workflow changed:
-  git -C /home/user/myfirst2dgame diff bb8e678 --stat -- Sunturn/Source/Sunturn/Core native docs Sunturn/Content/Sunturn/Data pipeline/schemas
-- The machine has 4 cores shared with render jobs: build with "make -C /home/user/myfirst2dgame/native -j2 ...", prefix long runs
-  with "nice -n 5", never leave a process running.
+  HEAD moves; what the people before you built is in their reports (see below) and in native/INTEGRATION_NOTES.md.
+- The machine has 4 cores shared with render jobs: the test target takes its parallelism from JOBS, not from
+  -j: "nice -n 5 make -C /home/user/myfirst2dgame/native JOBS=2 test"; prefix every long run with "nice -n 5", never run two
+  builds at once, never leave a process running.
 - Report honestly: say exactly what you ran and what you did not verify. Never fabricate a result.
 
 Then read /home/user/myfirst2dgame/docs/CORE_ARCHITECTURE.md and /home/user/myfirst2dgame/docs/DATA_FORMATS.md in full (the architect's binding
@@ -70,7 +112,8 @@ every header in /home/user/myfirst2dgame/Sunturn/Source/Sunturn/Core/, and the r
 You own exactly the files the ownership table assigns to M3. Rules of engagement:
 - YOUR MODULES MAY HAVE BEEN STARTED by a previous engineer in an earlier session that was cut off, before the
   new mechanic existed. Read what is there and judge it critically: keep what is right, rewrite what is not.
-  First make "make -C /home/user/myfirst2dgame/native -j2 test" green, then complete your modules.
+  First make "nice -n 5 make -C /home/user/myfirst2dgame/native JOBS=2 test" green (it was: 199 tests, 0 failed in each of the six
+  configurations when M4 finished), then complete your modules.
 - Implement your modules completely and to production quality, with unit tests in /home/user/myfirst2dgame/native/tests/ covering
   normal paths, edge cases and malformed data (the core must never crash on bad data: it reports and degrades).
   Every rule of MECHANIC.md that your module implements gets a test that names the rule (R4.2, K3 ...).
@@ -85,13 +128,25 @@ You own exactly the files the ownership table assigns to M3. Rules of engagement
 
 
 ### M3 - the world simulation and the Game facade
-(M1's rules, M2's sky / animation and the architect's st_hourlight are present; read their code. If something is
-still a stub, code against the header and note it.)
+(Everything you build on is FINISHED and verified: the architect's st_hourlight, M1's catalogue / chapter loader /
+rules / bindings / puzzles / validator, M2's sky / mood / rig / animation, M4's UI model / localisation / save /
+text. Read their code and their reports - docs/handoff/reports/core2__architect-hourlight.md,
+core2__m1-data-rules.md, core2__m2-sky-anim.md, core2__m4-ui-loc-save.md - and do what each asks of M3:
+M1: call validate_chapter in load_chapter; reset_sky_clock after a load or checkpoint; keep the order
+variables -> puzzles -> triggers -> fibers; puzzles.add_hour_sources after the flame sources; set the owner's local
+hour before applying bindings and hide the owner while the blink flag is up; handle kindle and snuff actions that
+come from flame variables. M4: fill UiInput every frame; open MenuScreen::Language when language_chosen is false;
+apply UiOutput::settings when they change; write snapshot_to_json(ChapterSnapshot) at checkpoints; convert band
+colours with ui_from_linear; ui_glyph_spec follows ACTION 2.2 (X = strike and fire acts, B = hands). The director's
+decisions on M4's open questions are at the top of its report.)
 - Rail: graph build, movement along segments with slopes, junction selection by input direction, gates, doors /
-  portals with fade, stairs, rides, position queries used by rules (dist, at, on).
-- Player: locomotion state machine (idle, walk, hurry, turn-around, hop, carry variants, interact reach,
-  hold-to-interact, astrolabe raise and turn, sit / ride, stairs), smooth acceleration, facing yaw, footstep
-  events by surface tag, never stuck. Carrying, picking up, using items on interactables.
+  portals with fade, stairs, rides, position queries used by rules (dist, at, on). It carries Lokum, people and
+  animals for good, and Lale until M3b.
+- Player: the body interface of (a) above with the rail body behind it; on top of it the state machine that
+  does not depend on how she moves (idle, walk, hurry, turn-around, carry variants, interact reach,
+  hold-to-interact, astrolabe raise and turn - only while standing, ACTION A13 -, sit / ride, stairs), smooth
+  acceleration, facing yaw, footstep events by surface tag, never stuck. Carrying, picking up, using items on
+  interactables.
 - Companion (Lokum): follow, pack-ride, send, stay, hint look-at / walk - and now the hearth of the mechanic:
   his candle (out / lit with an hour), the settled flag and the reach animation (R2.3), the hint ladder with
   the preview source (MECHANIC 5.1, CORE_DELTA 1.10).
@@ -121,8 +176,13 @@ still a stub, code against the header and note it.)
   shell and the Blender previz will both read them). Byte-identical on a second run.
 - Tests for everything, rule by rule; a micro-benchmark proving update + frame cost meets TECH_SPEC 4.1 and the
   cost estimate of CORE_DELTA 2.3.
+- Tests for readiness: a second, trivial body implementation used only in tests (a point that teleports between
+  authored standables) plays the sandbox to completion behind the same interface, proving nothing else in the
+  core knows about the rail; a hold of N steps freezes actors, rules, tweens, the sky and the body while flame
+  flicker and the UI advance, and the simulation after the hold is identical to one without it shifted by N steps.
 
 
 Final answer (plain text, complete - it is saved as your report): what you found when you arrived, what you
 implemented (files), test counts and the exact passing command output summary, header changes outside your
-ownership, known gaps, and anything the integrator must do.
+ownership, the body interface as built (ten lines) and what M3b has to do to drop the platformer body in, known
+gaps, and anything the integrator must do.

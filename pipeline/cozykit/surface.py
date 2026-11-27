@@ -319,7 +319,7 @@ def lime_wash(m, colors=('#D6D0C3', '#CFC8B8', '#C9CCC8'), cover=0.82, flake=Non
     hn = m.hgt / max(np.abs(m.hgt).max(), 1e-6)
     thin = smooth(hn * 0.8 + n2 * 0.4, 0.55, 1.1) * stone_show     # tops of stones wear through
     fl = np.zeros_like(n1) if flake is None else flake
-    lost = smooth(fl + n2 * 0.35 + n1 * 0.2, 0.62, 0.8)              # flaked to the stone
+    lost = smooth(fl + n2 * 0.2 + n1 * 0.12, 0.72, 0.86)             # flaked to the stone (only where flake says)
     keep = np.clip(cover - thin, 0, 1) * (1 - lost)
     # flaking edges are a step: the old coat stands 0.5 mm proud of the stone
     m.hgt += keep * 0.0006 + n2 * 0.0003

@@ -645,10 +645,10 @@
     -0.4
    ],
    "yaw": 80,
-   "state": "lit, hour 05:17, lavender glass",
+   "state": "lit, hour 05:17, lavender glass at 4 nits (brief 10: at 10 the small pane read as a white box; a quiet low flame)",
    "glass": {
     "color": "#B4A8F0",
-    "nits": 10.0
+    "nits": 4.0
    },
    "emit": {
     "emit_fire": {
@@ -869,20 +869,6 @@
    "yaw": 0,
    "scale": 1.06,
    "state": "code dial plate (numerals, crazing) inside the generated bezel"
-  },
-  {
-   "name": "plane_fore_b",
-   "asset": "sat_plane_fore",
-   "pos": [
-    93.6,
-    0.0,
-    -9.5
-   ],
-   "yaw": 170,
-   "cameras": [
-    "B"
-   ],
-   "state": "foreground framer at the left edge of the poster"
   }
  ],
  "lights": [
@@ -1085,7 +1071,7 @@
  },
  "grade": {
   "exposure": 0.38,
-  "fog_scale": 1.0,
+  "fog_scale": 3.0,
   "white_balance_k": 5600,
   "contrast": 1.08,
   "saturation": 0.92,
@@ -1106,7 +1092,7 @@
   "chromatic_aberration": 0,
   "lens_dirt": 0,
   "fog_gain": 1.0,
-  "fog_note": "fog in Unreal units: density and height falloff are per 10 m (Unreal scales both by 1/1000 per cm)"
+  "fog_note": "fog in Unreal units (density and falloff per 10 m), x3 for the previz so the town layers separate as the volumetric fog of the engine would"
  },
  "far": {
   "about": "previz-only far layer (the engine has its own): the black ridge of the hills low on the right (east), the sea on the left (west), the lower town in sea mist below the street on the left",

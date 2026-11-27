@@ -1,0 +1,897 @@
+"""Blender side of the character studio: load and normalise a figure, find its front, build the
+atelier and the street, light them, render. Runs inside the bpy module (`import bpy`).
+
+Conventions here (Blender world): metres, Z up, the camera of every turnaround / game view on -Y
+looking +Y (so +Y is "into the screen", scene +Z of TECH_SPEC), the figure's front turned to -Y,
+her left to +X, feet on z = 0, the body axis through the origin.
+"""
+import math
+import os
+import time
+
+import bpy
+import numpy as np
+from mathutils import Matrix, Vector
+
+from . import common
+
+THREADS = 2
+LOG = []
+
+
+def log(msg):
+    LOG.append(msg)
+    print('[character]', msg, flush=True)
+
+
+# ---------------------------------------------------------------------------------------------
+# scene basics
+# ---------------------------------------------------------------------------------------------
+
+def reset():
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    sc = bpy.context.scene
+    sc.render.engine = 'CYCLES'
+    sc.cycles.device = 'CPU'
+    sc.render.threads_mode = 'FIXED'
+    sc.render.threads = THREADS
+    sc.cycles.use_denoising = True
+    try:
+        sc.cycles.denoiser = 'OPENIMAGEDENOISE'
+    except TypeError:
+        pass
+    sc.cycles.use_adaptive_sampling = True
+    sc.cycles.adaptive_threshold = 0.02
+    sc.cycles.max_bounces = 6
+    sc.cycles.diffuse_bounces = 3
+    sc.cycles.glossy_bounces = 2
+    sc.cycles.transmission_bounces = 4
+    sc.cycles.transparent_max_bounces = 8
+    sc.cycles.volume_bounces = 0
+    sc.cycles.caustics_reflective = False
+    sc.cycles.caustics_refractive = False
+    sc.cycles.blur_glossy = 1.0
+    sc.render.film_transparent = False
+    sc.render.image_settings.file_format = 'PNG'
+    sc.render.image_settings.color_depth = '8'
+    sc.render.use_persistent_data = True
+    sc.view_settings.view_transform = 'AgX'
+    sc.view_settings.look = 'AgX - Medium High Contrast'
+    sc.view_settings.exposure = 0.0
+    sc.render.resolution_percentage = 100
+    w = bpy.data.worlds.new('world')
+    sc.world = w
+    return sc
+
+
+def render(path, res, samples, exposure=None, transparent=False):
+    sc = bpy.context.scene
+    sc.render.resolution_x, sc.render.resolution_y = int(res[0]), int(res[1])
+    sc.cycles.samples = int(samples)
+    sc.render.film_transparent = transparent
+    sc.render.image_settings.color_mode = 'RGBA' if transparent else 'RGB'
+    if exposure is not None:
+        sc.view_settings.exposure = exposure
+    sc.render.filepath = path
+    t = time.time()
+    bpy.ops.render.render(write_still=True)
+    log('rendered %s %dx%d %d spp in %.1f s' % (os.path.basename(path), res[0], res[1], samples, time.time() - t))
+    return path
+
+
+def import_glb(path):
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=common.decode(path))
+    new = [o for o in bpy.data.objects if o not in before]
+    for o in new:
+        o.select_set(False)
+        if o.rotation_mode == 'QUATERNION':      # the importer's default; we use Euler angles
+            q = o.rotation_quaternion.copy()
+            o.rotation_mode = 'XYZ'
+            o.rotation_euler = q.to_euler('XYZ')
+    return new
+
+
+def world_points(objs):
+    dg = bpy.context.evaluated_depsgraph_get()
+    pts = []
+    for o in objs:
+        if o.type != 'MESH':
+            continue
+        ev = o.evaluated_get(dg)
+        me = ev.to_mesh()
+        co = np.empty(len(me.vertices) * 3)
+        me.vertices.foreach_get('co', co)
+        co = co.reshape(-1, 3)
+        mw = np.array(o.matrix_world)
+        pts.append(co @ mw[:3, :3].T + mw[:3, 3])
+        ev.to_mesh_clear()
+    return np.concatenate(pts) if pts else np.zeros((0, 3))
+
+
+def empty(name, parent=None, loc=(0, 0, 0)):
+    e = bpy.data.objects.new(name, None)
+    bpy.context.scene.collection.objects.link(e)
+    e.location = loc
+    if parent is not None:
+        e.parent = parent
+    return e
+
+
+def look_at(ob, target, roll_up=(0, 0, 1)):
+    d = Vector(target) - ob.location
+    ob.rotation_mode = 'XYZ'
+    ob.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
+
+
+# ---------------------------------------------------------------------------------------------
+# the figure
+# ---------------------------------------------------------------------------------------------
+
+class Figure:
+    """turn (empty, the turntable) > norm (empty: front to -Y, scale, feet on 0) > imported objects."""
+
+    def __init__(self):
+        self.turn = None
+        self.norm = None
+        self.arm = None
+        self.meshes = []
+        self.height = 1.66
+        self.front = {}
+        self.rest = {}          # bone name -> world head position at rest (figure metres)
+        self.src = None
+
+
+def _horizontal(v):
+    v = np.array([v[0], v[1], 0.0])
+    n = np.linalg.norm(v)
+    return v / n if n > 1e-9 else v
+
+
+def front_from_rig(arm):
+    mw = arm.matrix_world
+    P = {b.name: np.array(mw @ b.head_local) for b in arm.data.bones}
+    out = {'method': 'rig'}
+    votes = []
+    if all(k in P for k in ('ball_l', 'ball_r', 'foot_l', 'foot_r')):
+        toe = _horizontal((P['ball_l'] + P['ball_r']) / 2 - (P['foot_l'] + P['foot_r']) / 2)
+        votes.append(('toes', toe))
+    if 'upperarm_l' in P and 'upperarm_r' in P:
+        left = _horizontal(P['upperarm_l'] - P['upperarm_r'])
+        votes.append(('shoulders (left x up)', np.cross(left, [0, 0, 1.0])))
+    elif 'thigh_l' in P and 'thigh_r' in P:
+        left = _horizontal(P['thigh_l'] - P['thigh_r'])
+        votes.append(('hips (left x up)', np.cross(left, [0, 0, 1.0])))
+    if not votes:
+        return None
+    f = _horizontal(sum(v for _, v in votes))
+    angles = [math.degrees(math.acos(max(-1, min(1, float(np.dot(v, f)))))) for _, v in votes]
+    spread = max(angles) * 2 if len(votes) > 1 else 90.0
+    out['vector'] = f.tolist()
+    out['votes'] = {n: [round(float(x), 3) for x in v[:2]] for n, v in votes}
+    out['disagreement_deg'] = round(spread, 1)
+    out['confidence'] = 'high' if (len(votes) > 1 and spread < 20) else ('medium' if spread < 45 else 'low')
+    out['note'] = ('the toes (foot -> ball bones) and the left-right axis of the shoulders agree within %.0f deg'
+                   % spread) if len(votes) > 1 else 'one cue only'
+    return out
+
+
+def front_from_geometry(co, height=None):
+    if height:                                     # measure in real metres
+        co = co * (height / (co[:, 2].max() - co[:, 2].min()))
+    return _front_from_geometry(co)
+
+
+def _front_from_geometry(co):
+    """The front of a figure from its vertices alone. Two cues, scored over 72 directions:
+    (1) toes: how far the lowest slice (the soles) reaches beyond the ankle slice in a direction,
+        minus how far it reaches the opposite way (shoes stick out forward much more than back);
+    (2) lap: the horizontal offset of the lower body's centroid from the upper body's (knees
+        forward of the back: decisive for a seated figure, near zero for a standing one).
+    A weak prior for +X (the generator's usual facing) breaks ties. Confidence from the margin."""
+    z0, z1 = co[:, 2].min(), co[:, 2].max()
+    H = z1 - z0
+    sole = co[co[:, 2] < z0 + 0.035 * H]
+    ankle = co[(co[:, 2] > z0 + 0.06 * H) & (co[:, 2] < z0 + 0.10 * H)]
+    low = co[(co[:, 2] > z0 + 0.05 * H) & (co[:, 2] < z0 + 0.45 * H)]
+    up = co[(co[:, 2] > z0 + 0.55 * H) & (co[:, 2] < z0 + 0.85 * H)]
+    angs = np.radians(np.arange(0, 360, 5))
+    D = np.stack([np.cos(angs), np.sin(angs)], 1)
+
+    def reach(pts):
+        return (pts[:, :2] @ D.T).max(0) if len(pts) else np.zeros(len(D))
+    rs, ra = reach(sole), reach(ankle)
+    toe = rs - ra                                  # protrusion of the soles beyond the ankles
+    toe_score = toe - np.roll(toe, 36)             # forward minus backward (180 deg = 36 steps)
+    # the soles' centroid lies ahead of the ankles' centroid (splayed feet cancel out)
+    toe_c = (sole[:, :2].mean(0) - ankle[:, :2].mean(0)) if len(sole) and len(ankle) else np.zeros(2)
+    toe_c_score = D @ toe_c
+    lap = (low[:, :2].mean(0) - up[:, :2].mean(0)) if len(low) and len(up) else np.zeros(2)
+    lap_score = D @ lap
+    prior = 0.15 * np.maximum(D[:, 0], 0)          # weak: the generator usually faces +X
+    score = 0.5 * toe_score / (0.04 * H) + toe_c_score / (0.015 * H) + lap_score / (0.06 * H) + prior
+    i = int(np.argmax(score))
+    best = angs[i]
+    opp = score[(i + 36) % 72]
+    side = max(score[(i + 18) % 72], score[(i - 18) % 72])
+    margin = (score[i] - max(opp, side)) / (abs(score[i]) + 1e-6)
+    deg = math.degrees(best) % 360
+    snapped = round(deg / 90.0) * 90 % 360
+    if abs(((deg - snapped + 180) % 360) - 180) <= 15:
+        deg = snapped
+    f = np.array([math.cos(math.radians(deg)), math.sin(math.radians(deg)), 0.0])
+    conf = 'high' if margin > 0.5 else ('medium' if margin > 0.25 else 'low')
+    return {
+        'method': 'geometry', 'vector': f.tolist(), 'deg': deg, 'confidence': conf, 'margin': round(float(margin), 2),
+        'toe_forward_cm': round(float(toe[i] * 100), 1), 'toe_backward_cm': round(float(np.roll(toe, 36)[i] * 100), 1),
+        'lap_offset_cm': round(float(lap_score[i] * 100), 1),
+        'sole_centroid_ahead_cm': round(float(toe_c_score[i] * 100), 1),
+        'note': 'soles reach %.1f cm beyond the ankles forward, %.1f cm back; sole centroid %.1f cm ahead of the ankles; '
+                'lower body %.1f cm forward of the upper; margin over the next direction %.0f %%' % (
+                    toe[i] * 100, np.roll(toe, 36)[i] * 100, toe_c_score[i] * 100, lap_score[i] * 100, margin * 100),
+    }
+
+
+def load_figure(glb, rig=None, height=1.66, front_yaw=None, name='fig'):
+    """Import, find the front, normalise. Returns a Figure."""
+    F = Figure()
+    F.height = height
+    F.src = rig or glb
+    new = import_glb(F.src)
+    arm = next((o for o in new if o.type == 'ARMATURE'), None)
+    meshes = [o for o in new if o.type == 'MESH']
+    if arm is not None:
+        # keep the skinned meshes only (the importer adds bone-shape helpers such as an icosphere)
+        keep = [o for o in meshes if o.parent is arm or any(m.type == 'ARMATURE' for m in o.modifiers)]
+        drop = [o for o in meshes if o not in keep]
+        new = [o for o in new if o not in drop]
+        for o in drop:
+            bpy.data.objects.remove(o, do_unlink=True)
+        meshes = keep
+    for o in [o for o in new if o.type not in ('MESH', 'ARMATURE') and not o.children]:
+        new.remove(o)
+        bpy.data.objects.remove(o, do_unlink=True)
+    for o in meshes:
+        for p in o.data.polygons:
+            p.use_smooth = True
+    F.arm, F.meshes = arm, meshes
+    F.turn = empty(name + '_turn')
+    F.norm = empty(name + '_norm', parent=F.turn)
+    roots = [o for o in bpy.data.objects if o.parent is None and o not in (F.turn, F.norm)
+             and (o is arm or o in meshes or (arm and o in arm.children_recursive) or o in new)]
+    for o in roots:
+        mw = o.matrix_world.copy()
+        o.parent = F.norm
+        o.matrix_world = mw
+    bpy.context.view_layer.update()
+    # the front
+    info = front_from_rig(arm) if arm is not None else None
+    co = world_points(meshes)
+    geo = front_from_geometry(co, height)
+    if info is None:
+        info = geo
+    else:
+        g = np.array(geo['vector'])
+        agree = math.degrees(math.acos(max(-1, min(1, float(np.dot(g, info['vector']))))))
+        info['geometry_check'] = {'deg_from_rig': round(agree, 1), 'geometry_confidence': geo['confidence'], 'note': geo['note']}
+    fv = info['vector']
+    yaw_src = math.degrees(math.atan2(fv[1], fv[0]))
+    if front_yaw is not None:
+        info['override'] = float(front_yaw)
+        info['confidence'] = 'given'
+        yaw_src = float(front_yaw)
+    info['front_yaw_in_file_deg'] = round(yaw_src, 1)
+    F.front = info
+    # rotate so the front goes to -Y (yaw -90 in this frame)
+    rot = math.radians(-90.0 - yaw_src)
+    F.norm.rotation_euler = (0, 0, rot)
+    bpy.context.view_layer.update()
+    co = world_points(meshes)
+    z0, z1 = co[:, 2].min(), co[:, 2].max()
+    s = height / (z1 - z0)
+    # the turntable axis: the centre of the legs / coat (z 5-45 %), not of the arms
+    band = co[(co[:, 2] > z0 + 0.05 * (z1 - z0)) & (co[:, 2] < z0 + 0.45 * (z1 - z0))]
+    c = (band.min(0) + band.max(0)) / 2 if len(band) else (co.min(0) + co.max(0)) / 2
+    F.norm.matrix_world = (Matrix.Diagonal((s, s, s, 1.0)) @ Matrix.Translation((-c[0], -c[1], -z0)) @ F.norm.matrix_world)
+    bpy.context.view_layer.update()
+    if arm is not None:
+        mw = arm.matrix_world
+        F.rest = {b.name: np.array(mw @ b.head_local) for b in arm.data.bones}
+    co = world_points(meshes)
+    F.tris = sum(len(o.data.polygons) for o in meshes)
+    F.extent = (co.min(0), co.max(0))
+    log('figure %s: %d triangles, rig %s, front %s (%s): %s' % (
+        os.path.basename(F.src), F.tris, 'yes (%d joints)' % len(arm.data.bones) if arm else 'no',
+        info['method'], info['confidence'], info.get('note', '')))
+    if 'geometry_check' in info:
+        log('  geometry cue alone points %.0f deg from the rig front (%s)' % (
+            info['geometry_check']['deg_from_rig'], info['geometry_check']['geometry_confidence']))
+    return F
+
+
+def set_yaw(F, deg):
+    F.turn.rotation_euler = (0, 0, math.radians(deg))
+    bpy.context.view_layer.update()
+
+
+def figure_points(F):
+    return world_points(F.meshes)
+
+
+# ---------------------------------------------------------------------------------------------
+# landmarks (from the rig when present, else estimated from the geometry)
+# ---------------------------------------------------------------------------------------------
+
+def landmarks(F):
+    """Figure-space points at yaw 0: head centre, crown, neck, hands, hem, feet. Each says its source."""
+    set_yaw(F, 0)
+    co = figure_points(F)
+    H = co[:, 2].max()
+    L = {}
+    if F.arm is not None and F.rest:
+        R = F.rest
+        g = lambda n: R[n] if n in R else None
+        head = g('head')
+        crown = np.array([head[0], head[1], H])
+        L['head'] = ((head + crown) / 2, 'rig')
+        L['crown'] = (crown, 'rig')
+        L['neck'] = (g('neck_01'), 'rig')
+        L['chest'] = (g('spine_05') if g('spine_05') is not None else g('spine_03'), 'rig')
+        L['hand_r'] = (g('hand_r'), 'rig')
+        L['hand_l'] = (g('hand_l'), 'rig')
+        L['pelvis'] = (g('pelvis'), 'rig')
+        fl, fr = g('foot_l'), g('foot_r')
+        L['feet'] = ((fl + fr) / 2, 'rig')
+        # fingertips: the farthest of the finger joints
+        for s in ('l', 'r'):
+            tips = [R[n] for n in R if n.endswith('_03_' + s)]
+            if tips:
+                L['hand_' + s] = ((np.mean(tips, 0) + R['hand_' + s]) / 2, 'rig')
+    else:
+        top = co[co[:, 2] > H * 0.88]
+        hc = top.mean(0)
+        L['crown'] = (np.array([hc[0], hc[1], H]), 'geometry')
+        L['head'] = (np.array([hc[0], hc[1], H - 0.11 * H / 1.66 * 1.66 * 0.6]), 'geometry')
+        neck = co[(co[:, 2] > H * 0.80) & (co[:, 2] < H * 0.84)]
+        L['neck'] = (neck.mean(0) if len(neck) else np.array([0, 0, H * 0.82]), 'geometry')
+        L['chest'] = (np.array([0, 0, H * 0.72]), 'geometry')
+        band = co[(co[:, 2] > H * 0.30) & (co[:, 2] < H * 0.70)]
+        for s, sign in (('l', 1), ('r', -1)):
+            i = np.argmax(sign * band[:, 0])
+            p = band[i]
+            near = band[np.linalg.norm(band - p, axis=1) < 0.09]
+            L['hand_' + s] = (near.mean(0), 'geometry (outermost point between 30 and 70 % of the height)')
+        L['pelvis'] = (np.array([0, 0, H * 0.53]), 'geometry')
+        L['feet'] = (np.array([0, 0, 0.06]), 'geometry')
+    L['height'] = (np.array([0, 0, H]), 'measured')
+    return L
+
+
+# ---------------------------------------------------------------------------------------------
+# materials and light helpers
+# ---------------------------------------------------------------------------------------------
+
+def mat_flat(name, color_lin, rough=0.85, spec=0.3):
+    m = bpy.data.materials.new(name)
+    b = m.node_tree.nodes['Principled BSDF']
+    b.inputs['Base Color'].default_value = (*color_lin, 1)
+    b.inputs['Roughness'].default_value = rough
+    if 'Specular IOR Level' in b.inputs:
+        b.inputs['Specular IOR Level'].default_value = spec
+    return m
+
+
+def mat_emit(name, color_lin, strength=1.0):
+    m = bpy.data.materials.new(name)
+    nt = m.node_tree
+    for n in list(nt.nodes):
+        nt.nodes.remove(n)
+    e = nt.nodes.new('ShaderNodeEmission')
+    e.inputs['Color'].default_value = (*color_lin, 1)
+    e.inputs['Strength'].default_value = strength
+    o = nt.nodes.new('ShaderNodeOutputMaterial')
+    nt.links.new(e.outputs[0], o.inputs['Surface'])
+    return m
+
+
+def world_gradient(top_hex, bottom_hex, strength=1.0, cam_top_hex=None, cam_strength=None):
+    """Sky gradient by elevation. Optionally a different colour for what the camera sees (the
+    backdrop) than for what lights the scene (keeps an atelier background dark and quiet)."""
+    w = bpy.context.scene.world
+    nt = w.node_tree
+    for n in list(nt.nodes):
+        nt.nodes.remove(n)
+    tc = nt.nodes.new('ShaderNodeTexCoord')
+    sep = nt.nodes.new('ShaderNodeSeparateXYZ')
+    nt.links.new(tc.outputs['Generated'], sep.inputs[0])
+    ramp = nt.nodes.new('ShaderNodeValToRGB')
+    ramp.color_ramp.elements[0].position = 0.5
+    ramp.color_ramp.elements[0].color = (*common.hex_to_linear(bottom_hex), 1)
+    ramp.color_ramp.elements[1].position = 0.85
+    ramp.color_ramp.elements[1].color = (*common.hex_to_linear(top_hex), 1)
+    nt.links.new(sep.outputs['Z'], ramp.inputs[0])
+    bg = nt.nodes.new('ShaderNodeBackground')
+    bg.inputs['Strength'].default_value = strength
+    nt.links.new(ramp.outputs[0], bg.inputs['Color'])
+    out = nt.nodes.new('ShaderNodeOutputWorld')
+    if cam_top_hex is None:
+        nt.links.new(bg.outputs[0], out.inputs['Surface'])
+        return
+    bg2 = nt.nodes.new('ShaderNodeBackground')
+    bg2.inputs['Color'].default_value = (*common.hex_to_linear(cam_top_hex), 1)
+    bg2.inputs['Strength'].default_value = cam_strength if cam_strength is not None else strength
+    lp = nt.nodes.new('ShaderNodeLightPath')
+    mix = nt.nodes.new('ShaderNodeMixShader')
+    nt.links.new(lp.outputs['Is Camera Ray'], mix.inputs[0])
+    nt.links.new(bg.outputs[0], mix.inputs[1])
+    nt.links.new(bg2.outputs[0], mix.inputs[2])
+    nt.links.new(mix.outputs[0], out.inputs['Surface'])
+
+
+def area_light(name, loc, target, size, color, power, size_y=None, spread=None):
+    ld = bpy.data.lights.new(name, 'AREA')
+    ld.energy = power
+    ld.color = color
+    if size_y is not None:
+        ld.shape = 'RECTANGLE'
+        ld.size = size
+        ld.size_y = size_y
+    else:
+        ld.shape = 'DISK'
+        ld.size = size
+    if spread is not None:
+        ld.spread = math.radians(spread)
+    o = bpy.data.objects.new(name, ld)
+    bpy.context.scene.collection.objects.link(o)
+    o.location = loc
+    look_at(o, target)
+    return o
+
+
+def point_light(name, loc, color, watts, radius=0.02, shadow=True):
+    ld = bpy.data.lights.new(name, 'POINT')
+    ld.energy = watts
+    ld.color = color
+    ld.shadow_soft_size = radius
+    ld.use_shadow = shadow
+    o = bpy.data.objects.new(name, ld)
+    bpy.context.scene.collection.objects.link(o)
+    o.location = loc
+    return o
+
+
+def sun_light(name, direction_to_sun, color, strength, angle_deg=1.0):
+    ld = bpy.data.lights.new(name, 'SUN')
+    ld.energy = strength
+    ld.color = color
+    ld.angle = math.radians(angle_deg)
+    o = bpy.data.objects.new(name, ld)
+    bpy.context.scene.collection.objects.link(o)
+    d = Vector(direction_to_sun).normalized()
+    o.rotation_mode = 'XYZ'
+    o.rotation_euler = (-d).to_track_quat('-Z', 'Y').to_euler()
+    return o
+
+
+def camera(name='cam'):
+    cd = bpy.data.cameras.new(name)
+    cam = bpy.data.objects.new(name, cd)
+    bpy.context.scene.collection.objects.link(cam)
+    bpy.context.scene.camera = cam
+    cd.sensor_fit = 'VERTICAL'
+    cd.sensor_height = 24.0
+    cd.sensor_width = 36.0
+    cd.clip_start = 0.05
+    cd.clip_end = 200.0
+    return cam
+
+
+def project(cam, p, res):
+    """World point -> pixel (x right, y down) for the scene camera."""
+    from bpy_extras.object_utils import world_to_camera_view
+    sc = bpy.context.scene
+    sc.render.resolution_x, sc.render.resolution_y = int(res[0]), int(res[1])
+    v = world_to_camera_view(sc, cam, Vector(p))
+    return (v.x * res[0], (1 - v.y) * res[1])
+
+
+# ---------------------------------------------------------------------------------------------
+# the atelier
+# ---------------------------------------------------------------------------------------------
+
+ATELIER_GROUND = '#2B2A29'     # dark neutral (sRGB); the sweep in the light reads L ~0.25-0.3
+
+
+def build_atelier():
+    """A dark neutral cyclorama, a soft key from the upper left front, a low cool fill, a narrow
+    rim from the upper right back; the world gives only a faint neutral ambient."""
+    import bmesh
+    me = bpy.data.meshes.new('sweep')
+    bm = bmesh.new()
+    prof = []
+    for i in range(25):                      # floor from y -14 to 3, then a quarter circle r 2.5 up to a wall
+        prof.append((-14 + i * (17.0 / 24), 0.0))
+    for i in range(1, 17):
+        a = math.radians(90 * i / 16)
+        prof.append((3 + 2.5 * math.sin(a), 2.5 - 2.5 * math.cos(a)))
+    prof.append((5.5, 9.0))
+    W = 14.0
+    rows = []
+    for (y, z) in prof:
+        rows.append((bm.verts.new((-W, y, z)), bm.verts.new((W, y, z))))
+    for a, b in zip(rows, rows[1:]):
+        bm.faces.new((a[0], a[1], b[1], b[0]))
+    bm.to_mesh(me)
+    bm.free()
+    for p in me.polygons:
+        p.use_smooth = True
+    ob = bpy.data.objects.new('sweep', me)
+    bpy.context.scene.collection.objects.link(ob)
+    ob.data.materials.append(mat_flat('sweep', common.hex_to_linear(ATELIER_GROUND), rough=0.95, spec=0.2))
+    world_gradient('#3A3D42', '#2A2B2D', strength=0.35, cam_top_hex='#141516', cam_strength=1.0)
+    key = area_light('key', (-2.9, -3.1, 3.5), (0, 0, 1.05), 2.6, (1.0, 0.93, 0.84), 1300)
+    fill = area_light('fill', (3.6, -2.6, 0.7), (0, 0, 0.9), 3.2, (0.70, 0.80, 1.0), 170)
+    rim = area_light('rim', (1.7, 3.0, 2.9), (0, 0, 1.35), 0.35, (0.86, 0.92, 1.0), 900, size_y=2.4)
+    rim2 = area_light('rim_l', (-2.2, 2.6, 2.2), (0, 0, 1.2), 0.3, (0.86, 0.92, 1.0), 260, size_y=1.8)
+    return {'sweep': ob, 'key': key, 'fill': fill, 'rim': rim, 'rim_l': rim2}
+
+
+def ortho_camera(cam, centre_z, frame_h, tilt_deg=5.0, dist=12.0):
+    cd = cam.data
+    cd.type = 'ORTHO'
+    cd.ortho_scale = frame_h
+    t = math.radians(tilt_deg)
+    cam.location = (0, -dist * math.cos(t), centre_z + dist * math.sin(t))
+    cam.rotation_mode = 'XYZ'
+    cam.rotation_euler = (math.radians(90) - t, 0, 0)
+    cd.shift_x = cd.shift_y = 0.0
+
+
+def persp_camera(cam, target, yaw_deg, frame_h, lens=100.0, pitch_deg=4.0, aspect=1.0):
+    """A perspective camera that frames `frame_h` metres vertically around `target`, looking at it
+    from the front direction (-Y) turned by yaw (around the target)."""
+    cd = cam.data
+    cd.type = 'PERSP'
+    cd.lens = lens
+    fov = 2 * math.atan(cd.sensor_height / 2 / lens)
+    d = (frame_h / 2) / math.tan(fov / 2)
+    y = math.radians(yaw_deg)
+    p = math.radians(pitch_deg)
+    dirv = Vector((-math.sin(y), -math.cos(y), 0)) * math.cos(p) + Vector((0, 0, math.sin(p)))
+    cam.location = Vector(target) + dirv * d
+    look_at(cam, target)
+    cd.shift_x = cd.shift_y = 0.0
+
+
+# ---------------------------------------------------------------------------------------------
+# props: the tortoise and his lantern, the pole, the door step
+# ---------------------------------------------------------------------------------------------
+
+def _glow_panes(mat, strength, color_lin):
+    """Generator lanterns have their glass painted opaque white. Make the pale, unsaturated texels
+    (glass, candle) emit warm light; leave the brass (saturated, darker) alone. Not a retouch of a
+    character: a stand-in for the glass slot the ingest will add."""
+    nt = mat.node_tree
+    bsdf = next((n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED'), None)
+    tex = None
+    if bsdf is not None and bsdf.inputs['Base Color'].is_linked:
+        tex = bsdf.inputs['Base Color'].links[0].from_node
+    if bsdf is None or tex is None:
+        return False
+    hsv = nt.nodes.new('ShaderNodeSeparateColor')
+    hsv.mode = 'HSV'
+    nt.links.new(tex.outputs['Color'], hsv.inputs[0])
+    # mask = smoothstep(V, 0.55..0.8) * (1 - smoothstep(S, 0.25..0.5))
+    v = nt.nodes.new('ShaderNodeMapRange')
+    v.inputs['From Min'].default_value, v.inputs['From Max'].default_value = 0.55, 0.85
+    v.interpolation_type = 'SMOOTHSTEP'
+    nt.links.new(hsv.outputs[2], v.inputs['Value'])
+    s = nt.nodes.new('ShaderNodeMapRange')
+    s.inputs['From Min'].default_value, s.inputs['From Max'].default_value = 0.45, 0.20
+    s.interpolation_type = 'SMOOTHSTEP'
+    nt.links.new(hsv.outputs[1], s.inputs['Value'])
+    mul = nt.nodes.new('ShaderNodeMath')
+    mul.operation = 'MULTIPLY'
+    nt.links.new(v.outputs[0], mul.inputs[0])
+    nt.links.new(s.outputs[0], mul.inputs[1])
+    mul2 = nt.nodes.new('ShaderNodeMath')
+    mul2.operation = 'MULTIPLY'
+    mul2.inputs[1].default_value = strength
+    nt.links.new(mul.outputs[0], mul2.inputs[0])
+    bsdf.inputs['Emission Color'].default_value = (*color_lin, 1)
+    nt.links.new(mul2.outputs[0], bsdf.inputs['Emission Strength'])
+    return True
+
+
+def load_prop(path, size_axis, metres, front_to='+X'):
+    """Import a generator prop as one parent empty, scaled so size_axis ('length' = longest
+    horizontal, 'height') is `metres`, on the ground, centred. The prop's long axis is turned to X
+    and its front found from its geometry (for the tortoise: the head end is the narrower, lower end)."""
+    new = import_glb(path)
+    meshes = [o for o in new if o.type == 'MESH']
+    root = empty(os.path.basename(os.path.dirname(path)) + '_root')
+    for o in [o for o in new if o.parent is None]:
+        mw = o.matrix_world.copy()
+        o.parent = root
+        o.matrix_world = mw
+    for o in meshes:
+        for p in o.data.polygons:
+            p.use_smooth = True
+    bpy.context.view_layer.update()
+    co = world_points(meshes)
+    ext = co.max(0) - co.min(0)
+    if size_axis == 'length':
+        # long axis to X
+        if ext[1] > ext[0]:
+            root.rotation_euler = (0, 0, math.radians(90))
+            bpy.context.view_layer.update()
+            co = world_points(meshes)
+        # the head end: of the two ends, the one whose end slice is lower (a head below the dome)
+        x0, x1 = co[:, 0].min(), co[:, 0].max()
+        L = x1 - x0
+        endA = co[co[:, 0] < x0 + 0.15 * L]
+        endB = co[co[:, 0] > x1 - 0.15 * L]
+        headA = endA[:, 2].max() < endB[:, 2].max()
+        # heads stick out narrow: compare cross-section widths too
+        wA = np.ptp(endA[:, 1]) if len(endA) else 1
+        wB = np.ptp(endB[:, 1]) if len(endB) else 1
+        a_is_head = (wA < wB)
+        if a_is_head:                       # head at -X: turn to +X
+            root.rotation_euler.z += math.pi
+        bpy.context.view_layer.update()
+        co = world_points(meshes)
+        ext = co.max(0) - co.min(0)
+        s = metres / max(ext[0], ext[1])
+    else:
+        s = metres / ext[2]
+    c = (co.min(0) + co.max(0)) / 2
+    root.matrix_world = Matrix.Diagonal((s, s, s, 1)) @ Matrix.Translation((-c[0], -c[1], -co[:, 2].min())) @ root.matrix_world
+    bpy.context.view_layer.update()
+    return root, meshes
+
+
+def tortoise_with_lantern(loc=(0, 0, 0), yaw_deg=0.0, lit=True, flame_w=1.2):
+    """Lokum: the test tortoise at 0.38 m and the test brass lantern (0.16 m) on his shell, with a
+    candle flame (point light + small emissive flame). Returns (root, flame world position, objects)."""
+    troot, tmeshes = load_prop(common.TORTOISE, 'length', 0.38)
+    co = world_points(tmeshes)
+    # the top of the shell: the highest point in the middle third
+    x0, x1 = co[:, 0].min(), co[:, 0].max()
+    mid = co[(co[:, 0] > x0 + 0.3 * (x1 - x0)) & (co[:, 0] < x1 - 0.3 * (x1 - x0))]
+    top = mid[np.argmax(mid[:, 2])]
+    lroot, lmeshes = load_prop(common.LANTERN, 'height', 0.16)
+    lroot.location = (top[0] - 0.01, top[1], top[2] - 0.012)
+    bpy.context.view_layer.update()
+    pair = empty('lokum')
+    for o in (troot, lroot):
+        mw = o.matrix_world.copy()
+        o.parent = pair
+        o.matrix_world = mw
+    flame_local = Vector((top[0] - 0.01, top[1], top[2] - 0.012 + 0.075))
+    objs = list(tmeshes) + list(lmeshes)
+    fl = None
+    if lit:
+        for o in lmeshes:
+            o.visible_shadow = False        # the painted-opaque panes must not block their own candle
+            for m in o.data.materials:
+                _glow_panes(m, 6.0, common.hex_to_linear('#FFB46B'))
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=0.008, segments=12, ring_count=8, location=flame_local)
+        fl = bpy.context.active_object
+        fl.scale = (0.8, 0.8, 1.9)
+        fl.data.materials.append(mat_emit('flame', common.hex_to_linear('#FFE2B0'), 60.0))
+        fl.visible_shadow = False
+        fl.parent = pair
+        pl = point_light('candle', flame_local, common.hex_to_linear('#FFB46B'), flame_w, radius=0.012)
+        pl.parent = pair
+    pair.location = loc
+    pair.rotation_euler = (0, 0, math.radians(yaw_deg))
+    bpy.context.view_layer.update()
+    flame_world = pair.matrix_world @ flame_local
+    return pair, np.array(flame_world), objs
+
+
+def pole(a, b, length=2.4, head_beyond=0.8, radius=0.014, mat=None):
+    """A plain stand-in pole through points a -> b (hands), its head `head_beyond` past b, a hook
+    at the head. A thin cylinder with a hook: a stand-in, not a design."""
+    a, b = Vector(a), Vector(b)
+    d = (b - a).normalized()
+    head = b + d * head_beyond
+    butt = head - d * length
+    mid = (head + butt) / 2
+    bpy.ops.mesh.primitive_cylinder_add(radius=radius, depth=length, vertices=12, location=mid)
+    cyl = bpy.context.active_object
+    cyl.rotation_mode = 'QUATERNION'
+    cyl.rotation_quaternion = d.to_track_quat('Z', 'Y')
+    # hook: a half torus at the head, opening sideways
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.045, minor_radius=0.007, major_segments=16, minor_segments=6,
+                                     location=head + d * 0.03)
+    hook = bpy.context.active_object
+    hook.rotation_mode = 'QUATERNION'
+    side = d.cross(Vector((0, 1, 0)))
+    if side.length < 1e-3:
+        side = d.cross(Vector((1, 0, 0)))
+    hook.rotation_quaternion = side.normalized().to_track_quat('Z', 'Y')
+    m = mat or mat_flat('pole', common.hex_to_linear('#6B5646'), rough=0.6)
+    for o in (cyl, hook):
+        o.data.materials.append(m)
+    return [cyl, hook]
+
+
+def step_block(size, at, hexcol='#8A857B'):
+    bpy.ops.mesh.primitive_cube_add(size=1, location=at)
+    o = bpy.context.active_object
+    o.scale = size
+    o.data.materials.append(mat_flat('step', common.hex_to_linear(hexcol), rough=0.9))
+    return o
+
+
+# ---------------------------------------------------------------------------------------------
+# the street (the game camera's world strip)
+# ---------------------------------------------------------------------------------------------
+
+GAME_CAM = {'dist': 21.0, 'height': 2.6, 'look': 1.9, 'vfov': 24.7}     # ART_DIRECTION 6.1 / TECH_SPEC 8
+WALL_Y = 1.1                                                            # LOOK_FRAME: wall face at z 1.10
+
+
+def _noise_mat(name, base_hex, dark_hex, scale, rough=0.9, bump=0.3, voronoi=False, band=None):
+    m = bpy.data.materials.new(name)
+    nt = m.node_tree
+    b = nt.nodes['Principled BSDF']
+    b.inputs['Roughness'].default_value = rough
+    if 'Specular IOR Level' in b.inputs:
+        b.inputs['Specular IOR Level'].default_value = 0.25
+    tc = nt.nodes.new('ShaderNodeTexCoord')
+    if voronoi:
+        vo = nt.nodes.new('ShaderNodeTexVoronoi')
+        vo.feature = 'DISTANCE_TO_EDGE'
+        vo.inputs['Scale'].default_value = scale
+        nt.links.new(tc.outputs['Object'], vo.inputs['Vector'])
+        src = vo.outputs['Distance']
+        mr = nt.nodes.new('ShaderNodeMapRange')
+        mr.inputs['From Min'].default_value, mr.inputs['From Max'].default_value = 0.0, 0.12
+        nt.links.new(src, mr.inputs['Value'])
+        fac = mr.outputs[0]
+    else:
+        no = nt.nodes.new('ShaderNodeTexNoise')
+        no.inputs['Scale'].default_value = scale
+        no.inputs['Detail'].default_value = 8.0
+        nt.links.new(tc.outputs['Object'], no.inputs['Vector'])
+        fac = no.outputs['Fac']
+    ramp = nt.nodes.new('ShaderNodeValToRGB')
+    ramp.color_ramp.elements[0].color = (*common.hex_to_linear(dark_hex), 1)
+    ramp.color_ramp.elements[1].color = (*common.hex_to_linear(base_hex), 1)
+    if not voronoi:
+        ramp.color_ramp.elements[0].position = 0.35
+        ramp.color_ramp.elements[1].position = 0.65
+    nt.links.new(fac, ramp.inputs[0])
+    col = ramp.outputs[0]
+    if band is not None:            # a darker damp plinth below band[0] metres
+        sep = nt.nodes.new('ShaderNodeSeparateXYZ')
+        nt.links.new(tc.outputs['Object'], sep.inputs[0])
+        mr = nt.nodes.new('ShaderNodeMapRange')
+        mr.inputs['From Min'].default_value, mr.inputs['From Max'].default_value = band[0] - 0.08, band[0] + 0.08
+        nt.links.new(sep.outputs['Z'], mr.inputs['Value'])
+        mix = nt.nodes.new('ShaderNodeMix')
+        mix.data_type = 'RGBA'
+        mix.inputs['B'].default_value = (*common.hex_to_linear(band[1]), 1)
+        nt.links.new(mr.outputs[0], mix.inputs['Factor'])
+        nt.links.new(ramp.outputs[0], mix.inputs['A'])
+        # factor 0 -> A ... we want damp (B) below: invert
+        inv = nt.nodes.new('ShaderNodeMath')
+        inv.operation = 'SUBTRACT'
+        inv.inputs[0].default_value = 1.0
+        nt.links.new(mr.outputs[0], inv.inputs[1])
+        nt.links.new(inv.outputs[0], mix.inputs['Factor'])
+        col = mix.outputs['Result']
+    nt.links.new(col, b.inputs['Base Color'])
+    if bump:
+        bp = nt.nodes.new('ShaderNodeBump')
+        bp.inputs['Strength'].default_value = bump
+        nt.links.new(fac, bp.inputs['Height'])
+        nt.links.new(bp.outputs['Normal'], b.inputs['Normal'])
+    return m
+
+
+def build_street():
+    """A strip of dark cobbled street, a stone gutter and a lime-washed wall behind (LOOK_FRAME's
+    materials: andesite cobble #5E5B55, lime wash #D6D0C3 with a damp plinth), a door recess for scale."""
+    bpy.ops.mesh.primitive_plane_add(size=1, location=(0, (WALL_Y - 30) / 2, 0))
+    g = bpy.context.active_object
+    g.scale = (40, 30 + WALL_Y, 1)
+    g.data.materials.append(_noise_mat('cobble', '#5E5B55', '#2E2C2A', 9.0, rough=0.82, bump=0.5, voronoi=True))
+    bpy.ops.mesh.primitive_cube_add(size=1, location=(0, WALL_Y + 0.3, 2.6))
+    w = bpy.context.active_object
+    w.scale = (40, 0.6, 5.2)
+    w.data.materials.append(_noise_mat('limewash', '#D6D0C3', '#AFA79A', 3.0, rough=0.95, bump=0.08, band=(0.42, '#9C968A')))
+    # gutter: a shallow darker strip along the street
+    bpy.ops.mesh.primitive_cube_add(size=1, location=(0, -1.0, 0.002))
+    gu = bpy.context.active_object
+    gu.scale = (40, 0.22, 0.004)
+    gu.data.materials.append(mat_flat('gutter', common.hex_to_linear('#4A4743'), rough=0.6))
+    # a door recess at x 2.6 (0.9 x 2.05, LOOK_FRAME's workshop door), a stone threshold
+    bpy.ops.mesh.primitive_cube_add(size=1, location=(2.6, WALL_Y + 0.02, 1.025))
+    d = bpy.context.active_object
+    d.scale = (0.9, 0.08, 2.05)
+    d.data.materials.append(_noise_mat('door', '#7B766C', '#4E4A44', 14.0, rough=0.8, bump=0.2))
+    bpy.ops.mesh.primitive_cube_add(size=1, location=(2.6, WALL_Y - 0.15, 0.08))
+    st = bpy.context.active_object
+    st.scale = (1.2, 0.3, 0.16)
+    st.data.materials.append(_noise_mat('stone', '#8A857B', '#5E5B55', 8.0, rough=0.9, bump=0.2))
+    # eaves line: a dark band at the top of the wall (roof edge)
+    bpy.ops.mesh.primitive_cube_add(size=1, location=(0, WALL_Y - 0.2, 5.25))
+    e = bpy.context.active_object
+    e.scale = (40, 0.8, 0.12)
+    e.data.materials.append(mat_flat('eaves', common.hex_to_linear('#3A3430'), rough=0.8))
+
+
+def game_camera(cam, x_follow=0.0):
+    cd = cam.data
+    cd.type = 'PERSP'
+    cd.sensor_fit = 'VERTICAL'
+    cd.lens = (cd.sensor_height / 2) / math.tan(math.radians(GAME_CAM['vfov']) / 2)
+    cam.location = (x_follow, -GAME_CAM['dist'], GAME_CAM['height'])
+    look_at(cam, (x_follow, 0, GAME_CAM['look']))
+    cd.shift_x = cd.shift_y = 0.0
+    cd.dof.use_dof = False
+
+
+def game_crop(cam, centre_px, factor, crop_res, full_res=(1920, 1080)):
+    """The same camera, `factor` times the focal length, shifted so that the crop is centred on
+    centre_px of the full frame: a true optical enlargement (rendered, not upscaled)."""
+    cd = cam.data
+    game_camera(cam, cam.location.x)
+    base = cd.lens
+    # the full frame's vertical extent in sensor units is sensor_height; a crop of crop_res at factor
+    # covers crop_res/factor pixels of the full frame
+    cd.lens = base * factor
+    # shift is in units of the larger sensor dimension of the crop frame; with sensor_fit VERTICAL
+    # and a square / landscape crop the unit is the frame width in Blender's convention
+    fx, fy = full_res
+    cx, cy = centre_px
+    # offset from the full-frame centre, in full-frame pixels, then in crop-frame widths
+    dx = (cx - fx / 2.0) * factor / crop_res[0]
+    dy = -(cy - fy / 2.0) * factor / crop_res[0]
+    if crop_res[1] > crop_res[0]:
+        dx = (cx - fx / 2.0) * factor / crop_res[1]
+        dy = -(cy - fy / 2.0) * factor / crop_res[1]
+    cd.shift_x, cd.shift_y = dx, dy
+
+
+def light_hour(hour, flame_world=None):
+    """night: the honey candle on Lokum's back + the cold night sky + a thin moon rim from behind right;
+    morning: a low warm sun raking from the left, a cool sky fill; noon: a high hard sun."""
+    sc = bpy.context.scene
+    if hour == 'night':
+        world_gradient('#182033', '#4A4A62', strength=0.05)
+        # moon: towards (0.75, 0.42, 0.51) in scene space -> Blender (x, y=z_scene, z=y_scene)
+        sun_light('moon', (0.75, 0.51, 0.42), common.hex_to_linear('#B7C3D9'), 0.06, angle_deg=0.6)
+        return {'exposure': 0.0}
+    if hour == 'morning':
+        world_gradient('#5D6E95', '#F0B48E', strength=0.55)
+        # sun 7 deg above the horizon, from the left and a little from the camera's side
+        az = math.radians(200)      # direction from the scene towards the sun: -X, slightly -Y
+        el = math.radians(7)
+        sun_light('sun', (math.cos(az) * math.cos(el), math.sin(az) * math.cos(el) * 0.45, math.sin(el)),
+                  common.hex_to_linear('#FFB27A'), 3.2, angle_deg=0.8)
+        return {'exposure': 0.0}
+    if hour == 'noon':
+        world_gradient('#5F86B8', '#C9D4DE', strength=0.7)
+        sun_light('sun', (-0.25, -0.35, 0.90), common.hex_to_linear('#FFF3E2'), 4.2, angle_deg=0.6)
+        return {'exposure': -0.2}
+    raise ValueError(hour)
+
+
+# ---------------------------------------------------------------------------------------------
+# silhouettes
+# ---------------------------------------------------------------------------------------------
+
+def silhouette_override(on=True, hide=()):
+    """Everything renders as flat black over a transparent film; objects in `hide` are hidden."""
+    vl = bpy.context.view_layer
+    if on:
+        m = bpy.data.materials.get('sil_black') or mat_emit('sil_black', (0, 0, 0), 1.0)
+        vl.material_override = m
+    else:
+        vl.material_override = None
+    for o in hide:
+        o.hide_render = on

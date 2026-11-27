@@ -1,8 +1,10 @@
 # native/demo - builds and tests the light maquette's portable logic (Sunturn/Source/Sunturn/Shell/Demo)
 # without Unreal. Separate from native/Makefile on purpose (the core team owns that one).
 #
-#   make -C native/demo test          lint + every configuration: unit tests + the play-through
+#   make -C native/demo test          lint + every configuration: unit tests, replay round trips, the
+#                                     play-through and its replay record (both must equal the committed files)
 #   make -C native/demo playthrough   regenerate native/demo/playthrough.txt (gcc20)
+#   make -C native/demo replay        regenerate Sunturn/Content/Sunturn/Data/probe_demo_replay.txt (gcc20)
 #   make -C native/demo previews      regenerate previews/demo1/*.png (draw_state.py, needs the venv)
 #   make -C native/demo clean
 #
@@ -16,6 +18,8 @@ CORE_DIR := $(SRC)/Core
 BUILD    := build
 JOBS     ?= 2
 PY       ?= /opt/sunturn/venv/bin/python
+DATA     := $(REPO)/Sunturn/Content/Sunturn/Data
+REPLAY   := $(DATA)/probe_demo_replay.txt
 
 DEMO_SRC := $(sort $(wildcard $(DEMO_DIR)/*.cpp))
 CORE_SRC := $(CORE_DIR)/st_math.cpp $(CORE_DIR)/st_str.cpp $(CORE_DIR)/st_json.cpp
@@ -41,7 +45,7 @@ asan_CXX     := $(if $(filter yes,$(CLANG_ASAN_OK)),clang++,g++)
 asan_FLAGS   := -std=c++17 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer
 asan_LDFLAGS := -fsanitize=address,undefined
 
-.PHONY: all test lint playthrough previews clean $(foreach c,$(CONFIGS),run-$(c))
+.PHONY: all test lint playthrough replay previews clean $(foreach c,$(CONFIGS),run-$(c))
 .DEFAULT_GOAL := all
 
 define CONFIG_RULES
@@ -67,27 +71,39 @@ $(BUILD)/$(1)/demo_tests: $$($(1)_OBJ) $(BUILD)/$(1)/tools/test_demo.o
 	@echo "  LD  [$(1)] demo_tests"
 	@$$($(1)_CXX) $$($(1)_FLAGS) $$^ $$($(1)_LDFLAGS) -o $$@
 
-$(BUILD)/$(1)/demo_tool: $$($(1)_OBJ) $(BUILD)/$(1)/tools/demo_tool.o
+$(BUILD)/$(1)/demo_tool: $$($(1)_OBJ) $(BUILD)/$(1)/tools/demo_tool.o $(BUILD)/$(1)/tools/demo_script.o
 	@echo "  LD  [$(1)] demo_tool"
 	@$$($(1)_CXX) $$($(1)_FLAGS) $$^ $$($(1)_LDFLAGS) -o $$@
 
-run-$(1): $(BUILD)/$(1)/demo_tests $(BUILD)/$(1)/demo_tool
-	@$(BUILD)/$(1)/demo_tests --data $(REPO)/Sunturn/Content/Sunturn/Data > $(BUILD)/$(1)/test.log 2>&1 || \
+$(BUILD)/$(1)/replay_tests: $$($(1)_OBJ) $(BUILD)/$(1)/tools/test_replay.o $(BUILD)/$(1)/tools/demo_script.o
+	@echo "  LD  [$(1)] replay_tests"
+	@$$($(1)_CXX) $$($(1)_FLAGS) $$^ $$($(1)_LDFLAGS) -o $$@
+
+run-$(1): $(BUILD)/$(1)/demo_tests $(BUILD)/$(1)/demo_tool $(BUILD)/$(1)/replay_tests
+	@$(BUILD)/$(1)/demo_tests --data $(DATA) > $(BUILD)/$(1)/test.log 2>&1 || \
 	  (cat $(BUILD)/$(1)/test.log; echo "*** demo tests FAILED in configuration $(1)"; exit 1)
 	@tail -n 1 $(BUILD)/$(1)/test.log | sed 's/^/        [$(1)] /'
-	@$(BUILD)/$(1)/demo_tool play > $(BUILD)/$(1)/playthrough.txt 2>&1 || \
+	@$(BUILD)/$(1)/replay_tests --data $(DATA) > $(BUILD)/$(1)/replay_test.log 2>&1 || \
+	  (cat $(BUILD)/$(1)/replay_test.log; echo "*** replay tests FAILED in configuration $(1)"; exit 1)
+	@tail -n 1 $(BUILD)/$(1)/replay_test.log | sed 's/^/        [$(1)] replay /'
+	@$(BUILD)/$(1)/demo_tool play --record $(BUILD)/$(1)/probe_demo_replay.txt > $(BUILD)/$(1)/playthrough.txt 2>&1 || \
 	  (cat $(BUILD)/$(1)/playthrough.txt; echo "*** play-through FAILED in configuration $(1)"; exit 1)
 	@cmp -s $(BUILD)/$(1)/playthrough.txt playthrough.txt || \
 	  (diff playthrough.txt $(BUILD)/$(1)/playthrough.txt | head -n 20; \
 	   echo "*** the play-through of $(1) differs from native/demo/playthrough.txt"; exit 1)
 	@echo "        [$(1)] play-through: all four guide items, identical to playthrough.txt"
+	@cmp -s $(BUILD)/$(1)/probe_demo_replay.txt $(REPLAY) || \
+	  (diff $(REPLAY) $(BUILD)/$(1)/probe_demo_replay.txt | head -n 20; \
+	   echo "*** the replay record of $(1) differs from Content/Sunturn/Data/probe_demo_replay.txt (make -C native/demo replay)"; exit 1)
+	@echo "        [$(1)] replay record: identical to Content/Sunturn/Data/probe_demo_replay.txt"
 
--include $$($(1)_OBJ:.o=.d) $(BUILD)/$(1)/tools/test_demo.d $(BUILD)/$(1)/tools/demo_tool.d
+-include $$($(1)_OBJ:.o=.d) $(BUILD)/$(1)/tools/test_demo.d $(BUILD)/$(1)/tools/demo_tool.d \
+         $(BUILD)/$(1)/tools/demo_script.d $(BUILD)/$(1)/tools/test_replay.d
 endef
 
 $(foreach c,$(CONFIGS),$(eval $(call CONFIG_RULES,$(c))))
 
-all: $(foreach c,$(CONFIGS),$(BUILD)/$(c)/demo_tests $(BUILD)/$(c)/demo_tool)
+all: $(foreach c,$(CONFIGS),$(BUILD)/$(c)/demo_tests $(BUILD)/$(c)/demo_tool $(BUILD)/$(c)/replay_tests)
 
 lint:
 	@python3 $(REPO)/native/lint_core.py $(DEMO_DIR)
@@ -99,6 +115,10 @@ test: lint
 playthrough: $(BUILD)/gcc20/demo_tool
 	@$(BUILD)/gcc20/demo_tool play > playthrough.txt
 	@echo "wrote native/demo/playthrough.txt"
+
+replay: $(BUILD)/gcc20/demo_tool
+	@$(BUILD)/gcc20/demo_tool play --record $(REPLAY) > /dev/null
+	@echo "wrote Sunturn/Content/Sunturn/Data/probe_demo_replay.txt"
 
 previews: $(BUILD)/gcc20/demo_tool
 	@$(PY) draw_state.py --tool $(BUILD)/gcc20/demo_tool --out $(REPO)/previews/demo1

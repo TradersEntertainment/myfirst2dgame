@@ -717,35 +717,40 @@ def town_layers(k):
     k.material('emit_window', f['base'], emit=4.0)
     rng = k.rng('town')
     parts = []
-    layers = [(26.0, 3.0, 0.11, -16, 22, 9), (60.0, 9.0, 0.12, -30, 40, 12), (150.0, 22.0, 0.1, -60, 90, 16)]
-    for li, (z, base, rise, x0, x1, n) in enumerate(layers):
+    # (z, base y, rise per metre to the right, x0, x1): houses 3-6 m wide, 2.6-4.5 m tall, set at
+    # irregular depths, the roofs stepping up the hill to the right (east)
+    layers = [(28.0, 2.5, 0.10, -18, 24), (62.0, 8.0, 0.13, -34, 44), (150.0, 20.0, 0.12, -70, 95)]
+    for li, (z, base, rise, x0, x1) in enumerate(layers):
+        sc_ = 1 + li * 0.5
         x = x0
         while x < x1:
-            wdt = rng.uniform(4, 8) * (1 + li * 0.4)
-            hgt = rng.uniform(4, 7) * (1 + li * 0.2)
-            yb = base + max(0.0, x - x0) * rise
-            body = slab('house', x, x + wdt, z, z + 6, yb - 6, yb + hgt)
+            wdt = rng.uniform(3.0, 6.0) * sc_
+            hgt = rng.uniform(2.6, 4.5) * sc_
+            zz = z + rng.uniform(-4, 4) * sc_
+            yb = base + max(0.0, x - x0) * rise + rng.uniform(-0.6, 0.6)
+            body = slab('house', x, x + wdt, zz, zz + 5 * sc_, yb - 8, yb + hgt)
             uv_project(body, at, 'wall')
-            roof = geo.obj_from_pydata('roof', [(x - 0.3, z - 0.4, yb + hgt), (x + wdt + 0.3, z - 0.4, yb + hgt),
-                                               (x + wdt + 0.3, z + 3, yb + hgt + 1.6), (x - 0.3, z + 3, yb + hgt + 1.6)],
-                                       [(0, 1, 2, 3)], smooth=False)
+            pitch = rng.uniform(0.9, 1.5) * sc_
+            roof = geo.obj_from_pydata('roof', [(x - 0.3, zz - 0.4, yb + hgt), (x + wdt + 0.3, zz - 0.4, yb + hgt),
+                                               (x + wdt + 0.3, zz + 2.5 * sc_, yb + hgt + pitch),
+                                               (x - 0.3, zz + 2.5 * sc_, yb + hgt + pitch)], [(0, 1, 2, 3)], smooth=False)
             uv_project(roof, at, 'roof')
             parts += [body, roof]
-            for _ in range(2):
-                wx = x + rng.uniform(0.8, wdt - 1.2)
-                wz = yb + rng.uniform(1.0, hgt - 1.5)
-                lit = rng.random() < (0.08 if li < 2 else 0.05)
-                win = slab('win', wx, wx + 0.8, z - 0.05, z, wz, wz + 1.0, slot='emit_window' if lit else 'opaque')
+            for _ in range(rng.randint(0, 2)):
+                wx = x + rng.uniform(0.5, max(0.6, wdt - 1.0))
+                wz = yb + rng.uniform(0.6, max(0.7, hgt - 1.2))
+                lit = rng.random() < 0.06
+                win = slab('win', wx, wx + 0.6 * sc_, zz - 0.05, zz, wz, wz + 0.8 * sc_, slot='emit_window' if lit else 'opaque')
                 uv_project(win, at, 'glow' if lit else 'dark')
                 parts.append(win)
-            if rng.random() < 0.4:
-                ch = slab('chimney', x + wdt * 0.7, x + wdt * 0.7 + 0.6, z + 1.0, z + 1.6, yb + hgt, yb + hgt + 2.2)
+            if rng.random() < 0.35:
+                ch = slab('chimney', x + wdt * 0.7, x + wdt * 0.7 + 0.5 * sc_, zz + 1.0, zz + 1.5, yb + hgt, yb + hgt + 1.6 * sc_)
                 uv_project(ch, at, 'wall')
                 parts.append(ch)
-            x += wdt + rng.uniform(-0.5, 1.5)
+            x += wdt + rng.uniform(-0.8, 0.6)
     # a slender minaret on the second layer (left of the tower as seen from the street)
-    mx, mz, mb = -13.0, 62.0, 9.0
-    shaft = geo.cyl('minaret', 1.1, 0.9, 26.0, loc=(mx, mz, mb + 13.0), segs=12)
+    mx, mz, mb = -24.0, 66.0, 7.0
+    shaft = geo.cyl('minaret', 1.0, 0.85, 26.0, loc=(mx, mz, mb + 13.0), segs=12)
     bal = geo.cyl('serefe', 1.5, 1.5, 0.5, loc=(mx, mz, mb + 21.0), segs=12)
     cone = geo.cyl('cone', 0.95, 0.02, 5.0, loc=(mx, mz, mb + 28.5), segs=12)
     for o in (shaft, bal, cone):
