@@ -432,19 +432,27 @@ class Runner(object):
                 rec = (self.state or {}).get("files", {}).get(f.rel)
                 if isinstance(rec, dict):
                     records[f.id] = rec
+        checked = skipped = changed = incomplete = 0
         for mid, entry in sorted(meshes.items()):
             path = entry.get("path") if isinstance(entry, dict) else None
             if not path:
                 continue
             rec = records.get(mid)
             if rec is not None and rec.get("instancing_done") == path and rec.get("path") == path:
+                skipped += 1
                 continue
-            _changed, complete = importer.instancing_pass(path)
+            n_changed, complete = importer.instancing_pass(path)
+            checked += 1
+            changed += n_changed
+            if not complete:
+                incomplete += 1
             if rec is not None and rec.get("path") == path:
                 if complete:
                     rec["instancing_done"] = path
                 else:
                     rec.pop("instancing_done", None)
+        LOG.info("instancing: %d meshes checked, %d skipped (marked), %d material instances changed, %d incomplete"
+                 % (checked, skipped, changed, incomplete))
 
     def _write_manifest(self, enhancements):
         m = manifest.build(self.meshes, self.audio, enhancements, self.errors, self.engine_version)

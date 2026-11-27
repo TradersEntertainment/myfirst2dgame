@@ -1,0 +1,203 @@
+SUNTURN DIAGNOSTICS
+written: 2026.11.27-21.10.18
+engine: 5.8.4-58902052+++UE5+Release-5.8
+graphics RHI: D3D12 (SM6)
+platform: Windows   build: Development
+project dir: C:/Sunturn/Sunturn/
+command line: -windowed -ResX=1920 -ResY=1080 -unattended -SunturnHour=12.5 -SunturnShot=25 -SunturnShotName=r5_gallery_noon -SunturnShotQuit -log -SunturnProbeFile=probe_gallery -game
+data dir: C:/Sunturn/Sunturn/Content/Sunturn/Data/ (found)
+fps: 134.1   viewport 1920x1080   quality: start (scalability -1) + Lumen   safe mode: no
+player controller: ok
+engine debug keys: removed [], left [F3] (F3 = back to the lit view)
+screenshot: requested together with this report - the newest ScreenShot*.png in C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/
+probe_gallery.json: 16 static placements, 0 calibration ids
+
+== fonts ==
+font title: TTF (runtime UFont); last text 76 px em drawn 92 px tall
+font ui: TTF (runtime UFont); last text 18 px em drawn 26 px tall
+font hand: TTF (runtime UFont); last text 26 px em drawn 37 px tall
+
+== assets (manifest, slots, material parameters) ==
+manifest v1, engine 5.8.4, 17 meshes, 239 sounds, 2 enhancements, 0 import errors
+manifest generated_at: 2026-11-27T18:07:42+00:00
+lookups: 20 hits, 0 misses
+missing: none
+mesh shape_plane: engine /Engine/BasicShapes/Plane.Plane size_m (1.00, 0.00, 1.00)
+mesh shape_cube: engine /Engine/BasicShapes/Cube.Cube size_m (1.00, 1.00, 1.00)
+mesh cmn_lantern_post_a: manifest /Game/Sunturn/Gen/Meshes/cmn_lantern_post_a/cmn_lantern_post_a/StaticMeshes/cmn_lantern_post_a.cmn_lantern_post_a size_m (1.02, 2.82, 0.47)
+    slots: opaque, opaque_metal, emit_lamp
+    materials: /Game/Sunturn/Gen/Meshes/cmn_lantern_post_a/cmn_lantern_post_a/Materials/opaque.opaque, /Game/Sunturn/Gen/Meshes/cmn_lantern_post_a/cmn_lantern_post_a/Materials/opaque_metal.opaque_metal, /Game/Sunturn/Gen/Meshes/cmn_lantern_post_a/cmn_lantern_post_a/Materials/emit_lamp.emit_lamp
+    scalar params: MetallicFactor, RoughnessFactor, EmissiveStrength
+    vector params: EmissiveFactor
+    texture params: BaseColorTexture, EmissiveTexture
+    emissive controls used: EmissiveStrength | EmissiveFactor
+    manifest slots: opaque, opaque_metal, emit_lamp
+mesh cmn_crate_a: manifest /Game/Sunturn/Gen/Meshes/cmn_crate_a/cmn_crate_a/StaticMeshes/cmn_crate_a.cmn_crate_a size_m (0.81, 0.56, 0.66)
+    slots: opaque
+    materials: /Game/Sunturn/Gen/Meshes/cmn_crate_a/cmn_crate_a/Materials/opaque.opaque
+    scalar params: MetallicFactor, RoughnessFactor
+    vector params: 
+    texture params: BaseColorTexture
+    emissive controls used:  | 
+    manifest slots: opaque
+mesh cmn_pot_a: manifest /Game/Sunturn/Gen/Meshes/cmn_pot_a/cmn_pot_a/StaticMeshes/cmn_pot_a.cmn_pot_a size_m (0.54, 0.73, 0.54)
+    slots: opaque
+    materials: /Game/Sunturn/Gen/Meshes/cmn_pot_a/cmn_pot_a/Materials/opaque.opaque
+    scalar params: MetallicFactor, RoughnessFactor
+    vector params: 
+    texture params: BaseColorTexture
+    emissive controls used:  | 
+    manifest slots: opaque
+mesh cmn_pot_b: manifest /Game/Sunturn/Gen/Meshes/cmn_pot_b/cmn_pot_b/StaticMeshes/cmn_pot_b.cmn_pot_b size_m (0.42, 0.51, 0.42)
+    slots: opaque
+    materials: /Game/Sunturn/Gen/Meshes/cmn_pot_b/cmn_pot_b/Materials/opaque.opaque
+    scalar params: MetallicFactor, RoughnessFactor
+    vector params: 
+    texture params: BaseColorTexture
+    emissive controls used:  | 
+    manifest slots: opaque
+mesh cmn_pot_c: manifest /Game/Sunturn/Gen/Meshes/cmn_pot_c/cmn_pot_c/StaticMeshes/cmn_pot_c.cmn_pot_c size_m (0.33, 0.31, 0.33)
+    slots: opaque
+    materials: /Game/Sunturn/Gen/Meshes/cmn_pot_c/cmn_pot_c/Materials/opaque.opaque
+    scalar params: MetallicFactor, RoughnessFactor
+    vector params: 
+    texture params: BaseColorTexture
+    emissive controls used:  | 
+    manifest slots: opaque
+mesh cmn_flowerpot_a: manifest /Game/Sunturn/Gen/Meshes/cmn_flowerpot_a/cmn_flowerpot_a/StaticMeshes/cmn_flowerpot_a.cmn_flowerpot_a size_m (0.55, 0.67, 0.42)
+    slots: opaque, foliage
+    materials: /Game/Sunturn/Gen/Meshes/cmn_flowerpot_a/cmn_flowerpot_a/Materials/opaque.opaque, /Game/Sunturn/Gen/Meshes/cmn_flowerpot_a/cmn_flowerpot_a/Materials/foliage.foliage
+    scalar params: MetallicFactor, RoughnessFactor, AlphaCutoff
+    vector params: 
+    texture params: BaseColorTexture
+    emissive controls used:  | 
+    manifest slots: opaque, foliage
+mesh cmn_flowerpot_b: manifest /Game/Sunturn/Gen/Meshes/cmn_flowerpot_b/cmn_flowerpot_b/StaticMeshes/cmn_flowerpot_b.cmn_flowerpot_b size_m (0.55, 0.67, 0.45)
+    slots: opaque, foliage
+    materials: /Game/Sunturn/Gen/Meshes/cmn_flowerpot_b/cmn_flowerpot_b/Materials/opaque.opaque, /Game/Sunturn/Gen/Meshes/cmn_flowerpot_b/cmn_flowerpot_b/Materials/foliage.foliage
+    scalar params: MetallicFactor, RoughnessFactor, AlphaCutoff
+    vector params: 
+    texture params: BaseColorTexture
+    emissive controls used:  | 
+    manifest slots: opaque, foliage
+mesh kap_vine_a: manifest /Game/Sunturn/Gen/Meshes/kap_vine_a/kap_vine_a/StaticMeshes/kap_vine_a.kap_vine_a size_m (2.99, 3.20, 0.92)
+    slots: opaque, foliage
+    materials: /Game/Sunturn/Gen/Meshes/kap_vine_a/kap_vine_a/Materials/opaque.opaque, /Game/Sunturn/Gen/Meshes/kap_vine_a/kap_vine_a/Materials/foliage.foliage
+    scalar params: MetallicFactor, RoughnessFactor, AlphaCutoff
+    vector params: 
+    texture params: BaseColorTexture
+    emissive controls used:  | 
+    manifest slots: opaque, foliage
+mesh cmn_grass_tuft_a: manifest /Game/Sunturn/Gen/Meshes/cmn_grass_tuft_a/cmn_grass_tuft_a/StaticMeshes/cmn_grass_tuft_a.cmn_grass_tuft_a size_m (0.39, 0.35, 0.29)
+    slots: foliage
+    materials: /Game/Sunturn/Gen/Meshes/cmn_grass_tuft_a/cmn_grass_tuft_a/Materials/foliage.foliage
+    scalar params: AlphaCutoff, MetallicFactor, RoughnessFactor
+    vector params: 
+    texture params: BaseColorTexture
+    emissive controls used:  | 
+    manifest slots: foliage
+mesh cmn_grass_tuft_b: manifest /Game/Sunturn/Gen/Meshes/cmn_grass_tuft_b/cmn_grass_tuft_b/StaticMeshes/cmn_grass_tuft_b.cmn_grass_tuft_b size_m (0.33, 0.45, 0.27)
+    slots: foliage
+    materials: /Game/Sunturn/Gen/Meshes/cmn_grass_tuft_b/cmn_grass_tuft_b/Materials/foliage.foliage
+    scalar params: AlphaCutoff, MetallicFactor, RoughnessFactor
+    vector params: 
+    texture params: BaseColorTexture
+    emissive controls used:  | 
+    manifest slots: foliage
+mesh cmn_grass_tuft_c: manifest /Game/Sunturn/Gen/Meshes/cmn_grass_tuft_c/cmn_grass_tuft_c/StaticMeshes/cmn_grass_tuft_c.cmn_grass_tuft_c size_m (0.41, 0.30, 0.30)
+    slots: foliage
+    materials: /Game/Sunturn/Gen/Meshes/cmn_grass_tuft_c/cmn_grass_tuft_c/Materials/foliage.foliage
+    scalar params: AlphaCutoff, MetallicFactor, RoughnessFactor
+    vector params: 
+    texture params: BaseColorTexture
+    emissive controls used:  | 
+    manifest slots: foliage
+mesh cmn_flower_tuft_a: manifest /Game/Sunturn/Gen/Meshes/cmn_flower_tuft_a/cmn_flower_tuft_a/StaticMeshes/cmn_flower_tuft_a.cmn_flower_tuft_a size_m (0.37, 0.35, 0.26)
+    slots: foliage
+    materials: /Game/Sunturn/Gen/Meshes/cmn_flower_tuft_a/cmn_flower_tuft_a/Materials/foliage.foliage
+    scalar params: AlphaCutoff, MetallicFactor, RoughnessFactor
+    vector params: 
+    texture params: BaseColorTexture
+    emissive controls used:  | 
+    manifest slots: foliage
+mesh cmn_flower_tuft_b: manifest /Game/Sunturn/Gen/Meshes/cmn_flower_tuft_b/cmn_flower_tuft_b/StaticMeshes/cmn_flower_tuft_b.cmn_flower_tuft_b size_m (0.37, 0.35, 0.25)
+    slots: foliage
+    materials: /Game/Sunturn/Gen/Meshes/cmn_flower_tuft_b/cmn_flower_tuft_b/Materials/foliage.foliage
+    scalar params: AlphaCutoff, MetallicFactor, RoughnessFactor
+    vector params: 
+    texture params: BaseColorTexture
+    emissive controls used:  | 
+    manifest slots: foliage
+mesh cmn_flower_tuft_c: manifest /Game/Sunturn/Gen/Meshes/cmn_flower_tuft_c/cmn_flower_tuft_c/StaticMeshes/cmn_flower_tuft_c.cmn_flower_tuft_c size_m (0.40, 0.35, 0.29)
+    slots: foliage
+    materials: /Game/Sunturn/Gen/Meshes/cmn_flower_tuft_c/cmn_flower_tuft_c/Materials/foliage.foliage
+    scalar params: AlphaCutoff, MetallicFactor, RoughnessFactor
+    vector params: 
+    texture params: BaseColorTexture
+    emissive controls used:  | 
+    manifest slots: foliage
+mesh shape_cylinder: engine /Engine/BasicShapes/Cylinder.Cylinder size_m (1.00, 1.00, 1.00)
+mesh shape_sphere: engine /Engine/BasicShapes/Sphere.Sphere size_m (1.00, 1.00, 1.00)
+sound amb_kap_dawn_chorus: /Game/Sunturn/Gen/Audio/amb_kap_dawn_chorus.amb_kap_dawn_chorus
+sound amb_pro_crickets: /Game/Sunturn/Gen/Audio/amb_pro_crickets.amb_pro_crickets
+
+== scenery ==
+16 static instances in 16 groups, 8 props, 2 local lights
+
+== lighting state ==
+components: sun 1 moon 1 atmosphere 1 skylight 1 fog 1 clouds 1 post 1 painterly 0 lumen 1
+hour 12.50  sun dir S (0.131, 0.897, 0.422) elev 63.8 deg  10.000 lux  colour (1.00, 0.97, 0.92)
+sun light intensity actually set: 10.000 lux (core 10.000 + twilight sky floor)
+moon dir S (-0.131, -0.897, 0.422) elev -63.8 deg  0.000 lux
+sky light 1.00 tint (1.00, 1.00, 1.00)
+fog density 0.0150 falloff 0.200 colour (0.450, 0.550, 0.700) volumetric 0.20
+exposure clamp EV100 [-0.5, 4.0] bias -0.20  grade 6500K sat 1.00 contrast 1.03  bloom 0.35 vignette 0.25 grain 0.04
+camera S pos (0.00, 2.60, -16.00) target (0.00, 1.60, 0.00) vfov 24.70 focus 16.03 m f/2.8 sensor 300 mm
+light 1: point at S (-4.10, 0.42, 0.35) 10.59 cd radius 6.0 m
+light 2: point at S (6.00, 2.10, 0.90) 0.00 cd radius 10.0 m
+audio: 2 ambience beds playing
+
+== console variables (live values) ==
+r.DynamicGlobalIlluminationMethod = 1
+r.ReflectionMethod = 1
+r.Shadow.Virtual.Enable = 1
+r.GenerateMeshDistanceFields = 1
+r.AllowStaticLighting = 0
+r.DefaultFeature.AutoExposure = 1
+r.DefaultFeature.AutoExposure.Method = 0
+r.DefaultFeature.AutoExposure.ExtendDefaultLuminanceRange = 1
+r.DefaultFeature.MotionBlur = 0
+r.DefaultFeature.Bloom = 1
+r.AntiAliasingMethod = 4
+r.SupportSkyAtmosphere = 1
+r.VolumetricFog = 1
+r.VolumetricFog.GridPixelSize = 8
+r.DepthOfFieldQuality = 2
+r.ScreenPercentage = 0
+r.RayTracing = 0
+r.Lumen.HardwareRayTracing = 0
+sg.ShadowQuality = 3
+sg.GlobalIlluminationQuality = 3
+sg.ReflectionQuality = 3
+sg.PostProcessQuality = 3
+sg.EffectsQuality = 3
+r.VSync = 0
+t.MaxFPS = 0
+
+== recent log (0 warnings, 0 errors) ==
+    Sunturn shell starting, engine 5.8.4-58902052+++UE5+Release-5.8
+    -SunturnProbeFile=probe_gallery
+    data folder: C:/Sunturn/Sunturn/Content/Sunturn/Data/
+    manifest v1, engine 5.8.4, 17 meshes, 239 sounds, 2 enhancements, 0 import errors
+    probe_gallery.json: 16 static placements, 0 calibration ids
+    sky rig: sun ok, moon ok, atmosphere ok, sky light ok, fog ok, clouds ok, post ok
+    -SunturnHour=12.5
+    -SunturnShot=25
+    player controller bound
+    font title: TTF (runtime UFont); last text 0 px em drawn 0 px tall
+    font ui: TTF (runtime UFont); last text 0 px em drawn 0 px tall
+    font hand: TTF (runtime UFont); last text 0 px em drawn 0 px tall
+    statics built: 16 placements in 16 instanced groups (revision 1)
+    ambience bed amb_kap_dawn_chorus started
+    ambience bed amb_pro_crickets started
+    -SunturnShot: automatic F9

@@ -72,6 +72,10 @@ void USunturnSkyRig::Create(AActor* InHost, USceneComponent* InAttachParent, USu
 		SunLight->SetLightSourceAngle(0.6f);      // degrees; slightly soft shadows
 		SunLight->SetCastShadows(true);
 		SunLight->SetEnableLightShaftBloom(false); // art direction: bloom on practical lights only
+		// Forward shading / translucency / volumetric fog use ONE directional light. With two lit
+		// directional lights of equal priority the engine prints a warning on screen every frame
+		// at twilight (LightGridInjection.cpp). The sun wins; the moon keeps the default 0.
+		SunLight->SetForwardShadingPriority(1);
 		SunLight->SetIntensity(10.0f);
 		SunLight->RegisterComponent();
 	}
