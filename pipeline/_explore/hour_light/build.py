@@ -493,6 +493,23 @@ def build_cat_curled(name):
     return ob
 
 
+def build_figure(name):
+    """A woman in a headscarf at the window, head and shoulders (early riser)."""
+    m, _ = hg_mats()
+    lm = bpy.data.materials.get('chr_lale.opaque')
+    P = [_sph(name + 'sh', 0.2, (0, 0.03, -0.2), (1.05, 0.5, 0.55), 9, m),
+         _sph(name + 'nk', 0.05, (0, 0.02, -0.05), (1, 1, 1.2), 15, m),
+         _sph(name + 'hd', 0.1, (0, 0, 0.06), (0.95, 0.9, 1.05), 15, m),
+         _sph(name + 'sc', 0.118, (0, 0.02, 0.09), (1.0, 0.95, 1.0), 4, m),
+         _sph(name + 'y1', 0.012, (-0.035, -0.09, 0.07), (1, 0.6, 1.2), 12, m),
+         _sph(name + 'y2', 0.012, (0.035, -0.09, 0.07), (1, 0.6, 1.2), 12, m),
+         _sph(name + 'cup', 0.04, (0.12, -0.08, -0.14), (1, 1, 1.1), 7, m)]
+    # cut the scarf open at the face
+    cut = sbk.sphere('fcut', 0.085, loc=(0, -0.1, 0.04), scale=(1, 1, 1.2), segs=12, rings=8)
+    sbk.boolean(P[3], cut)
+    return sbk.join(P, name)
+
+
 def build_frost(name, center, rx=1.55, rz=0.85):
     """Rimed ground crust + frosted grass blades, conforming to the ground."""
     img = frost_texture()
@@ -819,6 +836,9 @@ class Garden:
                 sbk.move(ob, loc=tuple(p))
                 cats[pose] = ob
             c['cat'] = cats
+            fig = build_figure(f'figure{ci}')
+            sbk.move(fig, loc=(X - XOFF + WIN_X - 0.08, 3.12, 1.62 + gh(X - XOFF, 3.0) - 0.06))
+            c['figure'] = fig
             fr = build_frost(f'frost{ci}', (X - XOFF, 1.55))
             c['frost'] = dict(on=fr)
             lf, ls = build_laundry(f'laundry{ci}', X - XOFF + 1.55, X - XOFF + 2.85, 1.8 + gh(X - XOFF + 2.2, 2.0), 2.0)

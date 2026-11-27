@@ -37,7 +37,7 @@ BASE = {
         disc_on=True, little_sun_on=False, little_sun_cd=60.0, little_sun_dist=8.0,
         little_sun_inner=12.0, little_sun_outer=16.0, little_sun_day=False,
         quiet_light_tint=True,
-        rim=0.0, rim_power=3.0, fill_cd=0.0,
+        rim=0.0, rim_power=3.0, fill_cd=0.0, figure=False,
         mote_ring_frac=0.7, mote_float_h=1.6,
         mote_scale_jitter=(0.6, 1.4),
     ),
@@ -231,6 +231,9 @@ def apply_frame(g, name, layers, cfg, extra=None):
             if vk.startswith('_'):
                 continue
             show(vob, vk == s)
+    for oid, o in st['objects'].items():   # optional extra track: a figure at the window 05:00-08:30
+        if o['kind'] == 'window':
+            show(g.cot[o['cottage']]['figure'], bool(P.get('figure')) and HG.between(o['hour'], 5.0, 8.5))
     for ci in (1, 2, 3):
         show(g.cot[ci]['wall'], any(oc['id'] == f'wall_{ci}' for oc in st['occluders']))
     # --- sources: lamps and Lokum ---
@@ -374,6 +377,28 @@ def render_frames(frames, layers, cfg, res, spp, out_dir, tag, extra=None):
     return paths
 
 
+def render_variants(vfile, res, spp, out_dir):
+    """vfile: JSON list of {tag, frames, layers, cfg, extra}. One build, many renders."""
+    vs = json.load(open(vfile))
+    g = BL.Garden()
+    g.build()
+    os.makedirs(out_dir, exist_ok=True)
+    for v in vs:
+        cfg = merged_cfg(v.get('cfg', {}))
+        layers = parse_layers(v.get('layers', 'all'))
+        extra = v.get('extra')
+        for fn in v['frames'].split(','):
+            st, mood, P = apply_frame(g, fn, layers, cfg, extra)
+            m = dict(BL.MOODS[mood]); m.update((extra or {}).get('mood', {}))
+            LK.setup_render(tuple(v.get('res', res)), v.get('spp', spp), threads=2, exposure=m['exposure'],
+                            look=m.get('look', 'AgX - Medium High Contrast'))
+            bpy.context.scene.camera = g.cam
+            path = os.path.join(out_dir, f"{v['tag']}_{fn}.png")
+            t = time.time()
+            LK.render(path)
+            print(f"[{v['tag']} {fn}] -> {path} ({time.time() - t:.0f}s)", flush=True)
+
+
 def parse_layers(s):
     if s == 'all':
         return {1, 2, 3, 5, 6}
@@ -392,7 +417,11 @@ def main():
     ap.add_argument('--cfg', default='')
     ap.add_argument('--cfgfile', default='')
     ap.add_argument('--extra', default='')
+    ap.add_argument('--variants', default='')
     a = ap.parse_args(argv)
+    if a.variants:
+        render_variants(a.variants, tuple(int(v) for v in a.res.split('x')), a.spp, a.out)
+        return
     over = {}
     if a.cfgfile:
         over = json.load(open(a.cfgfile))

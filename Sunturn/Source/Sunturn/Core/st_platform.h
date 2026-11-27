@@ -64,15 +64,21 @@ inline bool was_pressed(const InputState& in, Button b) { return (in.pressed & b
 
 // User settings. Persisted inside the save text by the core; the platform only applies them.
 struct Settings {
-    std::string language = "tr";  // "tr" or "en"
+    std::string language = "tr";  // "tr" or "en": every text, and the subtitles of the notebook
+    // Language of the notebook's recorded voice ("tr" or "en"). The handwriting on a notebook
+    // page is written in this language (what is heard is what is written); when it differs from
+    // language, a subtitle line in language appears under the page (DATA_FORMATS 5.13).
+    std::string voice_language = "tr";
+    bool subtitles = true;        // notebook subtitles when voice_language != language
     std::int32_t quality = 3;     // 1..4 (shell maps to scalability + Lumen)
     float volume_master = 1.0f;   // 0..1
     float volume_music = 0.8f;
     float volume_sfx = 1.0f;
     float volume_ambience = 0.9f;
-    bool on_twos = true;          // puppets animate at 12 fps
+    float volume_voice = 1.0f;    // the notebook voice-over
+    bool on_twos = false;         // puppets animate at 12 fps (off by default since DIRECTION_V2: a film camera)
     bool debug_overlay = false;
-    bool safe_mode = false;       // -SunturnSafe: the shell disables enhancement layers
+    bool safe_mode = false;       // -SunturnSafe: the shell disables enhancement layers (and hour-light cue layers 2-6)
 };
 
 // Command-line style overrides from the platform (-SunturnChapter=, -SunturnHour=).
@@ -92,7 +98,7 @@ struct PlatformHooks {
 
 // ---- Events drained once per frame (Game::drain_events) ----
 
-enum class AudioBus : std::uint8_t { Music, Ambience, Sfx, Ui };
+enum class AudioBus : std::uint8_t { Music, Ambience, Sfx, Ui, Voice };  // Voice: the notebook voice-over
 
 // One-shot sound to start now. Continuous sounds (music, ambience, loops) are state in
 // FrameView::audio instead.

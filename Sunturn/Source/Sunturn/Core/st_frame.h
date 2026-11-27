@@ -14,6 +14,15 @@
 //  - Stable ids (uint32) identify the same dynamic thing across frames so the platform can
 //    keep components alive and diff. Ids are unique within their own list only.
 //  - No vector here shrinks its capacity in steady state; the core clears and refills.
+//  - An instance keeps its stable id while its asset may change between frames (a prop pose
+//    or part set that swaps a mesh): the platform compares the NameId every frame and swaps
+//    the mesh on the existing component when it changed (cheap, no respawn).
+//  - Hour-light (docs/design/MECHANIC.md, CORE_DELTA.md 3): hour_pools, motes, the glass tint
+//    on dynamics and puppet parts, pool lights (LightView::pool != 0) and the dressing flag.
+//    The cue layers of MECHANIC 4: 1 state changes (ordinary dynamics/puppets), 2 motes,
+//    3 pool lights, 4 pool voices (AudioView loops 7000+), 5 glass tint, 6 dressing
+//    (dressing == true; optional, never decisive). "Safe" rendering (-SunturnSafe, previz
+//    --layers 1) skips layers 2-6 and nothing about the game changes.
 #pragma once
 
 #include <cstdint>
@@ -39,28 +48,51 @@ struct StaticPlacement {
 
 struct DynamicInstance {
     std::uint32_t id = 0;
-    NameId asset = -1;
+    NameId asset = -1;      // may change between frames for the same id (mesh swap)
     Xform xform;
     bool visible = true;
     float emissive = 1.0f;  // multiplier on the asset's authored emit_* strength (0 = dark)
     float opacity = 1.0f;   // 0..1; platforms without translucency treat < 0.5 as hidden
     bool cast_shadows = true;
+    // Glass tint (MECHANIC R7.2): when has_tint, the platform sets the colour of the asset's
+    // material slot(s) whose behaviour word is "glass" (TECH_SPEC 6.1) to tint (linear RGB, a
+    // = 1). Assets without a glass slot ignore it. has_tint false = the authored glass colour.
+    Color tint;
+    bool has_tint = false;
+    bool dressing = false;  // optional cue (MECHANIC 4 layer 6, e.g. cmn_hour_disc): safe mode skips it
 };
 
 struct PuppetPart {
-    NameId asset = -1;
+    NameId asset = -1;      // may change between frames (part sets swap meshes)
     Xform xform;            // world transform of the part mesh
     bool visible = true;
     float emissive = 1.0f;
+    Color tint;             // glass tint, exactly as DynamicInstance::tint (Lokum's lantern panes)
+    bool has_tint = false;
 };
 
+// A puppet is drawn either from rigid parts (puppet_parts), or as a skinned mesh posed from
+// joint transforms (puppet_joints), or both (a skinned body plus rigid props such as Lokum's
+// lantern). Joint transforms are WORLD transforms in scene space S, one per rig joint, in the
+// rig's joint order (index 0 = root); the names and parents of a rig's joints are sent once in
+// FrameView::rigs / rig_joint_names / rig_joint_parents. A platform maps each skeleton bone to
+// a joint index by name once per rig and then sets the bones every frame (DATA_FORMATS 4.1).
 struct PuppetView {
-    std::uint32_t id = 0;     // stable per puppet (player 1, companion 2, actors 100+)
+    std::uint32_t id = 0;     // stable per puppet (player 1, companion 2, actors 100 + index)
     NameId rig = -1;
     std::uint32_t first_part = 0;  // range in FrameView::puppet_parts
     std::uint32_t part_count = 0;  // constant for a puppet while the chapter is loaded
+    std::uint32_t first_joint = 0; // range in FrameView::puppet_joints
+    std::uint32_t joint_count = 0; // 0 = no joint output (rigid parts only); else = the rig's joint count
     bool visible = true;
     Vec3 root;                // world position of the root joint (for audio, debug, culling)
+};
+
+// Joint names of one rig, sent with the names table (changes only when names_revision does).
+struct RigJointsView {
+    NameId rig = -1;
+    std::uint32_t first = 0;  // range in FrameView::rig_joint_names / rig_joint_parents
+    std::uint32_t count = 0;
 };
 
 enum class LightKind : std::uint8_t { Point, Spot };
@@ -76,7 +108,9 @@ struct LightView {
     float inner_cone_deg = 20.0f;     // spot only, half angles
     float outer_cone_deg = 35.0f;
     float source_radius_m = 0.05f;    // soft shadow size
-    bool shadows = false;
+    bool shadows = false;             // the core caps shadowed pool lights (hour_light.light.max_shadowed)
+    std::uint32_t pool = 0;           // != 0: this is the light of hour pool <pool> (id 5000 + pool)
+    bool dressing = false;            // optional cue light (MECHANIC 4 layer 6): safe mode skips it
 };
 
 // Complete lighting / atmosphere / grade state (TECH_SPEC 7). Produced by the sky module from
@@ -174,6 +208,47 @@ struct BeamView {
     float intensity = 10.0f;      // nits for the emissive beam material
 };
 
+// ---- Hour-light: pools and motes (MECHANIC R3, R7; CORE_DELTA 3) ----
+// Pool ids are stable: 1 Lokum's candle, 2 the flame in Lale's hand, 100 + prop index for a
+// flame prop, 900 + puzzle index for a beam. Pool light = LightView id 5000 + pool id; pool
+// voice = AudioView loop id 7000 + pool id. Pools are listed in ascending id order.
+enum class HourSourceKind : std::uint8_t { Lantern, Hand, Prop, Beam };
+
+struct HourPoolView {
+    std::uint32_t id = 0;
+    HourSourceKind kind = HourSourceKind::Prop;
+    Vec3 center;                // the gameplay flame point (beam: start of its first segment)
+    float reach_m = 0.0f;       // current animated reach (beam: 0)
+    float hour = 0.0f;          // [0, 24), the flame's hour
+    std::uint8_t band = 0;      // 0 night, 1 before dawn, 2 dawn, 3 day, 4 sunset, 5 blue, 6 evening
+    Color tint;                 // linear band colour (glass, motes, 70 % of the pool light)
+    float strength = 0.0f;      // 0..1 presentation fade; 0 while quiet (within quiet_h of the sky)
+    float answer = 0.0f;        // 1 when an of_place anchor is inside, else hour_light.motes.faint
+    bool quiet = false;         // at the sky's own hour: no motes, no voice, no light colour shift
+    Vec3 beam_b;                // kind Beam: end of the last segment
+};
+
+// One dust mote (MECHANIC R7.3: dust turning in the light, no ring, no edge). Drawn as one
+// tiny camera-facing dust mesh (FrameView::mote_asset, "cmn_mote") with the additive glow
+// material: colour = the pool's tint, emissive intensity = intensity. At most 256 per frame.
+struct MoteView {
+    std::uint32_t pool = 0;     // HourPoolView::id
+    std::uint8_t band = 0;
+    Vec3 pos;
+    float scale = 0.03f;        // diameter in metres (night ~0.03, day ~0.09; twinkle applied)
+    float intensity = 0.0f;     // emissive multiplier for the glow material (scene value)
+};
+
+// Debug layer (previz --debug, F1 overlay): per of_place anchor its owner and local hour.
+// Filled only when Settings::debug_overlay is on or a dump asks for it.
+struct HourAnchorView {
+    NameId entity = -1;         // id of the owning object (names table)
+    Vec3 pos;                   // the anchor point
+    std::uint32_t owner = 0;    // pool id (0 = the sky)
+    float hour = 0.0f;          // local hour
+    std::uint8_t band = 0;
+};
+
 // ---- UI draw list: virtual 1920x1080 canvas, origin top-left, +y down, pixels ----
 enum class UiKind : std::uint8_t {
     Rect,       // x,y,w,h filled (thickness 0) or outlined (thickness > 0)
@@ -235,6 +310,7 @@ struct AudioView {
     float bus_music = 1.0f;
     float bus_ambience = 1.0f;
     float bus_sfx = 1.0f;
+    float bus_voice = 1.0f;
     Vec3 listener;                    // listener position (scene space)
 };
 
@@ -254,12 +330,20 @@ struct FrameView {
     std::vector<DynamicInstance> dynamics;
     std::vector<PuppetView> puppets;
     std::vector<PuppetPart> puppet_parts;
+    std::vector<Xform> puppet_joints;            // world joint transforms (see PuppetView)
+    std::vector<RigJointsView> rigs;              // rebuilt with names (names_revision)
+    std::vector<NameId> rig_joint_names;
+    std::vector<std::int32_t> rig_joint_parents;  // index within the rig, -1 for the root
     std::vector<LightView> lights;
     SkyView sky;
     CameraView camera;
     std::vector<EmitterView> emitters;
     std::vector<CpuParticle> particles;
     std::vector<BeamView> beams;
+    std::vector<HourPoolView> hour_pools;        // lit flames' pools (quiet ones included)
+    std::vector<MoteView> motes;                 // at most 256
+    NameId mote_asset = -1;                       // "cmn_mote" (interned at chapter load)
+    std::vector<HourAnchorView> hour_anchors;     // debug only (empty unless enabled)
     UiList ui;
     AudioView audio;
     std::vector<std::string> debug;   // overlay lines (empty unless the overlay is on)

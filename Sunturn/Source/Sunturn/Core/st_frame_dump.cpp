@@ -58,8 +58,19 @@ std::string_view bus_name(AudioBus b) {
         case AudioBus::Ambience: return "ambience";
         case AudioBus::Sfx: return "sfx";
         case AudioBus::Ui: return "ui";
+        case AudioBus::Voice: return "voice";
     }
     return "sfx";
+}
+
+std::string_view source_kind_name(HourSourceKind k) {
+    switch (k) {
+        case HourSourceKind::Lantern: return "lantern";
+        case HourSourceKind::Hand: return "hand";
+        case HourSourceKind::Prop: return "prop";
+        case HourSourceKind::Beam: return "beam";
+    }
+    return "prop";
 }
 
 std::string_view font_name(FontId id) {
@@ -265,6 +276,8 @@ void dump_frame_json(const FrameView& fv, const DumpOptions& opt, std::string& o
         f(w, "e", d.emissive);
         f(w, "o", d.opacity);
         w.kv_bool("sh", d.cast_shadows);
+        if (d.has_tint) c3(w, "tint", d.tint);
+        if (d.dressing) w.kv_bool("dr", true);
         w.end_object();
     }
     w.end_array();
@@ -288,7 +301,46 @@ void dump_frame_json(const FrameView& fv, const DumpOptions& opt, std::string& o
             xform(w, part.xform);
             w.kv_bool("v", part.visible);
             f(w, "e", part.emissive);
+            if (part.has_tint) c3(w, "tint", part.tint);
             w.end_object();
+        }
+        w.end_array();
+        if (p.joint_count > 0) {
+            // one row per rig joint (rig order): [px, py, pz, qx, qy, qz, qw] world transform
+            w.key("joints");
+            w.begin_array();
+            for (std::uint32_t i = 0; i < p.joint_count; ++i) {
+                const std::size_t k = static_cast<std::size_t>(p.first_joint) + i;
+                if (k >= fv.puppet_joints.size()) break;
+                const Xform& x = fv.puppet_joints[k];
+                const float row[7] = {x.pos.x, x.pos.y, x.pos.z, x.rot.x, x.rot.y, x.rot.z, x.rot.w};
+                w.begin_array();
+                for (float v : row) w.value(static_cast<double>(v));
+                w.end_array();
+            }
+            w.end_array();
+        }
+        w.end_object();
+    }
+    w.end_array();
+
+    w.key("rigs");
+    w.begin_array();
+    for (const RigJointsView& r : fv.rigs) {
+        w.begin_object();
+        w.kv_int("rig", r.rig);
+        w.key("joints");
+        w.begin_array();
+        for (std::uint32_t i = 0; i < r.count; ++i) {
+            const std::size_t k = static_cast<std::size_t>(r.first) + i;
+            w.value_int(k < fv.rig_joint_names.size() ? fv.rig_joint_names[k] : -1);
+        }
+        w.end_array();
+        w.key("parents");
+        w.begin_array();
+        for (std::uint32_t i = 0; i < r.count; ++i) {
+            const std::size_t k = static_cast<std::size_t>(r.first) + i;
+            w.value_int(k < fv.rig_joint_parents.size() ? fv.rig_joint_parents[k] : -1);
         }
         w.end_array();
         w.end_object();
@@ -310,6 +362,8 @@ void dump_frame_json(const FrameView& fv, const DumpOptions& opt, std::string& o
         w.kv_floats("cone", cone, 2);
         f(w, "src", l.source_radius_m);
         w.kv_bool("sh", l.shadows);
+        if (l.pool != 0) w.kv_int("pool", l.pool);
+        if (l.dressing) w.kv_bool("dr", true);
         w.end_object();
     }
     w.end_array();
@@ -376,6 +430,51 @@ void dump_frame_json(const FrameView& fv, const DumpOptions& opt, std::string& o
     }
     w.end_array();
 
+    w.key("pools");
+    w.begin_array();
+    for (const HourPoolView& p : fv.hour_pools) {
+        w.begin_object();
+        w.kv_int("id", p.id);
+        w.kv_str("kind", source_kind_name(p.kind));
+        v3(w, "c", p.center);
+        f(w, "r", p.reach_m);
+        f(w, "h", p.hour);
+        w.kv_int("band", p.band);
+        c3(w, "tint", p.tint);
+        f(w, "str", p.strength);
+        f(w, "ans", p.answer);
+        w.kv_bool("quiet", p.quiet);
+        if (p.kind == HourSourceKind::Beam) v3(w, "b", p.beam_b);
+        w.end_object();
+    }
+    w.end_array();
+
+    w.kv_int("mote_asset", fv.mote_asset);
+    w.key("motes");
+    w.begin_array();
+    for (const MoteView& m : fv.motes) {
+        // [pool, band, x, y, z, scale, intensity]
+        const float row[7] = {static_cast<float>(m.pool), static_cast<float>(m.band), m.pos.x, m.pos.y, m.pos.z,
+                              m.scale, m.intensity};
+        w.begin_array();
+        for (float v : row) w.value(static_cast<double>(v));
+        w.end_array();
+    }
+    w.end_array();
+
+    w.key("hour_anchors");
+    w.begin_array();
+    for (const HourAnchorView& a : fv.hour_anchors) {
+        w.begin_object();
+        w.kv_int("e", a.entity);
+        v3(w, "p", a.pos);
+        w.kv_int("o", a.owner);
+        f(w, "h", a.hour);
+        w.kv_int("band", a.band);
+        w.end_object();
+    }
+    w.end_array();
+
     w.key("audio");
     w.begin_object();
     w.kv_int("music", fv.audio.music);
@@ -396,8 +495,9 @@ void dump_frame_json(const FrameView& fv, const DumpOptions& opt, std::string& o
         w.end_object();
     }
     w.end_array();
-    const float buses[4] = {fv.audio.bus_master, fv.audio.bus_music, fv.audio.bus_ambience, fv.audio.bus_sfx};
-    w.kv_floats("bus", buses, 4);
+    const float buses[5] = {fv.audio.bus_master, fv.audio.bus_music, fv.audio.bus_ambience, fv.audio.bus_sfx,
+                            fv.audio.bus_voice};
+    w.kv_floats("bus", buses, 5);
     v3(w, "listener", fv.audio.listener);
     w.end_object();
 
