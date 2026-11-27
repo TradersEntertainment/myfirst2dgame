@@ -570,3 +570,94 @@ Frame rate (smoothed, F9): day 135.7, golden 140.5, dusk 129.2, night 130.8, daw
 `85820c9` setup: instanced-mesh usage on imported material instances · `6a8f926` tinted stand-ins ·
 `2296122` probe.json gap · `c98ec65` setup hardening · plus the evidence commit with this section.
 No Core file changed. No Unreal process is left running.
+
+---
+
+# Round 4
+
+Evidence in `auto4/`: `r4_noon.jpg` (12.5), `r4_golden.jpg` (18.25), `r4_night.jpg` (22.0),
+`r4_fallback.jpg` (12.5 with `-SunturnProbeFile=does_not_exist`), 1920x1080 JPEG q90, and their four
+`SunturnDiagnostics-r4_*.txt`. All `-game` runs used `-unattended` and exited 0 in 46 s.
+
+## R4.1 Build of the Linux-side changes
+
+Pulled to `49272e7`. `Build.bat SunturnEditor Win64 Development`: **Succeeded, 0 errors, 0 warnings**
+(32 s; compiled SunturnProbeSky.cpp, SunturnProbeUi.cpp, SunturnProbe.cpp, SunturnDiagnostics.cpp and
+dependants). Nothing had to be changed: `MoodNameTr()`, the Turkish dial label and the F1 hour line
+compiled as written. After my own changes (R4.3, R4.4): Succeeded, 0 warnings (22 s).
+
+## R4.2 Python instancing mark, on the real editor
+
+Two editor starts with `-unattended` (setup finishes about 20 s after launch; editor closed with
+`taskkill`, no `/F` needed).
+- Start 1 (20:25:54): `nothing to import: everything is up to date`. No `instanced-mesh usage set` line:
+  the instances already had the flag from round 3, so the pass changed nothing. It found every instance
+  complete, and `Saved/SunturnImportState.json` now has `"instancing_done"` on all three mesh records:
+  `/Game/Sunturn/Gen/Meshes/cal_axes/cal_axes/StaticMeshes/cal_axes.cal_axes`, the same for `cal_board`
+  and `cal_cube`. Summary `Sunturn setup finished: 3 meshes, 239 sounds, 0 errors (1 s)`.
+- Start 2 (20:26:44): the marks are unchanged, and `Sunturn setup finished: 3 meshes, 239 sounds, 0 errors (0 s)`.
+  **No log line shows the skip**: `runner._allow_instancing` simply `continue`s for a marked mesh
+  (`runner.py:440-441`) and logs nothing. The evidence is the unchanged marks plus 0 s instead of 1 s. If
+  you want a visible proof, one summary line such as `instancing: N meshes checked, M skipped (marked)`
+  would do it.
+- The state file is saved in the save phase of every run (`runner.py:490-491`), so the mark persists
+  even when nothing is imported.
+
+## R4.3 New switch `-SunturnProbeFile=<name>` (commit `d2c60a4`)
+
+- `Shell/SunturnDirector.cpp:83-102`: parsed at the top of `BeginPlay`, before the first `Probe.Load`, with
+  `FParse::Value(FCommandLine::Get(), TEXT("SunturnProbeFile="), FString&)`
+  (`Runtime/Core/Public/Misc/Parse.h:71`). Accepted only if non-empty and every character is in
+  `[a-z0-9_]`; otherwise `Warn("-SunturnProbeFile=<x> ignored (use only a-z, 0-9, _) - loading probe.json")`.
+  Stored in the new member `FString ProbeFile = TEXT("probe")` (`SunturnDirector.h`).
+- `Shell/SunturnProbe.h:35-38`, `SunturnProbe.cpp:250-267, 352`: `Load(DataDir, FileStem, Diag)` reads
+  `<DataDir>/<FileStem>.json`. All three status / warning texts now name that file, so the F9 report's
+  probe line says which file is in use. The missing-file path is unchanged (warning + built-in scene).
+- `SunturnDirector.cpp:136` (BeginPlay) and the F5 reload (`:417` log line, `Probe.Load(DataDir, ProbeFile, ...)`)
+  use the same file.
+- Proof (`r4_fallback`): the report says `does_not_exist.json missing (built-in scene)`, the log has
+  `[W] does_not_exist.json missing - using the small built-in scene`, and the picture shows the built-in
+  scene (ground, path, board, axes, cubes, Lale, candle, lantern; no scenery rows). Default runs say
+  `probe.json: 116 static placements, 3 calibration ids` (116 = 117 minus the house removed in round 3).
+  F5 was not pressed (no key input in unattended runs); the reload path is checked by reading the code only.
+
+## R4.4 Quality line vs title plate (commit `1e6398a`)
+
+`Shell/SunturnProbeUi.cpp:155`: the right-aligned quality line moved from y = 22 to **y = 162**, under the
+plate (`AddRoundRect(Ui, 400, 30, 1120, 118, ...)` ends at y = 148), right of the centred glyph line (which
+ends near x = 1210; the quality line starts near x = 1415). The UI is a virtual 1920x1080 canvas scaled
+uniformly (`SunturnHUD.cpp` `UiScale = min(SizeX/1920, SizeY/1080)`), so at 1280x720 the layout is the
+same, two-thirds the size. Proof: no overlap in any of the four pictures (only 1920x1080 was captured;
+1280x720 follows from the uniform scale and was not run).
+
+## R4.5 Pictures
+
+- **Dial labels are Turkish**: `öğle` (12:30), `altın saat` (18:15), `gece` (22:00), in the hand font.
+- The overlap is gone in all four.
+- **New, at 18:15 only**: the engine prints an on-screen development message at the top left:
+  *"Multiple directional lights are competing to be the single one used for forward shading, translucent,
+  water or volumetric fog. Please adjust their ForwardShadingPriority. As a fallback, the main directional
+  light will be selected based on overall brightness."* (`Runtime/Renderer/Private/LightGridInjection.cpp:1904`).
+  At 18.25 both the sun and the moon are lit. It shows in development builds and would appear in owner
+  screenshots at twilight. One-line fix (not made, the light rig is out of scope this round):
+  `SunLight->SetForwardShadingPriority(1)` (the moon keeps 0) in `SunturnSkyRig.cpp`;
+  API `ENGINE_API void UDirectionalLightComponent::SetForwardShadingPriority(int32 NewValue)`
+  (`Engine/Classes/Components/DirectionalLightComponent.h:320`, property `int32 ForwardShadingPriority` at :131).
+  It is not in the log, so the F9 report does not show it either.
+- Otherwise as in round 3: fonts crisp, calibration objects right, stand-ins coloured, four cubes visible.
+
+## R4.6 Not verified
+
+- F5 reload with a non-default probe file (needs a key press).
+- 1280x720 (argued from the uniform UI scale, not captured).
+- A `probe_gallery.json` does not exist yet, so only the missing-file path of the new switch is exercised.
+
+## For the Linux gate (engine facts)
+
+- `UDirectionalLightComponent::SetForwardShadingPriority(int32)` exists (`DirectionalLightComponent.h:320`),
+  `ForwardShadingPriority` is an `int32` member (`:131`). Two lit directional lights without distinct
+  priorities produce the on-screen message from `LightGridInjection.cpp:1904` every frame.
+- `FParse::Value(const TCHAR*, const TCHAR*, FString&, bool bShouldStopOnSeparator = true, const TCHAR** = nullptr)`
+  (`Misc/Parse.h:71`), as used by every `-Sunturn*` switch.
+- The editor setup's "skip" of a marked mesh logs nothing, so tests on the fake module should assert on the
+  state record, not on a log line.

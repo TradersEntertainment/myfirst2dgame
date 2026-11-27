@@ -1,0 +1,115 @@
+SUNTURN DIAGNOSTICS
+written: 2026.11.27-20.30.07
+engine: 5.8.4-58902052+++UE5+Release-5.8
+graphics RHI: D3D12 (SM6)
+platform: Windows   build: Development
+project dir: C:/Sunturn/Sunturn/
+command line: -windowed -ResX=1920 -ResY=1080 -unattended -SunturnHour=22.0 -SunturnShot=25 -SunturnShotName=r4_night -SunturnShotQuit -log -game
+data dir: C:/Sunturn/Sunturn/Content/Sunturn/Data/ (found)
+fps: 127.7   viewport 1920x1080   quality: start (scalability -1) + Lumen   safe mode: no
+player controller: ok
+engine debug keys: removed [], left [F3] (F3 = back to the lit view)
+screenshot: requested together with this report - the newest ScreenShot*.png in C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/
+probe.json: 116 static placements, 3 calibration ids
+
+== fonts ==
+font title: TTF (runtime UFont); last text 76 px em drawn 92 px tall
+font ui: TTF (runtime UFont); last text 18 px em drawn 26 px tall
+font hand: TTF (runtime UFont); last text 26 px em drawn 37 px tall
+
+== assets (manifest, slots, material parameters) ==
+manifest v1, engine 5.8.4, 3 meshes, 239 sounds, 2 enhancements, 0 import errors
+manifest generated_at: 2026-11-27T17:26:44+00:00
+lookups: 10 hits, 0 misses
+missing: none
+mesh shape_plane: engine /Engine/BasicShapes/Plane.Plane size_m (1.00, 0.00, 1.00)
+mesh shape_cube: engine /Engine/BasicShapes/Cube.Cube size_m (1.00, 1.00, 1.00)
+mesh cal_axes: manifest /Game/Sunturn/Gen/Meshes/cal_axes/cal_axes/StaticMeshes/cal_axes.cal_axes size_m (1.05, 1.05, 1.05)
+    slots: opaque
+    materials: /Game/Sunturn/Gen/Meshes/cal_axes/cal_axes/Materials/opaque.opaque
+    scalar params: MetallicFactor, RoughnessFactor
+    vector params: 
+    texture params: BaseColorTexture
+    emissive controls used:  | 
+    manifest slots: opaque
+mesh cal_cube: manifest /Game/Sunturn/Gen/Meshes/cal_cube/cal_cube/StaticMeshes/cal_cube.cal_cube size_m (0.50, 0.50, 0.50)
+    slots: opaque
+    materials: /Game/Sunturn/Gen/Meshes/cal_cube/cal_cube/Materials/opaque.opaque
+    scalar params: MetallicFactor, RoughnessFactor
+    vector params: 
+    texture params: BaseColorTexture
+    emissive controls used:  | 
+    manifest slots: opaque
+mesh shape_cylinder: engine /Engine/BasicShapes/Cylinder.Cylinder size_m (1.00, 1.00, 1.00)
+mesh shape_sphere: engine /Engine/BasicShapes/Sphere.Sphere size_m (1.00, 1.00, 1.00)
+mesh shape_cone: engine /Engine/BasicShapes/Cone.Cone size_m (1.00, 1.00, 1.00)
+mesh cal_board: manifest /Game/Sunturn/Gen/Meshes/cal_board/cal_board/StaticMeshes/cal_board.cal_board size_m (2.00, 2.09, 0.40)
+    slots: opaque, emit_test, foliage
+    materials: /Game/Sunturn/Gen/Meshes/cal_board/cal_board/Materials/opaque.opaque, /Game/Sunturn/Gen/Meshes/cal_board/cal_board/Materials/emit_test.emit_test, /Game/Sunturn/Gen/Meshes/cal_board/cal_board/Materials/foliage.foliage
+    scalar params: EmissiveStrength, MetallicFactor, RoughnessFactor, AlphaCutoff
+    vector params: EmissiveFactor, BaseColorFactor
+    texture params: BaseColorTexture, MetallicRoughnessTexture
+    emissive controls used: EmissiveStrength | EmissiveFactor
+    manifest slots: opaque, emit_test, foliage
+sound amb_kap_dawn_chorus: /Game/Sunturn/Gen/Audio/amb_kap_dawn_chorus.amb_kap_dawn_chorus
+sound amb_pro_crickets: /Game/Sunturn/Gen/Audio/amb_pro_crickets.amb_pro_crickets
+
+== scenery ==
+116 static instances in 13 groups, 9 props, 2 local lights
+
+== lighting state ==
+components: sun 1 moon 1 atmosphere 1 skylight 1 fog 1 clouds 1 post 1 painterly 0 lumen 1
+hour 22.00  sun dir S (0.492, -0.767, 0.413) elev -50.0 deg  0.000 lux  colour (1.00, 0.60, 0.40)
+sun light intensity actually set: 0.000 lux (core 0.000 + twilight sky floor)
+moon dir S (-0.492, 0.767, 0.413) elev 50.0 deg  0.250 lux
+sky light 1.80 tint (0.60, 0.70, 1.00)
+fog density 0.0250 falloff 0.200 colour (0.010, 0.015, 0.035) volumetric 0.35
+exposure clamp EV100 [-0.5, 4.0] bias -0.30  grade 6000K sat 0.85 contrast 1.00  bloom 0.60 vignette 0.35 grain 0.08
+camera S pos (0.00, 2.60, -16.00) target (0.00, 1.60, 0.00) vfov 24.70 focus 16.03 m f/2.8 sensor 300 mm
+light 1: point at S (-4.10, 0.42, 0.35) 11.15 cd radius 6.0 m
+light 2: point at S (6.00, 2.10, 0.90) 20.00 cd radius 10.0 m
+audio: 2 ambience beds playing
+
+== console variables (live values) ==
+r.DynamicGlobalIlluminationMethod = 1
+r.ReflectionMethod = 1
+r.Shadow.Virtual.Enable = 1
+r.GenerateMeshDistanceFields = 1
+r.AllowStaticLighting = 0
+r.DefaultFeature.AutoExposure = 1
+r.DefaultFeature.AutoExposure.Method = 0
+r.DefaultFeature.AutoExposure.ExtendDefaultLuminanceRange = 1
+r.DefaultFeature.MotionBlur = 0
+r.DefaultFeature.Bloom = 1
+r.AntiAliasingMethod = 4
+r.SupportSkyAtmosphere = 1
+r.VolumetricFog = 1
+r.VolumetricFog.GridPixelSize = 8
+r.DepthOfFieldQuality = 2
+r.ScreenPercentage = 0
+r.RayTracing = 0
+r.Lumen.HardwareRayTracing = 0
+sg.ShadowQuality = 3
+sg.GlobalIlluminationQuality = 3
+sg.ReflectionQuality = 3
+sg.PostProcessQuality = 3
+sg.EffectsQuality = 3
+r.VSync = 0
+t.MaxFPS = 0
+
+== recent log (0 warnings, 0 errors) ==
+    Sunturn shell starting, engine 5.8.4-58902052+++UE5+Release-5.8
+    data folder: C:/Sunturn/Sunturn/Content/Sunturn/Data/
+    manifest v1, engine 5.8.4, 3 meshes, 239 sounds, 2 enhancements, 0 import errors
+    probe.json: 116 static placements, 3 calibration ids
+    sky rig: sun ok, moon ok, atmosphere ok, sky light ok, fog ok, clouds ok, post ok
+    -SunturnHour=22.0
+    -SunturnShot=25
+    player controller bound
+    font title: TTF (runtime UFont); last text 0 px em drawn 0 px tall
+    font ui: TTF (runtime UFont); last text 0 px em drawn 0 px tall
+    font hand: TTF (runtime UFont); last text 0 px em drawn 0 px tall
+    statics built: 116 placements in 13 instanced groups (revision 1)
+    ambience bed amb_kap_dawn_chorus started
+    ambience bed amb_pro_crickets started
+    -SunturnShot: automatic F9
