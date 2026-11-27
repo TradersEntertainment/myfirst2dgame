@@ -944,3 +944,22 @@ Full report, pictures (A, B with letterbox, A close-up, side by side with Blende
 - **Replay:** round 8 run (a) still `RESULT OK`.
 - **New engine facts:** the sky luminance factor feeds the sky-light capture; manual exposure puts white at
   1.2 nits × 2^−bias; `FParse::Value` stops at commas unless told not to.
+
+
+---
+
+# Round 10 - the whole core under MSVC
+
+Full report: `core9/REPORT.md`.
+
+- **Commit built:** `e4f322c`; `git status --porcelain -- Sunturn/Source` was empty.
+- **Build:** `Derle.bat` gave **0 errors, 0 warnings** (51 s). A `-Rebuild` of the module (all 37 core files,
+  `Shell/Demo` and the shell in one MSVC run) gave **0 errors, 0 warnings** (65 s).
+- **Switches:** `/fp:precise`; no `/arch:`; `/W4` with `/wd4244 /wd4267` (narrowing conversions are silent)
+  and `/we4456 /we4458 /we4459 /we4668 /we4702`; `/std:c++20 /permissive-`; `/Zc:__cplusplus /Zc:inline
+  /Zc:preprocessor /Zc:strictStrings-`; `/GR- /EHsc`.
+- **Unity:** `bUseUnity = false` (`Sunturn.Build.cs:22`). The only `BuildConfiguration.xml` (`%APPDATA%`) is
+  empty.
+- **Replay:** run (a) `RESULT OK`, 10/10 digests as round 8 (last `a94078ac4b25c0dc`), 71/71 events,
+  exit 0.
+- **Changes:** none.
