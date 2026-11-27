@@ -144,13 +144,15 @@ void FSunturnProbe::BuildUi(const FSunturnProbeUiInfo& Info, TArray<FSunturnUiCm
 	AddText(Ui, TextGlyphs, 960.0f, 158.0f, ESunturnFont::Ui, 34.0f, Cream, ESunturnAlign::Center, 0.0f);
 	AddText(Ui, TextHandLine, 960.0f, 204.0f, ESunturnFont::Hand, 40.0f, Rgba(240, 217, 168, 255), ESunturnAlign::Center, 0.0f);
 
-	// ---- quality (top right) ----
+	// ---- quality (top right, below the title plate, which ends at y = 148: at y = 22 the line ran
+	//      into the plate's right end; the virtual canvas is scaled uniformly, so this holds at
+	//      every window size) ----
 	FString Quality = FString(TEXT("Kalite / Quality: ")) + Info.QualityText;
 	if (Info.bSafeMode)
 	{
 		Quality += TEXT("  (-SunturnSafe)");
 	}
-	AddText(Ui, Quality, 1890.0f, 22.0f, ESunturnFont::Ui, 22.0f, Cream, ESunturnAlign::Right, 0.0f);
+	AddText(Ui, Quality, 1890.0f, 162.0f, ESunturnFont::Ui, 22.0f, Cream, ESunturnAlign::Right, 0.0f);
 
 	// ---- notes: import not run / calibration assets missing (Turkish first, then English) ----
 	if (Info.bImportNotRun)
