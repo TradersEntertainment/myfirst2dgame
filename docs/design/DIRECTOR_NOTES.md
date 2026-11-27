@@ -126,3 +126,40 @@ they would not be ours anyway.
   meshes; `st_anim` grows from the stick puppet to the 80 + n joint humanoid (pose sets, blend, foot
   planting, springs); the shell's experiment `SunturnSkelTest` becomes the real character component.
 
+## 9. Lale's design is signed (2026-11-27, night) — `docs/design/character/`
+`LALE.md` (v2, after three critics: the owner's critic, the animator, truth and originality), the round-1 set
+`lale_round1.json` and `ROUND1_PROTOCOL.md` are **binding**. The owner's half page is `LALE_TR.md`. Record of
+the critique: `tools/workflows/sunturn-lale-design-1-*.js` and the designer's report
+`docs/handoff/reports/lale__design-round.md`.
+
+The designer left eight questions "for the owner". The owner's standing word is that the director decides and
+does not ask; so they are decided here, and each stays open to the owner's veto (they are listed for them in
+`LALE_TR.md`):
+1. **The scarf never flies.** It stays at her throat in three states (morning high, evening loosened, cold up
+   to the nose) and travels once, onto Lokum's forelegs. The moving line of the evening is the flame.
+2. **The coat ends just below the knee** (hem 0.42 m from the ground), a man's flea-market overcoat with a deep
+   back vent; variant b (mid-calf) is in round 1 to prove or disprove this on run silhouettes, and the
+   silhouettes decide.
+3. **The braid is doubled and heavy**, tied with lamp wick: a pendulum, never a whip; tucked into the collar by
+   morning, out by evening for a practical reason.
+4. **She cracks sunflower seeds and yawns openly.** Yes: these, the lighter that fails, the hospital card with
+   the perm, are the things that are only hers.
+5. **The whole character mirrors with her facing.** Clips are authored for one facing; close shots are staged
+   for the true side.
+6. **All eight round-1 models are rigged**, so that the run, the vault and the kneel are judged in round 1.
+7. **The grandfather is Sabri Efendi** (never "Usta").
+8. **The cover frame comes first**: she kneels on one knee at the first dusk, back straight, a match cupped at
+   Lokum's lantern, the dead plastic lighter on the cobbles. Every variant is judged in that frame.
+
+Two points where this design meets the action layer (`ACTION.md`), decided so that neither team waits:
+- **The pole's numbers come from ACTION.md** once it is signed (length, reach, which end plants, whether it
+  folds); its look — ash, three grip zones polished by his hands, a forged iron hook and a pierced brass wick
+  cup with a slotted lid, his mark on the collar — comes from `LALE.md` §7. If ACTION keeps the folding pole
+  of 1.8 m, the three grip zones become the three sections and the brass sleeves carry the wear. It is never
+  spun.
+- **Cloth: keyed first, springs for lag** (`LALE.md` §5, the animator's path b) is the baseline for the first
+  clips, because that is what the core can do today. The first motion test (`docs/handoff/briefs/
+  lale_motion_rnd.md`) shows tonight what springs alone do and what a small core addition would buy (capsule
+  push-out for thigh, calf, spine and clavicle; a ground half-space; a per-chain runtime weight; a twist
+  limit). The evidence decides whether that addition enters the core as part of M3b.
+

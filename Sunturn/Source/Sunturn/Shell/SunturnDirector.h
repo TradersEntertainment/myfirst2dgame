@@ -24,6 +24,7 @@
 
 class APlayerController;
 class ASunturnHUD;
+class ASunturnPlayerController;
 class UCameraComponent;
 class UInstancedStaticMeshComponent;
 class UMaterialInstanceDynamic;
@@ -67,9 +68,19 @@ private:
 	void ReloadData();
 	void BuildUi();
 	FSunturnDiagContext MakeDiagContext() const;
+	// Ends the game through the engine's quit (the unattended quit, the end of a replay, Esc).
+	void QuitThroughEngine(const FString& Why);
 	// The light maquette's glow quads and motes (SunturnDirectorDemo.cpp).
 	void ApplyDemoVisuals();
 	void ClearDemoVisuals();
+	// The replay of the scripted play-through (-SunturnDemoReplay=<file>, -SunturnDemoReplayKeys;
+	// SunturnDirectorDemo.cpp): one recorded update per rendered frame, a still picture and a capture
+	// at every mark, the quit at the end.
+	void UpdateDemoReplay(float DeltaSeconds, const FSunturnInput& Input, ASunturnPlayerController* Controller);
+	void NoteReplayMarks();
+	void HandOverReplayKeys(ASunturnPlayerController* Controller);
+	void RequestReplayCapture(const TArray<FString>& Names);
+	void UpdateReplayCapture();
 
 	// ---- components made in the constructor ----
 	UPROPERTY()
@@ -123,6 +134,7 @@ private:
 	FString ShotTag;                   // empty = no extra copy of the report
 	bool bShotQuit = false;
 	float QuitAtSeconds = -1.0f;       // -1 = no quit planned
+	FString QuitReason;                // logged when the planned quit happens
 	float SmoothedFps = 0.0f;
 	TArray<FString> FontLines;
 
@@ -143,4 +155,19 @@ private:
 
 	TMap<int32, FLinearColor> DemoGlowApplied;   // colour + intensity last sent (A = intensity)
 	bool bDemoUsesGlow = false;                  // the glow material was found when the visuals were made
+
+	// ---- the replay (-SunturnDemoReplay=<file>, -SunturnDemoReplayKeys, -SunturnDemoReplayDelay=<s>) ----
+	bool bReplayKeys = false;            // the recorded levels go through the player controller
+	float ReplayStartAt = 10.0f;         // seconds after BeginPlay (the level, shaders and exposure settle)
+	float ReplayHoldUntil = -1.0f;       // a mark: the picture stands still until then
+	float ReplayShotAt = -1.0f;          // ... and is captured at this time
+	TArray<FString> ReplayHoldNames;     // replay_<nn>_<name>.png of the marks waiting for that capture
+	TArray<FString> ReplayCaptureNames;  // a capture requested, waiting for the engine's ScreenShot file
+	TArray<bool> ReplayCaptureFree;      // which ScreenShotNNNNN numbers were free when it was requested
+	int32 ReplayCaptureFirst = 0;
+	int32 ReplayCaptureFound = -1;
+	float ReplayCaptureSince = 0.0f;
+	float ReplayCaptureFoundAt = 0.0f;
+	bool bReplayQuitPlanned = false;
+	int32 ReplayKeyWaits = 0;            // frames the keys path waited for the controller to read the levels
 };

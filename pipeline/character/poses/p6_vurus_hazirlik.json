@@ -1,0 +1,140 @@
+{
+ "format": "sunturn-pose/1",
+ "id": "p6_vurus_hazirlik",
+ "name_tr": "Vuruş: hazırlık",
+ "name_en": "Overhead strike, wind-up",
+ "about": "Two-handed overhead strike with a 2.4 m pole at its wind-up: both hands above the head near the butt, the pole running back and down behind her, its hooked head low behind her back; the body arched back on a long stance.",
+ "pelvis": {
+  "offset": [
+   0,
+   0.04,
+   -0.06
+  ],
+  "turn": [
+   -6,
+   0,
+   0
+  ]
+ },
+ "turn": [
+  [
+   "spine_03",
+   [
+    -6,
+    0,
+    0
+   ]
+  ],
+  [
+   "spine_05",
+   [
+    -6,
+    0,
+    0
+   ]
+  ],
+  [
+   "clavicle_l",
+   [
+    -8,
+    0,
+    0
+   ]
+  ],
+  [
+   "clavicle_r",
+   [
+    -8,
+    0,
+    0
+   ]
+  ],
+  [
+   "head",
+   [
+    -6,
+    0,
+    0
+   ]
+  ]
+ ],
+ "ik": [
+  {
+   "bone": "foot_l",
+   "target": [
+    0.12,
+    -0.3,
+    0.126
+   ],
+   "pole": [
+    0.2,
+    -1.0,
+    0.6
+   ]
+  },
+  {
+   "bone": "foot_r",
+   "target": [
+    -0.1,
+    0.34,
+    0.14
+   ],
+   "pole": [
+    -0.2,
+    -1.0,
+    0.4
+   ]
+  },
+  {
+   "bone": "hand_l",
+   "target": [
+    0.03,
+    -0.06,
+    1.6
+   ],
+   "pole": [
+    0.5,
+    0.1,
+    1.3
+   ]
+  },
+  {
+   "bone": "hand_r",
+   "target": [
+    -0.03,
+    0.22,
+    1.44
+   ],
+   "pole": [
+    -0.5,
+    0.1,
+    1.2
+   ]
+  }
+ ],
+ "flat_feet": true,
+ "after": [
+  [
+   "foot_r",
+   [
+    -15,
+    0,
+    0
+   ]
+  ]
+ ],
+ "props": [
+  {
+   "kind": "pole",
+   "through": "hand_r",
+   "away_from": "hand_l",
+   "length": 2.4,
+   "head_beyond": 1.85
+  }
+ ],
+ "view": {
+  "yaw": 60
+ },
+ "height_m": 1.66,
+ "left_is_plus_x": true
+}

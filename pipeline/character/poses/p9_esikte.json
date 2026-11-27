@@ -1,0 +1,149 @@
+{
+ "format": "sunturn-pose/1",
+ "id": "p9_esikte",
+ "name_tr": "Kapı eşiğinde oturmak",
+ "name_en": "Sitting on a door step",
+ "about": "On a 0.20 m step at dawn: knees high, feet flat and apart, forearms on the knees, hands hanging between them; the back rounded for the only time in the game; the head turned to the hills, chin a little up.",
+ "pelvis": {
+  "offset": [
+   0,
+   0.1,
+   -0.58
+  ],
+  "turn": [
+   -8,
+   0,
+   0
+  ]
+ },
+ "turn": [
+  [
+   "spine_01",
+   [
+    10,
+    0,
+    0
+   ]
+  ],
+  [
+   "spine_03",
+   [
+    12,
+    0,
+    0
+   ]
+  ],
+  [
+   "spine_05",
+   [
+    12,
+    0,
+    0
+   ]
+  ],
+  [
+   "clavicle_l",
+   [
+    10,
+    0,
+    0
+   ]
+  ],
+  [
+   "clavicle_r",
+   [
+    10,
+    0,
+    0
+   ]
+  ],
+  [
+   "neck_01",
+   [
+    -10,
+    0,
+    -12
+   ]
+  ],
+  [
+   "head",
+   [
+    -8,
+    0,
+    -18
+   ]
+  ]
+ ],
+ "ik": [
+  {
+   "bone": "foot_l",
+   "target": [
+    0.16,
+    -0.36,
+    0.126
+   ],
+   "pole": [
+    0.25,
+    -1.0,
+    1.0
+   ]
+  },
+  {
+   "bone": "foot_r",
+   "target": [
+    -0.14,
+    -0.4,
+    0.126
+   ],
+   "pole": [
+    -0.25,
+    -1.0,
+    1.0
+   ]
+  },
+  {
+   "bone": "hand_l",
+   "target": [
+    0.05,
+    -0.4,
+    0.44
+   ],
+   "pole": [
+    0.6,
+    0.0,
+    0.7
+   ]
+  },
+  {
+   "bone": "hand_r",
+   "target": [
+    -0.06,
+    -0.42,
+    0.42
+   ],
+   "pole": [
+    -0.6,
+    0.0,
+    0.7
+   ]
+  }
+ ],
+ "flat_feet": true,
+ "ground": "auto",
+ "set": [
+  {
+   "kind": "step",
+   "size": [
+    1.2,
+    0.5,
+    0.2
+   ],
+   "under": "pelvis"
+  }
+ ],
+ "view": {
+  "yaw": 50
+ },
+ "height_m": 1.66,
+ "left_is_plus_x": true
+}

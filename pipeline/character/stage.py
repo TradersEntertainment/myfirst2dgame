@@ -741,11 +741,12 @@ def pole(a, b, length=2.4, head_beyond=0.8, radius=0.014, mat=None):
     return [cyl, hook]
 
 
-def step_block(size, at, hexcol='#8A857B'):
+def step_block(size, at, hexcol='#6E6A62'):
     bpy.ops.mesh.primitive_cube_add(size=1, location=at)
     o = bpy.context.active_object
     o.scale = size
-    o.data.materials.append(mat_flat('step', common.hex_to_linear(hexcol), rough=0.9))
+    bpy.context.view_layer.update()
+    o.data.materials.append(_noise_mat('step', hexcol, '#5E5B55', 8.0, rough=0.9, bump=0.15))
     return o
 
 
@@ -919,3 +920,26 @@ def silhouette_override(on=True, hide=()):
         vl.material_override = None
     for o in hide:
         o.hide_render = on
+
+
+def match(base, lit=True):
+    """A 4 cm match held upright: a pale stick, a dark head and, lit, a small flame with a soft light."""
+    base = Vector(base)
+    bpy.ops.mesh.primitive_cylinder_add(radius=0.0012, depth=0.04, vertices=8, location=base + Vector((0, 0, 0.02)))
+    stick = bpy.context.active_object
+    stick.data.materials.append(mat_flat('match_wood', common.hex_to_linear('#CDBB98'), rough=0.8))
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.0022, segments=8, ring_count=6, location=base + Vector((0, 0, 0.041)))
+    head = bpy.context.active_object
+    head.scale = (1, 1, 1.4)
+    head.data.materials.append(mat_flat('match_head', common.hex_to_linear('#3A2622'), rough=0.7))
+    objs, lights = [stick, head], []
+    flame = base + Vector((0, 0, 0.056))
+    if lit:
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=0.0045, segments=12, ring_count=8, location=flame)
+        fl = bpy.context.active_object
+        fl.scale = (0.75, 0.75, 2.2)
+        fl.data.materials.append(mat_emit('match_flame', common.hex_to_linear('#FFD9A0'), 40.0))
+        fl.visible_shadow = False
+        objs.append(fl)
+        lights.append(point_light('match_light', flame, common.hex_to_linear('#FFB46B'), 0.35, radius=0.006))
+    return objs, lights, flame

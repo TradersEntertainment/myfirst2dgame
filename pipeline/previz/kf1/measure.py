@@ -132,7 +132,8 @@ def measure(jpg, exr, cam_key, scene):
             'bakery %.2f lantern %.2f' % (np.median(L[bk]), np.median(L[lg])))
     # sizes at 1080p by projection
     clock = (105.2, 2.50, 0.95)
-    pts = project(C, [clock, (105.45, 2.50, 0.95), (105.1, 2.6, 0.95), (105.3, 2.6, 0.95)])
+    s_ = [p for p in scene['placements'] if p['name'] == 'clock'][0].get('scale', 1.0)
+    pts = project(C, [clock, (105.2 + 0.25 * s_, 2.50, 0.95), (105.2 - 0.1 * s_, 2.6, 0.95), (105.2 + 0.1 * s_, 2.6, 0.95)])
     dial = 2 * abs(pts[1][0] - pts[0][0])
     ap = abs(pts[3][0] - pts[2][0])
     row('shop-clock dial px at 1080p', dial, 59 if cam_key == 'A' else None, None)

@@ -1,0 +1,133 @@
+{
+ "format": "sunturn-pose/1",
+ "id": "p3_kosu",
+ "name_tr": "Koşunun ortası",
+ "name_en": "Middle of a run",
+ "about": "Flight phase: the trailing heel high behind, the leading leg reaching, arms opposite.",
+ "pelvis": {
+  "offset": [
+   0,
+   -0.04,
+   -0.03
+  ],
+  "turn": [
+   10,
+   0,
+   0
+  ]
+ },
+ "turn": [
+  [
+   "spine_03",
+   [
+    0,
+    0,
+    -6
+   ]
+  ],
+  [
+   "spine_05",
+   [
+    0,
+    0,
+    -6
+   ]
+  ],
+  [
+   "neck_01",
+   [
+    -6,
+    0,
+    6
+   ]
+  ],
+  [
+   "head",
+   [
+    -4,
+    0,
+    6
+   ]
+  ]
+ ],
+ "ik": [
+  {
+   "bone": "foot_r",
+   "target": [
+    -0.08,
+    0.38,
+    0.5
+   ],
+   "pole": [
+    -0.1,
+    -0.7,
+    0.5
+   ]
+  },
+  {
+   "bone": "foot_l",
+   "target": [
+    0.09,
+    -0.3,
+    0.18
+   ],
+   "pole": [
+    0.1,
+    -1.0,
+    0.6
+   ]
+  },
+  {
+   "bone": "hand_r",
+   "target": [
+    -0.15,
+    -0.34,
+    1.08
+   ],
+   "pole": [
+    -0.3,
+    0.5,
+    0.9
+   ]
+  },
+  {
+   "bone": "hand_l",
+   "target": [
+    0.2,
+    0.28,
+    0.92
+   ],
+   "pole": [
+    0.35,
+    0.6,
+    1.2
+   ]
+  }
+ ],
+ "after": [
+  [
+   "foot_r",
+   [
+    -40,
+    0,
+    0
+   ]
+  ],
+  [
+   "foot_l",
+   [
+    -10,
+    0,
+    0
+   ]
+  ]
+ ],
+ "ground": {
+  "lift": 0.08
+ },
+ "view": {
+  "yaw": 60
+ },
+ "height_m": 1.66,
+ "left_is_plus_x": true
+}

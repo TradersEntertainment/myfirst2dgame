@@ -108,11 +108,39 @@ void ASunturnDirector::BeginPlay()
 	const bool bForceDemo = FParse::Param(FCommandLine::Get(), TEXT("SunturnDemo"));
 	FString DemoStateText;
 	const bool bDemoStateGiven = FParse::Value(FCommandLine::Get(), TEXT("SunturnDemoState="), DemoStateText);
-	if ((bForceDemo || bDemoStateGiven) && !bProbeFileGiven)
+	// -SunturnDemoReplay=<file>: the maquette plays the recorded play-through from Data/<file> by itself
+	// and checks itself (brief demo1_replay.md); -SunturnDemoReplayKeys sends it through the player
+	// controller's key reading; -SunturnDemoReplayDelay=<s> waits that long for the level first.
+	FString ReplayFileText;
+	const bool bReplayGiven = FParse::Value(FCommandLine::Get(), TEXT("SunturnDemoReplay="), ReplayFileText);
+	bool bReplayNameOk = bReplayGiven && !ReplayFileText.IsEmpty() && !ReplayFileText.Contains(TEXT(".."));
+	for (const TCHAR Ch : ReplayFileText)
+	{
+		bReplayNameOk = bReplayNameOk && (FChar::IsAlnum(Ch) || Ch == TEXT('_') || Ch == TEXT('.') || Ch == TEXT('-'));
+	}
+	if (bReplayGiven && !bReplayNameOk)
+	{
+		Diagnostics.Warn(FString::Printf(TEXT("-SunturnDemoReplay=%s ignored (a plain file name in Content/Sunturn/Data: A-Z, a-z, 0-9, _ . -)"), *ReplayFileText));
+	}
+	bReplayKeys = FParse::Param(FCommandLine::Get(), TEXT("SunturnDemoReplayKeys"));
+	FString ReplayDelayText;
+	if (FParse::Value(FCommandLine::Get(), TEXT("SunturnDemoReplayDelay="), ReplayDelayText))
+	{
+		float Parsed = 0.0f;
+		if (SunturnFiles::ParseFloat(ReplayDelayText, Parsed))
+		{
+			ReplayStartAt = FMath::Max(Parsed, 0.0f);
+		}
+		else
+		{
+			Diagnostics.Warn(FString::Printf(TEXT("-SunturnDemoReplayDelay=%s is not a number"), *ReplayDelayText));
+		}
+	}
+	if ((bForceDemo || bDemoStateGiven || bReplayNameOk) && !bProbeFileGiven)
 	{
 		ProbeFile = TEXT("probe_demo");
 	}
-	Probe.SetForceDemo(bForceDemo);
+	Probe.SetForceDemo(bForceDemo || bReplayNameOk);
 	if (bDemoStateGiven)
 	{
 		if (Probe.SetDemoState(DemoStateText))
@@ -160,6 +188,11 @@ void ASunturnDirector::BeginPlay()
 		AssetLibrary->LoadManifest(DataDir);
 		Probe.Load(DataDir, ProbeFile, Diagnostics);
 		Probe.RegisterPlaceholders(*AssetLibrary.Get());
+		if (bReplayNameOk && Probe.LoadDemoReplay(DataDir, ReplayFileText, Diagnostics))
+		{
+			Diagnostics.Info(FString::Printf(TEXT("-SunturnDemoReplay=%s%s: starts %.1f s after the level begins"), *ReplayFileText,
+				bReplayKeys ? TEXT(" -SunturnDemoReplayKeys") : TEXT(""), double(ReplayStartAt)));
+		}
 	}
 
 	// EXPERIMENT: -SunturnSkelTest=pose|anim spawns a skinned test figure (see SunturnSkelTest.h).
@@ -225,6 +258,10 @@ void ASunturnDirector::BeginPlay()
 	}
 	// -SunturnShotQuit: end the game about 3 seconds after the capture.
 	bShotQuit = FParse::Param(FCommandLine::Get(), TEXT("SunturnShotQuit"));
+	if (bShotQuit)
+	{
+		QuitReason = TEXT("-SunturnShotQuit: ending the game");
+	}
 
 	UGameUserSettings* UserSettings = UGameUserSettings::GetGameUserSettings();
 	const int32 StartLevel = (UserSettings != nullptr) ? UserSettings->GetOverallScalabilityLevel() : -1;
@@ -303,6 +340,11 @@ void ASunturnDirector::Tick(float DeltaSeconds)
 	if (SunturnController != nullptr)
 	{
 		Input = SunturnController->ConsumeInput();
+		// Esc ends the game (the same engine quit as the unattended runs).
+		if (SunturnController->ConsumeEscape())
+		{
+			QuitThroughEngine(TEXT("Esc: ending the game"));
+		}
 	}
 
 	// 2. shell keys (and the automatic F9 of -SunturnShot)
@@ -312,7 +354,14 @@ void ASunturnDirector::Tick(float DeltaSeconds)
 	// 3. simulation -> frame, 4. apply
 	if (bDataDirFound)
 	{
-		Probe.Update(DeltaSeconds, Input, Frame);
+		if (Probe.HasDemoReplay())
+		{
+			UpdateDemoReplay(DeltaSeconds, Input, SunturnController);   // the record drives the game
+		}
+		else
+		{
+			Probe.Update(DeltaSeconds, Input, Frame);
+		}
 		Scenery->ApplyStatics(Frame.Statics, Frame.StaticRevision);
 		Scenery->ApplyDynamics(Frame.Dynamics);
 		Scenery->ApplyLights(Frame.Lights);
@@ -421,11 +470,17 @@ void ASunturnDirector::UpdateAutoShot()
 	if (QuitAtSeconds >= 0.0f && ElapsedSeconds >= QuitAtSeconds)
 	{
 		QuitAtSeconds = -1.0f;
-		Diagnostics.Info(TEXT("-SunturnShotQuit: ending the game"));
-		// The engine's "quit" command. In Play-in-Editor it only ends the Play session
-		// (ULocalPlayer::HandleExitCommand closes the PIE viewport), never the editor.
-		UKismetSystemLibrary::QuitGame(this, BoundController.Get(), EQuitPreference::Quit, false);
+		QuitThroughEngine(QuitReason.IsEmpty() ? FString(TEXT("ending the game")) : QuitReason);
 	}
+}
+
+void ASunturnDirector::QuitThroughEngine(const FString& Why)
+{
+	Diagnostics.Info(Why);
+	// The engine's "quit" command. In Play-in-Editor it only ends the Play session
+	// (ULocalPlayer::HandleExitCommand closes the PIE viewport), never the editor. It carries no exit
+	// code: a replay's result is its "replay finished: ... RESULT" log line.
+	UKismetSystemLibrary::QuitGame(this, BoundController.Get(), EQuitPreference::Quit, false);
 }
 
 void ASunturnDirector::CycleQuality()

@@ -1,0 +1,51 @@
+{
+  "format": "charmotion-spec/1",
+  "id": "lale_draft",
+  "about": "Lale on the draft Tripo figure (tripo_test3/chr_lale). Derived from docs/design/character/LALE.md section 5 as amended by the director's note of 2026-11-27 night (no scarf end; coat first; pole 1.8 m from ACTION.md 2.4). Positions of added joints are found on the mesh by code (build_rig.py); this file holds counts, lengths and the feel numbers.",
+  "source": "pipeline/_explore/tripo_test3/chr_lale/rigged.glb",
+  "height": 1.66,
+  "facing_source": "+X",
+  "out_dir": "pipeline/_explore/lale/motion",
+  "rig_json": "Sunturn/Content/Sunturn/Data/rigs/lale_draft.json",
+  "clips_json": "Sunturn/Content/Sunturn/Data/clips/lale_draft.json",
+
+  "hair": {
+    "bun": "keep: it is the gathered root of the braid (the braid leaves from under it)",
+    "braid": {"bones": 7, "bone_length": 0.07, "root_width": 0.045, "tip_width": 0.022, "tie_at": 0.42,
+              "brush": 0.06, "clearance": 0.012},
+    "strands": {"bones": 2, "bone_length": 0.06, "use_generated_strands": true}
+  },
+  "coat": {
+    "panels": {"fl": 30, "sl": 90, "bl": 150, "fr": -30, "sr": -90, "br": -150},
+    "joint_heights": [0.84, 0.72, 0.60, 0.49],
+    "hip_line": [0.86, 0.93],
+    "leg_cut_height": 0.585,
+    "leg_radius": 0.072,
+    "vent_top": 0.70,
+    "front_soft_deg": 14,
+    "smooth_iterations": 8,
+    "repair_legs": true,
+    "collar": true
+  },
+  "bag": {"hip_side": "left", "size": [0.30, 0.23, 0.07], "centre_y": 0.80, "back_offset": 0.05},
+  "astrolabe": {"diameter": 0.15, "chain": 0.12, "centre_y": 0.84},
+  "pole": {"length": 1.8, "butt_d": 0.030, "head_d": 0.026, "head_len": 0.22, "rest_grip_from_butt": 1.0},
+
+  "springs": {
+    "_conversion": "core spring per bone: v' = k (target - p) - c (v - v_target) + a, c = 2 zeta sqrt(k). So stiffness k = (2 pi f)^2 and damping = zeta for one bone; a chain of n such bones swings slower than f, so k is then calibrated by measure_springs.py until the measured swing period of the chain tip matches 1/f (calibration factor stored below). Mass m has no core field: it is mapped to wind = wind0 / m (air pushes light things more) and gravity = gravity0 * m (heavy things settle lower); the left-front panel's hem weight (m 1.3) also lowers its f by 1/sqrt(1.3).",
+    "braid":    {"f": 1.1, "zeta": 0.35, "m": 1.0, "limit": 40, "gravity": 0.6, "wind0": 0.18},
+    "strand_l": {"f": 2.2, "zeta": 0.2,  "m": 0.3, "limit": 45, "gravity": 0.3, "wind0": 0.06},
+    "strand_r": {"f": 2.2, "zeta": 0.2,  "m": 0.3, "limit": 45, "gravity": 0.3, "wind0": 0.06},
+    "coat_fl":  {"f": 1.2, "zeta": 0.5,  "m": 1.3, "limit": 35, "gravity": 0.25, "wind0": 0.16},
+    "coat_fr":  {"f": 1.2, "zeta": 0.5,  "m": 1.0, "limit": 35, "gravity": 0.25, "wind0": 0.16},
+    "coat_sl":  {"f": 1.4, "zeta": 0.5,  "m": 1.0, "limit": 35, "gravity": 0.25, "wind0": 0.16},
+    "coat_sr":  {"f": 1.4, "zeta": 0.5,  "m": 1.0, "limit": 35, "gravity": 0.25, "wind0": 0.16},
+    "coat_bl":  {"f": 1.4, "zeta": 0.5,  "m": 1.0, "limit": 35, "gravity": 0.25, "wind0": 0.16},
+    "coat_br":  {"f": 1.4, "zeta": 0.5,  "m": 1.0, "limit": 35, "gravity": 0.25, "wind0": 0.16},
+    "bag":      {"f": 1.0, "zeta": 0.6,  "m": 2.0, "limit": 40, "gravity": 0.3, "wind0": 0.1},
+    "bag_flap": {"f": 2.0, "zeta": 0.5,  "m": 0.5, "limit": 30, "gravity": 0.2, "wind0": 0.1},
+    "astro":    {"f": 1.6, "zeta": 0.3,  "m": 1.0, "limit": 50, "gravity": 0.3, "wind0": 0.03},
+    "watch":    {"f": 3.0, "zeta": 0.5,  "m": 1.0, "limit": 25, "gravity": 0.2, "wind0": 0.0}
+  },
+  "calibration": {}
+}

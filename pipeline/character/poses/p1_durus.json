@@ -1,0 +1,139 @@
+{
+ "format": "sunturn-pose/1",
+ "id": "p1_durus",
+ "name_tr": "Duruş",
+ "name_en": "Standing, weight on one leg",
+ "about": "Weight on the left leg, left hip up, right foot turned out, both hands in the coat pockets, the night stoop in the shoulders.",
+ "pelvis": {
+  "offset": [
+   0.03,
+   0.0,
+   -0.015
+  ],
+  "turn": [
+   0,
+   -4,
+   0
+  ]
+ },
+ "turn": [
+  [
+   "spine_03",
+   [
+    2,
+    3,
+    0
+   ]
+  ],
+  [
+   "spine_05",
+   [
+    5,
+    0,
+    0
+   ]
+  ],
+  [
+   "clavicle_l",
+   [
+    6,
+    0,
+    0
+   ]
+  ],
+  [
+   "clavicle_r",
+   [
+    6,
+    0,
+    0
+   ]
+  ],
+  [
+   "neck_01",
+   [
+    -3,
+    0,
+    4
+   ]
+  ],
+  [
+   "head",
+   [
+    4,
+    0,
+    4
+   ]
+  ]
+ ],
+ "ik": [
+  {
+   "bone": "foot_l",
+   "target": [
+    0.09,
+    0.02,
+    0.126
+   ],
+   "pole": [
+    0.1,
+    -0.6,
+    0.47
+   ]
+  },
+  {
+   "bone": "foot_r",
+   "target": [
+    -0.12,
+    -0.05,
+    0.126
+   ],
+   "pole": [
+    -0.2,
+    -0.6,
+    0.47
+   ]
+  },
+  {
+   "bone": "hand_l",
+   "target": [
+    0.17,
+    -0.07,
+    0.93
+   ],
+   "pole": [
+    0.45,
+    0.45,
+    1.1
+   ]
+  },
+  {
+   "bone": "hand_r",
+   "target": [
+    -0.17,
+    -0.07,
+    0.93
+   ],
+   "pole": [
+    -0.45,
+    0.45,
+    1.1
+   ]
+  }
+ ],
+ "flat_feet": true,
+ "after": [
+  [
+   "foot_r",
+   [
+    0,
+    0,
+    -15
+   ]
+  ]
+ ],
+ "view": {
+  "yaw": 30
+ },
+ "height_m": 1.66,
+ "left_is_plus_x": true
+}

@@ -723,6 +723,35 @@ void test_r10_tap_and_hold(Suite& s) {
     s.expect(!d.flame(stdemo::lamp_flame(2)).lit, "the lamp is out");
 }
 
+// Round 6: the prompt at a lit Lokum says what E really does (R1.3a, R1.4).
+void test_r10_kindle_prompts(Suite& s) {
+    Bot b;
+    s.expect(b.f().prompt_tap == Prompt::KindleLokum, "out: E kindles him");
+    b.kindle_lokum();
+    s.expect(b.flame(lokum_i).lit, "lit");
+    s.expect(b.f().prompt_tap == Prompt::None, "lit at the sky's hour: no kindle prompt (a fresh flame changes nothing)");
+    s.expect(b.f().prompt_hold == Prompt::PutOutLokum, "... the hold prompt still puts him out");
+    Input raised;
+    raised.astrolabe = true;
+    b.tick(raised);
+    s.expect(b.f().prompt_tap == Prompt::None, "astrolabe raised, same hour: no kindle prompt either");
+    b.tick(Input{});
+    const std::uint32_t serial = b.flame(lokum_i).serial;
+    b.tap_e();
+    b.idle(1.6f);
+    s.expect(b.flame(lokum_i).serial == serial, "a tap with no prompt does nothing (no new flame)");
+    b.notches(1.0f);   // the sky 15 minutes on
+    s.expect(b.f().prompt_tap == Prompt::RekindleLokum, "another hour in the sky: E rekindles him (a fresh flame replaces his hour)");
+    b.tick(raised);
+    s.expect(b.f().prompt_tap == Prompt::RekindleLokum, "the same with the astrolabe raised");
+    b.tick(Input{});
+    b.kindle_lokum();
+    s.near(b.flame(lokum_i).hour, b.f().sky_hour, 1e-6f, "R1.4: the rekindle took the sky's hour");
+    s.expect(b.flame(lokum_i).serial > serial, "R1.4: a newer serial");
+    s.expect(b.f().prompt_tap == Prompt::None, "and the prompt is gone again");
+    s.expect(stdemo::prompt_name(Prompt::RekindleLokum) == "rekindle_lokum", "the prompt's text key");
+}
+
 void test_r10_lokum_q(Suite& s) {
     Bot b;
     s.expect(b.f().prompt_q == Prompt::LokumStay, "Q: Lokum, stay");
@@ -1063,6 +1092,22 @@ void test_config(Suite& s, const std::string& data_dir) {
         b.set_state(n);
         s.expect(a.digest() == b.digest(), st::cat({"probe_demo.json garden == the defaults (", n, ")"}));
     }
+    // Every prompt the game can show has its words, Turkish first and English second.
+    const st::json::Value* texts = root.find("texts");
+    const st::json::Value* prompts = texts != nullptr ? texts->find("prompts") : nullptr;
+    const st::json::Value* prompts_en = texts != nullptr ? texts->find("prompts_en") : nullptr;
+    for (std::int32_t p = 1; p <= static_cast<std::int32_t>(Prompt::LokumCome); ++p) {
+        const std::string_view key = stdemo::prompt_name(static_cast<Prompt>(p));
+        const st::json::Value* tr = prompts != nullptr ? prompts->find(key) : nullptr;
+        const st::json::Value* en = prompts_en != nullptr ? prompts_en->find(key) : nullptr;
+        s.expect(tr != nullptr && tr->is_string() && en != nullptr && en->is_string(),
+                 st::cat({"probe_demo.json texts.prompts / prompts_en have \"", key, "\""}));
+    }
+    if (prompts != nullptr) {
+        const st::json::Value* re = prompts->find("rekindle_lokum");
+        s.expect(re != nullptr && re->as_string() == "E \xE2\x80\x94 Lokum'un fenerini yeniden yak",
+                 "the rekindle prompt says what E does at a lit Lokum");
+    }
     // The maquette's cottages stand where the logic thinks they are.
     const st::json::Value* kits = root.find("kits");
     s.expect(kits != nullptr && kits->is_array() && kits->size() >= 1, "probe_demo.json has kits");
@@ -1117,6 +1162,7 @@ int main(int argc, char** argv) {
         {"r7_3_motes", test_r7_3_motes},
         {"light_and_shadow_cap", test_light_and_shadow_cap},
         {"r10_tap_and_hold", test_r10_tap_and_hold},
+        {"r10_kindle_prompts", test_r10_kindle_prompts},
         {"r10_lokum_q", test_r10_lokum_q},
         {"guide_order", test_guide_order},
         {"feedback_events", test_feedback_events},

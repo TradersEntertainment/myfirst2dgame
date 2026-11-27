@@ -559,7 +559,7 @@ söylemen.
 
 **Başlatmak:** önce her zamanki gibi `Derle.bat` ile derle (editör kapalı). Sonra
 `C:\Sunturn\Sunturn\Oyna.bat` dosyasına çift tıkla. Editör penceresi açılmaz; maket tam ekran
-açılır (ilk açılış 30–60 saniye sürebilir). Kapatmak için **Alt+F4**.
+açılır (ilk açılış 30–60 saniye sürebilir). Kapatmak için **Esc** (Alt+F4 de çalışır).
 
 | Tuş | Ne yapar |
 |---|---|
@@ -568,10 +568,16 @@ açılır (ilk açılış 30–60 saniye sürebilir). Kapatmak için **Alt+F4**.
 | **E** (dokun) | Lokum'un fenerini yak · mum al / yerine koy · mumu bir fenere ya da Lokum'a tut |
 | **E** (basılı tut, ~0,6 sn) | Söndür (Lokum'un feneri, bir kapı feneri ya da elindeki mum) |
 | **Q** | Lokum: kal / gel |
+| **Esc** | Maketi kapatır (çıkış) |
 | Oyun kolu | **X** = E, **Y** = Q, **LT** = Tab, **LB / RB** göğü çevirir |
 
 Ekranın altında, o anda E ve Q'nun ne yapacağı yazar. Sol üstte dört deneme sırayla belirir;
 dördü de olunca tek bir cümle çıkar. Puan yok, kaybetmek yok.
+
+**Esc — çıkış:** Esc'ye bastığında maket hemen ve temiz biçimde kapanır (otomatik çekimlerin
+kullandığı aynı çıkış). Lokum'un feneri zaten yanıyorsa E artık "E — Lokum'un fenerini yeniden yak"
+der: yeni bir kibrit, göğün o anki saatini verir ve eskisinin yerini alır; feneri zaten göğün
+saatindeyse E hiçbir şey önermez.
 
 Ne denemeli: Lokum'un fenerini yak, ona "kal" de; göğü çevir ve onun ışığındaki evin kendi
 saatinde kaldığını gör. Teneke kutudan bir mum al, ateşi Lokum'dan al, bir kapı fenerine taşı.
@@ -586,8 +592,10 @@ Elle başlatmak istersen (Oyna.bat yerine):
 — sona `-SunturnDemoState=t1` eklersen hazır bir sahneyle başlar, `-SunturnNoHud` yazıları gizler.
 
 *(English: `Oyna.bat` starts the light maquette, a test rig for the mechanic, full screen with
-`-game -fullscreen -SunturnProbeFile=probe_demo`; build with `Derle.bat` first; Alt+F4 quits. Keys:
-A/D walk, Tab+A/D or wheel turn the sky, E use, hold E put out, Q Lokum stay/come.)*
+`-game -fullscreen -SunturnProbeFile=probe_demo`; build with `Derle.bat` first; Esc quits (Alt+F4 too).
+Keys: A/D walk, Tab+A/D or wheel turn the sky, E use, hold E put out, Q Lokum stay/come. At a lit
+Lokum, E reads "rekindle" — a fresh flame at the sky's hour replaces his — and offers nothing when his
+hour already is the sky's.)*
 
 ---
 

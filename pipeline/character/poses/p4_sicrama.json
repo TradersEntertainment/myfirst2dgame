@@ -1,0 +1,125 @@
+{
+ "format": "sunturn-pose/1",
+ "id": "p4_sicrama",
+ "name_tr": "Sıçramanın tepesi",
+ "name_en": "Top of a jump, knees drawn up",
+ "about": "The apex: knees drawn up and forward, arms forward and out for balance, the coat floats.",
+ "pelvis": {
+  "offset": [
+   0,
+   0.02,
+   0
+  ],
+  "turn": [
+   -6,
+   0,
+   0
+  ]
+ },
+ "turn": [
+  [
+   "spine_03",
+   [
+    10,
+    0,
+    0
+   ]
+  ],
+  [
+   "spine_05",
+   [
+    6,
+    0,
+    0
+   ]
+  ],
+  [
+   "head",
+   [
+    -8,
+    0,
+    0
+   ]
+  ]
+ ],
+ "ik": [
+  {
+   "bone": "foot_l",
+   "target": [
+    0.11,
+    -0.22,
+    0.46
+   ],
+   "pole": [
+    0.15,
+    -1.0,
+    0.9
+   ]
+  },
+  {
+   "bone": "foot_r",
+   "target": [
+    -0.11,
+    -0.1,
+    0.38
+   ],
+   "pole": [
+    -0.15,
+    -1.0,
+    0.9
+   ]
+  },
+  {
+   "bone": "hand_l",
+   "target": [
+    0.34,
+    -0.25,
+    1.28
+   ],
+   "pole": [
+    0.7,
+    0.3,
+    1.2
+   ]
+  },
+  {
+   "bone": "hand_r",
+   "target": [
+    -0.3,
+    -0.18,
+    1.2
+   ],
+   "pole": [
+    -0.7,
+    0.3,
+    1.2
+   ]
+  }
+ ],
+ "after": [
+  [
+   "foot_l",
+   [
+    -25,
+    0,
+    0
+   ]
+  ],
+  [
+   "foot_r",
+   [
+    -30,
+    0,
+    0
+   ]
+  ]
+ ],
+ "ground": {
+  "lift": 0.55
+ },
+ "view": {
+  "yaw": 60
+ },
+ "height_m": 1.66,
+ "left_is_plus_x": true
+}

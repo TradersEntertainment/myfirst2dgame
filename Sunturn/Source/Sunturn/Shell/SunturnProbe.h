@@ -13,6 +13,7 @@
 
 #include "Shell/SunturnFrame.h"
 #include "Shell/Demo/st_demo.h"   // the light maquette's portable logic (no Unreal headers)
+#include "Shell/Demo/st_demo_replay.h"   // its replay records (no Unreal headers)
 
 class FSunturnDiagnostics;
 class USunturnAssetLibrary;
@@ -101,6 +102,28 @@ public:
 	const TArray<FSunturnGlowState>& GetDemoGlows() const { return DemoGlows; }
 	const TArray<FSunturnMoteGroup>& GetDemoMotes() const { return DemoMotes; }
 
+	// ---- replay of the scripted play-through (-SunturnDemoReplay=<file>; SunturnProbeDemo.cpp) ----
+	// Reads <DataDir>/<FileName> (a plain file name) after Load. False: not loaded (the reason is logged).
+	bool LoadDemoReplay(const FString& DataDir, const FString& FileName, FSunturnDiagnostics& Diag);
+	bool HasDemoReplay() const { return bReplayLoaded; }
+	bool IsDemoReplayStarted() const { return bReplayStarted; }
+	bool IsDemoReplayFinished() const { return bReplayFinished; }
+	bool DemoReplayPassed() const { return bReplayPassed; }
+	// Back to the record's start state (keeping the loaded numbers), draws it into Out and checks the
+	// marks at update 0.
+	void StartDemoReplay(FSunturnFrame& Out);
+	// The recorded input of the next update (false when none is left).
+	bool GetDemoReplayNextInput(stdemo::Input& Out) const;
+	int32 GetDemoReplayNextUpdate() const { return static_cast<int32>(ReplayDone); }
+	// One recorded update with the recorded dt, drawn into Out. bUseInput false: the record's input
+	// (the player's is ignored); true (-SunturnDemoReplayKeys): Input, as the player controller read it.
+	void StepDemoReplay(const FSunturnInput& Input, bool bUseInput, FSunturnFrame& Out);
+	// The marks (indices into the record) reached by the last StartDemoReplay / StepDemoReplay.
+	const TArray<int32>& GetDemoReplayMarksHit() const { return ReplayMarksHit; }
+	FString GetDemoReplayMarkName(int32 Mark) const;
+	// Logs the summary line ("replay finished: ... RESULT OK|FAILED"); true when everything matched.
+	bool FinishDemoReplay();
+
 	// q = yaw * pitch * roll in scene space (degrees; TECH_SPEC 3).
 	static FSunturnQuatS MakeRotation(float YawDeg, float PitchDeg, float RollDeg);
 
@@ -109,6 +132,9 @@ private:
 	void SetDefaultTexts();
 	void LoadDemo(const st::json::Value* Root, FSunturnDiagnostics& Diag);
 	void UpdateDemo(float DeltaSeconds, const FSunturnInput& Input, FSunturnFrame& Out);
+	void StepDemo(float Dt, const stdemo::Input& In, FSunturnFrame& Out);   // one game update + drawing
+	void CheckDemoReplayMarks();
+	void LogDemoReplayMismatches();
 	void BuildDemoUi(const FSunturnProbeUiInfo& Info, TArray<FSunturnUiCmd>& Ui) const;
 	void AddHourDial(TArray<FSunturnUiCmd>& Ui, float DialHour) const;
 	void AddDemoPart(const FSunturnDemoPart& Part, int32 Id, const FSunturnVecS& Origin, float PartFacing, float Weight,
@@ -182,6 +208,22 @@ private:
 	TArray<FString> DemoGuide;
 	TArray<FString> DemoGuideEn;
 	TMap<FString, FString> DemoPrompts;
+	TMap<FString, FString> DemoPromptsEn;     // the English line under the prompt
 	FString DemoClosing;
 	FString DemoClosingEn;
+
+	// ---- the replay ----
+	stdemo::Replay DemoReplay;
+	stdemo::ReplayEventCheck DemoReplayEvents;
+	bool bReplayLoaded = false;
+	bool bReplayStarted = false;
+	bool bReplayFinished = false;
+	bool bReplayPassed = false;
+	uint32 ReplayDone = 0;             // updates applied
+	int32 ReplayMarksOk = 0;
+	int32 ReplayMarksBad = 0;
+	int32 ReplayEventsLogged = 0;      // mismatches already written to the log
+	int32 ReplayKeyDiffs = 0;          // keys mode: updates whose levels differed from the record
+	FString ReplayFirstBadMark;
+	TArray<int32> ReplayMarksHit;
 };

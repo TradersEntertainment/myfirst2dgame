@@ -1,0 +1,122 @@
+{
+ "format": "sunturn-pose/1",
+ "id": "p2_ilk_adim",
+ "name_tr": "Koşunun ilk adımı",
+ "name_en": "First step of a run",
+ "about": "Zero anticipation: the body leans forward 12 deg from the ankle, the rear leg pushes, the front thigh rises; the coat has not caught up.",
+ "pelvis": {
+  "offset": [
+   0,
+   -0.07,
+   -0.05
+  ],
+  "turn": [
+   12,
+   0,
+   0
+  ]
+ },
+ "turn": [
+  [
+   "spine_05",
+   [
+    2,
+    0,
+    0
+   ]
+  ],
+  [
+   "neck_01",
+   [
+    -8,
+    0,
+    0
+   ]
+  ],
+  [
+   "head",
+   [
+    -6,
+    0,
+    0
+   ]
+  ]
+ ],
+ "ik": [
+  {
+   "bone": "foot_r",
+   "target": [
+    -0.08,
+    0.3,
+    0.16
+   ],
+   "pole": [
+    -0.1,
+    -0.5,
+    0.35
+   ]
+  },
+  {
+   "bone": "foot_l",
+   "target": [
+    0.09,
+    -0.32,
+    0.3
+   ],
+   "pole": [
+    0.1,
+    -1.2,
+    0.7
+   ]
+  },
+  {
+   "bone": "hand_l",
+   "target": [
+    0.16,
+    -0.36,
+    1.02
+   ],
+   "pole": [
+    0.3,
+    0.5,
+    0.9
+   ]
+  },
+  {
+   "bone": "hand_r",
+   "target": [
+    -0.2,
+    0.26,
+    0.9
+   ],
+   "pole": [
+    -0.35,
+    0.6,
+    1.2
+   ]
+  }
+ ],
+ "after": [
+  [
+   "foot_r",
+   [
+    -35,
+    0,
+    0
+   ]
+  ],
+  [
+   "foot_l",
+   [
+    10,
+    0,
+    0
+   ]
+  ]
+ ],
+ "view": {
+  "yaw": 60
+ },
+ "height_m": 1.66,
+ "left_is_plus_x": true
+}

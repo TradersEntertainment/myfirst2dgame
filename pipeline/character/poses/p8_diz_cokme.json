@@ -1,0 +1,143 @@
+{
+ "format": "sunturn-pose/1",
+ "id": "p8_diz_cokme",
+ "name_tr": "Fenerin yanına diz çökmek",
+ "name_en": "Kneeling to light the tortoise's lantern",
+ "about": "The nurse's kneel: right knee down, left foot planted forward with the thigh level, the back straight (inclined from the hips, never hunched), the head bowed to the lantern; left hand cupped round the lantern as a wind shield, right hand holding a lit match upright, the forearm on the left knee. The tortoise at her knee, facing her way.",
+ "pelvis": {
+  "offset": [
+   0,
+   0.02,
+   -0.36
+  ],
+  "turn": [
+   18,
+   0,
+   0
+  ]
+ },
+ "turn": [
+  [
+   "clavicle_l",
+   [
+    12,
+    0,
+    -6
+   ]
+  ],
+  [
+   "clavicle_r",
+   [
+    10,
+    0,
+    4
+   ]
+  ]
+ ],
+ "ik": [
+  {
+   "bone": "foot_l",
+   "target": [
+    0.13,
+    -0.4,
+    0.126
+   ],
+   "pole": [
+    0.15,
+    -1.2,
+    0.7
+   ]
+  },
+  {
+   "bone": "foot_r",
+   "target": [
+    -0.1,
+    0.36,
+    0.09
+   ],
+   "pole": [
+    -0.1,
+    0.0,
+    -0.6
+   ]
+  },
+  {
+   "bone": "hand_l",
+   "target": [
+    0.3,
+    -0.27,
+    0.46
+   ],
+   "pole": [
+    0.7,
+    0.1,
+    0.8
+   ]
+  },
+  {
+   "bone": "hand_r",
+   "target": [
+    0.04,
+    -0.4,
+    0.6
+   ],
+   "pole": [
+    -0.5,
+    0.0,
+    0.45
+   ]
+  }
+ ],
+ "flat_feet": true,
+ "after": [
+  [
+   "foot_r",
+   [
+    -60,
+    0,
+    0
+   ]
+  ]
+ ],
+ "props": [
+  {
+   "kind": "match",
+   "hand": "hand_r"
+  }
+ ],
+ "set": [
+  {
+   "kind": "tortoise",
+   "at": [
+    0.33,
+    -0.3
+   ],
+   "yaw": -90
+  }
+ ],
+ "view": {
+  "yaw": 45
+ },
+ "height_m": 1.66,
+ "left_is_plus_x": true,
+ "look": [
+  {
+   "bone": "neck_01",
+   "target": [
+    0.32,
+    -0.3,
+    0.28
+   ],
+   "influence": 0.45
+  },
+  {
+   "bone": "head",
+   "target": [
+    0.32,
+    -0.3,
+    0.28
+   ],
+   "influence": 0.75
+  }
+ ]
+}

@@ -181,6 +181,29 @@ def clouds(rgb, sky, scene, cam_key):
     return rgb * (1 - dens[..., None]) + col * dens[..., None]
 
 
+def halo(shape, pos, sky, scene, cam_key):
+    """The lantern's small halo (brief: volumetric scattering low, radius <= 0.6 m, never a sphere):
+    a soft additive glow round the projected flame, falling off with the world distance of the
+    pixel's ray from the flame, weighted toward pixels in front of it (forward scattering)."""
+    H = scene['atmosphere']['volumetric']
+    h, w = shape
+    L = [l for l in scene['lights'] if l['name'] == 'lantern'][0]
+    C = scene['cameras'][cam_key]
+    p = np.array(C['pos'], float)
+    f = np.array(L['pos'], float)
+    q = np.where(sky[..., None], p + (pos - p) * 0 + 1e3, pos)
+    v = q - p
+    vn = v / np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-6)
+    t = np.clip(((f - p)[None, None] * vn).sum(-1), 0, None)
+    closest = p + vn * t[..., None]
+    d = np.linalg.norm(closest - f, axis=-1)
+    in_front = t < np.linalg.norm(q - p, axis=-1) + 0.05
+    r = H.get('lantern_halo_max_radius', 0.6)
+    g = np.exp(-(d / (r * 0.38)) ** 2) * in_front
+    col = srgb_lin(L['color'])
+    return g[..., None] * col * H.get('halo_nits', 1.2)
+
+
 def bloom(x, thr, inten):
     lum = x.max(-1, keepdims=True)
     bright = x * np.clip((lum - thr) / np.maximum(lum, 1e-6), 0, None)
@@ -207,6 +230,7 @@ def grade(rgb, pos, sky, scene, cam_key, crop=False):
         a = np.where(sky, 0.0, a)[..., None]
         mist = display_radiance('#4C5466', G['exposure'])
         x = x * (1 - a) + mist * a
+    x = x + halo(x.shape[:2], pos, sky, scene, cam_key)
     x = x * G['exposure']
     b = G['bloom']
     x = bloom(x, b['threshold'], b['intensity'])

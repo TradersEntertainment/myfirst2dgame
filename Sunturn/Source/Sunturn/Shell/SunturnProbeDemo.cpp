@@ -6,10 +6,13 @@
 //
 // No rule of the game is decided here: every "if" below is about drawing.
 // Brief: docs/handoff/briefs/demo1_hour_garden.md. Status: compiles against the stubs, unverified.
+// The replay of the scripted play-through (-SunturnDemoReplay=<file>, brief demo1_replay.md) feeds
+// the game the recorded updates instead of the player's input and checks itself against the record.
 #include "Shell/SunturnProbe.h"
 
 #include "CoreMinimal.h"
 #include "Containers/StringConv.h"
+#include "Misc/FileHelper.h"
 
 #include "Shell/SunturnDiagnostics.h"
 #include "Shell/SunturnFiles.h"
@@ -19,10 +22,13 @@
 
 #include "Core/st_json.h"
 #include "Shell/Demo/st_demo.h"
+#include "Shell/Demo/st_demo_replay.h"
 
 #include <cmath>
 #include <cstddef>
+#include <cstdint>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace
@@ -153,6 +159,44 @@ namespace
 		Ui.Add(Cmd);
 	}
 
+	// The player's levels as the portable game reads them (the same mapping for play and for the
+	// -SunturnDemoReplayKeys path).
+	stdemo::Input ToDemoInput(const FSunturnInput& Input)
+	{
+		stdemo::Input In;
+		In.move_x = Input.MoveX;
+		In.hurry = Input.bHurry;
+		In.astrolabe = Input.bAstrolabe;
+		In.turn_axis = Input.TurnAxis;
+		In.turn_notches = Input.TurnNotches;
+		In.interact = Input.bInteract;
+		In.companion = Input.bCompanion;
+		return In;
+	}
+
+	bool SameDemoInput(const stdemo::Input& A, const stdemo::Input& B)
+	{
+		return A.move_x == B.move_x && A.hurry == B.hurry && A.astrolabe == B.astrolabe && A.turn_axis == B.turn_axis &&
+			A.turn_notches == B.turn_notches && A.interact == B.interact && A.companion == B.companion;
+	}
+
+	FString DemoInputText(const stdemo::Input& In)
+	{
+		return FString::Printf(TEXT("move %.4f turn %.4f notches %.2f%s%s%s%s"), double(In.move_x), double(In.turn_axis),
+			double(In.turn_notches), In.hurry ? TEXT(" H") : TEXT(""), In.astrolabe ? TEXT(" A") : TEXT(""),
+			In.interact ? TEXT(" E") : TEXT(""), In.companion ? TEXT(" Q") : TEXT(""));
+	}
+
+	FString ReplayEventText(const stdemo::ReplayEvent& Ev)
+	{
+		return SunturnFiles::Utf8ToString(stdemo::replay_event_text(Ev));
+	}
+
+	FString HexText(std::uint64_t Value)
+	{
+		return SunturnFiles::Utf8ToString(stdemo::replay_hex(Value));
+	}
+
 	// A linear band colour as an sRGB UI colour.
 	FColor UiColor(const st::Color& Linear, uint8 Alpha)
 	{
@@ -275,14 +319,20 @@ void FSunturnProbe::LoadDemo(const st::json::Value* Root, FSunturnDiagnostics& D
 	DemoClosing = SunturnFiles::GetString(Texts, "closing", FString(TEXT("Ates, yakildigi saati unutmaz.")));
 	DemoClosingEn = SunturnFiles::GetString(Texts, "closing_en", FString(TEXT("Fire does not forget the hour it was lit.")));
 	DemoPrompts.Empty();
-	if (const st::json::Value* Prompts = SunturnFiles::GetObjectField(Texts, "prompts"))
+	DemoPromptsEn.Empty();
+	const char* const PromptFields[2] = {"prompts", "prompts_en"};
+	for (int32 Field = 0; Field < 2; ++Field)
 	{
-		for (std::size_t Index = 0; Index < Prompts->size(); ++Index)
+		TMap<FString, FString>& Target = (Field == 0) ? DemoPrompts : DemoPromptsEn;
+		if (const st::json::Value* Prompts = SunturnFiles::GetObjectField(Texts, PromptFields[Field]))
 		{
-			const st::json::Member& Item = Prompts->member(Index);
-			if (Item.value.is_string())
+			for (std::size_t Index = 0; Index < Prompts->size(); ++Index)
 			{
-				DemoPrompts.Add(SunturnFiles::Utf8ToString(Item.key), SunturnFiles::Utf8ToString(Item.value.as_string()));
+				const st::json::Member& Item = Prompts->member(Index);
+				if (Item.value.is_string())
+				{
+					Target.Add(SunturnFiles::Utf8ToString(Item.key), SunturnFiles::Utf8ToString(Item.value.as_string()));
+				}
 			}
 		}
 	}
@@ -333,18 +383,15 @@ void FSunturnProbe::AddDemoPart(const FSunturnDemoPart& Part, int32 Id, const FS
 void FSunturnProbe::UpdateDemo(float DeltaSeconds, const FSunturnInput& Input, FSunturnFrame& Out)
 {
 	// ---- 1. input -> the game (levels; the game finds taps, holds and edges itself) ----
-	stdemo::Input In;
-	In.move_x = Input.MoveX;
-	In.hurry = Input.bHurry;
-	In.astrolabe = Input.bAstrolabe;
-	In.turn_axis = Input.TurnAxis;
-	In.turn_notches = Input.TurnNotches;
-	In.interact = Input.bInteract;
-	In.companion = Input.bCompanion;
-	DemoGame.update(FMath::Clamp(DeltaSeconds, 0.0f, 0.25f), In);
+	StepDemo(FMath::Clamp(DeltaSeconds, 0.0f, 0.25f), ToDemoInput(Input), Out);
+}
+
+void FSunturnProbe::StepDemo(float Dt, const stdemo::Input& In, FSunturnFrame& Out)
+{
+	DemoGame.update(Dt, In);
 	const stdemo::Frame& F = DemoGame.frame();
 	Hour = F.sky_hour;
-	TimeSeconds += DeltaSeconds;
+	TimeSeconds += Dt;
 
 	// One log line per accepted player action (Saved/Logs/Sunturn.log, "LogSunturn: demo ..."), so a
 	// report from the owner can be matched to what the rig really did. Read-only; the game is untouched.
@@ -371,7 +418,7 @@ void FSunturnProbe::UpdateDemo(float DeltaSeconds, const FSunturnInput& Input, F
 		}
 	}
 	// Turning the sky (Tab + A/D, wheel, LB/RB): one line when it starts and one when it stops.
-	const bool bTurningNow = FMath::Abs(Input.TurnAxis) > 0.01f || FMath::Abs(Input.TurnNotches) > 0.0f;
+	const bool bTurningNow = FMath::Abs(In.turn_axis) > 0.01f || FMath::Abs(In.turn_notches) > 0.0f;
 	if (bTurningNow != bDemoTurnLogged)
 	{
 		bDemoTurnLogged = bTurningNow;
@@ -532,6 +579,200 @@ void FSunturnProbe::UpdateDemo(float DeltaSeconds, const FSunturnInput& Input, F
 	}
 }
 
+// ------------------------------------------------------------------------------------------------
+// Replay of the scripted play-through (-SunturnDemoReplay=<file>): one recorded update per call with
+// the recorded dt, checked against the record's marks, events and digests (Shell/Demo/st_demo_replay.h).
+// ------------------------------------------------------------------------------------------------
+bool FSunturnProbe::LoadDemoReplay(const FString& DataDir, const FString& FileName, FSunturnDiagnostics& Diag)
+{
+	bReplayLoaded = false;
+	bReplayStarted = false;
+	bReplayFinished = false;
+	if (!bDemo)
+	{
+		Diag.Error(FString::Printf(TEXT("replay: %s needs the light maquette (probe_demo.json); not started"), *FileName));
+		return false;
+	}
+	const FString Path = DataDir / FileName;
+	TArray<uint8> Bytes;
+	if (!FFileHelper::LoadFileToArray(Bytes, *Path))
+	{
+		Diag.Error(FString::Printf(TEXT("replay: could not read %s"), *Path));
+		return false;
+	}
+	const std::string_view Text(reinterpret_cast<const char*>(Bytes.GetData()), static_cast<std::size_t>(Bytes.Num()));
+	stdemo::ReplayError Error;
+	if (!stdemo::parse_replay(Text, DemoReplay, Error))
+	{
+		Diag.Error(FString::Printf(TEXT("replay: %s line %d: %s"), *FileName, static_cast<int32>(Error.line),
+			*SunturnFiles::Utf8ToString(Error.message)));
+		return false;
+	}
+	bReplayLoaded = true;
+	Diag.Info(FString::Printf(TEXT("replay: %s loaded: %d updates, %d marks, %d events, start state %s"), *FileName,
+		static_cast<int32>(DemoReplay.update_count), static_cast<int32>(DemoReplay.marks.size()),
+		static_cast<int32>(DemoReplay.events.size()), *SunturnFiles::Utf8ToString(DemoReplay.start_state)));
+	return true;
+}
+
+void FSunturnProbe::StartDemoReplay(FSunturnFrame& Out)
+{
+	if (!bReplayLoaded)
+	{
+		return;
+	}
+	bReplayStarted = true;
+	bReplayFinished = false;
+	ReplayDone = 0;
+	ReplayMarksOk = 0;
+	ReplayMarksBad = 0;
+	ReplayFirstBadMark.Reset();
+	ReplayEventsLogged = 0;
+	ReplayKeyDiffs = 0;
+	DemoReplayEvents.reset(DemoReplay, stdemo::replay_engine_hour_tolerance);
+	// The record's start with the numbers already loaded (probe_demo.json "garden").
+	DemoGame.set_state(DemoReplay.start_state);
+	TimeSeconds = 0.0f;
+	UE_LOG(LogSunturn, Log, TEXT("replay started: %d updates, %d marks (one recorded update per rendered frame, recorded dt)"),
+		static_cast<int32>(DemoReplay.update_count), static_cast<int32>(DemoReplay.marks.size()));
+	// A zero step draws the start without advancing it (the game takes no fixed step for dt 0).
+	StepDemo(0.0f, stdemo::Input(), Out);
+	CheckDemoReplayMarks();
+	if (DemoReplay.update_count == 0)
+	{
+		bReplayFinished = true;
+	}
+}
+
+bool FSunturnProbe::GetDemoReplayNextInput(stdemo::Input& Out) const
+{
+	float Dt = 0.0f;
+	return bReplayStarted && !bReplayFinished && DemoReplay.input_at(ReplayDone, Dt, Out);
+}
+
+void FSunturnProbe::StepDemoReplay(const FSunturnInput& Input, bool bUseInput, FSunturnFrame& Out)
+{
+	ReplayMarksHit.Reset();
+	if (!bReplayStarted || bReplayFinished)
+	{
+		return;
+	}
+	float Dt = 0.0f;
+	stdemo::Input Recorded;
+	if (!DemoReplay.input_at(ReplayDone, Dt, Recorded))
+	{
+		bReplayFinished = true;
+		return;
+	}
+	stdemo::Input In = Recorded;
+	if (bUseInput)
+	{
+		// -SunturnDemoReplayKeys: the levels came through the player controller; say where they differ.
+		In = ToDemoInput(Input);
+		if (!SameDemoInput(In, Recorded))
+		{
+			++ReplayKeyDiffs;
+			if (ReplayKeyDiffs <= 8)
+			{
+				UE_LOG(LogSunturn, Warning, TEXT("replay keys: update %d got [%s], the record has [%s]"), static_cast<int32>(ReplayDone),
+					*DemoInputText(In), *DemoInputText(Recorded));
+			}
+		}
+	}
+	StepDemo(Dt, In, Out);
+	DemoReplayEvents.compare_update(ReplayDone, DemoGame.frame());
+	LogDemoReplayMismatches();
+	++ReplayDone;
+	CheckDemoReplayMarks();
+	if (ReplayDone >= DemoReplay.update_count)
+	{
+		bReplayFinished = true;
+	}
+}
+
+void FSunturnProbe::CheckDemoReplayMarks()
+{
+	ReplayMarksHit.Reset();
+	int32 Mark = DemoReplay.first_mark_at(ReplayDone);
+	if (Mark < 0)
+	{
+		return;
+	}
+	const std::uint64_t Digest = stdemo::replay_digest(DemoGame);
+	for (; Mark < static_cast<int32>(DemoReplay.marks.size()) && DemoReplay.marks[std::size_t(Mark)].at == ReplayDone; ++Mark)
+	{
+		const stdemo::ReplayMark& M = DemoReplay.marks[std::size_t(Mark)];
+		const bool bOk = M.digest == Digest;
+		const FString Name = SunturnFiles::Utf8ToString(M.name);
+		if (bOk)
+		{
+			++ReplayMarksOk;
+		}
+		else
+		{
+			++ReplayMarksBad;
+			if (ReplayFirstBadMark.IsEmpty())
+			{
+				ReplayFirstBadMark = Name;
+			}
+		}
+		UE_LOG(LogSunturn, Log, TEXT("replay mark %s digest %s expected %s %s (after %d updates)"), *Name, *HexText(Digest),
+			*HexText(M.digest), bOk ? TEXT("OK") : TEXT("MISMATCH"), static_cast<int32>(ReplayDone));
+		ReplayMarksHit.Add(Mark);
+	}
+}
+
+void FSunturnProbe::LogDemoReplayMismatches()
+{
+	while (ReplayEventsLogged < DemoReplayEvents.stored())
+	{
+		const stdemo::ReplayMismatch& M = DemoReplayEvents.mismatch_at(ReplayEventsLogged);
+		const FString Expected = M.has_expected ? ReplayEventText(M.expected) : FString(TEXT("nothing"));
+		const FString Got = M.has_got ? ReplayEventText(M.got) : FString(TEXT("nothing"));
+		UE_LOG(LogSunturn, Warning, TEXT("replay event MISMATCH at update %d (expected event #%d): expected %s, got %s"),
+			static_cast<int32>(M.update), static_cast<int32>(M.expected_index), *Expected, *Got);
+		++ReplayEventsLogged;
+	}
+}
+
+FString FSunturnProbe::GetDemoReplayMarkName(int32 Mark) const
+{
+	if (Mark < 0 || Mark >= static_cast<int32>(DemoReplay.marks.size()))
+	{
+		return FString();
+	}
+	return SunturnFiles::Utf8ToString(DemoReplay.marks[std::size_t(Mark)].name);
+}
+
+bool FSunturnProbe::FinishDemoReplay()
+{
+	DemoReplayEvents.finish();
+	LogDemoReplayMismatches();
+	if (DemoReplayEvents.mismatch_count() > DemoReplayEvents.stored())
+	{
+		UE_LOG(LogSunturn, Warning, TEXT("replay: %d more mismatching events not listed"),
+			static_cast<int32>(DemoReplayEvents.mismatch_count() - DemoReplayEvents.stored()));
+	}
+	const std::uint64_t Digest = stdemo::replay_digest(DemoGame);
+	const bool bDigestOk = ReplayDone == DemoReplay.update_count && Digest == DemoReplay.final_digest;
+	const bool bOk = bDigestOk && ReplayMarksBad == 0 && DemoReplayEvents.mismatch_count() == 0;
+	if (!ReplayFirstBadMark.IsEmpty())
+	{
+		UE_LOG(LogSunturn, Warning, TEXT("replay: the first mismatching mark is %s"), *ReplayFirstBadMark);
+	}
+	if (ReplayKeyDiffs > 0)
+	{
+		UE_LOG(LogSunturn, Warning, TEXT("replay keys: %d updates got other levels than the record"), static_cast<int32>(ReplayKeyDiffs));
+	}
+	UE_LOG(LogSunturn, Log, TEXT("replay finished: %d updates, %d marks (%d OK), events %d/%d matched, digest %s expected %s RESULT %s"),
+		static_cast<int32>(ReplayDone), static_cast<int32>(DemoReplay.marks.size()), static_cast<int32>(ReplayMarksOk),
+		static_cast<int32>(DemoReplayEvents.matched()), static_cast<int32>(DemoReplayEvents.expected_total()), *HexText(Digest),
+		*HexText(DemoReplay.final_digest), bOk ? TEXT("OK") : TEXT("FAILED"));
+	bReplayPassed = bOk;
+	bReplayFinished = true;
+	return bOk;
+}
+
 void FSunturnProbe::BuildDemoUi(const FSunturnProbeUiInfo& Info, TArray<FSunturnUiCmd>& Ui) const
 {
 	const stdemo::Frame& F = DemoGame.frame();
@@ -611,7 +852,8 @@ void FSunturnProbe::BuildDemoUi(const FSunturnProbeUiInfo& Info, TArray<FSunturn
 
 	// ---- the prompt line (bottom centre): what E, a held E and Q would do now ----
 	FString Prompt;
-	auto AddPrompt = [this, &Prompt](stdemo::Prompt Id)
+	FString PromptEn;
+	auto AddPrompt = [this, &Prompt, &PromptEn](stdemo::Prompt Id)
 	{
 		if (Id == stdemo::Prompt::None)
 		{
@@ -621,15 +863,25 @@ void FSunturnProbe::BuildDemoUi(const FSunturnProbeUiInfo& Info, TArray<FSunturn
 		const FString* Words = DemoPrompts.Find(Key);
 		Prompt += Prompt.IsEmpty() ? FString() : FString(TEXT("     "));
 		Prompt += (Words != nullptr) ? *Words : Key;
+		if (const FString* WordsEn = DemoPromptsEn.Find(Key))
+		{
+			PromptEn += PromptEn.IsEmpty() ? FString() : FString(TEXT("   \u00B7   "));
+			PromptEn += *WordsEn;
+		}
 	};
 	AddPrompt(F.prompt_tap);
 	AddPrompt(F.prompt_hold);
 	AddPrompt(F.prompt_q);
 	// Above the help panel (which starts at y = 924 for four lines): at y = 930 the two overlapped.
+	// Turkish first; the English words in a small line under them.
 	if (!Prompt.IsEmpty())
 	{
-		UiRoundRect(Ui, 560.0f, 852.0f, 800.0f, 52.0f, 16.0f, Panel);
-		UiText(Ui, Prompt, 960.0f, 864.0f, ESunturnFont::Ui, 24.0f, Cream, ESunturnAlign::Center);
+		UiRoundRect(Ui, 560.0f, 846.0f, 800.0f, 60.0f, 16.0f, Panel);
+		UiText(Ui, Prompt, 960.0f, 852.0f, ESunturnFont::Ui, 24.0f, Cream, ESunturnAlign::Center);
+		if (!PromptEn.IsEmpty())
+		{
+			UiText(Ui, PromptEn, 960.0f, 884.0f, ESunturnFont::Ui, 14.0f, CreamFaint, ESunturnAlign::Center);
+		}
 	}
 	if (F.hold_progress > 0.0f)
 	{

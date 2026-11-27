@@ -535,5 +535,6 @@ def plaster_over(m, wounds, colors=('#C9C2B2', '#BDB5A4'), thick=0.004, salt=0):
     m.hgt = under_h * hard + (1 - hard) * (thick + n * 0.0012 + nf * 0.0003)
     edge = np.clip(blur(hard, 1.2) - hard, 0, 1)
     m.col = lerp(m.col, m.col * 0.8, edge * 2.0)
+    m.ao = m.ao * hard + (1 - hard)          # plaster hides the mortar's cavities
     m.ao *= 1 - edge * 0.5
     return hard

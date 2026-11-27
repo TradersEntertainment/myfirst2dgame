@@ -107,7 +107,13 @@ void ASunturnPlayerController::PlayerTick(float DeltaTime)
 
 void ASunturnPlayerController::PollInput()
 {
-	// ---- walking: A/D, arrows, left stick ----
+	// ---- Esc: the director ends the game (the same engine quit as the unattended runs) ----
+	if (WasInputKeyJustPressed(EKeys::Escape))
+	{
+		bEscapePressed = true;
+	}
+
+	// ---- read the keys: A/D, arrows, left stick, triggers, shoulders, Shift, Tab, wheel, E, Q ----
 	float KeyboardX = 0.0f;
 	if (IsInputKeyDown(EKeys::D) || IsInputKeyDown(EKeys::Right))
 	{
@@ -126,13 +132,54 @@ void ASunturnPlayerController::PollInput()
 	{
 		KeyboardY -= 1.0f;
 	}
-	const float StickX = DeadZone(GetInputAnalogKeyState(EKeys::Gamepad_LeftX), 0.2f);
-	const float StickY = DeadZone(GetInputAnalogKeyState(EKeys::Gamepad_LeftY), 0.2f);
-	const float LeftTrigger = GetInputAnalogKeyState(EKeys::Gamepad_LeftTriggerAxis);
-	const float RightTrigger = GetInputAnalogKeyState(EKeys::Gamepad_RightTriggerAxis);
-	const bool bShoulderLeft = IsInputKeyDown(EKeys::Gamepad_LeftShoulder);
-	const bool bShoulderRight = IsInputKeyDown(EKeys::Gamepad_RightShoulder);
+	float StickX = DeadZone(GetInputAnalogKeyState(EKeys::Gamepad_LeftX), 0.2f);
+	float StickY = DeadZone(GetInputAnalogKeyState(EKeys::Gamepad_LeftY), 0.2f);
+	float LeftTrigger = GetInputAnalogKeyState(EKeys::Gamepad_LeftTriggerAxis);
+	float RightTrigger = GetInputAnalogKeyState(EKeys::Gamepad_RightTriggerAxis);
+	bool bShoulderLeft = IsInputKeyDown(EKeys::Gamepad_LeftShoulder);
+	bool bShoulderRight = IsInputKeyDown(EKeys::Gamepad_RightShoulder);
+	bool bShiftDown = IsInputKeyDown(EKeys::LeftShift) || IsInputKeyDown(EKeys::RightShift);
+	bool bTabDown = IsInputKeyDown(EKeys::Tab);
+	float ExtraTurn = 0.0f;
+	// Mouse wheel: one notch = one scroll "key" press. (The wheel axis key is not used: its name is
+	// UNSURE in docs/UE_API_FACTS.md. Tab + A/D and LB/RB also turn the hour.)
+	float Notches = 0.0f;
+	if (WasInputKeyJustPressed(EKeys::MouseScrollUp))
+	{
+		Notches += 1.0f;
+	}
+	if (WasInputKeyJustPressed(EKeys::MouseScrollDown))
+	{
+		Notches -= 1.0f;
+	}
+	bool bInteractNow = IsInputKeyDown(EKeys::E) || IsInputKeyDown(EKeys::Gamepad_FaceButton_Left);
+	bool bCompanionNow = IsInputKeyDown(EKeys::Q) || IsInputKeyDown(EKeys::Gamepad_FaceButton_Top);
+	bool bInteractPressed = WasInputKeyJustPressed(EKeys::E) || WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Left);
+	bool bCompanionPressed = WasInputKeyJustPressed(EKeys::Q) || WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Top);
 
+	// ---- -SunturnDemoReplayKeys: the recorded levels stand in for the keys; all below is the real path ----
+	if (bReplayKeys)
+	{
+		KeyboardX = ReplayKeys.MoveX;
+		KeyboardY = 0.0f;
+		StickX = 0.0f;
+		StickY = 0.0f;
+		LeftTrigger = 0.0f;
+		RightTrigger = 0.0f;
+		bShoulderLeft = false;
+		bShoulderRight = false;
+		bShiftDown = ReplayKeys.bHurry;
+		bTabDown = ReplayKeys.bAstrolabe;
+		ExtraTurn = ReplayKeys.ExtraTurn;
+		Notches = ReplayKeys.TurnNotches;
+		bInteractNow = ReplayKeys.bInteract;
+		bCompanionNow = ReplayKeys.bCompanion;
+		bInteractPressed = false;
+		bCompanionPressed = false;
+		ReplayKeysPolled = ReplayKeys.Serial;
+	}
+
+	// ---- walking ----
 	const bool bPadActive = StickX != 0.0f || StickY != 0.0f || LeftTrigger > 0.2f || RightTrigger > 0.2f ||
 		bShoulderLeft || bShoulderRight;
 	const bool bKeysActive = KeyboardX != 0.0f || KeyboardY != 0.0f;
@@ -147,11 +194,11 @@ void ASunturnPlayerController::PollInput()
 
 	Pending.MoveX = FMath::Clamp(KeyboardX + StickX, -1.0f, 1.0f);
 	Pending.MoveY = FMath::Clamp(KeyboardY + StickY, -1.0f, 1.0f);
-	Pending.bHurry = IsInputKeyDown(EKeys::LeftShift) || IsInputKeyDown(EKeys::RightShift) || RightTrigger > 0.5f;
+	Pending.bHurry = bShiftDown || RightTrigger > 0.5f;
 
 	// ---- astrolabe: hold Tab or the left trigger; then A/D or the stick turns the hour ----
-	Pending.bAstrolabe = IsInputKeyDown(EKeys::Tab) || LeftTrigger > 0.5f;
-	float Turn = 0.0f;
+	Pending.bAstrolabe = bTabDown || LeftTrigger > 0.5f;
+	float Turn = ExtraTurn;
 	if (bShoulderRight)
 	{
 		Turn += 1.0f;
@@ -165,35 +212,21 @@ void ASunturnPlayerController::PollInput()
 		Turn += Pending.MoveX;
 	}
 	Pending.TurnAxis = FMath::Clamp(Turn, -1.0f, 1.0f);
-
-	// ---- mouse wheel: one notch = one scroll "key" press. (The wheel axis key is not used: its
-	// name is UNSURE in docs/UE_API_FACTS.md. Tab + A/D and LB/RB also turn the hour.) ----
-	float Notches = 0.0f;
-	if (WasInputKeyJustPressed(EKeys::MouseScrollUp))
-	{
-		Notches += 1.0f;
-	}
-	if (WasInputKeyJustPressed(EKeys::MouseScrollDown))
-	{
-		Notches -= 1.0f;
-	}
 	Pending.TurnNotches += Notches;
 
 	// ---- E / gamepad X (interact) and Q / gamepad Y (Lokum): levels; the game tells tap from hold.
 	// A press that starts and ends between two director ticks is latched so it is never lost. ----
-	const bool bInteractNow = IsInputKeyDown(EKeys::E) || IsInputKeyDown(EKeys::Gamepad_FaceButton_Left);
-	const bool bCompanionNow = IsInputKeyDown(EKeys::Q) || IsInputKeyDown(EKeys::Gamepad_FaceButton_Top);
-	if (WasInputKeyJustPressed(EKeys::E) || WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Left))
+	if (bInteractPressed)
 	{
 		bInteractLatch = true;
 	}
-	if (WasInputKeyJustPressed(EKeys::Q) || WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Top))
+	if (bCompanionPressed)
 	{
 		bCompanionLatch = true;
 	}
 	Pending.bInteract = bInteractNow || bInteractLatch;
 	Pending.bCompanion = bCompanionNow || bCompanionLatch;
-	if (IsInputKeyDown(EKeys::Gamepad_FaceButton_Left) || IsInputKeyDown(EKeys::Gamepad_FaceButton_Top))
+	if (!bReplayKeys && (IsInputKeyDown(EKeys::Gamepad_FaceButton_Left) || IsInputKeyDown(EKeys::Gamepad_FaceButton_Top)))
 	{
 		Pending.bGamepad = true;
 	}
@@ -203,6 +236,26 @@ void ASunturnPlayerController::PollInput()
 	if (WasInputKeyJustPressed(EKeys::F2)) { Pending.bCycleQuality = true; }
 	if (WasInputKeyJustPressed(EKeys::F5)) { Pending.bReloadData = true; }
 	if (WasInputKeyJustPressed(EKeys::F9)) { Pending.bWriteReport = true; }
+}
+
+bool ASunturnPlayerController::ConsumeEscape()
+{
+	const bool bWas = bEscapePressed;
+	bEscapePressed = false;
+	return bWas;
+}
+
+void ASunturnPlayerController::SetReplayKeys(const FSunturnReplayKeys& Keys)
+{
+	bReplayKeys = true;
+	ReplayKeys = Keys;
+}
+
+void ASunturnPlayerController::StopReplayKeys()
+{
+	bReplayKeys = false;
+	ReplayKeys = FSunturnReplayKeys();
+	ReplayKeysPolled = -1;
 }
 
 FSunturnInput ASunturnPlayerController::ConsumeInput()

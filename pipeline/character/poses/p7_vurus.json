@@ -1,0 +1,116 @@
+{
+ "format": "sunturn-pose/1",
+ "id": "p7_vurus",
+ "name_tr": "Vuruş: isabet",
+ "name_en": "Overhead strike, the hit",
+ "about": "The hit: the pole has come over her head and down in front, arms extended forward, the hooked head striking low ahead of her, the body lunging into it.",
+ "pelvis": {
+  "offset": [
+   0,
+   -0.08,
+   -0.12
+  ],
+  "turn": [
+   14,
+   0,
+   0
+  ]
+ },
+ "turn": [
+  [
+   "spine_05",
+   [
+    4,
+    0,
+    0
+   ]
+  ],
+  [
+   "head",
+   [
+    -10,
+    0,
+    0
+   ]
+  ]
+ ],
+ "ik": [
+  {
+   "bone": "foot_l",
+   "target": [
+    0.13,
+    -0.42,
+    0.126
+   ],
+   "pole": [
+    0.2,
+    -1.2,
+    0.6
+   ]
+  },
+  {
+   "bone": "foot_r",
+   "target": [
+    -0.1,
+    0.4,
+    0.14
+   ],
+   "pole": [
+    -0.2,
+    -1.0,
+    0.3
+   ]
+  },
+  {
+   "bone": "hand_r",
+   "target": [
+    -0.03,
+    -0.44,
+    1.14
+   ],
+   "pole": [
+    -0.5,
+    0.2,
+    1.0
+   ]
+  },
+  {
+   "bone": "hand_l",
+   "target": [
+    0.03,
+    -0.15,
+    1.24
+   ],
+   "pole": [
+    0.5,
+    0.2,
+    0.9
+   ]
+  }
+ ],
+ "flat_feet": true,
+ "after": [
+  [
+   "foot_r",
+   [
+    -25,
+    0,
+    0
+   ]
+  ]
+ ],
+ "props": [
+  {
+   "kind": "pole",
+   "through": "hand_r",
+   "away_from": "hand_l",
+   "length": 2.4,
+   "head_beyond": 1.9
+  }
+ ],
+ "view": {
+  "yaw": 60
+ },
+ "height_m": 1.66,
+ "left_is_plus_x": true
+}

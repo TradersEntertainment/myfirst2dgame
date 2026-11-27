@@ -221,7 +221,35 @@ def _flat_foot(F, foot):
 
 
 def apply(F, pose, log):
-    """Pose the figure's armature (the figure at yaw 0). Returns {'ground_shift': z, 'grips': {...}}."""
+    """Pose the figure's armature (the figure at yaw 0). Returns {'ground_shift': z, 'grips': {...}}.
+    A pose that sits on a step ("set": step "under": "pelvis") is solved twice: the pelvis is moved
+    so that the seat rests on the step while the feet stay on the ground."""
+    seat = next((s for s in pose.get('set', []) if s.get('kind') == 'step' and s.get('under') == 'pelvis'), None)
+    if seat is None:
+        return _apply(F, pose, log)
+    from . import stage
+    p2 = json.loads(json.dumps(pose))
+    for it in range(3):
+        sub = []
+        res = _apply(F, p2, sub)
+        p = head_world(F, 'pelvis')
+        co = stage.world_points(F.meshes)
+        m = (np.abs(co[:, 0] - p[0]) < 0.15) & (np.abs(co[:, 1] - p[1]) < 0.12) & (co[:, 2] < p[2])
+        top = float(co[m, 2].min()) if m.any() else 0.0
+        h = float(seat['size'][2]) * F.height / float(pose.get('height_m', F.height))
+        dz = h - top
+        if abs(dz) < 0.005:
+            break
+        off = p2.setdefault('pelvis', {}).setdefault('offset', [0, 0, 0])
+        off[2] = float(off[2]) + dz * float(pose.get('height_m', F.height)) / F.height
+    log.extend(sub)
+    log.append('seat: pelvis offset solved to %.3f m so the seat rests on the %.2f m step (%d passes)' % (
+        p2['pelvis']['offset'][2], h, it + 1))
+    res['seat_top'] = h
+    return res
+
+
+def _apply(F, pose, log):
     from . import stage
     stage.set_yaw(F, 0)
     reset(F)
@@ -290,3 +318,71 @@ def unpose(F):
     reset(F)
     F.turn.location.z = 0
     _update()
+
+
+def _keep_with(F, objs):
+    """Parent objects to the figure's turntable, keeping where they are now."""
+    _update()
+    for o in objs:
+        mw = o.matrix_world.copy()
+        o.parent = F.turn
+        o.matrix_parent_inverse = F.turn.matrix_world.inverted()
+        o.matrix_world = mw
+    _update()
+
+
+def build_props(F, pose, res, log, lit=True):
+    """Poles, matches, steps and the tortoise named by the pose. Returns a dict of what it made:
+    {'objects': [...], 'lights': [...], 'flames': [world points], 'step': obj or None, 'tortoise': [...]}"""
+    from . import stage
+    out = {'objects': [], 'lights': [], 'flames': [], 'step': None, 'tortoise': []}
+    k = F.height / float(pose.get('height_m', F.height))
+    for pr in pose.get('props', []):
+        if pr['kind'] == 'pole':
+            a = Vector(grip_world(F, pr['through']))
+            if 'toward' in pr:
+                d = (Vector(grip_world(F, pr['toward'])) - a).normalized()
+            else:
+                d = (a - Vector(grip_world(F, pr['away_from']))).normalized()
+            objs = stage.pole(a - d * 0.01, a, length=float(pr.get('length', 2.4)), head_beyond=float(pr.get('head_beyond', 0.8)))
+            out['objects'] += objs
+            log.append('prop pole %.1f m through %s' % (float(pr.get('length', 2.4)), pr['through']))
+        elif pr['kind'] == 'match':
+            s = pr.get('hand', 'hand_r')[-1]
+            pts = [head_world(F, n) for n in ('thumb_03_' + s, 'index_02_' + s) if n in F.arm.pose.bones]
+            base = Vector(np.mean(pts, 0) if pts else grip_world(F, pr.get('hand', 'hand_r')))
+            objs, lights, flame = stage.match(base, lit=lit)
+            out['objects'] += objs
+            out['lights'] += lights
+            out['flames'].append(np.array(flame))
+    for st in pose.get('set', []):
+        if st['kind'] == 'step':
+            w, d, h = (float(v) * k for v in st['size'])
+            if st.get('under') == 'pelvis':
+                p = head_world(F, 'pelvis')
+                at = (0.0, float(p[1]) + d * 0.3, h / 2)
+            else:
+                at = tuple(st['at'])
+            o = stage.step_block((w, d, h), at)
+            _update()
+            out['objects'].append(o)
+            out['step'] = o
+        elif st['kind'] == 'tortoise':
+            x, y = (float(v) * k for v in st['at'][:2])
+            pair, flame, objs = stage.tortoise_with_lantern(loc=(x, y, 0.0), yaw_deg=float(st.get('yaw', 0)), lit=lit)
+            out['tortoise'] = [pair] + objs
+            out['flames'].append(flame)
+            _keep_with(F, [pair])
+    _keep_with(F, [o for o in out['objects'] if o.parent is None] + [l for l in out['lights'] if l.parent is None])
+    return out
+
+
+def clear_props(made):
+    for key in ('objects', 'lights', 'tortoise'):
+        for o in made.get(key, []):
+            try:
+                for c in list(o.children_recursive):
+                    bpy.data.objects.remove(c, do_unlink=True)
+                bpy.data.objects.remove(o, do_unlink=True)
+            except ReferenceError:
+                pass

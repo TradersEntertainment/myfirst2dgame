@@ -6,6 +6,9 @@
 // enhancement material (M_Sunturn_Glow: Color, Intensity) when the manifest lists it; without it
 // they are small spheres with the tint material in the glow colour (a bright tint, never black).
 // Motes: one instanced group per hour band, rebuilt every frame (at most 256 instances in all).
+// The replay of the scripted play-through (-SunturnDemoReplay=<file>): one recorded update per rendered
+// frame; at every mark the picture stands still, is captured with the F9 path ("shot showui") and the
+// engine's ScreenShotNNNNN.png is copied to replay_<nn>_<name>.png beside it; the quit at the end.
 // Only engine API the shell already uses. Status: compiles against the stubs, unverified.
 #include "Shell/SunturnDirector.h"
 
@@ -14,13 +17,19 @@
 #include "Components/SceneComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/EngineTypes.h"
+#include "HAL/FileManager.h"       // IFileManager::Copy (the replay captures' names)
+#include "Kismet/KismetSystemLibrary.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
+#include "Misc/Paths.h"
 #include "UObject/UObjectGlobals.h"
 
 #include "Shell/SunturnAssetLibrary.h"
+#include "Shell/SunturnDiagnostics.h"
+#include "Shell/SunturnPlayerController.h"
 #include "Shell/SunturnProbe.h"
 #include "Shell/SunturnSpace.h"
+#include "Shell/Demo/st_demo.h"
 
 namespace
 {
@@ -45,6 +54,35 @@ namespace
 			X.Scale = FSunturnVecS(0.6f * SizeX, 0.6f * SizeY, 0.6f * FMath::Min(SizeX, SizeY));
 		}
 		return SunturnSpace::Transform(X);
+	}
+
+	// The replay's timing at a mark (real seconds; the game is not stepped meanwhile).
+	const float ReplayHoldSeconds = 1.5f;        // the picture stands still ...
+	const float ReplayShotAfterSeconds = 1.0f;   // ... and is captured after this (exposure, Lumen, TAA settle)
+	const float ReplayCopyAfterSeconds = 1.0f;   // the engine writes the PNG after the frame: copy it later
+	const float ReplayCaptureGiveUpSeconds = 10.0f;
+	const int32 ReplayCaptureWindow = 32;        // ScreenShot numbers watched after the first free one
+
+	// Where the engine's "shot" command writes its Index-th picture (FPaths::ScreenShotDir()).
+	FString ScreenShotPath(int32 Index)
+	{
+		return FPaths::Combine(FSunturnDiagnostics::GetScreenshotDir(), FString::Printf(TEXT("ScreenShot%05d.png"), Index));
+	}
+
+	// The recorded input as the keys that would give it: A / D carry move_x, Tab the astrolabe, and the
+	// turn beyond what Tab + A / D gives stands in for the shoulders (0 in the scripted play-through).
+	FSunturnReplayKeys ToReplayKeys(int32 Serial, const stdemo::Input& In)
+	{
+		FSunturnReplayKeys Keys;
+		Keys.Serial = Serial;
+		Keys.MoveX = In.move_x;
+		Keys.bHurry = In.hurry;
+		Keys.bAstrolabe = In.astrolabe;
+		Keys.ExtraTurn = In.turn_axis - (In.astrolabe ? FMath::Clamp(In.move_x, -1.0f, 1.0f) : 0.0f);
+		Keys.TurnNotches = In.turn_notches;
+		Keys.bInteract = In.interact;
+		Keys.bCompanion = In.companion;
+		return Keys;
 	}
 
 	// The glow material's look, or the bright-tint fallback.
@@ -214,4 +252,192 @@ void ASunturnDirector::ApplyDemoVisuals()
 			SetGlowLook(DemoMoteMids[Band].Get(), bGlow, Group.Color, Group.Intensity);
 		}
 	}
+}
+
+// ------------------------------------------------------------------------------------------------
+// The replay of the scripted play-through
+// ------------------------------------------------------------------------------------------------
+void ASunturnDirector::UpdateDemoReplay(float DeltaSeconds, const FSunturnInput& Input, ASunturnPlayerController* Controller)
+{
+	const FSunturnInput Idle;   // while a replay runs the player's walking, E and Q are ignored
+	if (!Probe.IsDemoReplayStarted())
+	{
+		// Wait until the level is ready (and, for the keys path, the player controller exists).
+		const bool bReady = ElapsedSeconds >= ReplayStartAt && (!bReplayKeys || Controller != nullptr);
+		if (!bReady)
+		{
+			Probe.Update(DeltaSeconds, Idle, Frame);
+			return;
+		}
+		Probe.StartDemoReplay(Frame);
+		NoteReplayMarks();
+		if (Probe.IsDemoReplayFinished())
+		{
+			Probe.FinishDemoReplay();
+		}
+		HandOverReplayKeys(Controller);
+		return;
+	}
+
+	UpdateReplayCapture();
+	if (ReplayHoldNames.Num() > 0 && ElapsedSeconds >= ReplayShotAt)
+	{
+		RequestReplayCapture(ReplayHoldNames);
+		ReplayHoldNames.Reset();
+	}
+	if (Probe.IsDemoReplayFinished())
+	{
+		// The last picture stays until its capture is copied; then the unattended quit.
+		if (!bReplayQuitPlanned && ElapsedSeconds >= ReplayHoldUntil && ReplayHoldNames.Num() == 0 && ReplayCaptureNames.Num() == 0)
+		{
+			bReplayQuitPlanned = true;
+			if (Controller != nullptr)
+			{
+				Controller->StopReplayKeys();
+			}
+			QuitReason = Probe.DemoReplayPassed() ? FString(TEXT("replay finished (OK): ending the game"))
+				: FString(TEXT("replay finished (FAILED): ending the game - the quit carries no exit code, the result is the log line"));
+			QuitAtSeconds = ElapsedSeconds + 2.0f;
+		}
+		return;
+	}
+	if (ElapsedSeconds < ReplayHoldUntil || ReplayHoldNames.Num() > 0)
+	{
+		return;   // a mark: the picture stands still (the game is not stepped, nothing is lost)
+	}
+
+	if (bReplayKeys)
+	{
+		// The levels of this update must have gone through the controller's key reading this frame.
+		if (Controller == nullptr || Controller->GetReplayKeysPolled() != Probe.GetDemoReplayNextUpdate())
+		{
+			++ReplayKeyWaits;
+			HandOverReplayKeys(Controller);
+			return;
+		}
+		Probe.StepDemoReplay(Input, true, Frame);
+	}
+	else
+	{
+		Probe.StepDemoReplay(Idle, false, Frame);
+	}
+	NoteReplayMarks();
+	if (Probe.IsDemoReplayFinished())
+	{
+		const bool bOk = Probe.FinishDemoReplay();
+		if (bReplayKeys)
+		{
+			Diagnostics.Info(FString::Printf(TEXT("replay keys: %d frames waited for the controller to read the levels"), ReplayKeyWaits));
+		}
+		if (bOk)
+		{
+			Diagnostics.Info(TEXT("replay: RESULT OK"));
+		}
+		else
+		{
+			Diagnostics.Error(TEXT("replay: RESULT FAILED (see the replay lines above; the quit carries no exit code)"));
+		}
+		return;
+	}
+	HandOverReplayKeys(Controller);
+}
+
+void ASunturnDirector::NoteReplayMarks()
+{
+	const TArray<int32>& Hit = Probe.GetDemoReplayMarksHit();
+	if (Hit.Num() == 0)
+	{
+		return;
+	}
+	for (const int32 Mark : Hit)
+	{
+		ReplayHoldNames.Add(FString::Printf(TEXT("replay_%02d_%s.png"), Mark, *Probe.GetDemoReplayMarkName(Mark)));
+	}
+	ReplayShotAt = ElapsedSeconds + ReplayShotAfterSeconds;
+	ReplayHoldUntil = ElapsedSeconds + ReplayHoldSeconds;
+}
+
+void ASunturnDirector::HandOverReplayKeys(ASunturnPlayerController* Controller)
+{
+	if (!bReplayKeys || Controller == nullptr)
+	{
+		return;
+	}
+	stdemo::Input Next;
+	if (Probe.GetDemoReplayNextInput(Next))
+	{
+		Controller->SetReplayKeys(ToReplayKeys(Probe.GetDemoReplayNextUpdate(), Next));
+	}
+}
+
+void ASunturnDirector::RequestReplayCapture(const TArray<FString>& Names)
+{
+	if (ReplayCaptureNames.Num() > 0)
+	{
+		Diagnostics.Warn(FString::Printf(TEXT("replay capture: %s was not found in time (it is a ScreenShot file in %s)"),
+			*ReplayCaptureNames[0], *FSunturnDiagnostics::GetScreenshotDir()));
+	}
+	// The engine names the picture ScreenShotNNNNN.png with a free number: remember which are free now.
+	int32 First = 0;
+	while (First < 99999 && FPaths::FileExists(ScreenShotPath(First)))
+	{
+		++First;
+	}
+	ReplayCaptureFirst = First;
+	ReplayCaptureFree.Reset();
+	for (int32 Offset = 0; Offset < ReplayCaptureWindow; ++Offset)
+	{
+		ReplayCaptureFree.Add(!FPaths::FileExists(ScreenShotPath(First + Offset)));
+	}
+	UKismetSystemLibrary::ExecuteConsoleCommand(this, TEXT("shot showui"), BoundController.Get());
+	bScreenshotRequested = true;
+	ReplayCaptureNames = Names;
+	ReplayCaptureSince = ElapsedSeconds;
+	ReplayCaptureFound = -1;
+}
+
+void ASunturnDirector::UpdateReplayCapture()
+{
+	if (ReplayCaptureNames.Num() == 0)
+	{
+		return;
+	}
+	if (ReplayCaptureFound < 0)
+	{
+		for (int32 Offset = 0; Offset < ReplayCaptureFree.Num(); ++Offset)
+		{
+			if (ReplayCaptureFree[Offset] && FPaths::FileExists(ScreenShotPath(ReplayCaptureFirst + Offset)))
+			{
+				ReplayCaptureFound = ReplayCaptureFirst + Offset;
+				ReplayCaptureFoundAt = ElapsedSeconds;
+				break;
+			}
+		}
+		if (ReplayCaptureFound < 0 && ElapsedSeconds > ReplayCaptureSince + ReplayCaptureGiveUpSeconds)
+		{
+			Diagnostics.Warn(FString::Printf(TEXT("replay capture: no new ScreenShot file for %s (it is the newest ScreenShot*.png in %s)"),
+				*ReplayCaptureNames[0], *FSunturnDiagnostics::GetScreenshotDir()));
+			ReplayCaptureNames.Reset();
+		}
+		return;
+	}
+	if (ElapsedSeconds < ReplayCaptureFoundAt + ReplayCopyAfterSeconds)
+	{
+		return;
+	}
+	const FString Source = ScreenShotPath(ReplayCaptureFound);
+	for (const FString& Name : ReplayCaptureNames)
+	{
+		const FString Dest = FPaths::Combine(FSunturnDiagnostics::GetScreenshotDir(), Name);
+		if (IFileManager::Get().Copy(*Dest, *Source) == COPY_OK)
+		{
+			Diagnostics.Info(FString::Printf(TEXT("replay capture: %s (from %s)"), *Dest, *FPaths::GetCleanFilename(Source)));
+		}
+		else
+		{
+			Diagnostics.Warn(FString::Printf(TEXT("replay capture: could not copy %s to %s"), *Source, *Dest));
+		}
+	}
+	ReplayCaptureNames.Reset();
+	ReplayCaptureFound = -1;
 }

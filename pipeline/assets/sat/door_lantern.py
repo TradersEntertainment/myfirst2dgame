@@ -104,8 +104,30 @@ def door_lantern(k):
                        segs=6, region=at.rect(tin, 0.05), close_top=False, close_bottom=False)
     parts.append(frieze)
     # the pierced domed cap (ogee), chimney hat and the ring
-    cap = geo.lathe('cap', [(0.118, 0.300), (0.112, 0.312), (0.092, 0.322), (0.06, 0.338), (0.035, 0.352),
-                            (0.022, 0.358), (0.0, 0.36)], segs=6, region=at.rect('cap', 0.0))
+    # the pierced domed cap: real holes (rows of small square piercings) so the flame throws honey
+    # dots up the wall and into the window above - the lantern's own pattern, not a painted one
+    cprof = [(0.118, 0.300), (0.112, 0.312), (0.098, 0.319), (0.084, 0.326), (0.07, 0.333), (0.056, 0.341),
+             (0.044, 0.348), (0.032, 0.353), (0.022, 0.358), (0.0, 0.36)]
+    cap = geo.lathe('cap', cprof, segs=48, region=at.rect('cap', 0.0), sharp_deg=80)
+    import bmesh
+    bm = bmesh.new()
+    bm.from_mesh(cap.data)
+    bm.faces.ensure_lookup_table()
+    n = len(cprof)
+    kill = []
+    for f_ in bm.faces:
+        if len(f_.verts) != 4:
+            continue
+        c = f_.calc_center_median()
+        r = (c.x ** 2 + c.y ** 2) ** 0.5
+        ang = math.atan2(c.y, c.x)
+        k_ = int(round((ang % (2 * math.pi)) / (2 * math.pi) * 48))
+        band = 0.091 < r < 0.105 or 0.063 < r < 0.08 or 0.03 < r < 0.052
+        if band and k_ % 3 != 0:          # every third segment stays: the ribs between the piercings
+            kill.append(f_)
+    bmesh.ops.delete(bm, geom=kill, context='FACES')
+    bm.to_mesh(cap.data)
+    bm.free()
     parts.append(cap)
     chim = geo.cyl('chimney', 0.014, 0.012, 0.03, loc=(0, 0, 0.372), segs=8)
     P(chim, br)

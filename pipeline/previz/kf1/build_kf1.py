@@ -571,7 +571,7 @@ def build(scene, args):
         if L['type'] in ('point', 'spot'):
             point_light(L)
     far_layer(scene)
-    if not args.no_halo:
+    if args.volume_halo:
         lantern_halo(scene)
     if not args.no_motes:
         motes(scene)
@@ -638,7 +638,8 @@ def main():
     ap.add_argument('--exr', default=None)
     ap.add_argument('--crop', type=float, nargs=4, default=None, help='x0 y0 x1 y1 as fractions (y down)')
     ap.add_argument('--only', nargs='*', default=None)
-    ap.add_argument('--no-halo', action='store_true')
+    ap.add_argument('--no-halo', action='store_true', help='(kept for old commands; the halo is in post now)')
+    ap.add_argument('--volume-halo', action='store_true', help='also add the Cycles volume halo (noisy below ~256 spp)')
     ap.add_argument('--no-motes', action='store_true')
     ap.add_argument('--blend', default=None)
     ap.add_argument('--norender', action='store_true')
