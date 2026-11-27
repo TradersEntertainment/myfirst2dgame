@@ -233,9 +233,9 @@
     193,
     {
      "braid": 0,
-     "coat_fl": 326,
+     "coat_fl": 312,
      "coat_bl": 0,
-     "coat_fr": 358,
+     "coat_fr": 350,
      "coat_br": 0
     }
    ],
@@ -243,9 +243,9 @@
     127,
     {
      "braid": 0,
-     "coat_fl": 194,
+     "coat_fl": 193,
      "coat_bl": 0,
-     "coat_fr": 221,
+     "coat_fr": 223,
      "coat_br": 0
     }
    ]
@@ -276,10 +276,10 @@
    "run_penetrations": [
     193,
     {
-     "braid": 18,
-     "coat_fl": 252,
+     "braid": 0,
+     "coat_fl": 231,
      "coat_bl": 0,
-     "coat_fr": 281,
+     "coat_fr": 255,
      "coat_br": 0
     }
    ],
@@ -287,10 +287,10 @@
     127,
     {
      "braid": 57,
-     "coat_fl": 156,
-     "coat_bl": 13,
-     "coat_fr": 144,
-     "coat_br": 39
+     "coat_fl": 148,
+     "coat_bl": 12,
+     "coat_fr": 148,
+     "coat_br": 34
     }
    ]
   },
@@ -323,7 +323,7 @@
      "braid": 0,
      "coat_fl": 59,
      "coat_bl": 0,
-     "coat_fr": 47,
+     "coat_fr": 45,
      "coat_br": 0
     }
    ],
@@ -334,7 +334,7 @@
      "coat_fl": 55,
      "coat_bl": 0,
      "coat_fr": 9,
-     "coat_br": 16
+     "coat_br": 15
     }
    ],
    "foot_contacts": {
@@ -414,7 +414,7 @@
      [
       6.142,
       "stop",
-      0.1
+      0.0
      ],
      [
       6.442,
@@ -458,14 +458,14 @@
     {
      "t": 6.283,
      "to": "strike_overhead",
-     "max_jump_mm": 432.4,
+     "max_jump_mm": 435.7,
      "median_mm": 14.9
     },
     {
      "t": 6.558,
      "to": "idle",
-     "max_jump_mm": 107.3,
-     "median_mm": 11.3
+     "max_jump_mm": 117.6,
+     "median_mm": 12.5
     }
    ]
   }

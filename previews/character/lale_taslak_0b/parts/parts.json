@@ -5,7 +5,7 @@
  "height_m": 1.66,
  "draft": false,
  "timing_s": {
-  "atelier": 312.9,
+  "atelier": 108.3,
   "peers": 0.0,
   "world": 632.9,
   "render_total": 946.3,
@@ -628,5 +628,31 @@
    -0.334,
    0.281
   ]
+ },
+ "leg_weights": {
+  "views": [
+   {
+    "yaw": 0,
+    "label": "ön",
+    "file": "weights_000.jpg"
+   },
+   {
+    "yaw": 90,
+    "label": "profil",
+    "file": "weights_090.jpg"
+   },
+   {
+    "yaw": 180,
+    "label": "arka",
+    "file": "weights_180.jpg"
+   }
+  ],
+  "hip_z": 0.863,
+  "stats": {
+   "vertices_below_hip": 13242,
+   "share_over_0.3": 1.0,
+   "share_over_0.9": 0.889
+  },
+  "about": "total thigh+calf+foot influence per vertex below the hip: black 0, red 0.5, yellow 1; grey above the hip"
  }
 }

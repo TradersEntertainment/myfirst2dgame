@@ -255,6 +255,11 @@ def strip_frames(dump, poser, times, cell=(240, 330), view_h=2.5, title="", out=
         poser.apply(dump.J[i])
         px = float(dump.pos(i, "pelvis")[0])
         cam.location = (px, -20.0, ground_y + view_h / 2 - 0.12)
+        hy = float(dump.pos(i, "pelvis")[1])
+        for ln, off in (("cm_key", (-2.5, -4.0, 2.6)), ("cm_rim", (2.0, 3.5, 1.6))):
+            lo = bpy.data.objects.get(ln)
+            if lo is not None:
+                lo.location = (px + off[0], off[1], hy + off[2])
         im = render_to(tmp)
         bg = Image.new("RGBA", im.size, (40, 41, 46, 255))
         d = ImageDraw.Draw(bg)
@@ -460,7 +465,7 @@ def skeleton_picture(arm, out_dir):
                 continue
             d.line([P(ph), P(h)], fill=col, width=2)
             d.ellipse([P(h)[0] - 2, P(h)[1] - 2, P(h)[0] + 2, P(h)[1] + 2], fill=col)
-        label(im, "skeleton %s: 80 generated joints (white) + ours: coat (blue), braid/strands (red), astrolabe/watch/bag (yellow), pole prop" % view if view == "front" else "side")
+        label(im, ("skeleton, front: 80 generated joints (white) + ours: coat (blue), braid/strands (red), astrolabe/watch/bag (yellow), pole prop (brown)") if view == "front" else "skeleton, side")
         out.append(im)
     W = sum(i.width for i in out)
     big = Image.new("RGB", (W, out[0].height))

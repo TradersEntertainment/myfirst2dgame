@@ -1,8 +1,86 @@
-{"format": "charmotion-pose/1", "base": "stop_settle", "name": "strike_windup",
+{
+ "format": "charmotion-pose/1",
+ "base": "stop_settle",
+ "name": "strike_windup",
  "about": "Sweep startup (3 steps of 1/120 s): both hands low on the shaft (right at the butt, left 0.42 m up), the pole cocked up behind the head; hips turned back, the back arched: the coil before the carpet-beater's stroke.",
- "pelvis": {"pos": [0, -0.04, 0.04], "rot": [3, 12, 0]},
- "fk": {"spine_01": [2, 3, 0], "spine_02": [2, 3, 0], "spine_03": [2, 2, 0], "spine_05": [3, 2, 0], "neck_01": [-3, 0, 0], "head": [-5, 0, 0]},
- "arms": {"l": {"on_pole": 0.42, "elbow": [0.5, -0.2, 0.6]}, "r": {"elbow": [-0.6, -0.3, 0.5]}},
- "hands": {"l": {"fist": 1.0}, "r": {"fist": 1.0}},
- "pole": {"grip": [-0.1, 1.5, 0.14], "angle": 138, "slide": 0.12, "side": -6},
- "head_level": 0.0}
+ "pelvis": {
+  "pos": [
+   0,
+   -0.05,
+   0.06
+  ],
+  "rot": [
+   5,
+   14,
+   0
+  ]
+ },
+ "fk": {
+  "spine_01": [
+   3,
+   4,
+   0
+  ],
+  "spine_02": [
+   3,
+   4,
+   0
+  ],
+  "spine_03": [
+   3,
+   3,
+   0
+  ],
+  "spine_05": [
+   4,
+   2,
+   0
+  ],
+  "neck_01": [
+   -3,
+   0,
+   0
+  ],
+  "head": [
+   -5,
+   0,
+   0
+  ]
+ },
+ "arms": {
+  "l": {
+   "on_pole": 0.42,
+   "elbow": [
+    0.5,
+    -0.2,
+    0.6
+   ]
+  },
+  "r": {
+   "elbow": [
+    -0.6,
+    -0.3,
+    0.5
+   ]
+  }
+ },
+ "hands": {
+  "l": {
+   "fist": 1.0
+  },
+  "r": {
+   "fist": 1.0
+  }
+ },
+ "pole": {
+  "grip": [
+   -0.1,
+   1.5,
+   0.14
+  ],
+  "angle": 138,
+  "slide": 0.12,
+  "side": -6
+ },
+ "head_level": 0.0
+}
