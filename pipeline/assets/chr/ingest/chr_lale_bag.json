@@ -1,0 +1,36 @@
+{
+ "profile": "cinematic",
+ "layer": "play",
+ "textures": {
+  "normal": true,
+  "orm": true,
+  "occlusion": false
+ },
+ "slots": {
+  "*": "opaque"
+ },
+ "id": "chr_lale_bag",
+ "source": "../../../_explore/tripo_test3/chr_lale_bag/model.glb",
+ "category": "prop_small",
+ "tags": [
+  "bag",
+  "canvas",
+  "leather",
+  "kf1"
+ ],
+ "size": {
+  "axis": "length",
+  "metres": 0.5
+ },
+ "yaw": 0,
+ "budget": 12000,
+ "texture_px": 1024,
+ "prep": {
+  "weld": 0.0001,
+  "grade": {
+   "saturation": 0.6,
+   "value": 0.95
+  }
+ },
+ "notes": "Tripo set 3 holdall, re-graded (olive canvas toward #8C8371)."
+}

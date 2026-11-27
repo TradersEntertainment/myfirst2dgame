@@ -1,0 +1,41 @@
+{
+ "profile": "cinematic",
+ "layer": "play",
+ "textures": {
+  "normal": true,
+  "orm": true,
+  "occlusion": false
+ },
+ "slots": {
+  "*": "opaque"
+ },
+ "id": "chr_lale",
+ "source": "../../../_explore/tripo_test3/chr_lale/model.glb",
+ "category": "creature",
+ "tags": [
+  "person",
+  "lale",
+  "kf1"
+ ],
+ "size": {
+  "axis": "height",
+  "metres": 1.66
+ },
+ "yaw": 0,
+ "budget": 40000,
+ "texture_px": 2048,
+ "prep": {
+  "rig": {
+   "source": "../../../_explore/tripo_test2/v2_woman/rigged.glb",
+   "pose": "../poses/lale_kf1.json",
+   "transfer": true,
+   "source_yaw": -90,
+   "target_yaw": -90
+  },
+  "weld": 0.0001,
+  "grade": {
+   "saturation": 0.92
+  }
+ },
+ "notes": "Tripo set 3 (brief prompt). Set 3 has no rig yet: skinned here by weight transfer from the set-2 rig (v2_woman/rigged.glb, UE mannequin names), posed from poses/lale_kf1.json, applied as a static mesh. Occlusion map dropped (Tripo ORM occlusion is empty)."
+}

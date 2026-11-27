@@ -1,0 +1,36 @@
+{
+ "profile": "cinematic",
+ "layer": "play",
+ "textures": {
+  "normal": true,
+  "orm": true,
+  "occlusion": false
+ },
+ "slots": {
+  "*": "opaque"
+ },
+ "id": "cmn_street_cat_loaf",
+ "source": "../../../_explore/tripo_test3/cmn_street_cat_loaf/model.glb",
+ "category": "creature",
+ "tags": [
+  "cat",
+  "kf1"
+ ],
+ "size": {
+  "axis": "length",
+  "metres": 0.48
+ },
+ "yaw": 0,
+ "budget": 30000,
+ "texture_px": 1024,
+ "prep": {
+  "weld": 0.0001,
+  "grade": {
+   "saturation": 0.42,
+   "value": 0.88,
+   "tint": "#A98A6C",
+   "tint_amount": 0.25
+  }
+ },
+ "notes": "Tripo set 3 sleeping loaf; orange re-graded to faded ginger-and-cream (#A98A6C, C ~0.06)."
+}

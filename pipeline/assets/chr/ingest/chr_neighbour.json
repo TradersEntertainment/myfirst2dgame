@@ -1,0 +1,35 @@
+{
+ "profile": "cinematic",
+ "layer": "play",
+ "textures": {
+  "normal": true,
+  "orm": true,
+  "occlusion": false
+ },
+ "slots": {
+  "*": "opaque"
+ },
+ "id": "chr_neighbour",
+ "source": "../../../_explore/tripo_test3/chr_neighbour/model.glb",
+ "category": "creature",
+ "tags": [
+  "person",
+  "neighbour",
+  "kf1"
+ ],
+ "size": {
+  "axis": "height",
+  "metres": 1.18
+ },
+ "yaw": -90,
+ "budget": 30000,
+ "texture_px": 1024,
+ "prep": {
+  "weld": 0.0001,
+  "grade": {
+   "saturation": 0.55,
+   "value": 0.95
+  }
+ },
+ "notes": "Tripo set 3, seated with a tea glass as generated (no rig: not posed). Print dress re-graded to the ceiling."
+}

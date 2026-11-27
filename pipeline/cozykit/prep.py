@@ -4,6 +4,7 @@
       "rig":   {"source": "<rigged.glb>", "pose": "<pose.json>", "transfer": true},   pose a figure
       "keep":  [x0, y0, z0, x1, y1, z1],         keep only loose parts whose centre is inside
       "cut":   [[x0, y0, z0, x1, y1, z1], ...],  delete faces whose centre is inside
+      "stretch": [sx, sy, sz],                   non-uniform scale after the yaw (fit a generated door to its opening)
       "weld":  0.0001,                           merge split vertices (metres of the input) before decimation
       "grade": {"saturation": 0.5, "value": 0.9, "tint": "#D8D0BE", "tint_amount": 0.5}
     }
@@ -396,6 +397,10 @@ def after_orient(ob, cfg, log):
         bm.to_mesh(ob.data)
         bm.free()
         log.append('weld: %d -> %d verts' % (n0, len(ob.data.vertices)))
+    if cfg.get('stretch'):
+        from . import geo
+        geo.move(ob, scale=tuple(float(v) for v in cfg['stretch']))
+        log.append('stretch: %s' % (cfg['stretch'],))
     if cfg.get('keep'):
         log.append('keep: removed %d verts outside the box' % keep(ob, cfg['keep']))
     if cfg.get('cut'):

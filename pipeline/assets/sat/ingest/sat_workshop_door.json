@@ -1,0 +1,51 @@
+{
+ "profile": "cinematic",
+ "layer": "play",
+ "textures": {
+  "normal": true,
+  "orm": true,
+  "occlusion": false
+ },
+ "slots": {
+  "*": "opaque"
+ },
+ "id": "sat_workshop_door",
+ "source": "../../../_explore/tripo_test3/sat_workshop_door/model.glb",
+ "category": "prop_medium",
+ "tags": [
+  "door",
+  "timber",
+  "iron",
+  "brass",
+  "kf1"
+ ],
+ "size": {
+  "axis": "width",
+  "metres": 1.2
+ },
+ "yaw": -90,
+ "budget": 40000,
+ "texture_px": 2048,
+ "prep": {
+  "weld": 0.0001,
+  "cut": [
+   [
+    0,
+    0,
+    0.885,
+    1,
+    1,
+    1
+   ]
+  ],
+  "stretch": [
+   0.72,
+   1,
+   1
+  ],
+  "grade": {
+   "saturation": 0.8
+  }
+ },
+ "notes": "Tripo set 3 double leaf. Cut: the head beam above 88.5 % (the house has its own stone lintel). Stretched to 72 % in width (planks narrower) to fill the 1.20 x 2.05 opening (the opening was widened from 0.90 for this door)."
+}

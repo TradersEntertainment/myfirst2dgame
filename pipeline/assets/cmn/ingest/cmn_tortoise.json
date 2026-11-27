@@ -1,0 +1,34 @@
+{
+ "profile": "cinematic",
+ "layer": "play",
+ "textures": {
+  "normal": true,
+  "orm": true,
+  "occlusion": false
+ },
+ "slots": {
+  "*": "opaque"
+ },
+ "id": "cmn_tortoise",
+ "source": "../../../_explore/tripo_test3/cmn_tortoise/model.glb",
+ "category": "creature",
+ "tags": [
+  "tortoise",
+  "lokum",
+  "kf1"
+ ],
+ "size": {
+  "axis": "length",
+  "metres": 0.5
+ },
+ "yaw": -90,
+ "budget": 30000,
+ "texture_px": 2048,
+ "prep": {
+  "weld": 0.0001,
+  "grade": {
+   "saturation": 0.7
+  }
+ },
+ "notes": "Tripo set 3 (no lantern). Sized by overall length 0.50 (shell ~0.38). The lantern is cmn_lokum_lantern (code)."
+}

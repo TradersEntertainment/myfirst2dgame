@@ -1,0 +1,64 @@
+{
+ "profile": "cinematic",
+ "layer": "play",
+ "textures": {
+  "normal": true,
+  "orm": true,
+  "occlusion": false
+ },
+ "slots": {
+  "*": "opaque"
+ },
+ "id": "sat_shop_clock",
+ "source": "../../../_explore/tripo_test3/sat_shop_clock/model.glb",
+ "category": "prop_medium",
+ "tags": [
+  "clock",
+  "brass",
+  "enamel",
+  "kf1"
+ ],
+ "size": {
+  "axis": "width",
+  "metres": 0.56
+ },
+ "yaw": -90,
+ "budget": 30000,
+ "texture_px": 1024,
+ "prep": {
+  "weld": 0.0001,
+  "cut": [
+   [
+    0.1,
+    0,
+    0.35,
+    0.9,
+    0.3,
+    0.65
+   ],
+   [
+    0.35,
+    0,
+    0.1,
+    0.65,
+    0.3,
+    0.9
+   ],
+   [
+    0.2,
+    0,
+    0.2,
+    0.8,
+    0.3,
+    0.8
+   ]
+  ],
+  "grade": {
+   "saturation": 0.75,
+   "value": 0.82,
+   "tint": "#D8D0BE",
+   "tint_amount": 0.5
+  }
+ },
+ "notes": "Tripo set 3 case and dial; its hands (in front of the dial) cut away - ours are sat_clock_hand_h / _m at 6:47; the aperture is covered by sat_aperture_disc (code). White enamel re-graded to bone."
+}
