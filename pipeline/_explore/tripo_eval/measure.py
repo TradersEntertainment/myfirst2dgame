@@ -29,7 +29,11 @@ import bpy
 import numpy as np
 from PIL import Image, ImageDraw
 
-TRUE_SIZE = {   # metres along the named axis of the *true* object (see EVALUATION.md)
+TRUE_SIZE = {   # set 2 (new direction)
+    'v2_woman': ('height', 1.68), 'v2_tortoise': ('length', 0.30), 'v2_house_front': ('height', 7.0),
+    'v2_wall_lantern': ('height', 0.9), 'v2_workshop_door': ('height', 2.6), 'v2_street_cat': ('height', 0.32),
+    'v2_astrolabe': ('height', 0.22), 'v2_plane_tree': ('height', 9.0), 'v2_flower_pots': ('height', 0.7),
+    'v2_fountain': ('height', 2.0),   # metres along the named axis of the *true* object (see EVALUATION.md)
     'tortoise': ('length', 0.38), 'rooster': ('height', 0.45), 'cat_loaf': ('length', 0.45),
     'donkey': ('height', 1.55), 'chimney_house': ('height', 9.0), 'fountain': ('height', 2.0),
 }

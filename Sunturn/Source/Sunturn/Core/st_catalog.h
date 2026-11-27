@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "st_hourlight.h"
+#include "st_json.h"
 #include "st_math.h"
 #include "st_mood.h"
 #include "st_platform.h"
@@ -32,8 +33,13 @@ struct AssetInfo {
     std::uint8_t sway = 0;             // 0 none, 1 canopy, 2 tuft, 3 cloth
     std::vector<std::string> materials;
     std::vector<AssetSocket> sockets;
+    std::vector<std::string> tags;     // "tags": e.g. "open_flame" (validator V16: such a mesh must be a flame prop)
     bool placeholder = false;          // tmp_* or unknown: platforms draw a box of bounds
 };
+
+// Asset socket lookup (nullptr if the asset has no socket of that name).
+const AssetSocket* find_socket(const AssetInfo& a, std::string_view name);
+bool asset_has_tag(const AssetInfo& a, std::string_view tag);
 
 enum class SoundCategory : std::uint8_t { Music, Ambience, Sfx, Ui, Voice };  // Voice: notebook voice-over
 
@@ -88,7 +94,10 @@ struct GameInfo {
 class Catalog {
 public:
     // Loads assets.json, audio.json, game.json and sky_presets.json through the loader.
-    // Missing assets.json/audio.json are warnings (empty catalogues); bad JSON is an error.
+    // Missing assets.json/audio.json/sky_presets.json are warnings (empty catalogues; the sky
+    // presets fall back to the built-ins of st_mood); a missing game.json or bad JSON anywhere
+    // is an error. Errors are "file:line:col: json.path: message". Returns errors.empty() for
+    // this call. Whatever could be read is kept (a bad entry is skipped, the rest stays usable).
     bool load(const FileLoader& loader, std::vector<std::string>& errors, std::vector<std::string>& warnings);
 
     const AssetInfo* asset(std::string_view id) const;    // nullptr if unknown
@@ -114,9 +123,14 @@ private:
     GameInfo game_;
 };
 
-// Parsers usable on their own (tools, tests). file_name is used in messages.
+// Parsers usable on their own (tools, tests). file_name is used in messages. Unknown keys are
+// errors; bad entries are skipped and reported, good ones are kept (out is sorted by id for
+// assets and sounds). parse_game_json also reads "hour_light" (absent keys keep
+// default_hour_params()) and rejects bands that do not tile the 24 h circle (the defaults stay).
 bool parse_assets_json(std::string_view file_name, std::string_view text, std::vector<AssetInfo>& out, std::vector<std::string>& errors);
 bool parse_audio_json(std::string_view file_name, std::string_view text, std::vector<SoundInfo>& out, std::vector<std::string>& errors);
 bool parse_game_json(std::string_view file_name, std::string_view text, GameInfo& out, std::vector<std::string>& errors);
+// Parses one "hour_light" object of game.json into p (starting from p's current values).
+bool parse_hour_light_json(const json::Value& v, json::Diag& diag, std::string_view what, HourParams& p);
 
 }  // namespace st

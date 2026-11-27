@@ -49,5 +49,75 @@
    "text": -90,
    "lowpoly": -90
   }
+ },
+ "v2_woman": {
+  "axis": "height",
+  "metres": 1.68,
+  "yaw": {
+   "model": -90
+  }
+ },
+ "v2_tortoise": {
+  "axis": "length",
+  "metres": 0.3,
+  "yaw": {
+   "model": -90
+  }
+ },
+ "v2_house_front": {
+  "axis": "height",
+  "metres": 7.0,
+  "yaw": {
+   "model": -90
+  }
+ },
+ "v2_wall_lantern": {
+  "axis": "height",
+  "metres": 0.9,
+  "yaw": {
+   "model": -90
+  }
+ },
+ "v2_workshop_door": {
+  "axis": "height",
+  "metres": 2.6,
+  "yaw": {
+   "model": -90
+  }
+ },
+ "v2_street_cat": {
+  "axis": "height",
+  "metres": 0.32,
+  "yaw": {
+   "model": -90
+  }
+ },
+ "v2_astrolabe": {
+  "axis": "height",
+  "metres": 0.22,
+  "yaw": {
+   "model": -90
+  }
+ },
+ "v2_plane_tree": {
+  "axis": "height",
+  "metres": 9.0,
+  "yaw": {
+   "model": -90
+  }
+ },
+ "v2_fountain": {
+  "axis": "height",
+  "metres": 2.0,
+  "yaw": {
+   "model": -90
+  }
+ },
+ "v2_flower_pots": {
+  "axis": "height",
+  "metres": 0.7,
+  "yaw": {
+   "model": -90
+  }
  }
 }

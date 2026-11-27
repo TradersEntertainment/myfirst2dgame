@@ -7,9 +7,10 @@ from PIL import Image, ImageDraw
 import tcommon as T
 
 out = sys.argv[-1]
+pattern = sys.argv[-2] if len(sys.argv) > 2 else '*.glb'
 tmp = '/tmp/sunturn-tripo-eval2/work/orient'
 os.makedirs(tmp, exist_ok=True)
-files = sorted(glob.glob(os.path.join(T.DEC, '*.glb')))
+files = sorted(glob.glob(os.path.join(T.DEC, pattern)))
 views = [('from -Y (our camera)', (0, -4, 0.5)), ('from +X', (4, 0, 0.5)), ('from +Y', (0, 4, 0.5)), ('top, -Y down', (0, -0.001, 4))]
 C = 220
 sheet = Image.new('RGB', (C * 4 + 200, C * len(files)), (40, 40, 40))
