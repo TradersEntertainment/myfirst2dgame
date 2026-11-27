@@ -8,52 +8,23 @@
   "atelier": 108.3,
   "peers": 0.0,
   "world": 632.9,
-  "render_total": 946.3,
-  "compose": 0.7
+  "render_total": 357.9,
+  "compose": 0.6,
+  "key": 249.0
  },
  "log": [
   "figure rigged.glb: 51136 triangles, rig yes (80 joints), front rig (high): the toes (foot -> ball bones) and the left-right axis of the shoulders agree within 0 deg",
   "  geometry cue alone points 0 deg from the rig front (high)",
-  "rendered turn_000.png 614x800 16 spp in 18.6 s",
-  "rendered turn_045.png 470x800 16 spp in 12.5 s",
-  "rendered turn_090.png 258x800 16 spp in 8.1 s",
-  "rendered turn_135.png 470x800 16 spp in 16.0 s",
-  "rendered turn_180.png 614x800 16 spp in 17.3 s",
-  "rendered face_000.png 560x672 16 spp in 13.2 s",
-  "rendered face_040.png 560x672 16 spp in 13.4 s",
-  "rendered face_090.png 560x672 16 spp in 13.1 s",
-  "rendered portrait.png 800x800 32 spp in 49.4 s",
-  "rendered detail_eller.png 480x480 16 spp in 12.2 s",
-  "rendered detail_yaka.png 480x480 16 spp in 14.3 s",
-  "rendered detail_etek.png 480x480 16 spp in 11.6 s",
-  "rendered detail_ense.png 480x480 16 spp in 16.1 s",
-  "rendered pose_p1_durus.png 158x520 12 spp in 6.0 s",
-  "rendered sil_pose_p1_durus.png 60x195 4 spp in 0.4 s",
-  "rendered pose_p2_ilk_adim.png 232x520 12 spp in 7.6 s",
-  "rendered sil_pose_p2_ilk_adim.png 120x181 4 spp in 0.6 s",
-  "rendered pose_p3_kosu.png 232x520 12 spp in 9.2 s",
-  "rendered sil_pose_p3_kosu.png 124x196 4 spp in 0.7 s",
-  "rendered pose_p4_sicrama.png 194x520 12 spp in 7.8 s",
-  "rendered sil_pose_p4_sicrama.png 83x231 4 spp in 0.4 s",
-  "rendered pose_p5_inis.png 228x520 12 spp in 7.1 s",
-  "rendered sil_pose_p5_inis.png 84x161 4 spp in 0.4 s",
-  "rendered pose_p6_vurus_hazirlik.png 454x520 12 spp in 13.8 s",
-  "rendered sil_pose_p6_vurus_hazirlik.png 283x207 4 spp in 1.0 s",
-  "rendered pose_p7_vurus.png 512x520 12 spp in 16.0 s",
-  "rendered sil_pose_p7_vurus.png 341x181 4 spp in 1.1 s",
-  "rendered pose_p8_diz_cokme.png 234x520 12 spp in 6.3 s",
-  "rendered sil_pose_p8_diz_cokme.png 131x145 4 spp in 0.5 s",
-  "rendered pose_p9_esikte.png 290x520 12 spp in 10.1 s",
-  "rendered sil_pose_p9_esikte.png 130x137 4 spp in 0.7 s",
-  "rendered sil_standing.png 60x195 4 spp in 0.4 s",
+  "rendered face_000.png 560x672 16 spp in 22.6 s",
+  "rendered face_040.png 560x672 16 spp in 19.6 s",
+  "rendered face_090.png 560x672 16 spp in 14.8 s",
+  "rendered portrait.png 800x800 32 spp in 45.4 s",
+  "rendered weights_000.png 424x360 4 spp in 2.3 s",
+  "rendered weights_090.png 158x360 4 spp in 0.8 s",
+  "rendered weights_180.png 424x360 4 spp in 1.5 s",
   "figure rigged.glb: 51136 triangles, rig yes (80 joints), front rig (high): the toes (foot -> ball bones) and the left-right axis of the shoulders agree within 0 deg",
   "  geometry cue alone points 0 deg from the rig front (high)",
-  "rendered world_night_full.png 1920x1080 12 spp in 172.0 s",
-  "rendered world_night_3x.png 720x720 32 spp in 121.9 s",
-  "rendered world_morning_full.png 1920x1080 6 spp in 108.7 s",
-  "rendered world_morning_3x.png 720x720 12 spp in 50.2 s",
-  "rendered world_noon_full.png 1920x1080 6 spp in 111.3 s",
-  "rendered world_noon_3x.png 720x720 12 spp in 58.6 s"
+  "rendered key.png 1920x1080 28 spp in 247.7 s"
  ],
  "title": "lale_taslak_0b — taslak Lale",
  "idea": "Tripo 3. setin taslağı: uzun kömür rengi yün palto, kök boya atkı, keten yaka — bugüne kadarki tek Lale",
@@ -654,5 +625,24 @@
    "share_over_0.9": 0.889
   },
   "about": "total thigh+calf+foot influence per vertex below the hip: black 0, red 0.5, yellow 1; grey above the hip"
+ },
+ "key": {
+  "file": "key.jpg",
+  "log": [
+   "ik foot_l: off its target by 0.0 cm, pole angle 0",
+   "ik foot_r: off its target by 0.0 cm, pole angle -10",
+   "ik hand_l: off its target by 3.7 cm, pole angle -155",
+   "ik hand_r: off its target by 7.1 cm, pole angle 150",
+   "pose p8_diz_cokme: lowest point moved 1.1 cm to the ground",
+   "key: flame at (1229, 756) px, head at (1155, 307) px of 1920x1080"
+  ],
+  "flame_px": [
+   1228.8000869750977,
+   755.9999549388885
+  ],
+  "head_px": [
+   1155.073585510254,
+   307.002317905426
+  ]
  }
 }

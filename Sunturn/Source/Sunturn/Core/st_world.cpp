@@ -273,6 +273,8 @@ bool World::init(const Chapter& c, const Catalog& catalog, Log& log, const World
     up_focus_ = Focus{};
     companion_focus_ = Focus{};
     fire_tracking_ = false;
+    cap_tracking_ = false;
+    cap_held_ = 0.0f;
     hands_tracking_ = false;
     statics_sent_ = false;
 
@@ -748,7 +750,7 @@ void World::step_player(float dt, const InputState& in) {
         bi.strike_held = is_down(in, Button::Strike);
         bi.cap_pressed = was_pressed(in, Button::Cap);
         bi.cap_held = is_down(in, Button::Cap);
-        if (fire_tracking_ || player.hold_interactable != no_index) {
+        if (fire_tracking_ || cap_tracking_ || player.hold_interactable != no_index) {
             bi.move_x = 0.0f;  // a fire act or a hold interaction is standing work
             bi.move_y = 0.0f;
         }
@@ -1926,32 +1928,63 @@ void World::step_interactions(float dt, const InputState& in) {
             player.lock_time = 0.3f;
         }
     }
-    // ---- fire acts (R10): Strike (pad X, J), or keyboard E when no hands target
-    const bool strike_pressed = was_pressed(in, Button::Strike) || (e_pressed && !hands_used);
-    const bool strike_down = is_down(in, Button::Strike) || (is_down(in, Button::Interact) && fire_tracking_);
+    // ---- fire acts (MECHANIC R10 as marked [action, 2026-11-27]; ACTION 2.2)
+    // Strike (pad X, J, LMB): a fire act on PRESS (kindle or meet); it never puts anything out.
+    // Keyboard E (Interact) with no hands target: tap or hold told apart on release (tap = the
+    // fire act, hold 0.6 s = put out), the one key that keeps the old table.
+    // Cap (pad LB, K, F, RMB): a tap pinches the hand flame when no lit flame is in focus; held
+    // 0.6 s standing within 1.2 m of a lit lamp or Lokum it puts that flame out.
+    if (can_act && was_pressed(in, Button::Strike)) fire_tap();
+    const bool e_fire_pressed = e_pressed && !hands_used;
+    const bool e_down = is_down(in, Button::Interact);
     if (fire_tracking_) {
         if (!can_act) {
             fire_tracking_ = false;
             player.interact_held = 0.0f;
-        } else if (strike_down) {
+        } else if (e_down) {
             player.interact_held += dt;
             if (player.interact_held >= interact_hold_s) {
                 fire_tracking_ = false;
                 player.interact_held = 0.0f;
-                fire_hold();
+                fire_hold(false);
             }
         } else {
             fire_tracking_ = false;
             if (player.interact_held < interact_hold_s) fire_tap();
             player.interact_held = 0.0f;
         }
-    } else if (can_act && strike_pressed) {
+    } else if (can_act && e_fire_pressed) {
         fire_tracking_ = true;
         player.interact_held = 0.0f;
-        if (!strike_down) {
+        if (!e_down) {
             // pressed and released within one update: a tap
             fire_tracking_ = false;
             fire_tap();
+        }
+    }
+    const bool cap_down = is_down(in, Button::Cap);
+    if (cap_tracking_) {
+        if (!can_act) {
+            cap_tracking_ = false;
+            cap_held_ = 0.0f;
+        } else if (cap_down) {
+            cap_held_ += dt;
+            if (cap_held_ >= interact_hold_s) {
+                cap_tracking_ = false;
+                cap_held_ = 0.0f;
+                fire_hold(true);
+            }
+        } else {
+            cap_tracking_ = false;
+            if (cap_held_ < interact_hold_s) cap_tap();
+            cap_held_ = 0.0f;
+        }
+    } else if (can_act && was_pressed(in, Button::Cap) && player.mode != PlayerMode::Astrolabe) {
+        cap_tracking_ = true;
+        cap_held_ = 0.0f;
+        if (!cap_down) {
+            cap_tracking_ = false;
+            cap_tap();
         }
     }
     // ---- Q: send / stay at a spot, else come (never while the astrolabe is raised, R10)

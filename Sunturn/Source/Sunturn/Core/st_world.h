@@ -276,7 +276,6 @@ public:
     const Focus& fire_focus() const { return fire_focus_; }
     const Focus& up_focus() const { return up_focus_; }
     const Focus& companion_focus() const { return companion_focus_; }
-    float fire_hold() const { return player.interact_held > 0.0f ? player.interact_held : 0.0f; }
     bool lokum_present() const { return lokum.mode != CompanionMode::Absent; }
     Vec3 lale_pos() const { return body_->position(); }
     // Hint L3 (R11.3): the socket pulse / arc notch while the astrolabe is raised near the target.
@@ -383,7 +382,8 @@ private:
     void start_kneel(bool lens, std::int32_t lens_index);
     void step_kneel(float dt);
     void fire_tap();
-    void fire_hold();
+    void fire_hold(bool by_cap);   // put out (R10): keyboard E held, or the cap held (1.2 m reach)
+    void cap_tap();                // the cap tapped: pinch the hand flame (K3)
     void lokum_wicks();
     void flame_reach_anim(float dt);
     void write_flame_vars();
@@ -417,7 +417,9 @@ private:
     Focus fire_focus_;
     Focus up_focus_;
     Focus companion_focus_;
-    bool fire_tracking_ = false;              // the fire-act key went down and is being timed
+    bool fire_tracking_ = false;              // keyboard E went down for a fire act and is being timed
+    bool cap_tracking_ = false;               // the cap went down and is being timed (tap / hold 0.6 s)
+    float cap_held_ = 0.0f;
     bool hands_tracking_ = false;             // a press-mode interactable with do_hold waits for release
     Index hands_tracking_index_ = no_index;
     // puppets

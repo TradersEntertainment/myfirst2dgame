@@ -20,6 +20,7 @@ constexpr float kneel_bloom_s = 1.1f;
 constexpr float kneel_end_s = 1.4f;
 constexpr float wick_reach_m = 1.0f;   // Lokum's flame point within this of a prop's wick lights it
 constexpr float strength_fade_s = 0.6f;
+constexpr float cap_put_out_m = 1.2f;  // R10 [action]: the cap held puts out within this of the flame
 }  // namespace
 
 std::uint32_t World::next_serial() {
@@ -181,7 +182,7 @@ void World::kindle_flame(std::int32_t f, float hour, bool bloom) {
     FlameState& s = flames[static_cast<std::size_t>(f)];
     s.lit = true;
     s.hour = hour_of(hour);
-    s.serial = (step_index * 16u) + (++serial_sub_);
+    s.serial = (step_index * 16u) + (++serial_sub_);  // the same numbering as next_serial(), kept 64-bit
     if (bloom) s.bloom_t = 0.0f;
     hours_dirty = true;
     const FlameRef& fr = c.flames[static_cast<std::size_t>(f)];
@@ -272,10 +273,8 @@ bool World::meet_flames(std::int32_t a, std::int32_t b) {
     const FlameRef& tr = chapter->flames[static_cast<std::size_t>(taker)];
     if (tr.owner == FlameOwner::Prop) {
         const FlameSpec& spec = chapter->props[static_cast<std::size_t>(tr.index)].flame;
-        if (spec.fixed && flames[static_cast<std::size_t>(taker)].lit) return false;  // R2.2: a fixed flame never takes
-        if (spec.fixed && !flames[static_cast<std::size_t>(taker)].lit && !flames[static_cast<std::size_t>(taker)].snuffed_once) {
-            // an unlit fixed flame (not yet lit by its data) takes like any wick
-        }
+        // R2.2: a fixed flame never takes (an unlit fixed flame, not yet lit by its data, takes like any wick)
+        if (spec.fixed && flames[static_cast<std::size_t>(taker)].lit) return false;
     }
     const float h = flames[static_cast<std::size_t>(giver)].hour;
     if (!catch_allowed(taker, h)) {
@@ -364,7 +363,7 @@ void World::fire_tap() {
     }
 }
 
-void World::fire_hold() {
+void World::fire_hold(bool by_cap) {
     const bool standing = body_->grounded() && length(body_->velocity()) < 0.5f;
     if (!standing || player.mode == PlayerMode::Astrolabe) return;
     const std::int32_t hf = held_flame();
@@ -374,6 +373,12 @@ void World::fire_hold() {
              flames[static_cast<std::size_t>(fire_focus_.index)].lit) {
         target = static_cast<std::int32_t>(fire_focus_.index);
     }
+    // the cap puts out a lamp or Lokum only standing within 1.2 m of its flame (R10, ACTION 2.2)
+    if (by_cap && target >= 0 && fire_focus_.kind != FocusKind::Kindle && fire_focus_.dist > cap_put_out_m) target = -1;
+    if (by_cap && target == 0 && distance(lokum.world_pos, body_->position()) > cap_put_out_m &&
+        lokum.mode != CompanionMode::Pack) {
+        target = -1;
+    }
     if (target >= 0) {
         if (snuff_flame(target, false) && lale_rig_ >= 0) lale_puppet_.play_upper("blow_lantern", "", 0.15f, 1.0f);
         return;
@@ -382,6 +387,22 @@ void World::fire_hold() {
         snuff_flame(hf, false);  // nothing in focus: pinch the taper or the pole's wick
         if (lale_rig_ >= 0) lale_puppet_.play_upper("pinch_taper", "", 0.15f, 1.0f);
     }
+}
+
+// K3 [action, 2026-11-27]: the cap tapped pinches the hand flame when no lit flame is in focus
+// (the taper rule of ACTION 2.2). The pole's unconditional cap belongs to M3b (no pole item yet).
+void World::cap_tap() {
+    const bool standing = body_->grounded() && length(body_->velocity()) < 0.5f;
+    if (!standing) return;
+    const std::int32_t hf = held_flame();
+    if (hf < 0 || !flames[static_cast<std::size_t>(hf)].lit) return;
+    const bool lit_in_focus =
+        (fire_focus_.kind == FocusKind::Kindle && flames[0].lit) ||
+        ((fire_focus_.kind == FocusKind::Meet || fire_focus_.kind == FocusKind::PutOut) &&
+         flames[static_cast<std::size_t>(fire_focus_.index)].lit);
+    if (lit_in_focus) return;
+    snuff_flame(hf, false);
+    if (lale_rig_ >= 0) lale_puppet_.play_upper("pinch_taper", "", 0.15f, 1.0f);
 }
 
 // Lokum lights a wick himself when he is settled at it ("light_by": "lokum"; repeatable: it

@@ -348,3 +348,381 @@ goes down to answer it. *Cost:* whole, he knows he will die here alone. *Afterwa
 ("the cuckoo calls on German time": one hour off). **Layers:** passer-by: the car, the bare rebar; looker: a
 Turkish flag and a German one in the same window; secret: a second set of house keys on a hook, labelled "Ayten".
 **Unlike any other:** on the roofs, without Lokum.
+
+### XI · 11:00 / 23:00 · dusk — **Müzeyyen Hanım, 70, the old midwife** · *middle*
+**Who.** She delivered nearly everyone in town under fifty. On a January night in 1952 the road was closed by
+snow and one of the twins she delivered at the tobacco grower's house did not live. The other was İsmail (II).
+She has taken the long way round the ring ever since, never passing his door.
+**Morning soul (11:00).** Rolls yufka on her step, sends it to whoever has a new baby, goes to the health post
+the long way (watch her route: she turns back at the NE stair every day). *Missing:* door II on her route.
+**Karaltı (23:00).** A small woman with a doctor's bag held in both hands against her chest; **the night call**:
+the longest loop in town, from XI along Kuytu, down the NE stair, along Tütüncüler to İsmail's door, where it
+stands, and back. Cannot bear: 10:15–11:45 (day).
+**Threshold:** her own door. The chase is **in reverse**: she must be lifted far from home, at İsmail's door,
+and led the whole long way back (≈ 60 m), and a calmed karaltı follows only at walking pace. Lale lays morning
+pools by day across the wrong turnings (the NE stair top, the shed yard) so that the route home is a corridor.
+**Reunion (dusk).** Two lamps on her two door posts (his twin brackets, the only double door lamp in town):
+morning 11:00 on the right, evening 23:00 on the left. *Shiver:* İsmail, who has followed the calmed figure
+without knowing why, stands at the bottom of her steps; she comes down and puts her palm on his forehead, as
+midwives do to a newborn. Nothing is said. *Cost:* she remembers the other child's weight.
+**Debt.** Aldığım: *saniyeli saat* (a watch with a seconds hand, promised so she could count pulses) · Söz:
+*yaparım* · Arıza: *yok; yapmadım* ("none; I didn't make it"). **Lale's act:** she unpins her nurse's fob watch,
+upside down, and gives it to her. From this reunion on, Lale's watch-check idle is gone from her set
+(the bible's beat, re-homed). **Layers:** passer-by: yufka on the step; looker: a register of births in pencil
+by her door frame; secret: two tiny knitted caps in a tin, one never worn.
+**Unlike any other:** the lead home is the puzzle.
+
+### XII · 12:00 / 00:00 · seher — **Yusuf, 34, the one who stayed** · *middle*
+**Who.** Runs the internet café on Kuytu (boys and computer games until midnight). In 1998 he and his friend
+Murat were to go to İstanbul together; his mother fell ill; Murat went. His mother died last year. He could go
+now. He doesn't.
+**Morning soul (12:00).** Opens the shutter on the noon line, sweeps, wipes six screens. *Missing:* on the café's
+wall of class photographs, one face has been cut out — his own.
+**Noon (the meridian).** Kuytu lies in the knoll's shadow all day except for a few minutes at true noon, when
+the sun comes straight down the meridian stair's cut onto XII's step (the muvakkit's noon line; 12:58 by the
+clock in October, 11:57 after 31 Oct). Standing in that beam Yusuf has the only sharp shadow in the street; an
+evening pool at the step makes it stand up (R18) and walk to the photographs inside the pool.
+**Karaltı (00:00).** A young man with a sports bag over a shoulder; **it throws pebbles at the dark windows of
+friends who left** (sound: grit on shutters), house by house along Kuytu and down S6, to Murat's old window
+last. Midnight: karaltılar at their strongest (§4). Cannot bear: 11:15–12:45.
+**Reunion (seher), with a sleepwalker.** Here the **morning half is led**, not the karaltı: at midnight a 12:00
+pool at his bed wakes him as a sleepwalker (R17), who walks only in morning light, and Lale lays noon pools from
+his room to the step (pole, the gnomon-pin socket, Lokum). The karaltı, calmed, waits on the step's evening side.
+Then the turn forward to seher. *Shiver:* across the seam the sleepwalker opens his eyes. The sound: a moped
+starting somewhere below and going away down the road. *Cost:* he stays awake for good: he knows he chose to stay.
+*Afterwards:* his photograph is back on the wall.
+**Debt.** Aldığım: *duvar saati* (the café's) · Söz: *pazartesi* · Arıza: *saatte bir dakika ileri* ("one minute
+fast every hour"). **Layers:** passer-by: the café's blue glow; looker: Murat's name scratched in the desk;
+secret: two bus tickets of 1998, one used.
+**Unlike any other:** the morning soul walks to the seam.
+
+### I · 13:00 / 01:00 · dusk — **Fatma Öğretmen, 26, teacher from Kars** · *middle*
+**Who.** Posted to Saatli two years ago, an outsider; rents an upper room on Kuytu. Her father died in Kars last
+February; snow closed the roads and she arrived after the funeral. She phones her mother every night at 01:00
+on the night tariff and says she is fine. (Lale's mirror. Neither ever learns it.)
+**Morning soul (13:00).** Back for lunch, marks forty exercise books at her window, smiling. *Missing:* by day her
+phone rings on the sill and she lets it ring.
+**Karaltı (01:00).** A young woman with one arm raised high holding a phone; **it climbs**: up the meridian stair
+to the knoll garden, the one spot in Saatli with a signal [D, a common 2004 truth], and stands at the tower's
+north wall. **The only karaltı that goes up toward the tower.** Cannot bear: 12:15–13:45 (day).
+**Threshold:** the outside stair to her room.
+**Reunion (dusk).** Morning flame: her door lamp at 13:00; evening flame: Lokum carried down the meridian stair in
+his basket and settled at the stair foot with 01:00 — the first time the tortoise rides into a seam. *Shiver:* her
+phone rings on the step; she answers it; we hear only her first word, *"Anne"*, then the shutter of the room
+above closes softly. *Cost:* she cries for the first time; the town hears it. *Afterwards:* she answers by day.
+**Debt.** None of his: she arrived after his time for promises. Her tagged clock on his wall is her alarm clock:
+Aldığım: *çalar saat* · Söz: *yarın* · Arıza: *Kars saatine kurulu* (set to Kars — the same hour, a different
+sky: "the sun rises there an hour before us"). **Layers:** passer-by: books on the sill; looker: a black-bordered
+card from Kars under the books; secret: her return ticket for the February holiday, bought in October.
+**Unlike any other:** the climb.
+
+### II · 14:00 / 02:00 · dusk — **İsmail, 52, tobacco grower without tobacco** · *light*
+**Who.** The tobacco law of 2002 ended his crop [S]; he picks olives for others now. The last bale of his
+father's 2001 crop still hangs in the shed's inner room. He has not opened that door.
+**Morning soul (14:00).** Sweeps the empty shed, oils the drying racks as if for a harvest. *Missing:* the inner door.
+**Karaltı (02:00).** A stooped man with both arms up, hanging leaves that are not there; **it walks the drying racks
+inside the shed**, an interior room where no outside light enters: the only chase indoors, with the pole planted
+at the shed post ring as the only morning light Lale can bring in. Cannot bear: 13:15–14:45.
+**Reunion (dusk), outside the shed door.** Lamp + Lokum, plainly. *Detail, not a scene:* the smell; whole, he
+opens the inner door and takes one leaf to his nose. **Debt.** Aldığım: *el feneri camı* (a torch lens) · Söz:
+*hasada* · Arıza: *hasat yok* ("no harvest").
+
+### III · 15:00 / 03:00 · seher — **Haydar, 71, the last bekçi** · *deep* (Ramadan)
+**Who.** Night watchman until the corps stopped hiring (1990s [S]). In 1987 his wife Naciye died in her sleep
+while he walked his round; he found her at dawn. He still walks at night. In Ramadan the municipality has asked
+him to drum for sahur.
+**Morning soul (15:00).** Cracks walnuts on his step for the neighbours' children. *Missing:* his bedroom shutters
+are never opened by day.
+**Karaltı (03:00).** A tall man in a long coat with a stick; **the round**: it walks Tütüncüler and the gate end
+both ways, trying every door handle (rattles), rapping the stick on lamp posts (sound only). Its want: his own
+bedroom window. Cannot bear: 14:15–15:45.
+**Ramadan doubles him.** From 15 Oct his morning soul also walks at night: the drummer (03:30–04:45), with his old
+bekçi lantern, which Sabri repaired. One number, two men, the same lanes, the same hour, never meeting.
+**Reunion (seher), choreography.** The karaltı is not led: its round brings it. The drummer stops to drum at doors
+whose lamps are lit (bahşiş custom [?]), so **Lale steers the drum with lit and unlit doors**, and rekindles the
+drummer's lantern with 15:00 so it carries his morning; the seam forms only if the drummer reaches his own door
+while the round passes it inside seher. *Shiver:* the drum stops mid-beat; in the silence his bedroom shutter
+opens from inside; the drummer goes in. *Cost:* he sleeps in the room where she died.
+**Debt.** Aldığım: *bekçi feneri* · Söz: *ramazana* · Arıza: *fitili kısa* (the wick too short to last a night).
+**Layers:** passer-by: walnut shells; looker: the old whistle on a nail by the door; secret: the 1987 calendar
+still on the bedroom wall at February.
+**Unlike any other:** the karaltı is never led; the town's own routine brings both halves.
+
+### IV · 04:45 / 16:40 · dusk — **Sevim, 48, the bus agent at the gate** · *light*
+**Who.** Runs the agency her husband Cevdet left in 1995, on his own 05:30 to İzmir, with a woman. The sign still
+says CEVDET TURİZM. She sold Lale her ticket in 1991.
+**Morning soul (04:45).** Lights the stove, writes the 05:30's tickets by hand under a paraffin lamp. *Missing:*
+she never looks up when the bus pulls out.
+**Karaltı (16:40).** A woman in a quilted vest with a ticket book; **it is tied to the timetable**: when the
+afternoon bus from İzmir pulls in it walks to the step and searches every face; the passengers walk through it.
+Cannot bear: 04:00–05:30 (lavender).
+**Reunion (dusk), delivered by his round.** Her morning flame is her own paraffin lamp at 04:45; the evening must
+reach her door at the bottom of the stepped lane: Lale lights his six oil lamps down S3 in one breath (Son Tur
+again, now with a karaltı waiting) so the last lamp's pool touches her step. *Detail:* she takes the sign down.
+**Debt.** Aldığım: *duvar saati* · Söz: *ayarlarım* · Arıza: *beş dakika ileri; kendisi aldırıyor* (five minutes
+fast; she has it set so).
+
+### XIII · off the dial · 05:30 / 19:30 — **Lale's house, at the bus stop**
+**Who.** The stone house with the cumba where she was raised (P Z0). Its door lamp, his, has been dark since he
+died. She will not go in (P: her palm on the door).
+**Her split is upside down** (LALE.md §4): her working self, the one we play, wakes at dusk (19:30, the ward's
+night shift); her feeling self is a **morning karaltı**, and its hour is 05:30, the bus she left on at eighteen —
+inside the arc the instrument cannot reach. So it has never been met. From Ramadan on, at the instant the hand
+strikes the catch, a figure with a bag stands for one frame at the bus stop at the far end of S1. Nothing more.
+**What lifts it** is the evening side: dusk, the hour of the second glass. Lale cannot lift her own (self-and-
+shadow rules); **the town does** (§5, the end). **Clock on his wall:** none. Her thing on his wall is the row of
+thirteen New Year cards (P Z5). Thirteen.
+
+### 3.1 No two the same
+
+| Door | Morning: what reveals the hidden thing | Evening: the chase | Seam: how the two flames arrive | When |
+|---|---|---|---|---|
+| V | an evening pool at the upstairs window; Lale reads the glucometer | reaches for fire from 3.5 m; lift at the warm wall's 3 s press | door lamp + Lokum with his 18:47 (the cat's supper again) | seher |
+| VI | — (his morning is in the unreachable arc) | none | none: succession — lantern out, then the winding | dawn, once |
+| VII | two rooms divided by a hatch: light each room separately | caught in the narrow alley portal | door lamp + Gülten's lamp walking round | dusk |
+| VIII | blue pool in the shaded front room: the suitcase | fast out, slow back | Lokum + Lale holding a socket; Saniye on the seam | dusk |
+| IX | noon shadow stands up and walks to the form | wraps its own lamp | its own unwrapped lamp + socket | seher |
+| X | the route up he never takes | on the roofs | taper in a tin + rebar socket, no Lokum | dusk |
+| XI | her daily route avoids one door | lifted far away, led the long way home | the double door lamp | dusk |
+| XII | the noon beam on the meridian | pebbles at windows, midnight-strong | sleepwalker led to the karaltı | seher |
+| I | the phone that rings by day | climbs the meridian stair | door lamp + Lokum carried down the stair | dusk |
+| II | the inner door | indoors on the racks | lamp + Lokum, plain | dusk |
+| III | shutters never opened | the round; never led | steering the drummer with lit doors | seher |
+| IV | the sign | timed by the bus | his six lamps lit in one breath reach her step | dusk |
+| XIII | — | none she can do | the town's dusk lamps and the first dawn | the last morning |
+
+---
+
+## 4. The rules this design needs
+
+Written to be cited (`R12.3`). Nothing here needs a word on screen.
+
+### R12 The seam (signs MECHANIC's placeholder)
+12.1 **Where.** A point of the play plane is on a seam when a non-quiet morning-side pool and a non-quiet
+     evening-side pool both reach it (R7.5 sides, R5.2 quiet) and its distances to the two flame points differ by
+     at most **0.6 m**. A seam is a strip about 0.6 m wide across the overlap, on the line where nearest-wins
+     already changes hour; hours still never mix (R5.3).
+12.2 **What it looks like.** The two pools' motes keep their own drifts and meet along the strip without
+     crossing (dust rising beside dust sinking); each pool's hour voice is heard to the line. No ring, no glow.
+12.3 **Things of the place on a seam** keep their hysteresis owner (R3.5). The seam does nothing to objects.
+12.4 **Karaltılar.** (a) A karaltı exists only where the local hour at its own position is evening-side: in a
+     morning sky it survives inside an evening pool (an island) and nowhere else. (b) R6.5a amended: a morning
+     pool's wall stands at reach + 0.3 m, **except where an evening pool also reaches: there the wall is the
+     seam.** So a karaltı led through evening light can reach the seam and no further. (c) A calmed karaltı on a
+     seam stands still facing across it (A11.9).
+12.5 **Morning souls.** A person's morning soul is present at its home anchor when the anchor's local hour is
+     within ± 1 h of the number's morning hour (by sky, or by a morning pool at the anchor). By night a sleepwalker
+     (R17) walks into evening light only as far as the seam.
+12.6 **The reunion** latches (`reunited_N`) when, all at once: the household's threshold anchor is on a seam;
+     the morning soul is present on the morning side; its calmed karaltı stands on the seam; the sky is in a
+     **turning window** — *gurup*, from sunset − 15 min to sunset + 40 min (7 Oct: 18:29–19:24; 14 Nov:
+     16:44–17:39), or *seher*, from 04:00 to the catch at 05:17; and Lale stands still with the astrolabe raised
+     (A11.9). Nothing else on screen.
+12.7 A seam anywhere else is only a place where a calmed karaltı will stand still and a sleepwalker will stop.
+
+### R16 The dial and the catch (new)
+16.1 **Two laps.** The twelve numerals pair the 24 hours. Number *n* (1–12) stands for *n*:00–*n*:59 and
+     (*n*+12):00–(*n*+12):59; with R7.5's sides, **each number has exactly one morning-side hour and one
+     evening-side hour**: I–III (13–15 day / 01–03 night), IV–XI (04–11 / 16–23), XII (12 / 00). The household's
+     morning hour is the morning-side one, its evening hour the other. [D, checked hour by hour against R7.1.]
+16.2 **The astrolabe face** is twelve-hour: twelve numerals with the twelve sockets of P beside them; the hand is a
+     small sun on the morning lap and a moon on the evening lap; Lokum's flame glyph and his lantern's honey glyph
+     (18:47) sit on it as in MECHANIC §2.1. A socket glows when that numeral is lit on the tower face: the
+     instrument mirrors the tower.
+16.3 **The catch.** While the tower is stopped, the sky-hand cannot be turned into the arc from **05:17** (the
+     tower's hands) to **sunrise** (07:09 on 5 Oct; 07:33 on 30 Oct; 06:34 on 31 Oct after the change; 06:51 on
+     14 Nov [D]). Turning into it, the hand meets the tower's hand, drawn on the instrument as a fixed brass
+     pointer, with a dull ratchet. The arc is shaded on the sun lap only. **No flame can be kindled at an hour in
+     the arc.** Story time (calendar fades) is not caught: dawns happen in the world; the player never plays one.
+16.4 **Öbür yarı** (the other half). Raised, **W / stick up**: the hand runs to the same number on the other lap,
+     forward if forward is open, else backward round the clock (from IX's evening to IX's morning it always runs
+     backward through the whole evening, 1.5 s); the survey frame (A13.2) shows the target hour ghosted first;
+     release commits, S cancels. This takes the input MECHANIC R10 gave to choosing a lens (no lenses in v1).
+16.5 **The face is the map.** The tower face is lit from behind by twelve small oil lamps on brackets inside the
+     clock room, each tagged with a household's name. After a reunion, at that household's next dusk, the person
+     lights their own door lamp with a match; Lale takes its fire on the pole and lights that numeral (a 40 s
+     climb, never required at once). The numeral burns the household's own fire; R1 makes that true: the same
+     band as his lantern, never his fire.
+16.6 The catch lifts when the tower runs (`clock_running`, the finale), and only then the sky runs by itself.
+
+### R17 Midnight sleepwalkers (new)
+17.1 With the sky in band 0 (23:00–04:00), a non-quiet morning-side pool at a person's home anchor wakes their
+     morning soul as a **sleepwalker** after 0.5 s: eyes half shut, slow, doing the morning routine in the night.
+17.2 A sleepwalker walks at 0.6 m/s only on ground whose local hour is morning-side; at the edge of morning light it
+     stops and stands (escort by rules, not AI-follow). A seam halts it (R12.5).
+17.3 A sleepwalker may open its own door, gate or shutter from inside (a person's act; it latches, R6.8); it is
+     never struck (R14) and karaltılar never touch it.
+17.4 When the sky leaves band 0 it walks home and lies down. It never needs to be protected from anything: a karaltı
+     near a sleepwalker only reaches for Lale's fire. Midnight karaltılar reach from 3.0 m and lunge at 3.0 m/s.
+
+### R18 Noon shadows (new)
+18.1 With the sky between 11:30 and 13:30, a person standing in direct sun has a short shadow that now and then
+     makes a half-second gesture of its own (its karaltı's). Dressing only.
+18.2 A non-quiet evening-side pool reaching a sunlit person's anchor at noon makes the shadow stand up as a small
+     karaltı **confined to that pool** (outside it the sky is a wall, R12.4a); it walks toward its want inside the
+     pool for at most 6 s and stands. It cannot be lifted and changes nothing: **a noon shadow shows; it never does.**
+     It lies down again when the pool goes. Its cue is the standing figure, so it reads even where the pool does not.
+
+### R19 What persists
+| | Across a turn of the sky | Across a calendar night (story fade) |
+|---|---|---|
+| Flames and their hours (lamps, Lokum, the pole) | **persist** | player-lit lamps are put out by their households; reunited households relight their own at dusk; his lantern stays (Nebahat); Lokum as the state's data |
+| Latches, opened doors, moved things, shortcuts | persist | persist |
+| Calmed karaltı | persists where left (absent while the sky is morning, back when evening returns, still calmed) | goes home calmed; stays calmed |
+| Unveiled, uncalmed karaltı | re-veils, resumes its loop from home | — |
+| Sleepwalkers / noon shadows | go home / lie down | — |
+| A karaltı's **trace** | each karaltı has exactly one authored trace (Haydar's bolts every shutter on S4; Yusuf's pebbles lie on IX's sill), applied on the first morning after it is first seen and written into that household's morning puzzle; it never lowers a latch (K1) | persists until solved |
+| Reunions, lit numerals | latched forever | forever |
+
+Kindness stands untouched: nothing is lost but the pole's fire (K10); the clock never undoes what she did.
+
+### 4.6 Day needs shade: my answer
+**By geography, not by a new exception.** No progress condition by day may read an evening-side pool whose anchor
+stands in direct sun. Every daytime use of a kept evening is staged in shade, of which Saatli has four kinds:
+(1) **Kuytu Sokak**, under the knoll's 9 m retaining wall on its north side, in shadow all day in October (noon sun
+≈ 45° [D]), except the minutes of the noon beam; (2) cut-away interiors; (3) the tea house's vine porch and the
+plane tree's canopy; (4) the west lane before 14:00. In shade a kept dusk reads as it does at night: lit windows,
+a glowing flame, honey on whitewash. Noon shadows (R18) are the one daytime evening-effect allowed in sun, because
+their cue is a figure, not a light.
+**The test that settles it:** the same household frame at 12:30 rendered twice in the new look — door IX's lamp at
+18:47 (a) in the sunlit square, (b) in Kuytu's shade — five blind viewers, the BLIND_ROUND1 protocol. Pass: ≥ 4/5
+name evening or sunset at the door unprompted in (b). If (b) fails, adopt BLIND lesson 3's bounded exception (a kept
+dusk or night pool by day dims its own reach like a cloud) for shaded spaces only.
+
+### 4.7 Changes to the signed documents
+| Old | New | Why |
+|---|---|---|
+| R12 placeholder | R12 above | the reunion is the game |
+| R6.5a: a morning pool is a wall at reach + 0.3 | the wall moves to the seam where an evening pool also reaches (R12.4b) | otherwise no karaltı can reach a seam |
+| A11.1: right hour = its band | **its number's morning hour ± 45 min** (the number on the door) | eight of eleven households share the day band; band-level would make eight karaltılar one tactic. Fallback to band if the test in §7 fails |
+| A11.1: a karaltı exists in the evening | it exists where its local hour is evening-side (R12.4a); each walks only from its evening hour − 1 h to + 2 h (≤ 2 per space, by the score) | karaltılar come out by number like a striking clock; seher reunions need the island |
+| MECHANIC §2.1: a 24 h rim | a 12-hour face, sun lap and moon lap (R16.2) | one instrument with the tower and the map |
+| R8 lenses; R10 "choose lens" W/S | not in v1 (no journey); W/S = *öbür yarı* | lenses were caught abroad |
+| F_saatli: his lantern's glyph stops the sky | the tower's 5:17 stops it, from 5:17 to sunrise (R16.3) | dawn is withheld all game; his evening stays reachable, his morning does not, as PREMISE §6 says |
+| F_saatli: first anniversary; F1 the five lamps | the kırkı, 14 Nov; F1 retired as a puzzle (crate and invitations stay as VI's secret) | twelve reunions earn "the town at all its hours"; F1 needs four lenses that do not exist in one town |
+| P: she boards the 05:30 | the bus leaves without her; *"Fenerini söndüremedim"* stays | she came for three days; the ticket in the book says Sunday |
+| GAME_BIBLE §4 ledger *Cam* | *Arıza* (the fault) | the debts are their clocks on his wall |
+| Hub rule: west = screen left everywhere | camera faces the knoll; the sea names the side | a ring keeps its centre or its compass, not both |
+| ACTION 8.4 Street at night (x 70–88) | re-homed to S6 with IX (seamstress, unchanged) and X in the clockmaker's place | the slice room survives |
+
+---
+
+## 5. The story re-plotted
+
+### 5.1 The beats, as what the player does
+
+1. **05:17, 7 October.** P as written (`P_saatli.md`): the bus stop, Lokum, the matchbox, the cat's supper and the
+   second glass (★), the pole's hood finished, the thirteen cards, the twelve tagged clocks on his wall (readable
+   when she stands at them; nothing more), the astrolabe lifted from its pedestal beside the setting dial — its face
+   is the tower's face. Title. *Son Tur* down the stepped lane. At the gate the 05:30 waits; the door hisses open;
+   the driver looks at her; she does not move; it goes. *"Fenerini söndüremedim."*
+2. **The first days (üçü).** She wakes at 15:10 on his cot in the workshop: a night nurse sleeps through mornings.
+   On the stone bench outside, covered trays: Rahmi's bread, Gülten's dolma sent by Selahattin (who does not cross
+   the step), Nebahat's soup, Hüsnü and Saniye's quince — the town introduces itself with food, as it does for a
+   house of the dead [S]. The astrolabe: back to the morning, and the catch. Turning forward to dusk — the cover
+   frame: the plastic lighter fails; she cups a match at Lokum's lantern. The first karaltı presses its palms to
+   the bakery wall. **Opening a household is taking its clock off his wall**: his page is read in his voice.
+3. **Household V by seher and by dusk; the first seam; V lit on the face.** Household VII begun.
+4. **Yedisi.** On the evening of 10 October the 22:00 night bus to İstanbul — her ticket — leaves from the gate if
+   she goes to watch; nothing marks it. On the 12th the neighbours fry lokma in the square for his soul (Aegean
+   [S]); the lokma burner is a flame prop lit at 12:00. The west opens: VIII, IX (Lale is handed her mother's
+   wedding dress), the gate IV, the roofs and X.
+5. **Ramadan.** The drum before dawn; tables at sunset; the town in the tea house after iftar. Kuytu, the noon line,
+   sleepwalkers: XI, XII, I, II; then Haydar's choreography, III.
+6. **The night of 30–31 October.** At 04:00 every clock in Turkey goes back to 03:00 [S]. Lale walks a town where
+   every household is at its window setting a clock by hand without him; at the end of each lane someone looks up
+   at the tower, which nobody can set. The imam's helper holds out the muvakkithane key without a word: the mosque
+   clocks were Sabri's job. Inside the boy's room he learned in — rubu tahtası, the old tables, the noon-line
+   instrument — she sets the mosque's clocks back, and finds his sea chest: a crew photograph where he is one boy
+   among thirty, twelve lens blanks, and **the northern page**, folded, voiced (NOTEBOOK XII, unchanged: *"Işık
+   dönmedi… Hiçbir şey demedim."*). Then she knows why he never missed a winding. The anger loses its ground.
+7. **Arife, 13 November.** The kırk mevlidi in the afternoon, which Nebahat arranged; helva on the bench; the town
+   walks through Kuytu to the cemetery. At dusk **every reunited household lights its own door lamp with its own
+   match**, all round the ring, and Nebahat — standing in for the house with no one in it — lights the lamp at
+   Lale's door at the bus stop. Lale is not asked to do anything. The face: eleven numerals, VI dark.
+8. **The last night and the fortieth morning** (§5.4).
+9. **Bayram day.** Free play in a running day (§5.4 end).
+
+### 5.2 Where the notebook speaks (his voice dry and numerical; Lale's a chart note)
+
+His page is voiced when she takes a household's clock off the wall; her line comes after its reunion. Samples
+(full set in the household one-pagers; quoted text elsewhere stays exactly as NOTEBOOK.md):
+
+> **V · Sabah 5 · Rahmi Usta** — Rahmi dörtte kalkar, beşte fırını yükler. / Çalar saatin sabah dörtte çalmasını
+> istiyor. Öğleden sonra dörtte de çalıyor. Saat on iki saatliktir, ne yapsın. / Uyandırınca kızıyor. / Yirmi dört
+> saatlik çark lazım. Cumaya yaparım, dedim.
+> *Rahmi is up at four, loads the oven at five. / He wants his alarm to ring at four in the morning. It rings at four
+> in the afternoon too. A clock has twelve hours; what is it to do. / He is angry when it wakes him. / It needs a
+> twenty-four-hour wheel. I'll have it by Friday, I said.*
+> Lale: **Şeker 312. Kimseye söylememiş.** — *Sugar 312. He hasn't told anyone.*
+
+> **IX · Sabah 9 · Neriman Hanım** — Neriman dokuzda açar. Paça, fermuar, düğme. / Camekândaki mankenin üstü örtülü.
+> / Saati vurmuyor. Yetmiş ikiden beri vurmasın istedi. / Eylülde getirdi, vursun dedi. / Gelir alırım, dedim.
+> *Neriman opens at nine. Hems, zips, buttons. / The form in the window is covered. / Her clock doesn't strike.
+> Since seventy-two she wanted it not to. / In September she brought it: let it strike, she said. / I'll come and
+> fetch it, I said.*
+> Lale: **Annemin belden ölçüsü altmış dörtmüş.** — *My mother's waist was sixty-four.*
+
+> **VI · Akşam · Nebahat Hanım** — Nebahat saatim kurulmuyor, diyor. Kuruluyor. / Her perşembe getiriyor, kuruyorum.
+> / Akşam çayını pencerede içer. / Kırk yıl. Hiçbir şey demedim.
+> *Nebahat says her clock won't wind. It winds. / She brings it every Thursday; I wind it. / She drinks her evening
+> tea at the window. / Forty years. I said nothing.*
+
+> **The map page** (his pencil, no voice): the dial, each numeral with a name beside it and one word in his hand —
+> *V ekmek · VI fener · VII çay · VIII okul · IX dikiş · X Almanya · XI ebe · XII öğle · I öğretmen · II tütün ·
+> III bekçi · IV otobüs* — and outside the circle, at the bottom left, a small square with no word.
+
+Other Lale lines (chart notes): VII **Otuz cam aynı anda.** (*Thirty glasses at once.*) · VIII **Adını söyledi. Bir
+kere.** (*He said her name. Once.*) · X **Yetmiş altıda torunları yazmış. Beton kurumadan.** (*The grandchildren
+wrote in '96. Before the concrete set.*) · XI **Saatimi verdim. Nabız sayacak.** (*I gave my watch. She'll count
+pulses.*) · XII **Fotoğrafı yerinde.** (*His photo is back.*) · I **"Anne" dedi.** (*She said "Mum".*) · II **Bir
+yaprak.** (*One leaf.*) · III **Davul yarıda kaldı.** (*The drum stopped halfway.*) · IV **Tabelayı indirdi.** (*She
+took the sign down.*) · the northern page: **Elli iki yıl, her sabah. Bir gece için.** (*Fifty-two years, every
+morning. For one night.*)
+
+### 5.3 What happens to what was already decided
+- **The second tea glass** stays on the tray all game (P★). On Bayram afternoon Nebahat comes down with the teapot
+  and fills both; she sits on his chair's edge, Lale on the child's stool. Nothing is said. The second glass is drunk.
+- **The northern secret**: the muvakkithane on the night the clocks go back (beat 6). The world he sailed is also in
+  the town's things: twelve lens blanks in the chest, a Japanese incense box in Müzeyyen's kitchen, the coat in
+  Neriman's shop he never paid for in Prague, Hüseyin's mirror of his voyage.
+- **The twelve debts**: the clocks on his wall. Each comes home with its reunion, and the whole person sets it.
+- **Nebahat**: door VI; her reunion is the finale's succession.
+- **Feride**: the dress (IX), the crate of five lamps and the never-posted invitations under his bench (VI's secret),
+  the debt with no page.
+- **Lokum** is the hearth throughout (R2.3); in the last morning he carries the first dawn.
+
+### 5.4 The fortieth morning: Lale's karaltı, and the end
+1. **05:17, 14 November.** The ring at the hour of P: every door lamp still burning the honey its own household gave
+   it at dusk. At the workshop door, his lantern. She leans the pole against the wall and holds X at the lantern:
+   cupped hands; the breath out (M13). His pool closes; Nebahat's window goes dark. The doorstep is the darkest place
+   in a lit ring. (★ one, first half.)
+2. **The winding.** Up the tower, Lokum in his basket. His crank; forty-two turns; the last not forced. The pendulum;
+   the tick, first heard in the game; the chime (the reserved L 0.9). The catch lifts: the astrolabe's hand now moves
+   by itself with the tower. She does not turn the sky; **she lets it come.**
+3. **From the belfry**, in the blue: at 05:30 the first Bayram bus pulls into the gate; at the far end of S1 her
+   karaltı comes out of her house door with a bag and walks the whole south side, past the square, down Son Tur's
+   steps toward the bus — **the view he had from this window on the morning she left.** Then the sun clears the ridge
+   and the sea goes from lead to silver (★ one, second half: the first sunrise). She sets the hands by the sun, from
+   his corrected column, not by her watch (she gave it away).
+4. **The town lifts her.** Her karaltı is a morning thing whose right hour is dusk; it passes eleven doors each lit
+   at dusk by its own household, and at each door the night comes off it a little (its one authored behaviour). By
+   the gate it stands calmed, turned toward a window: hers. The bus waits; it does not board.
+5. **The thirteenth door.** Lale comes down; it follows her up the lane. At her house door, Nebahat's dusk lamp
+   (evening side). On the step's disc Lokum, and Lale kneels and strikes a match: **the first fire in the game struck
+   at a dawn hour** (R16.3 is lifted). It is quiet at first; the sky now runs, and a quarter of an hour on, Lokum's
+   flame is a kept dawn — the seam forms by itself as the morning moves (§4: an R12 seam, nothing scripted but the
+   karaltı's lift). Her karaltı on the seam; Lale on the evening side, where her working self belongs.
+6. **★ two.** Her palm on the door, as in P; this time the player pushes. Sound leads: the lane goes quiet; far below
+   the bus pulls out and goes down the switchbacks; then **one sound — the door's hinge**, a squeak she would know
+   anywhere and has not heard since 1991. The karaltı is gone; Lale stands differently (she leans on the frame,
+   which the player's Lale never does). *Cost:* she knows he saw her go and did not come down. *Gift:* she is in.
+7. She sits on the step with the book on her knee and writes, in her voice, no music: ***"Bu sabah ben kurdum."***
+8. **Bayram day**, free play in a running sky: children kissing hands for sweets, the drummer collecting his tip,
+   the second glass, the tower ticking. At dusk the households light their own lamps; **Nebahat lights her own door
+   lamp** (not his), and Lale carries it up: **VI lit; the face whole.** Then she lights her own door lamp at the bus
+   stop, off the dial. From the ring bench (credits): twelve lamps on the face, one below it, on no number.
+
+**What the ending costs:** his evening (the lantern and the woman at the window in it), the not-knowing, the leaving
+as a habit. **What it gives:** a running town that keeps its own seams, a door she can open, the second glass drunk.
+No twist; nobody explains.
