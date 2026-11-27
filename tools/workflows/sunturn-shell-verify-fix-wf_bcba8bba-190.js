@@ -11,6 +11,9 @@ export const meta = {
 
 const REPO = '/home/user/myfirst2dgame'
 const OPUS = 'opus'
+// The commit that predates all work of this workflow. The main session commits work-in-progress
+// snapshots while agents run, so "git diff HEAD" is NOT a stable way to see what changed.
+const BASE = '7a670ed'
 
 // ------------------------------------------------------------------ shared preamble
 const PREAMBLE = `
@@ -45,7 +48,12 @@ RULES.
   source is private: do not spend time on them.
 - Write only inside the paths your task names. Never run state-changing git commands (git status / diff / log are
   fine). Scratch files go under /tmp/sunturn-<task>/, never into the repo.
-- The machine has 4 CPU cores shared with one other agent: keep builds to -j2 and leave no processes running.
+- The director (the main session) commits and pushes work-in-progress snapshots of the whole tree every so often
+  while you work, so HEAD moves under you. That is expected. "git status" and "git diff HEAD" therefore show only
+  what changed since the last snapshot. To see everything that changed since this verification began, compare with
+  the baseline commit ${BASE}: "git diff ${BASE} --stat", "git diff ${BASE} -- <path>", "git diff ${BASE} --name-status"
+  (ignore tools/workflows/, which only holds the director's scripts).
+- The machine has 4 CPU cores shared with other agents: keep builds to -j2 and leave no processes running.
 - Environment (checked today): /opt/sunturn/venv/bin/python (Python 3.13 with bpy, numpy, pillow, fonttools,
   jsonschema; no pytest), python3, g++ 13.3, clang++ 18.1 with libc++, jq, node 22, curl.
 - Sunturn/Source/Sunturn/Core/ is the portable std-only game core: unfinished, owned by another team. Do not edit it.
@@ -542,9 +550,10 @@ stub-header mock compile and adversarial reviews. Before the owner spends an eve
 build this, you decide whether the tree is fit to hand over. Be the reviewer you would want before a launch with no
 second chance: assume the fixes are wrong or incomplete until shown otherwise.
 
-Inputs: the findings and the fix reports are below. The last commit predates all of this work, so
-"git status --short" and "git diff HEAD -- <path>" show exactly what the harness author and the fixers changed
-(new files are untracked: read them directly).
+Inputs: the findings and the fix reports are below. Commit ${BASE} predates all of this work, so
+"git diff ${BASE} --name-status" and "git diff ${BASE} -- <path>" show exactly what the harness author and the
+fixers changed (files created since the director's last snapshot are still untracked: "git status --short" lists
+them, read those directly).
 
 Do, in this order:
 1. Re-run everything yourself and quote the summary lines: native/mock_compile.sh (and --selftest), and
@@ -755,7 +764,7 @@ async function fix_round(findings, round, note_py, note_cpp) {
   if (py_list.length) {
     py_report = await agent_retry(fix_py_prompt(JSON.stringify(py_list, null, 1), note_py),
       { label: `fix:python-r${round}`, phase: 'Fix', model: OPUS })
-      || 'THE PYTHON FIXER FAILED TO REPORT. Inspect "git diff HEAD -- Sunturn/Content/Python pipeline/tests" to see what it changed, and read manifest.py / discover.py for the manifest contract.'
+      || `THE PYTHON FIXER FAILED TO REPORT. Inspect "git diff ${BASE} -- Sunturn/Content/Python pipeline/tests" to see what it changed, and read manifest.py / discover.py for the manifest contract.`
   }
   let cpp_report = 'No findings were addressed to the C++ shell in this round; it was not changed.'
   if (cpp_list.length) {
@@ -773,7 +782,7 @@ async function fix_round(findings, round, note_py, note_cpp) {
     } else {
       cpp_report = await agent_retry(fix_cpp_prompt(JSON.stringify(cpp_list, null, 1), py_report, note_cpp),
         { label: `fix:cpp-r${round}`, phase: 'Fix', model: OPUS })
-        || 'THE C++ FIXER FAILED TO REPORT. Inspect "git status --short" and "git diff HEAD -- Sunturn/Source Sunturn/Config" to see what it changed.'
+        || `THE C++ FIXER FAILED TO REPORT. Inspect "git status --short" and "git diff ${BASE} -- Sunturn/Source Sunturn/Config" to see what it changed.`
     }
   }
   return { py_report, cpp_report, py_count: py_list.length, cpp_count: cpp_list.length }
