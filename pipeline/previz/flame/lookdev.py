@@ -392,9 +392,9 @@ def strip(args):
     W, H = args.res
     rig = stage_closeup(ft, tex=(96, 108))
     taker = None
-    # a neighbouring lamp 0.6 m off to the left (cool, 10 cd): without it a smoke thread at night is invisible
+    # a neighbouring lamp 0.6 m off to the left (cool, 5 cd): without it a smoke thread at night is invisible
     import bpy as _b
-    fl = _b.data.lights.new('fill', 'POINT'); fl.energy = 4 * math.pi * 10.0; fl.color = tuple(fm.srgb_lin('#C9D2E0'))
+    fl = _b.data.lights.new('fill', 'POINT'); fl.energy = 4 * math.pi * 5.0; fl.color = tuple(fm.srgb_lin('#C9D2E0'))
     fl.shadow_soft_size = 0.1
     flo = fr.link(_b.data.objects.new('fill', fl)); flo.location = fr.S2B((-0.45, BASE[1] + 0.25, -0.35))
     if extra.get('taker'):

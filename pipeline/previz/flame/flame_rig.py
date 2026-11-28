@@ -148,9 +148,9 @@ def smoke_mat(name):
     sep = nt.nodes.new('ShaderNodeSeparateColor')
     nt.links.new(at.outputs['Color'], sep.inputs[0])
     df = nt.nodes.new('ShaderNodeBsdfDiffuse')
-    df.inputs['Color'].default_value = (0.80, 0.80, 0.82, 1)
+    df.inputs['Color'].default_value = (0.45, 0.45, 0.47, 1)
     tl = nt.nodes.new('ShaderNodeBsdfTranslucent')
-    tl.inputs['Color'].default_value = (0.55, 0.55, 0.58, 1)
+    tl.inputs['Color'].default_value = (0.40, 0.40, 0.42, 1)
     mx0 = nt.nodes.new('ShaderNodeMixShader'); mx0.inputs['Fac'].default_value = 0.6
     nt.links.new(df.outputs[0], mx0.inputs[1]); nt.links.new(tl.outputs[0], mx0.inputs[2])
     tr = nt.nodes.new('ShaderNodeBsdfTransparent')
