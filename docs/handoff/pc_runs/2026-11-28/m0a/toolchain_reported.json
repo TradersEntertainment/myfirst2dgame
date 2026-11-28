@@ -1,0 +1,12 @@
+{
+  "ue_version": "5.8.4",
+  "ue_changelist": "58902052",
+  "ue_install_dir": "D:\\Epic Games\\UE_5.8",
+  "ue_auto_update": "off",
+  "msvc_toolset": "14.44.35207",
+  "visual_studio": "17.14.45",
+  "windows_sdk": "10.0.22621.0",
+  "gpu_driver": "610.88",
+  "reported_by": "PC helper, round M0a",
+  "reported_at": "2026-11-28T01:31:05Z"
+}
