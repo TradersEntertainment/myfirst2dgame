@@ -63,7 +63,7 @@ LIGHTS = {
         moon_art=(128.0, 38.0),     # (az, alt): the true moon stands at az 100, alt 57 (grazing on the fronts);
                                     # turned 28 deg toward the camera and lowered 19 deg, so its silver reaches
                                     # the walls under the deep eaves (round 2)
-        exposure=16.5, practical_scale=1.0 / 9000.0,
+        exposure=15.0, practical_scale=1.0 / 9000.0,
         lamps_on=True, windows='dawn', lantern=True,
         haze=dict(d0=27.0, d1=35.0, first=0.55, far=0.85, d_far=230.0, to='#343E52', gain=1.0, soften=0.0, keep=0.7,
                   mountain=0.25, mountain_gain=0.3),
