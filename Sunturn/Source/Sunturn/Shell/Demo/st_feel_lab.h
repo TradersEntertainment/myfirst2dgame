@@ -1,5 +1,7 @@
-// st_feel_lab.h - the FEEL LAB strip, phase A (docs/handoff/briefs/feel_lab.md): the white test rig
-// that puts the body (Core/st_body.h, ACTION 2.3 and A1) in the owner's hands. A test rig, never a
+// st_feel_lab.h - the FEEL LAB strip, phases A and B (docs/handoff/briefs/feel_lab.md): the white test
+// rig that puts the body (Core/st_body.h, ACTION 2.3 and A1), the strike and the plant (Core/st_strike.h,
+// ACTION 2.5, 2.6, A2, A3, A9, A10.3) and their feedback (Core/st_feedback.h, A8, 6.1-6.5) in the owner's
+// hands. A test rig, never a
 // demo of the game: its code only builds the strip, feeds input to st::step_body, and turns the
 // body's state into what the shell already draws (white shapes, a camera, HUD lines, two motor levels).
 //
@@ -21,8 +23,16 @@
 //   maquette's replay format (st_demo_replay.h). A record replays bit for bit natively and with
 //   rounded digests in the engine (-SunturnDemoReplay=<file> with -SunturnProbeFile=probe_feel).
 //
-// Nothing here decides a rule of the body: every "if" is about the strip, drawing, measuring or
-// recording. Portable C++17/20 (TECH_SPEC 4.1), like st_demo.h. Tests: native/demo/test_feel_lab.cpp.
+// Phase B (2026-11-28): zone 2 of the strip is built as strike points (st::StrikeWorld: six lamp posts
+// in the layout of ACTION 2.6, four bollards, a cold hanging bell, two swinging signs, a pigeon that
+// walks near one post for A10.3's check-swing). FeelLab steps st::step_strike after the body with the
+// same input and runs st_feedback around both (A8.1: a frozen step calls hold_body / hold_strike; the
+// two motor levels per frame go to the pad; camera kicks; the keyboard substitutes as cues). The phase
+// B layer is on in a live lab and in format-2 records; a format-1 record (phase A) replays with it off,
+// so phase A's records and play-through stay byte-identical.
+//
+// Nothing here decides a rule of the body or the strike: every "if" is about the strip, drawing,
+// measuring or recording. Portable C++17/20 (TECH_SPEC 4.1), like st_demo.h. Tests: native/demo/test_feel_lab.cpp.
 #pragma once
 
 #include <array>
@@ -33,8 +43,10 @@
 #include <vector>
 
 #include "Core/st_body.h"  // lint-allow(header): the lab calls the core body itself (brief: the lab's code is the game's code)
+#include "Core/st_feedback.h"  // lint-allow(header): see above (phase B: hit-stop, the rumble mixer, kicks)
 #include "Core/st_feel.h"  // lint-allow(header): see above
 #include "Core/st_math.h"  // lint-allow(header): see above
+#include "Core/st_strike.h"  // lint-allow(header): see above (phase B: the strike and the plant)
 #include "st_demo_replay.h"
 #include "st_rumble_page.h"
 
@@ -45,10 +57,16 @@ constexpr std::int32_t lab_max_steps_per_update = 30;        // a frame longer t
 constexpr std::int32_t lab_max_update_events = 32;           // body events kept per frame (for the log)
 constexpr std::int64_t lab_ticks_per_step = 1000;            // the frame-time accumulator's integer unit
 constexpr std::int64_t lab_ticks_per_second = 120 * lab_ticks_per_step;
-constexpr std::int32_t feel_record_format = 1;
+constexpr std::int32_t feel_record_format = 2;               // written; format 1 (phase A) is still read
+constexpr std::int32_t feel_record_format_a = 1;
 constexpr float lab_engine_tolerance = 0.002f;               // m and m/s: events compared in the engine
 constexpr std::uint32_t lab_session_mark_steps = 1200;       // a session record marks every 10 s
 constexpr std::int32_t lab_max_parts = 24;                   // mannequin parts per frame
+constexpr std::int32_t lab_max_strike_events = 32;           // strike events kept per frame (for the log)
+constexpr std::int32_t lab_max_cues = 16;                    // feedback cues kept per frame (sub-bass, flash, swell)
+constexpr std::int32_t lab_max_world_parts = 64;             // moving parts of zone 2 per frame (lanterns, bell, signs, pigeon)
+constexpr std::int32_t lab_max_glows = 64;                   // flames, glints and flashes per frame
+constexpr std::int32_t lab_max_lights = 8;                   // point lights of lit lamps (shadows off)
 constexpr std::int32_t lab_coat_links = 4;                   // the spring-chain coat tail
 // The blind choice of the phase A gate (the director's decision 2, 2026-11-27): two independent
 // choices, never named on screen unless F1 is open. Keys 1 / 2: the run-up (feel.json presets of
@@ -97,6 +115,14 @@ struct Strip {
     float gap_low_y = 0.0f;      // the lower path under it
     float camera_x_lo = 0.0f;    // the camera's centre stays in this range
     float camera_x_hi = 0.0f;
+    // Phase B: zone 2's strike points, lamps and the pigeon (st_strike.h); never collision (A9.4).
+    st::StrikeWorld world;
+    st::Vec2 start_b;            // feet at the start of a phase B session (zone 2's west end)
+    float zone2_x0 = 0.0f;       // zone 2 begins (the void's east lip)
+    float pigeon_x0 = 0.0f;      // the pigeon walks between these (world.living[0])
+    float pigeon_x1 = 0.0f;
+    float pigeon_speed = 0.0f;   // m/s while walking
+    std::int32_t pigeon_pause = 0;   // steps it stands at each end
 };
 
 // The phase A strip (the numbers in the comment block of st_feel_lab.cpp).
@@ -109,6 +135,11 @@ bool collision_equal(const st::Collision& a, const st::Collision& b, std::string
 bool strip_equal(const Strip& a, const Strip& b, std::string& why);
 // FNV-1a 64 over the collision's bit patterns (a record names the strip it was made on).
 std::uint64_t collision_hash(const st::Collision& c);
+// FNV-1a 64 over every rule-relevant field of a strike world (points, lamps, the living), bit for bit.
+std::uint64_t strike_world_hash(const st::StrikeWorld& w);
+// Zone 2 of the default strip (phase B): see the comment block of st_feel_lab.cpp.
+void build_zone2_world(Strip& s);
+constexpr float zone2_z = 0.35f;     // the iron stands just behind her plane (she passes in front of it)
 
 // Presentation numbers (probe_feel.json "lab"; never part of a digest, F5 reloads them).
 struct LabCameraParams {
@@ -124,7 +155,8 @@ struct LabCameraParams {
     float sensor_mm = 64.0f;
 };
 
-// Reads probe_feel.json: "collision" (CORE_DELTA 10.2, st::parse_collision), "lab" {"strip": {...},
+// Reads probe_feel.json: "collision" (CORE_DELTA 10.2, st::parse_collision), "strike" {"points": [A9.1
+// points, st::parse_strike_point], "lamps": [...], "living": [...], "pigeon": {...}}, "lab" {"strip": {...},
 // "camera": {...}}. Starts from default_strip() / LabCameraParams(); messages: "file:line:col: ..."
 // for every problem. False: an error (out values are the defaults then).
 bool read_probe_feel(std::string_view text, Strip& strip, LabCameraParams& camera, std::vector<std::string>& messages);
@@ -195,7 +227,7 @@ enum class PoseKind : std::uint8_t {
 };
 
 enum class LabShape : std::uint8_t { Box, Cylinder, Sphere };
-enum class LabTint : std::uint8_t { Body, BodyFar, Coat, Pole, Brass };
+enum class LabTint : std::uint8_t { Body, BodyFar, Coat, Pole, Brass, Chalk, Iron, Glass, Polish, Pigeon };
 
 // One engine shape of the mannequin: base = the bottom centre of the shape in its own frame (the
 // shell lifts centred shapes along their up axis), size in metres, roll = rotation in the play plane
@@ -221,6 +253,58 @@ struct CoatTail {
     std::array<st::Vec2, lab_coat_links + 1> p = {};     // p[0] = the anchor at the back of the pelvis
     std::array<st::Vec2, lab_coat_links + 1> prev = {};
     bool ready = false;
+};
+
+// The still parts of zone 2 as engine shapes, all axis-aligned (feel_tool writes them into
+// probe_feel.json "statics"; the diagrams draw them): post shafts, ladder bars, crowns, bracket arms,
+// bollards, gallows, and on every strike point that does not swing a brass fitting with its polished
+// patch (A9.2: at least 0.12 m, on the camera's side). The lanterns, the bell and the signs swing:
+// FeelLab::world_view draws them.
+void zone2_statics(const Strip& s, std::vector<LabPart>& out);
+
+// Phase B: what zone 2 shows this frame besides the statics (feel_tool writes the posts, bollards and
+// gallows as statics into probe_feel.json): the swinging lanterns, the bell and the signs (A8.3: the
+// struck thing shivers during a freeze, then swings on its bracket), the pigeon, and light (the only
+// colour on the strip): flames in their hour's colour, the 2-frame glint of A9.3, the soft glint of a
+// plant point ahead, the 2-frame emissive flash of 6.5 on a struck polished spot, the lamps' lights.
+// Mark: a steady, wordless sign of what a lamp takes (a small disc in the colour of the hours it accepts),
+// drawn on a lamp whose catch window is limited, lit or not (review finding 23: the refusal's reason).
+enum class LabGlowKind : std::uint8_t { Flame, PoleFlame, Glint, SoftGlint, Flash, Mark };
+
+struct LabGlow {
+    std::int32_t id = 0;
+    LabGlowKind kind = LabGlowKind::Flame;
+    st::Vec3 pos;                 // centre of the quad (scene metres)
+    float size = 0.1f;            // metres (square)
+    float r = 1.0f;               // linear colour
+    float g = 1.0f;
+    float b = 1.0f;
+    float intensity = 0.0f;       // emissive level; 0 hides it
+};
+
+struct LabLight {
+    std::int32_t id = 0;
+    st::Vec3 pos;
+    float r = 1.0f;
+    float g = 0.8f;
+    float b = 0.6f;
+    float candela = 0.0f;
+    float radius = 6.0f;
+};
+
+struct LabWorldView {
+    std::int32_t part_count = 0;
+    std::array<LabPart, lab_max_world_parts> parts = {};
+    std::int32_t glow_count = 0;
+    std::array<LabGlow, lab_max_glows> glows = {};
+    std::int32_t light_count = 0;
+    std::array<LabLight, lab_max_lights> lights = {};
+};
+
+// One strike event with the lab step it happened on (0-based).
+struct LabStrikeEvent {
+    std::uint32_t step = 0;
+    st::StrikeEvent e;
 };
 
 struct LabCameraView {
@@ -264,6 +348,54 @@ struct LabMeasures {
     std::array<std::uint32_t, 6> steps_by_choice = {};   // [1] [2] run-up, [3] [4] [5] length; [0] none chosen
     std::int32_t first_input_step = -1;       // the first step with any move or press (the gate's "10 s" zero)
     std::int32_t steps_still = 0;             // grounded, |vx| < 0.05 and no input
+    // ---- phase B (the brief's "Records and measures"; counted only while the strike layer runs) ----
+    bool phase_b = false;                     // the strike layer ran (the text then prints the lines below)
+    std::int32_t first_strike_press_step = -1;
+    std::int32_t first_contact_step = -1;     // any sweep contact
+    std::int32_t first_lamp_step = -1;        // the gate: a lamp struck (a contact on a port) within 30 s
+    std::int32_t first_bounce_step = -1;      // the gate: a plant resolved (a bounce) within 60 s
+    std::int32_t strike_presses = 0;
+    std::int32_t sweeps = 0;
+    std::int32_t whiffs = 0;
+    std::array<std::int32_t, 13> contacts = {};   // by st::StrikeContact
+    std::int32_t plants = 0;                  // plant presses (airborne, down + strike)
+    std::int32_t plant_latches = 0;
+    std::int32_t plants_unlatched = 0;        // seeking ended with no iron (A3.1)
+    std::int32_t plant_resolves = 0;
+    std::int32_t plants_perfect = 0;
+    std::int32_t resolves_pad = 0;            // plant resolves whose press came from the pad ...
+    std::int32_t perfect_pad = 0;             // ... and of those, perfect
+    std::int32_t resolves_keys = 0;
+    std::int32_t perfect_keys = 0;
+    // A strike / plant confusion (the gate: at most 1 per 10 minutes): a plant pressed with a sweep
+    // target in the air arc that then found no iron, or an air sweep pressed over plantable iron (in the
+    // capsule) that then met nothing.
+    std::int32_t confusions_plant_for_sweep = 0;
+    std::int32_t confusions_sweep_for_plant = 0;
+    // Every air sweep pressed while plantable iron was in the capsule, whatever it then met (review
+    // finding 27: on this strip almost every such sweep finds a lamp or a bollard, so the confusion above
+    // can hardly be counted; this column shows how often the situation arose).
+    std::int32_t possible_sweep_for_plant = 0;
+    std::int32_t check_swings = 0;
+    std::int32_t hitches = 0;
+    std::int32_t caps = 0;
+    std::int32_t put_outs = 0;
+    std::int32_t kindles = 0;
+    std::int32_t lamp_overwrites = 0;         // a lit lamp's hour replaced by the pole (A2.3)
+    std::int32_t pole_overwrites = 0;         // a lit pole's hour replaced by a younger lamp (A2.3)
+    std::int32_t freezes = 0;                 // hit-stops granted (A8)
+    std::int32_t frozen_steps = 0;
+    std::int32_t max_frozen_in_120 = 0;       // A8.4: never above 16
+    // the motor levels of every event (6.1): per pattern id, how often it started and its peaks (after
+    // the link bonus); landings apart (they are parametric)
+    std::array<std::int32_t, st::rumble_pattern_count> pattern_count = {};
+    std::array<float, st::rumble_pattern_count> pattern_low = {};
+    std::array<float, st::rumble_pattern_count> pattern_high = {};
+    std::int32_t landing_patterns = 0;
+    float landing_low_max = 0.0f;
+    float landing_high_max = 0.0f;
+    float frame_low_max = 0.0f;               // the highest level sent to each motor in a frame
+    float frame_high_max = 0.0f;
 };
 
 // One body event with the lab step it happened on (0-based).
@@ -296,10 +428,25 @@ public:
     std::int32_t runup_choice() const { return runup_choice_; }
     std::int32_t length_choice() const { return length_choice_; }
     // Sets the body's numbers (presets, F5, a record's retune); the body state carries over (st_body.h).
+    // The strike's and the feedback's numbers stay.
     void set_body_numbers(const st::FeelBody& b, std::string_view preset);
+    // All three (F5, a format-2 record's retune).
+    void set_numbers(const st::FeelBody& b, const st::FeelStrike& sp, const st::FeelFeedback& fp, std::string_view preset);
     // Back to a fresh start with these numbers (records: FeelReplay::begin): the body placed at
-    // `start`, every counter, buffer, measure and the presentation reset. Nothing is recorded.
+    // `start`, every counter, buffer, measure and the presentation reset; zone 2's lamps as the strip
+    // lays them, the pole capped, the feedback cleared. Nothing is recorded.
     void restart(const st::FeelBody& b, std::string_view preset, st::Vec2 start);
+    void restart(const st::FeelBody& b, const st::FeelStrike& sp, const st::FeelFeedback& fp, std::string_view preset, st::Vec2 start);
+
+    // ---- phase B ----
+    // The strike layer (st_strike + st_feedback after the body). On after init; a format-1 record
+    // (phase A) turns it off for its replay. Takes effect at the next restart (init restarts).
+    void set_strike_layer(bool on) { strike_on_ = on; }
+    bool strike_layer() const { return strike_on_; }
+    // 6.6 Vurus donmasi (A8.5: recorded in a record's header; changes only which steps are frozen).
+    void set_hitstop(st::HitstopSetting h) { fb_options_.hitstop = h; }
+    st::HitstopSetting hitstop() const { return fb_options_.hitstop; }
+    void set_feedback_options(const st::FeedbackOptions& o) { fb_options_ = o; }
 
     // Appends one st::append_body_trace line per fixed step from now on (null: none). The brief's
     // determinism check (`feel_tool play|replay --trace feel <file>`, twice, cmp).
@@ -329,12 +476,39 @@ public:
     const LabCameraView& camera() const { return camera_; }
     const LabMeasures& measures() const { return measures_; }
     std::uint32_t steps() const { return steps_; }
+    st::Vec2 start_position() const { return start_; }   // where this run began (E returns here)
     // Body events of the last update / step (at most lab_max_update_events; dropped counts the rest).
     std::int32_t event_count() const { return event_count_; }
     std::int32_t events_dropped() const { return events_dropped_; }
     const LabEvent& event_at(std::int32_t i) const { return events_[static_cast<std::size_t>(i)]; }
     const RumblePage& page() const { return page_; }
-    const RumbleOutput& rumble() const { return rumble_; }      // what to send this frame
+    // What to send this frame: the rumble page's levels while it is open, otherwise the feedback
+    // mixer's two levels (st::feedback_take_frame: the per-motor maximum over the frame's steps).
+    const RumbleOutput& rumble() const { return rumble_; }
+    // ---- phase B: read ----
+    const st::FeelStrike& strike_numbers() const { return strike_p_; }
+    const st::FeelFeedback& feedback_numbers() const { return feedback_p_; }
+    const st::StrikeWorld& world() const { return world_; }
+    const st::StrikeState& strike() const { return strike_; }
+    const st::FeedbackState& feedback() const { return fb_; }
+    const st::FeedbackOut& feedback_out() const { return fb_out_; }   // of the last step
+    bool frozen() const { return fb_out_.frozen; }                    // the last step was a hit-stop step
+    // Lab state the digests read (it decides later steps): the pigeon's pause and direction, and an E
+    // press carried over a hit-stop.
+    std::int32_t pigeon_wait() const { return pigeon_wait_; }
+    float pigeon_dir() const { return pigeon_dir_; }
+    bool hands_carried() const { return hands_carry_; }
+    // Contact sounds started by the last update (the stand-in click: one per contact pattern and one per
+    // delayed flash, so the refusal's "no" clicks twice). The shell plays them; nothing reads them back.
+    std::int32_t contact_clicks() const { return contact_clicks_; }
+    // Strike events and feedback cues of the last update / step (fixed capacity; dropped counts the rest).
+    std::int32_t strike_event_count() const { return sev_count_; }
+    std::int32_t strike_events_dropped() const { return sev_dropped_; }
+    const LabStrikeEvent& strike_event_at(std::int32_t i) const { return sevents_[static_cast<std::size_t>(i)]; }
+    std::int32_t cue_count() const { return cue_count_; }
+    const st::FeedbackCue& cue_at(std::int32_t i) const { return cues_[static_cast<std::size_t>(i)]; }
+    // Zone 2 as the shell draws it this frame (moving parts, flames, glints, flashes, lights).
+    void world_view(LabWorldView& out) const;
     bool page_item_changed() const { return page_item_changed_; }
     bool camera_switched() const { return camera_switched_; }  // in the last update
     bool preset_flash() const { return preset_flash_steps_ > 0; }   // "ayar secildi" shows now
@@ -349,13 +523,20 @@ public:
 
 private:
     void take_events(const st::BodyEvents& ev);
+    void take_strike_events(const st::StrikeEvents& ev);
+    void measure_strike(const LabInput& in, std::int32_t prev_phase, bool prev_latched);
+    void step_pigeon(bool frozen);
+    void reset_world();
     void measure_step(const LabInput& in, const st::BodyEvents& ev, bool returned, bool was_grounded);
     void step_coat();
     void build_pose();
-    void step_camera(bool snap);
+    // frozen: a hit-stop step: the follow holds (only the kick and shake move it, A8.2).
+    void step_camera(bool snap, bool frozen = false);
     void reset_presentation();
 
     Strip strip_;
+    st::Vec2 start_;
+    st::Vec2 pole_tip_;               // presentation: the pole's tip this step (the pole's flame)
     st::BodyTuning tuning_;
     st::BodyMotion body_;
     std::string feel_text_;
@@ -399,6 +580,35 @@ private:
     FeelRecorder* recorder_ = nullptr;
     bool auto_marks_ = false;
     std::string* trace_ = nullptr;
+
+    // ---- phase B ----
+    bool strike_on_ = true;
+    st::FeelStrike strike_p_;
+    st::FeelFeedback feedback_p_;
+    st::StrikeWorld world_;
+    st::StrikeState strike_;
+    st::StrikeEvents strike_events_;
+    st::FeedbackState fb_;
+    st::FeedbackOptions fb_options_;
+    st::FeedbackOut fb_out_;
+    bool hands_carry_ = false;          // E pressed during a hit-stop: acted on the next free step
+    bool last_press_pad_ = false;       // the device of the last strike press (perfect rates by device)
+    bool plant_pad_ = false;            // ... of the current plant
+    bool plant_wanted_sweep_ = false;   // the current plant began with a sweep target in the air arc
+    bool plant_latched_ = false;        // the current plant has latched
+    bool sweep_over_iron_ = false;      // the current air sweep began over plantable iron
+    float pigeon_dir_ = 1.0f;
+    std::int32_t pigeon_wait_ = 0;
+    std::int32_t pigeon_flinch_ = 0;    // presentation: steps of the flinch hop left
+    std::vector<std::int32_t> flash_left_;   // per point: rendered frames of the 6.5 flash left
+    std::vector<std::int32_t> flash_wait_;   // per point: steps until a delayed flash (a later high piece)
+    bool glints_armed_ = false;         // the session's first input re-arms the glints (finding 28)
+    std::int32_t contact_clicks_ = 0;
+    std::array<LabStrikeEvent, lab_max_strike_events> sevents_ = {};
+    std::int32_t sev_count_ = 0;
+    std::int32_t sev_dropped_ = 0;
+    std::array<st::FeedbackCue, lab_max_cues> cues_ = {};
+    std::int32_t cue_count_ = 0;
 };
 
 // The digest of a lab state for records: integers only (positions in mm, speeds in mm/s, the
@@ -410,6 +620,10 @@ std::uint64_t lab_exact_digest(const FeelLab& lab);
 
 // Names (records, logs, diagrams).
 std::string_view pose_kind_name(PoseKind k);
+// "contact port flame_gives (post_2.port) at x 57.30 y 1.74" etc. for the shell's log.
+std::string lab_strike_event_text(const LabStrikeEvent& e, const st::StrikeWorld& w);
+// "sub-bass 62 Hz 96 ms" / "flash post_2.port" / "pattern plant_perfect low 0.38 high 0.40" for the log.
+std::string lab_cue_text(const st::FeedbackCue& c, const st::StrikeWorld& w);
 // "landed hard 8.42 m/s" etc. for the shell's log.
 std::string lab_event_text(const LabEvent& e);
 // The measures as text lines (feel_tool, the play-through, the overlay).
@@ -426,14 +640,27 @@ struct FeelRun {
 };
 
 struct FeelTune {
-    std::uint32_t field = 0;      // st::feel_body_field index
+    std::uint32_t field = 0;      // field index in its group's table
     float value = 0.0f;
+    std::uint8_t group = 0;       // 0 body (st::feel_body_field), 1 strike (feel_strike_field), 2 feedback
+                                  // (feel_feedback_field); written "tune strike.<key>" / "feedback.<key>"
 };
 
 struct FeelRetune {
     std::uint32_t at = 0;         // applied when `at` steps are done (after the marks at `at`)
     std::string preset;           // "-" for none
-    std::vector<FeelTune> tunes;  // the whole body = feel_defaults() + these
+    std::vector<FeelTune> tunes;  // the whole set of numbers = feel_defaults() + these
+};
+
+// A strike event as a record stores it (format 2).
+struct FeelStrikeRecordEvent {
+    std::uint32_t step = 0;
+    st::StrikeEventKind kind = st::StrikeEventKind::Whiff;
+    st::StrikeTargetKind target = st::StrikeTargetKind::None;
+    st::StrikeContact contact = st::StrikeContact::None;
+    std::int32_t point = -1;
+    bool perfect = false;
+    st::Vec2 at;
 };
 
 struct FeelRecordEvent {
@@ -446,7 +673,10 @@ struct FeelRecordEvent {
 };
 
 struct FeelRecord {
+    std::int32_t format = feel_record_format;   // 1: phase A (the strike layer off); 2: phase B
     std::string strip;            // "defaults": recorded on default_strip()
+    st::HitstopSetting hitstop = st::HitstopSetting::On;   // format 2 (A8.5)
+    std::vector<FeelStrikeRecordEvent> strike_events;      // format 2
     std::string session;          // a plain word: "script", or the session's date
     std::uint64_t feel_hash = 0;  // feel_text_hash of feel.json at the start (information)
     std::string preset;           // the choices at the start ("1+4"; "-" none)
@@ -462,6 +692,8 @@ struct FeelRecord {
     bool input_at(std::uint32_t k, LabInput& in) const;    // false when k >= step_count. No allocation.
     std::int32_t first_mark_at(std::uint32_t at) const;    // index or -1
     st::FeelBody start_body() const;
+    st::FeelStrike start_strike() const;
+    st::FeelFeedback start_feedback() const;
 };
 
 bool parse_feel_record(std::string_view text, FeelRecord& out, ReplayError& err);
@@ -469,6 +701,9 @@ bool parse_feel_record(std::string_view text, FeelRecord& out, ReplayError& err)
 // The body's numbers as tune lines (fields that differ from feel_defaults()), and back.
 void tunes_from_body(const st::FeelBody& b, std::vector<FeelTune>& out);
 st::FeelBody body_from_tunes(const std::vector<FeelTune>& tunes);
+// All three groups (format 2), and back (fields not named keep feel_defaults()).
+void tunes_from_numbers(const st::FeelBody& b, const st::FeelStrike& sp, const st::FeelFeedback& fp, std::vector<FeelTune>& out);
+void numbers_from_tunes(const std::vector<FeelTune>& tunes, st::FeelBody& b, st::FeelStrike& sp, st::FeelFeedback& fp);
 
 class FeelRecorder {
 public:
@@ -477,7 +712,11 @@ public:
     // The header of an existing record (a replay that writes the record again, byte for byte).
     void begin_like(const FeelRecord& record);
     void record_step(const LabInput& in, std::uint32_t step, const st::BodyEvents& ev);
+    // Format 2: the strike events of the step (after its body events).
+    void record_strike(std::uint32_t step, const st::StrikeEvents& ev);
     void retune(std::uint32_t at, std::string_view preset, const st::FeelBody& b);
+    void retune(std::uint32_t at, std::string_view preset, const st::FeelBody& b, const st::FeelStrike& sp, const st::FeelFeedback& fp);
+    std::int32_t format() const { return format_; }
     void mark(std::uint32_t at, std::string_view name, std::uint64_t digest);
     std::uint32_t step_count() const { return steps_; }
     std::size_t mark_count() const { return marks_.size(); }
@@ -485,6 +724,9 @@ public:
     std::string text(std::uint64_t final_digest) const;
 
 private:
+    std::int32_t format_ = feel_record_format;
+    st::HitstopSetting hitstop_ = st::HitstopSetting::On;
+    std::vector<FeelStrikeRecordEvent> strike_events_;
     std::string strip_;
     std::string session_;
     std::uint64_t feel_hash_ = 0;
@@ -520,7 +762,9 @@ public:
     std::int32_t marks_bad() const { return marks_bad_; }
     std::int32_t first_bad_mark() const { return first_bad_mark_; }
     std::int32_t events_matched() const { return events_matched_; }
-    std::int32_t events_expected() const { return static_cast<std::int32_t>(record_ != nullptr ? record_->events.size() : 0u); }
+    std::int32_t events_expected() const {
+        return static_cast<std::int32_t>(record_ != nullptr ? record_->events.size() + record_->strike_events.size() : 0u);
+    }
     std::int32_t event_mismatches() const { return event_mismatches_; }
     // The first mismatching events (expected / got as text) for the log: at most replay_max_mismatches.
     std::int32_t mismatch_lines() const { return mismatch_count_; }
@@ -532,6 +776,8 @@ public:
 private:
     void check_marks(const FeelLab& lab);
     void compare_events(const FeelLab& lab);
+    void compare_strike_events(const FeelLab& lab);
+    void apply_retune(FeelLab& lab, const FeelRetune& r);
     void add_mismatch(const std::string& line);
 
     const FeelRecord* record_ = nullptr;
@@ -539,6 +785,7 @@ private:
     std::uint32_t done_ = 0;
     std::size_t next_retune_ = 0;
     std::size_t next_event_ = 0;
+    std::size_t next_strike_event_ = 0;
     std::int32_t hit_count_ = 0;
     std::array<std::int32_t, 16> hits_ = {};
     std::array<bool, 16> hit_ok_ = {};

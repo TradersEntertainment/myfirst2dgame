@@ -15,8 +15,10 @@
 
 #include "CoreMinimal.h"
 #include "Containers/StringConv.h"
+#include "Misc/CommandLine.h"
 #include "Misc/DateTime.h"
 #include "Misc/FileHelper.h"
+#include "Misc/Parse.h"
 #include "Misc/Paths.h"
 
 #include "Shell/SunturnDiagnostics.h"
@@ -260,6 +262,11 @@ namespace
 		case stdemo::LabTint::Coat:    return TEXT("coat");
 		case stdemo::LabTint::Pole:    return TEXT("pole");
 		case stdemo::LabTint::Brass:   return TEXT("brass");
+		case stdemo::LabTint::Chalk:   return TEXT("chalk");    // phase B: zone 2's moving parts
+		case stdemo::LabTint::Iron:    return TEXT("iron");
+		case stdemo::LabTint::Glass:   return TEXT("glass");
+		case stdemo::LabTint::Polish:  return TEXT("polish");
+		case stdemo::LabTint::Pigeon:  return TEXT("pigeon");
 		default:                       return TEXT("body");
 		}
 	}
@@ -1212,6 +1219,21 @@ void FSunturnProbe::LoadFeelLab(const st::json::Value* Root, FSunturnDiagnostics
 		{
 			Diag.Warn(FString(TEXT("feel lab: ")) + SunturnFiles::Utf8ToString(Line));
 		}
+		// -SunturnFeelPhase=A (Hisset.bat A): rounds 0 and A on this build: zone 1's start and the strike
+		// layer off (a format-1 session record, as phase A wrote). Otherwise phase B: a session begins at
+		// zone 2's west end, 0.7 m before the first lamp post (E returns there).
+		FString FeelPhaseText;
+		const bool bFeelPhaseA = FParse::Value(FCommandLine::Get(), TEXT("SunturnFeelPhase="), FeelPhaseText) &&
+			(FeelPhaseText == TEXT("A") || FeelPhaseText == TEXT("a"));
+		if (bFeelPhaseA)
+		{
+			FeelLab.set_strike_layer(false);
+			Diag.Info(TEXT("feel lab: -SunturnFeelPhase=A - zone 1's start, the strike layer off (rounds 0 and A)"));
+		}
+		else
+		{
+			Strip.start = Strip.start_b;
+		}
 		FeelLab.init(Strip, Feel, FeelText);
 		FeelLab.set_camera_params(Camera);
 		// The owner's session record (replayed natively by native/demo feel_tool replay <file>).
@@ -1235,6 +1257,10 @@ void FSunturnProbe::LoadFeelLab(const st::json::Value* Root, FSunturnDiagnostics
 		{
 			Diag.Warn(FString::Printf(TEXT("feel lab: probe_feel.json's collision differs from the compiled strip (%s): this session's record will not replay"),
 				*SunturnFiles::Utf8ToString(Why)));
+		}
+		if (stdemo::strike_world_hash(Strip.world) != stdemo::strike_world_hash(stdemo::default_strip().world))
+		{
+			Diag.Warn(TEXT("feel lab: probe_feel.json's \"strike\" differs from the compiled zone 2: it applies at the next start, and this session's record will not replay"));
 		}
 		FeelLab.set_strip(Strip);
 		FeelLab.set_camera_params(Camera);
@@ -1285,7 +1311,7 @@ void FSunturnProbe::LoadFeelLab(const st::json::Value* Root, FSunturnDiagnostics
 	}
 	DemoGlows.Reset();
 	DemoMotes.Reset();
-	Status += TEXT("; feel lab strip (phase A)");
+	Status += TEXT("; feel lab strip (phases A and B)");
 }
 
 void FSunturnProbe::UpdateFeelLab(float DeltaSeconds, const FSunturnInput& Input, FSunturnFrame& Out)
@@ -1307,7 +1333,9 @@ void FSunturnProbe::UpdateFeelLab(float DeltaSeconds, const FSunturnInput& Input
 	}
 	LogFeelLab();
 	DrawFeelLab(Out);
-	Out.Rumble.Low = FeelLab.rumble().low;     // the rumble test page (phase 0); the body sends none in phase A
+	// Two motor levels this frame: the rumble test page's while it is open (phase 0), otherwise the
+	// feedback mixer's (phase B: st::feedback_take_frame, ACTION 6.1). The shell decides nothing about them.
+	Out.Rumble.Low = FeelLab.rumble().low;
 	Out.Rumble.High = FeelLab.rumble().high;
 	if (bFeelRecording && TimeSeconds >= FeelNextSaveAt)
 	{
@@ -1326,6 +1354,26 @@ void FSunturnProbe::LogFeelLab()
 			continue;
 		}
 		UE_LOG(LogSunturn, Log, TEXT("lab %.2fs: %s"), double(Ev.step) / 120.0, *SunturnFiles::Utf8ToString(stdemo::lab_event_text(Ev)));
+	}
+	// Phase B: every strike event, and the cues of the feedback (the pattern started with its two peaks;
+	// the sub-bass layer and the flash of 6.5, which this shell has no sound for yet: logged only).
+	for (int32 Index = 0; Index < FeelLab.strike_event_count(); ++Index)
+	{
+		const stdemo::LabStrikeEvent& Ev = FeelLab.strike_event_at(Index);
+		UE_LOG(LogSunturn, Log, TEXT("lab %.2fs: %s"), double(Ev.step) / 120.0,
+			*SunturnFiles::Utf8ToString(stdemo::lab_strike_event_text(Ev, FeelLab.world())));
+	}
+	for (int32 Index = 0; Index < FeelLab.cue_count(); ++Index)
+	{
+		UE_LOG(LogSunturn, Log, TEXT("lab feedback: %s"), *SunturnFiles::Utf8ToString(stdemo::lab_cue_text(FeelLab.cue_at(Index), FeelLab.world())));
+	}
+	// A stand-in contact sound until the strike has its own (ACTION 6.5: the sound carries the weight on a
+	// keyboard): one click per contact pattern and one per delayed flash (the refusal's "no" clicks twice).
+	// The director plays them through the verified one-shot path (USunturnAudio::PlayUi).
+	FeelSounds.Reset();
+	for (int32 Index = 0; Index < FeelLab.contact_clicks() && Index < 4; ++Index)
+	{
+		FeelSounds.Add(FString(TEXT("ui_select")));
 	}
 	if (FeelLab.page_item_changed())
 	{
@@ -1410,6 +1458,50 @@ void FSunturnProbe::DrawFeelLab(FSunturnFrame& Out)
 	Out.Lights.Reset();
 	Out.Ambience.Reset();
 	DemoGlows.Reset();
+
+	// ---- phase B: zone 2's moving parts (lanterns, the bell, the signs swing; the pigeon), its light
+	// (flames in their hour's colour, the glints of A9.3, the 2-frame flash of 6.5) and the lamps' lights;
+	// the same shapes, glow quads and point lights the garden already draws ----
+	FeelLab.world_view(FeelWorld);
+	for (int32 Index = 0; Index < FeelWorld.part_count && Index < stdemo::lab_max_world_parts; ++Index)
+	{
+		const stdemo::LabPart& Part = FeelWorld.parts[std::size_t(Index)];
+		FSunturnDynamicState State;
+		State.Id = 300 + Part.id;
+		State.AssetId = FeelShapeAsset(Part.shape);
+		const FString* Tint = FeelLooks.Find(FString(FeelTintKey(Part.tint)));
+		State.TintHex = (Tint != nullptr) ? *Tint : FString(TEXT("#ECE7DD"));
+		State.bCastShadows = true;
+		State.Xform.Pos = ToS(Part.base);
+		State.Xform.Scale = FSunturnVecS(Part.size.x, Part.size.y, Part.size.z);
+		State.Xform.Rot = MakeRotation(0.0f, 0.0f, Part.roll_deg);
+		Out.Dynamics.Add(State);
+	}
+	for (int32 Index = 0; Index < FeelWorld.glow_count && Index < stdemo::lab_max_glows; ++Index)
+	{
+		const stdemo::LabGlow& G = FeelWorld.glows[std::size_t(Index)];
+		FSunturnGlowState Glow;
+		Glow.Id = 600 + G.id;
+		Glow.Pos = ToS(G.pos);
+		Glow.SizeX = G.size;
+		Glow.SizeY = G.size;
+		Glow.Color = FLinearColor(G.r, G.g, G.b);
+		Glow.Intensity = G.intensity;
+		DemoGlows.Add(Glow);
+	}
+	for (int32 Index = 0; Index < FeelWorld.light_count && Index < stdemo::lab_max_lights; ++Index)
+	{
+		const stdemo::LabLight& L = FeelWorld.lights[std::size_t(Index)];
+		FSunturnLightState Light;
+		Light.Id = 5100 + L.id;
+		Light.Pos = ToS(L.pos);
+		Light.Color = FLinearColor(L.r, L.g, L.b);
+		Light.IntensityCd = L.candela;
+		Light.RadiusM = L.radius;
+		Light.SourceRadiusM = 0.02f;
+		Light.bShadows = false;
+		Out.Lights.Add(Light);
+	}
 }
 
 bool FSunturnProbe::LoadFeelReplay(const FString& DataDir, const FString& FileName, FSunturnDiagnostics& Diag)

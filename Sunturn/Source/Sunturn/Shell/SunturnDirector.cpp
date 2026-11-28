@@ -371,6 +371,13 @@ void ASunturnDirector::Tick(float DeltaSeconds)
 		else
 		{
 			Probe.Update(DeltaSeconds, Input, Frame);
+			if (Probe.IsFeelLab() && Audio != nullptr)
+			{
+				for (const FString& SoundId : Probe.GetFeelSounds())
+				{
+					Audio->PlayUi(SoundId);   // the feel lab's stand-in contact click (phase B)
+				}
+			}
 		}
 		Scenery->ApplyStatics(Frame.Statics, Frame.StaticEmission, Frame.StaticRevision);
 		Scenery->ApplyDynamics(Frame.Dynamics);

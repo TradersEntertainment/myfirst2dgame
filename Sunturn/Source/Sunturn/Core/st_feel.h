@@ -17,6 +17,7 @@
 // Portable C++17/20 (TECH_SPEC 4.1). No allocation except in parse_feel / the text helpers.
 #pragma once
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <string>
@@ -108,9 +109,216 @@ struct FeelBody {
     float footstep_run_stride = 1.25f;    // [lab] m between footsteps at run speed
 };
 
+// ---- the feedback (feel lab phase B; ACTION 6.1 rumble, 6.2 / A8 hit-stop, 6.3 camera, 6.5 keyboard) ----
+// Read by Core/st_feedback (the mixer, the hit-stop clock, the kicks, the keyboard substitutes).
+
+enum class FeedbackMotor : std::uint8_t { Low, High };   // low = large / heavy ("L"), high = small / thin ("H")
+
+// One envelope piece on one motor, in steps from the start of the pattern: attack (linear from 0 up to
+// peak; 0 = start at peak), hold at peak, release (linear toward 0). The shape and its arithmetic are
+// those of the phase 0 rumble page (Shell/Demo/st_rumble_page RumbleSegment), so a pattern plays bit for
+// bit as the owner felt it there.
+struct RumblePiece {
+    FeedbackMotor motor = FeedbackMotor::High;
+    std::int32_t start = 0;
+    float peak = 0.0f;
+    std::int32_t attack = 0;
+    std::int32_t hold = 0;
+    std::int32_t release = 0;
+};
+
+constexpr std::int32_t rumble_max_pieces = 8;
+
+// A pattern of ACTION 6.1 with its mixer class (0..3; 6.1's "Class" column).
+struct RumblePattern {
+    std::int32_t rumble_class = 2;
+    std::int32_t piece_count = 0;
+    std::array<RumblePiece, rumble_max_pieces> pieces = {};
+};
+
+// The fixed-shape rows of ACTION 6.1 (the landing is parametric: FeelFeedback landing_*). JSON keys:
+// rumble_pattern_key. Rows authored per person (calmed, a reunion) and the story rows (the reserved peak,
+// F's clock) are not here: their phases add them.
+enum class RumblePatternId : std::uint8_t {
+    Cap,
+    Takeoff,               // the lab variant only (takeoff_rumble 1); ACTION: none
+    Roll,
+    FlameGives,
+    PoleTakesCopy,
+    PoleTakesFromYounger,
+    DryTock,
+    Refused,
+    Iron,                  // a sweep on iron or a sign (ring + hitch)
+    PlantOrdinary,
+    PlantPerfect,
+    VaultPlant,
+    VaultTick,
+    VaultPerfectRelease,
+    Bell,
+    KaraltiWrongHour,
+    KaraltiLift,
+    KaraltiReach,
+    KaraltiCloses,
+    SocketPlant,
+    SocketHoodOpen,
+    PerfectHoldClick,
+    SocketRelease,
+    ActionPeak,
+    Exhale,
+    Count
+};
+constexpr std::size_t rumble_pattern_count = static_cast<std::size_t>(RumblePatternId::Count);
+
+// The ACTION 6.1 values (the compiled defaults; equal to feel.json "feedback.patterns").
+std::array<RumblePattern, rumble_pattern_count> rumble_pattern_defaults();
+std::string_view rumble_pattern_key(RumblePatternId id);   // "plant_perfect"
+
+// Every scalar tunable of the feedback. [lab] = not stated by ACTION (an engineering choice).
+// The largest hitstop_many_count the loader accepts: st_feedback remembers feedback_contact_memory (8)
+// freeze contacts, so a count above 8 + 1 could never take effect (st_feedback.h checks this).
+constexpr std::int32_t feel_hitstop_many_count_max = 9;
+
+struct FeelFeedback {
+    // 6.1 the mixer
+    float level_floor = 0.12f;               // below it a motor sends 0 (re-measured in PC round 0)
+    std::int32_t pulse_floor_low_ms = 67;    // a low-motor pulse lasts at least this (delivered ms; 8 steps)
+    std::int32_t pulse_floor_high_ms = 33;   // a high-motor pulse lasts at least this (4 steps)
+    float duck_level = 0.30f;                // a class-3 pattern ducks classes 0-1 to this ...
+    std::int32_t duck_steps = 18;            // ... for this many steps from its start
+    std::int32_t silence_steps = 36;         // after a peak / an exhale: classes 0-1 silent this long
+    std::int32_t link_bonus_from = 2;        // the link bonus starts at this link
+    float link_bonus_high = 0.02f;           // + per link on the high motor ...
+    float link_bonus_low = 0.016f;           // ... and on the low motor
+    float link_bonus_high_cap = 0.10f;
+    float link_bonus_low_cap = 0.08f;
+    float strength_weight = 0.0f;            // [lab] how much StrikeEvent::strength scales a pattern:
+                                             // scale = 1 - weight (1 - strength). 0 = every pattern plays as
+                                             // ACTION 6.1 and the phase 0 page wrote it (the grade is already
+                                             // the pattern: plant ordinary / perfect); 1 = scaled by strength
+    // 6.1 the landing: L = low_base + low_gain k, hold hold_base + hold_gain k, release; H from a hard landing;
+    // k = clamp((v - k_from) / k_span, 0, 1); nothing below min_speed
+    float landing_min_speed = 4.0f;
+    float landing_k_from = 6.0f;
+    float landing_k_span = 3.5f;
+    float landing_low_base = 0.15f;
+    float landing_low_gain = 0.55f;
+    float landing_hold_base = 8.0f;
+    float landing_hold_gain = 8.0f;
+    std::int32_t landing_release = 6;
+    float landing_high = 0.20f;
+    std::int32_t landing_high_hold = 4;
+    std::int32_t takeoff_rumble = 0;         // 1 = the lab variant (take-off H 0.15 hold 4); ACTION: none
+
+    // 6.2 / A8 hit-stop: steps, even, 0 or >= hitstop_min (a load error otherwise)
+    std::int32_t hitstop_dry_tock = 4;
+    std::int32_t hitstop_iron = 4;           // also a swinging sign [lab: a sign is iron]
+    std::int32_t hitstop_refused = 4;
+    std::int32_t hitstop_flame_gives = 6;
+    std::int32_t hitstop_pole_takes = 6;
+    std::int32_t hitstop_bell = 8;
+    std::int32_t hitstop_plant_ordinary = 6;
+    std::int32_t hitstop_plant_perfect = 8;
+    std::int32_t hitstop_vault_plant = 4;
+    std::int32_t hitstop_hook_catch = 4;
+    std::int32_t hitstop_socket_release = 12;
+    std::int32_t hitstop_perfect_hold_release = 16;
+    std::int32_t hitstop_min = 4;            // A8.4: 4 or more, or 0
+    std::int32_t hitstop_repeat_window = 30; // a second contact within this gets max(min, half, even)
+    std::int32_t hitstop_many_window = 60;   // hitstop_many_count contacts within this get min each
+    std::int32_t hitstop_many_count = 3;     // at most feel_hitstop_many_count_max (st_feedback remembers 8)
+    std::int32_t hitstop_cap = 16;           // at most this many frozen steps ...
+    std::int32_t hitstop_cap_window = 120;   // ... in any rolling window of this many steps
+    float shiver_amplitude = 0.006f;         // A8.3 m, decaying to 0 over the freeze
+
+    // 6.3 camera kicks (one cycle: out on the contact step, back over kick_steps) and trauma shake
+    float kick_plant = 0.025f;               // m down
+    float kick_sweep = 0.010f;               // m along the strike
+    float kick_vault_release = 0.020f;       // m back
+    float kick_hard_landing = 0.030f;        // m down (>= the body's hard landing speed)
+    std::int32_t kick_steps = 10;
+    float kick_cap = 0.040f;                 // m, the summed kicks never exceed it
+    float trauma_bell = 0.15f;
+    float trauma_peak = 0.30f;
+    float trauma_decay = 0.3f;               // [lab] trauma lost per second (a bell's 0.15 settles in 0.5 s)
+    float shake_max_offset = 0.040f;         // [lab] m at trauma 1 (offset = trauma x this), within the cap
+    float shake_max_roll_deg = 0.30f;        // deg at trauma 1 (6.3 cap 0.3 deg)
+    float shake_noise_hz = 12.0f;            // [lab] value-noise rate
+
+    // 6.5 keyboard substitutes (stay on for pad players too)
+    std::int32_t sub_bass_min_ms = 60;       // the sub-bass layer under a low-motor pulse lasts 60..150 ms
+    std::int32_t sub_bass_max_ms = 150;
+    float sub_bass_hz_light = 80.0f;         // at a weak pulse ...
+    float sub_bass_hz_heavy = 40.0f;         // ... at a full one (40-80 Hz)
+    std::int32_t flash_frames = 2;           // the emissive flash on the struck polished spot (rendered frames)
+
+    std::array<RumblePattern, rumble_pattern_count> patterns = rumble_pattern_defaults();
+};
+
+// ---- the strike and the plant (feel lab phase B; ACTION 2.5, A2, A3, A9, A10.3, the cap, the put-out) ----
+// Read by Core/st_strike. Angles in degrees of the facing horizontal (+ up); timers in steps at 120 Hz.
+struct FeelStrike {
+    // 2.5 the sweep, grounded and airborne (A2.1)
+    std::int32_t sweep_startup_steps = 3;
+    std::int32_t sweep_active_steps = 8;
+    std::int32_t sweep_recovery_steps = 14;
+    std::int32_t sweep_rearm_steps = 6;   // the next strike may start this many steps into recovery
+    float sweep_run_mult = 0.85f;         // grounded: she keeps running at 85 % (an upper-body layer)
+    float shoulder_height = 1.38f;        // m above the feet: the arc's centre
+    float ground_radius = 1.75f;          // m
+    float ground_lo_deg = -35.0f;
+    float ground_hi_deg = 80.0f;
+    float air_radius = 1.90f;             // m
+    float air_lo_deg = -75.0f;
+    float air_hi_deg = 40.0f;
+    float air_falling_centre_deg = -30.0f;  // the centre used for choosing while vy < 0 (else the arc's middle)
+    // A2.2 / A2.3 choosing
+    float ahead_bonus_deg = 10.0f;        // a target ahead of her motion
+    float ahead_min_speed = 0.5f;         // [lab] m/s: when slower, "her motion" is her facing
+    float overwrite_margin_deg = 10.0f;   // A2.3
+    // A2.6 the hitch
+    float hitch_vy = 1.8f;                // m/s: vy = max(vy, this), once per fixture per breath
+    // 2.5 / A3 the plant
+    std::int32_t plant_startup_steps = 2; // the pose's lead-in; the capsule looks from the press step, so a
+                                          // press on the resolve step is perfect (A3.5's "0 steps before")
+    std::int32_t plant_seek_steps = 30;
+    std::int32_t plant_latch_steps = 60;  // A3.2
+    float plant_depth = 1.10f;            // m: the capsule straight down from her feet
+    float plant_half_width = 0.45f;       // m sideways (also the latch's hold, A3.2)
+    float plant_resolve_height = 0.15f;   // m: feet within this above the iron's top resolve (A3.3)
+    float plant_apex_ordinary = 1.00f;    // m above the iron's top (A3.4)
+    float plant_apex_perfect = 1.35f;
+    float plant_vx_keep = 0.9f;           // ordinary: vx x 0.9
+    float plant_perfect_vx_add = 0.4f;    // perfect: keeps vx and adds this ...
+    float plant_perfect_vx_cap = 4.4f;    // ... capped at max(this, the breath's run cap)
+    std::int32_t plant_perfect_steps = 10;  // A3.5: the press 0..this many steps before the resolve step
+    // A10.3 the check-swing
+    float check_swing_margin = 0.25f;     // m around the arc / the capsule
+    std::int32_t gather_steps = 30;       // 0.25 s, no contact
+    // 2.2 / 2.5 the cap and the put-out (R10)
+    std::int32_t cap_steps = 8;           // the thumb flick (presentation)
+    std::int32_t put_out_steps = 72;      // the cap held 0.6 s
+    float put_out_range = 1.2f;           // m, horizontal, to a lamp's flame or Lokum's
+    float put_out_height = 3.2f;          // [lab] m: the flame at most this far above her feet (the pole reaches it)
+    float standing_speed = 0.5f;          // A13.1: standing fire acts need her slower than this
+    // A9.2 / A9.3 / A10.6 the read
+    float polish_min = 0.12f;             // m: every strike point's polished patch (check_strike_world)
+    float window_clear = 1.5f;            // m: no strike point this near an occupied window
+    std::int32_t glint_steps = 4;         // the 2-frame (60 Hz) glint on entering strike reach
+    float glint_lookahead = 0.4f;         // s: the soft glint on plant points the capsule will meet
+    // presentation of the struck (A8.3: lamps, bells and signs swing on their brackets 2-3 s)
+    float swing_impulse = 0.9f;           // [lab] rad/s given by a contact, along the strike
+    float swing_frequency = 0.9f;         // [lab] Hz
+    float swing_decay = 2.5f;             // [lab] s to fall below 5 %
+    // StrikeEvent::strength (st_strike_events.h)
+    float edge_strength = 0.7f;           // [lab] a sweep contact at the arc's edge (1.0 at its centre)
+    float plant_ordinary_strength = 0.75f;  // [lab] (perfect 1.0)
+};
+
 struct Feel {
     std::int32_t version = 1;
     FeelBody body;
+    FeelStrike strike;         // phase B (ACTION 2.5, A2, A3); the file's "strike" section
+    FeelFeedback feedback;     // phase B (ACTION 6); the file's "feedback" section
     std::string preset;        // the presets applied ("" = the base values; "1+4" = presets 1 and 4)
     std::uint64_t source_hash = 0;  // feel_text_hash of the text it was parsed from (0 = defaults)
 };
@@ -164,5 +372,26 @@ bool feel_body_equal(const FeelBody& a, const FeelBody& b);
 std::string feel_body_diff(const FeelBody& a, const FeelBody& b);
 // One "key value" line per field, for the F1 overlay ("run_speed 3.6").
 void append_feel_body_lines(std::string& out, const FeelBody& b);
+
+// The same for "strike" (FeelStrike, keys in file order). parse_feel reads the optional top-level
+// "strike" object: a missing key warns and keeps its compiled default; an unknown key, a non-number or
+// a value out of range is an error (nothing applied).
+std::size_t feel_strike_field_count();
+FeelFieldInfo feel_strike_field(std::size_t i);
+float feel_strike_get(const FeelStrike& s, std::size_t i);
+bool feel_strike_set(FeelStrike& s, std::size_t i, float v);
+bool feel_strike_equal(const FeelStrike& a, const FeelStrike& b);
+std::string feel_strike_diff(const FeelStrike& a, const FeelStrike& b);
+void append_feel_strike_lines(std::string& out, const FeelStrike& s);
+
+// The same for the scalar feedback fields (keys inside "feedback", file order).
+std::size_t feel_feedback_field_count();
+FeelFieldInfo feel_feedback_field(std::size_t i);
+float feel_feedback_get(const FeelFeedback& f, std::size_t i);
+bool feel_feedback_set(FeelFeedback& f, std::size_t i, float v);
+// Scalars and every pattern piece.
+bool feel_feedback_equal(const FeelFeedback& a, const FeelFeedback& b);
+std::string feel_feedback_diff(const FeelFeedback& a, const FeelFeedback& b);
+void append_feel_feedback_lines(std::string& out, const FeelFeedback& f);
 
 }  // namespace st

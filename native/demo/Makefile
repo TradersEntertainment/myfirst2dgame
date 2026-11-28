@@ -6,8 +6,10 @@
 #                                     the feel lab's rumble test page (rumble_tests, test_rumble_page.cpp),
 #                                     the feel lab strip (feel_tests, test_feel_lab.cpp; the play-through of
 #                                     phase A and its record must equal the committed files; probe_feel.json
-#                                     must equal what feel_tool writes; the committed record must replay)
-#   make -C native/demo feel_playthrough   regenerate feel_playthrough_A.txt and its record (gcc20)
+#                                     must equal what feel_tool writes; the committed record must replay),
+#                                     phase B (feel_b_tests, test_feel_b.cpp; feel_playthrough_B.txt and its
+#                                     format-2 record must equal the committed files and replay; --trace feel twice)
+#   make -C native/demo feel_playthrough   regenerate feel_playthrough_A.txt, _B.txt and their records (gcc20)
 #   make -C native/demo probe_feel    regenerate Sunturn/Content/Sunturn/Data/probe_feel.json (gcc20)
 #   make -C native/demo feel_previews regenerate previews/feel_lab/*.png (draw_feel.py, needs the venv)
 #   make -C native/demo playthrough   regenerate native/demo/playthrough.txt (gcc20)
@@ -29,10 +31,11 @@ DATA     := $(REPO)/Sunturn/Content/Sunturn/Data
 REPLAY   := $(DATA)/probe_demo_replay.txt
 FEEL_REPLAY := $(DATA)/feel_playthrough_A_replay.txt
 FEEL_PROBE  := $(DATA)/probe_feel.json
+FEEL_REPLAY_B := $(DATA)/feel_playthrough_B_replay.txt
 
 DEMO_SRC := $(sort $(wildcard $(DEMO_DIR)/*.cpp))
 CORE_SRC := $(CORE_DIR)/st_math.cpp $(CORE_DIR)/st_str.cpp $(CORE_DIR)/st_json.cpp \
-            $(CORE_DIR)/st_feel.cpp $(CORE_DIR)/st_body.cpp
+            $(CORE_DIR)/st_feel.cpp $(CORE_DIR)/st_body.cpp $(CORE_DIR)/st_strike.cpp $(CORE_DIR)/st_feedback.cpp
 
 WARN := -fno-exceptions -fno-rtti -Wall -Wextra -Wpedantic -Wshadow -Wundef -Wconversion \
         -Wsign-conversion -Wfloat-conversion -Wdouble-promotion -Werror
@@ -93,16 +96,20 @@ $(BUILD)/$(1)/rumble_tests: $$($(1)_OBJ) $(BUILD)/$(1)/tools/test_rumble_page.o
 	@echo "  LD  [$(1)] rumble_tests"
 	@$$($(1)_CXX) $$($(1)_FLAGS) $$^ $$($(1)_LDFLAGS) -o $$@
 
-$(BUILD)/$(1)/feel_tests: $$($(1)_OBJ) $(BUILD)/$(1)/tools/test_feel_lab.o $(BUILD)/$(1)/tools/feel_script.o
+$(BUILD)/$(1)/feel_tests: $$($(1)_OBJ) $(BUILD)/$(1)/tools/test_feel_lab.o $(BUILD)/$(1)/tools/feel_script.o $(BUILD)/$(1)/tools/feel_script_b.o
 	@echo "  LD  [$(1)] feel_tests"
 	@$$($(1)_CXX) $$($(1)_FLAGS) $$^ $$($(1)_LDFLAGS) -o $$@
 
-$(BUILD)/$(1)/feel_tool: $$($(1)_OBJ) $(BUILD)/$(1)/tools/feel_tool.o $(BUILD)/$(1)/tools/feel_script.o
+$(BUILD)/$(1)/feel_b_tests: $$($(1)_OBJ) $(BUILD)/$(1)/tools/test_feel_b.o $(BUILD)/$(1)/tools/feel_script.o $(BUILD)/$(1)/tools/feel_script_b.o
+	@echo "  LD  [$(1)] feel_b_tests"
+	@$$($(1)_CXX) $$($(1)_FLAGS) $$^ $$($(1)_LDFLAGS) -o $$@
+
+$(BUILD)/$(1)/feel_tool: $$($(1)_OBJ) $(BUILD)/$(1)/tools/feel_tool.o $(BUILD)/$(1)/tools/feel_script.o $(BUILD)/$(1)/tools/feel_script_b.o
 	@echo "  LD  [$(1)] feel_tool"
 	@$$($(1)_CXX) $$($(1)_FLAGS) $$^ $$($(1)_LDFLAGS) -o $$@
 
 run-$(1): $(BUILD)/$(1)/demo_tests $(BUILD)/$(1)/demo_tool $(BUILD)/$(1)/replay_tests $(BUILD)/$(1)/rumble_tests \
-          $(BUILD)/$(1)/feel_tests $(BUILD)/$(1)/feel_tool
+          $(BUILD)/$(1)/feel_tests $(BUILD)/$(1)/feel_tool $(BUILD)/$(1)/feel_b_tests
 	@$(BUILD)/$(1)/demo_tests --data $(DATA) > $(BUILD)/$(1)/test.log 2>&1 || \
 	  (cat $(BUILD)/$(1)/test.log; echo "*** demo tests FAILED in configuration $(1)"; exit 1)
 	@tail -n 1 $(BUILD)/$(1)/test.log | sed 's/^/        [$(1)] /'
@@ -152,22 +159,49 @@ run-$(1): $(BUILD)/$(1)/demo_tests $(BUILD)/$(1)/demo_tool $(BUILD)/$(1)/replay_
 	  (diff $(FEEL_PROBE) $(BUILD)/$(1)/probe_feel.json | head -n 20; \
 	   echo "*** Content/Sunturn/Data/probe_feel.json differs from what feel_tool writes (make -C native/demo probe_feel)"; exit 1)
 	@echo "        [$(1)] probe_feel.json: identical to what feel_tool writes"
+	@$(BUILD)/$(1)/feel_b_tests --data $(DATA) > $(BUILD)/$(1)/feel_b_test.log 2>&1 || \
+	  (cat $(BUILD)/$(1)/feel_b_test.log; echo "*** feel lab phase B tests FAILED in configuration $(1)"; exit 1)
+	@tail -n 1 $(BUILD)/$(1)/feel_b_test.log | sed 's/^/        [$(1)] /'
+	@$(BUILD)/$(1)/feel_tool play-b --data $(DATA) --record $(BUILD)/$(1)/feel_playthrough_B_replay.txt > $(BUILD)/$(1)/feel_playthrough_B.txt 2>&1 || \
+	  (cat $(BUILD)/$(1)/feel_playthrough_B.txt; echo "*** feel play-through B FAILED in configuration $(1)"; exit 1)
+	@cmp -s $(BUILD)/$(1)/feel_playthrough_B.txt feel_playthrough_B.txt || \
+	  (diff feel_playthrough_B.txt $(BUILD)/$(1)/feel_playthrough_B.txt | head -n 20; \
+	   echo "*** the feel play-through B of $(1) differs from native/demo/feel_playthrough_B.txt (make -C native/demo feel_playthrough)"; exit 1)
+	@echo "        [$(1)] feel play-through B: every phase B verb, identical to feel_playthrough_B.txt"
+	@cmp -s $(BUILD)/$(1)/feel_playthrough_B_replay.txt $(FEEL_REPLAY_B) || \
+	  (diff $(FEEL_REPLAY_B) $(BUILD)/$(1)/feel_playthrough_B_replay.txt | head -n 20; \
+	   echo "*** the feel record B of $(1) differs from Content/Sunturn/Data/feel_playthrough_B_replay.txt (make -C native/demo feel_playthrough)"; exit 1)
+	@$(BUILD)/$(1)/feel_tool replay $(FEEL_REPLAY_B) > $(BUILD)/$(1)/feel_replay_b.log 2>&1 || \
+	  (cat $(BUILD)/$(1)/feel_replay_b.log; echo "*** the committed feel record B does not replay in configuration $(1)"; exit 1)
+	@echo "        [$(1)] feel record B: identical to Content/Sunturn/Data/feel_playthrough_B_replay.txt, replays byte for byte"
+	@$(BUILD)/$(1)/feel_tool play-b --data $(DATA) --trace feel $(BUILD)/$(1)/feel_b_trace_1.txt > /dev/null 2>&1 && \
+	 $(BUILD)/$(1)/feel_tool play-b --data $(DATA) --trace feel $(BUILD)/$(1)/feel_b_trace_2.txt > /dev/null 2>&1 && \
+	 $(BUILD)/$(1)/feel_tool replay $(FEEL_REPLAY_B) --trace feel $(BUILD)/$(1)/feel_b_trace_r.txt > /dev/null 2>&1 || \
+	  (echo "*** feel_tool play-b --trace feel FAILED in configuration $(1)"; exit 1)
+	@test -s $(BUILD)/$(1)/feel_b_trace_1.txt && cmp -s $(BUILD)/$(1)/feel_b_trace_1.txt $(BUILD)/$(1)/feel_b_trace_2.txt && \
+	 cmp -s $(BUILD)/$(1)/feel_b_trace_1.txt $(BUILD)/$(1)/feel_b_trace_r.txt || \
+	  (echo "*** --trace feel (phase B): the play-through twice and its record replayed traced differently in configuration $(1)"; exit 1)
+	@echo "        [$(1)] --trace feel (phase B): the play-through twice and its record replayed give byte-equal body, strike and feedback traces"
 
 -include $$($(1)_OBJ:.o=.d) $(BUILD)/$(1)/tools/test_demo.d $(BUILD)/$(1)/tools/demo_tool.d \
          $(BUILD)/$(1)/tools/demo_script.d $(BUILD)/$(1)/tools/test_replay.d $(BUILD)/$(1)/tools/test_rumble_page.d \
-         $(BUILD)/$(1)/tools/test_feel_lab.d $(BUILD)/$(1)/tools/feel_script.d $(BUILD)/$(1)/tools/feel_tool.d
+         $(BUILD)/$(1)/tools/test_feel_lab.d $(BUILD)/$(1)/tools/feel_script.d $(BUILD)/$(1)/tools/feel_tool.d \
+         $(BUILD)/$(1)/tools/feel_script_b.d $(BUILD)/$(1)/tools/test_feel_b.d
 endef
 
 $(foreach c,$(CONFIGS),$(eval $(call CONFIG_RULES,$(c))))
 
 all: $(foreach c,$(CONFIGS),$(BUILD)/$(c)/demo_tests $(BUILD)/$(c)/demo_tool $(BUILD)/$(c)/replay_tests $(BUILD)/$(c)/rumble_tests \
-     $(BUILD)/$(c)/feel_tests $(BUILD)/$(c)/feel_tool)
+     $(BUILD)/$(c)/feel_tests $(BUILD)/$(c)/feel_tool $(BUILD)/$(c)/feel_b_tests)
 
 lint:
 	@python3 $(REPO)/native/lint_core.py $(DEMO_DIR)
 
 test: lint
 	@$(MAKE) --no-print-directory -j$(JOBS) $(foreach c,$(CONFIGS),run-$(c))
+	@for c in $(CONFIGS); do cmp -s $(BUILD)/gcc20/feel_b_trace_1.txt $(BUILD)/$$c/feel_b_trace_1.txt || \
+	  { echo "*** --trace feel (phase B): configuration $$c traced differently from gcc20"; exit 1; }; done
+	@echo "        [all] --trace feel (phase B): byte-equal across $(CONFIGS)"
 	@echo "demo: all configurations passed ($(CONFIGS))"
 
 playthrough: $(BUILD)/gcc20/demo_tool
@@ -184,6 +218,8 @@ previews: $(BUILD)/gcc20/demo_tool
 feel_playthrough: $(BUILD)/gcc20/feel_tool
 	@$(BUILD)/gcc20/feel_tool play --data $(DATA) --record $(FEEL_REPLAY) > feel_playthrough_A.txt
 	@echo "wrote native/demo/feel_playthrough_A.txt and Sunturn/Content/Sunturn/Data/feel_playthrough_A_replay.txt"
+	@$(BUILD)/gcc20/feel_tool play-b --data $(DATA) --record $(FEEL_REPLAY_B) > feel_playthrough_B.txt
+	@echo "wrote native/demo/feel_playthrough_B.txt and Sunturn/Content/Sunturn/Data/feel_playthrough_B_replay.txt"
 
 probe_feel: $(BUILD)/gcc20/feel_tool
 	@$(BUILD)/gcc20/feel_tool probe-json > $(FEEL_PROBE)

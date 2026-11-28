@@ -40,6 +40,8 @@ namespace SunturnRumble
 #include "Shell/SunturnDirector.h"
 #include "Shell/SunturnLog.h"
 
+#include "Core/st_body.h"   // st::stick_in_down_cone: the one down cone, tested natively (ACTION 2.2)
+
 namespace
 {
 	// Analog sticks rest a little off zero; ignore tiny values.
@@ -451,8 +453,9 @@ void ASunturnPlayerController::PollInput()
 	// ---- feel lab (ACTION 2.2, phases 0 and A): new fields only; nothing above changes for the garden ----
 	const float RawStickX = GetInputAnalogKeyState(EKeys::Gamepad_LeftX);
 	const float RawStickY = GetInputAnalogKeyState(EKeys::Gamepad_LeftY);
-	// Down: the stick within 35 degrees of straight down (tan 35 = 0.70), and at least half way.
-	const bool bStickDown = RawStickY <= -0.5f && FMath::Abs(RawStickX) <= 0.7f * FMath::Abs(RawStickY);
+	// Down: the stick within 35 degrees of straight down (tan 35 = 0.70), and at least half way: the core's
+	// function, whose numbers the native tests pin (a 45-degree stick never plants).
+	const bool bStickDown = st::stick_in_down_cone(RawStickX, RawStickY);
 	// The cap's LB counts only while the astrolabe is not raised (LB turns the sky then).
 	const bool bCapPadAllowed = !Pending.bAstrolabe;
 	bool bJumpNow = IsInputKeyDown(EKeys::Gamepad_FaceButton_Bottom) || IsInputKeyDown(EKeys::SpaceBar);

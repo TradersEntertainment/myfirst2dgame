@@ -1,5 +1,11 @@
 # PC round brief, feel lab phase 0: the pad's two motors (rumble)
 
+> **Since feel lab phase B (2026-11-28):** the same build opens the lab in zone 2 with the strike layer on. For this
+> round start it with **`Sunturn\Hisset.bat A`** (a command window), and add **`-SunturnFeelPhase=A`** to every manual
+> command line below that has `-SunturnProbeFile=probe_feel` and no `-SunturnDemoReplay=` (a record chooses its own
+> layer). That gives this round's lab: zone 1's start, the strike layer off, format-1 records. See
+> `feel_lab_pc_roundB.md` (the top).
+
 For the helper session on the owner's PC (Windows 11, UE 5.8.4, MSVC 14.44). Written 2026-11-27 (night) by the
 shell engineer of feel lab phase 0. Background: `docs/handoff/briefs/feel_lab.md` ("Phase 0 - rumble"),
 `docs/design/ACTION.md` 6.1 (the patterns), `docs/design/action/research_haptics.md` 9 (the engine calls),

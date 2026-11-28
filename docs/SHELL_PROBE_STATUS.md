@@ -441,3 +441,40 @@ A test rig for movement (the body of ACTION 2.3 / A1), never a demo of the game.
   `FDateTime::Now().ToString()` as a file-name word; that `EndPlay` runs on a window close and the record is
   written before the process ends; `SaveStringToFile` into `Saved/` every 10 s; the digest of the
   engine replay (positions rounded to millimetres, events within 2 mm); the 21 m framing on the white strip by day.
+
+## 11. Feel lab strip, phase B ("his laboratuvarı": strike and plant) — added 2026-11-28, not yet built on the PC
+
+The strike, the plant and their feedback (ACTION 2.5, 2.6, A2, A3, A8, A9, A10.3, 6.1-6.5) on zone 2 of the same
+strip. PC round: `docs/handoff/briefs/feel_lab_pc_roundB.md`. Still started by `Sunturn/Hisset.bat`.
+
+- **Logic**: the strike and the feedback are core (`Core/st_strike.*`, `Core/st_strike_events.h`, `Core/st_feedback.*`,
+  numbers in `feel.json` "strike" and "feedback"). The lab (`Shell/Demo/st_feel_lab.*`) builds zone 2 as an
+  `st::StrikeWorld` (six lamp posts in the layout of ACTION 2.6, four bollards, a cold bell, two swinging signs, a
+  walking pigeon; `probe_feel.json` "strike"), steps `st::step_strike` after the body with the same input inside the
+  hit-stop clock of `st_feedback` (a frozen step calls `hold_body` / `hold_strike`), and maps the outputs to what the
+  shell already draws. Records are format 2 (`sunturn_feel_replay 2`: the hit-stop setting, strike and feedback
+  tunes, strike events); format-1 records (phase A) still replay, with the strike layer off. Tested natively by
+  `make -C native/demo test` (`feel_b_tests`, `feel_playthrough_B.txt` and its record, the replay, `--trace feel`).
+- **Shell** (`SunturnProbeDemo.cpp`, `SunturnProbe.h`, and two small edits in phase B's closing round named below):
+  a session now starts at zone 2's west end (x 53.3; `-SunturnFeelPhase=A`, `Hisset.bat A`, keeps rounds 0 and A
+  as they were: zone 1's start, the strike layer off, format-1 records); `FeelLab::world_view` gives zone 2's moving parts (lanterns, the bell, the signs swinging on their
+  pivots, the pigeon) as `Out.Dynamics` with ids 300+, its light as glow quads (`DemoGlows`, ids 600+: lit flames in
+  their hour's colour and a warm core, the pole's flame at its tip, the 2-frame glint of A9.3 on a target entering
+  reach, the soft glint of a plant point ahead, the 2-frame emissive flash of 6.5 on a struck polished spot) and
+  the lit lamps' point lights (`Out.Lights`, ids 5100+, no shadows). The still iron (posts, bars, crowns, brackets,
+  bollards, gallows, brass fittings and their polished patches) is `probe_feel.json`'s statics. The two motor levels
+  per frame come from the feedback mixer through `FeelLab::rumble()` into `Frame.Rumble` (the force-feedback branch
+  of phase 0); the camera kicks and the bell's trauma shake move the lab camera's position and target (the roll of
+  6.3 is not sent: `FSunturnCameraState` has no roll). Strike events and feedback cues are logged
+  (`lab 1.23s: contact port flame_gives (post_2.port) ...`, `lab feedback: sub-bass 62 Hz 96 ms ...`): the sub-bass
+  layer and the swell of 6.5 have no sound of their own yet; a **stand-in contact click** (`ui_select`, the garden's
+  verified one-shot `USunturnAudio::PlayUi`) plays once per contact pattern and once per delayed flash, so the
+  refusal's "no" clicks twice (`FSunturnProbe::GetFeelSounds`, played by `ASunturnDirector::Tick`). The controller
+  already read J / LMB / pad X, K / RMB / F / pad LB, S and Space / pad A; its stick-down cone now calls the core's
+  `st::stick_in_down_cone` (the natively tested one) instead of an inline copy of the formula.
+- **No new engine API**: the mock compile needs no new fact.
+- **Unverified (everything Unreal-side)**: the MSVC build of `st_strike`, `st_feedback` and the lab's phase B code;
+  the replay of `feel_playthrough_B_replay.txt` in the engine within its digests and 2 mm; the swinging parts' rolls
+  about their pivots (`MakeRotation` roll about Z, the centred-pivot lift); the glow quads' size and brightness at
+  21 m by day; the pad's two motors playing the mixer's levels; whether the next strikable thing can be named from a
+  still at the real camera.

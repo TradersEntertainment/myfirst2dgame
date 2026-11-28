@@ -7,6 +7,11 @@
 //                                                     --trace feel writes one st::append_body_trace line per
 //                                                     body step: the brief's determinism check runs it twice
 //                                                     and compares the files byte for byte)
+//   feel_tool play-b [--data <dir>] [--record <file>] [--trace feel <file>] [--hitstop on|reduced|off]
+//                                                     the scripted play-through of phase B on zone 2 (prints
+//                                                     native/demo/feel_playthrough_B.txt; --record writes its
+//                                                     format-2 record, Content/Sunturn/Data/feel_playthrough_B_replay.txt;
+//                                                     --trace feel writes body, strike and feedback lines per step)
 //   feel_tool replay <file> [--tolerance <m>] [--trace feel <file>]
 //                                                     plays a record (the owner's session from the PC, or
 //                                                     the play-through's): every mark digest, every event
@@ -21,7 +26,7 @@
 //                                                     for a session. Exit 0 only when every check that counts
 //                                                     passes.
 //   feel_tool probe-json                              writes Content/Sunturn/Data/probe_feel.json to stdout
-//   feel_tool dump-strip | dump-route | dump-arcs | dump-landings [--data <dir>]
+//   feel_tool dump-strip | dump-route | dump-arcs | dump-landings | dump-zone2 | dump-route-b [--data <dir>]
 //                                                     JSON for the diagrams (previews/feel_lab, draw_feel.py)
 //
 // <dir> is Content/Sunturn/Data (feel.json is read from it; default ../../Sunturn/Content/Sunturn/Data).
@@ -38,7 +43,9 @@
 #include "Core/st_body.h"
 #include "Core/st_feel.h"
 #include "Core/st_str.h"
+#include "Core/st_strike.h"
 #include "feel_script.h"
+#include "feel_script_b.h"
 #include "st_feel_lab.h"
 
 namespace {
@@ -136,16 +143,87 @@ std::string collision_json(const st::Collision& c, const std::string& indent) {
     return s;
 }
 
+const char* shape_asset(stdemo::LabShape sh) {
+    switch (sh) {
+        case stdemo::LabShape::Box: return "shape_cube";
+        case stdemo::LabShape::Cylinder: return "shape_cylinder";
+        case stdemo::LabShape::Sphere: return "shape_sphere";
+    }
+    return "shape_cube";
+}
+
+// The tints of the strip's looks (probe_feel.json "looks"; the shell maps LabTint to these keys).
+const char* tint_hex(stdemo::LabTint t) {
+    switch (t) {
+        case stdemo::LabTint::Body: return "#F4F0E9";
+        case stdemo::LabTint::BodyFar: return "#DCD6CC";
+        case stdemo::LabTint::Coat: return "#C9C1B3";
+        case stdemo::LabTint::Pole: return "#8B6F4E";
+        case stdemo::LabTint::Brass: return "#C8A050";
+        case stdemo::LabTint::Chalk: return "#ECE7DD";
+        case stdemo::LabTint::Iron: return "#5E5A55";
+        case stdemo::LabTint::Glass: return "#E9EEF0";
+        case stdemo::LabTint::Polish: return "#F6E7BE";
+        case stdemo::LabTint::Pigeon: return "#8E8C8F";
+    }
+    return "#ECE7DD";
+}
+
+std::string minutes_json(std::int32_t m) {
+    return st::fmt_int(m);
+}
+
+// probe_feel.json "strike": zone 2's strike points (A9.1, st::parse_strike_point), its lamps and the living.
+std::string strike_json(const stdemo::Strip& strip) {
+    const st::StrikeWorld& w = strip.world;
+    std::string s = "{\n";
+    s += "    \"about\": \"Zone 2 (phase B): A9.1 strike points (st::parse_strike_point), the lamps they serve (lit, hour in minutes, "
+         "kindled order, takes [from, to) minutes: A6's refusal), the living (A10.3), the pigeon's walk. Strike points never collide "
+         "(A9.4). A record replays only on this world.\",\n";
+    s += "    \"start\": " + xy(strip.start_b) + ",\n";
+    s += "    \"points\": [\n";
+    for (std::size_t i = 0; i < w.points.size(); ++i) {
+        const st::StrikePoint& p = w.points[i];
+        s += "      {\"id\": \"" + p.id + "\", \"kind\": \"" + std::string(st::strike_kind_name(p.kind)) + "\", \"at\": " + xy(p.at) +
+             ", \"sweep\": " + (p.sweep ? "true" : "false") + ", \"plant\": " + (p.plant ? "true" : "false") + ", \"patch\": " +
+             num(static_cast<double>(p.patch)) + ", \"half_width\": " + num(static_cast<double>(p.half_width)) + ", \"material\": \"" +
+             p.material + "\"" + (p.lamp >= 0 ? ", \"lamp\": " + st::fmt_int(p.lamp) : std::string()) + "}" +
+             (i + 1 < w.points.size() ? "," : "") + "\n";
+    }
+    s += "    ],\n";
+    s += "    \"lamps\": [\n";
+    for (std::size_t i = 0; i < w.lamps.size(); ++i) {
+        const st::StrikeLamp& l = w.lamps[i];
+        s += "      {\"id\": \"" + l.id + "\", \"flame\": " + xy(l.flame) + ", \"lit\": " + (l.lit ? "true" : "false") + ", \"hour\": " +
+             minutes_json(l.hour_min) + ", \"kindled\": " + st::fmt_int(static_cast<std::int64_t>(l.kindled)) + ", \"takes\": [" +
+             minutes_json(l.takes_from_min) + ", " + minutes_json(l.takes_to_min) + "]}" + (i + 1 < w.lamps.size() ? "," : "") + "\n";
+    }
+    s += "    ],\n";
+    s += "    \"living\": [";
+    for (std::size_t i = 0; i < w.living.size(); ++i) {
+        const st::StrikeLiving& l = w.living[i];
+        s += std::string(i > 0 ? ", " : "") + "{\"id\": \"" + l.id + "\", \"at\": " + xy(l.at) + ", \"radius\": " +
+             num(static_cast<double>(l.radius)) + "}";
+    }
+    s += "],\n";
+    s += "    \"pigeon\": {\"path\": [" + num(static_cast<double>(strip.pigeon_x0)) + ", " + num(static_cast<double>(strip.pigeon_x1)) +
+         "], \"speed\": " + num(static_cast<double>(strip.pigeon_speed)) + ", \"pause_steps\": " + st::fmt_int(strip.pigeon_pause) + "}\n";
+    s += "  }";
+    return s;
+}
+
 // probe_feel.json: the probe file the shell loads with -SunturnProbeFile=probe_feel.
 std::string probe_json() {
     const stdemo::Strip strip = stdemo::default_strip();
     const stdemo::LabCameraParams cam;
     std::string s = "{\n";
     s += "  \"version\": 1,\n";
-    s += "  \"about\": \"The feel lab strip (his laboratuvari), phase A: a white test rig for the body (ACTION 2.3, A1), never a demo "
-         "of the game. Written by native/demo/feel_tool probe-json (make -C native/demo probe_feel); the test fails when this file "
-         "differs. collision = CORE_DELTA 10.2 (st::parse_collision); statics = the strip's blocks as engine shapes; lab = the "
-         "strip's numbers and the camera (TECH_SPEC 8, ACTION 6.3); texts = the HUD, Turkish first.\",\n";
+    s += "  \"about\": \"The feel lab strip (his laboratuvari), phases A and B: a white test rig for the body (ACTION 2.3, A1) and the "
+         "strike and the plant (ACTION 2.5, 2.6, A2, A3, A8, A9, A10.3, 6), never a demo of the game. Written by native/demo/feel_tool "
+         "probe-json (make -C native/demo probe_feel); the test fails when this file differs. collision = CORE_DELTA 10.2 "
+         "(st::parse_collision); statics = the strip's blocks and zone 2's still iron as engine shapes; strike = zone 2's strike points, "
+         "lamps and the pigeon (st_strike.h); lab = the strip's numbers and the camera (TECH_SPEC 8, ACTION 6.3); texts = the HUD, "
+         "Turkish first.\",\n";
     s += "  \"demo\": \"feel_lab\",\n";
     s += "  \"start_hour\": 10.5,\n";
     s += "  \"texts\": {\n";
@@ -156,14 +234,16 @@ std::string probe_json() {
     // The director's decision 3 (2026-11-27): no teaching text before a gate. The owner-facing words say
     // only that this is a test rig and not the game's picture, how to quit, and which keys exist; never
     // what the body can do (native test no_teaching_text). No arrow glyph: ui.ttf (Nunito) has no U+2191.
-    s += "    \"help\": [\"A / D koş · Shift yürü · Boşluk zıpla · Esc çıkış\", "
+    // Phase B adds its keys bare (J, K, S; the pad's X, LB and the stick need no line): a key that exists,
+    // never what it does (the owner finds the strike and the bounce unprompted).
+    s += "    \"help\": [\"A / D koş · Shift yürü · Boşluk zıpla · J · K · S · Esc çıkış\", "
          "\"1 2 · 3 4 5 ayar · E başa dön · Yukarı ok kamera · T titreşim sayfası · F1 sayılar · F5 feel.json\"],\n";
-    s += "    \"help_en\": \"A/D run · Shift walk · Space jump · Esc quit · 1 2 · 3 4 5 setting · E back to the start · "
+    s += "    \"help_en\": \"A/D run · Shift walk · Space jump · J · K · S · Esc quit · 1 2 · 3 4 5 setting · E back to the start · "
          "Up arrow camera · T rumble page · F1 numbers · F5 reload feel.json\",\n";
     s += "    \"preset_changed\": \"ayar seçildi\",\n";
     s += "    \"preset_changed_en\": \"setting chosen\",\n";
-    s += "    \"zone2\": \"Bölge 2: bu aşamada yapılmadı — yalnız beyaz dekor\",\n";
-    s += "    \"zone2_en\": \"Zone 2: not built in this phase — white set dressing only\",\n";
+    s += "    \"zone2\": \"Bölge 2\",\n";
+    s += "    \"zone2_en\": \"Zone 2\",\n";
     s += "    \"zone3\": \"Bölge 3 (akşam): bu aşamada yapılmadı — yalnız beyaz dekor\",\n";
     s += "    \"zone3_en\": \"Zone 3 (evening): not built in this phase — white set dressing only\",\n";
     s += "    \"camera_zone\": \"kamera 15 m (aksiyon bölgesi)\",\n";
@@ -174,7 +254,8 @@ std::string probe_json() {
     s += "    \"recording_en\": \"the session is being recorded\"\n";
     s += "  },\n";
     s += "  \"looks\": {\"body\": \"#F4F0E9\", \"body_far\": \"#DCD6CC\", \"coat\": \"#C9C1B3\", \"pole\": \"#8B6F4E\", "
-         "\"brass\": \"#C8A050\"},\n";
+         "\"brass\": \"#C8A050\", \"chalk\": \"#ECE7DD\", \"iron\": \"#5E5A55\", \"glass\": \"#E9EEF0\", \"polish\": \"#F6E7BE\", "
+         "\"pigeon\": \"#8E8C8F\"},\n";
     // statics: the ground behind the play plane, the blocks, the void's dark back
     s += "  \"statics\": [\n";
     std::vector<std::string> items;
@@ -196,11 +277,21 @@ std::string probe_json() {
                         ", 0.9], \"scale\": [" + num(static_cast<double>(v.hi.x - v.lo.x)) + ", " +
                         num(static_cast<double>(v.hi.y - v.lo.y) + 0.14) + ", 0.6], \"tint\": \"#2B2825\", \"shadows\": false}");
     }
+    // zone 2's still iron (phase B): posts, bars, crowns, brackets, bollards, gallows, brass and polish
+    std::vector<stdemo::LabPart> iron;
+    stdemo::zone2_statics(strip, iron);
+    for (const stdemo::LabPart& p : iron) {
+        items.push_back(std::string("    {\"asset\": \"") + shape_asset(p.shape) + "\", \"pos\": [" + num(static_cast<double>(p.base.x)) + ", " +
+                        num(static_cast<double>(p.base.y)) + ", " + num(static_cast<double>(p.base.z)) + "], \"scale\": [" +
+                        num(static_cast<double>(p.size.x)) + ", " + num(static_cast<double>(p.size.y)) + ", " + num(static_cast<double>(p.size.z)) +
+                        "], \"tint\": \"" + tint_hex(p.tint) + "\"}");
+    }
     for (std::size_t i = 0; i < items.size(); ++i) {
         s += items[i] + (i + 1 < items.size() ? ",\n" : "\n");
     }
     s += "  ],\n";
     s += "  \"collision\": " + collision_json(strip.collision, "  ") + ",\n";
+    s += "  \"strike\": " + strike_json(strip) + ",\n";
     s += "  \"lab\": {\n";
     s += "    \"about\": \"strip: start feet, zone extents, the 2.4 m gap (the gate's measure), the camera's x range; camera: TECH_SPEC 8 "
          "(21 m, FOV 24.7, 2.6 m high, aim 1.9 m above the path, f/1.4 on 64 mm) and ACTION 6.3 (look-ahead 1.0 / 2.0 m; the "
@@ -269,6 +360,40 @@ int cmd_play(int argc, char** argv, const std::string& data) {
     stdemo::FeelRecorder rec;
     std::string trace_text;
     feel_script::Playthrough play(false, record.empty() ? nullptr : &rec, feel_text(data), trace.empty() ? nullptr : &trace_text);
+    const std::int32_t r = play.play();
+    if (!record.empty()) {
+        if (!write_file(record, rec.text(stdemo::lab_digest(play.lab())))) {
+            std::fprintf(stderr, "feel_tool: could not write %s\n", record.c_str());
+            return 2;
+        }
+    }
+    if (!trace.empty() && !write_file(trace, trace_text)) {
+        std::fprintf(stderr, "feel_tool: could not write %s\n", trace.c_str());
+        return 2;
+    }
+    return r;
+}
+
+int cmd_play_b(int argc, char** argv, const std::string& data) {
+    const std::string record = arg_value(argc, argv, "--record", "");
+    const std::string trace = trace_path(argc, argv);
+    if (trace_asked(argc, argv) && trace.empty()) {
+        std::fprintf(stderr, "usage: feel_tool play-b --trace feel <file>\n");
+        return 2;
+    }
+    const std::string hs = arg_value(argc, argv, "--hitstop", "on");
+    st::HitstopSetting hitstop = st::HitstopSetting::On;
+    if (hs == "reduced") {
+        hitstop = st::HitstopSetting::Reduced;
+    } else if (hs == "off") {
+        hitstop = st::HitstopSetting::Off;
+    } else if (hs != "on") {
+        std::fprintf(stderr, "feel_tool: --hitstop wants on, reduced or off\n");
+        return 2;
+    }
+    stdemo::FeelRecorder rec;
+    std::string trace_text;
+    feel_script::PlaythroughB play(false, record.empty() ? nullptr : &rec, feel_text(data), trace.empty() ? nullptr : &trace_text, hitstop);
     const std::int32_t r = play.play();
     if (!record.empty()) {
         if (!write_file(record, rec.text(stdemo::lab_digest(play.lab())))) {
@@ -554,11 +679,84 @@ int cmd_dump_landings(const std::string& data) {
     return 0;
 }
 
+// Zone 2 for the diagrams: the strike points, the lamps, the still iron, the strike's arcs and capsule.
+int cmd_dump_zone2(const std::string& data) {
+    const std::string text = feel_text(data);
+    st::Feel feel = st::feel_defaults();
+    st::FeelReport rep;
+    st::parse_feel(text, "", feel, rep);
+    const st::FeelStrike& p = feel.strike;
+    const stdemo::Strip strip = stdemo::default_strip();
+    std::string s = "{\"points\": [";
+    for (std::size_t i = 0; i < strip.world.points.size(); ++i) {
+        const st::StrikePoint& q = strip.world.points[i];
+        s += std::string(i > 0 ? ", " : "") + "{\"id\": \"" + q.id + "\", \"kind\": \"" + std::string(st::strike_kind_name(q.kind)) +
+             "\", \"at\": " + xy(q.at) + ", \"sweep\": " + (q.sweep ? "true" : "false") + ", \"plant\": " + (q.plant ? "true" : "false") +
+             ", \"lamp\": " + st::fmt_int(q.lamp) + "}";
+    }
+    s += "], \"lamps\": [";
+    for (std::size_t i = 0; i < strip.world.lamps.size(); ++i) {
+        const st::StrikeLamp& l = strip.world.lamps[i];
+        s += std::string(i > 0 ? ", " : "") + "{\"id\": \"" + l.id + "\", \"lit\": " + (l.lit ? "true" : "false") + ", \"hour\": " +
+             st::fmt_int(l.hour_min) + ", \"takes\": [" + st::fmt_int(l.takes_from_min) + ", " + st::fmt_int(l.takes_to_min) + "]}";
+    }
+    s += "], \"statics\": [";
+    std::vector<stdemo::LabPart> parts;
+    stdemo::zone2_statics(strip, parts);
+    for (std::size_t i = 0; i < parts.size(); ++i) {
+        const stdemo::LabPart& q = parts[i];
+        const char* tint = q.tint == stdemo::LabTint::Brass ? "brass" : (q.tint == stdemo::LabTint::Polish ? "polish" : "chalk");
+        s += std::string(i > 0 ? ", " : "") + "[" + num(static_cast<double>(q.base.x)) + ", " + num(static_cast<double>(q.base.y)) + ", " +
+             num(static_cast<double>(q.size.x)) + ", " + num(static_cast<double>(q.size.y)) + ", \"" + tint + "\"]";
+    }
+    s += "], \"pigeon\": [" + num(static_cast<double>(strip.pigeon_x0)) + ", " + num(static_cast<double>(strip.pigeon_x1)) + ", " +
+         num(static_cast<double>(strip.world.living.empty() ? 0.0f : strip.world.living[0].at.y)) + "]";
+    s += ", \"start_b\": " + xy(strip.start_b);
+    s += ", \"strike\": {\"shoulder\": " + num(static_cast<double>(p.shoulder_height)) + ", \"ground\": [" +
+         num(static_cast<double>(p.ground_radius)) + ", " + num(static_cast<double>(p.ground_lo_deg)) + ", " + num(static_cast<double>(p.ground_hi_deg)) +
+         "], \"air\": [" + num(static_cast<double>(p.air_radius)) + ", " + num(static_cast<double>(p.air_lo_deg)) + ", " +
+         num(static_cast<double>(p.air_hi_deg)) + "], \"capsule\": [" + num(static_cast<double>(p.plant_depth)) + ", " +
+         num(static_cast<double>(p.plant_half_width)) + "], \"apex\": [" + num(static_cast<double>(p.plant_apex_ordinary)) + ", " +
+         num(static_cast<double>(p.plant_apex_perfect)) + "]}}\n";
+    out(s);
+    return 0;
+}
+
+// The phase B play-through's route and its strike events.
+int cmd_dump_route_b(const std::string& data) {
+    feel_script::PlaythroughB play(true, nullptr, feel_text(data));
+    play.play();
+    std::string s = "{\"route\": [";
+    const std::vector<feel_script::RoutePoint>& r = play.route();
+    for (std::size_t i = 0; i < r.size(); ++i) {
+        s += std::string(i > 0 ? ", " : "") + "[" + st::fmt_int(r[i].step) + ", " + num(static_cast<double>(r[i].x)) + ", " +
+             num(static_cast<double>(r[i].y)) + ", " + st::fmt_int(r[i].phase) + ", " + st::fmt_int(r[i].section) + "]";
+    }
+    s += "], \"marks\": [";
+    for (std::size_t i = 0; i < play.mark_names().size(); ++i) {
+        s += std::string(i > 0 ? ", " : "") + "[\"" + play.mark_names()[i] + "\", " + st::fmt_int(play.mark_steps()[i]) + "]";
+    }
+    s += "], \"events\": [";
+    bool first = true;
+    for (const stdemo::LabStrikeEvent& e : play.strike_events()) {
+        if (e.e.kind == st::StrikeEventKind::Kindle || e.e.kind == st::StrikeEventKind::Hitch) continue;
+        std::string name(st::strike_event_name(e.e.kind));
+        if (e.e.kind == st::StrikeEventKind::Contact) name = std::string(st::strike_contact_name(e.e.contact));
+        if (e.e.kind == st::StrikeEventKind::PlantResolve) name = e.e.perfect ? "plant perfect" : "plant ordinary";
+        s += std::string(first ? "" : ", ") + "[" + st::fmt_int(e.step) + ", \"" + name + "\", " + num(static_cast<double>(e.e.at.x)) + ", " +
+             num(static_cast<double>(e.e.at.y)) + "]";
+        first = false;
+    }
+    s += "]}\n";
+    out(s);
+    return 0;
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
     if (argc < 2) {
-        std::fprintf(stderr, "usage: feel_tool play [--record <file>] [--trace feel <file>] | replay <file> [--tolerance <m>] "
+        std::fprintf(stderr, "usage: feel_tool play [--record <file>] [--trace feel <file>] | play-b [--record <file>] [--trace feel <file>] [--hitstop on|reduced|off] | replay <file> [--tolerance <m>] "
                              "[--trace feel <file>] | probe-json | dump-strip | dump-route | dump-arcs | dump-landings  "
                              "[--data <dir>]\n");
         return 2;
@@ -566,6 +764,7 @@ int main(int argc, char** argv) {
     const std::string cmd = argv[1];
     const std::string data = arg_value(argc, argv, "--data", "../../Sunturn/Content/Sunturn/Data");
     if (cmd == "play") return cmd_play(argc, argv, data);
+    if (cmd == "play-b") return cmd_play_b(argc, argv, data);
     if (cmd == "replay") return cmd_replay(argc, argv);
     if (cmd == "probe-json") {
         out(probe_json());
@@ -575,6 +774,8 @@ int main(int argc, char** argv) {
     if (cmd == "dump-route") return cmd_dump_route(data);
     if (cmd == "dump-arcs") return cmd_dump_arcs(data);
     if (cmd == "dump-landings") return cmd_dump_landings(data);
+    if (cmd == "dump-zone2") return cmd_dump_zone2(data);
+    if (cmd == "dump-route-b") return cmd_dump_route_b(data);
     std::fprintf(stderr, "feel_tool: unknown command %s\n", cmd.c_str());
     return 2;
 }

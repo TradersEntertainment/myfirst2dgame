@@ -603,8 +603,8 @@ hour already is the sky's.)*
 
 **His laboratuvarı** bir *deneme düzeneğidir*: hareketin elde nasıl hissettirdiğini denemek için
 yapılmış beyaz bir şerit. **Oyunun görüntüsü değildir.** İçindeki beyaz kukla Lale değildir; yalnız
-ağırlığı görmek için vardır. Şeridin sağ tarafı yalnız beyaz dekordur; ekranda "bu aşamada yapılmadı"
-yazar.
+ağırlığı görmek için vardır. Şeridin en sağ bölümü (üçüncü bölüm) hâlâ yalnız beyaz dekordur; ekranda
+"bu aşamada yapılmadı" yazar.
 
 **Başlatmak:** önce her zamanki gibi `Derle.bat` ile derle (editör kapalı). Sonra
 `C:\Sunturn\Sunturn\Hisset.bat` dosyasına çift tıkla. Editör penceresi açılmaz; laboratuvar tam ekran
@@ -641,6 +641,34 @@ Kod hiçbir zaman değiştirilmez. (Bunu yardımcı yapar; ne değiştirileceği
 Elle başlatmak istersen:
 `"<motor klasörü>\Engine\Binaries\Win64\UnrealEditor.exe" "C:\Sunturn\Sunturn\Sunturn.uproject" -game -fullscreen -SunturnProbeFile=probe_feel`
 
+### 13b. Aşama B (28 Kasım 2026'dan beri)
+
+Laboratuvar artık **şeridin ikinci bölümünün başında** açılır; birinci bölüm hâlâ solda, oraya da
+gidilebilir. **E** (kolda **B**) seni açıldığın yere geri götürür. Üç tuş eklendi. Ne yaptıklarını
+burada yazmıyoruz: sahibin onları kendi bulup bulmadığını ölçüyoruz.
+
+| Tuş | Kolda |
+|---|---|
+| **J** veya **sol fare tuşu** | **X** |
+| **K** veya **sağ fare tuşu** (ya da **F**) | **LB** |
+| **S** | sol çubuk aşağı |
+
+Kol takılıysa titreşir; klavyede aynı anlarda kısa bir ışık parlaması ve geçici bir tık sesi olur (asıl
+sesler henüz yok). Kayıt aynı yere yazılır
+(`Saved\SunturnFeel_<tarih>.txt`); yeni kayıtlar "biçim 2"dir ve Linux tarafında aynı araçla yeniden
+oynatılır. Yardımcının brifi: `docs/handoff/briefs/feel_lab_pc_roundB.md`.
+
+**Aşama 0 ve A turları için:** `Hisset.bat A` (bir komut penceresinde, ya da `Hisset.bat` kısayolunun
+"Hedef" satırının sonuna ` A` ekleyerek) laboratuvarı eskisi gibi şeridin **başında** ve aşama B'nin
+eklemeleri **kapalı** açar. Düz `Hisset.bat` aşama B'dir.
+
+*(English: since phase B the lab opens at the start of the strip's second zone; E returns there. Three
+keys were added: J / left mouse (pad X), K / right mouse / F (pad LB), S (stick down). On purpose this
+section does not say what they do: the phase B gate asks whether the owner finds it unprompted. The pad
+rumbles; on the keyboard a short flash of light and a stand-in click mark the same moments (the real sounds
+do not exist yet). Session records are format 2 and replay natively with `feel_tool replay`.
+For rounds 0 and A, `Hisset.bat A` opens the lab as before: at the strip's start, phase B's layer off.)*
+
 *(English: `Hisset.bat` starts the feel lab, a test rig for movement, not the look of the game:
 `-game -fullscreen -SunturnProbeFile=probe_feel`; build with `Derle.bat` first; **Esc quits**. Keys: A/D
 move (Shift walks), Space jump, Esc quit. Rig keys for the helper: 1 / 2 the first blind choice, 3 / 4 / 5
@@ -648,7 +676,7 @@ the second (never named on screen; F1 names them), E back to the start, Up arrow
 rumble page, F1 live numbers, F5 reload `feel.json`. By the director's decision this section says nothing
 about what the body can do: the phase A gate measures whether the jump is found without instructions.
 The session is recorded to `Saved\SunturnFeel_<date>.txt` every 10 s and at quit; send those files. PC
-briefs: `docs/handoff/briefs/feel_lab_pc_round0.md`, `feel_lab_pc_roundA.md`.)*
+briefs: `docs/handoff/briefs/feel_lab_pc_round0.md`, `feel_lab_pc_roundA.md`, `feel_lab_pc_roundB.md`.)*
 
 ---
 

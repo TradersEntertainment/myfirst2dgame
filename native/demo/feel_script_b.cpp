@@ -1,0 +1,604 @@
+// feel_script_b.cpp - the scripted play-through of the feel lab strip, phase B (see feel_script_b.h).
+// Every section is a verb of ACTION 2.5 / A2 / A3 / A10.3 / the cap on zone 2 of the strip; the
+// measures of the brief's "Records and measures" are printed at the end.
+#include "feel_script_b.h"
+
+#include <cmath>
+#include <cstdint>
+#include <cstdio>
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include "Core/st_body.h"
+#include "Core/st_feel.h"
+#include "Core/st_str.h"
+#include "Core/st_strike.h"
+
+namespace feel_script {
+
+namespace {
+
+const float frame_dt = 1.0f / 60.0f;
+
+stdemo::LabInput move_in(float move, bool walk = false) {
+    stdemo::LabInput in;
+    in.move = move;
+    in.walk = walk;
+    return in;
+}
+
+}  // namespace
+
+PlaythroughB::PlaythroughB(bool quiet, stdemo::FeelRecorder* recorder, std::string_view feel_text, std::string* trace,
+                           st::HitstopSetting hitstop)
+    : quiet_(quiet), recorder_(recorder) {
+    st::Feel feel = st::feel_defaults();
+    st::FeelReport report;
+    if (!st::parse_feel(feel_text, stdemo::lab_start_choices, feel, report)) {
+        feel = st::feel_defaults();
+    }
+    stdemo::Strip strip = stdemo::default_strip();
+    strip.start = strip.start_b;   // a phase B session begins at zone 2's west end
+    lab_.set_strike_layer(true);
+    lab_.set_hitstop(hitstop);
+    lab_.init(strip, feel, feel_text);
+    lab_.set_trace(trace);
+    if (recorder_ != nullptr) {
+        recorder_->begin(lab_, "script");
+        lab_.set_recorder(recorder_, false);
+    }
+}
+
+void PlaythroughB::line(std::string_view text) {
+    out_ += std::string(text);
+    out_ += "\n";
+    if (!quiet_) {
+        std::fwrite(text.data(), 1, text.size(), stdout);
+        std::fputc('\n', stdout);
+    }
+}
+
+void PlaythroughB::heading(std::string_view text, std::string_view mark) {
+    ++section_;
+    line("");
+    line(std::string("== ") + std::string(text) + "   [mark " + std::string(mark) + "]");
+    lab_.mark(mark);
+    mark_names_.push_back(std::string(mark));
+    mark_steps_.push_back(lab_.steps());
+}
+
+// The frame's events: landings and take-offs of the body, every strike event, the rumble pattern
+// each one started (its two peaks), the flash, and the hit-stop it was granted.
+void PlaythroughB::report() {
+    for (std::int32_t i = 0; i < lab_.event_count(); ++i) {
+        const stdemo::LabEvent& e = lab_.event_at(i);
+        if (e.e.kind == st::BodyEventKind::Footstep || e.e.kind == st::BodyEventKind::TurnSkid) {
+            continue;
+        }
+        line("  " + fixed(static_cast<double>(e.step) / 120.0, 3) + " s  " + stdemo::lab_event_text(e));
+    }
+    for (std::int32_t i = 0; i < lab_.strike_event_count(); ++i) {
+        const stdemo::LabStrikeEvent& e = lab_.strike_event_at(i);
+        sevents_.push_back(e);
+        line("  " + fixed(static_cast<double>(e.step) / 120.0, 3) + " s  " + stdemo::lab_strike_event_text(e, lab_.world()));
+    }
+    for (std::int32_t i = 0; i < lab_.cue_count(); ++i) {
+        const st::FeedbackCue& c = lab_.cue_at(i);
+        if (c.kind == st::FeedbackCueKind::Pattern || c.kind == st::FeedbackCueKind::Flash) {
+            line("             " + stdemo::lab_cue_text(c, lab_.world()));
+        }
+    }
+    const stdemo::LabMeasures& m = lab_.measures();
+    if (m.freezes != freezes_seen_) {
+        line("             hit-stop granted (" + st::fmt_int(m.freezes - freezes_seen_) + "): the world holds, the flame moves on");
+        freezes_seen_ = m.freezes;
+    }
+}
+
+void PlaythroughB::frame(const stdemo::LabInput& in) {
+    const stdemo::LabFrameKeys keys;
+    const std::uint32_t before = lab_.steps();
+    const std::int32_t frozen_before = lab_.measures().frozen_steps;
+    lab_.update(frame_dt, in, keys);
+    report();
+    const std::int32_t frozen_now = lab_.measures().frozen_steps - frozen_before;
+    if (frozen_now > 0) {
+        if (frozen_seen_ == 0) {
+            // the contact's own frame (it ran the contact step) counts toward the freeze's maximum
+            freeze_low_ = st::max_of(freeze_low_, contact_low_);
+            freeze_high_ = st::max_of(freeze_high_, contact_high_);
+        }
+        frozen_seen_ += frozen_now;
+        freeze_low_ = st::max_of(freeze_low_, lab_.rumble().low);
+        freeze_high_ = st::max_of(freeze_high_, lab_.rumble().high);
+    } else if (frozen_seen_ > 0) {
+        freeze_low_ = st::max_of(freeze_low_, lab_.rumble().low);
+        freeze_high_ = st::max_of(freeze_high_, lab_.rumble().high);
+        line("             frozen " + st::fmt_int(frozen_seen_) + " steps; the motors' highest frame from the contact to the end of the freeze: low " +
+             fixed(static_cast<double>(freeze_low_), 2) + " high " + fixed(static_cast<double>(freeze_high_), 2));
+        frozen_seen_ = 0;
+        freeze_low_ = 0.0f;
+        freeze_high_ = 0.0f;
+    }
+    contact_low_ = lab_.rumble().low;
+    contact_high_ = lab_.rumble().high;
+    if (lab_.steps() != before) {
+        RoutePoint p;
+        p.step = lab_.steps();
+        p.x = x();
+        p.y = y();
+        p.phase = static_cast<std::int32_t>(lab_.body().phase);
+        p.section = section_;
+        route_.push_back(p);
+    }
+}
+
+void PlaythroughB::idle(float seconds) {
+    hold(stdemo::LabInput(), seconds);
+}
+
+void PlaythroughB::hold(const stdemo::LabInput& in, float seconds) {
+    const std::int32_t frames = static_cast<std::int32_t>(std::lround(static_cast<double>(seconds) * 60.0));
+    for (std::int32_t i = 0; i < frames; ++i) {
+        frame(in);
+    }
+}
+
+void PlaythroughB::wait_grounded(float max_seconds) {
+    const std::int32_t frames = static_cast<std::int32_t>(std::lround(static_cast<double>(max_seconds) * 60.0));
+    for (std::int32_t i = 0; i < frames && !grounded(); ++i) {
+        frame(stdemo::LabInput());
+    }
+}
+
+void PlaythroughB::stop_and_settle() {
+    for (std::int32_t i = 0; i < 180 &&
+                             (!grounded() || std::fabs(lab_.body().vel.x) > 0.001f || lab_.body().recovery_left > 0 ||
+                              lab_.strike().phase != st::StrikePhase::Idle);
+         ++i) {
+        frame(stdemo::LabInput());
+    }
+    idle(0.1f);
+}
+
+bool PlaythroughB::go_to(float target, bool walk) {
+    for (std::int32_t pass = 0; pass < 3; ++pass) {
+        const float dir = target > x() ? 1.0f : -1.0f;
+        std::int32_t guard = 0;
+        while ((target - x()) * dir > 0.02f && guard < 900) {
+            const float left = std::fabs(target - x());
+            frame(move_in(dir, walk || left < 0.6f));
+            ++guard;
+        }
+        stop_and_settle();
+        if (std::fabs(target - x()) <= 0.12f) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// Turns to face dir without moving away (one frame of a walking push, then a stop).
+void PlaythroughB::face(float dir) {
+    if ((dir > 0.0f) == (lab_.body().facing > 0)) {
+        return;
+    }
+    frame(move_in(dir, true));
+    stop_and_settle();
+}
+
+bool PlaythroughB::run_until(float target, float dir) {
+    std::int32_t guard = 0;
+    while ((target - x()) * dir > 0.0f && guard < 900) {
+        frame(move_in(dir));
+        ++guard;
+        if (!grounded()) {
+            return false;
+        }
+    }
+    return guard < 900;
+}
+
+void PlaythroughB::strike(float move, bool down, bool pad) {
+    stdemo::LabInput in = move_in(move);
+    in.down = down;
+    in.strike_pressed = true;
+    in.strike_held = true;
+    in.pad = pad;
+    frame(in);
+}
+
+template <typename Pred>
+bool PlaythroughB::until(float move, std::int32_t max_frames, Pred pred) {
+    for (std::int32_t i = 0; i < max_frames; ++i) {
+        if (pred()) {
+            return true;
+        }
+        frame(move_in(move));
+    }
+    return pred();
+}
+
+void PlaythroughB::running_jump(float take_off, float hold_s) {
+    run_until(take_off, 1.0f);
+    stdemo::LabInput in = move_in(1.0f);
+    in.jump_pressed = true;
+    in.jump_held = true;
+    frame(in);
+    in.jump_pressed = false;
+    const std::int32_t frames = static_cast<std::int32_t>(std::lround(static_cast<double>(hold_s) * 60.0)) - 1;
+    for (std::int32_t i = 0; i < frames && !grounded(); ++i) {
+        frame(in);
+    }
+}
+
+bool PlaythroughB::wait_for_plant(std::int32_t point, std::int32_t lead_steps, float move) {
+    if (point < 0) {
+        return false;
+    }
+    const st::Vec2 top = lab_.world().points[static_cast<std::size_t>(point)].at;
+    const float resolve = lab_.strike_numbers().plant_resolve_height;
+    return until(move, 120, [&]() {
+        const st::BodyMotion& b = lab_.body();
+        if (b.phase != st::BodyPhase::Airborne || b.vel.y >= 0.0f) {
+            return false;
+        }
+        // the steps until her feet fall to top + resolve at the present fall (gravity ignored: an
+        // estimate, as a player's would be); the press goes in when that is lead_steps or fewer
+        const float above = b.pos.y - (top.y + resolve);
+        const float per_step = -b.vel.y * stdemo::lab_step_s;
+        const float steps_left = per_step > 0.0f ? above / per_step : 1.0e6f;
+        const float arrive_x = b.pos.x + b.vel.x * steps_left * stdemo::lab_step_s;
+        return steps_left <= static_cast<float>(lead_steps) && std::fabs(arrive_x - top.x) < 0.45f;
+    });
+}
+
+bool PlaythroughB::wait_for_apex(std::int32_t point, float move) {
+    if (point < 0) {
+        return false;
+    }
+    const st::Vec2 top = lab_.world().points[static_cast<std::size_t>(point)].at;
+    return until(move, 120, [&]() {
+        const st::BodyMotion& b = lab_.body();
+        return b.phase == st::BodyPhase::Airborne && b.vel.y < 0.3f && top.x - b.pos.x < 1.6f && top.x - b.pos.x > 0.2f;
+    });
+}
+
+bool PlaythroughB::in_air_arc(std::int32_t point) const {
+    if (point < 0) {
+        return false;
+    }
+    const st::BodyMotion& b = lab_.body();
+    const st::SweepArc a = st::make_sweep_arc(b.pos, b.facing < 0 ? -1 : 1, b.phase == st::BodyPhase::Airborne, b.vel.y, lab_.strike_numbers());
+    return st::point_in_arc(a, lab_.world().points[static_cast<std::size_t>(point)].at);
+}
+
+std::int32_t PlaythroughB::point_index(std::string_view id) const {
+    for (std::size_t i = 0; i < lab_.world().points.size(); ++i) {
+        if (lab_.world().points[i].id == id) {
+            return static_cast<std::int32_t>(i);
+        }
+    }
+    return -1;
+}
+
+std::int32_t PlaythroughB::count(st::StrikeEventKind k, st::StrikeContact c) const {
+    std::int32_t n = 0;
+    for (const stdemo::LabStrikeEvent& e : sevents_) {
+        if (e.e.kind == k && (c == st::StrikeContact::None || e.e.contact == c)) {
+            ++n;
+        }
+    }
+    return n;
+}
+
+std::int32_t PlaythroughB::play() {
+    line("Sunturn - the feel lab strip (his laboratuvari), phase B: the scripted play-through of zone 2");
+    line("driven only through stdemo::LabInput at 60 frames per second (2 steps a frame); times are lab time");
+    line("(steps of 1/120 s, hit-stop steps included); positions are her feet or the strike point in metres.");
+    line("Hit-stop setting: " + std::string(st::hitstop_setting_name(lab_.hitstop())) + ". The pole starts capped; post 1 burns 18:30,");
+    line("post 4 07:10 (older); post 5 takes only 05:00-09:00.");
+
+    // ---------------------------------------------------------------------------------------------
+    heading("0. start: feet at x 53.30 on zone 2's floor (y -0.46), 0.7 m before post 1", "b0_start");
+    idle(0.5f);
+
+    // ---------------------------------------------------------------------------------------------
+    heading("1. the first flame: a sweep at post 1 (capped pole, lit lamp: the pole takes, a copy)", "b1_copy");
+    strike(0.0f, false, false);
+    stop_and_settle();
+    line("  the pole burns " + std::string(lab_.strike().pole.lit ? "yes" : "NO") + ", hour " + st::fmt_int(lab_.strike().pole.hour_min / 60) + ":" +
+         (lab_.strike().pole.hour_min % 60 < 10 ? "0" : "") + st::fmt_int(lab_.strike().pole.hour_min % 60));
+
+    // ---------------------------------------------------------------------------------------------
+    heading("2. bollard 1: a running jump, a plant (ordinary), and post 2 lit from the air (the flame gives)", "b2_bounce_give");
+    {
+        const std::int32_t bollard = point_index("bollard_1.top");
+        const std::int32_t port = point_index("post_2.port");
+        go_to(52.9f, true);   // a step back for a run-up (the start stands 0.7 m from post 1)
+        face(1.0f);
+        running_jump(53.9f, 0.3f);
+        // an early press at her apex: well before the resolve (ordinary, A3.5)
+        if (wait_for_apex(bollard, 1.0f)) {
+            strike(1.0f, true, false);
+        }
+        until(1.0f, 60, [&]() { return count(st::StrikeEventKind::PlantResolve) >= 1; });
+        line("  spring: feet " + fixed(static_cast<double>(y()), 2) + " rising (apex target: bollard top + 1.00 = " +
+             fixed(static_cast<double>(lab_.world().points[static_cast<std::size_t>(bollard)].at.y + 1.0f), 2) + ")");
+        until(1.0f, 60, [&]() { return lab_.strike().phase == st::StrikePhase::Idle && in_air_arc(port); });
+        strike(1.0f, false, false);
+        wait_grounded(2.0f);
+        stop_and_settle();
+        line("  stands at x " + fixed(static_cast<double>(x()), 2) + "; post 2 lit: " +
+             (lab_.world().lamps[1].lit ? "yes, kindled at step " + st::fmt_int(static_cast<std::int64_t>(lab_.world().lamps[1].kindled)) : std::string("NO")));
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    heading("3. back toward post 2, walking at it: a lit pole meets a younger lit lamp (the lamp gives, A2.3)", "b3_take_younger");
+    {
+        go_to(58.7f, true);
+        face(-1.0f);
+        stdemo::LabInput in = move_in(-1.0f, true);
+        until(-1.0f, 40, [&]() { return x() < 58.55f; });
+        in.strike_pressed = true;
+        in.strike_held = true;
+        frame(in);
+        stop_and_settle();
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    heading("4. bollard 2 from the ground: a sweep on iron (it rings)", "b4_iron");
+    {
+        go_to(58.15f, true);
+        face(1.0f);
+        strike(0.0f, false, false);
+        stop_and_settle();
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    heading("5. the pigeon: an air sweep with it in the arc gathers the pole, no contact (A10.3)", "b5_check_swing");
+    {
+        go_to(60.25f, true);
+        face(1.0f);
+        stdemo::LabInput in;
+        in.jump_pressed = true;
+        in.jump_held = true;
+        frame(in);
+        in.jump_pressed = false;
+        until(0.0f, 30, [&]() { return lab_.body().vel.y < 0.8f; });
+        strike(0.0f, false, false);
+        wait_grounded(2.0f);
+        stop_and_settle();
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    heading("6. post 3 from the ground (the flame gives)", "b6_give");
+    {
+        go_to(59.4f, true);
+        face(1.0f);
+        strike(0.0f, false, false);
+        stop_and_settle();
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    heading("7. the cold bell (it sings; the trauma shake of 6.3)", "b7_bell");
+    {
+        go_to(61.3f, true);
+        face(1.0f);
+        strike(0.0f, false, false);
+        stop_and_settle();
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    heading("8. post 4, lit at 07:10 and older than the pole: the pole gives and overwrites it", "b8_overwrite");
+    {
+        go_to(62.8f, true);
+        face(1.0f);
+        strike(0.0f, false, false);
+        stop_and_settle();
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    heading("9. bollard 3: a perfect plant (the press a few steps before the resolve; pad X); then post 5 refuses the pole's hour", "b9_perfect_refused");
+    {
+        const std::int32_t bollard = point_index("bollard_3.top");
+        go_to(63.35f, true);
+        running_jump(63.8f, 0.5f);
+        if (wait_for_plant(bollard, 4, 1.0f)) {
+            strike(1.0f, true, true);
+        }
+        until(1.0f, 40, [&]() { return count(st::StrikeEventKind::PlantResolve) >= 2; });
+        float top = y();
+        until(1.0f, 80, [&]() {
+            top = st::max_of(top, y());
+            return lab_.body().vel.y <= 0.0f;
+        });
+        line("  apex: feet " + fixed(static_cast<double>(top), 2) + " (perfect: bollard top + 1.35 = " +
+             fixed(static_cast<double>(lab_.world().points[static_cast<std::size_t>(bollard)].at.y + 1.35f), 2) + ")");
+        wait_grounded(2.0f);
+        stop_and_settle();
+        // post 5 takes only a morning hour; the pole carries 18:30 (A6's last row: the dry "no")
+        go_to(65.8f, true);
+        face(1.0f);
+        strike(0.0f, false, false);
+        stop_and_settle();
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    heading("10. the cap held 0.6 s standing at post 4: it puts the lamp out, no meeting first (2.2, R10)", "b10_put_out");
+    {
+        go_to(64.5f, true);
+        face(-1.0f);
+        stdemo::LabInput in;
+        in.cap_pressed = true;
+        in.cap_held = true;
+        frame(in);
+        in.cap_pressed = false;
+        hold(in, 0.7f);
+        frame(stdemo::LabInput());
+        line("  post 4 lit: " + std::string(lab_.world().lamps[3].lit ? "YES" : "no (put out)") + "; the pole burns: " +
+             (lab_.strike().pole.lit ? "yes" : "no"));
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    heading("11. a tap of the cap (K): the pole's hood closes", "b11_cap");
+    {
+        go_to(65.8f, true);
+        face(1.0f);
+        stdemo::LabInput in;
+        in.cap_pressed = true;
+        in.cap_held = true;
+        frame(in);
+        frame(stdemo::LabInput());
+        idle(0.2f);
+        line("  the pole burns: " + std::string(lab_.strike().pole.lit ? "YES" : "no (capped)"));
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    heading("12. the capped pole at unlit post 5: a dry tock", "b12_dry_tock");
+    {
+        strike(0.0f, false, false);
+        stop_and_settle();
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    heading("13. the high bell: bollard 3, then post 5's bar with a perfect press, and from that apex the bell no ordinary bounce reaches", "b13_high_bell");
+    {
+        const std::int32_t bollard = point_index("bollard_3.top");
+        const std::int32_t bar = point_index("post_5.bar");
+        const std::int32_t bell = point_index("high_bell.bell");
+        go_to(63.35f, true);
+        face(1.0f);
+        running_jump(63.8f, 0.3f);
+        if (wait_for_apex(bollard, 1.0f)) {
+            strike(1.0f, true, false);
+        }
+        const std::int32_t before = count(st::StrikeEventKind::PlantResolve);
+        until(1.0f, 60, [&]() { return count(st::StrikeEventKind::PlantResolve) > before; });
+        until(1.0f, 60, [&]() { return lab_.strike().phase == st::StrikePhase::Idle; });
+        if (wait_for_plant(bar, 4, 1.0f)) {
+            strike(1.0f, true, true);
+        }
+        until(1.0f, 60, [&]() { return count(st::StrikeEventKind::PlantResolve) > before + 1; });
+        float top = y();
+        float top_x = x();
+        bool rang = false;
+        for (std::int32_t i = 0; i < 90 && !grounded(); ++i) {
+            if (!rang && y() > top) {
+                top = y();
+                top_x = x();
+            }
+            if (!rang && lab_.strike().phase == st::StrikePhase::Idle && in_air_arc(bell)) {
+                strike(1.0f, false, false);
+                rang = true;
+            } else {
+                frame(move_in(1.0f));
+            }
+        }
+        line("  off the bar (perfect): highest feet before the bell x " + fixed(static_cast<double>(top_x), 2) + " y " + fixed(static_cast<double>(top), 2) +
+             " (bar top + 1.35 = " + fixed(static_cast<double>(lab_.world().points[static_cast<std::size_t>(bar)].at.y + 1.35f), 2) + "); the high bell rang: " +
+             (rang ? "yes" : "NO"));
+        wait_grounded(2.0f);
+        stop_and_settle();
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    heading("14. bollard 4, then post 6's bar: a staircase of iron (ordinary, ordinary; ACTION 2.6)", "b14_staircase");
+    {
+        const std::int32_t bollard = point_index("bollard_4.top");
+        const std::int32_t bar = point_index("post_6.bar");
+        go_to(66.68f, true);
+        running_jump(67.13f, 0.3f);
+        if (wait_for_apex(bollard, 1.0f)) {
+            strike(1.0f, true, false);
+        }
+        until(1.0f, 60, [&]() { return count(st::StrikeEventKind::PlantResolve) >= 5; });
+        until(1.0f, 60, [&]() { return lab_.strike().phase == st::StrikePhase::Idle; });
+        if (wait_for_apex(bar, 1.0f)) {
+            strike(1.0f, true, false);
+        }
+        until(1.0f, 60, [&]() { return count(st::StrikeEventKind::PlantResolve) >= 6; });
+        float top = y();
+        bool bell_seen = false;
+        const std::int32_t high_bell = point_index("high_bell.bell");
+        until(1.0f, 80, [&]() {
+            top = st::max_of(top, y());
+            bell_seen = bell_seen || in_air_arc(high_bell);
+            return lab_.body().vel.y <= 0.0f;
+        });
+        line(std::string("  the high bell in the air arc at any step of this ordinary rise: ") + (bell_seen ? "YES" : "no"));
+        line("  off the bar: apex feet " + fixed(static_cast<double>(top), 2) + " (bar top + 1.00 = " +
+             fixed(static_cast<double>(lab_.world().points[static_cast<std::size_t>(bar)].at.y + 1.0f), 2) + ")");
+        wait_grounded(2.0f);
+        stop_and_settle();
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    heading("15. the swinging sign from the ground (iron that swings away)", "b15_sign");
+    {
+        go_to(71.2f, true);
+        face(1.0f);
+        strike(0.0f, false, false);
+        stop_and_settle();
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    heading("16. a plant with no iron under her: the seek ends, the strike is usable on the next step (A3.1)", "b16_seek");
+    {
+        go_to(74.4f, true);
+        face(1.0f);
+        stdemo::LabInput in;
+        in.jump_pressed = true;
+        in.jump_held = true;
+        frame(in);
+        in.jump_pressed = false;
+        frame(in);
+        strike(0.0f, true, false);
+        const std::uint32_t pressed = lab_.steps();
+        until(0.0f, 30, [&]() { return lab_.strike().phase != st::StrikePhase::Plant; });
+        line("  the plant ended after " + st::fmt_int(static_cast<std::int64_t>(lab_.steps() - pressed)) +
+             " steps without iron; a strike pressed at once is a sweep");
+        strike(0.0f, false, false);
+        line("  strike phase now: " + std::string(st::strike_phase_name(lab_.strike().phase)));
+        wait_grounded(2.0f);
+        stop_and_settle();
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    heading("17. a sweep at nothing: a whiff (no rumble, no freeze, A2.7)", "b17_whiff");
+    {
+        strike(0.0f, false, false);
+        stop_and_settle();
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    heading("18. the end: she stands at the end of zone 2", "b18_end");
+    idle(0.5f);
+
+    line("");
+    std::string m;
+    stdemo::append_measures(m, lab_.measures());
+    std::vector<std::string_view> lines;
+    st::split(m, '\n', lines);
+    for (std::string_view l : lines) {
+        if (!l.empty()) {
+            line(l);
+        }
+    }
+    const stdemo::LabMeasures& r = lab_.measures();
+    auto contacts = [&r](st::StrikeContact c) { return r.contacts[static_cast<std::size_t>(c)]; };
+    const bool all = contacts(st::StrikeContact::PoleTakesCopy) >= 1 && contacts(st::StrikeContact::FlameGives) >= 2 &&
+                     contacts(st::StrikeContact::Iron) >= 1 && contacts(st::StrikeContact::Bell) >= 1 &&
+                     contacts(st::StrikeContact::Sign) >= 1 && contacts(st::StrikeContact::DryTock) >= 1 &&
+                     contacts(st::StrikeContact::Refused) >= 1 && r.lamp_overwrites >= 1 && r.plant_resolves >= 4 &&
+                     r.plants_perfect >= 2 && r.plant_resolves - r.plants_perfect >= 4 && r.perfect_pad >= 1 && r.resolves_keys >= 3 &&
+                     contacts(st::StrikeContact::Bell) >= 2 && r.check_swings >= 1 && r.caps >= 1 && r.put_outs >= 1 && r.plants_unlatched >= 1 && r.whiffs >= 1 &&
+                     (lab_.hitstop() != st::HitstopSetting::On || r.freezes >= 8) && r.max_frozen_in_120 <= 16;
+    line(std::string("every phase B verb seen: ") + (all ? "yes" : "NO"));
+    line("lab digest at the end: " + stdemo::replay_hex(stdemo::lab_digest(lab_)) + " (exact " + stdemo::replay_hex(stdemo::lab_exact_digest(lab_)) +
+         ")");
+    return all ? 0 : 1;
+}
+
+}  // namespace feel_script
