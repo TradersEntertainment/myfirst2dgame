@@ -1,3 +1,165 @@
+diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp b/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp
+index 95004f1..4c3e307 100644
+--- a/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp
++++ b/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp
+@@ -1609,13 +1609,37 @@ void FeelLab::reset_presentation() {
+     cam_y_ = body_.pos.y;
+     motion_ = LabMotion();
+     advance_motion(st::BodyEvents());
+-    build_pose();
+-    step_coat();
+-    build_pose();
+-    motion_ = motion_next_;
++    if (figure_style_ == LabFigureStyle::Living) {
++        figure_.reset();
++        step_figure(st::BodyEvents(), LabInput(), true);
++    } else {
++        build_pose();
++        step_coat();
++        build_pose();
++        motion_ = motion_next_;
++    }
+     step_camera(true);
+ }
+ 
++// Pass L: the drawing changes, nothing else: the body, the strike, the camera and every counter stay as they are.
++void FeelLab::set_figure_style(LabFigureStyle style) {
++    if (style == figure_style_) {
++        return;
++    }
++    figure_style_ = style;
++    coat_ = CoatTail();
++    figure_.reset();
++    if (figure_style_ == LabFigureStyle::Living) {
++        step_figure(st::BodyEvents(), LabInput(), true);
++    } else {
++        motion_.shown_ready = false;
++        build_pose();
++        step_coat();
++        build_pose();
++        motion_ = motion_next_;
++    }
++}
++
+ bool FeelLab::reload_feel(std::string_view text, st::FeelReport& report) {
+     st::Feel f;
+     if (!st::parse_feel(text, preset_, f, report)) {
+@@ -1941,14 +1965,20 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
+     if (preset_flash_steps_ > 0) {
+         --preset_flash_steps_;
+     }
++    const bool living = figure_style_ == LabFigureStyle::Living;   // pass L: which drawing (the body above is the same)
+     if (returned) {
+         coat_ = CoatTail();
+         motion_ = LabMotion();   // J4: placed: the next pose is shown as it is
+         advance_motion(ev);
+-        build_pose();
+-        step_coat();
+-        build_pose();
+-        motion_ = motion_next_;
++        if (living) {
++            figure_.reset();
++            step_figure(ev, in, true);
++        } else {
++            build_pose();
++            step_coat();
++            build_pose();
++            motion_ = motion_next_;
++        }
+         step_camera(true);
+     } else {
+         // A8.2: in a hit-stop everything holds but the fire: the coat tail and the camera's follow too
+@@ -1960,18 +1990,23 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
+                 // world-space coat would otherwise swing across the 1.4 m she was carried)
+                 coat_ = CoatTail();
+                 motion_ = LabMotion();
++                figure_.reset();
+             }
+         }
+         if (!hold) {
+             advance_motion(ev);
+         }
+-        build_pose();
+-        if (!hold) {
+-            step_coat();
+-        }
+-        build_pose();
+-        if (!hold) {
+-            motion_ = motion_next_;
++        if (living) {
++            step_figure(ev, in, !hold);   // pass L: the living body (it holds in a hit-stop too)
++        } else {
++            build_pose();
++            if (!hold) {
++                step_coat();
++            }
++            build_pose();
++            if (!hold) {
++                motion_ = motion_next_;
++            }
+         }
+         step_camera(false, hold);
+     }
+@@ -2322,6 +2357,59 @@ void FeelLab::step_coat() {
+     }
+ }
+ 
++// Pass L: the pose kind from the body's state alone, exactly as build_pose reads it (ACTION 9.1): the living
++// body does not decide it, it only draws it.
++PoseKind FeelLab::read_pose_kind() const {
++    const st::BodyMotion& b = body_;
++    const st::FeelBody& p = tuning_.p;
++    switch (b.phase) {
++        case st::BodyPhase::Airborne:
++            if (b.vel.y > 0.8f) return PoseKind::Rise;
++            if (b.vel.y < -0.8f) return PoseKind::Fall;
++            return PoseKind::Apex;
++        case st::BodyPhase::Mantle: return PoseKind::Mantle;
++        case st::BodyPhase::Roll: return PoseKind::Roll;
++        case st::BodyPhase::VoidCut: return PoseKind::VoidCut;
++        case st::BodyPhase::Grounded: break;
++    }
++    if (b.recovery_left > 0) {
++        return b.recovery_class == st::LandingClass::Hard ? PoseKind::LandHard : PoseKind::LandLight;
++    }
++    if (b.turn_skid_left > 0) {
++        return PoseKind::Skid;
++    }
++    const float speed = std::fabs(b.vel.x);
++    if (speed < 0.1f) {
++        return PoseKind::Idle;
++    }
++    return speed > p.walk_speed + 0.3f ? PoseKind::Run : PoseKind::Walk;
++}
++
++// Pass L: one step of the living body (st_lab_figure.h). advance false: a hit-stop, everything holds (A8.2).
++void FeelLab::step_figure(const st::BodyEvents& ev, const LabInput& in, bool advance) {
++    pose_.kind = read_pose_kind();
++    pose_.root = body_.pos;
++    if (advance || !figure_.started()) {
++        FigureFrame f;
++        f.body = &body_;
++        f.tuning = &tuning_;
++        f.events = &ev;
++        f.collision = &strip_.collision;
++        if (strike_on_) {
++            f.strike = &strike_;
++            f.strike_numbers = &strike_p_;
++            f.world = &world_;
++            f.strike_events = &strike_events_;
++        }
++        f.kind = pose_.kind;
++        f.move = in.move;
++        figure_.advance(f);
++    }
++    figure_.write_parts(pose_);
++    pose_.pelvis_drop = figure_.pelvis_drop();
++    pole_tip_ = figure_.pole_tip();
++}
++
+ void FeelLab::build_pose() {
+     using lab_detail::PoseDef;
+     using lab_detail::down_dir;
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.h b/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.h
 index abe01de..392d1b7 100644
 --- a/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.h
@@ -111,10 +273,10 @@ index abe01de..392d1b7 100644
      LabGoalEvent goal_event_;
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp
 new file mode 100644
-index 0000000..3485378
+index 0000000..cc98b70
 --- /dev/null
 +++ b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp
-@@ -0,0 +1,2075 @@
+@@ -0,0 +1,2043 @@
 +// st_lab_figure.cpp - the feel lab's living body (pass L). See st_lab_figure.h.
 +//
 +// One advance, in order: read her state (read_situation), turn (step_yaw), walk the feet (step_feet), make the
@@ -783,9 +945,7 @@ index 0000000..3485378
 +                plant_foot(f, i, ft.ankle.x, ft.ankle.z);
 +            }
 +            ft.sliding = false;
-+            ft.contact_at = land - 0.5f > cycle_ ? land - 1.5f : land - 0.5f;
-+            // it stands until the first has landed, at the least
-+            if (ft.contact_at + s.duty < cycle_ + 0.02f) ft.contact_at = cycle_ + 0.02f - s.duty;
++            ft.contact_at = st::min_of(land - 0.5f, cycle_);   // its stance ends when the first is about to land
 +        }
 +    }
 +    move_steps_ = 0;
@@ -958,7 +1118,7 @@ index 0000000..3485378
 +                    ft.planted = false;
 +                    ft.swing_kind = swing_gait;
 +                    ft.lift_at = cycle_;
-+                    ft.land_at = due ? st::max_of(ft.contact_at + 1.0f, next_contact(i, cycle_ + 0.22f)) : next_contact(i, cycle_ + 0.22f);
++                    ft.land_at = next_contact(i, cycle_ + 0.22f);
 +                    ft.from = ft.ankle;
 +                    ft.from_ground = ft.plant_y;
 +                    ft.pitch_from = ft.pitch;
@@ -1079,17 +1239,17 @@ index 0000000..3485378
 +    const st::BodyMotion& b = *f.body;
 +    const st::FeelBody& p = f.tuning->p;
 +    std::array<float, figure_channels>& v = t.v;
-+    auto arm = [&](std::int32_t i, float swing, float out, float elbow) {
-+        const std::size_t k = static_cast<std::size_t>(ch_arm + 3 * i);
-+        v[k] = swing * deg;
-+        v[k + 1] = out * deg;
-+        v[k + 2] = elbow * deg;
++    auto arm = [&v](std::int32_t i, float a_swing, float a_out, float a_elbow) {
++        const std::size_t n = static_cast<std::size_t>(ch_arm + 3 * i);
++        v[n] = a_swing * deg;
++        v[n + 1] = a_out * deg;
++        v[n + 2] = a_elbow * deg;
 +    };
-+    auto leg = [&](std::int32_t i, float thigh, float knee, float foot) {
-+        const std::size_t k = static_cast<std::size_t>(ch_leg + 3 * i);
-+        v[k] = thigh * deg;
-+        v[k + 1] = knee * deg;
-+        v[k + 2] = foot * deg;
++    auto leg = [&v](std::int32_t i, float l_thigh, float l_knee, float l_foot) {
++        const std::size_t n = static_cast<std::size_t>(ch_leg + 3 * i);
++        v[n] = l_thigh * deg;
++        v[n + 1] = l_knee * deg;
++        v[n + 2] = l_foot * deg;
 +    };
 +    auto at = [&](std::int32_t ch) -> float& { return v[static_cast<std::size_t>(ch)]; };
 +
@@ -1205,7 +1365,7 @@ index 0000000..3485378
 +        g * st::lerp(13.0f + 10.0f * st::max_of(sw0, 0.0f), 92.0f + 16.0f * sw0, r) + still * 9.0f + 22.0f * sk + 10.0f * fold);
 +    arm(1, g * (-8.0f + 0.5f * swing * sw1) + still * 34.0f + 30.0f * sk + 14.0f * br - 10.0f * fold, 8.0f + 14.0f * sk + 20.0f * br + 14.0f * fold,
 +        g * st::lerp(38.0f, 58.0f, r) + still * 64.0f + 10.0f * sk);
-+    at(ch_pole) = (g * (st::lerp(118.0f, 158.0f, r) + 9.0f * sp) + still * 95.0f) * deg + (112.0f * deg - at(ch_pole)) * 0.0f;
++    at(ch_pole) = (g * (st::lerp(118.0f, 158.0f, r) + 9.0f * sp) + still * 95.0f) * deg;
 +    at(ch_pole) = st::lerp(at(ch_pole), 104.0f * deg, st::clamp01(sk + 0.7f * br));
 +    at(ch_rot) = 0.0f;
 +    at(ch_hand2) = 0.0f;
@@ -1230,63 +1390,48 @@ index 0000000..3485378
 +        // launch: full extension, the arms and the pole thrown (a run: a long diagonal; standing: straight up)
 +        // apex: a run: a leap, the front leg reaching, the back leg trailing; standing: a tight tuck; a spring: a soar
 +        // reach: the legs reach for the ground, the arms out
-+        struct AirPose {
-+            float hip_h, hip_x, pitch, bend_lo, bend_hi, head;
-+            float lead_th, lead_kn, lead_ft, trail_th, trail_kn, trail_ft;
-+            float a0_sw, a0_out, a0_el, a1_sw, a1_out, a1_el;
-+            float pole;
-+        };
-+        const AirPose launch_run{0.985f, 0.02f, 12.0f, -5.0f, -9.0f, -8.0f, 66.0f, 92.0f, -25.0f, -22.0f, 3.0f, -62.0f,
-+                                 152.0f, 8.0f, 16.0f, 58.0f, 10.0f, 34.0f, 222.0f};
-+        const AirPose launch_stand{0.985f, 0.0f, 0.0f, -4.0f, -7.0f, -14.0f, 4.0f, 3.0f, -62.0f, -7.0f, 3.0f, -62.0f,
-+                                   172.0f, 6.0f, 8.0f, 158.0f, 8.0f, 22.0f, 96.0f};
-+        const AirPose apex_run{0.93f, 0.0f, 7.0f, 2.0f, 0.0f, 0.0f, 72.0f, 30.0f, 12.0f, -42.0f, 74.0f, -38.0f,
-+                               74.0f, 10.0f, 22.0f, -40.0f, 12.0f, 18.0f, 172.0f};
-+        const AirPose apex_stand{0.90f, -0.02f, 10.0f, 22.0f, 27.0f, 14.0f, 102.0f, 128.0f, 5.0f, 93.0f, 124.0f, 5.0f,
-+                                 52.0f, 6.0f, 40.0f, 46.0f, 6.0f, 42.0f, 178.0f};
-+        const AirPose soar{0.95f, 0.0f, -5.0f, -10.0f, -15.0f, -16.0f, -14.0f, 30.0f, -45.0f, -34.0f, 60.0f, -45.0f,
-+                           166.0f, 30.0f, 12.0f, -50.0f, 22.0f, 12.0f, 198.0f};
-+        const AirPose reach{0.955f, 0.0f, 4.0f, 4.0f, 2.0f, 10.0f, 23.0f, 17.0f, 16.0f, -6.0f, 25.0f, 6.0f,
-+                            56.0f, 36.0f, 34.0f, -26.0f, 30.0f, 30.0f, 132.0f};
-+        const AirPose fall_far{0.945f, 0.0f, 2.0f, 0.0f, -5.0f, 12.0f, 28.0f, 32.0f, 14.0f, -15.0f, 42.0f, 4.0f,
-+                               120.0f, 54.0f, 28.0f, 86.0f, 46.0f, 34.0f, 106.0f};
-+        auto mix = [](const AirPose& a, const AirPose& c, float k) {
-+            AirPose o = a;
-+            const float* pa = &a.hip_h;
-+            const float* pc = &c.hip_h;
-+            float* po = &o.hip_h;
-+            for (std::int32_t i = 0; i < 19; ++i) po[i] = st::lerp(pa[i], pc[i], k);
-+            return o;
-+        };
-+        const AirPose pl = mix(launch_stand, launch_run, rj);
-+        const AirPose pa = spring ? soar : mix(apex_stand, apex_run, rj);
-+        const AirPose pr = mix(reach, fall_far, far_fall);
-+        AirPose o = pl;
-+        {
-+            const float* a = &pl.hip_h;
-+            const float* c = &pa.hip_h;
-+            const float* d = &pr.hip_h;
-+            float* po = &o.hip_h;
-+            for (std::int32_t i = 0; i < 19; ++i) po[i] = wl * a[i] + wa * c[i] + wr * d[i];
++        // hip height, hip ahead, pitch, lumbar, thoracic, head; lead thigh, knee, foot; trail thigh, knee, foot;
++        // left arm swing, out, elbow; right arm swing, out, elbow; the pole (lengths in metres, angles in degrees)
++        using AirPose = std::array<float, 19>;
++        const AirPose launch_run = {0.985f, 0.02f, 12.0f, -5.0f, -9.0f, -8.0f, 66.0f, 92.0f, -25.0f, -22.0f, 3.0f, -62.0f,
++                                    152.0f, 8.0f, 16.0f, 58.0f, 10.0f, 34.0f, 222.0f};
++        const AirPose launch_stand = {0.985f, 0.0f, 0.0f, -4.0f, -7.0f, -14.0f, 4.0f, 3.0f, -62.0f, -7.0f, 3.0f, -62.0f,
++                                      172.0f, 6.0f, 8.0f, 158.0f, 8.0f, 22.0f, 96.0f};
++        const AirPose apex_run = {0.93f, 0.0f, 7.0f, 2.0f, 0.0f, 0.0f, 72.0f, 30.0f, 12.0f, -42.0f, 74.0f, -38.0f,
++                                  74.0f, 10.0f, 22.0f, -40.0f, 12.0f, 18.0f, 172.0f};
++        const AirPose apex_stand = {0.90f, -0.02f, 10.0f, 22.0f, 27.0f, 14.0f, 102.0f, 128.0f, 5.0f, 93.0f, 124.0f, 5.0f,
++                                    52.0f, 6.0f, 40.0f, 46.0f, 6.0f, 42.0f, 178.0f};
++        const AirPose soar = {0.95f, 0.0f, -5.0f, -10.0f, -15.0f, -16.0f, -14.0f, 30.0f, -45.0f, -34.0f, 60.0f, -45.0f,
++                              166.0f, 30.0f, 12.0f, -50.0f, 22.0f, 12.0f, 198.0f};
++        const AirPose reach = {0.955f, 0.0f, 4.0f, 4.0f, 2.0f, 10.0f, 23.0f, 17.0f, 16.0f, -6.0f, 25.0f, 6.0f,
++                               56.0f, 36.0f, 34.0f, -26.0f, 30.0f, 30.0f, 132.0f};
++        const AirPose fall_far = {0.945f, 0.0f, 2.0f, 0.0f, -5.0f, 12.0f, 28.0f, 32.0f, 14.0f, -15.0f, 42.0f, 4.0f,
++                                  120.0f, 54.0f, 28.0f, 86.0f, 46.0f, 34.0f, 106.0f};
++        AirPose o = {};
++        for (std::size_t n = 0; n < o.size(); ++n) {
++            const float launch = st::lerp(launch_stand[n], launch_run[n], rj);
++            const float apex = spring ? soar[n] : st::lerp(apex_stand[n], apex_run[n], rj);
++            const float land = st::lerp(reach[n], fall_far[n], far_fall);
++            o[n] = wl * launch + wa * apex + wr * land;
 +        }
-+        at(ch_hip_h) = o.hip_h;
-+        at(ch_hip_x) = o.hip_x;
-+        at(ch_pitch) = o.pitch * deg;
-+        at(ch_bend_lo) = o.bend_lo * deg;
-+        at(ch_bend_hi) = o.bend_hi * deg;
++        at(ch_hip_h) = o[0];
++        at(ch_hip_x) = o[1];
++        at(ch_pitch) = o[2] * deg;
++        at(ch_bend_lo) = o[3] * deg;
++        at(ch_bend_hi) = o[4] * deg;
 +        at(ch_twist) = 0.0f;
 +        at(ch_ctwist) = (wa * rj * (spring ? 0.0f : 10.0f)) * deg * (lead_ == 0 ? 1.0f : -1.0f);
 +        at(ch_roll) = 0.0f;
 +        at(ch_croll) = 0.0f;
 +        at(ch_shrug) = 0.012f * wl;
-+        at(ch_neck) = -0.45f * (o.bend_lo + o.bend_hi) * deg;
-+        at(ch_head_p) = o.head * deg;
++        at(ch_neck) = -0.45f * (o[3] + o[4]) * deg;
++        at(ch_head_p) = o[5] * deg;
 +        at(ch_head_y) = 0.0f;
-+        leg(lead_, o.lead_th, o.lead_kn, o.lead_ft);
-+        leg(1 - lead_, o.trail_th, o.trail_kn, o.trail_ft);
-+        arm(0, o.a0_sw, o.a0_out, o.a0_el);
-+        arm(1, o.a1_sw, o.a1_out, o.a1_el);
-+        at(ch_pole) = o.pole * deg;
++        leg(lead_, o[6], o[7], o[8]);
++        leg(1 - lead_, o[9], o[10], o[11]);
++        arm(0, o[12], o[13], o[14]);
++        arm(1, o[15], o[16], o[17]);
++        at(ch_pole) = o[18] * deg;
 +        // the tuck holds the pole across in both hands
 +        at(ch_hand2) = (!fall && !spring && rj < 0.5f && wa > 0.5f) ? 1.0f : 0.0f;
 +    } else if (s.mantle) {
@@ -1442,7 +1587,7 @@ index 0000000..3485378
 +    const st::Vec3 f0{std::cos(yaw), 0.0f, std::sin(yaw)};
 +    const st::Vec3 root = s.root;
 +    const float lean = lean_.x;                // toward +x
-+    const float ground_y = s.grounded ? b.pos.y : ground_at(f.collision, b.pos.y > -1.0e8f ? b.pos.x : 0.0f, b.pos.y);
++    const float ground_y = s.grounded ? b.pos.y : ground_at(f.collision, b.pos.x, b.pos.y);
 +
 +    // ---- pelvis, spine, head ----
 +    const float yaw_p = yaw + ch(ch_twist);
@@ -1505,9 +1650,9 @@ index 0000000..3485378
 +        st::Vec3 goal;
 +        float pitch = ft.pitch;
 +        // the foot's own frame: its toe along her forward (the pelvis', untwisted), pitched
-+        auto foot_axes = [&](float pt, st::Vec3& toe, st::Vec3& sole_up) {
-+            toe = f0 * std::cos(pt) + up * std::sin(pt);
-+            sole_up = up * std::cos(pt) - f0 * std::sin(pt);
++        auto foot_axes = [&f0, &up](float pt, st::Vec3& toe_out, st::Vec3& up_out) {
++            toe_out = f0 * std::cos(pt) + up * std::sin(pt);
++            up_out = up * std::cos(pt) - f0 * std::sin(pt);
 +        };
 +        st::Vec3 toe;
 +        st::Vec3 sole_up;
@@ -1519,7 +1664,7 @@ index 0000000..3485378
 +            const st::Vec3 flat{ft.plant_x, ft.plant_y, ft.plant_z};
 +            st::Vec3 knee;
 +            st::Vec3 end;
-+            for (std::int32_t tries = 0; tries < 8; ++tries) {
++            for (std::int32_t tries = 0; tries < 30; ++tries) {
 +                foot_axes(pitch, toe, sole_up);
 +                if (pitch >= 0.0f) {
 +                    goal = flat - f0 * heel_back + toe * heel_back + sole_up * ankle_h;
@@ -1527,7 +1672,7 @@ index 0000000..3485378
 +                    goal = flat + f0 * ball_fwd - toe * ball_fwd + sole_up * ankle_h;
 +                }
 +                if (st::length(goal - hip) <= (thigh_len + shin_len) * 0.998f || pitch < -68.0f * deg || ft.sliding) break;
-+                pitch -= 7.0f * deg;
++                pitch -= 2.5f * deg;
 +            }
 +            solve_two_bone(hip, goal, thigh_len, shin_len, bend, knee, end);
 +            const float miss = std::sqrt((end.x - goal.x) * (end.x - goal.x) + (end.y - goal.y) * (end.y - goal.y));
@@ -1793,17 +1938,7 @@ index 0000000..3485378
 +    const float ang_shown = ang + pole_ang_off_;
 +    const st::Vec3 plane_f{std::cos(plane_yaw), 0.0f, std::sin(plane_yaw)};
 +    const st::Vec3 pole_dir = plane_f * std::cos(ang_shown) + up * std::sin(ang_shown);
-+    st::Vec3 pole_foot = root + foot_rel + pole_off_;
-+    if (mode == pole_staff || mode == pole_carried || mode == pole_flourish) {
-+        // carried in one hand: whatever is left of the last grip, the pole still passes through that hand
-+        if (mode == pole_staff) {
-+            const st::Vec3 d = wrist_pose[1] - pole_foot;
-+            const float l = st::length(d);
-+            grip_b = st::clamp_of(st::dot(d, pole_dir), 0.25f, 1.65f);
-+            (void)l;
-+        }
-+        pole_foot = pole_foot + (wrist_pose[1] - (pole_foot + pole_dir * grip_b)) * (mode == pole_staff ? 0.0f : 1.0f);
-+    }
++    const st::Vec3 pole_foot = root + foot_rel + pole_off_;
 +    pole_mode_ = mode;
 +    pole_aimed_ = aimed;
 +    pole_foot_ = pole_foot - root;
@@ -1853,11 +1988,6 @@ index 0000000..3485378
 +        sk.hand[k] = wrist;
 +        sk.on_pole[k] = on;
 +    }
-+    if (pole_mode_ == pole_carried || pole_mode_ == pole_flourish) {
-+        // (the right wrist is on the pole by construction: the pole was put through it)
-+        sk.grip[1] = sk.hand[1];
-+    }
-+
 +    // ---- the roll: the whole body turns about its middle ----
 +    const float rot = ch(ch_rot);
 +    if (std::fabs(rot) > 1.0e-4f) {
@@ -2192,10 +2322,10 @@ index 0000000..3485378
 +}  // namespace stdemo
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.h b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.h
 new file mode 100644
-index 0000000..4f4c338
+index 0000000..4599bc0
 --- /dev/null
 +++ b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.h
-@@ -0,0 +1,325 @@
+@@ -0,0 +1,323 @@
 +// st_lab_figure.h - the feel lab's LIVING BODY (pass L): a procedural skeleton drawn from the body's own
 +// state, every lab step, deterministically. It replaces the DRAWING of the blocked-pose mannequin (which stays
 +// reachable as LabFigureStyle::Mannequin, for the before / after motion sheets). Presentation only: nothing here
@@ -2333,27 +2463,29 @@ index 0000000..4f4c338
 +struct FigureFoot {
 +    bool planted = false;
 +    bool sliding = false;         // on the ground but carried with the body by design (a skid stop)
-+    float plant_x = 0.0f;         // the flat ankle's x while planted (world)
++    bool fresh = false;           // planted on this step (its reference is taken when the leg is solved)
++    bool overreach = false;       // the leg could not reach its plant on the last step: it is let go
++    float plant_x = 0.0f;         // the flat ankle's ground point while planted (world x)
 +    float plant_y = 0.0f;         // the ground under it
 +    float plant_z = 0.0f;         // depth
 +    float pitch = 0.0f;           // radians: + toe up (the heel is the contact), - heel up (the ball is)
-+    float toe = 1.0f;             // the toe's direction along x (follows her yaw; |toe| < 1 seen from behind)
++    float pitch_from = 0.0f;      // its pitch when it lifted
++    float toe = 1.0f;             // the toe's direction along x (the cosine of her yaw; < 1 seen from behind)
 +    float contact_at = 0.0f;      // the cycle count of its last contact
 +    float lift_at = 0.0f;         // ... of its last lift
-+    float land_at = 0.0f;         // ... of its next contact (while it swings)
++    float land_at = 0.0f;         // ... of its next contact (while it swings in the gait)
 +    st::Vec3 from;                // the ankle where the swing began
 +    float from_ground = 0.0f;     // the ground under it there
 +    st::Vec3 ankle;               // the ankle joint now (world, after the leg was solved)
-+    st::Vec2 contact;             // the contact point as drawn now
-+    st::Vec2 contact_ref;         // where it took the weight
-+    bool ref_heel = true;         // the reference is the heel (else the ball)
-+    float slide = 0.0f;           // metres, now
++    st::Vec2 contact;             // the contact point as drawn now (the heel's or the ball's ground point)
++    st::Vec2 contact_ref;         // the flat ankle's ground point where it took the weight
++    float slide = 0.0f;           // metres the drawn foot is off its plant, now
 +    std::int32_t air_steps = 0;   // steps since it last left the ground
-+    std::int32_t swing_kind = 0;  // 0 gait, 1 a quick placement (a stop, a turn's plant), 2 a settle step
++    std::int32_t swing_kind = 0;  // 0 the gait's swing, 1 a quick placement, 2 a settling step, 3 in the air (the pose's leg)
 +    std::int32_t swing_steps = 0; // steps into a timed swing
-+    std::int32_t swing_len = 0;   // its length in steps (timed swings)
-+    float swing_to = 0.0f;        // its target x (timed swings)
-+    float swing_lift = 0.0f;      // its height (timed swings)
++    std::int32_t swing_len = 0;   // its length in steps
++    float swing_to = 0.0f;        // its target x (a placement: relative to her feet)
++    float swing_lift = 0.0f;      // its height
 +};
 +
 +// The joints of the last advance: world metres (x, y in the play plane, z depth).
@@ -2408,8 +2540,7 @@ index 0000000..4f4c338
 +    struct Situation;
 +    struct Rig;
 +    void read_situation(const FigureFrame& f, Situation& s);
-+    void begin(const FigureFrame& f, const Situation& s);
-+    void step_yaw(const FigureFrame& f, const Situation& s);
++    void step_yaw(const Situation& s);
 +    void step_feet(const FigureFrame& f, const Situation& s);
 +    void start_cycle(const FigureFrame& f, const Situation& s, std::int32_t first);
 +    void plant_foot(const FigureFrame& f, std::int32_t i, float x, float z);
@@ -2421,14 +2552,14 @@ index 0000000..4f4c338
 +    void emit_parts(const FigureFrame& f, const Situation& s);
 +
 +    bool ready_ = false;
-+    std::uint32_t age_ = 0;                  // steps since the reset (the idle's clocks, the flutter)
++    std::uint32_t age_ = 0;                  // steps since the reset (the flutter's clock)
 +    // ---- her state last step ----
 +    st::Vec2 prev_pos_;
 +    st::Vec2 prev_vel_;
-+    std::int32_t prev_phase_ = 0;
-+    std::int32_t prev_facing_ = 1;
++    float prev_speed_ = 0.0f;
++    std::int32_t prev_phase_ = 0;            // 0 ground, 1 air, 2 mantle, 3 roll, 4 void cut
 +    std::int32_t prev_strike_phase_ = 0;
-+    std::int32_t body_mode_ = 0;             // 0 ground, 1 air, 2 mantle, 3 roll, 4 void cut
++    std::int32_t body_mode_ = 0;             // the key of her state: a change of it is blended
 +    float travel_ = 1.0f;                    // the direction of travel, +1 / -1 (the last one she moved in)
 +    FigureSpring accel_;                     // her x acceleration, eased (m/s^2)
 +    FigureSpring lean_;                      // the world lean it gives (radians, + toward +x)
@@ -2458,31 +2589,36 @@ index 0000000..4f4c338
 +    float air_v0_ = 6.0f;                    // the launch's vertical speed
 +    float fall_from_ = 0.0f;                 // the highest feet of this stretch
 +    FigureSpring crouch_;                    // the landing's fold (metres of pelvis drop), a spring with an overshoot
-+    float crouch_omega_ = 22.0f;
++    float crouch_omega_ = 23.0f;
 +    float crouch_zeta_ = 0.5f;
 +    FigureSpring hand_down_;                 // a hard landing: the free hand on the ground
 +    std::int32_t land_age_ = 1000;           // steps since the last landing
 +    bool land_hard_ = false;
 +    // ---- the idle ----
-+    float breath_ = 0.0f;                    // the breathing's phase
++    float breath_ = 0.0f;                    // the breathing's phase, 0..1
++    std::int32_t idle_steps_ = 0;
 +    FigureSpring weight_;                    // -1 on the back leg .. +1 on the front
 +    float weight_target_ = 0.35f;
-+    std::int32_t weight_next_ = 300;         // the step count of the next shift
-+    FigureSpring look_yaw_;                  // the head toward the nearest lamp
++    std::int32_t weight_next_ = 150;         // the idle step of the next shift
++    FigureSpring look_yaw_;                  // the head toward the nearest thing she could strike
 +    FigureSpring look_pitch_;
-+    std::int32_t tap_next_ = 520;            // the step count of the pole's next tap
++    std::int32_t look_next_ = 70;
++    bool look_on_ = false;
++    std::int32_t tap_next_ = 330;            // the idle step of the pole's next tap
 +    std::int32_t tap_age_ = 1000;
 +    std::uint32_t chance_ = 0x9E3779B9u;     // the idle's own little sequence (never shared with a rule)
 +    // ---- the pose ----
 +    std::array<float, figure_channels> shown_ = {};
++    std::array<float, figure_channels> shown_v_ = {};     // its change per second
 +    std::array<float, figure_channels> offset_ = {};      // what is left of the last change of state, decaying
 +    std::array<float, figure_channels> offset_v_ = {};
-+    std::array<float, figure_channels> target_prev_ = {};
 +    // ---- the pole ----
 +    std::int32_t pole_mode_ = 0;
 +    bool pole_aimed_ = false;
-+    st::Vec3 pole_foot_;                     // shown last step (root-relative)
-+    float pole_angle_ = 1.5f;                // shown last step (radians in her sagittal plane, 0 forward, pi/2 up)
++    st::Vec3 pole_foot_;                     // its butt as shown last step (relative to her feet)
++    float pole_angle_ = 1.6f;                // its angle as shown last step (radians in its plane, 0 forward, pi/2 up)
++    float pole_yaw_ = 0.0f;                  // the yaw of that plane
++    st::Vec3 pole_dir_{0.0f, 1.0f, 0.0f};
 +    st::Vec3 pole_off_;                      // the decaying offsets of a change of grip
 +    st::Vec3 pole_off_v_;
 +    float pole_ang_off_ = 0.0f;
@@ -2500,20 +2636,12 @@ index 0000000..4f4c338
 +    std::array<FigureChain, 2> flap_ = {};
 +    // ---- the result ----
 +    FigureSkeleton sk_;
-+    std::array<st::Vec3, 2> hip_basis_f_ = {};   // (kept for the chains: the pelvis' forward and up, the chest's)
-+    st::Vec3 pelvis_f_;
-+    st::Vec3 pelvis_u_;
-+    st::Vec3 pelvis_s_;
-+    st::Vec3 chest_f_;
-+    st::Vec3 chest_u_;
-+    st::Vec3 chest_s_;
-+    st::Vec3 head_f_;
-+    st::Vec3 head_u_;
-+    st::Vec3 head_s_;
-+    st::Vec3 waist_u_;
-+    st::Vec3 waist_f_;
-+    st::Vec3 waist_s_;
-+    std::array<float, 2> foot_pitch_draw_ = {};
++    std::array<st::Vec3, 3> pelvis_b_ = {};  // forward, up, side of the pelvis, the waist, the chest, the head
++    std::array<st::Vec3, 3> waist_b_ = {};
++    std::array<st::Vec3, 3> chest_b_ = {};
++    std::array<st::Vec3, 3> head_b_ = {};
++    st::Vec3 neck_top_;
++    std::array<float, 2> foot_pitch_ = {};
 +    float max_slide_ = 0.0f;
 +    float max_skid_ = 0.0f;
 +    std::int32_t part_count_ = 0;
@@ -2521,6 +2649,19 @@ index 0000000..4f4c338
 +};
 +
 +}  // namespace stdemo
+diff --git a/Sunturn/Source/Sunturn/Shell/SunturnProbeDemo.cpp b/Sunturn/Source/Sunturn/Shell/SunturnProbeDemo.cpp
+index 1ad6ed8..82c2334 100644
+--- a/Sunturn/Source/Sunturn/Shell/SunturnProbeDemo.cpp
++++ b/Sunturn/Source/Sunturn/Shell/SunturnProbeDemo.cpp
+@@ -285,6 +285,8 @@ namespace
+ 		case stdemo::LabTint::Glass:   return TEXT("glass");
+ 		case stdemo::LabTint::Polish:  return TEXT("polish");
+ 		case stdemo::LabTint::Pigeon:  return TEXT("pigeon");
++		case stdemo::LabTint::Dark:    return TEXT("dark");     // pass L: the living body's hair and boots
++		case stdemo::LabTint::Scarf:   return TEXT("scarf");    // pass L: her scarf
+ 		default:                       return TEXT("body");
+ 		}
+ 	}
 diff --git a/docs/handoff/reports/feel_lab__L_PROGRESS.md b/docs/handoff/reports/feel_lab__L_PROGRESS.md
 new file mode 100644
 index 0000000..4c322c1
@@ -2565,3 +2706,720 @@ index 0000000..4c322c1
 +- Tests that read the drawing: `test_feel_lab` `takeoff_and_poses` (kind Rise/Apex on the take-off step, root == feet,
 +  18 <= count <= cap, finite parts), `pose_kinds` (all 12), `coat_tail` (`coat().p[4]` hangs > 0.4 m, lags on take-off,
 +  deterministic); `test_feel_b` `freeze_holds_camera_and_coat` (the coat's tip holds in a hit-stop).
+diff --git a/native/demo/draw_motion.py b/native/demo/draw_motion.py
+index 90656a6..e2c5c90 100644
+--- a/native/demo/draw_motion.py
++++ b/native/demo/draw_motion.py
+@@ -1,32 +1,47 @@
+ #!/usr/bin/env python3
+-"""draw_motion.py - pass J-2 (J4, "no statue"): the mannequin through one running jump, one standing jump, one
+-landing and one turn, before and after the motion layer, as film strips (one cell every 4 lab steps = 1/30 s).
++"""draw_motion.py - pass L (the living body): motion sheets and clips of the feel lab's figure, drawn from the
++lab's own frame data (`feel_tool dump-sheets [--figure old|new]`: scripted inputs, the figure's parts as the shell
++draws them, every 2nd lab step).
+ 
+-    draw_motion.py --before <dump.json> --after <dump.json> --out previews/feel_lab/motion_before_after.png
++    draw_motion.py strips --dump <sheets.json> --out <dir> [--prefix strip_] [--silhouette]
++        one PNG per strip (<prefix>1.png ..): consecutive moments left to right, 1/30 s apart (the idle 1/6 s),
++        the figure as her parts over the ground she stands on, a faint onion skin of the two moments before,
++        the same scale everywhere, no words: only a small frame index (the moment's number, 30 a second).
++    draw_motion.py clips --dump <sheets.json> --out <dir> [--prefix clip_] [--other <sheets.json>]
++        one MP4 per strip at 60 frames a second, real time (<prefix>1.mp4 ..), and a half-speed copy
++        (<prefix>1_half.mp4); with --other the second figure moves beside the first (left: --other).
+ 
+-Each dump is `feel_tool dump-motion` (native/demo/feel_tool.cpp): the mannequin's parts as the shell draws them
+-(base, size, roll; the play plane seen from the camera) and the dust glows. Before = the lab without the motion
+-layer (blocked poses), after = with it. Only the drawing is compared: the body under both is the same, step for
+-step (the play-through digests prove it)."""
++Shapes are drawn as the engine has them: a box and a cylinder are a rectangle, a sphere is an ellipse (base =
++the bottom centre, size = width x length, roll in the play plane); far parts first. Nothing is typed here that
++the lab did not compute. (Before pass L this file drew pass J-2's one-off before / after picture; its "before"
++needed a binary of an old snapshot. The body as it was before pass L is now a flag of the lab itself:
++`--figure old`.)"""
+ import argparse
+ import json
+ import math
++import os
++import subprocess
+ 
+ from PIL import Image, ImageDraw, ImageFont
+ 
+-BG = (246, 243, 237)
+-INK = (40, 38, 36)
+-FAINT = (150, 145, 138)
+-GROUND = (120, 112, 100)
+-TINTS = {0: (222, 214, 200), 1: (176, 168, 156), 2: (120, 104, 92), 3: (70, 60, 50), 4: (190, 150, 70), 5: (236, 231, 221),
+-         6: (90, 90, 96), 7: (200, 220, 230), 8: (230, 200, 120), 9: (110, 110, 120)}
+-OUTLINE = (60, 56, 52)
++SCALE = 130.0          # pixels per metre: she stands about 220 px tall (on a 1080p screen she is about 200)
++SS = 2                 # supersampling
++CELL_M = 1.8           # a cell's width in metres
++MAX_W = 3200
++PAD = 18
+ 
+-# (move index, first step, last step, cell step, the ground y the cells are drawn from)
+-STRIPS = [(0, 36, 84, 4, -0.46), (1, 18, 70, 4, -0.46), (2, 88, 140, 4, -0.46), (3, 46, 98, 4, -0.46)]
+-PX = 64.0            # pixels per metre
+-CELL_M = 1.25        # cell width in metres
+-Y_LO, Y_HI = -0.25, 3.15
++BG = (207, 200, 188)
++GROUND = (86, 78, 68)
++TICK = (128, 119, 106)
++INDEX = (120, 112, 100)
++ONION = [(190, 182, 169), (198, 191, 178)]     # one and two moments before
++WORLD = (226, 220, 208)
++WORLD_EDGE = (168, 160, 147)
++# LabTint: 0 body, 1 body far, 2 coat, 3 pole, 4 brass, 5 chalk, 6 iron, 7 glass, 8 polish, 9 pigeon, 10 dark, 11 scarf
++TINTS = {0: (246, 240, 228), 1: (218, 209, 193), 2: (66, 60, 56), 3: (124, 92, 58), 4: (214, 170, 78), 5: (232, 227, 217),
++         6: (94, 90, 85), 7: (233, 238, 240), 8: (246, 231, 190), 9: (142, 140, 143), 10: (50, 43, 39), 11: (152, 44, 48)}
++EDGE = {0: (150, 140, 124), 1: (140, 130, 114), 5: (168, 160, 147), 7: (150, 160, 166), 8: (176, 160, 110)}
++BLACK = (18, 16, 15)
+ 
+ 
+ def font(size):
+@@ -38,89 +53,246 @@ def font(size):
+     return ImageFont.load_default()
+ 
+ 
+-F12, F14, F18, F24 = font(12), font(14), font(18), font(24)
++def part_polygon(part, to_px):
++    """The outline of one engine shape in pixels."""
++    shape, _tint, bx, by, _bz, w, h, roll = part[:8]
++    r = math.radians(roll)
++    ux, uy = -math.sin(r), math.cos(r)       # the shape's up axis
++    px, py = math.cos(r), math.sin(r)        # across it
++    hw = w * 0.5
++    if shape == 2:
++        cx, cy = bx + ux * h * 0.5, by + uy * h * 0.5
++        hh = h * 0.5
++        pts = []
++        for i in range(30):
++            a = 2.0 * math.pi * i / 30.0
++            ex, ey = math.cos(a) * hw, math.sin(a) * hh
++            pts.append(to_px(cx + px * ex + ux * ey, cy + py * ex + uy * ey))
++        return pts
++    return [to_px(bx - px * hw, by - py * hw), to_px(bx + px * hw, by + py * hw),
++            to_px(bx + px * hw + ux * h, by + py * hw + uy * h), to_px(bx - px * hw + ux * h, by - py * hw + uy * h)]
+ 
+ 
+-def draw_part(d, part, ox, oy, rx, gy):
+-    shape, tint, bx, by, _bz, w, h, roll = part
+-    r = math.radians(roll)
+-    ux, uy = -math.sin(r), math.cos(r)
+-    px, py = math.cos(r), math.sin(r)
++def draw_figure(d, parts, to_px, flat=None):
++    """Far parts first (larger z), the list's order among equals. flat: one colour for all (onion skin, silhouette)."""
++    for q in sorted(parts, key=lambda q: -q[4]):
++        pts = part_polygon(q, to_px)
++        if flat is not None:
++            d.polygon(pts, fill=flat)
++        else:
++            tint = q[1]
++            d.polygon(pts, fill=TINTS.get(tint, (200, 200, 200)), outline=EDGE.get(tint))
+ 
+-    def p(x, y):
+-        return (ox + (x - rx) * PX, oy - (y - gy) * PX)
+ 
+-    col = TINTS.get(tint, (200, 200, 200))
+-    if shape == 2:
+-        cx, cy = bx + ux * h * 0.5, by + uy * h * 0.5
+-        c = p(cx, cy)
+-        rad = w * 0.5 * PX
+-        d.ellipse([c[0] - rad, c[1] - rad, c[0] + rad, c[1] + rad], fill=col, outline=OUTLINE)
+-        return
+-    hw = w * 0.5
+-    pts = [p(bx - px * hw, by - py * hw), p(bx + px * hw, by + py * hw), p(bx + px * hw + ux * h, by + py * hw + uy * h),
+-           p(bx - px * hw + ux * h, by - py * hw + uy * h)]
+-    d.polygon(pts, fill=col, outline=OUTLINE)
+-
+-
+-def draw_strip(img, d, frames, first, last, every, gy, x0, y0, label):
+-    sel = [f for f in frames if first <= f["step"] <= last and (f["step"] - first) % every == 0]
+-    h = (Y_HI - Y_LO) * PX
+-    d.text((x0, y0 - 18), label, fill=INK, font=F14)
+-    for i, f in enumerate(sel):
+-        cx0 = x0 + i * CELL_M * PX
+-        d.rectangle([cx0, y0, cx0 + CELL_M * PX, y0 + h], outline=(225, 220, 212))
+-        oy = y0 + h - (-Y_LO) * PX
+-        ox = cx0 + CELL_M * PX * 0.5
+-        rx = f["root"][0]
+-        # ground under her (her own ground: the frame's lowest support is drawn as the move's floor)
+-        d.line([(cx0, oy), (cx0 + CELL_M * PX, oy)], fill=GROUND, width=2)
+-        # dust first (behind)
+-        overlay = Image.new("RGBA", img.size, (0, 0, 0, 0))
+-        od = ImageDraw.Draw(overlay)
+-        for g in f.get("glows", []):
+-            kind, gx, gyy, size, inten = g
+-            if kind != 6:
++def draw_glows(d, glows, to_px, k):
++    for g in glows:
++        kind, gx, gy, size, inten = g[:5]
++        c = to_px(gx, gy)
++        if kind == 6:        # dust: a pale puff
++            rad = size * 0.5 * k
++            a = max(0.0, min(1.0, inten * 2.2))
++            col = tuple(int(BG[i] + (232 - BG[i]) * a) for i in range(3))
++            d.ellipse([c[0] - rad, c[1] - rad, c[0] + rad, c[1] + rad], fill=col)
++        elif kind in (0, 1):  # a flame (a lamp's, the pole's): its own colour
++            r, g2, b = g[5], g[6], g[7]
++            col = (int(255 * min(1.0, r)), int(255 * min(1.0, 0.25 + 0.75 * g2)), int(255 * min(1.0, 0.15 + 0.6 * b)))
++            rad = max(size * 0.5, 0.055) * k
++            halo = tuple(int(0.55 * BG[i] + 0.45 * col[i]) for i in range(3))
++            d.ellipse([c[0] - rad * 1.7, c[1] - rad * 1.7, c[0] + rad * 1.7, c[1] + rad * 1.7], fill=halo)
++            d.ellipse([c[0] - rad, c[1] - rad, c[0] + rad, c[1] + rad], fill=col)
++        elif kind == 4:       # the flash on a struck spot
++            rad = max(size * 0.5, 0.05) * k
++            d.ellipse([c[0] - rad, c[1] - rad, c[0] + rad, c[1] + rad], fill=(255, 246, 214))
++
++
++def draw_ground(d, collision, to_px, x0, x1, y0, y1, k):
++    """The floors and walls of the strip inside a window, with a tick every half metre of the world."""
++    for ax, ay, bx, by in collision:
++        if max(ax, bx) < x0 or min(ax, bx) > x1 or max(ay, by) < y0 or min(ay, by) > y1:
++            continue
++        if abs(ay - by) < 1e-4:
++            lo, hi = max(min(ax, bx), x0), min(max(ax, bx), x1)
++            if hi <= lo:
+                 continue
+-            c = (ox + (gx - rx) * PX, oy - (gyy - gy) * PX)
+-            rad = size * 0.5 * PX
+-            a = int(max(0, min(255, inten * 300)))
+-            od.ellipse([c[0] - rad, c[1] - rad, c[0] + rad, c[1] + rad], fill=(150, 135, 115, a))
+-        img.alpha_composite(overlay)
+-        parts = sorted(f["parts"], key=lambda q: -q[4])     # far (larger z) first
+-        for q in parts:
+-            draw_part(d, q, ox, oy, rx, gy)
+-        d.text((cx0 + 3, y0 + 2), str(f["step"]), fill=FAINT, font=F12)
+-        d.text((cx0 + 3, y0 + h - 15), f["kind"], fill=FAINT, font=F12)
++            a, b = to_px(lo, ay), to_px(hi, ay)
++            d.line([a, b], fill=GROUND, width=max(2, int(0.018 * k)))
++            t = math.ceil(lo * 2.0 - 1e-6) / 2.0
++            while t <= hi + 1e-6:
++                p = to_px(t, ay)
++                long_tick = abs(t - round(t)) < 1e-6
++                d.line([p, (p[0], p[1] + (0.07 if long_tick else 0.04) * k)], fill=TICK, width=max(1, int(0.010 * k)))
++                t += 0.5
++        elif abs(ax - bx) < 1e-4 and x0 <= ax <= x1:
++            lo, hi = max(min(ay, by), y0), min(max(ay, by), y1)
++            if hi > lo:
++                d.line([to_px(ax, lo), to_px(ax, hi)], fill=GROUND, width=max(2, int(0.018 * k)))
++
++
++def draw_world(d, statics, world, to_px, x0, x1):
++    for q in sorted(list(statics) + list(world), key=lambda q: -q[4]):
++        if q[2] < x0 - 0.4 or q[2] > x1 + 0.4:
++            continue
++        tint = q[1]
++        fill = WORLD if tint in (5, 7) else TINTS.get(tint, WORLD)
++        d.polygon(part_polygon(q, to_px), fill=fill, outline=WORLD_EDGE if tint in (5, 7) else None)
++
++
++def picked(seg):
++    first, last, every = seg["show"]
++    return [f for f in seg["frames"] if first <= f["step"] <= last and (f["step"] - first) % every == 0]
++
++
++def layout(strip):
++    """Cells per row and the rows of every segment (a segment begins on a new row)."""
++    cell = CELL_M * SCALE
++    total = sum(len(picked(s)) for s in strip["segments"])
++    mean_h = sum((s["height"] + 0.3) * len(picked(s)) for s in strip["segments"]) / max(total, 1) * SCALE
++    cols = int(min((MAX_W - 2 * PAD) // cell, max(6, round(math.sqrt(total * mean_h / cell * 1.35)))))
++    rows = []
++    for s in strip["segments"]:
++        sel = picked(s)
++        for i in range(0, len(sel), cols):
++            rows.append((s, sel[i:i + cols], i))
++    return cols, rows
++
++
++def draw_strip(data, strip, silhouette=False):
++    cols, rows = layout(strip)
++    cell = CELL_M * SCALE
++    w = int(2 * PAD + cols * cell)
++    h = int(2 * PAD + sum((s["height"] + 0.3) * SCALE + 10 for s, _, _ in rows))
++    img = Image.new("RGB", (w * SS, h * SS), (255, 255, 255) if silhouette else BG)
++    d = ImageDraw.Draw(img)
++    k = SCALE * SS
++    f_idx = font(11 * SS)
++    y = PAD
++    for seg, sel, start in rows:
++        row_h = (seg["height"] + 0.3) * SCALE
++        all_sel = picked(seg)
++        for j, fr in enumerate(sel):
++            cx = PAD + (j + 0.5) * cell
++            base = y + seg["height"] * SCALE          # the pixel row of the segment's floor
++            rx = fr["root"][0]
++
++            def to_px(x, yy, cx=cx, base=base, rx=rx, by=seg["base_y"]):
++                return ((cx + (x - rx) * SCALE) * SS, (base - (yy - by) * SCALE) * SS)
++
++            x0, x1 = rx - CELL_M * 0.5, rx + CELL_M * 0.5
++            if not silhouette:
++                draw_ground(d, data["collision"], to_px, x0, x1, seg["base_y"] - 0.25, seg["base_y"] + seg["height"], k)
++                draw_world(d, data["statics"], fr.get("world", []), to_px, x0, x1)
++                # the onion skin: the two moments before, where they were
++                idx = start + j
++                for back in (2, 1):
++                    if idx - back >= 0:
++                        draw_figure(d, all_sel[idx - back]["parts"], to_px, flat=ONION[back - 1])
++                draw_glows(d, [g for g in fr.get("glows", []) if g[0] == 6], to_px, k)
++                draw_figure(d, fr["parts"], to_px)
++                draw_glows(d, [g for g in fr.get("glows", []) if g[0] != 6], to_px, k)
++                d.text(((cx - cell * 0.5 + 4) * SS, (y + 2) * SS), str(fr["step"] // 4), fill=INDEX, font=f_idx)
++            else:
++                d.line([to_px(x0, seg["base_y"]), to_px(x1, seg["base_y"])], fill=(170, 170, 170), width=SS)
++                draw_figure(d, fr["parts"], to_px, flat=BLACK)
++        y += row_h + 10
++    return img.resize((w, h), Image.LANCZOS)
++
++
++def cmd_strips(a):
++    data = json.load(open(a.dump))
++    os.makedirs(a.out, exist_ok=True)
++    for i, strip in enumerate(data["strips"]):
++        img = draw_strip(data, strip, a.silhouette)
++        path = os.path.join(a.out, "%s%d.png" % (a.prefix, i + 1))
++        img.save(path)
++        print("wrote", path, img.size)
++
++
++# ---- clips ----
++CLIP_W, CLIP_H, CLIP_SCALE = 960, 540, 118.0
++
++
++def render_clip_frame(data, seg, fr, cam_x, other=None, other_seg=None):
++    img = Image.new("RGB", (CLIP_W * SS, CLIP_H * SS), BG)
++    d = ImageDraw.Draw(img)
++    k = CLIP_SCALE * SS
++    base = CLIP_H - 62
++    view_w = CLIP_W / CLIP_SCALE
++    panes = [(0.0, fr, seg)]
++    if other is not None:
++        panes = [(-CLIP_W * 0.25, other, other_seg), (CLIP_W * 0.25, fr, seg)]
++    for shift, f, s in panes:
++        def to_px(x, yy, shift=shift, by=s["base_y"]):
++            return ((CLIP_W * 0.5 + shift + (x - cam_x) * CLIP_SCALE) * SS, (base - (yy - by) * CLIP_SCALE) * SS)
++
++        half = view_w * (0.25 if other is not None else 0.5)
++        x0, x1 = cam_x - half, cam_x + half
++        draw_ground(d, data["collision"], to_px, x0, x1, s["base_y"] - 0.4, s["base_y"] + 4.2, k)
++        draw_world(d, data["statics"], f.get("world", []), to_px, x0 + 0.4, x1 - 0.4)
++        draw_glows(d, [g for g in f.get("glows", []) if g[0] == 6], to_px, k)
++        draw_figure(d, f["parts"], to_px)
++        draw_glows(d, [g for g in f.get("glows", []) if g[0] != 6], to_px, k)
++    if other is not None:
++        d.rectangle([(CLIP_W * 0.5 - 2) * SS, 0, (CLIP_W * 0.5 + 2) * SS, CLIP_H * SS], fill=BG)
++        d.line([(CLIP_W * 0.5 * SS, 0), (CLIP_W * 0.5 * SS, CLIP_H * SS)], fill=TICK, width=SS)
++    return img.resize((CLIP_W, CLIP_H), Image.BILINEAR)
++
++
++def encode(frames, path, rate):
++    cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "%dx%d" % (CLIP_W, CLIP_H), "-r", str(rate), "-i", "-",
++           "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18", "-preset", "medium", "-r", "60", path]
++    p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
++    for im in frames:
++        p.stdin.write(im.tobytes())
++    p.stdin.close()
++    if p.wait() != 0:
++        raise SystemExit("ffmpeg failed for " + path)
++
++
++def cmd_clips(a):
++    data = json.load(open(a.dump))
++    other = json.load(open(a.other)) if a.other else None
++    os.makedirs(a.out, exist_ok=True)
++    for i, strip in enumerate(data["strips"]):
++        images = []
++        for si, seg in enumerate(strip["segments"]):
++            first, last, _every = seg["show"]
++            frames = [f for f in seg["frames"] if first <= f["step"] <= last]
++            oseg = other["strips"][i]["segments"][si] if other else None
++            oframes = {f["step"]: f for f in oseg["frames"]} if oseg else {}
++            cam = None
++            for f in frames:
++                # the camera follows her feet, eased (it never follows the arc)
++                target = f["root"][0]
++                cam = target if cam is None else cam + (target - cam) * 0.12
++                of = oframes.get(f["step"])
++                images.append(render_clip_frame(data, seg, f, cam, of, oseg if of is not None else None))
++            if images:
++                images.extend([images[-1]] * 20)     # a breath between the moves
++        path = os.path.join(a.out, "%s%d.mp4" % (a.prefix, i + 1))
++        encode(images, path, 60)
++        half = os.path.join(a.out, "%s%d_half.mp4" % (a.prefix, i + 1))
++        encode(images, half, 30)
++        print("wrote", path, "and", half, len(images), "frames")
+ 
+ 
+ def main():
+     ap = argparse.ArgumentParser()
+-    ap.add_argument("--before", required=True)
+-    ap.add_argument("--after", required=True)
+-    ap.add_argument("--out", required=True)
++    sub = ap.add_subparsers(dest="cmd", required=True)
++    s = sub.add_parser("strips")
++    s.add_argument("--dump", required=True)
++    s.add_argument("--out", required=True)
++    s.add_argument("--prefix", default="strip_")
++    s.add_argument("--silhouette", action="store_true")
++    c = sub.add_parser("clips")
++    c.add_argument("--dump", required=True)
++    c.add_argument("--out", required=True)
++    c.add_argument("--prefix", default="clip_")
++    c.add_argument("--other")
+     a = ap.parse_args()
+-    before = json.load(open(a.before))["moves"]
+-    after = json.load(open(a.after))["moves"]
+-    ncell = max((s[2] - s[1]) // s[3] + 1 for s in STRIPS)
+-    row_h = (Y_HI - Y_LO) * PX + 30
+-    W = int(40 + ncell * CELL_M * PX + 40)
+-    H = int(110 + len(STRIPS) * (2 * row_h + 40) + 20)
+-    img = Image.new("RGBA", (W, H), BG + (255,))
+-    d = ImageDraw.Draw(img)
+-    d.text((30, 16), "Feel lab J4 (pass J-2): the mannequin before / after the motion layer - one cell every 4 steps (1/30 s)",
+-           fill=INK, font=F24)
+-    d.text((30, 52), "the same body under both (digests equal); after: poses blend over 6 steps, the take-off squash, the rise's stretch, "
+-           "the landing squash by impact, the lean, the turn as a yaw with the head leading, dust", fill=FAINT, font=F14)
+-    y = 110
+-    for (m, first, last, every, gy) in STRIPS:
+-        name = before[m]["name"]
+-        draw_strip(img, d, before[m]["frames"], first, last, every, gy, 40, y + 20, name + " - before (blocked poses)")
+-        y += row_h
+-        draw_strip(img, d, after[m]["frames"], first, last, every, gy, 40, y + 20, name + " - after")
+-        y += row_h + 40
+-    img.convert("RGB").save(a.out)
+-    print("wrote", a.out)
++    if a.cmd == "strips":
++        cmd_strips(a)
++    else:
++        cmd_clips(a)
+ 
+ 
+ if __name__ == "__main__":
+diff --git a/native/demo/feel_tool.cpp b/native/demo/feel_tool.cpp
+index e8fe1e5..9226b28 100644
+--- a/native/demo/feel_tool.cpp
++++ b/native/demo/feel_tool.cpp
+@@ -38,8 +38,14 @@
+ //   feel_tool dump-strip | dump-route | dump-arcs | dump-landings | dump-zone2 | dump-route-b | dump-motion | dump-goal [--data <dir>]
+ //                                                     JSON for the diagrams (previews/feel_lab, draw_feel.py,
+ //                                                     draw_motion.py, draw_goal.py)
+-//   feel_tool pose-jumps <record>...                  pass J-2 (J4): the largest one-step move of any mannequin
++//   feel_tool pose-jumps <record>... [--figure old|new]   pass J-2 (J4): the largest one-step move of any figure
+ //                                                     part relative to her feet over the records' every step
++//   feel_tool dump-sheets [--figure old|new]          pass L: the four motion strips (scripted inputs) as JSON for
++//                                                     draw_motion.py: the figure's parts every 2nd step. old = the
++//                                                     blocked-pose mannequin as it was before pass L
++//   feel_tool figure-measures [<record>...]           pass L: the living body's measures over the strips' inputs
++//                                                     and the records: the largest slide of a planted foot, the
++//                                                     aim's error on contact steps, the longest held pose at rest
+ //
+ // <dir> is Content/Sunturn/Data (feel.json is read from it; default ../../Sunturn/Content/Sunturn/Data).
+ #include <array>
+@@ -230,6 +236,8 @@ const char* tint_hex(stdemo::LabTint t) {
+         case stdemo::LabTint::Glass: return "#E9EEF0";
+         case stdemo::LabTint::Polish: return "#F6E7BE";
+         case stdemo::LabTint::Pigeon: return "#8E8C8F";
++        case stdemo::LabTint::Dark: return "#4A423A";     // pass L: the living body's hair and boots
++        case stdemo::LabTint::Scarf: return "#922B2F";    // pass L: her scarf (ART_DIRECTION 4.4: madder red)
+     }
+     return "#ECE7DD";
+ }
+@@ -341,7 +349,7 @@ std::string probe_json(const std::vector<stdemo::LabCard>& cards, const std::str
+     s += "  \"looks\": {\"body\": \"#F4F0E9\", \"body_far\": \"#DCD6CC\", \"coat\": \"#C9C1B3\", \"pole\": \"#8B6F4E\", "
+          "\"brass\": \"#C8A050\", \"chalk\": \"" + std::string(dusk ? dusk_chalk : "#ECE7DD") +
+          "\", \"iron\": \"#5E5A55\", \"glass\": \"#E9EEF0\", \"polish\": \"#F6E7BE\", "
+-         "\"pigeon\": \"#8E8C8F\"},\n";
++         "\"pigeon\": \"#8E8C8F\", \"dark\": \"#4A423A\", \"scarf\": \"#922B2F\"},\n";
+     if (dusk) {
+         s += look_json();
+         // far to near (the reader sorts again); one line per card
+@@ -1212,6 +1220,279 @@ int cmd_dump_motion(const std::string& data) {
+     return 0;
+ }
+ 
++// =================================================================================================
++// Pass L: the motion sheets (dump-sheets) and the living body's measures (figure-measures)
++// =================================================================================================
++std::string part_json(const stdemo::LabPart& q) {
++    return "[" + st::fmt_int(static_cast<std::int32_t>(q.shape)) + ", " + st::fmt_int(static_cast<std::int32_t>(q.tint)) + ", " +
++           num(static_cast<double>(q.base.x)) + ", " + num(static_cast<double>(q.base.y)) + ", " + num(static_cast<double>(q.base.z)) + ", " +
++           num(static_cast<double>(q.size.x)) + ", " + num(static_cast<double>(q.size.y)) + ", " + num(static_cast<double>(q.roll_deg)) + "]";
++}
++
++struct SheetFrame {
++    std::int32_t step = 0;
++    std::string json;
++};
++
++// One run of the lab under scripted inputs; every 2nd step's drawing is kept (60 a second).
++class SheetTake {
++public:
++    SheetTake(bool old_figure, st::Vec2 start, const std::string& text) {
++        st::Feel feel = st::feel_defaults();
++        st::FeelReport rep;
++        st::parse_feel(text, "1+4", feel, rep);
++        stdemo::Strip strip = stdemo::default_strip();
++        strip.start = start;
++        lab_.set_figure_style(old_figure ? stdemo::LabFigureStyle::Mannequin : stdemo::LabFigureStyle::Living);
++        lab_.init(strip, feel, text);
++    }
++    stdemo::FeelLab& lab() { return lab_; }
++    std::int32_t steps() const { return steps_; }
++    void go(const stdemo::LabInput& in) {
++        lab_.step(in);
++        ++steps_;
++        if (lab_.figure_style() == stdemo::LabFigureStyle::Living) {
++            for (std::int32_t i = 0; i < 2; ++i) {
++                const stdemo::FigureFoot& ft = lab_.figure().foot(i);
++                if (ft.planted && !ft.sliding) worst_slide_ = st::max_of(worst_slide_, ft.slide);
++            }
++        }
++        if (steps_ % 2 != 0) return;
++        const stdemo::LabPose& p = lab_.pose();
++        stdemo::LabWorldView wv;
++        lab_.world_view(wv);
++        std::string s = "{\"step\": " + st::fmt_int(steps_) + ", \"kind\": \"" + std::string(stdemo::pose_kind_name(p.kind)) + "\", \"root\": [" +
++                        num(static_cast<double>(p.root.x)) + ", " + num(static_cast<double>(p.root.y)) + "], \"parts\": [";
++        for (std::int32_t k = 0; k < p.count; ++k) {
++            s += std::string(k > 0 ? ", " : "") + part_json(p.parts[static_cast<std::size_t>(k)]);
++        }
++        s += "], \"world\": [";
++        bool w0 = true;
++        for (std::int32_t k = 0; k < wv.part_count; ++k) {
++            const stdemo::LabPart& q = wv.parts[static_cast<std::size_t>(k)];
++            if (std::fabs(q.base.x - p.root.x) > 6.0f) continue;
++            s += std::string(w0 ? "" : ", ") + part_json(q);
++            w0 = false;
++        }
++        s += "], \"glows\": [";
++        bool g0 = true;
++        for (std::int32_t k = 0; k < wv.glow_count; ++k) {
++            const stdemo::LabGlow& g = wv.glows[static_cast<std::size_t>(k)];
++            if (g.intensity <= 0.0f || std::fabs(g.pos.x - p.root.x) > 6.0f) continue;
++            s += std::string(g0 ? "" : ", ") + "[" + st::fmt_int(static_cast<std::int32_t>(g.kind)) + ", " + num(static_cast<double>(g.pos.x)) + ", " +
++                 num(static_cast<double>(g.pos.y)) + ", " + num(static_cast<double>(g.size)) + ", " + num(static_cast<double>(g.intensity)) + ", " +
++                 num(static_cast<double>(g.r)) + ", " + num(static_cast<double>(g.g)) + ", " + num(static_cast<double>(g.b)) + "]";
++            g0 = false;
++        }
++        s += "]";
++        if (lab_.figure_style() == stdemo::LabFigureStyle::Living) {
++            s += ", \"feet\": [";
++            for (std::int32_t i = 0; i < 2; ++i) {
++                const stdemo::FigureFoot& ft = lab_.figure().foot(i);
++                s += std::string(i > 0 ? ", " : "") + "[" + (ft.planted ? "1" : "0") + ", " + (ft.sliding ? "1" : "0") + ", " +
++                     num(static_cast<double>(ft.slide)) + ", " + num(static_cast<double>(ft.contact.x)) + ", " + num(static_cast<double>(ft.contact.y)) + "]";
++            }
++            s += "]";
++        }
++        s += "}";
++        frames_.push_back(SheetFrame{steps_, s});
++    }
++    void idle(std::int32_t n) {
++        for (std::int32_t i = 0; i < n; ++i) go(stdemo::LabInput());
++    }
++    void move(std::int32_t n, float dir, bool walk) {
++        stdemo::LabInput in;
++        in.move = dir;
++        in.walk = walk;
++        for (std::int32_t i = 0; i < n; ++i) go(in);
++    }
++    // A jump pressed now and held `hold` steps, with this move.
++    void jump(std::int32_t hold, float dir) {
++        stdemo::LabInput in;
++        in.move = dir;
++        in.jump_pressed = true;
++        in.jump_held = true;
++        go(in);
++        in.jump_pressed = false;
++        for (std::int32_t i = 1; i < hold; ++i) go(in);
++    }
++    bool grounded() const { return lab_.body().phase == st::BodyPhase::Grounded; }
++    // One part of the take for a strip: the frames from 24 steps before `from` (the onion skin) to `to`; the
++    // strip shows every `every`-th step from `from`. base_y: the floor the cells stand on; height: the cell's.
++    std::string segment(const char* name, std::int32_t from, std::int32_t to, std::int32_t every, float base_y, float height) const {
++        std::string s = std::string("{\"name\": \"") + name + "\", \"show\": [" + st::fmt_int(from) + ", " + st::fmt_int(to) + ", " + st::fmt_int(every) +
++                        "], \"base_y\": " + num(static_cast<double>(base_y)) + ", \"height\": " + num(static_cast<double>(height)) + ", \"frames\": [";
++        bool first = true;
++        for (const SheetFrame& f : frames_) {
++            if (f.step < from - 24 || f.step > to) continue;
++            s += std::string(first ? "" : ", ") + f.json;
++            first = false;
++        }
++        return s + "]}";
++    }
++    float worst_slide() const { return worst_slide_; }
++
++private:
++    stdemo::FeelLab lab_;
++    std::vector<SheetFrame> frames_;
++    std::int32_t steps_ = 0;
++    float worst_slide_ = 0.0f;
++};
++
++// The scripted inputs of the four strips (the same for the old and the new figure: the body under both is the
++// same, step for step). floor: zone 3's flat floor.
++constexpr float sheet_floor = -0.46f;
++
++// Strip 1: a walk into a run into a sprint and a skid stop. The sprint is the run cap inside a full breath
++// (FeelBody::run_cap_bonus_max, 5.7 m/s: A7.6); the lab has no breath yet, so the sheet sets it as a retune.
++std::string sheet_strip_1(bool old_figure, const std::string& text, float* slide) {
++    SheetTake t(old_figure, st::Vec2{76.0f, sheet_floor}, text);
++    t.idle(24);
++    t.move(76, 1.0f, true);
++    t.move(100, 1.0f, false);
++    st::FeelBody sprint = t.lab().numbers();
++    sprint.run_speed += sprint.run_cap_bonus_max;
++    t.lab().set_body_numbers(sprint, t.lab().preset());
++    t.move(72, 1.0f, false);
++    t.idle(84);
++    if (slide != nullptr) *slide = t.worst_slide();
++    return "{\"name\": \"walk, run, sprint, skid stop\", \"segments\": [" + t.segment("walk into run into sprint and a skid stop", 16, 352, 4, sheet_floor, 2.45f) +
++           "]}";
++}
++
++// Strip 2: a turn at a run, and a start from standstill.
++std::string sheet_strip_2(bool old_figure, const std::string& text, float* slide) {
++    SheetTake t(old_figure, st::Vec2{80.0f, sheet_floor}, text);
++    t.move(64, 1.0f, false);
++    t.move(72, -1.0f, false);
++    t.idle(96);
++    t.move(92, 1.0f, false);
++    if (slide != nullptr) *slide = t.worst_slide();
++    return "{\"name\": \"turn at a run, start from standstill\", \"segments\": [" + t.segment("a turn at a run", 40, 172, 4, sheet_floor, 2.45f) + ", " +
++           t.segment("a start from standstill", 212, 324, 4, sheet_floor, 2.45f) + "]}";
++}
++
++// Strip 3: a standing jump, a running jump, and the hard landing off H (1.6 m).
++std::string sheet_strip_3(bool old_figure, const std::string& text, float* slide) {
++    SheetTake t(old_figure, st::Vec2{78.0f, sheet_floor}, text);
++    t.idle(24);
++    t.jump(40, 0.0f);
++    while (t.steps() < 136) t.idle(1);
++    t.move(48, 1.0f, false);
++    const std::int32_t run_jump = t.steps();
++    t.jump(40, 1.0f);
++    while (t.steps() < run_jump + 96) t.move(1, 1.0f, false);
++    t.idle(40);
++    SheetTake h(old_figure, st::Vec2{47.35f, 1.14f}, text);
++    h.idle(12);
++    std::int32_t landed = -1;
++    for (std::int32_t i = 0; i < 200 && h.steps() < 220; ++i) {
++        const bool was_air = !h.grounded();
++        h.move(1, landed < 0 ? 1.0f : 0.0f, true);
++        if (landed < 0 && was_air && h.grounded()) landed = h.steps();
++        if (landed >= 0 && h.steps() > landed + 76) break;
++    }
++    if (landed < 0) landed = h.steps() - 76;
++    if (slide != nullptr) *slide = st::max_of(t.worst_slide(), h.worst_slide());
++    return "{\"name\": \"standing jump, running jump, hard landing from 1.6 m\", \"segments\": [" + t.segment("a standing jump", 12, 128, 4, sheet_floor, 3.85f) + ", " +
++           t.segment("a running jump", run_jump - 28, run_jump + 92, 4, sheet_floor, 3.85f) + ", " +
++           h.segment("a hard landing from 1.6 m", landed - 60, landed + 72, 4, sheet_floor, 3.85f) + "]}";
++}
++
++// Strip 4: four seconds of idle (shown every 1/6 s), then a strike (post 1: the capped pole takes its flame) and a
++// pole plant with its spring (bollard 1, as the phase B play-through does it).
++std::string sheet_strip_4(bool old_figure, const std::string& text, float* slide) {
++    const stdemo::Strip strip = stdemo::default_strip();
++    SheetTake t(old_figure, strip.start_b, text);
++    t.idle(480);
++    const std::int32_t struck = t.steps();
++    {
++        stdemo::LabInput in;
++        in.strike_pressed = true;
++        in.strike_held = true;
++        t.go(in);
++        in.strike_pressed = false;
++        for (std::int32_t i = 0; i < 5; ++i) t.go(in);
++    }
++    while (t.steps() < struck + 124) t.idle(1);
++    // a step back for a run-up, facing east again
++    for (std::int32_t i = 0; i < 200 && t.lab().body().pos.x > 52.9f; ++i) t.move(1, -1.0f, true);
++    t.idle(30);
++    t.move(2, 1.0f, true);
++    t.idle(70);
++    for (std::int32_t i = 0; i < 200 && t.lab().body().pos.x < 53.9f; ++i) t.move(1, 1.0f, false);
++    const std::int32_t jumped = t.steps();
++    std::int32_t bollard = -1;
++    for (std::size_t i = 0; i < t.lab().world().points.size(); ++i) {
++        if (t.lab().world().points[i].id == "bollard_1.top") bollard = static_cast<std::int32_t>(i);
++    }
++    stdemo::LabInput in;
++    in.move = 1.0f;
++    in.jump_pressed = true;
++    in.jump_held = true;
++    t.go(in);
++    in.jump_pressed = false;
++    bool pressed = false;
++    bool resolved = false;
++    std::int32_t landed = -1;
++    for (std::int32_t i = 0; i < 300 && landed < 0; ++i) {
++        in.jump_held = t.steps() < jumped + 36;
++        in.strike_pressed = false;
++        in.strike_held = false;
++        in.down = false;
++        const st::BodyMotion& b = t.lab().body();
++        if (!pressed && bollard >= 0 && b.phase == st::BodyPhase::Airborne && b.vel.y < 0.3f) {
++            const float top_x = t.lab().world().points[static_cast<std::size_t>(bollard)].at.x;
++            if (top_x - b.pos.x < 1.6f && top_x - b.pos.x > 0.2f) {
++                in.strike_pressed = true;
++                in.strike_held = true;
++                in.down = true;
++                pressed = true;
++            }
++        }
++        const bool was_air = !t.grounded();
++        t.go(in);
++        for (std::int32_t k = 0; k < t.lab().strike_event_count(); ++k) {
++            if (t.lab().strike_event_at(k).e.kind == st::StrikeEventKind::PlantResolve) resolved = true;
++        }
++        if (was_air && t.grounded() && t.steps() > jumped + 8) landed = t.steps();
++    }
++    if (landed < 0) landed = t.steps();
++    t.move(8, 1.0f, false);
++    t.idle(60);
++    if (!resolved) std::fprintf(stderr, "feel_tool dump-sheets: the plant of strip 4 did not resolve\n");
++    if (slide != nullptr) *slide = t.worst_slide();
++    return "{\"name\": \"idle, strike, pole plant\", \"segments\": [" + t.segment("four seconds of idle, every 1/6 s", 20, 480, 20, sheet_floor, 2.45f) + ", " +
++           t.segment("a strike", struck - 8, struck + 108, 4, sheet_floor, 3.25f) + ", " +
++           t.segment("a pole plant with its spring", jumped - 16, landed + 40, 4, sheet_floor, 4.45f) + "]}";
++}
++
++int cmd_dump_sheets(int argc, char** argv, const std::string& data) {
++    const std::string text = feel_text(data);
++    const std::string which = arg_value(argc, argv, "--figure", "new");
++    const bool old_figure = which == "old";
++    const stdemo::Strip strip = stdemo::default_strip();
++    std::string s = std::string("{\"figure\": \"") + (old_figure ? "old" : "new") + "\", \"collision\": [";
++    for (std::size_t i = 0; i < strip.collision.segments.size(); ++i) {
++        const st::CollisionSegment& g = strip.collision.segments[i];
++        s += std::string(i > 0 ? ", " : "") + "[" + num(static_cast<double>(g.a.x)) + ", " + num(static_cast<double>(g.a.y)) + ", " +
++             num(static_cast<double>(g.b.x)) + ", " + num(static_cast<double>(g.b.y)) + "]";
++    }
++    s += "], \"statics\": [";
++    std::vector<stdemo::LabPart> statics;
++    stdemo::zone2_statics(strip, statics);
++    for (std::size_t i = 0; i < statics.size(); ++i) {
++        s += std::string(i > 0 ? ", " : "") + part_json(statics[i]);
++    }
++    s += "], \"strips\": [\n";
++    s += sheet_strip_1(old_figure, text, nullptr) + ",\n";
++    s += sheet_strip_2(old_figure, text, nullptr) + ",\n";
++    s += sheet_strip_3(old_figure, text, nullptr) + ",\n";
++    s += sheet_strip_4(old_figure, text, nullptr) + "\n]}\n";
++    out(s);
++    return 0;
++}
++
+ }  // namespace
+ 
+ int main(int argc, char** argv) {
+@@ -1259,6 +1540,7 @@ int main(int argc, char** argv) {
+     if (cmd == "dump-motion") return cmd_dump_motion(data);
+     if (cmd == "dump-goal") return cmd_dump_goal(data);
+     if (cmd == "pose-jumps") return cmd_pose_jumps(argc, argv);
++    if (cmd == "dump-sheets") return cmd_dump_sheets(argc, argv, data);
+     std::fprintf(stderr, "feel_tool: unknown command %s\n", cmd.c_str());
+     return 2;
+ }
