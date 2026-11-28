@@ -1,44 +1,381 @@
 {
  "title": "KF1 A - Saatli, 7 Oct 2004, 05:17, the game camera at his door (no music)",
- "duration": 60.0, "image": "previews/kf1/KF1_A.jpg", "push": [1.0, 1.06], "push_centre": [0.47, 0.55],
- "out": "previews/kf1/KF1_A_sound.mp4", "report_dir": "previews/audio/kf1",
- "target_lufs": -24.0, "ceiling_dbtp": -1.5, "rt60": 1.6, "reverb_db": -10.0, "space_seed": 22,
+ "duration": 60.0,
+ "image": "previews/kf1/KF1_A.jpg",
+ "push": [
+  1.0,
+  1.06
+ ],
+ "push_centre": [
+  0.47,
+  0.55
+ ],
+ "out": "previews/kf1/KF1_A_sound.mp4",
+ "report_dir": "previews/audio/kf1",
+ "target_lufs": -24.0,
+ "ceiling_dbtp": -1.5,
+ "rt60": 1.6,
+ "reverb_db": -10.0,
+ "space_seed": 22,
  "sources": {
-  "hush":    {"id": "amb_pro_town_hush"},
-  "room":    {"id": "amb_pro_workshop_room"},
-  "lantern": {"id": "loop_cmn_lantern_flame"},
-  "shutter": {"id": "sfx_kzy_shutter_clack"},
-  "wind":    {"synth": "wind", "seed": 41, "gust_rate": 0.06},
-  "leaves":  {"synth": "leaves", "seed": 42, "gust_seed": 41, "gust_rate": 0.06},
-  "wires":   {"synth": "wires", "seed": 43, "gust_seed": 41, "gust_rate": 0.06},
-  "drips_l": {"synth": "drips", "seed": 44, "rate": 0.35},
-  "drips_r": {"synth": "drips", "seed": 54, "rate": 0.25},
-  "bakery":  {"synth": "bakery", "seed": 45, "mixer_on": [0.0, 26.0], "slaps": [28.7, 29.6, 30.9, 32.3, 33.1, 40.6, 41.5], "peel": 36.4, "door": 44.2},
-  "dog":     {"synth": "dog", "seed": 46, "barks": [[5.4, 1.0], [6.1, 0.85]]},
-  "dog2":    {"synth": "dog", "seed": 56, "barks": [[8.2, 0.8], [42.6, 0.7]]},
-  "steps":   {"synth": "crepe_steps", "seed": 47, "times": [12.4, 12.95, 13.51, 14.08, 14.67, 15.29, 15.95, 16.66, 17.45, 18.37], "level": 1.0},
-  "cloth":   {"synth": "cloth", "seed": 48, "t0": 18.75, "length": 0.8},
-  "bus":     {"synth": "bus_far", "seed": 49, "t0": 53.0, "rise": 6.5}
+  "hush": {
+   "id": "amb_pro_town_hush"
+  },
+  "room": {
+   "id": "amb_pro_workshop_room"
+  },
+  "lantern": {
+   "id": "loop_cmn_lantern_flame"
+  },
+  "shutter": {
+   "id": "sfx_kzy_shutter_clack"
+  },
+  "wind": {
+   "synth": "wind",
+   "seed": 41,
+   "gust_rate": 0.06
+  },
+  "leaves": {
+   "synth": "leaves",
+   "seed": 42,
+   "gust_seed": 41,
+   "gust_rate": 0.06
+  },
+  "wires": {
+   "synth": "wires",
+   "seed": 43,
+   "gust_seed": 41,
+   "gust_rate": 0.06
+  },
+  "drips_l": {
+   "synth": "drips",
+   "seed": 44,
+   "rate": 0.35
+  },
+  "drips_r": {
+   "synth": "drips",
+   "seed": 54,
+   "rate": 0.25
+  },
+  "bakery": {
+   "synth": "bakery",
+   "seed": 45,
+   "mixer_on": [
+    0.0,
+    26.0
+   ],
+   "slaps": [
+    28.7,
+    29.6,
+    30.9,
+    32.3,
+    33.1,
+    40.6,
+    41.5
+   ],
+   "peel": 36.4,
+   "door": 44.2
+  },
+  "dog": {
+   "synth": "dog",
+   "seed": 46,
+   "barks": [
+    [
+     5.4,
+     1.0
+    ],
+    [
+     6.1,
+     0.85
+    ]
+   ]
+  },
+  "dog2": {
+   "synth": "dog",
+   "seed": 56,
+   "barks": [
+    [
+     8.2,
+     0.8
+    ],
+    [
+     42.6,
+     0.7
+    ]
+   ]
+  },
+  "steps": {
+   "synth": "crepe_steps",
+   "seed": 47,
+   "times": [
+    12.4,
+    12.95,
+    13.51,
+    14.08,
+    14.67,
+    15.29,
+    15.95,
+    16.66,
+    17.45,
+    18.37
+   ],
+   "level": 1.0
+  },
+  "cloth": {
+   "synth": "cloth",
+   "seed": 48,
+   "t0": 18.75,
+   "length": 0.8
+  },
+  "bus": {
+   "synth": "bus_far",
+   "seed": 49,
+   "t0": 53.0,
+   "rise": 6.5
+  }
  },
  "events": [
-  {"src": "hush", "texture": "shuffle", "seed": 61, "t": 0, "dur": 60, "z": 3, "pan": 0.0, "gain_db": -6, "reverb": 0.05, "fade_in": 2},
-  {"src": "room", "texture": "shuffle", "seed": 62, "t": 0, "dur": 60, "z": 6, "pan": 0.05, "gain_db": -22, "highpass": 300, "note": "Nebahat's open window above: a room's air"},
-  {"src": "wind", "t": 0, "dur": 60, "z": 6, "pan": 0.25, "gain_db": -17},
-  {"src": "leaves", "t": 0, "dur": 60, "z": 4, "pan": 0.65, "gain_db": -9, "note": "plane tree overhead, right"},
-  {"src": "wires", "t": 0, "dur": 60, "z": 9, "pan": 0.35, "gain_db": -14},
-  {"src": "drips_l", "t": 0, "dur": 60, "z": 4, "pan": -0.35, "gain_db": -15},
-  {"src": "drips_r", "t": 0, "dur": 60, "z": 6, "pan": 0.5, "gain_db": -17},
-  {"src": "bakery", "t": 0, "dur": 60, "z": 11, "pan": -0.75, "lowpass": 900, "gain_db": 0, "reverb": 0.22, "note": "behind steamed glass, left"},
-  {"src": "lantern", "texture": "shuffle", "seed": 63, "t": 0, "dur": 60, "z": 2.5, "pan": -0.12, "gain_db": -3, "note": "his lantern, the nearest thing"},
-  {"src": "dog", "t": 0, "dur": 60, "z": 220, "pan": -0.75, "lowpass": 1600, "reverb": 0.85, "gain_db": 14},
-  {"src": "dog2", "t": 0, "dur": 60, "z": 420, "pan": -0.92, "lowpass": 1200, "reverb": 0.9, "gain_db": 16},
-  {"src": "steps", "t": 0, "dur": 60, "z": 4, "pan": [0.6, 0.02], "gain_db": -7, "note": "Lale's crepe soles, wet cobble, stopping"},
-  {"src": "cloth", "t": 0, "dur": 60, "z": 4, "pan": 0.02, "gain_db": -9},
-  {"src": "shutter", "t": 27.1, "z": 30, "pan": 0.45, "lowpass": 3500, "gain_db": -2}
+  {
+   "src": "hush",
+   "texture": "shuffle",
+   "seed": 61,
+   "t": 0,
+   "dur": 60,
+   "z": 3,
+   "pan": 0.0,
+   "gain_db": -6,
+   "reverb": 0.05,
+   "fade_in": 2
+  },
+  {
+   "src": "room",
+   "texture": "shuffle",
+   "seed": 62,
+   "t": 0,
+   "dur": 60,
+   "z": 6,
+   "pan": 0.05,
+   "gain_db": -22,
+   "highpass": 300,
+   "note": "Nebahat's open window above: a room's air"
+  },
+  {
+   "src": "wind",
+   "t": 0,
+   "dur": 60,
+   "z": 6,
+   "pan": 0.25,
+   "gain_db": -17
+  },
+  {
+   "src": "leaves",
+   "t": 0,
+   "dur": 60,
+   "z": 4,
+   "pan": 0.65,
+   "gain_db": -9,
+   "note": "plane tree overhead, right"
+  },
+  {
+   "src": "wires",
+   "t": 0,
+   "dur": 60,
+   "z": 9,
+   "pan": 0.35,
+   "gain_db": -14
+  },
+  {
+   "src": "drips_l",
+   "t": 0,
+   "dur": 60,
+   "z": 4,
+   "pan": -0.35,
+   "gain_db": -15
+  },
+  {
+   "src": "drips_r",
+   "t": 0,
+   "dur": 60,
+   "z": 6,
+   "pan": 0.5,
+   "gain_db": -17
+  },
+  {
+   "src": "bakery",
+   "t": 0,
+   "dur": 60,
+   "z": 11,
+   "pan": -0.75,
+   "lowpass": 900,
+   "gain_db": 0,
+   "reverb": 0.22,
+   "note": "behind steamed glass, left"
+  },
+  {
+   "src": "lantern",
+   "texture": "shuffle",
+   "seed": 63,
+   "t": 0,
+   "dur": 60,
+   "z": 2.5,
+   "pan": -0.12,
+   "gain_db": -3,
+   "note": "his lantern, the nearest thing"
+  },
+  {
+   "src": "dog",
+   "t": 0,
+   "dur": 60,
+   "z": 220,
+   "pan": -0.75,
+   "lowpass": 1600,
+   "reverb": 0.85,
+   "gain_db": 14
+  },
+  {
+   "src": "dog2",
+   "t": 0,
+   "dur": 60,
+   "z": 420,
+   "pan": -0.92,
+   "lowpass": 1200,
+   "reverb": 0.9,
+   "gain_db": 16
+  },
+  {
+   "src": "steps",
+   "t": 0,
+   "dur": 60,
+   "z": 4,
+   "pan": [
+    0.6,
+    0.02
+   ],
+   "gain_db": -7,
+   "note": "Lale's crepe soles, wet cobble, stopping"
+  },
+  {
+   "src": "cloth",
+   "t": 0,
+   "dur": 60,
+   "z": 4,
+   "pan": 0.02,
+   "gain_db": -9
+  },
+  {
+   "src": "shutter",
+   "t": 27.1,
+   "z": 30,
+   "pan": 0.45,
+   "lowpass": 3500,
+   "gain_db": -2
+  }
  ],
- "automation": [[0, 0], [47.5, 0], [50.0, -15], [60, -15]],
+ "automation": [
+  [
+   0,
+   0
+  ],
+  [
+   47.5,
+   0
+  ],
+  [
+   50.0,
+   -15
+  ],
+  [
+   60,
+   -15
+  ]
+ ],
  "after_automation": [
-  {"src": "bus", "t": 0, "dur": 60, "z": 600, "pan": -0.3, "reverb": 0.9, "gain_db": 8, "note": "the first bus, far below: the one new sound"}
+  {
+   "src": "bus",
+   "t": 0,
+   "dur": 60,
+   "z": 600,
+   "pan": -0.3,
+   "reverb": 0.9,
+   "gain_db": 8,
+   "note": "the first bus, far below: the one new sound"
+  }
  ],
- "master_fade_in": 1.5, "master_fade_out": 0.8
+ "master_fade_in": 1.5,
+ "master_fade_out": 0.8,
+ "named_events": [
+  {
+   "name": "step_1",
+   "t": 12.4
+  },
+  {
+   "name": "step_2",
+   "t": 12.95
+  },
+  {
+   "name": "step_3",
+   "t": 13.51
+  },
+  {
+   "name": "step_4",
+   "t": 14.08
+  },
+  {
+   "name": "step_5",
+   "t": 14.67
+  },
+  {
+   "name": "step_6",
+   "t": 15.29
+  },
+  {
+   "name": "step_7",
+   "t": 15.95
+  },
+  {
+   "name": "step_8",
+   "t": 16.66
+  },
+  {
+   "name": "step_9",
+   "t": 17.45
+  },
+  {
+   "name": "step_10",
+   "t": 18.37
+  },
+  {
+   "name": "cloth",
+   "t": 18.75
+  },
+  {
+   "name": "shutter",
+   "t": 27.1
+  },
+  {
+   "name": "dog_near_1",
+   "t": 5.4
+  },
+  {
+   "name": "dog_near_2",
+   "t": 6.1
+  },
+  {
+   "name": "dog_far_answer",
+   "t": 8.2
+  },
+  {
+   "name": "dog_far_late",
+   "t": 42.6
+  },
+  {
+   "name": "bakery_peel",
+   "t": 36.4,
+   "win": 1.1
+  },
+  {
+   "name": "bakery_door",
+   "t": 44.2
+  }
+ ]
 }

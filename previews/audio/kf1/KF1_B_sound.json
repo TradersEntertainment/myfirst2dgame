@@ -1,16 +1,16 @@
 {
  "timeline": "previews/audio/kf1/kf1_b.json",
  "out_mp4": "previews/kf1/KF1_B_sound.mp4",
- "out_wav": "(24-bit WAV master deleted after measuring to keep the repository small; re-render with pipeline/audio/sketch.py)",
+ "out_wav": "previews/audio/kf1/KF1_B_sound.wav",
  "measured_wav": {
   "lufs_i": -24.0,
-  "lra_lu": 13.7,
-  "true_peak_dbtp": -7.9
+  "lra_lu": 14.2,
+  "true_peak_dbtp": -1.5
  },
  "measured_mp4_audio": {
   "lufs_i": -24.1,
-  "lra_lu": 13.6,
-  "true_peak_dbtp": -8.0
+  "lra_lu": 14.2,
+  "true_peak_dbtp": -1.5
  },
  "target_lufs": -24.0,
  "ceiling_dbtp": -1.5,
@@ -100,7 +100,8 @@
      42.9
     ],
     "peel": 37.2,
-    "door": 45.0
+    "door": 45.0,
+    "peel_gain": 4.0
    }
   },
   {
@@ -190,7 +191,7 @@
    "z": 3,
    "gain_db": -4,
    "note": "amb_pro_town_hush, re-assembled (27 s source)",
-   "rms_dbfs_pre_norm": -30.8
+   "rms_dbfs_pre_norm": -34.8
   },
   {
    "src": "wind",
@@ -200,7 +201,7 @@
    "z": 8,
    "gain_db": -16,
    "note": "",
-   "rms_dbfs_pre_norm": -51.0
+   "rms_dbfs_pre_norm": -50.7
   },
   {
    "src": "leaves",
@@ -208,9 +209,9 @@
    "dur": 60.0,
    "pan": 0.55,
    "z": 10,
-   "gain_db": -6,
+   "gain_db": -11,
    "note": "plane tree, screen right",
-   "rms_dbfs_pre_norm": -42.9
+   "rms_dbfs_pre_norm": -47.9
   },
   {
    "src": "wires",
@@ -218,9 +219,9 @@
    "dur": 60.0,
    "pan": 0.45,
    "z": 14,
-   "gain_db": -8,
+   "gain_db": -10,
    "note": "wires, upper right",
-   "rms_dbfs_pre_norm": -58.1
+   "rms_dbfs_pre_norm": -60.1
   },
   {
    "src": "drips_l",
@@ -248,9 +249,9 @@
    "dur": 60.0,
    "pan": -0.55,
    "z": 22,
-   "gain_db": 4,
+   "gain_db": 7,
    "note": "behind steamed glass",
-   "rms_dbfs_pre_norm": -38.9
+   "rms_dbfs_pre_norm": -41.3
   },
   {
    "src": "lantern",
@@ -258,9 +259,9 @@
    "dur": 60.0,
    "pan": -0.06,
    "z": 12,
-   "gain_db": 2,
+   "gain_db": -4,
    "note": "his lantern at the workshop door",
-   "rms_dbfs_pre_norm": -45.2
+   "rms_dbfs_pre_norm": -51.2
   },
   {
    "src": "dog",
@@ -268,9 +269,9 @@
    "dur": 60.0,
    "pan": -0.75,
    "z": 220,
-   "gain_db": 14,
+   "gain_db": 20,
    "note": "far down the hill",
-   "rms_dbfs_pre_norm": -63.2
+   "rms_dbfs_pre_norm": -57.2
   },
   {
    "src": "dog2",
@@ -278,9 +279,9 @@
    "dur": 60.0,
    "pan": -0.92,
    "z": 420,
-   "gain_db": 16,
+   "gain_db": 25,
    "note": "answers further off",
-   "rms_dbfs_pre_norm": -63.5
+   "rms_dbfs_pre_norm": -54.5
   },
   {
    "src": "steps",
@@ -291,9 +292,9 @@
     -0.03
    ],
    "z": 12,
-   "gain_db": -2,
+   "gain_db": 10,
    "note": "Lale's crepe soles, wet cobble, stopping",
-   "rms_dbfs_pre_norm": -49.5
+   "rms_dbfs_pre_norm": -41.7
   },
   {
    "src": "cloth",
@@ -301,9 +302,9 @@
    "dur": 60.0,
    "pan": -0.03,
    "z": 12,
-   "gain_db": -4,
+   "gain_db": 3,
    "note": "her coat settles",
-   "rms_dbfs_pre_norm": -63.6
+   "rms_dbfs_pre_norm": -56.6
   },
   {
    "src": "shutter",
@@ -311,9 +312,9 @@
    "dur": 0.11,
    "pan": 0.38,
    "z": 30,
-   "gain_db": -2,
+   "gain_db": 16,
    "note": "a neighbour's shutter up the street",
-   "rms_dbfs_pre_norm": -53.1
+   "rms_dbfs_pre_norm": -35.1
   },
   {
    "src": "bus",
@@ -326,7 +327,128 @@
   }
  ],
  "loudness_png": "previews/audio/kf1/KF1_B_sound_loudness.png",
- "short_term_min_lufs": -39.2,
- "short_term_max_lufs": -22.0,
+ "short_term_min_lufs": -40.3,
+ "short_term_max_lufs": -20.4,
+ "energy_share_below_150hz": 0.496,
+ "event_prominence": {
+  "band_hz": [
+   300,
+   6000
+  ],
+  "need_db": 6.0,
+  "events": [
+   {
+    "name": "step_1",
+    "t": 13.0,
+    "prominence_db": 9.9,
+    "pass": true
+   },
+   {
+    "name": "step_2",
+    "t": 13.56,
+    "prominence_db": 8.8,
+    "pass": true
+   },
+   {
+    "name": "step_3",
+    "t": 14.13,
+    "prominence_db": 9.5,
+    "pass": true
+   },
+   {
+    "name": "step_4",
+    "t": 14.71,
+    "prominence_db": 10.1,
+    "pass": true
+   },
+   {
+    "name": "step_5",
+    "t": 15.31,
+    "prominence_db": 11.0,
+    "pass": true
+   },
+   {
+    "name": "step_6",
+    "t": 15.93,
+    "prominence_db": 7.7,
+    "pass": true
+   },
+   {
+    "name": "step_7",
+    "t": 16.59,
+    "prominence_db": 7.1,
+    "pass": true
+   },
+   {
+    "name": "step_8",
+    "t": 17.29,
+    "prominence_db": 9.0,
+    "pass": true
+   },
+   {
+    "name": "step_9",
+    "t": 18.07,
+    "prominence_db": 6.6,
+    "pass": true
+   },
+   {
+    "name": "step_10",
+    "t": 18.97,
+    "prominence_db": 8.0,
+    "pass": true
+   },
+   {
+    "name": "cloth",
+    "t": 19.35,
+    "prominence_db": 6.2,
+    "pass": true
+   },
+   {
+    "name": "shutter",
+    "t": 27.8,
+    "prominence_db": 8.4,
+    "pass": true
+   },
+   {
+    "name": "dog_near_1",
+    "t": 6.0,
+    "prominence_db": 7.3,
+    "pass": true
+   },
+   {
+    "name": "dog_near_2",
+    "t": 6.75,
+    "prominence_db": 6.4,
+    "pass": true
+   },
+   {
+    "name": "dog_far_answer",
+    "t": 8.9,
+    "prominence_db": 8.5,
+    "pass": true
+   },
+   {
+    "name": "dog_far_43s",
+    "t": 43.0,
+    "prominence_db": 7.4,
+    "pass": true
+   },
+   {
+    "name": "bakery_peel",
+    "t": 37.2,
+    "prominence_db": 10.3,
+    "pass": true
+   },
+   {
+    "name": "bakery_door",
+    "t": 45.0,
+    "prominence_db": 12.5,
+    "pass": true
+   }
+  ],
+  "random_times_median_db": 1.6,
+  "random_times_p90_db": 7.4,
+  "all_pass": true
+ },
  "verdict": "none - measured only; for a human listener (docs/AUDIO_DIRECTION.md §11)"
 }
