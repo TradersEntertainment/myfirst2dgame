@@ -1,0 +1,49 @@
+{
+ "about": "The direction the owner asked to see (2026-11-28, his words: 'ters lale görelim bi'): the heroine as 'Ters Lale', the inverted tulip: her grandfather's coat gathered at the waist, opening like a bell when she runs. Three full figures from the generator, in an A-pose so that one can be rigged; generic words only: never the game's, the owner's, the town's or a character's name in a prompt or a task name.",
+ "why_the_generator": "The four surreal directions were built by code and strangers gave this one 4.3 of 10 (rubbery legs and hands). The owner trusts the generator's hand: the street built from its pieces was the first picture he accepted. This round asks it for the whole figure.",
+ "settings_text": {
+  "tool": "tripo_text_to_model",
+  "family": "hd",
+  "model_version": "the newest HD version the server lists at call time; record it",
+  "texture": true,
+  "pbr": true,
+  "texture_quality": "detailed",
+  "delight": true,
+  "quad": false,
+  "face_limit": 60000,
+  "seeds": "if the tool offers model_seed / texture_seed, use 401, 402, 403 in the order of the list; otherwise leave them unset and record that",
+  "then": "tripo_export_model to GLB (texture_size 2048) for every figure. Then ONE rig call (the tool's automatic biped rig) on the best of the three, chosen by the gate below, and its export as rigged.glb."
+ },
+ "prompts": [
+  {
+   "id": "tl_a",
+   "prompt": "the full figure of a slender adult woman about 1.66 m tall standing straight and symmetrical in an A-pose, feet apart, arms held 45 degrees down and clear of the body, fingers apart; she wears a long heavy old man's wool overcoat in dark charcoal-brown, worn and second-hand, a single row of four buttons, a turned-down wool collar with notched lapels and a narrow dull red scarf edge at the throat, soft shoulders, cuffs turned back over pale shirt cuffs; a cloth belt of the same wool tied at the natural waist gathers the coat, and below the belt it falls in deep heavy folds and widens into a full flared bell-shaped hem just below the knee; grey trousers and plain brown low boots; one long thick dark braid hangs down her back to the waist; her face and hands are simplified into broad smooth matte planes like a modern carved stone portrait: a long face, heavy straight dark brows, heavy lowered eyelids, a long straight nose, a wide closed mouth; grave and quiet. Adult proportions, realistic anatomy under the coat, matte materials, weathered wool, realistic PBR textures, a cinematic game character for an atmospheric adventure for adults, neutral even lighting, a single figure on a plain background.",
+   "negative_prompt": "cartoon, cute, chibi, toy, doll, figurine, anime, big head, big eyes, smiling, make-up, glamour, glossy, plastic, vinyl, chrome, pastel, saturated colours, glow, emissive, crinoline, ball gown, dress, skirt, cape, cloak, robe, hood, cowl, military greatcoat, double-breasted, epaulettes, fur trim, fantasy, armour, weapon, sword, staff, bag, hat, headscarf, short hair, bob, fringe, bangs, long thin neck, extra fingers, fused fingers, mitten hand, crossed legs, legs together, arms against the body, text, logo, base, pedestal, ground plane, multiple figures",
+   "prompt_chars": 1211
+  },
+  {
+   "id": "tl_b",
+   "prompt": "the full figure of a slender adult woman about 1.66 m tall standing straight and symmetrical in an A-pose, feet apart, arms held 45 degrees down and clear of the body, fingers apart; she wears a long heavy old man's wool overcoat in dark charcoal-brown, worn and second-hand, a single row of four buttons, a turned-down wool collar with notched lapels and a narrow dull red scarf edge at the throat, soft shoulders, cuffs turned back over pale shirt cuffs; a cloth belt of the same wool tied at the natural waist gathers the coat, and below the belt it falls in deep heavy folds and widens into a full flared bell-shaped hem just below the knee; grey trousers and plain brown low boots; one long thick dark braid hangs down her back to the waist; her face is naturalistic but calm and sculptural, like a painted wooden figure: a long face, heavy straight dark brows, deep-set eyes with lowered lids, a long straight nose, a wide closed mouth, no make-up; her hands lean with long fingers; grave and quiet. Adult proportions, realistic anatomy under the coat, matte materials, weathered wool, realistic PBR textures, a cinematic game character for an atmospheric adventure for adults, neutral even lighting, a single figure on a plain background.",
+   "negative_prompt": "cartoon, cute, chibi, toy, doll, figurine, anime, big head, big eyes, smiling, make-up, glamour, glossy, plastic, vinyl, chrome, pastel, saturated colours, glow, emissive, crinoline, ball gown, dress, skirt, cape, cloak, robe, hood, cowl, military greatcoat, double-breasted, epaulettes, fur trim, fantasy, armour, weapon, sword, staff, bag, hat, headscarf, short hair, bob, fringe, bangs, long thin neck, extra fingers, fused fingers, mitten hand, crossed legs, legs together, arms against the body, text, logo, base, pedestal, ground plane, multiple figures",
+   "prompt_chars": 1245
+  },
+  {
+   "id": "tl_c",
+   "prompt": "the full figure of a slender adult woman about 1.66 m tall standing straight and symmetrical in an A-pose, feet apart, arms held 45 degrees down and clear of the body, fingers apart; she wears a long heavy old man's wool overcoat in dark charcoal-brown, worn and second-hand, a single row of four buttons, a turned-down wool collar with notched lapels and a narrow dull red scarf edge at the throat, soft shoulders, cuffs turned back over pale shirt cuffs; a cloth belt of the same wool tied at the natural waist gathers the coat, and below the belt it falls in deep heavy folds and widens into a full flared bell-shaped hem just below the knee; grey trousers and plain brown low boots; one long thick dark braid hangs down her back to the waist; her face is very reduced like a mid-century sculpture, few large soft planes: deep eye sockets in shadow under straight brows, a long nose, a thin closed mouth; her hands simple and strong; the whole figure reads as one carved shape with a bell-shaped coat. Adult proportions, realistic anatomy under the coat, matte materials, weathered wool, realistic PBR textures, a cinematic game character for an atmospheric adventure for adults, neutral even lighting, a single figure on a plain background.",
+   "negative_prompt": "cartoon, cute, chibi, toy, doll, figurine, anime, big head, big eyes, smiling, make-up, glamour, glossy, plastic, vinyl, chrome, pastel, saturated colours, glow, emissive, crinoline, ball gown, dress, skirt, cape, cloak, robe, hood, cowl, military greatcoat, double-breasted, epaulettes, fur trim, fantasy, armour, weapon, sword, staff, bag, hat, headscarf, short hair, bob, fringe, bangs, long thin neck, extra fingers, fused fingers, mitten hand, crossed legs, legs together, arms against the body, text, logo, base, pedestal, ground plane, multiple figures",
+   "prompt_chars": 1244
+  }
+ ],
+ "gate0": "From the server preview: one retry at most per figure, two in the round, if: it is not one standing figure; the arms touch the body or the legs are fused (it cannot be rigged); the coat is a rigid cone, a dress or a cape; the head is a mannequin egg with no face; it is a toy, a doll or a cartoon; it carries any lettering or symbol; the braid is missing (note it, do not retry for that alone).",
+ "pick": "The best of the three for the rig: the one whose coat reads as a BELL from the front and from the side (narrow waist, a hem clearly wider than the shoulders), with clean separate legs and arms, a calm adult face, and the braid. Say why, and what is wrong with it.",
+ "renders": "For each figure, with the studio you used for round 2 (pipeline/_explore/lale_round2/REPORT.md): front, three-quarter, side, back, the head close, and the black silhouette at the size she has in the game (about 200 pixels tall); one sheet previews/character/ters_lale_tripo.jpg with the three side by side, the same scale and light. If the rig came back, one frame of the rigged figure in a running pose (arms and legs moved by the rig's own bones, the coat as it comes), to show how the hem behaves: say plainly if it tears or stays a cone.",
+ "plan": {
+  "calls": "3 text-to-model at HD with detailed texture, 3 exports, at most 2 retries (with their exports), 1 rig call and its export: 12 calls at the very most.",
+  "files": "pipeline/_explore/lale_ters/<id>/model.glb + model_preview.webp (+ model_retry.*, rigged.glb); manifest.json as in earlier rounds; every file under 8 MB in git or under _big/ with a 2K copy."
+ },
+ "do_not": [
+  "Do not add any name to a prompt or a task name.",
+  "Do not use a photograph of a real person as input.",
+  "No Unreal Editor, build or game on the GPU while you render; no render while another session builds or the game runs."
+ ]
+}
