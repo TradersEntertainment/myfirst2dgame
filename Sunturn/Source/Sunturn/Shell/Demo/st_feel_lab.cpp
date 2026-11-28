@@ -1117,6 +1117,168 @@ bool read_probe_feel_value(const st::json::Value& root, Strip& strip, LabCameraP
     return true;
 }
 
+// ---- pass K: the backdrop cards ----
+
+bool cards_from_backdrop_json(std::string_view text, std::string_view street, std::vector<LabCard>& cards,
+                              std::vector<std::string>& messages) {
+    cards.clear();
+    st::json::Value root;
+    st::json::ParseError pe;
+    if (!st::json::parse(text, root, pe)) {
+        messages.push_back(pe.format("backdrop.json"));
+        return false;
+    }
+    st::json::Diag diag("backdrop.json");
+    const st::json::Value* tiles = root.is_object() ? root.find("tiles") : nullptr;
+    if (tiles == nullptr || !tiles->is_array() || tiles->size() == 0) {
+        diag.error(root, "no \"tiles\" list");
+    } else {
+        std::int32_t n_front = 0;
+        std::int32_t n_far = 0;
+        for (std::size_t i = 0; i < tiles->size(); ++i) {
+            st::json::Fields f(tiles->at(i), diag, "tiles[]");
+            const std::string layer = f.str("layer", "");
+            float r[4] = {0.0f, 0.0f, 0.0f, 0.0f};
+            const bool has_rect = f.floats("rect", r, 4, true);
+            LabCard c;
+            c.z = f.num("z", 0.0f);
+            if (layer == "front") {
+                c.asset = "bkd_" + std::string(street) + "_front_" + st::fmt_int(n_front++);
+                c.nits = lab_card_nits_front;
+            } else if (layer == "far") {
+                c.asset = "bkd_" + std::string(street) + "_far_" + st::fmt_int(n_far++);
+                c.nits = lab_card_nits_far;
+            } else {
+                diag.error(tiles->at(i), "tiles[]: layer must be \"front\" or \"far\"");
+                continue;
+            }
+            if (!has_rect || !(r[1] > r[0]) || !(r[3] > r[2])) {
+                diag.error(tiles->at(i), "tiles[]: rect must be [x0, x1, y0, y1] with x1 > x0 and y1 > y0");
+                continue;
+            }
+            c.x = 0.5f * (r[0] + r[1]);
+            c.y = r[2];
+            c.width = r[1] - r[0];
+            c.height = r[3] - r[2];
+            cards.push_back(c);
+        }
+    }
+    for (const std::string& e : diag.errors()) {
+        messages.push_back(e);
+    }
+    if (!diag.ok()) {
+        cards.clear();
+        return false;
+    }
+    sort_cards_far_to_near(cards);
+    return true;
+}
+
+void sort_cards_far_to_near(std::vector<LabCard>& cards) {
+    // insertion sort: a handful of cards, stable, no <algorithm> needed
+    for (std::size_t i = 1; i < cards.size(); ++i) {
+        LabCard c = cards[i];
+        std::size_t j = i;
+        while (j > 0) {
+            const LabCard& p = cards[j - 1];
+            const bool before = c.z > p.z || (c.z == p.z && (c.x < p.x || (c.x == p.x && c.asset < p.asset)));
+            if (!before) {
+                break;
+            }
+            cards[j] = cards[j - 1];
+            --j;
+        }
+        cards[j] = c;
+    }
+}
+
+bool read_probe_feel_backdrop(const st::json::Value& root, std::vector<LabCard>& cards, float& goal_end_hour,
+                              std::vector<std::string>& messages) {
+    cards.clear();
+    goal_end_hour = lab_goal_dusk_hour;
+    if (!root.is_object()) {
+        return false;
+    }
+    st::json::Diag diag("probe_feel.json");
+    if (const st::json::Value* h = root.find("goal_end_hour")) {
+        if (h->is_number()) {
+            goal_end_hour = h->as_float(lab_goal_dusk_hour);
+        } else {
+            diag.warn(*h, "goal_end_hour: not a number (ignored)");
+        }
+    }
+    if (const st::json::Value* list = root.find("backdrop")) {
+        if (!list->is_array()) {
+            diag.warn(*list, "backdrop: not a list (no cards)");
+        } else {
+            for (std::size_t i = 0; i < list->size(); ++i) {
+                st::json::Diag one("probe_feel.json");
+                st::json::Fields f(list->at(i), one, "backdrop[]");
+                LabCard c;
+                c.asset = f.str("asset", "");
+                c.x = f.req_num("x");
+                c.y = f.req_num("y");
+                c.z = f.req_num("z");
+                c.width = f.req_num("width");
+                c.height = f.req_num("height");
+                c.nits = f.num("nits", c.nits);
+                f.finish();
+                if (c.asset.empty()) {
+                    one.error(list->at(i), "backdrop[]: no asset id");
+                }
+                if (!(c.width > 0.0f) || !(c.height > 0.0f) || c.nits < 0.0f) {
+                    one.error(list->at(i), "backdrop[]: width and height must be > 0, nits >= 0");
+                }
+                for (const std::string& w : one.warnings()) {
+                    messages.push_back(w);
+                }
+                if (!one.ok()) {
+                    for (const std::string& e : one.errors()) {
+                        messages.push_back(e + " (card left out)");
+                    }
+                    continue;
+                }
+                cards.push_back(c);
+            }
+        }
+    }
+    for (const std::string& w : diag.warnings()) {
+        messages.push_back(w);
+    }
+    sort_cards_far_to_near(cards);
+    return true;
+}
+
+void backdrop_frame_statics(const std::vector<LabCard>& cards, const std::vector<bool>* present, std::vector<LabStatic>& out,
+                            std::vector<std::string>& skipped) {
+    out.clear();
+    std::vector<LabCard> order = cards;
+    sort_cards_far_to_near(order);
+    for (std::size_t i = 0; i < order.size(); ++i) {
+        const LabCard& c = order[i];
+        bool have = true;
+        if (present != nullptr) {
+            for (std::size_t k = 0; k < cards.size(); ++k) {
+                if (cards[k].asset == c.asset) {
+                    have = k < present->size() && (*present)[k];
+                    break;
+                }
+            }
+        }
+        if (!have) {
+            skipped.push_back("backdrop card " + c.asset + " not imported: skipped");
+            continue;
+        }
+        LabStatic item;
+        item.asset = c.asset;
+        item.pos = st::Vec3{c.x, c.y, c.z};
+        item.slot = "emit_card";
+        item.nits = c.nits;
+        item.shadows = false;
+        out.push_back(item);
+    }
+}
+
 // =================================================================================================
 // The stick (ACTION 2.2 Move)
 // =================================================================================================
@@ -2790,7 +2952,7 @@ bool FeelLab::goal_hint(std::string& text, st::Vec3& at) const {
 
 float FeelLab::goal_sky_hour(float base_hour) const {
     const float k = st::smoothstep(0.0f, 1.0f, static_cast<float>(goal_.dusk) / static_cast<float>(lab_goal_dusk_steps));
-    return st::lerp(base_hour, lab_goal_dusk_hour, k);
+    return st::lerp(base_hour, goal_end_hour_, k);
 }
 
 void FeelLab::world_view(LabWorldView& v) const {

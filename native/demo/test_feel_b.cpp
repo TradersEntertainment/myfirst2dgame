@@ -21,6 +21,7 @@
 #include "Core/st_body.h"
 #include "Core/st_feedback.h"
 #include "Core/st_feel.h"
+#include "Core/st_json.h"
 #include "Core/st_str.h"
 #include "Core/st_strike.h"
 #include "feel_script.h"
@@ -1089,6 +1090,106 @@ struct Test {
 
 }  // namespace
 
+// Pass K: the street's picture tiles as cards behind the strip. The artist's backdrop.json becomes cards with
+// cozykit/cards.py's ids; probe_feel.json carries them (the committed file: read, far to near, one static per
+// card at its place); a broken entry is left out, a missing asset skipped with one line; the goal's end hour
+// moves only the sky (no digest changes, the strip's collision and zone 2 untouched).
+void test_backdrop_cards(Suite& s) {
+    const std::string art =
+        "{\"tiles\": [{\"file\": \"a.png\", \"layer\": \"front\", \"rect\": [16, 37.5, -3.5, 12], \"z\": 2.5},"
+        " {\"file\": \"b.png\", \"layer\": \"front\", \"rect\": [37.5, 69.75, -3.5, 12], \"z\": 2.5},"
+        " {\"file\": \"c.jpg\", \"layer\": \"far\", \"rect\": [-58.2, 162.8, -52.35, 102.35], \"z\": 200}]}";
+    std::vector<stdemo::LabCard> cards;
+    std::vector<std::string> messages;
+    s.expect(stdemo::cards_from_backdrop_json(art, "gurup", cards, messages) && cards.size() == 3, "backdrop.json: three tiles, three cards");
+    s.expect(cards.size() == 3 && cards[0].asset == "bkd_gurup_far_0" && cards[1].asset == "bkd_gurup_front_0" && cards[2].asset == "bkd_gurup_front_1",
+             "the ids cozykit/cards.py gives, far to near");
+    s.expect(cards.size() == 3 && std::fabs(cards[1].x - 26.75f) < 1e-4f && std::fabs(cards[1].y + 3.5f) < 1e-4f && std::fabs(cards[1].z - 2.5f) < 1e-4f &&
+                 std::fabs(cards[1].width - 21.5f) < 1e-4f && std::fabs(cards[1].height - 15.5f) < 1e-4f,
+             "a card stands at the middle of its tile's lower edge, the tile's size");
+    messages.clear();
+    s.expect(!stdemo::cards_from_backdrop_json("{\"tiles\": [{\"layer\": \"side\", \"rect\": [0, 1, 0, 1]}]}", "gurup", cards, messages) &&
+                 cards.empty() && !messages.empty(), "an unknown layer is an error, with a message");
+
+    // the committed probe_feel.json: its "backdrop" list, far to near, and the frame's statics
+    if (!g_data_dir.empty()) {
+        std::string text;
+        st::json::Value root;
+        st::json::ParseError pe;
+        s.expect(read_file(g_data_dir + "/probe_feel.json", text) && st::json::parse(text, root, pe), "probe_feel.json parses");
+        float end_hour = 0.0f;
+        messages.clear();
+        s.expect(stdemo::read_probe_feel_backdrop(root, cards, end_hour, messages) && messages.empty(), "its backdrop list reads cleanly");
+        s.expect(cards.size() >= 2, "probe_feel.json carries the cards (" + st::fmt_int(static_cast<std::int64_t>(cards.size())) + ")");
+        bool ordered = true;
+        for (std::size_t i = 1; i < cards.size(); ++i) {
+            ordered = ordered && cards[i - 1].z >= cards[i].z;
+        }
+        s.expect(ordered && !cards.empty() && cards.front().asset.find("_far_") != std::string::npos, "far to near: the far card first");
+        s.expect(end_hour > stdemo::lab_backdrop_hour + 1.5f, "the goal's end slides from dusk to night (" + st::fmt_int(static_cast<std::int64_t>(end_hour * 100.0f)) + ")");
+        const st::json::Value* hour = root.find("start_hour");
+        s.expect(hour != nullptr && std::fabs(hour->as_float(0.0f) - stdemo::lab_backdrop_hour) < 1e-4f, "the lab starts at the backdrop's hour (dusk)");
+        std::vector<stdemo::LabStatic> statics;
+        std::vector<std::string> skipped;
+        stdemo::backdrop_frame_statics(cards, nullptr, statics, skipped);
+        bool placed = statics.size() == cards.size() && skipped.empty();
+        for (std::size_t i = 0; placed && i < statics.size(); ++i) {
+            placed = statics[i].asset == cards[i].asset && statics[i].pos.x == cards[i].x && statics[i].pos.y == cards[i].y &&
+                     statics[i].pos.z == cards[i].z && statics[i].slot == "emit_card" && statics[i].nits == cards[i].nits && !statics[i].shadows;
+        }
+        s.expect(placed, "one static per card in the frame, at its place, far to near, its slot and nits, no shadows");
+        // the strip under the cards is the compiled one (collision and zone 2 untouched)
+        stdemo::Strip strip;
+        stdemo::LabCameraParams cam;
+        messages.clear();
+        std::string why;
+        s.expect(stdemo::read_probe_feel_value(root, strip, cam, messages) && messages.empty() &&
+                     stdemo::collision_equal(strip.collision, stdemo::default_strip().collision, why) &&
+                     stdemo::strike_world_hash(strip.world) == stdemo::strike_world_hash(stdemo::default_strip().world),
+                 "probe_feel.json with the backdrop still reads cleanly, its collision and strike world the compiled ones " + why);
+    }
+    // a missing asset is skipped with one line; a broken entry is left out and named
+    {
+        std::vector<stdemo::LabCard> two(2);
+        two[0].asset = "bkd_gurup_front_0";
+        two[0].z = 2.5f;
+        two[1].asset = "bkd_gurup_far_0";
+        two[1].z = 200.0f;
+        const std::vector<bool> present = {true, false};
+        std::vector<stdemo::LabStatic> statics;
+        std::vector<std::string> skipped;
+        stdemo::backdrop_frame_statics(two, &present, statics, skipped);
+        s.expect(statics.size() == 1 && statics[0].asset == "bkd_gurup_front_0" && skipped.size() == 1 &&
+                     skipped[0] == "backdrop card bkd_gurup_far_0 not imported: skipped",
+                 "a card whose asset is missing is skipped with one line");
+        st::json::Value root;
+        st::json::ParseError pe;
+        s.expect(st::json::parse("{\"backdrop\": [{\"asset\": \"bkd_a\", \"x\": 1, \"y\": 0, \"z\": 2.5, \"width\": 2, \"height\": 3},"
+                                 " {\"asset\": \"bkd_b\", \"x\": 1, \"y\": 0, \"z\": 9, \"width\": 0, \"height\": 3}]}", root, pe),
+                 "a small backdrop list parses");
+        std::vector<stdemo::LabCard> cards2;
+        float end_hour = 0.0f;
+        std::vector<std::string> msgs;
+        s.expect(stdemo::read_probe_feel_backdrop(root, cards2, end_hour, msgs) && cards2.size() == 1 && cards2[0].asset == "bkd_a" &&
+                     msgs.size() == 1 && end_hour == stdemo::lab_goal_dusk_hour && cards2[0].nits == 0.5f,
+                 "a broken card is left out with one message; no goal_end_hour: the old dusk hour");
+    }
+    // the end hour is presentation: two labs, the same steps, the same digest
+    {
+        FeelLab a = make_lab(stdemo::default_strip().start_b);
+        FeelLab b = make_lab(stdemo::default_strip().start_b);
+        b.set_goal_end_hour(stdemo::lab_backdrop_end_hour);
+        LabInput run;
+        run.move = 1.0f;
+        for (std::int32_t i = 0; i < 600; ++i) {
+            a.step(run);
+            b.step(run);
+        }
+        s.expect(stdemo::lab_digest(a) == stdemo::lab_digest(b), "the goal's end hour changes no digest");
+        s.expect(std::fabs(b.goal_sky_hour(stdemo::lab_backdrop_hour) - stdemo::lab_backdrop_hour) < 1e-6f, "before the end the sky keeps the start hour");
+    }
+}
+
 int main(int argc, char** argv) {
     std::string filter;
     for (int i = 1; i < argc; ++i) {
@@ -1116,6 +1217,7 @@ int main(int argc, char** argv) {
         {"record_keeps_the_stick", test_record_keeps_the_stick},
         {"spring_landings_light_and_under_the_spring", test_spring_landings_light_and_under_the_spring},
         {"goal_light_them_all", test_goal_light_them_all},
+        {"backdrop_cards", test_backdrop_cards},
     };
     Suite s;
     std::int32_t run = 0;

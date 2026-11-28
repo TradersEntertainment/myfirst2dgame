@@ -1,0 +1,16 @@
+{
+  "name": "backdrop",
+  "about": "Backdrop cards (cozykit/cards.py, DIRECTION_V2 4.6d 'far cards with baked pictures'): one flat quad per picture tile, one emit_card slot that shows the tile by its own light (base colour black, emissive = the picture, the picture's alpha as a MASK cut-out where the layer has one; KHR_materials_specular 0 = no specular). Pictures up to 4096 px a side: the artist's tile limit, the largest size every SM5 / D3D12 GPU samples without virtual texturing, and at the game camera's 117 px per metre a 100 px/m tile is already 1:1 on screen.",
+  "max_slots": 1,
+  "budgets": {"backdrop": 12},
+  "tex_max_px": 4096,
+  "texture_kinds": {
+    "baseColorTexture": "allow", "emissiveTexture": "allow", "metallicRoughnessTexture": "error",
+    "normalTexture": "error", "occlusionTexture": "error"
+  },
+  "opaque_base_formats": ["jpeg", "png"],
+  "data_formats": ["png", "jpeg"],
+  "size_guide_kb": 16384,
+  "size_hard_kb": 49152,
+  "allowed_extensions": ["KHR_materials_emissive_strength", "KHR_materials_specular"]
+}

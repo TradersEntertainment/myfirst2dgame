@@ -23,6 +23,23 @@ GEN_ROOT = "/Game/Sunturn/Gen"
 MESH_ROOT = GEN_ROOT + "/Meshes"          # one folder per asset: MESH_ROOT/<assetId>/
 AUDIO_ROOT = GEN_ROOT + "/Audio"          # flat folder of SoundWaves
 MATERIALS_ROOT = GEN_ROOT + "/Materials"  # enhancement materials
+# Pass K: the backdrop cards (the street's picture tiles, cozykit/cards.py) get a content folder of their
+# own, one sub-folder per card: BACKDROP_ROOT/<assetId>/. The friends' cook moves MESH_ROOT out and leaves
+# this folder in place (docs/handoff/briefs/feel_lab_pc_roundK.md).
+BACKDROP_ROOT = GEN_ROOT + "/Backdrops"
+BACKDROP_SETS = ("bkd",)                  # SourceAssets/meshes/<set>/ folders whose meshes are cards
+# The texture compression wanted on the cards' pictures (no banding in the dark dusk gradients). The setup
+# does NOT set it yet: the enum is not in docs/ue_api_facts.json; the PC helper confirms it by hand.
+BACKDROP_TEXTURE_COMPRESSION = "TC_BC7"
+# The fallback material's default picture (an engine texture; a texture parameter needs one to compile).
+CARD_DEFAULT_TEXTURE = "/Engine/EngineResources/DefaultTexture.DefaultTexture"
+
+
+
+def mesh_root_for(category):
+    """The content root of a mesh by its SourceAssets/meshes/<set>/ folder."""
+    return BACKDROP_ROOT if category in BACKDROP_SETS else MESH_ROOT
+
 
 # --- Source file types -------------------------------------------------------
 MESH_EXTS = (".glb",)

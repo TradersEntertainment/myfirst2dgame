@@ -189,6 +189,7 @@ void ASunturnDirector::BeginPlay()
 		AssetLibrary->LoadManifest(DataDir);
 		Probe.Load(DataDir, ProbeFile, Diagnostics);
 		Probe.RegisterPlaceholders(*AssetLibrary.Get());
+		Probe.PlaceFeelBackdrop(*AssetLibrary.Get(), Diagnostics);
 		ApplyKf1Switches();
 		if (bReplayNameOk && Probe.LoadDemoReplay(DataDir, ReplayFileText, Diagnostics))
 		{
@@ -568,6 +569,7 @@ void ASunturnDirector::ReloadData()
 	AssetLibrary->LoadManifest(DataDir);
 	Probe.Load(DataDir, ProbeFile, Diagnostics);
 	Probe.RegisterPlaceholders(*AssetLibrary.Get());
+	Probe.PlaceFeelBackdrop(*AssetLibrary.Get(), Diagnostics);
 	ApplyKf1Switches();
 }
 

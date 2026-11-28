@@ -1,0 +1,166 @@
+# -*- coding: utf-8 -*-
+"""Pass K: the backdrop cards (SourceAssets/meshes/bkd/bkd_<street>_<layer>_<n>.glb -> config.BACKDROP_ROOT/<id>/).
+
+A card is one flat quad whose glTF material shows the street picture by its own light (emissive texture,
+base colour black, KHR_materials_emissive_strength; a house-row card cuts its picture's alpha out with
+alphaMode MASK). The importer brings it in like every other mesh, into a folder of its own; after the
+import this module logs what came with it (the line the PC helper looks for):
+
+    backdrop card bkd_gurup_front_0: 2 textures (...), material emit_card (parent ...); wanted compression TC_BC7
+
+THE FALLBACK (if the picture's own light does not come through Epic's importer: the card black, or lit
+grey): in the editor's Python console (Output Log -> Python), no new build:
+
+    import sunturn_setup.cards as c; c.use_unlit_cards()      # every card shows its picture through M_Sunturn_Card
+    import sunturn_setup.cards as c; c.use_imported_cards()   # back to the importer's own material
+
+use_unlit_cards gives every card a MaterialInstanceConstant MI_<id>_Card of the setup's unlit masked
+material M_Sunturn_Card (materials.py "card": Picture x EmissiveFactor x EmissiveStrength -> emissive,
+Picture.A -> opacity mask at 0.5) with the card's imported picture as Picture, and puts it on the card's
+mesh (slot emit_card keeps its name, so the game's per-card nits still reach EmissiveStrength). Saved at
+once; a re-import of a changed card brings the importer's material back (run it again then).
+"""
+from __future__ import annotations
+
+import unreal
+
+from . import config
+from .log import LOG
+from .ueutil import asset_exists, assets_in, getp, load, path_of, setp, to_str
+
+TEXTURE_CLASS = "Texture2D"
+MESH_CLASS = "StaticMesh"
+CARD_MI_CLASS = "MaterialInstanceConstant"
+
+
+def _card_folders():
+    """{asset id: folder} of every card the importer brought in (from the folders under BACKDROP_ROOT)."""
+    out = {}
+    for a in assets_in(config.BACKDROP_ROOT, recursive=True, rescan=True):
+        if a["class"] != MESH_CLASS:
+            continue
+        rest = a["package_name"][len(config.BACKDROP_ROOT) + 1:]
+        aid = rest.split("/", 1)[0]
+        if aid and aid not in out:
+            out[aid] = "%s/%s" % (config.BACKDROP_ROOT, aid)
+    return out
+
+
+def _parts(folder):
+    """(mesh path, [texture paths], [material instance paths]) inside one card folder."""
+    mesh = ""
+    tex = []
+    mis = []
+    for a in assets_in(folder, recursive=True, rescan=True):
+        if a["class"] == MESH_CLASS and not mesh:
+            mesh = a["object_path"]
+        elif a["class"] == TEXTURE_CLASS:
+            tex.append(a["object_path"])
+        elif a["class"] == CARD_MI_CLASS:
+            mis.append(a["object_path"])
+    return mesh, sorted(tex), sorted(mis)
+
+
+def _slot_materials(mesh):
+    try:
+        return list(mesh.get_editor_property("static_materials") or [])
+    except Exception as exc:
+        LOG.warn("static_materials of %s unreadable: %s" % (path_of(mesh), exc))
+        return []
+
+
+def after_import(asset_id, folder):
+    """One log line per card after its import: textures, material, the compression the cards want."""
+    mesh_path, tex, _mis = _parts(folder)
+    mesh = load(mesh_path) if mesh_path else None
+    mats = []
+    for sm in _slot_materials(mesh) if mesh is not None else []:
+        mi = getp(sm, "material_interface", default=None, quiet=True)
+        parent = getp(mi, "parent", default=None, quiet=True) if mi is not None else None
+        mats.append("%s (parent %s)" % (to_str(getp(sm, "material_slot_name", default="", quiet=True)),
+                                        path_of(parent) or "?"))
+    LOG.info("backdrop card %s: %d textures (%s), material %s; wanted compression %s (PC helper: confirm, "
+             "not set by the setup)" % (asset_id, len(tex), ", ".join(p.rsplit("/", 1)[-1] for p in tex) or "none",
+                                         ", ".join(mats) or "?", config.BACKDROP_TEXTURE_COMPRESSION))
+
+
+def _card_material():
+    path = "%s/M_Sunturn_Card.M_Sunturn_Card" % config.MATERIALS_ROOT
+    mat = load(path) if asset_exists(path) else None
+    if mat is None:
+        LOG.error("M_Sunturn_Card is missing: run the setup first (import sunturn_setup; sunturn_setup.run())")
+    return mat
+
+
+def _set_mesh_material(mesh, mi):
+    arr = _slot_materials(mesh)
+    if not arr:
+        return False
+    for sm in arr:
+        setp(sm, "material_interface", mi)
+    try:
+        mesh.set_editor_property("static_materials", arr)
+    except Exception as exc:
+        LOG.error("static_materials of %s not written: %s" % (path_of(mesh), exc))
+        return False
+    try:
+        unreal.EditorAssetLibrary.save_loaded_asset(mesh, False)
+    except Exception as exc:
+        LOG.warn("save_loaded_asset(%s) failed: %s" % (path_of(mesh), exc))
+    return True
+
+
+def use_unlit_cards():
+    """The fallback: every card shows its picture through M_Sunturn_Card. Returns the number of cards switched."""
+    parent = _card_material()
+    if parent is None:
+        return 0
+    mel = unreal.MaterialEditingLibrary
+    done = 0
+    for aid, folder in sorted(_card_folders().items()):
+        mesh_path, tex, _mis = _parts(folder)
+        mesh = load(mesh_path) if mesh_path else None
+        picture = load(tex[0]) if tex else None
+        if mesh is None or picture is None:
+            LOG.error("backdrop card %s: no mesh or no picture in %s" % (aid, folder))
+            continue
+        name = "MI_%s_Card" % aid
+        mi_path = "%s/%s.%s" % (folder, name, name)
+        mi = load(mi_path) if asset_exists(mi_path) else None
+        if mi is None:
+            tools = unreal.AssetToolsHelpers.get_asset_tools()
+            mi = tools.create_asset(name, folder, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
+        if mi is None:
+            LOG.error("backdrop card %s: %s could not be created" % (aid, mi_path))
+            continue
+        mel.set_material_instance_parent(mi, parent)
+        mel.set_material_instance_texture_parameter_value(mi, "Picture", picture)
+        mel.update_material_instance(mi)
+        try:
+            unreal.EditorAssetLibrary.save_loaded_asset(mi, False)
+        except Exception as exc:
+            LOG.warn("save_loaded_asset(%s) failed: %s" % (mi_path, exc))
+        if _set_mesh_material(mesh, mi):
+            done += 1
+            LOG.info("backdrop card %s: unlit fallback %s (Picture = %s)" % (aid, path_of(mi), path_of(picture)))
+    LOG.info("backdrop cards: %d switched to M_Sunturn_Card (the fallback); the game needs no new build" % done)
+    return done
+
+
+def use_imported_cards():
+    """Back to the importer's own material on every card. Returns the number of cards switched back."""
+    done = 0
+    for aid, folder in sorted(_card_folders().items()):
+        mesh_path, _tex, mis = _parts(folder)
+        mesh = load(mesh_path) if mesh_path else None
+        own = [p for p in mis if not p.rsplit("/", 1)[-1].startswith("MI_%s_Card." % aid)]
+        mi = load(own[0]) if own else None
+        if mesh is None or mi is None:
+            LOG.error("backdrop card %s: the importer's material is not in %s (re-import with sunturn_setup.run(force=True))"
+                      % (aid, folder))
+            continue
+        if _set_mesh_material(mesh, mi):
+            done += 1
+            LOG.info("backdrop card %s: back to %s" % (aid, path_of(mi)))
+    LOG.info("backdrop cards: %d back on the importer's material" % done)
+    return done

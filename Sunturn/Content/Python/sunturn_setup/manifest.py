@@ -105,7 +105,8 @@ def validate(manifest):
             problems.append("meshes.%s not an object" % mid)
             continue
         p = e.get("path")
-        if not isinstance(p, str) or not p.startswith(config.MESH_ROOT + "/" + mid + "/") or "." not in p:
+        roots = (config.MESH_ROOT, config.BACKDROP_ROOT)
+        if not isinstance(p, str) or not any(p.startswith(r + "/" + mid + "/") for r in roots) or "." not in p:
             problems.append("meshes.%s.path bad: %r" % (mid, p))
         slots = e.get("slots")
         if not isinstance(slots, list) or not all(isinstance(s, str) for s in slots):

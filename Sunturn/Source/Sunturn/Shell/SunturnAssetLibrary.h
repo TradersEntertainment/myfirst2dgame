@@ -89,6 +89,7 @@ public:
 	int32 GetMisses() const { return Misses; }
 	const TArray<FString>& GetMissingIds() const { return MissingIds; }
 	bool IsAssetMissing(const FString& AssetId) const;
+	bool HasManifestMesh(const FString& AssetId) const { return ManifestMeshPaths.Contains(AssetId); }   // pass K
 	FString GetManifestSummary() const;
 	void DescribeForReport(TArray<FString>& OutLines) const;
 

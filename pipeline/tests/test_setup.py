@@ -103,6 +103,8 @@ class SetupTestBase(unittest.TestCase):
         engine = os.path.join(self.tmp, "Program Files", "Epic Games", "UE_5.8", "Engine", "Binaries", "Win64")
         os.makedirs(engine)
         SIM.reset(project_dir=self.project, engine_dir=engine)
+        # engine content the setup reads (pass K: the card material's default picture)
+        unreal._Texture2D()._place("/Engine/EngineResources/DefaultTexture.DefaultTexture")
         self._make_sources()
         _purge_modules()
         self.pkg = importlib.import_module("sunturn_setup")
@@ -188,7 +190,8 @@ class SetupTestBase(unittest.TestCase):
             name = e["path"].rsplit("/", 1)[-1]
             pkg, obj = name.split(".")
             self.assertEqual(pkg, obj)
-            self.assertTrue(e["path"].startswith("/Game/Sunturn/Gen/Meshes/%s/" % aid))
+            root = "/Game/Sunturn/Gen/Backdrops/" if aid.startswith("bkd_") else "/Game/Sunturn/Gen/Meshes/"
+            self.assertTrue(e["path"].startswith(root + "%s/" % aid))
         for aid, e in m["audio"].items():
             self.assertEqual(set(e), {"path"})
             self.assertTrue(e["path"].startswith("/Game/Sunturn/Gen/Audio/"))
@@ -243,6 +246,18 @@ class HappyPathTests(SetupTestBase):
         enh = m["enhancements"]
         self.assertEqual(enh["glow"], {"ok": True, "path": "/Game/Sunturn/Gen/Materials/M_Sunturn_Glow.M_Sunturn_Glow"})
         self.assertEqual(enh["tint_opaque"]["ok"], True)
+        # pass K: the backdrop cards' fallback material
+        self.assertEqual(enh["card"], {"ok": True, "path": "/Game/Sunturn/Gen/Materials/M_Sunturn_Card.M_Sunturn_Card"})
+        card = unreal.EditorAssetLibrary.load_asset(enh["card"]["path"])
+        self.assertIs(card.get_editor_property("blend_mode"), unreal.BlendMode.BLEND_MASKED)
+        self.assertIs(card.get_editor_property("shading_model"), unreal.MaterialShadingModel.MSM_UNLIT)
+        self.assertEqual(card.get_editor_property("opacity_mask_clip_value"), 0.5)
+        self.assertEqual(sorted(str(n) for n in unreal.MaterialEditingLibrary.get_scalar_parameter_names(card)),
+                         ["EmissiveStrength"])
+        self.assertEqual(sorted(str(n) for n in unreal.MaterialEditingLibrary.get_vector_parameter_names(card)),
+                         ["EmissiveFactor"])
+        self.assertEqual(card._outputs["MP_OPACITY_MASK"][1], "A")
+        self.assertIn("MP_EMISSIVE_COLOR", card._outputs)
         for stub in ("wind_foliage", "water", "sky_dome", "particles", "painterly_post"):
             self.assertEqual(enh[stub], {"ok": False, "path": "", "note": "not built yet"})
         glow = unreal.EditorAssetLibrary.load_asset(enh["glow"]["path"])
@@ -1074,7 +1089,7 @@ class LogReviewTests(SetupTestBase):
     def test_final_manifest_line_counts_built_enhancements(self):
         self.run_setup()
         written = [l for l in self.log_text().splitlines() if "manifest written" in l]
-        self.assertIn("2 of 7 enhancements built", written[-1])
+        self.assertIn("3 of 8 enhancements built", written[-1])
 
     def test_summary_tells_the_duration(self):
         self.run_setup()
@@ -1196,6 +1211,53 @@ def _facts_python_names():
             for mem in c["members"]:
                 names.add(mem["name"])
     return names
+
+
+class BackdropCardTests(SetupTestBase):
+    """Pass K: the street's picture cards (SourceAssets/meshes/bkd) import into their own folder, log what
+    came with them, and switch to the unlit fallback and back without a new build."""
+
+    BKD = os.path.join(REPO, "Sunturn", "SourceAssets", "meshes", "bkd")
+
+    def _add_card(self):
+        cards = sorted(f for f in os.listdir(self.BKD) if f.endswith(".glb") and "_front_" in f)
+        self.assertTrue(cards, "no bkd_*_front_* card in the repository")
+        dst = self.path("SourceAssets", "meshes", "bkd")
+        os.makedirs(dst)
+        shutil.copyfile(os.path.join(self.BKD, cards[0]), os.path.join(dst, cards[0]))
+        return cards[0][:-4]
+
+    def test_card_imports_into_backdrops(self):
+        aid = self._add_card()
+        m = self.run_setup()
+        self.assertValidManifest(m)
+        self.assertTrue(m["meshes"][aid]["path"].startswith("/Game/Sunturn/Gen/Backdrops/%s/" % aid))
+        self.assertEqual(m["meshes"][aid]["slots"], ["emit_card"])
+        self.assertEqual(SIM.assets_under("/Game/Sunturn/Gen/Meshes/" + aid), [])
+        log = self.log_text()
+        self.assertRegex(log, r"backdrop card %s: \d+ textures .*material emit_card .*wanted compression TC_BC7" % aid)
+        for cal in self.mesh_ids:
+            self.assertTrue(m["meshes"][cal]["path"].startswith("/Game/Sunturn/Gen/Meshes/%s/" % cal))
+
+    def test_fallback_switch_and_back(self):
+        aid = self._add_card()
+        m = self.run_setup()
+        cards = importlib.import_module("sunturn_setup.cards")
+        mesh = unreal.EditorAssetLibrary.load_asset(m["meshes"][aid]["path"])
+        imported = mesh.get_editor_property("static_materials")[0].get_editor_property("material_interface")
+        self.assertEqual(cards.use_unlit_cards(), 1)
+        sm = mesh.get_editor_property("static_materials")[0]
+        mi = sm.get_editor_property("material_interface")
+        self.assertEqual(mi.get_path_name(), "/Game/Sunturn/Gen/Backdrops/%s/MI_%s_Card.MI_%s_Card" % (aid, aid, aid))
+        self.assertEqual(mi.get_editor_property("parent").get_path_name(), m["enhancements"]["card"]["path"])
+        self.assertIn("Picture", mi._texture_params)
+        self.assertEqual(str(sm.get_editor_property("material_slot_name")), "emit_card")   # the game's nits still reach it
+        self.assertIn(mi.get_path_name(), SIM.mi_updates)
+        self.assertEqual(cards.use_unlit_cards(), 1)                                         # twice: same instance, no dialog
+        self.assertEqual(SIM.dialogs, 0)
+        self.assertEqual(cards.use_imported_cards(), 1)
+        back = mesh.get_editor_property("static_materials")[0].get_editor_property("material_interface")
+        self.assertIs(back, imported)
 
 
 class StaticChecks(unittest.TestCase):

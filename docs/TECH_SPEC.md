@@ -274,6 +274,13 @@ files in `pipeline/schemas/` and a validator CLI. Principles:
   `storybook` 400 KB / 2 MB. The `cinematic` numbers are a first guess sized on the generator test
   files; a scene total (provisionally ≤ 6 M triangles in view per camera zone, no Nanite) is to be
   measured on the owner's PC before the first dressed scene is final.
+- **Backdrop cards** (pass K, 2026-11-28; DIRECTION_V2 §4.6d "far cards with baked pictures"): set `bkd`,
+  ids `bkd_<street>_<layer>_<n>`, category `backdrop`, profile `backdrop` (pictures up to 4096 px a side, one
+  slot). Made only by `python -m cozykit.cards` from a painter's `backdrop.json` (pipeline/backdrop/<street>/):
+  one quad of the tile's size, origin at the middle of its lower edge; slot `emit_card` = base colour black,
+  emissive = the picture, `KHR_materials_specular` 0; a picture with alpha is `alphaMode MASK` (a cut-out, never
+  BLEND, single-sided: the one place an `emit_*` slot may be MASK). The editor setup imports them into
+  `/Game/Sunturn/Gen/Backdrops/<id>/` (not `Meshes`), so a cook can keep them while it leaves the meshes out.
 - **Sidecar** `<assetId>.asset.json` next to the generator output: bounds (S-space, metres),
   category, tags, triangle count, material slots, default layer, optional `sockets`
   (named local transforms: `light` with colour/cd/radius, `hang`, `sit`, `emit`, `interact`),

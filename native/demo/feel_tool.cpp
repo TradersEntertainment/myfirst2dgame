@@ -31,7 +31,10 @@
 //                                                     byte: a failure for the script record, information only
 //                                                     for a session. Exit 0 only when every check that counts
 //                                                     passes.
-//   feel_tool probe-json                              writes Content/Sunturn/Data/probe_feel.json to stdout
+//   feel_tool probe-json [--backdrop <backdrop.json>] writes Content/Sunturn/Data/probe_feel.json to stdout; pass K:
+//                                                     with the street's backdrop.json (the Makefile passes
+//                                                     pipeline/backdrop/gurup/backdrop.json) the file gains the
+//                                                     "backdrop" cards and the strip is dressed for dusk
 //   feel_tool dump-strip | dump-route | dump-arcs | dump-landings | dump-zone2 | dump-route-b | dump-motion | dump-goal [--data <dir>]
 //                                                     JSON for the diagrams (previews/feel_lab, draw_feel.py,
 //                                                     draw_motion.py, draw_goal.py)
@@ -119,6 +122,23 @@ const char* look_tint(stdemo::StripLook l) {
     return "#ECE7DD";
 }
 
+// Pass K: the strip dressed for dusk when the street's picture stands behind it (feel_lab__K_final.md):
+// the lane's top wet dark stone, the walls and blocks dark stone, the lab's own iron a warm pale grey that
+// still reads against the dark picture, brass and the polished patches as they are.
+const char* dusk_lane_top = "#3A3B3E";
+const char* dusk_chalk = "#C2BBAE";
+
+const char* look_tint_dusk(stdemo::StripLook l) {
+    switch (l) {
+        case stdemo::StripLook::Chalk: return "#4B4741";
+        case stdemo::StripLook::Stone: return "#4B4741";
+        case stdemo::StripLook::Foothold: return "#5E5850";
+        case stdemo::StripLook::Void: return "#1C1B1A";
+        case stdemo::StripLook::Dressing: return "#4B4741";
+    }
+    return "#4B4741";
+}
+
 const char* look_name(stdemo::StripLook l) {
     switch (l) {
         case stdemo::StripLook::Chalk: return "chalk";
@@ -179,6 +199,10 @@ const char* tint_hex(stdemo::LabTint t) {
     return "#ECE7DD";
 }
 
+const char* tint_hex_dusk(stdemo::LabTint t) {
+    return t == stdemo::LabTint::Chalk ? dusk_chalk : tint_hex(t);
+}
+
 std::string minutes_json(std::int32_t m) {
     return st::fmt_int(m);
 }
@@ -223,7 +247,8 @@ std::string strike_json(const stdemo::Strip& strip) {
 }
 
 // probe_feel.json: the probe file the shell loads with -SunturnProbeFile=probe_feel.
-std::string probe_json() {
+std::string probe_json(const std::vector<stdemo::LabCard>& cards, const std::string& backdrop_source) {
+    const bool dusk = !cards.empty();
     const stdemo::Strip strip = stdemo::default_strip();
     const stdemo::LabCameraParams cam;
     std::string s = "{\n";
@@ -233,9 +258,18 @@ std::string probe_json() {
          "probe-json (make -C native/demo probe_feel); the test fails when this file differs. collision = CORE_DELTA 10.2 "
          "(st::parse_collision); statics = the strip's blocks and zone 2's still iron as engine shapes; strike = zone 2's strike points, "
          "lamps and the pigeon (st_strike.h); lab = the strip's numbers and the camera (TECH_SPEC 8, ACTION 6.3); texts = the HUD, "
-         "Turkish first.\",\n";
+         "Turkish first." +
+         std::string(dusk ? " Pass K: backdrop = the dusk street's picture tiles as flat cards behind the strip (cozykit/cards.py assets, "
+                            "made from " + backdrop_source + "; x / y = the middle of a card's lower edge, z = depth behind the lane, "
+                            "nits = its emit_card EmissiveStrength: tune them here and press F5), the strip dressed for dusk, "
+                            "goal_end_hour = where the goal's end slides the sky." : "") + "\",\n";
     s += "  \"demo\": \"feel_lab\",\n";
-    s += "  \"start_hour\": 10.5,\n";
+    if (dusk) {
+        s += "  \"start_hour\": " + num(static_cast<double>(stdemo::lab_backdrop_hour)) + ",\n";
+        s += "  \"goal_end_hour\": " + num(static_cast<double>(stdemo::lab_backdrop_end_hour)) + ",\n";
+    } else {
+        s += "  \"start_hour\": 10.5,\n";
+    }
     s += "  \"texts\": {\n";
     s += "    \"title\": \"His laboratuvarı — hareket denemesi\",\n";
     s += "    \"title_en\": \"Feel lab — movement test\",\n";
@@ -254,8 +288,13 @@ std::string probe_json() {
     s += "    \"preset_changed_en\": \"setting chosen\",\n";
     s += "    \"zone2\": \"Bölge 2\",\n";
     s += "    \"zone2_en\": \"Zone 2\",\n";
-    s += "    \"zone3\": \"Bölge 3 (akşam): bu aşamada yapılmadı — yalnız beyaz dekor\",\n";
-    s += "    \"zone3_en\": \"Zone 3 (evening): not built in this phase — white set dressing only\",\n";
+    if (dusk) {   // pass K: the white stand-ins are gone; what stands behind is a picture
+        s += "    \"zone3\": \"Bölge 3 (akşam): bu aşamada yapılmadı — arkadaki sokak yalnız bir resim\",\n";
+        s += "    \"zone3_en\": \"Zone 3 (evening): not built in this phase — the street behind is only a picture\",\n";
+    } else {
+        s += "    \"zone3\": \"Bölge 3 (akşam): bu aşamada yapılmadı — yalnız beyaz dekor\",\n";
+        s += "    \"zone3_en\": \"Zone 3 (evening): not built in this phase — white set dressing only\",\n";
+    }
     s += "    \"camera_zone\": \"kamera 15 m (aksiyon bölgesi)\",\n";
     s += "    \"camera_zone_en\": \"camera 15 m (action zone)\",\n";
     s += "    \"replay\": \"kayıt oynatılıyor — dokunma\",\n";
@@ -264,14 +303,31 @@ std::string probe_json() {
     s += "    \"recording_en\": \"the session is being recorded\"\n";
     s += "  },\n";
     s += "  \"looks\": {\"body\": \"#F4F0E9\", \"body_far\": \"#DCD6CC\", \"coat\": \"#C9C1B3\", \"pole\": \"#8B6F4E\", "
-         "\"brass\": \"#C8A050\", \"chalk\": \"#ECE7DD\", \"iron\": \"#5E5A55\", \"glass\": \"#E9EEF0\", \"polish\": \"#F6E7BE\", "
+         "\"brass\": \"#C8A050\", \"chalk\": \"" + std::string(dusk ? dusk_chalk : "#ECE7DD") +
+         "\", \"iron\": \"#5E5A55\", \"glass\": \"#E9EEF0\", \"polish\": \"#F6E7BE\", "
          "\"pigeon\": \"#8E8C8F\"},\n";
+    if (dusk) {
+        // far to near (the reader sorts again); one line per card
+        s += "  \"backdrop\": [\n";
+        for (std::size_t i = 0; i < cards.size(); ++i) {
+            const stdemo::LabCard& c = cards[i];
+            s += "    {\"asset\": \"" + c.asset + "\", \"x\": " + num(static_cast<double>(c.x)) + ", \"y\": " + num(static_cast<double>(c.y)) +
+                 ", \"z\": " + num(static_cast<double>(c.z)) + ", \"width\": " + num(static_cast<double>(c.width)) + ", \"height\": " +
+                 num(static_cast<double>(c.height)) + ", \"nits\": " + num(static_cast<double>(c.nits)) + "}" + (i + 1 < cards.size() ? "," : "") + "\n";
+        }
+        s += "  ],\n";
+    }
     // statics: the ground behind the play plane, the blocks, the void's dark back
     s += "  \"statics\": [\n";
     std::vector<std::string> items;
-    items.push_back("    {\"asset\": \"shape_plane\", \"pos\": [61, -0.47, 21.2], \"scale\": [130, 1, 40], \"tint\": \"#D3CCBE\", "
-                    "\"shadows\": false}");
+    if (!dusk) {   // pass K: with a backdrop the cards stand where the pale ground was
+        items.push_back("    {\"asset\": \"shape_plane\", \"pos\": [61, -0.47, 21.2], \"scale\": [130, 1, 40], \"tint\": \"#D3CCBE\", "
+                        "\"shadows\": false}");
+    }
     for (const stdemo::StripBlock& b : strip.blocks) {
+        if (dusk && b.look == stdemo::StripLook::Dressing && !b.solid && !b.round) {
+            continue;   // the white house stand-ins behind the lane: the picture's houses replace them
+        }
         const double cx = 0.5 * (static_cast<double>(b.x0) + static_cast<double>(b.x1));
         const double cz = 0.5 * (static_cast<double>(b.z0) + static_cast<double>(b.z1));
         const double w = static_cast<double>(b.x1) - static_cast<double>(b.x0);
@@ -279,13 +335,19 @@ std::string probe_json() {
         const double d = static_cast<double>(b.z1) - static_cast<double>(b.z0);
         items.push_back(std::string("    {\"asset\": \"") + (b.round ? "shape_cylinder" : "shape_cube") + "\", \"pos\": [" + num(cx) + ", " +
                         num(static_cast<double>(b.y0)) + ", " + num(cz) + "], \"scale\": [" + num(w) + ", " + num(h) + ", " + num(d) +
-                        "], \"tint\": \"" + look_tint(b.look) + "\"}");
+                        "], \"tint\": \"" + (dusk ? look_tint_dusk(b.look) : look_tint(b.look)) + "\"}");
+        if (dusk && b.solid && b.look != stdemo::StripLook::Void) {
+            // the lane's top: a 1 cm wet-stone skin over the block's top (presentation; the collision is the block's)
+            items.push_back(std::string("    {\"asset\": \"shape_cube\", \"pos\": [") + num(cx) + ", " + num(static_cast<double>(b.y1) - 0.006) +
+                            ", " + num(cz) + "], \"scale\": [" + num(w) + ", 0.01, " + num(d) + "], \"tint\": \"" + dusk_lane_top + "\"}");
+        }
     }
     for (const st::CollisionBox& v : strip.collision.voids) {
         const double cx = 0.5 * (static_cast<double>(v.lo.x) + static_cast<double>(v.hi.x));
         items.push_back("    {\"asset\": \"shape_cube\", \"pos\": [" + num(cx) + ", " + num(static_cast<double>(v.lo.y)) +
                         ", 0.9], \"scale\": [" + num(static_cast<double>(v.hi.x - v.lo.x)) + ", " +
-                        num(static_cast<double>(v.hi.y - v.lo.y) + 0.14) + ", 0.6], \"tint\": \"#2B2825\", \"shadows\": false}");
+                        num(static_cast<double>(v.hi.y - v.lo.y) + 0.14) + ", 0.6], \"tint\": \"" + (dusk ? "#1C1B1A" : "#2B2825") +
+                        "\", \"shadows\": false}");
     }
     // zone 2's still iron (phase B): posts, bars, crowns, brackets, bollards, gallows, brass and polish
     std::vector<stdemo::LabPart> iron;
@@ -294,7 +356,7 @@ std::string probe_json() {
         items.push_back(std::string("    {\"asset\": \"") + shape_asset(p.shape) + "\", \"pos\": [" + num(static_cast<double>(p.base.x)) + ", " +
                         num(static_cast<double>(p.base.y)) + ", " + num(static_cast<double>(p.base.z)) + "], \"scale\": [" +
                         num(static_cast<double>(p.size.x)) + ", " + num(static_cast<double>(p.size.y)) + ", " + num(static_cast<double>(p.size.z)) +
-                        "], \"tint\": \"" + tint_hex(p.tint) + "\"}");
+                        "], \"tint\": \"" + (dusk ? tint_hex_dusk(p.tint) : tint_hex(p.tint)) + "\"}");
     }
     for (std::size_t i = 0; i < items.size(); ++i) {
         s += items[i] + (i + 1 < items.size() ? ",\n" : "\n");
@@ -1127,7 +1189,26 @@ int main(int argc, char** argv) {
     if (cmd == "play-goal") return cmd_play_goal(argc, argv, data);
     if (cmd == "replay") return cmd_replay(argc, argv);
     if (cmd == "probe-json") {
-        out(probe_json());
+        std::vector<stdemo::LabCard> cards;
+        const std::string backdrop = arg_value(argc, argv, "--backdrop", "");
+        std::string source;
+        if (!backdrop.empty()) {
+            std::string text;
+            std::vector<std::string> messages;
+            if (!read_file(backdrop, text) || !stdemo::cards_from_backdrop_json(text, "gurup", cards, messages)) {
+                std::fprintf(stderr, "feel_tool probe-json: cannot use %s\n", backdrop.c_str());
+                for (const std::string& m : messages) {
+                    std::fprintf(stderr, "  %s\n", m.c_str());
+                }
+                return 1;
+            }
+            // the path as the repository names it (the Makefile passes ../../pipeline/...)
+            source = backdrop;
+            while (source.rfind("../", 0) == 0) {
+                source = source.substr(3);
+            }
+        }
+        out(probe_json(cards, source));
         return 0;
     }
     if (cmd == "dump-strip") return cmd_dump_strip();
