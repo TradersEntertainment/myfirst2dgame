@@ -354,7 +354,7 @@
      "t": 0.0,
      "pose": "run_contact",
      "arms": "run_arms_fwd",
-     "cloth": "cloth_run_contact"
+     "cloth": "cloth_v2_run_contact"
     },
     {
      "t": 0.07,
@@ -374,7 +374,7 @@
      "pose": "run_contact",
      "mirror": true,
      "arms": "run_arms_back",
-     "cloth": "cloth_run_contact"
+     "cloth": "cloth_v2_run_contact"
     },
     {
      "t": 0.42,
@@ -598,6 +598,14 @@
      "about": "a cloth-only key: the body holds jump_land's solve; feet down 3 frames, hem coming"
     },
     {
+     "t": 0.7325,
+     "pose": "jump_land",
+     "set": {},
+     "curve": "ease",
+     "cloth": "cloth_v2_jump_land_late2",
+     "about": "cloth-only key, contact +3.9 frames (60 Hz): the hem nearly down (10 deg); the slap follows"
+    },
+    {
      "t": 0.775,
      "pose": "jump_compress",
      "curve": "ease",
@@ -796,6 +804,77 @@
      "name": "contact"
     }
    ]
+  },
+  {
+   "name": "turn_skid_test",
+   "frames": 60,
+   "loop": false,
+   "root_speed": 0.0,
+   "curve": "spline",
+   "about": "TEST only (lale-body close-out): run -> skid -> run back, body keys borrowed from the stop and the run; the facing turns in the test script (yaw), so the skirt and the loop answer a real 180 deg turn",
+   "keys": [
+    {
+     "t": 0.0,
+     "pose": "run_contact",
+     "mirror": true,
+     "arms": "run_arms_back",
+     "cloth": "cloth_v2_run_contact",
+     "set": {
+      "leg.r.ankle": [
+       -0.08,
+       0.22,
+       0.4
+      ],
+      "leg.r.pitch": 45
+     }
+    },
+    {
+     "t": 0.12,
+     "pose": "stop_brake",
+     "curve": "ease",
+     "cloth": "cloth_rest"
+    },
+    {
+     "t": 0.3,
+     "pose": "stop_settle",
+     "curve": "ease",
+     "cloth": "cloth_rest"
+    },
+    {
+     "t": 0.5,
+     "pose": "run_contact",
+     "arms": "run_arms_fwd",
+     "cloth": "cloth_v2_run_contact"
+    }
+   ],
+   "events": []
+  },
+  {
+   "name": "kneel_test",
+   "frames": 240,
+   "loop": false,
+   "root_speed": 0.0,
+   "curve": "spline",
+   "about": "TEST only (lale-body close-out): from the ready stance down onto the right knee and held; the back tails fall to the ground (R5 ground) and the left front drapes over the raised thigh (R4 capsules)",
+   "keys": [
+    {
+     "t": 0.0,
+     "pose": "stop_settle",
+     "cloth": "cloth_rest"
+    },
+    {
+     "t": 0.6,
+     "pose": "kneel_r_v2",
+     "curve": "ease",
+     "cloth": "cloth_rest"
+    },
+    {
+     "t": 2.0,
+     "pose": "kneel_r_v2",
+     "cloth": "cloth_rest"
+    }
+   ],
+   "events": []
   }
  ]
 }

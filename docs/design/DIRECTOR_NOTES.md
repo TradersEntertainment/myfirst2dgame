@@ -619,3 +619,22 @@ paper. Paper cannot fix it: the next step is the body and the pole in the owner'
 in the core, then the greybox evening lane, `evening-lane`), measured with the dead-time meter. Those are scheduled
 ahead of every further book. Core requests RQ-1 to RQ-16 go to the core's next packages (M3b: `day`, `side`, the
 town's persistence, the availability gate, the solver's parity for the town).
+
+## 20. The vista round is in, and goes on (2026-11-28)
+
+Workflow `sunturn-vistas` ended after five and a half hours: three research digests (depth in side-on games, the
+landscape painter's craft, the real land hour by hour), the true-sky tool `pipeline/sky/` (25 tests), the builder
+`pipeline/vista/`, the bible `docs/design/VISTAS.md`, three studies after three critics and 58 findings
+(`previews/vistas/manzaralar.jpg`, the owner's page `docs/design/vistas/OZET_MANZARA_TR.md`), and two briefs
+(`vista_kf1_integration.md`, `vista_pc_round.md`). The sheet was shown to the owner. What is good: the night town with
+its stopped tower (the dial reads 5:17 at 1:1), the sunset over the sea with the seated woman, a morning with silver
+olive and a fog lake; the team itself caught an accidental cross on a grave marker and on chimneys. What is not: the
+book stands on its own calendar (the arrival on 29 October with sahur windows and flags, the fortieth day on 5
+December) and on a ridge that would hide the canon's sunrise; clouds are faint; houses are still boxes up close.
+**Decided:** the bible is NOT binding until its round 3 (package `vistas-canon-round`, brief written today, running):
+the canon's dates everywhere, the mountain to the north (§17.4), morning and evening rules as numbers (§18), four
+pictures (the arrival of 7 Oct 05:17 as KF1's backdrop — a town asleep, before Ramazan; a gurup the story has; a
+morning that cannot be an evening; the last sunrise from the belfry), blind gates (the morning/evening pair, the
+arrival's hour, "a picture, not a model"). The team's three questions for the owner are craft and are answered here:
+open vistas at f/2.8; the standing eye at the gurup terrace; no sunset on the fortieth day (the game ends that
+morning). Named frames may turn the camera west to the sea or east to the last sunrise; they must be few.

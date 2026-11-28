@@ -7,16 +7,44 @@
  "device": "CPU",
  "quality_mul": 1.0,
  "files": {
+  "F1": "/home/user/myfirst2dgame/previews/character/surreal/mermer/F1_night_stand.jpg",
+  "F2": "/home/user/myfirst2dgame/previews/character/surreal/mermer/F2_night_run.jpg",
+  "F3": "/home/user/myfirst2dgame/previews/character/surreal/mermer/F3_day_stand.jpg",
+  "F4": "/home/user/myfirst2dgame/previews/character/surreal/mermer/F4_cover.jpg",
   "F5": "/home/user/myfirst2dgame/previews/character/surreal/mermer/F5_turnaround.jpg",
-  "F6": "/home/user/myfirst2dgame/previews/character/surreal/mermer/F6_head.jpg"
+  "F6": "/home/user/myfirst2dgame/previews/character/surreal/mermer/F6_head.jpg",
+  "F7": "/home/user/myfirst2dgame/previews/character/surreal/mermer/F7_silhouettes.png",
+  "F8": "/home/user/myfirst2dgame/previews/character/surreal/mermer/F8_hours.jpg"
  },
  "sheet": "/home/user/myfirst2dgame/previews/character/surreal/mermer/sheet.jpg",
  "render_s": {
-  "F5": 43.9,
-  "F6": 31.8
+  "F1": 58.3,
+  "F2": 43.8,
+  "F3": 41.9,
+  "F4": 78.4,
+  "F5": 38.6,
+  "F6": 28.8,
+  "F7": 16.0,
+  "F8": 53.0
  },
- "total_s": 78.7,
- "measured": {},
+ "total_s": 378.2,
+ "measured": {
+  "figure": {
+   "F1": {
+    "height_m": 1.666,
+    "px_at_1080": 194.8
+   },
+   "F2": {
+    "height_m": 1.633,
+    "px_at_1080": 190.9
+   },
+   "F3": {
+    "height_m": 1.666,
+    "px_at_1080": 194.8
+   }
+  },
+  "silhouette_stand_body_px": 194.8
+ },
  "joint_notes": {
   "stand": [],
   "run": [],
@@ -26,14 +54,37 @@
   "turn": []
  },
  "log": [
-  "rendered F5_front.png 240x540 8 spp in 10.4 s",
-  "rendered F5_side.png 240x540 8 spp in 9.7 s",
-  "rendered F5_back.png 240x540 8 spp in 11.0 s",
-  "rendered F5_three-quarter.png 240x540 8 spp in 12.8 s",
-  "F5 done in 44.9 s (render 43.9 s)",
-  "rendered F6_plain.png 384x432 12 spp in 16.0 s",
-  "rendered F6_flame.png 384x432 12 spp in 15.8 s",
-  "F6 done in 33.4 s (render 31.8 s)",
-  "all frames in 78.7 s (draft)"
+  "F1: figure 1.666 m tall = 194.8 px of 1080",
+  "rendered F1.png 960x540 10 spp in 58.3 s",
+  "F1 done in 60.6 s (render 58.3 s)",
+  "F2: figure 1.633 m tall = 190.9 px of 1080",
+  "rendered F2.png 960x540 10 spp in 43.8 s",
+  "F2 done in 46.2 s (render 43.8 s)",
+  "F3: figure 1.666 m tall = 194.8 px of 1080",
+  "rendered F3.png 960x540 10 spp in 41.9 s",
+  "F3 done in 44.0 s (render 41.9 s)",
+  "F4: flame at 58%, 72%; head at 60%, 34% of the frame",
+  "rendered F4.png 640x800 16 spp in 78.4 s",
+  "F4 done in 80.1 s (render 78.4 s)",
+  "rendered F5_front.png 240x540 8 spp in 10.0 s",
+  "rendered F5_side.png 240x540 8 spp in 9.6 s",
+  "rendered F5_back.png 240x540 8 spp in 10.1 s",
+  "rendered F5_three-quarter.png 240x540 8 spp in 8.8 s",
+  "F5 done in 39.4 s (render 38.6 s)",
+  "rendered F6_plain.png 384x432 12 spp in 15.0 s",
+  "rendered F6_flame.png 384x432 12 spp in 13.7 s",
+  "F6 done in 30.1 s (render 28.8 s)",
+  "F7: standing body 1.666 m = 194.8 px at 116.9 px/m (props such as the pole left out)",
+  "rendered F7_stand.png 374x292 2 spp in 3.1 s",
+  "rendered F7_run.png 374x292 2 spp in 3.4 s",
+  "rendered F7_jump.png 374x292 2 spp in 3.3 s",
+  "rendered F7_strike.png 374x292 2 spp in 3.3 s",
+  "rendered F7_kneel.png 374x292 2 spp in 3.0 s",
+  "F7 done in 21.1 s (render 16.0 s)",
+  "rendered F8_0.png 320x540 10 spp in 18.6 s",
+  "rendered F8_1.png 320x540 10 spp in 17.5 s",
+  "rendered F8_2.png 320x540 10 spp in 16.9 s",
+  "F8 done in 56.1 s (render 53.0 s)",
+  "all frames in 378.2 s (draft)"
  ]
 }

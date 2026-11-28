@@ -1,0 +1,9 @@
+{"format": "charmotion-pose/1", "name": "kneel_r_v2",
+ "about": "lale-body close-out TEST pose (2026-11-28), only so the springs can be seen on a kneel (part C authors the real one): right knee on the ground, shin back, toes turned under; left foot flat ahead, knee up; back straight as on a ward; the pole planted upright by the right knee, right hand low on it; left hand low in front (the match).",
+ "pelvis": {"pos": [0.0, -0.45, 0.02], "rot": [0, 0, 0]},
+ "fk": {"spine_01": [0, 0, 0], "spine_02": [0, 0, 0], "spine_03": [0, 0, 0], "spine_05": [0, 0, 0], "neck_01": [4, 0, 0], "head": [6, 0, 0]},
+ "legs": {"l": {"ankle": [0.1, 0.126, -0.42], "pitch": 0, "knee": 0},
+          "r": {"ankle": [-0.1, 0.09, 0.42], "pitch": 70, "knee": 0}},
+ "arms": {"l": {"wrist": [0.08, 0.62, -0.32], "elbow": [0.3, -0.4, 1.0]}},
+ "hands": {"l": {"fist": 0.3}, "r": {"fist": 1.0}},
+ "pole": {"butt": [-0.34, 0.0, -0.02], "angle": 88, "slide": 0.72, "side": -3}}

@@ -346,7 +346,7 @@ class FlameRig:
         for layer in ('body', 'mantle'):
             rgb, a = fm.shade_card(p, self.ftype, self.res, layer=layer, seed=self.seed, time_s=time_s)
             if layer == 'body':
-                self.last_alpha = a
+                self.last_alpha = a if float(v['intensity']) > 0.05 else None     # an unlit card is no flame
             px = np.concatenate([rgb, a[..., None]], -1)[::-1].astype(np.float32)   # Blender rows: bottom first
             self.imgs[layer].pixels.foreach_set(px.ravel())
             self.imgs[layer].update()
@@ -530,7 +530,7 @@ def build_prop(rig, prop_pos=None):
         cw.rotation_euler = (math.pi / 2, 0, 0)
 
 
-def wax_mat(rig, name, hexc, peak=3.0, falloff=0.014):
+def wax_mat(rig, name, hexc, peak=5.0, falloff=0.06):
     """Wax: a warm diffuse body plus a soft emission near the flame (translucent wax glows where the flame
     sits), driven like the glass: peak nits x the flame's glass signal, falling off with the distance."""
     m = principled(name, hexc, rough=0.5)

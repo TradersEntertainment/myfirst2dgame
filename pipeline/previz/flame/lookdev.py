@@ -235,6 +235,7 @@ class OvenRig:
         self.c = fm.TYPES['oven']
         self.last_alpha = None
         self.ftype = 'oven'
+        self.seed = seed
 
     def update(self, v, time_s=0.0):
         for i, r in enumerate(self.tongues):
@@ -342,9 +343,53 @@ CLOSEUP_CELLS = [
 ]
 
 
+# smoke cells: the thread is grey smoke at night; with no light of its own it displayed black (max 31/255).
+# A neighbouring lamp's rim (light-linked to the smoke ONLY: it lights nothing else in the cell) shows it,
+# as a street lamp or a window would in the game.
+SMOKE_RIM = {'blow-out: the smoke curl': (-0.035, 0.09, 0.035), 'pinch: the smoke thread': (-0.05, 0.10, 0.05),
+             'capped: smoke from the slot': (-0.05, 0.10, 0.05)}
+
+
+def rim_on_smoke(rig, off, cd=0.35):
+    """A small warm-grey rim light behind and beside the smoke that lights the smoke and nothing else."""
+    if rig is None or rig.smoke is None:
+        return None
+    ld = bpy.data.lights.new('rim', 'POINT')
+    ld.energy = 4 * math.pi * cd
+    ld.color = tuple(fm.srgb_lin('#E8D8C0'))
+    ld.shadow_soft_size = 0.02
+    ob = fr.link(bpy.data.objects.new('rim', ld))
+    ob.location = fr.S2B((rig.base.x + off[0], rig.base.y + off[1], rig.base.z + off[2]))
+    ob.visible_transmission = False
+    ob.visible_glossy = False
+    coll = bpy.data.collections.new('rim_receivers')
+    ld_ob = ob
+    ld_ob.light_linking.receiver_collection = coll
+    coll.objects.link(rig.smoke)
+    coll.collection_objects[0].light_linking.link_state = 'INCLUDE'
+    return ob
+
+
+def flame_px(rig, ft, cell_h):
+    """The flame card's own height on screen, from the card's alpha (the texture the render uses: its mask),
+    alpha > 0.5, rows from the lowest to the highest covered one; projected with the cell's camera."""
+    if rig is None or rig.last_alpha is None:
+        return None
+    a = rig.last_alpha
+    rows = np.where(a.max(1) > 0.5)[0]
+    if len(rows) == 0:
+        return 0
+    H = fm.TYPES[ft]['H']
+    card_h = (fm.CARD_Y[1] - fm.CARD_Y[0]) * H
+    m = (rows.max() - rows.min() + 1) / a.shape[0] * card_h
+    frame_at = FRAME[ft] * ((2.5 + 0.36) / 2.5 if ft == 'oven' else 1.0)
+    return int(round(m * cell_h / frame_at))
+
+
 def closeup(args):
     cells = []
     W, H = args.cell
+    measures = []
     for i, (ft, band, ev, t, l1, l2) in enumerate(CLOSEUP_CELLS):
         if args.only and i not in args.only:
             continue
@@ -358,29 +403,44 @@ def closeup(args):
                 if ft == 'pole' and carrier:
                     v['lean'] = fm.run_script(ft, [], t, fps=120, seed=3, carrier=carrier)[-1]['lean']
                 rig.update(v, time_s=t)
+        rim = None
+        if l2 in SMOKE_RIM and rig is not None:
+            rim = rim_on_smoke(rig, SMOKE_RIM[l2])
         lin = render_linear('closeup_%02d' % i)
         im = to_img(lin, exposure=args.exposure, ref_h=1080)
         n1, n2 = NAMES[ft]
         band_txt = ''
         if ft in BAND_OF and l1 is None:
             band_txt = ' · cam: %s' % BAND_OF[ft]
-        label_cell(im, l1 or n1, (l2 or n2) + band_txt)
+        px = flame_px(rig, ft, H)
+        tag = ('  · alev %d px' % px) if px else ''
+        if rim is not None:
+            tag += ' · yan ışık'
+        label_cell(im, (l1 or n1) + tag, (l2 or n2) + band_txt)
         cells.append(im)
-        print('cell %d %s %.0fs' % (i, ft, time.time() - t0), flush=True)
+        arr = np.asarray(im, np.float32)[:-40]
+        measures.append({'cell': i, 'type': ft, 'label': l2 or n2, 'flame_px': px, 'rim_on_smoke': rim is not None,
+                         'max_display': float(arr.max()), 'p99_display': float(np.percentile(arr, 99))})
+        print('cell %d %s %.0fs px=%s' % (i, ft, time.time() - t0, px), flush=True)
     cols = args.cols
     rows = (len(cells) + cols - 1) // cols
     sheet = Image.new('RGB', (cols * W + (cols + 1) * 6, rows * H + (rows + 1) * 6 + 56), (22, 22, 24))
     d = ImageDraw.Draw(sheet)
-    d.text((10, 8), 'Alev kitabı · yakın plan (her alev ≥ 80 px; yakın çekim pozlaması %.2f = oyunun 1/5\'i, alev-güvenli parlama)' % args.exposure,
+    lit = [m['flame_px'] for m in measures if m['flame_px']]
+    d.text((10, 8), 'Alev kitabı · yakın plan (alev boyu her karede yazılı, kartın kendi maskesinden; en küçük yanan alev %d px; '
+           'pozlama %.2f = oyunun 1/5\'i, alev-güvenli parlama)' % (min(lit) if lit else 0, args.exposure),
            font=font(20), fill=(235, 228, 214))
-    d.text((10, 32), 'Flame book · close-up sheet: every type and state, exposed for the flame as a close shot would be. Look-dev: the props '
-           'of taper, pole, oil lamp, match and lighter are simple code models.', font=font(14), fill=(150, 146, 138))
+    d.text((10, 32), 'Flame book · close-up sheet: every type and state; the flame height in px (from the card\'s own mask) is printed '
+           'on each cell. Look-dev: the props of taper, pole, oil lamp, match and lighter are simple code models.',
+           font=font(14), fill=(150, 146, 138))
     for k, im in enumerate(cells):
         r, c = divmod(k, cols)
         sheet.paste(im, (6 + c * (W + 6), 56 + 6 + r * (H + 6)))
     out = os.path.abspath(args.out)
     os.makedirs(os.path.dirname(out), exist_ok=True)
     sheet.save(out, quality=92)
+    with open(os.path.splitext(out)[0] + '_measures.json', 'w') as f:
+        json.dump({'cell': [W, H], 'exposure': args.exposure, 'cells': measures}, f, indent=1)
     print('wrote', out)
 
 
@@ -390,10 +450,10 @@ STRIPS = {
     'kindle':  ('taper',   [(0.3, 'state', fm.KINDLE)], 0.0, 2.0, 30, {'start_state': fm.OUT}),
     'meeting': ('taper',   [(0.4, 'state', fm.BLOOM)], 0.0, 2.0, 30, {'taker': True}),
     'cap':     ('pole',    [(0.4, 'state', fm.CAP)], 0.0, 2.0, 30, {}),
-    'pinch':   ('taper',   [(0.4, 'state', fm.PINCH)], 0.0, 4.0, 15, {}),
-    'blowout': ('lantern', [(0.4, 'state', fm.BLOWOUT)], 0.0, 4.0, 15, {}),
+    'pinch':   ('taper',   [(0.4, 'state', fm.PINCH)], 0.0, 4.0, 30, {}),
+    'blowout': ('lantern', [(0.4, 'state', fm.BLOWOUT)], 0.0, 4.0, 30, {}),
     'gutter':  ('lantern', [(0.5, 'gutter', 1.0)], 0.0, 2.0, 30, {}),
-    'idle':    ('lantern', [], 0.0, 8.0, 30, {}),
+    'idle':    ('lantern', [], 0.0, 8.0, 30, {'no_fill': True, 'ambient': 0.25}),
     'snuff':   ('oil_lamp', [(0.4, 'state', fm.SNUFF)], 0.0, 2.0, 30, {}),
     'refuse':  ('oil_lamp', [(0.4, 'state', fm.REFUSE)], 0.0, 2.0, 30, {'start_state': fm.OUT}),
 }
@@ -407,10 +467,12 @@ def strip(args):
     frames_dir = fg.tmpdir('strip_' + name)
     W, H = args.res
     rig = stage_closeup(ft, tex=(96, 108))
+    if extra.get('ambient') is not None:
+        world(night=True, lux=extra['ambient'])
     taker = None
     # a neighbouring lamp 0.6 m off to the left (cool, 5 cd): without it a smoke thread at night is invisible
     import bpy as _b
-    fl = _b.data.lights.new('fill', 'POINT'); fl.energy = 4 * math.pi * 5.0; fl.color = tuple(fm.srgb_lin('#C9D2E0'))
+    fl = _b.data.lights.new('fill', 'POINT'); fl.energy = 4 * math.pi * (0.0 if extra.get('no_fill') else 5.0); fl.color = tuple(fm.srgb_lin('#C9D2E0'))
     fl.shadow_soft_size = 0.1
     flo = fr.link(_b.data.objects.new('fill', fl)); flo.location = fr.S2B((-0.45, BASE[1] + 0.25, -0.35))
     if extra.get('taker'):
@@ -418,6 +480,10 @@ def strip(args):
         # flame catches 0.40 s into the giver's bloom (the swell) and climbs
         taker = fr.FlameRig('taper', (0.024, BASE[1] - 0.006, -0.004), band='predawn', seed=9, tex_res=(96, 108),
                             props=True, light_radius=2.0)
+        # neither taper's light lights either taper's wax (1-3 cm away it clips the wax to white)
+        if rig.wax is not None and taker.wax is not None:
+            rig.exclude_own(taker.wax)
+            taker.exclude_own(rig.wax)
     setup_render((W, H), args.samples)
     start = extra.get('start_state', fm.BURN)
     views = fm.run_script(ft, ev, dur, fps=fps, seed=3, state=start)
@@ -453,10 +519,15 @@ def sixpx(args):
                                                        ('taper', 'dawn'), ('lokum', 'blue')]
     if args.set == 'b':
         order = [('oil_lamp', bd) for bd in fm.BAND_ORDER] + [('bulb', None), ('match', None), ('pole', 'evening'),
-                                                            ('lokum', 'predawn'), ('tube', None)]
-    bay = 1.30
+                                                            ('lokum', 'predawn'), ('tube', None), ('lighter', None),
+                                                            ('oven', None)]
+    bay = 1.30 if len(order) <= 12 else 1.10
     x0 = -bay * (len(order) - 1) / 2
-    wall(0.6, x0=x0 - 2, x1=-x0 + 2, y0=-0.5, y1=4.0)
+    # the wall, bay by bay (the oven's bay is its own front wall with the mouth cut in it)
+    xs_wall = [x0 - 2] + [x0 - bay / 2 + k * bay for k in range(1, len(order))] + [-x0 + 2]
+    for k in range(len(order)):
+        if order[k][0] != 'oven':
+            wall(0.6, x0=xs_wall[k], x1=xs_wall[k + 1], y0=-0.5, y1=4.0, name='wall%d' % k)
     ground(0.0, z0=-2, z1=0.6, x0=x0 - 2, x1=-x0 + 2)
     fin = fr.principled('fin', '#BDB6A6', rough=0.95)
     for k in range(len(order) + 1):
@@ -473,14 +544,24 @@ def sixpx(args):
             fr.bulb_lamp((x, 1.75, 0.5), cd=20.0 * (1.0 if night else 0.08), nits=25.0, kind='tube', radius=3.0)
             key[k] = ('tube', None, 1.75)
             continue
+        if ft == 'oven':
+            # a bakery oven's mouth seen through its open door: mouth bottom 0.9 m, front in the wall plane
+            ov = oven_mouth((x, 0.95, 0.6), 7 + k, half_w=bay / 2, y_lo=-0.5, y_hi=4.0, tex=(48, 54))
+            if not night:
+                ov.c = dict(ov.c)
+            rigs.append((ov, 'oven'))
+            key[k] = ('oven', None, 0.95 + 0.10)
+            continue
         y = {'lantern': 1.56 + 0.117, 'oil_lamp': 1.70, 'lokum': 0.27 + 0.049, 'taper': 0.95, 'match': 1.0,
-             'pole': 1.55}[ft]
+             'pole': 1.55, 'lighter': 1.0}[ft]
         if ft == 'lokum':
             tort = fr.asset('cmn_tortoise', (x, 0.0, 0.25))
-        if ft in ('taper', 'match', 'pole'):
+        if ft in ('taper', 'match', 'pole', 'lighter'):
             # held: a stand-in hand-height post so the prop is not floating
             fr.box('post%d' % k, (0.03, y - 0.05, 0.03), fin, (x - 0.03, (y - 0.05) / 2, 0.3))
-        r = fr.FlameRig(ft, (x, y, {'lantern': 0.40, 'oil_lamp': 0.30}.get(ft, 0.25)), band=bd, seed=11 + k, tex_res=(48, 54),
+        # an oil lamp's flame stands 35 cm off the wall (its bracket's reach): nearer, the wall it lights
+        # displays brighter than the flame and the flame vanishes into it (FLAME_BOOK §6 wall rule)
+        r = fr.FlameRig(ft, (x, y, {'lantern': 0.40, 'oil_lamp': 0.25}.get(ft, 0.25)), band=bd, seed=11 + k, tex_res=(48, 54),
                         prop_pos=(x, 0, 0.60) if ft == 'oil_lamp' else None, light_radius=2.25)
         if ft == 'lantern':
             fr.asset('sat_lantern_bracket', (x, y - 0.117 + 0.64, 0.60))
@@ -499,7 +580,8 @@ def sixpx(args):
     sc.render.border_min_y, sc.render.border_max_y = fy(-0.1), fy(2.45)
     for i, (r, ft) in enumerate(rigs):
         if not night:
-            r.c = dict(r.c, cd=r.c['cd'] * 0.08)      # ART 9.3: by day a flame lights almost nothing
+            for rr in (r.tongues if ft == 'oven' else [r]):
+                rr.c = dict(rr.c, cd=rr.c['cd'] * 0.08)      # ART 9.3: by day a flame lights almost nothing
         r.update(view_at(ft, [], 2.0 + 0.37 * i, seed=r.seed), time_s=2.0 + 0.37 * i)
     lin = render_linear('sixpx_%s_%s' % (args.light, args.set))
     im = to_img(lin, exposure=0.3 if night else 0.16, ref_h=1080)
@@ -518,7 +600,7 @@ def main():
     ap = argparse.ArgumentParser()
     sp = ap.add_subparsers(dest='cmd')
     a = sp.add_parser('closeup'); a.add_argument('--out', required=True); a.add_argument('--samples', type=int, default=48)
-    a.add_argument('--cell', type=int, nargs=2, default=[300, 400]); a.add_argument('--cols', type=int, default=9)
+    a.add_argument('--cell', type=int, nargs=2, default=[450, 600]); a.add_argument('--cols', type=int, default=9)
     a.add_argument('--only', type=int, nargs='*', default=None)
     a.add_argument('--exposure', type=float, default=0.06)
     b = sp.add_parser('strip'); b.add_argument('name', choices=sorted(STRIPS)); b.add_argument('--out', required=True)

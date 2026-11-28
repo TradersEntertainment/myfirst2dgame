@@ -1,85 +1,85 @@
 {
  "format": "charmotion-pose/1",
  "name": "cloth_v2_jump_land",
- "about": "Touch-down: the feet are down, the hem is still up (18 deg) and the braid still lifted (lale-body v2, 2026-11-28; springs add lag on top; hem angles summed down the chain) [fronts: bone 1 forward x0.25 because the thigh driver (core_requests R7) lifts it with the knee]",
+ "about": "Touch-down (contact +0): the feet are down, the hem still up and back (32 deg) (lale-body v3 close-out, 2026-11-28; springs add lag on top; hem angles summed down the chain)",
  "fk": {
   "coat_fl_01": [
-   2.0,
+   3.6,
    0.0,
-   3.0
+   5.3
   ],
   "coat_fl_02": [
-   5.0,
+   8.9,
    0.0,
-   1.0
+   1.8
   ],
   "coat_fl_03": [
-   3.0,
+   5.3,
    0.0,
    0.0
   ],
   "coat_fl_04": [
-   2.0,
+   3.6,
    0.0,
    0.0
   ],
   "coat_fr_01": [
-   2.0,
+   3.6,
    0.0,
-   -3.0
+   -5.3
   ],
   "coat_fr_02": [
-   5.0,
+   8.9,
    0.0,
-   -1.0
+   -1.8
   ],
   "coat_fr_03": [
-   3.0,
+   5.3,
    0.0,
    0.0
   ],
   "coat_fr_04": [
-   2.0,
+   3.6,
    0.0,
    0.0
   ],
   "coat_bl_01": [
-   -8.0,
+   -14.2,
    0.0,
-   2.0
+   3.6
   ],
   "coat_bl_02": [
-   -5.0,
+   -8.9,
    0.0,
-   1.0
+   1.8
   ],
   "coat_bl_03": [
-   -3.0,
+   -5.3,
    0.0,
    0.0
   ],
   "coat_bl_04": [
-   -2.0,
+   -3.6,
    0.0,
    0.0
   ],
   "coat_br_01": [
-   -8.0,
+   -14.2,
    0.0,
-   -2.0
+   -3.6
   ],
   "coat_br_02": [
-   -5.0,
+   -8.9,
    0.0,
-   -1.0
+   -1.8
   ],
   "coat_br_03": [
-   -3.0,
+   -5.3,
    0.0,
    0.0
   ],
   "coat_br_04": [
-   -2.0,
+   -3.6,
    0.0,
    0.0
   ],

@@ -1,0 +1,107 @@
+{
+ "format": "charmotion-pose/1",
+ "name": "cloth_v2_jump_fall",
+ "about": "Fall: the hem rises round the knees only a little (16 deg): in her world the coat falls with her (lale-body v2, 2026-11-28; springs add lag on top; hem angles summed down the chain) [fronts: bone 1 forward x0.25 because the thigh driver (core_requests R7) lifts it with the knee]",
+ "fk": {
+  "coat_fl_01": [
+   1.75,
+   0.0,
+   3.0
+  ],
+  "coat_fl_02": [
+   4.0,
+   0.0,
+   1.0
+  ],
+  "coat_fl_03": [
+   3.0,
+   0.0,
+   0.0
+  ],
+  "coat_fl_04": [
+   2.0,
+   0.0,
+   0.0
+  ],
+  "coat_fr_01": [
+   1.75,
+   0.0,
+   -3.0
+  ],
+  "coat_fr_02": [
+   4.0,
+   0.0,
+   -1.0
+  ],
+  "coat_fr_03": [
+   3.0,
+   0.0,
+   0.0
+  ],
+  "coat_fr_04": [
+   2.0,
+   0.0,
+   0.0
+  ],
+  "coat_bl_01": [
+   -7.0,
+   0.0,
+   2.0
+  ],
+  "coat_bl_02": [
+   -4.0,
+   0.0,
+   1.0
+  ],
+  "coat_bl_03": [
+   -3.0,
+   0.0,
+   0.0
+  ],
+  "coat_bl_04": [
+   -2.0,
+   0.0,
+   0.0
+  ],
+  "coat_br_01": [
+   -7.0,
+   0.0,
+   -2.0
+  ],
+  "coat_br_02": [
+   -4.0,
+   0.0,
+   -1.0
+  ],
+  "coat_br_03": [
+   -3.0,
+   0.0,
+   0.0
+  ],
+  "coat_br_04": [
+   -2.0,
+   0.0,
+   0.0
+  ],
+  "braid_01": [
+   -18.0,
+   0.0,
+   0.0
+  ],
+  "braid_02": [
+   -10.0,
+   0.0,
+   0.0
+  ],
+  "braid_03": [
+   -5.0,
+   0.0,
+   0.0
+  ],
+  "braid_04": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ }
+}

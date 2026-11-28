@@ -1,0 +1,107 @@
+{
+ "format": "charmotion-pose/1",
+ "name": "cloth_v2_run_contact",
+ "about": "Run contact (right heel strike): the draft's key with the right front's bell halved and the side flare cut to a third; the tails keep the trail (-15 %) (lale-body v3 close-out, 2026-11-28; springs add lag on top; hem angles summed down the chain)",
+ "fk": {
+  "coat_fl_01": [
+   -1.8,
+   0.0,
+   0.8
+  ],
+  "coat_fl_02": [
+   -1.2,
+   0.0,
+   0.0
+  ],
+  "coat_fl_03": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "coat_fl_04": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "coat_fr_01": [
+   6.0,
+   0.0,
+   -2.4
+  ],
+  "coat_fr_02": [
+   3.6,
+   0.0,
+   -1.2
+  ],
+  "coat_fr_03": [
+   2.4,
+   0.0,
+   0.0
+  ],
+  "coat_fr_04": [
+   1.2,
+   0.0,
+   0.0
+  ],
+  "coat_bl_01": [
+   -11.5,
+   0.0,
+   0.9
+  ],
+  "coat_bl_02": [
+   -10.4,
+   0.0,
+   0.0
+  ],
+  "coat_bl_03": [
+   -10.4,
+   0.0,
+   0.0
+  ],
+  "coat_bl_04": [
+   -8.1,
+   0.0,
+   0.0
+  ],
+  "coat_br_01": [
+   -6.9,
+   0.0,
+   0.0
+  ],
+  "coat_br_02": [
+   -6.9,
+   0.0,
+   0.0
+  ],
+  "coat_br_03": [
+   -5.8,
+   0.0,
+   0.0
+  ],
+  "coat_br_04": [
+   -4.6,
+   0.0,
+   0.0
+  ],
+  "braid_01": [
+   -13.5,
+   0.0,
+   6.8
+  ],
+  "braid_02": [
+   -10.8,
+   0.0,
+   2.7
+  ],
+  "braid_03": [
+   -8.1,
+   0.0,
+   0.0
+  ],
+  "braid_04": [
+   -6.8,
+   0.0,
+   0.0
+  ]
+ }
+}

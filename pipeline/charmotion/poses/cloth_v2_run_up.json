@@ -1,35 +1,35 @@
 {
  "format": "charmotion-pose/1",
  "name": "cloth_v2_run_up",
- "about": "Run flight (left knee driving forward, right leg trailing): the LEFT front opens round the driving thigh so the lining frames the knee (28 deg); the right front swings back; tails high (as the draft) (lale-body v2, 2026-11-28; springs add lag on top; hem angles summed down the chain)",
+ "about": "Run flight: the LEFT front opens round the driving thigh, HALF the old bell (14 deg summed), side flare cut to a third; the back tails carry the trail (-15 %) (lale-body v3 close-out, 2026-11-28; springs add lag on top; hem angles summed down the chain)",
  "fk": {
   "coat_fl_01": [
-   14.0,
+   7.0,
    0.0,
-   7.0
+   2.3
   ],
   "coat_fl_02": [
-   8.0,
-   0.0,
-   3.0
-  ],
-  "coat_fl_03": [
    4.0,
    0.0,
-   0.0
+   1.0
   ],
-  "coat_fl_04": [
+  "coat_fl_03": [
    2.0,
    0.0,
    0.0
   ],
+  "coat_fl_04": [
+   1.0,
+   0.0,
+   0.0
+  ],
   "coat_fr_01": [
-   -3.0,
+   -1.5,
    0.0,
    0.0
   ],
   "coat_fr_02": [
-   -2.0,
+   -1.0,
    0.0,
    0.0
   ],
@@ -44,42 +44,42 @@
    0.0
   ],
   "coat_bl_01": [
-   -13.5,
+   -11.5,
    0.0,
-   1.4
+   0.5
   ],
   "coat_bl_02": [
-   -13.5,
+   -11.5,
    0.0,
    0.0
   ],
   "coat_bl_03": [
-   -12.2,
+   -10.4,
    0.0,
    0.0
   ],
   "coat_bl_04": [
-   -10.8,
+   -9.2,
    0.0,
    0.0
   ],
   "coat_br_01": [
-   -12.2,
+   -10.4,
    0.0,
    0.0
   ],
   "coat_br_02": [
-   -12.2,
+   -10.4,
    0.0,
    0.0
   ],
   "coat_br_03": [
-   -10.8,
+   -9.2,
    0.0,
    0.0
   ],
   "coat_br_04": [
-   -9.5,
+   -8.1,
    0.0,
    0.0
   ],
