@@ -291,10 +291,10 @@ index abe01de..4508831 100644
      LabGoalEvent goal_event_;
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp
 new file mode 100644
-index 0000000..edf09d9
+index 0000000..2eaddd8
 --- /dev/null
 +++ b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp
-@@ -0,0 +1,2328 @@
+@@ -0,0 +1,2446 @@
 +// st_lab_figure.cpp - the feel lab's living body (pass L). See st_lab_figure.h.
 +//
 +// One advance, in order: read her state (read_situation), turn (step_yaw), walk the feet (step_feet), make the
@@ -593,8 +593,13 @@ index 0000000..edf09d9
 +    }
 +};
 +
-+void keep_off(const Bound& bound, st::Vec2& p, st::Vec2& prev) {
-+    if (bound.dir == 0.0f) return;
++// How far p is on the wrong side of the bound at its height (> 0: inside her), and how fully the bound holds there
++// (`hold`: 1 well inside its heights, falling to 0 at its upper and lower ends, so that a point crossing an end is
++// never thrown).
++float bound_depth(const Bound& bound, st::Vec2 p, float& hold) {
++    hold = 0.0f;
++    if (bound.dir == 0.0f) return 0.0f;
++    constexpr float edge = 0.06f;
 +    bool any = false;
 +    float limit = 0.0f;
 +    for (std::int32_t i = 0; i < bound.n; ++i) {
@@ -609,10 +614,17 @@ index 0000000..edf09d9
 +            limit = x;
 +            any = true;
 +        }
++        hold = st::max_of(hold, st::clamp01(st::min_of(p.y - lo, hi - p.y) / edge));
 +    }
-+    if (any && (p.x - limit) * bound.dir < 0.0f) {
++    return any ? (limit - p.x) * bound.dir : 0.0f;
++}
++
++void keep_off(const Bound& bound, st::Vec2& p, st::Vec2& prev) {
++    float hold = 0.0f;
++    const float depth = bound_depth(bound, p, hold);
++    if (depth > 0.0f && hold > 0.0f) {
 +        // moved out as a correction of place: the surface moves with her, so the point's own speed is kept
-+        const float move = st::clamp_of(limit - p.x, -bound.most, bound.most);
++        const float move = bound.dir * st::min_of(depth, bound.most) * hold;
 +        p.x += move;
 +        prev.x += move * 0.85f;
 +    }
@@ -953,6 +965,7 @@ index 0000000..edf09d9
 +    ft.air_steps = 0;
 +    ft.skid = 0.0f;
 +    ft.fresh = true;
++    ft.swing_u = 1.0f;
 +}
 +
 +void LabFigure::begin_timed_swing(std::int32_t i, float to_x, std::int32_t steps, float lift, std::int32_t kind) {
@@ -963,7 +976,11 @@ index 0000000..edf09d9
 +    ft.sliding = false;
 +    ft.swing_kind = kind;
 +    ft.swing_steps = 0;
-+    ft.swing_len = st::max_of(steps, 1);
++    // as quick as asked, but never faster than a leg goes (a foot far behind her takes its time to come through)
++    const float to_world = kind == figure_detail::swing_place ? prev_pos_.x + to_x : to_x;
++    const std::int32_t least = static_cast<std::int32_t>(std::fabs(to_world - ft.ankle.x) / 0.075f + 0.5f);
++    ft.swing_len = st::clamp_of(st::max_of(steps, least), 1, 16);
++    ft.swing_u = 0.0f;
 +    ft.swing_to = to_x;
 +    ft.swing_lift = lift;
 +    ft.pitch_from = ft.pitch;
@@ -993,6 +1010,8 @@ index 0000000..edf09d9
 +            }
 +            ft.planted = false;
 +            ft.sliding = false;
++            ft.swing_u = 0.0f;
++            ft.arc = 1.0f;
 +            ft.swing_kind = figure_detail::swing_gait;
 +            ft.lift_at = cycle_;
 +            ft.land_at = land;
@@ -1017,6 +1036,9 @@ index 0000000..edf09d9
 +    const float fwd = s.facing;
 +    auto home_z = [&](std::int32_t i) { return plane + (i == 0 ? 1.0f : -1.0f) * hip_half * cy; };
 +    auto home_x = [&](std::int32_t i) { return root_x + fwd * (i == 0 ? 0.075f : -0.06f); };
++    // her feet's height as the pelvis sees it (a step up or down is climbed over a few steps: the ground a swinging
++    // foot aims for never leaps with the body's own snap onto a step)
++    const float feet_eased = b.pos.y + root_lift_.x;
 +
 +    if (!s.grounded) {
 +        for (FigureFoot& ft : feet_) {
@@ -1042,6 +1064,11 @@ index 0000000..edf09d9
 +                z = ft.ankle.z;
 +            }
 +            plant_foot(f, i, x, z);
++            // a foot still well above the ground (a tucked leg, the end of a mantle) comes down in a quick step
++            const float high = ready_ ? ft.ankle.y - (ft.plant_y + ankle_h) : 0.0f;
++            if (high > 0.07f) {
++                begin_timed_swing(i, ft.plant_x, st::clamp_of(static_cast<std::int32_t>(high / 0.04f) + 2, 4, 9), 0.0f, swing_settle);
++            }
 +        }
 +        ground_state_ = ground_stand;
 +        stand_steps_ = ready_ ? 0 : 1000;
@@ -1181,9 +1208,25 @@ index 0000000..edf09d9
 +                const bool first_step = !other.planted && other.swing_kind == swing_gait && cycle_ < lock_from_ - 0.05f;
 +                const float behind = ahead - s.stance - (ft.plant_x - root_x) * travel_;   // > 0: past the stance's end
 +                const bool rear = (ft.plant_x - other.plant_x) * travel_ < 0.0f || !other.planted;
-+                const bool due = (!first_step && cycle_ >= ft.contact_at + s.duty) || behind >= (first_step ? 0.10f : 0.004f) || (sink_ > 0.075f && rear);
++                bool due = (!first_step && cycle_ >= ft.contact_at + s.duty) || behind >= (first_step ? 0.10f : 0.004f) || (ft.need > 0.075f && rear);
++                if (due && !other.planted && !ft.overreach && s.run < 0.5f) {
++                    // a walk always keeps a foot on the ground: the one in the air is hurried down (a short, low
++                    // step from where it is), and this one waits for it
++                    FigureFoot& o = feet_[static_cast<std::size_t>(1 - i)];
++                    if (o.swing_kind == swing_gait && o.land_at > cycle_ + 0.07f) {
++                        o.from = o.ankle;
++                        o.from_ground = foot_ground(f.collision, o.ankle.x, feet_eased);
++                        o.pitch_from = o.pitch;
++                        o.lift_at = cycle_;
++                        o.land_at = cycle_ + 0.07f;
++                        o.arc = 0.2f;
++                    }
++                    due = false;
++                }
 +                if (due || ft.overreach) {
 +                    ft.planted = false;
++                    ft.swing_u = 0.0f;
++                    ft.arc = 1.0f;
 +                    ft.swing_kind = swing_gait;
 +                    ft.lift_at = cycle_;
 +                    ft.land_at = next_contact(i, cycle_ + 0.22f);
@@ -1271,14 +1314,23 @@ index 0000000..edf09d9
 +                const std::array<float, 6> run_h = {0.0f, 0.230f, 0.390f, 0.300f, 0.130f, 0.0f};
 +                const std::array<float, 6> sprint_h = {0.0f, 0.300f, 0.520f, 0.380f, 0.150f, 0.0f};
 +                const std::array<float, 6> keys = mix6(mix6(walk_h, run_h, s.run), sprint_h, s.sprint);
-+                const float ground_to = foot_ground(f.collision, target_x, b.pos.y);
++                const float ground_to = foot_ground(f.collision, target_x, feet_eased);
 +                const float ground = st::lerp(ft.from_ground, ground_to, e);
 +                const float extra = (ft.from.y - ft.from_ground - ankle_h) * (1.0f - st::smoothstep(0.0f, 0.45f, u));
-+                ft.ankle = st::Vec3{ft.from.x + (target_x - ft.from.x) * e, ground + ankle_h + extra + curve6(keys, u) * (1.0f + 0.2f * drive_.x),
++                ft.ankle = st::Vec3{ft.from.x + (target_x - ft.from.x) * e, ground + ankle_h + extra + curve6(keys, u) * (1.0f + 0.2f * drive_.x) * ft.arc,
 +                                    st::lerp(ft.from.z, home_z(i), e)};
++                // it arrives as it will stand: on its heel (a walk) or the ball of the foot (a run), the ankle where
++                // the planted foot's ankle is on the very next step (no snap of the knee at the contact)
++                const st::Vec3 fw{cy, 0.0f, std::sin(yaw_.x)};
++                const st::Vec3 toe_dir = fw * std::cos(pitch_strike) + st::Vec3{0.0f, std::sin(pitch_strike), 0.0f};
++                const st::Vec3 sole_dir = st::Vec3{0.0f, std::cos(pitch_strike), 0.0f} - fw * std::sin(pitch_strike);
++                const st::Vec3 standing = pitch_strike >= 0.0f ? toe_dir * heel_back - fw * heel_back + sole_dir * ankle_h
++                                                               : fw * ball_fwd - toe_dir * ball_fwd + sole_dir * ankle_h;
++                ft.ankle = ft.ankle + (standing - st::Vec3{0.0f, ankle_h, 0.0f}) * st::smoothstep(0.55f, 1.0f, u);
 +                const float droop = (8.0f + 22.0f * s.run) * deg * std::sin(pi * st::clamp01(u / 0.65f));
 +                ft.pitch = st::lerp(ft.pitch_from, pitch_strike, st::smoothstep(0.30f, 0.95f, u)) - droop;
 +                ft.slide = 0.0f;
++                ft.swing_u = st::clamp01(u);
 +                ++ft.air_steps;
 +            }
 +        } else if (!ft.planted) {
@@ -1291,9 +1343,10 @@ index 0000000..edf09d9
 +                if (ground_state_ == ground_skid) ft.sliding = true;
 +            } else {
 +                const float e = st::smoothstep(0.0f, 1.0f, u);
-+                const float ground_to = foot_ground(f.collision, target_x, b.pos.y);
++                const float ground_to = foot_ground(f.collision, target_x, feet_eased);
 +                const float ground = st::lerp(ft.from_ground, ground_to, e);
 +                const float extra = (ft.from.y - ft.from_ground - ankle_h) * (1.0f - e);
++                ft.swing_u = u;
 +                ft.ankle = st::Vec3{ft.from.x + (target_x - ft.from.x) * e, ground + ankle_h + st::max_of(extra, 0.0f) + ft.swing_lift * std::sin(pi * u),
 +                                    st::lerp(ft.from.z, home_z(i), e)};
 +                ft.pitch = st::lerp(ft.pitch_from, 0.0f, e) - 8.0f * deg * std::sin(pi * u);
@@ -1687,12 +1740,20 @@ index 0000000..edf09d9
 +            offset_[k] = 0.0f;
 +            offset_v_[k] = 0.0f;
 +            shown_v_[k] = 0.0f;
-+        } else if (changed) {
++        } else if (changed || s.took_off) {
 +            float off = shown_[k] - target;
 +            if (ch == ch_rot || ch == ch_pole) off = wrap_pi(off);
 +            offset_[k] = off;
 +            offset_v_[k] = st::clamp_of(shown_v_[k], -12.0f, 12.0f);
++        } else {
++            // a target that leaps in one step with no change of state (her speed was cut short, a number was
++            // placed): what is beyond a quick motion's own pace is carried as an offset too, and decays
++            float leap = target - target_prev_[k];
++            if (ch == ch_rot || ch == ch_pole) leap = wrap_pi(leap);
++            const float pace = (ch == ch_hip_h || ch == ch_hip_x || ch == ch_shrug) ? 0.018f : (ch == ch_rot ? 0.5f : 0.10f);
++            offset_[k] -= leap - st::clamp_of(leap, -pace, pace);
 +        }
++        target_prev_[k] = target;
 +        if (ch == ch_hand2) {
 +            decay(offset_[k], offset_v_[k], 0.035f);
 +        } else {
@@ -1704,7 +1765,7 @@ index 0000000..edf09d9
 +        shown_[k] = now;
 +    }
 +    if (quick_steps_ > 0) --quick_steps_;
-+    if (changed && s.took_off && s.air && air_kind_ != 1) {
++    if ((changed || ready_) && s.took_off && s.air && air_kind_ != 1) {
 +        quick_steps_ = 16;
 +        // the squash is on the take-off step itself: the pelvis drops and the spine curls on this very step,
 +        // then she opens into the launch; no step of input is spent on it
@@ -1749,25 +1810,38 @@ index 0000000..edf09d9
 +        float sink = 0.0f;
 +        for (std::int32_t i = 0; i < 2; ++i) {
 +            const FigureFoot& ft = feet_[static_cast<std::size_t>(i)];
-+            if (!ft.planted || ft.sliding) continue;
++            FigureFoot& ft_w = feet_[static_cast<std::size_t>(i)];
++            ft_w.need = 0.0f;
++            if (ft.sliding || (!ft.planted && ft.swing_kind == swing_air)) continue;
 +            const st::Vec3 hip = pelvis + pb.s * ((i == 0 ? 1.0f : -1.0f) * hip_half);
-+            const st::Vec3 flat{ft.plant_x, ft.plant_y, ft.plant_z};
-+            const bool in_front = st::dot(flat - hip, f0) > 0.0f;
-+            // the pitch that reaches furthest: ahead of her as it is (or flat), behind her on the ball with the heel up
-+            const float pt = in_front ? st::max_of(ft.pitch, 0.0f) : -66.0f * deg;
-+            const st::Vec3 toe = f0 * std::cos(pt) + up * std::sin(pt);
-+            const st::Vec3 sole_up = up * std::cos(pt) - f0 * std::sin(pt);
-+            const st::Vec3 goal = pt >= 0.0f ? flat - f0 * heel_back + toe * heel_back + sole_up * ankle_h : flat + f0 * ball_fwd - toe * ball_fwd + sole_up * ankle_h;
++            st::Vec3 goal = ft.ankle;
++            float part = 1.0f;
++            if (ft.planted) {
++                const st::Vec3 flat{ft.plant_x, ft.plant_y, ft.plant_z};
++                const bool in_front = st::dot(flat - hip, f0) > 0.0f;
++                // the pitch that reaches furthest: ahead of her as it is (or flat), behind her on the ball with the heel up
++                const float pt = in_front ? st::max_of(ft.pitch, 0.0f) : -66.0f * deg;
++                const st::Vec3 toe = f0 * std::cos(pt) + up * std::sin(pt);
++                const st::Vec3 sole_up = up * std::cos(pt) - f0 * std::sin(pt);
++                goal = pt >= 0.0f ? flat - f0 * heel_back + toe * heel_back + sole_up * ankle_h : flat + f0 * ball_fwd - toe * ball_fwd + sole_up * ankle_h;
++            } else {
++                // a foot on its way down (a step onto lower ground, a long reach): the pelvis comes down with it
++                // through the second half of its swing, so that nothing is left to drop when it lands
++                part = st::smoothstep(0.45f, 0.92f, ft.swing_u);
++            }
 +            const float dx2 = (goal.x - hip.x) * (goal.x - hip.x) + (goal.z - hip.z) * (goal.z - hip.z);
 +            const float dy = hip.y - goal.y;
 +            if (dx2 + dy * dy > reach * reach && dx2 < reach * reach * 0.96f && dy > 0.0f) {
-+                sink = st::max_of(sink, dy - std::sqrt(reach * reach - dx2));
++                ft_w.need = (dy - std::sqrt(reach * reach - dx2)) * part;
++                sink = st::max_of(sink, ft_w.need);
 +            }
 +        }
-+        sink_ = st::min_of(sink, 0.26f);
++        // it comes down as far as the feet ask at once (a planted foot holds), and rises again at a pace
++        sink_ = st::min_of(st::max_of(sink, sink_ - 0.011f), 0.26f);
 +        pelvis.y -= sink_;
 +    } else {
-+        sink_ = 0.0f;
++        sink_ = st::max_of(sink_ - 0.011f, 0.0f);
++        pelvis.y -= sink_;
 +    }
 +    const float chest_lead = st::clamp_of(wrap_pi(yaw_chest_.x - yaw), -1.0f, 1.0f);
 +    const float yaw_c = yaw + ch(ch_ctwist) + chest_lead;
@@ -1957,7 +2031,6 @@ index 0000000..edf09d9
 +    bool aimed = false;
 +    float grip_b = carry_grip;      // the right hand's and the left hand's places from the butt
 +    float grip_a = carry_grip + 0.35f;
-+    bool two_hands = false;
 +    const float tap_t = static_cast<float>(tap_age_);
 +    const float tap = 0.10f * (tap_age_ < 22 ? std::sin(pi * tap_t / 22.0f)
 +                                             : (tap_age_ >= 27 && tap_age_ < 43 ? 0.5f * std::sin(pi * (tap_t - 27.0f) / 16.0f) : 0.0f));
@@ -1977,40 +2050,35 @@ index 0000000..edf09d9
 +    } else if (mode == pole_walk) {
 +        // a walking staff: its butt is a third foot. It stands on the ground through the half of the cycle that
 +        // begins with her left foot's contact, then lifts and swings on to where it will stand next.
-+        const float feet_y = b.pos.y;
-+        const float len2 = 2.0f * s.stride;
-+        const float c = frac(cycle_);
++        const float feet_y = b.pos.y + root_lift_.x;
 +        const float reach_ahead = 0.40f;
++        const float fall_behind = 0.20f;
++        // it stands while she walks 0.6 m past it, and swings on over the rest of her two steps
++        const float swing_over = st::max_of(2.0f * s.stride - (reach_ahead + fall_behind), 0.35f);
 +        if (pole_mode_ != pole_walk) {
 +            // from rest it stands where it stood; out of a carry it comes down from where it is
 +            walk_planted_ = pole_mode_ == pole_staff && staff_set_;
 +            walk_butt_ = walk_planted_ ? staff_at_ : st::Vec2{root.x + pole_foot_.x, root.y + pole_foot_.y};
-+            walk_swing_ = 0.0f;
-+            walk_cycle_ = cycle_;
++            walk_from_ = b.pos.x;
++            walk_ground_ = walk_planted_ ? walk_butt_.y : foot_ground(f.collision, walk_butt_.x, feet_y);
 +        }
-+        const float target_x = b.pos.x + travel_ * (reach_ahead + st::max_of(1.0f - c, 0.0f) * len2 * (c >= 0.4f ? 1.0f : 0.0f));
++        const float target_x = b.pos.x + travel_ * reach_ahead;
 +        const float behind = (b.pos.x - walk_butt_.x) * travel_;
-+        if (walk_planted_) {
-+            if ((c >= 0.40f && c < 0.9f) || behind > 0.20f || behind < -0.75f) {
-+                walk_planted_ = false;
-+                walk_swing_ = 0.0f;
-+            }
-+        } else {
-+            walk_swing_ += st::max_of(cycle_ - walk_cycle_, 0.0f) / 0.52f + 0.004f;
-+            if (walk_swing_ >= 1.0f && (c < 0.5f || c > 0.97f)) {
-+                walk_planted_ = true;
-+                walk_butt_ = st::Vec2{b.pos.x + travel_ * reach_ahead, 0.0f};
-+                walk_butt_.x = st::clamp_of(walk_butt_.x, b.pos.x - 0.6f, b.pos.x + 0.6f);
-+                walk_butt_.y = foot_ground(f.collision, walk_butt_.x, feet_y);
-+            }
++        if (walk_planted_ && (behind > fall_behind || behind < -0.75f)) {
++            walk_planted_ = false;
++            walk_from_ = b.pos.x;
++            walk_ground_ = walk_butt_.y;
 +        }
-+        walk_cycle_ = cycle_;
 +        st::Vec2 butt = walk_butt_;
 +        if (!walk_planted_) {
-+            const float u = st::clamp01(walk_swing_);
++            const float u = st::clamp01(std::fabs(b.pos.x - walk_from_) / swing_over);
 +            const float e = st::smoothstep(0.0f, 1.0f, u);
-+            const float ground = foot_ground(f.collision, target_x, feet_y);
-+            butt = st::Vec2{walk_butt_.x + (target_x - walk_butt_.x) * e, st::lerp(walk_butt_.y, ground, e) + 0.13f * std::sin(pi * u)};
++            walk_ground_ = approach(walk_ground_, foot_ground(f.collision, target_x, feet_y), 0.012f);
++            butt = st::Vec2{walk_butt_.x + (target_x - walk_butt_.x) * e, st::lerp(walk_butt_.y, walk_ground_, e) + 0.13f * std::sin(pi * u)};
++            if (u >= 1.0f) {
++                walk_planted_ = true;
++                walk_butt_ = butt;
++            }
 +        }
 +        staff_at_ = butt;
 +        staff_set_ = true;
@@ -2035,7 +2103,6 @@ index 0000000..edf09d9
 +        grip_b = carry_grip;
 +    } else if (mode == pole_across) {
 +        staff_set_ = false;
-+        two_hands = true;
 +        ang = 176.0f * deg;
 +        const st::Vec3 dir = f0 * std::cos(ang) + up * std::sin(ang);
 +        const st::Vec3 mid = pelvis + pb.f * 0.40f - pb.u * 0.02f + pb.s * (-0.02f);
@@ -2044,7 +2111,6 @@ index 0000000..edf09d9
 +        grip_a = 0.9f - 0.18f;
 +    } else if (mode == pole_gather) {
 +        staff_set_ = false;
-+        two_hands = true;
 +        ang = 94.0f * deg;
 +        const st::Vec3 dir = f0 * std::cos(ang) + up * std::sin(ang);
 +        foot_target = chest + cb.f * 0.20f - dir * 0.95f;
@@ -2053,7 +2119,6 @@ index 0000000..edf09d9
 +        grip_a = 1.08f;
 +    } else if (mode == pole_sweep && f.strike != nullptr && f.strike_numbers != nullptr) {
 +        staff_set_ = false;
-+        two_hands = true;
 +        const st::StrikeState& ss = *f.strike;
 +        const st::FeelStrike& sn = *f.strike_numbers;
 +        const float fs = ss.sweep_facing < 0 ? -1.0f : 1.0f;
@@ -2078,6 +2143,25 @@ index 0000000..edf09d9
 +        const st::Vec3 fwd{fs, 0.0f, 0.0f};
 +        st::Vec3 dir = fwd * std::cos(ang) + up * std::sin(ang);
 +        foot_target = pivot - dir * (ss.sweep_air ? -0.10f : 0.05f);
++        if (!ss.connected && k <= su + ac && f.world != nullptr) {
++            // before the contact she already swings at what the sweep will meet: the rule's own choice for where
++            // she is now (read only), nearer with every step of the wind-up, so that the contact step itself has
++            // little left to close
++            const st::SweepArc arc = st::make_sweep_arc(b.pos, ss.sweep_facing, ss.sweep_air, b.vel.y, sn);
++            const st::SweepChoice choice = st::choose_sweep_target(arc, *f.world, ss.pole, st::motion_of(b, sn), sn);
++            if (choice.point >= 0 && static_cast<std::size_t>(choice.point) < f.world->points.size()) {
++                const st::Vec2 at_point = f.world->points[static_cast<std::size_t>(choice.point)].at;
++                const st::Vec2 d2{at_point.x - pivot.x, at_point.y - pivot.y};
++                const float l2 = st::length(d2);
++                if (l2 > 0.05f && std::isfinite(l2)) {
++                    const float w = st::clamp01(static_cast<float>(k) / static_cast<float>(su + 1));
++                    ang = ang + wrap_pi(std::atan2(d2.y, d2.x * fs) - ang) * w;
++                    dir = fwd * std::cos(ang) + up * std::sin(ang);
++                    const st::Vec3 on_point{at_point.x - d2.x / l2 * pole_len, at_point.y - d2.y / l2 * pole_len, pivot.z};
++                    foot_target = st::lerp(foot_target, on_point, w);
++                }
++            }
++        }
 +        if (ss.connected && ss.last_choice.point >= 0 && f.world != nullptr &&
 +            static_cast<std::size_t>(ss.last_choice.point) < f.world->points.size() && k <= su + ac + 4) {
 +            // aimed (ACTION 9.2): the pole points from her shoulder at the struck point and slides along its
@@ -2097,7 +2181,6 @@ index 0000000..edf09d9
 +        grip_a = st::clamp_of(grip_b + 0.42f, 0.2f, pole_len - 0.08f);
 +    } else if (mode == pole_plant && f.strike != nullptr) {
 +        staff_set_ = false;
-+        two_hands = true;
 +        const st::StrikeState& ss = *f.strike;
 +        const st::Vec3 hold = root + f0 * 0.20f + up * (ch(ch_hip_h) + 0.12f);   // where her hands want the pole
 +        ang = 91.0f * deg;
@@ -2117,6 +2200,30 @@ index 0000000..edf09d9
 +                foot_target = st::Vec3{iron.x, iron.y, right_z};
 +                aimed = true;
 +            }
++        } else if (f.world != nullptr && f.strike_numbers != nullptr && ss.soft_glint.size() == f.world->points.size()) {
++            // not latched yet: the butt already reaches for the iron her fall is about to bring it to (the rule's
++            // own look-ahead, read only), so that the latch has little left to close
++            float nearest = 0.8f;
++            std::int32_t at = -1;
++            for (std::size_t n = 0; n < f.world->points.size(); ++n) {
++                if (ss.soft_glint[n] == 0) continue;
++                const float d = st::distance_to_capsule(b.pos, f.world->points[n].at, *f.strike_numbers);
++                if (d < nearest) {
++                    nearest = d;
++                    at = static_cast<std::int32_t>(n);
++                }
++            }
++            if (at >= 0) {
++                const float w = 1.0f - nearest / 0.8f;
++                const float lead = w * w;
++                const st::Vec2 iron = f.world->points[static_cast<std::size_t>(at)].at;
++                foot_target = st::lerp(foot_target, st::Vec3{iron.x, iron.y, right_z}, lead);
++                const st::Vec2 d2{hold.x - foot_target.x, hold.y - foot_target.y};
++                if (st::length(d2) > 0.05f) {
++                    ang = ang + wrap_pi(std::atan2(d2.y, d2.x * s.facing) - ang) * lead;
++                    dir = f0 * std::cos(ang) + up * std::sin(ang);
++                }
++            }
 +        }
 +        const float along = st::dot(hold - foot_target, dir);
 +        grip_a = st::clamp_of(along + 0.10f, 0.45f, pole_len - 0.04f);
@@ -2135,7 +2242,12 @@ index 0000000..edf09d9
 +        pole_off_v_ = st::Vec3{};
 +        pole_ang_off_ = 0.0f;
 +        pole_ang_off_v_ = 0.0f;
-+    } else if (mode != pole_mode_) {
++        grip_off_ = {};
++        grip_off_v_ = {};
++    } else if (mode != pole_mode_ || (pole_aimed_ && !aimed)) {
++        grip_off_[0] = grip_[0] - grip_a;
++        grip_off_[1] = grip_[1] - grip_b;
++        grip_off_v_ = {};
 +        pole_off_ = pole_foot_ - foot_rel;
 +        pole_off_v_ = st::Vec3{};
 +        // the angle of the pole last step, seen in this step's plane
@@ -2156,6 +2268,13 @@ index 0000000..edf09d9
 +        decay(pole_off_.z, pole_off_v_.z, half);
 +        decay(pole_ang_off_, pole_ang_off_v_, half);
 +    }
++    // (her hands slide along it to their new places: a change of grip is never a jump of the arm)
++    decay(grip_off_[0], grip_off_v_[0], pole_halflife);
++    decay(grip_off_[1], grip_off_v_[1], pole_halflife);
++    grip_a += grip_off_[0];
++    grip_b += grip_off_[1];
++    grip_[0] = grip_a;
++    grip_[1] = grip_b;
 +    const float ang_shown = ang + pole_ang_off_;
 +    const st::Vec3 plane_f{std::cos(plane_yaw), 0.0f, std::sin(plane_yaw)};
 +    const st::Vec3 pole_dir = plane_f * std::cos(ang_shown) + up * std::sin(ang_shown);
@@ -2185,7 +2304,7 @@ index 0000000..edf09d9
 +        st::Vec3 shoulder = sk.shoulder[k];
 +        bool on = false;
 +        if (i == 1) {
-+            const float g = st::clamp_of((two_hands || mode == pole_staff || mode == pole_walk ? grip_b : carry_grip) - slid, 0.04f, pole_len - 0.04f);
++            const float g = st::clamp_of(grip_b - slid, 0.04f, pole_len - 0.04f);
 +            goal = pole_foot + pole_dir * g;
 +            on = true;
 +        } else {
@@ -2206,7 +2325,7 @@ index 0000000..edf09d9
 +        }
 +        if (s.mantle) {
 +            const float k01 = st::clamp01(static_cast<float>(b.phase_steps) / static_cast<float>(st::max_of(f.tuning->p.mantle_steps, 1)));
-+            const float w = 1.0f - st::smoothstep(0.60f, 0.86f, k01);
++            const float w = (1.0f - st::smoothstep(0.60f, 0.86f, k01)) * st::smoothstep(0.0f, 7.0f, static_cast<float>(b.phase_steps));
 +            const st::Vec3 lip{b.mantle_lip.x - static_cast<float>(b.mantle_dir) * 0.03f, b.mantle_lip.y + 0.02f, root.z + side * 0.13f * std::cos(yaw)};
 +            if (i == 0) goal = st::lerp(goal, lip, w);
 +        }
@@ -2309,9 +2428,7 @@ index 0000000..edf09d9
 +    const float floor_y = ground_at(f.collision, f.body->pos.x, f.body->pos.y) + 0.02f;
 +    auto v2 = [](st::Vec3 q) { return st::Vec2{q.x, q.y}; };
 +
-+    // the back and the front of her body, from the head down to the pelvis: hair and scarf lie on one of them,
-+    // never in her. A hard stop or a turn throws them past her (for a moment nothing holds them: they pass beside
-+    // her neck); they then lie where they came down, in front of her, until she runs and her own wind takes them back
++    // the back of her body, from the head down to the pelvis: hair and scarf lie on it, never in her
 +    Bound back;
 +    back.dir = bounds ? -fdir : 0.0f;
 +    const st::Vec3 head_back = sk.head - hf * 0.10f;
@@ -2323,30 +2440,31 @@ index 0000000..edf09d9
 +    back.add(neck_back, chest_back, 0.012f);
 +    back.add(chest_back, waist_back, 0.012f);
 +    back.add(waist_back, pelvis_back, 0.012f);
-+    Bound front;
-+    front.dir = bounds ? fdir : 0.0f;
-+    const st::Vec3 chest_front = sk.chest + cu * 0.10f + cf * 0.135f;
-+    const st::Vec3 waist_front = sk.waist + waist_b_[1] * 0.07f + wf * 0.115f;
-+    const st::Vec3 pelvis_front = sk.pelvis + pu * 0.04f + pf * 0.135f;
-+    // (only her chest and belly: at her neck the chain comes over her shoulder, from the back of her head)
-+    front.add(chest_front, waist_front, 0.012f);
-+    front.add(waist_front, pelvis_front, 0.012f);
++    back.most = 0.02f;
++    // A hard stop or a turn throws hair and scarf past her: for a moment nothing holds them (they pass beside her
++    // neck), they swing out ahead of her and fall back by their own weight; her back takes them again once they
++    // are behind it (or, after a second, combs them back: never a jump).
 +    const bool thrown = s.grounded && (accel_.x * travel_ < -22.0f || ground_state_ == ground_brake);
 +    const float turning = std::fabs(wrap_pi(yaw_.x - (s.facing < 0.0f ? pi : 0.0f)));
-+    auto which_side = [&](FigureChain& c, std::int32_t n, float loose_steps) -> const Bound* {
-+        const std::size_t tip = static_cast<std::size_t>(n - 1);
++    auto which_side = [&](FigureChain& c, std::int32_t n, std::int32_t loose_steps) -> const Bound* {
 +        if (thrown || turning > 0.6f) {
-+            c.loose = static_cast<std::int32_t>(loose_steps);
-+        } else if (c.side > 0 && s.grounded && s.speed > 2.2f) {
-+            c.loose = st::max_of(c.loose, 26);   // her wind takes it back over her shoulder
-+            c.side = -1;
++            c.loose = st::max_of(c.loose, loose_steps);
 +        }
 +        if (c.loose > 0) {
 +            --c.loose;
-+            if (c.loose == 0) c.side = (c.p[tip].x - sk.neck.x) * fdir > 0.04f ? 1 : -1;
-+            return nullptr;
++            ++c.free_for;
++            if (c.loose == 0 && bounds && c.free_for < 130) {
++                float deepest = 0.0f;
++                for (std::int32_t i = 1; i < n; ++i) {
++                    float hold = 0.0f;
++                    deepest = st::max_of(deepest, bound_depth(back, c.p[static_cast<std::size_t>(i)], hold) * hold);
++                }
++                if (deepest > 0.03f) c.loose = 4;   // still ahead of her back: it swings on
++            }
++            return c.loose > 0 ? nullptr : &back;
 +        }
-+        return c.side > 0 ? &front : &back;
++        c.free_for = 0;
++        return &back;
 +    };
 +    const Bound none;
 +
@@ -2370,12 +2488,12 @@ index 0000000..edf09d9
 +            braid_.drift = st::Vec2{};
 +            braid_.z = a3.z;
 +            braid_.ready = true;
-+            braid_.side = -1;
 +            braid_.loose = 0;
++            braid_.free_for = 0;
 +        } else {
-+            const Bound* bound = which_side(braid_, 6, 44.0f);
++            const Bound* bound = which_side(braid_, 6, 44);
 +            step_chain(braid_.p.data(), braid_.prev.data(), 6, anchor, braid_.drift, rest, look, bound != nullptr ? *bound : none, wake, wind, floor_y);
-+            braid_.z = st::lerp(braid_.z, a3.z - (braid_.side > 0 || braid_.loose > 0 ? 0.16f : 0.03f), 0.25f);
++            braid_.z = st::lerp(braid_.z, a3.z - (braid_.loose > 0 ? 0.16f : 0.03f), 0.25f);
 +        }
 +    }
 +    // ---- the scarf's free end: light, from the back of her neck; it flutters in her wake ----
@@ -2398,12 +2516,12 @@ index 0000000..edf09d9
 +            scarf_.drift = st::Vec2{};
 +            scarf_.z = a3.z;
 +            scarf_.ready = true;
-+            scarf_.side = -1;
 +            scarf_.loose = 0;
++            scarf_.free_for = 0;
 +        } else {
-+            const Bound* bound = which_side(scarf_, 4, 36.0f);
++            const Bound* bound = which_side(scarf_, 4, 36);
 +            step_chain(scarf_.p.data(), scarf_.prev.data(), 4, anchor, scarf_.drift, rest, look, bound != nullptr ? *bound : none, wake * 1.7f, wind, floor_y);
-+            scarf_.z = st::lerp(scarf_.z, a3.z - (scarf_.side > 0 || scarf_.loose > 0 ? 0.17f : 0.05f), 0.25f);
++            scarf_.z = st::lerp(scarf_.z, a3.z - (scarf_.loose > 0 ? 0.17f : 0.05f), 0.25f);
 +        }
 +    }
 +    // ---- the coat's back tail: wool, soft in its links (the hem lags a take-off, slaps on a landing) ----
@@ -2625,10 +2743,10 @@ index 0000000..edf09d9
 +}  // namespace stdemo
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.h b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.h
 new file mode 100644
-index 0000000..aebdfc5
+index 0000000..f06e395
 --- /dev/null
 +++ b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.h
-@@ -0,0 +1,343 @@
+@@ -0,0 +1,350 @@
 +// st_lab_figure.h - the feel lab's LIVING BODY (pass L): a procedural skeleton drawn from the body's own
 +// state, every lab step, deterministically. It replaces the DRAWING of the blocked-pose mannequin (which stays
 +// reachable as LabFigureStyle::Mannequin, for the before / after motion sheets). Presentation only: nothing here
@@ -2759,8 +2877,8 @@ index 0000000..aebdfc5
 +    st::Vec2 drift;               // its anchor's last step (a part of the anchor's change of speed is given to the chain)
 +    float z = 0.0f;               // depth of the chain (follows its anchor, eased)
 +    bool ready = false;
-+    std::int32_t side = -1;       // which side of her it lies on: -1 her back, +1 her front (thrown there by a stop)
-+    std::int32_t loose = 0;       // steps it is still free to swing past her
++    std::int32_t loose = 0;       // steps it is still free to swing past her (a stop or a turn threw it)
++    std::int32_t free_for = 0;    // steps it has been free in a row (it is never left free for long)
 +};
 +
 +// One foot. While `planted` and not `sliding` its contact point (the heel while the toe is up, the ball of the
@@ -2793,6 +2911,9 @@ index 0000000..aebdfc5
 +    std::int32_t swing_len = 0;   // its length in steps
 +    float swing_to = 0.0f;        // its target x (a placement: relative to her feet)
 +    float swing_lift = 0.0f;      // its height
++    float swing_u = 0.0f;         // 0 .. 1 through its swing (1 while planted)
++    float arc = 1.0f;             // the part of the gait's swing height it takes (a hurried step stays low)
++    float need = 0.0f;            // how far the pelvis had to come down for this foot alone on the last step
 +};
 +
 +// The joints of the last advance: world metres (x, y in the play plane, z depth).
@@ -2928,6 +3049,7 @@ index 0000000..aebdfc5
 +    std::array<float, figure_channels> shown_v_ = {};     // its change per second
 +    std::array<float, figure_channels> offset_ = {};      // what is left of the last change of state, decaying
 +    std::array<float, figure_channels> offset_v_ = {};
++    std::array<float, figure_channels> target_prev_ = {}; // last step's targets (a leap of a target is carried as an offset)
 +    std::int32_t quick_steps_ = 0;           // a take-off opens fast: the blend's half life is halved for these steps
 +    // ---- the pole ----
 +    std::int32_t pole_mode_ = 0;
@@ -2940,13 +3062,16 @@ index 0000000..aebdfc5
 +    st::Vec3 pole_off_v_;
 +    float pole_ang_off_ = 0.0f;
 +    float pole_ang_off_v_ = 0.0f;
++    std::array<float, 2> grip_ = {1.15f, 0.80f};        // her hands' places along the pole as shown last step (left, right; m from the butt)
++    std::array<float, 2> grip_off_ = {};                // the decaying offsets of a change of grip along the pole
++    std::array<float, 2> grip_off_v_ = {};
 +    FigureSpring pole_lag_;                  // the carried pole swings behind her hand
 +    st::Vec2 staff_at_;                      // where the staff's butt stands at rest (world)
 +    bool staff_set_ = false;
 +    st::Vec2 walk_butt_;                     // the walking staff's butt: where it stands, or where it lifted from (world)
 +    bool walk_planted_ = false;
-+    float walk_swing_ = 1.0f;                // 0 .. 1 through its swing to the next place
-+    float walk_cycle_ = 0.0f;                // the gait's cycle count last step
++    float walk_from_ = 0.0f;                 // her x when the walking staff last lifted
++    float walk_ground_ = 0.0f;               // the ground its butt swings toward (eased over a step's edge)
 +    std::int32_t flourish_left_ = 0;         // steps of the flourish still to come
 +    std::int32_t flourish_len_ = 1;
 +    bool flame_passed_ = false;              // this sweep lit a lamp or took a flame
@@ -2985,13 +3110,61 @@ index 1ad6ed8..82c2334 100644
  		default:                       return TEXT("body");
  		}
  	}
+diff --git a/docs/handoff/reports/feel_lab__L_DIRECTOR.md b/docs/handoff/reports/feel_lab__L_DIRECTOR.md
+new file mode 100644
+index 0000000..2d503aa
+--- /dev/null
++++ b/docs/handoff/reports/feel_lab__L_DIRECTOR.md
+@@ -0,0 +1,39 @@
++# Pass L, the director's eye on round 1's sheets (written 21:50 UTC on 2026-11-28, from `new_1.png`, `new_3.png`, `old_1.png`)
++
++Read this before the next change to the body. It does not replace the viewers' findings; where the two disagree,
++the viewers' scores decide whether the pass is done, and these notes say what the owner asked for in his own words:
++**"nobody who swallowed a rod should walk here; the stance must change, must feel alive; whoever looks at the
++screen should want to keep looking as she walks, runs and jumps."**
++
++What already works (keep it): the silhouette (braid, red scarf, the coat's tails), the pole carried low across the
++body in motion and planted upright at rest, the long flying shape of the running jump, the braced stop on the pole,
++feet that do not slide.
++
++What still reads as "swallowed a rod", in the order I would fix it:
++1. **The stance at rest is a vertical line.** Both feet together, hips and shoulders level, the pole exactly
++   vertical, every rest cell the same. Give her a stance: weight on one leg (hip out, the other knee soft), the
++   shoulders tilted against the hips, the head a little inclined, the pole leaning into the shoulder or held at
++   an angle with a relaxed arm. Then let the stance CHANGE by itself: after a few seconds she shifts the weight to
++   the other leg, rolls the pole in her hand, looks along the lane. Breath must be visible in the chest and the
++   shoulders, not only measurable (0.023 m in the stillest second is a number, not a sight). After a run she
++   breathes harder for a few seconds, and it fades.
++2. **The walk is a march.** The trunk stays upright and the same from cell to cell. A walk has a hip that drops on
++   the swing side, a shoulder line that counters it, a head that leads a little, a free arm that swings from the
++   shoulder with a loose elbow and a late wrist. The pole hand may stay quiet; the rest of her may not.
++3. **The head flickers.** From cell to cell the head changes between dark and light (run cells 28 to 33, 46 to 48,
++   59 to 62). Whatever causes it (the hair mass crossing the face, the head turning past profile), in motion it
++   will read as a blink. The hair stays on the back of the skull; the face keeps its place; the braid does the
++   moving.
++4. **The landing has no weight.** After a standing jump she arrives nearly upright (strip 3, cells 20 to 23). The
++   simulation's recovery is two steps and stays so; the BODY may go on absorbing for longer on top of it: knees and
++   hips fold, the trunk comes forward, the braid and the scarf arrive late and overshoot, the pole's butt meets
++   the ground, and she rises through the first step of whatever comes next. A hard landing is a different shape
++   from a light one, not the same one deeper.
++5. **Start and stop are where a figure shows it is alive.** The first two steps of a run should lean and dig
++   (already begun); the stop already braces on the pole: let the upper body arrive late and settle back, and let
++   the stance she settles into be the stance of note 1, not the vertical line.
++6. **Nothing is ever exactly still or exactly repeated.** Two successive run cycles should not be copies: a small
++   variation in arm height, scarf and braid driven by the real speed changes. If a viewer can see the loop point,
++   it is a machine.
++
++None of this may change a digest, a jump height or a step of timing: it is all in the drawn body.
 diff --git a/docs/handoff/reports/feel_lab__L_PROGRESS.md b/docs/handoff/reports/feel_lab__L_PROGRESS.md
 new file mode 100644
-index 0000000..239b2e8
+index 0000000..bd4f865
 --- /dev/null
 +++ b/docs/handoff/reports/feel_lab__L_PROGRESS.md
-@@ -0,0 +1,68 @@
+@@ -0,0 +1,71 @@
 +# Feel lab pass L: the living body (progress; whoever continues reads this first)
++
++> **Director's notes on round 1's sheets: `docs/handoff/reports/feel_lab__L_DIRECTOR.md` (read before the next change to the body).**
++
 +
 +Working copy `/home/user/wt/feel-j` (branch `wt/feel-j`, started on HEAD 3b7e9b7, tree clean). The agent never runs a
 +state-changing git command; someone else commits. The brief: replace the mannequin's DRAWING with a procedural skeleton
