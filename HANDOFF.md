@@ -802,4 +802,13 @@ mechanical stages (lint fixes, format conversion, manifest work); never run two 
   `st_feel_lab.h`), `make -C native/demo probe_feel`, test, gate, and let them ride in pass L's merge.
   The director's notes on pass L's first sheets are in the working copy:
   `/home/user/wt/feel-j/docs/handoff/reports/feel_lab__L_DIRECTOR.md` (stance, walk, head flicker, landing).
+- **About 22:30 UTC: ROUND K2 IS DONE, SILENTLY** (`DIRECTOR_NOTES.md` §42; the report and eight stills in
+  `docs/handoff/pc_runs/2026-11-28/feel_lab_roundK2/`). The silent path is proved and written down once:
+  **`docs/handoff/briefs/pc_silent_path.md` (every PC brief cites it; never `-log`; never keys while he is at the
+  PC).** Tuned values NOT YET in the generator: `key_color` [0.6, 0.75, 1.0], `sky_light_tint` [0.75, 0.85, 1.0],
+  lane top `#3A3B3E` -> `#313D44` (17 uses), card nits 0.8 -> 1.1 (`lab_card_nits_front/far`). Apply them in the
+  working copy `/home/user/wt/feel-j` when pass L's workflow returns (same files), regenerate
+  (`make -C native/demo probe_feel`), test, and merge with pass L. Also owed there: a dark plate behind the top-left
+  HUD words (the end line is unreadable over the bakery window), and round L's PC brief rewritten for the silent
+  path. Owed on the PC when he is away: one on-screen / off-screen pair, the frame rate. No zip was made.
 

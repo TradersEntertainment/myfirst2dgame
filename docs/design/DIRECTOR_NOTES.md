@@ -1323,3 +1323,26 @@ directions sheet again (labelled as a target picture), he wrote: **"ters lale g�
   item: the strip's front faces and top take the street's own stone (picture cards cut to each block's face from
   one long wall picture, so the stone runs on across the gaps), before the generated lamp posts.
 
+## 42. Round K2 finished silently: the dusk reads (2026-11-28, about 22:30 UTC)
+
+- **The silent path is proved** (the helper's fourth try): hidden start, off-screen rendering, no `-log`, a
+  watchdog; eight tuning starts and two goal replays ran while the owner sat at the PC and nothing touched his
+  screen, keys or speakers. The launch line and the rules are now one page every PC brief cites:
+  `docs/handoff/briefs/pc_silent_path.md`. B-029 moves to "to verify and close".
+- **The tuned values** (`docs/handoff/pc_runs/2026-11-28/feel_lab_roundK2/REPORT.md`, run t8; all four numbers
+  pass): `key_color` [0.6, 0.75, 1.0]; `sky_light_tint` [0.75, 0.85, 1.0]; the lane's top `#3A3B3E` to `#313D44`;
+  the four cards' nits 0.8 to 1.1. Lane spread 0.03, wall 0.04, posts 36 and 65 times their background, houses
+  30.6 against the reference's 30.9, figure 4.4. The goal replay's digest holds with both sets of values.
+  **Not yet in the generator:** they go into the working copy of pass L when its workflow returns (the same files
+  are open there), and ride in that merge. No zip was cooked in this round, on purpose.
+- **Provisional:** every brightness number here comes from off-screen captures. One on-screen still beside an
+  off-screen one at identical settings is still owed (it needs the screen). If the two differ, the nits are
+  re-measured before a zip leaves.
+- **Seen in the stills** (I looked at the start and at the fourth lamp): the street behind is the best thing we
+  have put on a screen: the bakery's lit window, the grocer's shelves, the stone house, the row of lit lamps.
+  Against it the strip in front is a flat dark slab over the lower third and the posts are white rods. That is
+  now the weakest part of the frame (§41's last point stands: the street's own stone on the strip's faces, then
+  the generated posts).
+- **A fault found by the helper:** at the goal's end the line "Hepsi yandı" sits over the bakery's bright window
+  and cannot be read. Ruled: the words at the top left get the same dark plate the key legend already has.
+
