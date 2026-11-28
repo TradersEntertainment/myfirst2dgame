@@ -3903,10 +3903,10 @@ index 0000000..2d503aa
 +None of this may change a digest, a jump height or a step of timing: it is all in the drawn body.
 diff --git a/docs/handoff/reports/feel_lab__L_PROGRESS.md b/docs/handoff/reports/feel_lab__L_PROGRESS.md
 new file mode 100644
-index 0000000..d70aca9
+index 0000000..07dcd9b
 --- /dev/null
 +++ b/docs/handoff/reports/feel_lab__L_PROGRESS.md
-@@ -0,0 +1,213 @@
+@@ -0,0 +1,278 @@
 +# Feel lab pass L: the living body (progress; whoever continues reads this first)
 +
 +> **Director's notes on round 1's sheets: `docs/handoff/reports/feel_lab__L_DIRECTOR.md` (read before the next change to the body).**
@@ -4119,7 +4119,72 @@ index 0000000..d70aca9
 +  checks; lint 0 findings; A, B, goal replay to their digests under the living body in every configuration);
 +  `bash native/mock_compile.sh` all passed; `make -C native/demo motion_sheets` rendered (strips, clips,
 +  measures.txt).
-+- [ ] next: look at the eight final strips, fill /tmp/mv_r2 (P = NEW, Q = before pass L), write this report's end.
++- [x] 23:31 - 23:42 looked at the final strips and found one more thing, in the hard landing: THE BRAID STOOD ON HER
++  HEAD LIKE A STICK for 0.15 s and then floated forward for 0.2 s. Three causes, three fixes (all in the chain's
++  step): (a) bowed deep (the chest's up axis more than 57 deg off plumb) her back is a roof, not a wall: hair
++  and scarf are let go (`bowed`); (b) a braid's links give when PUSHED together (`ChainLook::squeeze` 0.25, down
++  to 0.6 of their length): dragged down by her head and then stopped, it folds; (c) on the ground a part of it
++  above its root weighs 2.6 x and `follow` no longer slows its fall (`ChainLook::topple`; 0 in the air, where it
++  must stream up behind her). Now it flicks up in a curl, falls onto her shoulder and lies down her back as she
++  rises. Also: the idle sways a little more (hips 2.4 cm, the spine against it) and breathes a little deeper.
++- [x] 23:42 FINAL STATE OF ROUND 2 (after the last change): `make -C native/demo test JOBS=3`: all five
++  configurations passed (feel lab 41 tests, 459 checks; lint 0 findings over 11 files; A 687493cdf1204f21,
++  B e8476e68a6db4556, goal 34c1bfed92fb8254 replay under the living body in every configuration);
++  `bash native/mock_compile.sh`: all passed; `make -C native/demo motion_sheets`: strips, clips and
++  `previews/feel_lab/motion/measures.txt` rendered at 23:41; `/tmp/mv_r2/` filled and checked: exactly
++  P1..P4.png (NEW body) and Q1..Q4.png (before pass L), same sizes, pixels only.
++
++- [x] 23:45 the push-off test's floor raised from 8 to 12 of 16 (measured: 14); the whole suite and the mock compile
++  run once more after it: all five configurations passed, mock compile all passed. Checked: the rendered sheets
++  are the final binary's frames (`dump-sheets` equals `build/sheets_new.json` / `sheets_old.json` byte for
++  byte), and the old and the new sheets have the same step, feet, pose kind and facing on all 1006 frames.
++  ROUND 2 IS HANDED OVER: the jury's folder is `/tmp/mv_r2/` (P = NEW, Q = before pass L). Nothing is running.
++  If the jury still does not give 8: start from "Round 2: not verified / known weak" below and from their words.
++
++### Round 2: what changed (files)
++- `Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.{h,cpp}`: everything above (the air's keyed arc and push-off,
++  the stop's brace, the strike's thrust and wheel, the idle's acts, the hair's fall). Still portable C++17/20, no
++  Unreal include, no macro; still 40 parts, every id one shape, no new tint. The header's opening comment
++  describes the new behaviour.
++- `native/demo/test_feel_lab.cpp`: 6 new tests (`figure_push_off`, `figure_air_never_held`, `figure_stop_brace`,
++  `figure_strike_wheel`, `figure_idle_acts`, `figure_spring`): 41 tests in all, 459 checks. NO existing test was
++  changed or loosened.
++- `native/demo/feel_tool.cpp`: `pose-jumps ... --at <step>` (what the body, the pole and the feet do on the steps
++  around one step: how the pops above were found); strip 4's strike is pressed at step 482 instead of 480.
++- `previews/feel_lab/motion/`: all strips, clips and `measures.txt` re-rendered (23:41).
++- The Unreal shell: NOT TOUCHED in round 2 (`git diff` against the round's first snapshot shows no file outside
++  `Shell/Demo/`). What round 1 left unverified until the PC round still stands, unchanged: 40 dynamic parts instead
++  of 18, the two tint keys "dark" and "scarf", part sizes that change every frame.
++
++### Round 2: measures (gcc20, `previews/feel_lab/motion/measures.txt`)
++- A 687493cdf1204f21, B e8476e68a6db4556, goal 34c1bfed92fb8254: replay OK under the living body (all five
++  configurations).
++- Largest slide of a planted foot: 0.00000 m over the four strips' inputs and the three records (13.6 k planted
++  foot-steps; a foot that pushes a jump off is measured too, and is let go on the step its leg is long). A skid's
++  feet slide by design and are measured apart: 0.456 m at most (round 1: 0.33; the brace is wider and the feet
++  slide on into it after the body has stopped).
++- 194 aimed steps, largest aim error 0.00000 m. 40 parts every step.
++- Single-step pops over 6 cm, body parts over the three records: 93 (A 35, B 49, goal 9; round 1: 103), cloth
++  and hair 8 (round 1: 24). The largest: 0.448 m, her left hand on record B step 258 (a sweep pressed on the very
++  step a spring throws her: the strike's 3-step wind-up, by rule); outside the strike about 0.23 m (a hand on a
++  take-off's first step).
++- 15 s at rest: in its stillest second a body part still moved 0.073 m (round 1: 0.026).
++
++### Round 2: not verified / known weak (the agent's own eye)
++- Nothing Unreal-side (see above).
++- The clips were again looked at only as tiles of consecutive 60-a-second frames, never played: rhythm is unjudged.
++- The idle's first second shows only the look up to the lamp; the larger acts come from 1.1 s on. And her FREE arm
++  is the far arm whenever she faces right: its acts (the hand to her scarf, the open arm of the wheel) are half
++  hidden behind her trunk in that facing.
++- The strike's wind-up is 3 steps by rule: an anticipation BEFORE the contact cannot be drawn (it would cost input
++  time). What sells it is after: the held aim, the wheel, the settle. At its fastest the wheel turns about 36
++  degrees between two cells of the strip; whether that reads as weight or as spinning is the jury's to say.
++- The take-off's crouch is 17 cm in 3 steps (it has to be on the take-off steps themselves): a snap, not a wind-up.
++- A running jump is pushed off a foot when one is on the ground, has only just left it or is about to land: 14 of
++  the 16 moments of the stride the test tries (its floor is 12); in the other 2, the middle of the stride's
++  flight, she leaves with both legs blending into the launch.
++- The spring off the pole: for about 3 cells her legs are level ahead of her; it may read as sitting in the air.
++- Two run cycles still differ only a little (round 1's note 6 was not worked on).
 diff --git a/native/demo/Makefile b/native/demo/Makefile
 index 4bd7a95..fc49da0 100644
 --- a/native/demo/Makefile
@@ -5232,7 +5297,7 @@ index e8fe1e5..b5947a4 100644
      return 2;
  }
 diff --git a/native/demo/test_feel_lab.cpp b/native/demo/test_feel_lab.cpp
-index a36526a..b1a342e 100644
+index a36526a..7ffa347 100644
 --- a/native/demo/test_feel_lab.cpp
 +++ b/native/demo/test_feel_lab.cpp
 @@ -9,6 +9,7 @@
@@ -6161,7 +6226,7 @@ index a36526a..b1a342e 100644
 +        if (pushed) led = led && k.ankle[static_cast<std::size_t>(1 - pusher)].x > k.ankle[static_cast<std::size_t>(pusher)].x;
 +        worst = st::max_of(worst, run.figure().max_plant_slide());
 +    }
-+    s.expect(pushes >= 8, "a running jump is pushed off one foot (" + st::fmt_int(pushes) + " of 16 moments of the stride; the rest left in the stride's flight)");
++    s.expect(pushes >= 12, "a running jump is pushed off one foot (" + st::fmt_int(pushes) + " of 16 moments of the stride; the rest left in the stride's flight)");
 +    s.expect(all_off && led, "fourteen steps later both feet are in the air, the free leg ahead of the one that pushed");
 +    s.expect(worst <= 0.0005f, "no planted foot slid in any of them (" + st::fmt_fixed(static_cast<double>(worst), 5) + " m)");
 +}
