@@ -1043,3 +1043,24 @@ listed: local experiments under `Gen/Exp` pulled Epic's sample mannequin and a l
 - **What a public download means here:** the zip may hold only what the ledger calls usable in a cooked build:
   our code and data, the engine, the sound effects inside the pak, the code-made sounds, the three OFL fonts with
   their licence texts. Nothing else. M0's own gate (T-4) stays open until the second Windows user has opened it.
+
+## 31. The clean friends' zip exists (PC round M0-F2, 2026-11-28) — `docs/handoff/pc_runs/2026-11-28/m0f2/REPORT.md`
+
+`C:\Sunturn\Sunturn\Saved\Builds\Gundondu_0.1.0_498f270.zip`: 245 MB (366 MB unpacked). The container listings
+hold 0 of: the music, the sample mannequin, the logo texture, `Gen/Exp`, `Gen/Meshes`, the NNE plugins. What is in
+it is what the ledger calls usable in a cooked build and nothing else: our code and data, the engine, the sound
+effects inside the pak, the three fonts. It opens the feel lab phase B with no arguments and plays as the first
+package did (`compare_first_vs_second.jpg`); its read-me and notice were read back. The two earlier zips are
+renamed or named as old in the helper's Turkish lines.
+- **Two things still stand between this zip and his friends, and both are his:** the second Windows user (his
+  sentence in the helper's session; M0's own gate T-4), and a public place for the page and the file.
+- The helper disabled the engine's `NNEDenoiser` and `NNERuntimeORT` plugins in `Sunturn.uproject` (−113 MB). The
+  packaged game was tested with it; **the editor path (`Derle.bat`, `Hisset.bat`) was not**: asked for at once,
+  because the owner may double-click `Hisset.bat` at any moment.
+- The Linux lint went red on the helper's three new configuration lines (never-cook, the two crash-report keys):
+  they are real keys with engine file-and-line evidence in its reports, so they went into the facts' ini table as
+  VERIFIED (`docs/ue_api_facts.json`, `docs/UE_API_FACTS.md`); `native/mock_compile.sh`: all passed. The self-test's
+  two cases of B-025 are still open.
+- **Rule from today, for `docs/handoff/pc_queue.md`:** a helper that changes a configuration file or the facts
+  file says so in the first line of its report, and the director runs `native/mock_compile.sh` on the merge before
+  anything else is built on it.

@@ -564,6 +564,9 @@ Ini lines (table generated from the JSON):
 | DefaultGame.ini | `[/Script/EngineSettings.GeneralProjectSettings]` | `ProjectName=Sunturn` | KNOWN |  |
 | DefaultGame.ini | `[/Script/UnrealEd.ProjectPackagingSettings]` | `+DirectoriesToAlwaysStageAsNonUFS=(Path="Sunturn/Data")` | KNOWN | Path relative to Content/. Files stay loose next to the pak and FPaths::ProjectContentDir() / "Sunturn/Data" works. |
 | DefaultGame.ini | `[/Script/UnrealEd.ProjectPackagingSettings]` | `+DirectoriesToAlwaysCook=(Path="/Game/Sunturn/Gen")` | KNOWN | Assets only referenced by string paths are NOT cooked otherwise. |
+| DefaultGame.ini | `[/Script/UnrealEd.ProjectPackagingSettings]` | `+DirectoriesToNeverCook=(Path="/Game/Sunturn/Gen/Exp")` | VERIFIED | Seen working in a real cook (PC round M0-F2, commit 98632c1): 0 paths under Gen/Exp in the container listing, 46 without it. Wins over DirectoriesToAlwaysCook for the folder below it. |
+| DefaultEngine.ini | `[/Script/UnrealEd.CrashReportsPrivacySettings]` | `bSendUnattendedBugReports=False` | VERIFIED | Key read in 5.8.4 (`WindowsPlatformCrashContext.cpp:783`), but from the EDITOR settings ini: here it only states the intent (PC round M0-F §3b). |
+| DefaultEngine.ini | `[CrashReportClient]` | `bImplicitSend=False` | VERIFIED | Key read in 5.8.4 from GEngineIni (`WindowsPlatformCrashContext.cpp:790`); the engine default is false; no CrashReportClient.exe is staged without `-crashreporter` (PC round M0-F §3b). |
 | DefaultGame.ini | `[/Script/UnrealEd.ProjectPackagingSettings]` | `+DirectoriesToAlwaysCook=(Path="/Engine/EngineSky/VolumetricClouds")` | UNSURE | Only if the cloud default material is used; path UNSURE. |
 | DefaultGame.ini | `[/Script/UnrealEd.ProjectPackagingSettings]` | `+MapsToCook=(FilePath="/Engine/Maps/Entry")` | KNOWN | Make sure the startup map is cooked. |
 | DefaultInput.ini | `[-]` | `(none)` | KNOWN | We poll keys; no action/axis mappings needed. |

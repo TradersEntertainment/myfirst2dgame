@@ -15598,6 +15598,27 @@
   {
    "file": "DefaultGame.ini",
    "section": "/Script/UnrealEd.ProjectPackagingSettings",
+   "line": "+DirectoriesToNeverCook=(Path=\"/Game/Sunturn/Gen/Exp\")",
+   "confidence": "VERIFIED",
+   "note": "Seen working in a real cook, UE 5.8.4: PC round M0-F2 (2026-11-28, commit 98632c1): with this line the container listing (UnrealPak -List) holds 0 paths under Gen/Exp and 0 of the sample mannequin those experiments referenced; without it (round M0-F) 46 and 13. It wins over DirectoriesToAlwaysCook for the folder below it. Evidence: docs/handoff/pc_runs/2026-11-28/m0f2/REPORT.md."
+  },
+  {
+   "file": "DefaultEngine.ini",
+   "section": "/Script/UnrealEd.CrashReportsPrivacySettings",
+   "line": "bSendUnattendedBugReports=False",
+   "confidence": "VERIFIED",
+   "note": "Key read in the real UE 5.8.4 sources: Runtime/Core/Private/Windows/WindowsPlatformCrashContext.cpp:783, GConfig->GetBool(\"/Script/UnrealEd.CrashReportsPrivacySettings\", \"bSendUnattendedBugReports\", ..., GEditorSettingsIni). NOT verified as effective here: the engine reads it from the EDITOR settings ini, so in DefaultEngine.ini it only states the intent (PC round M0-F, docs/handoff/pc_runs/2026-11-28/m0f/REPORT.md section 3b)."
+  },
+  {
+   "file": "DefaultEngine.ini",
+   "section": "CrashReportClient",
+   "line": "bImplicitSend=False",
+   "confidence": "VERIFIED",
+   "note": "Key read in the real UE 5.8.4 sources: WindowsPlatformCrashContext.cpp:790, GConfig->GetBool(\"CrashReportClient\", \"bImplicitSend\", ..., GEngineIni); the engine's default is false (:764). No CrashReportClient.exe is staged without -crashreporter (PC round M0-F, same report)."
+  },
+  {
+   "file": "DefaultGame.ini",
+   "section": "/Script/UnrealEd.ProjectPackagingSettings",
    "line": "+DirectoriesToAlwaysCook=(Path=\"/Engine/EngineSky/VolumetricClouds\")",
    "confidence": "UNSURE",
    "note": "Only if the cloud default material is used; path UNSURE."
