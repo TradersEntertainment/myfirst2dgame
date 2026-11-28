@@ -277,6 +277,91 @@ def parallax_sheet(which, width=480):
     return [float(h.mean()) for h in holes]
 
 
+OWNER_LINES = {
+    'a': ('(a) 05:17, iki saatin gecesi — 29 Ekim, ay batıda: durmuş kule, sahur pencereleri, bayraklar. '
+          'Uzak sır: mezarlık tepesinde taze mezar, toprak ve tahta işaret.'),
+    'b': ('(b) Gurup — 14 Kasım, Bayram akşamı, güneş adanın yamacına batıyor; Lale korkulukta. '
+          'Uzak sır: kırkıncı gün (5 Aralık) güneş ilk kez burnun ucundan açık denize batar; taşta tarihsiz son çentik.'),
+    'c': ('(c) Üçüncü hafta, berrak sabah — 20 Kasım 08:05: ovada sis gölü, zeytin hasadı, çıplak kavaklar. '
+          'Uzak sır: sabah 05:30 otobüsünün yolu — ovayı ikiye bölen tek düz çizgi, burnun dibine kadar.'),
+}
+
+
+def owner_sheet(out=None, width=1920, inset_kirk=True):
+    """The owner's sheet: the three studies large, one Turkish line under each (and the fortieth day as a
+    small inset beside the sunset, so its difference is seen)."""
+    names = [('a', 'study_a_0517.jpg'), ('b', 'study_b_gurup.jpg'), ('c', 'study_c_morning.jpg')]
+    ims = [(k, Image.open(os.path.join(OUT, f)).convert('RGB')) for k, f in names]
+    pad, cap = 24, 64
+    f_t = sheets._font(30)
+    f_c = sheets._font(21)
+    H = 90 + sum(int(im.size[1] * width / im.size[0]) + cap + pad for _, im in ims)
+    sheet = Image.new('RGB', (width + 2 * pad, H), (16, 16, 18))
+    d = ImageDraw.Draw(sheet)
+    d.text((pad, 26), 'Saatli — üç manzara çalışması (eleştiri sonrası, 28 Kasım 2026)', fill=(225, 222, 212), font=f_t)
+    y = 90
+    for k, im in ims:
+        h = int(im.size[1] * width / im.size[0])
+        sheet.paste(im.resize((width, h), Image.LANCZOS), (pad, y))
+        if k == 'b' and inset_kirk and os.path.exists(os.path.join(OUT, 'study_b_kirk_5dec.jpg')):
+            kk = Image.open(os.path.join(OUT, 'study_b_kirk_5dec.jpg')).convert('RGB')
+            iw = width // 4
+            ih = int(kk.size[1] * iw / kk.size[0])
+            sheet.paste(Image.new('RGB', (iw + 6, ih + 34), (16, 16, 18)), (pad + width - iw - 18, y + 12))
+            sheet.paste(kk.resize((iw, ih), Image.LANCZOS), (pad + width - iw - 15, y + 15))
+            d.text((pad + width - iw - 12, y + 18 + ih), '5 Aralık, kırkıncı gün', fill=(225, 222, 212), font=sheets._font(18))
+        y += h + 10
+        words = OWNER_LINES[k].split(' ')
+        line, lines = '', []
+        for w_ in words:
+            t = (line + ' ' + w_).strip()
+            if d.textlength(t, font=f_c) > width:
+                lines.append(line)
+                line = w_
+            else:
+                line = t
+        lines.append(line)
+        for i, ln in enumerate(lines[:2]):
+            d.text((pad, y + i * 26), ln, fill=(205, 202, 192), font=f_c)
+        y += cap - 10 + pad
+    out = out or os.path.join(OUT, 'manzaralar.jpg')
+    sheet.save(out, quality=92)
+    print('  wrote', out)
+
+
+def dof_still(which, width=1920, fstop=1.4):
+    """The engine's depth of field on a delivered still (TECH_SPEC section 8: 64 mm sensor, focus 21 m), per
+    layer by its median distance; small lights are put back sharp (they are After-DOF sprites)."""
+    from scipy import ndimage
+    name = SPECS[which]
+    spec = load_spec(os.path.join(STUDIES, name + '.vista.json'))
+    pd = plates_dir(spec, width)
+    r = crop0(compose.compose(spec, pd, exclude=('L2_play', 'L0_framer')))
+    cam = r['cam']
+    sensor_w = 64.0
+    hfov = 2 * np.arctan(cam.tx0)
+    f = (sensor_w / 2) / np.tan(hfov / 2)
+    s_focus = 21000.0
+    final = np.zeros_like(r['final'])
+    for lid, rgba in r['layers']:
+        pos = r['pos'].get(lid)
+        if lid == 'sky' or pos is None:
+            dist = 1e9
+        else:
+            dd = np.linalg.norm(pos[:, :cam.w0] - cam.pos, axis=-1)
+            a = rgba[..., 3] > 0.5
+            dist = float(np.median(dd[a])) * 1000.0 if a.any() else 1e9
+        c_mm = f * f / (fstop * (s_focus - f)) * abs(dist - s_focus) / max(dist, 1.0)
+        c_px = c_mm / sensor_w * cam.w0
+        sig = max(c_px / 2.355, 0.01)
+        blurred = np.stack([ndimage.gaussian_filter(rgba[..., k], sig) for k in range(4)], -1)
+        a = blurred[..., 3:4]
+        final = final * (1 - a) + blurred[..., :3]
+        print('  %s at %.0f m: blur %.1f px' % (lid, dist / 1000.0, c_px))
+    out = os.path.join(OUT, '%s_engine_dof_f%s.jpg' % (name, str(fstop).replace('.', '')))
+    save(final, out)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('which', choices=['a', 'b', 'c'])
@@ -285,7 +370,15 @@ def main():
     ap.add_argument('--extra', action='store_true')
     ap.add_argument('--seam', action='store_true')
     ap.add_argument('--keys', nargs='*')
+    ap.add_argument('--sheet', action='store_true')
+    ap.add_argument('--dof', type=float)
     a = ap.parse_args()
+    if a.sheet:
+        owner_sheet()
+        return
+    if a.dof:
+        dof_still(a.which, a.width, a.dof)
+        return
     if a.keys:
         a.extra = dict(keys=a.keys)
     if a.seam:

@@ -22,6 +22,17 @@ Fields
   mean_target               (lo, hi) target mean L of the displayed frame
   key, key_hex              what lights the frame and its colour (one readable key, ART 5.1)
   feel_tr, feel_en          one line of feeling
+  caster                    (name, distance m toward the sun, shade height z at the facades): a NAMED near mass on
+                            the sun's line, shadow only (one terrain for every frame: CANON's 1.05 deg east ridge,
+                            which shades nothing once the sun is up; SAATLI 2.1/2.4 give the near masses)
+  figs                      the parapet's fig branches on the near side of the street (SAATLI 2.1), shadow only
+  door_sun                  keep the fig shadows off the blue door (the door catches the sun)
+
+v1 (closing the review, 2026-11-28): CS08 is now the yedisi seam and CS09 Hayri's midnight patrol (STORY 10.1,
+his hour 24:00) in place of the sleepwalker (5.2 is ~22:00 in the story, not midnight; it goes to phase 2 with
+Cevdet's door lamp ROSE, R7.1: 08:00 is in the 05:45-08:30 band); CS15 and CS13 share the belfry camera (STORY
+27.2, 40.6); CS16 is 07:35 (STORY 40.6-40.9: sunrise 06:58, the chime at 07:00, the bus, then the door); the
+slope's street lamps are cold fluorescent tubes and no electric light stands near a seam (SAATLI 2.3, V37).
 """
 
 BANDS = {  # MECHANIC R7.1
@@ -41,6 +52,7 @@ BAKERY_DOOR_X = -11.0                  # Rahmi's kneading-room door (4)
 LANDING_X, LANDING_Z = 12.4, 3.9       # Meliha's landing lamp (9)
 BRACKETS = (-13.5, -6.5, 4.4, 14.6)    # Sabri's bracket lamps on Muvakkit Yokusu (z 3.4)
 BUS_STOP_X = 15.5
+POLE = ("fluor", 9.0, 1.2, 4.6)          # the slope's street lamp: a cold tube on a pole (SAATLI 2.3, 2004)
 
 BEATS = [
     dict(id="CS01", act="P", story="P1-P2", date="2004-10-07", time="05:17", face="gece (tan öncesi)",
