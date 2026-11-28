@@ -1,5 +1,5 @@
 diff --git a/Sunturn/Content/Sunturn/Data/feel.json b/Sunturn/Content/Sunturn/Data/feel.json
-index af6f403..ec62213 100644
+index af6f403..713bee7 100644
 --- a/Sunturn/Content/Sunturn/Data/feel.json
 +++ b/Sunturn/Content/Sunturn/Data/feel.json
 @@ -1,35 +1,35 @@
@@ -65,6 +65,24 @@ index af6f403..ec62213 100644
      "hard_recovery_steps": 12,
      "roll_min_ground_speed": 2.6,
      "roll_stick_min": 0.5,
+@@ -64,7 +64,7 @@
+     "footstep_run_stride": 1.25
+   },
+   "strike": {
+-    "about": "Vurus ve cakma (strike and plant): ACTION.md 2.5, A2, A3, A9, A10.3, the cap and the put-out (R10). st_feel.h FeelStrike equals this (native test strike_A1_2_defaults_equal_file). Angles in degrees of the facing horizontal (+ up), measured from the shoulder (shoulder_height above the feet). Steps at 120 Hz. [lab] values are not stated by ACTION.",
++    "about": "Vurus ve cakma (strike and plant): ACTION.md 2.5, A2, A3, A9, A10.3, the cap and the put-out (R10). st_feel.h FeelStrike equals this (native test strike_A1_2_defaults_equal_file). Angles in degrees of the facing horizontal (+ up), measured from the shoulder (shoulder_height above the feet). Steps at 120 Hz. [lab] values are not stated by ACTION. hitch_vy 2.8 (pass J): the vy whose arc rises the old hitch's 0.115 m under the new rise gravity 32.0 (1.8 m/s rose 0.115 m under 14.34; it would rise 0.048 m now).",
+     "sweep_startup_steps": 3,
+     "sweep_active_steps": 8,
+     "sweep_recovery_steps": 14,
+@@ -81,7 +81,7 @@
+     "ahead_bonus_deg": 10,
+     "ahead_min_speed": 0.5,
+     "overwrite_margin_deg": 10,
+-    "hitch_vy": 1.8,
++    "hitch_vy": 2.8,
+     "plant_startup_steps": 2,
+     "plant_seek_steps": 30,
+     "plant_latch_steps": 60,
 @@ -113,7 +113,7 @@
      "plant_ordinary_strength": 0.75
    },
@@ -146,7 +164,7 @@ index af6f403..ec62213 100644
      }
    }
 diff --git a/Sunturn/Source/Sunturn/Core/st_feel.h b/Sunturn/Source/Sunturn/Core/st_feel.h
-index 547371a..3b46e26 100644
+index 547371a..74c966b 100644
 --- a/Sunturn/Source/Sunturn/Core/st_feel.h
 +++ b/Sunturn/Source/Sunturn/Core/st_feel.h
 @@ -34,15 +34,15 @@ struct FeelBody {
@@ -228,6 +246,68 @@ index 547371a..3b46e26 100644
      float landing_low_base = 0.15f;
      float landing_low_gain = 0.55f;
      float landing_hold_base = 8.0f;
+@@ -280,7 +281,8 @@ struct FeelStrike {
+     float ahead_min_speed = 0.5f;         // [lab] m/s: when slower, "her motion" is her facing
+     float overwrite_margin_deg = 10.0f;   // A2.3
+     // A2.6 the hitch
+-    float hitch_vy = 1.8f;                // m/s: vy = max(vy, this), once per fixture per breath
++    float hitch_vy = 2.8f;                // m/s: vy = max(vy, this), once per fixture per breath (pass J: rises the
++                                          // old 0.115 m under the new rise gravity; 1.8 at the old one)
+     // 2.5 / A3 the plant
+     std::int32_t plant_startup_steps = 2; // the pose's lead-in; the capsule looks from the press step, so a
+                                           // press on the resolve step is perfect (A3.5's "0 steps before")
+diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp b/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp
+index 3b57a98..a16c2ad 100644
+--- a/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp
++++ b/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp
+@@ -2603,9 +2603,9 @@ void FeelLab::overlay_lines(std::vector<std::string>& state, std::vector<std::st
+     state.push_back(s);
+     // The blind choice is named only here, behind F1 (the director's decision 2).
+     s = "k\xC3\xB6r se\xC3\xA7im / blind choice: ";
+-    s += runup_choice_ == 1 ? "run-up 1 (0.11 s)" : (runup_choice_ == 2 ? "run-up 2 (0.14 s)" : "run-up -");
++    s += runup_choice_ == 1 ? "run-up 1 (0.09 s)" : (runup_choice_ == 2 ? "run-up 2 (0.12 s)" : "run-up -");
+     s += " \xC2\xB7 ";
+-    s += length_choice_ == 3 ? "length 3 (2.25 m)" : (length_choice_ == 4 ? "length 4 (2.5 m)" : (length_choice_ == 5 ? "length 5 (2.8 m)" : "length -"));
++    s += length_choice_ == 3 ? "length 3 (2.1 m)" : (length_choice_ == 4 ? "length 4 (2.4 m)" : (length_choice_ == 5 ? "length 5 (2.7 m)" : "length -"));
+     s += "  [" + (preset_.empty() ? std::string("-") : preset_) + "]";
+     state.push_back(s);
+     s = "kamera / camera ";
+@@ -3082,15 +3082,15 @@ void append_measures(std::string& out, const LabMeasures& m) {
+     out += ", retunes (keys 1-5, F5) ";
+     put_i(out, m.retunes);
+     out += "\n";
+-    out += "  time per blind choice: run-up 1 (0.11 s) ";
++    out += "  time per blind choice: run-up 1 (0.09 s) ";
+     put_seconds(out, static_cast<std::int64_t>(m.steps_by_choice[1]));
+-    out += ", 2 (0.14 s) ";
++    out += ", 2 (0.12 s) ";
+     put_seconds(out, static_cast<std::int64_t>(m.steps_by_choice[2]));
+-    out += "; length 3 (2.25 m) ";
++    out += "; length 3 (2.1 m) ";
+     put_seconds(out, static_cast<std::int64_t>(m.steps_by_choice[3]));
+-    out += ", 4 (2.5 m) ";
++    out += ", 4 (2.4 m) ";
+     put_seconds(out, static_cast<std::int64_t>(m.steps_by_choice[4]));
+-    out += ", 5 (2.8 m) ";
++    out += ", 5 (2.7 m) ";
+     put_seconds(out, static_cast<std::int64_t>(m.steps_by_choice[5]));
+     if (m.steps_by_choice[0] > 0u) {
+         out += "; none chosen ";
+diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.h b/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.h
+index 732d1f0..bed7aea 100644
+--- a/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.h
++++ b/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.h
+@@ -72,8 +72,8 @@ constexpr std::int32_t lab_max_lights = 8;                   // point lights of
+ constexpr std::int32_t lab_coat_links = 4;                   // the spring-chain coat tail
+ // The blind choice of the phase A gate (the director's decision 2, 2026-11-27): two independent
+ // choices, never named on screen unless F1 is open. Keys 1 / 2: the run-up (feel.json presets of
+-// group "runup", 0.11 / 0.14 s); keys 3 / 4 / 5: the running jump's length (group "length", 2.25 /
+-// 2.5 / 2.8 m). The active pair is the preset string "<runup>+<length>"; the lab starts on 1 + 4 (the
++// group "runup", 0.09 / 0.12 s since pass J); keys 3 / 4 / 5: the same 1.10 m running jump quicker or
++// slower (group "length": apex on step 29 / 33 / 38, about 2.1 / 2.4 / 2.7 m long). The active pair is the preset string "<runup>+<length>"; the lab starts on 1 + 4 (the
+ // base values). Every switch is a record retune with its step.
+ constexpr std::string_view lab_start_choices = "1+4";
+ constexpr std::int32_t lab_choice_keys = 5;
 diff --git a/Sunturn/Source/Sunturn/Shell/SunturnPlayerController.cpp b/Sunturn/Source/Sunturn/Shell/SunturnPlayerController.cpp
 index 045ba56..45ea383 100644
 --- a/Sunturn/Source/Sunturn/Shell/SunturnPlayerController.cpp
@@ -423,10 +503,10 @@ index 0000000..f963807
 +unless it failed, one final gate run per part.
 diff --git a/docs/handoff/reports/feel_lab__J_PROGRESS.md b/docs/handoff/reports/feel_lab__J_PROGRESS.md
 new file mode 100644
-index 0000000..9ba3c1a
+index 0000000..e0fbda0
 --- /dev/null
 +++ b/docs/handoff/reports/feel_lab__J_PROGRESS.md
-@@ -0,0 +1,15 @@
+@@ -0,0 +1,36 @@
 +# Feel lab pass J — progress (J-1 agent)
 +
 +Brief: `docs/handoff/briefs/feel_lab_passJ.md`, J-1 only (J0..J3). Working copy `/home/user/wt/feel-j`.
@@ -442,6 +522,896 @@ index 0000000..9ba3c1a
 +
 +## J1/J2 numbers — not started
 +## J3 — not started
++
++## Update: J0 GREEN (mock green 11 s, mock-selftest green 61 s, 51/51). J1/J2 numbers applied
++- feel.json body + presets + about lines, st_feel.h defaults: run 4.8 / walk 1.5 / run-up 0.09 / stop 9 /
++  skid 10 above 2.5 / apex 1.10 at 33 / stand 0.90 / tap 0.40 / release_min_steps 4 (6x33/47) / fall 51.2
++  (1.6 x derived g_up 32.0) / terminal 15 / air 0.85 / hard 12.7 (free fall 1.575 m) / light recovery 2 /
++  standstill assist 3.3; feedback landing 6.03 / 9.05 / 5.28 (x sqrt(51.2/22.5)). Presets: 2 = 0.12 s;
++  3 = steps 29, fall 65.62, term 16.98, hard 14.2; 5 = steps 38, fall 39.11, term 13.11, hard 11.05.
++- Harness used for measurements: scratchpad h/arcs.cpp (not in the repo).
++- NEXT: core tests (`make -C native test JOBS=3`): 31 failing tests to re-derive (test_body, test_feel,
++  test_strike, test_feedback), then demo tests, scripts, records, ACTION, picture, gate, docs.
++
++## Update: core tests GREEN (`make -C native test JOBS=3`: 6 configs, 373 tests, 0 failed)
++- Re-derived (comments carry the derivation): test_body (renamed number-named tests: run_accel_11_steps,
++  stop_9_steps, running_jump_apex_1_10_step_33_length_2_4, standing_jump_apex_0_90, standstill_assist_3_3,
++  min_jump_0_40_released_at_step_4, running_tap_min_jump_0_40, strike_at_10_release_at_12_apex_1_10,
++  landing_light_from_1_10_recovery_2, light_up_to_1_55_hard_from_1_6), test_feel (blind choices, pinned bits),
++  test_strike (sweep 85 % of 4.8, A3.5 rise 0.30, hitch retimed 23 steps, digests), test_feedback (landing
++  speeds, trace hashes).
++- Extra derived change: strike hitch_vy 1.8 -> 2.8 (keeps the hitch's 0.115 m lift under g_up 32; 1.8 would
++  lift 0.048 m). feel.json strike about + st_feel.h comment say so. ACTION 2.5 hitch cell to update.
++- NEXT: `make -C native/demo test`, then scripts A/B, records, probe_feel, ACTION, picture.
+diff --git a/native/demo/feel_script.cpp b/native/demo/feel_script.cpp
+index 77399a0..298d985 100644
+--- a/native/demo/feel_script.cpp
++++ b/native/demo/feel_script.cpp
+@@ -202,7 +202,7 @@ std::int32_t Playthrough::play() {
+             ++frames;
+         }
+         line("  0 -> " + fixed(static_cast<double>(lab_.body().vel.x), 2) + " m/s in " + st::fmt_int(frames * 2) +
+-             " steps (2.3: 13 +- 1; counted in whole frames of 2 steps)");
++             " steps (2.3: 11 +- 1; counted in whole frames of 2 steps)");
+         hold(move_in(1.0f), 0.2f);
+         const float x0 = x();
+         const std::uint32_t s0 = lab_.steps();
+@@ -212,7 +212,7 @@ std::int32_t Playthrough::play() {
+             ++guard;
+         }
+         line("  stop from " + fixed(static_cast<double>(p0.run_speed), 2) + " m/s: " + st::fmt_int(static_cast<std::int64_t>(lab_.steps() - s0)) +
+-             " steps, skid " + fixed(static_cast<double>(x() - x0), 3) + " m (2.3: 14 +- 1, 0.10 +- 0.02)");
++             " steps, skid " + fixed(static_cast<double>(x() - x0), 3) + " m (2.3: 9 +- 1, 0.10 +- 0.02)");
+         hold(move_in(-1.0f), 0.35f);
+         hold(move_in(1.0f), 0.3f);   // the turn: input against her velocity (the turn skid pose)
+         stop_and_settle();
+@@ -228,14 +228,14 @@ std::int32_t Playthrough::play() {
+     {
+         go_to(31.0f, true);
+         track();
+-        jump(1.0f / 60.0f, 0.0f);   // a tap: released after 2 steps; the cut acts from step 6 (A1.4)
++        jump(1.0f / 60.0f, 0.0f);   // a tap: released after 2 steps; the cut acts from step 4 (A1.4, pass J)
+         wait_grounded(2.0f);
+-        line("  tap: apex " + fixed(static_cast<double>(track_top_ - track_ground_), 3) + " m (A1.4: minimum 0.35 +- 0.02)");
++        line("  tap: apex " + fixed(static_cast<double>(track_top_ - track_ground_), 3) + " m (A1.4: minimum 0.40 +- 0.02)");
+         stop_and_settle();
+         track();
+         jump(0.6f, 0.0f);
+         wait_grounded(2.0f);
+-        line("  standing jump held: apex " + fixed(static_cast<double>(track_top_ - track_ground_), 3) + " m (2.3: 0.50 +- 0.01)");
++        line("  standing jump held: apex " + fixed(static_cast<double>(track_top_ - track_ground_), 3) + " m (2.3: 0.90 +- 0.01)");
+         stop_and_settle();
+         go_to(30.6f, true);
+         stdemo::LabInput in = move_in(1.0f);
+@@ -243,7 +243,7 @@ std::int32_t Playthrough::play() {
+         in.jump_held = true;
+         frame(in);
+         line("  standstill assist: a standing jump with the stick held leaves at vx " +
+-             fixed(static_cast<double>(lab_.body().vel.x), 2) + " m/s (2.3: 2.5)");
++             fixed(static_cast<double>(lab_.body().vel.x), 2) + " m/s (2.3: 3.3)");
+         in.jump_pressed = false;
+         while (!grounded()) {
+             frame(in);
+@@ -268,7 +268,10 @@ std::int32_t Playthrough::play() {
+     }
+ 
+     // ---------------------------------------------------------------------------------------------
+-    heading("3. the 0.6 m wall (a standing jump mantles it) and the garden steps (3 x 0.18 m)", "sec3_wall_steps");
++    // pass J: a held standing jump (0.90 m) now clears the 0.6 m wall; a tap (0.40 m, 0.20 m under the lip)
++    // is what mantles it, so the mark still proves "onto the wall by a mantle"
++    heading("3. the 0.6 m wall (a tap toward it mantles it; a held standing jump clears it) and the garden steps (3 x 0.18 m)",
++            "sec3_wall_steps");
+     {
+         go_to(33.30f, true);
+         stdemo::LabInput in = move_in(1.0f);
+@@ -276,6 +279,7 @@ std::int32_t Playthrough::play() {
+         in.jump_held = true;
+         frame(in);
+         in.jump_pressed = false;
++        in.jump_held = false;
+         for (std::int32_t i = 0; i < 90 && !grounded(); ++i) {
+             frame(in);
+         }
+@@ -287,7 +291,7 @@ std::int32_t Playthrough::play() {
+     }
+ 
+     // ---------------------------------------------------------------------------------------------
+-    heading("4. the 1.2 m ledge: a running jump from the terrace misses it by 0.25 m and mantles (2.3)", "sec4_ledge_mantle");
++    heading("4. the 1.2 m ledge: a running jump from the terrace misses it by 0.10 m and mantles (2.3)", "sec4_ledge_mantle");
+     {
+         go_to(35.8f, true);
+         run_until(36.25f, 1.0f);
+@@ -382,7 +386,8 @@ std::int32_t Playthrough::play() {
+     }
+ 
+     // ---------------------------------------------------------------------------------------------
+-    heading("10. the step block S: a standing jump mantles 0.6 m; the mantle cancelled by a jump from step 24", "sec10_mantle_cancel");
++    // pass J: a held standing jump (0.90 m) now clears the 0.6 m block; a tap toward it mantles it
++    heading("10. the step block S: a tap toward it mantles 0.6 m; the mantle cancelled by a jump from step 24", "sec10_mantle_cancel");
+     {
+         go_to(45.50f, true);
+         stdemo::LabInput in = move_in(1.0f);
+@@ -390,6 +395,7 @@ std::int32_t Playthrough::play() {
+         in.jump_held = true;
+         frame(in);
+         in.jump_pressed = false;
++        in.jump_held = false;
+         for (std::int32_t i = 0; i < 30 && lab_.body().phase != st::BodyPhase::Mantle; ++i) {
+             frame(in);
+         }
+@@ -405,10 +411,11 @@ std::int32_t Playthrough::play() {
+     }
+ 
+     // ---------------------------------------------------------------------------------------------
+-    heading("11. block H: a running jump from S mantles 1.0 m; the 1.6 m drop at walking speed is hard (no roll)", "sec11_drop_hard");
++    // pass J: a running jump (1.10 m) now clears the 1.0 m block; a standing jump (0.90 m, 0.10 m under the lip,
++    // the standstill assist carrying her to the wall) mantles it
++    heading("11. block H: a standing jump from S mantles 1.0 m; the 1.6 m drop at walking speed is hard (no roll)", "sec11_drop_hard");
+     {
+-        go_to(45.95f, true);
+-        run_until(46.35f, 1.0f);
++        go_to(46.40f, true);
+         jump(0.4f, 1.0f);
+         for (std::int32_t i = 0; i < 90 && !grounded(); ++i) {
+             frame(move_in(1.0f));
+@@ -477,12 +484,12 @@ std::int32_t Playthrough::play() {
+         go_to(54.8f, true);
+         run_until(56.0f, 1.0f);
+         track();
+-        jump(1.0f / 60.0f, 1.0f);   // released after 2 steps; the cut acts from step 6
++        jump(1.0f / 60.0f, 1.0f);   // released after 2 steps; the cut acts from step 4 (pass J)
+         while (!grounded()) {
+             frame(move_in(1.0f));
+         }
+         line("  running tap at " + fixed(static_cast<double>(lab_.body().vel.x), 2) + " m/s: apex " +
+-             fixed(static_cast<double>(track_top_ - track_ground_), 3) + " m (A1.4: minimum 0.35 +- 0.02)");
++             fixed(static_cast<double>(track_top_ - track_ground_), 3) + " m (A1.4: minimum 0.40 +- 0.02)");
+         stop_and_settle();
+     }
+ 
+diff --git a/native/demo/test_feel_lab.cpp b/native/demo/test_feel_lab.cpp
+index e2c8103..468f91f 100644
+--- a/native/demo/test_feel_lab.cpp
++++ b/native/demo/test_feel_lab.cpp
+@@ -289,7 +289,7 @@ void test_update_loop(Suite& s) {
+         t.update(1.0f / 60.0f, LabInput(), keys);
+         top = st::max_of(top, t.body().pos.y);
+     }
+-    s.expect(std::fabs(top - 0.35f) <= 0.02f, "a tap inside one frame is a minimum jump: apex " + f3(static_cast<double>(top)));
++    s.expect(std::fabs(top - 0.40f) <= 0.02f, "a tap inside one frame is a minimum jump (pass J: 0.40 m): apex " + f3(static_cast<double>(top)));
+ }
+ 
+ // ACTION 2.2 Move: the circular deadzone 0.30, the length clamp, the 3-step blowback filter.
+@@ -545,28 +545,29 @@ void test_presets_and_reload(Suite& s) {
+     st::FeelReport rep;
+     s.expect(lab.preset() == "1+4" && lab.runup_choice() == 1 && lab.length_choice() == 4, "the lab starts on 1 + 4");
+     const st::FeelBody base = lab.numbers();
+-    s.expect(lab.select_preset(2, rep), "key 2 selects the 0.14 s run-up");
+-    s.expect(lab.preset() == "2+4" && std::fabs(lab.numbers().run_accel_time - 0.14f) < 1.0e-6f, "key 2: run-up 0.14 s, length kept (" + lab.preset() + ")");
++    // pass J: run-up 0.09 / 0.12 s; keys 3 / 4 / 5 = apex on step 29 / 33 / 38 (about 2.1 / 2.4 / 2.7 m)
++    s.expect(lab.select_preset(2, rep), "key 2 selects the 0.12 s run-up");
++    s.expect(lab.preset() == "2+4" && std::fabs(lab.numbers().run_accel_time - 0.12f) < 1.0e-6f, "key 2: run-up 0.12 s, length kept (" + lab.preset() + ")");
+     {
+         st::FeelBody back = lab.numbers();
+         back.run_accel_time = base.run_accel_time;
+         s.expect(st::feel_body_diff(back, base).empty(), "key 2 changes nothing but the run-up: " + st::feel_body_diff(back, base));
+     }
+     s.expect(lab.preset_flash(), "a short 'setting chosen' shows (without a number)");
+-    s.expect(lab.select_preset(3, rep) && lab.preset() == "2+3" && lab.numbers().jump_apex_steps == 42 &&
+-                 std::fabs(lab.numbers().run_accel_time - 0.14f) < 1.0e-6f,
+-             "key 3: length 2.25 m (apex at step 42), the run-up choice kept (" + lab.preset() + ")");
+-    s.expect(lab.select_preset(5, rep) && lab.preset() == "2+5" && lab.numbers().jump_apex_steps == 52, "key 5: length 2.8 m (apex at step 52)");
+-    s.expect(lab.select_preset(1, rep) && lab.preset() == "1+5" && std::fabs(lab.numbers().run_accel_time - 0.11f) < 1.0e-6f &&
+-                 lab.numbers().jump_apex_steps == 52,
+-             "key 1: run-up back to 0.11 s, length 5 kept");
++    s.expect(lab.select_preset(3, rep) && lab.preset() == "2+3" && lab.numbers().jump_apex_steps == 29 &&
++                 std::fabs(lab.numbers().run_accel_time - 0.12f) < 1.0e-6f,
++             "key 3: length 2.1 m (apex at step 29), the run-up choice kept (" + lab.preset() + ")");
++    s.expect(lab.select_preset(5, rep) && lab.preset() == "2+5" && lab.numbers().jump_apex_steps == 38, "key 5: length 2.7 m (apex at step 38)");
++    s.expect(lab.select_preset(1, rep) && lab.preset() == "1+5" && std::fabs(lab.numbers().run_accel_time - 0.09f) < 1.0e-6f &&
++                 lab.numbers().jump_apex_steps == 38,
++             "key 1: run-up back to 0.09 s, length 5 kept");
+     s.expect(!lab.select_preset(6, rep) && !lab.select_preset(0, rep) && lab.preset() == "1+5", "keys outside 1-5 do nothing");
+     std::vector<std::string> state;
+     std::vector<std::string> tun;
+     lab.overlay_lines(state, tun);
+     bool named = false;
+     for (const std::string& l : state) {
+-        if (l.find("run-up 1 (0.11 s)") != std::string::npos && l.find("length 5 (2.8 m)") != std::string::npos) named = true;
++        if (l.find("run-up 1 (0.09 s)") != std::string::npos && l.find("length 5 (2.7 m)") != std::string::npos) named = true;
+     }
+     s.expect(named, "the F1 overlay (and only it) names both choices");
+     st::FeelReport bad;
+@@ -576,7 +577,7 @@ void test_presets_and_reload(Suite& s) {
+     s.expect(lab.numbers().jump_apex_steps == before, "and changes nothing");
+     st::FeelReport ok;
+     s.expect(lab.reload_feel(text, ok), "F5 with the real feel.json reloads (keeping the choices)");
+-    s.expect(lab.numbers().jump_apex_steps == 52 && lab.preset() == "1+5", "the choices stay across F5");
++    s.expect(lab.numbers().jump_apex_steps == 38 && lab.preset() == "1+5", "the choices stay across F5");
+     s.expect(lab.measures().retunes == 5, "every change of numbers is counted (" + st::fmt_int(lab.measures().retunes) + ")");
+     FeelLab none;
+     none.init(stdemo::default_strip(), st::feel_defaults(), "");
+@@ -635,7 +636,7 @@ void test_measures(Suite& s) {
+     cross.overlay_lines(state, tun);
+     bool landing_line = false;
+     for (const std::string& l : state) {
+-        if (l.find("last landing: light 6.5") != std::string::npos) landing_line = true;
++        if (l.find("last landing: light 10.7") != std::string::npos) landing_line = true;  // pass J: P to F lands at 10.7 m/s
+     }
+     s.expect(landing_line, "the F1 overlay shows the last landing's class and speed");
+     s.expect(tun.size() == st::feel_body_field_count() + 1u, "the F1 overlay lists every live tunable (" + st::fmt_int(static_cast<std::int64_t>(tun.size())) + ")");
+diff --git a/native/tests/test_body.cpp b/native/tests/test_body.cpp
+index ddefed0..3b7bbbb 100644
+--- a/native/tests/test_body.cpp
++++ b/native/tests/test_body.cpp
+@@ -95,7 +95,7 @@ using body_test::Rig;
+ 
+ // ---- 2.3 ground movement ----
+ 
+-ST_TEST(body_2_3_run_accel_13_steps) {
++ST_TEST(body_2_3_run_accel_11_steps) {
+     Rig r(body_test::flat());
+     r.place(0.0f, 0.0f);
+     std::int32_t n = 0;
+@@ -103,22 +103,23 @@ ST_TEST(body_2_3_run_accel_13_steps) {
+         r.step(body_test::moving(1.0f));
+         ++n;
+     }
+-    ST_EXPECT(n >= 12 && n <= 14);  // 0 -> 3.6 m/s in 13 +- 1
+-    ST_EXPECT_NEAR(r.s.vel.x, 3.6f, 1e-5);
++    // pass J: 0 -> 4.8 m/s in 0.09 s = 10.8 steps, so on step 11 (11 +- 1)
++    ST_EXPECT(n >= 10 && n <= 12);
++    ST_EXPECT_NEAR(r.s.vel.x, 4.8f, 1e-5);
+ }
+ 
+-ST_TEST(body_2_3_stop_14_steps_skid_0_10) {
++ST_TEST(body_2_3_stop_9_steps_skid_0_10) {
+     Rig r(body_test::flat());
+     r.place(0.0f, 0.0f);
+     r.run_up(60);
+-    ST_EXPECT_NEAR(r.s.vel.x, 3.6f, 1e-5);
++    ST_EXPECT_NEAR(r.s.vel.x, 4.8f, 1e-5);  // pass J run speed
+     const float x0 = r.s.pos.x;
+     std::int32_t n = 0;
+     while (r.s.vel.x > 0.0f && n < 100) {
+         r.step(BodyInput{});
+         ++n;
+     }
+-    ST_EXPECT(n >= 13 && n <= 15);                 // stop in 14 +- 1
++    ST_EXPECT(n >= 8 && n <= 10);                  // pass J: stop in 9 +- 1
+     ST_EXPECT_NEAR(r.s.pos.x - x0, 0.10f, 0.02);   // a 0.10 +- 0.02 m skid
+     ST_EXPECT(r.s.vel.x == 0.0f);
+ }
+@@ -127,13 +128,13 @@ ST_TEST(body_2_2_walk_below_0_6_and_walk_key) {
+     Rig r(body_test::flat());
+     r.place(0.0f, 0.0f);
+     for (std::int32_t i = 0; i < 60; ++i) r.step(body_test::moving(0.5f));
+-    ST_EXPECT_NEAR(r.s.vel.x, 1.4f, 1e-5);
++    ST_EXPECT_NEAR(r.s.vel.x, 1.5f, 1e-5);  // pass J walk 1.5, run 4.8
+     BodyInput in = body_test::moving(1.0f);
+     in.walk = true;
+     for (std::int32_t i = 0; i < 60; ++i) r.step(in);
+-    ST_EXPECT_NEAR(r.s.vel.x, 1.4f, 1e-5);
++    ST_EXPECT_NEAR(r.s.vel.x, 1.5f, 1e-5);
+     for (std::int32_t i = 0; i < 60; ++i) r.step(body_test::moving(1.0f));
+-    ST_EXPECT_NEAR(r.s.vel.x, 3.6f, 1e-5);
++    ST_EXPECT_NEAR(r.s.vel.x, 4.8f, 1e-5);
+ }
+ 
+ ST_TEST(body_2_3_turn_bonus_and_skid_pose) {
+@@ -142,8 +143,8 @@ ST_TEST(body_2_3_turn_bonus_and_skid_pose) {
+     r.run_up(60);
+     r.step(body_test::moving(-1.0f));
+     ST_EXPECT(r.had(BodyEventKind::TurnSkid));
+-    ST_EXPECT(r.s.turn_skid_left == 22);
+-    const float dv = 3.6f - r.s.vel.x;
++    ST_EXPECT(r.s.turn_skid_left == 10);  // pass J: 10 steps (from run speed, above 2.5 m/s)
++    const float dv = 4.8f - r.s.vel.x;
+     ST_EXPECT_NEAR(dv, r.t.run_accel * 1.75f / 120.0f, 1e-4);  // +75 % while input opposes velocity
+     ST_EXPECT(r.s.facing == -1);
+ }
+@@ -158,7 +159,7 @@ ST_TEST(body_A7_6_run_cap_bonus_table) {
+     r.place(0.0f, 0.0f);
+     r.s.run_cap_bonus = run_cap_bonus_for_links(p, 8);
+     r.run_up(80);
+-    ST_EXPECT_NEAR(r.s.vel.x, 4.5f, 1e-4);
++    ST_EXPECT_NEAR(r.s.vel.x, 5.7f, 1e-4);  // pass J: run 4.8 + the full bonus 0.9
+ }
+ 
+ // ---- 2.3 / A1.4 / A1.5 the jump ----
+@@ -205,15 +206,17 @@ void no_extra(std::int32_t, BodyInput&) {}
+ 
+ }  // namespace body_test
+ 
+-ST_TEST(body_2_3_running_jump_apex_0_95_step_47_length_2_5) {
++ST_TEST(body_2_3_running_jump_apex_1_10_step_33_length_2_4) {
+     Rig r(body_test::flat());
+     r.place(0.0f, 0.0f);
+     r.run_up(60);
+     const body_test::JumpResult j = body_test::do_jump(r, 1.0f, [](std::int32_t) { return true; }, body_test::no_extra);
+-    ST_EXPECT_NEAR(j.apex, 0.95f, 0.01);
+-    ST_EXPECT(j.apex_step >= 46 && j.apex_step <= 48);
+-    ST_EXPECT_NEAR(j.length, 2.5f, 0.1);
+-    ST_EXPECT(j.landing_speed < 7.2f);  // every jump lands light
++    // pass J: apex 1.10 m on step 33; length = 4.8 m/s x (33 rise + 17 fall steps) / 120 = 2.40 m (the
++    // ruling's "about 2.5 m": 4 % short, inside its 10 %); landing at about 10.7 m/s
++    ST_EXPECT_NEAR(j.apex, 1.10f, 0.01);
++    ST_EXPECT(j.apex_step >= 32 && j.apex_step <= 34);
++    ST_EXPECT_NEAR(j.length, 2.4f, 0.1);
++    ST_EXPECT(j.landing_speed < r.t.p.hard_landing_speed);  // every jump lands light
+ }
+ 
+ ST_TEST(body_2_3_takeoff_within_1_step) {
+@@ -229,77 +232,79 @@ ST_TEST(body_2_3_takeoff_within_1_step) {
+     ST_EXPECT(e != nullptr && e->detail == static_cast<std::uint8_t>(TakeoffKind::Jump));
+ }
+ 
+-ST_TEST(body_2_3_standing_jump_apex_0_50) {
++ST_TEST(body_2_3_standing_jump_apex_0_90) {
+     Rig r(body_test::flat());
+     r.place(0.0f, 0.0f);
+     const body_test::JumpResult j = body_test::do_jump(r, 0.0f, [](std::int32_t) { return true; }, body_test::no_extra);
+-    ST_EXPECT_NEAR(j.apex, 0.50f, 0.01);
++    ST_EXPECT_NEAR(j.apex, 0.90f, 0.01);  // pass J
+     ST_EXPECT_NEAR(j.length, 0.0f, 1e-6);
+ }
+ 
+-ST_TEST(body_2_3_standstill_assist_2_5) {
+-    // a standing jump with the stick held leaves at 2.5 m/s but keeps a standing jump's height
++ST_TEST(body_2_3_standstill_assist_3_3) {
++    // a standing jump with the stick held leaves at 3.3 m/s (pass J: the old 2.5 / 3.6 of run speed x 4.8)
++    // but keeps a standing jump's height
+     Rig r(body_test::flat());
+     r.place(0.0f, 0.0f);
+     const body_test::JumpResult j = body_test::do_jump(r, 1.0f, [](std::int32_t) { return true; }, body_test::no_extra);
+-    ST_EXPECT_NEAR(j.apex, 0.50f, 0.01);
+-    ST_EXPECT(j.length > 2.5f * 0.5f);
++    ST_EXPECT_NEAR(j.apex, 0.90f, 0.01);
++    ST_EXPECT(j.length > 3.3f * 0.45f);  // at least 3.3 m/s over the 0.45 s of a standing jump's air
+     Rig r2(body_test::flat());
+     r2.place(0.0f, 0.0f);
+     BodyInput in = body_test::moving(1.0f);
+     in.jump_pressed = true;
+     in.jump_held = true;
+     r2.step(in);
+-    ST_EXPECT_NEAR(r2.s.vel.x, 2.5f, 1e-5);
++    ST_EXPECT_NEAR(r2.s.vel.x, 3.3f, 1e-5);
+ }
+ 
+-ST_TEST(body_A1_4_min_jump_0_35_released_at_step_6) {
++ST_TEST(body_A1_4_min_jump_0_40_released_at_step_4) {
++    // pass J: release_min_steps 4 (the old 6 of 47 rise steps scaled to 33: 6 x 33 / 47 = 4.2), min 0.40 m
+     Rig r(body_test::flat());
+     r.place(0.0f, 0.0f);
+-    // held for the first 6 steps of rise, released from then on
+-    const body_test::JumpResult j = body_test::do_jump(r, 0.0f, [](std::int32_t k) { return k <= 6; }, body_test::no_extra);
+-    ST_EXPECT_NEAR(j.apex, 0.35f, 0.02);
+-    // released at once: the cut still waits for 6 steps of rise -> the same minimum
++    // held for the first 4 steps of rise, released from then on
++    const body_test::JumpResult j = body_test::do_jump(r, 0.0f, [](std::int32_t k) { return k <= 4; }, body_test::no_extra);
++    ST_EXPECT_NEAR(j.apex, 0.40f, 0.02);
++    // released at once: the cut still waits for 4 steps of rise -> the same minimum
+     Rig r2(body_test::flat());
+     r2.place(0.0f, 0.0f);
+     const body_test::JumpResult j2 = body_test::do_jump(r2, 0.0f, [](std::int32_t k) { return k <= 1; }, body_test::no_extra);
+     ST_EXPECT_NEAR(j2.apex, j.apex, 1e-6);
+ }
+ 
+-ST_TEST(body_A1_4_running_tap_min_jump_0_35) {
++ST_TEST(body_A1_4_running_tap_min_jump_0_40) {
+     // The director's decision 1 (2026-11-27): the minimum jump is an outcome for every jump, not only
+-    // a standing one: a RUNNING jump released at step 6 also peaks at 0.35 +- 0.02 (it rose 0.63 m
+-    // with one cut gravity derived from the standing jump), and so does one released at once.
+-    for (std::int32_t release = 1; release <= 6; release += 5) {
++    // a standing one: a RUNNING jump released at release_min_steps also peaks at the minimum +- 0.02
++    // (pass J: 0.40 m, released at step 4), and so does one released at once.
++    for (std::int32_t release = 1; release <= 4; release += 3) {
+         Rig r(body_test::flat());
+         r.place(0.0f, 0.0f);
+         r.run_up(60);
+-        ST_EXPECT_NEAR(r.s.vel.x, 3.6f, 1e-5);
++        ST_EXPECT_NEAR(r.s.vel.x, 4.8f, 1e-5);
+         const body_test::JumpResult j =
+             body_test::do_jump(r, 1.0f, [release](std::int32_t k) { return k <= release; }, body_test::no_extra);
+-        ST_EXPECT_NEAR(j.apex, 0.35f, 0.02);
++        ST_EXPECT_NEAR(j.apex, 0.40f, 0.02);
+     }
+     // the cut gravity lies between the standing and the running one at a half-speed take-off
+     const BodyTuning t = derive_body_tuning(FeelBody{});
+     ST_EXPECT(t.g_cut_run > t.g_cut);
+     ST_EXPECT_NEAR(jump_cut_gravity(t, 0.0f), t.g_cut, 1e-6);
+-    ST_EXPECT_NEAR(jump_cut_gravity(t, 3.6f), t.g_cut_run, 1e-6);
++    ST_EXPECT_NEAR(jump_cut_gravity(t, 4.8f), t.g_cut_run, 1e-6);
+     ST_EXPECT_NEAR(jump_cut_gravity(t, 9.0f), t.g_cut_run, 1e-6);
+-    // held, the running jump still reaches 0.95
++    // held, the running jump still reaches 1.10
+     Rig h(body_test::flat());
+     h.place(0.0f, 0.0f);
+     h.run_up(60);
+     const body_test::JumpResult full = body_test::do_jump(h, 1.0f, [](std::int32_t) { return true; }, body_test::no_extra);
+-    ST_EXPECT_NEAR(full.apex, 0.95f, 0.01);
++    ST_EXPECT_NEAR(full.apex, 1.10f, 0.01);
+ }
+ 
+-ST_TEST(body_A1_4_strike_at_10_release_at_12_apex_0_95) {
++ST_TEST(body_A1_4_strike_at_10_release_at_12_apex_1_10) {
+     // control: the release alone cuts the running jump
+     Rig a(body_test::flat());
+     a.place(0.0f, 0.0f);
+     a.run_up(60);
+     const body_test::JumpResult cut = body_test::do_jump(a, 1.0f, [](std::int32_t k) { return k < 12; }, body_test::no_extra);
+-    ST_EXPECT(cut.apex < 0.85f);
++    ST_EXPECT(cut.apex < 1.00f);  // pass J: released at 12 of 33 rise steps it peaks well under 1.10
+     // the strike pressed at step 10 locks the arc at full height
+     Rig b(body_test::flat());
+     b.place(0.0f, 0.0f);
+@@ -310,14 +315,14 @@ ST_TEST(body_A1_4_strike_at_10_release_at_12_apex_0_95) {
+             in.strike_pressed = k == 10;
+             in.strike_held = k >= 10 && k < 14;
+         });
+-    ST_EXPECT_NEAR(full.apex, 0.95f, 0.01);
++    ST_EXPECT_NEAR(full.apex, 1.10f, 0.01);
+     // so does the cap
+     Rig c(body_test::flat());
+     c.place(0.0f, 0.0f);
+     c.run_up(60);
+     const body_test::JumpResult capped = body_test::do_jump(
+         c, 1.0f, [](std::int32_t k) { return k < 12; }, [](std::int32_t k, BodyInput& in) { in.cap_pressed = k == 10; });
+-    ST_EXPECT_NEAR(capped.apex, 0.95f, 0.01);
++    ST_EXPECT_NEAR(capped.apex, 1.10f, 0.01);
+ }
+ 
+ ST_TEST(body_A1_5_fixed_arc_held_and_unheld_same_apex) {
+@@ -403,7 +408,9 @@ ST_TEST(body_2_3_coyote_14_steps_gravity_x0_3_for_10) {
+                 const float dv = prev_vy - r.s.vel.y;
+                 const float g = r.t.p.fall_gravity / 120.0f;
+                 if (k <= 10) ST_EXPECT_NEAR(dv, g * 0.3f, 1e-5);   // x0.3 for its first 10 steps
+-                if (k == 11) ST_EXPECT_NEAR(dv, g * 0.65f, 1e-5);  // then the apex hang (|vy| < 0.8)
++                // then full fall gravity (pass J): after 10 steps at x0.3, |vy| = 10 x 0.3 x 51.2 / 120 = 1.28 m/s,
++                // already above the hang's 0.8 (at the old 22.5 it was 0.56, inside the hang: x0.65)
++                if (k == 11) ST_EXPECT_NEAR(dv, g, 1e-5);
+             }
+             prev_vy = r.s.vel.y;
+         }
+@@ -539,11 +546,11 @@ void hang_beside_wall(Rig& r, float below_at_start) {
+ }  // namespace body_test
+ 
+ ST_TEST(body_2_3_mantle_0_30_below_lip_43_steps_cancel_from_24) {
+-    // one step of gravity from rest lowers her ~1 mm: start 0.298 -> 0.299 below (mantles),
+-    // 0.301 -> 0.302 below (falls)
++    // one step of gravity from rest lowers her 51.2 x 0.65 (the hang) / 120^2 = 2.3 mm (pass J; it was ~1 mm):
++    // start 0.297 -> 0.2993 below (mantles), 0.298 -> 0.3003 below (falls)
+     {
+         Rig r(body_test::mantle_wall());
+-        body_test::hang_beside_wall(r, 0.298f);
++        body_test::hang_beside_wall(r, 0.297f);
+         ST_EXPECT(r.s.phase == BodyPhase::Airborne);
+         r.step(body_test::moving(1.0f));
+         ST_EXPECT(r.had(BodyEventKind::Mantled));
+@@ -562,7 +569,7 @@ ST_TEST(body_2_3_mantle_0_30_below_lip_43_steps_cancel_from_24) {
+     }
+     {
+         Rig r(body_test::mantle_wall());
+-        body_test::hang_beside_wall(r, 0.301f);
++        body_test::hang_beside_wall(r, 0.298f);
+         r.step(body_test::moving(1.0f));
+         ST_EXPECT(!r.had(BodyEventKind::Mantled));
+         ST_EXPECT(r.s.phase == BodyPhase::Airborne);
+@@ -659,33 +666,35 @@ Landing drop_from(Rig& r, float move, std::int32_t run_steps) {
+ 
+ }  // namespace body_test
+ 
+-ST_TEST(body_2_3_landing_light_from_0_95_recovery_4) {
+-    Rig r(body_test::ledge(0.95f));
+-    r.place(-0.3f, 0.95f);
++ST_TEST(body_2_3_landing_light_from_1_10_recovery_2) {
++    // pass J: a fall of the running jump's own 1.10 m lands light, recovery 2 steps
++    Rig r(body_test::ledge(1.10f));
++    r.place(-0.3f, 1.10f);
+     const body_test::Landing l = body_test::drop_from(r, 0.3f, 0);
+     ST_EXPECT(l.landed && l.cls == LandingClass::Light);
+-    ST_EXPECT(l.speed < 7.2f);
+-    ST_EXPECT(r.s.recovery_left == 4);
++    ST_EXPECT(l.speed < 12.7f);
++    ST_EXPECT(r.s.recovery_left == 2);
+     std::int32_t n = 0;
+     while (r.s.recovery_left > 0 && n < 50) {
+         r.step(BodyInput{});
+         ++n;
+     }
+-    ST_EXPECT(n == 4);
++    ST_EXPECT(n == 2);
+ }
+ 
+-ST_TEST(body_2_3_light_up_to_1_15_hard_from_1_6_recovery_12) {
++ST_TEST(body_2_3_light_up_to_1_55_hard_from_1_6_recovery_12) {
+     {
+-        Rig r(body_test::ledge(1.15f));
+-        r.place(-0.3f, 1.15f);
++        // pass J: hard_landing_speed 12.7 = a free fall of 1.575 m at 51.2 m/s^2
++        Rig r(body_test::ledge(1.55f));
++        r.place(-0.3f, 1.55f);
+         const body_test::Landing l = body_test::drop_from(r, 0.3f, 0);
+-        ST_EXPECT(l.landed && l.cls == LandingClass::Light);  // "falls up to 1.15 m" stay light
++        ST_EXPECT(l.landed && l.cls == LandingClass::Light);  // "falls up to 1.55 m" stay light
+     }
+     Rig r(body_test::ledge(1.6f));
+     r.place(-0.3f, 1.6f);
+     const body_test::Landing l = body_test::drop_from(r, 0.3f, 0);
+     ST_EXPECT(l.landed && l.cls == LandingClass::Hard);
+-    ST_EXPECT(l.speed >= 7.2f);
++    ST_EXPECT(l.speed >= 12.7f);
+     ST_EXPECT(r.s.recovery_left == 12);
+     std::int32_t n = 0;
+     float prev_vx = r.s.vel.x;
+@@ -709,14 +718,14 @@ ST_TEST(body_2_3_roll_from_1_6_forward_2_6_steps_38_cancel_8) {
+     ST_EXPECT(l.landed && l.cls == LandingClass::Roll);
+     ST_EXPECT(r.had(BodyEventKind::Rolled));
+     ST_EXPECT(r.s.phase == BodyPhase::Roll);
+-    ST_EXPECT_NEAR(r.s.vel.x, 3.6f * 0.9f, 1e-4);  // 90 % of speed kept
++    ST_EXPECT_NEAR(r.s.vel.x, 4.8f * 0.9f, 1e-4);  // 90 % of speed kept (pass J run 4.8)
+     std::int32_t n = 0;
+     bool ended = false;
+     while (!ended && n < 100) {
+         r.step(body_test::moving(1.0f));
+         ++n;
+         ended = r.had(BodyEventKind::RollEnded);
+-        if (!ended) ST_EXPECT_NEAR(r.s.vel.x, 3.6f * 0.9f, 1e-4);
++        if (!ended) ST_EXPECT_NEAR(r.s.vel.x, 4.8f * 0.9f, 1e-4);
+     }
+     ST_EXPECT(n == 38);
+     // cancel: a jump pressed on roll step 7 is held and fires on step 8; on step 8 it fires at once
+@@ -769,7 +778,7 @@ ST_TEST(body_2_3_roll_boundary_2_6_m_s_ground_speed) {
+ ST_TEST(body_2_3_pelvis_drop_range) {
+     const FeelBody p;
+     ST_EXPECT_NEAR(landing_pelvis_drop(p, 0.0f), 0.05f, 1e-6);
+-    ST_EXPECT_NEAR(landing_pelvis_drop(p, 9.5f), 0.25f, 1e-6);
++    ST_EXPECT_NEAR(landing_pelvis_drop(p, 15.0f), 0.25f, 1e-6);  // full drop at terminal speed (pass J 15)
+     ST_EXPECT_NEAR(landing_pelvis_drop(p, 50.0f), 0.25f, 1e-6);
+ }
+ 
+@@ -1117,10 +1126,10 @@ ST_TEST(body_A1_6_held_down_keeps_velocity_16_steps) {
+     down.down = true;  // the stick straight down: no x
+     for (std::int32_t k = 1; k <= 16; ++k) {
+         r.step(down);
+-        ST_EXPECT_NEAR(r.s.vel.x, 3.6f, 1e-6);
++        ST_EXPECT_NEAR(r.s.vel.x, 4.8f, 1e-6);  // pass J run speed
+     }
+     r.step(down);
+-    ST_EXPECT(r.s.vel.x < 3.6f);
++    ST_EXPECT(r.s.vel.x < 4.8f);
+     ST_EXPECT(stick_in_down_cone(0.0f, -1.0f));
+     ST_EXPECT(stick_in_down_cone(0.35f, -0.5f));
+     ST_EXPECT(!stick_in_down_cone(0.71f, -0.71f));  // a 45 degree diagonal is not down (2.2)
+@@ -1202,7 +1211,7 @@ ST_TEST(body_edge_coyote_off_a_moving_support) {
+     }
+     ST_EXPECT(r.s.arc == ArcKind::WalkOff);
+     const float world_vx = r.s.vel.x;
+-    ST_EXPECT(world_vx > 3.6f + 1.9f);  // her run plus the cart's speed
++    ST_EXPECT(world_vx > 4.8f + 1.9f);  // her run (pass J 4.8) plus the cart's speed
+     for (std::int32_t i = 0; i < 10; ++i) r.step(body_test::moving(1.0f));
+     BodyInput in = body_test::moving(1.0f);
+     in.jump_pressed = true;
+@@ -1268,7 +1277,8 @@ ST_TEST(body_edge_step_up_needs_headroom) {
+     open.segments.pop_back();
+     Rig q(open);
+     q.place(0.0f, 0.0f);
+-    for (std::int32_t k = 0; k < 240; ++k) q.step(body_test::moving(1.0f));
++    // 160 steps: at 4.8 m/s (pass J) 240 steps would carry her past the steps' end at x 9 (~6.3 m in 160)
++    for (std::int32_t k = 0; k < 160; ++k) q.step(body_test::moving(1.0f));
+     ST_EXPECT_NEAR(q.s.pos.y, 0.18f, 1e-5);
+ }
+ 
+diff --git a/native/tests/test_feedback.cpp b/native/tests/test_feedback.cpp
+index d6f1ffe..7566d90 100644
+--- a/native/tests/test_feedback.cpp
++++ b/native/tests/test_feedback.cpp
+@@ -754,7 +754,7 @@ ST_TEST(feedback_6_1_link_bonus_cap_and_link_5_plant_under_the_socket_release_on
+     BodyEvent land;
+     land.kind = BodyEventKind::Landed;
+     land.detail = static_cast<std::uint8_t>(LandingClass::Light);
+-    land.speed = 5.0f;
++    land.speed = 7.5f;   // pass J: between landing_min_speed 6.03 and landing_k_from 9.05 (was 5.0 of 4 .. 6)
+     be.push(land);
+     feedback_begin_step(r.s);
+     feedback_body_events(r.s, r.t, be, r.ctx);
+@@ -780,17 +780,20 @@ ST_TEST(feedback_6_1_zero_at_once_on_pause_focus_loss_and_hush) {
+ 
+ ST_TEST(feedback_6_1_landing_by_fall_speed) {
+     const FeelFeedback t;
+-    ST_EXPECT_EQ(landing_pattern(t, 3.9f, false).piece_count, 0);   // nothing below 4 m/s
+-    const RumblePattern l5 = landing_pattern(t, 5.0f, false);
++    // pass J: the speeds are the old 4 / 6 / 3.5 x sqrt(51.2 / 22.5) = 6.03 / 9.05 / 5.28 (the same fall heights
++    // under the heavier fall); the probes move with them: 3.9 -> 6.0, 5.0 -> 7.5, the hard threshold 7.2 -> 12.7,
++    // the full level 9.5 -> 15 (terminal speed, past 9.05 + 5.28 = 14.33)
++    ST_EXPECT_EQ(landing_pattern(t, 6.0f, false).piece_count, 0);   // nothing below 6.03 m/s
++    const RumblePattern l5 = landing_pattern(t, 7.5f, false);
+     ST_EXPECT_EQ(l5.piece_count, 1);
+     ST_EXPECT(l5.pieces[0].peak == 0.15f && l5.pieces[0].hold == 8 && l5.pieces[0].release == 6);
+-    const RumblePattern l72 = landing_pattern(t, 7.2f, true);
++    const RumblePattern l72 = landing_pattern(t, 12.7f, true);
+     ST_EXPECT_EQ(l72.piece_count, 2);
+-    const float k = (7.2f - 6.0f) / 3.5f;
++    const float k = (12.7f - 9.05f) / 5.28f;
+     ST_EXPECT(l72.pieces[0].peak == 0.15f + 0.55f * k);
+     ST_EXPECT_EQ(l72.pieces[0].hold, static_cast<std::int32_t>(8.0f + 8.0f * k + 0.5f));
+     ST_EXPECT(l72.pieces[1].motor == FeedbackMotor::High && l72.pieces[1].peak == 0.20f && l72.pieces[1].hold == 4);
+-    const RumblePattern l95 = landing_pattern(t, 9.5f, true);
++    const RumblePattern l95 = landing_pattern(t, 15.0f, true);
+     ST_EXPECT_NEAR(l95.pieces[0].peak, 0.70, 1e-6);
+     ST_EXPECT_EQ(l95.pieces[0].hold, 16);
+     // through the body's events: a hard landing also kicks the camera 3 cm down
+@@ -834,7 +837,8 @@ ST_TEST(feedback_R2_spring_landing_thump_at_most_0_6_and_under_the_spring) {
+     const FeelFeedback t;
+     ST_EXPECT(t.spring_landing_factor == 0.6f);
+     for (std::int32_t perfect = 0; perfect < 2; ++perfect) {
+-        for (float speed = 4.0f; speed <= 9.5f; speed += 0.25f) {
++        // pass J: from landing_min_speed to the full level, 6.03 .. 14.33 m/s (was 4 .. 9.5)
++        for (float speed = 6.25f; speed <= 14.25f; speed += 0.25f) {
+             Rig r;
+             // the spring's pulse (through the mixer, as the plant plays it)
+             const FeedbackOut spring_out = r.hit(plant(perfect != 0));
+@@ -884,7 +888,7 @@ ST_TEST(feedback_R2_spring_landing_thump_at_most_0_6_and_under_the_spring) {
+                 out_low = st::max_of(out_low, q.low);
+                 out_high = st::max_of(out_high, q.high);
+             }
+-            // an ordinary landing at the same speed (hard from 7.2 m/s, as the body would class it)
++            // an ordinary landing at the same speed (hard from 12.7 m/s, as the body would class it)
+             const RumblePattern ordinary = landing_pattern(t, speed, speed >= FeelBody{}.hard_landing_speed);
+             ST_EXPECT(land_low <= t.spring_landing_factor * rumble_pattern_peak(ordinary, FeedbackMotor::Low) + 1e-6f);
+             ST_EXPECT(land_high <= t.spring_landing_factor * rumble_pattern_peak(ordinary, FeedbackMotor::High) + 1e-6f);
+@@ -1351,7 +1355,9 @@ ST_TEST(feedback_trace_equality_pinned_across_configurations) {
+                  static_cast<unsigned long long>(h_on), static_cast<unsigned long long>(h_reduced),
+                  static_cast<unsigned long long>(h_off));
+     ST_EXPECT(h_on != h_off);
+-    ST_EXPECT(h_on == 0x6c813e703bc0d458ull);
+-    ST_EXPECT(h_reduced == 0xb9f1a9a81b3bc973ull);   // round 2: Reduced halves the rolling cap too (was 14cacebd685bc60b)
+-    ST_EXPECT(h_off == 0xdc2c3619f9b00de8ull);
++    // pass J (2026-11-28): the landing speeds 6.03 / 9.05 / 5.28 moved all three (were 6c813e703bc0d458,
++    // b9f1a9a81b3bc973, dc2c3619f9b00de8); the same in every configuration
++    ST_EXPECT(h_on == 0x8083a84e5c72d97bull);
++    ST_EXPECT(h_reduced == 0xa81f6e5733e7f428ull);   // round 2: Reduced halves the rolling cap too (was 14cacebd685bc60b)
++    ST_EXPECT(h_off == 0x530e44421ac03027ull);
+ }
+diff --git a/native/tests/test_feel.cpp b/native/tests/test_feel.cpp
+index c90096d..e8eb377 100644
+--- a/native/tests/test_feel.cpp
++++ b/native/tests/test_feel.cpp
+@@ -138,9 +138,12 @@ std::int32_t runup_steps(const BodyTuning& t) {
+ }  // namespace feel_test
+ 
+ // The director's decision 2 (2026-11-27): the blind choice is two independent choices. Keys 1 / 2
+-// switch the run-up between 0.11 and 0.14 s and change nothing else; keys 3 / 4 / 5 switch the
+-// running jump's length between 2.25, 2.5 and 2.8 m and change nothing else (the same apex, the x1.8
+-// fall rule, landing classes scaled so the same falls stay light and hard).
++// switch the run-up and change nothing else; keys 3 / 4 / 5 switch the running jump's timing and change
++// nothing else (the same apex, the fall rule, landing classes scaled so the same falls stay light and hard).
++// Pass J (2026-11-28) re-centred them: run-up 0.09 / 0.12 s; the same 1.10 m apex on step 29 / 33 / 38 with
++// fall gravity 1.6 x its own rise gravity, so at 4.8 m/s the running jump is 4.8 x (29 + 15) / 120 = 2.08,
++// 4.8 x (33 + 17) / 120 = 2.40 and 4.8 x (38 + 20) / 120 = 2.72 m long (rise + fall steps on the strip's
++// integrator): the want_length row below is 2.1 / 2.4 / 2.7 at the old +- 0.1.
+ ST_TEST(feel_blind_choices_runup_and_length) {
+     const std::string text = feel_test::feel_text();
+     std::vector<FeelPresetInfo> presets;
+@@ -163,14 +166,14 @@ ST_TEST(feel_blind_choices_runup_and_length) {
+     ST_EXPECT_STR(feel_body_diff(start.body, base.body), "");
+     // run-up: only run_accel_time differs, in every length
+     const char* const lengths[3] = {"3", "4", "5"};
+-    const float want_length[3] = {2.25f, 2.5f, 2.8f};
++    const float want_length[3] = {2.1f, 2.4f, 2.7f};
+     for (std::size_t l = 0; l < 3; ++l) {
+         Feel a;
+         Feel b;
+         ST_EXPECT(parse_feel(text, std::string("1+") + lengths[l], a, rep));
+         ST_EXPECT(parse_feel(text, std::string("2+") + lengths[l], b, rep));
+-        ST_EXPECT_NEAR(a.body.run_accel_time, 0.11f, 1e-6);
+-        ST_EXPECT_NEAR(b.body.run_accel_time, 0.14f, 1e-6);
++        ST_EXPECT_NEAR(a.body.run_accel_time, 0.09f, 1e-6);
++        ST_EXPECT_NEAR(b.body.run_accel_time, 0.12f, 1e-6);
+         FeelBody b_back = b.body;
+         b_back.run_accel_time = a.body.run_accel_time;
+         ST_EXPECT_STR(feel_body_diff(a.body, b_back), "");
+@@ -178,17 +181,18 @@ ST_TEST(feel_blind_choices_runup_and_length) {
+         const BodyTuning tb = derive_body_tuning(b.body);
+         const std::int32_t na = feel_test::runup_steps(ta);
+         const std::int32_t nb = feel_test::runup_steps(tb);
+-        ST_EXPECT(na >= 12 && na <= 14);  // 13 +- 1 (0.11 s = 13.2 steps)
+-        ST_EXPECT(nb >= 16 && nb <= 18);  // 0.14 s = 16.8 steps
++        ST_EXPECT(na >= 10 && na <= 12);  // 11 +- 1 (0.09 s = 10.8 steps)
++        ST_EXPECT(nb >= 14 && nb <= 16);  // 15 +- 1 (0.12 s = 14.4 steps)
+         // length: the same for both run-ups (the run-up changes nothing else)
+         const float la = feel_test::jump_length(ta);
+         const float lb = feel_test::jump_length(tb);
+         ST_EXPECT_NEAR(la, want_length[l], 0.1);
+         ST_EXPECT_NEAR(la, lb, 1e-4);
+         // every length keeps the apex, the fall rule, and the same falls light / hard (2.3)
+-        ST_EXPECT_NEAR(simulate_arc_rise(ta, ta.v0_run, -1, nullptr), 0.95f, 0.01);
++        ST_EXPECT_NEAR(simulate_arc_rise(ta, ta.v0_run, -1, nullptr), 1.10f, 0.01);
+         ST_EXPECT_NEAR(a.body.fall_gravity / ta.g_up, base.body.fall_gravity / derive_body_tuning(base.body).g_up, 0.005);
+-        ST_EXPECT(feel_test::walk_off_class(ta, 1.15f) == LandingClass::Light);
++        // pass J: falls up to 1.5 m light in every timing, the strip's 1.6 m drop hard (feel.json's about lines)
++        ST_EXPECT(feel_test::walk_off_class(ta, 1.5f) == LandingClass::Light);
+         ST_EXPECT(feel_test::walk_off_class(ta, 1.6f) == LandingClass::Hard);
+         // a length choice touches only the length fields
+         FeelBody only_len = a.body;
+@@ -207,7 +211,7 @@ ST_TEST(feel_blind_choices_runup_and_length) {
+     ST_EXPECT(!parse_feel(text, "1+", f, rep));
+     ST_EXPECT_STR(f.preset, "1+4");
+     std::string twice = text;
+-    replace_all(twice, "\"run_accel_time\": 0.14", "\"run_accel_time\": 0.14, \"fall_gravity\": 20");
++    replace_all(twice, "\"run_accel_time\": 0.12", "\"run_accel_time\": 0.12, \"fall_gravity\": 20");
+     ST_EXPECT(!parse_feel(twice, "2+3", f, rep));
+     ST_EXPECT(!rep.errors.empty() && contains(rep.errors[0], "also set by another preset"));
+     ST_EXPECT(parse_feel(twice, "2+4", f, rep));  // alone it is a legal (if mixed) preset
+@@ -271,10 +275,12 @@ ST_TEST(feel_derived_constants_pinned_as_bits) {
+     // run_accel g_up g_cut g_cut_run v0_run v0_stand stop_mult stop_sub floor_slope_tan apex_table_max_vy
+     // and an FNV-1a 64 of the apex table's 256 floats
+     const char* const want[4] = {
+-        "4202e8ba 416582c9 41ccb6dc 42a2f916 40a823b6 4073fa65 3f4c5c52 3d049d43 3f800000 4145cb9f cc3c8086fb0e20ac",
+-        "41cdb6db 416582c9 41ccb6dc 42a2f916 40a823b6 4073fa65 3f4c5c52 3d049d43 3f800000 4145cb9f cc3c8086fb0e20ac",
+-        "4202e8ba 418dd222 4202828c 42ee1c36 40bb646f 4088142d 3f4c5c52 3d049d43 3f800000 415a1998 93d0102a39fbd8ff",
+-        "4202e8ba 413de5db 41a20bf0 4271a2e6 40989e90 405ca10d 3f4c5c52 3d049d43 3f800000 41355d37 d0efef4a7e2e55a2",
++        // pass J (2026-11-28): the new defaults and presets moved every row (run_accel 0x42555555 = 53.33 =
++        // 4.8 / 0.09; g_up 0x420004d7 = 32.005; 2+4: 4.8 / 0.12 = 40.0); the same on gcc and clang
++        "42555555 420004d7 42e41e08 432466e6 41081768 40f67d8f 3f48ded6 3e06834e 3f800000 418fc648 9eafb8fdd53316f7",
++        "42200001 420004d7 42e41e08 432466e6 41081768 40f67d8f 3f48ded6 3e06834e 3f800000 418fc648 9eafb8fdd53316f7",
++        "42555555 42240d65 43244354 43741cd8 411a7532 410c1074 3f48ded6 3e06834e 3f800000 41a1b312 2435a443b20119e6",
++        "42555555 41c38c18 42a13650 42dd9938 40ed5cf8 40d70b9c 3f48ded6 3e06834e 3f800000 417d5035 c687e670aab4fd90",
+     };
+     for (std::size_t i = 0; i < 4; ++i) {
+         Feel f;
+@@ -300,9 +306,9 @@ ST_TEST(feel_bad_reload_changes_nothing) {
+     ST_EXPECT(!parse_feel(bad, "", f, rep));
+     ST_EXPECT(!rep.errors.empty() && contains(rep.errors[0], "run_sped"));
+     ST_EXPECT(feel_body_equal(f.body, before.body) && f.preset == "2");
+-    // out of range (36 for 3.6)
++    // out of range (48 for 4.8)
+     bad = text;
+-    replace_all(bad, "\"run_speed\": 3.6", "\"run_speed\": 36");
++    replace_all(bad, "\"run_speed\": 4.8", "\"run_speed\": 48");
+     ST_EXPECT(!parse_feel(bad, "", f, rep));
+     ST_EXPECT(feel_body_equal(f.body, before.body));
+     // a fraction for a step count
+@@ -317,7 +323,7 @@ ST_TEST(feel_bad_reload_changes_nothing) {
+     ST_EXPECT(feel_body_equal(f.body, before.body) && f.preset == "2");
+     // a cross-field rule
+     bad = text;
+-    replace_all(bad, "\"jump_apex_stand\": 0.5", "\"jump_apex_stand\": 1.5");
++    replace_all(bad, "\"jump_apex_stand\": 0.9", "\"jump_apex_stand\": 1.5");
+     ST_EXPECT(!parse_feel(bad, "", f, rep));
+ }
+ 
+@@ -327,7 +333,7 @@ ST_TEST(feel_partial_file_warns_and_uses_defaults) {
+     ST_EXPECT(parse_feel("{\"version\": 1, \"body\": {\"run_speed\": 4.0}}", "", f, rep));
+     ST_EXPECT(!rep.warnings.empty());
+     ST_EXPECT_NEAR(f.body.run_speed, 4.0f, 1e-6);
+-    ST_EXPECT_NEAR(f.body.walk_speed, 1.4f, 1e-6);
++    ST_EXPECT_NEAR(f.body.walk_speed, 1.5f, 1e-6);  // the compiled default (pass J)
+ }
+ 
+ ST_TEST(feel_text_hash_ignores_crlf) {
+@@ -348,7 +354,7 @@ ST_TEST(feel_field_table_round_trip) {
+     ST_EXPECT(!feel_body_set(b, 0, -1.0f));
+     std::string lines;
+     append_feel_body_lines(lines, b);
+-    ST_EXPECT(contains(lines, "run_speed 3.6\n"));
++    ST_EXPECT(contains(lines, "run_speed 4.8\n"));
+ }
+ 
+ ST_TEST(feel_collision_json_core_delta_10_2) {
+diff --git a/native/tests/test_strike.cpp b/native/tests/test_strike.cpp
+index 456e737..ed404e9 100644
+--- a/native/tests/test_strike.cpp
++++ b/native/tests/test_strike.cpp
+@@ -214,7 +214,7 @@ ST_TEST(strike_feel_bad_value_changes_nothing) {
+     ST_EXPECT(!rep.errors.empty() && contains(rep.errors[0], "strike.ground_radius"));
+     ST_EXPECT(feel_strike_equal(g.strike, f.strike));
+     std::string unknown = text;
+-    replace_all(unknown, "\"hitch_vy\": 1.8", "\"hitch_vy\": 1.8, \"hitch_vx\": 1");
++    replace_all(unknown, "\"hitch_vy\": 2.8", "\"hitch_vy\": 2.8, \"hitch_vx\": 1");
+     ST_EXPECT(!parse_feel(unknown, "", g, rep));
+     std::string field_table_ok;
+     append_feel_strike_lines(field_table_ok, FeelStrike{});
+@@ -512,7 +512,9 @@ ST_TEST(strike_A3_4_iron_1_0_m_below_resolves_within_0_15_and_reaches_top_plus_1
+ }
+ 
+ namespace strike_test {
+-// Rising to 0.08 m above top + 1.0, then falling onto iron at top 1.0: press the plant on step `press`
++// Rising to 0.30 m above top + 1.0, then falling onto iron at top 1.0: press the plant on step `press`
++// (pass J: the rise was 0.08 m; under the heavier 51.2 fall it left 32 steps to the resolve, too few for the
++// press 40 steps before it; 0.30 m gives about 47)
+ // (with down); returns the step of the resolve (or -1) and its grade and the apex reached after it.
+ struct PlantRun {
+     std::int32_t resolve = -1;
+@@ -523,7 +525,7 @@ PlantRun plant_run(std::int32_t press) {
+     Rig r;
+     add_iron(r.w, Vec2{0.0f, 1.0f}, false, true);
+     r.place(0.0f, 2.0f);
+-    launch_body(r.b, r.bt, 0.08f, 0.0f, r.bev);
++    launch_body(r.b, r.bt, 0.30f, 0.0f, r.bev);
+     PlantRun out;
+     for (std::int32_t n = 1; n <= 300; ++n) {
+         r.step(n == press ? strike_press(true) : none());
+@@ -792,8 +794,9 @@ struct SpringLanding {
+ };
+ // A 0.6 m bollard at x 0 standing on y 0; the floor under it at floor_y (0, or -2.0: "a further drop").
+ // She falls from rest at feet 1.6 (1.0 m above the bollard's top) and presses the plant on step `press`.
+-// hitch: an air sweep is pressed 36 steps after the resolve, near the apex, at a bell beside her (a hitch after
+-// the spring lifts her higher in the same stretch).
++// hitch: an air sweep is pressed 23 steps after the resolve, near the apex, at a bell beside her (a hitch after
++// the spring lifts her higher in the same stretch). Pass J: an ordinary spring's 1.0 m rise now takes 31 steps
++// (was 48), so the old 36 of 48 (three quarters of the rise) is 23 of 31.
+ SpringLanding spring_landing(std::int32_t press, float floor_y, bool hitch = false) {
+     Rig r;
+     r.c.segments[0].a.y = floor_y;
+@@ -805,7 +808,7 @@ SpringLanding spring_landing(std::int32_t press, float floor_y, bool hitch = fal
+     for (std::int32_t n = 1; n <= 900; ++n) {
+         BodyInput in = none();
+         if (n == press) in = strike_press(true);
+-        if (hitch && out.resolve > 0 && n == out.resolve + 36) in = strike_press(false);
++        if (hitch && out.resolve > 0 && n == out.resolve + 23) in = strike_press(false);
+         r.step(in);
+         for (std::int32_t i = 0; i < r.bev.count; ++i) {
+             const BodyEvent& e = r.bev.items[static_cast<std::size_t>(i)];
+@@ -833,7 +836,7 @@ ST_TEST(spring_R2_ordinary_spring_off_a_0_6_m_bollard_lands_light) {
+     const strike_test::SpringLanding s = strike_test::spring_landing(1, 0.0f);
+     ST_EXPECT(s.resolve > 11 && !s.perfect && s.launches == 1 && s.landed);
+     ST_EXPECT_NEAR(s.apex, 1.6f, 0.01);                      // the bollard's top + 1.00: a 1.6 m fall to the floor
+-    ST_EXPECT(s.landing.speed >= 7.2f);                     // by speed alone this landing would be hard ...
++    ST_EXPECT(s.landing.speed >= FeelBody{}.hard_landing_speed);  // by speed alone this landing would be hard (pass J: 12.7) ...
+     ST_EXPECT(s.landing.detail == static_cast<std::uint8_t>(LandingClass::Light));   // ... after a spring it is light
+     ST_EXPECT(s.landing.spring == 1);                       // marked: after an ordinary spring
+     ST_EXPECT_EQ(s.recovery, FeelBody{}.light_recovery_steps);
+@@ -910,7 +913,7 @@ ST_TEST(spring_R2_a_jump_or_fixed_arc_with_no_spring_is_unchanged) {
+                 }
+             }
+         }
+-        ST_EXPECT(landed && landing.speed >= 7.2f);
++        ST_EXPECT(landed && landing.speed >= FeelBody{}.hard_landing_speed);  // pass J: 12.7 (was the literal 7.2)
+         ST_EXPECT(landing.detail == static_cast<std::uint8_t>(LandingClass::Hard) && landing.spring == 0);
+         ST_EXPECT(r.b.spring == 0);
+     }
+@@ -1263,17 +1266,17 @@ ST_TEST(strike_2_5_grounded_sweep_keeps_her_running_at_85_percent) {
+     BodyInput run;
+     run.move = 1.0f;
+     for (std::int32_t n = 0; n < 40; ++n) r.step(run);
+-    ST_EXPECT_NEAR(r.b.vel.x, 3.6f, 1e-4);
++    ST_EXPECT_NEAR(r.b.vel.x, 4.8f, 1e-4);   // pass J run speed
+     BodyInput sw = run;
+     sw.strike_pressed = true;
+     r.step(sw);
+     for (std::int32_t n = 0; n < 20; ++n) {
+-        ST_EXPECT(r.b.vel.x <= 0.85f * 3.6f + 1e-4f);
+-        ST_EXPECT(r.b.vel.x >= 0.85f * 3.6f - 1e-4f);
++        ST_EXPECT(r.b.vel.x <= 0.85f * 4.8f + 1e-4f);
++        ST_EXPECT(r.b.vel.x >= 0.85f * 4.8f - 1e-4f);
+         r.step(run);
+     }
+     for (std::int32_t n = 0; n < 40; ++n) r.step(run);
+-    ST_EXPECT_NEAR(r.b.vel.x, 3.6f, 1e-4);
++    ST_EXPECT_NEAR(r.b.vel.x, 4.8f, 1e-4);
+ }
+ 
+ ST_TEST(strike_A2_6_hitch_once_per_fixture_per_breath) {
+@@ -1283,7 +1286,7 @@ ST_TEST(strike_A2_6_hitch_once_per_fixture_per_breath) {
+     r.step(strike_test::strike_press());
+     ST_EXPECT(r.until(StrikeEventKind::Hitch, strike_test::none(), 12) > 0);
+     ST_EXPECT(r.get(StrikeEventKind::Hitch).point == bell);
+-    ST_EXPECT_NEAR(r.b.vel.y, 1.8f, 1e-5);
++    ST_EXPECT_NEAR(r.b.vel.y, 2.8f, 1e-5);  // pass J: hitch_vy 2.8 (the old 0.115 m lift under the new rise gravity)
+     ST_EXPECT(r.b.arc == ArcKind::Fixed);
+     // the same bell again in the same airborne stretch: it sings, no second hitch
+     for (std::int32_t n = 0; n < 20; ++n) r.step(strike_test::none());
+@@ -1616,7 +1619,8 @@ ST_TEST(strike_determinism_same_inputs_same_trace_and_digest) {
+     ST_EXPECT(contains(traces[0], "contact:"));
+     // pinned across configurations (review finding 13): the strike's float geometry and the body's
+     const std::uint64_t th = strike_test::fnv_text(traces[0]);
+-    if (th != 0xd3c37c8aefa2cc6aull || digests[0] != 0xae7d7d0b7438bfabull) {
++    // pass J (2026-11-28): the new body numbers and hitch_vy 2.8 moved both (were d3c37c8aefa2cc6a / ae7d7d0b7438bfab)
++    if (th != 0x787a163b726e3e46ull || digests[0] != 0x142f1c49e0443290ull) {
+         ::st_test::fail(__FILE__, __LINE__, cat({"strike trace hash ", strike_test::hex64(th), " digest ", strike_test::hex64(digests[0])}));
+     }
+ }
 diff --git a/native/ue_stubs/gen_stubs.py b/native/ue_stubs/gen_stubs.py
 index 028f8e8..800c5af 100644
 --- a/native/ue_stubs/gen_stubs.py
