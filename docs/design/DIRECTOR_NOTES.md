@@ -1309,4 +1309,17 @@ directions sheet again (labelled as a target picture), he wrote: **"ters lale gร
   no input (a start-x switch or a short scripted record per place); it goes into pass L's merge or the pass after.
 - **Both helpers now wait for him:** the first for his typed approval of the generator calls (the figure, at most
   12; the street kit's second round, at most 19), the second no longer needs him unless the silent path fails.
+- **22:00 UTC, the helper's paused report** (`docs/handoff/pc_runs/2026-11-28/feel_lab_roundK2/REPORT.md`, with
+  one true capture): `-RenderOffScreen` gives a correct 1920x1080 capture and no game window; what took his focus
+  twice was the console that `-log` opens. **Ruled:** a third try without `-log`, under a watchdog that ends the
+  game at once if any window of its process becomes visible or takes the foreground; no fourth try while he is
+  there. **The capture itself** (committed K2 look, zone-2 start): the purple is gone, posts and figure read pale
+  against the street, the houses hold; the strip is now WARM, not neutral (lane 47.8 / 39.0 / 31.8). The tuning
+  goes on by the silent path, with one more knob: the strip's own tints under `statics` in `probe_feel.json`
+  (`#4B4741` wall and blocks, `#3A3B3E` lane top). **Round K2 is shortened: no cook and no zip**; the next build
+  (round L, the living body) carries the tuned values, one cook instead of two.
+- **What I saw in that capture as a director (for the pass after L):** the lower third of the screen is one flat
+  dark slab. The street behind is a painting and the strip in front is still boxes. Step three of ยง34 grows by one
+  item: the strip's front faces and top take the street's own stone (picture cards cut to each block's face from
+  one long wall picture, so the stone runs on across the gaps), before the generated lamp posts.
 
