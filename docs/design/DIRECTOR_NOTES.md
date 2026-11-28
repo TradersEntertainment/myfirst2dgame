@@ -1217,3 +1217,19 @@ exists on the PC: `Gundondu_0.1.0_7ac105d.zip`, 251 MB (proof table: 0 of everyt
   backdrop is present (fog, tints, exposure) as DATA the helper can tune live; a play-plane key; the title's
   colour on a dark sky; zone 1's pillar off the title. Then step three.
 - **For the owner tonight:** `Hisset.bat` and the zip both open the street. He tries it himself first.
+
+## 38. Pass K2 is merged: the dusk look as data (2026-11-28, 20:40 UTC)
+
+Report `docs/handoff/reports/feel_lab__K2_final.md`; gate green in all twelve steps on `19d06f6`
+(`docs/handoff/reports/feel_lab__K2_gate_19d06f6.txt`). The agent MEASURED the purple in round K's capture: the lane
+is (41.5, 10.5, 28.2) in sRGB, almost no green: the dusk row's shadow offset, its pink fog and pink sky light.
+The posts were dark because the only light near dusk stood behind the scene.
+- `probe_feel.json` gains `look` (read only with a backdrop, applied after the hour's sky): fog scaled to a
+  tenth and grey, sky light cool-neutral, a neutral grade with no shadow tint, and a KEY for the play plane from
+  the moon's own light (1.4 lux, cool-neutral, 32 degrees up, from the camera's left). The strip's chalk is paler
+  at dusk. The words take the cream ink whenever the sky is dark. Zone 1's end wall is drawn lower (collision
+  unchanged). The three records' digests did not move.
+- **All values are reasoned, none measured**: PC round K2 tunes them with F5 against four numbers (lane and wall
+  neutral within 6 %; each post at least 1.6 times the wall behind it; the house row within 10 % of the
+  reference; the figure as the posts), reports the values back, and makes the zip again.
+- Open in the engine: whether the key moves the exposure and so the cards; whether the cards stay unlit by it.

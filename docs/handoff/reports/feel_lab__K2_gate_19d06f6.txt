@@ -1,0 +1,17 @@
+Linux gate (tools/ci/gate.sh --head) on commit 19d06f6 (feel lab pass K2, the dusk look as data), 2026-11-28 ~20:35 UTC
+
+| step | result | seconds | what |
+|---|---|---:|---|
+| tree | green | 0 | needed files in HEAD |
+| tree-wt | green | 0 | untracked needed files |
+| core | green | 225 | lint + 6 configs |
+| mock | green | 12 | shell vs stubs |
+| mock-selftest | green | 61 | mutations caught |
+| setup | green | 3 | editor setup tests |
+| data | green | 55 | schemas + V1..V18 |
+| sim-check | green | 4 | st_sim --check-data |
+| sim-clips | green | 1 | st_sim --check-clips |
+| solve | green | 2 | st_sim --solve-all |
+| assets | green | 0 | cozykit validate |
+| toolchain | green | 0 | pins vs PC report |
+| **total** | **green** | 363 | mode head, HEAD 19d06f6 |
