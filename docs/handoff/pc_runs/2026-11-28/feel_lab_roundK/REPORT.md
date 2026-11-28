@@ -2,10 +2,10 @@
 
 **Sahip için (Türkçe):**
 1. **`Hisset.bat`a çift tıklayınca artık şeridin arkasında akşam sokağı görünüyor:** mavi kapılı ev, FIRIN, BAKKAL, merdivenli yeşil ev. Kutular yok.
-2. **Yeni zip hazır:** `C:\Sunturn\Sunturn\Saved\Builds\Gundondu_0.1.0_7ac105d.zip` (**251 MB**). İçinde sokak da var. Eski üç zip `GONDERME_…` adını aldı; onları gönderme.
+2. **Yeni zip hazır (ölçülen parlaklıkla):** `C:\Sunturn\Sunturn\Saved\Builds\Gundondu_0.1.0_6452296.zip` (**251 MB**). İçinde sokak da var. Diğer dört zip `GONDERME_…` adını aldı; onları gönderme.
    Arkadaşlara göndermeden önce bir kez kendin dene. Başka bir Windows kullanıcısıyla deneme hâlâ yapılmadı.
 3. **Hâlâ zayıf olan:** resim biraz karanlık ve morumsu. Şeridin direkleri ve babaları koyu duvarların önünde zor seçiliyor.
-   Parlaklık için önerdiğim değer 0.8; bu zip'te henüz 0.5 var.
+   Parlaklık artık ölçtüğüm değerde (0.8).
 
 **Changed in this round:** nothing committed except this report. During the cook, `Gen/Meshes` and the music were
 moved out of Content and back (counts below). `probe_feel.json` was changed only temporarily for the F5 trials and
@@ -129,3 +129,30 @@ All **RESULT OK** on the unchanged J2 digests:
 - **Second Windows user:** not tried (waiting for the owner's sentence).
 
 Nothing is left running.
+
+## Brightness 0.8 and the zip again
+
+- **The pull:** HEAD `6452296`. In code and data, only `Shell/Demo/st_feel_lab.h` (the two default `nits` constants)
+  and `probe_feel.json` (four cards at 0.8) changed.
+- **Build:** `Build.bat SunturnEditor`: **Succeeded, 0 errors, 0 warnings**, 24 s.
+- **`Hisset.bat`:** all four `slot emission` lines say **EmissiveStrength 0.80**. The start still
+  (`street_start_nits0.8_default.jpg`) measures 34.4 in the house area, against 34.3 for my F5 trial at 0.8 and 33.1
+  for the reference. The house row sits as in the trial.
+- **Regression:** record B without keys: `events 95/95 matched, digest e8476e68a6db4556 expected e8476e68a6db4556
+  RESULT OK`.
+- **The zip, as in round K:**
+  - `Gen/Backdrops` (12 files) stayed in. `Gen/Meshes` (349) and the 11 music files moved out and back; the counts
+    match.
+  - `Paketle.bat arkadas`: **BASARILI**, `0.1.0+6452296`, 0 errors, 0 warnings. Build 35.97 s, cook 22.31 s,
+    stage 44.28 s, BuildCookRun 104.21 s.
+  - **Proof:**
+    - 0 hits for `mus_`, `Characters/`, `Mannequin`, `T_UE_Logo`, `Gen/Exp`, `Gen/Meshes`, `Plugins/NNE`, and no
+      onnxruntime or DirectML file;
+    - `Gen/Backdrops/bkd_gurup_` 16, `M_Sunturn_Card` 1, the Interchange glTF parents (`MI_Default_*`) 6;
+    - the staged `probe_feel.json` has four `"nits": 0.8`.
+  - **Smoke test:** a fresh folder, no arguments. The street at dusk with the lamp line; the house area measures
+    34.0 (`zip_start_6452296.jpg`). J struck (`in 1 0 S`); Esc quit. The test folder is deleted.
+- **THE zip: `C:\Sunturn\Sunturn\Saved\Builds\Gundondu_0.1.0_6452296.zip`, 250.7 MB (262,859,868 bytes).**
+- **Renamed:** `Gundondu_0.1.0_7ac105d.zip` → `GONDERME_Gundondu_0.1.0_7ac105d.zip`. All four older zips now start
+  with `GONDERME_`.
+- **Second Windows user:** still waiting for the owner's sentence. Nothing is left running.
