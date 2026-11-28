@@ -126,7 +126,42 @@ const char* look_tint(stdemo::StripLook l) {
 // the lane's top wet dark stone, the walls and blocks dark stone, the lab's own iron a warm pale grey that
 // still reads against the dark picture, brass and the polished patches as they are.
 const char* dusk_lane_top = "#3A3B3E";
-const char* dusk_chalk = "#C2BBAE";
+// Pass K2: the chalk paler (#C2BBAE -> #CFC9BD, albedo ~0.50 -> ~0.58): in the engine (round K) the posts, bars,
+// bollards and sign plates were dark on the dark house row; the key light (look) does most of the work, the paler
+// tint gives the margin where a post stands before a lit wall (post 1 before the lantern). Brass stays brass.
+const char* dusk_chalk = "#CFC9BD";
+// Pass K2: the west end wall (x 26 - 26.6) is drawn only up to y 4 so it no longer runs through the lab's title
+// at the zone-1 start; its collision keeps its 6 m (the strip's collision is written from the blocks, not from the
+// statics), and no body reaches above 3.1 m there (feet 0 + the 1.3 m jump + her 1.7 m), so nothing invisible is met.
+constexpr double end_wall_drawn_top = 4.0;
+
+// Pass K2: probe_feel.json "look" (st_feel_lab.h LabLook), written only with a backdrop. The first values,
+// chosen from the engine still of round K (street_54.jpg) against the reference (street_behind_54.jpg) and from
+// the sky table's dusk row (SunturnProbeSky.cpp): see docs/handoff/reports/feel_lab__K2_final.md.
+std::string look_json() {
+    std::string s = "  \"look\": {\n";
+    s += "    \"about\": \"Pass K2: the street's look over the hour's sky (read only with a backdrop; every field optional, an absent "
+         "field leaves the hour's value; out-of-range values are clamped and named in one log line; F5 reloads). Colours linear "
+         "[r, g, b]. key_* = the sky rig's moon light used as the play plane's key (azimuth 0 = from the camera, + toward screen "
+         "right). Tuned on the PC, regenerated here (feel_tool).\",\n";
+    s += "    \"fog_density_scale\": 0.1,\n";
+    s += "    \"fog_color\": [0.2, 0.21, 0.23],\n";
+    s += "    \"sky_light_intensity\": 1.2,\n";
+    s += "    \"sky_light_tint\": [0.9, 0.94, 1],\n";
+    s += "    \"grade_temperature_k\": 6500,\n";
+    s += "    \"grade_tint\": 0,\n";
+    s += "    \"grade_saturation\": 1,\n";
+    s += "    \"grade_contrast\": 1,\n";
+    s += "    \"grade_gain\": [1, 1, 1],\n";
+    s += "    \"grade_shadow_tint\": [0, 0, 0],\n";
+    s += "    \"grade_highlight_tint\": [0, 0, 0],\n";
+    s += "    \"key_lux\": 1.4,\n";
+    s += "    \"key_color\": [0.8, 0.88, 1],\n";
+    s += "    \"key_elevation_deg\": 32,\n";
+    s += "    \"key_azimuth_deg\": -20\n";
+    s += "  },\n";
+    return s;
+}
 
 const char* look_tint_dusk(stdemo::StripLook l) {
     switch (l) {
@@ -134,7 +169,7 @@ const char* look_tint_dusk(stdemo::StripLook l) {
         case stdemo::StripLook::Stone: return "#4B4741";
         case stdemo::StripLook::Foothold: return "#5E5850";
         case stdemo::StripLook::Void: return "#1C1B1A";
-        case stdemo::StripLook::Dressing: return "#4B4741";
+        case stdemo::StripLook::Dressing: return dusk_chalk;   // K2: with a backdrop only the round dressing posts remain: pale
     }
     return "#4B4741";
 }
@@ -262,7 +297,8 @@ std::string probe_json(const std::vector<stdemo::LabCard>& cards, const std::str
          std::string(dusk ? " Pass K: backdrop = the dusk street's picture tiles as flat cards behind the strip (cozykit/cards.py assets, "
                             "made from " + backdrop_source + "; x / y = the middle of a card's lower edge, z = depth behind the lane, "
                             "nits = its emit_card EmissiveStrength: tune them here and press F5), the strip dressed for dusk, "
-                            "goal_end_hour = where the goal's end slides the sky." : "") + "\",\n";
+                            "goal_end_hour = where the goal's end slides the sky; pass K2: look = the street's look over the hour's sky (fog, grade, "
+                            "the key light), tune it here and press F5." : "") + "\",\n";
     s += "  \"demo\": \"feel_lab\",\n";
     if (dusk) {
         s += "  \"start_hour\": " + num(static_cast<double>(stdemo::lab_backdrop_hour)) + ",\n";
@@ -307,6 +343,7 @@ std::string probe_json(const std::vector<stdemo::LabCard>& cards, const std::str
          "\", \"iron\": \"#5E5A55\", \"glass\": \"#E9EEF0\", \"polish\": \"#F6E7BE\", "
          "\"pigeon\": \"#8E8C8F\"},\n";
     if (dusk) {
+        s += look_json();
         // far to near (the reader sorts again); one line per card
         s += "  \"backdrop\": [\n";
         for (std::size_t i = 0; i < cards.size(); ++i) {
@@ -331,14 +368,16 @@ std::string probe_json(const std::vector<stdemo::LabCard>& cards, const std::str
         const double cx = 0.5 * (static_cast<double>(b.x0) + static_cast<double>(b.x1));
         const double cz = 0.5 * (static_cast<double>(b.z0) + static_cast<double>(b.z1));
         const double w = static_cast<double>(b.x1) - static_cast<double>(b.x0);
-        const double h = static_cast<double>(b.y1) - static_cast<double>(b.y0);
+        const bool west_end = b.solid && b.x1 <= strip.zone1_x0 && static_cast<double>(b.y1) > end_wall_drawn_top;
+        const double top = west_end ? end_wall_drawn_top : static_cast<double>(b.y1);   // drawn top (presentation)
+        const double h = top - static_cast<double>(b.y0);
         const double d = static_cast<double>(b.z1) - static_cast<double>(b.z0);
         items.push_back(std::string("    {\"asset\": \"") + (b.round ? "shape_cylinder" : "shape_cube") + "\", \"pos\": [" + num(cx) + ", " +
                         num(static_cast<double>(b.y0)) + ", " + num(cz) + "], \"scale\": [" + num(w) + ", " + num(h) + ", " + num(d) +
                         "], \"tint\": \"" + (dusk ? look_tint_dusk(b.look) : look_tint(b.look)) + "\"}");
         if (dusk && b.solid && b.look != stdemo::StripLook::Void) {
             // the lane's top: a 1 cm wet-stone skin over the block's top (presentation; the collision is the block's)
-            items.push_back(std::string("    {\"asset\": \"shape_cube\", \"pos\": [") + num(cx) + ", " + num(static_cast<double>(b.y1) - 0.006) +
+            items.push_back(std::string("    {\"asset\": \"shape_cube\", \"pos\": [") + num(cx) + ", " + num(top - 0.006) +
                             ", " + num(cz) + "], \"scale\": [" + num(w) + ", 0.01, " + num(d) + "], \"tint\": \"" + dusk_lane_top + "\"}");
         }
     }

@@ -307,6 +307,7 @@ private:
 	std::vector<stdemo::LabCard> FeelCards;          // pass K: the street's picture cards (far to near)
 	TArray<FSunturnSlotEmission> FeelCardEmission;   // pass K: their emit_card strengths (with the statics)
 	bool bFeelBackdrop = false;                      // pass K: a picture stands behind the strip (HUD in cream)
+	stdemo::LabLook FeelLook;                        // pass K2: probe_feel.json "look" over the hour's sky (only with a backdrop)
 	TArray<FString> FeelSounds;          // phase B: this frame's stand-in contact clicks (LogFeelLab)
 	stdemo::StickShaper FeelStick;       // ACTION 2.2: circular deadzone 0.30, length clamp, blowback filter
 	stdemo::FeelRecorder FeelSession;    // the owner's session, written to Saved/ every 10 s

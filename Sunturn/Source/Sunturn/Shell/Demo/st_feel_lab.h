@@ -213,6 +213,87 @@ void sort_cards_far_to_near(std::vector<LabCard>& cards);
 void backdrop_frame_statics(const std::vector<LabCard>& cards, const std::vector<bool>* present, std::vector<LabStatic>& out,
                             std::vector<std::string>& skipped);
 
+// Pass K2: the street's look as data. probe_feel.json's optional top-level "look" object, read only when a
+// backdrop stands behind the strip, overrides (or, for the fog's density, scales) the frame's sky state after
+// the hour's evaluation, so the pictures, which carry their own air, are not tinted twice. Every field is
+// optional; an absent field leaves the hour's value alone. Colours are linear [r, g, b]. The KEY is the sky
+// rig's moon light (no new light): its lux, colour, elevation and azimuth (the frame carries the moon's
+// direction; azimuth 0 = from the camera, + toward screen right, so the key stands on the camera's side).
+// Presentation only: no digest reads it.
+struct LabLookRgb {
+    float r = 0.0f;
+    float g = 0.0f;
+    float b = 0.0f;
+};
+
+struct LabLook {
+    bool has_fog_density_scale = false;
+    float fog_density_scale = 1.0f;         // x the hour's fog density, [0, 4]
+    bool has_fog_color = false;
+    LabLookRgb fog_color;                   // [0, 4] per channel
+    bool has_sky_light_intensity = false;
+    float sky_light_intensity = 1.0f;       // [0, 10]
+    bool has_sky_light_tint = false;
+    LabLookRgb sky_light_tint;              // [0, 4]
+    bool has_exposure_bias_ev = false;
+    float exposure_bias_ev = 0.0f;          // [-3, 3] (the rig's own clamp)
+    bool has_grade_temperature_k = false;
+    float grade_temperature_k = 6500.0f;    // [1500, 15000]; 6500 = neutral
+    bool has_grade_tint = false;
+    float grade_tint = 0.0f;                // [-1, 1]
+    bool has_grade_saturation = false;
+    float grade_saturation = 1.0f;          // [0, 2]
+    bool has_grade_contrast = false;
+    float grade_contrast = 1.0f;            // [0.5, 1.5]
+    bool has_grade_gain = false;
+    LabLookRgb grade_gain;                  // [0, 4]
+    bool has_grade_shadow_tint = false;
+    LabLookRgb grade_shadow_tint;           // [-0.2, 0.2] (an offset added to the shadows)
+    bool has_grade_highlight_tint = false;
+    LabLookRgb grade_highlight_tint;        // [-0.5, 0.5] (1 + it = the highlights' gain)
+    bool has_key_lux = false;
+    float key_lux = 0.0f;                   // the moon light's lux, [0, 20]
+    bool has_key_color = false;
+    LabLookRgb key_color;                   // [0, 4]
+    bool has_key_elevation_deg = false;
+    float key_elevation_deg = 30.0f;        // [2, 89]
+    bool has_key_azimuth_deg = false;
+    float key_azimuth_deg = 0.0f;           // [-180, 180]
+    bool any() const;
+};
+
+// The part of the frame's sky state the look touches (the shell copies FSunturnSkyState in and out).
+struct LabSkyFields {
+    float fog_density = 0.0f;
+    LabLookRgb fog_color;
+    float sky_light_intensity = 0.0f;
+    LabLookRgb sky_light_tint;
+    float exposure_bias_ev = 0.0f;
+    float grade_temperature_k = 6500.0f;
+    float grade_tint = 0.0f;
+    float grade_saturation = 1.0f;
+    float grade_contrast = 1.0f;
+    LabLookRgb grade_gain;
+    LabLookRgb grade_shadow_tint;
+    LabLookRgb grade_highlight_tint;
+    float moon_lux = 0.0f;
+    LabLookRgb moon_color;
+    float moon_elevation_deg = 0.0f;
+    st::Vec3 moon_dir{0.0f, 1.0f, 0.0f};   // unit, toward the moon (scene space: +X right, +Y up, +Z into the screen)
+};
+
+// probe_feel.json "look". has_backdrop false: the look is empty (and, if the file has one, one message says it
+// is ignored). Not an object: empty, one message. A field of the wrong type is left out (one message each); an
+// unknown field is named (one message, ignored); out-of-range values are clamped and ALL of them are named in
+// ONE message ("look: clamped key_lux 25 -> 20, ..."). Returns true when a look was read.
+bool read_probe_feel_look(const st::json::Value& root, bool has_backdrop, LabLook& look, std::vector<std::string>& messages);
+// Applies the look to the hour's sky (absent fields untouched). The key: lux and colour replace the moon's;
+// an elevation or an azimuth rebuilds the moon's direction (the other angle kept from the hour's direction).
+void apply_lab_look(const LabLook& look, LabSkyFields& sky);
+// The lab's words take the cream ink whenever the sky is dark: a picture behind the strip, the goal's end,
+// or the sky's hour outside the probe's day (sunset 18:00 .. sunrise 06:00 on its arc).
+bool lab_words_cream(bool has_backdrop, bool goal_done, float sky_hour);
+
 // =================================================================================================
 // Input, poses, camera, measures
 // =================================================================================================

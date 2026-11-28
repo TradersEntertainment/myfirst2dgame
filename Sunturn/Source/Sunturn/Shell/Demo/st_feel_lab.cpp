@@ -1280,6 +1280,184 @@ void backdrop_frame_statics(const std::vector<LabCard>& cards, const std::vector
 }
 
 // =================================================================================================
+// Pass K2: the street's look (probe_feel.json "look")
+// =================================================================================================
+namespace lab_look_detail {
+
+struct NumField {
+    const char* key;
+    bool LabLook::*has;
+    float LabLook::*value;
+    float lo;
+    float hi;
+};
+
+struct RgbField {
+    const char* key;
+    bool LabLook::*has;
+    LabLookRgb LabLook::*value;
+    float lo;
+    float hi;
+};
+
+const NumField num_fields[] = {
+    {"fog_density_scale", &LabLook::has_fog_density_scale, &LabLook::fog_density_scale, 0.0f, 4.0f},
+    {"sky_light_intensity", &LabLook::has_sky_light_intensity, &LabLook::sky_light_intensity, 0.0f, 10.0f},
+    {"exposure_bias_ev", &LabLook::has_exposure_bias_ev, &LabLook::exposure_bias_ev, -3.0f, 3.0f},
+    {"grade_temperature_k", &LabLook::has_grade_temperature_k, &LabLook::grade_temperature_k, 1500.0f, 15000.0f},
+    {"grade_tint", &LabLook::has_grade_tint, &LabLook::grade_tint, -1.0f, 1.0f},
+    {"grade_saturation", &LabLook::has_grade_saturation, &LabLook::grade_saturation, 0.0f, 2.0f},
+    {"grade_contrast", &LabLook::has_grade_contrast, &LabLook::grade_contrast, 0.5f, 1.5f},
+    {"key_lux", &LabLook::has_key_lux, &LabLook::key_lux, 0.0f, 20.0f},
+    {"key_elevation_deg", &LabLook::has_key_elevation_deg, &LabLook::key_elevation_deg, 2.0f, 89.0f},
+    {"key_azimuth_deg", &LabLook::has_key_azimuth_deg, &LabLook::key_azimuth_deg, -180.0f, 180.0f},
+};
+
+const RgbField rgb_fields[] = {
+    {"fog_color", &LabLook::has_fog_color, &LabLook::fog_color, 0.0f, 4.0f},
+    {"sky_light_tint", &LabLook::has_sky_light_tint, &LabLook::sky_light_tint, 0.0f, 4.0f},
+    {"grade_gain", &LabLook::has_grade_gain, &LabLook::grade_gain, 0.0f, 4.0f},
+    {"grade_shadow_tint", &LabLook::has_grade_shadow_tint, &LabLook::grade_shadow_tint, -0.2f, 0.2f},
+    {"grade_highlight_tint", &LabLook::has_grade_highlight_tint, &LabLook::grade_highlight_tint, -0.5f, 0.5f},
+    {"key_color", &LabLook::has_key_color, &LabLook::key_color, 0.0f, 4.0f},
+};
+
+constexpr float deg_to_rad = 3.14159265f / 180.0f;
+constexpr float lab_day_from_hour = 6.0f;   // the probe sky's arc: sunrise 06:00 ...
+constexpr float lab_day_to_hour = 18.0f;    // ... sunset 18:00 (SunturnProbeSky.cpp)
+
+float clamp_note(float x, float lo, float hi, const std::string& name, std::string& clamped) {
+    const float c = x < lo ? lo : (x > hi ? hi : x);
+    if (c != x) {
+        clamped += std::string(clamped.empty() ? "" : ", ") + name + " " + st::fmt_num(static_cast<double>(x), 4) + " -> " +
+                   st::fmt_num(static_cast<double>(c), 4);
+    }
+    return c;
+}
+
+}  // namespace lab_look_detail
+
+bool LabLook::any() const {
+    for (const lab_look_detail::NumField& f : lab_look_detail::num_fields) {
+        if (this->*(f.has)) {
+            return true;
+        }
+    }
+    for (const lab_look_detail::RgbField& f : lab_look_detail::rgb_fields) {
+        if (this->*(f.has)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool read_probe_feel_look(const st::json::Value& root, bool has_backdrop, LabLook& look, std::vector<std::string>& messages) {
+    using namespace lab_look_detail;
+    look = LabLook();
+    const st::json::Value* v = root.is_object() ? root.find("look") : nullptr;
+    if (v == nullptr) {
+        return false;
+    }
+    if (!has_backdrop) {
+        messages.push_back("look: ignored (no backdrop behind the strip)");
+        return false;
+    }
+    if (!v->is_object()) {
+        messages.push_back("look: not an object (ignored)");
+        return false;
+    }
+    std::string clamped;
+    for (std::size_t i = 0; i < v->size(); ++i) {
+        const st::json::Member& m = v->member(i);
+        if (m.key == "about") {
+            continue;
+        }
+        bool known = false;
+        for (const NumField& f : num_fields) {
+            if (m.key != f.key) {
+                continue;
+            }
+            known = true;
+            if (!m.value.is_number()) {
+                messages.push_back("look: " + m.key + ": not a number (ignored)");
+                break;
+            }
+            look.*(f.value) = clamp_note(m.value.as_float(0.0f), f.lo, f.hi, m.key, clamped);
+            look.*(f.has) = true;
+            break;
+        }
+        for (const RgbField& f : rgb_fields) {
+            if (known || m.key != f.key) {
+                continue;
+            }
+            known = true;
+            const st::json::Value& a = m.value;
+            if (!a.is_array() || a.size() != 3 || !a.at(0).is_number() || !a.at(1).is_number() || !a.at(2).is_number()) {
+                messages.push_back("look: " + m.key + ": not a colour [r, g, b] (ignored)");
+                break;
+            }
+            LabLookRgb c;
+            c.r = clamp_note(a.at(0).as_float(0.0f), f.lo, f.hi, m.key + "[0]", clamped);
+            c.g = clamp_note(a.at(1).as_float(0.0f), f.lo, f.hi, m.key + "[1]", clamped);
+            c.b = clamp_note(a.at(2).as_float(0.0f), f.lo, f.hi, m.key + "[2]", clamped);
+            look.*(f.value) = c;
+            look.*(f.has) = true;
+            break;
+        }
+        if (!known) {
+            messages.push_back("look: unknown field \"" + m.key + "\" (ignored)");
+        }
+    }
+    if (!clamped.empty()) {
+        messages.push_back("look: clamped " + clamped);
+    }
+    return true;
+}
+
+void apply_lab_look(const LabLook& l, LabSkyFields& s) {
+    using lab_look_detail::deg_to_rad;
+    if (l.has_fog_density_scale) s.fog_density *= l.fog_density_scale;
+    if (l.has_fog_color) s.fog_color = l.fog_color;
+    if (l.has_sky_light_intensity) s.sky_light_intensity = l.sky_light_intensity;
+    if (l.has_sky_light_tint) s.sky_light_tint = l.sky_light_tint;
+    if (l.has_exposure_bias_ev) s.exposure_bias_ev = l.exposure_bias_ev;
+    if (l.has_grade_temperature_k) s.grade_temperature_k = l.grade_temperature_k;
+    if (l.has_grade_tint) s.grade_tint = l.grade_tint;
+    if (l.has_grade_saturation) s.grade_saturation = l.grade_saturation;
+    if (l.has_grade_contrast) s.grade_contrast = l.grade_contrast;
+    if (l.has_grade_gain) s.grade_gain = l.grade_gain;
+    if (l.has_grade_shadow_tint) s.grade_shadow_tint = l.grade_shadow_tint;
+    if (l.has_grade_highlight_tint) s.grade_highlight_tint = l.grade_highlight_tint;
+    if (l.has_key_lux) s.moon_lux = l.key_lux;
+    if (l.has_key_color) s.moon_color = l.key_color;
+    if (l.has_key_elevation_deg || l.has_key_azimuth_deg) {
+        const st::Vec3 d = s.moon_dir;
+        const float len = std::sqrt(d.x * d.x + d.y * d.y + d.z * d.z);
+        const float y = len > 1e-6f ? d.y / len : 1.0f;
+        const float el = l.has_key_elevation_deg ? l.key_elevation_deg : std::asin(y < -1.0f ? -1.0f : (y > 1.0f ? 1.0f : y)) / deg_to_rad;
+        const bool flat = std::fabs(d.x) < 1e-6f && std::fabs(d.z) < 1e-6f;
+        const float az = l.has_key_azimuth_deg ? l.key_azimuth_deg : (flat ? 0.0f : std::atan2(d.x, -d.z) / deg_to_rad);
+        const float ce = std::cos(el * deg_to_rad);
+        s.moon_dir = st::Vec3{ce * std::sin(az * deg_to_rad), std::sin(el * deg_to_rad), -ce * std::cos(az * deg_to_rad)};
+        s.moon_elevation_deg = el;
+    }
+}
+
+bool lab_words_cream(bool has_backdrop, bool goal_done, float sky_hour) {
+    if (has_backdrop || goal_done) {
+        return true;
+    }
+    if (!std::isfinite(sky_hour)) {
+        return false;
+    }
+    float h = std::fmod(sky_hour, 24.0f);
+    if (h < 0.0f) {
+        h += 24.0f;
+    }
+    return h >= lab_look_detail::lab_day_to_hour || h < lab_look_detail::lab_day_from_hour;
+}
+
+// =================================================================================================
 // The stick (ACTION 2.2 Move)
 // =================================================================================================
 float StickShaper::shape(float x, float y, float dt) {
