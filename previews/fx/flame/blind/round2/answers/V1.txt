@@ -1,0 +1,18 @@
+viewer 1, Explore agent, 2026-11-28
+A: fire | tall thin candle, steady flame
+B: fire | wind-bent flame, pillar candle, lantern
+C: fire | candle flame inside purple lantern
+D: fire | smaller candle flame, purple lantern
+E: glowing shape | white half-disc under dark shade
+F: fire | bent flame, iron torch holder
+G: fire | small flame, pillar candle, lantern
+H: glowing shape | flat white light-bar, no flame
+I: fire | oil lamp flame, blue chimney
+J: fire | small flame, thin candle
+K: fire | match flame flaring into bright streak
+L: fire | upright flame, iron torch holder
+M: fire | upright flame, pillar candle, lantern
+N: fire | low flames on fireplace embers
+O: fire | upright match-stick flame
+
+Note: every image looks computer-rendered. The flames are stylised and smooth, so in a literal sense they are all glowing shapes that look like fire. I marked an image "fire" when the shape, setting and light clearly read as a flame. E and H don't read as fire at all.

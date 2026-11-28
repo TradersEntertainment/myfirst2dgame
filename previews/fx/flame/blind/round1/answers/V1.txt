@@ -1,0 +1,87 @@
+viewer 1, Explore agent, 2026-11-28
+## Part 1 / Bölüm 1
+
+Q1 is what's in the square. Q2 is the kind of light source.
+
+**Picture 1**
+- **A:** Hanging hexagonal lantern with yellow glass and a candle inside. The walls glow yellow. Q2: a candle flame behind tinted glass.
+- **B:** The same lantern with clear or creamy glass. Q2: a candle flame.
+- **C:** A tall white candle with a second, thinner candle behind it, against a peach wall. Q2: a candle flame.
+- **D:** A ceiling ledge with a bright strip of light under it, lighting the wall white. Q2: an electric fluorescent or LED strip.
+- **E:** A wall-mounted oil lamp on a crank bracket, with a yellow glass chimney. Q2: an oil-lamp flame.
+- **F:** A small blue-glass lantern on the back of what looks like a tortoise figure with curved handles. Q2: a small flame inside the lantern, probably a candle.
+- **G:** Hanging lantern with blue glass. Q2: a candle flame behind blue glass.
+- **H:** Hanging lantern with pink glass. Q2: a candle flame.
+- **I:** Hanging lantern with orange glass and a visible candle. The surroundings are warm and orange. Q2: a candle flame.
+- **J:** Hanging lantern with lavender or pale violet glass. Q2: a candle flame.
+- **K:** A cone-shaped metal shade in a dark space, casting a pool of light downward. Q2: an electric bulb.
+- **L:** Hanging lantern with teal or green glass. Q2: a candle flame.
+
+**Picture 2** (the same objects, mostly on grey walls)
+- **A:** Cone-shade pendant. Q2: an electric bulb.
+- **B:** Oil lamp with an amber chimney. Q2: an oil flame.
+- **C:** Teal lantern. Q2: a candle flame.
+- **D:** Orange-red lantern. Q2: a candle flame.
+- **E:** Cream or pale-yellow lantern. Q2: a candle flame.
+- **F:** Pink lantern. Q2: a candle flame.
+- **G:** Blue lantern on the tortoise figure. Q2: a small flame.
+- **H:** Two candles of different heights. Q2: candle flames.
+- **I:** Yellow lantern. Q2: a candle flame.
+- **J:** Blue lantern. Q2: a candle flame.
+- **K:** Lavender lantern. Q2: a candle flame.
+- **L:** Ceiling light strip. Q2: an electric fluorescent or LED strip.
+
+**Picture 3**
+- **A:** Lavender lantern on the tortoise figure. Q2: a flame.
+- **B:** A fireplace or hearth fire in an arched niche. Q2: an open wood fire.
+- **C:** A candle in a holder with a hooked handle, maybe a chamberstick, in a warm orange glow. Q2: a candle flame.
+- **D:** Ceiling light strip. Q2: an electric fluorescent or LED strip.
+- **E:** Oil lamp with an orange chimney. Q2: an oil flame.
+- **F:** A single lit candle. Q2: a candle flame.
+- **G:** Oil lamp with a pale blue chimney. Q2: an oil flame.
+- **H:** Oil lamp with a mint-green chimney. Q2: an oil flame.
+- **I:** Cone-shade pendant in the dark. Q2: an electric bulb.
+- **J:** A candle with a small dark object beside it, possibly a second, unlit candle. Q2: a candle flame.
+- **K:** Oil lamp with a yellow chimney. Q2: an oil flame.
+- **L:** Oil lamp with a pink chimney. Q2: an oil flame.
+- **M:** Oil lamp with a pale cream chimney. Q2: an oil flame.
+- **N:** Oil lamp with a lavender chimney. Q2: an oil flame.
+
+**Picture 4** (dim grey or brown walls)
+- **A:** Oil lamp with a pink chimney. Q2: an oil flame.
+- **B:** Cone-shade pendant. Q2: an electric bulb.
+- **C:** Oil lamp with a red-orange chimney. Q2: an oil flame.
+- **D:** Oil lamp with a lavender chimney. Q2: an oil flame.
+- **E:** Oil lamp with a blue chimney. Q2: an oil flame.
+- **F:** Fireplace fire in a dark arched niche. Q2: an open fire.
+- **G:** Lavender lantern on the tortoise figure. Q2: a flame.
+- **H:** Ceiling light strip. Q2: an electric fluorescent or LED strip.
+- **I:** Oil lamp with a cream chimney. Q2: an oil flame.
+- **J:** Oil lamp with a teal chimney. Q2: an oil flame.
+- **K:** A candle in a hooked holder, warm reddish surroundings. Q2: a candle flame.
+- **L:** Oil lamp with an amber chimney. Q2: an oil flame.
+- **M:** A candle with a dark object beside it, probably unlit. Q2: a candle flame.
+- **N:** Two candles. Q2: candle flames.
+
+## Part 2 / Bölüm 2
+
+To be frank about Q4: in the lanterns and oil lamps, the flame itself looks like an ordinary warm flame. The colour named is the colour of the tinted glass, which is the colour that reaches the room. Each cell gives Q3 / Q4.
+
+| Sq | Pic 1 | Pic 2 | Pic 3 | Pic 4 |
+|---|---|---|---|---|
+| A | Flame / Yellow | Bulb / White | Flame / Lavender | Flame / Pink |
+| B | Flame / Cream | Flame / Amber | Flame (fire) / Orange | Bulb / White |
+| C | Flame / Peach | Flame / Teal | Flame / Orange | Flame / Red |
+| D | Bulb (tube) / White | Flame / Orange | Bulb (tube) / White | Flame / Lavender |
+| E | Flame / Yellow | Flame / Cream | Flame / Orange | Flame / Blue |
+| F | Flame / Blue | Flame / Pink | Flame / Gold | Flame (fire) / Orange |
+| G | Flame / Blue | Flame / Blue | Flame / Blue | Flame / Lavender |
+| H | Flame / Pink | Flame / Warm | Flame / Mint | Bulb (tube) / White |
+| I | Flame / Orange | Flame / Yellow | Bulb / Warm-white | Flame / Cream |
+| J | Flame / Lavender | Flame / Blue | Flame / Amber | Flame / Teal |
+| K | Bulb / Warm-white | Flame / Lavender | Flame / Yellow | Flame / Orange |
+| L | Flame / Green | Bulb (tube) / White | Flame / Pink | Flame / Amber |
+| M | – | – | Flame / Cream | Flame / Warm |
+| N | – | – | Flame / Lavender | Flame / Warm |
+
+The only electric lights I see are the cone-shade pendant (a bulb) and the ceiling strip (a tube or LED). Everything else is a flame: candles, lanterns, oil lamps and the fireplace.

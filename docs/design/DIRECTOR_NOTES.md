@@ -688,3 +688,35 @@ at a time on the Linux machine, and long agents keep a progress file. `lale-body
 `docs/handoff/reports/quality__lale-body.md`); the surreal round was resumed and finished; `flame-book`'s close, the
 gate catch-up's verifier, the feel lab's phase B (relaunched in its working copy `/home/user/wt/feel-b`) and the
 realistic round-2 studio (parked: its code is on disk, unfinished) were the others.
+
+## 22. Feel lab phase B is built and verified in its working copy; the designer's rulings (2026-11-28)
+
+Strike and plant (`Core/st_strike.*`), the feedback that makes a hit land (`Core/st_feedback.*`: hit-stop, the rumble
+mixer, camera kicks, keyboard substitutes) and the strip's second zone were built in the isolated working copy
+`/home/user/wt/feel-b` (local branch `wt/feel-b`, commit `158829a`), reviewed by three adversarial reviewers (33
+findings), closed in two rounds and verified by an independent engineer with his own harness: from 1.2 m at rest the
+sweep chooses the lantern's port; a plant from 1.0 m above a bollard resolves at 0.138 m and springs to top + 1.0000
+(perfect: + 1.3500), the perfect window is exactly 0 to 10 steps; a 45° stick is not a plant (35° is the widest); a tap
+caps and a hold of 72 steps puts a lamp out; the hit-stop table and its rolling cap hold; nothing under 0.12 reaches a
+motor. Core 366 tests in six configurations; the lab's suites in five; mock compile and its 51 self-tests; phase A's
+record still replays to the same digest. Report: `docs/handoff/reports/feel_lab__B_final.md` (in the working copy
+until merged). **Ruled, for the items left to the designer:**
+1. **The heaviest event is judged on the heavy motor.** "A link-5 perfect plant never exceeds the socket release"
+   holds for the low motor (0.444 under 0.45) and need not hold for the high one (crispness may be higher). ACTION
+   §6.1 and the brief are read so.
+2. **A bounce never ends in a punishment.** Today every spring lands hard and the floor's thump is stronger than
+   the spring's own pulse: that is the opposite of fun. A landing that follows a spring is a LIGHT landing up to a
+   fall of 1.6 m from its apex, and its thump is at most 60 % of an ordinary landing's and always under the spring's
+   own pulse (two tunable rows in `feel.json`). The owner's hands judge the numbers.
+3. **A rolled chord never eats the pole's hour.** With a lit pole, a cap pressed AFTER the strike and before its
+   contact acts after the meeting (give, then cap); the cap wins only when it was pressed first.
+4. The plant seeks from the press (32 steps in all): one sentence added to ACTION §2.5, as built. "Plain posts" (a
+   bar and a lantern, no crown, no sign arm) are a kind of post: they keep the high bell for a perfect spring only.
+   Reduced hit-stop halves the rolling cap too. Repeat windows count presentation steps: marked as a lab reading.
+5. The record keeps the stick's angle at every press (format 3), so that strike-or-plant confusions can be counted;
+   the brief's question list is aligned with the PC brief; shiver and kick sizes are set in pixels at the 21 m camera
+   after the first engine captures.
+6. "Once per fixture per breath" stays deferred to phase C (the breath).
+**Next:** a short pass B.1 in the same working copy for rulings 2, 3 and 5 with tests and the same gates; then the
+merge into the session branch, the whole gate on the pushed commit, and the PC round
+`docs/handoff/briefs/feel_lab_pc_roundB.md` after rounds 0 and A.

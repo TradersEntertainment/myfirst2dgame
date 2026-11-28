@@ -1,0 +1,18 @@
+viewer 5, Explore agent, 2026-11-28
+A: fire | thin candle with a calm flame
+B: fire | wide wind-bent flame on a pillar candle
+C: fire | candle flame in a lantern behind violet glass
+D: fire | smaller flame, same lantern
+E: glowing shape | white half-disc under a dark hood, no flame
+H: glowing shape | flat bright white strip, like a lamp panel
+F: fire | torch flame blown far sideways
+G: fire | tiny flame on a large candle
+I: fire | oil-lamp flame under a blue glass chimney
+J: fire | small flame on a thin candle
+K: not sure | match flame, overly bright fanned streak
+L: fire | upright flame in a wall torch
+M: fire | medium steady candle flame in a lantern
+N: fire | flames in a fireplace, stylized
+O: fire | lit match, upright flame
+
+Note: all of these look computer-rendered. "Fire" here means it is drawn to look like a real flame, not that it is real fire.
