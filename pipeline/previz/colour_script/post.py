@@ -43,8 +43,8 @@ GAINS = {
     "CS06": {"pract": 0.4},
     "CS08": {"pract": 0.8},
     "CS09": {"pools": 2.0, "win": 0.4},
-    "CS10": {"win": 0.8},
-    "CS13": {"pract": 4.0, "win": 2.5},
+    "CS10": {"win": 1.6},
+    "CS13": {"pract": 4.0, "win": 5.0},
     "CS14": {"pools": 2.2, "win": 0.4},
 }
 POOL_WALL_L = 0.75
