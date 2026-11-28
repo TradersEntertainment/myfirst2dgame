@@ -3526,7 +3526,7 @@ index 90656a6..539bc29 100644
  
  if __name__ == "__main__":
 diff --git a/native/demo/feel_tool.cpp b/native/demo/feel_tool.cpp
-index e8fe1e5..169afb1 100644
+index e8fe1e5..c0ff522 100644
 --- a/native/demo/feel_tool.cpp
 +++ b/native/demo/feel_tool.cpp
 @@ -38,8 +38,14 @@
@@ -3563,7 +3563,101 @@ index e8fe1e5..169afb1 100644
      if (dusk) {
          s += look_json();
          // far to near (the reader sorts again); one line per card
-@@ -1212,6 +1220,397 @@ int cmd_dump_motion(const std::string& data) {
+@@ -1000,10 +1008,17 @@ void part_ends(const stdemo::LabPart& part, st::Vec2 root, st::Vec2& a, st::Vec2
+     b = st::Vec2{a.x - std::sin(r) * part.size.y, a.y + std::cos(r) * part.size.y};
+ }
+ 
+-const char* part_name(std::int32_t id) {
++// The mannequin's 18 parts (before pass L), and the living body's 40 (st_lab_figure.h).
++const char* part_name(std::int32_t id, bool living) {
+     static const char* names[] = {"pelvis",   "torso",    "head",     "far thigh", "far shin",  "near thigh", "near shin",
+                                   "far upper arm", "far forearm", "near upper arm", "near forearm", "coat",  "coat tail 1",
+                                   "coat tail 2", "coat tail 3", "coat tail 4", "pole", "pole hood"};
++    static const char* living_names[] = {"pelvis", "waist", "chest", "neck", "head", "hair", "left thigh", "left shin", "left foot", "right thigh",
++                                         "right shin", "right foot", "left upper arm", "left forearm", "left hand", "right upper arm", "right forearm",
++                                         "right hand", "braid 1", "braid 2", "braid 3", "braid 4", "braid 5", "braid tie", "scarf", "scarf end 1",
++                                         "scarf end 2", "scarf end 3", "coat tail 1", "coat tail 2", "coat tail 3", "coat tail 4", "left flap 1",
++                                         "left flap 2", "right flap 1", "right flap 2", "pole", "pole hood", "pole sleeve 1", "pole sleeve 2"};
++    if (living) return id >= 0 && id < 40 ? living_names[id] : "part";
+     return id >= 0 && id < 18 ? names[id] : "part";
+ }
+ 
+@@ -1011,6 +1026,9 @@ const char* part_name(std::int32_t id) {
+ // each of its two endpoints moves in one step relative to her feet (the pop measure of J4). Steps where the
+ // body is placed (E, a void cut's return) are left out: the whole figure moves with her there.
+ int cmd_pose_jumps(int argc, char** argv) {
++    const bool living = arg_value(argc, argv, "--figure", "new") != "old";
++    const std::int32_t pole_from = living ? stdemo::figure_part_pole : 16;   // the pole's parts (an aim puts them on the point)
++    const std::int32_t body_parts = living ? 18 : 12;                        // pelvis .. hands (living) / pelvis .. coat (mannequin)
+     float best = 0.0f;
+     std::string best_where;
+     std::int32_t over_10cm = 0;
+@@ -1032,6 +1050,7 @@ int cmd_pose_jumps(int argc, char** argv) {
+             return 2;
+         }
+         stdemo::FeelLab lab;
++        lab.set_figure_style(living ? stdemo::LabFigureStyle::Living : stdemo::LabFigureStyle::Mannequin);
+         lab.init(stdemo::default_strip(), st::feel_defaults(), "");
+         stdemo::FeelReplay rp;
+         std::string why;
+@@ -1067,7 +1086,7 @@ int cmd_pose_jumps(int argc, char** argv) {
+                     part_ends(prev.parts[static_cast<std::size_t>(i)], prev.root, a0, b0);
+                     part_ends(now.parts[static_cast<std::size_t>(i)], now.root, a1, b1);
+                     const float j = st::max_of(st::length(a1 - a0), st::length(b1 - b0));
+-                    if (contact && i >= 16) {
++                    if (contact && i >= pole_from) {
+                         contact_max = st::max_of(contact_max, j);
+                         continue;
+                     }
+@@ -1079,7 +1098,7 @@ int cmd_pose_jumps(int argc, char** argv) {
+                     }
+                     if (j > best) {
+                         best = j;
+-                        best_where = path.substr(path.find_last_of('/') + 1) + " step " + st::fmt_int(lab.steps()) + ", " + part_name(i) + ", " +
++                        best_where = path.substr(path.find_last_of('/') + 1) + " step " + st::fmt_int(lab.steps()) + ", " + part_name(i, living) + ", " +
+                                      std::string(stdemo::pose_kind_name(prev.kind)) + " -> " + std::string(stdemo::pose_kind_name(now.kind));
+                     }
+                 }
+@@ -1092,7 +1111,7 @@ int cmd_pose_jumps(int argc, char** argv) {
+                     st::Vec2 b1;
+                     part_ends(prev.parts[static_cast<std::size_t>(i)], prev.root, a0, b0);
+                     part_ends(now.parts[static_cast<std::size_t>(i)], now.root, a1, b1);
+-                    const float jj = (contact && i >= 16) ? 0.0f : st::max_of(st::length(a1 - a0), st::length(b1 - b0));
++                    const float jj = (contact && i >= pole_from) ? 0.0f : st::max_of(st::length(a1 - a0), st::length(b1 - b0));
+                     if (jj > step_max) {
+                         step_max = jj;
+                         step_part = i;
+@@ -1102,11 +1121,11 @@ int cmd_pose_jumps(int argc, char** argv) {
+                     out("  debug " + path.substr(path.find_last_of('/') + 1) + " step " + st::fmt_int(lab.steps()) + " " +
+                         feel_script::fixed(static_cast<double>(step_max), 3) + " " + std::string(stdemo::pose_kind_name(prev.kind)) + " -> " +
+                         std::string(stdemo::pose_kind_name(now.kind)) + " strike " + st::fmt_int(static_cast<std::int32_t>(lab.strike().phase)) +
+-                        " facing " + st::fmt_int(lab.body().facing) + " " + part_name(step_part) + "\n");
++                        " facing " + st::fmt_int(lab.body().facing) + " " + part_name(step_part, living) + "\n");
+                 }
+                 if (prev.kind != now.kind) change_max = st::max_of(change_max, step_max);
+                 float body_max = 0.0f;
+-                for (std::int32_t i = 0; i < now.count && i < 12; ++i) {
++                for (std::int32_t i = 0; i < now.count && i < body_parts; ++i) {
+                     st::Vec2 a0;
+                     st::Vec2 b0;
+                     st::Vec2 a1;
+@@ -1127,12 +1146,13 @@ int cmd_pose_jumps(int argc, char** argv) {
+     out("pose jumps over " + st::fmt_int(steps_total) + " steps: the largest " + feel_script::fixed(static_cast<double>(best), 3) + " m (" +
+         best_where + "); steps with a part moving more than 5 cm: " + st::fmt_int(over_5cm) + ", more than 10 cm: " + st::fmt_int(over_10cm) +
+         "\n  on a step where the pose kind changes: " + feel_script::fixed(static_cast<double>(change_max), 3) +
+-        " m; the body's parts (pelvis to coat) outside a roll's own turn: " + feel_script::fixed(static_cast<double>(body_noroll_max), 3) +
++        " m; the body's parts (" + (living ? "pelvis to hands" : "pelvis to coat") + ") outside a roll's own turn: " +
++        feel_script::fixed(static_cast<double>(body_noroll_max), 3) +
+         " m\n  the pole on an aim's first step (a sweep's contact, a plant's latch: ACTION 9.2, apart): " +
+         feel_script::fixed(static_cast<double>(contact_max), 3) + " m\n");
+     for (std::int32_t i = 0; i < stdemo::lab_max_parts; ++i) {
+         if (per_part[static_cast<std::size_t>(i)] > 0.0f) {
+-            out("  " + std::string(part_name(i)) + " " + feel_script::fixed(static_cast<double>(per_part[static_cast<std::size_t>(i)]), 3) + " m (" +
++            out("  " + std::string(part_name(i, living)) + " " + feel_script::fixed(static_cast<double>(per_part[static_cast<std::size_t>(i)]), 3) + " m (" +
+                 per_where[static_cast<std::size_t>(i)] + ")\n");
+         }
+     }
+@@ -1212,6 +1232,397 @@ int cmd_dump_motion(const std::string& data) {
      return 0;
  }
  
@@ -3961,7 +4055,7 @@ index e8fe1e5..169afb1 100644
  }  // namespace
  
  int main(int argc, char** argv) {
-@@ -1259,6 +1658,8 @@ int main(int argc, char** argv) {
+@@ -1259,6 +1670,8 @@ int main(int argc, char** argv) {
      if (cmd == "dump-motion") return cmd_dump_motion(data);
      if (cmd == "dump-goal") return cmd_dump_goal(data);
      if (cmd == "pose-jumps") return cmd_pose_jumps(argc, argv);
