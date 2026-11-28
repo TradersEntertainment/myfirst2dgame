@@ -500,6 +500,16 @@ files (`D:\Gundondu_Arsiv\`; their links expire 2026-11-28 ~20:30 UTC), then `m0
 - **Asked of the owner, unanswered:** is the look of the street right (chunky, hand-painted, model-like) or should
   it be more realistic; lean or extra usage; "yes" for the phase B build on his PC; and the older ones in 2i.
 
+- **13:55 UTC, after 2j was written: the owner answered "sen devam et oynu ben sonra denicem"** (you carry on; I
+  will try the game later). Rulings in `DIRECTOR_NOTES.md` §26. **Two PC rounds were sent at once:** the second
+  helper (`session_01KvFQyru3eNSCmxyiVXooxR`): push its reports, pull, `feel_lab_pc_roundB.md` unattended (section
+  0 first), leave `Hisset.bat` opening phase B; the first helper (`session_01KvFQytNkJcHtABVGxQo5dK`): kit round 2
+  (`street_kit2_pc.md`), generation only. Neither can message this session (they lack a trusted device): **their
+  pushes are the signal**. Look for `docs/handoff/pc_runs/2026-11-28/feel_lab_roundB/REPORT.md` and
+  `previews/street/kit_round2_onizleme.jpg` on the branch; read both reports, LOOK at the contact sheet, tell the
+  owner in Turkish what to double-click. Then: round 3 of the street as ONE environment artist (brief =
+  `DIRECTOR_NOTES.md` §25.3 with §25.2 binding), lean.
+
 ## 3. State of the work
 
 ### Finished and verified here

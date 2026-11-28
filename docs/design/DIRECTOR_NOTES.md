@@ -912,3 +912,32 @@ The seven-day window that ends on 5 December 00:00 UTC began on 28 November 00:0
 the warning zone within half a day. Until the owner chooses (lean, or extra usage, which is money and his), no
 workflow and no new agent starts; the director does desk work with few calls, and everything is pushed at every
 step so that nothing lives only in this container.
+
+## 26. The owner: "you carry on; I will try the game later" (2026-11-28, 13:50 UTC) — what runs, and what the first demo is
+
+He asked "ilk demo ne zaman" (when is the first demo) and, after the answer and three questions (the phase B build
+on his PC; is the street's look right; lean or extra usage, with "at most 19 new Tripo generations, which spend
+credits" said in so many words), wrote: **"sen devam et oynu ben sonra denicem."** Taken to cover, and nothing more:
+- **Phase B's build round on his PC**: sent to the second helper with his words quoted (it first pushes the reports
+  of rounds 0 and A that he had stopped it pushing). He is away: unattended parts only; the PC is left so that a
+  double-click on `Hisset.bat` opens phase B.
+- **The kit's second round** (`street_kit_round2.json`): sent to the first helper; whether his words are enough to
+  spend credits is left to that session's own rules, never to be worked around.
+- **The pace stays lean** (he opened no extra usage): no workflow; round 3 of the street is ONE artist, started
+  when the new pieces are in; blind rounds of three, on finals only.
+- **The look stays** (chunky stone, hand-painted, a little like a model) until he says otherwise.
+
+**What "the first demo" is** (said to him in plain words; consistent with `docs/PLAN.md`):
+1. Today: the white strip (`Hisset.bat`): phase A now, phase B after this round.
+2. Week 2 (to 11 December): **the lane in the street.** Q09's evening lane is no longer a greybox. Its play
+   objects are the kit's own interactive pieces at their measured strike points
+   (`pipeline/previz/street/interactive.json`: the lamp post's bar, port and crown, the lantern, the sign, the bell,
+   the shutter, the awning, the bollard), standing in the generated street: the pieces imported as meshes (the
+   frame already carries statics by asset id; the setup package imports meshes), the far field as baked cards
+   (DIRECTION_V2 §4.6d, "built as layers"), the lab's body in front. It is P's set piece, "his round" (ACTION):
+   six cold oil lamps at five in the morning, each pool an 18:47. This is the owner's own sentence made into the
+   level: the background holds the things that answer.
+3. Week 5 (about 3 January): the golden slice: the same lane finished in every discipline.
+When `docs/handoff/briefs/quality/evening-lane.md` starts it reads §25 and this section first; its layout comes
+from an export of the street's own layout (one JSON from `pipeline/previz/street/layout.py`, to be written by that
+package), and the owner's five scores stay as its gate.
