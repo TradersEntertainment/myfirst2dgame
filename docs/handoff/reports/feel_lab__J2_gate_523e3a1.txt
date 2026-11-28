@@ -1,0 +1,17 @@
+Linux gate (tools/ci/gate.sh --head) on commit 523e3a1 (feel lab pass J-2 in the working copy wt/feel-j), 2026-11-28 ~19:10 UTC
+
+| step | result | seconds | what |
+|---|---|---:|---|
+| tree | green | 0 | needed files in HEAD |
+| tree-wt | green | 0 | untracked needed files |
+| core | green | 344 | lint + 6 configs |
+| mock | green | 15 | shell vs stubs |
+| mock-selftest | green | 72 | mutations caught |
+| setup | green | 2 | editor setup tests |
+| data | green | 54 | schemas + V1..V18 |
+| sim-check | green | 4 | st_sim --check-data |
+| sim-clips | green | 1 | st_sim --check-clips |
+| solve | green | 1 | st_sim --solve-all |
+| assets | green | 1 | cozykit validate |
+| toolchain | green | 0 | pins vs PC report |
+| **total** | **green** | 494 | mode head, HEAD 523e3a1 |
