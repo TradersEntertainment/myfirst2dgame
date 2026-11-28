@@ -1,0 +1,266 @@
+{
+ "format": "sunturn-pose/1",
+ "id": "k1_kapak",
+ "use": "cover",
+ "name_tr": "Kapak: kibritle Lokum'un fenerini yakmak",
+ "name_en": "The cover: lighting the tortoise's lantern with a match",
+ "about": "LALE.md pose 2 with the lantern where it really is (its flame 0.27 m above the cobbles, LOKUM.md): the nurse's low kneel on the right knee, toes tucked, the left foot planted and the left knee out; the back straight and inclined from the hips; the head in line with the back, turned a little to her right so that a camera at her front right sees the face three-quarter. The right hand holds the match upright between thumb and forefinger; the left hand is cupped behind the flame as a wind shield (its place is solved from the match in key.py: 'cover' below). All poses face screen right (LALE 5.8).",
+ "pelvis": {
+  "offset": [
+   0.0,
+   0.06,
+   -0.445
+  ],
+  "turn": [
+   28,
+   0,
+   0
+  ]
+ },
+ "turn": [
+  [
+   "spine_02",
+   [
+    3,
+    0,
+    0
+   ]
+  ],
+  [
+   "spine_04",
+   [
+    5,
+    0,
+    0
+   ]
+  ],
+  [
+   "clavicle_l",
+   [
+    10,
+    0,
+    -6
+   ]
+  ],
+  [
+   "clavicle_r",
+   [
+    10,
+    0,
+    6
+   ]
+  ]
+ ],
+ "ik": [
+  {
+   "bone": "foot_l",
+   "target": [
+    0.24,
+    -0.26,
+    0.113
+   ],
+   "pole": [
+    0.55,
+    -1.2,
+    0.9
+   ]
+  },
+  {
+   "bone": "foot_r",
+   "target": [
+    -0.1,
+    0.2,
+    0.17
+   ],
+   "pole": [
+    -0.12,
+    -1.0,
+    -0.5
+   ]
+  },
+  {
+   "bone": "hand_r",
+   "target": [
+    -0.02,
+    -0.375,
+    0.355
+   ],
+   "pole": [
+    -0.6,
+    0.0,
+    0.4
+   ]
+  },
+  {
+   "bone": "hand_l",
+   "target": [
+    0.1,
+    -0.37,
+    0.31
+   ],
+   "pole": [
+    0.7,
+    0.1,
+    0.5
+   ]
+  }
+ ],
+ "flat_feet": true,
+ "after": [
+  [
+   "foot_r",
+   [
+    75,
+    0,
+    0
+   ]
+  ],
+  [
+   "ball_r",
+   [
+    -55,
+    0,
+    0
+   ]
+  ],
+  [
+   "foot_l",
+   [
+    0,
+    0,
+    12
+   ]
+  ]
+ ],
+ "hands": {
+  "hand_r": {
+   "fingers": [
+    0.42,
+    -0.78,
+    -0.46
+   ],
+   "palm": [
+    0.75,
+    0.25,
+    -0.6
+   ]
+  }
+ },
+ "fingers": {
+  "r": {
+   "curl": {
+    "index": [
+     35,
+     55,
+     30
+    ],
+    "middle": [
+     70,
+     80,
+     50
+    ],
+    "ring": [
+     75,
+     85,
+     55
+    ],
+    "pinky": [
+     80,
+     85,
+     55
+    ]
+   },
+   "thumb": {
+    "oppose": 35,
+    "curl": [
+     15,
+     30
+    ]
+   }
+  },
+  "l": {
+   "curl": [
+    22,
+    28,
+    18
+   ],
+   "spread": [
+    -4,
+    -1,
+    2,
+    5
+   ],
+   "thumb": {
+    "spread": 8,
+    "oppose": 15,
+    "curl": [
+     10,
+     10
+    ]
+   }
+  }
+ },
+ "look": [
+  {
+   "bone": "neck_01",
+   "target": [
+    -2.5,
+    -7.5,
+    -6.2
+   ],
+   "influence": 0.3
+  },
+  {
+   "bone": "head",
+   "target": [
+    -2.5,
+    -7.5,
+    -6.2
+   ],
+   "influence": 1.0
+  }
+ ],
+ "cover": {
+  "match_hand": "hand_r",
+  "cup_hand": "hand_l",
+  "cup_offset": [
+   0.058,
+   0.03,
+   -0.015
+  ],
+  "cup_fingers": [
+   -0.2,
+   -0.85,
+   0.42
+  ],
+  "cup_pole": [
+   0.7,
+   0.15,
+   0.45
+  ],
+  "lantern_dir": [
+   0.5,
+   -0.85
+  ],
+  "lantern_gap": 0.1,
+  "tortoise_yaw": -35,
+  "lighter_from_knee_r": [
+   -0.14,
+   -0.16
+  ],
+  "pole_start": [
+   0.5,
+   0.55
+  ],
+  "pole_dir": [
+   0.1,
+   -1.0
+  ]
+ },
+ "ground": "auto",
+ "view": {
+  "yaw": -45
+ },
+ "height_m": 1.66,
+ "left_is_plus_x": true
+}
