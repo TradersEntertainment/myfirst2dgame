@@ -30,6 +30,13 @@ PASSES: (one line each below; 960 x 540, 32 spp, ~45 s dusk / ~35 s arrival)
 - g03/v03: mercury pole at x 7.9 arm toward the camera; BAKKAL shows (pole in front of it -> moved to x 8.32).
 - g04/v04: dusk far haze lowered (first 0.32, far 0.56); baker's door spot added but at 1/9000 it was 4 % of
   the moon -> bake_light per lighting (arrival 150k/420k W before the practical scale).
+- v05-v07: the door's light reached only the lane: the stair piece is convex and ENDS at z 6.1 (2.7 m) with a hole to
+  the terrace wall -> 'landing' box + step; the low treads cannot see the door, so 'bake_flight' (a soft warm
+  area over the flight, a previz cheat) carries the spill down. Baker figure moved to the room's back (room is only
+  ~0.46 m deep: the piece's inner shell).
+- v08: the steps glow down from the open door, FIRIN lit by it: the arrival reads "the baker is up". (8/8 used)
+- g05: check of all dusk changes. (5/8 used)
+FINALS: started 1920 x 1080, 128 spp -> passes/r3_final_<light>.jpg, then copied to sokak_*.jpg.
 
 ## ROUND 2 (art director's notes, 2026-11-28 afternoon) — DONE (finals, sheet, PC brief)
 The first finals are kept as `previews/street/passes/final1_gurup.jpg` / `final1_varis.jpg` (AD: dusk 5, arrival 3.5).
