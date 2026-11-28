@@ -116,6 +116,17 @@ Three Turkish lines for the owner first.
 
 # J-2 — the body moves, and there is something to do (a second agent, after J-1 is merged)
 
+## J3b. First of all in J-2: the first gap is a welcome, not an exam (added after J-1's report)
+J-1 kept the strip as it was: the running jump is now 2.40 m long and the strip's gap is 2.4 m wide, so its
+take-off window shrank from about 20 steps to about 11. A new player's first gap decides whether "the jumps are
+bad". **Rule for the game's metrics from now on** (write it into ACTION 2.6 beside the reach sentence): a gap that
+a plain running jump is MEANT to clear is at most 80 % of that jump's length (1.9 m today); from 80 % to 95 % it
+is a reach that the mantle or coyote time may save; wider than that needs the pole. In the strip: the first gap a
+player meets becomes 1.9 m; keep one gap of 2.3 m later in zone 1 as the reach, so that the measure "falls into
+the gap" still exists and is reported for each gap by name. Re-author the scripts' gap sections, regenerate the
+play-throughs and records, report every digest old → new and the take-off window of each gap in steps. This is
+the only change in J-2 that moves a digest; do it first, then prove J4 and J5 against the digests it leaves.
+
 ## J4. No statue
 Visual only: nothing here may change the body's simulation, the events or any digest (prove it: the play-through
 digests before and after are equal). Portable code in `Shell/Demo/`, deterministic, driven by the body's own
@@ -142,7 +153,7 @@ result is an event in the session record (so a friend's record tells us their ti
 for the count, the end, the restart and the record's event.
 
 ## J-2 is done when
-The gate is green again (table pasted), the play-through digests of positions equal J-1's, the new goal has its
+The gate is green again (table pasted), the play-through digests of positions equal those J3b left, the new goal has its
 test and its scripted run, `docs/handoff/reports/feel_lab__J2_final.md` says what a player now sees and does in
 their first two minutes, and the PC brief `feel_lab_pc_roundJ2.md` exists (as J's, with stills of the HUD line
 and of the end).
