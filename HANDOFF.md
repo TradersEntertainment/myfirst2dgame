@@ -544,6 +544,16 @@ files (`D:\Gundondu_Arsiv\`; their links expire 2026-11-28 ~20:30 UTC), then `m0
   VERSION filled in, he switches Pages on and uploads the zip as a release asset). **The street's round 3 is in
   and judged (§29)**; round 4 waits for the kit's second round (his credit approval in the first helper's session).
 
+- **16:05 UTC: THE zip to send exists and the editor path is checked** (`DIRECTOR_NOTES.md` §31):
+  `C:\Sunturn\Sunturn\Saved\Builds\Gundondu_0.1.0_498f270.zip` (245 MB; proved clean; opens the feel lab phase B).
+  After the helper disabled two unused engine plugins, `Derle.bat` reports up to date and `Hisset.bat` opens phase B
+  (report section "Editor path after the plugin change"). **Open, all the owner's:** his sentence for the second
+  Windows user (second helper's session); a public repository for `web/arkadas_sayfasi/` and the release; his
+  credit approval for the kit's second round (first helper's session: still 0 pieces; the background wait for
+  its contact sheet ran out after two hours and was NOT restarted: look at the branch when he has answered);
+  whether he wants a browser version. Linux lint: `native/mock_compile.sh` all passed; B-025's two self-test cases
+  still open (no C++ change before they are closed).
+
 ## 3. State of the work
 
 ### Finished and verified here
