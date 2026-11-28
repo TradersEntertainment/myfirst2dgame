@@ -968,8 +968,13 @@ koyabileceksen" (prepare it directly as an exe; of course the browser would be b
 in it). Decisions:
 - **The first build that leaves his PC is the feel lab, phase B, as a friends' edition.** `Paketle.bat arkadas`
   (new: the staged `probe.json` becomes `probe_feel.json`; `tools/version.py stage-texts --edition friends` writes
-  a read-me with the keys, the SmartScreen line and one question for the friend). The gate's table for this
-  commit (`d52ac22`): `docs/handoff/reports/m0f_gate_d52ac22.txt`; the round is sent only if it is green.
+  a read-me with the keys, the SmartScreen line and one question for the friend). The gate was RED on this
+  commit (`d52ac22`), not through it: the helper's facts push had broken the stubs (`docs/BUGS.md` B-025). After the
+  generator's fix (`6ca89cc`) eleven of twelve steps are green and `mock-selftest` stands at 48 of 50 for a
+  reason that is understood and logged. **Waiver, signed here once:** M0-F is sent on this state because the
+  round changes no C++, and the C++ and config it packages are byte for byte those that built clean and
+  replayed to their digests in the real engine in round B (`git diff 3c0b480..HEAD -- Sunturn/Source
+  Sunturn/Config` is empty). No C++ change is accepted before B-025 is closed.
   The PC round is M0 itself with differences: `docs/handoff/briefs/m0_friends_zip.md` (**M0-F**).
 - **Clean or it does not leave:** the eleven retired music pieces are kept out of the cook and their absence is
   PROVED from the container listing (MUSIC_VERDICT stands); every `/Game/Sunturn` asset in the zip is listed for

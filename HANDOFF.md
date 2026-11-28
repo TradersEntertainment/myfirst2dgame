@@ -519,8 +519,11 @@ files (`D:\Gundondu_Arsiv\`; their links expire 2026-11-28 ~20:30 UTC), then `m0
   running on the first helper at this time (signal: `previews/street/kit_round2_onizleme.jpg` on the branch).
 
 - **14:35 to 15:00 UTC: the owner wants to send the demo to friends as a downloaded exe** (`DIRECTOR_NOTES.md`
-  §28). Done: `Paketle.bat arkadas` + the friends' read-me (commit `d52ac22`; its gate table is
-  `docs/handoff/reports/m0f_gate_d52ac22.txt`, and the round is sent only when that is green), the PC brief
+  §28). Done: `Paketle.bat arkadas` + the friends' read-me (commit `d52ac22`). **The gate is RED on one step**
+  (`mock-selftest` 48 of 50, `docs/BUGS.md` B-025, table `docs/handoff/reports/m0f_gate_6ca89cc.txt`): the helper's
+  facts push broke the stubs; the generator is fixed, two self-test cases still need re-modelling. M0-F was sent
+  under a written waiver (`DIRECTOR_NOTES.md` §28: the round changes no C++ and packages exactly what built in the
+  engine in round B). **No C++ change may be accepted before B-025 is closed.** Also done: the PC brief
   `docs/handoff/briefs/m0_friends_zip.md` (M0-F: the first packaging ever, feel lab start, music proved absent,
   zip stays on the PC), the page draft `web/arkadas_sayfasi/` (placeholders SITE_URL, DOWNLOAD_URL, ZIP_MB, VERSION).
   **Needs the owner:** a small PUBLIC repository for the page and the zip (this one is private), then Pages

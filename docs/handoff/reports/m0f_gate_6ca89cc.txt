@@ -1,0 +1,21 @@
+Linux gate (tools/ci/gate.sh --head) on commit 6ca89cc (the stub generator's fix on top of d52ac22), 2026-11-28 ~15:25 UTC, run in a detached copy
+
+| step | result | seconds | what |
+|---|---|---:|---|
+| tree | green | 0 | needed files in HEAD |
+| tree-wt | green | 0 | untracked needed files |
+| core | green | 357 | lint + 6 configs |
+| mock | green | 17 | shell vs stubs |
+| mock-selftest | RED | 78 | mutations caught |
+| setup | green | 2 | editor setup tests |
+| data | green | 59 | schemas + V1..V18 |
+| sim-check | green | 4 | st_sim --check-data |
+| sim-clips | green | 1 | st_sim --check-clips |
+| solve | green | 2 | st_sim --solve-all |
+| assets | green | 0 | cozykit validate |
+| toolchain | green | 0 | pins vs PC report |
+| **total** | **RED (1)** | 520 | mode head, HEAD 6ca89cc |
+
+mock-selftest: 48 of 50 planted errors caught. The two missed cases (rumble-candidate-b-selected, rumble-neither-falls-back)
+model engines in which the native force-feedback overload does not exist; the facts verified from the 5.8.4 headers
+now declare it always, so those two worlds cannot be built by the stubs any more (docs/BUGS.md B-025).

@@ -63,7 +63,7 @@ LIGHTS = {
         moon_art=(128.0, 38.0),     # (az, alt): the true moon stands at az 100, alt 57 (grazing on the fronts);
                                     # turned 28 deg toward the camera and lowered 19 deg, so its silver reaches
                                     # the walls under the deep eaves (round 2)
-        exposure=18.0, practical_scale=1.0 / 9000.0,
+        exposure=16.5, practical_scale=1.0 / 9000.0,
         lamps_on=True, windows='dawn', lantern=True,
         haze=dict(d0=27.0, d1=35.0, first=0.55, far=0.85, d_far=230.0, to='#343E52', gain=1.0, soften=0.0, keep=0.7,
                   mountain=0.25, mountain_gain=0.3),
@@ -78,7 +78,7 @@ LIGHTS = {
         stars=dict(n=170, seed=3, gain=0.5, x_fade=(0.8, 1.0)),
         # the painted night: darkest at the upper left, a little lighter low toward the moon's side (round 3:
         # no paleness, no rose)
-        sky_paint=dict(low_left='#1A2236', low_right='#1E273B', top_left='#070B16', top_right='#141C30',
+        sky_paint=dict(low_left='#161D2E', low_right='#1A2234', top_left='#04070F', top_right='#0A0F1E',
                        horizon_v=0.40, glow=1.2),          # round 3: no paleness (the sun is 23 deg under)
         vignette=0.18,
         plume=dict(hex='#8D939E', lit='#D9BE98', alpha=0.45, rise_m=3.2, drift_m=0.25, width_m=(0.16, 0.8),
