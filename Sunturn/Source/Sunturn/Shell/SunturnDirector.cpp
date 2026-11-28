@@ -388,7 +388,26 @@ void ASunturnDirector::Tick(float DeltaSeconds)
 	SkyRig->Apply(Frame.Sky);
 	if (SkelTest != nullptr)
 	{
-		SunturnSkelTest::Update(SkelTest.Get(), ElapsedSeconds, Diagnostics);   // EXPERIMENT
+		// EXPERIMENT (SunturnSkelTest.h). Its burst of captures uses the replay's capture path.
+		FString CaptureName;
+		bool bSkelFinished = false;
+		SunturnSkelTest::Update(SkelTest.Get(), ElapsedSeconds, ReplayCaptureNames.Num() > 0, CaptureName, bSkelFinished, Diagnostics);
+		if (!CaptureName.IsEmpty())
+		{
+			RequestReplayCapture(TArray<FString>{ CaptureName });
+		}
+		if (!Probe.HasDemoReplay())
+		{
+			UpdateReplayCapture();   // the replay calls it itself
+		}
+		if (bSkelFinished && !bSkelQuitPlanned)
+		{
+			bSkelQuitPlanned = true;
+			Diagnostics.Info(TEXT("skeltest dump: burst finished"));
+			QuitReason = TEXT("skeltest dump: burst finished, ending the game");
+			QuitAtSeconds = ElapsedSeconds + 1.0f;
+		}
+		SunturnSkelTest::OverrideCamera(SkelTest.Get(), Frame.Camera);
 	}
 	CameraRig->Apply(Frame.Camera, Controller);
 	if (SunturnController != nullptr)

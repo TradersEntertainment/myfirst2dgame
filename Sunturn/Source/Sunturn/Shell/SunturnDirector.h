@@ -152,6 +152,7 @@ private:
 	float Kf1Fov = -1.0f;                // -SunturnCamFov=<vertical degrees>
 	TArray<TPair<FString, float>> Kf1Tuning;   // -SunturnKf1Ev= / Sky= / SkyLum= / Halo=
 	bool bKf1Rayleigh = false;           // -SunturnKf1Rayleigh=r,g,b
+	bool bSkelQuitPlanned = false;       // EXPERIMENT: the skeleton test's burst asked to quit
 	FLinearColor Kf1Rayleigh = FLinearColor(1.0f, 1.0f, 1.0f);
 
 	UPROPERTY()

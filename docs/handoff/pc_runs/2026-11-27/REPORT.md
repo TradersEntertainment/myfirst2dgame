@@ -963,3 +963,24 @@ Full report: `core9/REPORT.md`.
 - **Replay:** run (a) `RESULT OK`, 10/10 digests as round 8 (last `a94078ac4b25c0dc`), 71/71 events,
   exit 0.
 - **Changes:** none.
+
+
+---
+
+# Round 11 - Lale moves in the engine
+
+Full report, captures, sheets and recording: `motion1/REPORT.md`.
+
+- **Import:** Lale's draft FBX imported headless (Interchange): 112 bones, the dump's 111 plus the armature
+  node `lale_rig` at scale 100. The reference pose matches the brief to within a centimetre; no import
+  rotation.
+- **Playback:** `-SunturnSkelTest=dump` writes the core's 111 joints every frame against the mesh's own
+  parents, about 10 µs per frame. Root motion, a follow camera and a burst of 37 stills plus a 48-frame
+  flip book run in one go each.
+- **Skin:** no exploded vertices. The coat opens over the legs and parts at the vent, the braid hangs
+  back, the landing reads feet → hem → compression, the strike's hit-stop holds exactly.
+- **Mirror:** at relative scale X = −1 it renders correctly.
+- **Recording:** made with ffmpeg `ddagrab` (gdigrab cannot see a D3D12 window), cropped to the game
+  window.
+- **Seen:** a pole pop just after the walk starts, a 2–3-frame strike wind-up, coat panels near
+  horizontal at the jump's peak, and a near-black draft coat material.
