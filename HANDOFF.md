@@ -430,7 +430,7 @@ files (`D:\Gundondu_Arsiv\`; their links expire 2026-11-28 ~20:30 UTC), then `m0
   round-2 studio (`pipeline/character/mvinput*.py`, unfinished) and `vistas-canon-round` (to be re-scoped: the
   canon's skies and the land as data for the generated town).
 
-## 2i. 2026-11-28, 10:20 UTC — the street is assembled on Linux, the feel lab's pass B.1, the usage warning (READ THIS FIRST)
+## 2i. 2026-11-28, 10:20 UTC — the street is assembled on Linux, the feel lab's pass B.1, the usage warning (superseded where 2j says otherwise)
 
 - **Usage: the account's seven-day limit is in its WARNING state** (seen in `get_session` of this session and of the
   PC helper; reset 5 December 00:00 UTC). The owner was told and asked how to go on (money is his). Until he answers:
@@ -464,6 +464,41 @@ files (`D:\Gundondu_Arsiv\`; their links expire 2026-11-28 ~20:30 UTC), then `m0
   the old coat's cloth is not tuned further (the figure is being redrawn); open rows copied to `GAP_PLAN.md`.
 - **Still waiting for the owner:** the "two shadows" question (§21); six households first (default yes); the
   ElevenLabs plan and person/company (default Pro, person); the second Windows user test; four licence pages as PDF.
+
+## 2j. 2026-11-28, 13:45 UTC — the owner can PLAY; phase B is pushed; the street's round 2 is judged (READ THIS FIRST)
+
+- **Usage is the hard limit.** The seven-day window began 28 November 00:00 UTC and ends 5 December 00:00 UTC
+  (03:00 in Turkey); it went into its warning state within half a day. The owner was told three times and asked
+  (lean, or extra usage = money, his decision). **Until he answers: no workflow, no new agent; desk work with few
+  calls; push at every step** (a container that sleeps through a blocked week is reclaimed with everything
+  unpushed). The local working copy `/home/user/wt/feel-b` is now fully merged and pushed: nothing lives only here.
+- **The owner asked "when is the first demo?" (13:20 UTC).** Answer given: (1) NOW: `C:\Sunturn\Sunturn\Hisset.bat`
+  (phase A: the body on the white strip; keys A/D, Shift, Space, Esc; a pad if he connects one); (2) the version
+  with the strike, the spring and rumble (phase B) needs one build round on his PC: he was asked for a "yes";
+  (3) the first demo WITH the look (the body walking the generated street in the engine): after 5 December, a few
+  days, no firm date because nothing Unreal-side can be tested here.
+- **Feel lab, PC.** The second helper (`session_01KvFQyru3eNSCmxyiVXooxR`, now in Auto) finished rounds 0 and A:
+  build clean, replay without keys OK, garden regression OK, `Hisset.bat` opens, NO pad connected (nothing felt:
+  round 0's gate is open), replay WITH keys failed (the rig lost a press: `docs/BUGS.md` B-023). **The owner
+  interrupted it as it began to commit and push its reports (12:05 UTC); it waits for his word "devam".** Do not
+  send it anything until the owner answers "yes" here or types there: his stop is his.
+- **Feel lab, Linux.** Phase B + pass B.1 + the fix of B-023 are merged and PUSHED (`003939c`; the gate was green
+  on `caa3538`, table `docs/handoff/reports/feel_lab__B2_gate_caa3538.txt`, and the merge changed no code path).
+  The PC's binary is still phase A: **after any pull there, `Derle.bat` before `Hisset.bat`** (an old binary reads
+  the new `feel.json` as faulty and falls back to built-in numbers). On the owner's "yes": message the second
+  helper: push its reports, pull, then `docs/handoff/briefs/feel_lab_pc_roundB.md` (its new section 0 is the first
+  check: record A with keys must now pass).
+- **The street.** Round 2 is in and judged: `docs/handoff/reports/street__first-frames.md`,
+  `previews/street/once_sonra.jpg` (shown to the owner), strangers 7/7/7 dusk and 6/6/5 arrival. **The director's
+  rulings and round 3's ordered list: `DIRECTOR_NOTES.md` §25** (the arrival is a small-hours frame with no dawn
+  glow; moon gives values, flame gives colour; the lane as real stones; the mountain and a three-rank far town;
+  lettering by our hand; a far minaret; the stair climbs to the baker's door; dark lamp posts as a pattern; his
+  house the only dark one). **Kit round 2 is written, not sent:** `docs/design/env/street_kit_round2.json` (15
+  pieces, at most 19 calls) with `docs/handoff/briefs/street_kit2_pc.md` (for the EARLIER helper,
+  `session_01KvFQytNkJcHtABVGxQo5dK`: idle, Auto, small context; never while the other builds or the game runs).
+  `street_pc_finals.md` (4K + the six-second clip) waits for round 3.
+- **Asked of the owner, unanswered:** is the look of the street right (chunky, hand-painted, model-like) or should
+  it be more realistic; lean or extra usage; "yes" for the phase B build on his PC; and the older ones in 2i.
 
 ## 3. State of the work
 

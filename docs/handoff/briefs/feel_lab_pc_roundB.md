@@ -26,6 +26,25 @@ start of plain `Sunturn\Hisset.bat`, after round A's questions. Round 0's brief 
 `rumble.pulse_floor_low_ms` etc.; they live in `feel.json` as **`feedback.pulse_floor_low_ms`,
 `feedback.pulse_floor_high_ms` and `feedback.level_floor`**.
 
+## 0. Where rounds 0 and A stand, and the first check of this round (added by the director, 2026-11-28 13:40 UTC)
+
+Rounds 0 and A were run on this PC today on the sources of `9ae78f1`: the build was clean (52 s), the replay
+without keys passed all 17 marks (digest `e06ff4bfe487ebf8`), the garden's keys replay passed, `Hisset.bat` opens.
+No pad was connected, so nothing was felt and round 0's gate is still open. **If their reports are still
+uncommitted in the working tree** (`docs/handoff/pc_runs/2026-11-28/feel_lab_round0/` and `feel_lab_roundA/`,
+`docs/ue_api_facts.json`, `docs/UE_API_FACTS.md`), commit and push exactly those paths first, then pull.
+
+Round A's replay WITH KEYS failed twice at mark `sec8_gap_jump`: update 2218, right after the 1.5 s picture hold
+of `sec7_second_pass`, got the hands' level without their press. That was the test rig, not the body
+(`docs/BUGS.md` B-023): the director handed the next levels over at the mark, the controller made the press on a
+held frame, and the director cleared it there. **This pull carries the fix** (`Shell/SunturnDirectorDemo.cpp`,
+`SunturnDirector.h`: no levels are handed over while a picture is held). It compiled against the stubs only.
+**First check after the build, before anything else in this brief:** round A's run (b) again, with the same
+command line as this morning. Expect `replay: RESULT OK`, digest `e06ff4bfe487ebf8`, **no** `replay keys:`
+warning, and a `frames waited` count of about one per mark (it was near zero before; that is the fix working).
+If it fails again, report the first eight `replay keys:` lines and the first bad mark, fix nothing, and go on
+with the runs without keys.
+
 ## 1. What is new (files only; what they do is in section 9)
 
 | File | |
