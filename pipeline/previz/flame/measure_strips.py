@@ -27,7 +27,7 @@ import flame_grade as fg  # noqa: E402
 from judge import fx, frames as F, strip as ST  # noqa: E402
 
 FPS = {'kindle': 30, 'meeting': 30, 'cap': 30, 'pinch': 30, 'blowout': 30, 'gutter': 30, 'idle': 30,
-       'snuff': 30, 'refuse': 30}
+       'snuff': 30, 'refuse': 30, 'flare': 30}
 TEX = (96, 108)          # the strips' card texture size (lookdev.strip)
 
 
@@ -135,6 +135,15 @@ def main():
         wall = fx.region_series(clip, regs['wall'])
         area, hgt = zip(*[card_shape(v, fv['type'], 3, (i + 1) / fps) for i, v in enumerate(fv['views'])])
         area, hgt = np.array(area), np.array(hgt)
+        if name == 'meeting':
+            # two flames light the wall: the giver (seed 3, the dumped views) and the taker (lookdev.strip: a
+            # taper, seed 9, KINDLE at 0.80 s from OUT); the shape is the sum of both cards' areas
+            import flame_model as fm
+            tv = fm.run_script('taper', [(0.80, 'state', fm.KINDLE)], len(fv['views']) / fps, fps=fps, seed=9,
+                               state=fm.OUT)
+            a2, h2 = zip(*[card_shape(v, 'taper', 9, (i + 1) / fps) for i, v in enumerate(tv)])
+            area = area + np.array(a2)[:len(area)]
+            hgt = np.maximum(hgt, np.array(h2)[:len(hgt)])
         n = min(len(area), len(wall))
         lit = area[:n] > 0
         sl = {'frames_lit': int(lit.sum()),

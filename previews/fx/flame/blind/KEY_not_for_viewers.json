@@ -52,49 +52,57 @@
  "day_b": {
   "A": {
    "type": "oil_lamp",
-   "band": "predawn"
+   "band": "dawn"
   },
   "B": {
-   "type": "oil_lamp",
-   "band": "blue"
+   "type": "bulb",
+   "band": null
   },
   "C": {
    "type": "oil_lamp",
    "band": "evening"
   },
   "D": {
-   "type": "lokum",
+   "type": "oil_lamp",
    "band": "predawn"
   },
   "E": {
-   "type": "bulb",
-   "band": null
+   "type": "oil_lamp",
+   "band": "blue"
   },
   "F": {
-   "type": "tube",
+   "type": "oven",
    "band": null
   },
   "G": {
-   "type": "oil_lamp",
-   "band": "dawn"
+   "type": "lokum",
+   "band": "predawn"
   },
   "H": {
-   "type": "oil_lamp",
-   "band": "day"
+   "type": "tube",
+   "band": null
   },
   "I": {
    "type": "oil_lamp",
-   "band": "night"
+   "band": "day"
   },
   "J": {
+   "type": "oil_lamp",
+   "band": "night"
+  },
+  "K": {
    "type": "pole",
    "band": "evening"
   },
-  "K": {
+  "L": {
    "type": "oil_lamp",
    "band": "sunset"
   },
-  "L": {
+  "M": {
+   "type": "lighter",
+   "band": null
+  },
+  "N": {
    "type": "match",
    "band": null
   }
@@ -151,50 +159,58 @@
  },
  "night_b": {
   "A": {
-   "type": "oil_lamp",
-   "band": "evening"
+   "type": "lokum",
+   "band": "predawn"
   },
   "B": {
+   "type": "oven",
+   "band": null
+  },
+  "C": {
    "type": "pole",
    "band": "evening"
   },
-  "C": {
-   "type": "tube",
-   "band": null
-  },
   "D": {
-   "type": "match",
+   "type": "tube",
    "band": null
   },
   "E": {
    "type": "oil_lamp",
-   "band": "blue"
+   "band": "evening"
   },
   "F": {
+   "type": "match",
+   "band": null
+  },
+  "G": {
+   "type": "oil_lamp",
+   "band": "blue"
+  },
+  "H": {
    "type": "oil_lamp",
    "band": "night"
   },
-  "G": {
+  "I": {
    "type": "bulb",
    "band": null
   },
-  "H": {
-   "type": "lokum",
-   "band": "predawn"
-  },
-  "I": {
-   "type": "oil_lamp",
-   "band": "sunset"
-  },
   "J": {
-   "type": "oil_lamp",
-   "band": "dawn"
+   "type": "lighter",
+   "band": null
   },
   "K": {
    "type": "oil_lamp",
-   "band": "day"
+   "band": "sunset"
   },
   "L": {
+   "type": "oil_lamp",
+   "band": "dawn"
+  },
+  "M": {
+   "type": "oil_lamp",
+   "band": "day"
+  },
+  "N": {
    "type": "oil_lamp",
    "band": "predawn"
   }

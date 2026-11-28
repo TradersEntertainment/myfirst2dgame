@@ -40,6 +40,9 @@ when `SUNTURN_RENDER_DEVICE=GPU`; `SUNTURN_RENDER_QUALITY` multiplies every samp
 %PY% pipeline\previz\flame\kf1_flames.py --out %OUT%\kf1_after_A_extras_hq.jpg --res 1920 1080 --samples 64 --extras
 %PY% pipeline\previz\flame\kf1_flames.py --out %OUT%\kf1_lantern_detail_hq.jpg --res 5760 3240 --samples 48 --crop 0.38 0.40 0.52 0.62
 ```
+Each `kf1_flames.py` run must print `kf1 copy: removed KF1 flame lights ['lantern.001', 'lokum_candle']`; copy
+that line into the report (if the list is empty or different, stop: KF1's own hard light would be doubled under the
+flame book's light).
 The strips are optional on the PC (they were measured on Linux); if time allows, for the kindle strip:
 `%PY% pipeline\previz\flame\lookdev.py strip kindle --out %OUT%\strips --res 480 640 --samples 24`.
 

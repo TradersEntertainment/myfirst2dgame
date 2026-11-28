@@ -70,18 +70,28 @@ def main():
         sc = bpy.context.scene
         sc.cycles.max_bounces, sc.cycles.diffuse_bounces = 6, 3
     # remove KF1's two flame lights; the rigs bring their own
-    for nm in ('lantern', 'lokum_candle'):
-        ob = bpy.data.objects.get(nm)
-        if ob is not None and ob.type == 'LIGHT':
+    # (the lights are built after the placements, so KF1's 'lantern' light is named 'lantern.001' beside the
+    # mesh 'lantern': matching the exact name left KF1's hard 2 cm light in every earlier render of this copy,
+    # under the flame book's own light — found in the close-out 2026-11-28)
+    gone = []
+    for ob in list(bpy.data.objects):
+        if ob.type == 'LIGHT' and ob.name.split('.')[0] in ('lantern', 'lokum_candle'):
+            gone.append(ob.name)
             bpy.data.objects.remove(ob, do_unlink=True)
+    print('kf1 copy: removed KF1 flame lights', gone)
     rigs = []
 
-    def swap(obname, ftype, base, band, cd, radius):
+    def swap(obname, ftype, base, band, cd, radius, source=None, nits=None):
         ob = bpy.data.objects[obname]
         rig = fr.FlameRig(ftype, base, band=band, seed=len(rigs) + 5, tex_res=(64, 72), props=False,
                           light_radius=radius)
         rig.c = dict(rig.c, cd=cd)
-        gm = fr._band_glass(rig, obname + '_fbglass', floor=0.2)
+        if source:
+            # behind old, smoked glass the flame's light leaves through the whole pane: the source the wall
+            # sees is the glass (its half width), not the flame; a flame-sized source drew the hard cones
+            # under and over the lantern that strangers called a decal (close-out 2026-11-28)
+            rig.light.data.shadow_soft_size = source
+        gm = fr._band_glass(rig, obname + '_fbglass', floor=0.2, nits=nits)
         for slot in ob.material_slots:
             nm = slot.material.name.split('.')[0] if slot.material else ''
             if nm.startswith('glass'):
@@ -93,8 +103,9 @@ def main():
         return rig
 
     # grandfather's lantern: wick top 0.117 above the lantern's origin (y 1.56); Lokum's: 0.049 above 0.265
-    swap('lantern', 'lantern', (104.6, 1.56 + 0.117, 0.9), 'sunset', 14.0, 2.25)
-    swap('lokum_lantern', 'lokum', (102.78, 0.265 + 0.049, -0.4), 'predawn', 6.0, 1.8)
+    swap('lantern', 'lantern', (104.6, 1.56 + 0.117, 0.9), 'sunset', 14.0, 2.25, source=0.06)
+    # Lokum's panes: 0.6 nits (1.1 still displayed as a pale cube at the game exposure)
+    swap('lokum_lantern', 'lokum', (102.78, 0.265 + 0.049, -0.4), 'predawn', 6.0, 1.8, source=0.03, nits=0.6)
     if a.extras:
         # FLAME_BOOK §6 wall rule: a flame stands at least sqrt(rho*cd/(pi*nits)) off a lit wall, or the wall
         # displays brighter than the flame and throws a round disc (review 2026-11-28: the taper in the wall
@@ -104,11 +115,13 @@ def main():
         fr.cyl('taper_bottle', 0.035, 0.24, bottle, (103.70, 0.0, 0.75), segs=14, r2=0.012)
         rigs.append(fr.FlameRig('taper', (103.70, 0.24 + 0.24 - 0.01, 0.75), band='dawn', seed=21,
                                 tex_res=(64, 72), light_radius=1.6))
-        # the pole leaning on the stacked chairs left of the door, hood open, its head 25 cm off the facade
-        head = (103.85, 1.72, 0.85)
+        # the pole leaning on the stacked chairs left of the door, hood open, its head 45 cm off the facade:
+        # at 25 cm (the §6 d_min, 22 cm, computed in nits) the wall beside it displayed 245 / 255 against the
+        # flame's 255 at the game exposure, a round disc (close-out 2026-11-28): the tone curve needs ~2 x d_min
+        head = (103.85, 1.72, 1.05)
         rp = fr.FlameRig('pole', head, band='evening', seed=22, tex_res=(64, 72), light_radius=1.8)
         ash = fr.principled('ash_full', '#6B5646', rough=0.55)
-        butt = (103.55, 0.0, 0.85)
+        butt = (103.55, 0.0, 1.05)
         L = math.dist((head[0], head[1] - 0.40), (butt[0], butt[1]))
         sh = fr.cyl('pole_full', 0.014, L, ash, butt, segs=10)
         sh.rotation_euler = (0, math.atan2(head[0] - butt[0], head[1] - 0.40 - butt[1]), 0)

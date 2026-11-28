@@ -38,6 +38,7 @@ T_BLOWOUT = (0.12, 0.30)  # lean hard, tear (upper part lifts and fades), out
 T_PINCH = (0.18, 1.6)     # fingers press the flame flat and it dies over 0.18 s (>= 5 frames at 30 fps);
                           # the wick glows red to 1.6 s and the thread carries the rest
 T_FLARE = 0.35            # a match head's sulphur flare
+T_FLARE_ATTACK = 0.10     # the head catching (FLARE starts from a struck, unlit match)
 T_FAIL = 0.25             # a lighter that sparks and does not catch
 SMOKE_LIFE = {CAP: 2.2, SNUFF: 1.6, BLOWOUT: 2.6, PINCH: 3.4, FLARE: 0.9}
 SMOKE_START = {CAP: 0.12, SNUFF: 0.50, BLOWOUT: 0.22, PINCH: 0.30, FLARE: 0.0}
@@ -284,8 +285,11 @@ class FlameSim:
             inten *= k
         elif s == FLARE:
             k = float(smoothstep(0, T_FLARE, tau))
-            height *= 1.9 - 0.9 * k
-            inten *= 1.6 - 0.6 * k
+            # the head catches over 0.10 s (3 frames at 30 fps), not in one frame: entered at full flare it was
+            # a cut (0.84 of the wall's whole change in one frame, close-out 2026-11-28)
+            a = float(smoothstep(0, T_FLARE_ATTACK, tau))
+            height *= (1.9 - 0.9 * k) * (0.25 + 0.75 * a)
+            inten *= (1.6 - 0.6 * k) * a
         elif s == FAIL:
             inten, height = 0.0, 0.0
         # the light sits at the flame's centroid and follows the lean (+-2-3 cm at 60 deg for a 5 cm flame)
@@ -404,12 +408,13 @@ def shade_card(p, ftype, res=(96, 108), layer='body', seed=1, time_s=0.0):
                 # climbs with the height: the base is shared, only the noise's peaks reach high), deeper
                 # orange, no blue, no dark zone
                 Rf = 0.55 * hl
-                sheet = smoothstep(-0.03, 0.06, yn) * (1 - smoothstep(0.35, 1.0, np.abs(Xb) / (Rf * (1 - 0.35 * yc))))
+                sheet = smoothstep(-0.03, 0.06, yn) * (1 - smoothstep(0.35, 1.0, np.abs(Xb) / (Rf * (1 - 0.35 * yc)))) \
+                    * (1 - smoothstep(0.80, 0.98, np.abs(X)))      # off the card's sides: no clipped hard edge
                 n1 = vnoise2(X * 6.0, Y * 0.9 - time_s * 3.2, seed + 5)
-                n2 = vnoise2(X * 13.0, Y * 2.4 - time_s * 6.0, seed + 9)
+                n2 = vnoise2(X * 9.0, Y * 2.4 - time_s * 6.0, seed + 9)
                 field = 0.65 * n1 + 0.35 * n2
                 thr = 0.02 + 0.85 * yc ** 1.5
-                body_w = sheet * smoothstep(thr - 0.10, thr + 0.10, field + 0.25 * (1 - yc) ** 3) \
+                body_w = sheet * smoothstep(thr - 0.18, thr + 0.18, field + 0.25 * (1 - yc) ** 3) \
                     * (1 - smoothstep(0.90, 1.1, yn))
                 cov = body_w
                 col = (np.array(DEEP)[None, None] * (0.45 + 0.45 * yc[..., None])

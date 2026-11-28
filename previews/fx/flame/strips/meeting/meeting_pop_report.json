@@ -5,7 +5,7 @@
  "checks": [
   {
    "key": "fx.pop_jump_ratio",
-   "value": 25.42531,
+   "value": 24.67887,
    "lo": null,
    "hi": 4.0,
    "bar": "FX-8",
@@ -16,13 +16,13 @@
   },
   {
    "key": "fx.pop_jump_ratio",
-   "value": 21.65804,
+   "value": 18.83225,
    "lo": null,
    "hi": 4.0,
    "bar": "FX-8",
    "P": true,
    "pass": false,
-   "note": "pops at frames [12, 13, 14, 15, 16, 17, 18, 37, 38, 39]",
+   "note": "pops at frames [12, 13, 14, 15, 16, 17, 18, 38]",
    "label": "wall largest step / median step"
   }
  ],
@@ -50,10 +50,7 @@
     16,
     17,
     18,
-    37,
-    38,
-    39,
-    40
+    38
    ]
   }
  }

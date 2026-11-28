@@ -39,7 +39,7 @@
    "flame_px": 134,
    "rim_on_smoke": false,
    "max_display": 248.0,
-   "p99_display": 195.0
+   "p99_display": 196.0
   },
   {
    "cell": 4,
@@ -54,10 +54,10 @@
    "cell": 5,
    "type": "oven",
    "label": "the bakery oven",
-   "flame_px": 92,
+   "flame_px": 90,
    "rim_on_smoke": false,
-   "max_display": 223.0,
-   "p99_display": 166.0
+   "max_display": 224.0,
+   "p99_display": 197.0
   },
   {
    "cell": 6,
@@ -219,7 +219,7 @@
    "flame_px": 85,
    "rim_on_smoke": false,
    "max_display": 245.0,
-   "p99_display": 169.0
+   "p99_display": 170.0
   },
   {
    "cell": 24,
@@ -234,10 +234,10 @@
    "cell": 25,
    "type": "match",
    "label": "a match's flare",
-   "flame_px": 214,
+   "flame_px": 175,
    "rim_on_smoke": false,
    "max_display": 255.0,
-   "p99_display": 254.0
+   "p99_display": 252.0
   }
  ]
 }

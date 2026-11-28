@@ -227,8 +227,10 @@ class OvenRig:
     def __init__(self, b, seed, ember_top=None, tex=(128, 144)):
         self.tongues = []
         y = b[1] if ember_top is None else ember_top
+        # each sheet at its own depth: two coplanar overlapping cards (the outer two were both at +0.36)
+        # dropped one card's light where they overlapped and drew a hard vertical edge (close-out 2026-11-28)
         for i, dx in enumerate((-0.10, 0.0, 0.10)):
-            r = fr.FlameRig('oven', (b[0] + dx, y - 0.012, b[2] + 0.36 + 0.025 * (i % 2)), seed=seed + 17 * i,
+            r = fr.FlameRig('oven', (b[0] + dx, y - 0.012, b[2] + 0.34 + 0.02 * i), seed=seed + 17 * i,
                             tex_res=tex, props=False, light_radius=3.0, shadow=(i == 1))
             r.c = dict(r.c, cd=fm.TYPES['oven']['cd'] / self.N)
             self.tongues.append(r)
@@ -287,9 +289,14 @@ def oven_mouth(b, seed, half_w=1.2, y_lo=None, y_hi=None, tex=(128, 144)):
         pass
     cob.hide_render = True
     ob.location = fr.S2B((b[0], 0, b[2]))
+    cob.location = ob.location            # the cutter moves with the front (it stayed at the origin: the
+                                          # six-pixel sheet's oven had no mouth, close-out 2026-11-28)
     # the inside: floor, back and dome in soot; embers on the floor
-    fr.box('oven_floor', (1.0, 0.02, 0.8), soot, (b[0], y0 - 0.01, b[2] + 0.45))
-    fr.box('oven_back', (1.0, 0.8, 0.02), soot, (b[0], y0 + 0.3, b[2] + 0.85))
+    # floor and back 1.8 m wide: seen at an angle (the six-pixel sheet's oven is 7 m off the camera's axis)
+    # a 1.0 m back let the sight line through the mouth's far edge pass beside it into the sky
+    fr.box('oven_floor', (1.8, 0.02, 0.8), soot, (b[0], y0 - 0.01, b[2] + 0.45))
+    fr.box('oven_back', (1.8, 0.8, 0.02), soot, (b[0], y0 + 0.3, b[2] + 0.85))
+    fr.box('oven_dome', (1.8, 0.02, 0.8), soot, (b[0], y0 + 0.70, b[2] + 0.45))
     emb = bpy.data.materials.new('embers')
     nt = emb.node_tree
     nt.nodes.clear()
@@ -302,7 +309,13 @@ def oven_mouth(b, seed, half_w=1.2, y_lo=None, y_hi=None, tex=(128, 144)):
     nt.links.new(mr.outputs['Result'], em.inputs['Strength'])
     nt.links.new(em.outputs[0], o.inputs['Surface'])
     fr.box('oven_embers', (0.5, 0.03, 0.18), emb, (b[0], y0 + 0.005, b[2] + 0.37))
-    return OvenRig(b, seed, ember_top=y0 + 0.02, tex=tex)
+    rig = OvenRig(b, seed, ember_top=y0 + 0.02, tex=tex)
+    # the fire's lights do not light the front wall: its arch reveal, grazed by them, still drew a thin
+    # orange line round the mouth that read as a neon outline (close-out review 2026-11-28). The inside
+    # (floor, back, embers) stays lit; the mouth reads by the fire behind it, as a dark arch.
+    for r in rig.tongues:
+        r.exclude_own(ob)
+    return rig
 
 
 # ------------------------------------------------------------------------------------------------ sheets
@@ -462,6 +475,7 @@ STRIPS = {
     'idle':    ('lantern', [], 0.0, 8.0, 30, {'no_fill': True, 'ambient': 0.25}),
     'snuff':   ('oil_lamp', [(0.4, 'state', fm.SNUFF)], 0.0, 2.0, 30, {}),
     'refuse':  ('oil_lamp', [(0.4, 'state', fm.REFUSE)], 0.0, 2.0, 30, {'start_state': fm.OUT}),
+    'flare':   ('match',   [(0.4, 'state', fm.FLARE)], 0.0, 2.0, 30, {'start_state': fm.OUT}),
 }
 
 
@@ -544,11 +558,11 @@ def sixpx(args):
         x = x0 + k * bay
         if ft == 'bulb':
             fr.bulb_lamp((x, 1.75, 0.45), cd=15.0 * (1.0 if night else 0.08), nits=40.0, kind='bulb', radius=2.25)
-            key[k] = ('bulb', None, 1.71)
+            key[k] = ('bulb', None, 1.71, 0.45)
             continue
         if ft == 'tube':
             fr.bulb_lamp((x, 1.75, 0.5), cd=20.0 * (1.0 if night else 0.08), nits=25.0, kind='tube', radius=3.0)
-            key[k] = ('tube', None, 1.75)
+            key[k] = ('tube', None, 1.75, 0.5)
             continue
         if ft == 'oven':
             # a bakery oven's mouth seen through its open door: mouth bottom 0.9 m, front in the wall plane
@@ -556,7 +570,7 @@ def sixpx(args):
             if not night:
                 ov.c = dict(ov.c)
             rigs.append((ov, 'oven'))
-            key[k] = ('oven', None, 0.95 + 0.10)
+            key[k] = ('oven', None, 0.95 + 0.10, 0.75)
             continue
         y = {'lantern': 1.56 + 0.117, 'oil_lamp': 1.70, 'lokum': 0.27 + 0.049, 'taper': 0.95, 'match': 1.0,
              'pole': 1.55, 'lighter': 1.0}[ft]
@@ -572,7 +586,7 @@ def sixpx(args):
         if ft == 'lantern':
             fr.asset('sat_lantern_bracket', (x, y - 0.117 + 0.64, 0.60))
         rigs.append((r, ft))
-        key[k] = (ft, bd, y + 0.02)
+        key[k] = (ft, bd, y + 0.02, {'lantern': 0.40, 'oil_lamp': 0.25}.get(ft, 0.25))
     game_camera((0.0, 1.35, 0.0))
     res = (1920, 1080)
     setup_render(res, args.samples)
@@ -595,8 +609,11 @@ def sixpx(args):
     os.makedirs(os.path.dirname(out), exist_ok=True)
     im.save(out)
     with open(out.replace('.png', '_key.json'), 'w') as f:
-        json.dump({'bay_m': bay, 'x0_m': x0, 'px_per_m': 117.0, 'order': [list(key[k]) for k in range(len(order))],
-                   'center_x_px': [int(round(960 + (x0 + k * bay) * 117.0)) for k in range(len(order))],
+        # the crop centre with the camera's perspective (21 m to the plane z = 0; an object at depth z is seen at
+        # x * 21 / (21 + z)): without it the oven at z ~1 and x 7 m was cropped 22 px off its mouth
+        json.dump({'bay_m': bay, 'x0_m': x0, 'px_per_m': 117.0, 'order': [list(key[k][:3]) for k in range(len(order))],
+                   'center_x_px': [int(round(960 + (x0 + k * bay) * 117.0 * 21.0 / (21.0 + key[k][3])))
+                                   for k in range(len(order))],
                    'note': 'crop rows: y from 2.45 m (top) to -0.1 m'}, f, indent=1)
     print('wrote', out)
 
