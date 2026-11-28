@@ -652,12 +652,23 @@ def score_sheet(results, intent_path=None):
     for f in files:
         t = open(f, encoding="utf-8").read()
         segs, sinfo = split_answers(t, nu, nq, n_pics)
-        banned = {"counted": [], "flag": [], "negated": []}
+        banned = {"counted": [], "flag": [], "negated": [], "unclear": []}
         for h in scan(t, banned_words):
-            st = "flag" if h["qualified"] else ("negated" if h["negated"] else "counted")
-            banned[st].append({"entry": h["entry"], "sentence": h["sentence"]})
+            if h["negation"] == "negated":
+                st = "negated"
+            elif h["negation"] == "unclear":
+                st = "unclear"            # a far or double negation: shown and counted against the check
+            elif h["qualified"]:
+                st = "flag"
+            else:
+                st = "counted"
+            banned[st].append({"entry": h["entry"], "sentence": h["sentence"],
+                               "note": h["negation_note"] or ("an affirming phrase, not a denial"
+                                                              if h["negation"] == "affirmed" else "")})
         row = {"viewer": os.path.basename(f)[:-4], "chars": len(t), "split": sinfo, "numbered": sinfo["ok"],
                "banned": [(b["entry"], b["sentence"]) for b in banned["counted"]],
+               "banned_notes": [b["note"] for b in banned["counted"]],
+               "banned_unclear": [(b["entry"], b["sentence"], b["note"]) for b in banned["unclear"]],
                "banned_flag": [(b["entry"], b["sentence"]) for b in banned["flag"]],
                "banned_negated": [(b["entry"], b["sentence"]) for b in banned["negated"]], "intent": {}}
         for name, spec in intents.items():
