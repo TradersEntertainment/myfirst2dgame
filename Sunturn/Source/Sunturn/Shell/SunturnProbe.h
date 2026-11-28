@@ -106,6 +106,11 @@ public:
 	// Tells the asset library how big the calibration stand-ins must be.
 	void RegisterPlaceholders(USunturnAssetLibrary& Library) const;
 
+	// Pass K: the feel lab's backdrop cards (probe_feel.json "backdrop") join the statics, far to near, each
+	// with its emit_card emission; a card whose asset the manifest does not list is skipped with one log line.
+	// Call after Load (the manifest must be read).
+	void PlaceFeelBackdrop(const USunturnAssetLibrary& Library, FSunturnDiagnostics& Diag);
+
 	// -SunturnHour=<h> on the command line.
 	void SetHour(float NewHour);
 	float GetHour() const { return Hour; }
@@ -299,6 +304,9 @@ private:
 	bool bFeelOverlay = false;           // F1: the lab's live numbers (beside the diagnostics overlay)
 	stdemo::FeelLab FeelLab;
 	stdemo::LabWorldView FeelWorld;      // phase B: zone 2 as drawn this frame (filled by DrawFeelLab)
+	std::vector<stdemo::LabCard> FeelCards;          // pass K: the street's picture cards (far to near)
+	TArray<FSunturnSlotEmission> FeelCardEmission;   // pass K: their emit_card strengths (with the statics)
+	bool bFeelBackdrop = false;                      // pass K: a picture stands behind the strip (HUD in cream)
 	TArray<FString> FeelSounds;          // phase B: this frame's stand-in contact clicks (LogFeelLab)
 	stdemo::StickShaper FeelStick;       // ACTION 2.2: circular deadzone 0.30, length clamp, blowback filter
 	stdemo::FeelRecorder FeelSession;    // the owner's session, written to Saved/ every 10 s

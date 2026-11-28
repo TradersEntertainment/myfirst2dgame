@@ -530,6 +530,11 @@ class MaterialFactoryNew(_Object):  # facts: unreal.MaterialFactoryNew KNOWN con
     _PROPS = {}
 
 
+class MaterialInstanceConstantFactoryNew(_Object):   # facts: unreal.MaterialInstanceConstantFactoryNew (pass K)
+    _UNAME = "MaterialInstanceConstantFactoryNew"
+    _PROPS = {}
+
+
 class SoundFactory(_Object):       # facts: unreal.SoundFactory formats/auto_create_cue VERIFIED
     _UNAME = "SoundFactory"
     _PROPS = {"formats": lambda: list(_sim.soundfactory_formats), "auto_create_cue": True}
@@ -858,7 +863,9 @@ class AssetTools(_Object):         # facts: unreal.AssetTools VERIFIED
             return None
         if asset_class is Material and isinstance(factory, MaterialFactoryNew):
             return Material()._place(path)
-        raise AttributeError("fake create_asset supports only Material + MaterialFactoryNew")
+        if asset_class is _MaterialInstanceConstant and isinstance(factory, MaterialInstanceConstantFactoryNew):
+            return _MaterialInstanceConstant()._place(path)   # pass K: the cards' fallback instances
+        raise AttributeError("fake create_asset supports only Material + MaterialFactoryNew, MIC + its factory")
 
 
 _TOOLS = AssetTools()
@@ -1017,6 +1024,15 @@ class MaterialExpressionScalarParameter(_MaterialExpression):   # facts: unreal.
               "use_custom_primitive_data": False, "primitive_data_index": 0}
 
 
+class MaterialExpressionTextureSampleParameter2D(_MaterialExpression):
+    # facts: unreal.MaterialExpressionTextureSampleParameter2D VERIFIED (parameter_name, texture, sampler_type);
+    # its pins are UNSURE there: "" = RGB, then R G B A RGBA (pass K)
+    _UNAME = "MaterialExpressionTextureSampleParameter2D"
+    _PROPS = {"parameter_name": _Name("None"), "texture": None, "sampler_type": None}
+    _INPUTS = ("UVs",)
+    _OUTPUTS = ("", "R", "G", "B", "A", "RGBA")
+
+
 class MaterialExpressionVectorParameter(_MaterialExpression):   # facts: unreal.MaterialExpressionVectorParameter VERIFIED
     _UNAME = "MaterialExpressionVectorParameter"
     _PROPS = {"parameter_name": _Name("None"), "default_value": lambda: LinearColor(1.0, 1.0, 1.0, 1.0)}
@@ -1086,6 +1102,22 @@ class MaterialEditingLibrary(object):   # facts: unreal.MaterialEditingLibrary V
         if errs:
             return list(errs)
         return None if _sim.recompile_returns_none else []
+
+    @staticmethod
+    def set_material_instance_parent(instance, new_parent):   # facts: set_material_instance_parent VERIFIED (pass K)
+        if not isinstance(instance, _MaterialInstanceConstant):
+            raise TypeError("set_material_instance_parent needs a MaterialInstanceConstant")
+        instance.set_editor_property("parent", new_parent)
+
+    @staticmethod
+    def set_material_instance_texture_parameter_value(instance, parameter_name, value, association=None):
+        # facts: set_material_instance_texture_parameter_value VERIFIED (pass K)
+        if not isinstance(instance, _MaterialInstanceConstant) or not isinstance(value, _Texture2D):
+            raise TypeError("set_material_instance_texture_parameter_value: bad arguments")
+        instance._texture_params = dict(getattr(instance, "_texture_params", {}))
+        instance._texture_params[str(parameter_name)] = value
+        instance._updated = False
+        return True
 
     @staticmethod
     def update_material_instance(instance):          # facts: MaterialEditingLibrary.update_material_instance VERIFIED

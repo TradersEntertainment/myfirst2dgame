@@ -21,6 +21,7 @@
 #include "Misc/Parse.h"
 #include "Misc/Paths.h"
 
+#include "Shell/SunturnAssetLibrary.h"
 #include "Shell/SunturnDiagnostics.h"
 #include "Shell/SunturnFiles.h"
 #include "Shell/SunturnLog.h"
@@ -1311,9 +1312,61 @@ void FSunturnProbe::LoadFeelLab(const st::json::Value* Root, FSunturnDiagnostics
 			}
 		}
 	}
+	// ---- pass K: the street's picture cards (placed by PlaceFeelBackdrop once the manifest is read) ----
+	FeelCards.clear();
+	FeelCardEmission.Reset();
+	float GoalEndHour = stdemo::lab_goal_dusk_hour;
+	std::vector<std::string> CardMessages;
+	if (Root != nullptr)
+	{
+		stdemo::read_probe_feel_backdrop(*Root, FeelCards, GoalEndHour, CardMessages);
+	}
+	for (const std::string& Line : CardMessages)
+	{
+		Diag.Warn(FString(TEXT("feel lab: ")) + SunturnFiles::Utf8ToString(Line));
+	}
+	FeelLab.set_goal_end_hour(GoalEndHour);
+	bFeelBackdrop = !FeelCards.empty();
 	DemoGlows.Reset();
 	DemoMotes.Reset();
 	Status += TEXT("; feel lab strip (phases A and B)");
+}
+
+void FSunturnProbe::PlaceFeelBackdrop(const USunturnAssetLibrary& Library, FSunturnDiagnostics& Diag)
+{
+	FeelCardEmission.Reset();
+	if (!bFeelLab || FeelCards.empty())
+	{
+		return;
+	}
+	std::vector<bool> Present;
+	for (const stdemo::LabCard& Card : FeelCards)
+	{
+		Present.push_back(Library.HasManifestMesh(SunturnFiles::Utf8ToString(Card.asset)));
+	}
+	std::vector<stdemo::LabStatic> CardStatics;
+	std::vector<std::string> Skipped;
+	stdemo::backdrop_frame_statics(FeelCards, &Present, CardStatics, Skipped);
+	for (const std::string& Line : Skipped)
+	{
+		Diag.Info(FString(TEXT("feel lab: ")) + SunturnFiles::Utf8ToString(Line));
+	}
+	for (const stdemo::LabStatic& Card : CardStatics)
+	{
+		FSunturnPlacement Placement;
+		Placement.AssetId = SunturnFiles::Utf8ToString(Card.asset);
+		Placement.Xform.Pos = ToS(Card.pos);
+		Placement.bCastShadows = Card.shadows;
+		Statics.Add(Placement);
+		FSunturnSlotEmission Emission;
+		Emission.AssetId = Placement.AssetId;
+		Emission.Slot = SunturnFiles::Utf8ToString(Card.slot);
+		Emission.Color = FLinearColor(1.0f, 1.0f, 1.0f);
+		Emission.Nits = Card.nits;
+		FeelCardEmission.Add(Emission);
+	}
+	Diag.Info(FString::Printf(TEXT("feel lab: %d backdrop cards behind the strip, %d skipped (goal end hour %.2f)"),
+		static_cast<int32>(CardStatics.size()), static_cast<int32>(Skipped.size()), double(FeelLab.goal_end_hour())));
 }
 
 void FSunturnProbe::UpdateFeelLab(float DeltaSeconds, const FSunturnInput& Input, FSunturnFrame& Out)
@@ -1436,6 +1489,7 @@ void FSunturnProbe::DrawFeelLab(FSunturnFrame& Out)
 	if (AppliedStaticRevision != StaticRevision)
 	{
 		Out.Statics = Statics;
+		Out.StaticEmission = FeelCardEmission;   // pass K: the cards' emit_card strengths
 		Out.StaticRevision = StaticRevision;
 		AppliedStaticRevision = StaticRevision;
 	}
@@ -1568,8 +1622,9 @@ bool FSunturnProbe::GetFeelReplayNextInput(stdemo::LabInput& Out) const
 
 void FSunturnProbe::BuildFeelLabUi(const FSunturnProbeUiInfo& Info, TArray<FSunturnUiCmd>& Ui) const
 {
-	const FColor Ink(46, 44, 40, 255);
-	const FColor InkFaint(46, 44, 40, 170);
+	// Pass K: on the dusk picture the words are cream (the dark ink would vanish into it).
+	const FColor Ink = bFeelBackdrop ? FColor(244, 233, 208, 255) : FColor(46, 44, 40, 255);
+	const FColor InkFaint = bFeelBackdrop ? FColor(244, 233, 208, 190) : FColor(46, 44, 40, 170);
 	const FColor Cream(244, 233, 208, 255);
 	const FColor CreamFaint(244, 233, 208, 160);
 	const FColor Brass(200, 160, 80, 255);

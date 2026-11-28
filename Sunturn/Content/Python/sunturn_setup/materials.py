@@ -11,6 +11,12 @@ Built now (version 1):
                                      parameters: Color (vector), Intensity (scalar)
   tint_opaque  M_Sunturn_TintOpaque  lit, opaque
                                      parameters: BaseColor (vector), Roughness (scalar)
+  card         M_Sunturn_Card        pass K, the backdrop cards' fallback (cards.use_unlit_cards):
+                                     unlit, masked (0.5), emissive = Picture x EmissiveFactor x
+                                     EmissiveStrength, opacity mask = Picture's alpha
+                                     parameters: Picture (texture), EmissiveFactor (vector),
+                                     EmissiveStrength (scalar: the names of the glTF import's
+                                     emissive controls, so the game drives both alike)
 
 Documented stubs (reported as "not built yet"): wind_foliage, water, sky_dome,
 particles, painterly_post.
@@ -32,6 +38,7 @@ from .ueutil import asset_exists, enum_value, getp, load, path_of, setp, setp_ch
 # Parameter names the C++ shell may set on instances of these materials.
 GLOW_PARAMS = {"color": "Color", "intensity": "Intensity"}
 TINT_PARAMS = {"base_color": "BaseColor", "roughness": "Roughness"}
+CARD_PARAMS = {"picture": "Picture", "factor": "EmissiveFactor", "strength": "EmissiveStrength"}
 
 
 class BuildError(Exception):
@@ -159,6 +166,37 @@ def build_tint_opaque(mat):
     _to_output(rough, "MP_ROUGHNESS")
 
 
+def build_card(mat):
+    """Pass K: a backdrop card's picture by its own light, cut out by its alpha (never blended)."""
+    _set_enum(mat, "blend_mode", "BlendMode", "BLEND_MASKED")
+    _set_enum(mat, "shading_model", "MaterialShadingModel", "MSM_UNLIT")
+    setp(mat, "used_with_instanced_static_meshes", True)
+    setp(mat, "opacity_mask_clip_value", 0.5)
+    default = load(config.CARD_DEFAULT_TEXTURE)
+    if default is None:
+        raise BuildError("the default picture %s did not load" % config.CARD_DEFAULT_TEXTURE)
+    pic = _expr(mat, "MaterialExpressionTextureSampleParameter2D", -900, 0,
+                parameter_name=CARD_PARAMS["picture"], texture=default)
+    factor = _expr(mat, "MaterialExpressionVectorParameter", -900, -260,
+                   parameter_name=CARD_PARAMS["factor"], default_value=_color(1.0, 1.0, 1.0))
+    strength = _expr(mat, "MaterialExpressionScalarParameter", -900, -140,
+                     parameter_name=CARD_PARAMS["strength"], default_value=1.0)
+    tinted = _expr(mat, "MaterialExpressionMultiply", -600, -100)
+    _connect(pic, tinted, "A", 0)                         # "" = the first output, RGB (facts)
+    _connect(factor, tinted, "B", 1)
+    emissive = _expr(mat, "MaterialExpressionMultiply", -350, -100)
+    _connect(tinted, emissive, "A", 0)
+    _connect(strength, emissive, "B", 1)
+    _to_output(emissive, "MP_EMISSIVE_COLOR")
+    # the alpha pin's name is UNSURE in the facts: ask the node (VERIFIED) and take "A"
+    outs = [to_str(n) for n in (_mel().get_material_expression_output_names(pic) or [])]
+    if "A" not in outs:
+        raise BuildError("TextureSampleParameter2D has no output named A (outputs %r)" % outs)
+    prop = enum_value("MaterialProperty", "MP_OPACITY_MASK")
+    if prop is None or not _mel().connect_material_property(pic, "A", prop):
+        raise BuildError("connect Picture.A to the opacity mask failed")
+
+
 class Enhancement(object):
     def __init__(self, name, asset_name, recipe, builder, description):
         self.name = name
@@ -173,6 +211,8 @@ REGISTRY = [
                 "unlit additive soft sprite; params Color, Intensity"),
     Enhancement("tint_opaque", "M_Sunturn_TintOpaque", 1, build_tint_opaque,
                 "lit opaque; params BaseColor, Roughness"),
+    Enhancement("card", "M_Sunturn_Card", 1, build_card,
+                "pass K backdrop cards' fallback: unlit masked; params Picture, EmissiveFactor, EmissiveStrength"),
     # --- stubs: planned, not built yet ---------------------------------------
     Enhancement("wind_foliage", "M_Sunturn_WindFoliage", 0, None,
                 "masked two-sided foliage with world-position-offset sway (PerInstanceRandom phase)"),

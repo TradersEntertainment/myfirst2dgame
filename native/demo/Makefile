@@ -10,8 +10,11 @@
 #                                     phase B (feel_b_tests, test_feel_b.cpp; feel_playthrough_B.txt and its
 #                                     format-2 record must equal the committed files and replay; --trace feel twice)
 #   make -C native/demo feel_playthrough   regenerate feel_playthrough_A.txt, _B.txt, _goal.txt (J5) and their records (gcc20)
-#   make -C native/demo probe_feel    regenerate Sunturn/Content/Sunturn/Data/probe_feel.json (gcc20)
+#   make -C native/demo probe_feel    regenerate Sunturn/Content/Sunturn/Data/probe_feel.json (gcc20; pass K: with the
+#                                     backdrop cards of pipeline/backdrop/gurup/backdrop.json)
 #   make -C native/demo feel_previews regenerate previews/feel_lab/*.png (draw_feel.py, needs the venv)
+#   make -C native/demo street_previews  pass K: previews/feel_lab/street_behind_<x>.jpg, the engine camera's view with the
+#                                     backdrop cards (draw_street.py, needs the venv): the PC helper's reference
 #   make -C native/demo playthrough   regenerate native/demo/playthrough.txt (gcc20)
 #   make -C native/demo replay        regenerate Sunturn/Content/Sunturn/Data/probe_demo_replay.txt (gcc20)
 #   make -C native/demo previews      regenerate previews/demo1/*.png (draw_state.py, needs the venv)
@@ -33,6 +36,8 @@ FEEL_REPLAY := $(DATA)/feel_playthrough_A_replay.txt
 FEEL_PROBE  := $(DATA)/probe_feel.json
 FEEL_REPLAY_B := $(DATA)/feel_playthrough_B_replay.txt
 FEEL_REPLAY_GOAL := $(DATA)/feel_playthrough_goal_replay.txt
+# pass K: the street's picture tiles behind the strip (cozykit/cards.py made the bkd_* cards from it)
+BACKDROP := $(REPO)/pipeline/backdrop/gurup/backdrop.json
 
 DEMO_SRC := $(sort $(wildcard $(DEMO_DIR)/*.cpp))
 CORE_SRC := $(CORE_DIR)/st_math.cpp $(CORE_DIR)/st_str.cpp $(CORE_DIR)/st_json.cpp \
@@ -59,7 +64,7 @@ asan_CXX     := $(if $(filter yes,$(CLANG_ASAN_OK)),clang++,g++)
 asan_FLAGS   := -std=c++17 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer
 asan_LDFLAGS := -fsanitize=address,undefined
 
-.PHONY: all test lint playthrough replay previews feel_playthrough probe_feel feel_previews clean $(foreach c,$(CONFIGS),run-$(c))
+.PHONY: all test lint playthrough replay previews feel_playthrough probe_feel feel_previews street_previews clean $(foreach c,$(CONFIGS),run-$(c))
 .DEFAULT_GOAL := all
 
 define CONFIG_RULES
@@ -154,7 +159,7 @@ run-$(1): $(BUILD)/$(1)/demo_tests $(BUILD)/$(1)/demo_tool $(BUILD)/$(1)/replay_
 	@cmp -s $(BUILD)/$(1)/feel_trace_1.txt $(BUILD)/$(1)/feel_trace_r.txt || \
 	  (echo "*** --trace feel: the committed record replayed traces differently from the play-through in configuration $(1)"; exit 1)
 	@echo "        [$(1)] --trace feel: the play-through twice and its record replayed give byte-equal body traces"
-	@$(BUILD)/$(1)/feel_tool probe-json > $(BUILD)/$(1)/probe_feel.json 2>&1 || \
+	@$(BUILD)/$(1)/feel_tool probe-json --backdrop $(BACKDROP) > $(BUILD)/$(1)/probe_feel.json 2>&1 || \
 	  (cat $(BUILD)/$(1)/probe_feel.json; echo "*** feel_tool probe-json FAILED in configuration $(1)"; exit 1)
 	@cmp -s $(BUILD)/$(1)/probe_feel.json $(FEEL_PROBE) || \
 	  (diff $(FEEL_PROBE) $(BUILD)/$(1)/probe_feel.json | head -n 20; \
@@ -236,8 +241,11 @@ feel_playthrough: $(BUILD)/gcc20/feel_tool
 	@echo "wrote native/demo/feel_playthrough_goal.txt and Sunturn/Content/Sunturn/Data/feel_playthrough_goal_replay.txt"
 
 probe_feel: $(BUILD)/gcc20/feel_tool
-	@$(BUILD)/gcc20/feel_tool probe-json > $(FEEL_PROBE)
+	@$(BUILD)/gcc20/feel_tool probe-json --backdrop $(BACKDROP) > $(FEEL_PROBE)
 	@echo "wrote Sunturn/Content/Sunturn/Data/probe_feel.json"
+
+street_previews: $(BUILD)/gcc20/feel_tool
+	@$(PY) draw_street.py
 
 feel_previews: $(BUILD)/gcc20/feel_tool
 	@$(PY) draw_feel.py --tool $(BUILD)/gcc20/feel_tool --data $(DATA) --out $(REPO)/previews/feel_lab

@@ -402,7 +402,7 @@ class MeshJob(_Job):
 
     def __init__(self, src):
         _Job.__init__(self, src)
-        self.dest = "%s/%s" % (config.MESH_ROOT, src.id)
+        self.dest = "%s/%s" % (config.mesh_root_for(src.category), src.id)   # pass K: cards in Backdrops
         self.before = set()
         self.replace_mode = False
 
@@ -501,6 +501,9 @@ class MeshJob(_Job):
             self.notes.append(note)
             LOG.info("%s: %s" % (self.label, note))
         post_import_mesh_fixups(path)
+        if self.src.category in config.BACKDROP_SETS:
+            from . import cards
+            cards.after_import(self.src.id, self.dest)
         entry, details, err = describe_mesh(path)
         if err:
             self._strategy_failed(err)

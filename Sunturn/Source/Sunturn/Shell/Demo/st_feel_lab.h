@@ -167,6 +167,52 @@ bool read_probe_feel(std::string_view text, Strip& strip, LabCameraParams& camer
 // The same from an already parsed root (the shell's probe loader has it).
 bool read_probe_feel_value(const st::json::Value& root, Strip& strip, LabCameraParams& camera, std::vector<std::string>& messages);
 
+// Pass K: the street behind the strip. A backdrop card is one picture tile of the dusk street (the artist's
+// backdrop.json, made into an asset bkd_<street>_<layer>_<n> by pipeline/cozykit/cards.py): a flat quad whose
+// origin is the middle of its lower edge, standing at x (its middle), y (its lower edge), z (depth behind
+// the play plane), width x height metres, shown by its own light at `nits` (the EmissiveStrength of its
+// emit_card slot). Presentation only: no card is collision, none is part of any digest.
+struct LabCard {
+    std::string asset;
+    float x = 0.0f;
+    float y = 0.0f;
+    float z = 0.0f;
+    float width = 0.0f;
+    float height = 0.0f;
+    float nits = 0.5f;
+};
+
+// One static of the lab's frame placed by asset id (what the shell turns into a placement + a slot emission).
+struct LabStatic {
+    std::string asset;
+    st::Vec3 pos;                 // the asset's origin (scene metres); scale 1, no rotation
+    std::string slot;             // the emissive slot the shell drives ("emit_card")
+    float nits = 0.0f;
+    bool shadows = false;
+};
+
+constexpr float lab_card_nits_front = 0.5f;   // the first guess (feel_lab__K_final.md: mid grey at the dusk exposure)
+constexpr float lab_card_nits_far = 0.5f;
+constexpr float lab_backdrop_hour = 18.3f;    // pass K: the backdrop's hour (the sky table's "dusk" key)
+constexpr float lab_backdrop_end_hour = 20.6f;   // ...and where the goal's end slides (between blue hour and night)
+
+// The artist's backdrop.json ({"tiles": [{"file", "layer", "rect": [x0, x1, y0, y1], "z", ...}]}) as cards,
+// with the ids cozykit/cards.py gives them (n counts from 0 per layer in file order) and the default nits
+// per layer. False: an error (messages say which).
+bool cards_from_backdrop_json(std::string_view text, std::string_view street, std::vector<LabCard>& cards,
+                              std::vector<std::string>& messages);
+// probe_feel.json "backdrop" (a list of {"asset", "x", "y", "z", "width", "height", "nits"}) and the top-level
+// "goal_end_hour" (absent: lab_goal_dusk_hour). No "backdrop": an empty list, true. A broken entry is
+// reported and left out; the rest are kept (the lab never fails on its dressing). Sorted far to near.
+bool read_probe_feel_backdrop(const st::json::Value& root, std::vector<LabCard>& cards, float& goal_end_hour,
+                              std::vector<std::string>& messages);
+// Far to near (z descending; equal z: x ascending, then the asset id): the order the cards are drawn in.
+void sort_cards_far_to_near(std::vector<LabCard>& cards);
+// The frame's statics for the cards, far to near. present (may be null): one flag per card, whether its
+// asset is imported; a card without one is left out with one line in `skipped` ("... not imported: skipped").
+void backdrop_frame_statics(const std::vector<LabCard>& cards, const std::vector<bool>* present, std::vector<LabStatic>& out,
+                            std::vector<std::string>& skipped);
+
 // =================================================================================================
 // Input, poses, camera, measures
 // =================================================================================================
@@ -646,8 +692,11 @@ public:
     void goal_lines(std::vector<std::string>& out) const;
     // The hint beside a lamp: its text (Turkish, then English) and where (scene metres). False: none now.
     bool goal_hint(std::string& text, st::Vec3& at) const;
-    // The sky's hour for the shell: base_hour until a round ends, then slid to lab_goal_dusk_hour over 3 s.
+    // The sky's hour for the shell: base_hour until a round ends, then slid to the goal's end hour over 3 s
+    // (lab_goal_dusk_hour; pass K: probe_feel.json "goal_end_hour" when a backdrop stands behind the strip).
     float goal_sky_hour(float base_hour) const;
+    void set_goal_end_hour(float hour) { goal_end_hour_ = hour; }   // presentation only (no digest reads it)
+    float goal_end_hour() const { return goal_end_hour_; }
     // Zone 2 as the shell draws it this frame (moving parts, flames, glints, flashes, lights).
     void world_view(LabWorldView& out) const;
     bool page_item_changed() const { return page_item_changed_; }
@@ -688,6 +737,7 @@ private:
     void reset_presentation();
 
     Strip strip_;
+    float goal_end_hour_ = lab_goal_dusk_hour;   // pass K: presentation
     st::Vec2 start_;
     st::Vec2 pole_tip_;               // presentation: the pole's tip this step (the pole's flame)
     st::BodyTuning tuning_;

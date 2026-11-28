@@ -29,7 +29,8 @@ RULES = {
     'V06': 'no COLOR_n / JOINTS / WEIGHTS attributes; POSITION + NORMAL (+ TEXCOORD_0) present; triangles only',
     'V07': 'only allowed extensions; nothing in extensionsRequired',
     'V08': '1 to max_slots (profile) materials, names in the slot vocabulary, unique, every one used, every primitive has one',
-    'V09': 'alphaMode MASK + doubleSided exactly on foliage slots; opaque / emit slots OPAQUE and single-sided',
+    'V09': 'alphaMode MASK + doubleSided exactly on foliage slots; opaque / emit slots OPAQUE and single-sided '
+           '(a backdrop card\'s emit slot may be MASK: a cut-out, never BLEND)',
     'V10': 'emit_* slots emit (emissive texture or factor), nothing else emits (except glow)',
     'V11': 'textures embedded, JPEG / PNG, <= tex_max_px; texture kinds allowed by the profile; foliage base colour is PNG with alpha',
     'V12': 'triangle count within the category budget of the profile',
@@ -251,6 +252,10 @@ def check_file(path, sidecar_path=None, expect_set=None, profile=None):
                 rep.err('V09', '%s: foliage must be doubleSided' % name)
             if abs(m.get('alphaCutoff', 0.5) - 0.5) > 1e-6:
                 rep.warn('V09', '%s: alphaCutoff %s (expected the default 0.5)' % (name, m.get('alphaCutoff')))
+        elif beh == 'emit' and mode == 'MASK' and (sc0 or {}).get('category') == 'backdrop':
+            # backdrop cards (cozykit/cards.py): the picture's alpha as a cut-out, single-sided
+            if ds:
+                rep.err('V09', '%s: doubleSided is reserved for foliage' % name)
         elif beh in ('opaque', 'emit'):
             if mode != 'OPAQUE':
                 rep.err('V09', '%s: alphaMode %s, %s slots must be OPAQUE' % (name, mode, beh))
