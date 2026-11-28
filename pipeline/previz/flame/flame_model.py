@@ -38,6 +38,7 @@ T_BLOWOUT = (0.12, 0.30)  # lean hard, tear (upper part lifts and fades), out
 T_PINCH = (0.18, 1.6)     # fingers press the flame flat and it dies over 0.18 s (>= 5 frames at 30 fps);
                           # the wick glows red to 1.6 s and the thread carries the rest
 T_FLARE = 0.35            # a match head's sulphur flare
+T_FLARE_ATTACK = 0.10     # the head catching (FLARE starts from a struck, unlit match)
 T_FAIL = 0.25             # a lighter that sparks and does not catch
 SMOKE_LIFE = {CAP: 2.2, SNUFF: 1.6, BLOWOUT: 2.6, PINCH: 3.4, FLARE: 0.9}
 SMOKE_START = {CAP: 0.12, SNUFF: 0.50, BLOWOUT: 0.22, PINCH: 0.30, FLARE: 0.0}
@@ -284,8 +285,11 @@ class FlameSim:
             inten *= k
         elif s == FLARE:
             k = float(smoothstep(0, T_FLARE, tau))
-            height *= 1.9 - 0.9 * k
-            inten *= 1.6 - 0.6 * k
+            # the head catches over 0.10 s (3 frames at 30 fps), not in one frame: entered at full flare it was
+            # a cut (0.84 of the wall's whole change in one frame, close-out 2026-11-28)
+            a = float(smoothstep(0, T_FLARE_ATTACK, tau))
+            height *= (1.9 - 0.9 * k) * (0.25 + 0.75 * a)
+            inten *= (1.6 - 0.6 * k) * a
         elif s == FAIL:
             inten, height = 0.0, 0.0
         # the light sits at the flame's centroid and follows the lean (+-2-3 cm at 60 deg for a 5 cm flame)

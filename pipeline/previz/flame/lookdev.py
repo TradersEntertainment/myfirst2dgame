@@ -289,6 +289,8 @@ def oven_mouth(b, seed, half_w=1.2, y_lo=None, y_hi=None, tex=(128, 144)):
         pass
     cob.hide_render = True
     ob.location = fr.S2B((b[0], 0, b[2]))
+    cob.location = ob.location            # the cutter moves with the front (it stayed at the origin: the
+                                          # six-pixel sheet's oven had no mouth, close-out 2026-11-28)
     # the inside: floor, back and dome in soot; embers on the floor
     fr.box('oven_floor', (1.0, 0.02, 0.8), soot, (b[0], y0 - 0.01, b[2] + 0.45))
     fr.box('oven_back', (1.0, 0.8, 0.02), soot, (b[0], y0 + 0.3, b[2] + 0.85))
@@ -470,7 +472,7 @@ STRIPS = {
     'idle':    ('lantern', [], 0.0, 8.0, 30, {'no_fill': True, 'ambient': 0.25}),
     'snuff':   ('oil_lamp', [(0.4, 'state', fm.SNUFF)], 0.0, 2.0, 30, {}),
     'refuse':  ('oil_lamp', [(0.4, 'state', fm.REFUSE)], 0.0, 2.0, 30, {'start_state': fm.OUT}),
-    'flare':   ('match',   [(0.4, 'state', fm.FLARE)], 0.0, 2.0, 30, {}),
+    'flare':   ('match',   [(0.4, 'state', fm.FLARE)], 0.0, 2.0, 30, {'start_state': fm.OUT}),
 }
 
 

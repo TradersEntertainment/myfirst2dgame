@@ -101,9 +101,9 @@
  },
  "shape_light": {
   "frames_lit": 59,
-  "corr_area_wall": 0.5147854625265423,
-  "corr_height_wall": 0.5849823618470882,
-  "corr_area_wall_lit_only": 0.41449529651468925
+  "corr_area_wall": 0.9468991601194972,
+  "corr_height_wall": 0.7308977695395873,
+  "corr_area_wall_lit_only": 0.9445986785534474
  },
  "flash_worst_per_s": 0,
  "flash_sheet": "/home/user/myfirst2dgame/previews/fx/flame/strips/meeting/meeting_flash_report.jpg"

@@ -1,0 +1,97 @@
+{
+ "name": "flare",
+ "frames": 60,
+ "fps": 30,
+ "regions": {
+  "flame": [
+   0.37,
+   0.16917293233082706,
+   0.555,
+   0.7105263157894737
+  ],
+  "wall": [
+   0.03,
+   0.3198496240601504,
+   0.16,
+   0.5598496240601504
+  ]
+ },
+ "strip_sheet": "/home/user/myfirst2dgame/previews/fx/flame/strips/flare/flare_strip_report.jpg",
+ "flicker": {
+  "flame": {
+   "peak_hz": 0.6065405373109595,
+   "peak_amp": 0.08547848672186212,
+   "mean": 0.41778417533418233,
+   "idle_amp": 0.2045996276749557
+  },
+  "wall": {
+   "peak_hz": 0.6460172536199986,
+   "peak_amp": 0.030210353520120505,
+   "mean": 0.32541817357808905,
+   "idle_amp": 0.09283548361158468
+  },
+  "correlation": 0.8806570276008818
+ },
+ "flicker_sheet": "/home/user/myfirst2dgame/previews/fx/flame/strips/flare/flare_flicker_report.jpg",
+ "flicker_checks": [
+  [
+   "flame idle 0.5-3 Hz amplitude",
+   0.2045996276749557,
+   false
+  ],
+  [
+   "wall idle 0.5-3 Hz amplitude",
+   0.09283548361158468,
+   false
+  ],
+  [
+   "corr flame / wall",
+   0.8806570276008818,
+   true
+  ]
+ ],
+ "pops": {
+  "flame": [
+   11,
+   12
+  ],
+  "wall": [
+   11
+  ]
+ },
+ "pop_checks": [
+  [
+   "flame largest step / median step",
+   32.01190806695814,
+   false
+  ],
+  [
+   "wall largest step / median step",
+   28.545064408428754,
+   false
+  ]
+ ],
+ "pop_sheet": "/home/user/myfirst2dgame/previews/fx/flame/strips/flare/flare_pop_report.jpg",
+ "cut": {
+  "flame": {
+   "largest_step_share": 0.5465700671172707,
+   "at_frame": 11,
+   "frames_10_90": 7,
+   "range": 0.2878688307659734
+  },
+  "wall": {
+   "largest_step_share": 0.8387220455987404,
+   "at_frame": 11,
+   "frames_10_90": 10,
+   "range": 0.1464119206888529
+  }
+ },
+ "shape_light": {
+  "frames_lit": 60,
+  "corr_area_wall": 0.9841318293333016,
+  "corr_height_wall": 0.9951796741122356,
+  "corr_area_wall_lit_only": 0.9841318293333016
+ },
+ "flash_worst_per_s": 0,
+ "flash_sheet": "/home/user/myfirst2dgame/previews/fx/flame/strips/flare/flare_flash_report.jpg"
+}

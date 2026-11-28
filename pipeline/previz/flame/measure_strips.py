@@ -135,6 +135,15 @@ def main():
         wall = fx.region_series(clip, regs['wall'])
         area, hgt = zip(*[card_shape(v, fv['type'], 3, (i + 1) / fps) for i, v in enumerate(fv['views'])])
         area, hgt = np.array(area), np.array(hgt)
+        if name == 'meeting':
+            # two flames light the wall: the giver (seed 3, the dumped views) and the taker (lookdev.strip: a
+            # taper, seed 9, KINDLE at 0.80 s from OUT); the shape is the sum of both cards' areas
+            import flame_model as fm
+            tv = fm.run_script('taper', [(0.80, 'state', fm.KINDLE)], len(fv['views']) / fps, fps=fps, seed=9,
+                               state=fm.OUT)
+            a2, h2 = zip(*[card_shape(v, 'taper', 9, (i + 1) / fps) for i, v in enumerate(tv)])
+            area = area + np.array(a2)[:len(area)]
+            hgt = np.maximum(hgt, np.array(h2)[:len(hgt)])
         n = min(len(area), len(wall))
         lit = area[:n] > 0
         sl = {'frames_lit': int(lit.sum()),

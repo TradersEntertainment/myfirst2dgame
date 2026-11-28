@@ -275,7 +275,7 @@ ask them only about taste and money (at most three questions a week).
 - Light maquette: the real engine **replayed the scripted play-through bit for bit** (PC round 8: RESULT OK in
   both runs, same digests as Linux; Esc quits). Feel lab phases 0 and A built (the body in the core, a rumble
   page, a white strip, `Sunturn\Hisset.bat`); its review close-out was running (`sunturn-feel-lab-0A-closeout`).
-- Shell gate: mock compile all passed, self-test 27/27, setup tests 70.
+- Shell gate: mock compile all passed, self-test 51/51 (27/27 before the catch-up of 2026-11-28), setup tests 70.
 - **Render farm on the owner's PC works**: bpy 5.3.0 + Cycles/OptiX on the RTX 3090, about 25× this machine; a
   whole character board in 20 s (`docs/handoff/pc_runs/2026-11-27/render1/REPORT.md`; set-up commands there).
   Pipeline tools must run on Windows from a fresh checkout to use it (absolute output paths, bundled fonts,

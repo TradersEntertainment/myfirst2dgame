@@ -4,49 +4,49 @@
  "fps": 30,
  "regions": {
   "flame": [
-   0.28,
+   0.275,
    0.48872180451127817,
    0.53,
-   0.7857142857142857
+   0.6015037593984962
   ],
   "wall": [
    0.03,
-   0.5172180451127819,
+   0.4251127819548872,
    0.16,
-   0.7572180451127819
+   0.6651127819548872
   ]
  },
  "strip_sheet": "/home/user/myfirst2dgame/previews/fx/flame/strips/refuse/refuse_strip_report.jpg",
  "flicker": {
   "flame": {
-   "peak_hz": 0.72820360767649,
-   "peak_amp": 0.002930671193498962,
-   "mean": 0.044292710663292226,
-   "idle_amp": 0.06616599322126762
+   "peak_hz": 0.7282621957841106,
+   "peak_amp": 0.007306982341209086,
+   "mean": 0.014335073634104738,
+   "idle_amp": 0.50972757641265
   },
   "wall": {
-   "peak_hz": 0.8998795061546992,
-   "peak_amp": 2.304482573905093e-06,
-   "mean": 0.10377634969762296,
-   "idle_amp": 2.2206240445147188e-05
+   "peak_hz": 0.7127500965089038,
+   "peak_amp": 1.4194320495846842e-05,
+   "mean": 0.04301870695729106,
+   "idle_amp": 0.0003299569303637822
   },
-  "correlation": -0.6387130141815591
+  "correlation": -0.5413541216863689
  },
  "flicker_sheet": "/home/user/myfirst2dgame/previews/fx/flame/strips/refuse/refuse_flicker_report.jpg",
  "flicker_checks": [
   [
    "flame idle 0.5-3 Hz amplitude",
-   0.06616599322126762,
-   true
+   0.50972757641265,
+   false
   ],
   [
    "wall idle 0.5-3 Hz amplitude",
-   2.2206240445147188e-05,
+   0.0003299569303637822,
    true
   ],
   [
    "corr flame / wall",
-   -0.6387130141815591,
+   -0.5413541216863689,
    false
   ]
  ],
@@ -57,28 +57,35 @@
  "pop_checks": [
   [
    "flame largest step / median step",
-   51.579535329303035,
+   151.32060624305248,
    false
   ],
   [
    "wall largest step / median step",
-   0.16817640378474774,
+   1.9504726480895629,
    true
   ]
  ],
  "pop_sheet": "/home/user/myfirst2dgame/previews/fx/flame/strips/refuse/refuse_pop_report.jpg",
  "cut": {
   "flame": {
-   "largest_step_share": 0.37246104687035003,
+   "largest_step_share": 0.3819562531473434,
    "at_frame": 14,
    "frames_10_90": 0,
-   "range": 0.011001474313687816
+   "range": 0.02741067238983351
   },
   "wall": {
-   "largest_step_share": 0.8096364270088006,
-   "at_frame": 22,
-   "frames_10_90": 6,
-   "range": 1.4877824588116484e-05
+   "largest_step_share": 0.9610669903581369,
+   "at_frame": 21,
+   "frames_10_90": 1,
+   "range": 7.768925521985104e-05
   }
- }
+ },
+ "shape_light": {
+  "frames_lit": 0,
+  "corr_area_wall": null,
+  "corr_height_wall": null
+ },
+ "flash_worst_per_s": 0,
+ "flash_sheet": "/home/user/myfirst2dgame/previews/fx/flame/strips/refuse/refuse_flash_report.jpg"
 }
