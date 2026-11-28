@@ -565,6 +565,15 @@ files (`D:\Gundondu_Arsiv\`; their links expire 2026-11-28 ~20:30 UTC), then `m0
   `docs/handoff/briefs/feel_lab_pc_roundJ.md` to the second helper; then launch J-2 (the body's motion and the
   goal "light them all") in the same working copy. Ask the owner nothing new; he said "sen devam et".
 
+- **17:40 UTC: pass J-1 is merged and pushed (`c537fe7`; gate green on `91a8cb5`; `DIRECTOR_NOTES.md` §33).**
+  **Running:** (1) PC round J, first half, on the second helper (signal:
+  `docs/handoff/pc_runs/2026-11-28/feel_lab_roundJ/REPORT.md`); (2) pass J-2 by one agent in `/home/user/wt/feel-j`
+  (J3b the gaps, J4 the body's motion, J5 "light them all"; report `feel_lab__J2_final.md`, PC brief
+  `feel_lab_pc_roundJ2.md`). **When J-2 reports:** one clean commit in the working copy, `gate.sh --head` there,
+  merge, push, send round J2 (it ends with the friends' zip as M0-F2 made it), tell the owner to try it HIMSELF
+  before any friend does. The patch backup of the working copy is `docs/handoff/wip/feel_J_wip.patch` (against
+  `91cc586`).
+
 ## 3. State of the work
 
 ### Finished and verified here

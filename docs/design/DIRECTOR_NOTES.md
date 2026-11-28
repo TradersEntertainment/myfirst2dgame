@@ -1093,3 +1093,22 @@ verdict and our own values. Both halves are accepted as true.
 - **What I got wrong, for the record:** I let a zip go out whose first thirty seconds I had never watched a
   stranger play, and I had signed a jump on paper. From now on no build leaves before a stranger's hands have
   been on it here or on the PC, and "how it feels in the first thirty seconds" is a gate of its own.
+
+## 33. Pass J-1 is merged: the jump and the run on new numbers (2026-11-28, 17:40 UTC)
+
+Report `docs/handoff/reports/feel_lab__J1_final.md`, picture `previews/feel_lab/jump_old_vs_new.png`, gate green in
+all twelve steps on `91a8cb5` (`docs/handoff/reports/feel_lab__J1_gate_91a8cb5.txt`); B-025 is closed (self-test 51
+of 51). Built as ruled in §32, with four deviations that I accept as built: the fall is 51.2 (1.6 times the rise
+the body really derives with its hang, 32.0); the running jump is 2.40 m long; a tap may be released after 4 steps
+(6 would have needed a visible snap to stop at 0.40 m); the hitch's lift speed went from 1.8 to 2.8 m/s to keep its
+0.115 m. The whole jump now takes half a second in the air (it took 0.71); a standing jump reaches 0.90 m.
+- **Ruled after reading the report: the first gap is a welcome, not an exam.** J-1 moved no block, so the 2.4 m gap
+  now has a take-off window of about 11 steps. The game's metric from now on: a gap a plain running jump is MEANT
+  to clear is at most 80 % of that jump's length; 80 to 95 % is a reach that the mantle or coyote time may save;
+  wider needs the pole. In the strip the first gap becomes 1.9 m and a 2.3 m reach stays later in zone 1 (J3b,
+  first step of J-2).
+- **PC:** round J's first half is sent (pull, build, replays against the new digests, `Hisset.bat` with the new
+  jump); no friends' zip until J-2 is merged. **J-2 is running** in the working copy (the gap, the body's motion,
+  "light them all").
+- Not verified, and said so to the owner: how it feels. Risks named by the agent: the tap's hard stop, the
+  shorter hang of the hitch, the footstep stride at the new speed.
