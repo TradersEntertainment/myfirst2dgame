@@ -1,3 +1,445 @@
+diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.h b/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.h
+index abe01de..392d1b7 100644
+--- a/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.h
++++ b/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.h
+@@ -48,6 +48,7 @@
+ #include "Core/st_math.h"  // lint-allow(header): see above
+ #include "Core/st_strike.h"  // lint-allow(header): see above (phase B: the strike and the plant)
+ #include "st_demo_replay.h"
++#include "st_lab_figure.h"
+ #include "st_rumble_page.h"
+ 
+ namespace stdemo {
+@@ -63,13 +64,11 @@ constexpr std::int32_t feel_record_format_a = 1;
+ constexpr std::int32_t feel_record_format_b = 2;             // phase B before B.1 (no stick lines)
+ constexpr float lab_engine_tolerance = 0.002f;               // m and m/s: events compared in the engine
+ constexpr std::uint32_t lab_session_mark_steps = 1200;       // a session record marks every 10 s
+-constexpr std::int32_t lab_max_parts = 24;                   // mannequin parts per frame
+ constexpr std::int32_t lab_max_strike_events = 32;           // strike events kept per frame (for the log)
+ constexpr std::int32_t lab_max_cues = 16;                    // feedback cues kept per frame (sub-bass, flash, swell)
+ constexpr std::int32_t lab_max_world_parts = 64;             // moving parts of zone 2 per frame (lanterns, bell, signs, pigeon)
+ constexpr std::int32_t lab_max_glows = 64;                   // flames, glints and flashes per frame
+ constexpr std::int32_t lab_max_lights = 8;                   // point lights of lit lamps (shadows off)
+-constexpr std::int32_t lab_coat_links = 4;                   // the spring-chain coat tail
+ // The blind choice of the phase A gate (the director's decision 2, 2026-11-27): two independent
+ // choices, never named on screen unless F1 is open. Keys 1 / 2: the run-up (feel.json presets of
+ // group "runup", 0.09 / 0.12 s since pass J); keys 3 / 4 / 5: the same 1.10 m running jump quicker or
+@@ -369,32 +368,8 @@ struct LabFrameKeys {
+     bool confirm = false;         // Enter: the page plays the current item (so does jump)
+ };
+ 
+-enum class PoseKind : std::uint8_t {
+-    Idle, Walk, Run, Skid, Rise, Apex, Fall, LandLight, LandHard, Roll, Mantle, VoidCut
+-};
+-
+-enum class LabShape : std::uint8_t { Box, Cylinder, Sphere };
+-enum class LabTint : std::uint8_t { Body, BodyFar, Coat, Pole, Brass, Chalk, Iron, Glass, Polish, Pigeon };
+-
+-// One engine shape of the mannequin: base = the bottom centre of the shape in its own frame (the
+-// shell lifts centred shapes along their up axis), size in metres, roll = rotation in the play plane
+-// (degrees, +X toward +Y: the shape's up axis points along (-sin roll, cos roll)).
+-struct LabPart {
+-    std::int32_t id = 0;
+-    LabShape shape = LabShape::Box;
+-    LabTint tint = LabTint::Body;
+-    st::Vec3 base;
+-    st::Vec3 size;
+-    float roll_deg = 0.0f;
+-};
+-
+-struct LabPose {
+-    PoseKind kind = PoseKind::Idle;
+-    st::Vec2 root;                // always the body's feet (no pose moves or delays the body)
+-    float pelvis_drop = 0.0f;     // 2.3 landing pelvis drop shown now
+-    std::int32_t count = 0;
+-    std::array<LabPart, lab_max_parts> parts = {};
+-};
++// PoseKind, LabShape, LabTint, LabPart, LabPose and CoatTail live in st_lab_figure.h since pass L (the living
++// body needs them; this header includes it).
+ 
+ // J4 (pass J-2, "no statue"): the mannequin's own motion state. Presentation only: no rule, record, event or
+ // digest reads it; it is driven by the body's state and events and advances once per lab step (it holds in a
+@@ -431,12 +406,6 @@ struct LabMotion {
+     std::array<LabDust, lab_max_dust> dust = {};
+ };
+ 
+-struct CoatTail {
+-    std::array<st::Vec2, lab_coat_links + 1> p = {};     // p[0] = the anchor at the back of the pelvis
+-    std::array<st::Vec2, lab_coat_links + 1> prev = {};
+-    bool ready = false;
+-};
+-
+ // The still parts of zone 2 as engine shapes, all axis-aligned (feel_tool writes them into
+ // probe_feel.json "statics"; the diagrams draw them): post shafts, ladder bars, crowns, bracket arms,
+ // bollards, gallows, and on every strike point that does not swing a brass fitting with its polished
+@@ -728,8 +697,15 @@ public:
+     std::uint64_t feel_hash() const { return feel_hash_; }
+     const Strip& strip() const { return strip_; }
+     const LabPose& pose() const { return pose_; }
+-    const CoatTail& coat() const { return coat_; }
++    // The coat's back tail: the living body's (pass L) or, in the Mannequin style, the old single tail.
++    const CoatTail& coat() const { return figure_style_ == LabFigureStyle::Living ? figure_.tail() : coat_; }
+     const LabMotion& motion() const { return motion_; }   // J4: the mannequin's presentation state
++    // Pass L: which drawing of her the lab makes (presentation only: the body, its events and every digest are
++    // the same under both). Living from the start; Mannequin is the body as it was drawn before pass L (the
++    // "before" of the motion sheets). Takes effect at once: the drawing starts again from her state.
++    void set_figure_style(LabFigureStyle style);
++    LabFigureStyle figure_style() const { return figure_style_; }
++    const LabFigure& figure() const { return figure_; }   // the living body's skeleton, feet and chains (tests, tools)
+     const LabCameraView& camera() const { return camera_; }
+     const LabMeasures& measures() const { return measures_; }
+     std::uint32_t steps() const { return steps_; }
+@@ -805,6 +781,10 @@ private:
+     }
+     void step_coat();
+     void build_pose();
++    // Pass L: the pose kind from the body's state alone (ACTION 9.1; what build_pose always read), and one step
++    // of the living body (advance: false in a hit-stop: everything holds).
++    PoseKind read_pose_kind() const;
++    void step_figure(const st::BodyEvents& ev, const LabInput& in, bool advance);
+     // J4: once per step (not in a hit-stop): yaw, lean, squash, dust and the camera nudge from the body's state
+     // and the step's events; then the pose crossfade build_pose computed is committed.
+     void advance_motion(const st::BodyEvents& ev);
+@@ -838,6 +818,8 @@ private:
+     bool camera_switched_ = false;
+     LabPose pose_;
+     CoatTail coat_;
++    LabFigureStyle figure_style_ = LabFigureStyle::Living;   // pass L
++    LabFigure figure_;
+     LabMotion motion_;
+     LabGoal goal_;
+     LabGoalEvent goal_event_;
+diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.h b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.h
+new file mode 100644
+index 0000000..4f4c338
+--- /dev/null
++++ b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.h
+@@ -0,0 +1,325 @@
++// st_lab_figure.h - the feel lab's LIVING BODY (pass L): a procedural skeleton drawn from the body's own
++// state, every lab step, deterministically. It replaces the DRAWING of the blocked-pose mannequin (which stays
++// reachable as LabFigureStyle::Mannequin, for the before / after motion sheets). Presentation only: nothing here
++// is read by a rule, an event, a record or a digest; the figure reads the body (Core/st_body.h), the strike
++// (Core/st_strike.h) and the strip's collision and writes engine shapes (LabPart).
++//
++// What it is:
++// - A skeleton in three dimensions seen from the side: pelvis, a spine of two segments that bends (arch, crunch,
++//   side lean, twist), chest, neck, head, two-bone arms and legs solved by IK, hands, feet. Her facing is a real
++//   yaw (the head leads, the chest follows, the pelvis last), so a turn is a rotation, never a mirror: her left
++//   and right stay her own, and the pole stays in her right hand.
++// - A gait from DISTANCE travelled: one cycle for walk, run and sprint whose stride, bounce, flight phase, arm
++//   swing, hip sway, hip and shoulder counter-rotation, lean and head stabilisation grow with speed; locked to
++//   the body's own footstep events (the sound and the foot meet). Feet PLANT: a foot on the ground keeps its
++//   contact point (heel, then ball) until it lifts; FigureFoot::slide measures it.
++// - Starts (the first two strides low and driving), stops (a skid: back lean, heels in), turns at speed (a plant
++//   and pivot), the jump in three silhouettes (launch, apex, reach), landings folded by the impact speed (a hard
++//   one puts a hand down), the fall, the mantle, the roll, an idle that breathes, shifts its weight, looks at the
++//   nearest lamp and taps the pole.
++// - The pole is held in her hands: one-hand carries (a staff at rest, low and trailing at a run), two-hand grips
++//   for the sweep (its aim stays exact: ACTION 9.2), the plant's vault and the gather; a flourish after a flame
++//   passed.
++// - Secondary chains on springs with drag and follow-through: a long braid, the coat's skirt as three panels (the
++//   back tail and one front flap over each thigh), a scarf end.
++//
++// The part list is fixed: 40 parts, every id keeps one shape for good (the shell recreates a component whose
++// shape changes). Portable C++17/20 (TECH_SPEC 4.1). Tests: native/demo/test_feel_lab.cpp (figure_*).
++#pragma once
++
++#include <array>
++#include <cstddef>
++#include <cstdint>
++
++#include "Core/st_body.h"  // lint-allow(header): the figure is drawn from the core body's state
++#include "Core/st_feel.h"  // lint-allow(header): see above
++#include "Core/st_math.h"  // lint-allow(header): see above
++#include "Core/st_strike.h"  // lint-allow(header): see above (the pole follows the strike)
++
++namespace stdemo {
++
++constexpr std::int32_t lab_max_parts = 40;                   // figure parts per frame (pass L: 24 -> 40, the living body's fixed list)
++constexpr std::int32_t lab_coat_links = 4;                   // the coat's back tail (a spring chain)
++
++enum class PoseKind : std::uint8_t {
++    Idle, Walk, Run, Skid, Rise, Apex, Fall, LandLight, LandHard, Roll, Mantle, VoidCut
++};
++
++enum class LabShape : std::uint8_t { Box, Cylinder, Sphere };
++// Dark (hair, boots) and Scarf (her madder-red scarf) came with pass L, at the end: the earlier values keep
++// their numbers (the diagrams and probe_feel.json "looks" key on them).
++enum class LabTint : std::uint8_t { Body, BodyFar, Coat, Pole, Brass, Chalk, Iron, Glass, Polish, Pigeon, Dark, Scarf };
++
++// One engine shape of the figure: base = the bottom centre of the shape in its own frame (the
++// shell lifts centred shapes along their up axis), size in metres, roll = rotation in the play plane
++// (degrees, +X toward +Y: the shape's up axis points along (-sin roll, cos roll)).
++struct LabPart {
++    std::int32_t id = 0;
++    LabShape shape = LabShape::Box;
++    LabTint tint = LabTint::Body;
++    st::Vec3 base;
++    st::Vec3 size;
++    float roll_deg = 0.0f;
++};
++
++struct LabPose {
++    PoseKind kind = PoseKind::Idle;
++    st::Vec2 root;                // always the body's feet (no pose moves or delays the body)
++    float pelvis_drop = 0.0f;     // 2.3 landing pelvis drop shown now
++    std::int32_t count = 0;
++    std::array<LabPart, lab_max_parts> parts = {};
++};
++
++struct CoatTail {
++    std::array<st::Vec2, lab_coat_links + 1> p = {};     // p[0] = the anchor at the back of the pelvis
++    std::array<st::Vec2, lab_coat_links + 1> prev = {};
++    bool ready = false;
++};
++
++// Which drawing the lab makes of her. Living: this file. Mannequin: the Tier 0 blocked poses with the J-2
++// motion layer, exactly as they were before pass L (kept for the before / after sheets).
++enum class LabFigureStyle : std::uint8_t { Living, Mannequin };
++
++// =================================================================================================
++// The figure
++// =================================================================================================
++
++constexpr std::int32_t figure_channels = 40;          // the pose's channels (angles in radians, lengths in metres)
++constexpr std::int32_t figure_chain_points = 6;       // the longest spring chain (the braid: 5 links)
++constexpr std::int32_t figure_part_count = 40;        // every frame has exactly these, in this order
++
++// The fixed part list (LabPart::id).
++constexpr std::int32_t figure_part_pelvis = 0;
++constexpr std::int32_t figure_part_waist = 1;
++constexpr std::int32_t figure_part_chest = 2;
++constexpr std::int32_t figure_part_neck = 3;
++constexpr std::int32_t figure_part_head = 4;
++constexpr std::int32_t figure_part_hair = 5;
++constexpr std::int32_t figure_part_leg = 6;           // thigh, shin, foot of leg 0 (her left), then of leg 1
++constexpr std::int32_t figure_part_arm = 12;          // upper arm, forearm, hand of arm 0 (her left), then of arm 1
++constexpr std::int32_t figure_part_braid = 18;        // 5 links, then the tie (23)
++constexpr std::int32_t figure_part_scarf = 24;        // the wrap, then 3 links of the free end
++constexpr std::int32_t figure_part_tail = 28;         // the coat's back tail, 4 links
++constexpr std::int32_t figure_part_flap = 32;         // the coat's front flaps: 2 links over thigh 0, 2 over thigh 1
++constexpr std::int32_t figure_part_pole = 36;         // the pole, its hood, its two brass sleeves
++
++// What the figure reads on one lab step. Every pointer is owned by the lab; nothing is written back.
++struct FigureFrame {
++    const st::BodyMotion* body = nullptr;
++    const st::BodyTuning* tuning = nullptr;
++    const st::BodyEvents* events = nullptr;            // this step's body events (null: none)
++    const st::Collision* collision = nullptr;          // the ground under her feet
++    const st::StrikeState* strike = nullptr;           // null: no strike layer (phase A): the pole is only carried
++    const st::FeelStrike* strike_numbers = nullptr;
++    const st::StrikeWorld* world = nullptr;
++    const st::StrikeEvents* strike_events = nullptr;   // this step's strike events (null: none)
++    PoseKind kind = PoseKind::Idle;                    // the lab's reading of her state (ACTION 9.1)
++    float move = 0.0f;                                 // the step's move input (-1..1): a stop is a released stick
++};
++
++struct FigureSpring {
++    float x = 0.0f;
++    float v = 0.0f;
++};
++
++struct FigureChain {
++    std::array<st::Vec2, figure_chain_points> p = {};
++    std::array<st::Vec2, figure_chain_points> prev = {};
++    float z = 0.0f;               // depth of the chain (follows its anchor, eased)
++    bool ready = false;
++};
++
++// One foot. While `planted` and not `sliding` its contact point (the heel while the toe is up, the ball of the
++// foot while the heel is up) holds still in the world; `slide` is how far the drawn contact point is from where
++// it took the weight (the planted-foot measure of pass L; 0 by construction unless the leg could not reach).
++struct FigureFoot {
++    bool planted = false;
++    bool sliding = false;         // on the ground but carried with the body by design (a skid stop)
++    float plant_x = 0.0f;         // the flat ankle's x while planted (world)
++    float plant_y = 0.0f;         // the ground under it
++    float plant_z = 0.0f;         // depth
++    float pitch = 0.0f;           // radians: + toe up (the heel is the contact), - heel up (the ball is)
++    float toe = 1.0f;             // the toe's direction along x (follows her yaw; |toe| < 1 seen from behind)
++    float contact_at = 0.0f;      // the cycle count of its last contact
++    float lift_at = 0.0f;         // ... of its last lift
++    float land_at = 0.0f;         // ... of its next contact (while it swings)
++    st::Vec3 from;                // the ankle where the swing began
++    float from_ground = 0.0f;     // the ground under it there
++    st::Vec3 ankle;               // the ankle joint now (world, after the leg was solved)
++    st::Vec2 contact;             // the contact point as drawn now
++    st::Vec2 contact_ref;         // where it took the weight
++    bool ref_heel = true;         // the reference is the heel (else the ball)
++    float slide = 0.0f;           // metres, now
++    std::int32_t air_steps = 0;   // steps since it last left the ground
++    std::int32_t swing_kind = 0;  // 0 gait, 1 a quick placement (a stop, a turn's plant), 2 a settle step
++    std::int32_t swing_steps = 0; // steps into a timed swing
++    std::int32_t swing_len = 0;   // its length in steps (timed swings)
++    float swing_to = 0.0f;        // its target x (timed swings)
++    float swing_lift = 0.0f;      // its height (timed swings)
++};
++
++// The joints of the last advance: world metres (x, y in the play plane, z depth).
++struct FigureSkeleton {
++    st::Vec3 pelvis;              // the middle of the hip joints
++    st::Vec3 waist;               // the lumbar joint (pelvis top)
++    st::Vec3 chest;               // the thoracic joint (waist top)
++    st::Vec3 neck;                // the neck's base
++    st::Vec3 head;                // the head's centre
++    std::array<st::Vec3, 2> hip = {};
++    std::array<st::Vec3, 2> knee = {};
++    std::array<st::Vec3, 2> ankle = {};
++    std::array<st::Vec3, 2> toe = {};
++    std::array<st::Vec3, 2> shoulder = {};
++    std::array<st::Vec3, 2> elbow = {};
++    std::array<st::Vec3, 2> hand = {};          // the wrists
++    std::array<st::Vec3, 2> grip = {};          // where each hand holds the pole (when on_pole)
++    std::array<bool, 2> on_pole = {};           // the hand is on the pole
++    st::Vec3 pole_foot;                         // the pole's butt
++    st::Vec3 pole_tip;                          // its hooded end (the flame)
++    float spine_bend = 0.0f;                    // radians: the angle between the two spine segments plus the pelvis' to the first (+ a crunch)
++    float chest_twist = 0.0f;                   // radians: the chest's yaw against the pelvis'
++    float pelvis_yaw = 0.0f;                    // radians: 0 facing +x, pi facing -x
++    float hip_height = 0.0f;                    // the hip joints above her feet
++};
++
++class LabFigure {
++public:
++    // The next advance starts from her state as it is (a start, E, a void cut's return): no blend, the chains hang.
++    void reset();
++    bool started() const { return ready_; }
++    // One lab step. Not called in a hit-stop (A8.2: everything holds but the fire).
++    void advance(const FigureFrame& f);
++    // The frame's parts: out.count and out.parts (kind, root and pelvis_drop are the caller's).
++    void write_parts(LabPose& out) const;
++
++    const CoatTail& tail() const { return tail_; }           // the coat's back tail (the lab's coat())
++    st::Vec2 pole_tip() const { return st::Vec2{sk_.pole_tip.x, sk_.pole_tip.y}; }
++    float pelvis_drop() const { return crouch_.x > 0.0f ? crouch_.x : 0.0f; }
++    const FigureSkeleton& skeleton() const { return sk_; }
++    const FigureFoot& foot(std::int32_t i) const { return feet_[static_cast<std::size_t>(i == 0 ? 0 : 1)]; }
++    const FigureChain& braid() const { return braid_; }
++    const FigureChain& scarf() const { return scarf_; }
++    // The largest slide of a planted foot since the last reset (metres), and of a foot sliding by design.
++    float max_plant_slide() const { return max_slide_; }
++    float max_skid_slide() const { return max_skid_; }
++    float cycle() const { return cycle_; }                   // the gait's cycle count (one per two steps)
++    std::int32_t pole_mode() const { return pole_mode_; }    // 0 staff at rest, 1 carried, 2 sweep, 3 plant, 4 gather, 5 flourish, 6 across (the tuck)
++    bool pole_aimed() const { return pole_aimed_; }          // the pole's end is put exactly on a point this step
++
++private:
++    struct Situation;
++    struct Rig;
++    void read_situation(const FigureFrame& f, Situation& s);
++    void begin(const FigureFrame& f, const Situation& s);
++    void step_yaw(const FigureFrame& f, const Situation& s);
++    void step_feet(const FigureFrame& f, const Situation& s);
++    void start_cycle(const FigureFrame& f, const Situation& s, std::int32_t first);
++    void plant_foot(const FigureFrame& f, std::int32_t i, float x, float z);
++    void begin_timed_swing(std::int32_t i, float to_x, std::int32_t steps, float lift, std::int32_t kind);
++    void pose_targets(const FigureFrame& f, const Situation& s, Rig& t);
++    void blend_channels(const Situation& s, const Rig& t);
++    void solve(const FigureFrame& f, const Situation& s);
++    void step_chains(const FigureFrame& f, const Situation& s);
++    void emit_parts(const FigureFrame& f, const Situation& s);
++
++    bool ready_ = false;
++    std::uint32_t age_ = 0;                  // steps since the reset (the idle's clocks, the flutter)
++    // ---- her state last step ----
++    st::Vec2 prev_pos_;
++    st::Vec2 prev_vel_;
++    std::int32_t prev_phase_ = 0;
++    std::int32_t prev_facing_ = 1;
++    std::int32_t prev_strike_phase_ = 0;
++    std::int32_t body_mode_ = 0;             // 0 ground, 1 air, 2 mantle, 3 roll, 4 void cut
++    float travel_ = 1.0f;                    // the direction of travel, +1 / -1 (the last one she moved in)
++    FigureSpring accel_;                     // her x acceleration, eased (m/s^2)
++    FigureSpring lean_;                      // the world lean it gives (radians, + toward +x)
++    FigureSpring speed_;                     // her ground speed, eased (the gait's style follows it)
++    FigureSpring moving_;                    // 0 standing .. 1 moving, eased
++    FigureSpring root_lift_;                 // a step up or down is climbed over a few steps (her feet stay exact)
++    // ---- the yaw ----
++    FigureSpring yaw_;                       // the pelvis
++    FigureSpring yaw_chest_;
++    FigureSpring yaw_head_;
++    // ---- the gait ----
++    float cycle_ = 0.0f;                     // unwrapped: foot 0 meets the ground at whole numbers, foot 1 at halves
++    std::array<FigureFoot, 2> feet_ = {};
++    std::int32_t ground_state_ = 0;          // 0 stand, 1 move, 2 skid stop, 3 turn brake
++    std::int32_t stand_steps_ = 0;           // steps standing
++    std::int32_t move_steps_ = 0;
++    float start_dist_ = 100.0f;              // metres run since the last start from rest (the drive of the first two strides)
++    FigureSpring drive_;                     // 1 low and driving .. 0 the upright run
++    FigureSpring skid_;                      // the skid stop's pose
++    FigureSpring brake_;                     // the turn's plant
++    std::int32_t turn_foot_ = 0;             // the foot planted for the pivot
++    float turn_dir_ = 1.0f;                  // the direction she was travelling in when the turn began
++    std::int32_t lead_ = 0;                  // the leg that leads in the air and lands first
++    // ---- the air and the landing ----
++    std::int32_t air_kind_ = 0;              // 0 a jump, 1 a fall (walked off), 2 a spring (a plant's launch)
++    float run_jump_ = 0.0f;                  // 0 a standing jump .. 1 a running jump (by the take-off's speed)
++    float air_v0_ = 6.0f;                    // the launch's vertical speed
++    float fall_from_ = 0.0f;                 // the highest feet of this stretch
++    FigureSpring crouch_;                    // the landing's fold (metres of pelvis drop), a spring with an overshoot
++    float crouch_omega_ = 22.0f;
++    float crouch_zeta_ = 0.5f;
++    FigureSpring hand_down_;                 // a hard landing: the free hand on the ground
++    std::int32_t land_age_ = 1000;           // steps since the last landing
++    bool land_hard_ = false;
++    // ---- the idle ----
++    float breath_ = 0.0f;                    // the breathing's phase
++    FigureSpring weight_;                    // -1 on the back leg .. +1 on the front
++    float weight_target_ = 0.35f;
++    std::int32_t weight_next_ = 300;         // the step count of the next shift
++    FigureSpring look_yaw_;                  // the head toward the nearest lamp
++    FigureSpring look_pitch_;
++    std::int32_t tap_next_ = 520;            // the step count of the pole's next tap
++    std::int32_t tap_age_ = 1000;
++    std::uint32_t chance_ = 0x9E3779B9u;     // the idle's own little sequence (never shared with a rule)
++    // ---- the pose ----
++    std::array<float, figure_channels> shown_ = {};
++    std::array<float, figure_channels> offset_ = {};      // what is left of the last change of state, decaying
++    std::array<float, figure_channels> offset_v_ = {};
++    std::array<float, figure_channels> target_prev_ = {};
++    // ---- the pole ----
++    std::int32_t pole_mode_ = 0;
++    bool pole_aimed_ = false;
++    st::Vec3 pole_foot_;                     // shown last step (root-relative)
++    float pole_angle_ = 1.5f;                // shown last step (radians in her sagittal plane, 0 forward, pi/2 up)
++    st::Vec3 pole_off_;                      // the decaying offsets of a change of grip
++    st::Vec3 pole_off_v_;
++    float pole_ang_off_ = 0.0f;
++    float pole_ang_off_v_ = 0.0f;
++    FigureSpring pole_lag_;                  // the carried pole swings behind her hand
++    st::Vec2 staff_at_;                      // where the staff's butt stands at rest (world)
++    bool staff_set_ = false;
++    std::int32_t flourish_left_ = 0;         // steps of the flourish still to come
++    std::int32_t flourish_len_ = 1;
++    bool flame_passed_ = false;              // this sweep lit a lamp or took a flame
++    // ---- the chains ----
++    CoatTail tail_;
++    FigureChain braid_;
++    FigureChain scarf_;
++    std::array<FigureChain, 2> flap_ = {};
++    // ---- the result ----
++    FigureSkeleton sk_;
++    std::array<st::Vec3, 2> hip_basis_f_ = {};   // (kept for the chains: the pelvis' forward and up, the chest's)
++    st::Vec3 pelvis_f_;
++    st::Vec3 pelvis_u_;
++    st::Vec3 pelvis_s_;
++    st::Vec3 chest_f_;
++    st::Vec3 chest_u_;
++    st::Vec3 chest_s_;
++    st::Vec3 head_f_;
++    st::Vec3 head_u_;
++    st::Vec3 head_s_;
++    st::Vec3 waist_u_;
++    st::Vec3 waist_f_;
++    st::Vec3 waist_s_;
++    std::array<float, 2> foot_pitch_draw_ = {};
++    float max_slide_ = 0.0f;
++    float max_skid_ = 0.0f;
++    std::int32_t part_count_ = 0;
++    std::array<LabPart, lab_max_parts> parts_ = {};
++};
++
++}  // namespace stdemo
 diff --git a/docs/handoff/reports/feel_lab__L_PROGRESS.md b/docs/handoff/reports/feel_lab__L_PROGRESS.md
 new file mode 100644
 index 0000000..4c322c1
