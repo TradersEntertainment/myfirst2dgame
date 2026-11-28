@@ -16,78 +16,83 @@ post 4 07:10 (older); post 5 takes only 05:00-09:00.
   the pole burns yes, hour 18:30
 
 == 2. bollard 1: a running jump, a plant (ordinary), and post 2 lit from the air (the flame gives)   [mark b2_bounce_give]
-  1.883 s  took_off jump vy 5.25 at x 53.90 y -0.46
-  2.350 s  took_off launch vy 5.27 at x 55.61 y 0.18
-  2.350 s  plant_latch iron (bollard_1.top) in the air at x 56.15 y 0.14
-  2.350 s  plant_resolve iron plant_ordinary ordinary (bollard_1.top) in the air at x 56.15 y 0.14
+  1.683 s  took_off jump vy 8.51 at x 53.92 y -0.46
+  2.033 s  plant_latch iron (bollard_1.top) in the air at x 56.15 y 0.14
+  2.083 s  took_off launch vy 7.65 at x 55.88 y 0.25
+  2.083 s  plant_resolve iron plant_ordinary ordinary (bollard_1.top) in the air at x 56.15 y 0.14
              pattern plant_ordinary low 0.30 high 0.28
              flash bollard_1.top 2 frames
              hit-stop granted (1): the world holds, the flame moves on
-  spring: feet 0.18 rising (apex target: bollard top + 1.00 = 1.14)
+  spring: feet 0.25 rising (apex target: bollard top + 1.00 = 1.14)
              frozen 6 steps; the motors' highest frame from the contact to the end of the freeze: low 0.30 high 0.28
-  2.433 s  contact port flame_gives (post_2.port) hour 18:30 in the air at x 57.30 y 1.74
-  2.433 s  kindle port (post_2.port) hour 18:30 in the air at x 57.30 y 1.74
-  2.433 s  hitch port (post_2.port) in the air at x 57.30 y 1.74
+  2.167 s  contact port flame_gives (post_2.port) hour 18:30 in the air at x 57.30 y 1.74
+  2.167 s  kindle port (post_2.port) hour 18:30 in the air at x 57.30 y 1.74
+  2.167 s  hitch port (post_2.port) in the air at x 57.30 y 1.74
              pattern flame_gives low 0.18 high 0.30
              flash post_2.port 2 frames
              hit-stop granted (1): the world holds, the flame moves on
              frozen 4 steps; the motors' highest frame from the contact to the end of the freeze: low 0.24 high 0.30
-  3.225 s  landed light 8.40 m/s at x 58.18 y -0.46
+  2.683 s  landed light 12.93 m/s at x 58.11 y -0.46
              pattern landing low 0.18 high 0.00
-  stands at x 58.27; post 2 lit: yes, kindled at step 281
+  stands at x 58.20; post 2 lit: yes, kindled at step 249
 
 == 3. back toward post 2, walking at it: a lit pole meets a younger lit lamp (the lamp gives, A2.3)   [mark b3_take_younger]
-  4.275 s  contact port pole_takes_from_younger (post_2.port) hour 18:30 at x 57.30 y 1.74
-  4.275 s  kindle pole hour 18:30 at x 57.30 y 1.74
+  3.592 s  contact port pole_takes_from_younger (post_2.port) hour 18:30 at x 57.30 y 1.74
+  3.592 s  kindle pole hour 18:30 at x 57.30 y 1.74
              pattern pole_takes_from_younger low 0.15 high 0.25
              flash post_2.port 2 frames
              hit-stop granted (1): the world holds, the flame moves on
              frozen 6 steps; the motors' highest frame from the contact to the end of the freeze: low 0.00 high 0.25
 
 == 4. bollard 2 from the ground: a sweep on iron (it rings)   [mark b4_iron]
-  5.242 s  contact iron iron (bollard_2.top) at x 59.45 y 0.14
+  4.492 s  contact iron iron (bollard_2.top) at x 59.45 y 0.14
              pattern iron low 0.12 high 0.20
              flash bollard_2.top 2 frames
              hit-stop granted (1): the world holds, the flame moves on
              frozen 4 steps; the motors' highest frame from the contact to the end of the freeze: low 0.12 high 0.20
 
 == 5. the pigeon: an air sweep with it in the arc gathers the pole, no contact (A10.3)   [mark b5_check_swing]
-  7.283 s  took_off jump vy 3.81 at x 60.27 y -0.46
-  7.458 s  check_swing living in the air at x 61.26 y -0.34
-  7.692 s  landed light 4.05 m/s at x 60.27 y -0.46
+  6.367 s  took_off jump vy 7.70 at x 60.25 y -0.46
+  6.492 s  check_swing living in the air at x 61.40 y -0.34
+  6.583 s  landed light 6.40 m/s at x 60.25 y -0.46
              pattern landing low 0.15 high 0.00
 
 == 6. post 3 from the ground (the flame gives)   [mark b6_give]
-  8.875 s  check_swing living at x 60.99 y -0.34
+  7.742 s  contact port flame_gives (post_3.port) hour 18:30 at x 60.60 y 1.74
+  7.742 s  kindle port (post_3.port) hour 18:30 at x 60.60 y 1.74
+             pattern flame_gives low 0.18 high 0.30
+             flash post_3.port 2 frames
+             hit-stop granted (1): the world holds, the flame moves on
+             frozen 6 steps; the motors' highest frame from the contact to the end of the freeze: low 0.00 high 0.30
 
 == 7. the cold bell (it sings; the trauma shake of 6.3)   [mark b7_bell]
-  10.825 s  contact bell bell (bell.bell) at x 62.30 y 2.04
+  9.525 s  contact bell bell (bell.bell) at x 62.30 y 2.04
              pattern bell low 0.25 high 0.20
              flash bell.bell 2 frames
              hit-stop granted (1): the world holds, the flame moves on
              frozen 8 steps; the motors' highest frame from the contact to the end of the freeze: low 0.25 high 0.20
 
 == 8. post 4, lit at 07:10 and older than the pole: the pole gives and overwrites it   [mark b8_overwrite]
-  12.475 s  contact port flame_gives (post_4.port) hour 18:30 at x 63.90 y 1.74
-  12.475 s  kindle port (post_4.port) hour 18:30 at x 63.90 y 1.74
+  11.042 s  contact port flame_gives (post_4.port) hour 18:30 at x 63.90 y 1.74
+  11.042 s  kindle port (post_4.port) hour 18:30 at x 63.90 y 1.74
              pattern flame_gives low 0.18 high 0.30
              flash post_4.port 2 frames
              hit-stop granted (1): the world holds, the flame moves on
              frozen 6 steps; the motors' highest frame from the contact to the end of the freeze: low 0.00 high 0.30
 
 == 9. bollard 3: a perfect plant (the press a few steps before the resolve; pad X); then post 5 refuses the pole's hour   [mark b9_perfect_refused]
-  13.583 s  took_off jump vy 5.25 at x 63.80 y -0.46
-  14.100 s  plant_latch iron (bollard_3.top) in the air at x 66.05 y 0.14
-  14.125 s  took_off launch vy 5.95 at x 65.78 y 0.27
-  14.125 s  plant_resolve iron plant_perfect perfect (bollard_3.top) in the air at x 66.05 y 0.14
+  12.050 s  took_off jump vy 8.51 at x 63.88 y -0.46
+  12.433 s  plant_latch iron (bollard_3.top) in the air at x 66.05 y 0.14
+  12.450 s  took_off launch vy 9.02 at x 65.84 y 0.25
+  12.450 s  plant_resolve iron plant_perfect perfect (bollard_3.top) in the air at x 66.05 y 0.14
              pattern plant_perfect low 0.38 high 0.40
              flash bollard_3.top 2 frames
              hit-stop granted (1): the world holds, the flame moves on
              frozen 8 steps; the motors' highest frame from the contact to the end of the freeze: low 0.38 high 0.40
   apex: feet 1.49 (perfect: bollard top + 1.35 = 1.49)
-  15.067 s  landed light 9.30 m/s at x 69.28 y -0.46
+  13.100 s  landed light 14.18 m/s at x 68.64 y -0.46
              pattern landing low 0.23 high 0.00
-  18.292 s  refuse port refused (post_5.port) at x 67.20 y 1.74
+  15.575 s  refuse port refused (post_5.port) at x 67.20 y 1.74
              pattern refused low 0.00 high 0.45
              flash post_5.port 2 frames
              flash post_5.port 2 frames after 8 steps
@@ -95,124 +100,122 @@ post 4 07:10 (older); post 5 takes only 05:00-09:00.
              frozen 4 steps; the motors' highest frame from the contact to the end of the freeze: low 0.00 high 0.45
 
 == 10. the cap held 0.6 s standing at post 4: it puts the lamp out, no meeting first (2.2, R10)   [mark b10_put_out]
-  20.342 s  put_out port (post_4.port) hour 18:30 at x 63.90 y 1.74
+  17.525 s  put_out port (post_4.port) hour 18:30 at x 63.90 y 1.74
              pattern cap low 0.00 high 0.15
              flash post_4.port 2 frames
   post 4 lit: no (put out); the pole burns: yes
 
 == 11. a tap of the cap (K): the pole's hood closes   [mark b11_cap]
-  21.650 s  cap pole at x 65.83 y 0.92
+  18.700 s  cap pole at x 65.80 y 0.92
              pattern cap low 0.00 high 0.15
   the pole burns: no (capped)
 
 == 12. the capped pole at unlit post 5: a dry tock   [mark b12_dry_tock]
-  21.908 s  contact port dry_tock (post_5.port) at x 67.20 y 1.74
+  18.958 s  contact port dry_tock (post_5.port) at x 67.20 y 1.74
              pattern dry_tock low 0.00 high 0.18
              flash post_5.port 2 frames
              hit-stop granted (1): the world holds, the flame moves on
              frozen 4 steps; the motors' highest frame from the contact to the end of the freeze: low 0.00 high 0.18
 
 == 13. the high bell: bollard 3, then post 5's bar with a perfect press, and from that apex the bell no ordinary bounce reaches   [mark b13_high_bell]
-  24.583 s  took_off jump vy 5.25 at x 63.82 y -0.46
-  25.042 s  took_off launch vy 5.19 at x 65.50 y 0.21
-  25.042 s  plant_latch iron (bollard_3.top) in the air at x 66.05 y 0.14
-  25.042 s  plant_resolve iron plant_ordinary ordinary (bollard_3.top) in the air at x 66.05 y 0.14
+  21.383 s  took_off jump vy 8.51 at x 63.87 y -0.46
+  21.717 s  plant_latch iron (bollard_3.top) in the air at x 66.05 y 0.14
+  21.783 s  took_off launch vy 7.65 at x 65.83 y 0.25
+  21.783 s  plant_resolve iron plant_ordinary ordinary (bollard_3.top) in the air at x 66.05 y 0.14
              pattern plant_ordinary low 0.30 high 0.28
              flash bollard_3.top 2 frames
              hit-stop granted (1): the world holds, the flame moves on
              frozen 6 steps; the motors' highest frame from the contact to the end of the freeze: low 0.30 high 0.28
-  25.550 s  plant_latch iron (post_5.bar) in the air at x 67.20 y 0.94
-  25.567 s  took_off launch vy 5.92 at x 67.04 y 1.08
-  25.567 s  plant_resolve iron plant_perfect perfect (post_5.bar) in the air at x 67.20 y 0.94
+  22.142 s  took_off launch vy 8.94 at x 67.16 y 1.08
+  22.133 s  plant_latch iron (post_5.bar) in the air at x 67.20 y 0.94
+  22.142 s  plant_resolve iron plant_perfect perfect (post_5.bar) in the air at x 67.20 y 0.94
              pattern plant_perfect low 0.38 high 0.40
              flash post_5.bar 2 frames
              hit-stop granted (1): the world holds, the flame moves on
              frozen 8 steps; the motors' highest frame from the contact to the end of the freeze: low 0.38 high 0.40
-  26.075 s  contact bell bell (high_bell.bell) in the air at x 70.00 y 4.79
-  26.075 s  hitch bell (high_bell.bell) in the air at x 70.00 y 4.79
+  22.492 s  contact bell bell (high_bell.bell) in the air at x 70.00 y 4.79
+  22.492 s  hitch bell (high_bell.bell) in the air at x 70.00 y 4.79
              pattern bell low 0.25 high 0.20
              flash high_bell.bell 2 frames
-             hit-stop granted (1): the world holds, the flame moves on
-             frozen 8 steps; the motors' highest frame from the contact to the end of the freeze: low 0.25 high 0.20
-  26.833 s  landed roll 9.50 m/s at x 71.16 y -0.46
-  26.833 s  rolled at x 71.16 y -0.46
+  22.933 s  landed roll 15.00 m/s at x 70.58 y -0.46
+  22.933 s  rolled at x 70.58 y -0.46
              pattern landing low 0.70 high 0.20
              pattern roll low 0.20 high 0.00
-  off the bar (perfect): highest feet before the bell x 68.53 y 2.29 (bar top + 1.35 = 2.29); the high bell rang: yes
-  27.150 s  roll_ended at x 72.20 y -0.46
+  23.250 s  roll_ended at x 71.93 y -0.46
+  off the bar (perfect): highest feet before the bell x 68.26 y 2.26 (bar top + 1.35 = 2.29); the high bell rang: yes
 
 == 14. bollard 4, then post 6's bar: a staircase of iron (ordinary, ordinary; ACTION 2.6)   [mark b14_staircase]
-  31.783 s  took_off jump vy 5.25 at x 67.14 y -0.46
-  32.242 s  took_off launch vy 5.19 at x 68.82 y 0.21
-  32.242 s  plant_latch iron (bollard_4.top) in the air at x 69.35 y 0.14
-  32.242 s  plant_resolve iron plant_ordinary ordinary (bollard_4.top) in the air at x 69.35 y 0.14
+  27.350 s  took_off jump vy 8.51 at x 67.18 y -0.46
+  27.683 s  plant_latch iron (bollard_4.top) in the air at x 69.35 y 0.14
+  27.750 s  took_off launch vy 7.65 at x 69.14 y 0.25
+  27.750 s  plant_resolve iron plant_ordinary ordinary (bollard_4.top) in the air at x 69.35 y 0.14
              pattern plant_ordinary low 0.30 high 0.28
              flash bollard_4.top 2 frames
              hit-stop granted (1): the world holds, the flame moves on
              frozen 6 steps; the motors' highest frame from the contact to the end of the freeze: low 0.30 high 0.28
-  32.667 s  plant_latch iron (post_6.bar) in the air at x 70.50 y 0.94
-  32.767 s  took_off launch vy 5.00 at x 70.36 y 1.08
-  32.767 s  plant_resolve iron plant_ordinary ordinary (post_6.bar) in the air at x 70.50 y 0.94
+  28.000 s  plant_latch iron (post_6.bar) in the air at x 70.50 y 0.94
+  28.108 s  took_off launch vy 7.56 at x 70.48 y 1.08
+  28.108 s  plant_resolve iron plant_ordinary ordinary (post_6.bar) in the air at x 70.50 y 0.94
              pattern plant_ordinary low 0.30 high 0.28
              flash post_6.bar 2 frames
              hit-stop granted (1): the world holds, the flame moves on
              frozen 6 steps; the motors' highest frame from the contact to the end of the freeze: low 0.30 high 0.28
   the high bell in the air arc at any step of this ordinary rise: no
   off the bar: apex feet 1.94 (bar top + 1.00 = 1.94)
-  33.675 s  landed hard 9.50 m/s at x 72.86 y -0.46
+  28.725 s  landed hard 15.00 m/s at x 72.68 y -0.46
              pattern landing low 0.70 high 0.20
 
 == 15. the swinging sign from the ground (iron that swings away)   [mark b15_sign]
-  35.558 s  contact sign sign (sign_1.sign) at x 72.20 y 1.69
+  30.308 s  contact sign sign (sign_1.sign) at x 72.20 y 1.69
              pattern iron low 0.12 high 0.20
              flash sign_1.sign 2 frames
              hit-stop granted (1): the world holds, the flame moves on
              frozen 4 steps; the motors' highest frame from the contact to the end of the freeze: low 0.12 high 0.20
 
 == 16. a plant with no iron under her: the seek ends, the strike is usable on the next step (A3.1)   [mark b16_seek]
-  38.383 s  took_off jump vy 3.81 at x 74.42 y -0.46
+  32.917 s  took_off jump vy 7.70 at x 74.40 y -0.46
   the plant ended after 30 steps without iron; a strike pressed at once is a sweep
   strike phase now: sweep
-  38.767 s  whiff in the air at x 76.07 y 0.39
-  38.900 s  landed light 4.74 m/s at x 74.42 y -0.46
-             pattern landing low 0.15 high 0.00
+  33.300 s  whiff in the air at x 76.05 y 0.43
+  33.358 s  landed light 9.46 m/s at x 74.40 y -0.46
+             pattern landing low 0.19 high 0.00
 
 == 17. a sweep at nothing: a whiff (no rumble, no freeze, A2.7)   [mark b17_whiff]
-  39.133 s  whiff at x 76.04 y 1.59
+  33.617 s  whiff at x 76.02 y 1.59
 
 == 18. the end: she stands at the end of zone 2   [mark b18_end]
 
 measures (phases A and B; steps of 1/120 s):
-  played: 39.87 s (4784 steps), standing still 8.17 s
+  played: 34.35 s (4122 steps), standing still 7.97 s
   time to first input: 0.50 s (step 60)
   time to first move: 0.87 s (step 104)
-  time to first jump: 1.88 s (step 226)
-  time to first landing: 3.23 s (step 387)
-  first input to first jump: 1.38 s (the gate: within 10 s)
+  time to first jump: 1.68 s (step 202)
+  time to first landing: 2.68 s (step 322)
+  first input to first jump: 1.18 s (the gate: within 10 s)
   jumps 6, coyote jumps 0, walk-offs 0, take-off latency at most 0 step(s) (2.3: within 1)
-  landings light / hard / roll: 4 / 1 / 1, fastest 9.50 m/s
+  landings light / hard / roll: 4 / 1 / 1, fastest 15.00 m/s
   mantles 0 (jump-cancelled 0), rolls 1 (jump-cancelled 0), turn skids 0, head bumps 0, corner corrections 0
   falls into the 2.4 m gap: 0 (gate: at most 2; after a jump 0, walked or dropped in 0), crossings 0, void cuts 0, back to the start (E) 0
   presses keyboard / pad: 27 / 2, retunes (keys 1-5, F5) 0
-  time per blind choice: run-up 1 (0.11 s) 39.87 s, 2 (0.14 s) 0.00 s; length 3 (2.25 m) 0.00 s, 4 (2.5 m) 39.87 s, 5 (2.8 m) 0.00 s
+  time per blind choice: run-up 1 (0.09 s) 34.35 s, 2 (0.12 s) 0.00 s; length 3 (2.1 m) 0.00 s, 4 (2.4 m) 34.35 s, 5 (2.7 m) 0.00 s
   phase B (strike and plant):
     time to first strike press: 0.50 s from the start, 0.00 s from the first input
     time to first lamp struck: 0.53 s from the start, 0.03 s from the first input (gate: within 30 s)
-    time to first bounce: 2.35 s from the start, 1.85 s from the first input (gate: within 60 s)
-    strike presses 21, sweeps 14, whiffs 2, hitches 2, check-swings (the pigeon) 2
-    contacts: flame_gives 2 pole_takes_copy 1 pole_takes_from_younger 1 dry_tock 1 refused 1 iron 1 bell 2 sign 1 karalti_lift 0 karalti_wrong_hour 0
+    time to first bounce: 2.08 s from the start, 1.58 s from the first input (gate: within 60 s)
+    strike presses 21, sweeps 14, whiffs 2, hitches 2, check-swings (the pigeon) 1
+    contacts: flame_gives 3 pole_takes_copy 1 pole_takes_from_younger 1 dry_tock 1 refused 1 iron 1 bell 2 sign 1 karalti_lift 0 karalti_wrong_hour 0
     plants pressed 7, latched 6, found no iron 1, bounces 6 (perfect 2)
     perfect plants: pad 2 / 2, keyboard 0 / 4 (gate: the two rates within 15 %)
     strike / plant confusions 0 (a plant that found no iron with a target in the arc 0, an air sweep over iron that met nothing 0): 0.00 per 10 minutes (gate: at most 1)
     air sweeps pressed over plantable iron (a possible sweep-for-plant, whatever they met) 1
     the stick at the strike presses: 21 presses, 2 with the stick deflected; near the plant cone's edge (within 10 deg of 35.0 deg from straight down): 0 (inside the cone, a plant 0; outside it, a sweep 0)
     landings after a spring: light by the spring rule 2, by the ordinary rule (a longer fall) 2; the light ones' thump up to low 0.23 high 0.00, at or over their spring's own pulse 0 (R2: never)
-    caps 1, put-outs 1, kindles 4, lamp overwrites 1, pole overwrites 1
-    hit-stops 16, frozen 94 steps, at most 16 in any 120 (A8.4: 16)
+    caps 1, put-outs 1, kindles 5, lamp overwrites 1, pole overwrites 1
+    hit-stops 16, frozen 92 steps, at most 14 in any 120 (A8.4: 16)
   motor levels of the events (6.1, peaks after the link bonus):
     cap x2: low 0.00 high 0.15
     roll x1: low 0.20 high 0.00
-    flame_gives x2: low 0.18 high 0.30
+    flame_gives x3: low 0.18 high 0.30
     pole_takes_copy x1: low 0.22 high 0.25
     pole_takes_from_younger x1: low 0.15 high 0.25
     dry_tock x1: low 0.00 high 0.18
@@ -224,4 +227,4 @@ measures (phases A and B; steps of 1/120 s):
     landing x6: low up to 0.70 high up to 0.20
     the highest levels sent in a frame: low 0.70 high 0.45
 every phase B verb seen: yes
-lab digest at the end: cbc7a8223cfa5e66 (exact aed18399310ce889)
+lab digest at the end: 97e4a100e475865a (exact f06f895fce37a9e3)

@@ -261,15 +261,28 @@ bool PlaythroughB::wait_for_plant(std::int32_t point, std::int32_t lead_steps, f
     });
 }
 
-bool PlaythroughB::wait_for_apex(std::int32_t point, float move) {
+bool PlaythroughB::wait_for_apex(std::int32_t point, float move, float vy_below) {
     if (point < 0) {
         return false;
     }
     const st::Vec2 top = lab_.world().points[static_cast<std::size_t>(point)].at;
     return until(move, 120, [&]() {
         const st::BodyMotion& b = lab_.body();
-        return b.phase == st::BodyPhase::Airborne && b.vel.y < 0.3f && top.x - b.pos.x < 1.6f && top.x - b.pos.x > 0.2f;
+        return b.phase == st::BodyPhase::Airborne && b.vel.y < vy_below && top.x - b.pos.x < 1.6f && top.x - b.pos.x > 0.2f;
     });
+}
+
+bool PlaythroughB::in_air_arc_ahead(std::int32_t point, std::int32_t steps) const {
+    if (point < 0) {
+        return false;
+    }
+    const st::BodyMotion& b = lab_.body();
+    const float t = static_cast<float>(steps) * stdemo::lab_step_s;
+    const float g = lab_.numbers().fall_gravity;
+    const st::Vec2 at{b.pos.x + b.vel.x * t, b.pos.y + b.vel.y * t - 0.5f * g * t * t};
+    const float vy = b.vel.y - g * t;
+    const st::SweepArc a = st::make_sweep_arc(at, b.facing < 0 ? -1 : 1, true, vy, lab_.strike_numbers());
+    return st::point_in_arc(a, lab_.world().points[static_cast<std::size_t>(point)].at);
 }
 
 bool PlaythroughB::in_air_arc(std::int32_t point) const {
@@ -411,7 +424,9 @@ std::int32_t PlaythroughB::play() {
     {
         const std::int32_t bollard = point_index("bollard_3.top");
         go_to(63.35f, true);
-        running_jump(63.8f, 0.5f);
+        // pass J: held 0.3 s (36 steps, past the apex on step 33); the old 0.5 s (58 steps) held on past the
+        // moment the plant has to be pressed (the resolve comes about 47 steps after the take-off now)
+        running_jump(63.8f, 0.3f);
         if (wait_for_plant(bollard, 4, 1.0f)) {
             strike(1.0f, true, true);
         }
@@ -496,7 +511,9 @@ std::int32_t PlaythroughB::play() {
                 top = y();
                 top_x = x();
             }
-            if (!rang && lab_.strike().phase == st::StrikePhase::Idle && in_air_arc(bell)) {
+            // pass J: pressed when the bell will be in the arc 6 steps on (the sweep's arc acts from step 4): at
+            // the faster spring the bell passes through the arc in under 4 steps
+            if (!rang && lab_.strike().phase == st::StrikePhase::Idle && in_air_arc_ahead(bell, 6)) {
                 strike(1.0f, false, false);
                 rang = true;
             } else {
@@ -522,7 +539,7 @@ std::int32_t PlaythroughB::play() {
         }
         until(1.0f, 60, [&]() { return count(st::StrikeEventKind::PlantResolve) >= 5; });
         until(1.0f, 60, [&]() { return lab_.strike().phase == st::StrikePhase::Idle; });
-        if (wait_for_apex(bar, 1.0f)) {
+        if (wait_for_apex(bar, 1.0f, 2.0f)) {
             strike(1.0f, true, false);
         }
         until(1.0f, 60, [&]() { return count(st::StrikeEventKind::PlantResolve) >= 6; });

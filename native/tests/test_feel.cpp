@@ -138,9 +138,12 @@ std::int32_t runup_steps(const BodyTuning& t) {
 }  // namespace feel_test
 
 // The director's decision 2 (2026-11-27): the blind choice is two independent choices. Keys 1 / 2
-// switch the run-up between 0.11 and 0.14 s and change nothing else; keys 3 / 4 / 5 switch the
-// running jump's length between 2.25, 2.5 and 2.8 m and change nothing else (the same apex, the x1.8
-// fall rule, landing classes scaled so the same falls stay light and hard).
+// switch the run-up and change nothing else; keys 3 / 4 / 5 switch the running jump's timing and change
+// nothing else (the same apex, the fall rule, landing classes scaled so the same falls stay light and hard).
+// Pass J (2026-11-28) re-centred them: run-up 0.09 / 0.12 s; the same 1.10 m apex on step 29 / 33 / 38 with
+// fall gravity 1.6 x its own rise gravity, so at 4.8 m/s the running jump is 4.8 x (29 + 23) / 120 = 2.08,
+// 4.8 x (33 + 27) / 120 = 2.40 and 4.8 x (38 + 30) / 120 = 2.72 m long (rise + fall steps of the body's
+// integrator): the want_length row below is 2.1 / 2.4 / 2.7 at the old +- 0.1.
 ST_TEST(feel_blind_choices_runup_and_length) {
     const std::string text = feel_test::feel_text();
     std::vector<FeelPresetInfo> presets;
@@ -163,14 +166,14 @@ ST_TEST(feel_blind_choices_runup_and_length) {
     ST_EXPECT_STR(feel_body_diff(start.body, base.body), "");
     // run-up: only run_accel_time differs, in every length
     const char* const lengths[3] = {"3", "4", "5"};
-    const float want_length[3] = {2.25f, 2.5f, 2.8f};
+    const float want_length[3] = {2.1f, 2.4f, 2.7f};
     for (std::size_t l = 0; l < 3; ++l) {
         Feel a;
         Feel b;
         ST_EXPECT(parse_feel(text, std::string("1+") + lengths[l], a, rep));
         ST_EXPECT(parse_feel(text, std::string("2+") + lengths[l], b, rep));
-        ST_EXPECT_NEAR(a.body.run_accel_time, 0.11f, 1e-6);
-        ST_EXPECT_NEAR(b.body.run_accel_time, 0.14f, 1e-6);
+        ST_EXPECT_NEAR(a.body.run_accel_time, 0.09f, 1e-6);
+        ST_EXPECT_NEAR(b.body.run_accel_time, 0.12f, 1e-6);
         FeelBody b_back = b.body;
         b_back.run_accel_time = a.body.run_accel_time;
         ST_EXPECT_STR(feel_body_diff(a.body, b_back), "");
@@ -178,17 +181,18 @@ ST_TEST(feel_blind_choices_runup_and_length) {
         const BodyTuning tb = derive_body_tuning(b.body);
         const std::int32_t na = feel_test::runup_steps(ta);
         const std::int32_t nb = feel_test::runup_steps(tb);
-        ST_EXPECT(na >= 12 && na <= 14);  // 13 +- 1 (0.11 s = 13.2 steps)
-        ST_EXPECT(nb >= 16 && nb <= 18);  // 0.14 s = 16.8 steps
+        ST_EXPECT(na >= 10 && na <= 12);  // 11 +- 1 (0.09 s = 10.8 steps)
+        ST_EXPECT(nb >= 14 && nb <= 16);  // 15 +- 1 (0.12 s = 14.4 steps)
         // length: the same for both run-ups (the run-up changes nothing else)
         const float la = feel_test::jump_length(ta);
         const float lb = feel_test::jump_length(tb);
         ST_EXPECT_NEAR(la, want_length[l], 0.1);
         ST_EXPECT_NEAR(la, lb, 1e-4);
         // every length keeps the apex, the fall rule, and the same falls light / hard (2.3)
-        ST_EXPECT_NEAR(simulate_arc_rise(ta, ta.v0_run, -1, nullptr), 0.95f, 0.01);
+        ST_EXPECT_NEAR(simulate_arc_rise(ta, ta.v0_run, -1, nullptr), 1.10f, 0.01);
         ST_EXPECT_NEAR(a.body.fall_gravity / ta.g_up, base.body.fall_gravity / derive_body_tuning(base.body).g_up, 0.005);
-        ST_EXPECT(feel_test::walk_off_class(ta, 1.15f) == LandingClass::Light);
+        // pass J: falls up to 1.5 m light in every timing, the strip's 1.6 m drop hard (feel.json's about lines)
+        ST_EXPECT(feel_test::walk_off_class(ta, 1.5f) == LandingClass::Light);
         ST_EXPECT(feel_test::walk_off_class(ta, 1.6f) == LandingClass::Hard);
         // a length choice touches only the length fields
         FeelBody only_len = a.body;
@@ -207,7 +211,7 @@ ST_TEST(feel_blind_choices_runup_and_length) {
     ST_EXPECT(!parse_feel(text, "1+", f, rep));
     ST_EXPECT_STR(f.preset, "1+4");
     std::string twice = text;
-    replace_all(twice, "\"run_accel_time\": 0.14", "\"run_accel_time\": 0.14, \"fall_gravity\": 20");
+    replace_all(twice, "\"run_accel_time\": 0.12", "\"run_accel_time\": 0.12, \"fall_gravity\": 20");
     ST_EXPECT(!parse_feel(twice, "2+3", f, rep));
     ST_EXPECT(!rep.errors.empty() && contains(rep.errors[0], "also set by another preset"));
     ST_EXPECT(parse_feel(twice, "2+4", f, rep));  // alone it is a legal (if mixed) preset
@@ -271,10 +275,12 @@ ST_TEST(feel_derived_constants_pinned_as_bits) {
     // run_accel g_up g_cut g_cut_run v0_run v0_stand stop_mult stop_sub floor_slope_tan apex_table_max_vy
     // and an FNV-1a 64 of the apex table's 256 floats
     const char* const want[4] = {
-        "4202e8ba 416582c9 41ccb6dc 42a2f916 40a823b6 4073fa65 3f4c5c52 3d049d43 3f800000 4145cb9f cc3c8086fb0e20ac",
-        "41cdb6db 416582c9 41ccb6dc 42a2f916 40a823b6 4073fa65 3f4c5c52 3d049d43 3f800000 4145cb9f cc3c8086fb0e20ac",
-        "4202e8ba 418dd222 4202828c 42ee1c36 40bb646f 4088142d 3f4c5c52 3d049d43 3f800000 415a1998 93d0102a39fbd8ff",
-        "4202e8ba 413de5db 41a20bf0 4271a2e6 40989e90 405ca10d 3f4c5c52 3d049d43 3f800000 41355d37 d0efef4a7e2e55a2",
+        // pass J (2026-11-28): the new defaults and presets moved every row (run_accel 0x42555555 = 53.33 =
+        // 4.8 / 0.09; g_up 0x420004d7 = 32.005; 2+4: 4.8 / 0.12 = 40.0); the same on gcc and clang
+        "42555555 420004d7 42e41e08 432466e6 41081768 40f67d8f 3f48ded6 3e06834e 3f800000 418fc648 9eafb8fdd53316f7",
+        "42200001 420004d7 42e41e08 432466e6 41081768 40f67d8f 3f48ded6 3e06834e 3f800000 418fc648 9eafb8fdd53316f7",
+        "42555555 42240d65 43244354 43741cd8 411a7532 410c1074 3f48ded6 3e06834e 3f800000 41a1b312 2435a443b20119e6",
+        "42555555 41c38c18 42a13650 42dd9938 40ed5cf8 40d70b9c 3f48ded6 3e06834e 3f800000 417d5035 c687e670aab4fd90",
     };
     for (std::size_t i = 0; i < 4; ++i) {
         Feel f;
@@ -300,9 +306,9 @@ ST_TEST(feel_bad_reload_changes_nothing) {
     ST_EXPECT(!parse_feel(bad, "", f, rep));
     ST_EXPECT(!rep.errors.empty() && contains(rep.errors[0], "run_sped"));
     ST_EXPECT(feel_body_equal(f.body, before.body) && f.preset == "2");
-    // out of range (36 for 3.6)
+    // out of range (48 for 4.8)
     bad = text;
-    replace_all(bad, "\"run_speed\": 3.6", "\"run_speed\": 36");
+    replace_all(bad, "\"run_speed\": 4.8", "\"run_speed\": 48");
     ST_EXPECT(!parse_feel(bad, "", f, rep));
     ST_EXPECT(feel_body_equal(f.body, before.body));
     // a fraction for a step count
@@ -317,7 +323,7 @@ ST_TEST(feel_bad_reload_changes_nothing) {
     ST_EXPECT(feel_body_equal(f.body, before.body) && f.preset == "2");
     // a cross-field rule
     bad = text;
-    replace_all(bad, "\"jump_apex_stand\": 0.5", "\"jump_apex_stand\": 1.5");
+    replace_all(bad, "\"jump_apex_stand\": 0.9", "\"jump_apex_stand\": 1.5");
     ST_EXPECT(!parse_feel(bad, "", f, rep));
 }
 
@@ -327,7 +333,7 @@ ST_TEST(feel_partial_file_warns_and_uses_defaults) {
     ST_EXPECT(parse_feel("{\"version\": 1, \"body\": {\"run_speed\": 4.0}}", "", f, rep));
     ST_EXPECT(!rep.warnings.empty());
     ST_EXPECT_NEAR(f.body.run_speed, 4.0f, 1e-6);
-    ST_EXPECT_NEAR(f.body.walk_speed, 1.4f, 1e-6);
+    ST_EXPECT_NEAR(f.body.walk_speed, 1.5f, 1e-6);  // the compiled default (pass J)
 }
 
 ST_TEST(feel_text_hash_ignores_crlf) {
@@ -348,7 +354,7 @@ ST_TEST(feel_field_table_round_trip) {
     ST_EXPECT(!feel_body_set(b, 0, -1.0f));
     std::string lines;
     append_feel_body_lines(lines, b);
-    ST_EXPECT(contains(lines, "run_speed 3.6\n"));
+    ST_EXPECT(contains(lines, "run_speed 4.8\n"));
 }
 
 ST_TEST(feel_collision_json_core_delta_10_2) {

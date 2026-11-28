@@ -196,13 +196,13 @@ def picture_arcs(tool, data, out):
     d = ImageDraw.Draw(img)
     d.text((30, 18), "The running jump of each jump-length choice (keys 3 / 4 / 5) and a running tap, feet every 1/120 s step",
            fill=INK, font=F26)
-    d.text((30, 54), "from feel_tool dump-arcs: a run-up to 3.6 m/s on flat floor (run-up choice 1), jump held (the tap: released after "
+    d.text((30, 54), "from feel_tool dump-arcs: a run-up to 4.8 m/s on flat floor (run-up choice 1), jump held (the tap: released after "
            "2 steps); x from the take-off, y above the floor. A dot every step, a ring every 10.", fill=FAINT, font=F14)
-    v = View(-0.2, 3.2, -0.1, 1.15, 70, 110, 1460, 560)
+    v = View(-0.2, 3.2, -0.1, 1.25, 70, 110, 1460, 560)   # pass J: the 1.10 m apex
     for x10 in range(0, 33, 5):
         x = x10 / 10.0
         p = v.p(x, -0.1)
-        d.line([p, v.p(x, 1.15)], fill=(232, 230, 224))
+        d.line([p, v.p(x, 1.25)], fill=(232, 230, 224))
         d.text((p[0] - 10, p[1] + 4), "%.1f" % x, fill=FAINT, font=F12)
     for y10 in range(0, 12, 2):
         y = y10 / 10.0
@@ -210,11 +210,11 @@ def picture_arcs(tool, data, out):
         d.line([p, v.p(3.2, y)], fill=(232, 230, 224))
         d.text((p[0] - 40, p[1] - 8), "%.1f m" % y, fill=FAINT, font=F12)
     d.line([v.p(-0.2, 0), v.p(3.2, 0)], fill=INK, width=2)
-    p35 = v.p(-0.2, 0.35)
-    d.line([p35, v.p(3.2, 0.35)], fill=(200, 196, 186), width=1)
-    d.text((p35[0] + 4, p35[1] - 16), "0.35 m (A1.4 minimum)", fill=FAINT, font=F12)
+    p35 = v.p(-0.2, 0.40)
+    d.line([p35, v.p(3.2, 0.40)], fill=(200, 196, 186), width=1)
+    d.text((p35[0] + 4, p35[1] - 16), "0.40 m (A1.4 minimum, pass J)", fill=FAINT, font=F12)
     colors = {3: (200, 80, 50), 4: (40, 110, 200), 5: (40, 150, 90), 0: (120, 116, 108)}
-    lengths = {3: "2.25 m", 4: "2.5 m", 5: "2.8 m"}
+    lengths = {3: "2.1 m", 4: "2.4 m", 5: "2.7 m"}   # pass J: apex on step 29 / 33 / 38
     rows = []
     for i, a in enumerate(arcs):
         pts = a["points"]
@@ -241,7 +241,7 @@ def picture_landings(tool, data, out):
     cases = tool_json(tool, ["dump-landings", "--data", data])["cases"]
     img = Image.new("RGB", (1800, 980), BG)
     d = ImageDraw.Draw(img)
-    d.text((30, 18), "Landing classes on the strip's real drops (2.3: light < 7.2 m/s, hard >= 7.2, roll = hard + stick forward at >= 2.6 m/s)",
+    d.text((30, 18), "Landing classes on the strip's real drops (2.3, pass J: light < 12.7 m/s, hard >= 12.7, roll = hard + stick forward at >= 2.6 m/s)",
            fill=INK, font=F20)
     d.text((30, 50), "from feel_tool dump-landings: the feet every step from leaving the ground to 40 steps after landing (a dot = the landing, "
            "a tick = 40 steps later); the colour is the class the body chose", fill=FAINT, font=F14)
@@ -269,12 +269,12 @@ def picture_landings(tool, data, out):
         end = v.p(pts[-1][1], pts[-1][2])
         d.line([(end[0], end[1] - 8), (end[0], end[1] + 8)], fill=col, width=2)
     # the flat-floor jump, drawn in its own panel (zone 2)
-    v2 = View(54.8, 60.0, -0.7, 0.7, 40, 600, 800, 300)
+    v2 = View(54.8, 60.0, -0.7, 0.85, 40, 600, 800, 300)
     d.line([v2.p(54.8, -0.46), v2.p(60.0, -0.46)], fill=INK, width=2)
     if flat:
         col = CLASS_COLOR.get(flat["class"], (120, 120, 120))
         d.line([v2.p(p[1], p[2]) for p in flat["points"]], fill=col, width=3)
-    d.text((40, 570), "a running jump on flat floor (zone 2): 0.95 m up and down", fill=INK, font=F14)
+    d.text((40, 570), "a running jump on flat floor (zone 2): 1.10 m up and down", fill=INK, font=F14)
     rows = []
     for c in cases:
         rows.append((CLASS_COLOR.get(c["class"], (120, 120, 120)), "%s: %s, %.2f m/s" % (c["name"], c["class"], c["speed"])))
@@ -414,7 +414,7 @@ def picture_zone2(tool, data, out):
     r, lo, hi = st["ground"]
     d.line(arc_poly(v, sx, sy + st["shoulder"], r, lo, hi) + [v.p(sx, sy + st["shoulder"])], fill=ARC_G, width=2)
     d.text(v.p(sx - 0.6, sy + st["shoulder"] + r + 0.25), "ground arc from the start", fill=ARC_G, font=F14)
-    ax, ay = 56.3, -0.46 + 0.95
+    ax, ay = 56.3, -0.46 + 1.10   # pass J: the running jump's apex
     r, lo, hi = st["air"]
     d.line(arc_poly(v, ax, ay + st["shoulder"], r, lo, hi) + [v.p(ax, ay + st["shoulder"])], fill=ARC_A, width=2)
     d.text(v.p(ax - 0.4, ay + st["shoulder"] + 1.2), "air arc at a jump's apex", fill=ARC_A, font=F14)

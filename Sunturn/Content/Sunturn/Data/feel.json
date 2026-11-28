@@ -1,35 +1,35 @@
 {
   "version": 1,
-  "about": "Gundondu his ayarlari (feel tunables): ACTION.md 2.3 ve A1 - bedenin her sayisi. The single source of every body number; st_feel.h feel_defaults() equals the body below (native test feel_A1_2_defaults_equal_file). Timers are steps at 120 Hz. Some are targets the core turns into integrator constants at load: jump_apex_run + jump_apex_steps -> rise gravity and launch speed (apex hang included), min_jump_apex -> the release-cut gravities (a standing AND a running jump released after release_min_steps peak there), stop_steps + stop_skid -> the stop curve; max_floor_slope_tan is a tangent (no std::tan in the derivation). F5 reloads; a bad value is refused and the old values stay. run_accel_time 0.11 s reaches run_speed on step 14 (13.2 steps; inside ACTION's 13 +- 1). THE BLIND CHOICE of the phase A gate is two independent choices, never labelled to the player: keys 1 / 2 = the run-up (group runup: 0.11 / 0.14 s, nothing else changes); keys 3 / 4 / 5 = the running jump's length (group length: 2.25 / 2.5 / 2.8 m, the same 0.95 m apex in a shorter or longer time; fall gravity keeps the base ratio to the rise gravity (ACTION's x1.8 rule as built: 22.5 / 14.34), so a length change also changes the fall weight, and the landing threshold is scaled so the same falls stay light). The lab starts on '1+4' (= the base values). A combination never sets a field twice (native test feel_blind_choices_runup_and_length). While 3 or 5 is chosen, an F5 edit of jump_apex_steps, fall_gravity, terminal_speed or hard_landing_speed in 'body' is overridden by the choice; while 2 is chosen, an edit of run_accel_time is.",
+  "about": "Gundondu his ayarlari (feel tunables): ACTION.md 2.3 ve A1 - bedenin her sayisi. The single source of every body number; st_feel.h feel_defaults() equals the body below (native test feel_A1_2_defaults_equal_file). Timers are steps at 120 Hz. Some are targets the core turns into integrator constants at load: jump_apex_run + jump_apex_steps -> rise gravity and launch speed (apex hang included), min_jump_apex -> the release-cut gravities (a standing AND a running jump released after release_min_steps peak there), stop_steps + stop_skid -> the stop curve; max_floor_slope_tan is a tangent (no std::tan in the derivation). F5 reloads; a bad value is refused and the old values stay. Pass J (2026-11-28, the first player's hands rejected the 0.95 m jump at 0.39 s; DIRECTOR_NOTES 32): run 4.8 m/s; run_accel_time 0.09 s reaches run_speed on step 11 (10.8 steps); the running jump peaks at 1.10 m on step 33 (rise gravity 32.0 derived), the standing jump at 0.90 m; fall_gravity 51.2 = 1.6 x that rise gravity; release_min_steps 4 = the old 6 of 47 rise steps scaled to 33 (6 x 33 / 47 = 4.2), so a tap peaks at 0.40 m without a cut gravity of 7x the rise; hard_landing_speed 12.7 m/s = a free fall of 1.575 m at 51.2 (falls up to 1.55 m and every jump back to its own height land light, the strip's 1.6 m drop lands hard); standstill_assist_speed 3.3 = the old 2.5 / 3.6 of run speed. THE BLIND CHOICE is two independent choices, never labelled to the player: keys 1 / 2 = the run-up (group runup: 0.09 / 0.12 s, nothing else changes); keys 3 / 4 / 5 = the same jump quicker or slower (group length, its old name kept: apex on step 29 / 33 / 38, the same 1.10 m apex; fall gravity keeps the base 1.6 ratio to its own rise gravity, terminal speed and the landing threshold scale with the square root of the fall gravity, so the running jump is about 2.1 / 2.4 / 2.7 m long: at one run speed a quicker jump is a shorter one). The lab starts on '1+4' (= the base values). A combination never sets a field twice (native test feel_blind_choices_runup_and_length). While 3 or 5 is chosen, an F5 edit of jump_apex_steps, fall_gravity, terminal_speed or hard_landing_speed in 'body' is overridden by the choice; while 2 is chosen, an edit of run_accel_time is.",
   "body": {
     "box_width": 0.45,
     "box_height": 1.7,
-    "walk_speed": 1.4,
-    "run_speed": 3.6,
+    "walk_speed": 1.5,
+    "run_speed": 4.8,
     "walk_stick_below": 0.6,
-    "run_accel_time": 0.11,
-    "stop_steps": 14,
+    "run_accel_time": 0.09,
+    "stop_steps": 9,
     "stop_skid": 0.1,
     "turn_accel_bonus": 0.75,
-    "turn_skid_steps": 22,
-    "turn_skid_min_speed": 1.5,
+    "turn_skid_steps": 10,
+    "turn_skid_min_speed": 2.5,
     "step_up": 0.2,
     "max_floor_slope_tan": 1,
     "run_cap_link_bonus_early": 0.15,
     "run_cap_link_bonus_late": 0.075,
     "run_cap_bonus_max": 0.9,
-    "jump_apex_run": 0.95,
-    "jump_apex_steps": 47,
-    "jump_apex_stand": 0.5,
-    "standstill_assist_speed": 2.5,
+    "jump_apex_run": 1.1,
+    "jump_apex_steps": 33,
+    "jump_apex_stand": 0.9,
+    "standstill_assist_speed": 3.3,
     "standstill_stick_min": 0.3,
-    "fall_gravity": 22.5,
-    "terminal_speed": 9.5,
-    "min_jump_apex": 0.35,
-    "release_min_steps": 6,
+    "fall_gravity": 51.2,
+    "terminal_speed": 15,
+    "min_jump_apex": 0.4,
+    "release_min_steps": 4,
     "hang_gravity_mult": 0.65,
     "hang_speed": 0.8,
-    "air_control": 0.4,
+    "air_control": 0.85,
     "air_min_cap": 0,
     "momentum_store_steps": 12,
     "coyote_steps": 14,
@@ -45,8 +45,8 @@
     "mantle_stick_min": 0.3,
     "mantle_steps": 43,
     "mantle_cancel_steps": 24,
-    "hard_landing_speed": 7.2,
-    "light_recovery_steps": 4,
+    "hard_landing_speed": 12.7,
+    "light_recovery_steps": 2,
     "hard_recovery_steps": 12,
     "roll_min_ground_speed": 2.6,
     "roll_stick_min": 0.5,
@@ -64,7 +64,7 @@
     "footstep_run_stride": 1.25
   },
   "strike": {
-    "about": "Vurus ve cakma (strike and plant): ACTION.md 2.5, A2, A3, A9, A10.3, the cap and the put-out (R10). st_feel.h FeelStrike equals this (native test strike_A1_2_defaults_equal_file). Angles in degrees of the facing horizontal (+ up), measured from the shoulder (shoulder_height above the feet). Steps at 120 Hz. [lab] values are not stated by ACTION.",
+    "about": "Vurus ve cakma (strike and plant): ACTION.md 2.5, A2, A3, A9, A10.3, the cap and the put-out (R10). st_feel.h FeelStrike equals this (native test strike_A1_2_defaults_equal_file). Angles in degrees of the facing horizontal (+ up), measured from the shoulder (shoulder_height above the feet). Steps at 120 Hz. [lab] values are not stated by ACTION. hitch_vy 2.8 (pass J): the vy whose arc rises the old hitch's 0.115 m under the new rise gravity 32.0 (1.8 m/s rose 0.115 m under 14.34; it would rise 0.048 m now).",
     "sweep_startup_steps": 3,
     "sweep_active_steps": 8,
     "sweep_recovery_steps": 14,
@@ -81,7 +81,7 @@
     "ahead_bonus_deg": 10,
     "ahead_min_speed": 0.5,
     "overwrite_margin_deg": 10,
-    "hitch_vy": 1.8,
+    "hitch_vy": 2.8,
     "plant_startup_steps": 2,
     "plant_seek_steps": 30,
     "plant_latch_steps": 60,
@@ -113,7 +113,7 @@
     "plant_ordinary_strength": 0.75
   },
   "feedback": {
-    "about": "Geri bildirim (feedback): ACTION.md 6.1 titresim, 6.2 / A8 vurus donmasi, 6.3 kamera, 6.5 klavye yerine gecenler. Read by Core/st_feedback; st_feel.h FeelFeedback defaults equal this section (native test feedback_6_1_defaults_equal_file). Hit-stop durations are steps at 120 Hz: even, 0 or at least hitstop_min (A8.4; anything else is refused at load). Pulse floors are DELIVERED milliseconds (fill them from PC round 0: the shortest pulse the owner feels on each motor); level_floor is the mixer floor. patterns: one per ACTION 6.1 row, {class 0..3, pieces}, a piece = [motor L or H, start step, peak 0..1, attack, hold, release steps]; the arithmetic is the phase 0 rumble page's, so a pattern plays here as it played there. strength_weight 0 = StrikeEvent strength does not scale the patterns (the grade is the pattern). Kicks in metres; trauma 0..1.",
+    "about": "Geri bildirim (feedback): ACTION.md 6.1 titresim, 6.2 / A8 vurus donmasi, 6.3 kamera, 6.5 klavye yerine gecenler. Read by Core/st_feedback; st_feel.h FeelFeedback defaults equal this section (native test feedback_6_1_defaults_equal_file). Hit-stop durations are steps at 120 Hz: even, 0 or at least hitstop_min (A8.4; anything else is refused at load). Pulse floors are DELIVERED milliseconds (fill them from PC round 0: the shortest pulse the owner feels on each motor); level_floor is the mixer floor. patterns: one per ACTION 6.1 row, {class 0..3, pieces}, a piece = [motor L or H, start step, peak 0..1, attack, hold, release steps]; the arithmetic is the phase 0 rumble page's, so a pattern plays here as it played there. strength_weight 0 = StrikeEvent strength does not scale the patterns (the grade is the pattern). Kicks in metres; trauma 0..1. landing_min_speed / landing_k_from / landing_k_span (pass J): the old 4 / 6 / 3.5 m/s x sqrt(51.2 / 22.5) = 1.5085, so the landing rumble answers the same fall heights under the heavier fall (nothing below a 0.36 m fall, full at a 2.0 m fall).",
     "level_floor": 0.12,
     "pulse_floor_low_ms": 67,
     "pulse_floor_high_ms": 33,
@@ -126,9 +126,9 @@
     "link_bonus_high_cap": 0.1,
     "link_bonus_low_cap": 0.08,
     "strength_weight": 0,
-    "landing_min_speed": 4,
-    "landing_k_from": 6,
-    "landing_k_span": 3.5,
+    "landing_min_speed": 6.03,
+    "landing_k_from": 9.05,
+    "landing_k_span": 5.28,
     "landing_low_base": 0.15,
     "landing_low_gain": 0.55,
     "landing_hold_base": 8,
@@ -206,43 +206,43 @@
     "1": {
       "group": "runup",
       "label": "1",
-      "about": "run-up 0.11 s (the base value; the signed default)",
+      "about": "run-up 0.09 s (the base value; the default since pass J)",
       "body": {}
     },
     "2": {
       "group": "runup",
       "label": "2",
-      "about": "run-up 0.14 s; nothing else changes",
+      "about": "run-up 0.12 s; nothing else changes",
       "body": {
-        "run_accel_time": 0.14
+        "run_accel_time": 0.12
       }
     },
     "3": {
       "group": "length",
       "label": "3",
-      "about": "running jump 2.25 m: the same 0.95 m apex in x0.89 of the time (fall gravity 27.81 = the same ratio to its rise gravity as the base 22.5 to 14.34, about 24 % heavier; terminal speed scaled by the square root, the light / hard landing threshold too (rounded up by 1 %), so falls up to 1.15 m stay light and 1.6 m stay hard)",
+      "about": "the same 1.10 m running jump, quicker and heavier: apex on step 29 (rise gravity 41.0 derived); fall gravity 65.62 = 1.6 x that rise gravity (the base ratio); terminal speed 15 x sqrt(65.62 / 51.2) = 16.98; the landing threshold 12.7 x the same root = 14.38, lowered to 14.2 so the strip's 1.6 m drop still lands hard on the step grid (a walk-off from 1.6 m lands at 14.22 m/s here; falls up to 1.5 m stay light). Running jump about 2.1 m",
       "body": {
-        "jump_apex_steps": 42,
-        "fall_gravity": 27.81,
-        "terminal_speed": 10.56,
-        "hard_landing_speed": 8.1
+        "jump_apex_steps": 29,
+        "fall_gravity": 65.62,
+        "terminal_speed": 16.98,
+        "hard_landing_speed": 14.2
       }
     },
     "4": {
       "group": "length",
       "label": "4",
-      "about": "running jump about 2.5 m (the base values; the signed default)",
+      "about": "the base jump: 1.10 m on step 33, about 2.4 m long (the default since pass J)",
       "body": {}
     },
     "5": {
       "group": "length",
       "label": "5",
-      "about": "running jump 2.8 m: the same 0.95 m apex in x1.11 of the time (fall gravity 18.62, about 17 % lighter; terminal speed and the landing threshold scaled the same way, the threshold rounded up by 1 %)",
+      "about": "the same 1.10 m running jump, slower and floatier: apex on step 38 (rise gravity 24.4 derived); fall gravity 39.11 = 1.6 x that rise gravity; terminal speed 15 x sqrt(39.11 / 51.2) = 13.11; the landing threshold 12.7 x the same root = 11.10, lowered to 11.05 so the 1.6 m drop lands hard on the step grid (a walk-off from 1.6 m lands at 11.08 m/s here; falls up to 1.55 m stay light). Running jump about 2.7 m",
       "body": {
-        "jump_apex_steps": 52,
-        "fall_gravity": 18.62,
-        "terminal_speed": 8.64,
-        "hard_landing_speed": 6.63
+        "jump_apex_steps": 38,
+        "fall_gravity": 39.11,
+        "terminal_speed": 13.11,
+        "hard_landing_speed": 11.05
       }
     }
   }

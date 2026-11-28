@@ -60,10 +60,16 @@ private:
     // In the air: the frames until a plant pressed now would be `lead` steps before its resolve on the
     // iron at `point` (the driver's own estimate from her fall; the strike decides the grade).
     bool wait_for_plant(std::int32_t point, std::int32_t lead_steps, float move);
-    // In the air: the frames until she is at her apex (vy < 0.3) with the iron 0.2 - 1.6 m ahead (an
-    // early press: ordinary).
-    bool wait_for_apex(std::int32_t point, float move);
+    // In the air: the frames until she is near her apex (vy < vy_below, 0.3 by default) with the iron
+    // 0.2 - 1.6 m ahead (an early press: ordinary). Pass J: under the faster arcs an apex press can come
+    // within 10 steps of a resolve just below the apex (perfect), so a staircase step presses while still
+    // rising (vy_below 2.0, about 7 steps before the apex).
+    bool wait_for_apex(std::int32_t point, float move, float vy_below = 0.3f);
     bool in_air_arc(std::int32_t point) const;
+    // Pass J: the point in the air arc `steps` steps from now, her motion extrapolated (velocity and the
+    // fall gravity; a player presses ahead of the moment). A sweep checks its arc from step 4 after the
+    // press, so a press on the first in-arc frame can miss a target that leaves the arc that fast.
+    bool in_air_arc_ahead(std::int32_t point, std::int32_t steps) const;
     std::int32_t point_index(std::string_view id) const;
     std::int32_t count(st::StrikeEventKind k, st::StrikeContact c = st::StrikeContact::None) const;
     float x() const { return lab_.body().pos.x; }

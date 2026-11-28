@@ -289,7 +289,7 @@ void test_update_loop(Suite& s) {
         t.update(1.0f / 60.0f, LabInput(), keys);
         top = st::max_of(top, t.body().pos.y);
     }
-    s.expect(std::fabs(top - 0.35f) <= 0.02f, "a tap inside one frame is a minimum jump: apex " + f3(static_cast<double>(top)));
+    s.expect(std::fabs(top - 0.40f) <= 0.02f, "a tap inside one frame is a minimum jump (pass J: 0.40 m): apex " + f3(static_cast<double>(top)));
 }
 
 // ACTION 2.2 Move: the circular deadzone 0.30, the length clamp, the 3-step blowback filter.
@@ -545,28 +545,29 @@ void test_presets_and_reload(Suite& s) {
     st::FeelReport rep;
     s.expect(lab.preset() == "1+4" && lab.runup_choice() == 1 && lab.length_choice() == 4, "the lab starts on 1 + 4");
     const st::FeelBody base = lab.numbers();
-    s.expect(lab.select_preset(2, rep), "key 2 selects the 0.14 s run-up");
-    s.expect(lab.preset() == "2+4" && std::fabs(lab.numbers().run_accel_time - 0.14f) < 1.0e-6f, "key 2: run-up 0.14 s, length kept (" + lab.preset() + ")");
+    // pass J: run-up 0.09 / 0.12 s; keys 3 / 4 / 5 = apex on step 29 / 33 / 38 (about 2.1 / 2.4 / 2.7 m)
+    s.expect(lab.select_preset(2, rep), "key 2 selects the 0.12 s run-up");
+    s.expect(lab.preset() == "2+4" && std::fabs(lab.numbers().run_accel_time - 0.12f) < 1.0e-6f, "key 2: run-up 0.12 s, length kept (" + lab.preset() + ")");
     {
         st::FeelBody back = lab.numbers();
         back.run_accel_time = base.run_accel_time;
         s.expect(st::feel_body_diff(back, base).empty(), "key 2 changes nothing but the run-up: " + st::feel_body_diff(back, base));
     }
     s.expect(lab.preset_flash(), "a short 'setting chosen' shows (without a number)");
-    s.expect(lab.select_preset(3, rep) && lab.preset() == "2+3" && lab.numbers().jump_apex_steps == 42 &&
-                 std::fabs(lab.numbers().run_accel_time - 0.14f) < 1.0e-6f,
-             "key 3: length 2.25 m (apex at step 42), the run-up choice kept (" + lab.preset() + ")");
-    s.expect(lab.select_preset(5, rep) && lab.preset() == "2+5" && lab.numbers().jump_apex_steps == 52, "key 5: length 2.8 m (apex at step 52)");
-    s.expect(lab.select_preset(1, rep) && lab.preset() == "1+5" && std::fabs(lab.numbers().run_accel_time - 0.11f) < 1.0e-6f &&
-                 lab.numbers().jump_apex_steps == 52,
-             "key 1: run-up back to 0.11 s, length 5 kept");
+    s.expect(lab.select_preset(3, rep) && lab.preset() == "2+3" && lab.numbers().jump_apex_steps == 29 &&
+                 std::fabs(lab.numbers().run_accel_time - 0.12f) < 1.0e-6f,
+             "key 3: length 2.1 m (apex at step 29), the run-up choice kept (" + lab.preset() + ")");
+    s.expect(lab.select_preset(5, rep) && lab.preset() == "2+5" && lab.numbers().jump_apex_steps == 38, "key 5: length 2.7 m (apex at step 38)");
+    s.expect(lab.select_preset(1, rep) && lab.preset() == "1+5" && std::fabs(lab.numbers().run_accel_time - 0.09f) < 1.0e-6f &&
+                 lab.numbers().jump_apex_steps == 38,
+             "key 1: run-up back to 0.09 s, length 5 kept");
     s.expect(!lab.select_preset(6, rep) && !lab.select_preset(0, rep) && lab.preset() == "1+5", "keys outside 1-5 do nothing");
     std::vector<std::string> state;
     std::vector<std::string> tun;
     lab.overlay_lines(state, tun);
     bool named = false;
     for (const std::string& l : state) {
-        if (l.find("run-up 1 (0.11 s)") != std::string::npos && l.find("length 5 (2.8 m)") != std::string::npos) named = true;
+        if (l.find("run-up 1 (0.09 s)") != std::string::npos && l.find("length 5 (2.7 m)") != std::string::npos) named = true;
     }
     s.expect(named, "the F1 overlay (and only it) names both choices");
     st::FeelReport bad;
@@ -576,7 +577,7 @@ void test_presets_and_reload(Suite& s) {
     s.expect(lab.numbers().jump_apex_steps == before, "and changes nothing");
     st::FeelReport ok;
     s.expect(lab.reload_feel(text, ok), "F5 with the real feel.json reloads (keeping the choices)");
-    s.expect(lab.numbers().jump_apex_steps == 52 && lab.preset() == "1+5", "the choices stay across F5");
+    s.expect(lab.numbers().jump_apex_steps == 38 && lab.preset() == "1+5", "the choices stay across F5");
     s.expect(lab.measures().retunes == 5, "every change of numbers is counted (" + st::fmt_int(lab.measures().retunes) + ")");
     FeelLab none;
     none.init(stdemo::default_strip(), st::feel_defaults(), "");
@@ -635,7 +636,7 @@ void test_measures(Suite& s) {
     cross.overlay_lines(state, tun);
     bool landing_line = false;
     for (const std::string& l : state) {
-        if (l.find("last landing: light 6.5") != std::string::npos) landing_line = true;
+        if (l.find("last landing: light 10.7") != std::string::npos) landing_line = true;  // pass J: P to F lands at 10.7 m/s
     }
     s.expect(landing_line, "the F1 overlay shows the last landing's class and speed");
     s.expect(tun.size() == st::feel_body_field_count() + 1u, "the F1 overlay lists every live tunable (" + st::fmt_int(static_cast<std::int64_t>(tun.size())) + ")");

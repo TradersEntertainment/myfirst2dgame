@@ -1,147 +1,147 @@
 Sunturn - the feel lab strip (his laboratuvari), phase A: the scripted play-through of zone 1
 driven only through stdemo::LabInput at 60 frames per second (2 body steps a frame); times are
 lab time (steps of 1/120 s); positions are her feet in metres (scene x, y). Numbers: the lab's
-starting blind choices 1+4 = feel.json's base values (run 3.60 m/s, running jump apex 0.95 m at step 47).
+starting blind choices 1+4 = feel.json's base values (run 4.80 m/s, running jump apex 1.10 m at step 33).
 
 == 0. start: feet at x 30.40 on floor A (y 0.00)   [mark sec0_start]
 
 == 1. run, stop, turn, walk (2.3)   [mark sec1_run_stop_turn]
-  0 -> 3.60 m/s in 14 steps (2.3: 13 +- 1; counted in whole frames of 2 steps)
-  stop from 3.60 m/s: 14 steps, skid 0.100 m (2.3: 14 +- 1, 0.10 +- 0.02)
-  1.283 s  turn_skid at x 30.38 y 0.00
-  walk (Left Shift): 1.40 m/s, 0.68 m in 0.5 s
+  0 -> 4.80 m/s in 12 steps (2.3: 11 +- 1; counted in whole frames of 2 steps)
+  stop from 4.80 m/s: 10 steps, skid 0.100 m (2.3: 9 +- 1, 0.10 +- 0.02)
+  1.233 s  turn_skid at x 30.26 y 0.00
+  walk (Left Shift): 1.50 m/s, 0.73 m in 0.5 s
 
 == 2. jumps on the floor: a tap, a standing jump, the standstill assist, held down (A1.4, A1.6)   [mark sec2_jumps]
-  3.267 s  took_off jump vy 3.81 at x 30.97 y 0.00
-  3.642 s  landed light 4.00 m/s at x 30.97 y 0.00
-  tap: apex 0.350 m (A1.4: minimum 0.35 +- 0.02)
-  3.783 s  took_off jump vy 3.81 at x 30.97 y 0.00
-  4.300 s  landed light 4.74 m/s at x 30.97 y 0.00
-  standing jump held: apex 0.500 m (2.3: 0.50 +- 0.01)
-  4.950 s  took_off jump vy 3.81 at x 30.59 y 0.00
-  standstill assist: a standing jump with the stick held leaves at vx 2.50 m/s (2.3: 2.5)
-  5.467 s  landed light 4.74 m/s at x 31.90 y 0.00
-  held down (S, no direction) at 3.60 m/s: speed kept for 16 steps (A1.6: 16; counted in frames of 2 steps)
+  3.217 s  took_off jump vy 7.70 at x 30.98 y 0.00
+  3.433 s  landed light 6.40 m/s at x 30.98 y 0.00
+  tap: apex 0.400 m (A1.4: minimum 0.40 +- 0.02)
+  3.567 s  took_off jump vy 7.70 at x 30.98 y 0.00
+  4.008 s  landed light 9.46 m/s at x 30.98 y 0.00
+  standing jump held: apex 0.900 m (2.3: 0.90 +- 0.01)
+  4.667 s  took_off jump vy 7.70 at x 30.60 y 0.00
+  standstill assist: a standing jump with the stick held leaves at vx 3.30 m/s (2.3: 3.3)
+  5.108 s  landed light 9.46 m/s at x 32.08 y 0.00
+  held down (S, no direction) at 4.80 m/s: speed kept for 16 steps (A1.6: 16; counted in frames of 2 steps)
 
-== 3. the 0.6 m wall (a standing jump mantles it) and the garden steps (3 x 0.18 m)   [mark sec3_wall_steps]
-  9.333 s  took_off jump vy 3.81 at x 33.33 y 0.00
-  9.425 s  mantled at x 33.60 y 0.60
-  9.783 s  mantle_ended at x 33.92 y 0.60
+== 3. the 0.6 m wall (a tap toward it mantles it; a held standing jump clears it) and the garden steps (3 x 0.18 m)   [mark sec3_wall_steps]
+  8.367 s  took_off jump vy 7.70 at x 33.30 y 0.00
+  8.417 s  mantled at x 33.60 y 0.60
+  8.775 s  mantle_ended at x 33.92 y 0.60
   on the wall top: feet y 0.60
-  10.175 s  took_off walk_off vy 0.00 at x 34.23 y 0.60
-  10.467 s  landed light 5.12 m/s at x 34.64 y 0.00
-  walked down onto floor A and up the steps: feet x 36.02 y 0.54 (the terrace is 0.54)
+  9.092 s  took_off walk_off vy 0.00 at x 34.23 y 0.60
+  9.300 s  landed light 7.68 m/s at x 34.55 y 0.00
+  walked down onto floor A and up the steps: feet x 36.00 y 0.54 (the terrace is 0.54)
 
-== 4. the 1.2 m ledge: a running jump from the terrace misses it by 0.25 m and mantles (2.3)   [mark sec4_ledge_mantle]
-  12.183 s  took_off jump vy 5.25 at x 36.25 y 0.54
-  12.467 s  mantled at x 37.00 y 1.74
-  12.825 s  mantle_ended at x 37.33 y 1.74
+== 4. the 1.2 m ledge: a running jump from the terrace misses it by 0.10 m and mantles (2.3)   [mark sec4_ledge_mantle]
+  10.850 s  took_off jump vy 8.51 at x 36.32 y 0.54
+  11.000 s  mantled at x 37.00 y 1.74
+  11.358 s  mantle_ended at x 37.33 y 1.74
   on platform P: feet y 1.74
 
 == 5. walking off P into the 2.4 m gap: a 2.2 m drop at walking speed (a fall into the gap)   [mark sec5_gap_fall]
-  14.208 s  took_off walk_off vy 0.00 at x 38.83 y 1.74
-  14.717 s  landed hard 9.50 m/s at x 39.54 y -0.46
-  on the lower path: feet x 39.57 y -0.46
+  12.617 s  took_off walk_off vy 0.00 at x 38.83 y 1.74
+  12.967 s  landed hard 14.93 m/s at x 39.35 y -0.46
+  on the lower path: feet x 39.37 y -0.46
 
 == 6. under platform F: a head bump (ceiling grace) and a corner correction (2.3)   [mark sec6_ceiling]
-  16.600 s  took_off jump vy 3.81 at x 41.63 y -0.46
-  16.675 s  head_bump at x 41.63 y -0.20
-  16.892 s  landed light 3.29 m/s at x 41.63 y -0.46
-  17.817 s  took_off jump vy 3.81 at x 42.36 y -0.46
-  17.892 s  corner_corrected at x 42.43 y -0.20
-  18.333 s  landed light 4.74 m/s at x 42.43 y -0.46
+  14.817 s  took_off jump vy 7.70 at x 41.60 y -0.46
+  14.850 s  head_bump at x 41.60 y -0.20
+  15.008 s  landed light 5.10 m/s at x 41.60 y -0.46
+  15.950 s  took_off jump vy 7.70 at x 42.33 y -0.46
+  15.983 s  corner_corrected at x 42.43 y -0.17
+  16.392 s  landed light 9.46 m/s at x 42.43 y -0.46
 
 == 7. E: back to the start; the second pass runs it: over the wall, up the steps, the ledge   [mark sec7_second_pass]
   back at x 30.40 y 0.00
-  19.467 s  took_off jump vy 5.25 at x 32.62 y 0.00
-  20.133 s  landed light 5.79 m/s at x 35.05 y 0.18
-  20.500 s  took_off jump vy 5.25 at x 36.34 y 0.54
-  20.783 s  mantled at x 37.00 y 1.74
-  21.142 s  mantle_ended at x 37.33 y 1.74
+  17.367 s  took_off jump vy 8.51 at x 32.60 y 0.00
+  17.858 s  landed light 10.74 m/s at x 34.98 y 0.00
+  18.200 s  took_off jump vy 8.51 at x 36.38 y 0.54
+  18.350 s  mantled at x 37.00 y 1.74
+  18.708 s  mantle_ended at x 37.33 y 1.74
   on platform P again: feet x 37.33 y 1.74
 
 == 8. the 2.4 m gap: a running jump from P lands on F   [mark sec8_gap_jump]
-  21.817 s  took_off jump vy 5.25 at x 38.51 y 1.74
-  22.517 s  landed light 6.54 m/s at x 41.06 y 1.74
-  took off at x 38.51, stands at x 41.09 y 1.74 (F is x 41.0 - 42.2 at y 1.74)
+  19.267 s  took_off jump vy 8.51 at x 38.55 y 1.74
+  19.758 s  landed light 10.74 m/s at x 40.95 y 1.74
+  took off at x 38.55, stands at x 40.95 y 1.74 (F is x 41.0 - 42.2 at y 1.74)
 
 == 9. off F's far edge at a run, the stick held forward: the 2.2 m drop becomes a roll   [mark sec9_drop_roll]
-  23.400 s  took_off walk_off vy 0.00 at x 42.44 y 1.74
-  23.908 s  landed roll 9.50 m/s at x 44.27 y -0.46
-  23.908 s  rolled at x 44.27 y -0.46
-  24.225 s  roll_ended at x 45.30 y -0.46
-  after the roll: feet x 45.39 y -0.46
+  20.533 s  took_off walk_off vy 0.00 at x 42.43 y 1.74
+  20.883 s  landed roll 14.93 m/s at x 44.11 y -0.46
+  20.883 s  rolled at x 44.11 y -0.46
+  21.200 s  roll_ended at x 45.48 y -0.46
+  after the roll: feet x 45.58 y -0.46
 
-== 10. the step block S: a standing jump mantles 0.6 m; the mantle cancelled by a jump from step 24   [mark sec10_mantle_cancel]
-  24.750 s  took_off jump vy 3.81 at x 45.53 y -0.46
-  24.842 s  mantled at x 45.80 y 0.14
-  25.050 s  mantle_ended (jump-cancelled) at x 45.80 y 0.14
-  25.050 s  took_off jump vy 3.81 at x 45.80 y 0.14
-  25.567 s  landed light 4.74 m/s at x 46.78 y 0.14
-  stands at x 46.78 y 0.14 (S is x 45.8 - 47.0 at y 0.14)
+== 10. the step block S: a tap toward it mantles 0.6 m; the mantle cancelled by a jump from step 24   [mark sec10_mantle_cancel]
+  21.550 s  took_off jump vy 7.70 at x 45.50 y -0.46
+  21.600 s  mantled at x 45.80 y 0.14
+  21.817 s  mantle_ended (jump-cancelled) at x 45.81 y 0.14
+  21.817 s  took_off jump vy 7.70 at x 45.81 y 0.14
+  22.258 s  landed light 9.46 m/s at x 45.81 y 0.14
+  stands at x 45.81 y 0.14 (S is x 45.8 - 47.0 at y 0.14)
 
-== 11. block H: a running jump from S mantles 1.0 m; the 1.6 m drop at walking speed is hard (no roll)   [mark sec11_drop_hard]
-  26.700 s  took_off jump vy 5.25 at x 46.40 y 0.14
-  26.875 s  mantled at x 47.00 y 1.14
-  27.233 s  mantle_ended at x 47.33 y 1.14
+== 11. block H: a standing jump from S mantles 1.0 m; the 1.6 m drop at walking speed is hard (no roll)   [mark sec11_drop_hard]
+  22.933 s  took_off jump vy 7.70 at x 46.41 y 0.14
+  23.058 s  mantled at x 47.00 y 1.14
+  23.417 s  mantle_ended at x 47.33 y 1.14
   on H: feet x 47.33 y 1.14
-  28.050 s  took_off walk_off vy 0.00 at x 48.23 y 1.14
-  28.492 s  landed hard 8.49 m/s at x 48.85 y -0.46
-  feet x 48.88 y -0.46
+  24.167 s  took_off walk_off vy 0.00 at x 48.23 y 1.14
+  24.475 s  landed hard 12.80 m/s at x 48.69 y -0.46
+  feet x 48.71 y -0.46
 
 == 12. the void: walking into the dark channel cuts back to the safe foothold (A14.2)   [mark sec12_void_cut]
-  31.067 s  took_off walk_off vy 0.00 at x 51.63 y -0.46
-  31.233 s  void_cut at x 51.86 y -0.61
-  31.483 s  respawned at x 50.43 y -0.46
+  26.983 s  took_off walk_off vy 0.00 at x 51.64 y -0.46
+  27.108 s  void_cut at x 51.82 y -0.63
+  27.358 s  respawned at x 50.43 y -0.46
   cut back in 30 steps (A14.2: <= 60) to the last safe foothold: stands at x 50.43 y -0.46
 
 == 13. over the void with a coyote jump: running off the edge, jump 8 steps later (2.3)   [mark sec13_coyote]
-  32.217 s  took_off walk_off vy 0.00 at x 51.64 y -0.46
-  32.283 s  took_off coyote_jump vy 5.25 at x 51.85 y -0.47
-  32.983 s  landed light 6.54 m/s at x 54.40 y -0.46
-  across: feet x 54.50 y -0.46
+  27.933 s  took_off walk_off vy 0.00 at x 51.64 y -0.46
+  28.000 s  took_off coyote_jump vy 8.51 at x 51.92 y -0.49
+  28.483 s  landed light 10.31 m/s at x 54.28 y -0.46
+  across: feet x 54.38 y -0.46
 
 == 14. the jump buffer: pressed again just before landing, the jump fires on landing (2.3)   [mark sec14_buffer]
-  34.417 s  took_off jump vy 5.25 at x 54.66 y -0.46
-  35.117 s  landed light 6.54 m/s at x 57.21 y -0.46
-  35.125 s  took_off jump vy 5.25 at x 57.21 y -0.46
-  35.783 s  landed light 6.47 m/s at x 59.61 y -0.46
-  40.133 s  took_off jump vy 5.25 at x 56.03 y -0.46
-  40.408 s  landed light 3.91 m/s at x 57.05 y -0.46
-  running tap at 3.60 m/s: apex 0.350 m (A1.4: minimum 0.35 +- 0.02)
+  29.583 s  took_off jump vy 8.51 at x 54.60 y -0.46
+  30.075 s  landed light 10.74 m/s at x 57.00 y -0.46
+  30.083 s  took_off jump vy 8.51 at x 57.00 y -0.46
+  30.575 s  landed light 10.74 m/s at x 59.40 y -0.46
+  34.350 s  took_off jump vy 8.51 at x 56.04 y -0.46
+  34.550 s  landed light 6.40 m/s at x 57.04 y -0.46
+  running tap at 4.80 m/s: apex 0.397 m (A1.4: minimum 0.40 +- 0.02)
 
 == 15. the two blind choices (keys 1-2 run-up, 3-5 jump length; never named on screen)   [mark sec15_choices]
-  41.533 s  took_off jump vy 5.25 at x 58.65 y -0.46
-  42.233 s  landed light 6.54 m/s at x 61.20 y -0.46
-  key 2 (choices now 2+4): run-up to 3.6 m/s in 18 steps (accel time 0.14 s); jump length 2.58 m, apex 0.95 m at step 46 (+-1: sampled every frame of 2 steps)
-  43.350 s  took_off jump vy 5.25 at x 62.78 y -0.46
-  44.050 s  landed light 6.54 m/s at x 65.33 y -0.46
-  key 1 (choices now 1+4): run-up to 3.6 m/s in 14 steps (accel time 0.11 s); jump length 2.58 m, apex 0.95 m at step 46 (+-1: sampled every frame of 2 steps)
-  45.217 s  took_off jump vy 5.86 at x 66.98 y -0.46
-  45.842 s  landed light 7.32 m/s at x 69.26 y -0.46
-  key 3 (choices now 1+3): run-up to 3.6 m/s in 14 steps (accel time 0.11 s); jump length 2.28 m, apex 0.95 m at step 42 (+-1: sampled every frame of 2 steps)
-  47.217 s  took_off jump vy 4.77 at x 71.19 y -0.46
-  47.992 s  landed light 5.98 m/s at x 74.01 y -0.46
-  key 5 (choices now 1+5): run-up to 3.6 m/s in 14 steps (accel time 0.11 s); jump length 2.82 m, apex 0.95 m at step 52 (+-1: sampled every frame of 2 steps)
-  48.967 s  took_off jump vy 5.25 at x 75.38 y -0.46
-  49.667 s  landed light 6.54 m/s at x 77.93 y -0.46
-  key 4 (choices now 1+4): run-up to 3.6 m/s in 14 steps (accel time 0.11 s); jump length 2.58 m, apex 0.95 m at step 46 (+-1: sampled every frame of 2 steps)
+  35.533 s  took_off jump vy 8.51 at x 58.94 y -0.46
+  36.025 s  landed light 10.74 m/s at x 61.34 y -0.46
+  key 2 (choices now 2+4): run-up to 4.8 m/s in 16 steps (accel time 0.12 s); jump length 2.40 m, apex 1.10 m at step 32 (+-1: sampled every frame of 2 steps)
+  36.933 s  took_off jump vy 8.51 at x 63.06 y -0.46
+  37.425 s  landed light 10.74 m/s at x 65.46 y -0.46
+  key 1 (choices now 1+4): run-up to 4.8 m/s in 12 steps (accel time 0.09 s); jump length 2.40 m, apex 1.10 m at step 32 (+-1: sampled every frame of 2 steps)
+  38.383 s  took_off jump vy 9.65 at x 67.25 y -0.46
+  38.808 s  landed light 11.77 m/s at x 69.33 y -0.46
+  key 3 (choices now 1+3): run-up to 4.8 m/s in 12 steps (accel time 0.09 s); jump length 2.08 m, apex 1.10 m at step 28 (+-1: sampled every frame of 2 steps)
+  39.983 s  took_off jump vy 7.42 at x 71.46 y -0.46
+  40.542 s  landed light 9.09 m/s at x 74.18 y -0.46
+  key 5 (choices now 1+5): run-up to 4.8 m/s in 12 steps (accel time 0.09 s); jump length 2.72 m, apex 1.10 m at step 38 (+-1: sampled every frame of 2 steps)
+  41.283 s  took_off jump vy 8.51 at x 75.65 y -0.46
+  41.775 s  landed light 10.74 m/s at x 78.05 y -0.46
+  key 4 (choices now 1+4): run-up to 4.8 m/s in 12 steps (accel time 0.09 s); jump length 2.40 m, apex 1.10 m at step 32 (+-1: sampled every frame of 2 steps)
 
 == 16. the end: she walks on into zone 2 (white set dressing only: phases B-D)   [mark sec16_end]
 
 measures (phase A; steps of 1/120 s):
-  played: 51.10 s (6132 steps), standing still 7.30 s
+  played: 43.12 s (5174 steps), standing still 6.82 s
   time to first input: 0.50 s (step 60)
   time to first move: 0.50 s (step 60)
-  time to first jump: 3.27 s (step 392)
-  time to first landing: 3.64 s (step 437)
-  first input to first jump: 2.77 s (the gate: within 10 s)
+  time to first jump: 3.22 s (step 386)
+  time to first landing: 3.43 s (step 412)
+  first input to first jump: 2.72 s (the gate: within 10 s)
   jumps 21, coyote jumps 1, walk-offs 6, take-off latency at most 0 step(s) (2.3: within 1)
-  landings light / hard / roll: 18 / 2 / 1, fastest 9.50 m/s
+  landings light / hard / roll: 18 / 2 / 1, fastest 14.93 m/s
   mantles 5 (jump-cancelled 1), rolls 1 (jump-cancelled 0), turn skids 1, head bumps 1, corner corrections 1
   falls into the 2.4 m gap: 1 (gate: at most 2; after a jump 0, walked or dropped in 1), crossings 1, void cuts 1, back to the start (E) 1
   presses keyboard / pad: 23 / 0, retunes (keys 1-5, F5) 5
-  time per blind choice: run-up 1 (0.11 s) 49.25 s, 2 (0.14 s) 1.85 s; length 3 (2.25 m) 2.00 s, 4 (2.5 m) 47.35 s, 5 (2.8 m) 1.75 s
+  time per blind choice: run-up 1 (0.09 s) 41.68 s, 2 (0.12 s) 1.43 s; length 3 (2.1 m) 1.60 s, 4 (2.4 m) 40.22 s, 5 (2.7 m) 1.30 s
   motor levels of the events: none in phase A (the rumble mixer is phase B)
 every phase A verb seen: yes
-lab digest at the end: e06ff4bfe487ebf8 (exact 30b76c1a62680d5c)
+lab digest at the end: 3331b91321eefe32 (exact 2ad50e258201528b)
