@@ -202,7 +202,7 @@ std::int32_t Playthrough::play() {
             ++frames;
         }
         line("  0 -> " + fixed(static_cast<double>(lab_.body().vel.x), 2) + " m/s in " + st::fmt_int(frames * 2) +
-             " steps (2.3: 13 +- 1; counted in whole frames of 2 steps)");
+             " steps (2.3: 11 +- 1; counted in whole frames of 2 steps)");
         hold(move_in(1.0f), 0.2f);
         const float x0 = x();
         const std::uint32_t s0 = lab_.steps();
@@ -212,7 +212,7 @@ std::int32_t Playthrough::play() {
             ++guard;
         }
         line("  stop from " + fixed(static_cast<double>(p0.run_speed), 2) + " m/s: " + st::fmt_int(static_cast<std::int64_t>(lab_.steps() - s0)) +
-             " steps, skid " + fixed(static_cast<double>(x() - x0), 3) + " m (2.3: 14 +- 1, 0.10 +- 0.02)");
+             " steps, skid " + fixed(static_cast<double>(x() - x0), 3) + " m (2.3: 9 +- 1, 0.10 +- 0.02)");
         hold(move_in(-1.0f), 0.35f);
         hold(move_in(1.0f), 0.3f);   // the turn: input against her velocity (the turn skid pose)
         stop_and_settle();
@@ -228,14 +228,14 @@ std::int32_t Playthrough::play() {
     {
         go_to(31.0f, true);
         track();
-        jump(1.0f / 60.0f, 0.0f);   // a tap: released after 2 steps; the cut acts from step 6 (A1.4)
+        jump(1.0f / 60.0f, 0.0f);   // a tap: released after 2 steps; the cut acts from step 4 (A1.4, pass J)
         wait_grounded(2.0f);
-        line("  tap: apex " + fixed(static_cast<double>(track_top_ - track_ground_), 3) + " m (A1.4: minimum 0.35 +- 0.02)");
+        line("  tap: apex " + fixed(static_cast<double>(track_top_ - track_ground_), 3) + " m (A1.4: minimum 0.40 +- 0.02)");
         stop_and_settle();
         track();
         jump(0.6f, 0.0f);
         wait_grounded(2.0f);
-        line("  standing jump held: apex " + fixed(static_cast<double>(track_top_ - track_ground_), 3) + " m (2.3: 0.50 +- 0.01)");
+        line("  standing jump held: apex " + fixed(static_cast<double>(track_top_ - track_ground_), 3) + " m (2.3: 0.90 +- 0.01)");
         stop_and_settle();
         go_to(30.6f, true);
         stdemo::LabInput in = move_in(1.0f);
@@ -243,7 +243,7 @@ std::int32_t Playthrough::play() {
         in.jump_held = true;
         frame(in);
         line("  standstill assist: a standing jump with the stick held leaves at vx " +
-             fixed(static_cast<double>(lab_.body().vel.x), 2) + " m/s (2.3: 2.5)");
+             fixed(static_cast<double>(lab_.body().vel.x), 2) + " m/s (2.3: 3.3)");
         in.jump_pressed = false;
         while (!grounded()) {
             frame(in);
@@ -268,7 +268,10 @@ std::int32_t Playthrough::play() {
     }
 
     // ---------------------------------------------------------------------------------------------
-    heading("3. the 0.6 m wall (a standing jump mantles it) and the garden steps (3 x 0.18 m)", "sec3_wall_steps");
+    // pass J: a held standing jump (0.90 m) now clears the 0.6 m wall; a tap (0.40 m, 0.20 m under the lip)
+    // is what mantles it, so the mark still proves "onto the wall by a mantle"
+    heading("3. the 0.6 m wall (a tap toward it mantles it; a held standing jump clears it) and the garden steps (3 x 0.18 m)",
+            "sec3_wall_steps");
     {
         go_to(33.30f, true);
         stdemo::LabInput in = move_in(1.0f);
@@ -276,6 +279,7 @@ std::int32_t Playthrough::play() {
         in.jump_held = true;
         frame(in);
         in.jump_pressed = false;
+        in.jump_held = false;
         for (std::int32_t i = 0; i < 90 && !grounded(); ++i) {
             frame(in);
         }
@@ -287,7 +291,7 @@ std::int32_t Playthrough::play() {
     }
 
     // ---------------------------------------------------------------------------------------------
-    heading("4. the 1.2 m ledge: a running jump from the terrace misses it by 0.25 m and mantles (2.3)", "sec4_ledge_mantle");
+    heading("4. the 1.2 m ledge: a running jump from the terrace misses it by 0.10 m and mantles (2.3)", "sec4_ledge_mantle");
     {
         go_to(35.8f, true);
         run_until(36.25f, 1.0f);
@@ -382,7 +386,8 @@ std::int32_t Playthrough::play() {
     }
 
     // ---------------------------------------------------------------------------------------------
-    heading("10. the step block S: a standing jump mantles 0.6 m; the mantle cancelled by a jump from step 24", "sec10_mantle_cancel");
+    // pass J: a held standing jump (0.90 m) now clears the 0.6 m block; a tap toward it mantles it
+    heading("10. the step block S: a tap toward it mantles 0.6 m; the mantle cancelled by a jump from step 24", "sec10_mantle_cancel");
     {
         go_to(45.50f, true);
         stdemo::LabInput in = move_in(1.0f);
@@ -390,6 +395,7 @@ std::int32_t Playthrough::play() {
         in.jump_held = true;
         frame(in);
         in.jump_pressed = false;
+        in.jump_held = false;
         for (std::int32_t i = 0; i < 30 && lab_.body().phase != st::BodyPhase::Mantle; ++i) {
             frame(in);
         }
@@ -397,7 +403,9 @@ std::int32_t Playthrough::play() {
             frame(move_in(1.0f));
         }
         if (lab_.body().phase == st::BodyPhase::Mantle) {
-            jump(0.3f, 1.0f);   // from mantle step 24 a jump cancels it (2.3)
+            // from mantle step 24 a jump cancels it (2.3); pass J: straight up (no stick), since a 0.90 m jump
+            // with the stick held now carries her on to block H's wall
+            jump(0.3f, 0.0f);
         }
         wait_grounded(2.0f);
         stop_and_settle();
@@ -405,10 +413,11 @@ std::int32_t Playthrough::play() {
     }
 
     // ---------------------------------------------------------------------------------------------
-    heading("11. block H: a running jump from S mantles 1.0 m; the 1.6 m drop at walking speed is hard (no roll)", "sec11_drop_hard");
+    // pass J: a running jump (1.10 m) now clears the 1.0 m block; a standing jump (0.90 m, 0.10 m under the lip,
+    // the standstill assist carrying her to the wall) mantles it
+    heading("11. block H: a standing jump from S mantles 1.0 m; the 1.6 m drop at walking speed is hard (no roll)", "sec11_drop_hard");
     {
-        go_to(45.95f, true);
-        run_until(46.35f, 1.0f);
+        go_to(46.40f, true);
         jump(0.4f, 1.0f);
         for (std::int32_t i = 0; i < 90 && !grounded(); ++i) {
             frame(move_in(1.0f));
@@ -477,12 +486,12 @@ std::int32_t Playthrough::play() {
         go_to(54.8f, true);
         run_until(56.0f, 1.0f);
         track();
-        jump(1.0f / 60.0f, 1.0f);   // released after 2 steps; the cut acts from step 6
+        jump(1.0f / 60.0f, 1.0f);   // released after 2 steps; the cut acts from step 4 (pass J)
         while (!grounded()) {
             frame(move_in(1.0f));
         }
         line("  running tap at " + fixed(static_cast<double>(lab_.body().vel.x), 2) + " m/s: apex " +
-             fixed(static_cast<double>(track_top_ - track_ground_), 3) + " m (A1.4: minimum 0.35 +- 0.02)");
+             fixed(static_cast<double>(track_top_ - track_ground_), 3) + " m (A1.4: minimum 0.40 +- 0.02)");
         stop_and_settle();
     }
 
@@ -504,7 +513,9 @@ std::int32_t Playthrough::play() {
             hold(move_in(1.0f), 0.2f);
             const float x0 = x();
             track();
-            jump(0.6f, 1.0f);
+            // pass J: held 0.34 s (40 steps): through the slowest rise (key 5, apex on step 38) and released before
+            // the quickest landing (key 3, 52 steps of air), so the landing x is the jump's own (0.6 s ran on)
+            jump(0.34f, 1.0f);
             while (!grounded()) {
                 frame(move_in(1.0f));
             }

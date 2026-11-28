@@ -4,18 +4,22 @@
 // The strip (scene metres, +X right, +Y up; the play plane z = 0). Zone 1, the body, x 29.6 - 52.4:
 //   x 29.0 - 29.6   the west end wall (6 m)
 //   x 29.6 - 33.6   floor A, y 0 (the start: feet at x 30.4)                 room to run, stop and turn
-//   x 33.6 - 34.0   the 0.6 m wall (a running jump clears it; a standing jump mantles it)
+//   x 33.6 - 34.0   the 0.6 m wall (pass J: a running or a standing jump clears it; a tap mantles it)
 //   x 34.0 - 35.2   floor A, y 0
 //   x 35.2 - 35.7   garden steps, 3 x 0.18 m (treads 0.25 m), walked up (step_up 0.20)
 //   x 35.7 - 37.0   the terrace, y 0.54
 //   x 37.0 - 38.6   the 1.2 m ledge: platform P at y 1.74 (a running jump from the terrace reaches
-//                   1.49 m, 0.25 m below the lip: the mantle of 2.3)
-//   x 38.6 - 41.0   the 2.4 m gap; the lower path under it, y -0.46 (a fall into it is a 2.2 m drop)
+//                   1.64 m since pass J, 0.10 m below the lip: the mantle of 2.3)
+//   x 38.6 - 41.0   the 2.4 m gap; the lower path under it, y -0.46 (a fall into it is a 2.2 m drop). Pass J:
+//                   the running jump is 2.40 m long (was 2.55), so a take-off at P's lip lands at F's lip;
+//                   the box's 0.45 m, coyote time and the mantle carry the rest)
 //   x 41.0 - 42.2   platform F, top 1.74, a 0.24 m slab: the lower path passes under it (1.96 m clear)
 //   x 42.2          the 2.2 m drop from F onto the lower path (3.6 m of floor: a run off F lands about
 //                   2 m out and rolls about 1 m)
-//   x 45.8 - 47.0   a 0.6 m step block S (y 0.14); x 47.0 - 48.0 block H (y 1.14: a 1.0 m mantle)
-//   x 48.0          the 1.6 m drop from H onto floor (y -0.46; 3.4 m of floor before the void)
+//   x 45.8 - 47.0   a 0.6 m step block S (y 0.14); x 47.0 - 48.0 block H (y 1.14: a 1.0 m mantle from a
+//                   standing jump; since pass J a running jump, 1.10 m, clears it)
+//   x 48.0          the 1.6 m drop from H onto floor (y -0.46; 3.4 m of floor before the void; hard: the
+//                   pass J threshold 12.7 m/s is a free fall of 1.575 m)
 //   x 50.2 - 51.4   the safe foothold (a paler slab) before the void
 //   x 51.4 - 52.4   the void: a dark channel 5.5 m deep; entering it cuts back (A14.2)
 // Zone 2 (x 52.4 - 75) and zone 3 (x 75 - 93) are flat floor at y -0.46 (G). The east end wall at x 93.
@@ -2603,9 +2607,9 @@ void FeelLab::overlay_lines(std::vector<std::string>& state, std::vector<std::st
     state.push_back(s);
     // The blind choice is named only here, behind F1 (the director's decision 2).
     s = "k\xC3\xB6r se\xC3\xA7im / blind choice: ";
-    s += runup_choice_ == 1 ? "run-up 1 (0.11 s)" : (runup_choice_ == 2 ? "run-up 2 (0.14 s)" : "run-up -");
+    s += runup_choice_ == 1 ? "run-up 1 (0.09 s)" : (runup_choice_ == 2 ? "run-up 2 (0.12 s)" : "run-up -");
     s += " \xC2\xB7 ";
-    s += length_choice_ == 3 ? "length 3 (2.25 m)" : (length_choice_ == 4 ? "length 4 (2.5 m)" : (length_choice_ == 5 ? "length 5 (2.8 m)" : "length -"));
+    s += length_choice_ == 3 ? "length 3 (2.1 m)" : (length_choice_ == 4 ? "length 4 (2.4 m)" : (length_choice_ == 5 ? "length 5 (2.7 m)" : "length -"));
     s += "  [" + (preset_.empty() ? std::string("-") : preset_) + "]";
     state.push_back(s);
     s = "kamera / camera ";
@@ -3082,15 +3086,15 @@ void append_measures(std::string& out, const LabMeasures& m) {
     out += ", retunes (keys 1-5, F5) ";
     put_i(out, m.retunes);
     out += "\n";
-    out += "  time per blind choice: run-up 1 (0.11 s) ";
+    out += "  time per blind choice: run-up 1 (0.09 s) ";
     put_seconds(out, static_cast<std::int64_t>(m.steps_by_choice[1]));
-    out += ", 2 (0.14 s) ";
+    out += ", 2 (0.12 s) ";
     put_seconds(out, static_cast<std::int64_t>(m.steps_by_choice[2]));
-    out += "; length 3 (2.25 m) ";
+    out += "; length 3 (2.1 m) ";
     put_seconds(out, static_cast<std::int64_t>(m.steps_by_choice[3]));
-    out += ", 4 (2.5 m) ";
+    out += ", 4 (2.4 m) ";
     put_seconds(out, static_cast<std::int64_t>(m.steps_by_choice[4]));
-    out += ", 5 (2.8 m) ";
+    out += ", 5 (2.7 m) ";
     put_seconds(out, static_cast<std::int64_t>(m.steps_by_choice[5]));
     if (m.steps_by_choice[0] > 0u) {
         out += "; none chosen ";

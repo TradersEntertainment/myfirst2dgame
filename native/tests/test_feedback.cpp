@@ -754,7 +754,7 @@ ST_TEST(feedback_6_1_link_bonus_cap_and_link_5_plant_under_the_socket_release_on
     BodyEvent land;
     land.kind = BodyEventKind::Landed;
     land.detail = static_cast<std::uint8_t>(LandingClass::Light);
-    land.speed = 5.0f;
+    land.speed = 7.5f;   // pass J: between landing_min_speed 6.03 and landing_k_from 9.05 (was 5.0 of 4 .. 6)
     be.push(land);
     feedback_begin_step(r.s);
     feedback_body_events(r.s, r.t, be, r.ctx);
@@ -780,17 +780,20 @@ ST_TEST(feedback_6_1_zero_at_once_on_pause_focus_loss_and_hush) {
 
 ST_TEST(feedback_6_1_landing_by_fall_speed) {
     const FeelFeedback t;
-    ST_EXPECT_EQ(landing_pattern(t, 3.9f, false).piece_count, 0);   // nothing below 4 m/s
-    const RumblePattern l5 = landing_pattern(t, 5.0f, false);
+    // pass J: the speeds are the old 4 / 6 / 3.5 x sqrt(51.2 / 22.5) = 6.03 / 9.05 / 5.28 (the same fall heights
+    // under the heavier fall); the probes move with them: 3.9 -> 6.0, 5.0 -> 7.5, the hard threshold 7.2 -> 12.7,
+    // the full level 9.5 -> 15 (terminal speed, past 9.05 + 5.28 = 14.33)
+    ST_EXPECT_EQ(landing_pattern(t, 6.0f, false).piece_count, 0);   // nothing below 6.03 m/s
+    const RumblePattern l5 = landing_pattern(t, 7.5f, false);
     ST_EXPECT_EQ(l5.piece_count, 1);
     ST_EXPECT(l5.pieces[0].peak == 0.15f && l5.pieces[0].hold == 8 && l5.pieces[0].release == 6);
-    const RumblePattern l72 = landing_pattern(t, 7.2f, true);
+    const RumblePattern l72 = landing_pattern(t, 12.7f, true);
     ST_EXPECT_EQ(l72.piece_count, 2);
-    const float k = (7.2f - 6.0f) / 3.5f;
+    const float k = (12.7f - 9.05f) / 5.28f;
     ST_EXPECT(l72.pieces[0].peak == 0.15f + 0.55f * k);
     ST_EXPECT_EQ(l72.pieces[0].hold, static_cast<std::int32_t>(8.0f + 8.0f * k + 0.5f));
     ST_EXPECT(l72.pieces[1].motor == FeedbackMotor::High && l72.pieces[1].peak == 0.20f && l72.pieces[1].hold == 4);
-    const RumblePattern l95 = landing_pattern(t, 9.5f, true);
+    const RumblePattern l95 = landing_pattern(t, 15.0f, true);
     ST_EXPECT_NEAR(l95.pieces[0].peak, 0.70, 1e-6);
     ST_EXPECT_EQ(l95.pieces[0].hold, 16);
     // through the body's events: a hard landing also kicks the camera 3 cm down
@@ -834,7 +837,8 @@ ST_TEST(feedback_R2_spring_landing_thump_at_most_0_6_and_under_the_spring) {
     const FeelFeedback t;
     ST_EXPECT(t.spring_landing_factor == 0.6f);
     for (std::int32_t perfect = 0; perfect < 2; ++perfect) {
-        for (float speed = 4.0f; speed <= 9.5f; speed += 0.25f) {
+        // pass J: from landing_min_speed to the full level, 6.03 .. 14.33 m/s (was 4 .. 9.5)
+        for (float speed = 6.25f; speed <= 14.25f; speed += 0.25f) {
             Rig r;
             // the spring's pulse (through the mixer, as the plant plays it)
             const FeedbackOut spring_out = r.hit(plant(perfect != 0));
@@ -884,7 +888,7 @@ ST_TEST(feedback_R2_spring_landing_thump_at_most_0_6_and_under_the_spring) {
                 out_low = st::max_of(out_low, q.low);
                 out_high = st::max_of(out_high, q.high);
             }
-            // an ordinary landing at the same speed (hard from 7.2 m/s, as the body would class it)
+            // an ordinary landing at the same speed (hard from 12.7 m/s, as the body would class it)
             const RumblePattern ordinary = landing_pattern(t, speed, speed >= FeelBody{}.hard_landing_speed);
             ST_EXPECT(land_low <= t.spring_landing_factor * rumble_pattern_peak(ordinary, FeedbackMotor::Low) + 1e-6f);
             ST_EXPECT(land_high <= t.spring_landing_factor * rumble_pattern_peak(ordinary, FeedbackMotor::High) + 1e-6f);
@@ -1351,7 +1355,9 @@ ST_TEST(feedback_trace_equality_pinned_across_configurations) {
                  static_cast<unsigned long long>(h_on), static_cast<unsigned long long>(h_reduced),
                  static_cast<unsigned long long>(h_off));
     ST_EXPECT(h_on != h_off);
-    ST_EXPECT(h_on == 0x6c813e703bc0d458ull);
-    ST_EXPECT(h_reduced == 0xb9f1a9a81b3bc973ull);   // round 2: Reduced halves the rolling cap too (was 14cacebd685bc60b)
-    ST_EXPECT(h_off == 0xdc2c3619f9b00de8ull);
+    // pass J (2026-11-28): the landing speeds 6.03 / 9.05 / 5.28 moved all three (were 6c813e703bc0d458,
+    // b9f1a9a81b3bc973, dc2c3619f9b00de8); the same in every configuration
+    ST_EXPECT(h_on == 0x8083a84e5c72d97bull);
+    ST_EXPECT(h_reduced == 0xa81f6e5733e7f428ull);   // round 2: Reduced halves the rolling cap too (was 14cacebd685bc60b)
+    ST_EXPECT(h_off == 0x530e44421ac03027ull);
 }

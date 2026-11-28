@@ -214,7 +214,7 @@ ST_TEST(strike_feel_bad_value_changes_nothing) {
     ST_EXPECT(!rep.errors.empty() && contains(rep.errors[0], "strike.ground_radius"));
     ST_EXPECT(feel_strike_equal(g.strike, f.strike));
     std::string unknown = text;
-    replace_all(unknown, "\"hitch_vy\": 1.8", "\"hitch_vy\": 1.8, \"hitch_vx\": 1");
+    replace_all(unknown, "\"hitch_vy\": 2.8", "\"hitch_vy\": 2.8, \"hitch_vx\": 1");
     ST_EXPECT(!parse_feel(unknown, "", g, rep));
     std::string field_table_ok;
     append_feel_strike_lines(field_table_ok, FeelStrike{});
@@ -512,7 +512,9 @@ ST_TEST(strike_A3_4_iron_1_0_m_below_resolves_within_0_15_and_reaches_top_plus_1
 }
 
 namespace strike_test {
-// Rising to 0.08 m above top + 1.0, then falling onto iron at top 1.0: press the plant on step `press`
+// Rising to 0.30 m above top + 1.0, then falling onto iron at top 1.0: press the plant on step `press`
+// (pass J: the rise was 0.08 m; under the heavier 51.2 fall it left 32 steps to the resolve, too few for the
+// press 40 steps before it; 0.30 m gives about 47)
 // (with down); returns the step of the resolve (or -1) and its grade and the apex reached after it.
 struct PlantRun {
     std::int32_t resolve = -1;
@@ -523,7 +525,7 @@ PlantRun plant_run(std::int32_t press) {
     Rig r;
     add_iron(r.w, Vec2{0.0f, 1.0f}, false, true);
     r.place(0.0f, 2.0f);
-    launch_body(r.b, r.bt, 0.08f, 0.0f, r.bev);
+    launch_body(r.b, r.bt, 0.30f, 0.0f, r.bev);
     PlantRun out;
     for (std::int32_t n = 1; n <= 300; ++n) {
         r.step(n == press ? strike_press(true) : none());
@@ -792,8 +794,9 @@ struct SpringLanding {
 };
 // A 0.6 m bollard at x 0 standing on y 0; the floor under it at floor_y (0, or -2.0: "a further drop").
 // She falls from rest at feet 1.6 (1.0 m above the bollard's top) and presses the plant on step `press`.
-// hitch: an air sweep is pressed 36 steps after the resolve, near the apex, at a bell beside her (a hitch after
-// the spring lifts her higher in the same stretch).
+// hitch: an air sweep is pressed 23 steps after the resolve, near the apex, at a bell beside her (a hitch after
+// the spring lifts her higher in the same stretch). Pass J: an ordinary spring's 1.0 m rise now takes 31 steps
+// (was 48), so the old 36 of 48 (three quarters of the rise) is 23 of 31.
 SpringLanding spring_landing(std::int32_t press, float floor_y, bool hitch = false) {
     Rig r;
     r.c.segments[0].a.y = floor_y;
@@ -805,7 +808,7 @@ SpringLanding spring_landing(std::int32_t press, float floor_y, bool hitch = fal
     for (std::int32_t n = 1; n <= 900; ++n) {
         BodyInput in = none();
         if (n == press) in = strike_press(true);
-        if (hitch && out.resolve > 0 && n == out.resolve + 36) in = strike_press(false);
+        if (hitch && out.resolve > 0 && n == out.resolve + 23) in = strike_press(false);
         r.step(in);
         for (std::int32_t i = 0; i < r.bev.count; ++i) {
             const BodyEvent& e = r.bev.items[static_cast<std::size_t>(i)];
@@ -833,7 +836,7 @@ ST_TEST(spring_R2_ordinary_spring_off_a_0_6_m_bollard_lands_light) {
     const strike_test::SpringLanding s = strike_test::spring_landing(1, 0.0f);
     ST_EXPECT(s.resolve > 11 && !s.perfect && s.launches == 1 && s.landed);
     ST_EXPECT_NEAR(s.apex, 1.6f, 0.01);                      // the bollard's top + 1.00: a 1.6 m fall to the floor
-    ST_EXPECT(s.landing.speed >= 7.2f);                     // by speed alone this landing would be hard ...
+    ST_EXPECT(s.landing.speed >= FeelBody{}.hard_landing_speed);  // by speed alone this landing would be hard (pass J: 12.7) ...
     ST_EXPECT(s.landing.detail == static_cast<std::uint8_t>(LandingClass::Light));   // ... after a spring it is light
     ST_EXPECT(s.landing.spring == 1);                       // marked: after an ordinary spring
     ST_EXPECT_EQ(s.recovery, FeelBody{}.light_recovery_steps);
@@ -910,7 +913,7 @@ ST_TEST(spring_R2_a_jump_or_fixed_arc_with_no_spring_is_unchanged) {
                 }
             }
         }
-        ST_EXPECT(landed && landing.speed >= 7.2f);
+        ST_EXPECT(landed && landing.speed >= FeelBody{}.hard_landing_speed);  // pass J: 12.7 (was the literal 7.2)
         ST_EXPECT(landing.detail == static_cast<std::uint8_t>(LandingClass::Hard) && landing.spring == 0);
         ST_EXPECT(r.b.spring == 0);
     }
@@ -1263,17 +1266,17 @@ ST_TEST(strike_2_5_grounded_sweep_keeps_her_running_at_85_percent) {
     BodyInput run;
     run.move = 1.0f;
     for (std::int32_t n = 0; n < 40; ++n) r.step(run);
-    ST_EXPECT_NEAR(r.b.vel.x, 3.6f, 1e-4);
+    ST_EXPECT_NEAR(r.b.vel.x, 4.8f, 1e-4);   // pass J run speed
     BodyInput sw = run;
     sw.strike_pressed = true;
     r.step(sw);
     for (std::int32_t n = 0; n < 20; ++n) {
-        ST_EXPECT(r.b.vel.x <= 0.85f * 3.6f + 1e-4f);
-        ST_EXPECT(r.b.vel.x >= 0.85f * 3.6f - 1e-4f);
+        ST_EXPECT(r.b.vel.x <= 0.85f * 4.8f + 1e-4f);
+        ST_EXPECT(r.b.vel.x >= 0.85f * 4.8f - 1e-4f);
         r.step(run);
     }
     for (std::int32_t n = 0; n < 40; ++n) r.step(run);
-    ST_EXPECT_NEAR(r.b.vel.x, 3.6f, 1e-4);
+    ST_EXPECT_NEAR(r.b.vel.x, 4.8f, 1e-4);
 }
 
 ST_TEST(strike_A2_6_hitch_once_per_fixture_per_breath) {
@@ -1283,7 +1286,7 @@ ST_TEST(strike_A2_6_hitch_once_per_fixture_per_breath) {
     r.step(strike_test::strike_press());
     ST_EXPECT(r.until(StrikeEventKind::Hitch, strike_test::none(), 12) > 0);
     ST_EXPECT(r.get(StrikeEventKind::Hitch).point == bell);
-    ST_EXPECT_NEAR(r.b.vel.y, 1.8f, 1e-5);
+    ST_EXPECT_NEAR(r.b.vel.y, 2.8f, 1e-5);  // pass J: hitch_vy 2.8 (the old 0.115 m lift under the new rise gravity)
     ST_EXPECT(r.b.arc == ArcKind::Fixed);
     // the same bell again in the same airborne stretch: it sings, no second hitch
     for (std::int32_t n = 0; n < 20; ++n) r.step(strike_test::none());
@@ -1616,7 +1619,8 @@ ST_TEST(strike_determinism_same_inputs_same_trace_and_digest) {
     ST_EXPECT(contains(traces[0], "contact:"));
     // pinned across configurations (review finding 13): the strike's float geometry and the body's
     const std::uint64_t th = strike_test::fnv_text(traces[0]);
-    if (th != 0xd3c37c8aefa2cc6aull || digests[0] != 0xae7d7d0b7438bfabull) {
+    // pass J (2026-11-28): the new body numbers and hitch_vy 2.8 moved both (were d3c37c8aefa2cc6a / ae7d7d0b7438bfab)
+    if (th != 0x787a163b726e3e46ull || digests[0] != 0x142f1c49e0443290ull) {
         ::st_test::fail(__FILE__, __LINE__, cat({"strike trace hash ", strike_test::hex64(th), " digest ", strike_test::hex64(digests[0])}));
     }
 }

@@ -34,15 +34,15 @@ struct FeelBody {
     float box_height = 1.70f;             // m
 
     // 2.3 ground movement
-    float walk_speed = 1.4f;              // m/s
-    float run_speed = 3.6f;               // m/s (before the breath's run-cap bonus)
+    float walk_speed = 1.5f;              // m/s
+    float run_speed = 4.8f;               // m/s (before the breath's run-cap bonus; pass J, was 3.6)
     float walk_stick_below = 0.6f;        // 2.2: stick deflection below this walks
-    float run_accel_time = 0.11f;         // s from 0 to run_speed (step 14: 13 +- 1); blind run-up choice 0.11 / 0.14
-    std::int32_t stop_steps = 14;         // steps from run_speed to 0 with no input
+    float run_accel_time = 0.09f;         // s from 0 to run_speed (step 11: 10.8 steps); blind run-up choice 0.09 / 0.12
+    std::int32_t stop_steps = 9;          // steps from run_speed to 0 with no input
     float stop_skid = 0.10f;              // m travelled during that stop
     float turn_accel_bonus = 0.75f;       // +75 % acceleration while input opposes velocity
-    std::int32_t turn_skid_steps = 22;    // the turn-skid pose
-    float turn_skid_min_speed = 1.5f;     // [lab] m/s: slower turns show no skid pose
+    std::int32_t turn_skid_steps = 10;    // the turn-skid pose
+    float turn_skid_min_speed = 2.5f;     // m/s: slower turns show no skid pose (pass J ruling)
     float step_up = 0.20f;                // [lab] m: risers up to this are walked up (garden steps 0.18)
     float max_floor_slope_tan = 1.0f;     // [lab] tangent of the steepest walkable floor (1.0 = 45 deg);
                                           // stored as the tangent so no std::tan decides a bit of a replay
@@ -50,21 +50,21 @@ struct FeelBody {
     // 2.3 the run cap inside a breath (A7.6; read by st_breath through run_cap_bonus_for_links)
     float run_cap_link_bonus_early = 0.15f;  // m/s per link, links 1-4
     float run_cap_link_bonus_late = 0.075f;  // m/s per link, links 5-8
-    float run_cap_bonus_max = 0.9f;          // m/s (run cap at most 4.5)
+    float run_cap_bonus_max = 0.9f;          // m/s (run cap at most 5.7)
 
     // 2.3 the jump (A1.4, A1.5)
-    float jump_apex_run = 0.95f;          // m, running jump apex (feet)
-    std::int32_t jump_apex_steps = 47;    // steps from the press to the apex (0.39 s)
-    float jump_apex_stand = 0.50f;        // m, standing jump; launch speed interpolated by |vx| / run_speed
-    float standstill_assist_speed = 2.5f; // m/s: a standing jump with the stick held
+    float jump_apex_run = 1.10f;          // m, running jump apex (feet)
+    std::int32_t jump_apex_steps = 33;    // steps from the press to the apex (0.275 s)
+    float jump_apex_stand = 0.90f;        // m, standing jump; launch speed interpolated by |vx| / run_speed
+    float standstill_assist_speed = 3.3f; // m/s: a standing jump with the stick held (2.5 / 3.6 of run_speed)
     float standstill_stick_min = 0.3f;    // [lab] stick deflection that counts as "held"
-    float fall_gravity = 22.5f;           // m/s^2 (ACTION: x1.8 of the nominal 12.49 rise gravity)
-    float terminal_speed = 9.5f;          // m/s
-    float min_jump_apex = 0.35f;          // m: a standing jump released at release_min_steps (A1.4)
-    std::int32_t release_min_steps = 6;   // the release cut acts only after this many steps of rise
+    float fall_gravity = 51.2f;           // m/s^2 (pass J: 1.6 x the derived 32.0 rise gravity)
+    float terminal_speed = 15.0f;         // m/s
+    float min_jump_apex = 0.40f;          // m: a standing jump released at release_min_steps (A1.4)
+    std::int32_t release_min_steps = 4;   // the release cut acts only after this many steps of rise (6 x 33 / 47)
     float hang_gravity_mult = 0.65f;      // A1.5 apex hang on every arc
     float hang_speed = 0.8f;              // m/s: |vy| below this hangs
-    float air_control = 0.40f;            // fraction of the ground acceleration
+    float air_control = 0.85f;            // fraction of the ground acceleration
     float air_min_cap = 0.0f;             // [lab] m/s: the air speed cap is max(take-off speed, this)
     std::int32_t momentum_store_steps = 12;  // a moving support's velocity is added for this long after it stops
 
@@ -84,8 +84,8 @@ struct FeelBody {
     std::int32_t mantle_cancel_steps = 24;  // a jump may cancel the mantle from this step
 
     // 2.3 landings
-    float hard_landing_speed = 7.2f;      // m/s: below is light (falls up to 1.15 m)
-    std::int32_t light_recovery_steps = 4;
+    float hard_landing_speed = 12.7f;     // m/s: below is light (a free fall of 1.575 m at 51.2: falls up to 1.55 m)
+    std::int32_t light_recovery_steps = 2;
     std::int32_t hard_recovery_steps = 12;
     float roll_min_ground_speed = 2.6f;   // m/s
     float roll_stick_min = 0.5f;          // [lab] stick held forward
@@ -197,9 +197,10 @@ struct FeelFeedback {
                                              // the pattern: plant ordinary / perfect); 1 = scaled by strength
     // 6.1 the landing: L = low_base + low_gain k, hold hold_base + hold_gain k, release; H from a hard landing;
     // k = clamp((v - k_from) / k_span, 0, 1); nothing below min_speed
-    float landing_min_speed = 4.0f;
-    float landing_k_from = 6.0f;
-    float landing_k_span = 3.5f;
+    // pass J: the old 4 / 6 / 3.5 x sqrt(51.2 / 22.5), the same fall heights (0.36 m .. 2.0 m) under the heavier fall
+    float landing_min_speed = 6.03f;
+    float landing_k_from = 9.05f;
+    float landing_k_span = 5.28f;
     float landing_low_base = 0.15f;
     float landing_low_gain = 0.55f;
     float landing_hold_base = 8.0f;
@@ -280,7 +281,8 @@ struct FeelStrike {
     float ahead_min_speed = 0.5f;         // [lab] m/s: when slower, "her motion" is her facing
     float overwrite_margin_deg = 10.0f;   // A2.3
     // A2.6 the hitch
-    float hitch_vy = 1.8f;                // m/s: vy = max(vy, this), once per fixture per breath
+    float hitch_vy = 2.8f;                // m/s: vy = max(vy, this), once per fixture per breath (pass J: rises the
+                                          // old 0.115 m under the new rise gravity; 1.8 at the old one)
     // 2.5 / A3 the plant
     std::int32_t plant_startup_steps = 2; // the pose's lead-in; the capsule looks from the press step, so a
                                           // press on the resolve step is perfect (A3.5's "0 steps before")

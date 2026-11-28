@@ -10,9 +10,9 @@
 #include "Misc/App.h"                 // FApp::HasFocus, behind a requires-check
 #include "UObject/UObjectGlobals.h"   // Cast<>
 
-// Force-feedback candidate (b) (feel lab phase 0): the platform input interface, reached through SlateCore's
-// application base. Every member it needs is UNVERIFIED and the header paths are from memory, so the headers
-// are included only when they exist; the requires-check below decides whether the calls compile.
+// Force-feedback path (b) (feel lab phase 0): the platform input interface, reached through SlateCore's
+// application base. Its members were VERIFIED from the 5.8.4 headers (docs/ue_api_facts.json); the headers are
+// still included only when they exist and the requires-check below still decides whether the calls compile.
 #if __has_include("Application/SlateApplicationBase.h") && __has_include("GenericPlatform/GenericApplication.h") && \
 	__has_include("GenericPlatform/IInputInterface.h")
 #include "Application/SlateApplicationBase.h"
@@ -107,10 +107,11 @@ namespace
 }
 
 // ---- rumble: two motor levels per frame through whichever force-feedback call this engine build has ----
-// TECH_SPEC 9.6: both candidates are UNVERIFIED (docs/ue_api_facts.json, "candidate"), so the compiler is asked
-// (requires) in a template-dependent context, in this order: (a) the native PlayDynamicForceFeedback overload
-// with a handle, (b) IInputInterface::SetForceFeedbackChannelValues, else nothing is sent (silent fallback).
-// native/mock_compile.sh compiles all three: runs "cand-a", "cand-b" and the normal runs (neither).
+// Both paths were VERIFIED from the 5.8.4 headers (docs/ue_api_facts.json); TECH_SPEC 9.6 still keeps them behind
+// a requires-check in a template-dependent context, in this order: (a) the native PlayDynamicForceFeedback
+// overload with a handle, (b) IInputInterface::SetForceFeedbackChannelValues, else nothing is sent (silent
+// fallback). native/mock_compile.sh compiles (a) in the normal runs and the silent fallback in its "fallback"
+// run, which hides both entry points (B-025); its self-test re-models "(b) alone" with a controller type.
 namespace SunturnRumble
 {
 	enum class EPath : uint8

@@ -72,8 +72,8 @@ constexpr std::int32_t lab_max_lights = 8;                   // point lights of 
 constexpr std::int32_t lab_coat_links = 4;                   // the spring-chain coat tail
 // The blind choice of the phase A gate (the director's decision 2, 2026-11-27): two independent
 // choices, never named on screen unless F1 is open. Keys 1 / 2: the run-up (feel.json presets of
-// group "runup", 0.11 / 0.14 s); keys 3 / 4 / 5: the running jump's length (group "length", 2.25 /
-// 2.5 / 2.8 m). The active pair is the preset string "<runup>+<length>"; the lab starts on 1 + 4 (the
+// group "runup", 0.09 / 0.12 s since pass J); keys 3 / 4 / 5: the same 1.10 m running jump quicker or
+// slower (group "length": apex on step 29 / 33 / 38, about 2.1 / 2.4 / 2.7 m long). The active pair is the preset string "<runup>+<length>"; the lab starts on 1 + 4 (the
 // base values). Every switch is a record retune with its step.
 constexpr std::string_view lab_start_choices = "1+4";
 constexpr std::int32_t lab_choice_keys = 5;

@@ -265,8 +265,8 @@ HEADERS = {
     "TextureResource.h": dict(classes=["FTexture", "FTextureResource"]),
     "ImageUtils.h": dict(classes=["FImageUtils"], fwd=["class UTexture2D"]),
     "DynamicRHI.h": dict(classes=["RHI"]),
-    # ---- force feedback, candidate (b) (feel lab phase 0): every member is an UNSURE candidate, so in the normal
-    # runs these classes are empty and the shell's requires-check fails into its fallback. ----
+    # ---- force feedback, path (b) (feel lab phase 0): VERIFIED since push 862dbf3, so every run declares these;
+    # IInputInterface::SetForceFeedbackChannelValues is REQUIRES_GUARDED (hidden in the fallback run, B-025). ----
     "GenericPlatform/IInputInterface.h": dict(classes=["FForceFeedbackValues", "IInputInterface"]),
     "GenericPlatform/GenericApplication.h": dict(classes=["GenericApplication"], fwd=["class IInputInterface"]),
     "Application/SlateApplicationBase.h": dict(classes=["FSlateApplicationBase"], fwd=["class GenericApplication"]),
@@ -341,9 +341,14 @@ EXTRA_BASES = {
 # (class, member name, start of the facts "cpp" string)
 # Since Round 3 the Slate FCanvasTextItem overload is called unguarded (SunturnHUD.cpp has no
 # requires-check any more), so it is no longer listed here.
+# The two force-feedback entry points (feel lab phase 0, VERIFIED on 5.8.4 since push 862dbf3) are listed too
+# (B-025): the shell asks for each behind a requires-check and falls silent without both, so the fallback run
+# hides them and compiles that silent fallback (SunturnPlayerController.cpp, SunturnRumble::EPath::None).
 REQUIRES_GUARDED = [
     ("FApp", "GetGraphicsRHI", "static FString GetGraphicsRHI()"),
     ("APlayerController", "PlayerInput", "TObjectPtr<UPlayerInput> PlayerInput"),
+    ("APlayerController", "PlayDynamicForceFeedback", "FDynamicForceFeedbackHandle PlayDynamicForceFeedback("),
+    ("IInputInterface", "SetForceFeedbackChannelValues", "virtual void SetForceFeedbackChannelValues("),
 ]
 
 # C++ access levels the Python reference cannot show (from the facts notes).

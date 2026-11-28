@@ -125,35 +125,39 @@ props, Lokum as a weapon. Design by subtraction [S, research_adult-action].
 > The table below was computed without the apex hang, so its gravities and launch speeds contradict its own
 > outcomes once the hang exists. **The OUTCOMES are the specification; every gravity and speed is derived from
 > them when the tuning loads** (`Core/st_body.*`, `feel.json`):
-> - running jump: apex **0.95 m** reached at step **47**, the hang included; about 2.55 m long at the default length;
-> - standing jump: apex 0.50 m;
-> - the minimum jump is **0.35 m for every jump released by step 6**, standing or running (two cut gravities, lerped
+> - running jump: apex **1.10 m** reached at step **33**, the hang included; about 2.40 m long at the default length;
+> - standing jump: apex 0.90 m;
+> - the minimum jump is **0.40 m for every jump released by step 4**, standing or running (two cut gravities, lerped
 >   by take-off speed; a running tap stops hard, by design, until hands say otherwise);
-> - the stop is **14 steps and a 0.10 m skid** (a curve, not one deceleration);
+> - the stop is **9 steps and a 0.10 m skid** (a curve, not one deceleration);
 > - a mantle is measured **at the feet** (0.30 m below a lip), never at the hands;
 > - a fall into a void puts her back on a foothold **0.75 m from every brink** (a lab number), and the stick held
 >   through the cut is ignored until it is released (as built; if hands find it sticky, only the component that
 >   points back at the same brink is ignored).
 > The phase-A gates read: *missed jumps* into the 2.4 m gap (falls that began with a jump) at most two, walk-offs
 > counted and reported apart; "within 10 s without instructions" is measured from the first input.
+>
+> **2026-11-28: the first player's hands rejected the earlier jump (0.95 m at 0.39 s, standing 0.50 m, air control
+> 0.4); DIRECTOR_NOTES section 32.** Pass J (`docs/handoff/reports/feel_lab__J1_final.md`) put the numbers below
+> and the outcomes above on the director's rulings; the plain jump still reaches no bar, port or crown.
 
 | Quantity | Starting value | Steps | Reason |
 |---|---|---|---|
-| Walk | 1.4 m/s | — | research_feel §1 |
-| Run | **3.6 m/s** | — | brisk adult run |
-| Run cap growth inside a breath | +0.15 m/s per link to link 4, +0.075 per link for links 5–8; at most +0.9 (4.5 m/s) | — | power in the body (A7.6) |
-| 0 → run | **0.11 s** (32.7 m/s²) | 13 | the 60–100 ms "responsive" band, nudged for weight [S→P]; lab 0.10–0.14 s |
-| Run → stop, no input | 0.12 s (30 m/s²), a 0.10 m skid | 14 | never a limp stop [S] |
+| Walk | 1.5 m/s | — | research_feel §1 (pass J) |
+| Run | **4.8 m/s** | — | a quick adult run (pass J; was 3.6) |
+| Run cap growth inside a breath | +0.15 m/s per link to link 4, +0.075 per link for links 5–8; at most +0.9 (5.7 m/s) | — | power in the body (A7.6) |
+| 0 → run | **0.09 s** (53.3 m/s²) | 11 | the 60–100 ms "responsive" band [S→P]; lab 0.09 / 0.12 s |
+| Run → stop, no input | 0.075 s, a 0.10 m skid | 9 | never a limp stop [S] |
 | Turn bonus | +75 % acceleration while input opposes velocity | — | [S] |
-| Turn skid pose | 0.18 s | 22 | [S] |
-| **Running jump** | apex **0.95 m**, time to apex **0.39 s** → g_up 12.49 m/s², v0 4.87 m/s | 47 | `g = 2h/t²`, `v0 = 2h/t` [S, D] |
-| Standing jump | apex 0.50 m (v0 3.53 m/s); v0 interpolated by \|vx\| / 3.6 | — | [S] |
-| Standstill assist | a standing jump with the stick held sets vx to 2.5 m/s | — | [S] |
-| Fall gravity | × 1.8 = 22.5 m/s²; terminal 9.5 m/s | — | a heavier fall sells mass [S] |
-| Release cut | A1.4: g_cut 33.9 m/s² → minimum jump 0.35 m | ≥ 6 | [S, D] |
+| Turn skid pose | 0.083 s, only above 2.5 m/s | 10 | [S] |
+| **Running jump** | apex **1.10 m**, time to apex **0.275 s**, the hang included → g_up 32.0 m/s², v0 8.51 m/s (derived at load) | 33 | [S, D] |
+| Standing jump | apex 0.90 m (v0 7.70 m/s); v0 interpolated by \|vx\| / 4.8 | — | [S] |
+| Standstill assist | a standing jump with the stick held sets vx to 3.3 m/s (the old 2.5 / 3.6 of run speed) | — | [S] |
+| Fall gravity | × 1.6 = 51.2 m/s²; terminal 15 m/s | — | a heavier fall sells mass [S] |
+| Release cut | A1.4: g_cut 114 m/s² standing, 164 running → minimum jump 0.40 m | ≥ 4 | [S, D]; 4 = the old 6 of 47 rise steps scaled to 33 |
 | Apex hang | gravity × 0.65 while \|vy\| < 0.8 m/s, **on every arc**, button held or not (A1.5) | — | gentler than Celeste's × 0.5 |
-| Air control | 40 % of ground acceleration; may brake to 0, never reverses; air speed never exceeds take-off speed | — | [S] |
-| Running-jump length | ≈ 0.72 s of air → **≈ 2.5 m** at run, ≈ 3.1 m at the grown cap | 86 | [D]; lab 2.25 / 2.5 / 2.8 m |
+| Air control | 85 % of ground acceleration; may brake to 0, never reverses; air speed never exceeds take-off speed | — | [S] |
+| Running-jump length | ≈ 0.50 s of air → **≈ 2.4 m** at run, ≈ 2.85 m at the grown cap | 60 | [D]; lab apex on step 29 / 33 / 38: ≈ 2.1 / 2.4 / 2.7 m |
 | Take-off latency | feet leave the ground within **1 step** of the press | 1 | input beats animation [S] |
 | Momentum storage | jumping off a moving thing (a cart) adds its velocity for 0.10 s after it stops | 12 | [S] |
 
@@ -166,15 +170,15 @@ props, Lokum as a weapon. Design by subtraction [S, research_adult-action].
 | Head corner correction | up to 0.20 m sideways | — |
 | Ceiling grace (variable jump kept after a head bump) | 0.05 s | 6 |
 | Ledge mantle | hands pass within 0.30 m below a lip while moving toward it → mantle 0.36 s, cancellable into a jump after 24 steps | 43 / 24 |
-| **Light landing** (< 7.2 m/s: falls up to 1.15 m, so every jump and every ordinary bounce back to its own height) | recovery 4 steps | 4 |
-| **Hard landing** (≥ 7.2 m/s) | recovery 12 steps; the pelvis drop carries the weight (no separate clip) | 12 |
-| **Roll landing** (≥ 7.2 m/s, stick held forward, ground speed ≥ 2.6 m/s) | a 0.32 s roll keeping 90 % of speed, cancellable by a jump after step 8; **the breath stays alive through it** | 38 / 8 |
+| **Light landing** (< 12.7 m/s: falls up to 1.55 m, so every jump and every ordinary bounce back to its own height) | recovery 2 steps | 2 |
+| **Hard landing** (≥ 12.7 m/s: a fall of about 1.6 m or more) | recovery 12 steps; the pelvis drop carries the weight (no separate clip) | 12 |
+| **Roll landing** (≥ 12.7 m/s, stick held forward, ground speed ≥ 2.6 m/s) | a 0.32 s roll keeping 90 % of speed, cancellable by a jump after step 8; **the breath stays alive through it** | 38 / 8 |
 | Any buffered jump | cancels light and hard recovery, and the roll after its step 8 | — |
 | Void cut | water and drops deeper than 4 m cut back in ≤ 0.5 s to the last safe foothold (a landing that lasted ≥ 6 steps on authored safe ground) | ≤ 60 |
 
 There is no stumble (cut: §12). **A body without cartoon.** No non-uniform scaling; the coat is the squash
 and stretch (the hem lags 2–4 frames, flares on take-off, slaps on landing). Pelvis drop on landing ∝
-`min(vy / 9.5, 1)` (0.05–0.25 m). She leans into acceleration. The run cycle plays at her real speed.
+`min(vy / 15, 1)` (0.05–0.25 m). She leans into acceleration. The run cycle plays at her real speed.
 Hair, braid, scarf, satchel, coat tails and the pole's hood and flame are the core's spring chains.
 
 ### 2.4 The pole
@@ -195,7 +199,7 @@ a lamp or Lokum, and nothing else. **The taper is the morning's tool, the pole t
 |---|---|---|
 | **Sweep, grounded** | startup **3**, active **8**, recovery **14**; a jump cancels the recovery; the next strike may start 6 steps into recovery | an arc from the shoulder (1.38 m above her feet), radius **1.75 m**, from **−35° to +80°** of the facing horizontal; an upper-body layer, she keeps running at 85 % |
 | **Sweep, airborne** | as grounded | radius **1.90 m**, from **−75° to +40°** of the facing horizontal (centre −17.5°; while vy < 0 the centre used for choosing is −30°) |
-| **Hitch** (air sweep that connects with a fixture) | on the contact step | `vy = max(vy, +1.8 m/s)`, once per fixture per breath |
+| **Hitch** (air sweep that connects with a fixture) | on the contact step | `vy = max(vy, +2.8 m/s)`, once per fixture per breath (pass J: the old 1.8 m/s lift of 0.115 m under the new rise gravity) |
 | **Plant** | press → startup **2** → seeking up to **30** steps → latched → resolve | **latch**: a capsule straight down from her feet to **1.10 m** below them, **±0.45 m** sideways, finds plantable iron and holds it as the target. **Resolve**: the step her feet come within **0.15 m** above the iron's top while above it (the pole bends; she vaults off the iron). **Spring as an absolute apex**, not a velocity: ordinary apex = iron top + **1.00 m**, perfect = iron top + **1.35 m**; `vx × 0.9` ordinary, perfect keeps `vx` and adds 0.4 m/s (capped at max(4.4, the breath's run cap)). **Perfect** = the press came **0–10 steps before the resolve step** (≈ 83 ms; Kolaylıklar 16) |
 | **Vault** | running ≥ 2.6 m/s, grounded, down + X: plant **8**, pivot **24**, then flight; she leaves the ground on step 32 | apex **1.60 m** (feet), forward speed kept. **Perfect**: jump pressed within **±5 steps** of the pole's vertical (pivot step 12, cued by a tick and a wood creak): apex 1.85 m, +0.3 m/s. Clears ≈ 3.3 m (ordinary) to ≈ 3.8 m (perfect) lip to lip [D, to be measured]; needs 2.4 m of headroom; authored *no-vault* volumes indoors and near people |
 | **Cap** | 8 steps, an additive thumb flick; ground, air | — |
@@ -206,8 +210,8 @@ The plant seeks from the press: the capsule looks from the press step itself (st
 a plant that finds nothing ends on its 32nd step, the press step counted (32 steps in all; as built, ruled by
 the designer 2026-11-28, DIRECTOR_NOTES 22).
 
-Timings [D]: an ordinary bounce back to the same height takes 0.40 s up + 0.30 s down = **0.70 s**; a perfect
-one 0.465 + 0.346 = **0.81 s**. A cap fits inside a bounce's rise.
+Timings [D] (pass J, the body's integrator): an ordinary bounce back to the same height takes 0.26 s up + 0.21 s
+down = **0.47 s**; a perfect one 0.30 + 0.24 = **0.54 s**. A cap fits inside a bounce's rise.
 
 ### 2.6 The lamp post as the unit of level design
 
@@ -215,7 +219,8 @@ A Saatli lamp post: ladder bar 1.4 m, port 2.2 m, crown 2.6 m, sign bracket 2.1 
 the crown and the bracket are plant-only** (`sweep: false`) and **never standable**; only the port (and
 bells) answer a sweep. An ordinary bounce off iron at height *H* puts her feet at *H* + 1.00 m, a perfect
 one at *H* + 1.35 m [D]:
-- from the ground, a running jump (feet ≤ 0.95 m) reaches bollards, newel caps, a fountain spout, a cart rim;
+- from the ground, a running jump (feet ≤ 1.10 m) reaches bollards, newel caps, a fountain spout, a cart rim, never
+  the bar;
 - bollard → bar: ordinary (feet to 1.6 m);
 - bar → crown: **perfect only** (feet to 2.75 m, 0.15 m above the crown; ordinary reaches only 2.4 m);
 - bar → bracket → crown: ordinary (2.4 m, then 3.1 m).
@@ -240,9 +245,9 @@ strike point.**
 1.3 Hours never touch her body (R6.2). Strike points never collide with her (A9.4). **No hour changes any
     collision in v1.**
 1.4 **The release cut** applies only while the jump button is the only input of this airborne stretch:
-    releasing it after at least 6 steps of rise switches to g_cut (minimum jump 0.35 m). Once the strike or
+    releasing it after at least 4 steps of rise switches to g_cut (minimum jump 0.40 m). Once the strike or
     the cap has been pressed in the stretch, the arc is locked at full height. *Test:* jump, press X at
-    step 10, release A at step 12 → apex 0.95 m ± 0.01.
+    step 10, release A at step 12 → apex 1.10 m ± 0.01.
 1.5 **Fixed arcs**: bounces, vault flights and hitches set their arc and are never cut. **Apex hang** (× 0.65
     while |vy| < 0.8) applies to every arc. *Tests:* a held and an unheld ordinary bounce reach the same
     apex; the integrated apex of every fixed arc equals its target ± 0.01 m (A3.4).
@@ -624,7 +629,7 @@ owner's pad in lab phase 0 and tuned per pad.
 |---|---|---|
 | Footsteps, running, whiffs, jump take-off | **none** (lab variant: take-off H 0.15 hold 4) | — |
 | Cap (hood flick) | H 0.15 hold 4 | 1 |
-| Landing (by fall speed) | L = 0.15 + 0.55k, hold 8 + 8k, release 6; H 0.20 hold 4 from 7.2 m/s; `k = clamp((v − 6)/3.5, 0, 1)`; nothing below 4 m/s | 2 |
+| Landing (by fall speed) | L = 0.15 + 0.55k, hold 8 + 8k, release 6; H 0.20 hold 4 from a hard landing (12.7 m/s); `k = clamp((v − 9.05)/5.28, 0, 1)`; nothing below 6.03 m/s (pass J: the old 4 / 6 / 3.5 × 1.51, the same fall heights) | 2 |
 | Roll | L 0.20 hold 10 release 10 | 2 |
 | Sweep → flame **gives** | H 0.30 hold 4 → L swell 0 → 0.18 over 24, release 36 | 2 |
 | Sweep → pole **takes**, deliberate copy (weight then click) | L 0.22 hold 8 → H 0.25 hold 4 | 2 |
@@ -676,7 +681,7 @@ Cap 16 frozen steps per rolling 120; repeats per A8.4. The flame keeps moving th
 
 ### 6.3 Camera
 - **Kicks, not shake** (one cycle, back over 10 steps): plant 2.5 cm down; sweep connect 1 cm along the strike;
-  vault release 2 cm back; hard landing (≥ 7.2 m/s) 3 cm down. Caps 4 cm and 0.3°.
+  vault release 2 cm back; hard landing (≥ 12.7 m/s) 3 cm down. Caps 4 cm and 0.3°.
 - **Trauma shake** only for bells (0.15) and the chapter's action peak (0.3); deterministic value noise.
 - **Framing:** re-centre on landing, never follow the arc, except in a breath of ≥ 3 links, when the frame
   rises to hold her apex; look-ahead 1.0 m walking, 2.0 m running; breath dolly 2 % per link (cap 4 %,

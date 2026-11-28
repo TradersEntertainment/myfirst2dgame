@@ -623,7 +623,7 @@ int cmd_dump_landings(const std::string& data) {
         bool jump;
     };
     const Case cases[] = {
-        {"running jump on flat floor (0.95 m)", 55.0f, -0.46f, 1.0f, false, true},
+        {"running jump on flat floor (1.10 m)", 55.0f, -0.46f, 1.0f, false, true},
         {"walk off H (1.6 m)", 47.5f, 1.14f, 1.0f, true, false},
         {"run off H, stick forward (1.6 m)", 47.25f, 1.14f, 1.0f, false, false},
         {"walk off P into the gap (2.2 m)", 38.2f, 1.74f, 1.0f, true, false},
