@@ -1162,3 +1162,10 @@ Report `docs/handoff/reports/feel_lab__J2_final.md`; pictures `previews/feel_lab
   a mannequin of boxes: the figure itself is the heroine's package, not this one.
 - **PC:** round J2's first half is sent (build, three replays, stills of the HUD line and the end). The zip waits
   for pass K (the street's cards in the build), running in the same working copy on top of J-2.
+- **19:45 UTC, PC round J2 (first half) is in** (`docs/handoff/pc_runs/2026-11-28/feel_lab_roundJ2/REPORT.md`): 0 errors
+  and 0 warnings; records A, B and the goal's replay to their digests with and without keys; the garden's
+  regression passes; **`Hisset.bat` on the owner's PC opens the new jump, the motion layer and the lamp count; the
+  end plays in the engine** ("Hepsi yandı · 0:20", the sky at dusk: `e_07_g7_again.jpg`, shown to the owner as a
+  capture of the build). Seen and logged for the next lab pass: the title and the top-right line are dark text
+  and nearly vanish on the dusk sky (they must take the light colour when the sky is dark); in zone 1 a pillar
+  runs through the title; dust could not be judged from stills.
