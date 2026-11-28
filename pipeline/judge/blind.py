@@ -623,6 +623,19 @@ def _intent_spec(v):
     return v if isinstance(v, dict) else {"words": v}
 
 
+PERSON_WORDS = ["woman", "women", "man=", "men=", "girl", "boy", "lady", "gentleman", "guy", "she=", "he=", "her=",
+                "him=", "his=", "male", "female", "kadın", "adam", "erkek", "kız", "oğlan", "hanım", "bayan", "bey="]
+
+
+def is_unscoped_identity(spec):
+    """An intent with a pass mark that asks who a person is (its words name a sex or a pronoun) but has no
+    "subject": its tally would count words said of any person in the picture, so it is refused (n/a, and the
+    check blind.identity_unscoped fails)."""
+    if not spec.get("pass") or spec.get("subject"):
+        return False
+    return any(_has(re.sub(r"[={}]", " ", w), PERSON_WORDS) for w in spec.get("words", []))
+
+
 def banned_list(discipline, key_banned=()):
     out = list(key_banned or [])
     for w in BANNED.get(discipline, []):
