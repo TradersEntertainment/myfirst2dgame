@@ -147,23 +147,25 @@
    "band": [
     -45,
     25
-   ]
+   ],
+   "min_rel": 1.06
   },
   {
    "height": 1400,
-   "cover": 0.12,
-   "density": 6.0,
+   "cover": 0.18,
+   "density": 10.0,
    "scale_along": 1400,
    "scale_across": 1100,
    "wind_to_deg": 200,
    "seed": 13,
    "air_k": 3.0,
-   "gain": 1.7,
+   "gain": 2.5,
    "octaves": 4,
    "band": [
     -30,
     30
-   ]
+   ],
+   "min_rel": 1.15
   }
  ],
  "sea": {
@@ -246,18 +248,11 @@
     "cmax": 0.038,
     "silver": 0.8
    },
-   "split": {
-    "warm": 0.022,
-    "cool": 0.022,
-    "h_warm": 70,
-    "h_cool": 250,
-    "dL": 0.06
-   },
    "cmax": 0.035,
    "two_value": {
-    "dark": 0.17,
-    "light": 0.27,
-    "keep": 0.3,
+    "dark": 0.15,
+    "light": 0.25,
+    "keep": 0.0,
     "lit_lo": 0.3,
     "lit_hi": 0.7
    }

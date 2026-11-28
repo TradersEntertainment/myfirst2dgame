@@ -95,35 +95,33 @@ nice -n 10 /opt/sunturn/venv/bin/python -m vista.deliver a --parallax
 Plates go to `/tmp/sunturn-vistas/lookdev/<id>/plates_<width><tag>/` (`<layer>__k<i>.exr` per key light,
 `plates.json` with the camera, the key directions, the chimneys and the minaret's ring).
 
-## Layers as cards for the engine
+## Layers as cards for the engine — what is true tonight (2026-11-28)
 
-Each plate is a **relightable** picture of one depth layer (TECH_SPEC §7, VISTAS_DRAFT §6.1), baked once
-per vista and per date range, not once per hour:
+**The binding contract is `docs/design/VISTAS.md` §6.** What this package does today, honestly:
 
-| channel | from the EXR | engine texture |
-|---|---|---|
-| A albedo (+ AO baked separately) | Diffuse Color, Ambient Occlusion | BC7 |
-| N normal (world) | Normal | BC5 (camera space after import) |
-| T sun-time | Diffuse Direct for several sun positions of the day (study c uses 4 for the frost) | BC5 (arrive/leave minute) |
-| W window/lamp id | Emission (R coverage, G id, B kind) | R8 → household table |
-| P position / Z | Position (W metres) | R16 depth or the relief mesh itself |
+* **The plates are beauty bakes per hour, not relightable ones.** `compose` adds the key light only while the
+  current sun is within ~8° of the baked direction (dot > 0.99); beyond that the land loses its sunlight. The
+  extra sun positions (`k1..kN`) feed only the frost mask. The earlier claim "one bake per vista per season
+  band, hours as grade numbers" was not true of this code; it becomes true with the **H horizon map**
+  (VISTAS §6.3), which replaces the T channel.
+* **The previz paints after the tone curve** (Kuwahara, per-layer grades on the frame's own means, and the new
+  `paint.py` passes). An Unreal material cannot do that; these passes are **specifications** for frozen
+  per-key constants and for painting the inputs (A, AO, N) at card resolution (VISTAS §6.3).
+* **Parallax** (`parallax.py`) splats each pixel at its own position and counts only small holes; the gate is a
+  ground-truth comparison and a rasterised depth mesh (VISTAS §6.10).
+* **No depth of field** is applied to vistas in the previz; the engine's f/1.4 blurs them ≈ 7 px at 1920
+  (VISTAS §6.6).
+* **Z and W are dropped from the engine set**; lights are an instance list; textures A + N + H ≈ 210 MB per vista.
 
-* **Where the card sits.** A plate is projected onto its own decimated relief mesh (the polar band of
-  `build.terrain_band` with the houses as boxes, 2–5 k triangles per layer), so every pixel is at its true
-  distance (P20). No hand-set parallax factor.
-* **Sizes.** Width = the visible width at the layer's near distance plus the zone's camera travel, × 1.2;
-  height to the layer's skyline plus 10 %. At 2160p density: quarter (90–470 m) 8192 × 4096; flank /
-  plain (0.5–8 km) 8192 × 2048; far strip (8–60 km, the cape, the island, the ridge) 8192 × 1024 in BC6H;
-  the sea is not a picture but the shader of `compose.sea_layer` (Cox–Munk glint, sky reflection, the
-  island's shadow) on a plane, and the sky is the live sky with the star table of `pipeline/sky`.
-* **Pictures per hour.** Relightable plates need **one** bake per vista per season band (the 40 days are
-  one band; a second for the lodos-wet look). The art keys of the hours are grades (a few numbers per
-  layer per key, interpolated by sun altitude). The fallback — beauty pictures — would be one per 60 min by
-  day and one per 15 min within 90 min of sunrise and sunset (≈ 26 per layer per day), which this look-dev
-  does not recommend except for the far strip.
-* **What the engine must add.** The air law and the mist sheet as a per-pixel term on Z (the plates are
-  baked without air); the window table with on/off hours; smoke as lit cards on the chimney list; the
-  cloud ceiling as a shader on a dome with one wind; the stars and moon from `sky.outputs`.
+## The painter's half (`paint.py`, added 2026-11-28)
+
+Declared per study in the scene file under `paint` and in the layer `grades`:
+`paint.sun` (aureole + pale disc), `paint.sea` (the sea from the sky it mirrors, the stroke glitter),
+`paint.sky_lateral`, and per layer `two_value`, `veg`, `split`, `regions`, `rim`, `flags`. Clouds take
+`cover` as the fraction of the frame's sky (`cover_mode: frame`) and `min_rel` (never darker than the sky
+behind). `door_lamps` hangs one lamp under every chimney of a layer. A key may carry `override` (its own air,
+paint, lights) and `plates_tag` (its own near layer, the rest falling back to the main plates).
+`deliver.py` refuses a study whose `calendar` checklist has an item neither `present` nor `waived` with a reason.
 
 ## Time per study on this machine (2 threads of a shared 4-core CPU, nice 10)
 

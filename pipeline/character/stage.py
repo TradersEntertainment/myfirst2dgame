@@ -1070,9 +1070,9 @@ def _posed_face_dir(F, bone='head'):
     return d.normalized()
 
 
-def standin_scarf_band(F, hexcol='#922B2F'):
-    """A narrow red wool band wound close at the throat (the scarf's evening state, LALE v2), sized
-    to the posed neck: a flattened torus round the neck between neck_01 and the collar."""
+def standin_scarf_ring_r1(F, hexcol='#922B2F'):
+    """ROUND 1's scarf stand-in, kept only for the old key frame (`key.render_key_r1`): a flattened
+    torus round the neck. Strangers read it as "a neck ring"; round 2 uses `standin_scarf_band`."""
     A = F.arm.matrix_world
     n0 = A @ F.arm.pose.bones['neck_01'].head
     n1 = A @ F.arm.pose.bones['head'].head
@@ -1097,8 +1097,9 @@ def standin_scarf_band(F, hexcol='#922B2F'):
     return [o]
 
 
-def standin_braid_loop(F, hair_hex='#2A231E', band_hex='#D8D0C0'):
-    """A 0.25 m tapered loop of hair from the nape (the braid doubled up) with a pale band: a stand-in."""
+def standin_braid_ring_r1(F, hair_hex='#2A231E', band_hex='#D8D0C0'):
+    """ROUND 1's braid stand-in, kept only for the old key frame (`key.render_key_r1`): an open torus
+    behind the head. Round 2 uses `standin_braid_loop` (the doubled braid of LALE.md 5.1)."""
     A = F.arm.matrix_world
     h = A @ F.arm.pose.bones['head'].head
     back = -_posed_face_dir(F)

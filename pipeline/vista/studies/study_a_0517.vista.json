@@ -90,7 +90,8 @@
  "near": [
   {
    "kind": "square_edge",
-   "layer": "L3_square"
+   "layer": "L3_square",
+   "plane_bare": 0.75
   },
   {
    "kind": "street_row",
@@ -246,7 +247,7 @@
  "clouds": [
   {
    "height": 8000,
-   "cover": 0.32,
+   "cover": 0.3,
    "density": 3.2,
    "scale_along": 18000,
    "scale_across": 1700,
@@ -256,15 +257,16 @@
    "gain": 7.0,
    "octaves": 4,
    "band": [
-    -85,
-    12
-   ]
+    -90,
+    40
+   ],
+   "min_rel": 1.45
   }
  ],
  "smoke": {
-  "fraction": 0.3,
+  "fraction": 0.05,
   "rise": 14.0,
-  "opacity": 0.85,
+  "opacity": 0.7,
   "albedo": 0.75
  },
  "sea": {

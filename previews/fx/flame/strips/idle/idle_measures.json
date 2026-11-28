@@ -1,0 +1,84 @@
+{
+ "name": "idle",
+ "frames": 240,
+ "fps": 30,
+ "regions": {
+  "flame": [
+   0.3466666666666667,
+   0.42,
+   0.68,
+   0.595
+  ],
+  "wall": [
+   0.03,
+   0.38749999999999996,
+   0.16,
+   0.6275
+  ]
+ },
+ "strip_sheet": "/home/user/myfirst2dgame/previews/fx/flame/strips/idle/idle_strip_report.jpg",
+ "flicker": {
+  "flame": {
+   "peak_hz": 0.7682415366997415,
+   "peak_amp": 0.003572383499247292,
+   "mean": 0.43981983777178196,
+   "idle_amp": 0.008122379193593732
+  },
+  "wall": {
+   "peak_hz": 0.7666599061489098,
+   "peak_amp": 0.0028522970661890817,
+   "mean": 0.2635110143631241,
+   "idle_amp": 0.010824204343346926
+  },
+  "correlation": 0.9988364290362013
+ },
+ "flicker_sheet": "/home/user/myfirst2dgame/previews/fx/flame/strips/idle/idle_flicker_report.jpg",
+ "flicker_checks": [
+  [
+   "flame idle 0.5-3 Hz amplitude",
+   0.008122379193593732,
+   true
+  ],
+  [
+   "wall idle 0.5-3 Hz amplitude",
+   0.010824204343346926,
+   true
+  ],
+  [
+   "corr flame / wall",
+   0.9988364290362013,
+   true
+  ]
+ ],
+ "pops": {
+  "flame": [],
+  "wall": []
+ },
+ "pop_checks": [
+  [
+   "flame largest step / median step",
+   4.2321482450221835,
+   false
+  ],
+  [
+   "wall largest step / median step",
+   4.242555886836812,
+   false
+  ]
+ ],
+ "pop_sheet": "/home/user/myfirst2dgame/previews/fx/flame/strips/idle/idle_pop_report.jpg",
+ "cut": {
+  "flame": {
+   "largest_step_share": 0.2504868039043598,
+   "at_frame": 92,
+   "frames_10_90": 27,
+   "range": 0.03267934965350472
+  },
+  "wall": {
+   "largest_step_share": 0.25116245926688807,
+   "at_frame": 44,
+   "frames_10_90": 28,
+   "range": 0.025199514598165385
+  }
+ }
+}

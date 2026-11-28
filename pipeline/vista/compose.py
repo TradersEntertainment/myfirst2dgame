@@ -373,7 +373,7 @@ def sea_sun_shadow(X, Y, kd, hit, step=250.0, n=140):
 # clouds: a ceiling in perspective, strands along the one wind, lit by the true sun/moon
 # ---------------------------------------------------------------------------------------------
 
-def cloud_layer(cam, dirs, state, spec, keys, env_up):
+def cloud_layer(cam, dirs, state, spec, keys, env_up, sky=None):
     out_L = np.zeros(dirs.shape)
     out_T = np.ones(dirs.shape[:2])
     for cl in spec.get('clouds', []):
@@ -441,6 +441,10 @@ def cloud_layer(cam, dirs, state, spec, keys, env_up):
             Lc += (e_top[None, None, :] * tr) * (lit * hg * 0.9)[..., None]
         amb = env_up / math.pi * 0.55
         Lc = (Lc * cl.get('gain', 1.0) + amb) * a[..., None]
+        if cl.get('min_rel') and sky is not None:
+            # moonlit or backlit thin cloud is a step LIGHTER than the sky behind it; never a dark band that
+            # reads as a far ridge (critique 2026-11-28, study a)
+            Lc = np.maximum(Lc, sky * cl['min_rel'] * a[..., None])
         # aerial perspective toward the horizon sky (the lower clouds are far and hazy)
         t = np.exp(-3.912 * dist / (spec['atmosphere']['visibility_m'] * cl.get('air_k', 6.0)))
         hor = horizon_sky(state, dirs)
@@ -575,7 +579,7 @@ def compose(spec, plates_dir, date=None, time=None, include=None, exclude=('L2_p
     quiet = spec.get('quiet', 0.85)
     gain = spec.get('display_gain', 1.0)
     # --- clouds over the sky
-    cl_L, cl_T = cloud_layer(cam, dirs, state, spec, keys, env_up)
+    cl_L, cl_T = cloud_layer(cam, dirs, state, spec, keys, env_up, sky=sky_lin)
     sky_cl = sky_lin * cl_T[..., None] + cl_L
     layers_out = []
     sky_disp = tone(sky_cl, la, quiet, gain)
@@ -611,8 +615,9 @@ def compose(spec, plates_dir, date=None, time=None, include=None, exclude=('L2_p
         disp = grade(disp, a, gs)
         if pnt.get('sea'):
             t_ = np.exp(-3.912 * sea_d[..., None] * kair / V)
+            hl = float(np.median(hor @ LUM))
             disp = paint.sea_paint(disp, a, sky_disp, dirs, cam, SkyCam(cam), SX, SY, sea_d, sea_G * t_, keys,
-                                   spec, pnt['sea'])
+                                   spec, dict(pnt['sea'], _sky_lum=hl))
             bl = add_boats(np.zeros_like(sea_L), cam, spec, state)
             if bl.max() > 0:
                 disp = disp + tone(bl, la, quiet, gain)

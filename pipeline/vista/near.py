@@ -80,7 +80,9 @@ def n_square_edge(item, spec):
     p.add(v, f, (0.25, 0.24, 0.20))
     out = [p.done()]
     out[0]['anchor'] = np.array([0, 14, 161])
-    out.append(world.plane_tree(rng_for('sqplane'), 30, 6, 13.0, colours=[(0.18, 0.13, 0.06)]))
+    # the square's young plane: late October, half its leaves gone (a broken edge, not a blob)
+    out.append(world.plane_tree(rng_for('sqplane'), 30, 6, 13.0, colours=[(0.12, 0.09, 0.05)],
+                                leafless=item.get('plane_bare', 0.0)))
     k = Part('kiosk', (26, -2, 161))
     v, f, s = box(26, -2, 160, 4, 3, 2.8)
     k.add(v, f, (0.45, 0.43, 0.40))
@@ -348,15 +350,47 @@ def _lale_seated(cx, cy, g, rx, ry, fx, fy, at, side):
     return out
 
 
+def _limb(q, a, b, r0, r1, col, rng, sides=7):
+    a, b = np.array(a, float), np.array(b, float)
+    ax = b - a
+    ax = ax / np.linalg.norm(ax)
+    t = np.cross(ax, [0, 0, 1.0])
+    if np.linalg.norm(t) < 1e-3:
+        t = np.cross(ax, [1.0, 0, 0])
+    t /= np.linalg.norm(t)
+    bb = np.cross(ax, t)
+    pts = []
+    for (c, r) in ((a, r0), (b, r1)):
+        for j in range(sides):
+            an = 2 * math.pi * j / sides
+            pts.append(c + r * (math.cos(an) * t + math.sin(an) * bb))
+    f = []
+    for j in range(sides):
+        k = (j + 1) % sides
+        f += [[j, k, sides + k], [j, sides + k, sides + j]]
+    pts += [a, b]
+    for j in range(sides):
+        k = (j + 1) % sides
+        f += [[2 * sides, k, j], [2 * sides + 1, sides + j, sides + k]]
+    q.add(np.array(pts), np.array(f), col)
+
+
 def _standing(rng, x, y, g, rx, ry, fx, fy, height):
-    """A townsperson standing at the parapet (the kirk mevlid's people come out to the yard)."""
+    """A townsperson standing at the parapet after the kirk mevlid, seen from behind against the sea: a long
+    dark coat (wider at the hem), sloped shoulders, the head dark (a headscarf or a flat cap)."""
     p = Part('figure', (x, y, g))
-    coat = tuple(np.array((0.05, 0.048, 0.046)) * (1 + 0.4 * rng.random_sample()))
     h = height
-    v, f = column(x, y, g, g + 0.48 * h, 0.13 * h / 1.7, 7)
-    p.add(v, f, coat)
-    v, f = blob(x, y, g + 0.62 * h, 0.19 * h / 1.7, 0.13 * h / 1.7, 0.2 * h, rng, sub=1, rough=0.08)
-    p.add(v, f, coat)
-    v, f = blob(x, y, g + 0.92 * h, 0.075 * h / 1.7 * 1.3, 0.075 * h / 1.7 * 1.3, 0.07 * h, rng, sub=1, rough=0.1)
-    p.add(v, f, (0.10, 0.09, 0.085) if rng.random_sample() < 0.5 else (0.30, 0.29, 0.27))   # a headscarf, a cap
+    s_ = h / 1.7
+    lean = rng.uniform(-0.04, 0.04)
+    coat = tuple(np.array((0.045, 0.042, 0.040)) * (1 + 0.3 * rng.random_sample()))
+    P = lambda u, z: (x + (u + lean * z) * rx, y + (u + lean * z) * ry, g + z)
+    for sg in (-1, 1):
+        _limb(p, P(0.09 * sg * s_, 0.0), P(0.08 * sg * s_, 0.5 * h), 0.06 * s_, 0.07 * s_, (0.03, 0.03, 0.03), rng)
+    _limb(p, P(0, 0.30 * h), P(0, 0.80 * h), 0.20 * s_, 0.17 * s_, coat, rng, 9)     # coat, hem wider
+    _limb(p, P(-0.19 * s_, 0.80 * h), P(0.19 * s_, 0.80 * h), 0.065 * s_, 0.065 * s_, coat, rng)  # shoulders
+    v, f = blob(*P(0, 0.885 * h), 0.085 * s_, 0.09 * s_, 0.075 * h, rng, sub=1, rough=0.12)
+    p.add(v, f, (0.05, 0.045, 0.045))
+    if rng.random_sample() < 0.5:                     # a headscarf falling to the shoulders
+        v, f = blob(*P(0, 0.84 * h), 0.12 * s_, 0.11 * s_, 0.06 * h, rng, sub=1, rough=0.2)
+        p.add(v, f, (0.07, 0.06, 0.06))
     return p.done()

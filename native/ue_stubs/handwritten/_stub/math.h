@@ -2,6 +2,10 @@
 // FVector2D, FRotator, FQuat, FTransform, FLinearColor, FColor, FVector4, FBoxSphereBounds and
 // FMath in docs/ue_api_facts.json; the Round 7 additions are marked). UE5 large-world types are double; FLinearColor is float.
 // FVector2f / FVector3f are not in the facts and are therefore not declared at all.
+//
+// PC rounds 9 and 11 (marked "round 9" / "round 11"): members the PC-written shell code calls and the real
+// build compiled. The PC reports quote no engine declaration for them, so each is declared in the ONE call
+// form that compiled (facts: "VERIFIED call form"): no default argument, no further overload.
 #pragma once
 
 #include "_stub/base.h"
@@ -53,6 +57,7 @@ struct FRotator
 
 	FRotator(double InPitch, double InYaw, double InRoll);
 	FQuat Quaternion() const;
+	FString ToString() const;   // round 11 (SunturnSkelTest.cpp:220): for logging
 };
 
 struct FQuat
@@ -68,6 +73,8 @@ struct FQuat
 	FQuat operator*(const FQuat& Q) const;  // Round 7 (KNOWN)
 	void Normalize(double Tolerance = stub_def<double>());
 	FRotator Rotator() const;
+	FQuat GetNormalized() const;            // round 11 (SunturnSkelTest.cpp:143): no tolerance argument in the facts
+	FVector RotateVector(FVector V) const;  // round 11 (SunturnSkelTest.cpp:263)
 };
 
 struct FTransform
@@ -79,6 +86,11 @@ public:
 	FVector GetLocation() const;
 	FQuat GetRotation() const;
 	void SetRotation(const FQuat& NewRotation);   // Round 7 (KNOWN)
+	// round 11 (SunturnSkelTest.cpp:194, :220, :282). A * B applies A first: component = Local * ParentComp,
+	// local = Comp.GetRelativeTransform(ParentComp). Products with an FQuat or a scalar are not in the facts.
+	FTransform operator*(const FTransform& Other) const;
+	FVector GetScale3D() const;
+	FTransform GetRelativeTransform(const FTransform& Other) const;
 
 protected:
 	// Facts: "Private-ish in C++: use GetRotation()/SetRotation()" (protected in the engine).
@@ -105,9 +117,11 @@ struct FLinearColor
 	float B;
 	float A;
 
+	FLinearColor();  // round 9 (SunturnProbeKf1.cpp:281): components uninitialised - assign before reading
 	FLinearColor(float InR, float InG, float InB, float InA = 1.0f);
 	explicit FLinearColor(const FColor& Color);
 	FColor ToFColor(const bool bSRGB) const;
+	bool Equals(const FLinearColor& ColorB) const;   // round 9 (SunturnSkyRig.cpp:244): no tolerance argument in the facts
 	static FLinearColor MakeFromColorTemperature(float Temp);
 	static const FLinearColor White;
 };
@@ -136,6 +150,10 @@ struct FMath
 	static T Min(const T A, const T B);
 	template <class T>
 	static T Max(const T A, const T B);
+	// round 9 (SunturnProbeKf1.cpp:50): FMath::Max3(float, float, float) is the only form a real build compiled.
+	// Exactly three float arguments: no implicit conversion, no mixed types (stub_detail::exactly).
+	template <stub_detail::exactly<float> T>
+	static float Max3(const T A, const T B, const T C);
 	template <class T>
 	static T Abs(const T A);
 	static float Sin(float Value);
@@ -143,6 +161,9 @@ struct FMath
 	static float Tan(float Value);
 	static float Atan(float Value);
 	static float Sqrt(float Value);
+	// round 11 (SunturnSkelTest.cpp:535): FMath::Fmod(float, float) is the only form a real build compiled.
+	template <stub_detail::exactly<float> T>
+	static float Fmod(const T X, const T Y);
 	template <class T>
 	static T DegreesToRadians(T const& DegVal);
 	template <class T>

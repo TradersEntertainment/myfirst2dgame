@@ -117,6 +117,15 @@
      "note": "Default is IgnoreCase!"
     },
     {
+     "cpp": "bool EndsWith(const FString& InSuffix) const",
+     "name": "EndsWith",
+     "kind": "method",
+     "type": "bool",
+     "python": "",
+     "confidence": "VERIFIED",
+     "note": "VERIFIED call form: compiled by MSVC against UE 5.8.4 in PC round 9, commit e4f322c, Shell/SunturnProbeKf1.cpp:116 - R.EndsWith(TEXT(\"_\") + Key) on a const FString with one FString argument, the result stored in a bool (0 errors / 0 warnings; round 10 rebuilt the whole module at that commit, again 0 / 0). The PC report quotes no engine declaration or line for it, so only this call form is declared: one argument. Not verified: a second (search case) parameter and the default comparison - assume IgnoreCase, like StartsWith (from memory); the parameter's exact type and name. [real build 2026-11-27, round 9]"
+    },
+    {
      "cpp": "bool Contains(const FString& SubStr, ESearchCase::Type SearchCase = ESearchCase::IgnoreCase, ESearchDir::Type SearchDir = ESearchDir::FromStart) const",
      "name": "Contains",
      "kind": "method",
@@ -135,13 +144,13 @@
      "note": "Engine ToLower is locale-independent for ASCII; still prefer explicit comparisons."
     },
     {
-     "cpp": "int32 ParseIntoArray(TArray<FString>& OutArray, const TCHAR* pchDelim, bool InCullEmpty = true) const",
+     "cpp": "int32 ParseIntoArray(TArray<FString>& OutArray, const TCHAR* pchDelim, bool bInCullEmpty = true) const",
      "name": "ParseIntoArray",
      "kind": "method",
      "type": "int32",
      "python": "",
-     "confidence": "KNOWN",
-     "note": ""
+     "confidence": "VERIFIED",
+     "note": "Real declaration: CORE_API int32 ParseIntoArray(TArray<UE_STRING_CLASS>& OutArray, const ElementType* pchDelim, bool bInCullEmpty = true) const - Runtime/Core/Public/Containers/UnrealString.h.inl:1746 (5.8.4), quoted by the PC report (kf1/REPORT.md section 8); for FString the string class is FString and the element type TCHAR. Was KNOWN with the parameter name InCullEmpty. Used in SunturnAssetLibrary.cpp and SunturnDirector.cpp. [real build 2026-11-27, round 9]"
     },
     {
      "cpp": "FString operator/(const FString& Rhs) const",
@@ -259,6 +268,42 @@
      "python": "",
      "confidence": "KNOWN",
      "note": "for (const TCHAR Ch : Str) compiles - SunturnDirector.cpp (REPORT.md section 13 (auto-capture code, commit 24c4f5a, built first try with 0 warnings)), compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27. The iterators are engine types (TArray ranged-for iterators), not plain pointers: use them only in a range-for. Stubs: an opaque iterator with *, ++ and != only. [real build 2026-11-27, round 2]"
+    },
+    {
+     "cpp": "bool FindChar(TCHAR InChar, int32& OutIndex) const",
+     "name": "FindChar",
+     "kind": "method",
+     "type": "bool",
+     "python": "",
+     "confidence": "VERIFIED",
+     "note": "VERIFIED call form: compiled by MSVC against UE 5.8.4 in PC round 9, commit e4f322c, Shell/SunturnProbeKf1.cpp:85 - Id.FindChar(TEXT('_'), Underscore) on a const FString with a TCHAR and an int32 variable, the result used as a condition (0 errors / 0 warnings; round 10 rebuilt the whole module at that commit, again 0 / 0). The PC report quotes no engine declaration or line for it, so only this call form is declared. Seen in the round-9 run: the index is that of the FIRST occurrence (cmn_lokum_lantern resolved to lokum_lantern, kf1/REPORT.md section 2). Not verified: the parameter names; what OutIndex holds when the character is absent (the shell reads it only after a true result). [real build 2026-11-27, round 9]"
+    },
+    {
+     "cpp": "FString Mid(int32 Start) const",
+     "name": "Mid",
+     "kind": "method",
+     "type": "FString",
+     "python": "",
+     "confidence": "VERIFIED",
+     "note": "VERIFIED call form: compiled by MSVC against UE 5.8.4 in PC round 9, commit e4f322c, Shell/SunturnProbeKf1.cpp:85 - Id.Mid(Underscore + 1) on a const FString with one int32, the result returned as an FString (0 errors / 0 warnings; round 10 rebuilt the whole module at that commit, again 0 / 0). The PC report quotes no engine declaration or line for it, so only this call form is declared: the one-argument form (from Start to the end of the string, as the round-9 run shows). Not verified: a (Start, Count) form, the parameter name. [real build 2026-11-27, round 9]"
+    },
+    {
+     "cpp": "static FString Join(const TArray<FString>& Range, const TCHAR* Separator)",
+     "name": "Join",
+     "kind": "static",
+     "type": "FString",
+     "python": "",
+     "confidence": "VERIFIED",
+     "note": "VERIFIED call form: compiled by MSVC against UE 5.8.4 in PC round 9, commit e4f322c, Shell/SunturnScenery.cpp:155 - FString::Join(Info.SlotNames, TEXT(\", \")) with a TArray<FString> and a TEXT literal, the result dereferenced for a %s (0 errors / 0 warnings; round 10 rebuilt the whole module at that commit, again 0 / 0). Also compiled in PC round 11, commit 19dccc9, Shell/SunturnSkelTest.cpp:175 - FString::Join(Ev, TEXT(\" \")). The PC report quotes no engine declaration or line for it, so only this call form is declared: a TArray<FString> range and a const TCHAR* separator. Not verified: the engine's own declaration (believed, from memory, to be a template over the range type), any other range or element type, the parameter names. [real build 2026-11-27, round 9]"
+    },
+    {
+     "cpp": "void Reset()",
+     "name": "Reset",
+     "kind": "method",
+     "type": "void",
+     "python": "",
+     "confidence": "VERIFIED",
+     "note": "VERIFIED call form: compiled by MSVC against UE 5.8.4 in PC round 11, commit 19dccc9, Shell/SunturnSkelTest.cpp:468 - OutCaptureName.Reset() on an FString, no argument, the result discarded (0 errors / 0 warnings). The PC report quotes no engine declaration or line for it, so only this call form is declared: no argument. Not verified: a reserve-size parameter (believed to exist with a default, from memory; not declared), that the allocation is kept. [real build 2026-11-27, round 11]"
     }
    ],
    "class_confidence": "KNOWN",
@@ -881,7 +926,7 @@
      "type": "bool",
      "python": "",
      "confidence": "VERIFIED",
-     "note": "Real declaration: static CORE_API bool Value(const TCHAR* Stream, const TCHAR* Match, FString& Value, bool bShouldStopOnSeparator = true, const TCHAR** OptStreamGotTo = nullptr); - Runtime/Core/Public/Misc/Parse.h:71 (5.8.4); compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27 (REPORT.md section 13 (auto-capture code, commit 24c4f5a, built first try with 0 warnings)). Match INCLUDES \"=\": TEXT(\"SunturnChapter=\"). Read numbers as FString and parse with the core (locale-proof). [real build 2026-11-27, round 2]"
+     "note": "Real declaration: static CORE_API bool Value(const TCHAR* Stream, const TCHAR* Match, FString& Value, bool bShouldStopOnSeparator = true, const TCHAR** OptStreamGotTo = nullptr); - Runtime/Core/Public/Misc/Parse.h:71 (5.8.4); compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27 (REPORT.md section 13 (auto-capture code, commit 24c4f5a, built first try with 0 warnings)). Match INCLUDES \"=\": TEXT(\"SunturnChapter=\"). Read numbers as FString and parse with the core (locale-proof). [real build 2026-11-27, round 2] Round 9: BY DEFAULT THE VALUE ENDS AT A COMMA (observed: -SunturnKf1Rayleigh=0.373,0.493,1.0 arrived as 0.373); pass bShouldStopOnSeparator = false for lists. That four-argument call compiled by MSVC against UE 5.8.4 in PC round 9, commit e4f322c, Shell/SunturnDirector.cpp:592. [real build 2026-11-27, round 9]"
     }
    ],
    "class_confidence": "KNOWN",
@@ -1044,6 +1089,15 @@
      "note": ""
     },
     {
+     "cpp": "static float Max3(float A, float B, float C)",
+     "name": "Max3",
+     "kind": "static",
+     "type": "float",
+     "python": "",
+     "confidence": "VERIFIED",
+     "note": "VERIFIED call form: compiled by MSVC against UE 5.8.4 in PC round 9, commit e4f322c, Shell/SunturnProbeKf1.cpp:50 - FMath::Max3(C.R, C.G, C.B) with three float arguments, the result stored in a float (0 errors / 0 warnings; round 10 rebuilt the whole module at that commit, again 0 / 0). The PC report quotes no engine declaration or line for it, so only this call form is declared: the stubs accept exactly three float arguments (no implicit conversion, no mixed types). Not verified: the engine's own declaration (believed, from memory, to be a template on one type T like Max), any other argument type, the parameter names. [real build 2026-11-27, round 9]"
+    },
+    {
      "cpp": "static T Abs(const T A)",
      "name": "Abs",
      "kind": "static",
@@ -1096,6 +1150,15 @@
      "python": "",
      "confidence": "KNOWN",
      "note": ""
+    },
+    {
+     "cpp": "static float Fmod(float X, float Y)",
+     "name": "Fmod",
+     "kind": "static",
+     "type": "float",
+     "python": "",
+     "confidence": "VERIFIED",
+     "note": "VERIFIED call form: compiled by MSVC against UE 5.8.4 in PC round 11, commit 19dccc9, Shell/SunturnSkelTest.cpp:535 - FMath::Fmod(TimeSeconds, Period) with two float arguments, the result stored in a float (0 errors / 0 warnings). The PC report quotes no engine declaration or line for it, so only this call form is declared: the stubs accept exactly two float arguments (no implicit conversion). Not verified: a double overload, mixed argument types, the parameter names, the result's sign for negative arguments (the shell passes non-negative values only). [real build 2026-11-27, round 11]"
     },
     {
      "cpp": "static T DegreesToRadians(T const& DegVal)",
@@ -1174,6 +1237,15 @@
      "note": ""
     },
     {
+     "cpp": "SizeType AddUnique(const ElementType& Item)",
+     "name": "AddUnique",
+     "kind": "method",
+     "type": "SizeType",
+     "python": "",
+     "confidence": "KNOWN",
+     "note": "Call form compiled by MSVC against UE 5.8.4 in PC round 9, commit e4f322c, Shell/SunturnProbeKf1.cpp:332 - Ids.AddUnique(P.AssetId) on a TArray<FString> with a const FString, the result discarded (0 errors / 0 warnings; round 10 rebuilt the whole module at that commit, again 0 / 0). KNOWN, not VERIFIED, only because of the return type: the shell discards the result, so SizeType (the element's index, as Add) is from memory. The PC report quotes no engine declaration or line. Not verified either: an rvalue overload (not declared), the parameter name. [real build 2026-11-27, round 9]"
+    },
+    {
      "cpp": "SizeType Emplace(ArgsType&&... Args)",
      "name": "Emplace",
      "kind": "method",
@@ -1219,6 +1291,15 @@
      "note": "5.4+ signature; older took bool bAllowShrinking. Call SetNum(N) with one argument only."
     },
     {
+     "cpp": "void Init(const ElementType& Element, SizeType Number)",
+     "name": "Init",
+     "kind": "method",
+     "type": "void",
+     "python": "",
+     "confidence": "VERIFIED",
+     "note": "VERIFIED call form: compiled by MSVC against UE 5.8.4 in PC round 11, commit 19dccc9, Shell/SunturnSkelTest.cpp:197 and :198 - Dump.DumpOf.Init(INDEX_NONE, N) on a TArray<int32> with an int32 value and an int32 count, the result discarded (0 errors / 0 warnings). The PC report quotes no engine declaration or line for it, so only this call form is declared. The round-11 run then indexes all Number elements without a fault (the array holds Number copies of Element). Not verified: the parameter names. [real build 2026-11-27, round 11]"
+    },
+    {
      "cpp": "bool IsValidIndex(SizeType Index) const",
      "name": "IsValidIndex",
      "kind": "method",
@@ -1262,6 +1343,15 @@
      "python": "",
      "confidence": "KNOWN",
      "note": "Range-based for: for (const T& X : Array). [added by shell scaffold task]"
+    },
+    {
+     "cpp": "TArray(std::initializer_list<ElementType> InitList)",
+     "name": "TArray",
+     "kind": "method",
+     "type": "",
+     "python": "",
+     "confidence": "VERIFIED",
+     "note": "VERIFIED call form: compiled by MSVC against UE 5.8.4 in PC round 11, commit 19dccc9, Shell/SunturnDirector.cpp:397 - TArray<FString>{ CaptureName }, a braced list with one FString, passed where a const TArray<FString>& is expected (0 errors / 0 warnings). Declared as the std::initializer_list constructor this syntax needs (the PC report quotes no engine declaration or line). Not verified: lists of another length (the constructor's shape admits them), assignment from a braced list (not declared), the parameter name. [real build 2026-11-27, round 11]"
     }
    ],
    "class_confidence": "KNOWN",
@@ -1457,7 +1547,7 @@
    "include": "UObject/WeakObjectPtrTemplates.h",
    "base": "",
    "python": "",
-   "note": "",
+   "note": "PC round 11 (commit 19dccc9) compiled TWeakObjectPtr<UPointLightComponent> in Shell/SunturnSkelTest.cpp:110 although that file does not include UObject/WeakObjectPtrTemplates.h: on 5.8.4 the template is reachable through the engine headers the file does include (which one is not established). The stubs keep the stricter model (only this header provides it), as for Cast and TObjectPtr: a shell file that uses TWeakObjectPtr includes UObject/WeakObjectPtrTemplates.h itself, like SunturnDirector.h and SunturnPlayerController.h. [real build 2026-11-27, round 11]",
    "members": [
     {
      "cpp": "T* Get() const",
@@ -1795,6 +1885,15 @@
      "python": "",
      "confidence": "KNOWN",
      "note": ""
+    },
+    {
+     "cpp": "FString ToString() const",
+     "name": "ToString",
+     "kind": "method",
+     "type": "FString",
+     "python": "",
+     "confidence": "VERIFIED",
+     "note": "VERIFIED call form: compiled by MSVC against UE 5.8.4 in PC round 11, commit 19dccc9, Shell/SunturnSkelTest.cpp:220 and :231 - T.GetRotation().Rotator().ToString() on a temporary FRotator, the result dereferenced for a %s (0 errors / 0 warnings). The PC report quotes no engine declaration or line. For logging only. Not verified: the text's format, the const qualifier (called on a temporary only). [real build 2026-11-27, round 11]"
     }
    ],
    "python_file": "NoExportTypes.h",
@@ -1903,6 +2002,24 @@
      "python": "",
      "confidence": "KNOWN",
      "note": "Composition: A * B applies B first, then A. compiled with UE 5.8.4 on 2026-11-27 in SunturnSkelTest.cpp (PC round 7), but the report quotes no declaration or line: KNOWN until a line is quoted. [real build 2026-11-27, round 7]"
+    },
+    {
+     "cpp": "FQuat GetNormalized() const",
+     "name": "GetNormalized",
+     "kind": "method",
+     "type": "FQuat",
+     "python": "",
+     "confidence": "VERIFIED",
+     "note": "VERIFIED call form: compiled by MSVC against UE 5.8.4 in PC round 11, commit 19dccc9, Shell/SunturnSkelTest.cpp:143 and :254 - FQuat(X, Y, Z, W).GetNormalized() on a temporary, no argument, the result stored in an FQuat (0 errors / 0 warnings). The PC report quotes no engine declaration or line for it, so only this call form is declared: no argument. Not verified: a tolerance parameter (not declared), the const qualifier (called on a temporary only), the result for a zero quaternion. [real build 2026-11-27, round 11]"
+    },
+    {
+     "cpp": "FVector RotateVector(FVector V) const",
+     "name": "RotateVector",
+     "kind": "method",
+     "type": "FVector",
+     "python": "",
+     "confidence": "VERIFIED",
+     "note": "VERIFIED call form: compiled by MSVC against UE 5.8.4 in PC round 11, commit 19dccc9, Shell/SunturnSkelTest.cpp:263 - Dump.CoreRot[P].RotateVector(T) with one FVector, the result added to an FVector (0 errors / 0 warnings). The PC report quotes no engine declaration or line for it, so only this call form is declared. Seen in the round-11 run: the chain pos_b = pos_p + q_p.RotateVector(t_b) puts every bone of the skinned mesh where the Blender strips have it (motion1/REPORT.md). Not verified: how the parameter is passed and its name, the const qualifier (called on a non-const element). [real build 2026-11-27, round 11]"
     }
    ],
    "python_file": "NoExportTypes.h",
@@ -2002,6 +2119,33 @@
      "python": "",
      "confidence": "KNOWN",
      "note": "compiled with UE 5.8.4 on 2026-11-27 in SunturnSkelTest.cpp (PC round 7), but the report quotes no declaration or line: KNOWN until a line is quoted. [real build 2026-11-27, round 7]"
+    },
+    {
+     "cpp": "FTransform operator*(const FTransform& Other) const",
+     "name": "operator*",
+     "kind": "method",
+     "type": "FTransform",
+     "python": "",
+     "confidence": "VERIFIED",
+     "note": "VERIFIED call form: compiled by MSVC against UE 5.8.4 in PC round 11, commit 19dccc9, Shell/SunturnSkelTest.cpp:194 - RefPose[Index] * Dump.RefComp[Parent], a const FTransform times an FTransform, the result stored in an FTransform (0 errors / 0 warnings). The PC report quotes no engine declaration or line for it, so only this call form is declared. Order, as the round-11 report states and its run shows: component = Local * ParentComp (the left side is applied first); it carries the scale-100 armature bone correctly (motion1/REPORT.md section 6). Not verified: the parameter name. Products with an FQuat or a scalar are not declared. [real build 2026-11-27, round 11]"
+    },
+    {
+     "cpp": "FVector GetScale3D() const",
+     "name": "GetScale3D",
+     "kind": "method",
+     "type": "FVector",
+     "python": "",
+     "confidence": "VERIFIED",
+     "note": "VERIFIED call form: compiled by MSVC against UE 5.8.4 in PC round 11, commit 19dccc9, Shell/SunturnSkelTest.cpp:220 and :276 - T.GetScale3D() on a const FTransform, the result used as an FVector (0 errors / 0 warnings). The PC report quotes no engine declaration or line. [real build 2026-11-27, round 11]"
+    },
+    {
+     "cpp": "FTransform GetRelativeTransform(const FTransform& Other) const",
+     "name": "GetRelativeTransform",
+     "kind": "method",
+     "type": "FTransform",
+     "python": "",
+     "confidence": "VERIFIED",
+     "note": "VERIFIED call form: compiled by MSVC against UE 5.8.4 in PC round 11, commit 19dccc9, Shell/SunturnSkelTest.cpp:282 - Dump.Comp[M].GetRelativeTransform(Dump.Comp[Parent]) with one FTransform, the result stored in an FTransform (0 errors / 0 warnings). The PC report quotes no engine declaration or line for it, so only this call form is declared. Meaning, as the round-11 report states and its run shows: local = Comp.GetRelativeTransform(ParentComp), the inverse of component = Local * ParentComp, also across the scale-100 armature bone (motion1/REPORT.md section 6). Not verified: the parameter name, the const qualifier (called on a non-const element). [real build 2026-11-27, round 11]"
     }
    ],
    "python_file": "NoExportTypes.h",
@@ -2067,6 +2211,15 @@
      "note": ""
     },
     {
+     "cpp": "FLinearColor()",
+     "name": "FLinearColor",
+     "kind": "method",
+     "type": "",
+     "python": "",
+     "confidence": "VERIFIED",
+     "note": "VERIFIED call form: compiled by MSVC against UE 5.8.4 in PC round 9, commit e4f322c, Shell/SunturnProbeKf1.cpp:281 - FLinearColor TintColor; a local declared without an initialiser and assigned before it is read (0 errors / 0 warnings; round 10 rebuilt the whole module at that commit, again 0 / 0). The PC report quotes no engine declaration or line. Not verified: the initial value - treat the components as UNINITIALISED and assign before reading (as for FVector2D() and FColor()). [real build 2026-11-27, round 9]"
+    },
+    {
      "cpp": "explicit FLinearColor(const FColor& Color)",
      "name": "FLinearColor",
      "kind": "method",
@@ -2083,6 +2236,15 @@
      "python": "",
      "confidence": "KNOWN",
      "note": ""
+    },
+    {
+     "cpp": "bool Equals(const FLinearColor& ColorB) const",
+     "name": "Equals",
+     "kind": "method",
+     "type": "bool",
+     "python": "",
+     "confidence": "VERIFIED",
+     "note": "VERIFIED call form: compiled by MSVC against UE 5.8.4 in PC round 9, commit e4f322c, Shell/SunturnSkyRig.cpp:244 and :250 - Factor.Equals(AppliedSkyLuminanceFactor) on a const FLinearColor with one FLinearColor argument, the result negated in a condition (0 errors / 0 warnings; round 10 rebuilt the whole module at that commit, again 0 / 0). The PC report quotes no engine declaration or line for it, so only this call form is declared: one argument. Not verified: a tolerance parameter and its default (the engine's comparison is believed, from memory, to allow a small tolerance: it is not an exact comparison); the parameter name. [real build 2026-11-27, round 9]"
     },
     {
      "cpp": "static FLinearColor MakeFromColorTemperature(float Temp)",
@@ -2709,7 +2871,7 @@
    "include": "Components/ActorComponent.h",
    "base": "UObject",
    "python": "ActorComponent",
-   "note": "",
+   "note": "PC round 11, read from the 5.8.4 source by the PC helper (motion1/REPORT.md section 6): a component created with NewObject<...>(OwnerActor) is added to the owner's owned components in UActorComponent::PostInitProperties (Engine/Private/Components/ActorComponent.cpp:597-601), so the actor keeps it alive (SunturnSkelTest's fill light relies on this; game code still keeps its components in a UPROPERTY). [real build 2026-11-27, round 11]",
    "members": [
     {
      "cpp": "void RegisterComponent()",
@@ -5835,6 +5997,15 @@
      "note": "Python name mirrors the K2_ (Blueprint) wrapper; the native C++ overload shown here is what C++ calls (KNOWN signature)."
     },
     {
+     "cpp": "FVector GetRelativeLocation() const",
+     "name": "GetRelativeLocation",
+     "kind": "method",
+     "type": "FVector",
+     "python": "",
+     "confidence": "KNOWN",
+     "note": "Call form compiled by MSVC against UE 5.8.4 in PC round 11, commit 19dccc9, Shell/SunturnSkelTest.cpp:549 and :603 - Pose->GetRelativeLocation() on a UPoseableMeshComponent* and Component->GetRelativeLocation() on a const USkinnedMeshComponent*, the result used as an FVector (0 errors / 0 warnings). KNOWN, not VERIFIED, only because of the declaring class: the build proves the call on those two classes; that USceneComponent declares it (like the setter SetRelativeLocation) is from memory. The PC report quotes no engine declaration or line. Relative to the attach parent, Unreal units. [real build 2026-11-27, round 11]"
+    },
+    {
      "cpp": "void SetRelativeRotation(FRotator NewRotation, bool bSweep = false, FHitResult* OutSweepHitResult = nullptr, ETeleportType Teleport = ETeleportType::None)",
      "name": "SetRelativeRotation",
      "kind": "method",
@@ -6604,6 +6775,24 @@
      "note": "SkinnedMeshComponent.h:2014 (5.8.4); world space, cm, by default. compiled with UE 5.8.4 on 2026-11-27 (PC round 7). Parameter name BoneName is ours. [real build 2026-11-27, round 7]"
     },
     {
+     "cpp": "void ShowMaterialSection(int32 MaterialID, int32 SectionIndex, bool bShow, int32 LODIndex)",
+     "name": "ShowMaterialSection",
+     "kind": "method",
+     "type": "void",
+     "python": "",
+     "confidence": "VERIFIED",
+     "note": "Real declaration: ENGINE_API void USkinnedMeshComponent::ShowMaterialSection(int32 MaterialID, int32 SectionIndex, bool bShow, int32 LODIndex) - Engine/Classes/Components/SkinnedMeshComponent.h:2181 (5.8.4), quoted by the PC report (motion1/REPORT.md section 6). The implementation (SkinnedMeshComponent.cpp:4035-4068) hides by MATERIAL index (MaterialID); SectionIndex is only used to route through the LOD's LODMaterialMap when one exists. Works on a UPoseableMeshComponent. Compiled by MSVC against UE 5.8.4 in PC round 11, commit 19dccc9, Shell/SunturnSkelTest.cpp:403 - Component->ShowMaterialSection(MaterialIndex, MaterialIndex, false, 0), hiding the bag_* slots (0 errors / 0 warnings). [real build 2026-11-27, round 11]"
+    },
+    {
+     "cpp": "void ShowAllMaterialSections(int32 LODIndex)",
+     "name": "ShowAllMaterialSections",
+     "kind": "method",
+     "type": "void",
+     "python": "",
+     "confidence": "KNOWN",
+     "note": "Engine/Classes/Components/SkinnedMeshComponent.h:2185 (5.8.4): the PC report (motion1/REPORT.md section 6) quotes the name, the parameter list and the line; the return type void is ours (not quoted). Not called by the shell. [real build 2026-11-27, round 11]"
+    },
+    {
      "cpp": "void SetSkeletalMesh(USkeletalMesh* NewMesh, bool bReinitPose = true)",
      "name": "SetSkeletalMesh",
      "kind": "method",
@@ -6624,7 +6813,7 @@
    "include": "Components/PoseableMeshComponent.h",
    "base": "USkinnedMeshComponent",
    "python": "PoseableMeshComponent",
-   "note": "class UPoseableMeshComponent : public USkinnedMeshComponent - Engine/Classes/Components/PoseableMeshComponent.h:17 (5.8.4). Code-driven bones without any editor-made asset (B2): SetSkinnedAssetAndUpdate(mesh); each frame write all parent-relative transforms into BoneSpaceTransforms (reference pose from GetSkinnedAsset()->GetRefSkeleton().GetRefBonePose()), then MarkRefreshTransformDirty(). 80 bones + 5 rotations cost 7.2-8.4 us per frame on the game thread; skin follows without stray vertices. docs/handoff/pc_runs/2026-11-27/REPORT.md, Round 7. [real build 2026-11-27, round 7]",
+   "note": "class UPoseableMeshComponent : public USkinnedMeshComponent - Engine/Classes/Components/PoseableMeshComponent.h:17 (5.8.4). Code-driven bones without any editor-made asset (B2): SetSkinnedAssetAndUpdate(mesh); each frame write all parent-relative transforms into BoneSpaceTransforms (reference pose from GetSkinnedAsset()->GetRefSkeleton().GetRefBonePose()), then MarkRefreshTransformDirty(). 80 bones + 5 rotations cost 7.2-8.4 us per frame on the game thread; skin follows without stray vertices. docs/handoff/pc_runs/2026-11-27/REPORT.md, Round 7. [real build 2026-11-27, round 7] PC round 11 (motion1/REPORT.md): the core's 111-joint pose written every frame against the mesh's own parents (112 bones: Interchange adds the FBX armature node as an extra root bone carrying scale 100) costs about 10 us per frame; no exploded vertices; a negative relative scale (X = -1) on the component renders correctly on 5.8.4 (winding, normals, shadows), so mirroring needs no mirrored skeleton asset. ShowMaterialSection (USkinnedMeshComponent) works on it. [real build 2026-11-27, round 11]",
    "members": [
     {
      "cpp": "TArray<FTransform> BoneSpaceTransforms",
@@ -7254,7 +7443,7 @@
      "type": "void",
      "python": "set_scalar_parameter_value",
      "confidence": "VERIFIED",
-     "note": "Silently ignored if the name does not exist."
+     "note": "Silently ignored if the name does not exist. Real declaration: ENGINE_API void SetScalarParameterValue(FName ParameterName, float Value) - Engine/Public/Materials/MaterialInstanceDynamic.h:24 (5.8.4), quoted by the PC report (kf1/REPORT.md section 8). Compiled by MSVC against UE 5.8.4 in PC round 9, commit e4f322c, Shell/SunturnScenery.cpp:143 (EmissiveStrength on a slot's dynamic instance). A/B in round 9: no visible effect on the importer's translucent glass slots (parent MI_Default_Blend); a small measurable colour change on an opaque slot. [real build 2026-11-27, round 9]"
     },
     {
      "cpp": "void SetVectorParameterValue(FName ParameterName, FLinearColor Value)",
@@ -7528,7 +7717,7 @@
      "type": "void",
      "python": "set_volumetric_scattering_intensity",
      "confidence": "VERIFIED",
-     "note": ""
+     "note": "Real declaration: ENGINE_API void SetVolumetricScatteringIntensity(float NewIntensity) - Engine/Classes/Components/LightComponent.h:292 (5.8.4), quoted by the PC report (kf1/REPORT.md section 8). Declared on ULightComponent, so point and spot lights have it too. Default 1.0 (LightComponent.cpp:438); the field is ULightComponentBase::VolumetricScatteringIntensity (LightComponentBase.h:120). Compiled by MSVC against UE 5.8.4 in PC round 9, commit e4f322c, Shell/SunturnSkyRig.cpp:228 and :238 (directional lights) and Shell/SunturnScenery.cpp:422 (point and spot lights). Round 9: no visible halo around the lantern at 0.3 or at 1.0. [real build 2026-11-27, round 9]"
     },
     {
      "cpp": "void SetIndirectLightingIntensity(float NewIntensity)",
@@ -8140,7 +8329,7 @@
      "type": "void",
      "python": "set_rayleigh_scattering",
      "confidence": "VERIFIED",
-     "note": ""
+     "note": "Real declaration: ENGINE_API void SetRayleighScattering(FLinearColor NewValue) - Engine/Classes/Components/SkyAtmosphereComponent.h:201 (5.8.4), quoted by the PC report (kf1/REPORT.md section 8). Default (0.005802, 0.013558, 0.0331) / 0.0331 = (0.1753, 0.4096, 1.0) with RayleighScatteringScale 0.0331 (SkyAtmosphereComponent.cpp:108-110). Compiled by MSVC against UE 5.8.4 in PC round 9, commit e4f322c, Shell/SunturnSkyRig.cpp:252. [real build 2026-11-27, round 9]"
     },
     {
      "cpp": "void SetRayleighExponentialDistribution(float NewValue)",
@@ -8239,7 +8428,7 @@
      "type": "void",
      "python": "set_sky_luminance_factor",
      "confidence": "VERIFIED",
-     "note": ""
+     "note": "Real declaration: ENGINE_API void SetSkyLuminanceFactor(FLinearColor NewValue) - Engine/Classes/Components/SkyAtmosphereComponent.h:224 (5.8.4), quoted by the PC report (kf1/REPORT.md section 8). Default white (SkyAtmosphereComponent.cpp:128). Observed in round 9: the real-time sky-light capture includes the factor (the ambient rose with it: wall OKLab L 0.047 -> 0.087 from factor 1 to 100 at the same sky light). Compiled by MSVC against UE 5.8.4 in PC round 9, commit e4f322c, Shell/SunturnSkyRig.cpp:246. [real build 2026-11-27, round 9]"
     },
     {
      "cpp": "void SetSkyAndAerialPerspectiveLuminanceFactor(FLinearColor NewValue)",
@@ -9751,7 +9940,7 @@
      "type": "",
      "python": "AEM_MANUAL",
      "confidence": "VERIFIED",
-     "note": ""
+     "note": "Manual exposure on 5.8.4, read from the engine source by the PC helper (kf1/REPORT.md section 8): CalculateManualAutoExposure (Renderer/Private/PostProcess/PostProcessEyeAdaptation.cpp:520-531) puts the white point at LuminanceMax (0.78 / lens attenuation 0.65 = 1.2) x 2^EV100, and EV100 is 0 when AutoExposureApplyPhysicalCameraExposure is off; AEM_Manual uses GreyMult 1.0, not 0.18 (:625-626), and AutoExposureBias is the compensation. So with AEM_Manual and the physical camera off: white is about 1.2 nits x 2^(-bias). Compiled by MSVC against UE 5.8.4 in PC round 9, commit e4f322c, Shell/SunturnSkyRig.cpp:293. [real build 2026-11-27, round 9]"
     }
    ],
    "python_file": "Scene.h",
@@ -10718,7 +10907,7 @@
    "include": "AssetImportTask.h",
    "base": "Object",
    "python": "AssetImportTask",
-   "note": "Set with task.set_editor_property(name, value). Round 7 (5.8.4, headless -run=pythonscript, project's default Interchange stack): a skinned FBX (Tripo rig, 80 joints) creates <name> SkeletalMesh, <name>_Skeleton Skeleton, <name>_PhysicsAsset PhysicsAsset, one MaterialInstanceConstant and four textures in the destination folder; bone names are kept; every import logs the Interchange warning 'BindPose matrix ... received two different matrices from FbxCluster and FbxPose'. A skinned meshopt + quantised GLB (Tripo rigged.glb) imports NOTHING and hits an ensure in GLTFCore (non-unit-scaled axis): characters come in as FBX (or GLB without meshopt). A skeleton set on the pipeline in the task options is ignored. The setup's runner does not import skinned meshes yet (the round used a separate script; assets in the git-ignored Content/Sunturn/Gen/Exp/). [real build 2026-11-27, round 7]",
+   "note": "Set with task.set_editor_property(name, value). Round 7 (5.8.4, headless -run=pythonscript, project's default Interchange stack): a skinned FBX (Tripo rig, 80 joints) creates <name> SkeletalMesh, <name>_Skeleton Skeleton, <name>_PhysicsAsset PhysicsAsset, one MaterialInstanceConstant and four textures in the destination folder; bone names are kept; every import logs the Interchange warning 'BindPose matrix ... received two different matrices from FbxCluster and FbxPose'. A skinned meshopt + quantised GLB (Tripo rigged.glb) imports NOTHING and hits an ensure in GLTFCore (non-unit-scaled axis): characters come in as FBX (or GLB without meshopt). A skeleton set on the pipeline in the task options is ignored. The setup's runner does not import skinned meshes yet (the round used a separate script; assets in the git-ignored Content/Sunturn/Gen/Exp/). [real build 2026-11-27, round 7] Round 9 (kf1/REPORT.md section 8): glTF alphaMode BLEND gives the parent MI_Default_Blend (BLEND_TRANSLUCENT, base /InterchangeAssets/gltf/M_Default) whose static switches include bHasEmissiveTexture and bHasBaseColorTexture; with no emissive texture EmissiveTexture defaults to T_White_srgb; a GLB that uses one image as base-colour and emissive texture logs 'Renamed items' and gets a second texture asset (..._atlas_base1). [real build 2026-11-27, round 9] Round 11 (motion1/REPORT.md): a skinned FBX in metres (Lale's draft rig, 111 joints) imports with 112 bones: Interchange adds the FBX armature node as an extra ROOT BONE (lale_rig, parent of root) that carries the unit scale 100; every other bone name is kept. Drivers must take local transforms against the mesh's own parents. One BindPose warning, no visible offset. [real build 2026-11-27, round 11]",
    "members": [
     {
      "cpp": "filename: str",
@@ -15712,6 +15901,37 @@
    "lesson": "An engine getter can return a pointer to a type its header only forward-declares (UAnimationAsset::GetSkeleton -> USkeleton). The stubs model that (Animation/AnimationAsset.h forward-declares USkeleton), facts members carry \"result_include\", and uht_lint.py check result-include names the missing header.",
    "content": "Manny / Quinn clips copied locally only into Sunturn/Content/Characters/ (from the engine's Templates/TemplateResources/High/Characters/Content/Mannequins) and excluded through .git/info/exclude; nothing committed.",
    "evidence": "docs/handoff/pc_runs/2026-11-27/REPORT.md (Round 7, sections B1-B3 and 'API facts (UE 5.8.4) for the Linux gate') and docs/handoff/pc_runs/2026-11-27/auto6/"
+  },
+  {
+   "date": "2026-11-27",
+   "engine": "5.8.4 (kf1/REPORT.md; the changelist is not restated, earlier rounds on the same PC: 58902052)",
+   "compiler": "MSVC 14.44 (kf1/REPORT.md; full version not restated, earlier rounds: 14.44.35207)",
+   "round": "9",
+   "commit": "e4f322c",
+   "result": "KF1 in the engine: Shell/SunturnProbeKf1.cpp (new) and changes in SunturnProbe, SunturnProbeUi, SunturnFrame.h, SunturnSkyRig, SunturnScenery and SunturnDirector. 0 errors / 0 warnings in all six builds of the round, including the last one. 46 meshes imported; frame A measures as the previz (moonlit wall OKLab L 0.273 vs 0.271); 146 / 153 / 150 fps; the round-8 replay still RESULT OK.",
+   "lesson": "The Linux gate was RED on this commit (docs/BUGS.md B-019): code written on the PC used eight engine call forms the stubs did not declare (FMath::Max3, FString::FindChar / Mid / EndsWith / Join, TArray::AddUnique, FLinearColor() and FLinearColor::Equals) and one non-ASCII source line (SunturnProbeKf1.cpp:515). MSVC read that line correctly only because UnrealBuildTool passes /utf-8 (core9/REPORT.md section 3); the lint rule [ascii] stays and the literal now uses universal character names. After any PC round that pushes shell code, the stubs are caught up before the next gate.",
+   "evidence": "docs/handoff/pc_runs/2026-11-27/REPORT.md (Round 9) and docs/handoff/pc_runs/2026-11-27/kf1/REPORT.md (section 8: facts for the Linux gate)"
+  },
+  {
+   "date": "2026-11-27",
+   "engine": "5.8.4 (core9/REPORT.md)",
+   "compiler": "MSVC 14.44 (core9/REPORT.md)",
+   "round": "10",
+   "commit": "e4f322c (the commit built; git status --porcelain -- Sunturn/Source was empty; the round's own commit 020854a holds only the report)",
+   "result": "Derle.bat: 0 errors / 0 warnings (51 s, 49 files). Build.bat SunturnEditor Win64 Development -Rebuild of the module (all 37 core .cpp files, the 5 st_* files of Shell/Demo and the whole shell in one MSVC run): 0 errors / 0 warnings (65 s). The round-8 replay: RESULT OK, 10 / 10 marks, 71 / 71 events. No file changed.",
+   "switches": "/fp:precise; no /arch: switch; /W4 with /wd4100 /wd4244 /wd4267 /wd4819 /wd4838 (shared) and /wd5054 (per file); errors: /we4456 /we4458 /we4459 /we4668 /we4702; /std:c++20 /permissive-; /Zc:__cplusplus /Zc:inline /Zc:preprocessor /Zc:strictStrings-; /GR- /EHsc; /Ox /Ob2 /Oi /Ot /GF /Gw /Gy /bigobj /utf-8; bUseUnity = false, PCHUsage = NoPCHs, C++20 (Sunturn.Build.cs).",
+   "lesson": "/wd4244 and /wd4267 are off for the whole module: MSVC says nothing about narrowing conversions (double -> float, int -> float, size_t -> int). The mock compile is deliberately stricter there (-Wfloat-conversion, clang -Wimplicit-float-conversion which includes int -> float, -Wshorten-64-to-32, -Wsign-conversion), so shell code written on the PC can build clean there and still fail the Linux gate on an implicit conversion (round 11's SunturnSkelTest.cpp does, at lines 180, 517, 534 and 539).",
+   "evidence": "docs/handoff/pc_runs/2026-11-27/REPORT.md (Round 10) and docs/handoff/pc_runs/2026-11-27/core9/REPORT.md"
+  },
+  {
+   "date": "2026-11-27",
+   "engine": "5.8.4 (motion1/REPORT.md)",
+   "compiler": "not restated in the round-11 report (rounds 9 and 10 on the same PC, the same night: MSVC 14.44)",
+   "round": "11",
+   "commit": "19dccc9",
+   "result": "Shell EXPERIMENT Shell/SunturnSkelTest.h/.cpp (dump mode: the core's 111 joints written every frame into a UPoseableMeshComponent against the mesh's own parents, burst captures through the replay's capture path, follow cameras, a test fill light) and a hook in SunturnDirector, active only with -SunturnSkelTest: 'Build: 0 errors, 0 warnings, after each change'. The pose plays unchanged on Lale's skinned FBX: no stray vertices, about 10 us per frame, mirror at relative scale X = -1 renders correctly.",
+   "lesson": "Two things in SunturnSkelTest.cpp build on the PC and still break the Linux gate's own rules (they are shell findings, not missing stubs): TWeakObjectPtr is used without including UObject/WeakObjectPtrTemplates.h (the engine reaches it through other headers; the gate asks every file to include what it uses), and four int32 -> float conversions are implicit (lines 180, 517, 534, 539; MSVC is silent because of /wd4244).",
+   "evidence": "docs/handoff/pc_runs/2026-11-27/REPORT.md (Round 11) and docs/handoff/pc_runs/2026-11-27/motion1/REPORT.md (section 6: engine facts for the Linux gate)"
   }
  ],
  "candidate_legend": "A member with \"candidate\": \"<tag>\" is an UNSURE engine API that the shell reaches only behind a C++20 requires-check (TECH_SPEC 9.6). The mock-compile stubs declare it only inside #ifdef STUB_CANDIDATE_<TAG> (tag upper-cased), and native/mock_compile.sh compiles every file that uses requires once per candidate set ('cand-a': force_feedback_a + app_focus; 'cand-b': force_feedback_b + app_focus), so each branch compiles; the normal runs see none of them and compile the fallback. Promote a candidate (drop the tag, set VERIFIED with file and line) only from the real header."

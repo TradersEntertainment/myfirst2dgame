@@ -26,16 +26,24 @@ public:
 	TArray& operator=(const TArray& Other);
 	TArray& operator=(TArray&& Other);
 	~TArray();
+	// PC round 11 (VERIFIED call form, SunturnDirector.cpp:397): TArray<FString>{ CaptureName }. The braced
+	// list needs this constructor; assignment from a braced list is not in the facts and is not declared.
+	TArray(std::initializer_list<ElementType> InitList);
 
 	int32 Num() const;
 	SizeType Add(const ElementType& Item);
 	SizeType Add(ElementType&& Item);
+	// PC round 9 (KNOWN, SunturnProbeKf1.cpp:332): the lvalue form compiled with its result discarded; the
+	// return type is from memory (see the facts). No rvalue overload.
+	SizeType AddUnique(const ElementType& Item);
 	template <class... ArgsType>
 	SizeType Emplace(ArgsType&&... Args);
 	void Reserve(SizeType Number);
 	void Reset(SizeType NewSize = 0);
 	void Empty(SizeType Slack = 0);
 	void SetNum(SizeType NewNum, EAllowShrinking AllowShrinking = stub_def<EAllowShrinking>());
+	// PC round 11 (VERIFIED call form, SunturnSkelTest.cpp:197): Number copies of Element.
+	void Init(const ElementType& Element, SizeType Number);
 	bool IsValidIndex(SizeType Index) const;
 	ElementType& operator[](SizeType Index);
 	const ElementType& operator[](SizeType Index) const;

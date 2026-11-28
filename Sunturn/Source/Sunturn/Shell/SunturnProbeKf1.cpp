@@ -512,7 +512,7 @@ void FSunturnProbe::BuildKf1Ui(TArray<FSunturnUiCmd>& Ui) const
 	Caption.Kind = ESunturnUiKind::Text;
 	Caption.X = 40.0f;
 	Caption.Y = 24.0f;
-	Caption.Text = FString::Printf(TEXT("%s · KF1 %s · Esc — çıkış"), *Kf1.Title, *Kf1.CameraKey);
+	Caption.Text = FString::Printf(TEXT("%s \u00B7 KF1 %s \u00B7 Esc \u2014 \u00E7\u0131k\u0131\u015F"), *Kf1.Title, *Kf1.CameraKey);
 	Caption.Font = ESunturnFont::Ui;
 	Caption.SizePx = 24.0f;
 	Caption.Color = FColor(236, 226, 206, 200);

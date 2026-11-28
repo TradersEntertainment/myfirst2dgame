@@ -156,7 +156,11 @@ def sea_paint(sea_disp, sea_a, sky_disp, dirs, cam, skycam, SX, SY, dist, glint_
     # the glitter road: the smooth Cox-Munk envelope broken into horizontal strokes
     if glint_lin is not None and p.get('glitter', True):
         env = glint_lin @ LUM
-        ref = p.get('glint_ref', None) or max(float(np.percentile(env[hit], 99.7)), 1e-9)
+        # absolute, against the sky's own brightness at the horizon: a sun road saturates, a 5 % crescent's
+        # road stays a faint trace (normalising by the frame's own maximum made every road equally loud)
+        sky_ref = p.get('_sky_lum')
+        ref = p.get('glint_ref') or (p.get('glint_k', 6.0) * sky_ref if sky_ref else
+                                     max(float(np.percentile(env[hit], 99.7)), 1e-9))
         e = np.clip(env / ref, 0, 1.5)
         yy = np.arange(h)[:, None] * np.ones((1, w))
         xx = np.ones((h, 1)) * np.arange(w)[None, :]
@@ -198,6 +202,9 @@ def layer_extras(disp, A, g, ctx):
     tv = g.get('two_value')
     if tv:
         lb = L()
+        if tv.get('relative'):                            # steps around the key's own target value
+            mL = float(lb[..., 0][m].mean())
+            tv = dict(tv, dark=mL + tv.get('dark', -0.02), light=mL + tv.get('light', 0.05))
         kf = ctx['keyfrac']
         lit = _smooth(tv.get('lit_lo', 0.25), tv.get('lit_hi', 0.55), kf)
         lit = ndimage.gaussian_filter(lit, tv.get('soften_px', 1.0) * ctx['w0'] / 1920.0)

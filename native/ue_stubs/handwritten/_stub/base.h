@@ -43,6 +43,13 @@ namespace stub_detail
 	inline constexpr bool is_vararg_ok_v =
 		std::is_arithmetic_v<std::decay_t<T>> || std::is_pointer_v<std::decay_t<T>> ||
 		std::is_enum_v<std::decay_t<T>> || std::is_null_pointer_v<std::decay_t<T>>;
+
+	// A template parameter that is exactly one type (no implicit conversion). For engine functions the facts
+	// know in ONE argument-type form only, because that is the only form a real build compiled (PC rounds 9
+	// and 11: FMath::Max3 and FMath::Fmod with float). Another argument type fails here until a real build
+	// proves it and the facts say so.
+	template <class T, class Exact>
+	concept exactly = std::is_same_v<T, Exact>;
 }
 
 // TEnumAsByte (Containers/EnumAsByte.h, pulled in by CoreMinimal / every engine header that

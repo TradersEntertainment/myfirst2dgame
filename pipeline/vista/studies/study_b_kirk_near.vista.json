@@ -93,16 +93,12 @@
    "lale_faces": 1,
    "figures": [
     [
-     -7.2,
+     -5.7,
      1.62
     ],
     [
-     -6.55,
-     1.7
-    ],
-    [
-     -9.6,
-     1.74
+     -5.15,
+     1.72
     ]
    ]
   }
@@ -120,34 +116,36 @@
   {
    "height": 7500,
    "cover": 0.22,
-   "density": 4.0,
+   "density": 6.0,
    "scale_along": 26000,
    "scale_across": 1500,
    "wind_to_deg": 232,
    "seed": 21,
    "air_k": 10.0,
-   "gain": 3.0,
+   "gain": 6.0,
    "band": [
     196,
     290
    ],
-   "octaves": 4
+   "octaves": 4,
+   "min_rel": 1.08
   },
   {
    "height": 1500,
-   "cover": 0.1,
+   "cover": 0.12,
    "density": 5.0,
    "scale_along": 5000,
    "scale_across": 900,
    "wind_to_deg": 232,
    "seed": 27,
    "air_k": 3.0,
-   "gain": 1.6,
+   "gain": 3.0,
    "octaves": 3,
    "band": [
-    232,
-    268
-   ]
+    225,
+    275
+   ],
+   "min_rel": 1.08
   }
  ],
  "boats": [],
@@ -508,9 +506,10 @@
   "L4_roofs": {
    "kuwahara": 3,
    "two_value": {
-    "dark": 0.27,
-    "light": 0.34,
-    "keep": 0.15,
+    "relative": true,
+    "dark": -0.015,
+    "light": 0.02,
+    "keep": 0.0,
     "lit_lo": 0.3,
     "lit_hi": 0.7
    }

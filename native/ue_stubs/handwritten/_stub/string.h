@@ -85,8 +85,19 @@ public:
 	bool Contains(const FString& SubStr, ESearchCase::Type SearchCase = ESearchCase::IgnoreCase,
 		ESearchDir::Type SearchDir = ESearchDir::FromStart) const;
 	FString ToLower() const;
-	int32 ParseIntoArray(TArray<FString>& OutArray, const TCHAR* pchDelim, bool InCullEmpty = true) const;
+	// UnrealString.h.inl:1746 (5.8.4, quoted by PC round 9): VERIFIED.
+	int32 ParseIntoArray(TArray<FString>& OutArray, const TCHAR* pchDelim, bool bInCullEmpty = true) const;
 	FString TrimStartAndEnd() const;
+
+	// PC rounds 9 and 11 (facts: FindChar, Mid, EndsWith, Join, Reset - "VERIFIED call form"). The PC reports
+	// quote no engine declaration for these, so each is declared in the ONE form a real build compiled: no
+	// default argument, no second overload. Mid(Start, Count), EndsWith(Suffix, SearchCase), Join over another
+	// range type and Reset(NewReservedSize) are not in the facts and therefore do not exist here.
+	bool FindChar(TCHAR InChar, int32& OutIndex) const;                             // round 9, SunturnProbeKf1.cpp:85
+	FString Mid(int32 Start) const;                                                 // round 9, SunturnProbeKf1.cpp:85
+	bool EndsWith(const FString& InSuffix) const;                                   // round 9, SunturnProbeKf1.cpp:116
+	static FString Join(const TArray<FString>& Range, const TCHAR* Separator);      // round 9, SunturnScenery.cpp:155
+	void Reset();                                                                   // round 11, SunturnSkelTest.cpp:468
 	FString& operator+=(const FString& Str);
 	FString& operator+=(const TCHAR* Str);
 
