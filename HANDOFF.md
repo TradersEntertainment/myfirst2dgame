@@ -598,6 +598,18 @@ files (`D:\Gundondu_Arsiv\`; their links expire 2026-11-28 ~20:30 UTC), then `m0
   `docs/handoff/briefs/feel_lab_pc_roundK.md` (stills with the street, then the friends' zip), then tell the owner
   to try it himself first.
 
+- **20:20 UTC: pass K is merged and pushed (`7ac105d`; gate green on `cd6a786`; `DIRECTOR_NOTES.md` §36).** The
+  dusk street stands behind the strip on Linux (four card assets `bkd_gurup_*`, `probe_feel.json`'s `backdrop`
+  list, dusk dressing); **nothing of it has run in the engine**. **Running: PC round K** on the second helper
+  (`docs/handoff/briefs/feel_lab_pc_roundK.md`: import, build, does the street show, the unlit fallback if not,
+  nits by F5, four stills against `previews/feel_lab/street_behind_*.jpg`, replays, then the friends' zip only if
+  the street shows); signal `docs/handoff/pc_runs/2026-11-28/feel_lab_roundK/REPORT.md`. **When it is in:** LOOK
+  at its stills; show the owner a capture of the build (labelled as such); if the helper tuned nits, regenerate
+  `probe_feel.json` here with those values (`make -C native/demo probe_feel` reads
+  `pipeline/backdrop/gurup/backdrop.json`) and gate; tell the owner the zip's path and to try it himself first.
+  Then step three (§34): the generated lamp post, bollard, bell and sign on the strip's own objects. The working
+  copy `/home/user/wt/feel-j` is fully merged; nothing lives only there. No agent is running on Linux.
+
 ## 3. State of the work
 
 ### Finished and verified here
