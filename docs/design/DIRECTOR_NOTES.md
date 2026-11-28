@@ -1118,3 +1118,26 @@ the body really derives with its hang, 32.0); the running jump is 2.40 m long; a
   (standing take-off 7.70 m/s as built). The lab logs take-off speed and landing but not the apex reached: the
   apex goes into the lab's log and record with J-2 or the next pass (a feel lab that cannot report the height of
   a jump cannot answer the question we now ask of it).
+
+## 34. "The background was not like the one you sent me: boxes, squares; there was no Tripo" (the owner, 2026-11-28, 18:10 UTC)
+
+He is right, and it was my doing: every picture I showed him was a rendered frame, the thing his friend opened
+was a white test strip, and the page I drafted put the one above the other. Said to him plainly. **The street goes
+into the playable build now** (§26's "lane in the street", brought forward from week 2 to tonight and tomorrow):
+1. **Step one, the picture behind the strip.** The dusk street of round 3, made long enough for the whole strip
+   (x 16 to 92), rendered straight-on and cut into cards that stand behind the play lane (DIRECTION_V2 §4.6d: far
+   cards with baked pictures). Brief `docs/handoff/briefs/street_backdrop_for_the_lab.md`; one artist, running;
+   output `previews/street/backdrop/` with `backdrop.json`. Nothing strikable is painted into the lane: a painted
+   lamp she cannot strike is a lie.
+2. **Step two, the cards in the build** (one engineer, after pass J-2 is merged, in the same working copy): the
+   cards become assets through the existing mesh pipeline (a plane whose material shows the picture by itself,
+   unlit), `probe_feel.json` lists them, the lab's frame carries them as statics by asset id, the lane takes a
+   dark stone tint, the lab starts at dusk. Unreal-side lines are few and unverified until the PC round; a
+   fallback is named for the case that the engine's importer drops the picture's own light.
+3. **Step three, real pieces in her hands:** the strip's posts, bollards, bells and signs wear the generated
+   pieces (the kit's interactive set, at the strike points measured in `pipeline/previz/street/interactive.json`).
+   After step two has been seen in the engine.
+- The friends' zip then holds pictures made from generated models: the notice file names the generator, and the
+  generator's terms are re-read before the zip is put anywhere public (`docs/legal/LICENSES.md`, its row).
+- **Rule, from this day:** nothing is shown to the owner as "the game" that is not a capture of the playable
+  build; a rendered frame is labelled "hedef görüntü" (the look we aim for) every time it is shown.

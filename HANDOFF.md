@@ -574,6 +574,18 @@ files (`D:\Gundondu_Arsiv\`; their links expire 2026-11-28 ~20:30 UTC), then `m0
   before any friend does. The patch backup of the working copy is `docs/handoff/wip/feel_J_wip.patch` (against
   `91cc586`).
 
+- **18:20 UTC: the owner: "the background was boxes; there was no Tripo"** (`DIRECTOR_NOTES.md` §34). The street
+  goes into the playable build. **Running now, three things:** (1) pass J-2 in `/home/user/wt/feel-j` (one agent);
+  (2) the long dusk backdrop for the strip by one artist in the main checkout
+  (`docs/handoff/briefs/street_backdrop_for_the_lab.md`; output `previews/street/backdrop/` + `backdrop.json`;
+  snapshots every ten minutes); (3) nothing on the PC (round J's first half is in: `Hisset.bat` there opens the
+  new jump). **Next, in order:** J-2 reports → clean commit, `gate.sh --head`, merge, push; then ONE engineer in the
+  same working copy puts the backdrop cards into the lab (§34 step two; write its brief from the artist's
+  `backdrop.json` and the lab's frame: statics by asset id through the existing mesh pipeline, dusk start, dark
+  lane); gate; merge; then ONE PC round: pull, the setup's asset import, `Derle.bat`, replays, stills WITH the
+  street, and the friends' zip (this time `Gen/Meshes` must keep the backdrop cards and drop the rest; prove the
+  listing). The owner tries it himself before any friend does.
+
 ## 3. State of the work
 
 ### Finished and verified here
