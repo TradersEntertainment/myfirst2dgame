@@ -1,0 +1,44 @@
+diff --git a/docs/handoff/reports/feel_lab__L_PROGRESS.md b/docs/handoff/reports/feel_lab__L_PROGRESS.md
+new file mode 100644
+index 0000000..4c322c1
+--- /dev/null
++++ b/docs/handoff/reports/feel_lab__L_PROGRESS.md
+@@ -0,0 +1,38 @@
++# Feel lab pass L: the living body (progress; whoever continues reads this first)
++
++Working copy `/home/user/wt/feel-j` (branch `wt/feel-j`, started on HEAD 3b7e9b7, tree clean). The agent never runs a
++state-changing git command; someone else commits. The brief: replace the mannequin's DRAWING with a procedural skeleton
++animated from the body's state, VISUAL ONLY (digests A 687493cdf1204f21, B e8476e68a6db4556, goal 34c1bfed92fb8254 must
++not move), motion sheets old/new for a jury, clips for the owner.
++
++## Round 1
++
++### Plan (files)
++- `Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.{h,cpp}` (NEW, portable): the skeleton, the gait from distance,
++  IK, the spring chains (braid, coat skirt panels, sash), the pole in her hands. No rule reads it.
++- `Shell/Demo/st_feel_lab.{h,cpp}`: `FeelLab::set_figure(LabFigureStyle)`; the old drawing (blocked poses + J-2 motion
++  layer) stays reachable as `LabFigureStyle::Mannequin` (the flag for the "before" strips); `lab_max_parts` raised.
++- `native/demo/feel_tool.cpp`: `dump-sheets [--figure old|new]` (scripted inputs of the four strips, every step).
++- `native/demo/draw_motion.py`: REPLACED (the J-2 one-off before/after picture needed a binary of snapshot cf826ca;
++  the old body is now reproducible with the flag): strips, clips. Make target `motion_sheets`.
++- `native/demo/test_feel_lab.cpp`: new tests for the figure (planted feet, determinism, hold in a hit-stop, bone
++  lengths, the grip, the aim's exactness kept).
++- Shell (unverified until the PC round): `SunturnProbeDemo.cpp` only if new tints need a key.
++
++### State
++- [x] 19:50 read the lab, the body, the tests, the shell's part drawing. Baseline `make -C native/demo test` started.
++- [ ] sheet tool + the old body's four strips (P)
++- [ ] the skeleton and gait
++- [ ] starts / stops / turn
++- [ ] jump, landing, fall
++- [ ] idle, pole, strike, plant
++- [ ] tests, proofs, clips, hand-over folder `/tmp/mv_r1`
++
++### Facts found
++- The cap: `lab_max_parts = 24` (st_feel_lab.h). The shell (`SunturnProbeDemo.cpp` DrawFeelLab) gives every mannequin
++  part the dynamic id `100 + part.id` and zone 2's parts `300 + id`: ids 100..299 are free, no fixed array on the
++  shell's side (TArray / TMap in `USunturnScenery::ApplyDynamics`); a part whose SHAPE changes under one id destroys and
++  recreates its component, so every id keeps one shape for good.
++- Tests that read the drawing: `test_feel_lab` `takeoff_and_poses` (kind Rise/Apex on the take-off step, root == feet,
++  18 <= count <= cap, finite parts), `pose_kinds` (all 12), `coat_tail` (`coat().p[4]` hangs > 0.4 m, lags on take-off,
++  deterministic); `test_feel_b` `freeze_holds_camera_and_coat` (the coat's tip holds in a hit-stop).
