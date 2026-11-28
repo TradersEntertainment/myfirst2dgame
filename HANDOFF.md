@@ -793,4 +793,13 @@ mechanical stages (lint fixes, format conversion, manifest work); never run two 
   `docs/handoff/pc_runs/2026-11-28/feel_lab_roundK2/REPORT.md` on the branch. The first helper still waits for
   the owner's typed approval (figure round, street kit round 2). Pass L (living body) is still in round 1 of its
   workflow (run `wf_ce1cd468-b6c`, working copy `/home/user/wt/feel-j`).
+- **22:00 UTC: round K2 goes on by the silent path, shortened.** The helper's paused report is on the branch with
+  one true off-screen capture (purple gone; strip now warm, not neutral). `-RenderOffScreen` works; the `-log`
+  console was what stole the focus. Told the helper: third try without `-log` under a watchdog, then the tuning
+  table and stills only, **no cook, no zip** (round L's build carries the values), and the strip's `statics`
+  tints as an extra knob. Signal: a newer commit on that `REPORT.md` (waiter in the background). When it comes:
+  put the tuned `look` values, nits and the two tints into the generator (`native/demo/feel_tool.cpp`,
+  `st_feel_lab.h`), `make -C native/demo probe_feel`, test, gate, and let them ride in pass L's merge.
+  The director's notes on pass L's first sheets are in the working copy:
+  `/home/user/wt/feel-j/docs/handoff/reports/feel_lab__L_DIRECTOR.md` (stance, walk, head flicker, landing).
 
