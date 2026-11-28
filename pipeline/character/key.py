@@ -1,10 +1,25 @@
-"""The key image: Lale kneeling to light the tortoise's lantern (the cover image of her design).
+"""The cover: she kneels and lights the tortoise's lantern with a match (LALE.md, "The cover").
 
-A film still, not the game camera: night, three-quarter front at about 45 degrees to her facing, a
-90 mm lens at chest height, she and the tortoise about 60 % of the frame height, shallow depth of
-field, a strip of cobbles and the foot of a lime-washed wall out of focus behind. The flame in the
-lantern is the only light that matters (honey, from below); a lit match in her right hand is the
-second, smaller one; the night is a faint cool sky with the faintest rim on her back.
+Round 2's frame (`render_cover`), as its own picture, judged by one question: would a stranger remember
+HER? A film still, not the game camera:
+
+- she kneels low on her right knee and faces screen right (LALE 5.8); the camera is at her front right,
+  low, so that the bowed face is seen three-quarter and from a little below;
+- her right hand holds the struck match upright between thumb and forefinger; her left hand is cupped
+  behind the flame as a wind shield, its palm to the flame and to the camera; the tortoise stands in
+  front of her, the lantern on his back a hand's width from the match, not yet alight;
+- ONE warm light: a point light AT the match's flame, plus a narrow cone from the same point towards
+  her face (the film set's cheat that keeps a face readable beside a hand 6 cm from the flame: the same
+  source, the same shadows, more of it towards the face). Nothing on her gives off light of its own:
+  the figure's materials are checked, and a lights-off render is measured;
+- a faint cold sky, a low moon, and a thin cool rim on her back edge and the braid loop;
+- behind her, out of focus, a real place: a lime-washed wall with closed louvred shutters, a plank
+  door and its stone step, on wet cobbles;
+- our stand-ins: the narrow red band low at the collarbones, the doubled braid loop, the steel fob
+  watch pinned upside down on the left lapel, the dead plastic lighter on the cobbles, the pole lying
+  along her line.
+
+Round 1's frame is kept as `render_key_r1` (board option --old-key) for comparison.
 """
 import math
 
@@ -14,24 +29,244 @@ from mathutils import Vector
 
 from . import common, pose as posemod, stage
 
-KEY_POSE = 'p8_diz_cokme'
+KEY_POSE = 'p8_diz_cokme'        # round 1's key frame (kept for comparison)
+COVER_POSE = 'k1_kapak'          # round 2's cover
+MATCH_LEN = 0.045
 
 
-def render_key(F, pose, path, res=(1920, 1080), samples=160, log=None, side='left', fstop=1.6,
-               lens=90.0, candle_w=5.0, match_w=4.0, moon=2.0, sky=1.2, exposure=1.1, yaw=-54.0, wall_back=3.0,
-               flame_at=(0.64, 0.70), frame=1.9, rim_w=30.0,
-               standins=('braid', 'lighter', 'pole')):
+# ---------------------------------------------------------------------------------------------
+# round 2: the cover
+# ---------------------------------------------------------------------------------------------
+
+def _fig(v, n=3):
+    return Vector([float(a) for a in v][:n] + [0.0] * (3 - min(n, len(v))))
+
+
+def match_in_fingers(F, hand='hand_r', lit=True):
+    """A 45 mm match pinched between thumb and forefinger of `hand`, upright (the way she holds a
+    syringe): the stick starts 12 mm below the pinch, the flame burns on its head. Returns
+    (objects, flame point, pinch point). No light is made here."""
+    k = F.height / 1.66
+    s = hand[-1]
+    tt, it = posemod.fingertip(F, 'thumb', s), posemod.fingertip(F, 'index', s)
+    if tt is None or it is None:
+        pinch = Vector(posemod.grip_world(F, hand))
+    else:
+        pinch = Vector((tt + it) / 2)
+    up = Vector((0, 0, 1))
+    base = pinch - up * 0.012 * k
+    L = MATCH_LEN * k
+    bpy.ops.mesh.primitive_cylinder_add(radius=0.0012 * k, depth=L, vertices=8, location=base + up * L / 2)
+    stick = bpy.context.active_object
+    stick.data.materials.append(stage.mat_flat('match_wood', common.hex_to_linear('#CDBB98'), rough=0.8))
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.0021 * k, segments=8, ring_count=6, location=base + up * (L + 0.0008 * k))
+    head = bpy.context.active_object
+    head.scale = (1, 1, 1.4)
+    head.data.materials.append(stage.mat_flat('match_head', common.hex_to_linear('#3A2622'), rough=0.7))
+    objs = [stick, head]
+    flame = base + up * (L + 0.011 * k)
+    if lit:
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=0.0042 * k, segments=14, ring_count=10, location=flame)
+        fl = bpy.context.active_object
+        fl.name = 'match_flame'
+        fl.scale = (0.72, 0.72, 2.3)
+        fl.data.materials.append(stage.mat_emit('match_flame', common.hex_to_linear('#FFD9A0'), 40.0))
+        fl.visible_shadow = False
+        objs.append(fl)
+    return objs, flame, pinch
+
+
+def _cup_hand(F, pose, flame, log):
+    """The other hand cupped behind the flame: its palm centre at flame + cup_offset (figure axes), the
+    palm turned to the flame, the fingers along cup_fingers. The wrist target is found by solving the
+    arm, turning the hand and correcting, three times. Logs how far the palm ended from its place."""
+    C = pose.get('cover', {})
+    hand = C.get('cup_hand', 'hand_l')
+    k = F.height / 1.66
+    want = Vector(flame) + _fig(C.get('cup_offset', [0.058, 0.03, -0.015])) * k
+    fingers = _fig(C.get('cup_fingers', [-0.2, -0.85, 0.42]))
+    pole = Vector(posemod.head_world(F, 'upperarm_' + hand[-1])) + _fig(C.get('cup_pole', [0.7, 0.15, 0.45]))
+    target = Vector(posemod.head_world(F, hand)) + (want - Vector(posemod.grip_world(F, hand)))
+    err = 0.0
+    for _ in range(3):
+        posemod.solve_arm(F, hand, target, pole, [])
+        posemod.orient_hand(F, hand, palm=Vector(flame) - want, fingers=fingers)
+        err_v = want - Vector(posemod.grip_world(F, hand))
+        err = err_v.length
+        target = target + err_v
+    log.append('cover: the cupped %s hand: its palm is %.1f cm from its place, %.1f cm from the flame' % (
+        'left' if hand[-1] == 'l' else 'right', err * 100, (Vector(posemod.grip_world(F, hand)) - Vector(flame)).length * 100))
+    return err
+
+
+def solve_frame(cam, eyes, flame, res, lens=70.0, cam_z=0.5, span=0.5, flame_at=(0.60, 0.76)):
+    """A level camera on -Y that looks along +Y (verticals stay vertical), at height cam_z: its distance
+    is the one at which the eyes sit `span` of the frame's height above the flame; the lens is then
+    shifted so that the flame lands on flame_at (fractions of the frame). Returns the pixel places."""
+    cd = cam.data
+    cd.type = 'PERSP'
+    cd.lens = lens
+    cd.shift_x = cd.shift_y = 0
+    cam.rotation_mode = 'XYZ'
+    cam.rotation_euler = (math.radians(90), 0, 0)
+    mid = (Vector(eyes) + Vector(flame)) / 2
+    d = 3.0
+    for _ in range(8):
+        cam.location = (mid.x, mid.y - d, cam_z)
+        ey = stage.project(cam, eyes, res)[1]
+        fy = stage.project(cam, flame, res)[1]
+        got = (fy - ey) / res[1]
+        if got < 1e-4:
+            break
+        d *= got / span
+    cam.location = (mid.x, mid.y - d, cam_z)
+    fx, fy = stage.solve_shift(cam, flame, (res[0] * flame_at[0], res[1] * flame_at[1]), res)
+    ex, ey = stage.project(cam, eyes, res)
+    return {'flame_px': (fx, fy), 'eyes_px': (ex, ey), 'distance_m': d}
+
+
+def render_cover(F, pose, path, res=(1920, 1080), samples=24, log=None, standins=('scarf', 'braid', 'watch', 'lighter', 'pole'),
+                 yaw=47.0, lens=70.0, cam_z=0.50, span=0.50, flame_at=(0.60, 0.76), fstop=4.0,
+                 match_w=1.6, face_w=30.0, face_cone=40.0, sky=1.0, moon=1.2, rim_w=22.0, exposure=0.6,
+                 wall_back=2.8, glow=1.6, crop2x=None, check_self_light=True):
+    """Pose her, build the match, the cupped hand, the tortoise, the stand-ins, the place and the light,
+    solve the frame and render it. `crop2x`: a path for a second render at twice the focal length
+    centred between her face and the flame (rendered, not enlarged). Returns the measured numbers."""
+    log = log if log is not None else []
+    k = F.height / 1.66
+    C = pose.get('cover', {})
+    stage.figure_no_self_light(F)
+    posemod.apply(F, pose, log)
+    made = {'objects': [], 'lights': [], 'tortoise': [], 'markers': {}}
+    # the match in her fingers, then the other hand cupped behind its flame
+    mobjs, flame, pinch = match_in_fingers(F, C.get('match_hand', 'hand_r'))
+    made['objects'] += mobjs
+    _cup_hand(F, pose, flame, log)
+    # the tortoise: the lantern's wick a hand's width from the match, further along lantern_dir
+    ld = _fig(C.get('lantern_dir', [0.5, -0.85]), 2)
+    ld.z = 0
+    ld.normalize()
+    pair, lflame, tobjs = stage.tortoise_with_lantern(loc=(0, 0, 0), yaw_deg=float(C.get('tortoise_yaw', -35)), lit=False)
+    want_xy = Vector(flame) + ld * float(C.get('lantern_gap', 0.10)) * k
+    pair.location = (want_xy.x - float(lflame[0]), want_xy.y - float(lflame[1]), 0.0)
+    bpy.context.view_layer.update()
+    lflame = np.array(lflame) + np.array([pair.location.x, pair.location.y, 0.0])
+    made['tortoise'] = [pair] + tobjs
+    log.append('cover: the match burns %.0f cm above the cobbles, %.0f cm from the lantern\'s wick (which is at %.0f cm)' % (
+        flame.z * 100, (Vector(flame) - Vector(lflame)).length * 100, lflame[2] * 100))
+    # our stand-ins on her, and the two things on the cobbles
+    st = stage.standins(F, [n for n in ('scarf', 'braid', 'watch') if n in standins], where='the cover')
+    if 'lighter' in standins:
+        kr = posemod.head_world(F, 'calf_r') if 'calf_r' in F.arm.pose.bones else np.zeros(3)
+        off = C.get('lighter_from_knee_r', [-0.14, -0.16])
+        st += stage.standin_lighter((float(kr[0]) + off[0] * k, float(kr[1]) + off[1] * k), yaw_deg=25)
+    if 'pole' in standins:
+        ps, pd = C.get('pole_start', [0.50, 0.55]), C.get('pole_dir', [0.10, -1.0])
+        st += stage.standin_pole_on_ground((ps[0] * k, ps[1] * k, 0), (pd[0], pd[1], 0), length=1.80)
+    made['objects'] += st
+    posemod._keep_with(F, made['objects'] + [pair])
+    if st:
+        log.append('cover stand-ins: %s' % ', '.join(n for n in ('scarf', 'braid', 'watch', 'lighter', 'pole') if n in standins))
+    mk_flame = posemod._marker(F, 'mk_match', flame)
+    mk_lantern = posemod._marker(F, 'mk_lantern', lflame)
+    made['markers'] = {'match': mk_flame, 'lantern': mk_lantern}
+    # where her eyes are, before the turn: the head joint, up the head and out along the face
+    A = F.arm.matrix_world
+    hb = F.arm.pose.bones['head']
+    R = A.to_3x3().normalized() @ hb.matrix.to_3x3() @ hb.bone.matrix_local.to_3x3().inverted() @ A.to_3x3().normalized().inverted()
+    eyes0 = Vector(A @ hb.head) + R @ Vector((0, -0.075 * k, 0.105 * k))
+    mk_eyes = posemod._marker(F, 'mk_eyes', eyes0)
+    made['markers']['eyes'] = mk_eyes
+    # she faces screen right, turned towards the camera
+    stage.set_yaw(F, yaw)
+    flame_w = Vector(posemod.marker_world(mk_flame))
+    eyes_w = Vector(posemod.marker_world(mk_eyes))
+    # the place and the night
+    place = stage.build_cover_place(wall_y=wall_back, glow=glow)
+    stage.world_gradient('#141B2C', '#262B3D', strength=sky)
+    stage.sun_light('moon_cover', (0.45, -0.35, 0.82), common.hex_to_linear('#B7C3D9'), moon, angle_deg=2.0)
+    # ONE warm source: the point light at the flame, and its cone towards her face
+    warm = common.hex_to_linear('#FFAE63')
+    ml = stage.point_light('match_light', tuple(flame_w), warm, match_w, radius=0.004 * k)
+    made['lights'].append(ml)
+    if face_w > 0:
+        fs = stage.spot_light('match_to_face', tuple(flame_w), tuple(eyes_w - Vector((0, 0, 0.03 * k))), warm, face_w,
+                              cone_deg=face_cone, blend=0.6, radius=0.004 * k)
+        made['lights'].append(fs)
+    # the thinnest cool rim from behind her, above: her back edge, the back of the head, the braid loop
+    yr = math.radians(yaw)
+    back = Vector((-math.sin(yr), math.cos(yr), 0))
+    head_w = Vector(A @ hb.head)
+    rim = stage.area_light('rim_sky_cover', tuple(head_w + back * 1.2 + Vector((-0.5, 0.5, 0.9))), tuple(head_w + Vector((0, 0, -0.30))),
+                           0.25, common.hex_to_linear('#8FA3C8'), rim_w, size_y=1.6)
+    stage.link_light(rim, list(F.meshes) + [o for o in st if o.type == 'MESH' and o.name.startswith('standin_braid')])
+    made['lights'].append(rim)
+    bpy.context.view_layer.update()
+    cam = stage.camera('covercam')
+    fr = solve_frame(cam, eyes_w, flame_w, res, lens=lens, cam_z=cam_z * k, span=span, flame_at=flame_at)
+    cd = cam.data
+    cd.dof.use_dof = True
+    # focus nearer her face than her hands: she is the subject
+    focus_pt = eyes_w.lerp(flame_w, 0.35)
+    cd.dof.focus_distance = abs(focus_pt.y - cam.location.y)
+    cd.dof.aperture_fstop = fstop
+    cd.dof.aperture_blades = 7
+    sc = bpy.context.scene
+    sc.cycles.diffuse_bounces = 2
+    sc.cycles.glossy_bounces = 2
+    looks = [i.identifier for i in sc.view_settings.bl_rna.properties['look'].enum_items]
+    if 'AgX - Base Contrast' in looks:
+        sc.view_settings.look = 'AgX - Base Contrast'
+    out = {'flame_px': [round(v, 1) for v in fr['flame_px']], 'eyes_px': [round(v, 1) for v in fr['eyes_px']],
+           'head_px': [round(v, 1) for v in stage.project(cam, head_w, res)],
+           'camera': {'yaw_deg': yaw, 'lens_mm': lens, 'height_m': round(cam_z * k, 3), 'distance_m': round(fr['distance_m'], 2),
+                      'fstop': fstop, 'focus_m': round(cd.dof.focus_distance, 2)},
+           'light': {'match_point_w': match_w, 'match_cone_to_face_w': face_w, 'cone_deg': face_cone, 'sky': sky, 'moon': moon,
+                     'rim_w': rim_w, 'exposure': exposure,
+                     'note': 'one warm source: a point light at the flame and a cone from the same point towards her face'},
+           'made': made}
+    for nm in ('_scarf', '_braid', '_watch'):
+        if nm in F.__dict__:
+            out[nm[1:]] = F.__dict__[nm]
+    face_px_h = abs(stage.project(cam, eyes_w + Vector((0, 0, 0.07 * k)), res)[1] - stage.project(cam, eyes_w - Vector((0, 0, 0.11 * k)), res)[1])
+    out['face_px_tall'] = round(face_px_h, 0)
+    log.append('cover: camera %.2f m away at %.2f m height, %.0f mm, f/%.1f; flame at (%.0f, %.0f) px, eyes at (%.0f, %.0f) px of %dx%d; '
+               'her face is about %.0f px tall' % (fr['distance_m'], cam_z * k, lens, fstop, fr['flame_px'][0], fr['flame_px'][1],
+                                                   fr['eyes_px'][0], fr['eyes_px'][1], res[0], res[1], face_px_h))
+    if check_self_light:
+        flames = [o for o in made['objects'] if o.name.startswith('match_flame')] + ([place['glow']] if 'glow' in place else [])
+        out['self_light_peak'] = round(stage.lights_off_peak(hide=flames), 4)
+        log.append('cover: lights-off check, brightest pixel %.3f (0 = nothing on her or around her gives off light of its own)' % out['self_light_peak'])
+    stage.render(path, res, samples, exposure=exposure)
+    if crop2x:
+        centre = eyes_w.lerp(flame_w, 0.42)
+        cd.lens = lens * 2.0
+        stage.solve_shift(cam, centre, (res[0] / 2.0, res[1] / 2.0), res)
+        stage.render(crop2x, res, samples, exposure=exposure)
+        cd.lens = lens
+    return out
+
+
+# ---------------------------------------------------------------------------------------------
+# round 1's key frame, unchanged (for comparison: board option --old-key writes key_r1.jpg)
+# ---------------------------------------------------------------------------------------------
+
+def render_key_r1(F, pose, path, res=(1920, 1080), samples=160, log=None, side='left', fstop=1.6,
+                  lens=90.0, candle_w=5.0, match_w=4.0, moon=2.0, sky=1.2, exposure=1.1, yaw=-54.0, wall_back=3.0,
+                  flame_at=(0.64, 0.70), frame=1.9, rim_w=30.0,
+                  standins=('braid', 'lighter', 'pole')):
+    """Round 1's frame: night, three-quarter front from her left at 54 degrees, 90 mm at chest height,
+    the lantern's candle and a match as lights, a bare wall foot far behind (a near-black void), the
+    torus scarf and the open ring of a braid. Kept so that the old and the new cover can be compared."""
     log = log if log is not None else []
     r = posemod.apply(F, pose, log)
     made = posemod.build_props(F, pose, r, log, lit=True)
-    # ROUND1_PROTOCOL 1: the stand-ins (plain shapes): the scarf band at the throat, the braid loop, the
-    # dead plastic lighter on the cobbles by her knee, the 1.80 m pole lying along her line
     k = F.height / 1.66
     st = []
     if 'scarf' in standins:
-        st += stage.standin_scarf_band(F)
+        st += stage.standin_scarf_ring_r1(F)
     if 'braid' in standins:
-        st += stage.standin_braid_loop(F)
+        st += stage.standin_braid_ring_r1(F)
     if 'lighter' in standins:
         st += stage.standin_lighter((-0.25 * k, -0.12 * k), yaw_deg=25)
     if 'pole' in standins:
@@ -39,8 +274,7 @@ def render_key(F, pose, path, res=(1920, 1080), samples=160, log=None, side='lef
     if st:
         posemod._keep_with(F, st)
         log.append('stand-ins: %s' % ', '.join(sorted(standins)))
-    # her front -Y at yaw 0; turn her so the camera (on -Y, looking +Y) sees her three-quarter front
-    yaw = yaw if yaw is not None else (45.0 if side == 'right' else -45.0)          # 'right': we see her right side, the tortoise beyond her knee
+    yaw = yaw if yaw is not None else (45.0 if side == 'right' else -45.0)
     stage.set_yaw(F, yaw)
     for l in made['lights']:
         if l.name.startswith('match_light'):
@@ -48,18 +282,15 @@ def render_key(F, pose, path, res=(1920, 1080), samples=160, log=None, side='lef
     for o in bpy.data.objects:
         if o.type == 'LIGHT' and o.name.startswith('candle'):
             o.data.energy = candle_w
-    # set: cobbles, the foot of a lime-washed wall 1.6 m behind her
     stage.build_street(wall_y=stage.WALL_Y + wall_back, gutter=False)
     stage.world_gradient('#182033', '#2A2F44', strength=sky)
     stage.sun_light('moon_rim', (-0.55, 0.85, 0.55) if side == 'right' else (0.55, 0.85, 0.55),
                     common.hex_to_linear('#B7C3D9'), moon, angle_deg=2.0)
-    # the faintest sky rim: a narrow cool area light behind her, above the shoulder (her back, the
-    # back of the head, the coat's back edge); it lights nothing in front of her
     yr = math.radians(yaw)
-    back = Vector((-math.sin(yr), math.cos(yr), 0))                    # her back direction in the world
+    back = Vector((-math.sin(yr), math.cos(yr), 0))
     head0 = Vector(np.array(F.arm.matrix_world @ F.arm.pose.bones['head'].head))
-    rl = stage.area_light('rim_sky', tuple(head0 + back * 1.1 + Vector((0, 0.4, 0.8))), tuple(head0 + Vector((0, 0, -0.35))),
-                          0.25, common.hex_to_linear('#8FA3C8'), rim_w, size_y=1.6)
+    stage.area_light('rim_sky', tuple(head0 + back * 1.1 + Vector((0, 0.4, 0.8))), tuple(head0 + Vector((0, 0, -0.35))),
+                     0.25, common.hex_to_linear('#8FA3C8'), rim_w, size_y=1.6)
     bpy.context.view_layer.update()
     flame = Vector(posemod.marker_world(made['markers']['lantern']))
     head = Vector(np.array(F.arm.matrix_world @ F.arm.pose.bones['head'].head)) if F.arm else Vector((0, 0, 1.0))
@@ -78,7 +309,7 @@ def render_key(F, pose, path, res=(1920, 1080), samples=160, log=None, side='lef
     cd.shift_x = cd.shift_y = 0
     fx, fy = stage.solve_shift(cam, flame, (res[0] * flame_at[0], res[1] * flame_at[1]), res)
     hx, hy = stage.project(cam, head, res)
-    log.append('key: flame at (%.0f, %.0f) px, head at (%.0f, %.0f) px of %dx%d' % (fx, fy, hx, hy, res[0], res[1]))
+    log.append('key (round 1 frame): flame at (%.0f, %.0f) px, head at (%.0f, %.0f) px of %dx%d' % (fx, fy, hx, hy, res[0], res[1]))
     cd.dof.use_dof = True
     cd.dof.focus_distance = (head - cam.location).length * 0.5 + (flame - cam.location).length * 0.5
     cd.dof.aperture_fstop = fstop
@@ -89,3 +320,6 @@ def render_key(F, pose, path, res=(1920, 1080), samples=160, log=None, side='lef
     sc.view_settings.look = 'AgX - Base Contrast' if 'AgX - Base Contrast' in [i.identifier for i in sc.view_settings.bl_rna.properties['look'].enum_items] else sc.view_settings.look
     stage.render(path, res, samples, exposure=exposure)
     return {'flame_px': (fx, fy), 'head_px': (hx, hy), 'made': made}
+
+
+render_key = render_key_r1          # the name round 1's callers used

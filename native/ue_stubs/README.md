@@ -20,6 +20,7 @@ native/mock_compile.sh --no-lint            # compiles only
 native/mock_compile.sh --selftest           # mutation self-test (every injected error must be caught)
 python3 native/ue_stubs/uht_lint.py         # the lint alone
 python3 native/ue_stubs/uht_lint.py --refresh-names   # re-download the inherited-name lists (network)
+python3 native/ue_stubs/check_evidence.py   # the facts' build-evidence lines against git history (also a lint check)
 ```
 
 Output: a PASS/FAIL table per file x {clang++, g++} x {wide, format}, plus `fallback`, `cand-a`, `cand-b`, `cand-ab` columns; compiler logs in
@@ -36,7 +37,8 @@ Exit status is non-zero on any compile failure or lint ERROR. A full run takes a
 | `include/` | Build output (git-ignored). Engine include paths: `CoreMinimal.h`, `GameFramework/HUD.h`, `Components/...`. `include/uht/` holds the `X.generated.h` stand-ins for the shell headers. |
 | `uht_lint.py` | UHT/UBT-ish lint (list of checks at the top of the file). |
 | `inherited_names.json` | Reflected member names of `UObject`, `AActor`, `AInfo`, `AGameModeBase`, `AController`, `APlayerController`, `AHUD` from Epic's Python reference (so the name-collision check runs offline). |
-| `selftest.sh` | Mutation self-test. |
+| `check_evidence.py` | Checks every "compiled in PC round N, commit `<hash>`, `Shell/<file>:<line>`" line of the facts against git history (the cited line of the cited commit must hold the member's name). Run by the lint as `facts-evidence`. |
+| `selftest.sh` | Mutation self-test (see "The self-test" below). |
 | `../mock_compile.sh` | The driver. |
 
 ## What the two modes and the flags mean
@@ -71,8 +73,13 @@ Exit status is non-zero on any compile failure or lint ERROR. A full run takes a
   `-Wshadow` (g++: a local or parameter that shadows a member, inherited ones included - MSVC C4456-C4459 are
   errors in Unreal), clang `-Wshadow-all`, `-Wundef` (C4668), `-Wformat=2`, `-Wreturn-type`,
   `-Wunused-variable`, `-Wuninitialized` / clang `-Wsometimes-uninitialized`, `-Wfloat-conversion`,
-  clang `-Wimplicit-float-conversion` (double -> float), clang `-Wshorten-64-to-32`, `-Wsign-conversion`.
-  Policy: an explicit cast at every narrowing site (Unreal 5 math is double).
+  clang `-Wimplicit-float-conversion` (double -> float, and - through its sub-group
+  `-Wimplicit-int-float-conversion` - an `int32` that becomes a `float`, e.g. `Frames / Fps`), clang
+  `-Wshorten-64-to-32`, `-Wsign-conversion`.
+  Policy: an explicit cast at every narrowing site (Unreal 5 math is double). **MSVC does not help here:**
+  UnrealBuildTool compiles the module with `/wd4244 /wd4267` (PC round 10, `core9/REPORT.md`), so shell code
+  written on the PC can build with 0 warnings there and still fail this gate on an implicit conversion (round 11's
+  `SunturnSkelTest.cpp` did: `float(Dump.NumFrames) / Dump.Fps` is the fix).
 - Deprecated engine API: facts members with `"deprecated": "<version>"` (the real engine has
   `UE_DEPRECATED(<version>, ...)`) are declared `[[deprecated]]`, and `-Werror=deprecated-declarations` makes any
   use an error, in templates too once they are instantiated. MSVC only warns (C4996), but Unreal removes deprecated
@@ -93,10 +100,12 @@ and casting what it uses:
   headers of enums used in its signatures. Everything else is forward-declared. E.g. `SpotLightComponent.h`
   pulls in `PointLightComponent.h` (base class), but `PlayerController.h` does not provide `FKey`/`EKeys`
   (`InputCoreTypes.h`), and no component header provides another unrelated component.
-- Only constructors listed in the facts exist. `FVector`, `FRotator`, `FQuat`, `FTransform`, `FLinearColor`
-  have **no default constructor** here (the engine has one); `FString`, `FName` cannot be built from a narrow
+- Only constructors listed in the facts exist. `FVector`, `FRotator`, `FQuat`, `FTransform`
+  have **no default constructor** here (the engine has one; `FLinearColor()` exists since PC round 9 compiled
+  `FLinearColor TintColor;` - its components count as uninitialised); `FString`, `FName` cannot be built from a narrow
   literal (the engine has an ANSI constructor); `FMath::Clamp/Min/Max` take one type `T` (UE5 also has mixed
-  float/double overloads); `FMath::Sin/Cos/...` take `float` only. Use explicit casts.
+  float/double overloads); `FMath::Sin/Cos/...` take `float` only; `FMath::Max3` and `FMath::Fmod` take **exactly**
+  `float` arguments (no implicit conversion: the only form a real build compiled). Use explicit casts.
 - Default arguments that are not literals are replaced by `stub_def<T>()`, so the stubs do not have to
   declare constants such as `FLinearColor::Black` that the facts do not list.
 - C++ access levels from the facts notes: `AActor::BeginPlay/EndPlay` protected, `FKey::KeyName` private,
@@ -136,6 +145,32 @@ and casting what it uses:
   other or `FReferenceSkeleton` (stricter than the engine where the report is silent). `UStreamableRenderAsset` (base of
   `UStaticMesh` and `USkinnedAsset`, no member) is a guarded snippet shared by both headers. Self-test cases
   `skeleton-only-forward-declared`, `skeleton-include-lint`, `bone-space-localspace`, `deprecated-setskeletalmesh`.
+- Rounds 9 and 11 of the PC run (`[real build 2026-11-27, round 9]` / `[... round 11]`, `docs/UE_API_FACTS.md` §2f;
+  bug B-019) were written on the PC, so the shell used engine calls before the facts knew them, and the PC reports quote
+  no declaration for most of them. Each such member is therefore declared in **the one call form the real build
+  compiled** and nothing wider - one arity, no default argument, no second overload (facts: "VERIFIED call form", with
+  the commit and the shell file and line in the note):
+  `FMath::Max3(float, float, float)`, `FMath::Fmod(float, float)` (both through `stub_detail::exactly<float>`: another
+  argument type, or a mix, does not compile); `FString::FindChar(TCHAR, int32&)`, `Mid(int32)`, `EndsWith(const
+  FString&)`, `static Join(const TArray<FString>&, const TCHAR*)`, `Reset()`; `TArray::AddUnique(const ElementType&)`
+  (KNOWN: its return type is from memory), `Init(const ElementType&, SizeType)` and the `std::initializer_list`
+  constructor; `FLinearColor()` and `Equals(const FLinearColor&)`; `FQuat::GetNormalized()`, `RotateVector(FVector)`;
+  `FTransform::operator*(const FTransform&)`, `GetScale3D()`, `GetRelativeTransform(const FTransform&)`;
+  `FRotator::ToString()`; `USceneComponent::GetRelativeLocation()` (KNOWN: the declaring class is from memory).
+  So `Mid(Start, Count)`, `EndsWith(Suffix, ESearchCase::...)`, `Equals(Colour, Tolerance)`, `GetNormalized(Tolerance)`,
+  `Reset(Size)` or `Max3` of three doubles **fail here** although the engine very probably has them: nobody has seen
+  them compile. Widen a stub only together with the fact and its evidence line (and update the self-test case that
+  proves the narrow form). From the engine headers quoted by round 11: `USkinnedMeshComponent::ShowMaterialSection(int32,
+  int32, bool, int32)` (`SkinnedMeshComponent.h:2181`) and `ShowAllMaterialSections(int32)` (`:2185`, return type ours).
+- **`TArray` has bodies** (trivial ones; `handwritten/_stub/containers.h`), every other handwritten template is
+  declarations only. Round 11 compiled `TArray<FShot> Shots;` with `FShot` in an unnamed namespace: the engine defines
+  `TArray` in its header, so an element type of internal linkage works there, while a declaration-only member makes
+  clang end the translation unit with "used but not defined in this translation unit, and cannot be defined in any
+  other translation unit because its type does not have linkage" (it shows only once every other error in the file is
+  gone). The bodies add no accepted form. `TMap` / `TSet` are still declarations only: with such a type they fail.
+- `TWeakObjectPtr` is still provided by `UObject/WeakObjectPtrTemplates.h` only. Round 11's `SunturnSkelTest.cpp` uses it
+  without that include and builds on the PC (the engine reaches the template through other headers); here it fails, on
+  purpose, like `Cast` without `UObject/UObjectGlobals.h`: the fix is the include, in the shell.
 - `FGCObject` (facts entry, KNOWN, **internal only**) lives in `UObject/GCObject.h` (CoreUObject) and is abstract
   with its two pure virtuals (`AddReferencedObjects(FReferenceCollector&)`, `GetReferencerName() const`), as in
   UE 5.x; `FStandaloneCompositeFont` overrides both. Deriving from it without them fails to compile.
@@ -184,6 +219,11 @@ and casting what it uses:
   compile fails too ("incomplete type").
 - Use of deprecated engine API recorded in the facts (self-test case `deprecated-engine-api`: the deprecated
   `FSlateFontInfo(path, size)` constructor).
+- A build-evidence line in the facts that is not true (lint `facts-evidence`, `check_evidence.py`): a note that says
+  "compiled ... in PC round N, commit `<hash>`, `Shell/<file>:<line>`" is checked against that commit; a slipped line
+  number or a call that is not there is an ERROR. (The check found one in the very catch-up that introduced it: a
+  line number taken from the current file instead of the cited commit.) It does not prove that the build happened;
+  that remains the PC report's word.
 
 ## What it cannot catch (be realistic)
 
@@ -204,6 +244,22 @@ and casting what it uses:
 - The lint's local/parameter extraction for the name-collision check is heuristic (regex); it can miss a
   declaration written in an unusual style.
 
+## The self-test
+
+`native/mock_compile.sh --selftest` (`selftest.sh`) first runs the mock compile once over the **unmodified** sources
+(the baseline), then injects one error per case into a copy and runs the mock compile on the mutated file. A case is
+**CAUGHT** only when (1) the run fails, (2) the expected diagnostic is in its logs or lint output, and (3) that
+diagnostic is **not** in the baseline. (3) matters when a target does not pass unmodified: a red file exits non-zero
+whatever is injected, so only the new text is a proof; such cases are marked `CAUGHT*` and the file is named under the
+table. A case whose expected text is already in the baseline is `VACUOUS` and counts as not caught. The last case
+mutates the facts instead of the shell (a build-evidence line number moved by one, `facts-evidence-slipped-line`); it
+needs git history and is skipped, not counted, in an extract without it (`tools/ci/gate.sh --head`).
+
+Every stub family has at least one case that proves a wrong use fails; the members that are declared in one call
+form only (see "Rounds 9 and 11" above) also have a case named `...-not-in-facts` that proves the wider form does
+**not** compile. Such a case is the tripwire for a stub that was widened without evidence: change it only together
+with the fact.
+
 ## How to add a newly verified API
 
 1. Verify it. Best evidence: a real engine build or the real header (a helper session on the owner's PC; quote
@@ -212,11 +268,23 @@ and casting what it uses:
    (`https://dev.epicgames.com/documentation/en-us/unreal-engine/python-api/class/<Name>`, cache under `/tmp`)
    and find the reflected name. Non-reflected C++ can only be KNOWN, and only with a concrete reason.
 2. Add it to **both** `docs/ue_api_facts.json` (atomic write: temp file, `json.loads` check, rename; keep
-   `indent=1, ensure_ascii=False`) and `docs/UE_API_FACTS.md`, with the right label and a note saying where the
-   evidence is. Then run `/opt/sunturn/venv/bin/python pipeline/tests/test_setup.py` (must stay green).
+   `indent=1, ensure_ascii=False` and the file's mode: `mkstemp` makes 0600) and `docs/UE_API_FACTS.md`, with the right
+   label and a note saying where the evidence is. Then run `/opt/sunturn/venv/bin/python pipeline/tests/test_setup.py`
+   (must stay green).
+   When the evidence is "the PC build compiled this call" and no engine declaration is quoted: record **the call form
+   that compiled and nothing wider**, and write the evidence in the checked grammar - `compiled by MSVC against UE
+   5.8.4 in PC round N, commit <hash>, Shell/<File>.cpp:<line>` (more lines: ` and :<line>`; the line number is the one
+   **in that commit**, `git show <hash>:Sunturn/Source/Sunturn/Shell/<File>.cpp`, not the one in today's file) - then
+   say what is not verified. `python3 native/ue_stubs/check_evidence.py` must report 0 false.
 3. If it is a member of a class that `gen_stubs.py` already maps to a header, nothing else is needed: the next
    `mock_compile.sh` run regenerates the stubs. A new class needs an entry in `HEADERS` (include path, the
    headers it really needs, forward declarations); a new enum needs its C++ shape in `ENUMS`; a template member
    needs `TEMPLATE_MEMBERS`; a core template or macro goes into `handwritten/` (keep it minimal).
 4. Never add something to the stubs only to make the compile pass. If it cannot be verified, it stays out and
    the shell must not use it (or must use it behind a documented, compiling fallback).
+5. Add a self-test case that proves a wrong use of the new member still fails (and, for a member declared in one
+   call form only, a `...-not-in-facts` case for the form you left out). `native/mock_compile.sh --selftest` must
+   catch every case.
+6. A red gate after a PC round is not always a stale stub. If the PC-written code breaks one of the gate's own
+   rules (an include the file does not write itself, an implicit narrowing conversion, non-ASCII bytes), the stubs
+   stay as they are and the shell line is fixed: report it, do not model around it.

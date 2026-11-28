@@ -143,7 +143,7 @@ def study(which, width, parallax_only=False, play=True, extra=None):
                              title='%s - each layer alone (on a checker), then the composite' % name)
             sheets.thumbs_values(r['final'], os.path.join(OUT, out_name + '_values.jpg'),
                                  title='%s: 160 px, 96 px, OKLab L, five values' % name)
-            if which == 'a' and play:
+            if which == 'a' and play and not spec.get('poster'):
                 ps = copy.deepcopy(spec)
                 ps['lamps'] = [spec['play_lamp']]
                 rp = crop0(compose.compose(ps, pd, exclude=()))

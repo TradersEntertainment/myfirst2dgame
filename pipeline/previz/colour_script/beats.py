@@ -103,7 +103,7 @@ BEATS = [
          sky_override="N3",
          title_tr="İlk dikiş: ikinci yoğurma sesi", title_en="The first seam: the second rhythm of kneading",
          camera="game",
-         pools=[("lavender", BAKERY_DOOR_X - 1.1, 1.5, 300, 2.6), ("night", BAKERY_DOOR_X + 1.1, 1.5, 300, 2.6)],
+         pools=[("lavender", BAKERY_DOOR_X - 1.1, 1.5, 1200, 2.6), ("night", BAKERY_DOOR_X + 1.1, 1.5, 1200, 2.6)],
          practicals=[],   # no electric light within reach of a seam (SAATLI V37); the pools are the only colour
          windows=(0.0, "none"), figures=[("lale", BAKERY_DOOR_X - 2.4, 1.6), ("karalti", BAKERY_DOOR_X + 1.6, 2.2)],
          wall_L=0.14, sky_gain=0.6, mean_target=(0.24, 0.32), key="çevrilmiş gök, şafak / the turned sky, dawn", key_hex="#958EA2",
@@ -144,7 +144,7 @@ BEATS = [
          pools=[("night", 2.5, 1.6, 30, 2.4)],
          practicals=[POLE + (40,)],
          windows=(0.55, "warm"), figures=[("neighbour", 1.6, 0.6), ("neighbour", 3.0, 0.4)],
-         wall_L=0.18, mean_target=(0.19, 0.24), key="mutfak pencereleri / kitchen windows", key_hex="#FFC27E",
+         wall_L=0.21, mean_target=(0.20, 0.26), key="mutfak pencereleri / kitchen windows", key_hex="#FFC27E",
          feel_tr="Kasaba içeriden yanıyor; karanlıkta bir sofra kuruluyor.",
          feel_en="The town is lit from inside; a table is being laid in the dark."),
     dict(id="CS11", act="II", story="day 16, first rain", date="2004-10-21", time="18:20", face="akşam (yağmur)",
@@ -169,7 +169,7 @@ BEATS = [
     dict(id="CS13", act="III", story="27.2", date="2004-10-31", time="05:17", face="gece (saatler geri)",
          title_tr="Saatler geri: kuleden, durakta bir kız", title_en="Clocks back: from the belfry, a girl at the stop",
          camera="belfry",
-         pools=[], practicals=[("bulb", BUS_STOP_X, -1.0, 2.45, 150)],
+         pools=[], practicals=[("bulb", BUS_STOP_X, -1.0, 2.45, 400)],
          windows=(0.6, "warm"), figures=[("girl", BUS_STOP_X - 0.4, -1.1)],
          wall_L=0.26, mean_target=(0.25, 0.31), key="ay, gümüş / the moon, silver (ART #B7C3D9, see 6.1)",
          key_hex="#809FD7",
@@ -181,7 +181,7 @@ BEATS = [
          # bakery = rose, 20.00 lit from Cevdet's door = blue); seven door flames lit at the real sunset 17:00
          # (honey band 15:30-19:30) in the thresholds' niches (STORY 39.3)
          pools=[("honey", LANTERN_X, LANTERN_Z, 22, 1.8), ("rose", BAKERY_DOOR_X + 1.6, 3.0, 140, 3.0),
-                ("blue", 11.6, 3.0, 220, 3.2)],
+                ("blue", 11.6, 3.0, 400, 3.4)],
          practicals=[("flame", x, 2.95, 2.35, 3) for x in (-12.4, -8.8, -5.2, 2.2, 5.0, 8.6, 11.8)],
          windows=(0.04, "warm"), figures=[("lale", -0.9, 2.2)],
          wall_L=0.08, mean_target=(0.12, 0.17), key="onun feneri, kapanan / his lantern, closing", key_hex="#FFB347",

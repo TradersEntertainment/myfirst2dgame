@@ -201,16 +201,17 @@
   },
   {
    "id": "CS09",
-   "mean_L": 0.1663313067452477,
+   "mean_L": 0.1745950510527943,
    "p5_L": 0.06923949790124433,
-   "p98_L": 0.32935848266904416,
-   "chroma_mean": 0.014017270517499257,
+   "p98_L": 0.33566667214614965,
+   "chroma_mean": 0.015378837425324463,
    "chroma_p99": 0.044838865965443536,
-   "chromatic_share": 0.04020424836601307,
-   "dominant_hue": 139.0,
-   "dominant_band_share": 0.5565941881731356,
-   "light_hues": 1,
+   "chromatic_share": 0.06580246913580247,
+   "dominant_hue": 26.0,
+   "dominant_band_share": 0.5083255159474672,
+   "light_hues": 2,
    "light_hue_bins": [
+    "0-60",
     "120-150"
    ],
    "key_hex": "#8AFFC8",
@@ -221,22 +222,20 @@
     0.12,
     0.17
    ],
-   "in_target": true
+   "in_target": false
   },
   {
    "id": "CS10",
-   "mean_L": 0.24698643885043275,
-   "p5_L": 0.1542094740776424,
-   "p98_L": 0.6464564368914074,
-   "chroma_mean": 0.01888561937920021,
-   "chroma_p99": 0.10206902254839474,
-   "chromatic_share": 0.051557343234323434,
-   "dominant_hue": 249.0,
-   "dominant_band_share": 0.3736747349469894,
-   "light_hues": 1,
-   "light_hue_bins": [
-    "240-270"
-   ],
+   "mean_L": 0.24094459482012714,
+   "p5_L": 0.13972152293805445,
+   "p98_L": 0.6706205976980324,
+   "chroma_mean": 0.018183001026791965,
+   "chroma_p99": 0.09314884482343233,
+   "chromatic_share": 0.05089727722772277,
+   "dominant_hue": 91.0,
+   "dominant_band_share": 0.29544072948328265,
+   "light_hues": 0,
+   "light_hue_bins": [],
    "key_hex": "#FFC27E",
    "key_hue": 68.48925147421112,
    "key_C": 0.11013101496885114,
@@ -245,7 +244,7 @@
     0.19,
     0.24
    ],
-   "in_target": false
+   "in_target": true
   },
   {
    "id": "CS11",
@@ -299,14 +298,14 @@
   },
   {
    "id": "CS13",
-   "mean_L": 0.28993558763836025,
+   "mean_L": 0.29677066092686566,
    "p5_L": 0.18287775469961712,
-   "p98_L": 0.36967872742098956,
-   "chroma_mean": 0.023601345133707905,
-   "chroma_p99": 0.04130006356680737,
-   "chromatic_share": 0.14357253086419752,
+   "p98_L": 0.49581962278107383,
+   "chroma_mean": 0.023402246490074392,
+   "chroma_p99": 0.042925688445630925,
+   "chromatic_share": 0.14890432098765433,
    "dominant_hue": 265.0,
-   "dominant_band_share": 0.9288439834470898,
+   "dominant_band_share": 0.9015960203129858,
    "light_hues": 1,
    "light_hue_bins": [
     "240-270"
@@ -323,17 +322,17 @@
   },
   {
    "id": "CS14",
-   "mean_L": 0.17227791099888506,
+   "mean_L": 0.18205965296792734,
    "p5_L": 0.06923949790124433,
-   "p98_L": 0.34972474945793475,
-   "chroma_mean": 0.0179180382824775,
-   "chroma_p99": 0.05527452828531446,
-   "chromatic_share": 0.0866214859437751,
-   "dominant_hue": 56.0,
-   "dominant_band_share": 0.4047136095817637,
+   "p98_L": 0.4215901026374194,
+   "chroma_mean": 0.01886837739263264,
+   "chroma_p99": 0.06067144141314879,
+   "chromatic_share": 0.11862654320987655,
+   "dominant_hue": 40.0,
+   "dominant_band_share": 0.581696370495642,
    "light_hues": 1,
    "light_hue_bins": [
-    "30-90"
+    "0-90"
    ],
    "key_hex": "#FFB347",
    "key_hue": 72.10457514085473,
@@ -371,14 +370,14 @@
   },
   {
    "id": "CS16",
-   "mean_L": 0.45083612265981016,
-   "p5_L": 0.200170880557882,
+   "mean_L": 0.4193165902640833,
+   "p5_L": 0.17423443783643827,
    "p98_L": 0.7215072705478148,
-   "chroma_mean": 0.027070172398039702,
+   "chroma_mean": 0.025225589557234102,
    "chroma_p99": 0.06167731848440643,
-   "chromatic_share": 0.47216820987654323,
-   "dominant_hue": 60.0,
-   "dominant_band_share": 0.5357802363015377,
+   "chromatic_share": 0.42521604938271607,
+   "dominant_hue": 243.0,
+   "dominant_band_share": 0.5134281773971111,
    "light_hues": 2,
    "light_hue_bins": [
     "30-90",
@@ -389,8 +388,8 @@
    "key_C": 0.06829083901947176,
    "night": false,
    "target": [
-    0.4,
-    0.52
+    0.38,
+    0.46
    ],
    "in_target": true
   }
@@ -496,10 +495,10 @@
   },
   {
    "pair": "CS08-CS09",
-   "dL": 0.233,
+   "dL": 0.225,
    "dom_hues": [
     277,
-    139
+    26
    ],
    "key_hues": [
     318,
@@ -510,10 +509,10 @@
   },
   {
    "pair": "CS09-CS10",
-   "dL": 0.081,
+   "dL": 0.066,
    "dom_hues": [
-    139,
-    249
+    26,
+    91
    ],
    "key_hues": [
     162,
@@ -524,9 +523,9 @@
   },
   {
    "pair": "CS10-CS11",
-   "dL": 0.08,
+   "dL": 0.086,
    "dom_hues": [
-    249,
+    91,
     252
    ],
    "key_hues": [
@@ -552,7 +551,7 @@
   },
   {
    "pair": "CS12-CS13",
-   "dL": 0.106,
+   "dL": 0.099,
    "dom_hues": [
     276,
     265
@@ -566,10 +565,10 @@
   },
   {
    "pair": "CS13-CS14",
-   "dL": 0.118,
+   "dL": 0.115,
    "dom_hues": [
     265,
-    56
+    40
    ],
    "key_hues": [
     262,
@@ -580,9 +579,9 @@
   },
   {
    "pair": "CS14-CS15",
-   "dL": 0.318,
+   "dL": 0.308,
    "dom_hues": [
-    56,
+    40,
     42
    ],
    "key_hues": [
@@ -594,17 +593,17 @@
   },
   {
    "pair": "CS15-CS16",
-   "dL": 0.039,
+   "dL": 0.071,
    "dom_hues": [
     42,
-    60
+    243
    ],
    "key_hues": [
     56,
     69
    ],
-   "fail_measured": true,
-   "fail_declared": true
+   "fail_measured": false,
+   "fail_declared": false
   }
  ],
  "night": [
@@ -650,20 +649,19 @@
   },
   {
    "id": "CS09",
-   "light_hues": 1,
+   "light_hues": 2,
    "bins": [
+    "0-60",
     "120-150"
    ],
-   "band_share": 0.557,
-   "ok": false
+   "band_share": 0.508,
+   "ok": true
   },
   {
    "id": "CS10",
-   "light_hues": 1,
-   "bins": [
-    "240-270"
-   ],
-   "band_share": 0.374,
+   "light_hues": 0,
+   "bins": [],
+   "band_share": 0.295,
    "ok": false
   },
   {
@@ -682,24 +680,24 @@
    "bins": [
     "240-270"
    ],
-   "band_share": 0.929,
+   "band_share": 0.902,
    "ok": false
   },
   {
    "id": "CS14",
    "light_hues": 1,
    "bins": [
-    "30-90"
+    "0-90"
    ],
-   "band_share": 0.405,
+   "band_share": 0.582,
    "ok": false
   }
  ],
  "summary": {
-  "adjacent_fail_measured": 1,
-  "adjacent_fail_declared": 1,
+  "adjacent_fail_measured": 0,
+  "adjacent_fail_declared": 0,
   "night_frames": 9,
-  "night_fail": 4,
+  "night_fail": 3,
   "mean_in_target": 14
  }
 }

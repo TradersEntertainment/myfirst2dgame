@@ -484,5 +484,6 @@
    "status": "present",
    "how": "no press light in the scene file"
   }
- ]
+ ],
+ "poster": true
 }
