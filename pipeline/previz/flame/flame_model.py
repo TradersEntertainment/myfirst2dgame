@@ -404,12 +404,13 @@ def shade_card(p, ftype, res=(96, 108), layer='body', seed=1, time_s=0.0):
                 # climbs with the height: the base is shared, only the noise's peaks reach high), deeper
                 # orange, no blue, no dark zone
                 Rf = 0.55 * hl
-                sheet = smoothstep(-0.03, 0.06, yn) * (1 - smoothstep(0.35, 1.0, np.abs(Xb) / (Rf * (1 - 0.35 * yc))))
+                sheet = smoothstep(-0.03, 0.06, yn) * (1 - smoothstep(0.35, 1.0, np.abs(Xb) / (Rf * (1 - 0.35 * yc)))) \
+                    * (1 - smoothstep(0.80, 0.98, np.abs(X)))      # off the card's sides: no clipped hard edge
                 n1 = vnoise2(X * 6.0, Y * 0.9 - time_s * 3.2, seed + 5)
-                n2 = vnoise2(X * 13.0, Y * 2.4 - time_s * 6.0, seed + 9)
+                n2 = vnoise2(X * 9.0, Y * 2.4 - time_s * 6.0, seed + 9)
                 field = 0.65 * n1 + 0.35 * n2
                 thr = 0.02 + 0.85 * yc ** 1.5
-                body_w = sheet * smoothstep(thr - 0.10, thr + 0.10, field + 0.25 * (1 - yc) ** 3) \
+                body_w = sheet * smoothstep(thr - 0.18, thr + 0.18, field + 0.25 * (1 - yc) ** 3) \
                     * (1 - smoothstep(0.90, 1.1, yn))
                 cov = body_w
                 col = (np.array(DEEP)[None, None] * (0.45 + 0.45 * yc[..., None])

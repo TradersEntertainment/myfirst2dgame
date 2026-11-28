@@ -397,6 +397,39 @@ files (`D:\Gundondu_Arsiv\`; their links expire 2026-11-28 ~20:30 UTC), then `m0
   wait. Queued for it: feel lab rounds 0 and A (after the green gate), M0 packaging, the surreal generation brief,
   `lokum_pc_round.md`.
 
+## 2h. 2026-11-28, mid-morning — the owner wants generated backgrounds that answer; two PC sessions; restarts (READ THIS FIRST)
+
+- **The owner (2026-11-28):** *"Bana attığın görsellerdeki arka planlar hiç estetik değil. Tripo kullanmayı dene."*
+  and *"Hazır Tripo'dan yaparken arka plan etkileşimli şeyler de olabilir."* Decided in `DIRECTOR_NOTES.md` §21:
+  backgrounds are assembled from GENERATED pieces and lit by us; every street holds things that answer (lamps,
+  signs, a bell, shutters, awnings, laundry, a cat). The plain graphic look is NOT his taste.
+  Kit: `docs/design/env/street_kit_round1.json` (24 pieces). PC brief: `docs/handoff/briefs/street_tripo_pc.md`.
+- **Two helper sessions on the owner's PC, both in C:\Sunturn:**
+  - the EARLIER one (`session_01KvFQytNkJcHtABVGxQo5dK`, auto mode, holds the owner's typed credit approval, its
+    context nearly full): asked to GENERATE the 24 pieces only and push after every three
+    (`pipeline/_explore/street_kit/round1/`);
+  - the FRESH one (`session_01KvFQyru3eNSCmxyiVXooxR`, default permission mode: **it waits for the owner's click on
+    every command until he sets it to Auto**; it refuses to spend credits without his word typed there, correctly):
+    asked to assemble and render the street (dusk first, then the arrival's night, then a six-second clip:
+    `pipeline/previz/street/`, `previews/street/`), then the feel-lab rounds 0 and A on the gate-checked commit
+    (`9ae78f1`; build inputs unchanged since: `git diff --stat 9ae78f1..HEAD -- Sunturn native` prints nothing).
+  When the first dusk frame arrives: LOOK at it, send notes, show the owner.
+- **The heroine's four surreal directions are delivered** (§21; sheet `previews/character/lale_surreal_yonler.jpg`;
+  the owner was asked one question: is the girl with the suitcase on the wall, her shadow by firelight, the heart of
+  the game or too much?). Next for her: our silhouette (the bell coat, the braid loop) as the design, the generator
+  for the richness (`docs/handoff/briefs/lale_surreal_pc.md`, `docs/design/character/lale_surreal_gen.json`: not sent
+  yet; wait for the owner's answer and for the street's first frames).
+- **The Linux machine restarted several times this morning** (probably out of memory). Rule: at most two
+  render-capable jobs and one build at a time. A workflow cut by a restart is resumed with
+  `Workflow({scriptPath, resumeFromRunId, args})` (finished agents come from cache; the arguments of a cut run are
+  NOT saved anywhere except this session's transcript: `scratchpad/wf_args_recovered.json` shows how they were dug
+  out). Running now: feel lab phase B in `/home/user/wt/feel-b` (`tools/workflows/sunturn-feel-lab-B.js`; its strike
+  engineer returned an empty report: the review and close stages must read the code), `flame-book`'s close (resumed),
+  the gate catch-up's verifier (resumed). Finished and unread by the director: `quality__lale-body.md` (springs:
+  strangers' second round 5/5 for the tuned strips; decisions asked in its last section). Parked: the realistic
+  round-2 studio (`pipeline/character/mvinput*.py`, unfinished) and `vistas-canon-round` (to be re-scoped: the
+  canon's skies and the land as data for the generated town).
+
 ## 3. State of the work
 
 ### Finished and verified here

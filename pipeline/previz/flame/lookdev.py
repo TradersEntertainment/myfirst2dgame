@@ -302,7 +302,13 @@ def oven_mouth(b, seed, half_w=1.2, y_lo=None, y_hi=None, tex=(128, 144)):
     nt.links.new(mr.outputs['Result'], em.inputs['Strength'])
     nt.links.new(em.outputs[0], o.inputs['Surface'])
     fr.box('oven_embers', (0.5, 0.03, 0.18), emb, (b[0], y0 + 0.005, b[2] + 0.37))
-    return OvenRig(b, seed, ember_top=y0 + 0.02, tex=tex)
+    rig = OvenRig(b, seed, ember_top=y0 + 0.02, tex=tex)
+    # the fire's lights do not light the front wall: its arch reveal, grazed by them, still drew a thin
+    # orange line round the mouth that read as a neon outline (close-out review 2026-11-28). The inside
+    # (floor, back, embers) stays lit; the mouth reads by the fire behind it, as a dark arch.
+    for r in rig.tongues:
+        r.exclude_own(ob)
+    return rig
 
 
 # ------------------------------------------------------------------------------------------------ sheets
