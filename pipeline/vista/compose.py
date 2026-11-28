@@ -815,9 +815,11 @@ def add_boats(L, cam, spec, state):
             if 0 <= ix < L.shape[1] and 0 <= iy < L.shape[0]:
                 tt = math.exp(-3.912 * d[k] / spec['atmosphere']['visibility_m'])
                 lum = b.get('nits', 40.0) * tt
-                for dy in range(0, 4):
-                    if iy + dy < L.shape[0]:
-                        L[iy + dy, ix] += COLDWHITE * lum * (1.0 if dy == 0 else 0.10 / dy)
+                sz = max(1, int(round(cam.w0 / 960.0)))          # >= 2 px at 1920 (P11)
+                for dx in range(sz):
+                    for dy in range(0, 4 * sz):               # the lamp and its short vertical reflection
+                        if iy + dy < L.shape[0] and ix + dx < L.shape[1]:
+                            L[iy + dy, ix + dx] += COLDWHITE * lum * (1.0 if dy < sz else 0.12 * sz / dy)
     return L
 
 

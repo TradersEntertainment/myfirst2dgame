@@ -97,8 +97,9 @@ that closes like a hand. Rules:
 
 ## 3. The story frame
 
-**Saatli**, a small Aegean-Anatolian town with a clock tower, some decades ago: oil lamps, gas lamps, wind-up
-clocks; the year is never stated.
+**Saatli**, a small Aegean-Anatolian town with a clock tower, in the autumn of 2004 (the year is never shown
+on screen). The town has electricity; the candle lantern is his habit and the wind-up clocks are his trade.
+(Corrected 2026-11-28, canon P-C3: not "some decades ago", no oil or gas lamps as the town's light.)
 
 **Grandfather** was the town's *muvakkit* — its timekeeper, the man who set the tower clock by the sun and
 every watch in town by the tower. He belonged to the last generation that still knew the old hours: in the
@@ -118,8 +119,9 @@ every sunset, and none of the neighbours has had the heart to put it out. She ca
 fire on a taper instead, and carries his evening with her.
 
 **Lokum** is a tortoise older than Lale's mother, grandfather's since he was a boy; a small brass candle
-lantern is strapped to his shell so that he can be found in the garden after dark — the way the gardens of
-Sadabad were lit in the Tulip Era, by candles on the backs of tortoises wandering among the tulips. (The
+lantern is strapped to his shell so that he can be found in the garden after dark — the way, they say
+(*derler ki*; the game never names a palace or a date), gardens were once lit on tulip nights, by candles on
+the backs of tortoises wandering among the flowers. (The
 heroine's name, Lale, is the tulip. This image is the oldest thing in the design and it is ours by
 inheritance: use it with dignity.) He is a real animal and behaves like one: slow, stubborn, unsentimental,
 there.
@@ -184,7 +186,7 @@ time-shift sphere games: light, not a globe.
    Composition keeps it from becoming clutter: detail gathers where life is and where the eye is led, and the
    surfaces between are never blank - they have wear, grain, mended places, light.
 6b. **The art stands in front.** This is a game people should stop playing to look at. Every chapter has a
-   signature art motif from its own culture that the frames are built around (İznik-blue tile and hand-painted
+   signature art motif from its own culture that the frames are built around (Kütahya tile and hand-painted
    shop signs; carved tuff and woven colour; painted reliefs and reed; sgraffito, iron and gaslight;
    lacquer, paper and snow; tarred wood, brass and aurora), and at least three frames designed as posters.
    Nothing is shown to the owner or shipped that was not composed: no placeholder, no grey box, no

@@ -407,7 +407,7 @@
   "override": {
    "atmosphere": {
     "name": "still, cold (the fortieth day)",
-    "visibility_m": 45000,
+    "visibility_m": 40000,
     "k_rgb": [
      0.75,
      1.0,
@@ -535,12 +535,60 @@
    "glint_gain": 1.0,
    "stroke_far_px": 2.5,
    "stroke_near_px": 26.0
-  }
+  },
+  "moon_legible": 0.035
  },
  "notes_2026_11_28": [
   "eye +0.8 m (standing): the parapet drops to the bottom ~10 %; the roofs below show between it and the plain",
   "Lale moved to x ~0.33, facing the sun across open space; her silhouette re-drawn (near._lale_seated)",
   "kirk_5dec keeps the SAME camera as 14 Nov on purpose: the sight-marks and the island are the fixed ruler the sun walks along; the centred sun is the climax, the island and Lale the counterweights",
   "kirk_5dec: its own air (45 km, still, cold), its own sea (slate), its own lights (every door lamp) and the mevlid's people at the parapet (plates_tag _kirk)"
+ ],
+ "calendar": [
+  {
+   "item": "14 Nov 17:12: the Bayram crescent, 5 %, with earthshine (key W5)",
+   "status": "present",
+   "how": "pipeline/sky disc; paint.moon_legible lifts the dark side for the eye that looks"
+  },
+  {
+   "item": "14 Nov: the minaret's ring dark from the 14th",
+   "status": "waived",
+   "reason": "the minaret stands behind this camera (yaw 242); nothing to draw"
+  },
+  {
+   "item": "14-16 Nov: visitors on every lane",
+   "status": "waived",
+   "reason": "the lanes below are under 2 px at this distance (P11); carried by sound and by the yard in the near pass"
+  },
+  {
+   "item": "14 Nov: poplars still yellow on the plain, planes rust-yellow",
+   "status": "present",
+   "how": "content.season default (35 % of poplar rows bare)"
+  },
+  {
+   "item": "14 Nov: the lamp boats leaving in a line at blue hour",
+   "status": "present",
+   "how": "keys W6-W8"
+  },
+  {
+   "item": "the sight-marks on the coping, the leftmost undated, beside her hand",
+   "status": "present",
+   "how": "near.n_parapet"
+  },
+  {
+   "item": "5 Dec (kirk): still, cold, clean air; the sun sets clear of the cape into open sea",
+   "status": "present",
+   "how": "extra_key override: V 40 km, slate sea"
+  },
+  {
+   "item": "5 Dec: the kirk mevlidi (people of the town at the yard parapet)",
+   "status": "present",
+   "how": "plates_tag _kirk: three townspeople at the parapet's left"
+  },
+  {
+   "item": "5 Dec: the whole town's door lamps",
+   "status": "present",
+   "how": "door_lamps on every house of L4_roofs"
+  }
  ]
 }

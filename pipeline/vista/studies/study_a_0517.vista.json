@@ -8,14 +8,14 @@
  "lat": 38.5,
  "lon": 26.9,
  "camera": {
-  "name": "KF1 Frame B",
+  "name": "B' poster: a crane 12.5 m over the square's south edge (the play camera's plates are baked separately from the zone rail)",
   "pos_W": [
-   2.2,
-   -43.6,
-   161.2
+   8.0,
+   -50.0,
+   173.0
   ],
-  "yaw": 0.0,
-  "pitch": 8.0,
+  "yaw": 2.0,
+  "pitch": 3.5,
   "vfov": 22.0,
   "aspect": 2.39
  },
@@ -186,11 +186,24 @@
      12
     ]
    ]
+  },
+  {
+   "layer": "L6_plain_bay",
+   "kind": "cold",
+   "nits": 90,
+   "pos": [
+    [
+     -1349,
+     3150,
+     26
+    ]
+   ],
+   "what": "a car on the plain road (headlights, coming south)"
   }
  ],
  "boats": [
   {
-   "nits": 60,
+   "nits": 140,
    "pos": [
     [
      -2520,
@@ -232,26 +245,26 @@
  ],
  "clouds": [
   {
-   "height": 8500,
-   "cover": 0.4,
-   "density": 2.8,
-   "scale_along": 16000,
-   "scale_across": 2600,
-   "wind_to_deg": 40,
+   "height": 8000,
+   "cover": 0.5,
+   "density": 3.2,
+   "scale_along": 18000,
+   "scale_across": 1700,
+   "wind_to_deg": 330,
    "seed": 3,
    "air_k": 8.0,
-   "gain": 6.0,
+   "gain": 7.0,
    "octaves": 4,
    "band": [
-    -70,
-    5
+    -85,
+    12
    ]
   }
  ],
  "smoke": {
-  "fraction": 0.2,
+  "fraction": 0.3,
   "rise": 14.0,
-  "opacity": 0.45,
+  "opacity": 0.85,
   "albedo": 0.75
  },
  "sea": {
@@ -290,12 +303,12 @@
    "glows": [
     {
      "az": -35,
-     "dL": 0.02,
-     "width": 15,
-     "height_deg": 2.5,
+     "dL": 0.03,
+     "width": 22,
+     "height_deg": 3.0,
      "tint": [
-      0.005,
-      0.01
+      0.006,
+      0.02
      ]
     },
     {
@@ -325,19 +338,59 @@
    "target_L": 0.21
   },
   "L5_knoll_flank": {
-   "kuwahara": 2,
-   "compress": 0.7,
+   "kuwahara": 3,
+   "compress": 0.6,
    "target_L": 0.19
   },
   "L4_quarter": {
-   "kuwahara": 3,
+   "kuwahara": 6,
    "compress": 0.6,
-   "target_L": 0.21
+   "target_L": 0.2,
+   "two_value": {
+    "dark": 0.165,
+    "light": 0.255,
+    "keep": 0.18,
+    "lit_lo": 0.2,
+    "lit_hi": 0.5,
+    "soften_px": 1.0
+   },
+   "flags": {
+    "n": 28,
+    "L": 0.34,
+    "a": 0.085,
+    "b": 0.045
+   }
   },
   "L3_square": {
    "kuwahara": 1,
    "compress": 0.7,
-   "target_L": 0.15
+   "target_L": 0.15,
+   "rim": {
+    "dir": [
+     1.0,
+     0.0
+    ],
+    "px": 1.6,
+    "dL": 0.08,
+    "rgb": "#8FA3BC",
+    "only_above_W": 161.0
+   },
+   "regions": [
+    {
+     "W": [
+      0.0,
+      -1.64,
+      173.0
+     ],
+     "r": 0.95,
+     "L": 0.42,
+     "alb_ref": 0.5,
+     "tint": [
+      -0.004,
+      -0.012
+     ]
+    }
+   ]
   },
   "L2_play": {
    "target_L": 0.13
@@ -368,5 +421,66 @@
   "gain": 1.05,
   "ramp_m": 80.0,
   "max_m": 500.0
- }
+ },
+ "paint": {
+  "sky_lateral": {
+   "side": "left",
+   "dL": 0.045,
+   "tint": [
+    -0.002,
+    -0.006
+   ]
+  }
+ },
+ "notes_2026_11_28": [
+  "camera: B' crane over the square's south edge so the tower's belfry and cap stand inside the frame with sky above (P8b); the tower a third from the left as VISTAS B asks; Frame B (the play camera) takes its plates from the zone rail, not from this poster",
+  "quarter: two values (moonlit faces / the rest), Kuwahara x2, Republic Day flags beside lit windows",
+  "sky: a broad moonlit cirrus field over the left half converging low-left; a value lift toward the moon side; the pastirma haze lit warm from below over the bay"
+ ],
+ "calendar": [
+  {
+   "item": "29 Oct: pastirma air, V 15 km, gold haze",
+   "status": "present",
+   "how": "atmosphere V 15000; the haze over the bay lit warm from below (sky glow az -35, C <= 0.035)"
+  },
+  {
+   "item": "29 Oct: Republic Day flags on balconies as far points (C <= 0.11)",
+   "status": "present",
+   "how": "grades.L4_quarter.flags: ~28 small red cloths beside lit windows"
+  },
+  {
+   "item": "29 Oct 05:17: moon 99 %, 40 deg high at az 262 (out of frame, behind-left)",
+   "status": "present",
+   "how": "the key light; cirrus lit on the moon side; the tower's left arris"
+  },
+  {
+   "item": "Ramadan: the sahur constellation (a third of the houses)",
+   "status": "present"
+  },
+  {
+   "item": "Ramadan: the minaret's balcony ring lit (to 13 Nov)",
+   "status": "present"
+  },
+  {
+   "item": "seven lamp boats in the bay",
+   "status": "present"
+  },
+  {
+   "item": "the fresh grave on the knoll (far secret)",
+   "status": "present"
+  },
+  {
+   "item": "smoke from the sahur chimneys bent by the one wind (to NE)",
+   "status": "present"
+  },
+  {
+   "item": "a car's lights on the plain road in the gap",
+   "status": "present"
+  },
+  {
+   "item": "press dark before 1 Nov",
+   "status": "present",
+   "how": "no press light in the scene file"
+  }
+ ]
 }

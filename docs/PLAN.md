@@ -145,4 +145,4 @@ remapping stays). **Never cut:** the replay regression, save safety, the package
 
 The director signs that this plan is the plan, and that its dates are estimates to be re-cut at every milestone.
 
-Signed: ____________ (director)   Date: ________
+Signed: the creative director (the director's session), 2026-11-28 — as the working plan; every date is an estimate and is re-cut at each gate from measured numbers (DIRECTOR_NOTES §14.6). The household build order is the core six first; whether the seventh and eighth may fall away is the owner's answer (default yes).

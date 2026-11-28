@@ -71,9 +71,30 @@ def deep_merge(a, b):
     return out
 
 
+def calendar_gate(spec):
+    """The forty-day calendar (VISTAS.md section 5) is the authority for what a frame of a given date must
+    show.  Every item listed for the study's date must be 'present' or 'waived' with a reason; otherwise the
+    study is not delivered (critique 2026-11-28: no study showed its own date's events)."""
+    bad = []
+    for it in spec.get('calendar', []):
+        st = it.get('status')
+        if st == 'present':
+            continue
+        if st == 'waived' and it.get('reason'):
+            continue
+        bad.append(it.get('item', '?'))
+    if not spec.get('calendar'):
+        bad.append('(no calendar checklist in the scene file)')
+    if bad:
+        raise SystemExit('calendar gate: %s cannot be delivered; missing: %s' % (spec['id'], '; '.join(bad)))
+    print('  calendar gate: %d items present or waived' % len(spec['calendar']))
+
+
 def study(which, width, parallax_only=False, play=True, extra=None):
     name = SPECS[which]
     spec = load_spec(os.path.join(STUDIES, name + '.vista.json'))
+    if not parallax_only:
+        calendar_gate(spec)
     os.makedirs(OUT, exist_ok=True)
     pd = plates_dir(spec, width)
     t0 = time.time()

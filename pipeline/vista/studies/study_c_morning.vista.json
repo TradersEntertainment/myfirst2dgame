@@ -14,7 +14,7 @@
    330.0,
    198.0
   ],
-  "yaw": -5.0,
+  "yaw": -8.0,
   "pitch": 2.0,
   "vfov": 24.7,
   "aspect": 1.7778
@@ -136,7 +136,7 @@
  "clouds": [
   {
    "height": 9000,
-   "cover": 0.3,
+   "cover": 0.45,
    "density": 2.4,
    "scale_along": 18000,
    "scale_across": 3000,
@@ -151,8 +151,8 @@
   },
   {
    "height": 1400,
-   "cover": 0.22,
-   "density": 4.5,
+   "cover": 0.45,
+   "density": 6.0,
    "scale_along": 1400,
    "scale_across": 1100,
    "wind_to_deg": 200,
@@ -239,8 +239,8 @@
    }
   },
   "L1_near": {
-   "target_L": 0.38,
-   "compress": 1.1,
+   "target_L": 0.24,
+   "compress": 0.8,
    "veg": {
     "h": 128.0,
     "cmax": 0.038,
@@ -252,7 +252,8 @@
     "h_warm": 70,
     "h_cool": 250,
     "dL": 0.06
-   }
+   },
+   "cmax": 0.045
   }
  },
  "far_secret": {
@@ -282,7 +283,7 @@
   "amount": 1.0
  },
  "notes_2026_11_28": [
-  "yaw 0 -> -5: the fog sliver and the bay come inside the frame (P14c: the brightest land patch is not at the frame edge); the persimmon leaves the right edge",
+  "yaw 0 -> -8: the fog sliver and the bay come inside the frame (P14c: the brightest land patch is not at the frame edge); the persimmon leaves the right edge",
   "wires removed from (c): the one near-level line halved the frame (painter, owner's critic)",
   "20 Nov: poplars bare, planes nearly bare (calendar row 18-21 Nov)"
  ],
@@ -295,5 +296,34 @@
     0.014
    ]
   }
- }
+ },
+ "calendar": [
+  {
+   "item": "18-21 Nov: valley fog lake on the plain at dawn (top 38 m)",
+   "status": "present"
+  },
+  {
+   "item": "poplars bare by the 20th; planes nearly bare",
+   "status": "present",
+   "how": "content.season"
+  },
+  {
+   "item": "the harvest: nets as colour patches, families, tractors",
+   "status": "present",
+   "how": "content.olives.harvest; tractors"
+  },
+  {
+   "item": "first hoarfrost in the town's shade",
+   "status": "present",
+   "how": "the calendar is amended: first hoarfrost 20-21 Nov (VISTAS.md section 5)"
+  },
+  {
+   "item": "the persimmon's last fruit on bare branches",
+   "status": "present"
+  },
+  {
+   "item": "chimney smoke rising straight, flattening at the inversion",
+   "status": "present"
+  }
+ ]
 }

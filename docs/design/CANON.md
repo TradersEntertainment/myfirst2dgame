@@ -2,7 +2,7 @@
 
 *Package `story-spine` (N-01 / N-4), 2026-11-27 night. Machine file: `docs/design/canon.json`. Checker:
 `pipeline/story/canon_check.py` (tests: `pipeline/tests/test_canon.py`). Report of the last run:
-`previews/story/canon_report.txt` (+ `.json`). Status: **proposed**; P-C1…P-C4 below need the director's signature.
+`previews/story/canon_report.txt` (+ `.json`). Status: **signed by the director, 2026-11-28** (P-C1…P-C4; DIRECTOR_NOTES §14.3). The fix list below is open until each owner folds it in and the checker exits 0.
 Revised 2026-11-28 after the adversarial review: households, titles, event-date and age rules added; act II starts with
 Ramadan.*
 
@@ -70,10 +70,10 @@ kalkardı."* He still rises at Sevim's three. After the reunion he rises at four
 
 | # | Proposal | ☐ |
 |---|---|---|
-| P-C1 | Count from the burial (6 Oct = day 1); P is day 2; every "day N" in the signed files is re-labelled by the table above (fix list rows 3–8). | ☐ signed ☐ rejected |
-| P-C2 | One return ticket: "İstanbul — Paz 23.45 / 17". | ☐ signed ☐ rejected |
-| P-C3 | DIRECTION_V2 §3's "some decades ago … oil lamps, gas lamps" becomes "autumn 2004, never shown; electricity; the lantern is his habit". | ☐ signed ☐ rejected |
-| P-C4 | Nebahat: the postman's widow, everywhere. | ☐ signed ☐ rejected |
+| P-C1 | Count from the burial (6 Oct = day 1); P is day 2; every "day N" in the signed files is re-labelled by the table above (fix list rows 3–8). | ☑ signed (director, 2026-11-28; DIRECTOR_NOTES §14.3) |
+| P-C2 | One return ticket: "İstanbul — Paz 23.45 / 17". | ☑ signed (director, 2026-11-28; DIRECTOR_NOTES §14.3) |
+| P-C3 | DIRECTION_V2 §3's "some decades ago … oil lamps, gas lamps" becomes "autumn 2004, never shown; electricity; the lantern is his habit". | ☑ signed (director, 2026-11-28; DIRECTOR_NOTES §14.3) |
+| P-C4 | Nebahat: the postman's widow, everywhere. | ☑ signed (director, 2026-11-28; DIRECTOR_NOTES §14.3) |
 
 ## 4. Fix list (what the checker found tonight, with the owner of each fix)
 

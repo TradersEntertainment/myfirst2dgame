@@ -40,7 +40,7 @@ CAMS = {
     "game": dict(pos=(0.0, -19.0, 2.4), yaw=0.0, pitch=7.0, focal=30.0, letterbox=None),
     "poster": dict(pos=(0.0, -31.0, 3.0), yaw=0.0, pitch=10.5, focal=30.0, letterbox=2.39),
     "high": dict(pos=(4.0, -21.0, 16.0), yaw=0.0, pitch=-24.0, focal=28.0, letterbox=None),
-    "east": dict(pos=(-30.0, -3.0, 8.0), yaw=96.0, pitch=1.5, focal=30.0, letterbox=2.39),
+    "east": dict(pos=(-30.0, -3.0, 8.0), yaw=96.0, pitch=9.0, focal=24.0, letterbox=2.39),
 }
 CAM_X = {"CS05": -10.5, "CS06": -10.0, "CS08": 5.0, "CS09": 4.0, "CS12": 10.0, "CS11": 1.0, "CS14": -0.5,
          "CS16": 0.5, "CS02": 9.0, "CS13": 8.0, "CS01": -1.0, "CS04": -0.5, "CS10": 1.0}
@@ -328,6 +328,10 @@ def lights(beat, sky):
     zl = HK._lin(keys["zen"])
     hl = HK._lin(keys["hN"])
     c = [float(0.5 * a + 0.5 * b) for a, b in zip(zl, hl)]
+    if beat["camera"] == "east" and s["sun_alt"] < 10.0:
+        # looking into the low sun: the faces we see are in shade and face the west, lit by the blue of the
+        # sky away from the sun (the zenith key), not by the warm horizon behind them
+        c = [float(v) for v in zl]
     if (s["sun_alt"] < -6.0 and not turned) or overcast:
         # night and rain: the dome's light carries the night key at the vista key's luminance, so the cool half
         # of the night is light, not grey paint. Rain dusk: ART_DIRECTION 5.2's sky key #8FA3C8; night: #678CCF

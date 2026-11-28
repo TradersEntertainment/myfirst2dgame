@@ -1,0 +1,213 @@
+{
+ "title": "Frame report · CS06.png",
+ "subtitle": "480x270, letterbox rows 0..270 cropped · analysed at 960x540 · night frame",
+ "pass": false,
+ "checks": [
+  {
+   "key": "frame.mean_L_night",
+   "value": 0.34398,
+   "lo": 0.2,
+   "hi": 0.26,
+   "bar": "A-4",
+   "P": false,
+   "pass": false,
+   "note": "",
+   "label": "frame mean L"
+  },
+  {
+   "key": "frame.p5_L_night",
+   "value": 0.14239,
+   "lo": 0.06,
+   "hi": null,
+   "bar": "A-4",
+   "P": false,
+   "pass": true,
+   "note": "",
+   "label": "darkest 5 % L"
+  },
+  {
+   "key": "frame.hue_band_share",
+   "value": 0.79256,
+   "lo": null,
+   "hi": 0.85,
+   "bar": "A-2",
+   "P": false,
+   "pass": true,
+   "note": "h 256-286 of chromatic px (C > 0.03: 29.1 % of frame)",
+   "label": "largest 30 deg hue band"
+  },
+  {
+   "key": "frame.light_hues_night",
+   "value": 2,
+   "lo": 2,
+   "hi": null,
+   "bar": "A-2",
+   "P": true,
+   "pass": true,
+   "note": "bins 120-150, 240-300",
+   "label": "light hues >= 1.5 % each"
+  },
+  {
+   "key": "frame.sky_minus_wall_L",
+   "value": 0.23265,
+   "lo": null,
+   "hi": -0.04,
+   "bar": "A-3",
+   "P": false,
+   "pass": false,
+   "note": "sky 0.578 (18 % of frame) wall 0.345, estimated",
+   "label": "sky L - wall L"
+  },
+  {
+   "key": "frame.dead_bands",
+   "value": 0,
+   "lo": null,
+   "hi": 0,
+   "bar": "A-3",
+   "P": false,
+   "pass": true,
+   "note": "tenths [] (0 = top); median detail 0.0103",
+   "label": "dead horizontal tenths"
+  },
+  {
+   "key": "frame.rest_share",
+   "value": 0.53796,
+   "lo": 0.3,
+   "hi": null,
+   "bar": "A-3",
+   "P": true,
+   "pass": true,
+   "note": "",
+   "label": "rest share (energy < 0.012)"
+  },
+  {
+   "key": "frame.detail_share",
+   "value": 0.24258,
+   "lo": null,
+   "hi": 0.4,
+   "bar": "A-3",
+   "P": true,
+   "pass": true,
+   "note": "",
+   "label": "detail share (energy > 0.030)"
+  },
+  {
+   "key": "frame.light_chroma_ratio",
+   "value": 1.58609,
+   "lo": 1.0,
+   "hi": null,
+   "bar": "A-2",
+   "P": false,
+   "pass": true,
+   "note": "light C 0.093, elsewhere C 0.059 (p99), estimated: brightest 0.5 % grown 6 px",
+   "label": "light chroma / rest of frame"
+  },
+  {
+   "key": "frame.focal_detail_ratio",
+   "value": null,
+   "lo": 1.2,
+   "hi": null,
+   "bar": "A-3",
+   "P": true,
+   "pass": null,
+   "note": "needs 'focal' and 'play' in a regions file",
+   "label": "detail on focal + play / frame"
+  },
+  {
+   "key": "frame.focal_dL_320",
+   "value": null,
+   "lo": 0.08,
+   "hi": null,
+   "bar": "A-4",
+   "P": true,
+   "pass": null,
+   "note": "needs 'focal' in a regions file (pool, Lale, story window)",
+   "label": "320 px: focal things read"
+  }
+ ],
+ "info": [
+  "L mean 0.344  p5 0.142  p98 0.692 · rows 0.53 0.54 0.56 0.43 0.20 0.20 0.26 0.29 0.23 0.20",
+  "columns 0.32 0.32 0.33 0.37 0.44 0.39 0.21 0.33 0.36 0.35 · median chroma of chromatic px 0.046"
+ ],
+ "panels": [
+  "the frame (letterbox cropped)",
+  "160 px and its five values (x3, nearest)",
+  "OKLab L histogram",
+  "row bands (red = dead) and column bands",
+  "chroma heat map (0..0.15)",
+  "hue of chromatic pixels; white = largest 30 deg band",
+  "detail density; blue tint = rest, bright = detail",
+  "regions: blue sky, yellow wall (estimated); red edge = dead band; green focal, white play, orange light",
+  "the frame at 320 px wide (x2, nearest)"
+ ],
+ "data": {
+  "mean_L": 0.34398,
+  "p5_L": 0.14239,
+  "p98_L": 0.69189,
+  "rows_L": [
+   0.52737,
+   0.54162,
+   0.55924,
+   0.4341,
+   0.19876,
+   0.20203,
+   0.26344,
+   0.28547,
+   0.2282,
+   0.1996
+  ],
+  "cols_L": [
+   0.31768,
+   0.3222,
+   0.33122,
+   0.37141,
+   0.44333,
+   0.39356,
+   0.21413,
+   0.32982,
+   0.36409,
+   0.35242
+  ],
+  "rows_detail": [
+   0.00922,
+   0.00952,
+   0.02084,
+   0.05381,
+   0.03007,
+   0.01431,
+   0.01571,
+   0.02127,
+   0.01635,
+   0.00456
+  ],
+  "median_detail": 0.01033,
+  "dead_tenths": [],
+  "hue_band": [
+   256,
+   286
+  ],
+  "hue_band_share": 0.79256,
+  "light_hue_bins": [
+   [
+    4
+   ],
+   [
+    8,
+    9
+   ]
+  ],
+  "rest": 0.53796,
+  "detail": 0.24258,
+  "sky_L": 0.57752,
+  "sky_share": 0.1762,
+  "wall_L": 0.34487,
+  "regions": "estimated",
+  "letterbox": [
+   0,
+   270
+  ],
+  "night": true,
+  "light_chroma_ratio": 1.58609,
+  "focal_320": {}
+ }
+}

@@ -3,7 +3,7 @@
 Package `audio-direction-and-theme`, step 4 (gap plan Q10; absorbs `theme-chime`). 2026-11-27 (night).
 Binding sources: `docs/QUALITY_BAR.md` S-2, S-5; `docs/quality/audio.md` M1–M5, F5, P4; `docs/design/ACTION.md`
 §6.4 and A7.8; `docs/AUDIO_DIRECTION.md` §5. **Draft: no human has heard it; it needs a Turkish musician's
-reading (§8) and the director's signature before anything is built on it.**
+reading (§8) before it is final. Signed by the director 2026-11-28 as the theme to build on (DIRECTOR_NOTES §14.4): the quarter chime is Sabri Efendi's own work; §7's amendment to ACTION A7.8 is accepted.**
 
 Files: score `pipeline/audio/theme/chime.musicxml` (+ `chime.mid`, `iron_phrase.musicxml`, `theme.json`), bells
 `pipeline/audio/synth/bells.py`, composer/renderer `pipeline/audio/theme/chime.py`, verifier

@@ -74,7 +74,7 @@ the player opts in. One warm pool per frame: hour bands are separated by **shape
 beats juice (AD-43 tonal gain). The real 2004 mourning calendar (üçü, yedisi, Ramazan, kırkı on Bayram morning,
 14 Nov 2004; the 31 Oct clock change) is the structure. The stopped tower and the 05:17 catch are never "skipped" by
 a black-out. The dry humour of the town (the cat at her supper, the snore, the baker talking to his dough) survives
-every "adult" pass. At least one household refuses or cannot be joined (Saniye). No death, no fail screen. The
+every "adult" pass. At least one household refuses or cannot be joined (İsmail refuses; Hilmi & Fatma cannot be cured; three households stay dark). No death, no fail screen. The
 grandfather's voice is a human Turkish voice. The game is short: density, not minutes.
 
 ---

@@ -1,7 +1,7 @@
 # GÜNDÖNDÜ · SUNTURN — Audio direction (v2, the adult game in Saatli)
 
-**Status: draft for signature.** Binding once the director signs here:
-`Signed: ______________________ (director)   date: __________`
+**Status: signed and binding** (DIRECTOR_NOTES §14.4). Nobody has heard any sound yet: every verdict on a sound is a listener's.
+`Signed: the creative director (the director's session)   date: 2026-11-28`
 Written 2026-11-27 (night) by the audio director (package `audio-direction-and-theme`, gap plan Q10). Owner's page:
 `docs/AUDIO_YON_TR.md`. Companions: `docs/audio/TRIAGE.md` (what survives of the old set), `docs/audio/THEME.md`
 (the tower's chime and the iron phrase). Stands on `docs/QUALITY_BAR.md` §0b, §0c, §6 (S-1…S-11),

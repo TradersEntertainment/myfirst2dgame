@@ -194,8 +194,10 @@ Said after the owner had seen the first candidates of Lale and while the first f
 its ninth pass. Binding, written into `DIRECTION_V2.md` as §4.6d: **the backdrop is a painting, and the land
 is the largest clock.** What follows from it tonight:
 - **KF1**: the artist's remaining passes put the backdrop and the sky first (a real Aegean hillside in layers
-  of air; the real stars of a late-October 05:15 at 38.5° N with Orion and Sirius, and an old moon low in the
-  east; the town's far windows as a drawn constellation). A `backdrop_study.jpg` must stand as a picture
+  of air; the real sky of **Thursday 7 October 2004, 05:17** at 38.5° N from `pipeline/sky/` — corrected
+  2026-11-28 by the canon: a waning moon 44 % lit and 57° high in the east, outside a north-facing frame,
+  Venus low in the east; not "late October", not "an old moon low in the east" — and the town's far windows
+  as a drawn constellation). A `backdrop_study.jpg` must stand as a picture
   without the street in front of it.
 - **A dedicated vista round** (workflow `sunturn-vistas`): how the best side-on games and the landscape
   painters build depth; the real land of the Aegean hills hour by hour; an astronomically true sky as a tool
@@ -279,3 +281,148 @@ per-side initial states, a town-wide save) and the prologue's rule puzzle P2 is 
 kindness rules as written. `play-content-books` answers both with the smallest format additions; they become a
 core milestone after it.
 
+
+## 14. Signed on the morning of 2026-11-28: the heroine's finalists, the calendar, the story's ration, the sound, the plan
+
+Six packages of wave 1 closed overnight (reports `docs/handoff/reports/quality__{judge-kit,story-spine,
+audio-direction-and-theme,karalti-team,lokum,m0-ship-proof}.md`) and the heroine's selection round
+(`lale__round1-selection.md`). None of the package agents can start blind viewers (their sessions have no tool for
+it), so every blind round is now run by the director's session through one workflow (`tools/workflows/
+sunturn-blind-rounds-1.js`), and the generic package workflow gets a blind stage. What is decided here is craft; what is
+the owner's (taste, money) is listed at the end with its default.
+
+### 14.1 Lale: two finalist faces, and round 2
+- **Signed:** the panel's result and the designer's correction of it (`docs/design/character/ROUND2.md`). No round-1
+  mesh survives; two FACES go on: **h, "Sade"** (the only face three of three strangers called a nurse; reads 40) and
+  **b, "Onun paltosu"** (reads 32; two strangers named a famous heroine). Round 2 generates each four ways (three
+  text prompts and one image route from our own corrected figure) and the nine gates of ROUND2.md decide, the first
+  being *a woman at game size by night, at 1:1, three of three, with her braid loop and red band rendered*.
+- **The input gate of the image routes (mine):** a route's pictures go to the generator only if strangers say of the
+  input itself: front 3/3 a woman, back at least 2/3, the small daylight figure at least 2/3, no age read under 22 or
+  over 48 (`input/GATE_OK.txt`, written by the studio workflow `sunturn-lale-round2-studio`).
+- **A hint of waist in the coat** (candidate d's lesson: "the hips and the way the coat flares look female") is tried as
+  a logged, removable step: a man's coat worn by a woman, never a fitted fashion coat.
+- **Declined, with the designer:** photographs of real women as generator input. If round 2 fails the face gates
+  again, the next step is a paid human concept painter, and that is the owner's decision (money).
+- **The year test:** if only the seeds in jeans pass "what year is it", LALE.md 2.2/2.5 are amended to them: a nurse of
+  31 in 2004 in her grandfather's coat wears what she owns.
+- **What the owner sees:** the finalist sheet (`previews/character/lale_finalistler.jpg`) as a progress report with
+  the strangers' words, not as a choice. The choice sheet comes only with models that passed the gates (CH-7 stands).
+- **PC round 11 is in** (`docs/handoff/pc_runs/2026-11-27/motion1/`): the core's 111-joint pose plays unchanged on her
+  skinned mesh in the engine, about 10 µs a frame, mirroring by X = −1 is clean. Four faults seen there go to the
+  motion package: the pole pops after the walk starts, the strike's wind-up arrives in 2–3 frames, the coat panels fly
+  horizontal at the jump's peak, the draft material imports near-black.
+
+### 14.2 Lokum, and the neighbour everyone names
+22 of 24 strangers, shown only a kneeling woman and a tortoise with a lit lantern, said "Momo" (Michael Ende's
+tortoise Cassiopeia). The design has kept its distance from that book since the first night (MECHANIC §9,
+GAME_BIBLE, SAATLI §9), and nothing of it is in ours: no thieves of time, no child, no tortoise that knows or
+shows anything. But the first reading of the PICTURE is theirs, and it also carried the "is this for children?"
+doubt (never the woman: always "a tortoise with a candle, a storybook idea"). Decided:
+1. **The tortoise stays.** The owner asked for him by name and for his movement; he is the grandfather's slow time
+   made flesh, and his source is older than any novel (candle-bearing tortoises on garden nights, told in the game only
+   as *derler ki*).
+2. **He is an old man's working animal, never a fable's guide.** `LOKUM.md` already builds this: a real, old, worn
+   *Testudo graeca* of the Aegean; a lantern that is a made object with a harness that does not harm him, a door, a
+   candle that is changed; nothing cute. Added as rules: he never leads, points, waits meaningfully, warns or
+   "understands"; the player looks after him, he does not look after the player; when he is in a frame with Lale, her
+   act is the subject and he is the object of it.
+3. **Never the tortoise and his light alone in a void.** The storybook read came from the empty black cover frame.
+   The round-2 cover has a wall, a shutter, a step, and her face lit by the match.
+4. **A standing blind question** in every frame round that shows him: "what does this remind you of?" The answers
+   are reported to the director each time; the day they are about our town and not about a book, this note closes.
+The owner is told plainly (taste): people who know that book will think of it when they first see him.
+- **`LOKUM.md` §11, decided:** (1) the pool's LIGHT comes from the lantern's socket; the gameplay flame points stay
+  as proven until the core owner re-runs the seam checks with the lower point; (2), (7) the canon lines in
+  CHARACTERS.md and LALE.md are corrected by their owners as listed; (3) the scarf moment moves to a cold night after
+  the clocks go back; (4) his winter sleep is used: after the kırkı he digs into the garden bed, and the year closes;
+  (5) the studio's tortoise scale and lantern seat are fixed in the studio (round 2's studio work); (6) he faces
+  screen right in the cover, door toward her; (8) the cover: **she inclines from the hips to him, as a nurse bends to a
+  bed**; the lantern is not lifted out.
+- `docs/handoff/briefs/lokum_pc_round.md` goes to the PC after Lale's round 2 (4 generations, no rig; credits under the
+  owner's approval recorded in HANDOFF §2d).
+
+### 14.3 The canon and the story's ration (`docs/design/CANON.md`, `saatli/STORY_REVIEW.md`, `CONTENT_BUDGET.md`, `FINALE.md`)
+- **Signed: P-C1 to P-C4.** The days of mourning are counted from the burial: death Tue 5 Oct 2004 at 18:47 (that
+  day's sunset), burial Wed 6 Oct = day 1, arrival **Thu 7 Oct 05:17 = day 2**, üçü Fri 8 Oct, yedisi Tue 12 Oct,
+  Ramazan from Fri 15 Oct, the clocks back in the night of 30/31 Oct (02:00 → 01:00), arife Sat 13 Nov = day 39,
+  **kırkı Sun 14 Nov = day 40 = the first morning of the feast**. One return ticket, "İstanbul — Paz 23.45 / 17".
+  2004 is never shown. Nebahat is the postman's widow. `canon.json` is the single source and
+  `pipeline/story/canon_check.py` its guard (64 open contradictions in other files this morning: each has an owner in
+  CANON §4; my own three are corrected today in DIRECTION_V2 §3, §4.6b and §11 of these notes).
+- **Signed: P-1 to P-18** as written. In one breath: the shivers are rationed to six (the second glass; Rahmi;
+  Meliha's snip; Saniye's spoon, or the belfry sighting if she is not built; the chime of seven, plain; the bus door);
+  every other reunion ends on one detail at ordinary volume. Cevdet ends dry and funny. Lale's right to mend people
+  is questioned once, without a word: the only plate in the game that comes back full. Day 40 opens on silence (no
+  drum on Bayram morning); the last iftar is day 39. The girl is seen three times before the belfry. Two drops of
+  oil are paid. Meliha ends on the snip and his page is found later, unvoiced. Her unpaid leave is a cost with her own
+  first entry in the ledger. The reserved rumble peak is left unspent.
+- **The finale is hers.** The winding drives the dawn (if her hand stops, the sky stops), the hands stay where she
+  leaves them, the last ten inputs are all the player's. The paper read "who ended it?" (G-10) is being run by the
+  director's session; its result is recorded in FINALE §5.
+- **The count for version 1.** The signed target stays **eight healed and three dark**. The BUILD ORDER is the
+  story-spine's: the core six first, each finished in every discipline (Rahmi, Cevdet, Hayri, Meliha, İsmail,
+  Nebahat, and Lale's own finale); the slice builds Rahmi and then Nebahat, because the finale cannot be played
+  without her seam; Hilmi & Fatma and then Saniye are the seventh and eighth **if** the numbers measured at the
+  vertical slice, times 1.25, fit the time left. With P-16 the six carry eight kinds of cost, so the bar's N-1 holds
+  at six. Whether the seventh and eighth may fall away is the owner's (it is scope and time); default **yes, six first**.
+- **The vista round used another calendar** (death 27 Oct, kırkı 5 Dec, a full moon at the arrival). Every sky moment
+  of VISTAS is redone from the canon before that book is signed.
+
+### 14.4 The sound (`docs/AUDIO_DIRECTION.md`, `docs/audio/THEME.md`, `docs/audio/TRIAGE.md`, `docs/legal/MUSIC_VERDICT.md`)
+- **Signed: the direction.** "A hushed town in which the fire speaks." The bigger the moment, the quieter the bed;
+  almost everything is diegetic; the town is a clock of real sounds at their real hours; no tick anywhere before the
+  finale; the ezan only from a real, licensed or consented recording, far off, at its true hour, never a cue — or not
+  at all. The storybook set is retired (152 ids archived, none deleted).
+- **Signed: the theme is the tower's chime, written as notes**, and the evening's iron plays its halves in the wrong
+  order until the finale puts them right. THEME §7's amendment to ACTION A7.8 is accepted: the link count runs across
+  the whole evening and after the sixteenth link only the first half repeats, so the full chime is never heard in
+  order before the last morning.
+- **The quarter chime is Sabri Efendi's own work.** Real provincial clock towers struck hours, seldom melodies; ours
+  has a melody because a timekeeper built it into his tower, and that is why no other town has it and why the town
+  misses it. The research in `ezan-calendar-respect` checks that this is plausible; if it is absurd, the fallback is
+  hours only, with the theme carried by the iron.
+- **No exceptions are granted (R7):** an active sound whose prompt carries a retired word is re-made or retired.
+  R6 (27 dangling ids, 10 held entries in live data and one core test) is a small data job for the core's owner,
+  scheduled with the next core package; R1–R5 go to their owners as listed in TRIAGE §6.
+- **Signed: the music verdict.** The eleven existing pieces are not shipped and leave the cook before any build goes
+  to another person. Future generated music only under the conditions the verdict lists.
+- **Nobody has heard any of it.** The owner's listening page is `previews/audio/listen/index.html` (ten minutes);
+  the two sounded films of the first frame are `previews/kf1/KF1_B_sound.mp4` and `KF1_A_sound.mp4`. A musician's
+  reading of the chime is wanted before it is final (possibly paid: the owner's, after he has listened).
+
+### 14.5 The karaltı (phase 1 did not pass its gate; `docs/design/character/KARALTI.md`, `previews/character/karalti/`)
+The first pictures are proxies and read as hooded lumps; the document is careful and honest about it. The blind round
+(five strangers, six sheets) is running. Decided now, the rest after their answers:
+- **A wrong hour never makes the body grow.** Only its cloth fills, like a sail (KARALTI §3). SAATLI R18.3's "feeds
+  and swells" is read this way; ACTION A11.8 stands.
+- **Two word lists, two moments.** A STILL picture of a karaltı must read as a person: B15's list applies to viewers
+  of pictures (any monster, ghost, reaper, ape word fails the look). R18.4's tolerance of *canavar* applies to
+  players in motion in the evening, where being afraid of one is intended.
+- Material, the pull method and "evening fire does not land on its body": after the blind answers.
+
+### 14.6 Production (`docs/PLAN.md`, `docs/handoff/pc_queue.md`, `docs/BUGS.md`, `docs/legal/`)
+- **PLAN.md is signed as the working plan.** Its dates are estimates and are re-cut at every gate from measured
+  numbers; the first re-cut is at the golden slice.
+- **The Linux gate was red on today's commit** (B-019: the stubs had not caught up with PC rounds 9 to 11). A
+  catch-up with an independent verifier is running; no PC round that builds is sent until it is green
+  (`pc_queue.md` rule 3). `version.json` is untracked and ignored (done).
+- **The paid generations that exist only on the PC** get a second LOCAL copy today (`D:\Gundondu_Arsiv\`), before
+  their download links expire tonight. A cloud copy and a move to Git LFS are the owner's (his storage, his quota):
+  asked, default no cloud copy, LFS decided at M1.
+- **M0's packaging dry run needs a second Windows user** (the bar's T-4); the helper asks the owner once in its own
+  session. A friend's build: an unsigned zip for the one friend, the channel for strangers decided by week 8 (money).
+- **The judge kit is adopted** (`pipeline/judge`, 74 tests, 30 planted cases, re-run by me): every package judges
+  frames, motion, sound and text through it; its [P] thresholds are provisional until two blind rounds have been
+  compared with them. Its first verdicts on our own first frame: the lower three tenths of KF1 A are dead ground,
+  97 % of its colour is one blue, and in KF1 B the sky is brighter than the moonlit wall. KF1 round 2 answers to those
+  numbers.
+
+### 14.7 For the owner (taste and money; each has a default and work proceeds on it)
+1. Six households finished first, the seventh and eighth only if the measured numbers fit? Default **yes**.
+2. The tortoise will remind readers of *Momo* at first sight; keep him as he is designed now? Default **yes**.
+3. Which ElevenLabs plan made the existing sounds, and will the game be published by a person or a company?
+   Default: Pro, a person.
+4. Is there a second, weaker Windows PC (yours or a friend's) for performance tests? Default: no; a capped profile on
+   the 3090 stands in, labelled as such.
+5. A cloud copy of the paid 3D generations (about 400 MB)? Default: no, a second local copy only.

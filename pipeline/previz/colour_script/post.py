@@ -48,7 +48,7 @@ GAINS = {
     "CS14": {"pools": 3.0},
 }
 POOL_WALL_L = 0.75
-SEAM_WALL_L = 0.85   # at a seam the two pools are the loudest thing in the frame (PREMISE_V3 4, ART 9)
+SEAM_WALL_L = 0.66   # the seam: the most saturated light in the game; chroma of a band light peaks near L 0.65 (measured: 0.85 clipped it toward white)
 
 
 def lin(c):

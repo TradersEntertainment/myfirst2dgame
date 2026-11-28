@@ -118,4 +118,4 @@ says so; `docs/RISKS.md` R-03 tracks it.
 as a company or as yourself. Default if unanswered: Pro is assumed; nothing changes for these eleven (they are retired);
 the question is asked again before any new music is generated.*
 
-Signed: ____________ (director)   Date: ________
+Signed: the creative director (the director's session)   Date: 2026-11-28 — the eleven existing pieces are not shipped and leave the cook before any build goes to another person (DIRECTOR_NOTES §14.4). Not legal advice.
