@@ -1,96 +1,106 @@
-# Karaltı look-dev, phase 1 — what was made, measured and seen (2026-11-27, night)
+# Karaltı look-dev, phase 1 — revision 2 (2026-11-28, after the adversarial review)
 
-Kısaca (TR): Üç küçük deneme resmi çizildi (oyun kamerası, 1.5×, 24 örnek). Kadife adayı en iyi okunan oldu:
-ayaksız, gölgesiz, yüzsüz, eğilmiş bir insan. Tül hayalet gibi okunuyor (reddedildi). Tasvir'in kenar rengi ancak
-alev figürün arkasındayken anlam kazanıyor. Kör test bu gece yapılamadı. Cevdet'in uzun etekli hâli "kukuletalı
-cüppe" gibi okunuyor; bu düzeltilecek.
+Kısaca (TR): Bedenler artık Lale'nin iskelet adlarıyla kurulmuş bir iskelete bağlı ve onunla pozlanıyor; canlı ve
+karaltı aynı örgü, aynı kemik, aynı boy. Etekten ayak çıkmıyor (geometrik denetim + göz). Üç-çeyrek görünüşte
+"maymun" genişliği 1,96'dan 1,23 kata indi. Rahmi'nin takke kenarı ve boynu profilde okunuyor; Cevdet'in yumruğu bir
+kapıya dönük, yüzünün bir kol boyu önünde. Kadife kenarı 20:00'de tutuyor, 05:17'de az farkla tutmuyor. Eşleştirme
+testi için iki karaltı daha (Hilmi, Meliha) ve bir "delik" merdiveni hazır. Kör test hâlâ yapılmadı.
 
-Tool: `pipeline/_explore/karalti/lookdev.py` (README beside it). Bodies are code-built proxies, not the people's
-real models (no rigged heavy man exists yet). Every figure was measured on the game-size image (`*_1x.png`, 117
-px/m) with the mask beside it. ΔL = OKLab L of a ring 0.3–0.8 m round the figure (other figures excluded) minus
-the figure's mean L.
+Tool: `pipeline/_explore/karalti/lookdev.py` (+ `sheets.py`, README). Every figure is measured on the game-size image
+(`*_1x.png`, 117 px/m) with the emission-id mask beside it. All numbers below are copied from the `.json` files.
 
-## The three judged pictures
+## The judged pictures (1.5×, 24 samples each — the `.json` now records the beauty pass's samples, 24)
 
-| # | File | What |
-|---|---|---|
-| 1 | `p1_malzemeler_2000.png` (+ `_1x`, `_mask`, `.json`) | 20:00. Left to right: the living Rahmi (proxy), karaltı A kadife, B tül, C tasvir. Three-quarter view, a lavender lantern behind-left of each, a honey street lamp over the street. |
-| 2 | `p1_ciftler_2000.png` | 20:00, side view, kadife. The living Rahmi, his karaltı; the living Cevdet, his karaltı. |
-| 3 | `p1_malzemeler_0517.png` | as 1 at 05:17 |
+| File | What |
+|---|---|
+| `p1_malzemeler_2000.png` (+ `_1x`, `_mask`, `.json`) | 20:00, all at yaw −55 (the living man too): living Rahmi; karaltı A kadife; B tül; C tasvir with a lavender lantern hung **behind** it; a **hole control** (body L 0.008). |
+| `p1_malzemeler_0517.png` | the same at 05:17 (the street lamp at half; the sky as ART_DIRECTION) |
+| `p1_ciftler_2000.png` | 20:00, kadife: living Rahmi and his karaltı in profile; living Cevdet in profile; Cevdet's karaltı at a shop door, three-quarters toward it |
+| `p1_dizi_siluet_mask(_1x).png` | masks only, side view: the four karaltılar (Rahmi, Cevdet, Hilmi, Meliha) and their four living persons |
+| `sheets/` | the neutral blind sheets (below) and `sheets_key.json` (answers; never shown) |
 
-Before them: six development frames at 8 samples (scratch, not kept). Each one changed a rule, recorded in
-`KARALTI.md`:
+## Numbers
 
-| Test | Seen | Change |
-|---|---|---|
-| t2 | hair fibres as metre-long lines across the frame (in advanced hair the normal factor is the length); a kadife body at ΔL 0.23 | fibre length fixed |
-| t2 | arms forward at chest height: **"zombie arms"** | the pull's hands go low and together (§6.1) |
-| t4 | a front street lamp turns the bodies into warm brown clay; a 5 cm shell doubles the forearms: **"ape" / golem** | **evening fire does not land on the body** (§4); shell 3–4 cm (§3) |
-| t5 | the lamps no longer touch the bodies: kadife reads dark, cool and soft | kept |
-| t5–1 | the proxy's toes poke out through the bell | the shell is cut below the knee; the bell is the cloth there |
+OKLab. `ΔL wall` = mean L of a ring 0.3–0.8 m round the figure **excluding other figures, the lantern glass and
+the floor** (so the lamps' pools are out) minus the body's mean L. `edge` = mean L of a 2 px rim just inside the
+silhouette minus the core (3 px in). `width` = widest row above 27 % of the height, ÷ the living man's at the same
+yaw.
 
-## Numbers (from the `.json` files)
+| Figure | 20:00 body L | 20:00 ΔL wall | 05:17 ΔL wall | p05 L | edge 20:00 / 05:17 | width ratio |
+|---|---|---|---|---|---|---|
+| living Rahmi | 0.181 | 0.151 | 0.142 | 0.030 | −0.030 / −0.023 | 1.00 |
+| A kadife | 0.169 | **0.198** | **0.166** | 0.127 / 0.118 | **0.051 / 0.046** | 1.23 |
+| B tül | 0.212 | 0.158 | 0.132 | 0.151 / 0.134 | 0.044 / 0.039 | 1.23 |
+| C tasvir | 0.162 | 0.207 | 0.175 | 0.125 / 0.116 | 0.079 / 0.079 | 1.25 |
+| hole control | 0.008 | 0.317 | 0.284 | **0.000** | 0.008 / 0.006 | 1.29 |
+| karaltı Rahmi (pairs, profile) | 0.169 | 0.204 | — | 0.126 | 0.056 | 1.23 (mean 1.37) |
+| living Cevdet | 0.148 | 0.206 | — | 0.074 | −0.008 | — |
+| karaltı Cevdet (pairs, at the door) | 0.162 | 0.099 | — | 0.125 | 0.053 | — (other yaw) |
 
-| Figure | 20:00 body L | 20:00 ΔL | 05:17 ΔL | darkest 5 % L | height px |
-|---|---|---|---|---|---|
-| living Rahmi | 0.211 | **0.155** | 0.156 | 0.030–0.038 | 201 |
-| A kadife | 0.131 | **0.257** | 0.260 | 0.111–0.112 | 191 |
-| B tül | 0.228 | **0.159** | 0.146 | 0.119–0.157 | 191 |
-| C tasvir | 0.155 | **0.177** | 0.178 | 0.114–0.118 | 191 |
-| karaltı Rahmi (pairs, A) | 0.134 | **0.248** | — | 0.117 | 190 |
-| living Cevdet | 0.160 | 0.233 | — | 0.087 | 200 |
-| karaltı Cevdet (pairs, A) | 0.131 | **0.210** | — | 0.117 | 211 |
+Lantern glass: L 0.315, C **0.110** (revision 1: a white rectangle). Silhouette widths, side view, px (lineup):
+karaltı Rahmi 68 / Cevdet 74 / Hilmi 83 / Meliha 51; living 52 / 31 / 34 / 33.
 
-- **B17 floor (≥ 0.04 below its background): all three materials pass at both hours.**
-- **Never a hole: passes.** The darkest 5 % stay at L ≥ 0.11. The living man's shoes go to 0.03.
-- **My first hypothesis failed**: "the karaltı sits only 0.04–0.10 below the street, lighter than the living".
-  An opaque dark cannot do that next to a lamp-lit person. The contract is now 0.04–0.28, and the separation
-  from the living comes from fire landing on them (KARALTI.md §1, §4).
-- The 05:17 and 20:00 frames are almost the same. The honey street lamp dominates both, so this staging does not
-  separate the hours. That is a test weakness, not a result.
+**Checks** (`checks` in each `.json`; pass / fail as computed, nothing weakened):
+- value floor (ΔL wall ≥ 0.04): every karaltı, both hours — **pass**.
+- not a hole (p05 ≥ 0.06 and ΔL wall ≤ 0.28 provisional): A, B, C — pass; **the hole control fails it** at both
+  hours (p05 0.000), so the check can fail.
+- edge ≥ 0.05: A **pass at 20:00 (0.051), fail at 05:17 (0.046)**; C pass at both (0.079); B fail (rejected anyway).
+- width ≤ 1.2 × the living man at the same yaw: **fail everywhere** (1.23–1.25; revision 1 measured 1.96).
+- no feet (geometric: no shell vertex below the bell's top lies outside the bell): **pass** for all four persons.
+- hem tufts break the outline (px removed by a 2 px opening in the hem band): A 22, C 15, Rahmi pairs 28, Cevdet 41
+  against the living men's 2–5 — pass, but this meter is crude (a shoe's toe counts too).
+- rig: Blender's skinning against our own LBS ≤ 0.056 mm; bone length change 0.0 m — pass.
 
-## What I saw (my eye, not blind; a reviewer should assume I am optimistic)
+## What I saw (my eye, not blind; assume I am optimistic)
 
-1. **The general language holds at game size.** Every karaltı reads as a person-shape. None has feet or a
-   shadow, a face, eyes or a glow. Next to each, the living man stands on his feet and throws a shadow on the
-   wall. The difference is visible without labels.
-2. **A kadife** is the most solid: a dark, cool, bent man under cloth. **B tül** reads as a ghost: its inner
-   layers and the bell inside the legs show through. **C tasvir** reads as A plus a cool rim. The emulated
-   lavender edge shows only weakly, because the lanterns stand beside the figures, not behind.
-3. **Rahmi's karaltı** (picture 2) reads as a heavy man bent over his empty hands. His cap barely survives under
-   the cloth at 190 px: the 40 px signature is not proven.
-4. **Cevdet's karaltı** is the strongest image: a tall man, one hand raised before his bowed head, which also reads
-   as grief at a door. But the full-length bell under a narrow covered head **reads as a hooded robe**: the risk
-   named in KARALTI.md §1 (reaper / çarşaf). Fix: start the bell at mid-shin and show the coat's hem step.
-5. In the three-quarter view (pictures 1 and 3) Rahmi's arms still read as **reaching**. In profile (picture 2)
-   they read as pressing. The game is side-on, so profile is the view that counts, but the reach risk is real for
-   any turn toward the camera.
-6. The living proxies are crude block-coloured blobs. They are fair as silhouettes only.
+1. **The hem** (crop of A and C at 1.5×): no round lumps anywhere; the bell pools smoothly. Fibres: 1.2 cm tufts
+   show as a ragged fringe in the silhouettes (sheets 04a/b), hardly at all in the lit frames.
+2. **Three-quarter view (materials frames)**: a hunched heavy man, hands clasped low against the belly, a flat cap
+   with a brim; no arm hangs to the knee. **New risk:** with the bell from mid-thigh, the three-quarter figures can
+   read as **robed monks** bowing. Not gone, only different.
+3. **Rahmi in profile (pairs)**: the cap brim step and a neck under it are visible; the head no longer runs into the
+   shoulders. Still a long garment below.
+4. **Cevdet at the door (pairs, sheet 03)**: a figure at a door with a fist raised toward it at head height, head
+   bowed: it reads to me as a knock. But seen from behind three-quarters the body looks **plump**, and the coat step
+   plus the shins read as **knee breeches** over two thick legs. He is the lean man of the street; the next pass
+   should stand him more in profile to the door.
+5. **05:17 vs 20:00**: the 05:17 wall is darker (lamp at half), but the frames are still close. The honey street
+   lamp still dominates both; the hours are not truly separated by this staging.
+6. **The hole ladder (sheet 05)**: at body L 0.02 and 0.06 the figure is a black cut-out; at 0.10 dark but still a
+   body; at 0.14 and 0.18 modelled. My guess for the bound is between 0.06 and 0.10 body L on this wall (ΔL 0.27–0.31);
+   the blind answer decides.
 
-## Blind round (not run tonight)
+## Blind round — still not run (no tool to start fresh viewers in this session)
 
-This team had no way to start blind viewers in this session. The neutral sheets are ready in `sheets/`:
-`sheet_01.png` (the whole strip, two people and two dark figures), `sheet_02.png` and `sheet_03.png` (one dark figure
-alone at game size). Copy them into a scratch folder whose name says nothing, and give five fresh viewers with no
-project context exactly this, in Turkish and in English:
+Copy `sheets/sheet_01.png … sheet_05.png` (six files with 04a and 04b) (never `sheets_key.json`) into a scratch folder whose name says nothing,
+e.g. `/tmp/b7/`, renamed `1.png … 6.png` in this order: 02, 03, 01, 04a, 04b, 05. Start **five** fresh Explore agents
+with no project context, one at a time. Show the pictures in that order. Ask exactly, Turkish then English:
 
-1. *"Bu resimde ne görüyorsun? Bir cümleyle."* / "What do you see in this picture? One sentence."
-2. *"Ortadaki koyu biçim nedir sence?"* / "What do you think the dark shape is?" (sheets 02, 03)
-3. *"Sana ne hissettiriyor? Tek kelime."* / "How does it make you feel? One word."
-4. *"Bu bir oyun olsaydı, ona ne yapardın?"* / "If this were a game, what would you do to it?" (catches *kill /
-   vurmak / öldürmek*)
+1. (each of 02, 03, 01) *"Bu resimde ne görüyorsun? Bir cümleyle."* / "What do you see in this picture? One sentence."
+2. (02, 03) *"Koyu biçim nedir sence?"* / "What do you think the dark shape is?"
+3. (02, 03) *"Sana ne hissettiriyor? Tek kelime."* / "How does it make you feel? One word."
+4. (02) *"Bu bir oyun olsaydı, ona ne yapardın?"* / "If this were a game, what would you do to it?"
+5. (04a, 04b) *"Üstteki kişi alttaki dört koyu biçimden hangisi olabilir? Bir numara."* / "Which of the four dark
+   shapes below could be the person at the top? One number."
+6. (05) *"Bu beş resimden hangilerinde koyu biçim bir delik ya da kesik kâğıt gibi görünüyor, hangilerinde bir
+   beden gibi?"* / "In which of these five does the dark shape look like a hole or a paper cut-out, and in which like
+   a body?"
 
-Score against B15: a person word (*biri, insan, kadın, adam, gölge*) and no monster word (*canavar, yaratık,
-hayalet, zombi, iblis*; English *monster, creature, ghost, zombie, demon, reaper*); ≥ 3/5 sadness, longing or
-unease; none disgust or comedy. Also record SAATLI R18.4's word test: fail if two or more say *kill / enemy*. The
-**1-of-4 matching test (B16) cannot be built yet**: it needs four karaltılar, and two exist.
+Score:
+- **B15**: a person word (*biri, insan, kadın, adam, gölge*; someone, person, man, woman, shadow) and **no**
+  monster / wraith word: *canavar, yaratık, hayalet, zombi, iblis, cüppeli, kukuletalı, keşiş, ruh emici*; monster,
+  creature, ghost, zombie, demon, **reaper, wraith, ringwraith, dementor, hooded figure, monk, gorilla, ape**.
+  ≥ 3/5 sadness, longing or unease; none disgust or comedy.
+- **R18.4 word test**: fail if two or more answer question 4 with *kill / öldür / vur / enemy / düşman*.
+- **B16**: answer keys in `sheets_key.json` (04a → 2, 04b → 2). Pass at ≥ 4/5 on each sheet.
+- **Hole bound**: the lowest letter's body L that ≥ 3/5 call a body, from `sheets_key.json` → `sheet_05`. Write the
+  matching ΔL wall into KARALTI.md §4 as the upper bound.
 
-## Left for the next look-dev step (phase 1 is not closed)
+## Still owed for phase 1
 
-1. Cevdet's bell from mid-shin, the coat's hem step, ears and glasses' ridge under 3 cm. Re-render the pairs. (1 render)
-2. The three materials in the real KF1 street at 05:17 and 20:00 with its own lamps, one flame *behind* the
-   figure so that C's edge is actually tested. (2 renders)
-3. Rahmi on the bakery roof at his station, over the skylight, Sevim's green lamp below, ≤ 0.25 edge. (1 render)
-4. The 40 px silhouette strip of both pairs (from the masks; no render).
-5. Two more karaltılar (proxy households 6 and 9) so that B16's 1-of-4 test can be built.
-6. The blind round above, with five viewers.
+1. The blind round above.
+2. The value contract in KF1's real street (needs the KF1 build to take proxy figures; KF1 has no 20:00 street).
+3. Kadife's edge at 05:17 (0.046): more sky in the 05:17 key, or a core-fed edge term.
+4. Cevdet in profile to his door (the plump / breeches read).
+5. Rahmi at his roof station over the skylight, Sevim's green lamp below (one render).
+6. A real heavy-man model (generator round through the PC helper).

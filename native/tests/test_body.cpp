@@ -826,6 +826,35 @@ std::int32_t fall_in_void(Rig& r, bool& cut, bool& respawned) {
     return since;
 }
 
+// Lands her (from 0.3 m up, almost still) at x on the ground of r, then lets her stand 6 steps.
+float land_and_stand(Rig& r, float x, float start_x) {
+    r.place(start_x, 0.0f);
+    for (std::int32_t i = 0; i < 10; ++i) r.step(BodyInput{});
+    r.s.pos = Vec2{x, 0.3f};
+    r.s.phase = BodyPhase::Airborne;
+    r.ev.clear();
+    launch_body(r.s, r.t, 0.02f, 0.0f, r.ev);
+    float landed_x = 99.0f;
+    for (std::int32_t k = 0; k < 200 && landed_x > 50.0f; ++k) {
+        r.step(BodyInput{});
+        if (r.had(BodyEventKind::Landed)) landed_x = r.s.pos.x;
+    }
+    for (std::int32_t i = 0; i < 6; ++i) r.step(BodyInput{});
+    return landed_x;
+}
+
+// Holds the stick at 0.5 toward the void for `steps`; counts the cuts and keeps the last respawn x.
+std::int32_t hold_toward_void(Rig& r, std::int32_t steps, float& back_x) {
+    std::int32_t cuts = 0;
+    for (std::int32_t k = 0; k < steps; ++k) {
+        r.step(moving(0.5f));
+        if (r.had(BodyEventKind::VoidCut)) ++cuts;
+        const BodyEvent* e = r.find(BodyEventKind::Respawned);
+        if (e != nullptr) back_x = e->at.x;
+    }
+    return cuts;
+}
+
 }  // namespace body_test
 
 ST_TEST(body_A14_2_void_cut_60_steps_to_last_6_step_safe_landing) {
@@ -948,6 +977,107 @@ ST_TEST(body_A14_2_foothold_set_back_from_the_brink) {
     m.place(2.3f, 1.0f);
     for (std::int32_t i = 0; i < 6; ++i) m.step(BodyInput{});
     ST_EXPECT_NEAR(m.s.foothold.x, 2.5f, 1e-5);
+}
+
+ST_TEST(body_A14_2_foothold_set_back_from_every_brink) {
+    // The director's decision 5, the cases the verifier found open (2026-11-28): the foothold keeps
+    // box_width + foothold_setback from every brink, whatever makes the brink, and it does not creep.
+    const float margin = FeelBody{}.box_width + FeelBody{}.foothold_setback;
+    const float hw = 0.5f * FeelBody{}.box_width;
+    // (a) A void box over continuous floor: the void's edge is the brink, not the end of the floor.
+    {
+        Collision c;
+        c.segments.push_back(body_test::seg(-10.0f, 0.0f, 10.0f, 0.0f, true));
+        CollisionBox v;
+        v.lo = Vec2{0.0f, -1.0f};
+        v.hi = Vec2{1.2f, 1.0f};
+        c.voids.push_back(v);
+        Rig r(c);
+        const float landed = body_test::land_and_stand(r, -0.3f, -8.0f);
+        ST_EXPECT(landed > -0.31f && landed < -0.29f);
+        ST_EXPECT_NEAR(r.s.foothold.x, -margin, 1e-5);
+        // 15 s with the stick held toward the void: one cut; the held stick does not walk her back in
+        float back_x = 99.0f;
+        ST_EXPECT(body_test::hold_toward_void(r, 1800, back_x) == 1);
+        ST_EXPECT_NEAR(back_x, -margin, 1e-5);
+        ST_EXPECT(r.s.phase == BodyPhase::Grounded && r.s.pos.x == back_x);
+        // released and pushed again, five times: she walks in each time and the foothold does not creep
+        const float first = r.s.foothold.x;
+        for (std::int32_t round = 0; round < 5; ++round) {
+            r.step(BodyInput{});
+            ST_EXPECT(body_test::hold_toward_void(r, 300, back_x) == 1);
+            ST_EXPECT(back_x == first);
+            ST_EXPECT(r.s.foothold.x == first);
+        }
+    }
+    // (b) The brink is the end of the ground (h5): the foothold where she started stays exact.
+    {
+        Collision c;
+        c.segments.push_back(body_test::seg(-10.0f, 0.0f, 0.0f, 0.0f, true));
+        c.segments.push_back(body_test::seg(0.0f, -6.0f, 0.0f, 0.0f, true));
+        c.segments.push_back(body_test::seg(1.2f, -6.0f, 1.2f, 0.0f, true));
+        c.segments.push_back(body_test::seg(1.2f, 0.0f, 10.0f, 0.0f, true));
+        CollisionBox v;
+        v.lo = Vec2{0.0f, -6.0f};
+        v.hi = Vec2{1.2f, -0.6f};
+        c.voids.push_back(v);
+        Rig r(c);
+        r.place(-6.0f, 0.0f);
+        float back_x = 99.0f;
+        ST_EXPECT(body_test::hold_toward_void(r, 1800, back_x) == 1);
+        ST_EXPECT(back_x == -6.0f);
+        for (std::int32_t round = 0; round < 5; ++round) {
+            r.step(BodyInput{});
+            ST_EXPECT(body_test::hold_toward_void(r, 900, back_x) == 1);
+            ST_EXPECT(back_x == -6.0f);
+            ST_EXPECT(r.s.foothold.x == -6.0f);
+        }
+    }
+    // (c) A 1.2 m safe slab beside unsafe ground: the unsafe side is ground she can stand on, not a
+    // brink, so the foothold keeps the margin from the void side and the box stays on the slab.
+    {
+        Collision c;
+        c.segments.push_back(body_test::seg(-10.0f, 0.0f, -1.2f, 0.0f, false));
+        c.segments.push_back(body_test::seg(-1.2f, 0.0f, 0.0f, 0.0f, true));
+        c.segments.push_back(body_test::seg(0.0f, -6.0f, 0.0f, 0.0f, true));
+        c.segments.push_back(body_test::seg(1.2f, -6.0f, 1.2f, 0.0f, true));
+        c.segments.push_back(body_test::seg(1.2f, 0.0f, 10.0f, 0.0f, true));
+        CollisionBox v;
+        v.lo = Vec2{0.0f, -6.0f};
+        v.hi = Vec2{1.2f, -0.6f};
+        c.voids.push_back(v);
+        Rig r(c);
+        body_test::land_and_stand(r, -0.6f, -8.0f);
+        ST_EXPECT_NEAR(r.s.foothold.x, -margin, 1e-5);
+        ST_EXPECT(r.s.foothold.x - hw >= -1.2f);
+        float back_x = 99.0f;
+        ST_EXPECT(body_test::hold_toward_void(r, 1800, back_x) == 1);
+        ST_EXPECT_NEAR(back_x, -margin, 1e-5);
+        ST_EXPECT(r.s.support_safe);
+        // a slab so short that the margin does not fit: as far from the void as the slab allows
+        Collision n = c;
+        n.segments[0] = body_test::seg(-10.0f, 0.0f, -0.6f, 0.0f, false);
+        n.segments[1] = body_test::seg(-0.6f, 0.0f, 0.0f, 0.0f, true);
+        Rig m(n);
+        body_test::land_and_stand(m, -0.3f, -8.0f);
+        ST_EXPECT_NEAR(m.s.foothold.x, -0.6f + hw, 1e-5);
+    }
+    // (d) A slab between a wall and the void: the wall is not a brink.
+    {
+        Collision c;
+        c.segments.push_back(body_test::seg(-1.2f, 0.0f, -1.2f, 3.0f, false));
+        c.segments.push_back(body_test::seg(-1.2f, 0.0f, 0.0f, 0.0f, true));
+        c.segments.push_back(body_test::seg(0.0f, -6.0f, 0.0f, 0.0f, true));
+        c.segments.push_back(body_test::seg(1.2f, -6.0f, 1.2f, 0.0f, true));
+        c.segments.push_back(body_test::seg(1.2f, 0.0f, 10.0f, 0.0f, true));
+        CollisionBox v;
+        v.lo = Vec2{0.0f, -6.0f};
+        v.hi = Vec2{1.2f, -0.6f};
+        c.voids.push_back(v);
+        Rig r(c);
+        body_test::land_and_stand(r, -0.6f, -0.6f);
+        ST_EXPECT_NEAR(r.s.foothold.x, -margin, 1e-5);
+    }
 }
 
 ST_TEST(body_A14_2_drop_deeper_than_4_m_cuts_back) {

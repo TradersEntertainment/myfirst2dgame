@@ -1,0 +1,170 @@
+{
+ "title": "karaltı · Cevdet — the shutter at the wrong hour (sketch, KARALTI.md §7)",
+ "duration": 14.0,
+ "image": "previews/audio/karalti/kare_cevdet_169.png",
+ "out": "previews/audio/karalti/karalti_cevdet_ses.mp4",
+ "report_dir": "previews/audio/karalti",
+ "target_lufs": -24.0,
+ "ceiling_dbtp": -1.5,
+ "rt60": 1.0,
+ "reverb_db": -12.0,
+ "push": [
+  1.0,
+  1.04
+ ],
+ "sources": {
+  "hush": {
+   "id": "amb_pro_town_hush"
+  },
+  "ratchet": {
+   "id": "sfx_prg_clockwork_ratchet"
+  },
+  "tap": {
+   "id": "sfx_kzy_shutter_clack"
+  },
+  "paper_1": {
+   "synth": "cloth",
+   "seed": 51,
+   "t0": 4.2,
+   "length": 1.6,
+   "level": 0.5
+  },
+  "paper_2": {
+   "synth": "cloth",
+   "seed": 52,
+   "t0": 10.6,
+   "length": 1.6,
+   "level": 0.45
+  },
+  "paper_breath": {
+   "synth": "cloth",
+   "seed": 53,
+   "t0": 5.8,
+   "length": 2.4,
+   "level": 0.6
+  },
+  "coat_cloth": {
+   "synth": "cloth",
+   "seed": 54,
+   "t0": 12.0,
+   "length": 1.2,
+   "level": 0.4
+  }
+ },
+ "events": [
+  {
+   "src": "hush",
+   "t": 0.0,
+   "dur": 14.0,
+   "loop": true,
+   "gain_db": -8,
+   "lowpass": 2400,
+   "z": 12,
+   "note": "the street's hush pulled toward his hour (no kept dawn-chorus source exists)"
+  },
+  {
+   "src": "ratchet",
+   "t": 0.5,
+   "offset": 0.0,
+   "dur": 0.42,
+   "gain_db": -5,
+   "pan": -0.95,
+   "z": 8,
+   "lowpass": 3000,
+   "fade_out": 0.04,
+   "note": "the shutter crank, two clicks, off screen left: heard before it is seen"
+  },
+  {
+   "src": "ratchet",
+   "t": 7.6,
+   "offset": 0.0,
+   "dur": 0.42,
+   "gain_db": -6,
+   "pan": 0.0,
+   "z": 5,
+   "lowpass": 3000,
+   "fade_out": 0.04,
+   "note": "two clicks again - the shutter does not go up"
+  },
+  {
+   "src": "tap",
+   "t": 3.0,
+   "gain_db": -15,
+   "pan": 0.0,
+   "z": 4,
+   "lowpass": 1600,
+   "note": "the counter tapped in sums"
+  },
+  {
+   "src": "tap",
+   "t": 3.38,
+   "gain_db": -16,
+   "pan": 0.0,
+   "z": 4,
+   "lowpass": 1600
+  },
+  {
+   "src": "tap",
+   "t": 3.76,
+   "gain_db": -15,
+   "pan": 0.0,
+   "z": 4,
+   "lowpass": 1600
+  },
+  {
+   "src": "tap",
+   "t": 9.2,
+   "gain_db": -16,
+   "pan": 0.0,
+   "z": 4,
+   "lowpass": 1600
+  },
+  {
+   "src": "tap",
+   "t": 9.58,
+   "gain_db": -17,
+   "pan": 0.0,
+   "z": 4,
+   "lowpass": 1600,
+   "note": "the sum left unfinished"
+  },
+  {
+   "src": "paper_1",
+   "t": 0.0,
+   "dur": 14.0,
+   "gain_db": -8,
+   "pan": 0.0,
+   "z": 4,
+   "highpass": 2500,
+   "note": "ledger pages settling (synth: sfx_cmn_brush_paper is retired)"
+  },
+  {
+   "src": "paper_2",
+   "t": 0.0,
+   "dur": 14.0,
+   "gain_db": -9,
+   "pan": 0.0,
+   "z": 4,
+   "highpass": 2500
+  },
+  {
+   "src": "paper_breath",
+   "t": 0.0,
+   "dur": 14.0,
+   "gain_db": -7,
+   "pan": 0.0,
+   "z": 4,
+   "highpass": 2000,
+   "note": "an exhale with no inhale, through paper"
+  },
+  {
+   "src": "coat_cloth",
+   "t": 0.0,
+   "dur": 14.0,
+   "gain_db": -9,
+   "pan": 0.0,
+   "z": 4,
+   "note": "the shop coat's cotton, never landing"
+  }
+ ]
+}

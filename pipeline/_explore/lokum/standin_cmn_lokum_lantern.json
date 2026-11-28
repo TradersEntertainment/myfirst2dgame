@@ -118,5 +118,17 @@
     ]
    }
   }
- }
+ },
+ "b8_9_chroma": [
+  {
+   "image": "Color_01a21e51-9063-7308-ba10-fe7aebbb86cf",
+   "texels": 4194304,
+   "frac_above_C_0.065": 0.7048,
+   "pass_98pct_at_or_below": false,
+   "median_L": 0.685,
+   "median_C": 0.096,
+   "p90_C": 0.1138,
+   "p99_C": 0.1161
+  }
+ ]
 }

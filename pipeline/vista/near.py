@@ -33,17 +33,22 @@ def _wall_run(p, pts, h, thick, col, top_col=None, base_drop=1.5, ground=None, s
             t0, t1 = i / n, (i + 1) / n
             p0 = (a[0] + (b[0] - a[0]) * t0, a[1] + (b[1] - a[1]) * t0)
             p1 = (a[0] + (b[0] - a[0]) * t1, a[1] + (b[1] - a[1]) * t1)
-            g0 = ground if ground is not None else ground_h(*p0)
-            g1 = ground if ground is not None else ground_h(*p1)
             ang = math.atan2(p1[1] - p0[1], p1[0] - p0[0])
             cx, cy = (p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2
-            gl = min(g0, g1)
-            v, f, s = box(cx, cy, gl - base_drop, math.hypot(p1[0] - p0[0], p1[1] - p0[1]) + 0.02, thick,
-                          max(g0, g1) - gl + base_drop + h, ang)
+            ln = math.hypot(p1[0] - p0[0], p1[1] - p0[1])
+            if ground is not None:
+                # a retaining wall over a known level (the square's edge, the parapet): as before
+                gl, gt = ground - base_drop, ground + h
+            else:
+                # a free-standing wall on a slope follows the ground: each course stands on the ground
+                # at its own mid-point with a 0.3 m plinth, and the coping steps with it (critique
+                # 2026-11-28: the base at the lowest ground under a long segment made 2-4 m walls)
+                gm = ground_h(cx, cy)
+                gl, gt = min(gm, ground_h(*p0), ground_h(*p1)) - 0.3, gm + h
+            v, f, s = box(cx, cy, gl, ln + 0.02, thick, gt - gl, ang)
             p.add(v, f, col)
             if top_col is not None:
-                v, f, s = box(cx, cy, max(g0, g1) + h, math.hypot(p1[0] - p0[0], p1[1] - p0[1]) + 0.04,
-                              thick + 0.12, 0.12, ang)
+                v, f, s = box(cx, cy, gt, ln + 0.04, thick + 0.12, 0.12, ang)
                 p.add(v, f, top_col)
 
 
@@ -134,10 +139,19 @@ def n_parapet(item, spec):
     # parapet: 0.75 m high, 0.5 m thick, coping 0.6 m; a retaining wall dropping 6 m below it
     _wall_run(p, [a, b], 0.75, 0.5, (0.42, 0.40, 0.37), (0.52, 0.50, 0.47), base_drop=16.0, ground=g, seg=80.0)
     # his sight-marks: small chisel cuts along the coping (a darker notch every ~0.3 m near Lale)
-    for k in range(-6, 7):
-        mx, my = cx + (2.7 + 0.31 * k) * rx, cy + (2.7 + 0.31 * k) * ry
-        v, f, _ = box(mx, my, g + 0.87, 0.03, 0.30, 0.012, math.atan2(ry, rx))
-        p.add(v, f, (0.22, 0.21, 0.20))
+    la = item.get('lale_at', 2.7)
+    side = item.get('lale_faces', 1)
+    for k in range(0, 16):
+        # his sight-marks: one chisel cut per evening, walking toward the sun's side; the first, beside her
+        # hand, is the only one with no date cut under it (the fortieth day's)
+        u = la - side * 0.42 + side * 0.24 * k
+        mx, my = cx + u * rx - 0.05 * fx, cy + u * ry - 0.05 * fy
+        ln = 0.42 if k == 0 else 0.30
+        v, f, _ = box(mx, my, g + 0.868, 0.04, ln, 0.016, math.atan2(ry, rx))
+        p.add(v, f, (0.12, 0.115, 0.11))
+        if k > 0:                                          # the date: two short cuts on the coping's face
+            v, f, _ = box(mx + 0.30 * -fx, my + 0.30 * -fy, g + 0.80, 0.10, 0.012, 0.025, math.atan2(ry, rx))
+            p.add(v, f, (0.16, 0.155, 0.15))
     out = [p.done()]
     out[0]['anchor'] = np.array([cx, cy, g])
     # cypress near the right edge (just inside the frame), plane trunk + branch at the top-left
@@ -164,31 +178,9 @@ def n_parapet(item, spec):
     plo['framer'] = True
     out.append(plo)
     if item.get('lale'):
-        # Lale seated on the coping in the right third, facing the sea: a silhouette (1.66 m figure)
-        lx, ly = cx + 2.7 * rx, cy + 2.7 * ry
-        z0 = g + 0.87
-        q = Part('lale', (lx, ly, z0))
-        coat = (0.045, 0.040, 0.036)
-        ang = math.atan2(ry, rx)
-        v, f, _ = box(lx, ly, z0, 0.40, 0.30, 0.34, ang)            # hips on the coping
-        q.add(v, f, coat)
-        v, f, _ = box(lx + 0.02 * fx, ly + 0.02 * fy, z0 + 0.32, 0.36, 0.24, 0.36, ang)   # torso
-        q.add(v, f, coat)
-        v, f, _ = box(lx + 0.05 * fx, ly + 0.05 * fy, z0 + 0.66, 0.30, 0.22, 0.10, ang)   # shoulders, scarf
-        q.add(v, f, (0.12, 0.035, 0.035))
-        rng = rng_for('lale')
-        v, f = blob(lx + 0.06 * fx, ly + 0.06 * fy, z0 + 0.86, 0.105, 0.11, 0.125, rng, sub=1, rough=0.05)
-        q.add(v, f, (0.05, 0.04, 0.035))
-        # braid down the back, satchel at the hip
-        v, f, _ = box(lx - 0.08 * fx, ly - 0.08 * fy, z0 + 0.45, 0.06, 0.05, 0.35, ang)
-        q.add(v, f, (0.04, 0.03, 0.025))
-        v, f, _ = box(lx - 0.24 * rx, ly - 0.24 * ry, z0 + 0.05, 0.10, 0.28, 0.26, ang)
-        q.add(v, f, (0.10, 0.08, 0.06))
-        # legs over the outer side of the parapet
-        for sgn in (-1, 1):
-            v, f, _ = box(lx + 0.35 * fx + sgn * 0.1 * rx, ly + 0.35 * fy + sgn * 0.1 * ry, z0 - 0.45, 0.13, 0.15, 0.50, ang)
-            q.add(v, f, coat)
-        out.append(q.done())
+        out.append(_lale_seated(cx, cy, g, rx, ry, fx, fy, item.get('lale_at', 2.7), item.get('lale_faces', 1)))
+    for k, (u, hgt) in enumerate(item.get('figures', [])):
+        out.append(_standing(rng_for('fig', k), cx + u * rx - 1.2 * fx, cy + u * ry - 1.2 * fy, g, rx, ry, fx, fy, hgt))
     return out
 
 
@@ -222,8 +214,8 @@ def n_upper_lane(item, spec):
         a = rng.uniform(0, 2 * math.pi)
         r = rng.uniform(0.3, 2.6)
         v, f = column(112 + r * math.cos(a) * 0.5, y0 + 8 + r * math.sin(a) * 0.5, g + 2.2, g + 2.6 + rng.uniform(0.8, 2.5), 0.04, 4)
-        v[3:, 0] += r * math.cos(a) * 0.6
-        v[3:, 1] += r * math.sin(a) * 0.6
+        v[4:, 0] += r * math.cos(a) * 0.6          # the top ring only (v[3:] also moved a base vertex:
+        v[4:, 1] += r * math.sin(a) * 0.6          # the black "shark fins" of the first delivery)
         t.add(v, f, (0.10, 0.09, 0.08))
     for k in range(9):
         a = rng.uniform(0, 2 * math.pi)
@@ -270,3 +262,100 @@ def n_north_fringe(item, spec):
         for j in range(rng.randint(1, 3)):
             out.append(world.olive_tree(rng, x + rng.uniform(-12, 12), y + rng.uniform(6, 14), 0.7, trunk=True))
     return out
+
+
+def _lale_seated(cx, cy, g, rx, ry, fx, fy, at, side):
+    """Lale (1.66 m) seated sideways on the coping, facing along the parapet toward the sun (side = +1:
+    screen right).  A drawn silhouette, not a stack of boxes: sloped shoulders and neck, the head turned a
+    little toward the light, loose hair breaking the outline, one knee drawn up under her arm, the near leg
+    hanging on the yard side below the coping's top, the back hand flat on the stone, a coat to the knee."""
+    rng = rng_for('lale2')
+    z0 = g + 0.87
+    bx, by = cx + at * rx, cy + at * ry
+    q = Part('lale', (bx, by, z0))
+    coat = (0.050, 0.046, 0.043)
+    hair = (0.035, 0.028, 0.024)
+    skin = (0.30, 0.22, 0.17)
+
+    def P(u, w, z):            # u along the parapet toward her face, w into the screen, z up from the coping
+        return (bx + side * u * rx + w * fx, by + side * u * ry + w * fy, z0 + z)
+
+    def limb(a, b, r0, r1, col, sides=7):
+        a, b = np.array(a), np.array(b)
+        ax = b - a
+        L = np.linalg.norm(ax)
+        ax = ax / L
+        t = np.cross(ax, [0, 0, 1.0])
+        if np.linalg.norm(t) < 1e-3:
+            t = np.cross(ax, [1.0, 0, 0])
+        t /= np.linalg.norm(t)
+        bb = np.cross(ax, t)
+        pts = []
+        for (c, r) in ((a, r0), (b, r1)):
+            for j in range(sides):
+                an = 2 * math.pi * j / sides
+                pts.append(c + r * (math.cos(an) * t + math.sin(an) * bb))
+        f = []
+        for j in range(sides):
+            k = (j + 1) % sides
+            f += [[j, k, sides + k], [j, sides + k, sides + j]]
+        pts.append(a)
+        pts.append(b)
+        for j in range(sides):
+            k = (j + 1) % sides
+            f += [[2 * sides, k, j], [2 * sides + 1, sides + j, sides + k]]
+        q.add(np.array(pts), np.array(f), col)
+        for c, r in ((a, r0), (b, r1)):                    # round joints
+            v, f2 = blob(c[0], c[1], c[2], r, r, r, rng, sub=1, rough=0.02)
+            q.add(v, f2, col)
+
+    # seat and coat skirt (flares a little over the coping)
+    v, f = blob(*P(-0.02, 0.0, 0.13), 0.21, 0.19, 0.13, rng, sub=1, rough=0.06)
+    q.add(v, f, coat)
+    # torso: leaning 12 deg toward the light, narrower at the waist; the back is rounded
+    limb(P(-0.04, 0.0, 0.16), P(0.06, 0.0, 0.52), 0.15, 0.135, coat, 9)
+    # shoulders: sloped, the far one a little higher (her turn)
+    limb(P(0.05, -0.17, 0.50), P(0.07, 0.17, 0.53), 0.075, 0.075, coat)
+    # neck and head (turned toward the sun), hair loose to the shoulders, breaking the outline
+    limb(P(0.07, 0.0, 0.58), P(0.10, 0.0, 0.68), 0.045, 0.042, skin, 6)
+    v, f = blob(*P(0.12, 0.0, 0.79), 0.095, 0.085, 0.115, rng, sub=1, rough=0.03)
+    q.add(v, f, hair)
+    v, f = blob(*P(0.02, 0.0, 0.70), 0.10, 0.11, 0.15, rng, sub=1, rough=0.35)
+    q.add(v, f, hair)
+    v, f = blob(*P(-0.02, 0.03, 0.62), 0.07, 0.09, 0.10, rng, sub=1, rough=0.45)
+    q.add(v, f, hair)
+    # the far knee drawn up, the arm round it
+    knee = P(0.40, 0.10, 0.36)
+    limb(P(0.02, 0.10, 0.12), knee, 0.075, 0.06, coat)
+    limb(knee, P(0.50, 0.10, 0.03), 0.055, 0.045, coat)
+    limb(P(0.07, 0.12, 0.49), P(0.25, 0.08, 0.30), 0.045, 0.04, coat)
+    limb(P(0.25, 0.08, 0.30), P(0.42, 0.06, 0.40), 0.04, 0.035, coat)
+    # the near leg hanging on the yard side, below the coping's top
+    limb(P(0.04, -0.12, 0.10), P(0.30, -0.24, 0.06), 0.075, 0.06, coat)
+    limb(P(0.30, -0.24, 0.06), P(0.34, -0.30, -0.42), 0.055, 0.045, (0.06, 0.055, 0.05))
+    v, f, _ = box(*P(0.38, -0.31, -0.47), 0.20, 0.09, 0.07, math.atan2(ry, rx))      # shoe
+    q.add(v, f, (0.03, 0.03, 0.03))
+    # the back arm, hand flat on the stone beside the first mark
+    limb(P(0.03, -0.16, 0.49), P(-0.22, -0.14, 0.24), 0.04, 0.035, coat)
+    limb(P(-0.22, -0.14, 0.24), P(-0.36, -0.10, 0.02), 0.035, 0.03, coat)
+    v, f = blob(*P(-0.40, -0.10, 0.015), 0.06, 0.04, 0.015, rng, sub=1, rough=0.05)
+    q.add(v, f, skin)
+    # a sliver of wine scarf at the neck (where the light reaches it)
+    v, f = blob(*P(0.09, 0.0, 0.58), 0.06, 0.07, 0.03, rng, sub=1, rough=0.1)
+    q.add(v, f, (0.16, 0.05, 0.05))
+    out = q.done()
+    return out
+
+
+def _standing(rng, x, y, g, rx, ry, fx, fy, height):
+    """A townsperson standing at the parapet (the kirk mevlid's people come out to the yard)."""
+    p = Part('figure', (x, y, g))
+    coat = tuple(np.array((0.05, 0.048, 0.046)) * (1 + 0.4 * rng.random_sample()))
+    h = height
+    v, f = column(x, y, g, g + 0.48 * h, 0.13 * h / 1.7, 7)
+    p.add(v, f, coat)
+    v, f = blob(x, y, g + 0.62 * h, 0.19 * h / 1.7, 0.13 * h / 1.7, 0.2 * h, rng, sub=1, rough=0.08)
+    p.add(v, f, coat)
+    v, f = blob(x, y, g + 0.92 * h, 0.075 * h / 1.7 * 1.3, 0.075 * h / 1.7 * 1.3, 0.07 * h, rng, sub=1, rough=0.1)
+    p.add(v, f, (0.10, 0.09, 0.085) if rng.random_sample() < 0.5 else (0.30, 0.29, 0.27))   # a headscarf, a cap
+    return p.done()

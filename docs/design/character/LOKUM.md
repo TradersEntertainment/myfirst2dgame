@@ -1,4 +1,4 @@
-# Lokum — creature design (yaratık tasarımı) · v1, phase 1
+# Lokum — creature design (yaratık tasarımı) · v1.1, phase 1 (review closed 2026-11-28; gates still open, §8.5)
 
 Written 2026-11-27 (night) by the creature designer of package `lokum` (gap plan Q07; brief
 `docs/handoff/briefs/quality/lokum.md`). Sources: `QUALITY_BAR.md` §0c, §3 CH-4/CH-6/CH-7, §4 M-8;
@@ -22,11 +22,12 @@ say what the motion must respect. The owner's half page is `LOKUM_TR.md`. The ge
 
 ## The cover (kapak) — his half of the one image
 
-*The first dusk in Saatli* (`LALE.md`, the cover). He stands **side-on in front of her knee**, on four
-straight legs, plastron a finger's width off the wet cobbles, head out and level, the neck's loose skin in
+*The first dusk in Saatli* (`LALE.md`, the cover). He stands **side-on in front of her knee, facing screen right** (the way
+he walks behind her all game), on four straight legs, plastron a finger's width off the wet cobbles, head out and level, the neck's loose skin in
 two folds. He is not looking at her or at the match; he is looking at the street ahead, the way a tortoise
-waits for the next thing. The lantern's door is open toward her; the match flame is a hand's width from the
-wick. What the frame must show of him, from nearest to farthest in importance:
+waits for the next thing. His **right** side is toward her and the camera, so
+the lantern's door (§4.1, on his right side) is open toward her and toward us; the match flame is a hand's
+width from the wick. What the frame must show of him, from nearest to farthest in importance:
 
 1. **The dome** as a high, smooth, worn shape: one long curve from the nuchal to the supracaudal, highest
    behind the middle, the scutes' seams as dark lines, the crown polished a little where branches and
@@ -37,8 +38,13 @@ wick. What the frame must show of him, from nearest to farthest in importance:
 4. **The lantern** as an object of brass, glass and a candle, with a bright ring on top: tarnished dark
    everywhere except where hands lift it.
 
-If he faces screen left in the cover, his **left** side shows, and with it the chipped rear marginal (§3.1).
-Recommend facing left in the cover for that reason; it is the director's choice.
+**Decided (v1.1): he faces screen right in the cover.** The door is on his right side so that Lale opens it
+from the camera's side; a cover facing left would put the door, her hands and the match behind the shell.
+The consequence: the chipped rear marginal (§3.1, on his left) is **not in the cover**: it is found, not
+shown, as everywhere else when he walks right (§11.6).
+**Blocked tonight** (`previews/character/lokum/standin_tripo3/parts/cover_night_*.jpg`, §10.6): the frame
+works only if the match comes down to the wick (0.27 m): the studio's kneel holds the match ≈ 0.36 m above
+the lantern top (§11.8).
 
 ---
 
@@ -198,14 +204,14 @@ pair beside Lale at 1:10. It is a schematic for proportions and parts, not an il
   **healed with pale grey new keratin** (`#9A958A`), rough and without growth rings; the seam between L9
   and L10 does not continue through it; a hairline healed crack runs 30 mm up into the pleural above.
 - **When it shows**: the animal's left side faces the camera when he walks **screen left**, and from behind
-  and above. Walking screen right (his usual direction behind Lale), the chip is out of sight: it is found,
-  not shown. (Recommend the cover faces left.)
+  and above. Walking screen right (his usual direction behind Lale, and the cover), the chip is out of
+  sight: it is found, not shown.
 - **Never**: a fresh wound, a crack that reads as damage today, resin or a plate, a "battle scar" read.
 
 ### 3.2 Palette and values (base colour, sRGB; OKLCh L / C; every dielectric ≤ C 0.065)
 | part | hex | L | C | note |
 |---|---|---|---|---|
-| shell ground (horn-olive) | `#76674A` | 0.52 | 0.047 | most of the carapace |
+| shell ground (horn-olive) | `#7C6D50` | 0.54 | 0.046 | most of the carapace (v1.1: raised from `#76674A`, L 0.52, which failed the day contrast rule below) |
 | worn areolae, crown | `#958662` / polish `#8C7E5E` | 0.62 / 0.60 | 0.054 / 0.049 | the satin crown, roughness 0.55 |
 | seams and old blotches | `#3E3528` | 0.34 | 0.025 | fine lines at game size: 1 px |
 | plastron | `#9C8E6C` | 0.65 | 0.051 | dark blotches `#3E3528`; abdominals worn paler |
@@ -224,9 +230,11 @@ pair beside Lale at 1:10. It is a schematic for proportions and parts, not an il
 **Roughness (ORM green):** shell 0.75–0.85, the polished crown 0.55, skin 0.80, leg scales 0.70, claws and
 beak 0.60, eye 0.35 (wet, but small enough to give no catchlight at game size), plastron 0.80; brass §4.1.
 
-**Day contrast rule:** the shell's lit top must sit **≥ 0.06 L above the cobbles** (`#5E5B55`) or **≥ 0.08 L
-below** a lime-washed wall where he passes in front of one; the seams and the plastron's shadow carry the
-rest. The stand-in fails it in the shade.
+**Day contrast rule:** the shell's ground colour must sit **≥ 0.06 L above the cobbles** (`#5E5B55`, L 0.472)
+as base colour (`#7C6D50`: +0.069; the worn crown +0.15), and on the noon frame the **lit crown** must sit
+≥ 0.06 L above the lit cobbles beside him (to be measured on the round-1 winner's noon frame; the stand-in
+fails it in the shade); **≥ 0.08 L below** a lime-washed wall where he passes in front of one; the seams and
+the plastron's shadow carry the rest.
 
 ---
 
@@ -237,7 +245,8 @@ Parts, bottom to top (drawn in the scale drawing at 4:1):
 - **base tray** 88 × 88 × 12 mm with a raised lip, **no feet** (it sits in the saddle); the candle socket
   in the middle; the tray holds the candle's own drips.
 - **four corner posts** 5 mm square; **four panes** 2 mm glass, 76 × 95 mm. **One pane is a door** (on his
-  right side, so Lale opens it from the camera's side when he walks right); its latch rubbed bright.
+  right side, so Lale opens it from the camera's side when he walks right, and in the cover); its latch
+  rubbed bright.
 - **one newer pane** (canon: *"Lokum'un camı çatladı, değiştirdim"*, his log, the second-to-last evening):
   **on his left side**: flatter (modern float glass, a clean straight reflection), unscratched, its putty
   line fresh and pale. The three old panes are faintly wavy, have one small bubble each and fine
@@ -247,6 +256,9 @@ Parts, bottom to top (drawn in the scale drawing at 4:1):
 - **the ring** (a bail in two ears on the chimney): **hinged, it lies forward or back and taps the cap when
   he walks** — the lantern's only free part and a sound. **Bright where hands lift it**, dark elsewhere.
 - **the candle**: a plain white household candle stub, Ø 20 mm, 20–34 mm tall; the flame is the game's.
+  It stands in a **push-fit socket** (a short brass tube soldered to the tray). **Changing it**: the door is
+  opened, the old stub is pried out of the socket with a knife point (scratches on the socket's rim, a
+  little old wax round it), a new stub is pushed in through the door. Done with the lantern on him or off.
 - **The glass is its own material** (`glass` slot). Its tint is the band of his flame's hour (`MECHANIC.md`
   R7.2; `CHARACTERS.md` "Glass bands"), dark when out; the flame stays candle-warm. It is driven, so it can
   never be painted into the brass's texture.
@@ -256,16 +268,23 @@ Parts, bottom to top (drawn in the scale drawing at 4:1):
 
 ### 4.2 The harness (how it is strapped so the shell can still roll)
 - **A saddle**: a stiff leather plate 100 × 90 mm, its underside lined with **four felt pads** shaped to the
-  crown of vertebral 3; the lantern's tray sits in a shallow leather cup on the saddle, held by two thin
-  straps over the tray's lip.
+  crown of vertebral 3; the lantern's tray sits in a shallow leather cup on the saddle, held by **two thin
+  straps over the tray's lip, each closed by a small brass buckle** on the cup's front and back.
+- **How the lantern comes off**: the two small buckles are undone and the lantern is lifted out of the cup
+  **by its ring**; it is carried on its own, by the ring, like any candle lantern, and put back the same way.
+  **The animal is never lifted by the lantern** (9 kg on a ring and a saddle would hurt him; nobody in the
+  family would do it). He is lifted, when he must be, with two hands round the shell's sides at the bridge
+  (`CHARACTERS.md`: he rows his legs, then gives up). The ring is bright from these lifts; the two small
+  buckles' tongues are bright too.
 - **Two girths**, 20 mm oiled leather, 70 mm apart, run from the saddle down both sides **over the bridge**
   (the part of the shell between the fore and hind leg openings) and **under the plastron**; each is
   **buckled under the bridge on his left side**, the brass buckles tucked under the rim's overhang where
   they cannot scrape. No strap crosses a leg opening, the head opening or the tail: he can walk, dig in a
   little, pull in completely, and the shell can rock its 3–5° (phase 2) with the lantern riding on it.
 - **Felt**, not leather, on the shell: the shell is never rubbed. **The old wax drips are on the felt pads
-  only** — creamy layers down the pads' outer edges where the candle overflowed the tray when the lantern
-  was lifted; older layers yellowed. Never a drop on the scutes (canon; `story2__reviews.md`).
+  only** — creamy layers down the pads' outer edges where the tray overflowed when the lantern
+  was tipped coming out of or going back into its cup, or when he dug in with a full tray; older layers
+  yellowed. Never a drop on the scutes (canon; `story2__reviews.md`).
 - **The bell**: pea-sized (Ø 12 mm), brass, on a split ring where the **rear girth** meets the rim on his **right** side (the side
   the camera sees when he walks right), hanging 6 mm below the rim: it swings with his steps and rings at
   each right footfall; when he settles it comes to rest against the plastron's edge and goes silent.
@@ -292,6 +311,11 @@ hooded cap and a bright dot of ring on top) and **by what it lights**:
 - a **warm pool on the cobbles** around him (MECHANIC's 1.2 m walking pool), against which the **dark
   plastron gap and the legs** stand out: a shell lifted on legs over a lit floor is unmistakably an animal;
 - the sky rim (the night's cold light from above-behind) on the dome's top edge and the head.
+**The meter** (`lokum_board.py`, `pane_meter`, written into `board.json` for every night frame): max and
+p99 OKLab L of the lantern's pixel box, clipped pixels (any channel ≥ 250) inside it and how far clipped
+pixels reach beyond it. Pass: max L ≤ 0.85, no clipped pixel, reach ≤ 2 px. The stand-in's night frame
+fails: max L 0.998, 38 clipped pixels inside the 9 × 21 px box, reach 0 px (no bloom: the clip is in the
+panes themselves).
 **A pass** (B10): at game size by night ≥ 4 of 5 blind viewers say "tortoise" unprompted and name the
 lantern. **A fail**: any "box", "lamp on the ground", "light", "toy car".
 
@@ -373,7 +397,7 @@ image route steers proportions far better than text; the proxy is not built toni
 | B8.6 | head | small (≤ 0.055 m wide at 0.38 m), blunt beak, dark eye, no white, no smile, no catchlight |
 | B8.7 | shell surface | flat worn scutes, areolae smooth, faded growth rings; no pyramids, no lumps |
 | B8.8 | roughness | median ≥ 0.65 after ingest (the generator's map may be re-scaled; a glossy *shape* cannot be fixed) |
-| B8.9 | colour | ≥ 98 % of base-colour texels ≤ C 0.065 after re-grade; hue horn-olive, not orange |
+| B8.9 | colour | ≥ 98 % of base-colour texels ≤ C 0.065 after re-grade; hue horn-olive, not orange (meter: `measure_standin.py`, `b8_9_chroma`) |
 | B8.10 | scale | 0.380 m carapace; width 0.24–0.27 m |
 | B8.11 | stance | plastron clear of the ground on straight legs; head level, not raised high |
 | B8.12 | wear marks ours | chip at L9–L10, moss mask, wear map applied (by us) |
@@ -383,7 +407,8 @@ that fails any shape line is out, however good it looks.
 
 ### 8.5 Gates
 G0 the generator's preview (one figure, no props fused, no studs); G1 our board (this checklist + §4.4 at
-game size day and night); G2 blind viewers (B10); then phase 2 (rig and gait); G5 the engine frame from
+game size day and night, with the pane meter + the cover-blocking frame); G2 blind viewers (B8.13 and B10,
+five neutral viewers started by the director: `previews/character/lokum/BLIND_PROTOCOL.md`); then phase 2 (rig and gait); G5 the engine frame from
 the PC helper. Nothing goes to the owner before G2 (CH-7).
 
 ---
@@ -404,12 +429,16 @@ the PC helper. Nothing goes to the owner before G2 (CH-7).
 Filled from the board `previews/character/lokum/standin_tripo3/board.jpg` and its parts (made by
 `pipeline/_explore/lokum/lokum_board.py`; numbers from `standin_cmn_tortoise.json`,
 `standin_cmn_lokum_lantern.json`). The checklist line by line is `pipeline/_explore/lokum/standin_b8.json`
-(printed on the board): **9 FAIL, 1 PASS (stance), 3 not legible, 2 not applicable** for the tortoise;
-the lantern fails both static B11 lines. The lessons, in order of weight:
+(printed on the board): **7 FAIL, 1 PASS (stance), 3 not legible, 1 not applicable (our marks), 1 open
+(the blind read)** for the tortoise; the lantern fails both static B11 lines; B10 is open. Every number on it
+comes from a checked-in tool: shape from `shell_numbers.py` (dome 0.537, clearance **0.038 m** at 0.38 m),
+maps from `measure_standin.py` (roughness median 0.38; **28.2 %** of base-colour texels above C 0.065;
+lantern base map median L 0.685, C 0.096, roughness 0.36), the panes from `pane_meter`. The lessons, in order of weight:
 1. **The species is wrong where it cannot be fixed**: the foreleg studs (B8.3), the box-like dome (B8.1),
    the lumpy scutes (B8.7) and the head (B8.6) are geometry. A re-grade fixes only gloss and colour (B8.8,
    B8.9). So the stand-in is a stand-in for phase 2's rig tests only, never a candidate.
-2. **Stance is the generator's one good habit**: four straight legs and a plastron gap (4 cm at scale).
+2. **Stance is the generator's one good habit**: four straight legs and a plastron gap (0.038 m at scale,
+   `shell_numbers.py`).
    Keep "standing on four straight legs, shell lifted clear of the ground" in every prompt.
 3. **At game size by day** the shell reads as "a shell with legs and a head" once it is at its true 0.38 m;
    the bright gold lantern is the loudest thing on him, louder than the dome.
@@ -421,6 +450,14 @@ the lantern fails both static B11 lines. The lessons, in order of weight:
    (head included: carapace ≈ 0.32 m) and places the lantern's root, not its base, on the crown; and a new
    light's world matrix must be updated before it is re-parented (our first renders had the candle on the
    ground under the plastron). Neither fix touches the studio's files (§11.5).
+6. **The cover, blocked** (`--only cover`; night, the draft Lale in the studio's kneel `p8_diz_cokme`
+   without the studio's tortoise, the stand-in at 0.38 m side-on facing right, the lantern not yet lit, a
+   lit match, the game camera at 1080p and a 3× crop). What it shows: (a) the kneel does not hold on the
+   draft model (foot IK 18–19 cm off: a lunge, not a kneel); (b) the match sits **0.36 m above the lantern
+   top**, and he had to be pushed 0.30 m right to clear her front foot: the pose was made for a taller,
+   nearer lantern; (c) at game size, lit only by a match, he is a dark lump at her foot: the cover is a film
+   still (`pipeline/character/key.py`), not a game-camera frame, and at the game camera it needs the candle
+   caught (the two lights) to read. Its blind read is part of G2.
 
 ---
 
@@ -438,4 +475,25 @@ the lantern fails both static B11 lines. The lessons, in order of weight:
    by its total length including the head: Lokum is ≈ 16 % small on every board made so far, and the
    lantern sits sunk into the shell (its root is placed at the crown, not its base). Not my file: the
    studio's owner to fix (copy `lokum_board.py`'s `load_tortoise` and `load_lantern`).
-6. **The cover's facing** (left, to show the chip): the director's choice.
+6. **The cover's facing — decided: screen right** (v1.1; the door is on his right side, toward her and the
+   camera). The chip is not in the cover. If the director wants the chip in the cover instead, the door must
+   move to his left side and §4.1, §4.2 (bell), the scale drawing and the cover text all change together.
+7. **Canon text that contradicts this document** (not mine to change; the owners of those files):
+   - `CHARACTERS.md` line 126, "honey and olive" → "**dull horn-olive** with dark seams" (honey reads orange
+     and breaks the chroma ceiling, §3.2).
+   - `CHARACTERS.md` line 129, "heavily scaled forelegs with the thick spurred scales of the species" →
+     "forelegs covered in **large flat overlapping scales, like roof tiles**; a small horn tubercle behind
+     each thigh" (the "spurred scales" wording is the sulcata's, §1.4).
+   - `CHARACTERS.md` line 145, "Lale carries him more, in his basket" → "he is **slower and settles sooner**;
+     between places he rides in his basket off screen, never carried in view during play" (QUALITY_BAR §0c).
+   - `LALE.md` 2.22, the basket "carried on her left forearm when Lokum rides" → keep the object, add "**off
+     screen or in a cut only** (stairs, between places); never in play (QUALITY_BAR §0c)".
+   - `LALE.md` line 239, "Lokum's lantern from below at 0.5 m (hem, chin)" → "from below at **≈ 0.27 m**
+     (boots, hem, the underside of the hands; the chin only when she bends to him)".
+   - `LALE.md` §8, "flame point at her knee" → "at her shin" (item 2).
+8. **The cover pose vs the flame height** (§10.6). With the canonical lantern the wick is at ≈ 0.27 m; the
+   studio's kneel `p8_diz_cokme` holds the match ≈ 0.36 m above the lantern top. `LALE.md`'s cover asks for
+   a straight vertical back *and* a match 0.08 m from the door: at 0.27 m both cannot hold. Either she
+   inclines from the hips and lowers the right forearm below the left knee (my recommendation: the nurse
+   bending to a patient's bed), or the lantern is lifted out of its cup and set on the cobbles to be lit
+   (§4.2 allows it). The character studio and the director decide; the cover-blocking frame re-runs it.

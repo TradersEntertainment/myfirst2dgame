@@ -13,7 +13,7 @@
  "out": "previews/kf1/KF1_A_sound.mp4",
  "report_dir": "previews/audio/kf1",
  "target_lufs": -24.0,
- "ceiling_dbtp": -1.5,
+ "ceiling_dbtp": -2.5,
  "rt60": 1.6,
  "reverb_db": -10.0,
  "space_seed": 22,
@@ -74,7 +74,8 @@
     41.5
    ],
    "peel": 36.4,
-   "door": 44.2
+   "door": 44.2,
+   "peel_gain": 3.0
   },
   "dog": {
    "synth": "dog",
@@ -145,7 +146,12 @@
    "pan": 0.0,
    "gain_db": -6,
    "reverb": 0.05,
-   "fade_in": 2
+   "fade_in": 2,
+   "low_shelf": [
+    200,
+    -12
+   ],
+   "highpass": 70
   },
   {
    "src": "room",
@@ -173,7 +179,7 @@
    "dur": 60,
    "z": 4,
    "pan": 0.65,
-   "gain_db": -9,
+   "gain_db": -12,
    "note": "plane tree overhead, right"
   },
   {
@@ -207,9 +213,14 @@
    "z": 11,
    "pan": -0.75,
    "lowpass": 900,
-   "gain_db": 0,
+   "gain_db": 3,
    "reverb": 0.22,
-   "note": "behind steamed glass, left"
+   "note": "behind steamed glass, left",
+   "low_shelf": [
+    200,
+    -12
+   ],
+   "highpass": 90
   },
   {
    "src": "lantern",
@@ -219,7 +230,7 @@
    "dur": 60,
    "z": 2.5,
    "pan": -0.12,
-   "gain_db": -3,
+   "gain_db": -6,
    "note": "his lantern, the nearest thing"
   },
   {
@@ -230,7 +241,7 @@
    "pan": -0.75,
    "lowpass": 1600,
    "reverb": 0.85,
-   "gain_db": 14
+   "gain_db": 21
   },
   {
    "src": "dog2",
@@ -240,7 +251,7 @@
    "pan": -0.92,
    "lowpass": 1200,
    "reverb": 0.9,
-   "gain_db": 16
+   "gain_db": 22
   },
   {
    "src": "steps",
@@ -251,8 +262,12 @@
     0.6,
     0.02
    ],
-   "gain_db": -7,
-   "note": "Lale's crepe soles, wet cobble, stopping"
+   "gain_db": 2,
+   "note": "Lale's crepe soles, wet cobble, stopping",
+   "low_shelf": [
+    250,
+    -12
+   ]
   },
   {
    "src": "cloth",
@@ -260,7 +275,7 @@
    "dur": 60,
    "z": 4,
    "pan": 0.02,
-   "gain_db": -9
+   "gain_db": -3
   },
   {
    "src": "shutter",
@@ -268,7 +283,7 @@
    "z": 30,
    "pan": 0.45,
    "lowpass": 3500,
-   "gain_db": -2
+   "gain_db": 14
   }
  ],
  "automation": [

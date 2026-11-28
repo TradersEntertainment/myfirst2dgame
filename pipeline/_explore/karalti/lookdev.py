@@ -712,8 +712,8 @@ def karalti_material(kind, band=None, edge=0.0):
     b.inputs['Sheen Tint'].default_value = (*tint, 1)
     lw = N.new('ShaderNodeLayerWeight')
     lw.inputs['Blend'].default_value = 0.5
-    # velvet albedo ramp: core colour facing the camera, rim colour at grazing (pow 1.4: a 2-3 px rim at 1x)
-    pwr = N.new('ShaderNodeMath'); pwr.operation = 'POWER'; pwr.inputs[1].default_value = 1.4
+    # velvet albedo ramp: core colour facing the camera, rim colour at grazing (pow 1.15: a 2-3 px rim at 1x)
+    pwr = N.new('ShaderNodeMath'); pwr.operation = 'POWER'; pwr.inputs[1].default_value = 1.15
     L.new(lw.outputs['Facing'], pwr.inputs[0])
     mixc = N.new('ShaderNodeMix'); mixc.data_type = 'RGBA'
     mixc.inputs['A'].default_value = (*BASE[kind], 1)

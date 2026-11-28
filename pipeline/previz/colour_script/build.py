@@ -43,7 +43,7 @@ CAMS = {
     "east": dict(pos=(-30.0, -3.0, 8.0), yaw=96.0, pitch=1.5, focal=30.0, letterbox=2.39),
 }
 CAM_X = {"CS05": -10.5, "CS06": -10.0, "CS08": 5.0, "CS09": 4.0, "CS12": 10.0, "CS11": 1.0, "CS14": -0.5,
-         "CS16": 0.5, "CS02": 6.0, "CS13": 8.0, "CS01": -1.0, "CS04": -0.5, "CS10": 1.0}
+         "CS16": 0.5, "CS02": 9.0, "CS13": 8.0, "CS01": -1.0, "CS04": -0.5, "CS10": 1.0}
 
 # surfaces (base colour sRGB, roughness): ART_DIRECTION 3.2 / 4.3 row "P Saatli" and "F Saatli"
 MAT = {
@@ -308,13 +308,17 @@ def lights(beat, sky):
         col = beat.get("sun_hex", col)
         sun_lamp("sun", alt, s["sun_az"], hex_lin(col), 4.0 * G("sun"), "sun")
         if beat.get("town_shadow"):
-            # the land west of the town (VISTAS: the island's and the coast's shadow reaches the town ~10 min
-            # before sunset): a caster 300 m west, unseen by the camera, shading everything below z ~ 16 m
-            cut = 16.0 + 300.0 * math.tan(math.radians(alt))
-            b = box("west_land", -312.0, -300.0, -400.0, 400.0, 0.0, cut, mat("stone"))
+            # the land between the low sun and the town (VISTAS 4.4: the coast's shadow reaches the town ~10 min
+            # before sunset; in the morning the hill's shadow withdraws across the town): a caster 300 m toward
+            # the sun, unseen by the camera, shading everything below z = town_shadow (m) at the facades
+            zc = float(beat["town_shadow"])
+            run = 300.0 / max(abs(math.sin(math.radians(s["sun_az"]))), 0.2)   # along the ray, not along x
+            cut = zc + run * math.tan(math.radians(alt))
+            xs = (300.0, 312.0) if 0.0 < s["sun_az"] < 180.0 else (-312.0, -300.0)
+            b = box("hill_shadow", xs[0], xs[1], -400.0, 400.0, 0.0, cut, mat("stone"))
             b.visible_camera = False
     if s["moon_alt"] > 0 and s["sun_alt"] < -8 and not overcast and not turned:
-        sun_lamp("moon", s["moon_alt"], s["moon_az"], hex_lin("#B7C3D9"), 1.0 * s["moon_illum"] * G("moon"), "moon",
+        sun_lamp("moon", s["moon_alt"], s["moon_az"], hex_lin("#809FD7"), 1.0 * s["moon_illum"] * G("moon"), "moon",
                  angle=1.0)
     # sky dome (world): mean of zenith and the horizon ahead, as light only
     w = bpy.data.worlds.new("sky")
@@ -324,12 +328,22 @@ def lights(beat, sky):
     zl = HK._lin(keys["zen"])
     hl = HK._lin(keys["hN"])
     c = [float(0.5 * a + 0.5 * b) for a, b in zip(zl, hl)]
+    if (s["sun_alt"] < -6.0 and not turned) or overcast:
+        # night and rain: the dome's light carries the night key at the vista key's luminance, so the cool half
+        # of the night is light, not grey paint. Rain dusk: ART_DIRECTION 5.2's sky key #8FA3C8; night: #678CCF
+        # (OKLCh 0.64 0.11 262), the same hue with about twice the chroma: with #8FA3C8 / #7A93CC a moonlit
+        # wall at displayed L 0.2-0.25 measured C 0.015-0.018, under the judge's 0.03 line, and the night was
+        # grey (QUALITY_BAR A-2 failed). A look decision for the director: COLOUR_SCRIPT.md section 6
+        k = HK._lin(HK.hex_to_srgb("#8FA3C8" if overcast else "#678CCF"))
+        Yc = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+        Yk = 0.2126 * k[0] + 0.7152 * k[1] + 0.0722 * k[2]
+        c = [float(v * Yc / Yk) for v in k]
     bg.inputs["Color"].default_value = c + [1.0]
     bg.inputs["Strength"].default_value = 1.0 * G("sky")
     w.lightgroup = "sky"
     for i, (band, x, z, power, reach) in enumerate(beat["pools"]):
         y = 2.7 if z > 0.6 else 1.6
-        point("pool_%d" % i, (x, y - 0.5, z), pool_color(band), power * G("pools"), 0.15, "pools")
+        point("pool_%d" % i, (x, y - 1.0, z), pool_color(band), power * G("pools"), 0.3, "pools")
         # the glass that names the hour (emissive, small)
         g = box("glass_%d" % i, x - 0.09, x + 0.09, y - 0.09, y + 0.09, z - 0.14, z + 0.14,
                 emit_mat("glass_%d" % i, B.BANDS[band], 3.0 * G("pools")), group="pools")

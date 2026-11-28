@@ -477,33 +477,6 @@
    "licence": "elevenlabs-terms (ledger row pending)"
   },
   {
-   "id": "sfx_cmn_cat_meow",
-   "file": "sfx/sfx_cmn_cat_meow.wav",
-   "category": "sfx",
-   "loop": false,
-   "duration_s": 1.2,
-   "lufs": -13.1,
-   "peak_db": -3.0,
-   "suggested_base_gain_db": -8,
-   "chapter": "cmn",
-   "note": "Cats everywhere.",
-   "channels": 1,
-   "source": "elevenlabs",
-   "owner": "audio_recorded",
-   "generator": {
-    "model": "eleven_text_to_sound_v2",
-    "format": "wav_44100"
-   },
-   "status": "provisional",
-   "status_reason": "the ginger cat; prompt says 'sweet' -> listen first",
-   "tags": [
-    "diegetic"
-   ],
-   "heard_by": null,
-   "verdict": null,
-   "licence": "elevenlabs-terms (ledger row pending)"
-  },
-  {
    "id": "sfx_cmn_cat_purr",
    "file": "sfx/sfx_cmn_cat_purr.wav",
    "category": "sfx",
@@ -5675,6 +5648,32 @@
    "status": "retired",
    "retired_reason": "UI with a glass shimmer layer (A1)",
    "retired_on": "2026-11-27"
+  },
+  {
+   "id": "sfx_cmn_cat_meow",
+   "file": "_archive_storybook/sfx/sfx_cmn_cat_meow.wav",
+   "category": "sfx",
+   "loop": false,
+   "duration_s": 1.2,
+   "lufs": -13.1,
+   "peak_db": -3.0,
+   "suggested_base_gain_db": -8,
+   "chapter": "cmn",
+   "note": "Cats everywhere.",
+   "channels": 1,
+   "source": "elevenlabs",
+   "owner": "audio_recorded",
+   "generator": {
+    "model": "eleven_text_to_sound_v2",
+    "format": "wav_44100"
+   },
+   "status": "retired",
+   "status_reason": "the ginger cat; prompt says 'sweet' -> listen first",
+   "heard_by": null,
+   "verdict": null,
+   "licence": "elevenlabs-terms (ledger row pending)",
+   "retired_reason": "prompt register 'friendly small cat ... sweet and curious' (retired words sweet, friendly; review 2026-11-28); not used by any data; the town's cat needs a new plain prompt (a street cat, unsentimental)",
+   "retired_on": "2026-11-28"
   }
  ],
  "previews": [

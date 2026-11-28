@@ -1,0 +1,209 @@
+{
+ "timeline": "pipeline/audio/karalti/karalti_cevdet.json",
+ "out_mp4": "previews/audio/karalti/karalti_cevdet_ses.mp4",
+ "out_wav": "previews/audio/karalti/karalti_cevdet_ses.wav",
+ "measured_wav": {
+  "lufs_i": -24.0,
+  "lra_lu": 6.2,
+  "true_peak_dbtp": -5.7
+ },
+ "measured_mp4_audio": {
+  "lufs_i": -24.1,
+  "lra_lu": 6.2,
+  "true_peak_dbtp": -5.8
+ },
+ "target_lufs": -24.0,
+ "ceiling_dbtp": -1.5,
+ "sources": [
+  {
+   "name": "hush",
+   "kind": "catalogue",
+   "id": "amb_pro_town_hush",
+   "status": "provisional"
+  },
+  {
+   "name": "ratchet",
+   "kind": "catalogue",
+   "id": "sfx_prg_clockwork_ratchet",
+   "status": "provisional"
+  },
+  {
+   "name": "tap",
+   "kind": "catalogue",
+   "id": "sfx_kzy_shutter_clack",
+   "status": "provisional"
+  },
+  {
+   "name": "paper_1",
+   "kind": "synth",
+   "recipe": "cloth",
+   "params": {
+    "seed": 51,
+    "t0": 4.2,
+    "length": 1.6,
+    "level": 0.5
+   }
+  },
+  {
+   "name": "paper_2",
+   "kind": "synth",
+   "recipe": "cloth",
+   "params": {
+    "seed": 52,
+    "t0": 10.6,
+    "length": 1.6,
+    "level": 0.45
+   }
+  },
+  {
+   "name": "paper_breath",
+   "kind": "synth",
+   "recipe": "cloth",
+   "params": {
+    "seed": 53,
+    "t0": 5.8,
+    "length": 2.4,
+    "level": 0.6
+   }
+  },
+  {
+   "name": "coat_cloth",
+   "kind": "synth",
+   "recipe": "cloth",
+   "params": {
+    "seed": 54,
+    "t0": 12.0,
+    "length": 1.2,
+    "level": 0.4
+   }
+  }
+ ],
+ "events": [
+  {
+   "src": "hush",
+   "t": 0.0,
+   "dur": 14.0,
+   "pan": 0.0,
+   "z": 12,
+   "gain_db": -8,
+   "note": "the street's hush pulled toward his hour (no kept dawn-chorus source exists)",
+   "rms_dbfs_pre_norm": -46.5
+  },
+  {
+   "src": "ratchet",
+   "t": 0.5,
+   "dur": 0.42,
+   "pan": -0.95,
+   "z": 8,
+   "gain_db": -5,
+   "note": "the shutter crank, two clicks, off screen left: heard before it is seen",
+   "rms_dbfs_pre_norm": -52.8
+  },
+  {
+   "src": "ratchet",
+   "t": 7.6,
+   "dur": 0.42,
+   "pan": 0.0,
+   "z": 5,
+   "gain_db": -6,
+   "note": "two clicks again - the shutter does not go up",
+   "rms_dbfs_pre_norm": -49.7
+  },
+  {
+   "src": "tap",
+   "t": 3.0,
+   "dur": 0.11,
+   "pan": 0.0,
+   "z": 4,
+   "gain_db": -15,
+   "note": "the counter tapped in sums",
+   "rms_dbfs_pre_norm": -55.8
+  },
+  {
+   "src": "tap",
+   "t": 3.38,
+   "dur": 0.11,
+   "pan": 0.0,
+   "z": 4,
+   "gain_db": -16,
+   "note": "",
+   "rms_dbfs_pre_norm": -56.8
+  },
+  {
+   "src": "tap",
+   "t": 3.76,
+   "dur": 0.11,
+   "pan": 0.0,
+   "z": 4,
+   "gain_db": -15,
+   "note": "",
+   "rms_dbfs_pre_norm": -55.8
+  },
+  {
+   "src": "tap",
+   "t": 9.2,
+   "dur": 0.11,
+   "pan": 0.0,
+   "z": 4,
+   "gain_db": -16,
+   "note": "",
+   "rms_dbfs_pre_norm": -56.8
+  },
+  {
+   "src": "tap",
+   "t": 9.58,
+   "dur": 0.11,
+   "pan": 0.0,
+   "z": 4,
+   "gain_db": -17,
+   "note": "the sum left unfinished",
+   "rms_dbfs_pre_norm": -57.8
+  },
+  {
+   "src": "paper_1",
+   "t": 0.0,
+   "dur": 14.0,
+   "pan": 0.0,
+   "z": 4,
+   "gain_db": -8,
+   "note": "ledger pages settling (synth: sfx_cmn_brush_paper is retired)",
+   "rms_dbfs_pre_norm": -59.3
+  },
+  {
+   "src": "paper_2",
+   "t": 0.0,
+   "dur": 14.0,
+   "pan": 0.0,
+   "z": 4,
+   "gain_db": -9,
+   "note": "",
+   "rms_dbfs_pre_norm": -60.9
+  },
+  {
+   "src": "paper_breath",
+   "t": 0.0,
+   "dur": 14.0,
+   "pan": 0.0,
+   "z": 4,
+   "gain_db": -7,
+   "note": "an exhale with no inhale, through paper",
+   "rms_dbfs_pre_norm": -54.0
+  },
+  {
+   "src": "coat_cloth",
+   "t": 0.0,
+   "dur": 14.0,
+   "pan": 0.0,
+   "z": 4,
+   "gain_db": -9,
+   "note": "the shop coat's cotton, never landing",
+   "rms_dbfs_pre_norm": -59.1
+  }
+ ],
+ "loudness_png": "previews/audio/karalti/karalti_cevdet_ses_loudness.png",
+ "short_term_min_lufs": -28.7,
+ "short_term_max_lufs": -20.6,
+ "energy_share_below_150hz": 0.615,
+ "event_prominence": null,
+ "verdict": "none - measured only; for a human listener (docs/AUDIO_DIRECTION.md §11)"
+}

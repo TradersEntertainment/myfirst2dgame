@@ -70,12 +70,12 @@ true times per day.
 
 | Face (SAATLI §2.4) | Play (PREMISE_V3 §2) | The town's events, by ear |
 |---|---|---|
-| **Tan** (civil dawn → the tooth) — a seam | the reunion hour | the bakery's mixer and peel (03:00→), a cough, dogs in relay down the hill, the far sea, the first bus's diesel below (05:30), **sabah ezanı ~05:40** from the mosque's position, distant; from 15 Oct the **Ramazan davulcusu** before sahur (~03:30, far off, Cemil's drum); **no tick anywhere** |
+| **Tan** (civil dawn → the tooth) — a seam | the reunion hour | the bakery's mixer and peel (04:00→, SAATLI §2.4: Rahmi kneads from 04:00), a cough, dogs in relay down the hill, the far sea, the first bus's diesel below (05:30), **sabah ezanı ~05:40** from the mosque's position, distant; from 15 Oct the **Ramazan davulcusu** before sahur (~03:30, far off, Cemil's drum); **no tick anywhere** |
 | **Sabah / kuşluk** (08–12) | think | shutters up, the grocer's awning crank, a tractor going down to the olives (sound only), the school bell at 10:00, pigeons, tea glasses and spoons, women's voices on the steps (walla in Turkish) |
 | **Öğle** (12–15) | mixed | **öğle ezanı ~13:00** through a tired loudspeaker, flies, a hose, half-shut shops; October: **no cicadas** (they are done); on Fridays the *sela* before the noon prayer, far |
 | **Gurup** (sunset ± 30) — a seam | the reunion hour | **akşam ezanı at sunset** (18:47 on 5 Oct; earlier each day), cutlery and plates, gulls and sparrows settling; **no swallows** (October); in Ramazan, the iftar hush then the town eating |
 | **Akşam** (20–23) | move | the tea house's television and football, tavla pieces, a moped below (sound only), **yatsı ~20:10**, dogs |
-| **Gece yarısı** (23–04) | mixed | dogs, wind in the aerials, one window, the bakery's mixer from ~03:00 |
+| **Gece yarısı** (23–04) | mixed | dogs, wind in the aerials, one window, the bakery's mixer from 04:00 |
 
 - **The seams** (tan and gurup) are where both halves meet. As sound a seam is **two hour-voices at once, at their
   meeting line and nowhere else** (package `hour-voices`): the morning half's routine and the evening half's,
@@ -87,11 +87,11 @@ true times per day.
   tagged clocks are stopped too; a running kitchen clock in a lit window is allowed as a private clock).
 - **Forty days are heard** (T4): calendar states, each differing in ≥ 3 named events —
   `calendar:ilk_gunler` (days 1–6: the house of mourning, condolence visitors, the Yasin murmur through a window,
-  the town lowered), `calendar:yedisi` (day 7: lokma frying, plates carried), `calendar:ramazan` (15 Oct →
+  the town lowered), `calendar:yedisi` (day 7: lokma frying in the square, plates carried to every door, the yedisi mevlit / Yasin murmur from the house, *"Başın sağ olsun" / "Dostlar sağ olsun"* exchanged in passing), `calendar:ramazan` (15 Oct →
   13 Nov: the drummer before sahur, kitchens lit before dawn, the tea house empty by day and full after iftar),
   `calendar:saat_geri` (the night of 30→31 Oct: every clock in the town set back by hand; radios saying so; the
   akşam ezanı an hour earlier on the clock from the next day), `calendar:kirki_bayram` (14 Nov: Bayram morning and
-  the fortieth day; the tekbir far off; visitors to the house, not celebration).
+  the fortieth day; the tekbir far off; visitors to the house, not celebration; the helva stirred in the copper pan at 13:00; the kırk mevlidi through a wall after ikindi, never subtitled — STORY_V3 day 40).
 - **Weather is a sound first** (T5): `weather:clear`, `weather:poyraz` (the cold north wind, dry, in the wires),
   `weather:lodos` (the warm south-west wind off the sea, gusty, wet), `weather:rain` (tile, gutters, drips, the
   hiss of drops on a hot lantern glass), `weather:fog` (dew-quiet, the far things gone). Each has its own beds and
@@ -138,7 +138,10 @@ frozen by hit-stop (A8.2).
 - **S-2 (one theme)**: the theme is **the tower's chime** — four quarter phrases on six bells, written as
   notation before any recording (`pipeline/audio/theme/chime.musicxml`, `.mid`), pitch material from the Uşşak /
   Hüseyni family with the koma-flat second (segâh). The **evening's iron phrase** is built from its intervals:
-  the two halves of the hour chime, swapped (THEME.md §3). The chime is never heard whole before F, not in the
+  the two halves of the hour chime, swapped (THEME.md §3–§4); its link count runs for the whole evening and after
+  link 16 only A B repeats, so no breath, however long or however split, plays A B C D (checked in `chime.py`).
+  Whether a town tower would ring melodic quarters at all is not yet researched (THEME.md §9 names two fallbacks).
+  The chime is never heard whole before F, not in the
   menu, not in a trailer cut inside the game, not in fragments of the tower bell; the fire bell at the tower foot
   is cold iron with its rope tied (SAATLI §2.3), not the chime. A native Turkish musician signs "not pastiche, not
   exotic" (request ready: THEME.md §8). **Generated music never carries the theme.**
@@ -228,7 +231,7 @@ ve kutusu; ses altyazıları; *Pencere dışındayken sustur*. Focus loss mutes 
   Existing provisional ids keep their old names until replaced (renaming them would break live data).
 - **Tags** (in the manifest; the core's `audio.json` does not yet accept tags — TRIAGE.md §6):
   `diegetic` | `notebook` | `theme` | `ui`; `face:tan|sabah|ogle|gurup|aksam|gece`;
-  `weather:clear|poyraz|lodos|rain|fog`; `calendar:ilk_gunler|yedisi|ramazan|saat_geri|kirki_bayram`;
+  `weather:clear|poyraz|lodos|rain|fog`; `calendar:ilk_gunler|yedisi|ramazan|saat_geri|kirki_bayram|f_only` (`calendar:f_only`: a sound reserved for F, which the data may not play before the clock is wound — the escapement `tun_clock_tick` / `tun_clock_tick_loop`, the whole chime; NOT `tun_clock_tock`, the single wooden tock of a refusal, ACTION §6.1);
   `heard_by` (who listened, on what, when); `verdict` (`kalsın` / `düzelt` / `at`, with a sentence);
   `source` (`synth` / `elevenlabs` / `field:<who>` / `studio:<who>`); `licence` (the ledger row);
   `reviewed_by` (religious and Turkish-language sounds); `status` (`keep` / `provisional` / `held` / `retired`).
@@ -264,7 +267,7 @@ heel and the toe and the wet. The dog and the bus are as far as in B. **No music
 **The cover — kneeling to light Lokum's lantern (day 3, ≈ 18:30, honey).** Close and dry: her right knee on
 the cobbles (a soft cloth-on-stone press), the packet's paper, the cheap plastic lighter failing twice (the
 click of the wheel, a spark, nothing; again), then his tin matchbox, the match struck and catching, the candle's
-wick taking the flame (a tiny draw of air), the glass door closed with a tin tick. Lokum's claws on the stone as
+wick taking the flame (a small draw of air), the glass door closed with a tin tick. Lokum's claws on the stone as
 he turns his head out. Behind her the square at gurup is far and soft: plates, a sparrow flock settling in the
 plane tree, a gull or two over the roofs. The akşam ezan is not under this beat; it comes at its true minute
 after it, from the mosque's direction, distant. **No music.** The loudest sound of the shot is the match.
@@ -296,15 +299,15 @@ Agents cannot hear. **Every verdict on how a sound sounds belongs to a human**: 
 
 | Statement | Where this direction meets it | State tonight |
 |---|---|---|
-| **S-1 Tone** | §1, §4.3, §6; retired list enforced by `build_catalogue.py --check` | catalogue grep clean for active sounds (TRIAGE.md §4); shivers not yet capturable |
-| **S-2 One theme** | §5; `docs/audio/THEME.md` | notation, renders and verifier exist; musician's reading requested, not done |
+| **S-1 Tone** | §1, §4.3, §6; retired list enforced by `build_catalogue.py --check` | **not met**: `--check` exits 1 — 10 held entries (glass chimes, journey beds) still in the active catalogue and 4 active prompts with retired words until R6/R7 (TRIAGE.md §4, §6); shivers not yet capturable |
+| **S-2 One theme** | §5; `docs/audio/THEME.md` | notation, renders and verifier exist; F strikes seven (SAATLI day 40); the evening rule keeps A B C D unheard before F (checked); memorability test on the owner page; quarter-chime realism not researched (THEME.md §9); musician's reading requested, not done |
 | **S-3 Music rationed** | §5 | no score exists; nothing to measure |
 | **S-4 The town is a clock** | §3 | designed; no bed ≥ 120 s exists; package `town-clock-ambience` |
 | **S-5 Her, him, fire, iron** | §4.1–4.3; iron pitches in THEME.md §4 | designed; synth crêpe steps prototyped for the sketch only |
 | **S-6 Rumble written with sound** | §4.3 | needs `CONTACTS.md` (package `fire-iron-bells`) |
 | **S-7 Voice** | §2, §8.1; NOTEBOOK.md | casting not started (ElevenLabs key header still broken) |
 | **S-8 Respect** | §7 | rules written; no religious sound exists in the catalogue |
-| **S-9 Mix** | §8 | targets set; the two KF1 sketches measured at target; no engine capture |
+| **S-9 Mix** | §8 | targets set; the two KF1 sketches measured at target (B −24.2 LUFS / −1.5 dBTP, A −24.3 / −2.4, MP4 audio) and every named event ≥ 6 dB above its local bed in 300–6000 Hz (sketch.py prominence check); listening-page clips loudness-matched to −24; no engine capture |
 | **S-10 Rights** | §9 tags `source`, `licence` | every active manifest entry has `source`; `licence` rows pending the ledger |
 | **S-11 Heard** | §11 | **nothing heard**; verdict lines empty |
 

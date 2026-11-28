@@ -201,7 +201,10 @@ def column(cx, cy, z0, z1, r, sides=6):
 
 
 def ground_h(x, y):
-    return float(land.relief(np.array([x]), np.array([y]))[0])
+    """The ground as the terrain mesh has it (relief AND terraces), so walls, houses and trees stand
+    on the surface that is drawn, never on a surface up to one terrace step above or below it."""
+    X, Y = np.array([x], float), np.array([y], float)
+    return float(land.terraces(X, Y, land.relief(X, Y))[0][0])
 
 
 # ---------------------------------------------------------------------------------------------
@@ -268,13 +271,18 @@ def house(rng, x, y, yaw, w, d, storeys, lit=None, flat_roof=False, tag=''):
     chims = []
     for k in range(1 + (rng.random_sample() < 0.3)):
         u = rng.uniform(-w / 2 + 0.6, w / 2 - 0.6)
-        vv = rng.uniform(-d / 4, d / 4)
+        vv = rng.choice([-1, 1]) * rng.uniform(d / 6, d / 3)     # off the ridge
         cxk, cyk = x + u * ca - vv * sa, y + u * sa + vv * ca
         top = eave + (min(w, d) / 2 * 0.45) + rng.uniform(0.9, 1.5)
         v, f, s = box(cxk, cyk, eave - 0.2, 0.45, 0.45, top - eave + 0.2, yaw)
         p.add(v, f, (0.42, 0.40, 0.37))
-        v, f, s = box(cxk, cyk, top, 0.65, 0.65, 0.08, yaw)
-        p.add(v, f, (0.25, 0.20, 0.17))
+        # the Aegean village cap: a small pitched tile hood on four stubs, no wider than 1.4 x the
+        # stack and never with side vents (a slab cap on a stack reads as a cross at 160 px)
+        v, f = hip_roof(cxk, cyk, top + 0.12, 0.40, 0.40, 0.16, yaw, over=0.06)
+        p.add(v, f, TILE[rng.randint(len(TILE))])
+        if rng.random_sample() < 0.4:                          # or a clay pipe with a tin cowl
+            v, f = column(cxk + 0.1, cyk + 0.1, top, top + 0.45, 0.08, 6)
+            p.add(v, f, (0.30, 0.20, 0.15))
         chims.append((cxk, cyk, top + 0.1))
     # windows: south face (toward the ravine) and west face; lit ones carry an emission id
     wins = []
@@ -433,7 +441,14 @@ def plane_tree(rng, x, y, height=22.0, colours=PLANE_AUT, leafless=0.0):
     g = ground_h(x, y)
     v, f = column(x, y, g - 0.5, g + height * 0.45, 0.6, 6)
     p.add(v, f, (0.30, 0.28, 0.24))
-    for k in range(9):
+    if leafless > 0:
+        for k in range(7):                                     # bare limbs (the late November plane)
+            a = rng.uniform(0, 2 * math.pi)
+            v, f = column(x, y, g + height * 0.4, g + height * rng.uniform(0.75, 0.95), 0.12, 4)
+            v[4:, 0] += height * 0.25 * math.cos(a)
+            v[4:, 1] += height * 0.25 * math.sin(a)
+            p.add(v, f, (0.26, 0.24, 0.21))
+    for k in range(int(round(9 * (1 - 0.75 * leafless)))):
         a = rng.uniform(0, 2 * math.pi)
         rr = rng.uniform(0, height * 0.22)
         cz = g + height * rng.uniform(0.55, 0.85)
@@ -504,9 +519,12 @@ def olive_grove(cam_xy, rmin, rmax, az0, az1, harvest=False, cull_town=True, den
         return parts
     H = land.relief(X, Y)
     cov = land.cover(X, Y, H, np.zeros_like(H))
-    patch = land.vnoise(X / 120.0, Y / 120.0, 51)
+    # groves as SHAPES (critique 2026-11-28): patches of 20-80 trees with clean edges, separated by
+    # bare terrace bands running along the contour, not one even speckle over the flank
+    patch = land.vnoise(X / 85.0, Y / 60.0, 51) + 0.25 * land.vnoise(X / 30.0, Y / 30.0, 54)
     fields = land.vnoise(X / 380.0, Y / 260.0, 52)          # clearings: fields, fallow terraces, huts' yards
-    keep = (cov['olive'] > 0.5) & (patch > 0.33) & (fields > 0.30) & (cov['town'] < 0.35)
+    bands = np.sin(H / 23.0 + 2.0 * land.vnoise(X / 300.0, Y / 300.0, 55))   # bare bands along the contour
+    keep = (cov['olive'] > 0.5) & (patch > 0.62) & (fields > 0.30) & (cov['town'] < 0.35) & (bands > -0.55)
     # grafted wild olives: some gaps inside the groves too
     keep &= land._hash2(np.floor(X), np.floor(Y), 53) > 0.18
     keep &= ~((np.abs(X - 260) < 70) & (np.abs(Y - 560) < 70))           # the cemetery knoll
@@ -768,7 +786,7 @@ def press_and_gate():
     return [out, q.done()]
 
 
-def plain_planting(cam_xy, rmax, az0, az1):
+def plain_planting(cam_xy, rmax, az0, az1, bare=0.35, planes_bare=0.0):
     """The plain: the road north at x ~ -1350 with poplar and eucalyptus rows, poplar lines along the
     stream and field edges, a few farm sheds."""
     parts = []
@@ -783,23 +801,24 @@ def plain_planting(cam_xy, rmax, az0, az1):
             if yy > 2000 and (int(yy / 600) % 3 == 1):
                 parts.append(eucalyptus(rng_for('eu', int(yy), side), x, yy))
             else:
-                parts.append(poplar(rng_for('po', int(yy), side), x, yy, bare=False))
+                parts.append(poplar(rng_for('po', int(yy), side), x, yy, bare=rng.random_sample() < bare))
     # poplar lines along field edges (east-west), irregular, some bare
     for k in range(26):
         y0 = rng.uniform(-1500, 7500)
         x0 = rng.uniform(-2900, -1500)
         L = rng.uniform(150, 450)
-        bare = rng.random_sample() < 0.35
+        bare_row = rng.random_sample() < bare
         for xx in np.arange(x0, x0 + L, 7.0):
             if xx > land.coast_x(np.array([y0]))[0] + 80 and _in_view(cam_xy, xx, y0, rmax, az0, az1):
-                parts.append(poplar(rng_for('pl', k, int(xx)), xx, y0 + rng.uniform(-1, 1), bare=bare))
+                parts.append(poplar(rng_for('pl', k, int(xx)), xx, y0 + rng.uniform(-1, 1), bare=bare_row))
     # stream plane trees (the ravine and its continuation on the plain)
     xx = -1250.0
     while xx < 60.0:
         yy = 90.0 + 6 * math.sin(xx / 70.0) + rng.uniform(-9, 9)
         if _in_view(cam_xy, xx, yy, rmax, az0, az1):
             parts.append(plane_tree(rng_for('rp', int(xx)), xx, yy, rng.uniform(13, 26),
-                                    colours=[(0.13, 0.10, 0.05), (0.11, 0.09, 0.05), (0.15, 0.11, 0.05)]))
+                                    colours=[(0.13, 0.10, 0.05), (0.11, 0.09, 0.05), (0.15, 0.11, 0.05)],
+                                    leafless=planes_bare))
         xx += rng.uniform(9.0, 38.0)
     # farm sheds
     for k in range(40):

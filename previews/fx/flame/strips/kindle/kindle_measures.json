@@ -1,0 +1,117 @@
+{
+ "name": "kindle",
+ "frames": 60,
+ "fps": 30,
+ "regions": {
+  "flame": [
+   0.45,
+   0.3233082706766917,
+   0.55,
+   1.0
+  ],
+  "wall": [
+   0.03,
+   0.5454135338345865,
+   0.16,
+   0.7854135338345865
+  ]
+ },
+ "strip_sheet": "/home/user/myfirst2dgame/previews/fx/flame/strips/kindle/kindle_strip_report.jpg",
+ "flicker": {
+  "flame": {
+   "peak_hz": 0.23290940341264138,
+   "peak_amp": 0.17966454016719877,
+   "mean": 0.5611439069896237,
+   "idle_amp": 0.3201755163502488
+  },
+  "wall": {
+   "peak_hz": 0.37690195158803697,
+   "peak_amp": 0.1321486108034027,
+   "mean": 0.26024650258526466,
+   "idle_amp": 0.5077824658185629
+  },
+  "correlation": 0.9395484254091526
+ },
+ "flicker_sheet": "/home/user/myfirst2dgame/previews/fx/flame/strips/kindle/kindle_flicker_report.jpg",
+ "flicker_checks": [
+  [
+   "flame idle 0.5-3 Hz amplitude",
+   0.3201755163502488,
+   false
+  ],
+  [
+   "wall idle 0.5-3 Hz amplitude",
+   0.5077824658185629,
+   false
+  ],
+  [
+   "corr flame / wall",
+   0.9395484254091526,
+   true
+  ]
+ ],
+ "pops": {
+  "flame": [
+   8,
+   9,
+   10,
+   11,
+   13,
+   14,
+   15,
+   16,
+   22,
+   23,
+   24,
+   25,
+   26,
+   27
+  ],
+  "wall": [
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   22,
+   23,
+   24,
+   25,
+   26,
+   27,
+   28
+  ]
+ },
+ "pop_checks": [
+  [
+   "flame largest step / median step",
+   118.47441695821125,
+   false
+  ],
+  [
+   "wall largest step / median step",
+   28.21418526334477,
+   false
+  ]
+ ],
+ "pop_sheet": "/home/user/myfirst2dgame/previews/fx/flame/strips/kindle/kindle_pop_report.jpg",
+ "cut": {
+  "flame": {
+   "largest_step_share": 0.33827086550339486,
+   "at_frame": 9,
+   "frames_10_90": 9,
+   "range": 0.7428723577599394
+  },
+  "wall": {
+   "largest_step_share": 0.25265655034030493,
+   "at_frame": 23,
+   "frames_10_90": 19,
+   "range": 0.4125263594718775
+  }
+ }
+}

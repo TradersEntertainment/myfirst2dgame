@@ -3,7 +3,8 @@
 Run: /opt/sunturn/venv/bin/python pipeline/_explore/lokum/measure_standin.py <model.glb> [--json out.json]
 Decodes meshopt with the character studio's decoder, imports in bpy, reports the bounding box in the
 file's axes, the dome-height ratio of the shell part (the tallest connected part when there are several),
-the texture roughness / metal statistics from the ORM map, and the colour of the base map. No rendering.
+the texture roughness / metal statistics from the ORM map, the colour of the base map, and the B8.9 meter
+(b8_9_chroma: OKLCh fraction of base-colour texels above C 0.065, median L / C). No rendering.
 """
 import sys, json, argparse
 from pathlib import Path
@@ -17,6 +18,47 @@ def image_stats(img):
     w, h = img.size
     px = np.array(img.pixels[:], dtype=np.float32).reshape(h, w, 4)
     return px
+
+
+def oklch_from_srgb(rgb):
+    """sRGB-encoded values in 0..1 (N x 3) -> OKLab L, chroma C (Ottosson 2020)."""
+    c = np.where(rgb <= 0.04045, rgb / 12.92, ((rgb + 0.055) / 1.055) ** 2.4)
+    m1 = np.array([[0.4122214708, 0.5363325363, 0.0514459929], [0.2119034982, 0.6806995451, 0.1073969566],
+                   [0.0883024619, 0.2817188376, 0.6299787005]])
+    m2 = np.array([[0.2104542553, 0.7936177850, -0.0040720468], [1.9779984951, -2.4285922050, 0.4505937099],
+                   [0.0259040371, 0.7827717662, -0.8086757660]])
+    lab = np.cbrt(c @ m1.T) @ m2.T
+    return lab[:, 0], np.hypot(lab[:, 1], lab[:, 2])
+
+
+def base_colour_images():
+    """Images linked (directly) into a Principled BSDF's Base Color: the B8.9 meter's input."""
+    out = []
+    for mat in bpy.data.materials:
+        if not mat.use_nodes:
+            continue
+        for n in mat.node_tree.nodes:
+            if n.type == 'BSDF_PRINCIPLED':
+                for l in n.inputs['Base Color'].links:
+                    if l.from_node.type == 'TEX_IMAGE' and l.from_node.image:
+                        out.append(l.from_node.image)
+    return out
+
+
+def chroma_pass(img, ceiling=0.065):
+    """B8.9 / ART_DIRECTION 4.1: the fraction of base-colour texels above C 0.065 (OKLCh), median L and C.
+    bpy's Image.pixels returns the stored (sRGB-encoded for 8-bit colour maps) values; texels with alpha < 0.5
+    (outside the UV islands, when the map has alpha) are left out."""
+    px = image_stats(img).reshape(-1, 4)
+    if img.colorspace_settings.name not in ('sRGB',):
+        return {'image': img.name, 'skipped': 'colour space %s, not sRGB' % img.colorspace_settings.name}
+    px = px[px[:, 3] >= 0.5] if (px[:, 3] < 0.5).any() else px
+    L, C = oklch_from_srgb(np.clip(px[:, :3].astype(np.float64), 0, 1))
+    return {'image': img.name, 'texels': int(len(L)),
+            'frac_above_C_%.3f' % ceiling: round(float((C > ceiling).mean()), 4),
+            'pass_98pct_at_or_below': bool((C <= ceiling).mean() >= 0.98),
+            'median_L': round(float(np.median(L)), 3), 'median_C': round(float(np.median(C)), 4),
+            'p90_C': round(float(np.percentile(C, 90)), 4), 'p99_C': round(float(np.percentile(C, 99)), 4)}
 
 
 def main():
@@ -76,6 +118,7 @@ def main():
                 tex['_bsdf_' + mat.name] = {'roughness_default': round(n.inputs['Roughness'].default_value, 3),
                                             'metallic_default': round(n.inputs['Metallic'].default_value, 3)}
     out['textures'] = tex
+    out['b8_9_chroma'] = [chroma_pass(img) for img in base_colour_images()]
     print(json.dumps(out, indent=1, default=float))
     if a.json:
         Path(a.json).write_text(json.dumps(out, indent=1, default=float))

@@ -89,6 +89,24 @@ def main():
     res['pops'] = {k: [int(i) for i in v] for k, v in pops.items()}
     res['pop_checks'] = [(c['label'], c['value'], c['pass']) for c in sh.checks]
     res['pop_sheet'] = sh.write(os.path.join(out, name + '_pop'))[0]
+    # FX-3 "none is a cut": the share of the whole change made in the single largest frame step, and the
+    # frames the main change takes from 10 % to 90 % (a cut: share ~1.0 and 1 frame)
+    cut = {}
+    for k, r in regs.items():
+        ser = fx.region_series(clip, r)
+        tot = float(ser.max() - ser.min())
+        st = np.abs(np.diff(ser))
+        i = int(np.argmax(st))
+        lo, hi = ser.min() + 0.1 * tot, ser.min() + 0.9 * tot
+        rising = ser[-1] > ser[0]
+        a0 = int(np.argmax(ser >= hi)) if rising else int(np.argmax(ser <= lo))
+        b0 = int(np.argmax(ser >= lo)) if rising else int(np.argmax(ser <= hi))
+        cut[k] = {'largest_step_share': (float(st[i]) / tot if tot > 0 else 0.0), 'at_frame': i + 1,
+                  'frames_10_90': abs(a0 - b0), 'range': tot}
+        print('%-6s %-45s %.3f (frame %d), 10-90 %% in %d frames' % (
+            'PASS' if (cut[k]['largest_step_share'] < 0.5) else 'FAIL', k + ' largest step / whole change',
+            cut[k]['largest_step_share'], i + 1, abs(a0 - b0)))
+    res['cut'] = cut
     g = grid(paths, cols=10, fps=fps, title='%s · %d frames at %d fps (every frame)' % (name, len(paths), fps))
     g.save(os.path.join(out, name + '_frames.jpg'), quality=90)
     mp4 = os.path.join(out, name + '.mp4')

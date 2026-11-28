@@ -27,3 +27,10 @@ pipeline/**/_tmp/
 
 # Visual Studio folder view (if the repo root is opened in Visual Studio)
 .vs/
+
+# packaged builds (Paketle.bat writes Sunturn/Saved/Builds/)
+Builds/
+# generator downloads over 8 MB, kept out of git until archived (docs/legal/GENERATIONS.md)
+pipeline/_explore/**/_big/
+# written by tools/version.py before every cook (Paketle.bat); generated, never committed
+Sunturn/Content/Sunturn/Data/version.json

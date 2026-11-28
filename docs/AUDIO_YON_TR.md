@@ -30,9 +30,10 @@ bir alev, tutuşmayı reddeden bir alev, akordu doğru vurulmuş demir, bir çan
 **Oyunun teması: kule saatinin çan ezgisi.** Altı çan, dört çeyrek ezgisi; saat başında on altı vuruş, bir saatte
 toplam kırk vuruş. Makam malzemesi Ege'nin kendi sesinden, Uşşak/Hüseyni ailesinden; segâh (koma bemol si)
 çanların kendi doğuşkanlarıyla örtüşecek biçimde ayarlandı. Westminster ya da başka ünlü bir saat ezgisinin
-aralıkları yok (bilgisayarla kontrol edildi). Lale akşamları sopayla demirlere vurdukça bu ezgiyi çalar ama
-**yarılarını ters sırayla** — saatin ikinci yarısını önce, ilk yarısını sonra. Finalde Lale saati kurduğunda kule
-ezgiyi ilk kez bütün ve doğru sırayla çalar: oyuncunun akşamları çaldığı şey, sabahın yarısıyla akşamın yarısı,
+aralıkları yok (bilgisayarla kontrol edildi). Lale akşamları sırığıyla demirlere vurdukça bu ezgiyi çalar ama
+**yarılarını ters sırayla** — saatin ikinci yarısını önce, ilk yarısını sonra; on altıncı vuruştan sonra yalnız
+ilk yarı tekrar eder, böylece bütün ezgi finalden önce hiçbir zaman doğru sırayla duyulmaz. Finalde Lale saati
+kurduğunda kule ezgiyi ilk kez bütün ve doğru sırayla çalar, ardından saat yediyi vurur: oyuncunun akşamları çaldığı şey, sabahın yarısıyla akşamın yarısı,
 o an yerine oturur. (Bir Türk müzisyeninin "taklit değil, oryantal değil, Ege'ye sadık" diye onaylaması gerekiyor;
 istek metni hazır: `docs/audio/THEME.md` §8. Ücretli olabilir; karar sizin.)
 

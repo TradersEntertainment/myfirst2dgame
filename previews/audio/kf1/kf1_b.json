@@ -72,7 +72,7 @@
    ],
    "peel": 37.2,
    "door": 45.0,
-   "peel_gain": 4.0
+   "peel_gain": 3.0
   },
   "dog": {
    "synth": "dog",

@@ -223,17 +223,17 @@ class OvenRig:
 
     def __init__(self, b, seed):
         self.tongues = []
-        for i, dx in enumerate((-0.16, -0.05, 0.06, 0.15)):
+        for i, dx in enumerate((-0.19, -0.11, -0.04, 0.03, 0.10, 0.17)):
             r = fr.FlameRig('oven', (b[0] + dx, b[1] + 0.01, b[2] + 0.35 + 0.03 * (i % 2)), seed=seed + 17 * i,
-                            tex_res=(64, 72), props=False, light_radius=3.0, shadow=(i == 1))
-            r.light.data.energy *= 0.25
+                            tex_res=(128, 144), props=False, light_radius=3.0, shadow=(i == 1))
+            r.c = dict(r.c, cd=fm.TYPES['oven']['cd'] / 6.0)
             self.tongues.append(r)
         self.c = fm.TYPES['oven']
 
     def update(self, v, time_s=0.0):
         for i, r in enumerate(self.tongues):
             vv = dict(v)
-            vv['height'] = v['height'] * (0.55 + 0.45 * float(fm.vnoise1(time_s * 1.3 + i * 3.1, 50 + i) * 0.5 + 0.6))
+            vv['height'] = v['height'] * (0.60 + 0.45 * abs(float(fm.vnoise1(time_s * 1.3 + i * 3.1, 50 + i))) + 0.25 * (i % 3) / 2)
             vv['lean'] = 0.1 * float(fm.vnoise1(time_s * 1.7 + i, 70 + i))
             r.update(vv, time_s + i * 0.37)
         self.tongues[0].c = self.c
@@ -343,7 +343,7 @@ def closeup(args):
                     v['lean'] = fm.run_script(ft, [], t, fps=120, seed=3, carrier=carrier)[-1]['lean']
                 rig.update(v, time_s=t)
         lin = render_linear('closeup_%02d' % i)
-        im = to_img(lin, ref_h=1080)
+        im = to_img(lin, exposure=args.exposure, ref_h=1080)
         n1, n2 = NAMES[ft]
         band_txt = ''
         if ft in BAND_OF and l1 is None:
@@ -355,9 +355,9 @@ def closeup(args):
     rows = (len(cells) + cols - 1) // cols
     sheet = Image.new('RGB', (cols * W + (cols + 1) * 6, rows * H + (rows + 1) * 6 + 56), (22, 22, 24))
     d = ImageDraw.Draw(sheet)
-    d.text((10, 8), 'Alev kitabı · yakın plan (her alev ≥ 80 px; KF1 pozlaması 0.3, alev-güvenli parlama)',
+    d.text((10, 8), 'Alev kitabı · yakın plan (her alev ≥ 80 px; yakın çekim pozlaması %.2f = oyunun 1/5\'i, alev-güvenli parlama)' % args.exposure,
            font=font(20), fill=(235, 228, 214))
-    d.text((10, 32), 'Flame book · close-up sheet: every type and state at the game exposure. Look-dev: the props '
+    d.text((10, 32), 'Flame book · close-up sheet: every type and state, exposed for the flame as a close shot would be. Look-dev: the props '
            'of taper, pole, oil lamp, match and lighter are simple code models.', font=font(14), fill=(150, 146, 138))
     for k, im in enumerate(cells):
         r, c = divmod(k, cols)
@@ -372,7 +372,7 @@ def closeup(args):
 STRIPS = {
     # name: (type, events, start, duration, fps, extra)
     'kindle':  ('taper',   [(0.3, 'state', fm.KINDLE)], 0.0, 2.0, 30, {'start_state': fm.OUT}),
-    'meeting': ('lokum',   [(0.4, 'state', fm.BLOOM)], 0.0, 2.0, 30, {'taker': True}),
+    'meeting': ('taper',   [(0.4, 'state', fm.BLOOM)], 0.0, 2.0, 30, {'taker': True}),
     'cap':     ('pole',    [(0.4, 'state', fm.CAP)], 0.0, 2.0, 30, {}),
     'pinch':   ('taper',   [(0.4, 'state', fm.PINCH)], 0.0, 4.0, 15, {}),
     'blowout': ('lantern', [(0.4, 'state', fm.BLOWOUT)], 0.0, 4.0, 15, {}),
@@ -392,14 +392,20 @@ def strip(args):
     W, H = args.res
     rig = stage_closeup(ft, tex=(96, 108))
     taker = None
+    # a neighbouring lamp 0.6 m off to the left (cool, 10 cd): without it a smoke thread at night is invisible
+    import bpy as _b
+    fl = _b.data.lights.new('fill', 'POINT'); fl.energy = 4 * math.pi * 10.0; fl.color = tuple(fm.srgb_lin('#C9D2E0'))
+    fl.shadow_soft_size = 0.1
+    flo = fr.link(_b.data.objects.new('fill', fl)); flo.location = fr.S2B((-0.45, BASE[1] + 0.25, -0.35))
     if extra.get('taker'):
-        # the meeting: Lokum's flame gives (blooms first); a taper's wick swept to it at 0.25 s catches at 0.40
-        taker = fr.FlameRig('taper', (0.05, BASE[1] + 0.012, -0.01), band='predawn', seed=9, tex_res=(96, 108),
+        # the meeting: a lit taper gives (blooms first at 0.40 s); an unlit taper's wick held 2.4 cm beside its
+        # flame catches 0.40 s into the giver's bloom (the swell) and climbs
+        taker = fr.FlameRig('taper', (0.024, BASE[1] - 0.006, -0.004), band='predawn', seed=9, tex_res=(96, 108),
                             props=True, light_radius=2.0)
     setup_render((W, H), args.samples)
     start = extra.get('start_state', fm.BURN)
     views = fm.run_script(ft, ev, dur, fps=fps, seed=3, state=start)
-    tviews = fm.run_script('taper', [(0.40, 'state', fm.KINDLE)], dur, fps=fps, seed=9, state=fm.OUT) if taker else None
+    tviews = fm.run_script('taper', [(0.80, 'state', fm.KINDLE)], dur, fps=fps, seed=9, state=fm.OUT) if taker else None
     dump = []
     for i, v in enumerate(views):
         t = (i + 1) / fps
@@ -407,7 +413,7 @@ def strip(args):
         if taker:
             taker.update(tviews[i], time_s=t)
         lin = render_linear('strip_%s_%03d' % (name, i))
-        im = to_img(lin, ref_h=1080)
+        im = to_img(lin, exposure=0.06, ref_h=1080)
         im.save(os.path.join(frames_dir, 'f%03d.png' % i))
         dump.append({k: (list(x) if isinstance(x, tuple) else x) for k, x in v.items()})
         if i % 10 == 0:
@@ -478,7 +484,7 @@ def sixpx(args):
     for i, (r, ft) in enumerate(rigs):
         r.update(view_at(ft, [], 2.0 + 0.37 * i, seed=r.seed), time_s=2.0 + 0.37 * i)
     lin = render_linear('sixpx_%s_%s' % (args.light, args.set))
-    im = to_img(lin, exposure=0.3 if night else 0.06, ref_h=1080)
+    im = to_img(lin, exposure=0.3 if night else 0.16, ref_h=1080)
     out = os.path.abspath(os.path.join(args.out, 'sixpx_%s_%s.png' % (args.light, args.set)))
     os.makedirs(os.path.dirname(out), exist_ok=True)
     im.save(out)
@@ -496,6 +502,7 @@ def main():
     a = sp.add_parser('closeup'); a.add_argument('--out', required=True); a.add_argument('--samples', type=int, default=48)
     a.add_argument('--cell', type=int, nargs=2, default=[300, 400]); a.add_argument('--cols', type=int, default=9)
     a.add_argument('--only', type=int, nargs='*', default=None)
+    a.add_argument('--exposure', type=float, default=0.06)
     b = sp.add_parser('strip'); b.add_argument('name', choices=sorted(STRIPS)); b.add_argument('--out', required=True)
     b.add_argument('--samples', type=int, default=24); b.add_argument('--res', type=int, nargs=2, default=[240, 320])
     c = sp.add_parser('sixpx'); c.add_argument('light', choices=['night', 'day']); c.add_argument('--set', default='a')

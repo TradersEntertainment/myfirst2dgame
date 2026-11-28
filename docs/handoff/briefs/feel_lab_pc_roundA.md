@@ -23,7 +23,7 @@ now lives in the lab (T / pad View). Do round 0's sections 3, 4 and 6 inside thi
 | `Content/Sunturn/Data/feel.json` | **new**: every tunable of the body, and the two blind choices: presets "1" "2" (group `runup`: 0.11 / 0.14 s) and "3" "4" "5" (group `length`: 2.25 / 2.5 / 2.8 m) |
 | `Shell/Demo/st_feel_lab.h/.cpp` | **new**, portable: the strip, the update loop, the mannequin's blocked poses and coat tail, the camera, the F1 lines, records |
 | `Content/Sunturn/Data/probe_feel.json` | **new**: the strip (statics, collision, camera, Turkish texts) |
-| `Content/Sunturn/Data/feel_playthrough_A_replay.txt` | **new**: the scripted play-through's record (6128 steps, 17 marks, 5 retunes) |
+| `Content/Sunturn/Data/feel_playthrough_A_replay.txt` | **new**: the scripted play-through's record (6132 steps, 17 marks, 5 retunes) |
 | `Shell/SunturnProbe.h`, `SunturnProbeDemo.cpp` | the lab runs through the garden's demo entry points when the probe file says `"demo": "feel_lab"` |
 | `Shell/SunturnDirectorDemo.cpp` | a lab record's levels go to the controller under `-SunturnDemoReplayKeys` |
 | `Shell/SunturnDirector.cpp` | `EndPlay` and `QuitThroughEngine` (Esc, `-SunturnShotQuit`) write the session record once more (a quit keeps the last seconds; a session shorter than 10 s still leaves a file) |
@@ -46,7 +46,7 @@ and another shell file. Do not change a number, a rule or a test to make somethi
 
 ## 3. Unattended: the scripted play-through replays in the engine (digest check at every mark)
 
-Two runs, as round 8 did for the garden. Each plays the 6128 recorded body steps (one per rendered frame, so about
+Two runs, as round 8 did for the garden. Each plays the 6132 recorded body steps (one per rendered frame, so about
 100 s at 60 fps) and stops 1.5 s at each of the 17 marks to capture the picture at the real camera (21 m):
 
 ```
@@ -58,18 +58,18 @@ Two runs, as round 8 did for the garden. Each plays the 6128 recorded body steps
 Expected in `Saved/Logs/Sunturn.log` (both runs):
 
 ```
-LogSunturn: replay: feel_playthrough_A_replay.txt loaded (feel lab record, session script): 6128 steps, 17 marks, 128 events, 5 retunes
-LogSunturn: replay mark sec0_start digest 7b40e18a18f0bd6a expected 7b40e18a18f0bd6a OK (after 0 updates)
+LogSunturn: replay: feel_playthrough_A_replay.txt loaded (feel lab record, session script): 6132 steps, 17 marks, 129 events, 5 retunes
+LogSunturn: replay mark sec0_start digest efa5ee5a60f9ba33 expected efa5ee5a60f9ba33 OK (after 0 updates)
 ...
-LogSunturn: replay finished: 6128 updates, 17 marks, events 128/128 matched, digest 7fcaa652ff12ca24 expected 7fcaa652ff12ca24 RESULT OK
+LogSunturn: replay finished: 6132 updates, 17 marks, events 129/129 matched, digest e06ff4bfe487ebf8 expected e06ff4bfe487ebf8 RESULT OK
 ```
 
-The 17 marks and their digests (from the record): `sec0_start 7b40e18a18f0bd6a`, `sec1_run_stop_turn bad9b2fa9576b16a`,
-`sec2_jumps ece3435bea9241cb`, `sec3_wall_steps 7b5070996c799728`, `sec4_ledge_mantle 0db8c61760e27475`,
+The 17 marks and their digests (from the record): `sec0_start efa5ee5a60f9ba33`, `sec1_run_stop_turn 2f3ebfcadd7fae33`,
+`sec2_jumps cb4dbf3cf187141e`, `sec3_wall_steps 7b5070996c799728`, `sec4_ledge_mantle 4a29620887f8eacc`,
 `sec5_gap_fall 51b52dc5138f3de1`, `sec6_ceiling d6de3e47037a8538`, `sec7_second_pass eaca99fd3192aa10`,
 `sec8_gap_jump 26b585aeed8244f4`, `sec9_drop_roll e342464037dbf7ab`, `sec10_mantle_cancel 5e8e41e3f375e9c7`,
-`sec11_drop_hard b77fa02c75328993`, `sec12_void_cut 9c4b60da860b3692`, `sec13_coyote 09f1f717ee9616d3`,
-`sec14_buffer cc3ce3caa8afd85e`, `sec15_choices db53d9fae070e22a`, `sec16_end 5f26739a169634ba`.
+`sec11_drop_hard f092be79c64f2e19`, `sec12_void_cut 9c4b60da860b3692`, `sec13_coyote c93e4e5f44134297`,
+`sec14_buffer 776f232d7cd6dfa2`, `sec15_choices f4f421d704c97555`, `sec16_end c4607b5f1d3b7506`.
 The digest rounds positions and speeds to millimetres, so a compiler that rounds a float differently should
 still match; the events are compared within 2 mm. The log also prints the measures at the end (`replay measures ...`).
 

@@ -50,7 +50,7 @@
 <section>
 <h2>2 · İkinci kayıt (60 sn)</h2>
 <video controls preload="none" src="../../kf1/KF1_A_sound.mp4"></video>
-<label>Kadının adımları duyuluyor mu? Nasıl biri yürüyor? <span class="en">Her steps: audible? who is walking?</span></label><textarea id="a_steps"></textarea>
+<label>Adımlar duyuluyor mu? Kim yürüyor? <span class="en">Steps: audible? Who is walking?</span></label><textarea id="a_steps"></textarea>
 <label>Fener, fırın, köpek, kepenk, rüzgâr: hangisi inandırıcı değil? <span class="en">Which of these is not believable?</span></label><textarea id="a_wrong"></textarea>
 <label>Karar <span class="en">/ verdict</span> <select id="a_verdict"><option value="">—</option><option>kalsın</option><option>düzelt</option><option>at</option></select></label>
 </section>
@@ -59,16 +59,16 @@
 <h2>3 · Kulenin çanları — tema</h2>
 <p>Önce tek tek altı çan (kuru, yakından), sonra ezginin ilk çeyreği, sonra saat başı (kule meydanından duyulduğu gibi), sonra finaldeki hâli (saat kurulmuş, işliyor).</p>
 <p>Yegâh · Dügâh · Segâh · Çargâh · Nevâ · Hüseynî</p>
-<audio controls preload="none" src="../../../pipeline/audio/theme/out/bell_kul_yegah_01_dry.ogg"></audio>
-<audio controls preload="none" src="../../../pipeline/audio/theme/out/bell_kul_dugah_01_dry.ogg"></audio>
-<audio controls preload="none" src="../../../pipeline/audio/theme/out/bell_kul_segah_01_dry.ogg"></audio>
-<audio controls preload="none" src="../../../pipeline/audio/theme/out/bell_kul_cargah_01_dry.ogg"></audio>
-<audio controls preload="none" src="../../../pipeline/audio/theme/out/bell_kul_neva_01_dry.ogg"></audio>
-<audio controls preload="none" src="../../../pipeline/audio/theme/out/bell_kul_huseyni_01_dry.ogg"></audio>
+<audio controls preload="none" src="clips/bell_kul_yegah_01_dry.ogg"></audio>
+<audio controls preload="none" src="clips/bell_kul_dugah_01_dry.ogg"></audio>
+<audio controls preload="none" src="clips/bell_kul_segah_01_dry.ogg"></audio>
+<audio controls preload="none" src="clips/bell_kul_cargah_01_dry.ogg"></audio>
+<audio controls preload="none" src="clips/bell_kul_neva_01_dry.ogg"></audio>
+<audio controls preload="none" src="clips/bell_kul_huseyni_01_dry.ogg"></audio>
 <p>Birinci çeyrek · saat başı (kule) · final (kurulmuş saat)</p>
-<audio controls preload="none" src="../../../pipeline/audio/theme/out/chime_q1_tower.ogg"></audio>
-<audio controls preload="none" src="../../../pipeline/audio/theme/out/chime_q4_tower.ogg"></audio>
-<audio controls preload="none" src="../../../pipeline/audio/theme/out/chime_f_kurulus_tower.ogg"></audio>
+<audio controls preload="none" src="clips/chime_q1_tower.ogg"></audio>
+<audio controls preload="none" src="clips/chime_q4_tower.ogg"></audio>
+<audio controls preload="none" src="clips/chime_f_kurulus_tower.ogg"></audio>
 <label>Bu bir kasaba saat kulesi gibi mi? <span class="en">Does it sound like a town clock tower?</span></label><textarea id="c_tower"></textarea>
 <label>Ezgi aklınızda kalıyor mu? Bir yerden tanıdık mı? <span class="en">Memorable? Familiar from somewhere?</span></label><textarea id="c_melody"></textarea>
 <label>Yabancı, "turistik" ya da "oryantal" geliyor mu? <span class="en">Foreign, touristic, "oriental"?</span></label><textarea id="c_exotic"></textarea>
@@ -76,10 +76,18 @@
 </section>
 
 <section>
-<h2>4 · Akşamın demiri</h2>
-<p>Lale akşamları sopayla sokağın demirlerine vurdukça bu notalar çıkar (16 vuruş).</p>
-<audio controls preload="none" src="../../../pipeline/audio/theme/out/iron_phrase_street.wav"></audio>
-<label>Bunu çanlarla ilişkilendirdiniz mi? <span class="en">Did you connect it with the bells?</span></label><textarea id="i_link"></textarea>
+<h2>4 · Bir sokak sesi (16 vuruş)</h2>
+<audio controls preload="none" src="clips/iron_phrase_street.ogg"></audio>
+<label>Bu size bir şey hatırlattı mı? Neyi? <span class="en">Did it remind you of anything? Of what?</span></label><textarea id="i_link"></textarea>
+</section>
+
+<section>
+<h2>5 · Aklınızda kalıyor mu?</h2>
+<p>Aşağıdaki kayıt aynı 16 notayı düzgün bir hızla iki kez çalar. İki kez dinleyin, sonra kaydı kapatıp ezgiyi mırıldanın, ıslıkla çalın ya da masaya vurarak tekrarlayın.</p>
+<p class="en">The same sixteen notes twice at a steady tempo. Listen twice, stop it, then hum, whistle or tap it back.</p>
+<audio controls preload="none" src="clips/iron_phrase_steady_x2.ogg"></audio>
+<label>Tekrarlayabildiniz mi? Ne kadarını (hiç / başını / yarısını / hepsini)? <span class="en">Could you sing it back? How much?</span></label><textarea id="m_back"></textarea>
+<label>Aklınızda en çok hangi kısmı kaldı? <span class="en">Which part stayed with you most?</span></label><textarea id="m_part"></textarea>
 </section>
 
 <section>
@@ -87,10 +95,11 @@
 <button id="copy">Cevapları metne çevir ve kopyala</button>
 <pre id="out">(boş)</pre>
 <p class="en">Send the text back to the director; it is written into the manifest as heard_by / verdict.</p>
+<p class="en">Every clip on this page is measured at −24 LUFS (±2), true peak ≤ −1 dBTP, the same as the calibration clip (previews/audio/listen/clips/clips.json; the two films −24.2/−24.3).</p>
 </section>
 </main>
 <script>
-  var ids = ["device","b_where","b_wrong","b_end","b_verdict","a_steps","a_wrong","a_verdict","c_tower","c_melody","c_exotic","c_verdict","i_link"];
+  var ids = ["device","b_where","b_wrong","b_end","b_verdict","a_steps","a_wrong","a_verdict","c_tower","c_melody","c_exotic","c_verdict","i_link","m_back","m_part"];
   function collect() {
     var o = { page: "previews/audio/listen/index.html", date: new Date().toISOString(), heard_by: "sahibi" };
     ids.forEach(function (k) { var el = document.getElementById(k); o[k] = el ? el.value : ""; });

@@ -53,7 +53,22 @@ def key_spec(spec, key):
     if 'date' in key:
         s['date'] = key['date']
     s['time'] = key.get('time', s['time'])
+    for k, v in key.get('override', {}).items():            # a key's own air, paint, lights (e.g. the kirk)
+        if isinstance(v, dict) and isinstance(s.get(k), dict):
+            s[k] = deep_merge(s[k], v)
+        else:
+            s[k] = copy.deepcopy(v)
     return s
+
+
+def deep_merge(a, b):
+    out = copy.deepcopy(a)
+    for k, v in b.items():
+        if isinstance(v, dict) and isinstance(out.get(k), dict):
+            out[k] = deep_merge(out[k], v)
+        else:
+            out[k] = copy.deepcopy(v)
+    return out
 
 
 def study(which, width, parallax_only=False, play=True, extra=None):
@@ -67,23 +82,35 @@ def study(which, width, parallax_only=False, play=True, extra=None):
         if which == 'b':
             keyframes = spec['keys'] + [spec['extra_key']]
             strip = []
+            only = (extra or {}).get('keys') if isinstance(extra, dict) else None
             for key in keyframes:
+                if only and key['name'] not in only:
+                    continue
                 ks = key_spec(spec, key)
-                r = crop0(compose.compose(ks, pd, ks.get('date'), ks['time'], exclude=('L2_play', 'L0_framer')))
+                kpd = pd
+                if key.get('plates_tag'):
+                    # a key with its own near layer (the kirk's people at the parapet): the rest falls back
+                    kpd2 = plates_dir(spec, width, key['plates_tag'])
+                    if os.path.exists(os.path.join(kpd2, 'plates.json')):
+                        kpd = kpd2
+                        ks['_plates_fallback'] = pd
+                r = crop0(compose.compose(ks, kpd, ks.get('date'), ks['time'], exclude=('L2_play', 'L0_framer')))
                 strip.append((key['name'], r))
                 measures[key['name']] = sheets.measure(r)
             # the painting: sunset (W4) and the blue hour (W7)
             pick = dict(strip)
-            save(pick['W4_0']['final'], os.path.join(OUT, 'study_b_gurup.jpg'))
-            save(pick['W7_-9']['final'], os.path.join(OUT, 'study_b_blue_hour.jpg'))
-            save(pick['kirk_5dec']['final'], os.path.join(OUT, 'study_b_kirk_5dec.jpg'))
-            for nm in ('W4_0', 'W7_-9'):
+            for nm, fn in (('W4_0', 'study_b_gurup.jpg'), ('W7_-9', 'study_b_blue_hour.jpg'),
+                           ('kirk_5dec', 'study_b_kirk_5dec.jpg')):
+                if nm in pick:
+                    save(pick[nm]['final'], os.path.join(OUT, fn))
+            for nm in [k for k in ('W4_0', 'W7_-9') if k in pick]:
                 sheets.breakdown(pick[nm]['layers'], pick[nm]['final'],
                                  os.path.join(OUT, 'study_b_%s_layers.jpg' % ('gurup' if nm == 'W4_0' else 'blue_hour')),
                                  title='%s  %s  - layers alone, then the composite' % (name, nm))
                 sheets.thumbs_values(pick[nm]['final'], os.path.join(OUT, 'study_b_%s_values.jpg' % ('gurup' if nm == 'W4_0' else 'blue_hour')),
                                      title='%s %s: 160 px, 96 px, L, five values' % (name, nm))
-            key_strip(strip, os.path.join(OUT, 'study_b_keys_strip.jpg'))
+            if len(strip) >= 6:
+                key_strip(strip, os.path.join(OUT, 'study_b_keys_strip.jpg'))
             for nm, r in strip:
                 save(r['final'], os.path.join(OUT, 'study_b_key_%s.jpg' % nm.replace('+', 'p').replace('-', 'm')))
         else:
@@ -236,7 +263,10 @@ def main():
     ap.add_argument('--parallax', action='store_true')
     ap.add_argument('--extra', action='store_true')
     ap.add_argument('--seam', action='store_true')
+    ap.add_argument('--keys', nargs='*')
     a = ap.parse_args()
+    if a.keys:
+        a.extra = dict(keys=a.keys)
     if a.seam:
         seam_film()
     elif a.parallax:

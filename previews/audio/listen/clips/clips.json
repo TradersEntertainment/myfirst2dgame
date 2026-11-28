@@ -1,0 +1,118 @@
+{
+ "target_lufs": -24.0,
+ "tolerance_lu": 2.0,
+ "ceiling_dbtp": -1.0,
+ "clips": {
+  "bell_kul_yegah_01_dry": {
+   "source": "pipeline/audio/theme/out/bell_kul_yegah_01_dry.wav",
+   "source_lufs": -23.2,
+   "source_true_peak_dbtp": -3.0,
+   "gain_db": -0.8,
+   "copy": "previews/audio/listen/clips/bell_kul_yegah_01_dry.ogg",
+   "copy_lufs": -24.0,
+   "copy_true_peak_dbtp": -3.8,
+   "pass": true
+  },
+  "bell_kul_dugah_01_dry": {
+   "source": "pipeline/audio/theme/out/bell_kul_dugah_01_dry.wav",
+   "source_lufs": -22.4,
+   "source_true_peak_dbtp": -3.0,
+   "gain_db": -1.6,
+   "copy": "previews/audio/listen/clips/bell_kul_dugah_01_dry.ogg",
+   "copy_lufs": -23.9,
+   "copy_true_peak_dbtp": -4.6,
+   "pass": true
+  },
+  "bell_kul_segah_01_dry": {
+   "source": "pipeline/audio/theme/out/bell_kul_segah_01_dry.wav",
+   "source_lufs": -22.4,
+   "source_true_peak_dbtp": -3.0,
+   "gain_db": -1.6,
+   "copy": "previews/audio/listen/clips/bell_kul_segah_01_dry.ogg",
+   "copy_lufs": -23.7,
+   "copy_true_peak_dbtp": -4.5,
+   "pass": true
+  },
+  "bell_kul_cargah_01_dry": {
+   "source": "pipeline/audio/theme/out/bell_kul_cargah_01_dry.wav",
+   "source_lufs": -22.2,
+   "source_true_peak_dbtp": -3.0,
+   "gain_db": -1.8,
+   "copy": "previews/audio/listen/clips/bell_kul_cargah_01_dry.ogg",
+   "copy_lufs": -23.9,
+   "copy_true_peak_dbtp": -4.9,
+   "pass": true
+  },
+  "bell_kul_neva_01_dry": {
+   "source": "pipeline/audio/theme/out/bell_kul_neva_01_dry.wav",
+   "source_lufs": -22.1,
+   "source_true_peak_dbtp": -3.0,
+   "gain_db": -1.9,
+   "copy": "previews/audio/listen/clips/bell_kul_neva_01_dry.ogg",
+   "copy_lufs": -23.9,
+   "copy_true_peak_dbtp": -4.9,
+   "pass": true
+  },
+  "bell_kul_huseyni_01_dry": {
+   "source": "pipeline/audio/theme/out/bell_kul_huseyni_01_dry.wav",
+   "source_lufs": -22.0,
+   "source_true_peak_dbtp": -3.0,
+   "gain_db": -2.0,
+   "copy": "previews/audio/listen/clips/bell_kul_huseyni_01_dry.ogg",
+   "copy_lufs": -23.9,
+   "copy_true_peak_dbtp": -5.0,
+   "pass": true
+  },
+  "chime_q1_tower": {
+   "source": "pipeline/audio/theme/out/chime_q1_tower.ogg",
+   "source_lufs": -16.2,
+   "source_true_peak_dbtp": -3.1,
+   "gain_db": -7.8,
+   "copy": "previews/audio/listen/clips/chime_q1_tower.ogg",
+   "copy_lufs": -23.9,
+   "copy_true_peak_dbtp": -11.1,
+   "pass": true
+  },
+  "chime_q4_tower": {
+   "source": "pipeline/audio/theme/out/chime_q4_tower.ogg",
+   "source_lufs": -16.9,
+   "source_true_peak_dbtp": -3.0,
+   "gain_db": -7.1,
+   "copy": "previews/audio/listen/clips/chime_q4_tower.ogg",
+   "copy_lufs": -23.9,
+   "copy_true_peak_dbtp": -10.2,
+   "pass": true
+  },
+  "chime_f_kurulus_tower": {
+   "source": "pipeline/audio/theme/out/chime_f_kurulus_tower.ogg",
+   "source_lufs": -17.1,
+   "source_true_peak_dbtp": -3.0,
+   "gain_db": -6.9,
+   "copy": "previews/audio/listen/clips/chime_f_kurulus_tower.ogg",
+   "copy_lufs": -23.9,
+   "copy_true_peak_dbtp": -10.0,
+   "pass": true
+  },
+  "iron_phrase_street": {
+   "source": "pipeline/audio/theme/out/iron_phrase_street.wav",
+   "source_lufs": -15.7,
+   "source_true_peak_dbtp": -3.0,
+   "gain_db": -8.3,
+   "copy": "previews/audio/listen/clips/iron_phrase_street.ogg",
+   "copy_lufs": -23.9,
+   "copy_true_peak_dbtp": -11.2,
+   "pass": true
+  },
+  "iron_phrase_steady_x2": {
+   "source": "pipeline/audio/theme/out/iron_phrase_steady_x2.wav",
+   "source_lufs": -15.9,
+   "source_true_peak_dbtp": -3.0,
+   "gain_db": -8.1,
+   "copy": "previews/audio/listen/clips/iron_phrase_steady_x2.ogg",
+   "copy_lufs": -23.7,
+   "copy_true_peak_dbtp": -11.0,
+   "pass": true
+  }
+ },
+ "all_pass": true
+}

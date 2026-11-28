@@ -1,6 +1,6 @@
 {
  "id": "study_b_gurup",
- "title_tr": "Gurup, g\u00fcn\u00fcn diki\u015fi (Bayram ak\u015fam\u0131)",
+ "title_tr": "Gurup, günün dikişi (Bayram akşamı)",
  "title_en": "Gurup, the seam of the day (first evening of Bayram)",
  "vista": "D",
  "date": "2004-11-14",
@@ -12,7 +12,7 @@
   "pos_W": [
    -64.7,
    317.6,
-   177.2
+   178.0
   ],
   "yaw": 242.0,
   "pitch": 3.0,
@@ -88,7 +88,9 @@
    ],
    "level": 174.6,
    "lale": true,
-   "framer_layer": "L0_framer"
+   "framer_layer": "L0_framer",
+   "lale_at": -2.8,
+   "lale_faces": 1
   }
  ],
  "sea": {
@@ -102,34 +104,35 @@
  },
  "clouds": [
   {
-   "height": 9000,
-   "cover": 0.5,
-   "density": 5.4,
-   "scale_along": 22000,
-   "scale_across": 2600,
-   "wind_to_deg": 60,
+   "height": 7500,
+   "cover": 0.24,
+   "density": 4.0,
+   "scale_along": 26000,
+   "scale_across": 1500,
+   "wind_to_deg": 232,
    "seed": 21,
    "air_k": 10.0,
    "gain": 3.0,
    "band": [
-    212,
-    272
-   ]
+    196,
+    290
+   ],
+   "octaves": 4
   },
   {
-   "height": 1800,
-   "cover": 0.28,
-   "density": 6.3,
-   "scale_along": 4000,
-   "scale_across": 1800,
-   "wind_to_deg": 45,
+   "height": 1500,
+   "cover": 0.3,
+   "density": 5.0,
+   "scale_along": 5000,
+   "scale_across": 900,
+   "wind_to_deg": 232,
    "seed": 27,
    "air_k": 3.0,
-   "gain": 1.7999999999999998,
+   "gain": 1.6,
    "octaves": 3,
    "band": [
-    225,
-    262
+    232,
+    268
    ]
   }
  ],
@@ -148,6 +151,14 @@
     "coast": 0.46,
     "roofs": 0.42,
     "near": 0.3
+   },
+   "override": {
+    "paint": {
+     "sun": {
+      "glow": "#FFE3A4",
+      "hsun": "#FFD39D"
+     }
+    }
    }
   },
   {
@@ -159,6 +170,14 @@
     "coast": 0.4,
     "roofs": 0.37,
     "near": 0.27
+   },
+   "override": {
+    "paint": {
+     "sun": {
+      "glow": "#FFDC9A",
+      "hsun": "#FFC992"
+     }
+    }
    }
   },
   {
@@ -170,6 +189,14 @@
     "coast": 0.34,
     "roofs": 0.32,
     "near": 0.24
+   },
+   "override": {
+    "paint": {
+     "sun": {
+      "glow": "#FFD692",
+      "hsun": "#FFBF88"
+     }
+    }
    }
   },
   {
@@ -181,6 +208,14 @@
     "coast": 0.27,
     "roofs": 0.27,
     "near": 0.2
+   },
+   "override": {
+    "paint": {
+     "sun": {
+      "glow": "#DFC98E",
+      "hsun": "#E8B181"
+     }
+    }
    }
   },
   {
@@ -224,7 +259,15 @@
       ]
      ]
     }
-   ]
+   ],
+   "override": {
+    "paint": {
+     "sun": {
+      "glow": "#9D7A8D",
+      "hsun": "#BF8B6E"
+     }
+    }
+   }
   },
   {
    "name": "W7_-9",
@@ -277,7 +320,15 @@
       ]
      ]
     }
-   ]
+   ],
+   "override": {
+    "paint": {
+     "sun": {
+      "glow": "#795C4C",
+      "hsun": "#8A6554"
+     }
+    }
+   }
   },
   {
    "name": "W8_-12",
@@ -330,7 +381,15 @@
       ]
      ]
     }
-   ]
+   ],
+   "override": {
+    "paint": {
+     "sun": {
+      "glow": "#4A392F",
+      "hsun": "#483229"
+     }
+    }
+   }
   }
  ],
  "extra_key": {
@@ -343,6 +402,70 @@
    "coast": 0.34,
    "roofs": 0.32,
    "near": 0.24
+  },
+  "plates_tag": "_kirk",
+  "override": {
+   "atmosphere": {
+    "name": "still, cold (the fortieth day)",
+    "visibility_m": 45000,
+    "k_rgb": [
+     0.75,
+     1.0,
+     1.3
+    ],
+    "horizon_el": 0.8
+   },
+   "wind": {
+    "to_deg": 225.0,
+    "speed": 0.8
+   },
+   "sea": {
+    "wind": 1.2,
+    "island_shadow": true,
+    "body": [
+     0.006,
+     0.011,
+     0.016
+    ]
+   },
+   "paint": {
+    "sun": {
+     "glow": "#FBE6B8",
+     "hsun": "#F6C99A",
+     "fall": 0.42,
+     "band": 0.45
+    },
+    "sea": {
+     "ratio": 0.82,
+     "chroma": 0.55,
+     "near_cool": [
+      -0.008,
+      -0.02
+     ],
+     "near_dL": 0.1,
+     "lanes_dL": 0.02
+    }
+   },
+   "door_lamps": {
+    "layers": [
+     "L4_roofs"
+    ],
+    "fraction": 1.0,
+    "nits": 14.0,
+    "below": 5.5
+   },
+   "grades": {
+    "sky": {
+     "horizon": {
+      "dL": 0.0,
+      "height_deg": 3.0,
+      "tint": [
+       -0.006,
+       0.004
+      ]
+     }
+    }
+   }
   }
  },
  "far_secret": {
@@ -363,6 +486,61 @@
  "grades": {
   "L0_framer": {
    "blur": 3.0
+  },
+  "L5_plain": {
+   "kuwahara": 3,
+   "compress": 0.6
+  },
+  "L4_roofs": {
+   "kuwahara": 2,
+   "compress": 0.7
+  },
+  "L1_near": {
+   "rim": {
+    "dir": [
+     -1.0,
+     0.35
+    ],
+    "px": 1.5,
+    "dL": 0.1,
+    "rgb": "#E7B98C"
+   }
   }
- }
+ },
+ "paint": {
+  "sun": {
+   "glow": "#FFD692",
+   "hsun": "#FFBF88",
+   "disc": "#FFF1D0",
+   "core_deg": 1.5,
+   "fall_deg": 7.0,
+   "core": 0.85,
+   "fall": 0.5,
+   "band": 0.55,
+   "band_deg": 3.0,
+   "band_az": 30.0,
+   "flatten": 0.82,
+   "note": "a grade the sky dome does not compute (forward-scatter aureole); W-table hSun/glow swatches; disc pale #FFF1D0 - no smoke or dust named this evening"
+  },
+  "sea": {
+   "ratio": 0.86,
+   "near_dL": 0.08,
+   "near_cool": [
+    -0.004,
+    -0.014
+   ],
+   "chroma": 0.85,
+   "line_dL": 0.03,
+   "lanes_dL": 0.04,
+   "glint_gain": 1.0,
+   "stroke_far_px": 2.5,
+   "stroke_near_px": 26.0
+  }
+ },
+ "notes_2026_11_28": [
+  "eye +0.8 m (standing): the parapet drops to the bottom ~10 %; the roofs below show between it and the plain",
+  "Lale moved to x ~0.33, facing the sun across open space; her silhouette re-drawn (near._lale_seated)",
+  "kirk_5dec keeps the SAME camera as 14 Nov on purpose: the sight-marks and the island are the fixed ruler the sun walks along; the centred sun is the climax, the island and Lale the counterweights",
+  "kirk_5dec: its own air (45 km, still, cold), its own sea (slate), its own lights (every door lamp) and the mevlid's people at the parapet (plates_tag _kirk)"
+ ]
 }

@@ -1,0 +1,89 @@
+{
+ "name": "pinch",
+ "frames": 60,
+ "fps": 15,
+ "regions": {
+  "flame": [
+   0.45,
+   0.36466165413533835,
+   0.55,
+   0.9887218045112782
+  ],
+  "wall": [
+   0.03,
+   0.5566917293233082,
+   0.16,
+   0.7966917293233082
+  ]
+ },
+ "strip_sheet": "/home/user/myfirst2dgame/previews/fx/flame/strips/pinch/pinch_strip_report.jpg",
+ "flicker": {
+  "flame": {
+   "peak_hz": 0.056375612377575934,
+   "peak_amp": 0.0821218460047389,
+   "mean": 0.08399480091985388,
+   "idle_amp": 0.08884328407903855
+  },
+  "wall": {
+   "peak_hz": 0.05670158821352736,
+   "peak_amp": 0.0392471037330376,
+   "mean": 0.04595355149981622,
+   "idle_amp": 0.0749067360125479
+  },
+  "correlation": 0.9990042070779238
+ },
+ "flicker_sheet": "/home/user/myfirst2dgame/previews/fx/flame/strips/pinch/pinch_flicker_report.jpg",
+ "flicker_checks": [
+  [
+   "flame idle 0.5-3 Hz amplitude",
+   0.08884328407903855,
+   false
+  ],
+  [
+   "wall idle 0.5-3 Hz amplitude",
+   0.0749067360125479,
+   true
+  ],
+  [
+   "corr flame / wall",
+   0.9990042070779238,
+   true
+  ]
+ ],
+ "pops": {
+  "flame": [
+   6,
+   7
+  ],
+  "wall": [
+   6
+  ]
+ },
+ "pop_checks": [
+  [
+   "flame largest step / median step",
+   5212.63179685975,
+   false
+  ],
+  [
+   "wall largest step / median step",
+   4775.122926741595,
+   false
+  ]
+ ],
+ "pop_sheet": "/home/user/myfirst2dgame/previews/fx/flame/strips/pinch/pinch_pop_report.jpg",
+ "cut": {
+  "flame": {
+   "largest_step_share": 0.8785739807506519,
+   "at_frame": 6,
+   "frames_10_90": 1,
+   "range": 0.7232499489925458
+  },
+  "wall": {
+   "largest_step_share": 0.9487816855077601,
+   "at_frame": 6,
+   "frames_10_90": 0,
+   "range": 0.35848234607113705
+  }
+ }
+}

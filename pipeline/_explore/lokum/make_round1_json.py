@@ -3,13 +3,15 @@ Prompts carry no names (ART_DIRECTION 11.1); each <= 1024 characters (checked)."
 import json
 from pathlib import Path
 
-ART_NEG = ("cartoon, toy, cute, chibi, stylized, figurine, miniature, clay, plasticine, plastic, glossy, shiny, "
+ART_NEG_CORE = ("cartoon, toy, cute, chibi, stylized, figurine, miniature, clay, plasticine, plastic, glossy, shiny, "
            "saturated colours, neon, fantasy, magical glow, big head, big eyes, smiling face, rounded bevels, thick "
-           "outlines, pristine, brand new, symmetrical perfection, base, pedestal, ground plane, text, logo")
+           "outlines, pristine, brand new, symmetrical perfection, ground plane, text, logo")
+# the tortoise must not stand on a plinth; the lantern HAS a base tray, so its negative omits "base, pedestal"
+ART_NEG = ART_NEG_CORE + ", base, pedestal"
 TORT_NEG = ART_NEG + (", spikes, spiky legs, studded legs, conical spurs on the front legs, thorny scales, sulcata, "
                       "African spurred tortoise, leopard tortoise, leopard pattern, spots, star pattern, pyramiding, "
                       "lumpy shell, bumpy raised scutes, wet look, varnished, long claws, talons, webbed feet, flippers, "
-                      "aquatic turtle, head stripes, catchlight, upright neck, head held high, standing up, lantern, "
+                      "aquatic turtle, head stripes, catchlight, upright neck, head held high, standing upright on hind legs, bipedal, lantern, "
                       "strap, harness, saddle, candle, bell, objects on the shell, rider, moss, cracks, wounds, scars")
 TAIL = ("Life-size, the shell 38 cm long; naturalistic, real-world proportions, field-guide accuracy; low matte "
         "sheen, muted earth colours; seen from the side, its head facing right, one animal, no base")
@@ -45,8 +47,8 @@ V = [
                 "loose wrinkled neck skin. Nothing on the shell. ") + TAIL},
     {"id": "trt_r1_b", "name_tr": "Adıyla", "name_en": "The named species",
      "idea": "The same animal named by its scientific name, with naturalist vocabulary for the field marks.",
-     "why": "If the generator knows the species, the name pulls the right shell, scales and colour at once; the field marks keep it from the young yellow-and-black western look.",
-     "prompt": ("A spur-thighed tortoise, Testudo graeca, the large Anatolian form, an old male: a high rounded carapace "
+     "why": "Named by the scientific name only (the English common name contains the word that pulls the generator toward the African spurred species; every field mark is a tubercle, never a spur). If the generator knows the species, the name pulls the right shell, scales and colour at once; the field marks keep it from the young yellow-and-black western look.",
+     "prompt": ("A tortoise, Testudo graeca, the large Anatolian form, an old male: a high rounded carapace "
                 "about 45 percent as high as long, highest behind the middle, a slightly flared rear rim, a long narrow "
                 "nuchal scute and a single undivided supracaudal; flat vertebral and pleural scutes worn smooth, the "
                 "areolae polished, growth rings faded; dull horn-olive with faded dark blotches at the seams. Forelimbs "
@@ -63,7 +65,7 @@ V = [
                 "faintly polished, the seams darker and slightly grooved, the front edge scuffed, the rear rim blunt and "
                 "slightly flared, one undivided scute over the tail; faded to one dull horn-olive colour with old dark "
                 "blotches. Front legs armoured with large flat overlapping scales like worn roof tiles, short blunt dark "
-                "claws, five; round columnar hind feet; a small conical horn spur behind each thigh. Small blunt head, "
+                "claws, five; round columnar hind feet; a small conical horn tubercle behind each thigh. Small blunt head, "
                 "worn horny beak, dark sunken eyes under heavy lids, loose folded neck skin. Nothing on the shell. ") + TAIL},
 ]
 LANTERN = {
@@ -75,8 +77,8 @@ LANTERN = {
                "and a round carrying ring hinged in two small ears on top; one side is a small hinged door with a simple "
                "latch. Hammer marks, dark tarnished brass with a brown-olive patina, crisp straight edges, the carrying "
                "ring rubbed bright. A real working object from an Aegean village, museum object, matte; seen from the "
-               "front, one object, no base"),
-    "negative_prompt": ART_NEG + (", glass, candle, flame, glow, ornate, filigree, coloured glass, star cut-outs, feet, legs, "
+               "front, one object, no stand"),
+    "negative_prompt": ART_NEG_CORE + (", stand, plinth, display stand, glass, candle, flame, glow, ornate, filigree, coloured glass, star cut-outs, feet, legs, "
                                   "chains, hook, polished gold, new shiny brass, melted edges, soft edges"),
     "settings": dict(SETTINGS, face_limit=10800, face_limit_why="small prop budget 12k minus 10 %",
                      then="export GLB only"),

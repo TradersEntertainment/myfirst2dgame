@@ -21,6 +21,23 @@ BG, INK, MUTE = (24, 23, 22), (232, 228, 220), (160, 154, 144)
 rows = []
 
 
+def tr_num(v):
+    """Turkish decimal comma."""
+    return str(v).replace('.', ',')
+
+
+def tr_pct(n):
+    """'%84'ü', '%62'si', '%40'ı': the possessive suffix follows the last spoken word of the number."""
+    n = int(n)
+    if n % 10:
+        suf = {1: 'i', 2: 'si', 3: 'ü', 4: 'ü', 5: 'i', 6: 'sı', 7: 'si', 8: 'i', 9: 'u'}[n % 10]
+    elif n % 100:
+        suf = {10: 'u', 20: 'si', 30: 'u', 40: 'ı', 50: 'si', 60: 'ı', 70: 'i', 80: 'i', 90: 'ı'}[n % 100]
+    else:
+        suf = 'ü' if n else 'ı'
+    return "%%%d'%s" % (n, suf)
+
+
 def tile(path, w, h):
     im = Image.open(path).convert('RGB')
     im.thumbnail((w, h), Image.LANCZOS)
@@ -34,9 +51,9 @@ dr = ImageDraw.Draw(board)
 y = 30
 dr.text((40, y), a.title or f'{a.id} — kaplumbağa panosu / tortoise board', fill=INK, font=F(52, 'title'))
 y += 70
-dr.text((40, y), f"kabuk 0,38 m'ye ölçeklendi (dosyanın %{round(100 * meta.get('carapace_front_fraction', 1))} ü kabuk); "
-                 f"toplam boy {meta.get('total_length_m')} m, ayakta yükseklik {meta.get('standing_height_m')} m; "
-                 f"{'taslak kalite' if meta.get('draft') else 'tam kalite'}", fill=MUTE, font=F(28))
+dr.text((40, y), f"kabuk 0,38 m'ye ölçeklendi (dosyanın {tr_pct(round(100 * meta.get('carapace_front_fraction', 1)))} kabuk); "
+                 f"toplam boy {tr_num(meta.get('total_length_m'))} m, ayakta yükseklik {tr_num(meta.get('standing_height_m'))} m; "
+                 f"{meta.get('quality') or ('taslak kalite' if meta.get('draft') else 'tam kalite')}", fill=MUTE, font=F(28))
 y += 50
 # row 1: turnaround
 order = ['yan', 'on34', 'on', 'arka34', 'arka', 'ust']
@@ -75,13 +92,36 @@ for hour in ('noon', 'night'):
         board.paste(tile(f, 375, 250), (x, y))
         x += 377
 y += 270
+# row 4: the cover, blocked (kneeling stand-in pose, him side-on before her knee, night, lantern not yet lit)
+fc, f3 = P / 'cover_night_full.jpg', P / 'cover_night_3x.jpg'
+if fc.exists():
+    dr.text((40, y), 'kapak blokajı (gece, fener henüz yanmadı; taslak Lale yalnız poz için) — 1080p 1:1 ve 3× / '
+                     'the cover blocked (night, lantern not yet lit; the draft Lale for the pose only) — 1080p 1:1 and 3x',
+            fill=INK, font=F(30))
+    y += 46
+    cv = meta.get('cover', {})
+    lc = cv.get('lantern_centre_world')
+    im = Image.open(fc).convert('RGB')
+    box = (560, 470, 1200, 790)                         # 640 x 320 native pixels around the pair
+    board.paste(im.crop(box), (40, y))
+    if f3.exists():
+        board.paste(tile(f3, 640, 480), (40 + 642, y))
+    nx = 40 + 642 * 2 + 20
+    for i, t in enumerate([f"kibrit, fener tepesinin {tr_num(cv.get('match_above_lantern_top_m'))} m üstünde",
+                           f"match {cv.get('match_above_lantern_top_m')} m above the lantern top",
+                           f"kaplumbağa dizine çarpmasın diye {tr_num(cv.get('tortoise_shift_from_match_x_m'))} m sağa itildi",
+                           f"tortoise pushed {cv.get('tortoise_shift_from_match_x_m')} m right to clear her knee",
+                           'poz taslak modelde tutmuyor (ayak IK 18-19 cm sapıyor)',
+                           'the pose does not hold on the draft model (foot IK off 18-19 cm)']):
+        dr.text((nx, y + 10 + i * 40), t, fill=MUTE if i % 2 else INK, font=F(26))
+    y += 500
 # notes
 if a.notes:
     notes = json.loads(Path(a.notes).read_text())
     dr.text((40, y), 'B8 denetimi (bu model için) / the B8 checklist on this model', fill=INK, font=F(32))
     y += 50
     for line, verdict, note in notes:
-        col = {'PASS': (150, 200, 140), 'FAIL': (230, 120, 100), 'N/A': MUTE, '?': (220, 190, 120)}.get(verdict, INK)
+        col = {'PASS': (150, 200, 140), 'FAIL': (230, 120, 100), 'N/A': MUTE, 'OPEN': (220, 190, 120), '?': (220, 190, 120)}.get(verdict, INK)
         dr.text((40, y), line, fill=INK, font=F(26))
         dr.text((520, y), verdict, fill=col, font=F(26))
         dr.text((640, y), note, fill=MUTE, font=F(26))

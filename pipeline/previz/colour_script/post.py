@@ -38,15 +38,17 @@ GROUPS = ("sun", "moon", "sky", "pools", "pract", "win")
 # 0.65-0.80"), at night and dusk only (by day a pool lights nothing, ART 9.3).
 GAINS = {
     "CS01": {"win": 0.35, "pract": 0.5},
-    "CS02": {"pract": 0.35, "win": 0.6},
-    "CS05": {"win": 0.6, "pract": 0.7},
+    "CS02": {"pract": 0.35, "win": 0.6, "pools": 1.2},
+    "CS05": {"win": 0.25, "pract": 0.4, "pools": 1.5},
     "CS06": {"pract": 0.4},
-    "CS08": {"pract": 0.35},
+    "CS08": {"pract": 0.35, "pools": 5.0},
     "CS09": {"pract": 0.8},
     "CS10": {"win": 0.8},
-    "CS13": {"pract": 0.6},
+    "CS13": {"pract": 4.0, "win": 2.5},
+    "CS14": {"pools": 3.0},
 }
 POOL_WALL_L = 0.75
+SEAM_WALL_L = 0.85   # at a seam the two pools are the loudest thing in the frame (PREMISE_V3 4, ART 9)
 
 
 def lin(c):
@@ -138,7 +140,7 @@ def paint_backdrop(keys, cam, W, H, beat, sky):
     isl = 0.55 * np.clip(1 - ((az + 21) / 7.0) ** 2, 0, None) ** 0.5 - 0.05
     lay(isl, "isl", (az < -13) & (az > -29) & ~np.full_like(az, east, bool))
     if east:
-        ridge = 1.05 + 0.5 * noise1(az, 3, 3.0) + 0.6 * smooth(105, 140, az)
+        ridge = 1.05 + 0.25 * noise1(az, 3, 3.0) + 0.6 * smooth(118, 145, az)   # CANON: 1.05 deg at the sun
     else:
         ridge = 0.2 + 3.6 * smooth(-6, 40, az) + 0.35 * noise1(az, 3, 2.5)
         ridge = np.where(az < -6, -0.2, ridge)
@@ -187,16 +189,20 @@ def balance(beat, ch, A, wall, gains=None):
     if gains:
         g.update(gains)
 
+    amb = sum(g[k] * passes[k] for k in ("sun", "moon", "sky") if k in passes)
+    Ya = lum(amb)
+    wmed = float(np.median(Ya[wall])) if wall.sum() > 50 else float(np.median(Ya[A > 0.5]))
+    expo0 = beat["wall_L"] ** 3 / max(wmed, 1e-9)   # the wall lit by the sky's hour only (sun, moon, dome)
+
     def expose(gg):
         near = sum(gg[k] * v for k, v in passes.items())
-        Y = lum(near)
-        wmed = float(np.median(Y[wall])) if wall.sum() > 50 else float(np.median(Y[A > 0.5]))
-        return near, beat["wall_L"] ** 3 / max(wmed, 1e-9)
+        return near, expo0
 
     pool_L = None
-    if beat["pools"] and "pools" in passes and not (gains and "pools" in gains):
+    if beat["pools"] and "pools" in passes and "pools" not in GAINS.get(beat["id"], {}) and \
+            not (gains and "pools" in gains):
         P = lum(passes["pools"])
-        lo, hi = 0.05, 400.0
+        lo, hi = 0.05, 12.0   # a pool may be at most 12x its authored power
         for _ in range(40):
             gg = dict(g, pools=math.sqrt(lo * hi))
             near, expo = expose(gg)
@@ -205,12 +211,12 @@ def balance(beat, ch, A, wall, gains=None):
                 lo = gg["pools"]
                 continue
             Lw = float(np.percentile(oklab_L(gam(shoulder(near[m] * expo))), 95))
-            if Lw < POOL_WALL_L:
+            if Lw < (SEAM_WALL_L if "dikiş" in beat["face"] else POOL_WALL_L):
                 lo = gg["pools"]
             else:
                 hi = gg["pools"]
         g["pools"] = math.sqrt(lo * hi)
-        pool_L = POOL_WALL_L
+        pool_L = SEAM_WALL_L if "dikiş" in beat["face"] else POOL_WALL_L
     near, expo = expose(g)
     return g, expo, near, pool_L
 

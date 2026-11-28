@@ -3,12 +3,12 @@
  "out_mp4": "previews/kf1/KF1_B_sound.mp4",
  "out_wav": "previews/audio/kf1/KF1_B_sound.wav",
  "measured_wav": {
-  "lufs_i": -24.0,
+  "lufs_i": -24.1,
   "lra_lu": 14.2,
   "true_peak_dbtp": -1.5
  },
  "measured_mp4_audio": {
-  "lufs_i": -24.1,
+  "lufs_i": -24.2,
   "lra_lu": 14.2,
   "true_peak_dbtp": -1.5
  },
@@ -101,7 +101,7 @@
     ],
     "peel": 37.2,
     "door": 45.0,
-    "peel_gain": 4.0
+    "peel_gain": 3.0
    }
   },
   {
@@ -251,7 +251,7 @@
    "z": 22,
    "gain_db": 7,
    "note": "behind steamed glass",
-   "rms_dbfs_pre_norm": -41.3
+   "rms_dbfs_pre_norm": -41.5
   },
   {
    "src": "lantern",
@@ -329,7 +329,7 @@
  "loudness_png": "previews/audio/kf1/KF1_B_sound_loudness.png",
  "short_term_min_lufs": -40.3,
  "short_term_max_lufs": -20.4,
- "energy_share_below_150hz": 0.496,
+ "energy_share_below_150hz": 0.501,
  "event_prominence": {
   "band_hz": [
    300,
@@ -436,7 +436,7 @@
    {
     "name": "bakery_peel",
     "t": 37.2,
-    "prominence_db": 10.3,
+    "prominence_db": 8.2,
     "pass": true
    },
    {

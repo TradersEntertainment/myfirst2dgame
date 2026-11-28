@@ -1,7 +1,7 @@
 # KARALTI — the evening half of a living person (design, phase 1)
 
 Owner of this file: the karaltı team (GAP_PLAN Q06). Status: **phase 1 draft for the director's signature**
-(2026-11-27, night). Turkish half page for the owner: `KARALTI_TR.md`. Binding sources it answers to, in order:
+(2026-11-27, night; revision 2 after the adversarial review, 2026-11-28). Turkish half page for the owner: `KARALTI_TR.md`. Binding sources it answers to, in order:
 `SAATLI.md` (R16, R18), `saatli/HOUSEHOLDS.md` (4 Rahmi, 8 Cevdet), `ACTION.md` A11 and §9.4, `PREMISE_V3.md` §5,
 `saatli/research_self-and-shadow.md` rules 1–18, `QUALITY_BAR.md` CH-3 / M-8 / S-1 / FX-6 / §0b,
 `quality/characters-creatures.md` B15–B20, `character/LALE.md` §3 ("she must never read as a karaltı").
@@ -14,7 +14,7 @@ Phase 1 covers the look (body, pull, cloth, material) and the sound concept. Mot
 ## 0. The one sentence
 
 **A karaltı is the person themselves, held in the gesture they will not stop making, under a dark cloth that
-clings above the knee and pools on the ground below it. Evening fire does not land on it: no lamp warms its body
+clings to the body and, from where the legs meet (mid-shin on a tall person), flares and pools on the ground. Evening fire does not land on it: no lamp warms its body
 and it throws no shadow. It is lit only by the sky, cool and even. It has no feet. Its edge takes colour only from
 someone else's flame.**
 
@@ -34,9 +34,12 @@ Three **readings this shape invites if it is done carelessly**. Each has its own
 
 | Risk reading | Why the shape invites it | Counter-rule (binding) |
 |---|---|---|
-| **The sheet ghost** (*hayalet*) | a cloth longer than the body, the head covered | the cloth **clings** above the knee (offset 3–4 cm, §3); the head keeps its skull, ears, cap and neck. The cloth only loosens below the knee. The arms and hands read as arms and hands. |
+| **The sheet ghost** (*hayalet*) | a cloth longer than the body, the head covered | the cloth **clings** to the body (offset 1.2–4 cm, §3); the head keeps its skull, ears, cap and neck. The cloth only loosens at the bell (§3). The arms and hands read as arms and hands. |
 | **A woman in a çarşaf** (cultural falseness, and an insult in a Turkish town) | a full-length dark garment with the head covered | the cloth **never falls from the crown**: it follows the skull and lets go at the shoulders. No hood peak, no face opening, no fold across the face, no gathered fabric under the chin. A man's karaltı keeps a man's head and neck; a woman's keeps her own headscarf shape only if she wears one by day. |
-| **A dementor / reaper** | a dark robe with arms forward | no point at the head, no sleeves wider than the arm, no reaching above shoulder height except Cevdet's knock (§6.2), fingers closed. Hands always soft, palms down or in. |
+| **A dementor / reaper / ringwraith** (the hooded film wraiths) | a tall uniform tube of dark robe, a covered head, a hand raised to the face | no point at the head, no sleeves wider than the arm, no reaching above shoulder height except Cevdet's knock (§6.2), fingers closed. Hands always soft, palms down or in. **The head is a head on a neck** (neck offset 1.2 cm, §3), with the person's own head-mass (cap and brim, ears, the glasses' ridge, a hair knot). **No full-length tube on a tall figure**: the bell starts at mid-shin on tall people, and a coat's hem shows as a step at the knee. A raised hand stays a forearm's length away from the face and is staged at a door (§6.2). |
+| **The generic shadow-creature of older games** (a featureless soft dark humanoid that rises from the floor) | featureless, dark, soft | the karaltı is always **one particular person**, recognisable by its mass and its gesture (cap, coat, bundle), never a type. It never rises from or sinks into the floor (the reunion lies down *as a shadow cast by a flame*, §5), has no eyes of any kind and no smoke. We take the principle (darkness as absence, not threat) and nothing of the form. |
+| **An ape / golem** (look-dev t4, review rev 2) | a long arm hanging forward to the knee from a hunched swollen torso | hands **together and close to the belly**; the forearms in against the body; waist bend ≤ 18° (§6.1); width above the knee ≤ 1.2 × the living person's at the same yaw (measured; §8). |
+| **A statue on a pedestal / legs in a vase** (review rev 2 frames) | a straight-sided bell, or a bell whose top is a collar wider than the legs | the bell **flares** (≥ 1.4 × its top at the ground) and starts where the legs already meet (mid-thigh) or at mid-shin, sized from the shell there, never wider. |
 
 Separation from **Lale** (LALE.md §3): no karaltı has a loop of hair at the nape, a red accent, or a light at the
 end of a line; no karaltı holds a long vertical.
@@ -46,13 +49,13 @@ the heroine's body sits at OKLab L **0.106** against the lime wall at **0.267**,
 at night is already a hard, near-black silhouette, so **value alone cannot separate them**.
 
 The first hypothesis was "the karaltı is lighter and softer than the living". It **failed** in the look-dev (§8):
-the opaque candidates measured ΔL 0.25–0.26 against the living man's 0.15. The separation is therefore built from
+the opaque candidates measured ΔL 0.25–0.26 against the living man's 0.15 (revision 2, wall ring: kadife 0.17–0.20 against the living man's 0.14–0.15). The separation is therefore built from
 **what fire does**:
 
 | | living person at night | karaltı |
 |---|---|---|
 | evening fire on the body | lands: warm key on face, hands, clothes (LALE §3) | **never lands** (light channel, §4): the body is lit by sky and moon only, cool and even |
-| value under its local background (ΔL) | measured 0.15 (look-dev) / 0.16 (KF1) | measured 0.25–0.26 (kadife); contract 0.04–0.28, never a hole |
+| value under its local background (ΔL) | measured 0.15 (look-dev) / 0.16 (KF1) | measured 0.17–0.20 (kadife, wall ring, rev 2); contract ≥ 0.04, upper bound set by the blind hole ladder (§4) |
 | edge | hard | soft: velvet sheen at grazing angles + a 2–6 cm fibre fringe at the hem; band colour when a band flame is near |
 | feet | contact, shadow | none: the hem pools 10–15 cm on the ground |
 | shadow from evening fire | yes (visible on the wall in every look-dev frame) | **none** (FX-6) |
@@ -91,18 +94,21 @@ A second skinned shell over the whole body.
 
 | Zone | Offset from the skin | Behaviour |
 |---|---|---|
-| skull, face, neck | **3 cm** | follows the head's shape. A cap, glasses pushed up, or a headscarf keep their shape under it. No opening, no features. |
+| skull, face | **3 cm** | follows the head's shape. A cap (with its **2 cm brim step**), the ears, glasses pushed up, a hair knot or a headscarf keep their shape under it. No opening, no features. |
+| neck | **1.2 cm** | tight, so the head reads as a head on a neck and never as a cowl that runs into the shoulders (review rev 2: Rahmi's head read as a hood at 3 cm). |
 | shoulders, arms, hands | **3 cm** | follows the anatomy. Hands are soft mittens that keep the thumb. *(Was 4–5 cm. At 5 cm a forearm doubled in width at game size and the figure read as heavy and ape-like (look-dev test 4). 3 cm is the brief's minimum.)* |
 | chest, back, belly, hips | **3.5 cm** (+2 cm at an apron's bib) | follows the clothes' mass. |
-| thighs to the knee | **4 cm** | |
-| knee to ground | widens to **1.15 × hip width** at the ground | a bell that lets go of the legs. It is **8 % longer than the body**: it pools 10–15 cm on the ground and hides the feet. |
-| hem, the last 12 cm | fringe | frays into **soft fibres** 2–6 cm long, ≈ 1 mm thick, drifting downwind at most 3 cm. They are never longer than 8 cm and never move against the wind. No tendrils. |
+| thighs to the knee | **4 cm**; a knee-length coat **+3.5 cm**, ending in a step at the knee | the coat's hem is the step that breaks a tall figure's tube. |
+| the bell, to the ground | starts **where the legs already meet** (mid-thigh) on a short or heavy person, at **mid-shin** on a tall one; its top is sized from the shell there (it wraps the legs, never wider, never cutting through); it **flares** to ≥ 1.15 × hip width and ≥ 1.4 × its top at the ground | a bell that lets go of the legs and pools 8–12 cm on the ground, hiding the feet. Checked geometrically in the look-dev: no shell vertex below the bell's top lies outside the bell (`no_feet`). |
+| hem, the last 12 cm | fringe | frays into **soft tufts**: cards 3–7 cm long and ≈ 1.2 cm wide at the root, tapering, leaning out and downwind at most 3 cm. *(Was "≈ 1 mm fibres": at the game camera 1 px ≈ 8.5 mm, so a 1 mm fibre is a tenth of a pixel and never registers; review rev 2 saw a smooth hem.)* Never longer than 8 cm, never moving against the wind. No tendrils. |
 
 **Springs** (the core's chains, same solver as Lale's coat; stiffness = (2πf)², LALE.md v2 §5): hem 8 chains × 4
 joints round the bell, f = **0.55 Hz**, ζ = 0.35, gravity multiplier **0.3**. The cloth falls slowly, as if half its
 weight were missing. Wind response 1.4 × Lale's coat. Two chains under each forearm (f 0.8 Hz, ζ 0.4) so the cloth
 lags under the held arms. Nothing above the elbow swings. Cloth simulation is refused (§0b); these springs are the
-whole cloth.
+whole cloth. *(Look-dev: the chains are named, parented and given these numbers in
+`pipeline/_explore/karalti/rig/proxy_rig.json` in the Lale rig's `springs` format; nothing solves them before
+phase 2, where the core's spring solver does.)*
 
 **The swell (SAATLI R18.3: a wrong band feeds it).** *The body never changes size.* The cloth fills like a sail
 over 0.5 s. Below the knee the offset goes from 4 cm to 16 cm, the bell to 1.5 × hip width, the fibres to 10 cm,
@@ -114,15 +120,30 @@ the director rules otherwise, delete this paragraph.
 ## 4. Shading (three candidates; the director signs one)
 
 Common to all three:
-- **Value contract (revised after measuring).** The body's mean OKLab L sits **0.04–0.28** below the mean L of its
-  local background (a ring 0.3–0.8 m around its silhouette, excluding other figures, at the game camera). Its
-  darkest 5 % of pixels stay ≥ L 0.06 absolute: never pure black, never a hole. Measured at 05:17 and 20:00 (B17).
-  The upper bound 0.28 is the "hole" limit. It is a judgement from tonight's frames, to be confirmed blind.
+- **Value contract (revision 2).** The body's mean OKLab L sits **at least 0.04** below the mean L of its local
+  **wall** background: a ring 0.3–0.8 m around its silhouette at the game camera, excluding other figures, lantern
+  glass and the floor (so the lamps' bright floor pools under the figures do not inflate it; `delta_L_wall`). Its
+  darkest 5 % of pixels stay ≥ L 0.06 absolute: never pure black.
+  **The upper bound is not set yet.** Revision 1 put it at 0.28, just above tonight's measured 0.257: that was
+  fitting the bound to the result, and it is withdrawn as a bound. 0.28 stays only as a *provisional* flag in the
+  look-dev's checks. The bound will be set from the blind **hole ladder** (`sheets/sheet_05.png`: the same figure
+  at body L 0.02 … 0.20 on the same street; the first step that viewers call "a hole / a cut-out / black paper"
+  sets it). A planted control figure at body L 0.008 (`kontrol_delik`) **fails** the hole check in every frame, so
+  the check can fail. Measured only against the look-dev's test wall (L 0.30–0.37), never yet against KF1's real
+  street (wall 0.267): that is still owed (§9).
 - **Evening fire does not land on its body.** Flames are on a light channel the karaltı's body does not receive
   (Cycles: light linking; Unreal: lighting channels). The body is lit by sky and moon only. A flame reaches it only
   through the shader's `edge` / `band_colour` parameters (the core says which flame is near). This is the same law
   as "it throws no shadow", applied to light. It is why the living, whom fire does touch, never read as a karaltı.
   It is also the visual root of Rahmi's gulp.
+  **Engine risk, unproven:** in UE5, lighting channels mask *direct* light only. Lumen's indirect light (a lamp's
+  bounce off the wall and the street) still reaches the body. This is a **`requires` question for the phase 3 PC
+  round**: render a kadife body beside a lamp with and without its channel and measure the body's L. **Fallbacks,
+  in order:** (1) a per-material clamp: the karaltı material multiplies its diffuse indirect lighting by a
+  core-fed `fire_reject` 0..1 (in a substrate or custom-lighting graph: indirect diffuse × (1 − 0.8 ×
+  fire_reject)), and takes its sky term from the sky-light only; (2) if neither the channel nor the clamp holds,
+  the body is rendered **unlit** (sky colour × albedo from the core's sky value) and its whole response to fire is
+  the core-fed edge. Fallback (2) is cheap and certain; it loses the moon's modelling on the body.
 - **No emission of any kind** in the shipped look. Every lit pixel on it is lit by the sky or the moon, or tinted by
   the core-fed edge. *(Look-dev exception: candidate C's backlit edge is emulated with a bounded emission term in
   Cycles, because light linking cannot split diffuse from transmission. The engine version is a back-light term fed
@@ -141,16 +162,16 @@ Common to all three:
 | | **A · Kadife** (velvet) | **B · Tül** (veil) | **C · Tasvir** (the lamp behind the hide) |
 |---|---|---|---|
 | idea | an opaque matte dark with a soft sheen at the edge, like old velvet in lamplight | a dense dark gauze: ≈ 75 % covering at its centre, thinning to ≈ 45 % at the silhouette edge. The street shows through faintly. | opaque and matte at its centre. **Where it is thin** (the edge, the hem, the fingers), a flame *behind* it shows through in that flame's colour, like a shadow-play figure held to a lamp (research §1.5, rule 18) |
-| base colour (linear) | 0.018, 0.019, 0.024 | 0.016, 0.017, 0.022 over the transmitted street | 0.018, 0.019, 0.024 |
-| edge | sheen weight 1.0, sheen roughness 0.5 | sheen 0.6 + the thinning cover | translucency on grazing faces only (facing^2), tinted by the flame behind; sheen 0.4 |
+| base colour (linear albedo; lit by sky and moon only, so it renders dark) | core 0.15, 0.155, 0.18 → grazing rim 0.95, 0.97, 1.0 | core 0.08, 0.083, 0.098 over the transmitted street | as A, rim 0.45, 0.47, 0.53 |
+| edge | **velvet albedo ramp**: facing^1.15 from core to rim (the pile catching the sky at its edge), tinted toward the band colour by `edge`; sheen 1.0, sheen roughness 0.35 | sheen 0.6 + the thinning cover | translucency on grazing faces only (facing^3), tinted by the flame behind; the same ramp; sheen 0.4 |
+| measured edge − core (2 px inner rim minus the core, 1x) | **0.05** target; see §8 | (rejected) | ≥ 0.05 at both hours |
 | value contract | must be **tuned** per frame (an opaque dark against a changing street) | **holds by construction**: L follows its background | tuned like A |
 | strength | the most solid "body"; clearly a person-shape | the softest; the most "gölge"; separates from the hard living silhouettes by nature | the most Turkish image; colour comes from the lamp, which is the game's whole rule |
 | risk | can go flat or become a hole if the street is dark | can read as a ghost (*hayalet*) if the cover drops below ≈ 70 % | the backlit edge can read as a **glow**: it must stay below the flame's own pool brightness, and only appears with a flame behind |
 | engine cost | lowest: an opaque material, one sheen lobe | translucent sorting; it must not be lit by fog | opaque plus a cheap back-light term from the nearest band flame (core-fed) |
 
-**Measured** (game camera, OKLab ΔL under the local background; living man in the same light 0.155 / 0.156):
-A kadife **0.257** at 20:00, **0.260** at 05:17; B tül **0.159** / **0.146**; C tasvir **0.177** / **0.178**. All
-of them clear B17's 0.04 floor, and none is a hole (darkest 5 % at L ≥ 0.11).
+**Measured**: see `previews/character/karalti/LOOKDEV_P1.md` (revision 2) and the `.json` beside each frame; the
+numbers of revision 1 (0.257 etc.) were measured against a ring that included the floor pools and are superseded.
 
 **Team recommendation (by eye, not blind): A · Kadife, with C's edge as its band-colour response.** B is
 rejected: at game size it reads as a ghost, and its own inner layers show through. A is the most solid "person
@@ -186,18 +207,20 @@ edge kept as the `edge` response**, and to let a blind round overrule it.
   grey vest; forearms floured; cracked black slippers. *He will not look at* the second trough, Sevim's apron, the
   lamp: **to his left**.
 - **Pull** (degrees on the base pose; `pull = 1` at the station):
-  waist flex **28°**, chest flex 10°, neck flex 10° down; **head turned 22° to its left** (he never turns left; it
-  always does). Upper arms hang near the body, 4° forward of vertical and 10° out; forearms 58° forward of down and
-  40° inward; hands flexed 62° down. The hands meet **below the belly, palms down, pressing**, a hand's width
-  lower than a real trough: they knead **nothing**. Knees soft 8° (hip −8°, knee −16°, ankle +8°). Hips back 4 cm,
-  half of a living man's counterweight.
-  *(Revised by the look-dev: the first numbers put the hands level at chest height and read as "zombie arms"; the
-  second hung them long and loose and read as "ape". Hands together, low, close to the body read as a man bent over
-  work.)*
+  waist flex **18°** in one curve (lower spine 9°, mid 6°, chest 3°); the neck lifts the head back 4° toward
+  level; **head turned 22° to its left** (he never turns left; it always does). The arms are solved to their
+  target, not posed by angles: the wrists meet **just under the belly, 15 cm below its front, 7 cm either side of
+  the middle**, forearms in against the belly, elbows out and back; the hands turn down and in, **palms down,
+  pressing**, a hand's width lower than a real trough: they knead **nothing**. Knees nearly straight (4°): a
+  weightless thing does not brace its legs. Hips back 2 cm, half of a living man's counterweight for this bend.
+  *(Revision 3. Rev 1 put the hands level at chest height: "zombie arms". Rev 2 hung them long and loose from a 28°
+  bend: "ape / gorilla", 1.96 × the living man's width at the same yaw. Now: 1.23 × in three-quarter view and in
+  profile; the bend itself is most of what is left.)*
 - **Held beat**: at its station the arms make a kneading push every 2.4 s, **with one beat missing**. The rhythm
   had two pairs of hands for thirty-three years; it keeps only his.
-- **Cloth**: the cap's flat crown and the cap's back edge survive under the 3 cm skull offset (his signature at 40
-  px). The apron's bib adds 2 cm at the chest. The bell from the knee falls round the slippers.
+- **Cloth**: the cap's flat crown and a **2 cm brim step** at its band survive under the 3 cm skull offset (his
+  signature at 40 px); the neck under it is tight (1.2 cm). The apron's bib adds 2 cm at the chest. The bell starts
+  at mid-thigh, where his thighs meet, and falls round the slippers.
 - **Where**: the bakery's flat roof (y 4.2) from the warm chimney to the edge over the skylight. **Station**: the
   roof edge at x 98.5, leaning over the skylight, looking down into his own kneading room at the second trough.
   The skylight is lit from below by **Sevim's lamp (03:00, band 0, aurora green, through frosted glass)**. By the
@@ -216,12 +239,18 @@ edge kept as the `edge` response**, and to let a blind round overrule it.
 - **The person** (HOUSEHOLDS 8): 61, lean, 1.80 m, stooped from the counter; thin moustache; reading glasses pushed
   up on his forehead and forgotten; brown shop coat to the knee over a white shirt buttoned up; a black mourning
   ribbon. *He will not look at* Nimet's handwriting.
-- **Pull**: upper-back flex 18° (the counter stoop, deeper), neck flex 10°; **right hand raised to head height,
-  forearm vertical, loose fist, knuckles toward a door 8 cm away: never knocking**; left arm down, the hand turned
-  in against the thigh as if holding a closed book. **Head bowed 12° and turned toward the raised hand**: toward the
-  door of whoever owes, where Nimet's columns are, the handwriting he will not read.
-- **Cloth**: the **glasses on the forehead** keep a 1 cm ridge under the 3 cm skull offset (his signature at 40 px:
-  a high brow line). The shop coat's skirt gives the bell a straighter start at the knee than Rahmi's.
+- **Pull**: upper-back flex 16° (the counter stoop, deeper), neck flex 8°; **right fist at head height, a forearm's
+  length (≈ 26–30 cm) ahead of his face and a little to the side, knuckles toward a door ≈ 8 cm away: never
+  knocking.** The fist is never against his own head (review rev 2: a fist at the face read as "a hand over the
+  face" or a hooded mourner, not a knock). **He is always staged at a door**: in the slice at the debtor's door on
+  his round; the look-dev stands him at a shop door, turned three-quarters toward it. Left arm down, the hand
+  turned in against the thigh as if holding a closed book. **Head bowed and turned toward the raised hand**: toward
+  the door of whoever owes, where Nimet's columns are, the handwriting he will not read. *(The bowed head with the
+  raised hand read as grief in revision 1; it is kept.)*
+- **Cloth**: the **glasses on the forehead** keep a 1 cm ridge and the **ears** keep their mass under the 3 cm skull
+  offset (his signature at 40 px: a high brow line); the neck is tight. The **shop coat stands off 3.5 cm more to
+  the knee and ends in a step there**; below it the shins show under the cloth, and **the bell starts at mid-shin**.
+  A tall figure never wears one full-length tube.
 - **Wrap** (A11.4): wrapped round its own door lamp it stands close with both arms round the lamp's bracket and
   the cloth over the lamp, like a man shielding a match. The lamp's pool reads as nothing; the glass's colour shows
   through the cloth only where thin (material C) or not at all (A). While wrapped, a lift is refused: the cloth
@@ -230,9 +259,21 @@ edge kept as the `edge` response**, and to let a blind round overrule it.
 
 ### 6.3 Why these two read as different people at 40 px (B16)
 
-Rahmi is broad, bent at the waist, arms forward and level, flat crown. Cevdet is narrow and tall, stooped at the
-shoulders, one hand high, a high brow ridge. Morning silhouettes carry the same masses (Rahmi's cap and belly,
-Cevdet's height and coat), so a viewer can match each pair by proportion and by the one gesture.
+Rahmi is broad, bent at the waist, **hands together low, below the belly**, a flat cap with a brim step. Cevdet
+is narrow and tall, stooped at the shoulders, one fist at head height a forearm ahead of his face, a coat-hem step
+at the knee, a high brow ridge. Hilmi (6) stands straight and tall with a jacket over one forearm; Meliha (9) is
+small, head bowed over a bundle held to her chest. Morning silhouettes carry the same masses (Rahmi's cap and belly,
+Cevdet's height and coat, Hilmi's height, Meliha's size), so a viewer can match each pair by proportion and by the
+one gesture. The four proxies exist for B16's 1-of-4 sheet (§6.4); they are look-dev bodies, not designs of 6 and 9.
+
+### 6.4 Households 6 and 9 (proxies for the matching test only)
+
+- **Hilmi's** (HOUSEHOLDS 6): himself at twenty-five, straight, the station jacket over his left forearm, head
+  turned 35° to his window. Bell from mid-shin.
+- **Meliha's** (HOUSEHOLDS 9): herself at nineteen, a bundle (the bag) held against her chest with both forearms,
+  head bowed 18° and turned away (from "the white"). The low knot keeps its mass under the cloth. Bell from
+  mid-thigh.
+Their full designs belong to the households' own passes; these exist so that B16 can be built.
 
 ## 7. Sound concept (sketches only; S-1, audio A4, F7, P10)
 
@@ -250,40 +291,51 @@ It is **heard at least 2 s before it is on screen**.
 | **lift** | a rising low swell (A11.6) + the cloth drawn off + one sound of the person's day *in its hour* | the oven door at 04:00 | the shutter going up |
 | **wrong hour** | a thin high tick (A11.8) + cold smoke's hush | — | — |
 
-The sketches belong in `pipeline/audio/karalti/` and `previews/audio/karalti/`. **None were made tonight** (see
-§9). They need recorded sources (an oven door, a sieve, a sack, a ratchet). Phase 2 makes them, synced to the
-strips.
+**Sketches (revision 2):** two still-frame sketches made with the project's sketch tool (`pipeline/audio/sketch.py`)
+from kept/provisional catalogue sounds and its synth recipes: timelines `pipeline/audio/karalti/karalti_rahmi.json`
+and `karalti_cevdet.json`, results (mp4 over the neutral sheets, wav, loudness strip and json) in
+`previews/audio/karalti/`. Rahmi: the oven door's latch and hinge **without the slam**, off screen first; the
+kneading slaps in a four-beat cycle every 2.4 s **with beat three missing**; exhales with no inhale through flour
+(high-passed cloth noise as a sieve); the sack's cloth; over the before-dawn hush. Cevdet: the shutter ratchet,
+**two clicks**, first off screen left and again at the figure; the counter tapped in a sum that stops; ledger paper
+and an exhale through paper; over the hush. Sources: `amb_pro_town_hush`, `sfx_cmn_gate_latch`,
+`sfx_cmn_door_wood` (hinge part only), `sfx_prg_clockwork_ratchet` (first 0.42 s), `sfx_kzy_shutter_clack` (as the
+tap), synth `bakery` (slaps, mixer off) and `cloth`. `sfx_cmn_brush_paper` is **retired** in the manifest, so the
+paper is synthesised. Limits: a still frame cannot show "heard ≥ 2 s before it is on screen" except by panning
+from off screen; no real oven door, sieve or ledger recording exists; nobody has listened blind. Phase 2 syncs
+sketches to the motion strips.
 
-## 8. Look-dev, phase 1 (what was made tonight, and how it was judged)
+## 8. Look-dev, phase 1 (revision 2, after the adversarial review)
 
-Tools: `pipeline/_explore/karalti/` (bpy, Cycles CPU, 2 threads, `nice -n 10`). The bodies are **code-built proxies**
-(a joint graph with radii, skinned by Blender's skin modifier). No rigged heavy man exists yet; the only rigged
-bodies in the repository are women (`_explore/lale_round1`). The living man and his karaltı share the same graph
-and radii, and differ only by the pull pose and the cloth. This follows the method; the real person's mesh replaces
-the proxy when Rahmi's model exists. Pictures: `previews/character/karalti/`. The measured numbers are in the `.json` beside each picture (OKLab L of each
-body, its 5th and 95th percentile, its ring background, and ΔL).
+Tools: `pipeline/_explore/karalti/` (bpy, Cycles CPU, 2 threads, `nice -n 10`; README beside it). The bodies are
+still **code-built proxies** (a joint graph with radii, skinned by Blender's skin modifier): no rigged heavy man
+exists in the repository. What changed in revision 2 is that each proxy is now **a rigged person**: its mesh is
+built once in an A-pose, bound to a skeleton named after the Lale rig's joints (`pelvis`, `spine_01..`,
+`clavicle_l`, `upperarm_l`, `lowerarm_l`, `hand_l`, `thigh_l`, `calf_l`, `foot_l`, … plus `x_*` helpers), and
+**posed by that skeleton** in Blender (armature modifier). The living person and the karaltı are the same mesh on
+the same bones; the night shell is skinned with the body's own weights; the hem chains (8 × 4) and forearm chains
+are named and parented in `rig/proxy_rig.json` in the Lale rig's `springs` format but are **not solved** (the core
+solves them in phase 2). Checks run on every build: Blender's deformed vertices against our own linear-blend
+skinning (max error 0.012–0.056 mm) and every bone's length unchanged (0.0 m: no size change by construction).
 
-The results are written in `previews/character/karalti/LOOKDEV_P1.md` (what each picture shows, the numbers, the
-judgement, what failed). In short: the general language held at game size (a person, no feet, no shadow, no face,
-no glow). Three readings had to be designed out and are now rules: zombie arms, ape arms, and hole-dark. One
-reading is still open: the full-length bell plus a narrow covered head reads as a hooded robe on the tall figure
-(Cevdet). The fix is §9.
+The numbers, the frames and the judgement are in `previews/character/karalti/LOOKDEV_P1.md`. In short: the hem
+shows no feet (checked geometrically and by eye), the three-quarter width fell from 1.96 to 1.23 × the living man,
+Rahmi's cap brim and neck read in profile, Cevdet's fist stands a forearm ahead of his face at a door, the velvet
+edge reaches 0.05 at 20:00 but not at 05:17 (0.046), and the hooded-robe / monk risk is reduced but not gone.
 
 ## 9. What phase 1 still owes (for the director's gate)
 
 - **Blind round (B15, B16)**: five fresh viewers with no context, the game-size sheets, the person / monster word
-  lists, feelings, and a 1-of-4 match. It has **not been run**: this team had no way to start blind viewers tonight.
-  The protocol and neutral sheets are ready to be run by whoever holds the Agent tool (`LOOKDEV_P1.md` §Blind).
-- **The hooded-robe reading on Cevdet** (look-dev picture 2): start his bell at mid-shin, not above the knee; let
-  the shop coat's straight hem show as a step in the cloth at the knee; let the head's 3 cm offset show the ears and
-  the glasses' ridge. Re-render beside his living silhouette.
-- The three materials at 05:17 at the game camera, with the luminance meter, from the real KF1 street rather than a
-  test wall. In tonight's test street the honey lamp dominates both hours, and the 05:17 frame is nearly identical
-  to 20:00. As staged, it does not yet test 05:17.
-- A real heavy-man body for Rahmi. The proxies are skin-modifier blobs: a "person" at game size, nothing closer.
-- Cevdet's karaltı rendered; Rahmi's on the real bakery roof with Sevim's skylight.
-- The fibres (§3) as cards, not hair, so they cost the same in the engine.
-- Sound sketches (§7).
+  lists, feelings, the 1-of-4 match (sheets 04a/04b) and the hole ladder (sheet 05). **Still not run**: this team
+  has no tool to start fresh viewers. It is ready for whoever holds the Agent tool (`LOOKDEV_P1.md` §Blind).
+- **The value contract against KF1's real street** at 05:17 (and a 20:00 street, which does not exist yet): the
+  look-dev's test wall (L 0.30–0.37) is lighter than KF1's (0.267). Needs the KF1 build to accept proxy figures.
+- **The upper value bound**, from the blind hole ladder.
+- **Velvet edge at 05:17** (0.046 < 0.05): the rim needs either more sky in the 05:17 key or a core-fed edge term.
+- **Width** 1.23 × at three-quarter and in profile (target 1.2): the 18° bend is most of it.
+- Rahmi's karaltı **at his station** on the bakery roof over the skylight, Sevim's green lamp below (one render).
+- A real heavy-man model for Rahmi (the generator round through the PC helper) to replace the proxy.
+- Listening: nobody has listened to the sound sketches blind.
 
 ## 10. Numbers for the engine contract (phase 3 proposal; the core lead owns the FrameView)
 

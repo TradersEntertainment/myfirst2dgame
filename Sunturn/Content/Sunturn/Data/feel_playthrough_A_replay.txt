@@ -35,10 +35,10 @@ feel acb8fd9010f60909
 preset 1+4
 start x41f33333 0
 tunes 0
-counts 6128 17 128 5
-mark 0 sec0_start 7b40e18a18f0bd6a
+counts 6132 17 129 5
+mark 0 sec0_start efa5ee5a60f9ba33
 in 60 0 -
-mark 60 sec1_run_stop_turn bad9b2fa9576b16a
+mark 60 sec1_run_stop_turn 2f3ebfcadd7fae33
 in 38 1 -
 in 14 0 -
 ev 99 footstep 0 x400f1907 x41fb3174 0 3
@@ -51,7 +51,7 @@ ev 191 footstep 0 x400f1907 x41f80967 0 3
 in 60 1 w
 ev 272 footstep 1 x3fb33333 x41fd9fe2 0 3
 in 24 0 -
-mark 300 sec2_jumps ece3435bea9241cb
+mark 300 sec2_jumps cb4dbf3cf187141e
 in 68 -1 w
 ev 355 footstep 0 x3fb33333 x41f9220c 0 3
 in 24 0 -
@@ -100,7 +100,7 @@ ev 1256 landed 0 x40a3cccd x420a907a 0 7
 ev 1263 footstep 1 x3fb33333 x420ae418 0 7
 ev 1323 footstep 0 x3fb33333 x420db0d0 x3eb851ec 10
 in 24 0 -
-mark 1396 sec4_ledge_mantle 0db8c61760e27475
+mark 1396 sec4_ledge_mantle 4a29620887f8eacc
 in 20 -1 w
 ev 1406 footstep 1 x3fb33333 x420fa514 x3f0a3d71 12
 in 24 0 -
@@ -199,7 +199,7 @@ ev 3006 took_off 0 x4073fa65 x423735de x3e0f5c29 -1
 in 35 1 j
 in 44 0 -
 ev 3068 landed 0 x4097bab5 x423b199a x3e0f5c29 22
-mark 3086 sec11_drop_hard b77fa02c75328993
+mark 3086 sec11_drop_hard f092be79c64f2e19
 in 72 -1 w
 ev 3094 footstep 0 x3fb33333 x423ac6e9 x3e0f5c29 22
 ev 3154 footstep 1 x3fb33333 x4237fa31 x3e0f5c29 22
@@ -229,126 +229,127 @@ ev 3679 footstep 1 x3fb33333 x424c3956 xbeeb851f 28
 ev 3728 took_off 2 0 x424e82a8 xbeeb851f -1
 ev 3748 void_cut 0 0 x424f7190 xbf1bb334 -1
 ev 3778 respawned 0 0 x4249b794 xbeeb851f 28
-in 18 0 -
-mark 3798 sec13_coyote 09f1f717ee9616d3
-in 6 1 w
+in 12 0 -
+mark 3792 sec13_coyote c93e4e5f44134297
+in 8 1 w
 in 24 0 -
 in 50 1 -
-ev 3854 footstep 0 x40666666 x424c8f4a xbeeb851f 28
-ev 3871 took_off 2 0 x424e9982 xbeeb851f -1
+ev 3849 footstep 0 x40666666 x424c82ec xbeeb851f 28
+ev 3866 took_off 2 0 x424e8d24 xbeeb851f -1
 in 1 1 Jj
-ev 3878 took_off 1 x40a823b6 x424f51d2 xbef08f5d -1
+ev 3874 took_off 1 x40a823b6 x424f642c xbef23d72 -1
 in 47 1 j
 in 64 0 -
-ev 3962 landed 0 x40d1618c x425984ea xbeeb851f 33
-ev 3967 footstep 1 x3f877f68 x4259d3e2 xbeeb851f 33
-mark 3990 sec14_buffer cc3ce3caa8afd85e
-in 76 -1 w
-ev 4049 footstep 0 x3fb33333 x42573768 xbeeb851f 33
+ev 3958 landed 0 x40d1618c x42599744 xbeeb851f 33
+ev 3963 footstep 1 x3f877f68 x4259e63c xbeeb851f 33
+mark 3986 sec14_buffer 776f232d7cd6dfa2
+in 78 -1 w
+ev 4045 footstep 0 x3fb33333 x425749c2 xbeeb851f 33
 in 24 0 -
-in 40 1 -
+in 42 1 -
+ev 4127 footstep 1 x40666666 x425a6275 xbeeb851f 33
 in 1 1 Jj
-ev 4130 took_off 0 x40a823b6 x425a67ff xbeeb851f -1
+ev 4130 took_off 0 x40a823b6 x425a9fe5 xbeeb851f -1
 in 47 1 j
 in 32 1 -
 in 1 1 Jj
 in 47 1 j
-ev 4214 landed 0 x40d1618c x42649b17 xbeeb851f 33
-ev 4215 took_off 0 x40a823b6 x42649b17 xbeeb851f -1
+ev 4214 landed 0 x40d1618c x4264d2fd xbeeb851f 33
+ev 4215 took_off 0 x40a823b6 x4264d2fd xbeeb851f -1
 in 64 0 -
-ev 4294 landed 0 x40cf2c6c x426e3497 xbeeb851f 33
-ev 4299 footstep 1 x3f877f68 x426e838f xbeeb851f 33
-in 418 -1 w
-ev 4381 footstep 0 x3fb33333 x426be715 xbeeb851f 33
-ev 4441 footstep 1 x3fb33333 x42691a5d xbeeb851f 33
-ev 4501 footstep 0 x3fb33333 x42664da5 xbeeb851f 33
-ev 4561 footstep 1 x3fb33333 x426380ed xbeeb851f 33
-ev 4621 footstep 0 x3fb33333 x4260b435 xbeeb851f 33
-ev 4681 footstep 1 x3fb33333 x425de77d xbeeb851f 33
+ev 4294 landed 0 x40cf2c6c x426e6c7d xbeeb851f 33
+ev 4299 footstep 0 x3f877f68 x426ebb75 xbeeb851f 33
+in 422 -1 w
+ev 4381 footstep 1 x3fb33333 x426c1efb xbeeb851f 33
+ev 4441 footstep 0 x3fb33333 x42695243 xbeeb851f 33
+ev 4501 footstep 1 x3fb33333 x4266858b xbeeb851f 33
+ev 4561 footstep 0 x3fb33333 x4263b8d3 xbeeb851f 33
+ev 4621 footstep 1 x3fb33333 x4260ec1b xbeeb851f 33
+ev 4681 footstep 0 x3fb33333 x425e1f63 xbeeb851f 33
+ev 4741 footstep 1 x3fb33333 x425b52ab xbeeb851f 33
 in 24 0 -
-ev 4743 footstep 0 x3ef2489a x425b18d6 xbeeb851f 33
 in 48 1 -
-ev 4811 footstep 1 x40666666 x42601820 xbeeb851f 33
+ev 4813 footstep 0 x40666666 x425fe2ce xbeeb851f 33
 in 1 1 Jj
-ev 4812 took_off 0 x40a823b6 x42601820 xbeeb851f -1
+ev 4816 took_off 0 x40a823b6 x4260203e xbeeb851f -1
 in 1 1 j
 in 32 1 -
-ev 4845 landed 0 x407a13c9 x42642c90 xbeeb851f 33
+ev 4849 landed 0 x407a13c9 x426434ae xbeeb851f 33
 in 26 0 -
-ev 4850 footstep 0 x3f877f68 x42647b88 xbeeb851f 33
-mark 4872 sec15_choices db53d9fae070e22a
+ev 4854 footstep 1 x3f877f68 x426483a6 xbeeb851f 33
+mark 4876 sec15_choices f4f421d704c97555
 in 40 1 w
 in 26 0 -
-retune 4936 2+4 1
+retune 4940 2+4 1
 tune run_accel_time x3e0f5c29
 in 42 1 -
-ev 4970 footstep 1 x40666666 x42697c54 xbeeb851f 33
+ev 4974 footstep 0 x40666666 x42698472 xbeeb851f 33
 in 1 1 Jj
-ev 4980 took_off 0 x40a823b6 x426a90cc xbeeb851f -1
+ev 4984 took_off 0 x40a823b6 x426a98ea xbeeb851f -1
 in 71 1 j
 in 14 1 -
-ev 5064 landed 0 x40d1618c x4274c3e4 xbeeb851f 33
+ev 5068 landed 0 x40d1618c x4274cc02 xbeeb851f 33
 in 26 0 -
-ev 5069 footstep 0 x3faeed79 x4275288c xbeeb851f 33
-in 44 1 w
+ev 5073 footstep 1 x3faeed79 x427530aa xbeeb851f 33
+in 42 1 w
 in 26 0 -
-retune 5160 1+4 0
+retune 5162 1+4 0
 in 38 1 -
-ev 5190 footstep 1 x40666666 x427a1614 xbeeb851f 33
+ev 5193 footstep 0 x40666666 x427a2506 xbeeb851f 33
 in 1 1 Jj
-ev 5200 took_off 0 x40a823b6 x427b2a8c xbeeb851f -1
+ev 5202 took_off 0 x40a823b6 x427b1ac6 xbeeb851f -1
 in 71 1 j
 in 14 1 -
-ev 5284 landed 0 x40d1618c x4282aed2 xbeeb851f 33
+ev 5286 landed 0 x40d1618c x4282a6ef xbeeb851f 33
 in 26 0 -
-ev 5289 footstep 0 x3faeed79 x4282e127 xbeeb851f 33
-in 46 1 w
+ev 5291 footstep 1 x3faeed79 x4282d944 xbeeb851f 33
+in 48 1 w
 in 26 0 -
-retune 5382 1+3 4
+retune 5386 1+3 4
 tune jump_apex_steps 42
 tune fall_gravity x41de7ae1
 tune terminal_speed x4128f5c3
 tune hard_landing_speed x4101999a
 in 38 1 -
-ev 5411 footstep 1 x40666666 x428558bb xbeeb851f 33
+ev 5414 footstep 0 x40666666 x42854d6e xbeeb851f 33
 in 1 1 Jj
-ev 5422 took_off 0 x40bb646f x4285f253 xbeeb851f -1
+ev 5426 took_off 0 x40bb646f x4285f662 xbeeb851f -1
 in 71 1 j
 in 4 1 -
-ev 5497 landed 0 x40ea65c8 x428a81a3 xbeeb851f 33
+ev 5501 landed 0 x40ea65c8 x428a85b2 xbeeb851f 33
 in 26 0 -
-ev 5502 footstep 0 x3f877f68 x428aa920 xbeeb851f 33
+ev 5506 footstep 1 x3f877f68 x428aad2f xbeeb851f 33
 in 74 1 w
-ev 5583 footstep 1 x3fb33333 x428c0ec9 xbeeb851f 33
+ev 5587 footstep 0 x3fb33333 x428c12d8 xbeeb851f 33
 in 26 0 -
-retune 5622 1+5 4
+retune 5626 1+5 4
 tune jump_apex_steps 52
 tune fall_gravity x4194f5c3
 tune terminal_speed x410a3d71
 tune hard_landing_speed x40d428f6
 in 38 1 -
 in 1 1 Jj
-ev 5662 took_off 0 x40989e90 x428e5d04 xbeeb851f -1
+ev 5666 took_off 0 x40989e90 x428e6113 xbeeb851f -1
 in 71 1 j
 in 22 1 -
-ev 5755 landed 0 x40bf81ab x429400cc xbeeb851f 33
+ev 5759 landed 0 x40bf81ab x429404db xbeeb851f 33
 in 26 0 -
-ev 5760 footstep 0 x3f877f68 x42942849 xbeeb851f 33
+ev 5764 footstep 1 x3f877f68 x42942c58 xbeeb851f 33
 in 26 1 w
 in 26 0 -
-retune 5832 1+4 0
+retune 5836 1+4 0
 in 38 1 -
-ev 5870 footstep 1 x40666666 x4296ae21 xbeeb851f 33
+ev 5874 footstep 0 x40666666 x4296b230 xbeeb851f 33
 in 1 1 Jj
-ev 5872 took_off 0 x40a823b6 x4296bd7d xbeeb851f -1
+ev 5876 took_off 0 x40a823b6 x4296c18c xbeeb851f -1
 in 71 1 j
 in 14 1 -
-ev 5956 landed 0 x40d1618c x429bd709 xbeeb851f 33
+ev 5960 landed 0 x40d1618c x429bdb18 xbeeb851f 33
 in 26 0 -
-ev 5961 footstep 0 x3faeed79 x429c095e xbeeb851f 33
-mark 5984 sec16_end 5f26739a169634ba
+ev 5965 footstep 1 x3faeed79 x429c0d6d xbeeb851f 33
+mark 5988 sec16_end c4607b5f1d3b7506
 in 120 1 w
-ev 6041 footstep 1 x3fb33333 x429d6799 xbeeb851f 33
-ev 6101 footstep 0 x3fb33333 x429ecdf5 xbeeb851f 33
+ev 6045 footstep 0 x3fb33333 x429d6ba8 xbeeb851f 33
+ev 6105 footstep 1 x3fb33333 x429ed204 xbeeb851f 33
 in 24 0 -
-end 6128 7fcaa652ff12ca24
+end 6132 e06ff4bfe487ebf8

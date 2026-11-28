@@ -101,7 +101,7 @@ struct FeelBody {
     std::int32_t void_cut_steps = 30;     // [lab] steps from entering a void to standing on the foothold (<= 60)
     float void_drop_depth = 4.0f;         // m below the last ground; 0 disables
     std::int32_t safe_foothold_steps = 6; // a landing on safe ground lasting this long is a foothold
-    float foothold_setback = 0.30f;       // [lab] m: the foothold is box_width + this inside its segment's ends
+    float foothold_setback = 0.30f;       // [lab] m: the foothold keeps box_width + this from every brink (A14.2)
 
     // presentation and sound
     float footstep_walk_stride = 0.70f;   // [lab] m between footsteps at walk speed

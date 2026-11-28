@@ -1,0 +1,92 @@
+{
+ "name": "blowout",
+ "frames": 60,
+ "fps": 15,
+ "regions": {
+  "flame": [
+   0.355,
+   0.3383458646616541,
+   0.685,
+   0.706766917293233
+  ],
+  "wall": [
+   0.03,
+   0.40255639097744367,
+   0.16,
+   0.6425563909774437
+  ]
+ },
+ "strip_sheet": "/home/user/myfirst2dgame/previews/fx/flame/strips/blowout/blowout_strip_report.jpg",
+ "flicker": {
+  "flame": {
+   "peak_hz": 0.0545718275348957,
+   "peak_amp": 0.06343653861888682,
+   "mean": 0.05286023872984654,
+   "idle_amp": 0.2198368028767926
+  },
+  "wall": {
+   "peak_hz": 0.05340219885218181,
+   "peak_amp": 0.041136812003965954,
+   "mean": 0.03565928881434112,
+   "idle_amp": 0.1968355856421586
+  },
+  "correlation": 0.9971798645128795
+ },
+ "flicker_sheet": "/home/user/myfirst2dgame/previews/fx/flame/strips/blowout/blowout_flicker_report.jpg",
+ "flicker_checks": [
+  [
+   "flame idle 0.5-3 Hz amplitude",
+   0.2198368028767926,
+   false
+  ],
+  [
+   "wall idle 0.5-3 Hz amplitude",
+   0.1968355856421586,
+   false
+  ],
+  [
+   "corr flame / wall",
+   0.9971798645128795,
+   true
+  ]
+ ],
+ "pops": {
+  "flame": [
+   8,
+   9,
+   10
+  ],
+  "wall": [
+   8,
+   9,
+   10
+  ]
+ },
+ "pop_checks": [
+  [
+   "flame largest step / median step",
+   3634.5141640137613,
+   false
+  ],
+  [
+   "wall largest step / median step",
+   2518.4028363055177,
+   false
+  ]
+ ],
+ "pop_sheet": "/home/user/myfirst2dgame/previews/fx/flame/strips/blowout/blowout_pop_report.jpg",
+ "cut": {
+  "flame": {
+   "largest_step_share": 0.5010156892713743,
+   "at_frame": 9,
+   "frames_10_90": 1,
+   "range": 0.376188791353543
+  },
+  "wall": {
+   "largest_step_share": 0.4340407568104761,
+   "at_frame": 8,
+   "frames_10_90": 2,
+   "range": 0.2506866064291556
+  }
+ }
+}

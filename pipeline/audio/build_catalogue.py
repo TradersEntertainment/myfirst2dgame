@@ -44,14 +44,15 @@ RETIRED_WORDS = [
     "cartoon", "whistling exhale", "whistle", "cheerful", "children", "child", "cosy", "cozy", "playful",
     "magical", "picture book", "tiny", "cute", "comic", "comically", "funny", "joyful", "happy", "happily",
     "lullaby", "fanfare", "sparkle", "sparkles", "shimmer", "jingle", "aurora", "incense",
+    "sweet", "friendly",   # added 2026-11-28 (review): the pet register is the storybook register
 ]
 WORD_RE = re.compile(r"\b(" + "|".join(re.escape(w) for w in RETIRED_WORDS) + r")\b", re.I)
 
-# Accepted hits: the word describes the physical size of one event, not the storybook register. Listed, never silent.
-PROMPT_WORD_EXCEPTIONS = {
-    "sfx_cmn_candle_catch": {"tiny"},   # "a tiny crackle"
-    "sfx_kzy_shutter_clack": {"tiny"},  # "a tiny brass latch click"
-}
+# A retired word in an active prompt is a PROBLEM. The only way out besides re-prompting is the director's written
+# sign-off, cited here as {id: (words, "where it is signed")}. Empty: nothing is signed (2026-11-28). The earlier
+# self-granted exceptions (candle_catch, shutter_clack: "tiny") were removed on review; they now fail until the
+# director signs them (request R7, docs/audio/TRIAGE.md §6) or the two sounds are re-prompted.
+DIRECTOR_SIGNED_EXCEPTIONS: dict = {}
 
 # ------------------------------------------------------------------------------------------------ the verdicts
 # Every manifest id gets exactly one verdict and a reason (prompt words, place, timbre, data use).
@@ -182,7 +183,7 @@ def tags_for(s: dict, status: str) -> list[str]:
         t += ["face:tan", "face:gece"]
     if sid == "amb_pro_crickets":
         t += ["face:gece", "calendar:ilk_gunler"]
-    if sid.startswith("tun_clock_tick") or sid == "tun_clock_tick_loop":
+    if sid.startswith("tun_clock_tick"):   # the escapement: F only. NOT tun_clock_tock, the refusal (ACTION 6.1)
         t += ["calendar:f_only"]
     if sid.startswith("tun_wind_gust"):
         t += ["weather:poyraz", "weather:lodos"]
@@ -299,6 +300,38 @@ def apply_triage():
           f"retired {len(retired)}; files moved {moved}")
 
 
+def retire(ids, reason):
+    """Move active entries to the retired list and their files into the archive (moves, never deletions)."""
+    doc = load_manifest()
+    keep, moved = [], 0
+    for s in doc["sounds"]:
+        if s["id"] not in ids:
+            keep.append(s)
+            continue
+        new_files = []
+        for f in files_of(s):
+            dst_rel = f"{ARCHIVE_NAME}/{f}"
+            src, dst = os.path.join(AUDIO, f), os.path.join(AUDIO, dst_rel)
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            if os.path.exists(src):
+                shutil.move(src, dst)
+                moved += 1
+            new_files.append(dst_rel)
+        r = dict(s)
+        r.pop("tags", None)
+        r["status"], r["retired_reason"], r["retired_on"] = "retired", reason, "2026-11-28"
+        r["file"] = new_files[0]
+        if s.get("variants"):
+            r["variants"] = new_files
+        doc["retired"].append(r)
+    missing = set(ids) - {s["id"] for s in doc["sounds"]}
+    if missing:
+        raise SystemExit(f"not active: {', '.join(sorted(missing))}")
+    doc["sounds"] = keep
+    save_json(MANIFEST, doc)
+    print(f"retired {len(ids)}; files moved {moved}")
+
+
 def build():
     doc = load_manifest()
     sounds = {}
@@ -381,14 +414,16 @@ def check() -> int:
                 probs.append(f"{s['id']}: missing file {f}")
         text = prompts.get(s["id"], "") + " " + s.get("note", "")
         hits = sorted({m.group(1).lower() for m in WORD_RE.finditer(text)})
-        accepted = PROMPT_WORD_EXCEPTIONS.get(s["id"], set())
-        if hits and set(hits) <= accepted:
-            notes.append(f"accepted {s['id']}: '{', '.join(hits)}' describes the size of one event (PROMPT_WORD_EXCEPTIONS)")
+        signed = DIRECTOR_SIGNED_EXCEPTIONS.get(s["id"])
+        if hits and signed and set(hits) <= set(signed[0]):
+            notes.append(f"signed {s['id']}: '{', '.join(hits)}' accepted by the director ({signed[1]})")
             hits = []
-        if hits and s.get("status") != "held":
-            probs.append(f"{s['id']}: retired word(s) in an active prompt/note: {', '.join(hits)}")
-        elif hits:
-            notes.append(f"held {s['id']}: retired word(s) {', '.join(hits)} (goes when the data is re-pointed)")
+        if hits:
+            probs.append(f"{s['id']}: retired word(s) in an active prompt/note: {', '.join(hits)}"
+                         + (" (held: goes with the re-point R6)" if s.get("status") == "held" else ""))
+        if s.get("status") == "held":
+            probs.append(f"{s['id']}: HELD - retired by content but still in the active catalogue (S-1); "
+                         "re-point the data (R6), then --retire it")
         if s.get("status") not in ("keep", "provisional", "held"):
             probs.append(f"{s['id']}: status {s.get('status')!r}")
     for r in doc.get("retired", []):
@@ -544,7 +579,15 @@ def main():
     ap.add_argument("--qa", action="store_true")
     ap.add_argument("--triage-table", action="store_true")
     ap.add_argument("--repoint-plan", action="store_true")
+    ap.add_argument("--retire", nargs="+", metavar="ID")
+    ap.add_argument("--reason", default="")
     a = ap.parse_args()
+    if a.retire:
+        if not a.reason:
+            raise SystemExit("--retire needs --reason")
+        retire(a.retire, a.reason)
+        build()
+        return 0
     if a.apply_triage:
         apply_triage()
         build()

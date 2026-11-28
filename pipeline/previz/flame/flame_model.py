@@ -50,7 +50,7 @@ TYPES = {
     'pole':     dict(H=0.055, R=0.19, nits=46.0, cd=9.0,  glass='collar',  amp=0.045, kind='oilwick', wick=0.0016),
     'lantern':  dict(H=0.050, R=0.17, nits=45.0, cd=14.0, glass='panes',   amp=0.045, kind='candle', wick=0.0012),
     'oil_lamp': dict(H=0.040, R=0.30, nits=40.0, cd=10.0, glass='chimney', amp=0.03,  kind='flatwick', wick=0.0030),
-    'oven':     dict(H=0.22,  R=0.22, nits=14.0, cd=25.0, glass=None,      amp=0.13,  kind='fire',   wick=0.0),
+    'oven':     dict(H=0.22,  R=0.15, nits=14.0, cd=25.0, glass=None,      amp=0.13,  kind='fire',   wick=0.0),
     'match':    dict(H=0.024, R=0.20, nits=38.0, cd=2.5,  glass=None,      amp=0.07,  kind='match',  wick=0.0010),
     'lighter':  dict(H=0.022, R=0.16, nits=20.0, cd=1.5,  glass=None,      amp=0.10,  kind='lighter', wick=0.0),
 }
@@ -372,7 +372,7 @@ def shade_card(p, ftype, res=(96, 108), layer='body', seed=1, time_s=0.0):
         prof = np.maximum(prof, 1e-5)
         # edge noise: the outline breathes, never a clean sprite edge
         en = vnoise2(X * 7.0, Y * 5.0 - time_s * 3.0, seed + 23) - 0.5
-        d = np.abs(Xb) / prof * (1.0 + 0.10 * en)
+        d = np.abs(Xb) / prof * (1.0 + (0.45 if kind == 'fire' else 0.10) * en)
         yc = np.clip(yn, 0, 1)
         inside_y = smoothstep(-0.03, 0.05, yn) * (1 - smoothstep(0.62, 1.05, yn) ** 1.5)
         if layer == 'mantle':
@@ -499,9 +499,9 @@ def smoke_path(kind, smoke_t, seed=1, wind=0.0, n=40):
             + 0.012 * math.sin(age * 5.0 + seed)
         x = curl + wind * 0.25 * y * y / 0.1
         pts.append((x, y))
-        wid.append(0.0025 + 0.022 * u ** 1.3)
+        wid.append(0.004 + 0.030 * u ** 1.3)
         fade_life = 1 - float(smoothstep(life * 0.45, life, smoke_t))
-        op.append(0.55 * (1 - u) ** 0.8 * fade_life * float(smoothstep(0.0, 0.08, smoke_t)))
+        op.append(0.80 * (1 - u) ** 0.6 * fade_life * float(smoothstep(0.0, 0.08, smoke_t)))
     return pts, wid, op
 
 

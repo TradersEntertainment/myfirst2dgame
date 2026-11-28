@@ -28,9 +28,11 @@ elektrikli sokak lambaları da var; oyunun kuralı alevle ampulü bir bakışta 
    kalır, sonra beyaz-gri bir duman ipliği yükselir).
 4. **Işık, alevin şekli, cam ve ses tek bir sinyalden** gelir: alev parlayınca uzar, duvar aydınlanır, camın rengi
    güçlenir, sesi yükselir. Işık, alevin eğildiği yana 2–3 cm kayar: gölgeler nefes alır.
-5. **Leke neden oluyordu**: alevin kendisi değil, ekranın parlama (bloom) ayarı ve fazla parlak cam. 45 nitlik bir
-   alev KF1 pozlamasında 13 kat taşar; parlama onu altı piksellik bir damladan kocaman bir topa çeviriyordu. Yeni
-   "alev-güvenli parlama" ve alevden uzaklaştıkça sönen cam ışığı ile damla geri geliyor (§6).
+5. **Leke neden oluyordu**: üç neden bulundu, en büyüğü bu gece. (a) Blender'daki ışık kaynağının kendisi — 2 cm'lik
+   parlak bir küre — KF1 önizlemesinde camın arkasından görünüyordu: alevin yerinde beyaz bir top (Lokum'un önizlemedeki beyaz küpü de buydu; motordaki "ampul" ise ayrı bir hata: alev yerine konmuş parlak bir küre).
+   Işık artık camın ve yansımanın içinden görünmüyor; yerinde alevin kendisi var. (b) Ekranın parlama (bloom) ayarı
+   altı piksellik alevi kocaman bir lekeye çeviriyordu: yeni "alev-güvenli parlama". (c) Cam her yerinden eşit ve
+   fazla parlıyordu (12 nit): artık alevin yanında hafif, uzaklaştıkça sönen bir renk (3.5 nit) (§6).
 6. **Motor ekibi ve çekirdek ekibi için tek sözleşme**: `lean`, `height`, `intensity`, `state`, `state_t`
    (§5). Blender'daki kart düzeneği ile motorun malzemesi aynı fonksiyonu aynı adlarla çalıştırır.
 
@@ -78,11 +80,11 @@ Sizes are wick-top-to-tip at rest. Pixels at the game camera (117 px/m at 1080p)
 
 | Type | Where in the game | Size H × width | px at game camera | Core nits | Light | Glass (takes the band) | Idle drift (in-band amplitude) |
 |---|---|---|---|---|---|---|---|
-| **Lokum'un mumu** · Lokum's candle | the square brass lantern on the tortoise's shell (`cmn_lokum_lantern`) | 40 × 14 mm (asset: 27 mm, **too small**: 3 px) | 4.7 × 1.6 | 42 | 6 cd, shadowed | four panes, peak 6 nits, falloff 7 cm, floor 20 % | 2.3 % |
+| **Lokum'un mumu** · Lokum's candle | the square brass lantern on the tortoise's shell (`cmn_lokum_lantern`) | 40 × 14 mm (asset: 27 mm, **too small**: 3 px) | 4.7 × 1.6 | 42 | 6 cd, shadowed | four panes, peak 2.2 nits, falloff 16 cm, floor 45 % | 2.3 % |
 | **Mum** · the taper | in her hand (morning tool); the tin by the door | 34 × 10 mm | 4.0 × 1.2 | 40 | 4 cd | the paper collar (drip guard) 11 cm under the flame: 2.5 nits, falloff 12 cm | 2.5 % |
-| **Sırığın fitili** · the pole's wick | the brass cup at the pole's head, under its hinged slotted lid (LALE §7) | 55 × 21 mm (an oil-fed cotton wick: the biggest hand flame) | 6.4 × 2.4 | 46 | 9 cd; a drawing light on her (≈ 1 m, LALE §5.7) | the glass collar under the lid: 4 nits, falloff 5 cm, floor 40 % | 2.9 % |
-| **Dedenin feneri** · grandfather's lantern, 18:47 | over the workshop door (KF1), fixed flame (R1.6) | 50 × 17 mm (asset ✔) | 5.9 × 2.0 | 45 | 14 cd, radius 2.25 m | six panes + the soldered one: peak 6 nits (was 12), floor 20 %; the pierced cap throws honey dots | 2.3 % |
-| **Kule yolunun kandilleri** · the six oil bracket lamps (x 8 … 54) and the door lamps | iron brackets at 2.6 m; kerosene with a flat wick under a glass chimney; the pierced-tin numeral crown throws the numeral on the wall after civil dusk (SAATLI R16.1) | 40 × 24 mm, a broad flat-topped fan | 4.7 × 2.8 | 40 | 10 cd | the chimney: 5 nits, falloff 6 cm | 1.6 % (a chimney steadies a flame) |
+| **Sırığın fitili** · the pole's wick | the brass cup at the pole's head, under its hinged slotted lid (LALE §7) | 55 × 21 mm (an oil-fed cotton wick: the biggest hand flame) | 6.4 × 2.4 | 46 | 9 cd; a drawing light on her (≈ 1 m, LALE §5.7) | the glass collar under the lid: 4 nits, falloff 5 cm, floor 40 % | 2.3 % |
+| **Dedenin feneri** · grandfather's lantern, 18:47 | over the workshop door (KF1), fixed flame (R1.6) | 50 × 17 mm (asset ✔) | 5.9 × 2.0 | 45 | 14 cd, radius 2.25 m | six panes + the soldered one: peak 3.5 nits (was a flat 12), falloff 16 cm, floor 45 %; the pierced cap throws honey dots | 2.3 % |
+| **Kule yolunun kandilleri** · the six oil bracket lamps (x 8 … 54) and the door lamps | iron brackets at 2.6 m; kerosene with a flat wick under a glass chimney; the pierced-tin numeral crown throws the numeral on the wall after civil dusk (SAATLI R16.1) | 40 × 24 mm, a broad flat-topped fan | 4.7 × 2.8 | 40 | 10 cd | the chimney: 2 nits, falloff 9 cm, floor 35 % | 1.6 % (a chimney steadies a flame) |
 | *Sevim'in lambası* · Sevim's lamp (03:00, fixed; Rahmi pinches it) | the trough shelf in the kneading room | as the oil lamp, small (30 mm) | — (interior) | 38 | 6 cd | its chimney, night band | 1.6 % |
 | **Fırının ağzı** · the bakery oven through its door | the oven hall; seen through the door's mouth and seams | a wood fire: 4 ragged tongues 0.12–0.22 m over a bed of embers | — | 14 (tongues), embers 0.2–9 | 25 cd, deep `#FF8A3D` | **none** — not a flame prop (R1.1): no hour, no motes | 4–7 %, and faster tongues: it must look like a *fire*, not an hour flame |
 | **Kibrit** · a match | her pocket (his matches, 5 October, on credit); the cover image | 24 × 10 mm after a 0.35 s flare to 1.9 × | 2.8 | 38 | 2.5 cd | none | 3 % |
@@ -223,16 +225,26 @@ share one function, not two lookalikes.
 
 ## 6. Why the blob, and the display rules
 
-Measured on KF1 (pass 10, `post.py`): the lantern's flame was a 5 cm lathe at 45 nits (correct), but
+Measured on KF1 (pass 10, `post.py`, `build_kf1.py`): the lantern's flame was a 5 cm lathe at 45 nits (correct), but
 1. **the bloom** blooms everything above an exposed 1.0 with kernels of 4, 13 and 38 px at 1080p and intensity 0.35:
    a 45-nit flame at exposure 0.3 is 13.5, so the bloom laid a disc of ~10 px over a 6 px sliver. **Flame-safe
    bloom** (`flame_grade.py`, proposed for the engine's post): threshold 3.0, kernels 1.3 / 4.3 / 13 px, intensity
    0.10. The flame keeps its shape; very bright practicals still glow.
 2. **the glass** emitted 12 nits evenly over six panes: at exposure 0.3 a honey pane displays near white, so the
    lantern read as a lit box (a bulb). Glass peak **6 nits** next to the flame, falling with distance (floor 20 %),
-   × the flame's intensity. ART §9.2's "8–16 nits" is the band reading **at the flame's height**; the book asks the
-   director to amend it to "peak 6–8, never above the flame body" (§8).
-3. **the halo** was a post glow of 1.2 nits: acceptable (≤ 0.6 m); kept.
+   × the flame's intensity. ART §9.2's "8–16 nits" displays near-white at the game exposure; the book asks the director to
+   amend it to "peak 2–4 nits, a broad gradient (falloff 9–16 cm), never brighter than the flame body" (§8).
+   A tight falloff (5–7 cm, tried first) paints a round glowing spot on the pane in front of the flame: a ball.
+3. **the light's own sphere, seen through the glass** — the largest cause, found tonight. A Cycles point light is
+   hidden from camera rays but not from rays that pass through a transparent or glossy surface. KF1's lantern
+   light has a 2 cm radius (`source_radius` 0.02) and sits behind six panes: the camera sees a 4 cm sphere of
+   enormous radiance through the glass, i.e. a white ball where the flame should be (Lokum's lantern the same at
+   1 cm). Experiment (Lokum's lantern, four renders): hiding the flame cards leaves the ball; hiding the light from
+   transmission and glossy rays removes it and the flame appears. **Rule: a flame's light is never visible through
+   its glass or in a reflection** (Blender: `visible_transmission = visible_glossy = False`; the engine's point
+   lights have no visible sphere, but its emissive stand-in meshes do: Lokum's "bulb" in the engine is the same
+   fault, an emissive sphere). Reflections show the flame card instead.
+4. **the halo** was a post glow of 1.2 nits: acceptable (≤ 0.6 m); kept.
 
 Rule for every frame with a flame: the flame's core may clip; its body must not be covered by bloom wider than 2 px
 at 1080p; the glass must display darker than the flame body; the lit surface carries the band.
@@ -245,8 +257,8 @@ at 1080p; the glass must display darker than the flame body; the lit surface car
 
 ## 8. For the director to sign or amend
 
-1. **ART §9.2 glass nits**: "8–16 nits" → "peak 6–8 nits beside the flame, falling off; never brighter than the
-   flame body" (§6).
+1. **ART §9.2 glass nits**: "8–16 nits" → "peak 2–4 nits beside the flame, a broad gradient; never brighter than
+   the flame body" (§6).
 2. **The capped pole is out** (ACTION A6) and its slot shows no band line (LALE §7 table superseded).
 3. **Lokum's flame 40 mm** (asset 27 mm).
 4. **Flame-safe bloom** for every frame with a flame (KF1 and the engine's post settings).

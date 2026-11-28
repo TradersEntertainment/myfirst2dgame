@@ -1,34 +1,32 @@
-# Karaltı — sahibi için yarım sayfa (1. aşama, 27 Kasım gecesi)
+# Karaltı — sahibi için yarım sayfa (1. aşama, 2. düzeltme, 28 Kasım gecesi)
 
-**Bir cümle.** Karaltı, kişinin ta kendisidir: bırakamadığı hareketin içinde donmuş. Dizden yukarısı bedenine
-yapışık, dizden aşağısı yere yayılan koyu bir örtünün altındadır. Akşam ateşi ona değmez: hiçbir lamba bedenini
-ısıtmaz, gölgesi düşmez. Yalnızca gökyüzünün serin ışığını alır. Ayağı yoktur. Kenarı, ancak yakındaki bir alevin
-saat rengini alır.
+**Bir cümle.** Karaltı, kişinin ta kendisidir: bırakamadığı hareketin içinde donmuş. Bedenine yapışık koyu bir
+örtünün altındadır; örtü bacakların birleştiği yerden (uzun boylularda baldır ortasından) yere doğru açılıp yayılır.
+Akşam ateşi ona değmez: hiçbir lamba bedenini ısıtmaz, gölgesi düşmez. Yalnızca gökyüzünün serin ışığını alır.
+Ayağı yoktur. Kenarı, ancak yakındaki bir alevin saat rengini alır.
 
 **Kuralın kalbi.** Herkesin bakmadığı bir şey var (Rahmi Usta solundaki ikinci tekneye, Cevdet Bey Nimet'in el
 yazısına bakmıyor). **Karaltının başı tam o yöne döner.** Bu yüzden hep kendi penceresinden içeri bakar.
 
 **İki dilim karaltısı.**
-- **Rahmi Usta (fırıncı):** iri gövdesi belden eğik, elleri karnının altında birleşmiş, boşluğu yoğuruyor. Her
-  2,4 saniyede bir yoğuruyor ama bir vuruş eksik: otuz üç yıl o tezgâhta dört el vardı. Damda, fırının ışıklığının
-  üstünde durup kendi yoğurma odasına bakıyor. Üstündeki tek renk aşağıdan, Sevim'in hâlâ yanan lambasından geliyor.
-  Lambaların ışığını "içtiğinde" yalnızca göğsünün kenarı o rengi alıyor; kendisi hiç ışık vermiyor.
-- **Cevdet Bey (bakkal):** uzun, omuzdan eğik; bir eli kapıyı çalacakmış gibi kalkık, ama hiç çalmıyor. Başı o
-  ele eğik.
+- **Rahmi Usta (fırıncı):** iri gövdesi belden hafifçe (18°) eğik, elleri karnının hemen altında birleşmiş,
+  boşluğu yoğuruyor. Başında takkesi ve kenarı seçiliyor; boynu var, kukuleta değil. Her 2,4 saniyede bir
+  yoğuruyor ama bir vuruş eksik: otuz üç yıl o tezgâhta dört el vardı.
+- **Cevdet Bey (bakkal):** uzun, omuzdan eğik; yumruğu yüzünün bir kol boyu önünde, bir kapıya dönük, çalacak gibi
+  ama hiç çalmıyor. Başı o ele eğik. Dükkân önlüğünün eteği dizde bir basamak yapıyor; uzun bir cüppe değil.
 
 **Asla:** göz, ağız, ışıltı, pençe, mürekkep, katran, dokunaç, gökyüzüne uçuşan zerreler, boyut değişimi;
-hırlama, çığlık, korku müziği. Örtü başın biçimini korur, tepeden sarkmaz. Hayalet çarşafı da, çarşaf giymiş bir
-kadın görüntüsü de olmamalı.
+hırlama, çığlık, korku müziği. Hayalet çarşafı, çarşaflı kadın, kukuletalı "ruh emici" ya da maymun gibi duruş da
+olmamalı: her birine karşı yazılı bir kural var.
 
-**Ses (taslak, bu gece yapılmadı).** Kendi gününün sesi yanlış saatte duyulur: Rahmi'nin karaltısı öğleden sonra
-dörtte soğuk fırının kapağını açar; bir vuruşu eksik yoğurma sesi gelir. Ciğersiz bir nefes (unla elekten geçen
-hava), ağırlıksız bir örtü. Ekranda görünmeden en az 2 saniye önce duyulur.
+**Ses taslakları (bu gece yapıldı).** `previews/audio/karalti/`: Rahmi'nin karaltısında fırın kapağının mandalı ve
+menteşesi (kapanma sesi yok), bir vuruşu eksik yoğurma, unun içinden çıkan bir nefes; Cevdet'inkinde kepenk
+kolunun iki tıkı, yarım kalan bir hesap, kâğıt. Kaynaklar kataloğumuzdan ve sentezden; kimse kör dinlemedi.
 
-**Bu gece ne oldu.** Üç küçük deneme resmi (`previews/character/karalti/`). En iyi okunan malzeme
-**kadife**: ayaksız, gölgesiz, yüzsüz, eğilmiş bir insan. **Tül** hayalet gibi duruyor (reddedildi). Denemeler üç
-yanlış okumayı ortaya çıkardı; her biri artık bir kural: "zombi kolları", "maymun kolları" ve "delik gibi kara".
-Hâlâ açık olan bir okuma var: Cevdet'in uzun eteği "kukuletalı cüppe" gibi görünüyor; düzeltilecek. **Kör izleyici
-testi bu gece yapılamadı.** Sayfalar hazır.
+**Bu gece ne oldu.** Bedenler artık Lale'nin iskelet adlarıyla kurulmuş bir iskelete bağlı; canlı adam ve karaltısı
+aynı örgü, aynı kemik, aynı boy. Örtünün altından ayak çıkmadığı ölçülerek denetleniyor. Eşleştirme testi için iki
+karaltı daha yapıldı (Hilmi Bey, Terzi Meliha). Yeni resimler `previews/character/karalti/`. **Kör izleyici testi
+hâlâ yapılmadı**: bu oturumda yeni ajan başlatma aracı yok. Sayfalar ve sorular hazır; yönetmen yapacak.
 
-**Yönetmenden istenen karar.** Malzeme olarak kadife, kenar rengi için tasvir'in arkadan ışık alan kenarı.
-Örtünün kalınlığı 3–4 cm. "Ateş karaltıya değmez" kuralı. Hepsini kör test bozabilir.
+**Yönetmenden istenen karar.** Malzeme olarak kadife, kenar rengi için tasvir'in arkadan ışık alan kenarı; çekiş
+yöntemi; "ateş karaltıya değmez" kuralı (motor riski ve yedek planı yazıldı). Hepsini kör test bozabilir.

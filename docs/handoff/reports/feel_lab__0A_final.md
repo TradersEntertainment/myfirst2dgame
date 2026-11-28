@@ -1,6 +1,7 @@
 # Feel lab, phases 0 and A — the close-out (final report)
 
-2026-11-27 (night). Close-out engineer of the feel lab's phases 0 (rumble) and A (the body). Inputs: the brief
+2026-11-27 (night), updated 2026-11-28 after the independent verifier's two open items (sections 2, 3, 4,
+5). Close-out engineer of the feel lab's phases 0 (rumble) and A (the body). Inputs: the brief
 `docs/handoff/briefs/feel_lab.md`, the design `docs/design/ACTION.md` (revision 2), the three builders' reports
 (`feel_lab__0A_core-body.md`, `feel_lab__0A_rumble-input.md`, `feel_lab__0A_lab-strip.md`), the 40 review findings
 (`feel_lab__0A_review_findings.json`) and the director's nine decisions on them, plus three maquette items from PC
@@ -11,8 +12,11 @@ duran düzeltme mühendisi kapatmıştı (ağaçta tek tek doğrulandı), 6'sın
 ekibi listesi), 5'i tasarımcının sorusuydu ve yönetmenin kararıyla uygulandı, 2'si kusur değil. Kör seçim artık iki ayrı seçim:
 1 ve 2 koşuya kalkışı, 3, 4 ve 5 zıplamanın uzunluğunu değiştiriyor. Ekranda, Hisset.bat'ta ve KURULUM'da bedenin
 ne yapabildiğini söyleyen tek söz yok. Koşarken dokunulan zıplama da 0,35 m'de kalıyor. Boşluğa düşünce kenardan
-geri çekilmiş güvenli yere dönülüyor. Oturum kaydı çıkışta da yazılıyor. Bahçe maketinin gece değerleri 0,8 EV ve
-4 cd oldu; üç ipucu artık panele sığıyor. Tüm kapılar yeşil (satırlar aşağıda). Unreal tarafında hiçbir şey
+geri çekilmiş güvenli yere dönülüyor: kenarı ne yaparsa yapsın (zeminin sonu, zeminin üstündeki bir boşluk, güvenli
+taşın yanındaki güvensiz zemin) en az 0,75 m geride; basılı tutulan çubuk onu bir daha boşluğa yürütmüyor (bırakıp
+yeniden basınca yürüyor) ve dönüş yeri her düşüşte birkaç milimetre kaymıyor (2026-11-28 doğrulayıcı turu). Oturum kaydı çıkışta da yazılıyor. Bahçe maketinin gece değerleri 0,8 EV ve
+4 cd oldu; üç ipucu artık panele sığıyor. Bu ekibin kapıları yeşil (satırlar aşağıda); 28 Kasım'daki mock derleme, başka ekiplerin 00:23'te gelen
+dosyalarında (KF1, gökyüzü, iskelet denemesi) kırık, his laboratuvarının dosyalarında değil. Unreal tarafında hiçbir şey
 denenmedi.
 
 ## 1. The lab as the owner will meet it
@@ -72,6 +76,20 @@ denenmedi.
      its ground. Flat safe segments that continue it count as the same ground.
    - Test `body_A14_2_foothold_set_back_from_the_brink`.
    - Strip: section 12 of the play-through stands 0.97 m from the brink (x 50.43).
+   - **2026-11-28, the verifier's three open cases, closed** (test `body_A14_2_foothold_set_back_from_every_brink`,
+     written first; the first run of it failed on case (b), the 2 mm creep, before the fix was complete):
+     - (a) a void box over continuous floor (floor -10..10, void x 0..1.2 covering the floor): the void's edge is
+       now a brink; a landing at -0.30 gives the foothold -0.75 (was -0.30, 7.5 cm from the void's edge);
+     - the creep (-0.300 to -0.230, -6.000 to -5.998): the place where she is put down (`place_body`, the respawn)
+       begins the next safe stretch itself (`seed_stretch`), so the foothold stays bit-equal over five cuts;
+     - (c) a 1.2 m safe slab beside unsafe ground: unsafe ground she can stand on is not a brink, so the foothold
+       keeps 0.75 m from the void side with the box on the slab (was the slab's middle, 0.375 m from the brink); a
+       0.6 m slab gives the end farthest from the void, box on the slab;
+     - (d) a wall at the end of the ground is not a brink either;
+     - and the held stick: after a respawn the move held through the cut is ignored until it is released
+       (`BodyMotion::move_latched`, hashed in the state digest). In each case 15 s with the stick held at 0.5
+       toward the void gives exactly **1 cut** (the verifier measured 33, 1 and 9); released and pushed again,
+       she walks in each time and comes back to the same foothold.
 1. Step-up headroom and an overlapping ceiling — **already fixed**: `headroom_clear` / `find_ceiling` in
    `st_body.cpp`; tests `body_edge_step_up_needs_headroom`, `body_edge_overlapping_ceiling_stops_the_rise`.
 2. Presets mix the two blind choices — **for the designer**: decision 2 implemented (section 3).
@@ -115,6 +133,11 @@ denenmedi.
 16. Owner-facing text teaches the mechanics — **fixed** (decision 3):
     - The HUD help, `Hisset.bat` and KURULUM 13 were rewritten.
     - Test `no_teaching_text` reads the three of them and refuses 23 words of verbs and obstacles.
+    - 2026-11-28: `Hisset.bat` still said "hareket ve vurus denemesi" / "a movement and striking test rig" (the
+      verifier). Now "hareket denemesi" / "a movement test rig"; its comment header too. The banned list gained the
+      later phases' words (vuruş, vurus, vurma, strik, çakma, sıçra, bounce, pole, iron, demir), which also caught
+      the HUD's zone label "Bölge 2 (demir)" / "Zone 2 (iron)": now "Bölge 2" / "Zone 2" (feel_tool, probe_feel.json
+      regenerated).
 17. The rumble page names later verbs — **fixed** (decision 3):
     - Every pattern is "Desen N · ağır en çok … · ince en çok … · … s", with its envelope as numbers.
     - The names and ACTION 6.1's notation go to the log only.
@@ -220,7 +243,9 @@ Totals:
 4. **The pad stick:** `stdemo::StickShaper` applies the circular 0.30 deadzone, the length clamp and the 3-step
    blowback filter. It is portable and tested in `stick_shaper`. The garden's `MoveX` is unchanged.
 5. **The void cut:** the last safe foothold is the start of a safe stretch held for at least 6 steps, set back
-   0.75 m from the ends of its ground (box 0.45 + 0.30). There are two tests (finding 0).
+   0.75 m (box 0.45 + 0.30) from every brink: the end of the ground, the edge of a void standing on it; not from
+   unsafe ground she can stand on or a wall. Where she is put down begins the next stretch (no creep), and the
+   stick held through the cut moves her no more until released. Three tests (finding 0).
 6. **The session record:** flushed every 10 s, on F5, at `QuitThroughEngine` and at `EndPlay`. Test
    `ten_second_session` shows that a 10 s session leaves a whole record.
 7. **`--trace feel`:**
@@ -269,6 +294,37 @@ Totals:
   unchanged (gate below).
 
 ## 4. Gates (the last lines, as printed)
+
+**Rerun 2026-11-28 after the verifier's two open items** (private build directories, `nice`, JOBS=2):
+
+- `nice -n 5 make -C native JOBS=2 BUILD=/tmp/sunturn-feel/core test`: "lint: 77 files, 0 findings";
+  "[gcc20] 297 tests, 0 failed" and the same 297 in gcc17, clang20, clang17, asan, libcxx; **"all 6
+  configurations passed: gcc17 gcc20 clang17 clang20 asan libcxx"** (one new test).
+- `nice -n 10 make -C native/demo JOBS=2 BUILD=/tmp/sunturn-feel/demo test`: "lint: 9 files, 0 findings"; per
+  configuration "PASS: 30 tests, 525 checks", "replay PASS: 7 tests, 275 checks", "rumble page: 14 tests, 18800
+  checks", "feel lab PASS: 20 tests, 255 checks, 0 failures", "play-through: ... identical to playthrough.txt",
+  "replay record: identical to Content/Sunturn/Data/probe_demo_replay.txt", "feel play-through ... identical",
+  "feel record: identical ..., replays byte for byte", "--trace feel: ... byte-equal body traces",
+  "probe_feel.json: identical to what feel_tool writes"; **"demo: all configurations passed (gcc17 gcc20 clang17
+  clang20 asan)"**. The garden's `playthrough.txt` and `probe_demo_replay.txt` were not regenerated and `cmp`
+  equal to their state before this round.
+- Regenerated with `make -C native/demo feel_playthrough probe_feel feel_previews`: `feel_playthrough_A.txt`
+  (section 13 on: the frame that holds the respawn no longer walks on with the held stick, so later times move by
+  up to 0.04 s; 6132 steps, 129 events; end digest `e06ff4bfe487ebf8`), its record, `probe_feel.json` (the zone 2
+  label), the four diagrams (route.png viewed). The round A brief's step count, event count and mark / end digests
+  were updated from the new record.
+- `bash native/mock_compile.sh`: **FAILED this time, not in this team's files**: "uht_lint: 1 error(s), 11
+  warning(s)" — `[ascii] SunturnProbeKf1.cpp:515: non-ASCII byte` — and compile failures in
+  `SunturnProbeKf1.cpp`, `SunturnScenery.cpp`, `SunturnSkelTest.cpp`, `SunturnSkyRig.cpp` and
+  `SunturnDirector.cpp:397` (`TArray<FString>{ CaptureName }`, inside the SkelTest experiment's block). All of
+  them came with commit 2b52c1e / 19dccc9 (00:23, other teams' work in progress: KF1, sky, the skeleton test).
+  The feel lab's shell files (`SunturnProbeDemo.cpp`, `SunturnPlayerController.cpp`) PASS in all eight modes;
+  this round changed no shell file. I may not edit those files; their owners must.
+- `bash native/mock_compile.sh --selftest`: **"selftest: 27 / 27 injected errors caught"**.
+- `/opt/sunturn/venv/bin/python pipeline/tests/test_setup.py`: **"Ran 70 tests in 14.805s" / "OK"**.
+
+The earlier run (2026-11-27), as printed then:
+
 
 - `nice -n 5 make -C /home/user/myfirst2dgame/native JOBS=2 test`, in the shared build:
   - "lint self-test: 59/59 passed"
@@ -332,9 +388,14 @@ Totals:
   "Bu iki ayardan (1, 2) hangisi daha iyi?" and "Bu üç ayardan (3, 4, 5) hangisi daha iyi?".
 - **"Capsules":** the body is a box (A1.1), and the brief's diagram is phase B's. Please change the brief's
   wording to "body boxes" when phase B is briefed.
-- **The void-cut set-back** (0.75 m from the ends of the ground) is a [lab] number (`foothold_setback` 0.30 plus
-  the box width). With the stick still held toward the void, she walks back in after about 0.5 s; nothing stops
-  that. Decision 5 asked only that she not return at the brink.
+- **The void-cut set-back** (0.75 m from every brink) is a [lab] number (`foothold_setback` 0.30 plus the box
+  width). **Added beyond the reviewer's fix, please confirm:** after a respawn the stick held through the cut is
+  ignored until it is let go (the reading of "she must not walk straight back in"). Without it she walks back in
+  after about 0.5 s. A player who keeps the stick pushed through the 0.25 s cut stands still until they let go;
+  many games do this, some do not.
+- **"Brink" as built:** an end of the safe ground with nothing to stand on beyond it at the same height, or the
+  edge of a void volume standing on the floor. Unsafe ground beside safe ground is not a brink (she may stand
+  there; it only is no foothold), nor is a wall taller than a step.
 
 ## 6. The edits the core team must make (brief: "files you may not touch")
 
@@ -377,7 +438,8 @@ Totals:
   - `Sunturn/Source/Sunturn/Core/st_feel.h`, `st_feel.cpp`: `max_floor_slope_tan`, `foothold_setback`, preset
     groups and "a+b" combinations.
   - `st_body.h`, `st_body.cpp`: `g_cut_run`, `jump_cut_gravity`, `BodyMotion::cut_gravity`, the foothold
-    set-back, no `pow` / `tan`.
+    set-back, no `pow` / `tan`; 2026-11-28: brinks from voids, unsafe ground and walls (`extend_flat`,
+    `cut_by_voids`, `wall_rises_at`), `seed_stretch`, `BodyMotion::move_latched`.
 - **Data:**
   - `Sunturn/Content/Sunturn/Data/feel.json`;
   - `probe_feel.json`, regenerated;
@@ -394,7 +456,7 @@ Totals:
   - `SunturnProbeDemo.cpp`: start choices, log line, EV default, the prompt row.
 - **Facts:** `docs/ue_api_facts.json`, `docs/UE_API_FACTS.md` (`EKeys::Four` / `Five`).
 - **Tests and tools:**
-  - `native/tests/test_body.cpp`: running tap, foothold set-back;
+  - `native/tests/test_body.cpp`: running tap, foothold set-back; 2026-11-28 `body_A14_2_foothold_set_back_from_every_brink`;
   - `native/tests/test_feel.cpp`: blind choices, bit pins;
   - `native/demo/test_feel_lab.cpp`: choices, ten-second session, no teaching text, missed-jump measure;
   - `native/demo/test_rumble_page.cpp`;
@@ -408,7 +470,7 @@ Totals:
   - `native/demo/README.md`.
 - **Pictures:** `previews/feel_lab/*.png`, redrawn; `boxes.png` removed.
 - **Text:**
-  - `Sunturn/Hisset.bat` (ASCII, CRLF kept);
+  - `Sunturn/Hisset.bat` (ASCII, CRLF kept; 2026-11-28 "vurus" / "striking" removed);
   - `docs/KURULUM.md` section 13;
   - `docs/SHELL_PROBE_STATUS.md` sections 9 and 10;
   - `docs/handoff/briefs/feel_lab_pc_round0.md`, `feel_lab_pc_roundA.md`.

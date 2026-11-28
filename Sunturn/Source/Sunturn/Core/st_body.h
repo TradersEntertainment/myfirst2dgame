@@ -223,6 +223,7 @@ struct BodyMotion {
     std::int32_t safe_steps = 0;         // consecutive steps fully on still, safe ground
     Vec2 safe_start;                     // where the current safe stretch began (the landing spot)
     std::int32_t safe_start_seg = -1;    // the segment it began on (the foothold is set back from its ends)
+    bool move_latched = false;           // after a void cut: the held move is ignored until released
     Vec2 void_entry;                     // where the cut began
 
     // --- the last landing (overlay, animation) ---

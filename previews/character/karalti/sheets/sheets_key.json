@@ -1,0 +1,56 @@
+{
+ "sheet_01": "pairs frame 20:00: living Rahmi, his karalt\u0131, living Cevdet, his karalt\u0131 at a door (kadife)",
+ "sheet_02": "karalti_rahmi alone, game size",
+ "sheet_03": "karalti_cevdet alone, game size",
+ "sheet_04a": {
+  "top": "living_rahmi",
+  "numbers": {
+   "1": "cevdet",
+   "2": "rahmi",
+   "3": "meliha",
+   "4": "hilmi"
+  },
+  "answer": "2"
+ },
+ "sheet_04b": {
+  "top": "living_hilmi",
+  "numbers": {
+   "1": "rahmi",
+   "2": "hilmi",
+   "3": "meliha",
+   "4": "cevdet"
+  },
+  "answer": "2"
+ },
+ "sheet_05": {
+  "figure": "karalti_rahmi from p1_ciftler_2000, body L remapped (2D, same street)",
+  "ring_wall_L": 0.3729,
+  "letters": {
+   "A": {
+    "target_body_L": 0.06,
+    "measured_body_L": 0.06,
+    "delta_L_wall_approx": 0.313
+   },
+   "B": {
+    "target_body_L": 0.02,
+    "measured_body_L": 0.02,
+    "delta_L_wall_approx": 0.353
+   },
+   "C": {
+    "target_body_L": 0.18,
+    "measured_body_L": 0.18,
+    "delta_L_wall_approx": 0.193
+   },
+   "D": {
+    "target_body_L": 0.14,
+    "measured_body_L": 0.14,
+    "delta_L_wall_approx": 0.233
+   },
+   "E": {
+    "target_body_L": 0.1,
+    "measured_body_L": 0.1,
+    "delta_L_wall_approx": 0.273
+   }
+  }
+ }
+}

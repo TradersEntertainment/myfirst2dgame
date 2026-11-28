@@ -10,11 +10,11 @@ timbre (read from prompts, notes, synth code and earlier measurements), never on
 | | ids | files |
 |---|---|---|
 | Before | 215 manifest ids | 239 files, 122.9 MB; `audio.json` 45 ids, **30 of them pointing at files that never existed** |
-| **Retired** (moved to `Sunturn/SourceAssets/audio/_archive_storybook/`, out of the catalogue) | **152** | 173 (98 MB) |
+| **Retired** (moved to `Sunturn/SourceAssets/audio/_archive_storybook/`, out of the catalogue) | **153** (152 + the cat, 2026-11-28) | 174 (98 MB) |
 | **Held** (retired by content, still used by live game data; active until the data is re-pointed, §5) | **10** | 13 |
-| **Provisional** (placeholders for previews and the maquette; must be heard and are expected to be replaced) | **46** | 46 |
+| **Provisional** (placeholders for previews and the maquette; must be heard and are expected to be replaced) | **45** | 45 |
 | **Keep** (right in kind for the new game; still need a human verdict) | **7** | 7 |
-| Active after triage | 63 manifest ids → **66 catalogue ids** (the held stone-step set is listed per variant) | 66 files, 20.6 MB; **tuned/ 11.3 MB** (was 64.9) |
+| Active after triage | 62 manifest ids → **65 catalogue ids** (the held stone-step set is listed per variant) | 65 files, 20.5 MB; **tuned/ 11.3 MB** (was 64.9) |
 
 Statuses, tags (`diegetic`, `ui`, `face:`, `weather:`, `calendar:`), `heard_by: null`, `verdict: null` and
 `licence` are now in every active manifest entry; the retired entries keep their full history under `retired`
@@ -44,15 +44,22 @@ for point sounds, long bells as OGG beside a 24-bit WAV master; the theme's bell
 (`pipeline/audio/theme/out/`). The tuned folder target (< 25 MB) is met by retirement alone (11.3 MB).
 
 ## 4. Checks run tonight (and their output)
-- `build_catalogue.py --check`: **catalogue OK** — every active file exists, no unlisted active file, no retired
-  file outside the archive, `audio.json` equals the build of the manifest, tuned/ 11.3 MB. **Retired words in
-  active prompts: zero, with two listed exceptions and two held entries**:
-  `sfx_cmn_candle_catch` ("a tiny crackle") and `sfx_kzy_shutter_clack` ("a tiny brass latch click") — the word
-  is on the list but describes the size of one event; the prompts live in `pipeline/audio/sounds.json`, which this
-  package may not edit, and rewriting a prompt that made an existing file would falsify its provenance. Both are
-  in `PROMPT_WORD_EXCEPTIONS`, printed on every check. The held `amb_prg_evening_city` and `sfx_cmn_step_stone`
-  carry retired words and leave with the re-point (§5). Seven manifest notes saying "tiny" were reworded (the
-  original kept in `note_original`).
+- `build_catalogue.py --check` (re-run 2026-11-28 after review, stricter): **exits 1 — CHECK FAILED.** What holds:
+  every active file exists, no unlisted active file, no retired file outside the archive, `audio.json` equals the
+  build of the manifest, tuned/ 11.3 MB. What fails, and stays failing until the named step is done:
+  - **27 dangling ids** in `Content/Sunturn/Data/**` (§5; needs R6).
+  - **10 HELD entries are in the active catalogue** (5 glass chimes, 3 journey beds, the gas-lamp ignite, the
+    stone-step set): retired by content (S-1), kept only because live data plays them. Each is now a PROBLEM line,
+    not a note (it was a note before review). They leave with R6, then `build_catalogue.py --retire <ids>`.
+  - **Retired words in active prompts: 4 entries.** The held `amb_prg_evening_city` ("cosy") and
+    `sfx_cmn_step_stone` ("child") go with R6. `sfx_cmn_candle_catch` ("a tiny crackle") and
+    `sfx_kzy_shutter_clack` ("a tiny brass latch click") fail too: the self-granted `PROMPT_WORD_EXCEPTIONS` list was
+    **removed** on review. They pass only by re-prompting (the prompts live in `pipeline/audio/sounds.json`, not
+    this package's to edit) or by the director's written sign-off, cited in `DIRECTOR_SIGNED_EXCEPTIONS` (empty) —
+    request R7.
+  - "sweet" and "friendly" were added to `RETIRED_WORDS`; the only active hit, `sfx_cmn_cat_meow` ("friendly small
+    cat … sweet and curious"), used by no data, was retired with `--retire` (file moved to the archive).
+  Seven manifest notes saying "tiny" were reworded on 2026-11-27 (the original kept in `note_original`).
 - `build_catalogue.py --qa` (qa.py's own `measure`, `judge` and `manifest_check` on the active set):
   **66 files: 61 PASS, 5 WARN, 0 FAIL; manifest consistent.** The WARNs are the four wind gusts' designed slow
   attack and the workshop bed's seam statistic, both accepted in AUDIO.md §2 before tonight.
@@ -136,9 +143,14 @@ behind).
   report them as warnings like any other; (b) let `audio.json` carry `tags` (the parser rejects unknown fields
   today, so tags live only in the manifest); (c) a V-rule "every audio id used by chapter, feel or probe data
   exists in audio.json" as an error once the re-point (§5) is done.
-- **R6 (data owners)**: the re-point table of §5.
+- **R6 (data owners)**: the re-point table of §5, together with the core test that asserts the old lens note
+  (`native/tests/test_catalog.cpp:29` expects `tun_chime_glass_c6`). Then re-run `build_catalogue.py --check` until
+  the dangling count is 0, and retire the ten held ids with `--retire`.
+- **R7 (director)**: `sfx_cmn_candle_catch` ("a tiny crackle") and `sfx_kzy_shutter_clack` ("a tiny brass latch
+  click"): either a one-line written sign-off that "tiny" there names the size of one event (then cite it in
+  `DIRECTOR_SIGNED_EXCEPTIONS`), or a re-prompt by the `sounds.json` owner. The shutter is in both KF1 sketches.
 
-## 7. The full table (generated by `build_catalogue.py --triage-table`)
+## 7. The full table (generated by `build_catalogue.py --triage-table`, 2026-11-28)
 
 | Verdict | Id | Cat. | Files | Reason |
 |---|---|---|---|---|
@@ -159,7 +171,6 @@ behind).
 | provisional | `loop_cmn_stream` | loops | 1 | neutral; gutter run-off after rain |
 | provisional | `sfx_cmn_candle_catch` | sfx | 1 | neutral; fire voice 'catch' v0 |
 | provisional | `sfx_cmn_cart_roll` | sfx | 1 | neutral; a handcart (P1-P2 body only) |
-| provisional | `sfx_cmn_cat_meow` | sfx | 1 | the ginger cat; prompt says 'sweet' -> listen first |
 | provisional | `sfx_cmn_cat_purr` | sfx | 1 | the cat at her supper (§0c dry humour) |
 | provisional | `sfx_cmn_crank` | sfx | 1 | the grocer's awning crank / the tower's crank lifted and hung back |
 | provisional | `sfx_cmn_door_wood` | sfx | 1 | workshop door, house doors |
@@ -240,6 +251,7 @@ behind).
 | retired | `mus_prg_theme` | music | 1 | generated storybook score; music never carries the theme (S-2); no score before SCORE.md; words: cosy, music box, pizzicato, playful, sparkle, tiny |
 | retired | `mus_pro_theme` | music | 1 | generated storybook score; music never carries the theme (S-2); no score before SCORE.md; words: child |
 | retired | `sfx_cmn_brush_paper` | sfx | 1 | not needed in Saatli |
+| retired | `sfx_cmn_cat_meow` | sfx | 1 | prompt register 'friendly small cat ... sweet and curious' (retired words sweet, friendly; review 2026-11-28); not used by any data; the town's cat needs a new plain prompt (a street cat, unsentimental) |
 | retired | `sfx_cmn_door_stone` | sfx | 1 | not needed in Saatli |
 | retired | `sfx_cmn_hop` | sfx | 1 | a child's jump/landing; words: child |
 | retired | `sfx_cmn_land` | sfx | 1 | a child's jump/landing; words: child |

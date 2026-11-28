@@ -309,7 +309,9 @@ def collect_world(spec, cam):
     if gr.get('harvest'):
         for (tx, ty, tyaw) in gr.get('tractors', []):
             parts.append(world.tractor(tx, ty, tyaw))
-    parts += world.plain_planting(cxy, 12000, a0, a1)
+    season = content.get('season', {})
+    parts += world.plain_planting(cxy, 12000, a0, a1, bare=season.get('poplars_bare', 0.35),
+                                  planes_bare=season.get('planes_bare', 0.0))
     parts += world.huts(cxy, 200, 5000, a0, a1)
     # ravine planes and garden trees inside the town
     rng = world.rng_for('town-trees')

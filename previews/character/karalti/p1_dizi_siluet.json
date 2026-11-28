@@ -61,9 +61,9 @@
  "no_feet_check": [
   {
    "figure": "rahmi",
-   "bell_top_z": 0.558,
-   "shell_min_z": 0.564,
-   "shell_vertices_below_bell_top": 0,
+   "bell_top_z": 0.698,
+   "shell_min_z": 0.67,
+   "shell_vertices_below_bell_top": 14,
    "outside_bell": 0,
    "no_feet": true
   },
@@ -85,9 +85,9 @@
   },
   {
    "figure": "meliha",
-   "bell_top_z": 0.516,
-   "shell_min_z": 0.486,
-   "shell_vertices_below_bell_top": 46,
+   "bell_top_z": 0.656,
+   "shell_min_z": 0.632,
+   "shell_vertices_below_bell_top": 32,
    "outside_bell": 0,
    "no_feet": true
   }
@@ -95,16 +95,16 @@
  "note": "OKLab L. ring = 0.3-0.8 m round the silhouette excluding figures and lantern glass; ring_wall also excludes the floor (the lamps' pools); delta = ring - body. edge_minus_core = a 2 px inner rim minus the core (3 px in). width_above_knee: rows above 27 % of the height.",
  "figures": {
   "karalti_rahmi": {
-   "pixels": 9948,
-   "height_px": 203,
+   "pixels": 10588,
+   "height_px": 205,
    "width_above_knee": {
     "max_px": 68,
-    "mean_px": 49.0,
-    "area_above_knee_px": 7167
+    "mean_px": 49.9,
+    "area_above_knee_px": 7411
    }
   },
   "karalti_cevdet": {
-   "pixels": 8509,
+   "pixels": 8565,
    "height_px": 205,
    "width_above_knee": {
     "max_px": 74,
@@ -113,21 +113,21 @@
    }
   },
   "karalti_hilmi": {
-   "pixels": 8094,
-   "height_px": 210,
+   "pixels": 8169,
+   "height_px": 211,
    "width_above_knee": {
     "max_px": 83,
-    "mean_px": 40.7,
-    "area_above_knee_px": 6159
+    "mean_px": 40.6,
+    "area_above_knee_px": 6184
    }
   },
   "karalti_meliha": {
-   "pixels": 6990,
-   "height_px": 185,
+   "pixels": 7559,
+   "height_px": 186,
    "width_above_knee": {
     "max_px": 51,
-    "mean_px": 36.0,
-    "area_above_knee_px": 4795
+    "mean_px": 37.2,
+    "area_above_knee_px": 4997
    }
   },
   "living_rahmi": {

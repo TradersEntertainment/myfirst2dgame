@@ -254,7 +254,7 @@ def front_view(dr, o, d, fs, rear=False):
     dr.line([Q(-0.17, 0), Q(0.17, 0)], fill=(120, 116, 108), width=3)
     for side in (1, -1):
         xc = side * 0.095
-        dr.polygon([Q(xc - 0.020, c + 0.04), Q(xc + 0.020, c + 0.04), Q(xc + 0.024 * side + 0.0, 0), Q(xc - 0.020, 0)],
+        dr.polygon([Q(xc - 0.020, c + 0.04), Q(xc + 0.020, c + 0.04), Q(xc + 0.024, 0), Q(xc - 0.024, 0)],   # both feet symmetric
                    fill=(214, 206, 190), outline=ink)
         if rear:
             sx = side * 0.12
@@ -275,8 +275,9 @@ def front_view(dr, o, d, fs, rear=False):
         dr.text(Q(-0.17, -0.03), 'arka / rear (sol solda / his left on the left)', fill=thin, font=fs)
     else:
         dr.rounded_rectangle([*Q(-d['head_w'] / 2, c + 0.06), *Q(d['head_w'] / 2, c + 0.025)], radius=int(0.012 * PX), fill=(214, 206, 190), outline=ink, width=3)
-        for side in (1, -1):
-            dr.ellipse([*Q(side * 0.016 - 0.004, c + 0.052), *Q(side * 0.016 + 0.004, c + 0.044)], fill=ink)
+        for side in (1, -1):   # a tortoise's eyes are lateral: on the head's side edges, not facing forward
+            ex = side * (d['head_w'] / 2 - 0.0015)
+            dr.ellipse([*Q(ex - 0.0025, c + 0.050), *Q(ex + 0.0025, c + 0.043)], fill=ink)
         dr.text(Q(-0.17, -0.03), 'ön / front', fill=thin, font=fs)
     # lantern
     base = c + H + d['felt']
@@ -339,12 +340,18 @@ def pair_inset(dr, o, d, fs, nums):
     for y, t in ((1.66, 'Lale 1,66 m'), (0.48, 'diz / knee ~0,48'), (0.15, 'bot üstü / boot top ~0,15')):
         dr.line([Q(-0.05, y), Q(0.45, y)], fill=(150, 150, 150), width=2)
         dr.text(Q(-0.30, y + 0.06), t, fill=ink, font=fs)
-    dr.rectangle([*Q(0.60, d['clear_walk'] + d['H']), *Q(0.98, d['clear_walk'])], outline=ink, width=3)
+    # the tortoise side-on (head right): a dome highest behind the middle on four short legs, a head on a level neck
+    x0, c, H, L = 0.60, d['clear_walk'], d['H'], d['L']
+    dome = [Q(x0 + L * i / 40, c + 0.02 + (H - 0.02) * (math.sin(math.pi * (i / 40) ** 0.85)) ** 0.7) for i in range(41)]
+    dr.polygon(dome + [Q(x0 + L, c), Q(x0, c)], fill=(196, 178, 140), outline=ink)
+    for lx in (x0 + 0.06, x0 + 0.315):
+        dr.rectangle([*Q(lx - 0.02, c + 0.01), *Q(lx + 0.02, 0.0)], fill=(214, 206, 190), outline=ink, width=2)
+    dr.rectangle([*Q(x0 + L, c + 0.07), *Q(x0 + L + 0.11, c + 0.04)], fill=(214, 206, 190), outline=ink, width=2)
     dr.rectangle([*Q(0.80 - 0.04, nums['ring_top_m']), *Q(0.80 + 0.04, nums['lantern_base_m'])], outline=(176, 140, 70), width=3)
     dr.ellipse([*Q(0.795, nums['flame_m'] + 0.01), *Q(0.805, nums['flame_m'] - 0.01)], fill=(240, 170, 70))
     dr.text(Q(0.55, 1.0), '1:10 — yan yana / the pair', fill=ink, font=fs)
-    dr.text(Q(0.55, 0.85), 'alev / flame %.2f m (incik / shin)' % nums['flame_m'], fill=(200, 120, 40), font=fs)
-    dr.text(Q(0.55, 0.72), 'halka / ring %.2f m' % nums['ring_top_m'], fill=ink, font=fs)
+    dr.text(Q(0.55, 0.85), ('alev / flame %.2f m (incik / shin)' % nums['flame_m']).replace('.', ','), fill=(200, 120, 40), font=fs)
+    dr.text(Q(0.55, 0.72), ('halka / ring %.2f m' % nums['ring_top_m']).replace('.', ','), fill=ink, font=fs)
 
 
 def main():

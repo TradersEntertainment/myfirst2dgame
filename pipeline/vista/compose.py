@@ -15,7 +15,7 @@ import os
 import numpy as np
 from scipy import ndimage
 
-from . import exr, land, oklab
+from . import exr, land, oklab, paint
 from .build import Cam
 
 import sys
@@ -154,6 +154,9 @@ def load_layer(plates_dir, lid, key_tag):
     if not os.path.exists(p):
         p = os.path.join(plates_dir, '%s__none.exr' % lid)
         if not os.path.exists(p):
+            fb = _FALLBACK.get('dir')
+            if fb and fb != plates_dir:
+                return load_layer(fb, lid, key_tag)
             return None
     d = exr.read(p)
     g = lambda nm, ch: d['ViewLayer.%s.%s' % (nm, ch)]
@@ -167,6 +170,9 @@ def load_layer(plates_dir, lid, key_tag):
         emit=np.stack([g('Emission', c) for c in 'RGB'], -1),
     )
     return out
+
+
+_FALLBACK = {}
 
 
 def unpremult(x, a):
@@ -312,6 +318,7 @@ def sea_layer(cam, dirs, state, keys, spec, env_up):
         sky_ref[rows] = state.sky_rgb(rdir[rows].reshape(-1, 3)).reshape(len(rows), dirs.shape[1], 3)
     body = sp.get('body', [0.010, 0.018, 0.022])
     L = F[..., None] * sky_ref + (1 - F)[..., None] * np.array(body) * env_up / math.pi
+    Lg = np.zeros_like(L)
     # sun/moon glint road (statistical facets), shadowed where the island hides the sun
     for name, kd, ke in keys:
         if kd[2] <= -0.01:
@@ -336,7 +343,8 @@ def sea_layer(cam, dirs, state, keys, spec, env_up):
         if spec.get('sea', {}).get('island_shadow') and name == 'sun':
             sh = sea_sun_shadow(X, Y, kd, hit)
         L = L + (ke[None, None, :] * (glint * sparkle * sh)[..., None])
-    return L, hit, dist, X, Y
+        Lg = Lg + (ke[None, None, :] * (glint * sh)[..., None])
+    return L, hit, dist, X, Y, Lg
 
 
 def sea_sun_shadow(X, Y, kd, hit, step=250.0, n=140):
@@ -351,7 +359,9 @@ def sea_sun_shadow(X, Y, kd, hit, step=250.0, n=140):
         t = i * step
         h_ray = t * tan_a + t * t / (2 * land.R_EFF)
         hh = land.relief(Xs + ux * t, Ys + uy * t, detail=False)
-        lit = np.minimum(lit, np.clip((h_ray - hh) / 30.0 + 0.5, 0, 1))
+        # penumbra of the 0.53 deg disc at range t: the road fades over minutes, never as a cut
+        soft = max(30.0, 0.0093 * t)
+        lit = np.minimum(lit, np.clip((h_ray - hh) / soft + 0.5, 0, 1))
     lit = np.where(Hs, lit, 1.0)
     full = ndimage.zoom(lit, sub, order=1)[:X.shape[0], :X.shape[1]]
     pad = np.ones(X.shape)
@@ -514,6 +524,7 @@ def tone(lin, la, quiet=0.85, gain=1.0, slope=None):
 def compose(spec, plates_dir, date=None, time=None, include=None, exclude=('L2_play',), with_stars=True,
             overrides=None):
     """Returns dict(final=HxWx3 display-linear, layers=[(id, rgba display)], sky=..., meta=...)."""
+    _FALLBACK['dir'] = spec.get('_plates_fallback')
     meta = json.load(open(os.path.join(plates_dir, 'plates.json')))
     cam = Cam(meta['camera'], meta['width'], meta.get('overscan', 0.0))
     spec = dict(spec)
@@ -561,6 +572,17 @@ def compose(spec, plates_dir, date=None, time=None, include=None, exclude=('L2_p
     layers_out = []
     sky_disp = tone(sky_cl, la, quiet, gain)
     sky_disp = sky_grade(sky_disp, dirs, spec.get('grades', {}).get('sky'))
+    pnt = spec.get('paint', {})
+    if pnt.get('sky_lateral'):
+        sky_disp = paint.sky_lateral(sky_disp, pnt['sky_lateral'], cam.w0)
+    if pnt.get('sun'):
+        sky_disp = paint.sun_aureole(sky_disp, dirs, state, pnt['sun'])
+    if pnt.get('moon_legible') and res.get('moon_mask') is not None:
+        mm = res['moon_mask'] > 0.2
+        if mm.any():
+            lab_ = oklab.from_linear(np.maximum(sky_disp, 0))
+            lab_[..., 0] = np.where(mm, np.maximum(lab_[..., 0], lab_[..., 0] + pnt['moon_legible']), lab_[..., 0])
+            sky_disp = np.maximum(oklab.to_linear(lab_), 0)
     layers_out.append(('sky', np.concatenate([sky_disp, np.ones((h, w, 1))], -1)))
     V = spec['atmosphere']['visibility_m']
     kair = np.array(spec['atmosphere'].get('k_rgb', [0.85, 1.0, 1.2]))
@@ -569,7 +591,7 @@ def compose(spec, plates_dir, date=None, time=None, include=None, exclude=('L2_p
     fog = spec.get('fog')
     sea_pos = None
     if spec.get('sea', {}).get('enabled', True):
-        sea_L, sea_hit, sea_d, SX, SY = sea_layer(cam, dirs, state, keys, spec, env_up)
+        sea_L, sea_hit, sea_d, SX, SY, sea_G = sea_layer(cam, dirs, state, keys, spec, env_up)
         t = np.exp(-3.912 * sea_d[..., None] * kair / V)
         sea_L = sea_L * t + hor * (1 - t)
         a = sea_hit.astype(float)
@@ -579,6 +601,13 @@ def compose(spec, plates_dir, date=None, time=None, include=None, exclude=('L2_p
         gs = spec.get('grades', {}).get('sea', {})
         disp = tone(sea_L, la, quiet, gain, slope=gs.get('slope', spec.get('land_slope')))
         disp = grade(disp, a, gs)
+        if pnt.get('sea'):
+            t_ = np.exp(-3.912 * sea_d[..., None] * kair / V)
+            disp = paint.sea_paint(disp, a, sky_disp, dirs, cam, SkyCam(cam), SX, SY, sea_d, sea_G * t_, keys,
+                                   spec, pnt['sea'])
+            bl = add_boats(np.zeros_like(sea_L), cam, spec, state)
+            if bl.max() > 0:
+                disp = disp + tone(bl, la, quiet, gain)
         layers_out.append(('L8_sea', np.concatenate([disp * a[..., None], a[..., None]], -1)))
         sea_pos = np.stack([SX, SY, -land.apparent_drop(sea_d)], -1)
     # --- land layers, far to near
@@ -605,6 +634,7 @@ def compose(spec, plates_dir, date=None, time=None, include=None, exclude=('L2_p
         dist = np.linalg.norm(dvec, axis=-1)
         n = lay['n']
         E = np.zeros(alb.shape)
+        Ek = np.zeros(alb.shape)
         plate_dir = np.array(meta['lights'][0]) if meta.get('lights') else None
         if keys and lay['dd'] is not None and plate_dir is not None and float(np.dot(keys[0][1], plate_dir)) > 0.99:
             kd = keys[0][1]
@@ -613,6 +643,7 @@ def compose(spec, plates_dir, date=None, time=None, include=None, exclude=('L2_p
             c = np.percentile(lay['dd'][m] / ndl[m], 97) if m.sum() > 100 else 1.0
             shad = np.clip(lay['dd'] / max(c, 1e-6), 0, 1.2)
             E += keys[0][2][None, None, :] * shad[..., None]
+            Ek = E.copy()
         ao = ndimage.gaussian_filter(lay['ao'] * A, 1.0) / np.maximum(ndimage.gaussian_filter(A, 1.0), 1e-3)
         ao = np.clip(ao, 0, 1) ** spec.get('ao_power', 1.0)
         Esky = lookup_env(table, n)
@@ -697,6 +728,11 @@ def compose(spec, plates_dir, date=None, time=None, include=None, exclude=('L2_p
         if r:
             disp = kuwahara(disp, A, r)
         disp = grade(disp, A, g)
+        keyfrac = (Ek @ LUM) / np.maximum(E @ LUM, 1e-9)
+        disp = paint.layer_extras(disp, A, g, dict(alb=alb, n=n, pos=pos, keyfrac=keyfrac, keys=keys, cam=cam,
+                                                   dirs=dirs, w0=cam.w0))
+        if g.get('flags'):
+            disp = paint.flags(disp, A, em, pos, cam, g['flags'])
         if Lwin.max() > 0:
             win = np.maximum(tone(L + Lwin, la, quiet, gain, slope=sl) - tone(L, la, quiet, gain, slope=sl), 0)
             disp = disp + win
@@ -829,6 +865,25 @@ def add_layer_extras(L, A, lid, cam, spec, meta, state, keys, env_up, hor, V, ka
                 an = g + a0 * (1 - g)
                 L[y0:y1, x0:x1] = (L[y0:y1, x0:x1] * (a0 * (1 - g))[..., None] + Lsm[k] * g[..., None]) / np.maximum(an, 1e-4)[..., None]
                 A[y0:y1, x0:x1] = an
+    # door lamps: one per house of this layer (anchored under its chimney), a fraction lit
+    dl = spec.get('door_lamps')
+    if dl and lid in dl.get('layers', []):
+        for c in meta.get('chimneys', []):
+            if c['layer'] != lid or c['kind'] == 'press':
+                continue
+            hsh = (math.sin(c['pos'][0] * 39.3467 + c['pos'][1] * 11.135) * 24634.6345) % 1.0
+            if hsh > dl.get('fraction', 1.0):
+                continue
+            P = np.array([[c['pos'][0], c['pos'][1], c['pos'][2] - dl.get('below', 5.5)]])
+            px, py, z, d = cam.project(P)
+            ix, iy = int(round(px[0])), int(round(py[0]))
+            if not (0 <= ix < w and 0 <= iy < h):
+                continue
+            if A[iy, ix] > 0.5 and dist[iy, ix] < d[0] - max(4.0, 0.02 * d[0]):
+                continue
+            tt = math.exp(-3.912 * d[0] / V)
+            L[iy, ix] = L[iy, ix] * 0.2 + TUNGSTEN * dl.get('nits', 12.0) * tt
+            A[iy, ix] = 1.0
     # the minaret's balcony ring (Ramadan)
     rg = meta.get('ring')
     if rg and spec.get('ring_lit') and rg['layer'] == lid:

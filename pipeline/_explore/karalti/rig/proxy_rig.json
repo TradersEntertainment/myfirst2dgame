@@ -167,9 +167,9 @@
       1.4
      ],
      "tail": [
-      0.19,
+      0.3764,
       -0.0,
-      1.11
+      1.1778
      ]
     },
     {
@@ -181,65 +181,65 @@
       1.4
      ],
      "tail": [
-      -0.19,
+      -0.3764,
       -0.0,
-      1.11
+      1.1778
      ]
     },
     {
      "name": "lowerarm_l",
      "parent": "upperarm_l",
      "head": [
-      0.19,
+      0.3764,
       -0.0,
-      1.11
+      1.1778
      ],
      "tail": [
-      0.19,
+      0.5435,
       -0.0,
-      0.85
+      0.9787
      ]
     },
     {
      "name": "lowerarm_r",
      "parent": "upperarm_r",
      "head": [
-      -0.19,
+      -0.3764,
       -0.0,
-      1.11
+      1.1778
      ],
      "tail": [
-      -0.19,
+      -0.5435,
       -0.0,
-      0.85
+      0.9787
      ]
     },
     {
      "name": "hand_l",
      "parent": "lowerarm_l",
      "head": [
-      0.19,
+      0.5435,
       -0.0,
-      0.85
+      0.9787
      ],
      "tail": [
-      0.19,
+      0.6528,
       -0.0,
-      0.68
+      0.8484
      ]
     },
     {
      "name": "hand_r",
      "parent": "lowerarm_r",
      "head": [
-      -0.19,
+      -0.5435,
       -0.0,
-      0.85
+      0.9787
      ],
      "tail": [
-      -0.19,
+      -0.6528,
       -0.0,
-      0.68
+      0.8484
      ]
     },
     {
@@ -355,7 +355,7 @@
      ]
     }
    ],
-   "vertices": 2531,
+   "vertices": 2583,
    "cloth": {
     "bell": "knee",
     "coat": 0.0,
@@ -735,9 +735,9 @@
       1.45
      ],
      "tail": [
-      0.175,
+      0.3743,
       0.015,
-      1.14
+      1.2125
      ]
     },
     {
@@ -749,65 +749,65 @@
       1.45
      ],
      "tail": [
-      -0.175,
+      -0.3743,
       0.015,
-      1.14
+      1.2125
      ]
     },
     {
      "name": "lowerarm_l",
      "parent": "upperarm_l",
      "head": [
-      0.175,
+      0.3743,
       0.015,
-      1.14
+      1.2125
      ],
      "tail": [
-      0.175,
+      0.5478,
       0.015,
-      0.87
+      1.0057
      ]
     },
     {
      "name": "lowerarm_r",
      "parent": "upperarm_r",
      "head": [
-      -0.175,
+      -0.3743,
       0.015,
-      1.14
+      1.2125
      ],
      "tail": [
-      -0.175,
+      -0.5478,
       0.015,
-      0.87
+      1.0057
      ]
     },
     {
      "name": "hand_l",
      "parent": "lowerarm_l",
      "head": [
-      0.175,
+      0.5478,
       0.015,
-      0.87
+      1.0057
      ],
      "tail": [
-      0.175,
+      0.6635,
       0.015,
-      0.69
+      0.8678
      ]
     },
     {
      "name": "hand_r",
      "parent": "lowerarm_r",
      "head": [
-      -0.175,
+      -0.5478,
       0.015,
-      0.87
+      1.0057
      ],
      "tail": [
-      -0.175,
+      -0.6635,
       0.015,
-      0.69
+      0.8678
      ]
     },
     {
@@ -1289,9 +1289,9 @@
       1.47
      ],
      "tail": [
-      0.18,
+      0.3857,
       0.015,
-      1.15
+      1.2249
      ]
     },
     {
@@ -1303,65 +1303,65 @@
       1.47
      ],
      "tail": [
-      -0.18,
+      -0.3857,
       0.015,
-      1.15
+      1.2249
      ]
     },
     {
      "name": "lowerarm_l",
      "parent": "upperarm_l",
      "head": [
-      0.18,
+      0.3857,
       0.015,
-      1.15
+      1.2249
      ],
      "tail": [
-      0.18,
+      0.5657,
       0.015,
-      0.87
+      1.0104
      ]
     },
     {
      "name": "lowerarm_r",
      "parent": "upperarm_r",
      "head": [
-      -0.18,
+      -0.3857,
       0.015,
-      1.15
+      1.2249
      ],
      "tail": [
-      -0.18,
+      -0.5657,
       0.015,
-      0.87
+      1.0104
      ]
     },
     {
      "name": "hand_l",
      "parent": "lowerarm_l",
      "head": [
-      0.18,
+      0.5657,
       0.015,
-      0.87
+      1.0104
      ],
      "tail": [
-      0.18,
+      0.6878,
       0.015,
-      0.68
+      0.8648
      ]
     },
     {
      "name": "hand_r",
      "parent": "lowerarm_r",
      "head": [
-      -0.18,
+      -0.5657,
       0.015,
-      0.87
+      1.0104
      ],
      "tail": [
-      -0.18,
+      -0.6878,
       0.015,
-      0.68
+      0.8648
      ]
     },
     {
@@ -1829,9 +1829,9 @@
       1.297
      ],
      "tail": [
-      0.155,
+      0.3286,
       0.015,
-      1.027
+      1.0902
      ]
     },
     {
@@ -1843,65 +1843,65 @@
       1.297
      ],
      "tail": [
-      -0.155,
+      -0.3286,
       0.015,
-      1.027
+      1.0902
      ]
     },
     {
      "name": "lowerarm_l",
      "parent": "upperarm_l",
      "head": [
-      0.155,
+      0.3286,
       0.015,
-      1.027
+      1.0902
      ],
      "tail": [
-      0.155,
+      0.4828,
       0.015,
-      0.787
+      0.9063
      ]
     },
     {
      "name": "lowerarm_r",
      "parent": "upperarm_r",
      "head": [
-      -0.155,
+      -0.3286,
       0.015,
-      1.027
+      1.0902
      ],
      "tail": [
-      -0.155,
+      -0.4828,
       0.015,
-      0.787
+      0.9063
      ]
     },
     {
      "name": "hand_l",
      "parent": "lowerarm_l",
      "head": [
-      0.155,
+      0.4828,
       0.015,
-      0.787
+      0.9063
      ],
      "tail": [
-      0.155,
+      0.5857,
       0.015,
-      0.627
+      0.7838
      ]
     },
     {
      "name": "hand_r",
      "parent": "lowerarm_r",
      "head": [
-      -0.155,
+      -0.4828,
       0.015,
-      0.787
+      0.9063
      ],
      "tail": [
-      -0.155,
+      -0.5857,
       0.015,
-      0.627
+      0.7838
      ]
     },
     {
@@ -2223,58 +2223,58 @@
   {
    "figure": "rahmi_living",
    "bones": 25,
-   "max_skin_error_m": 1.2e-05,
+   "max_skin_error_m": 1.5e-05,
    "max_bone_length_change_m": 0.0
   },
   {
    "figure": "rahmi_karalti",
    "bones": 25,
-   "max_skin_error_m": 3.2e-05,
+   "max_skin_error_m": 1.2e-05,
    "max_bone_length_change_m": 0.0
   },
   {
    "figure": "cevdet_living",
    "bones": 26,
-   "max_skin_error_m": 1.4e-05,
+   "max_skin_error_m": 4e-06,
    "max_bone_length_change_m": 0.0
   },
   {
    "figure": "cevdet_karalti",
    "bones": 26,
-   "max_skin_error_m": 0.000122,
+   "max_skin_error_m": 1.8e-05,
    "max_bone_length_change_m": 0.0
   },
   {
    "figure": "hilmi_living",
    "bones": 25,
-   "max_skin_error_m": 1.2e-05,
+   "max_skin_error_m": 8e-06,
    "max_bone_length_change_m": 0.0
   },
   {
    "figure": "hilmi_karalti",
    "bones": 25,
-   "max_skin_error_m": 5.6e-05,
+   "max_skin_error_m": 8e-06,
    "max_bone_length_change_m": 0.0
   },
   {
    "figure": "meliha_living",
    "bones": 24,
-   "max_skin_error_m": 6e-06,
+   "max_skin_error_m": 4e-06,
    "max_bone_length_change_m": 0.0
   },
   {
    "figure": "meliha_karalti",
    "bones": 24,
-   "max_skin_error_m": 2.8e-05,
+   "max_skin_error_m": 9e-06,
    "max_bone_length_change_m": 0.0
   }
  ],
  "no_feet_check": [
   {
    "figure": "rahmi",
-   "bell_top_z": 0.509,
-   "shell_min_z": 0.481,
-   "shell_vertices_below_bell_top": 24,
+   "bell_top_z": 0.698,
+   "shell_min_z": 0.67,
+   "shell_vertices_below_bell_top": 14,
    "outside_bell": 0,
    "no_feet": true
   },
@@ -2296,9 +2296,9 @@
   },
   {
    "figure": "meliha",
-   "bell_top_z": 0.516,
-   "shell_min_z": 0.486,
-   "shell_vertices_below_bell_top": 38,
+   "bell_top_z": 0.656,
+   "shell_min_z": 0.632,
+   "shell_vertices_below_bell_top": 32,
    "outside_bell": 0,
    "no_feet": true
   }

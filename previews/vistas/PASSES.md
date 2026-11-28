@@ -57,8 +57,19 @@ Every pass below was looked at. Pictures of early passes are in `/tmp/sunturn-vi
    irregular courses; groves thinned with clearings and size ±30 %; flank Kuwahara 3.
 4. **C4** (1920) still showed big stepped walls: the town generator built garden walls along the rows inside
    the lane's opening, between the camera and the play plane → removed there; rebuilt.
-5. **Final** `study_c_morning.jpg` (08:05) and `study_c_0930.jpg` (09:30, 960 wide: sun-time map with the later
-   sun; frost gone where the sun has been).
+5. **C5 / final** `study_c_morning.jpg` (08:05) and `study_c_0930.jpg` (09:30, 960 wide). **Not solved:** the
+   layer sheet shows the big stepped wall is the near layer's own garden wall — `near._wall_run` drops each
+   segment's base to the lowest ground under it and the lane falls steeply toward the camera, so a 0.75 m wall
+   becomes a 2–4 m stepped retaining wall; and the L4 terrain band shows saw-tooth dark wedges (the terrace
+   function folding on the steep slope right of the lane). Both are geometry bugs to fix before the next pass.
+
+## Parallax (plates re-projected on their own relief, camera moved 0/10/20/30 m along the street)
+- (a) `study_a_0517_parallax.jpg`: the square's plane and kiosk sweep across, the quarter slides less, the cape
+  hardly moves — convincing. Tears 0.2 / 0.4 / 0.6 / 1.0 % of the frame, all at roof edges and behind the
+  plane tree (disocclusions a single plate cannot hold); ~0.2 % is a false positive of the detector at the
+  skyline. Mid layers (< 60 m) belong to engine geometry, not plates.
+- (b) `study_b_gurup_parallax.jpg`: 0 % (sea, island and plain only; framers excluded).
+- (c) `study_c_morning_parallax.jpg`: 0.05–0.4 %.
 
 ## Costs on this machine (2 threads of a shared 4-core CPU, nice 10)
 | study | build 960 × 16 | build 1920 × 16 | compose + sheets 1920 |

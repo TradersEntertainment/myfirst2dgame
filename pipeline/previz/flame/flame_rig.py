@@ -148,7 +148,7 @@ def smoke_mat(name):
     sep = nt.nodes.new('ShaderNodeSeparateColor')
     nt.links.new(at.outputs['Color'], sep.inputs[0])
     df = nt.nodes.new('ShaderNodeBsdfDiffuse')
-    df.inputs['Color'].default_value = (0.62, 0.62, 0.64, 1)
+    df.inputs['Color'].default_value = (0.80, 0.80, 0.82, 1)
     tl = nt.nodes.new('ShaderNodeBsdfTranslucent')
     tl.inputs['Color'].default_value = (0.55, 0.55, 0.58, 1)
     mx0 = nt.nodes.new('ShaderNodeMixShader'); mx0.inputs['Fac'].default_value = 0.6
@@ -277,7 +277,7 @@ class FlameRig:
             ob.location = S2B(self.base) + Vector((0, dz, 0))
             ob.visible_shadow = False
             ob.visible_diffuse = False
-            ob.visible_glossy = False
+            ob.visible_glossy = layer == 'body'
             ob.visible_transmission = False
             self.imgs[layer], self.cards[layer] = img, ob
         # the light (the flame's centroid; follows the lean)
@@ -292,6 +292,9 @@ class FlameRig:
             col = srgb('#FF8A3D')
         ld.color = col
         self.light = link(bpy.data.objects.new(name + '_light', ld))
+        # the light's own sphere must never be seen through the glass: it IS the blob/bulb of KF1 pass 10
+        self.light.visible_transmission = False
+        self.light.visible_glossy = False          # reflections show the flame card instead
         self.light_radius = light_radius
         if light_radius:
             _window(ld, light_radius)
@@ -396,15 +399,17 @@ def _window(ld, radius):
 
 
 # ------------------------------------------------------------------------------------------------ props
-GLASS_NITS = {'panes': 6.0, 'collar': 5.0, 'chimney': 2.5}
-GLASS_FALLOFF = {'panes': 0.07, 'collar': 0.03, 'chimney': 0.035}
+GLASS_NITS = {'panes': 3.5, 'collar': 4.0, 'chimney': 2.0}
+GLASS_FALLOFF = {'panes': 0.16, 'collar': 0.05, 'chimney': 0.09}
 
 
 def _band_glass(rig, name, falloff=None, floor=0.25, nits=None):
     band = fm.BANDS[rig.band] if rig.band else '#FFE6C8'
     kind = rig.c['glass']
     c = S2B((rig.base.x, rig.base.y + 0.45 * rig.c['H'], rig.base.z))
-    m, h = glass_band_mat(name, band, nits if nits is not None else GLASS_NITS[kind], tuple(c),
+    if nits is None:
+        nits = 2.2 if rig.ftype == 'lokum' else GLASS_NITS[kind]
+    m, h = glass_band_mat(name, band, nits, tuple(c),
                           falloff=falloff or GLASS_FALLOFF[kind], floor=floor)
     rig.glass.append(h)
     return m
@@ -417,7 +422,7 @@ def build_prop(rig, prop_pos=None):
     if t in ('lantern', 'lokum'):
         aid, dy = ('sat_door_lantern', 0.117) if t == 'lantern' else ('cmn_lokum_lantern', 0.049)
         ob = asset(aid, (b.x, b.y - dy, b.z))
-        gm = _band_glass(rig, rig.ftype + '_glass', floor=0.2)
+        gm = _band_glass(rig, rig.ftype + '_glass', floor=0.45)
         for slot in ob.material_slots:
             nm = slot.material.name.split('.')[0] if slot.material else ''
             if nm.startswith('glass'):
@@ -446,6 +451,7 @@ def build_prop(rig, prop_pos=None):
         hinge = link(bpy.data.objects.new('pole_hinge', None))
         hinge.location = S2B((b.x, b.y + 0.002, b.z + 0.024))
         lid = mesh_ob('pole_lid', lid_me, brass, parent=hinge)
+        lid.visible_shadow = False        # the open lid stands behind the flame: it must not shadow the wall
         rig.hood = hinge
         # the forged hook beside the cup
         bm = bmesh.new()
@@ -469,7 +475,7 @@ def build_prop(rig, prop_pos=None):
         lathe('lamp_font', [(0.0, 0.0), (0.035, 0.002), (0.042, 0.025), (0.030, 0.045), (0.012, 0.052), (0.0, 0.053)],
               brass, (b.x, b.y - 0.062, b.z))
         cyl('lamp_burner', 0.016, 0.014, brass, (b.x, b.y - 0.012, b.z), segs=14)
-        gm = _band_glass(rig, 'lamp_chimney', floor=0.10)
+        gm = _band_glass(rig, 'lamp_chimney', floor=0.35)
         lathe('lamp_chimney', [(0.020, 0.0), (0.030, 0.012), (0.036, 0.035), (0.032, 0.06), (0.019, 0.085),
                                (0.016, 0.12), (0.017, 0.15)], gm, (b.x, b.y - 0.004, b.z), segs=24)
         # the pierced-tin crown (the numeral's piercings are not cut in this look-dev)

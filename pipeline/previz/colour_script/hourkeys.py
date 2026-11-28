@@ -104,11 +104,11 @@ def sky_key(sun_alt, morning, moon_alt=-90.0, moon_illum=0.0, override=None, ove
             lab = mix(lab, key_lab("N1"), w)
             desc += " + moon w=%.2f" % w
     if overcast:
-        # a lodos day under rain: every far L-step to the sky halved (VISTAS_DRAFT 4.2 note), chroma pulled 75 % to a lead grey (C 0.014, h 255),
+        # a lodos day under rain: every far L-step to the sky halved (VISTAS_DRAFT 4.2 note), chroma pulled 75 % to a lead grey (C 0.030, h 255),
         # the whole sky a stop darker (cloud base); a block-out rule of ours, not the vista team's
         hN = lab[COLS.index("hN")].copy()
         lab = lab.copy()
-        grey = np.array([math.cos(math.radians(255)), math.sin(math.radians(255))]) * 0.014  # lead-grey cloud
+        grey = np.array([math.cos(math.radians(255)), math.sin(math.radians(255))]) * 0.030  # lead-blue cloud base
         for i in range(len(COLS)):
             lab[i, 0] = 0.5 * (lab[i, 0] + hN[0])
             lab[i, 1:] = 0.25 * lab[i, 1:] + 0.75 * grey

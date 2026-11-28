@@ -20,7 +20,14 @@ biri yeni (dedenin defterinde: *"Lokum'un camı çatladı, değiştirdim"*). Fen
 deri eyerin üstünde durur, iki kayış köprünün (ön ve arka bacak arası) üstünden geçip karnın altında,
 sol yanda tokalanır; bacaklara, başa, kuyruğa dokunmaz, hayvan rahatça yürür ve içine çekilir. Eski mum
 damlaları yalnızca keçede, asla hayvanın üstünde. Sağ yanda bezelye kadar bir zil: yürürken çınlar,
-oturunca susar.
+oturunca susar. Fener iki küçük tokayla eyerdeki çanağa bağlı: tokalar çözülür, fener halkasından tutulup
+tek başına taşınır. **Hayvan asla fenerinden kaldırılmaz.** Mum dibi bir yuvaya geçmeli; eskisi bıçak ucuyla
+sökülür, yenisi kapıdan sokulur.
+
+**Kapak:** Lokum ekranın sağına bakar; fenerin kapısı sağ yanında, yani Lale'ye ve bize dönük. Çentik
+kapakta görünmez (bulunur, gösterilmez). Bu gece yapılan kaba kapak denemesi bir sorun buldu: kibrit,
+fenerin tepesinden ~36 cm yüksekte kalıyor; Lale'nin diz çöküşü feneri bu boyda yakmaya yetmiyor
+(karar yönetmende).
 
 **Mevsim gerçeği:** Ekim–Kasım 2004'te, Ege'de bir tosbağa sabah soğukta ağırdır, güneşte ısınmadan
 yürümez; sonbaharda iştahı azalır (Hilmi'nin marul kavgası bu yüzden doğru); Kasım ortasında kış uykusunun
@@ -30,8 +37,10 @@ eşiğindedir. Saatler 31 Ekim'de geri alınır; o almaz.
 yok), oyun sırasında kucakta taşınmaz.
 
 **Sıradaki:** Bilgisayarındaki yardımcı, üç farklı tarifle üç model üretecek (+ yedek bir fener gövdesi;
-4–7 işlem). Sonra burada, kendi ışığımızda panolar ve kör izleyiciler; doğru türü veren seçilir. İskelet ve
+4–7 işlem). Sonra burada, kendi ışığımızda panolar ve beş kör izleyici (yönetmen başlatır); doğru türü
+veren seçilir. O zamana kadar 1. aşama bitmiş sayılmaz. İskelet ve
 gerçek kaplumbağa yürüyüşü ikinci aşamada.
 
 *(English: the owner's half page for LOKUM.md: who he is, why the test model is the wrong species, the
-right anatomy, the lantern and harness, the season, what he never does, what happens next.)*
+right anatomy, the lantern and harness, how the lantern comes off and the candle is changed, the cover's facing and the
+flame-height problem it found, the season, what he never does, what happens next.)*

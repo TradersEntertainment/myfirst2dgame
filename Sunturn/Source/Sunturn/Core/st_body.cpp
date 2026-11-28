@@ -659,44 +659,108 @@ void footsteps(BodyMotion& s, const BodyTuning& t, float moved, BodyEvents& out)
     }
 }
 
-// A14.2 the foothold set back from the ends of its ground (box width + foothold_setback inside; a
-// flat segment is extended over the flat safe segments that continue it at the same height); ground
-// too short for that gives its middle. A sloped segment keeps the feet on it.
+// A14.2 the foothold set back from every brink (the director's decision 5, 2026-11-27/28).
+// The safe ground around the landing is the flat safe floor at its height, extended over the flat
+// safe segments that continue it seamlessly and cut where a void volume stands on it. Each end of
+// that span is a BRINK unless ground she can stand on continues it (unsafe ground counts: she can
+// stand there, it only is no foothold) or a wall rises there. The foothold keeps box_width +
+// foothold_setback from each brink and half the box from any other end (the box stays on safe
+// ground); where that does not fit it goes as far from the brink as the span allows (the middle
+// between two brinks). A sloped segment keeps the feet on it, with the same rule over its own ends.
+
+// Extends [xl, xr] over the flat usable floors at height y that continue it seamlessly.
+void extend_flat(const Collision& c, float y, bool safe_only, float& xl, float& xr) {
+    for (std::size_t pass = 0; pass < c.segments.size(); ++pass) {
+        bool grew = false;
+        for (const CollisionSegment& o : c.segments) {
+            if (o.a.y != o.b.y || o.a.y != y || !blocks_body(o) || !collision_segment_usable(o)) continue;
+            if (o.kind == SegmentKind::OneWay || (safe_only && !o.safe)) continue;
+            if (o.a.x == o.b.x) continue;
+            const float ol = seg_min_x(o);
+            const float orr = seg_max_x(o);
+            if (ol < xl && orr >= xl) {
+                xl = ol;
+                grew = true;
+            }
+            if (orr > xr && ol <= xr) {
+                xr = orr;
+                grew = true;
+            }
+        }
+        if (!grew) break;
+    }
+}
+
+// Cuts [xl, xr] (which holds x) where a void volume covers feet standing at height y; marks the cut
+// ends as brinks.
+void cut_by_voids(const Collision& c, float x, float y, float& xl, float& xr, bool& brink_l, bool& brink_r) {
+    for (const CollisionBox& b : c.voids) {
+        if (!collision_box_usable(b)) continue;
+        if (y < b.lo.y || y > b.hi.y || b.hi.x < xl || b.lo.x > xr) continue;
+        if (b.hi.x <= x && b.hi.x >= xl) {
+            xl = b.hi.x;
+            brink_l = true;
+        } else if (b.lo.x >= x && b.lo.x <= xr) {
+            xr = b.lo.x;
+            brink_r = true;
+        }
+    }
+}
+
+// A wall rising at x from the floor at height y, taller than a step.
+bool wall_rises_at(const Collision& c, float x, float y, float rise) {
+    for (const CollisionSegment& o : c.segments) {
+        if (o.a.x != o.b.x || !blocks_body(o) || !collision_segment_usable(o) || o.kind == SegmentKind::OneWay) continue;
+        if (std::fabs(o.a.x - x) > 1.0e-4f) continue;
+        const float lo = min_of(o.a.y, o.b.y);
+        const float hi = max_of(o.a.y, o.b.y);
+        if (lo <= y + 1.0e-4f && hi >= y + rise) return true;
+    }
+    return false;
+}
+
 Vec2 set_back_foothold(const Collision& c, const BodyTuning& t, Vec2 at, std::int32_t seg_index) {
     if (seg_index < 0 || static_cast<std::size_t>(seg_index) >= c.segments.size()) return at;
     const CollisionSegment& seg = c.segments[static_cast<std::size_t>(seg_index)];
     const float margin = t.p.box_width + t.p.foothold_setback;
-    float xl = seg_min_x(seg);
-    float xr = seg_max_x(seg);
-    // the ends of the ground, not of one segment: walk over flat floors that continue it seamlessly
-    // (two blocks side by side at one height are two segments)
-    if (seg.a.y == seg.b.y) {
-        for (std::size_t pass = 0; pass < c.segments.size(); ++pass) {
-            bool grew = false;
-            for (const CollisionSegment& o : c.segments) {
-                if (o.a.y != o.b.y || o.a.y != seg.a.y || !blocks_body(o) || !collision_segment_usable(o) || !o.safe) continue;
-                if (o.kind == SegmentKind::OneWay) continue;
-                const float ol = seg_min_x(o);
-                const float orr = seg_max_x(o);
-                if (ol < xl && orr >= xl) {
-                    xl = ol;
-                    grew = true;
-                }
-                if (orr > xr && ol <= xr) {
-                    xr = orr;
-                    grew = true;
-                }
-            }
-            if (!grew) break;
-        }
+    const float hw = 0.5f * t.p.box_width;
+    const bool flat = seg.a.y == seg.b.y;
+    // the safe span and the span she can stand on (safe or not), both cut by voids
+    float sl = seg_min_x(seg);
+    float sr = seg_max_x(seg);
+    float wl = sl;
+    float wr = sr;
+    if (flat) {
+        extend_flat(c, seg.a.y, true, sl, sr);
+        extend_flat(c, seg.a.y, false, wl, wr);
     }
+    bool void_l = false;
+    bool void_r = false;
+    cut_by_voids(c, at.x, at.y, sl, sr, void_l, void_r);
+    bool wvoid_l = false;
+    bool wvoid_r = false;
+    cut_by_voids(c, at.x, at.y, wl, wr, wvoid_l, wvoid_r);
+    const float rise = t.p.step_up;
+    const bool brink_l = void_l || (!(wl < sl - 1.0e-4f) && !(flat && wall_rises_at(c, sl, seg.a.y, rise)));
+    const bool brink_r = void_r || (!(wr > sr + 1.0e-4f) && !(flat && wall_rises_at(c, sr, seg.a.y, rise)));
+    const float lo = sl + (brink_l ? margin : hw);
+    const float hi = sr - (brink_r ? margin : hw);
+    const float mid = 0.5f * (sl + sr);
     float x = at.x;
-    if (xr - xl < 2.0f * margin) {
-        x = 0.5f * (xl + xr);
+    if (lo <= hi) {
+        x = clamp_of(x, lo, hi);
+    } else if (brink_r && !brink_l) {
+        x = min_of(sl + hw, mid);
+    } else if (brink_l && !brink_r) {
+        x = max_of(sr - hw, mid);
     } else {
-        x = clamp_of(x, xl + margin, xr - margin);
+        x = mid;
     }
     if (x == at.x) return at;
+    if (x < seg_min_x(seg) || x > seg_max_x(seg)) {
+        // on a neighbouring safe segment of the same flat floor
+        return Vec2{x, seg.a.y};
+    }
     return Vec2{x, floor_y_at(seg, x)};
 }
 
@@ -877,6 +941,20 @@ void step_mantle(BodyMotion& s, const BodyInput& in, const BodyTuning& t, const 
     }
 }
 
+// Where she is put down (place_body, the respawn) begins a safe stretch on that very spot: the
+// stretch would otherwise begin where her first step took her, and each placement would move the
+// foothold one step's walk on (toward the brink, when the stick is held toward it).
+void seed_stretch(BodyMotion& s, const Collision& c) {
+    s.safe_steps = 0;
+    if (s.phase != BodyPhase::Grounded || s.support < 0 || static_cast<std::size_t>(s.support) >= c.segments.size()) return;
+    const CollisionSegment& seg = c.segments[static_cast<std::size_t>(s.support)];
+    const Vec2 v = seg_velocity(seg);
+    if (!seg.safe || v.x != 0.0f || v.y != 0.0f) return;
+    s.safe_steps = 1;
+    s.safe_start = s.pos;
+    s.safe_start_seg = s.support;
+}
+
 void step_void(BodyMotion& s, const BodyTuning& t, const Collision& c, BodyEvents& out) {
     if (s.phase_steps < counter_cap) ++s.phase_steps;
     if (s.phase_steps < t.p.void_cut_steps) return;
@@ -887,6 +965,13 @@ void step_void(BodyMotion& s, const BodyTuning& t, const Collision& c, BodyEvent
     s.safe_steps = 0;
     s.stored_left = 0;
     s.down_steps = 0;
+    // The respawn step begins the next safe stretch at the foothold itself: the stretch would
+    // otherwise begin where the first step after the respawn took her, and each cut would bring the
+    // foothold a step's walk nearer the brink (the creep the verifier measured, 2 mm per cut).
+    seed_stretch(s, c);
+    // The stick held through the cut moves her no more until it is let go: she does not walk
+    // straight back into the void she fell in (decision 5).
+    s.move_latched = true;
     emit(out, BodyEventKind::Respawned, 0, 0.0f, s.pos, s.support);
 }
 
@@ -1236,6 +1321,7 @@ void place_body(BodyMotion& s, Vec2 feet, const BodyTuning& t, const Collision& 
         s.support_safe = c.segments[static_cast<std::size_t>(su.seg)].safe;
         s.foothold = s.pos;
         s.ground_ref_y = s.pos.y;
+        body_detail::seed_stretch(s, c);
     } else {
         s.phase = BodyPhase::Airborne;
         s.arc = ArcKind::None;
@@ -1244,7 +1330,15 @@ void place_body(BodyMotion& s, Vec2 feet, const BodyTuning& t, const Collision& 
 
 void step_body(BodyMotion& s, const BodyInput& raw, const BodyTuning& t, const Collision& c, BodyEvents& out) {
     out.clear();
-    const BodyInput in = body_detail::sanitize(raw);
+    BodyInput in = body_detail::sanitize(raw);
+    if (s.move_latched) {
+        // after a void cut, the held stick waits for a release (step_void)
+        if (in.move == 0.0f) {
+            s.move_latched = false;
+        } else {
+            in.move = 0.0f;
+        }
+    }
     ++s.step;
     body_detail::age_buffers(s, t);
     body_detail::register_presses(s, in);
@@ -1468,6 +1562,7 @@ std::uint64_t body_digest(const BodyMotion& s) {
     h.i32(s.safe_steps);
     h.v2(s.safe_start);
     h.i32(s.safe_start_seg);
+    h.b(s.move_latched);
     h.v2(s.void_entry);
     h.i32(static_cast<std::int32_t>(s.last_landing));
     h.f(s.last_landing_speed);

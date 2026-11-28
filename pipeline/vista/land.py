@@ -191,6 +191,13 @@ def terraces(x, y, h):
     y = np.asarray(y, dtype=np.float64)
     band = smoothstep(120.0, 170.0, h) * (1 - smoothstep(430.0, 520.0, h))
     band = band * smoothstep(-1300.0, -1000.0, x)
+    # no terraces where the hill is too steep to hold them (there the slope is maquis and rock): a
+    # 3 m riser on a 35 deg slope folds into saw-teeth on the mesh (critique 2026-11-28)
+    e = 2.0
+    hx = relief(x + e, y) - relief(x - e, y)
+    hy = relief(x, y + e) - relief(x, y - e)
+    slope = np.hypot(hx, hy) / (2 * e)
+    band = band * (1 - smoothstep(0.42, 0.62, slope))
     step = 3.2 * (0.75 + 0.5 * vnoise(x / 70.0, y / 55.0, 21))
     q = h / step + 0.6 * (vnoise(x / 140.0, y / 90.0, 23) - 0.5)
     f = q - np.floor(q)

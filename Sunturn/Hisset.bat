@@ -3,8 +3,8 @@ setlocal EnableExtensions DisableDelayedExpansion
 title Sunturn - his laboratuvari / feel lab
 rem ===========================================================================
 rem  Hisset.bat - starts the FEEL LAB ("his laboratuvari"): the white strip where
-rem  the body is tried by hand (run, jump, landings), a test rig for movement and
-rem  striking, not the look of the game; full-screen, without the editor window:
+rem  the body is tried by hand, a movement test rig, not the look of the game;
+rem  full-screen, without the editor window:
 rem  UnrealEditor.exe Sunturn.uproject -game -fullscreen -SunturnProbeFile=probe_feel
 rem  Build first with Derle.bat. Close: Esc (or Alt+F4). The session is recorded
 rem  to Saved\SunturnFeel_<date>.txt. Engine discovery is the same as in Oyna.bat.
@@ -22,11 +22,11 @@ set "BUILD_REL=Engine\Build\BatchFiles\Build.bat"
 set "EDITOR_REL=Engine\Binaries\Win64\UnrealEditor.exe"
 
 echo.
-echo  his laboratuvari: hareket ve vurus denemesi; oyunun goruntusu degildir
+echo  his laboratuvari: hareket denemesi; oyunun goruntusu degildir
 echo  Tuslar: A/D kos, Shift yuru, Bosluk zipla, Esc cikis
 echo  Duzenek: 1 2 ve 3 4 5 ayar, E basa don, Yukari ok kamera, T titresim, F1 sayilar, F5 feel.json
 echo.
-echo  Feel lab: a movement and striking test rig, not the look of the game.
+echo  Feel lab: a movement test rig, not the look of the game.
 echo  Keys: A/D run, Shift walk, Space jump, Esc quit. Rig: 1 2 and 3 4 5 settings, E back to the start,
 echo  Up camera, T rumble page, F1 live numbers, F5 reload feel.json.
 echo.

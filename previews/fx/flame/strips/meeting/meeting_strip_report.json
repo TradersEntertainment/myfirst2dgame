@@ -1,0 +1,32 @@
+{
+ "title": "Flame strip · meeting",
+ "subtitle": "12 frames, dt 0.1667 s, ['/tmp/sunturn-flame/strip_meeting/f000.png', '/tmp/sunturn-flame/strip_meeting/f001.png', '/tmp/sunturn-flame/strip_meeting/f002.png', '/tmp/sunturn-flame/strip_meeting/f003.png', '/tmp/sunturn-flame/strip_meeting/f004.png', '/tmp/sunturn-flame/strip_meeting/f005.png', '/tmp/sunturn-flame/strip_meeting/f006.png', '/tmp/sunturn-flame/strip_meeting/f007.png', '/tmp/sunturn-flame/strip_meeting/f008.png', '/tmp/sunturn-flame/strip_meeting/f009.png', '/tmp/sunturn-flame/strip_meeting/f010.png', '/tmp/sunturn-flame/strip_meeting/f011.png', '/tmp/sunturn-flame/strip_meeting/f012.png', '/tmp/sunturn-flame/strip_meeting/f013.png', '/tmp/sunturn-flame/strip_meeting/f014.png', '/tmp/sunturn-flame/strip_meeting/f015.png', '/tmp/sunturn-flame/strip_meeting/f016.png', '/tmp/sunturn-flame/strip_meeting/f017.png', '/tmp/sunturn-flame/strip_meeting/f018.png', '/tmp/sunturn-flame/strip_meeting/f019.png', '/tmp/sunturn-flame/strip_meeting/f020.png', '/tmp/sunturn-flame/strip_meeting/f021.png', '/tmp/sunturn-flame/strip_meeting/f022.png', '/tmp/sunturn-flame/strip_meeting/f023.png', '/tmp/sunturn-flame/strip_meeting/f024.png', '/tmp/sunturn-flame/strip_meeting/f025.png', '/tmp/sunturn-flame/strip_meeting/f026.png', '/tmp/sunturn-flame/strip_meeting/f027.png', '/tmp/sunturn-flame/strip_meeting/f028.png', '/tmp/sunturn-flame/strip_meeting/f029.png', '/tmp/sunturn-flame/strip_meeting/f030.png', '/tmp/sunturn-flame/strip_meeting/f031.png', '/tmp/sunturn-flame/strip_meeting/f032.png', '/tmp/sunturn-flame/strip_meeting/f033.png', '/tmp/sunturn-flame/strip_meeting/f034.png', '/tmp/sunturn-flame/strip_meeting/f035.png', '/tmp/sunturn-flame/strip_meeting/f036.png', '/tmp/sunturn-flame/strip_meeting/f037.png', '/tmp/sunturn-flame/strip_meeting/f038.png', '/tmp/sunturn-flame/strip_meeting/f039.png', '/tmp/sunturn-flame/strip_meeting/f040.png', '/tmp/sunturn-flame/strip_meeting/f041.png', '/tmp/sunturn-flame/strip_meeting/f042.png', '/tmp/sunturn-flame/strip_meeting/f043.png', '/tmp/sunturn-flame/strip_meeting/f044.png', '/tmp/sunturn-flame/strip_meeting/f045.png', '/tmp/sunturn-flame/strip_meeting/f046.png', '/tmp/sunturn-flame/strip_meeting/f047.png', '/tmp/sunturn-flame/strip_meeting/f048.png', '/tmp/sunturn-flame/strip_meeting/f049.png', '/tmp/sunturn-flame/strip_meeting/f050.png', '/tmp/sunturn-flame/strip_meeting/f051.png', '/tmp/sunturn-flame/strip_meeting/f052.png', '/tmp/sunturn-flame/strip_meeting/f053.png', '/tmp/sunturn-flame/strip_meeting/f054.png', '/tmp/sunturn-flame/strip_meeting/f055.png', '/tmp/sunturn-flame/strip_meeting/f056.png', '/tmp/sunturn-flame/strip_meeting/f057.png', '/tmp/sunturn-flame/strip_meeting/f058.png', '/tmp/sunturn-flame/strip_meeting/f059.png']",
+ "pass": true,
+ "checks": [],
+ "info": [],
+ "panels": [
+  "contact sheet: 12 frames at fixed dt",
+  "onion skin (all frames; early blue, late orange)",
+  "spacing chart (tracked points; bars = step per frame)",
+  "silhouettes at 194 px (game size), 8 frames · ESTIMATED against the median frame (moving light enters it; give RGBA frames for a gate)",
+  "silhouettes at 40 px (far), native pixels",
+  "timing bar with events"
+ ],
+ "data": {
+  "t": [
+   0.0,
+   0.16667,
+   0.36667,
+   0.53333,
+   0.7,
+   0.9,
+   1.06667,
+   1.26667,
+   1.43333,
+   1.6,
+   1.8,
+   1.96667
+  ],
+  "events": []
+ }
+}

@@ -37,9 +37,9 @@
  "no_feet_check": [
   {
    "figure": "rahmi",
-   "bell_top_z": 0.558,
-   "shell_min_z": 0.564,
-   "shell_vertices_below_bell_top": 0,
+   "bell_top_z": 0.698,
+   "shell_min_z": 0.67,
+   "shell_vertices_below_bell_top": 14,
    "outside_bell": 0,
    "no_feet": true
   },
@@ -59,12 +59,12 @@
    "height_px": 200,
    "body_L_mean": 0.1784,
    "body_L_p05": 0.0725,
-   "body_L_p95": 0.3532,
-   "ring_L_mean": 0.3214,
+   "body_L_p95": 0.3533,
+   "ring_L_mean": 0.3215,
    "ring_wall_L_mean": 0.345,
    "delta_L": 0.1431,
    "delta_L_wall": 0.1666,
-   "edge_minus_core_L": -0.0158,
+   "edge_minus_core_L": -0.0159,
    "hem_fibre_px": 5,
    "width_above_knee": {
     "max_px": 52,
@@ -73,25 +73,26 @@
    }
   },
   "karalti_rahmi": {
-   "pixels": 9498,
+   "pixels": 9995,
    "height_px": 205,
-   "body_L_mean": 0.1606,
-   "body_L_p05": 0.1247,
-   "body_L_p95": 0.2317,
-   "ring_L_mean": 0.3457,
-   "ring_wall_L_mean": 0.3728,
-   "delta_L": 0.1851,
-   "delta_L_wall": 0.2122,
-   "edge_minus_core_L": 0.057,
-   "hem_fibre_px": 16,
+   "body_L_mean": 0.1686,
+   "body_L_p05": 0.1256,
+   "body_L_p95": 0.236,
+   "ring_L_mean": 0.3455,
+   "ring_wall_L_mean": 0.3729,
+   "delta_L": 0.1769,
+   "delta_L_wall": 0.2043,
+   "edge_minus_core_L": 0.0557,
+   "hem_fibre_px": 28,
    "width_above_knee": {
     "max_px": 64,
-    "mean_px": 45.9,
-    "area_above_knee_px": 6783
+    "mean_px": 47.2,
+    "area_above_knee_px": 6975
    },
+   "width_ratio_reference": "living_rahmi",
    "width_ratio_to_living": {
     "max": 1.23,
-    "mean": 1.33
+    "mean": 1.37
    }
   },
   "living_cevdet": {
@@ -100,42 +101,34 @@
    "body_L_mean": 0.1478,
    "body_L_p05": 0.0742,
    "body_L_p95": 0.2394,
-   "ring_L_mean": 0.3322,
-   "ring_wall_L_mean": 0.354,
+   "ring_L_mean": 0.3323,
+   "ring_wall_L_mean": 0.3541,
    "delta_L": 0.1845,
-   "delta_L_wall": 0.2062,
+   "delta_L_wall": 0.2063,
    "edge_minus_core_L": -0.0075,
    "hem_fibre_px": 3,
    "width_above_knee": {
     "max_px": 31,
     "mean_px": 24.1,
     "area_above_knee_px": 3485
-   },
-   "width_ratio_to_living": {
-    "max": 0.6,
-    "mean": 0.7
    }
   },
   "karalti_cevdet": {
    "pixels": 10620,
    "height_px": 197,
-   "body_L_mean": 0.1548,
-   "body_L_p05": 0.1204,
-   "body_L_p95": 0.2125,
-   "ring_L_mean": 0.2509,
+   "body_L_mean": 0.1623,
+   "body_L_p05": 0.1248,
+   "body_L_p95": 0.2248,
+   "ring_L_mean": 0.251,
    "ring_wall_L_mean": 0.2611,
-   "delta_L": 0.0961,
-   "delta_L_wall": 0.1063,
-   "edge_minus_core_L": 0.0522,
-   "hem_fibre_px": 37,
+   "delta_L": 0.0887,
+   "delta_L_wall": 0.0988,
+   "edge_minus_core_L": 0.0532,
+   "hem_fibre_px": 41,
    "width_above_knee": {
     "max_px": 72,
     "mean_px": 55.5,
     "area_above_knee_px": 7796
-   },
-   "width_ratio_to_living": {
-    "max": 1.38,
-    "mean": 1.61
    }
   },
   "_lantern_glass": {
@@ -147,22 +140,22 @@
  "checks": {
   "karalti_rahmi": {
    "value_floor (dL_wall >= 0.04)": [
-    0.2122,
+    0.2043,
     true
    ],
    "not_a_hole (p05 >= 0.06 and dL_wall <= 0.28)": [
     [
-     0.1247,
-     0.2122
+     0.1256,
+     0.2043
     ],
     true
    ],
    "edge (edge - core >= 0.05)": [
-    0.057,
+    0.0557,
     true
    ],
    "hem_fibres_break_outline (px > 0)": [
-    16,
+    28,
     true
    ],
    "width_ratio_max (<= 1.2, same yaw)": [
@@ -172,27 +165,23 @@
   },
   "karalti_cevdet": {
    "value_floor (dL_wall >= 0.04)": [
-    0.1063,
+    0.0988,
     true
    ],
    "not_a_hole (p05 >= 0.06 and dL_wall <= 0.28)": [
     [
-     0.1204,
-     0.1063
+     0.1248,
+     0.0988
     ],
     true
    ],
    "edge (edge - core >= 0.05)": [
-    0.0522,
+    0.0532,
     true
    ],
    "hem_fibres_break_outline (px > 0)": [
-    37,
+    41,
     true
-   ],
-   "width_ratio_max (<= 1.2, same yaw)": [
-    1.38,
-    false
    ]
   },
   "_no_feet_geometry": {

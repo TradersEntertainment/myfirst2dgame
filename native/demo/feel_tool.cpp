@@ -162,8 +162,8 @@ std::string probe_json() {
          "Up arrow camera · T rumble page · F1 numbers · F5 reload feel.json\",\n";
     s += "    \"preset_changed\": \"ayar seçildi\",\n";
     s += "    \"preset_changed_en\": \"setting chosen\",\n";
-    s += "    \"zone2\": \"Bölge 2 (demir): bu aşamada yapılmadı — yalnız beyaz dekor\",\n";
-    s += "    \"zone2_en\": \"Zone 2 (iron): not built in this phase — white set dressing only\",\n";
+    s += "    \"zone2\": \"Bölge 2: bu aşamada yapılmadı — yalnız beyaz dekor\",\n";
+    s += "    \"zone2_en\": \"Zone 2: not built in this phase — white set dressing only\",\n";
     s += "    \"zone3\": \"Bölge 3 (akşam): bu aşamada yapılmadı — yalnız beyaz dekor\",\n";
     s += "    \"zone3_en\": \"Zone 3 (evening): not built in this phase — white set dressing only\",\n";
     s += "    \"camera_zone\": \"kamera 15 m (aksiyon bölgesi)\",\n";

@@ -2,7 +2,7 @@
  "id": "standin_tripo3",
  "tortoise": "pipeline/_explore/tripo_test3/cmn_tortoise/model.glb",
  "lantern": "pipeline/_explore/tripo_test3/cmn_lokum_lantern/model.glb",
- "draft": true,
+ "draft": false,
  "carapace_front_fraction": 0.84,
  "total_length_m": 0.452,
  "standing_height_m": 0.26,
@@ -62,20 +62,98 @@
   0.067,
   0.16
  ],
- "seconds": 77.6,
+ "seconds": 420.1,
  "flame_point_m": [
   -0.002,
   0.002,
   0.32
  ],
  "world": {
+  "noon": {
+   "full": "world_noon_full.jpg",
+   "crop3x": "world_noon_3x.jpg",
+   "crop8x": "world_noon_8x.jpg",
+   "carapace_px_at_1080p": 45.1,
+   "pane_meter": {
+    "image": "world_noon_full.jpg",
+    "lantern_box_px": [
+     831,
+     718,
+     839,
+     738
+    ],
+    "max_L": 0.999,
+    "p99_L": 0.998,
+    "clipped_px_inside": 40,
+    "clipped_px_outside": 2,
+    "bloom_reach_px": 7,
+    "pass_4_4": false
+   }
+  },
   "night": {
    "full": "world_night_full.jpg",
    "crop3x": "world_night_3x.jpg",
    "crop8x": "world_night_8x.jpg",
-   "carapace_px_at_1080p": 45.1
+   "carapace_px_at_1080p": 45.1,
+   "pane_meter": {
+    "image": "world_night_full.jpg",
+    "lantern_box_px": [
+     831,
+     718,
+     839,
+     738
+    ],
+    "max_L": 0.998,
+    "p99_L": 0.998,
+    "clipped_px_inside": 38,
+    "clipped_px_outside": 0,
+    "bloom_reach_px": 0,
+    "pass_4_4": false
+   }
   }
  },
  "flame_point_above_ground_m": 0.32,
- "welded_vertices": 4113
+ "welded_vertices": 4113,
+ "quality": "atölye parçaları taslak (12 spp, yarım boy); oyun boyutu kareleri tam (32/48 spp) / atelier parts draft, game-size frames full",
+ "cover": {
+  "pose_log": [
+   "ik foot_l: off its target by 18.4 cm, pole angle 0",
+   "ik foot_r: off its target by 19.2 cm, pole angle -10",
+   "ik hand_l: off its target by 3.7 cm, pole angle -155",
+   "ik hand_r: off its target by 7.1 cm, pole angle 150",
+   "pose p8_diz_cokme: lowest point moved 14.3 cm to the ground",
+   "prop match: base at (0.13, -0.41, 0.72)"
+  ],
+  "match_world": [
+   0.429,
+   -0.016,
+   0.774
+  ],
+  "lantern_centre_world": [
+   0.729,
+   0.068,
+   0.33
+  ],
+  "match_to_door_m": -0.05,
+  "tortoise_shift_from_match_x_m": 0.3,
+  "lantern_top_z_m": 0.41,
+  "match_above_lantern_top_m": 0.364,
+  "full": "cover_night_full.jpg",
+  "pane_meter_unlit": {
+   "image": "cover_night_full.png",
+   "lantern_box_px": [
+    839,
+    713,
+    848,
+    733
+   ],
+   "max_L": 0.387,
+   "p99_L": 0.258,
+   "clipped_px_inside": 0,
+   "clipped_px_outside": 0,
+   "bloom_reach_px": 0,
+   "pass_4_4": true
+  },
+  "crop3x": "cover_night_3x.jpg"
+ }
 }
