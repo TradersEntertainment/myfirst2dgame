@@ -1,0 +1,16 @@
+viewer 2, Explore agent, 2026-11-28
+A: fire | thin taper candle, steady teardrop flame
+B: fire | lantern candle, flame bent sideways
+C: fire | candle behind violet lantern glass
+D: fire | same lantern, smaller calmer flame
+E: glowing shape | dark lampshade, white half-disc
+F: not sure | wall sconce, long smeared streak
+G: fire | lantern candle, tiny upright flame
+H: glowing shape | flat white light strip, haze
+I: fire | oil lamp, blue glass chimney
+J: fire | thin taper, small dim flame
+K: not sure | match with oversized white fan
+L: fire | wall sconce, upright candle flame
+M: fire | lantern candle, medium steady flame
+N: fire | fireplace with jagged orange flames
+O: fire | lit matchstick, upright small flame

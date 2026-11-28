@@ -1,0 +1,11 @@
+{
+  "name": "street-decode-tools",
+  "private": true,
+  "description": "npm packages for pipeline/cozykit/tools/gltf_decode.mjs (meshopt -> plain GLB). Install once: npm install --prefix <this folder or a scratch copy>, then point SUNTURN_TRIPO_TOOLS at that folder.",
+  "dependencies": {
+    "@gltf-transform/core": "4.5.1",
+    "@gltf-transform/extensions": "4.5.1",
+    "@gltf-transform/functions": "4.5.1",
+    "meshoptimizer": "1.3.0"
+  }
+}

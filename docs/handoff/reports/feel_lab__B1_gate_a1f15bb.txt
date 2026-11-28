@@ -1,0 +1,33 @@
+gate: mode head, HEAD a1f15bb, tree <scratch>/gate_b1/sunturn-gate-run.sKczhi/tree, jobs 2, nice 10, python /opt/sunturn/venv/bin/python
+  tree           ... green (0 s)
+  tree-wt        ... green (0 s)
+  core           ... green (377 s)
+  mock           ... green (18 s)
+  mock-selftest  ... green (78 s)
+  setup          ... green (2 s)
+  data           ... green (58 s)
+  sim-check      ... green (5 s)
+  sim-clips      ... green (0 s)
+  solve          ... green (2 s)
+  assets         ... green (1 s)
+  toolchain      ... green (0 s)
+
+| step | result | seconds | what |
+|---|---|---:|---|
+| tree | green | 0 | needed files in HEAD |
+| tree-wt | green | 0 | untracked needed files |
+| core | green | 377 | lint + 6 configs |
+| mock | green | 18 | shell vs stubs |
+| mock-selftest | green | 78 | mutations caught |
+| setup | green | 2 | editor setup tests |
+| data | green | 58 | schemas + V1..V18 |
+| sim-check | green | 5 | st_sim --check-data |
+| sim-clips | green | 0 | st_sim --check-clips |
+| solve | green | 2 | st_sim --solve-all |
+| assets | green | 1 | cozykit validate |
+| toolchain | green | 0 | pins vs PC report |
+| **total** | **green** | 541 | mode head, HEAD a1f15bb |
+
+gate: logs in <scratch>/gate_b1/sunturn-gate-run.sKczhi/gate-logs
+gate: extract and build folders removed (logs kept, including <scratch>/gate_b1/sunturn-gate-run.sKczhi/mock-logs)
+exit 0

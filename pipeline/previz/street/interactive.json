@@ -1,0 +1,758 @@
+{
+ "_about": "The street's interactive pieces as data, MEASURED on the normalised meshes (brief section 4): Frame: piece frame after pieces.py norm (front -y, up z, metres; origin per pieces.json \"origin\"). Scene placement in \"placed\" (S: x right, y up, z into the screen).",
+ "env_lamp_post": {
+  "bbox_m": {
+   "lo": [
+    -0.494,
+    -0.506,
+    0.0
+   ],
+   "hi": [
+    0.507,
+    0.504,
+    4.0
+   ],
+   "size": [
+    1.001,
+    1.01,
+    4.0
+   ]
+  },
+  "parts": [
+   {
+    "verts": 28584,
+    "lo": [
+     -0.494,
+     -0.506,
+     0.0
+    ],
+    "hi": [
+     0.507,
+     0.504,
+     4.0
+    ]
+   }
+  ],
+  "points": {
+   "port": {
+    "at": [
+     -0.001,
+     -0.01,
+     3.649
+    ],
+    "how": "centre of the pale painted pane faces of the head (the glass render.py lights)"
+   },
+   "head_pivot": {
+    "at": [
+     0.0,
+     0.0,
+     3.25
+    ],
+    "how": "under the panes on the post axis: the head sways about the x axis here (4 deg)",
+    "approximate": true
+   },
+   "crown": {
+    "at": [
+     -0.0,
+     -0.001,
+     4.0
+    ],
+    "how": "the highest vertex (the finial)"
+   },
+   "bar": {
+    "at": [
+     0.0,
+     -0.011,
+     3.0
+    ],
+    "how": "the widest 5 cm height slice between 2.4 and 3.35 m (the cross bar); half span 0.50 m"
+   },
+   "bracket_ends": [
+    [
+     -0.492,
+     -0.011,
+     3.0
+    ],
+    [
+     0.507,
+     -0.011,
+     3.0
+    ]
+   ],
+   "sway_axis": {
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "through": [
+     0,
+     0,
+     0
+    ],
+    "how": "the post rocks about its foot (struck: 4 deg, settles)"
+   }
+  },
+  "kit": {
+   "real_size_m": {
+    "h": 4.0
+   },
+   "interactive": {
+    "kind": "strike",
+    "points": [
+     "port (the lantern's open pane)",
+     "bar",
+     "crown",
+     "bracket"
+    ],
+    "answers": "the flame catches at the hour of her pole; the head sways 4 degrees and settles; sparks of rust fall from the bar"
+   }
+  },
+  "norm": {
+   "size_axis": "h",
+   "size_m": 4.0,
+   "origin": "ground"
+  },
+  "placed": [
+   {
+    "object": "lamp",
+    "pos": [
+     0.55,
+     0.0,
+     1.15
+    ],
+    "yaw": 0,
+    "scale": 1.0,
+    "note": "its head glass is split off as lamp_panes (emitter), the flame is lamp_light"
+   }
+  ]
+ },
+ "env_wall_lantern_arm": {
+  "bbox_m": {
+   "lo": [
+    -0.4,
+    -0.136,
+    -0.373
+   ],
+   "hi": [
+    0.4,
+    0.136,
+    0.373
+   ],
+   "size": [
+    0.8,
+    0.272,
+    0.746
+   ]
+  },
+  "parts": [
+   {
+    "verts": 22070,
+    "lo": [
+     -0.4,
+     -0.136,
+     -0.373
+    ],
+    "hi": [
+     0.4,
+     0.136,
+     0.373
+    ]
+   },
+   {
+    "verts": 103,
+    "lo": [
+     -0.313,
+     -0.01,
+     -0.167
+    ],
+    "hi": [
+     -0.281,
+     0.01,
+     -0.135
+    ]
+   },
+   {
+    "verts": 78,
+    "lo": [
+     -0.301,
+     -0.007,
+     0.102
+    ],
+    "hi": [
+     -0.267,
+     0.007,
+     0.132
+    ]
+   }
+  ],
+  "points": {
+   "bracket": {
+    "at": [
+     -0.392,
+     -0.003,
+     -0.169
+    ],
+    "how": "mean of the vertices within 2 cm of the wall plate (x min: the plate is on the LEFT after yaw, pieces.json); mounted against the facade, the plate faces +x in the piece frame"
+   },
+   "port": {
+    "at": [
+     0.253,
+     -0.009,
+     -0.105
+    ],
+    "how": "centre of the pale painted pane faces (the glass render.py lights)"
+   },
+   "hook": {
+    "at": [
+     0.254,
+     0.0,
+     0.282
+    ],
+    "how": "the highest vertex within 5 cm (horizontally) above the panes centre: where the lantern hangs from the arm; it swings about the x axis here",
+    "approximate": true
+   }
+  },
+  "kit": {
+   "real_size_m": {
+    "w": 0.8
+   },
+   "interactive": {
+    "kind": "strike",
+    "points": [
+     "port",
+     "bracket"
+    ],
+    "answers": "kindles; the lantern swings on its hook and the light pool swings with it"
+   }
+  },
+  "norm": {
+   "size_axis": "w",
+   "size_m": 0.8,
+   "origin": "centre"
+  },
+  "placed": [
+   {
+    "object": "lantern",
+    "pos": [
+     -3.55,
+     2.45,
+     2.32
+    ],
+    "yaw": 0,
+    "scale": 1.0,
+    "note": "panes split off as lantern_panes, flame lantern_light"
+   }
+  ]
+ },
+ "env_shop_sign": {
+  "bbox_m": {
+   "lo": [
+    -0.45,
+    -0.041,
+    -0.355
+   ],
+   "hi": [
+    0.45,
+    0.041,
+    0.355
+   ],
+   "size": [
+    0.9,
+    0.082,
+    0.709
+   ]
+  },
+  "parts": [
+   {
+    "verts": 16960,
+    "lo": [
+     -0.45,
+     -0.041,
+     -0.355
+    ],
+    "hi": [
+     0.45,
+     0.041,
+     0.355
+    ]
+   },
+   {
+    "verts": 141,
+    "lo": [
+     0.329,
+     -0.008,
+     0.185
+    ],
+    "hi": [
+     0.367,
+     0.008,
+     0.226
+    ]
+   }
+  ],
+  "points": {
+   "board": {
+    "at": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "how": "centre of the loose part with the largest x-z area that is under 10 cm thick (the board); box [-0.45, -0.041, -0.355]..[0.45, 0.041, 0.355]"
+   },
+   "chain_pivot_left": {
+    "at": [
+     -0.39,
+     0.0,
+     0.355
+    ],
+    "how": "over the board's left corner (6 cm in), at the first height above the board where the vertices span 70 % of its width (the arm): the board swings about x here",
+    "approximate": true
+   },
+   "chain_pivot_right": {
+    "at": [
+     0.39,
+     0.0,
+     0.355
+    ],
+    "how": "over the board's right corner (6 cm in), at the first height above the board where the vertices span 70 % of its width (the arm): the board swings about x here",
+    "approximate": true
+   },
+   "swing": {
+    "period_s": 1.0,
+    "how": "a pendulum of length (arm - board centre) = 0.35 m has T = 1.19 s; the kit asks ~1 s"
+   }
+  },
+  "kit": {
+   "real_size_m": {
+    "w": 0.9
+   },
+   "interactive": {
+    "kind": "strike",
+    "points": [
+     "board"
+    ],
+    "answers": "swings and creaks, a pendulum of about one second; its shadow swings across the wall"
+   }
+  },
+  "norm": {
+   "size_axis": "w",
+   "size_m": 0.9,
+   "origin": "centre"
+  },
+  "placed": [
+   {
+    "object": "sign",
+    "pos": [
+     4.95,
+     3.25,
+     2.15
+    ],
+    "yaw": 0,
+    "scale": 1.0
+   }
+  ]
+ },
+ "env_bell_bracket": {
+  "bbox_m": {
+   "lo": [
+    -0.224,
+    -0.111,
+    -0.3
+   ],
+   "hi": [
+    0.224,
+    0.111,
+    0.3
+   ],
+   "size": [
+    0.448,
+    0.223,
+    0.6
+   ]
+  },
+  "parts": [
+   {
+    "verts": 17108,
+    "lo": [
+     -0.224,
+     -0.111,
+     -0.3
+    ],
+    "hi": [
+     0.224,
+     0.111,
+     0.3
+    ]
+   },
+   {
+    "verts": 161,
+    "lo": [
+     0.162,
+     -0.006,
+     0.151
+    ],
+    "hi": [
+     0.188,
+     0.005,
+     0.179
+    ]
+   }
+  ],
+  "points": {
+   "bell": {
+    "at": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "how": "centre of the loose part with the largest footprint among those over 8 cm tall (the bell); box [-0.224, -0.111, -0.3]..[0.224, 0.111, 0.3]",
+    "approximate": true
+   },
+   "bell_pivot": {
+    "at": [
+     0.0,
+     0.0,
+     0.3
+    ],
+    "how": "top centre of that part: the bell swings about x here",
+    "approximate": true
+   },
+   "bracket": {
+    "at": [
+     0.215,
+     -0.001,
+     0.166
+    ],
+    "how": "mean of the vertices within 2 cm of the wall plate (x max: on the RIGHT after yaw, pieces.json)"
+   }
+  },
+  "kit": {
+   "real_size_m": {
+    "h": 0.3
+   },
+   "interactive": {
+    "kind": "strike",
+    "points": [
+     "bell"
+    ],
+    "answers": "rings one note of the tower's chime; pigeons lift from the nearest roof"
+   }
+  },
+  "norm": {
+   "size_axis": "h",
+   "size_m": 0.6,
+   "origin": "centre"
+  },
+  "placed": [
+   {
+    "object": "bell",
+    "pos": [
+     -6.35,
+     2.75,
+     2.35
+    ],
+    "yaw": 0,
+    "scale": 1.0
+   }
+  ]
+ },
+ "env_shutters_pair": {
+  "bbox_m": {
+   "lo": [
+    -0.554,
+    -0.113,
+    -0.7
+   ],
+   "hi": [
+    0.554,
+    0.113,
+    0.7
+   ],
+   "size": [
+    1.108,
+    0.226,
+    1.4
+   ]
+  },
+  "parts": [
+   {
+    "verts": 8808,
+    "lo": [
+     0.062,
+     -0.113,
+     -0.7
+    ],
+    "hi": [
+     0.554,
+     0.108,
+     0.7
+    ]
+   },
+   {
+    "verts": 8220,
+    "lo": [
+     -0.554,
+     -0.107,
+     -0.692
+    ],
+    "hi": [
+     -0.058,
+     0.113,
+     0.695
+    ]
+   }
+  ],
+  "points": {
+   "hinge_left": {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "through": [
+     -0.554,
+     0.003,
+     -0.692
+    ],
+    "z_range": [
+     -0.692,
+     0.695
+    ],
+    "how": "the outer vertical edge of the left of the two largest loose parts (a leaf)"
+   },
+   "hinge_right": {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "through": [
+     0.554,
+     -0.002,
+     -0.7
+    ],
+    "z_range": [
+     -0.7,
+     0.7
+    ],
+    "how": "the outer vertical edge of the right of the two largest loose parts (a leaf)"
+   }
+  },
+  "kit": {
+   "real_size_m": {
+    "h": 1.4
+   },
+   "interactive": {
+    "kind": "routine",
+    "answers": "open at the household's morning hour, close at its evening hour; one leaf bangs once when a breath of four links passes"
+   }
+  },
+  "norm": {
+   "size_axis": "h",
+   "size_m": 1.4,
+   "origin": "centre"
+  },
+  "placed": [
+   {
+    "object": "shutters_open_l",
+    "pos": [
+     -5.1,
+     4.4,
+     2.44
+    ],
+    "yaw": 0,
+    "scale": [
+     0.5,
+     1.0,
+     0.86
+    ]
+   },
+   {
+    "object": "shutters_open_r",
+    "pos": [
+     -3.5,
+     4.4,
+     2.44
+    ],
+    "yaw": 0,
+    "scale": [
+     0.5,
+     1.0,
+     0.86
+    ],
+    "note": "\"open\" is the pair squashed to half width beside the window (the kit has no single leaf)"
+   }
+  ]
+ },
+ "env_awning_arm": {
+  "bbox_m": {
+   "lo": [
+    -1.5,
+    -0.87,
+    -1.189
+   ],
+   "hi": [
+    1.5,
+    0.87,
+    1.189
+   ],
+   "size": [
+    3.0,
+    1.741,
+    2.377
+   ]
+  },
+  "parts": [
+   {
+    "verts": 23269,
+    "lo": [
+     -1.5,
+     -0.87,
+     -1.189
+    ],
+    "hi": [
+     1.5,
+     0.87,
+     1.189
+    ]
+   }
+  ],
+  "points": {
+   "wall_joint": {
+    "at": [
+     0.0,
+     0.87,
+     1.189
+    ],
+    "how": "x centre, y max (the wall side), z max: the canvas roll; render.py tilts the awning about the x axis through this point"
+   },
+   "canvas_front": {
+    "at": [
+     -1.353,
+     -0.87,
+     -0.019
+    ],
+    "how": "the most forward vertex of the largest loose part (the canvas)",
+    "approximate": true
+   }
+  },
+  "kit": {
+   "real_size_m": {
+    "w": 3.0
+   },
+   "interactive": {
+    "kind": "routine+strike",
+    "points": [
+     "arm"
+    ],
+    "answers": "the arms are iron she can plant on; the canvas dips and springs back"
+   }
+  },
+  "norm": {
+   "size_axis": "w",
+   "size_m": 3.0,
+   "origin": "centre"
+  },
+  "placed": [
+   {
+    "object": "awning",
+    "pos": [
+     8.15,
+     1.75,
+     2.45
+    ],
+    "yaw": 0,
+    "scale": [
+     1.1,
+     1.0,
+     1.05
+    ],
+    "note": "faces below 2.3 m (scene) deleted; then rotated -14 deg about the local x axis through (0, y max, z max): see points.wall_joint"
+   }
+  ]
+ },
+ "env_bollard_chain": {
+  "bbox_m": {
+   "lo": [
+    -0.137,
+    -0.126,
+    0.0
+   ],
+   "hi": [
+    0.163,
+    0.124,
+    0.7
+   ],
+   "size": [
+    0.3,
+    0.25,
+    0.7
+   ]
+  },
+  "parts": [
+   {
+    "verts": 11601,
+    "lo": [
+     -0.137,
+     -0.126,
+     0.0
+    ],
+    "hi": [
+     0.163,
+     0.124,
+     0.7
+    ]
+   }
+  ],
+  "points": {
+   "top": {
+    "at": [
+     -0.004,
+     0.007,
+     0.7
+    ],
+    "how": "the highest vertex"
+   },
+   "ring": {
+    "at": [
+     0.004,
+     -0.105,
+     0.217
+    ],
+    "how": "mean of the vertices within 3 cm of the front (no separate ring part)",
+    "approximate": true
+   }
+  },
+  "kit": {
+   "real_size_m": {
+    "h": 0.7
+   },
+   "interactive": {
+    "kind": "plant",
+    "points": [
+     "ring",
+     "top"
+    ],
+    "answers": "the ring clinks; dust jumps from the base"
+   }
+  },
+  "norm": {
+   "size_axis": "h",
+   "size_m": 0.7,
+   "origin": "ground"
+  },
+  "placed": [
+   {
+    "object": "bollard",
+    "pos": [
+     3.75,
+     0.12,
+     2.05
+    ],
+    "yaw": 0,
+    "scale": 1.0
+   }
+  ]
+ }
+}

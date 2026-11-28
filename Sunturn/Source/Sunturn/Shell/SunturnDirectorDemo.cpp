@@ -297,7 +297,10 @@ void ASunturnDirector::UpdateDemoReplay(float DeltaSeconds, const FSunturnInput&
 		{
 			Probe.FinishDemoReplay();
 		}
-		HandOverReplayKeys(Controller);
+		if (!IsReplayHolding())
+		{
+			HandOverReplayKeys(Controller);   // else: when the picture's hold ends (see below)
+		}
 		return;
 	}
 
@@ -323,7 +326,7 @@ void ASunturnDirector::UpdateDemoReplay(float DeltaSeconds, const FSunturnInput&
 		}
 		return;
 	}
-	if (ElapsedSeconds < ReplayHoldUntil || ReplayHoldNames.Num() > 0)
+	if (IsReplayHolding())
 	{
 		return;   // a mark: the picture stands still (the game is not stepped, nothing is lost)
 	}
@@ -365,7 +368,21 @@ void ASunturnDirector::UpdateDemoReplay(float DeltaSeconds, const FSunturnInput&
 		}
 		return;
 	}
-	HandOverReplayKeys(Controller);
+	// B-023: the levels of the next update are handed over only when no picture is being held. The
+	// controller turns a change of level into a press on the frame it reads the levels, and the director
+	// consumes (and so clears) that press every frame, also on the frames of a hold that step nothing: a
+	// press on the first update after a mark was read inside the hold and lost (PC, 2026-11-28: update
+	// 2218 of the feel lab's record A got the hands' level without their press). After the hold the
+	// branch above hands the levels over and waits the one frame the controller needs to read them.
+	if (!IsReplayHolding())
+	{
+		HandOverReplayKeys(Controller);
+	}
+}
+
+bool ASunturnDirector::IsReplayHolding() const
+{
+	return ElapsedSeconds < ReplayHoldUntil || ReplayHoldNames.Num() > 0;
 }
 
 void ASunturnDirector::NoteReplayMarks()

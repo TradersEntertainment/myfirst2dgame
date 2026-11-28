@@ -40,6 +40,7 @@ Playthrough::Playthrough(bool quiet, stdemo::FeelRecorder* recorder, std::string
     if (!st::parse_feel(feel_text, stdemo::lab_start_choices, feel, report)) {
         feel = st::feel_defaults();
     }
+    lab_.set_strike_layer(false);   // phase A's play-through: the body alone (a format-1 record)
     lab_.init(stdemo::default_strip(), feel, feel_text);
     lab_.set_trace(trace);
     if (recorder_ != nullptr) {

@@ -199,6 +199,11 @@ struct BodyMotion {
     bool cut_active = false;           // the release cut acted on this step
     float cut_gravity = 0.0f;          // this jump's release-cut gravity (jump_cut_gravity at take-off)
     float ground_ref_y = 0.0f;         // feet height when she last left the ground (void drop depth)
+    // R2 (the designer, 2026-11-28): a spring in this stretch (mark_body_spring after a plant's launch_body).
+    // Cleared with the stretch (a landing, a walk-off, a mantle, a void cut, another launch).
+    std::uint8_t spring = 0;           // 0 none, 1 an ordinary spring, 2 a perfect one
+    float spring_apex_y = 0.0f;        // the highest feet since the spring (hitches after it included)
+    float spring_light_fall = 0.0f;    // the fall below spring_apex_y that still lands light (+ the perfect's extra)
 
     // --- timers (integer steps) ---
     std::int32_t jump_buffer_age = -1;   // steps since an unconsumed jump press, -1 none
@@ -229,6 +234,7 @@ struct BodyMotion {
     // --- the last landing (overlay, animation) ---
     LandingClass last_landing = LandingClass::Light;
     float last_landing_speed = 0.0f;
+    std::uint8_t last_landing_spring = 0;  // R2: 1 / 2 = it was made light by the spring rule (ordinary / perfect)
 
     // --- footsteps ---
     float stride_acc = 0.0f;
@@ -258,6 +264,7 @@ struct BodyEvent {
     float speed = 0.0f;
     Vec2 at;
     std::int32_t segment = -1;
+    std::uint8_t spring = 0;   // Landed: 1 / 2 = light by R2's spring rule, after an ordinary / perfect spring
 };
 
 constexpr std::int32_t body_max_events = 8;
@@ -290,6 +297,17 @@ void hold_body(BodyMotion& s, const BodyInput& in, const BodyTuning& t);
 // A fixed arc (A1.5, A3.4): she leaves at vx with the vy whose integrated apex is `apex_rise` metres
 // above her feet now; never cut. Used by plants, vaults and hitches (st_strike). Emits TookOff(Launch).
 void launch_body(BodyMotion& s, const BodyTuning& t, float apex_rise, float vx, BodyEvents& out);
+
+// R2 (the designer, 2026-11-28; DIRECTOR_NOTES 22): "a bounce never ends in a punishment". Called by the
+// plant right after its launch_body: the landing that ends this airborne stretch is LIGHT when it comes at
+// most `light_fall` (FeelStrike::spring_light_fall, 1.6 m) + `extra` below the stretch's apex, where extra is
+// a perfect spring's extra height (perfect - ordinary apex; 0 for an ordinary spring), so a perfect spring is
+// never punished where an ordinary one is not [reading: with the extra not counted, the designer's own test
+// "a perfect spring off a 0.6 m bollard lands light" holds; its apex is 1.95 m above the floor]. The apex is the
+// highest feet after the spring (a later hitch's rise counts). Beyond it the ordinary hard-landing rule applies.
+// The comparison allows spring_fall_tolerance (A3.4's +- 0.01 m on a fixed arc's apex). Airborne only.
+constexpr float spring_fall_tolerance = 0.01f;
+void mark_body_spring(BodyMotion& s, bool perfect, float light_fall, float extra);
 
 bool body_grounded(const BodyMotion& s);              // Grounded or Roll
 bool body_recovering(const BodyMotion& s);            // in landing recovery (Grounded) or rolling

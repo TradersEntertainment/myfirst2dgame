@@ -216,9 +216,13 @@ Bring back their answers word for word.
   hâlâ hissediyorsun?"
 - **Phase A:** "Zıplama senin mi, yoksa yüzüyor mu, yoksa taş gibi mi?" · "Bu üç ayardan (1, 2, 3) hangisi daha
   iyi?" · "Yere inişte bir şey seni rahatsız etti mi?"
-- **Phase B:** "Fenere vurmak ve demire çakıp sıçramak elinde nasıl? Karıştırdın mı?" · "Vuruştaki kısa donma
-  ağırlık gibi mi, takılma gibi mi?" · "Bir sonraki vurulabilecek şeyi uzaktan görebiliyor musun?" · "Titreşimler
-  birbirinden ayrılıyor mu (veriyor, alıyor, 'hayır')?"
+- **Phase B** (as in `feel_lab_pc_roundB.md` §7, in this order, asked after the keyboard minutes, or at once if the
+  owner declines them, never between the pad and the keyboard minutes): 1. "Neler yapabildiğini kendi sözlerinle
+  anlatır mısın?" (open on purpose: every verb the owner names is written down before question 2 names any) ·
+  2. "Fenere vurmak ve demire çakıp sıçramak elinde nasıl? Karıştırdın mı?" · 3. "Vuruştaki kısa donma ağırlık gibi
+  mi, takılma gibi mi?" · 4. "Bir sonraki vurulabilecek şeyi uzaktan görebiliyor musun?" (at 21 m; if the owner
+  hesitates, once more at 15 m: "Peki şimdi?") · 5. "Titreşimler birbirinden ayrılıyor mu? Kaç farklı titreşim fark
+  ettin, her biri sana ne söyledi?" (the list of kinds is not read out: the question must not name them).
 - **Phase C:** "Kopyala-yapıştırı kendin buldun mu? Ne zaman?" · "Tek nefes bir 'kombo' gibi hissettiriyor mu?
   Peşindeki kıvılcım izi, sokağın cevabı yeter mi, yoksa bir şey eksik mi?" · "Sırıkla atlamak (koşarken aşağı +
   vur) yetişkin işi mi, çocuksu mu?" · "Bir yerde istemeden bir fenerin ya da sırığın saatini bozdun mu?"

@@ -9,8 +9,16 @@ and the real traces that native/demo/feel_tool writes (no number is typed here):
                 2.2 m drops walked and run): the feet every step and the class the body chose
   route.png     the scripted play-through's route (feel_playthrough_A.txt), coloured by section
 
-The brief's "capsules" diagram belongs to phase B (the director's decision 8, 2026-11-27): for phase A
-the set is these four.
+Phase B (2026-11-28) adds:
+
+  zone2.png     zone 2: the lamp posts of ACTION 2.6 (bar, port, crown, bracket; plant-only points
+                hollow), bollards, the bell, the signs, the pigeon's walk, lit lamps with their hour; the
+                sweep arcs (ground 1.75 m -35..80 deg, air 1.90 m -75..40 deg) from the start and from a jump,
+                the plant capsule (1.10 m down, +-0.45 m), and the ordinary / perfect apex lines over each
+                plant point (+1.00 / +1.35 m): the staircases of iron
+  route_b.png   the phase B play-through's route (feel_playthrough_B.txt) with every strike event marked
+
+(The phase A "capsules" are body boxes; the brief's capsules are the plant capsule, drawn in zone2.png.)
 
   python draw_feel.py --tool native/demo/build/gcc20/feel_tool --data Sunturn/Content/Sunturn/Data \
                       --out previews/feel_lab
@@ -172,7 +180,7 @@ def picture_strip(tool, out):
     top2 = v.bottom + 70
     v2 = View(28.5, 94.5, -1.0, 6.5, 40, top2, 1720, 250)
     d.text((40, top2 - 28), "the whole strip (x 29 - 94): zone 1 the body; zones 2 (iron) and 3 (evening) are white set dressing only "
-           "(outlined, behind the play plane) - not built in phase A", fill=INK, font=F14)
+           "(outlined, behind the play plane); zone 2's strike points (phase B) are drawn in zone2.png", fill=INK, font=F14)
     draw_blocks(d, v2, strip)
     draw_collision(d, v2, strip, width=2)
     for x, name in ((strip["zone1"][0], "zone 1"), (strip["zone1"][1], "zone 2"), (strip["zone2_x1"], "zone 3")):
@@ -337,6 +345,135 @@ def picture_route(tool, data, out):
 
 
 PHASE_COLOR = [(40, 130, 200), (60, 60, 60), (200, 120, 20), (220, 150, 30), (120, 120, 120)]
+BRASS = (200, 160, 80)
+POLISH = (246, 231, 190)
+ARC_G = (40, 130, 200)
+ARC_A = (210, 120, 30)
+CAPSULE = (40, 150, 80)
+
+
+def draw_zone2_iron(d, v, z):
+    for x, y, w, h, tint in z["statics"]:
+        col = {"brass": BRASS, "polish": POLISH}.get(tint, CHALK)
+        a = v.p(x - w / 2, y + h)
+        b = v.p(x + w / 2, y)
+        d.rectangle([a[0], a[1], b[0], b[1]], fill=col, outline=CHALK_EDGE if tint == "chalk" else BRASS)
+    for q in z["points"]:
+        x, y = q["at"]
+        c = v.p(x, y)
+        r = 6
+        fill = None if not q["sweep"] else ((235, 180, 60) if q["kind"] == "port" else BRASS)
+        d.ellipse([c[0] - r, c[1] - r, c[0] + r, c[1] + r], fill=fill, outline=INK, width=2)
+        if q["kind"] == "port" and q["lamp"] >= 0:
+            lamp = z["lamps"][q["lamp"]]
+            if lamp["lit"]:
+                d.ellipse([c[0] - 13, c[1] - 13, c[0] + 13, c[1] + 13], outline=(235, 140, 40), width=3)
+                h = lamp["hour"]
+                d.text((c[0] + 12, c[1] - 30), "%02d:%02d" % (h // 60, h % 60), fill=(200, 110, 30), font=F14)
+            if lamp["takes"][0] >= 0:
+                f, t = lamp["takes"]
+                d.text((c[0] + 12, c[1] - 30), "takes %02d-%02d" % (f // 60, t // 60), fill=(150, 60, 60), font=F12)
+                # the wordless mark the strip shows: a small rose-gold sun on the shaft above the lantern
+                m = v.p(x, y + 0.30)
+                d.ellipse([m[0] - 6, m[1] - 6, m[0] + 6, m[1] + 6], fill=(245, 175, 140), outline=(190, 110, 80), width=1)
+
+
+def arc_poly(v, cx, cy, radius, lo, hi, facing=1):
+    import math
+    pts = [v.p(cx, cy)]
+    n = 40
+    for k in range(n + 1):
+        a = math.radians(lo + (hi - lo) * k / n)
+        pts.append(v.p(cx + facing * radius * math.cos(a), cy + radius * math.sin(a)))
+    return pts
+
+
+def picture_zone2(tool, data, out):
+    strip = tool_json(tool, ["dump-strip"])
+    z = tool_json(tool, ["dump-zone2", "--data", data])
+    img = Image.new("RGB", (1800, 1200), BG)
+    d = ImageDraw.Draw(img)
+    d.text((30, 18), "Zone 2 (phase B): strike points, arcs, the plant capsule and the staircases of iron", fill=INK, font=F26)
+    d.text((30, 54), "from feel_tool dump-zone2 (the compiled strip == probe_feel.json); filled = a sweep may choose it, hollow = "
+           "plant-only (ACTION 2.6); ringed = lit, with its hour; dashed lines = ordinary / perfect apex over each plant point", fill=FAINT, font=F14)
+    v = View(52.0, 75.0, -0.9, 5.6, 40, 100, 1720, 867)
+    draw_blocks(d, v, strip, dressing=False)
+    draw_zone2_iron(d, v, z)
+    st = z["strike"]
+    ordinary, perfect = st["apex"]
+    for q in z["points"]:
+        if not q["plant"]:
+            continue
+        x, y = q["at"]
+        for rise, col in ((ordinary, (40, 150, 80)), (perfect, (200, 70, 50))):
+            a, b = v.p(x - 0.35, y + rise), v.p(x + 0.35, y + rise)
+            for k in range(0, 10, 2):
+                d.line([(a[0] + (b[0] - a[0]) * k / 10, a[1]), (a[0] + (b[0] - a[0]) * (k + 1) / 10, a[1])], fill=col, width=2)
+    # the ground arc from the start (0.7 m before post 1), the air arc from a jump's apex near post 2
+    sx, sy = z["start_b"]
+    r, lo, hi = st["ground"]
+    d.line(arc_poly(v, sx, sy + st["shoulder"], r, lo, hi) + [v.p(sx, sy + st["shoulder"])], fill=ARC_G, width=2)
+    d.text(v.p(sx - 0.6, sy + st["shoulder"] + r + 0.25), "ground arc from the start", fill=ARC_G, font=F14)
+    ax, ay = 56.3, -0.46 + 0.95
+    r, lo, hi = st["air"]
+    d.line(arc_poly(v, ax, ay + st["shoulder"], r, lo, hi) + [v.p(ax, ay + st["shoulder"])], fill=ARC_A, width=2)
+    d.text(v.p(ax - 0.4, ay + st["shoulder"] + 1.2), "air arc at a jump's apex", fill=ARC_A, font=F14)
+    # the plant capsule under her feet above bollard 3
+    depth, half = st["capsule"]
+    bx = [q for q in z["points"] if q["id"] == "bollard_3.top"][0]["at"]
+    fx, fy = bx[0] - 0.2, bx[1] + 0.9
+    a, b = v.p(fx - half, fy), v.p(fx + half, fy - depth)
+    d.rectangle([a[0], a[1], b[0], b[1]], outline=CAPSULE, width=2)
+    d.text((a[0] - 10, a[1] - 20), "plant capsule", fill=CAPSULE, font=F14)
+    p0, p1, py = z["pigeon"]
+    a, b = v.p(p0, py), v.p(p1, py)
+    d.line([a, b], fill=(120, 120, 130), width=4)
+    d.text((a[0] - 10, a[1] + 8), "pigeon", fill=(120, 120, 130), font=F12)
+    for q in z["points"]:
+        if q["id"].endswith(".port") or q["id"].startswith("bollard") or q["kind"] in ("bell", "sign"):
+            x, y = q["at"]
+            c = v.p(x, y)
+            name = q["id"].split(".")[0].replace("post_", "post ").replace("bollard_", "b").replace("sign_", "sign ").replace("high_bell", "high bell")
+            d.text((c[0] - 14, v.bottom + (20 if name == "high bell" else 6)), name, fill=INK, font=F12)
+    for k, xs in enumerate(range(52, 76, 2)):
+        c = v.p(xs, -0.9)
+        d.text((c[0] - 8, v.bottom + 36), str(xs), fill=FAINT, font=F12)
+    legend(d, 40, int(v.bottom) + 56, [(ARC_G, "ground sweep arc"), (ARC_A, "air sweep arc"), (CAPSULE, "plant capsule / ordinary apex"),
+                                       ((200, 70, 50), "perfect apex"), (BRASS, "brass fitting"), (POLISH, "polished patch (>= 0.12 m)")])
+    img = img.crop((0, 0, 1800, int(v.bottom) + 56 + 22 * 6 + 12))
+    img.save(os.path.join(out, "zone2.png"))
+
+
+def picture_route_b(tool, data, out):
+    strip = tool_json(tool, ["dump-strip"])
+    z = tool_json(tool, ["dump-zone2", "--data", data])
+    route = tool_json(tool, ["dump-route-b", "--data", data])
+    img = Image.new("RGB", (1800, 1300), BG)
+    d = ImageDraw.Draw(img)
+    d.text((30, 18), "The phase B play-through (feel_playthrough_B.txt): her feet and every strike event", fill=INK, font=F26)
+    d.text((30, 54), "from feel_tool dump-route-b; the colour changes with each section; a ringed number = where that section begins; "
+           "a black dot = a strike event (labelled)", fill=FAINT, font=F14)
+    palette = [(30, 90, 200), (200, 70, 50), (40, 150, 80), (160, 80, 180), (210, 140, 20), (20, 150, 160), (120, 120, 40),
+               (200, 60, 140), (60, 60, 60)]
+    v = View(52.0, 77.0, -0.9, 5.6, 40, 100, 1720, 905)
+    draw_route(d, v, strip, route["route"], palette, 52.0, 77.0)
+    draw_zone2_iron(d, v, z)
+    placed = []
+    for step, name, x, y in route["events"]:
+        c = v.p(x, y)
+        d.ellipse([c[0] - 4, c[1] - 4, c[0] + 4, c[1] + 4], fill=INK)
+        q = [c[0] + 6, c[1] + 4]
+        while any(abs(q[0] - o[0]) < 90 and abs(q[1] - o[1]) < 14 for o in placed):
+            q[1] += 14
+        placed.append(tuple(q))
+        d.text(tuple(q), name, fill=INK, font=F12)
+    names = [m[0] for m in route["marks"]]
+    ytop = v.bottom + 30
+    for i, n in enumerate(names):
+        col = palette[(i + 1) % len(palette)]
+        d.text((40 + 430 * (i % 4), ytop + 22 * (i // 4)), "%d  %s" % (i, n), fill=col, font=F14)
+    img = img.crop((0, 0, 1800, int(ytop + 22 * ((len(names) + 3) // 4) + 20)))
+    img.save(os.path.join(out, "route_b.png"))
 
 
 def main():
@@ -350,7 +487,9 @@ def main():
     picture_arcs(a.tool, a.data, a.out)
     picture_landings(a.tool, a.data, a.out)
     picture_route(a.tool, a.data, a.out)
-    print("wrote strip.png arcs.png landings.png route.png in " + a.out)
+    picture_zone2(a.tool, a.data, a.out)
+    picture_route_b(a.tool, a.data, a.out)
+    print("wrote strip.png arcs.png landings.png route.png zone2.png route_b.png in " + a.out)
 
 
 if __name__ == "__main__":

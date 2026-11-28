@@ -344,6 +344,9 @@ void clear_stretch(BodyMotion& s) {
     s.cut_active = false;
     s.ceiling_grace_left = 0;
     s.grace_vy = 0.0f;
+    s.spring = 0;
+    s.spring_apex_y = 0.0f;
+    s.spring_light_fall = 0.0f;
 }
 
 Vec2 support_velocity(const BodyMotion& s, const Collision& c) {
@@ -434,6 +437,10 @@ void land(BodyMotion& s, const BodyInput& in, const BodyTuning& t, const Collisi
     const FeelBody& p = t.p;
     const float impact = max_of(0.0f, -s.vel.y);
     const CollisionSegment& seg = c.segments[static_cast<std::size_t>(su.seg)];
+    // R2: a landing after a spring in this stretch is light up to the spring's fall (read before the stretch
+    // is cleared below)
+    const std::uint8_t spring = s.spring;
+    const bool spring_light = spring != 0 && s.spring_apex_y - su.y <= s.spring_light_fall + spring_fall_tolerance;
     s.pos.y = su.y;
     s.vel.y = 0.0f;
     s.vel.x -= seg_velocity(seg).x;  // relative to the new support
@@ -445,12 +452,13 @@ void land(BodyMotion& s, const BodyInput& in, const BodyTuning& t, const Collisi
     s.down_steps = 0;
     s.stride_acc = 0.5f * p.footstep_run_stride;
     LandingClass cls = LandingClass::Light;
-    if (impact >= p.hard_landing_speed) {
+    if (!spring_light && impact >= p.hard_landing_speed) {
         const bool forward = s.vel.x != 0.0f && in.move * sgn(s.vel.x) >= p.roll_stick_min;
         cls = (forward && std::fabs(s.vel.x) >= p.roll_min_ground_speed) ? LandingClass::Roll : LandingClass::Hard;
     }
     s.last_landing = cls;
     s.last_landing_speed = impact;
+    s.last_landing_spring = spring_light ? spring : 0;
     if (cls == LandingClass::Roll) {
         s.phase = BodyPhase::Roll;
         s.phase_steps = 0;
@@ -463,6 +471,7 @@ void land(BodyMotion& s, const BodyInput& in, const BodyTuning& t, const Collisi
         s.recovery_class = cls;
     }
     emit(out, BodyEventKind::Landed, static_cast<std::uint8_t>(cls), impact, s.pos, su.seg);
+    if (spring_light && out.count > 0) out.items[static_cast<std::size_t>(out.count - 1)].spring = spring;
     if (cls == LandingClass::Roll) emit(out, BodyEventKind::Rolled, 0, std::fabs(s.vel.x), s.pos, su.seg);
 }
 
@@ -1363,6 +1372,8 @@ void step_body(BodyMotion& s, const BodyInput& raw, const BodyTuning& t, const C
             body_detail::step_air(s, in, t, c, out);
             break;
     }
+    // R2: the highest feet since a spring in this stretch (the landing compares its fall with it)
+    if (s.spring != 0 && s.phase == BodyPhase::Airborne && s.pos.y > s.spring_apex_y) s.spring_apex_y = s.pos.y;
     body_detail::check_void(s, t, c, out);
     s.in_no_vault = false;
     for (const CollisionBox& b : c.no_vault) {
@@ -1401,6 +1412,15 @@ void launch_body(BodyMotion& s, const BodyTuning& t, float apex_rise, float vx, 
     s.safe_steps = 0;
     s.down_steps = 0;
     body_detail::emit(out, BodyEventKind::TookOff, static_cast<std::uint8_t>(TakeoffKind::Launch), vy, s.pos, -1);
+}
+
+void mark_body_spring(BodyMotion& s, bool perfect, float light_fall, float extra) {
+    if (s.phase != BodyPhase::Airborne) return;
+    s.spring = perfect ? 2 : 1;
+    s.spring_apex_y = s.pos.y;
+    const float fall = std::isfinite(light_fall) ? max_of(0.0f, light_fall) : 0.0f;
+    const float more = std::isfinite(extra) ? max_of(0.0f, extra) : 0.0f;
+    s.spring_light_fall = fall + more;
 }
 
 bool body_grounded(const BodyMotion& s) { return s.phase == BodyPhase::Grounded || s.phase == BodyPhase::Roll; }
@@ -1568,6 +1588,13 @@ std::uint64_t body_digest(const BodyMotion& s) {
     h.f(s.last_landing_speed);
     h.f(s.stride_acc);
     h.i32(s.next_foot);
+    // R2's fields, folded only once a spring has marked a stretch (a body that never sprang hashes as before)
+    if (s.spring != 0 || s.last_landing_spring != 0) {
+        h.byte(s.spring);
+        h.f(s.spring_apex_y);
+        h.f(s.spring_light_fall);
+        h.byte(s.last_landing_spring);
+    }
     return h.h;
 }
 

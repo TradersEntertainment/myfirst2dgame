@@ -1,0 +1,73 @@
+viewer 2, Explore agent, 2026-11-28
+**Part 1 (Bölüm 1)**
+
+**Picture 1** (bright, washed-out exposures)
+- A: Hanging hexagonal lantern with yellow glass and a candle inside, in a warm yellow room. Q2: a candle flame inside the lantern.
+- B: The same lantern with clear or cream glass. Q2: a candle flame.
+- C: Very blurry peach-pink scene with a thin upright stick that looks like a candle. Q2: probably a candle, but it's hard to tell.
+- D: Dark ceiling above a bright white band under a ledge, like a strip light under a shelf or cabinet. Q2: an electric strip (fluorescent or LED).
+- E: Wall-bracket oil lamp with a glass chimney on an amber wall. Q2: an oil or kerosene lamp flame.
+- F: A tortoise carrying a small blue-glass lantern on its back. Q2: a small lantern, most likely a candle or tea-light, though it could be an LED.
+- G: Hanging lantern with blue glass. Q2: a candle behind blue glass.
+- H: Hanging lantern with pink glass. Q2: a candle.
+- I: Hanging lantern with orange glass; the candle is visible. Q2: a candle.
+- J: Hanging lantern with lavender glass. Q2: a candle.
+- K: Dark blue background with a cone-shaped pendant shade and a small bright point casting a warm pool of light. Q2: an electric bulb.
+- L: Hanging lantern with teal-green glass, against a yellow-green wall. Q2: a candle.
+
+**Picture 2** (dimmer, grey surroundings)
+- A: Cone pendant lamp. Q2: an electric bulb.
+- B: Wall oil lamp with an amber chimney. Q2: an oil lamp flame.
+- C: Hanging lantern with mint or teal glass. Q2: a candle.
+- D: Hanging lantern with orange-red glass. Q2: a candle.
+- E: Hanging lantern with clear or cream glass. Q2: a candle.
+- F: Hanging lantern with pink glass. Q2: a candle.
+- G: Tortoise with a blue lantern. Q2: a small candle or LED.
+- H: Two thin tapers on a brown wall, with a tiny flame on the taller one. Q2: candles.
+- I: Hanging lantern with yellow glass. Q2: a candle.
+- J: Hanging lantern with blue glass. Q2: a candle.
+- K: Hanging lantern with lavender glass. Q2: a candle.
+- L: Strip light under a ledge. Q2: an electric fluorescent or LED strip.
+
+**Picture 3**
+- A: Tortoise with a periwinkle lantern, on a light background. Q2: a small candle or LED.
+- B: Fireplace: flames in an arched alcove. Q2: an open wood fire.
+- C: Candle in a holder with a curly handle (a chamberstick), on a stand. Q2: a candle flame.
+- D: Strip light under a ledge. Q2: electric.
+- E: Wall oil lamp with a peach chimney, on an orange wall. Q2: an oil lamp flame.
+- F: Tall white candle with a flame, on a golden background. Q2: a candle.
+- G: Wall oil lamp with a lilac chimney. Q2: an oil lamp flame.
+- H: Wall oil lamp with an aqua chimney, on an olive wall. Q2: an oil lamp flame.
+- I: Cone pendant lamp in the dark. Q2: an electric bulb.
+- J: A candle next to a dark object with a green spot, maybe a lighter. Unclear. Q2: probably a candle.
+- K: Wall oil lamp with a yellow chimney. Q2: an oil lamp flame.
+- L: Wall oil lamp with a pale pink chimney. Q2: an oil lamp flame.
+- M: Wall oil lamp with a pale cream-green chimney. Q2: an oil lamp flame.
+- N: Wall oil lamp with a lavender chimney. Q2: an oil lamp flame.
+
+**Picture 4** (dim)
+- A: Wall oil lamp with a pink chimney. Q2: an oil lamp flame.
+- B: Cone pendant lamp. Q2: an electric bulb.
+- C: Wall oil lamp with a red-orange chimney. Q2: an oil lamp flame.
+- D: Wall oil lamp with a violet chimney. Q2: an oil lamp flame.
+- E: Wall oil lamp with a blue chimney. Q2: an oil lamp flame.
+- F: Fireplace in the dark. Q2: an open fire.
+- G: Tortoise with a violet lantern. Q2: a small candle or LED.
+- H: Strip light under a ledge. Q2: electric.
+- I: Wall oil lamp with a cream chimney. Q2: an oil lamp flame.
+- J: Wall oil lamp with a teal chimney. Q2: an oil lamp flame.
+- K: Candle in a curly-handled holder, on a warm background. Q2: a candle flame.
+- L: Wall oil lamp with an amber chimney. Q2: an oil lamp flame.
+- M: A candle stick next to a dark object; I can't see a flame clearly. Q2: an unlit candle, or a very faint flame.
+- N: Candle with a small flame. Q2: a candle.
+
+**Part 2 (Bölüm 2)**
+
+For Q4 I named the colour the light appears through the tinted glass. In every coloured lantern and oil lamp, the flame itself looks warm yellow-orange; the glass tints it.
+
+- 1: A flame/yellow · B flame/cream · C flame/peach · D bulb/white · E flame/amber · F flame?/blue · G flame/blue · H flame/pink · I flame/orange · J flame/lavender · K bulb/warm-white · L flame/green
+- 2: A bulb/warm-white · B flame/amber · C flame/mint · D flame/orange · E flame/cream · F flame/pink · G flame?/blue · H flame/yellow · I flame/yellow · J flame/blue · K flame/lavender · L bulb/white
+- 3: A flame?/periwinkle · B flame/orange · C flame/yellow · D bulb/white · E flame/peach · F flame/yellow · G flame/lilac · H flame/aqua · I bulb/warm-white · J flame/yellow · K flame/yellow · L flame/pink · M flame/cream · N flame/lavender
+- 4: A flame/pink · B bulb/warm-white · C flame/red · D flame/violet · E flame/blue · F flame/orange · G flame?/violet · H bulb/white · I flame/cream · J flame/teal · K flame/orange · L flame/amber · M flame?/none-visible · N flame/yellow
+
+"?" means I'm not sure: the tortoise lanterns could hold an LED rather than a flame.

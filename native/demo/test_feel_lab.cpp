@@ -882,7 +882,11 @@ void test_no_teaching_text(Suite& s) {
                                   "kısa kal", "S aşağı", "frenle", "mantle", "roll", "ledge", "the gap", "2.4 m", "hold for", "higher",
                                   "void", "S down", "S asagi", "quarter second",
                                   // later phases' verbs (B: striking; the pole, the iron, the bounce)
-                                  "vuruş", "vurus", "vurma", "strik", "çakma", "cakma", "sıçra", "sicra", "bounce", "pole", " iron", "(iron", "demir"};
+                                  "vuruş", "vurus", "vurma", "strik", "çakma", "cakma", "sıçra", "sicra", "bounce", "pole", " iron", "(iron", "demir",
+                                  // phases C and later (2026-11-28, phase B): copy and paste, the breath and its combo,
+                                  // the vault, sockets, the dark figures and the lift; phase B's own verbs are above
+                                  "kopya", "yapıştır", "yapistir", "nefes", "kombo", "combo", "copy", "paste", "breath", "vault",
+                                  "sırık", "sirik", "soket", "socket", "karaltı", "karalti", "lift", "kaldır", "kaldir", "fener", "lamp"};
     auto check = [&s, &banned](const std::string& where, const std::string& text) {
         for (const char* w : banned) {
             s.expect(text.find(w) == std::string::npos, where + " teaches nothing (found '" + std::string(w) + "')");

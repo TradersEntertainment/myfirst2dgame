@@ -688,3 +688,227 @@ at a time on the Linux machine, and long agents keep a progress file. `lale-body
 `docs/handoff/reports/quality__lale-body.md`); the surreal round was resumed and finished; `flame-book`'s close, the
 gate catch-up's verifier, the feel lab's phase B (relaunched in its working copy `/home/user/wt/feel-b`) and the
 realistic round-2 studio (parked: its code is on disk, unfinished) were the others.
+
+### 21.1 The director's eye on the street's first block-in (`previews/street/passes/pass01_gurup.jpg`, 2026-11-28 10:30) — binding for every later pass
+
+**What is right and must be kept:** the pieces. The bay-window house with its stone ground floor and the faded blue
+door, the step street between the houses, the timber tea-house, the striped awnings, the moped, the pots: for the
+first time the street is a place and not boxes. The lantern beside the blue door (warm against the one cool blue) is
+the heart of the frame. The ground line in the lower fifth is right.
+
+**What is wrong, in the order that raises the picture most:**
+1. **It is not an evening; it is a fog at noon.** A white mist fills the frame and the sky is blank white. The dusk
+   needs a value plan a squinting eye can read in four shapes: a graded sky (the lightest large shape: warm and low on
+   the LEFT, cooling to the right and upward), the far town and the tower in layers of violet-grey air with only
+   their tops still pink, the near facades in cool shadow (mid-dark, full contrast, no mist in front of them), and the
+   street and the framing tree as the darkest shapes. The air is thin: it separates the layers by a step of value
+   each, it never hides the second row.
+2. **Light is the subject and there is almost none.** One small glow. The lamp post burns (a honey pool that reaches
+   the cobbles and falls off); his lantern throws its pool on the stone and the doorstep; rooms come on one by one
+   and each is a ROOM (a curtain's edge, a wall, a shelf: never a glowing card): the bay window, the bakery, one
+   upstairs room, the grocer's cold tube under the awning, one television's blue in the second row. Composed as a
+   line for the eye: blue door and lantern, up the steps, to a lit window above, to the tower's top.
+3. **The ground is a computer's tile.** Large flat bluish cells. A lane of small worn stones (10 to 18 cm, uneven,
+   patched), a kerb, a gutter line, a damp sheen that takes the lamp's pool and the sky's last light, fallen leaves
+   gathered where wind leaves them; dark in the dusk. Something stands in the lower band at one side (the plane
+   tree's trunk and roots, the chairs, a crate, the cat).
+4. **The steps climb into nothing.** They end at a blank wall, and a blank plaster box fills the middle of the
+   frame. The stair is the eye's way into the picture: it must lead somewhere (a lit window, a cypress, roofs above
+   roofs, the tower over them in the left third). The blank wall gets a vine, a tiled coping, a window, or goes.
+5. **The plane tree is loose leaves in a corner.** Either it is the dark framing mass of the right third, with its
+   trunk standing in the frame from the ground up, or it is not in the frame.
+6. **The generated surfaces carry their own baked daylight.** Under dusk they look bleached. Grade them (a little
+   darker and less saturated in the albedo; the roofs to a muted brown-red, pink only where the last light touches).
+7. **The bakery's lit pane is missing from this frame**, and the tower and the far town cannot be seen at all.
+
+**For the arrival's night the same list holds, with its own plan:** the moonlit walls lighter than the sky behind
+them, silver and legible, never blue and never fogged; the town asleep; two lights only (the baker's pane and his
+lantern); the first paleness low on the RIGHT.
+
+## 22. Feel lab phase B is built and verified in its working copy; the designer's rulings (2026-11-28)
+
+Strike and plant (`Core/st_strike.*`), the feedback that makes a hit land (`Core/st_feedback.*`: hit-stop, the rumble
+mixer, camera kicks, keyboard substitutes) and the strip's second zone were built in the isolated working copy
+`/home/user/wt/feel-b` (local branch `wt/feel-b`, commit `158829a`), reviewed by three adversarial reviewers (33
+findings), closed in two rounds and verified by an independent engineer with his own harness: from 1.2 m at rest the
+sweep chooses the lantern's port; a plant from 1.0 m above a bollard resolves at 0.138 m and springs to top + 1.0000
+(perfect: + 1.3500), the perfect window is exactly 0 to 10 steps; a 45° stick is not a plant (35° is the widest); a tap
+caps and a hold of 72 steps puts a lamp out; the hit-stop table and its rolling cap hold; nothing under 0.12 reaches a
+motor. Core 366 tests in six configurations; the lab's suites in five; mock compile and its 51 self-tests; phase A's
+record still replays to the same digest. Report: `docs/handoff/reports/feel_lab__B_final.md` (in the working copy
+until merged). **Ruled, for the items left to the designer:**
+1. **The heaviest event is judged on the heavy motor.** "A link-5 perfect plant never exceeds the socket release"
+   holds for the low motor (0.444 under 0.45) and need not hold for the high one (crispness may be higher). ACTION
+   §6.1 and the brief are read so.
+2. **A bounce never ends in a punishment.** Today every spring lands hard and the floor's thump is stronger than
+   the spring's own pulse: that is the opposite of fun. A landing that follows a spring is a LIGHT landing up to a
+   fall of 1.6 m from its apex, and its thump is at most 60 % of an ordinary landing's and always under the spring's
+   own pulse (two tunable rows in `feel.json`). The owner's hands judge the numbers.
+3. **A rolled chord never eats the pole's hour.** With a lit pole, a cap pressed AFTER the strike and before its
+   contact acts after the meeting (give, then cap); the cap wins only when it was pressed first.
+4. The plant seeks from the press (32 steps in all): one sentence added to ACTION §2.5, as built. "Plain posts" (a
+   bar and a lantern, no crown, no sign arm) are a kind of post: they keep the high bell for a perfect spring only.
+   Reduced hit-stop halves the rolling cap too. Repeat windows count presentation steps: marked as a lab reading.
+5. The record keeps the stick's angle at every press (format 3), so that strike-or-plant confusions can be counted;
+   the brief's question list is aligned with the PC brief; shiver and kick sizes are set in pixels at the 21 m camera
+   after the first engine captures.
+6. "Once per fixture per breath" stays deferred to phase C (the breath).
+**Next:** a short pass B.1 in the same working copy for rulings 2, 3 and 5 with tests and the same gates; then the
+merge into the session branch, the whole gate on the pushed commit, and the PC round
+`docs/handoff/briefs/feel_lab_pc_roundB.md` after rounds 0 and A.
+
+## 23. The body's springs: rulings; and the week's usage is in the warning zone (2026-11-28, 10:20 UTC)
+
+**Springs (`docs/handoff/reports/quality__lale-body.md`, decisions D-1 … D-8).** The second blind rounds turned the
+table (the tuned strips chosen 5 of 5 and 10 of 10; nobody calls her a warrior any more) and still fail by the
+written rule, on real faults. Ruled:
+- **D-1 signed:** the clip list (123 live, 28 retired, 0 orphans) is the one list. A clip that leans on the retired
+  realistic figure's anatomy is re-checked when the new figure is rigged; the list itself is about what she does.
+- **D-2 yes, provisional:** Lokum's one glance into the lens on the fortieth morning stays as the single exception,
+  held under conditions: no close-up, no cut made for it, no sound cue on it, at most 1.2 s. If strangers read it as
+  "cute" or "the animal knows", it goes. He is a working animal to the last frame (§14.2).
+- **D-3 yes:** the braid loop is the slow heavy one (gravity 0.3, k 36, about 1.0 Hz; the bar becomes 1.0 Hz ± 15 %).
+  LALE 5.1's gravity 1.2 is amended with the measured reason (16 runs could not go under 1.08 Hz at gravity 1.0).
+- **D-4 done:** the four open body faults are copied into `docs/quality/GAP_PLAN.md` (Q08 open rows).
+- **D-5 yes:** the four judge-kit requests (frame-rate parity first, then hang, the disc, panel visibility) go to the
+  judge kit's next pass; M-5 cannot pass while parity has no meter.
+- **D-6 yes:** the astrolabe is rigid on the right thigh. R14 stays only as a general request for pendants.
+- **D-7, D-8 yes:** the round-2 lines are copied into the other pages with the next pass; the rule is not relaxed;
+  a fresh blind round only after the fall's missing lift (finding 12) and the turn's overshoot (13) are fixed.
+- **What waits, on purpose:** the coat's remaining tuning (findings 12, 13, the wind, parity on the hem) is NOT
+  continued on the old coat. The figure is being redrawn (§21: the belted bell coat), and tuning cloth that will be
+  replaced is waste. What does not depend on the figure goes on with the next core job: R13 (a rest shape that
+  hangs), R14, the parity meter, the disc on the thigh, the trail carry and the start/stop and sweep clips' bars.
+
+**The week's usage.** Both this session and the PC helper report the account's seven-day limit in its warning state
+(reset: 5 December, 00:00 UTC). This is money, so it is the owner's: he is told plainly and asked whether to go on
+at this pace. Until he answers, the director runs lean: nothing new is started beyond the three jobs that serve his
+own last requests (the street from generated pieces; the feel lab's short pass B.1; the PC's feel-lab rounds 0 and A,
+which end in the thing he can hold in his hands), no polling, and every package that only refines something he has
+not asked to see waits.
+
+**The PC helpers.** The second helper (`session_01KvFQyru3eNSCmxyiVXooxR`) is building the feel lab (round 0) with
+the owner approving each command by hand: he set "Accept edits", which still asks for every command; the mode that
+stops the questions is "Auto" in the same menu. The first helper (`session_01KvFQytNkJcHtABVGxQo5dK`) compacted its
+context, is idle and in Auto: it takes the GPU finals of the street when the Linux package lands (never while the
+second one builds or the editor runs).
+
+## 24. Feel lab pass B.1 is verified; three readings ruled; the order of the PC rounds (2026-11-28, 11:10 UTC)
+
+Pass B.1 (rulings 2, 3 and 5 of §22) was built with tests that failed first, and verified by an independent engineer
+with his own harness against the old and the new core (`/home/user/wt/feel-b`, local commit `f73cc37`; merged with the
+session branch there as `a1f15bb`): a spring off a 0.6 m bollard now lands LIGHT (it landed hard), its thump is
+exactly 0.6 of the spring's own pulse and under 60 % of an ordinary landing's; a plain jump is bit-equal to before;
+with a lit pole a cap pressed 0 to 3 steps after the strike gives first and caps after; the record (format 3) keeps
+the stick at every press and the tool counts presses near the plant cone's edge. Core 373 tests in six
+configurations, the lab's suites in five, mock compile, 51 of 51 self-tests, phase A's record replays to the same
+digest. The whole gate runs on the merged commit before anything is pushed.
+**Ruled, on the verifier's three readings:**
+1. **A cap pressed on the contact step itself is an ordinary press** (a tap caps; a hold of 72 steps puts the lamp
+   out). During the strike's flight a cap is always a tap. As built; one sentence in ACTION with the next core pass.
+2. **Cap first, then strike, is the TAKE** (the dark pole takes the lamp's hour): as built. What is not known is how
+   often real hands roll the chord the other way by one or two steps. The record has both presses' steps: the PC
+   round counts strikes that follow a cap by 3 steps or fewer. If they happen, phase C adds "the flame lives three
+   steps under the hood" (a strike inside that time still carries the pole's hour). No code until measured.
+3. **A spring that chains into a bell hitch still lands hard** (its apex passes 1.6 m): that punishes the better
+   play, against ruling 2's own sentence. The row `strike.spring_light_fall` is tried at 2.0 m on the PC (it is an
+   F5 row: no build) and the owner's hands decide; the test's comment is reworded with the next core pass
+   (`docs/BUGS.md` B-022). Ladder-bar bounces (falls of 2.4 m and more) keep the ordinary rule: a roll saves them.
+**Order on the PC:** the second helper is in rounds 0 and A on the sources of `9ae78f1`. Phase B's sources are NOT
+pushed under it (an older binary with a newer `feel.json` on its disk would be a wasted round): the merge is pushed
+when its report is in, then round B is sent.
+
+## 25. The street's second pass and its strangers; the director's rulings for round 3 (2026-11-28, 13:30 UTC)
+
+The workflow `sunturn-street-from-generated-pieces` (run `wf_183e89cf-e42`, ten agents) is in: finals
+`previews/street/sokak_gurup.jpg` and `sokak_varis.jpg`, the owner's sheet `previews/street/once_sonra.jpg`, the
+record `docs/handoff/reports/street__first-frames.md`, every stranger's word in `previews/street/BLIND_STREET.md`.
+The art director gave the first finals 5 and 3.5; six strangers gave the second finals 7 / 7 / 7 (dusk) and
+6 / 6 / 5 (arrival). All six looked at the lantern by the blue door first. Nobody said low-poly, toy, AI or plastic.
+The generated pieces were the right decision; the owner has the sheet.
+
+### 25.1 What I see at 1:1
+- **Dusk.** It is an evening now, and the lantern is the picture. Below the bar: the lane is a cracked-mud tile with
+  a hard black wet shape and a glowing bar for a puddle; the far hill is a smooth dune with giant fuzzy plants and a
+  flat grey cutout of a town; the tower is a belfry that floats, cut off by haze, with a pale curved shape at its
+  foot that reads as a crescent (our own rule of respect forbids accidental ones); the grocer is murk with rows of
+  pastel boxes; the lamp post has a yellow painted cap and a flat flame and lights nothing; the blue door is not
+  blue; an orange lump on the sill (the loaf-shaped cat) reads as a gourd.
+- **Arrival.** Moonlit walls are legible and the lantern holds. But the roofs are red (a day picture darkened), the
+  far town is a blurred ghost band, the right third is black, and a purple glow on the right made all three viewers
+  say "late dusk".
+
+### 25.2 Rulings (binding for every later pass and for the engine)
+1. **The arrival is a small-hours frame, not a dawn frame.** Our own tool says it (`pipeline/sky`, 7 Oct 2004,
+   05:17): the sun is 23.3° under the horizon (twilight begins near 05:45), the waning crescent (44 %) stands 57°
+   high in the east-south-east, Venus 16° high due east, all three outside a north-looking frame. There is NO
+   paleness in this frame; the purple glow is removed (it is what read as a sunset). The hour is carried by, in this
+   order: **the baker** (the stair climbs to his open door, his light spills down the steps, a rack of loaves cools
+   outside, steam lit from below, a figure behind frosted glass); **dew and a low mist** in the lane; **everything
+   else shut** (shutters, the grocer's roller, chairs tipped against the table); **no warm colour anywhere but
+   flames**. The first paleness belongs to the minutes after 05:45, which the player plays through. The game says
+   the hour itself (the stopped dial, the sound of the small hours, the opening card). The blind gate is re-posed:
+   "Is this town asleep or awake? Evening or the small hours? Who is up, and doing what?" Pass: 4 of 5 say asleep,
+   small hours, a baker.
+2. **The moon gives values; a flame gives colour back.** By moonlight reds die first and nothing keeps its hue
+   (silver walls, grey-brown roofs, deep shadows); colour exists only inside a flame's pool: the door is blue and
+   the stone honey where the lantern reaches, and nowhere else. This is the look of every night in the game, and it
+   is the mechanic made visible: a flame returns to things what the dark took.
+3. **Flames are warm and keep an hour; electric light is cold and keeps none.** The grocer's tube and a
+   television's blue are the present (2004); the lantern is his hour. A frame may set them against each other; the
+   cold light is never the brightest thing and never the first thing seen.
+4. **The old lamp on the stair is one of HIS lamps, and it stays dark.** Canon: the town's light is electric
+   (MECHANIC V16, SAATLI SE5 and V37); the stepped lane keeps the six old oil lamps he went on lighting (ACTION
+   §2.6, "his round"). Nobody has lit them for two evenings. Two viewers read the dark post as "a light someone
+   forgot to place" and asked to "turn on the street lamp": that wish is the game's first verb, so the frame must
+   make the darkness a fact, not a fault. Two of his lamps are in view (at the stair's foot and up the stair),
+   both dark at the arrival with the moon on their glass; and **the town's own light is in the frame too**: one
+   cold mercury fitting on a pole or a wall arm with its wires, burning pale all night, off to one side, its pool
+   never touching his lamps (V37). At dusk on the 8th the lamp at the stair's foot burns with a real pool on the
+   steps (her work has begun) and the next one up is still dark. The lamp's flame is a flame; the yellow cap goes.
+5. **His house is the only dark house in a lit row.** At dusk the neighbours' rooms come on; his windows stay
+   shut and black; the lantern outside burns. One viewer said "cozy": this is the third evening after a death and
+   the frame must hold that without a word. Provisional, for the story's keeper to check against CANON and for the
+   owner's eye when it is in a picture: **a pair of worn men's shoes on his doorstep**, as the custom is after a
+   death, inside the lantern's pool.
+6. **Place.** 0 of 6 said Turkey first (Greece 6 of 6: the bell tower, "Pelion" stone, the solar heater).
+   Answers: the tower becomes an Ottoman clock tower with a dial (round 2 kit); one modest, whole, far minaret
+   among the roofs (far only, never a gameplay object; no generated call to prayer stands); **lettering by our own
+   hand, never the generator's**: BAKKAL on the grocer's board, FIRIN at the baker (common nouns; a font with
+   Turkish letters, hand-painted wear); rings of sesame bread on the baker's rack; the plane tree over the
+   tea-house. The solar heaters stay (true of 2004). Gate: 4 of 5 strangers say Turkey first.
+7. **The lane is real stones.** Rounded cobbles as geometry (the generated patch, tiled without twins, or stones
+   instanced from it), a kerb, a gutter, a doorstep. At dusk it is wet (the tea-house man has sprinkled the street,
+   as the custom is on a warm evening) and rounded wet crowns carry every light toward the eye; at 05:17 it is
+   dewed. Painted reflections and the wavy black shape go.
+8. **The land comes into the frame.** Behind the town, the mountain of §17.4 from `pipeline/vista`'s terrain; at
+   dusk its summit holds the last rose light after the street has lost the sun (the land is the largest clock),
+   at 05:17 it is a dark mass under Capella. The far town is three true ranks from different pieces, thinned by
+   depth alone (no blur but the lens's own), with a few warm points at dusk; the dune and the giant plants go.
+9. **People by their traces** until the heroine's figure is signed: the baker's shadow, glasses left on a table,
+   washing on a line, a bicycle; one true-size cat (45 cm, in profile) inside the lantern's pool. Nothing is ever
+   placed smaller than life.
+10. **Remove:** the loaf cat, the lamp's yellow cap, the pastel boxes, the tower's ivy and curved pale shape.
+
+### 25.3 Round 3 (one environment artist on Linux, then strangers; starts when the usage allows)
+In this order: the lane (7) → the land and the far town (8) → the arrival re-lit by rulings 1 and 2 → the stair
+to the baker's door (1) → the right third (new grocer, whitewashed neighbour, tube room, crates) → lettering (6) →
+the lamp posts (4) → his house (5) → the cat and the traces (9). Round 3 starts on the pieces we have (the lane
+instanced by code from round 1's stone textures, the land from `pipeline/vista`) and takes the round 2 pieces in
+as they arrive. Judge targets unchanged; the two blind gates are those of rulings 1 and 6 plus "what is this
+picture from?" (never "diorama", "asset" or "pasted": 2, 3 and 5 of 6 said them this time).
+
+### 25.4 Kit round 2
+`docs/design/env/street_kit_round2.json`: fifteen pieces, at most nineteen calls (far: clock tower, small mosque,
+a third hill block; ground: paving patch, kerb with doorstep; facades: grocer again, a whitewashed neighbour;
+props: shop shelves, crates of October produce, the baker's rack; life: a sitting cat, a plane tree with real
+leaves; interactive, each ONE part: a shutter leaf, a blank sign board, an awning on arms). Brief for the PC:
+`docs/handoff/briefs/street_kit2_pc.md`. It spends credits: the helper asks the owner in its own session.
+The 4K finals and the clip (`street_pc_finals.md`) wait for round 3: the recorder is right that rendering the
+arrival in 4K now would freeze a frame that fails its job, and the lane and the far town change the dusk too.
+
+### 25.5 The week's usage decides the pace
+The seven-day window that ends on 5 December 00:00 UTC began on 28 November 00:00 UTC: today's waves put it in
+the warning zone within half a day. Until the owner chooses (lean, or extra usage, which is money and his), no
+workflow and no new agent starts; the director does desk work with few calls, and everything is pushed at every
+step so that nothing lives only in this container.

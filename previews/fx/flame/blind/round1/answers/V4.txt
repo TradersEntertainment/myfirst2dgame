@@ -1,0 +1,123 @@
+viewer 4, Explore agent, 2026-11-28
+## Part 1
+
+**Note:** All four sheets look like the same set of rendered or blurred scenes repeated with different wall colours and brightness. Sheets 1 and 3 are brightly lit and sheets 2 and 4 are dim. Most squares show a candle or oil-lamp flame behind coloured glass.
+
+### Picture 1
+- **A:** Hanging six-sided lantern with yellow glass and a candle inside, in a warm yellow alcove. Q2: a candle flame.
+- **B:** The same lantern with pale cream glass and a faint candle inside. Q2: a candle flame.
+- **C:** Peach-pink wall with one or two thin pale sticks. They look like tall candles, very blurred. Q2: probably a candle, but I can't make out a flame.
+- **D:** Dark ceiling with a long light strip washing the wall below in white. Q2: an electric strip light (fluorescent tube or LED).
+- **E:** Wall-mounted oil lamp with a yellow glass chimney on a crank-shaped bracket. Q2: a flame (oil lamp).
+- **F:** Small blue-glass box lantern sitting on a dark sculpture that looks like a tortoise. Q2: a small flame or glow inside the box, unclear.
+- **G:** Hanging lantern with blue glass, light walls. Q2: a candle flame.
+- **H:** Hanging lantern with pink glass. Q2: a candle flame.
+- **I:** Hanging lantern with orange-red glass and a visible candle. Q2: a candle flame.
+- **J:** Hanging lantern with lavender glass. Q2: a candle flame.
+- **K:** Dark room with a cone-shaped shade and a small bright point casting a pool of light on the wall. Q2: an electric bulb.
+- **L:** Hanging lantern with teal-green glass, yellow-green walls. Q2: a candle flame.
+
+### Picture 2 (dim grey rooms)
+- **A:** Cone-shade pendant. Q2: a bulb.
+- **B:** Oil lamp with an amber chimney on a bracket. Q2: a flame.
+- **C:** Lantern with mint-teal glass. Q2: a candle flame.
+- **D:** Lantern with orange glass. Q2: a candle flame.
+- **E:** Lantern with cream glass. Q2: a candle flame.
+- **F:** Lantern with pink glass. Q2: a candle flame.
+- **G:** Blue box lantern on the tortoise. Q2: a small glow, flame or bulb.
+- **H:** Two thin candles on a brown wall, with a tiny lit tip. Q2: a candle flame.
+- **I:** Lantern with yellow glass. Q2: a candle flame.
+- **J:** Lantern with blue glass. Q2: a candle flame.
+- **K:** Lantern with lavender glass. Q2: a candle flame.
+- **L:** Strip light over a ledge. Q2: a tube or LED strip.
+
+### Picture 3 (bright, warm rooms)
+- **A:** Lavender-blue box lantern on the tortoise. Q2: a small glow.
+- **B:** Fireplace or arched hearth with flames. Q2: an open fire.
+- **C:** Candle on a tall stand with a curled hook, warm orange wall. Q2: a candle flame.
+- **D:** Strip light. Q2: a tube or LED strip.
+- **E:** Oil lamp with a peach chimney on a straight bracket, orange wall. Q2: a flame.
+- **F:** One tall candle with a flame, golden wall. Q2: a candle flame.
+- **G:** Oil lamp with a pale lavender chimney, pinkish wall. Q2: a flame.
+- **H:** Oil lamp with a mint chimney, olive wall. Q2: a flame.
+- **I:** Cone-shade pendant in the dark. Q2: a bulb.
+- **J:** Tall candle with a small dark green object beside it. Q2: a candle flame.
+- **K:** Oil lamp with a yellow chimney, yellow wall. Q2: a flame.
+- **L:** Oil lamp with a pinkish-white chimney, salmon wall. Q2: a flame.
+- **M:** Oil lamp with a cream chimney, cream wall. Q2: a flame.
+- **N:** Oil lamp with a lavender chimney, beige-pink wall. Q2: a flame.
+
+### Picture 4 (dim versions)
+- **A:** Oil lamp with a pink chimney. Q2: a flame.
+- **B:** Cone-shade pendant. Q2: a bulb.
+- **C:** Oil lamp with a red-orange chimney. Q2: a flame.
+- **D:** Oil lamp with a lavender chimney. Q2: a flame.
+- **E:** Oil lamp with a blue chimney. Q2: a flame.
+- **F:** Dark fireplace with flames. Q2: an open fire.
+- **G:** Violet box lantern on the tortoise. Q2: a small glow.
+- **H:** Strip light. Q2: a tube or LED strip.
+- **I:** Oil lamp with a cream chimney. Q2: a flame.
+- **J:** Oil lamp with a teal chimney. Q2: a flame.
+- **K:** Candle on a hooked stand, terracotta wall. Q2: a candle flame.
+- **L:** Oil lamp with an amber chimney. Q2: a flame.
+- **M:** Pale stick next to a dark small object with a faint tip. Q2: possibly an unlit or barely lit candle. Very unclear.
+- **N:** Thin candle with a small flame. Q2: a candle flame.
+
+## Part 2
+
+For Q4 I named the colour you see, which is mostly the colour of the glass. The flame inside it looks warm yellow-white in every case.
+
+| Pic | Square | Q3 Flame or bulb | Q4 Colour |
+|---|---|---|---|
+| 1 | A | Flame | Yellow |
+| 1 | B | Flame | Cream |
+| 1 | C | Flame (uncertain) | Peach |
+| 1 | D | Bulb | White |
+| 1 | E | Flame | Yellow |
+| 1 | F | Unsure, leaning flame | Blue |
+| 1 | G | Flame | Blue |
+| 1 | H | Flame | Pink |
+| 1 | I | Flame | Orange |
+| 1 | J | Flame | Lavender |
+| 1 | K | Bulb | Warm-white |
+| 1 | L | Flame | Teal |
+| 2 | A | Bulb | Warm-white |
+| 2 | B | Flame | Amber |
+| 2 | C | Flame | Teal |
+| 2 | D | Flame | Orange |
+| 2 | E | Flame | Cream |
+| 2 | F | Flame | Pink |
+| 2 | G | Unsure, leaning flame | Blue |
+| 2 | H | Flame | Amber |
+| 2 | I | Flame | Yellow |
+| 2 | J | Flame | Blue |
+| 2 | K | Flame | Lavender |
+| 2 | L | Bulb | White |
+| 3 | A | Unsure | Lavender |
+| 3 | B | Flame | Orange |
+| 3 | C | Flame | Amber |
+| 3 | D | Bulb | White |
+| 3 | E | Flame | Peach |
+| 3 | F | Flame | Gold |
+| 3 | G | Flame | Lavender |
+| 3 | H | Flame | Mint |
+| 3 | I | Bulb | Warm-white |
+| 3 | J | Flame | Amber |
+| 3 | K | Flame | Yellow |
+| 3 | L | Flame | Pink |
+| 3 | M | Flame | Cream |
+| 3 | N | Flame | Lavender |
+| 4 | A | Flame | Pink |
+| 4 | B | Bulb | Warm-white |
+| 4 | C | Flame | Red-orange |
+| 4 | D | Flame | Lavender |
+| 4 | E | Flame | Blue |
+| 4 | F | Flame | Orange |
+| 4 | G | Unsure | Violet |
+| 4 | H | Bulb | White |
+| 4 | I | Flame | Cream |
+| 4 | J | Flame | Teal |
+| 4 | K | Flame | Orange |
+| 4 | L | Flame | Amber |
+| 4 | M | Flame (barely visible) | Dim amber |
+| 4 | N | Flame | Amber |

@@ -1,0 +1,96 @@
+viewer 3, Explore agent, 2026-11-28
+# Answers for pictures 1–4, letters A–L/N
+
+## Part 1
+
+### Picture 1 (bright, warm-tinted walls)
+
+| | Q1: What I see | Q2: Light source |
+|---|---|---|
+| A | Hanging six-sided lantern with amber glass and a candle inside; yellow walls | Candle flame |
+| B | Same lantern with clear or white glass; cream walls | Candle inside the lantern |
+| C | Peach wall with one or two thin, blurred candles | Candle flame |
+| D | Strip light under a dark shelf or cabinet, throwing white light down | Fluorescent or LED tube |
+| E | Wall oil lamp (glass chimney on a bent bracket); yellow wall | Oil-lamp flame |
+| F | Dark tortoise figure with a small blue box lantern on its back | A small light inside the lantern (I can't tell what kind) |
+| G | Hanging lantern with blue glass | Light inside the lantern |
+| H | Hanging lantern with pink glass | Light inside the lantern |
+| I | Hanging lantern with orange glass; candle visible | Candle flame |
+| J | Hanging lantern with lavender glass | Light inside the lantern |
+| K | Cone-shaped pendant shade on a dark ceiling, lighting a pool of wall below | Electric bulb |
+| L | Hanging lantern with teal-green glass; yellow-green walls | Light inside the lantern |
+
+### Picture 2 (same kinds of scenes on dim grey walls)
+
+| | Q1: What I see | Q2: Light source |
+|---|---|---|
+| A | Cone pendant lamp | Electric bulb |
+| B | Oil wall lamp with amber glass | Flame |
+| C | Lantern, green glass | Candle flame |
+| D | Lantern, orange glass | Candle flame |
+| E | Lantern, pale cream glass | Candle flame |
+| F | Lantern, pink glass | Candle flame |
+| G | Tortoise with blue lantern | Small light inside (unclear) |
+| H | Two thin candles | Candle flames |
+| I | Lantern, yellow glass | Candle flame |
+| J | Lantern, blue glass | Candle flame |
+| K | Lantern, lavender glass | Candle flame |
+| L | Under-shelf strip light | Fluorescent or LED tube |
+
+### Picture 3 (bright, warm-tinted walls)
+
+| | Q1: What I see | Q2: Light source |
+|---|---|---|
+| A | Tortoise with lavender lantern | Small light inside (unclear) |
+| B | Arched fireplace with open fire | Wood fire |
+| C | Candle on a stand with a curled handle; orange glow | Candle flame |
+| D | Under-shelf strip light | Fluorescent or LED tube |
+| E | Oil wall lamp, peach glass, orange wall | Oil flame |
+| F | One thin candle, yellow wall | Candle flame |
+| G | Oil wall lamp, pale lavender glass | Oil flame |
+| H | Oil wall lamp, mint glass, olive wall | Oil flame |
+| I | Cone pendant lamp, dark ceiling | Electric bulb |
+| J | Candle next to a small dark object with a green glint | Candle flame |
+| K | Oil wall lamp, yellow glass | Oil flame |
+| L | Oil wall lamp, pale pink glass | Oil flame |
+| M | Oil wall lamp, pale green-cream glass | Oil flame |
+| N | Oil wall lamp, lavender glass | Oil flame |
+
+### Picture 4 (dim grey walls)
+
+| | Q1: What I see | Q2: Light source |
+|---|---|---|
+| A | Oil wall lamp, pink glass | Oil flame |
+| B | Cone pendant lamp | Electric bulb |
+| C | Oil wall lamp, red-orange glass | Oil flame |
+| D | Oil wall lamp, lavender glass | Oil flame |
+| E | Oil wall lamp, blue glass | Oil flame |
+| F | Dim fireplace with fire | Wood fire |
+| G | Tortoise with lavender lantern | Small light inside (unclear) |
+| H | Under-shelf strip light | Fluorescent or LED tube |
+| I | Oil wall lamp, cream glass | Oil flame |
+| J | Oil wall lamp, mint glass | Oil flame |
+| K | Candle on a stand with a curled handle; orange wall | Candle flame |
+| L | Oil wall lamp, amber glass | Oil flame |
+| M | Thin candle and a small dark candle or holder | Candle flame |
+| N | Thin candle | Candle flame |
+
+## Part 2
+
+The tinted glass changes how the light looks. The glowing point inside every lantern, oil lamp and candle still looks like a small warm-white flame.
+
+### Q3: Flame or bulb?
+
+- **Flame:** every lantern, oil wall lamp, candle and fireplace (1A–C, E, G–J, L; 2B–F, H–K; 3B, C, E–H, J–N; 4A, C–F, I–N).
+- **Bulb:** the cone pendant lamps (1K, 2A, 3I, 4B).
+- **Tube (electric, not a flame):** the strip lights (1D, 2L, 3D, 4H).
+- **Tortoise lantern (1F, 2G, 3A, 4G):** probably a flame, because there is a bright point inside, but I'm not sure. It could be a small electric light.
+
+### Q4: Colour of the light, one word each (as it looks through the glass)
+
+| Picture | A | B | C | D | E | F | G | H | I | J | K | L | M | N |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | Amber | Cream | Peach | White | Yellow | Blue | Blue | Pink | Orange | Lavender | Warm-white | Green | – | – |
+| 2 | Warm-white | Amber | Green | Orange | Cream | Pink | Blue | Peach | Yellow | Blue | Lavender | White | – | – |
+| 3 | Lavender | Orange | Golden | White | Orange | Yellow | Lavender | Mint | Warm-white | Golden | Yellow | Pink | Cream | Lavender |
+| 4 | Pink | Warm-white | Red | Lavender | Blue | Orange | Lavender | White | Cream | Mint | Orange | Amber | Golden | Golden |

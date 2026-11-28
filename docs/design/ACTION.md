@@ -202,6 +202,10 @@ a lamp or Lokum, and nothing else. **The taper is the morning's tool, the pole t
 | **Put out** | cap held 72 steps (0.6 s), standing within 1.2 m of a lamp or Lokum | the hood is brought down over the flame (R10) |
 | **Socket plant** (A12) | standing within 0.6 m of a socket (she slides in from up to 1.5 m when slower than 2.6 m/s), down + X, held: plant **30**, then the pool grows **48** steps to 1.5 m | flame point = socket + 1.9 m up. Release: lift **18** steps; the pool shuts in **12** |
 
+The plant seeks from the press: the capsule looks from the press step itself (startup 2 is the pose only), so
+a plant that finds nothing ends on its 32nd step, the press step counted (32 steps in all; as built, ruled by
+the designer 2026-11-28, DIRECTOR_NOTES 22).
+
 Timings [D]: an ordinary bounce back to the same height takes 0.40 s up + 0.30 s down = **0.70 s**; a perfect
 one 0.465 + 0.346 = **0.81 s**. A cap fits inside a bounce's rise.
 

@@ -1,0 +1,18 @@
+viewer 4, Explore agent, 2026-11-28
+A: ateş / fire | uzun mumda sakin alev, calm flame on a tall candle
+B: emin değilim / not sure | fenerde yana yatmış, sönük alev, wind-bent faint flame in a lantern
+C: ateş / fire | mor camlı fenerde mum, candle in a purple-glass lantern
+D: ateş / fire | mor camlı fenerde mum, candle in a purple-glass lantern (nearly the same as C)
+E: parlayan şekil / glowing shape | karanlıkta abajur altında ampul, bulb under a lampshade in the dark
+F: emin değilim / not sure | kıvrık tutacakta rüzgârla uzanan alev, flame streaming sideways from a curled holder
+G: ateş / fire | fenerde küçük mum alevi, small candle flame in a lantern
+H: parlayan şekil / glowing shape | tavanda floresan ışık paneli, fluorescent ceiling light panel, no flame
+I: ateş / fire | mavi camlı gaz lambası, oil lamp with a blue glass chimney
+J: ateş / fire | ince mumda küçük alev, small flame on a thin candle
+K: emin değilim / not sure | kibritten fışkıran parlak ışık huzmesi, bright beam shooting from a match
+L: ateş / fire | kıvrık tutacakta dik alev, upright flame on a curled holder
+M: ateş / fire | fenerde dik mum alevi, upright candle flame in a lantern
+N: ateş / fire | ocakta yanan odun ateşi, wood fire burning in a hearth
+O: ateş / fire | yanan kibrit çöpü, burning matchstick
+
+To be frank, every square looks computer-rendered, so even the ones I marked "fire" are drawn flames, not photographs of real fire. E and H show no flame at all, only light sources. B, F and K look the least natural. Their glow is stretched or smeared in a way I wouldn't expect from a real flame.

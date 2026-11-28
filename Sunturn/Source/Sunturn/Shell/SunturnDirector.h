@@ -83,6 +83,8 @@ private:
 	void UpdateDemoReplay(float DeltaSeconds, const FSunturnInput& Input, ASunturnPlayerController* Controller);
 	void NoteReplayMarks();
 	void HandOverReplayKeys(ASunturnPlayerController* Controller);
+	// True while a mark's picture stands still (no update is stepped and no levels are handed over).
+	bool IsReplayHolding() const;
 	void RequestReplayCapture(const TArray<FString>& Names);
 	void UpdateReplayCapture();
 

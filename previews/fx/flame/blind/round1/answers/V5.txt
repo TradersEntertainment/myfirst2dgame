@@ -1,0 +1,138 @@
+viewer 5, Explore agent, 2026-11-28
+# Picture answers
+
+All four pictures are grids of lettered squares. Each square has a large image and a small thumbnail of the same scene. The images are low resolution and blurry, so some details are my best guess.
+
+## Bölüm 1 / Part 1
+
+**Picture 1 (A–L)**
+- A: Q1: A hexagonal hanging lantern with amber glass in a bright, warm corridor. A candle shows faintly inside. Q2: A candle inside the lantern.
+- B: Q1: The same hanging lantern with clear or cream glass, in a pale yellow room. Q2: A candle inside the lantern.
+- C: Q1: Two thin, blurry candles or tapers against a peach-pink wall. Q2: Candles, with glow at their tips.
+- D: Q1: A dark ceiling over a long, bright horizontal strip light, like an under-shelf or cove fixture. Q2: An electric fluorescent tube or LED strip.
+- E: Q1: A wall-mounted oil lamp on an L-shaped bracket, with a yellow glass chimney, on a golden wall. Q2: An oil or kerosene lamp flame.
+- F: Q1: A dark tortoise-shaped sculpture or holder carrying a small blue glass lantern on its back. Q2: A small glow inside the lantern, probably a candle (I'm not certain).
+- G: Q1: The hanging lantern with blue glass in a white room. Q2: A candle inside the lantern.
+- H: Q1: The hanging lantern with pink glass in a pinkish-beige room. Q2: A candle inside the lantern.
+- I: Q1: The hanging lantern with orange-red glass and a visible candle, in a warm orange room. Q2: A candle inside the lantern.
+- J: Q1: The hanging lantern with lavender glass in a white room. Q2: A candle inside the lantern.
+- K: Q1: A dark navy room with a cone-shaded pendant lamp and a small bright point under the shade, casting a beige pool of light. Q2: An electric bulb.
+- L: Q1: The hanging lantern with teal-green glass in a pale yellow-green room. Q2: A candle inside the lantern.
+
+**Picture 2 (A–L)**: dimmer, greyer versions of similar scenes.
+- A: Q1: The cone-shade pendant on a grey wall. Q2: An electric bulb.
+- B: Q1: The wall oil lamp with an amber chimney. Q2: An oil lamp flame.
+- C: Q1: The hanging lantern with mint-green glass. Q2: A candle inside.
+- D: Q1: The hanging lantern with orange glass. Q2: A candle inside.
+- E: Q1: The hanging lantern with cream or white glass. Q2: A candle inside.
+- F: Q1: The hanging lantern with pink glass. Q2: A candle inside.
+- G: Q1: The tortoise carrying a blue lantern, in a dark room. Q2: A small glow, probably a candle.
+- H: Q1: Two candles against a brownish wall, one with a lit tip. Q2: Candle flame.
+- I: Q1: The hanging lantern with yellow glass. Q2: A candle inside.
+- J: Q1: The hanging lantern with blue glass. Q2: A candle inside.
+- K: Q1: The hanging lantern with lavender glass. Q2: A candle inside.
+- L: Q1: The horizontal strip light under a grey ceiling. Q2: A fluorescent or LED tube.
+
+**Picture 3 (A–N)**
+- A: Q1: The tortoise with a lavender-blue lantern, in a bright beige room. Q2: A small glow, probably a candle.
+- B: Q1: An arched fireplace or hearth with a fire burning, in a dark orange-brown room. Q2: An open fire.
+- C: Q1: A candle in a holder with a curled handle, like a chamberstick, on a bright peach wall. Q2: Candle flame.
+- D: Q1: The horizontal strip light under a dark ceiling. Q2: A fluorescent or LED tube.
+- E: Q1: The wall oil lamp with an orange-peach chimney, on an orange wall. Q2: An oil lamp flame.
+- F: Q1: A single tall candle with a small flame, on an ochre wall. Q2: Candle flame.
+- G: Q1: The wall oil lamp with a pale blue chimney, on a pinkish-white wall. Q2: An oil lamp flame.
+- H: Q1: The wall oil lamp with a mint chimney, on an olive-yellow wall. Q2: An oil lamp flame.
+- I: Q1: The cone-shade pendant in a dark navy room. Q2: An electric bulb.
+- J: Q1: A tall candle with a small dark object beside it (a stub or holder, with a slightly green tint), on an amber wall. Q2: Candle flame.
+- K: Q1: The wall oil lamp with a yellow chimney, on a yellow wall. Q2: An oil lamp flame.
+- L: Q1: The wall oil lamp with a pink-lilac chimney, on a pink wall. Q2: An oil lamp flame.
+- M: Q1: The wall oil lamp with a whitish chimney, on a pale yellow wall. Q2: An oil lamp flame.
+- N: Q1: The wall oil lamp with a lavender chimney, on a pinkish-beige wall. Q2: An oil lamp flame.
+
+**Picture 4 (A–N)**: dim, greyish-brown versions.
+- A: Q1: The wall oil lamp with a pink chimney. Q2: An oil lamp flame.
+- B: Q1: The cone-shade pendant on a grey wall. Q2: An electric bulb.
+- C: Q1: The wall oil lamp with a red-orange chimney. Q2: An oil lamp flame.
+- D: Q1: The wall oil lamp with a lavender chimney. Q2: An oil lamp flame.
+- E: Q1: The wall oil lamp with a blue chimney. Q2: An oil lamp flame.
+- F: Q1: The fireplace with fire, in a very dark room. Q2: An open fire.
+- G: Q1: The tortoise with a lavender lantern. Q2: A small glow, probably a candle.
+- H: Q1: The horizontal strip light. Q2: A fluorescent or LED tube.
+- I: Q1: The wall oil lamp with a cream chimney. Q2: An oil lamp flame.
+- J: Q1: The wall oil lamp with a teal chimney. Q2: An oil lamp flame.
+- K: Q1: The candle in the curled-handle holder, lit, on a terracotta wall. Q2: Candle flame.
+- L: Q1: The wall oil lamp with an amber chimney. Q2: An oil lamp flame.
+- M: Q1: A faint candle with a dark stub beside it, in a dim room. Q2: Candle, barely lit.
+- N: Q1: A candle with a small flame on a dim brown wall. Q2: Candle flame.
+
+## Bölüm 2 / Part 2
+
+For Q4, I give the colour the light appears to be. In the coloured lanterns and lamps, the flame itself looks warm yellow-white; the glass is what tints the light.
+
+**Picture 1**
+| Square | Q3 | Q4 |
+|---|---|---|
+| A | Flame | Amber |
+| B | Flame | Cream |
+| C | Flame | Peach |
+| D | Bulb | White |
+| E | Flame | Yellow |
+| F | Flame (uncertain) | Blue |
+| G | Flame | Blue |
+| H | Flame | Pink |
+| I | Flame | Orange |
+| J | Flame | Lavender |
+| K | Bulb | Warm-white |
+| L | Flame | Teal |
+
+**Picture 2**
+| Square | Q3 | Q4 |
+|---|---|---|
+| A | Bulb | Warm-white |
+| B | Flame | Amber |
+| C | Flame | Mint |
+| D | Flame | Orange |
+| E | Flame | Cream |
+| F | Flame | Pink |
+| G | Flame (uncertain) | Blue |
+| H | Flame | Amber |
+| I | Flame | Yellow |
+| J | Flame | Blue |
+| K | Flame | Lavender |
+| L | Bulb | White |
+
+**Picture 3**
+| Square | Q3 | Q4 |
+|---|---|---|
+| A | Flame (uncertain) | Lavender |
+| B | Flame | Orange |
+| C | Flame | Amber |
+| D | Bulb | White |
+| E | Flame | Orange |
+| F | Flame | Gold |
+| G | Flame | Pale-blue |
+| H | Flame | Mint |
+| I | Bulb | Warm-white |
+| J | Flame | Amber |
+| K | Flame | Yellow |
+| L | Flame | Pink |
+| M | Flame | Cream |
+| N | Flame | Lavender |
+
+**Picture 4**
+| Square | Q3 | Q4 |
+|---|---|---|
+| A | Flame | Pink |
+| B | Bulb | Warm-white |
+| C | Flame | Red-orange |
+| D | Flame | Lavender |
+| E | Flame | Blue |
+| F | Flame | Orange |
+| G | Flame (uncertain) | Lavender |
+| H | Bulb | White |
+| I | Flame | Cream |
+| J | Flame | Teal |
+| K | Flame | Orange |
+| L | Flame | Amber |
+| M | Flame | Amber |
+| N | Flame | Amber |

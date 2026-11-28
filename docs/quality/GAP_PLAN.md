@@ -266,6 +266,19 @@ technology-production §5, with the household count from Q12).
 
 ---
 
+## Q08 open rows (copied by the director from `docs/design/ANIMATION_BIBLE.md` §10, 2026-11-28)
+
+| Fault (PC round 11 / judge kit `motion`, keyed test sequence) | Today | Bar | What fixes it |
+|---|---|---|---|
+| the pole pops shortly after the walk starts | walk-start transition contact 277.1 mm (right foot, 0.89 s) | ≤ 15 mm | the `start` clip (ACTION 9.1) and the trail carry (`run_trail`): the pole carried low behind |
+| the strike's wind-up arrives in 2–3 frames | pop at the clip change 405.4 mm (left hand into the overhead strike, 6.28 s); tips 89.0 mm | ≤ 15 mm body, ≤ 40 mm tips | `sweep` with a held gather (≥ 4 frames at 60 Hz) and an inertial transition (M-3) |
+| the walk loop drifts | 14.2 mm (left foot) | ≤ 5 mm | `walk` re-keyed in part C |
+| the coat is black and glossy in the engine | engine only | mid-tone L 0.25–0.30, roughness ≥ 0.8 | the new figure's material (the springs PC brief's step 1 is the experiment) |
+| frame-rate parity of the springs (M-5) | 3.1° / 1.87° / 1.68° at 30 / 60 / 144 fps | ≤ 1° | R8 re-tuned; a parity meter in the judge kit first (DIRECTOR_NOTES §23, D-5) |
+| the fall shows no lift of hair and hem; the turn's hem overshoots into a flat disc | strangers, round 2 (3 of 5 and 5 of 5) | the same blind rule, fresh viewers | on the NEW coat, not the old one (DIRECTOR_NOTES §23) |
+
+---
+
 ## What I could not check
 
 - I did not run any tool or listen to any sound. I looked at `previews/kf1/KF1_A.jpg`, `KF1_B.jpg`, the UI contact
