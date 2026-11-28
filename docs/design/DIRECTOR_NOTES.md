@@ -689,6 +689,42 @@ at a time on the Linux machine, and long agents keep a progress file. `lale-body
 gate catch-up's verifier, the feel lab's phase B (relaunched in its working copy `/home/user/wt/feel-b`) and the
 realistic round-2 studio (parked: its code is on disk, unfinished) were the others.
 
+### 21.1 The director's eye on the street's first block-in (`previews/street/passes/pass01_gurup.jpg`, 2026-11-28 10:30) — binding for every later pass
+
+**What is right and must be kept:** the pieces. The bay-window house with its stone ground floor and the faded blue
+door, the step street between the houses, the timber tea-house, the striped awnings, the moped, the pots: for the
+first time the street is a place and not boxes. The lantern beside the blue door (warm against the one cool blue) is
+the heart of the frame. The ground line in the lower fifth is right.
+
+**What is wrong, in the order that raises the picture most:**
+1. **It is not an evening; it is a fog at noon.** A white mist fills the frame and the sky is blank white. The dusk
+   needs a value plan a squinting eye can read in four shapes: a graded sky (the lightest large shape: warm and low on
+   the LEFT, cooling to the right and upward), the far town and the tower in layers of violet-grey air with only
+   their tops still pink, the near facades in cool shadow (mid-dark, full contrast, no mist in front of them), and the
+   street and the framing tree as the darkest shapes. The air is thin: it separates the layers by a step of value
+   each, it never hides the second row.
+2. **Light is the subject and there is almost none.** One small glow. The lamp post burns (a honey pool that reaches
+   the cobbles and falls off); his lantern throws its pool on the stone and the doorstep; rooms come on one by one
+   and each is a ROOM (a curtain's edge, a wall, a shelf: never a glowing card): the bay window, the bakery, one
+   upstairs room, the grocer's cold tube under the awning, one television's blue in the second row. Composed as a
+   line for the eye: blue door and lantern, up the steps, to a lit window above, to the tower's top.
+3. **The ground is a computer's tile.** Large flat bluish cells. A lane of small worn stones (10 to 18 cm, uneven,
+   patched), a kerb, a gutter line, a damp sheen that takes the lamp's pool and the sky's last light, fallen leaves
+   gathered where wind leaves them; dark in the dusk. Something stands in the lower band at one side (the plane
+   tree's trunk and roots, the chairs, a crate, the cat).
+4. **The steps climb into nothing.** They end at a blank wall, and a blank plaster box fills the middle of the
+   frame. The stair is the eye's way into the picture: it must lead somewhere (a lit window, a cypress, roofs above
+   roofs, the tower over them in the left third). The blank wall gets a vine, a tiled coping, a window, or goes.
+5. **The plane tree is loose leaves in a corner.** Either it is the dark framing mass of the right third, with its
+   trunk standing in the frame from the ground up, or it is not in the frame.
+6. **The generated surfaces carry their own baked daylight.** Under dusk they look bleached. Grade them (a little
+   darker and less saturated in the albedo; the roofs to a muted brown-red, pink only where the last light touches).
+7. **The bakery's lit pane is missing from this frame**, and the tower and the far town cannot be seen at all.
+
+**For the arrival's night the same list holds, with its own plan:** the moonlit walls lighter than the sky behind
+them, silver and legible, never blue and never fogged; the town asleep; two lights only (the baker's pane and his
+lantern); the first paleness low on the RIGHT.
+
 ## 22. Feel lab phase B is built and verified in its working copy; the designer's rulings (2026-11-28)
 
 Strike and plant (`Core/st_strike.*`), the feedback that makes a hit land (`Core/st_feedback.*`: hit-stop, the rumble
