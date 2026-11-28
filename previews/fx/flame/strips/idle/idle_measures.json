@@ -4,49 +4,49 @@
  "fps": 30,
  "regions": {
   "flame": [
-   0.3466666666666667,
-   0.42,
-   0.68,
-   0.595
+   0.48,
+   0.385,
+   0.52,
+   0.555
   ],
   "wall": [
    0.03,
-   0.38749999999999996,
+   0.35,
    0.16,
-   0.6275
+   0.59
   ]
  },
  "strip_sheet": "/home/user/myfirst2dgame/previews/fx/flame/strips/idle/idle_strip_report.jpg",
  "flicker": {
   "flame": {
-   "peak_hz": 0.7682415366997415,
-   "peak_amp": 0.003572383499247292,
-   "mean": 0.43981983777178196,
-   "idle_amp": 0.008122379193593732
+   "peak_hz": 2.787627012313855,
+   "peak_amp": 0.002123534804756748,
+   "mean": 0.5144398670973067,
+   "idle_amp": 0.004127858162973749
   },
   "wall": {
-   "peak_hz": 0.7666599061489098,
-   "peak_amp": 0.0028522970661890817,
-   "mean": 0.2635110143631241,
-   "idle_amp": 0.010824204343346926
+   "peak_hz": 0.7666979419769371,
+   "peak_amp": 0.0013321445983663761,
+   "mean": 0.10037563539042002,
+   "idle_amp": 0.013271593182796606
   },
-  "correlation": 0.9988364290362013
+  "correlation": 0.9251321589965364
  },
  "flicker_sheet": "/home/user/myfirst2dgame/previews/fx/flame/strips/idle/idle_flicker_report.jpg",
  "flicker_checks": [
   [
    "flame idle 0.5-3 Hz amplitude",
-   0.008122379193593732,
+   0.004127858162973749,
    true
   ],
   [
    "wall idle 0.5-3 Hz amplitude",
-   0.010824204343346926,
+   0.013271593182796606,
    true
   ],
   [
    "corr flame / wall",
-   0.9988364290362013,
+   0.9251321589965364,
    true
   ]
  ],
@@ -57,28 +57,36 @@
  "pop_checks": [
   [
    "flame largest step / median step",
-   4.2321482450221835,
+   5.188164505144533,
    false
   ],
   [
    "wall largest step / median step",
-   4.242555886836812,
+   4.245563951090997,
    false
   ]
  ],
  "pop_sheet": "/home/user/myfirst2dgame/previews/fx/flame/strips/idle/idle_pop_report.jpg",
  "cut": {
   "flame": {
-   "largest_step_share": 0.2504868039043598,
-   "at_frame": 92,
-   "frames_10_90": 27,
-   "range": 0.03267934965350472
+   "largest_step_share": 0.24391383601955197,
+   "at_frame": 43,
+   "frames_10_90": 28,
+   "range": 0.03192926984569222
   },
   "wall": {
-   "largest_step_share": 0.25116245926688807,
+   "largest_step_share": 0.24387154874130282,
    "at_frame": 44,
    "frames_10_90": 28,
-   "range": 0.025199514598165385
+   "range": 0.011711806489598187
   }
- }
+ },
+ "shape_light": {
+  "frames_lit": 240,
+  "corr_area_wall": 0.9678120891324679,
+  "corr_height_wall": 0.9675009487989588,
+  "corr_area_wall_lit_only": 0.9678120891324679
+ },
+ "flash_worst_per_s": 0,
+ "flash_sheet": "/home/user/myfirst2dgame/previews/fx/flame/strips/idle/idle_flash_report.jpg"
 }

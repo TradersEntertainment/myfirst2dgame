@@ -43,12 +43,12 @@ FLAME = {'hour': 'sunset'}          # set by the driver per frame; {'hour': None
 # per-pose cloth authoring: how the bell hangs and opens
 CLOTH = {
     #          trail  flare  gap_hem vent  tail  length hinge(near, far)
-    'stand':  (0.0,   1.02,  9.0,    3.0,  0.0,  1.00, (14.0, 10.0)),
+    'stand':  (0.0,   1.02,  7.0,    3.0,  0.0,  1.00, (9.0, 5.0)),
     'turn':   (0.0,   1.00,  7.0,    2.0,  0.0,  1.00, (6.0, 6.0)),
     'run':    (16.0,  1.22,  30.0,   20.0, 22.0, 0.97, (112.0, 70.0)),
     'jump':   (20.0,  1.50,  40.0,   34.0, 14.0, 0.88, (120.0, 105.0)),
     'strike': (10.0,  1.22,  28.0,   26.0, 10.0, 0.98, (80.0, 45.0)),
-    'kneel':  (0.0,   1.18,  40.0,   26.0, 0.0,  1.00, (35.0, 25.0)),
+    'kneel':  (0.0,   1.06,  20.0,   26.0, 0.0,  1.00, (4.0, 0.0)),
 }
 
 _MATS = {}
@@ -64,7 +64,7 @@ def mats():
         'boot': mat('tl_boot', '#4A3628', rough=0.45, spec=0.45, coat=0.15),
         'sole': mat('tl_sole', '#9C8662', rough=0.75, spec=0.2),
         'skin': mat('tl_skin', '#9A7860', rough=0.55, spec=0.4, sss=0.15),
-        'hair': mat('tl_hair', '#1F1814', rough=0.42, spec=0.5, sheen=0.25, aniso=0.6),
+        'hair': mat('tl_hair', '#1F1814', rough=0.62, spec=0.3, sheen=0.35, sheen_tint='#6A5A4C', bump=0.4, bump_scale=900),
         'red': mat('tl_red', '#922B2F', rough=0.8, spec=0.3, sheen=0.4, sheen_tint='#D06060'),
         'wick': mat('tl_wick', '#CBBE9E', rough=0.85),
         'pullover': mat('tl_pullover', '#6B6660', rough=0.9, spec=0.2, sheen=0.4),
@@ -315,7 +315,7 @@ def inner(J, M):
     htop = V(J['head_top'])
     hup = (htop - hd).normalized()
     neck = [c, V(J['neck_01']) * 0.5 + V(J['neck_02']) * 0.5, hd + hup * 0.02]
-    obs.append(tube('tl_neck', neck, [0.050, 0.046, 0.044], M['skin'], n=14))
+    obs.append(tube('tl_neck', neck, [0.056, 0.051, 0.048], M['skin'], n=14))
     # linen collar points: two small soft triangles at the base of the throat, out over the pullover
     fwd, left = body_frame(up)
     for sgn in (1, -1):
@@ -353,7 +353,8 @@ def head_shape(dx, dy, dz):
     y = AY * dy
     z = AZ * dz
     if dz < 0:
-        k = 1 - 0.34 * (-dz) ** 1.3
+        z *= 1.14                      # a longer jaw: the chin comes down over the neck
+        k = 1 - 0.24 * (-dz) ** 1.3
         y *= k
         if dx > 0:
             x *= 1 - 0.10 * (-dz) ** 2
@@ -364,22 +365,24 @@ def head_shape(dx, dy, dz):
         zn = dz
         # nose ridge: from the bridge (dz .15) to the tip (dz -.30)
         if -0.38 < zn < 0.18:
-            amp = 0.003 + 0.013 * smoothstep(0.18, -0.30, zn)
+            amp = 0.004 + 0.022 * smoothstep(0.18, -0.30, zn)
             if zn < -0.30:
                 amp *= max(0.0, 1 - (-0.30 - zn) / 0.08)
-            x += f * amp * math.exp(-(y / 0.010) ** 2)
+            x += f * amp * 1.25 * math.exp(-(y / 0.0075) ** 2)
         # brow bar
-        x += f * 0.008 * math.exp(-((z - 0.20 * AZ) / 0.016) ** 2) * smoothstep(0.060, 0.040, abs(y))
+        x += f * 0.011 * math.exp(-((z - 0.20 * AZ) / 0.018) ** 2) * smoothstep(0.060, 0.040, abs(y))
         # sockets: in shadow unless a flame is low and in front
-        x -= f * 0.007 * math.exp(-(((abs(y) - 0.031) / 0.015) ** 2 + ((z - 0.10 * AZ) / 0.013) ** 2))
+        x -= f * 0.013 * math.exp(-(((abs(y) - 0.031) / 0.015) ** 2 + ((z - 0.10 * AZ) / 0.013) ** 2))
+        # high flat cheekbones: a plane, not a ball
+        x -= f * 0.006 * smoothstep(0.035, 0.060, abs(y)) * math.exp(-((z + 0.05 * AZ) / 0.05) ** 2)
         # a wide mouth line, barely
         x -= f * 0.002 * math.exp(-((z + 0.47 * AZ) / 0.004) ** 2) * smoothstep(0.03, 0.02, abs(y))
     return x, y, z
 
 
-def head(J, M):
+def head(J, M, strands=False):
     centre, fwd, left, up = head_frame(J)
-    nlat, nlon = 30, 52
+    nlat, nlon = 44, 96
     def P(i, j, off=0.0, extra=None):
         phi = -math.pi / 2 + math.pi * i / nlat
         lam = 2 * math.pi * j / nlon
@@ -410,30 +413,51 @@ def head(J, M):
     def mass(dx, dy, dz, x, y, z):
         b = math.exp(-(((dx + 0.85) / 0.35) ** 2 + ((dz + 0.25) / 0.30) ** 2))
         return x - 0.020 * b, y, z
-    hv, hf, keep = [], [], []
-    for i in range(nlat + 1):
+    nlh = nlat
+    hv, hf = [], []
+    for i in range(nlh + 1):
         for j in range(nlon):
-            p, d = P(i, j, off=0.007, extra=mass)
-            hv.append(p)
-            keep.append(d[2] > hairline(d[0], d[1]) - 0.04)
-    for i in range(nlat):
+            phi = -math.pi / 2 + math.pi * i / nlh
+            lam = 2 * math.pi * j / nlon
+            dx, dy, dz = math.cos(phi) * math.cos(lam), math.cos(phi) * math.sin(lam), math.sin(phi)
+            h = hairline(dx, dy)
+            off = -0.006 + 0.014 * smoothstep(h - 0.10, h + 0.03, dz)
+            x, y, z = head_shape(dx, dy, dz)
+            x, y, z = mass(dx, dy, dz, x + dx * off, y + dy * off, z + dz * off)
+            if off > 0.0:
+                # hair pulled back: faint combed ridges running back from the hairline
+                rid = 0.0012 * math.sin(lam * 26) * smoothstep(h, h + 0.3, dz)
+                x, y, z = x + dx * rid, y + dy * rid, z + dz * rid
+            hv.append(centre + fwd * x + left * y + up * z)
+    for i in range(nlh):
         for j in range(nlon):
             j2 = (j + 1) % nlon
-            q = (i * nlon + j, i * nlon + j2, (i + 1) * nlon + j2, (i + 1) * nlon + j)
-            if all(keep[k] for k in q):
-                hf.append(q)
-    used = sorted({k for f in hf for k in f})
-    remap = {k: n for n, k in enumerate(used)}
-    hob = mesh_obj('tl_hair', [hv[k] for k in used], [tuple(remap[k] for k in f) for f in hf], [M['hair']])
+            hf.append((i * nlon + j, i * nlon + j2, (i + 1) * nlon + j2, (i + 1) * nlon + j))
+    hob = mesh_obj('tl_hair', hv, hf, [M['hair']])
     subsurf(hob, 1)
     obs.append(hob)
+    # her one face mark: heavy straight dark brows (LALE 1.2), and two short dark eye slits beneath -
+    # no eyes to look into, no lit points; read only when a flame is low and in front
+    def surf(yl, zl, out=0.0025):
+        dy, dz = yl / AY, zl / AZ
+        dx = math.sqrt(max(0.05, 1 - dy * dy - dz * dz))
+        x, y, z = head_shape(dx, dy, dz)
+        return centre + fwd * (x + out) + left * yl + up * zl
+    for sgn in (1, -1):
+        bp = [surf(sgn * yy, 0.200 * AZ + 0.004 - 0.05 * (yy - 0.012), 0.003) for yy in (0.010, 0.024, 0.038, 0.050)]
+        obs.append(tube('tl_brow', bp, [(0.0035, 0.002), (0.0045, 0.0022), (0.0042, 0.002), (0.0028, 0.0015)], M['hair'], n=6,
+                        ref=[up] * 4, sub=0))
+        ep = [surf(sgn * yy, 0.085 * AZ, 0.0) for yy in (0.022, 0.031, 0.039)]
+        obs.append(tube('tl_eye', ep, [(0.0018, 0.0012), (0.0024, 0.0014), (0.0016, 0.001)], M['hair'], n=6, ref=[up] * 3, sub=0))
+    if not strands:
+        return obs
     # temple strands (strand_l/r): short, loose, they lift in a run
     for side in ('l', 'r'):
         a, b = V(J['strand_%s_01' % side]), V(J['strand_%s_02' % side])
         sgn = 1 if side == 'l' else -1
-        top = centre + fwd * 0.050 + left * (sgn * 0.058) + up * 0.040
+        top = centre + fwd * 0.018 + left * (sgn * 0.068) + up * 0.030
         d = (b - a)
-        tip = top + d.normalized() * 0.10 if d.length > 1e-6 else top - up * 0.10
+        tip = top - up * 0.075 + fwd * 0.004 + left * (sgn * 0.004)
         obs.append(tube('tl_strand', catmull([top, top.lerp(tip, 0.5) + left * (sgn * 0.006), tip], 3), [0.0035] * 7, M['hair'], n=5, sub=0))
     return obs
 
@@ -630,7 +654,7 @@ def build(pose):
     for s in ('l', 'r'):
         obs += leg(J, s, M)
     obs += inner(J, M)
-    obs += head(J, M)
+    obs += head(J, M, strands=False)   # temple strands: close shots only (they read as cables)
     obs += braid_loop(J, M)
     for s in ('l', 'r'):
         obs += sleeve(J, s, M)
@@ -678,9 +702,118 @@ def build(pose):
         if hr:
             h = HOURS[hr]
             frames.flame('pole_flame', tuple(V(P['cup']) + Vector((0, 0, 0.022))), h['w'], core_hex=h['core'], light_hex=h['light'],
-                         size=0.010, radius=0.012)
+                         size=0.017, radius=0.014)
     return info
 
+
+
+# ---------------------------------------------------------------------------------------------
+# a townsperson in the same language: Rahmi the baker (F9). His figure is his garment too: a loaf,
+# not a bell - a broad round torso under a flat white apron plane, a low flat white cap, bare floured
+# forearms, a grey moustache. No loop, no red, no pole, nothing lined: the apron only RECEIVES light.
+# ---------------------------------------------------------------------------------------------
+
+def build_baker(at=(1.30, 0.05), facing_deg=180.0):
+    global AX, AY, AZ
+    J = joints.pose_joints('turn', height=1.70)
+    M = mats()
+    shirt = mat('rb_shirt', '#5C5850', rough=0.9, sheen=0.3)
+    apron = mat('rb_apron', '#DCD5C5', rough=0.85, spec=0.25, sheen=0.3)
+    flour = mat('rb_skin', '#A27F66', rough=0.7, spec=0.3, sss=0.1)
+    grey = mat('rb_grey', '#8E8A84', rough=0.8)
+    trou = mat('rb_trou', '#3C3833', rough=0.85)
+    before = set(bpy.data.objects)
+    obs = []
+    # torso: a loaf, belly forward, shoulders round and low
+    rings = [(-0.05, 0.170, 0.150, 0.00), (0.06, 0.225, 0.205, 0.03), (0.17, 0.240, 0.255, 0.08), (0.28, 0.240, 0.240, 0.07),
+             (0.38, 0.230, 0.190, 0.03), (0.44, 0.215, 0.150, -0.01), (0.50, 0.120, 0.100, 0.0), (0.53, 0.080, 0.080, 0.01)]
+    pts, rad, refs = [], [], []
+    for L, W, D, dx in rings:
+        c, up = chain_at(J, max(0.0, L))
+        if L < 0:
+            c = c + Vector((0, 0, L))
+        fwd, left = body_frame(up)
+        pts.append(c + fwd * dx)
+        rad.append((D, W))
+        refs.append(fwd)
+    obs.append(tube('rb_torso', pts, rad, shirt, n=18, ref=refs))
+    # legs: straight dark trousers, flat shoes
+    for sd in ('l', 'r'):
+        th, kn, an = V(J['thigh_' + sd]), V(J['calf_' + sd]), V(J['foot_' + sd])
+        obs.append(tube('rb_leg', [th + Vector((0, 0, 0.08)), th, kn, an], [0.115, 0.110, 0.080, 0.068], trou, n=12))
+        toe = V(J['toe_' + sd])
+        obs.append(tube('rb_shoe', [an + Vector((-0.06, 0, -0.07)), an.lerp(toe, 0.5) + Vector((0, 0, -0.06)), toe + Vector((0.01, 0, 0.0))],
+                        [(0.050, 0.040), (0.052, 0.034), (0.040, 0.022)], M['boot'], n=10, ref=[Vector((0, 1, 0))] * 3))
+    # arms: rolled sleeves to the elbow, bare floured forearms; his hands meet over his belly
+    for sd in ('l', 'r'):
+        sh, el, wr = V(J['upperarm_' + sd]), V(J['lowerarm_' + sd]), V(J['hand_' + sd])
+        sgn = 1 if sd == 'l' else -1
+        el = el + Vector((0.03, sgn * 0.08, 0.02))
+        wr = Vector((0.24, sgn * 0.035, 1.00))
+        obs.append(tube('rb_sleeve', [sh + Vector((0, -sgn * 0.02, 0)), el], [0.075, 0.066], shirt, n=12))
+        obs.append(tube('rb_roll', [el - (el - sh).normalized() * 0.01, el + (wr - el).normalized() * 0.03], [0.070, 0.068], shirt, n=12))
+        obs.append(tube('rb_fore', [el, wr], [0.052, 0.044], flour, n=12))
+        J['hand_' + sd] = tuple(wr)
+        J['grip_' + sd] = tuple(wr + Vector((0.025, -sgn * 0.07, -0.01)))
+        obs += hand(J, sd, 'relax', {'skin': flour})
+    # the apron: a flat plane from the chest to below the knee, following the belly, a neck strap
+    rows = []
+    for i in range(14):
+        z = 1.30 - i * (0.88 / 13)
+        row = []
+        for j in range(11):
+            u = -1 + 2 * j / 10
+            yy = u * (0.15 + 0.09 * smoothstep(1.30, 0.95, z))
+            if z > 0.80:
+                Lz = z - 0.868
+                c, up = chain_at(J, max(0.0, Lz))
+                bulge = 0.19 * math.exp(-((z - 1.04) / 0.22) ** 2) + 0.12
+                xx = c.x + bulge * (1 - 0.5 * u * u) + 0.03
+            else:
+                xx = 0.16 - (0.80 - z) * 0.04 + 0.02 * (1 - u * u)
+            row.append(Vector((xx, -yy, z)))
+        rows.append(row)
+    obs.append(grid_obj('rb_apron', rows, [apron, apron], solid=0.006, sub=1))
+    nb = chain_at(J, 0.50)[0]
+    for sgn in (1, -1):
+        obs.append(tube('rb_strap', [Vector((rows[0][5].x - 0.01, sgn * 0.13, 1.30)), nb + Vector((0.02, sgn * 0.075, 0.02)),
+                                     nb + Vector((-0.06, sgn * 0.06, 0.04))], [0.010] * 3, apron, n=6))
+    # the head: same reduced planes, rounder and heavier; a grey moustache; a low flat white cap
+    sav = (AX, AY, AZ)
+    AX, AY, AZ = 0.100, 0.080, 0.108
+    try:
+        hd = head(J, M, strands=False)
+    finally:
+        AX, AY, AZ = sav
+    for o in hd:
+        if o.name.startswith('tl_head'):
+            o.data.materials[0] = flour
+        else:
+            o.data.materials[0] = grey      # cropped grey hair at the sides
+    obs += hd
+    AX2 = 0.100
+    centre, fwd, left, up = head_frame(J)
+    centre = V(J['head_top']) - up * 0.108 + fwd * 0.010
+    mpts = [centre + fwd * (AX2 + 0.012) + left * (k * 0.030) - up * (0.050 + 0.008 * abs(k)) for k in (-1.2, -0.5, 0.0, 0.5, 1.2)]
+    obs.append(tube('rb_moust', mpts, [0.008, 0.012, 0.012, 0.012, 0.008], grey, n=8))
+    cap_c = centre + up * 0.060
+    obs.append(tube('rb_cap', [cap_c - up * 0.020, cap_c + up * 0.060], [(0.106, 0.090), (0.112, 0.096)], apron, n=20, ref=fwd, sub=1))
+    # place him: a heavy man a step in front of her, facing her
+    new = [o for o in bpy.data.objects if o not in before]
+    root = bpy.data.objects.new('baker_root', None)
+    bpy.context.scene.collection.objects.link(root)
+    for o in new:
+        if o.parent is None:
+            o.parent = root
+    root.location = (at[0], at[1], 0.0)
+    root.rotation_euler.z = math.radians(facing_deg)
+    return root
+
+
+def build_with_baker(pose):
+    info = build(pose)
+    build_baker()
+    return info
 
 # ---------------------------------------------------------------------------------------------
 # driver
@@ -693,6 +826,13 @@ def run_frames(names, quality='draft', out=OUT):
     out.mkdir(parents=True, exist_ok=True)
     recs = {}
     for n in names:
+        if n == 'F9':
+            print('FRAME F9', flush=True)
+            FLAME['hour'] = 'sunset'
+            tmp = out / '_f9'
+            frames.render_all(build_with_baker, KEY, str(tmp), quality=quality, only=['F1'])
+            shutil.copy(tmp / 'F1_night_stand.jpg', out / 'F9_with_baker.jpg')
+            continue
         if n == 'F8':
             seq = iter(['predawn', 'noon', 'sunset'])
 

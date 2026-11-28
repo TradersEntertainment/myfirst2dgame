@@ -1,0 +1,30 @@
+1. What happens in each picture
+- 1.png (10 frames): A figure in a long dark grey coat, red scarf and boots runs to the right at a steady pace. The arms hardly swing; the hands stay near the hip and lower back. A small round gold disc shows on the coat at hip height in every frame.
+- 2.png (10 frames): The same run to the right, with the same leg cycle and the same arms held back. The figure looks the same, but the coat and hair behave very differently (see 2).
+- 3.png (12 frames): The figure starts high on the left, drops down and to the right as if jumping or stepping off a ledge, and lands. Then it moves on in a crouched, forward-leaning run. The last frames are low and hunched, close to the ground.
+- 4.png (12 frames): The same drop, landing and hunched run as 3. Body path and pose look the same; only the hair and coat differ.
+
+2. How hair and clothing move
+- 1: The ponytail hangs and bounces a little near the neck, rising and falling with each stride. The coat hem swings and flares from side to side as the legs move. It lags behind the body and opens wide on some strides, then falls back in. The scarf stays mostly close to the neck.
+- 2: The ponytail sticks straight out behind the head as a thin horizontal strand and keeps almost the same shape in every frame. The lower coat is swept back to the left like a flag in strong wind, and its shape barely changes from frame to frame. The legs move under it, but the coat does not react to each step.
+- 3: While the figure is falling, the hair flies up and back as a long, thin, wavy strand that whips about. It flattens out behind at about frame 6, then gets shorter once the figure is running low. The coat billows up and back during the fall, then bunches and drags low around the legs in the crouched run.
+- 4: The hair stays fairly close to the head and hangs down for the whole move, with little lift during the fall. The coat hangs down while falling and flares outward hard at the landing (about frame 5). It then settles back and swings normally during the hunched run.
+
+3. Person and mood
+They look like a young adult with dark hair tied back. The long greatcoat, scarf and boots suggest a traveller, courier or someone out in cold weather; the gold disc could be a medallion, buckle or pocket-watch-like object on the coat. The mood seems urgent and wary: they are hurrying, with hands kept back at the hip as if holding or guarding something. In 3 and 4 the low, hunched run after the drop looks like sneaking, fleeing or trying not to be seen.
+
+4. Which looks more real
+- 1 vs 2: 1 looks more like real hair and real cloth. The coat has weight: it lags, swings with each stride, opens and closes, and the ponytail bounces with the body. In 2 the ponytail is a stiff wire held out horizontally, and the coat is frozen in one wind-blown shape that ignores the legs. That reads as rubber or wire, or as a constant artificial wind force.
+- 3 vs 4: This pair is closer. In 3 the hair at least lifts the right way during the fall, which is correct for inertia, but it is a very long, thin, whipping strand that looks like wire or a rubber band. In 4 the coat reacts believably: it hangs, flares on the landing impact, then settles, which reads as real cloth with weight. Its hair is calmer, though it barely lifts during the fall, which is a bit stiff. Overall 4 looks more like real cloth and hair. 3 looks more like wire, mainly because of the hair, while its coat is plausible but overly billowy.
+
+5. Things that look wrong or unnatural
+- 2, frames 1 to 3 from the left, and 9 and 10: the gold disc is partly cut off (a "pac-man" shape), as if the coat or the disc is passing through the other (clipping).
+- 2, all frames: the ponytail sticks out rigidly at the same angle in every frame, and the coat holds one fixed swept-back shape.
+- 1, third and seventh from the left: the coat hem flares out ahead of the body (in front, in the running direction) by a surprising amount.
+- 1 and 2, all frames: the arms barely pump while running; the hands stay fixed at the hip and back, which looks stiff for a run.
+- 3, first to fifth from the left: the hair is a very long, thin, wiggly strand, out of proportion with the short ponytail seen elsewhere.
+- 3, sixth from the left: the hair suddenly streams flat behind the head; it looks like a jump from the frames before.
+- 3, first to sixth from the left: the gold disc is not visible and only appears from the seventh frame on (hidden by the coat, or it pops in).
+- 4, sixth and seventh from the left: the gold disc looks faded or see-through, as if it is showing through the coat.
+- 4, first to fourth from the left: the hair hangs down during the fall instead of lifting.
+- 3 and 4, last few frames: the feet and coat hem in the low crouch look like they may be touching or sinking into the ground line.

@@ -1,0 +1,8 @@
+Open the folder /tmp/q8_qpohak and look at its two pictures in this order: 1.png, then 2.png. Open nothing else. Each picture is one short movement shown as a row of frames from a rendered animation, read left to right at even time steps. Both pictures show the same movement made two ways.
+
+Answer in this order, numbering your answers.
+1. For each picture, say in two or three sentences what you see happening and what the person is doing.
+2. For each picture, describe how the hair and the clothing move. Use your own words.
+3. What kind of person do you think this is, and what kind of mood or state are they in?
+4. Now compare 1 with 2. Which one moves more like real hair and real cloth, and which more like rubber or wire? Why?
+5. Does anything in either picture look wrong or unnatural to you? Name the picture and the frame position (for example "2, fourth from the left").

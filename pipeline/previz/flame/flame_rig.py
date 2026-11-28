@@ -261,6 +261,8 @@ class FlameRig:
         H = self.c['H']
         name = '%s_%d' % (ftype, seed)
         self.imgs, self.cards = {}, {}
+        self.last_alpha = None
+        self.wax = None
         for layer, dz in (('mantle', 0.002), ('body', 0.0)):
             img = bpy.data.images.new('%s_%s' % (name, layer), tex_res[0], tex_res[1], alpha=True, float_buffer=True)
             img.alpha_mode = 'STRAIGHT'
@@ -282,12 +284,18 @@ class FlameRig:
             self.imgs[layer], self.cards[layer] = img, ob
         # the light (the flame's centroid; follows the lean)
         ld = bpy.data.lights.new(name + '_light', 'POINT')
-        ld.shadow_soft_size = 0.35 * self.c['R'] * H + 0.004
+        # the light's radius is the flame's own width: a flame is not a point, and a point light behind a
+        # lantern's cap and base throws the hard-edged cones strangers called "a decal" (KF1 blind round)
+        ld.shadow_soft_size = 2.0 * self.c['R'] * H + 0.002
         ld.use_shadow = shadow
         col = srgb(WARM)
         if band and self.c['glass']:
             bc = srgb(fm.BANDS[band])
-            col = tuple(0.3 * a + 0.7 * b for a, b in zip(col, bc))      # ART 9.2: 70 % band over candle warm
+            # MECHANIC R7: the glass takes the band, the fire stays fire. The light that leaves the glass is
+            # tinted at most 50 %, and a cold band (blue, night, predawn) at most 30 %, so a blue lamp's pool
+            # never reads as an electric wall light (close-out 2026-11-28; was 70 %)
+            wb = 0.30 if band in ('blue', 'night', 'predawn') else 0.50
+            col = tuple((1 - wb) * a + wb * b for a, b in zip(col, bc))
         if ftype == 'oven':
             col = srgb('#FF8A3D')
         ld.color = col
@@ -337,6 +345,8 @@ class FlameRig:
             p['lean'] = math.copysign(lim, lean)
         for layer in ('body', 'mantle'):
             rgb, a = fm.shade_card(p, self.ftype, self.res, layer=layer, seed=self.seed, time_s=time_s)
+            if layer == 'body':
+                self.last_alpha = a if float(v['intensity']) > 0.05 else None     # an unlit card is no flame
             px = np.concatenate([rgb, a[..., None]], -1)[::-1].astype(np.float32)   # Blender rows: bottom first
             self.imgs[layer].pixels.foreach_set(px.ravel())
             self.imgs[layer].update()
@@ -348,7 +358,7 @@ class FlameRig:
         self.light.data.energy = 4 * math.pi * self.c['cd'] * float(v['light'])
         for g in self.glass:
             g['nits'].outputs[0].default_value = g['base_nits'] * float(v['glass'])      # one signal; dark when out
-            c = S2B((self.base.x + lx, self.base.y + 0.45 * H, self.base.z))
+            c = S2B((self.base.x + lx, self.base.y + (0.0 if g.get('wax') else 0.45 * H), self.base.z))
             g['center'].inputs['X'].default_value, g['center'].inputs['Y'].default_value, \
                 g['center'].inputs['Z'].default_value = c
         wg = fm.wick_glow(v)
@@ -358,10 +368,12 @@ class FlameRig:
             s, tau = int(v['state']), float(v['state_t'])
             closed = 1.0 if s in (fm.CAP,) and tau > 0 else 0.0
             if s == fm.CAP:
-                closed = float(fm.smoothstep(0, 0.12, tau))
+                closed = float(fm.smoothstep(0, fm.T_CAP, tau))     # the lid takes as long as the light
             if s == fm.OUT and v.get('capped'):
                 closed = 1.0
-            self.hood.rotation_euler = (math.radians(-115) * (1 - closed), 0.0, 0.0)
+            # open: folded right back behind the cup (190 deg), seen edge-on; never standing behind the flame,
+            # where its brass, lit by the flame, read as a glowing sphere round it (review 2026-11-28)
+            self.hood.rotation_euler = (math.radians(-190) * (1 - closed), 0.0, 0.0)
         self._smoke(v)
 
     def _smoke(self, v):
@@ -421,7 +433,7 @@ def _band_glass(rig, name, falloff=None, floor=0.25, nits=None):
     kind = rig.c['glass']
     c = S2B((rig.base.x, rig.base.y + 0.45 * rig.c['H'], rig.base.z))
     if nits is None:
-        nits = 2.2 if rig.ftype == 'lokum' else GLASS_NITS[kind]
+        nits = 1.1 if rig.ftype == 'lokum' else GLASS_NITS[kind]       # Lokum's panes <= 1.2 nits (KF1 review)
     m, h = glass_band_mat(name, band, nits, tuple(c),
                           falloff=falloff or GLASS_FALLOFF[kind], floor=floor)
     rig.glass.append(h)
@@ -445,9 +457,12 @@ def build_prop(rig, prop_pos=None):
         rig.prop = ob
         rig.exclude_own(ob)
     elif t == 'taper':
-        wax = principled('wax', '#E9DFC6', rough=0.45, trans=0.2)
+        # the wax is not lit by its own flame (a point light 1 cm away clipped it to pure white, brighter than
+        # the flame: an LED stick); its glow near the flame is a small emission that follows the one signal
+        wax = wax_mat(rig, 'wax', '#CDBB98')
         L = 0.24
-        cyl('taper_wax', 0.0038, L, wax, (b.x, b.y - L, b.z), segs=12)
+        rig.wax = cyl('taper_wax', 0.0038, L, wax, (b.x, b.y - L, b.z), segs=12)
+        rig.exclude_own(rig.wax)
         paper = _band_glass(rig, 'taper_collar', falloff=0.12, floor=0.35, nits=2.5)
         # the paper collar: a short cone of paper round the taper, 9 cm below the flame (a drip guard)
         rig.exclude_own(lathe('taper_collar', [(0.004, 0.0), (0.016, 0.012), (0.019, 0.016)], paper,
@@ -466,6 +481,7 @@ def build_prop(rig, prop_pos=None):
         hinge = link(bpy.data.objects.new('pole_hinge', None))
         hinge.location = S2B((b.x, b.y + 0.002, b.z + 0.024))
         lid = mesh_ob('pole_lid', lid_me, brass, parent=hinge)
+        rig.exclude_own(lid)
         lid.visible_shadow = False        # the open lid stands behind the flame: it must not shadow the wall
         rig.hood = hinge
         # the forged hook beside the cup
@@ -512,6 +528,36 @@ def build_prop(rig, prop_pos=None):
         box('lighter_hood', (0.022, 0.012, 0.012), steel, (b.x + 0.002, b.y - 0.006, b.z))
         cw = cyl('lighter_wheel', 0.0045, 0.008, steel, (b.x - 0.007, b.y - 0.004, b.z - 0.004), segs=12)
         cw.rotation_euler = (math.pi / 2, 0, 0)
+
+
+def wax_mat(rig, name, hexc, peak=5.0, falloff=0.06):
+    """Wax: a warm diffuse body plus a soft emission near the flame (translucent wax glows where the flame
+    sits), driven like the glass: peak nits x the flame's glass signal, falling off with the distance."""
+    m = principled(name, hexc, rough=0.5)
+    nt = m.node_tree
+    bs = nt.nodes['Principled BSDF']
+    bs.inputs['Emission Color'].default_value = (*srgb('#FFB46B'), 1)
+    geo = nt.nodes.new('ShaderNodeNewGeometry')
+    cen = nt.nodes.new('ShaderNodeCombineXYZ')
+    c = S2B((rig.base.x, rig.base.y, rig.base.z))
+    cen.inputs['X'].default_value, cen.inputs['Y'].default_value, cen.inputs['Z'].default_value = c
+    d = nt.nodes.new('ShaderNodeVectorMath'); d.operation = 'DISTANCE'
+    nt.links.new(geo.outputs['Position'], d.inputs[0]); nt.links.new(cen.outputs[0], d.inputs[1])
+    dv = nt.nodes.new('ShaderNodeMath'); dv.operation = 'DIVIDE'; dv.inputs[1].default_value = falloff
+    nt.links.new(d.outputs['Value'], dv.inputs[0])
+    sq = nt.nodes.new('ShaderNodeMath'); sq.operation = 'MULTIPLY'
+    nt.links.new(dv.outputs[0], sq.inputs[0]); nt.links.new(dv.outputs[0], sq.inputs[1])
+    ng = nt.nodes.new('ShaderNodeMath'); ng.operation = 'MULTIPLY'; ng.inputs[1].default_value = -1.0
+    nt.links.new(sq.outputs[0], ng.inputs[0])
+    ex = nt.nodes.new('ShaderNodeMath'); ex.operation = 'EXPONENT'
+    nt.links.new(ng.outputs[0], ex.inputs[0])
+    nv = nt.nodes.new('ShaderNodeValue'); nv.outputs[0].default_value = peak
+    mul = nt.nodes.new('ShaderNodeMath'); mul.operation = 'MULTIPLY'
+    nt.links.new(ex.outputs[0], mul.inputs[0]); nt.links.new(nv.outputs[0], mul.inputs[1])
+    nt.links.new(mul.outputs[0], bs.inputs['Emission Strength'])
+    # driven by update() like a glass (its centre is re-set to the flame; the wick top is close enough)
+    rig.glass.append({'nits': nv, 'center': cen, 'base_nits': peak, 'emission': None, 'wax': True})
+    return m
 
 
 def invisible():

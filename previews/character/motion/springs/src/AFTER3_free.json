@@ -1,0 +1,78 @@
+{
+ "springs": {
+  "braid": {
+   "stiffness": 36.0,
+   "damping": 0.4,
+   "gravity": 0.3,
+   "wind": 0.05,
+   "limit": 25
+  },
+  "strand_l": {
+   "stiffness": 121.2,
+   "damping": 0.75,
+   "gravity": 0.3,
+   "wind": 0.25,
+   "limit": 12
+  },
+  "strand_r": {
+   "stiffness": 121.2,
+   "damping": 0.75,
+   "gravity": 0.3,
+   "wind": 0.25,
+   "limit": 12
+  },
+  "coat_fl": {
+   "stiffness": 40.5,
+   "damping": 0.55,
+   "gravity": 1.3,
+   "wind": 0.12,
+   "limit": 14
+  },
+  "coat_fr": {
+   "stiffness": 58.9,
+   "damping": 0.55,
+   "gravity": 1.0,
+   "wind": 0.14,
+   "limit": 14
+  },
+  "coat_bl": {
+   "stiffness": 93.2,
+   "damping": 0.55,
+   "gravity": 1.0,
+   "wind": 0.16,
+   "limit": 14
+  },
+  "coat_br": {
+   "stiffness": 89.2,
+   "damping": 0.55,
+   "gravity": 1.0,
+   "wind": 0.16,
+   "limit": 14
+  },
+  "bag": {
+   "stiffness": 20.4,
+   "damping": 0.55,
+   "gravity": 0.6,
+   "wind": 0.03,
+   "limit": 15
+  },
+  "astro": {
+   "stiffness": 105.8,
+   "damping": 0.45,
+   "gravity": 1.0,
+   "wind": 0.02,
+   "limit": 10
+  },
+  "watch": {
+   "stiffness": 505.6,
+   "damping": 0.6,
+   "gravity": 1.0,
+   "wind": 0.0,
+   "limit": 15
+  }
+ },
+ "proto": "set limit_fix 1\nset drag 1\nset collide 0\nset ground 0\nset ground_y 0.01\nset air_gravity 0.8\ncap thigh_l calf_l 0.085 1 0.2\ncap calf_l foot_l 0.062 1 0\ncap thigh_r calf_r 0.085 1 0.2\ncap calf_r foot_r 0.062 1 0\ncap spine_03 spine_05 0.135 2 0\ncap spine_05 neck_01 0.12 2 0\ncap neck_01 head 0.075 2 0\nchain braid k_taper 12\nchain braid damp_taper 4\nchain braid lim_taper 0.4\nchain braid collide 2\nchain strand_l k_taper 2\nchain strand_r k_taper 2\nchain coat_fl k_taper 4\nchain coat_fl damp_taper 1.6\nchain coat_fl lim_taper 0.7\nchain coat_fl collide 1\nchain coat_fr k_taper 4\nchain coat_fr damp_taper 1.6\nchain coat_fr lim_taper 0.7\nchain coat_fr collide 1\nchain coat_bl k_taper 4\nchain coat_bl damp_taper 1.6\nchain coat_bl lim_taper 0.7\nchain coat_bl collide 1\nchain coat_br k_taper 4\nchain coat_br damp_taper 1.6\nchain coat_br lim_taper 0.7\nchain coat_br collide 1\nchain bag k_taper 4\nchain bag damp_taper 1.6\nchain astro k_taper 4\ndrive coat_fl_01 thigh_l 0.6 50\ndrive coat_fr_01 thigh_r 0.6 50\ndrive coat_bl_01 thigh_l 0.2 15\ndrive coat_br_01 thigh_r 0.2 15\nset exact_time 1\nset chain_substep 1\nchain braid hang 0.8\nchain braid hang_frame 1\nchain astro out 12\n",
+ "tool": "v2x",
+ "drag_hack": 0,
+ "_about": "lale-body close-out v3 (2026-11-28): AFTER.json + the braid re-posed to hang from the tie (R13 hang 0.8 in the head frame; k 36, zeta 0.4, damp_taper 4; gravity stays 0.3, see README) and the astrolabe turned 12 deg off the coat (R14). Cloth keys: make_cloth_v3.py; clips: make_clips_v3.py."
+}

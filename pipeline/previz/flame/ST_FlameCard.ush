@@ -74,10 +74,19 @@ float4 st_flame_card(float2 UV, float lean, float height, float intensity, int s
             float lum = core_nits * (0.10 + 0.90 * pow(core_w, 1.4)) * (1.0 - 0.6 * tip_w) * (1.0 - 0.55 * st_ss(0.45, 1.0, d));
             if (kind == 3)
             {
-                float tongue = st_vnoise2(X * 5.0, Y * 2.0 - time_s * 2.2, seed + 5);
-                body_w = cov * st_ss(0.25, 0.7, tongue + 0.35 * (1.0 - yc));
-                col = DEEP * 0.7 + BODY * 0.3;
-                lum = core_nits * (0.5 + 0.5 * (1.0 - yc));
+                // one fire sheet rooted in the embers breaking into tongues (flame_model.shade_card 'fire');
+                // the window keeps the sheet off the card's sides (a clipped side drew a hard vertical edge)
+                float Rf = 0.55 * hl;
+                float sheet = st_ss(-0.03, 0.06, yn) * (1.0 - st_ss(0.35, 1.0, abs(Xb) / (Rf * (1.0 - 0.35 * yc))))
+                              * (1.0 - st_ss(0.80, 0.98, abs(X)));
+                float n1 = st_vnoise2(X * 6.0, Y * 0.9 - time_s * 3.2, seed + 5);
+                float n2 = st_vnoise2(X * 9.0, Y * 2.4 - time_s * 6.0, seed + 9);
+                float field = 0.65 * n1 + 0.35 * n2;
+                float thr = 0.02 + 0.85 * pow(yc, 1.5);
+                body_w = sheet * st_ss(thr - 0.18, thr + 0.18, field + 0.25 * pow(1.0 - yc, 3.0)) * (1.0 - st_ss(0.90, 1.1, yn));
+                cov = body_w;
+                col = DEEP * (0.45 + 0.45 * yc) + BODY * (0.55 - 0.45 * yc);
+                lum = core_nits * (0.40 + 0.60 * (1.0 - yc)) * (0.75 + 0.25 * field);
                 blue = 0; dark = 0;
             }
             rgb = col * lum * body_w;

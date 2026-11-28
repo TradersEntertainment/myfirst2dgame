@@ -182,7 +182,7 @@ def _stone_mat():
     nt.links.new(uv.outputs['UV'], img.inputs['Vector'])
     fade = nt.nodes.new('ShaderNodeMath')
     fade.operation = 'MULTIPLY'
-    fade.inputs[1].default_value = STYLE.get('paint_amount', 0.58)
+    fade.inputs[1].default_value = STYLE.get('paint_amount', 0.50)
     nt.links.new(img.outputs['Color'], fade.inputs[0])
     mix = nt.nodes.new('ShaderNodeMix')
     mix.data_type = 'RGBA'
@@ -338,11 +338,11 @@ def hair(J, M, hf):
             p = _head_point(un, vn, wn)
             # hairline: forehead high and clean, temples, behind the jaw, the nape
             az = math.atan2(abs(vn), un)              # 0 front .. pi back
-            hl = -0.13 + 0.53 * math.cos(az)
+            hl = -0.04 + 0.44 * math.cos(az) - 0.30 * max(0.0, -math.cos(az))
             if az < 0.9:
                 hl += 0.06 * math.cos(az * 3.5)        # the widow's... no: a soft M at the temples
             n = p.normalized()
-            off = 0.0090 + 0.007 * abs(vn) * (1 - abs(wn)) + 0.010 * max(0.0, -un) * max(0.0, wn + 0.3)
+            off = 0.0085 + 0.003 * abs(vn) * (1 - abs(wn)) + 0.010 * max(0.0, -un) * max(0.0, wn + 0.3)
             groove = 0.0011 * math.cos(vn * 16.0) * smooth01(wn + 0.4)
             part = 0.0045 * math.exp(-(vn / 0.018) ** 2) * smooth01((un - 0.1) / 0.4) * smooth01((wn - 0.2) / 0.3)
             tin = smooth01((wn - (hl - 0.05)) / 0.07)          # dives under the skin below the hairline
@@ -471,9 +471,9 @@ def neck_and_band(J, M):
 # ------------------------------------------------------------------------------------------------
 # (s along the spine from pelvis to neck_01; half width; front depth; back depth; exponent)
 TORSO = [
-    (0.00, 0.188, 0.122, 0.150, 2.4),
+    (0.00, 0.194, 0.122, 0.152, 2.4),
     (0.14, 0.168, 0.112, 0.128, 2.4),
-    (0.31, 0.140, 0.104, 0.104, 2.5),   # the waist: 0.62-0.64 of her height
+    (0.31, 0.128, 0.096, 0.098, 2.5),   # the waist: 0.62-0.64 of her height
     (0.52, 0.158, 0.116, 0.104, 2.6),
     (0.70, 0.176, 0.104, 0.100, 2.8),
     (0.80, 0.184, 0.090, 0.092, 3.0),   # the shoulder line (<= 1.15 x the hips)
@@ -595,6 +595,17 @@ def collar(J, M, body):
     return objs
 
 
+def half_belt(J, M, body):
+    """A man's overcoat half-belt across the back waist: it pulls the coat in, so the waist breaks."""
+    P, L = body
+    angs = [math.pi * 0.62 + (math.pi * 0.76) * k / 16 for k in range(17)]
+    lo = torso_ring(J, P, L, 0.295, None, shrink=-0.035, angles=angs)[0]
+    hi = torso_ring(J, P, L, 0.335, None, shrink=-0.035, angles=angs)[0]
+    ob = G.loft('mm_halfbelt', [lo, hi], [M['coat']], closed=False, subsurf=1, recalc=True)
+    ob.modifiers.new('solid', 'SOLIDIFY').thickness = 0.007
+    return [ob]
+
+
 def coat_chain(J, c, pose):
     pts = [V(J['coat_%s_0%d' % (c, i)]) for i in range(1, 5)]
     if pose == 'kneel' and c == 'fl':
@@ -619,7 +630,7 @@ POSE_COAT = {   # front gap half-angle at the hem, vent half-angle at the hem, b
     'run': (0.36, 0.20, 0.03, 0.014),
     'jump': (0.48, 0.30, 0.07, 0.020),
     'strike': (0.42, 0.16, 0.035, 0.014),
-    'kneel': (0.30, 0.10, 0.02, 0.010),
+    'kneel': (0.07, 0.10, 0.02, 0.010),
 }
 
 
@@ -928,6 +939,7 @@ def build(pose):
     body_ob, body = torso(J, M, pose)
     objs.append(body_ob)
     objs += collar(J, M, body)
+    objs += half_belt(J, M, body)
     objs += skirt(J, M, pose, body)
     for sd in ('l', 'r'):
         objs += sleeve(J, M, sd)

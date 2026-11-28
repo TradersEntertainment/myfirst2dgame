@@ -4,49 +4,49 @@
  "fps": 30,
  "regions": {
   "flame": [
-   0.355,
-   0.5375939849624061,
-   0.68,
-   0.5939849624060151
+   0.475,
+   0.3609022556390977,
+   0.54,
+   0.556390977443609
   ],
   "wall": [
    0.03,
-   0.4457894736842105,
+   0.33864661654135336,
    0.16,
-   0.6857894736842105
+   0.5786466165413533
   ]
  },
  "strip_sheet": "/home/user/myfirst2dgame/previews/fx/flame/strips/gutter/gutter_strip_report.jpg",
  "flicker": {
   "flame": {
-   "peak_hz": 1.3774968607174296,
-   "peak_amp": 0.016147583475887788,
-   "mean": 0.5429136905317817,
-   "idle_amp": 0.029742450333258858
+   "peak_hz": 1.3569738647619494,
+   "peak_amp": 0.03595533307256152,
+   "mean": 0.4469319001961266,
+   "idle_amp": 0.080449243065405
   },
   "wall": {
-   "peak_hz": 1.363934688717912,
-   "peak_amp": 0.016809187782758608,
-   "mean": 0.24200072252256577,
-   "idle_amp": 0.06945924626812305
+   "peak_hz": 1.368368000351634,
+   "peak_amp": 0.007408485843388482,
+   "mean": 0.10832989305750776,
+   "idle_amp": 0.06838819493208241
   },
-  "correlation": 0.9618496961708521
+  "correlation": 0.9971032762212471
  },
  "flicker_sheet": "/home/user/myfirst2dgame/previews/fx/flame/strips/gutter/gutter_flicker_report.jpg",
  "flicker_checks": [
   [
    "flame idle 0.5-3 Hz amplitude",
-   0.029742450333258858,
-   true
+   0.080449243065405,
+   false
   ],
   [
    "wall idle 0.5-3 Hz amplitude",
-   0.06945924626812305,
+   0.06838819493208241,
    true
   ],
   [
    "corr flame / wall",
-   0.9618496961708521,
+   0.9971032762212471,
    true
   ]
  ],
@@ -54,39 +54,48 @@
   "flame": [
    15,
    16,
-   17
+   17,
+   19,
+   20,
+   23
   ],
   "wall": [
-   15,
-   16,
-   17
+   16
   ]
  },
  "pop_checks": [
   [
    "flame largest step / median step",
-   23.345394580254098,
+   25.315903400509004,
    false
   ],
   [
    "wall largest step / median step",
-   26.152873262686448,
+   25.23327158928292,
    false
   ]
  ],
  "pop_sheet": "/home/user/myfirst2dgame/previews/fx/flame/strips/gutter/gutter_pop_report.jpg",
  "cut": {
   "flame": {
-   "largest_step_share": 0.4994207690647605,
-   "at_frame": 17,
-   "frames_10_90": 7,
-   "range": 0.10983895679180583
+   "largest_step_share": 0.4762210132039903,
+   "at_frame": 15,
+   "frames_10_90": 1,
+   "range": 0.19845794029745562
   },
   "wall": {
-   "largest_step_share": 0.4719076843194511,
+   "largest_step_share": 0.4635244349623474,
    "at_frame": 16,
    "frames_10_90": 2,
-   "range": 0.09498767608831327
+   "range": 0.04153804541057429
   }
- }
+ },
+ "shape_light": {
+  "frames_lit": 60,
+  "corr_area_wall": 0.9885008622280042,
+  "corr_height_wall": 0.9907085181078178,
+  "corr_area_wall_lit_only": 0.9885008622280042
+ },
+ "flash_worst_per_s": 0,
+ "flash_sheet": "/home/user/myfirst2dgame/previews/fx/flame/strips/gutter/gutter_flash_report.jpg"
 }

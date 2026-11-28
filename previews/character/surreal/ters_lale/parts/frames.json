@@ -11,9 +11,9 @@
  },
  "sheet": "/home/user/myfirst2dgame/previews/character/surreal/ters_lale/sheet.jpg",
  "render_s": {
-  "F4": 76.7
+  "F4": 105.2
  },
- "total_s": 77.8,
+ "total_s": 107.4,
  "measured": {},
  "joint_notes": {
   "stand": [],
@@ -24,21 +24,9 @@
   "turn": []
  },
  "log": [
-  "F1: figure 1.632 m tall = 190.9 px of 1080",
-  "rendered F1.png 960x540 10 spp in 39.1 s",
-  "F1 done in 39.8 s (render 39.1 s)",
-  "all frames in 40.1 s (draft)",
-  "F2: figure 1.599 m tall = 187.0 px of 1080",
-  "rendered F2.png 960x540 10 spp in 34.3 s",
-  "F2 done in 34.7 s (render 34.3 s)",
-  "all frames in 35.0 s (draft)",
-  "F3: figure 1.632 m tall = 190.9 px of 1080",
-  "rendered F3.png 960x540 10 spp in 34.5 s",
-  "F3 done in 35.0 s (render 34.5 s)",
-  "all frames in 35.4 s (draft)",
   "F4: flame at 58%, 72%; head at 60%, 34% of the frame",
-  "rendered F4.png 640x800 16 spp in 76.7 s",
-  "F4 done in 77.5 s (render 76.7 s)",
-  "all frames in 77.8 s (draft)"
+  "rendered F4.png 640x800 16 spp in 105.2 s",
+  "F4 done in 106.6 s (render 105.2 s)",
+  "all frames in 107.4 s (draft)"
  ]
 }

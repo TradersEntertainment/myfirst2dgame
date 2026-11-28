@@ -1,89 +1,103 @@
 {
  "name": "pinch",
- "frames": 60,
- "fps": 15,
+ "frames": 120,
+ "fps": 30,
  "regions": {
   "flame": [
-   0.45,
+   0.475,
    0.36466165413533835,
-   0.55,
-   1.0
+   0.52,
+   0.5338345864661654
   ],
   "wall": [
    0.03,
-   0.5623308270676691,
+   0.3292481203007519,
    0.16,
-   0.8023308270676691
+   0.5692481203007519
   ]
  },
  "strip_sheet": "/home/user/myfirst2dgame/previews/fx/flame/strips/pinch/pinch_strip_report.jpg",
  "flicker": {
   "flame": {
-   "peak_hz": 0.05681659967015115,
-   "peak_amp": 0.07877392898687963,
-   "mean": 0.1242699772244579,
-   "idle_amp": 0.05804277605947244
+   "peak_hz": 0.0538086611185071,
+   "peak_amp": 0.07342398545189108,
+   "mean": 0.10197471015015554,
+   "idle_amp": 0.09343474924523527
   },
   "wall": {
-   "peak_hz": 0.056600527152768365,
-   "peak_amp": 0.03991477890568883,
-   "mean": 0.08268041910181517,
-   "idle_amp": 0.0424023826951755
+   "peak_hz": 0.04951032173758682,
+   "peak_amp": 0.05083923810471463,
+   "mean": 0.09442401805546442,
+   "idle_amp": 0.07329170401373535
   },
-  "correlation": 0.9989194689667555
+  "correlation": 0.9998503035107248
  },
  "flicker_sheet": "/home/user/myfirst2dgame/previews/fx/flame/strips/pinch/pinch_flicker_report.jpg",
  "flicker_checks": [
   [
    "flame idle 0.5-3 Hz amplitude",
-   0.05804277605947244,
-   true
+   0.09343474924523527,
+   false
   ],
   [
    "wall idle 0.5-3 Hz amplitude",
-   0.0424023826951755,
+   0.07329170401373535,
    true
   ],
   [
    "corr flame / wall",
-   0.9989194689667555,
+   0.9998503035107248,
    true
   ]
  ],
  "pops": {
   "flame": [
-   6,
-   7
+   12,
+   13,
+   14,
+   15,
+   16
   ],
   "wall": [
-   6
+   12,
+   13,
+   14,
+   15,
+   16
   ]
  },
  "pop_checks": [
   [
    "flame largest step / median step",
-   4255.636755392385,
+   446.94381329757744,
    false
   ],
   [
    "wall largest step / median step",
-   3693.580258924803,
+   1248.6190166048716,
    false
   ]
  ],
  "pop_sheet": "/home/user/myfirst2dgame/previews/fx/flame/strips/pinch/pinch_pop_report.jpg",
  "cut": {
   "flame": {
-   "largest_step_share": 0.8686641870180817,
-   "at_frame": 6,
-   "frames_10_90": 1,
-   "range": 0.6903282911439079
+   "largest_step_share": 0.27119892078820085,
+   "at_frame": 14,
+   "frames_10_90": 4,
+   "range": 0.5491905591297964
   },
   "wall": {
-   "largest_step_share": 0.9483933393723605,
-   "at_frame": 6,
-   "frames_10_90": 0,
-   "range": 0.36358164947123184
+   "largest_step_share": 0.27583888308840954,
+   "at_frame": 14,
+   "frames_10_90": 4,
+   "range": 0.3815676305605529
   }
- }
+ },
+ "shape_light": {
+  "frames_lit": 15,
+  "corr_area_wall": 0.998127719225394,
+  "corr_height_wall": 0.9980779267666297
+ },
+ "flash_worst_per_s": 0,
+ "flash_sheet": "/home/user/myfirst2dgame/previews/fx/flame/strips/pinch/pinch_flash_report.jpg"
 }

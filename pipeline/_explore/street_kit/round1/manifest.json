@@ -1,0 +1,3461 @@
+{
+ "about": "Street kit round 1 (2026-11-28): every Tripo call, in submit order. Generation only (assembly and renders are another session's). Prompts, negative prompts and settings verbatim from docs/design/env/street_kit_round1.json. Files over 8 MB are under _big/ (git-ignored; all 27 models are 8.8-16.5 MB, 4K textures); every model has a copy with its textures scaled to 2048 px (geometry bytes unchanged) in git as <id>/model_2k.glb or model_retry_2k.glb. Credits: the MCP reports none.",
+ "calls_text_to_model": 29,
+ "calls_breakdown": {
+  "first": 24,
+  "resubmitted_after_expire": 2,
+  "gate0_retries": 3
+ },
+ "read_only_queries": "3 tripo_get_model_task_by_idempotency_key (no credits expected)",
+ "budget": "24 + at most 6 retries",
+ "time_window_utc": [
+  "2026-11-28T07:43:50.574Z",
+  "2026-11-28T08:48:19.562Z"
+ ],
+ "chosen": {
+  "env_house_cumba": "sk1-01-2",
+  "env_house_stone": "sk1-02-1",
+  "env_house_plaster_stair": "sk1-03-1",
+  "env_bakery_front": "sk1-04-1",
+  "env_grocer_front": "sk1-05-1",
+  "env_teahouse_front": "sk1-06-2",
+  "env_clock_tower": "sk1-07-1",
+  "env_garden_gate": "sk1-08-1",
+  "env_step_street": "sk1-09-1",
+  "env_hill_block_a": "sk1-10-1",
+  "env_hill_block_b": "sk1-11-1b",
+  "env_lamp_post": "sk1-12-1b",
+  "env_wall_lantern_arm": "sk1-13-1",
+  "env_shop_sign": "sk1-14-1",
+  "env_bell_bracket": "sk1-15-1",
+  "env_shutters_pair": "sk1-16-1",
+  "env_awning_arm": "sk1-17-1",
+  "env_bollard_chain": "sk1-18-1",
+  "env_olive_tree": "sk1-19-1",
+  "env_cypress": "sk1-20-1",
+  "env_vine_arbor": "sk1-21-1",
+  "env_tea_table_chairs": "sk1-22-1",
+  "env_roof_solar_aerial": "sk1-23-1",
+  "env_moped": "sk1-24-1"
+ },
+ "entries": [
+  {
+   "asset": "env_house_cumba",
+   "group": "facade",
+   "step": "generate",
+   "key": "sk1-01-1",
+   "chosen": false,
+   "note": null,
+   "preview_reading": "a whole two-storey house from a corner on a ground slab: not a street front; no lettering",
+   "file": "_big/env_house_cumba_model.glb",
+   "in_git": false,
+   "copy_2k_in_git": "env_house_cumba/model_2k.glb",
+   "copy_2k_bytes": 4397820,
+   "preview": "env_house_cumba/model_preview.webp",
+   "tool": "tripo_text_to_model",
+   "params": {
+    "idempotency_key": "sk1-01-1",
+    "family": "hd",
+    "model_version": "v3.1-20260211",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 100000,
+    "prompt_text": "The street front of an old two-storey town house: a rough lime-washed stone ground floor with a low weathered wooden door painted faded blue, a timber-framed upper floor with a projecting wooden bay window on carved brackets, louvred wooden shutters, a short edge of terracotta roof tiles with a brick chimney. A building facade about seven metres tall and six metres wide, window openings dark and empty with no glass. Realistic proportions, naturalistic, weathered and lived-in, an old hill town on the Aegean coast of western Turkey, muted sun-bleached colours, realistic PBR materials, cinematic game asset, neutral even lighting, a single object on a plain background.",
+    "negative_prompt": "cartoon, chibi, toy, doll, cute, anime, plastic, glossy, low poly, stylized, fantasy, medieval castle, baked shadows, harsh lighting, ground plane, base plate, diorama base, multiple separate objects, people, text, letters, signage lettering, logo, watermark, cross, crescent, star"
+   },
+   "seeds": "not set: the tool has no model_seed / texture_seed parameter",
+   "prompt_verbatim_from_json": true,
+   "settings_from_json": {
+    "tool": "tripo_text_to_model",
+    "family": "hd",
+    "model_version": "the newest HD version the server lists at call time; record it",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 100000
+   },
+   "real_size_m": {
+    "h": 7.0,
+    "w": 6.0
+   },
+   "prompt_chars": 673,
+   "task_id": "01a2211c-4515-71e4-8df3-d4b773965047",
+   "model_id": "01a2211e-5465-76bd-868a-7f9bb0fc7c42",
+   "status": "success",
+   "credits": "not reported by the MCP",
+   "seconds_server": 135.0,
+   "task_created": "2026-11-28T07:43:50.574Z",
+   "task_finished": "2026-11-28T07:46:05.543Z",
+   "server_model_version": "v3.1-20260211",
+   "glb_url": "https://tripo-data.rg1.data.tripo3d.com/creation/algo/mdl/<account>/01a2211c-4515-71e4-8df3-d4b773965047/tripo_pbr_model_01a2211c-4515-71e4-8df3-d4b773965047_meshopt.glb (signed; query string removed)",
+   "url_expires": "2026-11-29T07:53:59Z",
+   "stats": {
+    "file": "env_house_cumba_model.glb",
+    "file_bytes": 13111108,
+    "gltf_version": 2,
+    "generator": "gltfpack 1.2",
+    "meshes": 1,
+    "primitives": 1,
+    "materials": 1,
+    "material_names": [
+     "tripo_material_01a2211c-4515-71e4-8df3-d4b773965047"
+    ],
+    "nodes": 1,
+    "triangles": 93130,
+    "vertices": 55998,
+    "extensions_used": [
+     "KHR_mesh_quantization",
+     "EXT_meshopt_compression"
+    ],
+    "textures": [
+     {
+      "index": 0,
+      "name": "Color_01a2211c-4515-71e4-8df3-d4b773965047",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 3243692
+     },
+     {
+      "index": 1,
+      "name": "ORM_01a2211c-4515-71e4-8df3-d4b773965047",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 2402086
+     },
+     {
+      "index": 2,
+      "name": "NormalGL_01a2211c-4515-71e4-8df3-d4b773965047",
+      "mime": "image/png",
+      "encoding": "png",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 6793001
+     }
+    ],
+    "bbox_min": [
+     -0.4701,
+     -0.5,
+     -0.4869
+    ],
+    "bbox_max": [
+     0.4701,
+     0.5,
+     0.4869
+    ],
+    "bbox_size": [
+     0.9402,
+     1.0,
+     0.9738
+    ],
+    "skins": 0,
+    "animations": 0,
+    "skin_details": [],
+    "animation_details": []
+   }
+  },
+  {
+   "asset": "env_house_stone",
+   "group": "facade",
+   "step": "generate",
+   "key": "sk1-02-1",
+   "chosen": true,
+   "note": null,
+   "preview_reading": "plastered two-storey front, small iron balcony over an arched wooden door, green shutters; shallow side return; no lettering",
+   "file": "_big/env_house_stone_model.glb",
+   "in_git": false,
+   "copy_2k_in_git": "env_house_stone/model_2k.glb",
+   "copy_2k_bytes": 4014564,
+   "preview": "env_house_stone/model_preview.webp",
+   "tool": "tripo_text_to_model",
+   "params": {
+    "idempotency_key": "sk1-02-1",
+    "family": "hd",
+    "model_version": "v3.1-20260211",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 100000,
+    "prompt_text": "The street front of an old two-storey house of pale cut stone: tall narrow windows with stone lintels and green louvred shutters, a small wrought-iron balcony on stone corbels above a double wooden door with a fanlight, a carved stone cornice and a low tiled roof edge. A building facade about seven and a half metres tall and six metres wide, window openings dark and empty with no glass. Realistic proportions, naturalistic, weathered and lived-in, an old hill town on the Aegean coast of western Turkey, muted sun-bleached colours, realistic PBR materials, cinematic game asset, neutral even lighting, a single object on a plain background.",
+    "negative_prompt": "cartoon, chibi, toy, doll, cute, anime, plastic, glossy, low poly, stylized, fantasy, medieval castle, baked shadows, harsh lighting, ground plane, base plate, diorama base, multiple separate objects, people, text, letters, signage lettering, logo, watermark, cross, crescent, star"
+   },
+   "seeds": "not set: the tool has no model_seed / texture_seed parameter",
+   "prompt_verbatim_from_json": true,
+   "settings_from_json": {
+    "tool": "tripo_text_to_model",
+    "family": "hd",
+    "model_version": "the newest HD version the server lists at call time; record it",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 100000
+   },
+   "real_size_m": {
+    "h": 7.5,
+    "w": 6.0
+   },
+   "prompt_chars": 643,
+   "task_id": "01a2211c-715f-7b55-bda6-68a831acf540",
+   "model_id": "01a2211e-60c7-7adb-839e-99a2deeba58c",
+   "status": "success",
+   "credits": "not reported by the MCP",
+   "seconds_server": 126.8,
+   "task_created": "2026-11-28T07:44:01.91Z",
+   "task_finished": "2026-11-28T07:46:08.714Z",
+   "server_model_version": "v3.1-20260211",
+   "glb_url": "https://tripo-data.rg1.data.tripo3d.com/creation/algo/mdl/<account>/01a2211c-715f-7b55-bda6-68a831acf540/tripo_pbr_model_01a2211c-715f-7b55-bda6-68a831acf540_meshopt.glb (signed; query string removed)",
+   "url_expires": "2026-11-29T08:35:22Z",
+   "stats": {
+    "file": "env_house_stone_model.glb",
+    "file_bytes": 11798920,
+    "gltf_version": 2,
+    "generator": "gltfpack 1.2",
+    "meshes": 1,
+    "primitives": 1,
+    "materials": 1,
+    "material_names": [
+     "tripo_material_01a2211c-715f-7b55-bda6-68a831acf540"
+    ],
+    "nodes": 1,
+    "triangles": 84524,
+    "vertices": 55108,
+    "extensions_used": [
+     "KHR_mesh_quantization",
+     "EXT_meshopt_compression"
+    ],
+    "textures": [
+     {
+      "index": 0,
+      "name": "Color_01a2211c-715f-7b55-bda6-68a831acf540",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 3429857
+     },
+     {
+      "index": 1,
+      "name": "ORM_01a2211c-715f-7b55-bda6-68a831acf540",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 2297071
+     },
+     {
+      "index": 2,
+      "name": "NormalGL_01a2211c-715f-7b55-bda6-68a831acf540",
+      "mime": "image/png",
+      "encoding": "png",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 5413530
+     }
+    ],
+    "bbox_min": [
+     -0.289,
+     -0.4421,
+     -0.5
+    ],
+    "bbox_max": [
+     0.289,
+     0.4421,
+     0.5
+    ],
+    "bbox_size": [
+     0.5781,
+     0.8842,
+     1.0
+    ],
+    "skins": 0,
+    "animations": 0,
+    "skin_details": [],
+    "animation_details": []
+   }
+  },
+  {
+   "asset": "env_house_plaster_stair",
+   "group": "facade",
+   "step": "generate",
+   "key": "sk1-03-1",
+   "chosen": true,
+   "note": null,
+   "preview_reading": "stone ground floor, plastered upper floor, an outside stone stair to a blue upper door, blue frames; no lettering",
+   "file": "_big/env_house_plaster_stair_model.glb",
+   "in_git": false,
+   "copy_2k_in_git": "env_house_plaster_stair/model_2k.glb",
+   "copy_2k_bytes": 4659860,
+   "preview": "env_house_plaster_stair/model_preview.webp",
+   "tool": "tripo_text_to_model",
+   "params": {
+    "idempotency_key": "sk1-03-1",
+    "family": "hd",
+    "model_version": "v3.1-20260211",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 100000,
+    "prompt_text": "The street front of an old two-storey house with flaking pale ochre lime plaster over rubble stone, window and door frames painted faded blue, and an outside stone staircase climbing along the wall to an upper landing with a simple iron handrail and a second door. Terracotta roof tiles. A building facade about seven metres tall and seven metres wide, window openings dark and empty with no glass. Realistic proportions, naturalistic, weathered and lived-in, an old hill town on the Aegean coast of western Turkey, muted sun-bleached colours, realistic PBR materials, cinematic game asset, neutral even lighting, a single object on a plain background.",
+    "negative_prompt": "cartoon, chibi, toy, doll, cute, anime, plastic, glossy, low poly, stylized, fantasy, medieval castle, baked shadows, harsh lighting, ground plane, base plate, diorama base, multiple separate objects, people, text, letters, signage lettering, logo, watermark, cross, crescent, star"
+   },
+   "seeds": "not set: the tool has no model_seed / texture_seed parameter",
+   "prompt_verbatim_from_json": true,
+   "settings_from_json": {
+    "tool": "tripo_text_to_model",
+    "family": "hd",
+    "model_version": "the newest HD version the server lists at call time; record it",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 100000
+   },
+   "real_size_m": {
+    "h": 7.0,
+    "w": 7.0
+   },
+   "prompt_chars": 652,
+   "task_id": "01a2211c-a091-7627-8835-fba46eefcde6",
+   "model_id": "01a2211e-4a85-763d-979e-51a1c0441e9a",
+   "status": "success",
+   "credits": "not reported by the MCP",
+   "seconds_server": 109.0,
+   "task_created": "2026-11-28T07:44:14Z",
+   "task_finished": "2026-11-28T07:46:03.015Z",
+   "server_model_version": "v3.1-20260211",
+   "glb_url": "https://tripo-data.rg1.data.tripo3d.com/creation/algo/mdl/<account>/01a2211c-a091-7627-8835-fba46eefcde6/tripo_pbr_model_01a2211c-a091-7627-8835-fba46eefcde6_meshopt.glb (signed; query string removed)",
+   "url_expires": "2026-11-29T08:35:40Z",
+   "stats": {
+    "file": "env_house_plaster_stair_model.glb",
+    "file_bytes": 13852872,
+    "gltf_version": 2,
+    "generator": "gltfpack 1.2",
+    "meshes": 1,
+    "primitives": 1,
+    "materials": 1,
+    "material_names": [
+     "tripo_material_01a2211c-a091-7627-8835-fba46eefcde6"
+    ],
+    "nodes": 1,
+    "triangles": 93864,
+    "vertices": 53668,
+    "extensions_used": [
+     "KHR_mesh_quantization",
+     "EXT_meshopt_compression"
+    ],
+    "textures": [
+     {
+      "index": 0,
+      "name": "Color_01a2211c-a091-7627-8835-fba46eefcde6",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 3193073
+     },
+     {
+      "index": 1,
+      "name": "ORM_01a2211c-a091-7627-8835-fba46eefcde6",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 2339603
+     },
+     {
+      "index": 2,
+      "name": "NormalGL_01a2211c-a091-7627-8835-fba46eefcde6",
+      "mime": "image/png",
+      "encoding": "png",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 7669516
+     }
+    ],
+    "bbox_min": [
+     -0.283,
+     -0.4351,
+     -0.5
+    ],
+    "bbox_max": [
+     0.283,
+     0.4351,
+     0.5
+    ],
+    "bbox_size": [
+     0.566,
+     0.8701,
+     1.0
+    ],
+    "skins": 0,
+    "animations": 0,
+    "skin_details": [],
+    "animation_details": []
+   }
+  },
+  {
+   "asset": "env_bakery_front",
+   "group": "facade",
+   "step": "generate",
+   "key": "sk1-04-1",
+   "chosen": true,
+   "note": null,
+   "preview_reading": "single-storey shop front: two wide small-pane window frames, wooden door, soot-dark brick chimney; reads as a whole small house (side wall shown); no lettering",
+   "file": "_big/env_bakery_front_model.glb",
+   "in_git": false,
+   "copy_2k_in_git": "env_bakery_front/model_2k.glb",
+   "copy_2k_bytes": 3638224,
+   "preview": "env_bakery_front/model_preview.webp",
+   "tool": "tripo_text_to_model",
+   "params": {
+    "idempotency_key": "sk1-04-1",
+    "family": "hd",
+    "model_version": "v3.1-20260211",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 100000,
+    "prompt_text": "The street front of an old small-town bakery: a wide shop window frame divided into small panes with no glass, a worn wooden door beside it, a low stone step, a soot-darkened brick oven chimney rising above a single-storey tiled roof, two iron awning arms folded against the wall. About four and a half metres tall and six metres wide. Realistic proportions, naturalistic, weathered and lived-in, an old hill town on the Aegean coast of western Turkey, muted sun-bleached colours, realistic PBR materials, cinematic game asset, neutral even lighting, a single object on a plain background.",
+    "negative_prompt": "cartoon, chibi, toy, doll, cute, anime, plastic, glossy, low poly, stylized, fantasy, medieval castle, baked shadows, harsh lighting, ground plane, base plate, diorama base, multiple separate objects, people, text, letters, signage lettering, logo, watermark, cross, crescent, star"
+   },
+   "seeds": "not set: the tool has no model_seed / texture_seed parameter",
+   "prompt_verbatim_from_json": true,
+   "settings_from_json": {
+    "tool": "tripo_text_to_model",
+    "family": "hd",
+    "model_version": "the newest HD version the server lists at call time; record it",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 100000
+   },
+   "real_size_m": {
+    "h": 4.5,
+    "w": 6.0
+   },
+   "prompt_chars": 589,
+   "task_id": "01a2211c-caa6-7228-8038-9930cf7912ec",
+   "model_id": "01a2211e-6ccc-7287-9ccc-b720b063084f",
+   "status": "success",
+   "credits": "not reported by the MCP",
+   "seconds_server": 107.0,
+   "task_created": "2026-11-28T07:44:24.763Z",
+   "task_finished": "2026-11-28T07:46:11.79Z",
+   "server_model_version": "v3.1-20260211",
+   "glb_url": "https://tripo-data.rg1.data.tripo3d.com/creation/algo/mdl/<account>/01a2211c-caa6-7228-8038-9930cf7912ec/tripo_pbr_model_01a2211c-caa6-7228-8038-9930cf7912ec_meshopt.glb (signed; query string removed)",
+   "url_expires": "2026-11-29T08:36:04Z",
+   "stats": {
+    "file": "env_bakery_front_model.glb",
+    "file_bytes": 10618904,
+    "gltf_version": 2,
+    "generator": "gltfpack 1.2",
+    "meshes": 1,
+    "primitives": 1,
+    "materials": 1,
+    "material_names": [
+     "tripo_material_01a2211c-caa6-7228-8038-9930cf7912ec"
+    ],
+    "nodes": 1,
+    "triangles": 90326,
+    "vertices": 51689,
+    "extensions_used": [
+     "KHR_mesh_quantization",
+     "EXT_meshopt_compression"
+    ],
+    "textures": [
+     {
+      "index": 0,
+      "name": "Color_01a2211c-caa6-7228-8038-9930cf7912ec",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 2792720
+     },
+     {
+      "index": 1,
+      "name": "ORM_01a2211c-caa6-7228-8038-9930cf7912ec",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 1662632
+     },
+     {
+      "index": 2,
+      "name": "NormalGL_01a2211c-caa6-7228-8038-9930cf7912ec",
+      "mime": "image/png",
+      "encoding": "png",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 5551512
+     }
+    ],
+    "bbox_min": [
+     -0.3181,
+     -0.5,
+     -0.4269
+    ],
+    "bbox_max": [
+     0.3181,
+     0.5,
+     0.4269
+    ],
+    "bbox_size": [
+     0.6361,
+     1.0,
+     0.8539
+    ],
+    "skins": 0,
+    "animations": 0,
+    "skin_details": [],
+    "animation_details": []
+   }
+  },
+  {
+   "asset": "env_grocer_front",
+   "group": "facade",
+   "step": "generate",
+   "key": "sk1-05-1",
+   "chosen": true,
+   "note": null,
+   "preview_reading": "front with a roller shutter, wooden door, striped awning, a BLANK board above; no lettering",
+   "file": "_big/env_grocer_front_model.glb",
+   "in_git": false,
+   "copy_2k_in_git": "env_grocer_front/model_2k.glb",
+   "copy_2k_bytes": 3436164,
+   "preview": "env_grocer_front/model_preview.webp",
+   "tool": "tripo_text_to_model",
+   "params": {
+    "idempotency_key": "sk1-05-1",
+    "family": "hd",
+    "model_version": "v3.1-20260211",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 100000,
+    "prompt_text": "The street front of an old small-town grocery shop: a wide opening with a corrugated steel roller shutter rolled half-way up, a wooden door frame beside it, a faded striped canvas awning on two iron arms, a stone step, a plain wooden board above the opening with no lettering, a second storey with two shuttered windows above. About seven metres tall and five and a half metres wide. Realistic proportions, naturalistic, weathered and lived-in, an old hill town on the Aegean coast of western Turkey, muted sun-bleached colours, realistic PBR materials, cinematic game asset, neutral even lighting, a single object on a plain background.",
+    "negative_prompt": "cartoon, chibi, toy, doll, cute, anime, plastic, glossy, low poly, stylized, fantasy, medieval castle, baked shadows, harsh lighting, ground plane, base plate, diorama base, multiple separate objects, people, text, letters, signage lettering, logo, watermark, cross, crescent, star"
+   },
+   "seeds": "not set: the tool has no model_seed / texture_seed parameter",
+   "prompt_verbatim_from_json": true,
+   "settings_from_json": {
+    "tool": "tripo_text_to_model",
+    "family": "hd",
+    "model_version": "the newest HD version the server lists at call time; record it",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 100000
+   },
+   "real_size_m": {
+    "h": 7.0,
+    "w": 5.5
+   },
+   "prompt_chars": 637,
+   "task_id": "01a2211c-f74c-73ee-9163-85f35a8129c3",
+   "model_id": "01a2211f-3c66-7687-8bbc-aa3b58744059",
+   "status": "success",
+   "credits": "not reported by the MCP",
+   "seconds_server": 148.7,
+   "task_created": "2026-11-28T07:44:36.194Z",
+   "task_finished": "2026-11-28T07:47:04.936Z",
+   "server_model_version": "v3.1-20260211",
+   "glb_url": "https://tripo-data.rg1.data.tripo3d.com/creation/algo/mdl/<account>/01a2211c-f74c-73ee-9163-85f35a8129c3/tripo_pbr_model_01a2211c-f74c-73ee-9163-85f35a8129c3_meshopt.glb (signed; query string removed)",
+   "url_expires": "2026-11-29T08:36:20Z",
+   "stats": {
+    "file": "env_grocer_front_model.glb",
+    "file_bytes": 10030428,
+    "gltf_version": 2,
+    "generator": "gltfpack 1.2",
+    "meshes": 1,
+    "primitives": 1,
+    "materials": 1,
+    "material_names": [
+     "tripo_material_01a2211c-f74c-73ee-9163-85f35a8129c3"
+    ],
+    "nodes": 1,
+    "triangles": 85906,
+    "vertices": 50879,
+    "extensions_used": [
+     "KHR_mesh_quantization",
+     "EXT_meshopt_compression"
+    ],
+    "textures": [
+     {
+      "index": 0,
+      "name": "Color_01a2211c-f74c-73ee-9163-85f35a8129c3",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 2805727
+     },
+     {
+      "index": 1,
+      "name": "ORM_01a2211c-f74c-73ee-9163-85f35a8129c3",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 1505113
+     },
+     {
+      "index": 2,
+      "name": "NormalGL_01a2211c-f74c-73ee-9163-85f35a8129c3",
+      "mime": "image/png",
+      "encoding": "png",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 5112622
+     }
+    ],
+    "bbox_min": [
+     -0.26,
+     -0.5,
+     -0.4861
+    ],
+    "bbox_max": [
+     0.26,
+     0.5,
+     0.4861
+    ],
+    "bbox_size": [
+     0.52,
+     1.0,
+     0.9723
+    ],
+    "skins": 0,
+    "animations": 0,
+    "skin_details": [],
+    "animation_details": []
+   }
+  },
+  {
+   "asset": "env_teahouse_front",
+   "group": "facade",
+   "step": "generate",
+   "key": "sk1-06-1",
+   "chosen": false,
+   "note": null,
+   "preview_reading": "whole one-storey building from above a corner, green glazed front, hipped roof: not a street front; no lettering",
+   "file": "_big/env_teahouse_front_model.glb",
+   "in_git": false,
+   "copy_2k_in_git": "env_teahouse_front/model_2k.glb",
+   "copy_2k_bytes": 5038884,
+   "preview": "env_teahouse_front/model_preview.webp",
+   "tool": "tripo_text_to_model",
+   "params": {
+    "idempotency_key": "sk1-06-1",
+    "family": "hd",
+    "model_version": "v3.1-20260211",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 100000,
+    "prompt_text": "The street front of an old town tea-house: a row of tall glazed wooden doors with empty panes, painted faded green, under a low tiled porch roof on thin wooden posts, a stone floor step, a chimney pipe through the wall. Single storey, about four metres tall and eight metres wide. Realistic proportions, naturalistic, weathered and lived-in, an old hill town on the Aegean coast of western Turkey, muted sun-bleached colours, realistic PBR materials, cinematic game asset, neutral even lighting, a single object on a plain background.",
+    "negative_prompt": "cartoon, chibi, toy, doll, cute, anime, plastic, glossy, low poly, stylized, fantasy, medieval castle, baked shadows, harsh lighting, ground plane, base plate, diorama base, multiple separate objects, people, text, letters, signage lettering, logo, watermark, cross, crescent, star"
+   },
+   "seeds": "not set: the tool has no model_seed / texture_seed parameter",
+   "prompt_verbatim_from_json": true,
+   "settings_from_json": {
+    "tool": "tripo_text_to_model",
+    "family": "hd",
+    "model_version": "the newest HD version the server lists at call time; record it",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 100000
+   },
+   "real_size_m": {
+    "h": 4.0,
+    "w": 8.0
+   },
+   "prompt_chars": 534,
+   "task_id": "01a2211d-260a-7360-bec9-eaf102b4b6d0",
+   "model_id": "01a2211f-1063-72fa-9125-bc66423ba4b1",
+   "status": "success",
+   "credits": "not reported by the MCP",
+   "seconds_server": 125.5,
+   "task_created": "2026-11-28T07:44:48.161Z",
+   "task_finished": "2026-11-28T07:46:53.669Z",
+   "server_model_version": "v3.1-20260211",
+   "glb_url": "https://tripo-data.rg1.data.tripo3d.com/creation/algo/mdl/<account>/01a2211d-260a-7360-bec9-eaf102b4b6d0/tripo_pbr_model_01a2211d-260a-7360-bec9-eaf102b4b6d0_meshopt.glb (signed; query string removed)",
+   "url_expires": "2026-11-29T08:36:38Z",
+   "stats": {
+    "file": "env_teahouse_front_model.glb",
+    "file_bytes": 14999332,
+    "gltf_version": 2,
+    "generator": "gltfpack 1.2",
+    "meshes": 1,
+    "primitives": 1,
+    "materials": 1,
+    "material_names": [
+     "tripo_material_01a2211d-260a-7360-bec9-eaf102b4b6d0"
+    ],
+    "nodes": 1,
+    "triangles": 86498,
+    "vertices": 50147,
+    "extensions_used": [
+     "KHR_mesh_quantization",
+     "EXT_meshopt_compression"
+    ],
+    "textures": [
+     {
+      "index": 0,
+      "name": "Color_01a2211d-260a-7360-bec9-eaf102b4b6d0",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 3496226
+     },
+     {
+      "index": 1,
+      "name": "ORM_01a2211d-260a-7360-bec9-eaf102b4b6d0",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 2127601
+     },
+     {
+      "index": 2,
+      "name": "NormalGL_01a2211d-260a-7360-bec9-eaf102b4b6d0",
+      "mime": "image/png",
+      "encoding": "png",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 8765031
+     }
+    ],
+    "bbox_min": [
+     -0.3233,
+     -0.2978,
+     -0.5
+    ],
+    "bbox_max": [
+     0.3233,
+     0.2978,
+     0.5
+    ],
+    "bbox_size": [
+     0.6467,
+     0.5956,
+     1.0
+    ],
+    "skins": 0,
+    "animations": 0,
+    "skin_details": [],
+    "animation_details": []
+   }
+  },
+  {
+   "asset": "env_clock_tower",
+   "group": "landmark",
+   "step": "generate",
+   "key": "sk1-07-1",
+   "chosen": true,
+   "note": null,
+   "preview_reading": "square stone tower, white dial with the server's own hands, open belfry, pyramid roof with a ball finial: no cross, no crescent, no lettering",
+   "file": "_big/env_clock_tower_model.glb",
+   "in_git": false,
+   "copy_2k_in_git": "env_clock_tower/model_2k.glb",
+   "copy_2k_bytes": 4663416,
+   "preview": "env_clock_tower/model_preview.webp",
+   "tool": "tripo_text_to_model",
+   "params": {
+    "idempotency_key": "sk1-07-1",
+    "family": "hd",
+    "model_version": "v3.1-20260211",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 120000,
+    "prompt_text": "A provincial stone clock tower of the late nineteenth century: a square shaft of pale cut stone with a small arched door at its foot, narrow slit windows, a stone balcony ring, a clock stage with a round blank white dial on each side and no clock hands, an open belfry with arched openings and a small bronze bell, a low pyramidal lead roof with a thin finial. About sixteen metres tall. Realistic proportions, naturalistic, weathered and lived-in, an old hill town on the Aegean coast of western Turkey, muted sun-bleached colours, realistic PBR materials, cinematic game asset, neutral even lighting, a single object on a plain background.",
+    "negative_prompt": "cartoon, chibi, toy, doll, cute, anime, plastic, glossy, low poly, stylized, fantasy, medieval castle, baked shadows, harsh lighting, ground plane, base plate, diorama base, multiple separate objects, people, text, letters, signage lettering, logo, watermark, cross, crescent, star"
+   },
+   "seeds": "not set: the tool has no model_seed / texture_seed parameter",
+   "prompt_verbatim_from_json": true,
+   "settings_from_json": {
+    "tool": "tripo_text_to_model",
+    "family": "hd",
+    "model_version": "the newest HD version the server lists at call time; record it",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 120000
+   },
+   "real_size_m": {
+    "h": 16.0
+   },
+   "prompt_chars": 641,
+   "task_id": "01a2211d-53a6-75fa-ab81-f5957f37b441",
+   "model_id": "01a2211e-73ff-70fd-be83-baade0dd8670",
+   "status": "success",
+   "credits": "not reported by the MCP",
+   "seconds_server": 73.8,
+   "task_created": "2026-11-28T07:44:59.838Z",
+   "task_finished": "2026-11-28T07:46:13.633Z",
+   "server_model_version": "v3.1-20260211",
+   "glb_url": "https://tripo-data.rg1.data.tripo3d.com/creation/algo/mdl/<account>/01a2211d-53a6-75fa-ab81-f5957f37b441/tripo_pbr_model_01a2211d-53a6-75fa-ab81-f5957f37b441_meshopt.glb (signed; query string removed)",
+   "url_expires": "2026-11-29T08:37:00Z",
+   "stats": {
+    "file": "env_clock_tower_model.glb",
+    "file_bytes": 13230080,
+    "gltf_version": 2,
+    "generator": "gltfpack 1.2",
+    "meshes": 1,
+    "primitives": 1,
+    "materials": 1,
+    "material_names": [
+     "tripo_material_01a2211d-53a6-75fa-ab81-f5957f37b441"
+    ],
+    "nodes": 1,
+    "triangles": 113746,
+    "vertices": 65179,
+    "extensions_used": [
+     "KHR_mesh_quantization",
+     "EXT_meshopt_compression"
+    ],
+    "textures": [
+     {
+      "index": 0,
+      "name": "Color_01a2211d-53a6-75fa-ab81-f5957f37b441",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 3154843
+     },
+     {
+      "index": 1,
+      "name": "ORM_01a2211d-53a6-75fa-ab81-f5957f37b441",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 2531444
+     },
+     {
+      "index": 2,
+      "name": "NormalGL_01a2211d-53a6-75fa-ab81-f5957f37b441",
+      "mime": "image/png",
+      "encoding": "png",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 6762217
+     }
+    ],
+    "bbox_min": [
+     -0.1147,
+     -0.5,
+     -0.1173
+    ],
+    "bbox_max": [
+     0.1147,
+     0.5,
+     0.1173
+    ],
+    "bbox_size": [
+     0.2293,
+     1.0,
+     0.2346
+    ],
+    "skins": 0,
+    "animations": 0,
+    "skin_details": [],
+    "animation_details": []
+   }
+  },
+  {
+   "asset": "env_garden_gate",
+   "group": "facade",
+   "step": "generate",
+   "key": "sk1-08-1",
+   "chosen": true,
+   "note": null,
+   "preview_reading": "rubble wall with magenta bougainvillea and a small tiled gate roof over a wooden gate; no lettering",
+   "file": "_big/env_garden_gate_model.glb",
+   "in_git": false,
+   "copy_2k_in_git": "env_garden_gate/model_2k.glb",
+   "copy_2k_bytes": 5011272,
+   "preview": "env_garden_gate/model_preview.webp",
+   "tool": "tripo_text_to_model",
+   "params": {
+    "idempotency_key": "sk1-08-1",
+    "family": "hd",
+    "model_version": "v3.1-20260211",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 80000,
+    "prompt_text": "A section of old rubble-stone garden wall about two and a half metres tall and six metres long with a weathered double wooden gate under a small tiled hood, a bougainvillea with magenta flowers spilling over the top of the wall, a stone bench built against the wall. Realistic proportions, naturalistic, weathered and lived-in, an old hill town on the Aegean coast of western Turkey, muted sun-bleached colours, realistic PBR materials, cinematic game asset, neutral even lighting, a single object on a plain background.",
+    "negative_prompt": "cartoon, chibi, toy, doll, cute, anime, plastic, glossy, low poly, stylized, fantasy, medieval castle, baked shadows, harsh lighting, ground plane, base plate, diorama base, multiple separate objects, people, text, letters, signage lettering, logo, watermark, cross, crescent, star"
+   },
+   "seeds": "not set: the tool has no model_seed / texture_seed parameter",
+   "prompt_verbatim_from_json": true,
+   "settings_from_json": {
+    "tool": "tripo_text_to_model",
+    "family": "hd",
+    "model_version": "the newest HD version the server lists at call time; record it",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 80000
+   },
+   "real_size_m": {
+    "h": 2.6,
+    "w": 6.0
+   },
+   "prompt_chars": 520,
+   "task_id": "01a2211d-81ec-7bdb-9850-9f92811b3bf9",
+   "model_id": "01a2211e-f824-7224-ad19-8b2b999e9581",
+   "status": "success",
+   "credits": "not reported by the MCP",
+   "seconds_server": 95.8,
+   "task_created": "2026-11-28T07:45:11.685Z",
+   "task_finished": "2026-11-28T07:46:47.462Z",
+   "server_model_version": "v3.1-20260211",
+   "glb_url": "https://tripo-data.rg1.data.tripo3d.com/creation/algo/mdl/<account>/01a2211d-81ec-7bdb-9850-9f92811b3bf9/tripo_pbr_model_01a2211d-81ec-7bdb-9850-9f92811b3bf9_meshopt.glb (signed; query string removed)",
+   "url_expires": "2026-11-29T08:37:17Z",
+   "stats": {
+    "file": "env_garden_gate_model.glb",
+    "file_bytes": 14721668,
+    "gltf_version": 2,
+    "generator": "gltfpack 1.2",
+    "meshes": 1,
+    "primitives": 1,
+    "materials": 1,
+    "material_names": [
+     "tripo_material_01a2211d-81ec-7bdb-9850-9f92811b3bf9"
+    ],
+    "nodes": 1,
+    "triangles": 76960,
+    "vertices": 49720,
+    "extensions_used": [
+     "KHR_mesh_quantization",
+     "EXT_meshopt_compression"
+    ],
+    "textures": [
+     {
+      "index": 0,
+      "name": "Color_01a2211d-81ec-7bdb-9850-9f92811b3bf9",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 3345661
+     },
+     {
+      "index": 1,
+      "name": "ORM_01a2211d-81ec-7bdb-9850-9f92811b3bf9",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 2250793
+     },
+     {
+      "index": 2,
+      "name": "NormalGL_01a2211d-81ec-7bdb-9850-9f92811b3bf9",
+      "mime": "image/png",
+      "encoding": "png",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 8508560
+     }
+    ],
+    "bbox_min": [
+     -0.5,
+     -0.2294,
+     -0.4523
+    ],
+    "bbox_max": [
+     0.5,
+     0.2294,
+     0.4523
+    ],
+    "bbox_size": [
+     1.0,
+     0.4589,
+     0.9046
+    ],
+    "skins": 0,
+    "animations": 0,
+    "skin_details": [],
+    "animation_details": []
+   }
+  },
+  {
+   "asset": "env_step_street",
+   "group": "terrain",
+   "step": "generate",
+   "key": "sk1-09-1",
+   "chosen": true,
+   "note": null,
+   "preview_reading": "stone steps climbing between rough stone walls, one rail; no lettering",
+   "file": "_big/env_step_street_model.glb",
+   "in_git": false,
+   "copy_2k_in_git": "env_step_street/model_2k.glb",
+   "copy_2k_bytes": 4429372,
+   "preview": "env_step_street/model_preview.webp",
+   "tool": "tripo_text_to_model",
+   "params": {
+    "idempotency_key": "sk1-09-1",
+    "family": "hd",
+    "model_version": "v3.1-20260211",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 80000,
+    "prompt_text": "A flight of fifteen wide worn stone street steps climbing between two low rubble-stone side walls, the treads hollowed by feet, weeds in the joints, an old iron handrail along one side. About five metres wide and four metres of rise. Realistic proportions, naturalistic, weathered and lived-in, an old hill town on the Aegean coast of western Turkey, muted sun-bleached colours, realistic PBR materials, cinematic game asset, neutral even lighting, a single object on a plain background.",
+    "negative_prompt": "cartoon, chibi, toy, doll, cute, anime, plastic, glossy, low poly, stylized, fantasy, medieval castle, baked shadows, harsh lighting, ground plane, base plate, diorama base, multiple separate objects, people, text, letters, signage lettering, logo, watermark, cross, crescent, star"
+   },
+   "seeds": "not set: the tool has no model_seed / texture_seed parameter",
+   "prompt_verbatim_from_json": true,
+   "settings_from_json": {
+    "tool": "tripo_text_to_model",
+    "family": "hd",
+    "model_version": "the newest HD version the server lists at call time; record it",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 80000
+   },
+   "real_size_m": {
+    "w": 5.0,
+    "h": 4.0
+   },
+   "prompt_chars": 487,
+   "task_id": "01a2211d-ae3d-7499-bfef-792bd20454d7",
+   "model_id": "01a2211f-eb92-77b0-86f3-abeb653eda62",
+   "status": "success",
+   "credits": "not reported by the MCP",
+   "seconds_server": 146.8,
+   "task_created": "2026-11-28T07:45:23.029Z",
+   "task_finished": "2026-11-28T07:47:49.78Z",
+   "server_model_version": "v3.1-20260211",
+   "glb_url": "https://tripo-data.rg1.data.tripo3d.com/creation/algo/mdl/<account>/01a2211d-ae3d-7499-bfef-792bd20454d7/tripo_pbr_model_01a2211d-ae3d-7499-bfef-792bd20454d7_meshopt.glb (signed; query string removed)",
+   "url_expires": "2026-11-29T08:37:35Z",
+   "stats": {
+    "file": "env_step_street_model.glb",
+    "file_bytes": 13165420,
+    "gltf_version": 2,
+    "generator": "gltfpack 1.2",
+    "meshes": 1,
+    "primitives": 1,
+    "materials": 1,
+    "material_names": [
+     "tripo_material_01a2211d-ae3d-7499-bfef-792bd20454d7"
+    ],
+    "nodes": 1,
+    "triangles": 76848,
+    "vertices": 46221,
+    "extensions_used": [
+     "KHR_mesh_quantization",
+     "EXT_meshopt_compression"
+    ],
+    "textures": [
+     {
+      "index": 0,
+      "name": "Color_01a2211d-ae3d-7499-bfef-792bd20454d7",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 3220796
+     },
+     {
+      "index": 1,
+      "name": "ORM_01a2211d-ae3d-7499-bfef-792bd20454d7",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 1252830
+     },
+     {
+      "index": 2,
+      "name": "NormalGL_01a2211d-ae3d-7499-bfef-792bd20454d7",
+      "mime": "image/png",
+      "encoding": "png",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 8123266
+     }
+    ],
+    "bbox_min": [
+     -0.5,
+     -0.3021,
+     -0.4892
+    ],
+    "bbox_max": [
+     0.5,
+     0.3021,
+     0.4892
+    ],
+    "bbox_size": [
+     1.0,
+     0.6043,
+     0.9785
+    ],
+    "skins": 0,
+    "animations": 0,
+    "skin_details": [],
+    "animation_details": []
+   }
+  },
+  {
+   "asset": "env_hill_block_a",
+   "group": "far",
+   "step": "generate",
+   "key": "sk1-10-1",
+   "chosen": true,
+   "note": null,
+   "preview_reading": "a cluster of white houses with red roofs on a rock base; no lettering",
+   "file": "_big/env_hill_block_a_model.glb",
+   "in_git": false,
+   "copy_2k_in_git": "env_hill_block_a/model_2k.glb",
+   "copy_2k_bytes": 5252916,
+   "preview": "env_hill_block_a/model_preview.webp",
+   "tool": "tripo_text_to_model",
+   "params": {
+    "idempotency_key": "sk1-10-1",
+    "family": "hd",
+    "model_version": "v3.1-20260211",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 120000,
+    "prompt_text": "A compact cluster of eight old stone and plaster houses stepping up a steep slope, each two storeys with terracotta tiled roofs, chimneys, small shuttered windows, a narrow lane of steps between them, a few rooftop solar water heaters and television aerials. A single compact block about twenty-five metres wide. Realistic proportions, naturalistic, weathered and lived-in, an old hill town on the Aegean coast of western Turkey, muted sun-bleached colours, realistic PBR materials, cinematic game asset, neutral even lighting, a single object on a plain background.",
+    "negative_prompt": "cartoon, chibi, toy, doll, cute, anime, plastic, glossy, low poly, stylized, fantasy, medieval castle, baked shadows, harsh lighting, ground plane, base plate, diorama base, multiple separate objects, people, text, letters, signage lettering, logo, watermark, cross, crescent, star"
+   },
+   "seeds": "not set: the tool has no model_seed / texture_seed parameter",
+   "prompt_verbatim_from_json": true,
+   "settings_from_json": {
+    "tool": "tripo_text_to_model",
+    "family": "hd",
+    "model_version": "the newest HD version the server lists at call time; record it",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 120000
+   },
+   "real_size_m": {
+    "w": 25.0
+   },
+   "prompt_chars": 566,
+   "task_id": "01a2211d-d9bb-7903-ac37-8c2d28426af5",
+   "model_id": "01a2211f-87e8-7836-8d0e-d94e12582346",
+   "status": "success",
+   "credits": "not reported by the MCP",
+   "seconds_server": 110.1,
+   "task_created": "2026-11-28T07:45:34.165Z",
+   "task_finished": "2026-11-28T07:47:24.267Z",
+   "server_model_version": "v3.1-20260211",
+   "glb_url": "https://tripo-data.rg1.data.tripo3d.com/creation/algo/mdl/<account>/01a2211d-d9bb-7903-ac37-8c2d28426af5/tripo_pbr_model_01a2211d-d9bb-7903-ac37-8c2d28426af5_meshopt.glb (signed; query string removed)",
+   "url_expires": "2026-11-29T08:37:57Z",
+   "stats": {
+    "file": "env_hill_block_a_model.glb",
+    "file_bytes": 15383928,
+    "gltf_version": 2,
+    "generator": "gltfpack 1.2",
+    "meshes": 1,
+    "primitives": 1,
+    "materials": 1,
+    "material_names": [
+     "tripo_material_01a2211d-d9bb-7903-ac37-8c2d28426af5"
+    ],
+    "nodes": 1,
+    "triangles": 112944,
+    "vertices": 66847,
+    "extensions_used": [
+     "KHR_mesh_quantization",
+     "EXT_meshopt_compression"
+    ],
+    "textures": [
+     {
+      "index": 0,
+      "name": "Color_01a2211d-d9bb-7903-ac37-8c2d28426af5",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 3867641
+     },
+     {
+      "index": 1,
+      "name": "ORM_01a2211d-d9bb-7903-ac37-8c2d28426af5",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 2055893
+     },
+     {
+      "index": 2,
+      "name": "NormalGL_01a2211d-d9bb-7903-ac37-8c2d28426af5",
+      "mime": "image/png",
+      "encoding": "png",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 8656375
+     }
+    ],
+    "bbox_min": [
+     -0.5,
+     -0.3421,
+     -0.4936
+    ],
+    "bbox_max": [
+     0.5,
+     0.3421,
+     0.4936
+    ],
+    "bbox_size": [
+     1.0,
+     0.6841,
+     0.9872
+    ],
+    "skins": 0,
+    "animations": 0,
+    "skin_details": [],
+    "animation_details": []
+   }
+  },
+  {
+   "asset": "env_hill_block_b",
+   "group": "far",
+   "step": "generate",
+   "key": "sk1-11-1",
+   "chosen": false,
+   "note": "submit answered entitlement_rejected ('A task may already exist'); the task had been created and went to status 'expire' after 30 min with no model (read back with tripo_get_model_task_by_idempotency_key): resubmitted once as sk1-11-1b (not a Gate-0 retry)",
+   "preview_reading": null,
+   "file": null,
+   "in_git": false,
+   "copy_2k_in_git": "env_hill_block_b/model_2k.glb",
+   "copy_2k_bytes": 4441336,
+   "preview": null,
+   "tool": "tripo_text_to_model",
+   "params": {
+    "idempotency_key": "sk1-11-1",
+    "family": "hd",
+    "model_version": "v3.1-20260211",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 120000,
+    "prompt_text": "A compact row of six old Aegean town houses along a rising street seen from the front, mixed pale stone and ochre plaster, wooden bay windows, iron balconies, terracotta roofs at different heights, a walled garden with a fig tree at one end. A single compact block about thirty metres wide. Realistic proportions, naturalistic, weathered and lived-in, an old hill town on the Aegean coast of western Turkey, muted sun-bleached colours, realistic PBR materials, cinematic game asset, neutral even lighting, a single object on a plain background.",
+    "negative_prompt": "cartoon, chibi, toy, doll, cute, anime, plastic, glossy, low poly, stylized, fantasy, medieval castle, baked shadows, harsh lighting, ground plane, base plate, diorama base, multiple separate objects, people, text, letters, signage lettering, logo, watermark, cross, crescent, star"
+   },
+   "seeds": "not set: the tool has no model_seed / texture_seed parameter",
+   "prompt_verbatim_from_json": true,
+   "settings_from_json": {
+    "tool": "tripo_text_to_model",
+    "family": "hd",
+    "model_version": "the newest HD version the server lists at call time; record it",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 120000
+   },
+   "real_size_m": {
+    "w": 30.0
+   },
+   "prompt_chars": 544,
+   "task_id": "01a2211e-06c2-788d-ad8e-7bfb00b9bb12",
+   "model_id": null,
+   "status": "expire",
+   "credits": "not reported by the MCP",
+   "seconds_server": 1801.6,
+   "task_created": "2026-11-28T07:45:45.69Z",
+   "task_finished": "2026-11-28T08:15:47.306Z",
+   "server_model_version": "v3.1-20260211",
+   "glb_url": null,
+   "url_expires": null,
+   "stats": null
+  },
+  {
+   "asset": "env_lamp_post",
+   "group": "interactive",
+   "step": "generate",
+   "key": "sk1-12-1",
+   "chosen": false,
+   "note": "as sk1-11-1: entitlement_rejected at submit, task created, status 'expire' after 30 min, no model: resubmitted once as sk1-12-1b (not a Gate-0 retry)",
+   "preview_reading": null,
+   "file": null,
+   "in_git": false,
+   "copy_2k_in_git": "env_lamp_post/model_2k.glb",
+   "copy_2k_bytes": 3936168,
+   "preview": null,
+   "tool": "tripo_text_to_model",
+   "params": {
+    "idempotency_key": "sk1-12-1",
+    "family": "hd",
+    "model_version": "v3.1-20260211",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 50000,
+    "prompt_text": "An old cast-iron street lamp post about four metres tall: a fluted iron column on a square stone base, a horizontal iron ladder bar below the head, a curved bracket carrying a four-sided lantern head with an iron cap and empty pane openings with no glass, a small iron crown finial. Realistic proportions, naturalistic, weathered and lived-in, an old hill town on the Aegean coast of western Turkey, muted sun-bleached colours, realistic PBR materials, cinematic game asset, neutral even lighting, a single object on a plain background.",
+    "negative_prompt": "cartoon, chibi, toy, doll, cute, anime, plastic, glossy, low poly, stylized, fantasy, medieval castle, baked shadows, harsh lighting, ground plane, base plate, diorama base, multiple separate objects, people, text, letters, signage lettering, logo, watermark, cross, crescent, star"
+   },
+   "seeds": "not set: the tool has no model_seed / texture_seed parameter",
+   "prompt_verbatim_from_json": true,
+   "settings_from_json": {
+    "tool": "tripo_text_to_model",
+    "family": "hd",
+    "model_version": "the newest HD version the server lists at call time; record it",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 50000
+   },
+   "real_size_m": {
+    "h": 4.0
+   },
+   "prompt_chars": 536,
+   "task_id": "01a2211e-34c0-781e-bf16-e3d5845776ef",
+   "model_id": null,
+   "status": "expire",
+   "credits": "not reported by the MCP",
+   "seconds_server": 1801.9,
+   "task_created": "2026-11-28T07:45:57.464Z",
+   "task_finished": "2026-11-28T08:15:59.323Z",
+   "server_model_version": "v3.1-20260211",
+   "glb_url": null,
+   "url_expires": null,
+   "stats": null
+  },
+  {
+   "asset": "env_wall_lantern_arm",
+   "group": "interactive",
+   "step": "generate",
+   "key": "sk1-13-1",
+   "chosen": true,
+   "note": null,
+   "preview_reading": "scrolled iron arm with a hanging lantern; the panes come back painted white (opaque), as the earlier tests warned",
+   "file": "_big/env_wall_lantern_arm_model.glb",
+   "in_git": false,
+   "copy_2k_in_git": "env_wall_lantern_arm/model_2k.glb",
+   "copy_2k_bytes": 3289288,
+   "preview": "env_wall_lantern_arm/model_preview.webp",
+   "tool": "tripo_text_to_model",
+   "params": {
+    "idempotency_key": "sk1-13-1",
+    "family": "hd",
+    "model_version": "v3.1-20260211",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 40000,
+    "prompt_text": "An old wrought-iron wall bracket about eighty centimetres long with scroll work, carrying a hanging four-sided lantern with an iron cap and empty pane openings with no glass, mounted on a small square stone plate. Realistic proportions, naturalistic, weathered and lived-in, an old hill town on the Aegean coast of western Turkey, muted sun-bleached colours, realistic PBR materials, cinematic game asset, neutral even lighting, a single object on a plain background.",
+    "negative_prompt": "cartoon, chibi, toy, doll, cute, anime, plastic, glossy, low poly, stylized, fantasy, medieval castle, baked shadows, harsh lighting, ground plane, base plate, diorama base, multiple separate objects, people, text, letters, signage lettering, logo, watermark, cross, crescent, star"
+   },
+   "seeds": "not set: the tool has no model_seed / texture_seed parameter",
+   "prompt_verbatim_from_json": true,
+   "settings_from_json": {
+    "tool": "tripo_text_to_model",
+    "family": "hd",
+    "model_version": "the newest HD version the server lists at call time; record it",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 40000
+   },
+   "real_size_m": {
+    "w": 0.8
+   },
+   "prompt_chars": 467,
+   "task_id": "01a2211e-6404-7298-8f14-c55ff12a4d1a",
+   "model_id": "01a2211f-77a7-7261-8c72-23fa57a50937",
+   "status": "success",
+   "credits": "not reported by the MCP",
+   "seconds_server": 70.5,
+   "task_created": "2026-11-28T07:46:09.564Z",
+   "task_finished": "2026-11-28T07:47:20.105Z",
+   "server_model_version": "v3.1-20260211",
+   "glb_url": "https://tripo-data.rg1.data.tripo3d.com/creation/algo/mdl/<account>/01a2211e-6404-7298-8f14-c55ff12a4d1a/tripo_pbr_model_01a2211e-6404-7298-8f14-c55ff12a4d1a_meshopt.glb (signed; query string removed)",
+   "url_expires": "2026-11-29T08:38:20Z",
+   "stats": {
+    "file": "env_wall_lantern_arm_model.glb",
+    "file_bytes": 10149492,
+    "gltf_version": 2,
+    "generator": "gltfpack 1.2",
+    "meshes": 1,
+    "primitives": 1,
+    "materials": 1,
+    "material_names": [
+     "tripo_material_01a2211e-6404-7298-8f14-c55ff12a4d1a"
+    ],
+    "nodes": 1,
+    "triangles": 37542,
+    "vertices": 22251,
+    "extensions_used": [
+     "KHR_mesh_quantization",
+     "EXT_meshopt_compression"
+    ],
+    "textures": [
+     {
+      "index": 0,
+      "name": "Color_01a2211e-6404-7298-8f14-c55ff12a4d1a",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 2750095
+     },
+     {
+      "index": 1,
+      "name": "ORM_01a2211e-6404-7298-8f14-c55ff12a4d1a",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 2202861
+     },
+     {
+      "index": 2,
+      "name": "NormalGL_01a2211e-6404-7298-8f14-c55ff12a4d1a",
+      "mime": "image/png",
+      "encoding": "png",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 4912630
+     }
+    ],
+    "bbox_min": [
+     -0.1698,
+     -0.4661,
+     -0.5
+    ],
+    "bbox_max": [
+     0.1698,
+     0.4661,
+     0.5
+    ],
+    "bbox_size": [
+     0.3396,
+     0.9323,
+     1.0
+    ],
+    "skins": 0,
+    "animations": 0,
+    "skin_details": [],
+    "animation_details": []
+   }
+  },
+  {
+   "asset": "env_shop_sign",
+   "group": "interactive",
+   "step": "generate",
+   "key": "sk1-14-1",
+   "chosen": true,
+   "note": null,
+   "preview_reading": "a BLANK weathered board on two chains from an iron bracket; no lettering or symbol",
+   "file": "_big/env_shop_sign_model.glb",
+   "in_git": false,
+   "copy_2k_in_git": "env_shop_sign/model_2k.glb",
+   "copy_2k_bytes": 3946820,
+   "preview": "env_shop_sign/model_preview.webp",
+   "tool": "tripo_text_to_model",
+   "params": {
+    "idempotency_key": "sk1-14-1",
+    "family": "hd",
+    "model_version": "v3.1-20260211",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 30000,
+    "prompt_text": "An old blank wooden shop sign board about ninety centimetres wide with a moulded frame and peeling paint and no lettering, hanging by two short chains from a wrought-iron wall bracket with a scroll end. Realistic proportions, naturalistic, weathered and lived-in, an old hill town on the Aegean coast of western Turkey, muted sun-bleached colours, realistic PBR materials, cinematic game asset, neutral even lighting, a single object on a plain background.",
+    "negative_prompt": "cartoon, chibi, toy, doll, cute, anime, plastic, glossy, low poly, stylized, fantasy, medieval castle, baked shadows, harsh lighting, ground plane, base plate, diorama base, multiple separate objects, people, text, letters, signage lettering, logo, watermark, cross, crescent, star"
+   },
+   "seeds": "not set: the tool has no model_seed / texture_seed parameter",
+   "prompt_verbatim_from_json": true,
+   "settings_from_json": {
+    "tool": "tripo_text_to_model",
+    "family": "hd",
+    "model_version": "the newest HD version the server lists at call time; record it",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 30000
+   },
+   "real_size_m": {
+    "w": 0.9
+   },
+   "prompt_chars": 456,
+   "task_id": "01a2211e-939d-7f3f-812c-c812a2b7818d",
+   "model_id": "01a2211f-f931-7679-84ec-ea7a95182800",
+   "status": "success",
+   "credits": "not reported by the MCP",
+   "seconds_server": 91.5,
+   "task_created": "2026-11-28T07:46:21.749Z",
+   "task_finished": "2026-11-28T07:47:53.267Z",
+   "server_model_version": "v3.1-20260211",
+   "glb_url": "https://tripo-data.rg1.data.tripo3d.com/creation/algo/mdl/<account>/01a2211e-939d-7f3f-812c-c812a2b7818d/tripo_pbr_model_01a2211e-939d-7f3f-812c-c812a2b7818d_meshopt.glb (signed; query string removed)",
+   "url_expires": "2026-11-29T08:38:36Z",
+   "stats": {
+    "file": "env_shop_sign_model.glb",
+    "file_bytes": 12068740,
+    "gltf_version": 2,
+    "generator": "gltfpack 1.2",
+    "meshes": 1,
+    "primitives": 1,
+    "materials": 1,
+    "material_names": [
+     "tripo_material_01a2211e-939d-7f3f-812c-c812a2b7818d"
+    ],
+    "nodes": 1,
+    "triangles": 28100,
+    "vertices": 17101,
+    "extensions_used": [
+     "KHR_mesh_quantization",
+     "EXT_meshopt_compression"
+    ],
+    "textures": [
+     {
+      "index": 0,
+      "name": "Color_01a2211e-939d-7f3f-812c-c812a2b7818d",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 2563235
+     },
+     {
+      "index": 1,
+      "name": "ORM_01a2211e-939d-7f3f-812c-c812a2b7818d",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 2030209
+     },
+     {
+      "index": 2,
+      "name": "NormalGL_01a2211e-939d-7f3f-812c-c812a2b7818d",
+      "mime": "image/png",
+      "encoding": "png",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 7258298
+     }
+    ],
+    "bbox_min": [
+     -0.0456,
+     -0.394,
+     -0.5
+    ],
+    "bbox_max": [
+     0.0456,
+     0.394,
+     0.5
+    ],
+    "bbox_size": [
+     0.0912,
+     0.7881,
+     1.0
+    ],
+    "skins": 0,
+    "animations": 0,
+    "skin_details": [],
+    "animation_details": []
+   }
+  },
+  {
+   "asset": "env_bell_bracket",
+   "group": "interactive",
+   "step": "generate",
+   "key": "sk1-15-1",
+   "chosen": true,
+   "note": null,
+   "preview_reading": "verdigris bell on a scrolled wall bracket with a pull ring; no lettering",
+   "file": "_big/env_bell_bracket_model.glb",
+   "in_git": false,
+   "copy_2k_in_git": "env_bell_bracket/model_2k.glb",
+   "copy_2k_bytes": 2992120,
+   "preview": "env_bell_bracket/model_preview.webp",
+   "tool": "tripo_text_to_model",
+   "params": {
+    "idempotency_key": "sk1-15-1",
+    "family": "hd",
+    "model_version": "v3.1-20260211",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 30000,
+    "prompt_text": "A small old bronze bell about thirty centimetres tall with a green patina hanging from a wrought-iron wall bracket, with an iron clapper and a short pull chain ending in a ring. Realistic proportions, naturalistic, weathered and lived-in, an old hill town on the Aegean coast of western Turkey, muted sun-bleached colours, realistic PBR materials, cinematic game asset, neutral even lighting, a single object on a plain background.",
+    "negative_prompt": "cartoon, chibi, toy, doll, cute, anime, plastic, glossy, low poly, stylized, fantasy, medieval castle, baked shadows, harsh lighting, ground plane, base plate, diorama base, multiple separate objects, people, text, letters, signage lettering, logo, watermark, cross, crescent, star"
+   },
+   "seeds": "not set: the tool has no model_seed / texture_seed parameter",
+   "prompt_verbatim_from_json": true,
+   "settings_from_json": {
+    "tool": "tripo_text_to_model",
+    "family": "hd",
+    "model_version": "the newest HD version the server lists at call time; record it",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 30000
+   },
+   "real_size_m": {
+    "h": 0.3
+   },
+   "prompt_chars": 431,
+   "task_id": "01a2211e-bf72-71da-9d11-214ea5f194cb",
+   "model_id": "01a22121-f6c6-7c87-96fc-7b2e3c696ad3",
+   "status": "success",
+   "credits": "not reported by the MCP",
+   "seconds_server": 210.8,
+   "task_created": "2026-11-28T07:46:32.968Z",
+   "task_finished": "2026-11-28T07:50:03.721Z",
+   "server_model_version": "v3.1-20260211",
+   "glb_url": "https://tripo-data.rg1.data.tripo3d.com/creation/algo/mdl/<account>/01a2211e-bf72-71da-9d11-214ea5f194cb/tripo_pbr_model_01a2211e-bf72-71da-9d11-214ea5f194cb_meshopt.glb (signed; query string removed)",
+   "url_expires": "2026-11-29T08:38:53Z",
+   "stats": {
+    "file": "env_bell_bracket_model.glb",
+    "file_bytes": 9274548,
+    "gltf_version": 2,
+    "generator": "gltfpack 1.2",
+    "meshes": 1,
+    "primitives": 1,
+    "materials": 1,
+    "material_names": [
+     "tripo_material_01a2211e-bf72-71da-9d11-214ea5f194cb"
+    ],
+    "nodes": 1,
+    "triangles": 28186,
+    "vertices": 17269,
+    "extensions_used": [
+     "KHR_mesh_quantization",
+     "EXT_meshopt_compression"
+    ],
+    "textures": [
+     {
+      "index": 0,
+      "name": "Color_01a2211e-bf72-71da-9d11-214ea5f194cb",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 2114740
+     },
+     {
+      "index": 1,
+      "name": "ORM_01a2211e-bf72-71da-9d11-214ea5f194cb",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 1785152
+     },
+     {
+      "index": 2,
+      "name": "NormalGL_01a2211e-bf72-71da-9d11-214ea5f194cb",
+      "mime": "image/png",
+      "encoding": "png",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 5149958
+     }
+    ],
+    "bbox_min": [
+     -0.1857,
+     -0.5,
+     -0.373
+    ],
+    "bbox_max": [
+     0.1857,
+     0.5,
+     0.373
+    ],
+    "bbox_size": [
+     0.3714,
+     1.0,
+     0.7459
+    ],
+    "skins": 0,
+    "animations": 0,
+    "skin_details": [],
+    "animation_details": []
+   }
+  },
+  {
+   "asset": "env_shutters_pair",
+   "group": "interactive",
+   "step": "generate",
+   "key": "sk1-16-1",
+   "chosen": true,
+   "note": null,
+   "preview_reading": "a pair of green louvred shutters, peeling paint; no lettering",
+   "file": "_big/env_shutters_pair_model.glb",
+   "in_git": false,
+   "copy_2k_in_git": "env_shutters_pair/model_2k.glb",
+   "copy_2k_bytes": 5357824,
+   "preview": "env_shutters_pair/model_preview.webp",
+   "tool": "tripo_text_to_model",
+   "params": {
+    "idempotency_key": "sk1-16-1",
+    "family": "hd",
+    "model_version": "v3.1-20260211",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 30000,
+    "prompt_text": "A pair of old wooden louvred window shutters, each leaf about one hundred and forty centimetres tall and fifty-five wide, faded green paint flaking to grey wood, iron strap hinges and a small iron hook latch, shown fully open and flat. Realistic proportions, naturalistic, weathered and lived-in, an old hill town on the Aegean coast of western Turkey, muted sun-bleached colours, realistic PBR materials, cinematic game asset, neutral even lighting, a single object on a plain background.",
+    "negative_prompt": "cartoon, chibi, toy, doll, cute, anime, plastic, glossy, low poly, stylized, fantasy, medieval castle, baked shadows, harsh lighting, ground plane, base plate, diorama base, multiple separate objects, people, text, letters, signage lettering, logo, watermark, cross, crescent, star"
+   },
+   "seeds": "not set: the tool has no model_seed / texture_seed parameter",
+   "prompt_verbatim_from_json": true,
+   "settings_from_json": {
+    "tool": "tripo_text_to_model",
+    "family": "hd",
+    "model_version": "the newest HD version the server lists at call time; record it",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 30000
+   },
+   "real_size_m": {
+    "h": 1.4
+   },
+   "prompt_chars": 489,
+   "task_id": "01a2211e-ea41-7066-968e-b1c50a2f6ecc",
+   "model_id": "01a22120-8058-706f-99d1-e9b24f14af3c",
+   "status": "success",
+   "credits": "not reported by the MCP",
+   "seconds_server": 103.9,
+   "task_created": "2026-11-28T07:46:43.925Z",
+   "task_finished": "2026-11-28T07:48:27.866Z",
+   "server_model_version": "v3.1-20260211",
+   "glb_url": "https://tripo-data.rg1.data.tripo3d.com/creation/algo/mdl/<account>/01a2211e-ea41-7066-968e-b1c50a2f6ecc/tripo_pbr_model_01a2211e-ea41-7066-968e-b1c50a2f6ecc_meshopt.glb (signed; query string removed)",
+   "url_expires": "2026-11-29T08:39:15Z",
+   "stats": {
+    "file": "env_shutters_pair_model.glb",
+    "file_bytes": 16454088,
+    "gltf_version": 2,
+    "generator": "gltfpack 1.2",
+    "meshes": 1,
+    "primitives": 1,
+    "materials": 1,
+    "material_names": [
+     "tripo_material_01a2211e-ea41-7066-968e-b1c50a2f6ecc"
+    ],
+    "nodes": 1,
+    "triangles": 25514,
+    "vertices": 17028,
+    "extensions_used": [
+     "KHR_mesh_quantization",
+     "EXT_meshopt_compression"
+    ],
+    "textures": [
+     {
+      "index": 0,
+      "name": "Color_01a2211e-ea41-7066-968e-b1c50a2f6ecc",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 3634840
+     },
+     {
+      "index": 1,
+      "name": "ORM_01a2211e-ea41-7066-968e-b1c50a2f6ecc",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 1624920
+     },
+     {
+      "index": 2,
+      "name": "NormalGL_01a2211e-ea41-7066-968e-b1c50a2f6ecc",
+      "mime": "image/png",
+      "encoding": "png",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 10972859
+     }
+    ],
+    "bbox_min": [
+     -0.0806,
+     -0.5,
+     -0.3956
+    ],
+    "bbox_max": [
+     0.0806,
+     0.5,
+     0.3956
+    ],
+    "bbox_size": [
+     0.1612,
+     1.0,
+     0.7912
+    ],
+    "skins": 0,
+    "animations": 0,
+    "skin_details": [],
+    "animation_details": []
+   }
+  },
+  {
+   "asset": "env_awning_arm",
+   "group": "interactive",
+   "step": "generate",
+   "key": "sk1-17-1",
+   "chosen": true,
+   "note": null,
+   "preview_reading": "striped canvas awning on its iron frame; canvas and arms are one mesh (cut before animating)",
+   "file": "_big/env_awning_arm_model.glb",
+   "in_git": false,
+   "copy_2k_in_git": "env_awning_arm/model_2k.glb",
+   "copy_2k_bytes": 4127560,
+   "preview": "env_awning_arm/model_preview.webp",
+   "tool": "tripo_text_to_model",
+   "params": {
+    "idempotency_key": "sk1-17-1",
+    "family": "hd",
+    "model_version": "v3.1-20260211",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 40000,
+    "prompt_text": "A faded striped canvas shop awning about three metres wide, rolled half out on two folding wrought-iron arms with a hand crank and a long iron crank rod, with a scalloped valance and no lettering. Realistic proportions, naturalistic, weathered and lived-in, an old hill town on the Aegean coast of western Turkey, muted sun-bleached colours, realistic PBR materials, cinematic game asset, neutral even lighting, a single object on a plain background.",
+    "negative_prompt": "cartoon, chibi, toy, doll, cute, anime, plastic, glossy, low poly, stylized, fantasy, medieval castle, baked shadows, harsh lighting, ground plane, base plate, diorama base, multiple separate objects, people, text, letters, signage lettering, logo, watermark, cross, crescent, star"
+   },
+   "seeds": "not set: the tool has no model_seed / texture_seed parameter",
+   "prompt_verbatim_from_json": true,
+   "settings_from_json": {
+    "tool": "tripo_text_to_model",
+    "family": "hd",
+    "model_version": "the newest HD version the server lists at call time; record it",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 40000
+   },
+   "real_size_m": {
+    "w": 3.0
+   },
+   "prompt_chars": 450,
+   "task_id": "01a2211f-153d-785d-86ab-6c60ef014754",
+   "model_id": "01a22122-a640-7c63-830d-0d6a1bf8a301",
+   "status": "success",
+   "credits": "not reported by the MCP",
+   "seconds_server": 233.7,
+   "task_created": "2026-11-28T07:46:54.932Z",
+   "task_finished": "2026-11-28T07:50:48.642Z",
+   "server_model_version": "v3.1-20260211",
+   "glb_url": "https://tripo-data.rg1.data.tripo3d.com/creation/algo/mdl/<account>/01a2211f-153d-785d-86ab-6c60ef014754/tripo_pbr_model_01a2211f-153d-785d-86ab-6c60ef014754_meshopt.glb (signed; query string removed)",
+   "url_expires": "2026-11-29T08:39:33Z",
+   "stats": {
+    "file": "env_awning_arm_model.glb",
+    "file_bytes": 12705112,
+    "gltf_version": 2,
+    "generator": "gltfpack 1.2",
+    "meshes": 1,
+    "primitives": 1,
+    "materials": 1,
+    "material_names": [
+     "tripo_material_01a2211f-153d-785d-86ab-6c60ef014754"
+    ],
+    "nodes": 1,
+    "triangles": 38626,
+    "vertices": 23269,
+    "extensions_used": [
+     "KHR_mesh_quantization",
+     "EXT_meshopt_compression"
+    ],
+    "textures": [
+     {
+      "index": 0,
+      "name": "Color_01a2211f-153d-785d-86ab-6c60ef014754",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 2641982
+     },
+     {
+      "index": 1,
+      "name": "ORM_01a2211f-153d-785d-86ab-6c60ef014754",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 2223688
+     },
+     {
+      "index": 2,
+      "name": "NormalGL_01a2211f-153d-785d-86ab-6c60ef014754",
+      "mime": "image/png",
+      "encoding": "png",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 7548890
+     }
+    ],
+    "bbox_min": [
+     -0.2901,
+     -0.3962,
+     -0.5
+    ],
+    "bbox_max": [
+     0.2901,
+     0.3962,
+     0.5
+    ],
+    "bbox_size": [
+     0.5803,
+     0.7923,
+     1.0
+    ],
+    "skins": 0,
+    "animations": 0,
+    "skin_details": [],
+    "animation_details": []
+   }
+  },
+  {
+   "asset": "env_bollard_chain",
+   "group": "interactive",
+   "step": "generate",
+   "key": "sk1-18-1",
+   "chosen": true,
+   "note": null,
+   "preview_reading": "stone bollard with an iron ring and a chain hanging down its face (the chain is not free); no lettering",
+   "file": "_big/env_bollard_chain_model.glb",
+   "in_git": false,
+   "copy_2k_in_git": "env_bollard_chain/model_2k.glb",
+   "copy_2k_bytes": 4170232,
+   "preview": "env_bollard_chain/model_preview.webp",
+   "tool": "tripo_text_to_model",
+   "params": {
+    "idempotency_key": "sk1-18-1",
+    "family": "hd",
+    "model_version": "v3.1-20260211",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 20000,
+    "prompt_text": "A short weathered stone street bollard about seventy centimetres tall with a rounded top and a heavy rusted iron ring set in its side, a short length of old iron chain hanging from the ring. Realistic proportions, naturalistic, weathered and lived-in, an old hill town on the Aegean coast of western Turkey, muted sun-bleached colours, realistic PBR materials, cinematic game asset, neutral even lighting, a single object on a plain background.",
+    "negative_prompt": "cartoon, chibi, toy, doll, cute, anime, plastic, glossy, low poly, stylized, fantasy, medieval castle, baked shadows, harsh lighting, ground plane, base plate, diorama base, multiple separate objects, people, text, letters, signage lettering, logo, watermark, cross, crescent, star"
+   },
+   "seeds": "not set: the tool has no model_seed / texture_seed parameter",
+   "prompt_verbatim_from_json": true,
+   "settings_from_json": {
+    "tool": "tripo_text_to_model",
+    "family": "hd",
+    "model_version": "the newest HD version the server lists at call time; record it",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 20000
+   },
+   "real_size_m": {
+    "h": 0.7
+   },
+   "prompt_chars": 444,
+   "task_id": "01a2211f-410a-7c07-862a-1f84b1cb3859",
+   "model_id": "01a22120-ef2f-717f-a734-b041bd51c95c",
+   "status": "success",
+   "credits": "not reported by the MCP",
+   "seconds_server": 110.1,
+   "task_created": "2026-11-28T07:47:06.148Z",
+   "task_finished": "2026-11-28T07:48:56.241Z",
+   "server_model_version": "v3.1-20260211",
+   "glb_url": "https://tripo-data.rg1.data.tripo3d.com/creation/algo/mdl/<account>/01a2211f-410a-7c07-862a-1f84b1cb3859/tripo_pbr_model_01a2211f-410a-7c07-862a-1f84b1cb3859_meshopt.glb (signed; query string removed)",
+   "url_expires": "2026-11-29T08:39:49Z",
+   "stats": {
+    "file": "env_bollard_chain_model.glb",
+    "file_bytes": 13046896,
+    "gltf_version": 2,
+    "generator": "gltfpack 1.2",
+    "meshes": 1,
+    "primitives": 1,
+    "materials": 1,
+    "material_names": [
+     "tripo_material_01a2211f-410a-7c07-862a-1f84b1cb3859"
+    ],
+    "nodes": 1,
+    "triangles": 19834,
+    "vertices": 11601,
+    "extensions_used": [
+     "KHR_mesh_quantization",
+     "EXT_meshopt_compression"
+    ],
+    "textures": [
+     {
+      "index": 0,
+      "name": "Color_01a2211f-410a-7c07-862a-1f84b1cb3859",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 2711703
+     },
+     {
+      "index": 1,
+      "name": "ORM_01a2211f-410a-7c07-862a-1f84b1cb3859",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 1700831
+     },
+     {
+      "index": 2,
+      "name": "NormalGL_01a2211f-410a-7c07-862a-1f84b1cb3859",
+      "mime": "image/png",
+      "encoding": "png",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 8476861
+     }
+    ],
+    "bbox_min": [
+     -0.2145,
+     -0.5,
+     -0.1786
+    ],
+    "bbox_max": [
+     0.2145,
+     0.5,
+     0.1786
+    ],
+    "bbox_size": [
+     0.429,
+     1.0,
+     0.3572
+    ],
+    "skins": 0,
+    "animations": 0,
+    "skin_details": [],
+    "animation_details": []
+   }
+  },
+  {
+   "asset": "env_olive_tree",
+   "group": "life",
+   "step": "generate",
+   "key": "sk1-19-1",
+   "chosen": true,
+   "note": null,
+   "preview_reading": "gnarled olive tree, silver-green crown; matches",
+   "file": "_big/env_olive_tree_model.glb",
+   "in_git": false,
+   "copy_2k_in_git": "env_olive_tree/model_2k.glb",
+   "copy_2k_bytes": 3678440,
+   "preview": "env_olive_tree/model_preview.webp",
+   "tool": "tripo_text_to_model",
+   "params": {
+    "idempotency_key": "sk1-19-1",
+    "family": "hd",
+    "model_version": "v3.1-20260211",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 100000,
+    "prompt_text": "A very old olive tree with a massive twisted hollow trunk of grey furrowed bark and a broad low crown of small silver-green leaves, a few dark olives. About five metres tall. Realistic proportions, naturalistic, weathered and lived-in, an old hill town on the Aegean coast of western Turkey, muted sun-bleached colours, realistic PBR materials, cinematic game asset, neutral even lighting, a single object on a plain background.",
+    "negative_prompt": "cartoon, chibi, toy, doll, cute, anime, plastic, glossy, low poly, stylized, fantasy, medieval castle, baked shadows, harsh lighting, ground plane, base plate, diorama base, multiple separate objects, people, text, letters, signage lettering, logo, watermark, cross, crescent, star"
+   },
+   "seeds": "not set: the tool has no model_seed / texture_seed parameter",
+   "prompt_verbatim_from_json": true,
+   "settings_from_json": {
+    "tool": "tripo_text_to_model",
+    "family": "hd",
+    "model_version": "the newest HD version the server lists at call time; record it",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 100000
+   },
+   "real_size_m": {
+    "h": 5.0
+   },
+   "prompt_chars": 428,
+   "task_id": "01a2211f-6d9b-7e1a-9348-015e1a199981",
+   "model_id": "01a22121-75d4-755b-a2b2-a10f487e457d",
+   "status": "success",
+   "credits": "not reported by the MCP",
+   "seconds_server": 133.1,
+   "task_created": "2026-11-28T07:47:17.575Z",
+   "task_finished": "2026-11-28T07:49:30.71Z",
+   "server_model_version": "v3.1-20260211",
+   "glb_url": "https://tripo-data.rg1.data.tripo3d.com/creation/algo/mdl/<account>/01a2211f-6d9b-7e1a-9348-015e1a199981/tripo_pbr_model_01a2211f-6d9b-7e1a-9348-015e1a199981_meshopt.glb (signed; query string removed)",
+   "url_expires": "2026-11-29T08:40:11Z",
+   "stats": {
+    "file": "env_olive_tree_model.glb",
+    "file_bytes": 10083084,
+    "gltf_version": 2,
+    "generator": "gltfpack 1.2",
+    "meshes": 1,
+    "primitives": 1,
+    "materials": 1,
+    "material_names": [
+     "tripo_material_01a2211f-6d9b-7e1a-9348-015e1a199981"
+    ],
+    "nodes": 1,
+    "triangles": 95308,
+    "vertices": 77040,
+    "extensions_used": [
+     "KHR_mesh_quantization",
+     "EXT_meshopt_compression"
+    ],
+    "textures": [
+     {
+      "index": 0,
+      "name": "Color_01a2211f-6d9b-7e1a-9348-015e1a199981",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 3333875
+     },
+     {
+      "index": 1,
+      "name": "ORM_01a2211f-6d9b-7e1a-9348-015e1a199981",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 2911758
+     },
+     {
+      "index": 2,
+      "name": "NormalGL_01a2211f-6d9b-7e1a-9348-015e1a199981",
+      "mime": "image/png",
+      "encoding": "png",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 2882480
+     }
+    ],
+    "bbox_min": [
+     -0.3997,
+     -0.5,
+     -0.4645
+    ],
+    "bbox_max": [
+     0.3997,
+     0.5,
+     0.4645
+    ],
+    "bbox_size": [
+     0.7995,
+     1.0,
+     0.9291
+    ],
+    "skins": 0,
+    "animations": 0,
+    "skin_details": [],
+    "animation_details": []
+   }
+  },
+  {
+   "asset": "env_cypress",
+   "group": "life",
+   "step": "generate",
+   "key": "sk1-20-1",
+   "chosen": true,
+   "note": null,
+   "preview_reading": "narrow cypress, a little too bright and leafy green; matches in shape",
+   "file": "_big/env_cypress_model.glb",
+   "in_git": false,
+   "copy_2k_in_git": "env_cypress/model_2k.glb",
+   "copy_2k_bytes": 3515312,
+   "preview": "env_cypress/model_preview.webp",
+   "tool": "tripo_text_to_model",
+   "params": {
+    "idempotency_key": "sk1-20-1",
+    "family": "hd",
+    "model_version": "v3.1-20260211",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 80000,
+    "prompt_text": "A tall narrow Mediterranean cypress tree with dense dark green foliage in a tight column and a slender grey-brown trunk visible at the base. About eleven metres tall. Realistic proportions, naturalistic, weathered and lived-in, an old hill town on the Aegean coast of western Turkey, muted sun-bleached colours, realistic PBR materials, cinematic game asset, neutral even lighting, a single object on a plain background.",
+    "negative_prompt": "cartoon, chibi, toy, doll, cute, anime, plastic, glossy, low poly, stylized, fantasy, medieval castle, baked shadows, harsh lighting, ground plane, base plate, diorama base, multiple separate objects, people, text, letters, signage lettering, logo, watermark, cross, crescent, star"
+   },
+   "seeds": "not set: the tool has no model_seed / texture_seed parameter",
+   "prompt_verbatim_from_json": true,
+   "settings_from_json": {
+    "tool": "tripo_text_to_model",
+    "family": "hd",
+    "model_version": "the newest HD version the server lists at call time; record it",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 80000
+   },
+   "real_size_m": {
+    "h": 11.0
+   },
+   "prompt_chars": 420,
+   "task_id": "01a2211f-98ae-7e57-869e-98517eec8a01",
+   "model_id": "01a22120-ab54-78d3-9d3b-f806de20b55f",
+   "status": "success",
+   "credits": "not reported by the MCP",
+   "seconds_server": 70.3,
+   "task_created": "2026-11-28T07:47:28.581Z",
+   "task_finished": "2026-11-28T07:48:38.871Z",
+   "server_model_version": "v3.1-20260211",
+   "glb_url": "https://tripo-data.rg1.data.tripo3d.com/creation/algo/mdl/<account>/01a2211f-98ae-7e57-869e-98517eec8a01/tripo_pbr_model_01a2211f-98ae-7e57-869e-98517eec8a01_meshopt.glb (signed; query string removed)",
+   "url_expires": "2026-11-29T08:40:29Z",
+   "stats": {
+    "file": "env_cypress_model.glb",
+    "file_bytes": 9650944,
+    "gltf_version": 2,
+    "generator": "gltfpack 1.2",
+    "meshes": 1,
+    "primitives": 1,
+    "materials": 1,
+    "material_names": [
+     "tripo_material_01a2211f-98ae-7e57-869e-98517eec8a01"
+    ],
+    "nodes": 1,
+    "triangles": 79552,
+    "vertices": 53668,
+    "extensions_used": [
+     "KHR_mesh_quantization",
+     "EXT_meshopt_compression"
+    ],
+    "textures": [
+     {
+      "index": 0,
+      "name": "Color_01a2211f-98ae-7e57-869e-98517eec8a01",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 2819731
+     },
+     {
+      "index": 1,
+      "name": "ORM_01a2211f-98ae-7e57-869e-98517eec8a01",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 1659922
+     },
+     {
+      "index": 2,
+      "name": "NormalGL_01a2211f-98ae-7e57-869e-98517eec8a01",
+      "mime": "image/png",
+      "encoding": "png",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 4470348
+     }
+    ],
+    "bbox_min": [
+     -0.1089,
+     -0.5,
+     -0.1151
+    ],
+    "bbox_max": [
+     0.1089,
+     0.5,
+     0.1151
+    ],
+    "bbox_size": [
+     0.2178,
+     1.0,
+     0.2302
+    ],
+    "skins": 0,
+    "animations": 0,
+    "skin_details": [],
+    "animation_details": []
+   }
+  },
+  {
+   "asset": "env_vine_arbor",
+   "group": "life",
+   "step": "generate",
+   "key": "sk1-21-1",
+   "chosen": true,
+   "note": null,
+   "preview_reading": "four rough posts carrying a sparse vine with autumn leaves; matches",
+   "file": "_big/env_vine_arbor_model.glb",
+   "in_git": false,
+   "copy_2k_in_git": "env_vine_arbor/model_2k.glb",
+   "copy_2k_bytes": 4068924,
+   "preview": "env_vine_arbor/model_preview.webp",
+   "tool": "tripo_text_to_model",
+   "params": {
+    "idempotency_key": "sk1-21-1",
+    "family": "hd",
+    "model_version": "v3.1-20260211",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 80000,
+    "prompt_text": "A small old grape arbor: four rough wooden posts and a lattice of poles about three metres wide and two and a half metres tall, carrying a thick old grape vine with yellowing autumn leaves and a few dried bunches. Realistic proportions, naturalistic, weathered and lived-in, an old hill town on the Aegean coast of western Turkey, muted sun-bleached colours, realistic PBR materials, cinematic game asset, neutral even lighting, a single object on a plain background.",
+    "negative_prompt": "cartoon, chibi, toy, doll, cute, anime, plastic, glossy, low poly, stylized, fantasy, medieval castle, baked shadows, harsh lighting, ground plane, base plate, diorama base, multiple separate objects, people, text, letters, signage lettering, logo, watermark, cross, crescent, star"
+   },
+   "seeds": "not set: the tool has no model_seed / texture_seed parameter",
+   "prompt_verbatim_from_json": true,
+   "settings_from_json": {
+    "tool": "tripo_text_to_model",
+    "family": "hd",
+    "model_version": "the newest HD version the server lists at call time; record it",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 80000
+   },
+   "real_size_m": {
+    "w": 3.0,
+    "h": 2.5
+   },
+   "prompt_chars": 467,
+   "task_id": "01a2211f-c6fe-7a40-a31c-455a02a6b2f6",
+   "model_id": "01a22121-dc7e-7d6c-96b0-e57c2ebb178e",
+   "status": "success",
+   "credits": "not reported by the MCP",
+   "seconds_server": 136.6,
+   "task_created": "2026-11-28T07:47:40.44Z",
+   "task_finished": "2026-11-28T07:49:56.993Z",
+   "server_model_version": "v3.1-20260211",
+   "glb_url": "https://tripo-data.rg1.data.tripo3d.com/creation/algo/mdl/<account>/01a2211f-c6fe-7a40-a31c-455a02a6b2f6/tripo_pbr_model_01a2211f-c6fe-7a40-a31c-455a02a6b2f6_meshopt.glb (signed; query string removed)",
+   "url_expires": "2026-11-29T08:40:46Z",
+   "stats": {
+    "file": "env_vine_arbor_model.glb",
+    "file_bytes": 11849132,
+    "gltf_version": 2,
+    "generator": "gltfpack 1.2",
+    "meshes": 1,
+    "primitives": 1,
+    "materials": 1,
+    "material_names": [
+     "tripo_material_01a2211f-c6fe-7a40-a31c-455a02a6b2f6"
+    ],
+    "nodes": 1,
+    "triangles": 75518,
+    "vertices": 48979,
+    "extensions_used": [
+     "KHR_mesh_quantization",
+     "EXT_meshopt_compression"
+    ],
+    "textures": [
+     {
+      "index": 0,
+      "name": "Color_01a2211f-c6fe-7a40-a31c-455a02a6b2f6",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 3197778
+     },
+     {
+      "index": 1,
+      "name": "ORM_01a2211f-c6fe-7a40-a31c-455a02a6b2f6",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 2023538
+     },
+     {
+      "index": 2,
+      "name": "NormalGL_01a2211f-c6fe-7a40-a31c-455a02a6b2f6",
+      "mime": "image/png",
+      "encoding": "png",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 6049993
+     }
+    ],
+    "bbox_min": [
+     -0.5,
+     -0.4575,
+     -0.4856
+    ],
+    "bbox_max": [
+     0.5,
+     0.4575,
+     0.4856
+    ],
+    "bbox_size": [
+     1.0,
+     0.9149,
+     0.9711
+    ],
+    "skins": 0,
+    "animations": 0,
+    "skin_details": [],
+    "animation_details": []
+   }
+  },
+  {
+   "asset": "env_tea_table_chairs",
+   "group": "life",
+   "step": "generate",
+   "key": "sk1-22-1",
+   "chosen": true,
+   "note": null,
+   "preview_reading": "wooden table and four rush-seat chairs, one mesh; matches",
+   "file": "_big/env_tea_table_chairs_model.glb",
+   "in_git": false,
+   "copy_2k_in_git": "env_tea_table_chairs/model_2k.glb",
+   "copy_2k_bytes": 3245436,
+   "preview": "env_tea_table_chairs/model_preview.webp",
+   "tool": "tripo_text_to_model",
+   "params": {
+    "idempotency_key": "sk1-22-1",
+    "family": "hd",
+    "model_version": "v3.1-20260211",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 40000,
+    "prompt_text": "A small old square wooden tea-house table with a worn top and two old wooden chairs with woven rush seats pushed against it, one chair slightly turned, as one group. Realistic proportions, naturalistic, weathered and lived-in, an old hill town on the Aegean coast of western Turkey, muted sun-bleached colours, realistic PBR materials, cinematic game asset, neutral even lighting, a single object on a plain background.",
+    "negative_prompt": "cartoon, chibi, toy, doll, cute, anime, plastic, glossy, low poly, stylized, fantasy, medieval castle, baked shadows, harsh lighting, ground plane, base plate, diorama base, multiple separate objects, people, text, letters, signage lettering, logo, watermark, cross, crescent, star"
+   },
+   "seeds": "not set: the tool has no model_seed / texture_seed parameter",
+   "prompt_verbatim_from_json": true,
+   "settings_from_json": {
+    "tool": "tripo_text_to_model",
+    "family": "hd",
+    "model_version": "the newest HD version the server lists at call time; record it",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 40000
+   },
+   "real_size_m": {
+    "w": 1.6
+   },
+   "prompt_chars": 419,
+   "task_id": "01a2211f-f307-7cc4-9fbd-dc905adbbaa8",
+   "model_id": "01a22121-7ce1-7bac-805e-42a3eefabcf5",
+   "status": "success",
+   "credits": "not reported by the MCP",
+   "seconds_server": 100.8,
+   "task_created": "2026-11-28T07:47:51.711Z",
+   "task_finished": "2026-11-28T07:49:32.516Z",
+   "server_model_version": "v3.1-20260211",
+   "glb_url": "https://tripo-data.rg1.data.tripo3d.com/creation/algo/mdl/<account>/01a2211f-f307-7cc4-9fbd-dc905adbbaa8/tripo_pbr_model_01a2211f-f307-7cc4-9fbd-dc905adbbaa8_meshopt.glb (signed; query string removed)",
+   "url_expires": "2026-11-29T08:41:08Z",
+   "stats": {
+    "file": "env_tea_table_chairs_model.glb",
+    "file_bytes": 10084852,
+    "gltf_version": 2,
+    "generator": "gltfpack 1.2",
+    "meshes": 1,
+    "primitives": 1,
+    "materials": 1,
+    "material_names": [
+     "tripo_material_01a2211f-f307-7cc4-9fbd-dc905adbbaa8"
+    ],
+    "nodes": 1,
+    "triangles": 36738,
+    "vertices": 24481,
+    "extensions_used": [
+     "KHR_mesh_quantization",
+     "EXT_meshopt_compression"
+    ],
+    "textures": [
+     {
+      "index": 0,
+      "name": "Color_01a2211f-f307-7cc4-9fbd-dc905adbbaa8",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 2774965
+     },
+     {
+      "index": 1,
+      "name": "ORM_01a2211f-f307-7cc4-9fbd-dc905adbbaa8",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 2139716
+     },
+     {
+      "index": 2,
+      "name": "NormalGL_01a2211f-f307-7cc4-9fbd-dc905adbbaa8",
+      "mime": "image/png",
+      "encoding": "png",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 4855727
+     }
+    ],
+    "bbox_min": [
+     -0.4878,
+     -0.3119,
+     -0.5
+    ],
+    "bbox_max": [
+     0.4878,
+     0.3119,
+     0.5
+    ],
+    "bbox_size": [
+     0.9755,
+     0.6238,
+     1.0
+    ],
+    "skins": 0,
+    "animations": 0,
+    "skin_details": [],
+    "animation_details": []
+   }
+  },
+  {
+   "asset": "env_roof_solar_aerial",
+   "group": "life",
+   "step": "generate",
+   "key": "sk1-23-1",
+   "chosen": true,
+   "note": null,
+   "preview_reading": "solar water heater (panel and tank) with a TV aerial mast and guy wires; matches",
+   "file": "_big/env_roof_solar_aerial_model.glb",
+   "in_git": false,
+   "copy_2k_in_git": "env_roof_solar_aerial/model_2k.glb",
+   "copy_2k_bytes": 3293588,
+   "preview": "env_roof_solar_aerial/model_preview.webp",
+   "tool": "tripo_text_to_model",
+   "params": {
+    "idempotency_key": "sk1-23-1",
+    "family": "hd",
+    "model_version": "v3.1-20260211",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 40000,
+    "prompt_text": "A rooftop solar water heater of the kind common on Turkish houses: a tilted flat glass collector panel with a horizontal cylindrical steel tank above it on a thin angle-iron frame, with pipes, and beside it a tall thin aluminium television aerial on a pole with guy wires. Realistic proportions, naturalistic, weathered and lived-in, an old hill town on the Aegean coast of western Turkey, muted sun-bleached colours, realistic PBR materials, cinematic game asset, neutral even lighting, a single object on a plain background.",
+    "negative_prompt": "cartoon, chibi, toy, doll, cute, anime, plastic, glossy, low poly, stylized, fantasy, medieval castle, baked shadows, harsh lighting, ground plane, base plate, diorama base, multiple separate objects, people, text, letters, signage lettering, logo, watermark, cross, crescent, star"
+   },
+   "seeds": "not set: the tool has no model_seed / texture_seed parameter",
+   "prompt_verbatim_from_json": true,
+   "settings_from_json": {
+    "tool": "tripo_text_to_model",
+    "family": "hd",
+    "model_version": "the newest HD version the server lists at call time; record it",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 40000
+   },
+   "real_size_m": {
+    "w": 2.0
+   },
+   "prompt_chars": 526,
+   "task_id": "01a22120-1e17-7aee-9ee8-f11d6d331c35",
+   "model_id": "01a22121-9c83-7642-a581-ef080312ce91",
+   "status": "success",
+   "credits": "not reported by the MCP",
+   "seconds_server": 97.9,
+   "task_created": "2026-11-28T07:48:02.734Z",
+   "task_finished": "2026-11-28T07:49:40.613Z",
+   "server_model_version": "v3.1-20260211",
+   "glb_url": "https://tripo-data.rg1.data.tripo3d.com/creation/algo/mdl/<account>/01a22120-1e17-7aee-9ee8-f11d6d331c35/tripo_pbr_model_01a22120-1e17-7aee-9ee8-f11d6d331c35_meshopt.glb (signed; query string removed)",
+   "url_expires": "2026-11-29T08:41:26Z",
+   "stats": {
+    "file": "env_roof_solar_aerial_model.glb",
+    "file_bytes": 10232420,
+    "gltf_version": 2,
+    "generator": "gltfpack 1.2",
+    "meshes": 1,
+    "primitives": 1,
+    "materials": 1,
+    "material_names": [
+     "tripo_material_01a22120-1e17-7aee-9ee8-f11d6d331c35"
+    ],
+    "nodes": 1,
+    "triangles": 37928,
+    "vertices": 23150,
+    "extensions_used": [
+     "KHR_mesh_quantization",
+     "EXT_meshopt_compression"
+    ],
+    "textures": [
+     {
+      "index": 0,
+      "name": "Color_01a22120-1e17-7aee-9ee8-f11d6d331c35",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 2562711
+     },
+     {
+      "index": 1,
+      "name": "ORM_01a22120-1e17-7aee-9ee8-f11d6d331c35",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 2142267
+     },
+     {
+      "index": 2,
+      "name": "NormalGL_01a22120-1e17-7aee-9ee8-f11d6d331c35",
+      "mime": "image/png",
+      "encoding": "png",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 5239683
+     }
+    ],
+    "bbox_min": [
+     -0.4597,
+     -0.4628,
+     -0.5
+    ],
+    "bbox_max": [
+     0.4597,
+     0.4628,
+     0.5
+    ],
+    "bbox_size": [
+     0.9194,
+     0.9256,
+     1.0
+    ],
+    "skins": 0,
+    "animations": 0,
+    "skin_details": [],
+    "animation_details": []
+   }
+  },
+  {
+   "asset": "env_moped",
+   "group": "life",
+   "step": "generate",
+   "key": "sk1-24-1",
+   "chosen": true,
+   "note": null,
+   "preview_reading": "red moped with a front basket and a crate on the rack; no lettering",
+   "file": "_big/env_moped_model.glb",
+   "in_git": false,
+   "copy_2k_in_git": "env_moped/model_2k.glb",
+   "copy_2k_bytes": 3396176,
+   "preview": "env_moped/model_preview.webp",
+   "tool": "tripo_text_to_model",
+   "params": {
+    "idempotency_key": "sk1-24-1",
+    "family": "hd",
+    "model_version": "v3.1-20260211",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 60000,
+    "prompt_text": "An old small step-through moped of the nineteen-nineties with faded red paint, a worn black seat, a wire basket on the front and a plastic crate tied to the rear rack, standing on its centre stand, dusty. Realistic proportions, naturalistic, weathered and lived-in, an old hill town on the Aegean coast of western Turkey, muted sun-bleached colours, realistic PBR materials, cinematic game asset, neutral even lighting, a single object on a plain background.",
+    "negative_prompt": "cartoon, chibi, toy, doll, cute, anime, plastic, glossy, low poly, stylized, fantasy, medieval castle, baked shadows, harsh lighting, ground plane, base plate, diorama base, multiple separate objects, people, text, letters, signage lettering, logo, watermark, cross, crescent, star"
+   },
+   "seeds": "not set: the tool has no model_seed / texture_seed parameter",
+   "prompt_verbatim_from_json": true,
+   "settings_from_json": {
+    "tool": "tripo_text_to_model",
+    "family": "hd",
+    "model_version": "the newest HD version the server lists at call time; record it",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 60000
+   },
+   "real_size_m": {
+    "w": 1.8
+   },
+   "prompt_chars": 458,
+   "task_id": "01a22120-49f1-7989-9d51-7a86714c2971",
+   "model_id": "01a22122-023b-7351-81b6-4228857648de",
+   "status": "success",
+   "credits": "not reported by the MCP",
+   "seconds_server": 112.7,
+   "task_created": "2026-11-28T07:48:13.959Z",
+   "task_finished": "2026-11-28T07:50:06.653Z",
+   "server_model_version": "v3.1-20260211",
+   "glb_url": "https://tripo-data.rg1.data.tripo3d.com/creation/algo/mdl/<account>/01a22120-49f1-7989-9d51-7a86714c2971/tripo_pbr_model_01a22120-49f1-7989-9d51-7a86714c2971_meshopt.glb (signed; query string removed)",
+   "url_expires": "2026-11-29T08:41:43Z",
+   "stats": {
+    "file": "env_moped_model.glb",
+    "file_bytes": 10245640,
+    "gltf_version": 2,
+    "generator": "gltfpack 1.2",
+    "meshes": 1,
+    "primitives": 1,
+    "materials": 1,
+    "material_names": [
+     "tripo_material_01a22120-49f1-7989-9d51-7a86714c2971"
+    ],
+    "nodes": 1,
+    "triangles": 56472,
+    "vertices": 40324,
+    "extensions_used": [
+     "KHR_mesh_quantization",
+     "EXT_meshopt_compression"
+    ],
+    "textures": [
+     {
+      "index": 0,
+      "name": "Color_01a22120-49f1-7989-9d51-7a86714c2971",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 3176200
+     },
+     {
+      "index": 1,
+      "name": "ORM_01a22120-49f1-7989-9d51-7a86714c2971",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 3369495
+     },
+     {
+      "index": 2,
+      "name": "NormalGL_01a22120-49f1-7989-9d51-7a86714c2971",
+      "mime": "image/png",
+      "encoding": "png",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 3195128
+     }
+    ],
+    "bbox_min": [
+     -0.2883,
+     -0.2745,
+     -0.5
+    ],
+    "bbox_max": [
+     0.2883,
+     0.2745,
+     0.5
+    ],
+    "bbox_size": [
+     0.5767,
+     0.5491,
+     1.0
+    ],
+    "skins": 0,
+    "animations": 0,
+    "skin_details": [],
+    "animation_details": []
+   }
+  },
+  {
+   "asset": "env_hill_block_b",
+   "group": "far",
+   "step": "generate",
+   "key": "sk1-11-1b",
+   "chosen": true,
+   "note": null,
+   "preview_reading": "second far-town cluster, as asked; no lettering",
+   "file": "_big/env_hill_block_b_model.glb",
+   "in_git": false,
+   "copy_2k_in_git": "env_hill_block_b/model_2k.glb",
+   "copy_2k_bytes": 4441336,
+   "preview": "env_hill_block_b/model_preview.webp",
+   "tool": "tripo_text_to_model",
+   "params": {
+    "idempotency_key": "sk1-11-1b",
+    "family": "hd",
+    "model_version": "v3.1-20260211",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 120000,
+    "prompt_text": "A compact row of six old Aegean town houses along a rising street seen from the front, mixed pale stone and ochre plaster, wooden bay windows, iron balconies, terracotta roofs at different heights, a walled garden with a fig tree at one end. A single compact block about thirty metres wide. Realistic proportions, naturalistic, weathered and lived-in, an old hill town on the Aegean coast of western Turkey, muted sun-bleached colours, realistic PBR materials, cinematic game asset, neutral even lighting, a single object on a plain background.",
+    "negative_prompt": "cartoon, chibi, toy, doll, cute, anime, plastic, glossy, low poly, stylized, fantasy, medieval castle, baked shadows, harsh lighting, ground plane, base plate, diorama base, multiple separate objects, people, text, letters, signage lettering, logo, watermark, cross, crescent, star"
+   },
+   "seeds": "not set: the tool has no model_seed / texture_seed parameter",
+   "prompt_verbatim_from_json": true,
+   "settings_from_json": {
+    "tool": "tripo_text_to_model",
+    "family": "hd",
+    "model_version": "the newest HD version the server lists at call time; record it",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 120000
+   },
+   "real_size_m": {
+    "w": 30.0
+   },
+   "prompt_chars": 544,
+   "task_id": "01a22151-f523-78d2-b7b3-955b6278a3dd",
+   "model_id": "01a22153-7467-7342-8936-ba4f60e0f722",
+   "status": "success",
+   "credits": "not reported by the MCP",
+   "seconds_server": 98.1,
+   "task_created": "2026-11-28T08:42:29.049Z",
+   "task_finished": "2026-11-28T08:44:07.145Z",
+   "server_model_version": "v3.1-20260211",
+   "glb_url": "https://tripo-data.rg1.data.tripo3d.com/creation/algo/mdl/<account>/01a22151-f523-78d2-b7b3-955b6278a3dd/tripo_pbr_model_01a22151-f523-78d2-b7b3-955b6278a3dd_meshopt.glb (signed; query string removed)",
+   "url_expires": "2026-11-29T08:44:09Z",
+   "stats": {
+    "file": "env_hill_block_b_model.glb",
+    "file_bytes": 12860680,
+    "gltf_version": 2,
+    "generator": "gltfpack 1.2",
+    "meshes": 1,
+    "primitives": 1,
+    "materials": 1,
+    "material_names": [
+     "tripo_material_01a22151-f523-78d2-b7b3-955b6278a3dd"
+    ],
+    "nodes": 1,
+    "triangles": 112842,
+    "vertices": 67787,
+    "extensions_used": [
+     "KHR_mesh_quantization",
+     "EXT_meshopt_compression"
+    ],
+    "textures": [
+     {
+      "index": 0,
+      "name": "Color_01a22151-f523-78d2-b7b3-955b6278a3dd",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 3666633
+     },
+     {
+      "index": 1,
+      "name": "ORM_01a22151-f523-78d2-b7b3-955b6278a3dd",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 2482574
+     },
+     {
+      "index": 2,
+      "name": "NormalGL_01a22151-f523-78d2-b7b3-955b6278a3dd",
+      "mime": "image/png",
+      "encoding": "png",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 5903881
+     }
+    ],
+    "bbox_min": [
+     -0.1859,
+     -0.1804,
+     -0.5
+    ],
+    "bbox_max": [
+     0.1859,
+     0.1804,
+     0.5
+    ],
+    "bbox_size": [
+     0.3719,
+     0.3608,
+     1.0
+    ],
+    "skins": 0,
+    "animations": 0,
+    "skin_details": [],
+    "animation_details": []
+   }
+  },
+  {
+   "asset": "env_lamp_post",
+   "group": "interactive",
+   "step": "generate",
+   "key": "sk1-12-1b",
+   "chosen": true,
+   "note": null,
+   "preview_reading": "iron lamp post with a lantern head, standing on a small stone plinth (not asked); no lettering",
+   "file": "_big/env_lamp_post_model.glb",
+   "in_git": false,
+   "copy_2k_in_git": "env_lamp_post/model_2k.glb",
+   "copy_2k_bytes": 3936168,
+   "preview": "env_lamp_post/model_preview.webp",
+   "tool": "tripo_text_to_model",
+   "params": {
+    "idempotency_key": "sk1-12-1b",
+    "family": "hd",
+    "model_version": "v3.1-20260211",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 50000,
+    "prompt_text": "An old cast-iron street lamp post about four metres tall: a fluted iron column on a square stone base, a horizontal iron ladder bar below the head, a curved bracket carrying a four-sided lantern head with an iron cap and empty pane openings with no glass, a small iron crown finial. Realistic proportions, naturalistic, weathered and lived-in, an old hill town on the Aegean coast of western Turkey, muted sun-bleached colours, realistic PBR materials, cinematic game asset, neutral even lighting, a single object on a plain background.",
+    "negative_prompt": "cartoon, chibi, toy, doll, cute, anime, plastic, glossy, low poly, stylized, fantasy, medieval castle, baked shadows, harsh lighting, ground plane, base plate, diorama base, multiple separate objects, people, text, letters, signage lettering, logo, watermark, cross, crescent, star"
+   },
+   "seeds": "not set: the tool has no model_seed / texture_seed parameter",
+   "prompt_verbatim_from_json": true,
+   "settings_from_json": {
+    "tool": "tripo_text_to_model",
+    "family": "hd",
+    "model_version": "the newest HD version the server lists at call time; record it",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 50000
+   },
+   "real_size_m": {
+    "h": 4.0
+   },
+   "prompt_chars": 536,
+   "task_id": "01a22152-22a5-765c-92d8-b92becbe73b7",
+   "model_id": "01a22153-c061-7ce6-aae5-f6465be31185",
+   "status": "success",
+   "credits": "not reported by the MCP",
+   "seconds_server": 105.9,
+   "task_created": "2026-11-28T08:42:40.701Z",
+   "task_finished": "2026-11-28T08:44:26.596Z",
+   "server_model_version": "v3.1-20260211",
+   "glb_url": "https://tripo-data.rg1.data.tripo3d.com/creation/algo/mdl/<account>/01a22152-22a5-765c-92d8-b92becbe73b7/tripo_pbr_model_01a22152-22a5-765c-92d8-b92becbe73b7_meshopt.glb (signed; query string removed)",
+   "url_expires": "2026-11-29T08:45:07Z",
+   "stats": {
+    "file": "env_lamp_post_model.glb",
+    "file_bytes": 11287504,
+    "gltf_version": 2,
+    "generator": "gltfpack 1.2",
+    "meshes": 1,
+    "primitives": 1,
+    "materials": 1,
+    "material_names": [
+     "tripo_material_01a22152-22a5-765c-92d8-b92becbe73b7"
+    ],
+    "nodes": 1,
+    "triangles": 47778,
+    "vertices": 28584,
+    "extensions_used": [
+     "KHR_mesh_quantization",
+     "EXT_meshopt_compression"
+    ],
+    "textures": [
+     {
+      "index": 0,
+      "name": "Color_01a22152-22a5-765c-92d8-b92becbe73b7",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 2490693
+     },
+     {
+      "index": 1,
+      "name": "ORM_01a22152-22a5-765c-92d8-b92becbe73b7",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 1530394
+     },
+     {
+      "index": 2,
+      "name": "NormalGL_01a22152-22a5-765c-92d8-b92becbe73b7",
+      "mime": "image/png",
+      "encoding": "png",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 6900309
+     }
+    ],
+    "bbox_min": [
+     -0.1252,
+     -0.5,
+     -0.1262
+    ],
+    "bbox_max": [
+     0.1252,
+     0.5,
+     0.1262
+    ],
+    "bbox_size": [
+     0.2503,
+     1.0,
+     0.2525
+    ],
+    "skins": 0,
+    "animations": 0,
+    "skin_details": [],
+    "animation_details": []
+   }
+  },
+  {
+   "asset": "env_house_cumba",
+   "group": "facade",
+   "step": "generate",
+   "key": "sk1-01-2",
+   "chosen": true,
+   "note": "Gate-0 retry 1 of 6 (first result: a whole house seen from a corner, standing on a ground slab)",
+   "preview_reading": "frontal: stone ground floor with the faded blue door, plastered upper floor with a shuttered projecting bay; small side return; no slab, no lettering",
+   "file": "_big/env_house_cumba_model_retry.glb",
+   "in_git": false,
+   "copy_2k_in_git": "env_house_cumba/model_retry_2k.glb",
+   "copy_2k_bytes": 4302460,
+   "preview": "env_house_cumba/model_retry_preview.webp",
+   "tool": "tripo_text_to_model",
+   "params": {
+    "idempotency_key": "sk1-01-2",
+    "family": "hd",
+    "model_version": "v3.1-20260211",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 100000,
+    "prompt_text": "The street front of an old two-storey town house: a rough lime-washed stone ground floor with a low weathered wooden door painted faded blue, a timber-framed upper floor with a projecting wooden bay window on carved brackets, louvred wooden shutters, a short edge of terracotta roof tiles with a brick chimney. A building facade about seven metres tall and six metres wide, window openings dark and empty with no glass. Realistic proportions, naturalistic, weathered and lived-in, an old hill town on the Aegean coast of western Turkey, muted sun-bleached colours, realistic PBR materials, cinematic game asset, neutral even lighting, a single object on a plain background.",
+    "negative_prompt": "cartoon, chibi, toy, doll, cute, anime, plastic, glossy, low poly, stylized, fantasy, medieval castle, baked shadows, harsh lighting, ground plane, base plate, diorama base, multiple separate objects, people, text, letters, signage lettering, logo, watermark, cross, crescent, star"
+   },
+   "seeds": "not set: the tool has no model_seed / texture_seed parameter",
+   "prompt_verbatim_from_json": true,
+   "settings_from_json": {
+    "tool": "tripo_text_to_model",
+    "family": "hd",
+    "model_version": "the newest HD version the server lists at call time; record it",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 100000
+   },
+   "real_size_m": {
+    "h": 7.0,
+    "w": 6.0
+   },
+   "prompt_chars": 673,
+   "task_id": "01a22154-f014-74c0-810a-1cf20bb92da6",
+   "model_id": "01a22156-c6ad-7cec-a032-9c6a46b1ebab",
+   "status": "success",
+   "credits": "not reported by the MCP",
+   "seconds_server": 120.5,
+   "task_created": "2026-11-28T08:45:44.362Z",
+   "task_finished": "2026-11-28T08:47:44.816Z",
+   "server_model_version": "v3.1-20260211",
+   "glb_url": "https://tripo-data.rg1.data.tripo3d.com/creation/algo/mdl/<account>/01a22154-f014-74c0-810a-1cf20bb92da6/tripo_pbr_model_01a22154-f014-74c0-810a-1cf20bb92da6_meshopt.glb (signed; query string removed)",
+   "url_expires": "2026-11-29T08:48:15Z",
+   "stats": {
+    "file": "env_house_cumba_model_retry.glb",
+    "file_bytes": 12770080,
+    "gltf_version": 2,
+    "generator": "gltfpack 1.2",
+    "meshes": 1,
+    "primitives": 1,
+    "materials": 1,
+    "material_names": [
+     "tripo_material_01a22154-f014-74c0-810a-1cf20bb92da6"
+    ],
+    "nodes": 1,
+    "triangles": 90932,
+    "vertices": 54983,
+    "extensions_used": [
+     "KHR_mesh_quantization",
+     "EXT_meshopt_compression"
+    ],
+    "textures": [
+     {
+      "index": 0,
+      "name": "Color_01a22154-f014-74c0-810a-1cf20bb92da6",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 3345791
+     },
+     {
+      "index": 1,
+      "name": "ORM_01a22154-f014-74c0-810a-1cf20bb92da6",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 2414788
+     },
+     {
+      "index": 2,
+      "name": "NormalGL_01a22154-f014-74c0-810a-1cf20bb92da6",
+      "mime": "image/png",
+      "encoding": "png",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 6339532
+     }
+    ],
+    "bbox_min": [
+     -0.3492,
+     -0.5,
+     -0.4391
+    ],
+    "bbox_max": [
+     0.3492,
+     0.5,
+     0.4391
+    ],
+    "bbox_size": [
+     0.6983,
+     1.0,
+     0.8783
+    ],
+    "skins": 0,
+    "animations": 0,
+    "skin_details": [],
+    "animation_details": []
+   }
+  },
+  {
+   "asset": "env_bakery_front",
+   "group": "facade",
+   "step": "generate",
+   "key": "sk1-04-2",
+   "chosen": false,
+   "note": "Gate-0 retry 2 of 6 (first result: a free-standing house with side wall); the retry still shows the side wall and its chimney is plastered, not brick: the FIRST result is kept",
+   "preview_reading": "lower, more frontal, door between two small-pane windows, eave brackets; side wall still shown, grey plastered chimney; no lettering",
+   "file": "_big/env_bakery_front_model_retry.glb",
+   "in_git": false,
+   "copy_2k_in_git": "env_bakery_front/model_retry_2k.glb",
+   "copy_2k_bytes": 4043860,
+   "preview": "env_bakery_front/model_retry_preview.webp",
+   "tool": "tripo_text_to_model",
+   "params": {
+    "idempotency_key": "sk1-04-2",
+    "family": "hd",
+    "model_version": "v3.1-20260211",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 100000,
+    "prompt_text": "The street front of an old small-town bakery: a wide shop window frame divided into small panes with no glass, a worn wooden door beside it, a low stone step, a soot-darkened brick oven chimney rising above a single-storey tiled roof, two iron awning arms folded against the wall. About four and a half metres tall and six metres wide. Realistic proportions, naturalistic, weathered and lived-in, an old hill town on the Aegean coast of western Turkey, muted sun-bleached colours, realistic PBR materials, cinematic game asset, neutral even lighting, a single object on a plain background.",
+    "negative_prompt": "cartoon, chibi, toy, doll, cute, anime, plastic, glossy, low poly, stylized, fantasy, medieval castle, baked shadows, harsh lighting, ground plane, base plate, diorama base, multiple separate objects, people, text, letters, signage lettering, logo, watermark, cross, crescent, star"
+   },
+   "seeds": "not set: the tool has no model_seed / texture_seed parameter",
+   "prompt_verbatim_from_json": true,
+   "settings_from_json": {
+    "tool": "tripo_text_to_model",
+    "family": "hd",
+    "model_version": "the newest HD version the server lists at call time; record it",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 100000
+   },
+   "real_size_m": {
+    "h": 4.5,
+    "w": 6.0
+   },
+   "prompt_chars": 589,
+   "task_id": "01a22155-1d14-722e-88af-e3779581460e",
+   "model_id": "01a22156-d17d-758d-8188-849cfb5ca3cf",
+   "status": "success",
+   "credits": "not reported by the MCP",
+   "seconds_server": 111.7,
+   "task_created": "2026-11-28T08:45:55.881Z",
+   "task_finished": "2026-11-28T08:47:47.583Z",
+   "server_model_version": "v3.1-20260211",
+   "glb_url": "https://tripo-data.rg1.data.tripo3d.com/creation/algo/mdl/<account>/01a22155-1d14-722e-88af-e3779581460e/tripo_pbr_model_01a22155-1d14-722e-88af-e3779581460e_meshopt.glb (signed; query string removed)",
+   "url_expires": "2026-11-29T08:48:33Z",
+   "stats": {
+    "file": "env_bakery_front_model_retry.glb",
+    "file_bytes": 11726856,
+    "gltf_version": 2,
+    "generator": "gltfpack 1.2",
+    "meshes": 1,
+    "primitives": 1,
+    "materials": 1,
+    "material_names": [
+     "tripo_material_01a22155-1d14-722e-88af-e3779581460e"
+    ],
+    "nodes": 1,
+    "triangles": 94744,
+    "vertices": 53974,
+    "extensions_used": [
+     "KHR_mesh_quantization",
+     "EXT_meshopt_compression"
+    ],
+    "textures": [
+     {
+      "index": 0,
+      "name": "Color_01a22155-1d14-722e-88af-e3779581460e",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 3018448
+     },
+     {
+      "index": 1,
+      "name": "ORM_01a22155-1d14-722e-88af-e3779581460e",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 1968631
+     },
+     {
+      "index": 2,
+      "name": "NormalGL_01a22155-1d14-722e-88af-e3779581460e",
+      "mime": "image/png",
+      "encoding": "png",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 6089982
+     }
+    ],
+    "bbox_min": [
+     -0.3077,
+     -0.4397,
+     -0.5
+    ],
+    "bbox_max": [
+     0.3077,
+     0.4397,
+     0.5
+    ],
+    "bbox_size": [
+     0.6154,
+     0.8795,
+     1.0
+    ],
+    "skins": 0,
+    "animations": 0,
+    "skin_details": [],
+    "animation_details": []
+   }
+  },
+  {
+   "asset": "env_teahouse_front",
+   "group": "facade",
+   "step": "generate",
+   "key": "sk1-06-2",
+   "chosen": true,
+   "note": "Gate-0 retry 3 of 6 (first result: an elevated corner view of a whole building)",
+   "preview_reading": "eye-level front: long green glazed front, low tiled roof, stove pipe; small side return; no lettering",
+   "file": "_big/env_teahouse_front_model_retry.glb",
+   "in_git": false,
+   "copy_2k_in_git": "env_teahouse_front/model_retry_2k.glb",
+   "copy_2k_bytes": 4523876,
+   "preview": "env_teahouse_front/model_retry_preview.webp",
+   "tool": "tripo_text_to_model",
+   "params": {
+    "idempotency_key": "sk1-06-2",
+    "family": "hd",
+    "model_version": "v3.1-20260211",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 100000,
+    "prompt_text": "The street front of an old town tea-house: a row of tall glazed wooden doors with empty panes, painted faded green, under a low tiled porch roof on thin wooden posts, a stone floor step, a chimney pipe through the wall. Single storey, about four metres tall and eight metres wide. Realistic proportions, naturalistic, weathered and lived-in, an old hill town on the Aegean coast of western Turkey, muted sun-bleached colours, realistic PBR materials, cinematic game asset, neutral even lighting, a single object on a plain background.",
+    "negative_prompt": "cartoon, chibi, toy, doll, cute, anime, plastic, glossy, low poly, stylized, fantasy, medieval castle, baked shadows, harsh lighting, ground plane, base plate, diorama base, multiple separate objects, people, text, letters, signage lettering, logo, watermark, cross, crescent, star"
+   },
+   "seeds": "not set: the tool has no model_seed / texture_seed parameter",
+   "prompt_verbatim_from_json": true,
+   "settings_from_json": {
+    "tool": "tripo_text_to_model",
+    "family": "hd",
+    "model_version": "the newest HD version the server lists at call time; record it",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 100000
+   },
+   "real_size_m": {
+    "h": 4.0,
+    "w": 8.0
+   },
+   "prompt_chars": 534,
+   "task_id": "01a22155-46ca-716f-8e21-1277f7168887",
+   "model_id": "01a22157-4e67-7ed8-8c4a-eed215d9bae4",
+   "status": "success",
+   "credits": "not reported by the MCP",
+   "seconds_server": 133.0,
+   "task_created": "2026-11-28T08:46:06.56Z",
+   "task_finished": "2026-11-28T08:48:19.562Z",
+   "server_model_version": "v3.1-20260211",
+   "glb_url": "https://tripo-data.rg1.data.tripo3d.com/creation/algo/mdl/<account>/01a22155-46ca-716f-8e21-1277f7168887/tripo_pbr_model_01a22155-46ca-716f-8e21-1277f7168887_meshopt.glb (signed; query string removed)",
+   "url_expires": "2026-11-29T08:48:50Z",
+   "stats": {
+    "file": "env_teahouse_front_model_retry.glb",
+    "file_bytes": 13346752,
+    "gltf_version": 2,
+    "generator": "gltfpack 1.2",
+    "meshes": 1,
+    "primitives": 1,
+    "materials": 1,
+    "material_names": [
+     "tripo_material_01a22155-46ca-716f-8e21-1277f7168887"
+    ],
+    "nodes": 1,
+    "triangles": 89724,
+    "vertices": 50764,
+    "extensions_used": [
+     "KHR_mesh_quantization",
+     "EXT_meshopt_compression"
+    ],
+    "textures": [
+     {
+      "index": 0,
+      "name": "Color_01a22155-46ca-716f-8e21-1277f7168887",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 3436635
+     },
+     {
+      "index": 1,
+      "name": "ORM_01a22155-46ca-716f-8e21-1277f7168887",
+      "mime": "image/jpeg",
+      "encoding": "jpeg",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 1683099
+     },
+     {
+      "index": 2,
+      "name": "NormalGL_01a22155-46ca-716f-8e21-1277f7168887",
+      "mime": "image/png",
+      "encoding": "png",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 7635427
+     }
+    ],
+    "bbox_min": [
+     -0.351,
+     -0.3551,
+     -0.5
+    ],
+    "bbox_max": [
+     0.351,
+     0.3551,
+     0.5
+    ],
+    "bbox_size": [
+     0.7019,
+     0.7102,
+     1.0
+    ],
+    "skins": 0,
+    "animations": 0,
+    "skin_details": [],
+    "animation_details": []
+   }
+  }
+ ]
+}

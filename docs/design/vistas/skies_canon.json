@@ -1,0 +1,1731 @@
+{
+ "place": {
+  "lat": 38.45,
+  "lon": 27.35,
+  "ridge_east_deg": 1.05
+ },
+ "frames": {
+  "play": {
+   "az": [
+    -21.0,
+    21.0
+   ],
+   "alt": [
+    -14.3,
+    10.4
+   ]
+  },
+  "kf1_frameB": {
+   "az": [
+    -24.9,
+    24.9
+   ],
+   "alt": [
+    -3.0,
+    19.0
+   ]
+  }
+ },
+ "moments": [
+  {
+   "stars_in_frameB": [],
+   "id": "death",
+   "group": "story",
+   "date": "2004-10-05",
+   "time": "18:47",
+   "what": "his death: that day's seen sunset; the lantern keeps 18:47",
+   "utc": "2004-10-05 15:47",
+   "weekday": "Tue",
+   "sun": {
+    "alt": -0.2,
+    "az": 264.2,
+    "twilight": "golden (sun up, < 6 deg)",
+    "for_north_camera": "behind-left (SW)"
+   },
+   "moon": {
+    "alt": -24.2,
+    "az": 3.7,
+    "illuminated": 0.574,
+    "waxing": false,
+    "phase": "waning gibbous",
+    "eclipse": null,
+    "for_north_camera": "below",
+    "elong_from_sun": 98.5
+   },
+   "planets": [],
+   "day": {
+    "nautical_dawn": "06:13",
+    "civil_dawn": "06:43",
+    "sunrise": "07:10",
+    "solar_noon": "12:58",
+    "sunset": "18:47",
+    "civil_dusk": "19:13",
+    "nautical_dusk": "19:44",
+    "moonrise": "23:00",
+    "moonset": "14:01"
+   }
+  },
+  {
+   "stars_in_frameB": [],
+   "id": "burial",
+   "group": "story",
+   "date": "2004-10-06",
+   "time": "13:00",
+   "what": "burial after the noon prayer (day 1)",
+   "utc": "2004-10-06 10:00",
+   "weekday": "Wed",
+   "sun": {
+    "alt": 46.24,
+    "az": 180.5,
+    "twilight": "day",
+    "for_north_camera": "behind-left (SW)"
+   },
+   "moon": {
+    "alt": 17.7,
+    "az": 291.2,
+    "illuminated": 0.502,
+    "waxing": false,
+    "phase": "last quarter",
+    "eclipse": null,
+    "for_north_camera": "off-frame left (W)",
+    "elong_from_sun": 90.7
+   },
+   "planets": [
+    {
+     "name": "venus",
+     "mag": -4.0,
+     "alt": 46.6,
+     "az": 240.5,
+     "north_frame": false
+    },
+    {
+     "name": "mars",
+     "mag": 1.7,
+     "alt": 49.3,
+     "az": 189.9,
+     "north_frame": false
+    },
+    {
+     "name": "jupiter",
+     "mag": -1.5,
+     "alt": 50.5,
+     "az": 196.0,
+     "north_frame": false
+    },
+    {
+     "name": "saturn",
+     "mag": 0.1,
+     "alt": 24.7,
+     "az": 277.6,
+     "north_frame": false
+    }
+   ],
+   "day": {
+    "nautical_dawn": "06:13",
+    "civil_dawn": "06:44",
+    "sunrise": "07:11",
+    "solar_noon": "12:58",
+    "sunset": "18:45",
+    "civil_dusk": "19:12",
+    "nautical_dusk": "19:42",
+    "moonrise": "23:55",
+    "moonset": "14:51"
+   }
+  },
+  {
+   "stars_in_frameB": [],
+   "id": "CS01",
+   "group": "beat",
+   "date": "2004-10-07",
+   "time": "05:17",
+   "what": "P1-P2 arrival (day 2) - picture A, KF1's backdrop",
+   "utc": "2004-10-07 02:17",
+   "weekday": "Thu",
+   "sun": {
+    "alt": -23.23,
+    "az": 78.1,
+    "twilight": "night",
+    "for_north_camera": "below"
+   },
+   "moon": {
+    "alt": 57.0,
+    "az": 99.9,
+    "illuminated": 0.438,
+    "waxing": false,
+    "phase": "waning crescent",
+    "eclipse": null,
+    "for_north_camera": "behind-right (SE)",
+    "elong_from_sun": 82.3
+   },
+   "planets": [
+    {
+     "name": "venus",
+     "mag": -3.9,
+     "alt": 15.7,
+     "az": 88.8,
+     "north_frame": false
+    },
+    {
+     "name": "saturn",
+     "mag": 0.1,
+     "alt": 50.8,
+     "az": 105.0,
+     "north_frame": false
+    }
+   ],
+   "day": {
+    "nautical_dawn": "06:14",
+    "civil_dawn": "06:45",
+    "sunrise": "07:12",
+    "solar_noon": "12:58",
+    "sunset": "18:44",
+    "civil_dusk": "19:10",
+    "nautical_dusk": "19:41",
+    "moonrise": "--:--",
+    "moonset": "15:34"
+   }
+  },
+  {
+   "stars_in_frameB": [],
+   "id": "CS02",
+   "group": "beat",
+   "date": "2004-10-07",
+   "time": "05:31",
+   "what": "P Son Tur: his six lamps",
+   "utc": "2004-10-07 02:31",
+   "weekday": "Thu",
+   "sun": {
+    "alt": -20.54,
+    "az": 80.5,
+    "twilight": "night",
+    "for_north_camera": "below"
+   },
+   "moon": {
+    "alt": 59.6,
+    "az": 102.9,
+    "illuminated": 0.437,
+    "waxing": false,
+    "phase": "waning crescent",
+    "eclipse": null,
+    "for_north_camera": "behind-right (SE)",
+    "elong_from_sun": 82.2
+   },
+   "planets": [
+    {
+     "name": "venus",
+     "mag": -3.9,
+     "alt": 18.4,
+     "az": 91.0,
+     "north_frame": false
+    },
+    {
+     "name": "saturn",
+     "mag": 0.1,
+     "alt": 53.5,
+     "az": 108.2,
+     "north_frame": false
+    }
+   ],
+   "day": {
+    "nautical_dawn": "06:14",
+    "civil_dawn": "06:45",
+    "sunrise": "07:12",
+    "solar_noon": "12:58",
+    "sunset": "18:44",
+    "civil_dusk": "19:10",
+    "nautical_dusk": "19:41",
+    "moonrise": "--:--",
+    "moonset": "15:34"
+   }
+  },
+  {
+   "stars_in_frameB": [],
+   "id": "B_gurup",
+   "group": "picture",
+   "date": "2004-10-07",
+   "time": "18:44",
+   "what": "the first gurup of the game (slice: after 18:44): sun on the sea line, 3 min before his hour - picture B",
+   "utc": "2004-10-07 15:44",
+   "weekday": "Thu",
+   "sun": {
+    "alt": -0.21,
+    "az": 263.2,
+    "twilight": "golden (sun up, < 6 deg)",
+    "for_north_camera": "behind-left (SW)"
+   },
+   "moon": {
+    "alt": -23.6,
+    "az": 339.0,
+    "illuminated": 0.385,
+    "waxing": false,
+    "phase": "waning crescent",
+    "eclipse": null,
+    "for_north_camera": "below",
+    "elong_from_sun": 76.9
+   },
+   "planets": [],
+   "day": {
+    "nautical_dawn": "06:14",
+    "civil_dawn": "06:45",
+    "sunrise": "07:12",
+    "solar_noon": "12:58",
+    "sunset": "18:44",
+    "civil_dusk": "19:10",
+    "nautical_dusk": "19:41",
+    "moonrise": "--:--",
+    "moonset": "15:34"
+   }
+  },
+  {
+   "stars_in_frameB": [],
+   "id": "B_lantern",
+   "group": "story",
+   "date": "2004-10-07",
+   "time": "18:47",
+   "what": "his hour on the second evening: the sun 3 min gone",
+   "utc": "2004-10-07 15:47",
+   "weekday": "Thu",
+   "sun": {
+    "alt": -0.76,
+    "az": 263.7,
+    "twilight": "golden (sun up, < 6 deg)",
+    "for_north_camera": "below"
+   },
+   "moon": {
+    "alt": -23.8,
+    "az": 339.7,
+    "illuminated": 0.385,
+    "waxing": false,
+    "phase": "waning crescent",
+    "eclipse": null,
+    "for_north_camera": "below",
+    "elong_from_sun": 76.9
+   },
+   "planets": [],
+   "day": {
+    "nautical_dawn": "06:14",
+    "civil_dawn": "06:45",
+    "sunrise": "07:12",
+    "solar_noon": "12:58",
+    "sunset": "18:44",
+    "civil_dusk": "19:10",
+    "nautical_dusk": "19:41",
+    "moonrise": "--:--",
+    "moonset": "15:34"
+   }
+  },
+  {
+   "stars_in_frameB": [],
+   "id": "C_morning",
+   "group": "picture",
+   "date": "2004-10-08",
+   "time": "07:35",
+   "what": "the üçü morning, same terrace as B - picture C",
+   "utc": "2004-10-08 04:35",
+   "weekday": "Fri",
+   "sun": {
+    "alt": 3.63,
+    "az": 100.4,
+    "twilight": "golden (sun up, < 6 deg)",
+    "for_north_camera": "behind-right (SE)"
+   },
+   "moon": {
+    "alt": 70.6,
+    "az": 133.6,
+    "illuminated": 0.336,
+    "waxing": false,
+    "phase": "waning crescent",
+    "eclipse": null,
+    "for_north_camera": "behind-right (SE)",
+    "elong_from_sun": 70.3
+   },
+   "planets": [
+    {
+     "name": "venus",
+     "mag": -3.9,
+     "alt": 41.6,
+     "az": 113.8,
+     "north_frame": false
+    },
+    {
+     "name": "mars",
+     "mag": 1.8,
+     "alt": 11.0,
+     "az": 101.8,
+     "north_frame": false
+    },
+    {
+     "name": "jupiter",
+     "mag": -1.5,
+     "alt": 15.7,
+     "az": 103.0,
+     "north_frame": false
+    },
+    {
+     "name": "saturn",
+     "mag": 0.1,
+     "alt": 71.7,
+     "az": 164.3,
+     "north_frame": false
+    }
+   ],
+   "day": {
+    "nautical_dawn": "06:15",
+    "civil_dawn": "06:46",
+    "sunrise": "07:12",
+    "solar_noon": "12:57",
+    "sunset": "18:42",
+    "civil_dusk": "19:09",
+    "nautical_dusk": "19:39",
+    "moonrise": "00:55",
+    "moonset": "16:10"
+   }
+  },
+  {
+   "stars_in_frameB": [],
+   "id": "CS03",
+   "group": "beat",
+   "date": "2004-10-08",
+   "time": "13:00",
+   "what": "3.1 mevlit at noon",
+   "utc": "2004-10-08 10:00",
+   "weekday": "Fri",
+   "sun": {
+    "alt": 45.47,
+    "az": 180.7,
+    "twilight": "day",
+    "for_north_camera": "behind-left (SW)"
+   },
+   "moon": {
+    "alt": 33.9,
+    "az": 274.0,
+    "illuminated": 0.315,
+    "waxing": false,
+    "phase": "waning crescent",
+    "eclipse": null,
+    "for_north_camera": "off-frame left (W)",
+    "elong_from_sun": 68.7
+   },
+   "planets": [
+    {
+     "name": "venus",
+     "mag": -3.9,
+     "alt": 46.3,
+     "az": 239.5,
+     "north_frame": false
+    },
+    {
+     "name": "mars",
+     "mag": 1.8,
+     "alt": 48.7,
+     "az": 191.0,
+     "north_frame": false
+    },
+    {
+     "name": "jupiter",
+     "mag": -1.5,
+     "alt": 50.0,
+     "az": 198.3,
+     "north_frame": false
+    },
+    {
+     "name": "saturn",
+     "mag": 0.1,
+     "alt": 23.2,
+     "az": 278.7,
+     "north_frame": false
+    }
+   ],
+   "day": {
+    "nautical_dawn": "06:15",
+    "civil_dawn": "06:46",
+    "sunrise": "07:12",
+    "solar_noon": "12:57",
+    "sunset": "18:42",
+    "civil_dusk": "19:09",
+    "nautical_dusk": "19:39",
+    "moonrise": "00:55",
+    "moonset": "16:10"
+   }
+  },
+  {
+   "stars_in_frameB": [],
+   "id": "CS04",
+   "group": "beat",
+   "date": "2004-10-08",
+   "time": "18:31",
+   "what": "3.3 the cover (gurup)",
+   "utc": "2004-10-08 15:31",
+   "weekday": "Fri",
+   "sun": {
+    "alt": 1.73,
+    "az": 261.0,
+    "twilight": "golden (sun up, < 6 deg)",
+    "for_north_camera": "behind-left (SW)"
+   },
+   "moon": {
+    "alt": -20.8,
+    "az": 324.4,
+    "illuminated": 0.295,
+    "waxing": false,
+    "phase": "waning crescent",
+    "eclipse": null,
+    "for_north_camera": "below",
+    "elong_from_sun": 65.9
+   },
+   "planets": [],
+   "day": {
+    "nautical_dawn": "06:15",
+    "civil_dawn": "06:46",
+    "sunrise": "07:12",
+    "solar_noon": "12:57",
+    "sunset": "18:42",
+    "civil_dusk": "19:09",
+    "nautical_dusk": "19:39",
+    "moonrise": "00:55",
+    "moonset": "16:10"
+   }
+  },
+  {
+   "stars_in_frameB": [
+    "Merak 2.4 (+8/344)",
+    "Dubhe 1.8 (+13/346)",
+    "Phecda 2.4 (+9/336)"
+   ],
+   "id": "CS05",
+   "group": "beat",
+   "date": "2004-10-08",
+   "time": "21:05",
+   "what": "3.4 outside stair (early night)",
+   "utc": "2004-10-08 18:05",
+   "weekday": "Fri",
+   "sun": {
+    "alt": -28.5,
+    "az": 285.9,
+    "twilight": "night",
+    "for_north_camera": "below"
+   },
+   "moon": {
+    "alt": -30.0,
+    "az": 0.9,
+    "illuminated": 0.285,
+    "waxing": false,
+    "phase": "waning crescent",
+    "eclipse": null,
+    "for_north_camera": "below",
+    "elong_from_sun": 64.2
+   },
+   "planets": [],
+   "day": {
+    "nautical_dawn": "06:15",
+    "civil_dawn": "06:46",
+    "sunrise": "07:12",
+    "solar_noon": "12:57",
+    "sunset": "18:42",
+    "civil_dusk": "19:09",
+    "nautical_dusk": "19:39",
+    "moonrise": "00:55",
+    "moonset": "16:10"
+   }
+  },
+  {
+   "stars_in_frameB": [],
+   "id": "CS07",
+   "group": "beat",
+   "date": "2004-10-10",
+   "time": "08:35",
+   "what": "4.1/5.1 morning",
+   "utc": "2004-10-10 05:35",
+   "weekday": "Sun",
+   "sun": {
+    "alt": 14.38,
+    "az": 111.0,
+    "twilight": "day",
+    "for_north_camera": "behind-right (SE)"
+   },
+   "moon": {
+    "alt": 59.1,
+    "az": 131.3,
+    "illuminated": 0.164,
+    "waxing": false,
+    "phase": "waning crescent",
+    "eclipse": null,
+    "for_north_camera": "behind-right (SE)",
+    "elong_from_sun": 47.2
+   },
+   "planets": [
+    {
+     "name": "venus",
+     "mag": -3.9,
+     "alt": 50.8,
+     "az": 130.2,
+     "north_frame": false
+    },
+    {
+     "name": "mars",
+     "mag": 1.8,
+     "alt": 22.4,
+     "az": 113.2,
+     "north_frame": false
+    },
+    {
+     "name": "jupiter",
+     "mag": -1.5,
+     "alt": 27.8,
+     "az": 115.2,
+     "north_frame": false
+    },
+    {
+     "name": "saturn",
+     "mag": 0.1,
+     "alt": 69.6,
+     "az": 212.9,
+     "north_frame": false
+    }
+   ],
+   "day": {
+    "nautical_dawn": "06:17",
+    "civil_dawn": "06:48",
+    "sunrise": "07:14",
+    "solar_noon": "12:57",
+    "sunset": "18:39",
+    "civil_dusk": "19:06",
+    "nautical_dusk": "19:36",
+    "moonrise": "03:02",
+    "moonset": "17:09"
+   }
+  },
+  {
+   "stars_in_frameB": [],
+   "id": "CS08",
+   "group": "beat",
+   "date": "2004-10-12",
+   "time": "18:56",
+   "what": "7.1 yedisi, gurup seam (sighting 2 in the lokma smoke)",
+   "utc": "2004-10-12 15:56",
+   "weekday": "Tue",
+   "sun": {
+    "alt": -4.59,
+    "az": 263.8,
+    "twilight": "civil twilight",
+    "for_north_camera": "below"
+   },
+   "moon": {
+    "alt": -11.9,
+    "az": 281.4,
+    "illuminated": 0.026,
+    "waxing": false,
+    "phase": "waning crescent",
+    "eclipse": null,
+    "for_north_camera": "below",
+    "elong_from_sun": 18.8
+   },
+   "planets": [],
+   "day": {
+    "nautical_dawn": "06:19",
+    "civil_dawn": "06:50",
+    "sunrise": "07:16",
+    "solar_noon": "12:56",
+    "sunset": "18:36",
+    "civil_dusk": "19:03",
+    "nautical_dusk": "19:33",
+    "moonrise": "05:11",
+    "moonset": "17:58"
+   }
+  },
+  {
+   "stars_in_frameB": [
+    "Merak 2.4 (+7/011)",
+    "Dubhe 1.8 (+12/010)",
+    "Alioth 1.8 (+5/356)",
+    "Mizar 2.3 (+4/352)"
+   ],
+   "id": "CS09",
+   "group": "beat",
+   "date": "2004-10-14",
+   "time": "00:05",
+   "what": "10.1 Hayri's patrol, midnight",
+   "utc": "2004-10-13 21:05",
+   "weekday": "Thu",
+   "sun": {
+    "alt": -57.54,
+    "az": 335.7,
+    "twilight": "night",
+    "for_north_camera": "below"
+   },
+   "moon": {
+    "alt": -56.5,
+    "az": 341.0,
+    "illuminated": 0.001,
+    "waxing": false,
+    "phase": "new moon",
+    "eclipse": null,
+    "for_north_camera": "below",
+    "elong_from_sun": 3.1
+   },
+   "planets": [],
+   "day": {
+    "nautical_dawn": "06:21",
+    "civil_dawn": "06:52",
+    "sunrise": "07:18",
+    "solar_noon": "12:56",
+    "sunset": "18:33",
+    "civil_dusk": "19:00",
+    "nautical_dusk": "19:31",
+    "moonrise": "07:26",
+    "moonset": "18:48"
+   }
+  },
+  {
+   "stars_in_frameB": [
+    "Mizar 2.3 (+10/023)",
+    "Alkaid 1.9 (+4/023)",
+    "Gam Dra 2.2 (+3/344)"
+   ],
+   "id": "CS10",
+   "group": "beat",
+   "date": "2004-10-15",
+   "time": "03:50",
+   "what": "first sahur (drum 03:30)",
+   "utc": "2004-10-15 00:50",
+   "weekday": "Fri",
+   "sun": {
+    "alt": -40.95,
+    "az": 64.1,
+    "twilight": "night",
+    "for_north_camera": "below"
+   },
+   "moon": {
+    "alt": -52.4,
+    "az": 56.9,
+    "illuminated": 0.011,
+    "waxing": true,
+    "phase": "new moon",
+    "eclipse": null,
+    "for_north_camera": "below",
+    "elong_from_sun": 12.4
+   },
+   "planets": [
+    {
+     "name": "saturn",
+     "mag": 0.0,
+     "alt": 39.7,
+     "az": 94.2,
+     "north_frame": false
+    }
+   ],
+   "day": {
+    "nautical_dawn": "06:22",
+    "civil_dawn": "06:53",
+    "sunrise": "07:19",
+    "solar_noon": "12:56",
+    "sunset": "18:32",
+    "civil_dusk": "18:59",
+    "nautical_dusk": "19:29",
+    "moonrise": "08:38",
+    "moonset": "19:17"
+   }
+  },
+  {
+   "stars_in_frameB": [],
+   "id": "crescent15",
+   "group": "gift",
+   "date": "2004-10-15",
+   "time": "18:52",
+   "what": "first evening of Ramazan, 20 min after sunset: is the crescent there?",
+   "utc": "2004-10-15 15:52",
+   "weekday": "Fri",
+   "sun": {
+    "alt": -4.64,
+    "az": 262.4,
+    "twilight": "civil twilight",
+    "for_north_camera": "below"
+   },
+   "moon": {
+    "alt": 3.9,
+    "az": 244.6,
+    "illuminated": 0.031,
+    "waxing": true,
+    "phase": "waxing crescent",
+    "eclipse": null,
+    "for_north_camera": "behind-left (SW)",
+    "elong_from_sun": 19.8
+   },
+   "planets": [],
+   "day": {
+    "nautical_dawn": "06:22",
+    "civil_dawn": "06:53",
+    "sunrise": "07:19",
+    "solar_noon": "12:56",
+    "sunset": "18:32",
+    "civil_dusk": "18:59",
+    "nautical_dusk": "19:29",
+    "moonrise": "08:38",
+    "moonset": "19:17"
+   }
+  },
+  {
+   "stars_in_frameB": [],
+   "id": "crescent16",
+   "group": "gift",
+   "date": "2004-10-16",
+   "time": "18:50",
+   "what": "second evening, 20 min after sunset: the first crescent",
+   "utc": "2004-10-16 15:50",
+   "weekday": "Sat",
+   "sun": {
+    "alt": -4.52,
+    "az": 261.9,
+    "twilight": "civil twilight",
+    "for_north_camera": "below"
+   },
+   "moon": {
+    "alt": 9.3,
+    "az": 231.7,
+    "illuminated": 0.083,
+    "waxing": true,
+    "phase": "waxing crescent",
+    "eclipse": null,
+    "for_north_camera": "behind-left (SW)",
+    "elong_from_sun": 33.1
+   },
+   "planets": [],
+   "day": {
+    "nautical_dawn": "06:23",
+    "civil_dawn": "06:53",
+    "sunrise": "07:20",
+    "solar_noon": "12:55",
+    "sunset": "18:30",
+    "civil_dusk": "18:57",
+    "nautical_dusk": "19:28",
+    "moonrise": "09:52",
+    "moonset": "19:52"
+   }
+  },
+  {
+   "stars_in_frameB": [],
+   "id": "crescent17",
+   "group": "gift",
+   "date": "2004-10-17",
+   "time": "18:49",
+   "what": "third evening: the crescent unmistakable",
+   "utc": "2004-10-17 15:49",
+   "weekday": "Sun",
+   "sun": {
+    "alt": -4.59,
+    "az": 261.5,
+    "twilight": "civil twilight",
+    "for_north_camera": "below"
+   },
+   "moon": {
+    "alt": 14.2,
+    "az": 218.6,
+    "illuminated": 0.158,
+    "waxing": true,
+    "phase": "waxing crescent",
+    "eclipse": null,
+    "for_north_camera": "behind-left (SW)",
+    "elong_from_sun": 46.5
+   },
+   "planets": [],
+   "day": {
+    "nautical_dawn": "06:24",
+    "civil_dawn": "06:54",
+    "sunrise": "07:21",
+    "solar_noon": "12:55",
+    "sunset": "18:29",
+    "civil_dusk": "18:56",
+    "nautical_dusk": "19:27",
+    "moonrise": "11:08",
+    "moonset": "20:35"
+   }
+  },
+  {
+   "stars_in_frameB": [],
+   "id": "CS11",
+   "group": "beat",
+   "date": "2004-10-21",
+   "time": "18:20",
+   "what": "day 16, first rain (overcast)",
+   "utc": "2004-10-21 15:20",
+   "weekday": "Thu",
+   "sun": {
+    "alt": 0.44,
+    "az": 256.0,
+    "twilight": "golden (sun up, < 6 deg)",
+    "for_north_camera": "behind-left (SW)"
+   },
+   "moon": {
+    "alt": 23.3,
+    "az": 155.6,
+    "illuminated": 0.583,
+    "waxing": true,
+    "phase": "waxing gibbous",
+    "eclipse": null,
+    "for_north_camera": "behind-right (SE)",
+    "elong_from_sun": 99.3
+   },
+   "planets": [],
+   "day": {
+    "nautical_dawn": "06:27",
+    "civil_dawn": "06:58",
+    "sunrise": "07:25",
+    "solar_noon": "12:54",
+    "sunset": "18:24",
+    "civil_dusk": "18:51",
+    "nautical_dusk": "19:21",
+    "moonrise": "15:12",
+    "moonset": "--:--"
+   }
+  },
+  {
+   "stars_in_frameB": [],
+   "id": "CS12",
+   "group": "beat",
+   "date": "2004-10-25",
+   "time": "18:34",
+   "what": "Meliha (shiver 3), gurup seam",
+   "utc": "2004-10-25 15:34",
+   "weekday": "Mon",
+   "sun": {
+    "alt": -3.69,
+    "az": 257.1,
+    "twilight": "civil twilight",
+    "for_north_camera": "below"
+   },
+   "moon": {
+    "alt": 15.1,
+    "az": 104.8,
+    "illuminated": 0.934,
+    "waxing": true,
+    "phase": "waxing gibbous",
+    "eclipse": null,
+    "for_north_camera": "behind-right (SE)",
+    "elong_from_sun": 150.5
+   },
+   "planets": [],
+   "day": {
+    "nautical_dawn": "06:31",
+    "civil_dawn": "07:02",
+    "sunrise": "07:29",
+    "solar_noon": "12:54",
+    "sunset": "18:18",
+    "civil_dusk": "18:46",
+    "nautical_dusk": "19:17",
+    "moonrise": "17:10",
+    "moonset": "04:25"
+   }
+  },
+  {
+   "stars_in_frameB": [],
+   "id": "eclipse_0430",
+   "group": "gift",
+   "date": "2004-10-28",
+   "time": "04:30",
+   "what": "sahur of 28 Oct: the full moon before the eclipse",
+   "utc": "2004-10-28 01:30",
+   "weekday": "Thu",
+   "sun": {
+    "alt": -36.24,
+    "az": 77.2,
+    "twilight": "night",
+    "for_north_camera": "below"
+   },
+   "moon": {
+    "alt": 34.8,
+    "az": 257.8,
+    "illuminated": 1.0,
+    "waxing": true,
+    "phase": "full moon",
+    "eclipse": "partial (umbral)",
+    "for_north_camera": "behind-left (SW)",
+    "elong_from_sun": 178.5
+   },
+   "planets": [
+    {
+     "name": "saturn",
+     "mag": -0.0,
+     "alt": 56.7,
+     "az": 113.0,
+     "north_frame": false
+    }
+   ],
+   "day": {
+    "nautical_dawn": "06:34",
+    "civil_dawn": "07:05",
+    "sunrise": "07:32",
+    "solar_noon": "12:54",
+    "sunset": "18:15",
+    "civil_dusk": "18:42",
+    "nautical_dusk": "19:13",
+    "moonrise": "18:24",
+    "moonset": "07:41"
+   }
+  },
+  {
+   "stars_in_frameB": [
+    "Alp Cep 2.4 (+15/344)"
+   ],
+   "id": "eclipse_0545",
+   "group": "gift",
+   "date": "2004-10-28",
+   "time": "05:45",
+   "what": "sahur ends near imsak: the moon copper, low over the sea",
+   "utc": "2004-10-28 02:45",
+   "weekday": "Thu",
+   "sun": {
+    "alt": -21.68,
+    "az": 89.9,
+    "twilight": "night",
+    "for_north_camera": "below"
+   },
+   "moon": {
+    "alt": 20.7,
+    "az": 270.2,
+    "illuminated": 1.0,
+    "waxing": true,
+    "phase": "full moon",
+    "eclipse": "total",
+    "for_north_camera": "off-frame left (W)",
+    "elong_from_sun": 179.0
+   },
+   "planets": [
+    {
+     "name": "venus",
+     "mag": -3.9,
+     "alt": 13.5,
+     "az": 98.6,
+     "north_frame": false
+    },
+    {
+     "name": "jupiter",
+     "mag": -1.5,
+     "alt": 5.7,
+     "az": 96.7,
+     "north_frame": false
+    },
+    {
+     "name": "saturn",
+     "mag": -0.0,
+     "alt": 68.5,
+     "az": 142.2,
+     "north_frame": false
+    }
+   ],
+   "day": {
+    "nautical_dawn": "06:34",
+    "civil_dawn": "07:05",
+    "sunrise": "07:32",
+    "solar_noon": "12:54",
+    "sunset": "18:15",
+    "civil_dusk": "18:42",
+    "nautical_dusk": "19:13",
+    "moonrise": "18:24",
+    "moonset": "07:41"
+   }
+  },
+  {
+   "stars_in_frameB": [
+    "Alp Cep 2.4 (+13/349)"
+   ],
+   "id": "eclipse_0630",
+   "group": "gift",
+   "date": "2004-10-28",
+   "time": "06:30",
+   "what": "totality near its end, the moon nearer the sea, dawn coming from the east",
+   "utc": "2004-10-28 03:30",
+   "weekday": "Thu",
+   "sun": {
+    "alt": -12.89,
+    "az": 96.8,
+    "twilight": "astronomical twilight",
+    "for_north_camera": "below"
+   },
+   "moon": {
+    "alt": 12.3,
+    "az": 277.0,
+    "illuminated": 1.0,
+    "waxing": false,
+    "phase": "full moon",
+    "eclipse": "total",
+    "for_north_camera": "off-frame left (W)",
+    "elong_from_sun": 179.4
+   },
+   "planets": [
+    {
+     "name": "venus",
+     "mag": -3.9,
+     "alt": 22.1,
+     "az": 106.2,
+     "north_frame": false
+    },
+    {
+     "name": "mars",
+     "mag": 1.8,
+     "alt": 1.4,
+     "az": 100.3,
+     "north_frame": false
+    },
+    {
+     "name": "jupiter",
+     "mag": -1.5,
+     "alt": 14.3,
+     "az": 104.0,
+     "north_frame": false
+    },
+    {
+     "name": "saturn",
+     "mag": -0.0,
+     "alt": 72.0,
+     "az": 172.1,
+     "north_frame": false
+    }
+   ],
+   "day": {
+    "nautical_dawn": "06:34",
+    "civil_dawn": "07:05",
+    "sunrise": "07:32",
+    "solar_noon": "12:54",
+    "sunset": "18:15",
+    "civil_dusk": "18:42",
+    "nautical_dusk": "19:13",
+    "moonrise": "18:24",
+    "moonset": "07:41"
+   }
+  },
+  {
+   "stars_in_frameB": [
+    "Alp Cep 2.4 (+13/349)"
+   ],
+   "id": "CS13",
+   "group": "beat",
+   "date": "2004-10-31",
+   "time": "05:17",
+   "what": "27.2 the belfry, clocks back (EET) - sighting 4",
+   "utc": "2004-10-31 03:17",
+   "weekday": "Sun",
+   "sun": {
+    "alt": -15.98,
+    "az": 95.6,
+    "twilight": "astronomical twilight",
+    "for_north_camera": "below"
+   },
+   "moon": {
+    "alt": 48.7,
+    "az": 265.6,
+    "illuminated": 0.913,
+    "waxing": false,
+    "phase": "waning gibbous",
+    "eclipse": null,
+    "for_north_camera": "behind-left (SW)",
+    "elong_from_sun": 146.3
+   },
+   "planets": [
+    {
+     "name": "venus",
+     "mag": -3.8,
+     "alt": 18.4,
+     "az": 104.7,
+     "north_frame": false
+    },
+    {
+     "name": "jupiter",
+     "mag": -1.5,
+     "alt": 13.5,
+     "az": 103.6,
+     "north_frame": false
+    },
+    {
+     "name": "saturn",
+     "mag": -0.0,
+     "alt": 72.0,
+     "az": 171.0,
+     "north_frame": false
+    }
+   ],
+   "day": {
+    "nautical_dawn": "05:37",
+    "civil_dawn": "06:08",
+    "sunrise": "06:36",
+    "solar_noon": "11:54",
+    "sunset": "17:11",
+    "civil_dusk": "17:39",
+    "nautical_dusk": "18:10",
+    "moonrise": "19:06",
+    "moonset": "09:52"
+   }
+  },
+  {
+   "stars_in_frameB": [
+    "Caph 2.3 (+16/336)"
+   ],
+   "id": "venjup_1105",
+   "group": "gift",
+   "date": "2004-11-05",
+   "time": "06:00",
+   "what": "Venus and Jupiter together before dawn",
+   "utc": "2004-11-05 04:00",
+   "weekday": "Fri",
+   "sun": {
+    "alt": -8.62,
+    "az": 103.3,
+    "twilight": "nautical twilight",
+    "for_north_camera": "below"
+   },
+   "moon": {
+    "alt": 73.0,
+    "az": 166.5,
+    "illuminated": 0.509,
+    "waxing": false,
+    "phase": "last quarter",
+    "eclipse": null,
+    "for_north_camera": "behind-right (SE)",
+    "elong_from_sun": 90.8
+   },
+   "planets": [
+    {
+     "name": "venus",
+     "mag": -3.8,
+     "alt": 24.3,
+     "az": 113.8,
+     "north_frame": false
+    },
+    {
+     "name": "mars",
+     "mag": 1.7,
+     "alt": 7.8,
+     "az": 108.5,
+     "north_frame": false
+    },
+    {
+     "name": "jupiter",
+     "mag": -1.5,
+     "alt": 24.2,
+     "az": 114.4,
+     "north_frame": false
+    },
+    {
+     "name": "saturn",
+     "mag": -0.0,
+     "alt": 69.1,
+     "az": 215.1,
+     "north_frame": false
+    }
+   ],
+   "day": {
+    "nautical_dawn": "05:42",
+    "civil_dawn": "06:13",
+    "sunrise": "06:41",
+    "solar_noon": "11:54",
+    "sunset": "17:06",
+    "civil_dusk": "17:34",
+    "nautical_dusk": "18:05",
+    "moonrise": "23:46",
+    "moonset": "13:41"
+   }
+  },
+  {
+   "stars_in_frameB": [
+    "Merak 2.4 (+9/017)",
+    "Dubhe 1.8 (+13/014)",
+    "Phecda 2.4 (+4/011)",
+    "Alioth 1.8 (+5/002)",
+    "Mizar 2.3 (+4/357)"
+   ],
+   "id": "kadir",
+   "group": "story",
+   "date": "2004-11-09",
+   "time": "22:00",
+   "what": "Kadir night (27 Ramazan)",
+   "utc": "2004-11-09 20:00",
+   "weekday": "Tue",
+   "sun": {
+    "alt": -57.15,
+    "az": 302.4,
+    "twilight": "night",
+    "for_north_camera": "below"
+   },
+   "moon": {
+    "alt": -54.6,
+    "az": 9.1,
+    "illuminated": 0.097,
+    "waxing": false,
+    "phase": "waning crescent",
+    "eclipse": null,
+    "for_north_camera": "below",
+    "elong_from_sun": 36.0
+   },
+   "planets": [
+    {
+     "name": "saturn",
+     "mag": -0.1,
+     "alt": 3.5,
+     "az": 66.2,
+     "north_frame": false
+    }
+   ],
+   "day": {
+    "nautical_dawn": "05:46",
+    "civil_dawn": "06:17",
+    "sunrise": "06:45",
+    "solar_noon": "11:54",
+    "sunset": "17:02",
+    "civil_dusk": "17:30",
+    "nautical_dusk": "18:02",
+    "moonrise": "02:57",
+    "moonset": "15:22"
+   }
+  },
+  {
+   "stars_in_frameB": [],
+   "id": "arife_sunset",
+   "group": "story",
+   "date": "2004-11-13",
+   "time": "16:59",
+   "what": "arife (day 39): the last iftar at the real sunset",
+   "utc": "2004-11-13 14:59",
+   "weekday": "Sat",
+   "sun": {
+    "alt": -0.19,
+    "az": 247.2,
+    "twilight": "golden (sun up, < 6 deg)",
+    "for_north_camera": "behind-left (SW)"
+   },
+   "moon": {
+    "alt": 3.9,
+    "az": 234.1,
+    "illuminated": 0.015,
+    "waxing": true,
+    "phase": "new moon",
+    "eclipse": null,
+    "for_north_camera": "behind-left (SW)",
+    "elong_from_sun": 13.8
+   },
+   "planets": [],
+   "day": {
+    "nautical_dawn": "05:50",
+    "civil_dawn": "06:22",
+    "sunrise": "06:50",
+    "solar_noon": "11:54",
+    "sunset": "16:59",
+    "civil_dusk": "17:27",
+    "nautical_dusk": "17:59",
+    "moonrise": "07:46",
+    "moonset": "17:27"
+   }
+  },
+  {
+   "stars_in_frameB": [
+    "Merak 2.4 (+5/356)",
+    "Dubhe 1.8 (+10/356)",
+    "Phecda 2.4 (+4/348)",
+    "Alioth 1.8 (+9/341)",
+    "Mizar 2.3 (+10/336)"
+   ],
+   "id": "CS14",
+   "group": "beat",
+   "date": "2004-11-13",
+   "time": "19:10",
+   "what": "39.5 the putting-out",
+   "utc": "2004-11-13 17:10",
+   "weekday": "Sat",
+   "sun": {
+    "alt": -25.68,
+    "az": 266.5,
+    "twilight": "night",
+    "for_north_camera": "below"
+   },
+   "moon": {
+    "alt": -18.4,
+    "az": 252.4,
+    "illuminated": 0.018,
+    "waxing": true,
+    "phase": "new moon",
+    "eclipse": null,
+    "for_north_camera": "below",
+    "elong_from_sun": 15.0
+   },
+   "planets": [],
+   "day": {
+    "nautical_dawn": "05:50",
+    "civil_dawn": "06:22",
+    "sunrise": "06:50",
+    "solar_noon": "11:54",
+    "sunset": "16:59",
+    "civil_dusk": "17:27",
+    "nautical_dusk": "17:59",
+    "moonrise": "07:46",
+    "moonset": "17:27"
+   }
+  },
+  {
+   "stars_in_frameB": [
+    "Gam Dra 2.2 (+4/019)",
+    "Alp Cep 2.4 (+12/351)"
+   ],
+   "id": "kirk_0440",
+   "group": "story",
+   "date": "2004-11-14",
+   "time": "04:40",
+   "what": "40.2 the girl on the bench; no moon; Venus, Jupiter, Mars over the low east",
+   "utc": "2004-11-14 02:40",
+   "weekday": "Sun",
+   "sun": {
+    "alt": -25.74,
+    "az": 93.6,
+    "twilight": "night",
+    "for_north_camera": "below"
+   },
+   "moon": {
+    "alt": -47.0,
+    "az": 88.3,
+    "illuminated": 0.033,
+    "waxing": true,
+    "phase": "waxing crescent",
+    "eclipse": null,
+    "for_north_camera": "below",
+    "elong_from_sun": 21.6
+   },
+   "planets": [
+    {
+     "name": "venus",
+     "mag": -3.8,
+     "alt": 5.8,
+     "az": 102.3,
+     "north_frame": false
+    },
+    {
+     "name": "jupiter",
+     "mag": -1.5,
+     "alt": 14.4,
+     "az": 105.8,
+     "north_frame": false
+    },
+    {
+     "name": "saturn",
+     "mag": -0.1,
+     "alt": 72.1,
+     "az": 184.6,
+     "north_frame": false
+    }
+   ],
+   "day": {
+    "nautical_dawn": "05:51",
+    "civil_dawn": "06:23",
+    "sunrise": "06:51",
+    "solar_noon": "11:54",
+    "sunset": "16:58",
+    "civil_dusk": "17:26",
+    "nautical_dusk": "17:58",
+    "moonrise": "09:03",
+    "moonset": "18:17"
+   }
+  },
+  {
+   "stars_in_frameB": [
+    "Caph 2.3 (+15/338)",
+    "Alp Cep 2.4 (+11/359)"
+   ],
+   "id": "kirk_0545",
+   "group": "story",
+   "date": "2004-11-14",
+   "time": "05:45",
+   "what": "40.6 she fits the crank (the winding drives the dawn)",
+   "utc": "2004-11-14 03:45",
+   "weekday": "Sun",
+   "sun": {
+    "alt": -13.17,
+    "az": 103.1,
+    "twilight": "astronomical twilight",
+    "for_north_camera": "below"
+   },
+   "moon": {
+    "alt": -35.0,
+    "az": 97.7,
+    "illuminated": 0.035,
+    "waxing": true,
+    "phase": "waxing crescent",
+    "eclipse": null,
+    "for_north_camera": "below",
+    "elong_from_sun": 22.4
+   },
+   "planets": [
+    {
+     "name": "venus",
+     "mag": -3.8,
+     "alt": 17.8,
+     "az": 113.3,
+     "north_frame": false
+    },
+    {
+     "name": "mars",
+     "mag": 1.7,
+     "alt": 6.0,
+     "az": 109.8,
+     "north_frame": false
+    },
+    {
+     "name": "jupiter",
+     "mag": -1.5,
+     "alt": 26.2,
+     "az": 117.7,
+     "north_frame": false
+    },
+    {
+     "name": "saturn",
+     "mag": -0.1,
+     "alt": 66.5,
+     "az": 225.8,
+     "north_frame": false
+    }
+   ],
+   "day": {
+    "nautical_dawn": "05:51",
+    "civil_dawn": "06:23",
+    "sunrise": "06:51",
+    "solar_noon": "11:54",
+    "sunset": "16:58",
+    "civil_dusk": "17:26",
+    "nautical_dusk": "17:58",
+    "moonrise": "09:03",
+    "moonset": "18:17"
+   }
+  },
+  {
+   "stars_in_frameB": [],
+   "id": "CS15",
+   "group": "beat",
+   "date": "2004-11-14",
+   "time": "06:58",
+   "what": "40.6 the rim clears the low east - picture D (belfry, east)",
+   "utc": "2004-11-14 04:58",
+   "weekday": "Sun",
+   "sun": {
+    "alt": 0.79,
+    "az": 114.0,
+    "twilight": "golden (sun up, < 6 deg)",
+    "for_north_camera": "behind-right (SE)"
+   },
+   "moon": {
+    "alt": -21.8,
+    "az": 107.2,
+    "illuminated": 0.037,
+    "waxing": true,
+    "phase": "waxing crescent",
+    "eclipse": null,
+    "for_north_camera": "below",
+    "elong_from_sun": 23.6
+   },
+   "planets": [
+    {
+     "name": "venus",
+     "mag": -3.8,
+     "alt": 30.0,
+     "az": 127.9,
+     "north_frame": false
+    },
+    {
+     "name": "mars",
+     "mag": 1.7,
+     "alt": 18.7,
+     "az": 122.6,
+     "north_frame": false
+    },
+    {
+     "name": "jupiter",
+     "mag": -1.5,
+     "alt": 37.8,
+     "az": 134.4,
+     "north_frame": false
+    },
+    {
+     "name": "saturn",
+     "mag": -0.1,
+     "alt": 54.2,
+     "az": 250.6,
+     "north_frame": false
+    }
+   ],
+   "day": {
+    "nautical_dawn": "05:51",
+    "civil_dawn": "06:23",
+    "sunrise": "06:51",
+    "solar_noon": "11:54",
+    "sunset": "16:58",
+    "civil_dusk": "17:26",
+    "nautical_dusk": "17:58",
+    "moonrise": "09:03",
+    "moonset": "18:17"
+   }
+  },
+  {
+   "stars_in_frameB": [],
+   "id": "CS16",
+   "group": "beat",
+   "date": "2004-11-14",
+   "time": "07:35",
+   "what": "40.9 the door, Bayram morning",
+   "utc": "2004-11-14 05:35",
+   "weekday": "Sun",
+   "sun": {
+    "alt": 6.93,
+    "az": 119.9,
+    "twilight": "day",
+    "for_north_camera": "behind-right (SE)"
+   },
+   "moon": {
+    "alt": -15.4,
+    "az": 112.0,
+    "illuminated": 0.039,
+    "waxing": true,
+    "phase": "waxing crescent",
+    "eclipse": null,
+    "for_north_camera": "below",
+    "elong_from_sun": 23.6
+   },
+   "planets": [
+    {
+     "name": "venus",
+     "mag": -3.8,
+     "alt": 35.4,
+     "az": 136.8,
+     "north_frame": false
+    },
+    {
+     "name": "mars",
+     "mag": 1.7,
+     "alt": 24.5,
+     "az": 130.1,
+     "north_frame": false
+    },
+    {
+     "name": "jupiter",
+     "mag": -1.5,
+     "alt": 42.5,
+     "az": 144.8,
+     "north_frame": false
+    },
+    {
+     "name": "saturn",
+     "mag": -0.1,
+     "alt": 47.2,
+     "az": 258.7,
+     "north_frame": false
+    }
+   ],
+   "day": {
+    "nautical_dawn": "05:51",
+    "civil_dawn": "06:23",
+    "sunrise": "06:51",
+    "solar_noon": "11:54",
+    "sunset": "16:58",
+    "civil_dusk": "17:26",
+    "nautical_dusk": "17:58",
+    "moonrise": "09:03",
+    "moonset": "18:17"
+   }
+  },
+  {
+   "stars_in_frameB": [],
+   "id": "kirk_dusk",
+   "group": "gift",
+   "date": "2004-11-14",
+   "time": "17:20",
+   "what": "epilogue at his step (if she goes): the new crescent of Sevval",
+   "utc": "2004-11-14 15:20",
+   "weekday": "Sun",
+   "sun": {
+    "alt": -4.77,
+    "az": 250.2,
+    "twilight": "civil twilight",
+    "for_north_camera": "below"
+   },
+   "moon": {
+    "alt": 7.6,
+    "az": 225.2,
+    "illuminated": 0.06,
+    "waxing": true,
+    "phase": "waxing crescent",
+    "eclipse": null,
+    "for_north_camera": "behind-left (SW)",
+    "elong_from_sun": 27.8
+   },
+   "planets": [],
+   "day": {
+    "nautical_dawn": "05:51",
+    "civil_dawn": "06:23",
+    "sunrise": "06:51",
+    "solar_noon": "11:54",
+    "sunset": "16:58",
+    "civil_dusk": "17:26",
+    "nautical_dusk": "17:58",
+    "moonrise": "09:03",
+    "moonset": "18:17"
+   }
+  }
+ ],
+ "ridge_sunrises": {
+  "2004-10-07": [
+   "07:19",
+   97.6
+  ],
+  "2004-10-08": [
+   "07:20",
+   98.1
+  ],
+  "2004-10-12": [
+   "07:23",
+   99.9
+  ],
+  "2004-10-31": [
+   "06:43",
+   108.6
+  ],
+  "2004-11-13": [
+   "06:57",
+   113.6
+  ],
+  "2004-11-14": [
+   "06:58",
+   114.0
+  ]
+ },
+ "eclipse_2004_10_28": [
+  {
+   "local": "03:30",
+   "phase": "penumbral",
+   "moon_alt": 45.5,
+   "moon_az": 245.3,
+   "sun_alt": -47.3
+  },
+  {
+   "local": "04:18",
+   "phase": "partial (umbral)",
+   "moon_alt": 37.0,
+   "moon_az": 255.5,
+   "sun_alt": -38.5
+  },
+  {
+   "local": "05:25",
+   "phase": "total",
+   "moon_alt": 24.5,
+   "moon_az": 267.1,
+   "sun_alt": -25.6
+  },
+  {
+   "local": "06:51",
+   "phase": "partial (umbral)",
+   "moon_alt": 8.4,
+   "moon_az": 280.1,
+   "sun_alt": -8.8
+  },
+  {
+   "local": "07:58",
+   "phase": "penumbral",
+   "moon_alt": -3.8,
+   "moon_az": 290.2,
+   "sun_alt": 4.0
+  }
+ ],
+ "source": "pipeline/vista/canon_skies.py on pipeline/sky (<= 2 min vs JPL Horizons)"
+}

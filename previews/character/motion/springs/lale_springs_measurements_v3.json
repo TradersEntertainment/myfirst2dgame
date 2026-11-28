@@ -1,0 +1,191 @@
+{
+ "about": "lale-body close-out (v3, 2026-11-28). Judge kit CLI sheets in judge_v3/; lab numbers with judge/motion.py functions.",
+ "blind_round_springs_strips": "FAIL (blind/springs_strips/SCORE.md): landing AFTER 0/5, AFTER 3.5/10 pair choices, banned word 5/5",
+ "judge_motion_keyed_sequence_v3": {
+  "free_step": "judge_v3/after_v3_freestep_report_report.json: 4 FAIL, all body clips (walk drift 14.2 mm, walk-start 277.1 mm, strike pop 405.4 mm, tips 89.0 mm); every spring check and penetrations (0) PASS",
+  "contact_step": "judge_v3/after_v3_contactstep_report_report.json: + braid 4 half swings, 3.329 deg residual, coat_bl 1.675 Hz (+19.7 %) FAIL"
+ },
+ "braid_standing_bone_angles_from_vertical": {
+  "v2": [
+   66,
+   19,
+   22,
+   3
+  ],
+  "v3": [
+   17,
+   13,
+   5,
+   9
+  ]
+ },
+ "braid_free_step_v3": {
+  "freq_hz": 1.023,
+  "half_swings": 3,
+  "residual_deg": 1.54,
+  "first_swing_deg": 29.7
+ },
+ "landing_hem_lag": {
+  "before": {
+   "contact_s": 4.575,
+   "frames_60hz": [
+    -6,
+    -3,
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    9,
+    12
+   ],
+   "angles": {
+    "coat_bl": [
+     78,
+     80,
+     77,
+     69,
+     61,
+     55,
+     50,
+     47,
+     46,
+     53,
+     50
+    ],
+    "coat_br": [
+     78,
+     80,
+     77,
+     69,
+     61,
+     55,
+     50,
+     47,
+     46,
+     53,
+     50
+    ]
+   },
+   "down_within_15deg_at_frame": null
+  },
+  "v2": {
+   "contact_s": 4.575,
+   "frames_60hz": [
+    -6,
+    -3,
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    9,
+    12
+   ],
+   "angles": {
+    "coat_bl": [
+     18,
+     34,
+     41,
+     20,
+     3,
+     11,
+     10,
+     7,
+     5,
+     6,
+     10
+    ],
+    "coat_br": [
+     21,
+     30,
+     46,
+     23,
+     2,
+     5,
+     10,
+     9,
+     5,
+     5,
+     5
+    ]
+   },
+   "down_within_15deg_at_frame": 2
+  },
+  "v3": {
+   "contact_s": 4.575,
+   "frames_60hz": [
+    -6,
+    -3,
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    9,
+    12
+   ],
+   "angles": {
+    "coat_bl": [
+     22,
+     41,
+     54,
+     33,
+     9,
+     6,
+     6,
+     6,
+     28,
+     11,
+     10
+    ],
+    "coat_br": [
+     24,
+     36,
+     58,
+     34,
+     10,
+     7,
+     7,
+     6,
+     25,
+     13,
+     1
+    ]
+   },
+   "down_within_15deg_at_frame": 2
+  }
+ },
+ "parity_vs_240_v3": {
+  "contacts": {
+   "30": 3.1,
+   "60": 1.87,
+   "144": 1.68
+  },
+  "free": {
+   "30": 2.49,
+   "60": 2.01,
+   "144": 1.8
+  },
+  "bar": 1.0,
+  "verdict": "FAIL"
+ },
+ "airborne_worst_hem_deg": {
+  "v2": 88.7,
+  "v3": 88.2,
+  "before": 80.1,
+  "chain": "coat_fl at 4.208 s (v2/v3)"
+ },
+ "engine_frame_270_v3_deg": {
+  "coat_bl": 29,
+  "coat_br": 28,
+  "coat_fl": 22,
+  "coat_fr": 12
+ }
+}

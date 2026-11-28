@@ -1,0 +1,275 @@
+{
+ "id": "r3_b_gurup",
+ "title_tr": "Gurup: Perşembe 7 Ekim 2004, 18.44 — güneş denize girer; üç dakika sonra onun saati",
+ "title_en": "Gurup: Thu 7 Oct 2004, 18:44 - the sun goes into the sea; three minutes later, his hour",
+ "vista": "D",
+ "date": "2004-10-07",
+ "time": "18:44",
+ "lat": 38.45,
+ "lon": 27.35,
+ "camera": {
+  "name": "Gurup Sekisi zone camera (standing eye, yaw 253: the island left, the sun right of centre)",
+  "pos_W": [
+   -64.7,
+   317.6,
+   187.70000000000002
+  ],
+  "yaw": 253.0,
+  "pitch": 2.5,
+  "vfov": 24.7,
+  "aspect": 1.7778
+ },
+ "atmosphere": {
+  "name": "used evening air: dust and smoke of the day, imbat dying",
+  "visibility_m": 22000,
+  "k_rgb": [
+   0.8,
+   1.0,
+   1.25
+  ],
+  "horizon_el": 0.8
+ },
+ "wind": {
+  "to_deg": 110.0,
+  "speed": 2.0
+ },
+ "layers": [
+  {
+   "id": "L0_framer",
+   "range": [
+    0,
+    0
+   ],
+   "terrain": false
+  },
+  {
+   "id": "L1_near",
+   "range": [
+    0,
+    45
+   ]
+  },
+  {
+   "id": "L4_roofs",
+   "range": [
+    45,
+    700
+   ]
+  },
+  {
+   "id": "L5_plain",
+   "range": [
+    700,
+    3600
+   ]
+  },
+  {
+   "id": "L6_island",
+   "range": [
+    3600,
+    60000
+   ],
+   "az_step": 0.06
+  }
+ ],
+ "content": {
+  "windows": {
+   "threshold": 0.45
+  },
+  "olives": {
+   "rmin": 300,
+   "rmax": 1500
+  }
+ },
+ "near": [
+  {
+   "kind": "parapet",
+   "layer": "L1_near",
+   "at": [
+    -84.8,
+    311.5
+   ],
+   "level": 184.3,
+   "lale": true,
+   "framer_layer": "L0_framer",
+   "lale_at": -3.5,
+   "lale_faces": 1,
+   "cypress": false,
+   "branch": false
+  }
+ ],
+ "sea": {
+  "wind": 3.0,
+  "island_shadow": true,
+  "body": [
+   0.008,
+   0.014,
+   0.018
+  ]
+ },
+ "clouds": [
+  {
+   "height": 7500,
+   "cover": 0.18,
+   "density": 7.0,
+   "scale_along": 26000,
+   "scale_across": 1500,
+   "wind_to_deg": 232,
+   "seed": 21,
+   "air_k": 10.0,
+   "gain": 6.0,
+   "band": [
+    196,
+    290
+   ],
+   "octaves": 4,
+   "min_rel": 1.5
+  }
+ ],
+ "boats": [],
+ "sky": {
+  "adaptation": "dark"
+ },
+ "land_slope": 0.2,
+ "far_secret": {
+  "what": "his chisel sight-marks on the coping, one per evening, walking toward the sun's side; the first, beside her hand, undated",
+  "where": "the parapet (near)"
+ },
+ "small_secrets": [
+  "windows of the roofs below coming on one by one (a third lit)",
+  "a grill's smoke over the roofs, glowing where the sun reaches it"
+ ],
+ "movers": [
+  "the glitter road",
+  "smoke from the roofs below drifting inland (the imbat dying)",
+  "high cirrus",
+  "the cypress"
+ ],
+ "grades": {
+  "L0_framer": {
+   "blur": 3.0
+  },
+  "L5_plain": {
+   "kuwahara": 3,
+   "compress": 0.6,
+   "target_L": 0.34
+  },
+  "L4_roofs": {
+   "kuwahara": 5,
+   "two_value": {
+    "relative": true,
+    "dark": -0.015,
+    "light": 0.02,
+    "keep": 0.0,
+    "lit_lo": 0.3,
+    "lit_hi": 0.7
+   },
+   "chroma": 0.45,
+   "tint": [
+    0.008,
+    0.008
+   ],
+   "target_L": 0.32
+  },
+  "L1_near": {
+   "rim": {
+    "dir": [
+     -1.0,
+     0.35
+    ],
+    "px": 1.5,
+    "dL": 0.1,
+    "rgb": "#E7B98C"
+   },
+   "flatten_below": {
+    "z": 174.3,
+    "keep": 0.08
+   },
+   "target_L": 0.24
+  },
+  "L6_island": {
+   "target_L": 0.52
+  },
+  "sky": {
+   "top_L": 0.54
+  }
+ },
+ "paint": {
+  "sun": {
+   "glow": "#FFCF86",
+   "hsun": "#FFAE6E",
+   "disc": "#FFF1D0",
+   "core_deg": 0.7,
+   "fall_deg": 6.0,
+   "core": 0.75,
+   "fall": 0.5,
+   "band": 0.55,
+   "band_deg": 3.0,
+   "band_az": 30.0,
+   "flatten": 0.82,
+   "note": "a grade the sky dome does not compute (forward-scatter aureole); W-table hSun/glow swatches; disc pale #FFF1D0 - no smoke or dust named this evening",
+   "elong": 1.8
+  },
+  "sea": {
+   "ratio": 0.86,
+   "near_dL": 0.08,
+   "near_cool": [
+    -0.004,
+    -0.014
+   ],
+   "chroma": 0.85,
+   "line_dL": 0.03,
+   "lanes_dL": 0.04,
+   "glint_gain": 1.0,
+   "stroke_far_px": 2.5,
+   "stroke_near_px": 26.0
+  },
+  "moon_legible": 0.0
+ },
+ "notes_2026_11_28": [
+  "round 3: the first gurup of the game (the slice's first evening is after 18:44 on 7 Oct); the sun sets into OPEN SEA at az 263 (the island moved SW: land.py round 3), three minutes before his 18:47",
+  "evening signatures (DIRECTOR_NOTES 18): the sun in the frame over the sea; the land a silhouette against it; warm used air; windows coming on below; glowing smoke; soft edges"
+ ],
+ "calendar": [
+  {
+   "item": "7 Oct 18:44: the sun's disc on the sea line at az 263 (open sea, clear of the island)",
+   "status": "present",
+   "how": "pipeline/sky; island moved SW"
+  },
+  {
+   "item": "7 Oct: moon 38 % waning, below the horizon (rises after midnight)",
+   "status": "present",
+   "how": "no moon in this sky"
+  },
+  {
+   "item": "before Ramazan: no iftar table, no minaret ring",
+   "status": "present",
+   "how": "nothing of Ramazan in the scene file"
+  },
+  {
+   "item": "early October: poplars still yellow on the plain",
+   "status": "present",
+   "how": "content.season default"
+  },
+  {
+   "item": "evening town: windows coming on, smoke",
+   "status": "present",
+   "how": "windows fraction 0.35; smoke 0.18"
+  },
+  {
+   "item": "the sight-marks on the coping",
+   "status": "present",
+   "how": "near.n_parapet"
+  }
+ ],
+ "windows_light": {
+  "fraction": 0.35,
+  "nits": 5.0
+ },
+ "smoke": {
+  "fraction": 0.05,
+  "rise": 20.0,
+  "opacity": 0.65,
+  "albedo": 0.75
+ }
+}

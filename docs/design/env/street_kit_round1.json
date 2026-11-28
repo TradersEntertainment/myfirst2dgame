@@ -1,0 +1,620 @@
+{
+ "about": "Round 1 of the street kit: generated pieces for the game's one street, an old hill town on the Aegean coast of western Turkey in the autumn of 2004. The owner said (2026-11-28): the backgrounds shown so far are not aesthetic; try the generator; and while at it, let the background hold things that can be interacted with. Prompts use generic words only: never the game's, the town's, the owner's or a character's name.",
+ "what_earlier_tests_taught": [
+  "The prompt decides the look: material-and-age wording and a negative prompt that names cartoon traits gave adult, believable pieces at the first try (pipeline/_explore/tripo_test2: the house front, the door, the fountain, the plane tree).",
+  "Always the HD family, delight on, quad off. Glass comes back painted opaque: every prompt asks for empty openings with no glass; we add our own glass, rooms and lights.",
+  "Whole buildings have too few texels for the nearest plane at 4K at standard texture quality: this round asks for detailed textures and for facades no wider than eight metres; nearer than the play plane only pieces are used.",
+  "Every file faces its own way and sits in a unit box: scale by real_size_m and turn by eye at assembly.",
+  "The generator fuses anything asked for beside the object: one object per call."
+ ],
+ "existing_pieces_to_reuse": [
+  "pipeline/_explore/tripo_test2/v2_plane_tree",
+  "v2_fountain",
+  "v2_wall_lantern",
+  "v2_workshop_door",
+  "v2_flower_pots",
+  "v2_street_cat",
+  "v2_house_front",
+  "pipeline/_explore/tripo_test3/sat_door_lantern",
+  "sat_shop_clock",
+  "sat_pots",
+  "sat_workshop_door",
+  "cmn_street_cat_loaf"
+ ],
+ "assets": [
+  {
+   "id": "env_house_cumba",
+   "group": "facade",
+   "what": "the grandfather's kind of house: stone below, timber bay above",
+   "prompt": "The street front of an old two-storey town house: a rough lime-washed stone ground floor with a low weathered wooden door painted faded blue, a timber-framed upper floor with a projecting wooden bay window on carved brackets, louvred wooden shutters, a short edge of terracotta roof tiles with a brick chimney. A building facade about seven metres tall and six metres wide, window openings dark and empty with no glass. Realistic proportions, naturalistic, weathered and lived-in, an old hill town on the Aegean coast of western Turkey, muted sun-bleached colours, realistic PBR materials, cinematic game asset, neutral even lighting, a single object on a plain background.",
+   "negative_prompt": "cartoon, chibi, toy, doll, cute, anime, plastic, glossy, low poly, stylized, fantasy, medieval castle, baked shadows, harsh lighting, ground plane, base plate, diorama base, multiple separate objects, people, text, letters, signage lettering, logo, watermark, cross, crescent, star",
+   "settings": {
+    "tool": "tripo_text_to_model",
+    "family": "hd",
+    "model_version": "the newest HD version the server lists at call time; record it",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 100000
+   },
+   "real_size_m": {
+    "h": 7.0,
+    "w": 6.0
+   },
+   "prompt_chars": 673
+  },
+  {
+   "id": "env_house_stone",
+   "group": "facade",
+   "what": "a cut-stone house with an iron balcony (the neighbour's window is above the street)",
+   "prompt": "The street front of an old two-storey house of pale cut stone: tall narrow windows with stone lintels and green louvred shutters, a small wrought-iron balcony on stone corbels above a double wooden door with a fanlight, a carved stone cornice and a low tiled roof edge. A building facade about seven and a half metres tall and six metres wide, window openings dark and empty with no glass. Realistic proportions, naturalistic, weathered and lived-in, an old hill town on the Aegean coast of western Turkey, muted sun-bleached colours, realistic PBR materials, cinematic game asset, neutral even lighting, a single object on a plain background.",
+   "negative_prompt": "cartoon, chibi, toy, doll, cute, anime, plastic, glossy, low poly, stylized, fantasy, medieval castle, baked shadows, harsh lighting, ground plane, base plate, diorama base, multiple separate objects, people, text, letters, signage lettering, logo, watermark, cross, crescent, star",
+   "settings": {
+    "tool": "tripo_text_to_model",
+    "family": "hd",
+    "model_version": "the newest HD version the server lists at call time; record it",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 100000
+   },
+   "real_size_m": {
+    "h": 7.5,
+    "w": 6.0
+   },
+   "prompt_chars": 643
+  },
+  {
+   "id": "env_house_plaster_stair",
+   "group": "facade",
+   "what": "a plastered house with an outside stair and landing (vertical play)",
+   "prompt": "The street front of an old two-storey house with flaking pale ochre lime plaster over rubble stone, window and door frames painted faded blue, and an outside stone staircase climbing along the wall to an upper landing with a simple iron handrail and a second door. Terracotta roof tiles. A building facade about seven metres tall and seven metres wide, window openings dark and empty with no glass. Realistic proportions, naturalistic, weathered and lived-in, an old hill town on the Aegean coast of western Turkey, muted sun-bleached colours, realistic PBR materials, cinematic game asset, neutral even lighting, a single object on a plain background.",
+   "negative_prompt": "cartoon, chibi, toy, doll, cute, anime, plastic, glossy, low poly, stylized, fantasy, medieval castle, baked shadows, harsh lighting, ground plane, base plate, diorama base, multiple separate objects, people, text, letters, signage lettering, logo, watermark, cross, crescent, star",
+   "settings": {
+    "tool": "tripo_text_to_model",
+    "family": "hd",
+    "model_version": "the newest HD version the server lists at call time; record it",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 100000
+   },
+   "real_size_m": {
+    "h": 7.0,
+    "w": 7.0
+   },
+   "prompt_chars": 652
+  },
+  {
+   "id": "env_bakery_front",
+   "group": "facade",
+   "what": "the bakery: the first lit window of the game",
+   "prompt": "The street front of an old small-town bakery: a wide shop window frame divided into small panes with no glass, a worn wooden door beside it, a low stone step, a soot-darkened brick oven chimney rising above a single-storey tiled roof, two iron awning arms folded against the wall. About four and a half metres tall and six metres wide. Realistic proportions, naturalistic, weathered and lived-in, an old hill town on the Aegean coast of western Turkey, muted sun-bleached colours, realistic PBR materials, cinematic game asset, neutral even lighting, a single object on a plain background.",
+   "negative_prompt": "cartoon, chibi, toy, doll, cute, anime, plastic, glossy, low poly, stylized, fantasy, medieval castle, baked shadows, harsh lighting, ground plane, base plate, diorama base, multiple separate objects, people, text, letters, signage lettering, logo, watermark, cross, crescent, star",
+   "settings": {
+    "tool": "tripo_text_to_model",
+    "family": "hd",
+    "model_version": "the newest HD version the server lists at call time; record it",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 100000
+   },
+   "real_size_m": {
+    "h": 4.5,
+    "w": 6.0
+   },
+   "prompt_chars": 589
+  },
+  {
+   "id": "env_grocer_front",
+   "group": "facade",
+   "what": "the grocer's shop",
+   "prompt": "The street front of an old small-town grocery shop: a wide opening with a corrugated steel roller shutter rolled half-way up, a wooden door frame beside it, a faded striped canvas awning on two iron arms, a stone step, a plain wooden board above the opening with no lettering, a second storey with two shuttered windows above. About seven metres tall and five and a half metres wide. Realistic proportions, naturalistic, weathered and lived-in, an old hill town on the Aegean coast of western Turkey, muted sun-bleached colours, realistic PBR materials, cinematic game asset, neutral even lighting, a single object on a plain background.",
+   "negative_prompt": "cartoon, chibi, toy, doll, cute, anime, plastic, glossy, low poly, stylized, fantasy, medieval castle, baked shadows, harsh lighting, ground plane, base plate, diorama base, multiple separate objects, people, text, letters, signage lettering, logo, watermark, cross, crescent, star",
+   "settings": {
+    "tool": "tripo_text_to_model",
+    "family": "hd",
+    "model_version": "the newest HD version the server lists at call time; record it",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 100000
+   },
+   "real_size_m": {
+    "h": 7.0,
+    "w": 5.5
+   },
+   "prompt_chars": 637
+  },
+  {
+   "id": "env_teahouse_front",
+   "group": "facade",
+   "what": "the tea-house on the square",
+   "prompt": "The street front of an old town tea-house: a row of tall glazed wooden doors with empty panes, painted faded green, under a low tiled porch roof on thin wooden posts, a stone floor step, a chimney pipe through the wall. Single storey, about four metres tall and eight metres wide. Realistic proportions, naturalistic, weathered and lived-in, an old hill town on the Aegean coast of western Turkey, muted sun-bleached colours, realistic PBR materials, cinematic game asset, neutral even lighting, a single object on a plain background.",
+   "negative_prompt": "cartoon, chibi, toy, doll, cute, anime, plastic, glossy, low poly, stylized, fantasy, medieval castle, baked shadows, harsh lighting, ground plane, base plate, diorama base, multiple separate objects, people, text, letters, signage lettering, logo, watermark, cross, crescent, star",
+   "settings": {
+    "tool": "tripo_text_to_model",
+    "family": "hd",
+    "model_version": "the newest HD version the server lists at call time; record it",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 100000
+   },
+   "real_size_m": {
+    "h": 4.0,
+    "w": 8.0
+   },
+   "prompt_chars": 534
+  },
+  {
+   "id": "env_clock_tower",
+   "group": "landmark",
+   "what": "the stopped tower (we add our own hands at 5:17)",
+   "prompt": "A provincial stone clock tower of the late nineteenth century: a square shaft of pale cut stone with a small arched door at its foot, narrow slit windows, a stone balcony ring, a clock stage with a round blank white dial on each side and no clock hands, an open belfry with arched openings and a small bronze bell, a low pyramidal lead roof with a thin finial. About sixteen metres tall. Realistic proportions, naturalistic, weathered and lived-in, an old hill town on the Aegean coast of western Turkey, muted sun-bleached colours, realistic PBR materials, cinematic game asset, neutral even lighting, a single object on a plain background.",
+   "negative_prompt": "cartoon, chibi, toy, doll, cute, anime, plastic, glossy, low poly, stylized, fantasy, medieval castle, baked shadows, harsh lighting, ground plane, base plate, diorama base, multiple separate objects, people, text, letters, signage lettering, logo, watermark, cross, crescent, star",
+   "settings": {
+    "tool": "tripo_text_to_model",
+    "family": "hd",
+    "model_version": "the newest HD version the server lists at call time; record it",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 120000
+   },
+   "real_size_m": {
+    "h": 16.0
+   },
+   "prompt_chars": 641
+  },
+  {
+   "id": "env_garden_gate",
+   "group": "facade",
+   "what": "a garden wall with a gate (the blue door's cousin)",
+   "prompt": "A section of old rubble-stone garden wall about two and a half metres tall and six metres long with a weathered double wooden gate under a small tiled hood, a bougainvillea with magenta flowers spilling over the top of the wall, a stone bench built against the wall. Realistic proportions, naturalistic, weathered and lived-in, an old hill town on the Aegean coast of western Turkey, muted sun-bleached colours, realistic PBR materials, cinematic game asset, neutral even lighting, a single object on a plain background.",
+   "negative_prompt": "cartoon, chibi, toy, doll, cute, anime, plastic, glossy, low poly, stylized, fantasy, medieval castle, baked shadows, harsh lighting, ground plane, base plate, diorama base, multiple separate objects, people, text, letters, signage lettering, logo, watermark, cross, crescent, star",
+   "settings": {
+    "tool": "tripo_text_to_model",
+    "family": "hd",
+    "model_version": "the newest HD version the server lists at call time; record it",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 80000
+   },
+   "real_size_m": {
+    "h": 2.6,
+    "w": 6.0
+   },
+   "prompt_chars": 520
+  },
+  {
+   "id": "env_step_street",
+   "group": "terrain",
+   "what": "the street as a stair: depth going up the hill",
+   "prompt": "A flight of fifteen wide worn stone street steps climbing between two low rubble-stone side walls, the treads hollowed by feet, weeds in the joints, an old iron handrail along one side. About five metres wide and four metres of rise. Realistic proportions, naturalistic, weathered and lived-in, an old hill town on the Aegean coast of western Turkey, muted sun-bleached colours, realistic PBR materials, cinematic game asset, neutral even lighting, a single object on a plain background.",
+   "negative_prompt": "cartoon, chibi, toy, doll, cute, anime, plastic, glossy, low poly, stylized, fantasy, medieval castle, baked shadows, harsh lighting, ground plane, base plate, diorama base, multiple separate objects, people, text, letters, signage lettering, logo, watermark, cross, crescent, star",
+   "settings": {
+    "tool": "tripo_text_to_model",
+    "family": "hd",
+    "model_version": "the newest HD version the server lists at call time; record it",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 80000
+   },
+   "real_size_m": {
+    "w": 5.0,
+    "h": 4.0
+   },
+   "prompt_chars": 487
+  },
+  {
+   "id": "env_hill_block_a",
+   "group": "far",
+   "what": "a block of the town for the middle distance",
+   "prompt": "A compact cluster of eight old stone and plaster houses stepping up a steep slope, each two storeys with terracotta tiled roofs, chimneys, small shuttered windows, a narrow lane of steps between them, a few rooftop solar water heaters and television aerials. A single compact block about twenty-five metres wide. Realistic proportions, naturalistic, weathered and lived-in, an old hill town on the Aegean coast of western Turkey, muted sun-bleached colours, realistic PBR materials, cinematic game asset, neutral even lighting, a single object on a plain background.",
+   "negative_prompt": "cartoon, chibi, toy, doll, cute, anime, plastic, glossy, low poly, stylized, fantasy, medieval castle, baked shadows, harsh lighting, ground plane, base plate, diorama base, multiple separate objects, people, text, letters, signage lettering, logo, watermark, cross, crescent, star",
+   "settings": {
+    "tool": "tripo_text_to_model",
+    "family": "hd",
+    "model_version": "the newest HD version the server lists at call time; record it",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 120000
+   },
+   "real_size_m": {
+    "w": 25.0
+   },
+   "prompt_chars": 566
+  },
+  {
+   "id": "env_hill_block_b",
+   "group": "far",
+   "what": "a second block, so that the town does not repeat",
+   "prompt": "A compact row of six old Aegean town houses along a rising street seen from the front, mixed pale stone and ochre plaster, wooden bay windows, iron balconies, terracotta roofs at different heights, a walled garden with a fig tree at one end. A single compact block about thirty metres wide. Realistic proportions, naturalistic, weathered and lived-in, an old hill town on the Aegean coast of western Turkey, muted sun-bleached colours, realistic PBR materials, cinematic game asset, neutral even lighting, a single object on a plain background.",
+   "negative_prompt": "cartoon, chibi, toy, doll, cute, anime, plastic, glossy, low poly, stylized, fantasy, medieval castle, baked shadows, harsh lighting, ground plane, base plate, diorama base, multiple separate objects, people, text, letters, signage lettering, logo, watermark, cross, crescent, star",
+   "settings": {
+    "tool": "tripo_text_to_model",
+    "family": "hd",
+    "model_version": "the newest HD version the server lists at call time; record it",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 120000
+   },
+   "real_size_m": {
+    "w": 30.0
+   },
+   "prompt_chars": 544
+  },
+  {
+   "id": "env_lamp_post",
+   "group": "interactive",
+   "what": "the unit of level design: she strikes it alight and springs off its iron",
+   "prompt": "An old cast-iron street lamp post about four metres tall: a fluted iron column on a square stone base, a horizontal iron ladder bar below the head, a curved bracket carrying a four-sided lantern head with an iron cap and empty pane openings with no glass, a small iron crown finial. Realistic proportions, naturalistic, weathered and lived-in, an old hill town on the Aegean coast of western Turkey, muted sun-bleached colours, realistic PBR materials, cinematic game asset, neutral even lighting, a single object on a plain background.",
+   "negative_prompt": "cartoon, chibi, toy, doll, cute, anime, plastic, glossy, low poly, stylized, fantasy, medieval castle, baked shadows, harsh lighting, ground plane, base plate, diorama base, multiple separate objects, people, text, letters, signage lettering, logo, watermark, cross, crescent, star",
+   "settings": {
+    "tool": "tripo_text_to_model",
+    "family": "hd",
+    "model_version": "the newest HD version the server lists at call time; record it",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 50000
+   },
+   "real_size_m": {
+    "h": 4.0
+   },
+   "interactive": {
+    "kind": "strike",
+    "points": [
+     "port (the lantern's open pane)",
+     "bar",
+     "crown",
+     "bracket"
+    ],
+    "answers": "the flame catches at the hour of her pole; the head sways 4 degrees and settles; sparks of rust fall from the bar"
+   },
+   "prompt_chars": 536
+  },
+  {
+   "id": "env_wall_lantern_arm",
+   "group": "interactive",
+   "what": "a wall lamp on an iron arm",
+   "prompt": "An old wrought-iron wall bracket about eighty centimetres long with scroll work, carrying a hanging four-sided lantern with an iron cap and empty pane openings with no glass, mounted on a small square stone plate. Realistic proportions, naturalistic, weathered and lived-in, an old hill town on the Aegean coast of western Turkey, muted sun-bleached colours, realistic PBR materials, cinematic game asset, neutral even lighting, a single object on a plain background.",
+   "negative_prompt": "cartoon, chibi, toy, doll, cute, anime, plastic, glossy, low poly, stylized, fantasy, medieval castle, baked shadows, harsh lighting, ground plane, base plate, diorama base, multiple separate objects, people, text, letters, signage lettering, logo, watermark, cross, crescent, star",
+   "settings": {
+    "tool": "tripo_text_to_model",
+    "family": "hd",
+    "model_version": "the newest HD version the server lists at call time; record it",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 40000
+   },
+   "real_size_m": {
+    "w": 0.8
+   },
+   "interactive": {
+    "kind": "strike",
+    "points": [
+     "port",
+     "bracket"
+    ],
+    "answers": "kindles; the lantern swings on its hook and the light pool swings with it"
+   },
+   "prompt_chars": 467
+  },
+  {
+   "id": "env_shop_sign",
+   "group": "interactive",
+   "what": "a sign that swings when struck or in wind",
+   "prompt": "An old blank wooden shop sign board about ninety centimetres wide with a moulded frame and peeling paint and no lettering, hanging by two short chains from a wrought-iron wall bracket with a scroll end. Realistic proportions, naturalistic, weathered and lived-in, an old hill town on the Aegean coast of western Turkey, muted sun-bleached colours, realistic PBR materials, cinematic game asset, neutral even lighting, a single object on a plain background.",
+   "negative_prompt": "cartoon, chibi, toy, doll, cute, anime, plastic, glossy, low poly, stylized, fantasy, medieval castle, baked shadows, harsh lighting, ground plane, base plate, diorama base, multiple separate objects, people, text, letters, signage lettering, logo, watermark, cross, crescent, star",
+   "settings": {
+    "tool": "tripo_text_to_model",
+    "family": "hd",
+    "model_version": "the newest HD version the server lists at call time; record it",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 30000
+   },
+   "real_size_m": {
+    "w": 0.9
+   },
+   "interactive": {
+    "kind": "strike",
+    "points": [
+     "board"
+    ],
+    "answers": "swings and creaks, a pendulum of about one second; its shadow swings across the wall"
+   },
+   "prompt_chars": 456
+  },
+  {
+   "id": "env_bell_bracket",
+   "group": "interactive",
+   "what": "a small bell: one of the tower's notes",
+   "prompt": "A small old bronze bell about thirty centimetres tall with a green patina hanging from a wrought-iron wall bracket, with an iron clapper and a short pull chain ending in a ring. Realistic proportions, naturalistic, weathered and lived-in, an old hill town on the Aegean coast of western Turkey, muted sun-bleached colours, realistic PBR materials, cinematic game asset, neutral even lighting, a single object on a plain background.",
+   "negative_prompt": "cartoon, chibi, toy, doll, cute, anime, plastic, glossy, low poly, stylized, fantasy, medieval castle, baked shadows, harsh lighting, ground plane, base plate, diorama base, multiple separate objects, people, text, letters, signage lettering, logo, watermark, cross, crescent, star",
+   "settings": {
+    "tool": "tripo_text_to_model",
+    "family": "hd",
+    "model_version": "the newest HD version the server lists at call time; record it",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 30000
+   },
+   "real_size_m": {
+    "h": 0.3
+   },
+   "interactive": {
+    "kind": "strike",
+    "points": [
+     "bell"
+    ],
+    "answers": "rings one note of the tower's chime; pigeons lift from the nearest roof"
+   },
+   "prompt_chars": 431
+  },
+  {
+   "id": "env_shutters_pair",
+   "group": "interactive",
+   "what": "shutters that open and close with a household's hour",
+   "prompt": "A pair of old wooden louvred window shutters, each leaf about one hundred and forty centimetres tall and fifty-five wide, faded green paint flaking to grey wood, iron strap hinges and a small iron hook latch, shown fully open and flat. Realistic proportions, naturalistic, weathered and lived-in, an old hill town on the Aegean coast of western Turkey, muted sun-bleached colours, realistic PBR materials, cinematic game asset, neutral even lighting, a single object on a plain background.",
+   "negative_prompt": "cartoon, chibi, toy, doll, cute, anime, plastic, glossy, low poly, stylized, fantasy, medieval castle, baked shadows, harsh lighting, ground plane, base plate, diorama base, multiple separate objects, people, text, letters, signage lettering, logo, watermark, cross, crescent, star",
+   "settings": {
+    "tool": "tripo_text_to_model",
+    "family": "hd",
+    "model_version": "the newest HD version the server lists at call time; record it",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 30000
+   },
+   "real_size_m": {
+    "h": 1.4
+   },
+   "interactive": {
+    "kind": "routine",
+    "answers": "open at the household's morning hour, close at its evening hour; one leaf bangs once when a breath of four links passes"
+   },
+   "prompt_chars": 489
+  },
+  {
+   "id": "env_awning_arm",
+   "group": "interactive",
+   "what": "an awning that is cranked out by day",
+   "prompt": "A faded striped canvas shop awning about three metres wide, rolled half out on two folding wrought-iron arms with a hand crank and a long iron crank rod, with a scalloped valance and no lettering. Realistic proportions, naturalistic, weathered and lived-in, an old hill town on the Aegean coast of western Turkey, muted sun-bleached colours, realistic PBR materials, cinematic game asset, neutral even lighting, a single object on a plain background.",
+   "negative_prompt": "cartoon, chibi, toy, doll, cute, anime, plastic, glossy, low poly, stylized, fantasy, medieval castle, baked shadows, harsh lighting, ground plane, base plate, diorama base, multiple separate objects, people, text, letters, signage lettering, logo, watermark, cross, crescent, star",
+   "settings": {
+    "tool": "tripo_text_to_model",
+    "family": "hd",
+    "model_version": "the newest HD version the server lists at call time; record it",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 40000
+   },
+   "real_size_m": {
+    "w": 3.0
+   },
+   "interactive": {
+    "kind": "routine+strike",
+    "points": [
+     "arm"
+    ],
+    "answers": "the arms are iron she can plant on; the canvas dips and springs back"
+   },
+   "prompt_chars": 450
+  },
+  {
+   "id": "env_bollard_chain",
+   "group": "interactive",
+   "what": "low iron to spring from",
+   "prompt": "A short weathered stone street bollard about seventy centimetres tall with a rounded top and a heavy rusted iron ring set in its side, a short length of old iron chain hanging from the ring. Realistic proportions, naturalistic, weathered and lived-in, an old hill town on the Aegean coast of western Turkey, muted sun-bleached colours, realistic PBR materials, cinematic game asset, neutral even lighting, a single object on a plain background.",
+   "negative_prompt": "cartoon, chibi, toy, doll, cute, anime, plastic, glossy, low poly, stylized, fantasy, medieval castle, baked shadows, harsh lighting, ground plane, base plate, diorama base, multiple separate objects, people, text, letters, signage lettering, logo, watermark, cross, crescent, star",
+   "settings": {
+    "tool": "tripo_text_to_model",
+    "family": "hd",
+    "model_version": "the newest HD version the server lists at call time; record it",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 20000
+   },
+   "real_size_m": {
+    "h": 0.7
+   },
+   "interactive": {
+    "kind": "plant",
+    "points": [
+     "ring",
+     "top"
+    ],
+    "answers": "the ring clinks; dust jumps from the base"
+   },
+   "prompt_chars": 444
+  },
+  {
+   "id": "env_olive_tree",
+   "group": "life",
+   "what": "an old olive at a garden corner",
+   "prompt": "A very old olive tree with a massive twisted hollow trunk of grey furrowed bark and a broad low crown of small silver-green leaves, a few dark olives. About five metres tall. Realistic proportions, naturalistic, weathered and lived-in, an old hill town on the Aegean coast of western Turkey, muted sun-bleached colours, realistic PBR materials, cinematic game asset, neutral even lighting, a single object on a plain background.",
+   "negative_prompt": "cartoon, chibi, toy, doll, cute, anime, plastic, glossy, low poly, stylized, fantasy, medieval castle, baked shadows, harsh lighting, ground plane, base plate, diorama base, multiple separate objects, people, text, letters, signage lettering, logo, watermark, cross, crescent, star",
+   "settings": {
+    "tool": "tripo_text_to_model",
+    "family": "hd",
+    "model_version": "the newest HD version the server lists at call time; record it",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 100000
+   },
+   "real_size_m": {
+    "h": 5.0
+   },
+   "prompt_chars": 428
+  },
+  {
+   "id": "env_cypress",
+   "group": "life",
+   "what": "the dark vertical of every Aegean graveyard and garden",
+   "prompt": "A tall narrow Mediterranean cypress tree with dense dark green foliage in a tight column and a slender grey-brown trunk visible at the base. About eleven metres tall. Realistic proportions, naturalistic, weathered and lived-in, an old hill town on the Aegean coast of western Turkey, muted sun-bleached colours, realistic PBR materials, cinematic game asset, neutral even lighting, a single object on a plain background.",
+   "negative_prompt": "cartoon, chibi, toy, doll, cute, anime, plastic, glossy, low poly, stylized, fantasy, medieval castle, baked shadows, harsh lighting, ground plane, base plate, diorama base, multiple separate objects, people, text, letters, signage lettering, logo, watermark, cross, crescent, star",
+   "settings": {
+    "tool": "tripo_text_to_model",
+    "family": "hd",
+    "model_version": "the newest HD version the server lists at call time; record it",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 80000
+   },
+   "real_size_m": {
+    "h": 11.0
+   },
+   "prompt_chars": 420
+  },
+  {
+   "id": "env_vine_arbor",
+   "group": "life",
+   "what": "a grape arbor over a doorstep",
+   "prompt": "A small old grape arbor: four rough wooden posts and a lattice of poles about three metres wide and two and a half metres tall, carrying a thick old grape vine with yellowing autumn leaves and a few dried bunches. Realistic proportions, naturalistic, weathered and lived-in, an old hill town on the Aegean coast of western Turkey, muted sun-bleached colours, realistic PBR materials, cinematic game asset, neutral even lighting, a single object on a plain background.",
+   "negative_prompt": "cartoon, chibi, toy, doll, cute, anime, plastic, glossy, low poly, stylized, fantasy, medieval castle, baked shadows, harsh lighting, ground plane, base plate, diorama base, multiple separate objects, people, text, letters, signage lettering, logo, watermark, cross, crescent, star",
+   "settings": {
+    "tool": "tripo_text_to_model",
+    "family": "hd",
+    "model_version": "the newest HD version the server lists at call time; record it",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 80000
+   },
+   "real_size_m": {
+    "w": 3.0,
+    "h": 2.5
+   },
+   "prompt_chars": 467
+  },
+  {
+   "id": "env_tea_table_chairs",
+   "group": "life",
+   "what": "the evening's furniture",
+   "prompt": "A small old square wooden tea-house table with a worn top and two old wooden chairs with woven rush seats pushed against it, one chair slightly turned, as one group. Realistic proportions, naturalistic, weathered and lived-in, an old hill town on the Aegean coast of western Turkey, muted sun-bleached colours, realistic PBR materials, cinematic game asset, neutral even lighting, a single object on a plain background.",
+   "negative_prompt": "cartoon, chibi, toy, doll, cute, anime, plastic, glossy, low poly, stylized, fantasy, medieval castle, baked shadows, harsh lighting, ground plane, base plate, diorama base, multiple separate objects, people, text, letters, signage lettering, logo, watermark, cross, crescent, star",
+   "settings": {
+    "tool": "tripo_text_to_model",
+    "family": "hd",
+    "model_version": "the newest HD version the server lists at call time; record it",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 40000
+   },
+   "real_size_m": {
+    "w": 1.6
+   },
+   "prompt_chars": 419
+  },
+  {
+   "id": "env_roof_solar_aerial",
+   "group": "life",
+   "what": "the year on the roofs",
+   "prompt": "A rooftop solar water heater of the kind common on Turkish houses: a tilted flat glass collector panel with a horizontal cylindrical steel tank above it on a thin angle-iron frame, with pipes, and beside it a tall thin aluminium television aerial on a pole with guy wires. Realistic proportions, naturalistic, weathered and lived-in, an old hill town on the Aegean coast of western Turkey, muted sun-bleached colours, realistic PBR materials, cinematic game asset, neutral even lighting, a single object on a plain background.",
+   "negative_prompt": "cartoon, chibi, toy, doll, cute, anime, plastic, glossy, low poly, stylized, fantasy, medieval castle, baked shadows, harsh lighting, ground plane, base plate, diorama base, multiple separate objects, people, text, letters, signage lettering, logo, watermark, cross, crescent, star",
+   "settings": {
+    "tool": "tripo_text_to_model",
+    "family": "hd",
+    "model_version": "the newest HD version the server lists at call time; record it",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 40000
+   },
+   "real_size_m": {
+    "w": 2.0
+   },
+   "prompt_chars": 526
+  },
+  {
+   "id": "env_moped",
+   "group": "life",
+   "what": "something of the 2000s parked by a wall",
+   "prompt": "An old small step-through moped of the nineteen-nineties with faded red paint, a worn black seat, a wire basket on the front and a plastic crate tied to the rear rack, standing on its centre stand, dusty. Realistic proportions, naturalistic, weathered and lived-in, an old hill town on the Aegean coast of western Turkey, muted sun-bleached colours, realistic PBR materials, cinematic game asset, neutral even lighting, a single object on a plain background.",
+   "negative_prompt": "cartoon, chibi, toy, doll, cute, anime, plastic, glossy, low poly, stylized, fantasy, medieval castle, baked shadows, harsh lighting, ground plane, base plate, diorama base, multiple separate objects, people, text, letters, signage lettering, logo, watermark, cross, crescent, star",
+   "settings": {
+    "tool": "tripo_text_to_model",
+    "family": "hd",
+    "model_version": "the newest HD version the server lists at call time; record it",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 60000
+   },
+   "real_size_m": {
+    "w": 1.8
+   },
+   "prompt_chars": 458
+  }
+ ],
+ "gate0": "From the server preview, one retry with a new seed (never more than one per asset, at most six in the round) if: it is not one object; it has a base plate or ground slab that cannot be cut off; it is a toy or a cartoon; it carries lettering, a cross, a crescent or a star; a facade is a whole free-standing building seen from a corner instead of a street front; a 'no glass' opening came back as a white painted pane (note it, do not retry for that alone).",
+ "plan": {
+  "calls": "24 text-to-model calls at HD with detailed texture, at most 6 retries, no rig calls; export calls only if the tool needs them to hand over a GLB.",
+  "order": "facades and the tower first (the frame cannot be judged without them), then the interactive pieces, then life.",
+  "files": "pipeline/_explore/street_kit/round1/<id>/model.glb + model_preview.webp (+ model_retry.*); manifest.json; every file under 8 MB or out of git under _big/."
+ }
+}

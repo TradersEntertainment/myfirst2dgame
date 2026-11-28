@@ -104,8 +104,9 @@ def fake_board(root, cid, round2=True, with_night=True):
         jpg('world_night_3x.jpg', (300, 300), (30, 30, 40))
     if round2:
         meta['key'].update({'frame': 'round 2 cover (key.render_cover)', 'camera': {'lens_mm': 70, 'fstop': 2.8, 'height_m': 0.5},
-                            'crop2x': 'key_2x.jpg', 'face_px_tall': 150, 'size': [1920, 1080], 'standins_built': ['scarf', 'watch']})
-        jpg('key_2x.jpg', (1920, 1080), (60, 40, 30))
+                            'close': 'key_close.jpg', 'close_factor': 1.5, 'face_px_tall': 150, 'size': [1920, 1080],
+                            'standins_built': ['scarf', 'watch']})
+        jpg('key_close.jpg', (1920, 1080), (60, 40, 30))
         for h in ('noon', 'midwall'):
             jpg('world_%s_full.jpg' % h, (1920, 1080), (150, 150, 140))
             meta['world'][h] = {'full': 'world_%s_full.jpg' % h, 'figure_px_tall': 194.0, 'crop_centre_px': [780.0, 660.0],

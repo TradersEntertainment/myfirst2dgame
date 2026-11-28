@@ -158,11 +158,12 @@ def n_parapet(item, spec):
     out = [p.done()]
     out[0]['anchor'] = np.array([cx, cy, g])
     # cypress near the right edge (just inside the frame), plane trunk + branch at the top-left
-    c1 = (cx + 8.6 * rx - 3.0 * fx, cy + 8.6 * ry - 3.0 * fy)
-    cyp = world.cypress(rng_for('pcyp'), c1[0], c1[1], 15.0)
-    cyp['verts'][:, 2] += g - ground_h(*c1)
-    cyp['framer'] = True
-    out.append(cyp)
+    if item.get('cypress', True):
+        c1 = (cx + 8.6 * rx - 3.0 * fx, cy + 8.6 * ry - 3.0 * fy)
+        cyp = world.cypress(rng_for('pcyp'), c1[0], c1[1], 15.0)
+        cyp['verts'][:, 2] += g - ground_h(*c1)
+        cyp['framer'] = True
+        out.append(cyp)
     pl = Part('planebranch', (cx, cy, g + 10))
     # the plane's lowest branch entering the top-left corner: a few late leaves on twigs, not a cloud
     bx, by = cx - 8.5 * rx - 9 * fx, cy - 8.5 * ry - 9 * fy
@@ -179,7 +180,8 @@ def n_parapet(item, spec):
     pl.add(v, f, (0.16, 0.14, 0.12))
     plo = pl.done()
     plo['framer'] = True
-    out.append(plo)
+    if item.get('branch', True):
+        out.append(plo)
     if item.get('lale'):
         out.append(_lale_seated(cx, cy, g, rx, ry, fx, fy, item.get('lale_at', 2.7), item.get('lale_faces', 1)))
     for k, (u, hgt) in enumerate(item.get('figures', [])):
@@ -395,3 +397,41 @@ def _standing(rng, x, y, g, rx, ry, fx, fy, height):
         v, f = blob(*P(0, 0.84 * h), 0.12 * s_, 0.11 * s_, 0.06 * h, rng, sub=1, rough=0.2)
         p.add(v, f, (0.07, 0.06, 0.06))
     return p.done()
+
+
+# ---------------------------------------------------------------------------------------------
+# round 3, picture D: inside the belfry, looking east at the last sunrise (14 Nov 2004, 06:58)
+# ---------------------------------------------------------------------------------------------
+
+def n_belfry(item, spec):
+    """The tower's open belfry seen from inside (world.tower's dimensions: floor at the square + 17.35 m,
+    four corner piers 0.5 m square to + 19.95 m, the cornice band above).  Four piers, a sill wall 0.95 m
+    on every face, the lintel band; the rail along the east sill where her hands rest; the crank's nail on
+    the NE pier.  No cross, star or crescent anywhere: piers and plain bands only (P19)."""
+    g = item.get('ground', 160.0)
+    f0 = g + 17.35
+    p = Part('belfry', (0.0, 0.0, f0 + 1.3))
+    stone = (0.30, 0.28, 0.25)
+    for sx in (-1.6, 1.6):
+        for sy in (-1.6, 1.6):
+            v, f_, _ = box(sx, sy, f0, 0.55, 0.55, 2.62)
+            p.add(v, f_, stone)
+    # sill walls (0.95 m) on the four faces, 0.3 m thick, with a worn coping
+    for (cx, cy, w, d) in ((1.72, 0.0, 0.3, 3.2), (-1.72, 0.0, 0.3, 3.2), (0.0, 1.72, 3.2, 0.3), (0.0, -1.72, 3.2, 0.3)):
+        v, f_, _ = box(cx, cy, f0, w, d, 0.95)
+        p.add(v, f_, (0.27, 0.25, 0.23))
+        v, f_, _ = box(cx, cy, f0 + 0.95, w + 0.06, d + 0.06, 0.07)
+        p.add(v, f_, (0.36, 0.34, 0.31))
+    # the lintel band and the cornice above the openings
+    for (cx, cy, w, d) in ((1.72, 0.0, 0.4, 3.75), (-1.72, 0.0, 0.4, 3.75), (0.0, 1.72, 3.75, 0.4), (0.0, -1.72, 3.75, 0.4)):
+        v, f_, _ = box(cx, cy, f0 + 2.62, w, d, 0.55)
+        p.add(v, f_, stone)
+    # the floor (boards) and the iron rail along the east sill (her hands' place)
+    v, f_ = quad((-1.9, -1.9, f0), (1.9, -1.9, f0), (1.9, 1.9, f0), (-1.9, 1.9, f0))
+    p.add(v, f_, (0.18, 0.15, 0.12))
+    v, f_, _ = box(1.55, 0.0, f0 + 1.06, 0.05, 2.7, 0.05)
+    p.add(v, f_, (0.06, 0.06, 0.06))
+    out = p.done()
+    out['anchor'] = np.array([0.0, 0.0, f0 + 1.3])
+    out['framer'] = True
+    return [out]

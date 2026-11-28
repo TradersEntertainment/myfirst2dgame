@@ -1,0 +1,107 @@
+{
+ "format": "charmotion-pose/1",
+ "name": "cloth_v2_jump_land_late",
+ "about": "3 frames (60 Hz) after touch-down: the hem still half up (10 deg), coming down now (lale-body v2, 2026-11-28; springs add lag on top; hem angles summed down the chain) [fronts: bone 1 forward x0.25 because the thigh driver (core_requests R7) lifts it with the knee]",
+ "fk": {
+  "coat_fl_01": [
+   1.25,
+   0.0,
+   2.0
+  ],
+  "coat_fl_02": [
+   3.0,
+   0.0,
+   0.0
+  ],
+  "coat_fl_03": [
+   2.0,
+   0.0,
+   0.0
+  ],
+  "coat_fl_04": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "coat_fr_01": [
+   1.25,
+   0.0,
+   -2.0
+  ],
+  "coat_fr_02": [
+   3.0,
+   0.0,
+   0.0
+  ],
+  "coat_fr_03": [
+   2.0,
+   0.0,
+   0.0
+  ],
+  "coat_fr_04": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "coat_bl_01": [
+   -5.0,
+   0.0,
+   1.0
+  ],
+  "coat_bl_02": [
+   -3.0,
+   0.0,
+   0.0
+  ],
+  "coat_bl_03": [
+   -2.0,
+   0.0,
+   0.0
+  ],
+  "coat_bl_04": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "coat_br_01": [
+   -5.0,
+   0.0,
+   -1.0
+  ],
+  "coat_br_02": [
+   -3.0,
+   0.0,
+   0.0
+  ],
+  "coat_br_03": [
+   -2.0,
+   0.0,
+   0.0
+  ],
+  "coat_br_04": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "braid_01": [
+   -12.0,
+   0.0,
+   0.0
+  ],
+  "braid_02": [
+   -6.0,
+   0.0,
+   0.0
+  ],
+  "braid_03": [
+   -2.0,
+   0.0,
+   0.0
+  ],
+  "braid_04": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ }
+}

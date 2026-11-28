@@ -7,15 +7,13 @@
  "device": "CPU",
  "quality_mul": 1.0,
  "files": {
-  "F5": "/home/user/myfirst2dgame/previews/character/surreal/mermer/F5_turnaround.jpg",
-  "F6": "/home/user/myfirst2dgame/previews/character/surreal/mermer/F6_head.jpg"
+  "F4": "/home/user/myfirst2dgame/previews/character/surreal/mermer/F4_cover.jpg"
  },
  "sheet": "/home/user/myfirst2dgame/previews/character/surreal/mermer/sheet.jpg",
  "render_s": {
-  "F5": 43.9,
-  "F6": 31.8
+  "F4": 79.3
  },
- "total_s": 78.7,
+ "total_s": 81.5,
  "measured": {},
  "joint_notes": {
   "stand": [],
@@ -26,14 +24,9 @@
   "turn": []
  },
  "log": [
-  "rendered F5_front.png 240x540 8 spp in 10.4 s",
-  "rendered F5_side.png 240x540 8 spp in 9.7 s",
-  "rendered F5_back.png 240x540 8 spp in 11.0 s",
-  "rendered F5_three-quarter.png 240x540 8 spp in 12.8 s",
-  "F5 done in 44.9 s (render 43.9 s)",
-  "rendered F6_plain.png 384x432 12 spp in 16.0 s",
-  "rendered F6_flame.png 384x432 12 spp in 15.8 s",
-  "F6 done in 33.4 s (render 31.8 s)",
-  "all frames in 78.7 s (draft)"
+  "F4: flame at 58%, 72%; head at 60%, 34% of the frame",
+  "rendered F4.png 640x800 16 spp in 79.3 s",
+  "F4 done in 80.8 s (render 79.3 s)",
+  "all frames in 81.5 s (draft)"
  ]
 }

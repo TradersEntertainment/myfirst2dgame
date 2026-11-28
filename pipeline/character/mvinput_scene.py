@@ -30,10 +30,12 @@ LOG = []
 _GPU = None
 
 BACKDROP = '#808080'
-# the turntable angle of each generator view: the figure is turned by this many degrees about Z in
-# front of a camera that stands on -Y. 'left' shows HER left side (the camera stands on her left; her
-# face points to the left edge of the picture); 'right' shows her right side.
-VIEW_YAW = {'front': 0.0, 'left': 90.0, 'back': 180.0, 'right': 270.0}
+# the turntable angle of each generator view: the figure is turned by this many degrees about Z (counter-
+# clockwise seen from above) in front of a camera that stands on -Y. At 90 her front points to screen
+# right and the camera sees her RIGHT side; at 270 she faces screen left and it sees her LEFT side.
+# 'left' is the view of HER left side, 'right' the view of her right side.
+VIEW_YAW = {'front': 0.0, 'left': 270.0, 'back': 180.0, 'right': 90.0}
+GAME_YAW = 65.0     # how the board's world frames stand her: facing screen right, turned 25 deg to the camera
 
 
 def log(msg):

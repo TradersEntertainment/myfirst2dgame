@@ -1,0 +1,29 @@
+Caveat: each strip is 2400x284 and each figure is only about 100 px tall, so I can't make out fine detail like individual hair strands or cloth folds. The judgments below are based on overall shape and silhouette.
+
+1. What happens in each picture
+- 1.png (10 frames): A slim figure runs to the right in a full stride cycle. They wear a long dark coat, a red scarf and boots, with arms bent and fists near the waist. A small gold disc sits at hip level on the coat.
+- 2.png (10 frames): The same run cycle, with the same pose, stride and timing as 1. The figure looks like it is running into wind, or running faster, because everything trails strongly behind.
+- 3.png (12 frames): The figure starts high, comes down from a jump or leap, and drops into a crouched, braced landing that it holds through the last frames. The first five frames are airborne or descending, and from about frame 6 they are low and hunched.
+- 4.png (12 frames): The same jump-and-land as 3, with the same body path. The figure comes down and settles into the same crouch.
+
+2. How the hair and clothing move
+- 1: The hair is a short ponytail or a pair of strands at the back of the head. They bob and change angle a little with each footfall. The coat hem swings and flares differently in each frame: it opens wide when the legs spread (frames 4, 7, 8) and closes when the legs pass each other (frames 2, 5). The scarf ends hang down the chest and shift slightly.
+- 2: The hair is a long, thin strand that sticks out straight behind the head, almost level, and keeps nearly the same shape in all 10 frames. The coat is pushed back into one long, flat, horizontal tail behind the legs, and that tail barely changes as the legs cycle. The scarf behaves about the same as in 1.
+- 3: During the fall (frames 1-5) the hair curls up and back like an antenna and keeps almost the same curl the whole way down. After the landing it is no longer visible. The coat streams back and sideways while airborne, then hangs straight down around the crouch, with little of the swing or settling you'd expect after an impact.
+- 4: The hair stays close to the head and hangs down; it never stands up. The coat is fairly still in the air. It then flares outward around frame 5, when the body lands, and settles and wraps around the legs as they crouch (frames 6-12).
+
+3. The person and their mood
+The figure looks like a young person, probably a young woman, maybe a teenager, in a heavy winter coat and scarf, like a stylized game or film character. The hunched shoulders, tucked arms and fast stride make them seem urgent or tense, as if they are fleeing, sneaking or rushing somewhere cold. The crouched landing in 3 and 4 reads as alert and defensive rather than playful.
+
+4. Which one in each pair looks more real
+- 1 vs 2: 1 looks more like real hair and cloth. Its coat responds to the legs on every step, opening and closing with a lag, and the hair bounces with each footfall. Real fabric and hair react to the body's motion all the time. In 2 the hair is a stiff wire that holds one fixed shape, and the coat is a rigid sheet stuck straight out behind. Neither responds to the stride, so they look like rubber or wire held in a constant wind, not loose material.
+- 3 vs 4: 4 looks more real. Its coat stays fairly quiet while falling, then flares at the moment of impact and settles over the next few frames, which is how heavy cloth carries momentum. Its hair hangs with gravity. In 3 the hair keeps one fixed upward curl all the way down, like a bent wire. The coat trails stiffly in the air and then drops into place without bouncing or settling, which looks more rubbery.
+
+5. Things that look wrong or unnatural
+- 2, frames 1-3 and the last frame (tenth from the left): The gold disc is cut off and shows only as a half-circle or partial shape. It looks like the coat is passing through it.
+- 2, all frames: The hair strand and the coat tail stay frozen in the same horizontal pose, which doesn't match the running motion.
+- 3, frames 1-5: The hair keeps the same stiff upward curl throughout the fall.
+- 3, frames 7-12: The gold disc is half-hidden inside the coat, so it looks like the coat is passing through it.
+- 4, sixth and seventh from the left: The gold disc fades out and looks like it is showing through the coat, then comes back clearly from the eighth frame on.
+- 1, eighth and ninth from the left: The gold disc looks dim or partly covered for a moment, but this is minor compared with 2.
+- 1: I didn't see anything else clearly wrong.

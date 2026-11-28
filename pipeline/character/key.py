@@ -12,7 +12,8 @@ HER? A film still, not the game camera:
   her face (the film set's cheat that keeps a face readable beside a hand 6 cm from the flame: the same
   source, the same shadows, more of it towards the face). Nothing on her gives off light of its own:
   the figure's materials are checked, and a lights-off render is measured;
-- a faint cold sky, a low moon, and a thin cool rim on her back edge and the braid loop;
+- a faint cold sky, a moon from behind her back that rakes along the wall (her face is on its dark
+  side), and a thin cool rim on her back edge and the braid loop;
 - behind her, out of focus, a real place: a lime-washed wall with closed louvred shutters, a plank
   door and its stone step, on wet cobbles;
 - our stand-ins: the narrow red band low at the collarbones, the doubled braid loop, the steel fob
@@ -40,6 +41,11 @@ MATCH_LEN = 0.050
 
 def _fig(v, n=3):
     return Vector([float(a) for a in v][:n] + [0.0] * (3 - min(n, len(v))))
+
+
+def json_copy(d):
+    import json
+    return json.loads(json.dumps(d))
 
 
 def pinch(F, pose, hand='hand_r', gap=0.012):
@@ -77,15 +83,10 @@ def pinch(F, pose, hand='hand_r', gap=0.012):
     return d
 
 
-def json_copy(d):
-    import json
-    return json.loads(json.dumps(d))
-
-
 def match_in_fingers(F, hand='hand_r', lit=True):
-    """A 45 mm match pinched between thumb and forefinger of `hand`, upright (the way she holds a
+    """A 50 mm match pinched between thumb and forefinger of `hand`, upright (the way she holds a
     syringe): the stick starts 12 mm below the pinch, the flame burns on its head. Returns
-    (objects, flame point, pinch point). No light is made here."""
+    (objects, flame point, pinch point). No light is made here: the cover puts its light AT the flame."""
     k = F.height / 1.66
     s = hand[-1]
     tt, it = posemod.fingertip(F, 'thumb', s), posemod.fingertip(F, 'index', s)
@@ -172,10 +173,11 @@ def solve_frame(cam, eyes, flame, ground, res, lens=70.0, cam_z=0.5, eyes_y=0.20
 def render_cover(F, pose, path, res=(1920, 1080), samples=24, log=None, standins=('scarf', 'braid', 'watch', 'lighter', 'pole'),
                  yaw=47.0, lens=70.0, cam_z=0.50, eyes_y=0.20, ground_y=0.95, flame_x=0.58, fstop=2.8,
                  match_w=0.3, face_w=24.0, face_cone=40.0, sky=0.9, moon=0.9, rim_w=26.0, exposure=0.9,
-                 wall_back=2.8, glow=0.0, crop2x=None, check_self_light=True):
+                 wall_back=2.8, glow=0.0, close=None, check_self_light=True):
     """Pose her, build the match, the cupped hand, the tortoise, the stand-ins, the place and the light,
-    solve the frame and render it. `crop2x`: a path for a second render at twice the focal length
-    centred between her face and the flame (rendered, not enlarged). Returns the measured numbers."""
+    solve the frame and render it. `close`: a path for a second render of her face and hands, the same
+    camera at a longer focal length (up to twice: as long as keeps her eyes and the flame both well
+    inside the frame), rendered, not enlarged. Returns the measured numbers."""
     log = log if log is not None else []
     k = F.height / 1.66
     C = pose.get('cover', {})
@@ -197,18 +199,18 @@ def render_cover(F, pose, path, res=(1920, 1080), samples=24, log=None, standins
     from scipy.spatial import cKDTree
     her = stage.world_points(F.meshes)
     her = cKDTree(her[her[:, 2] < 0.45 * k])
-    gap = float(C.get('lantern_gap', 0.10)) * k
+    lgap = float(C.get('lantern_gap', 0.10)) * k
     for _ in range(14):                      # never inside her coat: he steps away along lantern_dir until he is clear of her
-        want_xy = Vector(flame) + ld * gap
+        want_xy = Vector(flame) + ld * lgap
         pair.location = (want_xy.x - float(lflame0[0]), want_xy.y - float(lflame0[1]), 0.0)
         bpy.context.view_layer.update()
         clear = float(her.query(stage.world_points([o for o in tobjs if o.type == 'MESH']))[0].min())
         if clear >= 0.02 * k:
             break
-        gap += 0.02 * k
+        lgap += 0.02 * k
     lflame = np.array(lflame0) + np.array([pair.location.x, pair.location.y, 0.0])
     made['tortoise'] = [pair] + tobjs
-    log.append('cover: the tortoise stands %.0f cm clear of her (the lantern %.0f cm along from the match)' % (clear * 100, gap * 100))
+    log.append('cover: the tortoise stands %.0f cm clear of her (the lantern %.0f cm along from the match)' % (clear * 100, lgap * 100))
     log.append('cover: the match burns %.0f cm above the cobbles, %.0f cm from the lantern\'s wick (which is at %.0f cm)' % (
         flame.z * 100, (Vector(flame) - Vector(lflame)).length * 100, lflame[2] * 100))
     # our stand-ins on her, and the two things on the cobbles
@@ -300,12 +302,15 @@ def render_cover(F, pose, path, res=(1920, 1080), samples=24, log=None, standins
         out['self_light_peak'] = round(stage.lights_off_peak(hide=flames), 4)
         log.append('cover: lights-off check, brightest pixel %.3f (0 = nothing on her or around her gives off light of its own)' % out['self_light_peak'])
     stage.render(path, res, samples, exposure=exposure)
-    if crop2x:
-        centre = eyes_w.lerp(flame_w, 0.42)
-        cd.lens = lens * 2.0
-        stage.solve_shift(cam, centre, (res[0] / 2.0, res[1] / 2.0), res)
-        stage.render(crop2x, res, samples, exposure=exposure)
+    if close:
+        span = abs(fr['flame_px'][1] - fr['eyes_px'][1]) / float(res[1])       # eyes to flame, as a share of the frame's height
+        factor = max(1.0, min(2.0, 0.60 / max(span, 1e-3)))                     # after it: eyes near 22 %, the flame near 82 %
+        cd.lens = lens * factor
+        stage.solve_shift(cam, eyes_w.lerp(flame_w, 0.47), (res[0] / 2.0, res[1] * 0.50), res)
+        stage.render(close, res, samples, exposure=exposure)
         cd.lens = lens
+        out['close_factor'] = round(factor, 2)
+        log.append('cover: the close frame of her face and hands is the same camera at %.2f times the focal length' % factor)
     return out
 
 

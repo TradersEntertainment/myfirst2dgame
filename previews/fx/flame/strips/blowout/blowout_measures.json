@@ -1,92 +1,104 @@
 {
  "name": "blowout",
- "frames": 60,
- "fps": 15,
+ "frames": 120,
+ "fps": 30,
  "regions": {
   "flame": [
-   0.355,
-   0.3383458646616541,
+   0.55,
+   0.31203007518796994,
    0.685,
-   0.706766917293233
+   0.42105263157894735
   ],
   "wall": [
    0.03,
-   0.40255639097744367,
+   0.24654135338345867,
    0.16,
-   0.6425563909774437
+   0.48654135338345866
   ]
  },
  "strip_sheet": "/home/user/myfirst2dgame/previews/fx/flame/strips/blowout/blowout_strip_report.jpg",
  "flicker": {
   "flame": {
-   "peak_hz": 0.0546072420639345,
-   "peak_amp": 0.0641112414505415,
-   "mean": 0.05478319393735342,
-   "idle_amp": 0.21470758911922433
+   "peak_hz": 0.05639155884052069,
+   "peak_amp": 0.06614317382884884,
+   "mean": 0.05553123121161156,
+   "idle_amp": 0.2529535013783974
   },
   "wall": {
-   "peak_hz": 0.05343667617265707,
-   "peak_amp": 0.04153373387907817,
-   "mean": 0.039089537226665964,
-   "idle_amp": 0.1817636905718217
+   "peak_hz": 0.053241427876959735,
+   "peak_amp": 0.0180161760193226,
+   "mean": 0.03044806296891429,
+   "idle_amp": 0.11349094142193059
   },
-  "correlation": 0.9972677642365798
+  "correlation": 0.9826203119510837
  },
  "flicker_sheet": "/home/user/myfirst2dgame/previews/fx/flame/strips/blowout/blowout_flicker_report.jpg",
  "flicker_checks": [
   [
    "flame idle 0.5-3 Hz amplitude",
-   0.21470758911922433,
+   0.2529535013783974,
    false
   ],
   [
    "wall idle 0.5-3 Hz amplitude",
-   0.1817636905718217,
+   0.11349094142193059,
    false
   ],
   [
    "corr flame / wall",
-   0.9972677642365798,
+   0.9826203119510837,
    true
   ]
  ],
  "pops": {
   "flame": [
-   8,
-   9,
-   10
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20
   ],
   "wall": [
-   8,
-   9,
-   10
+   17,
+   18,
+   19,
+   20
   ]
  },
  "pop_checks": [
   [
    "flame largest step / median step",
-   3482.467463419918,
+   2013.9319464242794,
    false
   ],
   [
    "wall largest step / median step",
-   2452.491830856744,
+   652.1635015195234,
    false
   ]
  ],
  "pop_sheet": "/home/user/myfirst2dgame/previews/fx/flame/strips/blowout/blowout_pop_report.jpg",
  "cut": {
   "flame": {
-   "largest_step_share": 0.5031382171919759,
-   "at_frame": 9,
-   "frames_10_90": 1,
-   "range": 0.37941385129066596
+   "largest_step_share": 0.338654225719273,
+   "at_frame": 16,
+   "frames_10_90": 19,
+   "range": 0.5378859916614105
   },
   "wall": {
-   "largest_step_share": 0.4323173347686556,
-   "at_frame": 9,
-   "frames_10_90": 2,
-   "range": 0.2525736815422455
+   "largest_step_share": 0.273513138976571,
+   "at_frame": 18,
+   "frames_10_90": 4,
+   "range": 0.10577193048735169
   }
- }
+ },
+ "shape_light": {
+  "frames_lit": 20,
+  "corr_area_wall": 0.9526868680609455,
+  "corr_height_wall": 0.9688138854934083
+ },
+ "flash_worst_per_s": 0,
+ "flash_sheet": "/home/user/myfirst2dgame/previews/fx/flame/strips/blowout/blowout_flash_report.jpg"
 }

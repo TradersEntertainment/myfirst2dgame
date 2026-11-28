@@ -106,7 +106,7 @@ strike, the changes) and springs for the lag on top. The tuned table is `pipelin
 
 | Chain | Designed | Stiffness · ζ · gravity · limit | Taper (k, ζ, limit) | Measured (prototype, free swing) |
 |---|---|---|---|---|
-| braid | 0.9 Hz pendulum about the tie | 44.4 · 0.45 · 0.3 · 25° | 12, 2.6, 0.4 | 0.893 Hz, 2 half swings, 0.44° after 1 s, bend 0.67 |
+| braid | 0.9 Hz pendulum about the tie, **hanging from the tie** (R13 hang 0.8, head frame) | 36 · 0.40 · 0.3 · 25° | 12, 4, 0.4 | v3: 1.023 Hz (+13.7 %), 3 half swings, 1.54° after 1 s; with contacts 0.907 Hz but 4 half swings, 3.3° (fails). v2's 0.893 Hz held the bind's "?" hook (blind round: "frozen hook", 5/5) |
 | back tails | 1.4 Hz | 93.2 / 89.2 · 0.55 · 1.0 · 14° | 4, 1.6, 0.7 | 1.396 / 1.386 Hz, 2, 0.08° / 0.04° |
 | fronts | 1.2 Hz; the coin hem (fl) heavier and late, 1.1 Hz | 58.9 / 40.5 · 0.55 · 1.0 / 1.3 · 14° | 4, 1.6, 0.7 | 1.191 / 1.091 Hz, 2, 0.42° / 0.81° |
 | strands | 2.2 Hz, settle ≤ 3 half swings | 121.2 · 0.75 · 0.3 · 25° (12° at game distance) | 2 | 2.065 / 2.042 Hz, 3, 0.40° / 0.69° |
@@ -168,6 +168,26 @@ and add to **Must**: "the coat is the squash and stretch: hem 2–4 frames late 
 wings". The 2.4 m/s and the "about 1.7 m/s" sentence go.
 
 ## 10. What is not done yet
+
+**Status 2026-11-28 (close-out):** the first blind round of the tuned strips FAILED (5/5 "stiff / rubber / wire" for an
+AFTER strip; landing AFTER chosen 0/5). v3 answers its causes (braid rest shape R13, landing hem keyed up at contact,
+run bell halved, pole hidden in the strips, astrolabe R14, TEST turn and kneel clips, a gusty wind field); a re-run is
+out. **M-5 is FAIL** while frame-rate parity is 3.1° / 1.87° / 1.68° (bar 1°). The astrolabe disc still sinks into the
+coat in the last two frames of the run strip.
+
+### Open body faults (part C), with the number to beat (judge kit `motion`, keyed test sequence)
+
+| Fault (PC round 11 / judge) | Today | Bar | Clip that fixes it |
+|---|---|---|---|
+| pole pops shortly after the walk starts | walk-start transition contact 277.1 mm (r foot, 0.89 s); the pole rides the hand | ≤ 15 mm | `start` (ACTION 9.1) + the trail carry (`run_trail`, LALE 7): the pole is carried low behind, so the walk start has no lance to swing |
+| strike wind-up arrives in 2–3 frames | pop at the clip change 405.4 mm (hand_l into strike_overhead, 6.28 s); tips 89.0 mm (braid_04) | ≤ 15 mm body, ≤ 40 mm tips | `sweep` with a held gather (≥ 4 frames at 60 Hz) and an inertial transition (M-3) |
+| walk loop drift | 14.2 mm (l foot) | ≤ 5 mm | `walk` re-keyed in C |
+| black glossy coat material | engine only | coat mid-tone L 0.25–0.30, roughness ≥ 0.8 | PC brief `lale_springs_pc_round.md` step 1 (experiment); the real material is the round-2 model's |
+
+These rows are for `docs/quality/GAP_PLAN.md` (Q08); this package may not write there — the director copies them.
+
+### Older notes
+
 
 Turn and kneel have no clip on the draft, so their cloth behaviour is specified (keyed `cloth_v2_turn`, `cloth_v2_kneel`
 to be authored with the clips in part C) but not shown. The wind moment shows almost no motion at game scale in either

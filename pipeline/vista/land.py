@@ -1,5 +1,5 @@
 """The land of Saatli as functions of the world frame W (metres; x east, y north, h above sea level;
-origin at the clock tower's foot, 38.5 N 26.9 E).  Pure numpy, used by the Blender builder and by the
+origin at the clock tower's foot; the canon's place 38.45 N 27.35 E).  Pure numpy, used by the Blender builder and by the
 compositor (sea, fog, ray tests).
 
 Follows VISTAS_DRAFT §2.2's proxy relief, with the changes the look-dev needed (each written in the
@@ -81,11 +81,14 @@ def coast_x(y):
 # ---------------------------------------------------------------------------------------------
 
 def island_h(x, y):
-    """The island: a long ridge 18-26 km WSW-W, south cape (-19000,-10500) to (-23000, 8400).
-    Summit 1050 m at 40 % of the axis, a second shoulder at 70 %, a low saddle between, steep south
-    end (the sun's 40th-day mark), long northern fall to 400 m and then to the sea."""
-    ax0 = np.array([-19000.0, -10500.0])
-    ax1 = np.array([-23000.0, 8400.0])
+    """The island (round 3, 2026-11-28): moved to the SOUTH-WEST so that every seen sunset of the story
+    (5 Oct 18:47 at az 264 down to 14 Nov at az 247) goes into OPEN SEA, as the canon needs (the death minute
+    is that day's seen sunset).  From the gurup terrace it spans az ~210-240 at 17-20 km: the evening's
+    counterweight on the left of a west frame, and the morning's first lit land (its east face) seen from
+    the same terrace.  Summit 1050 m at 40 % of the axis, a second shoulder at 70 %, a saddle; the north
+    toe (nearest the sun's side) falls steeply to the sea, never tangent to a sun the story shows."""
+    ax0 = np.array([-9000.0, -17000.0])
+    ax1 = np.array([-14800.0, -8300.0])
     d = ax1 - ax0
     L = np.hypot(*d)
     t = ((x - ax0[0]) * d[0] + (y - ax0[1]) * d[1]) / (L * L)
@@ -95,12 +98,11 @@ def island_h(x, y):
             + 760.0 * np.exp(-((u - 0.70) / 0.09) ** 2)
             + 560.0 * np.exp(-np.abs((u - 0.20) / 0.06) ** 1.3)
             + 420.0 * np.exp(-((u - 0.55) / 0.05) ** 2)
-            + 380.0 * np.exp(-((u - 0.92) / 0.10) ** 2))
-    prof = prof - 160.0 * np.exp(-((u - 0.30) / 0.03) ** 2)            # a saddle the sun drops through
-    prof = prof * smoothstep(-0.02, 0.06, u) * (1.0 - smoothstep(1.02, 1.12, u))
+            + 380.0 * np.exp(-((u - 0.90) / 0.07) ** 2))
+    prof = prof - 160.0 * np.exp(-((u - 0.30) / 0.03) ** 2)            # a saddle
+    prof = prof * smoothstep(-0.02, 0.06, u) * (1.0 - smoothstep(0.98, 1.04, u))
     hw = 2500.0 * (0.85 + 0.3 * np.exp(-((u - 0.45) / 0.25) ** 2))
     across = np.exp(-(off / hw) ** 2 * 1.6)
-    # gentle erosion ribs across the axis only (not fractal mountains)
     ribs = 1.0 + 0.05 * np.sin(t * L / 900.0 + 1.3) * np.cos(off / 700.0)
     return np.maximum(prof * across * ribs - 20.0, -1.0)
 
@@ -121,48 +123,117 @@ def cape_h(x, y):
     return h
 
 
+# ---------------------------------------------------------------------------------------------
+# round 3 (2026-11-28): the mountain to the NORTH, the low EAST, the sea WEST (DIRECTOR_NOTES 17.4)
+# ---------------------------------------------------------------------------------------------
+
+SUMMIT = (900.0, 7800.0)          # the mountain's summit (W), ~1320 m: az 7 deg, 7.9 km from the tower
+EAST_HILLS_H = 251.0              # the low east hills' rise over the valley floor (fitted: see horizon_profile)
+
+
+def crest_x(y):
+    """The saddle's crest line: under the bus stop at the street (x -110) and under the mosque on the
+    quarter's high ground (x -80), so the gurup terrace stands on the crest and looks down to the sea."""
+    return -110.0 + 30.0 * smoothstep(100.0, 300.0, np.asarray(y, dtype=np.float64))
+
+
+def west_profile(x, y=0.0):
+    """The town's saddle seen in section west-east: the coastal plain (25 m) rises to the crest at
+    x ~ -120 (172 m: the bus stop and the road's top), then falls gently east through the square (160,
+    levelled) into the east valley (~110 m)."""
+    x = np.asarray(x, dtype=np.float64)
+    xc = crest_x(y)
+    t = _clamp((x + 1300.0) / (xc + 1300.0), 0.0, 1.0)
+    west = 25.0 + 147.0 * t ** 1.1                    # falls away at once west of the crest (the gurup terrace sees down)
+    east = 172.0 - 62.0 * (1.0 - np.exp(-np.maximum(x - xc, 0.0) / 900.0))
+    return np.where(x < xc, west, east)
+
+
+def north_climb(x, y):
+    """The foothills: from the ravine north the ground climbs toward the mountain; it never reaches
+    south of the town (y < 60), so no sunrise or sunset ray of the autumn crosses it."""
+    y = np.asarray(y, dtype=np.float64)
+    lin = 0.04 * np.clip(y - 60.0, 0.0, 3000.0)
+    climb = lin + 160.0 * smoothstep(600.0, 4000.0, y)
+    lat = smoothstep(-1800.0, -600.0, x) * (1.0 - smoothstep(3500.0, 7000.0, x))
+    return climb * lat
+
+
+def mountain_h(x, y):
+    """The mountain (no name on any map of ours; the town says 'dağ'): a massif whose summit takes the
+    first light and keeps the last, with spurs and ravines that run SOUTH toward the town, so that their
+    east faces are the morning's and their west faces the evening's (the land's clock).  Two shoulders
+    (east and west), the west one falling into the bay.  Heights add to the foothill climb."""
+    sx, sy = SUMMIT
+    dx, dy = x - sx, y - sy
+    r = np.hypot(dx, dy)
+    mass = 860.0 * np.exp(-(((dx / 3000.0) ** 2 + (dy / 2300.0) ** 2) ** 0.8))
+    mass = mass + 300.0 * np.exp(-((((x - 4400.0) / 2000.0) ** 2 + ((y - 7400.0) / 1500.0) ** 2) ** 0.9))
+    mass = mass + 300.0 * np.exp(-((((x + 1700.0) / 1300.0) ** 2 + ((y - 6800.0) / 1200.0) ** 2) ** 0.9))
+    cap = 170.0 * np.exp(-(r / 650.0) ** 1.6)                     # the rocky summit
+    # spurs and ravines: radial ridges every ~32 deg on the town's (south) side, strongest mid-slope
+    th = np.arctan2(dx, -dy)                                   # 0 = due south of the summit
+    south = np.exp(-(th / 1.6) ** 2)
+    # spurs bend as they fall and are unequal (never a starfish): phase drifts with distance, amplitude by noise
+    ph = 11.0 * (th + 0.22 * np.sin(r / 1700.0 + 0.8 * th)) + 0.4
+    amp = 0.12 + 0.16 * vnoise(th * 3.0 + 7.0, r / 2500.0, 43)
+    spur = 1.0 + amp * np.cos(ph) * smoothstep(500.0, 2200.0, r) * (1 - smoothstep(6500.0, 9000.0, r)) * south
+    return (mass + cap) * spur
+
+
+def east_hills(x, y):
+    """The LOW east: a line of rolling hills ~9-11 km east whose crest stands ~1.05 deg over the belfry's
+    eye (the canon's ridge, fitted to his pencil's 06.58), and the valley floor before it."""
+    xr = 9800.0 + 600.0 * np.sin(y / 2700.0 + 0.6)
+    across = np.where(x < xr, np.exp(-((x - xr) / 1700.0) ** 2), np.exp(-((x - xr) / 4000.0) ** 2))
+    along = smoothstep(-13000.0, -9000.0, y) * (1.0 - smoothstep(4000.0, 7000.0, y))
+    roll = 1.0 + 0.035 * np.sin(y / 900.0 + 0.3) + 0.02 * np.sin(y / 340.0)
+    return EAST_HILLS_H * across * along * roll
+
+
 def relief(x, y, detail=True):
-    """Ground height h (m) at W (x, y).  Sea is <= 0 (see is_sea)."""
+    """Ground height h (m) at W (x, y).  Sea is <= 0 (see is_sea).  Round 3: the high land is the
+    mountain to the north; the east is low; the west is the plain and the sea."""
     x = np.asarray(x, dtype=np.float64)
     y = np.asarray(y, dtype=np.float64)
-    s = _clamp((x + 1300.0) / 5100.0, 0.0, 1.0)
-    flank = 25.0 + 835.0 * s ** 1.35
-    plain = 3.0 + 22.0 * _clamp((x + 3000.0) / 1700.0, 0.0, 1.0)
-    # blend plain/flank over 200 m at the hill's foot
-    b = smoothstep(-1450.0, -1150.0, x)
-    land = plain * (1 - b) + flank * b
-    rib = 25.0 * np.cos(2 * np.pi * (y - 300.0) / 900.0) * b * (1 - smoothstep(2500.0, 3500.0, x))
-    rib = rib * smoothstep(40.0, 130.0, y) + 6.0 * (1 - smoothstep(40.0, 130.0, y)) * b * (1 - smoothstep(2500.0, 3500.0, x))
-    ravine = -35.0 * np.exp(-((y - 90.0) / 70.0) ** 2) * b
+    land = west_profile(x, y)
+    b = smoothstep(-1450.0, -1150.0, x)                       # off the plain
+    town = 1.0 - smoothstep(1500.0, 2600.0, np.hypot(x, y))   # the old town relief terms stay local
+    rib = 6.0 * (1 - smoothstep(40.0, 130.0, y)) * b * town
+    ravine = -35.0 * np.exp(-((y - 90.0) / 70.0) ** 2) * b * (1 - smoothstep(1500.0, 3500.0, x))
     knoll = 75.0 * np.exp(-((x - 260.0) ** 2 + (y - 560.0) ** 2) / 110.0 ** 2)
-    ridge = (60.0 * np.sin(y / 1300.0) + 140.0 * np.exp(-((y - 2600.0) / 700.0) ** 2)
-             + 70.0 * np.exp(-((y + 1500.0) / 900.0) ** 2) + 50.0 * np.exp(-((y - 5200.0) / 800.0) ** 2)) \
-        * np.exp(-((x - 3800.0) / 500.0) ** 2)
-    # the side valley (Cami Deresi): a tributary of the ravine opening NNW past the mosque; from the
-    # square it is the one notch in the quarter through which the plain and the bay are seen
     vd = side_valley(x, y) * b
-    # the square's levelled terrace (160 m) and the mosque yard terrace (see places)
-    h = land + rib + ravine + knoll + ridge + vd
+    h = land + rib + ravine + knoll + vd + north_climb(x, y) + mountain_h(x, y) + east_hills(x, y)
     if detail:
-        # gullies running down the flank (east-west), stronger higher up
         g = (vnoise(x / 260.0, y / 140.0, 5) - 0.5)
-        h = h + 18.0 * g * smoothstep(200.0, 1200.0, x) * b
+        h = h + 18.0 * g * smoothstep(250.0, 900.0, h) * b         # gullies, higher up the mountain
         h = h + 4.0 * fbm(x / 90.0, y / 90.0, 3, seed=9) * b
-        # the ridge's limestone: a few broken steps, not noise mountains
-        h = h + 25.0 * (vnoise(x / 600.0, y / 300.0, 3) - 0.5) * smoothstep(2400.0, 3600.0, x)
-    # the square's levelled terrace (160 m); its west end is the head of the stepped lane, where
-    # the ground falls away north of y -30 (the one place a standing eye sees down to the bay)
+        h = h + 30.0 * (vnoise(x / 600.0, y / 300.0, 3) - 0.5) * smoothstep(600.0, 1100.0, h)   # limestone steps
+        h = h + 10.0 * (vnoise(x / 1400.0, y / 1100.0, 41) - 0.5) * smoothstep(1500.0, 3000.0, x)   # east rolls
     sq = np.exp(-((x / 75.0) ** 2 + ((y + 20.0) / 45.0) ** 2) ** 2) * (1 - smoothstep(10.0, 30.0, y))
     sq = sq * (1 - (1 - smoothstep(-17.0, -9.0, x)) * smoothstep(-40.0, -26.0, y))
     h = h * (1 - sq) + 160.0 * sq
-    # the coast and the sea floor
     cx = coast_x(y)
     shore = smoothstep(cx - 60.0, cx + 250.0, x)
     h = h * shore + (-20.0) * (1 - shore)
-    # the cape and the island
     h = np.maximum(h, np.where(cape_h(x, y) > 1.0, cape_h(x, y) + 2.0, -50.0))
     h = np.maximum(h, island_h(x, y))
     return h
+
+
+def horizon_profile(eye, az_list, rmax=40000.0, step=12.0):
+    """Apparent elevation (deg, with curvature and refraction) of the land's skyline seen from eye
+    (x, y, h) at each azimuth; the sea horizon's dip where no land rises over it."""
+    out = []
+    for az in az_list:
+        a = math.radians(az)
+        d = np.arange(step, rmax, step * 1.0)
+        d = np.concatenate([d[d < 2000], np.arange(2000.0, rmax, 40.0)])
+        xs, ys = eye[0] + d * math.sin(a), eye[1] + d * math.cos(a)
+        hs = np.maximum(relief(xs, ys), 0.0)
+        el = np.degrees(np.arctan2(hs - eye[2] - apparent_drop(d), d))
+        out.append(float(max(el.max(), -sea_dip_deg(eye[2]))))
+    return out
 
 
 VALLEY_P0 = (-40.0, 110.0)

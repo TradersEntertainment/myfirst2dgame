@@ -275,7 +275,7 @@ ask them only about taste and money (at most three questions a week).
 - Light maquette: the real engine **replayed the scripted play-through bit for bit** (PC round 8: RESULT OK in
   both runs, same digests as Linux; Esc quits). Feel lab phases 0 and A built (the body in the core, a rumble
   page, a white strip, `Sunturn\Hisset.bat`); its review close-out was running (`sunturn-feel-lab-0A-closeout`).
-- Shell gate: mock compile all passed, self-test 27/27, setup tests 70.
+- Shell gate: mock compile all passed, self-test 51/51 (27/27 before the catch-up of 2026-11-28), setup tests 70.
 - **Render farm on the owner's PC works**: bpy 5.3.0 + Cycles/OptiX on the RTX 3090, about 25× this machine; a
   whole character board in 20 s (`docs/handoff/pc_runs/2026-11-27/render1/REPORT.md`; set-up commands there).
   Pipeline tools must run on Windows from a fresh checkout to use it (absolute output paths, bundled fonts,
@@ -360,6 +360,106 @@ files (`D:\Gundondu_Arsiv\`; their links expire 2026-11-28 ~20:30 UTC), then `m0
 `follow-camera-v2` and `image-stack` (build slot; with the audio data job R6), `show-tomorrow-card`,
 `karalti-team` phase 1 remainder after the director rules on its blind answers, KF1 round 2
 (`docs/handoff/briefs/kf1_round2.md`) when the vista study and a passing Lale model exist.
+
+## 2g. Later on 2026-11-28 — the owner proposes a surreal heroine; isolated working copies; what is running (READ THIS FIRST)
+
+- **The owner (2026-11-28):** *"Laleyi biraz böyle Journey oyunundaki gibi sürreal yapabiliriz, ne dersin?"* The
+  director said yes, in our own way (`DIRECTOR_NOTES.md` §16) and asked him whether the WHOLE look should follow
+  (§17; not answered when this was written; default: explore, do not change binding art documents yet). Running:
+  `tools/workflows/sunturn-lale-surreal-directions.js` — four directions as real figures in the same frames
+  (`previews/character/surreal/<key>/`, kit in `pipeline/_explore/lale_surreal/kit/`), strangers, two critics, then
+  the owner's sheet `previews/character/lale_surreal_yonler.jpg` + `docs/design/character/SURREAL_TR.md` and a PC
+  brief `docs/handoff/briefs/lale_surreal_pc.md`. **The realistic round 2 is paused** (six text models exist with
+  boards: `previews/character/lale_r2_*`, quick sheet `lale_r2_hizli_bakis.jpg`; the two image routes were not run).
+  KF1 round 2, the cover, the cast and the karaltı's next look-dev wait for his choice.
+- **Blind rounds so far** (§16–§18): KF1 A — adults 5/5, score 6/10, **the heroine "a man in a hat" 5/5**, the
+  tortoise "a small lamp"; the finale on paper 5/5 (provisional); the karaltı — a person and "shadow" 5/5, nobody
+  would kill it, but "ghost" 5/5 and "robe" 4/5: **the floor-length bell is refused**, body never darker than L 0.14;
+  the colour strip — **dawn read as dusk by 5/5: morning and evening are never mirror images** (binding rules in §18:
+  the sun has a side, the sea is the evening's, two airs, two towns). The judge kit's blind scorer was fixed
+  (B-020 lists its remaining limits); a blind viewer opens at most eight files; the director's task list holds no
+  names or results (it leaks into viewers after about ten tool calls).
+- **Signed since §2f:** the play books (`docs/design/{EVENINGS,MORNINGS,SEAMS,RULE_LOAD,DEDUCTION}.md`,
+  `requests.md`; §19), the colour script phase 1 (§17), the feel lab's close with an amendment in ACTION §2.3 (§15).
+- **The Linux gate:** the catch-up for PC rounds 9–11 landed (stubs, facts, self-test 51/51) and a five-line fix was
+  applied to `Shell/SunturnSkelTest.cpp`; the mock compile is green; `bash tools/ci/gate.sh --head` was started on
+  commit `9ae78f1` (output: scratchpad `gate_head_run1.txt`). **When it is green: send `feel_lab_pc_round0.md` and
+  `feel_lab_pc_roundA.md` to the PC helper, naming the commit** (first check `git diff --stat <commit>..HEAD -- Sunturn native`
+  is empty or re-run the gate), then `m0_pc_round.md`.
+- **Isolated working copies for core and shell work (new rule):** anything that edits `Sunturn/Source/` over hours
+  runs in its own git worktree, so that the director's snapshot commits never put half-written code on the branch
+  the PC builds. Feel lab **phase B** (strike, plant, hit-stop, rumble mixer; `tools/workflows/sunturn-feel-lab-B.js`)
+  runs in `/home/user/wt/feel-b` (branch `wt/feel-b`, local only, never pushed). When its verifier says
+  ready: in that worktree `git add -A && git commit`, merge the session branch into it, re-run the gates there, then
+  `git merge wt/feel-b` in the main checkout, `gate.sh --head`, push, and send `feel_lab_pc_roundB.md`.
+  `image-stack` and then `follow-camera-v2` (both edit the core's camera) are started the same way, one after the other.
+- **PC helper:** told to finish the model in hand, then the local safety copy (`D:\Gundondu_Arsiv\`) and M0a, then
+  wait. Queued for it: feel lab rounds 0 and A (after the green gate), M0 packaging, the surreal generation brief,
+  `lokum_pc_round.md`.
+
+## 2h. 2026-11-28, mid-morning — the owner wants generated backgrounds that answer; two PC sessions; restarts (READ THIS FIRST)
+
+- **The owner (2026-11-28):** *"Bana attığın görsellerdeki arka planlar hiç estetik değil. Tripo kullanmayı dene."*
+  and *"Hazır Tripo'dan yaparken arka plan etkileşimli şeyler de olabilir."* Decided in `DIRECTOR_NOTES.md` §21:
+  backgrounds are assembled from GENERATED pieces and lit by us; every street holds things that answer (lamps,
+  signs, a bell, shutters, awnings, laundry, a cat). The plain graphic look is NOT his taste.
+  Kit: `docs/design/env/street_kit_round1.json` (24 pieces). PC brief: `docs/handoff/briefs/street_tripo_pc.md`.
+- **Two helper sessions on the owner's PC, both in C:\Sunturn:**
+  - the EARLIER one (`session_01KvFQytNkJcHtABVGxQo5dK`, auto mode, holds the owner's typed credit approval, its
+    context nearly full): asked to GENERATE the 24 pieces only and push after every three
+    (`pipeline/_explore/street_kit/round1/`);
+  - the FRESH one (`session_01KvFQyru3eNSCmxyiVXooxR`, default permission mode: **it waits for the owner's click on
+    every command until he sets it to Auto**; it refuses to spend credits without his word typed there, correctly):
+    asked to assemble and render the street (dusk first, then the arrival's night, then a six-second clip:
+    `pipeline/previz/street/`, `previews/street/`), then the feel-lab rounds 0 and A on the gate-checked commit
+    (`9ae78f1`; build inputs unchanged since: `git diff --stat 9ae78f1..HEAD -- Sunturn native` prints nothing).
+  When the first dusk frame arrives: LOOK at it, send notes, show the owner.
+- **The heroine's four surreal directions are delivered** (§21; sheet `previews/character/lale_surreal_yonler.jpg`;
+  the owner was asked one question: is the girl with the suitcase on the wall, her shadow by firelight, the heart of
+  the game or too much?). Next for her: our silhouette (the bell coat, the braid loop) as the design, the generator
+  for the richness (`docs/handoff/briefs/lale_surreal_pc.md`, `docs/design/character/lale_surreal_gen.json`: not sent
+  yet; wait for the owner's answer and for the street's first frames).
+- **The Linux machine restarted several times this morning** (probably out of memory). Rule: at most two
+  render-capable jobs and one build at a time. A workflow cut by a restart is resumed with
+  `Workflow({scriptPath, resumeFromRunId, args})` (finished agents come from cache; the arguments of a cut run are
+  NOT saved anywhere except this session's transcript: `scratchpad/wf_args_recovered.json` shows how they were dug
+  out). Running now: feel lab phase B in `/home/user/wt/feel-b` (`tools/workflows/sunturn-feel-lab-B.js`; its strike
+  engineer returned an empty report: the review and close stages must read the code), `flame-book`'s close (resumed),
+  the gate catch-up's verifier (resumed). Finished and unread by the director: `quality__lale-body.md` (springs:
+  strangers' second round 5/5 for the tuned strips; decisions asked in its last section). Parked: the realistic
+  round-2 studio (`pipeline/character/mvinput*.py`, unfinished) and `vistas-canon-round` (to be re-scoped: the
+  canon's skies and the land as data for the generated town).
+
+## 2i. 2026-11-28, 10:20 UTC — the street is assembled on Linux, the feel lab's pass B.1, the usage warning (READ THIS FIRST)
+
+- **Usage: the account's seven-day limit is in its WARNING state** (seen in `get_session` of this session and of the
+  PC helper; reset 5 December 00:00 UTC). The owner was told and asked how to go on (money is his). Until he answers:
+  run lean. Nothing new beyond the three jobs below; no polling; packages that only refine things he has not asked to
+  see wait (`DIRECTOR_NOTES.md` §23).
+- **The 24 generated street pieces arrived** (`pipeline/_explore/street_kit/round1/<id>/model_2k.glb`, contact sheet
+  `previews/street/kit_round1_onizleme.jpg`, shown to the owner). **The street is being assembled on Linux** because
+  the fresh PC helper needs a click per command: workflow `tools/workflows/sunturn-street-from-generated-pieces.js`
+  (environment artist → art director → second pass → three strangers per frame → recorder). It writes
+  `pipeline/previz/street/` (read its `PROGRESS.md`), `previews/street/passes/pass01_gurup.jpg` first, then
+  `sokak_gurup.jpg`, `sokak_varis.jpg`, `once_sonra.jpg`, `BLIND_STREET.md`, the report
+  `docs/handoff/reports/street__first-frames.md` and the PC brief `docs/handoff/briefs/street_pc_finals.md` (4K
+  finals, the six-second clip, `interactive.json`: send to the EARLIER helper, which is idle, in Auto, with a
+  compacted context; never while the other one builds). If a restart cut it: resume with its run id from the
+  transcript, or relaunch (the artist reads PROGRESS.md and continues).
+- **Feel lab.** Phase B is verified in the working copy `/home/user/wt/feel-b` (local branch `wt/feel-b`, commit
+  `158829a`, never pushed; report `docs/handoff/reports/feel_lab__B_final.md` there). The designer's rulings are in
+  `DIRECTOR_NOTES.md` §22; pass B.1 implements rulings 2, 3 and 5 (`tools/workflows/sunturn-feel-lab-B1.js`: one
+  engineer, one independent verifier). When its verifier says ready: commit in the working copy, merge the session
+  branch into `wt/feel-b`, run the gates there, `git merge wt/feel-b` in the main checkout, `bash tools/ci/gate.sh
+  --head` on the pushed commit, then the PC round `docs/handoff/briefs/feel_lab_pc_roundB.md` (in the working copy
+  until merged).
+- **PC:** the fresh helper (`session_01KvFQyru3eNSCmxyiVXooxR`) is doing the feel lab's rounds 0 and A on the
+  gate-checked sources with the owner approving each command (he set "Accept edits"; "Auto" in the same menu stops
+  the questions). After it: the owner tries `Sunturn\Hisset.bat` with a gamepad. That is the first thing he PLAYS.
+- **Springs ruled** (`DIRECTOR_NOTES.md` §23): clip list signed; braid at 1.0 Hz; the astrolabe rigid on the thigh;
+  the old coat's cloth is not tuned further (the figure is being redrawn); open rows copied to `GAP_PLAN.md`.
+- **Still waiting for the owner:** the "two shadows" question (§21); six households first (default yes); the
+  ElevenLabs plan and person/company (default Pro, person); the second Windows user test; four licence pages as PDF.
 
 ## 3. State of the work
 

@@ -1,0 +1,204 @@
+{
+ "title": "Blind round · fx · 5 viewers",
+ "subtitle": "Tallies are aids; the quoted sentences below are the evidence. Read them before you trust a number.",
+ "pass": false,
+ "checks": [
+  {
+   "key": "blind.split_failures",
+   "value": 5,
+   "lo": null,
+   "hi": 0,
+   "bar": "0b / M-4",
+   "P": false,
+   "pass": false,
+   "note": "not scored: V1, V2, V3, V4, V5",
+   "label": "answers that could not be split"
+  },
+  {
+   "key": "blind.identity_unscoped",
+   "value": 0,
+   "lo": null,
+   "hi": 0,
+   "bar": "M-4 / CH-1",
+   "P": false,
+   "pass": true,
+   "note": "every mark about who a person is counts only sentences about that person",
+   "label": "identity marks not scoped to a subject"
+  },
+  {
+   "key": "blind.banned_viewers",
+   "value": 0,
+   "lo": null,
+   "hi": 0,
+   "bar": "0b / M-4 / FX-4 / CH-3",
+   "P": false,
+   "pass": true,
+   "note": "0 counted + 0 with an unclear negation (far or double: read them); close negations ('not a fairy tale') are not counted, affirming phrases ('no doubt it is a storybook scene') are; qualified uses ('older kids could enjoy it') are flags (0 viewers), not fails",
+   "label": "viewers using a banned word"
+  }
+ ],
+ "info": [
+  "results: previews/fx/flame/blind/round1 · intents: key.json · banned words: 19 (key + the kit's current list, English and Turkish)",
+  "READ THIS FIRST: the tallies are aids; the quoted sentences are the evidence. A PASS on who a person is stands only on the sentences printed under it. 'unclear' is shown and never counted; 'about someone else' is a sentence about another person (shown, not counted).",
+  "Splitting",
+  "V1: COULD NOT SPLIT (no question markers found). Not scored; its hits are listed as unclear. Fix the markers or split it by hand.",
+  "V2: COULD NOT SPLIT (question 3 starts more than once (picture 3; marker '- 3: A flame?/periwinkle · B flame/orang'): the numbering was not understood). Not scored; its hits are listed as unclear. Fix the markers or split it by hand.",
+  "V3: COULD NOT SPLIT (3784 characters before the first question marker: the answer may be numbered in a form the splitter does not read). Not scored; its hits are listed as unclear. Fix the markers or split it by hand.",
+  "V4: COULD NOT SPLIT (no question markers found). Not scored; its hits are listed as unclear. Fix the markers or split it by hand.",
+  "V5: COULD NOT SPLIT (no question markers found). Not scored; its hits are listed as unclear. Fix the markers or split it by hand.",
+  "Banned words (whole answer)",
+  "What the scorer cannot know",
+  "  - It reads words, not meaning: irony, a correction later in the answer ('a man... no, maybe a woman'), or a word used about the picture's making rather than its content are not understood.",
+  "  - Subject scoping uses cue words the intent file gives (coat, hat, window, headscarf ...): a sentence with no cue is 'unclear', a cue list that misses a viewer's wording makes a true hit 'unclear' (never a false pass).",
+  "  - Negation: a negator at most three words before the word (or Turkish 'değil' just after) negates it; one four to seven words away, or two negators, make the hit 'unclear' (banned words: counted against the check); affirming phrases ('no doubt', 'nobody would deny') are listed by hand, a new idiom of that kind is missed.",
+  "  - An identity mark without a subject is refused (n/a). With a subject, a count needs a cue that locks the sentence to that person (coat, hat, under the lantern); a viewer who names the right person only with a generic word (stands, door) is 'unclear', and a viewer who calls the heroine a man anywhere cannot count for 'woman'.",
+  "  - Hedges are only marked next to the hit ('a clock or sign'); 'it seems' two clauses away is not.",
+  "  - An object word can name the wrong object (a 'lamp' on the ground is counted for 'a lantern'): object marks are not subject-scoped; read their sentences.",
+  "  - Viewers are agents, not people; they saw the whole prompt at once, so 'unprompted' relies on them answering Part 1 first."
+ ],
+ "panels": [],
+ "data": {
+  "discipline": "fx",
+  "viewers": 5,
+  "intent_source": "key.json",
+  "rows": [
+   {
+    "viewer": "V1",
+    "chars": 5457,
+    "split": {
+     "ok": false,
+     "reason": "no question markers found",
+     "forms": [],
+     "found": [],
+     "notes": []
+    },
+    "numbered": false,
+    "banned": [],
+    "banned_notes": [],
+    "banned_unclear": [],
+    "banned_flag": [],
+    "banned_negated": [],
+    "intent": {}
+   },
+   {
+    "viewer": "V2",
+    "chars": 5221,
+    "split": {
+     "ok": false,
+     "reason": "question 3 starts more than once (picture 3; marker '- 3: A flame?/periwinkle · B flame/orang'): the numbering was not understood",
+     "forms": [
+      "q"
+     ],
+     "found": [
+      3,
+      4
+     ],
+     "notes": [
+      "restart"
+     ]
+    },
+    "numbered": false,
+    "banned": [],
+    "banned_notes": [],
+    "banned_unclear": [],
+    "banned_flag": [],
+    "banned_negated": [],
+    "intent": {}
+   },
+   {
+    "viewer": "V3",
+    "chars": 4943,
+    "split": {
+     "ok": false,
+     "reason": "3784 characters before the first question marker: the answer may be numbered in a form the splitter does not read",
+     "forms": [
+      "q"
+     ],
+     "found": [
+      3,
+      4
+     ],
+     "notes": []
+    },
+    "numbered": false,
+    "banned": [],
+    "banned_notes": [],
+    "banned_unclear": [],
+    "banned_flag": [],
+    "banned_negated": [],
+    "intent": {}
+   },
+   {
+    "viewer": "V4",
+    "chars": 5898,
+    "split": {
+     "ok": false,
+     "reason": "no question markers found",
+     "forms": [],
+     "found": [],
+     "notes": []
+    },
+    "numbered": false,
+    "banned": [],
+    "banned_notes": [],
+    "banned_unclear": [],
+    "banned_flag": [],
+    "banned_negated": [],
+    "intent": {}
+   },
+   {
+    "viewer": "V5",
+    "chars": 6952,
+    "split": {
+     "ok": false,
+     "reason": "no question markers found",
+     "forms": [],
+     "found": [],
+     "notes": []
+    },
+    "numbered": false,
+    "banned": [],
+    "banned_notes": [],
+    "banned_unclear": [],
+    "banned_flag": [],
+    "banned_negated": [],
+    "intent": {}
+   }
+  ],
+  "split_failures": [
+   "V1",
+   "V2",
+   "V3",
+   "V4",
+   "V5"
+  ],
+  "banned_words": [
+   "fireflies",
+   "firefly",
+   "ateş böceği",
+   "magic",
+   "magical",
+   "sihir",
+   "sihirli",
+   "büyü",
+   "büyülü",
+   "glitter",
+   "glittery",
+   "simli",
+   "sim=",
+   "sparkle",
+   "sparkly",
+   "pırıltı",
+   "pırıl pırıl",
+   "fairy",
+   "peri"
+  ],
+  "banned_viewers": 0,
+  "banned_unclear_viewers": 0,
+  "banned_flagged_viewers": 0,
+  "unscoped_identity": [],
+  "intent_counts": {},
+  "intent_parts": {},
+  "pass": false
+ }
+}

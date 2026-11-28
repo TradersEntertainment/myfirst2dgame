@@ -1,0 +1,21 @@
+Note: the frames are small (about 165 px wide each), so fine details are uncertain.
+
+1. What happens
+- Picture 1: A figure in a long dark coat with a red scarf jogs or skips while turning around. It starts side-on facing right, turns to face the camera (frames 5-6), and ends facing left or away (frames 7-12). It looks like a light, bouncy run that turns into a spin or a change of direction.
+- Picture 2: It is the same run-and-turn: side-on at the start, facing the camera in the middle, turned away at the end. The body poses look almost the same as in 1. The difference is in how the hair and coat follow the body.
+
+2. Hair and clothing
+- Picture 1: The hair (two small tails or a ponytail at the back of the head) mostly hangs down and swings a little. It falls back toward the head between steps, so it seems to have weight. The coat hem swings with the legs. As she turns in the later frames it flares out like a skirt opening up (very wide in frames 10-11) and then settles a little. The scarf mostly hangs and sways. In the last frames it curls into a wavy S-shape.
+- Picture 2: The hair tails stick straight out behind the head, almost level, in nearly every frame. They keep about the same stiff angle whether she is running or turning. The coat hem trails behind her like a stiff sheet that holds its shape. In the later frames it wraps and bunches around the legs instead of swinging freely. The scarf behaves about the same as in 1.
+
+3. Person and mood
+She looks like a young woman with her hair tied back, in a long winter coat and red scarf, so it is cold weather. The skipping, turning motion reads as light-hearted or playful, maybe excited or in a hurry. It could be a happy jog, or a quick turn when someone calls her.
+
+4. Comparison
+Picture 1 moves more like real hair and cloth. The hair droops and lags with gravity, and the coat swings out and then falls back, which shows weight and some delay. Picture 2 moves more like wire or rubber. The hair tails hold one fixed pose in the air no matter how the body moves, and the coat keeps a stiff trailing shape instead of falling and rippling.
+
+5. Things that look wrong
+- 2, first to fourth from the left and seventh to twelfth: the hair tails stick out level like wire, even when she is barely moving.
+- 2, tenth to twelfth: the coat bunches and wraps around the legs in a stiff way. It looks glued to the legs rather than hanging.
+- 1, tenth to twelfth: the scarf end forms a stiff zigzag or S-curve in mid-air. In 1, eleventh from the left, the coat hem flares out into an almost flat disc, which looks too wide for one step.
+- Both pictures: a gold disc or marker appears on the coat near the hip (1, first to fifth; 2, first to sixth). In 2 it looks squashed or tilted, and in 2, fifth and sixth from the left, it seems to sit outside the coat. It looks like a stray prop or a debug marker, not part of the outfit.

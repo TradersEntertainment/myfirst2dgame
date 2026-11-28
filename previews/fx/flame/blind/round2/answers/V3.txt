@@ -1,0 +1,18 @@
+viewer 3, Explore agent, 2026-11-28
+A: ateş / fire | tall thin candle, steady flame
+B: ateş / fire | lantern candle, flame bent sideways
+C: ateş / fire | candle inside purple-glass lantern
+D: ateş / fire | same lantern, smaller flame
+E: parlayan şekil / glowing shape | electric lamp bulb under shade
+F: ateş / fire | wall torch, flame blown sideways
+G: ateş / fire | lantern candle, very small flame
+H: parlayan şekil / glowing shape | flat fluorescent ceiling light panel
+I: ateş / fire | oil lamp under blue chimney
+J: ateş / fire | thin candle, small dim flame
+K: emin değilim / not sure | match with strange fan-shaped streak
+L: ateş / fire | wall torch, upright flame
+M: ateş / fire | lantern candle, upright flame
+N: ateş / fire | fireplace with glowing embers
+O: ateş / fire | burning match, upright flame
+
+All of these look computer-rendered. The "ateş / fire" answers mean the image shows a flame, not that it's real fire.

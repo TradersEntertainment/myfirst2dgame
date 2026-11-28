@@ -4,49 +4,49 @@
  "fps": 30,
  "regions": {
   "flame": [
-   0.475,
-   0.3383458646616541,
+   0.32,
+   0.32706766917293234,
    0.525,
-   0.44360902255639095
+   0.5
   ],
   "wall": [
    0.03,
-   0.27097744360902254,
+   0.29353383458646615,
    0.16,
-   0.5109774436090225
+   0.5335338345864662
   ]
  },
  "strip_sheet": "/home/user/myfirst2dgame/previews/fx/flame/strips/cap/cap_strip_report.jpg",
  "flicker": {
   "flame": {
-   "peak_hz": 0.22288921374416565,
-   "peak_amp": 0.1938009115790242,
-   "mean": 0.1818659269992526,
-   "idle_amp": 1.065625182114628
+   "peak_hz": 0.25508666143747205,
+   "peak_amp": 0.15990468649495312,
+   "mean": 0.1440252104919848,
+   "idle_amp": 1.110254836279875
   },
   "wall": {
-   "peak_hz": 0.2446450719186159,
-   "peak_amp": 0.10920480514946689,
-   "mean": 0.12573493092894708,
-   "idle_amp": 0.8685319532340509
+   "peak_hz": 0.2890972629011478,
+   "peak_amp": 0.14075992474312146,
+   "mean": 0.1468363189946054,
+   "idle_amp": 0.9586179067066699
   },
-  "correlation": 0.9913525783642545
+  "correlation": 0.9913998099850948
  },
  "flicker_sheet": "/home/user/myfirst2dgame/previews/fx/flame/strips/cap/cap_flicker_report.jpg",
  "flicker_checks": [
   [
    "flame idle 0.5-3 Hz amplitude",
-   1.065625182114628,
+   1.110254836279875,
    false
   ],
   [
    "wall idle 0.5-3 Hz amplitude",
-   0.8685319532340509,
+   0.9586179067066699,
    false
   ],
   [
    "corr flame / wall",
-   0.9913525783642545,
+   0.9913998099850948,
    true
   ]
  ],
@@ -56,40 +56,50 @@
    13,
    14,
    15,
-   16
+   16,
+   17,
+   18
   ],
   "wall": [
-   12,
    13,
    14,
-   15
+   15,
+   16,
+   17
   ]
  },
  "pop_checks": [
   [
    "flame largest step / median step",
-   401.4639712761596,
+   538.9823216119892,
    false
   ],
   [
    "wall largest step / median step",
-   1469.6318064943919,
+   1089.4620359494345,
    false
   ]
  ],
  "pop_sheet": "/home/user/myfirst2dgame/previews/fx/flame/strips/cap/cap_pop_report.jpg",
  "cut": {
   "flame": {
-   "largest_step_share": 0.5278855516789781,
+   "largest_step_share": 0.29832848874544077,
    "at_frame": 13,
-   "frames_10_90": 3,
-   "range": 0.6617409294579759
+   "frames_10_90": 5,
+   "range": 0.5027196886917141
   },
   "wall": {
-   "largest_step_share": 0.34360074416607644,
-   "at_frame": 14,
-   "frames_10_90": 3,
-   "range": 0.34742853653538686
+   "largest_step_share": 0.2235327078846922,
+   "at_frame": 16,
+   "frames_10_90": 4,
+   "range": 0.4112337171388922
   }
- }
+ },
+ "shape_light": {
+  "frames_lit": 17,
+  "corr_area_wall": 0.9990371649563968,
+  "corr_height_wall": 0.9907788216877655
+ },
+ "flash_worst_per_s": 0,
+ "flash_sheet": "/home/user/myfirst2dgame/previews/fx/flame/strips/cap/cap_flash_report.jpg"
 }

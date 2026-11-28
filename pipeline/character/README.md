@@ -24,7 +24,7 @@ rötuşlanmaz: modelin ne olduğu görünür.
 ```
 `--sheet costume` = front, ¾, back, face ¾, both hands (spread and fist, with the counted gaps), nape, the skirt's
 leg weights, the mid-thigh section, the 1:1 night frame, the 1:1 mid-wall frame. `--sheet faces` = the cover, the
-cover's face and hands (rendered at twice the focal length), the face in candle light, the face ¾, **the 1:1 night
+cover's face and hands (the same camera, a longer lens), the face in candle light, the face ¾, **the 1:1 night
 frame**, night 3× (evidence only), silhouettes (bare, with her two shapes, the run, 40 px), ¾. Without `--sheet`:
 cover, atelier ¾, the 1:1 night frame, night 3×, silhouettes. An id that has no board is skipped; the sheet and the
 console name it. `--blind-pack` lays out the blind round's neutral folders (`docs/design/character/BLIND_ROUND2.md`).
@@ -38,7 +38,7 @@ round-2 parts (below). Every board also writes `gates.jpg`: one model's gate par
 |---|---|---|
 | `SUNTURN_RENDER_DEVICE` | `CPU` | `CPU`: 2 threads (this shared Linux machine). `GPU`: Cycles on OptiX, falling back to CUDA, HIP, Metal, oneAPI; all threads. If no GPU is found it says so in the log and renders on the CPU. |
 | `SUNTURN_RENDER_QUALITY` | `1.0` | multiplies every sample count (e.g. `8` for final boards on an RTX 3090) |
-| `SUNTURN_RENDER_SCALE` | `1.0` (`1.5` when the quality is above 1.5) | multiplies the board's tile sizes (turnaround, faces, portrait, details, hands, 3× crops, poses, the cover and its 2× crop); the game-size frames (1920×1080, the gate's 1:1) and the silhouettes (117 px/m) never change |
+| `SUNTURN_RENDER_SCALE` | `1.0` (`1.5` when the quality is above 1.5) | multiplies the board's tile sizes (turnaround, faces, portrait, details, hands, 3× crops, poses, the cover and its close frame); the game-size frames (1920×1080, the gate's 1:1) and the silhouettes (117 px/m) never change |
 | `SUNTURN_CHARACTER_SCRATCH` | `<temp>/sunturn-character` | renders before conversion, decoded GLBs, the peers' silhouette cache |
 | `SUNTURN_TRIPO_TOOLS` | `<temp>/sunturn-tripo-tools` | the Node packages of the meshopt decoder |
 
@@ -108,7 +108,7 @@ nice -n 10 /opt/sunturn/venv/bin/python -m character.board _explore/tripo_test3/
 | `board.jpg` (3840×2160), `board_1920.jpg` | the presentation board: what the owner sees |
 | `gates.jpg` | one model's gate parts at their own size: the cover and its face, the three 1:1 frames, both hands with their numbers, the skirt weights, the section, the silhouettes |
 | `key.jpg` (1920×1080, rigged only) | **the cover**: she kneels and lights the tortoise's lantern with a match, a film still (`key.py`, `render_cover`) |
-| `parts/key_2x.jpg` | the cover's face and hands at twice the focal length: rendered, not enlarged (not made with `--draft`) |
+| `parts/key_close.jpg` | the cover's face and hands: the same camera at a longer focal length (up to twice; as long as keeps her eyes and the flame both in the frame: `key.close_factor`), rendered, not enlarged (not made with `--draft`) |
 | `key_r1.jpg` (only with `--old-key`) | round 1's key frame, for comparison |
 | `parts/turn_*.jpg` | turnaround, atelier light, orthographic, all five at the same px/m (`parts.json` → `turnaround`) |
 | `parts/face_*.jpg`, `parts/portrait.jpg` | head and shoulders front / ¾ / profile; the portrait in one low warm source |
@@ -171,16 +171,23 @@ nice -n 10 /opt/sunturn/venv/bin/python -m character.board _explore/tripo_test3/
   does (13 px behind the bare outline on round 1's candidate h).
 - **Hands** — both, from the back of the hand, lit by the atelier key: `h1_el_acik` (the four fingers fanned
   −12, −4, +4, +12° about the palm's normal, the thumb spread 25°: the numbers of `lale_round2.json`) and
-  `h2_el_yumruk` (a fist). Measured in the spread hand: `gaps_open` of 4 (the three gaps between the four
-  fingers, counted on a drawing of the hand's own triangles seen from its back, and the thumb–index gap);
-  `drag_mm`, how far the other fingers' skin moves when one finger alone is bent 60° (≤ 2 mm = it bends
-  alone). Fused fingers show as webs in the fan and as one flap in the fist.
+  `h2_el_yumruk` (a fist). Measured in the spread hand (`parts.json` → `hands.numbers`):
+  `webbed_to`, for each pair of neighbouring fingers the share of their length up to which skin joins them,
+  read on a drawing of the hand's own triangles seen from its back (0 = free from the knuckle, 1 = joined to
+  the tip); `gaps_open` of 4: the pairs free from mid-finger outwards (`webbed_to` ≤ 0.5) plus the
+  thumb–index gap; `drag_mm`, how far the other fingers' skin moves (95th percentile) when one finger alone
+  is bent 60° (`bends_alone` when ≤ 2 mm: the studio's threshold). Fused fingers show as webs in the fan and
+  as one flap in the fist. Round 1 judged the hands closed, as delivered, and called seven of eight
+  "mittens"; fanned by the rig, the fingers of the models tried so far come apart from 0.1–0.5 of their
+  length outwards, and none bends alone (2–8 mm of drag).
 - **The mid-thigh section** — the figure as delivered, cut by a level plane half way between hip and knee,
   drawn from above with her front at the bottom: the solid a pale fill, air left grey, the cut lines coloured
-  by leg weight. Read by the tool: the thick cores left when 12 mm is taken off every surface (legs), the
-  cloth outside them, the air straight behind each leg; one line of verdict ("one welded mass", "two legs
-  can be told, but the coat is welded to them", "two legs and a separate coat shell; n cm of air behind
-  them"); `section.gate_two_legs_and_gap` is true only for the last.
+  by leg weight. Read by the tool: the compact thick cores left when 12 mm is taken off every surface (legs;
+  25 or 35 mm when a thick band of coat joins them), the cloth outside them, the air straight behind each leg;
+  one line of verdict ("one welded mass", "two legs can be told, but the coat is welded to them", "two legs
+  and a separate coat shell; n cm of air behind them"); `section.gate_two_legs_and_gap` is true only for the
+  last. Round 1's h and b read "one welded mass"; round 2's h3 reads "two legs can be told, but the coat is
+  welded to them (one surface); no air behind the legs".
 - **Poses** — `poses/*.json`, posed on the generated 80-joint rig with its generated skin weights,
   **uncorrected**: where the coat tears or swallows the legs is shown as it is.
 - **Palette** — measured on the base-colour texture (area-weighted surface samples, k-means in OKLab),
@@ -212,7 +219,8 @@ nice -n 10 /opt/sunturn/venv/bin/python -m character.board _explore/tripo_test3/
     step (frame right). `stage.build_cover_place`.
   - *Stand-ins*: the narrow band, the braid loop, the fob watch, the dead plastic lighter by her right knee, the
     1.80 m pole lying along her line on her far side.
-  - `parts/key_2x.jpg`: the same camera at twice the focal length, centred between her face and the flame.
+  - `parts/key_close.jpg`: the same camera at a longer focal length (about 1.5×), her eyes near the top fifth and the
+    flame near the bottom fifth: the face in the cover's own light, at a size where it can be judged.
   - What remains short is said in the round-2 studio report (`docs/handoff/reports/`).
 - **Round 1's key frame** (`render_key_r1`; pose `p8_diz_cokme`; `--old-key` → `key_r1.jpg`) — unchanged: ¾ from
   her left at 54°, 90 mm at chest height, f/1.6, the match (4 W) and the lantern's candle (5 W), the foot of

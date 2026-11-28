@@ -1,0 +1,43 @@
+{
+ "key": {
+  "id": "ters_lale",
+  "label": "Ters Lale — çan / the bell"
+ },
+ "quality": "draft",
+ "device": "CPU",
+ "quality_mul": 1.0,
+ "files": {
+  "F1": "/home/user/myfirst2dgame/previews/character/surreal/ters_lale/_f9/F1_night_stand.jpg"
+ },
+ "sheet": "/home/user/myfirst2dgame/previews/character/surreal/ters_lale/_f9/sheet.jpg",
+ "render_s": {
+  "F1": 56.1
+ },
+ "total_s": 57.9,
+ "measured": {
+  "figure": {
+   "F1": {
+    "height_m": 1.753,
+    "px_at_1080": 205.0
+   }
+  }
+ },
+ "joint_notes": {
+  "stand": [],
+  "run": [],
+  "jump": [],
+  "strike": [],
+  "kneel": [],
+  "turn": []
+ },
+ "log": [
+  "F4: flame at 58%, 72%; head at 60%, 34% of the frame",
+  "rendered F4.png 640x800 16 spp in 105.2 s",
+  "F4 done in 106.6 s (render 105.2 s)",
+  "all frames in 107.4 s (draft)",
+  "F1: figure 1.753 m tall = 205.0 px of 1080",
+  "rendered F1.png 960x540 10 spp in 56.1 s",
+  "F1 done in 57.8 s (render 56.1 s)",
+  "all frames in 57.9 s (draft)"
+ ]
+}

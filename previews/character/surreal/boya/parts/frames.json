@@ -1,0 +1,90 @@
+{
+ "key": {
+  "id": "boya",
+  "label": "Boya — boyanmış figür / the painted figure"
+ },
+ "quality": "draft",
+ "device": "CPU",
+ "quality_mul": 1.0,
+ "files": {
+  "F1": "/home/user/myfirst2dgame/previews/character/surreal/boya/F1_night_stand.jpg",
+  "F2": "/home/user/myfirst2dgame/previews/character/surreal/boya/F2_night_run.jpg",
+  "F3": "/home/user/myfirst2dgame/previews/character/surreal/boya/F3_day_stand.jpg",
+  "F4": "/home/user/myfirst2dgame/previews/character/surreal/boya/F4_cover.jpg",
+  "F5": "/home/user/myfirst2dgame/previews/character/surreal/boya/F5_turnaround.jpg",
+  "F6": "/home/user/myfirst2dgame/previews/character/surreal/boya/F6_head.jpg",
+  "F7": "/home/user/myfirst2dgame/previews/character/surreal/boya/F7_silhouettes.png",
+  "F8": "/home/user/myfirst2dgame/previews/character/surreal/boya/F8_hours.jpg"
+ },
+ "sheet": "/home/user/myfirst2dgame/previews/character/surreal/boya/sheet.jpg",
+ "render_s": {
+  "F1": 8.4,
+  "F2": 8.3,
+  "F3": 7.7,
+  "F4": 16.7,
+  "F5": 8.6,
+  "F6": 6.6,
+  "F7": 1.0,
+  "F8": 11.0
+ },
+ "total_s": 71.6,
+ "measured": {
+  "figure": {
+   "F1": {
+    "height_m": 1.648,
+    "px_at_1080": 192.7
+   },
+   "F2": {
+    "height_m": 1.615,
+    "px_at_1080": 188.8
+   },
+   "F3": {
+    "height_m": 1.648,
+    "px_at_1080": 192.7
+   }
+  },
+  "silhouette_stand_body_px": 192.6
+ },
+ "joint_notes": {
+  "stand": [],
+  "run": [],
+  "jump": [],
+  "strike": [],
+  "kneel": [],
+  "turn": []
+ },
+ "log": [
+  "F1: figure 1.648 m tall = 192.7 px of 1080",
+  "rendered F1.png 960x540 10 spp in 8.4 s",
+  "F1 done in 8.7 s (render 8.4 s)",
+  "F2: figure 1.615 m tall = 188.8 px of 1080",
+  "rendered F2.png 960x540 10 spp in 8.3 s",
+  "F2 done in 8.5 s (render 8.3 s)",
+  "F3: figure 1.648 m tall = 192.7 px of 1080",
+  "rendered F3.png 960x540 10 spp in 7.7 s",
+  "F3 done in 8.0 s (render 7.7 s)",
+  "F4: flame at 58%, 72%; head at 63%, 34% of the frame",
+  "rendered F4.png 640x800 16 spp in 16.7 s",
+  "F4 done in 17.2 s (render 16.7 s)",
+  "rendered F5_front.png 240x540 8 spp in 2.2 s",
+  "rendered F5_side.png 240x540 8 spp in 2.2 s",
+  "rendered F5_back.png 240x540 8 spp in 2.0 s",
+  "rendered F5_three-quarter.png 240x540 8 spp in 2.2 s",
+  "F5 done in 8.7 s (render 8.6 s)",
+  "rendered F6_plain.png 384x432 12 spp in 3.3 s",
+  "rendered F6_flame.png 384x432 12 spp in 3.3 s",
+  "F6 done in 6.8 s (render 6.6 s)",
+  "F7: standing body 1.648 m = 192.6 px at 116.9 px/m (props such as the pole left out)",
+  "rendered F7_stand.png 374x292 2 spp in 0.2 s",
+  "rendered F7_run.png 374x292 2 spp in 0.2 s",
+  "rendered F7_jump.png 374x292 2 spp in 0.2 s",
+  "rendered F7_strike.png 374x292 2 spp in 0.2 s",
+  "rendered F7_kneel.png 374x292 2 spp in 0.2 s",
+  "F7 done in 1.7 s (render 1.0 s)",
+  "rendered F8_0.png 320x540 10 spp in 3.6 s",
+  "rendered F8_1.png 320x540 10 spp in 3.6 s",
+  "rendered F8_2.png 320x540 10 spp in 3.8 s",
+  "F8 done in 11.7 s (render 11.0 s)",
+  "all frames in 71.6 s (draft)"
+ ]
+}

@@ -73,18 +73,20 @@
   "_source": "Tuned 2026-11-28 by lale-body on st_motion_dump_v2 (the core's st_anim.cpp with step_springs replaced by the prototype of core_requests R1-R6; scratch only). Measured with the judge kit's motion functions (pipeline/judge/motion.py) on the step test (2 m/s for 0.6 s, stop in 0.07 s) and the steady 1.4 m/s test. stiffness = omega^2 of the FIRST bone; the damped frequency is lower than sqrt(k)/2pi by sqrt(1-zeta^2) and by the coupling of the chain, so k is found by measurement, not by formula. needs.k_taper / damp_taper / lim_taper: node i uses k*k_taper^i, zeta*damp_taper^i, limit*lim_taper^i (R3). needs.collide: capsule group (R4). The draft's LALE values are kept as lale_*.",
   "braid": {
    "f": 0.9,
-   "stiffness": 44.4,
-   "damping": 0.45,
+   "stiffness": 36.0,
+   "damping": 0.4,
    "gravity": 0.3,
    "limit": 25,
    "wind": 0.05,
    "needs": {
     "k_taper": 12,
-    "damp_taper": 2.6,
+    "damp_taper": 4,
     "lim_taper": 0.4,
-    "collide": "back"
+    "collide": "back",
+    "hang": 0.8,
+    "hang_frame": "parent (R13)"
    },
-   "why": "a pendulum about the tie: the first bone swings, the three below follow it nearly rigid (bend 0.67); gravity 0.3 because the loop's first bone runs almost horizontal from the tie and a bigger gravity sags it onto its limit",
+   "why": "v3 close-out (2026-11-28): the blind round failed on 'a frozen hook' (5/5). The draft bind runs bone 1 back almost level (66 deg) and bone 4 forward; R13 hang 0.8 in the head's rest frame re-poses the loop to hang from the tie (bones 17/13/5/9 deg from vertical standing, tip 0.254 m below the tie) and still swings with the head. Gravity stays 0.3: with gravity 1.0 no stiffness from 2 to 60 gets below 1.08 Hz (the 6.5 cm nodes' 2g/L term), see core_requests R13. Measured free swing: 1.023 Hz (+13.7 %), 3 half swings, 1.54 deg after 1 s; with contacts 0.907 Hz but 4 half swings and 3.3 deg (fails).",
    "lale_stiffness": 32,
    "lale_damping": 0.35,
    "lale_limit": 30
@@ -203,7 +205,8 @@
    "limit": 20,
    "wind": 0.02,
    "needs": {
-    "k_taper": 4
+    "k_taper": 4,
+    "out_deg": 12
    },
    "game_distance_limit": 10
   },
