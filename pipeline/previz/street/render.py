@@ -522,6 +522,20 @@ def windows_and_lamps(bpy, B, L, obs, fx, Lx, light):
     dx_, dy_, dz_ = piece_xy('bakery', 0.05, 2.2)
     lo.location = B.S2B((dx_, dy_, zf - 0.35))
     lo.rotation_euler = (math.radians(-68), 0, 0)
+    # the landing between the stair piece's top (z 6.1, 2.7 m) and the terrace (3.1 m): the stair climbs to his door
+    B.box('landing', (2.1, 2.9 / 2, 7.3), (3.4, 2.9, 2.4), B.mat_plaster('landing', '#77705F', stain='#4A443A', scale=3.0))
+    B.box('landing_step', (2.1, 3.0, 8.15), (2.0, 0.2, 0.5), B.mat_plaster('landing', '#77705F', stain='#4A443A', scale=3.0))
+    # his light carried down the flight (the stair is convex: the door itself cannot see the low treads, so
+    # a soft warm area above the middle of the flight stands for the spill that rolls down it; previz cheat)
+    ar = bpy.data.lights.new('bake_flight', 'AREA')
+    ar.shape = 'RECTANGLE'
+    ar.size, ar.size_y = 2.4, 1.2
+    ar.energy = Lx['bake_light'][1] * 0.25
+    ar.color = srgb('#FFC27A')
+    ao_ = bpy.data.objects.new('bake_flight', ar)
+    bpy.context.scene.collection.objects.link(ao_)
+    ao_.location = B.S2B((2.1, 4.3, 5.6))
+    ao_.rotation_euler = (math.radians(-30), 0, 0)
     # the light that falls out of the open door and down the steps (a spot from just inside the threshold)
     sp = bpy.data.lights.new('bake_door', 'SPOT')
     sp.energy = Lx['bake_light'][1]
