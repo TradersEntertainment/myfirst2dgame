@@ -398,7 +398,15 @@ def cloud_layer(cam, dirs, state, spec, keys, env_up):
         dens = land.fbm(u * 1.0 + 0.3 * warp, v + warp, cl.get('octaves', 4), seed=sd + 5, gain=0.5)
         big = land.fbm(u * 0.22, v * 0.09, 2, seed=sd + 9) + 0.5
         cov = cl.get('cover', 0.35)
-        patch = np.clip((big - (1.0 - cov)) / 0.25, 0, 1)
+        if cl.get('cover_mode', 'frame') == 'frame':
+            # cover means the fraction of the frame's sky the deck covers (critique 2026-11-28: the noise
+            # threshold left the decks of (b) and (c) at 0 % - an empty sky where the cloud is the subject)
+            upm = (dirs[..., 2] > 0.01) & sel
+            thr = float(np.quantile(big[upm], 1.0 - cov)) if upm.any() else 1.0 - cov
+            patch = np.clip((big - thr) / cl.get('edge', 0.08), 0, 1)
+            dens = dens - float(np.quantile(dens[upm], 0.35)) if upm.any() else dens
+        else:
+            patch = np.clip((big - (1.0 - cov)) / 0.25, 0, 1)
         tau = np.clip(dens + 0.25, 0, None) * patch * cl.get('density', 3.0)
         # far (near the horizon) the strands merge into a thin even veil instead of aliasing
         far = np.clip((dist - 40000.0) / 80000.0, 0, 1)

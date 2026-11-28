@@ -202,8 +202,9 @@ def n_upper_lane(item, spec):
     # a heap of field stones and a low step by the gate
     rng0 = rng_for('stones')
     for k in range(9):
-        v, f = blob(90 + rng0.uniform(-1.5, 1.5), y0 + 2.4 + rng0.uniform(-0.6, 0.6), g + 0.2, 0.35, 0.3, 0.25, rng0, sub=1, rough=0.3)
-        p.add(v, f, (0.30, 0.29, 0.27))
+        xs_, ys_ = 90 + rng0.uniform(-1.5, 1.5), y0 + 2.4 + rng0.uniform(-0.6, 0.6)
+        v, f = blob(xs_, ys_, ground_h(xs_, ys_) + 0.08, 0.22, 0.2, 0.14, rng0, sub=1, rough=0.3)
+        p.add(v, f, (0.20, 0.195, 0.19))
     out.append(p.done())
     # the persimmon: bare branches (as a light crown of twigs = sparse blobs) and orange fruit
     rng = rng_for('persimmon')

@@ -1,0 +1,973 @@
+{
+"type": "oil_lamp",
+"fps": 30,
+"events": [
+[
+0.4,
+"state",
+4
+]
+],
+"views": [
+{
+"t": 0.033333,
+"state": 0,
+"state_t": 0.03333333333333333,
+"lean": 0.0,
+"height": 0.0,
+"intensity": 0.0,
+"light": 0.0,
+"light_offset": [
+0.0,
+0.0
+],
+"smoke_kind": null,
+"smoke_t": 99.03333333333336,
+"glass": 0.0
+},
+{
+"t": 0.066667,
+"state": 0,
+"state_t": 0.06666666666666667,
+"lean": 0.0,
+"height": 0.0,
+"intensity": 0.0,
+"light": 0.0,
+"light_offset": [
+0.0,
+0.0
+],
+"smoke_kind": null,
+"smoke_t": 99.06666666666672,
+"glass": 0.0
+},
+{
+"t": 0.1,
+"state": 0,
+"state_t": 0.09999999999999999,
+"lean": 0.0,
+"height": 0.0,
+"intensity": 0.0,
+"light": 0.0,
+"light_offset": [
+0.0,
+0.0
+],
+"smoke_kind": null,
+"smoke_t": 99.10000000000008,
+"glass": 0.0
+},
+{
+"t": 0.133333,
+"state": 0,
+"state_t": 0.13333333333333333,
+"lean": 0.0,
+"height": 0.0,
+"intensity": 0.0,
+"light": 0.0,
+"light_offset": [
+0.0,
+0.0
+],
+"smoke_kind": null,
+"smoke_t": 99.13333333333344,
+"glass": 0.0
+},
+{
+"t": 0.166667,
+"state": 0,
+"state_t": 0.16666666666666666,
+"lean": 0.0,
+"height": 0.0,
+"intensity": 0.0,
+"light": 0.0,
+"light_offset": [
+0.0,
+0.0
+],
+"smoke_kind": null,
+"smoke_t": 99.1666666666668,
+"glass": 0.0
+},
+{
+"t": 0.2,
+"state": 0,
+"state_t": 0.19999999999999998,
+"lean": 0.0,
+"height": 0.0,
+"intensity": 0.0,
+"light": 0.0,
+"light_offset": [
+0.0,
+0.0
+],
+"smoke_kind": null,
+"smoke_t": 99.20000000000016,
+"glass": 0.0
+},
+{
+"t": 0.233333,
+"state": 0,
+"state_t": 0.2333333333333333,
+"lean": 0.0,
+"height": 0.0,
+"intensity": 0.0,
+"light": 0.0,
+"light_offset": [
+0.0,
+0.0
+],
+"smoke_kind": null,
+"smoke_t": 99.23333333333352,
+"glass": 0.0
+},
+{
+"t": 0.266667,
+"state": 0,
+"state_t": 0.26666666666666666,
+"lean": 0.0,
+"height": 0.0,
+"intensity": 0.0,
+"light": 0.0,
+"light_offset": [
+0.0,
+0.0
+],
+"smoke_kind": null,
+"smoke_t": 99.26666666666688,
+"glass": 0.0
+},
+{
+"t": 0.3,
+"state": 0,
+"state_t": 0.3000000000000001,
+"lean": 0.0,
+"height": 0.0,
+"intensity": 0.0,
+"light": 0.0,
+"light_offset": [
+0.0,
+0.0
+],
+"smoke_kind": null,
+"smoke_t": 99.30000000000024,
+"glass": 0.0
+},
+{
+"t": 0.333333,
+"state": 0,
+"state_t": 0.33333333333333354,
+"lean": 0.0,
+"height": 0.0,
+"intensity": 0.0,
+"light": 0.0,
+"light_offset": [
+0.0,
+0.0
+],
+"smoke_kind": null,
+"smoke_t": 99.3333333333336,
+"glass": 0.0
+},
+{
+"t": 0.366667,
+"state": 0,
+"state_t": 0.366666666666667,
+"lean": 0.0,
+"height": 0.0,
+"intensity": 0.0,
+"light": 0.0,
+"light_offset": [
+0.0,
+0.0
+],
+"smoke_kind": null,
+"smoke_t": 99.36666666666696,
+"glass": 0.0
+},
+{
+"t": 0.4,
+"state": 4,
+"state_t": 0.008333333333333333,
+"lean": 0.0,
+"height": 0.0,
+"intensity": 0.0,
+"light": 0.0,
+"light_offset": [
+0.0,
+0.0
+],
+"smoke_kind": null,
+"smoke_t": 99.40000000000032,
+"glass": 0.0
+},
+{
+"t": 0.433333,
+"state": 4,
+"state_t": 0.041666666666666664,
+"lean": 0.0,
+"height": 0.0,
+"intensity": 0.0,
+"light": 0.0,
+"light_offset": [
+0.0,
+0.0
+],
+"smoke_kind": null,
+"smoke_t": 99.43333333333368,
+"glass": 0.0
+},
+{
+"t": 0.466667,
+"state": 4,
+"state_t": 0.075,
+"lean": 0.0,
+"height": 0.0,
+"intensity": 0.0,
+"light": 0.0,
+"light_offset": [
+0.0,
+0.0
+],
+"smoke_kind": null,
+"smoke_t": 99.46666666666704,
+"glass": 0.0
+},
+{
+"t": 0.5,
+"state": 4,
+"state_t": 0.10833333333333332,
+"lean": 0.0,
+"height": 0.0,
+"intensity": 0.0,
+"light": 0.0,
+"light_offset": [
+0.0,
+0.0
+],
+"smoke_kind": null,
+"smoke_t": 99.5000000000004,
+"glass": 0.0
+},
+{
+"t": 0.533333,
+"state": 4,
+"state_t": 0.14166666666666666,
+"lean": 0.0,
+"height": 0.0,
+"intensity": 0.0,
+"light": 0.0,
+"light_offset": [
+0.0,
+0.0
+],
+"smoke_kind": null,
+"smoke_t": 99.53333333333376,
+"glass": 0.0
+},
+{
+"t": 0.566667,
+"state": 4,
+"state_t": 0.175,
+"lean": 0.0,
+"height": 0.0,
+"intensity": 0.0,
+"light": 0.0,
+"light_offset": [
+0.0,
+0.0
+],
+"smoke_kind": null,
+"smoke_t": 99.56666666666712,
+"glass": 0.0
+},
+{
+"t": 0.6,
+"state": 4,
+"state_t": 0.20833333333333331,
+"lean": 0.0,
+"height": 0.0,
+"intensity": 0.0,
+"light": 0.0,
+"light_offset": [
+0.0,
+0.0
+],
+"smoke_kind": null,
+"smoke_t": 99.60000000000048,
+"glass": 0.0
+},
+{
+"t": 0.633333,
+"state": 4,
+"state_t": 0.24166666666666664,
+"lean": 0.0,
+"height": 0.0,
+"intensity": 0.0,
+"light": 0.0,
+"light_offset": [
+0.0,
+0.0
+],
+"smoke_kind": null,
+"smoke_t": 99.63333333333384,
+"glass": 0.0
+},
+{
+"t": 0.666667,
+"state": 4,
+"state_t": 0.275,
+"lean": 0.0,
+"height": 0.0,
+"intensity": 0.0,
+"light": 0.0,
+"light_offset": [
+0.0,
+0.0
+],
+"smoke_kind": null,
+"smoke_t": 99.6666666666672,
+"glass": 0.0
+},
+{
+"t": 0.7,
+"state": 4,
+"state_t": 0.30833333333333346,
+"lean": 0.0,
+"height": 0.0,
+"intensity": 0.0,
+"light": 0.0,
+"light_offset": [
+0.0,
+0.0
+],
+"smoke_kind": null,
+"smoke_t": 99.70000000000056,
+"glass": 0.0
+},
+{
+"t": 0.733333,
+"state": 4,
+"state_t": 0.3416666666666669,
+"lean": 0.0,
+"height": 0.0,
+"intensity": 0.0,
+"light": 0.0,
+"light_offset": [
+0.0,
+0.0
+],
+"smoke_kind": null,
+"smoke_t": 99.73333333333392,
+"glass": 0.0
+},
+{
+"t": 0.766667,
+"state": 4,
+"state_t": 0.37500000000000033,
+"lean": 0.0,
+"height": 0.0,
+"intensity": 0.0,
+"light": 0.0,
+"light_offset": [
+0.0,
+0.0
+],
+"smoke_kind": null,
+"smoke_t": 99.76666666666728,
+"glass": 0.0
+},
+{
+"t": 0.8,
+"state": 4,
+"state_t": 0.40833333333333377,
+"lean": 0.0,
+"height": 0.0,
+"intensity": 0.0,
+"light": 0.0,
+"light_offset": [
+0.0,
+0.0
+],
+"smoke_kind": null,
+"smoke_t": 99.80000000000064,
+"glass": 0.0
+},
+{
+"t": 0.833333,
+"state": 4,
+"state_t": 0.4416666666666672,
+"lean": 0.0,
+"height": 0.0,
+"intensity": 0.0,
+"light": 0.0,
+"light_offset": [
+0.0,
+0.0
+],
+"smoke_kind": null,
+"smoke_t": 99.833333333334,
+"glass": 0.0
+},
+{
+"t": 0.866667,
+"state": 4,
+"state_t": 0.47500000000000064,
+"lean": 0.0,
+"height": 0.0,
+"intensity": 0.0,
+"light": 0.0,
+"light_offset": [
+0.0,
+0.0
+],
+"smoke_kind": null,
+"smoke_t": 99.86666666666736,
+"glass": 0.0
+},
+{
+"t": 0.9,
+"state": 4,
+"state_t": 0.508333333333334,
+"lean": 0.0,
+"height": 0.0,
+"intensity": 0.0,
+"light": 0.0,
+"light_offset": [
+0.0,
+0.0
+],
+"smoke_kind": null,
+"smoke_t": 99.90000000000072,
+"glass": 0.0
+},
+{
+"t": 0.933333,
+"state": 4,
+"state_t": 0.5416666666666672,
+"lean": 0.0,
+"height": 0.0,
+"intensity": 0.0,
+"light": 0.0,
+"light_offset": [
+0.0,
+0.0
+],
+"smoke_kind": null,
+"smoke_t": 99.93333333333408,
+"glass": 0.0
+},
+{
+"t": 0.966667,
+"state": 4,
+"state_t": 0.5750000000000004,
+"lean": 0.0,
+"height": 0.0,
+"intensity": 0.0,
+"light": 0.0,
+"light_offset": [
+0.0,
+0.0
+],
+"smoke_kind": null,
+"smoke_t": 99.96666666666744,
+"glass": 0.0
+},
+{
+"t": 1.0,
+"state": 4,
+"state_t": 0.6083333333333336,
+"lean": 0.0,
+"height": 0.0,
+"intensity": 0.0,
+"light": 0.0,
+"light_offset": [
+0.0,
+0.0
+],
+"smoke_kind": null,
+"smoke_t": 100.0000000000008,
+"glass": 0.0
+},
+{
+"t": 1.033333,
+"state": 4,
+"state_t": 0.6416666666666668,
+"lean": 0.0,
+"height": 0.0,
+"intensity": 0.0,
+"light": 0.0,
+"light_offset": [
+0.0,
+0.0
+],
+"smoke_kind": null,
+"smoke_t": 100.03333333333416,
+"glass": 0.0
+},
+{
+"t": 1.066667,
+"state": 4,
+"state_t": 0.675,
+"lean": 0.0,
+"height": 0.0,
+"intensity": 0.0,
+"light": 0.0,
+"light_offset": [
+0.0,
+0.0
+],
+"smoke_kind": null,
+"smoke_t": 100.06666666666752,
+"glass": 0.0
+},
+{
+"t": 1.1,
+"state": 4,
+"state_t": 0.7083333333333333,
+"lean": 0.0,
+"height": 0.0,
+"intensity": 0.0,
+"light": 0.0,
+"light_offset": [
+0.0,
+0.0
+],
+"smoke_kind": null,
+"smoke_t": 100.10000000000088,
+"glass": 0.0
+},
+{
+"t": 1.133333,
+"state": 4,
+"state_t": 0.7416666666666665,
+"lean": 0.0,
+"height": 0.0,
+"intensity": 0.0,
+"light": 0.0,
+"light_offset": [
+0.0,
+0.0
+],
+"smoke_kind": null,
+"smoke_t": 100.13333333333424,
+"glass": 0.0
+},
+{
+"t": 1.166667,
+"state": 4,
+"state_t": 0.7749999999999997,
+"lean": 0.0,
+"height": 0.0,
+"intensity": 0.0,
+"light": 0.0,
+"light_offset": [
+0.0,
+0.0
+],
+"smoke_kind": null,
+"smoke_t": 100.1666666666676,
+"glass": 0.0
+},
+{
+"t": 1.2,
+"state": 4,
+"state_t": 0.8083333333333329,
+"lean": 0.0,
+"height": 0.0,
+"intensity": 0.0,
+"light": 0.0,
+"light_offset": [
+0.0,
+0.0
+],
+"smoke_kind": null,
+"smoke_t": 100.20000000000095,
+"glass": 0.0
+},
+{
+"t": 1.233333,
+"state": 4,
+"state_t": 0.8416666666666661,
+"lean": 0.0,
+"height": 0.0,
+"intensity": 0.0,
+"light": 0.0,
+"light_offset": [
+0.0,
+0.0
+],
+"smoke_kind": null,
+"smoke_t": 100.23333333333431,
+"glass": 0.0
+},
+{
+"t": 1.266667,
+"state": 4,
+"state_t": 0.8749999999999993,
+"lean": 0.0,
+"height": 0.0,
+"intensity": 0.0,
+"light": 0.0,
+"light_offset": [
+0.0,
+0.0
+],
+"smoke_kind": null,
+"smoke_t": 100.26666666666767,
+"glass": 0.0
+},
+{
+"t": 1.3,
+"state": 4,
+"state_t": 0.9083333333333325,
+"lean": 0.0,
+"height": 0.0,
+"intensity": 0.0,
+"light": 0.0,
+"light_offset": [
+0.0,
+0.0
+],
+"smoke_kind": null,
+"smoke_t": 100.30000000000103,
+"glass": 0.0
+},
+{
+"t": 1.333333,
+"state": 4,
+"state_t": 0.9416666666666658,
+"lean": 0.0,
+"height": 0.0,
+"intensity": 0.0,
+"light": 0.0,
+"light_offset": [
+0.0,
+0.0
+],
+"smoke_kind": null,
+"smoke_t": 100.3333333333344,
+"glass": 0.0
+},
+{
+"t": 1.366667,
+"state": 4,
+"state_t": 0.974999999999999,
+"lean": 0.0,
+"height": 0.0,
+"intensity": 0.0,
+"light": 0.0,
+"light_offset": [
+0.0,
+0.0
+],
+"smoke_kind": null,
+"smoke_t": 100.36666666666775,
+"glass": 0.0
+},
+{
+"t": 1.4,
+"state": 4,
+"state_t": 1.0083333333333322,
+"lean": 0.0,
+"height": 0.0,
+"intensity": 0.0,
+"light": 0.0,
+"light_offset": [
+0.0,
+0.0
+],
+"smoke_kind": null,
+"smoke_t": 100.40000000000111,
+"glass": 0.0
+},
+{
+"t": 1.433333,
+"state": 4,
+"state_t": 1.0416666666666654,
+"lean": 0.0,
+"height": 0.0,
+"intensity": 0.0,
+"light": 0.0,
+"light_offset": [
+0.0,
+0.0
+],
+"smoke_kind": null,
+"smoke_t": 100.43333333333447,
+"glass": 0.0
+},
+{
+"t": 1.466667,
+"state": 4,
+"state_t": 1.0749999999999986,
+"lean": 0.0,
+"height": 0.0,
+"intensity": 0.0,
+"light": 0.0,
+"light_offset": [
+0.0,
+0.0
+],
+"smoke_kind": null,
+"smoke_t": 100.46666666666783,
+"glass": 0.0
+},
+{
+"t": 1.5,
+"state": 4,
+"state_t": 1.1083333333333318,
+"lean": 0.0,
+"height": 0.0,
+"intensity": 0.0,
+"light": 0.0,
+"light_offset": [
+0.0,
+0.0
+],
+"smoke_kind": null,
+"smoke_t": 100.5000000000012,
+"glass": 0.0
+},
+{
+"t": 1.533333,
+"state": 4,
+"state_t": 1.141666666666665,
+"lean": 0.0,
+"height": 0.0,
+"intensity": 0.0,
+"light": 0.0,
+"light_offset": [
+0.0,
+0.0
+],
+"smoke_kind": null,
+"smoke_t": 100.53333333333455,
+"glass": 0.0
+},
+{
+"t": 1.566667,
+"state": 4,
+"state_t": 1.1749999999999983,
+"lean": 0.0,
+"height": 0.0,
+"intensity": 0.0,
+"light": 0.0,
+"light_offset": [
+0.0,
+0.0
+],
+"smoke_kind": null,
+"smoke_t": 100.56666666666791,
+"glass": 0.0
+},
+{
+"t": 1.6,
+"state": 4,
+"state_t": 1.2083333333333315,
+"lean": 0.0,
+"height": 0.0,
+"intensity": 0.0,
+"light": 0.0,
+"light_offset": [
+0.0,
+0.0
+],
+"smoke_kind": null,
+"smoke_t": 100.60000000000127,
+"glass": 0.0
+},
+{
+"t": 1.633333,
+"state": 4,
+"state_t": 1.2416666666666647,
+"lean": 0.0,
+"height": 0.0,
+"intensity": 0.0,
+"light": 0.0,
+"light_offset": [
+0.0,
+0.0
+],
+"smoke_kind": null,
+"smoke_t": 100.63333333333463,
+"glass": 0.0
+},
+{
+"t": 1.666667,
+"state": 4,
+"state_t": 1.274999999999998,
+"lean": 0.0,
+"height": 0.0,
+"intensity": 0.0,
+"light": 0.0,
+"light_offset": [
+0.0,
+0.0
+],
+"smoke_kind": null,
+"smoke_t": 100.666666666668,
+"glass": 0.0
+},
+{
+"t": 1.7,
+"state": 4,
+"state_t": 1.3083333333333311,
+"lean": 0.0,
+"height": 0.0,
+"intensity": 0.0,
+"light": 0.0,
+"light_offset": [
+0.0,
+0.0
+],
+"smoke_kind": null,
+"smoke_t": 100.70000000000135,
+"glass": 0.0
+},
+{
+"t": 1.733333,
+"state": 4,
+"state_t": 1.3416666666666643,
+"lean": 0.0,
+"height": 0.0,
+"intensity": 0.0,
+"light": 0.0,
+"light_offset": [
+0.0,
+0.0
+],
+"smoke_kind": null,
+"smoke_t": 100.73333333333471,
+"glass": 0.0
+},
+{
+"t": 1.766667,
+"state": 4,
+"state_t": 1.3749999999999976,
+"lean": 0.0,
+"height": 0.0,
+"intensity": 0.0,
+"light": 0.0,
+"light_offset": [
+0.0,
+0.0
+],
+"smoke_kind": null,
+"smoke_t": 100.76666666666807,
+"glass": 0.0
+},
+{
+"t": 1.8,
+"state": 4,
+"state_t": 1.4083333333333308,
+"lean": 0.0,
+"height": 0.0,
+"intensity": 0.0,
+"light": 0.0,
+"light_offset": [
+0.0,
+0.0
+],
+"smoke_kind": null,
+"smoke_t": 100.80000000000143,
+"glass": 0.0
+},
+{
+"t": 1.833333,
+"state": 4,
+"state_t": 1.441666666666664,
+"lean": 0.0,
+"height": 0.0,
+"intensity": 0.0,
+"light": 0.0,
+"light_offset": [
+0.0,
+0.0
+],
+"smoke_kind": null,
+"smoke_t": 100.83333333333479,
+"glass": 0.0
+},
+{
+"t": 1.866667,
+"state": 4,
+"state_t": 1.4749999999999972,
+"lean": 0.0,
+"height": 0.0,
+"intensity": 0.0,
+"light": 0.0,
+"light_offset": [
+0.0,
+0.0
+],
+"smoke_kind": null,
+"smoke_t": 100.86666666666815,
+"glass": 0.0
+},
+{
+"t": 1.9,
+"state": 4,
+"state_t": 1.5083333333333304,
+"lean": 0.0,
+"height": 0.0,
+"intensity": 0.0,
+"light": 0.0,
+"light_offset": [
+0.0,
+0.0
+],
+"smoke_kind": null,
+"smoke_t": 100.90000000000151,
+"glass": 0.0
+},
+{
+"t": 1.933333,
+"state": 4,
+"state_t": 1.5416666666666636,
+"lean": 0.0,
+"height": 0.0,
+"intensity": 0.0,
+"light": 0.0,
+"light_offset": [
+0.0,
+0.0
+],
+"smoke_kind": null,
+"smoke_t": 100.93333333333487,
+"glass": 0.0
+},
+{
+"t": 1.966667,
+"state": 4,
+"state_t": 1.5749999999999968,
+"lean": 0.0,
+"height": 0.0,
+"intensity": 0.0,
+"light": 0.0,
+"light_offset": [
+0.0,
+0.0
+],
+"smoke_kind": null,
+"smoke_t": 100.96666666666823,
+"glass": 0.0
+},
+{
+"t": 2.0,
+"state": 4,
+"state_t": 1.60833333333333,
+"lean": 0.0,
+"height": 0.0,
+"intensity": 0.0,
+"light": 0.0,
+"light_offset": [
+0.0,
+0.0
+],
+"smoke_kind": null,
+"smoke_t": 101.00000000000159,
+"glass": 0.0
+}
+]
+}

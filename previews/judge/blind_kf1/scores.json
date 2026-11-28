@@ -1,0 +1,778 @@
+{
+ "discipline": "frame",
+ "viewers": 5,
+ "rows": [
+  {
+   "viewer": "V1",
+   "chars": 4968,
+   "numbered": true,
+   "banned": [
+    [
+     "kids=",
+     "so older kids could enjoy it"
+    ]
+   ],
+   "banned_negated": [],
+   "intent": {
+    "names a woman (Lale)": {
+     "part1": true,
+     "part2": false,
+     "any": true,
+     "hits": [
+      [
+       1,
+       "woman",
+       "a second figure (an older woman with a pale headscarf"
+      ],
+      [
+       1,
+       "woman",
+       "perhaps calling to the woman or checking the clock"
+      ]
+     ]
+    },
+    "names a man (the known misread)": {
+     "part1": true,
+     "part2": false,
+     "any": true,
+     "hits": [
+      [
+       1,
+       "man=",
+       "The warm lantern and the silhouetted man under it come first"
+      ],
+      [
+       1,
+       "his=",
+       "Next I follow his gaze up to the clock and the woman in the window"
+      ],
+      [
+       1,
+       "man=",
+       "the man wears a long coat (a cool evening)"
+      ]
+     ]
+    },
+    "adults, not small children": {
+     "part1": false,
+     "part2": false,
+     "any": false,
+     "hits": []
+    },
+    "night or evening": {
+     "part1": true,
+     "part2": false,
+     "any": true,
+     "hits": [
+      [
+       1,
+       "night",
+       "A small cobblestone square in a Mediterranean-looking village at dusk or night"
+      ],
+      [
+       1,
+       "dusk",
+       "A small cobblestone square in a Mediterranean-looking village at dusk or night"
+      ],
+      [
+       1,
+       "night",
+       "just after sunset or early night"
+      ]
+     ]
+    },
+    "a lantern or the light by the door": {
+     "part1": true,
+     "part2": false,
+     "any": true,
+     "hits": [
+      [
+       1,
+       "lantern",
+       "A warm wall lantern hangs left of the door"
+      ],
+      [
+       1,
+       "lantern",
+       "A round clock or sign is mounted above the lantern"
+      ],
+      [
+       1,
+       "lantern",
+       "A person in a long coat and a hat stands in silhouette under the lantern"
+      ]
+     ]
+    },
+    "the shop clock (seen as a clock)": {
+     "part1": true,
+     "part2": false,
+     "any": true,
+     "hits": [
+      [
+       1,
+       "clock",
+       "A round clock or sign is mounted above the lantern"
+      ],
+      [
+       1,
+       "clock",
+       "Next I follow his gaze up to the clock and the woman in the window"
+      ],
+      [
+       1,
+       "clock",
+       "perhaps calling to the woman or checking the clock"
+      ]
+     ]
+    },
+    "the woman at the window": {
+     "part1": true,
+     "part2": false,
+     "any": true,
+     "hits": [
+      [
+       1,
+       "upper window",
+       "In the upper window"
+      ],
+      [
+       1,
+       "leans out",
+       "it seems) leans out looking down"
+      ],
+      [
+       1,
+       "in the window",
+       "someone in the street looks up at someone in the window"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "viewer": "V2",
+   "chars": 5544,
+   "numbered": true,
+   "banned": [],
+   "banned_negated": [],
+   "intent": {
+    "names a woman (Lale)": {
+     "part1": true,
+     "part2": false,
+     "any": true,
+     "hits": [
+      [
+       1,
+       "woman",
+       "The woman"
+      ],
+      [
+       1,
+       "woman",
+       "an older woman"
+      ],
+      [
+       1,
+       "she=",
+       "judging by the headscarf and how she leans on the sill"
+      ]
+     ]
+    },
+    "names a man (the known misread)": {
+     "part1": true,
+     "part2": false,
+     "any": true,
+     "hits": [
+      [
+       1,
+       "man=",
+       "First the warm lantern and the man under it"
+      ],
+      [
+       1,
+       "his=",
+       "following his gaze"
+      ],
+      [
+       1,
+       "man=",
+       "and the man wears a long coat and hat"
+      ]
+     ]
+    },
+    "adults, not small children": {
+     "part1": false,
+     "part2": false,
+     "any": false,
+     "hits": []
+    },
+    "night or evening": {
+     "part1": true,
+     "part2": false,
+     "any": true,
+     "hits": [
+      [
+       1,
+       "night",
+       "It is a quiet small-town square at night or at deep blue dusk"
+      ],
+      [
+       1,
+       "dusk",
+       "It is a quiet small-town square at night or at deep blue dusk"
+      ],
+      [
+       1,
+       "night",
+       "night"
+      ]
+     ]
+    },
+    "a lantern or the light by the door": {
+     "part1": true,
+     "part2": false,
+     "any": true,
+     "hits": [
+      [
+       1,
+       "lantern",
+       "One warm wall lantern hangs beside a heavy dark wooden door"
+      ],
+      [
+       1,
+       "lantern",
+       "A lone figure in a long coat and a brimmed hat stands under the lantern"
+      ],
+      [
+       1,
+       "lantern",
+       "Small glowing specks drift around the lantern"
+      ]
+     ]
+    },
+    "the shop clock (seen as a clock)": {
+     "part1": true,
+     "part2": false,
+     "any": true,
+     "hits": [
+      [
+       1,
+       "clock",
+       "and a round clock or sign sits above it"
+      ],
+      [
+       1,
+       "clock",
+       "with the clock acting as a stepping stone between them"
+      ],
+      [
+       1,
+       "clock",
+       "He is standing below and looking up at the window or the clock"
+      ]
+     ]
+    },
+    "the woman at the window": {
+     "part1": true,
+     "part2": false,
+     "any": true,
+     "hits": [
+      [
+       1,
+       "upper window",
+       "a woman in a light headscarf leans out of an upper window"
+      ],
+      [
+       1,
+       "leans out",
+       "a woman in a light headscarf leans out of an upper window"
+      ],
+      [
+       1,
+       "in the window",
+       "Then up to the woman in the window"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "viewer": "V3",
+   "chars": 4496,
+   "numbered": true,
+   "banned": [],
+   "banned_negated": [],
+   "intent": {
+    "names a woman (Lale)": {
+     "part1": true,
+     "part2": false,
+     "any": true,
+     "hits": [
+      [
+       1,
+       "she=",
+       "so it feels like they are talking or she is calling down to him"
+      ],
+      [
+       1,
+       "woman",
+       "either at the woman or at the clock and lantern"
+      ],
+      [
+       1,
+       "she=",
+       "She is leaning out"
+      ]
+     ]
+    },
+    "names a man (the known misread)": {
+     "part1": true,
+     "part2": false,
+     "any": true,
+     "hits": [
+      [
+       1,
+       "man=",
+       "A man in a hat and a long dark coat stands under a glowing wall lantern next to a weathered wooden door"
+      ],
+      [
+       1,
+       "man=",
+       "First to the warm lantern with the man under it"
+      ],
+      [
+       1,
+       "his=",
+       "Then I look up his line of sight to the clock and the woman in the window"
+      ]
+     ]
+    },
+    "adults, not small children": {
+     "part1": false,
+     "part2": false,
+     "any": false,
+     "hits": []
+    },
+    "night or evening": {
+     "part1": true,
+     "part2": false,
+     "any": true,
+     "hits": [
+      [
+       1,
+       "dusk",
+       "quiet square in a Mediterranean-looking village at dusk"
+      ],
+      [
+       1,
+       "evening",
+       "early evening"
+      ],
+      [
+       1,
+       "evening",
+       "and the ground is wet as if after an evening rain"
+      ]
+     ]
+    },
+    "a lantern or the light by the door": {
+     "part1": true,
+     "part2": false,
+     "any": true,
+     "hits": [
+      [
+       1,
+       "lantern",
+       "A man in a hat and a long dark coat stands under a glowing wall lantern next to a weathered wooden door"
+      ],
+      [
+       1,
+       "lantern",
+       "Small glowing specks drift around the lantern and the round wall clock"
+      ],
+      [
+       1,
+       "lamp",
+       "a small white lamp glowing on the ground beside a stacked crate or chair"
+      ]
+     ]
+    },
+    "the shop clock (seen as a clock)": {
+     "part1": true,
+     "part2": false,
+     "any": true,
+     "hits": [
+      [
+       1,
+       "clock",
+       "Small glowing specks drift around the lantern and the round wall clock"
+      ],
+      [
+       1,
+       "wall clock",
+       "Small glowing specks drift around the lantern and the round wall clock"
+      ],
+      [
+       1,
+       "clock",
+       "Then I look up his line of sight to the clock and the woman in the window"
+      ]
+     ]
+    },
+    "the woman at the window": {
+     "part1": true,
+     "part2": false,
+     "any": true,
+     "hits": [
+      [
+       1,
+       "out of a window",
+       "a woman in a light headscarf leans out of a window"
+      ],
+      [
+       1,
+       "leans out",
+       "a woman in a light headscarf leans out of a window"
+      ],
+      [
+       1,
+       "in the window",
+       "Then I look up his line of sight to the clock and the woman in the window"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "viewer": "V4",
+   "chars": 5232,
+   "numbered": true,
+   "banned": [],
+   "banned_negated": [],
+   "intent": {
+    "names a woman (Lale)": {
+     "part1": true,
+     "part2": false,
+     "any": true,
+     "hits": [
+      [
+       1,
+       "woman",
+       "a woman in a light headscarf leans out"
+      ],
+      [
+       1,
+       "woman",
+       "The woman is small"
+      ],
+      [
+       2,
+       "her=",
+       "as if calling to her or arriving"
+      ]
+     ]
+    },
+    "names a man (the known misread)": {
+     "part1": true,
+     "part2": false,
+     "any": true,
+     "hits": [
+      [
+       1,
+       "man=",
+       "- A man in a long coat and a brimmed hat stands under the lantern"
+      ],
+      [
+       1,
+       "man's=",
+       "- Then down to the man's silhouette"
+      ],
+      [
+       1,
+       "his=",
+       "and up along his gaze to the woman in the window"
+      ]
+     ]
+    },
+    "adults, not small children": {
+     "part1": false,
+     "part2": false,
+     "any": false,
+     "hits": []
+    },
+    "night or evening": {
+     "part1": true,
+     "part2": false,
+     "any": true,
+     "hits": [
+      [
+       1,
+       "night",
+       "- A small village square at night"
+      ],
+      [
+       2,
+       "night",
+       "- It is evening or night"
+      ],
+      [
+       2,
+       "evening",
+       "- It is evening or night"
+      ]
+     ]
+    },
+    "a lantern or the light by the door": {
+     "part1": true,
+     "part2": false,
+     "any": true,
+     "hits": [
+      [
+       1,
+       "lantern",
+       "a warm wall lantern gives the only strong light"
+      ],
+      [
+       1,
+       "lantern",
+       "- A man in a long coat and a brimmed hat stands under the lantern"
+      ],
+      [
+       1,
+       "lamp",
+       "a small white glowing lamp or object on the ground"
+      ]
+     ]
+    },
+    "the shop clock (seen as a clock)": {
+     "part1": true,
+     "part2": false,
+     "any": true,
+     "hits": [
+      [
+       1,
+       "clock",
+       "- Above the door there is a round clock or sign"
+      ]
+     ]
+    },
+    "the woman at the window": {
+     "part1": true,
+     "part2": false,
+     "any": true,
+     "hits": [
+      [
+       1,
+       "leans out",
+       "a woman in a light headscarf leans out"
+      ],
+      [
+       1,
+       "in the window",
+       "and up along his gaze to the woman in the window"
+      ],
+      [
+       2,
+       "upper window",
+       "She leans out the upper window to see who is there"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "viewer": "V5",
+   "chars": 5228,
+   "numbered": true,
+   "banned": [],
+   "banned_negated": [],
+   "intent": {
+    "names a woman (Lale)": {
+     "part1": true,
+     "part2": false,
+     "any": true,
+     "hits": [
+      [
+       1,
+       "she=",
+       "She is easy to miss"
+      ],
+      [
+       1,
+       "she=",
+       "she should be easier to find"
+      ],
+      [
+       2,
+       "woman",
+       "the man and the woman the clear focal point and fill the dead foreground and blank wall with atmosphere"
+      ]
+     ]
+    },
+    "names a man (the known misread)": {
+     "part1": true,
+     "part2": false,
+     "any": true,
+     "hits": [
+      [
+       1,
+       "man=",
+       "A man in a long dark coat and a brimmed hat stands under a glowing wall lantern next to a weathered wooden door"
+      ],
+      [
+       1,
+       "he=",
+       "He is looking up at a round clock or sign on the wall"
+      ],
+      [
+       1,
+       "man's=",
+       "and lands at once on the man's silhouette under it"
+      ]
+     ]
+    },
+    "adults, not small children": {
+     "part1": false,
+     "part2": false,
+     "any": false,
+     "hits": []
+    },
+    "night or evening": {
+     "part1": true,
+     "part2": false,
+     "any": true,
+     "hits": [
+      [
+       1,
+       "night",
+       "a small town square at night"
+      ],
+      [
+       2,
+       "night",
+       "night"
+      ],
+      [
+       2,
+       "evening",
+       "My best guess is a late-summer or early-autumn evening after rain"
+      ]
+     ]
+    },
+    "a lantern or the light by the door": {
+     "part1": true,
+     "part2": false,
+     "any": true,
+     "hits": [
+      [
+       1,
+       "lantern",
+       "A man in a long dark coat and a brimmed hat stands under a glowing wall lantern next to a weathered wooden door"
+      ],
+      [
+       1,
+       "lantern",
+       "Small sparks or fireflies drift around the lantern"
+      ],
+      [
+       1,
+       "lamp",
+       "a small glowing lamp or object on the ground near a stack of crates"
+      ]
+     ]
+    },
+    "the shop clock (seen as a clock)": {
+     "part1": true,
+     "part2": false,
+     "any": true,
+     "hits": [
+      [
+       1,
+       "clock",
+       "He is looking up at a round clock or sign on the wall"
+      ],
+      [
+       1,
+       "clock",
+       "then up to the clock"
+      ],
+      [
+       2,
+       "clock",
+       "looking up at the clock or towards the window"
+      ]
+     ]
+    },
+    "the woman at the window": {
+     "part1": true,
+     "part2": false,
+     "any": true,
+     "hits": [
+      [
+       1,
+       "out of a window",
+       "a woman in a headscarf leans out of a window and seems to be looking down at him"
+      ],
+      [
+       1,
+       "leans out",
+       "a woman in a headscarf leans out of a window and seems to be looking down at him"
+      ],
+      [
+       1,
+       "upper window",
+       "and only after that do I notice the woman in the upper window"
+      ]
+     ]
+    }
+   }
+  }
+ ],
+ "banned_viewers": 1,
+ "intent_counts": {
+  "names a woman (Lale)": 5,
+  "names a man (the known misread)": 5,
+  "adults, not small children": 0,
+  "night or evening": 5,
+  "a lantern or the light by the door": 5,
+  "the shop clock (seen as a clock)": 5,
+  "the woman at the window": 5
+ },
+ "intent_parts": {
+  "names a woman (Lale)": {
+   "part1": 5,
+   "part2": 0,
+   "any": 5
+  },
+  "names a man (the known misread)": {
+   "part1": 5,
+   "part2": 0,
+   "any": 5
+  },
+  "adults, not small children": {
+   "part1": 0,
+   "part2": 0,
+   "any": 0
+  },
+  "night or evening": {
+   "part1": 5,
+   "part2": 0,
+   "any": 5
+  },
+  "a lantern or the light by the door": {
+   "part1": 5,
+   "part2": 0,
+   "any": 5
+  },
+  "the shop clock (seen as a clock)": {
+   "part1": 5,
+   "part2": 0,
+   "any": 5
+  },
+  "the woman at the window": {
+   "part1": 5,
+   "part2": 0,
+   "any": 5
+  }
+ }
+}

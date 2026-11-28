@@ -426,3 +426,18 @@ The first pictures are proxies and read as hooded lumps; the document is careful
 4. Is there a second, weaker Windows PC (yours or a friend's) for performance tests? Default: no; a capped profile on
    the 3090 stands in, labelled as such.
 5. A cloud copy of the paid 3D generations (about 400 MB)? Default: no, a second local copy only.
+
+## 15. The feel lab is closed on Linux (2026-11-28, morning) — `docs/handoff/reports/feel_lab__0A_final.md`
+
+All forty review findings are closed and an independent verifier re-derived the numbers with its own harness: running
+jump apex 0.9500 m at step 47, 2.55 m long; standing 0.5000 m; a tap 0.3500 m in every case; run-up 14 steps; stop 14
+steps with a 0.1000 m skid; the two blind choices change only what they name (run-up: 0.11 / 0.14 s; length: 2.28 /
+2.55 / 2.82 m at the same apex); a fall into any void puts her back 0.75 m from the brink with exactly one cut and no
+creep. Core 297 tests in six configurations; the lab's own suite in five; play-through and record byte-equal.
+Decided for the designer's open items (written into ACTION §2.3 as an amendment): the outcomes are the spec and the
+gravities are derived; the minimum jump holds for every jump; mantle at the feet; the gap gate counts missed jumps;
+the ten seconds run from the first input; the held-stick latch stays as built for the first hands; "capsules" becomes
+"body boxes" in phase B's brief. Nothing Unreal-side has run: the two PC rounds (`feel_lab_pc_round0.md`, the rumble
+page; `feel_lab_pc_roundA.md`, the body on the white strip with new digests, end `e06ff4bfe487ebf8`) go to the helper
+as soon as the whole Linux gate is green on the pushed commit, and then the owner's own hands on `Sunturn\Hisset.bat`
+are the verdict: nobody has held this body yet.

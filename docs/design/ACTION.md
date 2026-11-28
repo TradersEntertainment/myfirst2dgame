@@ -121,6 +121,22 @@ props, Lokum as a weapon. Design by subtraction [S, research_adult-action].
 
 ### 2.3 Body numbers (a grown woman in a coat: the Limbo band, not the mascot band)
 
+> **Director's amendment, 2026-11-28 (after the feel lab's close-out; `docs/handoff/reports/feel_lab__0A_final.md` §5).**
+> The table below was computed without the apex hang, so its gravities and launch speeds contradict its own
+> outcomes once the hang exists. **The OUTCOMES are the specification; every gravity and speed is derived from
+> them when the tuning loads** (`Core/st_body.*`, `feel.json`):
+> - running jump: apex **0.95 m** reached at step **47**, the hang included; about 2.55 m long at the default length;
+> - standing jump: apex 0.50 m;
+> - the minimum jump is **0.35 m for every jump released by step 6**, standing or running (two cut gravities, lerped
+>   by take-off speed; a running tap stops hard, by design, until hands say otherwise);
+> - the stop is **14 steps and a 0.10 m skid** (a curve, not one deceleration);
+> - a mantle is measured **at the feet** (0.30 m below a lip), never at the hands;
+> - a fall into a void puts her back on a foothold **0.75 m from every brink** (a lab number), and the stick held
+>   through the cut is ignored until it is released (as built; if hands find it sticky, only the component that
+>   points back at the same brink is ignored).
+> The phase-A gates read: *missed jumps* into the 2.4 m gap (falls that began with a jump) at most two, walk-offs
+> counted and reported apart; "within 10 s without instructions" is measured from the first input.
+
 | Quantity | Starting value | Steps | Reason |
 |---|---|---|---|
 | Walk | 1.4 m/s | — | research_feel §1 |
