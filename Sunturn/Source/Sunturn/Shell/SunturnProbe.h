@@ -155,6 +155,8 @@ public:
 	// ---- the feel lab strip (probe_feel.json, "demo": "feel_lab"; SunturnProbeDemo.cpp) ----
 	// The same replay calls above play a feel lab record ("sunturn_feel_replay 1") when the lab runs.
 	bool IsFeelLab() const { return bFeelLab; }
+	// Feel lab phase B: the stand-in contact sounds of this frame (sound ids; the director plays them).
+	const TArray<FString>& GetFeelSounds() const { return FeelSounds; }
 	// The recorded input of the next lab step (the -SunturnDemoReplayKeys path; false when none is left).
 	bool GetFeelReplayNextInput(stdemo::LabInput& Out) const;
 	// Writes the owner's session record now (the director calls it in EndPlay, so a quit keeps the
@@ -296,6 +298,8 @@ private:
 	bool bFeelLab = false;
 	bool bFeelOverlay = false;           // F1: the lab's live numbers (beside the diagnostics overlay)
 	stdemo::FeelLab FeelLab;
+	stdemo::LabWorldView FeelWorld;      // phase B: zone 2 as drawn this frame (filled by DrawFeelLab)
+	TArray<FString> FeelSounds;          // phase B: this frame's stand-in contact clicks (LogFeelLab)
 	stdemo::StickShaper FeelStick;       // ACTION 2.2: circular deadzone 0.30, length clamp, blowback filter
 	stdemo::FeelRecorder FeelSession;    // the owner's session, written to Saved/ every 10 s
 	bool bFeelRecording = false;

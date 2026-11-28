@@ -18,16 +18,21 @@ set "UE_DIR="
 rem ---------------------------------------------------------------------------
 
 set "UPROJECT=%~dp0Sunturn.uproject"
+rem  "Hisset.bat A": rounds 0 and A (zone 1, no strike layer); plain "Hisset.bat": round B (zone 2).
+set "PHASE_ARG="
+if /I "%~1"=="A" set "PHASE_ARG=-SunturnFeelPhase=A"
 set "BUILD_REL=Engine\Build\BatchFiles\Build.bat"
 set "EDITOR_REL=Engine\Binaries\Win64\UnrealEditor.exe"
 
 echo.
 echo  his laboratuvari: hareket denemesi; oyunun goruntusu degildir
-echo  Tuslar: A/D kos, Shift yuru, Bosluk zipla, Esc cikis
+echo  Tuslar: A/D kos, Shift yuru, Bosluk zipla, J (sol fare), K (sag fare, F), S, Esc cikis
+echo  Kol: A, X, LB, sol cubuk
 echo  Duzenek: 1 2 ve 3 4 5 ayar, E basa don, Yukari ok kamera, T titresim, F1 sayilar, F5 feel.json
 echo.
 echo  Feel lab: a movement test rig, not the look of the game.
-echo  Keys: A/D run, Shift walk, Space jump, Esc quit. Rig: 1 2 and 3 4 5 settings, E back to the start,
+echo  Keys: A/D run, Shift walk, Space jump, J (left mouse), K (right mouse, F), S, Esc quit. Pad: A, X, LB, the stick.
+echo  Rig: 1 2 and 3 4 5 settings, E back to the start,
 echo  Up camera, T rumble page, F1 live numbers, F5 reload feel.json.
 echo.
 
@@ -55,7 +60,7 @@ if not defined ENGINE goto no_engine
 if not exist "%ENGINE%\%EDITOR_REL%" goto no_engine
 echo  Motor / engine: "%ENGINE%"
 echo  Basliyor (ilk acilis 30-60 saniye surebilir) / starting (the first start can take 30-60 s) ...
-start "" "%ENGINE%\%EDITOR_REL%" "%UPROJECT%" -game -fullscreen -SunturnProbeFile=probe_feel
+start "" "%ENGINE%\%EDITOR_REL%" "%UPROJECT%" -game -fullscreen -SunturnProbeFile=probe_feel %PHASE_ARG%
 exit /b 0
 
 :no_project

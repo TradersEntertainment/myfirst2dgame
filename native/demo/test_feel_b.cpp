@@ -1,0 +1,1016 @@
+// test_feel_b.cpp - native tests of the feel lab strip, phase B (Shell/Demo/st_feel_lab.h with
+// Core/st_strike.h and Core/st_feedback.h; docs/handoff/briefs/feel_lab.md "Phase B"): zone 2's layout
+// (ACTION 2.6, A9.2, A10.6) and its statics with a polished patch on every strike point; the lab's loop
+// around the strike and the feedback (A8.1: a frozen step moves nothing and buffers presses; the flame's
+// presentation clock runs on; two motor levels per frame to the pad, the rumble page owning the motors
+// while open); the camera kick; the keyboard substitutes (the 2-frame flash, the sub-bass cue); the
+// measures (strike / plant confusions, perfect rates by device); the phase B play-through (every verb,
+// twice byte-equal, its format-2 record replaying byte for byte, the committed record, A8.5's identical
+// contacts across hit-stop settings); a phase A input stream gives the same body trace with the strike
+// layer on (it never moves the body unasked); format-2 records refused when broken.
+//
+//   feel_b_tests [--data <Content/Sunturn/Data>] [filter]
+#include <cmath>
+#include <cstddef>
+#include <cstdint>
+#include <cstdio>
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include "Core/st_body.h"
+#include "Core/st_feedback.h"
+#include "Core/st_feel.h"
+#include "Core/st_str.h"
+#include "Core/st_strike.h"
+#include "feel_script.h"
+#include "feel_script_b.h"
+#include "st_feel_lab.h"
+
+namespace {
+
+using stdemo::FeelLab;
+using stdemo::LabFrameKeys;
+using stdemo::LabInput;
+
+std::string g_data_dir;
+
+void out(const std::string& s) {
+    std::fwrite(s.data(), 1, s.size(), stdout);
+}
+
+struct Suite {
+    std::int32_t checks = 0;
+    std::int32_t fails = 0;
+    std::string test;
+    void expect(bool ok, const std::string& what) {
+        ++checks;
+        if (!ok) {
+            ++fails;
+            out("  FAIL [" + test + "] " + what + "\n");
+        }
+    }
+};
+
+std::string f3(double v) {
+    return st::fmt_fixed(v, 3);
+}
+
+bool read_file(const std::string& path, std::string& text) {
+    std::FILE* f = std::fopen(path.c_str(), "rb");
+    if (f == nullptr) {
+        return false;
+    }
+    text.clear();
+    char buf[65536];
+    std::size_t n = 0;
+    while ((n = std::fread(buf, 1, sizeof buf, f)) > 0) {
+        text.append(buf, n);
+    }
+    std::fclose(f);
+    return true;
+}
+
+std::string feel_text() {
+    std::string t;
+    if (!g_data_dir.empty()) {
+        read_file(g_data_dir + "/feel.json", t);
+    }
+    return t;
+}
+
+// A phase B lab as Hisset.bat starts it (feel.json, choices 1 + 4), standing at `start`.
+FeelLab make_lab(st::Vec2 start) {
+    stdemo::Strip strip = stdemo::default_strip();
+    strip.start = start;
+    const std::string text = feel_text();
+    st::Feel feel = st::feel_defaults();
+    st::FeelReport rep;
+    if (!text.empty() && !st::parse_feel(text, stdemo::lab_start_choices, feel, rep)) {
+        feel = st::feel_defaults();
+    }
+    FeelLab lab;
+    lab.init(strip, feel, text);
+    return lab;
+}
+
+std::int32_t point_index(const st::StrikeWorld& w, std::string_view id) {
+    for (std::size_t i = 0; i < w.points.size(); ++i) {
+        if (w.points[i].id == id) {
+            return static_cast<std::int32_t>(i);
+        }
+    }
+    return -1;
+}
+
+LabInput press_strike() {
+    LabInput in;
+    in.strike_pressed = true;
+    in.strike_held = true;
+    return in;
+}
+
+bool has_strike_event(const FeelLab& lab, st::StrikeEventKind k, st::StrikeContact c = st::StrikeContact::None) {
+    for (std::int32_t i = 0; i < lab.strike_event_count(); ++i) {
+        const st::StrikeEvent& e = lab.strike_event_at(i).e;
+        if (e.kind == k && (c == st::StrikeContact::None || e.contact == c)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// ------------------------------------------------------------------------------------------------
+void test_zone2_layout(Suite& s) {
+    const stdemo::Strip strip = stdemo::default_strip();
+    const st::StrikeWorld& w = strip.world;
+    const float g = -0.46f;
+    auto near = [](float a, float b) { return std::fabs(a - b) < 1.0e-4f; };
+    std::int32_t posts = 0;
+    for (std::int32_t k = 1; k <= 6; ++k) {
+        const std::string id = "post_" + st::fmt_int(k);
+        const std::int32_t bar = point_index(w, id + ".bar");
+        const std::int32_t port = point_index(w, id + ".port");
+        const std::int32_t crown = point_index(w, id + ".crown");
+        const std::int32_t bracket = point_index(w, id + ".bracket");
+        if (bar < 0 || port < 0) {
+            continue;
+        }
+        const st::StrikePoint& b = w.points[static_cast<std::size_t>(bar)];
+        const st::StrikePoint& p = w.points[static_cast<std::size_t>(port)];
+        // posts 5 and 6 (under the high bell) are plain posts: bar and port only (round 2 of finding 25)
+        const bool plain = k >= 5;
+        s.expect(plain ? (crown < 0 && bracket < 0) : (crown >= 0 && bracket >= 0),
+                 id + (plain ? ": a plain post (no crown, no sign arm)" : ": a full post (crown and sign arm)"));
+        bool heights = near(b.at.y - g, 1.4f) && near(p.at.y - g, 2.2f);
+        bool flags = !b.sweep && b.plant && p.sweep && !p.plant;
+        if (crown >= 0 && bracket >= 0) {
+            const st::StrikePoint& c = w.points[static_cast<std::size_t>(crown)];
+            const st::StrikePoint& r = w.points[static_cast<std::size_t>(bracket)];
+            heights = heights && near(c.at.y - g, 2.6f) && near(r.at.y - g, 2.1f);
+            flags = flags && !c.sweep && c.plant && !r.sweep && r.plant;
+        }
+        s.expect(heights, id + ": bar 1.4, port 2.2 (crown 2.6, bracket 2.1) above the ground (ACTION 2.6)");
+        s.expect(flags, id + ": bar, crown and bracket are plant-only; only the port answers a sweep (2.6)");
+        s.expect(p.lamp >= 0 && static_cast<std::size_t>(p.lamp) < w.lamps.size(), id + ": the port serves a lamp");
+        ++posts;
+    }
+    s.expect(posts == 6, "six lamp posts (" + st::fmt_int(posts) + ")");
+    std::int32_t bollards = 0;
+    std::int32_t bells = 0;
+    std::int32_t signs = 0;
+    for (const st::StrikePoint& p : w.points) {
+        if (p.id.find("bollard_") == 0) {
+            ++bollards;
+            s.expect(near(p.at.y - g, 0.6f) && p.sweep && p.plant, p.id + ": a 0.6 m bollard, swept and planted");
+        }
+        bells += p.kind == st::StrikeKind::Bell ? 1 : 0;
+        signs += p.kind == st::StrikeKind::Sign ? 1 : 0;
+    }
+    s.expect(bollards == 4 && bells == 2 && signs == 2, "four bollards, the cold bell and the high bell, two swinging signs");
+    // the high bell (finding 25, round 2): no ordinary arc on the strip reaches it, a perfect one off post 5's
+    // bar does. An ordinary chain is any run of ordinary plants (ACTION 2.6: bollard -> bar -> bracket ->
+    // crown); each spring sets an absolute apex (A3.4), so the chain's last spring decides how high she goes.
+    // So: from EVERY plantable point on the strip, spring her ordinary (top + 1.00) with every exit speed
+    // (|vx| up to run_speed x plant_vx_keep), with nine air inputs (held either way, none, or turning at 15,
+    // 30 or 45 steps) and with no sweep or a sweep pressed every step from ten start phases (real sweeps:
+    // real hitches off whatever fixture they meet). The bell must never be inside the air arc for either
+    // facing. Without sweeps, one ideal hitch (hitch_vy^2 / 2g at hang gravity, added at every step of the
+    // trajectory) must not bring it in reach either. Then a perfect spring off post 5's bar must ring it.
+    {
+        const st::FeelStrike sp;
+        const st::BodyTuning bt = st::derive_body_tuning(st::FeelBody{});
+        const std::int32_t hb = point_index(w, "high_bell.bell");
+        s.expect(hb >= 0 && w.points[static_cast<std::size_t>(hb)].sweep, "the high bell exists and answers a sweep");
+        const st::Vec2 at = hb >= 0 ? w.points[static_cast<std::size_t>(hb)].at : st::Vec2{};
+        const float hitch_rise = sp.hitch_vy * sp.hitch_vy / (2.0f * bt.g_up * bt.p.hang_gravity_mult);
+        struct Reach {
+            bool rung = false;
+            bool in_arc = false;
+            bool ideal_hitch = false;
+        };
+        auto spring = [&](const st::StrikePoint& p, bool perfect, float vx, std::int32_t pattern, std::int32_t sweep_from) {
+            Reach out;
+            st::StrikeWorld ww = w;
+            st::BodyMotion b;
+            st::BodyEvents be;
+            st::StrikeEvents se;
+            st::StrikeState ss;
+            st::place_body(b, st::Vec2{p.at.x, p.at.y + 0.01f}, bt, strip.collision);
+            b.facing = vx >= 0.0f ? 1 : -1;
+            st::init_strike(ss, ww);
+            const float apex = p.at.y + (perfect ? sp.plant_apex_perfect : sp.plant_apex_ordinary);
+            st::launch_body(b, bt, apex - b.pos.y, vx, be);
+            for (std::int32_t i = 1; i <= 400; ++i) {
+                st::BodyInput in;
+                if (pattern < 3) {
+                    in.move = pattern == 0 ? 1.0f : (pattern == 1 ? -1.0f : 0.0f);
+                } else {
+                    const std::int32_t turn = 15 * (1 + (pattern - 3) % 3);
+                    const float first = pattern < 6 ? 1.0f : -1.0f;
+                    in.move = i < turn ? first : -first;
+                }
+                if (sweep_from > 0 && i >= sweep_from) {
+                    in.strike_pressed = true;
+                    in.strike_held = true;
+                }
+                st::step_body(b, in, bt, strip.collision, be);
+                st::step_strike(ss, b, in, bt, sp, ww, be, se);
+                for (std::int32_t k = 0; k < se.count; ++k) {
+                    const st::StrikeEvent& e = se.items[static_cast<std::size_t>(k)];
+                    out.rung = out.rung || (e.kind == st::StrikeEventKind::Contact && e.point == hb);
+                }
+                if (st::body_grounded(b)) {
+                    break;
+                }
+                for (std::int32_t f = -1; f <= 1; f += 2) {
+                    out.in_arc = out.in_arc || st::point_in_arc(st::make_sweep_arc(b.pos, f, true, b.vel.y, sp), at);
+                    if (sweep_from < 0) {
+                        const st::Vec2 lifted{b.pos.x, b.pos.y + hitch_rise};
+                        out.ideal_hitch = out.ideal_hitch || st::point_in_arc(st::make_sweep_arc(lifted, f, true, 0.0f, sp), at);
+                    }
+                }
+            }
+            return out;
+        };
+        std::int32_t springs = 0;
+        std::int32_t plant_points = 0;
+        std::int32_t ordinary_rung = 0;
+        std::int32_t ordinary_in_arc = 0;
+        std::int32_t ordinary_ideal = 0;
+        std::string first_bad;
+        const float vmax = bt.p.run_speed * sp.plant_vx_keep;
+        for (const st::StrikePoint& p : w.points) {
+            if (!p.plant) {
+                continue;
+            }
+            ++plant_points;
+            for (std::int32_t v = -9; v <= 9; ++v) {
+                const float vx = vmax * static_cast<float>(v) / 9.0f;
+                for (std::int32_t pattern = 0; pattern < 9; ++pattern) {
+                    for (std::int32_t sweep_from = -1; sweep_from <= 19; sweep_from += 2) {
+                        const Reach r = spring(p, false, vx, pattern, sweep_from);
+                        ++springs;
+                        ordinary_rung += r.rung ? 1 : 0;
+                        ordinary_in_arc += r.in_arc ? 1 : 0;
+                        ordinary_ideal += r.ideal_hitch ? 1 : 0;
+                        if ((r.rung || r.in_arc || r.ideal_hitch) && first_bad.empty()) {
+                            first_bad = " (first: " + p.id + " vx " + f3(static_cast<double>(vx)) + ")";
+                        }
+                    }
+                }
+            }
+        }
+        s.expect(plant_points == 18, "every plantable point is sprung from (" + st::fmt_int(plant_points) + ")");
+        s.expect(ordinary_rung == 0 && ordinary_in_arc == 0,
+                 "no ordinary spring off any plantable point brings the high bell into the air arc, with real sweeps and hitches (" +
+                     st::fmt_int(ordinary_in_arc) + " of " + st::fmt_int(springs) + ")" + first_bad);
+        s.expect(ordinary_ideal == 0, "nor with one ideal hitch at any step (" + st::fmt_int(ordinary_ideal) + ")");
+        std::int32_t perfect_rung = 0;
+        const std::int32_t bar5 = point_index(w, "post_5.bar");
+        if (bar5 >= 0) {
+            for (std::int32_t v = 5; v <= 9; ++v) {
+                const float vx = st::min_of(sp.plant_perfect_vx_cap, bt.p.run_speed * static_cast<float>(v) / 9.0f + sp.plant_perfect_vx_add);
+                for (std::int32_t sweep_from = 1; sweep_from <= 19; sweep_from += 2) {
+                    perfect_rung += spring(w.points[static_cast<std::size_t>(bar5)], true, vx, 0, sweep_from).rung ? 1 : 0;
+                }
+            }
+        }
+        s.expect(perfect_rung > 0, "a perfect spring off post 5's bar at a run, sweeping, rings it (" + st::fmt_int(perfect_rung) + " of 50)");
+    }
+    // every bollard stands 1.15 m before the next post: an ordinary bounce at a run comes down on its bar
+    for (std::int32_t k = 1; k <= 4; ++k) {
+        const std::int32_t b = point_index(w, "bollard_" + st::fmt_int(k) + ".top");
+        s.expect(b >= 0, "bollard " + st::fmt_int(k) + " exists");
+    }
+    s.expect(w.living.size() == 1 && w.living[0].id == "pigeon" && strip.pigeon_x0 < strip.pigeon_x1,
+             "a pigeon walks near post 3 (A10.3's check-swing)");
+    // lamps: post 1 lit (the first flame), post 4 lit and older, post 5 refuses an evening hour
+    s.expect(w.lamps.size() == 6 && w.lamps[0].lit && w.lamps[3].lit && w.lamps[3].kindled < w.lamps[0].kindled && !w.lamps[1].lit &&
+                 w.lamps[4].takes_from_min == 300 && w.lamps[4].takes_to_min == 540,
+             "lamps: post 1 lit 18:30, post 4 lit and older, post 5 takes only 05:00-09:00");
+    std::vector<std::string> messages;
+    const std::int32_t bad = st::check_strike_world(w, st::feel_defaults().strike, messages);
+    s.expect(bad == 0, "A9.2 / A10.6 / the data: no finding (" + st::fmt_int(bad) + (messages.empty() ? "" : ": " + messages[0]) + ")");
+    // A9.4: strike points are never collision: the collision equals phase A's (the committed phase A record
+    // replays: test committed_record of feel_tests), and no segment passes through a strike point's height
+    // at its x other than the floor.
+    std::int32_t collide = 0;
+    for (const st::StrikePoint& p : w.points) {
+        for (const st::CollisionSegment& c : strip.collision.segments) {
+            if (c.a.y == c.b.y && near(c.a.y, p.at.y) && p.at.x >= st::min_of(c.a.x, c.b.x) && p.at.x <= st::max_of(c.a.x, c.b.x)) {
+                ++collide;
+            }
+        }
+    }
+    s.expect(collide == 0, "no strike point stands on collision (A9.4, never standable)");
+    // the phase B start: on safe floor, 0.7 m before post 1, its port in the ground arc, and at least 0.8 m
+    // clear of the void's channel (x 51.4 - 52.4: a first push west must not cut her into it; finding 28)
+    s.expect(near(strip.start_b.x, 53.3f) && near(strip.start_b.y, g), "a phase B session starts at x 53.30 on zone 2's floor");
+    s.expect(strip.start_b.x - 0.225f - 52.4f >= 0.65f, "the start's body box stands at least 0.65 m clear of the void");
+    {
+        const st::FeelStrike sp;
+        const st::SweepArc a = st::make_sweep_arc(strip.start_b, 1, false, 0.0f, sp);
+        const std::int32_t port = point_index(w, "post_1.port");
+        s.expect(port >= 0 && st::point_in_arc(a, w.points[static_cast<std::size_t>(port)].at), "post 1's port is in reach from the start");
+    }
+}
+
+void test_zone2_statics(Suite& s) {
+    const stdemo::Strip strip = stdemo::default_strip();
+    std::vector<stdemo::LabPart> parts;
+    stdemo::zone2_statics(strip, parts);
+    s.expect(parts.size() > 40, "zone 2's still iron as engine shapes (" + st::fmt_int(static_cast<std::int64_t>(parts.size())) + ")");
+    // every strike point that does not swing has a polished patch of at least 0.12 m within 0.2 m of it
+    std::int32_t missing = 0;
+    for (const st::StrikePoint& p : strip.world.points) {
+        if (p.kind == st::StrikeKind::Port || p.kind == st::StrikeKind::Bell || p.kind == st::StrikeKind::Sign) {
+            continue;   // on the swinging lantern / bell / sign (world_view, tested below)
+        }
+        bool found = false;
+        for (const stdemo::LabPart& q : parts) {
+            const float size = st::max_of(q.size.x, st::max_of(q.size.y, q.size.z));
+            if (q.tint == stdemo::LabTint::Polish && size >= 0.12f - 1.0e-6f && std::fabs(q.base.x - p.at.x) < 0.2f &&
+                std::fabs(q.base.y - p.at.y) < 0.2f) {
+                found = true;
+            }
+        }
+        missing += found ? 0 : 1;
+    }
+    s.expect(missing == 0, "a polished patch >= 0.12 m on every still strike point (A9.2): missing " + st::fmt_int(missing));
+    // the only colour is light: every still part is chalk, brass or polish
+    bool palette = true;
+    for (const stdemo::LabPart& q : parts) {
+        palette = palette && (q.tint == stdemo::LabTint::Chalk || q.tint == stdemo::LabTint::Brass || q.tint == stdemo::LabTint::Polish);
+    }
+    s.expect(palette, "zone 2's statics are chalk, brass and polish only (the only colour is light)");
+    // the moving parts: a lantern with brass and polish per port, the bell, the signs, the pigeon
+    FeelLab lab = make_lab(stdemo::default_strip().start_b);
+    stdemo::LabWorldView v;
+    lab.world_view(v);
+    std::int32_t polish = 0;
+    std::int32_t glass = 0;
+    for (std::int32_t i = 0; i < v.part_count; ++i) {
+        polish += v.parts[static_cast<std::size_t>(i)].tint == stdemo::LabTint::Polish ? 1 : 0;
+        glass += v.parts[static_cast<std::size_t>(i)].tint == stdemo::LabTint::Glass ? 1 : 0;
+    }
+    s.expect(glass == 6 && polish == 6 + 2 + 2, "six lanterns; a polished patch on every port, both bells and both signs (" +
+                                                    st::fmt_int(glass) + " lanterns, " + st::fmt_int(polish) + " patches)");
+    std::int32_t flames = 0;
+    for (std::int32_t i = 0; i < v.glow_count; ++i) {
+        flames += v.glows[static_cast<std::size_t>(i)].kind == stdemo::LabGlowKind::Flame ? 1 : 0;
+    }
+    s.expect(flames == 4 && v.light_count == 2, "the two lamps lit at the start burn (a flame and a core each, one light each)");
+}
+
+// The lab's loop: a copy at post 1, the hit-stop that follows, the presentation clock, the motors.
+void test_strike_loop_and_hitstop(Suite& s) {
+    FeelLab lab = make_lab(stdemo::default_strip().start_b);
+    const LabFrameKeys none;
+    s.expect(lab.strike_layer() && lab.measures().phase_b, "a live lab runs the strike layer");
+    s.expect(!lab.strike().pole.lit, "the pole starts capped");
+    lab.update(1.0f / 60.0f, press_strike(), none);
+    bool contact = false;
+    std::int32_t frames = 0;
+    for (; frames < 30 && !contact; ++frames) {
+        contact = has_strike_event(lab, st::StrikeEventKind::Contact, st::StrikeContact::PoleTakesCopy);
+        if (!contact) lab.update(1.0f / 60.0f, LabInput(), none);
+    }
+    s.expect(contact, "a strike 1.1 m from post 1 at rest takes the lamp's hour (the port, ACTION 2.6; a copy)");
+    s.expect(lab.strike().pole.lit && lab.strike().pole.hour_min == 18 * 60 + 30, "the pole burns 18:30 (R1.4: kindled on that step)");
+    // the freeze: 6 steps (6.2 pole takes), begun on the next step; the body holds, the clock runs on
+    const st::Vec2 at = lab.body().pos;
+    std::int32_t frozen = 0;
+    std::uint32_t pres0 = lab.feedback_out().presentation_step;
+    bool moved_while_frozen = false;
+    for (std::int32_t i = 0; i < 12; ++i) {
+        LabInput run;
+        run.move = 1.0f;
+        lab.step(run);
+        if (lab.frozen()) {
+            ++frozen;
+            moved_while_frozen = moved_while_frozen || lab.body().pos.x != at.x;
+        }
+    }
+    s.expect(frozen == 6, "a copy freezes 6 steps (6.2), counted " + st::fmt_int(frozen));
+    s.expect(!moved_while_frozen, "nothing moves while frozen, the stick held or not (A8.1)");
+    s.expect(lab.feedback_out().presentation_step > pres0 + 11u, "the presentation clock ran through the freeze (A8.2: the flame never freezes)");
+    s.expect(lab.body().pos.x > at.x, "after the freeze the world steps again");
+    // a strike pressed during a freeze is buffered and fires after it
+    FeelLab l2 = make_lab(stdemo::default_strip().start_b);
+    l2.step(press_strike());
+    std::int32_t guard = 0;
+    while (!l2.frozen() && guard < 30) {
+        l2.step(LabInput());
+        ++guard;
+    }
+    s.expect(l2.frozen(), "the copy's freeze is reached");
+    l2.step(press_strike());   // pressed inside the freeze
+    s.expect(l2.frozen() && l2.strike().phase == st::StrikePhase::Sweep, "pressed during the freeze: nothing happens yet");
+    bool second = false;
+    for (std::int32_t i = 0; i < 40 && !second; ++i) {
+        l2.step(LabInput());
+        second = l2.measures().sweeps >= 2;
+    }
+    s.expect(second, "the buffered press starts a sweep after the freeze (A8.1: input sampled and buffered through it)");
+}
+
+void test_two_levels_per_frame(Suite& s) {
+    FeelLab lab = make_lab(stdemo::default_strip().start_b);
+    const LabFrameKeys none;
+    lab.update(1.0f / 60.0f, press_strike(), none);
+    float low = 0.0f;
+    float high = 0.0f;
+    for (std::int32_t f = 0; f < 20; ++f) {
+        lab.update(1.0f / 60.0f, LabInput(), none);
+        low = st::max_of(low, lab.rumble().low);
+        high = st::max_of(high, lab.rumble().high);
+    }
+    s.expect(std::fabs(low - 0.22f) < 1.0e-4f && std::fabs(high - 0.25f) < 1.0e-4f,
+             "the copy plays L 0.22 then H 0.25 on the pad (6.1 'weight then click'): " + f3(static_cast<double>(low)) + " / " + f3(static_cast<double>(high)));
+    for (std::int32_t f = 0; f < 120; ++f) {
+        lab.update(1.0f / 60.0f, LabInput(), none);
+    }
+    s.expect(lab.rumble().low == 0.0f && lab.rumble().high == 0.0f, "then silence (nothing below the 0.12 floor is sent)");
+    // a frame at 144 Hz that ran no step repeats the last levels (st::feedback_take_frame)
+    lab.update(1.0f / 60.0f, press_strike(), none);
+    // the rumble page owns the motors while open
+    LabFrameKeys toggle;
+    toggle.page_toggle = true;
+    lab.update(1.0f / 60.0f, LabInput(), toggle);
+    s.expect(lab.page().is_open(), "T opens the rumble page");
+    lab.update(1.0f / 60.0f, LabInput(), none);
+    s.expect(lab.rumble().low == 0.0f && lab.rumble().high == 0.0f, "with the page open (and nothing playing) the strike's rumble is not sent");
+}
+
+void test_camera_kick_and_substitutes(Suite& s) {
+    FeelLab lab = make_lab(stdemo::default_strip().start_b);
+    const LabFrameKeys none;
+    const float y0 = lab.camera().pos.y;
+    const float x0 = lab.camera().pos.x;
+    lab.update(1.0f / 60.0f, press_strike(), none);
+    bool flash = false;
+    bool sub_bass = false;
+    float kick = 0.0f;
+    std::int32_t flash_frames = 0;
+    for (std::int32_t f = 0; f < 40; ++f) {
+        for (std::int32_t i = 0; i < lab.cue_count(); ++i) {
+            sub_bass = sub_bass || lab.cue_at(i).kind == st::FeedbackCueKind::SubBass;
+        }
+        stdemo::LabWorldView v;
+        lab.world_view(v);
+        bool this_frame = false;
+        for (std::int32_t i = 0; i < v.glow_count; ++i) {
+            this_frame = this_frame || v.glows[static_cast<std::size_t>(i)].kind == stdemo::LabGlowKind::Flash;
+        }
+        flash = flash || this_frame;
+        flash_frames += this_frame ? 1 : 0;
+        kick = st::max_of(kick, std::fabs(lab.camera().pos.x - x0) + std::fabs(lab.camera().pos.y - y0));
+        lab.update(1.0f / 60.0f, LabInput(), none);
+    }
+    s.expect(flash && flash_frames == 2, "the 2-frame emissive flash on the struck polished spot (6.5): " + st::fmt_int(flash_frames) + " frames");
+    s.expect(sub_bass, "a sub-bass cue for the low-motor pulse (6.5, keyboard substitutes stay on for the pad too)");
+    s.expect(kick > 0.001f && kick <= 0.0401f, "the sweep's camera kick moves the camera, capped 4 cm (6.3): " + f3(static_cast<double>(kick)) + " m");
+}
+
+// A8.2: in a hit-stop everything holds but the fire. Running east at a sweep's contact, the follow camera
+// must not keep scrolling under the frozen world (finding 19), and the coat tail must not swing (finding 31).
+void test_freeze_holds_camera_and_coat(Suite& s) {
+    FeelLab lab = make_lab(st::Vec2{54.4f, -0.46f});
+    LabInput run;
+    run.move = 1.0f;
+    for (std::int32_t i = 0; i < 60; ++i) lab.step(run);   // at full run
+    LabInput hit = run;
+    hit.strike_pressed = true;
+    hit.strike_held = true;
+    lab.step(hit);
+    std::int32_t frozen = 0;
+    float worst_cam = 0.0f;
+    float worst_coat = 0.0f;
+    float prev_x = lab.camera().pos.x;
+    st::Vec2 prev_tip = lab.coat().p[stdemo::lab_coat_links];
+    bool was_frozen = false;
+    for (std::int32_t i = 0; i < 40; ++i) {
+        lab.step(run);
+        if (lab.frozen()) {
+            ++frozen;
+            if (was_frozen) {
+                // between two frozen steps only the kick's hold and the shake may move the camera
+                worst_cam = st::max_of(worst_cam, std::fabs(lab.camera().pos.x - prev_x));
+                const st::Vec2 tip = lab.coat().p[stdemo::lab_coat_links];
+                worst_coat = st::max_of(worst_coat, std::fabs(tip.x - prev_tip.x) + std::fabs(tip.y - prev_tip.y));
+            }
+        }
+        was_frozen = lab.frozen();
+        prev_x = lab.camera().pos.x;
+        prev_tip = lab.coat().p[stdemo::lab_coat_links];
+    }
+    s.expect(frozen >= 4, "a running sweep met something and froze (" + st::fmt_int(frozen) + " frozen steps)");
+    s.expect(worst_cam <= 0.0005f, "the camera's follow holds through the freeze (largest move between frozen steps " +
+                                       f3(static_cast<double>(worst_cam)) + " m; the kick is held, A8.2)");
+    s.expect(worst_coat == 0.0f, "the coat tail holds through the freeze (A8.2: everything but the fire)");
+}
+
+// 6.5 / finding 22: the refusal's "no" (two high pulses) flashes twice on the lamp, 8 steps apart; a dry
+// tock once. A strip whose post 2 refuses an evening hour: copy at post 1, walk to post 2, strike.
+void test_refusal_flashes_twice(Suite& s) {
+    stdemo::Strip strip = stdemo::default_strip();
+    strip.world.lamps[1].takes_from_min = 300;
+    strip.world.lamps[1].takes_to_min = 540;
+    strip.start = strip.start_b;
+    FeelLab lab;
+    lab.init(strip, st::feel_defaults(), "");
+    const LabFrameKeys none;
+    const float dt = 1.0f / 120.0f;   // one step a frame: every step's flash is seen
+    lab.update(dt, press_strike(), none);
+    for (std::int32_t i = 0; i < 60; ++i) lab.update(dt, LabInput(), none);
+    s.expect(lab.strike().pole.lit, "the copy at post 1 lit the pole");
+    LabInput walk;
+    walk.move = 1.0f;
+    walk.walk = true;
+    for (std::int32_t i = 0; i < 600 && lab.body().pos.x < 56.0f; ++i) lab.update(dt, walk, none);
+    for (std::int32_t i = 0; i < 120; ++i) lab.update(dt, LabInput(), none);
+    const std::int32_t port = point_index(lab.world(), "post_2.port");
+    lab.update(dt, press_strike(), none);
+    std::vector<std::int32_t> onsets;
+    bool was = false;
+    std::int32_t clicks = 0;
+    bool refused = false;
+    for (std::int32_t f = 0; f < 80; ++f) {
+        refused = refused || has_strike_event(lab, st::StrikeEventKind::Refuse);
+        clicks += lab.contact_clicks();
+        stdemo::LabWorldView v;
+        lab.world_view(v);
+        bool on = false;
+        const st::Vec2 at = lab.world().points[static_cast<std::size_t>(port)].at;
+        for (std::int32_t i = 0; i < v.glow_count; ++i) {
+            const stdemo::LabGlow& g = v.glows[static_cast<std::size_t>(i)];
+            on = on || (g.kind == stdemo::LabGlowKind::Flash && std::fabs(g.pos.x - at.x) < 0.05f && std::fabs(g.pos.y - at.y) < 0.05f);
+        }
+        if (on && !was) onsets.push_back(f);
+        was = on;
+        lab.update(dt, LabInput(), none);
+    }
+    s.expect(refused, "post 2 refuses the evening pole");
+    s.expect(onsets.size() == 2 && onsets[1] - onsets[0] == 8, "the refusal flashes twice, 8 steps apart (" +
+                                                                   st::fmt_int(static_cast<std::int64_t>(onsets.size())) + " flashes)");
+    s.expect(clicks == 2, "and the stand-in contact sound clicks twice (" + st::fmt_int(clicks) + ")");
+}
+
+// Findings 23 and 28: post 5 wears a steady mark in the colour of the hours it takes (and no other post
+// does); the glint the start's reach would have spent at load fires again on the first input.
+void test_marks_and_first_glint(Suite& s) {
+    FeelLab lab = make_lab(stdemo::default_strip().start_b);
+    stdemo::LabWorldView v;
+    lab.world_view(v);
+    std::vector<float> marks;
+    for (std::int32_t i = 0; i < v.glow_count; ++i) {
+        if (v.glows[static_cast<std::size_t>(i)].kind == stdemo::LabGlowKind::Mark) marks.push_back(v.glows[static_cast<std::size_t>(i)].pos.x);
+    }
+    s.expect(marks.size() == 1 && std::fabs(marks[0] - 67.2f) < 0.01f, "one steady mark, on post 5 (it takes only morning hours)");
+    const std::int32_t port = point_index(lab.world(), "post_1.port");
+    for (std::int32_t i = 0; i < 30; ++i) lab.step(LabInput());   // the game loading: no input
+    s.expect(lab.strike().glint_left[static_cast<std::size_t>(port)] == 0, "the load-time glint has run out");
+    LabInput nudge;
+    nudge.move = 0.4f;
+    lab.step(nudge);
+    s.expect(lab.strike().glint_left[static_cast<std::size_t>(port)] > 0, "the first input re-arms it: post 1's port glints again");
+}
+
+void test_pigeon_and_pole_flame(Suite& s) {
+    // A10.3: the pigeon is never struck; with it in the air arc she gathers the pole
+    feel_script::PlaythroughB play(true, nullptr, feel_text());
+    s.expect(play.play() == 0, "the phase B play-through sees every verb");
+    std::int32_t gathers = 0;
+    std::int32_t living_contacts = 0;
+    for (const stdemo::LabStrikeEvent& e : play.strike_events()) {
+        gathers += e.e.kind == st::StrikeEventKind::CheckSwing ? 1 : 0;
+        living_contacts += (e.e.kind == st::StrikeEventKind::Contact && e.e.target == st::StrikeTargetKind::Living) ? 1 : 0;
+    }
+    s.expect(gathers >= 1 && living_contacts == 0, "the pigeon makes her gather the pole; it is never struck");
+    FeelLab lab = make_lab(stdemo::default_strip().start_b);
+    lab.update(1.0f / 60.0f, press_strike(), LabFrameKeys());
+    for (std::int32_t f = 0; f < 40; ++f) lab.update(1.0f / 60.0f, LabInput(), LabFrameKeys());
+    stdemo::LabWorldView v;
+    lab.world_view(v);
+    bool pole_flame = false;
+    for (std::int32_t i = 0; i < v.glow_count; ++i) {
+        pole_flame = pole_flame || v.glows[static_cast<std::size_t>(i)].kind == stdemo::LabGlowKind::PoleFlame;
+    }
+    s.expect(pole_flame, "a lit pole shows its flame at the tip");
+}
+
+// Records and measures (the brief): seconds to the first strike and bounce, confusions, perfect rates.
+void test_measures(Suite& s) {
+    feel_script::PlaythroughB play(true, nullptr, feel_text());
+    play.play();
+    const stdemo::LabMeasures& m = play.lab().measures();
+    s.expect(m.first_lamp_step >= 0 && m.first_bounce_step > m.first_lamp_step, "time to the first lamp struck and to the first bounce are measured");
+    s.expect(m.resolves_pad >= 1 && m.resolves_keys >= 1 && m.perfect_pad + m.perfect_keys == m.plants_perfect,
+             "perfect plants are counted by the device of the press (pad / keyboard)");
+    s.expect(m.max_frozen_in_120 <= 16, "never more than 16 frozen steps in 120 (A8.4): " + st::fmt_int(m.max_frozen_in_120));
+    std::string text;
+    stdemo::append_measures(text, m);
+    s.expect(text.find("time to first lamp struck") != std::string::npos && text.find("per 10 minutes") != std::string::npos &&
+                 text.find("perfect plants: pad") != std::string::npos && text.find("motor levels of the events (6.1") != std::string::npos,
+             "the measures print the gate's numbers");
+    // a confusion: a plant pressed in the air with a port in the arc and no iron under her
+    FeelLab lab = make_lab(stdemo::default_strip().start_b);
+    LabInput jump;
+    jump.jump_pressed = true;
+    jump.jump_held = true;
+    lab.step(jump);
+    jump.jump_pressed = false;
+    for (std::int32_t i = 0; i < 20; ++i) lab.step(jump);
+    LabInput plant = press_strike();
+    plant.down = true;
+    plant.jump_held = true;
+    lab.step(plant);
+    for (std::int32_t i = 0; i < 120; ++i) lab.step(LabInput());
+    s.expect(lab.measures().plants_unlatched == 1 && lab.measures().confusions_plant_for_sweep == 1,
+             "a plant over bare floor with post 1's port in the arc is one strike / plant confusion");
+}
+
+// The phase B play-through twice: the same text, the same traces; its record replays byte for byte;
+// the committed record replays; A8.5: the same contacts, plants and flame hours with hit-stop off.
+std::string replay_record(const std::string& text, bool& ok, std::string& why, std::string* trace) {
+    stdemo::FeelRecord r;
+    stdemo::ReplayError err;
+    ok = false;
+    if (!stdemo::parse_feel_record(text, r, err)) {
+        why = "line " + st::fmt_int(err.line) + ": " + err.message;
+        return std::string();
+    }
+    FeelLab lab;
+    lab.init(stdemo::default_strip(), st::feel_defaults(), "");
+    lab.set_trace(trace);
+    stdemo::FeelRecorder again;
+    again.begin_like(r);
+    lab.set_recorder(&again, false);
+    stdemo::FeelReplay rp;
+    if (!rp.begin(r, lab, 0.0f, why)) {
+        return std::string();
+    }
+    for (std::int32_t i = 0; i < rp.marks_hit_count(); ++i) {
+        again.mark(0, r.marks[static_cast<std::size_t>(rp.mark_hit(i))].name, rp.mark_hit_digest(i));
+    }
+    while (!rp.finished()) {
+        rp.step(lab, nullptr);
+        for (std::int32_t i = 0; i < rp.marks_hit_count(); ++i) {
+            const stdemo::ReplayMark& m = r.marks[static_cast<std::size_t>(rp.mark_hit(i))];
+            again.mark(m.at, m.name, rp.mark_hit_digest(i));
+        }
+    }
+    ok = rp.finish(lab);
+    if (!ok) {
+        why = "marks bad " + st::fmt_int(rp.marks_bad()) + ", event mismatches " + st::fmt_int(rp.event_mismatches()) +
+              (rp.mismatch_lines() > 0 ? " (" + rp.mismatch_line(0) + ")" : std::string());
+    }
+    lab.set_recorder(nullptr, false);
+    lab.set_trace(nullptr);
+    return again.text(stdemo::lab_digest(lab));
+}
+
+void test_playthrough_b_records(Suite& s) {
+    const std::string text = feel_text();
+    stdemo::FeelRecorder r1;
+    std::string t1;
+    feel_script::PlaythroughB a(true, &r1, text, &t1);
+    const std::int32_t ra = a.play();
+    std::string t2;
+    feel_script::PlaythroughB b(true, nullptr, text, &t2);
+    b.play();
+    s.expect(ra == 0, "every phase B verb seen");
+    s.expect(a.output() == b.output(), "the play-through twice: the same text");
+    s.expect(!t1.empty() && t1 == t2, "the play-through twice: byte-equal body + strike + feedback traces (" +
+                                          st::fmt_int(static_cast<std::int64_t>(t1.size())) + " bytes)");
+    const std::string rec = r1.text(stdemo::lab_digest(a.lab()));
+    s.expect(rec.find("\nsunturn_feel_replay 3\n") != std::string::npos && rec.find("\nhitstop on\n") != std::string::npos &&
+                 rec.find("\nsev ") != std::string::npos && rec.find("\nstick ") != std::string::npos,
+             "a format-3 record: the hit-stop setting, the strike events and the stick at the presses (R5)");
+    bool ok = false;
+    std::string why;
+    std::string tr;
+    const std::string regenerated = replay_record(rec, ok, why, &tr);
+    s.expect(ok, "the record replays: every mark, body and strike event, the end digest (" + why + ")");
+    s.expect(regenerated == rec, "the replay writes the record again byte for byte");
+    s.expect(tr == t1, "the replay's traces equal the play-through's");
+    if (!g_data_dir.empty()) {
+        std::string committed;
+        s.expect(read_file(g_data_dir + "/feel_playthrough_B_replay.txt", committed), "the committed phase B record exists");
+        s.expect(committed == rec, "it equals what the play-through records now");
+        bool ok2 = false;
+        std::string why2;
+        replay_record(committed, ok2, why2, nullptr);
+        s.expect(ok2, "the committed phase B record replays (" + why2 + ")");
+    }
+    // A8.5: the hit-stop setting changes only which steps freeze; the same play-through decides its input
+    // from what it sees, so with hit-stop off it plays the same verbs to the same outcomes.
+    feel_script::PlaythroughB off(true, nullptr, text, nullptr, st::HitstopSetting::Off);
+    off.play();
+    const stdemo::LabMeasures& mo = off.lab().measures();
+    const stdemo::LabMeasures& ma = a.lab().measures();
+    s.expect(mo.frozen_steps == 0 && mo.contacts == ma.contacts && mo.plant_resolves == ma.plant_resolves &&
+                 mo.plants_perfect == ma.plants_perfect,
+             "hit-stop off: no frozen step, the same contacts and plants (A8.5)");
+    bool same_flames = off.lab().world().lamps.size() == a.lab().world().lamps.size();
+    for (std::size_t i = 0; same_flames && i < a.lab().world().lamps.size(); ++i) {
+        same_flames = off.lab().world().lamps[i].lit == a.lab().world().lamps[i].lit &&
+                      off.lab().world().lamps[i].hour_min == a.lab().world().lamps[i].hour_min;
+    }
+    s.expect(same_flames, "hit-stop off: the same flames and hours at the end (A8.5)");
+}
+
+// The strike layer never moves the body unasked: phase A's play-through input, replayed with the layer
+// on (no strike or cap is pressed in it), gives the same body trace as the phase A replay.
+void test_layer_leaves_the_body_alone(Suite& s) {
+    if (g_data_dir.empty()) {
+        s.expect(false, "--data is needed");
+        return;
+    }
+    std::string text;
+    s.expect(read_file(g_data_dir + "/feel_playthrough_A_replay.txt", text), "the phase A record exists");
+    stdemo::FeelRecord r;
+    stdemo::ReplayError err;
+    s.expect(stdemo::parse_feel_record(text, r, err) && r.format == 1, "it is a format-1 record");
+    std::string ta;
+    FeelLab a;
+    a.init(stdemo::default_strip(), st::feel_defaults(), "");
+    a.set_trace(&ta);
+    stdemo::FeelReplay rp;
+    std::string why;
+    rp.begin(r, a, 0.0f, why);
+    s.expect(!a.strike_layer(), "a format-1 record replays with the strike layer off");
+    while (!rp.finished()) rp.step(a, nullptr);
+    s.expect(rp.finish(a), "and replays OK");
+    // the same input stream into a lab with the layer on
+    std::string tb;
+    FeelLab b;
+    stdemo::Strip strip = stdemo::default_strip();
+    strip.start = r.start;
+    b.init(strip, st::feel_defaults(), "");
+    b.restart(r.start_body(), r.preset, r.start);
+    std::size_t next = 0;
+    std::string body_b;
+    for (std::uint32_t k = 0; k < r.step_count; ++k) {
+        while (next < r.retunes.size() && r.retunes[next].at == k) {
+            b.set_body_numbers(stdemo::body_from_tunes(r.retunes[next].tunes), r.retunes[next].preset);
+            ++next;
+        }
+        LabInput in;
+        r.input_at(k, in);
+        b.step(in);
+        st::BodyEvents none;
+        st::append_body_trace(body_b, b.body(), st::BodyInput(), none);
+    }
+    // compare the bodies step by step (the trace lines of the layer-on lab also carry strike lines)
+    std::string body_a;
+    FeelLab a2;
+    a2.init(stdemo::default_strip(), st::feel_defaults(), "");
+    stdemo::FeelReplay rp2;
+    rp2.begin(r, a2, 0.0f, why);
+    while (!rp2.finished()) {
+        rp2.step(a2, nullptr);
+        st::BodyEvents none;
+        st::append_body_trace(body_a, a2.body(), st::BodyInput(), none);
+    }
+    s.expect(b.strike_layer() && !body_a.empty() && body_a == body_b,
+             "phase A's input with the strike layer on: the same body, step for step (" + st::fmt_int(static_cast<std::int64_t>(r.step_count)) +
+                 " steps)");
+}
+
+void test_record_b_corrupt(Suite& s) {
+    stdemo::FeelRecorder rec;
+    FeelLab lab = make_lab(stdemo::default_strip().start_b);
+    rec.begin(lab, "2026.11.28-10.00.00");
+    lab.set_recorder(&rec, true);
+    const LabFrameKeys none;
+    for (std::int32_t f = 0; f < 200; ++f) {
+        LabInput in;
+        in.move = f > 60 ? 1.0f : 0.0f;
+        in.strike_pressed = f == 10 || f == 150;
+        in.strike_held = in.strike_pressed;
+        in.pad = f > 100;
+        lab.update(1.0f / 60.0f, in, none);
+    }
+    lab.set_recorder(nullptr, false);
+    const std::string text = rec.text(stdemo::lab_digest(lab));
+    stdemo::FeelRecord r;
+    stdemo::ReplayError err;
+    s.expect(stdemo::parse_feel_record(text, r, err) && r.format == 3 && !r.strike_events.empty(), "a session record is format 3 with strike events");
+    s.expect(r.start.x == stdemo::default_strip().start_b.x, "it starts where the session began (" + f3(static_cast<double>(r.start.x)) + ")");
+    std::string no_hs = text;
+    const std::size_t h = no_hs.find("\nhitstop on\n");
+    no_hs.erase(h + 1, 11);
+    s.expect(!stdemo::parse_feel_record(no_hs, r, err) && err.message.find("hitstop") != std::string::npos, "a format-3 record without 'hitstop' is refused");
+    std::string bad_sev = text;
+    const std::size_t sp = bad_sev.find("\nsev ");
+    const std::size_t se = bad_sev.find(' ', bad_sev.find(' ', sp + 5) + 1);
+    bad_sev.replace(sp + 5, se - sp - 5, "0 swat");
+    s.expect(!stdemo::parse_feel_record(bad_sev, r, err) && err.message.find("sev") != std::string::npos, "an unknown strike event is refused");
+    std::string with_tune = text;
+    const std::size_t tn = with_tune.find("\ntunes ");
+    const std::size_t te = with_tune.find('\n', tn + 1);
+    with_tune.replace(tn + 1, te - tn - 1, "tunes 1\ntune strike.ground_radius 99");
+    s.expect(!stdemo::parse_feel_record(with_tune, r, err) && err.message.find("range") != std::string::npos,
+             "a strike tune out of its range is refused");
+    // a world changed under the record is refused
+    stdemo::Strip other = stdemo::default_strip();
+    other.world.points[1].at.x += 0.1f;
+    FeelLab l2;
+    l2.init(other, st::feel_defaults(), "");
+    stdemo::FeelReplay rp;
+    std::string why;
+    stdemo::FeelRecord good;
+    stdemo::parse_feel_record(text, good, err);
+    s.expect(!rp.begin(good, l2, 0.0f, why) && why.find("zone 2") != std::string::npos, "a lab whose zone 2 was moved refuses the record");
+}
+
+// R5 (the designer, 2026-11-28; DIRECTOR_NOTES 22): the record keeps the stick. A session record (format 3)
+// stores the pad stick (x, y, its angle and magnitude) at every strike and plant press; it replays and is
+// written again byte for byte; a format-2 record still replays; the confusion measure counts the presses
+// within 10 degrees of the plant cone's edge (35 degrees from straight down).
+void test_record_keeps_the_stick(Suite& s) {
+    // the measure itself
+    const float edge = stdemo::lab_plant_cone_edge_deg();
+    s.expect(edge > 34.9f && edge < 35.0f, "the cone's edge is atan(0.7) from straight down: " + f3(static_cast<double>(edge)));
+    auto at_deg = [](float from_down, float mag, float& x, float& y) {
+        const st::Vec2 d = st::det_dir_from_deg(-90.0f + from_down);
+        x = d.x * mag;
+        y = d.y * mag;
+    };
+    float x = 0.0f;
+    float y = 0.0f;
+    at_deg(0.0f, 1.0f, x, y);
+    s.expect(!stdemo::lab_stick_near_cone_edge(x, y) && st::stick_in_down_cone(x, y), "straight down: a plant, not near the edge");
+    at_deg(30.0f, 1.0f, x, y);
+    s.expect(stdemo::lab_stick_near_cone_edge(x, y) && st::stick_in_down_cone(x, y), "30 deg: inside the cone, near its edge");
+    at_deg(42.0f, 1.0f, x, y);
+    s.expect(stdemo::lab_stick_near_cone_edge(x, y) && !st::stick_in_down_cone(x, y), "42 deg: outside the cone, near its edge");
+    at_deg(-42.0f, 1.0f, x, y);
+    s.expect(stdemo::lab_stick_near_cone_edge(x, y), "42 deg to the other side: near the edge too");
+    at_deg(60.0f, 1.0f, x, y);
+    s.expect(!stdemo::lab_stick_near_cone_edge(x, y), "60 deg: not near the edge");
+    at_deg(35.0f, 0.2f, x, y);
+    s.expect(!stdemo::lab_stick_near_cone_edge(x, y), "a stick inside its deadzone has no angle that counts");
+    s.expect(!stdemo::lab_stick_near_cone_edge(0.0f, 0.0f), "a keyboard press (stick 0, 0) is not counted");
+
+    // a session: pad presses at chosen stick angles, in the air over bollard 1 and on the ground
+    stdemo::FeelRecorder rec;
+    FeelLab lab = make_lab(stdemo::default_strip().start_b);
+    rec.begin(lab, "2026.11.28-12.00.00");
+    lab.set_recorder(&rec, true);
+    const LabFrameKeys none;
+    const float angles[] = {0.0f, 30.0f, 42.0f, 60.0f, 33.0f};
+    std::int32_t k = 0;
+    std::int32_t pressed = 0;
+    for (std::int32_t f = 0; f < 420; ++f) {
+        LabInput in;
+        in.move = f > 30 ? 1.0f : 0.0f;
+        in.stick_x = in.move;
+        if (f % 80 == 40 && k < 5) {
+            at_deg(angles[k], 1.0f, in.stick_x, in.stick_y);
+            in.down = st::stick_in_down_cone(in.stick_x, in.stick_y);
+            in.strike_pressed = true;
+            in.strike_held = true;
+            in.pad = true;
+            ++k;
+            ++pressed;
+        }
+        if (f % 80 == 20) {
+            in.jump_pressed = true;
+        }
+        in.jump_held = f % 80 >= 20 && f % 80 < 50;
+        lab.update(1.0f / 60.0f, in, none);
+    }
+    LabInput kb = press_strike();   // one keyboard press: stick 0, 0
+    lab.update(1.0f / 60.0f, kb, none);
+    ++pressed;
+    for (std::int32_t f = 0; f < 60; ++f) lab.update(1.0f / 60.0f, LabInput(), none);
+    lab.set_recorder(nullptr, false);
+    const std::string text = rec.text(stdemo::lab_digest(lab));
+    s.expect(text.find("\nsunturn_feel_replay 3\n") != std::string::npos, "a session record is format 3");
+    stdemo::FeelRecord r;
+    stdemo::ReplayError err;
+    s.expect(stdemo::parse_feel_record(text, r, err) && r.format == 3, "it parses as format 3 (" + err.message + ")");
+    s.expect(static_cast<std::int32_t>(r.sticks.size()) == pressed, "one 'stick' line per strike press: " +
+                                                                          st::fmt_int(static_cast<std::int64_t>(r.sticks.size())) + " of " + st::fmt_int(pressed));
+    bool exact = r.sticks.size() == 6u;
+    for (std::size_t i = 0; exact && i < 5u; ++i) {
+        float ex = 0.0f;
+        float ey = 0.0f;
+        at_deg(angles[i], 1.0f, ex, ey);
+        const stdemo::FeelStickPress& p = r.sticks[i];
+        exact = p.x == ex && p.y == ey && p.angle_deg == stdemo::lab_stick_angle_deg(ex, ey) &&
+                p.magnitude == stdemo::lab_stick_magnitude(ex, ey);
+    }
+    s.expect(exact && r.sticks.size() == 6u && r.sticks[5].magnitude == 0.0f, "each keeps the stick's x, y, angle and magnitude, bit for bit");
+    const stdemo::StickEdgeCount c = stdemo::count_stick_edge(r.sticks);
+    s.expect(c.presses == 6 && c.deflected == 5 && c.near_edge == 3 && c.near_inside == 2 && c.near_outside == 1,
+             "the confusion measure: 3 presses near the cone's edge (2 inside it, 1 outside) of 5 with the stick deflected");
+    const stdemo::LabMeasures& m = lab.measures();
+    s.expect(m.stick_presses == c.presses && m.stick_deflected == c.deflected && m.stick_near_edge == c.near_edge &&
+                 m.stick_near_inside == c.near_inside && m.stick_near_outside == c.near_outside,
+             "the live lab's measures count the same");
+    std::string mt;
+    stdemo::append_measures(mt, m);
+    s.expect(mt.find("near the plant cone's edge") != std::string::npos, "the measures print it");
+    bool ok = false;
+    std::string why;
+    const std::string again = replay_record(text, ok, why, nullptr);
+    s.expect(ok, "the format-3 record replays (" + why + ")");
+    s.expect(again == text, "and is written again byte for byte, its stick lines included");
+    // the same record as format 2 (no stick lines, five counts): it still replays
+    std::string f2 = text;
+    const std::size_t hp = f2.find("\nsunturn_feel_replay 3\n");
+    f2.replace(hp, 23, "\nsunturn_feel_replay 2\n");
+    std::string lines;
+    std::size_t pos = 0;
+    while (pos < f2.size()) {
+        std::size_t e = f2.find('\n', pos);
+        if (e == std::string::npos) e = f2.size();
+        std::string line = f2.substr(pos, e - pos);
+        pos = e + 1;
+        if (line.rfind("stick ", 0) == 0) continue;
+        if (line.rfind("counts ", 0) == 0) line = line.substr(0, line.rfind(' '));
+        lines += line + "\n";
+    }
+    stdemo::FeelRecord r2;
+    s.expect(stdemo::parse_feel_record(lines, r2, err) && r2.format == 2 && r2.sticks.empty(), "the format-2 copy parses (" + err.message + ")");
+    bool ok2 = false;
+    std::string why2;
+    replay_record(lines, ok2, why2, nullptr);
+    s.expect(ok2, "a format-2 record still replays (" + why2 + ")");
+    // a broken stick line is refused
+    std::string bad = text;
+    const std::size_t sp = bad.find("\nstick ");
+    bad.insert(sp + 7, "x ");
+    s.expect(!stdemo::parse_feel_record(bad, r, err) && err.message.find("stick") != std::string::npos, "a bad 'stick' line is refused");
+}
+
+// R2 in the lab: every bounce of the play-through that comes down within 1.6 m of its apex (+ a perfect's
+// extra 0.35 m) lands light, and its thump never reaches the spring's own pulse on either motor.
+void test_spring_landings_light_and_under_the_spring(Suite& s) {
+    feel_script::PlaythroughB play(true, nullptr, feel_text());
+    play.play();
+    const stdemo::LabMeasures& m = play.lab().measures();
+    // the bollard bounces (falls of 1.6 m ordinary, 1.95 m perfect) land light; the two bar bounces (falls of
+    // 2.75 and 2.4 m, beyond 1.6 m + the perfect's 0.35) keep the ordinary rule
+    s.expect(m.spring_landings_light == 2 && m.spring_landings_ordinary == 2,
+             "the bollard bounces land light, the bar bounces by the ordinary rule: " + st::fmt_int(m.spring_landings_light) + " light, " +
+                 st::fmt_int(m.spring_landings_ordinary) + " by the ordinary rule");
+    s.expect(m.spring_landings_over == 0, "no spring landing's thump reaches its spring's pulse (" + st::fmt_int(m.spring_landings_over) + ")");
+    s.expect(m.spring_landing_low_max < m.pattern_low[static_cast<std::size_t>(st::RumblePatternId::PlantOrdinary)],
+             "the strongest spring landing (low " + f3(static_cast<double>(m.spring_landing_low_max)) + ") is under an ordinary plant's low");
+}
+
+struct Test {
+    const char* name;
+    void (*fn)(Suite&);
+};
+
+}  // namespace
+
+int main(int argc, char** argv) {
+    std::string filter;
+    for (int i = 1; i < argc; ++i) {
+        const std::string_view a(argv[i]);
+        if (a == "--data" && i + 1 < argc) {
+            g_data_dir = argv[++i];
+        } else {
+            filter = std::string(a);
+        }
+    }
+    const Test tests[] = {
+        {"zone2_layout", test_zone2_layout},
+        {"zone2_statics", test_zone2_statics},
+        {"strike_loop_and_hitstop", test_strike_loop_and_hitstop},
+        {"two_levels_per_frame", test_two_levels_per_frame},
+        {"camera_kick_and_substitutes", test_camera_kick_and_substitutes},
+        {"freeze_holds_camera_and_coat", test_freeze_holds_camera_and_coat},
+        {"refusal_flashes_twice", test_refusal_flashes_twice},
+        {"marks_and_first_glint", test_marks_and_first_glint},
+        {"pigeon_and_pole_flame", test_pigeon_and_pole_flame},
+        {"measures", test_measures},
+        {"playthrough_b_records", test_playthrough_b_records},
+        {"layer_leaves_the_body_alone", test_layer_leaves_the_body_alone},
+        {"record_b_corrupt", test_record_b_corrupt},
+        {"record_keeps_the_stick", test_record_keeps_the_stick},
+        {"spring_landings_light_and_under_the_spring", test_spring_landings_light_and_under_the_spring},
+    };
+    Suite s;
+    std::int32_t run = 0;
+    for (const Test& t : tests) {
+        if (!filter.empty() && std::string_view(t.name).find(filter) == std::string_view::npos) {
+            continue;
+        }
+        s.test = t.name;
+        const std::int32_t before = s.fails;
+        t.fn(s);
+        out(std::string(s.fails == before ? "  ok   " : "  FAIL ") + t.name + "\n");
+        ++run;
+    }
+    out(std::string("feel lab phase B ") + (s.fails == 0 ? "PASS" : "FAIL") + ": " + st::fmt_int(run) + " tests, " + st::fmt_int(s.checks) +
+        " checks, " + st::fmt_int(s.fails) + " failures\n");
+    return s.fails == 0 ? 0 : 1;
+}
