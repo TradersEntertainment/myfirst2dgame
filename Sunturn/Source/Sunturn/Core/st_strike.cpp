@@ -218,13 +218,57 @@ void resolve_waiting_cap_as_tap(StrikeState& s, const BodyMotion& b, const FeelS
     do_cap(s, b, p, out);
 }
 
+// R3: the cap that waited for a sweep's meeting (cap_after_meeting) closes the hood now: after the contact,
+// a whiff or a check-swing. A tap: a chord's cap is never a put-out.
+void release_cap_after_meeting(StrikeState& s, const BodyMotion& b, const FeelStrike& p, StrikeEvents& out) {
+    if (!s.cap_after_meeting) return;
+    s.cap_after_meeting = false;
+    do_cap(s, b, p, out);
+}
+
+// R3: a sweep is in flight from its press until its contact (or its whiff at the end of the active steps).
+bool sweep_in_flight(const StrikeState& s, const FeelStrike& p) {
+    return s.phase == StrikePhase::Sweep && !s.connected && s.phase_steps <= p.sweep_startup_steps + p.sweep_active_steps;
+}
+
+// 2.2 a fresh cap press (no hold waiting): in the air or away from lamps it caps at once; standing at a lit
+// lamp it waits to be told tap from hold.
+void cap_press(StrikeState& s, const BodyMotion& b, const FeelStrike& p, StrikeWorld& w, StrikeEvents& out) {
+    const std::int32_t lamp = nearest_put_out_lamp(b, w, p);
+    if (lamp < 0) {
+        do_cap(s, b, p, out);
+        return;
+    }
+    s.cap_holding = true;
+    s.cap_hold_steps = 1;
+    s.cap_lamp = lamp;
+    if (s.cap_hold_steps >= p.put_out_steps) {
+        StrikeLamp& l = w.lamps[idx(s.cap_lamp)];
+        const std::int32_t hour = l.hour_min;
+        l.lit = false;
+        l.hour_min = -1;
+        emit(out, StrikeEventKind::PutOut, StrikeTargetKind::Port, StrikeContact::None, b.step, l.flame, 1.0f,
+             port_of_lamp(w, s.cap_lamp), false, hour);
+        s.cap_holding = false;
+        s.cap_hold_steps = 0;
+        s.cap_lamp = -1;
+    }
+}
+
 // 2.2 the cap: a tap caps the pole (in the air at once); standing at a lit lamp the press waits to be
 // told: held put_out_steps it puts the lamp out (no meeting first), released sooner it caps.
+// R3: with a lit pole a fresh press is not acted on here: step_strike decides it after this step's strike
+// (press_later), so a cap on a sweep's press step counts as pressed after it.
 void step_cap(StrikeState& s, const BodyMotion& b, const BodyInput& in, const FeelStrike& p, StrikeWorld& w,
-              StrikeEvents& out) {
+              StrikeEvents& out, bool& press_later) {
+    press_later = false;
     if (s.cap_anim_left > 0) --s.cap_anim_left;
     const bool pressed = in.cap_pressed || s.cap_pending;
     s.cap_pending = false;
+    if (!s.cap_holding && pressed && s.pole.lit) {
+        press_later = true;
+        return;
+    }
     if (s.cap_holding) {
         const bool lamp_ok = s.cap_lamp >= 0 && idx(s.cap_lamp) < w.lamps.size();
         if (!in.cap_held || !lamp_ok || !put_out_eligible(b, w.lamps[idx(s.cap_lamp)], p)) {
@@ -365,11 +409,13 @@ bool advance_sweep(StrikeState& s, BodyMotion& body, bool jumped, const FeelStri
             const SweepChoice c = choose_sweep_target(arc, w, s.pole, motion_of(body, p), p);
             if (c.kind == StrikeTargetKind::Living) {
                 begin_gather(s, body, w, c.living, out);
+                release_cap_after_meeting(s, body, p, out);   // R3: no meeting comes
                 return false;
             }
             if (c.kind != StrikeTargetKind::None) {
                 resolve_contact(s, body, arc, c, p, w, out);
                 s.connected = true;
+                release_cap_after_meeting(s, body, p, out);   // R3: the meeting first, then the hood
             }
         }
         if (k == act_end && !s.connected) {
@@ -378,6 +424,7 @@ bool advance_sweep(StrikeState& s, BodyMotion& body, bool jumped, const FeelStri
             const Vec2 at{arc.shoulder.x + d.x * arc.radius * static_cast<float>(arc.facing), arc.shoulder.y + d.y * arc.radius};
             emit(out, StrikeEventKind::Whiff, StrikeTargetKind::None, StrikeContact::None, body.step, at, 0.0f, -1,
                  !body_grounded(body), -1);
+            release_cap_after_meeting(s, body, p, out);   // R3: no meeting came
         }
         return false;
     }
@@ -458,6 +505,10 @@ bool advance_plant(StrikeState& s, BodyMotion& body, const BodyTuning& bt, const
         const std::int32_t point = s.latched;
         const Vec2 at = iron.at;
         launch_body(body, bt, apex - body.pos.y, vx, body_events);
+        // R2: the landing that ends this stretch is light up to spring_light_fall below its apex (a perfect
+        // spring's extra height not counted)
+        mark_body_spring(body, perfect, p.spring_light_fall,
+                         perfect ? max_of(0.0f, p.plant_apex_perfect - p.plant_apex_ordinary) : 0.0f);
         emit(out, StrikeEventKind::PlantResolve, StrikeTargetKind::Iron,
              perfect ? StrikeContact::PlantPerfect : StrikeContact::PlantOrdinary, body.step, at,
              perfect ? 1.0f : p.plant_ordinary_strength, point, true, -1, perfect);
@@ -1001,7 +1052,8 @@ void step_strike(StrikeState& s, BodyMotion& body, const BodyInput& in, const Bo
     s.step = body.step;
     if (body_grounded(body)) strike_end_breath(s);   // phase B's breath: one airborne stretch (st_breath: phase C)
     strike_detail::step_swings(s, p);
-    strike_detail::step_cap(s, body, in, p, w, out);
+    bool cap_press_later = false;   // R3: a lit pole's fresh cap press, decided after this step's strike
+    strike_detail::step_cap(s, body, in, p, w, out, cap_press_later);
     const bool jumped = strike_detail::jumped_this_step(body_events);
 
     // ended: a plant or a gather ended on this step (A3.1: the strike is usable again on the NEXT
@@ -1056,6 +1108,14 @@ void step_strike(StrikeState& s, BodyMotion& body, const BodyInput& in, const Bo
             s.sweep_facing = body.facing < 0 ? -1 : 1;
             s.connected = false;
             strike_detail::advance_sweep(s, body, false, p, w, out);
+        }
+    }
+    // R3: a lit pole's cap pressed with or after a sweep's press waits for its meeting; otherwise it acts now.
+    if (cap_press_later) {
+        if (strike_detail::sweep_in_flight(s, p)) {
+            s.cap_after_meeting = true;
+        } else {
+            strike_detail::cap_press(s, body, p, w, out);
         }
     }
     // 2.5: grounded, she keeps running at 85 % while the sweep plays (an upper-body layer).
@@ -1199,6 +1259,7 @@ std::uint64_t strike_digest(const StrikeState& s, const StrikeWorld& w) {
     h.i32(s.cap_lamp);
     h.i32(s.cap_anim_left);
     h.b(s.cap_pending);
+    if (s.cap_after_meeting) h.b(true);   // R3 (a state with no waiting chord hashes as before)
     for (std::size_t i = 0; i < s.hitched.size(); ++i) {
         h.byte(s.hitched[i]);
         h.byte(s.in_reach[i]);

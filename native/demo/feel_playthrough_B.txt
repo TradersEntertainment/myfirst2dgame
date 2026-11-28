@@ -32,8 +32,8 @@ post 4 07:10 (older); post 5 takes only 05:00-09:00.
              flash post_2.port 2 frames
              hit-stop granted (1): the world holds, the flame moves on
              frozen 4 steps; the motors' highest frame from the contact to the end of the freeze: low 0.24 high 0.30
-  3.225 s  landed hard 8.40 m/s at x 58.18 y -0.46
-             pattern landing low 0.53 high 0.20
+  3.225 s  landed light 8.40 m/s at x 58.18 y -0.46
+             pattern landing low 0.18 high 0.00
   stands at x 58.27; post 2 lit: yes, kindled at step 281
 
 == 3. back toward post 2, walking at it: a lit pole meets a younger lit lamp (the lamp gives, A2.3)   [mark b3_take_younger]
@@ -85,8 +85,8 @@ post 4 07:10 (older); post 5 takes only 05:00-09:00.
              hit-stop granted (1): the world holds, the flame moves on
              frozen 8 steps; the motors' highest frame from the contact to the end of the freeze: low 0.38 high 0.40
   apex: feet 1.49 (perfect: bollard top + 1.35 = 1.49)
-  15.067 s  landed hard 9.30 m/s at x 69.28 y -0.46
-             pattern landing low 0.67 high 0.20
+  15.067 s  landed light 9.30 m/s at x 69.28 y -0.46
+             pattern landing low 0.23 high 0.00
   18.292 s  refuse port refused (post_5.port) at x 67.20 y 1.74
              pattern refused low 0.00 high 0.45
              flash post_5.port 2 frames
@@ -190,7 +190,7 @@ measures (phases A and B; steps of 1/120 s):
   time to first landing: 3.23 s (step 387)
   first input to first jump: 1.38 s (the gate: within 10 s)
   jumps 6, coyote jumps 0, walk-offs 0, take-off latency at most 0 step(s) (2.3: within 1)
-  landings light / hard / roll: 2 / 3 / 1, fastest 9.50 m/s
+  landings light / hard / roll: 4 / 1 / 1, fastest 9.50 m/s
   mantles 0 (jump-cancelled 0), rolls 1 (jump-cancelled 0), turn skids 0, head bumps 0, corner corrections 0
   falls into the 2.4 m gap: 0 (gate: at most 2; after a jump 0, walked or dropped in 0), crossings 0, void cuts 0, back to the start (E) 0
   presses keyboard / pad: 27 / 2, retunes (keys 1-5, F5) 0
@@ -205,6 +205,8 @@ measures (phases A and B; steps of 1/120 s):
     perfect plants: pad 2 / 2, keyboard 0 / 4 (gate: the two rates within 15 %)
     strike / plant confusions 0 (a plant that found no iron with a target in the arc 0, an air sweep over iron that met nothing 0): 0.00 per 10 minutes (gate: at most 1)
     air sweeps pressed over plantable iron (a possible sweep-for-plant, whatever they met) 1
+    the stick at the strike presses: 21 presses, 2 with the stick deflected; near the plant cone's edge (within 10 deg of 35.0 deg from straight down): 0 (inside the cone, a plant 0; outside it, a sweep 0)
+    landings after a spring: light by the spring rule 2, by the ordinary rule (a longer fall) 2; the light ones' thump up to low 0.23 high 0.00, at or over their spring's own pulse 0 (R2: never)
     caps 1, put-outs 1, kindles 4, lamp overwrites 1, pole overwrites 1
     hit-stops 16, frozen 94 steps, at most 16 in any 120 (A8.4: 16)
   motor levels of the events (6.1, peaks after the link bonus):
@@ -222,4 +224,4 @@ measures (phases A and B; steps of 1/120 s):
     landing x6: low up to 0.70 high up to 0.20
     the highest levels sent in a frame: low 0.70 high 0.45
 every phase B verb seen: yes
-lab digest at the end: f686f6fec081f832 (exact 48e10e783126c890)
+lab digest at the end: cbc7a8223cfa5e66 (exact aed18399310ce889)

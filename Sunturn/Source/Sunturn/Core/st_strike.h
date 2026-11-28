@@ -281,6 +281,12 @@ struct StrikeState {
     std::int32_t cap_lamp = -1;
     std::int32_t cap_anim_left = 0; // presentation: the thumb flick
     bool cap_pending = false;       // pressed during a hit-stop (hold_strike), acted on the next step
+    // R3 (the designer, 2026-11-28; DIRECTOR_NOTES 22): a rolled chord never eats the pole's hour. With a LIT
+    // pole, a cap pressed after a sweep's press (on its press step or later) and before its contact acts after
+    // the meeting: the flame gives, then the hood closes. The cap wins (acts at once) only when it was pressed
+    // first, when no sweep is in flight, or when the pole is capped. Set while such a cap waits; acted on the
+    // contact step after the meeting, or when the sweep whiffs or turns into a check-swing.
+    bool cap_after_meeting = false;
 
     // --- per point, sized by init_strike to the world ---
     std::vector<std::uint8_t> hitched;     // A2.6 once per fixture per breath

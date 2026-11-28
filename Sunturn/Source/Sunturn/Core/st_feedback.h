@@ -23,6 +23,9 @@
 // - A freeze asked for by this step's contacts begins on the next step (the contact step itself has
 //   moved: input beats animation). Contacts of one step are one freeze (the longest asked) and count
 //   as one contact for A8.4's repeats.
+// - [lab reading, accepted as such by the designer: DIRECTOR_NOTES 22.4] A8.4's windows (the repeat window
+//   of 30, the many window of 60 and the rolling cap's 120) count PRESENTATION steps (FeedbackState::clock,
+//   frozen steps included), not world steps. ACTION does not say which clock; this is the lab's reading.
 // - The rumble envelopes, ducking, silences, kicks' decay windows and the presentation clock run on
 //   every step, frozen or not (A8.1: "rumble envelopes and audio keep running"); the camera kick holds
 //   its pose while frozen (the impact holds) and resumes after it. The flame keeps animating (A8.2):
@@ -116,6 +119,11 @@ FeedbackRow feedback_row(const StrikeEvent& e, const FeelFeedback& t);
 // release; H from a hard landing (hard = the body's landing class, so the line moves with the body's
 // threshold); nothing below landing_min_speed (piece_count 0).
 RumblePattern landing_pattern(const FeelFeedback& t, float speed, bool hard);
+// R2 (the designer, 2026-11-28): the landing that follows a spring (BodyEvent::spring != 0: the body made it
+// light): the light landing pattern at `speed` with each motor's peak set to spring_landing_factor x the
+// smaller of its own peak and the spring's played peak on that motor (spring_low / spring_high), so it is at
+// most 0.6 of an ordinary landing at that speed and strictly under the spring's own pulse.
+RumblePattern spring_landing_pattern(const FeelFeedback& t, float speed, float spring_low, float spring_high);
 
 // The raw level of one motor at step `step` of a pattern (the rumble page's arithmetic, bit for bit).
 float rumble_pattern_level(const RumblePattern& p, FeedbackMotor m, std::int32_t step);
@@ -143,6 +151,7 @@ struct FeedbackCue {
     FeedbackCueKind kind = FeedbackCueKind::Pattern;
     RumblePatternId pattern = RumblePatternId::Cap;
     bool landing = false;          // Pattern / SubBass of a landing (not in the pattern table)
+    std::uint8_t spring = 0;       // a landing's: 1 / 2 = after an ordinary / perfect spring (R2's thump)
     std::int32_t point = -1;       // strike point (-1 none)
     Vec2 at;
     float strength = 0.0f;         // SubBass, Swell: 0..1
@@ -203,6 +212,10 @@ struct FeedbackState {
     // the started patterns of this step, for de-duplication (pattern + point)
     std::array<std::int32_t, feedback_max_cues> started_key = {};
     std::int32_t started_count = 0;
+    // R2: the last spring's own pulse as it was played (each motor's peak after the link bonus; 0 when it did
+    // not sound, e.g. in a hush): the landing that follows the spring stays under it
+    float spring_low = 0.0f;
+    float spring_high = 0.0f;
 
     // camera (6.3)
     std::array<CameraKick, feedback_max_kicks> kicks = {};

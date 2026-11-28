@@ -123,6 +123,10 @@ bool start_voice(FeedbackState& s, const FeelFeedback& t, RumblePattern p, Rumbl
     c.low_peak = low_peak;
     c.high_peak = high_peak;
     push_cue(s, c);
+    if (!landing && (id == RumblePatternId::PlantOrdinary || id == RumblePatternId::PlantPerfect)) {
+        s.spring_low = low_peak;   // R2: the spring's own pulse, as played
+        s.spring_high = high_peak;
+    }
     if (low_peak > 0.0f) {
         // the sub-bass layer: 40-80 Hz (heavier = lower), as long as the low pulse, held to 60..150 ms
         std::int32_t low_end = 0;
@@ -345,6 +349,7 @@ void hash_cue(Fnv& h, const FeedbackCue& c) {
     h.i32(static_cast<std::int32_t>(c.kind));
     h.i32(static_cast<std::int32_t>(c.pattern));
     h.b(c.landing);
+    if (c.spring != 0) h.byte(c.spring);   // R2 (a cue without a spring hashes as before)
     h.i32(c.point);
     h.v2(c.at);
     h.f(c.strength);
@@ -463,6 +468,17 @@ RumblePattern landing_pattern(const FeelFeedback& t, float speed, bool hard) {
     return p;
 }
 
+RumblePattern spring_landing_pattern(const FeelFeedback& t, float speed, float spring_low, float spring_high) {
+    RumblePattern p = landing_pattern(t, speed, false);
+    const float f = t.spring_landing_factor;
+    for (std::int32_t k = 0; k < p.piece_count && k < rumble_max_pieces; ++k) {
+        RumblePiece& q = p.pieces[static_cast<std::size_t>(k)];
+        const float spring = q.motor == FeedbackMotor::Low ? spring_low : spring_high;
+        q.peak = f * min_of(q.peak, max_of(0.0f, spring));
+    }
+    return p;
+}
+
 FeedbackRow feedback_row(const StrikeEvent& e, const FeelFeedback& t) {
     FeedbackRow r;
     auto set = [&r](RumblePatternId id, RumbleCategory cat, std::int32_t hitstop, KickKind kick) {
@@ -550,6 +566,11 @@ void feedback_strike_events(FeedbackState& s, const FeelFeedback& t, const Strik
     for (std::int32_t i = 0; i < events.count && i < strike_max_events; ++i) {
         const StrikeEvent& e = events.items[static_cast<std::size_t>(i)];
         const FeedbackRow row = feedback_row(e, t);
+        // R2: a new spring forgets the last one's pulse (start_voice records this one's if it sounds)
+        if (e.kind == StrikeEventKind::PlantResolve) {
+            s.spring_low = 0.0f;
+            s.spring_high = 0.0f;
+        }
         if (!row.rumble && row.hitstop == 0 && row.kick == KickKind::None) continue;
         // A7.11 / A8.4: inside a hush volume cloth and wood only: no rumble, no hit-stop (and no kick,
         // no shake, no flash: every shiver arrives in quiet)
@@ -574,8 +595,15 @@ void feedback_body_events(FeedbackState& s, const FeelFeedback& t, const BodyEve
         const BodyEvent& e = events.items[static_cast<std::size_t>(i)];
         if (e.kind == BodyEventKind::Landed) {
             const bool hard = e.detail != static_cast<std::uint8_t>(LandingClass::Light);
-            const RumblePattern p = landing_pattern(t, e.speed, hard);
+            // R2: a landing the body made light because it follows a spring thumps under the spring
+            const bool after_spring = e.spring != 0 && !hard;
+            const RumblePattern p = after_spring ? spring_landing_pattern(t, e.speed, s.spring_low, s.spring_high)
+                                                 : landing_pattern(t, e.speed, hard);
+            const std::int32_t first_cue = s.cue_count;
             feedback_detail::start_voice(s, t, p, RumblePatternId::Cap, true, RumbleCategory::Body, false, 0, 1.0f, -1, e.at);
+            if (after_spring) {
+                for (std::int32_t k = first_cue; k < s.cue_count; ++k) s.cues[static_cast<std::size_t>(k)].spring = e.spring;
+            }
             if (hard && t.kick_hard_landing > 0.0f) feedback_detail::add_kick(s, Vec2{0.0f, -t.kick_hard_landing});
         } else if (e.kind == BodyEventKind::Rolled) {
             feedback_play(s, t, RumblePatternId::Roll, RumbleCategory::Body, false, 0, 1.0f, -1, e.at);
@@ -780,6 +808,10 @@ void append_feedback_trace(std::string& out, const FeedbackOut& o) {
         out += ':';
         if (c.landing) {
             out += "landing";
+            if (c.spring != 0) {   // R2: a landing after a spring
+                out += "_s";
+                append_int(out, c.spring);
+            }
         } else {
             out += rumble_pattern_key(c.pattern);
         }
@@ -835,6 +867,10 @@ std::uint64_t feedback_digest(const FeedbackState& s) {
     for (const float l : s.on_level) h.f(l);
     for (const std::int32_t k : s.started_key) h.i32(k);
     h.i32(s.started_count);
+    if (s.spring_low != 0.0f || s.spring_high != 0.0f) {   // R2 (a state that never sprang hashes as before)
+        h.f(s.spring_low);
+        h.f(s.spring_high);
+    }
     for (const CameraKick& k : s.kicks) {
         h.b(k.active);
         h.v2(k.offset);

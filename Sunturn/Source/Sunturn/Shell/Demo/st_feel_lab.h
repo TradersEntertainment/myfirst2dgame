@@ -57,8 +57,10 @@ constexpr std::int32_t lab_max_steps_per_update = 30;        // a frame longer t
 constexpr std::int32_t lab_max_update_events = 32;           // body events kept per frame (for the log)
 constexpr std::int64_t lab_ticks_per_step = 1000;            // the frame-time accumulator's integer unit
 constexpr std::int64_t lab_ticks_per_second = 120 * lab_ticks_per_step;
-constexpr std::int32_t feel_record_format = 2;               // written; format 1 (phase A) is still read
+constexpr std::int32_t feel_record_format = 3;               // written (B.1: + the stick at every strike press);
+                                                             // formats 1 (phase A) and 2 (phase B) are still read
 constexpr std::int32_t feel_record_format_a = 1;
+constexpr std::int32_t feel_record_format_b = 2;             // phase B before B.1 (no stick lines)
 constexpr float lab_engine_tolerance = 0.002f;               // m and m/s: events compared in the engine
 constexpr std::uint32_t lab_session_mark_steps = 1200;       // a session record marks every 10 s
 constexpr std::int32_t lab_max_parts = 24;                   // mannequin parts per frame
@@ -182,7 +184,23 @@ struct LabInput {
     bool hands_held = false;      // E / pad B (phase A: back to the start, while grounded)
     bool hands_pressed = false;
     bool pad = false;             // the last action press came from the pad (measures)
+    // R5 (the designer, 2026-11-28): the raw pad stick (x right, y up, -1..1; 0, 0 for keys). No rule reads
+    // it (down is the rule's input); a format-3 record keeps it at every strike and plant press.
+    float stick_x = 0.0f;
+    float stick_y = 0.0f;
 };
+
+// R5: the stick at a press. The angle in degrees (st::det_atan2_deg(y, x): 0 right, 90 up, -90 straight
+// down) and the magnitude; the angle from straight down (0..180, either side); the plant cone's edge
+// (ACTION 2.2: |x| <= 0.7 |y|, i.e. atan(0.7) = 34.99 deg from straight down). The confusion measure counts
+// the presses with the stick deflected (magnitude >= stick_deadzone) within lab_cone_edge_margin_deg of the
+// edge, on either side of it.
+constexpr float lab_cone_edge_margin_deg = 10.0f;
+float lab_stick_angle_deg(float x, float y);
+float lab_stick_magnitude(float x, float y);
+float lab_stick_from_down_deg(float x, float y);
+float lab_plant_cone_edge_deg();
+bool lab_stick_near_cone_edge(float x, float y);
 
 // ACTION 2.2 Move: the stick's circular deadzone 0.30 (no rescale: the 0.6 walk threshold stays a
 // physical deflection), the vector clamped to length 1, and the blowback filter: after the stick
@@ -396,6 +414,20 @@ struct LabMeasures {
     float landing_high_max = 0.0f;
     float frame_low_max = 0.0f;               // the highest level sent to each motor in a frame
     float frame_high_max = 0.0f;
+    // R2: landings that end an airborne stretch with a spring in it: light by R2's rule (the body's
+    // BodyEvent::spring), or by the ordinary rule (beyond the fall); the light ones' strongest thump, and how
+    // many of them reached the pulse of the spring before them on either motor (the ruling: never)
+    std::int32_t spring_landings_light = 0;
+    std::int32_t spring_landings_ordinary = 0;
+    std::int32_t spring_landings_over = 0;
+    float spring_landing_low_max = 0.0f;
+    float spring_landing_high_max = 0.0f;
+    // R5: the stick at the strike presses (the confusion measure; lab_stick_near_cone_edge)
+    std::int32_t stick_presses = 0;           // strike presses
+    std::int32_t stick_deflected = 0;         // ... with the stick outside its deadzone (pad presses)
+    std::int32_t stick_near_edge = 0;         // ... within 10 deg of the plant cone's edge
+    std::int32_t stick_near_inside = 0;       //     inside the cone (a plant)
+    std::int32_t stick_near_outside = 0;      //     outside it (a sweep)
 };
 
 // One body event with the lab step it happened on (0-based).
@@ -564,6 +596,8 @@ private:
     bool pending_strike_ = false;
     bool pending_cap_ = false;
     bool pending_hands_ = false;
+    float pending_stick_x_ = 0.0f;   // R5: the stick of the frame a strike press came in (latched with it)
+    float pending_stick_y_ = 0.0f;
     std::int32_t pending_jump_age_ = -1;   // steps since an unanswered jump press (latency measure)
     float air_start_x_ = 0.0f;
     float air_start_y_ = 0.0f;
@@ -597,6 +631,9 @@ private:
     bool plant_wanted_sweep_ = false;   // the current plant began with a sweep target in the air arc
     bool plant_latched_ = false;        // the current plant has latched
     bool sweep_over_iron_ = false;      // the current air sweep began over plantable iron
+    bool spring_stretch_ = false;       // R2 measures: a plant resolved since the last landing
+    float last_spring_low_ = 0.0f;      // R2 measures: the last plant pattern's peaks (its own pulse)
+    float last_spring_high_ = 0.0f;
     float pigeon_dir_ = 1.0f;
     std::int32_t pigeon_wait_ = 0;
     std::int32_t pigeon_flinch_ = 0;    // presentation: steps of the flinch hop left
@@ -663,6 +700,27 @@ struct FeelStrikeRecordEvent {
     st::Vec2 at;
 };
 
+// R5: the stick at a strike or plant press as a format-3 record stores it ("stick <step> <x> <y> <angle>
+// <magnitude>"; angle and magnitude are lab_stick_angle_deg / lab_stick_magnitude of x, y).
+struct FeelStickPress {
+    std::uint32_t step = 0;
+    float x = 0.0f;
+    float y = 0.0f;
+    float angle_deg = 0.0f;
+    float magnitude = 0.0f;
+};
+FeelStickPress stick_press(std::uint32_t step, float x, float y);
+
+// R5: the confusion measure over a record's presses (feel_tool replay prints it per session).
+struct StickEdgeCount {
+    std::int32_t presses = 0;
+    std::int32_t deflected = 0;
+    std::int32_t near_edge = 0;
+    std::int32_t near_inside = 0;
+    std::int32_t near_outside = 0;
+};
+StickEdgeCount count_stick_edge(const std::vector<FeelStickPress>& sticks);
+
 struct FeelRecordEvent {
     std::uint32_t step = 0;
     st::BodyEventKind kind = st::BodyEventKind::TookOff;
@@ -673,7 +731,7 @@ struct FeelRecordEvent {
 };
 
 struct FeelRecord {
-    std::int32_t format = feel_record_format;   // 1: phase A (the strike layer off); 2: phase B
+    std::int32_t format = feel_record_format;   // 1: phase A (the strike layer off); 2: phase B; 3: B.1 (+ sticks)
     std::string strip;            // "defaults": recorded on default_strip()
     st::HitstopSetting hitstop = st::HitstopSetting::On;   // format 2 (A8.5)
     std::vector<FeelStrikeRecordEvent> strike_events;      // format 2
@@ -686,10 +744,13 @@ struct FeelRecord {
     std::vector<FeelRetune> retunes;   // in order of `at`
     std::vector<ReplayMark> marks;     // in order of `at` (several may share one)
     std::vector<FeelRecordEvent> events;
+    std::vector<FeelStickPress> sticks;  // format 3 (R5): in order of step
     std::uint32_t step_count = 0;
     std::uint64_t final_digest = 0;
 
-    bool input_at(std::uint32_t k, LabInput& in) const;    // false when k >= step_count. No allocation.
+    // false when k >= step_count. No allocation. Format 3: the stick of a press step comes with it (0, 0 on
+    // every other step: no rule reads it).
+    bool input_at(std::uint32_t k, LabInput& in) const;
     std::int32_t first_mark_at(std::uint32_t at) const;    // index or -1
     st::FeelBody start_body() const;
     st::FeelStrike start_strike() const;
@@ -737,6 +798,7 @@ private:
     std::vector<FeelRetune> retunes_;
     std::vector<ReplayMark> marks_;
     std::vector<FeelRecordEvent> events_;
+    std::vector<FeelStickPress> sticks_;   // format 3 (R5)
     std::uint32_t steps_ = 0;
 };
 

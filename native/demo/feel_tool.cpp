@@ -15,7 +15,9 @@
 //   feel_tool replay <file> [--tolerance <m>] [--trace feel <file>]
 //                                                     plays a record (the owner's session from the PC, or
 //                                                     the play-through's): every mark digest, every event
-//                                                     and the end digest checked; prints the measures.
+//                                                     and the end digest checked; prints the measures and,
+//                                                     for a format-3 record, the presses near the plant
+//                                                     cone's edge (R5: the strike / plant confusion measure).
 //                                                     Events are compared within --tolerance metres (and m/s):
 //                                                     0 for the committed script record (session "script"),
 //                                                     stdemo::lab_engine_tolerance (2 mm) by default for any
@@ -488,6 +490,17 @@ int cmd_replay(int argc, char** argv) {
     std::string m;
     stdemo::append_measures(m, lab.measures());
     out(m);
+    // R5 (the designer, 2026-11-28): the confusion measure of this session, from the record's own stick lines
+    if (record.format >= 3) {
+        const stdemo::StickEdgeCount sc = stdemo::count_stick_edge(record.sticks);
+        out("stick (this session's record, format 3): " + st::fmt_int(sc.presses) + " strike / plant presses, " + st::fmt_int(sc.deflected) +
+            " with the stick deflected; " + st::fmt_int(sc.near_edge) + " within " +
+            feel_script::fixed(static_cast<double>(stdemo::lab_cone_edge_margin_deg), 0) + " deg of the plant cone's edge (" +
+            feel_script::fixed(static_cast<double>(stdemo::lab_plant_cone_edge_deg()), 1) + " deg from straight down): " +
+            st::fmt_int(sc.near_inside) + " inside it (planted), " + st::fmt_int(sc.near_outside) + " outside it (swept)\n");
+    } else {
+        out("stick: not recorded (a format-" + st::fmt_int(record.format) + " record; format 3 keeps it)\n");
+    }
     out("marks " + st::fmt_int(rp.marks_ok()) + " OK, " + st::fmt_int(rp.marks_bad()) + " MISMATCH; events " +
         st::fmt_int(rp.events_matched()) + "/" + st::fmt_int(rp.events_expected()) + " matched; end digest " +
         stdemo::replay_hex(stdemo::lab_digest(lab)) + " expected " + stdemo::replay_hex(record.final_digest) + (rp.final_ok() ? " OK" : " MISMATCH") +

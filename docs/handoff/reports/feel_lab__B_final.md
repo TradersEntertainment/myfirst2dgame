@@ -16,6 +16,174 @@ sıçrayış ulaşıyor. PC turu brifi hazır: `docs/handoff/briefs/feel_lab_pc_
 fixes (0, 9, 30), plus two new notes. All are closed below. Round 2's changes are listed in section 2a, and the gates
 in section 3 were re-run after them.
 
+## B.1 (the designer's rulings 2, 3 and 5; DIRECTOR_NOTES 22), 2026-11-28
+
+**Kısa not (sahibe):** B.1 bitti, tüm kapılar yeşil. (2) Sıçrayış artık cezayla bitmiyor: bir babadan sıçrayıp yere
+inmek hafif iniş (sarsıntı yaygın inişin en çok %60'ı ve sıçrayışın kendi titreşiminin hep altında); merdiven
+çubuğundan sıçrayıp 2,4 m'den düşmek hâlâ sert. (3) Vuruşla birlikte ya da hemen ardından basılan kapak artık sırığın
+saatini yemiyor: önce alev verir, sonra kapak kapanır. (5) Kayıt artık her vuruşta çubuğun açısını tutuyor (biçim 3);
+`feel_tool replay` her oturum için koninin kenarına yakın basışları sayıyor. Yeni özetler PC brifinde.
+
+Built in this working copy, tests first (each new test was seen failing before the change; the run that showed it is
+in `feel_lab__B1_PROGRESS.md`). No git command that changes state was run.
+
+### What changed
+
+- **R2, a bounce never ends in a punishment.**
+  - `Core/st_body`: `mark_body_spring(body, perfect, light_fall, extra)` marks the airborne stretch after a plant's
+    `launch_body`. The body tracks the highest feet since the spring (a later hitch's rise counts). The landing that
+    ends the stretch is **Light** when `apex - landing <= light_fall + extra + 0.01` (A3.4's ±0.01 m apex tolerance).
+    Beyond it the ordinary rule applies (hard, or a roll).
+  - The new fields are cleared with the stretch. `BodyEvent::spring` (1 ordinary, 2 perfect) marks such a landing,
+    as does `BodyMotion::last_landing_spring`. `body_digest` folds the new fields only once a spring has marked a
+    stretch, so a body that never sprang hashes as before (phase A stays bit-equal).
+  - `Core/st_strike`: the plant calls the mark with `strike.spring_light_fall` (**feel.json, 1.6**) and, for a perfect
+    spring, `extra = plant_apex_perfect - plant_apex_ordinary` (0.35).
+  - **Reading, for the designer.** Taken literally ("1.6 m from its apex"), the ruling's own test fails: a perfect
+    spring off a 0.6 m bollard peaks 1.95 m above the floor. So the perfect's extra height is not counted, and a
+    perfect spring is never punished where an ordinary one is not. If the designer prefers the literal reading, the
+    alternative is `spring_light_fall` 1.95 with no extra.
+  - `Core/st_feedback`: `spring_landing_pattern(t, speed, spring_low, spring_high)` takes the light landing pattern
+    and sets each motor's peak to `spring_landing_factor` × min(its own peak, the spring's played peak on that motor)
+    (**feel.json `feedback.spring_landing_factor` 0.6**; the loader refuses 1 and more).
+  - `FeedbackState` remembers the last spring's played pulse: `spring_low/high`, cleared on each `PlantResolve` and
+    set when the plant's pattern sounds. The result is at most 60 % of an ordinary landing at that speed and strictly
+    under the spring's own pulse. A light landing has no high piece and no kick.
+- **R3, a rolled chord never eats the pole's hour** (`Core/st_strike`).
+  - With a LIT pole, a fresh cap press is decided after this step's strike. While a sweep is in flight (from its press
+    to its contact or its whiff), the press sets `StrikeState::cap_after_meeting`, and the hood closes right after the
+    meeting on the contact step.
+  - It also closes after a whiff or when the sweep turns into a check-swing.
+  - Otherwise the press acts at once, as before. A press on the strike's own step counts as after the strike; a press
+    on the contact step comes after the meeting.
+  - A cap pressed before the strike (a waiting hold, resolved as a tap when the strike starts, or an immediate cap) and
+    every capped-pole case are unchanged.
+  - The lab's E (back to the start) clears the waiting flag.
+  - **Reading:** "cap pressed 1 step before: capped at once, no meeting" is read as no *give*. The capped pole's sweep
+    still copies the lamp (A6), and the lamp's hour is unchanged.
+- **R5, the record keeps the stick** (`Shell/Demo/st_feel_lab`, `native/demo`).
+  - `LabInput::stick_x/stick_y`: the shell passes the raw stick, `FSunturnInput::LabStickX/Y`, in
+    `SunturnProbeDemo.cpp` (one line each). The lab latches it with the strike press.
+  - **Record format 3** = format 2 + `counts … <stick presses>` + one `stick <step> <x> <y> <angle> <magnitude>` line per
+    strike or plant press. The angle comes from `st::det_atan2_deg`, the magnitude from a correctly rounded sqrt. A
+    pressed key records 0 0.
+  - Formats 1 and 2 are still read. `FeelRecord::input_at` returns the recorded stick, so a replay writes the record
+    again byte for byte.
+  - The lab measures the presses with the stick deflected (≥ the 0.30 deadzone) within 10° of the plant cone's edge
+    (atan 0.7 = 35.0° from straight down), inside and outside the cone. `append_measures` prints them, and so do the
+    R2 landing counts.
+  - `feel_tool replay` prints the same count per session from the record's own stick lines (or "not recorded" for
+    formats 1 and 2).
+  - The script's two pad presses carry a stick 20° off down. In `-SunturnDemoReplayKeys` mode the controller reads no
+    stick, so a re-written session record has 0 0 there (information only).
+- **Also.** ACTION §2.5 gains the sentence "the plant seeks from the press … 32 steps in all". `st_feedback.h` marks
+  A8.4's windows on the presentation clock as a lab reading (DIRECTOR_NOTES 22.4).
+  `docs/handoff/briefs/feel_lab.md`'s phase B questions now match the PC brief's §7: the open Q1, the new Q5 wording,
+  and asking after the keyboard minutes. The PC brief has the new digests, format 3, the R2/R3 text and two F5 rows.
+
+### Tests (named after the rulings)
+
+- `native/tests/test_strike.cpp`:
+  - `spring_R2_ordinary_spring_off_a_0_6_m_bollard_lands_light`: the fall is 8.4 m/s; a hitch near the apex lifts her
+    higher in the same stretch.
+  - `spring_R2_perfect_spring_off_a_0_6_m_bollard_lands_light`: presses 0, 5 and 10 steps before the resolve.
+  - `spring_R2_spring_then_a_2_0_m_further_drop_lands_hard`: ordinary and perfect.
+  - `spring_R2_a_jump_or_fixed_arc_with_no_spring_is_unchanged`: a walk-off and an unmarked fixed arc, both 1.6 m.
+  - `strike_R3_lit_pole_cap_0_to_3_steps_after_the_strike_gives_then_caps`: pole 05:00, lamp 10:00 and older, at
+    1.2 m and at 1.5 m.
+  - `strike_R3_cap_pressed_1_step_before_the_strike_caps_at_once_no_give`.
+  - `strike_R3_capped_pole_cap_after_the_strike_changes_nothing`.
+  - Removed: round 2's `strike_R10_strike_then_cap_inside_the_startup_is_a_tap_then_a_copy`, which contradicts R3.
+  - Updated: `strike_A8_1_hold_keeps_presses_and_moves_nothing`. A chord pressed during a freeze now caps after the
+    bell's meeting.
+  - The waiting-cap test `strike_R10_cap_held_then_a_strike_at_a_lit_lamp_is_a_tap_then_a_copy` passes unchanged.
+- `native/tests/test_feedback.cpp`: `feedback_R2_spring_landing_thump_at_most_0_6_and_under_the_spring`. It covers
+  ordinary and perfect springs, speeds 4.0–9.5 m/s, both motors, the pattern and the mixer output, the pure function,
+  an unchanged plain landing, and the loader refusing a factor of 1.
+- `native/demo/test_feel_b.cpp`:
+  - `record_keeps_the_stick`: the angle measure; a session record in format 3 with bit-exact stick lines; the
+    confusion count (3 near the edge: 2 inside, 1 outside); the lab measures; a byte-for-byte replay; a format-2 copy
+    that still replays; a bad `stick` line refused.
+  - `spring_landings_light_and_under_the_spring`: in the play-through, the two bollard bounces land light and the two
+    bar bounces land by the ordinary rule; 0 thumps at or over their spring.
+- Pinned hashes are unchanged: strike trace `d3c37c8aefa2cc6a`, digest `ae7d7d0b7438bfab`; feedback traces on
+  `6c813e703bc0d458`, reduced `b9f1a9a81b3bc973`, off `dc2c3619f9b00de8`; det trig `a9c5f16b26c55163`.
+
+### Gates (run by me one at a time after the last change, in scratch BUILD dirs; last lines)
+
+- `nice -n 5 make -C native JOBS=2 BUILD=<scratch>/core test` (exit 0):
+  - `lint self-test: 59/59 passed`, `lint: 82 files, 0 findings`
+  - `[headers] 43 core headers compile on their own`
+  - `[gcc17|gcc20|clang17|clang20|asan|libcxx] 373 tests, 0 failed`
+  - `all 6 configurations passed: gcc17 gcc20 clang17 clang20 asan libcxx`
+- `nice -n 10 make -C native/demo JOBS=2 BUILD=<scratch>/demo test` (exit 0), in each of the 5 configurations:
+  - `PASS: 30 tests, 525 checks, 0 failures`
+  - `replay PASS: 7 tests, 275 checks, 0 failures`
+  - `rumble page: 14 tests, 18800 checks, 0 failed`
+  - `feel lab PASS: 20 tests, 318 checks, 0 failures`
+  - `feel lab phase B PASS: 15 tests, 133 checks, 0 failures`
+  - both play-throughs and records identical to the committed files and replaying byte for byte
+  - then `[all] --trace feel (phase B): byte-equal across gcc17 gcc20 clang17 clang20 asan` and
+    `demo: all configurations passed (gcc17 gcc20 clang17 clang20 asan)`
+- `MOCK_LOGS=<scratch> bash native/mock_compile.sh` (exit 0): `uht_lint: 0 error(s), 11 warning(s)`,
+  `mock_compile: all passed`.
+- `bash native/mock_compile.sh --selftest` (exit 0): `baseline (unmodified sources): mock_compile: all passed [rc=0]`,
+  `selftest: 51 / 51 injected errors caught`.
+- `/opt/sunturn/venv/bin/python pipeline/tests/test_setup.py`: `Ran 70 tests in 2.748s` / `OK`.
+- **HEAD's phase-A record** (`git show 158829a:…/feel_playthrough_A_replay.txt`), replayed by this build:
+  `marks 17 OK, 0 MISMATCH; events 129/129 matched; end digest e06ff4bfe487ebf8 expected e06ff4bfe487ebf8 OK`,
+  `record written again from the replay: identical, byte for byte`, `replay RESULT OK`.
+  `native/demo/feel_playthrough_A.txt` is byte-equal to HEAD. The regenerated A record differs from HEAD only in its
+  information-only `feel` line (`3c57640c1e163439` → `4d6ca1564a585ba7`), because feel.json gained the two rows.
+- HEAD's format-2 B record parses and plays to the end under B.1. It does not match, as expected, since R2 changes
+  what it recorded: `marks 0 OK, 19 MISMATCH; events 77/97`; the first mismatch is the bollard landing, hard then and
+  light now.
+
+### The new phase-B digests
+
+- Play-through B (`native/demo/feel_playthrough_B.txt`, record `feel_playthrough_B_replay.txt`, format 3):
+  - 4784 steps, 19 marks, 63 body and 34 strike events, 21 stick presses
+  - end digest **`cbc7a8223cfa5e66`** (was `f686f6fec081f832`), exact `aed18399310ce889` (was `48e10e783126c890`)
+  - landings light / hard / roll 4 / 1 / 1 (was 2 / 3 / 1); the bollard landings are now light at 8.40 and 9.30 m/s
+    with a low thump of 0.18 and 0.23 (was hard at 0.53 and 0.67)
+  - hit-stops unchanged: 16 hit-stops, 94 frozen steps, at most 16 in any 120
+- Marks:
+  - `b0_start e9f6199f00361917`, `b1_copy e97d9ea2bad2be67`, `b2_bounce_give 25283cb1541e9118`
+  - `b3_take_younger 39592aa99373f9c8`, `b4_iron fa423c6b1a188daf`, `b5_check_swing b733b37a1f62b6bf`
+  - `b6_give c9c1fc45c4c793e3`, `b7_bell 300672e613851ced`, `b8_overwrite 86ce5852bb17ecff`
+  - `b9_perfect_refused d86f7623734521f2`, `b10_put_out 85735d033816cfb2`, `b11_cap e2925f97c443f35d`
+  - `b12_dry_tock 6a6125ae8398f19a`, `b13_high_bell b1537aa8ea2c966d`, `b14_staircase 2f6e16e03ae82c68`
+  - `b15_sign 02f66425c145c44b`, `b16_seek 92b4226a7d4f975a`, `b17_whiff 1cb8f8818577b457`
+  - `b18_end befe884550c83cc6`
+- Every mark changed, b0 included, because `lab_digest` (phase B part) now also holds R2's body fields and R3's
+  waiting flag.
+
+### For the designer (B.1)
+
+1. **R2's limit leaves the ladder-bar bounces hard.** Off a 1.4 m bar the fall is 2.4 m (ordinary) or 2.75 m
+   (perfect), above 1.6 m + 0.35. In the play-through, both bar bounces still land hard or roll at 9.5 m/s with low 0.70.
+   Is that the intended edge of "never a punishment"? (One row: `strike.spring_light_fall`.)
+2. **The perfect's extra 0.35 m is not counted** (the reading above). Accept it, or use 1.95 m flat?
+3. **A deferred chord cap acts as a tap even standing at a lamp.** It never starts a put-out hold. This is a reading;
+   the ruling did not say.
+
+### Files changed in B.1
+
+- Core:
+  - `Core/st_body.h/.cpp`, `Core/st_strike.h/.cpp`, `Core/st_feedback.h/.cpp`, `Core/st_feel.h/.cpp`
+  - `Content/Sunturn/Data/feel.json` (two rows)
+- Lab: `Shell/Demo/st_feel_lab.h/.cpp`. Shell: `Shell/SunturnProbeDemo.cpp` (two lines).
+- Tests: `native/tests/test_strike.cpp`, `test_feedback.cpp`; `native/demo/test_feel_b.cpp`.
+- Demo: `native/demo/feel_script_b.cpp`, `feel_tool.cpp`.
+- Regenerated: `native/demo/feel_playthrough_B.txt`, `feel_playthrough_B_replay.txt`, `feel_playthrough_A_replay.txt`
+  (the `feel` line). `probe_feel.json` is unchanged.
+- Docs:
+  - `docs/design/ACTION.md` §2.5
+  - `docs/handoff/briefs/feel_lab_pc_roundB.md`, `docs/handoff/briefs/feel_lab.md`
+  - this section, and `feel_lab__B1_PROGRESS.md`
+- Not redrawn: `previews/feel_lab/*.png`. The route did not move (the same steps and positions); only the landing
+  class changed.
+
 ## 1. The lab as the owner will meet it
 
 - **Starting it.** Plain `Hisset.bat` opens zone 2. Feet are at x 53.3, 0.7 m before post 1. Post 1's lantern burns

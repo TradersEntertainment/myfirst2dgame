@@ -2,7 +2,8 @@
 
 For the helper session on the owner's PC (Windows 11, UE 5.8.4, MSVC 14.44). Written 2026-11-28 by the lab-strip
 engineer of feel lab phase B; revised the same day by the phase's lead after two reviews (report:
-`docs/handoff/reports/feel_lab__B_final.md`). Background: `docs/handoff/briefs/feel_lab.md` ("Phase B - strike and
+`docs/handoff/reports/feel_lab__B_final.md`); revised again for the short pass B.1 (the designer's rulings 2, 3 and 5,
+`DIRECTOR_NOTES.md` section 22; the same report, section "B.1"). Background: `docs/handoff/briefs/feel_lab.md` ("Phase B - strike and
 plant", "The PC round after each phase", "What to ask the owner"), `docs/design/ACTION.md` 2.5, 2.6, A2, A3, A8, A9,
 A10.3 and 6 (every number), `docs/handoff/briefs/feel_lab_pc_roundA.md` (phase A's round: same build). **Do not open
 those background documents before you have written your still lines (section 3)**: they describe the strip.
@@ -35,10 +36,11 @@ start of plain `Sunturn\Hisset.bat`, after round A's questions. Round 0's brief 
 | `Shell/Demo/st_feel_lab.h/.cpp` | the lab's second zone |
 | `Content/Sunturn/Data/probe_feel.json` | the lab's probe file, regenerated |
 | `Content/Sunturn/Data/feel_playthrough_B_replay.txt` | **new**: the phase B play-through's record |
-| `Content/Sunturn/Data/feel_playthrough_A_replay.txt` | one line: the information-only `feel` hash (feel.json grew); every digest is unchanged |
+| `Content/Sunturn/Data/feel_playthrough_A_replay.txt` | one line: the information-only `feel` hash (feel.json grew; B.1 added two rows, so it changed again: `4d6ca1564a585ba7`); every digest is unchanged |
 | `Shell/SunturnProbe.h`, `SunturnProbeDemo.cpp`, `Shell/SunturnDirector.cpp` | thin shell edits (section 9) |
 | `Shell/SunturnPlayerController.cpp` | the stick's down cone calls a core function |
 | `Sunturn/Hisset.bat` | `Hisset.bat A` passes `-SunturnFeelPhase=A`; the keys line grows |
+| B.1: `Core/st_body.*`, `st_strike.*`, `st_feedback.*`, `st_feel.*`, `feel.json`, `st_feel_lab.*`, `SunturnProbeDemo.cpp` | three rulings of the designer (section 9); the records become format 3; the play-through B's record and every digest of section 4 are new |
 
 No new engine API: `PlayUi` and `FParse::Value` are already used by the shell.
 
@@ -93,15 +95,15 @@ Expected in `Saved/Logs/Sunturn.log` (both runs):
 
 ```
 LogSunturn: replay: feel_playthrough_B_replay.txt loaded (feel lab record, session script): 4784 steps, 19 marks, 63 events, 0 retunes
-LogSunturn: replay mark b0_start digest 413082c3c5612437 expected 413082c3c5612437 OK (after 0 updates)
+LogSunturn: replay mark b0_start digest e9f6199f00361917 expected e9f6199f00361917 OK (after 0 updates)
 ...
 LogSunturn: lab 0.5xs: contact port pole_takes_copy (post_1.port) hour 18:30 at x 54.00 y 1.74
 LogSunturn: lab feedback: pattern pole_takes_copy low 0.22 high 0.25
 ...
-LogSunturn: replay finished: 4784 updates, 19 marks, events 97/97 matched, digest f686f6fec081f832 expected f686f6fec081f832 RESULT OK
+LogSunturn: replay finished: 4784 updates, 19 marks, events 97/97 matched, digest cbc7a8223cfa5e66 expected cbc7a8223cfa5e66 RESULT OK
 ```
 
-The 19 marks and their digests (from the record): `b0_start 413082c3c5612437`, `b1_copy d1fd95e56c4a3547`, `b2_bounce_give c37fecd7401f6438`, `b3_take_younger ce20e81856f456b1`, `b4_iron 9238ca2b634f4c56`, `b5_check_swing bc7a023cbb0db0ae`, `b6_give 9f40a08ada963835`, `b7_bell 5726c97fba560aa7`, `b8_overwrite c1e59b5f7d12a745`, `b9_perfect_refused 90beb8f721ff6d6c`, `b10_put_out d6f42ab11c530f78`, `b11_cap e980b579c01ff30b`, `b12_dry_tock 292e15f9104a0d94`, `b13_high_bell 9bd4c97c580284cf`, `b14_staircase 707864905ec42fa9`, `b15_sign 8bca6053544f31cb`, `b16_seek 470f627ae97bc41a`, `b17_whiff 726324c33e6fa073`, `b18_end 3e7c51a819b74f22`; end `f686f6fec081f832`.
+The 19 marks and their digests (from the record, B.1): `b0_start e9f6199f00361917`, `b1_copy e97d9ea2bad2be67`, `b2_bounce_give 25283cb1541e9118`, `b3_take_younger 39592aa99373f9c8`, `b4_iron fa423c6b1a188daf`, `b5_check_swing b733b37a1f62b6bf`, `b6_give c9c1fc45c4c793e3`, `b7_bell 300672e613851ced`, `b8_overwrite 86ce5852bb17ecff`, `b9_perfect_refused d86f7623734521f2`, `b10_put_out 85735d033816cfb2`, `b11_cap e2925f97c443f35d`, `b12_dry_tock 6a6125ae8398f19a`, `b13_high_bell b1537aa8ea2c966d`, `b14_staircase 2f6e16e03ae82c68`, `b15_sign 02f66425c145c44b`, `b16_seek 92b4226a7d4f975a`, `b17_whiff 1cb8f8818577b457`, `b18_end befe884550c83cc6`; end `cbc7a8223cfa5e66`. (Before B.1 they were other digests, ending `f686f6fec081f832`: a build that prints those has not taken B.1.)
 
 **Tolerance.** The digest is integers only: positions and speeds in millimetres, every flame's hour and kindle step,
 the strike's phase and counters, the hit-stop clock (the freeze to come, the remembered contacts and the frozen steps
@@ -150,20 +152,24 @@ The keys (for you, never read to the owner):
 | 1-5, Up arrow, T, F1, F5 | as in round A (blind choices, camera 21 / 15 m, the rumble page, live numbers, reload `feel.json`) |
 
 **The session record.** As in round A: `Saved\SunturnFeel_<yyyy.mm.dd-hh.mm.ss>.txt`, every 10 s, on F5 and at quit.
-Phase B records are format 2 (`sunturn_feel_replay 2`). Bring back every such file **whose name is later than the
+Phase B records are format 3 (`sunturn_feel_replay 3`): format 2 plus the pad stick (its angle and magnitude) at every
+strike and plant press. Bring back every such file **whose name is later than the
 time the owner started `Hisset.bat`** into `docs/handoff/pc_runs/<date>/feel_lab_roundB/records/` (the unattended
 stills leave idle files of their own: keep them apart in `records/unattended/`). On Linux, `feel_tool replay <file>`
 plays a session back and prints the gate's measures: time to the first strike, the first lamp struck and the first
 bounce (from the start and from the first input), strike / plant confusions per 10 minutes and every air sweep pressed
-over plantable iron, perfect plants on the pad and on the keyboard, hit-stops, and the motor levels of every pattern.
+over plantable iron, the presses whose stick was within 10 degrees of the plant cone's edge (inside and outside it),
+perfect plants on the pad and on the keyboard, the landings after a bounce, hit-stops, and the motor levels of every
+pattern.
 
 **Sound.** The strike has no sounds of its own yet. A stand-in click (the garden's `ui_select`) plays on every contact
 and once more for the refusal's second pulse; the sub-bass layer and the swell are logged only. So questions 3 and 5
 below (the freeze as weight; telling the rumbles apart) and the keyboard comparison are answered **without the real
 sound**: write that beside the answers. Watch the log (`lab ...` lines name every strike event; `lab feedback: ...`
 lines name the pattern with its two peaks, the sub-bass cue and the flash). If the owner says anything about the
-**landing after a bounce** (the bounce comes down on the floor hard: a heavy thump on the pad and a short stagger),
-write it down word for word; it is an open question for the designer.
+**landing after a bounce**, write it down word for word: since B.1 a bounce that comes down within 1.6 m of its
+height (every bollard bounce) lands light, with a thump at most 0.6 of a plain landing's and always under the bounce's
+own pulse; a bounce off a ladder bar falls further and still lands hard. The owner's hands judge those two numbers.
 
 ## 6. If something feels wrong: tune live with F5 (never edit code on the PC)
 
@@ -180,7 +186,8 @@ holds the world.
 | the freeze stutters / is too long | `feedback.hitstop_plant_perfect` 8 -> 6, `hitstop_bell` 8 -> 6, `hitstop_flame_gives` / `hitstop_pole_takes` 6 -> 4 |
 | the freeze looks like a dropped frame (nothing moves in it) | `feedback.shiver_amplitude` 0.006 -> 0.02 (0.7 px -> 2.3 px at 21 m), `feedback.kick_sweep` 0.01 -> 0.02 |
 | no weight in a hit | `feedback.hitstop_iron` / `hitstop_dry_tock` 4 -> 6 |
-| the landing after a bounce thumps harder than the bounce | `feedback.landing_low_gain` 0.55 -> 0.20 (landings then stay at or below 0.35) |
+| the landing after a bounce is still too heavy / now too soft | `feedback.spring_landing_factor` 0.6 (below 1; the thump is this times the smaller of a plain landing's and the bounce's own pulse) |
+| a bounce off a ladder bar should land light too / a bollard bounce should land hard | `strike.spring_light_fall` 1.6 m (the fall below the bounce's top that still lands light; a perfect bounce's extra 0.35 m is not counted) |
 | the pad buzzes too much / too little | `feedback.level_floor` 0.12 (round 0's floor), the patterns' peaks in `feedback.patterns` |
 | round 0 named the shortest felt pulses | `feedback.pulse_floor_low_ms` 67, `pulse_floor_high_ms` 33 (delivered ms) |
 | the wrong thing gets struck | `strike.ahead_bonus_deg` 10, `strike.ground_radius` 1.75 (never above 2.0) |
@@ -239,7 +246,7 @@ What the new files do:
 | `Core/st_strike.h/.cpp`, `Core/st_strike_events.h` | the sweep (ground and air arcs, the choice by category then angle, A2.3's margins), the plant (seek, latch, resolve, the absolute apex, perfect 0-10 steps before the resolve), the cap and the put-out (cap held 0.6 s), the meeting grammar of the lamps (R2, R1.4), the check-swing (A10.3); its angles use its own deterministic functions, not the C library's |
 | `Core/st_feedback.h/.cpp` | hit-stop (A8: even lengths, repeats, at most 16 frozen steps in any 120; the flame keeps moving), the rumble mixer (6.1: max per motor, classes, ducking, silences, the 0.12 floor, the link bonus cap), two motor levels per frame, camera kicks and the bell's shake (6.3), the keyboard substitutes (6.5: sub-bass cue, a 2-frame flash per high-motor edge: the refusal's "no" flashes twice) |
 | `Core/st_feel.h/.cpp`, `feel.json` | every number of 2.5 and 6; the 25 rumble patterns of 6.1 |
-| `Shell/Demo/st_feel_lab.h/.cpp` | zone 2 of the strip as strike points (below); the strike and the feedback stepped after the body; in a hit-stop the camera's follow and the coat tail hold too; format-2 records (`sunturn_feel_replay 2`); the phase B measures |
+| `Shell/Demo/st_feel_lab.h/.cpp` | zone 2 of the strip as strike points (below); the strike and the feedback stepped after the body; in a hit-stop the camera's follow and the coat tail hold too; format-3 records (`sunturn_feel_replay 3`: format 2 plus the stick at every strike press; formats 1 and 2 still replay); the phase B measures |
 | `probe_feel.json` | zone 2's still iron as statics, its strike points and lamps (`"strike"`), new looks; HUD keys `J · K · S` (bare: no verb) |
 | `feel_playthrough_B_replay.txt` | 4784 steps, 19 marks, 63 body and 34 strike events |
 | `Shell/SunturnProbe.h`, `SunturnProbeDemo.cpp` | a phase B session starts at zone 2's west end (x 53.3), `-SunturnFeelPhase=A` keeps rounds 0 and A as they were; zone 2's moving parts, glows and lights drawn with the shapes, glow quads and point lights the garden already uses; strike events and feedback cues logged; a stand-in contact click |
@@ -259,8 +266,11 @@ plant.
 
 The aim is automatic: a sweep takes a lamp first, then a bell, then iron; in the air with down held, the strike is a
 plant on iron (ordinary: she springs 1.00 m above the iron; perfect, pressed within 10 steps of the meeting: 1.35 m).
-The cap: a tap closes the pole's hood (its flame is out); held 0.6 s standing at a lit lamp, it puts the lamp out. A
-cap pressed together with a strike, in either order, is a tap: the pole meets the lamp capped and copies it.
+The cap: a tap closes the pole's hood (its flame is out); held 0.6 s standing at a lit lamp, it puts the lamp out.
+A cap pressed **before** a strike closes the hood first: the pole meets the lamp capped and copies it. With a lit pole,
+a cap pressed **with or after** the strike (up to the contact) waits for the meeting: the flame gives, then the hood
+closes (B.1, the designer's ruling: a rolled chord never eats the pole's hour). A bounce that comes down within 1.6 m
+of its height lands light (B.1).
 
 | Still | What she struck next, and where |
 |---|---|

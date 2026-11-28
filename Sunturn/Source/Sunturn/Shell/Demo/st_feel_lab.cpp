@@ -1170,6 +1170,11 @@ void FeelLab::reset_world() {
     plant_wanted_sweep_ = false;
     plant_latched_ = false;
     sweep_over_iron_ = false;
+    spring_stretch_ = false;
+    last_spring_low_ = 0.0f;
+    last_spring_high_ = 0.0f;
+    pending_stick_x_ = 0.0f;
+    pending_stick_y_ = 0.0f;
     pigeon_dir_ = 1.0f;
     pigeon_wait_ = 0;
     pigeon_flinch_ = 0;
@@ -1297,7 +1302,11 @@ void FeelLab::update(float dt, const LabInput& in, const LabFrameKeys& keys) {
     // While the rumble page is open (or closes this frame) the body gets no input.
     const LabInput body_in = (page_was_open || page_.is_open()) ? LabInput() : in;
     if (body_in.jump_pressed) pending_jump_ = true;
-    if (body_in.strike_pressed) pending_strike_ = true;
+    if (body_in.strike_pressed) {
+        pending_strike_ = true;
+        pending_stick_x_ = body_in.stick_x;   // R5: the stick of the press, latched with it
+        pending_stick_y_ = body_in.stick_y;
+    }
     if (body_in.cap_pressed) pending_cap_ = true;
     if (body_in.hands_pressed) pending_hands_ = true;
 
@@ -1315,6 +1324,10 @@ void FeelLab::update(float dt, const LabInput& in, const LabFrameKeys& keys) {
         LabInput si = body_in;
         si.jump_pressed = pending_jump_;
         si.strike_pressed = pending_strike_;
+        if (pending_strike_) {
+            si.stick_x = pending_stick_x_;
+            si.stick_y = pending_stick_y_;
+        }
         si.cap_pressed = pending_cap_;
         si.hands_pressed = pending_hands_;
         pending_jump_ = false;
@@ -1401,6 +1414,7 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
                 strike_.cap_holding = false;
                 strike_.cap_hold_steps = 0;
                 strike_.cap_lamp = -1;
+                strike_.cap_after_meeting = false;   // R3: the sweep it waited for is put away too
                 returned = true;
             } else {
                 std::array<std::uint8_t, 32> lit_before = {};
@@ -1414,6 +1428,23 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
                 ctx.origin = st::Vec2{body_.pos.x, body_.pos.y + strike_p_.shoulder_height};
                 st::feedback_strike_events(fb_, feedback_p_, strike_events_, ctx);
                 st::feedback_body_events(fb_, feedback_p_, ev, ctx);
+                // R2: the landings that end a stretch with a spring in it (light by the spring rule or not)
+                for (std::int32_t i = 0; i < ev.count; ++i) {
+                    const st::BodyEvent& e = ev.items[static_cast<std::size_t>(i)];
+                    if (e.kind == st::BodyEventKind::Landed) {
+                        if (e.spring != 0) {
+                            ++measures_.spring_landings_light;
+                        } else if (spring_stretch_) {
+                            ++measures_.spring_landings_ordinary;
+                        }
+                        spring_stretch_ = false;
+                    } else if (e.kind == st::BodyEventKind::VoidCut || e.kind == st::BodyEventKind::Mantled) {
+                        spring_stretch_ = false;
+                    }
+                }
+                for (std::int32_t i = 0; i < strike_events_.count; ++i) {
+                    if (strike_events_.items[static_cast<std::size_t>(i)].kind == st::StrikeEventKind::PlantResolve) spring_stretch_ = true;
+                }
                 // A2.3's overwrites, for the measures (lamp and pole apart)
                 for (std::int32_t i = 0; i < strike_events_.count; ++i) {
                     const st::StrikeEvent& e = strike_events_.items[static_cast<std::size_t>(i)];
@@ -1455,8 +1486,20 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
                     ++measures_.landing_patterns;
                     measures_.landing_low_max = st::max_of(measures_.landing_low_max, c.low_peak);
                     measures_.landing_high_max = st::max_of(measures_.landing_high_max, c.high_peak);
+                    if (c.spring != 0) {
+                        // R2: strictly under the spring's own pulse on both motors (0 = the motor stays off)
+                        measures_.spring_landing_low_max = st::max_of(measures_.spring_landing_low_max, c.low_peak);
+                        measures_.spring_landing_high_max = st::max_of(measures_.spring_landing_high_max, c.high_peak);
+                        const bool low_ok = c.low_peak == 0.0f || c.low_peak < last_spring_low_;
+                        const bool high_ok = c.high_peak == 0.0f || c.high_peak < last_spring_high_;
+                        if (!low_ok || !high_ok) ++measures_.spring_landings_over;
+                    }
                 } else if (static_cast<std::size_t>(c.pattern) < st::rumble_pattern_count) {
                     const std::size_t k = static_cast<std::size_t>(c.pattern);
+                    if (c.pattern == st::RumblePatternId::PlantOrdinary || c.pattern == st::RumblePatternId::PlantPerfect) {
+                        last_spring_low_ = c.low_peak;
+                        last_spring_high_ = c.high_peak;
+                    }
                     ++measures_.pattern_count[k];
                     measures_.pattern_low[k] = st::max_of(measures_.pattern_low[k], c.low_peak);
                     measures_.pattern_high[k] = st::max_of(measures_.pattern_high[k], c.high_peak);
@@ -1538,6 +1581,19 @@ void FeelLab::measure_strike(const LabInput& in, std::int32_t prev_phase, bool r
     if (in.strike_pressed) {
         ++m.strike_presses;
         last_press_pad_ = in.pad;
+        // R5: the stick at the press (the confusion measure)
+        ++m.stick_presses;
+        if (lab_stick_magnitude(in.stick_x, in.stick_y) >= stick_deadzone) {
+            ++m.stick_deflected;
+            if (lab_stick_near_cone_edge(in.stick_x, in.stick_y)) {
+                ++m.stick_near_edge;
+                if (st::stick_in_down_cone(in.stick_x, in.stick_y)) {
+                    ++m.stick_near_inside;
+                } else {
+                    ++m.stick_near_outside;
+                }
+            }
+        }
         if (m.first_strike_press_step < 0) m.first_strike_press_step = now;
     }
     const st::StrikePhase ph = strike_.phase;
@@ -2639,6 +2695,60 @@ void FeelLab::overlay_lines(std::vector<std::string>& state, std::vector<std::st
 // =================================================================================================
 // Digests, names, text
 // =================================================================================================
+// ---- R5: the stick at a press (the confusion measure) ----
+// Deterministic angles (st::det_atan2_deg: + - x / and floor only) and a correctly rounded sqrt, so a record
+// made on another compiler stores the same bits for the same stick.
+float lab_stick_angle_deg(float x, float y) {
+    if (!std::isfinite(x) || !std::isfinite(y)) return 0.0f;
+    return st::det_atan2_deg(y, x);
+}
+
+float lab_stick_magnitude(float x, float y) {
+    if (!std::isfinite(x) || !std::isfinite(y)) return 0.0f;
+    return std::sqrt(x * x + y * y);
+}
+
+float lab_stick_from_down_deg(float x, float y) {
+    if (!std::isfinite(x) || !std::isfinite(y)) return 0.0f;
+    return st::det_atan2_deg(std::fabs(x), -y);   // 0 straight down .. 180 straight up, either side
+}
+
+float lab_plant_cone_edge_deg() {
+    return st::det_atan2_deg(0.7f, 1.0f);   // ACTION 2.2: |x| <= 0.7 |y| (st::stick_in_down_cone)
+}
+
+bool lab_stick_near_cone_edge(float x, float y) {
+    if (!(lab_stick_magnitude(x, y) >= stick_deadzone)) return false;
+    return std::fabs(lab_stick_from_down_deg(x, y) - lab_plant_cone_edge_deg()) <= lab_cone_edge_margin_deg;
+}
+
+FeelStickPress stick_press(std::uint32_t step, float x, float y) {
+    FeelStickPress p;
+    p.step = step;
+    p.x = std::isfinite(x) ? x : 0.0f;
+    p.y = std::isfinite(y) ? y : 0.0f;
+    p.angle_deg = lab_stick_angle_deg(p.x, p.y);
+    p.magnitude = lab_stick_magnitude(p.x, p.y);
+    return p;
+}
+
+StickEdgeCount count_stick_edge(const std::vector<FeelStickPress>& sticks) {
+    StickEdgeCount c;
+    for (const FeelStickPress& p : sticks) {
+        ++c.presses;
+        if (!(lab_stick_magnitude(p.x, p.y) >= stick_deadzone)) continue;
+        ++c.deflected;
+        if (!lab_stick_near_cone_edge(p.x, p.y)) continue;
+        ++c.near_edge;
+        if (st::stick_in_down_cone(p.x, p.y)) {
+            ++c.near_inside;
+        } else {
+            ++c.near_outside;
+        }
+    }
+    return c;
+}
+
 std::uint64_t lab_digest(const FeelLab& lab) {
     lab_detail::Fnv d;
     const st::BodyMotion& b = lab.body();
@@ -2698,6 +2808,11 @@ std::uint64_t lab_digest(const FeelLab& lab) {
         d.put(static_cast<std::int64_t>(ss.pole.kindled));
         d.put(ss.cap_holding ? 1 : 0);
         d.put(ss.cap_hold_steps);
+        d.put(ss.cap_after_meeting ? 1 : 0);              // R3: a chord's cap waiting for the meeting
+        d.put(static_cast<std::int64_t>(b.spring));        // R2: the spring of this stretch and its fall
+        d.milli(b.spring_apex_y);
+        d.milli(b.spring_light_fall);
+        d.put(static_cast<std::int64_t>(b.last_landing_spring));
         for (const st::StrikeLamp& l : lab.world().lamps) {
             d.put(l.lit ? 1 : 0);
             d.put(l.hour_min);
@@ -3060,6 +3175,34 @@ void append_measures(std::string& out, const LabMeasures& m) {
     out += "    air sweeps pressed over plantable iron (a possible sweep-for-plant, whatever they met) ";
     put_i(out, m.possible_sweep_for_plant);
     out += "\n";
+    // R5: the stick at the presses (format 3 records keep it)
+    out += "    the stick at the strike presses: ";
+    put_i(out, m.stick_presses);
+    out += " presses, ";
+    put_i(out, m.stick_deflected);
+    out += " with the stick deflected; near the plant cone's edge (within ";
+    put_fixed(out, lab_cone_edge_margin_deg, 0);
+    out += " deg of ";
+    put_fixed(out, lab_plant_cone_edge_deg(), 1);
+    out += " deg from straight down): ";
+    put_i(out, m.stick_near_edge);
+    out += " (inside the cone, a plant ";
+    put_i(out, m.stick_near_inside);
+    out += "; outside it, a sweep ";
+    put_i(out, m.stick_near_outside);
+    out += ")\n";
+    // R2: the landings after a spring
+    out += "    landings after a spring: light by the spring rule ";
+    put_i(out, m.spring_landings_light);
+    out += ", by the ordinary rule (a longer fall) ";
+    put_i(out, m.spring_landings_ordinary);
+    out += "; the light ones' thump up to low ";
+    put_fixed(out, m.spring_landing_low_max, 2);
+    out += " high ";
+    put_fixed(out, m.spring_landing_high_max, 2);
+    out += ", at or over their spring's own pulse ";
+    put_i(out, m.spring_landings_over);
+    out += " (R2: never)\n";
     out += "    caps ";
     put_i(out, m.caps);
     out += ", put-outs ";
@@ -3195,6 +3338,21 @@ bool FeelRecord::input_at(std::uint32_t k, LabInput& in) const {
         return false;
     }
     in = r.in;
+    // format 3 (R5): the stick recorded at a press on this step
+    std::size_t a = 0;
+    std::size_t b = sticks.size();
+    while (a < b) {
+        const std::size_t mid = a + (b - a) / 2;
+        if (sticks[mid].step < k) {
+            a = mid + 1;
+        } else {
+            b = mid;
+        }
+    }
+    if (a < sticks.size() && sticks[a].step == k) {
+        in.stick_x = sticks[a].x;
+        in.stick_y = sticks[a].y;
+    }
     return true;
 }
 
@@ -3250,6 +3408,7 @@ void FeelRecorder::begin(const FeelLab& lab, std::string_view session) {
     marks_.clear();
     events_.clear();
     strike_events_.clear();
+    sticks_.clear();
     steps_ = 0;
 }
 
@@ -3267,6 +3426,7 @@ void FeelRecorder::begin_like(const FeelRecord& record) {
     retunes_.clear();
     marks_.clear();
     events_.clear();
+    sticks_.clear();
     steps_ = 0;
 }
 
@@ -3282,6 +3442,9 @@ void FeelRecorder::record_step(const LabInput& in, std::uint32_t step, const st:
     }
     for (std::int32_t i = 0; i < ev.count && i < st::body_max_events; ++i) {
         events_.push_back(lab_detail::record_event(step, ev.items[static_cast<std::size_t>(i)]));
+    }
+    if (format_ >= 3 && in.strike_pressed) {
+        sticks_.push_back(stick_press(steps_, in.stick_x, in.stick_y));   // R5: the stick at the press
     }
     ++steps_;
 }
@@ -3327,6 +3490,18 @@ std::string FeelRecorder::text(std::uint64_t final_digest) const {
     using replay_detail::put_int;
     using replay_detail::put_uint;
     std::string s;
+    if (format_ >= 3) {
+        s += "# Sunturn - the feel lab strip (his laboratuvari): a record. Format 3 (B.1: the stick at every press).\n";
+        s += "#\n";
+        s += "# Format 2 as written below, plus (R5, the designer 2026-11-28):\n";
+        s += "#   counts <steps> <marks> <events> <retunes> <strike events> <stick presses>\n";
+        s += "#   stick <step> <x> <y> <angle> <magnitude>\n";
+        s += "#                                  the pad stick at a strike or plant press on that step (x right, y up;\n";
+        s += "#                                  0 0 for keys), after its 'sev' lines; angle in degrees (0 right, -90\n";
+        s += "#                                  straight down) and magnitude: stdemo::lab_stick_angle_deg / _magnitude.\n";
+        s += "#                                  No rule reads it: it counts presses near the plant cone's edge.\n";
+        s += "#\n";
+    }
     if (format_ >= 2) {
         s += "# Sunturn - the feel lab strip (his laboratuvari): a record. Format 2 (phase B: the strike and the plant).\n";
         s += "#\n";
@@ -3405,9 +3580,14 @@ std::string FeelRecorder::text(std::uint64_t final_digest) const {
         s += ' ';
         put_uint(s, strike_events_.size());
     }
+    if (format_ >= 3) {
+        s += ' ';
+        put_uint(s, sticks_.size());
+    }
     s += "\n";
     std::size_t next_event = 0;
     std::size_t next_sev = 0;
+    std::size_t next_stick = 0;
     std::size_t next_mark = 0;
     std::size_t next_retune = 0;
     auto boundary = [&](std::uint32_t done) {
@@ -3480,6 +3660,20 @@ std::string FeelRecorder::text(std::uint64_t final_digest) const {
                 put_float(s, e.at.y);
                 s += "\n";
             }
+            while (next_stick < sticks_.size() && sticks_[next_stick].step == k) {
+                const FeelStickPress& p = sticks_[next_stick++];
+                s += "stick ";
+                put_uint(s, p.step);
+                s += ' ';
+                put_float(s, p.x);
+                s += ' ';
+                put_float(s, p.y);
+                s += ' ';
+                put_float(s, p.angle_deg);
+                s += ' ';
+                put_float(s, p.magnitude);
+                s += "\n";
+            }
             boundary(k + 1);
         }
     }
@@ -3514,6 +3708,7 @@ bool parse_feel_record(std::string_view text, FeelRecord& out, ReplayError& err)
     std::uint32_t want_events = 0;
     std::uint32_t want_retunes = 0;
     std::uint32_t want_sevs = 0;
+    std::uint32_t want_sticks = 0;
     bool have_hitstop = false;
     std::uint32_t tunes_left = 0;
     std::vector<FeelTune>* tune_target = nullptr;
@@ -3550,8 +3745,9 @@ bool parse_feel_record(std::string_view text, FeelRecord& out, ReplayError& err)
             if (key != "sunturn_feel_replay" || tk.n != 2) {
                 return fail(err, line_no, "not a feel lab record (the first line must be 'sunturn_feel_replay 1')");
             }
-            if (!read_i32(tk.t[1], version) || (version != feel_record_format && version != feel_record_format_a)) {
-                return fail(err, line_no, "unsupported record format (this reader knows formats 1 and 2)");
+            if (!read_i32(tk.t[1], version) ||
+                (version != feel_record_format && version != feel_record_format_b && version != feel_record_format_a)) {
+                return fail(err, line_no, "unsupported record format (this reader knows formats 1, 2 and 3)");
             }
             out.format = version;
             have_header = true;
@@ -3597,7 +3793,7 @@ bool parse_feel_record(std::string_view text, FeelRecord& out, ReplayError& err)
         }
         if (key == "hitstop") {
             if (out.format < 2 || tk.n != 2 || !lab_detail::hitstop_from(tk.t[1], out.hitstop) || have_hitstop) {
-                return fail(err, line_no, "'hitstop' must be 'hitstop on|reduced|off' (once, format 2)");
+                return fail(err, line_no, "'hitstop' must be 'hitstop on|reduced|off' (once, format 2 or 3)");
             }
             have_hitstop = true;
             continue;
@@ -3642,14 +3838,17 @@ bool parse_feel_record(std::string_view text, FeelRecord& out, ReplayError& err)
             continue;
         }
         if (key == "counts") {
-            const std::int32_t fields = out.format >= 2 ? 6 : 5;
+            const std::int32_t fields = out.format >= 3 ? 7 : (out.format >= 2 ? 6 : 5);
             if (have_counts || tk.n != static_cast<std::size_t>(fields) || !read_u32(tk.t[1], want_steps) || !read_u32(tk.t[2], want_marks) ||
-                !read_u32(tk.t[3], want_events) || !read_u32(tk.t[4], want_retunes) || (fields == 6 && !read_u32(tk.t[5], want_sevs))) {
-                return fail(err, line_no, out.format >= 2 ? "'counts' must be 'counts <steps> <marks> <events> <retunes> <strike events>' (once)"
-                                                          : "'counts' must be 'counts <steps> <marks> <events> <retunes>' (once)");
+                !read_u32(tk.t[3], want_events) || !read_u32(tk.t[4], want_retunes) || (fields >= 6 && !read_u32(tk.t[5], want_sevs)) ||
+                (fields == 7 && !read_u32(tk.t[6], want_sticks))) {
+                return fail(err, line_no,
+                            out.format >= 3 ? "'counts' must be 'counts <steps> <marks> <events> <retunes> <strike events> <stick presses>' (once)"
+                            : out.format >= 2 ? "'counts' must be 'counts <steps> <marks> <events> <retunes> <strike events>' (once)"
+                                              : "'counts' must be 'counts <steps> <marks> <events> <retunes>' (once)");
             }
             if (want_steps > 100000000u || want_marks > 100000u || want_events > 100000000u || want_retunes > 100000u ||
-                want_sevs > 100000000u) {
+                want_sevs > 100000000u || want_sticks > 100000000u) {
                 return fail(err, line_no, "'counts' too large");
             }
             have_counts = true;
@@ -3660,10 +3859,11 @@ bool parse_feel_record(std::string_view text, FeelRecord& out, ReplayError& err)
             out.events.reserve(st::min_of(want_events, lab_detail::record_reserve_cap));
             out.retunes.reserve(st::min_of(want_retunes, lab_detail::record_reserve_cap));
             out.strike_events.reserve(st::min_of(want_sevs, lab_detail::record_reserve_cap));
+            out.sticks.reserve(st::min_of(want_sticks, lab_detail::record_reserve_cap));
             continue;
         }
         if (out.format >= 2 && !have_hitstop) {
-            return fail(err, line_no, "a format-2 record names its 'hitstop' setting before the data");
+            return fail(err, line_no, "a format-2 or format-3 record names its 'hitstop' setting before the data");
         }
         if (!have_counts || out.strip.empty() || out.session.empty() || !have_feel || out.preset.empty() || !have_start ||
             !have_tunes) {
@@ -3729,6 +3929,25 @@ bool parse_feel_record(std::string_view text, FeelRecord& out, ReplayError& err)
             out.strike_events.push_back(e);
             continue;
         }
+        if (key == "stick") {
+            FeelStickPress p;
+            if (out.format < 3 || tk.n != 6 || !read_u32(tk.t[1], p.step) || !read_float(tk.t[2], p.x) || !read_float(tk.t[3], p.y) ||
+                !read_float(tk.t[4], p.angle_deg) || !read_float(tk.t[5], p.magnitude) || !std::isfinite(p.x) || !std::isfinite(p.y) ||
+                !std::isfinite(p.angle_deg) || !std::isfinite(p.magnitude) || p.x < -1.5f || p.x > 1.5f || p.y < -1.5f || p.y > 1.5f) {
+                return fail(err, line_no, "bad 'stick' line (stick <step> <x> <y> <angle> <magnitude>; format 3)");
+            }
+            if (p.step >= out.step_count) {
+                return fail(err, line_no, "'stick' for a step that no 'in' line above has given");
+            }
+            if (!out.sticks.empty() && p.step <= out.sticks.back().step) {
+                return fail(err, line_no, "'stick' lines out of order (one per press step)");
+            }
+            if (out.sticks.size() >= want_sticks) {
+                return fail(err, line_no, "more stick presses than 'counts' says");
+            }
+            out.sticks.push_back(p);
+            continue;
+        }
         if (key == "retune") {
             FeelRetune r;
             std::uint32_t n = 0;
@@ -3778,13 +3997,13 @@ bool parse_feel_record(std::string_view text, FeelRecord& out, ReplayError& err)
                 return fail(err, line_no, "'end' step count differs from the 'in' lines or 'counts'");
             }
             if (out.marks.size() != want_marks || out.events.size() != want_events || out.retunes.size() != want_retunes ||
-                out.strike_events.size() != want_sevs) {
+                out.strike_events.size() != want_sevs || out.sticks.size() != want_sticks) {
                 return fail(err, line_no, "fewer marks, events or retunes than 'counts' says");
             }
             have_end = true;
             continue;
         }
-        return fail(err, line_no, "unknown line (in / ev / sev / retune / mark / end expected)");
+        return fail(err, line_no, "unknown line (in / ev / sev / stick / retune / mark / end expected)");
     }
     if (tunes_left > 0) {
         return fail(err, line_no + 1, "the record ends inside a list of 'tune' lines (truncated?)");

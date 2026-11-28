@@ -685,9 +685,9 @@ void test_playthrough_b_records(Suite& s) {
     s.expect(!t1.empty() && t1 == t2, "the play-through twice: byte-equal body + strike + feedback traces (" +
                                           st::fmt_int(static_cast<std::int64_t>(t1.size())) + " bytes)");
     const std::string rec = r1.text(stdemo::lab_digest(a.lab()));
-    s.expect(rec.find("\nsunturn_feel_replay 2\n") != std::string::npos && rec.find("\nhitstop on\n") != std::string::npos &&
-                 rec.find("\nsev ") != std::string::npos,
-             "a format-2 record: the hit-stop setting and the strike events");
+    s.expect(rec.find("\nsunturn_feel_replay 3\n") != std::string::npos && rec.find("\nhitstop on\n") != std::string::npos &&
+                 rec.find("\nsev ") != std::string::npos && rec.find("\nstick ") != std::string::npos,
+             "a format-3 record: the hit-stop setting, the strike events and the stick at the presses (R5)");
     bool ok = false;
     std::string why;
     std::string tr;
@@ -797,12 +797,12 @@ void test_record_b_corrupt(Suite& s) {
     const std::string text = rec.text(stdemo::lab_digest(lab));
     stdemo::FeelRecord r;
     stdemo::ReplayError err;
-    s.expect(stdemo::parse_feel_record(text, r, err) && r.format == 2 && !r.strike_events.empty(), "a session record is format 2 with strike events");
+    s.expect(stdemo::parse_feel_record(text, r, err) && r.format == 3 && !r.strike_events.empty(), "a session record is format 3 with strike events");
     s.expect(r.start.x == stdemo::default_strip().start_b.x, "it starts where the session began (" + f3(static_cast<double>(r.start.x)) + ")");
     std::string no_hs = text;
     const std::size_t h = no_hs.find("\nhitstop on\n");
     no_hs.erase(h + 1, 11);
-    s.expect(!stdemo::parse_feel_record(no_hs, r, err) && err.message.find("hitstop") != std::string::npos, "a format-2 record without 'hitstop' is refused");
+    s.expect(!stdemo::parse_feel_record(no_hs, r, err) && err.message.find("hitstop") != std::string::npos, "a format-3 record without 'hitstop' is refused");
     std::string bad_sev = text;
     const std::size_t sp = bad_sev.find("\nsev ");
     const std::size_t se = bad_sev.find(' ', bad_sev.find(' ', sp + 5) + 1);
@@ -824,6 +824,144 @@ void test_record_b_corrupt(Suite& s) {
     stdemo::FeelRecord good;
     stdemo::parse_feel_record(text, good, err);
     s.expect(!rp.begin(good, l2, 0.0f, why) && why.find("zone 2") != std::string::npos, "a lab whose zone 2 was moved refuses the record");
+}
+
+// R5 (the designer, 2026-11-28; DIRECTOR_NOTES 22): the record keeps the stick. A session record (format 3)
+// stores the pad stick (x, y, its angle and magnitude) at every strike and plant press; it replays and is
+// written again byte for byte; a format-2 record still replays; the confusion measure counts the presses
+// within 10 degrees of the plant cone's edge (35 degrees from straight down).
+void test_record_keeps_the_stick(Suite& s) {
+    // the measure itself
+    const float edge = stdemo::lab_plant_cone_edge_deg();
+    s.expect(edge > 34.9f && edge < 35.0f, "the cone's edge is atan(0.7) from straight down: " + f3(static_cast<double>(edge)));
+    auto at_deg = [](float from_down, float mag, float& x, float& y) {
+        const st::Vec2 d = st::det_dir_from_deg(-90.0f + from_down);
+        x = d.x * mag;
+        y = d.y * mag;
+    };
+    float x = 0.0f;
+    float y = 0.0f;
+    at_deg(0.0f, 1.0f, x, y);
+    s.expect(!stdemo::lab_stick_near_cone_edge(x, y) && st::stick_in_down_cone(x, y), "straight down: a plant, not near the edge");
+    at_deg(30.0f, 1.0f, x, y);
+    s.expect(stdemo::lab_stick_near_cone_edge(x, y) && st::stick_in_down_cone(x, y), "30 deg: inside the cone, near its edge");
+    at_deg(42.0f, 1.0f, x, y);
+    s.expect(stdemo::lab_stick_near_cone_edge(x, y) && !st::stick_in_down_cone(x, y), "42 deg: outside the cone, near its edge");
+    at_deg(-42.0f, 1.0f, x, y);
+    s.expect(stdemo::lab_stick_near_cone_edge(x, y), "42 deg to the other side: near the edge too");
+    at_deg(60.0f, 1.0f, x, y);
+    s.expect(!stdemo::lab_stick_near_cone_edge(x, y), "60 deg: not near the edge");
+    at_deg(35.0f, 0.2f, x, y);
+    s.expect(!stdemo::lab_stick_near_cone_edge(x, y), "a stick inside its deadzone has no angle that counts");
+    s.expect(!stdemo::lab_stick_near_cone_edge(0.0f, 0.0f), "a keyboard press (stick 0, 0) is not counted");
+
+    // a session: pad presses at chosen stick angles, in the air over bollard 1 and on the ground
+    stdemo::FeelRecorder rec;
+    FeelLab lab = make_lab(stdemo::default_strip().start_b);
+    rec.begin(lab, "2026.11.28-12.00.00");
+    lab.set_recorder(&rec, true);
+    const LabFrameKeys none;
+    const float angles[] = {0.0f, 30.0f, 42.0f, 60.0f, 33.0f};
+    std::int32_t k = 0;
+    std::int32_t pressed = 0;
+    for (std::int32_t f = 0; f < 420; ++f) {
+        LabInput in;
+        in.move = f > 30 ? 1.0f : 0.0f;
+        in.stick_x = in.move;
+        if (f % 80 == 40 && k < 5) {
+            at_deg(angles[k], 1.0f, in.stick_x, in.stick_y);
+            in.down = st::stick_in_down_cone(in.stick_x, in.stick_y);
+            in.strike_pressed = true;
+            in.strike_held = true;
+            in.pad = true;
+            ++k;
+            ++pressed;
+        }
+        if (f % 80 == 20) {
+            in.jump_pressed = true;
+        }
+        in.jump_held = f % 80 >= 20 && f % 80 < 50;
+        lab.update(1.0f / 60.0f, in, none);
+    }
+    LabInput kb = press_strike();   // one keyboard press: stick 0, 0
+    lab.update(1.0f / 60.0f, kb, none);
+    ++pressed;
+    for (std::int32_t f = 0; f < 60; ++f) lab.update(1.0f / 60.0f, LabInput(), none);
+    lab.set_recorder(nullptr, false);
+    const std::string text = rec.text(stdemo::lab_digest(lab));
+    s.expect(text.find("\nsunturn_feel_replay 3\n") != std::string::npos, "a session record is format 3");
+    stdemo::FeelRecord r;
+    stdemo::ReplayError err;
+    s.expect(stdemo::parse_feel_record(text, r, err) && r.format == 3, "it parses as format 3 (" + err.message + ")");
+    s.expect(static_cast<std::int32_t>(r.sticks.size()) == pressed, "one 'stick' line per strike press: " +
+                                                                          st::fmt_int(static_cast<std::int64_t>(r.sticks.size())) + " of " + st::fmt_int(pressed));
+    bool exact = r.sticks.size() == 6u;
+    for (std::size_t i = 0; exact && i < 5u; ++i) {
+        float ex = 0.0f;
+        float ey = 0.0f;
+        at_deg(angles[i], 1.0f, ex, ey);
+        const stdemo::FeelStickPress& p = r.sticks[i];
+        exact = p.x == ex && p.y == ey && p.angle_deg == stdemo::lab_stick_angle_deg(ex, ey) &&
+                p.magnitude == stdemo::lab_stick_magnitude(ex, ey);
+    }
+    s.expect(exact && r.sticks.size() == 6u && r.sticks[5].magnitude == 0.0f, "each keeps the stick's x, y, angle and magnitude, bit for bit");
+    const stdemo::StickEdgeCount c = stdemo::count_stick_edge(r.sticks);
+    s.expect(c.presses == 6 && c.deflected == 5 && c.near_edge == 3 && c.near_inside == 2 && c.near_outside == 1,
+             "the confusion measure: 3 presses near the cone's edge (2 inside it, 1 outside) of 5 with the stick deflected");
+    const stdemo::LabMeasures& m = lab.measures();
+    s.expect(m.stick_presses == c.presses && m.stick_deflected == c.deflected && m.stick_near_edge == c.near_edge &&
+                 m.stick_near_inside == c.near_inside && m.stick_near_outside == c.near_outside,
+             "the live lab's measures count the same");
+    std::string mt;
+    stdemo::append_measures(mt, m);
+    s.expect(mt.find("near the plant cone's edge") != std::string::npos, "the measures print it");
+    bool ok = false;
+    std::string why;
+    const std::string again = replay_record(text, ok, why, nullptr);
+    s.expect(ok, "the format-3 record replays (" + why + ")");
+    s.expect(again == text, "and is written again byte for byte, its stick lines included");
+    // the same record as format 2 (no stick lines, five counts): it still replays
+    std::string f2 = text;
+    const std::size_t hp = f2.find("\nsunturn_feel_replay 3\n");
+    f2.replace(hp, 23, "\nsunturn_feel_replay 2\n");
+    std::string lines;
+    std::size_t pos = 0;
+    while (pos < f2.size()) {
+        std::size_t e = f2.find('\n', pos);
+        if (e == std::string::npos) e = f2.size();
+        std::string line = f2.substr(pos, e - pos);
+        pos = e + 1;
+        if (line.rfind("stick ", 0) == 0) continue;
+        if (line.rfind("counts ", 0) == 0) line = line.substr(0, line.rfind(' '));
+        lines += line + "\n";
+    }
+    stdemo::FeelRecord r2;
+    s.expect(stdemo::parse_feel_record(lines, r2, err) && r2.format == 2 && r2.sticks.empty(), "the format-2 copy parses (" + err.message + ")");
+    bool ok2 = false;
+    std::string why2;
+    replay_record(lines, ok2, why2, nullptr);
+    s.expect(ok2, "a format-2 record still replays (" + why2 + ")");
+    // a broken stick line is refused
+    std::string bad = text;
+    const std::size_t sp = bad.find("\nstick ");
+    bad.insert(sp + 7, "x ");
+    s.expect(!stdemo::parse_feel_record(bad, r, err) && err.message.find("stick") != std::string::npos, "a bad 'stick' line is refused");
+}
+
+// R2 in the lab: every bounce of the play-through that comes down within 1.6 m of its apex (+ a perfect's
+// extra 0.35 m) lands light, and its thump never reaches the spring's own pulse on either motor.
+void test_spring_landings_light_and_under_the_spring(Suite& s) {
+    feel_script::PlaythroughB play(true, nullptr, feel_text());
+    play.play();
+    const stdemo::LabMeasures& m = play.lab().measures();
+    // the bollard bounces (falls of 1.6 m ordinary, 1.95 m perfect) land light; the two bar bounces (falls of
+    // 2.75 and 2.4 m, beyond 1.6 m + the perfect's 0.35) keep the ordinary rule
+    s.expect(m.spring_landings_light == 2 && m.spring_landings_ordinary == 2,
+             "the bollard bounces land light, the bar bounces by the ordinary rule: " + st::fmt_int(m.spring_landings_light) + " light, " +
+                 st::fmt_int(m.spring_landings_ordinary) + " by the ordinary rule");
+    s.expect(m.spring_landings_over == 0, "no spring landing's thump reaches its spring's pulse (" + st::fmt_int(m.spring_landings_over) + ")");
+    s.expect(m.spring_landing_low_max < m.pattern_low[static_cast<std::size_t>(st::RumblePatternId::PlantOrdinary)],
+             "the strongest spring landing (low " + f3(static_cast<double>(m.spring_landing_low_max)) + ") is under an ordinary plant's low");
 }
 
 struct Test {
@@ -857,6 +995,8 @@ int main(int argc, char** argv) {
         {"playthrough_b_records", test_playthrough_b_records},
         {"layer_leaves_the_body_alone", test_layer_leaves_the_body_alone},
         {"record_b_corrupt", test_record_b_corrupt},
+        {"record_keeps_the_stick", test_record_keeps_the_stick},
+        {"spring_landings_light_and_under_the_spring", test_spring_landings_light_and_under_the_spring},
     };
     Suite s;
     std::int32_t run = 0;

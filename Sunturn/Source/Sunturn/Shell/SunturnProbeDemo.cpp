@@ -212,6 +212,8 @@ namespace
 		In.hands_held = Input.bHandsHeld;
 		In.hands_pressed = Input.bHandsPressed;
 		In.pad = Input.bActionGamepad;
+		In.stick_x = Input.LabStickX;   // R5: the raw pad stick (0 in keys mode); a format-3 record keeps it at each strike press
+		In.stick_y = Input.LabStickY;
 		return In;
 	}
 

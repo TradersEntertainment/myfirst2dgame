@@ -208,6 +208,10 @@ struct FeelFeedback {
     float landing_high = 0.20f;
     std::int32_t landing_high_hold = 4;
     std::int32_t takeoff_rumble = 0;         // 1 = the lab variant (take-off H 0.15 hold 4); ACTION: none
+    // R2 (the designer, 2026-11-28): a landing that the body made light because it follows a spring thumps at
+    // most this times an ordinary landing at the same speed and this times the spring's own pulse, per motor
+    // (so always strictly under it). Below 1: the loader refuses 1 and more.
+    float spring_landing_factor = 0.6f;
 
     // 6.2 / A8 hit-stop: steps, even, 0 or >= hitstop_min (a load error otherwise)
     std::int32_t hitstop_dry_tock = 4;
@@ -291,6 +295,10 @@ struct FeelStrike {
     float plant_perfect_vx_add = 0.4f;    // perfect: keeps vx and adds this ...
     float plant_perfect_vx_cap = 4.4f;    // ... capped at max(this, the breath's run cap)
     std::int32_t plant_perfect_steps = 10;  // A3.5: the press 0..this many steps before the resolve step
+    // R2 (the designer, 2026-11-28; DIRECTOR_NOTES 22): a landing that follows a spring (a plant resolved in the
+    // same airborne stretch) is light up to this fall in metres below the stretch's apex, a perfect spring's
+    // extra height (plant_apex_perfect - plant_apex_ordinary) not counted; beyond it the ordinary rule applies
+    float spring_light_fall = 1.6f;
     // A10.3 the check-swing
     float check_swing_margin = 0.25f;     // m around the arc / the capsule
     std::int32_t gather_steps = 30;       // 0.25 s, no contact

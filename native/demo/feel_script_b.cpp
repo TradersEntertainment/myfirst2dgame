@@ -206,6 +206,13 @@ void PlaythroughB::strike(float move, bool down, bool pad) {
     in.strike_pressed = true;
     in.strike_held = true;
     in.pad = pad;
+    if (pad) {
+        // R5: a pad press carries the stick (the record keeps it): a plant 20 deg off straight down toward her
+        // run (inside the 35 deg cone, 15 deg from its edge), a sweep with the stick along her run
+        const float side = move < 0.0f ? -1.0f : 1.0f;
+        in.stick_x = down ? side * 0.3420201f : move;
+        in.stick_y = down ? -0.9396926f : 0.0f;
+    }
     frame(in);
 }
 

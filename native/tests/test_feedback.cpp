@@ -827,6 +827,108 @@ ST_TEST(feedback_6_1_landing_by_fall_speed) {
     ST_EXPECT(o.high == 0.15f);
 }
 
+// R2 (the designer, 2026-11-28; DIRECTOR_NOTES 22): a landing that follows a spring (light by the body's R2
+// rule: BodyEvent::spring 1 ordinary / 2 perfect) thumps at most spring_landing_factor (0.6) of an ordinary
+// landing at the same speed, and always strictly under the spring's own pulse, on both motors.
+ST_TEST(feedback_R2_spring_landing_thump_at_most_0_6_and_under_the_spring) {
+    const FeelFeedback t;
+    ST_EXPECT(t.spring_landing_factor == 0.6f);
+    for (std::int32_t perfect = 0; perfect < 2; ++perfect) {
+        for (float speed = 4.0f; speed <= 9.5f; speed += 0.25f) {
+            Rig r;
+            // the spring's pulse (through the mixer, as the plant plays it)
+            const FeedbackOut spring_out = r.hit(plant(perfect != 0));
+            float spring_low = 0.0f;
+            float spring_high = 0.0f;
+            for (std::int32_t i = 0; i < spring_out.cue_count; ++i) {
+                const FeedbackCue& c = spring_out.cues[static_cast<std::size_t>(i)];
+                if (c.kind == FeedbackCueKind::Pattern && !c.landing) {
+                    spring_low = c.low_peak;
+                    spring_high = c.high_peak;
+                }
+            }
+            ST_EXPECT(spring_low > 0.0f && spring_high > 0.0f);
+            float spring_max_low = 0.0f;
+            float spring_max_high = 0.0f;
+            for (std::int32_t k = 0; k < 120; ++k) {
+                const FeedbackOut o = r.step();
+                spring_max_low = st::max_of(spring_max_low, o.low);
+                spring_max_high = st::max_of(spring_max_high, o.high);
+            }
+            // the landing that follows it (the body marks it light, after a spring)
+            BodyEvents be;
+            BodyEvent land;
+            land.kind = BodyEventKind::Landed;
+            land.detail = static_cast<std::uint8_t>(LandingClass::Light);
+            land.speed = speed;
+            land.spring = static_cast<std::uint8_t>(perfect != 0 ? 2 : 1);
+            be.push(land);
+            feedback_begin_step(r.s);
+            feedback_body_events(r.s, r.t, be, r.ctx);
+            FeedbackOut o;
+            feedback_end_step(r.s, r.t, r.opt, r.in, o);
+            float land_low = -1.0f;
+            float land_high = -1.0f;
+            for (std::int32_t i = 0; i < o.cue_count; ++i) {
+                const FeedbackCue& c = o.cues[static_cast<std::size_t>(i)];
+                if (c.kind == FeedbackCueKind::Pattern && c.landing) {
+                    land_low = c.low_peak;
+                    land_high = c.high_peak;
+                }
+            }
+            ST_EXPECT(land_low >= 0.0f);   // a landing pattern started
+            float out_low = o.low;
+            float out_high = o.high;
+            for (std::int32_t k = 0; k < 120; ++k) {
+                const FeedbackOut q = r.step();
+                out_low = st::max_of(out_low, q.low);
+                out_high = st::max_of(out_high, q.high);
+            }
+            // an ordinary landing at the same speed (hard from 7.2 m/s, as the body would class it)
+            const RumblePattern ordinary = landing_pattern(t, speed, speed >= FeelBody{}.hard_landing_speed);
+            ST_EXPECT(land_low <= t.spring_landing_factor * rumble_pattern_peak(ordinary, FeedbackMotor::Low) + 1e-6f);
+            ST_EXPECT(land_high <= t.spring_landing_factor * rumble_pattern_peak(ordinary, FeedbackMotor::High) + 1e-6f);
+            // strictly under the spring's own pulse, on both motors (the pattern and what the motors got)
+            ST_EXPECT(land_low < spring_low);
+            ST_EXPECT(land_high < spring_high);
+            ST_EXPECT(out_low < spring_max_low || out_low == 0.0f);
+            ST_EXPECT(out_high < spring_max_high || out_high == 0.0f);
+            // the pure function agrees
+            const RumblePattern sp = spring_landing_pattern(t, speed, spring_low, spring_high);
+            ST_EXPECT(rumble_pattern_peak(sp, FeedbackMotor::Low) == land_low);
+            ST_EXPECT(rumble_pattern_peak(sp, FeedbackMotor::High) == land_high);
+            // no kick: it is a light landing
+            ST_EXPECT(o.camera_offset.y == 0.0f);
+        }
+    }
+    // a landing with no spring is unchanged (the 6.1 row)
+    Rig r;
+    BodyEvents be;
+    BodyEvent land;
+    land.kind = BodyEventKind::Landed;
+    land.detail = static_cast<std::uint8_t>(LandingClass::Hard);
+    land.speed = 8.4f;
+    be.push(land);
+    feedback_begin_step(r.s);
+    feedback_body_events(r.s, r.t, be, r.ctx);
+    FeedbackOut o;
+    feedback_end_step(r.s, r.t, r.opt, r.in, o);
+    const RumblePattern ordinary = landing_pattern(t, 8.4f, true);
+    ST_EXPECT(o.low == rumble_pattern_peak(ordinary, FeedbackMotor::Low) && o.high == 0.20f);
+    // the loader: the factor is a feel.json row, refused at 1 or more (never "under the spring" then)
+    std::string text;
+    ST_EXPECT(read_file(data_root() + "/feel.json", text));
+    Feel f;
+    FeelReport rep;
+    ST_EXPECT(parse_feel(text, "", f, rep));
+    ST_EXPECT(f.feedback.spring_landing_factor == 0.6f && f.strike.spring_light_fall == 1.6f);
+    std::string bad = text;
+    st::replace_all(bad, "\"spring_landing_factor\": 0.6", "\"spring_landing_factor\": 1");
+    ST_EXPECT(bad != text);
+    Feel g = f;
+    ST_EXPECT(!parse_feel(bad, "", g, rep));
+}
+
 // The phase B gate asks the owner to tell apart the "no" of a refusal, a give and a take: their motor
 // traces differ in shape, not only in level.
 ST_TEST(feedback_6_1_refusal_give_and_take_have_distinct_shapes) {

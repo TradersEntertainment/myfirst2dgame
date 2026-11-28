@@ -8,6 +8,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <initializer_list>
 #include <string>
 #include <vector>
 
@@ -774,6 +775,147 @@ ST_TEST(strike_A10_7_bird_on_a_crown_and_A9_5_absent_fixture_are_not_targets) {
     ST_EXPECT(find_plant_iron(r.w, Vec2{0.0f, 2.0f}, r.p) < 0);
 }
 
+// ---- R2 (the designer, 2026-11-28; DIRECTOR_NOTES 22): a bounce never ends in a punishment ----
+// A landing that follows a spring (a plant resolved in the same airborne stretch) is light up to a fall of
+// FeelStrike::spring_light_fall (1.6 m) below the stretch's apex, a perfect spring's extra height not
+// counted; beyond it the ordinary hard-landing rule applies.
+
+namespace strike_test {
+struct SpringLanding {
+    std::int32_t resolve = -1;          // the step of the resolve (1-based)
+    bool perfect = false;
+    bool landed = false;
+    BodyEvent landing;                  // the Landed event
+    std::int32_t recovery = -1;         // recovery_left on the landing step
+    float apex = -100.0f;               // the highest feet after the spring
+    std::int32_t launches = 0;          // TookOff(Launch) events (one per spring)
+};
+// A 0.6 m bollard at x 0 standing on y 0; the floor under it at floor_y (0, or -2.0: "a further drop").
+// She falls from rest at feet 1.6 (1.0 m above the bollard's top) and presses the plant on step `press`.
+// hitch: an air sweep is pressed 36 steps after the resolve, near the apex, at a bell beside her (a hitch after
+// the spring lifts her higher in the same stretch).
+SpringLanding spring_landing(std::int32_t press, float floor_y, bool hitch = false) {
+    Rig r;
+    r.c.segments[0].a.y = floor_y;
+    r.c.segments[0].b.y = floor_y;
+    add_bollard(r.w, "bollard", 0.0f, 0.0f);
+    if (hitch) add_bell(r.w, "bell", Vec2{1.2f, 2.6f});
+    r.place(0.0f, 1.6f);
+    SpringLanding out;
+    for (std::int32_t n = 1; n <= 900; ++n) {
+        BodyInput in = none();
+        if (n == press) in = strike_press(true);
+        if (hitch && out.resolve > 0 && n == out.resolve + 36) in = strike_press(false);
+        r.step(in);
+        for (std::int32_t i = 0; i < r.bev.count; ++i) {
+            const BodyEvent& e = r.bev.items[static_cast<std::size_t>(i)];
+            if (e.kind == BodyEventKind::TookOff && e.detail == static_cast<std::uint8_t>(TakeoffKind::Launch)) ++out.launches;
+            if (e.kind == BodyEventKind::Landed && !out.landed) {
+                out.landed = true;
+                out.landing = e;
+                out.recovery = r.b.recovery_left;
+            }
+        }
+        if (r.had(StrikeEventKind::PlantResolve)) {
+            out.resolve = n;
+            out.perfect = r.get(StrikeEventKind::PlantResolve).perfect;
+        }
+        if (out.resolve > 0 && !out.landed) out.apex = max_of(out.apex, r.b.pos.y);
+        if (out.landed) break;
+    }
+    return out;
+}
+}  // namespace strike_test
+
+ST_TEST(spring_R2_ordinary_spring_off_a_0_6_m_bollard_lands_light) {
+    const FeelStrike p;
+    ST_EXPECT(p.spring_light_fall == 1.6f);
+    const strike_test::SpringLanding s = strike_test::spring_landing(1, 0.0f);
+    ST_EXPECT(s.resolve > 11 && !s.perfect && s.launches == 1 && s.landed);
+    ST_EXPECT_NEAR(s.apex, 1.6f, 0.01);                      // the bollard's top + 1.00: a 1.6 m fall to the floor
+    ST_EXPECT(s.landing.speed >= 7.2f);                     // by speed alone this landing would be hard ...
+    ST_EXPECT(s.landing.detail == static_cast<std::uint8_t>(LandingClass::Light));   // ... after a spring it is light
+    ST_EXPECT(s.landing.spring == 1);                       // marked: after an ordinary spring
+    ST_EXPECT_EQ(s.recovery, FeelBody{}.light_recovery_steps);
+    // a hitch after the spring keeps it a spring landing (the same airborne stretch); its extra rise counts
+    const strike_test::SpringLanding h = strike_test::spring_landing(1, 0.0f, true);
+    ST_EXPECT(h.resolve > 0 && h.landed && h.apex > s.apex + 0.05f);   // the hitch lifted her
+    if (h.apex - 0.0f <= p.spring_light_fall + spring_fall_tolerance) {
+        ST_EXPECT(h.landing.detail == static_cast<std::uint8_t>(LandingClass::Light) && h.landing.spring == 1);
+    } else {
+        ST_EXPECT(h.landing.spring == 0);
+    }
+}
+
+ST_TEST(spring_R2_perfect_spring_off_a_0_6_m_bollard_lands_light) {
+    const strike_test::SpringLanding probe = strike_test::spring_landing(1, 0.0f);
+    ST_EXPECT(probe.resolve > 11);
+    for (std::int32_t before = 0; before <= 10; before += 5) {
+        const strike_test::SpringLanding s = strike_test::spring_landing(probe.resolve - before, 0.0f);
+        ST_EXPECT(s.resolve == probe.resolve && s.perfect && s.landed);
+        ST_EXPECT_NEAR(s.apex, 1.95f, 0.01);                 // top + 1.35: 1.95 m above the floor
+        ST_EXPECT(s.landing.speed > probe.landing.speed);    // a harder fall than the ordinary one ...
+        ST_EXPECT(s.landing.detail == static_cast<std::uint8_t>(LandingClass::Light));   // ... still light
+        ST_EXPECT(s.landing.spring == 2);
+        ST_EXPECT_EQ(s.recovery, FeelBody{}.light_recovery_steps);
+    }
+}
+
+ST_TEST(spring_R2_spring_then_a_2_0_m_further_drop_lands_hard) {
+    const strike_test::SpringLanding probe = strike_test::spring_landing(1, -2.0f);
+    ST_EXPECT(probe.resolve > 11 && !probe.perfect && probe.landed);
+    ST_EXPECT(probe.landing.detail == static_cast<std::uint8_t>(LandingClass::Hard));   // vx 0: hard, not a roll
+    ST_EXPECT(probe.landing.spring == 0);                    // the ordinary rule: no spring mark
+    ST_EXPECT_EQ(probe.recovery, FeelBody{}.hard_recovery_steps);
+    const strike_test::SpringLanding perfect = strike_test::spring_landing(probe.resolve, -2.0f);
+    ST_EXPECT(perfect.perfect && perfect.landed);
+    ST_EXPECT(perfect.landing.detail == static_cast<std::uint8_t>(LandingClass::Hard) && perfect.landing.spring == 0);
+}
+
+ST_TEST(spring_R2_a_jump_or_fixed_arc_with_no_spring_is_unchanged) {
+    // The same 1.6 m fall with no spring: a walk-off and a fixed arc (a vault flight or a hitch: launch_body
+    // with no plant) land hard as before; only a plant's spring marks the stretch.
+    for (std::int32_t kind = 0; kind < 2; ++kind) {
+        strike_test::Rig r;
+        if (kind == 0) {
+            // a 1.6 m ledge ending at x 0, the floor at 0 beyond; she walks off it
+            r.c.segments.clear();
+            CollisionSegment top;
+            top.a = Vec2{-50.0f, 1.6f};
+            top.b = Vec2{0.0f, 1.6f};
+            top.safe = true;
+            CollisionSegment wall = top;
+            wall.a = Vec2{0.0f, 0.0f};
+            CollisionSegment floor = top;
+            floor.a = Vec2{0.0f, 0.0f};
+            floor.b = Vec2{50.0f, 0.0f};
+            r.c.segments.push_back(top);
+            r.c.segments.push_back(wall);
+            r.c.segments.push_back(floor);
+            r.place(-0.4f, 1.6f);
+        } else {
+            r.place(0.0f, 1.6f);   // airborne 1.6 m above the floor, then a fixed arc with no rise
+            launch_body(r.b, r.bt, 0.0f, 0.0f, r.bev);
+        }
+        BodyInput in = strike_test::none();
+        in.move = kind == 0 ? 0.3f : 0.0f;   // a slow walk off the edge: no roll
+        BodyEvent landing;
+        bool landed = false;
+        for (std::int32_t n = 0; n < 600 && !landed; ++n) {
+            r.step(landed ? strike_test::none() : in);
+            for (std::int32_t i = 0; i < r.bev.count; ++i) {
+                if (r.bev.items[static_cast<std::size_t>(i)].kind == BodyEventKind::Landed) {
+                    landing = r.bev.items[static_cast<std::size_t>(i)];
+                    landed = true;
+                }
+            }
+        }
+        ST_EXPECT(landed && landing.speed >= 7.2f);
+        ST_EXPECT(landing.detail == static_cast<std::uint8_t>(LandingClass::Hard) && landing.spring == 0);
+        ST_EXPECT(r.b.spring == 0);
+    }
+}
+
 // ---- R10 the cap and the put-out ----
 
 ST_TEST(strike_R10_cap_held_72_steps_at_a_lamp_puts_it_out_with_no_meeting) {
@@ -871,36 +1013,104 @@ ST_TEST(strike_R10_cap_held_then_a_strike_at_a_lit_lamp_is_a_tap_then_a_copy) {
     // the same in the air (a plant started while the hold waits is impossible: she must stand to hold)
 }
 
-ST_TEST(strike_R10_strike_then_cap_inside_the_startup_is_a_tap_then_a_copy) {
-    // round 2, finding 0's other half: J first, K pressed 0, 1 or 2 steps later (inside the sweep's 3-step
-    // startup) at a lit older lamp in put-out range. The cap waits to be told tap from hold; the sweep's
-    // contact must close the hood first, so the pole copies the lamp and never overwrites it.
-    for (std::int32_t lag = 0; lag <= 2; ++lag) {
-        Rig r;
-        add_lamp_post(r.w, "post", 1.2f, 0.0f, strike_test::lamp(true, 600, 1));   // older lamp, 10:00
-        r.place(0.0f, 0.0f);
-        r.s.pole = strike_test::pole(true, 1200, 50);                               // lit pole, 20:00
-        BodyInput k_press;
-        k_press.cap_pressed = true;
-        k_press.cap_held = true;
-        BodyInput k_held;
-        k_held.cap_held = true;
-        BodyInput j = strike_test::strike_press();
-        if (lag == 0) {
-            j.cap_pressed = true;
-            j.cap_held = true;
+// R3 (the designer, 2026-11-28; DIRECTOR_NOTES 22): a rolled chord never eats the pole's hour. With a LIT
+// pole, a cap pressed AFTER the strike (on its press step or later) and up to its contact step acts after
+// the meeting: the flame gives, then the hood closes. (This replaces round 2's
+// strike_R10_strike_then_cap_inside_the_startup_is_a_tap_then_a_copy, which capped first.)
+namespace strike_test {
+struct ChordRun {
+    std::vector<StrikeEvent> log;
+    StrikeLamp lamp;
+    PoleFlame pole;
+    bool pole_lit_until_contact = true;   // the pole kept 05:00 on every step before the contact
+    std::int32_t contact_at = -1;         // index of the first Contact in log
+    std::int32_t cap_at = -1;             // index of the first Cap in log
+};
+// J on step 1; K tapped `lag` steps after it (lag 0: J and K on the same step; lag < 0: K -lag steps before J).
+ChordRun chord(float lamp_x, std::int32_t lag, bool pole_lit) {
+    Rig r;
+    add_lamp_post(r.w, "post", lamp_x, 0.0f, lamp(true, 600, 1));   // lit 10:00, older than the pole
+    r.place(0.0f, 0.0f);
+    r.s.pole = pole_lit ? pole(true, 300, 50) : pole(false, -1, 0);  // lit pole 05:00 (or capped)
+    ChordRun out;
+    const std::int32_t j_step = lag < 0 ? 1 - lag : 1;
+    const std::int32_t k_step = lag < 0 ? 1 : 1 + lag;
+    for (std::int32_t n = 1; n <= 140; ++n) {
+        BodyInput in = none();
+        if (n == j_step) in = strike_press();
+        if (n == k_step) {
+            in.cap_pressed = true;
+            in.cap_held = true;
         }
-        r.step(j);
-        for (std::int32_t n = 1; n < lag; ++n) r.step(strike_test::none());
-        if (lag > 0) r.step(k_press);
-        ST_EXPECT(r.s.cap_holding || r.logged(StrikeEventKind::Cap) == 1);   // the cap is waiting, or already a tap
-        ST_EXPECT(r.until(StrikeEventKind::Contact, k_held, 20) > 0);
-        const StrikeEvent& c = r.get(StrikeEventKind::Contact);
-        ST_EXPECT(c.contact == StrikeContact::PoleTakesCopy && c.hour_min == 600);
-        ST_EXPECT(r.w.lamps[0].lit && r.w.lamps[0].hour_min == 600 && r.w.lamps[0].kindled == 1);   // unchanged
-        ST_EXPECT(r.s.pole.lit && r.s.pole.hour_min == 600 && !r.s.cap_holding);
-        for (std::int32_t n = 0; n < 100; ++n) r.step(k_held);
-        ST_EXPECT(r.logged(StrikeEventKind::PutOut) == 0 && r.logged(StrikeEventKind::Cap) == 1);
+        const bool before_contact = out.contact_at < 0;
+        r.step(in);
+        for (std::int32_t i = 0; i < r.sev.count; ++i) {
+            const StrikeEvent& e = r.sev.items[static_cast<std::size_t>(i)];
+            if (e.kind == StrikeEventKind::Contact && out.contact_at < 0) out.contact_at = static_cast<std::int32_t>(out.log.size());
+            if (e.kind == StrikeEventKind::Cap && out.cap_at < 0) out.cap_at = static_cast<std::int32_t>(out.log.size());
+            out.log.push_back(e);
+        }
+        if (before_contact && out.contact_at < 0 && pole_lit && !(r.s.pole.lit && r.s.pole.hour_min == 300)) {
+            out.pole_lit_until_contact = false;
+        }
+    }
+    out.lamp = r.w.lamps[0];
+    out.pole = r.s.pole;
+    return out;
+}
+std::int32_t count_of(const std::vector<StrikeEvent>& log, StrikeEventKind k) {
+    std::int32_t n = 0;
+    for (const StrikeEvent& e : log) n += e.kind == k ? 1 : 0;
+    return n;
+}
+}  // namespace strike_test
+
+ST_TEST(strike_R3_lit_pole_cap_0_to_3_steps_after_the_strike_gives_then_caps) {
+    // a lamp in put-out range (1.2 m: the press would wait to be told tap from hold) and one beyond it (1.5 m:
+    // the press would cap at once); the sweep's contact is on the strike's 4th step (startup 3), so lag 3
+    // presses the cap on the contact step itself
+    for (float lamp_x : {1.2f, 1.5f}) {
+        for (std::int32_t lag = 0; lag <= 3; ++lag) {
+            const strike_test::ChordRun c = strike_test::chord(lamp_x, lag, true);
+            ST_EXPECT(c.contact_at >= 0 && c.cap_at >= 0);
+            ST_EXPECT(c.contact_at < c.cap_at);                       // the meeting first, then the hood
+            ST_EXPECT(c.pole_lit_until_contact);                       // the pole's 05:00 waited for the meeting
+            const StrikeEvent& m = c.log[static_cast<std::size_t>(c.contact_at < 0 ? 0 : c.contact_at)];
+            ST_EXPECT(m.contact == StrikeContact::FlameGives && m.hour_min == 300);   // the pole gave 05:00
+            ST_EXPECT(c.lamp.lit && c.lamp.hour_min == 300);           // the lamp burns the pole's hour
+            ST_EXPECT(!c.pole.lit && c.pole.hour_min == -1);           // then capped; it never took 10:00
+            for (const StrikeEvent& e : c.log) {
+                ST_EXPECT(e.contact != StrikeContact::PoleTakesCopy && e.contact != StrikeContact::PoleTakesFromYounger);
+            }
+            ST_EXPECT_EQ(strike_test::count_of(c.log, StrikeEventKind::Cap), 1);
+            ST_EXPECT_EQ(strike_test::count_of(c.log, StrikeEventKind::PutOut), 0);
+        }
+    }
+}
+
+ST_TEST(strike_R3_cap_pressed_1_step_before_the_strike_caps_at_once_no_give) {
+    for (float lamp_x : {1.2f, 1.5f}) {
+        const strike_test::ChordRun c = strike_test::chord(lamp_x, -1, true);
+        ST_EXPECT(c.cap_at >= 0 && c.contact_at >= 0 && c.cap_at < c.contact_at);   // the cap wins: capped first
+        for (const StrikeEvent& e : c.log) ST_EXPECT(e.contact != StrikeContact::FlameGives);   // 05:00 never given
+        const StrikeEvent& m = c.log[static_cast<std::size_t>(c.contact_at < 0 ? 0 : c.contact_at)];
+        ST_EXPECT(m.contact == StrikeContact::PoleTakesCopy && m.hour_min == 600);   // the capped pole copies
+        ST_EXPECT(c.lamp.lit && c.lamp.hour_min == 600 && c.lamp.kindled == 1);     // the lamp unchanged
+        ST_EXPECT_EQ(strike_test::count_of(c.log, StrikeEventKind::Cap), 1);
+    }
+}
+
+ST_TEST(strike_R3_capped_pole_cap_after_the_strike_changes_nothing) {
+    // a capped pole: the cap pressed after the strike acts as before (the pole is capped anyway; the sweep
+    // copies the lamp)
+    for (float lamp_x : {1.2f, 1.5f}) {
+        for (std::int32_t lag = 0; lag <= 3; ++lag) {
+            const strike_test::ChordRun c = strike_test::chord(lamp_x, lag, false);
+            ST_EXPECT(c.contact_at >= 0);
+            const StrikeEvent& m = c.log[static_cast<std::size_t>(c.contact_at < 0 ? 0 : c.contact_at)];
+            ST_EXPECT(m.contact == StrikeContact::PoleTakesCopy && m.hour_min == 600);
+            ST_EXPECT(c.lamp.lit && c.lamp.hour_min == 600 && c.lamp.kindled == 1);
+        }
     }
 }
 
@@ -1211,8 +1421,12 @@ ST_TEST(strike_A8_1_hold_keeps_presses_and_moves_nothing) {
     ST_EXPECT(r.s.phase == StrikePhase::Idle && r.s.pole.lit);
     (void)before;
     r.step(strike_test::none());
-    ST_EXPECT(r.had(StrikeEventKind::Cap) && !r.s.pole.lit);
     ST_EXPECT(r.s.phase == StrikePhase::Sweep);   // the buffered strike fires after the freeze
+    // the kept cap acts too: pressed on the strike's own step with a lit pole, it waits for the sweep's
+    // meeting (R3, the designer 2026-11-28: a rolled chord never eats the pole's hour), then closes the hood
+    ST_EXPECT(r.until(StrikeEventKind::Cap, strike_test::none(), 12) > 0);
+    ST_EXPECT(r.logged(StrikeEventKind::Contact) == 1 && r.logged(StrikeEventKind::Cap) == 1 && !r.s.pole.lit);
+    ST_EXPECT(r.log.size() >= 2 && r.log[0].kind == StrikeEventKind::Contact);   // the bell's meeting came first
 }
 
 ST_TEST(strike_R10_put_out_at_lokum_held_72_and_never_a_fixed_flame) {
