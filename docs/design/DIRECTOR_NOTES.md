@@ -1020,3 +1020,26 @@ for the owner's credit approval). What I see in `previews/street/sokak_gurup.jpg
   the seven arrival points above; the drawn ridge; the kit's clock tower, far minaret, grocer, bread rack, paving
   and cat as they arrive; hand-painted letters. The 4K finals and the clip (`street_pc_finals.md`) follow it.
 - The friends' download page takes its picture from the dusk final (`web/arkadas_sayfasi/sokak.jpg`, updated).
+
+## 30. The first packaged build exists (PC round M0-F, 2026-11-28) — `docs/handoff/pc_runs/2026-11-28/m0f/REPORT.md`
+
+`Paketle.bat arkadas` ran at the first attempt: 7.6 minutes, 0 errors, a 480 MB zip (622 MB unpacked) whose
+`Sunturn.exe` opens the feel lab, phase B, with no arguments, from a Turkish path with spaces, at 130 frames a
+second at 2560 × 1440 on the 3090 (about 2 to 2.5 GB of its memory). The eleven retired music pieces are proved
+absent from the containers. **That zip does not leave the PC**, for a reason the helper found and I had not
+listed: local experiments under `Gen/Exp` pulled Epic's sample mannequin and a logo texture into the cook
+(`docs/BUGS.md` B-027). Other findings, each ruled:
+- A file marked as downloaded shows "Dosya Aç - Güvenlik Uyarısı: Yayımcı doğrulanamadı" with "Çalıştır"; the
+  SmartScreen box was not seen in the helper's test. The read-me and the page now name both.
+- The prerequisites are `vc_redist.x64.exe`, and the bootstrap asks before installing them. Read-me corrected.
+- Shipping writes no log, F1 and F9 still work and print the player's profile path on screen (B-002): harmless
+  to the player, but a friend's screenshot would carry their Windows user name. The keys go off in Shipping with
+  the next shell pass (after B-025); not a reason to hold this zip.
+- `cook-check` is blind on 5.8 (B-026). About 120 MB of the zip is the engine's NNE plugins, which nothing uses.
+- **Round M0-F2 (sent):** `Gen/Exp` never cooks (ini); for this edition `Gen/Meshes` stays out too (the lab draws
+  engine shapes; seven meshes come from a generator whose terms are not yet re-read for a public download); the
+  listing must show 0 of music, mannequin, logo, experiments, meshes; the first zip is renamed `GONDERME_…`;
+  optionally the NNE plugins go, if the lab then opens and plays the same.
+- **What a public download means here:** the zip may hold only what the ledger calls usable in a cooked build:
+  our code and data, the engine, the sound effects inside the pak, the code-made sounds, the three OFL fonts with
+  their licence texts. Nothing else. M0's own gate (T-4) stays open until the second Windows user has opened it.

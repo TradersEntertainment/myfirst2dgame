@@ -532,6 +532,18 @@ files (`D:\Gundondu_Arsiv\`; their links expire 2026-11-28 ~20:30 UTC), then `m0
   round 3 (one artist, `docs/handoff/briefs/street_round3.md`, snapshots every ten minutes); kit round 2 waits in
   the first helper's session for his typed credit approval.
 
+- **About 15:35 UTC: the first packaging WORKED** (`DIRECTOR_NOTES.md` §30; `docs/handoff/pc_runs/2026-11-28/m0f/`):
+  a 480 MB zip that opens the feel lab; music proved absent; **not to be sent** (Epic's sample mannequin came in
+  through `Gen/Exp`: B-027). **Round M0-F2 is running** on the second helper (clean cook: no experiments, no
+  meshes, optionally no NNE plugins; first zip renamed `GONDERME_…`); signal:
+  `docs/handoff/pc_runs/2026-11-28/m0f2/REPORT.md` on the branch. When it is in: read it, tell the owner the path
+  of THE zip, and what still stands between it and his friends: (1) his sentence for the second Windows user,
+  typed in that helper's session ("Geçici bir yerel standart hesap açıp oyunu orada denemene, sonra hesabı ve
+  klasörünü silmene izin veriyorum."); (2) a public repository for the page and the release (he creates it; then
+  `add_repo` with push, push `web/arkadas_sayfasi/` to its main branch with SITE_URL, DOWNLOAD_URL, ZIP_MB and
+  VERSION filled in, he switches Pages on and uploads the zip as a release asset). **The street's round 3 is in
+  and judged (§29)**; round 4 waits for the kit's second round (his credit approval in the first helper's session).
+
 ## 3. State of the work
 
 ### Finished and verified here
