@@ -102,17 +102,15 @@ def quiet_runs(flame_h, hours):
     return runs
 
 
-def check_table(rep, seams):
-    def key(s):
-        return (s['m'].get('source'), s['e'].get('source'))
-    def attrs(s):
-        return {'flame pair': key(s), 'threshold': s['threshold'].get('type'),
-                'arrival': s.get('arrival'), 'window': s.get('window')}
+PLACE_FAMILY = 'place'   # lay / give / put an object down: the "same four steps" of the launch reviewer
+
+
+def play_orders(seams):
+    """The six-household build order and every Ramazan order at six and at eight."""
     orders = []
     six = sorted([s for s in seams if s.get('order_six')], key=lambda s: s['order_six'])
     eight = sorted([s for s in seams if s.get('order_eight')], key=lambda s: s['order_eight'])
     orders.append(('six (build order of play)', six))
-    # Ramazan is free: every order of its households at six and at eight
     for label, base, ram_ids in (('six', six, ['meliha', 'ismail']), ('eight', eight, ['hilmi', 'meliha', 'ismail'])):
         ram = [s for s in base if s['id'] in ram_ids]
         pos = [i for i, s in enumerate(base) if s['id'] in ram_ids]
@@ -121,12 +119,23 @@ def check_table(rep, seams):
             for p, s in zip(pos, perm):
                 seq[p] = s
             orders.append(('%s, Ramazan order %s' % (label, '-'.join(s['id'] for s in perm)), seq))
-    seen = set()
+    out, seen = [], set()
     for label, seq in orders:
         ids = tuple(s['id'] for s in seq)
-        if ids in seen:
-            continue
-        seen.add(ids)
+        if ids not in seen:
+            seen.add(ids)
+            out.append((label, seq))
+    return out
+
+
+def check_table(rep, seams):
+    def key(s):
+        return (s['m'].get('source'), s['e'].get('source'))
+    def attrs(s):
+        return {'flame pair': key(s), 'threshold': s['threshold'].get('type'),
+                'arrival': s.get('arrival'), 'window': s.get('window')}
+    for label, seq in play_orders(seams):
+        ids = tuple(s['id'] for s in seq)
         bad = []
         for a, b in zip(seq, seq[1:]):
             if key(a) == key(b) and a['threshold'].get('type') == b['threshold'].get('type'):
@@ -140,6 +149,43 @@ def check_table(rep, seams):
                 rep.fail('%s: %s' % (label, x))
         else:
             rep.ok('table rule (flame source + threshold type) holds for %s: %s' % (label, ' > '.join(ids)))
+
+
+def check_acts(rep, seams):
+    """What the hands do (blind round 1: 'A and C most alike' 5/5; 7 of 9 acts end by laying an object).
+    FAIL: two consecutive reunions share an act verb class; fewer than three core acts outside the place family.
+    WARN: two consecutive reunions are both in the place family; two reunions of one act share the morning
+    flame source, the sky turn and the act kind (what the readers named)."""
+    missing = [s['id'] for s in seams if not s.get('act_class')]
+    if missing:
+        rep.fail('act verb class missing for: %s' % ', '.join(missing))
+        return
+    for label, seq in play_orders(seams):
+        bad = [(a, b) for a, b in zip(seq, seq[1:]) if a['act_class'] == b['act_class']]
+        for a, b in bad:
+            rep.fail('%s: %s -> %s share the act verb class "%s"' % (label, a['id'], b['id'], a['act_class']))
+        for a, b in zip(seq, seq[1:]):
+            if a['act_family'] == PLACE_FAMILY and b['act_family'] == PLACE_FAMILY:
+                rep.warn('%s: %s -> %s both end by placing an object (%s, %s)' % (label, a['id'], b['id'], a['act_kind'], b['act_kind']))
+        if not bad:
+            rep.ok('act verb classes differ between consecutive reunions in %s: %s' % (
+                label, ' > '.join('%s:%s' % (s['id'], s['act_class']) for s in seq)))
+    core = [s for s in seams if s.get('count') == 'core']
+    off = [s['id'] for s in core if s['act_family'] != PLACE_FAMILY]
+    (rep.ok if len(off) >= 3 else rep.fail)('%d of %d core reunions are not "place an object" (need >= 3): %s' % (
+        len(off), len(core), ', '.join('%s (%s)' % (i, [s for s in core if s['id'] == i][0]['act_class']) for i in off)))
+    def act_of(s):
+        return s.get('act', '?')
+    played = [s for s in seams if s.get('order_six') or s.get('order_eight')]
+    hit = False
+    for a, b in itertools.combinations(played, 2):
+        if act_of(a) == act_of(b) and a['m'].get('source') == b['m'].get('source') and \
+                a.get('sky_turn', a.get('turn')) == b.get('sky_turn', b.get('turn')) and a['act_kind'] == b['act_kind']:
+            hit = True
+            rep.warn('act %s: %s and %s share morning source %s, sky turn %s and act kind %s' % (
+                act_of(a), a['id'], b['id'], a['m'].get('source'), a.get('sky_turn'), a['act_kind']))
+    if not hit:
+        rep.ok('no two reunions of one act share morning source + sky turn + act kind')
 
 
 def person_morning_band(seam):
@@ -250,6 +296,8 @@ def main():
     seams = data['seams']
     rep.note('-- 1. the table rule (no two consecutive reunions share flame source AND threshold type) --')
     check_table(rep, seams)
+    rep.note('-- 1b. what the hands do (act verb classes) --')
+    check_acts(rep, seams)
     rep.note('-- 2. paper solves (geometry R12.1/R20.1 + real sky V30, canon dates) --')
     import json
     canon = json.load(open(os.path.join(C.REPO, 'docs', 'design', 'canon.json'), encoding='utf-8'))
@@ -258,7 +306,15 @@ def main():
         if s.get('model') is False or 'x' not in s['m']:
             rep.note('%s: not modelled here (%s)' % (s['id'], 'finale/real sun' if s['id'] == 'lale' else 'stretch/dark: no coordinates in a signed file yet'))
             continue
+        if s.get('coords') or s['m'].get('coords'):
+            rep.note('%s: coordinates are this package\'s placement [P]: %s' % (s['id'], s.get('coords') or s['m'].get('coords')))
         solve_seam(rep, sky, s)
+        for sub in s.get('also', []):
+            f = dict(s)
+            f['m'] = sub.get('m', s['m'])
+            f['e'] = sub.get('e', s['e'])
+            f['id'] = '%s (%s)' % (s['id'], sub['id'])
+            solve_seam(rep, sky, f)
         if s.get('fix'):
             f = dict(s)
             f['m'] = s['fix'].get('m', s['m'])

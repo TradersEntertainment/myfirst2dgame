@@ -1,0 +1,9 @@
+WHAT THE PLAYER KNOWS
+
+You play a woman in a small hill town. Each person in the town has a dark "night self" that walks at night. It
+can be calmed only by a flame that was lit at that person's own morning hour: the hour at which their working day
+begins, or shortly after it. A flame keeps the hour at which it was lit, so the
+player can light a flame at any hour she chooses (by turning the sky to that hour first) and carry it into the night.
+
+Below are three people. For each, you get only what the player could have seen, heard or read of them by day and
+in passing. Not everything you read is a clue. Read 1.txt, 2.txt and 3.txt in that order.

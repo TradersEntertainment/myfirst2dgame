@@ -36,6 +36,7 @@ import shutil
 from PIL import Image, ImageDraw
 
 from . import sheet as S
+from . import thresholds
 
 # ---------------------------------------------------------------- the fixed questions
 
@@ -198,9 +199,10 @@ Discipline: `{discipline}` · viewers: {viewers} · neutral folder: `{folder}` (
 2. Give each the text of `PROMPT.txt` **verbatim** (nothing before, nothing after). Ask for plain text.
 3. Paste each answer **verbatim** into `answers/V1.txt` … `answers/V{viewers}.txt` (first line may say the
    agent id and the time; nothing else added).
-4. Score: `cd pipeline && /opt/sunturn/venv/bin/python -m judge blind score --results {results} [--intent F]`
-   and read `blind_report.jpg` (intents and pass marks come from `--intent`, else `intent.json` beside the key,
-   else the key). The tallies are aids; the evidence is the sentences: every counted, unclear and
+4. Score: `cd pipeline && /opt/sunturn/venv/bin/python -m judge blind score --results {results} --intent F`
+   where F is a subject-scoped intent file (`pipeline/judge/intents/kf1_a_frame.json` is the worked example;
+   without `--intent`, `intent.json` beside the key, else the key). An identity mark (woman / man) with no
+   `subject` is REFUSED: no tally, the check `blind.identity_unscoped` fails, exit 1. Read `blind_report.jpg`. The tallies are aids; the evidence is the sentences: every counted, unclear and
    "about someone else" sentence is printed in full under its mark, per viewer. A red "could not split" row
    means an answer was not scored (exit code 1): fix its markers or split it by hand. Read
    `docs/quality/JUDGE_KIT.md` → "Reading a blind sheet". Then delete the neutral folder.
@@ -222,9 +224,13 @@ If the neutral folder is gone (a reboot clears /tmp), prepare again with the com
 #   "clock face"     a phrase: consecutive words, each matched as above ("fairy-tale" = "fairy tale").
 # Letters are folded before matching (İ/I -> i, ı -> i, ü -> u, ö -> o) so vowel harmony needs one ending list.
 # Clauses end at . , ; : ! ? ( ) and at "but" / "ama" / "fakat" / "ancak"; sentences end at . ! ? ; and line ends.
-# Negation: a hit is "negated" when a negator stands in the same clause up to seven words before it or three
-# after it ("not aimed at small children", "çocuklar için değil", "too dark for kids"), unless the entry itself
-# holds the negation ("not for children"). An intent may list "credit_if_negated" entries: their NEGATED use is
+# Negation: a hit is "negated" when one negator governs it from close by: at most NEG_NEAR (3) words before it
+# in the clause ("not aimed at small children", "too dark for kids", "rather than cartoonish") or a Turkish
+# negator just after it ("çocuklar için değil"), unless the entry itself holds the negation ("not for
+# children"). A negator 4..7 words away, or two negators (a double negative), make it "unclear" (shown; a
+# banned word with an unclear negation counts against the check). Phrases that affirm ("there is no doubt it
+# is a storybook scene", "nobody would deny it looks like a toy") never negate. English negators look forward
+# only ("made for kids, not adults" does not negate "kids"). An intent may list "credit_if_negated" entries: their NEGATED use is
 # a hit ("not aimed at small children" credits "adults, not small children").
 # Qualified banned words: a banned hit right after "older" / "big" / "büyük" ... ("older kids could enjoy it")
 # is a FLAG: shown, never counted.
@@ -236,7 +242,9 @@ If the neutral folder is gone (a reboot clears /tmp), prepare again with the com
 # letters "a)" "b." (only when no number marker exists), headings "PICTURE 1" / "Resim 1", "Part 2" / "Bölüm 2".
 # Numbers 1..4 under a Part 2 heading are read as the viewer restarting the count (Part 2's 1 = question 5).
 # An answer that cannot be split (no marker, the same question starting twice, a Part 2 heading with no Part 2
-# question, a long answer with fewer than half the questions) is NOT scored: a red "could not split" row, the
+# question, fewer than half the questions found, a question number going back, three or more lines numbered in
+# a form the splitter does not read ("A1:", "(1)", "Answer one ->"), more than PREAMBLE_MAX characters before
+# the first marker) is NOT scored: a red "could not split" row, the
 # blind.split_failures check fails and the command exits 1. Its hits are listed as unclear.
 #
 # Subject scoping (identity intents): an intent may name a "subject":
@@ -245,7 +253,12 @@ If the neutral folder is gone (a reboot clears /tmp), prepare again with the com
 # word (a word for another person, e.g. "man" / "he" for the woman intent), or, when the clause names no cue,
 # when its sentence does so. A clause or sentence that names only another person's cues makes the hit "about
 # someone else" (shown, not counted). Anything else (no cue at all, cues of both, a rival in the sentence) is
-# "unclear": shown, never counted as a pass. A legacy "unless_in_clause" list works on the whole sentence.
+# "unclear": shown, never counted as a pass. "strong_cues" (a subset of the cues): when given, a count also needs
+# one of them in the sentence ("long coat", "hat", "under the lantern"); generic cues alone ("stands",
+# "doorway") make it unclear. "contradicted_by": [intent names]: a counted hit of one of them in the same answer
+# (the viewer calls the heroine a man) turns this intent's counted hits to unclear. A legacy "unless_in_clause"
+# list works on the whole sentence; an identity intent with a pass mark and no subject is REFUSED (its tally is
+# n/a and the check blind.identity_unscoped fails).
 
 def fold(text):
     t = text.replace("İ", "i").replace("I", "i").lower()
@@ -532,8 +545,15 @@ def split_answers(text, n_unprompted, n_questions, n_pictures=1):
                     "numbering was not understood" % (b, a, pic, ln))
     elif part2_heading and not any(q > n_unprompted for q in found):
         info.update(ok=False, reason="a Part 2 heading but no Part 2 question found")
-    elif len(found) < need:
-        info.update(ok=False, reason="only questions %s of %d found" % (found, n_questions))
+    elif min(len({s["q"] for s in segs if s["q"] is not None and s["picture"] == p}) for p in
+             {s["picture"] for s in segs if s["q"] is not None}) < need:
+        per = {}
+        for sg in segs:
+            if sg["q"] is not None:
+                per.setdefault(sg["picture"], set()).add(sg["q"])
+        info.update(ok=False, reason="only questions %s of %d found" % (
+            found if len(per) == 1 else "; ".join("picture %d: %s" % (p, sorted(v)) for p, v in sorted(per.items())),
+            n_questions))
     elif preamble > PREAMBLE_MAX:
         info.update(ok=False, reason="%d characters before the first question marker: the answer may be numbered "
                     "in a form the splitter does not read" % preamble)
@@ -757,8 +777,13 @@ LIMITS = [
     "used about the picture's making rather than its content are not understood.",
     "Subject scoping uses cue words the intent file gives (coat, hat, window, headscarf ...): a sentence with no "
     "cue is 'unclear', a cue list that misses a viewer's wording makes a true hit 'unclear' (never a false pass).",
-    "Negation is a seven-word look-back in the clause (a list clause of up to three words inherits it); "
-    "double negatives and long-range negation are not parsed.",
+    "Negation: a negator at most three words before the word (or Turkish 'değil' just after) negates it; one "
+    "four to seven words away, or two negators, make the hit 'unclear' (banned words: counted against the check); "
+    "affirming phrases ('no doubt', 'nobody would deny') are listed by hand, a new idiom of that kind is missed.",
+    "An identity mark without a subject is refused (n/a). With a subject, a count needs a cue that locks the "
+    "sentence to that person (coat, hat, under the lantern); a viewer who names the right person only with a "
+    "generic word (stands, door) is 'unclear', and a viewer who calls the heroine a man anywhere cannot count "
+    "for 'woman'.",
     "Hedges are only marked next to the hit ('a clock or sign'); 'it seems' two clauses away is not.",
     "An object word can name the wrong object (a 'lamp' on the ground is counted for 'a lantern'): object marks "
     "are not subject-scoped; read their sentences.",
@@ -781,22 +806,41 @@ def _sheet(key, results, intents, rows, counts, out):
              label="answers that could not be split",
              note=("not scored: " + ", ".join(out["split_failures"])) if out["split_failures"] else
              "every answer split by question")
-    sh.check("blind.banned_viewers", out["banned_viewers"] if n else None, label="viewers using a banned word",
-             note="negated uses ('not aimed at small children') are not counted; qualified uses ('older kids "
-                  "could enjoy it') are flags (%d viewers), not fails" % out["banned_flagged_viewers"])
+    unscoped = out["unscoped_identity"]
+    sh.check("blind.identity_unscoped", len(unscoped), label="identity marks not scoped to a subject",
+             note=("REFUSED, no tally: %s. Pass --intent with a subject-scoped file (e.g. "
+                   "pipeline/judge/intents/kf1_a_frame.json)" % "; ".join(unscoped)) if unscoped else
+             "every mark about who a person is counts only sentences about that person")
+    sh.check("blind.banned_viewers", (out["banned_viewers"] + out["banned_unclear_viewers"]) if n else None,
+             label="viewers using a banned word",
+             note="%d counted + %d with an unclear negation (far or double: read them); close negations "
+                  "('not a fairy tale') are not counted, affirming phrases ('no doubt it is a storybook "
+                  "scene') are; qualified uses ('older kids could enjoy it') are flags (%d viewers), not fails" % (
+                      out["banned_viewers"], out["banned_unclear_viewers"], out["banned_flagged_viewers"]))
     for k, spec in intents.items():
         pm = spec.get("pass")
         if not pm:
             continue
         c = counts[k]
+        if k in unscoped:
+            sh.check(pm["key"], None, label="%s (%s)" % (k, pm.get("part", "any")),
+                     note="n/a: NOT subject-scoped, so its words said of any person would count; no tally; "
+                          "see blind.identity_unscoped")
+            continue
         v = c[pm.get("part", "any")] / n if n else None
+        # an upper-bound mark ("<= 1/5 call her a man") must not pass because the scorer could not tell: its
+        # unclear viewers count against it (a lower-bound mark never counts them)
+        upper = thresholds.get(pm["key"]).get("hi") is not None and thresholds.get(pm["key"]).get("lo") is None
+        if upper and n:
+            v = sum(1 for r in rows if r["intent"][k]["any"] or r["intent"][k]["unclear"]) / n
         # an identity PASS must show the sentence it relied on: no sentence, no verdict
         counted = [h for r in rows for h in r["intent"][k]["hits"] if h["status"] == "counted"]
         if v and any(not h["sentence"].strip() for h in counted):
             v = None
         sh.check(pm["key"], v, label="%s (%s)" % (k, pm.get("part", "any")),
-                 note="%s; unclear %d, about someone else %d; evidence quoted below" % (
-                     _tally(c, n), c["unclear"], c["other"]))
+                 note="%s; unclear %d, about someone else %d; %sevidence quoted below" % (
+                     _tally(c, n), c["unclear"], c["other"],
+                     "an upper bound: unclear viewers count against it; " if upper else ""))
     sh.info("READ THIS FIRST: the tallies are aids; the quoted sentences are the evidence. A PASS on who a "
             "person is stands only on the sentences printed under it. 'unclear' is shown and never counted; "
             "'about someone else' is a sentence about another person (shown, not counted).", "warn")
@@ -814,16 +858,28 @@ def _sheet(key, results, intents, rows, counts, out):
         c = counts[k]
         pm = spec.get("pass")
         qs = spec.get("questions")
-        head = "%s%s: %s · unclear %d/%d · about someone else %d/%d · hedged %d/%d" % (
-            k, " [mark %s]" % pm["key"] if pm else "", _tally(c, n), c["unclear"], n, c["other"], n, c["hedged"], n)
-        sh.info(head, "head")
+        if k in unscoped:
+            head = "%s [mark %s]: n/a, REFUSED (not subject-scoped: its words said of ANY person would count, so " \
+                   "no tally is printed; the sentences below are not evidence about one person)" % (k, pm["key"])
+        else:
+            head = "%s%s: %s · unclear %d/%d · about someone else %d/%d · hedged %d/%d" % (
+                k, " [mark %s]" % pm["key"] if pm else "", _tally(c, n), c["unclear"], n, c["other"], n,
+                c["hedged"], n)
+        sh.info(head, "warn" if k in unscoped else "head")
         scope = []
         if qs:
             scope.append("questions " + ",".join(str(x) for x in qs))
         if spec.get("subject"):
             scope.append("only sentences about " + spec["subject"].get("name", "the subject"))
+            if spec["subject"].get("strong_cues") is not None:
+                scope.append("a count needs a cue that locks the sentence to that person (coat, hat, under the "
+                             "lantern ...); a generic cue alone (stands, door) is unclear")
         elif spec.get("unless_in_clause"):
             scope.append("NOT subject-scoped (legacy unless_in_clause): hits about another person may be counted")
+        if spec.get("contradicted_by"):
+            scope.append("unclear when the same viewer's answer counts for: " + "; ".join(spec["contradicted_by"]))
+        if spec.get("note"):
+            scope.append(spec["note"])
         if scope:
             sh.info("  scope: " + "; ".join(scope), "dim")
         any_line = False
@@ -851,8 +907,11 @@ def _sheet(key, results, intents, rows, counts, out):
             sh.info("  (no viewer used any of its words)", "dim")
     sh.info("Banned words (whole answer)", "head")
     for r in rows:
-        for w, line in r["banned"]:
-            sh.info("  %s BANNED  '%s': \"%s\"" % (r["viewer"], w, line), "warn")
+        for (w, line), note in zip(r["banned"], r.get("banned_notes", [""] * len(r["banned"]))):
+            sh.info("  %s BANNED  '%s': \"%s\"%s" % (r["viewer"], w, line, " [%s]" % note if note else ""), "warn")
+        for w, line, note in r.get("banned_unclear", []):
+            sh.info("  %s BANNED? (negation unclear, counted against the check) '%s': \"%s\" [%s]" % (
+                r["viewer"], w, line, note), "warn")
         for w, line in r["banned_flag"]:
             sh.info("  %s flag (qualified, not counted) '%s': \"%s\"" % (r["viewer"], w, line), "quote")
         for w, line in r["banned_negated"]:
@@ -890,4 +949,7 @@ def main(argv=None):
     print(json.dumps({k: v for k, v in out.items() if k not in ("rows", "banned_words")}, ensure_ascii=False))
     if out["split_failures"]:
         print("COULD NOT SPLIT: %s (not scored; see the sheet)" % ", ".join(out["split_failures"]))
+    if out["unscoped_identity"]:
+        print("IDENTITY MARK NOT SUBJECT-SCOPED, REFUSED: %s (pass --intent with a subject-scoped file, e.g. "
+              "judge/intents/kf1_a_frame.json)" % "; ".join(out["unscoped_identity"]))
     return 0 if out["pass"] else 1

@@ -18,6 +18,8 @@ from story.canon_check import Sky  # noqa: E402
 
 ESCORT_SPEED = 1.6   # R17.1 / A11.9
 TRANSIT_CAP = 30.0   # G-8
+IRON_TARGET = 0.25   # EVENINGS 4: iron (set pieces + lanes + his round as the default upper-line lane) per evening [P]
+IRON_FLOOR = 0.10    # below this an evening is an errand: FAIL unless it is an authored walk-and-look beat
 
 
 def act_order(a):
@@ -82,12 +84,27 @@ def main():
         for ln in e.get('lanes', []):
             if not (20 <= ln['s'] <= 40):
                 rep.warn('%s: lane "%s" %d s outside 20-40 s' % (e['id'], ln['name'], ln['s']))
-        action_s = sum(sp['s'] for sp in e.get('set_pieces', [])) + sum(ln['s'] for ln in e.get('lanes', []))
+        if e.get('count') == 'cut':
+            rep.note('%s %s: CUT (%s)' % (e['id'], e['title_en'], e.get('status', '')))
+            continue
+        auth_s = sum(sp['s'] for sp in e.get('set_pieces', [])) + sum(ln['s'] for ln in e.get('lanes', []))
+        lane_s = e.get('default_lane_s', 0)
+        action_s = auth_s + lane_s
         mins = e.get('minutes', 0)
         dens = action_s / (mins * 60.0) if mins else 0
-        line = '%s %s (%s, %s): %d min; action %d s (%.0f %%); walkers: %s' % (
-            e['id'], e['title_en'], e['date'], e['count'], mins, action_s, 100 * dens, '; '.join(e['walkers']))
+        line = '%s %s (%s, %s): %d min; iron %d s = authored %d + default lane %d (%d crossings) = %.0f %%; walkers: %s' % (
+            e['id'], e['title_en'], e['date'], e['count'], mins, action_s, auth_s, lane_s,
+            e.get('default_lane_crossings', 0), 100 * dens, '; '.join(e['walkers']))
         rep.note(line)
+        # iron share (the reviewer's 'plays like an errand', in numbers)
+        if e.get('authored_walk_and_look'):
+            rep.note('  %s is an authored walk-and-look beat: iron share not required (QUALITY_BAR 0c)' % e['id'])
+        elif dens < IRON_FLOOR:
+            rep.fail('%s: iron %.0f %% of the evening, under the %.0f %% floor' % (e['id'], 100 * dens, 100 * IRON_FLOOR))
+        elif dens < IRON_TARGET:
+            rep.warn('%s: iron %.0f %% of the evening, under the %.0f %% target' % (e['id'], 100 * dens, 100 * IRON_TARGET))
+        else:
+            rep.ok('%s: iron %.0f %% (target %.0f %%)' % (e['id'], 100 * dens, 100 * IRON_TARGET))
         # V34
         t = e.get('taught_after_sunset')
         if t and ':' in t and '(night)' not in t:

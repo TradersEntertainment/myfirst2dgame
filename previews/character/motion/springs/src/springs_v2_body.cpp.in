@@ -1,0 +1,450 @@
+// ===== charmotion PROTOTYPE (lale-body, 2026-11-28): the spring requests of docs/design/anim/core_requests.md
+// R1 limit clamp damps velocity RELATIVE to the target, R2 air drag against the node's own velocity,
+// R3 per-node taper of stiffness and limit along the chain, R4 capsule collision with velocity
+// projection, R5 ground half-space. Every feature is switched by the text file named in the
+// environment variable CHARMOTION_PROTO (no file = the core as it is, byte for byte in behaviour).
+// Scratch only: never compiled into the game.
+namespace proto {
+struct ChainOpt {
+    std::string name;
+    float k_taper = 1.0f;     // stiffness of node i = k * k_taper^i
+    float lim_taper = 1.0f;   // limit of node i = limit * lim_taper^i
+    float damp_taper = 1.0f;  // damping ratio of node i = zeta * damp_taper^i
+    int collide = 0;          // 0 none, 1 legs, 2 back
+};
+struct Cap {
+    std::string a, b;
+    float r = 0.05f;
+    int group = 1;
+    float s0 = 0.0f;          // the capsule starts this far along a->b (the hip line blends coat and thigh)
+    Index ia = no_index, ib = no_index;
+    Vec3 pa0, pb0, pa1, pb1;
+};
+struct Drive {
+    std::string joint, driver;
+    float share = 0.5f;
+    float max_deg = 180.0f;
+    Index ij = no_index, id = no_index, ip = no_index;
+};
+struct Opts {
+    bool loaded = false;
+    bool limit_fix = false;
+    bool drag = false;        // wind field enters as air velocity; chain.wind is the drag rate (1/s)
+    bool collide = false;
+    bool ground = false;
+    float ground_y = 0.01f;
+    float air_gravity = 0.0f;
+    bool exact_time = false;
+    bool chain_substep = false;   // R8: sub-steps outer, the chain's nodes inner
+    std::vector<Vec3> a_prev, ox_last, ov_last, pp_prev, op_prev;  // R8: sub-step targets at their true times; output carried to the frame's time // R6: share of the body's own airborne vertical acceleration the chains fall with
+    Vec3 root_p, root_v;
+    bool root_ready = false;
+    std::vector<ChainOpt> chains;
+    std::vector<Cap> caps;
+    std::vector<Drive> drives;
+    bool caps_ready = false;
+};
+inline Opts& opts() {
+    static Opts o;
+    if (o.loaded) return o;
+    o.loaded = true;
+    const char* path = std::getenv("CHARMOTION_PROTO");
+    if (path == nullptr) return o;
+    std::FILE* f = std::fopen(path, "r");
+    if (f == nullptr) return o;
+    char line[256];
+    while (std::fgets(line, sizeof line, f) != nullptr) {
+        char w0[64] = {0}, w1[64] = {0}, w2[64] = {0};
+        float v = 0.0f;
+        int gi = 0;
+        float s0 = 0.0f;
+        if (line[0] == '#') continue;
+        const int nc = std::sscanf(line, "cap %63s %63s %f %d %f", w0, w1, &v, &gi, &s0);
+        if (nc >= 4) {
+            Cap c; c.a = w0; c.b = w1; c.r = v; c.group = gi; c.s0 = nc == 5 ? s0 : 0.0f; o.caps.push_back(c); continue;
+        }
+        float mx = 180.0f;
+        const int nd = std::sscanf(line, "drive %63s %63s %f %f", w0, w1, &v, &mx);
+        if (nd >= 3) {
+            Drive d; d.joint = w0; d.driver = w1; d.share = v; d.max_deg = nd == 4 ? mx : 180.0f; o.drives.push_back(d); continue;
+        }
+        if (std::sscanf(line, "set %63s %f", w0, &v) == 2) {
+            std::string k = w0;
+            if (k == "limit_fix") o.limit_fix = v != 0.0f;
+            if (k == "drag") o.drag = v != 0.0f;
+            if (k == "collide") o.collide = v != 0.0f;
+            if (k == "ground") o.ground = v != 0.0f;
+            if (k == "ground_y") o.ground_y = v;
+            if (k == "air_gravity") o.air_gravity = v;
+            if (k == "exact_time") o.exact_time = v != 0.0f;
+            if (k == "chain_substep") o.chain_substep = v != 0.0f;
+            continue;
+        }
+        if (std::sscanf(line, "chain %63s %63s %f", w0, w1, &v) == 3) {
+            ChainOpt* c = nullptr;
+            for (ChainOpt& x : o.chains) if (x.name == w0) c = &x;
+            if (c == nullptr) { o.chains.push_back(ChainOpt{}); c = &o.chains.back(); c->name = w0; }
+            std::string k = w1;
+            if (k == "k_taper") c->k_taper = v;
+            if (k == "lim_taper") c->lim_taper = v;
+            if (k == "damp_taper") c->damp_taper = v;
+            if (k == "collide") c->collide = static_cast<int>(v);
+        }
+        (void)w2;
+    }
+    std::fclose(f);
+    return o;
+}
+inline const ChainOpt* chain_opt(const std::string& name) {
+    for (const ChainOpt& c : opts().chains) if (c.name == name) return &c;
+    return nullptr;
+}
+inline Vec3 seg_closest(Vec3 p, Vec3 a, Vec3 b) {
+    const Vec3 ab = b - a;
+    const float d = dot(ab, ab);
+    float t = d > 1e-12f ? dot(p - a, ab) / d : 0.0f;
+    t = t < 0.0f ? 0.0f : (t > 1.0f ? 1.0f : t);
+    return a + ab * t;
+}
+}  // namespace proto
+
+void Puppet::step_springs(float dt, Vec3 wind) {
+    if (springs_.empty()) return;
+    proto::Opts& po = proto::opts();
+    std::int32_t steps = 0;
+    const float acc0 = spring_acc_;   // time already simulated beyond the previous frame's... (R8: the spring clock lags the frame by acc0)
+    if (springs_ready_) {
+        spring_acc_ += dt;
+        steps = static_cast<std::int32_t>(std::floor(spring_acc_ / spring_step));
+        if (steps > spring_max_steps) {
+            steps = spring_max_steps;
+            spring_acc_ = 0.0f;
+        } else {
+            spring_acc_ -= static_cast<float>(steps) * spring_step;
+            spring_acc_ = clamp_of(spring_acc_, 0.0f, spring_step);
+        }
+    }
+    const bool teleported = distance(root_.pos, root_prev_.pos) > teleport_distance;
+    const bool reset = !springs_ready_ || teleported;
+    const float h = spring_step;
+    // capsules: this frame's ends (the body is not touched by springs); the previous frame's kept
+    if (po.collide) {
+        for (proto::Cap& c : po.caps) {
+            if (!po.caps_ready) { c.ia = rig_->joint_index(c.a); c.ib = rig_->joint_index(c.b); }
+            if (c.ia == no_index || c.ib == no_index) continue;
+            c.pa0 = c.pa1; c.pb0 = c.pb1;
+            const Vec3 ja = compose(root_, model_[static_cast<std::size_t>(c.ia)]).pos;
+            c.pb1 = compose(root_, model_[static_cast<std::size_t>(c.ib)]).pos;
+            c.pa1 = ja + (c.pb1 - ja) * c.s0;
+            if (!po.caps_ready || reset) { c.pa0 = c.pa1; c.pb0 = c.pb1; }
+        }
+        po.caps_ready = true;
+    }
+    // R7 (prototype): a chain's first bone takes a share of a driver joint's rotation relative to the
+    // driver's parent (a coat panel riding the thigh), applied to the animated pose before the springs
+    for (proto::Drive& dv : po.drives) {
+        if (dv.ij == no_index) { dv.ij = rig_->joint_index(dv.joint); dv.id = rig_->joint_index(dv.driver);
+            dv.ip = dv.id != no_index ? rig_->joints[static_cast<std::size_t>(dv.id)].parent : no_index; }
+        if (dv.ij == no_index || dv.id == no_index || dv.ip == no_index) continue;
+        const Quat pr = model_[static_cast<std::size_t>(dv.ip)].rot;
+        const Quat rel = conjugate(pr) * model_[static_cast<std::size_t>(dv.id)].rot;   // rest rotations are identity
+        const float ang = 2.0f * std::acos(clamp_of(abs_of(rel.w), 0.0f, 1.0f)) / deg_to_rad;
+        float sh = dv.share;
+        if (ang * sh > dv.max_deg && ang > 1e-3f) sh = dv.max_deg / ang;   // driven angle capped
+        const Quat part = slerp(Quat{}, rel, sh);
+        const Quat dm = pr * part * conjugate(pr);
+        Xform& m = model_[static_cast<std::size_t>(dv.ij)];
+        m.rot = normalized(dm * m.rot);
+        forward_kinematics(dv.ij);
+    }
+    // R6 (prototype): the body's own vertical acceleration while she is off the ground and on a smooth arc
+    // (no take-off or landing spike): the chains fall in the same gravity she does
+    float air_ay = 0.0f;
+    if (po.air_gravity != 0.0f && dt > 0.0f) {
+        const Vec3 rv = po.root_ready ? (root_.pos - po.root_p) * (1.0f / dt) : Vec3{};
+        const float ay = po.root_ready ? (rv.y - po.root_v.y) / dt : 0.0f;
+        if (po.root_ready && root_.pos.y > 0.02f && po.root_p.y > 0.02f && abs_of(ay) < 60.0f) air_ay = ay * po.air_gravity;
+        po.root_v = rv;
+        po.root_p = root_.pos;
+        po.root_ready = true;
+    }
+
+    if (po.chain_substep) {
+        // R8 (prototype): each chain is stepped as a whole per fixed sub-step. The animated directions of its bones
+        // are interpolated at the sub-step's true time (acc0 = how far the spring clock lags the previous frame);
+        // a child's animated direction is carried by its parent's simulated correction (as FK does); the target's
+        // velocity is taken between sub-steps; the frame's output is carried forward by the leftover time.
+        const std::size_t n = springs_.size();
+        if (po.a_prev.size() != n) { po.a_prev.assign(n, Vec3{}); po.ox_last.assign(n, Vec3{}); po.ov_last.assign(n, Vec3{});
+            po.pp_prev.assign(n, Vec3{}); po.op_prev.assign(n, Vec3{}); }
+        std::size_t b = 0;
+        while (b < n) {
+            std::size_t e = b;
+            while (e < n && springs_[e].chain == springs_[b].chain) ++e;
+            const std::size_t m = e - b;
+            const SpringChain& chain = rig_->springs[springs_[b].chain];
+            const proto::ChainOpt* co = proto::chain_opt(chain.name);
+            const int grp = (po.collide && co) ? co->collide : 0;
+            Vec3 A1[16];
+            float Lb[16];
+            Vec3 O1root;
+            for (std::size_t k = 0; k < m && k < 16; ++k) {
+                const SpringNode& sn = springs_[b + k];
+                const Xform w = compose(root_, model_[static_cast<std::size_t>(sn.joint)]);
+                A1[k] = normalized(apply_point(w, sn.tip_local) - w.pos);
+                Lb[k] = sn.length * abs_of(root_.scale.y);
+                if (k == 0) O1root = w.pos;
+            }
+            if (reset) {
+                for (std::size_t k = 0; k < m && k < 16; ++k) {
+                    SpringNode& sn = springs_[b + k];
+                    const Xform w = compose(root_, model_[static_cast<std::size_t>(sn.joint)]);
+                    sn.p = apply_point(w, sn.tip_local);
+                    sn.v = Vec3{};
+                    sn.target_prev = sn.p;
+                    sn.origin_prev = w.pos;
+                    po.a_prev[b + k] = A1[k];
+                    po.ox_last[b + k] = w.pos;
+                    po.ov_last[b + k] = Vec3{};
+                    po.pp_prev[b + k] = sn.p;
+                    po.op_prev[b + k] = w.pos;
+                }
+                b = e;
+                continue;
+            }
+            const Vec3 O0root = springs_[b].origin_prev;
+            const Vec3 accel_const = Vec3{0.0f, -2.0f * chain.gravity + air_ay, 0.0f} + wind * chain.wind;
+            const float drag = po.drag ? chain.wind : 0.0f;
+            for (std::int32_t i = 0; i < steps; ++i) {
+                const float a = dt > 0.0f ? clamp_of((static_cast<float>(i + 1) * h - acc0) / dt, 0.0f, 1.0f) : 1.0f;
+                Vec3 org = lerp(O0root, O1root, a);
+                Quat rc{};
+                for (std::size_t k = 0; k < m && k < 16; ++k) {
+                    SpringNode& sn = springs_[b + k];
+                    const float fk = static_cast<float>(k);
+                    const float kk = chain.stiffness * (co ? std::pow(co->k_taper, fk) : 1.0f);
+                    const float cc = 2.0f * chain.damping * (co ? std::pow(co->damp_taper, fk) : 1.0f) * std::sqrt(kk);
+                    const float denom = 1.0f + h * (cc + drag) + h * h * kk;
+                    const float limit = chain.limit_deg * (co ? std::pow(co->lim_taper, fk) : 1.0f) * deg_to_rad;
+                    const Vec3 anim_dir = rotate(rc, normalized(lerp(po.a_prev[b + k], A1[k], a)));
+                    const Vec3 tgt = org + anim_dir * Lb[k];
+                    const Vec3 tvel = (tgt - sn.target_prev) * (1.0f / h);
+                    sn.target_prev = tgt;
+                    po.pp_prev[b + k] = sn.p;              // the state one sub-step back (output interpolation)
+                    po.op_prev[b + k] = po.ox_last[b + k];
+                    sn.v = (sn.v + ((tgt - sn.p) * kk + tvel * cc + accel_const) * h) * (1.0f / denom);
+                    sn.p += sn.v * h;
+                    Vec3 dir = sn.p - org;
+                    const float dl = length(dir);
+                    dir = dl > 1e-6f ? dir * (1.0f / dl) : anim_dir;
+                    const float ang = std::acos(clamp_of(dot(dir, anim_dir), -1.0f, 1.0f));
+                    if (ang > limit) {
+                        const Quat lim = slerp(Quat{}, quat_from_to(anim_dir, dir), ang > 1e-6f ? limit / ang : 0.0f);
+                        dir = rotate(lim, anim_dir);
+                        if (po.limit_fix) sn.v = tvel + (sn.v - tvel) * 0.5f; else sn.v *= 0.5f;
+                    }
+                    sn.p = org + dir * Lb[k];
+                    sn.v -= dir * dot(sn.v, dir);
+                    if (grp != 0 || po.ground) {
+                        for (int it = 0; it < 2; ++it) {
+                            for (const proto::Cap& cp : po.caps) {
+                                if (grp == 0 || cp.group != grp || cp.ia == no_index || cp.ib == no_index) continue;
+                                const Vec3 ca = lerp(cp.pa0, cp.pa1, a);
+                                const Vec3 cb = lerp(cp.pb0, cp.pb1, a);
+                                const Vec3 q = proto::seg_closest(sn.p, ca, cb);
+                                const Vec3 d = sn.p - q;
+                                const float dd = length(d);
+                                if (dd >= cp.r) continue;
+                                const Vec3 nn = dd > 1e-6f ? d * (1.0f / dd) : normalized(cross(dir, Vec3{0.0f, 1.0f, 0.0f}));
+                                sn.p = org + normalized(q + nn * cp.r - org) * Lb[k];
+                                const Vec3 vcap = dt > 0.0f ? (lerp(cp.pa1, cp.pb1, 0.5f) - lerp(cp.pa0, cp.pb0, 0.5f)) * (1.0f / dt) : Vec3{};
+                                const float vn = dot(sn.v - vcap, nn);
+                                if (vn < 0.0f) sn.v -= nn * vn;
+                            }
+                            if (po.ground && sn.p.y < po.ground_y) {
+                                sn.p.y = po.ground_y;
+                                sn.p = org + normalized(sn.p - org) * Lb[k];
+                                if (sn.v.y < 0.0f) sn.v.y = 0.0f;
+                            }
+                        }
+                        dir = normalized(sn.p - org);
+                        sn.v -= dir * dot(sn.v, dir);
+                    }
+                    if (!is_finite(sn.p.x) || !is_finite(sn.p.y) || !is_finite(sn.p.z) || !is_finite(sn.v.x) || !is_finite(sn.v.y) || !is_finite(sn.v.z)) {
+                        sn.p = tgt;
+                        sn.v = Vec3{};
+                        dir = anim_dir;
+                    }
+                    po.ov_last[b + k] = (org - po.ox_last[b + k]) * (1.0f / h);
+                    po.ox_last[b + k] = org;
+                    rc = normalized(quat_from_to(anim_dir, dir) * rc);
+                    org = org + dir * Lb[k];
+                }
+            }
+            // output: one uncommitted fractional sub-step of the leftover time (spring_acc_) toward the frame-end
+            // targets, chain-wise, on copies of the state: the frame shows the trajectory at the frame's own time
+            {
+                const float hf = spring_acc_;
+                Vec3 org = O1root;
+                Quat rc{};
+                Vec3 outdir[16];
+                for (std::size_t k = 0; k < m && k < 16; ++k) {
+                    SpringNode& sn = springs_[b + k];
+                    const Vec3 anim_dir = rotate(rc, A1[k]);
+                    Vec3 dir = normalized(sn.p - po.ox_last[b + k]);
+                    if (hf > 1e-7f) {
+                        const float fk = static_cast<float>(k);
+                        const float kk = chain.stiffness * (co ? std::pow(co->k_taper, fk) : 1.0f);
+                        const float cc = 2.0f * chain.damping * (co ? std::pow(co->damp_taper, fk) : 1.0f) * std::sqrt(kk);
+                        const float denom = 1.0f + hf * (cc + drag) + hf * hf * kk;
+                        const Vec3 tgt = org + anim_dir * Lb[k];
+                        const Vec3 tvel = (tgt - sn.target_prev) * (1.0f / hf);
+                        Vec3 v = (sn.v + ((tgt - sn.p) * kk + tvel * cc + accel_const) * hf) * (1.0f / denom);
+                        Vec3 pp = sn.p + v * hf;
+                        dir = normalized(pp - org);
+                        const float limit = chain.limit_deg * (co ? std::pow(co->lim_taper, fk) : 1.0f) * deg_to_rad;
+                        const float ang = std::acos(clamp_of(dot(dir, anim_dir), -1.0f, 1.0f));
+                        if (ang > limit) dir = rotate(slerp(Quat{}, quat_from_to(anim_dir, dir), limit / ang), anim_dir);
+                    }
+                    if (grp != 0 || po.ground) {   // the shown pose obeys the same contacts as the simulated one
+                        Vec3 pp = org + dir * Lb[k];
+                        for (int it = 0; it < 2; ++it) {
+                            for (const proto::Cap& cp : po.caps) {
+                                if (grp == 0 || cp.group != grp || cp.ia == no_index || cp.ib == no_index) continue;
+                                const Vec3 q = proto::seg_closest(pp, cp.pa1, cp.pb1);
+                                const Vec3 d = pp - q;
+                                const float dd = length(d);
+                                if (dd >= cp.r) continue;
+                                const Vec3 nn = dd > 1e-6f ? d * (1.0f / dd) : normalized(cross(dir, Vec3{0.0f, 1.0f, 0.0f}));
+                                pp = org + normalized(q + nn * cp.r - org) * Lb[k];
+                            }
+                            if (po.ground && pp.y < po.ground_y) { pp.y = po.ground_y; pp = org + normalized(pp - org) * Lb[k]; }
+                        }
+                        dir = normalized(pp - org);
+                    }
+                    outdir[k] = dir;
+                    rc = normalized(quat_from_to(anim_dir, dir) * rc);
+                    org = org + dir * Lb[k];
+                }
+                for (std::size_t k = 0; k < m && k < 16; ++k) {
+                    SpringNode& sn = springs_[b + k];
+                    const std::size_t j = static_cast<std::size_t>(sn.joint);
+                    const Xform w = compose(root_, model_[j]);
+                    const Vec3 anim = normalized(apply_point(w, sn.tip_local) - w.pos);
+                    if (length_sq(outdir[k]) < 0.5f || length_sq(anim) < 0.5f) continue;
+                    const Quat delta_model = conjugate(root_.rot) * quat_from_to(anim, outdir[k]) * root_.rot;
+                    model_[j].rot = normalized(delta_model * model_[j].rot);
+                    forward_kinematics(sn.joint);
+                }
+            }
+            for (std::size_t k = 0; k < m && k < 16; ++k) po.a_prev[b + k] = A1[k];
+            springs_[b].origin_prev = O1root;
+            b = e;
+        }
+        springs_ready_ = true;
+        return;
+    }
+    std::size_t prev_chain = static_cast<std::size_t>(-1);
+    int node_i = 0;
+    for (SpringNode& s : springs_) {
+        const std::size_t j = static_cast<std::size_t>(s.joint);
+        const SpringChain& chain = rig_->springs[s.chain];
+        if (s.chain != prev_chain) { prev_chain = s.chain; node_i = 0; } else { ++node_i; }
+        const proto::ChainOpt* co = proto::chain_opt(chain.name);
+        const float kt = co ? std::pow(co->k_taper, static_cast<float>(node_i)) : 1.0f;
+        const float lt = co ? std::pow(co->lim_taper, static_cast<float>(node_i)) : 1.0f;
+        const float zt = co ? std::pow(co->damp_taper, static_cast<float>(node_i)) : 1.0f;
+        const int grp = (po.collide && co) ? co->collide : 0;
+        const Xform world = compose(root_, model_[j]);
+        const Vec3 origin = world.pos;
+        const Vec3 target = apply_point(world, s.tip_local);
+        const float len = s.length * abs_of(root_.scale.y);
+        if (reset) {
+            s.p = target;
+            s.v = Vec3{};
+            s.target_prev = target;
+            s.origin_prev = origin;
+            continue;
+        }
+        const float k = chain.stiffness * kt;
+        const float c = 2.0f * chain.damping * zt * std::sqrt(k);
+        const float drag = po.drag ? chain.wind : 0.0f;
+        const float denom = 1.0f + h * (c + drag) + h * h * k;
+        const Vec3 accel_const = Vec3{0.0f, -2.0f * chain.gravity + air_ay, 0.0f} + wind * chain.wind;  // R2: wind*drag = drag*(air - v) with -drag*v implicit
+        const float inv_n = steps > 0 ? 1.0f / static_cast<float>(steps) : 0.0f;
+        const Vec3 target_vel = dt > 0.0f ? (target - s.target_prev) * (1.0f / dt) : Vec3{};
+        const float limit = chain.limit_deg * lt * deg_to_rad;
+        for (std::int32_t i = 0; i < steps; ++i) {
+            float a = static_cast<float>(i + 1) * inv_n;
+            if (po.exact_time && dt > 0.0f) a = clamp_of((static_cast<float>(i + 1) * h - acc0) / dt, 0.0f, 1.0f);   // R8
+            const Vec3 tgt = lerp(s.target_prev, target, a);
+            const Vec3 org = lerp(s.origin_prev, origin, a);
+            s.v = (s.v + ((tgt - s.p) * k + target_vel * c + accel_const) * h) * (1.0f / denom);
+            s.p += s.v * h;
+            const Vec3 anim_dir = normalized(tgt - org);
+            Vec3 dir = s.p - org;
+            const float dl = length(dir);
+            dir = dl > 1e-6f ? dir * (1.0f / dl) : anim_dir;
+            const float ang = std::acos(clamp_of(dot(dir, anim_dir), -1.0f, 1.0f));
+            if (ang > limit && length_sq(anim_dir) > 0.5f) {
+                const Quat lim = slerp(Quat{}, quat_from_to(anim_dir, dir), ang > 1e-6f ? limit / ang : 0.0f);
+                dir = rotate(lim, anim_dir);
+                if (po.limit_fix) s.v = target_vel + (s.v - target_vel) * 0.5f;   // R1
+                else s.v *= 0.5f;
+            }
+            s.p = org + dir * len;
+            s.v -= dir * dot(s.v, dir);
+            if (grp != 0 || po.ground) {
+                for (int it = 0; it < 2; ++it) {
+                    for (const proto::Cap& cp : po.caps) {
+                        if (grp == 0 || cp.group != grp || cp.ia == no_index || cp.ib == no_index) continue;
+                        const Vec3 ca = lerp(cp.pa0, cp.pa1, a);
+                        const Vec3 cb = lerp(cp.pb0, cp.pb1, a);
+                        const Vec3 q = proto::seg_closest(s.p, ca, cb);
+                        Vec3 d = s.p - q;
+                        const float dd = length(d);
+                        if (dd >= cp.r) continue;
+                        const Vec3 n = dd > 1e-6f ? d * (1.0f / dd) : normalized(cross(dir, Vec3{0.0f, 1.0f, 0.0f}));
+                        s.p = q + n * cp.r;
+                        s.p = org + normalized(s.p - org) * len;
+                        const Vec3 vcap = dt > 0.0f ? (lerp(cp.pa1, cp.pb1, 0.5f) - lerp(cp.pa0, cp.pb0, 0.5f)) * (1.0f / dt) : Vec3{};
+                        const float vn = dot(s.v - vcap, n);
+                        if (vn < 0.0f) s.v -= n * vn;   // R4: drop the inward velocity relative to the capsule
+                    }
+                    if (po.ground && s.p.y < po.ground_y) {
+                        s.p.y = po.ground_y;
+                        s.p = org + normalized(s.p - org) * len;
+                        if (s.v.y < 0.0f) s.v.y = 0.0f;  // R5
+                    }
+                }
+                dir = normalized(s.p - org);
+                s.v -= dir * dot(s.v, dir);
+            }
+            if (!is_finite(s.p.x) || !is_finite(s.p.y) || !is_finite(s.p.z) || !is_finite(s.v.x) ||
+                !is_finite(s.v.y) || !is_finite(s.v.z)) {
+                s.p = tgt;
+                s.v = Vec3{};
+            }
+        }
+        if (steps == 0 && !po.exact_time) s.p += origin - s.origin_prev;
+        // R8: the simulated tip is at the time of the last sub-step, spring_acc_ before the frame's time: carry it
+        // forward by its own velocity relative to the animated tip (no state change, output only)
+        Vec3 p_out = s.p;
+        if (po.exact_time && springs_ready_) {
+            const Vec3 rel = (s.v - target_vel) * spring_acc_;
+            p_out = s.p + (target - lerp(s.target_prev, target, clamp_of(dt > 0.0f ? 1.0f - spring_acc_ / dt : 1.0f, 0.0f, 1.0f))) + rel;
+            p_out = origin + normalized(p_out - origin) * len;
+        }
+        s.target_prev = target;
+        s.origin_prev = origin;
+        const Vec3 want = normalized(p_out - origin);
+        const Vec3 anim = normalized(target - origin);
+        if (length_sq(want) < 0.5f || length_sq(anim) < 0.5f) continue;
+        const Quat delta_world = quat_from_to(anim, want);
+        const Quat delta_model = conjugate(root_.rot) * delta_world * root_.rot;
+        model_[j].rot = normalized(delta_model * model_[j].rot);
+        forward_kinematics(s.joint);
+    }
+    springs_ready_ = true;
+}
+

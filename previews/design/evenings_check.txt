@@ -1,50 +1,62 @@
-== EVENINGS — escalation map and transit: 0 FAIL, 0 WARN ==
-      -- six households: E01 > E02 > E03 > E04 > E05 > E06 > E07 > E08 > E09 > E10 > E11 > E12 > E13 --
-PASS  six: no two consecutive evenings share a centrepiece (13 evenings)
+== EVENINGS — escalation map and transit: 0 FAIL, 12 WARN ==
+      -- six households: E01 > E02 > E03 > E04 > E06 > E07 > E08 > E09 > E10 > E11 > E12 > E13 --
+PASS  six: no two consecutive evenings share a centrepiece (12 evenings)
         same household two evenings running: E01 -> E02 (rahmi); centrepieces HUNGER_ROOF / LEAD_DAWN
         same household two evenings running: E03 -> E04 (cevdet); centrepieces WRAP_OWN_GIFT / SLEEPER_VS_DRAPE
-        same household two evenings running: E04 -> E05 (cevdet); centrepieces SLEEPER_VS_DRAPE / QUIET_BUS
-        same household two evenings running: E05 -> E06 (cevdet); centrepieces QUIET_BUS / AMBUSH_CELL
+        same household two evenings running: E04 -> E06 (cevdet); centrepieces SLEEPER_VS_DRAPE / AMBUSH_CELL
         same household two evenings running: E07 -> E08 (hayri); centrepieces PATROL_CAPS_X_DRAPE / RACE_SILENCE
 PASS  six: act I adds 22 never-seen combinations: carry_morning_hour, dawn_island, drape_first_seen, escort, evening_fire_danger, gurup_seam_turned_back, hunger_gulp, midnight_mixed, morning_choice_has_a_night_cost, morning_fire_is_safe, near_miss, patrol_caps, plan_day_ahead, race_to_a_station, silence, stake_made_real, two_wants_across_hours, two_wants_crossing, unbolt_while_leading, want_on_a_timetable, whole_houses_let_pass, wrap
 PASS  six: act II adds 7 never-seen combinations: crowd_after_iftar, follower_kills_light, order_dependent_crossing, pin_as_ambush, reverse_lead_forks, sahur_drum_living, speed_early_turn
-PASS  six: act III adds 10 never-seen combinations: dark_figures_walk, girl_1717_walk, held_breath_out, one_breath_whole_street, outage_only_flames, pins_as_cover, the_town_plays_with_her, town_lights_its_own_fires, unliftable_checkswing, windows_leap_an_hour
-PASS  six: the last third has new play: dark_figures_walk, girl_1717_walk, held_breath_out, one_breath_whole_street, outage_only_flames, pins_as_cover, the_town_plays_with_her, town_lights_its_own_fires, unliftable_checkswing, windows_leap_an_hour
-      -- eight households: E01 > E02 > E03 > E04 > E05 > E06 > E07 > E08 > E09 > EH > E10 > E11 > ES > E12 > E13 --
-PASS  eight: no two consecutive evenings share a centrepiece (15 evenings)
+PASS  six: act III adds 11 never-seen combinations: dark_figures_walk, door_to_door_fire, girl_1717_walk, held_breath_out, one_breath_whole_street, outage_only_flames, pins_as_cover, the_town_plays_with_her, town_lights_its_own_fires, unliftable_checkswing, windows_leap_an_hour
+PASS  six: the last third has new play: dark_figures_walk, door_to_door_fire, girl_1717_walk, held_breath_out, one_breath_whole_street, outage_only_flames, pins_as_cover, the_town_plays_with_her, town_lights_its_own_fires, unliftable_checkswing, windows_leap_an_hour
+      -- eight households: E01 > E02 > E03 > E04 > E06 > E07 > E08 > E09 > EH > E10 > E11 > ES > E12 > E13 --
+PASS  eight: no two consecutive evenings share a centrepiece (14 evenings)
         same household two evenings running: E01 -> E02 (rahmi); centrepieces HUNGER_ROOF / LEAD_DAWN
         same household two evenings running: E03 -> E04 (cevdet); centrepieces WRAP_OWN_GIFT / SLEEPER_VS_DRAPE
-        same household two evenings running: E04 -> E05 (cevdet); centrepieces SLEEPER_VS_DRAPE / QUIET_BUS
-        same household two evenings running: E05 -> E06 (cevdet); centrepieces QUIET_BUS / AMBUSH_CELL
+        same household two evenings running: E04 -> E06 (cevdet); centrepieces SLEEPER_VS_DRAPE / AMBUSH_CELL
         same household two evenings running: E07 -> E08 (hayri); centrepieces PATROL_CAPS_X_DRAPE / RACE_SILENCE
 PASS  eight: act I adds 22 never-seen combinations: carry_morning_hour, dawn_island, drape_first_seen, escort, evening_fire_danger, gurup_seam_turned_back, hunger_gulp, midnight_mixed, morning_choice_has_a_night_cost, morning_fire_is_safe, near_miss, patrol_caps, plan_day_ahead, race_to_a_station, silence, stake_made_real, two_wants_across_hours, two_wants_crossing, unbolt_while_leading, want_on_a_timetable, whole_houses_let_pass, wrap
 PASS  eight: act II adds 9 never-seen combinations: crowd_after_iftar, first_rain, follower_kills_light, lead_by_a_living_person, order_dependent_crossing, pin_as_ambush, reverse_lead_forks, sahur_drum_living, speed_early_turn
-PASS  eight: act III adds 12 never-seen combinations: dark_figures_walk, girl_1717_walk, held_breath_out, one_breath_whole_street, outage_only_flames, pins_as_cover, put_light_out_as_play, the_town_plays_with_her, town_lights_its_own_fires, two_halves_opposed, unliftable_checkswing, windows_leap_an_hour
-PASS  eight: the last third has new play: dark_figures_walk, girl_1717_walk, held_breath_out, one_breath_whole_street, outage_only_flames, pins_as_cover, put_light_out_as_play, the_town_plays_with_her, town_lights_its_own_fires, two_halves_opposed, unliftable_checkswing, windows_leap_an_hour
+PASS  eight: act III adds 13 never-seen combinations: dark_figures_walk, door_to_door_fire, girl_1717_walk, held_breath_out, one_breath_whole_street, outage_only_flames, pins_as_cover, put_light_out_as_play, the_town_plays_with_her, town_lights_its_own_fires, two_halves_opposed, unliftable_checkswing, windows_leap_an_hour
+PASS  eight: the last third has new play: dark_figures_walk, door_to_door_fire, girl_1717_walk, held_breath_out, one_breath_whole_street, outage_only_flames, pins_as_cover, put_light_out_as_play, the_town_plays_with_her, town_lights_its_own_fires, two_halves_opposed, unliftable_checkswing, windows_leap_an_hour
       -- per evening (both counts) --
-      E01 Hunger (2004-10-07, core): 25 min; action 115 s (8 %); walkers: rahmi (station on the roof); cevdet (short loop, seen at 21:00)
+      E01 Hunger (2004-10-07, core): 25 min; iron 255 s = authored 115 + default lane 140 (4 crossings) = 17 %; walkers: rahmi (station on the roof); cevdet (short loop, seen at 21:00)
+WARN  E01: iron 17 % of the evening, under the 25 % target
 PASS  E01: first meeting at 18:45 is after local sunset 18:44 (V34)
-      E02 Down the Stair (2004-10-08, core): 20 min; action 20 s (2 %); walkers: rahmi (calmed, follows); cevdet (short loop passes the square, reaches for nothing: her fire is morning)
+      E02 Down the Stair (2004-10-08, core): 10 min; iron 90 s = authored 20 + default lane 70 (2 crossings) = 15 %; walkers: rahmi (calmed, follows); cevdet (short loop passes the square, reaches for nothing: her fire is morning)
+WARN  E02: iron 15 % of the evening, under the 25 % target
 PASS  E02: escort 28 m = 18 s, under the 30 s cap
-      E03 The Wrap (2004-10-09, core): 8 min; action 25 s (5 %); walkers: cevdet (short loop: his door to the workshop door)
+      E03 The Wrap (2004-10-09, core): 8 min; iron 95 s = authored 25 + default lane 70 (2 crossings) = 20 %; walkers: cevdet (short loop: his door to the workshop door)
+WARN  E03: iron 20 % of the evening, under the 25 % target
 PASS  E03: first meeting at 18:45 is after local sunset 18:41 (V34)
-      E04 The Night Ledger (night) (2004-10-09, core): 15 min; action 22 s (2 %); walkers: meliha (down her stair 20:30-22:30, drapes); cevdet's sleepwalker (his morning half)
-      E05 The Sunday Dolmuş (2004-10-10, core): 10 min; action 0 s (0 %); walkers: cevdet (the full round, six doors); meliha (20:30-22:30)
-      E06 The Ambush (the seventh day) (2004-10-12, core): 20 min; action 95 s (8 %); walkers: cevdet (round); meliha (from 20:30)
+      E04 The Night Ledger (night) (2004-10-09, core): 15 min; iron 127 s = authored 22 + default lane 105 (3 crossings) = 14 %; walkers: meliha (down her stair 20:30-22:30, drapes); cevdet's sleepwalker (his morning half)
+WARN  E04: iron 14 % of the evening, under the 25 % target
+      E05 The Sunday Dolmuş: CUT (folded into E06 (blind round 1: E06 called a repeat of E05 by 5/5); the 19:30 dolmus moves to E06 dusk, the round is first seen while it is played)
+      E06 The Ambush (the seventh day) (2004-10-12, core): 22 min; iron 235 s = authored 95 + default lane 140 (4 crossings) = 18 %; walkers: cevdet (round); meliha (from 20:30)
+WARN  E06: iron 18 % of the evening, under the 25 % target
 PASS  E06: escort 30 m = 19 s, under the 30 s cap
-      E07 The Patrol (2004-10-13, core): 10 min; action 30 s (5 %); walkers: hayri (patrol, 23:30-01:30); meliha's cloths still on the street lamps from 21:00 (she is at her landing)
+      E07 The Patrol (2004-10-13, core): 10 min; iron 135 s = authored 30 + default lane 105 (3 crossings) = 22 %; walkers: hayri (patrol, 23:30-01:30); meliha's cloths still on the street lamps from 21:00 (she is at her landing)
+WARN  E07: iron 22 % of the evening, under the 25 % target
 PASS  E07: first meeting at 23:30 is after local sunset 18:35 (V34)
-      E08 The Whistle (2004-10-14, core): 20 min; action 145 s (12 %); walkers: hayri (patrol; whistle station at the bus stop); the first sahur drum, far off (night 14/15)
+      E08 The Whistle (2004-10-14, core): 20 min; iron 250 s = authored 145 + default lane 105 (3 crossings) = 21 %; walkers: hayri (patrol; whistle station at the bus stop); the first sahur drum, far off (night 14/15)
+WARN  E08: iron 21 % of the evening, under the 25 % target
 PASS  E08: escort 108 m = 68 s, broken by 5 decisions/authored looks into stretches of ~11 s
-      E09 After the Fast Is Broken (2004-10-19, core): 13 min; action 100 s (13 %); walkers: meliha (20:30-22:30); the crowd home from the night prayer (the living); ismail stands at the shutter from 01:30 (later)
+      E09 After the Fast Is Broken (2004-10-19, core): 13 min; iron 205 s = authored 100 + default lane 105 (3 crossings) = 26 %; walkers: meliha (20:30-22:30); the crowd home from the night prayer (the living); ismail stands at the shutter from 01:30 (later)
+PASS  E09: iron 26 % (target 25 %)
 PASS  E09: escort 95 m = 59 s, broken by 5 decisions/authored looks into stretches of ~10 s
-      EH Arm in Arm (2004-10-21, stretch): 13 min; action 30 s (4 %); walkers: hilmi (no verb); Fatma carrying her lamp (the living)
+      EH Arm in Arm (2004-10-21, stretch): 13 min; iron 100 s = authored 30 + default lane 70 (2 crossings) = 13 %; walkers: hilmi (no verb); Fatma carrying her lamp (the living)
+WARN  EH: iron 13 % of the evening, under the 25 % target
 PASS  EH: escort 40 m = 25 s, under the 30 s cap
-      E10 Before Dawn, in Ramadan (2004-10-24, core): 13 min; action 95 s (12 %); walkers: ismail (from 01:30, speed); the sahur drum and Hayri's lantern (the living, 02:45-03:15); if Meliha is not yet whole: her loop was cut at x 38 by the day lamps laid for his forks
+      E10 Before Dawn, in Ramadan (2004-10-24, core): 13 min; iron 200 s = authored 95 + default lane 105 (3 crossings) = 26 %; walkers: ismail (from 01:30, speed); the sahur drum and Hayri's lantern (the living, 02:45-03:15); if Meliha is not yet whole: her loop was cut at x 38 by the day lamps laid for his forks
+PASS  E10: iron 26 % (target 25 %)
 PASS  E10: escort 26 m = 16 s, under the 30 s cap
-      E11 The Clocks Go Back (2004-10-31, town): 15 min; action 130 s (14 %); walkers: from this night the dark households' figures walk (Kevser 21:30-23:30, Selahattin & Gülten 22:30-00:30, Kemal 02:30-04:30; at six also Hilmi and Saniye); the girl at 05:17 (cannot be lifted)
-      ES Light and Dark (2004-11-03, stretch): 15 min; action 80 s (9 %); walkers: saniye (freeze: moves only in darkness); her sleepwalker (moves only in light)
+      E11 The Clocks Go Back (2004-10-31, town): 15 min; iron 200 s = authored 130 + default lane 70 (2 crossings) = 22 %; walkers: from this night the dark households' figures walk (Kevser 21:30-23:30, Selahattin & Gülten 22:30-00:30, Kemal 02:30-04:30; at six also Hilmi and Saniye); the girl at 05:17 (cannot be lifted)
+WARN  E11: iron 22 % of the evening, under the 25 % target
+      ES Light and Dark (2004-11-03, stretch): 15 min; iron 150 s = authored 80 + default lane 70 (2 crossings) = 17 %; walkers: saniye (freeze: moves only in darkness); her sleepwalker (moves only in light)
+WARN  ES: iron 17 % of the evening, under the 25 % target
 PASS  ES: escort 20 m = 12 s, under the 30 s cap
-      E12 The Power Goes Out (2004-11-04, town): 15 min; action 130 s (14 %); walkers: the dark households' figures (cannot be calmed: the cloth lifts to the shoulders and falls back); the girl at 17:17 (blue door to the bus stop)
+      E12 The Power Goes Out (2004-11-04, town): 15 min; iron 130 s = authored 130 + default lane 0 (0 crossings) = 14 %; walkers: the dark households' figures (cannot be calmed: the cloth lifts to the shoulders and falls back); the girl at 17:17 (blue door to the bus stop)
+WARN  E12: iron 14 % of the evening, under the 25 % target
 PASS  E12: first meeting at 17:40 is after local sunset 17:07 (V34)
-      E13 The Last Run (2004-11-13, core): 15 min; action 150 s (17 %); walkers: the dark households' figures (pinned by the healed houses); the girl on the child's stool (not walking)
+      E13 The Last Run (2004-11-13, core): 15 min; iron 150 s = authored 150 + default lane 0 (0 crossings) = 17 %; walkers: the dark households' figures (pinned by the healed houses); the girl on the child's stool (not walking)
+WARN  E13: iron 17 % of the evening, under the 25 % target

@@ -139,10 +139,12 @@ def _cup_hand(F, pose, flame, log):
     return err
 
 
-def solve_frame(cam, eyes, flame, res, lens=70.0, cam_z=0.5, span=0.5, flame_at=(0.60, 0.76)):
-    """A level camera on -Y that looks along +Y (verticals stay vertical), at height cam_z: its distance
-    is the one at which the eyes sit `span` of the frame's height above the flame; the lens is then
-    shifted so that the flame lands on flame_at (fractions of the frame). Returns the pixel places."""
+def solve_frame(cam, eyes, flame, ground, res, lens=70.0, cam_z=0.5, eyes_y=0.20, ground_y=0.95, flame_x=0.58):
+    """A level camera on -Y that looks along +Y (verticals stay vertical), at height cam_z. Its distance
+    is the one at which her eyes sit at eyes_y of the frame's height and the cobbles under the tortoise
+    (`ground`) at ground_y: she, the flame and the whole tortoise are in the frame whatever the rig's
+    reach is. The lens is then shifted: the eyes to their height, the flame to flame_x of the width.
+    Returns the pixel places."""
     cd = cam.data
     cd.type = 'PERSP'
     cd.lens = lens
@@ -151,22 +153,24 @@ def solve_frame(cam, eyes, flame, res, lens=70.0, cam_z=0.5, span=0.5, flame_at=
     cam.rotation_euler = (math.radians(90), 0, 0)
     mid = (Vector(eyes) + Vector(flame)) / 2
     d = 3.0
-    for _ in range(8):
+    for _ in range(10):
         cam.location = (mid.x, mid.y - d, cam_z)
         ey = stage.project(cam, eyes, res)[1]
-        fy = stage.project(cam, flame, res)[1]
-        got = (fy - ey) / res[1]
+        gy = stage.project(cam, ground, res)[1]
+        got = (gy - ey) / res[1]
         if got < 1e-4:
             break
-        d *= got / span
+        d *= got / (ground_y - eyes_y)
     cam.location = (mid.x, mid.y - d, cam_z)
-    fx, fy = stage.solve_shift(cam, flame, (res[0] * flame_at[0], res[1] * flame_at[1]), res)
+    fy = stage.project(cam, flame, res)[1] + (res[1] * eyes_y - stage.project(cam, eyes, res)[1])
+    fx, fy = stage.solve_shift(cam, flame, (res[0] * flame_x, fy), res)
     ex, ey = stage.project(cam, eyes, res)
-    return {'flame_px': (fx, fy), 'eyes_px': (ex, ey), 'distance_m': d}
+    gx, gy = stage.project(cam, ground, res)
+    return {'flame_px': (fx, fy), 'eyes_px': (ex, ey), 'ground_px': (gx, gy), 'distance_m': d}
 
 
 def render_cover(F, pose, path, res=(1920, 1080), samples=24, log=None, standins=('scarf', 'braid', 'watch', 'lighter', 'pole'),
-                 yaw=47.0, lens=70.0, cam_z=0.50, span=0.42, flame_at=(0.58, 0.64), fstop=2.8,
+                 yaw=47.0, lens=70.0, cam_z=0.50, eyes_y=0.20, ground_y=0.95, flame_x=0.58, fstop=2.8,
                  match_w=0.3, face_w=24.0, face_cone=40.0, sky=0.9, moon=0.9, rim_w=26.0, exposure=0.9,
                  wall_back=2.8, glow=0.0, crop2x=None, check_self_light=True):
     """Pose her, build the match, the cupped hand, the tortoise, the stand-ins, the place and the light,
@@ -189,12 +193,22 @@ def render_cover(F, pose, path, res=(1920, 1080), samples=24, log=None, standins
     ld = _fig(C.get('lantern_dir', [0.5, -0.85]), 2)
     ld.z = 0
     ld.normalize()
-    pair, lflame, tobjs = stage.tortoise_with_lantern(loc=(0, 0, 0), yaw_deg=float(C.get('tortoise_yaw', -35)), lit=False)
-    want_xy = Vector(flame) + ld * float(C.get('lantern_gap', 0.10)) * k
-    pair.location = (want_xy.x - float(lflame[0]), want_xy.y - float(lflame[1]), 0.0)
-    bpy.context.view_layer.update()
-    lflame = np.array(lflame) + np.array([pair.location.x, pair.location.y, 0.0])
+    pair, lflame0, tobjs = stage.tortoise_with_lantern(loc=(0, 0, 0), yaw_deg=float(C.get('tortoise_yaw', -35)), lit=False)
+    from scipy.spatial import cKDTree
+    her = stage.world_points(F.meshes)
+    her = cKDTree(her[her[:, 2] < 0.45 * k])
+    gap = float(C.get('lantern_gap', 0.10)) * k
+    for _ in range(14):                      # never inside her coat: he steps away along lantern_dir until he is clear of her
+        want_xy = Vector(flame) + ld * gap
+        pair.location = (want_xy.x - float(lflame0[0]), want_xy.y - float(lflame0[1]), 0.0)
+        bpy.context.view_layer.update()
+        clear = float(her.query(stage.world_points([o for o in tobjs if o.type == 'MESH']))[0].min())
+        if clear >= 0.02 * k:
+            break
+        gap += 0.02 * k
+    lflame = np.array(lflame0) + np.array([pair.location.x, pair.location.y, 0.0])
     made['tortoise'] = [pair] + tobjs
+    log.append('cover: the tortoise stands %.0f cm clear of her (the lantern %.0f cm along from the match)' % (clear * 100, gap * 100))
     log.append('cover: the match burns %.0f cm above the cobbles, %.0f cm from the lantern\'s wick (which is at %.0f cm)' % (
         flame.z * 100, (Vector(flame) - Vector(lflame)).length * 100, lflame[2] * 100))
     # our stand-ins on her, and the two things on the cobbles
@@ -247,7 +261,10 @@ def render_cover(F, pose, path, res=(1920, 1080), samples=24, log=None, standins
     made['lights'].append(rim)
     bpy.context.view_layer.update()
     cam = stage.camera('covercam')
-    fr = solve_frame(cam, eyes_w, flame_w, res, lens=lens, cam_z=cam_z * k, span=span, flame_at=flame_at)
+    tco = stage.world_points([o for o in tobjs if o.type == 'MESH'])
+    near = tco[np.argmin(tco[:, 1] + 4.0 * tco[:, 2])]                 # the tortoise's foot nearest the camera
+    ground_w = Vector((float(near[0]), float(near[1]), 0.0))
+    fr = solve_frame(cam, eyes_w, flame_w, ground_w, res, lens=lens, cam_z=cam_z * k, eyes_y=eyes_y, ground_y=ground_y, flame_x=flame_x)
     cd = cam.data
     cd.dof.use_dof = True
     # focus nearer her face than her hands: she is the subject

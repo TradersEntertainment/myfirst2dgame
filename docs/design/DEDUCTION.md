@@ -13,6 +13,13 @@ grain). Data: `pipeline/design/data/books.json` (`clues`); check: `pipeline/desi
 > koşullarını sınıyor: altı hanede **yeşil**. Yabancılar yalnız sabah sayfalarını okuyup saati söyleyecek; dilimin
 > iki hanesinde (fırıncı ve Nebahat) beşte dört isteniyor. Oyuncu dört ayrı saati denedikten sonra tutturursa o hane
 > işaretlenir ve düzeltme bir ipucu olur, asla bir ipucu kutusu değil.
+>
+> **Yabancılar okudu (1. kör tur):** on beş cevabın on beşi doğru hücredeydi, ama sayfalar tacın rakamını (IV, VIII,
+> VII) da veriyordu ve okurlar bunu söyledi ("rakamlar cevabı ele veriyor gibi"). Yani sınav, iz yeterli mi diye
+> sordu, sabahtan çıkarılabilir mi diye değil. Taç gece görülen bir şey; asıl ölçü sabah ipuçları. Betik artık her hanede
+> **tacın dışında en az iki sabah ipucu** istiyor (altı hanede geçiyor) ve sınav taç satırları silinerek yeniden
+> yapılacak. Çeldiriciler işe yaradı: öğleden sonra dörtte de çalan saat, onda durmuş saat ve akşam alışkanlıkları
+> beşte beş elendi.
 
 ---
 
@@ -24,7 +31,7 @@ game camera; *met* is the first chance.
 | Household (cell) | Clue | Kind | Where and when first met | Dist. | Journal (TR / EN) |
 |---|---|---|---|---|---|
 | **Rahmi** [04:00, 04:45) | the kneading-room window lit and the double thud of dough at 05:17 | routine seen | Son Tur crosses the square, 7 Oct before dawn | 14 m | *Fırının penceresi şafaktan önce yanıyordu; içeride hamur yoğruluyordu.* / The bakery window was lit before dawn; someone inside was kneading. |
-| | his page: the alarm clock "rings at four in the morning and at four in the afternoon" | object, voiced | walking back from the plate, 7 Oct 13:00 | 0 | *Sayfasında bir çalar saat: 'sabah dörtte de çalar, ikindi dörtte de'.* (a quoted line of his Book, not her conclusion) |
+| | his page: the alarm clock "rings at four in the morning and at four in the afternoon" | object, voiced | walking back from the plate, 7 Oct 13:00 | 0 | *Sayfasında bir çalar saat: 'sabah dörtte de çalar, öğleden sonra dörtte de'.* (a quoted line of his Book, not her conclusion) |
 | | the door lamp's crown throws IV above the bakery door | crown numeral | the square, 7 Oct after dusk | 9 m | *Fırın kapısının üstünde duvara ışıktan bir IV düşüyor.* |
 | **Cevdet** [08:00, 08:30) | the shutter cranked up by hand while the school bell rings up the hill | routine seen | the grocer's step, 9 Oct morning | 5 m | *Bakkal kepengini kendi eliyle açıyor; yukarıda okul zili çalıyor.* |
 | | the radio's hour pips as he opens the book and shuts it | sound | inside the shop | 4 m | *Defteri açıp kapatırken raftaki radyo saat başı sinyalini verdi.* |
@@ -48,12 +55,16 @@ blind packet (Nimet's shop clock stopped at ten): a real look-alike in his shop.
 and at four in the afternoon" is the two laps in his own Book's words (P-18 holds: he *rises* at three, Sevim's hour;
 the alarm, the bread and the crown say four).
 
-## 2. Checks (`deduction_check.py`, 2026-11-28)
+## 2. Checks (`deduction_check.py`, closing pass 2026-11-28)
 
 Six households, 3 clues each, 3 kinds each, all met before the evening they serve, all within 14 m, no journal line
-states the answer, names the mechanic or writes an hour in digits: **0 FAIL, 0 WARN**. The self-test catches a
-household with one clue and a journal line that says "The right hour is eight." (The first run caught a false positive
-of my own: *kepengini kaldırıyor* hit the banned stem *kaldır*; the line was reworded.)
+states the answer, names the mechanic or writes an hour in digits; **new: each household has ≥ 2 morning clues besides
+the crown** (a `phase` per clue; the crown is a night clue for every household but Cevdet, whose cold lamp is read by
+day, and G-6 asks for an hour deduced from morning clues): **0 FAIL, 0 WARN**. The self-test catches a household with
+one clue, one with a single morning clue beside the crown, and a journal line that says "The right hour is eight."
+(The first run caught a false positive of my own: *kepengini kaldırıyor* hit the banned stem *kaldır*; reworded.)
+Weakest morning pair: Nebahat's (the lettuce gives no hour; her time comes from the bread at seven in the baker's file,
+a cross-household clue that the readers did use 5/5).
 
 **The validator request (RQ-10):** a household whose karaltı (or seam) has fewer than two `clues` entries, or whose
 clues are all `crown_numeral`, is a validator ERROR; each clue id must be referenced by a notebook entry that is
@@ -65,12 +76,17 @@ by **a clue** (a better routine beat, a nearer crown), never by a hint text (QUA
 
 ## 3. The blind deduction test
 
-`/tmp/q7_yiqmyp`: `page.txt` (the one rule: a night self is calmed only by a flame of the person's own morning hour,
-within three quarters of an hour), `1.txt` the baker, `2.txt` the grocer, `3.txt` the widow upstairs (no names; each
-with distractors). Asked open first, then "what hour would you light the flame at, for each?". **Pass rule, before any
-answer:** a household passes when ≥ 4 of 5 readers give an hour inside its cell (baker 04:00–04:44; grocer
-08:00–08:29; widow 07:00–07:44). An answer on the other lap (16:00, 20:00, 19:00) is wrong. The
-slice gates are the baker and the widow (Rahmi, Nebahat); the grocer is a third, non-gating data point.
+**Round 1** (`/tmp/q7_yiqmyp`; answers verbatim in `previews/design/blind/round1/deduction.json`, scored in `SCORES.md`):
+`page.txt` (the one rule), `1.txt` the baker, `2.txt` the grocer, `3.txt` the widow upstairs (no names; distractors).
+**Pass rule, before any answer:** a household passes when ≥ 4 of 5 readers give an hour inside its cell (baker
+04:00–04:44; grocer 08:00–08:29; widow 07:00–07:44); the other lap is wrong. **Result: 5/5, 5/5, 5/5 by the rule;
+not diagnostic.** Every packet printed the answer as the crown numeral and the readers said so ("The lamp numerals
+seem to give the answers away"). The page also said "three quarters of an hour" for everyone, while Cevdet's cell is
+half an hour. What held: the distractors (the alarm at four in the afternoon, the clock stopped at ten, the evening
+rituals) were rejected 5/5, so clue-and-distractor writing works.
+**Round 2** (`/tmp/q7_fwlksu`, packet `pipeline/design/blind/packets/deduction2/`): the same three files **without the
+crown lines**, and the page saying "the hour their working day begins, or shortly after it". Same pass rule, written
+before any answer (≥ 4/5 inside the cell). The baker and the widow gate the slice; the grocer is a third data point.
 
 ## 4. What waits on others
 

@@ -407,7 +407,10 @@ class Board:
                 posemod.unpose(F)
             stage.set_yaw(F, 0)
         # the detail tile of the board: the pictures side by side, two to a row, each at half size
-        ims = [Image.open(self.part(t['file'])) for t in tiles]
+        ims = []
+        for t in tiles:
+            with Image.open(self.part(t['file'])) as im:
+                ims.append(im.copy())
         if ims:
             w0, h0 = ims[0].size
             cols = 2
@@ -545,7 +548,7 @@ class Board:
             _save_jpg(png, os.path.join(self.out, 'key.jpg'), q=94)
             rec = {k: v for k, v in r.items() if k != 'made'}
             rec.update({'file': 'key.jpg', 'frame': 'round 2 cover (key.render_cover)', 'pose': key.COVER_POSE, 'log': log,
-                        'standins': list(sti), 'size': list(self.Q['key_px'])})
+                        'standins': [STANDIN_TR.get(n, n) for n in sti], 'standins_built': list(sti), 'size': list(self.Q['key_px'])})
             if png2:
                 rec['crop2x'] = os.path.basename(_save_jpg(png2, self.part('key_2x.jpg'), q=94))
             self.meta['key'] = rec
@@ -664,8 +667,10 @@ def sil_difference(bare_png, with_png):
     back at its farthest (the braid loop behind the nape)."""
     import numpy as np
     from PIL import Image
-    a = np.asarray(Image.open(bare_png).split()[-1]) > 127
-    b = np.asarray(Image.open(with_png).split()[-1]) > 127
+    with Image.open(bare_png) as im:
+        a = np.asarray(im.split()[-1]) > 127
+    with Image.open(with_png) as im:
+        b = np.asarray(im.split()[-1]) > 127
     H, W = max(a.shape[0], b.shape[0]), max(a.shape[1], b.shape[1])
 
     def pad(m):
@@ -936,7 +941,8 @@ def measure_wall(path, rec, centre_px, fig_px):
     her trunk. The mid-value wall is one whose patch reads L 0.45-0.60 by day."""
     import numpy as np
     from PIL import Image
-    a = np.asarray(Image.open(path).convert('RGB'), dtype=np.float64) / 255.0
+    with Image.open(path) as im:
+        a = np.asarray(im.convert('RGB'), dtype=np.float64) / 255.0
     H, W = a.shape[:2]
     cx, cy, h = float(centre_px[0]), float(centre_px[1]), float(fig_px)
 
@@ -954,7 +960,71 @@ def measure_wall(path, rec, centre_px, fig_px):
         rec['wall_minus_coat_L'] = round(wall - coat, 3)
 
 
-def main(argv=None):
+STANDIN_TR = {'scarf': 'atkı bandı', 'braid': 'örgü halkası', 'watch': 'hemşire saati', 'lighter': 'çakmak', 'pole': '1,80 m sırık'}
+
+
+def cover_caption(out, meta):
+    """The board's layout (compose.py) carries round 1's caption under the key image (90 mm, f/1.6, the
+    match and the lantern's candle). When key.jpg is round 2's cover, write its own caption there: the
+    place is found from the layout's numbers and checked against the picture itself before a pixel is
+    changed. Returns a line for the log, or None when there is nothing to do."""
+    k = meta.get('key') or {}
+    if 'camera' not in k:                                   # a round-1 key frame: the caption is true
+        return None
+    try:
+        import numpy as np
+        from PIL import Image, ImageDraw
+        from . import compose
+        W, M = compose.W, compose.M
+        yA, hA = 236, 720                                   # compose.board: row A
+        kw = int(hA * 16 / 9)
+        kx = W - M - kw
+        p1 = os.path.join(out, 'board.jpg')
+        with Image.open(p1) as im:
+            b = im.convert('RGB')
+        with Image.open(os.path.join(out, 'key.jpg')) as im:
+            key = im.convert('RGB')
+        sc = min(kw / key.width, hA / key.height, 1.0)
+        ks = key.resize((max(1, int(round(key.width * sc))), max(1, int(round(key.height * sc)))), Image.LANCZOS) if sc < 1 else key
+        if b.size != (compose.W, compose.H) or kx + ks.width > b.width:
+            return 'board caption: the layout is not the one this tool knows; the caption under the cover still describes round 1\'s frame'
+        diff = np.abs(np.asarray(b.crop((kx, yA, kx + ks.width, yA + ks.height)), dtype=np.int16) - np.asarray(ks, dtype=np.int16)).mean()
+        if diff > 8.0:
+            return 'board caption: the cover is not where this tool expects it; the caption under it still describes round 1\'s frame'
+        cam, lt = k['camera'], k.get('light', {})
+        d = ImageDraw.Draw(b)
+        d.rectangle([kx, yA + hA + 4, W - M, yA + hA + 72], fill=compose.BG)
+        names = [STANDIN_TR.get(n, n) for n in k.get('standins_built', k.get('standins', []))]
+        d.text((kx, yA + hA + 10), 'Kapak — kibritle Lokum’un fenerini yakarken', font=compose._f('serif', 26), fill=compose.INK)
+        d.text((kx, yA + hA + 42), 'gece; %s mm, f/%s, alçak kamera (%s m); tek sıcak ışık: kibritin alevi%s' % (
+            compose.tr_num(cam.get('lens_mm', 0), 0), compose.tr_num(cam.get('fstop', 0), 1), compose.tr_num(cam.get('height_m', 0), 2),
+            ('; yer tutucular: ' + ', '.join(names)) if names else ''), font=compose._f('serif_italic', 21), fill=compose.INK3)
+        b.save(p1, quality=92, subsampling=0)
+        b.resize((1920, 1080), Image.LANCZOS).save(os.path.join(out, 'board_1920.jpg'), quality=92, subsampling=0)
+        return 'board caption: the line under the cover rewritten for round 2\'s frame'
+    except Exception as e:
+        return 'board caption: could not be rewritten (%s: %s); it still describes round 1\'s frame' % (type(e).__name__, e)
+
+
+GATE_ROWS = ['key', 'keyface', 'night1', 'noon1', 'midwall1', 'hands', 'weights', 'section', 'sil']
+
+
+def gate_sheet(out, meta):
+    """<out>/gates.jpg: the parts round 2's gates are read from, one model, at their own size (the 1:1
+    frames unscaled, the cover and its 2x crop, both hands with their numbers, the skirt weights and the
+    section, the silhouettes without and with her two shapes). Made by the comparison's own code."""
+    try:
+        from . import compare
+        path = os.path.join(out, 'gates.jpg')
+        compare.build([os.path.basename(os.path.normpath(out))], path, title='%s — 2. tur kapılarının okunduğu parçalar' % meta.get('id', ''),
+                      root=os.path.dirname(os.path.normpath(out)), row_keys=GATE_ROWS)
+        return path
+    except (Exception, SystemExit) as e:
+        print('gate sheet: not made (%s: %s)' % (type(e).__name__, e))
+        return None
+
+
+def build_parser():
     ap = argparse.ArgumentParser(prog='character.board', description=__doc__.split('\n')[0])
     ap.add_argument('subject', help='a folder with model.glb (and rigged.glb), or a .glb')
     ap.add_argument('--id', required=True)
@@ -978,11 +1048,23 @@ def main(argv=None):
     ap.add_argument('--only', default='turn,face,detail,palette,weights,pose,sil,world,key,peers',
                     help='parts to render; "detail" includes both hands, "weights" includes the mid-thigh section')
     ap.add_argument('--compose-only', action='store_true')
-    a = ap.parse_args(argv)
+    return ap
+
+
+def parse_args(argv=None, ap=None):
+    """The command line as the board understands it. The fob watch belongs to the cover: it joins any
+    non-empty --standins list unless the list says nowatch."""
+    a = (ap or build_parser()).parse_args(argv)
     sti = [x for x in (a.standins or '').split(',') if x]
     if sti and 'watch' not in sti and 'nowatch' not in sti:
         sti.append('watch')
     a.standins = ','.join(x for x in sti if x != 'nowatch')
+    return a
+
+
+def main(argv=None):
+    ap = build_parser()
+    a = parse_args(argv, ap)
     glb, rig = common.resolve_subject(a.subject)
     if a.rig:
         rig = a.rig
@@ -1015,6 +1097,12 @@ def main(argv=None):
     from . import compose
     t1 = time.time()
     paths = compose.board(B.out, B.meta)
+    note = cover_caption(B.out, B.meta)
+    if note:
+        B.meta.setdefault('log', []).append(note)
+    gates = gate_sheet(B.out, B.meta)
+    if gates:
+        paths = list(paths) + [gates]
     B.meta['timing_s']['compose'] = round(time.time() - t1, 1)
     B.save()
     print('board:', *paths, sep='\n  ')

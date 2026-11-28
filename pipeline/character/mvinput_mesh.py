@@ -422,12 +422,13 @@ def name_surfaces(F):
     names, W = weights(ob)
     head_w = family_weight(names, W, ('head', 'neck'))
     feet_w = family_weight(names, W, ('foot', 'ball', 'calf'))
+    ankle = float(max(F.rest_joints[k][2] for k in ('foot_l', 'foot_r'))) if 'foot_l' in F.rest_joints else 0.076 * F.height
     fz = co[tv][:, :, 2].mean(1)
     region_head = (head_w[tv].mean(1) > 0.5) if len(names) else (fz > 0.86 * F.height)
     region_feet = (feet_w[tv].mean(1) > 0.5) if len(names) else (fz < 0.16 * F.height)
     hip = float(min(F.rest_joints[k][2] for k in ('thigh_l', 'thigh_r') if k in F.rest_joints)) if 'thigh_l' in F.rest_joints else 0.54 * F.height
     F.notes['hip_joint_z'] = hip
-    zone = classify_faces(lab, fz, region_head, region_feet, face_adjacency(tv), boots_top=0.26 * F.height / 1.66,
+    zone = classify_faces(lab, fz, region_head, region_feet, face_adjacency(tv), boots_top=ankle + 0.05 * F.height / 1.66,
                           waist=hip + 0.14 * F.height / 1.66)
     set_face_int(ob, 'zone', zone)
     P = co[tv]
@@ -527,3 +528,28 @@ def ground_and_scale(F, objs=None, height=None):
         p[2] -= z0
         F.joints[k] = p * s
     return -z0, s
+
+
+def smooth_vertices(ob, mask, iterations=10, factor=0.5):
+    """Laplacian smoothing of the vertices in `mask` (each moves `factor` of the way to the mean of its
+    neighbours, `iterations` times); vertices outside the mask stay, so the patch keeps its border.
+    Returns the largest move in metres."""
+    co = coords(ob).copy()
+    tv, _ = triangles(ob)
+    e = np.concatenate([tv[:, [0, 1]], tv[:, [1, 2]], tv[:, [2, 0]]])
+    e = np.concatenate([e, e[:, ::-1]])
+    n = len(co)
+    deg = np.bincount(e[:, 0], minlength=n).astype(float)
+    start = co.copy()
+    idx = np.nonzero(mask)[0]
+    if not len(idx):
+        return 0.0
+    sel = mask[e[:, 0]]
+    e = e[sel]
+    for _ in range(iterations):
+        acc = np.zeros((n, 3))
+        np.add.at(acc, e[:, 0], co[e[:, 1]])
+        mean = acc[idx] / np.maximum(deg[idx], 1.0)[:, None]
+        co[idx] += factor * (mean - co[idx])
+    set_coords(ob, co)
+    return float(np.linalg.norm(co - start, axis=1).max())

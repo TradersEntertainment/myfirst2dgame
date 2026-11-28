@@ -9,16 +9,14 @@ ledger** is generated, not written: `pipeline/design/ledger.py` → `previews/de
 
 > **Sahibi için yarım sayfa.** Her sabah bir bulmacadır ve her birinin tek bir "aha"sı vardır: bir cümlede
 > söylenebilen bir hile. Bu kitap her bulmacanın hilesini, hangi iki kuralı birbirine düşürdüğünü, önceki hangi fikri
-> büktüğünü ve kırk gün içindeki yerini yazar. Denetim betiği her çalışmada şunları sınar: hiçbir hile ikiden fazla
-> bulmacanın çekirdeği değil; her hanenin sabahının ayrı bir ahası var; ardışık iki hanenin merkez fiili aynı değil;
-> her perde yeni bir etkileşim ekliyor; son üçte birde saat değişimi var. Altı hanede de sekiz hanede de **yeşil**.
-> Bunlar etiketlerimin tutarlılığını kanıtlar, bulmacaların iyi olduğunu değil: onu **kör okurlar** söyleyecek. Dilimin
-> iki bulmacası (fırıncının "Ekşi Maya"sı ve Nebahat'ın günü "Feride'nin Fenerleri") yabancılara çözüm adımlarıyla
-> verilir; dördü beşten hileyi kendi sözleriyle söyleyemezse bulmaca yeniden yapılır. Açık söyleyeyim: "Feride'nin
-> Fenerleri" bugünkü hâliyle bir **iş turu** olmaya çok yakın (beş lamba yak); onun ahası çözümde değil, kuleden
-> görülen resimde. Bu yüzden ona bir hile önerdim (her saati, rakamı o saat olan haneden almak) ve kör okur bunu
-> sınayacak. Her sabah, eski "sayıyı kur, alışkanlığı izle, eksiği bul, saati gölgeye taşı" kalıbını başka bir yerden
-> kırar.
+> büktüğünü ve kırk gün içindeki yerini yazar; denetim betiği her çalışmada sınar (altı ve sekiz hanede **yeşil**).
+> **Yabancılar okudu (1. kör tur):** fırıncının "Ekşi Maya"sı **geçti** (beşte dördü hileyi kendi sözüyle söyledi,
+> şaşırtıcılık 4/5, sıkıcılık 1,4/5). Nebahat'ın günündeki "Feride'nin Fenerleri" **kaldı** (beşte biri; şaşırtıcılık
+> 2/5; dördü "ilk bulmacanın tekrarı" dedi): çünkü bakkalla bekçi doğru lambalarla kendiliğinden çıkıyordu, okunacak
+> bir şey kalmıyordu. Kitabın kendi kuralıyla yıldızını kaybetti ve **yürü-bak** sahnesi oldu. Yerine aday bir bulmaca
+> yazdım: **"Öbür Yarı"**: planda yalnız saatler var; kapılar kapalı; oyuncu tacın rakamını okuyup kadranın öbür
+> yarısını dolaşarak (20.00 = VIII'in kapısı, 24.00 = XII'ninki) kimin kapısını çalacağını bulur. İkinci kör turda
+> geçerse yıldızı alır. Bu denetimler etiketlerimin tutarlılığını kanıtlar; bulmacaların iyi olduğunu yabancılar söyler.
 
 ---
 
@@ -33,19 +31,21 @@ ledger** is generated, not written: `pipeline/design/ledger.py` → `previews/de
 | M4 | *Beyaz* (Meliha, Ramazan) | Make one corner of her room evening and keep her chair morning, by a quarter metre: the margin of "the nearer flame wins" is the lock. | R5.2 margin + R6.3 (her routine packs the dress) | M1's two hours in one room made a seam; here two hours in one room **fight**, and the border is a hand's width | 5 / 5 | meliha_morning.sol |
 | M5 | *Dolambaç* (İsmail, Ramazan) | People are walled by routines, not light: make both his detours read evening at two in the afternoon, one behind a door, so the only way left is past the shop. | R13 fixtures by a neighbour's hour + R4 portal | M0's routine-by-light, applied to a **neighbour** (a dark household) as a tool; the person helped is never touched by light | 6 / 5 | ismail_morning.sol |
 | M7 | *Dört Saat* (the town, 31 Oct) | Hold four hours on one street at once, one per door, none spilling onto its neighbour, so four people who never share an hour stand at their windows together, each with a clock set back. | R5.2 margin ×4 + R4 + R21 (kept lamps) | M4's margin four times + M5's dark households as players; the clocks in their hands **state** each hour (the one place same-half hours are read, BLIND_ROUND1 lesson 2) | 8 / 8 | four_hours.sol |
-| M6 | *Feride'nin Fenerleri* (Nebahat's day, 13 Nov) | His pencil plan names five hours; the town's numerals tell you whose door each is fetched from (noon is yours to strike); from the tower the lamps are a pattern of seams. | R2.2 younger gives + R16 numerals + R12 | every earlier morning used one household's hour; here the **whole dial** is the key, and the households you healed are the sources (the dark ones' doors stay shut) | 7 / 3 | feride_lamps.sol |
+| M6 | *Feride'nin Fenerleri* (Nebahat's day, 13 Nov) — **no longer a ★: walk-and-look** | (as signed) the neighbours bring the right lamps; from the tower the five lamps are a pattern of seams | R2.2 + R12 | — | 3 (design 7) / 3 | blind round 1: trick stated **1/5**, surprise 2.0, fair 3.6, dull 3.2 |
+| *M6b* | ***Öbür Yarı* (candidate ★, day 39)** | His plan lists only hours and nobody brings a flame unasked: read each door's crown and go round the other lap of the dial to know whose fire carries the hour (20.00 is the door of VIII, 24.00 the door of XII); what the town cannot give, strike yourself. | R22 öbür yarı + R12 the numerals + R1 match | M7 read four hours from clocks in people's hands; here the hours are read off the town's own doors, on the lap the plan does not say | 6 / 4 | feride_lamps_b.sol; blind round 2 |
 | *S1* | *Hah!* (Hilmi, stretch) | Beat his wife's dawn habit at his own bench with a nearer lamp lit at seven in the evening, before she comes for him at eleven. | R5.2 nearest + R3.4 per-entry anchor | M4's nearer-wins used to **win** rather than to split; the deadline is a person's walk | 5 / 4 | hilmi_morning.sol |
 | *S2* | *İlk Sayfa* (Saniye, stretch) | Let her light her own lamp, then give it your hour: rekindled, her own flame keeps the night of the page. | R1.4 rekindle + R3.5 hysteresis | every earlier morning fought a person's flame; here you **let it be lit** and change its hour | 7 / 6 | saniye_morning.sol |
 
-Novelty and difficulty are my design steps (1–10), drawn in `previews/design/novelty_curve.png`. Difficulty drops
-deliberately at M6 (day 39: the last morning before the finale is a gathering of the town, not a wall).
+Novelty and difficulty are my design steps (1–10); after a blind round the strangers' surprise score moves the novelty (M6: 7 → 3 at surprise 2.0 of 5; M1 stays at 2, its place on the curve, with surprise 4.0 of 5), drawn in `previews/design/novelty_curve.png`. Difficulty drops
+deliberately on day 39 (the last morning before the finale is the town, not a wall).
 
-**Check results (`ledger.py`, 2026-11-28):** six: 8 puzzles, 8 distinct tricks; every household morning a distinct
-aha; no two consecutive share a centre verb; act P adds *pool drives routine*, act I *light freezes time, midnight,
-noon*, act II *margin lock, neighbour's routine as a wall*, act III *four at once with the clock change, the town as
-sources*; the last third carries the clock change (M7). Eight: 10 puzzles, 10 tricks, same passes; **R5.2 (nearest
-wins) is the rule family of three puzzles (M4, S1, M7): at the edge**. The tricks differ (split / win / four at
-once), but a reader may call them "the distance puzzles". That is what the aha test is for. 0 FAIL, 0 WARN.
+**Check results (`ledger.py`, closing pass 2026-11-28):** run on the **signed stars** (M6 out) and again **with the
+candidate** M6b. Six: 7 stars, 7 distinct tricks (8 and 8 with M6b); every household morning a distinct aha; no two
+consecutive share a centre verb; act P adds *pool drives routine*, act I *light freezes time, midnight, noon*, act II
+*margin lock, neighbour's routine as a wall*, act III *four at once with the clock change* (+ *the town's dial read on
+both laps* with M6b); the last third carries the clock change (M7). Eight: 9 stars (10 with M6b), same passes; **R5.2
+(nearest wins) carries three puzzles (M4, S1, M7): at the edge**. 0 FAIL, 0 WARN. At six, Nebahat's day has **no ★
+until M6b passes**: her household's aha is then only her reunion's hidden gate (SEAMS), which is honest but thin.
 
 ## 2. How each household breaks entry A's loop
 
@@ -58,7 +58,8 @@ Entry A's loop is *set the sky to a number, watch the routine, find what is miss
 - **M4** finds no hour at all: it finds a **distance**.
 - **M5** never touches the person with light: it changes a **neighbour's** hour.
 - **M7** runs **four** routines at once; the reward is a picture of the town.
-- **M6** watches no routine: the hours come from the plan and the **dial**, and the shade is the whole square at dusk.
+- **M6b** watches no routine and carries nothing into shade: the solve is **reading** the town's numerals on the lap the
+  plan does not say (M6 as signed broke the loop only by being an errand).
 
 ## 3. What makes a morning survive BLIND_ROUND1
 
@@ -77,27 +78,47 @@ The first blind round of the mechanic taught three things that every morning abo
 
 **The rule (AD-05, binding):** a puzzle that two reviewers call "fair but dull" is reworked once; called it again, it
 is cut. The reviewers are (a) the blind aha readers (the "was it dull?" question), (b) the owner's playtest at M3.
-- **M6 *Feride'nin Fenerleri*** is the one most at risk: as signed it is a collection (five lamps, the lineage
-  "staging only"); its aha is a **picture** (the pattern of seams from the tower), not a solve. My rework, already in
-  the ledger: the hours are fetched by **reading the dial**, i.e. each lamp's hour from the house whose numeral it is
-  (06 → the 6, 20 → the 8, 24 → the 12; noon struck by her own hand), so the town's numerals become the key on the
-  last morning. At six (P-10) the 6's door stays shut and she lights its two lamps herself: the dial reading then
-  carries a cost (a door that does not open). If the blind readers still cannot state a trick, it is cut **as a
-  puzzle** and kept as a walk-and-look beat (no ★), which it would honestly be.
+- **M6 *Feride'nin Fenerleri*: the rule has been applied.** As signed it was a collection, and its aha a picture. Blind
+  round 1 (`previews/design/blind/round1/SCORES.md`): the trick (matching each lamp's hour to the house of that number)
+  was stated by **1 of 5** readers (2 with a half); surprise 2/5 from all five; 4 of 5 called it a rerun of M1's
+  tortoise move ("practice of a learned mechanic", "a gentler, more mechanical rerun"). The cause is in the strip: the
+  grocer and the watchman **walked out with the right lamps**, so nothing was read. By this section as written, M6 is
+  **cut as a puzzle** and kept as a walk-and-look beat (no ★): the lamps are still lit and the picture from the tower
+  still happens, as the day-39 gathering it honestly is.
+- **M6b *Öbür Yarı* (new candidate ★, not a re-run of M6).** The plan lists only hours, no names; the doors stay shut;
+  after dark each crown throws its number on the wall; the player must read 20.00 as **eight on the other lap** and knock
+  under VIII, 24.00 as twelve and knock under XII; the VI door stays shut (P-10: at six, Hilmi's household is dark) and
+  she strikes 06.00 herself, noon too; sunset comes from his lantern. **No tortoise** (the reuse the readers named). It
+  is the only morning whose solve is the other lap (R22), which hours one to five teach and nothing else asks.
+  It gets the ★ only if blind round 2 passes it.
 - **M3's kiosk half** (the stub falling from a coat by a kept midnight) is the same trick as M0 (a pool changes a
   routine) and is not counted as M3's aha; the noon escort is.
 
 ## 5. The aha test (blind, run by the director's workflow)
 
-`/tmp/q7_vfwtco`: `page.txt` (the rules a player knows by then, no names), `1.txt` (M1 as a solve strip), `2.txt` (M6
-as a solve strip). Open questions first ("what happened?"), then "the one idea in one sentence", then "surprising?
-fair? dull?" (1–5 each). **Pass rule, written before any answer:** a puzzle passes when ≥ 4 of 5 readers state its
-trick in their own words. M1's trick is stated when a sentence names both (a) taking the crock **out of** the lamp's
-light / the room so that time passes for it, and (b) bringing **the 4 a.m.** into the room (with the tortoise) so the
-baker is there; (a) alone counts as half and does not pass. M6's trick is stated when a sentence names **matching each
-lamp's hour to the house of that number** (or "the hours come from the neighbours whose numbers they are"); "lighting
-five lamps at the right hours" does not pass. Two puzzles whose sentences are the same for ≥ 3 readers fail together.
-"Dull" ≥ 4 (of 5) from ≥ 3 readers counts as one "fair but dull" verdict for the cut rule.
+**Round 1** (`/tmp/q7_vfwtco`; answers filed verbatim in `previews/design/blind/round1/aha.json`, scored in
+`SCORES.md` there). `page.txt` (the rules a player knows by then, no names), `1.txt` (M1 as a solve strip), `2.txt` (M6).
+**Pass rule, written before any answer:** a puzzle passes when ≥ 4 of 5 readers state its trick in their own words.
+M1's trick is stated when a sentence names both (a) taking the crock **out of** the lamp's light so that time passes for
+it, and (b) bringing **the 4 a.m.** into the room so the baker is there; (a) alone is a half and does not pass. M6's
+trick is stated when a sentence names **matching each lamp's hour to the house of that number**; "lighting five lamps at
+the right hours" does not pass. Two puzzles whose sentences are the same for ≥ 3 readers fail together. "Dull" ≥ 4 from
+≥ 3 readers counts as one "fair but dull" verdict.
+**Result:** **M1 PASS 4/5** (surprise 4.0, fair 3.8, dull 1.4). **M6 FAIL 1/5** (surprise 2.0, fair 3.6, dull 3.2); no
+"fair but dull" verdict (dull ≥ 4 from one reader). The readers' best words: M1, "Reading 'dead' as 'stuck at 3 a.m.' is
+a real turn"; M6, "It is mostly a matching job: pair each hour with its obvious source." Two rules on the page were wrong
+and cost fairness: rule 4 said the sky never goes past sunrise (R19 blocks only crossing sunrise forward), rule 8 never
+taught the other lap (the grocer's lamp burned at 8 p.m.). Both are corrected in round 2's page.
+
+**Round 2** (`/tmp/q7_ukayoa`; packet `pipeline/design/blind/packets/aha2/`): the corrected page (rule 4 states the
+tooth; rule 8 teaches both laps; rule 1 adds that a flame lit from a flame carries its hour), `1.txt` M1 unchanged,
+`2.txt` **M6b**. **Pass rule, written before any answer:** M1 as above (a re-check under the corrected page). **M6b counts
+when the sentence names reading the doors' numbers to know whose flame carries each hour (20 → the eight's door, or 24 →
+the twelve's, or "the hours are the house numbers on the other lap")**; "light each lamp from a flame of its hour"
+without the doors' numbers does not count. Pass at ≥ 4/5. Further, M6b fails if ≥ 3 readers call it the same idea as
+puzzle 1 (Q6), and the identical-statement and "fair but dull" rules stand. If M6b fails, Nebahat's day keeps no ★ and
+the director decides between a third attempt and none (the cut rule allows one rework; M6b is a new puzzle, not M6
+reworked, so this is its only round).
 
 ## 6. What waits on others
 

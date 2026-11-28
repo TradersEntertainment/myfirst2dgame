@@ -5,87 +5,124 @@
 ```
 == MORNINGS — puzzle ledger: 0 FAIL, 0 WARN ==
       scene-data ledger rows found: 0 (design rows used for the rest)
-      -- six: M0 > M1 > M2 > M3 > M4 > M5 > M7 > M6 --
-PASS  six: no trick is the core of more than two puzzles (8 distinct tricks in 8 puzzles)
-PASS  six: every household morning has a distinct aha
-PASS  six: no two consecutive mornings share a centre verb
-PASS  six: act P adds pool_drives_routine
-PASS  six: act I adds light_freezes_time, midnight_mixed, noon_mixed
-PASS  six: act II adds margin_lock, neighbour_routine_as_wall
-PASS  six: act III adds simultaneous_four_and_clock_change, town_as_sources
-PASS  six: the last third carries a noon/midnight/sahur/clock-change interaction: M7
-      -- eight: M0 > M1 > M2 > M3 > M4 > S1 > M5 > M7 > S2 > M6 --
-PASS  eight: no trick is the core of more than two puzzles (10 distinct tricks in 10 puzzles)
+      -- six (signed stars): M0 > M1 > M2 > M3 > M4 > M5 > M7 --
+        not a star (walk-and-look): M6
+PASS  six (signed stars): no trick is the core of more than two puzzles (7 distinct tricks in 7 puzzles)
+PASS  six (signed stars): every household morning has a distinct aha
+PASS  six (signed stars): no two consecutive mornings share a centre verb
+PASS  six (signed stars): act P adds pool_drives_routine
+PASS  six (signed stars): act I adds light_freezes_time, midnight_mixed, noon_mixed
+PASS  six (signed stars): act II adds margin_lock, neighbour_routine_as_wall
+PASS  six (signed stars): act III adds simultaneous_four_and_clock_change
+PASS  six (signed stars): the last third carries a noon/midnight/sahur/clock-change interaction: M7
+      -- eight (signed stars): M0 > M1 > M2 > M3 > M4 > S1 > M5 > M7 > S2 --
+        not a star (walk-and-look): M6
+PASS  eight (signed stars): no trick is the core of more than two puzzles (9 distinct tricks in 9 puzzles)
         rule family R5.2 carries 3 puzzles (M4, S1, M7): at the edge
-PASS  eight: every household morning has a distinct aha
-PASS  eight: no two consecutive mornings share a centre verb
-PASS  eight: act P adds pool_drives_routine
-PASS  eight: act I adds light_freezes_time, midnight_mixed, noon_mixed
-PASS  eight: act II adds anchor_per_entry, margin_lock, neighbour_routine_as_wall
-PASS  eight: act III adds rekindle_routine_flame, simultaneous_four_and_clock_change, town_as_sources
-PASS  eight: the last third carries a noon/midnight/sahur/clock-change interaction: M7
+PASS  eight (signed stars): every household morning has a distinct aha
+PASS  eight (signed stars): no two consecutive mornings share a centre verb
+PASS  eight (signed stars): act P adds pool_drives_routine
+PASS  eight (signed stars): act I adds light_freezes_time, midnight_mixed, noon_mixed
+PASS  eight (signed stars): act II adds anchor_per_entry, margin_lock, neighbour_routine_as_wall
+PASS  eight (signed stars): act III adds rekindle_routine_flame, simultaneous_four_and_clock_change
+PASS  eight (signed stars): the last third carries a noon/midnight/sahur/clock-change interaction: M7
+      -- six + candidates: M0 > M1 > M2 > M3 > M4 > M5 > M7 > M6b --
+        not a star (walk-and-look): M6
+PASS  six + candidates: no trick is the core of more than two puzzles (8 distinct tricks in 8 puzzles)
+PASS  six + candidates: every household morning has a distinct aha
+PASS  six + candidates: no two consecutive mornings share a centre verb
+PASS  six + candidates: act P adds pool_drives_routine
+PASS  six + candidates: act I adds light_freezes_time, midnight_mixed, noon_mixed
+PASS  six + candidates: act II adds margin_lock, neighbour_routine_as_wall
+PASS  six + candidates: act III adds simultaneous_four_and_clock_change, town_dial_read_both_laps
+PASS  six + candidates: the last third carries a noon/midnight/sahur/clock-change interaction: M7
+      -- eight + candidates: M0 > M1 > M2 > M3 > M4 > S1 > M5 > M7 > S2 > M6b --
+        not a star (walk-and-look): M6
+PASS  eight + candidates: no trick is the core of more than two puzzles (10 distinct tricks in 10 puzzles)
+        rule family R5.2 carries 3 puzzles (M4, S1, M7): at the edge
+PASS  eight + candidates: every household morning has a distinct aha
+PASS  eight + candidates: no two consecutive mornings share a centre verb
+PASS  eight + candidates: act P adds pool_drives_routine
+PASS  eight + candidates: act I adds light_freezes_time, midnight_mixed, noon_mixed
+PASS  eight + candidates: act II adds anchor_per_entry, margin_lock, neighbour_routine_as_wall
+PASS  eight + candidates: act III adds rekindle_routine_flame, simultaneous_four_and_clock_change, town_dial_read_both_laps
+PASS  eight + candidates: the last third carries a noon/midnight/sahur/clock-change interaction: M7
+      blind round 1 M1: trick stated 4/5; surprise 4.0, fair 3.8, dull 1.4 (of 5): PASS
+      blind round 1 M6: trick stated 1/5 (2/5 with a half); surprise 2.0, fair 3.6, dull 3.2 (of 5): FAIL
       wrote previews/design/puzzle_ledger.json, puzzle_ledger.md, novelty_curve.png
 ```
 
 ## evenings: GREEN
 
 ```
-== EVENINGS — escalation map and transit: 0 FAIL, 0 WARN ==
-      -- six households: E01 > E02 > E03 > E04 > E05 > E06 > E07 > E08 > E09 > E10 > E11 > E12 > E13 --
-PASS  six: no two consecutive evenings share a centrepiece (13 evenings)
+== EVENINGS — escalation map and transit: 0 FAIL, 11 WARN ==
+      -- six households: E01 > E02 > E03 > E04 > E06 > E07 > E08 > E09 > E10 > E11 > E12 > E13 --
+PASS  six: no two consecutive evenings share a centrepiece (12 evenings)
         same household two evenings running: E01 -> E02 (rahmi); centrepieces HUNGER_ROOF / LEAD_DAWN
         same household two evenings running: E03 -> E04 (cevdet); centrepieces WRAP_OWN_GIFT / SLEEPER_VS_DRAPE
-        same household two evenings running: E04 -> E05 (cevdet); centrepieces SLEEPER_VS_DRAPE / QUIET_BUS
-        same household two evenings running: E05 -> E06 (cevdet); centrepieces QUIET_BUS / AMBUSH_CELL
+        same household two evenings running: E04 -> E06 (cevdet); centrepieces SLEEPER_VS_DRAPE / AMBUSH_CELL
         same household two evenings running: E07 -> E08 (hayri); centrepieces PATROL_CAPS_X_DRAPE / RACE_SILENCE
 PASS  six: act I adds 22 never-seen combinations: carry_morning_hour, dawn_island, drape_first_seen, escort, evening_fire_danger, gurup_seam_turned_back, hunger_gulp, midnight_mixed, morning_choice_has_a_night_cost, morning_fire_is_safe, near_miss, patrol_caps, plan_day_ahead, race_to_a_station, silence, stake_made_real, two_wants_across_hours, two_wants_crossing, unbolt_while_leading, want_on_a_timetable, whole_houses_let_pass, wrap
 PASS  six: act II adds 7 never-seen combinations: crowd_after_iftar, follower_kills_light, order_dependent_crossing, pin_as_ambush, reverse_lead_forks, sahur_drum_living, speed_early_turn
-PASS  six: act III adds 10 never-seen combinations: dark_figures_walk, girl_1717_walk, held_breath_out, one_breath_whole_street, outage_only_flames, pins_as_cover, the_town_plays_with_her, town_lights_its_own_fires, unliftable_checkswing, windows_leap_an_hour
-PASS  six: the last third has new play: dark_figures_walk, girl_1717_walk, held_breath_out, one_breath_whole_street, outage_only_flames, pins_as_cover, the_town_plays_with_her, town_lights_its_own_fires, unliftable_checkswing, windows_leap_an_hour
-      -- eight households: E01 > E02 > E03 > E04 > E05 > E06 > E07 > E08 > E09 > EH > E10 > E11 > ES > E12 > E13 --
-PASS  eight: no two consecutive evenings share a centrepiece (15 evenings)
+PASS  six: act III adds 11 never-seen combinations: dark_figures_walk, door_to_door_fire, girl_1717_walk, held_breath_out, one_breath_whole_street, outage_only_flames, pins_as_cover, the_town_plays_with_her, town_lights_its_own_fires, unliftable_checkswing, windows_leap_an_hour
+PASS  six: the last third has new play: dark_figures_walk, door_to_door_fire, girl_1717_walk, held_breath_out, one_breath_whole_street, outage_only_flames, pins_as_cover, the_town_plays_with_her, town_lights_its_own_fires, unliftable_checkswing, windows_leap_an_hour
+      -- eight households: E01 > E02 > E03 > E04 > E06 > E07 > E08 > E09 > EH > E10 > E11 > ES > E12 > E13 --
+PASS  eight: no two consecutive evenings share a centrepiece (14 evenings)
         same household two evenings running: E01 -> E02 (rahmi); centrepieces HUNGER_ROOF / LEAD_DAWN
         same household two evenings running: E03 -> E04 (cevdet); centrepieces WRAP_OWN_GIFT / SLEEPER_VS_DRAPE
-        same household two evenings running: E04 -> E05 (cevdet); centrepieces SLEEPER_VS_DRAPE / QUIET_BUS
-        same household two evenings running: E05 -> E06 (cevdet); centrepieces QUIET_BUS / AMBUSH_CELL
+        same household two evenings running: E04 -> E06 (cevdet); centrepieces SLEEPER_VS_DRAPE / AMBUSH_CELL
         same household two evenings running: E07 -> E08 (hayri); centrepieces PATROL_CAPS_X_DRAPE / RACE_SILENCE
 PASS  eight: act I adds 22 never-seen combinations: carry_morning_hour, dawn_island, drape_first_seen, escort, evening_fire_danger, gurup_seam_turned_back, hunger_gulp, midnight_mixed, morning_choice_has_a_night_cost, morning_fire_is_safe, near_miss, patrol_caps, plan_day_ahead, race_to_a_station, silence, stake_made_real, two_wants_across_hours, two_wants_crossing, unbolt_while_leading, want_on_a_timetable, whole_houses_let_pass, wrap
 PASS  eight: act II adds 9 never-seen combinations: crowd_after_iftar, first_rain, follower_kills_light, lead_by_a_living_person, order_dependent_crossing, pin_as_ambush, reverse_lead_forks, sahur_drum_living, speed_early_turn
-PASS  eight: act III adds 12 never-seen combinations: dark_figures_walk, girl_1717_walk, held_breath_out, one_breath_whole_street, outage_only_flames, pins_as_cover, put_light_out_as_play, the_town_plays_with_her, town_lights_its_own_fires, two_halves_opposed, unliftable_checkswing, windows_leap_an_hour
-PASS  eight: the last third has new play: dark_figures_walk, girl_1717_walk, held_breath_out, one_breath_whole_street, outage_only_flames, pins_as_cover, put_light_out_as_play, the_town_plays_with_her, town_lights_its_own_fires, two_halves_opposed, unliftable_checkswing, windows_leap_an_hour
+PASS  eight: act III adds 13 never-seen combinations: dark_figures_walk, door_to_door_fire, girl_1717_walk, held_breath_out, one_breath_whole_street, outage_only_flames, pins_as_cover, put_light_out_as_play, the_town_plays_with_her, town_lights_its_own_fires, two_halves_opposed, unliftable_checkswing, windows_leap_an_hour
+PASS  eight: the last third has new play: dark_figures_walk, door_to_door_fire, girl_1717_walk, held_breath_out, one_breath_whole_street, outage_only_flames, pins_as_cover, put_light_out_as_play, the_town_plays_with_her, town_lights_its_own_fires, two_halves_opposed, unliftable_checkswing, windows_leap_an_hour
       -- per evening (both counts) --
-      E01 Hunger (2004-10-07, core): 25 min; action 115 s (8 %); walkers: rahmi (station on the roof); cevdet (short loop, seen at 21:00)
+      E01 Hunger (2004-10-07, core): 25 min; iron 255 s = authored 115 + default lane 140 (4 crossings) = 17 %; walkers: rahmi (station on the roof); cevdet (short loop, seen at 21:00)
+WARN  E01: iron 17 % of the evening, under the 25 % target
 PASS  E01: first meeting at 18:45 is after local sunset 18:44 (V34)
-      E02 Down the Stair (2004-10-08, core): 20 min; action 20 s (2 %); walkers: rahmi (calmed, follows); cevdet (short loop passes the square, reaches for nothing: her fire is morning)
+      E02 Down the Stair (2004-10-08, core): 10 min; iron 90 s = authored 20 + default lane 70 (2 crossings) = 15 %; walkers: rahmi (calmed, follows); cevdet (short loop passes the square, reaches for nothing: her fire is morning)
+WARN  E02: iron 15 % of the evening, under the 25 % target
 PASS  E02: escort 28 m = 18 s, under the 30 s cap
-      E03 The Wrap (2004-10-09, core): 8 min; action 25 s (5 %); walkers: cevdet (short loop: his door to the workshop door)
+      E03 The Wrap (2004-10-09, core): 8 min; iron 95 s = authored 25 + default lane 70 (2 crossings) = 20 %; walkers: cevdet (short loop: his door to the workshop door)
+WARN  E03: iron 20 % of the evening, under the 25 % target
 PASS  E03: first meeting at 18:45 is after local sunset 18:41 (V34)
-      E04 The Night Ledger (night) (2004-10-09, core): 15 min; action 22 s (2 %); walkers: meliha (down her stair 20:30-22:30, drapes); cevdet's sleepwalker (his morning half)
-      E05 The Sunday Dolmuş (2004-10-10, core): 10 min; action 0 s (0 %); walkers: cevdet (the full round, six doors); meliha (20:30-22:30)
-      E06 The Ambush (the seventh day) (2004-10-12, core): 20 min; action 95 s (8 %); walkers: cevdet (round); meliha (from 20:30)
+      E04 The Night Ledger (night) (2004-10-09, core): 15 min; iron 127 s = authored 22 + default lane 105 (3 crossings) = 14 %; walkers: meliha (down her stair 20:30-22:30, drapes); cevdet's sleepwalker (his morning half)
+WARN  E04: iron 14 % of the evening, under the 25 % target
+      E05 The Sunday Dolmuş: CUT (folded into E06 (blind round 1: E06 called a repeat of E05 by 5/5); the 19:30 dolmus moves to E06 dusk, the round is first seen while it is played)
+      E06 The Ambush (the seventh day) (2004-10-12, core): 22 min; iron 235 s = authored 95 + default lane 140 (4 crossings) = 18 %; walkers: cevdet (round); meliha (from 20:30)
+WARN  E06: iron 18 % of the evening, under the 25 % target
 PASS  E06: escort 30 m = 19 s, under the 30 s cap
-      E07 The Patrol (2004-10-13, core): 10 min; action 30 s (5 %); walkers: hayri (patrol, 23:30-01:30); meliha's cloths still on the street lamps from 21:00 (she is at her landing)
+      E07 The Patrol (2004-10-13, core): 10 min; iron 135 s = authored 30 + default lane 105 (3 crossings) = 22 %; walkers: hayri (patrol, 23:30-01:30); meliha's cloths still on the street lamps from 21:00 (she is at her landing)
+WARN  E07: iron 22 % of the evening, under the 25 % target
 PASS  E07: first meeting at 23:30 is after local sunset 18:35 (V34)
-      E08 The Whistle (2004-10-14, core): 20 min; action 145 s (12 %); walkers: hayri (patrol; whistle station at the bus stop); the first sahur drum, far off (night 14/15)
+      E08 The Whistle (2004-10-14, core): 20 min; iron 250 s = authored 145 + default lane 105 (3 crossings) = 21 %; walkers: hayri (patrol; whistle station at the bus stop); the first sahur drum, far off (night 14/15)
+WARN  E08: iron 21 % of the evening, under the 25 % target
 PASS  E08: escort 108 m = 68 s, broken by 5 decisions/authored looks into stretches of ~11 s
-      E09 After the Fast Is Broken (2004-10-19, core): 13 min; action 100 s (13 %); walkers: meliha (20:30-22:30); the crowd home from the night prayer (the living); ismail stands at the shutter from 01:30 (later)
+      E09 After the Fast Is Broken (2004-10-19, core): 13 min; iron 205 s = authored 100 + default lane 105 (3 crossings) = 26 %; walkers: meliha (20:30-22:30); the crowd home from the night prayer (the living); ismail stands at the shutter from 01:30 (later)
+PASS  E09: iron 26 % (target 25 %)
 PASS  E09: escort 95 m = 59 s, broken by 5 decisions/authored looks into stretches of ~10 s
-      EH Arm in Arm (2004-10-21, stretch): 13 min; action 30 s (4 %); walkers: hilmi (no verb); Fatma carrying her lamp (the living)
+      EH Arm in Arm (2004-10-21, stretch): 13 min; iron 100 s = authored 30 + default lane 70 (2 crossings) = 13 %; walkers: hilmi (no verb); Fatma carrying her lamp (the living)
+WARN  EH: iron 13 % of the evening, under the 25 % target
 PASS  EH: escort 40 m = 25 s, under the 30 s cap
-      E10 Before Dawn, in Ramadan (2004-10-24, core): 13 min; action 95 s (12 %); walkers: ismail (from 01:30, speed); the sahur drum and Hayri's lantern (the living, 02:45-03:15); if Meliha is not yet whole: her loop was cut at x 38 by the day lamps laid for his forks
+      E10 Before Dawn, in Ramadan (2004-10-24, core): 13 min; iron 200 s = authored 95 + default lane 105 (3 crossings) = 26 %; walkers: ismail (from 01:30, speed); the sahur drum and Hayri's lantern (the living, 02:45-03:15); if Meliha is not yet whole: her loop was cut at x 38 by the day lamps laid for his forks
+PASS  E10: iron 26 % (target 25 %)
 PASS  E10: escort 26 m = 16 s, under the 30 s cap
-      E11 The Clocks Go Back (2004-10-31, town): 15 min; action 130 s (14 %); walkers: from this night the dark households' figures walk (Kevser 21:30-23:30, Selahattin & Gülten 22:30-00:30, Kemal 02:30-04:30; at six also Hilmi and Saniye); the girl at 05:17 (cannot be lifted)
-      ES Light and Dark (2004-11-03, stretch): 15 min; action 80 s (9 %); walkers: saniye (freeze: moves only in darkness); her sleepwalker (moves only in light)
+      E11 The Clocks Go Back (2004-10-31, town): 15 min; iron 200 s = authored 130 + default lane 70 (2 crossings) = 22 %; walkers: from this night the dark households' figures walk (Kevser 21:30-23:30, Selahattin & Gülten 22:30-00:30, Kemal 02:30-04:30; at six also Hilmi and Saniye); the girl at 05:17 (cannot be lifted)
+WARN  E11: iron 22 % of the evening, under the 25 % target
+      ES Light and Dark (2004-11-03, stretch): 15 min; iron 150 s = authored 80 + default lane 70 (2 crossings) = 17 %; walkers: saniye (freeze: moves only in darkness); her sleepwalker (moves only in light)
+WARN  ES: iron 17 % of the evening, under the 25 % target
 PASS  ES: escort 20 m = 12 s, under the 30 s cap
-      E12 The Power Goes Out (2004-11-04, town): 15 min; action 130 s (14 %); walkers: the dark households' figures (cannot be calmed: the cloth lifts to the shoulders and falls back); the girl at 17:17 (blue door to the bus stop)
+      E12 The Power Goes Out (2004-11-04, town): 15 min; iron 235 s = authored 130 + default lane 105 (3 crossings) = 26 %; walkers: the dark households' figures (cannot be calmed: the cloth lifts to the shoulders and falls back); the girl at 17:17 (blue door to the bus stop)
+PASS  E12: iron 26 % (target 25 %)
 PASS  E12: first meeting at 17:40 is after local sunset 17:07 (V34)
-      E13 The Last Run (2004-11-13, core): 15 min; action 150 s (17 %); walkers: the dark households' figures (pinned by the healed houses); the girl on the child's stool (not walking)
+      E13 The Last Run (2004-11-13, core): 15 min; iron 150 s = authored 150 + default lane 0 (0 crossings) = 17 %; walkers: the dark households' figures (pinned by the healed houses); the girl on the child's stool (not walking)
+WARN  E13: iron 17 % of the evening, under the 25 % target
 ```
 
 ## seams: RED
 
 ```
-== SEAMS — reunion table and paper solves: 1 FAIL, 1 WARN ==
+== SEAMS — reunion table and paper solves: 1 FAIL, 3 WARN ==
       -- 1. the table rule (no two consecutive reunions share flame source AND threshold type) --
 PASS  table rule (flame source + threshold type) holds for six (build order of play): rahmi > cevdet > hayri > meliha > ismail > nebahat > lale
 PASS  table rule (flame source + threshold type) holds for six, Ramazan order ismail-meliha: rahmi > cevdet > hayri > ismail > meliha > nebahat > lale
@@ -95,6 +132,19 @@ PASS  table rule (flame source + threshold type) holds for eight, Ramazan order 
 PASS  table rule (flame source + threshold type) holds for eight, Ramazan order meliha-ismail-hilmi: rahmi > cevdet > hayri > meliha > ismail > hilmi > saniye > nebahat > lale
 PASS  table rule (flame source + threshold type) holds for eight, Ramazan order ismail-hilmi-meliha: rahmi > cevdet > hayri > ismail > hilmi > meliha > saniye > nebahat > lale
 PASS  table rule (flame source + threshold type) holds for eight, Ramazan order ismail-meliha-hilmi: rahmi > cevdet > hayri > ismail > meliha > hilmi > saniye > nebahat > lale
+      -- 1b. what the hands do (act verb classes) --
+PASS  act verb classes differ between consecutive reunions in six (build order of play): rahmi:lay > cevdet:count > hayri:undo > meliha:hold > ismail:lay > nebahat:pour > lale:wind
+PASS  act verb classes differ between consecutive reunions in six, Ramazan order ismail-meliha: rahmi:lay > cevdet:count > hayri:undo > ismail:lay > meliha:hold > nebahat:pour > lale:wind
+WARN  eight, Ramazan order hilmi-meliha-ismail: ismail -> saniye both end by placing an object (lay_paper, give_watch)
+PASS  act verb classes differ between consecutive reunions in eight, Ramazan order hilmi-meliha-ismail: rahmi:lay > cevdet:count > hayri:undo > hilmi:throw > meliha:hold > ismail:lay > saniye:give > nebahat:pour > lale:wind
+PASS  act verb classes differ between consecutive reunions in eight, Ramazan order hilmi-ismail-meliha: rahmi:lay > cevdet:count > hayri:undo > hilmi:throw > ismail:lay > meliha:hold > saniye:give > nebahat:pour > lale:wind
+WARN  eight, Ramazan order meliha-hilmi-ismail: ismail -> saniye both end by placing an object (lay_paper, give_watch)
+PASS  act verb classes differ between consecutive reunions in eight, Ramazan order meliha-hilmi-ismail: rahmi:lay > cevdet:count > hayri:undo > meliha:hold > hilmi:throw > ismail:lay > saniye:give > nebahat:pour > lale:wind
+PASS  act verb classes differ between consecutive reunions in eight, Ramazan order meliha-ismail-hilmi: rahmi:lay > cevdet:count > hayri:undo > meliha:hold > ismail:lay > hilmi:throw > saniye:give > nebahat:pour > lale:wind
+PASS  act verb classes differ between consecutive reunions in eight, Ramazan order ismail-hilmi-meliha: rahmi:lay > cevdet:count > hayri:undo > ismail:lay > hilmi:throw > meliha:hold > saniye:give > nebahat:pour > lale:wind
+PASS  act verb classes differ between consecutive reunions in eight, Ramazan order ismail-meliha-hilmi: rahmi:lay > cevdet:count > hayri:undo > ismail:lay > meliha:hold > hilmi:throw > saniye:give > nebahat:pour > lale:wind
+PASS  5 of 7 core reunions are not "place an object" (need >= 3): cevdet (count), hayri (undo), meliha (hold), nebahat (pour), lale (wind)
+PASS  no two reunions of one act share morning source + sky turn + act kind
       -- 2. paper solves (geometry R12.1/R20.1 + real sky V30, canon dates) --
 PASS  rahmi: paper solve holds
         seam exists (2075 samples); threshold to seam: 0.01 m at chest, 0.45 m at ground (R20.1b <= 1.0)
@@ -146,10 +196,43 @@ PASS  nebahat@2004-10-30: fails as designed (the hidden gate)
         V30a: evening flame 18:47 goes QUIET inside the window at 18:33-18:44
         V30b: evening flame band 4 = a sky band in the window; authored True: allowed
       lale: not modelled here (finale/real sun)
-      hilmi: not modelled here (stretch/dark: no coordinates in a signed file yet)
-      saniye: not modelled here (stretch/dark: no coordinates in a signed file yet)
-      kemal_kevser: not modelled here (stretch/dark: no coordinates in a signed file yet)
-      selahattin_gulten: not modelled here (stretch/dark: no coordinates in a signed file yet)
+      hilmi: coordinates are this package's placement [P]: [P] flame point hand + 0.9 m at the step; HOUSEHOLDS gives reach 1.5
+PASS  hilmi: paper solve holds
+        seam exists (2849 samples); threshold to seam: 0.07 m at chest, 0.88 m at ground (R20.1b <= 1.0)
+        a figure can stand on it at chest y 1.20, x 13.10..13.76; nearest to the threshold 0.10 m (R20.1d <= 1.2)
+        window on 2004-10-21: gurup 2nd half 18:24-18:54 (sunset 18:24)
+        V30b: evening flame band 4 = a sky band in the window; authored True: allowed
+        turn backward from 19:00 round past sunset to 18:54: no quiet gap
+      saniye: coordinates are this package's placement [P]: [P] where she stops (R12.5); reach 1.5 from HOUSEHOLDS
+PASS  saniye: paper solve holds
+        seam exists (2849 samples); threshold to seam: 0.07 m at chest, 0.88 m at ground (R20.1b <= 1.0)
+        a figure can stand on it at chest y 1.20, x 50.10..50.76; nearest to the threshold 0.10 m (R20.1d <= 1.2)
+        window on 2004-11-04: tan 06:13-06:46 (civil dawn to the tooth)
+        V30b: evening flame band 0 against sky bands [2]: contrast holds
+        turn forward from 02:30 to the tooth to 06:13: no quiet gap
+        forward turn stops at the tooth (R19): the window is entered by the catch
+      kemal_kevser: coordinates are this package's placement [P]: [P] HOUSEHOLDS gives the wall at x 33 and the three lamps, not their points
+PASS  kemal_kevser: paper solve holds
+        seam exists (5609 samples); threshold to seam: 0.03 m at chest, 0.10 m at ground (R20.1b <= 1.0)
+        a figure can stand on it at chest y 1.20, x 32.44..32.96; nearest to the threshold 0.04 m (R20.1d <= 1.2)
+        window on 2004-11-08: tan 06:17-06:50 (civil dawn to the tooth)
+        V30b: evening flame band 0 against sky bands [2]: contrast holds
+        turn forward from 04:30 to the tooth to 06:17: no quiet gap
+        forward turn stops at the tooth (R19): the window is entered by the catch
+PASS  kemal_kevser (right curtain): paper solve holds
+        seam exists (5609 samples); threshold to seam: 0.03 m at chest, 0.10 m at ground (R20.1b <= 1.0)
+        a figure can stand on it at chest y 1.20, x 33.04..33.56; nearest to the threshold 0.04 m (R20.1d <= 1.2)
+        window on 2004-11-08: tan 06:17-06:50 (civil dawn to the tooth)
+        V30b: evening flame band 0 against sky bands [2]: contrast holds
+        turn forward from 04:30 to the tooth to 06:17: no quiet gap
+        forward turn stops at the tooth (R19): the window is entered by the catch
+      selahattin_gulten: coordinates are this package's placement [P]: [P] HOUSEHOLDS gives the front window (66.5, 0); the lamp points are placed by this package
+PASS  selahattin_gulten: paper solve holds
+        seam exists (2568 samples); threshold to seam: 0.02 m at chest, 0.73 m at ground (R20.1b <= 1.0)
+        a figure can stand on it at chest y 1.20, x 65.88..66.48; nearest to the threshold 0.02 m (R20.1d <= 1.2)
+        window on 2004-10-28: gurup 17:45-18:45 (sunset 18:15)
+        V30b: evening flame band 0 against sky bands [4]: contrast holds
+        turn backward from 19:00 round past sunset to 18:45: no quiet gap
 ```
 
 ## rule load: GREEN
@@ -157,6 +240,12 @@ PASS  nebahat@2004-10-30: fails as designed (the hidden gate)
 ```
 == RULE LOAD: 0 FAIL, 1 WARN ==
 PASS  R38 "the winding drives the dawn" taught at 337 min (after hour five): signed exception: FINALE.md signed 2026-11-28 (DIRECTOR_NOTES 14.3)
+PASS  reasoning rules held at once (hand verbs excluded, merged families once): peak 20 at minute 255, cap 20
+        family F_CELL: the right hour is the hand on their numeral; one hour off, it almost lifts (R12 and its near miss R27: one reading, two outcomes)
+        family F_LAPS: the glass colour says which half of the day; the same numeral waits on the other lap (R07, R22)
+        family F_LIFT: the right hour lifts it, its pool or a held socket calms it, its moving flame leads it home (R13, R14, R18: one rule as the player says it)
+        family F_NEAREST: the nearer flame wins, by as little as a quarter metre (R17, R31)
+        family F_WANT: they reach for evening fire and stop at morning light (R10, R19: one want, its two faces)
       peak active rules: 29 at minute 255; at the end: 26
       hour 1: 16 new (R01 R02 R04 R03 R05 R06 R08 R09 R07 R10 R11 R19 R12 R13 R14 R37)
       hour 2: 8 new (R15 R16 R17 R18 R20 R21 R22 R23)
@@ -173,16 +262,22 @@ WARN  hour 1 teaches 16 rules: check D38 (one new idea per teaching space) in th
 ```
 == DEDUCTION — morning clues per household: 0 FAIL, 0 WARN ==
 PASS  rahmi: 3 clues, 3 kinds (crown_numeral, object_voiced, routine_seen); cell 04:00-04:45
+PASS  rahmi: 2 morning clues besides the crown (window, alarm)
         rahmi clues: window (routine_seen, 14 m) | alarm (object_voiced, 0 m) | crown (crown_numeral, 9 m)
 PASS  cevdet: 3 clues, 3 kinds (crown_numeral, routine_seen, sound); cell 08:00-08:30
+PASS  cevdet: 2 morning clues besides the crown (shutter, pips)
         cevdet clues: shutter (routine_seen, 5 m) | pips (sound, 4 m) | crown (crown_numeral, 2 m)
 PASS  hayri: 3 clues, 3 kinds (crown_numeral, routine_act, routine_seen); cell 12:00-12:45
+PASS  hayri: 2 morning clues besides the crown (bench, watch)
         hayri clues: bench (routine_seen, 8 m) | watch (routine_act, 6 m) | crown (crown_numeral, 6 m)
 PASS  meliha: 3 clues, 3 kinds (crown_numeral, routine_seen, sound); cell 09:00-09:45
+PASS  meliha: 2 morning clues besides the crown (treadle, postman)
         meliha clues: treadle (sound, 7 m) | postman (routine_seen, 9 m) | crown (crown_numeral, 4 m)
 PASS  ismail: 3 clues, 3 kinds (crown_numeral, routine_seen, stopped_clock); cell 14:00-14:45
+PASS  ismail: 2 morning clues besides the crown (descent, watch)
         ismail clues: descent (routine_seen, 10 m) | watch (stopped_clock, 1 m) | crown (crown_numeral, 5 m)
 PASS  nebahat: 3 clues, 3 kinds (crown_numeral, routine_seen, trace); cell 07:00-07:45
+PASS  nebahat: 2 morning clues besides the crown (lantern, lettuce)
         nebahat clues: lantern (routine_seen, 3 m) | lettuce (trace, 1 m) | crown (crown_numeral, 4 m)
       telemetry rule for DX14: flag a household when a player tries >= 4 different numeral cells (or >= 4 bands under the band fallback) on its figure before the calming; the fix is a clue, never a hint
 ```

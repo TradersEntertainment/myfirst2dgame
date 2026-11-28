@@ -265,7 +265,8 @@ class TestBlind(unittest.TestCase):
                        "intent": {"person": ["person", "insan"], "man": ["man="]}}, open(os.path.join(d, "key.json"), "w"))
             # numbered: an answer with no question numbers is no longer scored (it fails loudly; test_judge_blind)
             open(os.path.join(d, "answers", "V1.txt"), "w").write("1. It looks like a ghost of a person.\n2. A woman in many layers.")
-            open(os.path.join(d, "answers", "V2.txt"), "w").write("1. Bir insan, belki yaşlı bir kadın; canavarı değil.")
+            open(os.path.join(d, "answers", "V2.txt"), "w").write("1. Bir insan, belki yaşlı bir kadın; canavarı değil.\n"
+                                                                 "2. Hüzünlü.")
             out = blind.score(d)
             self.assertEqual(out["banned_viewers"], 1)          # 'ghost'; 'canavarı değil' is a denial, not counted
             self.assertEqual(out["intent_counts"]["person"], 2)
@@ -314,12 +315,13 @@ class TestBlind(unittest.TestCase):
     def test_sheet_can_fail(self):
         d = tempfile.mkdtemp()
         os.makedirs(os.path.join(d, "answers"))
-        intent = json.load(open(os.path.join(REPO, "previews", "judge", "blind_kf1", "intent.json"), encoding="utf-8"))
+        # the subject-scoped intents (an unscoped identity mark is refused, n/a; test_judge_blind)
+        intent = json.load(open(os.path.join(REPO, "pipeline", "judge", "intents", "kf1_a_frame.json"), encoding="utf-8"))
         json.dump({"discipline": "frame", "banned": blind.BANNED["frame"], "intent": intent},
                   open(os.path.join(d, "key.json"), "w", encoding="utf-8"), ensure_ascii=False)
         for k in range(5):
             open(os.path.join(d, "answers", "V%d.txt" % (k + 1)), "w").write(
-                "1. A man in a hat under a lamp.\n3. A cute cartoon.\n7. Kids.")
+                "1. A man in a hat under a lamp.\n2. The lamp.\n3. A cute cartoon.\n5. Night.\n7. Kids.")
         try:
             blind.score(d)
             rep = json.load(open(os.path.join(d, "blind_report.json")))

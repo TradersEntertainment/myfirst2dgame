@@ -6,7 +6,8 @@
 What changes against KF1 pass 10 (and nothing else: same assets, lights, motes, fog, grade):
 - grandfather's lantern and Lokum's lantern: the lathe flames (emit_fire) are hidden; each gets a FlameRig
   (two cards, wick, a light at the flame's centroid that follows the lean, smoke when out);
-- their glass: the flame book's glass (peak 6 nits beside the flame, falling off, x intensity) instead of a
+- their glass: the flame book's glass; the flame's light does not light its own lantern (light linking);
+  their glass: (peak 6 nits beside the flame, falling off, x intensity) instead of a
   flat 12 / 4 nits;
 - the grade's bloom: flame-safe (threshold 3, kernels 0.12 / 0.4 / 1.2 % of 1080, intensity 0.10);
   `--old-bloom` keeps KF1's for an A/B of the bloom alone.
@@ -87,6 +88,7 @@ def main():
                 slot.material = gm
             elif nm.startswith('emit_fire'):
                 slot.material = fr.invisible()
+        rig.exclude_own(ob)
         rigs.append(rig)
         return rig
 

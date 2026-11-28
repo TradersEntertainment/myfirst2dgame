@@ -746,6 +746,8 @@ def compose(spec, plates_dir, date=None, time=None, include=None, exclude=('L2_p
                                                    dirs=dirs, w0=cam.w0))
         if g.get('flags'):
             disp = paint.flags(disp, A, em, pos, cam, g['flags'])
+        if g.get('marks'):
+            disp, A = paint.marks(disp, A, cam, g['marks'], cam.w0)
         if Lwin.max() > 0:
             win = np.maximum(tone(L + Lwin, la, quiet, gain, slope=sl) - tone(L, la, quiet, gain, slope=sl), 0)
             disp = disp + win

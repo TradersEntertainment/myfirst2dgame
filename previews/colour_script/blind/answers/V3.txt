@@ -1,0 +1,37 @@
+viewer 3, Explore agent, 2026-11-28
+Per-picture time of day (my reading):
+
+1. About 21:00–22:00, night. Stars are out, the sky is dark blue with only a faint warm glow left at the horizon, and one window and two lamps are lit.
+2. About 23:00–01:00, deep night. The sky is black-blue with stars, and the street is lit only by small warm wall lamps and a bright white light on the right.
+3. About 11:00–13:00, midday. The sky is clear blue, the walls are evenly lit, and there are almost no shadows, so the sun is high.
+4. About 19:30–20:00, dusk just after sunset (it could also be dawn). There is an orange-pink glow low on the left fading to blue above, and one lamp is already lit.
+5. About 22:00–23:00, night. There are stars, a dark sky with a faint brown glow at the horizon, lit windows and doorway, and warm lamps.
+6. About 20:00–20:30, late twilight. The sky still has a pink-orange band at the horizon under deep blue, and coloured artificial lights (pink, green) dominate the street.
+7. About 14:00–15:00, early afternoon. The sky is blue and the sun is fairly high but slanting, so there are short, clear shadows on the facade and from the bollards.
+8. About 19:30–20:00, dusk. The lower sky is pinkish-violet, the walls get a soft pink light, and window, doorway and lamp lights are switched on.
+9. About 21:00–22:00, night. Stars are out, a little warm glow is left at the left horizon, and green and pink lamps and one lit window light the street.
+10. About 21:00–22:00, night. There are stars, an orange glow low on the horizon (afterglow or city glow), and many lit windows, which reads as people at home in the evening.
+11. About 06:00 or 20:00, blue hour. The sky is an even grey-blue with no stars, and one warm wall lamp and a street lamp reflect in the wet ground.
+12. About 19:00–19:30, sunset. The sky has a warm orange-pink band low and lavender above, and the walls and hanging laundry are softly lit with long warm light.
+13. About 22:00–00:00, night. This is a high view with stars, a dark sea or plain, and rows of lit windows plus one street lamp.
+14. About 00:00–02:00, late night. The sky is very dark with stars and no glow, the windows are mostly dark, and there are only scattered small lamps.
+15. About 18:00–19:00, golden hour. Low warm sun paints the roofs orange-pink, long shadows fall across the buildings, and the sky is pale pink-grey.
+16. About 16:00–17:00, late afternoon. The sun is lower and warmer than in 3 and 7, and long shadows (including tree-shaped ones) stretch across the facade under a fading blue sky.
+
+Groups: yes, they fall into groups in two ways.
+- By lighting:
+  - Full daylight: 3, 7, 16.
+  - Sunset or twilight: 4, 6, 8, 11, 12, 15.
+  - Night: 1, 2, 5, 9, 10, 13, 14.
+- By camera or shot type:
+  - Wide shots with black bars top and bottom, showing the clock tower and its round clock face: 1, 4, 10.
+  - The same frontal daylight view of the street and buildings: 3, 7, 16.
+  - Closer street-level views: 2, 5, 6, 8, 9, 11, 12, 14.
+  - High views over a long row of buildings with trees and a large flat area: 13, 15.
+
+Change from start to end: the order does not follow the clock. It jumps between night, day and dusk all the way through. What does change is how rich and detailed the pictures are:
+- The day views go from flat and shadowless (3) to sharper shadows (7) to long, warm, tree-patterned shadows (16).
+- Later pictures add more things: a wet, reflective ground (11), hanging laundry (12), whole new high viewpoints (13, 15), and bollards and other props.
+- Later light is warmer and more directional, ending on a late-afternoon light that feels like a mood.
+
+So the sequence seems to show the same small town being rendered with more and more lighting and scene detail, rather than a single day passing.

@@ -13,6 +13,10 @@ persistence between days, P2 under the kindness rules, the F1 lamp reach, the un
 > saatini okur; kapısız hiçbiri geçmez. (5) F1 (Feride'nin fenerleri) elle değil sırıkla, 2,2 m'deki ağızdan yakılır;
 > el için 2,6 m sınırı kalır. (6) Ek olarak: eşik noktası göğüs yüksekliğinde sınansın; İsmail'in dikişi imzalı
 > ölçülerle oluşmuyor (düzeltme önerisi SEAMS.md'de); kişinin "bölüm başına çapa" kuralına öncelik yazılsın.
+> (7) **Kör turdan sonra (kapanış):** kızın 13 Kasım yolu ışık duvarlarından muaf yazılsın; Hayri, Meliha ve Hilmi'nin
+> kavuşma hareketleri değişsin (öneri); Meliha'nın karaltısı "kız" değil "çıkınlı genç kadın" olarak anlatılsın ve
+> çizilsin; usturlap okuması için yabancıların ölçtüğü üç düzeltme (işaret çivinin yanında, XII'de uzun çizgi, en
+> küçük kadran boyu) hour-band-access paketine gitsin.
 
 ## RQ-1 · The unit of play is one dated day (director: decide; core: `day`)
 
@@ -115,6 +119,41 @@ V33); a test that no non-flame light enters any pool computation (AD-35's own de
   first lift must start at ≥ 18:45 (V34). `evenings_check.py` checks 18:45.
 - STORY_V3 3.4 places the hunger's first gulp "≈ 18:40": same fix.
 
+## RQ-15 · After blind round 1 (2026-11-28, closing pass): changes to signed data (lead designer, HOUSEHOLDS owner)
+
+Each is **[P]** until the HOUSEHOLDS owner writes it into the signed data; the books already use it.
+- (a) **The girl's walls (FINALE rows 5–6, HOUSEHOLDS `lale_girl`).** P-E2 runs on **1–12 Nov** at 17:17 (FINALE row 5),
+  not from 27 Oct. Her day-39 route passes Feride's five seams, and three of those lamps are morning-side (06:00, noon,
+  the 07:00 at Nebahat's door), so under R12.4(b) they would wall her. Write `walls_ignored: [day39, day40]` on
+  `karalti lale_girl`: on 13 Nov from 17:17 and on 14 Nov no light walls her. P-E2 then cannot touch the signed finale.
+- (b) **Hayri's reunion act** (blind round 1: the slice reunion and Hayri's named "most alike" by 5/5; the garment).
+  `hands lay_coat(sleeper)` → `hands draw_bolt(door_beside_tower_gate)`: she draws the bolt his figure shoots last on
+  every round (his overnight trace), a long held pull; he wakes and puts the coat on himself (`put_on_coat` is already
+  in his clips). The whistle at first light stays.
+- (c) **Meliha's reunion act** (act verb classes, SEAMS §1): `hands give_dress` → `hands hold_chest_lid`: Lale holds the
+  chest's lid up; Meliha's morning half lifts the dress out herself; the lavender sachet's smell (already a "looker"
+  layer) is the moment. Clip `receive_dress` becomes `lift_dress_from_chest`.
+- (d) **Hilmi's reunion act** (stretch; at eight, two "give into a palm" acts fell side by side): `give_dice(window)` →
+  `throw_dice(window_board)`: the dice rattle on the tavla board on the sill and his hand moves a piece ("Hah!").
+- (e) **Meliha's figure on paper and in the karaltı briefs:** "a young woman holding a bundle", never "girl-shaped"
+  (2/5 strangers took her for the girl). Silhouette note for the karaltı team (KARALTI.md owner): her bundle is held
+  in **both arms against the chest**, head bowed to it; the girl's holdall hangs from **one hand at her side**, head up
+  to the road. Never the same height-and-outline in one frame without that difference.
+- (f) **İsmail's data block** (RQ-7, D-7): `seam M landing_lamp(44.4,6.9,r2.5)`, `threshold ismail (44.0,3.4)`, mending
+  two steps above it; and R20.1(b) "tested at chest height" (RQ-6a). Until then `seam_check.py` stays RED.
+- (g) **Coordinates for the stretch and dark reunions** (none in a signed file): this package placed them [P] in
+  `books.json` so the checker covers them (Hilmi, Saniye, Kemal & Kevser with two curtains, Selahattin & Gülten);
+  all four hold on paper. The HOUSEHOLDS owner confirms or moves them.
+
+## RQ-16 · Measured readout findings for hour-band-access (from the grain round)
+
+Five of five strangers judged all twelve pictures right, but the numeral half cost them: confidence 3–4 against 5,
+the one-hour-off pictures named by 5/5. Their causes, in their words, become requirements on the astrolabe readout:
+the glyph sits **beside** its stud, never on it ("the lantern icon covers the tick it points to"); a minimum dial
+size at 1080p to be measured by `judge ux` (the test dial was ~140 px at 960×540); **one long mark at XII** so hours
+are counted from a fixed top ("the hours must be counted from 12"); the dotted X needs a cleaner form (3/5 "blobby").
+Amber against pale gold was flagged close by 4/5 (judge `ux bands` to add that pair).
+
 ## Decisions for the director (each with the recommendation)
 
 | # | Decision | Recommendation |
@@ -123,8 +162,16 @@ V33); a test that no non-flame light enters any pool computation (AD-35's own de
 | D-1 | the grain of the right hour | numeral cell (RULE_LOAD §3), pending the blind round |
 | D-2 | P-E1 dark households walk from 31 Oct | yes (the last third's play at six) |
 | D-3 | E12 the outage evening on 4 Nov | yes |
-| D-4 | P-E2 the girl can be held by morning light, fenced on 14 Nov | yes, unannounced |
+| D-4 | P-E2 the girl can be held by morning light (see the amended row below) | yes, unannounced |
 | D-5 | P-E3 cut the wrong hour's +1.0 m reach | yes (A11.8 stands) |
 | D-6 | AD-39: keep both noon and midnight at six | yes; if one must go, noon |
 | D-7 | İsmail's seam fix (RQ-7) | yes |
 | D-8 | RQ-4 the generalised availability gate | yes (no Saatli morning latches without it) |
+| D-1 (result) | grain round 1: both grains 5/5 at 12/12; **the round did not discriminate** | numeral (the decision rule's "both pass"; the memo's reasons, not the test, carry it). A discriminating test (one morning, band answer against cell answer, strangers pick a lamp) only if the director wants one |
+| D-4 (amended) | P-E2 on **1–12 Nov** (not 27 Oct), fenced on 13 Nov from 17:17 and 14 Nov (RQ-15a) | yes |
+| D-7 (again) | İsmail: the seam table stays RED until this is signed and written into HOUSEHOLDS | sign it; with RQ-6a (chest height) |
+| D-9 | eleven reunions, not thirteen: Kemal (3) and Kevser (10) share one wall, Lale's is the finale (SEAMS §1) | sign the count of eleven |
+| D-10 | M6 *Feride's Lamps* loses its ★ (blind 1/5) and stays a walk-and-look beat; **M6b *Öbür Yarı*** (read the doors on the other lap) is the candidate ★ for day 39 | sign the loss now; give M6b the ★ only if blind round 2 passes it |
+| D-11 | E05 folded into E06 (blind: E06 a repeat of E05, 5/5); E12 the outage no longer relights his round (blind: the last run read as its rerun, 3/5) | yes |
+| D-12 | reunion acts reworked [P]: Hayri draws his own bolt, Meliha's chest held open, Hilmi throws the dice (RQ-15b–d) | yes, pending blind round 2 (read2) |
+| D-13 | a cap of 20 reasoning rules held at once (hand verbs out; R12/R27, R07/R22, R10/R19, R13/R14/R18, R17/R31 taught and named as one rule each) | yes; the slice playtest checks that players do hold them as one |

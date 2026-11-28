@@ -1,0 +1,4 @@
+idle 0.3 speed=0
+run 1.05 speed=3.6 accel=32.7 fade=0.15
+stop 0.3000 profile=0:3.6,0.12:0,0.3:0 fade=0.06 sync=0
+idle 2.0 speed=0 fade=0.35

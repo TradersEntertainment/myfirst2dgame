@@ -1,0 +1,1 @@
+idle 3.0 speed=0

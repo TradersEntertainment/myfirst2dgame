@@ -1683,7 +1683,7 @@ def figure_no_self_light(F):
     n = 0
     for o in F.meshes:
         for m in o.data.materials:
-            if m is None or not m.use_nodes:
+            if m is None or m.node_tree is None:
                 continue
             for nd in m.node_tree.nodes:
                 if nd.type == 'BSDF_PRINCIPLED' and 'Emission Strength' in nd.inputs:
@@ -1816,7 +1816,7 @@ def lights_off_peak(res=(240, 135), hide=()):
     for o in lamps + list(hide):
         o.hide_render = True
     w = sc.world
-    bgs = [(n, n.inputs['Strength'].default_value) for n in w.node_tree.nodes if n.type == 'BACKGROUND'] if w and w.use_nodes else []
+    bgs = [(n, n.inputs['Strength'].default_value) for n in w.node_tree.nodes if n.type == 'BACKGROUND'] if (w and w.node_tree) else []
     for n, _ in bgs:
         n.inputs['Strength'].default_value = 0.0
     keep = (sc.render.resolution_x, sc.render.resolution_y, sc.cycles.samples, sc.render.filepath, sc.cycles.use_denoising)

@@ -36,6 +36,12 @@ def main():
             rep.fail('%s: every clue is the crown numeral: nothing to deduce' % hid)
         if len(kinds - {'crown_numeral'}) < 1:
             rep.fail('%s: no clue other than the crown' % hid)
+        # G-6: the hour is deduced from >= 2 MORNING clues; the crown is the answer printed, not a clue to reason from
+        morning = [i for i in items if i['kind'] != 'crown_numeral' and i.get('phase', 'night') != 'night']
+        if len(morning) < 2:
+            rep.fail('%s: %d morning clue(s) besides the crown (G-6 needs >= 2; blind round 1 showed the crown alone gives the answer away)' % (hid, len(morning)))
+        else:
+            rep.ok('%s: %d morning clues besides the crown (%s)' % (hid, len(morning), ', '.join(i['id'].split('.')[1] for i in morning)))
         for i in items:
             j = (i['journal_tr'] + ' ' + i['journal_en']).lower()
             for w in BANNED_TR + BANNED_EN:

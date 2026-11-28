@@ -27,3 +27,28 @@ Rule added: an identity PASS must show the sentence it relied on (`JUDGE_KIT.md`
 Words, not meaning; cue lists decide scoping (missing cue → unclear, never a false pass); object marks are not
 scoped (the tortoise "lamp" counts for the lantern mark, which is 5/5 on the real lantern anyway); hedges only next
 to the word; viewers are agents.
+
+## Second pass (same day, after an independent verifier)
+
+**Türkçe özet.** Bağımsız doğrulayıcı elle saydı ve puanlayıcıyı kandırmaya çalıştı; üç cevabı sessizce geçmişti.
+Hepsi kapatıldı ve teste eklendi: bilinmeyen numaralama ("A1:", "Answer one ->") ve kısa tek paragraf artık
+kırmızı satırla düşüyor; kapı aralığındaki bir kadın Lale sayılmıyor ("duruyor/kapı" tek başına yetmiyor; aynı
+izleyici Lale'ye başka yerde "adam" diyorsa "kadın" sayılmıyor); "hiç şüphe yok ki masal gibi" artık yasaklı sayılıyor.
+Kapsamsız kimlik işareti (görevin kendi komutu, --intent olmadan) artık 5/5 basmıyor: reddediliyor, sayı yok,
+çıkış 1. "Gece" ayrıldı: gece ya da akşam 5/5, yalnız gece 4/5, yalnız akşam 4/5.
+
+| Verifier finding | Fix | Test |
+|---|---|---|
+| breaks: short answer numbered `A1:` (list `1.`/`2.` inside A6) split as [1,2], Part 2 woman passed as Part 1; short blob `1. …` split as [1] | the 600-character gate is gone: fewer than half the questions (per picture) fails at any length; three or more lines in a numbering it does not read (`A1:`, `(1)`, `Answer one ->`, `Cevap 1 -`) fail; a question number going back fails; over 400 characters before the first marker fails | `TestVerifierAnswers.test_a1…`, `test_a2…`, `test_d1…`, `test_d2…`; `TestSecondPassRules.test_splitter_*`; selftest `blind_verifier_A1`, `_D2` |
+| breaks: "A woman stands in the doorway of the left house." counted for the heroine | `subject.strong_cues` (coat, hat, under the lantern …): a count needs one; "stands"/"doorway" alone are unclear. `contradicted_by`: a viewer whose answer counts the heroine as a man cannot count for woman. Upper-bound marks (man ≤ 1/5) count unclear viewers against them | `test_b…`, `test_b_with_a_strong_cue…`, `test_generic_cue_alone_is_unclear`, `test_upper_bound_mark_counts_unclear_against_it`; selftest `blind_verifier_B` |
+| wrong: "There is no doubt it is a storybook scene." / "Nobody would deny it looks like a toy village." read as negated | affirming phrases never negate; a negator must be within three words (Turkish `değil` after); farther or two negators → unclear (banned: counts against the check, shown as `BANNED?`); English negators look forward only; "too" negates only through "for", "rather" only as "rather than" | `test_c…`, `test_affirming_phrases`, `test_far_and_double_negation_are_unclear`, `test_negator_direction_and_special_words`, `test_an_unclear_banned_negation_counts_against_the_check`; selftest `blind_verifier_C` |
+| wrong: without `--intent` the round's unscoped intent.json printed woman 5/5 | an identity mark (person words) with a pass mark and no `subject` is refused: no tally (`intent_counts` null), its check n/a, new check `blind.identity_unscoped` fails, exit 1, a red line and a stdout message say pass `--intent`; RUN.md and JUDGE_KIT show `--intent` as required | `test_unscoped_identity_mark_is_refused` |
+| polish: "night 5/5" is a merged mark | intents `says night` (4/5) and `says evening` (4/5) added; the merged mark's scope line says MERGED | `test_night_alone_and_evening_alone`; hand-count in tests and selftest |
+| polish: short blob not in the planted tests | added (D2) | `test_d2_short_blob_starting_with_1` |
+
+The six fooling answers are verbatim in `pipeline/judge/fixtures/blind_adversarial/`.
+
+Verification: `python -m unittest tests.test_judge tests.test_judge_meters tests.test_judge_blind` → `Ran 122 tests … OK`;
+`python -m judge selftest` → `37 cases, 0 wrong`. Real round re-scored with `--intent` (exit 1: woman, man, banned);
+tallies equal both hand counts; sheet opened and read. `answers/` and the round's `intent.json` are unchanged (md5
+checked).

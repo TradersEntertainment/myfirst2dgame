@@ -16,7 +16,18 @@ import common as C  # noqa: E402
 import plot  # noqa: E402
 
 LOAD_KINDS = ('core', 'verb', 'mode', 'finale')
+REASON_KINDS = ('core', 'verb', 'mode')   # what the player must reason with (not the hand's verbs, not the finale's one input)
 CAP_MIN = 300
+HELD_CAP = 20   # [P] reasoning rules held at once, counted as the player says them (merged families count once)
+
+
+def reasoning_active(rules, t):
+    fams = set()
+    for r in active(rules, t, REASON_KINDS):
+        if r.get('hand'):
+            continue
+        fams.add(r.get('family', r['id']))
+    return fams
 
 
 def active(rules, t, kinds):
@@ -47,7 +58,7 @@ def main():
             rep.fail('%s is marked never-required but a morning lists it' % r['id'])
     # curve
     xs = list(range(0, end + 1, 15))
-    rows = ['minute,core,verb,mode,finale,total,new_in_bin']
+    rows = ['minute,core,verb,mode,finale,total,new_in_bin,reasoning_held']
     tot, core, verbs = [], [], []
     for t in xs:
         a = active(rules, t, LOAD_KINDS)
@@ -57,6 +68,18 @@ def main():
         tot.append((t, len(a)))
         core.append((t, n['core']))
         verbs.append((t, n['verb'] + n['mode']))
+        rows[-1] += ',%d' % len(reasoning_active(rules, t))
+    held = [(t, len(reasoning_active(rules, t))) for t in xs]
+    hpeak = max(held, key=lambda p: p[1])
+    over = [t for t, n in held if n > HELD_CAP]
+    if over:
+        rep.fail('reasoning rules held at once exceed the cap of %d at minutes %s (peak %d at %d)' % (
+            HELD_CAP, ', '.join(str(t) for t in over), hpeak[1], hpeak[0]))
+    else:
+        rep.ok('reasoning rules held at once (hand verbs excluded, merged families once): peak %d at minute %d, cap %d' % (
+            hpeak[1], hpeak[0], HELD_CAP))
+    for fid, txt in sorted(data.get('families', {}).items()):
+        rep.note('  family %s: %s' % (fid, txt))
     peak = max(tot, key=lambda p: p[1])
     rep.note('peak active rules: %d at minute %d; at the end: %d' % (peak[1], peak[0], tot[-1][1]))
     per_hour = {}
@@ -76,10 +99,12 @@ def main():
         bands.append((seg['start'], seg['end'], seg['id'], shades[i % 2]))
     plot.chart(os.path.join(out, 'rule_load.png'),
                'Rules the player holds, by minute of a first play (six-household build, [P] minutes)',
-               'minute of play (household segments shaded; red line = hour five, the cap on new rules)', 'active rules',
+               'minute of play (household segments shaded; red line = hour five, the cap on new rules; dashed = cap on rules held)', 'active rules',
                [{'name': 'all active', 'pts': tot, 'color': (40, 40, 40), 'step': True},
                 {'name': 'core rules', 'pts': core, 'color': (58, 90, 140), 'step': True},
-                {'name': "a household's verb or mode (retires when it is whole)", 'pts': verbs, 'color': (176, 96, 58), 'step': True}],
+                {'name': "a household's verb or mode (retires when it is whole)", 'pts': verbs, 'color': (176, 96, 58), 'step': True},
+                {'name': 'reasoning rules held at once (as the player says them)', 'pts': [(t, len(reasoning_active(rules, t))) for t in xs], 'color': (60, 140, 90), 'step': True, 'width': 4},
+                {'name': 'cap on reasoning rules held (%d) [P]' % HELD_CAP, 'pts': [(0, HELD_CAP), (end, HELD_CAP)], 'color': (150, 196, 160), 'marker': False, 'width': 2, 'dash': True}],
                (0, end), (0, 36), xticks=[(m, '%d:%02d' % (m // 60, m % 60)) for m in range(0, end + 1, 30)],
                yticks=list(range(0, 37, 4)), bands=bands, vlines=[(CAP_MIN, 'hour five', (190, 40, 40))],
                size=(1300, 560))

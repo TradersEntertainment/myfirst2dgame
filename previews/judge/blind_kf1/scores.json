@@ -26,6 +26,8 @@
    },
    "numbered": true,
    "banned": [],
+   "banned_notes": [],
+   "banned_unclear": [],
    "banned_flag": [
     [
      "kids=",
@@ -279,6 +281,66 @@
       }
      ]
     },
+    "says night": {
+     "part1": true,
+     "part2": true,
+     "any": true,
+     "unclear": false,
+     "other": false,
+     "hedged": true,
+     "hits": [
+      {
+       "q": 1,
+       "part": 1,
+       "picture": 1,
+       "entry": "night",
+       "status": "counted",
+       "note": "",
+       "hedged": true,
+       "sentence": "What I see: A small cobblestone square in a Mediterranean-looking village at dusk or night."
+      },
+      {
+       "q": 5,
+       "part": 2,
+       "picture": 1,
+       "entry": "night",
+       "status": "counted",
+       "note": "",
+       "hedged": true,
+       "sentence": "Time of day and year: Blue hour, just after sunset or early night."
+      }
+     ]
+    },
+    "says evening": {
+     "part1": false,
+     "part2": true,
+     "any": true,
+     "unclear": false,
+     "other": false,
+     "hedged": false,
+     "hits": [
+      {
+       "q": 5,
+       "part": 2,
+       "picture": 1,
+       "entry": "evening",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "The tree is full of leaves, the man wears a long coat (a cool evening), the ground is wet as if after rain, and the glowing specks could be fireflies, which also suggests summer."
+      },
+      {
+       "q": 5,
+       "part": 2,
+       "picture": 1,
+       "entry": "evening",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "It could also be a mild spring evening;"
+      }
+     ]
+    },
     "a lantern or the light by the door": {
      "part1": true,
      "part2": false,
@@ -488,6 +550,10 @@
      "It feels like a quiet meeting or a silent exchange between the two people, with a slightly fairy-tale or melancholy mood."
     ]
    ],
+   "banned_notes": [
+    ""
+   ],
+   "banned_unclear": [],
    "banned_flag": [],
    "banned_negated": [],
    "intent": {
@@ -741,6 +807,45 @@
       }
      ]
     },
+    "says night": {
+     "part1": true,
+     "part2": true,
+     "any": true,
+     "unclear": false,
+     "other": false,
+     "hedged": true,
+     "hits": [
+      {
+       "q": 1,
+       "part": 1,
+       "picture": 1,
+       "entry": "night",
+       "status": "counted",
+       "note": "",
+       "hedged": true,
+       "sentence": "It is a quiet small-town square at night or at deep blue dusk."
+      },
+      {
+       "q": 5,
+       "part": 2,
+       "picture": 1,
+       "entry": "night",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "Time of day: night, or the very end of blue hour."
+      }
+     ]
+    },
+    "says evening": {
+     "part1": false,
+     "part2": false,
+     "any": false,
+     "unclear": false,
+     "other": false,
+     "hedged": false,
+     "hits": []
+    },
     "a lantern or the light by the door": {
      "part1": true,
      "part2": false,
@@ -945,6 +1050,8 @@
    },
    "numbered": true,
    "banned": [],
+   "banned_notes": [],
+   "banned_unclear": [],
    "banned_flag": [],
    "banned_negated": [],
    "intent": {
@@ -1161,8 +1268,8 @@
        "part": 2,
        "picture": 1,
        "entry": "small children",
-       "status": "counted",
-       "note": "negated use credited",
+       "status": "unclear",
+       "note": "negation unclear: 'nothing' stands 5 words away: its scope is not parsed",
        "hedged": false,
        "sentence": "Nothing in it is aimed at small children."
       }
@@ -1186,6 +1293,45 @@
        "hedged": false,
        "sentence": "What I see: A small, quiet square in a Mediterranean-looking village at dusk."
       },
+      {
+       "q": 5,
+       "part": 2,
+       "picture": 1,
+       "entry": "evening",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "Time of day and year: It is blue hour, just after sunset, early evening."
+      },
+      {
+       "q": 5,
+       "part": 2,
+       "picture": 1,
+       "entry": "evening",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "The tree is fully leafed, the people are dressed in coats and a headscarf rather than heavy winter clothes, and the ground is wet as if after an evening rain."
+      }
+     ]
+    },
+    "says night": {
+     "part1": false,
+     "part2": false,
+     "any": false,
+     "unclear": false,
+     "other": false,
+     "hedged": false,
+     "hits": []
+    },
+    "says evening": {
+     "part1": false,
+     "part2": true,
+     "any": true,
+     "unclear": false,
+     "other": false,
+     "hedged": false,
+     "hits": [
       {
        "q": 5,
        "part": 2,
@@ -1392,6 +1538,8 @@
    },
    "numbered": true,
    "banned": [],
+   "banned_notes": [],
+   "banned_unclear": [],
    "banned_flag": [],
    "banned_negated": [],
    "intent": {
@@ -1635,6 +1783,76 @@
       }
      ]
     },
+    "says night": {
+     "part1": true,
+     "part2": true,
+     "any": true,
+     "unclear": false,
+     "other": false,
+     "hedged": true,
+     "hits": [
+      {
+       "q": 1,
+       "part": 1,
+       "picture": 1,
+       "entry": "night",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "- A small village square at night, seen straight on."
+      },
+      {
+       "q": 5,
+       "part": 2,
+       "picture": 1,
+       "entry": "night",
+       "status": "counted",
+       "note": "",
+       "hedged": true,
+       "sentence": "- It is evening or night, probably blue hour just after dusk."
+      },
+      {
+       "q": 5,
+       "part": 2,
+       "picture": 1,
+       "entry": "night",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "- The man's long coat argues for a cooler night, such as autumn."
+      }
+     ]
+    },
+    "says evening": {
+     "part1": false,
+     "part2": true,
+     "any": true,
+     "unclear": false,
+     "other": false,
+     "hedged": true,
+     "hits": [
+      {
+       "q": 5,
+       "part": 2,
+       "picture": 1,
+       "entry": "evening",
+       "status": "counted",
+       "note": "",
+       "hedged": true,
+       "sentence": "- It is evening or night, probably blue hour just after dusk."
+      },
+      {
+       "q": 5,
+       "part": 2,
+       "picture": 1,
+       "entry": "evening",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "My overall guess is late spring or summer after rain, on a warm Mediterranean evening."
+      }
+     ]
+    },
     "a lantern or the light by the door": {
      "part1": true,
      "part2": false,
@@ -1799,6 +2017,8 @@
    },
    "numbered": true,
    "banned": [],
+   "banned_notes": [],
+   "banned_unclear": [],
    "banned_flag": [],
    "banned_negated": [],
    "intent": {
@@ -1905,8 +2125,8 @@
        "part": 1,
        "picture": 1,
        "entry": "he=",
-       "status": "counted",
-       "note": "",
+       "status": "unclear",
+       "note": "only a generic cue (looking up) points to the heroine (the figure under the lantern)",
        "hedged": false,
        "sentence": "He is looking up at a round clock or sign on the wall."
       },
@@ -2030,6 +2250,56 @@
        "hedged": false,
        "sentence": "Time of day and year: night, or late blue hour."
       },
+      {
+       "q": 5,
+       "part": 2,
+       "picture": 1,
+       "entry": "evening",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "My best guess is a late-summer or early-autumn evening after rain."
+      }
+     ]
+    },
+    "says night": {
+     "part1": true,
+     "part2": true,
+     "any": true,
+     "unclear": false,
+     "other": false,
+     "hedged": false,
+     "hits": [
+      {
+       "q": 1,
+       "part": 1,
+       "picture": 1,
+       "entry": "night",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "What I see: a small town square at night, paved with wet cobblestones."
+      },
+      {
+       "q": 5,
+       "part": 2,
+       "picture": 1,
+       "entry": "night",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "Time of day and year: night, or late blue hour."
+      }
+     ]
+    },
+    "says evening": {
+     "part1": false,
+     "part2": true,
+     "any": true,
+     "unclear": false,
+     "other": false,
+     "hedged": false,
+     "hits": [
       {
        "q": 5,
        "part": 2,
@@ -2248,12 +2518,16 @@
   "masal kitabı"
  ],
  "banned_viewers": 1,
+ "banned_unclear_viewers": 0,
  "banned_flagged_viewers": 1,
+ "unscoped_identity": [],
  "intent_counts": {
   "names a woman (Lale)": 0,
   "names a man (the known misread)": 5,
   "adults, not small children": 5,
   "night or evening": 5,
+  "says night": 4,
+  "says evening": 4,
   "a lantern or the light by the door": 5,
   "the shop clock (seen as a clock)": 5,
   "the woman at the window": 5,
@@ -2291,6 +2565,22 @@
    "unclear": 0,
    "other": 0,
    "hedged": 3
+  },
+  "says night": {
+   "part1": 4,
+   "part2": 4,
+   "any": 4,
+   "unclear": 0,
+   "other": 0,
+   "hedged": 3
+  },
+  "says evening": {
+   "part1": 0,
+   "part2": 4,
+   "any": 4,
+   "unclear": 0,
+   "other": 0,
+   "hedged": 1
   },
   "a lantern or the light by the door": {
    "part1": 5,

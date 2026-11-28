@@ -1,0 +1,37 @@
+viewer 1, Explore agent, 2026-11-28
+I opened strip.jpg and all 16 pictures. My best guess for each one:
+
+1. About 22:00, night. Stars are out and the sky is dark, but a faint orange glow is left at the bottom left of the horizon and a few windows and lamps are lit.
+2. About 01:00–02:00, deep night. The sky is fully dark with stars, the buildings are almost black, and only a few small wall lamps and one bright doorway light are on.
+3. About 12:00–13:00, midday. The blue sky is clear and bright, the colours are flat and the walls cast almost no shadow.
+4. About 19:30, just after sunset. The horizon on the left is warm orange-pink, the sky above is blue-violet with no stars yet, and one lamp has just come on.
+5. About 23:00–24:00, night. The sky is dark and starry, a few warm lamps and two lit windows are on, and the walls are nearly black.
+6. About 20:00, dusk. The sky is still light violet and pinkish at the horizon, but coloured lamps (pink, green) already light the walls.
+7. About 09:00–10:00 in the morning, or possibly mid-afternoon. The blue sky is bright and the sun throws clear diagonal shadows from the lamp post and window ledges.
+8. About 19:45–20:00, twilight. The sky is purple-blue with a lighter band low down and no stars, and a window, the garage and the lamps are lit.
+9. About 21:30–22:00, night. Stars are out, there is a faint reddish glow at the left horizon, and a green lamp, a street light and one window are lit.
+10. About 21:00, evening. Many windows are lit, as if people are still awake at home, the sky is starry, and an orange band remains at the left horizon.
+11. About 05:30–06:00, before dawn (it could also be late dusk). The grey-blue sky has no stars and no colour, the ground is wet and reflective, and one wall lamp is still on.
+12. About 06:30–07:00, early morning (or just after sunset). A warm glow sits low at the left, the sky above is violet, a fire or lamp glows on the steps, and washing hangs on a line.
+13. About 22:00–23:00, night, seen from above. The sky is dark with stars, the sea is black, and rows of lit windows plus one street lamp light the lane.
+14. About 03:00, the dead of night. It is the darkest street view, with a starry sky, only a few dim lamps and one lit window.
+15. About 18:00–19:00, golden hour before sunset, seen from above. A low sun lights the roofs and walls warm orange and throws long shadows across the street, under a pink-grey sky.
+16. About 16:00–17:00, late afternoon (possibly early morning). The blue sky is pale, the light is warmer, and long shadows from the people and posts stretch across the facade.
+
+**Groups.** Yes, they fall into groups in two ways.
+
+- By light, there are three groups:
+  - **Full night** (stars, dark sky, lamps or windows lit): 1, 2, 5, 9, 10, 13, 14.
+  - **Twilight**, either dusk or dawn (coloured or no-star sky, lamps on while the sky is still light): 4, 6, 8, 11, 12, 15.
+  - **Daytime** (blue sky, sunlight and shadows): 3, 7, 16.
+- By camera and framing, there are four groups:
+  - **Wide shots with black bars** at the top and bottom, showing the clock tower with a round clock face: 1, 4, 10.
+  - **Close front views of the street** with the tall tower behind: 2, 5, 6, 8, 9, 11, 12, 14.
+  - **Clean daytime front views** of the same facade, with nearly identical framing: 3, 7, 16.
+  - **High views from above** of a long row of houses by the sea, with round bushes: 13, 15.
+
+**Change from start to end.** The order does not follow the clock. It jumps back and forth: night, night, noon, sunset, night, dusk, morning, and so on. So it looks shuffled, not like one day passing. Some things do change along the sequence:
+
+- **Variety of views:** the first half is all front views of the street. The views from above (13, 15) and the scenes with more going on (washing lines in 12, wet ground in 11) only appear in the second half.
+- **Daylight:** the three daytime pictures go from flat, shadow-free noon (3), to clear sun shadows (7), to warm late-afternoon light with long shadows (16). The daylight looks more lifelike and later in the day as the sequence goes on.
+- **Night colour:** the night pictures change from plain warm lamps (1, 2, 5) to more coloured lamps (green, pink, blue-white in 6, 8, 9, 14).

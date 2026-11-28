@@ -249,7 +249,7 @@
   {
    "height": 8000,
    "cover": 0.3,
-   "density": 3.2,
+   "density": 4.0,
    "scale_along": 18000,
    "scale_across": 1700,
    "wind_to_deg": 330,
@@ -261,7 +261,7 @@
     -90,
     40
    ],
-   "min_rel": 1.45
+   "min_rel": 1.7
   }
  ],
  "smoke": {
@@ -359,6 +359,35 @@
       0.01
      ],
      "what": "the fresh grave's raw-wood marker catching the moon (the far secret)"
+    }
+   ],
+   "marks": [
+    {
+     "what": "the turned earth of the fresh grave, on the crest among the cypresses",
+     "W": [
+      242.0,
+      530.0,
+      256.6
+     ],
+     "w": 7,
+     "h": 2,
+     "L": 0.1,
+     "a": 0.004,
+     "b": 0.008
+    },
+    {
+     "what": "its raw-wood plank catching the moon",
+     "W": [
+      242.0,
+      531.15,
+      256.6
+     ],
+     "w": 2,
+     "h": 4,
+     "L": 0.4,
+     "a": 0.004,
+     "b": 0.014,
+     "dy": -1
     }
    ]
   },

@@ -84,7 +84,7 @@ Sizes are wick-top-to-tip at rest. Pixels at the game camera (117 px/m at 1080p)
 | **Mum** · the taper | in her hand (morning tool); the tin by the door | 34 × 10 mm | 4.0 × 1.2 | 40 | 4 cd | the paper collar (drip guard) 11 cm under the flame: 2.5 nits, falloff 12 cm | 2.5 % |
 | **Sırığın fitili** · the pole's wick | the brass cup at the pole's head, under its hinged slotted lid (LALE §7) | 55 × 21 mm (an oil-fed cotton wick: the biggest hand flame) | 6.4 × 2.4 | 46 | 9 cd; a drawing light on her (≈ 1 m, LALE §5.7) | the glass collar under the lid: 4 nits, falloff 5 cm, floor 40 % | 2.3 % |
 | **Dedenin feneri** · grandfather's lantern, 18:47 | over the workshop door (KF1), fixed flame (R1.6) | 50 × 17 mm (asset ✔) | 5.9 × 2.0 | 45 | 14 cd, radius 2.25 m | six panes + the soldered one: peak 3.5 nits (was a flat 12), falloff 16 cm, floor 45 %; the pierced cap throws honey dots | 2.3 % |
-| **Kule yolunun kandilleri** · the six oil bracket lamps (x 8 … 54) and the door lamps | iron brackets at 2.6 m; kerosene with a flat wick under a glass chimney; the pierced-tin numeral crown throws the numeral on the wall after civil dusk (SAATLI R16.1) | 40 × 24 mm, a broad flat-topped fan | 4.7 × 2.8 | 40 | 10 cd | the chimney: 2 nits, falloff 9 cm, floor 35 % | 1.6 % (a chimney steadies a flame) |
+| **Kule yolunun kandilleri** · the six oil bracket lamps (x 8 … 54) and the door lamps | iron brackets at 2.6 m; kerosene with a flat wick under a glass chimney; the pierced-tin numeral crown throws the numeral on the wall after civil dusk (SAATLI R16.1) | 40 × 24 mm, a broad flat-topped fan | 4.7 × 2.8 | 40 | 6 cd (10 cd washed the wall behind it white and hid the flame at 6 px) | the chimney: 2 nits, falloff 9 cm, floor 35 % | 1.6 % (a chimney steadies a flame) |
 | *Sevim'in lambası* · Sevim's lamp (03:00, fixed; Rahmi pinches it) | the trough shelf in the kneading room | as the oil lamp, small (30 mm) | — (interior) | 38 | 6 cd | its chimney, night band | 1.6 % |
 | **Fırının ağzı** · the bakery oven through its door | the oven hall; seen through the door's mouth and seams | a wood fire: 4 ragged tongues 0.12–0.22 m over a bed of embers | — | 14 (tongues), embers 0.2–9 | 25 cd, deep `#FF8A3D` | **none** — not a flame prop (R1.1): no hour, no motes | 4–7 %, and faster tongues: it must look like a *fire*, not an hour flame |
 | **Kibrit** · a match | her pocket (his matches, 5 October, on credit); the cover image | 24 × 10 mm after a 0.35 s flare to 1.9 × | 2.8 | 38 | 2.5 cd | none | 3 % |
@@ -248,14 +248,81 @@ Measured on KF1 (pass 10, `post.py`, `build_kf1.py`): the lantern's flame was a 
    fault, an emissive sphere). Reflections show the flame card instead.
 4. **the halo** was a post glow of 1.2 nits: acceptable (≤ 0.6 m); kept.
 
-Rule for every frame with a flame: the flame's core may clip; its body must not be covered by bloom wider than 2 px
-at 1080p; the glass must display darker than the flame body; the lit surface carries the band.
+Rules for every frame with a flame (each one learnt from a picture tonight):
+- the flame's core may clip; its body must not be covered by bloom wider than 2 px at 1080p;
+- the flame's light is never seen through its own glass or mirrored in it (light linking in Blender; in the engine
+  the glass takes the flame as emission, and no emissive sphere stands in for a flame);
+- the glass displays darker than the flame body, as a broad gradient, never a spot;
+- **the wall directly behind a flame displays darker than the flame body** (≤ about 0.85 L): a 10 cd oil lamp
+  28 cm from lime wash washed the wall white and the flame vanished into it at 6 px; 6 cd at 30 cm still loses
+  most of it — the bracket arm should hold oil lamps ≥ 35 cm off the wall, or the crown's shadow must fall behind
+  the flame;
+- by day a flame lights almost nothing (ART 9.3): its light × 0.08 in the day look-dev; the band reads from the
+  glass alone;
+- a close shot exposes for the flame (the look-dev uses 0.06, one fifth of KF1's 0.3); at the game exposure a
+  taper or a match seen from 20 cm clips white with its wax and its wall.
 
 ## 7. Pictures and meters (this night)
 
-*Filled from the runs; every picture was opened and looked at.*
+Every picture below was opened and looked at. Development renders: Cycles on 2 CPU threads, nice 10, one at a
+time, 16–64 samples; the PC brief (`docs/handoff/briefs/flame_book_pc_finals.md`) re-renders the finals on the GPU.
 
-<!-- RESULTS -->
+**Pictures** (`previews/fx/flame/`)
+- `closeup_sheet.jpg` — 26 cells, every type and state, each flame ≥ 80 px, close-shot exposure 0.06. **The sheet
+  for the director to sign (one picture per type is its first row).**
+- `strips/<name>/` for kindle, meeting, cap, pinch, blow-out, gutter, snuff, refuse (60 frames each) and idle
+  (240 frames, 8 s): `<name>_frames.jpg` (every frame), `<name>.mp4`, the judge kit's strip, flicker and pop
+  sheets (`*_strip_report.jpg`, `*_flicker_report.jpg`, `*_pop_report.jpg` + `.json`), `<name>_flameview.json`
+  (the FlameView per frame: what the core must reproduce), `<name>_measures.json`.
+- `sixpx/sixpx_{night,day}_{a,b}.png` — the game camera (KF1 A's lens at 21 m, 117 px/m at 1080p): set a = the
+  seven band lanterns + bulb + tube + oil lamp + taper + Lokum; set b = the seven bands on oil lamps + bulb +
+  match + pole + Lokum + tube. `blind/sheet_*.png` — each lamp cropped at its native pixels (64 × 96), ×5
+  nearest-neighbour beside 1:1, lettered and shuffled (`blind/KEY_not_for_viewers.json`).
+- `kf1/kf1_before_after.jpg` — KF1 A pass 10 vs the same crop with the flame book's flames;
+  `kf1/kf1_game_camera_all_flames.jpg` — KF1 A at 1080p with the lantern, Lokum, a taper in the tin, the pole
+  against the wall and an oil bracket lamp.
+
+**Meters** (judge kit `fx flicker` / `fx pop` / `strip`, plus one measure of my own for FX-3, because the kit's pop
+meter divides by a steady clip's median step and flags every frame of any state change by construction: *the
+share of the whole change made in the single largest frame step* — a cut is ~1.0 — and the frames from 10 % to
+90 % of the change. Threshold 0.5, mine, a starting value.)
+
+| Strip | fps | light/shape corr (FX-2, ≥ 0.8) | largest step share flame / wall | 10–90 % frames | idle in-band amplitude | Read by eye |
+|---|---|---|---|---|---|---|
+| idle (lantern, 8 s) | 30 | **0.999** | 0.25 / 0.25 | — | **0.8 % / 1.1 %** (≤ 8 %; peak in band) | steady, alive; no pop above the meter's 0.02 L floor (the kit's ratio check reads 4.23 vs 4.0 on a smooth noise with no pop) |
+| kindle (taper) | 30 | 0.94 | 0.34 / 0.25 | 9 / 19 | — | bead (frames 8–13), climb, bloom dip (22–25), swell, settle |
+| meeting (taper → taper) | 30 | 0.997 | 0.22 / 0.21 | 33 / 35 | — | the giver dips and swells first (12–24); the taker catches at ≈ 0.9 s and blooms (36–41) |
+| gutter (lantern) | 30 | 0.96 | 0.50 / 0.47 (first version 0.78 / 0.81: a pop → attack added) | 7 / 2 | — | a press, a flutter, a recovery |
+| snuff (oil lamp) | 30 | 0.998 | 0.15 / 0.13 | 7 / 8 | — | shrinks to a blue bead and goes; the glass dims with it (first version lit its own smoke white: fixed) |
+| cap (pole) | 30 | 0.99 | 0.53 / 0.34 | 3 / 3 | — | the lid swings shut (13–14), the light dies in 0.15 s as MECHANIC says, a faint thread from the slot (23–50); the first version flashed the wall in frame 14 (the open lid's shadow): fixed |
+| pinch (taper) | 15 | 0.999 | 0.87 / 0.95 | 1 / 0 | — | out in 0.08 s by design (one frame at 15 fps), then the red wick (7–15) and the grey thread rising and curling (10–45): the drawing is the aftermath |
+| blow-out (lantern) | 15 | 0.997 | 0.50 / 0.43 | 1 / 2 | — | the hard lean (6), the tear (7–9), then dark: **the smoke curl inside the lantern is not visible** |
+| refuse (oil lamp) | 30 | — (no light) | — | — | — | two orange spits from the wick, no flame |
+
+Signal-level numbers (`flame_model.py`, 8 tests in `test_flame_model.py`, all pass): idle peak 0.77–1.35 Hz,
+in-band 1.2–2.4 % (candles), excursions within ±8 %; lean 50 % at 0.092 s, one overshoot 23 %, settled (5 %)
+at 0.62 s; gutter minimum 0.67, largest 30 fps step 0.15, back to idle at 0.8 s; no state change moves intensity
+more than 0.25 between two 60 fps frames except cap and pinch (≤ 0.5, by their specified 0.15 s and 0.08 s);
+byte-identical FlameView dumps for the same seed and events.
+
+**Six pixels (my reading; the blind round decides).** At night every lantern's band reads at once — from the
+glass and, much more strongly, from the wall it paints; the bulb (a point under a dark shade throwing a cone
+down) and the tube (a white bar, a flat white wall) read as electric. The flame inside a lantern is a small warm
+point low in the glass at 6 px: whether a stranger calls it a flame is the open question. By day (lights × 0.08)
+the band reads from the glass alone, clearly, for all seven. The oil lamps lose their flame against the wall they
+light (rule in §6). The taper at game size is two white sticks (its wax and its light), ambiguous.
+
+**The blind round** is prepared, not run: this session has no tool that starts a fresh agent. Neutral folder
+`/tmp/v44f450/` (four pictures, re-encoded, numbered); prompt, key and run sheet in
+`previews/fx/flame/blind/round1/` (`PROMPT.txt`, `key.json`, `RUN.md`; the judge kit's `fx` questions: what is
+in each square, what kind of light source, then flame or bulb, then the colour in one word). Pass: ≥ 4/5 "flame"
+for each flame type at 6 px, ≥ 4/5 "bulb/electric" for the bulb and tube, the colour word on the right side of
+each cross-side pair (rose vs vermilion, lavender vs blue, white-gold vs honey), 0/5 "sparkle", "magic",
+"fireflies". The folder is in the system temp dir; if it is gone, `python -m judge blind prepare --discipline fx
+--item previews/fx/flame/blind/sheet_night_a.png --item …sheet_day_a.png --item …sheet_night_b.png --item
+…sheet_day_b.png --viewers 5 --results previews/fx/flame/blind/round1 --seed 11` makes a new one.
+
+<!-- KF1 -->
 
 ## 8. For the director to sign or amend
 
@@ -268,4 +335,32 @@ at 1080p; the glass must display darker than the flame body; the lit surface car
 
 ## 9. Short of the bar, and what comes next
 
-<!-- SHORT -->
+What is **not** at the bar, most important first:
+
+1. **No blind round has been run.** FX-1/FX-2's "≥ 4/5 flame not bulb at 6 px" and the band naming are unproven.
+   The packet is ready (§7). Until it runs, every six-pixel claim here is the author's reading.
+2. **Lokum's candle at game size is still a lit lavender box.** The 40 mm flame is 4.7 px and sits behind four
+   glowing panes; at 6 px the glass, not the flame, is the shape. Next change: Lokum's panes darker (≤ 1.2 nits) and
+   partly sooted, and a 45 mm flame high in the box so it clears the panes' bright band — then re-judge.
+3. **The blow-out's smoke inside a lantern is invisible** (and every smoke is faint at night): the finale's breath
+   needs the curl to escape through the cap's piercings and to be lit by the dawn sky. Smoke as a lit ribbon is the
+   weak part of this rig; FX8 (`air-kit`) should replace it with baked flipbooks.
+4. **The oil lamps' flame disappears into the wall it lights** (§6 rule). Their bracket geometry (`sat` kit,
+   SAATLI's iron kit) must hold them ≥ 35 cm off the wall, or the crown must shadow the wall behind the flame.
+5. **Nothing has been seen in the engine** (QUALITY_BAR §0.1: finished = the engine capture passes).
+   `ST_FlameCard.ush` is written, not compiled; sparks are not ported; the parity harness (FX14) does not exist.
+6. **Taper and match props are code stand-ins** (a cylinder of wax, a stick); the pole head is a simple model,
+   not LALE's forged hook and pierced cup. The flames on them are final-quality look-dev; the props are not.
+7. **The oven is weak**: six ragged tongues over an ember strip read as "fire in an oven" in close-up but have
+   no depth (no back wall glow, no heat shimmer, no smoke at the mouth's lip).
+8. **Meters**: the idle strip's in-band amplitude on the picture is 0.8–1.1 % (the signal 2.3 %): the tone curve
+   compresses it. Whether that is "alive" enough is for the director's eye on the mp4 and the owner's PC; the
+   bar only gives a ceiling (8 %). The "largest step share" measure is mine, with a starting threshold.
+9. **Shared breathing** (A6.2: two flames brighten together for 2 s after a meeting) is specified here, not in
+   the reference model.
+10. In the Blender rig a lantern's own light no longer lights its own candle and cage (they are one object with
+    the glass): a previz compromise, not an engine rule.
+
+**The next change that would raise it most:** run the blind round tonight on the four sheets (§7); whatever the
+viewers call a bulb, fix in this order — Lokum's panes (item 2), the oil lamps' distance from the wall (item 4) —
+and port `ST_FlameCard` to the engine with one flame (grandfather's lantern) for the first engine capture.

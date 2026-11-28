@@ -1,4 +1,4 @@
-== SEAMS — reunion table and paper solves: 1 FAIL, 1 WARN ==
+== SEAMS — reunion table and paper solves: 1 FAIL, 3 WARN ==
       -- 1. the table rule (no two consecutive reunions share flame source AND threshold type) --
 PASS  table rule (flame source + threshold type) holds for six (build order of play): rahmi > cevdet > hayri > meliha > ismail > nebahat > lale
 PASS  table rule (flame source + threshold type) holds for six, Ramazan order ismail-meliha: rahmi > cevdet > hayri > ismail > meliha > nebahat > lale
@@ -8,6 +8,19 @@ PASS  table rule (flame source + threshold type) holds for eight, Ramazan order 
 PASS  table rule (flame source + threshold type) holds for eight, Ramazan order meliha-ismail-hilmi: rahmi > cevdet > hayri > meliha > ismail > hilmi > saniye > nebahat > lale
 PASS  table rule (flame source + threshold type) holds for eight, Ramazan order ismail-hilmi-meliha: rahmi > cevdet > hayri > ismail > hilmi > meliha > saniye > nebahat > lale
 PASS  table rule (flame source + threshold type) holds for eight, Ramazan order ismail-meliha-hilmi: rahmi > cevdet > hayri > ismail > meliha > hilmi > saniye > nebahat > lale
+      -- 1b. what the hands do (act verb classes) --
+PASS  act verb classes differ between consecutive reunions in six (build order of play): rahmi:lay > cevdet:count > hayri:undo > meliha:hold > ismail:lay > nebahat:pour > lale:wind
+PASS  act verb classes differ between consecutive reunions in six, Ramazan order ismail-meliha: rahmi:lay > cevdet:count > hayri:undo > ismail:lay > meliha:hold > nebahat:pour > lale:wind
+WARN  eight, Ramazan order hilmi-meliha-ismail: ismail -> saniye both end by placing an object (lay_paper, give_watch)
+PASS  act verb classes differ between consecutive reunions in eight, Ramazan order hilmi-meliha-ismail: rahmi:lay > cevdet:count > hayri:undo > hilmi:throw > meliha:hold > ismail:lay > saniye:give > nebahat:pour > lale:wind
+PASS  act verb classes differ between consecutive reunions in eight, Ramazan order hilmi-ismail-meliha: rahmi:lay > cevdet:count > hayri:undo > hilmi:throw > ismail:lay > meliha:hold > saniye:give > nebahat:pour > lale:wind
+WARN  eight, Ramazan order meliha-hilmi-ismail: ismail -> saniye both end by placing an object (lay_paper, give_watch)
+PASS  act verb classes differ between consecutive reunions in eight, Ramazan order meliha-hilmi-ismail: rahmi:lay > cevdet:count > hayri:undo > meliha:hold > hilmi:throw > ismail:lay > saniye:give > nebahat:pour > lale:wind
+PASS  act verb classes differ between consecutive reunions in eight, Ramazan order meliha-ismail-hilmi: rahmi:lay > cevdet:count > hayri:undo > meliha:hold > ismail:lay > hilmi:throw > saniye:give > nebahat:pour > lale:wind
+PASS  act verb classes differ between consecutive reunions in eight, Ramazan order ismail-hilmi-meliha: rahmi:lay > cevdet:count > hayri:undo > ismail:lay > hilmi:throw > meliha:hold > saniye:give > nebahat:pour > lale:wind
+PASS  act verb classes differ between consecutive reunions in eight, Ramazan order ismail-meliha-hilmi: rahmi:lay > cevdet:count > hayri:undo > ismail:lay > meliha:hold > hilmi:throw > saniye:give > nebahat:pour > lale:wind
+PASS  5 of 7 core reunions are not "place an object" (need >= 3): cevdet (count), hayri (undo), meliha (hold), nebahat (pour), lale (wind)
+PASS  no two reunions of one act share morning source + sky turn + act kind
       -- 2. paper solves (geometry R12.1/R20.1 + real sky V30, canon dates) --
 PASS  rahmi: paper solve holds
         seam exists (2075 samples); threshold to seam: 0.01 m at chest, 0.45 m at ground (R20.1b <= 1.0)
@@ -59,7 +72,40 @@ PASS  nebahat@2004-10-30: fails as designed (the hidden gate)
         V30a: evening flame 18:47 goes QUIET inside the window at 18:33-18:44
         V30b: evening flame band 4 = a sky band in the window; authored True: allowed
       lale: not modelled here (finale/real sun)
-      hilmi: not modelled here (stretch/dark: no coordinates in a signed file yet)
-      saniye: not modelled here (stretch/dark: no coordinates in a signed file yet)
-      kemal_kevser: not modelled here (stretch/dark: no coordinates in a signed file yet)
-      selahattin_gulten: not modelled here (stretch/dark: no coordinates in a signed file yet)
+      hilmi: coordinates are this package's placement [P]: [P] flame point hand + 0.9 m at the step; HOUSEHOLDS gives reach 1.5
+PASS  hilmi: paper solve holds
+        seam exists (2849 samples); threshold to seam: 0.07 m at chest, 0.88 m at ground (R20.1b <= 1.0)
+        a figure can stand on it at chest y 1.20, x 13.10..13.76; nearest to the threshold 0.10 m (R20.1d <= 1.2)
+        window on 2004-10-21: gurup 2nd half 18:24-18:54 (sunset 18:24)
+        V30b: evening flame band 4 = a sky band in the window; authored True: allowed
+        turn backward from 19:00 round past sunset to 18:54: no quiet gap
+      saniye: coordinates are this package's placement [P]: [P] where she stops (R12.5); reach 1.5 from HOUSEHOLDS
+PASS  saniye: paper solve holds
+        seam exists (2849 samples); threshold to seam: 0.07 m at chest, 0.88 m at ground (R20.1b <= 1.0)
+        a figure can stand on it at chest y 1.20, x 50.10..50.76; nearest to the threshold 0.10 m (R20.1d <= 1.2)
+        window on 2004-11-04: tan 06:13-06:46 (civil dawn to the tooth)
+        V30b: evening flame band 0 against sky bands [2]: contrast holds
+        turn forward from 02:30 to the tooth to 06:13: no quiet gap
+        forward turn stops at the tooth (R19): the window is entered by the catch
+      kemal_kevser: coordinates are this package's placement [P]: [P] HOUSEHOLDS gives the wall at x 33 and the three lamps, not their points
+PASS  kemal_kevser: paper solve holds
+        seam exists (5609 samples); threshold to seam: 0.03 m at chest, 0.10 m at ground (R20.1b <= 1.0)
+        a figure can stand on it at chest y 1.20, x 32.44..32.96; nearest to the threshold 0.04 m (R20.1d <= 1.2)
+        window on 2004-11-08: tan 06:17-06:50 (civil dawn to the tooth)
+        V30b: evening flame band 0 against sky bands [2]: contrast holds
+        turn forward from 04:30 to the tooth to 06:17: no quiet gap
+        forward turn stops at the tooth (R19): the window is entered by the catch
+PASS  kemal_kevser (right curtain): paper solve holds
+        seam exists (5609 samples); threshold to seam: 0.03 m at chest, 0.10 m at ground (R20.1b <= 1.0)
+        a figure can stand on it at chest y 1.20, x 33.04..33.56; nearest to the threshold 0.04 m (R20.1d <= 1.2)
+        window on 2004-11-08: tan 06:17-06:50 (civil dawn to the tooth)
+        V30b: evening flame band 0 against sky bands [2]: contrast holds
+        turn forward from 04:30 to the tooth to 06:17: no quiet gap
+        forward turn stops at the tooth (R19): the window is entered by the catch
+      selahattin_gulten: coordinates are this package's placement [P]: [P] HOUSEHOLDS gives the front window (66.5, 0); the lamp points are placed by this package
+PASS  selahattin_gulten: paper solve holds
+        seam exists (2568 samples); threshold to seam: 0.02 m at chest, 0.73 m at ground (R20.1b <= 1.0)
+        a figure can stand on it at chest y 1.20, x 65.88..66.48; nearest to the threshold 0.02 m (R20.1d <= 1.2)
+        window on 2004-10-28: gurup 17:45-18:45 (sunset 18:15)
+        V30b: evening flame band 0 against sky bands [4]: contrast holds
+        turn backward from 19:00 round past sunset to 18:45: no quiet gap

@@ -1,0 +1,43 @@
+viewer 4, Explore agent, 2026-11-28
+Her resim için saat tahmini (strip.jpg ve 1–16'nın hepsine tek tek baktım):
+
+1. Yaklaşık 22:00, gece. Gökyüzü koyu ve yıldızlı, ufukta hafif bir turuncu ışıltı var, birkaç pencere ile tek bir sokak lambası yanıyor.
+2. Yaklaşık 01:00–02:00, gece yarısından sonra. Bütün pencereler karanlık ve yıldızlar çok net; yalnızca küçük duvar lambaları ve sağda bir garajın ışığı yanıyor.
+3. Yaklaşık 12:00–13:00, öğle. Gökyüzü parlak mavi ve neredeyse hiç gölge yok, bu da güneşin tepede olduğunu gösteriyor.
+4. Yaklaşık 19:30, güneş battıktan hemen sonra (şafak da olabilir). Sol ufuk turuncu, gökyüzü açık mor ve yıldızsız, bir lamba yeni yanmış.
+5. Yaklaşık 23:00–00:00, gece. Yıldızlı bir gökyüzü var; bir pencere sarı, biri mavimsi yanıyor (televizyon ışığı gibi) ve iki lamba açık.
+6. Yaklaşık 20:00, akşam mavi saati. Gökyüzü hâlâ morumsu bir renk geçişi taşıyor ve yıldız yok, ama pembe ve yeşil yapay ışıklar şimdiden yanıyor.
+7. Yaklaşık 10:00, sabah ortası. Mavi gökyüzü altında kısa, çapraz ve yumuşak gölgeler var, lambalar sönük.
+8. Yaklaşık 20:00, akşam alacakaranlığı. Gökyüzü pembe-mor, bir pencere sarı yanıyor ve sokak ile garaj lambaları açık.
+9. Yaklaşık 02:00–04:00, gecenin geç saati. Yıldızlar çok, evlerin neredeyse hepsi karanlık; yalnızca bir pencere, yeşil bir lamba ve sokak lambası yanıyor.
+10. Yaklaşık 21:00–22:00, akşam. Yıldızlar çıkmış ama pencerelerin çoğu yanıyor, yani insanlar henüz uyumamış.
+11. Yaklaşık 05:30–06:00, şafak (ya da çok geç bir alacakaranlık). Gökyüzü yıldızsız, gri-mavi ve düz; zemin ıslak ve ışığı yansıtıyor, tek bir lamba ile sokak lambası hâlâ yanıyor.
+12. Yaklaşık 18:30–19:00, gün batımı. Sol ufukta sıcak pembe-turuncu bir parıltı var, ipte çamaşırlar asılı duruyor ve ilk lamba yanmış.
+13. Yaklaşık 22:00, gece (kuşbakışı). Gökyüzü koyu ve az yıldızlı, evlerin pencereleri sıra sıra yanıyor.
+14. Yaklaşık 02:00–03:00, derin gece. Yıldızlı gökyüzü altında bütün evler karanlık; tek bir sarı pencere ve küçük lambalar var.
+15. Yaklaşık 18:00, akşamüstü altın saati (gün doğumu da olabilir). Alçak bir güneş çatıları turuncuya boyuyor, gölgeler uzun ve gökyüzü soluk pembe.
+16. Yaklaşık 16:30–17:00, öğleden sonranın sonu. Sıcak ve alçak gelen güneş, cepheye uzun, belirgin gölgeler düşürüyor.
+
+Gruplar:
+- **Saate göre:**
+  - Gündüz: 3, 7, 16.
+  - Gün batımı ve altın saat: 4, 12, 15.
+  - Alacakaranlık ve mavi saat: 6, 8, 11.
+  - Akşam, insanlar hâlâ uyanık: 1, 10, 13, ve kısmen 5.
+  - Derin gece, herkes uyuyor: 2, 9, 14.
+- **Çekime göre:**
+  - Üstü altı siyah bantlı, saat kulesi ve kadranı görünen geniş kareler: 1, 4, 10.
+  - Sokaktan yakın cephe kareleri: 2, 5, 6, 8, 9, 11, 12, 14.
+  - Kuşbakışı kasaba ve deniz kareleri: 13, 15.
+  - Gündüz kareleri 3, 7 ve 16 aynı cepheyi aynı açıdan gösteriyor; bu sokak-cephe grubunun gündüz hâli gibi.
+
+Baştan sona değişim:
+Saatler sırayla ilerlemiyor; gece, gündüz ve alacakaranlık karışık sıralanmış. Belirgin bir eğilim ise görüntülerin giderek zenginleşmesi.
+- Siyah bantlı kareler ve kadran yalnızca ilk yarıda (1–10) görülüyor.
+- Gündüz karelerinde gölgeler sıra ilerledikçe güçleniyor. 3'te gölge neredeyse hiç yok, 7'de yumuşak, 16'da uzun ve keskin.
+- Sona doğru yeni ayrıntılar ekleniyor:
+  - 11'de ıslak ve yansıtan zemin.
+  - 12'de asılı çamaşırlar.
+  - 13 ve 15'te kuşbakışı görünüm, deniz ve ağaçlar.
+  - Daha fazla insan figürü ve renkli ışık.
+- Işık daha "sinematik" hâle geliyor. Baştaki kareler düz, karanlık ve yıldızlı; sondakiler daha sıcak renkli, uzun gölgeli ve atmosferli.

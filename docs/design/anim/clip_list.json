@@ -1,0 +1,5218 @@
+{
+ "format": "sunturn-clip-list/1",
+ "about": "The ONE clip list (lale-body part A, 2026-11-28). Every clip any binding document names for Lale, Lokum and the karaltı is here once, or in 'retired' with a reason; townsfolk, the girl and the cat are delegated to their packages with the same fields. Frame counts are at 60 Hz (the core steps at 120 Hz: 2 steps = 1 frame). Checked by pipeline/charmotion/clip_list_check.py. Bible: docs/design/ANIMATION_BIBLE.md.",
+ "fps": 60,
+ "core_step_hz": 120,
+ "fields": {
+  "owner": "keyed (key poses as data, sampled by the core) | procedural (core runtime, no keys) | blend (a 1-D blend of keyed clips) | pose_set (poses weighted by a body value) | composition (existing clips combined)",
+  "tier": "1 = the slice; 2 = later / only if a lab gate needs it; story = authored beats",
+  "layer": "base (full body) | upper (mask from spine_01) | additive",
+  "frames_60hz": "null = driven by a body value or held by state",
+  "events": "frame at 60 Hz relative to the clip start; fire sound, rumble and dust within +-1 frame (M-10)",
+  "keyed_chains": "spring chains keyed in this clip (path (b), LALE 5.0); 'springs only' = the chains only lag",
+  "body_state": "the st_body / st_strike state that requests it (body contract below)",
+  "gate": "G-M1..G-M5 of the bible: all must pass before the owner sees it (QUALITY_BAR M-12)"
+ },
+ "clips": [
+  {
+   "id": "idle_evening",
+   "character": "lale",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "base",
+   "loop": true,
+   "root_speed_mps": 0.0,
+   "key_poses": [
+    "idle_ev_weight_left",
+    "idle_ev_shift",
+    "idle_ev_weight_left_b",
+    "idle_ev_breath_out"
+   ],
+   "frames_60hz": 480,
+   "events": [
+    {
+     "name": "pole_settle",
+     "frame": 0
+    }
+   ],
+   "keyed_chains": [
+    "none (springs)"
+   ],
+   "props": [
+    "pole: pole_hand_r_upper (upright staff, middle zone); butt planted beside the right foot"
+   ],
+   "body_state": "Grounded, |vx| < 0.05 m/s, recovery_left == 0, not in a socket hold",
+   "face_of_day": "evening",
+   "gate": [
+    "G-M1 spec sheet",
+    "G-M2 strip (194 px + 40 px silhouettes)",
+    "G-M3 judge motion M-1..M-5",
+    "G-M4 blind description",
+    "G-M5 engine parity"
+   ],
+   "status": "draft exists (idle_a/idle_b, 4 s): re-key",
+   "package": "lale-locomotion (Q08 part C)",
+   "sources": [
+    "ACTION 9.1 (idle)",
+    "LALE 7 (waiting)",
+    "QUALITY_BAR M-6"
+   ],
+   "aliases": [],
+   "notes": "8 s loop with an uneven weight shift (no visible repeat in 30 s: phase-offset breath 4.6 s); one of the >= 4 evening idles of the idle set (idle_evening, idle_evening_arms_folded, seeds, check_watch)."
+  },
+  {
+   "id": "idle_evening_arms_folded",
+   "character": "lale",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "base",
+   "loop": true,
+   "root_speed_mps": 0.0,
+   "key_poses": [
+    "arms_folded_pole_on_shoulder",
+    "arms_folded_shift"
+   ],
+   "frames_60hz": 600,
+   "events": [],
+   "keyed_chains": [
+    "none"
+   ],
+   "props": [
+    "pole: leaning on her right shoulder (no hand)"
+   ],
+   "body_state": "as idle_evening, after >= 6 s of stillness, chosen by context (waiting for Lokum)",
+   "face_of_day": "evening",
+   "gate": [
+    "G-M1 spec sheet",
+    "G-M2 strip (194 px + 40 px silhouettes)",
+    "G-M3 judge motion M-1..M-5",
+    "G-M4 blind description",
+    "G-M5 engine parity"
+   ],
+   "status": "to_key",
+   "package": "lale-locomotion (Q08 part C)",
+   "sources": [
+    "LALE 7 (waiting: arms folded, the pole leaning on her shoulder)",
+    "QUALITY_BAR M-6"
+   ],
+   "aliases": [],
+   "notes": "idle variant 2 of 4 (evening)."
+  },
+  {
+   "id": "walk_evening",
+   "character": "lale",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "base",
+   "loop": true,
+   "root_speed_mps": 1.4,
+   "key_poses": [
+    "walk_contact",
+    "walk_down",
+    "walk_pass",
+    "walk_up",
+    "(mirrored x4)"
+   ],
+   "frames_60hz": 64,
+   "events": [
+    {
+     "name": "footstep_r",
+     "frame": 0
+    },
+    {
+     "name": "pole_tap",
+     "frame": 0
+    },
+    {
+     "name": "footstep_l",
+     "frame": 32
+    }
+   ],
+   "keyed_chains": [
+    "none (springs)"
+   ],
+   "props": [
+    "pole: pole_hand_r_upper (upright staff, middle zone); ferrule taps every second step"
+   ],
+   "body_state": "Grounded, phase-synced locomotion blend weight at |vx| <= 1.4 m/s",
+   "face_of_day": "evening",
+   "gate": [
+    "G-M1 spec sheet",
+    "G-M2 strip (194 px + 40 px silhouettes)",
+    "G-M3 judge motion M-1..M-5",
+    "G-M4 blind description",
+    "G-M5 engine parity"
+   ],
+   "status": "draft exists (128 frames at 120 Hz): re-key with a start",
+   "package": "lale-locomotion (Q08 part C)",
+   "sources": [
+    "ACTION 9.1 (walk)",
+    "LALE 4 (evening gait: longer, lower, more forward)",
+    "animation-acting M2"
+   ],
+   "aliases": [],
+   "notes": "Cadence 1.875 steps/s at 1.4 m/s (stride 0.75 m). Engine fault (PC round 11): the pole pops shortly after the walk starts (the planted-butt gait solve). Fix in part C: the butt plant blends in over the first stride."
+  },
+  {
+   "id": "run",
+   "character": "lale",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "base",
+   "loop": true,
+   "root_speed_mps": 3.6,
+   "key_poses": [
+    "run_contact",
+    "run_down",
+    "run_pass",
+    "run_up",
+    "(mirrored x4)"
+   ],
+   "frames_60hz": 42,
+   "events": [
+    {
+     "name": "footstep_r",
+     "frame": 0
+    },
+    {
+     "name": "footstep_l",
+     "frame": 21
+    },
+    {
+     "name": "coat_swish",
+     "frame": 15
+    }
+   ],
+   "keyed_chains": [
+    "coat_bl",
+    "coat_br (tails lift 30-40 deg)",
+    "coat_fl/coat_fr (front opens round the DRIVING thigh)",
+    "braid (back 15-25 deg)"
+   ],
+   "props": [
+    "pole: pole_hand_r_balance (trail carry, 5-10 deg down behind, flame 0.9-1.0 m behind)"
+   ],
+   "body_state": "Grounded, locomotion blend weight at |vx| >= 3.6 m/s (cap 4.5 grows the stride, not the cadence beyond 3.0 steps/s)",
+   "face_of_day": "evening",
+   "gate": [
+    "G-M1 spec sheet",
+    "G-M2 strip (194 px + 40 px silhouettes)",
+    "G-M3 judge motion M-1..M-5",
+    "G-M4 blind description",
+    "G-M5 engine parity"
+   ],
+   "status": "draft exists (run / run_keyed): re-pose carry",
+   "package": "lale-locomotion (Q08 part C)",
+   "sources": [
+    "ACTION 9.1 (run (pole carried))",
+    "LALE 7 (trail carry)",
+    "animation-acting D4, P5"
+   ],
+   "aliases": [
+    "run (pole carried)"
+   ],
+   "notes": "The draft run carries the pole level at chest height, 1 m ahead of her face: a lance at 40 px (D4). Part C re-poses: pole 5-10 deg down BEHIND, flame low behind, more forward lean at 3.6 m/s, left arm pumping low. Cadence 2.86 steps/s."
+  },
+  {
+   "id": "locomotion",
+   "character": "lale",
+   "owner": "blend",
+   "tier": 1,
+   "layer": "base",
+   "loop": true,
+   "root_speed_mps": null,
+   "key_poses": [
+    "walk_evening <-> run, phase-synced by foot contact"
+   ],
+   "frames_60hz": null,
+   "events": [],
+   "keyed_chains": [
+    "as the blended clips"
+   ],
+   "props": [
+    "pole: pole_hand_r_balance (trail carry, 5-10 deg down behind, flame 0.9-1.0 m behind)"
+   ],
+   "body_state": "Grounded: blend weight = clamp((|vx| - 1.4) / 2.2, 0, 1); phase kept across the blend",
+   "face_of_day": "evening",
+   "gate": [
+    "G-M2 strip",
+    "G-M3 judge motion",
+    "G-M5 engine parity"
+   ],
+   "status": "needs core blend",
+   "package": "lale-locomotion (Q08 part C)",
+   "sources": [
+    "animation-acting M2",
+    "core_requests R10"
+   ],
+   "aliases": [],
+   "notes": "One 1-D blend; never a single clip played faster. Needs the core's phase-synced blend (core-motion-runtime)."
+  },
+  {
+   "id": "start",
+   "character": "lale",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "base",
+   "loop": false,
+   "root_speed_mps": null,
+   "key_poses": [
+    "run_first_step (LALE pose 3)",
+    "run_push"
+   ],
+   "frames_60hz": 7,
+   "events": [
+    {
+     "name": "footstep_r",
+     "frame": 0
+    },
+    {
+     "name": "footstep_l",
+     "frame": 5
+    }
+   ],
+   "keyed_chains": [
+    "braid and tails still hanging (the lag is the read)"
+   ],
+   "props": [
+    "pole: pole_hand_r_balance (trail carry, 5-10 deg down behind, flame 0.9-1.0 m behind)"
+   ],
+   "body_state": "Grounded, |vx| rising from < 0.05 with input held: the 13-step 0 -> run",
+   "face_of_day": "evening",
+   "gate": [
+    "G-M1 spec sheet",
+    "G-M2 strip (194 px + 40 px silhouettes)",
+    "G-M3 judge motion M-1..M-5",
+    "G-M4 blind description",
+    "G-M5 engine parity"
+   ],
+   "status": "to_key",
+   "package": "lale-locomotion (Q08 part C)",
+   "sources": [
+    "LALE 9.3",
+    "animation-acting D9, P5"
+   ],
+   "aliases": [
+    "first step of a run"
+   ],
+   "notes": "Zero anticipation; pelvis 4 cm down, 12 deg lean from the ankle. Fixes the 279 mm walk-start slide (M-1)."
+  },
+  {
+   "id": "stop",
+   "character": "lale",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "base",
+   "loop": false,
+   "root_speed_mps": null,
+   "key_poses": [
+    "stop_brake",
+    "stop_skid (0.10 m)",
+    "stop_settle"
+   ],
+   "frames_60hz": 18,
+   "events": [
+    {
+     "name": "footstep_l",
+     "frame": 0
+    },
+    {
+     "name": "skid",
+     "frame": 1
+    },
+    {
+     "name": "footstep_r",
+     "frame": 9
+    }
+   ],
+   "keyed_chains": [
+    "coat (swings forward, settles in 1.5 swings: springs)"
+   ],
+   "props": [
+    "pole: pole_hand_r_balance (trail carry, 5-10 deg down behind, flame 0.9-1.0 m behind) -> upright"
+   ],
+   "body_state": "Grounded, no input, speed falling on the 14-step stop curve",
+   "face_of_day": "evening",
+   "gate": [
+    "G-M1 spec sheet",
+    "G-M2 strip (194 px + 40 px silhouettes)",
+    "G-M3 judge motion M-1..M-5",
+    "G-M4 blind description",
+    "G-M5 engine parity"
+   ],
+   "status": "draft exists: re-time to 14 steps + skid",
+   "package": "lale-locomotion (Q08 part C)",
+   "sources": [
+    "ACTION 2.3 amendment (14 steps, 0.10 m skid)",
+    "animation-acting P5"
+   ],
+   "aliases": [],
+   "notes": "Draft exists (0.30 s at 120 Hz, feet 0.0 mm drift)."
+  },
+  {
+   "id": "turn_skid",
+   "character": "lale",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "base",
+   "loop": false,
+   "root_speed_mps": null,
+   "key_poses": [
+    "turn_plant",
+    "turn_head_leads",
+    "turn_shoulders",
+    "turn_pelvis"
+   ],
+   "frames_60hz": 11,
+   "events": [
+    {
+     "name": "footstep_l",
+     "frame": 0
+    },
+    {
+     "name": "skid",
+     "frame": 0
+    },
+    {
+     "name": "footstep_r",
+     "frame": 8
+    }
+   ],
+   "keyed_chains": [
+    "coat (swings the old way for one beat: keyed cloth_v2_turn)",
+    "braid (to the far side and back)"
+   ],
+   "props": [
+    "pole: pole_hand_r_balance (trail carry, 5-10 deg down behind, flame 0.9-1.0 m behind) (swapped hand by the mirror)"
+   ],
+   "body_state": "TurnSkid event; turn_skid_left > 0 (22 steps); the facing flips at the clip's mid frame (mirror)",
+   "face_of_day": "evening",
+   "gate": [
+    "G-M1 spec sheet",
+    "G-M2 strip (194 px + 40 px silhouettes)",
+    "G-M3 judge motion M-1..M-5",
+    "G-M4 blind description",
+    "G-M5 engine parity"
+   ],
+   "status": "to_key",
+   "package": "lale-locomotion (Q08 part C)",
+   "sources": [
+    "ACTION 9.1 (turn skid)",
+    "ACTION 2.3 (0.18 s)",
+    "LALE 5.3",
+    "animation-acting M8"
+   ],
+   "aliases": [
+    "turn skid"
+   ],
+   "notes": "Head 2 frames before shoulders, shoulders before pelvis. The mirror (scale X -1) is invisible in 5.8.4 (PC round 11)."
+  },
+  {
+   "id": "air_set",
+   "character": "lale",
+   "owner": "pose_set",
+   "tier": 1,
+   "layer": "base",
+   "loop": false,
+   "root_speed_mps": null,
+   "key_poses": [
+    "air_rise (vy >= +1.5)",
+    "air_apex (|vy| < 0.8, the hang band)",
+    "air_fall (vy <= -1.5)"
+   ],
+   "frames_60hz": null,
+   "events": [
+    {
+     "name": "takeoff",
+     "frame": 0
+    }
+   ],
+   "keyed_chains": [
+    "coat (keyed bell: cloth_v2_jump_*)",
+    "braid (lags at take-off, floats at apex)"
+   ],
+   "props": [
+    "pole: pole_hand_r_balance (trail carry, 5-10 deg down behind, flame 0.9-1.0 m behind)"
+   ],
+   "body_state": "Airborne (any ArcKind): weights from vy each step; the TookOff step shows air_rise at once (input beats animation)",
+   "face_of_day": "evening",
+   "gate": [
+    "G-M1 spec sheet",
+    "G-M2 strip (194 px + 40 px silhouettes)",
+    "G-M3 judge motion M-1..M-5",
+    "G-M4 blind description",
+    "G-M5 engine parity"
+   ],
+   "status": "draft has a fixed jump clip: replace",
+   "package": "lale-locomotion (Q08 part C)",
+   "sources": [
+    "ACTION 9.1 (air pose set)",
+    "animation-acting M6, D10"
+   ],
+   "aliases": [
+    "air pose set"
+   ],
+   "notes": "Replaces take-off, rise, apex and fall: a 0.35 m hop, the 0.95 m jump, a 1.35 m bounce and a 1.60 m vault each look complete. The draft's fixed 125-frame jump retires when this lands."
+  },
+  {
+   "id": "land_light",
+   "character": "lale",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "additive",
+   "loop": false,
+   "root_speed_mps": null,
+   "key_poses": [
+    "land_contact",
+    "land_compress (pelvis drop = min(v/9.5,1) x 0.05..0.25 m)"
+   ],
+   "frames_60hz": 2,
+   "events": [
+    {
+     "name": "land",
+     "frame": 0
+    },
+    {
+     "name": "footstep_l",
+     "frame": 0
+    },
+    {
+     "name": "footstep_r",
+     "frame": 1
+    }
+   ],
+   "keyed_chains": [
+    "coat (hem 3 frames late, keyed cloth_v2_jump_land / land_late / slap)",
+    "braid (drops onto the collar, one rebound)"
+   ],
+   "props": [
+    "pole: pole_hand_r_balance (trail carry, 5-10 deg down behind, flame 0.9-1.0 m behind)"
+   ],
+   "body_state": "Landed(Light): impact < 7.2 m/s; recovery 4 steps; the pelvis drop carries the weight",
+   "face_of_day": "evening",
+   "gate": [
+    "G-M1 spec sheet",
+    "G-M2 strip (194 px + 40 px silhouettes)",
+    "G-M3 judge motion M-1..M-5",
+    "G-M4 blind description",
+    "G-M5 engine parity"
+   ],
+   "status": "to_key",
+   "package": "lale-locomotion (Q08 part C)",
+   "sources": [
+    "ACTION 9.1 (land)",
+    "ACTION 2.3 (light landing)",
+    "LALE 5.3"
+   ],
+   "aliases": [
+    "land",
+    "light landing"
+   ],
+   "notes": "The clip is a short additive over the locomotion it lands into; a buffered jump cancels it."
+  },
+  {
+   "id": "land_hard",
+   "character": "lale",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "base",
+   "loop": false,
+   "root_speed_mps": null,
+   "key_poses": [
+    "land_contact",
+    "land_compress_deep (LALE pose 6)",
+    "land_rise"
+   ],
+   "frames_60hz": 6,
+   "events": [
+    {
+     "name": "land",
+     "frame": 0
+    },
+    {
+     "name": "footstep_l",
+     "frame": 0
+    },
+    {
+     "name": "footstep_r",
+     "frame": 1
+    },
+    {
+     "name": "ferrule_plant",
+     "frame": 1
+    }
+   ],
+   "keyed_chains": [
+    "coat (hem late, slap)",
+    "braid"
+   ],
+   "props": [
+    "pole: ferrule planted beside the right foot as a third leg"
+   ],
+   "body_state": "Landed(Hard): impact >= 7.2 m/s; recovery 12 steps",
+   "face_of_day": "evening",
+   "gate": [
+    "G-M1 spec sheet",
+    "G-M2 strip (194 px + 40 px silhouettes)",
+    "G-M3 judge motion M-1..M-5",
+    "G-M4 blind description",
+    "G-M5 engine parity"
+   ],
+   "status": "to_key",
+   "package": "lale-locomotion (Q08 part C)",
+   "sources": [
+    "ACTION 9.1 (land)",
+    "ACTION 2.3 (hard landing)",
+    "LALE 9.6"
+   ],
+   "aliases": [
+    "hard landing"
+   ],
+   "notes": "Head 2 frames late (M-4)."
+  },
+  {
+   "id": "roll",
+   "character": "lale",
+   "owner": "keyed",
+   "tier": 2,
+   "layer": "base",
+   "loop": false,
+   "root_speed_mps": null,
+   "key_poses": [
+    "roll_tuck",
+    "roll_shoulder",
+    "roll_up"
+   ],
+   "frames_60hz": 19,
+   "events": [
+    {
+     "name": "land",
+     "frame": 0
+    },
+    {
+     "name": "roll_cloth",
+     "frame": 6
+    },
+    {
+     "name": "footstep_r",
+     "frame": 18
+    }
+   ],
+   "keyed_chains": [
+    "coat (keyed wrap)"
+   ],
+   "props": [
+    "pole: held along the body, never under her"
+   ],
+   "body_state": "Landed(Roll) then BodyPhase::Roll (38 steps), cancellable by a jump after step 8",
+   "face_of_day": "evening",
+   "gate": [
+    "G-M1 spec sheet",
+    "G-M2 strip (194 px + 40 px silhouettes)",
+    "G-M3 judge motion M-1..M-5",
+    "G-M4 blind description",
+    "G-M5 engine parity"
+   ],
+   "status": "tier 2",
+   "package": "lale-locomotion (Q08 part C)",
+   "sources": [
+    "ACTION 9.2 (Tier 2: roll)",
+    "ACTION 2.3"
+   ],
+   "aliases": [],
+   "notes": "Tier 2 flag: built only if the lab shows it is needed."
+  },
+  {
+   "id": "mantle_one_hand",
+   "character": "lale",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "base",
+   "loop": false,
+   "root_speed_mps": null,
+   "key_poses": [
+    "mantle_reach",
+    "mantle_pull",
+    "mantle_knee",
+    "mantle_stand"
+   ],
+   "frames_60hz": 22,
+   "events": [
+    {
+     "name": "hand_plant",
+     "frame": 0
+    },
+    {
+     "name": "knee_on_lip",
+     "frame": 10
+    },
+    {
+     "name": "footstep_r",
+     "frame": 21
+    }
+   ],
+   "keyed_chains": [
+    "coat (keyed: hangs over the lip)"
+   ],
+   "props": [
+    "pole: in the right hand, swung clear of the ledge (never on her back)"
+   ],
+   "body_state": "BodyPhase::Mantle (43 steps); cancellable into a jump after step 24",
+   "face_of_day": "evening",
+   "gate": [
+    "G-M1 spec sheet",
+    "G-M2 strip (194 px + 40 px silhouettes)",
+    "G-M3 judge motion M-1..M-5",
+    "G-M4 blind description",
+    "G-M5 engine parity"
+   ],
+   "status": "to_key",
+   "package": "lale-locomotion (Q08 part C)",
+   "sources": [
+    "ACTION 9.1 (mantle)",
+    "LALE 11 (mantle_one_hand)",
+    "LALE 7 (climbing)"
+   ],
+   "aliases": [
+    "mantle"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "sweep",
+   "character": "lale",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "upper",
+   "loop": false,
+   "root_speed_mps": null,
+   "key_poses": [
+    "sweep_gather (startup)",
+    "sweep_contact (held through hit-stop)",
+    "sweep_follow",
+    "sweep_recover"
+   ],
+   "frames_60hz": 13,
+   "events": [
+    {
+     "name": "whoosh",
+     "frame": 1
+    },
+    {
+     "name": "contact",
+     "frame": 2
+    },
+    {
+     "name": "coat_swish",
+     "frame": 4
+    }
+   ],
+   "keyed_chains": [
+    "braid (swings opposite the arc: keyed)",
+    "tails"
+   ],
+   "props": [
+    "pole: slides along its axis in the hand socket (procedural pole_slide)"
+   ],
+   "body_state": "st_strike sweep: startup 3, active 8, recovery 14 steps; upper layer over locomotion when running (85 % speed), full body standing; air: same clip + sweep_aim",
+   "face_of_day": "evening",
+   "gate": [
+    "G-M1 spec sheet",
+    "G-M2 strip (194 px + 40 px silhouettes)",
+    "G-M3 judge motion M-1..M-5",
+    "G-M4 blind description",
+    "G-M5 engine parity"
+   ],
+   "status": "draft strike_overhead exists: replace",
+   "package": "lale-locomotion (Q08 part C)",
+   "sources": [
+    "ACTION 9.1 (sweep (one clip))",
+    "ACTION 2.5",
+    "LALE 7 (beat), 9.5",
+    "animation-acting M10"
+   ],
+   "aliases": [
+    "sweep (one clip)",
+    "beat"
+   ],
+   "notes": "A carpet-beater's arc from the shoulder (1.38 m), -35 to +80 deg ground, -75 to +40 air; never a spin. Engine fault (PC round 11): the draft strike's wind-up (from behind the head) arrives in 2-3 frames and reads as a snap. Rule now: the startup never travels the pole more than 40 mm per 60 Hz frame at the flame end beyond the carry it starts from; the arc starts where the carry already is (upright when walking: the arc goes forward-down; trail carry when running: the arc rises under and up). Contact pose is one line from rear toe to cup and is held through every hit-stop step."
+  },
+  {
+   "id": "plant_extend",
+   "character": "lale",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "base",
+   "loop": false,
+   "root_speed_mps": null,
+   "key_poses": [
+    "plant_down (pole straight down under her feet)",
+    "plant_seek_hold"
+   ],
+   "frames_60hz": 1,
+   "events": [
+    {
+     "name": "plant_whoosh",
+     "frame": 0
+    }
+   ],
+   "keyed_chains": [
+    "coat (bell)"
+   ],
+   "props": [
+    "pole: straight down, both hands upper zones"
+   ],
+   "body_state": "st_strike plant: startup 2 steps, then held while seeking (<= 30 steps) and latched (<= 60)",
+   "face_of_day": "evening",
+   "gate": [
+    "G-M1 spec sheet",
+    "G-M2 strip (194 px + 40 px silhouettes)",
+    "G-M3 judge motion M-1..M-5",
+    "G-M4 blind description",
+    "G-M5 engine parity"
+   ],
+   "status": "to_key",
+   "package": "lale-locomotion (Q08 part C)",
+   "sources": [
+    "ACTION 9.1 (plant extend)",
+    "ACTION A3"
+   ],
+   "aliases": [
+    "plant extend"
+   ],
+   "notes": "Readability is straightness: no tucked knees, never a pogo."
+  },
+  {
+   "id": "spring_off_iron",
+   "character": "lale",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "base",
+   "loop": false,
+   "root_speed_mps": null,
+   "key_poses": [
+    "plant_compress (contact, held through hit-stop)",
+    "plant_push",
+    "spring_release"
+   ],
+   "frames_60hz": 8,
+   "events": [
+    {
+     "name": "ferrule_iron",
+     "frame": 0
+    },
+    {
+     "name": "pole_creak",
+     "frame": 2
+    }
+   ],
+   "keyed_chains": [
+    "coat (keyed bell)",
+    "braid"
+   ],
+   "props": [
+    "pole: bends (visual bend on the pole joint)"
+   ],
+   "body_state": "Plant resolve -> launch_body (Fixed arc, absolute apex); then air_set",
+   "face_of_day": "evening",
+   "gate": [
+    "G-M1 spec sheet",
+    "G-M2 strip (194 px + 40 px silhouettes)",
+    "G-M3 judge motion M-1..M-5",
+    "G-M4 blind description",
+    "G-M5 engine parity"
+   ],
+   "status": "to_key",
+   "package": "lale-locomotion (Q08 part C)",
+   "sources": [
+    "ACTION 9.1 (spring off iron)",
+    "ACTION A3.3-3.5"
+   ],
+   "aliases": [
+    "spring off iron"
+   ],
+   "notes": "A vault off iron, never a pogo."
+  },
+  {
+   "id": "vault_run_plant",
+   "character": "lale",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "base",
+   "loop": false,
+   "root_speed_mps": null,
+   "key_poses": [
+    "vault_plant (ferrule 1.2 m ahead)"
+   ],
+   "frames_60hz": 4,
+   "events": [
+    {
+     "name": "ferrule_plant",
+     "frame": 0
+    }
+   ],
+   "keyed_chains": [
+    "coat"
+   ],
+   "props": [
+    "pole: pole_world (detached, planted)",
+    "hands to the upper zones"
+   ],
+   "body_state": "st_strike vault: plant 8 steps",
+   "face_of_day": "evening",
+   "gate": [
+    "G-M1 spec sheet",
+    "G-M2 strip (194 px + 40 px silhouettes)",
+    "G-M3 judge motion M-1..M-5",
+    "G-M4 blind description",
+    "G-M5 engine parity"
+   ],
+   "status": "to_key",
+   "package": "lale-locomotion (Q08 part C)",
+   "sources": [
+    "ACTION 9.1 (vault run-plant)",
+    "ACTION 2.5, A4"
+   ],
+   "aliases": [
+    "vault run-plant"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "vault_pivot_release",
+   "character": "lale",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "base",
+   "loop": false,
+   "root_speed_mps": null,
+   "key_poses": [
+    "vault_pivot (LALE pose 4: push-over, pelvis past the pole)",
+    "vault_release"
+   ],
+   "frames_60hz": 12,
+   "events": [
+    {
+     "name": "pivot_tick",
+     "frame": 6
+    },
+    {
+     "name": "wood_creak",
+     "frame": 6
+    },
+    {
+     "name": "release",
+     "frame": 12
+    }
+   ],
+   "keyed_chains": [
+    "coat (fanned below her like a bell turned sideways: keyed)",
+    "braid (floating)"
+   ],
+   "props": [
+    "pole: pole_world -> back to hand_r at release"
+   ],
+   "body_state": "st_strike vault pivot 24 steps (vertical at step 12, the perfect window), she leaves the ground on step 32 -> air_set",
+   "face_of_day": "evening",
+   "gate": [
+    "G-M1 spec sheet",
+    "G-M2 strip (194 px + 40 px silhouettes)",
+    "G-M3 judge motion M-1..M-5",
+    "G-M4 blind description",
+    "G-M5 engine parity"
+   ],
+   "status": "to_key",
+   "package": "lale-locomotion (Q08 part C)",
+   "sources": [
+    "ACTION 9.1 (vault pivot-release)",
+    "LALE 9.4"
+   ],
+   "aliases": [
+    "vault pivot-release"
+   ],
+   "notes": "A push-over, never a hang or a pogo."
+  },
+  {
+   "id": "socket_plant_in",
+   "character": "lale",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "base",
+   "loop": false,
+   "root_speed_mps": null,
+   "key_poses": [
+    "socket_lift_pole",
+    "socket_set (pole upright in the ring, hood open)"
+   ],
+   "frames_60hz": 15,
+   "events": [
+    {
+     "name": "ferrule_ring",
+     "frame": 14
+    },
+    {
+     "name": "hood_open",
+     "frame": 15
+    }
+   ],
+   "keyed_chains": [
+    "none"
+   ],
+   "props": [
+    "pole: pole_world in the socket"
+   ],
+   "body_state": "A12 plant: down + strike held at a socket, plant 30 steps",
+   "face_of_day": "evening",
+   "gate": [
+    "G-M1 spec sheet",
+    "G-M2 strip (194 px + 40 px silhouettes)",
+    "G-M3 judge motion M-1..M-5",
+    "G-M4 blind description",
+    "G-M5 engine parity"
+   ],
+   "status": "to_key",
+   "package": "lale-locomotion (Q08 part C)",
+   "sources": [
+    "ACTION 9.1 (socket plant-in)",
+    "ACTION A12"
+   ],
+   "aliases": [
+    "socket plant-in"
+   ],
+   "notes": "Played reversed (18 steps) for the lift: see socket_lift."
+  },
+  {
+   "id": "socket_hold",
+   "character": "lale",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "base",
+   "loop": true,
+   "root_speed_mps": 0.0,
+   "key_poses": [
+    "socket_hold (both hands on the shaft)",
+    "socket_hold_brace"
+   ],
+   "frames_60hz": 120,
+   "events": [],
+   "keyed_chains": [
+    "none"
+   ],
+   "props": [
+    "pole: in the socket, both hands at the middle zone"
+   ],
+   "body_state": "A12 held: she cannot walk; head turns, crouch and flinch are additive",
+   "face_of_day": "evening",
+   "gate": [
+    "G-M1 spec sheet",
+    "G-M2 strip (194 px + 40 px silhouettes)",
+    "G-M3 judge motion M-1..M-5",
+    "G-M4 blind description",
+    "G-M5 engine parity"
+   ],
+   "status": "to_key",
+   "package": "lale-locomotion (Q08 part C)",
+   "sources": [
+    "ACTION 9.1 (socket hold)"
+   ],
+   "aliases": [
+    "socket hold"
+   ],
+   "notes": "The press of a karaltı on the pool's edge is felt in the hands (rumble), seen as a small brace (additive)."
+  },
+  {
+   "id": "socket_lift",
+   "character": "lale",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "base",
+   "loop": false,
+   "root_speed_mps": null,
+   "key_poses": [
+    "socket_plant_in reversed"
+   ],
+   "frames_60hz": 9,
+   "events": [
+    {
+     "name": "ferrule_ring",
+     "frame": 0
+    }
+   ],
+   "keyed_chains": [
+    "none"
+   ],
+   "props": [
+    "pole: socket -> hand"
+   ],
+   "body_state": "A12 release: lift 18 steps",
+   "face_of_day": "evening",
+   "gate": [
+    "G-M1 spec sheet",
+    "G-M2 strip (194 px + 40 px silhouettes)",
+    "G-M3 judge motion M-1..M-5",
+    "G-M4 blind description",
+    "G-M5 engine parity"
+   ],
+   "status": "to_key",
+   "package": "lale-locomotion (Q08 part C)",
+   "sources": [
+    "ACTION 9.1 (lift = plant-in reversed)",
+    "ACTION 2.5"
+   ],
+   "aliases": [
+    "lift = plant-in reversed"
+   ],
+   "notes": "Same clip as socket_plant_in, played backward at 30/18 speed."
+  },
+  {
+   "id": "check_swing_gather",
+   "character": "lale",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "upper",
+   "loop": false,
+   "root_speed_mps": null,
+   "key_poses": [
+    "gather_pole_to_chest",
+    "gather_hold",
+    "gather_release"
+   ],
+   "frames_60hz": 15,
+   "events": [
+    {
+     "name": "gather",
+     "frame": 0
+    }
+   ],
+   "keyed_chains": [
+    "braid"
+   ],
+   "props": [
+    "pole: pulled in to her chest, head end up"
+   ],
+   "body_state": "A10.3: a living thing inside the arc (+0.25 m): no contact, she gathers",
+   "face_of_day": "evening",
+   "gate": [
+    "G-M1 spec sheet",
+    "G-M2 strip (194 px + 40 px silhouettes)",
+    "G-M3 judge motion M-1..M-5",
+    "G-M4 blind description",
+    "G-M5 engine parity"
+   ],
+   "status": "to_key",
+   "package": "lale-locomotion (Q08 part C)",
+   "sources": [
+    "ACTION 9.1 (check-swing gather)",
+    "ACTION A10.3"
+   ],
+   "aliases": [
+    "check-swing gather"
+   ],
+   "notes": "0.25 s; soft cloth-and-brass sound; a flinch of care, not of fear."
+  },
+  {
+   "id": "hood_repair",
+   "character": "lale",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "base",
+   "loop": false,
+   "root_speed_mps": 0.0,
+   "key_poses": [
+    "at_bench_loupe",
+    "thread_hood",
+    "test_hinge"
+   ],
+   "frames_60hz": 180,
+   "events": [
+    {
+     "name": "hinge_click",
+     "frame": 150
+    }
+   ],
+   "keyed_chains": [
+    "none"
+   ],
+   "props": [
+    "pole: on his bench; the hood; the loupe"
+   ],
+   "body_state": "Interact (3 s close interact), standing at the bench",
+   "face_of_day": "evening",
+   "gate": [
+    "G-M1 staging sheet (<= 3 poses, timing, look-at, camera)",
+    "G-M2 strip",
+    "G-M3 judge motion M-1, M-2",
+    "G-M4 blind description",
+    "G-M5 engine parity"
+   ],
+   "status": "to_key",
+   "package": "lale-character / staging",
+   "sources": [
+    "ACTION 9.1 (hood repair (P3, close))",
+    "ACTION 2.4"
+   ],
+   "aliases": [
+    "hood repair"
+   ],
+   "notes": "Close shot: hands and face; blinks and gaze (M-9)."
+  },
+  {
+   "id": "pole_slide",
+   "character": "lale",
+   "owner": "procedural",
+   "tier": 1,
+   "layer": "additive",
+   "loop": null,
+   "root_speed_mps": null,
+   "key_poses": [],
+   "frames_60hz": null,
+   "events": [],
+   "keyed_chains": [],
+   "props": [],
+   "body_state": "Strike active",
+   "face_of_day": "evening",
+   "gate": [
+    "G-M2 strip",
+    "G-M3 judge motion",
+    "G-M5 engine parity"
+   ],
+   "status": "core runtime",
+   "package": "core-motion-runtime",
+   "sources": [
+    "ACTION 9.2"
+   ],
+   "aliases": [],
+   "notes": "the pole slides along its own axis in the hand socket so the tip meets the strike point on the contact step (no arm IK)"
+  },
+  {
+   "id": "sweep_aim",
+   "character": "lale",
+   "owner": "procedural",
+   "tier": 1,
+   "layer": "additive",
+   "loop": null,
+   "root_speed_mps": null,
+   "key_poses": [],
+   "frames_60hz": null,
+   "events": [],
+   "keyed_chains": [],
+   "props": [],
+   "body_state": "Strike startup/active",
+   "face_of_day": "evening",
+   "gate": [
+    "G-M2 strip",
+    "G-M3 judge motion",
+    "G-M5 engine parity"
+   ],
+   "status": "core runtime",
+   "package": "core-motion-runtime",
+   "sources": [
+    "ACTION 9.2"
+   ],
+   "aliases": [],
+   "notes": "additive aim rotation on clavicle and spine for the sweep (every height and the air arc)"
+  },
+  {
+   "id": "hood_flick",
+   "character": "lale",
+   "owner": "procedural",
+   "tier": 1,
+   "layer": "additive",
+   "loop": null,
+   "root_speed_mps": null,
+   "key_poses": [],
+   "frames_60hz": null,
+   "events": [],
+   "keyed_chains": [],
+   "props": [],
+   "body_state": "Cap pressed",
+   "face_of_day": "evening",
+   "gate": [
+    "G-M2 strip",
+    "G-M3 judge motion",
+    "G-M5 engine parity"
+   ],
+   "status": "core runtime",
+   "package": "core-motion-runtime",
+   "sources": [
+    "ACTION 9.2, 2.5 (Cap)"
+   ],
+   "aliases": [],
+   "notes": "the cap: an 8-step additive thumb flick + the hood joint's rotation"
+  },
+  {
+   "id": "breath_hold",
+   "character": "lale",
+   "owner": "procedural",
+   "tier": 1,
+   "layer": "additive",
+   "loop": null,
+   "root_speed_mps": null,
+   "key_poses": [],
+   "frames_60hz": null,
+   "events": [],
+   "keyed_chains": [],
+   "props": [],
+   "body_state": "A7 breath (tek nefes)",
+   "face_of_day": "evening",
+   "gate": [
+    "G-M2 strip",
+    "G-M3 judge motion",
+    "G-M5 engine parity"
+   ],
+   "status": "core runtime",
+   "package": "core-motion-runtime",
+   "sources": [
+    "ACTION 9.2, A7"
+   ],
+   "aliases": [],
+   "notes": "inhale-hold and exhale through st_anim's breathing parameter"
+  },
+  {
+   "id": "people_stop_look",
+   "character": "lale",
+   "owner": "procedural",
+   "tier": 1,
+   "layer": "additive",
+   "loop": null,
+   "root_speed_mps": null,
+   "key_poses": [],
+   "frames_60hz": null,
+   "events": [],
+   "keyed_chains": [],
+   "props": [],
+   "body_state": "bumped a person",
+   "face_of_day": "evening",
+   "gate": [
+    "G-M2 strip",
+    "G-M3 judge motion",
+    "G-M5 engine parity"
+   ],
+   "status": "core runtime",
+   "package": "core-motion-runtime",
+   "sources": [
+    "ACTION 9.2, A10.5"
+   ],
+   "aliases": [],
+   "notes": "people: stop plus a look-at (no pardon clip)"
+  },
+  {
+   "id": "step_back",
+   "character": "lale",
+   "owner": "procedural",
+   "tier": 1,
+   "layer": "additive",
+   "loop": null,
+   "root_speed_mps": null,
+   "key_poses": [],
+   "frames_60hz": null,
+   "events": [],
+   "keyed_chains": [],
+   "props": [],
+   "body_state": "karalti close_over",
+   "face_of_day": "evening",
+   "gate": [
+    "G-M2 strip",
+    "G-M3 judge motion",
+    "G-M5 engine parity"
+   ],
+   "status": "core runtime",
+   "package": "core-motion-runtime",
+   "sources": [
+    "ACTION 9.2"
+   ],
+   "aliases": [],
+   "notes": "stepping back when her fire is closed over: a root offset over the hard-landing pose"
+  },
+  {
+   "id": "look_at",
+   "character": "lale",
+   "owner": "procedural",
+   "tier": 1,
+   "layer": "additive",
+   "loop": null,
+   "root_speed_mps": null,
+   "key_poses": [],
+   "frames_60hz": null,
+   "events": [],
+   "keyed_chains": [],
+   "props": [],
+   "body_state": "any authored target",
+   "face_of_day": "evening",
+   "gate": [
+    "G-M2 strip",
+    "G-M3 judge motion",
+    "G-M5 engine parity"
+   ],
+   "status": "core runtime",
+   "package": "core-motion-runtime",
+   "sources": [
+    "animation-acting M20, QUALITY_BAR M-7"
+   ],
+   "aliases": [],
+   "notes": "head (and neck share) toward the target; eyes before hand >= 6 frames for every hand contact"
+  },
+  {
+   "id": "lean",
+   "character": "lale",
+   "owner": "procedural",
+   "tier": 1,
+   "layer": "additive",
+   "loop": null,
+   "root_speed_mps": null,
+   "key_poses": [],
+   "frames_60hz": null,
+   "events": [],
+   "keyed_chains": [],
+   "props": [],
+   "body_state": "Grounded acceleration",
+   "face_of_day": "evening",
+   "gate": [
+    "G-M2 strip",
+    "G-M3 judge motion",
+    "G-M5 engine parity"
+   ],
+   "status": "core runtime",
+   "package": "core-motion-runtime",
+   "sources": [
+    "ACTION 2.3"
+   ],
+   "aliases": [],
+   "notes": "lean into acceleration (lean input = accel / K)"
+  },
+  {
+   "id": "pelvis_drop",
+   "character": "lale",
+   "owner": "procedural",
+   "tier": 1,
+   "layer": "additive",
+   "loop": null,
+   "root_speed_mps": null,
+   "key_poses": [],
+   "frames_60hz": null,
+   "events": [],
+   "keyed_chains": [],
+   "props": [],
+   "body_state": "Landed",
+   "face_of_day": "evening",
+   "gate": [
+    "G-M2 strip",
+    "G-M3 judge motion",
+    "G-M5 engine parity"
+   ],
+   "status": "core runtime",
+   "package": "core-motion-runtime",
+   "sources": [
+    "ACTION 2.3"
+   ],
+   "aliases": [],
+   "notes": "landing pelvis drop proportional to min(v / 9.5, 1), 0.05-0.25 m"
+  },
+  {
+   "id": "put_out",
+   "character": "lale",
+   "owner": "procedural",
+   "tier": 1,
+   "layer": "upper",
+   "loop": false,
+   "root_speed_mps": 0.0,
+   "key_poses": [
+    "reach_up_lamp + hood held down"
+   ],
+   "frames_60hz": 36,
+   "events": [
+    {
+     "name": "hood_close",
+     "frame": 30
+    }
+   ],
+   "keyed_chains": [
+    "none"
+   ],
+   "props": [
+    "pole hood"
+   ],
+   "body_state": "Cap held 72 steps within 1.2 m of a lamp or Lokum",
+   "face_of_day": "evening",
+   "gate": [
+    "G-M2 strip",
+    "G-M3 judge motion",
+    "G-M5 engine parity"
+   ],
+   "status": "composition",
+   "package": "lale-locomotion (Q08 part C)",
+   "sources": [
+    "ACTION 9.2 (put out = the existing reach_up_lamp plus the hood held down)",
+    "ACTION 2.2"
+   ],
+   "aliases": [
+    "put out"
+   ],
+   "notes": "Composition of reach_up_lamp and hood_flick held; no new keys."
+  },
+  {
+   "id": "cupped_hands_lantern",
+   "character": "lale",
+   "owner": "keyed",
+   "tier": 2,
+   "layer": "base",
+   "loop": false,
+   "root_speed_mps": 0.0,
+   "key_poses": [
+    "cup_hands_at_glass (LALE 9.8 variant)",
+    "breath"
+   ],
+   "frames_60hz": 150,
+   "events": [
+    {
+     "name": "breath_out",
+     "frame": 120
+    }
+   ],
+   "keyed_chains": [
+    "none"
+   ],
+   "props": [
+    "his lantern on the wall"
+   ],
+   "body_state": "F, held strike at grandfather's lantern after lamps_ok",
+   "face_of_day": "evening",
+   "gate": [
+    "G-M1 staging sheet (<= 3 poses, timing, look-at, camera)",
+    "G-M2 strip",
+    "G-M3 judge motion M-1, M-2",
+    "G-M4 blind description",
+    "G-M5 engine parity"
+   ],
+   "status": "tier 2 (F)",
+   "package": "staging-and-faces",
+   "sources": [
+    "ACTION 9.2 (Tier 2: F's cupped hands)",
+    "LALE 9.8 (variant, F)"
+   ],
+   "aliases": [
+    "F's cupped hands at the lantern"
+   ],
+   "notes": "The one authored moment where her face is close; the eye-contact exception is NOT here (see bible)."
+  },
+  {
+   "id": "hook_catch",
+   "character": "lale",
+   "owner": "keyed",
+   "tier": 2,
+   "layer": "base",
+   "loop": false,
+   "root_speed_mps": null,
+   "key_poses": [
+    "hook_reach",
+    "hook_catch"
+   ],
+   "frames_60hz": null,
+   "events": [],
+   "keyed_chains": [
+    "coat",
+    "braid"
+   ],
+   "props": [
+    "pole: hooked on the fixture"
+   ],
+   "body_state": "A5 hook (Tier 2: built only if lab phase E needs it)",
+   "face_of_day": "evening",
+   "gate": [
+    "G-M1 spec sheet",
+    "G-M2 strip (194 px + 40 px silhouettes)",
+    "G-M3 judge motion M-1..M-5",
+    "G-M4 blind description",
+    "G-M5 engine parity"
+   ],
+   "status": "tier 2",
+   "package": "lale-locomotion (Q08 part C)",
+   "sources": [
+    "ACTION 9.2 (the hook set (catch, swing poses, release))",
+    "ACTION A5"
+   ],
+   "aliases": [
+    "the hook set"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "hook_swing",
+   "character": "lale",
+   "owner": "keyed",
+   "tier": 2,
+   "layer": "base",
+   "loop": true,
+   "root_speed_mps": null,
+   "key_poses": [
+    "hook_swing_fwd",
+    "hook_swing_back"
+   ],
+   "frames_60hz": null,
+   "events": [],
+   "keyed_chains": [
+    "coat",
+    "braid"
+   ],
+   "props": [
+    "pole: hooked on the fixture"
+   ],
+   "body_state": "A5 hook (Tier 2: built only if lab phase E needs it)",
+   "face_of_day": "evening",
+   "gate": [
+    "G-M1 spec sheet",
+    "G-M2 strip (194 px + 40 px silhouettes)",
+    "G-M3 judge motion M-1..M-5",
+    "G-M4 blind description",
+    "G-M5 engine parity"
+   ],
+   "status": "tier 2",
+   "package": "lale-locomotion (Q08 part C)",
+   "sources": [
+    "ACTION 9.2 (the hook set (catch, swing poses, release))",
+    "ACTION A5"
+   ],
+   "aliases": [],
+   "notes": ""
+  },
+  {
+   "id": "hook_release",
+   "character": "lale",
+   "owner": "keyed",
+   "tier": 2,
+   "layer": "base",
+   "loop": false,
+   "root_speed_mps": null,
+   "key_poses": [
+    "hook_release"
+   ],
+   "frames_60hz": null,
+   "events": [],
+   "keyed_chains": [
+    "coat",
+    "braid"
+   ],
+   "props": [
+    "pole: hooked on the fixture"
+   ],
+   "body_state": "A5 hook (Tier 2: built only if lab phase E needs it)",
+   "face_of_day": "evening",
+   "gate": [
+    "G-M1 spec sheet",
+    "G-M2 strip (194 px + 40 px silhouettes)",
+    "G-M3 judge motion M-1..M-5",
+    "G-M4 blind description",
+    "G-M5 engine parity"
+   ],
+   "status": "tier 2",
+   "package": "lale-locomotion (Q08 part C)",
+   "sources": [
+    "ACTION 9.2 (the hook set (catch, swing poses, release))",
+    "ACTION A5"
+   ],
+   "aliases": [],
+   "notes": ""
+  },
+  {
+   "id": "kneel_kindle_match",
+   "character": "lale",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "base",
+   "loop": false,
+   "root_speed_mps": 0.0,
+   "key_poses": [
+    "kneel_down (right knee on the cobbles)",
+    "THE COVER (LALE pose 2)",
+    "match_strike",
+    "cup_flame",
+    "rise"
+   ],
+   "frames_60hz": 150,
+   "events": [
+    {
+     "name": "knee_down",
+     "frame": 20
+    },
+    {
+     "name": "match_strike",
+     "frame": 60
+    },
+    {
+     "name": "flame_take",
+     "frame": 110
+    }
+   ],
+   "keyed_chains": [
+    "springs only"
+   ],
+   "props": [
+    "matchbox",
+    "pole on the ground along her line",
+    "the lighter by her knee"
+   ],
+   "body_state": "R10 kindle at Lokum (standing strike-press at Lokum = the kneel)",
+   "face_of_day": "both",
+   "gate": [
+    "G-M1 spec sheet",
+    "G-M2 strip (194 px + 40 px silhouettes)",
+    "G-M3 judge motion M-1..M-5",
+    "G-M4 blind description",
+    "G-M5 engine parity"
+   ],
+   "status": "to_key",
+   "package": "hands-on-the-world (P7)",
+   "sources": [
+    "st_player.h",
+    "LALE 9.2 (THE COVER)",
+    "ACTION A10.2"
+   ],
+   "aliases": [
+    "kneel_kindle",
+    "kneel_light",
+    "the kneel"
+   ],
+   "notes": "Back panels pooled on the cobbles behind the right knee (keyed: cloth_v2_kneel). Lokum side-on in front of her knee."
+  },
+  {
+   "id": "light_taper",
+   "character": "lale",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "upper",
+   "loop": false,
+   "root_speed_mps": null,
+   "key_poses": [
+    "dip_taper_to_wick",
+    "hold",
+    "lift"
+   ],
+   "frames_60hz": 60,
+   "events": [
+    {
+     "name": "flame_take",
+     "frame": 36
+    }
+   ],
+   "keyed_chains": [
+    "springs only"
+   ],
+   "props": [
+    "taper"
+   ],
+   "body_state": "R10 meeting at Lokum with a taper (the slow dip)",
+   "face_of_day": "both",
+   "gate": [
+    "G-M1 spec sheet",
+    "G-M2 strip (194 px + 40 px silhouettes)",
+    "G-M3 judge motion M-1..M-5",
+    "G-M4 blind description",
+    "G-M5 engine parity"
+   ],
+   "status": "to_key",
+   "package": "hands-on-the-world (P7)",
+   "sources": [
+    "st_player.h",
+    "ACTION A10.2 (the slow dip)"
+   ],
+   "aliases": [
+    "the dip"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "reach_up_lamp",
+   "character": "lale",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "upper",
+   "loop": false,
+   "root_speed_mps": null,
+   "key_poses": [
+    "reach_up",
+    "touch_wick",
+    "lower"
+   ],
+   "frames_60hz": 48,
+   "events": [
+    {
+     "name": "wick_touch",
+     "frame": 24
+    }
+   ],
+   "keyed_chains": [
+    "springs only"
+   ],
+   "props": [
+    "taper or pole"
+   ],
+   "body_state": "R10 at a lamp's wick",
+   "face_of_day": "both",
+   "gate": [
+    "G-M1 spec sheet",
+    "G-M2 strip (194 px + 40 px silhouettes)",
+    "G-M3 judge motion M-1..M-5",
+    "G-M4 blind description",
+    "G-M5 engine parity"
+   ],
+   "status": "to_key",
+   "package": "hands-on-the-world (P7)",
+   "sources": [
+    "st_player.h",
+    "CORE_DELTA M2"
+   ],
+   "aliases": [],
+   "notes": ""
+  },
+  {
+   "id": "pinch_taper",
+   "character": "lale",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "upper",
+   "loop": false,
+   "root_speed_mps": null,
+   "key_poses": [
+    "bring_to_face",
+    "pinch (LALE 9.8)",
+    "smoke_turn_away"
+   ],
+   "frames_60hz": 42,
+   "events": [
+    {
+     "name": "pinch",
+     "frame": 24
+    }
+   ],
+   "keyed_chains": [
+    "springs only"
+   ],
+   "props": [
+    "taper"
+   ],
+   "body_state": "cap tap with a taper and nothing in focus",
+   "face_of_day": "both",
+   "gate": [
+    "G-M1 spec sheet",
+    "G-M2 strip (194 px + 40 px silhouettes)",
+    "G-M3 judge motion M-1..M-5",
+    "G-M4 blind description",
+    "G-M5 engine parity"
+   ],
+   "status": "to_key",
+   "package": "hands-on-the-world (P7)",
+   "sources": [
+    "st_player.h",
+    "ACTION 2.2",
+    "LALE 9.8"
+   ],
+   "aliases": [
+    "pinch_flame"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "pinch_wick",
+   "character": "lale",
+   "owner": "keyed",
+   "tier": "story",
+   "layer": "upper",
+   "loop": false,
+   "root_speed_mps": null,
+   "key_poses": [
+    "lower_pole_through_left_hand",
+    "pinch_through_lid (LALE 9.8)",
+    "turn_from_smoke"
+   ],
+   "frames_60hz": 54,
+   "events": [
+    {
+     "name": "pinch",
+     "frame": 34
+    }
+   ],
+   "keyed_chains": [
+    "springs only"
+   ],
+   "props": [
+    "pole: lowered through the left hand, cup at face height"
+   ],
+   "body_state": "story put-out at a door lamp",
+   "face_of_day": "both",
+   "gate": [
+    "G-M1 staging sheet (<= 3 poses, timing, look-at, camera)",
+    "G-M2 strip",
+    "G-M3 judge motion M-1, M-2",
+    "G-M4 blind description",
+    "G-M5 engine parity"
+   ],
+   "status": "to_key",
+   "package": "hands-on-the-world (P7)",
+   "sources": [
+    "SLICE_V3 5",
+    "HOUSEHOLDS (pinch wick)",
+    "LALE 9.8"
+   ],
+   "aliases": [
+    "pinch wick"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "blow_lantern",
+   "character": "lale",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "upper",
+   "loop": false,
+   "root_speed_mps": null,
+   "key_poses": [
+    "cup_hands",
+    "breath"
+   ],
+   "frames_60hz": 60,
+   "events": [
+    {
+     "name": "breath_out",
+     "frame": 40
+    }
+   ],
+   "keyed_chains": [
+    "springs only"
+   ],
+   "props": [
+    "a lantern"
+   ],
+   "body_state": "putting out a lantern by breath",
+   "face_of_day": "both",
+   "gate": [
+    "G-M1 spec sheet",
+    "G-M2 strip (194 px + 40 px silhouettes)",
+    "G-M3 judge motion M-1..M-5",
+    "G-M4 blind description",
+    "G-M5 engine parity"
+   ],
+   "status": "to_key",
+   "package": "hands-on-the-world (P7)",
+   "sources": [
+    "st_player.h",
+    "CORE_DELTA M2",
+    "LALE 9.8 variant"
+   ],
+   "aliases": [],
+   "notes": "Outside F the put-out is the hood or the pinch; this clip is kept for the lanterns that have no hood."
+  },
+  {
+   "id": "carry_flame_up",
+   "character": "lale",
+   "owner": "keyed",
+   "tier": "story",
+   "layer": "upper",
+   "loop": false,
+   "root_speed_mps": null,
+   "key_poses": [
+    "taper_cupped_climb"
+   ],
+   "frames_60hz": null,
+   "events": [],
+   "keyed_chains": [
+    "springs only"
+   ],
+   "props": [
+    "taper"
+   ],
+   "body_state": "carrying a hand flame up a stair (portal walk)",
+   "face_of_day": "both",
+   "gate": [
+    "G-M1 staging sheet (<= 3 poses, timing, look-at, camera)",
+    "G-M2 strip",
+    "G-M3 judge motion M-1, M-2",
+    "G-M4 blind description",
+    "G-M5 engine parity"
+   ],
+   "status": "to_key",
+   "package": "hands-on-the-world (P7)",
+   "sources": [
+    "SLICE_V3 5"
+   ],
+   "aliases": [],
+   "notes": ""
+  },
+  {
+   "id": "astrolabe_raise",
+   "character": "lale",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "upper",
+   "loop": false,
+   "root_speed_mps": null,
+   "key_poses": [
+    "astro_raise (LALE pose 7)"
+   ],
+   "frames_60hz": 24,
+   "events": [
+    {
+     "name": "chain_taut",
+     "frame": 18
+    }
+   ],
+   "keyed_chains": [
+    "springs only"
+   ],
+   "props": [
+    "astrolabe on its chain"
+   ],
+   "body_state": "LT, grounded and < 0.5 m/s (A13)",
+   "face_of_day": "both",
+   "gate": [
+    "G-M1 spec sheet",
+    "G-M2 strip (194 px + 40 px silhouettes)",
+    "G-M3 judge motion M-1..M-5",
+    "G-M4 blind description",
+    "G-M5 engine parity"
+   ],
+   "status": "to_key",
+   "package": "hands-on-the-world (P7)",
+   "sources": [
+    "st_player.h",
+    "ACTION 2.2, A13"
+   ],
+   "aliases": [],
+   "notes": ""
+  },
+  {
+   "id": "astrolabe_hold",
+   "character": "lale",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "upper",
+   "loop": true,
+   "root_speed_mps": null,
+   "key_poses": [
+    "astro_hold"
+   ],
+   "frames_60hz": 120,
+   "events": [],
+   "keyed_chains": [
+    "springs only"
+   ],
+   "props": [
+    "astrolabe"
+   ],
+   "body_state": "astrolabe raised",
+   "face_of_day": "both",
+   "gate": [
+    "G-M1 spec sheet",
+    "G-M2 strip (194 px + 40 px silhouettes)",
+    "G-M3 judge motion M-1..M-5",
+    "G-M4 blind description",
+    "G-M5 engine parity"
+   ],
+   "status": "to_key",
+   "package": "hands-on-the-world (P7)",
+   "sources": [
+    "st_player.h"
+   ],
+   "aliases": [],
+   "notes": "The one pose in which she looks like him."
+  },
+  {
+   "id": "astrolabe_turn",
+   "character": "lale",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "upper",
+   "loop": false,
+   "root_speed_mps": null,
+   "key_poses": [
+    "thumb_push_rim"
+   ],
+   "frames_60hz": 12,
+   "events": [
+    {
+     "name": "rim_tick",
+     "frame": 6
+    }
+   ],
+   "keyed_chains": [
+    "springs only"
+   ],
+   "props": [
+    "astrolabe"
+   ],
+   "body_state": "LB/RB while raised",
+   "face_of_day": "both",
+   "gate": [
+    "G-M1 spec sheet",
+    "G-M2 strip (194 px + 40 px silhouettes)",
+    "G-M3 judge motion M-1..M-5",
+    "G-M4 blind description",
+    "G-M5 engine parity"
+   ],
+   "status": "to_key",
+   "package": "hands-on-the-world (P7)",
+   "sources": [
+    "st_player.h",
+    "LALE 9.7"
+   ],
+   "aliases": [
+    "turning the astrolabe"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "astrolabe_lower",
+   "character": "lale",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "upper",
+   "loop": false,
+   "root_speed_mps": null,
+   "key_poses": [
+    "astro_lower"
+   ],
+   "frames_60hz": 18,
+   "events": [],
+   "keyed_chains": [
+    "springs only"
+   ],
+   "props": [
+    "astrolabe -> pocket"
+   ],
+   "body_state": "astrolabe lowered",
+   "face_of_day": "both",
+   "gate": [
+    "G-M1 spec sheet",
+    "G-M2 strip (194 px + 40 px silhouettes)",
+    "G-M3 judge motion M-1..M-5",
+    "G-M4 blind description",
+    "G-M5 engine parity"
+   ],
+   "status": "to_key",
+   "package": "hands-on-the-world (P7)",
+   "sources": [
+    "st_player.h"
+   ],
+   "aliases": [],
+   "notes": ""
+  },
+  {
+   "id": "reach",
+   "character": "lale",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "upper",
+   "loop": false,
+   "root_speed_mps": null,
+   "key_poses": [
+    "reach_hand"
+   ],
+   "frames_60hz": 30,
+   "events": [
+    {
+     "name": "hand_contact",
+     "frame": 15
+    }
+   ],
+   "keyed_chains": [
+    "springs only"
+   ],
+   "props": [],
+   "body_state": "interact at hand height",
+   "face_of_day": "both",
+   "gate": [
+    "G-M1 spec sheet",
+    "G-M2 strip (194 px + 40 px silhouettes)",
+    "G-M3 judge motion M-1..M-5",
+    "G-M4 blind description",
+    "G-M5 engine parity"
+   ],
+   "status": "to_key",
+   "package": "hands-on-the-world (P7)",
+   "sources": [
+    "st_player.h"
+   ],
+   "aliases": [],
+   "notes": ""
+  },
+  {
+   "id": "reach_low",
+   "character": "lale",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "base",
+   "loop": false,
+   "root_speed_mps": 0.0,
+   "key_poses": [
+    "crouch_reach"
+   ],
+   "frames_60hz": 40,
+   "events": [
+    {
+     "name": "hand_contact",
+     "frame": 20
+    }
+   ],
+   "keyed_chains": [
+    "springs only"
+   ],
+   "props": [],
+   "body_state": "interact at ground height",
+   "face_of_day": "both",
+   "gate": [
+    "G-M1 spec sheet",
+    "G-M2 strip (194 px + 40 px silhouettes)",
+    "G-M3 judge motion M-1..M-5",
+    "G-M4 blind description",
+    "G-M5 engine parity"
+   ],
+   "status": "to_key",
+   "package": "hands-on-the-world (P7)",
+   "sources": [
+    "st_player.h"
+   ],
+   "aliases": [],
+   "notes": ""
+  },
+  {
+   "id": "reach_high",
+   "character": "lale",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "upper",
+   "loop": false,
+   "root_speed_mps": null,
+   "key_poses": [
+    "reach_overhead"
+   ],
+   "frames_60hz": 36,
+   "events": [
+    {
+     "name": "hand_contact",
+     "frame": 18
+    }
+   ],
+   "keyed_chains": [
+    "springs only"
+   ],
+   "props": [],
+   "body_state": "interact overhead",
+   "face_of_day": "both",
+   "gate": [
+    "G-M1 spec sheet",
+    "G-M2 strip (194 px + 40 px silhouettes)",
+    "G-M3 judge motion M-1..M-5",
+    "G-M4 blind description",
+    "G-M5 engine parity"
+   ],
+   "status": "to_key",
+   "package": "hands-on-the-world (P7)",
+   "sources": [
+    "st_player.h"
+   ],
+   "aliases": [],
+   "notes": ""
+  },
+  {
+   "id": "pick_up",
+   "character": "lale",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "base",
+   "loop": false,
+   "root_speed_mps": 0.0,
+   "key_poses": [
+    "bend",
+    "grip",
+    "rise"
+   ],
+   "frames_60hz": 36,
+   "events": [
+    {
+     "name": "hand_contact",
+     "frame": 16
+    }
+   ],
+   "keyed_chains": [
+    "springs only"
+   ],
+   "props": [
+    "item: prop swap on the hidden frame"
+   ],
+   "body_state": "Hands (B/E) on an item",
+   "face_of_day": "both",
+   "gate": [
+    "G-M1 spec sheet",
+    "G-M2 strip (194 px + 40 px silhouettes)",
+    "G-M3 judge motion M-1..M-5",
+    "G-M4 blind description",
+    "G-M5 engine parity"
+   ],
+   "status": "to_key",
+   "package": "hands-on-the-world (P7)",
+   "sources": [
+    "st_player.h",
+    "CORE_DELTA 10.8"
+   ],
+   "aliases": [],
+   "notes": ""
+  },
+  {
+   "id": "put_down",
+   "character": "lale",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "base",
+   "loop": false,
+   "root_speed_mps": 0.0,
+   "key_poses": [
+    "bend",
+    "release",
+    "rise"
+   ],
+   "frames_60hz": 36,
+   "events": [
+    {
+     "name": "release",
+     "frame": 18
+    }
+   ],
+   "keyed_chains": [
+    "springs only"
+   ],
+   "props": [
+    "item"
+   ],
+   "body_state": "Hands (B/E) put back",
+   "face_of_day": "both",
+   "gate": [
+    "G-M1 spec sheet",
+    "G-M2 strip (194 px + 40 px silhouettes)",
+    "G-M3 judge motion M-1..M-5",
+    "G-M4 blind description",
+    "G-M5 engine parity"
+   ],
+   "status": "to_key",
+   "package": "hands-on-the-world (P7)",
+   "sources": [
+    "st_player.h",
+    "CORE_DELTA 10.8"
+   ],
+   "aliases": [],
+   "notes": ""
+  },
+  {
+   "id": "give",
+   "character": "lale",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "upper",
+   "loop": false,
+   "root_speed_mps": null,
+   "key_poses": [
+    "offer",
+    "release"
+   ],
+   "frames_60hz": 36,
+   "events": [
+    {
+     "name": "release",
+     "frame": 20
+    }
+   ],
+   "keyed_chains": [
+    "springs only"
+   ],
+   "props": [
+    "item"
+   ],
+   "body_state": "give to a person",
+   "face_of_day": "both",
+   "gate": [
+    "G-M1 spec sheet",
+    "G-M2 strip (194 px + 40 px silhouettes)",
+    "G-M3 judge motion M-1..M-5",
+    "G-M4 blind description",
+    "G-M5 engine parity"
+   ],
+   "status": "to_key",
+   "package": "hands-on-the-world (P7)",
+   "sources": [
+    "st_player.h"
+   ],
+   "aliases": [],
+   "notes": ""
+  },
+  {
+   "id": "push",
+   "character": "lale",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "base",
+   "loop": true,
+   "root_speed_mps": null,
+   "key_poses": [
+    "push_lean"
+   ],
+   "frames_60hz": 60,
+   "events": [],
+   "keyed_chains": [
+    "springs only"
+   ],
+   "props": [],
+   "body_state": "Hands (B/E) held on a pushable",
+   "face_of_day": "both",
+   "gate": [
+    "G-M1 spec sheet",
+    "G-M2 strip (194 px + 40 px silhouettes)",
+    "G-M3 judge motion M-1..M-5",
+    "G-M4 blind description",
+    "G-M5 engine parity"
+   ],
+   "status": "to_key",
+   "package": "hands-on-the-world (P7)",
+   "sources": [
+    "st_player.h",
+    "CORE_DELTA 10.8"
+   ],
+   "aliases": [
+    "palm on door / push"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "pull_hold",
+   "character": "lale",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "base",
+   "loop": true,
+   "root_speed_mps": null,
+   "key_poses": [
+    "pull_lean"
+   ],
+   "frames_60hz": 60,
+   "events": [],
+   "keyed_chains": [
+    "springs only"
+   ],
+   "props": [],
+   "body_state": "Hands held on a pullable",
+   "face_of_day": "both",
+   "gate": [
+    "G-M1 spec sheet",
+    "G-M2 strip (194 px + 40 px silhouettes)",
+    "G-M3 judge motion M-1..M-5",
+    "G-M4 blind description",
+    "G-M5 engine parity"
+   ],
+   "status": "to_key",
+   "package": "hands-on-the-world (P7)",
+   "sources": [
+    "st_player.h",
+    "CORE_DELTA 10.8"
+   ],
+   "aliases": [],
+   "notes": ""
+  },
+  {
+   "id": "crank",
+   "character": "lale",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "base",
+   "loop": true,
+   "root_speed_mps": null,
+   "key_poses": [
+    "crank_up",
+    "crank_down"
+   ],
+   "frames_60hz": 72,
+   "events": [
+    {
+     "name": "ratchet",
+     "frame": 36
+    }
+   ],
+   "keyed_chains": [
+    "springs only"
+   ],
+   "props": [
+    "crank"
+   ],
+   "body_state": "Hands held on a crank",
+   "face_of_day": "both",
+   "gate": [
+    "G-M1 spec sheet",
+    "G-M2 strip (194 px + 40 px silhouettes)",
+    "G-M3 judge motion M-1..M-5",
+    "G-M4 blind description",
+    "G-M5 engine parity"
+   ],
+   "status": "to_key",
+   "package": "hands-on-the-world (P7)",
+   "sources": [
+    "st_player.h"
+   ],
+   "aliases": [],
+   "notes": ""
+  },
+  {
+   "id": "carry_idle",
+   "character": "lale",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "upper",
+   "loop": true,
+   "root_speed_mps": null,
+   "key_poses": [
+    "carry_hand"
+   ],
+   "frames_60hz": 120,
+   "events": [],
+   "keyed_chains": [
+    "springs only"
+   ],
+   "props": [
+    "item in one hand (hand carry)"
+   ],
+   "body_state": "holding an item, standing",
+   "face_of_day": "both",
+   "gate": [
+    "G-M1 spec sheet",
+    "G-M2 strip (194 px + 40 px silhouettes)",
+    "G-M3 judge motion M-1..M-5",
+    "G-M4 blind description",
+    "G-M5 engine parity"
+   ],
+   "status": "to_key",
+   "package": "hands-on-the-world (P7)",
+   "sources": [
+    "st_player.h"
+   ],
+   "aliases": [],
+   "notes": ""
+  },
+  {
+   "id": "carry_walk",
+   "character": "lale",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "upper",
+   "loop": true,
+   "root_speed_mps": null,
+   "key_poses": [
+    "carry_hand_walk"
+   ],
+   "frames_60hz": 64,
+   "events": [],
+   "keyed_chains": [
+    "springs only"
+   ],
+   "props": [
+    "item"
+   ],
+   "body_state": "holding an item, walking (upper layer over walk_morning / walk_evening)",
+   "face_of_day": "both",
+   "gate": [
+    "G-M1 spec sheet",
+    "G-M2 strip (194 px + 40 px silhouettes)",
+    "G-M3 judge motion M-1..M-5",
+    "G-M4 blind description",
+    "G-M5 engine parity"
+   ],
+   "status": "to_key",
+   "package": "hands-on-the-world (P7)",
+   "sources": [
+    "st_player.h"
+   ],
+   "aliases": [],
+   "notes": ""
+  },
+  {
+   "id": "carry2_idle",
+   "character": "lale",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "upper",
+   "loop": true,
+   "root_speed_mps": null,
+   "key_poses": [
+    "carry_both"
+   ],
+   "frames_60hz": 120,
+   "events": [],
+   "keyed_chains": [
+    "springs only"
+   ],
+   "props": [
+    "big item in both hands"
+   ],
+   "body_state": "both-hands carry, standing",
+   "face_of_day": "both",
+   "gate": [
+    "G-M1 spec sheet",
+    "G-M2 strip (194 px + 40 px silhouettes)",
+    "G-M3 judge motion M-1..M-5",
+    "G-M4 blind description",
+    "G-M5 engine parity"
+   ],
+   "status": "to_key",
+   "package": "hands-on-the-world (P7)",
+   "sources": [
+    "st_player.h"
+   ],
+   "aliases": [],
+   "notes": ""
+  },
+  {
+   "id": "carry2_walk",
+   "character": "lale",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "upper",
+   "loop": true,
+   "root_speed_mps": null,
+   "key_poses": [
+    "carry_both_walk"
+   ],
+   "frames_60hz": 64,
+   "events": [],
+   "keyed_chains": [
+    "springs only"
+   ],
+   "props": [
+    "big item"
+   ],
+   "body_state": "both-hands carry, walking",
+   "face_of_day": "both",
+   "gate": [
+    "G-M1 spec sheet",
+    "G-M2 strip (194 px + 40 px silhouettes)",
+    "G-M3 judge motion M-1..M-5",
+    "G-M4 blind description",
+    "G-M5 engine parity"
+   ],
+   "status": "to_key",
+   "package": "hands-on-the-world (P7)",
+   "sources": [
+    "st_player.h"
+   ],
+   "aliases": [],
+   "notes": ""
+  },
+  {
+   "id": "door_enter",
+   "character": "lale",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "base",
+   "loop": false,
+   "root_speed_mps": 0.0,
+   "key_poses": [
+    "hand_on_door",
+    "step_through"
+   ],
+   "frames_60hz": 48,
+   "events": [
+    {
+     "name": "door_push",
+     "frame": 12
+    },
+    {
+     "name": "footstep_r",
+     "frame": 30
+    }
+   ],
+   "keyed_chains": [
+    "springs only"
+   ],
+   "props": [],
+   "body_state": "portal use",
+   "face_of_day": "both",
+   "gate": [
+    "G-M1 spec sheet",
+    "G-M2 strip (194 px + 40 px silhouettes)",
+    "G-M3 judge motion M-1..M-5",
+    "G-M4 blind description",
+    "G-M5 engine parity"
+   ],
+   "status": "to_key",
+   "package": "hands-on-the-world (P7)",
+   "sources": [
+    "st_player.h",
+    "CORE_DELTA 10.8"
+   ],
+   "aliases": [],
+   "notes": ""
+  },
+  {
+   "id": "sit",
+   "character": "lale",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "base",
+   "loop": true,
+   "root_speed_mps": null,
+   "key_poses": [
+    "sit_down",
+    "sit"
+   ],
+   "frames_60hz": 90,
+   "events": [],
+   "keyed_chains": [
+    "springs only"
+   ],
+   "props": [],
+   "body_state": "sit on an authored seat",
+   "face_of_day": "both",
+   "gate": [
+    "G-M1 spec sheet",
+    "G-M2 strip (194 px + 40 px silhouettes)",
+    "G-M3 judge motion M-1..M-5",
+    "G-M4 blind description",
+    "G-M5 engine parity"
+   ],
+   "status": "to_key",
+   "package": "hands-on-the-world (P7)",
+   "sources": [
+    "st_player.h",
+    "CORE_DELTA 10.8"
+   ],
+   "aliases": [
+    "sit stool / bench"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "call",
+   "character": "lale",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "upper",
+   "loop": false,
+   "root_speed_mps": null,
+   "key_poses": [
+    "turn_head_call"
+   ],
+   "frames_60hz": 30,
+   "events": [
+    {
+     "name": "call",
+     "frame": 10
+    }
+   ],
+   "keyed_chains": [
+    "springs only"
+   ],
+   "props": [],
+   "body_state": "Lokum come (Y/Q)",
+   "face_of_day": "both",
+   "gate": [
+    "G-M1 spec sheet",
+    "G-M2 strip (194 px + 40 px silhouettes)",
+    "G-M3 judge motion M-1..M-5",
+    "G-M4 blind description",
+    "G-M5 engine parity"
+   ],
+   "status": "to_key",
+   "package": "hands-on-the-world (P7)",
+   "sources": [
+    "st_player.h",
+    "ACTION 2.2"
+   ],
+   "aliases": [],
+   "notes": "No wave: a half-turn of the head and a word (audio)."
+  },
+  {
+   "id": "point",
+   "character": "lale",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "upper",
+   "loop": false,
+   "root_speed_mps": null,
+   "key_poses": [
+    "point_spot"
+   ],
+   "frames_60hz": 30,
+   "events": [],
+   "keyed_chains": [
+    "springs only"
+   ],
+   "props": [],
+   "body_state": "Lokum go: send him to a spot",
+   "face_of_day": "both",
+   "gate": [
+    "G-M1 spec sheet",
+    "G-M2 strip (194 px + 40 px silhouettes)",
+    "G-M3 judge motion M-1..M-5",
+    "G-M4 blind description",
+    "G-M5 engine parity"
+   ],
+   "status": "to_key",
+   "package": "hands-on-the-world (P7)",
+   "sources": [
+    "st_player.h",
+    "ACTION 2.2"
+   ],
+   "aliases": [],
+   "notes": "Hers, not his: Lokum never points (DIRECTOR_NOTES 14.2)."
+  },
+  {
+   "id": "nod",
+   "character": "lale",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "additive",
+   "loop": false,
+   "root_speed_mps": null,
+   "key_poses": [
+    "nod"
+   ],
+   "frames_60hz": 24,
+   "events": [],
+   "keyed_chains": [
+    "springs only"
+   ],
+   "props": [],
+   "body_state": "gesture used by scripts",
+   "face_of_day": "both",
+   "gate": [
+    "G-M1 spec sheet",
+    "G-M2 strip (194 px + 40 px silhouettes)",
+    "G-M3 judge motion M-1..M-5",
+    "G-M4 blind description",
+    "G-M5 engine parity"
+   ],
+   "status": "to_key",
+   "package": "hands-on-the-world (P7)",
+   "sources": [
+    "st_player.h"
+   ],
+   "aliases": [],
+   "notes": ""
+  },
+  {
+   "id": "shake_head",
+   "character": "lale",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "additive",
+   "loop": false,
+   "root_speed_mps": null,
+   "key_poses": [
+    "shake"
+   ],
+   "frames_60hz": 30,
+   "events": [],
+   "keyed_chains": [
+    "springs only"
+   ],
+   "props": [],
+   "body_state": "gesture used by scripts",
+   "face_of_day": "both",
+   "gate": [
+    "G-M1 spec sheet",
+    "G-M2 strip (194 px + 40 px silhouettes)",
+    "G-M3 judge motion M-1..M-5",
+    "G-M4 blind description",
+    "G-M5 engine parity"
+   ],
+   "status": "to_key",
+   "package": "hands-on-the-world (P7)",
+   "sources": [
+    "st_player.h"
+   ],
+   "aliases": [],
+   "notes": ""
+  },
+  {
+   "id": "idle_morning",
+   "character": "lale",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "base",
+   "loop": true,
+   "root_speed_mps": 0.0,
+   "key_poses": [
+    "hands_in_pockets",
+    "weight_shift",
+    "look_a_beat_long"
+   ],
+   "frames_60hz": 480,
+   "events": [],
+   "keyed_chains": [
+    "springs only"
+   ],
+   "props": [
+    "pole: folded on the bag strap (morning) / taper in hand"
+   ],
+   "body_state": "Grounded still, morning face",
+   "face_of_day": "morning",
+   "gate": [
+    "G-M1 spec sheet",
+    "G-M2 strip (194 px + 40 px silhouettes)",
+    "G-M3 judge motion M-1..M-5",
+    "G-M4 blind description",
+    "G-M5 engine parity"
+   ],
+   "status": "to_key",
+   "package": "lale-character (P6)",
+   "sources": [
+    "st_player.h (idle)",
+    "LALE 4 (morning)"
+   ],
+   "aliases": [],
+   "notes": "Morning idles 1 of >= 4: idle_morning, idle_morning_look, yawn, knee_rub."
+  },
+  {
+   "id": "idle_morning_look",
+   "character": "lale",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "base",
+   "loop": false,
+   "root_speed_mps": 0.0,
+   "key_poses": [
+    "look_at_thing",
+    "hold",
+    "look_away"
+   ],
+   "frames_60hz": 180,
+   "events": [],
+   "keyed_chains": [
+    "springs only"
+   ],
+   "props": [
+    "pole: folded on the bag strap (morning) / taper in hand"
+   ],
+   "body_state": "after >= 5 s still, a thing of interest in view",
+   "face_of_day": "morning",
+   "gate": [
+    "G-M1 spec sheet",
+    "G-M2 strip (194 px + 40 px silhouettes)",
+    "G-M3 judge motion M-1..M-5",
+    "G-M4 blind description",
+    "G-M5 engine parity"
+   ],
+   "status": "to_key",
+   "package": "lale-character (P6)",
+   "sources": [
+    "st_player.h (idle_look)",
+    "LALE 4 (looks at things a beat long)"
+   ],
+   "aliases": [],
+   "notes": ""
+  },
+  {
+   "id": "walk_morning",
+   "character": "lale",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "base",
+   "loop": true,
+   "root_speed_mps": 1.2,
+   "key_poses": [
+    "heel_first_contact",
+    "down",
+    "pass",
+    "up",
+    "(mirrored)"
+   ],
+   "frames_60hz": 60,
+   "events": [
+    {
+     "name": "footstep_r",
+     "frame": 0
+    },
+    {
+     "name": "footstep_l",
+     "frame": 30
+    }
+   ],
+   "keyed_chains": [
+    "springs only"
+   ],
+   "props": [
+    "pole: folded on the bag strap (morning) / taper in hand"
+   ],
+   "body_state": "Grounded walk, morning face",
+   "face_of_day": "morning",
+   "gate": [
+    "G-M1 spec sheet",
+    "G-M2 strip (194 px + 40 px silhouettes)",
+    "G-M3 judge motion M-1..M-5",
+    "G-M4 blind description",
+    "G-M5 engine parity"
+   ],
+   "status": "to_key",
+   "package": "lale-character (P6)",
+   "sources": [
+    "st_player.h (walk)",
+    "LALE 4 (heel first, quick, then stopping short)",
+    "QUALITY_BAR M-6 (told apart blind 4/5)"
+   ],
+   "aliases": [],
+   "notes": ""
+  },
+  {
+   "id": "stop_short",
+   "character": "lale",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "base",
+   "loop": false,
+   "root_speed_mps": null,
+   "key_poses": [
+    "stop_short"
+   ],
+   "frames_60hz": 14,
+   "events": [
+    {
+     "name": "footstep_l",
+     "frame": 0
+    },
+    {
+     "name": "footstep_r",
+     "frame": 8
+    }
+   ],
+   "keyed_chains": [
+    "springs only"
+   ],
+   "props": [
+    "pole: folded on the bag strap (morning) / taper in hand"
+   ],
+   "body_state": "morning stop",
+   "face_of_day": "morning",
+   "gate": [
+    "G-M1 spec sheet",
+    "G-M2 strip (194 px + 40 px silhouettes)",
+    "G-M3 judge motion M-1..M-5",
+    "G-M4 blind description",
+    "G-M5 engine parity"
+   ],
+   "status": "to_key",
+   "package": "lale-character (P6)",
+   "sources": [
+    "LALE 4 (stopping short)"
+   ],
+   "aliases": [],
+   "notes": ""
+  },
+  {
+   "id": "yawn",
+   "character": "lale",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "additive",
+   "loop": false,
+   "root_speed_mps": null,
+   "key_poses": [
+    "yawn_open",
+    "yawn_hold",
+    "yawn_close"
+   ],
+   "frames_60hz": 150,
+   "events": [
+    {
+     "name": "yawn",
+     "frame": 30
+    }
+   ],
+   "keyed_chains": [
+    "springs only"
+   ],
+   "props": [],
+   "body_state": "tell: data-triggered (tiredness), also mid-walk (upper layer)",
+   "face_of_day": "both",
+   "gate": [
+    "G-M1 spec sheet",
+    "G-M2 strip (194 px + 40 px silhouettes)",
+    "G-M3 judge motion M-1..M-5",
+    "G-M4 blind description",
+    "G-M5 engine parity"
+   ],
+   "status": "to_key",
+   "package": "lale-character (P6)",
+   "sources": [
+    "LALE 11 (yawn)",
+    "LALE 1.2",
+    "QUALITY_BAR M-6",
+    "animation-acting M18"
+   ],
+   "aliases": [],
+   "notes": ""
+  },
+  {
+   "id": "seeds",
+   "character": "lale",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "upper",
+   "loop": false,
+   "root_speed_mps": null,
+   "key_poses": [
+    "seed_to_teeth",
+    "crack",
+    "spit_shell"
+   ],
+   "frames_60hz": 120,
+   "events": [
+    {
+     "name": "seed_crack",
+     "frame": 50
+    }
+   ],
+   "keyed_chains": [
+    "springs only"
+   ],
+   "props": [
+    "sunflower seeds"
+   ],
+   "body_state": "tell: waiting (Lokum catching up), standing",
+   "face_of_day": "both",
+   "gate": [
+    "G-M1 spec sheet",
+    "G-M2 strip (194 px + 40 px silhouettes)",
+    "G-M3 judge motion M-1..M-5",
+    "G-M4 blind description",
+    "G-M5 engine parity"
+   ],
+   "status": "to_key",
+   "package": "lale-character (P6)",
+   "sources": [
+    "LALE 11 (seeds (wait))",
+    "LALE 8 (she cracks a seed)",
+    "QUALITY_BAR M-6"
+   ],
+   "aliases": [],
+   "notes": ""
+  },
+  {
+   "id": "check_watch",
+   "character": "lale",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "upper",
+   "loop": false,
+   "root_speed_mps": null,
+   "key_poses": [
+    "lift_wrist",
+    "look",
+    "lower"
+   ],
+   "frames_60hz": 72,
+   "events": [],
+   "keyed_chains": [
+    "springs only"
+   ],
+   "props": [
+    "his watch"
+   ],
+   "body_state": "tell: data-triggered (night nurse habit); removed after Saniye's household",
+   "face_of_day": "both",
+   "gate": [
+    "G-M1 spec sheet",
+    "G-M2 strip (194 px + 40 px silhouettes)",
+    "G-M3 judge motion M-1..M-5",
+    "G-M4 blind description",
+    "G-M5 engine parity"
+   ],
+   "status": "to_key",
+   "package": "lale-character (P6)",
+   "sources": [
+    "HOUSEHOLDS (check_watch idle (removed after Saniye))",
+    "QUALITY_BAR M-6"
+   ],
+   "aliases": [
+    "check_watch idle"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "knee_rub",
+   "character": "lale",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "upper",
+   "loop": false,
+   "root_speed_mps": null,
+   "key_poses": [
+    "heel_of_hand_on_knee",
+    "rub"
+   ],
+   "frames_60hz": 96,
+   "events": [],
+   "keyed_chains": [
+    "springs only"
+   ],
+   "props": [],
+   "body_state": "tell: sitting or after kneeling (the kneeling knee, ten years of it)",
+   "face_of_day": "both",
+   "gate": [
+    "G-M1 spec sheet",
+    "G-M2 strip (194 px + 40 px silhouettes)",
+    "G-M3 judge motion M-1..M-5",
+    "G-M4 blind description",
+    "G-M5 engine parity"
+   ],
+   "status": "to_key",
+   "package": "lale-character (P6)",
+   "sources": [
+    "LALE 9.9",
+    "QUALITY_BAR M-6"
+   ],
+   "aliases": [
+    "the knee rub"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "sit_step_dawn",
+   "character": "lale",
+   "owner": "keyed",
+   "tier": "story",
+   "layer": "base",
+   "loop": true,
+   "root_speed_mps": 0.0,
+   "key_poses": [
+    "dawn_on_his_step (LALE pose 9)"
+   ],
+   "frames_60hz": 600,
+   "events": [],
+   "keyed_chains": [
+    "springs only"
+   ],
+   "props": [
+    "tea glass on the step"
+   ],
+   "body_state": "authored dawn beat on the workshop step",
+   "face_of_day": "morning",
+   "gate": [
+    "G-M1 staging sheet (<= 3 poses, timing, look-at, camera)",
+    "G-M2 strip",
+    "G-M3 judge motion M-1, M-2",
+    "G-M4 blind description",
+    "G-M5 engine parity"
+   ],
+   "status": "to_key",
+   "package": "lale-character (P6)",
+   "sources": [
+    "LALE 9.9"
+   ],
+   "aliases": [
+    "dawn on his step"
+   ],
+   "notes": "Combines with knee_rub and yawn as additives."
+  },
+  {
+   "id": "dusk_change",
+   "character": "lale",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "base",
+   "loop": false,
+   "root_speed_mps": 0.0,
+   "key_poses": [
+    "bag_off_to_hook",
+    "pole_join_two_clicks",
+    "glove_on",
+    "braid_out_of_collar",
+    "scarf_loosen"
+   ],
+   "frames_60hz": 180,
+   "events": [
+    {
+     "name": "bag_hook",
+     "frame": 30
+    },
+    {
+     "name": "pole_click",
+     "frame": 70
+    },
+    {
+     "name": "pole_click",
+     "frame": 82
+    },
+    {
+     "name": "braid_swap",
+     "frame": 120
+    },
+    {
+     "name": "scarf_swap",
+     "frame": 150
+    }
+   ],
+   "keyed_chains": [
+    "braid (keyed)"
+   ],
+   "props": [
+    "bag",
+    "pole (folded -> joined)",
+    "glove",
+    "braid loop shown on a hidden frame"
+   ],
+   "body_state": "the first-dusk transition, standing at the workshop door",
+   "face_of_day": "both",
+   "gate": [
+    "G-M1 spec sheet",
+    "G-M2 strip (194 px + 40 px silhouettes)",
+    "G-M3 judge motion M-1..M-5",
+    "G-M4 blind description",
+    "G-M5 engine parity"
+   ],
+   "status": "to_key",
+   "package": "lale-character (P6)",
+   "sources": [
+    "LALE 4 (dusk change, 3 s)",
+    "LALE 11 (dusk_change)",
+    "LALE 7 amendment (two clicks)"
+   ],
+   "aliases": [],
+   "notes": "The braid chain is KEYED for the whole clip until set_spring_weight exists (core_requests R9). Mesh swaps only under the hands (M-21)."
+  },
+  {
+   "id": "dawn_change",
+   "character": "lale",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "base",
+   "loop": false,
+   "root_speed_mps": 0.0,
+   "key_poses": [
+    "braid_twist_into_collar",
+    "scarf_up"
+   ],
+   "frames_60hz": 120,
+   "events": [
+    {
+     "name": "braid_swap",
+     "frame": 70
+    },
+    {
+     "name": "scarf_swap",
+     "frame": 100
+    }
+   ],
+   "keyed_chains": [
+    "braid (keyed)"
+   ],
+   "props": [
+    "braid hidden on a hidden frame"
+   ],
+   "body_state": "the dawn transition",
+   "face_of_day": "both",
+   "gate": [
+    "G-M1 spec sheet",
+    "G-M2 strip (194 px + 40 px silhouettes)",
+    "G-M3 judge motion M-1..M-5",
+    "G-M4 blind description",
+    "G-M5 engine parity"
+   ],
+   "status": "to_key",
+   "package": "lale-character (P6)",
+   "sources": [
+    "LALE 4 (dawn change, 2 s)",
+    "LALE 11 (dawn_change)"
+   ],
+   "aliases": [],
+   "notes": "Braid chain keyed (R9)."
+  },
+  {
+   "id": "buttons",
+   "character": "lale",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "upper",
+   "loop": false,
+   "root_speed_mps": null,
+   "key_poses": [
+    "button_up"
+   ],
+   "frames_60hz": 90,
+   "events": [],
+   "keyed_chains": [
+    "springs only"
+   ],
+   "props": [],
+   "body_state": "buttons, playable while walking (upper layer)",
+   "face_of_day": "both",
+   "gate": [
+    "G-M1 spec sheet",
+    "G-M2 strip (194 px + 40 px silhouettes)",
+    "G-M3 judge motion M-1..M-5",
+    "G-M4 blind description",
+    "G-M5 engine parity"
+   ],
+   "status": "to_key",
+   "package": "lale-character (P6)",
+   "sources": [
+    "LALE 4 (buttons, 1.5 s)"
+   ],
+   "aliases": [],
+   "notes": ""
+  },
+  {
+   "id": "cot_lie",
+   "character": "lale",
+   "owner": "keyed",
+   "tier": "story",
+   "layer": "base",
+   "loop": true,
+   "root_speed_mps": 0.0,
+   "key_poses": [
+    "lie_on_cot"
+   ],
+   "frames_60hz": null,
+   "events": [],
+   "keyed_chains": [
+    "springs only"
+   ],
+   "props": [],
+   "body_state": "authored story beat (action runner)",
+   "face_of_day": "both",
+   "gate": [
+    "G-M1 staging sheet (<= 3 poses, timing, look-at, camera)",
+    "G-M2 strip",
+    "G-M3 judge motion M-1, M-2",
+    "G-M4 blind description",
+    "G-M5 engine parity"
+   ],
+   "status": "to_key",
+   "package": "staging-and-faces (P12)",
+   "sources": [
+    "SLICE_V3 5",
+    "HOUSEHOLDS (cot lie)"
+   ],
+   "aliases": [
+    "cot lie"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "cot_sit_refuse",
+   "character": "lale",
+   "owner": "keyed",
+   "tier": "story",
+   "layer": "base",
+   "loop": false,
+   "root_speed_mps": 0.0,
+   "key_poses": [
+    "sit_on_cot_look_at_window"
+   ],
+   "frames_60hz": null,
+   "events": [],
+   "keyed_chains": [
+    "springs only"
+   ],
+   "props": [],
+   "body_state": "authored story beat (action runner)",
+   "face_of_day": "both",
+   "gate": [
+    "G-M1 staging sheet (<= 3 poses, timing, look-at, camera)",
+    "G-M2 strip",
+    "G-M3 judge motion M-1, M-2",
+    "G-M4 blind description",
+    "G-M5 engine parity"
+   ],
+   "status": "to_key",
+   "package": "staging-and-faces (P12)",
+   "sources": [
+    "SLICE_V3 5",
+    "HOUSEHOLDS (cot sit/refuse)"
+   ],
+   "aliases": [
+    "cot sit/refuse",
+    "cot lie/sit/refuse"
+   ],
+   "notes": "No watch: she looks at the window and the light under the door."
+  },
+  {
+   "id": "plate_carry",
+   "character": "lale",
+   "owner": "keyed",
+   "tier": "story",
+   "layer": "upper",
+   "loop": false,
+   "root_speed_mps": null,
+   "key_poses": [
+    "carry_plate_two_hands"
+   ],
+   "frames_60hz": 64,
+   "events": [],
+   "keyed_chains": [
+    "springs only"
+   ],
+   "props": [],
+   "body_state": "authored story beat (action runner)",
+   "face_of_day": "both",
+   "gate": [
+    "G-M1 staging sheet (<= 3 poses, timing, look-at, camera)",
+    "G-M2 strip",
+    "G-M3 judge motion M-1, M-2",
+    "G-M4 blind description",
+    "G-M5 engine parity"
+   ],
+   "status": "to_key",
+   "package": "staging-and-faces (P12)",
+   "sources": [
+    "SLICE_V3 5",
+    "HOUSEHOLDS (plate carry)"
+   ],
+   "aliases": [
+    "plate carry"
+   ],
+   "notes": "Upper layer over walk_morning; the plate that comes back full (P-?)."
+  },
+  {
+   "id": "condolence_nod",
+   "character": "lale",
+   "owner": "keyed",
+   "tier": "story",
+   "layer": "base",
+   "loop": false,
+   "root_speed_mps": 0.0,
+   "key_poses": [
+    "hand_to_chest_nod"
+   ],
+   "frames_60hz": 48,
+   "events": [],
+   "keyed_chains": [
+    "springs only"
+   ],
+   "props": [],
+   "body_state": "authored story beat (action runner)",
+   "face_of_day": "both",
+   "gate": [
+    "G-M1 staging sheet (<= 3 poses, timing, look-at, camera)",
+    "G-M2 strip",
+    "G-M3 judge motion M-1, M-2",
+    "G-M4 blind description",
+    "G-M5 engine parity"
+   ],
+   "status": "to_key",
+   "package": "staging-and-faces (P12)",
+   "sources": [
+    "SLICE_V3 5",
+    "HOUSEHOLDS (condolence nod)"
+   ],
+   "aliases": [
+    "condolence nod"
+   ],
+   "notes": "\"Dostlar sağ olsun\" (voice); a nod with the right hand to the chest; cultural reviewer checks it."
+  },
+  {
+   "id": "palm_on_door",
+   "character": "lale",
+   "owner": "keyed",
+   "tier": "story",
+   "layer": "base",
+   "loop": false,
+   "root_speed_mps": 0.0,
+   "key_poses": [
+    "palm_flat_on_door (LALE pose 1 variant)",
+    "take_hand_away"
+   ],
+   "frames_60hz": 120,
+   "events": [],
+   "keyed_chains": [
+    "springs only"
+   ],
+   "props": [],
+   "body_state": "authored story beat (action runner)",
+   "face_of_day": "both",
+   "gate": [
+    "G-M1 staging sheet (<= 3 poses, timing, look-at, camera)",
+    "G-M2 strip",
+    "G-M3 judge motion M-1, M-2",
+    "G-M4 blind description",
+    "G-M5 engine parity"
+   ],
+   "status": "to_key",
+   "package": "staging-and-faces (P12)",
+   "sources": [
+    "SLICE_V3 5",
+    "HOUSEHOLDS (palm on door / push)",
+    "LALE 9.1"
+   ],
+   "aliases": [
+    "at his door"
+   ],
+   "notes": "The gesture to remember: the hand taken away without pushing."
+  },
+  {
+   "id": "write_chart",
+   "character": "lale",
+   "owner": "keyed",
+   "tier": "story",
+   "layer": "base",
+   "loop": false,
+   "root_speed_mps": 0.0,
+   "key_poses": [
+    "write_standing"
+   ],
+   "frames_60hz": 150,
+   "events": [],
+   "keyed_chains": [
+    "springs only"
+   ],
+   "props": [],
+   "body_state": "authored story beat (action runner)",
+   "face_of_day": "both",
+   "gate": [
+    "G-M1 staging sheet (<= 3 poses, timing, look-at, camera)",
+    "G-M2 strip",
+    "G-M3 judge motion M-1, M-2",
+    "G-M4 blind description",
+    "G-M5 engine parity"
+   ],
+   "status": "to_key",
+   "package": "staging-and-faces (P12)",
+   "sources": [
+    "SLICE_V3 5",
+    "HOUSEHOLDS (write chart)"
+   ],
+   "aliases": [
+    "write chart"
+   ],
+   "notes": "A nurse's chart; the ledger hand."
+  },
+  {
+   "id": "kneel_feed_crock",
+   "character": "lale",
+   "owner": "keyed",
+   "tier": "story",
+   "layer": "base",
+   "loop": false,
+   "root_speed_mps": 0.0,
+   "key_poses": [
+    "kneel",
+    "feed"
+   ],
+   "frames_60hz": 120,
+   "events": [],
+   "keyed_chains": [
+    "springs only"
+   ],
+   "props": [],
+   "body_state": "authored story beat (action runner)",
+   "face_of_day": "both",
+   "gate": [
+    "G-M1 staging sheet (<= 3 poses, timing, look-at, camera)",
+    "G-M2 strip",
+    "G-M3 judge motion M-1, M-2",
+    "G-M4 blind description",
+    "G-M5 engine parity"
+   ],
+   "status": "to_key",
+   "package": "staging-and-faces (P12)",
+   "sources": [
+    "SLICE_V3 5"
+   ],
+   "aliases": [],
+   "notes": ""
+  },
+  {
+   "id": "carry_crock",
+   "character": "lale",
+   "owner": "keyed",
+   "tier": "story",
+   "layer": "upper",
+   "loop": false,
+   "root_speed_mps": null,
+   "key_poses": [
+    "carry_crock"
+   ],
+   "frames_60hz": 64,
+   "events": [],
+   "keyed_chains": [
+    "springs only"
+   ],
+   "props": [],
+   "body_state": "authored story beat (action runner)",
+   "face_of_day": "both",
+   "gate": [
+    "G-M1 staging sheet (<= 3 poses, timing, look-at, camera)",
+    "G-M2 strip",
+    "G-M3 judge motion M-1, M-2",
+    "G-M4 blind description",
+    "G-M5 engine parity"
+   ],
+   "status": "to_key",
+   "package": "staging-and-faces (P12)",
+   "sources": [
+    "SLICE_V3 5"
+   ],
+   "aliases": [],
+   "notes": "upper layer"
+  },
+  {
+   "id": "sighting",
+   "character": "lale",
+   "owner": "keyed",
+   "tier": "story",
+   "layer": "base",
+   "loop": false,
+   "root_speed_mps": 0.0,
+   "key_poses": [
+    "stop",
+    "look_up_long"
+   ],
+   "frames_60hz": 180,
+   "events": [],
+   "keyed_chains": [
+    "springs only"
+   ],
+   "props": [],
+   "body_state": "authored story beat (action runner)",
+   "face_of_day": "both",
+   "gate": [
+    "G-M1 staging sheet (<= 3 poses, timing, look-at, camera)",
+    "G-M2 strip",
+    "G-M3 judge motion M-1, M-2",
+    "G-M4 blind description",
+    "G-M5 engine parity"
+   ],
+   "status": "to_key",
+   "package": "staging-and-faces (P12)",
+   "sources": [
+    "SLICE_V3 5",
+    "HOUSEHOLDS (the sighting)"
+   ],
+   "aliases": [
+    "the sighting"
+   ],
+   "notes": "The look up at the tower: a held stillness (stillness is a rule)."
+  },
+  {
+   "id": "lay_apron",
+   "character": "lale",
+   "owner": "keyed",
+   "tier": "story",
+   "layer": "base",
+   "loop": false,
+   "root_speed_mps": 0.0,
+   "key_poses": [
+    "two_hand_lay"
+   ],
+   "frames_60hz": 90,
+   "events": [],
+   "keyed_chains": [
+    "springs only"
+   ],
+   "props": [],
+   "body_state": "authored story beat (action runner)",
+   "face_of_day": "both",
+   "gate": [
+    "G-M1 staging sheet (<= 3 poses, timing, look-at, camera)",
+    "G-M2 strip",
+    "G-M3 judge motion M-1, M-2",
+    "G-M4 blind description",
+    "G-M5 engine parity"
+   ],
+   "status": "to_key",
+   "package": "staging-and-faces (P12)",
+   "sources": [
+    "SLICE_V3 5",
+    "HOUSEHOLDS (lay/give)"
+   ],
+   "aliases": [
+    "lay/give"
+   ],
+   "notes": "The one two-hand close act, retargeted per household."
+  },
+  {
+   "id": "wind_crank",
+   "character": "lale",
+   "owner": "keyed",
+   "tier": "story",
+   "layer": "base",
+   "loop": false,
+   "root_speed_mps": 0.0,
+   "key_poses": [
+    "crank_pull_down (LALE pose 10)",
+    "crank_up"
+   ],
+   "frames_60hz": 72,
+   "events": [],
+   "keyed_chains": [
+    "springs only"
+   ],
+   "props": [],
+   "body_state": "authored story beat (action runner)",
+   "face_of_day": "both",
+   "gate": [
+    "G-M1 staging sheet (<= 3 poses, timing, look-at, camera)",
+    "G-M2 strip",
+    "G-M3 judge motion M-1, M-2",
+    "G-M4 blind description",
+    "G-M5 engine parity"
+   ],
+   "status": "to_key",
+   "package": "staging-and-faces (P12)",
+   "sources": [
+    "HOUSEHOLDS (wind crank)",
+    "LALE 9.10",
+    "FINALE (the winding)"
+   ],
+   "aliases": [
+    "winding the clock"
+   ],
+   "notes": "Held input drives it (G-10): each turn is the player's."
+  },
+  {
+   "id": "hold_bus_door",
+   "character": "lale",
+   "owner": "keyed",
+   "tier": "story",
+   "layer": "base",
+   "loop": true,
+   "root_speed_mps": 0.0,
+   "key_poses": [
+    "hand_on_door_frame"
+   ],
+   "frames_60hz": null,
+   "events": [],
+   "keyed_chains": [
+    "springs only"
+   ],
+   "props": [],
+   "body_state": "authored story beat (action runner)",
+   "face_of_day": "both",
+   "gate": [
+    "G-M1 staging sheet (<= 3 poses, timing, look-at, camera)",
+    "G-M2 strip",
+    "G-M3 judge motion M-1, M-2",
+    "G-M4 blind description",
+    "G-M5 engine parity"
+   ],
+   "status": "to_key",
+   "package": "staging-and-faces (P12)",
+   "sources": [
+    "FINALE (holds B: her hand on the bus's door frame)"
+   ],
+   "aliases": [],
+   "notes": "The bus leaves only when she lets go."
+  },
+  {
+   "id": "sit_bench_beside",
+   "character": "lale",
+   "owner": "keyed",
+   "tier": "story",
+   "layer": "base",
+   "loop": true,
+   "root_speed_mps": 0.0,
+   "key_poses": [
+    "sit_bench"
+   ],
+   "frames_60hz": null,
+   "events": [],
+   "keyed_chains": [
+    "springs only"
+   ],
+   "props": [],
+   "body_state": "authored story beat (action runner)",
+   "face_of_day": "both",
+   "gate": [
+    "G-M1 staging sheet (<= 3 poses, timing, look-at, camera)",
+    "G-M2 strip",
+    "G-M3 judge motion M-1, M-2",
+    "G-M4 blind description",
+    "G-M5 engine parity"
+   ],
+   "status": "to_key",
+   "package": "staging-and-faces (P12)",
+   "sources": [
+    "FINALE (Lale may sit beside her)"
+   ],
+   "aliases": [],
+   "notes": ""
+  },
+  {
+   "id": "idle",
+   "character": "lokum",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "base",
+   "loop": true,
+   "root_speed_mps": null,
+   "key_poses": [
+    "stand",
+    "breathe (throat pump)"
+   ],
+   "frames_60hz": null,
+   "events": [],
+   "keyed_chains": [
+    "lantern (bail lag)",
+    "bell"
+   ],
+   "props": [
+    "his lantern"
+   ],
+   "body_state": "companion state",
+   "face_of_day": "both",
+   "gate": [
+    "G-M2 strip",
+    "G-M3 judge motion (M-1 feet 3 mm)",
+    "G-M4 blind ('a tortoise walking slowly' 4/5)"
+   ],
+   "status": "to_key",
+   "package": "lokum-and-animals-acting (P10)",
+   "sources": [
+    "st_player.h (companion)"
+   ],
+   "aliases": [],
+   "notes": ""
+  },
+  {
+   "id": "walk",
+   "character": "lokum",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "base",
+   "loop": true,
+   "root_speed_mps": null,
+   "key_poses": [
+    "diagonal couplet gait"
+   ],
+   "frames_60hz": null,
+   "events": [],
+   "keyed_chains": [
+    "lantern (bail lag)",
+    "bell"
+   ],
+   "props": [
+    "his lantern"
+   ],
+   "body_state": "companion state",
+   "face_of_day": "both",
+   "gate": [
+    "G-M2 strip",
+    "G-M3 judge motion (M-1 feet 3 mm)",
+    "G-M4 blind ('a tortoise walking slowly' 4/5)"
+   ],
+   "status": "to_key",
+   "package": "lokum-and-animals-acting (P10)",
+   "sources": [
+    "st_player.h (companion)",
+    "animation-acting M22"
+   ],
+   "aliases": [],
+   "notes": "Root speed 0.3 / 0.45 / 0.6 m/s decided by LOKUM phase 2 strips (0.6 is MECHANIC 5 but reads as a scurry, LOKUM.md). Duty factor >= 0.75, foot drift <= 3 mm, shell roll 3-5 deg; lantern and bell lag the gait."
+  },
+  {
+   "id": "turn",
+   "character": "lokum",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "base",
+   "loop": false,
+   "root_speed_mps": null,
+   "key_poses": [
+    "pivot_on_plastron"
+   ],
+   "frames_60hz": null,
+   "events": [],
+   "keyed_chains": [
+    "lantern (bail lag)",
+    "bell"
+   ],
+   "props": [
+    "his lantern"
+   ],
+   "body_state": "companion state",
+   "face_of_day": "both",
+   "gate": [
+    "G-M2 strip",
+    "G-M3 judge motion (M-1 feet 3 mm)",
+    "G-M4 blind ('a tortoise walking slowly' 4/5)"
+   ],
+   "status": "to_key",
+   "package": "lokum-and-animals-acting (P10)",
+   "sources": [
+    "st_player.h (companion)"
+   ],
+   "aliases": [],
+   "notes": "A tortoise turning in place is a real behaviour (Lale's on-the-spot turn is the retired one)."
+  },
+  {
+   "id": "hide",
+   "character": "lokum",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "base",
+   "loop": false,
+   "root_speed_mps": null,
+   "key_poses": [
+    "withdraw"
+   ],
+   "frames_60hz": null,
+   "events": [],
+   "keyed_chains": [
+    "lantern (bail lag)",
+    "bell"
+   ],
+   "props": [
+    "his lantern"
+   ],
+   "body_state": "companion state",
+   "face_of_day": "both",
+   "gate": [
+    "G-M2 strip",
+    "G-M3 judge motion (M-1 feet 3 mm)",
+    "G-M4 blind ('a tortoise walking slowly' 4/5)"
+   ],
+   "status": "to_key",
+   "package": "lokum-and-animals-acting (P10)",
+   "sources": [
+    "st_player.h (companion)"
+   ],
+   "aliases": [],
+   "notes": ""
+  },
+  {
+   "id": "hidden",
+   "character": "lokum",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "base",
+   "loop": true,
+   "root_speed_mps": null,
+   "key_poses": [
+    "withdrawn"
+   ],
+   "frames_60hz": null,
+   "events": [],
+   "keyed_chains": [
+    "lantern (bail lag)",
+    "bell"
+   ],
+   "props": [
+    "his lantern"
+   ],
+   "body_state": "companion state",
+   "face_of_day": "both",
+   "gate": [
+    "G-M2 strip",
+    "G-M3 judge motion (M-1 feet 3 mm)",
+    "G-M4 blind ('a tortoise walking slowly' 4/5)"
+   ],
+   "status": "to_key",
+   "package": "lokum-and-animals-acting (P10)",
+   "sources": [
+    "st_player.h (companion)"
+   ],
+   "aliases": [],
+   "notes": ""
+  },
+  {
+   "id": "unhide",
+   "character": "lokum",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "base",
+   "loop": false,
+   "root_speed_mps": null,
+   "key_poses": [
+    "emerge"
+   ],
+   "frames_60hz": null,
+   "events": [],
+   "keyed_chains": [
+    "lantern (bail lag)",
+    "bell"
+   ],
+   "props": [
+    "his lantern"
+   ],
+   "body_state": "companion state",
+   "face_of_day": "both",
+   "gate": [
+    "G-M2 strip",
+    "G-M3 judge motion (M-1 feet 3 mm)",
+    "G-M4 blind ('a tortoise walking slowly' 4/5)"
+   ],
+   "status": "to_key",
+   "package": "lokum-and-animals-acting (P10)",
+   "sources": [
+    "st_player.h (companion)"
+   ],
+   "aliases": [],
+   "notes": ""
+  },
+  {
+   "id": "withdraw_and_peek",
+   "character": "lokum",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "base",
+   "loop": false,
+   "root_speed_mps": null,
+   "key_poses": [
+    "withdraw",
+    "peek"
+   ],
+   "frames_60hz": null,
+   "events": [],
+   "keyed_chains": [
+    "lantern (bail lag)",
+    "bell"
+   ],
+   "props": [
+    "his lantern"
+   ],
+   "body_state": "companion state",
+   "face_of_day": "both",
+   "gate": [
+    "G-M2 strip",
+    "G-M3 judge motion (M-1 feet 3 mm)",
+    "G-M4 blind ('a tortoise walking slowly' 4/5)"
+   ],
+   "status": "to_key",
+   "package": "lokum-and-animals-acting (P10)",
+   "sources": [
+    "ACTION 9.3"
+   ],
+   "aliases": [
+    "withdraw-and-peek"
+   ],
+   "notes": "Tier 1: when a karaltı passes within 2 m."
+  },
+  {
+   "id": "crane",
+   "character": "lokum",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "base",
+   "loop": false,
+   "root_speed_mps": null,
+   "key_poses": [
+    "neck_stretch"
+   ],
+   "frames_60hz": null,
+   "events": [],
+   "keyed_chains": [
+    "lantern (bail lag)",
+    "bell"
+   ],
+   "props": [
+    "his lantern"
+   ],
+   "body_state": "companion state",
+   "face_of_day": "both",
+   "gate": [
+    "G-M2 strip",
+    "G-M3 judge motion (M-1 feet 3 mm)",
+    "G-M4 blind ('a tortoise walking slowly' 4/5)"
+   ],
+   "status": "to_key",
+   "package": "lokum-and-animals-acting (P10)",
+   "sources": [
+    "st_player.h (companion)",
+    "CORE_DELTA M2"
+   ],
+   "aliases": [],
+   "notes": "Kept ONLY as curiosity at food or warmth; never toward a puzzle target (he never points: DIRECTOR_NOTES 14.2)."
+  },
+  {
+   "id": "sleep",
+   "character": "lokum",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "base",
+   "loop": true,
+   "root_speed_mps": null,
+   "key_poses": [
+    "asleep"
+   ],
+   "frames_60hz": null,
+   "events": [],
+   "keyed_chains": [
+    "lantern (bail lag)",
+    "bell"
+   ],
+   "props": [
+    "his lantern"
+   ],
+   "body_state": "companion state",
+   "face_of_day": "both",
+   "gate": [
+    "G-M2 strip",
+    "G-M3 judge motion (M-1 feet 3 mm)",
+    "G-M4 blind ('a tortoise walking slowly' 4/5)"
+   ],
+   "status": "to_key",
+   "package": "lokum-and-animals-acting (P10)",
+   "sources": [
+    "st_player.h (companion)"
+   ],
+   "aliases": [],
+   "notes": ""
+  },
+  {
+   "id": "wake",
+   "character": "lokum",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "base",
+   "loop": false,
+   "root_speed_mps": null,
+   "key_poses": [
+    "wake"
+   ],
+   "frames_60hz": null,
+   "events": [],
+   "keyed_chains": [
+    "lantern (bail lag)",
+    "bell"
+   ],
+   "props": [
+    "his lantern"
+   ],
+   "body_state": "companion state",
+   "face_of_day": "both",
+   "gate": [
+    "G-M2 strip",
+    "G-M3 judge motion (M-1 feet 3 mm)",
+    "G-M4 blind ('a tortoise walking slowly' 4/5)"
+   ],
+   "status": "to_key",
+   "package": "lokum-and-animals-acting (P10)",
+   "sources": [
+    "st_player.h (companion)"
+   ],
+   "aliases": [],
+   "notes": ""
+  },
+  {
+   "id": "stretch",
+   "character": "lokum",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "base",
+   "loop": false,
+   "root_speed_mps": null,
+   "key_poses": [
+    "neck_and_legs_out"
+   ],
+   "frames_60hz": null,
+   "events": [],
+   "keyed_chains": [
+    "lantern (bail lag)",
+    "bell"
+   ],
+   "props": [
+    "his lantern"
+   ],
+   "body_state": "companion state",
+   "face_of_day": "both",
+   "gate": [
+    "G-M2 strip",
+    "G-M3 judge motion (M-1 feet 3 mm)",
+    "G-M4 blind ('a tortoise walking slowly' 4/5)"
+   ],
+   "status": "to_key",
+   "package": "lokum-and-animals-acting (P10)",
+   "sources": [
+    "st_player.h (companion)"
+   ],
+   "aliases": [],
+   "notes": ""
+  },
+  {
+   "id": "settle",
+   "character": "lokum",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "base",
+   "loop": false,
+   "root_speed_mps": null,
+   "key_poses": [
+    "settle_down_plastron"
+   ],
+   "frames_60hz": null,
+   "events": [],
+   "keyed_chains": [
+    "lantern (bail lag)",
+    "bell"
+   ],
+   "props": [
+    "his lantern"
+   ],
+   "body_state": "companion state",
+   "face_of_day": "both",
+   "gate": [
+    "G-M2 strip",
+    "G-M3 judge motion (M-1 feet 3 mm)",
+    "G-M4 blind ('a tortoise walking slowly' 4/5)"
+   ],
+   "status": "to_key",
+   "package": "lokum-and-animals-acting (P10)",
+   "sources": [
+    "st_player.h (companion: sit)",
+    "LOKUM (the settling gesture)"
+   ],
+   "aliases": [
+    "sit"
+   ],
+   "notes": "The companion list's `sit`."
+  },
+  {
+   "id": "bask",
+   "character": "lokum",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "base",
+   "loop": true,
+   "root_speed_mps": null,
+   "key_poses": [
+    "neck_and_back_legs_flat_on_warm_stone"
+   ],
+   "frames_60hz": null,
+   "events": [],
+   "keyed_chains": [
+    "lantern (bail lag)",
+    "bell"
+   ],
+   "props": [
+    "his lantern"
+   ],
+   "body_state": "companion state",
+   "face_of_day": "both",
+   "gate": [
+    "G-M2 strip",
+    "G-M3 judge motion (M-1 feet 3 mm)",
+    "G-M4 blind ('a tortoise walking slowly' 4/5)"
+   ],
+   "status": "to_key",
+   "package": "lokum-and-animals-acting (P10)",
+   "sources": [
+    "LOKUM 6 (the bask clip on warm stone)"
+   ],
+   "aliases": [
+    "the bask clip"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "dig_in",
+   "character": "lokum",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "base",
+   "loop": false,
+   "root_speed_mps": null,
+   "key_poses": [
+    "dig_at_path_edge",
+    "dig_in_bed"
+   ],
+   "frames_60hz": null,
+   "events": [],
+   "keyed_chains": [
+    "lantern (bail lag)",
+    "bell"
+   ],
+   "props": [
+    "his lantern"
+   ],
+   "body_state": "companion state",
+   "face_of_day": "both",
+   "gate": [
+    "G-M2 strip",
+    "G-M3 judge motion (M-1 feet 3 mm)",
+    "G-M4 blind ('a tortoise walking slowly' 4/5)"
+   ],
+   "status": "to_key",
+   "package": "lokum-and-animals-acting (P10)",
+   "sources": [
+    "LOKUM (tries to dig in (clip))",
+    "DIRECTOR_NOTES 14.2 (4) winter sleep after the kırkı"
+   ],
+   "aliases": [],
+   "notes": ""
+  },
+  {
+   "id": "settle_bloom",
+   "character": "lokum",
+   "owner": "procedural",
+   "tier": 1,
+   "layer": "base",
+   "loop": false,
+   "root_speed_mps": null,
+   "key_poses": [
+    "lantern flame stands up on settling"
+   ],
+   "frames_60hz": null,
+   "events": [],
+   "keyed_chains": [
+    "lantern (bail lag)",
+    "bell"
+   ],
+   "props": [
+    "his lantern"
+   ],
+   "body_state": "companion state",
+   "face_of_day": "both",
+   "gate": [
+    "G-M2 strip",
+    "G-M3 judge motion (M-1 feet 3 mm)",
+    "G-M4 blind ('a tortoise walking slowly' 4/5)"
+   ],
+   "status": "core runtime",
+   "package": "lokum-and-animals-acting (P10)",
+   "sources": [
+    "st_player.h (companion)",
+    "CORE_DELTA M2"
+   ],
+   "aliases": [],
+   "notes": "The flame, not the body."
+  },
+  {
+   "id": "rise_lower",
+   "character": "lokum",
+   "owner": "procedural",
+   "tier": 1,
+   "layer": "base",
+   "loop": false,
+   "root_speed_mps": null,
+   "key_poses": [
+    "lantern flame lowers on rising"
+   ],
+   "frames_60hz": null,
+   "events": [],
+   "keyed_chains": [
+    "lantern (bail lag)",
+    "bell"
+   ],
+   "props": [
+    "his lantern"
+   ],
+   "body_state": "companion state",
+   "face_of_day": "both",
+   "gate": [
+    "G-M2 strip",
+    "G-M3 judge motion (M-1 feet 3 mm)",
+    "G-M4 blind ('a tortoise walking slowly' 4/5)"
+   ],
+   "status": "core runtime",
+   "package": "lokum-and-animals-acting (P10)",
+   "sources": [
+    "st_player.h (companion)",
+    "CORE_DELTA M2"
+   ],
+   "aliases": [],
+   "notes": ""
+  },
+  {
+   "id": "walk",
+   "character": "karalti",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "base",
+   "loop": true,
+   "root_speed_mps": null,
+   "key_poses": [
+    "weightless walk (no foot contact read, no bob)"
+   ],
+   "frames_60hz": null,
+   "events": [],
+   "keyed_chains": [
+    "cloth (fills like a sail; never body growth)"
+   ],
+   "props": [],
+   "body_state": "st_karalti state",
+   "face_of_day": "evening",
+   "gate": [
+    "G-M2 strip",
+    "G-M3 judge (weight meter reads the opposite of Lale)",
+    "G-M4 blind ('a person', 'sad', 'lost'; never 'monster')"
+   ],
+   "status": "to_key",
+   "package": "karalti-motion (P8)",
+   "sources": [
+    "ACTION 9.4",
+    "SLICE_V3 5 (Cevdet's karaltı)"
+   ],
+   "aliases": [],
+   "notes": ""
+  },
+  {
+   "id": "wrapped",
+   "character": "karalti",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "base",
+   "loop": true,
+   "root_speed_mps": null,
+   "key_poses": [
+    "wrapped_stand"
+   ],
+   "frames_60hz": null,
+   "events": [],
+   "keyed_chains": [
+    "cloth (fills like a sail; never body growth)"
+   ],
+   "props": [],
+   "body_state": "st_karalti state",
+   "face_of_day": "evening",
+   "gate": [
+    "G-M2 strip",
+    "G-M3 judge (weight meter reads the opposite of Lale)",
+    "G-M4 blind ('a person', 'sad', 'lost'; never 'monster')"
+   ],
+   "status": "to_key",
+   "package": "karalti-motion (P8)",
+   "sources": [
+    "ACTION 9.4"
+   ],
+   "aliases": [],
+   "notes": ""
+  },
+  {
+   "id": "lean",
+   "character": "karalti",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "base",
+   "loop": false,
+   "root_speed_mps": null,
+   "key_poses": [
+    "lean_reach (the pull at 1.0 + lean)"
+   ],
+   "frames_60hz": null,
+   "events": [],
+   "keyed_chains": [
+    "cloth (fills like a sail; never body growth)"
+   ],
+   "props": [],
+   "body_state": "st_karalti state",
+   "face_of_day": "evening",
+   "gate": [
+    "G-M2 strip",
+    "G-M3 judge (weight meter reads the opposite of Lale)",
+    "G-M4 blind ('a person', 'sad', 'lost'; never 'monster')"
+   ],
+   "status": "to_key",
+   "package": "karalti-motion (P8)",
+   "sources": [
+    "ACTION 9.4 (lean (the reach))"
+   ],
+   "aliases": [
+    "lean (the reach)"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "press",
+   "character": "karalti",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "base",
+   "loop": false,
+   "root_speed_mps": null,
+   "key_poses": [
+    "press_at_pool_edge"
+   ],
+   "frames_60hz": null,
+   "events": [],
+   "keyed_chains": [
+    "cloth (fills like a sail; never body growth)"
+   ],
+   "props": [],
+   "body_state": "st_karalti state",
+   "face_of_day": "evening",
+   "gate": [
+    "G-M2 strip",
+    "G-M3 judge (weight meter reads the opposite of Lale)",
+    "G-M4 blind ('a person', 'sad', 'lost'; never 'monster')"
+   ],
+   "status": "to_key",
+   "package": "karalti-motion (P8)",
+   "sources": [
+    "ACTION 9.4 (press at a pool's edge)",
+    "ACTION A12.4"
+   ],
+   "aliases": [
+    "press at a pool's edge"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "calmed_stand",
+   "character": "karalti",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "base",
+   "loop": true,
+   "root_speed_mps": null,
+   "key_poses": [
+    "calmed"
+   ],
+   "frames_60hz": null,
+   "events": [],
+   "keyed_chains": [
+    "cloth (fills like a sail; never body growth)"
+   ],
+   "props": [],
+   "body_state": "st_karalti state",
+   "face_of_day": "evening",
+   "gate": [
+    "G-M2 strip",
+    "G-M3 judge (weight meter reads the opposite of Lale)",
+    "G-M4 blind ('a person', 'sad', 'lost'; never 'monster')"
+   ],
+   "status": "to_key",
+   "package": "karalti-motion (P8)",
+   "sources": [
+    "ACTION 9.4",
+    "SLICE_V3 5"
+   ],
+   "aliases": [
+    "calmed stand"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "follow_walk",
+   "character": "karalti",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "base",
+   "loop": true,
+   "root_speed_mps": null,
+   "key_poses": [
+    "follow"
+   ],
+   "frames_60hz": null,
+   "events": [],
+   "keyed_chains": [
+    "cloth (fills like a sail; never body growth)"
+   ],
+   "props": [],
+   "body_state": "st_karalti state",
+   "face_of_day": "evening",
+   "gate": [
+    "G-M2 strip",
+    "G-M3 judge (weight meter reads the opposite of Lale)",
+    "G-M4 blind ('a person', 'sad', 'lost'; never 'monster')"
+   ],
+   "status": "to_key",
+   "package": "karalti-motion (P8)",
+   "sources": [
+    "ACTION 9.4",
+    "SLICE_V3 5"
+   ],
+   "aliases": [
+    "follow-walk"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "walk_roof",
+   "character": "karalti",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "base",
+   "loop": true,
+   "root_speed_mps": null,
+   "key_poses": [
+    "walk on the roof edge"
+   ],
+   "frames_60hz": null,
+   "events": [],
+   "keyed_chains": [
+    "cloth (fills like a sail; never body growth)"
+   ],
+   "props": [],
+   "body_state": "st_karalti state",
+   "face_of_day": "evening",
+   "gate": [
+    "G-M2 strip",
+    "G-M3 judge (weight meter reads the opposite of Lale)",
+    "G-M4 blind ('a person', 'sad', 'lost'; never 'monster')"
+   ],
+   "status": "to_key",
+   "package": "karalti-motion (P8)",
+   "sources": [
+    "SLICE_V3 5 (Rahmi's karaltı)"
+   ],
+   "aliases": [],
+   "notes": ""
+  },
+  {
+   "id": "stand_look_down",
+   "character": "karalti",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "base",
+   "loop": true,
+   "root_speed_mps": null,
+   "key_poses": [
+    "lean over the skylight"
+   ],
+   "frames_60hz": null,
+   "events": [],
+   "keyed_chains": [
+    "cloth (fills like a sail; never body growth)"
+   ],
+   "props": [],
+   "body_state": "st_karalti state",
+   "face_of_day": "evening",
+   "gate": [
+    "G-M2 strip",
+    "G-M3 judge (weight meter reads the opposite of Lale)",
+    "G-M4 blind ('a person', 'sad', 'lost'; never 'monster')"
+   ],
+   "status": "to_key",
+   "package": "karalti-motion (P8)",
+   "sources": [
+    "SLICE_V3 5"
+   ],
+   "aliases": [],
+   "notes": ""
+  },
+  {
+   "id": "telegraph_gulp",
+   "character": "karalti",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "base",
+   "loop": false,
+   "root_speed_mps": null,
+   "key_poses": [
+    "telegraph 0.35 s"
+   ],
+   "frames_60hz": null,
+   "events": [],
+   "keyed_chains": [
+    "cloth (fills like a sail; never body growth)"
+   ],
+   "props": [],
+   "body_state": "st_karalti state",
+   "face_of_day": "evening",
+   "gate": [
+    "G-M2 strip",
+    "G-M3 judge (weight meter reads the opposite of Lale)",
+    "G-M4 blind ('a person', 'sad', 'lost'; never 'monster')"
+   ],
+   "status": "to_key",
+   "package": "karalti-motion (P8)",
+   "sources": [
+    "SLICE_V3 5",
+    "ACTION A11"
+   ],
+   "aliases": [],
+   "notes": ""
+  },
+  {
+   "id": "lunge",
+   "character": "karalti",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "base",
+   "loop": false,
+   "root_speed_mps": null,
+   "key_poses": [
+    "lunge 2.6 m/s"
+   ],
+   "frames_60hz": null,
+   "events": [],
+   "keyed_chains": [
+    "cloth (fills like a sail; never body growth)"
+   ],
+   "props": [],
+   "body_state": "st_karalti state",
+   "face_of_day": "evening",
+   "gate": [
+    "G-M2 strip",
+    "G-M3 judge (weight meter reads the opposite of Lale)",
+    "G-M4 blind ('a person', 'sad', 'lost'; never 'monster')"
+   ],
+   "status": "to_key",
+   "package": "karalti-motion (P8)",
+   "sources": [
+    "SLICE_V3 5",
+    "ACTION A11"
+   ],
+   "aliases": [],
+   "notes": ""
+  },
+  {
+   "id": "close_over",
+   "character": "karalti",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "base",
+   "loop": false,
+   "root_speed_mps": null,
+   "key_poses": [
+    "close over her fire"
+   ],
+   "frames_60hz": null,
+   "events": [],
+   "keyed_chains": [
+    "cloth (fills like a sail; never body growth)"
+   ],
+   "props": [],
+   "body_state": "st_karalti state",
+   "face_of_day": "evening",
+   "gate": [
+    "G-M2 strip",
+    "G-M3 judge (weight meter reads the opposite of Lale)",
+    "G-M4 blind ('a person', 'sad', 'lost'; never 'monster')"
+   ],
+   "status": "to_key",
+   "package": "karalti-motion (P8)",
+   "sources": [
+    "SLICE_V3 5"
+   ],
+   "aliases": [],
+   "notes": ""
+  },
+  {
+   "id": "unveil",
+   "character": "karalti",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "base",
+   "loop": false,
+   "root_speed_mps": null,
+   "key_poses": [
+    "unveiled pose held (the lift itself is a material effect, not a clip)"
+   ],
+   "frames_60hz": null,
+   "events": [],
+   "keyed_chains": [
+    "cloth (fills like a sail; never body growth)"
+   ],
+   "props": [],
+   "body_state": "st_karalti state",
+   "face_of_day": "evening",
+   "gate": [
+    "G-M2 strip",
+    "G-M3 judge (weight meter reads the opposite of Lale)",
+    "G-M4 blind ('a person', 'sad', 'lost'; never 'monster')"
+   ],
+   "status": "to_key",
+   "package": "karalti-motion (P8)",
+   "sources": [
+    "SLICE_V3 5",
+    "ACTION 9.4"
+   ],
+   "aliases": [],
+   "notes": ""
+  },
+  {
+   "id": "on_seam_turn",
+   "character": "karalti",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "base",
+   "loop": false,
+   "root_speed_mps": null,
+   "key_poses": [
+    "turn on the seam"
+   ],
+   "frames_60hz": null,
+   "events": [],
+   "keyed_chains": [
+    "cloth (fills like a sail; never body growth)"
+   ],
+   "props": [],
+   "body_state": "st_karalti state",
+   "face_of_day": "evening",
+   "gate": [
+    "G-M2 strip",
+    "G-M3 judge (weight meter reads the opposite of Lale)",
+    "G-M4 blind ('a person', 'sad', 'lost'; never 'monster')"
+   ],
+   "status": "to_key",
+   "package": "karalti-motion (P8)",
+   "sources": [
+    "SLICE_V3 5"
+   ],
+   "aliases": [],
+   "notes": ""
+  },
+  {
+   "id": "stairs_down",
+   "character": "karalti",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "base",
+   "loop": false,
+   "root_speed_mps": null,
+   "key_poses": [
+    "navigation down a stair"
+   ],
+   "frames_60hz": null,
+   "events": [],
+   "keyed_chains": [
+    "cloth (fills like a sail; never body growth)"
+   ],
+   "props": [],
+   "body_state": "st_karalti state",
+   "face_of_day": "evening",
+   "gate": [
+    "G-M2 strip",
+    "G-M3 judge (weight meter reads the opposite of Lale)",
+    "G-M4 blind ('a person', 'sad', 'lost'; never 'monster')"
+   ],
+   "status": "to_key",
+   "package": "karalti-motion (P8)",
+   "sources": [
+    "SLICE_V3 5 (nav)"
+   ],
+   "aliases": [],
+   "notes": "A karaltı's nav clip; Lale's stairs_* stay retired."
+  },
+  {
+   "id": "raise_hand_knock",
+   "character": "karalti",
+   "owner": "keyed",
+   "tier": 1,
+   "layer": "base",
+   "loop": false,
+   "root_speed_mps": null,
+   "key_poses": [
+    "raise hand",
+    "knock"
+   ],
+   "frames_60hz": null,
+   "events": [],
+   "keyed_chains": [
+    "cloth (fills like a sail; never body growth)"
+   ],
+   "props": [],
+   "body_state": "st_karalti state",
+   "face_of_day": "evening",
+   "gate": [
+    "G-M2 strip",
+    "G-M3 judge (weight meter reads the opposite of Lale)",
+    "G-M4 blind ('a person', 'sad', 'lost'; never 'monster')"
+   ],
+   "status": "to_key",
+   "package": "karalti-motion (P8)",
+   "sources": [
+    "SLICE_V3 5 (Cevdet's karaltı)"
+   ],
+   "aliases": [],
+   "notes": ""
+  }
+ ],
+ "retired": [
+  {
+   "id": "hop",
+   "character": "lale",
+   "reason": "children's-game signal (QUALITY_BAR 0b, M-11); the rail era's cosmetic hop. A jump is a real jump (air_set).",
+   "replaced_by": "air_set"
+  },
+  {
+   "id": "cheer",
+   "character": "lale",
+   "reason": "children's-game signal (0b: cheering, 'you did it'); chapter ends are not celebrated.",
+   "replaced_by": null
+  },
+  {
+   "id": "wave",
+   "character": "lale",
+   "reason": "cute clip (0b); greetings are a nod or the condolence nod.",
+   "replaced_by": "nod / condolence_nod"
+  },
+  {
+   "id": "paint",
+   "character": "lale",
+   "reason": "the postcard mechanic is retired ('Kartpostal' is a retired word in the judge kit's text rules).",
+   "replaced_by": null
+  },
+  {
+   "id": "stairs_up",
+   "character": "lale",
+   "reason": "rail-era; stairs are portals with a cut or a short scripted walk (ACTION A1.1, CORE_DELTA 10.8).",
+   "replaced_by": "walk_* on a scripted root path"
+  },
+  {
+   "id": "stairs_down",
+   "character": "lale",
+   "reason": "as stairs_up (the karaltı keeps its own nav clip of that name)",
+   "replaced_by": "walk_* on a scripted root path"
+  },
+  {
+   "id": "ladder",
+   "character": "lale",
+   "reason": "no ladder anywhere in Saatli (SAATLI, SLICE_V3 9.2; CORE_DELTA 10.8).",
+   "replaced_by": null
+  },
+  {
+   "id": "turn",
+   "character": "lale",
+   "reason": "the on-the-spot 180 deg turn of the rail era (CORE_DELTA 10.8): she turns by the mirror and a turn skid or a walking turn.",
+   "replaced_by": "turn_skid"
+  },
+  {
+   "id": "hurry",
+   "character": "lale",
+   "reason": "a faster walk clip played between walk and run is what M2 forbids: speed comes from one phase-synced walk <-> run blend.",
+   "replaced_by": "locomotion"
+  },
+  {
+   "id": "carry_hurry",
+   "character": "lale",
+   "reason": "as hurry.",
+   "replaced_by": "carry_walk over locomotion"
+  },
+  {
+   "id": "idle_hum",
+   "character": "lale",
+   "reason": "a fidget fired on a timer (6 s) is refused (animation-acting 4); she does not hum in a hushed town; idles are chosen by context.",
+   "replaced_by": "idle set (idle_morning*, idle_evening*, seeds, check_watch, yawn)"
+  },
+  {
+   "id": "kneel_kindle_lens",
+   "character": "lale",
+   "reason": "the lens is retired ('Mercek' is a retired word); kindling is by match or taper.",
+   "replaced_by": "kneel_kindle_match"
+  },
+  {
+   "id": "ride_stand",
+   "character": "lale",
+   "reason": "rides belonged to the journey chapters (held for later towns); Saatli v1 has no ride. Her hand on the bus door in the finale is hold_bus_door.",
+   "replaced_by": "hold_bus_door"
+  },
+  {
+   "id": "ride_sit",
+   "character": "lale",
+   "reason": "as ride_stand.",
+   "replaced_by": null
+  },
+  {
+   "id": "basket_carry_with_pole",
+   "character": "lale",
+   "reason": "LALE 11 asked for it, but QUALITY_BAR 0c (binding, newer): Lokum is never carried in view; the basket is the pack, off screen (LOKUM.md).",
+   "replaced_by": null
+  },
+  {
+   "id": "pardon",
+   "character": "lale",
+   "reason": "never made: people are a stop plus a look-at (ACTION 9.2).",
+   "replaced_by": "people_stop_look"
+  },
+  {
+   "id": "trot",
+   "character": "lokum",
+   "reason": "a tortoise does not trot (M22: diagonal couplet, slow); a cartoon device.",
+   "replaced_by": "walk"
+  },
+  {
+   "id": "pack_ride",
+   "character": "lokum",
+   "reason": "Lokum is never carried in view (QUALITY_BAR 0c).",
+   "replaced_by": null
+  },
+  {
+   "id": "hop_off",
+   "character": "lokum",
+   "reason": "follows pack_ride; a hop is a cute device.",
+   "replaced_by": null
+  },
+  {
+   "id": "ride_sit",
+   "character": "lokum",
+   "reason": "as pack_ride.",
+   "replaced_by": null
+  },
+  {
+   "id": "flame_sneeze",
+   "character": "lokum",
+   "reason": "cute device (0b); he never performs (DIRECTOR_NOTES 14.2).",
+   "replaced_by": null
+  },
+  {
+   "id": "light_offer",
+   "character": "lokum",
+   "reason": "'presents the candle': he never performs or helps; the player does the act (DIRECTOR_NOTES 14.2 rule 2).",
+   "replaced_by": "kneel_kindle_match / light_taper (hers)"
+  },
+  {
+   "id": "crane_flicker",
+   "character": "lokum",
+   "reason": "an attention hint toward a target: he never points, leads or warns (DIRECTOR_NOTES 14.2).",
+   "replaced_by": null
+  },
+  {
+   "id": "push",
+   "character": "lokum",
+   "reason": "treadwheel and nudging belonged to the journey chapters (a fable's helper, DIRECTOR_NOTES 14.2).",
+   "replaced_by": null
+  },
+  {
+   "id": "jump",
+   "character": "lale",
+   "reason": "the draft's fixed 125-frame jump: a fixed jump clip is what M6 forbids.",
+   "replaced_by": "air_set + land_*"
+  },
+  {
+   "id": "jump_keyed",
+   "character": "lale",
+   "reason": "the draft's keyed-cloth variant of the fixed jump (the keyed cloth moves into air_set's poses).",
+   "replaced_by": "air_set + land_*"
+  },
+  {
+   "id": "run_keyed",
+   "character": "lale",
+   "reason": "the draft's keyed-cloth variant: the keyed cloth is part of run itself from now on (one clip).",
+   "replaced_by": "run"
+  },
+  {
+   "id": "strike_overhead",
+   "character": "lale",
+   "reason": "the draft's strike (wind-up from behind the head in 3 steps: the engine's snap).",
+   "replaced_by": "sweep"
+  }
+ ],
+ "delegated": [
+  {
+   "package": "town-acting (P9)",
+   "character": "townsfolk",
+   "source": "docs/design/saatli/HOUSEHOLDS.md (Clips paragraphs) and SLICE_V3 5",
+   "rule": "every backticked id in a 'Clips' paragraph of HOUSEHOLDS and in SLICE_V3 5's non-Lale, non-karaltı rows; owned and gated by P9 with this list's fields"
+  },
+  {
+   "package": "lokum-and-animals-acting (P10)",
+   "character": "cat",
+   "source": "docs/design/SLICE_ASSETS.md (sbx_cat clips)",
+   "rule": "the garden cat's clips"
+  },
+  {
+   "package": "town-acting (P9)",
+   "character": "the girl",
+   "source": "docs/design/saatli/HOUSEHOLDS.md (Clips (the girl, 8))",
+   "rule": "her eight clips"
+  }
+ ],
+ "request_names": {
+  "_about": "Names the code requests (st_player.h). Puppet::set_variant picks '<name>_<variant>' first: variant 'morning' or 'evening' from the face of the day (DIRECTOR_NOTES 8 one posing path).",
+  "lale": {
+   "idle": [
+    "idle_morning",
+    "idle_evening"
+   ],
+   "idle_look": [
+    "idle_morning_look"
+   ],
+   "walk": [
+    "walk_morning",
+    "walk_evening"
+   ]
+  }
+ },
+ "body_contract": {
+  "_about": "st_body / st_strike state -> clip. Both the feel lab's mannequin and Lale read THIS table (animation-acting D30). Steps are 1/120 s, frames 1/60 s.",
+  "rows": [
+   {
+    "state": "Grounded, |vx| < 0.05, recovery_left == 0",
+    "clip": "idle set (by face and context)",
+    "blend_in_frames": 6
+   },
+   {
+    "state": "Grounded, |vx| >= 0.05",
+    "clip": "locomotion (walk <-> run, phase-synced; weight = clamp((|vx| - 1.4) / 2.2, 0, 1))",
+    "blend_in_frames": 3
+   },
+   {
+    "state": "Grounded, speed rising from rest with input (the 13-step 0 -> run)",
+    "clip": "start",
+    "blend_in_frames": 1
+   },
+   {
+    "state": "Grounded, no input, on the 14-step stop curve",
+    "clip": "stop",
+    "blend_in_frames": 2
+   },
+   {
+    "state": "event TurnSkid; turn_skid_left > 0 (22 steps)",
+    "clip": "turn_skid",
+    "blend_in_frames": 1
+   },
+   {
+    "state": "event TookOff (any TakeoffKind); BodyPhase::Airborne",
+    "clip": "air_set (weights by vy every step)",
+    "blend_in_frames": 0,
+    "rule": "the take-off step already shows air_rise (input beats animation, M-3)"
+   },
+   {
+    "state": "event Landed(Light)",
+    "clip": "land_light (additive pelvis drop = landing_pelvis_drop(speed))",
+    "blend_in_frames": 0
+   },
+   {
+    "state": "event Landed(Hard); recovery_left > 0 (12 steps)",
+    "clip": "land_hard",
+    "blend_in_frames": 0
+   },
+   {
+    "state": "event Rolled; BodyPhase::Roll (38 steps)",
+    "clip": "roll (Tier 2)",
+    "blend_in_frames": 0
+   },
+   {
+    "state": "event Mantled; BodyPhase::Mantle (43 steps, cancellable after 24)",
+    "clip": "mantle_one_hand",
+    "blend_in_frames": 1
+   },
+   {
+    "state": "BodyPhase::VoidCut",
+    "clip": "none (the cut); then idle set on Respawned",
+    "blend_in_frames": 0
+   },
+   {
+    "state": "event HeadBump",
+    "clip": "additive head flinch (procedural)",
+    "blend_in_frames": 0
+   },
+   {
+    "state": "st_strike sweep (startup 3 / active 8 / recovery 14)",
+    "clip": "sweep (+ sweep_aim, pole_slide); upper layer over locomotion when running",
+    "blend_in_frames": 0
+   },
+   {
+    "state": "st_strike plant (startup 2, seek <= 30, latched <= 60)",
+    "clip": "plant_extend",
+    "blend_in_frames": 0
+   },
+   {
+    "state": "plant resolve -> launch_body (Fixed)",
+    "clip": "spring_off_iron, then air_set",
+    "blend_in_frames": 0
+   },
+   {
+    "state": "st_strike vault: plant 8, pivot 24, leaves the ground on step 32",
+    "clip": "vault_run_plant -> vault_pivot_release -> air_set",
+    "blend_in_frames": 0
+   },
+   {
+    "state": "A12 socket: plant 30 / held / lift 18",
+    "clip": "socket_plant_in -> socket_hold -> socket_lift",
+    "blend_in_frames": 1
+   },
+   {
+    "state": "A10.3 check-swing",
+    "clip": "check_swing_gather",
+    "blend_in_frames": 0
+   },
+   {
+    "state": "hit-stop (hold_body)",
+    "clip": "the current pose held (the contact pose); the flame and its chain keep moving (A8.2)",
+    "blend_in_frames": 0
+   },
+   {
+    "state": "event Footstep (st_body)",
+    "clip": "gameplay only (noise, Lokum); sound, rumble and dust fire from the CLIP's footstep events (M-10), which the locomotion phase keeps within +-1 frame of the body's",
+    "blend_in_frames": null
+   }
+  ],
+  "transition_rule": "every transition is an inertial blend of <= 3 frames into the new clip's first key (M-3), never a hold; no clip locks input to finish itself"
+ }
+}

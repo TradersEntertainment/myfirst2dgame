@@ -282,7 +282,7 @@ class FlameRig:
             self.imgs[layer], self.cards[layer] = img, ob
         # the light (the flame's centroid; follows the lean)
         ld = bpy.data.lights.new(name + '_light', 'POINT')
-        ld.shadow_soft_size = 0.003
+        ld.shadow_soft_size = 0.35 * self.c['R'] * H + 0.004
         ld.use_shadow = shadow
         col = srgb(WARM)
         if band and self.c['glass']:
@@ -294,8 +294,9 @@ class FlameRig:
         self.light = link(bpy.data.objects.new(name + '_light', ld))
         # the light's own sphere must never be seen through the glass: it IS the blob/bulb of KF1 pass 10
         self.light.visible_transmission = False
-        # its reflection in the back pane lands inside the flame's core: keep the sphere tiny (3 mm), not hidden,
-        # so wet stone and brass still reflect the light
+        # reflections stay on (wet stone, brass of other things); its own lantern is excluded by light linking
+        # (exclude_own): a lantern's back pane must not mirror the light's sphere into the flame
+        self._ll = None
         self.light_radius = light_radius
         if light_radius:
             _window(ld, light_radius)
@@ -312,6 +313,17 @@ class FlameRig:
         self.smoke = None
         if props:
             build_prop(self, prop_pos)
+
+    # --------------------------------------------------------------------------------------------
+    def exclude_own(self, ob):
+        """The flame's light does not light its own lantern / chimney / collar (Blender light linking; in the
+        engine: the glass material takes the flame's light as emission, not as a specular light)."""
+        if self._ll is None:
+            self._ll = bpy.data.collections.new(self.light.name + '_receivers')
+            self.light.light_linking.receiver_collection = self._ll
+        self._ll.objects.link(ob)
+        i = list(self._ll.objects).index(ob)             # collection_objects follow the objects' order
+        self._ll.collection_objects[i].light_linking.link_state = 'EXCLUDE'
 
     # --------------------------------------------------------------------------------------------
     def update(self, v, time_s=0.0):
@@ -431,20 +443,22 @@ def build_prop(rig, prop_pos=None):
             elif nm.startswith('emit_fire'):
                 slot.material = invisible()
         rig.prop = ob
+        rig.exclude_own(ob)
     elif t == 'taper':
         wax = principled('wax', '#E9DFC6', rough=0.45, trans=0.2)
         L = 0.24
         cyl('taper_wax', 0.0038, L, wax, (b.x, b.y - L, b.z), segs=12)
         paper = _band_glass(rig, 'taper_collar', falloff=0.12, floor=0.35, nits=2.5)
         # the paper collar: a short cone of paper round the taper, 9 cm below the flame (a drip guard)
-        lathe('taper_collar', [(0.004, 0.0), (0.016, 0.012), (0.019, 0.016)], paper, (b.x, b.y - 0.11, b.z), segs=20)
+        rig.exclude_own(lathe('taper_collar', [(0.004, 0.0), (0.016, 0.012), (0.019, 0.016)], paper,
+                              (b.x, b.y - 0.11, b.z), segs=20))
     elif t == 'pole':
         ash = principled('ash', '#6B5646', rough=0.55)
         cyl('pole_shaft', 0.013, 0.35, ash, (b.x, b.y - 0.40, b.z), segs=12)
         cyl('pole_sleeve', 0.0145, 0.03, brass, (b.x, b.y - 0.08, b.z), segs=14)
         cyl('pole_cup', 0.0225, 0.032, brass, (b.x, b.y - 0.030, b.z), segs=18, cap=True)
         gm = _band_glass(rig, 'pole_collar', falloff=0.05, floor=0.4, nits=4.0)
-        cyl('pole_collar', 0.0235, 0.008, gm, (b.x, b.y - 0.050, b.z), segs=18)
+        rig.exclude_own(cyl('pole_collar', 0.0235, 0.008, gm, (b.x, b.y - 0.050, b.z), segs=18))
         # the slotted lid, hinged at the back (+Z), open by default
         lid_me = bmesh.new()
         bmesh.ops.create_cone(lid_me, cap_ends=True, segments=18, radius1=0.024, radius2=0.021, depth=0.006)
@@ -477,8 +491,9 @@ def build_prop(rig, prop_pos=None):
               brass, (b.x, b.y - 0.062, b.z))
         cyl('lamp_burner', 0.016, 0.014, brass, (b.x, b.y - 0.012, b.z), segs=14)
         gm = _band_glass(rig, 'lamp_chimney', floor=0.35)
-        lathe('lamp_chimney', [(0.020, 0.0), (0.030, 0.012), (0.036, 0.035), (0.032, 0.06), (0.019, 0.085),
-                               (0.016, 0.12), (0.017, 0.15)], gm, (b.x, b.y - 0.004, b.z), segs=24)
+        rig.exclude_own(lathe('lamp_chimney', [(0.020, 0.0), (0.030, 0.012), (0.036, 0.035), (0.032, 0.06),
+                                               (0.019, 0.085), (0.016, 0.12), (0.017, 0.15)], gm,
+                              (b.x, b.y - 0.004, b.z), segs=24))
         # the pierced-tin crown (the numeral's piercings are not cut in this look-dev)
         lathe('lamp_crown', [(0.024, 0.0), (0.040, 0.02), (0.040, 0.045), (0.012, 0.07), (0.0, 0.075)],
               tin, (b.x, b.y + 0.15, b.z), segs=16)

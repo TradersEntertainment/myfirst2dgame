@@ -99,6 +99,29 @@ def planted():
         d['clues'][1]['items'][0]['journal_en'] = 'The right hour is eight.'
     cases.append(('a journal line that states the answer', deduction_check, m7))
 
+    def m8(d):
+        for s_ in d['seams']:
+            if s_['id'] == 'hayri':
+                s_['act_class'] = 'count'
+    cases.append(('two consecutive reunions with one act verb class', seam_check, m8))
+
+    def m9(d):
+        for e in d['evenings']:
+            if e['id'] == 'E07':
+                e['default_lane_s'] = 0
+                e['lanes'] = []
+    cases.append(('an evening that is an errand (iron under 10 %)', evenings_check, m9))
+
+    def m10(d):
+        for r in d['rules']:
+            r.pop('family', None)
+    cases.append(('reasoning rules held at once over the cap (families unmerged)', rule_load, m10))
+
+    def m11(d):
+        d['clues'][0]['items'] = [i for i in d['clues'][0]['items'] if i['kind'] == 'crown_numeral' or i['id'].endswith('alarm')]
+    cases.append(('a household with one morning clue besides the crown', deduction_check, m11))
+
+    import shutil
     ok_all = True
     tmp = tempfile.mkdtemp(prefix='pcb_selftest_')
     old_data, old_out = C.DATA, C.OUT
@@ -113,12 +136,15 @@ def planted():
             code, out = run(mod)
             fails = [l for l in out.splitlines() if l.startswith('FAIL')]
             caught = code == 1 and len(fails) > 0
-            if mod is seam_check:
+            if mod is seam_check and name.startswith('two consecutive reunions with one flame'):
                 caught = any('share flame source' in l for l in fails)
+            if mod is seam_check and 'act verb class' in name:
+                caught = any('act verb class' in l for l in fails)
             ok_all &= caught
             print('%-70s %s' % (name, 'caught' if caught else 'MISSED'))
     finally:
         C.DATA, C.OUT = old_data, old_out
+        shutil.rmtree(tmp, ignore_errors=True)
     return 0 if ok_all else 1
 
 

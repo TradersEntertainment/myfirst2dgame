@@ -1,0 +1,222 @@
+{
+ "about": "lale-body part B numbers (2026-11-28). Every number read with pipeline/judge/motion.py functions (spring_stats, tip_angle_parent, penetrations) or the judge CLI; prototype = st_motion_dump_v2 (core st_anim.cpp with step_springs replaced, scratch only).",
+ "step_test_before_core": null,
+ "judge_cli_before": "previews/character/motion/springs/judge/before_core_draft_report.json",
+ "judge_cli_after": "previews/character/motion/springs/judge/after_v2_report.json",
+ "free_springs_after_step": {
+  "braid": {
+   "freq_hz": 0.893,
+   "freq_hz_extrema": null,
+   "zero_crossings": 2,
+   "half_periods_s": [
+    0.56
+   ],
+   "first_swing_deg": 22.203,
+   "half_swings_to_settle": 2,
+   "residual_deg_after_1s": 0.443,
+   "freq_err": 0.008
+  },
+  "strand_l": {
+   "freq_hz": 2.065,
+   "freq_hz_extrema": 1.875,
+   "zero_crossings": 2,
+   "half_periods_s": [
+    0.242
+   ],
+   "first_swing_deg": 20.165,
+   "half_swings_to_settle": 3,
+   "residual_deg_after_1s": 0.396,
+   "freq_err": 0.061
+  },
+  "strand_r": {
+   "freq_hz": 2.042,
+   "freq_hz_extrema": 1.875,
+   "zero_crossings": 2,
+   "half_periods_s": [
+    0.245
+   ],
+   "first_swing_deg": 19.151,
+   "half_swings_to_settle": 3,
+   "residual_deg_after_1s": 0.687,
+   "freq_err": 0.072
+  },
+  "bag": {
+   "freq_hz": 0.997,
+   "freq_hz_extrema": 0.952,
+   "zero_crossings": 3,
+   "half_periods_s": [
+    0.54,
+    0.463
+   ],
+   "first_swing_deg": 27.933,
+   "half_swings_to_settle": 2,
+   "residual_deg_after_1s": 1.635,
+   "freq_err": 0.003
+  },
+  "coat_fl": {
+   "freq_hz": 1.091,
+   "freq_hz_extrema": null,
+   "zero_crossings": 2,
+   "half_periods_s": [
+    0.458
+   ],
+   "first_swing_deg": 33.53,
+   "half_swings_to_settle": 2,
+   "residual_deg_after_1s": 0.807,
+   "freq_err": 0.091
+  },
+  "coat_bl": {
+   "freq_hz": 1.396,
+   "freq_hz_extrema": null,
+   "zero_crossings": 2,
+   "half_periods_s": [
+    0.358
+   ],
+   "first_swing_deg": 33.301,
+   "half_swings_to_settle": 2,
+   "residual_deg_after_1s": 0.076,
+   "freq_err": 0.003
+  },
+  "coat_fr": {
+   "freq_hz": 1.191,
+   "freq_hz_extrema": null,
+   "zero_crossings": 2,
+   "half_periods_s": [
+    0.42
+   ],
+   "first_swing_deg": 34.563,
+   "half_swings_to_settle": 2,
+   "residual_deg_after_1s": 0.415,
+   "freq_err": 0.007
+  },
+  "coat_br": {
+   "freq_hz": 1.386,
+   "freq_hz_extrema": null,
+   "zero_crossings": 2,
+   "half_periods_s": [
+    0.361
+   ],
+   "first_swing_deg": 33.489,
+   "half_swings_to_settle": 2,
+   "residual_deg_after_1s": 0.042,
+   "freq_err": 0.01
+  },
+  "astro": {
+   "freq_hz": 1.608,
+   "freq_hz_extrema": null,
+   "zero_crossings": 2,
+   "half_periods_s": [
+    0.311
+   ],
+   "first_swing_deg": 19.838,
+   "half_swings_to_settle": 2,
+   "residual_deg_after_1s": 0.124,
+   "freq_err": 0.005
+  },
+  "watch": {
+   "freq_hz": 2.99,
+   "freq_hz_extrema": null,
+   "zero_crossings": 2,
+   "half_periods_s": [
+    0.167
+   ],
+   "first_swing_deg": 14.586,
+   "half_swings_to_settle": 1,
+   "residual_deg_after_1s": 0.0,
+   "freq_err": 0.003
+  }
+ },
+ "parity_vs_240fps": {
+  "core_logic_same_exact_input": {
+   "30": {
+    "worst_deg": 49.28,
+    "bone": "strand_r_02",
+    "t": 2.167
+   },
+   "60": {
+    "worst_deg": 3.4,
+    "bone": "strand_r_02",
+    "t": 2.1
+   },
+   "144": {
+    "worst_deg": 44.2,
+    "bone": "strand_l_02",
+    "t": 2.167
+   }
+  },
+  "v2_free_springs": {
+   "30": {
+    "worst_deg": 1.84,
+    "bone": "strand_l_02",
+    "t": 1.067
+   },
+   "60": {
+    "worst_deg": 0.87,
+    "bone": "strand_l_02",
+    "t": 1.05
+   },
+   "144": {
+    "worst_deg": 1.16,
+    "bone": "strand_l_02",
+    "t": 1.042
+   }
+  },
+  "v2_with_contacts": {
+   "30": {
+    "worst_deg": 4.79,
+    "bone": "coat_fl_02",
+    "t": 0.667
+   },
+   "60": {
+    "worst_deg": 30.01,
+    "bone": "braid_03",
+    "t": 1.883
+   },
+   "144": {
+    "worst_deg": 2.6,
+    "bone": "coat_fl_03",
+    "t": 0.854
+   }
+  }
+ },
+ "penetration_frames_keyed_sequence_959_frames": {
+  "before_core": {
+   "coat_fl": "955 (99.6%)",
+   "coat_fr": "674 (70.3%)",
+   "coat_bl": "0",
+   "coat_br": "53 (5.5%)",
+   "braid": "75 (7.8%)"
+  },
+  "after_v2": {
+   "coat_fl": "0",
+   "coat_fr": "0",
+   "coat_bl": "0",
+   "coat_br": "3 (0.3%)",
+   "braid": "0"
+  }
+ },
+ "jump_hem_angle_from_hanging_at_frame_270_deg": {
+  "before": {
+   "coat_bl": 78.9,
+   "coat_br": 78.5,
+   "coat_fl": 27.5,
+   "coat_fr": 21.4
+  },
+  "after": {
+   "coat_bl": 23.3,
+   "coat_br": 23.3,
+   "coat_fl": 20.4
+  }
+ },
+ "jump_worst_free_hem_deg": {
+  "before": {
+   "coat_bl": 80.1,
+   "coat_br": 79.7
+  },
+  "after": {
+   "coat_bl": 43.7,
+   "coat_br": 46.3,
+   "coat_fl_over_tucked_knee": 88.6
+  }
+ }
+}

@@ -1,22 +1,47 @@
 == MORNINGS — puzzle ledger: 0 FAIL, 0 WARN ==
       scene-data ledger rows found: 0 (design rows used for the rest)
-      -- six: M0 > M1 > M2 > M3 > M4 > M5 > M7 > M6 --
-PASS  six: no trick is the core of more than two puzzles (8 distinct tricks in 8 puzzles)
-PASS  six: every household morning has a distinct aha
-PASS  six: no two consecutive mornings share a centre verb
-PASS  six: act P adds pool_drives_routine
-PASS  six: act I adds light_freezes_time, midnight_mixed, noon_mixed
-PASS  six: act II adds margin_lock, neighbour_routine_as_wall
-PASS  six: act III adds simultaneous_four_and_clock_change, town_as_sources
-PASS  six: the last third carries a noon/midnight/sahur/clock-change interaction: M7
-      -- eight: M0 > M1 > M2 > M3 > M4 > S1 > M5 > M7 > S2 > M6 --
-PASS  eight: no trick is the core of more than two puzzles (10 distinct tricks in 10 puzzles)
+      -- six (signed stars): M0 > M1 > M2 > M3 > M4 > M5 > M7 --
+        not a star (walk-and-look): M6
+PASS  six (signed stars): no trick is the core of more than two puzzles (7 distinct tricks in 7 puzzles)
+PASS  six (signed stars): every household morning has a distinct aha
+PASS  six (signed stars): no two consecutive mornings share a centre verb
+PASS  six (signed stars): act P adds pool_drives_routine
+PASS  six (signed stars): act I adds light_freezes_time, midnight_mixed, noon_mixed
+PASS  six (signed stars): act II adds margin_lock, neighbour_routine_as_wall
+PASS  six (signed stars): act III adds simultaneous_four_and_clock_change
+PASS  six (signed stars): the last third carries a noon/midnight/sahur/clock-change interaction: M7
+      -- eight (signed stars): M0 > M1 > M2 > M3 > M4 > S1 > M5 > M7 > S2 --
+        not a star (walk-and-look): M6
+PASS  eight (signed stars): no trick is the core of more than two puzzles (9 distinct tricks in 9 puzzles)
         rule family R5.2 carries 3 puzzles (M4, S1, M7): at the edge
-PASS  eight: every household morning has a distinct aha
-PASS  eight: no two consecutive mornings share a centre verb
-PASS  eight: act P adds pool_drives_routine
-PASS  eight: act I adds light_freezes_time, midnight_mixed, noon_mixed
-PASS  eight: act II adds anchor_per_entry, margin_lock, neighbour_routine_as_wall
-PASS  eight: act III adds rekindle_routine_flame, simultaneous_four_and_clock_change, town_as_sources
-PASS  eight: the last third carries a noon/midnight/sahur/clock-change interaction: M7
+PASS  eight (signed stars): every household morning has a distinct aha
+PASS  eight (signed stars): no two consecutive mornings share a centre verb
+PASS  eight (signed stars): act P adds pool_drives_routine
+PASS  eight (signed stars): act I adds light_freezes_time, midnight_mixed, noon_mixed
+PASS  eight (signed stars): act II adds anchor_per_entry, margin_lock, neighbour_routine_as_wall
+PASS  eight (signed stars): act III adds rekindle_routine_flame, simultaneous_four_and_clock_change
+PASS  eight (signed stars): the last third carries a noon/midnight/sahur/clock-change interaction: M7
+      -- six + candidates: M0 > M1 > M2 > M3 > M4 > M5 > M7 > M6b --
+        not a star (walk-and-look): M6
+PASS  six + candidates: no trick is the core of more than two puzzles (8 distinct tricks in 8 puzzles)
+PASS  six + candidates: every household morning has a distinct aha
+PASS  six + candidates: no two consecutive mornings share a centre verb
+PASS  six + candidates: act P adds pool_drives_routine
+PASS  six + candidates: act I adds light_freezes_time, midnight_mixed, noon_mixed
+PASS  six + candidates: act II adds margin_lock, neighbour_routine_as_wall
+PASS  six + candidates: act III adds simultaneous_four_and_clock_change, town_dial_read_both_laps
+PASS  six + candidates: the last third carries a noon/midnight/sahur/clock-change interaction: M7
+      -- eight + candidates: M0 > M1 > M2 > M3 > M4 > S1 > M5 > M7 > S2 > M6b --
+        not a star (walk-and-look): M6
+PASS  eight + candidates: no trick is the core of more than two puzzles (10 distinct tricks in 10 puzzles)
+        rule family R5.2 carries 3 puzzles (M4, S1, M7): at the edge
+PASS  eight + candidates: every household morning has a distinct aha
+PASS  eight + candidates: no two consecutive mornings share a centre verb
+PASS  eight + candidates: act P adds pool_drives_routine
+PASS  eight + candidates: act I adds light_freezes_time, midnight_mixed, noon_mixed
+PASS  eight + candidates: act II adds anchor_per_entry, margin_lock, neighbour_routine_as_wall
+PASS  eight + candidates: act III adds rekindle_routine_flame, simultaneous_four_and_clock_change, town_dial_read_both_laps
+PASS  eight + candidates: the last third carries a noon/midnight/sahur/clock-change interaction: M7
+      blind round 1 M1: trick stated 4/5; surprise 4.0, fair 3.8, dull 1.4 (of 5): PASS
+      blind round 1 M6: trick stated 1/5 (2/5 with a half); surprise 2.0, fair 3.6, dull 3.2 (of 5): FAIL
       wrote previews/design/puzzle_ledger.json, puzzle_ledger.md, novelty_curve.png

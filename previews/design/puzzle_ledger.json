@@ -26,7 +26,11 @@
    "proof": "P_saatli.sol#P2 (format: availability gate, RQ-4)",
    "designer": "P (signed)",
    "slice": true,
-   "breaks_loop": "it IS the loop: every later morning is built to break it"
+   "breaks_loop": "it IS the loop: every later morning is built to break it",
+   "star": null,
+   "status": null,
+   "novelty_design": null,
+   "blind_round1": null
   },
   {
    "id": "M1",
@@ -55,7 +59,17 @@
    "proof": "rahmi_morning.sol (to write; RQ-9)",
    "designer": "lead (SAATLI) / this package",
    "slice": true,
-   "breaks_loop": "the hour is taken AWAY from the thing (into the sky's hour), and only then is an hour carried in: the loop runs backwards"
+   "breaks_loop": "the hour is taken AWAY from the thing (into the sky's hour), and only then is an hour carried in: the loop runs backwards",
+   "star": null,
+   "status": null,
+   "novelty_design": null,
+   "blind_round1": {
+    "stated": "4/5",
+    "surprise": 4.0,
+    "fair": 3.8,
+    "dull": 1.4,
+    "verdict": "PASS"
+   }
   },
   {
    "id": "M2",
@@ -84,7 +98,11 @@
    "proof": "cevdet_morning.sol (to write)",
    "designer": "this package",
    "slice": false,
-   "breaks_loop": "the sky is set to NIGHT and the person comes to the thing; nothing is carried into shade"
+   "breaks_loop": "the sky is set to NIGHT and the person comes to the thing; nothing is carried into shade",
+   "star": null,
+   "status": null,
+   "novelty_design": null,
+   "blind_round1": null
   },
   {
    "id": "M3",
@@ -112,7 +130,11 @@
    "proof": "hayri_morning.sol (to write)",
    "designer": "this package",
    "slice": false,
-   "breaks_loop": "the hour is carried as a moving room; the routine is a shadow's, not a person's"
+   "breaks_loop": "the hour is carried as a moving room; the routine is a shadow's, not a person's",
+   "star": null,
+   "status": null,
+   "novelty_design": null,
+   "blind_round1": null
   },
   {
    "id": "M4",
@@ -141,7 +163,11 @@
    "proof": "meliha_morning.sol (to write)",
    "designer": "this package",
    "slice": false,
-   "breaks_loop": "no hour is found; a distance is"
+   "breaks_loop": "no hour is found; a distance is",
+   "star": null,
+   "status": null,
+   "novelty_design": null,
+   "blind_round1": null
   },
   {
    "id": "S1",
@@ -169,7 +195,11 @@
    "proof": "hilmi_morning.sol (to write)",
    "designer": "this package",
    "slice": false,
-   "breaks_loop": "the deadline is a person's walk, not the sky"
+   "breaks_loop": "the deadline is a person's walk, not the sky",
+   "star": null,
+   "status": null,
+   "novelty_design": null,
+   "blind_round1": null
   },
   {
    "id": "M5",
@@ -197,7 +227,11 @@
    "proof": "ismail_morning.sol (to write)",
    "designer": "this package",
    "slice": false,
-   "breaks_loop": "the person you help is never touched by light at all"
+   "breaks_loop": "the person you help is never touched by light at all",
+   "star": null,
+   "status": null,
+   "novelty_design": null,
+   "blind_round1": null
   },
   {
    "id": "M7",
@@ -226,7 +260,11 @@
    "proof": "four_hours.sol (to write)",
    "designer": "this package",
    "slice": false,
-   "breaks_loop": "four routines at once; the reward is a picture of the town, not one person"
+   "breaks_loop": "four routines at once; the reward is a picture of the town, not one person",
+   "star": null,
+   "status": null,
+   "novelty_design": null,
+   "blind_round1": null
   },
   {
    "id": "S2",
@@ -253,7 +291,11 @@
    "proof": "saniye_morning.sol (to write)",
    "designer": "this package",
    "slice": false,
-   "breaks_loop": "her routine is used, not avoided"
+   "breaks_loop": "her routine is used, not avoided",
+   "star": null,
+   "status": null,
+   "novelty_design": null,
+   "blind_round1": null
   },
   {
    "id": "M6",
@@ -275,14 +317,57 @@
    ],
    "routine": "the neighbours offering their own fires",
    "twists": "every earlier morning used one household's hour; here the whole dial is the key, and the households you healed are the sources (the dark ones' doors stay shut)",
-   "novelty": 7,
+   "novelty": 3,
    "difficulty": 3,
-   "centre_verb": "fetch from the town",
+   "centre_verb": "gather the town (walk and look)",
    "new_interaction": "town_as_sources",
    "proof": "feride_lamps.sol (to write)",
    "designer": "lead (SAATLI) / this package",
    "slice": true,
-   "breaks_loop": "no routine is watched; the hours come from the plan and the dial, and the shade is the whole square at dusk"
+   "breaks_loop": "no routine is watched; the hours come from the plan and the dial, and the shade is the whole square at dusk",
+   "star": false,
+   "status": "walk_and_look: lost its star in blind round 1 (trick stated 1/5; surprise 2.0/5); MORNINGS 4 cut rule",
+   "novelty_design": 7,
+   "blind_round1": {
+    "stated": "1/5 (2/5 with a half)",
+    "surprise": 2.0,
+    "fair": 3.6,
+    "dull": 3.2,
+    "verdict": "FAIL"
+   }
+  },
+  {
+   "id": "M6b",
+   "household": "nebahat",
+   "count": "core",
+   "act": "III",
+   "date": "2004-11-13",
+   "title_tr": "Öbür Yarı",
+   "title_en": "The Other Lap",
+   "trick_en": "His plan lists only hours, no names; nobody brings a flame unasked: read each door's crown and go round the dial's other lap to know whose fire carries the hour (20.00 is the door of VIII, 24.00 the door of XII), and the one the town cannot give, you strike yourself.",
+   "trick_tr": "Planda yalnız saatler var, isim yok; kimse kendiliğinden ateş getirmez: her kapının tacını oku, kadranın öbür yarısını dolaş ve saatin kimin ateşinde olduğunu bul (20.00 VIII'in kapısı, 24.00 XII'nin); kasabanın veremediğini kendin yakarsın.",
+   "core_trick": "hours_to_doors_by_the_other_lap",
+   "rule_family": "R22",
+   "rules": [
+    "R22",
+    "R12",
+    "R01",
+    "R03"
+   ],
+   "routine": "the healed households light their door lamps at their evening hour (the numeral on the other lap)",
+   "twists": "M7 read four hours from clocks in people's hands; here the hours are read off the town's own doors, on the lap the plan does not say, and the doors stay shut until she knocks at the right one",
+   "novelty": 6,
+   "difficulty": 4,
+   "centre_verb": "read the doors",
+   "new_interaction": "town_dial_read_both_laps",
+   "proof": "feride_lamps_b.sol (to write)",
+   "designer": "this package",
+   "slice": true,
+   "breaks_loop": "no routine is watched and nothing is carried into shade: the solve is reading the town's numerals on the other lap; a wrong door is a polite refusal (a lamp of the wrong hour, the near miss shown on the bracket)",
+   "star": "candidate",
+   "status": "candidate star for day 39, tested in blind round 2; replaces M6 as a puzzle only if it passes",
+   "novelty_design": null,
+   "blind_round1": null
   }
  ]
 }

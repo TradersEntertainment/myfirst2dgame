@@ -16,7 +16,12 @@ generator: `pipeline/design/rule_load.py` → `previews/design/rule_load.png`, `
 > "yedi rengi tek tek denedim" şikâyeti oradan doğuyor. Rakam ekranda renkle gösterilemez; bu yüzden üç yerde
 > gösterilir: kapı fenerinin tacı numarayı duvara düşürür, usturlabın kenarındaki pirinç çivilerde taşınan ateşin
 > işareti kendi saatinin çivisinde durur (yalnız gök kaldırılınca, hareket hâlinde yalnız renk), ve doğru renk yanlış
-> rakamda "kıl payı" kıpırtısı verir. Yabancılara on iki resimle iki seçenek sınanacak; karar yönetmenindir.
+> rakamda "kıl payı" kıpırtısı verir. Yabancılara on iki resimle iki seçenek sınandı: **ikisi de beşte beş,
+> on ikide on iki** geçti; yani sınav ikisini ayıramadı, karar kuralı ("ikisi de geçerse rakam") rakamı veriyor ama
+> gerekçe sınav değil, bu yazının sayıları. Yabancıların ölçtüğü şey: rakam okuması daha zor (emin olma 3–4'e karşı 5),
+> çünkü kadran küçük, çentiklerde sayı yok ve işaret çivinin üstünü örtüyor: bu üç düzeltme hour-band-access paketine
+> gidiyor. **Aynı anda tutulan kural tavanı** da kondu: elin hareketleri hariç, oyuncunun "tek kural" diye söyleyeceği
+> çiftler bir sayılınca en çok **20** (Ramazan'da tam sınırda).
 
 ---
 
@@ -67,7 +72,7 @@ household is whole), **mode** (a household's special case), **finale**, **shown*
 | R33 | speed | 248 | 265 | verb |
 | R34 | forks: a calmed figure takes its own way unless morning light walls it | 250 | 265 | mode |
 | R35 | some figures cannot be lifted by any flame | 285, the bus stop at 05:17 | — | core |
-| R40 | electric light carries no hour | 300, the outage | — | **shown** (true all game) |
+| R40 | electric light carries no hour | 296, the outage, as the lights die | — | **shown** (true all game; never counted in the load) |
 | R38 | the winding drives the dawn | 337, the clock room | — | finale (**signed exception**) |
 
 ## 2. The curve and its checks (`rule_load.py`, 2026-11-28)
@@ -76,13 +81,25 @@ household is whole), **mode** (a household's special case), **finale**, **shown*
 
 - **Peak: 29 active rules at 4:15** (Ramazan, both of its verbs live); **26 at the end**. Hour by hour, new rules:
   16, 8, 5, 3, 4, 1. The only rule after hour five is R38 (the winding), signed with the finale (DIRECTOR_NOTES 14.3).
+- **A cap on rules held at once (closing pass; the launch reviewer's complaint was load at once, not new rules):**
+  **≤ 20 reasoning rules** active at any minute, counting kinds core, verb and mode, **leaving out the hand's verbs**
+  (R05 the pole, R06 the iron, R37 the breath: learned by doing) and **counting once** the pairs a player says as one
+  rule, which the game must then teach and name as one: **F_LIFT** R13 + R14 + R18 (the right hour lifts it, its pool
+  calms it, its moving flame leads it), **F_CELL** R12 + R27 (the hand on their numeral; one hour off, it almost lifts),
+  **F_LAPS** R07 + R22 (the glass says which half; the same numeral waits on the other lap), **F_WANT** R10 + R19 (they
+  reach for evening fire and stop at morning light), **F_NEAREST** R17 + R31 (the nearer flame wins, by a quarter metre
+  if need be). The green step line on the curve: **peak 20 at 4:15, exactly at the cap**, in the worst Ramazan order
+  (both households' verbs live); 16–18 elsewhere. `rule_load.py` fails above 20 (planted case caught). **What this
+  does not do:** merging changes what is held, not what is taught; only one real rule is cut (below). Whether players do
+  hold each pair as one is a slice-playtest question (the launch reviewer's "seven colours, two laps…").
 - **Hour one teaches 16 (warned):** most are the hands' verbs (match, sweep, plant, vault) learned by doing in P and Son
   Tur, which D38 ("one new idea per teaching space") already spaces out; the *reasoning* rules in hour one are six
   (R02, R03, R07, R12, R19, R10). The slice playtest measures whether hour one is too dense (the owner's "again?").
 - **Load falls after Ramazan on purpose:** verbs retire as households heal, so the last hour holds core rules only,
   and the finale asks for one held input. This is the shape the critic asked for ("which of them mattered").
 - A cap that holds by validator: no rule may be taught after minute 300 without a `signed_exception` field (the
-  planted case is caught by `run_all.py --self-test`).
+  planted case is caught by `run_all.py --self-test`). R40 (shown, never counted) is now taught at 296, as the lights
+  die, not on the edge.
 
 **Cut list (rules that do not pay for their load):**
 1. **R18.3's "+1.0 m reach until the sky turns"**: cut (proposal P-E3, EVENINGS §5). It contradicts A11.8 (kept by
@@ -147,8 +164,18 @@ off in the same band, an hour on the other lap, and the right numeral on the wro
 `previews/design/blind/grain_KEY.json`, never in the viewers' folder. **Pass rule, before any answer:** a grain passes
 when ≥ 4 of 5 viewers judge ≥ 5 of its 6 pictures right. **Decision rule:** numeral passes → numeral (as signed);
 only band passes → band (fallback); both pass → numeral (reasons 1–3); neither → numeral stays, the readout is made
-larger and re-tested before the slice. The order (band first) is fixed by the one-prompt protocol and favours the
-numeral set slightly (practice); it is reported, not corrected.
+larger and re-tested before the slice. The order (band first) favours the numeral set slightly (practice); reported.
+
+**Result (answers verbatim in `previews/design/blind/round1/grain.json`, scored by script in `SCORES.md`):** **band
+5/5, numeral 5/5, every viewer 12 of 12.** The decision rule gives **numeral**, but **the test did not discriminate**:
+it showed both readings are possible, not that one is better. The band half was also easier than the game would make
+it (a saturated sign against the glass, not BLIND_ROUND1's failure of reading an hour off light in a lit scene). So the
+recommendation rests on reasons 1–4, not on this round. What it did measure, all five viewers in their own words:
+the numeral costs confidence (3–4 against 5), and the one-hour-off pictures (8, 10) were the hard ones because "the
+dial has no numbers, only dots, so the hours must be counted from 12", it is small (~140 px at 960×540), and "the
+lantern icon covers the tip of the hand". **A test where the grains differ** (one morning shown twice, a band answer
+and a cell answer, strangers pick the lamp from the morning alone) is possible on paper; I recommend it only if the
+director wants the decision to rest on a test (requests.md D-1).
 
 ## 4. For the hour-band-access package (DX3), once the director signs
 
@@ -156,3 +183,6 @@ numeral set slightly (practice); it is reported, not corrected.
 2. Hour marks on the glass must not contradict the stud (a mark is a band mark, never an hour number).
 3. The opt-in numeral ring writes Roman numerals, matching the crowns.
 4. Test: `judge ux bands` (the band matrix) plus this memo's twelve pictures re-run with the real astrolabe art.
+5. **Measured in the grain round (requests.md RQ-16):** the glyph sits **beside** its stud, never over it; one long mark
+   at XII so hours are counted from a fixed top; a minimum dial size at 1080p, set by `judge ux`; a cleaner X in the
+   crown's dotted numerals (3/5 "blobby"); add amber against pale gold to `ux bands` (4/5 flagged it close).

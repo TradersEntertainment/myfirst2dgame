@@ -1,5 +1,5 @@
 {
- "_about": "What the KF1 A frame intends a stranger to see, per question of PROMPT.txt (1-4 = Part 1, unprompted; 5-8 = Part 2, prompted). Entries are whole words with Turkish / English endings ('kız' never matches 'kızıl'); 'x=' exact; 'x{a,b}' only those endings; phrases are consecutive words. 'pass' makes an intent a check against pipeline/judge/thresholds.json.  'subject' scopes an identity intent to one person (pipeline/judge/blind.py, 'Subject scoping'): a hit counts only in a clause or sentence whose cue words name THAT person, a sentence about the neighbour at the window is 'about someone else', anything it cannot tell is 'unclear' and never counted. Kept in pipeline/judge/intents/ because the round folder's own intent.json is the round's record (unscoped; scored 2026-11-28 morning).",
+ "_about": "What the KF1 A frame intends a stranger to see, per question of PROMPT.txt (1-4 = Part 1, unprompted; 5-8 = Part 2, prompted). Entries are whole words with Turkish / English endings ('kız' never matches 'kızıl'); 'x=' exact; 'x{a,b}' only those endings; phrases are consecutive words. 'pass' makes an intent a check against pipeline/judge/thresholds.json.  'subject' scopes an identity intent to one person (pipeline/judge/blind.py, 'Subject scoping'): a hit counts only in a clause or sentence whose cue words name THAT person, a sentence about the neighbour at the window is 'about someone else', anything it cannot tell is 'unclear' and never counted. Kept in pipeline/judge/intents/ because the round folder's own intent.json is the round's record (unscoped; scored 2026-11-28 morning). 'strong_cues': a count also needs a cue that locks the sentence to the heroine (coat, hat, under the lantern); generic cues alone (stands, doorway) are unclear. 'contradicted_by': a viewer whose answer counts the heroine as a man cannot count for 'woman' (second pass, 2026-11-28, after a verifier's fooling answers).",
  "names a woman (Lale)": {
   "words": [
    "woman",
@@ -62,7 +62,23 @@
     "duran",
     "duruyor",
     "ayakta",
-    "yukarı bakıyor"
+    "yukarı bakıyor",
+    "under the lantern",
+    "under a lantern",
+    "under the lamp",
+    "under a lamp",
+    "under the light",
+    "under it",
+    "under a glowing",
+    "under the glowing",
+    "under a warm",
+    "under the warm",
+    "beneath the lantern",
+    "below the lantern",
+    "paltolu",
+    "fenerin altında",
+    "lambanın altında",
+    "feneri altında"
    ],
    "others": {
     "the neighbour at the window": [
@@ -104,8 +120,41 @@
     "gentleman",
     "adam",
     "erkek"
+   ],
+   "strong_cues": [
+    "coat",
+    "long coat",
+    "hat",
+    "brimmed",
+    "fedora",
+    "silhouette",
+    "silhouetted",
+    "traveller",
+    "traveler",
+    "under the lantern",
+    "under a lantern",
+    "under the lamp",
+    "under a lamp",
+    "under the light",
+    "under it",
+    "under a glowing",
+    "under the glowing",
+    "under a warm",
+    "under the warm",
+    "beneath the lantern",
+    "below the lantern",
+    "palto",
+    "paltolu",
+    "şapka",
+    "şapkalı",
+    "fenerin altında",
+    "lambanın altında",
+    "feneri altında"
    ]
-  }
+  },
+  "contradicted_by": [
+   "names a man (the known misread)"
+  ]
  },
  "names a man (the known misread)": {
   "words": [
@@ -172,7 +221,23 @@
     "duran",
     "duruyor",
     "ayakta",
-    "yukarı bakıyor"
+    "yukarı bakıyor",
+    "under the lantern",
+    "under a lantern",
+    "under the lamp",
+    "under a lamp",
+    "under the light",
+    "under it",
+    "under a glowing",
+    "under the glowing",
+    "under a warm",
+    "under the warm",
+    "beneath the lantern",
+    "below the lantern",
+    "paltolu",
+    "fenerin altında",
+    "lambanın altında",
+    "feneri altında"
    ],
    "others": {
     "the neighbour at the window": [
@@ -213,6 +278,36 @@
     "her=",
     "kadın",
     "kız"
+   ],
+   "strong_cues": [
+    "coat",
+    "long coat",
+    "hat",
+    "brimmed",
+    "fedora",
+    "silhouette",
+    "silhouetted",
+    "traveller",
+    "traveler",
+    "under the lantern",
+    "under a lantern",
+    "under the lamp",
+    "under a lamp",
+    "under the light",
+    "under it",
+    "under a glowing",
+    "under the glowing",
+    "under a warm",
+    "under the warm",
+    "beneath the lantern",
+    "below the lantern",
+    "palto",
+    "paltolu",
+    "şapka",
+    "şapkalı",
+    "fenerin altında",
+    "lambanın altında",
+    "feneri altında"
    ]
   }
  },
@@ -278,7 +373,37 @@
    3,
    4,
    5
+  ],
+  "note": "MERGED mark: night OR evening / dusk / twilight; 'says night' and 'says evening' below count each alone"
+ },
+ "says night": {
+  "words": [
+   "night",
+   "nighttime",
+   "night-time",
+   "gece"
+  ],
+  "questions": [
+   1,
+   2,
+   3,
+   4,
+   5
   ]
+ },
+ "says evening": {
+  "words": [
+   "evening",
+   "akşam"
+  ],
+  "questions": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "note": "'dusk' and 'twilight' are not counted here (they are in the merged mark)"
  },
  "a lantern or the light by the door": {
   "words": [

@@ -395,7 +395,7 @@ def build_bridge(B, mat, band=0.02, count=96, rows=7, lift=0.0008):
 # the bone step
 # ---------------------------------------------------------------------------------------------
 
-def bone_step(B, pushes, max_fold_deg=18.0, apply=True):
+def bone_step(B, pushes, max_fold_deg=30.0, apply=True):
     """Soft displacements on the grafted head at landmarks found on the mesh.
     pushes: [{'at': 'gonial' | 'midcheek' | 'chin', 'direction': 'inward' | 'outward' | 'down', 'mm': 6, 'radius_mm': 30}]
     Returns (record, displaced coordinates or None). With apply=False nothing is changed (the caller
@@ -537,7 +537,7 @@ def reshape_nape(B, edge_z, blend_up=0.045, full_until_deg=58.0, none_at_deg=78.
     w_z = np.where(zz <= edge_z, 1.0, 0.5 * (1.0 + np.cos(np.pi * np.clip((zz - edge_z) / blend_up, 0.0, 1.0))))
     soft_v = mm.vertex_any(tv, (zone == Z['hair']) | (zone == Z['skin']) | (zone == Z['other']), len(co))
     hard_v = mm.vertex_any(tv, (zone == Z['coat']) | (zone == Z['shirt']), len(co))
-    m = soft_v & ~hard_v & (zz > z_ref - 0.004) & (zz < edge_z + blend_up) & (r > r_ref) & (r < 0.16) & (w_ang > 0)
+    m = soft_v & ~hard_v & (zz > z_ref - 0.06) & (zz < edge_z + blend_up) & (r > r_ref) & (r < 0.16) & (w_ang > 0)
     w = (w_ang * w_z)[m]
     r_new = r_ref[m] + (r[m] - r_ref[m]) * (1.0 - w)
     k = r_new / np.maximum(r[m], 1e-9)
@@ -551,7 +551,7 @@ def reshape_nape(B, edge_z, blend_up=0.045, full_until_deg=58.0, none_at_deg=78.
     cen = co1[tv].mean(1)
     ccx, ccy = neck_centre(B, cen[:, 2])
     fang = np.abs(np.degrees(np.arctan2(cen[:, 0] - ccx, cen[:, 1] - ccy)))
-    under = (zone == Z['hair']) & (cen[:, 2] < edge_z) & (fang < 100.0) & (cen[:, 2] > z_ref - 0.03)
+    under = (zone == Z['hair']) & (cen[:, 2] < edge_z) & (fang < 100.0) & (cen[:, 2] > z_ref - 0.08)
     zone2 = zone.copy()
     zone2[under] = Z['skin']
     mm.set_face_int(src, 'zone', zone2)
@@ -578,7 +578,7 @@ def paint_nape(B, tex, edge_z, back_deg=100.0, skin_lab=None, seed=4):
     hdeg = (np.degrees(np.arctan2(lab[:, 2], lab[:, 1])) + 360.0) % 360.0
     skin_c = (C >= 0.05) & (hdeg >= 15) & (hdeg <= 78) & (L >= 0.42)
     z_ref = B.notes.get('nape_z_ref', edge_z - 0.05)
-    region = (pos[:, 2] < edge_z) & (pos[:, 2] > z_ref - 0.03) & (ang < back_deg) & (np.hypot(pos[:, 0] - cx, pos[:, 1] - cy) < 0.16)
+    region = (pos[:, 2] < edge_z) & (pos[:, 2] > z_ref - 0.08) & (ang < back_deg) & (np.hypot(pos[:, 0] - cx, pos[:, 1] - cy) < 0.16)
     m = region & ~skin_c
     if skin_lab is None:
         ref = (np.abs(pos[:, 2] - z_ref) < 0.03) & skin_c & (ang < 150)
@@ -742,7 +742,7 @@ def leg_distance(B, p):
     J = B.joints
     d = np.full(len(p), 1e9)
     for s in 'lr':
-        for a, b in (('thigh_', 'calf_'), ('calf_', 'foot_')):
+        for a, b in (('thigh_', 'calf_'), ('calf_', 'foot_'), ('foot_', 'ball_')):
             if a + s in J and b + s in J:
                 d = np.minimum(d, _seg_dist(p, np.asarray(J[a + s], dtype=float), np.asarray(J[b + s], dtype=float)))
     return d
@@ -763,10 +763,22 @@ def body_axis(B):
     return B.notes['body_axis']
 
 
+def arm_distance(B, p):
+    """Distance from points to the nearest arm bone (upper arm, forearm, hand to the knuckles)."""
+    J = B.joints
+    d = np.full(len(p), 1e9)
+    for s in 'lr':
+        for a, b in (('upperarm_', 'lowerarm_'), ('lowerarm_', 'hand_'), ('hand_', 'middle_01_')):
+            if a + s in J and b + s in J:
+                d = np.minimum(d, _seg_dist(p, np.asarray(J[a + s], dtype=float), np.asarray(J[b + s], dtype=float)))
+    return d
+
+
 def skirt_vertices(B, top_z, hem_z=None):
     """The coat's skirt as vertices: everything below top_z that is neither an arm nor a leg. A leg is
-    trouser- or boot-coloured surface within 11.5 cm of a leg bone; in the band round the hem (where
-    the coat stands well clear of the legs) the distance alone decides, whatever the texture says.
+    what the leg bones still own (the skirt was taken off them before the pose) or trouser- and
+    boot-coloured surface close to a leg bone; in the band round the hem, where the coat stands well
+    clear of the legs, the distance to the bones alone decides, whatever texture or weights say.
     Returns (skirt mask, leg mask)."""
     ob = B.ob
     co = mm.coords(ob)
@@ -776,10 +788,10 @@ def skirt_vertices(B, top_z, hem_z=None):
     notleg = mm.vertex_any(tv, (zone != Z['trousers']) & (zone != Z['boots']), len(co))
     names, W = mm.weights(ob)
     arm = mm.family_weight(names, W, mm.ARM_KEYS) >= 0.5 if names else np.zeros(len(co), dtype=bool)
+    legw = mm.family_weight(names, W, mm.LEG_KEYS) if names else np.zeros(len(co))
     d = leg_distance(B, co)
     k = B.height / 1.66
-    leg = legz & ~notleg & (d < 0.115 * k)
-    leg |= legz & (d < 0.085 * k)
+    leg = (legw >= 0.5) | (legz & ~notleg & (d < 0.115 * k)) | (legz & (d < 0.085 * k))
     if hem_z is not None:
         band = co[:, 2] < hem_z + 0.08 * k
         leg = np.where(band, d < 0.095 * k, leg)
@@ -870,6 +882,9 @@ def vent_measure(B, hem_z, hip_z, half_width=0.05):
         xs = segs.reshape(-1, 3)[:, 0] - ax['x']
         if not len(xs):
             continue
+        sx = segs[:, :, 0] - ax['x']
+        if ((sx[:, 0] > 0) != (sx[:, 1] > 0)).any():       # a piece of wall lies across the axis: no slit here
+            continue
         left = xs[xs > 0]
         right = xs[xs < 0]
         if not len(left) or not len(right):
@@ -883,7 +898,7 @@ def vent_measure(B, hem_z, hip_z, half_width=0.05):
     return {'vent_top_m': round(top, 3) if top is not None else None, 'open_at_hem_m': round(width_hem, 4)}
 
 
-def coat_vent(B, hem_z, top_z, open_m, mat, hip_z):
+def coat_vent(B, hem_z, top_z, open_m, mat, hip_z, wall_mat=None):
     """A centre-back vent: a wedge cut out of the skirt's back wall on the body's axis, `open_m` wide at
     the hem and closing to nothing at top_z, its two cut edges closed with walls, and a dark lining
     plane hung just inside so the slit shows cloth, not the inside of the figure."""
@@ -903,7 +918,7 @@ def coat_vent(B, hem_z, top_z, open_m, mat, hip_z):
     hgt = float(top_z - hem_z)
     nL = geo.unit([hgt, 0.0, open_m / 2.0])            # outward normal of the wedge's left face (her left, +X)
     nR = geo.unit([-hgt, 0.0, open_m / 2.0])
-    mi = material_slot(ob, mat)
+    mi = material_slot(ob, wall_mat or mat)
     bm = bmesh.new()
     bm.from_mesh(ob.data)
     zl = _zone_layer(bm)
@@ -1014,7 +1029,7 @@ def torso_width(B, z, slab=0.012):
     co = mm.coords(ob)
     names, W = mm.weights(ob)
     arm = mm.family_weight(names, W, mm.ARM_KEYS) if names else np.zeros(len(co))
-    m = (np.abs(co[:, 2] - z) < slab) & (arm < 0.25)
+    m = (np.abs(co[:, 2] - z) < slab) & (arm_distance(B, co) > 0.09 * B.height / 1.66)
     if m.sum() < 4:
         return None
     return {'width_m': round(float(np.ptp(co[m, 0])), 4), 'depth_m': round(float(np.ptp(co[m, 1])), 4),
@@ -1036,8 +1051,10 @@ def coat_waist(B, waist_z, side_m, back_m, half_height):
         return {'applied': False, 'why': 'no torso found at the waist height'}
     half_w = before['waist']['width_m'] / 2.0
     g = np.cos(np.clip((co[:, 2] - waist_z) / half_height, -1.0, 1.0) * math.pi / 2.0) ** 2
-    g = g * (1.0 - np.clip(arm / 0.5, 0.0, 1.0))
-    leg_d = leg_distance(B, co)
+    # arms are left alone: by how near the arm's bones a vertex is (the coat's side seam under the
+    # armpit carries a little arm weight from the auto-rig, so weights would spare it too)
+    k = B.height / 1.66
+    g = g * geo.smoothstep((arm_distance(B, co) - 0.07 * k) / (0.04 * k))
     a = side_m / max(half_w, 1e-6)
     co1 = co.copy()
     co1[:, 0] = ax['x'] + (co[:, 0] - ax['x']) * (1.0 - a * g)
@@ -1049,3 +1066,72 @@ def coat_waist(B, waist_z, side_m, back_m, half_height):
     return {'applied': True, 'waist_z_m': round(float(waist_z), 4), 'side_seams_in_m_each': side_m, 'back_seam_in_m': back_m,
             'fades_over_m': half_height, 'vertices_moved': int((g > 0.01).sum()),
             'heights_m': {k: round(float(z), 3) for k, z in levels.items()}, 'before': before, 'after': after}
+
+
+def coat_buttons(B, mat, count=4, top_z=1.13, bottom_z=0.80, radius=0.0105, inset=0.03, side='r'):
+    """One row of buttons down the front edge of one coat front (a man's coat buttons on the wearer's
+    right), so that the single row cannot be missed: plain discs set on the cloth, `inset` metres in
+    from the edge, evenly spaced from top_z to bottom_z. Returns where they went."""
+    old = B.extras.pop('buttons', None)
+    if old is not None:
+        bpy.data.objects.remove(old, do_unlink=True)
+    ob = B.ob
+    ax = body_axis(B)
+    co = mm.coords(ob)
+    tv, _ = mm.triangles(ob)
+    zone = mm.get_face_int(ob, 'zone')
+    k = B.height / 1.66
+    sx = 1.0 if side == 'l' else -1.0
+    coat_v = mm.vertex_any(tv, zone == Z['coat'], len(co))
+    front = coat_v & (co[:, 1] < ax['y'] - 0.03 * k) & (sx * (co[:, 0] - ax['x']) > 0.005) & (arm_distance(B, co) > 0.09 * k)
+    fn = np.cross(co[tv[:, 1]] - co[tv[:, 0]], co[tv[:, 2]] - co[tv[:, 0]])
+    vn = np.zeros_like(co)
+    for i in range(3):
+        np.add.at(vn, tv[:, i], fn)
+    faces_out = front & (vn[:, 1] < 0)                     # the outside of the front, not its lining side
+    verts, faces, placed = [], [], []
+    seg = 14
+    for zi in np.linspace(top_z, bottom_z, count):
+        slab = faces_out & (np.abs(co[:, 2] - zi) < 0.012 * k)
+        if slab.sum() < 3:
+            continue
+        lat = sx * (co[slab, 0] - ax['x'])
+        edge = float(np.percentile(lat, 2))                 # the edge nearest the opening
+        xc = ax['x'] + sx * (edge + inset * k)
+        near = faces_out & (np.hypot(co[:, 0] - xc, co[:, 2] - zi) < 0.014 * k)
+        if near.sum() < 2:
+            continue
+        p = np.array([xc, float(co[near, 1].min()), float(zi)])
+        n = geo.unit(vn[near].sum(0))
+        if n[1] > -0.2:
+            n = np.array([0.0, -1.0, 0.0])
+        u, v = geo.plane_basis(n)
+        base = len(verts)
+        c0 = p + n * 0.0005
+        for t, r in ((0.0, radius * k), (0.0035 * k, radius * k), (0.0045 * k, radius * 0.7 * k)):
+            for i in range(seg):
+                a = 2 * math.pi * i / seg
+                verts.append(c0 + n * t + (u * math.cos(a) + v * math.sin(a)) * r)
+        verts.append(c0 + n * 0.0045 * k)
+        for ring in range(2):
+            for i in range(seg):
+                a0 = base + ring * seg + i
+                a1 = base + ring * seg + (i + 1) % seg
+                faces.append((a0, a1, a1 + seg, a0 + seg))
+        top = base + 3 * seg
+        for i in range(seg):
+            faces.append((base + 2 * seg + i, base + 2 * seg + (i + 1) % seg, top))
+        placed.append([round(float(x), 4) for x in p])
+    if not placed:
+        return {'applied': False, 'why': 'no coat front found to set buttons on'}
+    me = bpy.data.meshes.new('buttons')
+    me.from_pydata([tuple(float(x) for x in v) for v in verts], [], faces)
+    for poly in me.polygons:
+        poly.use_smooth = True
+    me.materials.append(mat)
+    me.update()
+    bo = bpy.data.objects.new('buttons', me)
+    bpy.context.scene.collection.objects.link(bo)
+    B.extras['buttons'] = bo
+    return {'applied': len(placed) == count, 'buttons': len(placed), 'on_her': 'right front' if side == 'r' else 'left front',
+            'diameter_m': round(2 * radius * k, 4), 'in_from_the_edge_m': inset, 'at': placed}

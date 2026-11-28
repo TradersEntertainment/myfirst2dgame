@@ -1,0 +1,20 @@
+PUZZLE TWO, AS SOLVED (four steps)
+
+Step 1. Among a dead clockmaker's papers the player finds a pencil plan for his daughter's wedding, never held:
+five empty lamp brackets round the town square, and beside each bracket only an hour, no names: "06.00 ·
+12.00 · sunset · 20.00 · 24.00". His own lantern, lit at the sunset he died at, still burns at his door. The
+doors round the square stay shut; nobody comes out to help.
+
+Step 2. After dark she walks round the square. Above each door the crown of its lamp throws its number on the
+wall: II, IV, VI, VIII, IX, XII.
+
+Step 3. She reads 20.00 as eight on the other lap and knocks at the door under VIII. The grocer opens and lights
+her taper from his door lamp, lit at eight that evening, and she lights the 20.00 bracket from it. 24.00 is twelve on
+the other lap: at the door under XII the old night watchman gives her the flame of his lantern, lit at midnight,
+for the 24.00 bracket. 06.00 would be the door under VI, but it stays shut: that family is ill. So she turns the
+sky back round through the night to six and strikes the 06.00 lamp herself with a match. At noon she strikes the
+12.00 lamp herself. The sunset bracket she lights from the clockmaker's own lantern.
+
+Step 4. At dusk, seen from the clock tower: wherever a morning lamp stands next to an evening lamp, their lights
+meet in a still, two-coloured curtain of dust. The five lamps draw on the square exactly the lines of the pencil
+plan.

@@ -321,3 +321,24 @@ def flags(disp, A, emit, pos, cam, p, seed=29):
         if len(taken) >= p.get('n', 30):
             break
     return out
+
+
+def marks(disp, A, cam, items, w0):
+    """Matte-painter's marks at a world position, sized in pixels at 1920 (scaled to the frame): the far
+    secret made findable where the geometry falls under the 2-px rule (P18).  Each item: W, w, h (px at
+    1920), L, a/b (OKLab), and 'base' (the mark stands on the projected point)."""
+    s = w0 / 1920.0
+    for it in items:
+        px, py, z, d = cam.project(np.array([it['W']], float))
+        x, y = float(px[0]), float(py[0])
+        w_ = max(1, int(round(it.get('w', 2) * s)))
+        h_ = max(1, int(round(it.get('h', 4) * s)))
+        x0 = int(round(x - w_ / 2.0)) + int(round(it.get('dx', 0) * s))
+        y1 = int(round(y)) + int(round(it.get('dy', 0) * s))
+        y0 = y1 - h_
+        if not (0 <= x0 < disp.shape[1] - w_ and 0 <= y0 < disp.shape[0] - h_):
+            continue
+        col = np.maximum(oklab.to_linear(np.array([it.get('L', 0.4), it.get('a', 0.0), it.get('b', 0.0)])), 0)
+        disp[y0:y1, x0:x0 + w_] = col
+        A[y0:y1, x0:x0 + w_] = 1.0
+    return disp, A

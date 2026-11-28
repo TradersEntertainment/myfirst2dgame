@@ -12,14 +12,25 @@ rötuşlanmaz: modelin ne olduğu görünür.
 ```
 /opt/sunturn/venv/bin/python -m character.board <folder-or-glb> --id <id> [--rig <rigged.glb>] [--no-rig]
     [--height 1.66] [--title "..."] [--idea "..."] [--out previews/character/<id>/] [--front-yaw DEG]
-    [--poses DIR] [--draft] [--only turn,face,detail,palette,pose,sil,peers,world,key] [--compose-only]
+    [--poses DIR] [--draft] [--only turn,face,detail,palette,weights,pose,sil,peers,world,key] [--compose-only]
+    [--standins scarf,braid,lighter,pole] [--world-standins scarf,braid] [--hours night,morning,noon,midwall] [--old-key]
 
 /opt/sunturn/venv/bin/python -m character.compare <id> <id> ... --out previews/character/<name>.jpg
-    [--labels "id=label,..."] [--title "..."] [--sheet costume|faces] [--rows key,turn,front,back,face,portrait,hands,nape,weights,night,sil]
+    [--labels "id=label,..."] [--title "..."] [--sheet costume|faces] [--root DIR]
+    [--rows key,keyface,turn,front,back,face,portrait,hands,nape,weights,section,night1,noon1,midwall1,night,sil]
+
+/opt/sunturn/venv/bin/python -m character.compare <id> <id> ... --blind-pack <neutral folder outside the repository>
+    [--blind-key FILE] [--blind-window 1280x720|full]
 ```
-`--sheet costume` = ROUND1_PROTOCOL sheets a–d (front, ¾, back, face ¾, hand, nape, the skirt's leg weights);
-`--sheet faces` = a, e–h (the cover, the face in candle light, the face ¾, night 3×, silhouettes, ¾). Without
-`--sheet`: cover, atelier ¾, night 3×, silhouettes.
+`--sheet costume` = front, ¾, back, face ¾, both hands (spread and fist, with the counted gaps), nape, the skirt's
+leg weights, the mid-thigh section, the 1:1 night frame, the 1:1 mid-wall frame. `--sheet faces` = the cover, the
+cover's face and hands (rendered at twice the focal length), the face in candle light, the face ¾, **the 1:1 night
+frame**, night 3× (evidence only), silhouettes (bare, with her two shapes, the run, 40 px), ¾. Without `--sheet`:
+cover, atelier ¾, the 1:1 night frame, night 3×, silhouettes. An id that has no board is skipped; the sheet and the
+console name it. `--blind-pack` lays out the blind round's neutral folders (`docs/design/character/BLIND_ROUND2.md`).
+
+Round 2 added no renamed and no removed option: a round-1 command line runs as it is, and now also gives the
+round-2 parts (below). Every board also writes `gates.jpg`: one model's gate parts at their own size.
 
 ## Render device, quality, Windows
 
@@ -52,11 +63,20 @@ paths are written to the API, not proven.
 - `--title` / `--idea`: default from `docs/design/character/lale_round1.json` when the id starts with a
   variant id (`v3_yabanci_a` → variant `v3_yabanci`).
 - `--draft`: small sizes and few samples, for development (about 6 minutes).
-- `--standins scarf,braid,lighter,pole`: the stand-ins of ROUND1_PROTOCOL §1 in the key image (a red band
-  wound at the throat, a 0.25 m braid loop with a pale band at the nape, the dead plastic lighter on the
-  cobbles by her knee, the 1.80 m pole lying along her line). Default `braid,lighter,pole` (the draft has its
-  own scarf); the round-1 variants use all four.
-- `--hours night,morning,noon`: which game-camera hours to render (the others stay from earlier runs).
+- `--standins scarf,braid,lighter,pole`: the stand-ins **in the cover** (the narrow red band low at the
+  collarbones, the doubled braid loop at the nape, the dead plastic lighter on the cobbles by her knee, the 1.80 m
+  pole lying along her line). The **fob watch** (`watch`) joins any non-empty list by itself; `nowatch` leaves it
+  out; `""` means no stand-ins at all. Default `braid,lighter,pole` (the draft has its own scarf); round 2 passes
+  all four.
+- `--world-standins scarf,braid` (the default): her two shapes in **every game-camera frame, the silhouettes and
+  the poses**. `""` renders the figure bare, as round 1 did. The input gate of `lale_round2.json` (`--no-rig
+  --only turn,face,world,sil --hours night,noon`) therefore gets both shapes without asking: they are built from
+  the rig when there is one and from proportions when there is none (the log says which).
+- `--hours night,morning,noon,midwall`: which game-camera frames to render (the others stay from earlier runs).
+  `midwall` is the noon light against a mid-value wall (LALE.md 3.4).
+- `--old-key`: also render round 1's key frame as `key_r1.jpg` (its own pose, camera, lights and its torus
+  stand-ins), to compare with the cover.
+- `--only`: `detail` includes both hands; `weights` includes the mid-thigh section; `key` is the cover.
 - A folder may hold `rigged.glb` or `rigged_export.glb` (round 1 has only the latter); a folder without
   `model.glb` uses the rigged file for everything.
 - `--only` re-renders some parts; the others stay from the last run (`parts/parts.json` keeps them);
@@ -79,15 +99,23 @@ nice -n 10 /opt/sunturn/venv/bin/python -m character.board _explore/tripo_test3/
 | File | What it is for |
 |---|---|
 | `board.jpg` (3840×2160), `board_1920.jpg` | the presentation board: what the owner sees |
-| `key.jpg` (1920×1080, rigged only) | the key image: kneeling to light Lokum's lantern, a film still (`key.py`) |
+| `gates.jpg` | one model's gate parts at their own size: the cover and its face, the three 1:1 frames, both hands with their numbers, the skirt weights, the section, the silhouettes |
+| `key.jpg` (1920×1080, rigged only) | **the cover**: she kneels and lights the tortoise's lantern with a match, a film still (`key.py`, `render_cover`) |
+| `parts/key_2x.jpg` | the cover's face and hands at twice the focal length: rendered, not enlarged (not made with `--draft`) |
+| `key_r1.jpg` (only with `--old-key`) | round 1's key frame, for comparison |
 | `parts/turn_*.jpg` | turnaround, atelier light, orthographic, all five at the same px/m (`parts.json` → `turnaround`) |
 | `parts/face_*.jpg`, `parts/portrait.jpg` | head and shoulders front / ¾ / profile; the portrait in one low warm source |
-| `parts/detail_*.jpg` | right hand, collar and scarf, coat hem and boots, back of the head |
-| `parts/world_{night,morning,noon}_full.jpg` | the game camera, 1920×1080, 1:1 game size |
-| `parts/world_*_3x.jpg` | the same camera at 3× focal length centred on her: rendered, not upscaled |
-| `parts/pose_*.jpg`, `parts/sil_pose_*.png` | the pose set lit (atelier, ¾) and as game-size side silhouettes |
-| `parts/sil_standing.png`, `sil_tortoise.png`, `peer_*.png` | silhouettes at 117 px/m (alpha PNG) |
-| `parts/parts.json` | everything measured: the front and how sure, landmarks, palette, frame L values, timings, the log |
+| `parts/hand_{r,l}_{spread,fist}.jpg` | **both hands**, from the back of the hand: fingers fanned, and a fist (`parts.json` → `hands`: gaps counted, drag measured). Without a rig: `hand_{r,l}_asis.jpg` |
+| `parts/detail_*.jpg` | `eller`: the four hand pictures in one tile; collar and scarf; coat hem and boots; back of the head |
+| `parts/weights_*.jpg`, `parts/section_midthigh.jpg` | the skirt's leg weights (front, profile, back) and **the mid-thigh horizontal section** drawn from above (`parts.json` → `leg_weights`, `section`) |
+| `parts/world_night_full.jpg` | the game camera by night, 1920×1080, the figure ≈ 194 px, **with her two shapes: the 1:1 frame the gate uses** |
+| `parts/world_night_3x.jpg` | the same camera at 3× focal length: rendered, not upscaled. **Evidence only, never the gate** |
+| `parts/world_noon_full.jpg`, `parts/world_midwall_full.jpg` | the two daylight frames of the gate: lime wash, and a mid-value wall (its displayed L is in `parts.json` → `world.midwall.wall_L`) |
+| `parts/world_morning_full.jpg`, `world_{morning,noon}_3x.jpg` | the low sun, and the day enlargements |
+| `parts/pose_*.jpg`, `parts/sil_pose_*.png` | the pose set lit (atelier, ¾) and as game-size side silhouettes, with her two shapes |
+| `parts/sil_standing.png`, `sil_standing_bare.png` | the standing silhouette at 117 px/m with and without her two shapes (`parts.json` → `sil_standing`: pixels added, how far the loop stands behind the bare outline) |
+| `parts/sil_tortoise.png`, `peer_*.png` | the others at the same scale (alpha PNG) |
+| `parts/parts.json` | everything measured: the front and how sure, landmarks, palette, frame L values, the stand-ins' sizes, the hands' and the section's numbers, the cover's camera and light, timings, the log |
 
 ## What each picture answers
 

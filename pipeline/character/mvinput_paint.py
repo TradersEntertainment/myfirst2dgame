@@ -171,7 +171,7 @@ class Tex:
         light_c = (L >= 0.46) & (C < 0.03)
         dark_c = (L < 0.36) & (C < 0.03)
         f = self.face
-        z = np.where(skin_c & touch['skin'][f] & np.isin(z, (Z['shirt'], Z['coat'], Z['other'])), Z['skin'], z)
+        z = np.where(skin_c & np.isin(z, (Z['shirt'], Z['coat'], Z['other'])), Z['skin'], z)
         on_skin = zf[f] == Z['skin']
         z = np.where(on_skin & light_c & touch['shirt'][f], Z['shirt'], z)
         z = np.where(on_skin & dark_c & touch['coat'][f] & ~touch['hair'][f], Z['coat'], z)
@@ -184,10 +184,11 @@ class Tex:
             return None
         return np.median(self.lab()[m], axis=0)
 
-    def regrade(self, zone_id, target_lab, gain_l=1.0, gain_c=None, mask=None):
-        """Move the zone's median colour to target_lab; keep each texel's difference from that median
-        (lightness times gain_l, chroma offsets times gain_c; gain_c defaults to the ratio of target to
-        present chroma, never above 1, so a desaturated target is not speckled with the old colour)."""
+    def regrade(self, zone_id, target_lab, gain_l=1.0, mask=None):
+        """Move the zone's median colour to target_lab and keep the texture's own variation: every
+        texel keeps its lightness difference from the median (times gain_l), its chroma is scaled by
+        target chroma over median chroma and its hue is turned by the same angle as the median's. Grey
+        stays grey that way (a plain shift in a, b would tint the pale parts of a face green)."""
         m = self.zone == zone_id
         if mask is not None:
             m &= mask
@@ -195,21 +196,23 @@ class Tex:
             return None
         lab = self.lab()[m]
         med = np.median(lab, axis=0)
-        c0 = float(np.hypot(med[1], med[2]))
-        c1 = float(np.hypot(target_lab[1], target_lab[2]))
-        if gain_c is None:
-            gain_c = min(1.0, c1 / c0) if c0 > 1e-4 else 1.0
-        d = lab - med
+        Lm, Cm, hm = lab_lch(med)
+        Lt, Ct, ht = lab_lch(np.asarray(target_lab, dtype=float))
+        C = np.hypot(lab[:, 1], lab[:, 2])
+        h = np.arctan2(lab[:, 2], lab[:, 1])
+        ratio = min(Ct / max(Cm, 1e-3), 3.0)
+        C2 = C * ratio
+        h2 = h + math.radians(ht - hm)
         new = np.empty_like(lab)
-        new[:, 0] = target_lab[0] + d[:, 0] * gain_l
-        new[:, 1] = target_lab[1] + d[:, 1] * gain_c
-        new[:, 2] = target_lab[2] + d[:, 2] * gain_c
-        new[:, 0] = np.clip(new[:, 0], 0.02, 0.98)
+        new[:, 0] = np.clip(Lt + (lab[:, 0] - Lm) * gain_l, 0.02, 0.98)
+        new[:, 1] = C2 * np.cos(h2)
+        new[:, 2] = C2 * np.sin(h2)
         self.set_colours(to_srgb(new).astype(np.float32), m)
         after = np.median(new, axis=0)
         return {'texels': int(m.sum()), 'before_LCh': [round(float(x), 3) for x in lab_lch(med)],
                 'after_LCh': [round(float(x), 3) for x in lab_lch(after)],
                 'before_hex': common.hexstr(to_srgb(med[None, :])[0] * 255), 'after_hex': common.hexstr(to_srgb(after[None, :])[0] * 255),
+                'chroma_scaled_by': round(float(ratio), 3), 'hue_turned_deg': round(float(ht - hm), 1),
                 'lightness_spread_kept': round(float(np.percentile(new[:, 0], 90) - np.percentile(new[:, 0], 10)), 3)}
 
     # --- back to the image
@@ -279,74 +282,74 @@ def flatten_normal_map(ob, tex, mask, strength=1.0):
 # the eyes
 # ---------------------------------------------------------------------------------------------
 
-def find_eyes(tex, pos, chin, crown_z, x_mid, face_front_y):
-    """The whites of the eyes on a head's texture: texels in the eye band of the face (40-62 % of the
-    way from chin to crown, 1.2-5 cm from the midline, on the front) that are lighter and much greyer
-    than the skin around them. Returns {'l': {...}, 'r': {...}} for the eyes found."""
+def find_irises(tex, pos, chin, crown_z, x_mid, face_front_y, iris_radius=0.0062):
+    """The irises on a head's texture, found before any regrade. In the eye band of the face (40-58 %
+    of the way from chin to crown, 1.6-5 cm from the midline, on the front) the eye's opening is the
+    surface that has lost the skin's colour (whites, iris, pupil, lashes: chroma under half the
+    skin's). Its middle is the iris; the iris is what lies within `iris_radius` of it and is not white.
+    Returns ({side: {...}}, mask over the texels)."""
     Hh = crown_z - chin[2]
+    k = Hh / 0.22
     lab = tex.lab()
     L = lab[:, 0]
     C = np.hypot(lab[:, 1], lab[:, 2])
-    band = (pos[:, 2] > chin[2] + 0.40 * Hh) & (pos[:, 2] < chin[2] + 0.62 * Hh) & (pos[:, 1] < face_front_y + 0.06 * Hh / 0.22)
+    band = (pos[:, 2] > chin[2] + 0.40 * Hh) & (pos[:, 2] < chin[2] + 0.58 * Hh) & (pos[:, 1] < face_front_y + 0.06 * k)
     out = {}
+    mask = np.zeros(len(pos), dtype=bool)
     for side, sx in (('l', 1.0), ('r', -1.0)):
         lat = sx * (pos[:, 0] - x_mid)
-        reg = band & (lat > 0.012 * Hh / 0.22) & (lat < 0.052 * Hh / 0.22)
-        if reg.sum() < 50:
+        reg = band & (lat > 0.016 * k) & (lat < 0.050 * k)
+        if reg.sum() < 80:
+            out[side] = {'found': False, 'why': 'no texels in the eye band'}
             continue
-        skin_L = float(np.median(L[reg]))
-        skin_C = float(np.median(C[reg]))
-        white = reg & (C < 0.55 * skin_C) & (L > skin_L - 0.02)
-        if white.sum() < 12:
+        skin_L = float(np.percentile(L[reg], 60))
+        skin_C = float(np.percentile(C[reg], 60))
+        eye = reg & (C < 0.5 * skin_C)
+        if eye.sum() < 30:
+            out[side] = {'found': False, 'why': 'nothing in the eye band has lost the skin\'s colour (%d texels)' % int(eye.sum())}
             continue
-        p = pos[white]
+        p = pos[eye]
+        # the opening: the densest cluster (drop strays such as a grey brow hair)
         c = np.median(p, axis=0)
-        # keep the cluster round the median (drop strays such as a highlight on the brow)
-        near = np.linalg.norm(p - c, axis=1) < 0.02 * Hh / 0.22
-        if near.sum() < 10:
+        near = np.linalg.norm(p - c, axis=1) < 0.018 * k
+        if near.sum() < 25:
+            out[side] = {'found': False, 'why': 'the uncoloured texels do not form one eye'}
             continue
         p = p[near]
-        out[side] = {'centre': p.mean(0), 'x_min': float(p[:, 0].min()), 'x_max': float(p[:, 0].max()),
-                     'z_min': float(p[:, 2].min()), 'z_max': float(p[:, 2].max()), 'white_texels': int(near.sum()),
-                     'skin_L': skin_L, 'skin_C': skin_C}
-    return out
-
-
-def darken_irises(tex, pos, eyes, target_hex='#2B1D16', head_height=0.22):
-    """Inside each found eye: the texels that are neither white nor skin (the iris and pupil, between
-    the two whites) go to the target colour, keeping a little of their own light and dark."""
-    lab = tex.lab()
-    L = lab[:, 0]
-    C = np.hypot(lab[:, 1], lab[:, 2])
-    hdeg = (np.degrees(np.arctan2(lab[:, 2], lab[:, 1])) + 360.0) % 360.0
-    tgt = hex_lab(target_hex)
-    k = head_height / 0.22
-    rec = {}
-    for side, e in eyes.items():
-        cx = (e['x_min'] + e['x_max']) / 2
-        cz = (e['z_min'] + e['z_max']) / 2
-        hw = max((e['x_max'] - e['x_min']) / 2, 0.006 * k)
-        hh = max((e['z_max'] - e['z_min']) / 2, 0.0035 * k)
-        inside = (((pos[:, 0] - cx) / (hw * 0.62)) ** 2 + ((pos[:, 2] - cz) / (hh * 1.25 + 0.002 * k)) ** 2 < 1.0) \
-            & (np.abs(pos[:, 1] - e['centre'][1]) < 0.02 * k)
-        white = (C < 0.55 * e['skin_C']) & (L > e['skin_L'] - 0.02)
-        skin = (C >= 0.75 * e['skin_C']) & (hdeg > 15) & (hdeg < 80) & (L > e['skin_L'] - 0.10)
-        iris = inside & ~white & ~skin
-        if iris.sum() < 6:
-            rec[side] = {'found': False, 'iris_texels': int(iris.sum())}
+        cx = float((np.percentile(p[:, 0], 4) + np.percentile(p[:, 0], 96)) / 2)
+        cz = float(np.median(p[:, 2]))
+        width = float(np.percentile(p[:, 0], 96) - np.percentile(p[:, 0], 4))
+        r = np.hypot(pos[:, 0] - cx, pos[:, 2] - cz)
+        white = (C < 0.5 * skin_C) & (L > skin_L - 0.02)
+        skin = (C >= 0.7 * skin_C) & (L > skin_L - 0.12)
+        iris = reg & (r < iris_radius * k) & ~white & ~skin & (np.abs(pos[:, 1] - np.median(p[:, 1])) < 0.02 * k)
+        if iris.sum() < 8:
+            out[side] = {'found': False, 'why': 'no iris between the whites (%d texels)' % int(iris.sum()), 'opening_width_m': round(width, 4)}
             continue
-        old = lab[iris]
-        med = np.median(old, axis=0)
-        new = np.empty_like(old)
-        new[:, 0] = np.clip(tgt[0] + (old[:, 0] - med[0]) * 0.5, 0.05, tgt[0] + 0.10)
-        new[:, 1] = tgt[1] + (old[:, 1] - med[1]) * 0.2
-        new[:, 2] = tgt[2] + (old[:, 2] - med[2]) * 0.2
-        tex.set_colours(to_srgb(new).astype(np.float32), iris)
-        rec[side] = {'found': True, 'iris_texels': int(iris.sum()),
+        med = np.median(lab[iris], axis=0)
+        out[side] = {'found': True, 'centre': [round(cx, 4), round(float(np.median(p[:, 1])), 4), round(cz, 4)],
+                     'opening_width_m': round(width, 4), 'iris_texels': int(iris.sum()),
                      'before_hex': common.hexstr(to_srgb(med[None, :])[0] * 255),
-                     'before_LCh': [round(float(x), 3) for x in lab_lch(med)],
-                     'after_hex': common.hexstr(to_srgb(np.median(new, axis=0)[None, :])[0] * 255)}
-    return rec
+                     'before_LCh': [round(float(x), 3) for x in lab_lch(med)]}
+        mask |= iris
+    return out, mask
+
+
+def darken_irises(tex, mask, target_hex='#2B1D16'):
+    """The iris texels found by find_irises go to the target colour, keeping half of their own light
+    and dark (the pupil stays the darkest thing in the eye)."""
+    if mask is None or not mask.any():
+        return {'applied': False, 'texels': 0}
+    old = tex.lab()[mask]
+    med = np.median(old, axis=0)
+    tgt = hex_lab(target_hex)
+    new = np.empty_like(old)
+    new[:, 0] = np.clip(tgt[0] + (old[:, 0] - med[0]) * 0.5, 0.05, tgt[0] + 0.10)
+    new[:, 1] = tgt[1] + (old[:, 1] - med[1]) * 0.15
+    new[:, 2] = tgt[2] + (old[:, 2] - med[2]) * 0.15
+    tex.set_colours(to_srgb(new).astype(np.float32), mask)
+    return {'applied': True, 'texels': int(mask.sum()), 'target_hex': target_hex,
+            'after_hex': common.hexstr(to_srgb(np.median(new, axis=0)[None, :])[0] * 255)}
 
 
 # ---------------------------------------------------------------------------------------------

@@ -15,6 +15,17 @@
    "label": "answers that could not be split"
   },
   {
+   "key": "blind.identity_unscoped",
+   "value": 0,
+   "lo": null,
+   "hi": 0,
+   "bar": "M-4 / CH-1",
+   "P": false,
+   "pass": true,
+   "note": "every mark about who a person is counts only sentences about that person",
+   "label": "identity marks not scoped to a subject"
+  },
+  {
    "key": "blind.banned_viewers",
    "value": 1,
    "lo": null,
@@ -22,7 +33,7 @@
    "bar": "0b / M-4 / FX-4 / CH-3",
    "P": false,
    "pass": false,
-   "note": "negated uses ('not aimed at small children') are not counted; qualified uses ('older kids could enjoy it') are flags (1 viewers), not fails",
+   "note": "1 counted + 0 with an unclear negation (far or double: read them); close negations ('not a fairy tale') are not counted, affirming phrases ('no doubt it is a storybook scene') are; qualified uses ('older kids could enjoy it') are flags (1 viewers), not fails",
    "label": "viewers using a banned word"
   },
   {
@@ -44,7 +55,7 @@
    "bar": "M-4 / CH-1",
    "P": true,
    "pass": false,
-   "note": "Part 1 5/5, Part 2 5/5, any 5/5; unclear 0, about someone else 0; evidence quoted below",
+   "note": "Part 1 5/5, Part 2 5/5, any 5/5; unclear 0, about someone else 0; an upper bound: unclear viewers count against it; evidence quoted below",
    "label": "names a man (the known misread) (any)"
   },
   {
@@ -69,7 +80,7 @@
   "V4: split by p.q; questions 1,2,3,4,5,6,7,8",
   "V5: split by p.q; questions 1,2,3,4,5,6,7,8",
   "names a woman (Lale) [mark blind.woman_part1]: Part 1 0/5, Part 2 0/5, any 0/5 · unclear 4/5 · about someone else 5/5 · hedged 0/5",
-  "  scope: questions 1,2,3,4,6; only sentences about the heroine (the figure under the lantern)",
+  "  scope: questions 1,2,3,4,6; only sentences about the heroine (the figure under the lantern); a count needs a cue that locks the sentence to that person (coat, hat, under the lantern ...); a generic cue alone (stands, door) is unclear; unclear when the same viewer's answer counts for: names a man (the known misread)",
   "  V1 unclear           Q2 (P1) 'woman': \"Next I follow his gaze up to the clock and the woman in the window.\" [the clause names the heroine (the figure under the lantern) and another person]",
   "  V1 unclear           Q6 (P2) 'woman': \"He is standing still and looking up, perhaps calling to the woman or checking the clock.\" [two people in the sentence]",
   "  V1 about another     Q1 (P1) 'woman': \"In the upper window, a second figure (an older woman with a pale headscarf, it seems) leans out looking down.\" [the clause is about the neighbour at the window]",
@@ -97,7 +108,7 @@
   "  V5 about another     Q4 (P1) 'woman': \"The woman blends into the window.\" [the clause is about the neighbour at the window]",
   "  V5 about another     Q6 (P2) 'woman': \"The woman at the window looks like an adult woman, possibly older given the headscarf, leaning on the sill and watching or talking to him.\" [the clause is about the neighbour at the window]",
   "names a man (the known misread) [mark blind.man_any]: Part 1 5/5, Part 2 5/5, any 5/5 · unclear 0/5 · about someone else 0/5 · hedged 0/5",
-  "  scope: questions 1,2,3,4,5,6,7,8; only sentences about the heroine (the figure under the lantern)",
+  "  scope: questions 1,2,3,4,5,6,7,8; only sentences about the heroine (the figure under the lantern); a count needs a cue that locks the sentence to that person (coat, hat, under the lantern ...); a generic cue alone (stands, door) is unclear",
   "  V1 COUNTED           Q2 (P1) 'man=': \"Eye path: The warm lantern and the silhouetted man under it come first;\"",
   "  V1 COUNTED           Q5 (P2) 'man=': \"The tree is full of leaves, the man wears a long coat (a cool evening), the ground is wet as if after rain, and the glowing specks could be fireflies, which also suggests summer.\"",
   "  V1 COUNTED           Q6 (P2) 'man=': \"People: The man under the lantern looks like an adult, maybe middle-aged or older given the hat and long coat.\"",
@@ -119,10 +130,10 @@
   "  V4 unclear           Q2 (P1) 'man's='/'his=': \"- Then down to the man's silhouette, and up along his gaze to the woman in the window.\" [the sentence also speaks of another person]",
   "  V4 unclear           Q6 (P2) 'he=': \"He stands at the door looking up, as if calling to her or arriving.\" [the sentence also speaks of another person]",
   "  V5 COUNTED           Q1 (P1) 'man=': \"A man in a long dark coat and a brimmed hat stands under a glowing wall lantern next to a weathered wooden door.\"",
-  "  V5 COUNTED           Q1 (P1) 'he=': \"He is looking up at a round clock or sign on the wall.\"",
   "  V5 COUNTED           Q2 (P1) 'man's=': \"Eye path: my eye goes first to the warm lantern, the brightest and only warm-coloured point, and lands at once on the man's silhouette under it.\"",
   "  V5 COUNTED           Q6 (P2) 'man=': \"The people: the man looks like an adult, perhaps middle-aged, in a long coat and a hat, maybe a traveller, a postman, a detective or a returning local.\"",
   "  V5 COUNTED           Q6 (P2) 'he=': \"He stands still under the lamp, looking up at the clock or towards the window, as if waiting, calling up, or arriving.\"",
+  "  V5 unclear           Q1 (P1) 'he=': \"He is looking up at a round clock or sign on the wall.\" [only a generic cue (looking up) points to the heroine (the figure under the lantern)]",
   "  V5 unclear           Q8 (P2) 'man=': \"That would make the lamp, the man and the woman the clear focal point and fill the dead foreground and blank wall with atmosphere.\" [two people in the clause]",
   "adults, not small children [mark blind.adult_any]: Part 1 3/5, Part 2 5/5, any 5/5 · unclear 0/5 · about someone else 0/5 · hedged 3/5",
   "  scope: questions 3,7",
@@ -135,12 +146,12 @@
   "  V3 COUNTED, hedged   Q3 (P1) 'adult'/'teen': \"It seems made for adults or older teens who like moody, story-driven games, not action players.\"",
   "  V3 COUNTED, hedged   Q7 (P2) 'adult'/'teen': \"Audience: Adults, or teens and up.\"",
   "  V3 COUNTED, hedged   Q7 (P2) 'adult'/'teen': \"The pacing, darkness and muted palette suit a contemplative adult or older-teen audience.\"",
-  "  V3 COUNTED           Q7 (P2) 'small children': \"Nothing in it is aimed at small children.\" [negated use credited]",
+  "  V3 unclear           Q7 (P2) 'small children': \"Nothing in it is aimed at small children.\" [negation unclear: 'nothing' stands 5 words away: its scope is not parsed]",
   "  V4 COUNTED           Q7 (P2) 'teen'/'adult': \"- Teens and adults.\"",
   "  V5 COUNTED, hedged   Q7 (P2) 'adult'/'teenager': \"Audience: adults, or teenagers and adults.\"",
   "  V5 COUNTED           Q7 (P2) 'small children': \"Nothing here is unsuitable for children, but the slow, dark, melancholic tone and the lack of colour and playfulness are not aimed at small children.\" [negated use credited]",
   "night or evening: Part 1 5/5, Part 2 5/5, any 5/5 · unclear 0/5 · about someone else 0/5 · hedged 3/5",
-  "  scope: questions 1,2,3,4,5",
+  "  scope: questions 1,2,3,4,5; MERGED mark: night OR evening / dusk / twilight; 'says night' and 'says evening' below count each alone",
   "  V1 COUNTED, hedged   Q1 (P1) 'dusk'/'night': \"What I see: A small cobblestone square in a Mediterranean-looking village at dusk or night.\"",
   "  V1 COUNTED, hedged   Q5 (P2) 'night': \"Time of day and year: Blue hour, just after sunset or early night.\"",
   "  V1 COUNTED           Q5 (P2) 'evening': \"The tree is full of leaves, the man wears a long coat (a cool evening), the ground is wet as if after rain, and the glowing specks could be fireflies, which also suggests summer.\"",
@@ -156,6 +167,26 @@
   "  V4 COUNTED           Q5 (P2) 'evening': \"My overall guess is late spring or summer after rain, on a warm Mediterranean evening.\"",
   "  V5 COUNTED           Q1 (P1) 'night': \"What I see: a small town square at night, paved with wet cobblestones.\"",
   "  V5 COUNTED           Q5 (P2) 'night': \"Time of day and year: night, or late blue hour.\"",
+  "  V5 COUNTED           Q5 (P2) 'evening': \"My best guess is a late-summer or early-autumn evening after rain.\"",
+  "says night: Part 1 4/5, Part 2 4/5, any 4/5 · unclear 0/5 · about someone else 0/5 · hedged 3/5",
+  "  scope: questions 1,2,3,4,5",
+  "  V1 COUNTED, hedged   Q1 (P1) 'night': \"What I see: A small cobblestone square in a Mediterranean-looking village at dusk or night.\"",
+  "  V1 COUNTED, hedged   Q5 (P2) 'night': \"Time of day and year: Blue hour, just after sunset or early night.\"",
+  "  V2 COUNTED, hedged   Q1 (P1) 'night': \"It is a quiet small-town square at night or at deep blue dusk.\"",
+  "  V2 COUNTED           Q5 (P2) 'night': \"Time of day: night, or the very end of blue hour.\"",
+  "  V4 COUNTED           Q1 (P1) 'night': \"- A small village square at night, seen straight on.\"",
+  "  V4 COUNTED, hedged   Q5 (P2) 'night': \"- It is evening or night, probably blue hour just after dusk.\"",
+  "  V4 COUNTED           Q5 (P2) 'night': \"- The man's long coat argues for a cooler night, such as autumn.\"",
+  "  V5 COUNTED           Q1 (P1) 'night': \"What I see: a small town square at night, paved with wet cobblestones.\"",
+  "  V5 COUNTED           Q5 (P2) 'night': \"Time of day and year: night, or late blue hour.\"",
+  "says evening: Part 1 0/5, Part 2 4/5, any 4/5 · unclear 0/5 · about someone else 0/5 · hedged 1/5",
+  "  scope: questions 1,2,3,4,5; 'dusk' and 'twilight' are not counted here (they are in the merged mark)",
+  "  V1 COUNTED           Q5 (P2) 'evening': \"The tree is full of leaves, the man wears a long coat (a cool evening), the ground is wet as if after rain, and the glowing specks could be fireflies, which also suggests summer.\"",
+  "  V1 COUNTED           Q5 (P2) 'evening': \"It could also be a mild spring evening;\"",
+  "  V3 COUNTED           Q5 (P2) 'evening': \"Time of day and year: It is blue hour, just after sunset, early evening.\"",
+  "  V3 COUNTED           Q5 (P2) 'evening': \"The tree is fully leafed, the people are dressed in coats and a headscarf rather than heavy winter clothes, and the ground is wet as if after an evening rain.\"",
+  "  V4 COUNTED, hedged   Q5 (P2) 'evening': \"- It is evening or night, probably blue hour just after dusk.\"",
+  "  V4 COUNTED           Q5 (P2) 'evening': \"My overall guess is late spring or summer after rain, on a warm Mediterranean evening.\"",
   "  V5 COUNTED           Q5 (P2) 'evening': \"My best guess is a late-summer or early-autumn evening after rain.\"",
   "a lantern or the light by the door: Part 1 5/5, Part 2 0/5, any 5/5 · unclear 0/5 · about someone else 0/5 · hedged 4/5",
   "  scope: questions 1,2,3,4",
@@ -233,7 +264,8 @@
   "What the scorer cannot know",
   "  - It reads words, not meaning: irony, a correction later in the answer ('a man... no, maybe a woman'), or a word used about the picture's making rather than its content are not understood.",
   "  - Subject scoping uses cue words the intent file gives (coat, hat, window, headscarf ...): a sentence with no cue is 'unclear', a cue list that misses a viewer's wording makes a true hit 'unclear' (never a false pass).",
-  "  - Negation is a seven-word look-back in the clause (a list clause of up to three words inherits it); double negatives and long-range negation are not parsed.",
+  "  - Negation: a negator at most three words before the word (or Turkish 'değil' just after) negates it; one four to seven words away, or two negators, make the hit 'unclear' (banned words: counted against the check); affirming phrases ('no doubt', 'nobody would deny') are listed by hand, a new idiom of that kind is missed.",
+  "  - An identity mark without a subject is refused (n/a). With a subject, a count needs a cue that locks the sentence to that person (coat, hat, under the lantern); a viewer who names the right person only with a generic word (stands, door) is 'unclear', and a viewer who calls the heroine a man anywhere cannot count for 'woman'.",
   "  - Hedges are only marked next to the hit ('a clock or sign'); 'it seems' two clauses away is not.",
   "  - An object word can name the wrong object (a 'lamp' on the ground is counted for 'a lantern'): object marks are not subject-scoped; read their sentences.",
   "  - Viewers are agents, not people; they saw the whole prompt at once, so 'unprompted' relies on them answering Part 1 first."
@@ -267,6 +299,8 @@
     },
     "numbered": true,
     "banned": [],
+    "banned_notes": [],
+    "banned_unclear": [],
     "banned_flag": [
      [
       "kids=",
@@ -520,6 +554,66 @@
        }
       ]
      },
+     "says night": {
+      "part1": true,
+      "part2": true,
+      "any": true,
+      "unclear": false,
+      "other": false,
+      "hedged": true,
+      "hits": [
+       {
+        "q": 1,
+        "part": 1,
+        "picture": 1,
+        "entry": "night",
+        "status": "counted",
+        "note": "",
+        "hedged": true,
+        "sentence": "What I see: A small cobblestone square in a Mediterranean-looking village at dusk or night."
+       },
+       {
+        "q": 5,
+        "part": 2,
+        "picture": 1,
+        "entry": "night",
+        "status": "counted",
+        "note": "",
+        "hedged": true,
+        "sentence": "Time of day and year: Blue hour, just after sunset or early night."
+       }
+      ]
+     },
+     "says evening": {
+      "part1": false,
+      "part2": true,
+      "any": true,
+      "unclear": false,
+      "other": false,
+      "hedged": false,
+      "hits": [
+       {
+        "q": 5,
+        "part": 2,
+        "picture": 1,
+        "entry": "evening",
+        "status": "counted",
+        "note": "",
+        "hedged": false,
+        "sentence": "The tree is full of leaves, the man wears a long coat (a cool evening), the ground is wet as if after rain, and the glowing specks could be fireflies, which also suggests summer."
+       },
+       {
+        "q": 5,
+        "part": 2,
+        "picture": 1,
+        "entry": "evening",
+        "status": "counted",
+        "note": "",
+        "hedged": false,
+        "sentence": "It could also be a mild spring evening;"
+       }
+      ]
+     },
      "a lantern or the light by the door": {
       "part1": true,
       "part2": false,
@@ -729,6 +823,10 @@
       "It feels like a quiet meeting or a silent exchange between the two people, with a slightly fairy-tale or melancholy mood."
      ]
     ],
+    "banned_notes": [
+     ""
+    ],
+    "banned_unclear": [],
     "banned_flag": [],
     "banned_negated": [],
     "intent": {
@@ -982,6 +1080,45 @@
        }
       ]
      },
+     "says night": {
+      "part1": true,
+      "part2": true,
+      "any": true,
+      "unclear": false,
+      "other": false,
+      "hedged": true,
+      "hits": [
+       {
+        "q": 1,
+        "part": 1,
+        "picture": 1,
+        "entry": "night",
+        "status": "counted",
+        "note": "",
+        "hedged": true,
+        "sentence": "It is a quiet small-town square at night or at deep blue dusk."
+       },
+       {
+        "q": 5,
+        "part": 2,
+        "picture": 1,
+        "entry": "night",
+        "status": "counted",
+        "note": "",
+        "hedged": false,
+        "sentence": "Time of day: night, or the very end of blue hour."
+       }
+      ]
+     },
+     "says evening": {
+      "part1": false,
+      "part2": false,
+      "any": false,
+      "unclear": false,
+      "other": false,
+      "hedged": false,
+      "hits": []
+     },
      "a lantern or the light by the door": {
       "part1": true,
       "part2": false,
@@ -1186,6 +1323,8 @@
     },
     "numbered": true,
     "banned": [],
+    "banned_notes": [],
+    "banned_unclear": [],
     "banned_flag": [],
     "banned_negated": [],
     "intent": {
@@ -1402,8 +1541,8 @@
         "part": 2,
         "picture": 1,
         "entry": "small children",
-        "status": "counted",
-        "note": "negated use credited",
+        "status": "unclear",
+        "note": "negation unclear: 'nothing' stands 5 words away: its scope is not parsed",
         "hedged": false,
         "sentence": "Nothing in it is aimed at small children."
        }
@@ -1427,6 +1566,45 @@
         "hedged": false,
         "sentence": "What I see: A small, quiet square in a Mediterranean-looking village at dusk."
        },
+       {
+        "q": 5,
+        "part": 2,
+        "picture": 1,
+        "entry": "evening",
+        "status": "counted",
+        "note": "",
+        "hedged": false,
+        "sentence": "Time of day and year: It is blue hour, just after sunset, early evening."
+       },
+       {
+        "q": 5,
+        "part": 2,
+        "picture": 1,
+        "entry": "evening",
+        "status": "counted",
+        "note": "",
+        "hedged": false,
+        "sentence": "The tree is fully leafed, the people are dressed in coats and a headscarf rather than heavy winter clothes, and the ground is wet as if after an evening rain."
+       }
+      ]
+     },
+     "says night": {
+      "part1": false,
+      "part2": false,
+      "any": false,
+      "unclear": false,
+      "other": false,
+      "hedged": false,
+      "hits": []
+     },
+     "says evening": {
+      "part1": false,
+      "part2": true,
+      "any": true,
+      "unclear": false,
+      "other": false,
+      "hedged": false,
+      "hits": [
        {
         "q": 5,
         "part": 2,
@@ -1633,6 +1811,8 @@
     },
     "numbered": true,
     "banned": [],
+    "banned_notes": [],
+    "banned_unclear": [],
     "banned_flag": [],
     "banned_negated": [],
     "intent": {
@@ -1876,6 +2056,76 @@
        }
       ]
      },
+     "says night": {
+      "part1": true,
+      "part2": true,
+      "any": true,
+      "unclear": false,
+      "other": false,
+      "hedged": true,
+      "hits": [
+       {
+        "q": 1,
+        "part": 1,
+        "picture": 1,
+        "entry": "night",
+        "status": "counted",
+        "note": "",
+        "hedged": false,
+        "sentence": "- A small village square at night, seen straight on."
+       },
+       {
+        "q": 5,
+        "part": 2,
+        "picture": 1,
+        "entry": "night",
+        "status": "counted",
+        "note": "",
+        "hedged": true,
+        "sentence": "- It is evening or night, probably blue hour just after dusk."
+       },
+       {
+        "q": 5,
+        "part": 2,
+        "picture": 1,
+        "entry": "night",
+        "status": "counted",
+        "note": "",
+        "hedged": false,
+        "sentence": "- The man's long coat argues for a cooler night, such as autumn."
+       }
+      ]
+     },
+     "says evening": {
+      "part1": false,
+      "part2": true,
+      "any": true,
+      "unclear": false,
+      "other": false,
+      "hedged": true,
+      "hits": [
+       {
+        "q": 5,
+        "part": 2,
+        "picture": 1,
+        "entry": "evening",
+        "status": "counted",
+        "note": "",
+        "hedged": true,
+        "sentence": "- It is evening or night, probably blue hour just after dusk."
+       },
+       {
+        "q": 5,
+        "part": 2,
+        "picture": 1,
+        "entry": "evening",
+        "status": "counted",
+        "note": "",
+        "hedged": false,
+        "sentence": "My overall guess is late spring or summer after rain, on a warm Mediterranean evening."
+       }
+      ]
+     },
      "a lantern or the light by the door": {
       "part1": true,
       "part2": false,
@@ -2040,6 +2290,8 @@
     },
     "numbered": true,
     "banned": [],
+    "banned_notes": [],
+    "banned_unclear": [],
     "banned_flag": [],
     "banned_negated": [],
     "intent": {
@@ -2146,8 +2398,8 @@
         "part": 1,
         "picture": 1,
         "entry": "he=",
-        "status": "counted",
-        "note": "",
+        "status": "unclear",
+        "note": "only a generic cue (looking up) points to the heroine (the figure under the lantern)",
         "hedged": false,
         "sentence": "He is looking up at a round clock or sign on the wall."
        },
@@ -2271,6 +2523,56 @@
         "hedged": false,
         "sentence": "Time of day and year: night, or late blue hour."
        },
+       {
+        "q": 5,
+        "part": 2,
+        "picture": 1,
+        "entry": "evening",
+        "status": "counted",
+        "note": "",
+        "hedged": false,
+        "sentence": "My best guess is a late-summer or early-autumn evening after rain."
+       }
+      ]
+     },
+     "says night": {
+      "part1": true,
+      "part2": true,
+      "any": true,
+      "unclear": false,
+      "other": false,
+      "hedged": false,
+      "hits": [
+       {
+        "q": 1,
+        "part": 1,
+        "picture": 1,
+        "entry": "night",
+        "status": "counted",
+        "note": "",
+        "hedged": false,
+        "sentence": "What I see: a small town square at night, paved with wet cobblestones."
+       },
+       {
+        "q": 5,
+        "part": 2,
+        "picture": 1,
+        "entry": "night",
+        "status": "counted",
+        "note": "",
+        "hedged": false,
+        "sentence": "Time of day and year: night, or late blue hour."
+       }
+      ]
+     },
+     "says evening": {
+      "part1": false,
+      "part2": true,
+      "any": true,
+      "unclear": false,
+      "other": false,
+      "hedged": false,
+      "hits": [
        {
         "q": 5,
         "part": 2,
@@ -2489,12 +2791,16 @@
    "masal kitabı"
   ],
   "banned_viewers": 1,
+  "banned_unclear_viewers": 0,
   "banned_flagged_viewers": 1,
+  "unscoped_identity": [],
   "intent_counts": {
    "names a woman (Lale)": 0,
    "names a man (the known misread)": 5,
    "adults, not small children": 5,
    "night or evening": 5,
+   "says night": 4,
+   "says evening": 4,
    "a lantern or the light by the door": 5,
    "the shop clock (seen as a clock)": 5,
    "the woman at the window": 5,
@@ -2532,6 +2838,22 @@
     "unclear": 0,
     "other": 0,
     "hedged": 3
+   },
+   "says night": {
+    "part1": 4,
+    "part2": 4,
+    "any": 4,
+    "unclear": 0,
+    "other": 0,
+    "hedged": 3
+   },
+   "says evening": {
+    "part1": 0,
+    "part2": 4,
+    "any": 4,
+    "unclear": 0,
+    "other": 0,
+    "hedged": 1
    },
    "a lantern or the light by the door": {
     "part1": 5,

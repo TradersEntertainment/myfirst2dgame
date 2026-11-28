@@ -2,8 +2,10 @@
 
 The five real answers (pipeline/judge/fixtures/blind_kf1/V1..V5.txt, verbatim copies of
 previews/judge/blind_kf1/answers/) are the regression test; the expected numbers are the human recorder's
-hand-count (docs/design/DIRECTOR_NOTES.md section 16): woman for the heroine 0/5, man 5/5, adults 5/5, night 5/5,
-lantern 5/5, clock 5/5 (four hedged), the neighbour at the window 5/5, nobody says dawn or morning.
+hand-count (docs/design/DIRECTOR_NOTES.md section 16) and the second verifier's: woman for the heroine 0/5, man 5/5,
+adults 5/5, night OR evening 5/5 (night alone 4/5, evening alone 4/5), lantern 5/5, clock 5/5 (four hedged), the
+neighbour at the window 5/5, nobody says dawn or morning. The verifier's fooling answers
+(pipeline/judge/fixtures/blind_adversarial/) must each fail loudly or score right (TestVerifierAnswers).
 
     cd pipeline && /opt/sunturn/venv/bin/python -m unittest tests.test_judge_blind
 """
@@ -21,13 +23,15 @@ sys.path.insert(0, PIPE)
 from judge import blind, sheet  # noqa: E402
 
 FIX = os.path.join(PIPE, "judge", "fixtures", "blind_kf1")
+ADV = os.path.join(PIPE, "judge", "fixtures", "blind_adversarial")
 INTENT = os.path.join(PIPE, "judge", "intents", "kf1_a_frame.json")
 LEGACY = os.path.join(FIX, "intent_legacy.json")
 WOMAN, MAN = "names a woman (Lale)", "names a man (the known misread)"
 ADULT, NIGHT = "adults, not small children", "night or evening"
 LANTERN, CLOCK = "a lantern or the light by the door", "the shop clock (seen as a clock)"
 WINDOW, DAWN = "the woman at the window", "says dawn or morning (the intended hour is before dawn)"
-HAND = {WOMAN: 0, MAN: 5, ADULT: 5, NIGHT: 5, LANTERN: 5, CLOCK: 5, WINDOW: 5, DAWN: 0}
+NIGHT_ONLY, EVENING_ONLY = "says night", "says evening"
+HAND = {WOMAN: 0, MAN: 5, ADULT: 5, NIGHT: 5, NIGHT_ONLY: 4, EVENING_ONLY: 4, LANTERN: 5, CLOCK: 5, WINDOW: 5, DAWN: 0}
 
 
 def real_answers():
@@ -141,6 +145,33 @@ class TestRealRound(unittest.TestCase):
         finally:
             shutil.rmtree(d)
 
+    def test_unscoped_identity_mark_is_refused(self):
+        # second pass, verifier finding 4: the task's own command (no --intent, the round's unscoped intent.json)
+        # printed woman 5/5 from sentences about the neighbour. Now: no tally, a failing check, exit 1.
+        d = make_round(real_answers())
+        try:
+            shutil.copy(LEGACY, os.path.join(d, "intent.json"))
+            out, sh = blind.score_sheet(d)
+            self.assertEqual(sorted(out["unscoped_identity"]), sorted([WOMAN, MAN]))
+            self.assertIsNone(out["intent_counts"][WOMAN])
+            self.assertIsNone(out["intent_counts"][MAN])
+            self.assertIn("blind.identity_unscoped", {c["key"] for c in sh.failed})
+            checks = {c["key"]: c for c in sh.checks}
+            self.assertIsNone(checks["blind.woman_part1"]["value"])
+            self.assertIn("REFUSED", "\n".join(sh.infos))
+            self.assertFalse(any(("5/5" in t and WOMAN in t) for t in sh.infos))
+            self.assertEqual(blind.main(["score", "--results", d]), 1)
+            self.assertEqual(out["intent_counts"][ADULT], 5)            # the other marks still score
+        finally:
+            shutil.rmtree(d)
+
+    def test_night_alone_and_evening_alone(self):
+        # verifier finding 5: 'night' was the merged night-or-evening mark; V3 never says night, V2 never evening
+        rows = {r["viewer"]: r for r in self.out["rows"]}
+        self.assertFalse(rows["V3"]["intent"][NIGHT_ONLY]["any"])
+        self.assertFalse(rows["V2"]["intent"][EVENING_ONLY]["any"])
+        self.assertIn("MERGED", "\n".join(self.sheet.infos))
+
     def test_command_exits_nonzero_on_a_failing_sheet(self):
         self.assertEqual(blind.main(["score", "--results", self.dir, "--intent", INTENT]), 1)
 
@@ -165,14 +196,18 @@ class TestSplitter(unittest.TestCase):
         self.assertEqual([g[0] for g in got], [1, 2, 5, 6])
         got, info = self.q("1.1 a\n1.2 b\n2.5 night\n2.6 a man\n")        # part.question (viewer 4)
         self.assertEqual([g[0] for g in got], [1, 2, 5, 6])
-        got, info = self.q("1.1 a\n1.5 b\n2.1 c\n2.5 d\n", pics=2)          # two pictures
-        self.assertEqual(got, [(1, 1), (5, 1), (1, 2), (5, 2)])
+        got, info = self.q("1.1 a\n1.2 b\n1.5 c\n1.6 d\n2.1 e\n2.2 f\n2.5 g\n2.6 h\n", pics=2)   # two pictures
+        self.assertEqual(got, [(1, 1), (2, 1), (5, 1), (6, 1), (1, 2), (2, 2), (5, 2), (6, 2)])
         self.assertTrue(info["ok"])
+        got, info = self.q("1.1 a\n1.2 b\n1.5 c\n1.6 d\n2.1 e\n", pics=2)   # picture 2 barely answered
+        self.assertFalse(info["ok"])
+        self.assertIn("picture 2", info["reason"])
 
     def test_picture_comma_question(self):
-        got, info = self.q("Picture 1, question 1: a street\nPicture 1, question 6: a woman\n"
-                           "Resim 1 / Soru 7: yetişkinler\n")
-        self.assertEqual([g[0] for g in got], [1, 6, 7])
+        got, info = self.q("Picture 1, question 1: a street\nPicture 1, question 2: the lamp\n"
+                           "Picture 1, question 6: a woman\nResim 1 / Soru 7: yetişkinler\n")
+        self.assertEqual([g[0] for g in got], [1, 2, 6, 7])
+        self.assertTrue(info["ok"])
 
     def test_letters(self):
         got, info = self.q("a) a street\nb) the lamp\nc) a game\ne) night\nf) a woman\n")
@@ -243,7 +278,7 @@ class TestScoping(unittest.TestCase):
         self.assertEqual(self.status("The man and the woman are the focal point.", MAN), ["unclear"])
 
     def test_unclear_is_never_a_pass(self):
-        d = make_round(["1. The woman is small.\n2. She is hard to read.\n6. A woman.\n"] * 5,
+        d = make_round(["1. The woman is small.\n2. She is hard to read.\n3. A game.\n4. Yes.\n6. A woman.\n"] * 5,
                        intent={WOMAN: scoped(WOMAN)})
         try:
             out, sh = blind.score_sheet(d)
@@ -255,7 +290,8 @@ class TestScoping(unittest.TestCase):
 
     def test_a_true_pass_shows_its_sentence(self):
         s = "A young woman in a long coat stands under the lantern, looking up."
-        d = make_round(["1. %s\n6. A woman.\n7. Adults.\n" % s] * 5, intent={WOMAN: scoped(WOMAN)})
+        d = make_round(["1. %s\n2. The lantern.\n3. A game.\n6. A woman.\n7. Adults.\n" % s] * 5,
+                       intent={WOMAN: scoped(WOMAN)})
         try:
             out, sh = blind.score_sheet(d)
             self.assertEqual(out["intent_parts"][WOMAN]["part1"], 5)
@@ -274,7 +310,9 @@ class TestNegationAndBanned(unittest.TestCase):
     def test_negation_scope(self):
         st = lambda t, w: [(h["negated"], h["qualified"]) for h in blind.scan(t, w)]
         self.assertEqual(st("It is not aimed at small children.", ["children"]), [(True, False)])
-        self.assertEqual(st("Nothing in it is aimed at small children.", ["children"]), [(True, False)])
+        # 'nothing' five words back: its scope is not parsed, so the hit is unclear (shown), not negated
+        self.assertEqual([h["negation"] for h in blind.scan("Nothing in it is aimed at small children.", ["children"])],
+                         ["unclear"])
         self.assertEqual(st("so older kids could enjoy it", ["kids="]), [(False, True)])
         self.assertEqual(st("with nothing childish, bright or cartoonish", ["cartoonish"]), [(True, False)])
         self.assertEqual(st("It is not frightening, and made for kids.", ["kids="]), [(False, False)])
@@ -287,7 +325,7 @@ class TestNegationAndBanned(unittest.TestCase):
         self.assertEqual(cls("It is made for small children."), ["negated"])      # never a credit
 
     def test_older_kids_is_a_flag_not_a_fail(self):
-        d = make_round(["1. A street.\n3. A game.\n7. It is not frightening, so older kids could enjoy it, "
+        d = make_round(["1. A street.\n2. The lamp.\n3. A game.\n5. Night.\n7. It is not frightening, so older kids could enjoy it, "
                         "but it is not aimed at small children.\n"])
         try:
             out, sh = blind.score_sheet(d)
@@ -312,6 +350,173 @@ class TestNegationAndBanned(unittest.TestCase):
 
     def test_old_key_lists_are_extended(self):
         self.assertIn("fairy-tale", blind.banned_list("frame", ["masal"]))
+
+
+def adv(name):
+    return open(os.path.join(ADV, name + ".txt"), encoding="utf-8").read()
+
+
+class TestVerifierAnswers(unittest.TestCase):
+    """Second pass: the independent verifier's fooling answers (fixtures/blind_adversarial/, verbatim). Each
+    passed silently before; each must now fail loudly or be scored right."""
+
+    def score_one(self, text):
+        d = make_round([text])
+        try:
+            out, sh = blind.score_sheet(d, INTENT)
+            code = blind.main(["score", "--results", d, "--intent", INTENT])
+            return out, sh, code
+        finally:
+            shutil.rmtree(d)
+
+    def assert_loud(self, out, sh, code, reason_part):
+        r = out["rows"][0]
+        self.assertFalse(r["split"]["ok"])
+        self.assertIn(reason_part, r["split"]["reason"])
+        self.assertEqual(out["split_failures"], ["V1"])
+        self.assertIn("blind.split_failures", {c["key"] for c in sh.failed})
+        self.assertTrue(any("COULD NOT SPLIT" in t for t in sh.infos))
+        self.assertEqual(code, 1)
+        for name in HAND:
+            self.assertFalse(r["intent"][name]["any"], name)          # nothing of it is counted
+
+    def test_a1_unknown_numbering_short_answer(self):
+        # 'A1:' .. 'A8:' (under 600 characters) with a '1.' / '2.' list inside A6: was split [1, 2], and
+        # 'a young woman under the lantern' (an answer to question 6) passed as an unprompted Part 1 woman
+        out, sh, code = self.score_one(adv("A1"))
+        self.assert_loud(out, sh, code, "does not read")
+        self.assertIn("A1:", out["rows"][0]["split"]["reason"])
+
+    def test_a2_spelled_numbering_long_answer(self):
+        out, sh, code = self.score_one(adv("A2"))
+        self.assert_loud(out, sh, code, "does not read")
+
+    def test_b_a_woman_in_a_doorway_is_not_the_heroine(self):
+        # the heroine is 'a man in a long coat'; 'A woman stands in the doorway of the left house.' was COUNTED
+        # for the heroine because 'stands' and 'doorway' were cues
+        out, sh, code = self.score_one(adv("B"))
+        r = out["rows"][0]
+        self.assertTrue(r["split"]["ok"])
+        self.assertFalse(r["intent"][WOMAN]["any"])
+        st = [(h["status"], h["sentence"]) for h in r["intent"][WOMAN]["hits"]]
+        self.assertIn(("unclear", "A woman stands in the doorway of the left house."), st)
+        self.assertIn("blind.woman_part1", {c["key"] for c in sh.failed})
+        self.assertTrue(r["intent"][MAN]["any"])
+        self.assertEqual(code, 1)
+
+    def test_b_with_a_strong_cue_is_still_unclear_when_the_viewer_says_man(self):
+        # the same viewer calls the heroine a man: a 'woman in a long coat' elsewhere cannot count for her
+        t = adv("B").replace("A woman stands in the doorway of the left house.",
+                             "A woman in a long coat stands in the doorway of the left house.")
+        out, sh, code = self.score_one(t)
+        hits = out["rows"][0]["intent"][WOMAN]["hits"]
+        self.assertFalse(out["rows"][0]["intent"][WOMAN]["any"])
+        self.assertTrue(any("calls the same person 'man'" in h["note"] for h in hits), hits)
+
+    def test_c_affirming_negators_do_not_clear_banned_words(self):
+        # 'There is no doubt it is a storybook scene.' / 'Nobody would deny it looks like a toy village.' were
+        # read as negated: blind.banned_viewers was a false PASS
+        out, sh, code = self.score_one(adv("C"))
+        r = out["rows"][0]
+        self.assertEqual(sorted(w for w, _ in r["banned"]), ["storybook", "toy"])
+        neg = sorted(w for w, _ in r["banned_negated"])
+        self.assertEqual(neg, ["cute", "fairy-tale"])               # 'It is not a fairy tale, and nothing ... cute'
+        self.assertEqual(out["banned_viewers"], 1)
+        self.assertIn("blind.banned_viewers", {c["key"] for c in sh.failed})
+        self.assertEqual(code, 1)
+
+    def test_d1_long_blob(self):
+        out, sh, code = self.score_one(adv("D1"))
+        self.assert_loud(out, sh, code, "no question markers")
+
+    def test_d2_short_blob_starting_with_1(self):
+        # one line starting '1.' that answers every question: was split [1] and woman_part1 passed silently
+        out, sh, code = self.score_one(adv("D2"))
+        self.assert_loud(out, sh, code, "only questions [1]")
+
+
+class TestSecondPassRules(unittest.TestCase):
+    def neg(self, text, words):
+        return [h["negation"] for h in blind.scan(text, words)]
+
+    def test_affirming_phrases(self):
+        F = blind.BANNED["frame"]
+        self.assertEqual(self.neg("There is no doubt it is a storybook scene.", F), ["affirmed"])
+        self.assertEqual(self.neg("Nobody would deny it looks like a toy village.", F), ["affirmed"])
+        self.assertEqual(self.neg("Without a doubt a cute little town.", F), ["affirmed"])
+        self.assertEqual(self.neg("Şüphesiz bir masal.", F), ["affirmed"])
+        self.assertEqual(self.neg("It is not a fairy tale.", F), ["negated"])
+        self.assertEqual(self.neg("Bir masal değil.", F), ["negated"])
+
+    def test_far_and_double_negation_are_unclear(self):
+        F = blind.BANNED["frame"]
+        self.assertEqual(self.neg("It is not unlike a storybook.", F), ["unclear"])            # double
+        self.assertEqual(self.neg("Nothing in the street looks like a toy.", F), ["unclear"])
+        self.assertEqual(self.neg("Never would I call this cute.", F), ["unclear"])
+
+    def test_negator_direction_and_special_words(self):
+        self.assertEqual(self.neg("It is made for kids, not adults.", ["kids="]), ["none"])
+        self.assertEqual(self.neg("It looks too cute.", ["cute"]), ["none"])                   # 'too' is not a denial
+        self.assertEqual(self.neg("It is far too dark for kids.", ["kids="]), ["negated"])
+        self.assertEqual(self.neg("It looks rather cute.", ["cute"]), ["none"])
+        self.assertEqual(self.neg("Painterly rather than cartoonish.", ["cartoonish"]), ["negated"])
+
+    def test_an_unclear_banned_negation_counts_against_the_check(self):
+        base = "2. The lamp.\n3. A game.\n5. Night.\n"
+        d = make_round(["1. It is not unlike a storybook.\n" + base])
+        try:
+            out, sh = blind.score_sheet(d, INTENT)
+            self.assertEqual(out["banned_viewers"], 0)
+            self.assertEqual(out["banned_unclear_viewers"], 1)
+            self.assertIn("blind.banned_viewers", {c["key"] for c in sh.failed})
+            self.assertTrue(any("BANNED?" in t for t in sh.infos))
+        finally:
+            shutil.rmtree(d)
+
+    def test_splitter_needs_half_the_questions_at_any_length(self):
+        segs, info = blind.split_answers("1. A woman under the lantern, at night, for adults.\n", 4, 8)
+        self.assertFalse(info["ok"])
+        segs, info = blind.split_answers("1. a\n2. b\n3. c\n5. d\n", 4, 8)
+        self.assertTrue(info["ok"])
+
+    def test_splitter_unknown_schemes(self):
+        for marks in (["(1)", "(2)", "(3)", "(5)"], ["A1:", "A2:", "A3:", "A5:"], ["Cevap 1 -", "Cevap 2 -", "Cevap 3 -",
+                                                                                "Cevap 5 -"],
+                      ["Answer one:", "Answer two:", "Answer three:", "Answer five:"]):
+            t = "\n".join("%s answer %d" % (m, k) for k, m in enumerate(marks))
+            segs, info = blind.split_answers(t, 4, 8)
+            self.assertFalse(info["ok"], marks)
+        # one stray 'Step 1:' inside a well numbered answer is not a scheme
+        t = "1. a\n2. b\nStep 1: the lamp\n3. c\n5. d\n"
+        self.assertTrue(blind.split_answers(t, 4, 8)[1]["ok"])
+
+    def test_splitter_order_and_preamble(self):
+        segs, info = blind.split_answers("1. a\n2. b\n6. c\n3. d\n5. e\n", 4, 8)
+        self.assertFalse(info["ok"])
+        self.assertIn("comes after", info["reason"])
+        pre = "A long preamble that answers everything at once. " * 12
+        segs, info = blind.split_answers(pre + "\n1. a\n2. b\n3. c\n5. d\n", 4, 8)
+        self.assertFalse(info["ok"])
+        self.assertIn("before the first question marker", info["reason"])
+
+    def test_upper_bound_mark_counts_unclear_against_it(self):
+        # 'man' said only with a generic cue is unclear; for '<= 1/5 call her a man' that must not be a pass
+        d = make_round(["1. A man stands by the door.\n2. The lamp.\n3. A game.\n5. Night.\n"] * 5,
+                       intent={MAN: scoped(MAN)})
+        try:
+            out, sh = blind.score_sheet(d)
+            self.assertEqual(out["intent_counts"][MAN], 0)
+            self.assertEqual(out["intent_parts"][MAN]["unclear"], 5)
+            self.assertIn("blind.man_any", {c["key"] for c in sh.failed})
+        finally:
+            shutil.rmtree(d)
+
+    def test_generic_cue_alone_is_unclear(self):
+        spec = scoped(WOMAN)
+        st = lambda t: [blind.classify_hit(h, spec)[0] for h in blind.scan(t, spec["words"])]
+        self.assertEqual(st("A woman stands in the doorway of the left house."), ["unclear"])
+        self.assertEqual(st("A woman stands under the lantern."), ["counted"])
+        self.assertEqual(st("A woman in a hat stands by the door."), ["counted"])
 
 
 class TestSheetWrap(unittest.TestCase):

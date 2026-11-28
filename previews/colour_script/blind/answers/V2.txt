@@ -1,0 +1,42 @@
+viewer 2, Explore agent, 2026-11-28
+I looked at QUESTION.txt, strip.jpg and every image from 1.jpg to 16.jpg. Each one is a simple 3D render of the same small town: a row of white plastered houses with stairs and a garage door, and a tall square tower behind them that has a round clock face in some shots. Hours are my best estimate. Dawn and dusk look alike in these renders, so where I say "evening" it could also be the matching early-morning hour.
+
+PER IMAGE
+1. Night, about 22:00–23:00. The sky is dark with stars, there is a faint warm glow low on the left horizon, and only one or two windows and a couple of wall lamps are lit.
+2. Deep night, about 01:00–02:00. The sky is black-blue with stars, the facades are almost black, and only tiny wall lamps and one light in an open doorway are on.
+3. Midday, about 12:00–13:00. The sky is clear and bright blue and the light is flat and even, with almost no shadows, as if the sun is overhead.
+4. Sunset or dusk, about 19:00–19:30. An orange-pink glow sits low on the left horizon under a violet-blue sky, there are no stars yet, and one street lamp has just come on.
+5. Night, about 23:00–00:00. There are stars, warm wall lamps, one warm window and one bluish (TV-like) window, and dark figures on the stairs.
+6. Late dusk or blue hour, about 20:00–20:30. The sky fades from blue to purple-pink with no stars, while coloured artificial lights (pink and green) light up the walls.
+7. Morning or afternoon, about 10:00–11:00 or 14:00–15:00. The sky is clear blue and there are clear slanting shadows from the roofs and cables on the walls, so the sun is lower than in 3.
+8. Blue hour, about 20:00–20:30. The sky is purple-pink and still bright, but one window is lit and the garage and street lights are on.
+9. Night, about 21:30–22:30. There are stars, a faint orange glow at the horizon, a green lamp by the door, one lit window and a white street light.
+10. Evening night, about 21:00–22:00. There are stars and a remaining orange glow on the horizon, and many windows are warmly lit, so people are home and still awake.
+11. Dusk or before dawn, about 20:30–21:00 or 05:00–05:30. The sky is grey-blue with no stars, the wall lamp and street light are on, and the wet street reflects them.
+12. Golden hour or sunset, about 18:30–19:00 (or about 06:30 at dawn). A warm sun shines low from behind and the side under a pink-violet sky, a lamp glows, and laundry is hanging out.
+13. Night, about 22:00, seen from high above. The sky is dark with faint stars, the sea is black, and rows of windows plus one street lamp are lit.
+14. Late night, about 02:00–03:00. There are stars, almost everything is dark, and only scattered small warm lamps, one lit window and a cold white light on the right remain.
+15. Late afternoon or golden hour, about 17:30–18:30 (or about 07:00), seen from above. A low warm sun turns the rooftops pink-orange and the building sides fall into long blue shadow under a pale lavender sky.
+16. Late afternoon, about 16:00–17:00 (or about 08:00–09:00). The sky is clear blue, warm low-angle light falls on the walls, and large soft shadows from unseen trees fall across them.
+
+GROUPS
+- By time of day:
+  - Full daylight: 3, 7, 16, and 15 from above.
+  - Twilight (sunset, dusk or blue hour): 4, 6, 8, 11, 12.
+  - Night with stars: 1, 2, 5, 9, 10, 13, 14.
+- By shot type:
+  - Wide shots with black letterbox bars where the clock face on the tower is visible: 1, 4, 10. 2 also has a thin bar at the top.
+  - Daytime front views of the same row of houses from the same angle: 3, 7, 16.
+  - Closer street-level views of the stairs and garage area: 2, 5, 6, 8, 9, 11, 12, 14.
+  - Aerial views over the rooftops toward the sea: 13 (night) and 15 (golden hour).
+- Two scenes appear as matched pairs:
+  - 3, 7 and 16 are the same view at different sun positions.
+  - 13 and 15 are the same aerial view at night and at golden hour.
+
+CHANGE FROM START TO END
+The order does not follow the clock. Night, day and twilight are mixed throughout, so it is not one day passing in sequence. What does change is how rich the rendering is:
+- The early images are plainer. 3 is flat and has no shadows, and 1, 2 and 4 are dark, simple silhouettes.
+- Later images add cast shadows (7, then the large soft tree shadows in 16), a wet reflective street (11), hanging laundry and props (12), coloured artificial lights (6, 8, 9), and new aerial views over the sea (13, 15).
+- The letterbox wide shots with the visible clock face appear only up to 10.
+
+Overall the series seems to go from bare, simply lit scenes to more detailed, atmospheric ones, rather than from morning to night.

@@ -1,5 +1,11 @@
 == RULE LOAD: 0 FAIL, 1 WARN ==
 PASS  R38 "the winding drives the dawn" taught at 337 min (after hour five): signed exception: FINALE.md signed 2026-11-28 (DIRECTOR_NOTES 14.3)
+PASS  reasoning rules held at once (hand verbs excluded, merged families once): peak 20 at minute 255, cap 20
+        family F_CELL: the right hour is the hand on their numeral; one hour off, it almost lifts (R12 and its near miss R27: one reading, two outcomes)
+        family F_LAPS: the glass colour says which half of the day; the same numeral waits on the other lap (R07, R22)
+        family F_LIFT: the right hour lifts it, its pool or a held socket calms it, its moving flame leads it home (R13, R14, R18: one rule as the player says it)
+        family F_NEAREST: the nearer flame wins, by as little as a quarter metre (R17, R31)
+        family F_WANT: they reach for evening fire and stop at morning light (R10, R19: one want, its two faces)
       peak active rules: 29 at minute 255; at the end: 26
       hour 1: 16 new (R01 R02 R04 R03 R05 R06 R08 R09 R07 R10 R11 R19 R12 R13 R14 R37)
       hour 2: 8 new (R15 R16 R17 R18 R20 R21 R22 R23)

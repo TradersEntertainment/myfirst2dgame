@@ -206,16 +206,20 @@ def arm_measure(joints, side):
 
 def hem_measure(co, coat_mask, axis_xy=(0.0, 0.0), sectors=24, below=0.9):
     """The coat's lower edge: the lowest coat vertex in each of `sectors` directions about the body
-    axis. Returns the median, the lowest and the highest of those and their spread (how straight it is)."""
+    axis. A direction in which the coat hangs open (its lowest point is far above the rest: the open
+    front) is counted as open, not as hem. Returns the median, lowest and highest of the closed
+    directions and their spread (how straight the hem is)."""
     p = co[coat_mask & (co[:, 2] < below)]
     if not len(p):
         return None
     ang = np.arctan2(p[:, 1] - axis_xy[1], p[:, 0] - axis_xy[0])
     k = np.floor((ang + math.pi) / (2 * math.pi) * sectors).astype(int) % sectors
     lows = np.array([p[k == i, 2].min() for i in range(sectors) if (k == i).any()])
-    return {'hem_m': round(float(np.median(lows)), 4), 'lowest_m': round(float(lows.min()), 4),
-            'highest_m': round(float(lows.max()), 4), 'spread_m': round(float(lows.max() - lows.min()), 4),
-            'sectors_with_coat': int(len(lows))}
+    med = float(np.median(lows))
+    closed = lows[lows < med + 0.08]
+    return {'hem_m': round(float(np.median(closed)), 4), 'lowest_m': round(float(closed.min()), 4),
+            'highest_m': round(float(closed.max()), 4), 'spread_m': round(float(closed.max() - closed.min()), 4),
+            'directions_with_hem': int(len(closed)), 'directions_open': int(len(lows) - len(closed))}
 
 
 def gap_measure(co, coat_mask, leg_mask, hem_z, band=0.05):
@@ -393,40 +397,64 @@ def chin_landmark(co, tri, head_joint, tri_mask=None, reach=0.085):
     return {'pogonion': q.tolist(), 'menton': m.tolist()}
 
 
+def _outline_knee(w, z):
+    """Index of the point of a polyline (w, z) that stands furthest outside the chord between its two
+    ends: the corner of an outline."""
+    p0, p1 = np.array([w[0], z[0]]), np.array([w[-1], z[-1]])
+    ch = p1 - p0
+    L = np.linalg.norm(ch)
+    if L < 1e-9:
+        return None
+    nrm = np.array([ch[1], -ch[0]]) / L                 # to the right of the chord going up: outwards
+    d = (np.stack([w, z], 1) - p0) @ nrm
+    return int(np.argmax(d)), float(d.max())
+
+
 def face_landmarks(co, skin_mask, chin, crown_z, x_mid, y_ear):
     """The jaw's corners (gonial angles), the cheekbones' widest points and the mid-cheeks, from the
     skin vertices of a head. `chin` is the menton, `y_ear` the head joint's y (the ears sit about there).
-    The jaw's corner is looked for outside the neck's own width (measured just under the chin), so the
-    neck below the jaw cannot be taken for it. Returns the landmarks that were found, e.g.
-    {'gonial_l': [...], 'gonial_r': [...], 'zygion_l': ..., 'midcheek_l': ..., 'neck_half_width_m': w}."""
+    The jaw's corner is read off the face's outline as the front sees it: on each side the half-width of
+    the skin by height from the chin up to the cheek, and on that outline the corner, the point that
+    stands furthest outside the straight line from chin to cheek. Returns the landmarks that were found,
+    e.g. {'gonial_l': [...], 'gonial_r': [...], 'zygion_l': ..., 'midcheek_l': ...}."""
     chin = np.asarray(chin, dtype=float)
     Hh = float(crown_z - chin[2])
     k = Hh / 0.22
     p = co[skin_mask]
     out = {}
-    under = (p[:, 2] > chin[2] - 0.022 * k) & (p[:, 2] < chin[2] - 0.006 * k) & (p[:, 1] > chin[1] + 0.035 * k) \
-        & (p[:, 1] < y_ear - 0.004 * k) & (np.abs(p[:, 0] - x_mid) < 0.09 * k)
-    neck_half = float(np.percentile(np.abs(p[under, 0] - x_mid), 97)) if under.sum() > 10 else 0.045 * k
-    out['neck_half_width_m'] = round(neck_half, 4)
+    face = p[(p[:, 1] < y_ear + 0.004 * k) & (p[:, 2] > chin[2] - 0.002) & (p[:, 2] < chin[2] + 0.13 * k)]
+    zs = chin[2] + np.arange(0.006, 0.0781, 0.003) * k
     for side, sx in (('l', 1.0), ('r', -1.0)):
-        lat = sx * (p[:, 0] - x_mid)
-        # the jaw's corner: the lowest, rearmost skin outside the neck's width, below and in front of the ear
-        m = (lat > neck_half + 0.003 * k) & (p[:, 2] > chin[2] + 0.006 * k) & (p[:, 2] < chin[2] + 0.065 * k) \
-            & (p[:, 1] > chin[1] + 0.040 * k) & (p[:, 1] < y_ear + 0.012 * k)
-        if m.sum() >= 3:
-            q = p[m]
-            score = 0.6 * (q[:, 1] - chin[1]) - 1.0 * (q[:, 2] - chin[2]) + 0.3 * sx * (q[:, 0] - x_mid)
-            out['gonial_' + side] = q[int(np.argmax(score))].tolist()
+        lat = sx * (face[:, 0] - x_mid)
+        ws, pts = [], []
+        for zi in zs:
+            m = (np.abs(face[:, 2] - zi) < 0.0025 * k) & (lat > 0.0)
+            if not m.any():
+                ws.append(np.nan)
+                pts.append(None)
+                continue
+            j = int(np.argmax(lat[m]))
+            ws.append(float(lat[m][j]))
+            pts.append(face[m][j])
+        ws = np.array(ws)
+        ok = np.isfinite(ws)
+        if ok.sum() >= 6:
+            idx = np.nonzero(ok)[0]
+            kn = _outline_knee(ws[idx], zs[idx])
+            if kn is not None:
+                out['gonial_' + side] = pts[idx[kn[0]]].tolist()
+                out['jaw_corner_stands_out_mm_' + side] = round(kn[1] * 1000, 1)
         # the cheekbone: the widest skin point at the level under the eyes, in front of the ear
+        latp = sx * (p[:, 0] - x_mid)
         zz = chin[2] + 0.100 * k
-        m = (lat > 0.03 * k) & (np.abs(p[:, 2] - zz) < 0.006 * k) & (p[:, 1] < y_ear - 0.020 * k)
+        m = (latp > 0.03 * k) & (np.abs(p[:, 2] - zz) < 0.006 * k) & (p[:, 1] < y_ear - 0.020 * k)
         if m.sum() >= 3:
             q = p[m]
             z = q[int(np.argmax(sx * (q[:, 0] - x_mid)))]
             out['zygion_' + side] = z.tolist()
             # 2 cm below it, on the skin: the nearest skin vertex to that point at about the same depth
             tgt = z + np.array([0.0, -0.004 * k, -0.020 * k])
-            m2 = (lat > 0.02 * k) & (np.abs(p[:, 2] - tgt[2]) < 0.006 * k) & (p[:, 1] < y_ear - 0.015 * k)
+            m2 = (latp > 0.02 * k) & (np.abs(p[:, 2] - tgt[2]) < 0.006 * k) & (p[:, 1] < y_ear - 0.015 * k)
             if m2.any():
                 q2 = p[m2]
                 out['midcheek_' + side] = q2[int(np.argmin(np.linalg.norm(q2[:, :2] - tgt[:2], axis=1)))].tolist()
@@ -434,10 +462,11 @@ def face_landmarks(co, skin_mask, chin, crown_z, x_mid, y_ear):
 
 
 def soft_push(co, centre, direction, amount, radius, mask=None):
-    """Displacement of every vertex: `amount` metres along `direction` at `centre`, falling smoothly
-    to nothing at `radius`. Returns the (V, 3) displacement (zero outside the mask)."""
+    """Displacement of every vertex: `amount` metres along `direction` at `centre`, falling to nothing
+    at `radius` along a raised cosine (the gentlest bend for a given push). Returns the (V, 3)
+    displacement (zero outside the mask)."""
     d = np.linalg.norm(co - np.asarray(centre, dtype=float), axis=1)
-    w = falloff(d, radius)
+    w = 0.5 * (1.0 + np.cos(np.pi * np.clip(d / float(radius), 0.0, 1.0)))
     if mask is not None:
         w = w * mask
     return w[:, None] * (unit(direction) * float(amount))[None, :]

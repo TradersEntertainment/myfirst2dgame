@@ -78,3 +78,23 @@ Every pass below was looked at. Pictures of early passes are in `/tmp/sunturn-vi
 | (b) 5 layers | 1.6 min | 4.0 min | 5.5 min (8 keys) ; seam film 60 frames at 240: 0.9 min build + ~4 min |
 | (c) 5 layers, 4 sun positions on the near layer | 5.7 min | 11.8 min | 1 min |
 | parallax set (480, overscan 0.6, 8 samples) | ~1.5–4 min each | | 10 s |
+
+---
+
+# Round 2 — after the three critics (2026-11-28, the art director of environments / matte artist)
+
+Earlier finals are kept as `*_before.jpg`. Every picture below was looked at; 1:1 crops were checked for the
+dial, the grave, the flags, the boats, the sight-marks and the crescent. Code: `pipeline/vista/paint.py` (new),
+`compose.py`, `near.py`, `world.py`, `land.py`, `build.py`, `deliver.py`, `run.py`, `sheets.py`, the scene files.
+
+## (a) 05:17 → the poster B′
+1. **A9** (960) camera to a crane 12.5 m over the square's south edge (W (8, −50), eye 173, yaw 2°, pitch 3.5°):
+   the tower whole — belfry, cap, finial — with sky above, a third from the left. Quarter in two values,
+   Kuwahara ×2, dial region lifted to pale enamel, a cold rim on the moon side.
+2. **A10** (960) a dark smoky band along the quarter's skyline read as a far ridge: it was the sahur smoke of
+   ~30 % of the chimneys merging on the wind → 5 % of the chimneys (five or six plumes). Clouds now take
+   `cover` as the frame's fraction and are never darker than the sky behind them (`min_rel`).
+3. **A11** (1920) the square's young plane was a low-poly umbrella in the bottom-right corner → left out of the
+   poster (it stays in KF1). **The fresh grave's marker had a crossbar — it read as a cross on a Muslim grave** →
+   a plain raw-wood plank at the head and a low one at the foot; the marker lifted as the moon catches it.
+   1:1: the dial reads 5:17 (hour hand just past the 5, minute hand on the 17th mark).

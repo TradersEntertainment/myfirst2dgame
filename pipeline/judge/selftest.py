@@ -126,9 +126,10 @@ def cases(out):
     return res
 
 
-# the hand-count of the first real blind round (KF1 A, 2026-11-28), read by a human recorder
+# the hand-count of the first real blind round (KF1 A, 2026-11-28), read by a human recorder and, in the second
+# pass, by an independent verifier (night alone 4/5, evening alone 4/5; the merged mark 5/5)
 KF1_HAND = {"names a woman (Lale)": 0, "names a man (the known misread)": 5, "adults, not small children": 5,
-            "night or evening": 5, "a lantern or the light by the door": 5, "the shop clock (seen as a clock)": 5,
+            "night or evening": 5, "says night": 4, "says evening": 4, "a lantern or the light by the door": 5, "the shop clock (seen as a clock)": 5,
             "the woman at the window": 5, "says dawn or morning (the intended hour is before dawn)": 0}
 
 
@@ -145,7 +146,9 @@ def blind_round(answers, key, folder):
 
 
 def blind_cases(out, rec):
-    """Two blind cases: the real KF1 A round against its hand-count, and a planted unsplittable answer."""
+    """Blind cases: the real KF1 A round against its hand-count, a planted unsplittable answer, and four of the
+    second-pass verifier's fooling answers (unknown numbering, a woman in a doorway, affirming negators, a short
+    blob)."""
     fx_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures", "blind_kf1")
     intent = os.path.join(os.path.dirname(os.path.abspath(__file__)), "intents", "kf1_a_frame.json")
     answers = [open(os.path.join(fx_dir, "V%d.txt" % k), encoding="utf-8").read() for k in range(1, 6)]
@@ -160,6 +163,15 @@ def blind_cases(out, rec):
     d = blind_round([blob] + answers[1:], key, os.path.join(out, "blind_planted_blob"))
     sc2, sh2 = blind.score_sheet(d, intent)
     rec("blind_planted_blob", sh2, True, "blind.split_failures", sc2["split_failures"])
+    # the second-pass verifier's fooling answers (fixtures/blind_adversarial/): each must fail its named check
+    adv = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures", "blind_adversarial")
+    for name, check in (("A1", "blind.split_failures"), ("B", "blind.woman_part1"), ("C", "blind.banned_viewers"),
+                        ("D2", "blind.split_failures")):
+        t = open(os.path.join(adv, name + ".txt"), encoding="utf-8").read()
+        d = blind_round([t], key, os.path.join(out, "blind_verifier_" + name))
+        sc3, sh3 = blind.score_sheet(d, intent)
+        rec("blind_verifier_" + name, sh3, True, check, "woman %s, banned %d, split %s" % (
+            sc3["intent_counts"]["names a woman (Lale)"], sc3["banned_viewers"], sc3["split_failures"]))
     return [("blind_kf1_hand_count", "agree", "-", {k[:12]: v for k, v in sc["intent_counts"].items()}, agree)]
 
 
