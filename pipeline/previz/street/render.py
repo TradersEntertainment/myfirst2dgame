@@ -29,24 +29,27 @@ LIGHTS = {
         sky_strength=0.4,            # the street sits in the hill's shadow: less of the sky reaches it
         sun_hex='#FF8F5E', sun_lux=2600.0, sun_angle=0.55,
         occluder=(10.5, 0.14),        # western houses/hill: top height = a + b * z (S), at x = -120
-        exposure=1.0 / 200.0, sky_cam=0.35,
+        exposure=1.0 / 260.0, sky_cam=0.35,
         lamps_on=True, windows='dusk', lantern=True, smoke=True,
         fog=dict(density=0.0028, start=24.0, hex='#C9A898', top_hex='#8E9AB0', level=0.8),
         grade=dict(shadow='#2B2A3C', shadow_amt=0.12, high='#FFE9D2', high_amt=0.06, sat=0.95, contrast=1.06),
         sky_tint=dict(low_left='#F79A6A', amt=0.85, top_hex='#6F80BC', top_amt=0.45, top_dark=0.55),
+        clouds=dict(seed=4, thr=0.8, amt=0.55, y=0.14, half=0.16, lit='#F6A386', shade='#7E7894', gain=1.15),
     ),
     'varis': dict(
-        sky_strength=1.0,
-        moon_hex='#C9D6E8', moon_lux=0.12, moon_angle=0.52,
-        exposure=1.0 / 0.012,
+        sky_strength=2.6,
+        moon_hex='#D6DCE6', moon_lux=0.12, moon_angle=0.52,
+        moon_art=(128.0, 48.0),     # (az, alt): the true moon stands at az 100, alt 57 (grazing on the fronts);
+                                    # turned 28 deg toward the camera so its silver reaches the walls
+        exposure=36.0, sky_cam=3.0, practical_scale=1.0 / 9000.0,
         lamps_on=True, windows='dawn', lantern=True, smoke=False,
         fog=dict(density=0.004, start=24.0, hex='#5B6A80', top_hex='#3A465A', level=0.8),
-        grade=dict(shadow='#1B2230', shadow_amt=0.1, high='#F2F4FF', high_amt=0.03, sat=0.9, contrast=1.04),
-        sky_tint=dict(low_right='#9AA6B8', amt=0.35, top_hex='#6E7EA0', top_amt=0.2, top_dark=0.5),
+        grade=dict(shadow='#1B2230', shadow_amt=0.08, high='#F2F4FF', high_amt=0.03, sat=0.8, contrast=1.06),
+        sky_tint=dict(low_right='#C4C2C6', amt=0.75, low_span=0.13, top_hex='#5E6E92', top_amt=0.25, top_dark=0.55),
     ),
 }
 
-CAM = dict(x=0.0, h=2.0, dist=21.0, vfov=24.7, sensor=36.0, fstop=2.8, ground_frac=0.84)
+CAM = dict(x=0.0, h=2.0, dist=21.0, vfov=24.7, sensor=36.0, fstop=2.8, ground_frac=0.88)
 
 
 def camera(bpy, Vector):
@@ -90,29 +93,49 @@ def build_scene(light, args):
     dev = C.setup_device(bpy, sc)
     print('[street] device', dev, flush=True)
     obs = {}
+    PIECES_H = {k: v['bbox_after_m'][2] for k, v in C.load_pieces().items()}
     for name, pid, pos, yaw, scale in L.PIECES:
-        obs[name] = B.piece(pid, name, pos, yaw, scale, unique=name in ('cumba', 'grocer', 'bakery', 'teahouse',
-                                                                         'plaster', 'stone', 'lamp', 'tower'))
+        hgt = None
+        if isinstance(pos[1], tuple):
+            sy = scale if isinstance(scale, (int, float)) else scale[2]
+            hgt = PIECES_H[pid] * abs(sy)
+        obs[name] = B.piece(pid, name, L.resolve(pos, hgt), yaw, scale,
+                            unique=name in ('cumba', 'grocer', 'bakery', 'teahouse', 'stone', 'lamp', 'tower') + L.FAR_LIT)
+    for i, (pid, pos, yaw, scale) in enumerate(L.scatter()):
+        x, y, z = L.resolve(pos)
+        y = L.cap_top(x, z, y, PIECES_H[pid] * scale)
+        B.piece(pid, 'far_%03d' % i, (x, y, z), yaw, scale)
     rng = random.Random(7)
     # ---- ground: cobbled lane, kerb and gutter, the terrace and the hill ------------------------------
     cob = B.mat_cobble('cobble', 7.0, wet=(0.95, 1.45, 0.25))
     g = B.quad('lane', [(-40, 0, -14), (40, 0, -14), (40, 0, 5.2), (-40, 0, 5.2)], cob)
-    kerb_m = B.mat_simple('kerb', '#7D776E', 0.8)
-    B.box('kerb', (0.0, 0.06, 2.0), (80, 0.12, 0.9), kerb_m)
+    kerb_m = B.mat_plaster('kerb', '#5E5850', stain='#38342E', scale=3.0)
+    kr = random.Random(21)
+    x = -40.0
+    while x < 40.0:                      # worn kerb stones of uneven length, a few missing or sunk
+        ln = kr.uniform(0.45, 1.1)
+        if kr.random() > 0.08:
+            B.box('kerb_%.1f' % x, (x + ln / 2, 0.05 + kr.uniform(-0.02, 0.02), 1.62 + kr.uniform(-0.03, 0.03)),
+                  (ln - 0.03, 0.1, 0.22), kerb_m, rot_deg=kr.uniform(-1.5, 1.5))
+        x += ln
+    B.box('pavement', (0.0, 0.045, 2.1), (80, 0.09, 0.8), B.mat_cobble('pavecob', 9.0))
     gut = B.mat_simple('gutter', '#262422', 0.06)
     B.box('gutter', (0.0, 0.004, 1.25), (80, 0.01, 0.34), gut)
     for i, (px, pz, rx, rz) in enumerate(((-2.6, -1.2, 1.1, 0.35), (1.9, 0.3, 0.7, 0.22), (5.8, -3.0, 1.4, 0.45))):
         B.puddle('puddle%d' % i, (px, pz), (rx, rz), gut, seed=i)
-    B.leaves('leaves', 420, (-11.0, 11.0), (-5.5, 1.5), seed=5)
+    B.leaves('leaves', 260, (-11.0, 11.0), (-5.5, 1.0), seed=5, size=(0.08, 0.16))
+    B.leaves('leaves_gutter', 340, (-11.0, 11.0), (0.95, 1.5), y=0.016, seed=6, size=(0.08, 0.15))
+    B.leaves('leaves_tree', 160, (5.5, 10.0), (-4.0, -1.0), seed=7, size=(0.09, 0.17))
     B.leaves('leaves_kerb', 160, (-11.0, 11.0), (1.45, 2.45), y=0.125, seed=9)
     crate_m = B.mat_simple('crate', '#7A5A3A', 0.8)
-    fruit = {'#D9822B': 'oranges', '#B8322A': 'pomegranates', '#C9B25A': 'quinces'}
-    for i, (cx, cy) in enumerate(((6.55, 0.27), (7.05, 0.27), (6.8, 0.6))):
-        B.box('crate%d' % i, (cx, 0.12 + cy - 0.27 + 0.15, 2.05), (0.46, 0.3, 0.34), crate_m)
-        c = list(fruit)[i]
-        B.box('fruit%d' % i, (cx, 0.12 + cy - 0.27 + 0.31, 2.05), (0.4, 0.04, 0.28), B.mat_simple('fruit%d' % i, c, 0.5))
-    hill_m = B.mat_plaster('hill', '#5D5440', stain='#3E3B2C', scale=0.08)
-    B.terrain('hill', hill_m, height=L.ground_y, z=(4.6, 420.0))
+    fruit = ['#B5702C', '#8E2A22', '#B19A4C']           # oranges, pomegranates, quinces (muted by the dusk)
+    for i, (cx, cy) in enumerate(((6.55, 0.0), (7.05, 0.0), (6.8, 0.31))):
+        B.box('crate%d' % i, (cx, 0.12 + cy + 0.15, 2.05), (0.46, 0.3, 0.34), crate_m)
+        B.produce('fruit%d' % i, (cx, 0.12 + cy + 0.3, 2.05), (0.42, 0.3), fruit[i], seed=i)
+    hill_m = B.mat_plaster('hill', '#4E4A3A', stain='#262A1E', scale=0.6)
+    B.terrain('hill', hill_m, height=L.ground_y, z=(4.6, 820.0), nx=96, nz=90)
+    ridge_m = B.mat_simple('ridge', '#2F3430', 0.95)
+    B.ridge('mountain', L.ridge_y, 720.0, ridge_m)
     # fill walls that close the gaps between generated pieces (nothing may read as a cut)
     wall_a = B.mat_plaster('fillwall', '#CFC3AE', stain='#8C7E68', scale=1.2)
     B.box('terrace_wall', (0.0, 1.55, 8.4), (80, 3.1, 0.4), B.mat_plaster('terrace', '#9C9282', stain='#5E5648', scale=0.6))
@@ -173,6 +196,9 @@ def build_scene(light, args):
             o.visible_glossy = False
     else:
         moon = facts['moon']['scene']
+        if Lx.get('moon_art'):
+            az, alt = (math.radians(v) for v in Lx['moon_art'])
+            moon = [math.sin(az) * math.cos(alt), math.sin(alt), math.cos(az) * math.cos(alt)]
         ld = bpy.data.lights.new('moon', 'SUN')
         ld.energy = Lx['moon_lux']
         ld.color = srgb(Lx['moon_hex'])
@@ -182,6 +208,21 @@ def build_scene(light, args):
         d = Vector((moon[0], moon[2], moon[1])).normalized()
         so.rotation_euler = (-d).to_track_quat('-Z', 'Y').to_euler()
     windows_and_lamps(bpy, B, L, obs, fx, Lx, light)
+    k = Lx.get('practical_scale')
+    if k:
+        # the same flames, seen by an eye adapted to moonlight: every practical light and emitter scaled
+        for o in sc.objects:
+            if o.type == 'LIGHT' and o.data.type != 'SUN':
+                o.data.energy *= k
+        for m in bpy.data.materials:
+            if m.node_tree:
+                for n in m.node_tree.nodes:
+                    if n.bl_idname == 'ShaderNodeEmission':
+                        n.inputs['Strength'].default_value *= k
+                        for l in list(n.inputs['Strength'].links):
+                            mm = l.from_node
+                            if mm.bl_idname == 'ShaderNodeMath':
+                                mm.inputs[1].default_value *= k
     camera(bpy, Vector)
     # ---- render settings ------------------------------------------------------------------------
     sc.cycles.samples = C.samples(args.samples)
@@ -195,6 +236,7 @@ def build_scene(light, args):
     sc.cycles.transmission_bounces = 4
     sc.cycles.transparent_max_bounces = 12
     sc.cycles.volume_bounces = 0
+    sc.cycles.volume_step_rate = 2.0
     sc.cycles.sample_clamp_indirect = 10.0
     sc.cycles.light_sampling_threshold = 0.01
     sc.render.resolution_x = args.size
@@ -249,8 +291,7 @@ def windows_and_lamps(bpy, B, L, obs, fx, Lx, light):
             ('cumba', (-1.78, 3.78, -0.82, 5.02), '#E8C9A0', dict(hex='#FFB466', watts=14000), ('r', 0.35, '#E9D7B8'), 0.0),
             ('grocer', (-1.15, 0.45, 2.3, 1.75, 'flush'), '#D9DED8', None, None, 0.0),       # shutter half up: the shop
             ('cumba', (0.82, 3.68, 1.62, 5.02, 'bay'), '#E6C08E', dict(hex='#FFA858', watts=12000), ('l', 0.3, '#E2CDB0'), 0.0),
-            ('stone', (-2.75, 4.25, -1.75, 5.85), '#3A4660', None, ('l', 0.3, '#B9C4D8'), 0.0),   # television
-            ('stone', (1.55, 4.25, 2.55, 5.85), '#E9CFA8', dict(hex='#FFB870', watts=11000), ('r', 0.3, '#D8C3A3'), 0.0),
+            ('stone', (1.55, 4.25, 2.55, 5.85), '#3A4660', None, ('l', 0.3, '#B9C4D8'), 0.0),   # television
             ('teahouse', (-2.95, 0.35, 2.95, 3.35), '#D6B58C', dict(hex='#FFC27A', watts=22000), None, 0.0),
         ]
     wins += [
@@ -279,7 +320,7 @@ def windows_and_lamps(bpy, B, L, obs, fx, Lx, light):
                     c = rng_choice(['#B33A2A', '#E0C14A', '#3C6E9A', '#D8D2C4', '#6E8A3A'], k * 100 + j * 10 + q)
                     B.box('tin_%d_%d' % (j, q), (x0 - 0.2 + q * 0.23, y0 + 0.45 + j * 0.45, zf + free - 0.2),
                           (0.14, 0.18, 0.14), B.mat_simple('tin_' + c, c, 0.45))
-            tube = B.box('fluo', ((x0 + x1) / 2, y1 + 0.55, zf + 1.4), (1.3, 0.04, 0.04), B.mat_emit('fluo', '#E8F4FF', 900.0))
+            tube = B.box('fluo', ((x0 + x1) / 2, y1 + 0.55, zf + free * 0.45), (1.3, 0.04, 0.04), B.mat_emit('fluo', '#E8F4FF', 900.0))
             ld = bpy.data.lights.new('fluo_area', 'AREA')
             ld.shape = 'RECTANGLE'
             ld.size, ld.size_y = 1.3, 0.1
@@ -287,7 +328,7 @@ def windows_and_lamps(bpy, B, L, obs, fx, Lx, light):
             ld.color = srgb('#D8ECFF')
             lo = bpy.data.objects.new('fluo_area', ld)
             bpy.context.scene.collection.objects.link(lo)
-            lo.location = B.S2B(((x0 + x1) / 2, y1 + 0.5, zf + 1.4))
+            lo.location = B.S2B(((x0 + x1) / 2, y1 + 0.5, zf + free * 0.45))
             lo.rotation_euler = (0, 0, 0)            # area lights face -Z (down) by default
             continue
         if wall == '#3A4660':
@@ -304,6 +345,15 @@ def windows_and_lamps(bpy, B, L, obs, fx, Lx, light):
         if li:
             li = dict(li, zfrac=min(0.5, 0.45 * free) / max(free, 0.3))
         objs = B.room('room%d' % k, (x0, y0, x1, y1, zf), (0.35, free), wall, li, curt, shelf=True, seed=k)
+        if obn == 'teahouse':
+            # the kahvehane: tables and chair backs against the light, a hanging lamp
+            dark = B.mat_simple('tea_furn', '#3A2A1E', 0.7)
+            for q in range(7):
+                cx = x0 + 0.4 + q * (x1 - x0 - 0.8) / 6
+                B.box('tea_tab%d' % q, (cx, y0 + 0.72, zf + free * 0.5), (0.6, 0.04, 0.6), dark)
+                B.box('tea_leg%d' % q, (cx, y0 + 0.36, zf + free * 0.5), (0.06, 0.72, 0.06), dark)
+                B.box('tea_chair%d' % q, (cx + 0.38, y0 + 0.62, zf + free * 0.38), (0.4, 0.04, 0.04), dark)
+                B.box('tea_chairb%d' % q, (cx + 0.38, y0 + 0.75, zf + free * 0.38), (0.42, 0.5, 0.03), dark)
         if frost > 0:
             gm = B.mat_glass('steam%d' % k, frost=frost, steam_nits=45.0)
             B.quad('pane%d' % k, [(x0, y0, zf - 0.06), (x1, y0, zf - 0.06), (x1, y1, zf - 0.06), (x0, y1, zf - 0.06)], gm)
@@ -315,11 +365,12 @@ def windows_and_lamps(bpy, B, L, obs, fx, Lx, light):
     gl = B.glow_panes(lamp_ob, (-0.3, -0.3, 3.3, 0.3, 0.3, 3.95), 'lamp_panes')
     if gl is not None:
         gl.data.materials.clear()
-        gl.data.materials.append(B.mat_emit('lamp_glass', '#FFC46E', 450.0 if dusk else 25.0))
+        gl.data.materials.append(B.mat_emit('lamp_glass', '#FFC46E', 450.0 if dusk else 0.0))
         gl.visible_shadow = False
     lx, ly, lz = lamp_ob.matrix_world.translation.x, lamp_ob.matrix_world.translation.z, lamp_ob.matrix_world.translation.y
     if dusk:
-        lamp('lamp_light', (lx, ly + 3.36, lz - 0.02), 6000.0, '#FFB25C', 0.06)
+        lamp('lamp_light', (lx, ly + 3.62, lz), 14000.0, '#FFB25C', 0.06)
+        lamp_ob.visible_shadow = False      # the head is a closed mesh: its flame must reach the street
     else:
         lamp('lamp_light', (lx, ly + 3.62, lz), 0.0, '#FFB25C', 0.06)   # asleep: the post is not lit at 05:17
     # ---- his lantern by the blue door ---------------------------------------------------------------
@@ -329,8 +380,25 @@ def windows_and_lamps(bpy, B, L, obs, fx, Lx, light):
         gl.data.materials.clear()
         gl.data.materials.append(B.mat_emit('lantern_glass', '#FFB860', 380.0))
         gl.visible_shadow = False
-    p = lan.matrix_world @ Vector((0.24, 0.0, -0.12))
-    lamp('lantern_light', (p.x, p.z, p.y), 2600.0 if dusk else 1400.0, '#FFA94D', 0.04)
+    p = lan.matrix_world @ Vector((0.24, -0.12, -0.12))
+    lamp('lantern_light', (p.x, p.z, p.y), 2300.0 if dusk else 1800.0, '#FFA94D', 0.04)
+    # ---- tiny lit windows in the far town by dusk (dark painted window texels, a few cells lit)
+    if dusk:
+        for k, n in enumerate(L.FAR_LIT):
+            B.far_windows(obs[n], 'farwin_%s' % n, seed=k, share=0.16)
+    # ---- the bakery's chimney breathes (thin smoke by dusk; steam-white and straight by dawn)
+    bk = obs['bakery']
+    import numpy as _np
+    co = _np.empty(len(bk.data.vertices) * 3, _np.float32)
+    bk.data.vertices.foreach_get('co', co)
+    co = co.reshape(-1, 3)
+    top = co[co[:, 2].argmax()]
+    tw = bk.matrix_world @ Vector((float(top[0]), float(top[1]), float(top[2])))
+    print('[street] chimney top S', round(tw.x, 2), round(tw.z, 2), round(tw.y, 2), flush=True)
+    if Lx.get('smoke'):
+        B.smoke('smoke', (tw.x, tw.z + 0.05, tw.y), height=4.6, drift=1.4, density=1.2, hexc='#B8B4B6')
+    else:
+        B.smoke('steam', (tw.x, tw.z + 0.05, tw.y), height=4.0, drift=0.3, density=2.0, hexc='#D0D4DC')
     # ---- dials with OUR hands at 5:17 -----------------------------------------------------------------
     dial(bpy, B, obs['tower'], centre_local=(0.05, 9.2), r_cover=0.5, r_hand=0.75, scale=1.0)
 

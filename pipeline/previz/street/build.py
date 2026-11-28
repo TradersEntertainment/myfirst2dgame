@@ -48,8 +48,8 @@ def piece(pid, name, pos, yaw=0.0, scale=1.0, unique=False):
 
 # the generated albedo carries daylight (delit, but bright and saturated): (saturation, value) per piece
 GRADE = {
-    'default': (0.8, 0.78),
-    'env_olive_tree': (0.7, 0.55),
+    'default': (0.78, 0.7),
+    'env_olive_tree': (0.6, 0.38),
     'env_cypress': (0.6, 0.45),
     'env_house_cumba': (0.85, 0.8),
     'sat_shop_clock': (0.7, 0.85),
@@ -516,7 +516,7 @@ def room(name, win_S, size_S, wall_hex, light, curtain=None, shelf=True, seed=0)
 def terrain(name, mat, x=(-160, 160), z=(4.0, 400.0), height=None, nx=64, nz=60, seed=3):
     rng = np.random.default_rng(seed)
     xs = np.linspace(*x, nx + 1)
-    zs = np.linspace(z[0], z[1], nz + 1) ** 1.0
+    zs = z[0] + (z[1] - z[0]) * np.linspace(0, 1, nz + 1) ** 2.2
     ph = rng.uniform(0, 6.28, 6)
     verts = []
     for zz in zs:
@@ -545,8 +545,8 @@ def leaves(name, n, xr, zr, y=0.012, seed=5, size=(0.07, 0.14)):
     bs = nt.nodes.new('ShaderNodeBsdfPrincipled')
     oi = nt.nodes.new('ShaderNodeObjectInfo')
     ramp = nt.nodes.new('ShaderNodeValToRGB')
-    ramp.color_ramp.elements[0].color = (*srgb('#6B4A22'), 1)
-    ramp.color_ramp.elements[1].color = (*srgb('#B8862E'), 1)
+    ramp.color_ramp.elements[0].color = (*srgb('#8A5A26'), 1)
+    ramp.color_ramp.elements[1].color = (*srgb('#D69A3A'), 1)
     e = ramp.color_ramp.elements.new(0.5)
     e.color = (*srgb('#8E5A26'), 1)
     nt.links.new(oi.outputs['Random'], ramp.inputs['Fac'])
@@ -591,3 +591,136 @@ def puddle(name, c, r, mat, seed=0, n=24):
     bpy.context.scene.collection.objects.link(ob)
     me.materials.append(mat)
     return ob
+
+
+def smoke(name, top_S, height=7.0, drift=1.6, width0=0.25, width1=1.3, density=0.9, hexc='#9A9AA2', seed=1):
+    """A thin chimney plume: a volume box whose density is a bending, widening, noisy column."""
+    me = bpy.data.meshes.new(name)
+    bm = bmesh.new()
+    bmesh.ops.create_cube(bm, size=1.0)
+    bm.to_mesh(me)
+    bm.free()
+    ob = bpy.data.objects.new(name, me)
+    bpy.context.scene.collection.objects.link(ob)
+    w = max(width1 * 4.0, drift + width1 * 3.2)
+    ob.scale = (w, w * 0.6, height)
+    ob.location = S2B((top_S[0] + drift / 2, top_S[1] + height / 2, top_S[2]))
+    m = bpy.data.materials.new(name)
+    nt, out = _nodes(m)
+    tc = nt.nodes.new('ShaderNodeTexCoord')
+    sep = nt.nodes.new('ShaderNodeSeparateXYZ')
+    nt.links.new(tc.outputs['Object'], sep.inputs[0])      # object space: -0.5 .. 0.5 on each axis
+    def math_node(op, a=None, b=None):
+        n = nt.nodes.new('ShaderNodeMath')
+        n.operation = op
+        for i, v in enumerate((a, b)):
+            if v is None:
+                continue
+            if isinstance(v, (int, float)):
+                n.inputs[i].default_value = v
+            else:
+                nt.links.new(v, n.inputs[i])
+        return n.outputs[0]
+    t = math_node('ADD', sep.outputs['Z'], 0.5)                            # 0 at the chimney, 1 at the top
+    # axis x (in object units of the box width): starts at the left edge, bends right as it rises
+    x0 = -0.5 + (width1 * 1.2) / w
+    axis = math_node('ADD', math_node('MULTIPLY', math_node('POWER', t, 1.6), drift / w), x0)
+    dx = math_node('MULTIPLY', math_node('SUBTRACT', sep.outputs['X'], axis), w)
+    dy = math_node('MULTIPLY', sep.outputs['Y'], w * 0.6)
+    r2 = math_node('ADD', math_node('MULTIPLY', dx, dx), math_node('MULTIPLY', dy, dy))
+    width = math_node('ADD', math_node('MULTIPLY', t, width1 - width0), width0)
+    q = math_node('DIVIDE', r2, math_node('MULTIPLY', width, width))
+    core = math_node('EXPONENT', math_node('MULTIPLY', q, -1.0))
+    fade = math_node('SUBTRACT', 1.0, math_node('POWER', t, 0.9))
+    nz = nt.nodes.new('ShaderNodeTexNoise')
+    nz.inputs['Scale'].default_value = 3.0
+    nz.inputs['Detail'].default_value = 4.0
+    nz.inputs['Roughness'].default_value = 0.6
+    nt.links.new(tc.outputs['Object'], nz.inputs['Vector'])
+    nzm = math_node('POWER', math_node('MULTIPLY', nz.outputs['Fac'], 1.7), 1.3)
+    dens = math_node('MULTIPLY', math_node('MULTIPLY', math_node('MULTIPLY', core, fade), nzm), density)
+    pv = nt.nodes.new('ShaderNodeVolumePrincipled')
+    pv.inputs['Color'].default_value = (*srgb(hexc), 1)
+    pv.inputs['Anisotropy'].default_value = 0.3
+    nt.links.new(dens, pv.inputs['Density'])
+    nt.links.new(pv.outputs[0], out.inputs['Volume'])
+    me.materials.append(m)
+    ob.visible_shadow = False
+    return ob
+
+
+def ridge(name, fy, z, mat, x=(-900, 900), n=180):
+    verts, faces = [], []
+    for i in range(n + 1):
+        xx = x[0] + (x[1] - x[0]) * i / n
+        verts += [tuple(S2B((xx, -20.0, z))), tuple(S2B((xx, fy(xx), z)))]
+    for i in range(n):
+        faces.append((2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1))
+    me = bpy.data.meshes.new(name)
+    me.from_pydata(verts, [], faces)
+    ob = bpy.data.objects.new(name, me)
+    bpy.context.scene.collection.objects.link(ob)
+    me.materials.append(mat)
+    return ob
+
+
+def produce(name, cS, size, hexc, seed=0, r=0.045):
+    """A crate's top layer of fruit: small spheres, slightly varied."""
+    rng = random.Random(seed)
+    bm = bmesh.new()
+    nx, nz = int(size[0] / (2 * r)), int(size[1] / (2 * r))
+    for i in range(nx):
+        for j in range(nz):
+            rr = r * rng.uniform(0.85, 1.1)
+            m = Matrix.Translation(S2B((cS[0] - size[0] / 2 + (i + 0.5) * size[0] / nx + rng.uniform(-0.01, 0.01),
+                                        cS[1] + rr * 0.8, cS[2] - size[1] / 2 + (j + 0.5) * size[1] / nz)))
+            bmesh.ops.create_uvsphere(bm, u_segments=8, v_segments=6, radius=rr, matrix=m)
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me)
+    bm.free()
+    me.shade_smooth()
+    ob = bpy.data.objects.new(name, me)
+    bpy.context.scene.collection.objects.link(ob)
+    me.materials.append(mat_simple(name, hexc, 0.45))
+    return ob
+
+
+def far_windows(ob, name, seed=0, share=0.15, cell=0.9):
+    """Light a few windows of a far piece: faces that look at the camera and whose texel is dark (an empty
+    painted window), grouped in cells of about a window's size; a share of the cells is lit warm, one in
+    twelve with a television's blue."""
+    me = ob.data
+    nr, ce = _face_arrays(me)
+    R = ob.matrix_world.to_3x3().normalized()
+    nw = np.asarray([R @ Vector(v) for v in nr])
+    col = face_colours(ob)
+    val = col.max(1)
+    cand = (nw[:, 1] < -0.6) & (val < 0.16)
+    if not cand.any():
+        return None
+    sc = np.asarray(ob.matrix_world.to_scale())
+    keys = np.floor(ce[:, [0, 2]] * sc[[0, 2]] / cell).astype(np.int64)
+    rng = random.Random(seed)
+    lit = {}
+    sel = np.zeros(len(ce), bool)
+    tv = np.zeros(len(ce), bool)
+    for i in np.nonzero(cand)[0]:
+        k = (int(keys[i, 0]), int(keys[i, 1]))
+        if k not in lit:
+            r = rng.random()
+            lit[k] = 0 if r > share else (2 if r < share / 12 else 1)
+        if lit[k]:
+            sel[i] = True
+            tv[i] = lit[k] == 2
+    if not sel.any():
+        return None
+    o = split_faces(ob, sel, name)
+    o.data.materials.clear()
+    o.data.materials.append(mat_emit(name + '_warm', '#FFB45E', 260.0))
+    o.data.materials.append(mat_emit(name + '_tv', '#7FA6FF', 160.0))
+    # faces of o are in the same order as the selected ones
+    idx = np.nonzero(sel)[0]
+    mi = np.where(tv[idx], 1, 0).astype(np.int32)
+    o.data.polygons.foreach_set('material_index', mi)
+    o.visible_shadow = False
+    return o

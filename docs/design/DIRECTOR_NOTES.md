@@ -792,3 +792,28 @@ the owner approving each command by hand: he set "Accept edits", which still ask
 stops the questions is "Auto" in the same menu. The first helper (`session_01KvFQytNkJcHtABVGxQo5dK`) compacted its
 context, is idle and in Auto: it takes the GPU finals of the street when the Linux package lands (never while the
 second one builds or the editor runs).
+
+## 24. Feel lab pass B.1 is verified; three readings ruled; the order of the PC rounds (2026-11-28, 11:10 UTC)
+
+Pass B.1 (rulings 2, 3 and 5 of §22) was built with tests that failed first, and verified by an independent engineer
+with his own harness against the old and the new core (`/home/user/wt/feel-b`, local commit `f73cc37`; merged with the
+session branch there as `a1f15bb`): a spring off a 0.6 m bollard now lands LIGHT (it landed hard), its thump is
+exactly 0.6 of the spring's own pulse and under 60 % of an ordinary landing's; a plain jump is bit-equal to before;
+with a lit pole a cap pressed 0 to 3 steps after the strike gives first and caps after; the record (format 3) keeps
+the stick at every press and the tool counts presses near the plant cone's edge. Core 373 tests in six
+configurations, the lab's suites in five, mock compile, 51 of 51 self-tests, phase A's record replays to the same
+digest. The whole gate runs on the merged commit before anything is pushed.
+**Ruled, on the verifier's three readings:**
+1. **A cap pressed on the contact step itself is an ordinary press** (a tap caps; a hold of 72 steps puts the lamp
+   out). During the strike's flight a cap is always a tap. As built; one sentence in ACTION with the next core pass.
+2. **Cap first, then strike, is the TAKE** (the dark pole takes the lamp's hour): as built. What is not known is how
+   often real hands roll the chord the other way by one or two steps. The record has both presses' steps: the PC
+   round counts strikes that follow a cap by 3 steps or fewer. If they happen, phase C adds "the flame lives three
+   steps under the hood" (a strike inside that time still carries the pole's hour). No code until measured.
+3. **A spring that chains into a bell hitch still lands hard** (its apex passes 1.6 m): that punishes the better
+   play, against ruling 2's own sentence. The row `strike.spring_light_fall` is tried at 2.0 m on the PC (it is an
+   F5 row: no build) and the owner's hands decide; the test's comment is reworded with the next core pass
+   (`docs/BUGS.md` B-022). Ladder-bar bounces (falls of 2.4 m and more) keep the ordinary rule: a roll saves them.
+**Order on the PC:** the second helper is in rounds 0 and A on the sources of `9ae78f1`. Phase B's sources are NOT
+pushed under it (an older binary with a newer `feel.json` on its disk would be a wasted round): the merge is pushed
+when its report is in, then round B is sent.

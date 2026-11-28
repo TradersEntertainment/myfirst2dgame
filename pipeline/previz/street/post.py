@@ -73,7 +73,7 @@ def grade(exr, out, light, Lx):
     if st:
         key = 'low_left' if 'low_left' in st else 'low_right'
         side = (1 - xx) if key == 'low_left' else xx
-        low = np.clip((yy - 0.0) / 0.45, 0, 1)                    # 0 at the top, 1 from 45 % down
+        low = np.clip((yy - 0.0) / st.get('low_span', 0.45), 0, 1)                    # 0 at the top, 1 from 45 % down
         wgt = np.clip(side, 0, 1) ** 1.4 * low ** 1.3 * st['amt']
         tint = lin(st[key]) / lin(st[key]).mean()
         up = 1.0 - st.get('top_dark', 0.35) * (1 - low) ** 1.5
@@ -84,6 +84,28 @@ def grade(exr, out, light, Lx):
         skyrgb = skyrgb * (1 - cw[..., None]) + skyrgb * cool[None, None, :] * cw[..., None]
         skyrgb = skyrgb * (1 - wgt[..., None]) + skyrgb * tint[None, None, :] * (1 + 0.4 * wgt[..., None]) * wgt[..., None]
         rgb = np.where(sky[..., None], skyrgb, rgb)
+    # ---- high thin clouds (painted in the sky only): streaks lit from below on the sun's side
+    cl = Lx.get('clouds')
+    if cl:
+        rng = np.random.default_rng(cl.get('seed', 4))
+        sh, sw = max(8, h // 6), max(8, w // 6)
+        nz = rng.normal(0, 1, (sh, sw))
+        nz = gaussian_filter(nz, sigma=(1.2, 9.0), mode='wrap') + 0.5 * gaussian_filter(rng.normal(0, 1, (sh, sw)), sigma=(0.6, 3.0), mode='wrap')
+        nz = (nz - nz.mean()) / (nz.std() + 1e-6)
+        from PIL import Image as _I
+        big = np.asarray(_I.fromarray(nz.astype(np.float32)).resize((w, h), _I.BICUBIC))
+        a = np.clip((big - cl.get('thr', 0.9)) / 0.9, 0, 1) ** 1.3 * cl.get('amt', 0.5)
+        band = np.clip(1 - np.abs(yy - cl.get('y', 0.18)) / cl.get('half', 0.16), 0, 1)
+        a = a * band
+        # underside: where the field increases downward -> lit from below
+        under = np.clip(np.gradient(big, axis=0) * 3.0, 0, 1)
+        side = (1 - xx) if cl.get('sun', 'left') == 'left' else xx
+        warm = np.clip(0.25 + 0.75 * side, 0, 1) * (0.4 + 0.6 * under)
+        cw, cc = lin(cl['lit']), lin(cl['shade'])
+        ccol = cc[None, None, :] * (1 - warm[..., None]) + cw[None, None, :] * warm[..., None]
+        loc = gaussian_filter(rgb.mean(-1), sigma=h * 0.05)
+        crgb = ccol / max(ccol.mean(), 1e-6) * loc[..., None] * cl.get('gain', 1.05)
+        rgb = np.where(sky[..., None], rgb * (1 - a[..., None]) + crgb * a[..., None], rgb)
     # ---- exposure + curve
     x = rgb * Lx['exposure']
     x = x + bloom_part(x)
