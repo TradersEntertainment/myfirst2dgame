@@ -1,0 +1,506 @@
+diff --git a/Sunturn/Content/Sunturn/Data/feel.json b/Sunturn/Content/Sunturn/Data/feel.json
+index af6f403..ec62213 100644
+--- a/Sunturn/Content/Sunturn/Data/feel.json
++++ b/Sunturn/Content/Sunturn/Data/feel.json
+@@ -1,35 +1,35 @@
+ {
+   "version": 1,
+-  "about": "Gundondu his ayarlari (feel tunables): ACTION.md 2.3 ve A1 - bedenin her sayisi. The single source of every body number; st_feel.h feel_defaults() equals the body below (native test feel_A1_2_defaults_equal_file). Timers are steps at 120 Hz. Some are targets the core turns into integrator constants at load: jump_apex_run + jump_apex_steps -> rise gravity and launch speed (apex hang included), min_jump_apex -> the release-cut gravities (a standing AND a running jump released after release_min_steps peak there), stop_steps + stop_skid -> the stop curve; max_floor_slope_tan is a tangent (no std::tan in the derivation). F5 reloads; a bad value is refused and the old values stay. run_accel_time 0.11 s reaches run_speed on step 14 (13.2 steps; inside ACTION's 13 +- 1). THE BLIND CHOICE of the phase A gate is two independent choices, never labelled to the player: keys 1 / 2 = the run-up (group runup: 0.11 / 0.14 s, nothing else changes); keys 3 / 4 / 5 = the running jump's length (group length: 2.25 / 2.5 / 2.8 m, the same 0.95 m apex in a shorter or longer time; fall gravity keeps the base ratio to the rise gravity (ACTION's x1.8 rule as built: 22.5 / 14.34), so a length change also changes the fall weight, and the landing threshold is scaled so the same falls stay light). The lab starts on '1+4' (= the base values). A combination never sets a field twice (native test feel_blind_choices_runup_and_length). While 3 or 5 is chosen, an F5 edit of jump_apex_steps, fall_gravity, terminal_speed or hard_landing_speed in 'body' is overridden by the choice; while 2 is chosen, an edit of run_accel_time is.",
++  "about": "Gundondu his ayarlari (feel tunables): ACTION.md 2.3 ve A1 - bedenin her sayisi. The single source of every body number; st_feel.h feel_defaults() equals the body below (native test feel_A1_2_defaults_equal_file). Timers are steps at 120 Hz. Some are targets the core turns into integrator constants at load: jump_apex_run + jump_apex_steps -> rise gravity and launch speed (apex hang included), min_jump_apex -> the release-cut gravities (a standing AND a running jump released after release_min_steps peak there), stop_steps + stop_skid -> the stop curve; max_floor_slope_tan is a tangent (no std::tan in the derivation). F5 reloads; a bad value is refused and the old values stay. Pass J (2026-11-28, the first player's hands rejected the 0.95 m jump at 0.39 s; DIRECTOR_NOTES 32): run 4.8 m/s; run_accel_time 0.09 s reaches run_speed on step 11 (10.8 steps); the running jump peaks at 1.10 m on step 33 (rise gravity 32.0 derived), the standing jump at 0.90 m; fall_gravity 51.2 = 1.6 x that rise gravity; release_min_steps 4 = the old 6 of 47 rise steps scaled to 33 (6 x 33 / 47 = 4.2), so a tap peaks at 0.40 m without a cut gravity of 7x the rise; hard_landing_speed 12.7 m/s = a free fall of 1.575 m at 51.2 (falls up to 1.55 m and every jump back to its own height land light, the strip's 1.6 m drop lands hard); standstill_assist_speed 3.3 = the old 2.5 / 3.6 of run speed. THE BLIND CHOICE is two independent choices, never labelled to the player: keys 1 / 2 = the run-up (group runup: 0.09 / 0.12 s, nothing else changes); keys 3 / 4 / 5 = the same jump quicker or slower (group length, its old name kept: apex on step 29 / 33 / 38, the same 1.10 m apex; fall gravity keeps the base 1.6 ratio to its own rise gravity, terminal speed and the landing threshold scale with the square root of the fall gravity, so the running jump is about 2.1 / 2.4 / 2.7 m long: at one run speed a quicker jump is a shorter one). The lab starts on '1+4' (= the base values). A combination never sets a field twice (native test feel_blind_choices_runup_and_length). While 3 or 5 is chosen, an F5 edit of jump_apex_steps, fall_gravity, terminal_speed or hard_landing_speed in 'body' is overridden by the choice; while 2 is chosen, an edit of run_accel_time is.",
+   "body": {
+     "box_width": 0.45,
+     "box_height": 1.7,
+-    "walk_speed": 1.4,
+-    "run_speed": 3.6,
++    "walk_speed": 1.5,
++    "run_speed": 4.8,
+     "walk_stick_below": 0.6,
+-    "run_accel_time": 0.11,
+-    "stop_steps": 14,
++    "run_accel_time": 0.09,
++    "stop_steps": 9,
+     "stop_skid": 0.1,
+     "turn_accel_bonus": 0.75,
+-    "turn_skid_steps": 22,
+-    "turn_skid_min_speed": 1.5,
++    "turn_skid_steps": 10,
++    "turn_skid_min_speed": 2.5,
+     "step_up": 0.2,
+     "max_floor_slope_tan": 1,
+     "run_cap_link_bonus_early": 0.15,
+     "run_cap_link_bonus_late": 0.075,
+     "run_cap_bonus_max": 0.9,
+-    "jump_apex_run": 0.95,
+-    "jump_apex_steps": 47,
+-    "jump_apex_stand": 0.5,
+-    "standstill_assist_speed": 2.5,
++    "jump_apex_run": 1.1,
++    "jump_apex_steps": 33,
++    "jump_apex_stand": 0.9,
++    "standstill_assist_speed": 3.3,
+     "standstill_stick_min": 0.3,
+-    "fall_gravity": 22.5,
+-    "terminal_speed": 9.5,
+-    "min_jump_apex": 0.35,
+-    "release_min_steps": 6,
++    "fall_gravity": 51.2,
++    "terminal_speed": 15,
++    "min_jump_apex": 0.4,
++    "release_min_steps": 4,
+     "hang_gravity_mult": 0.65,
+     "hang_speed": 0.8,
+-    "air_control": 0.4,
++    "air_control": 0.85,
+     "air_min_cap": 0,
+     "momentum_store_steps": 12,
+     "coyote_steps": 14,
+@@ -45,8 +45,8 @@
+     "mantle_stick_min": 0.3,
+     "mantle_steps": 43,
+     "mantle_cancel_steps": 24,
+-    "hard_landing_speed": 7.2,
+-    "light_recovery_steps": 4,
++    "hard_landing_speed": 12.7,
++    "light_recovery_steps": 2,
+     "hard_recovery_steps": 12,
+     "roll_min_ground_speed": 2.6,
+     "roll_stick_min": 0.5,
+@@ -113,7 +113,7 @@
+     "plant_ordinary_strength": 0.75
+   },
+   "feedback": {
+-    "about": "Geri bildirim (feedback): ACTION.md 6.1 titresim, 6.2 / A8 vurus donmasi, 6.3 kamera, 6.5 klavye yerine gecenler. Read by Core/st_feedback; st_feel.h FeelFeedback defaults equal this section (native test feedback_6_1_defaults_equal_file). Hit-stop durations are steps at 120 Hz: even, 0 or at least hitstop_min (A8.4; anything else is refused at load). Pulse floors are DELIVERED milliseconds (fill them from PC round 0: the shortest pulse the owner feels on each motor); level_floor is the mixer floor. patterns: one per ACTION 6.1 row, {class 0..3, pieces}, a piece = [motor L or H, start step, peak 0..1, attack, hold, release steps]; the arithmetic is the phase 0 rumble page's, so a pattern plays here as it played there. strength_weight 0 = StrikeEvent strength does not scale the patterns (the grade is the pattern). Kicks in metres; trauma 0..1.",
++    "about": "Geri bildirim (feedback): ACTION.md 6.1 titresim, 6.2 / A8 vurus donmasi, 6.3 kamera, 6.5 klavye yerine gecenler. Read by Core/st_feedback; st_feel.h FeelFeedback defaults equal this section (native test feedback_6_1_defaults_equal_file). Hit-stop durations are steps at 120 Hz: even, 0 or at least hitstop_min (A8.4; anything else is refused at load). Pulse floors are DELIVERED milliseconds (fill them from PC round 0: the shortest pulse the owner feels on each motor); level_floor is the mixer floor. patterns: one per ACTION 6.1 row, {class 0..3, pieces}, a piece = [motor L or H, start step, peak 0..1, attack, hold, release steps]; the arithmetic is the phase 0 rumble page's, so a pattern plays here as it played there. strength_weight 0 = StrikeEvent strength does not scale the patterns (the grade is the pattern). Kicks in metres; trauma 0..1. landing_min_speed / landing_k_from / landing_k_span (pass J): the old 4 / 6 / 3.5 m/s x sqrt(51.2 / 22.5) = 1.5085, so the landing rumble answers the same fall heights under the heavier fall (nothing below a 0.36 m fall, full at a 2.0 m fall).",
+     "level_floor": 0.12,
+     "pulse_floor_low_ms": 67,
+     "pulse_floor_high_ms": 33,
+@@ -126,9 +126,9 @@
+     "link_bonus_high_cap": 0.1,
+     "link_bonus_low_cap": 0.08,
+     "strength_weight": 0,
+-    "landing_min_speed": 4,
+-    "landing_k_from": 6,
+-    "landing_k_span": 3.5,
++    "landing_min_speed": 6.03,
++    "landing_k_from": 9.05,
++    "landing_k_span": 5.28,
+     "landing_low_base": 0.15,
+     "landing_low_gain": 0.55,
+     "landing_hold_base": 8,
+@@ -206,43 +206,43 @@
+     "1": {
+       "group": "runup",
+       "label": "1",
+-      "about": "run-up 0.11 s (the base value; the signed default)",
++      "about": "run-up 0.09 s (the base value; the default since pass J)",
+       "body": {}
+     },
+     "2": {
+       "group": "runup",
+       "label": "2",
+-      "about": "run-up 0.14 s; nothing else changes",
++      "about": "run-up 0.12 s; nothing else changes",
+       "body": {
+-        "run_accel_time": 0.14
++        "run_accel_time": 0.12
+       }
+     },
+     "3": {
+       "group": "length",
+       "label": "3",
+-      "about": "running jump 2.25 m: the same 0.95 m apex in x0.89 of the time (fall gravity 27.81 = the same ratio to its rise gravity as the base 22.5 to 14.34, about 24 % heavier; terminal speed scaled by the square root, the light / hard landing threshold too (rounded up by 1 %), so falls up to 1.15 m stay light and 1.6 m stay hard)",
++      "about": "the same 1.10 m running jump, quicker and heavier: apex on step 29 (rise gravity 41.0 derived); fall gravity 65.62 = 1.6 x that rise gravity (the base ratio); terminal speed 15 x sqrt(65.62 / 51.2) = 16.98; the landing threshold 12.7 x the same root = 14.38, lowered to 14.2 so the strip's 1.6 m drop still lands hard on the step grid (a walk-off from 1.6 m lands at 14.22 m/s here; falls up to 1.5 m stay light). Running jump about 2.1 m",
+       "body": {
+-        "jump_apex_steps": 42,
+-        "fall_gravity": 27.81,
+-        "terminal_speed": 10.56,
+-        "hard_landing_speed": 8.1
++        "jump_apex_steps": 29,
++        "fall_gravity": 65.62,
++        "terminal_speed": 16.98,
++        "hard_landing_speed": 14.2
+       }
+     },
+     "4": {
+       "group": "length",
+       "label": "4",
+-      "about": "running jump about 2.5 m (the base values; the signed default)",
++      "about": "the base jump: 1.10 m on step 33, about 2.4 m long (the default since pass J)",
+       "body": {}
+     },
+     "5": {
+       "group": "length",
+       "label": "5",
+-      "about": "running jump 2.8 m: the same 0.95 m apex in x1.11 of the time (fall gravity 18.62, about 17 % lighter; terminal speed and the landing threshold scaled the same way, the threshold rounded up by 1 %)",
++      "about": "the same 1.10 m running jump, slower and floatier: apex on step 38 (rise gravity 24.4 derived); fall gravity 39.11 = 1.6 x that rise gravity; terminal speed 15 x sqrt(39.11 / 51.2) = 13.11; the landing threshold 12.7 x the same root = 11.10, lowered to 11.05 so the 1.6 m drop lands hard on the step grid (a walk-off from 1.6 m lands at 11.08 m/s here; falls up to 1.55 m stay light). Running jump about 2.7 m",
+       "body": {
+-        "jump_apex_steps": 52,
+-        "fall_gravity": 18.62,
+-        "terminal_speed": 8.64,
+-        "hard_landing_speed": 6.63
++        "jump_apex_steps": 38,
++        "fall_gravity": 39.11,
++        "terminal_speed": 13.11,
++        "hard_landing_speed": 11.05
+       }
+     }
+   }
+diff --git a/Sunturn/Source/Sunturn/Core/st_feel.h b/Sunturn/Source/Sunturn/Core/st_feel.h
+index 547371a..3b46e26 100644
+--- a/Sunturn/Source/Sunturn/Core/st_feel.h
++++ b/Sunturn/Source/Sunturn/Core/st_feel.h
+@@ -34,15 +34,15 @@ struct FeelBody {
+     float box_height = 1.70f;             // m
+ 
+     // 2.3 ground movement
+-    float walk_speed = 1.4f;              // m/s
+-    float run_speed = 3.6f;               // m/s (before the breath's run-cap bonus)
++    float walk_speed = 1.5f;              // m/s
++    float run_speed = 4.8f;               // m/s (before the breath's run-cap bonus; pass J, was 3.6)
+     float walk_stick_below = 0.6f;        // 2.2: stick deflection below this walks
+-    float run_accel_time = 0.11f;         // s from 0 to run_speed (step 14: 13 +- 1); blind run-up choice 0.11 / 0.14
+-    std::int32_t stop_steps = 14;         // steps from run_speed to 0 with no input
++    float run_accel_time = 0.09f;         // s from 0 to run_speed (step 11: 10.8 steps); blind run-up choice 0.09 / 0.12
++    std::int32_t stop_steps = 9;          // steps from run_speed to 0 with no input
+     float stop_skid = 0.10f;              // m travelled during that stop
+     float turn_accel_bonus = 0.75f;       // +75 % acceleration while input opposes velocity
+-    std::int32_t turn_skid_steps = 22;    // the turn-skid pose
+-    float turn_skid_min_speed = 1.5f;     // [lab] m/s: slower turns show no skid pose
++    std::int32_t turn_skid_steps = 10;    // the turn-skid pose
++    float turn_skid_min_speed = 2.5f;     // m/s: slower turns show no skid pose (pass J ruling)
+     float step_up = 0.20f;                // [lab] m: risers up to this are walked up (garden steps 0.18)
+     float max_floor_slope_tan = 1.0f;     // [lab] tangent of the steepest walkable floor (1.0 = 45 deg);
+                                           // stored as the tangent so no std::tan decides a bit of a replay
+@@ -50,21 +50,21 @@ struct FeelBody {
+     // 2.3 the run cap inside a breath (A7.6; read by st_breath through run_cap_bonus_for_links)
+     float run_cap_link_bonus_early = 0.15f;  // m/s per link, links 1-4
+     float run_cap_link_bonus_late = 0.075f;  // m/s per link, links 5-8
+-    float run_cap_bonus_max = 0.9f;          // m/s (run cap at most 4.5)
++    float run_cap_bonus_max = 0.9f;          // m/s (run cap at most 5.7)
+ 
+     // 2.3 the jump (A1.4, A1.5)
+-    float jump_apex_run = 0.95f;          // m, running jump apex (feet)
+-    std::int32_t jump_apex_steps = 47;    // steps from the press to the apex (0.39 s)
+-    float jump_apex_stand = 0.50f;        // m, standing jump; launch speed interpolated by |vx| / run_speed
+-    float standstill_assist_speed = 2.5f; // m/s: a standing jump with the stick held
++    float jump_apex_run = 1.10f;          // m, running jump apex (feet)
++    std::int32_t jump_apex_steps = 33;    // steps from the press to the apex (0.275 s)
++    float jump_apex_stand = 0.90f;        // m, standing jump; launch speed interpolated by |vx| / run_speed
++    float standstill_assist_speed = 3.3f; // m/s: a standing jump with the stick held (2.5 / 3.6 of run_speed)
+     float standstill_stick_min = 0.3f;    // [lab] stick deflection that counts as "held"
+-    float fall_gravity = 22.5f;           // m/s^2 (ACTION: x1.8 of the nominal 12.49 rise gravity)
+-    float terminal_speed = 9.5f;          // m/s
+-    float min_jump_apex = 0.35f;          // m: a standing jump released at release_min_steps (A1.4)
+-    std::int32_t release_min_steps = 6;   // the release cut acts only after this many steps of rise
++    float fall_gravity = 51.2f;           // m/s^2 (pass J: 1.6 x the derived 32.0 rise gravity)
++    float terminal_speed = 15.0f;         // m/s
++    float min_jump_apex = 0.40f;          // m: a standing jump released at release_min_steps (A1.4)
++    std::int32_t release_min_steps = 4;   // the release cut acts only after this many steps of rise (6 x 33 / 47)
+     float hang_gravity_mult = 0.65f;      // A1.5 apex hang on every arc
+     float hang_speed = 0.8f;              // m/s: |vy| below this hangs
+-    float air_control = 0.40f;            // fraction of the ground acceleration
++    float air_control = 0.85f;            // fraction of the ground acceleration
+     float air_min_cap = 0.0f;             // [lab] m/s: the air speed cap is max(take-off speed, this)
+     std::int32_t momentum_store_steps = 12;  // a moving support's velocity is added for this long after it stops
+ 
+@@ -84,8 +84,8 @@ struct FeelBody {
+     std::int32_t mantle_cancel_steps = 24;  // a jump may cancel the mantle from this step
+ 
+     // 2.3 landings
+-    float hard_landing_speed = 7.2f;      // m/s: below is light (falls up to 1.15 m)
+-    std::int32_t light_recovery_steps = 4;
++    float hard_landing_speed = 12.7f;     // m/s: below is light (a free fall of 1.575 m at 51.2: falls up to 1.55 m)
++    std::int32_t light_recovery_steps = 2;
+     std::int32_t hard_recovery_steps = 12;
+     float roll_min_ground_speed = 2.6f;   // m/s
+     float roll_stick_min = 0.5f;          // [lab] stick held forward
+@@ -197,9 +197,10 @@ struct FeelFeedback {
+                                              // the pattern: plant ordinary / perfect); 1 = scaled by strength
+     // 6.1 the landing: L = low_base + low_gain k, hold hold_base + hold_gain k, release; H from a hard landing;
+     // k = clamp((v - k_from) / k_span, 0, 1); nothing below min_speed
+-    float landing_min_speed = 4.0f;
+-    float landing_k_from = 6.0f;
+-    float landing_k_span = 3.5f;
++    // pass J: the old 4 / 6 / 3.5 x sqrt(51.2 / 22.5), the same fall heights (0.36 m .. 2.0 m) under the heavier fall
++    float landing_min_speed = 6.03f;
++    float landing_k_from = 9.05f;
++    float landing_k_span = 5.28f;
+     float landing_low_base = 0.15f;
+     float landing_low_gain = 0.55f;
+     float landing_hold_base = 8.0f;
+diff --git a/Sunturn/Source/Sunturn/Shell/SunturnPlayerController.cpp b/Sunturn/Source/Sunturn/Shell/SunturnPlayerController.cpp
+index 045ba56..45ea383 100644
+--- a/Sunturn/Source/Sunturn/Shell/SunturnPlayerController.cpp
++++ b/Sunturn/Source/Sunturn/Shell/SunturnPlayerController.cpp
+@@ -10,9 +10,9 @@
+ #include "Misc/App.h"                 // FApp::HasFocus, behind a requires-check
+ #include "UObject/UObjectGlobals.h"   // Cast<>
+ 
+-// Force-feedback candidate (b) (feel lab phase 0): the platform input interface, reached through SlateCore's
+-// application base. Every member it needs is UNVERIFIED and the header paths are from memory, so the headers
+-// are included only when they exist; the requires-check below decides whether the calls compile.
++// Force-feedback path (b) (feel lab phase 0): the platform input interface, reached through SlateCore's
++// application base. Its members were VERIFIED from the 5.8.4 headers (docs/ue_api_facts.json); the headers are
++// still included only when they exist and the requires-check below still decides whether the calls compile.
+ #if __has_include("Application/SlateApplicationBase.h") && __has_include("GenericPlatform/GenericApplication.h") && \
+ 	__has_include("GenericPlatform/IInputInterface.h")
+ #include "Application/SlateApplicationBase.h"
+@@ -107,10 +107,11 @@ namespace
+ }
+ 
+ // ---- rumble: two motor levels per frame through whichever force-feedback call this engine build has ----
+-// TECH_SPEC 9.6: both candidates are UNVERIFIED (docs/ue_api_facts.json, "candidate"), so the compiler is asked
+-// (requires) in a template-dependent context, in this order: (a) the native PlayDynamicForceFeedback overload
+-// with a handle, (b) IInputInterface::SetForceFeedbackChannelValues, else nothing is sent (silent fallback).
+-// native/mock_compile.sh compiles all three: runs "cand-a", "cand-b" and the normal runs (neither).
++// Both paths were VERIFIED from the 5.8.4 headers (docs/ue_api_facts.json); TECH_SPEC 9.6 still keeps them behind
++// a requires-check in a template-dependent context, in this order: (a) the native PlayDynamicForceFeedback
++// overload with a handle, (b) IInputInterface::SetForceFeedbackChannelValues, else nothing is sent (silent
++// fallback). native/mock_compile.sh compiles (a) in the normal runs and the silent fallback in its "fallback"
++// run, which hides both entry points (B-025); its self-test re-models "(b) alone" with a controller type.
+ namespace SunturnRumble
+ {
+ 	enum class EPath : uint8
+diff --git a/docs/handoff/briefs/feel_lab_passJ.md b/docs/handoff/briefs/feel_lab_passJ.md
+new file mode 100644
+index 0000000..f963807
+--- /dev/null
++++ b/docs/handoff/briefs/feel_lab_passJ.md
+@@ -0,0 +1,154 @@
++# Feel lab, pass J — the first player's verdict: "the jumps are very bad", "there is nothing in the game"
++
++From the creative director, 2026-11-28. Two parts, two agents, one after the other: **J-1 (this brief's first
++half): the jump and the run, rebuilt on new numbers, after the gate's own tooling is repaired. J-2 (second half):
++the body stops looking like a statue, and the strip gets something to do.** Each part ends with the whole Linux
++gate green and a PC round brief.
++
++## Why
++The first packaged build went to a friend of the owner's today (the feel lab, phase B). The verdict came back
++through the owner in one line (translated): **"there is nothing in the game, the jumps are very bad."** No session
++record of that play exists on the owner's PC, so there are no numbers of what those hands did: only the verdict
++and today's values. The owner's taste is binding (DIRECTION_V2: fun action in the hands: jump, strike, combos,
++rumble); ACTION.md's signed numbers are not, where hands contradict them.
++
++## Today's numbers, and the director's reading of the verdict
++`Sunturn/Content/Sunturn/Data/feel.json`, body: run 3.6 m/s (0.11 s run-up, 14 stop steps, 22 turn-skid steps);
++running jump apex 0.95 m reached at step 47 (0.39 s); standing jump apex 0.50 m; fall gravity 22.5; terminal 9.5;
++air control 0.4; a fall of 1.15 m is already a HARD landing (12 recovery steps), a light one costs 4.
++1. **It floats and it is weak at once:** 0.39 s to rise under a metre is a slow rise for a small height.
++2. **A standing jump of half a metre is a hop.** A new player jumps from a standstill first.
++3. **The air is stiff:** 0.4 of ground control; a misjudged jump cannot be saved.
++4. **The ground is sluggish:** a slow run, a 0.18 s turn skid, recovery steps after ordinary landings.
++5. **The body snaps between blocked poses** (part J-2).
++The design's idea stays: the plain jump is modest and the POLE gives height (plant, spring, vault). What goes is
++the float, the weak standing jump, the stiff air and the sluggish ground.
++
++## Where you work
++**Only inside the working copy `/home/user/wt/feel-j`** (a git worktree of the repository; every path below is
++relative to it). Never touch `/home/user/myfirst2dgame`. Never run a state-changing git command: someone else
++commits your files. You may write: `Sunturn/Source/Sunturn/Core/st_body.*`, `st_feel.*`, `st_strike.*`,
++`st_feedback.*` (only where a number's meaning requires it), `Sunturn/Source/Sunturn/Shell/Demo/**`,
++`Sunturn/Source/Sunturn/Shell/SunturnProbeDemo.cpp` and `SunturnPlayerController.cpp` (thin, conservative: nothing
++Unreal-side can be tested here), `Sunturn/Content/Sunturn/Data/feel.json`, `probe_feel.json`,
++`feel_playthrough_*_replay.txt`, `native/**`, `docs/design/ACTION.md` (the numbers of its body tables and a dated
++note; no other section), `previews/feel_lab/**`, and your own reports and PC brief under `docs/handoff/`.
++
++## Read first (and little else)
++`docs/handoff/briefs/feel_lab.md` (what the lab is; "The PC round after each phase"), `docs/design/ACTION.md` A1
++(the body's tables and their derivations) and 2.6 (the lamp post as the unit of level design), the body's and the
++lab's headers (`Core/st_body.h`, `Shell/Demo/st_feel_lab.h`), `native/demo/Makefile` (its header lists every
++target), `docs/BUGS.md` rows B-022 and B-025.
++
++# J-1 — the tooling, then the jump and the run
++
++## J0. First: close B-025 (so that every later red is yours)
++`bash tools/ci/gate.sh --only mock,mock-selftest` is red at 48 of 50: since the force-feedback API was verified
++from the engine's headers, the stubs declare it always, and two self-test cases that need an engine WITHOUT it
++(`rumble-candidate-b-selected`, `rumble-neither-falls-back`) can no longer be built. Repair it as `docs/BUGS.md`
++B-025 says: the force-feedback entry points the shell reaches behind `requires` are hidden by the stubs' `fallback`
++mode (`REQUIRES_GUARDED` in `native/ue_stubs/gen_stubs.py`), so that the silent fallback is compiled again
++(TECH_SPEC 9.6); `rumble-neither-falls-back` proves that in the fallback run; "b alone" is re-modelled if the
++modes allow it without a new mechanism, else retired with its reason written beside it in `selftest.sh`; the
++comment above `namespace SunturnRumble` in `SunturnPlayerController.cpp` no longer calls verified API unverified
++(a comment-only edit). No test is weakened to turn green: say exactly what each of the two cases proves now.
++Done when `mock` and `mock-selftest` are green.
++
++## J1. The jump and the run: rulings (binding targets; ±10 % where the arithmetic needs room, and say where)
++| | today | new default |
++|---|---|---|
++| run speed | 3.6 m/s | **4.8 m/s** (walk 1.5) |
++| run-up to full speed | 0.11 s | **0.09 s** |
++| stop | 14 steps | **9 steps** |
++| turn skid | 22 steps above 1.5 m/s | **10 steps**, only above 2.5 m/s |
++| running jump apex | 0.95 m at step 47 | **1.10 m at step 33** (the hang included) |
++| standing jump apex | 0.50 m | **0.90 m** |
++| shortest jump (a tap) | 0.35 m | **0.40 m** |
++| fall gravity | 22.5 (1.8 × the rise) | **about 1.6 × the new rise gravity** (near 46) |
++| terminal speed | 9.5 m/s | **15 m/s** |
++| air control | 0.4 | **0.85** |
++| light landing recovery | 4 steps | **2 steps** |
++| hard landing | from a fall of 1.15 m | **only from a fall of about 1.6 m or more**; the jump's own fall is always light |
++| running jump length | about 2.5 m | **stays about 2.5 m** (higher speed, shorter air) |
++Coyote time, the jump and strike buffers, the hang's shape, the roll, the mantle, the plant, the spring's absolute
++apex (iron top + 1.00 m, perfect + 1.35 m) and the vault are NOT retuned in this pass; re-derive only what
++depends on the changed numbers (the apex table of A3.4, landing classes, the standstill assist, anything computed
++from run speed). **What the plain jump could not reach must stay out of its reach** (the ladder bar at 1.4 m, a
++port at 2.2 m, a crown at 2.6 m): check the strip and ACTION's reach sentences (2.6, A2) against a 1.10 m apex and
++say if any block, gap or sentence must move; a gap that the old jump cleared must still be cleared, a gap that
++needed the pole must still need it.
++
++## J2. The five blind keys, re-centred on the new default
++Keys 1 and 2 stay "the run-up" (1 = the default 0.09 s; 2 = 0.12 s). Keys 3, 4, 5 stay "the same jump, quicker
++or slower": 3 = apex at step 29 (snappier, heavier), 4 = the default, 5 = apex at step 38 (floatier), each with
++its fall gravity, terminal speed and hard-landing threshold scaled by the rule the present presets use (their
++`about` lines say how), each landing the same 1.10 m apex and about the same length. The start stays "1+4".
++
++## J3 (of J-1). Everything that pinned the old numbers
++- `feel.json` (the base body and the presets, with honest `about` lines), `probe_feel.json` regenerated.
++- The scripted play-throughs A and B (`native/demo/feel_script*.cpp`): re-author the inputs where the new arcs
++  change timing, **keeping what every mark proves** (mark names stay; a mark may move in time). Regenerate
++  `feel_playthrough_A.txt`, `_B.txt` and both replay records with the Makefile's targets. Report every digest old
++  → new.
++- The tests that pin numbers (`native/tests/test_body*.cpp`, `native/demo/test_feel*.cpp` and others you find):
++  a test of a RULE stays as it is; a test of a NUMBER gets its expected value re-derived from the rulings above,
++  with the derivation in its comment. Never loosen a tolerance to pass.
++- `docs/design/ACTION.md`: the body tables of A1 (and any sentence that states one of the changed numbers) carry
++  the new values and one dated line: "2026-11-28: the first player's hands rejected the earlier jump (0.95 m at
++  0.39 s, standing 0.50 m, air control 0.4); DIRECTOR_NOTES section 32."
++- `previews/feel_lab/jump_old_vs_new.png`: one picture, drawn by the lab's own preview tool or a few lines of
++  Python from the body's real arcs: the old and the new running jump, standing jump and tap, as height against
++  distance and against time, with the lamp post's bar, port and crown and a bollard drawn at their true heights.
++  Look at it.
++
++## J-1 is done when
++`bash tools/ci/gate.sh` (working-tree mode, run from the working copy) is green in every step: paste its table.
++`make -C native/demo test` passes in every configuration. Your report
++`docs/handoff/reports/feel_lab__J1_final.md` states: the final numbers beside the rulings (and why any differs);
++what in the strip or in ACTION had to move; every digest old → new; what B-025's two cases prove now; what is NOT
++verified (everything in the engine; how it feels). And `docs/handoff/briefs/feel_lab_pc_roundJ.md`: pull,
++`Derle.bat` (0 errors, 0 warnings), the replays of records A and B with and without keys against the new digests,
++the garden's keys regression, a `Hisset.bat` check (one jump from a standstill, one running jump over the first
++gap, one strike), two stills; then the friends' zip again exactly as round M0-F2 did it
++(`docs/handoff/pc_runs/2026-11-28/m0f2/REPORT.md`: music and `Gen/Meshes` moved out for the cook and back, the
++proof table from the container listings), the new zip's full path and size, the older zips renamed `GONDERME_…`.
++Three Turkish lines for the owner first.
++
++# J-2 — the body moves, and there is something to do (a second agent, after J-1 is merged)
++
++## J4. No statue
++Visual only: nothing here may change the body's simulation, the events or any digest (prove it: the play-through
++digests before and after are equal). Portable code in `Shell/Demo/`, deterministic, driven by the body's own
++state.
++- Poses BLEND: rise, apex and fall as one blend driven by vertical speed (ACTION 867), every other pose change
++  eased over four to six steps; no pop anywhere (measure the largest per-step jump of any part in the
++  play-throughs and report it before and after).
++- Take-off and landing have weight without costing input time: a squash on the take-off step itself (never a
++  delay before the jump), a stretch on the rise, a squash on landing scaled by the impact speed, the pelvis drop
++  that already exists.
++- She leans into acceleration and into turns; the head leads a turn by a few steps.
++- Dust: a small puff at take-off, at landing (scaled by impact) and at a turn skid, from the lab's glow quads.
++- The camera's landing nudge as ACTION's camera table states it.
++
++## J5. Something to do: light them all
++Zone 2 gets a goal made only of what the strip already has. A line in the lab's HUD, Turkish first:
++"Lambalar 2 / 6 · Lamps 2 / 6" (the count of the strip's lamps that burn, of those that CAN be lit with what the
++strip offers: you define that set and prove with a scripted run that a first-time player can light them all);
++a clock that starts at the first strike. When the last one lights: the sky's hour slides to dusk over three
++seconds, the two bells ring once by themselves, the line becomes "Hepsi yandı · 1:42" with the session's best
++time under it, and E starts again. No fail state, no text boxes, no tutorial; if sixty seconds pass at a lamp
++that needs the cap or the copy, one short line appears beside it and goes when she moves on. Each round's
++result is an event in the session record (so a friend's record tells us their times). Deterministic; a test
++for the count, the end, the restart and the record's event.
++
++## J-2 is done when
++The gate is green again (table pasted), the play-through digests of positions equal J-1's, the new goal has its
++test and its scripted run, `docs/handoff/reports/feel_lab__J2_final.md` says what a player now sees and does in
++their first two minutes, and the PC brief `feel_lab_pc_roundJ2.md` exists (as J's, with stills of the HUD line
++and of the end).
++
++## For both parts
++Keep `docs/handoff/reports/feel_lab__J_PROGRESS.md` current after every step (a restart of this machine is
++possible at any time; whoever continues reads it). The machine has 4 cores: builds with at most 3 jobs. The
++account's weekly usage is nearly spent: no reading beyond what a step needs, no second run of a long test
++unless it failed, one final gate run per part.
+diff --git a/docs/handoff/reports/feel_lab__J_PROGRESS.md b/docs/handoff/reports/feel_lab__J_PROGRESS.md
+new file mode 100644
+index 0000000..9ba3c1a
+--- /dev/null
++++ b/docs/handoff/reports/feel_lab__J_PROGRESS.md
+@@ -0,0 +1,15 @@
++# Feel lab pass J — progress (J-1 agent)
++
++Brief: `docs/handoff/briefs/feel_lab_passJ.md`, J-1 only (J0..J3). Working copy `/home/user/wt/feel-j`.
++
++## J0 (B-025)
++- [x] `native/ue_stubs/gen_stubs.py`: `REQUIRES_GUARDED` += `APlayerController::PlayDynamicForceFeedback` (the
++  handle overload) and `IInputInterface::SetForceFeedbackChannelValues`; stale header comment fixed.
++- [x] `native/ue_stubs/selftest.sh`: `rumble-neither-falls-back` now looks in `*.clang++.fallback.log`;
++  `rumble-candidate-b-selected` re-modelled (SelectPath asked about a controller type without the native overload,
++  normal clang wide run); reasons written above CASES.
++- [x] `SunturnPlayerController.cpp`: comment-only edit (two comments no longer call verified API unverified).
++- [ ] `gate.sh --only mock,mock-selftest` green.
++
++## J1/J2 numbers — not started
++## J3 — not started
+diff --git a/native/ue_stubs/gen_stubs.py b/native/ue_stubs/gen_stubs.py
+index 028f8e8..800c5af 100644
+--- a/native/ue_stubs/gen_stubs.py
++++ b/native/ue_stubs/gen_stubs.py
+@@ -265,8 +265,8 @@ HEADERS = {
+     "TextureResource.h": dict(classes=["FTexture", "FTextureResource"]),
+     "ImageUtils.h": dict(classes=["FImageUtils"], fwd=["class UTexture2D"]),
+     "DynamicRHI.h": dict(classes=["RHI"]),
+-    # ---- force feedback, candidate (b) (feel lab phase 0): every member is an UNSURE candidate, so in the normal
+-    # runs these classes are empty and the shell's requires-check fails into its fallback. ----
++    # ---- force feedback, path (b) (feel lab phase 0): VERIFIED since push 862dbf3, so every run declares these;
++    # IInputInterface::SetForceFeedbackChannelValues is REQUIRES_GUARDED (hidden in the fallback run, B-025). ----
+     "GenericPlatform/IInputInterface.h": dict(classes=["FForceFeedbackValues", "IInputInterface"]),
+     "GenericPlatform/GenericApplication.h": dict(classes=["GenericApplication"], fwd=["class IInputInterface"]),
+     "Application/SlateApplicationBase.h": dict(classes=["FSlateApplicationBase"], fwd=["class GenericApplication"]),
+@@ -341,9 +341,14 @@ EXTRA_BASES = {
+ # (class, member name, start of the facts "cpp" string)
+ # Since Round 3 the Slate FCanvasTextItem overload is called unguarded (SunturnHUD.cpp has no
+ # requires-check any more), so it is no longer listed here.
++# The two force-feedback entry points (feel lab phase 0, VERIFIED on 5.8.4 since push 862dbf3) are listed too
++# (B-025): the shell asks for each behind a requires-check and falls silent without both, so the fallback run
++# hides them and compiles that silent fallback (SunturnPlayerController.cpp, SunturnRumble::EPath::None).
+ REQUIRES_GUARDED = [
+     ("FApp", "GetGraphicsRHI", "static FString GetGraphicsRHI()"),
+     ("APlayerController", "PlayerInput", "TObjectPtr<UPlayerInput> PlayerInput"),
++    ("APlayerController", "PlayDynamicForceFeedback", "FDynamicForceFeedbackHandle PlayDynamicForceFeedback("),
++    ("IInputInterface", "SetForceFeedbackChannelValues", "virtual void SetForceFeedbackChannelValues("),
+ ]
+ 
+ # C++ access levels the Python reference cannot show (from the facts notes).
+diff --git a/native/ue_stubs/selftest.sh b/native/ue_stubs/selftest.sh
+index c662f5c..1f06c3d 100755
+--- a/native/ue_stubs/selftest.sh
++++ b/native/ue_stubs/selftest.sh
+@@ -22,6 +22,15 @@ mkdir -p "$WORK"
+ # case | file | old text (first occurrence is replaced) | new text | lint? | expected regex [| log glob]
+ # (fields separated by ' ||| '; \n in old/new means a newline). The optional log glob limits where the
+ # expected text is searched (e.g. '*.clang++.cand_a.log': only the candidate-(a) run may report it).
++#
++# The rumble cases (B-025, 2026-11-28). Both force-feedback paths are VERIFIED on 5.8.4, so every run declares
++# both, and the fallback run (-DSTUB_FALLBACK_BRANCHES) hides both (gen_stubs.py REQUIRES_GUARDED):
++#   rumble-neither-falls-back: in the fallback run, with neither entry point declared, SelectPath returns
++#     EPath::None, i.e. the silent fallback is what compiles there (TECH_SPEC 9.6).
++#   rumble-candidate-b-selected: "b alone" cannot be built from the stubs' modes any more (no mode hides (a)
++#     but keeps (b), and a new mode would be a new mechanism), so it is re-modelled inside the case: SelectPath
++#     is asked about a controller type that has no native PlayDynamicForceFeedback, with the real (b) types,
++#     and must return EPath::InputInterface (normal clang run, where (b) is declared).
+ CASES=$(cat <<'EOF'
+ api-not-in-facts ||| SunturnSkyRig.cpp ||| 		SunLight->SetIntensity(10.0f); ||| 		SunLight->SetIntensity(10.0f);\n		SunLight->SetLightFunctionMaterial(nullptr); ||| 0 ||| no member named 'SetLightFunctionMaterial'
+ wrong-arg-count ||| SunturnSkyRig.cpp ||| SunLight->SetAtmosphereSunLightIndex(0); ||| SunLight->SetAtmosphereSunLightIndex(0, true); ||| 0 ||| (too many arguments|no matching member function|no matching function)
+@@ -45,9 +54,9 @@ skeleton-include-lint ||| SunturnSkelTest.cpp ||| #include "Animation/Skeleton.h
+ bone-space-localspace ||| SunturnSkelTest.cpp ||| 		Pose->MarkRefreshTransformDirty(); ||| 		Pose->SetBoneTransformByName(FName(TEXT("hand_l")), RefPose[0], EBoneSpaces::LocalSpace);\n		Pose->MarkRefreshTransformDirty(); ||| 0 ||| (no member named 'LocalSpace'|'LocalSpace' is not a member)
+ deprecated-setskeletalmesh ||| SunturnSkelTest.cpp ||| Component->SetSkinnedAssetAndUpdate(Mesh, true); ||| Component->SetSkeletalMesh(Mesh, true); ||| 0 ||| (no member named 'SetSkeletalMesh'|has no member named 'SetSkeletalMesh')
+ rumble-candidate-a-selected ||| SunturnPlayerController.cpp ||| 	constexpr EPath CompiledRumblePath = SelectPath<APlayerController, FInputApp, FInputValues>(); ||| 	constexpr EPath CompiledRumblePath = SelectPath<APlayerController, FInputApp, FInputValues>();\n	static_assert(CompiledRumblePath != EPath::DynamicForceFeedback, "selftest: candidate a selected"); ||| 0 ||| selftest: candidate a selected ||| *.clang++.cand_a.log
+-rumble-candidate-b-selected ||| SunturnPlayerController.cpp ||| 	constexpr EPath CompiledRumblePath = SelectPath<APlayerController, FInputApp, FInputValues>(); ||| 	constexpr EPath CompiledRumblePath = SelectPath<APlayerController, FInputApp, FInputValues>();\n	static_assert(CompiledRumblePath != EPath::InputInterface, "selftest: candidate b selected"); ||| 0 ||| selftest: candidate b selected ||| *.clang++.cand_b.log
++rumble-candidate-b-selected ||| SunturnPlayerController.cpp ||| 	constexpr EPath CompiledRumblePath = SelectPath<APlayerController, FInputApp, FInputValues>(); ||| 	constexpr EPath CompiledRumblePath = SelectPath<APlayerController, FInputApp, FInputValues>();\n	struct FSelftestNoNativeOverload {};\n	static_assert(SelectPath<FSelftestNoNativeOverload, FInputApp, FInputValues>() != EPath::InputInterface, "selftest: candidate b selected"); ||| 0 ||| selftest: candidate b selected ||| *.clang++.wide.log
+ rumble-both-prefers-a ||| SunturnPlayerController.cpp ||| 	constexpr EPath CompiledRumblePath = SelectPath<APlayerController, FInputApp, FInputValues>(); ||| 	constexpr EPath CompiledRumblePath = SelectPath<APlayerController, FInputApp, FInputValues>();\n#if defined(STUB_CANDIDATE_FORCE_FEEDBACK_A) && defined(STUB_CANDIDATE_FORCE_FEEDBACK_B)\n	static_assert(CompiledRumblePath != EPath::DynamicForceFeedback, "selftest: both declared, a preferred");\n#endif ||| 0 ||| selftest: both declared, a preferred ||| *.clang++.cand_ab.log
+-rumble-neither-falls-back ||| SunturnPlayerController.cpp ||| 	constexpr EPath CompiledRumblePath = SelectPath<APlayerController, FInputApp, FInputValues>(); ||| 	constexpr EPath CompiledRumblePath = SelectPath<APlayerController, FInputApp, FInputValues>();\n	static_assert(CompiledRumblePath != EPath::None, "selftest: fallback selected"); ||| 0 ||| selftest: fallback selected ||| *.g++.format.log
++rumble-neither-falls-back ||| SunturnPlayerController.cpp ||| 	constexpr EPath CompiledRumblePath = SelectPath<APlayerController, FInputApp, FInputValues>(); ||| 	constexpr EPath CompiledRumblePath = SelectPath<APlayerController, FInputApp, FInputValues>();\n	static_assert(CompiledRumblePath != EPath::None, "selftest: fallback selected"); ||| 0 ||| selftest: fallback selected ||| *.clang++.fallback.log
+ rumble-candidate-a-wrong-arguments ||| SunturnPlayerController.cpp ||| 					static_cast<void>(Controller.PlayDynamicForceFeedback(0.0f, 0.0f, bLargeMotors, bSmallMotors, bLargeMotors, ||| 					static_cast<void>(Controller.PlayDynamicForceFeedback(0.0f, bLargeMotors, bSmallMotors, bLargeMotors, ||| 0 ||| (no matching member function for call to 'PlayDynamicForceFeedback'|too few arguments) ||| *.clang++.cand_a.log
+ rumble-candidate-b-wrong-field ||| SunturnPlayerController.cpp ||| 			Values.RightSmall = High;\n			Input-> ||| 			Values.RightSmal = High;\n			Input-> ||| 0 ||| no member named 'RightSmal' ||| *.clang++.cand_b.log
+ max3-two-arguments ||| SunturnProbeKf1.cpp ||| FMath::Max3(C.R, C.G, C.B) ||| FMath::Max3(C.R, C.G) ||| 0 ||| no matching function for call to .*Max3
