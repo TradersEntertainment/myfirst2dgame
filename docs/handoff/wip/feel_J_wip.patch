@@ -164,40 +164,41 @@ index af6f403..713bee7 100644
      }
    }
 diff --git a/Sunturn/Content/Sunturn/Data/feel_playthrough_A_replay.txt b/Sunturn/Content/Sunturn/Data/feel_playthrough_A_replay.txt
-index 4eab583..1188424 100644
+index 4eab583..edebcc9 100644
 --- a/Sunturn/Content/Sunturn/Data/feel_playthrough_A_replay.txt
 +++ b/Sunturn/Content/Sunturn/Data/feel_playthrough_A_replay.txt
-@@ -31,325 +31,325 @@
+@@ -31,325 +31,338 @@
  sunturn_feel_replay 1
  strip defaults
  session script
 -feel 4d6ca1564a585ba7
 +feel cd29be44d1a30551
  preset 1+4
- start x41f33333 0
+-start x41f33333 0
++start x41db3333 0
  tunes 0
 -counts 6132 17 129 5
 -mark 0 sec0_start efa5ee5a60f9ba33
-+counts 5174 17 130 5
-+mark 0 sec0_start 25e7657dcca02de1
++counts 5564 17 137 5
++mark 0 sec0_start 142f6fa12bddb7ad
  in 60 0 -
 -mark 60 sec1_run_stop_turn 2f3ebfcadd7fae33
 -in 38 1 -
 -in 14 0 -
 -ev 99 footstep 0 x400f1907 x41fb3174 0 3
-+mark 60 sec1_run_stop_turn 658036ee492621e1
++mark 60 sec1_run_stop_turn 2c76673f957eecf5
 +in 36 1 -
 +in 10 0 -
-+ev 96 footstep 0 x4068a333 x41fd6463 0 3
++ev 96 footstep 0 x4068a333 x41e56463 0 3
  in 42 -1 -
-+ev 134 footstep 1 x4099999a x41f63d72 0 3
++ev 134 footstep 1 x4099999a x41de3d72 0 3
  in 36 1 -
 -ev 154 turn_skid 0 x4047dac3 x41f30a3b 0 3
 -ev 154 footstep 1 x4047dac3 x41f2d4f0 0 3
 -in 26 0 -
 -ev 191 footstep 0 x400f1907 x41f80967 0 3
-+ev 148 turn_skid 0 x4080b60c x41f21476 0 3
-+ev 174 footstep 0 x4099999a x41f68827 0 3
++ev 148 turn_skid 0 x4080b60c x41da1476 0 3
++ev 174 footstep 0 x4099999a x41de8827 0 3
 +in 22 0 -
  in 60 1 w
 -ev 272 footstep 1 x3fb33333 x41fd9fe2 0 3
@@ -206,33 +207,33 @@ index 4eab583..1188424 100644
 -in 68 -1 w
 -ev 355 footstep 0 x3fb33333 x41f9220c 0 3
 -in 24 0 -
-+ev 223 footstep 1 x3fc00000 x41fbe3c7 0 3
++ev 223 footstep 1 x3fc00000 x41e3e3c7 0 3
 +in 18 0 -
-+mark 284 sec2_jumps 6b66b6d218d6b69f
++mark 284 sec2_jumps 2e4bb325efcf2ff0
 +in 84 -1 w
-+ev 297 footstep 0 x3fc00000 x41fef808 0 3
-+ev 353 footstep 1 x3fc00000 x41f95e58 0 3
++ev 297 footstep 0 x3fc00000 x41e6f80b 0 3
++ev 353 footstep 1 x3fc00000 x41e15e5b 0 3
 +in 18 0 -
  in 1 0 Jj
 -ev 392 took_off 0 x4073fa65 x41f7c064 0 -1
-+ev 386 took_off 0 x40f67d8f x41f7cfcb 0 -1
++ev 386 took_off 0 x40f67d8f x41dfcfce 0 -1
  in 1 0 j
 -in 60 0 -
 -ev 437 landed 0 x4080096b x41f7c064 0 3
 +in 40 0 -
-+ev 412 landed 0 x40ccacbe x41f7cfcb 0 3
++ev 412 landed 0 x40ccacbe x41dfcfce 0 3
  in 1 0 Jj
 -ev 454 took_off 0 x4073fa65 x41f7c064 0 -1
-+ev 428 took_off 0 x40f67d8f x41f7cfcb 0 -1
++ev 428 took_off 0 x40f67d8f x41dfcfce 0 -1
  in 71 0 j
 -ev 516 landed 0 x4097bab5 x41f7c064 0 3
-+ev 481 landed 0 x41176b24 x41f7cfcb 0 3
++ev 481 landed 0 x41176b24 x41dfcfce 0 3
  in 12 0 -
 -in 32 -1 w
 -ev 546 footstep 1 x3fb33333 x41f71afe 0 3
 -in 24 0 -
 +in 30 -1 w
-+ev 519 footstep 0 x3fc00000 x41f72246 0 3
++ev 519 footstep 0 x3fc00000 x41df2249 0 3
 +in 18 0 -
  in 1 1 Jj
 -ev 594 took_off 0 x4073fa65 x41f4b27f 0 -1
@@ -240,23 +241,23 @@ index 4eab583..1188424 100644
 -ev 656 landed 0 x4097bab5 x41ff3294 0 3
 -in 26 0 -
 -ev 661 footstep 0 x3f83ecfc x41ffcc9a 0 3
-+ev 560 took_off 0 x40f67d8f x41f4c6e9 0 -1
++ev 560 took_off 0 x40f67d8f x41dcc6ec 0 -1
 +in 53 1 j
-+ev 613 landed 0 x41176b24 x4200541a 0 3
++ev 613 landed 0 x41176b24 x41e8a838 0 3
 +in 20 0 -
  in 156 -1 w
 -ev 744 footstep 1 x3fb33333 x41fa79f5 0 3
 -ev 804 footstep 0 x3fb33333 x41f4e049 0 3
 -in 24 0 -
-+ev 636 footstep 1 x3faaaaab x42007c38 0 3
-+ev 692 footstep 0 x3fc00000 x41fb5ec0 0 3
-+ev 748 footstep 1 x3fc00000 x41f5c510 0 3
++ev 636 footstep 1 x3faaaaab x41e8f874 0 3
++ev 692 footstep 0 x3fc00000 x41e35ec4 0 3
++ev 748 footstep 1 x3fc00000 x41ddc514 0 3
 +in 18 0 -
  in 36 1 -
 -ev 896 footstep 1 x40666666 x41f7cd73 0 3
-+ev 830 footstep 0 x4099999a x41f74d70 0 3
++ev 830 footstep 0 x4099999a x41df4d74 0 3
  in 40 0 d
-+ev 860 footstep 1 x4068a333 x4200699b 0 3
++ev 860 footstep 1 x4068a333 x41e8d339 0 3
  in 12 0 -
 -mark 952 sec3_wall_steps 7b5070996c799728
 -in 144 1 w
@@ -264,27 +265,27 @@ index 4eab583..1188424 100644
 -ev 1016 footstep 1 x3fb33333 x42018480 0 3
 -ev 1076 footstep 0 x3fb33333 x42045138 0 3
 -in 24 0 -
-+mark 896 sec3_wall_steps 741a8865a76014aa
++mark 896 sec3_wall_steps 8b0e8eabcac67fea
 +in 90 1 w
-+ev 935 footstep 0 x3fc00000 x4202a161 0 3
++ev 935 footstep 0 x3fc00000 x41ed42c0 0 3
 +in 18 0 -
  in 1 1 Jj
 -ev 1120 took_off 0 x4073fa65 x420555a7 0 -1
 -in 55 1 j
 -ev 1131 mantled 0 0 x42066666 x3f19999a 4
 -ev 1174 mantle_ended 0 0 x4207b333 x3f19999a 4
-+ev 1004 took_off 0 x40f67d8f x4205357b 0 -1
++ev 1004 took_off 0 x40f67d8f x41f26af5 0 -1
 +in 1 1 j
 +in 48 1 -
-+ev 1010 mantled 0 0 x42066666 x3f19999a 4
-+ev 1053 mantle_ended 0 0 x4207b333 x3f19999a 4
++ev 1010 mantled 0 0 x41f4cccd x3f19999a 4
++ev 1053 mantle_ended 0 0 x41f76667 x3f19999a 4
 +in 12 0 -
 +in 166 1 w
-+ev 1071 footstep 1 x3fc00000 x4207f05c x3f19999a 4
-+ev 1091 took_off 2 0 x4208f060 x3f19999a -1
-+ev 1116 landed 0 x40f5c291 x420a3065 0 7
-+ev 1123 footstep 0 x3fc00000 x420a8a00 0 7
-+ev 1179 footstep 1 x3fc00000 x420d56d8 x3eb851ec 10
++ev 1071 footstep 1 x3fc00000 x41f7e0b8 x3f19999a 4
++ev 1091 took_off 2 0 x41f9e0c0 x3f19999a -1
++ev 1116 landed 0 x40f5c291 x41fc60ca 0 7
++ev 1123 footstep 0 x3fc00000 x41fd1400 0 7
++ev 1179 footstep 1 x3fc00000 x420156d8 x3eb851ec 10
  in 18 0 -
 -in 178 1 w
 -ev 1221 took_off 2 0 x4208ee64 x3f19999a -1
@@ -297,21 +298,21 @@ index 4eab583..1188424 100644
 -ev 1406 footstep 1 x3fb33333 x420fa514 x3f0a3d71 12
 -in 24 0 -
 -in 22 1 -
-+mark 1250 sec4_ledge_mantle 462490e6b8e875a1
++mark 1250 sec4_ledge_mantle 0022318ad2531b81
 +in 16 -1 w
-+ev 1252 footstep 0 x3faaaaab x420fedca x3f0a3d71 12
++ev 1252 footstep 0 x3faaaaab x4203edca x3f0a3d71 12
 +in 18 0 -
 +in 18 1 -
  in 1 1 Jj
 -ev 1462 took_off 0 x40a823b6 x42110059 x3f0a3d71 -1
-+ev 1302 took_off 0 x41081768 x42114b99 x3f0a3d71 -1
++ev 1302 took_off 0 x41081768 x42054b99 x3f0a3d71 -1
  in 59 1 j
 -ev 1496 mantled 0 0 37 x3fdeb852 14
 -in 18 1 -
 -ev 1539 mantle_ended 0 0 x42154ccd x3fdeb852 14
-+ev 1320 mantled 0 0 37 x3fdeb852 14
++ev 1320 mantled 0 0 34 x3fdeb852 14
 +in 2 1 -
-+ev 1363 mantle_ended 0 0 x42154ccd x3fdeb852 14
++ev 1363 mantle_ended 0 0 x42094ccd x3fdeb852 14
  in 12 0 -
 -mark 1552 sec5_gap_fall 51b52dc5138f3de1
 -in 84 1 w
@@ -328,91 +329,95 @@ index 4eab583..1188424 100644
 -ev 1800 footstep 1 x3fb33333 x421e9a5c xbeeb851f 17
 -ev 1860 footstep 0 x3fb33333 x42216714 xbeeb851f 17
 -ev 1920 footstep 1 x3fb33333 x422433cc xbeeb851f 17
-+mark 1376 sec5_gap_fall fdc6addbdfba6e0a
++mark 1376 sec5_gap_fall 32e808bdfb28999f
 +in 78 1 w
-+ev 1376 footstep 1 x3ee38e39 x42155098 x3fdeb852 14
-+ev 1432 footstep 0 x3fc00000 x421816cd x3fdeb852 14
++ev 1376 footstep 1 x3ee38e39 x42095098 x3fdeb852 14
++ev 1432 footstep 0 x3fc00000 x420c16cd x3fdeb852 14
 +in 18 0 -
 +in 86 1 w
-+ev 1506 footstep 1 x3fc00000 x421ae810 x3fdeb852 14
-+ev 1514 took_off 2 0 x421b4e78 x3fdeb852 -1
-+ev 1556 landed 1 x416eeee9 x421d681a xbeeb851f 17
++ev 1506 footstep 1 x3fc00000 x420ee810 x3fdeb852 14
++ev 1514 took_off 2 0 x420f4e78 x3fdeb852 -1
++ev 1556 landed 1 x416eeee9 x4211681a xbeeb851f 17
  in 24 0 -
-+mark 1582 sec6_ceiling b81072a730f6e508
-+in 178 1 w
-+ev 1589 footstep 0 x3fc00000 x421dd2ed xbeeb851f 17
-+ev 1645 footstep 1 x3fc00000 x42209fc5 xbeeb851f 17
-+ev 1701 footstep 0 x3fc00000 x42236c9d xbeeb851f 17
-+ev 1757 footstep 1 x3fc00000 x42263975 xbeeb851f 17
++mark 1582 sec6_ceiling 6e93de17bde069b4
++in 418 1 w
++ev 1589 footstep 0 x3fc00000 x4211d2ed xbeeb851f 17
++ev 1645 footstep 1 x3fc00000 x42149fc5 xbeeb851f 17
++ev 1701 footstep 0 x3fc00000 x42176c9d xbeeb851f 17
++ev 1757 footstep 1 x3fc00000 x421a3975 xbeeb851f 17
++ev 1813 footstep 0 x3fc00000 x421d064d xbeeb851f 17
++ev 1869 footstep 1 x3fc00000 x421fd325 xbeeb851f 17
++ev 1925 footstep 0 x3fc00000 x42229ffd xbeeb851f 17
++ev 1981 footstep 1 x3fc00000 x42256cd5 xbeeb851f 17
 +in 18 0 -
  in 1 0 Jj
 -ev 1992 took_off 0 x4073fa65 x422686b3 xbeeb851f -1
-+ev 1778 took_off 0 x40f67d8f x4226671f xbeeb851f -1
++ev 2018 took_off 0 x40f67d8f x4226674f xbeeb851f -1
  in 47 0 j
 -ev 2001 head_bump 0 x40277979 x422686b3 xbe4cccd0 19
 -ev 2027 landed 0 x4052999a x422686b3 xbeeb851f 17
-+ev 1782 head_bump 0 x40cbd148 x4226671f xbe4cccd0 19
-+ev 1801 landed 0 x40a32848 x4226671f xbeeb851f 17
++ev 2022 head_bump 0 x40cbd148 x4226674f xbe4cccd0 23
++ev 2041 landed 0 x40a32848 x4226674f xbeeb851f 17
  in 12 0 -
 -in 62 1 w
 -ev 2060 footstep 0 x3fb33333 x4226d964 xbeeb851f 17
 -in 24 0 -
 +in 58 1 w
-+ev 1845 footstep 0 x3fc00000 x4226bde2 xbeeb851f 17
++ev 2085 footstep 0 x3fc00000 x4226be12 xbeeb851f 17
 +in 18 0 -
  in 1 0 Jj
 -ev 2138 took_off 0 x4073fa65 x422973f7 xbeeb851f -1
-+ev 1914 took_off 0 x40f67d8f x422951fc xbeeb851f -1
++ev 2154 took_off 0 x40f67d8f x4229522c xbeeb851f -1
  in 59 0 j
 -ev 2147 corner_corrected 0 x3d80844a x4229b439 xbe49d6a7 19
 -in 20 0 -
 -ev 2200 landed 0 x4097bab5 x4229b439 xbeeb851f 17
 -mark 2218 sec7_second_pass eaca99fd3192aa10
-+ev 1918 corner_corrected 0 x3dc47a4a x4229b439 xbe308641 19
-+ev 1967 landed 0 x41176b24 x4229b439 xbeeb851f 17
++ev 2158 corner_corrected 0 x3dc41a4a x4229b439 xbe308641 23
++ev 2207 landed 0 x41176b24 x4229b439 xbeeb851f 17
 +in 12 0 -
-+mark 1986 sec7_second_pass cb12e6107dad6bc8
++mark 2226 sec7_second_pass b5fed50119bba471
  in 1 0 Hh
  in 1 0 h
  in 36 0 -
 -in 80 1 -
 -ev 2303 footstep 0 x40666666 x41fd4137 0 3
 +in 60 1 -
-+ev 2060 footstep 0 x4099999a x41fd7846 0 3
++ev 2300 footstep 0 x4099999a x41e57846 0 3
  in 1 1 Jj
 -ev 2336 took_off 0 x40a823b6 x420277a1 0 -1
-+ev 2084 took_off 0 x41081768 x42026a3d 0 -1
++ev 2324 took_off 0 x41081768 x41ecd47a 0 -1
  in 53 1 j
 -in 70 1 -
 -ev 2416 landed 0 x40b9618c x420c2fd9 x3e3851ec 8
 -ev 2437 footstep 1 x40666666 x420eb4f1 x3f0a3d71 12
 +in 46 1 -
-+ev 2143 landed 0 x412bdaac x420be667 0 7
-+ev 2164 footstep 1 x4099999a x420e7991 x3f0a3d71 12
++ev 2383 landed 0 x412bdaac x41ffccce 0 7
++ev 2404 footstep 1 x4099999a x42027990 x3f0a3d71 12
  in 1 1 Jj
 -ev 2460 took_off 0 x40a823b6 x421158c1 x3f0a3d71 -1
-+ev 2184 took_off 0 x41081768 x421183d3 x3f0a3d71 -1
++ev 2424 took_off 0 x41081768 x420583d2 x3f0a3d71 -1
  in 59 1 j
 -ev 2494 mantled 0 0 37 x3fdeb852 14
 -in 18 1 -
 -ev 2537 mantle_ended 0 0 x42154ccd x3fdeb852 14
-+ev 2202 mantled 0 0 37 x3fdeb852 14
++ev 2442 mantled 0 0 34 x3fdeb852 14
 +in 2 1 -
-+ev 2245 mantle_ended 0 0 x42154ccd x3fdeb852 14
++ev 2485 mantle_ended 0 0 x42094ccd x3fdeb852 14
  in 12 0 -
 -mark 2550 sec8_gap_jump 26b585aeed8244f4
-+mark 2258 sec8_gap_jump b06e7077ffcd90d8
++mark 2498 sec8_gap_jump f6d550f0b0481816
  in 2 -1 w
 -in 20 0 -
 -in 46 1 -
 -ev 2575 footstep 0 x3f8ba2e9 x421553a4 x3fdeb852 14
-+ev 2258 footstep 0 x3ee38e39 x42154902 x3fdeb852 14
++ev 2498 footstep 0 x3ee38e39 x42094902 x3fdeb852 14
 +in 16 0 -
 +in 36 1 -
-+ev 2309 footstep 1 x4099999a x4219e09b x3fdeb852 14
++ev 2549 footstep 1 x4099999a x420de09b x3fdeb852 14
  in 1 1 Jj
 -ev 2618 took_off 0 x40a823b6 x421a05de x3fdeb852 -1
-+ev 2312 took_off 0 x41081768 x421a3287 x3fdeb852 -1
++ev 2552 took_off 0 x41081768 x420e3287 x3fdeb852 -1
  in 59 1 j
 -in 26 1 -
 -ev 2702 landed 0 x40d1618c x422438f6 x3fdeb852 18
@@ -432,27 +437,35 @@ index 4eab583..1188424 100644
 -mark 2934 sec10_mantle_cancel 5e8e41e3f375e9c7
 -in 12 1 w
 -in 24 0 -
--in 1 1 Jj
++ev 2611 landed 0 x412bdaac x4217cc2f x3fdeb852 18
++in 22 0 -
++ev 2615 footstep 0 x3fb86913 x42181fd0 x3fdeb852 18
++in 28 -1 w
++in 18 0 -
++in 34 1 -
++ev 2706 footstep 1 x4099999a x421a50ae x3fdeb852 18
+ in 1 1 Jj
 -ev 2970 took_off 0 x4073fa65 x423622cb xbeeb851f -1
 -in 11 1 j
 -ev 2981 mantled 0 0 x42373333 x3e0f5c29 22
 -in 24 1 -
-+ev 2371 landed 0 x412bdaac x4223cc2f x3fdeb852 18
++ev 2714 took_off 0 x41081768 x421b6f68 x3fdeb852 -1
++in 59 1 j
++ev 2773 landed 0 x412bdaac x42250910 x3fdeb852 22
 +in 22 0 -
-+ev 2375 footstep 0 x3fb86913 x42241fd0 x3fdeb852 18
-+mark 2394 sec9_drop_roll d503fc485b8779e5
-+in 20 1 w
++ev 2777 footstep 0 x3fb86913 x42255cb1 x3fdeb852 22
++mark 2796 sec9_drop_roll 94b7357e0de02867
++in 6 -1 w
 +in 18 0 -
 +in 114 1 -
-+ev 2461 footstep 1 x4099999a x42293ad6 x3fdeb852 18
-+ev 2464 took_off 2 0 x4229b5b8 x3fdeb852 -1
-+ev 2506 landed 2 x416eeee9 x42306e14 xbeeb851f 17
-+ev 2506 rolled 0 x408a3d71 x42306e14 xbeeb851f 17
-+ev 2544 roll_ended 0 x408a3d71 x4235e6e2 xbeeb851f 17
-+in 16 0 -
-+mark 2562 sec10_mantle_cancel 8f324ba4e5af95a7
++ev 2853 took_off 2 0 x4229c5e7 x3fdeb852 -1
++ev 2895 landed 2 x416eeee9 x42307e43 xbeeb851f 17
++ev 2895 rolled 0 x408a3d71 x42307e43 xbeeb851f 17
++ev 2933 roll_ended 0 x408a3d71 x4235f711 xbeeb851f 17
++in 18 0 -
++ev 2938 footstep 1 x3f5b3826 x423648bc xbeeb851f 17
++mark 2952 sec10_mantle_cancel a2fb0a3f458543e9
 +in 6 -1 w
-+ev 2562 footstep 0 x3ee38e39 x42364902 xbeeb851f 17
 +in 18 0 -
  in 1 1 Jj
 -ev 3006 mantle_ended 1 0 x423735de x3e0f5c29 22
@@ -466,23 +479,23 @@ index 4eab583..1188424 100644
 -ev 3154 footstep 1 x3fb33333 x4237fa31 x3e0f5c29 22
 -in 24 0 -
 -in 22 1 -
-+ev 2586 took_off 0 x40f67d8f x4235fb94 xbeeb851f -1
++ev 2976 took_off 0 x40f67d8f x4235fb94 xbeeb851f -1
 +in 1 1 j
 +in 30 1 -
-+ev 2592 mantled 0 0 x42373333 x3e0f5c29 22
++ev 2982 mantled 0 0 x42373333 x3e0f5c29 26
 +in 1 0 Jj
-+ev 2618 mantle_ended 1 0 x42373d7c x3e0f5c29 22
-+ev 2618 took_off 0 x40f67d8f x42373d7c x3e0f5c29 -1
++ev 3008 mantle_ended 1 0 x42373d7c x3e0f5c29 26
++ev 3008 took_off 0 x40f67d8f x42373d7c x3e0f5c29 -1
 +in 35 0 j
 +in 32 0 -
-+ev 2671 landed 0 x41176b24 x42373d7c x3e0f5c29 22
-+mark 2686 sec11_drop_hard c2504e78d58a75cf
++ev 3061 landed 0 x41176b24 x42373d7c x3e0f5c29 26
++mark 3076 sec11_drop_hard 4a2c1f72bde9af6d
 +in 48 1 w
-+ev 2693 footstep 1 x3fc00000 x4237943f x3e0f5c29 22
++ev 3083 footstep 0 x3fc00000 x4237943f x3e0f5c29 26
 +in 18 0 -
  in 1 1 Jj
 -ev 3204 took_off 0 x40a823b6 x42399d22 x3e0f5c29 -1
-+ev 2752 took_off 0 x40f67d8f x4239a857 x3e0f5c29 -1
++ev 3142 took_off 0 x40f67d8f x4239a857 x3e0f5c29 -1
  in 47 1 j
 -ev 3225 mantled 0 0 47 x3f91eb85 24
 -in 18 1 -
@@ -493,15 +506,15 @@ index 4eab583..1188424 100644
 -ev 3362 footstep 1 x3fb33333 x4240b96c x3f91eb85 24
 -ev 3366 took_off 2 0 x4240e934 x3f91eb85 -1
 -ev 3419 landed 1 x4107e667 x4243624e xbeeb851f 27
-+ev 2767 mantled 0 0 47 x3f91eb85 24
++ev 3157 mantled 0 0 47 x3f91eb85 28
 +in 12 1 -
-+ev 2810 mantle_ended 0 0 x423d4ccd x3f91eb85 24
++ev 3200 mantle_ended 0 0 x423d4ccd x3f91eb85 28
 +in 16 0 -
 +in 110 1 w
-+ev 2842 footstep 0 x3fc00000 x423e0327 x3f91eb85 24
-+ev 2898 footstep 1 x3fc00000 x4240cfff x3f91eb85 24
-+ev 2900 took_off 2 0 x4240e999 x3f91eb85 -1
-+ev 2937 landed 1 x414cccc9 x4242c33a xbeeb851f 27
++ev 3232 footstep 1 x3fc00000 x423e0327 x3f91eb85 28
++ev 3288 footstep 0 x3fc00000 x4240cfff x3f91eb85 28
++ev 3290 took_off 2 0 x4240e999 x3f91eb85 -1
++ev 3327 landed 1 x414cccc9 x4242c33a xbeeb851f 31
  in 24 0 -
 -mark 3444 sec12_void_cut 9c4b60da860b3692
 -in 166 1 w
@@ -514,18 +527,18 @@ index 4eab583..1188424 100644
 -ev 3728 took_off 2 0 x424e82a8 xbeeb851f -1
 -ev 3748 void_cut 0 0 x424f7190 xbf1bb334 -1
 -ev 3778 respawned 0 0 x4249b794 xbeeb851f 28
-+mark 2962 sec12_void_cut ad02e6b98cd0350e
++mark 3352 sec12_void_cut 8aa93ef24ba72fee
 +in 168 1 w
-+ev 2969 footstep 0 x3fc00000 x42432e0d xbeeb851f 27
-+ev 3025 footstep 1 x3fc00000 x4245fae5 xbeeb851f 27
-+ev 3081 footstep 0 x3fc00000 x4248c7bd xbeeb851f 27
++ev 3359 footstep 1 x3fc00000 x42432e0d xbeeb851f 31
++ev 3415 footstep 0 x3fc00000 x4245fae5 xbeeb851f 31
++ev 3471 footstep 1 x3fc00000 x4248c7bd xbeeb851f 31
 +in 42 0 -
 +in 112 1 w
-+ev 3178 footstep 1 x3fc00000 x424b8c33 xbeeb851f 28
-+ev 3234 footstep 0 x3fc00000 x424e590b xbeeb851f 28
-+ev 3238 took_off 2 0 x424e8c3f xbeeb851f -1
-+ev 3253 void_cut 0 0 x424f4c42 xbf2015d9 -1
-+ev 3283 respawned 0 0 x4249baf4 xbeeb851f 28
++ev 3568 footstep 0 x3fc00000 x424b8c33 xbeeb851f 32
++ev 3624 footstep 1 x3fc00000 x424e590b xbeeb851f 32
++ev 3628 took_off 2 0 x424e8c3f xbeeb851f -1
++ev 3643 void_cut 0 0 x424f4c42 xbf2015d9 -1
++ev 3673 respawned 0 0 x4249baf4 xbeeb851f 32
  in 12 0 -
 -mark 3792 sec13_coyote c93e4e5f44134297
 -in 8 1 w
@@ -533,14 +546,14 @@ index 4eab583..1188424 100644
 -in 50 1 -
 -ev 3849 footstep 0 x40666666 x424c82ec xbeeb851f 28
 -ev 3866 took_off 2 0 x424e8d24 xbeeb851f -1
-+mark 3296 sec13_coyote 846cee405ec33cc3
++mark 3686 sec13_coyote 7329ef7654401cb3
 +in 6 1 w
 +in 18 0 -
 +in 40 1 -
-+ev 3352 took_off 2 0 x424e8adf xbeeb851f -1
++ev 3742 took_off 2 0 x424e8adf xbeeb851f -1
  in 1 1 Jj
 -ev 3874 took_off 1 x40a823b6 x424f642c xbef23d72 -1
-+ev 3360 took_off 1 x41081768 x424fa999 xbefacfce -1
++ev 3750 took_off 1 x41081768 x424fa999 xbefacfce -1
  in 47 1 j
 -in 64 0 -
 -ev 3958 landed 0 x40d1618c x42599744 xbeeb851f 33
@@ -552,16 +565,16 @@ index 4eab583..1188424 100644
 -in 42 1 -
 -ev 4127 footstep 1 x40666666 x425a6275 xbeeb851f 33
 +in 32 0 -
-+ev 3418 landed 0 x4125070c x42591a4b xbeeb851f 33
-+ev 3422 footstep 1 x3fb86913 x42596dec xbeeb851f 33
-+mark 3440 sec14_buffer 167cf1159f47ce01
++ev 3808 landed 0 x4125070c x42591a4b xbeeb851f 37
++ev 3812 footstep 0 x3fb86913 x42596dec xbeeb851f 37
++mark 3830 sec14_buffer 7204d1d939c69ab4
 +in 62 -1 w
-+ev 3495 footstep 0 x3fc00000 x4256c380 xbeeb851f 33
++ev 3885 footstep 1 x3fc00000 x4256c380 xbeeb851f 37
 +in 18 0 -
 +in 30 1 -
  in 1 1 Jj
 -ev 4130 took_off 0 x40a823b6 x425a9fe5 xbeeb851f -1
-+ev 3550 took_off 0 x41081768 x425a6672 xbeeb851f -1
++ev 3940 took_off 0 x41081768 x425a6672 xbeeb851f -1
  in 47 1 j
 -in 32 1 -
 +in 8 1 -
@@ -583,24 +596,24 @@ index 4eab583..1188424 100644
 -in 24 0 -
 -in 48 1 -
 -ev 4813 footstep 0 x40666666 x425fe2ce xbeeb851f 33
-+ev 3609 landed 0 x412bdaac x4264001a xbeeb851f 33
-+ev 3610 took_off 0 x41081768 x4264001a xbeeb851f -1
++ev 3999 landed 0 x412bdaac x4264001a xbeeb851f 37
++ev 4000 took_off 0 x41081768 x4264001a xbeeb851f -1
 +in 38 0 -
-+ev 3669 landed 0 x412bdaac x426d99c2 xbeeb851f 33
-+ev 3673 footstep 1 x3fb86913 x426ded63 xbeeb851f 33
++ev 4059 landed 0 x412bdaac x426d99c2 xbeeb851f 37
++ev 4063 footstep 0 x3fb86913 x426ded63 xbeeb851f 37
 +in 376 -1 w
-+ev 3747 footstep 0 x3fc00000 x426b42f7 xbeeb851f 33
-+ev 3803 footstep 1 x3fc00000 x4268761f xbeeb851f 33
-+ev 3859 footstep 0 x3fc00000 x4265a947 xbeeb851f 33
-+ev 3915 footstep 1 x3fc00000 x4262dc6f xbeeb851f 33
-+ev 3971 footstep 0 x3fc00000 x42600f97 xbeeb851f 33
-+ev 4027 footstep 1 x3fc00000 x425d42bf xbeeb851f 33
++ev 4137 footstep 1 x3fc00000 x426b42f7 xbeeb851f 37
++ev 4193 footstep 0 x3fc00000 x4268761f xbeeb851f 37
++ev 4249 footstep 1 x3fc00000 x4265a947 xbeeb851f 37
++ev 4305 footstep 0 x3fc00000 x4262dc6f xbeeb851f 37
++ev 4361 footstep 1 x3fc00000 x42600f97 xbeeb851f 37
++ev 4417 footstep 0 x3fc00000 x425d42bf xbeeb851f 37
 +in 18 0 -
 +in 36 1 -
-+ev 4108 footstep 0 x4099999a x425e13bd xbeeb851f 33
++ev 4498 footstep 1 x4099999a x425e13bd xbeeb851f 37
  in 1 1 Jj
 -ev 4816 took_off 0 x40a823b6 x4260203e xbeeb851f -1
-+ev 4122 took_off 0 x41081768 x4260283b xbeeb851f -1
++ev 4512 took_off 0 x41081768 x4260283b xbeeb851f -1
  in 1 1 j
 -in 32 1 -
 -ev 4849 landed 0 x407a13c9 x426434ae xbeeb851f 33
@@ -614,16 +627,16 @@ index 4eab583..1188424 100644
 -in 42 1 -
 -ev 4974 footstep 0 x40666666 x42698472 xbeeb851f 33
 +in 24 1 -
-+ev 4146 landed 0 x40cce5ad x42642841 xbeeb851f 33
++ev 4536 landed 0 x40cce5ad x42642841 xbeeb851f 37
 +in 22 0 -
-+ev 4151 footstep 1 x3fb86913 x4264a4d8 xbeeb851f 33
-+mark 4170 sec15_choices 423f29a0e84a9207
++ev 4541 footstep 0 x3fb86913 x4264a4d8 xbeeb851f 37
++mark 4560 sec15_choices 76196f762eff9bfc
 +in 34 1 w
 +in 20 0 -
-+retune 4222 2+4 1
++retune 4612 2+4 1
 +tune run_accel_time x3df5c28f
 +in 40 1 -
-+ev 4249 footstep 0 x4099999a x42698576 xbeeb851f 33
++ev 4639 footstep 1 x4099999a x42698576 xbeeb851f 37
  in 1 1 Jj
 -ev 4984 took_off 0 x40a823b6 x426a98ea xbeeb851f -1
 -in 71 1 j
@@ -636,17 +649,17 @@ index 4eab583..1188424 100644
 -retune 5162 1+4 0
 -in 38 1 -
 -ev 5193 footstep 0 x40666666 x427a2506 xbeeb851f 33
-+ev 4264 took_off 0 x41081768 x426bc2ea xbeeb851f -1
++ev 4654 took_off 0 x41081768 x426bc2ea xbeeb851f -1
 +in 39 1 j
 +in 20 1 -
-+ev 4323 landed 0 x412bdaac x42755c92 xbeeb851f 33
++ev 4713 landed 0 x412bdaac x42755c92 xbeeb851f 37
 +in 22 0 -
-+ev 4327 footstep 1 x3fb86913 x4275b033 xbeeb851f 33
++ev 4717 footstep 0 x3fb86913 x4275b033 xbeeb851f 37
 +in 30 1 w
 +in 20 0 -
-+retune 4394 1+4 0
++retune 4784 1+4 0
 +in 36 1 -
-+ev 4422 footstep 0 x4099999a x427ac93c xbeeb851f 33
++ev 4812 footstep 1 x4099999a x427ac93c xbeeb851f 37
  in 1 1 Jj
 -ev 5202 took_off 0 x40a823b6 x427b1ac6 xbeeb851f -1
 -in 71 1 j
@@ -663,21 +676,21 @@ index 4eab583..1188424 100644
 -tune hard_landing_speed x4101999a
 -in 38 1 -
 -ev 5414 footstep 0 x40666666 x42854d6e xbeeb851f 33
-+ev 4432 took_off 0 x41081768 x427c39e2 xbeeb851f -1
++ev 4822 took_off 0 x41081768 x427c39e2 xbeeb851f -1
 +in 39 1 j
 +in 20 1 -
-+ev 4491 landed 0 x412bdaac x4282e9c5 xbeeb851f 33
++ev 4881 landed 0 x412bdaac x4282e9c5 xbeeb851f 37
 +in 22 0 -
-+ev 4495 footstep 1 x3fb86913 x42831395 xbeeb851f 33
++ev 4885 footstep 0 x3fb86913 x42831395 xbeeb851f 37
 +in 36 1 w
 +in 20 0 -
-+retune 4568 1+3 4
++retune 4958 1+3 4
 +tune jump_apex_steps 29
 +tune fall_gravity x42833d71
 +tune terminal_speed x4187d70a
 +tune hard_landing_speed x41633333
 +in 36 1 -
-+ev 4594 footstep 0 x4099999a x4285a107 xbeeb851f 33
++ev 4984 footstep 1 x4099999a x4285a107 xbeeb851f 37
  in 1 1 Jj
 -ev 5426 took_off 0 x40bb646f x4285f662 xbeeb851f -1
 -in 71 1 j
@@ -694,22 +707,22 @@ index 4eab583..1188424 100644
 -tune terminal_speed x410a3d71
 -tune hard_landing_speed x40d428f6
 -in 38 1 -
-+ev 4606 took_off 0 x411a7532 x42868250 xbeeb851f -1
++ev 4996 took_off 0 x411a7532 x42868250 xbeeb851f -1
 +in 39 1 j
 +in 12 1 -
-+ev 4657 landed 0 x413c4cb3 x428aab4c xbeeb851f 33
++ev 5047 landed 0 x413c4cb3 x428aab4c xbeeb851f 37
 +in 22 0 -
-+ev 4661 footstep 1 x3fb86913 x428ad51c xbeeb851f 33
++ev 5051 footstep 0 x3fb86913 x428ad51c xbeeb851f 37
 +in 62 1 w
-+ev 4735 footstep 0 x3fc00000 x428c3cfd xbeeb851f 33
++ev 5125 footstep 1 x3fc00000 x428c3cfd xbeeb851f 37
 +in 20 0 -
-+retune 4760 1+5 4
++retune 5150 1+5 4
 +tune jump_apex_steps 38
 +tune fall_gravity x421c70a4
 +tune terminal_speed x4151c28f
 +tune hard_landing_speed x4130cccd
 +in 36 1 -
-+ev 4795 footstep 1 x4099999a x428ec13d xbeeb851f 33
++ev 5185 footstep 0 x4099999a x428ec13d xbeeb851f 37
  in 1 1 Jj
 -ev 5666 took_off 0 x40989e90 x428e6113 xbeeb851f -1
 -in 71 1 j
@@ -722,17 +735,17 @@ index 4eab583..1188424 100644
 -retune 5836 1+4 0
 -in 38 1 -
 -ev 5874 footstep 0 x40666666 x4296b230 xbeeb851f 33
-+ev 4798 took_off 0 x40ed5cf8 x428eea33 xbeeb851f -1
++ev 5188 took_off 0 x40ed5cf8 x428eea33 xbeeb851f -1
 +in 39 1 j
 +in 28 1 -
-+ev 4865 landed 0 x4111813e x42945adf xbeeb851f 33
++ev 5255 landed 0 x4111813e x42945adf xbeeb851f 37
 +in 22 0 -
-+ev 4869 footstep 0 x3fb86913 x429484af xbeeb851f 33
++ev 5259 footstep 1 x3fb86913 x429484af xbeeb851f 37
 +in 10 1 w
 +in 20 0 -
-+retune 4916 1+4 0
++retune 5306 1+4 0
 +in 36 1 -
-+ev 4950 footstep 1 x4099999a x42970f9d xbeeb851f 33
++ev 5340 footstep 0 x4099999a x42970f9d xbeeb851f 37
  in 1 1 Jj
 -ev 5876 took_off 0 x40a823b6 x4296c18c xbeeb851f -1
 -in 71 1 j
@@ -741,24 +754,24 @@ index 4eab583..1188424 100644
 -in 26 0 -
 -ev 5965 footstep 1 x3faeed79 x429c0d6d xbeeb851f 33
 -mark 5988 sec16_end c4607b5f1d3b7506
-+ev 4954 took_off 0 x41081768 x42974d0e xbeeb851f -1
++ev 5344 took_off 0 x41081768 x42974d0e xbeeb851f -1
 +in 39 1 j
 +in 20 1 -
-+ev 5013 landed 0 x412bdaac x429c19e2 xbeeb851f 33
++ev 5403 landed 0 x412bdaac x429c19e2 xbeeb851f 37
 +in 22 0 -
-+ev 5017 footstep 0 x3fb86913 x429c43b2 xbeeb851f 33
-+mark 5036 sec16_end 5b371c9aee0b7e19
++ev 5407 footstep 1 x3fb86913 x429c43b2 xbeeb851f 37
++mark 5426 sec16_end e0ea4f6d99b02f6f
  in 120 1 w
 -ev 6045 footstep 0 x3fb33333 x429d6ba8 xbeeb851f 33
 -ev 6105 footstep 1 x3fb33333 x429ed204 xbeeb851f 33
 -in 24 0 -
 -end 6132 e06ff4bfe487ebf8
-+ev 5091 footstep 1 x3fc00000 x429dab93 xbeeb851f 33
-+ev 5147 footstep 0 x3fc00000 x429f11e3 xbeeb851f 33
++ev 5481 footstep 0 x3fc00000 x429dab93 xbeeb851f 37
++ev 5537 footstep 1 x3fc00000 x429f11e3 xbeeb851f 37
 +in 18 0 -
-+end 5174 3331b91321eefe32
++end 5564 687493cdf1204f21
 diff --git a/Sunturn/Content/Sunturn/Data/feel_playthrough_B_replay.txt b/Sunturn/Content/Sunturn/Data/feel_playthrough_B_replay.txt
-index 76a27fa..76fdd12 100644
+index 76a27fa..1b89c02 100644
 --- a/Sunturn/Content/Sunturn/Data/feel_playthrough_B_replay.txt
 +++ b/Sunturn/Content/Sunturn/Data/feel_playthrough_B_replay.txt
 @@ -55,285 +55,280 @@ sunturn_feel_replay 3
@@ -773,10 +786,10 @@ index 76a27fa..76fdd12 100644
 -counts 4784 19 63 0 34 21
 -mark 0 b0_start e9f6199f00361917
 +counts 4122 19 60 0 35 21
-+mark 0 b0_start cb00bc080ce596a1
++mark 0 b0_start 18954420f9e03c3d
  in 60 0 -
 -mark 60 b1_copy e97d9ea2bad2be67
-+mark 60 b1_copy 052c0a19ab7cf5c1
++mark 60 b1_copy f379f3fb2ab24a2d
  in 1 0 Ss
  stick 60 0 0 0 0
  in 1 0 s
@@ -786,7 +799,7 @@ index 76a27fa..76fdd12 100644
 -mark 104 b2_bounce_give 25283cb1541e9118
 -in 36 -1 w
 -in 24 0 -
-+mark 104 b2_bounce_give 768a29478bc26c56
++mark 104 b2_bounce_give d41decc8dcd1ed22
 +in 32 -1 w
 +in 18 0 -
  in 2 1 w
@@ -795,7 +808,7 @@ index 76a27fa..76fdd12 100644
 -ev 218 footstep 0 x40666666 x4256c71a xbeeb851f 33
 +in 16 0 -
 +in 30 1 -
-+ev 197 footstep 0 x4099999a x425708fa xbeeb851f 33
++ev 197 footstep 0 x4099999a x425708fa xbeeb851f 37
  in 1 1 Jj
 -ev 226 took_off 0 x40a823b6 x42579e22 xbeeb851f -1
 +ev 202 took_off 0 x41081768 x4257acd2 xbeeb851f -1
@@ -830,9 +843,9 @@ index 76a27fa..76fdd12 100644
 +sev 260 contact port flame_gives 6 0 x42653333 x3fdeb852
 +sev 260 kindle port none 6 0 x42653333 x3fdeb852
 +sev 260 hitch port none 6 0 x42653333 x3fdeb852
-+ev 322 landed 0 x414edad2 x4268716e xbeeb851f 33
-+ev 327 footstep 1 x3f5b3826 x4268c319 xbeeb851f 33
-+mark 344 b3_take_younger 2b6e59e842efc834
++ev 322 landed 0 x414edad2 x4268716e xbeeb851f 37
++ev 327 footstep 1 x3f5b3826 x4268c319 xbeeb851f 37
++mark 344 b3_take_younger 36462a6aeec6abc8
 +in 40 1 w
 +in 18 0 -
  in 2 -1 w
@@ -851,10 +864,10 @@ index 76a27fa..76fdd12 100644
 -mark 554 b4_iron fa423c6b1a188daf
 -in 26 -1 w
 -in 24 0 -
-+ev 430 footstep 0 x3fb38018 x4269ffc8 xbeeb851f 33
++ev 430 footstep 0 x3fb38018 x4269ffc8 xbeeb851f 37
 +sev 431 contact port pole_takes_from_younger 6 0 x42653333 x3fdeb852
 +sev 431 kindle pole none -1 0 x42653333 x3fdeb852
-+mark 472 b4_iron 7cfdfe9bd49e45d3
++mark 472 b4_iron aa189b49c0350fb7
 +in 28 -1 w
 +in 18 0 -
  in 2 1 w
@@ -873,11 +886,11 @@ index 76a27fa..76fdd12 100644
 -ev 817 footstep 1 x3fb33333 x426f7772 xbeeb851f 33
 -in 24 0 -
 +sev 539 contact iron iron 9 0 x426dcccd x3e0f5c29
-+mark 578 b5_check_swing cc3063b29ced111b
++mark 578 b5_check_swing 989b6fb794299ad7
 +in 168 1 w
-+ev 602 footstep 1 x3fc00000 x4269c723 xbeeb851f 33
-+ev 658 footstep 0 x3fc00000 x426c93fb xbeeb851f 33
-+ev 714 footstep 1 x3fc00000 x426f60d3 xbeeb851f 33
++ev 602 footstep 1 x3fc00000 x4269c723 xbeeb851f 37
++ev 658 footstep 0 x3fc00000 x426c93fb xbeeb851f 37
++ev 714 footstep 1 x3fc00000 x426f60d3 xbeeb851f 37
 +in 18 0 -
  in 1 0 Jj
 -ev 874 took_off 0 x4073fa65 x4271172b xbeeb851f -1
@@ -899,11 +912,11 @@ index 76a27fa..76fdd12 100644
 -in 24 0 -
 +in 44 0 -
 +sev 779 check_swing living none -1 0 x4275999a xbeae147b
-+ev 790 landed 0 x40ccacbe x427101b6 xbeeb851f 33
-+mark 822 b6_give 3621f0d1854069da
++ev 790 landed 0 x40ccacbe x427101b6 xbeeb851f 37
++mark 822 b6_give da77e43dd46794d6
 +in 68 -1 w
-+ev 829 footstep 0 x3fc00000 x4270aaf3 xbeeb851f 33
-+ev 885 footstep 1 x3fc00000 x426dde1b xbeeb851f 33
++ev 829 footstep 0 x3fc00000 x4270aaf3 xbeeb851f 37
++ev 885 footstep 1 x3fc00000 x426dde1b xbeeb851f 37
 +in 18 0 -
  in 2 1 w
 -in 20 0 -
@@ -922,10 +935,10 @@ index 76a27fa..76fdd12 100644
 +in 42 0 -
 +sev 929 contact port flame_gives 11 0 x42726666 x3fdeb852
 +sev 929 kindle port none 11 0 x42726666 x3fdeb852
-+mark 970 b7_bell 494005b105af1d55
++mark 970 b7_bell 3f8aee72bfde4c89
 +in 152 1 w
-+ev 1019 footstep 0 x3fc00000 x42701b16 xbeeb851f 33
-+ev 1075 footstep 1 x3fc00000 x4272e7ee xbeeb851f 33
++ev 1019 footstep 0 x3fc00000 x42701b16 xbeeb851f 37
++ev 1075 footstep 1 x3fc00000 x4272e7ee xbeeb851f 37
 +in 18 0 -
  in 1 0 Ss
 -stick 1296 0 0 0 0
@@ -940,10 +953,10 @@ index 76a27fa..76fdd12 100644
 -ev 1467 footstep 0 x3fb33333 x427b0b15 xbeeb851f 33
 -in 24 0 -
 +sev 1143 contact bell bell 14 0 x42793333 x40028f5c
-+mark 1186 b8_overwrite 3280266e7b7044d7
++mark 1186 b8_overwrite a32f113ff2405803
 +in 118 1 w
-+ev 1194 footstep 0 x3fc00000 x4275ac64 xbeeb851f 33
-+ev 1250 footstep 1 x3fc00000 x4278793c xbeeb851f 33
++ev 1194 footstep 0 x3fc00000 x4275ac64 xbeeb851f 37
++ev 1250 footstep 1 x3fc00000 x4278793c xbeeb851f 37
 +in 18 0 -
  in 1 0 Ss
 -stick 1494 0 0 0 0
@@ -958,9 +971,9 @@ index 76a27fa..76fdd12 100644
 -in 20 1 -
 +sev 1325 contact port flame_gives 16 0 x427f999a x3fdeb852
 +sev 1325 kindle port none 16 0 x427f999a x3fdeb852
-+mark 1366 b9_perfect_refused c0d53c91f2234bb6
++mark 1366 b9_perfect_refused 169701b81e7411fa
 +in 44 1 w
-+ev 1368 footstep 0 x3faaaaab x427b4a7f xbeeb851f 33
++ev 1368 footstep 0 x3faaaaab x427b4a7f xbeeb851f 37
 +in 18 0 -
 +in 18 1 -
  in 1 1 Jj
@@ -993,13 +1006,13 @@ index 76a27fa..76fdd12 100644
 +ev 1494 took_off 3 x4110402a x4283ad61 x3e8176b8 -1
 +sev 1494 plant_resolve iron plant_perfect 19 1 x4284199a x3e0f5c29
 +in 54 0 -
-+ev 1572 landed 0 x4162d7c6 x42894703 xbeeb851f 33
-+ev 1576 footstep 1 x3fb86913 x428970d3 xbeeb851f 33
++ev 1572 landed 0 x4162d7c6 x42894703 xbeeb851f 37
++ev 1576 footstep 1 x3fb86913 x428970d3 xbeeb851f 37
 +in 236 -1 w
-+ev 1649 footstep 0 x3fc00000 x42881bb8 xbeeb851f 33
-+ev 1705 footstep 1 x3fc00000 x4286b568 xbeeb851f 33
-+ev 1761 footstep 0 x3fc00000 x42854f18 xbeeb851f 33
-+ev 1817 footstep 1 x3fc00000 x4283e8c8 xbeeb851f 33
++ev 1649 footstep 0 x3fc00000 x42881bb8 xbeeb851f 37
++ev 1705 footstep 1 x3fc00000 x4286b568 xbeeb851f 37
++ev 1761 footstep 0 x3fc00000 x42854f18 xbeeb851f 37
++ev 1817 footstep 1 x3fc00000 x4283e8c8 xbeeb851f 37
 +in 18 0 -
  in 2 1 w
 -in 20 0 -
@@ -1016,10 +1029,10 @@ index 76a27fa..76fdd12 100644
 -ev 2340 footstep 0 x3fb33333 x42811fb3 xbeeb851f 33
 -in 24 0 -
 +sev 1869 refuse port refused 21 0 x42866666 x3fdeb852
-+mark 1908 b10_put_out 50f471d3bdc609ef
++mark 1908 b10_put_out 17a3e927ba9b8483
 +in 106 -1 w
-+ev 1949 footstep 0 x3fc00000 x428296fb xbeeb851f 33
-+ev 2005 footstep 1 x3fc00000 x428130ab xbeeb851f 33
++ev 1949 footstep 0 x3fc00000 x428296fb xbeeb851f 37
++ev 2005 footstep 1 x3fc00000 x428130ab xbeeb851f 37
 +in 18 0 -
  in 1 0 Cc
  in 85 0 c
@@ -1031,10 +1044,10 @@ index 76a27fa..76fdd12 100644
 -ev 2512 footstep 1 x3fb33333 x42822d31 xbeeb851f 33
 -ev 2572 footstep 0 x3fb33333 x4283938d xbeeb851f 33
 -in 24 0 -
-+mark 2120 b11_cap deae18167a928c42
++mark 2120 b11_cap ec0a58b832cde236
 +in 106 1 w
-+ev 2166 footstep 0 x3fc00000 x4282185b xbeeb851f 33
-+ev 2222 footstep 1 x3fc00000 x42837eab xbeeb851f 33
++ev 2166 footstep 0 x3fc00000 x4282185b xbeeb851f 37
++ev 2222 footstep 1 x3fc00000 x42837eab xbeeb851f 37
 +in 18 0 -
  in 1 0 Cc
 -sev 2598 cap pole none -1 0 x4283aa42 x3f6b851e
@@ -1042,7 +1055,7 @@ index 76a27fa..76fdd12 100644
  in 1 0 c
  in 26 0 -
 -mark 2626 b12_dry_tock 6a6125ae8398f19a
-+mark 2272 b12_dry_tock e4e66cea7be866ac
++mark 2272 b12_dry_tock 5b1d33a884e21a68
  in 1 0 Ss
 -stick 2626 0 0 0 0
 +stick 2272 0 0 0 0
@@ -1056,11 +1069,11 @@ index 76a27fa..76fdd12 100644
 -ev 2845 footstep 1 x3fb33333 x427f1f10 xbeeb851f 33
 -in 24 0 -
 +sev 2275 contact port dry_tock 21 0 x42866666 x3fdeb852
-+mark 2314 b13_high_bell d0764e3fcb3cada0
++mark 2314 b13_high_bell 44eb682eb3782cfc
 +in 198 -1 w
-+ev 2366 footstep 0 x3fc00000 x42825099 xbeeb851f 33
-+ev 2422 footstep 1 x3fc00000 x4280ea49 xbeeb851f 33
-+ev 2478 footstep 0 x3fc00000 x427f07de xbeeb851f 33
++ev 2366 footstep 0 x3fc00000 x42825099 xbeeb851f 37
++ev 2422 footstep 1 x3fc00000 x4280ea49 xbeeb851f 37
++ev 2478 footstep 0 x3fc00000 x427f07de xbeeb851f 37
 +in 18 0 -
  in 2 1 w
 -in 20 0 -
@@ -1123,20 +1136,20 @@ index 76a27fa..76fdd12 100644
 +in 96 1 -
 +sev 2699 contact bell bell 25 0 70 x409947ae
 +sev 2699 hitch bell none 25 0 70 x409947ae
-+ev 2752 landed 2 15 x428d2a3c xbeeb851f 33
-+ev 2752 rolled 0 x4087ef9e x428d2a3c xbeeb851f 33
-+ev 2790 roll_ended 0 x4087ef9e x428fdafc xbeeb851f 33
++ev 2752 landed 2 15 x428d2a3c xbeeb851f 37
++ev 2752 rolled 0 x4087ef9e x428d2a3c xbeeb851f 37
++ev 2790 roll_ended 0 x4087ef9e x428fdafc xbeeb851f 37
 +in 22 0 -
-+ev 2795 footstep 1 x3fb33124 x429017c8 xbeeb851f 33
-+mark 2814 b14_staircase 61bf7dd12864a1f5
++ev 2795 footstep 1 x3fb33124 x429017c8 xbeeb851f 37
++mark 2814 b14_staircase 797201a307084aa1
 +in 432 -1 w
-+ev 2866 footstep 0 x3fc00000 x428ed579 xbeeb851f 33
-+ev 2922 footstep 1 x3fc00000 x428d6f29 xbeeb851f 33
-+ev 2978 footstep 0 x3fc00000 x428c08d9 xbeeb851f 33
-+ev 3034 footstep 1 x3fc00000 x428aa289 xbeeb851f 33
-+ev 3090 footstep 0 x3fc00000 x42893c39 xbeeb851f 33
-+ev 3146 footstep 1 x3fc00000 x4287d5e9 xbeeb851f 33
-+ev 3202 footstep 0 x3fc00000 x42866f99 xbeeb851f 33
++ev 2866 footstep 0 x3fc00000 x428ed579 xbeeb851f 37
++ev 2922 footstep 1 x3fc00000 x428d6f29 xbeeb851f 37
++ev 2978 footstep 0 x3fc00000 x428c08d9 xbeeb851f 37
++ev 3034 footstep 1 x3fc00000 x428aa289 xbeeb851f 37
++ev 3090 footstep 0 x3fc00000 x42893c39 xbeeb851f 37
++ev 3146 footstep 1 x3fc00000 x4287d5e9 xbeeb851f 37
++ev 3202 footstep 0 x3fc00000 x42866f99 xbeeb851f 37
 +in 18 0 -
 +in 18 1 -
  in 1 1 Jj
@@ -1177,12 +1190,12 @@ index 76a27fa..76fdd12 100644
 +ev 3373 took_off 3 x40f1e760 x428cf429 x3f89a241 -1
 +sev 3373 plant_resolve iron plant_ordinary 23 0 x428d0000 x3f70a3d7
 +in 62 0 -
-+ev 3447 landed 1 15 x42915c45 xbeeb851f 33
-+mark 3472 b15_sign b49f031f8f019af9
++ev 3447 landed 1 15 x42915c45 xbeeb851f 37
++mark 3472 b15_sign 1a194ae7f1e4655d
 +in 126 -1 w
-+ev 3479 footstep 1 x3fc00000 x429157f6 xbeeb851f 33
-+ev 3535 footstep 0 x3fc00000 x428ff1a6 xbeeb851f 33
-+ev 3591 footstep 1 x3fc00000 x428e8b56 xbeeb851f 33
++ev 3479 footstep 1 x3fc00000 x429157f6 xbeeb851f 37
++ev 3535 footstep 0 x3fc00000 x428ff1a6 xbeeb851f 37
++ev 3591 footstep 1 x3fc00000 x428e8b56 xbeeb851f 37
 +in 18 0 -
  in 2 1 w
 -in 20 0 -
@@ -1202,12 +1215,12 @@ index 76a27fa..76fdd12 100644
 -in 24 0 -
 -ev 4582 footstep 0 x3f8ae882 x4294cd18 xbeeb851f 33
 +sev 3637 contact sign sign 26 0 x42906666 x3fd851ec
-+mark 3676 b16_seek 3383104adb3f1a77
++mark 3676 b16_seek 1202261a62eb66d3
 +in 256 1 w
-+ev 3723 footstep 0 x3fc00000 x428f9025 xbeeb851f 33
-+ev 3779 footstep 1 x3fc00000 x4290f675 xbeeb851f 33
-+ev 3835 footstep 0 x3fc00000 x42925cc5 xbeeb851f 33
-+ev 3891 footstep 1 x3fc00000 x4293c315 xbeeb851f 33
++ev 3723 footstep 0 x3fc00000 x428f9025 xbeeb851f 37
++ev 3779 footstep 1 x3fc00000 x4290f675 xbeeb851f 37
++ev 3835 footstep 0 x3fc00000 x42925cc5 xbeeb851f 37
++ev 3891 footstep 1 x3fc00000 x4293c315 xbeeb851f 37
 +in 18 0 -
  in 1 0 Jj
 -ev 4606 took_off 0 x4073fa65 x4294d933 xbeeb851f -1
@@ -1228,8 +1241,8 @@ index 76a27fa..76fdd12 100644
 -mark 4686 b17_whiff 1cb8f8818577b457
 +in 36 0 -
 +sev 3996 whiff none none -1 0 x42981785 x3edb6656
-+ev 4003 landed 0 x41176b24 x4294cd0d xbeeb851f 33
-+mark 4024 b17_whiff 67498a26b3b307fe
++ev 4003 landed 0 x41176b24 x4294cd0d xbeeb851f 37
++mark 4024 b17_whiff b013e96a299700a2
  in 1 0 Ss
 -stick 4686 0 0 0 0
 +stick 4024 0 0 0 0
@@ -1239,8 +1252,104 @@ index 76a27fa..76fdd12 100644
 -mark 4724 b18_end befe884550c83cc6
 -end 4784 cbc7a8223cfa5e66
 +sev 4034 whiff none none -1 0 x429808d9 x3fcb7b28
-+mark 4062 b18_end 343393b6fd6ad32f
-+end 4122 97e4a100e475865a
++mark 4062 b18_end f32b49d85979130b
++end 4122 e8476e68a6db4556
+diff --git a/Sunturn/Content/Sunturn/Data/probe_feel.json b/Sunturn/Content/Sunturn/Data/probe_feel.json
+index 195fe47..ddb4cfd 100644
+--- a/Sunturn/Content/Sunturn/Data/probe_feel.json
++++ b/Sunturn/Content/Sunturn/Data/probe_feel.json
+@@ -26,16 +26,17 @@
+   "looks": {"body": "#F4F0E9", "body_far": "#DCD6CC", "coat": "#C9C1B3", "pole": "#8B6F4E", "brass": "#C8A050", "chalk": "#ECE7DD", "iron": "#5E5A55", "glass": "#E9EEF0", "polish": "#F6E7BE", "pigeon": "#8E8C8F"},
+   "statics": [
+     {"asset": "shape_plane", "pos": [61, -0.47, 21.2], "scale": [130, 1, 40], "tint": "#D3CCBE", "shadows": false},
+-    {"asset": "shape_cube", "pos": [29.3, -6, 0.2], "scale": [0.6, 12, 2], "tint": "#ECE7DD"},
+-    {"asset": "shape_cube", "pos": [31.6, -6, 0.2], "scale": [4, 6, 2], "tint": "#ECE7DD"},
+-    {"asset": "shape_cube", "pos": [33.8, -6, 0.2], "scale": [0.4, 6.6, 2], "tint": "#ECE7DD"},
+-    {"asset": "shape_cube", "pos": [34.6, -6, 0.2], "scale": [1.2, 6, 2], "tint": "#ECE7DD"},
+-    {"asset": "shape_cube", "pos": [35.325, -6, 0.2], "scale": [0.25, 6.18, 2], "tint": "#ECE7DD"},
+-    {"asset": "shape_cube", "pos": [35.575, -6, 0.2], "scale": [0.25, 6.36, 2], "tint": "#ECE7DD"},
+-    {"asset": "shape_cube", "pos": [36.35, -6, 0.2], "scale": [1.3, 6.54, 2], "tint": "#ECE7DD"},
+-    {"asset": "shape_cube", "pos": [37.8, -6, 0.2], "scale": [1.6, 7.74, 2], "tint": "#ECE7DD"},
+-    {"asset": "shape_cube", "pos": [42.2, -6, 0.2], "scale": [7.2, 5.54, 2], "tint": "#ECE7DD"},
+-    {"asset": "shape_cube", "pos": [41.6, 1.5, 0.2], "scale": [1.2, 0.24, 2], "tint": "#ECE7DD"},
++    {"asset": "shape_cube", "pos": [26.3, -6, 0.2], "scale": [0.6, 12, 2], "tint": "#ECE7DD"},
++    {"asset": "shape_cube", "pos": [28.6, -6, 0.2], "scale": [4, 6, 2], "tint": "#ECE7DD"},
++    {"asset": "shape_cube", "pos": [30.8, -6, 0.2], "scale": [0.4, 6.6, 2], "tint": "#ECE7DD"},
++    {"asset": "shape_cube", "pos": [31.6, -6, 0.2], "scale": [1.2, 6, 2], "tint": "#ECE7DD"},
++    {"asset": "shape_cube", "pos": [32.325, -6, 0.2], "scale": [0.25, 6.18, 2], "tint": "#ECE7DD"},
++    {"asset": "shape_cube", "pos": [32.575, -6, 0.2], "scale": [0.25, 6.36, 2], "tint": "#ECE7DD"},
++    {"asset": "shape_cube", "pos": [33.35, -6, 0.2], "scale": [1.3, 6.54, 2], "tint": "#ECE7DD"},
++    {"asset": "shape_cube", "pos": [34.8, -6, 0.2], "scale": [1.6, 7.74, 2], "tint": "#ECE7DD"},
++    {"asset": "shape_cube", "pos": [40.7, -6, 0.2], "scale": [10.2, 5.54, 2], "tint": "#ECE7DD"},
++    {"asset": "shape_cube", "pos": [38.2, 1.5, 0.2], "scale": [1.4, 0.24, 2], "tint": "#ECE7DD"},
++    {"asset": "shape_cube", "pos": [41.7, 1.5, 0.2], "scale": [1, 0.24, 2], "tint": "#ECE7DD"},
+     {"asset": "shape_cube", "pos": [46.4, -6, 0.2], "scale": [1.2, 6.14, 2], "tint": "#ECE7DD"},
+     {"asset": "shape_cube", "pos": [47.5, -6, 0.2], "scale": [1, 7.14, 2], "tint": "#ECE7DD"},
+     {"asset": "shape_cube", "pos": [49.1, -6, 0.2], "scale": [2.2, 5.54, 2], "tint": "#ECE7DD"},
+@@ -116,27 +117,31 @@
+   "collision": {
+     "plane_z": 0,
+     "segments": [
+-      {"a": [29, 6], "b": [29.6, 6], "kind": "ground"},
+-      {"a": [29, -6], "b": [29, 6], "kind": "wall"},
+-      {"a": [29.6, 0], "b": [29.6, 6], "kind": "wall"},
+-      {"a": [29.6, 0], "b": [33.6, 0], "kind": "ground", "safe": true},
+-      {"a": [33.6, 0.6], "b": [34, 0.6], "kind": "ground"},
+-      {"a": [33.6, 0], "b": [33.6, 0.6], "kind": "wall"},
+-      {"a": [34, 0], "b": [34, 0.6], "kind": "wall"},
+-      {"a": [34, 0], "b": [35.2, 0], "kind": "ground", "safe": true},
+-      {"a": [35.2, 0.18], "b": [35.45, 0.18], "kind": "ground"},
+-      {"a": [35.2, 0], "b": [35.2, 0.18], "kind": "wall"},
+-      {"a": [35.45, 0.36], "b": [35.7, 0.36], "kind": "ground"},
+-      {"a": [35.45, 0.18], "b": [35.45, 0.36], "kind": "wall"},
+-      {"a": [35.7, 0.54], "b": [37, 0.54], "kind": "ground", "safe": true},
+-      {"a": [35.7, 0.36], "b": [35.7, 0.54], "kind": "wall"},
+-      {"a": [37, 1.74], "b": [38.6, 1.74], "kind": "ground", "safe": true},
+-      {"a": [37, 0.54], "b": [37, 1.74], "kind": "wall"},
+-      {"a": [38.6, -0.46], "b": [38.6, 1.74], "kind": "wall"},
+-      {"a": [38.6, -0.46], "b": [45.8, -0.46], "kind": "ground", "safe": true},
+-      {"a": [41, 1.74], "b": [42.2, 1.74], "kind": "ground", "safe": true},
+-      {"a": [41, 1.5], "b": [42.2, 1.5], "kind": "ground"},
+-      {"a": [41, 1.5], "b": [41, 1.74], "kind": "wall"},
++      {"a": [26, 6], "b": [26.6, 6], "kind": "ground"},
++      {"a": [26, -6], "b": [26, 6], "kind": "wall"},
++      {"a": [26.6, 0], "b": [26.6, 6], "kind": "wall"},
++      {"a": [26.6, 0], "b": [30.6, 0], "kind": "ground", "safe": true},
++      {"a": [30.6, 0.6], "b": [31, 0.6], "kind": "ground"},
++      {"a": [30.6, 0], "b": [30.6, 0.6], "kind": "wall"},
++      {"a": [31, 0], "b": [31, 0.6], "kind": "wall"},
++      {"a": [31, 0], "b": [32.2, 0], "kind": "ground", "safe": true},
++      {"a": [32.2, 0.18], "b": [32.45, 0.18], "kind": "ground"},
++      {"a": [32.2, 0], "b": [32.2, 0.18], "kind": "wall"},
++      {"a": [32.45, 0.36], "b": [32.7, 0.36], "kind": "ground"},
++      {"a": [32.45, 0.18], "b": [32.45, 0.36], "kind": "wall"},
++      {"a": [32.7, 0.54], "b": [34, 0.54], "kind": "ground", "safe": true},
++      {"a": [32.7, 0.36], "b": [32.7, 0.54], "kind": "wall"},
++      {"a": [34, 1.74], "b": [35.6, 1.74], "kind": "ground", "safe": true},
++      {"a": [34, 0.54], "b": [34, 1.74], "kind": "wall"},
++      {"a": [35.6, -0.46], "b": [35.6, 1.74], "kind": "wall"},
++      {"a": [35.6, -0.46], "b": [45.8, -0.46], "kind": "ground", "safe": true},
++      {"a": [37.5, 1.74], "b": [38.9, 1.74], "kind": "ground", "safe": true},
++      {"a": [37.5, 1.5], "b": [38.9, 1.5], "kind": "ground"},
++      {"a": [37.5, 1.5], "b": [37.5, 1.74], "kind": "wall"},
++      {"a": [38.9, 1.5], "b": [38.9, 1.74], "kind": "wall"},
++      {"a": [41.2, 1.74], "b": [42.2, 1.74], "kind": "ground", "safe": true},
++      {"a": [41.2, 1.5], "b": [42.2, 1.5], "kind": "ground"},
++      {"a": [41.2, 1.5], "b": [41.2, 1.74], "kind": "wall"},
+       {"a": [42.2, 1.5], "b": [42.2, 1.74], "kind": "wall"},
+       {"a": [45.8, 0.14], "b": [47, 0.14], "kind": "ground", "safe": true},
+       {"a": [45.8, -0.46], "b": [45.8, 0.14], "kind": "wall"},
+@@ -202,8 +207,8 @@
+     "pigeon": {"path": [60.95, 61.4], "speed": 0.3, "pause_steps": 90}
+   },
+   "lab": {
+-    "about": "strip: start feet, zone extents, the 2.4 m gap (the gate's measure), the camera's x range; camera: TECH_SPEC 8 (21 m, FOV 24.7, 2.6 m high, aim 1.9 m above the path, f/1.4 on 64 mm) and ACTION 6.3 (look-ahead 1.0 / 2.0 m; the 14-16 m action zone). Presentation only: F5 reloads it; records do not depend on the camera.",
+-    "strip": {"start": [30.4, 0], "zone1": [29.6, 52.4], "zone2_x1": 75, "zone3_x1": 93, "gap": [38.6, 41], "gap_top_y": 1.74, "gap_low_y": -0.46, "camera_x": [35.5, 87]},
++    "about": "strip: start feet, zone extents, the first gap (1.9 m, the gate's measure) and the reach (2.3 m), the camera's x range; camera: TECH_SPEC 8 (21 m, FOV 24.7, 2.6 m high, aim 1.9 m above the path, f/1.4 on 64 mm) and ACTION 6.3 (look-ahead 1.0 / 2.0 m; the 14-16 m action zone). Presentation only: F5 reloads it; records do not depend on the camera.",
++    "strip": {"start": [27.4, 0], "zone1": [26.6, 52.4], "zone2_x1": 75, "zone3_x1": 93, "gap": [35.6, 37.5], "reach": [38.9, 41.2], "gap_top_y": 1.74, "gap_low_y": -0.46, "camera_x": [32.5, 87]},
+     "camera": {"distance": 21, "zone_distance": 15, "height": 2.6, "target_height": 1.9, "fov_v": 24.7, "look_walk": 1, "look_run": 2, "smooth_s": 0.6, "fstop": 1.4, "sensor_mm": 64}
+   }
+ }
 diff --git a/Sunturn/Source/Sunturn/Core/st_feel.h b/Sunturn/Source/Sunturn/Core/st_feel.h
 index 547371a..74c966b 100644
 --- a/Sunturn/Source/Sunturn/Core/st_feel.h
@@ -1335,27 +1444,44 @@ index 547371a..74c966b 100644
      std::int32_t plant_startup_steps = 2; // the pose's lead-in; the capsule looks from the press step, so a
                                            // press on the resolve step is perfect (A3.5's "0 steps before")
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp b/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp
-index 3b57a98..a849e60 100644
+index 3b57a98..267b451 100644
 --- a/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp
 +++ b/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp
-@@ -4,18 +4,22 @@
- // The strip (scene metres, +X right, +Y up; the play plane z = 0). Zone 1, the body, x 29.6 - 52.4:
- //   x 29.0 - 29.6   the west end wall (6 m)
- //   x 29.6 - 33.6   floor A, y 0 (the start: feet at x 30.4)                 room to run, stop and turn
+@@ -1,21 +1,30 @@
+ // st_feel_lab.cpp - the feel lab strip, phase A: the strip, the update loop around st::step_body, the
+ // mannequin's Tier 0 poses and coat tail, the camera, the overlay, the records. See st_feel_lab.h.
+ //
+-// The strip (scene metres, +X right, +Y up; the play plane z = 0). Zone 1, the body, x 29.6 - 52.4:
+-//   x 29.0 - 29.6   the west end wall (6 m)
+-//   x 29.6 - 33.6   floor A, y 0 (the start: feet at x 30.4)                 room to run, stop and turn
 -//   x 33.6 - 34.0   the 0.6 m wall (a running jump clears it; a standing jump mantles it)
-+//   x 33.6 - 34.0   the 0.6 m wall (pass J: a running or a standing jump clears it; a tap mantles it)
- //   x 34.0 - 35.2   floor A, y 0
- //   x 35.2 - 35.7   garden steps, 3 x 0.18 m (treads 0.25 m), walked up (step_up 0.20)
- //   x 35.7 - 37.0   the terrace, y 0.54
- //   x 37.0 - 38.6   the 1.2 m ledge: platform P at y 1.74 (a running jump from the terrace reaches
+-//   x 34.0 - 35.2   floor A, y 0
+-//   x 35.2 - 35.7   garden steps, 3 x 0.18 m (treads 0.25 m), walked up (step_up 0.20)
+-//   x 35.7 - 37.0   the terrace, y 0.54
+-//   x 37.0 - 38.6   the 1.2 m ledge: platform P at y 1.74 (a running jump from the terrace reaches
 -//                   1.49 m, 0.25 m below the lip: the mantle of 2.3)
 -//   x 38.6 - 41.0   the 2.4 m gap; the lower path under it, y -0.46 (a fall into it is a 2.2 m drop)
+-//   x 41.0 - 42.2   platform F, top 1.74, a 0.24 m slab: the lower path passes under it (1.96 m clear)
+-//   x 42.2          the 2.2 m drop from F onto the lower path (3.6 m of floor: a run off F lands about
++// The strip (scene metres, +X right, +Y up; the play plane z = 0). Zone 1, the body, x 26.6 - 52.4 (pass J-2,
++// J3b: everything west of x 41.2 moved 3.0 m west to make room for a second gap; ACTION 2.6's gap rule: a gap
++// a plain running jump is meant to clear is at most 80 % of its length, 80-95 % is a reach the mantle or
++// coyote time may save, wider needs the pole; the running jump is 2.40 m long):
++//   x 26.0 - 26.6   the west end wall (6 m)
++//   x 26.6 - 30.6   floor A, y 0 (the start: feet at x 27.4)                 room to run, stop and turn
++//   x 30.6 - 31.0   the 0.6 m wall (pass J: a running or a standing jump clears it; a tap mantles it)
++//   x 31.0 - 32.2   floor A, y 0
++//   x 32.2 - 32.7   garden steps, 3 x 0.18 m (treads 0.25 m), walked up (step_up 0.20)
++//   x 32.7 - 34.0   the terrace, y 0.54
++//   x 34.0 - 35.6   the 1.2 m ledge: platform P at y 1.74 (a running jump from the terrace reaches
 +//                   1.64 m since pass J, 0.10 m below the lip: the mantle of 2.3)
-+//   x 38.6 - 41.0   the 2.4 m gap; the lower path under it, y -0.46 (a fall into it is a 2.2 m drop). Pass J:
-+//                   the running jump is 2.40 m long (was 2.55), so a take-off at P's lip lands at F's lip;
-+//                   the box's 0.45 m, coyote time and the mantle carry the rest)
- //   x 41.0 - 42.2   platform F, top 1.74, a 0.24 m slab: the lower path passes under it (1.96 m clear)
- //   x 42.2          the 2.2 m drop from F onto the lower path (3.6 m of floor: a run off F lands about
++//   x 35.6 - 37.5   the first gap, 1.9 m (79 % of the jump: the welcome); the lower path under both gaps,
++//                   y -0.46 (a fall into either is a 2.2 m drop)
++//   x 37.5 - 38.9   platform F, top 1.74, a 0.24 m slab: the lower path passes under it (1.96 m clear)
++//   x 38.9 - 41.2   the reach, 2.3 m (96 % of the jump, at the rule's 95 % edge: a full-speed take-off in
++//                   the last 0.55 m before F's lip lands on R; coyote time and the mantle carry the rest)
++//   x 41.2 - 42.2   platform R, top 1.74, a 0.24 m slab like F (the old F's east metre, unmoved)
++//   x 42.2          the 2.2 m drop from R onto the lower path (3.6 m of floor: a run off R lands about
  //                   2 m out and rolls about 1 m)
 -//   x 45.8 - 47.0   a 0.6 m step block S (y 0.14); x 47.0 - 48.0 block H (y 1.14: a 1.0 m mantle)
 -//   x 48.0          the 1.6 m drop from H onto floor (y -0.46; 3.4 m of floor before the void)
@@ -1366,7 +1492,141 @@ index 3b57a98..a849e60 100644
  //   x 50.2 - 51.4   the safe foothold (a paler slab) before the void
  //   x 51.4 - 52.4   the void: a dark channel 5.5 m deep; entering it cuts back (A14.2)
  // Zone 2 (x 52.4 - 75) and zone 3 (x 75 - 93) are flat floor at y -0.46 (G). The east end wall at x 93.
-@@ -2603,9 +2607,9 @@ void FeelLab::overlay_lines(std::vector<std::string>& state, std::vector<std::st
+@@ -49,7 +58,8 @@
+ //   x 72.2 / 73.7   two swinging signs (G+2.15 / G+1.95) on one gallows (post at x 72.95)
+ // Zone 3 (x 75 - 93): white set dressing behind the play plane (houses, door-lamp posts; phases C-D).
+ // Zone 1 is longer than the brief's 15 m (x 30 - 45): the drops need room for a roll and the start needs
+-// room to run, stop and turn before the first obstacle; zones 2 and 3 move east by the same amount.
++// room to run, stop and turn before the first obstacle; zones 2 and 3 move east by the same amount (pass J-2:
++// zone 1 grew west instead, so zone 2 and its records stay where they were).
+ #include "st_feel_lab.h"
+ 
+ #include <array>
+@@ -580,16 +590,20 @@ Strip default_strip() {
+     using lab_detail::dressing;
+     Strip s;
+     const StripLook c = StripLook::Chalk;
+-    s.blocks.push_back(block(29.0f, 29.6f, -6.0f, 6.0f, c, false));      // west end wall
+-    s.blocks.push_back(block(29.6f, 33.6f, -6.0f, 0.0f, c, true));       // floor A (the start)
+-    s.blocks.push_back(block(33.6f, 34.0f, -6.0f, 0.6f, c, false));      // the 0.6 m wall
+-    s.blocks.push_back(block(34.0f, 35.2f, -6.0f, 0.0f, c, true));       // floor A
+-    s.blocks.push_back(block(35.2f, 35.45f, -6.0f, 0.18f, c, false));    // garden step 1
+-    s.blocks.push_back(block(35.45f, 35.7f, -6.0f, 0.36f, c, false));    // garden step 2
+-    s.blocks.push_back(block(35.7f, 37.0f, -6.0f, 0.54f, c, true));      // the terrace (step 3)
+-    s.blocks.push_back(block(37.0f, 38.6f, -6.0f, 1.74f, c, true));      // P: the 1.2 m ledge
+-    s.blocks.push_back(block(38.6f, 45.8f, -6.0f, -0.46f, c, true));     // the lower path
+-    s.blocks.push_back(block(41.0f, 42.2f, 1.5f, 1.74f, c, true));       // F: across the 2.4 m gap
++    // Pass J-2 (J3b, 2026-11-28): the west half moved 3 m west to make room for two gaps: the first one a
++    // player meets is 1.9 m (80 % of the 2.40 m running jump: meant to be cleared), the second 2.3 m (the
++    // reach: the mantle or coyote time may save it; ACTION 2.6).
++    s.blocks.push_back(block(26.0f, 26.6f, -6.0f, 6.0f, c, false));      // west end wall
++    s.blocks.push_back(block(26.6f, 30.6f, -6.0f, 0.0f, c, true));       // floor A (the start)
++    s.blocks.push_back(block(30.6f, 31.0f, -6.0f, 0.6f, c, false));      // the 0.6 m wall
++    s.blocks.push_back(block(31.0f, 32.2f, -6.0f, 0.0f, c, true));       // floor A
++    s.blocks.push_back(block(32.2f, 32.45f, -6.0f, 0.18f, c, false));    // garden step 1
++    s.blocks.push_back(block(32.45f, 32.7f, -6.0f, 0.36f, c, false));    // garden step 2
++    s.blocks.push_back(block(32.7f, 34.0f, -6.0f, 0.54f, c, true));      // the terrace (step 3)
++    s.blocks.push_back(block(34.0f, 35.6f, -6.0f, 1.74f, c, true));      // P: the 1.2 m ledge
++    s.blocks.push_back(block(35.6f, 45.8f, -6.0f, -0.46f, c, true));     // the lower path
++    s.blocks.push_back(block(37.5f, 38.9f, 1.5f, 1.74f, c, true));       // F: across the first gap (1.9 m)
++    s.blocks.push_back(block(41.2f, 42.2f, 1.5f, 1.74f, c, true));       // R: across the reach (2.3 m)
+     s.blocks.push_back(block(45.8f, 47.0f, -6.0f, 0.14f, c, true));      // S: a 0.6 m step block
+     s.blocks.push_back(block(47.0f, 48.0f, -6.0f, 1.14f, c, true));      // H: the 1.6 m drop
+     s.blocks.push_back(block(48.0f, 50.2f, -6.0f, -0.46f, c, true));     // floor
+@@ -607,16 +621,18 @@ Strip default_strip() {
+     s.blocks.push_back(dressing(81.6f - 0.06f, 81.6f + 0.06f, -0.46f, 1.94f, 1.6f, 1.72f, true));
+     s.blocks.push_back(dressing(89.6f - 0.06f, 89.6f + 0.06f, -0.46f, 1.94f, 1.6f, 1.72f, true));
+ 
+-    s.start = st::Vec2{30.4f, 0.0f};
+-    s.zone1_x0 = 29.6f;
++    s.start = st::Vec2{27.4f, 0.0f};
++    s.zone1_x0 = 26.6f;
+     s.zone1_x1 = 52.4f;
+     s.zone2_x1 = 75.0f;
+     s.zone3_x1 = 93.0f;
+-    s.gap_x0 = 38.6f;
+-    s.gap_x1 = 41.0f;
++    s.gap_x0 = 35.6f;
++    s.gap_x1 = 37.5f;
++    s.reach_x0 = 38.9f;
++    s.reach_x1 = 41.2f;
+     s.gap_top_y = 1.74f;
+     s.gap_low_y = -0.46f;
+-    s.camera_x_lo = 35.5f;
++    s.camera_x_lo = 32.5f;
+     s.camera_x_hi = 87.0f;
+     s.zone2_x0 = 52.4f;
+     build_strip_collision(s);
+@@ -824,11 +840,11 @@ bool strip_equal(const Strip& a, const Strip& b, std::string& why) {
+     if (!collision_equal(a.collision, b.collision, why)) {
+         return false;
+     }
+-    const float av[12] = {a.start.x, a.start.y, a.zone1_x0, a.zone1_x1, a.zone2_x1, a.zone3_x1,
+-                          a.gap_x0,  a.gap_x1,  a.gap_top_y, a.gap_low_y, a.camera_x_lo, a.camera_x_hi};
+-    const float bv[12] = {b.start.x, b.start.y, b.zone1_x0, b.zone1_x1, b.zone2_x1, b.zone3_x1,
+-                          b.gap_x0,  b.gap_x1,  b.gap_top_y, b.gap_low_y, b.camera_x_lo, b.camera_x_hi};
+-    for (std::int32_t i = 0; i < 12; ++i) {
++    const float av[14] = {a.start.x, a.start.y, a.zone1_x0, a.zone1_x1, a.zone2_x1, a.zone3_x1,  a.gap_x0,
++                          a.gap_x1,  a.gap_top_y, a.gap_low_y, a.camera_x_lo, a.camera_x_hi, a.reach_x0, a.reach_x1};
++    const float bv[14] = {b.start.x, b.start.y, b.zone1_x0, b.zone1_x1, b.zone2_x1, b.zone3_x1,  b.gap_x0,
++                          b.gap_x1,  b.gap_top_y, b.gap_low_y, b.camera_x_lo, b.camera_x_hi, b.reach_x0, b.reach_x1};
++    for (std::int32_t i = 0; i < 14; ++i) {
+         if (!same_bits(av[i], bv[i])) {
+             why = "strip number " + st::fmt_int(i) + " differs";
+             return false;
+@@ -1007,6 +1023,11 @@ bool read_probe_feel_value(const st::json::Value& root, Strip& strip, LabCameraP
+                 s.gap_x0 = g[0];
+                 s.gap_x1 = g[1];
+             }
++            float r[2] = {s.reach_x0, s.reach_x1};
++            if (f.floats("reach", r, 2, false)) {
++                s.reach_x0 = r[0];
++                s.reach_x1 = r[1];
++            }
+             s.gap_top_y = f.num("gap_top_y", s.gap_top_y);
+             s.gap_low_y = f.num("gap_low_y", s.gap_low_y);
+             float cx[2] = {s.camera_x_lo, s.camera_x_hi};
+@@ -1780,7 +1801,7 @@ void FeelLab::measure_step(const LabInput& in, const st::BodyEvents& ev, bool re
+                 if (m.first_landing_step < 0) {
+                     m.first_landing_step = now;
+                 }
+-                // The gate's measure: a fall from the lips into the 2.4 m gap onto the lower path.
++                // The gate's measure: a fall from the lips into the first gap onto the lower path.
+                 if (e.at.x >= strip_.gap_x0 && e.at.x <= strip_.gap_x1 + 0.25f && e.at.y < strip_.gap_low_y + 0.05f &&
+                     air_start_y_ > strip_.gap_low_y + 1.0f && air_start_x_ < strip_.gap_x1) {
+                     ++m.gap_falls;
+@@ -1792,6 +1813,19 @@ void FeelLab::measure_step(const LabInput& in, const st::BodyEvents& ev, bool re
+                     e.at.x < strip_.gap_x1 + 1.5f && air_start_x_ < strip_.gap_x0 + 0.5f) {
+                     ++m.gap_crossings;
+                 }
++                // The same for the reach (pass J-2): a stretch that began on F (between the two gaps).
++                if (reach_start()) {
++                    if (e.at.x >= strip_.reach_x0 && e.at.x <= strip_.reach_x1 + 0.25f && e.at.y < strip_.gap_low_y + 0.05f) {
++                        ++m.reach_falls;
++                        if (air_start_jump_) {
++                            ++m.reach_falls_after_jump;
++                        }
++                    }
++                    if (e.at.y > strip_.gap_top_y - 0.05f && e.at.y < strip_.gap_top_y + 0.05f && e.at.x > strip_.reach_x1 - 0.3f &&
++                        e.at.x < strip_.reach_x1 + 1.5f) {
++                        ++m.reach_crossings;
++                    }
++                }
+                 break;
+             }
+             case st::BodyEventKind::Mantled:
+@@ -1800,6 +1834,10 @@ void FeelLab::measure_step(const LabInput& in, const st::BodyEvents& ev, bool re
+                     e.at.y < strip_.gap_top_y + 0.05f && air_start_x_ < strip_.gap_x0 + 0.5f) {
+                     ++m.gap_crossings;
+                 }
++                if (reach_start() && e.at.x > strip_.reach_x1 - 0.3f && e.at.x < strip_.reach_x1 + 0.3f &&
++                    e.at.y > strip_.gap_top_y - 0.05f && e.at.y < strip_.gap_top_y + 0.05f) {
++                    ++m.reach_crossings;
++                }
+                 break;
+             case st::BodyEventKind::MantleEnded:
+                 if (e.detail == 1) ++m.mantle_cancels;
+@@ -2603,9 +2641,9 @@ void FeelLab::overlay_lines(std::vector<std::string>& state, std::vector<std::st
      state.push_back(s);
      // The blind choice is named only here, behind F1 (the director's decision 2).
      s = "k\xC3\xB6r se\xC3\xA7im / blind choice: ";
@@ -1378,7 +1638,40 @@ index 3b57a98..a849e60 100644
      s += "  [" + (preset_.empty() ? std::string("-") : preset_) + "]";
      state.push_back(s);
      s = "kamera / camera ";
-@@ -3082,15 +3086,15 @@ void append_measures(std::string& out, const LabMeasures& m) {
+@@ -2623,6 +2661,8 @@ void FeelLab::overlay_lines(std::vector<std::string>& state, std::vector<std::st
+     put_i(s, measures_.landings[2]);
+     s += "  bo\xC5\x9Fluk / gap falls ";
+     put_i(s, measures_.gap_falls);
++    s += " + ";
++    put_i(s, measures_.reach_falls);
+     s += "  void ";
+     put_i(s, measures_.void_cuts);
+     s += "  mantle ";
+@@ -3062,7 +3102,7 @@ void append_measures(std::string& out, const LabMeasures& m) {
+     out += ", corner corrections ";
+     put_i(out, m.corner_corrections);
+     out += "\n";
+-    out += "  falls into the 2.4 m gap: ";
++    out += "  falls into the first gap (1.9 m): ";
+     put_i(out, m.gap_falls);
+     out += " (gate: at most 2; after a jump ";
+     put_i(out, m.gap_falls_after_jump);
+@@ -3070,6 +3110,14 @@ void append_measures(std::string& out, const LabMeasures& m) {
+     put_i(out, m.gap_falls - m.gap_falls_after_jump);
+     out += "), crossings ";
+     put_i(out, m.gap_crossings);
++    out += "\n  falls into the reach (2.3 m): ";
++    put_i(out, m.reach_falls);
++    out += " (after a jump ";
++    put_i(out, m.reach_falls_after_jump);
++    out += ", walked or dropped in ";
++    put_i(out, m.reach_falls - m.reach_falls_after_jump);
++    out += "), crossings ";
++    put_i(out, m.reach_crossings);
+     out += ", void cuts ";
+     put_i(out, m.void_cuts);
+     out += ", back to the start (E) ";
+@@ -3082,15 +3130,15 @@ void append_measures(std::string& out, const LabMeasures& m) {
      out += ", retunes (keys 1-5, F5) ";
      put_i(out, m.retunes);
      out += "\n";
@@ -1400,9 +1693,18 @@ index 3b57a98..a849e60 100644
      if (m.steps_by_choice[0] > 0u) {
          out += "; none chosen ";
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.h b/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.h
-index 732d1f0..bed7aea 100644
+index 732d1f0..079de77 100644
 --- a/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.h
 +++ b/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.h
+@@ -7,7 +7,7 @@
+ //
+ // What is here:
+ // - Strip: zone 1 of the brief in full (a 0.6 m wall, garden steps 3 x 0.18 m, a 1.2 m ledge to mantle,
+-//   a 2.4 m gap with a lower path under it, a 1.6 m and a 2.2 m drop onto flat floor, a void channel
++//   two gaps with a lower path under them (1.9 m first, 2.3 m the reach; pass J-2), a 1.6 m and a 2.2 m drop onto flat floor, a void channel
+ //   with a safe foothold before it) as solid blocks; their collision (CORE_DELTA 10.2, the outline of
+ //   the blocks with shared edges removed); zones 2 and 3 as white set dressing only (unfinished).
+ // - FeelLab: the update loop around st::step_body at 1/120 s steps (A1.2) with press edges latched to
 @@ -72,8 +72,8 @@ constexpr std::int32_t lab_max_lights = 8;                   // point lights of
  constexpr std::int32_t lab_coat_links = 4;                   // the spring-chain coat tail
  // The blind choice of the phase A gate (the director's decision 2, 2026-11-27): two independent
@@ -1414,6 +1716,47 @@ index 732d1f0..bed7aea 100644
  // base values). Every switch is a record retune with its step.
  constexpr std::string_view lab_start_choices = "1+4";
  constexpr std::int32_t lab_choice_keys = 5;
+@@ -111,9 +111,11 @@ struct Strip {
+     float zone1_x1 = 0.0f;
+     float zone2_x1 = 0.0f;       // zone 2: iron (set dressing only in phase A)
+     float zone3_x1 = 0.0f;       // zone 3: evening (set dressing only in phase A)
+-    float gap_x0 = 0.0f;         // the 2.4 m gap, lip to lip
++    float gap_x0 = 0.0f;         // the first gap (1.9 m since pass J-2: meant to be cleared), lip to lip
+     float gap_x1 = 0.0f;
+-    float gap_top_y = 0.0f;      // its lips' height
++    float reach_x0 = 0.0f;       // the reach (2.3 m, pass J-2: the mantle or coyote time may save it), lip to lip
++    float reach_x1 = 0.0f;
++    float gap_top_y = 0.0f;      // both gaps' lips' height
+     float gap_low_y = 0.0f;      // the lower path under it
+     float camera_x_lo = 0.0f;    // the camera's centre stays in this range
+     float camera_x_hi = 0.0f;
+@@ -355,9 +357,14 @@ struct LabMeasures {
+     std::int32_t corner_corrections = 0;
+     std::int32_t turn_skids = 0;
+     std::int32_t void_cuts = 0;
+-    std::int32_t gap_falls = 0;               // the gate: no more than two (any landing on the lower path from the lips)
++    std::int32_t gap_falls = 0;               // the first gap: the gate: no more than two (any landing on the lower path from the lips)
+     std::int32_t gap_falls_after_jump = 0;    // of those, the ones whose stretch began with a jump (a missed jump)
+     std::int32_t gap_crossings = 0;
++    // The reach (pass J-2): the same measures for the 2.3 m gap (never part of a digest: lab_digest reads
++    // the first gap's two counts as before, so records that never meet the reach keep their digests).
++    std::int32_t reach_falls = 0;
++    std::int32_t reach_falls_after_jump = 0;
++    std::int32_t reach_crossings = 0;
+     std::int32_t returns = 0;                 // E / pad B: back to the start
+     std::int32_t retunes = 0;                 // presets and F5
+     std::int32_t presses_pad = 0;             // jump / strike / cap / hands presses by device
+@@ -560,6 +567,10 @@ private:
+     void step_pigeon(bool frozen);
+     void reset_world();
+     void measure_step(const LabInput& in, const st::BodyEvents& ev, bool returned, bool was_grounded);
++    // The current airborne stretch began on F, between the two gaps, at least 1 m above the lower path.
++    bool reach_start() const {
++        return air_start_x_ > strip_.gap_x1 - 0.3f && air_start_x_ < strip_.reach_x0 + 0.3f && air_start_y_ > strip_.gap_low_y + 1.0f;
++    }
+     void step_coat();
+     void build_pose();
+     // frozen: a hit-stop step: the follow holds (only the kick and shake move it, A8.2).
 diff --git a/Sunturn/Source/Sunturn/Shell/SunturnPlayerController.cpp b/Sunturn/Source/Sunturn/Shell/SunturnPlayerController.cpp
 index 045ba56..45ea383 100644
 --- a/Sunturn/Source/Sunturn/Shell/SunturnPlayerController.cpp
@@ -1448,7 +1791,7 @@ index 045ba56..45ea383 100644
  {
  	enum class EPath : uint8
 diff --git a/docs/design/ACTION.md b/docs/design/ACTION.md
-index bfbc3c4..0af500c 100644
+index bfbc3c4..c7f36ef 100644
 --- a/docs/design/ACTION.md
 +++ b/docs/design/ACTION.md
 @@ -125,35 +125,39 @@ props, Lokum as a weapon. Design by subtraction [S, research_adult-action].
@@ -1548,17 +1891,22 @@ index bfbc3c4..0af500c 100644
  
  ### 2.6 The lamp post as the unit of level design
  
-@@ -215,7 +219,8 @@ A Saatli lamp post: ladder bar 1.4 m, port 2.2 m, crown 2.6 m, sign bracket 2.1
+@@ -215,7 +219,13 @@ A Saatli lamp post: ladder bar 1.4 m, port 2.2 m, crown 2.6 m, sign bracket 2.1
  the crown and the bracket are plant-only** (`sweep: false`) and **never standable**; only the port (and
  bells) answer a sweep. An ordinary bounce off iron at height *H* puts her feet at *H* + 1.00 m, a perfect
  one at *H* + 1.35 m [D]:
 -- from the ground, a running jump (feet ≤ 0.95 m) reaches bollards, newel caps, a fountain spout, a cart rim;
 +- from the ground, a running jump (feet ≤ 1.10 m) reaches bollards, newel caps, a fountain spout, a cart rim, never
 +  the bar;
++- **gaps (2026-11-28, pass J-2):** a gap that a plain running jump is MEANT to clear is at most **80 %** of that
++  jump's length (1.9 m today, the jump being 2.40 m); from 80 % to 95 % it is a **reach** that the mantle or coyote
++  time may save; wider than that needs the pole. The first gap a player meets is always a meant one. (The feel
++  lab: the first gap, 1.9 m, gives a 36-step take-off window at a full run; the 2.3 m reach 21 steps, 7 of them
++  saved by the mantle or coyote time.)
  - bollard → bar: ordinary (feet to 1.6 m);
  - bar → crown: **perfect only** (feet to 2.75 m, 0.15 m above the crown; ordinary reaches only 2.4 m);
  - bar → bracket → crown: ordinary (2.4 m, then 3.1 m).
-@@ -240,9 +245,9 @@ strike point.**
+@@ -240,9 +250,9 @@ strike point.**
  1.3 Hours never touch her body (R6.2). Strike points never collide with her (A9.4). **No hour changes any
      collision in v1.**
  1.4 **The release cut** applies only while the jump button is the only input of this airborne stretch:
@@ -1570,7 +1918,7 @@ index bfbc3c4..0af500c 100644
  1.5 **Fixed arcs**: bounces, vault flights and hitches set their arc and are never cut. **Apex hang** (× 0.65
      while |vy| < 0.8) applies to every arc. *Tests:* a held and an unheld ordinary bounce reach the same
      apex; the integrated apex of every fixed arc equals its target ± 0.01 m (A3.4).
-@@ -624,7 +629,7 @@ owner's pad in lab phase 0 and tuned per pad.
+@@ -624,7 +634,7 @@ owner's pad in lab phase 0 and tuned per pad.
  |---|---|---|
  | Footsteps, running, whiffs, jump take-off | **none** (lab variant: take-off H 0.15 hold 4) | — |
  | Cap (hood flick) | H 0.15 hold 4 | 1 |
@@ -1579,7 +1927,7 @@ index bfbc3c4..0af500c 100644
  | Roll | L 0.20 hold 10 release 10 | 2 |
  | Sweep → flame **gives** | H 0.30 hold 4 → L swell 0 → 0.18 over 24, release 36 | 2 |
  | Sweep → pole **takes**, deliberate copy (weight then click) | L 0.22 hold 8 → H 0.25 hold 4 | 2 |
-@@ -676,7 +681,7 @@ Cap 16 frozen steps per rolling 120; repeats per A8.4. The flame keeps moving th
+@@ -676,7 +686,7 @@ Cap 16 frozen steps per rolling 120; repeats per A8.4. The flame keeps moving th
  
  ### 6.3 Camera
  - **Kicks, not shake** (one cycle, back over 10 steps): plant 2.5 cm down; sweep connect 1 cm along the strike;
@@ -2046,11 +2394,66 @@ index 0000000..05b9530
 +| **total** | **green** | 305 | mode worktree, HEAD f86d6a9 |
 diff --git a/docs/handoff/reports/feel_lab__J_PROGRESS.md b/docs/handoff/reports/feel_lab__J_PROGRESS.md
 new file mode 100644
-index 0000000..e0a841d
+index 0000000..81a266a
 --- /dev/null
 +++ b/docs/handoff/reports/feel_lab__J_PROGRESS.md
-@@ -0,0 +1,67 @@
-+# Feel lab pass J — progress (J-1 agent)
+@@ -0,0 +1,122 @@
++# Feel lab pass J — progress
++
++## J-2 (second agent, 2026-11-28): J3b, then J4, then J5
++### J3b — done (code + regenerated files), tests: gcc20 feel_tests / feel_b_tests green; full demo suite pending
++- Strip: everything west of x 41.2 moved 3.0 m west (start 27.4, west wall 26.0, camera_x_lo 32.5); first gap
++  P 35.6 -> F 37.5 (1.9 m), F 37.5-38.9 (slab), the reach 38.9 -> R 41.2 (2.3 m), R 41.2-42.2 (= the old F's east
++  metre). Everything east of 41.2 and zone 2 unmoved. Strip.reach_x0/x1, LabMeasures reach_falls /
++  reach_falls_after_jump / reach_crossings (NOT in lab_digest), probe_feel "lab.strip.reach".
++- Take-off windows (test_feel_lab gap_windows): first 36 steps (30 land, 6 mantle, 6 coyote), reach 21 (15 land,
++  6 mantle, 1 coyote).
++- Digests: A end 3331b91321eefe32 -> 687493cdf1204f21 (exact 2ad50e258201528b -> a532a6793d8a397f), 5174 -> 5564 steps;
++  B end 97e4a100e475865a -> e8476e68a6db4556 (exact f06f895fce37a9e3 -> 9551a4aa4ddd1a98): B's positions are
++  unchanged, the body digest folds its support segment index and R's outline renumbers zone 2's floor segment.
++- ACTION 2.6: the gap rule sentence. draw_feel.py coordinates.
++- Before-J3b copies of A/B texts and records in the scratchpad (not needed any more).
++- J3b mark digests old -> new (A then B):
++  sec0_start 25e7657dcca02de1 -> 142f6fa12bddb7ad
++  sec1_run_stop_turn 658036ee492621e1 -> 2c76673f957eecf5
++  sec2_jumps 6b66b6d218d6b69f -> 2e4bb325efcf2ff0
++  sec3_wall_steps 741a8865a76014aa -> 8b0e8eabcac67fea
++  sec4_ledge_mantle 462490e6b8e875a1 -> 0022318ad2531b81
++  sec5_gap_fall fdc6addbdfba6e0a -> 32e808bdfb28999f
++  sec6_ceiling b81072a730f6e508 -> 6e93de17bde069b4
++  sec7_second_pass cb12e6107dad6bc8 -> b5fed50119bba471
++  sec8_gap_jump b06e7077ffcd90d8 -> f6d550f0b0481816
++  sec9_drop_roll d503fc485b8779e5 -> 94b7357e0de02867
++  sec10_mantle_cancel 8f324ba4e5af95a7 -> a2fb0a3f458543e9
++  sec11_drop_hard c2504e78d58a75cf -> 4a2c1f72bde9af6d
++  sec12_void_cut ad02e6b98cd0350e -> 8aa93ef24ba72fee
++  sec13_coyote 846cee405ec33cc3 -> 7329ef7654401cb3
++  sec14_buffer 167cf1159f47ce01 -> 7204d1d939c69ab4
++  sec15_choices 423f29a0e84a9207 -> 76196f762eff9bfc
++  sec16_end 5b371c9aee0b7e19 -> e0ea4f6d99b02f6f
++  b0_start cb00bc080ce596a1 -> 18954420f9e03c3d
++  b1_copy 052c0a19ab7cf5c1 -> f379f3fb2ab24a2d
++  b2_bounce_give 768a29478bc26c56 -> d41decc8dcd1ed22
++  b3_take_younger 2b6e59e842efc834 -> 36462a6aeec6abc8
++  b4_iron 7cfdfe9bd49e45d3 -> aa189b49c0350fb7
++  b5_check_swing cc3063b29ced111b -> 989b6fb794299ad7
++  b6_give 3621f0d1854069da -> da77e43dd46794d6
++  b7_bell 494005b105af1d55 -> 3f8aee72bfde4c89
++  b8_overwrite 3280266e7b7044d7 -> a32f113ff2405803
++  b9_perfect_refused c0d53c91f2234bb6 -> 169701b81e7411fa
++  b10_put_out 50f471d3bdc609ef -> 17a3e927ba9b8483
++  b11_cap deae18167a928c42 -> ec0a58b832cde236
++  b12_dry_tock e4e66cea7be866ac -> 5b1d33a884e21a68
++  b13_high_bell d0764e3fcb3cada0 -> 44eb682eb3782cfc
++  b14_staircase 61bf7dd12864a1f5 -> 797201a307084aa1
++  b15_sign b49f031f8f019af9 -> 1a194ae7f1e4655d
++  b16_seek 3383104adb3f1a77 -> 1202261a62eb66d3
++  b17_whiff 67498a26b3b307fe -> b013e96a299700a2
++  b18_end 343393b6fd6ad32f -> f32b49d85979130b
++- J3b DONE: make -C native/demo test green in all 5 configs.
++
++
++## J-1 (first agent)
 +
 +Brief: `docs/handoff/briefs/feel_lab_passJ.md`, J-1 only (J0..J3). Working copy `/home/user/wt/feel-j`.
 +
@@ -2118,10 +2521,60 @@ index 0000000..e0a841d
 +## DONE (J-1): full gate GREEN at HEAD f86d6a9 (12 steps, 305 s); table pasted in feel_lab__J1_final.md section 7.
 +J-2 (J4, J5) is for the next agent.
 diff --git a/native/demo/draw_feel.py b/native/demo/draw_feel.py
-index 8852161..4e09a5a 100644
+index 8852161..643a86a 100644
 --- a/native/demo/draw_feel.py
 +++ b/native/demo/draw_feel.py
-@@ -196,13 +196,13 @@ def picture_arcs(tool, data, out):
+@@ -151,11 +151,11 @@ def picture_strip(tool, out):
+     d.text((30, 18), "Feel lab strip, phase A - zone 1 (the body), side view from the real collision", fill=INK, font=F26)
+     d.text((30, 54), "scene metres: x right, y up; the play plane z = 0. Blocks = what the shell draws (probe_feel.json statics); "
+            "coloured lines = the collision the body steps against (CORE_DELTA 10.2)", fill=FAINT, font=F14)
+-    v = View(29.0, 53.0, -1.2, 2.6, 40, 100, 1720, 620)
++    v = View(26.0, 53.0, -1.2, 2.6, 40, 100, 1720, 620)
+     draw_blocks(d, v, strip)
+     draw_collision(d, v, strip)
+     # grid
+-    for x in range(30, 54, 2):
++    for x in range(26, 54, 2):
+         p = v.p(x, -1.2)
+         d.line([p, (p[0], p[1] + 6)], fill=FAINT)
+         d.text((p[0] - 8, p[1] + 8), str(x), fill=FAINT, font=F12)
+@@ -164,22 +164,26 @@ def picture_strip(tool, out):
+     d.rectangle([sp[0] - 0.225 * v.k, sp[1] - 1.7 * v.k, sp[0] + 0.225 * v.k, sp[1]], outline=(40, 90, 200), width=2)
+     d.text((sp[0] - 22, sp[1] - 1.7 * v.k - 20), "start", fill=(40, 90, 200), font=F14)
+     # measures (read off the collision by eye from the same numbers the tests check)
+-    dim(d, v, 33.5, 0.0, 33.5, 0.6, "0.6 m wall", left=True)
+-    dim(d, v, 35.1, 0.0, 35.1, 0.54, "3 x 0.18 m steps", above=True)
+-    dim(d, v, 36.9, 0.54, 36.9, 1.74, "1.2 m ledge (mantle)", left=True)
++    dim(d, v, 30.5, 0.0, 30.5, 0.6, "0.6 m wall", left=True)
++    dim(d, v, 32.1, 0.0, 32.1, 0.54, "3 x 0.18 m steps", above=True)
++    dim(d, v, 33.9, 0.54, 33.9, 1.74, "1.2 m ledge (mantle)", left=True)
+     g = strip["gap"]
+-    dim(d, v, g[0], 2.05, g[1], 2.05, "2.4 m gap")
+-    d.text(v.p(38.8, -0.55), "lower path (y -0.46): a fall into the gap", fill=INK, font=F12)
+-    dim(d, v, 42.35, -0.46, 42.35, 1.74, "2.2 m drop (F)")
++    dim(d, v, g[0], 2.05, g[1], 2.05, "first gap 1.9 m")
++    r = strip.get("reach")
++    if r:
++        dim(d, v, r[0], 2.05, r[1], 2.05, "reach 2.3 m")
++    d.text(v.p(35.8, -0.55), "lower path (y -0.46): a fall into either gap", fill=INK, font=F12)
++    dim(d, v, 42.35, -0.46, 42.35, 1.74, "2.2 m drop (R)")
+     dim(d, v, 48.15, -0.46, 48.15, 1.14, "1.6 m drop (H)")
+     d.text(v.p(50.22, -0.55), "safe foothold", fill=INK, font=F12)
+     d.text(v.p(51.44, -0.75), "void", fill=(240, 236, 228), font=F14)
+-    d.text(v.p(41.05, 1.32), "F: a 0.24 m slab, 1.96 m clear under it", fill=INK, font=F12)
++    d.text(v.p(37.55, 1.32), "F: a 0.24 m slab", fill=INK, font=F12)
++    d.text(v.p(41.25, 1.32), "R: 1.96 m clear under", fill=INK, font=F12)
+     legend(d, 1380, 110, [(SAFE, "floor, safe ground (A14.2)"), (FLOOR, "floor / ceiling, not safe"), (WALL, "wall")])
+     # the whole strip
+     top2 = v.bottom + 70
+-    v2 = View(28.5, 94.5, -1.0, 6.5, 40, top2, 1720, 250)
+-    d.text((40, top2 - 28), "the whole strip (x 29 - 94): zone 1 the body; zones 2 (iron) and 3 (evening) are white set dressing only "
++    v2 = View(25.5, 94.5, -1.0, 6.5, 40, top2, 1720, 250)
++    d.text((40, top2 - 28), "the whole strip (x 26 - 94): zone 1 the body; zones 2 (iron) and 3 (evening) are white set dressing only "
+            "(outlined, behind the play plane); zone 2's strike points (phase B) are drawn in zone2.png", fill=INK, font=F14)
+     draw_blocks(d, v2, strip)
+     draw_collision(d, v2, strip, width=2)
+@@ -196,13 +200,13 @@ def picture_arcs(tool, data, out):
      d = ImageDraw.Draw(img)
      d.text((30, 18), "The running jump of each jump-length choice (keys 3 / 4 / 5) and a running tap, feet every 1/120 s step",
             fill=INK, font=F26)
@@ -2138,7 +2591,7 @@ index 8852161..4e09a5a 100644
          d.text((p[0] - 10, p[1] + 4), "%.1f" % x, fill=FAINT, font=F12)
      for y10 in range(0, 12, 2):
          y = y10 / 10.0
-@@ -210,11 +210,11 @@ def picture_arcs(tool, data, out):
+@@ -210,11 +214,11 @@ def picture_arcs(tool, data, out):
          d.line([p, v.p(3.2, y)], fill=(232, 230, 224))
          d.text((p[0] - 40, p[1] - 8), "%.1f m" % y, fill=FAINT, font=F12)
      d.line([v.p(-0.2, 0), v.p(3.2, 0)], fill=INK, width=2)
@@ -2154,7 +2607,7 @@ index 8852161..4e09a5a 100644
      rows = []
      for i, a in enumerate(arcs):
          pts = a["points"]
-@@ -241,7 +241,7 @@ def picture_landings(tool, data, out):
+@@ -241,11 +245,11 @@ def picture_landings(tool, data, out):
      cases = tool_json(tool, ["dump-landings", "--data", data])["cases"]
      img = Image.new("RGB", (1800, 980), BG)
      d = ImageDraw.Draw(img)
@@ -2163,7 +2616,12 @@ index 8852161..4e09a5a 100644
             fill=INK, font=F20)
      d.text((30, 50), "from feel_tool dump-landings: the feet every step from leaving the ground to 40 steps after landing (a dot = the landing, "
             "a tick = 40 steps later); the colour is the class the body chose", fill=FAINT, font=F14)
-@@ -269,12 +269,12 @@ def picture_landings(tool, data, out):
+-    v = View(36.8, 53.0, -1.0, 2.4, 40, 90, 1720, 450)
++    v = View(33.8, 53.0, -1.0, 2.4, 40, 90, 1720, 450)
+     draw_blocks(d, v, strip, dressing=False)
+     draw_collision(d, v, strip, width=2)
+     flat = None
+@@ -269,12 +273,12 @@ def picture_landings(tool, data, out):
          end = v.p(pts[-1][1], pts[-1][2])
          d.line([(end[0], end[1] - 8), (end[0], end[1] + 8)], fill=col, width=2)
      # the flat-floor jump, drawn in its own panel (zone 2)
@@ -2178,7 +2636,19 @@ index 8852161..4e09a5a 100644
      rows = []
      for c in cases:
          rows.append((CLASS_COLOR.get(c["class"], (120, 120, 120)), "%s: %s, %.2f m/s" % (c["name"], c["class"], c["speed"])))
-@@ -414,7 +414,7 @@ def picture_zone2(tool, data, out):
+@@ -328,9 +332,9 @@ def picture_route(tool, data, out):
+     palette = [(30, 90, 200), (200, 70, 50), (40, 150, 80), (160, 80, 180), (210, 140, 20), (20, 150, 160), (120, 120, 40),
+                (200, 60, 140), (60, 60, 60)]
+     pts = route["route"]
+-    v = View(29.0, 53.0, -1.0, 2.9, 40, 110, 1720, 600)
++    v = View(26.0, 53.0, -1.0, 2.9, 40, 110, 1720, 600)
+     d.text((40, 88), "zone 1 (sections 0 - 13)", fill=INK, font=F16)
+-    draw_route(d, v, strip, pts, palette, 29.0, 53.0)
++    draw_route(d, v, strip, pts, palette, 26.0, 53.0)
+     top2 = v.bottom + 60
+     v2 = View(52.0, 81.0, -1.0, 2.0, 40, top2, 1720, 250)
+     d.text((40, top2 - 24), "zone 2's floor (sections 13 - 16: the coyote landing, the buffered jump, the running tap, the blind choices' jumps)", fill=INK, font=F16)
+@@ -414,7 +418,7 @@ def picture_zone2(tool, data, out):
      r, lo, hi = st["ground"]
      d.line(arc_poly(v, sx, sy + st["shoulder"], r, lo, hi) + [v.p(sx, sy + st["shoulder"])], fill=ARC_G, width=2)
      d.text(v.p(sx - 0.6, sy + st["shoulder"] + r + 0.25), "ground arc from the start", fill=ARC_G, font=F14)
@@ -2188,17 +2658,18 @@ index 8852161..4e09a5a 100644
      d.line(arc_poly(v, ax, ay + st["shoulder"], r, lo, hi) + [v.p(ax, ay + st["shoulder"])], fill=ARC_A, width=2)
      d.text(v.p(ax - 0.4, ay + st["shoulder"] + 1.2), "air arc at a jump's apex", fill=ARC_A, font=F14)
 diff --git a/native/demo/feel_playthrough_A.txt b/native/demo/feel_playthrough_A.txt
-index e4fdb9f..8b7a4d5 100644
+index e4fdb9f..8637b9b 100644
 --- a/native/demo/feel_playthrough_A.txt
 +++ b/native/demo/feel_playthrough_A.txt
-@@ -1,147 +1,147 @@
+@@ -1,147 +1,151 @@
  Sunturn - the feel lab strip (his laboratuvari), phase A: the scripted play-through of zone 1
  driven only through stdemo::LabInput at 60 frames per second (2 body steps a frame); times are
  lab time (steps of 1/120 s); positions are her feet in metres (scene x, y). Numbers: the lab's
 -starting blind choices 1+4 = feel.json's base values (run 3.60 m/s, running jump apex 0.95 m at step 47).
 +starting blind choices 1+4 = feel.json's base values (run 4.80 m/s, running jump apex 1.10 m at step 33).
  
- == 0. start: feet at x 30.40 on floor A (y 0.00)   [mark sec0_start]
+-== 0. start: feet at x 30.40 on floor A (y 0.00)   [mark sec0_start]
++== 0. start: feet at x 27.40 on floor A (y 0.00)   [mark sec0_start]
  
  == 1. run, stop, turn, walk (2.3)   [mark sec1_run_stop_turn]
 -  0 -> 3.60 m/s in 14 steps (2.3: 13 +- 1; counted in whole frames of 2 steps)
@@ -2207,7 +2678,7 @@ index e4fdb9f..8b7a4d5 100644
 -  walk (Left Shift): 1.40 m/s, 0.68 m in 0.5 s
 +  0 -> 4.80 m/s in 12 steps (2.3: 11 +- 1; counted in whole frames of 2 steps)
 +  stop from 4.80 m/s: 10 steps, skid 0.100 m (2.3: 9 +- 1, 0.10 +- 0.02)
-+  1.233 s  turn_skid at x 30.26 y 0.00
++  1.233 s  turn_skid at x 27.26 y 0.00
 +  walk (Left Shift): 1.50 m/s, 0.73 m in 0.5 s
  
  == 2. jumps on the floor: a tap, a standing jump, the standstill assist, held down (A1.4, A1.6)   [mark sec2_jumps]
@@ -2226,21 +2697,21 @@ index e4fdb9f..8b7a4d5 100644
 -  9.333 s  took_off jump vy 3.81 at x 33.33 y 0.00
 -  9.425 s  mantled at x 33.60 y 0.60
 -  9.783 s  mantle_ended at x 33.92 y 0.60
-+  3.217 s  took_off jump vy 7.70 at x 30.98 y 0.00
-+  3.433 s  landed light 6.40 m/s at x 30.98 y 0.00
++  3.217 s  took_off jump vy 7.70 at x 27.98 y 0.00
++  3.433 s  landed light 6.40 m/s at x 27.98 y 0.00
 +  tap: apex 0.400 m (A1.4: minimum 0.40 +- 0.02)
-+  3.567 s  took_off jump vy 7.70 at x 30.98 y 0.00
-+  4.008 s  landed light 9.46 m/s at x 30.98 y 0.00
++  3.567 s  took_off jump vy 7.70 at x 27.98 y 0.00
++  4.008 s  landed light 9.46 m/s at x 27.98 y 0.00
 +  standing jump held: apex 0.900 m (2.3: 0.90 +- 0.01)
-+  4.667 s  took_off jump vy 7.70 at x 30.60 y 0.00
++  4.667 s  took_off jump vy 7.70 at x 27.60 y 0.00
 +  standstill assist: a standing jump with the stick held leaves at vx 3.30 m/s (2.3: 3.3)
-+  5.108 s  landed light 9.46 m/s at x 32.08 y 0.00
++  5.108 s  landed light 9.46 m/s at x 29.08 y 0.00
 +  held down (S, no direction) at 4.80 m/s: speed kept for 16 steps (A1.6: 16; counted in frames of 2 steps)
 +
 +== 3. the 0.6 m wall (a tap toward it mantles it; a held standing jump clears it) and the garden steps (3 x 0.18 m)   [mark sec3_wall_steps]
-+  8.367 s  took_off jump vy 7.70 at x 33.30 y 0.00
-+  8.417 s  mantled at x 33.60 y 0.60
-+  8.775 s  mantle_ended at x 33.92 y 0.60
++  8.367 s  took_off jump vy 7.70 at x 30.30 y 0.00
++  8.417 s  mantled at x 30.60 y 0.60
++  8.775 s  mantle_ended at x 30.93 y 0.60
    on the wall top: feet y 0.60
 -  10.175 s  took_off walk_off vy 0.00 at x 34.23 y 0.60
 -  10.467 s  landed light 5.12 m/s at x 34.64 y 0.00
@@ -2250,61 +2721,55 @@ index e4fdb9f..8b7a4d5 100644
 -  12.183 s  took_off jump vy 5.25 at x 36.25 y 0.54
 -  12.467 s  mantled at x 37.00 y 1.74
 -  12.825 s  mantle_ended at x 37.33 y 1.74
-+  9.092 s  took_off walk_off vy 0.00 at x 34.23 y 0.60
-+  9.300 s  landed light 7.68 m/s at x 34.55 y 0.00
-+  walked down onto floor A and up the steps: feet x 36.00 y 0.54 (the terrace is 0.54)
++  9.092 s  took_off walk_off vy 0.00 at x 31.23 y 0.60
++  9.300 s  landed light 7.68 m/s at x 31.55 y 0.00
++  walked down onto floor A and up the steps: feet x 33.00 y 0.54 (the terrace is 0.54)
 +
 +== 4. the 1.2 m ledge: a running jump from the terrace misses it by 0.10 m and mantles (2.3)   [mark sec4_ledge_mantle]
-+  10.850 s  took_off jump vy 8.51 at x 36.32 y 0.54
-+  11.000 s  mantled at x 37.00 y 1.74
-+  11.358 s  mantle_ended at x 37.33 y 1.74
++  10.850 s  took_off jump vy 8.51 at x 33.32 y 0.54
++  11.000 s  mantled at x 34.00 y 1.74
++  11.358 s  mantle_ended at x 34.33 y 1.74
    on platform P: feet y 1.74
  
- == 5. walking off P into the 2.4 m gap: a 2.2 m drop at walking speed (a fall into the gap)   [mark sec5_gap_fall]
+-== 5. walking off P into the 2.4 m gap: a 2.2 m drop at walking speed (a fall into the gap)   [mark sec5_gap_fall]
 -  14.208 s  took_off walk_off vy 0.00 at x 38.83 y 1.74
 -  14.717 s  landed hard 9.50 m/s at x 39.54 y -0.46
 -  on the lower path: feet x 39.57 y -0.46
-+  12.617 s  took_off walk_off vy 0.00 at x 38.83 y 1.74
-+  12.967 s  landed hard 14.93 m/s at x 39.35 y -0.46
-+  on the lower path: feet x 39.37 y -0.46
++== 5. walking off P into the first gap (1.9 m): a 2.2 m drop at walking speed (a fall into the gap)   [mark sec5_gap_fall]
++  12.617 s  took_off walk_off vy 0.00 at x 35.83 y 1.74
++  12.967 s  landed hard 14.93 m/s at x 36.35 y -0.46
++  on the lower path: feet x 36.37 y -0.46
  
- == 6. under platform F: a head bump (ceiling grace) and a corner correction (2.3)   [mark sec6_ceiling]
+-== 6. under platform F: a head bump (ceiling grace) and a corner correction (2.3)   [mark sec6_ceiling]
 -  16.600 s  took_off jump vy 3.81 at x 41.63 y -0.46
 -  16.675 s  head_bump at x 41.63 y -0.20
 -  16.892 s  landed light 3.29 m/s at x 41.63 y -0.46
 -  17.817 s  took_off jump vy 3.81 at x 42.36 y -0.46
 -  17.892 s  corner_corrected at x 42.43 y -0.20
 -  18.333 s  landed light 4.74 m/s at x 42.43 y -0.46
-+  14.817 s  took_off jump vy 7.70 at x 41.60 y -0.46
-+  14.850 s  head_bump at x 41.60 y -0.20
-+  15.008 s  landed light 5.10 m/s at x 41.60 y -0.46
-+  15.950 s  took_off jump vy 7.70 at x 42.33 y -0.46
-+  15.983 s  corner_corrected at x 42.43 y -0.17
-+  16.392 s  landed light 9.46 m/s at x 42.43 y -0.46
++== 6. under platform R: a head bump (ceiling grace) and a corner correction (2.3)   [mark sec6_ceiling]
++  16.817 s  took_off jump vy 7.70 at x 41.60 y -0.46
++  16.850 s  head_bump at x 41.60 y -0.20
++  17.008 s  landed light 5.10 m/s at x 41.60 y -0.46
++  17.950 s  took_off jump vy 7.70 at x 42.33 y -0.46
++  17.983 s  corner_corrected at x 42.43 y -0.17
++  18.392 s  landed light 9.46 m/s at x 42.43 y -0.46
  
  == 7. E: back to the start; the second pass runs it: over the wall, up the steps, the ledge   [mark sec7_second_pass]
-   back at x 30.40 y 0.00
+-  back at x 30.40 y 0.00
 -  19.467 s  took_off jump vy 5.25 at x 32.62 y 0.00
 -  20.133 s  landed light 5.79 m/s at x 35.05 y 0.18
 -  20.500 s  took_off jump vy 5.25 at x 36.34 y 0.54
 -  20.783 s  mantled at x 37.00 y 1.74
 -  21.142 s  mantle_ended at x 37.33 y 1.74
-+  17.367 s  took_off jump vy 8.51 at x 32.60 y 0.00
-+  17.858 s  landed light 10.74 m/s at x 34.98 y 0.00
-+  18.200 s  took_off jump vy 8.51 at x 36.38 y 0.54
-+  18.350 s  mantled at x 37.00 y 1.74
-+  18.708 s  mantle_ended at x 37.33 y 1.74
-   on platform P again: feet x 37.33 y 1.74
- 
- == 8. the 2.4 m gap: a running jump from P lands on F   [mark sec8_gap_jump]
+-  on platform P again: feet x 37.33 y 1.74
+-
+-== 8. the 2.4 m gap: a running jump from P lands on F   [mark sec8_gap_jump]
 -  21.817 s  took_off jump vy 5.25 at x 38.51 y 1.74
 -  22.517 s  landed light 6.54 m/s at x 41.06 y 1.74
 -  took off at x 38.51, stands at x 41.09 y 1.74 (F is x 41.0 - 42.2 at y 1.74)
-+  19.267 s  took_off jump vy 8.51 at x 38.55 y 1.74
-+  19.758 s  landed light 10.74 m/s at x 40.95 y 1.74
-+  took off at x 38.55, stands at x 40.95 y 1.74 (F is x 41.0 - 42.2 at y 1.74)
- 
- == 9. off F's far edge at a run, the stick held forward: the 2.2 m drop becomes a roll   [mark sec9_drop_roll]
+-
+-== 9. off F's far edge at a run, the stick held forward: the 2.2 m drop becomes a roll   [mark sec9_drop_roll]
 -  23.400 s  took_off walk_off vy 0.00 at x 42.44 y 1.74
 -  23.908 s  landed roll 9.50 m/s at x 44.27 y -0.46
 -  23.908 s  rolled at x 44.27 y -0.46
@@ -2323,39 +2788,56 @@ index e4fdb9f..8b7a4d5 100644
 -  26.700 s  took_off jump vy 5.25 at x 46.40 y 0.14
 -  26.875 s  mantled at x 47.00 y 1.14
 -  27.233 s  mantle_ended at x 47.33 y 1.14
-+  20.533 s  took_off walk_off vy 0.00 at x 42.43 y 1.74
-+  20.883 s  landed roll 14.93 m/s at x 44.11 y -0.46
-+  20.883 s  rolled at x 44.11 y -0.46
-+  21.200 s  roll_ended at x 45.48 y -0.46
++  back at x 27.40 y 0.00
++  19.367 s  took_off jump vy 8.51 at x 29.60 y 0.00
++  19.858 s  landed light 10.74 m/s at x 31.98 y 0.00
++  20.200 s  took_off jump vy 8.51 at x 33.38 y 0.54
++  20.350 s  mantled at x 34.00 y 1.74
++  20.708 s  mantle_ended at x 34.33 y 1.74
++  on platform P again: feet x 34.33 y 1.74
++
++== 8. the two gaps: a running jump from P over the first (1.9 m) lands on F; a run-up on F and a jump at its lip over the reach (2.3 m) lands on R   [mark sec8_gap_jump]
++  21.267 s  took_off jump vy 8.51 at x 35.55 y 1.74
++  21.758 s  landed light 10.74 m/s at x 37.95 y 1.74
++  first gap: took off at x 35.55, stands at x 37.95 y 1.74 (F is x 37.5 - 38.9 at y 1.74)
++  22.617 s  took_off jump vy 8.51 at x 38.86 y 1.74
++  23.108 s  landed light 10.74 m/s at x 41.26 y 1.74
++  the reach: took off at x 38.86, stands at x 41.26 y 1.74 (R is x 41.2 - 42.2 at y 1.74)
++
++== 9. off R's far edge at a run, the stick held forward: the 2.2 m drop becomes a roll   [mark sec9_drop_roll]
++  23.775 s  took_off walk_off vy 0.00 at x 42.44 y 1.74
++  24.125 s  landed roll 14.93 m/s at x 44.12 y -0.46
++  24.125 s  rolled at x 44.12 y -0.46
++  24.442 s  roll_ended at x 45.49 y -0.46
 +  after the roll: feet x 45.58 y -0.46
 +
 +== 10. the step block S: a tap toward it mantles 0.6 m; the mantle cancelled by a jump from step 24   [mark sec10_mantle_cancel]
-+  21.550 s  took_off jump vy 7.70 at x 45.50 y -0.46
-+  21.600 s  mantled at x 45.80 y 0.14
-+  21.817 s  mantle_ended (jump-cancelled) at x 45.81 y 0.14
-+  21.817 s  took_off jump vy 7.70 at x 45.81 y 0.14
-+  22.258 s  landed light 9.46 m/s at x 45.81 y 0.14
++  24.800 s  took_off jump vy 7.70 at x 45.50 y -0.46
++  24.850 s  mantled at x 45.80 y 0.14
++  25.067 s  mantle_ended (jump-cancelled) at x 45.81 y 0.14
++  25.067 s  took_off jump vy 7.70 at x 45.81 y 0.14
++  25.508 s  landed light 9.46 m/s at x 45.81 y 0.14
 +  stands at x 45.81 y 0.14 (S is x 45.8 - 47.0 at y 0.14)
 +
 +== 11. block H: a standing jump from S mantles 1.0 m; the 1.6 m drop at walking speed is hard (no roll)   [mark sec11_drop_hard]
-+  22.933 s  took_off jump vy 7.70 at x 46.41 y 0.14
-+  23.058 s  mantled at x 47.00 y 1.14
-+  23.417 s  mantle_ended at x 47.33 y 1.14
++  26.183 s  took_off jump vy 7.70 at x 46.41 y 0.14
++  26.308 s  mantled at x 47.00 y 1.14
++  26.667 s  mantle_ended at x 47.33 y 1.14
    on H: feet x 47.33 y 1.14
 -  28.050 s  took_off walk_off vy 0.00 at x 48.23 y 1.14
 -  28.492 s  landed hard 8.49 m/s at x 48.85 y -0.46
 -  feet x 48.88 y -0.46
-+  24.167 s  took_off walk_off vy 0.00 at x 48.23 y 1.14
-+  24.475 s  landed hard 12.80 m/s at x 48.69 y -0.46
++  27.417 s  took_off walk_off vy 0.00 at x 48.23 y 1.14
++  27.725 s  landed hard 12.80 m/s at x 48.69 y -0.46
 +  feet x 48.71 y -0.46
  
  == 12. the void: walking into the dark channel cuts back to the safe foothold (A14.2)   [mark sec12_void_cut]
 -  31.067 s  took_off walk_off vy 0.00 at x 51.63 y -0.46
 -  31.233 s  void_cut at x 51.86 y -0.61
 -  31.483 s  respawned at x 50.43 y -0.46
-+  26.983 s  took_off walk_off vy 0.00 at x 51.64 y -0.46
-+  27.108 s  void_cut at x 51.82 y -0.63
-+  27.358 s  respawned at x 50.43 y -0.46
++  30.233 s  took_off walk_off vy 0.00 at x 51.64 y -0.46
++  30.358 s  void_cut at x 51.82 y -0.63
++  30.608 s  respawned at x 50.43 y -0.46
    cut back in 30 steps (A14.2: <= 60) to the last safe foothold: stands at x 50.43 y -0.46
  
  == 13. over the void with a coyote jump: running off the edge, jump 8 steps later (2.3)   [mark sec13_coyote]
@@ -2363,9 +2845,9 @@ index e4fdb9f..8b7a4d5 100644
 -  32.283 s  took_off coyote_jump vy 5.25 at x 51.85 y -0.47
 -  32.983 s  landed light 6.54 m/s at x 54.40 y -0.46
 -  across: feet x 54.50 y -0.46
-+  27.933 s  took_off walk_off vy 0.00 at x 51.64 y -0.46
-+  28.000 s  took_off coyote_jump vy 8.51 at x 51.92 y -0.49
-+  28.483 s  landed light 10.31 m/s at x 54.28 y -0.46
++  31.183 s  took_off walk_off vy 0.00 at x 51.64 y -0.46
++  31.250 s  took_off coyote_jump vy 8.51 at x 51.92 y -0.49
++  31.733 s  landed light 10.31 m/s at x 54.28 y -0.46
 +  across: feet x 54.38 y -0.46
  
  == 14. the jump buffer: pressed again just before landing, the jump fires on landing (2.3)   [mark sec14_buffer]
@@ -2376,12 +2858,12 @@ index e4fdb9f..8b7a4d5 100644
 -  40.133 s  took_off jump vy 5.25 at x 56.03 y -0.46
 -  40.408 s  landed light 3.91 m/s at x 57.05 y -0.46
 -  running tap at 3.60 m/s: apex 0.350 m (A1.4: minimum 0.35 +- 0.02)
-+  29.583 s  took_off jump vy 8.51 at x 54.60 y -0.46
-+  30.075 s  landed light 10.74 m/s at x 57.00 y -0.46
-+  30.083 s  took_off jump vy 8.51 at x 57.00 y -0.46
-+  30.575 s  landed light 10.74 m/s at x 59.40 y -0.46
-+  34.350 s  took_off jump vy 8.51 at x 56.04 y -0.46
-+  34.550 s  landed light 6.40 m/s at x 57.04 y -0.46
++  32.833 s  took_off jump vy 8.51 at x 54.60 y -0.46
++  33.325 s  landed light 10.74 m/s at x 57.00 y -0.46
++  33.333 s  took_off jump vy 8.51 at x 57.00 y -0.46
++  33.825 s  landed light 10.74 m/s at x 59.40 y -0.46
++  37.600 s  took_off jump vy 8.51 at x 56.04 y -0.46
++  37.800 s  landed light 6.40 m/s at x 57.04 y -0.46
 +  running tap at 4.80 m/s: apex 0.397 m (A1.4: minimum 0.40 +- 0.02)
  
  == 15. the two blind choices (keys 1-2 run-up, 3-5 jump length; never named on screen)   [mark sec15_choices]
@@ -2400,49 +2882,53 @@ index e4fdb9f..8b7a4d5 100644
 -  48.967 s  took_off jump vy 5.25 at x 75.38 y -0.46
 -  49.667 s  landed light 6.54 m/s at x 77.93 y -0.46
 -  key 4 (choices now 1+4): run-up to 3.6 m/s in 14 steps (accel time 0.11 s); jump length 2.58 m, apex 0.95 m at step 46 (+-1: sampled every frame of 2 steps)
-+  35.533 s  took_off jump vy 8.51 at x 58.94 y -0.46
-+  36.025 s  landed light 10.74 m/s at x 61.34 y -0.46
++  38.783 s  took_off jump vy 8.51 at x 58.94 y -0.46
++  39.275 s  landed light 10.74 m/s at x 61.34 y -0.46
 +  key 2 (choices now 2+4): run-up to 4.8 m/s in 16 steps (accel time 0.12 s); jump length 2.40 m, apex 1.10 m at step 32 (+-1: sampled every frame of 2 steps)
-+  36.933 s  took_off jump vy 8.51 at x 63.06 y -0.46
-+  37.425 s  landed light 10.74 m/s at x 65.46 y -0.46
++  40.183 s  took_off jump vy 8.51 at x 63.06 y -0.46
++  40.675 s  landed light 10.74 m/s at x 65.46 y -0.46
 +  key 1 (choices now 1+4): run-up to 4.8 m/s in 12 steps (accel time 0.09 s); jump length 2.40 m, apex 1.10 m at step 32 (+-1: sampled every frame of 2 steps)
-+  38.383 s  took_off jump vy 9.65 at x 67.25 y -0.46
-+  38.808 s  landed light 11.77 m/s at x 69.33 y -0.46
++  41.633 s  took_off jump vy 9.65 at x 67.25 y -0.46
++  42.058 s  landed light 11.77 m/s at x 69.33 y -0.46
 +  key 3 (choices now 1+3): run-up to 4.8 m/s in 12 steps (accel time 0.09 s); jump length 2.08 m, apex 1.10 m at step 28 (+-1: sampled every frame of 2 steps)
-+  39.983 s  took_off jump vy 7.42 at x 71.46 y -0.46
-+  40.542 s  landed light 9.09 m/s at x 74.18 y -0.46
++  43.233 s  took_off jump vy 7.42 at x 71.46 y -0.46
++  43.792 s  landed light 9.09 m/s at x 74.18 y -0.46
 +  key 5 (choices now 1+5): run-up to 4.8 m/s in 12 steps (accel time 0.09 s); jump length 2.72 m, apex 1.10 m at step 38 (+-1: sampled every frame of 2 steps)
-+  41.283 s  took_off jump vy 8.51 at x 75.65 y -0.46
-+  41.775 s  landed light 10.74 m/s at x 78.05 y -0.46
++  44.533 s  took_off jump vy 8.51 at x 75.65 y -0.46
++  45.025 s  landed light 10.74 m/s at x 78.05 y -0.46
 +  key 4 (choices now 1+4): run-up to 4.8 m/s in 12 steps (accel time 0.09 s); jump length 2.40 m, apex 1.10 m at step 32 (+-1: sampled every frame of 2 steps)
  
  == 16. the end: she walks on into zone 2 (white set dressing only: phases B-D)   [mark sec16_end]
  
  measures (phase A; steps of 1/120 s):
 -  played: 51.10 s (6132 steps), standing still 7.30 s
-+  played: 43.12 s (5174 steps), standing still 6.82 s
++  played: 46.37 s (5564 steps), standing still 7.04 s
    time to first input: 0.50 s (step 60)
    time to first move: 0.50 s (step 60)
 -  time to first jump: 3.27 s (step 392)
 -  time to first landing: 3.64 s (step 437)
 -  first input to first jump: 2.77 s (the gate: within 10 s)
+-  jumps 21, coyote jumps 1, walk-offs 6, take-off latency at most 0 step(s) (2.3: within 1)
+-  landings light / hard / roll: 18 / 2 / 1, fastest 9.50 m/s
 +  time to first jump: 3.22 s (step 386)
 +  time to first landing: 3.43 s (step 412)
 +  first input to first jump: 2.72 s (the gate: within 10 s)
-   jumps 21, coyote jumps 1, walk-offs 6, take-off latency at most 0 step(s) (2.3: within 1)
--  landings light / hard / roll: 18 / 2 / 1, fastest 9.50 m/s
-+  landings light / hard / roll: 18 / 2 / 1, fastest 14.93 m/s
++  jumps 22, coyote jumps 1, walk-offs 6, take-off latency at most 0 step(s) (2.3: within 1)
++  landings light / hard / roll: 19 / 2 / 1, fastest 14.93 m/s
    mantles 5 (jump-cancelled 1), rolls 1 (jump-cancelled 0), turn skids 1, head bumps 1, corner corrections 1
-   falls into the 2.4 m gap: 1 (gate: at most 2; after a jump 0, walked or dropped in 1), crossings 1, void cuts 1, back to the start (E) 1
-   presses keyboard / pad: 23 / 0, retunes (keys 1-5, F5) 5
+-  falls into the 2.4 m gap: 1 (gate: at most 2; after a jump 0, walked or dropped in 1), crossings 1, void cuts 1, back to the start (E) 1
+-  presses keyboard / pad: 23 / 0, retunes (keys 1-5, F5) 5
 -  time per blind choice: run-up 1 (0.11 s) 49.25 s, 2 (0.14 s) 1.85 s; length 3 (2.25 m) 2.00 s, 4 (2.5 m) 47.35 s, 5 (2.8 m) 1.75 s
-+  time per blind choice: run-up 1 (0.09 s) 41.68 s, 2 (0.12 s) 1.43 s; length 3 (2.1 m) 1.60 s, 4 (2.4 m) 40.22 s, 5 (2.7 m) 1.30 s
++  falls into the first gap (1.9 m): 1 (gate: at most 2; after a jump 0, walked or dropped in 1), crossings 1
++  falls into the reach (2.3 m): 0 (after a jump 0, walked or dropped in 0), crossings 1, void cuts 1, back to the start (E) 1
++  presses keyboard / pad: 24 / 0, retunes (keys 1-5, F5) 5
++  time per blind choice: run-up 1 (0.09 s) 44.93 s, 2 (0.12 s) 1.43 s; length 3 (2.1 m) 1.60 s, 4 (2.4 m) 43.47 s, 5 (2.7 m) 1.30 s
    motor levels of the events: none in phase A (the rumble mixer is phase B)
  every phase A verb seen: yes
 -lab digest at the end: e06ff4bfe487ebf8 (exact 30b76c1a62680d5c)
-+lab digest at the end: 3331b91321eefe32 (exact 2ad50e258201528b)
++lab digest at the end: 687493cdf1204f21 (exact a532a6793d8a397f)
 diff --git a/native/demo/feel_playthrough_B.txt b/native/demo/feel_playthrough_B.txt
-index dcfa5c2..1435fb5 100644
+index dcfa5c2..657ca87 100644
 --- a/native/demo/feel_playthrough_B.txt
 +++ b/native/demo/feel_playthrough_B.txt
 @@ -16,78 +16,83 @@ post 4 07:10 (older); post 5 takes only 05:00-09:00.
@@ -2555,7 +3041,7 @@ index dcfa5c2..1435fb5 100644
               pattern refused low 0.00 high 0.45
               flash post_5.port 2 frames
               flash post_5.port 2 frames after 8 steps
-@@ -95,124 +100,122 @@ post 4 07:10 (older); post 5 takes only 05:00-09:00.
+@@ -95,124 +100,123 @@ post 4 07:10 (older); post 5 takes only 05:00-09:00.
               frozen 4 steps; the motors' highest frame from the contact to the end of the freeze: low 0.00 high 0.45
  
  == 10. the cap held 0.6 s standing at post 4: it puts the lamp out, no meeting first (2.2, R10)   [mark b10_put_out]
@@ -2691,7 +3177,9 @@ index dcfa5c2..1435fb5 100644
 -  landings light / hard / roll: 4 / 1 / 1, fastest 9.50 m/s
 +  landings light / hard / roll: 4 / 1 / 1, fastest 15.00 m/s
    mantles 0 (jump-cancelled 0), rolls 1 (jump-cancelled 0), turn skids 0, head bumps 0, corner corrections 0
-   falls into the 2.4 m gap: 0 (gate: at most 2; after a jump 0, walked or dropped in 0), crossings 0, void cuts 0, back to the start (E) 0
+-  falls into the 2.4 m gap: 0 (gate: at most 2; after a jump 0, walked or dropped in 0), crossings 0, void cuts 0, back to the start (E) 0
++  falls into the first gap (1.9 m): 0 (gate: at most 2; after a jump 0, walked or dropped in 0), crossings 0
++  falls into the reach (2.3 m): 0 (after a jump 0, walked or dropped in 0), crossings 0, void cuts 0, back to the start (E) 0
    presses keyboard / pad: 27 / 2, retunes (keys 1-5, F5) 0
 -  time per blind choice: run-up 1 (0.11 s) 39.87 s, 2 (0.14 s) 0.00 s; length 3 (2.25 m) 0.00 s, 4 (2.5 m) 39.87 s, 5 (2.8 m) 0.00 s
 +  time per blind choice: run-up 1 (0.09 s) 34.35 s, 2 (0.12 s) 0.00 s; length 3 (2.1 m) 0.00 s, 4 (2.4 m) 34.35 s, 5 (2.7 m) 0.00 s
@@ -2722,16 +3210,25 @@ index dcfa5c2..1435fb5 100644
      pole_takes_copy x1: low 0.22 high 0.25
      pole_takes_from_younger x1: low 0.15 high 0.25
      dry_tock x1: low 0.00 high 0.18
-@@ -224,4 +227,4 @@ measures (phases A and B; steps of 1/120 s):
+@@ -224,4 +228,4 @@ measures (phases A and B; steps of 1/120 s):
      landing x6: low up to 0.70 high up to 0.20
      the highest levels sent in a frame: low 0.70 high 0.45
  every phase B verb seen: yes
 -lab digest at the end: cbc7a8223cfa5e66 (exact aed18399310ce889)
-+lab digest at the end: 97e4a100e475865a (exact f06f895fce37a9e3)
++lab digest at the end: e8476e68a6db4556 (exact 9551a4aa4ddd1a98)
 diff --git a/native/demo/feel_script.cpp b/native/demo/feel_script.cpp
-index 77399a0..7be387e 100644
+index 77399a0..2b40a41 100644
 --- a/native/demo/feel_script.cpp
 +++ b/native/demo/feel_script.cpp
+@@ -190,7 +190,7 @@ std::int32_t Playthrough::play() {
+          fixed(static_cast<double>(p0.jump_apex_run), 2) + " m at step " + st::fmt_int(p0.jump_apex_steps) + ").");
+ 
+     // ---------------------------------------------------------------------------------------------
+-    heading("0. start: feet at x 30.40 on floor A (y 0.00)", "sec0_start");
++    heading("0. start: feet at x 27.40 on floor A (y 0.00)", "sec0_start");
+     idle(0.5f);
+ 
+     // ---------------------------------------------------------------------------------------------
 @@ -202,7 +202,7 @@ std::int32_t Playthrough::play() {
              ++frames;
          }
@@ -2750,9 +3247,12 @@ index 77399a0..7be387e 100644
          hold(move_in(-1.0f), 0.35f);
          hold(move_in(1.0f), 0.3f);   // the turn: input against her velocity (the turn skid pose)
          stop_and_settle();
-@@ -228,14 +228,14 @@ std::int32_t Playthrough::play() {
+@@ -226,31 +226,31 @@ std::int32_t Playthrough::play() {
+     // ---------------------------------------------------------------------------------------------
+     heading("2. jumps on the floor: a tap, a standing jump, the standstill assist, held down (A1.4, A1.6)", "sec2_jumps");
      {
-         go_to(31.0f, true);
+-        go_to(31.0f, true);
++        go_to(28.0f, true);
          track();
 -        jump(1.0f / 60.0f, 0.0f);   // a tap: released after 2 steps; the cut acts from step 6 (A1.4)
 +        jump(1.0f / 60.0f, 0.0f);   // a tap: released after 2 steps; the cut acts from step 4 (A1.4, pass J)
@@ -2766,9 +3266,10 @@ index 77399a0..7be387e 100644
 -        line("  standing jump held: apex " + fixed(static_cast<double>(track_top_ - track_ground_), 3) + " m (2.3: 0.50 +- 0.01)");
 +        line("  standing jump held: apex " + fixed(static_cast<double>(track_top_ - track_ground_), 3) + " m (2.3: 0.90 +- 0.01)");
          stop_and_settle();
-         go_to(30.6f, true);
+-        go_to(30.6f, true);
++        go_to(27.6f, true);
          stdemo::LabInput in = move_in(1.0f);
-@@ -243,7 +243,7 @@ std::int32_t Playthrough::play() {
+         in.jump_pressed = true;
          in.jump_held = true;
          frame(in);
          line("  standstill assist: a standing jump with the stick held leaves at vx " +
@@ -2777,7 +3278,15 @@ index 77399a0..7be387e 100644
          in.jump_pressed = false;
          while (!grounded()) {
              frame(in);
-@@ -268,7 +268,10 @@ std::int32_t Playthrough::play() {
+         }
+         stop_and_settle();
+         // A1.6: held down on the ground never brakes: her velocity is kept 16 steps after down is taken.
+-        go_to(30.2f, true);
++        go_to(27.2f, true);
+         hold(move_in(1.0f), 0.3f);
+         stdemo::LabInput down;
+         down.down = true;
+@@ -268,29 +268,33 @@ std::int32_t Playthrough::play() {
      }
  
      // ---------------------------------------------------------------------------------------------
@@ -2787,9 +3296,10 @@ index 77399a0..7be387e 100644
 +    heading("3. the 0.6 m wall (a tap toward it mantles it; a held standing jump clears it) and the garden steps (3 x 0.18 m)",
 +            "sec3_wall_steps");
      {
-         go_to(33.30f, true);
+-        go_to(33.30f, true);
++        go_to(30.30f, true);
          stdemo::LabInput in = move_in(1.0f);
-@@ -276,6 +279,7 @@ std::int32_t Playthrough::play() {
+         in.jump_pressed = true;
          in.jump_held = true;
          frame(in);
          in.jump_pressed = false;
@@ -2797,16 +3307,105 @@ index 77399a0..7be387e 100644
          for (std::int32_t i = 0; i < 90 && !grounded(); ++i) {
              frame(in);
          }
-@@ -287,7 +291,7 @@ std::int32_t Playthrough::play() {
+         line("  on the wall top: feet y " + fixed(static_cast<double>(y()), 2));
+         stop_and_settle();
+-        go_to(36.0f, true);
++        go_to(33.0f, true);
+         line("  walked down onto floor A and up the steps: feet x " + fixed(static_cast<double>(x()), 2) + " y " +
+              fixed(static_cast<double>(y()), 2) + " (the terrace is 0.54)");
      }
  
      // ---------------------------------------------------------------------------------------------
 -    heading("4. the 1.2 m ledge: a running jump from the terrace misses it by 0.25 m and mantles (2.3)", "sec4_ledge_mantle");
 +    heading("4. the 1.2 m ledge: a running jump from the terrace misses it by 0.10 m and mantles (2.3)", "sec4_ledge_mantle");
      {
-         go_to(35.8f, true);
-         run_until(36.25f, 1.0f);
-@@ -382,7 +386,8 @@ std::int32_t Playthrough::play() {
+-        go_to(35.8f, true);
+-        run_until(36.25f, 1.0f);
++        go_to(32.8f, true);
++        run_until(33.25f, 1.0f);
+         jump(0.5f, 1.0f);
+         for (std::int32_t i = 0; i < 90 && !grounded(); ++i) {
+             frame(move_in(1.0f));
+@@ -300,10 +304,10 @@ std::int32_t Playthrough::play() {
+     }
+ 
+     // ---------------------------------------------------------------------------------------------
+-    heading("5. walking off P into the 2.4 m gap: a 2.2 m drop at walking speed (a fall into the gap)", "sec5_gap_fall");
++    heading("5. walking off P into the first gap (1.9 m): a 2.2 m drop at walking speed (a fall into the gap)", "sec5_gap_fall");
+     {
+-        go_to(38.3f, true);
+-        for (std::int32_t i = 0; i < 180 && (grounded() ? x() < 39.2f : true); ++i) {
++        go_to(35.3f, true);
++        for (std::int32_t i = 0; i < 180 && (grounded() ? x() < 36.2f : true); ++i) {
+             frame(move_in(1.0f, true));
+             if (grounded() && y() < -0.4f) {
+                 break;
+@@ -314,7 +318,7 @@ std::int32_t Playthrough::play() {
+     }
+ 
+     // ---------------------------------------------------------------------------------------------
+-    heading("6. under platform F: a head bump (ceiling grace) and a corner correction (2.3)", "sec6_ceiling");
++    heading("6. under platform R: a head bump (ceiling grace) and a corner correction (2.3)", "sec6_ceiling");
+     {
+         go_to(41.6f, true);
+         jump(0.4f, 0.0f);
+@@ -335,12 +339,12 @@ std::int32_t Playthrough::play() {
+         frame(e);
+         idle(0.3f);
+         line("  back at x " + fixed(static_cast<double>(x()), 2) + " y " + fixed(static_cast<double>(y()), 2));
+-        run_until(32.6f, 1.0f);
++        run_until(29.6f, 1.0f);
+         jump(0.45f, 1.0f);
+         for (std::int32_t i = 0; i < 90 && !grounded(); ++i) {
+             frame(move_in(1.0f));
+         }
+-        run_until(36.3f, 1.0f);   // up the steps at a run, onto the terrace
++        run_until(33.3f, 1.0f);   // up the steps at a run, onto the terrace
+         jump(0.5f, 1.0f);
+         for (std::int32_t i = 0; i < 90 && !grounded(); ++i) {
+             frame(move_in(1.0f));
+@@ -350,22 +354,33 @@ std::int32_t Playthrough::play() {
+     }
+ 
+     // ---------------------------------------------------------------------------------------------
+-    heading("8. the 2.4 m gap: a running jump from P lands on F", "sec8_gap_jump");
++    heading("8. the two gaps: a running jump from P over the first (1.9 m) lands on F; a run-up on F and a jump at its lip "
++            "over the reach (2.3 m) lands on R", "sec8_gap_jump");
+     {
+-        go_to(37.3f, true);
+-        run_until(38.5f, 1.0f);
+-        const float x0 = x();
++        go_to(34.3f, true);
++        run_until(35.5f, 1.0f);
++        float x0 = x();
++        jump(0.5f, 1.0f);
++        for (std::int32_t i = 0; i < 120 && !grounded(); ++i) {
++            frame(move_in(1.0f));
++        }
++        line("  first gap: took off at x " + fixed(static_cast<double>(x0), 2) + ", stands at x " + fixed(static_cast<double>(x()), 2) +
++             " y " + fixed(static_cast<double>(y()), 2) + " (F is x 37.5 - 38.9 at y 1.74)");
++        stop_and_settle();
++        go_to(37.7f, true);
++        run_until(38.8f, 1.0f);
++        x0 = x();
+         jump(0.5f, 1.0f);
+         for (std::int32_t i = 0; i < 120 && !grounded(); ++i) {
+             frame(move_in(1.0f));
+         }
+-        line("  took off at x " + fixed(static_cast<double>(x0), 2) + ", stands at x " + fixed(static_cast<double>(x()), 2) +
+-             " y " + fixed(static_cast<double>(y()), 2) + " (F is x 41.0 - 42.2 at y 1.74)");
++        line("  the reach: took off at x " + fixed(static_cast<double>(x0), 2) + ", stands at x " + fixed(static_cast<double>(x()), 2) +
++             " y " + fixed(static_cast<double>(y()), 2) + " (R is x 41.2 - 42.2 at y 1.74)");
+         stop_and_settle();
+     }
+ 
+     // ---------------------------------------------------------------------------------------------
+-    heading("9. off F's far edge at a run, the stick held forward: the 2.2 m drop becomes a roll", "sec9_drop_roll");
++    heading("9. off R's far edge at a run, the stick held forward: the 2.2 m drop becomes a roll", "sec9_drop_roll");
+     {
+         go_to(41.3f, true);
+         for (std::int32_t i = 0; i < 240; ++i) {
+@@ -382,7 +397,8 @@ std::int32_t Playthrough::play() {
      }
  
      // ---------------------------------------------------------------------------------------------
@@ -2816,7 +3415,7 @@ index 77399a0..7be387e 100644
      {
          go_to(45.50f, true);
          stdemo::LabInput in = move_in(1.0f);
-@@ -390,6 +395,7 @@ std::int32_t Playthrough::play() {
+@@ -390,6 +406,7 @@ std::int32_t Playthrough::play() {
          in.jump_held = true;
          frame(in);
          in.jump_pressed = false;
@@ -2824,7 +3423,7 @@ index 77399a0..7be387e 100644
          for (std::int32_t i = 0; i < 30 && lab_.body().phase != st::BodyPhase::Mantle; ++i) {
              frame(in);
          }
-@@ -397,7 +403,9 @@ std::int32_t Playthrough::play() {
+@@ -397,7 +414,9 @@ std::int32_t Playthrough::play() {
              frame(move_in(1.0f));
          }
          if (lab_.body().phase == st::BodyPhase::Mantle) {
@@ -2835,7 +3434,7 @@ index 77399a0..7be387e 100644
          }
          wait_grounded(2.0f);
          stop_and_settle();
-@@ -405,10 +413,11 @@ std::int32_t Playthrough::play() {
+@@ -405,10 +424,11 @@ std::int32_t Playthrough::play() {
      }
  
      // ---------------------------------------------------------------------------------------------
@@ -2850,7 +3449,7 @@ index 77399a0..7be387e 100644
          jump(0.4f, 1.0f);
          for (std::int32_t i = 0; i < 90 && !grounded(); ++i) {
              frame(move_in(1.0f));
-@@ -477,12 +486,12 @@ std::int32_t Playthrough::play() {
+@@ -477,12 +497,12 @@ std::int32_t Playthrough::play() {
          go_to(54.8f, true);
          run_until(56.0f, 1.0f);
          track();
@@ -2865,7 +3464,7 @@ index 77399a0..7be387e 100644
          stop_and_settle();
      }
  
-@@ -504,7 +513,9 @@ std::int32_t Playthrough::play() {
+@@ -504,7 +524,9 @@ std::int32_t Playthrough::play() {
              hold(move_in(1.0f), 0.2f);
              const float x0 = x();
              track();
@@ -2969,10 +3568,51 @@ index a76b345..31653c9 100644
      std::int32_t count(st::StrikeEventKind k, st::StrikeContact c = st::StrikeContact::None) const;
      float x() const { return lab_.body().pos.x; }
 diff --git a/native/demo/feel_tool.cpp b/native/demo/feel_tool.cpp
-index 34b5c1c..6a47b92 100644
+index 34b5c1c..98a26d5 100644
 --- a/native/demo/feel_tool.cpp
 +++ b/native/demo/feel_tool.cpp
-@@ -623,7 +623,7 @@ int cmd_dump_landings(const std::string& data) {
+@@ -28,8 +28,11 @@
+ //                                                     for a session. Exit 0 only when every check that counts
+ //                                                     passes.
+ //   feel_tool probe-json                              writes Content/Sunturn/Data/probe_feel.json to stdout
+-//   feel_tool dump-strip | dump-route | dump-arcs | dump-landings | dump-zone2 | dump-route-b [--data <dir>]
+-//                                                     JSON for the diagrams (previews/feel_lab, draw_feel.py)
++//   feel_tool dump-strip | dump-route | dump-arcs | dump-landings | dump-zone2 | dump-route-b | dump-motion [--data <dir>]
++//                                                     JSON for the diagrams (previews/feel_lab, draw_feel.py,
++//                                                     draw_motion.py)
++//   feel_tool pose-jumps <record>...                  pass J-2 (J4): the largest one-step move of any mannequin
++//                                                     part relative to her feet over the records' every step
+ //
+ // <dir> is Content/Sunturn/Data (feel.json is read from it; default ../../Sunturn/Content/Sunturn/Data).
+ #include <array>
+@@ -295,13 +298,14 @@ std::string probe_json() {
+     s += "  \"collision\": " + collision_json(strip.collision, "  ") + ",\n";
+     s += "  \"strike\": " + strike_json(strip) + ",\n";
+     s += "  \"lab\": {\n";
+-    s += "    \"about\": \"strip: start feet, zone extents, the 2.4 m gap (the gate's measure), the camera's x range; camera: TECH_SPEC 8 "
++    s += "    \"about\": \"strip: start feet, zone extents, the first gap (1.9 m, the gate's measure) and the reach (2.3 m), the camera's x range; camera: TECH_SPEC 8 "
+          "(21 m, FOV 24.7, 2.6 m high, aim 1.9 m above the path, f/1.4 on 64 mm) and ACTION 6.3 (look-ahead 1.0 / 2.0 m; the "
+          "14-16 m action zone). Presentation only: F5 reloads it; records do not depend on the camera.\",\n";
+     s += "    \"strip\": {\"start\": " + xy(strip.start) + ", \"zone1\": [" + num(static_cast<double>(strip.zone1_x0)) + ", " +
+          num(static_cast<double>(strip.zone1_x1)) + "], \"zone2_x1\": " + num(static_cast<double>(strip.zone2_x1)) + ", \"zone3_x1\": " +
+          num(static_cast<double>(strip.zone3_x1)) + ", \"gap\": [" + num(static_cast<double>(strip.gap_x0)) + ", " +
+-         num(static_cast<double>(strip.gap_x1)) + "], \"gap_top_y\": " + num(static_cast<double>(strip.gap_top_y)) +
++         num(static_cast<double>(strip.gap_x1)) + "], \"reach\": [" + num(static_cast<double>(strip.reach_x0)) + ", " +
++         num(static_cast<double>(strip.reach_x1)) + "], \"gap_top_y\": " + num(static_cast<double>(strip.gap_top_y)) +
+          ", \"gap_low_y\": " + num(static_cast<double>(strip.gap_low_y)) + ", \"camera_x\": [" +
+          num(static_cast<double>(strip.camera_x_lo)) + ", " + num(static_cast<double>(strip.camera_x_hi)) + "]},\n";
+     s += "    \"camera\": {\"distance\": " + num(static_cast<double>(cam.distance)) + ", \"zone_distance\": " +
+@@ -537,7 +541,8 @@ int cmd_dump_strip() {
+              look_name(b.look) + "\", \"solid\": " + (b.solid ? "true" : "false") + ", \"round\": " + (b.round ? "true" : "false") + "}";
+     }
+     s += "], \"collision\": " + collision_json(strip.collision, "") + ", \"start\": " + xy(strip.start) + ", \"gap\": [" +
+-         num(static_cast<double>(strip.gap_x0)) + ", " + num(static_cast<double>(strip.gap_x1)) + "], \"zone1\": [" +
++         num(static_cast<double>(strip.gap_x0)) + ", " + num(static_cast<double>(strip.gap_x1)) + "], \"reach\": [" +
++         num(static_cast<double>(strip.reach_x0)) + ", " + num(static_cast<double>(strip.reach_x1)) + "], \"zone1\": [" +
+          num(static_cast<double>(strip.zone1_x0)) + ", " + num(static_cast<double>(strip.zone1_x1)) + "], \"zone2_x1\": " +
+          num(static_cast<double>(strip.zone2_x1)) + ", \"zone3_x1\": " + num(static_cast<double>(strip.zone3_x1)) + "}\n";
+     out(s);
+@@ -623,11 +628,11 @@ int cmd_dump_landings(const std::string& data) {
          bool jump;
      };
      const Case cases[] = {
@@ -2980,12 +3620,312 @@ index 34b5c1c..6a47b92 100644
 +        {"running jump on flat floor (1.10 m)", 55.0f, -0.46f, 1.0f, false, true},
          {"walk off H (1.6 m)", 47.5f, 1.14f, 1.0f, true, false},
          {"run off H, stick forward (1.6 m)", 47.25f, 1.14f, 1.0f, false, false},
-         {"walk off P into the gap (2.2 m)", 38.2f, 1.74f, 1.0f, true, false},
+-        {"walk off P into the gap (2.2 m)", 38.2f, 1.74f, 1.0f, true, false},
+-        {"run off F, stick forward (2.2 m)", 41.25f, 1.74f, 1.0f, false, false},
++        {"walk off P into the gap (2.2 m)", 35.2f, 1.74f, 1.0f, true, false},
++        {"run off R, stick forward (2.2 m)", 41.25f, 1.74f, 1.0f, false, false},
+     };
+     std::string s = "{\"cases\": [";
+     bool first = true;
+@@ -765,6 +770,183 @@ int cmd_dump_route_b(const std::string& data) {
+     return 0;
+ }
+ 
++// ---- J4 (pass J-2): the mannequin's motion, measured and dumped ----
++
++// The two endpoints of a part relative to her feet (base, and base + its up axis x its length).
++void part_ends(const stdemo::LabPart& part, st::Vec2 root, st::Vec2& a, st::Vec2& b) {
++    const float r = part.roll_deg * 3.14159265f / 180.0f;
++    a = st::Vec2{part.base.x - root.x, part.base.y - root.y};
++    b = st::Vec2{a.x - std::sin(r) * part.size.y, a.y + std::cos(r) * part.size.y};
++}
++
++const char* part_name(std::int32_t id) {
++    static const char* names[] = {"pelvis",   "torso",    "head",     "far thigh", "far shin",  "near thigh", "near shin",
++                                  "far upper arm", "far forearm", "near upper arm", "near forearm", "coat",  "coat tail 1",
++                                  "coat tail 2", "coat tail 3", "coat tail 4", "pole", "pole hood"};
++    return id >= 0 && id < 18 ? names[id] : "part";
++}
++
++// pose-jumps <record>...: replays each record step by step and measures, for every mannequin part, how far
++// each of its two endpoints moves in one step relative to her feet (the pop measure of J4). Steps where the
++// body is placed (E, a void cut's return) are left out: the whole figure moves with her there.
++int cmd_pose_jumps(int argc, char** argv) {
++    float best = 0.0f;
++    std::string best_where;
++    std::int32_t over_10cm = 0;
++    std::int32_t over_5cm = 0;
++    std::uint32_t steps_total = 0;
++    std::array<float, stdemo::lab_max_parts> per_part = {};
++    std::array<std::string, stdemo::lab_max_parts> per_where;
++    for (std::int32_t a = 2; a < argc; ++a) {
++        const std::string path = argv[a];
++        if (path.rfind("--", 0) == 0) break;
++        std::string text;
++        stdemo::FeelRecord record;
++        stdemo::ReplayError err;
++        if (!read_file(path, text) || !stdemo::parse_feel_record(text, record, err)) {
++            std::fprintf(stderr, "feel_tool: could not read the record %s\n", path.c_str());
++            return 2;
++        }
++        stdemo::FeelLab lab;
++        lab.init(stdemo::default_strip(), st::feel_defaults(), "");
++        stdemo::FeelReplay rp;
++        std::string why;
++        if (!rp.begin(record, lab, 0.0f, why)) {
++            std::fprintf(stderr, "feel_tool: replay refused: %s\n", why.c_str());
++            return 1;
++        }
++        stdemo::LabPose prev = lab.pose();
++        std::int32_t returns = lab.measures().returns;
++        while (!rp.finished()) {
++            rp.step(lab, nullptr);
++            const stdemo::LabPose& now = lab.pose();
++            bool placed = lab.measures().returns != returns;
++            returns = lab.measures().returns;
++            for (std::int32_t k = 0; k < lab.event_count(); ++k) {
++                if (lab.event_at(k).e.kind == st::BodyEventKind::Respawned) placed = true;
++            }
++            if (!placed && now.count == prev.count) {
++                ++steps_total;
++                for (std::int32_t i = 0; i < now.count; ++i) {
++                    st::Vec2 a0;
++                    st::Vec2 b0;
++                    st::Vec2 a1;
++                    st::Vec2 b1;
++                    part_ends(prev.parts[static_cast<std::size_t>(i)], prev.root, a0, b0);
++                    part_ends(now.parts[static_cast<std::size_t>(i)], now.root, a1, b1);
++                    const float j = st::max_of(st::length(a1 - a0), st::length(b1 - b0));
++                    if (j > per_part[static_cast<std::size_t>(i)]) {
++                        per_part[static_cast<std::size_t>(i)] = j;
++                        per_where[static_cast<std::size_t>(i)] = path.substr(path.find_last_of('/') + 1) + " step " + st::fmt_int(lab.steps()) + ", " +
++                                                                 std::string(stdemo::pose_kind_name(prev.kind)) + " -> " +
++                                                                 std::string(stdemo::pose_kind_name(now.kind));
++                    }
++                    if (j > best) {
++                        best = j;
++                        best_where = path.substr(path.find_last_of('/') + 1) + " step " + st::fmt_int(lab.steps()) + ", " + part_name(i) + ", " +
++                                     std::string(stdemo::pose_kind_name(prev.kind)) + " -> " + std::string(stdemo::pose_kind_name(now.kind));
++                    }
++                }
++                float step_max = 0.0f;
++                for (std::int32_t i = 0; i < now.count; ++i) {
++                    st::Vec2 a0;
++                    st::Vec2 b0;
++                    st::Vec2 a1;
++                    st::Vec2 b1;
++                    part_ends(prev.parts[static_cast<std::size_t>(i)], prev.root, a0, b0);
++                    part_ends(now.parts[static_cast<std::size_t>(i)], now.root, a1, b1);
++                    step_max = st::max_of(step_max, st::max_of(st::length(a1 - a0), st::length(b1 - b0)));
++                }
++                if (step_max > 0.10f) ++over_10cm;
++                if (step_max > 0.05f) ++over_5cm;
++            }
++            prev = now;
++        }
++    }
++    out("pose jumps over " + st::fmt_int(steps_total) + " steps: the largest " + feel_script::fixed(static_cast<double>(best), 3) + " m (" +
++        best_where + "); steps with a part moving more than 5 cm: " + st::fmt_int(over_5cm) + ", more than 10 cm: " + st::fmt_int(over_10cm) + "\n");
++    for (std::int32_t i = 0; i < stdemo::lab_max_parts; ++i) {
++        if (per_part[static_cast<std::size_t>(i)] > 0.0f) {
++            out("  " + std::string(part_name(i)) + " " + feel_script::fixed(static_cast<double>(per_part[static_cast<std::size_t>(i)]), 3) + " m (" +
++                per_where[static_cast<std::size_t>(i)] + ")\n");
++        }
++    }
++    return 0;
++}
++
++// dump-motion: the mannequin every 2nd step through four moves on flat zone-3 floor (a running jump, a
++// standing jump, the 1.6 m hard landing off H, a turn at a run), with the dust glows: JSON for draw_motion.py.
++int cmd_dump_motion(const std::string& data) {
++    const std::string text = feel_text(data);
++    struct Move {
++        const char* name;
++        float x;
++        float y;
++    };
++    const Move moves[4] = {{"running jump", 76.0f, -0.46f}, {"standing jump", 80.0f, -0.46f}, {"landing (walk off H, 1.6 m)", 47.4f, 1.14f},
++                           {"turn at a run", 84.0f, -0.46f}};
++    std::string s = "{\"moves\": [";
++    for (std::int32_t m = 0; m < 4; ++m) {
++        st::Feel feel = st::feel_defaults();
++        st::FeelReport rep;
++        st::parse_feel(text, "1+4", feel, rep);
++        stdemo::Strip strip = stdemo::default_strip();
++        strip.start = st::Vec2{moves[m].x, moves[m].y};
++        stdemo::FeelLab lab;
++        lab.set_strike_layer(false);
++        lab.init(strip, feel, text);
++        s += std::string(m > 0 ? ", " : "") + "{\"name\": \"" + moves[m].name + "\", \"frames\": [";
++        bool first = true;
++        for (std::int32_t i = 0; i < 150; ++i) {
++            stdemo::LabInput in;
++            if (m == 0) {
++                in.move = 1.0f;
++                in.jump_pressed = i == 40;
++                in.jump_held = i >= 40 && i < 100;
++            } else if (m == 1) {
++                in.jump_pressed = i == 20;
++                in.jump_held = i >= 20 && i < 90;
++            } else if (m == 2) {
++                in.move = i < 40 ? 1.0f : 0.0f;
++                in.walk = true;
++            } else {
++                in.move = i < 50 ? 1.0f : -1.0f;
++            }
++            lab.step(in);
++            if (i % 2 != 1) continue;
++            const stdemo::LabPose& p = lab.pose();
++            stdemo::LabWorldView wv;
++            lab.world_view(wv);
++            s += std::string(first ? "" : ", ") + "{\"step\": " + st::fmt_int(i + 1) + ", \"kind\": \"" + std::string(stdemo::pose_kind_name(p.kind)) +
++                 "\", \"root\": " + xy(p.root) + ", \"parts\": [";
++            first = false;
++            for (std::int32_t k = 0; k < p.count; ++k) {
++                const stdemo::LabPart& q = p.parts[static_cast<std::size_t>(k)];
++                s += std::string(k > 0 ? ", " : "") + "[" + st::fmt_int(static_cast<std::int32_t>(q.shape)) + ", " +
++                     st::fmt_int(static_cast<std::int32_t>(q.tint)) + ", " + num(static_cast<double>(q.base.x)) + ", " +
++                     num(static_cast<double>(q.base.y)) + ", " + num(static_cast<double>(q.base.z)) + ", " + num(static_cast<double>(q.size.x)) +
++                     ", " + num(static_cast<double>(q.size.y)) + ", " + num(static_cast<double>(q.roll_deg)) + "]";
++            }
++            s += "], \"glows\": [";
++            bool g0 = true;
++            for (std::int32_t k = 0; k < wv.glow_count; ++k) {
++                const stdemo::LabGlow& g = wv.glows[static_cast<std::size_t>(k)];
++                if (g.intensity <= 0.0f) continue;
++                s += std::string(g0 ? "" : ", ") + "[" + st::fmt_int(static_cast<std::int32_t>(g.kind)) + ", " + num(static_cast<double>(g.pos.x)) +
++                     ", " + num(static_cast<double>(g.pos.y)) + ", " + num(static_cast<double>(g.size)) + ", " +
++                     num(static_cast<double>(g.intensity)) + "]";
++                g0 = false;
++            }
++            const stdemo::LabCameraView& c = lab.camera();
++            s += "], \"camera_y\": " + num(static_cast<double>(c.target.y)) + "}";
++        }
++        s += "]}";
++    }
++    s += "]}\n";
++    out(s);
++    return 0;
++}
++
+ }  // namespace
+ 
+ int main(int argc, char** argv) {
+@@ -789,6 +971,8 @@ int main(int argc, char** argv) {
+     if (cmd == "dump-landings") return cmd_dump_landings(data);
+     if (cmd == "dump-zone2") return cmd_dump_zone2(data);
+     if (cmd == "dump-route-b") return cmd_dump_route_b(data);
++    if (cmd == "dump-motion") return cmd_dump_motion(data);
++    if (cmd == "pose-jumps") return cmd_pose_jumps(argc, argv);
+     std::fprintf(stderr, "feel_tool: unknown command %s\n", cmd.c_str());
+     return 2;
+ }
 diff --git a/native/demo/test_feel_lab.cpp b/native/demo/test_feel_lab.cpp
-index e2c8103..468f91f 100644
+index e2c8103..a36526a 100644
 --- a/native/demo/test_feel_lab.cpp
 +++ b/native/demo/test_feel_lab.cpp
-@@ -289,7 +289,7 @@ void test_update_loop(Suite& s) {
+@@ -156,15 +156,20 @@ void test_strip_measures(Suite& s) {
+     std::vector<std::string> bad;
+     s.expect(st::check_collision(c, bad) == 0, "the strip's collision has no unusable entry");
+     auto near = [](float a, float b) { return std::fabs(a - b) < 1.0e-4f; };
+-    s.expect(near(floor_at(c, 30.4f, 10.0f), 0.0f), "floor A at y 0 (the start)");
+-    s.expect(near(floor_at(c, 33.8f, 10.0f), 0.6f), "the 0.6 m wall");
+-    s.expect(near(floor_at(c, 35.3f, 10.0f), 0.18f) && near(floor_at(c, 35.6f, 10.0f), 0.36f) &&
+-                 near(floor_at(c, 35.8f, 10.0f), 0.54f),
++    s.expect(near(floor_at(c, 27.4f, 10.0f), 0.0f), "floor A at y 0 (the start)");
++    s.expect(near(floor_at(c, 30.8f, 10.0f), 0.6f), "the 0.6 m wall");
++    s.expect(near(floor_at(c, 32.3f, 10.0f), 0.18f) && near(floor_at(c, 32.6f, 10.0f), 0.36f) &&
++                 near(floor_at(c, 32.8f, 10.0f), 0.54f),
+              "garden steps 3 x 0.18 m");
+-    s.expect(near(floor_at(c, 37.5f, 10.0f) - floor_at(c, 36.5f, 10.0f), 1.2f), "the 1.2 m ledge (terrace 0.54 -> P 1.74)");
+-    s.expect(near(strip.gap_x1 - strip.gap_x0, 2.4f), "the gap is 2.4 m lip to lip");
+-    s.expect(near(floor_at(c, 39.8f, 10.0f), -0.46f), "the lower path under the gap");
+-    s.expect(near(floor_at(c, 41.5f, 10.0f) - floor_at(c, 41.5f, 1.0f), 2.2f), "the 2.2 m drop (F 1.74 over the lower path -0.46)");
++    s.expect(near(floor_at(c, 34.5f, 10.0f) - floor_at(c, 33.5f, 10.0f), 1.2f), "the 1.2 m ledge (terrace 0.54 -> P 1.74)");
++    // pass J-2 (ACTION 2.6): the running jump is 2.40 m long; the first gap is at most 80 % of it (1.92 m), the
++    // reach 80-95 % (2.28 m; 2.3 m is the brief's number, 0.8 % over that edge: it stays a reach, see the windows)
++    s.expect(near(strip.gap_x1 - strip.gap_x0, 1.9f), "the first gap is 1.9 m lip to lip");
++    s.expect(near(strip.reach_x1 - strip.reach_x0, 2.3f), "the reach is 2.3 m lip to lip");
++    s.expect(strip.reach_x0 > strip.gap_x1 + 1.0f, "F, between the gaps, is more than 1 m wide (a landing and a run-up)");
++    s.expect(near(floor_at(c, 36.5f, 10.0f), -0.46f) && near(floor_at(c, 40.0f, 10.0f), -0.46f), "the lower path under both gaps");
++    s.expect(near(floor_at(c, 38.0f, 10.0f) - floor_at(c, 38.0f, 1.0f), 2.2f), "F: 1.74 over the lower path -0.46");
++    s.expect(near(floor_at(c, 41.5f, 10.0f) - floor_at(c, 41.5f, 1.0f), 2.2f), "the 2.2 m drop (R 1.74 over the lower path -0.46)");
+     s.expect(near(floor_at(c, 47.5f, 10.0f) - floor_at(c, 48.5f, 10.0f), 1.6f), "the 1.6 m drop (H 1.14 -> -0.46)");
+     s.expect(c.voids.size() == 1 && near(c.voids[0].lo.x, 51.4f) && near(c.voids[0].hi.x, 52.4f), "the void channel x 51.4 - 52.4");
+     s.expect(floor_at(c, 51.9f, 10.0f) < -5.0f, "no floor across the void channel");
+@@ -191,7 +196,7 @@ void test_strip_seamless(Suite& s) {
+     }
+     s.expect(!air && lab.body().pos.x > 50.9f, "running across the floor / foothold joint stays on the ground (no seam)");
+     // Walking up the garden steps at a run never leaves the ground and ends on the terrace.
+-    FeelLab up = make_lab(st::Vec2{34.4f, 0.0f});
++    FeelLab up = make_lab(st::Vec2{31.4f, 0.0f});
+     bool up_air = false;
+     for (std::int32_t i = 0; i < 80; ++i) {
+         up.step(mv(1.0f));
+@@ -199,11 +204,11 @@ void test_strip_seamless(Suite& s) {
+     }
+     s.expect(!up_air && std::fabs(up.body().pos.y - 0.54f) < 1.0e-4f, "the garden steps are run up without a jump (step-up 0.20)");
+     // The 0.6 m wall blocks a walk.
+-    FeelLab w = make_lab(st::Vec2{32.8f, 0.0f});
++    FeelLab w = make_lab(st::Vec2{29.8f, 0.0f});
+     for (std::int32_t i = 0; i < 120; ++i) {
+         w.step(mv(1.0f));
+     }
+-    s.expect(w.body().pos.x < 33.6f && std::fabs(w.body().pos.y) < 1.0e-4f, "the 0.6 m wall stops a walk");
++    s.expect(w.body().pos.x < 30.6f && std::fabs(w.body().pos.y) < 1.0e-4f, "the 0.6 m wall stops a walk");
+ }
+ 
+ void test_probe_feel_json(Suite& s) {
+@@ -241,18 +246,18 @@ void test_probe_feel_json(Suite& s) {
+ }
+ 
+ void test_update_loop(Suite& s) {
+-    FeelLab lab = make_lab(st::Vec2{30.4f, 0.0f});
++    FeelLab lab = make_lab(st::Vec2{27.4f, 0.0f});
+     const LabFrameKeys keys;
+     for (std::int32_t i = 0; i < 60; ++i) {
+         lab.update(1.0f / 60.0f, LabInput(), keys);
+     }
+     s.expect(lab.steps() == 120u, "60 frames of 1/60 s run 120 steps (" + st::fmt_int(lab.steps()) + ")");
+-    FeelLab b = make_lab(st::Vec2{30.4f, 0.0f});
++    FeelLab b = make_lab(st::Vec2{27.4f, 0.0f});
+     for (std::int32_t i = 0; i < 144; ++i) {
+         b.update(1.0f / 144.0f, LabInput(), keys);
+     }
+     s.expect(b.steps() == 119u || b.steps() == 120u, "144 frames of 1/144 s run 120 steps, +-1 (" + st::fmt_int(b.steps()) + ")");
+-    FeelLab c = make_lab(st::Vec2{30.4f, 0.0f});
++    FeelLab c = make_lab(st::Vec2{27.4f, 0.0f});
+     c.update(1.0f, LabInput(), keys);
+     s.expect(c.steps() == static_cast<std::uint32_t>(stdemo::lab_max_steps_per_update), "a 1 s frame runs at most 30 steps");
+     c.update(-1.0f, LabInput(), keys);
+@@ -260,7 +265,7 @@ void test_update_loop(Suite& s) {
+     s.expect(c.steps() == static_cast<std::uint32_t>(stdemo::lab_max_steps_per_update), "negative and NaN frames run nothing");
+ 
+     // A press in a frame that runs no step is delivered to the next frame's first step.
+-    FeelLab d = make_lab(st::Vec2{30.4f, 0.0f});
++    FeelLab d = make_lab(st::Vec2{27.4f, 0.0f});
+     LabInput press;
+     press.jump_pressed = true;
+     press.jump_held = true;
+@@ -271,7 +276,7 @@ void test_update_loop(Suite& s) {
+     d.update(0.005f, held, keys);
+     s.expect(d.steps() == 1u && has_event(d, st::BodyEventKind::TookOff), "the latched press takes off on the next frame's first step");
+     // Two steps in one frame: the press goes to the first only.
+-    FeelLab e = make_lab(st::Vec2{30.4f, 0.0f});
++    FeelLab e = make_lab(st::Vec2{27.4f, 0.0f});
+     e.update(1.0f / 60.0f, press, keys);
+     std::int32_t took = 0;
+     for (std::int32_t i = 0; i < e.event_count(); ++i) {
+@@ -280,7 +285,7 @@ void test_update_loop(Suite& s) {
+     s.expect(took == 1 && e.event_at(0).step == 0u, "a frame of two steps: the jump leaves on its first step, once");
+ 
+     // A tap pressed and released inside one frame: a minimum jump (A1.4).
+-    FeelLab t = make_lab(st::Vec2{30.4f, 0.0f});
++    FeelLab t = make_lab(st::Vec2{27.4f, 0.0f});
+     LabInput tap;
+     tap.jump_pressed = true;
+     t.update(1.0f / 60.0f, tap, keys);
+@@ -289,7 +294,7 @@ void test_update_loop(Suite& s) {
          t.update(1.0f / 60.0f, LabInput(), keys);
          top = st::max_of(top, t.body().pos.y);
      }
@@ -2994,7 +3934,76 @@ index e2c8103..468f91f 100644
  }
  
  // ACTION 2.2 Move: the circular deadzone 0.30, the length clamp, the 3-step blowback filter.
-@@ -545,28 +545,29 @@ void test_presets_and_reload(Suite& s) {
+@@ -332,10 +337,10 @@ void test_stick_shaper(Suite& s) {
+ void test_takeoff_and_poses(Suite& s) {
+     // The lab's body equals a bare st::step_body fed the same inputs, every step: no pose, coat or
+     // camera ever touches the body.
+-    FeelLab lab = make_lab(st::Vec2{35.9f, 0.54f});
++    FeelLab lab = make_lab(st::Vec2{32.9f, 0.54f});
+     st::BodyMotion bare;
+     const st::BodyTuning t = st::derive_body_tuning(st::feel_defaults().body);
+-    st::place_body(bare, st::Vec2{35.9f, 0.54f}, t, lab.strip().collision);
++    st::place_body(bare, st::Vec2{32.9f, 0.54f}, t, lab.strip().collision);
+     bool same = true;
+     bool takeoff_seen = false;
+     bool takeoff_pose_ok = true;
+@@ -384,7 +389,7 @@ void test_pose_kinds(Suite& s) {
+     // Drive through each body verb and collect the pose kinds seen.
+     bool seen[12] = {};
+     auto note = [&seen](const FeelLab& l) { seen[static_cast<std::size_t>(l.pose().kind)] = true; };
+-    FeelLab a = make_lab(st::Vec2{30.4f, 0.0f});
++    FeelLab a = make_lab(st::Vec2{27.4f, 0.0f});
+     note(a);
+     for (std::int32_t i = 0; i < 20; ++i) { a.step(mv(0.3f)); note(a); }
+     for (std::int32_t i = 0; i < 40; ++i) { a.step(mv(1.0f)); note(a); }
+@@ -396,11 +401,11 @@ void test_pose_kinds(Suite& s) {
+     note(a);
+     j.jump_pressed = false;
+     for (std::int32_t i = 0; i < 120; ++i) { a.step(j); note(a); }
+-    FeelLab h = make_lab(st::Vec2{38.3f, 1.74f});   // walk off P: a hard landing
++    FeelLab h = make_lab(st::Vec2{35.3f, 1.74f});   // walk off P: a hard landing
+     for (std::int32_t i = 0; i < 200; ++i) { LabInput w = mv(1.0f); w.walk = true; h.step(w); note(h); }
+-    FeelLab r = make_lab(st::Vec2{41.3f, 1.74f});   // run off F: a roll
++    FeelLab r = make_lab(st::Vec2{41.3f, 1.74f});   // run off R: a roll
+     for (std::int32_t i = 0; i < 200; ++i) { r.step(mv(1.0f)); note(r); }
+-    FeelLab m = make_lab(st::Vec2{35.9f, 0.54f});   // the ledge: a mantle
++    FeelLab m = make_lab(st::Vec2{32.9f, 0.54f});   // the ledge: a mantle
+     for (std::int32_t i = 0; i < 200; ++i) {
+         LabInput in = mv(1.0f);
+         in.jump_pressed = i == 25;
+@@ -448,7 +453,7 @@ void test_coat_tail(Suite& s) {
+ }
+ 
+ void test_rumble_page_mode(Suite& s) {
+-    FeelLab lab = make_lab(st::Vec2{30.4f, 0.0f});
++    FeelLab lab = make_lab(st::Vec2{27.4f, 0.0f});
+     LabFrameKeys open;
+     open.page_toggle = true;
+     lab.update(1.0f / 60.0f, mv(1.0f), open);
+@@ -484,7 +489,7 @@ void test_rumble_page_mode(Suite& s) {
+ }
+ 
+ void test_camera(Suite& s) {
+-    FeelLab lab = make_lab(st::Vec2{35.9f, 0.54f});
++    FeelLab lab = make_lab(st::Vec2{32.9f, 0.54f});
+     s.expect(lab.camera().distance == 21.0f && lab.camera().fov_v == 24.7f, "the real game camera: 21 m, FOV 24.7");
+     s.expect(std::fabs(lab.camera().pos.y - (0.54f + 2.6f)) < 1.0e-4f && std::fabs(lab.camera().target.y - (0.54f + 1.9f)) < 1.0e-4f,
+              "2.6 m above the path, aimed 1.9 m above it (TECH_SPEC 8)");
+@@ -509,7 +514,7 @@ void test_camera(Suite& s) {
+     }
+     s.expect(drift < 1.0e-4f, "during a jump the frame does not follow the arc (" + f3(static_cast<double>(drift)) + ")");
+     // re-centre on landing: after the mantle onto P the frame rises toward 1.74
+-    FeelLab m = make_lab(st::Vec2{35.9f, 0.54f});
++    FeelLab m = make_lab(st::Vec2{32.9f, 0.54f});
+     for (std::int32_t i = 0; i < 300; ++i) {
+         LabInput in = mv(i < 120 ? 1.0f : 0.0f);
+         in.jump_pressed = i == 25;
+@@ -541,32 +546,33 @@ void test_presets_and_reload(Suite& s) {
+         s.expect(false, "--data is needed (feel.json)");
+         return;
+     }
+-    FeelLab lab = make_lab(st::Vec2{30.4f, 0.0f});
++    FeelLab lab = make_lab(st::Vec2{27.4f, 0.0f});
      st::FeelReport rep;
      s.expect(lab.preset() == "1+4" && lab.runup_choice() == 1 && lab.length_choice() == 4, "the lab starts on 1 + 4");
      const st::FeelBody base = lab.numbers();
@@ -3034,7 +4043,7 @@ index e2c8103..468f91f 100644
      }
      s.expect(named, "the F1 overlay (and only it) names both choices");
      st::FeelReport bad;
-@@ -576,7 +577,7 @@ void test_presets_and_reload(Suite& s) {
+@@ -576,7 +582,7 @@ void test_presets_and_reload(Suite& s) {
      s.expect(lab.numbers().jump_apex_steps == before, "and changes nothing");
      st::FeelReport ok;
      s.expect(lab.reload_feel(text, ok), "F5 with the real feel.json reloads (keeping the choices)");
@@ -3043,7 +4052,60 @@ index e2c8103..468f91f 100644
      s.expect(lab.measures().retunes == 5, "every change of numbers is counted (" + st::fmt_int(lab.measures().retunes) + ")");
      FeelLab none;
      none.init(stdemo::default_strip(), st::feel_defaults(), "");
-@@ -635,7 +636,7 @@ void test_measures(Suite& s) {
+@@ -584,7 +590,7 @@ void test_presets_and_reload(Suite& s) {
+ }
+ 
+ void test_return_to_start(Suite& s) {
+-    FeelLab lab = make_lab(st::Vec2{30.4f, 0.0f});
++    FeelLab lab = make_lab(st::Vec2{27.4f, 0.0f});
+     for (std::int32_t i = 0; i < 60; ++i) lab.step(mv(1.0f));
+     LabInput e;
+     e.hands_pressed = true;
+@@ -593,14 +599,14 @@ void test_return_to_start(Suite& s) {
+     j.jump_held = true;
+     lab.step(j);
+     lab.step(e);
+-    s.expect(lab.body().pos.x != 30.4f, "E in the air does nothing");
++    s.expect(lab.body().pos.x != 27.4f, "E in the air does nothing");
+     for (std::int32_t i = 0; i < 120; ++i) lab.step(LabInput());
+     lab.step(e);
+-    s.expect(lab.body().pos.x == 30.4f && lab.body().pos.y == 0.0f && lab.measures().returns == 1, "E on the ground: back to the start");
++    s.expect(lab.body().pos.x == 27.4f && lab.body().pos.y == 0.0f && lab.measures().returns == 1, "E on the ground: back to the start");
+ }
+ 
+ void test_measures(Suite& s) {
+-    FeelLab fall = make_lab(st::Vec2{38.3f, 1.74f});
++    FeelLab fall = make_lab(st::Vec2{35.3f, 1.74f});
+     for (std::int32_t i = 0; i < 240; ++i) {
+         LabInput w = mv(1.0f);
+         w.walk = true;
+@@ -609,10 +615,10 @@ void test_measures(Suite& s) {
+     s.expect(fall.measures().gap_falls == 1 && fall.measures().landings[1] == 1, "walking off P: one fall into the gap, a hard landing");
+     s.expect(fall.measures().gap_falls_after_jump == 0, "a walk-off is not a missed jump");
+     // a running tap from P's lip falls short: a fall after a jump (the gate's reading, kept apart)
+-    FeelLab miss = make_lab(st::Vec2{37.3f, 1.74f});
++    FeelLab miss = make_lab(st::Vec2{34.3f, 1.74f});
+     for (std::int32_t i = 0; i < 300; ++i) {
+         LabInput in = mv(1.0f);
+-        in.jump_pressed = miss.body().pos.x >= 38.4f && miss.body().phase == st::BodyPhase::Grounded && miss.measures().jumps == 0;
++        in.jump_pressed = miss.body().pos.x >= 35.4f && miss.body().phase == st::BodyPhase::Grounded && miss.measures().jumps == 0;
+         in.jump_held = in.jump_pressed;
+         miss.step(in);
+         if (miss.measures().landings[0] + miss.measures().landings[1] + miss.measures().landings[2] > 0) break;
+@@ -620,10 +626,10 @@ void test_measures(Suite& s) {
+     s.expect(miss.measures().gap_falls == 1 && miss.measures().gap_falls_after_jump == 1,
+              "a short jump from P: one fall, counted as after a jump (" + st::fmt_int(miss.measures().gap_falls_after_jump) + ")");
+     s.expect(miss.measures().first_input_step == 0, "the first input is step 0 here");
+-    FeelLab cross = make_lab(st::Vec2{37.3f, 1.74f});
++    FeelLab cross = make_lab(st::Vec2{34.3f, 1.74f});
+     for (std::int32_t i = 0; i < 200; ++i) {
+         LabInput in = mv(1.0f);
+-        in.jump_pressed = cross.body().pos.x >= 38.5f && cross.body().phase == st::BodyPhase::Grounded && cross.measures().jumps == 0;
++        in.jump_pressed = cross.body().pos.x >= 35.5f && cross.body().phase == st::BodyPhase::Grounded && cross.measures().jumps == 0;
+         in.jump_held = cross.body().phase == st::BodyPhase::Airborne || in.jump_pressed;
+         cross.step(in);
+         if (cross.measures().landings[0] > 0) break;
+@@ -635,12 +641,83 @@ void test_measures(Suite& s) {
      cross.overlay_lines(state, tun);
      bool landing_line = false;
      for (const std::string& l : state) {
@@ -3052,6 +4114,135 @@ index e2c8103..468f91f 100644
      }
      s.expect(landing_line, "the F1 overlay shows the last landing's class and speed");
      s.expect(tun.size() == st::feel_body_field_count() + 1u, "the F1 overlay lists every live tunable (" + st::fmt_int(static_cast<std::int64_t>(tun.size())) + ")");
+ }
+ 
++// Pass J-2 (J3b): the take-off window of each gap, in steps. From a standstill 0.1 m inside the platform before
++// the gap, she runs at full stick; the jump is pressed on step k (held for the whole air) for every k; each try
++// ends at its first landing or mantle. A window step is a k whose jump lands on the far platform or mantles its
++// lip; coyote steps are the window steps pressed after she left the ground. The rule (ACTION 2.6): a gap meant to
++// be cleared (at most 80 % of the 2.40 m jump) gives a wide window; the reach (80-95 %) a narrow one the mantle
++// and coyote time widen.
++struct GapWindow {
++    std::int32_t steps = 0;       // window steps (k)
++    std::int32_t landed = 0;      // of those, landed on the far top
++    std::int32_t mantled = 0;     // of those, mantled the far lip
++    std::int32_t coyote = 0;      // of those, pressed while airborne (coyote time)
++    std::int32_t first = -1;      // first and last window k (contiguous: checked)
++    std::int32_t last = -1;
++    bool contiguous = true;
++    std::int32_t falls = 0;       // the matching fall measure summed over every try
++    std::int32_t other_falls = 0; // the other gap's fall measure summed (never: the measures are kept apart)
++};
++
++GapWindow measure_gap_window(float start_x, bool reach) {
++    GapWindow w;
++    for (std::int32_t k = 0; k < 70; ++k) {
++        FeelLab lab = make_lab(st::Vec2{start_x, 1.74f});
++        bool pressed = false;
++        bool pressed_airborne = false;
++        for (std::int32_t i = 0; i < 260; ++i) {
++            LabInput in = mv(1.0f);
++            in.jump_pressed = i == k;
++            in.jump_held = i >= k;
++            if (in.jump_pressed) {
++                pressed = true;
++                pressed_airborne = lab.body().phase != st::BodyPhase::Grounded;
++            }
++            lab.step(in);
++            const stdemo::LabMeasures& m = lab.measures();
++            if (m.landings[0] + m.landings[1] + m.landings[2] + m.mantles > 0 && pressed) break;
++            if (!pressed && lab.body().phase == st::BodyPhase::Grounded && lab.body().pos.y < 0.0f) break;   // walked off, landed
++        }
++        const stdemo::LabMeasures& m = lab.measures();
++        const bool across = reach ? m.reach_crossings > 0 : m.gap_crossings > 0;
++        w.falls += reach ? m.reach_falls : m.gap_falls;
++        w.other_falls += reach ? m.gap_falls : m.reach_falls;
++        if (across && m.jumps + m.coyote_jumps > 0) {
++            if (w.last >= 0 && w.last != k - 1) w.contiguous = false;
++            if (w.first < 0) w.first = k;
++            w.last = k;
++            ++w.steps;
++            if (m.mantles > 0) ++w.mantled; else ++w.landed;
++            if (pressed_airborne) ++w.coyote;
++        }
++    }
++    return w;
++}
++
++void test_gap_windows(Suite& s) {
++    const stdemo::Strip strip = stdemo::default_strip();
++    const GapWindow first = measure_gap_window(strip.gap_x0 - 1.5f, false);
++    const GapWindow reach = measure_gap_window(strip.reach_x0 - 1.3f, true);
++    out("  take-off windows (full run, 1/120 s steps): first gap (1.9 m) " + st::fmt_int(first.steps) + " steps (" +
++        st::fmt_int(first.landed) + " land on F, " + st::fmt_int(first.mantled) + " mantle, " + st::fmt_int(first.coyote) +
++        " coyote; k " + st::fmt_int(first.first) + "-" + st::fmt_int(first.last) + "); the reach (2.3 m) " + st::fmt_int(reach.steps) +
++        " steps (" + st::fmt_int(reach.landed) + " land on R, " + st::fmt_int(reach.mantled) + " mantle, " + st::fmt_int(reach.coyote) +
++        " coyote; k " + st::fmt_int(reach.first) + "-" + st::fmt_int(reach.last) + ")\n");
++    s.expect(first.contiguous && reach.contiguous, "each window is one run of steps");
++    // the welcome: wider than the 20 steps the old 2.4 m gap gave the old jump (J-1's report: 11 with today's)
++    s.expect(first.steps >= 24, "the first gap's window is at least 24 steps (0.2 s)");
++    s.expect(reach.steps >= 8 && reach.steps < first.steps, "the reach's window is narrower, but at least 8 steps");
++    s.expect(reach.mantled + reach.coyote > 0, "the mantle or coyote time saves some reach jumps (80-95 %: a reach)");
++    s.expect(first.falls > 0 && reach.falls > 0, "a jump too early falls into each gap (the measure exists for both)");
++    s.expect(first.other_falls == 0 && reach.other_falls == 0, "a fall into one gap is never counted for the other");
++}
++
+ // ---- records ----
+ std::string record_session(stdemo::FeelRecorder& rec, FeelLab& lab) {
+     rec.begin(lab, "2026.11.27-21.30.00");
+@@ -707,7 +784,7 @@ bool replay_text(const std::string& text, std::string& regenerated, std::int32_t
+ }
+ 
+ void test_record_round_trip(Suite& s) {
+-    FeelLab lab = make_lab(st::Vec2{30.4f, 0.0f});
++    FeelLab lab = make_lab(st::Vec2{27.4f, 0.0f});
+     stdemo::FeelRecorder rec;
+     const std::string text = record_session(rec, lab);
+     stdemo::FeelRecord r;
+@@ -765,7 +842,7 @@ void test_record_round_trip(Suite& s) {
+ }
+ 
+ void test_record_corrupt(Suite& s) {
+-    FeelLab lab = make_lab(st::Vec2{30.4f, 0.0f});
++    FeelLab lab = make_lab(st::Vec2{27.4f, 0.0f});
+     stdemo::FeelRecorder rec;
+     const std::string text = record_session(rec, lab);
+     struct Case {
+@@ -836,7 +913,7 @@ void test_record_corrupt(Suite& s) {
+ // close, -SunturnShotQuit: ASunturnDirector::QuitThroughEngine and EndPlay call FlushFeelSession);
+ // what it writes at any moment is a whole record that replays.
+ void test_ten_second_session(Suite& s) {
+-    FeelLab lab = make_lab(st::Vec2{30.4f, 0.0f});
++    FeelLab lab = make_lab(st::Vec2{27.4f, 0.0f});
+     stdemo::FeelRecorder rec;
+     rec.begin(lab, "2026.11.27-22.00.00");
+     lab.set_recorder(&rec, true);
+@@ -859,7 +936,7 @@ void test_ten_second_session(Suite& s) {
+     std::string why;
+     s.expect(replay_text(text, regenerated, first_bad, why), "it replays to its end digest (" + why + ")");
+     // the record taken earlier (a quit at 4.5 s) is just as whole
+-    FeelLab lab2 = make_lab(st::Vec2{30.4f, 0.0f});
++    FeelLab lab2 = make_lab(st::Vec2{27.4f, 0.0f});
+     stdemo::FeelRecorder rec2;
+     rec2.begin(lab2, "2026.11.27-22.01.00");
+     lab2.set_recorder(&rec2, true);
+@@ -992,7 +1069,7 @@ void test_committed_record(Suite& s) {
+ }
+ 
+ void test_no_allocation_per_step(Suite& s) {
+-    FeelLab lab = make_lab(st::Vec2{35.9f, 0.54f});
++    FeelLab lab = make_lab(st::Vec2{32.9f, 0.54f});
+     const LabFrameKeys none;
+     lab.update(1.0f / 60.0f, mv(1.0f), none);
+     const std::int64_t before = g_allocations;
+@@ -1037,6 +1114,7 @@ int main(int argc, char** argv) {
+         {"presets_and_reload", test_presets_and_reload},
+         {"return_to_start", test_return_to_start},
+         {"measures", test_measures},
++        {"gap_windows", test_gap_windows},
+         {"record_round_trip", test_record_round_trip},
+         {"record_corrupt", test_record_corrupt},
+         {"ten_second_session", test_ten_second_session},
 diff --git a/native/tests/test_body.cpp b/native/tests/test_body.cpp
 index ddefed0..fe49ee7 100644
 --- a/native/tests/test_body.cpp
