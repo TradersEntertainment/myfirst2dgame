@@ -1169,3 +1169,26 @@ Report `docs/handoff/reports/feel_lab__J2_final.md`; pictures `previews/feel_lab
   capture of the build). Seen and logged for the next lab pass: the title and the top-right line are dark text
   and nearly vanish on the dusk sky (they must take the light colour when the sky is dark); in zone 1 a pillar
   runs through the title; dust could not be judged from stills.
+
+## 36. The street's backdrop exists and is wired into the lab on Linux (2026-11-28, 20:05 UTC)
+
+- **The picture** (`previews/street/backdrop/`, artist's report in the hand-back; `pipeline/previz/street/backdrop.py`):
+  the dusk street of round 3 made 76 m long for the strip (x 16 to 92): his house with the lantern at x 54 (where
+  the strip's first post stands), the tea-house to the left, the baker's stair and FIRIN, the grocer with BAKKAL,
+  quieter houses over zone 1 and at the right end, the plane tree last. Two layers: three front cards with a
+  cut-out alpha at 100 pixels a metre (straight-on, joined and graded as ONE strip before cutting: no seams), and
+  one far card (the game camera's own view of everything beyond 12 m, placed at 200 m so that the far town slides
+  truly). Nothing strikable is painted into the lane. Weak, named by the artist and seen by me: zone 1's stretch
+  is dark and quiet; the far hills are plain; the whitewashed box by the grocer; no chimney smoke.
+- **The cards in the build** (pass K; `docs/handoff/reports/feel_lab__K_final.md`): four assets through cozykit
+  (category `backdrop`, set `bkd`; the picture is the card's own light; front cards cut out by mask, never
+  blended), listed in `probe_feel.json`, carried in the lab's frame as statics far to near; the strip dressed for
+  dusk (start 18.3, the goal's end slides to 20.6; dark wet-stone lane, dark blocks, pale posts); an unlit
+  fallback material in the setup package, switchable from the editor's console without a build. The three
+  records' digests did not move. **Every Unreal-side line is unverified until the PC round**: the importer keeping
+  the card's light, its brightness (0.5 nits is a first guess the helper tunes with F5), banding, cut-out fringes,
+  the frame rate.
+- **Ruled:** the repository carries the tiles twice (the pipeline's inputs and inside the GLBs, about 37 MB):
+  accepted for tonight; the inputs move out of git with the next pipeline pass (they can be re-rendered).
+- **Step three stays as §34 says** (the strip's posts, bollards, bells and signs wear the generated pieces), after
+  the owner has seen step two.
