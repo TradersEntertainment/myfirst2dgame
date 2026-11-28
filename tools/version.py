@@ -154,6 +154,9 @@ def cmd_toolchain(a):
 # dialog (m0_smartscreen.jpg) and the director corrects this line if the wording differs.
 SMARTSCREEN_TR = 'Windows bilgisayarınızı korudu'
 SMARTSCREEN_EN = 'Windows protected your PC'
+# The other dialog, the one PC round M0-F really saw on a file marked as downloaded ("Dosya Aç - Güvenlik Uyarısı").
+PUBLISHER_TR = 'Yayımcı doğrulanamadı'
+PUBLISHER_EN = 'The publisher could not be verified'
 README_LINES = [
     'Gündöndü — deneme sürümü {ver}',
     '(Işık maketi: mekaniğin deneme düzeneği; oyunun görüntüsü değildir.)',
@@ -187,7 +190,8 @@ README_FRIENDS_LINES = [
     '',
     'Başlatmak için: zip dosyasını bir klasöre çıkarın, Sunturn.exe dosyasına çift tıklayın.',
     'Kapatmak için: Esc ya da Alt+F4.',
-    'Windows «' + SMARTSCREEN_TR + '» derse: «Ek bilgi»ye, sonra «Yine de çalıştır»a tıklayın.',
+    'Windows «' + PUBLISHER_TR + '» derse «Çalıştır»a; «' + SMARTSCREEN_TR + '» derse «Ek bilgi»ye, sonra',
+    '«Yine de çalıştır»a tıklayın (dosya imzasız olduğu için sorar). «Gerekli bileşenler kurulsun mu?» diye sorarsa «Evet» deyin.',
     'Hiç açılmazsa: Engine\\Extras\\Redist\\en-us klasöründeki vc_redist.x64.exe dosyasını bir kez çalıştırın.',
     'Gereken: Windows 10 ya da 11 (64 bit) ve DirectX 12 destekli bir ekran kartı.',
     '',
@@ -202,7 +206,8 @@ README_FRIENDS_LINES = [
     '(A movement test: running, jumping, striking with the pole. Very early; not the look of the game.)',
     '',
     'To start: extract the zip into a folder and double-click Sunturn.exe. To quit: Esc or Alt+F4.',
-    'If Windows says "' + SMARTSCREEN_EN + '": click "More info", then "Run anyway".',
+    'If Windows says "' + PUBLISHER_EN + '": click "Run". If it says "' + SMARTSCREEN_EN + '": click "More info",',
+    'then "Run anyway" (it asks because the file is unsigned). If it asks to install required components, say Yes.',
     'If it does not start at all: run vc_redist.x64.exe once (folder Engine\\Extras\\Redist\\en-us).',
     'Needs: Windows 10 or 11 (64-bit) and a graphics card that supports DirectX 12.',
     '',
@@ -229,6 +234,8 @@ def cmd_stage_texts(a):
     src = os.path.join(a.repo, 'THIRD_PARTY.txt')
     if os.path.isfile(src):
         text = open(src, encoding='utf-8').read()
+        # our own to-do markers ([DOĞRULANACAK: ...] / [TO VERIFY: ...]) stay in the repository's file, not in a zip
+        text = re.sub(r'(?m)^[ \t]*\[(?:DOĞRULANACAK|TO VERIFY|TO BE VERIFIED)[^\n]*\]?[ \t]*\n', '', text)
         if THIRD_PARTY_POINTER in text:
             text = text.replace(THIRD_PARTY_POINTER, ver, 1)
         else:
