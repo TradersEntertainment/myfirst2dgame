@@ -30,7 +30,7 @@ def main():
     kd = os.path.join(REPO, 'previews', 'fx', 'flame', 'kf1')
     panels = [('ÖNCE · KF1 A, geçiş 10', before),
               ('İLK ALEV KİTABI (27 Kasım)', Image.open(os.path.join(kd, 'kf1_after_crop_r1.jpg')).convert('RGB')),
-              ('KAPANIŞ (28 Kasım): yumuşak gölge, Lokum camı 1.1 nit', Image.open(os.path.join(kd, 'kf1_after_crop.jpg')).convert('RGB'))]
+              ('KAPANIŞ (28 Kasım): KF1 eski sert ışığı kaldırıldı, yumuşak kaynak, Lokum camı 0.6 nit', Image.open(os.path.join(kd, 'kf1_after_crop.jpg')).convert('RGB'))]
     pw, ph = before.size[0] * 2, before.size[1] * 2
     sheet = Image.new('RGB', (len(panels) * (pw + 10) + 10, ph + 50), (16, 16, 18))
     d = ImageDraw.Draw(sheet)

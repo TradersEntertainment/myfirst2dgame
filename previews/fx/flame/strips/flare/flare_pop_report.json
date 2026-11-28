@@ -5,24 +5,24 @@
  "checks": [
   {
    "key": "fx.pop_jump_ratio",
-   "value": 32.01191,
+   "value": 117.46742,
    "lo": null,
    "hi": 4.0,
    "bar": "FX-8",
    "P": true,
    "pass": false,
-   "note": "pops at frames [11, 12]",
+   "note": "pops at frames [11, 12, 13]",
    "label": "flame largest step / median step"
   },
   {
    "key": "fx.pop_jump_ratio",
-   "value": 28.54506,
+   "value": 89.37891,
    "lo": null,
    "hi": 4.0,
    "bar": "FX-8",
    "P": true,
    "pass": false,
-   "note": "pops at frames [11]",
+   "note": "pops at frames [12, 13, 14]",
    "label": "wall largest step / median step"
   }
  ],
@@ -34,10 +34,13 @@
   "pops": {
    "flame": [
     11,
-    12
+    12,
+    13
    ],
    "wall": [
-    11
+    12,
+    13,
+    14
    ]
   }
  }

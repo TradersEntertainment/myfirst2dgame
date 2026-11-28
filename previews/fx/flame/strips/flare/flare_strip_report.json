@@ -8,7 +8,7 @@
   "contact sheet: 12 frames at fixed dt",
   "onion skin (all frames; early blue, late orange)",
   "spacing chart (tracked points; bars = step per frame)",
-  "silhouettes at 194 px (game size), 8 frames · ESTIMATED against the median frame (moving light enters it; give RGBA frames for a gate) (scaled from 2059 px wide)",
+  "silhouettes at 194 px (game size), 8 frames · ESTIMATED against the median frame (moving light enters it; give RGBA frames for a gate)",
   "silhouettes at 40 px (far), native pixels",
   "timing bar with events"
  ],
