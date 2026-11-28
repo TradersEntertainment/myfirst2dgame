@@ -4,49 +4,49 @@
  "fps": 30,
  "regions": {
   "flame": [
-   0.445,
-   0.3233082706766917,
-   0.765,
-   1.0
+   0.475,
+   0.32706766917293234,
+   0.745,
+   0.575187969924812
   ],
   "wall": [
    0.03,
-   0.5454135338345865,
+   0.33112781954887216,
    0.16,
-   0.7854135338345865
+   0.5711278195488722
   ]
  },
  "strip_sheet": "/home/user/myfirst2dgame/previews/fx/flame/strips/meeting/meeting_strip_report.jpg",
  "flicker": {
   "flame": {
-   "peak_hz": 0.6507470148230976,
-   "peak_amp": 0.10993270877052762,
-   "mean": 0.6255754987103808,
-   "idle_amp": 0.17573052173103498
+   "peak_hz": 0.6635032615643802,
+   "peak_amp": 0.10044541082649998,
+   "mean": 0.5154282470463353,
+   "idle_amp": 0.19487758267441302
   },
   "wall": {
-   "peak_hz": 0.6589386316608563,
-   "peak_amp": 0.12026379665494209,
-   "mean": 0.44724866744292746,
-   "idle_amp": 0.26889693678134596
+   "peak_hz": 0.6607727189751923,
+   "peak_amp": 0.10988171480230825,
+   "mean": 0.5126285359744264,
+   "idle_amp": 0.214349586671839
   },
-  "correlation": 0.9972537653344773
+  "correlation": 0.9964044819448123
  },
  "flicker_sheet": "/home/user/myfirst2dgame/previews/fx/flame/strips/meeting/meeting_flicker_report.jpg",
  "flicker_checks": [
   [
    "flame idle 0.5-3 Hz amplitude",
-   0.17573052173103498,
+   0.19487758267441302,
    false
   ],
   [
    "wall idle 0.5-3 Hz amplitude",
-   0.26889693678134596,
+   0.214349586671839,
    false
   ],
   [
    "corr flame / wall",
-   0.9972537653344773,
+   0.9964044819448123,
    true
   ]
  ],
@@ -69,37 +69,42 @@
    16,
    17,
    18,
-   37,
-   38,
-   39,
-   40
+   38
   ]
  },
  "pop_checks": [
   [
    "flame largest step / median step",
-   25.425312182201644,
+   24.678873229318775,
    false
   ],
   [
    "wall largest step / median step",
-   21.6580432065848,
+   18.832248162222417,
    false
   ]
  ],
  "pop_sheet": "/home/user/myfirst2dgame/previews/fx/flame/strips/meeting/meeting_pop_report.jpg",
  "cut": {
   "flame": {
-   "largest_step_share": 0.21920584972178628,
-   "at_frame": 13,
-   "frames_10_90": 33,
-   "range": 0.45490020497271993
-  },
-  "wall": {
-   "largest_step_share": 0.2046469506946779,
+   "largest_step_share": 0.23118341220276784,
    "at_frame": 13,
    "frames_10_90": 35,
-   "range": 0.4944950711841085
+   "range": 0.46186473675235684
+  },
+  "wall": {
+   "largest_step_share": 0.2137099783594591,
+   "at_frame": 13,
+   "frames_10_90": 34,
+   "range": 0.46411035630512976
   }
- }
+ },
+ "shape_light": {
+  "frames_lit": 59,
+  "corr_area_wall": 0.5147854625265423,
+  "corr_height_wall": 0.5849823618470882,
+  "corr_area_wall_lit_only": 0.41449529651468925
+ },
+ "flash_worst_per_s": 0,
+ "flash_sheet": "/home/user/myfirst2dgame/previews/fx/flame/strips/meeting/meeting_flash_report.jpg"
 }

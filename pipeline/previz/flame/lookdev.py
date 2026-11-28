@@ -227,8 +227,10 @@ class OvenRig:
     def __init__(self, b, seed, ember_top=None, tex=(128, 144)):
         self.tongues = []
         y = b[1] if ember_top is None else ember_top
+        # each sheet at its own depth: two coplanar overlapping cards (the outer two were both at +0.36)
+        # dropped one card's light where they overlapped and drew a hard vertical edge (close-out 2026-11-28)
         for i, dx in enumerate((-0.10, 0.0, 0.10)):
-            r = fr.FlameRig('oven', (b[0] + dx, y - 0.012, b[2] + 0.36 + 0.025 * (i % 2)), seed=seed + 17 * i,
+            r = fr.FlameRig('oven', (b[0] + dx, y - 0.012, b[2] + 0.34 + 0.02 * i), seed=seed + 17 * i,
                             tex_res=tex, props=False, light_radius=3.0, shadow=(i == 1))
             r.c = dict(r.c, cd=fm.TYPES['oven']['cd'] / self.N)
             self.tongues.append(r)
@@ -468,6 +470,7 @@ STRIPS = {
     'idle':    ('lantern', [], 0.0, 8.0, 30, {'no_fill': True, 'ambient': 0.25}),
     'snuff':   ('oil_lamp', [(0.4, 'state', fm.SNUFF)], 0.0, 2.0, 30, {}),
     'refuse':  ('oil_lamp', [(0.4, 'state', fm.REFUSE)], 0.0, 2.0, 30, {'start_state': fm.OUT}),
+    'flare':   ('match',   [(0.4, 'state', fm.FLARE)], 0.0, 2.0, 30, {}),
 }
 
 

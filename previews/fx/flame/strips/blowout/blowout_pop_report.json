@@ -1,28 +1,28 @@
 {
  "title": "Pop meter · blowout",
- "subtitle": "60 frames at dt 0.0667 s · ['/tmp/sunturn-flame/strip_blowout/f000.png', '/tmp/sunturn-flame/strip_blowout/f001.png', '/tmp/sunturn-flame/strip_blowout/f002.png', '/tmp/sunturn-flame/strip_blowout/f003.png', '/tmp/sunturn-flame/strip_blowout/f004.png', '/tmp/sunturn-flame/strip_blowout/f005.png', '/tmp/sunturn-flame/strip_blowout/f006.png', '/tmp/sunturn-flame/strip_blowout/f007.png', '/tmp/sunturn-flame/strip_blowout/f008.png', '/tmp/sunturn-flame/strip_blowout/f009.png', '/tmp/sunturn-flame/strip_blowout/f010.png', '/tmp/sunturn-flame/strip_blowout/f011.png', '/tmp/sunturn-flame/strip_blowout/f012.png', '/tmp/sunturn-flame/strip_blowout/f013.png', '/tmp/sunturn-flame/strip_blowout/f014.png', '/tmp/sunturn-flame/strip_blowout/f015.png', '/tmp/sunturn-flame/strip_blowout/f016.png', '/tmp/sunturn-flame/strip_blowout/f017.png', '/tmp/sunturn-flame/strip_blowout/f018.png', '/tmp/sunturn-flame/strip_blowout/f019.png', '/tmp/sunturn-flame/strip_blowout/f020.png', '/tmp/sunturn-flame/strip_blowout/f021.png', '/tmp/sunturn-flame/strip_blowout/f022.png', '/tmp/sunturn-flame/strip_blowout/f023.png', '/tmp/sunturn-flame/strip_blowout/f024.png', '/tmp/sunturn-flame/strip_blowout/f025.png', '/tmp/sunturn-flame/strip_blowout/f026.png', '/tmp/sunturn-flame/strip_blowout/f027.png', '/tmp/sunturn-flame/strip_blowout/f028.png', '/tmp/sunturn-flame/strip_blowout/f029.png', '/tmp/sunturn-flame/strip_blowout/f030.png', '/tmp/sunturn-flame/strip_blowout/f031.png', '/tmp/sunturn-flame/strip_blowout/f032.png', '/tmp/sunturn-flame/strip_blowout/f033.png', '/tmp/sunturn-flame/strip_blowout/f034.png', '/tmp/sunturn-flame/strip_blowout/f035.png', '/tmp/sunturn-flame/strip_blowout/f036.png', '/tmp/sunturn-flame/strip_blowout/f037.png', '/tmp/sunturn-flame/strip_blowout/f038.png', '/tmp/sunturn-flame/strip_blowout/f039.png', '/tmp/sunturn-flame/strip_blowout/f040.png', '/tmp/sunturn-flame/strip_blowout/f041.png', '/tmp/sunturn-flame/strip_blowout/f042.png', '/tmp/sunturn-flame/strip_blowout/f043.png', '/tmp/sunturn-flame/strip_blowout/f044.png', '/tmp/sunturn-flame/strip_blowout/f045.png', '/tmp/sunturn-flame/strip_blowout/f046.png', '/tmp/sunturn-flame/strip_blowout/f047.png', '/tmp/sunturn-flame/strip_blowout/f048.png', '/tmp/sunturn-flame/strip_blowout/f049.png', '/tmp/sunturn-flame/strip_blowout/f050.png', '/tmp/sunturn-flame/strip_blowout/f051.png', '/tmp/sunturn-flame/strip_blowout/f052.png', '/tmp/sunturn-flame/strip_blowout/f053.png', '/tmp/sunturn-flame/strip_blowout/f054.png', '/tmp/sunturn-flame/strip_blowout/f055.png', '/tmp/sunturn-flame/strip_blowout/f056.png', '/tmp/sunturn-flame/strip_blowout/f057.png', '/tmp/sunturn-flame/strip_blowout/f058.png', '/tmp/sunturn-flame/strip_blowout/f059.png']",
+ "subtitle": "120 frames at dt 0.0333 s · ['/tmp/sunturn-flame/strip_blowout/f000.png', '/tmp/sunturn-flame/strip_blowout/f001.png', '/tmp/sunturn-flame/strip_blowout/f002.png', '/tmp/sunturn-flame/strip_blowout/f003.png', '/tmp/sunturn-flame/strip_blowout/f004.png', '/tmp/sunturn-flame/strip_blowout/f005.png', '/tmp/sunturn-flame/strip_blowout/f006.png', '/tmp/sunturn-flame/strip_blowout/f007.png', '/tmp/sunturn-flame/strip_blowout/f008.png', '/tmp/sunturn-flame/strip_blowout/f009.png', '/tmp/sunturn-flame/strip_blowout/f010.png', '/tmp/sunturn-flame/strip_blowout/f011.png', '/tmp/sunturn-flame/strip_blowout/f012.png', '/tmp/sunturn-flame/strip_blowout/f013.png', '/tmp/sunturn-flame/strip_blowout/f014.png', '/tmp/sunturn-flame/strip_blowout/f015.png', '/tmp/sunturn-flame/strip_blowout/f016.png', '/tmp/sunturn-flame/strip_blowout/f017.png', '/tmp/sunturn-flame/strip_blowout/f018.png', '/tmp/sunturn-flame/strip_blowout/f019.png', '/tmp/sunturn-flame/strip_blowout/f020.png', '/tmp/sunturn-flame/strip_blowout/f021.png', '/tmp/sunturn-flame/strip_blowout/f022.png', '/tmp/sunturn-flame/strip_blowout/f023.png', '/tmp/sunturn-flame/strip_blowout/f024.png', '/tmp/sunturn-flame/strip_blowout/f025.png', '/tmp/sunturn-flame/strip_blowout/f026.png', '/tmp/sunturn-flame/strip_blowout/f027.png', '/tmp/sunturn-flame/strip_blowout/f028.png', '/tmp/sunturn-flame/strip_blowout/f029.png', '/tmp/sunturn-flame/strip_blowout/f030.png', '/tmp/sunturn-flame/strip_blowout/f031.png', '/tmp/sunturn-flame/strip_blowout/f032.png', '/tmp/sunturn-flame/strip_blowout/f033.png', '/tmp/sunturn-flame/strip_blowout/f034.png', '/tmp/sunturn-flame/strip_blowout/f035.png', '/tmp/sunturn-flame/strip_blowout/f036.png', '/tmp/sunturn-flame/strip_blowout/f037.png', '/tmp/sunturn-flame/strip_blowout/f038.png', '/tmp/sunturn-flame/strip_blowout/f039.png', '/tmp/sunturn-flame/strip_blowout/f040.png', '/tmp/sunturn-flame/strip_blowout/f041.png', '/tmp/sunturn-flame/strip_blowout/f042.png', '/tmp/sunturn-flame/strip_blowout/f043.png', '/tmp/sunturn-flame/strip_blowout/f044.png', '/tmp/sunturn-flame/strip_blowout/f045.png', '/tmp/sunturn-flame/strip_blowout/f046.png', '/tmp/sunturn-flame/strip_blowout/f047.png', '/tmp/sunturn-flame/strip_blowout/f048.png', '/tmp/sunturn-flame/strip_blowout/f049.png', '/tmp/sunturn-flame/strip_blowout/f050.png', '/tmp/sunturn-flame/strip_blowout/f051.png', '/tmp/sunturn-flame/strip_blowout/f052.png', '/tmp/sunturn-flame/strip_blowout/f053.png', '/tmp/sunturn-flame/strip_blowout/f054.png', '/tmp/sunturn-flame/strip_blowout/f055.png', '/tmp/sunturn-flame/strip_blowout/f056.png', '/tmp/sunturn-flame/strip_blowout/f057.png', '/tmp/sunturn-flame/strip_blowout/f058.png', '/tmp/sunturn-flame/strip_blowout/f059.png', '/tmp/sunturn-flame/strip_blowout/f060.png', '/tmp/sunturn-flame/strip_blowout/f061.png', '/tmp/sunturn-flame/strip_blowout/f062.png', '/tmp/sunturn-flame/strip_blowout/f063.png', '/tmp/sunturn-flame/strip_blowout/f064.png', '/tmp/sunturn-flame/strip_blowout/f065.png', '/tmp/sunturn-flame/strip_blowout/f066.png', '/tmp/sunturn-flame/strip_blowout/f067.png', '/tmp/sunturn-flame/strip_blowout/f068.png', '/tmp/sunturn-flame/strip_blowout/f069.png', '/tmp/sunturn-flame/strip_blowout/f070.png', '/tmp/sunturn-flame/strip_blowout/f071.png', '/tmp/sunturn-flame/strip_blowout/f072.png', '/tmp/sunturn-flame/strip_blowout/f073.png', '/tmp/sunturn-flame/strip_blowout/f074.png', '/tmp/sunturn-flame/strip_blowout/f075.png', '/tmp/sunturn-flame/strip_blowout/f076.png', '/tmp/sunturn-flame/strip_blowout/f077.png', '/tmp/sunturn-flame/strip_blowout/f078.png', '/tmp/sunturn-flame/strip_blowout/f079.png', '/tmp/sunturn-flame/strip_blowout/f080.png', '/tmp/sunturn-flame/strip_blowout/f081.png', '/tmp/sunturn-flame/strip_blowout/f082.png', '/tmp/sunturn-flame/strip_blowout/f083.png', '/tmp/sunturn-flame/strip_blowout/f084.png', '/tmp/sunturn-flame/strip_blowout/f085.png', '/tmp/sunturn-flame/strip_blowout/f086.png', '/tmp/sunturn-flame/strip_blowout/f087.png', '/tmp/sunturn-flame/strip_blowout/f088.png', '/tmp/sunturn-flame/strip_blowout/f089.png', '/tmp/sunturn-flame/strip_blowout/f090.png', '/tmp/sunturn-flame/strip_blowout/f091.png', '/tmp/sunturn-flame/strip_blowout/f092.png', '/tmp/sunturn-flame/strip_blowout/f093.png', '/tmp/sunturn-flame/strip_blowout/f094.png', '/tmp/sunturn-flame/strip_blowout/f095.png', '/tmp/sunturn-flame/strip_blowout/f096.png', '/tmp/sunturn-flame/strip_blowout/f097.png', '/tmp/sunturn-flame/strip_blowout/f098.png', '/tmp/sunturn-flame/strip_blowout/f099.png', '/tmp/sunturn-flame/strip_blowout/f100.png', '/tmp/sunturn-flame/strip_blowout/f101.png', '/tmp/sunturn-flame/strip_blowout/f102.png', '/tmp/sunturn-flame/strip_blowout/f103.png', '/tmp/sunturn-flame/strip_blowout/f104.png', '/tmp/sunturn-flame/strip_blowout/f105.png', '/tmp/sunturn-flame/strip_blowout/f106.png', '/tmp/sunturn-flame/strip_blowout/f107.png', '/tmp/sunturn-flame/strip_blowout/f108.png', '/tmp/sunturn-flame/strip_blowout/f109.png', '/tmp/sunturn-flame/strip_blowout/f110.png', '/tmp/sunturn-flame/strip_blowout/f111.png', '/tmp/sunturn-flame/strip_blowout/f112.png', '/tmp/sunturn-flame/strip_blowout/f113.png', '/tmp/sunturn-flame/strip_blowout/f114.png', '/tmp/sunturn-flame/strip_blowout/f115.png', '/tmp/sunturn-flame/strip_blowout/f116.png', '/tmp/sunturn-flame/strip_blowout/f117.png', '/tmp/sunturn-flame/strip_blowout/f118.png', '/tmp/sunturn-flame/strip_blowout/f119.png']",
  "pass": false,
  "checks": [
   {
    "key": "fx.pop_jump_ratio",
-   "value": 3482.46746,
+   "value": 2013.93195,
    "lo": null,
    "hi": 4.0,
    "bar": "FX-8",
    "P": true,
    "pass": false,
-   "note": "pops at frames [8, 9, 10]",
+   "note": "pops at frames [14, 15, 16, 17, 18, 19, 20]",
    "label": "flame largest step / median step"
   },
   {
    "key": "fx.pop_jump_ratio",
-   "value": 2452.49183,
+   "value": 652.1635,
    "lo": null,
    "hi": 4.0,
    "bar": "FX-8",
    "P": true,
    "pass": false,
-   "note": "pops at frames [8, 9, 10]",
+   "note": "pops at frames [17, 18, 19, 20]",
    "label": "wall largest step / median step"
   }
  ],
@@ -33,14 +33,19 @@
  "data": {
   "pops": {
    "flame": [
-    8,
-    9,
-    10
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20
    ],
    "wall": [
-    8,
-    9,
-    10
+    17,
+    18,
+    19,
+    20
    ]
   }
  }

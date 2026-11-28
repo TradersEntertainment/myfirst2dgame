@@ -27,7 +27,7 @@ import flame_grade as fg  # noqa: E402
 from judge import fx, frames as F, strip as ST  # noqa: E402
 
 FPS = {'kindle': 30, 'meeting': 30, 'cap': 30, 'pinch': 30, 'blowout': 30, 'gutter': 30, 'idle': 30,
-       'snuff': 30, 'refuse': 30}
+       'snuff': 30, 'refuse': 30, 'flare': 30}
 TEX = (96, 108)          # the strips' card texture size (lookdev.strip)
 
 
