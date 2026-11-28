@@ -1,0 +1,61 @@
+{
+ "title": "Pop meter · snuff",
+ "subtitle": "60 frames at dt 0.0333 s · ['/tmp/sunturn-flame/strip_snuff/f000.png', '/tmp/sunturn-flame/strip_snuff/f001.png', '/tmp/sunturn-flame/strip_snuff/f002.png', '/tmp/sunturn-flame/strip_snuff/f003.png', '/tmp/sunturn-flame/strip_snuff/f004.png', '/tmp/sunturn-flame/strip_snuff/f005.png', '/tmp/sunturn-flame/strip_snuff/f006.png', '/tmp/sunturn-flame/strip_snuff/f007.png', '/tmp/sunturn-flame/strip_snuff/f008.png', '/tmp/sunturn-flame/strip_snuff/f009.png', '/tmp/sunturn-flame/strip_snuff/f010.png', '/tmp/sunturn-flame/strip_snuff/f011.png', '/tmp/sunturn-flame/strip_snuff/f012.png', '/tmp/sunturn-flame/strip_snuff/f013.png', '/tmp/sunturn-flame/strip_snuff/f014.png', '/tmp/sunturn-flame/strip_snuff/f015.png', '/tmp/sunturn-flame/strip_snuff/f016.png', '/tmp/sunturn-flame/strip_snuff/f017.png', '/tmp/sunturn-flame/strip_snuff/f018.png', '/tmp/sunturn-flame/strip_snuff/f019.png', '/tmp/sunturn-flame/strip_snuff/f020.png', '/tmp/sunturn-flame/strip_snuff/f021.png', '/tmp/sunturn-flame/strip_snuff/f022.png', '/tmp/sunturn-flame/strip_snuff/f023.png', '/tmp/sunturn-flame/strip_snuff/f024.png', '/tmp/sunturn-flame/strip_snuff/f025.png', '/tmp/sunturn-flame/strip_snuff/f026.png', '/tmp/sunturn-flame/strip_snuff/f027.png', '/tmp/sunturn-flame/strip_snuff/f028.png', '/tmp/sunturn-flame/strip_snuff/f029.png', '/tmp/sunturn-flame/strip_snuff/f030.png', '/tmp/sunturn-flame/strip_snuff/f031.png', '/tmp/sunturn-flame/strip_snuff/f032.png', '/tmp/sunturn-flame/strip_snuff/f033.png', '/tmp/sunturn-flame/strip_snuff/f034.png', '/tmp/sunturn-flame/strip_snuff/f035.png', '/tmp/sunturn-flame/strip_snuff/f036.png', '/tmp/sunturn-flame/strip_snuff/f037.png', '/tmp/sunturn-flame/strip_snuff/f038.png', '/tmp/sunturn-flame/strip_snuff/f039.png', '/tmp/sunturn-flame/strip_snuff/f040.png', '/tmp/sunturn-flame/strip_snuff/f041.png', '/tmp/sunturn-flame/strip_snuff/f042.png', '/tmp/sunturn-flame/strip_snuff/f043.png', '/tmp/sunturn-flame/strip_snuff/f044.png', '/tmp/sunturn-flame/strip_snuff/f045.png', '/tmp/sunturn-flame/strip_snuff/f046.png', '/tmp/sunturn-flame/strip_snuff/f047.png', '/tmp/sunturn-flame/strip_snuff/f048.png', '/tmp/sunturn-flame/strip_snuff/f049.png', '/tmp/sunturn-flame/strip_snuff/f050.png', '/tmp/sunturn-flame/strip_snuff/f051.png', '/tmp/sunturn-flame/strip_snuff/f052.png', '/tmp/sunturn-flame/strip_snuff/f053.png', '/tmp/sunturn-flame/strip_snuff/f054.png', '/tmp/sunturn-flame/strip_snuff/f055.png', '/tmp/sunturn-flame/strip_snuff/f056.png', '/tmp/sunturn-flame/strip_snuff/f057.png', '/tmp/sunturn-flame/strip_snuff/f058.png', '/tmp/sunturn-flame/strip_snuff/f059.png']",
+ "pass": false,
+ "checks": [
+  {
+   "key": "fx.pop_jump_ratio",
+   "value": 517.57697,
+   "lo": null,
+   "hi": 4.0,
+   "bar": "FX-8",
+   "P": true,
+   "pass": false,
+   "note": "pops at frames [14, 15, 16, 17, 18, 19, 20, 21, 22, 23]",
+   "label": "flame largest step / median step"
+  },
+  {
+   "key": "fx.pop_jump_ratio",
+   "value": 245.23294,
+   "lo": null,
+   "hi": 4.0,
+   "bar": "FX-8",
+   "P": true,
+   "pass": false,
+   "note": "pops at frames [19, 20, 21, 22, 23, 24]",
+   "label": "wall largest step / median step"
+  }
+ ],
+ "info": [],
+ "panels": [
+  "mean OKLab L per region; red = pop"
+ ],
+ "data": {
+  "pops": {
+   "flame": [
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27
+   ],
+   "wall": [
+    19,
+    20,
+    21,
+    22,
+    23,
+    24
+   ]
+  }
+ }
+}

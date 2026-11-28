@@ -1,0 +1,90 @@
+{
+ "name": "gutter",
+ "frames": 60,
+ "fps": 30,
+ "regions": {
+  "flame": [
+   0.355,
+   0.5375939849624061,
+   0.68,
+   0.5939849624060151
+  ],
+  "wall": [
+   0.03,
+   0.4457894736842105,
+   0.16,
+   0.6857894736842105
+  ]
+ },
+ "strip_sheet": "/home/user/myfirst2dgame/previews/fx/flame/strips/gutter/gutter_strip_report.jpg",
+ "flicker": {
+  "flame": {
+   "peak_hz": 1.320296261303149,
+   "peak_amp": 0.014401442663127144,
+   "mean": 0.5394345161561626,
+   "idle_amp": 0.02669729546738538
+  },
+  "wall": {
+   "peak_hz": 1.3376776105762984,
+   "peak_amp": 0.014793664609693846,
+   "mean": 0.2383787491634296,
+   "idle_amp": 0.0620594942360046
+  },
+  "correlation": 0.942286104051876
+ },
+ "flicker_sheet": "/home/user/myfirst2dgame/previews/fx/flame/strips/gutter/gutter_flicker_report.jpg",
+ "flicker_checks": [
+  [
+   "flame idle 0.5-3 Hz amplitude",
+   0.02669729546738538,
+   true
+  ],
+  [
+   "wall idle 0.5-3 Hz amplitude",
+   0.0620594942360046,
+   true
+  ],
+  [
+   "corr flame / wall",
+   0.942286104051876,
+   true
+  ]
+ ],
+ "pops": {
+  "flame": [
+   14,
+   17
+  ],
+  "wall": [
+   14,
+   17
+  ]
+ },
+ "pop_checks": [
+  [
+   "flame largest step / median step",
+   22.32286412708245,
+   false
+  ],
+  [
+   "wall largest step / median step",
+   29.120011594995308,
+   false
+  ]
+ ],
+ "pop_sheet": "/home/user/myfirst2dgame/previews/fx/flame/strips/gutter/gutter_pop_report.jpg",
+ "cut": {
+  "flame": {
+   "largest_step_share": 0.7787467290094342,
+   "at_frame": 14,
+   "frames_10_90": 27,
+   "range": 0.08168878275040298
+  },
+  "wall": {
+   "largest_step_share": 0.8131944024548813,
+   "at_frame": 14,
+   "frames_10_90": 6,
+   "range": 0.07134165076072665
+  }
+ }
+}

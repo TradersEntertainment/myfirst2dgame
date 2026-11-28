@@ -1,0 +1,45 @@
+{
+ "title": "Pop meter · gutter",
+ "subtitle": "60 frames at dt 0.0333 s · ['/tmp/sunturn-flame/strip_gutter/f000.png', '/tmp/sunturn-flame/strip_gutter/f001.png', '/tmp/sunturn-flame/strip_gutter/f002.png', '/tmp/sunturn-flame/strip_gutter/f003.png', '/tmp/sunturn-flame/strip_gutter/f004.png', '/tmp/sunturn-flame/strip_gutter/f005.png', '/tmp/sunturn-flame/strip_gutter/f006.png', '/tmp/sunturn-flame/strip_gutter/f007.png', '/tmp/sunturn-flame/strip_gutter/f008.png', '/tmp/sunturn-flame/strip_gutter/f009.png', '/tmp/sunturn-flame/strip_gutter/f010.png', '/tmp/sunturn-flame/strip_gutter/f011.png', '/tmp/sunturn-flame/strip_gutter/f012.png', '/tmp/sunturn-flame/strip_gutter/f013.png', '/tmp/sunturn-flame/strip_gutter/f014.png', '/tmp/sunturn-flame/strip_gutter/f015.png', '/tmp/sunturn-flame/strip_gutter/f016.png', '/tmp/sunturn-flame/strip_gutter/f017.png', '/tmp/sunturn-flame/strip_gutter/f018.png', '/tmp/sunturn-flame/strip_gutter/f019.png', '/tmp/sunturn-flame/strip_gutter/f020.png', '/tmp/sunturn-flame/strip_gutter/f021.png', '/tmp/sunturn-flame/strip_gutter/f022.png', '/tmp/sunturn-flame/strip_gutter/f023.png', '/tmp/sunturn-flame/strip_gutter/f024.png', '/tmp/sunturn-flame/strip_gutter/f025.png', '/tmp/sunturn-flame/strip_gutter/f026.png', '/tmp/sunturn-flame/strip_gutter/f027.png', '/tmp/sunturn-flame/strip_gutter/f028.png', '/tmp/sunturn-flame/strip_gutter/f029.png', '/tmp/sunturn-flame/strip_gutter/f030.png', '/tmp/sunturn-flame/strip_gutter/f031.png', '/tmp/sunturn-flame/strip_gutter/f032.png', '/tmp/sunturn-flame/strip_gutter/f033.png', '/tmp/sunturn-flame/strip_gutter/f034.png', '/tmp/sunturn-flame/strip_gutter/f035.png', '/tmp/sunturn-flame/strip_gutter/f036.png', '/tmp/sunturn-flame/strip_gutter/f037.png', '/tmp/sunturn-flame/strip_gutter/f038.png', '/tmp/sunturn-flame/strip_gutter/f039.png', '/tmp/sunturn-flame/strip_gutter/f040.png', '/tmp/sunturn-flame/strip_gutter/f041.png', '/tmp/sunturn-flame/strip_gutter/f042.png', '/tmp/sunturn-flame/strip_gutter/f043.png', '/tmp/sunturn-flame/strip_gutter/f044.png', '/tmp/sunturn-flame/strip_gutter/f045.png', '/tmp/sunturn-flame/strip_gutter/f046.png', '/tmp/sunturn-flame/strip_gutter/f047.png', '/tmp/sunturn-flame/strip_gutter/f048.png', '/tmp/sunturn-flame/strip_gutter/f049.png', '/tmp/sunturn-flame/strip_gutter/f050.png', '/tmp/sunturn-flame/strip_gutter/f051.png', '/tmp/sunturn-flame/strip_gutter/f052.png', '/tmp/sunturn-flame/strip_gutter/f053.png', '/tmp/sunturn-flame/strip_gutter/f054.png', '/tmp/sunturn-flame/strip_gutter/f055.png', '/tmp/sunturn-flame/strip_gutter/f056.png', '/tmp/sunturn-flame/strip_gutter/f057.png', '/tmp/sunturn-flame/strip_gutter/f058.png', '/tmp/sunturn-flame/strip_gutter/f059.png']",
+ "pass": false,
+ "checks": [
+  {
+   "key": "fx.pop_jump_ratio",
+   "value": 22.32286,
+   "lo": null,
+   "hi": 4.0,
+   "bar": "FX-8",
+   "P": true,
+   "pass": false,
+   "note": "pops at frames [14, 17]",
+   "label": "flame largest step / median step"
+  },
+  {
+   "key": "fx.pop_jump_ratio",
+   "value": 29.12001,
+   "lo": null,
+   "hi": 4.0,
+   "bar": "FX-8",
+   "P": true,
+   "pass": false,
+   "note": "pops at frames [14, 17]",
+   "label": "wall largest step / median step"
+  }
+ ],
+ "info": [],
+ "panels": [
+  "mean OKLab L per region; red = pop"
+ ],
+ "data": {
+  "pops": {
+   "flame": [
+    14,
+    17
+   ],
+   "wall": [
+    14,
+    17
+   ]
+  }
+ }
+}

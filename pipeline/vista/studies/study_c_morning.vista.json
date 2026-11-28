@@ -136,7 +136,7 @@
  "clouds": [
   {
    "height": 9000,
-   "cover": 0.5,
+   "cover": 0.15,
    "density": 3.0,
    "scale_along": 18000,
    "scale_across": 3000,
@@ -151,8 +151,8 @@
   },
   {
    "height": 1400,
-   "cover": 0.6,
-   "density": 8.0,
+   "cover": 0.12,
+   "density": 6.0,
    "scale_along": 1400,
    "scale_across": 1100,
    "wind_to_deg": 200,

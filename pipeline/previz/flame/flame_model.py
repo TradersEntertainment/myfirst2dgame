@@ -167,6 +167,7 @@ LEAN_MAX = math.tan(math.radians(60))
 GUTTER_FLOOR = 0.60
 GUTTER_TAU = 0.22   # envelope e^(-t/tau): 2.7 % left at 0.8 s
 GUTTER_HZ = 10.0
+GUTTER_ATTACK = 0.06   # s: the gust's push (a one-frame dip of 40 % reads as a pop)
 
 
 class FlameSim:
@@ -236,7 +237,8 @@ class FlameSim:
         height = 1.0 + 1.25 * (inten - 1.0)   # one signal: a brighter flame is a taller flame
         # gutter: dims to >= 60 %, flattens, 10 Hz flutter decaying <= 0.8 s, always recovers
         if self.gutter_t < 1.2:
-            e = math.exp(-self.gutter_t / GUTTER_TAU) * self.gutter_amp
+            e = min(1.0, 1.32 * math.exp(-self.gutter_t / GUTTER_TAU)
+                    * float(smoothstep(0.0, GUTTER_ATTACK, self.gutter_t))) * self.gutter_amp      # a gust presses, it does not cut
             flut = math.sin(2 * math.pi * GUTTER_HZ * self.gutter_t + self.seed)
             g = 1.0 - (1.0 - GUTTER_FLOOR) * e * (0.75 + 0.25 * flut)
             inten *= g

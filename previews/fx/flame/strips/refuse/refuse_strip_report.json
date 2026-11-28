@@ -1,0 +1,32 @@
+{
+ "title": "Flame strip · refuse",
+ "subtitle": "12 frames, dt 0.1667 s, ['/tmp/sunturn-flame/strip_refuse/f000.png', '/tmp/sunturn-flame/strip_refuse/f001.png', '/tmp/sunturn-flame/strip_refuse/f002.png', '/tmp/sunturn-flame/strip_refuse/f003.png', '/tmp/sunturn-flame/strip_refuse/f004.png', '/tmp/sunturn-flame/strip_refuse/f005.png', '/tmp/sunturn-flame/strip_refuse/f006.png', '/tmp/sunturn-flame/strip_refuse/f007.png', '/tmp/sunturn-flame/strip_refuse/f008.png', '/tmp/sunturn-flame/strip_refuse/f009.png', '/tmp/sunturn-flame/strip_refuse/f010.png', '/tmp/sunturn-flame/strip_refuse/f011.png', '/tmp/sunturn-flame/strip_refuse/f012.png', '/tmp/sunturn-flame/strip_refuse/f013.png', '/tmp/sunturn-flame/strip_refuse/f014.png', '/tmp/sunturn-flame/strip_refuse/f015.png', '/tmp/sunturn-flame/strip_refuse/f016.png', '/tmp/sunturn-flame/strip_refuse/f017.png', '/tmp/sunturn-flame/strip_refuse/f018.png', '/tmp/sunturn-flame/strip_refuse/f019.png', '/tmp/sunturn-flame/strip_refuse/f020.png', '/tmp/sunturn-flame/strip_refuse/f021.png', '/tmp/sunturn-flame/strip_refuse/f022.png', '/tmp/sunturn-flame/strip_refuse/f023.png', '/tmp/sunturn-flame/strip_refuse/f024.png', '/tmp/sunturn-flame/strip_refuse/f025.png', '/tmp/sunturn-flame/strip_refuse/f026.png', '/tmp/sunturn-flame/strip_refuse/f027.png', '/tmp/sunturn-flame/strip_refuse/f028.png', '/tmp/sunturn-flame/strip_refuse/f029.png', '/tmp/sunturn-flame/strip_refuse/f030.png', '/tmp/sunturn-flame/strip_refuse/f031.png', '/tmp/sunturn-flame/strip_refuse/f032.png', '/tmp/sunturn-flame/strip_refuse/f033.png', '/tmp/sunturn-flame/strip_refuse/f034.png', '/tmp/sunturn-flame/strip_refuse/f035.png', '/tmp/sunturn-flame/strip_refuse/f036.png', '/tmp/sunturn-flame/strip_refuse/f037.png', '/tmp/sunturn-flame/strip_refuse/f038.png', '/tmp/sunturn-flame/strip_refuse/f039.png', '/tmp/sunturn-flame/strip_refuse/f040.png', '/tmp/sunturn-flame/strip_refuse/f041.png', '/tmp/sunturn-flame/strip_refuse/f042.png', '/tmp/sunturn-flame/strip_refuse/f043.png', '/tmp/sunturn-flame/strip_refuse/f044.png', '/tmp/sunturn-flame/strip_refuse/f045.png', '/tmp/sunturn-flame/strip_refuse/f046.png', '/tmp/sunturn-flame/strip_refuse/f047.png', '/tmp/sunturn-flame/strip_refuse/f048.png', '/tmp/sunturn-flame/strip_refuse/f049.png', '/tmp/sunturn-flame/strip_refuse/f050.png', '/tmp/sunturn-flame/strip_refuse/f051.png', '/tmp/sunturn-flame/strip_refuse/f052.png', '/tmp/sunturn-flame/strip_refuse/f053.png', '/tmp/sunturn-flame/strip_refuse/f054.png', '/tmp/sunturn-flame/strip_refuse/f055.png', '/tmp/sunturn-flame/strip_refuse/f056.png', '/tmp/sunturn-flame/strip_refuse/f057.png', '/tmp/sunturn-flame/strip_refuse/f058.png', '/tmp/sunturn-flame/strip_refuse/f059.png']",
+ "pass": true,
+ "checks": [],
+ "info": [],
+ "panels": [
+  "contact sheet: 12 frames at fixed dt",
+  "onion skin (all frames; early blue, late orange)",
+  "spacing chart (tracked points; bars = step per frame)",
+  "silhouettes at 194 px (game size), 8 frames · ESTIMATED against the median frame (moving light enters it; give RGBA frames for a gate)",
+  "silhouettes at 40 px (far), native pixels",
+  "timing bar with events"
+ ],
+ "data": {
+  "t": [
+   0.0,
+   0.16667,
+   0.36667,
+   0.53333,
+   0.7,
+   0.9,
+   1.06667,
+   1.26667,
+   1.43333,
+   1.6,
+   1.8,
+   1.96667
+  ],
+  "events": []
+ }
+}
