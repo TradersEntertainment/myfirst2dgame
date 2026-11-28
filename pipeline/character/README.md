@@ -134,11 +134,46 @@ nice -n 10 /opt/sunturn/venv/bin/python -m character.board _explore/tripo_test3/
   wall at 1.1 m with a damp plinth, a door recess for scale. Lokum (the test tortoise, 0.38 m) with the
   test brass lantern on his back at her feet. *Night*: the candle (point light #FFB46B) + a dark blue sky
   dome + a high moon from the right (#B7C3D9). *Morning*: sun 7° from the left (#FFB27A), sky #5D6E95 →
-  #F0B48E. *Noon*: high sun (#FFF3E2), sky #5F86B8 → #C9D4DE. With a rig she stands in pose p1. OKLab L of
-  every full frame is measured (`parts.json` → `world.*.oklab_L`) against ART_DIRECTION 5.4.
+  #F0B48E. *Noon*: high sun (#FFF3E2), sky #5F86B8 → #C9D4DE. *Mid-wall*: the noon light, the wall rendered
+  in a weathered ochre-grey (#857F74) instead of lime wash: a wall that reads about L 0.47 (measured:
+  `world.midwall.wall_L`), so the dark coat has less to stand against. With a rig she stands in pose p1.
+  OKLab L of every full frame is measured (`parts.json` → `world.*.oklab_L`) against ART_DIRECTION 5.4, and a
+  patch of wall behind her and a patch of her coat (`wall_L`, `coat_L`).
+  **`world_night_full.jpg` is the gate's frame** ("a woman at game size by night", ROUND2.md gate 1): 1:1,
+  with her two shapes. The 3× frames are evidence and never a pass. The comparison's `night1` row and the
+  blind pack cut this frame round the figure and never scale it.
+- **Her two shapes (stand-ins, `stage.py`)** — built on the figure as it stands, posed or not, rigged or not;
+  plain shapes, never asked of the generator, the same on every model:
+  - *the scarf*: a **narrow flat band** of her red (#922B2F), 0.18 m long and 45 mm tall, low at the
+    collarbones, lying over the shirt collar with its ends going under the coat; it rests on what sticks out
+    and sags a little between, like cloth. Never a ring (round 1's torus read as "a neck ring"; it survives
+    only as `standin_scarf_ring_r1` for the old key frame).
+  - *the braid*: the **doubled braid loop** of LALE.md 5.1: two legs of braid in the vertical plane through
+    her back, 0.25 m from the tie to the fold, about 57 mm deep at the tie, tied with a pale band of wick; it
+    comes out of the hair at the low occiput (where `braid_01` will root), hangs by gravity and rests on the
+    collar and the back. Its colour is read from the model's own hair near the tie.
+  - *the fob watch* (the cover only): a 31 mm steel case with a pale dial hanging from a pin bar on her
+    **left** lapel, twelve towards the ground.
+  Each logs what it measured (`world.standin_scarf`, `world.standin_braid`, `key.scarf` …); one that cannot be
+  built is logged as `NOT APPLIED` and the board goes on.
 - **Silhouettes** — pure black, side view facing right, 117 px/m (game size at 1080p), on mid-grey and
   on the 05:17 night value (#20283A), plus 64 px and 40 px thumbnails, next to Lokum and the two other test
-  figures (cached in `/tmp/sunturn-character/peers/`).
+  figures (cached in `<scratch>/peers/`). The standing silhouette is written twice: `sil_standing_bare.png`
+  and `sil_standing.png` with her two shapes (the board shows the second); `sil_standing.added_px` and
+  `.behind_px` say what the shapes add. A flat band on the chest cannot show in a black silhouette; the loop
+  does (13 px behind the bare outline on round 1's candidate h).
+- **Hands** — both, from the back of the hand, lit by the atelier key: `h1_el_acik` (the four fingers fanned
+  −12, −4, +4, +12° about the palm's normal, the thumb spread 25°: the numbers of `lale_round2.json`) and
+  `h2_el_yumruk` (a fist). Measured in the spread hand: `gaps_open` of 4 (the three gaps between the four
+  fingers, counted on a drawing of the hand's own triangles seen from its back, and the thumb–index gap);
+  `drag_mm`, how far the other fingers' skin moves when one finger alone is bent 60° (≤ 2 mm = it bends
+  alone). Fused fingers show as webs in the fan and as one flap in the fist.
+- **The mid-thigh section** — the figure as delivered, cut by a level plane half way between hip and knee,
+  drawn from above with her front at the bottom: the solid a pale fill, air left grey, the cut lines coloured
+  by leg weight. Read by the tool: the thick cores left when 12 mm is taken off every surface (legs), the
+  cloth outside them, the air straight behind each leg; one line of verdict ("one welded mass", "two legs
+  can be told, but the coat is welded to them", "two legs and a separate coat shell; n cm of air behind
+  them"); `section.gate_two_legs_and_gap` is true only for the last.
 - **Poses** — `poses/*.json`, posed on the generated 80-joint rig with its generated skin weights,
   **uncorrected**: where the coat tears or swallows the legs is shown as it is.
 - **Palette** — measured on the base-colour texture (area-weighted surface samples, k-means in OKLab),
