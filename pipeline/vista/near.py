@@ -81,8 +81,9 @@ def n_square_edge(item, spec):
     out = [p.done()]
     out[0]['anchor'] = np.array([0, 14, 161])
     # the square's young plane: late October, half its leaves gone (a broken edge, not a blob)
-    out.append(world.plane_tree(rng_for('sqplane'), 30, 6, 13.0, colours=[(0.12, 0.09, 0.05)],
-                                leafless=item.get('plane_bare', 0.0)))
+    if not item.get('no_plane'):
+        out.append(world.plane_tree(rng_for('sqplane'), 30, 6, 13.0, colours=[(0.12, 0.09, 0.05)],
+                                    leafless=item.get('plane_bare', 0.0)))
     k = Part('kiosk', (26, -2, 161))
     v, f, s = box(26, -2, 160, 4, 3, 2.8)
     k.add(v, f, (0.45, 0.43, 0.40))
@@ -244,7 +245,7 @@ def n_upper_lane(item, spec):
         gg = ground_h(x, yy)
         v, f = column(x, yy, gg - 0.5, gg + 7.5, 0.11, 6)
         pl.add(v, f, (0.18, 0.15, 0.12))
-        v, f, _ = box(x, yy, gg + 7.0, 1.2, 0.1, 0.1)
+        v, f, _ = box(x, yy, gg + 7.42, 1.2, 0.1, 0.1)      # the crossarm at the very top: a T, never a cross
         pl.add(v, f, (0.18, 0.15, 0.12))
     out.append(pl.done())
     return out

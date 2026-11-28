@@ -753,10 +753,12 @@ def cemetery():
     gh = ground_h(fx, fy)
     v, f, s = box(fx, fy, gh - 0.2, 1.2, 2.2, 0.65)
     g.add(v, f, (0.10, 0.07, 0.05))
-    v, f, s = box(fx, fy + 1.15, gh, 0.12, 0.08, 1.3)
-    g.add(v, f, (0.30, 0.22, 0.14))
-    v, f, s = box(fx, fy + 1.15, gh + 0.95, 0.5, 0.08, 0.1)
-    g.add(v, f, (0.30, 0.22, 0.14))
+    # the temporary marker of a Muslim grave: a plain raw-wood plank at the head (the name is painted on
+    # it) and a lower one at the foot - never a crossbar (the first version read as a cross)
+    v, f, s = box(fx, fy + 1.15, gh, 0.26, 0.05, 1.0)
+    g.add(v, f, (0.46, 0.38, 0.27))
+    v, f, s = box(fx, fy - 1.15, gh, 0.22, 0.05, 0.55)
+    g.add(v, f, (0.46, 0.38, 0.27))
     parts.append(g.done())
     return parts
 
