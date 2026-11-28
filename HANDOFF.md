@@ -308,6 +308,59 @@ later, small budgets for a musician, readers and testers. Two facts they were as
 made the existing sounds (the music licence verdict depends on it), and whether a second, weaker Windows PC
 exists.
 
+## 2f. The morning of 2026-11-28 — six packages closed, the heroine's finalists, what is running (READ THIS FIRST)
+
+**Signed this morning: `docs/design/DIRECTOR_NOTES.md` §14** (read it; it holds every decision below and the five
+questions for the owner with their defaults).
+- **Lale:** round 1 ended with no usable mesh and two finalist FACES, h "Sade" and b "Onun paltosu"
+  (`docs/handoff/reports/lale__round1-selection.md`, `docs/design/character/ROUND2.md`, sheet
+  `previews/character/lale_finalistler.jpg`). Round 2 = six text prompts (sent to the PC helper with
+  `docs/handoff/briefs/lale_round2_pc.md`) + two image routes from our own corrected figure, whose input pictures
+  the Linux studio is making (workflow `tools/workflows/sunturn-lale-round2-studio.js`: tool `character.mvinput`, the
+  new cover frame, the 1:1 night frame with her braid loop and red band, both hands, a mid-thigh section, then a
+  blind input gate that writes `pipeline/_explore/lale_round2/<route>/input/GATE_OK.txt`). **When GATE_OK.txt exists
+  and is pushed: message the helper to run the two image routes and to re-render all eight boards with the updated
+  tool.** Then: comparison sheets, three strangers per model with `docs/design/character/BLIND_ROUND2.md`, the nine
+  gates of ROUND2.md; only passing models go to the owner as one choice sheet.
+- **PC round 11** (`docs/handoff/pc_runs/2026-11-27/motion1/`): the core's pose plays unchanged on her skinned mesh in
+  the engine; film `lale_motion_engine.mp4`. Four faults logged for the motion package (`lale-body`).
+- **The canon** (`docs/design/CANON.md`, `canon.json`, checker `pipeline/story/canon_check.py`): death Tue 5 Oct 2004
+  18:47, arrival Thu 7 Oct 05:17 (day 2, counted from the burial), kırkı Sun 14 Nov (day 40, the feast). 64
+  contradictions remain in other files, each with an owner in CANON §4; the vista round used another calendar and
+  must redo its skies. The story's ration (P-1…P-18), the finale as play (`saatli/FINALE.md`) and the build order
+  (core six first; target still eight healed, three dark) are signed.
+- **Sound:** direction and theme signed (`docs/AUDIO_DIRECTION.md`, `docs/audio/THEME.md`: the tower's chime as
+  notes; the evening's iron plays its halves in the wrong order until the finale). Nobody has heard anything: the
+  owner's page is `previews/audio/listen/index.html`; films `previews/kf1/KF1_{A,B}_sound.mp4`. The eleven old music
+  pieces do not ship (`docs/legal/MUSIC_VERDICT.md`). Open data job R6: 27 dangling audio ids (`docs/audio/TRIAGE.md`).
+- **Production spine:** `docs/PLAN.md` (signed as the working plan), `docs/BUGS.md`, `docs/RISKS.md`,
+  `docs/TOOLCHAIN.md`, `docs/LFS_POLICY.md`, `docs/legal/`, `docs/handoff/pc_queue.md`, the gate `tools/ci/gate.sh`
+  (`bash tools/ci/gate.sh --head`). **The gate was red at the mock step (B-019)**: a catch-up with a verifier is
+  running (`tools/workflows/sunturn-gate-catch-up-rounds-9-11.js`). No PC round that BUILDS is sent until
+  `gate.sh --head` is green on the pushed commit; then `feel_lab_pc_round0.md` / `roundA.md` and `m0_pc_round.md`
+  (the first packaged zip; needs `m0a` first and a second Windows user).
+- **Judge kit:** `pipeline/judge` (`docs/quality/JUDGE_KIT.md`), 74 tests and 30 planted cases, re-run by the director.
+- **Karaltı** phase 1 did not pass (proxies read as hooded lumps; `docs/design/character/KARALTI.md`,
+  `previews/character/karalti/`); **Lokum** phase 1: design and generation set ready (`LOKUM.md`,
+  `docs/handoff/briefs/lokum_pc_round.md`, to send after Lale's round 2); 22 of 24 strangers named *Momo* on seeing
+  the tortoise with a light (decision in §14.2: he stays, as a working animal, never a fable's guide).
+
+**Blind rounds are run by the director's session** (package agents have no Agent tool): one workflow with `Explore`
+agents and a recorder (`tools/workflows/sunturn-blind-rounds-1.js`); and **the package workflow is now
+`tools/workflows/sunturn-package-v2.js`**, which runs the blind rounds a specialist prepares (blocks
+`BLIND_ROUND <name> viewers=<n>` in its final answer). Start a package:
+`Workflow({scriptPath: 'tools/workflows/sunturn-package-v2.js', args: {id, title, scope?, note?, lens?}})`.
+
+**Running when this was written:** blind rounds 1 (KF1 A, the finale page, the karaltı sheets, the Lokum stand-in);
+the gate catch-up; Lale's round-2 studio; `play-content-books` (v2 workflow); `flame-book`; `colour-script`; the vista
+round; the feel-lab close-out. **PC helper:** Lale round 2 (text routes), then a LOCAL safety copy of the paid Tripo
+files (`D:\Gundondu_Arsiv\`; their links expire 2026-11-28 ~20:30 UTC), then `m0a_archive_pc_round.md`,
+`lokum_pc_round.md`.
+**Next packages as slots free:** `hour-look-2` (after flame-book), `lale-body` (motion; render slot),
+`follow-camera-v2` and `image-stack` (build slot; with the audio data job R6), `show-tomorrow-card`,
+`karalti-team` phase 1 remainder after the director rules on its blind answers, KF1 round 2
+(`docs/handoff/briefs/kf1_round2.md`) when the vista study and a passing Lale model exist.
+
 ## 3. State of the work
 
 ### Finished and verified here
