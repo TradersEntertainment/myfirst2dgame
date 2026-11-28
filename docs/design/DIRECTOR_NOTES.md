@@ -817,3 +817,93 @@ digest. The whole gate runs on the merged commit before anything is pushed.
 **Order on the PC:** the second helper is in rounds 0 and A on the sources of `9ae78f1`. Phase B's sources are NOT
 pushed under it (an older binary with a newer `feel.json` on its disk would be a wasted round): the merge is pushed
 when its report is in, then round B is sent.
+
+## 25. The street's second pass and its strangers; the director's rulings for round 3 (2026-11-28, 13:30 UTC)
+
+The workflow `sunturn-street-from-generated-pieces` (run `wf_183e89cf-e42`, ten agents) is in: finals
+`previews/street/sokak_gurup.jpg` and `sokak_varis.jpg`, the owner's sheet `previews/street/once_sonra.jpg`, the
+record `docs/handoff/reports/street__first-frames.md`, every stranger's word in `previews/street/BLIND_STREET.md`.
+The art director gave the first finals 5 and 3.5; six strangers gave the second finals 7 / 7 / 7 (dusk) and
+6 / 6 / 5 (arrival). All six looked at the lantern by the blue door first. Nobody said low-poly, toy, AI or plastic.
+The generated pieces were the right decision; the owner has the sheet.
+
+### 25.1 What I see at 1:1
+- **Dusk.** It is an evening now, and the lantern is the picture. Below the bar: the lane is a cracked-mud tile with
+  a hard black wet shape and a glowing bar for a puddle; the far hill is a smooth dune with giant fuzzy plants and a
+  flat grey cutout of a town; the tower is a belfry that floats, cut off by haze, with a pale curved shape at its
+  foot that reads as a crescent (our own rule of respect forbids accidental ones); the grocer is murk with rows of
+  pastel boxes; the lamp post has a yellow painted cap and a flat flame and lights nothing; the blue door is not
+  blue; an orange lump on the sill (the loaf-shaped cat) reads as a gourd.
+- **Arrival.** Moonlit walls are legible and the lantern holds. But the roofs are red (a day picture darkened), the
+  far town is a blurred ghost band, the right third is black, and a purple glow on the right made all three viewers
+  say "late dusk".
+
+### 25.2 Rulings (binding for every later pass and for the engine)
+1. **The arrival is a small-hours frame, not a dawn frame.** Our own tool says it (`pipeline/sky`, 7 Oct 2004,
+   05:17): the sun is 23.3° under the horizon (twilight begins near 05:45), the waning crescent (44 %) stands 57°
+   high in the east-south-east, Venus 16° high due east, all three outside a north-looking frame. There is NO
+   paleness in this frame; the purple glow is removed (it is what read as a sunset). The hour is carried by, in this
+   order: **the baker** (the stair climbs to his open door, his light spills down the steps, a rack of loaves cools
+   outside, steam lit from below, a figure behind frosted glass); **dew and a low mist** in the lane; **everything
+   else shut** (shutters, the grocer's roller, chairs tipped against the table); **no warm colour anywhere but
+   flames**. The first paleness belongs to the minutes after 05:45, which the player plays through. The game says
+   the hour itself (the stopped dial, the sound of the small hours, the opening card). The blind gate is re-posed:
+   "Is this town asleep or awake? Evening or the small hours? Who is up, and doing what?" Pass: 4 of 5 say asleep,
+   small hours, a baker.
+2. **The moon gives values; a flame gives colour back.** By moonlight reds die first and nothing keeps its hue
+   (silver walls, grey-brown roofs, deep shadows); colour exists only inside a flame's pool: the door is blue and
+   the stone honey where the lantern reaches, and nowhere else. This is the look of every night in the game, and it
+   is the mechanic made visible: a flame returns to things what the dark took.
+3. **Flames are warm and keep an hour; electric light is cold and keeps none.** The grocer's tube and a
+   television's blue are the present (2004); the lantern is his hour. A frame may set them against each other; the
+   cold light is never the brightest thing and never the first thing seen.
+4. **The dark lamp post stays dark, as a pattern.** Two viewers read it as "a light someone forgot to place"; both
+   asked to "turn on the street lamp". That wish is the game's first verb. Three posts are in view (by the stair,
+   up the stair, far right): all dark at the arrival, moon-glint on their glass; at dusk on the 8th the nearest
+   burns (her first evening's work) with a real pool on the stair's foot, the next is still dark.
+5. **His house is the only dark house in a lit row.** At dusk the neighbours' rooms come on; his windows stay
+   shut and black; the lantern outside burns. One viewer said "cozy": this is the third evening after a death and
+   the frame must hold that without a word. Provisional, for the story's keeper to check against CANON and for the
+   owner's eye when it is in a picture: **a pair of worn men's shoes on his doorstep**, as the custom is after a
+   death, inside the lantern's pool.
+6. **Place.** 0 of 6 said Turkey first (Greece 6 of 6: the bell tower, "Pelion" stone, the solar heater).
+   Answers: the tower becomes an Ottoman clock tower with a dial (round 2 kit); one modest, whole, far minaret
+   among the roofs (far only, never a gameplay object; no generated call to prayer stands); **lettering by our own
+   hand, never the generator's**: BAKKAL on the grocer's board, FIRIN at the baker (common nouns; a font with
+   Turkish letters, hand-painted wear); rings of sesame bread on the baker's rack; the plane tree over the
+   tea-house. The solar heaters stay (true of 2004). Gate: 4 of 5 strangers say Turkey first.
+7. **The lane is real stones.** Rounded cobbles as geometry (the generated patch, tiled without twins, or stones
+   instanced from it), a kerb, a gutter, a doorstep. At dusk it is wet (the tea-house man has sprinkled the street,
+   as the custom is on a warm evening) and rounded wet crowns carry every light toward the eye; at 05:17 it is
+   dewed. Painted reflections and the wavy black shape go.
+8. **The land comes into the frame.** Behind the town, the mountain of §17.4 from `pipeline/vista`'s terrain; at
+   dusk its summit holds the last rose light after the street has lost the sun (the land is the largest clock),
+   at 05:17 it is a dark mass under Capella. The far town is three true ranks from different pieces, thinned by
+   depth alone (no blur but the lens's own), with a few warm points at dusk; the dune and the giant plants go.
+9. **People by their traces** until the heroine's figure is signed: the baker's shadow, glasses left on a table,
+   washing on a line, a bicycle; one true-size cat (45 cm, in profile) inside the lantern's pool. Nothing is ever
+   placed smaller than life.
+10. **Remove:** the loaf cat, the lamp's yellow cap, the pastel boxes, the tower's ivy and curved pale shape.
+
+### 25.3 Round 3 (one environment artist on Linux, then strangers; starts when the usage allows)
+In this order: the lane (7) → the land and the far town (8) → the arrival re-lit by rulings 1 and 2 → the stair
+to the baker's door (1) → the right third (new grocer, whitewashed neighbour, tube room, crates) → lettering (6) →
+the lamp posts (4) → his house (5) → the cat and the traces (9). Round 3 starts on the pieces we have (the lane
+instanced by code from round 1's stone textures, the land from `pipeline/vista`) and takes the round 2 pieces in
+as they arrive. Judge targets unchanged; the two blind gates are those of rulings 1 and 6 plus "what is this
+picture from?" (never "diorama", "asset" or "pasted": 2, 3 and 5 of 6 said them this time).
+
+### 25.4 Kit round 2
+`docs/design/env/street_kit_round2.json`: fifteen pieces, at most nineteen calls (far: clock tower, small mosque,
+a third hill block; ground: paving patch, kerb with doorstep; facades: grocer again, a whitewashed neighbour;
+props: shop shelves, crates of October produce, the baker's rack; life: a sitting cat, a plane tree with real
+leaves; interactive, each ONE part: a shutter leaf, a blank sign board, an awning on arms). Brief for the PC:
+`docs/handoff/briefs/street_kit2_pc.md`. It spends credits: the helper asks the owner in its own session.
+The 4K finals and the clip (`street_pc_finals.md`) wait for round 3: the recorder is right that rendering the
+arrival in 4K now would freeze a frame that fails its job, and the lane and the far town change the dusk too.
+
+### 25.5 The week's usage decides the pace
+The seven-day window that ends on 5 December 00:00 UTC began on 28 November 00:00 UTC: today's waves put it in
+the warning zone within half a day. Until the owner chooses (lean, or extra usage, which is money and his), no
+workflow and no new agent starts; the director does desk work with few calls, and everything is pushed at every
+step so that nothing lives only in this container.
