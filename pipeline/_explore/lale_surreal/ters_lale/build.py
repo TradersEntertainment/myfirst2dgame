@@ -640,7 +640,7 @@ def build(pose):
     for s in ('l', 'r'):
         obs += leg(J, s, M)
     obs += inner(J, M)
-    obs += head(J, M)
+    obs += head(J, M, strands=True)
     obs += braid_loop(J, M)
     for s in ('l', 'r'):
         obs += sleeve(J, s, M)
@@ -692,6 +692,115 @@ def build(pose):
     return info
 
 
+
+# ---------------------------------------------------------------------------------------------
+# a townsperson in the same language: Rahmi the baker (F9). His figure is his garment too: a loaf,
+# not a bell - a broad round torso under a flat white apron plane, a low flat white cap, bare floured
+# forearms, a grey moustache. No loop, no red, no pole, nothing lined: the apron only RECEIVES light.
+# ---------------------------------------------------------------------------------------------
+
+def build_baker(at=(1.30, 0.05), facing_deg=180.0):
+    global AX, AY, AZ
+    J = joints.pose_joints('turn', height=1.70)
+    M = mats()
+    shirt = mat('rb_shirt', '#5C5850', rough=0.9, sheen=0.3)
+    apron = mat('rb_apron', '#DCD5C5', rough=0.85, spec=0.25, sheen=0.3)
+    flour = mat('rb_skin', '#A27F66', rough=0.7, spec=0.3, sss=0.1)
+    grey = mat('rb_grey', '#8E8A84', rough=0.8)
+    trou = mat('rb_trou', '#3C3833', rough=0.85)
+    before = set(bpy.data.objects)
+    obs = []
+    # torso: a loaf, belly forward, shoulders round and low
+    rings = [(-0.05, 0.150, 0.130, 0.00), (0.06, 0.200, 0.170, 0.02), (0.17, 0.215, 0.215, 0.06), (0.28, 0.215, 0.200, 0.05),
+             (0.38, 0.210, 0.160, 0.02), (0.44, 0.200, 0.130, -0.01), (0.50, 0.110, 0.090, 0.0), (0.53, 0.075, 0.075, 0.01)]
+    pts, rad, refs = [], [], []
+    for L, W, D, dx in rings:
+        c, up = chain_at(J, max(0.0, L))
+        if L < 0:
+            c = c + Vector((0, 0, L))
+        fwd, left = body_frame(up)
+        pts.append(c + fwd * dx)
+        rad.append((D, W))
+        refs.append(fwd)
+    obs.append(tube('rb_torso', pts, rad, shirt, n=18, ref=refs))
+    # legs: straight dark trousers, flat shoes
+    for sd in ('l', 'r'):
+        th, kn, an = V(J['thigh_' + sd]), V(J['calf_' + sd]), V(J['foot_' + sd])
+        obs.append(tube('rb_leg', [th + Vector((0, 0, 0.08)), th, kn, an], [0.10, 0.095, 0.070, 0.062], trou, n=12))
+        toe = V(J['toe_' + sd])
+        obs.append(tube('rb_shoe', [an + Vector((-0.06, 0, -0.07)), an.lerp(toe, 0.5) + Vector((0, 0, -0.06)), toe + Vector((0.01, 0, 0.0))],
+                        [(0.050, 0.040), (0.052, 0.034), (0.040, 0.022)], M['boot'], n=10, ref=[Vector((0, 1, 0))] * 3))
+    # arms: rolled sleeves to the elbow, bare floured forearms; his hands meet over his belly
+    for sd in ('l', 'r'):
+        sh, el, wr = V(J['upperarm_' + sd]), V(J['lowerarm_' + sd]), V(J['hand_' + sd])
+        sgn = 1 if sd == 'l' else -1
+        el = el + Vector((0.03, sgn * 0.08, 0.02))
+        wr = Vector((0.24, sgn * 0.035, 1.00))
+        obs.append(tube('rb_sleeve', [sh + Vector((0, -sgn * 0.02, 0)), el], [0.075, 0.066], shirt, n=12))
+        obs.append(tube('rb_roll', [el - (el - sh).normalized() * 0.01, el + (wr - el).normalized() * 0.03], [0.070, 0.068], shirt, n=12))
+        obs.append(tube('rb_fore', [el, wr], [0.052, 0.044], flour, n=12))
+        J['hand_' + sd] = tuple(wr)
+        J['grip_' + sd] = tuple(wr + Vector((0.025, -sgn * 0.07, -0.01)))
+        obs += hand(J, sd, 'relax', {'skin': flour})
+    # the apron: a flat plane from the chest to below the knee, following the belly, a neck strap
+    rows = []
+    for i in range(14):
+        z = 1.30 - i * (0.88 / 13)
+        row = []
+        for j in range(11):
+            u = -1 + 2 * j / 10
+            yy = u * (0.17 + 0.07 * smoothstep(1.30, 0.95, z))
+            if z > 0.80:
+                Lz = z - 0.868
+                c, up = chain_at(J, max(0.0, Lz))
+                bulge = 0.24 * math.exp(-((z - 1.04) / 0.20) ** 2) + 0.10
+                xx = c.x + bulge * (1 - 0.5 * u * u) + 0.03
+            else:
+                xx = 0.20 - (0.80 - z) * 0.05 + 0.04 * (1 - u * u)
+            row.append(Vector((xx, -yy, z)))
+        rows.append(row)
+    obs.append(grid_obj('rb_apron', rows, [apron, apron], solid=0.006, sub=1))
+    nb = chain_at(J, 0.50)[0]
+    for sgn in (1, -1):
+        obs.append(tube('rb_strap', [Vector((rows[0][5].x - 0.01, sgn * 0.13, 1.30)), nb + Vector((0.02, sgn * 0.075, 0.02)),
+                                     nb + Vector((-0.06, sgn * 0.06, 0.04))], [0.010] * 3, apron, n=6))
+    # the head: same reduced planes, rounder and heavier; a grey moustache; a low flat white cap
+    sav = (AX, AY, AZ)
+    AX, AY, AZ = 0.100, 0.080, 0.108
+    try:
+        hd = head(J, M, strands=False)
+    finally:
+        AX, AY, AZ = sav
+    for o in hd:
+        if o.name.startswith('tl_head'):
+            o.data.materials[0] = flour
+        else:
+            o.data.materials[0] = grey      # cropped grey hair at the sides
+    obs += hd
+    AX2 = 0.100
+    centre, fwd, left, up = head_frame(J)
+    centre = V(J['head_top']) - up * 0.108 + fwd * 0.010
+    mpts = [centre + fwd * (AX2 + 0.012) + left * (k * 0.030) - up * (0.050 + 0.008 * abs(k)) for k in (-1.2, -0.5, 0.0, 0.5, 1.2)]
+    obs.append(tube('rb_moust', mpts, [0.008, 0.012, 0.012, 0.012, 0.008], grey, n=8))
+    cap_c = centre + up * 0.060
+    obs.append(tube('rb_cap', [cap_c - up * 0.020, cap_c + up * 0.060], [(0.106, 0.090), (0.112, 0.096)], apron, n=20, ref=fwd, sub=1))
+    # place him: a heavy man a step in front of her, facing her
+    new = [o for o in bpy.data.objects if o not in before]
+    root = bpy.data.objects.new('baker_root', None)
+    bpy.context.scene.collection.objects.link(root)
+    for o in new:
+        if o.parent is None:
+            o.parent = root
+    root.location = (at[0], at[1], 0.0)
+    root.rotation_euler.z = math.radians(facing_deg)
+    return root
+
+
+def build_with_baker(pose):
+    info = build(pose)
+    build_baker()
+    return info
+
 # ---------------------------------------------------------------------------------------------
 # driver
 # ---------------------------------------------------------------------------------------------
@@ -703,6 +812,12 @@ def run_frames(names, quality='draft', out=OUT):
     out.mkdir(parents=True, exist_ok=True)
     recs = {}
     for n in names:
+        if n == 'F9':
+            FLAME['hour'] = 'sunset'
+            tmp = out / '_f9'
+            frames.render_all(build_with_baker, KEY, str(tmp), quality=quality, only=['F1'])
+            shutil.copy(tmp / 'F1_night_stand.jpg', out / 'F9_with_baker.jpg')
+            continue
         if n == 'F8':
             seq = iter(['predawn', 'noon', 'sunset'])
 

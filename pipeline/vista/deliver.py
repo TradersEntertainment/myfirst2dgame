@@ -285,7 +285,7 @@ OWNER_LINES = {
     'b': ('(b) Gurup — 14 Kasım, Bayram akşamı, güneş adanın yamacına batıyor; Lale korkulukta. '
           'Uzak sır: kırkıncı gün (5 Aralık) güneş ilk kez burnun ucundan açık denize batar; taşta tarihsiz son çentik.'),
     'c': ('(c) Üçüncü hafta, berrak sabah — 20 Kasım 08:05: ovada sis gölü, zeytin hasadı, çıplak kavaklar. '
-          'Uzak sır: sabah 05:30 otobüsünün yolu — ovayı ikiye bölen tek düz çizgi, burnun dibine kadar.'),
+          'Uzak sır: sabah 05:30 otobüsünün yolu — sisin içinde çıplak kavak tepeleri ovayı bölen tek düz çizgiyi çiziyor.'),
 }
 
 
@@ -333,7 +333,7 @@ def owner_sheet(out=None, width=1920, inset_kirk=True):
 
 def dof_still(which, width=1920, fstop=1.4):
     """The engine's depth of field on a delivered still (TECH_SPEC section 8: 64 mm sensor, focus 21 m), per
-    layer by its median distance; small lights are put back sharp (they are After-DOF sprites)."""
+    layer by its median distance.  NOTE: small lights are blurred too here; in the engine they are After-DOF sprites."""
     from scipy import ndimage
     name = SPECS[which]
     spec = load_spec(os.path.join(STUDIES, name + '.vista.json'))

@@ -180,7 +180,7 @@ def view_at(ftype, events, t, seed=1, carrier=None, wind=None, state=fm.BURN):
 
 
 BASE = (0.0, 0.25, 0.0)
-FRAME = {'lantern': 0.22, 'lokum': 0.18, 'taper': 0.15, 'pole': 0.24, 'oil_lamp': 0.21, 'match': 0.11,
+FRAME = {'lantern': 0.19, 'lokum': 0.16, 'taper': 0.15, 'pole': 0.24, 'oil_lamp': 0.21, 'match': 0.11,
          'lighter': 0.11, 'oven': 0.9, 'bulb': 0.32, 'tube': 0.32}
 NAMES = {
     'lokum': ("Lokum'un mumu", "Lokum's candle"), 'taper': ('Mum (ince)', 'the taper'),
@@ -218,35 +218,45 @@ def stage_closeup(ftype, band=None, seed=3, tex=(160, 180)):
 
 class OvenRig:
     """The bakery oven seen through its door: not a flame prop (MECHANIC R1.1: no hour, lights nothing it
-    could kindle): a bed of embers and four ragged tongues of wood fire, deeper orange, faster and larger
-    flicker than any hour flame, no glass, no motes."""
+    could kindle): a bed of embers and ONE fire: three broad, overlapping fire sheets rooted in the embers,
+    each breaking upward into ragged tongues of different heights (flame_model kind 'fire'); deeper orange,
+    a faster and larger flicker than any hour flame, no glass, no motes. The tongues are not separate objects."""
 
-    def __init__(self, b, seed):
+    N = 3
+
+    def __init__(self, b, seed, ember_top=None, tex=(128, 144)):
         self.tongues = []
-        for i, dx in enumerate((-0.19, -0.11, -0.04, 0.03, 0.10, 0.17)):
-            r = fr.FlameRig('oven', (b[0] + dx, b[1] + 0.01, b[2] + 0.35 + 0.03 * (i % 2)), seed=seed + 17 * i,
-                            tex_res=(128, 144), props=False, light_radius=3.0, shadow=(i == 1))
-            r.c = dict(r.c, cd=fm.TYPES['oven']['cd'] / 6.0)
+        y = b[1] if ember_top is None else ember_top
+        for i, dx in enumerate((-0.10, 0.0, 0.10)):
+            r = fr.FlameRig('oven', (b[0] + dx, y - 0.012, b[2] + 0.36 + 0.025 * (i % 2)), seed=seed + 17 * i,
+                            tex_res=tex, props=False, light_radius=3.0, shadow=(i == 1))
+            r.c = dict(r.c, cd=fm.TYPES['oven']['cd'] / self.N)
             self.tongues.append(r)
         self.c = fm.TYPES['oven']
+        self.last_alpha = None
+        self.ftype = 'oven'
 
     def update(self, v, time_s=0.0):
         for i, r in enumerate(self.tongues):
             vv = dict(v)
-            vv['height'] = v['height'] * (0.60 + 0.45 * abs(float(fm.vnoise1(time_s * 1.3 + i * 3.1, 50 + i))) + 0.25 * (i % 3) / 2)
-            vv['lean'] = 0.1 * float(fm.vnoise1(time_s * 1.7 + i, 70 + i))
+            vv['height'] = v['height'] * (0.80 + 0.30 * abs(float(fm.vnoise1(time_s * 1.3 + i * 3.1, 50 + i))) - 0.12 * (i != 1))
+            vv['lean'] = 0.06 * float(fm.vnoise1(time_s * 1.7 + i, 70 + i))
             r.update(vv, time_s + i * 0.37)
-        self.tongues[0].c = self.c
+        self.last_alpha = self.tongues[1].last_alpha
 
 
-def oven_mouth(b, seed):
+def oven_mouth(b, seed, half_w=1.2, y_lo=None, y_hi=None, tex=(128, 144)):
+    """The oven's front wall (half_w either side; from y_lo to y_hi, absolute, default 0.6 below / 1.0 above
+    the mouth) with an arched mouth 0.62 x 0.42; the arch's reveal is soot, not lit stone: a bright stone
+    reveal read as a neon outline (review 2026-11-28)."""
     import bmesh
     stone = fr.principled('oven_stone', '#8F8678', rough=0.9)
     soot = fr.principled('oven_inside', '#1E1814', rough=0.95)
-    # front wall with an arched mouth 0.62 x 0.42
     bm = bmesh.new()
     W, Hh, y0 = 0.62, 0.42, b[1] - 0.05
-    outer = [(-1.2, 0, y0 - 0.6), (1.2, 0, y0 - 0.6), (1.2, 0, y0 + 1.0), (-1.2, 0, y0 + 1.0)]
+    lo = (y0 - 0.6) if y_lo is None else y_lo
+    hi = (y0 + 1.0) if y_hi is None else y_hi
+    outer = [(-half_w, 0, lo), (half_w, 0, lo), (half_w, 0, hi), (-half_w, 0, hi)]
     arch = [(-W / 2, 0, y0)] + [(-W / 2 * math.cos(a), 0, y0 + 0.24 + 0.18 * math.sin(a))
                                 for a in np.linspace(0, math.pi, 13)] + [(W / 2, 0, y0)]
     vo = [bm.verts.new(p) for p in outer]
@@ -262,12 +272,18 @@ def oven_mouth(b, seed):
     for i in range(len(vs)):
         j = (i + 1) % len(vs)
         cut.faces.new((vs[i], vs[j], vs2[j], vs2[i]))
-    cob = fr.mesh_ob('oven_cut', cut, None)
+    cob = fr.mesh_ob('oven_cut', cut, soot)       # the cut's faces (the arch's reveal) take the soot
     sol = ob.modifiers.new('solid', 'SOLIDIFY')
     sol.thickness = 0.1
+    ob.data.materials.append(soot)
+    sol.material_offset_rim = 1           # the reveal (rim) faces take the soot
     mod = ob.modifiers.new('mouth', 'BOOLEAN')
     mod.object = cob
     mod.operation = 'DIFFERENCE'
+    try:
+        mod.material_mode = 'TRANSFER'
+    except (AttributeError, TypeError):
+        pass
     cob.hide_render = True
     ob.location = fr.S2B((b[0], 0, b[2]))
     # the inside: floor, back and dome in soot; embers on the floor
@@ -285,7 +301,7 @@ def oven_mouth(b, seed):
     nt.links.new(mr.outputs['Result'], em.inputs['Strength'])
     nt.links.new(em.outputs[0], o.inputs['Surface'])
     fr.box('oven_embers', (0.5, 0.03, 0.18), emb, (b[0], y0 + 0.005, b[2] + 0.37))
-    return OvenRig(b, seed)
+    return OvenRig(b, seed, ember_top=y0 + 0.02, tex=tex)
 
 
 # ------------------------------------------------------------------------------------------------ sheets

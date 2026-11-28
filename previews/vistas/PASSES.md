@@ -134,7 +134,7 @@ dial, the grave, the flags, the boats, the sight-marks and the crescent. Code: `
 
 ## The owner's sheet
 `manzaralar.jpg`: the three studies large, one Turkish line under each, the kırkı as an inset beside the sunset.
-`study_a_0517_engine_dof_f14.jpg`: the poster with TECH_SPEC's depth of field (f/1.4, focus 21 m) — what the
+`study_a_0517_engine_dof_f14.jpg`: the poster with TECH_SPEC's depth of field (f/1.4, focus 21 m; ≈ 5 px on this 2.39:1 poster, lights blurred too) — what the
 engine would show (VISTAS §6.6).
 
 ## Costs (round 2)
