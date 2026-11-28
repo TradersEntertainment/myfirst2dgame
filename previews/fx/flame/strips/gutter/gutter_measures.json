@@ -19,72 +19,74 @@
  "strip_sheet": "/home/user/myfirst2dgame/previews/fx/flame/strips/gutter/gutter_strip_report.jpg",
  "flicker": {
   "flame": {
-   "peak_hz": 1.320296261303149,
-   "peak_amp": 0.014401442663127144,
-   "mean": 0.5394345161561626,
-   "idle_amp": 0.02669729546738538
+   "peak_hz": 1.3774968607174296,
+   "peak_amp": 0.016147583475887788,
+   "mean": 0.5429136905317817,
+   "idle_amp": 0.029742450333258858
   },
   "wall": {
-   "peak_hz": 1.3376776105762984,
-   "peak_amp": 0.014793664609693846,
-   "mean": 0.2383787491634296,
-   "idle_amp": 0.0620594942360046
+   "peak_hz": 1.363934688717912,
+   "peak_amp": 0.016809187782758608,
+   "mean": 0.24200072252256577,
+   "idle_amp": 0.06945924626812305
   },
-  "correlation": 0.942286104051876
+  "correlation": 0.9618496961708521
  },
  "flicker_sheet": "/home/user/myfirst2dgame/previews/fx/flame/strips/gutter/gutter_flicker_report.jpg",
  "flicker_checks": [
   [
    "flame idle 0.5-3 Hz amplitude",
-   0.02669729546738538,
+   0.029742450333258858,
    true
   ],
   [
    "wall idle 0.5-3 Hz amplitude",
-   0.0620594942360046,
+   0.06945924626812305,
    true
   ],
   [
    "corr flame / wall",
-   0.942286104051876,
+   0.9618496961708521,
    true
   ]
  ],
  "pops": {
   "flame": [
-   14,
+   15,
+   16,
    17
   ],
   "wall": [
-   14,
+   15,
+   16,
    17
   ]
  },
  "pop_checks": [
   [
    "flame largest step / median step",
-   22.32286412708245,
+   23.345394580254098,
    false
   ],
   [
    "wall largest step / median step",
-   29.120011594995308,
+   26.152873262686448,
    false
   ]
  ],
  "pop_sheet": "/home/user/myfirst2dgame/previews/fx/flame/strips/gutter/gutter_pop_report.jpg",
  "cut": {
   "flame": {
-   "largest_step_share": 0.7787467290094342,
-   "at_frame": 14,
-   "frames_10_90": 27,
-   "range": 0.08168878275040298
+   "largest_step_share": 0.4994207690647605,
+   "at_frame": 17,
+   "frames_10_90": 7,
+   "range": 0.10983895679180583
   },
   "wall": {
-   "largest_step_share": 0.8131944024548813,
-   "at_frame": 14,
-   "frames_10_90": 6,
-   "range": 0.07134165076072665
+   "largest_step_share": 0.4719076843194511,
+   "at_frame": 16,
+   "frames_10_90": 2,
+   "range": 0.09498767608831327
   }
  }
 }

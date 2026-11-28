@@ -27,6 +27,9 @@ Checks (ERROR = the real toolchain or our policy rejects it; WARN = review it):
   ini                the ini files parse and every key is in the facts ini table (a value that differs from
                      the table is a WARN, except for keys marked "engine_serialised": written by the editor).
   ascii              every file under Shell/ is pure ASCII.
+  facts-evidence     every build-evidence line in docs/ue_api_facts.json ("... commit <hash>, Shell/<file>:<line>")
+                     is true in git history: that line of that commit holds the member's name (check_evidence.py).
+                     A commit that is not in this repository is a WARN; outside a git checkout the check is skipped.
   name-collision     our members / locals / parameters must not reuse a member name of an engine
                      base class (MSVC C4458/C4456 are errors in Unreal; UHT rejects a UPROPERTY that
                      shadows an inherited one). Names come from Epic's Python reference pages, cached in
@@ -125,6 +128,7 @@ class Lint:
         self.compile_headers = compile_headers
         self.errors = []
         self.warns = []
+        self.notes = []   # plain information lines (not counted)
         with open(os.path.join(repo, "docs", "ue_api_facts.json"), encoding="utf-8") as fh:
             self.facts = json.load(fh)
 
@@ -417,6 +421,21 @@ class Lint:
                              "(C2027 'use of undefined type' in the real build)" % (cname, mname, typ, inc))
                     break
 
+    def check_facts_evidence(self):
+        """The facts' "compiled in PC round N, commit <hash>, Shell/<file>:<line>" lines against git history."""
+        try:
+            sys.path.insert(0, HERE)
+            import check_evidence
+        except ImportError:
+            self.err("facts-evidence", "native/ue_stubs/check_evidence.py", "missing (it belongs next to uht_lint.py)")
+            return
+        errors, warns, summary = check_evidence.check(self.repo, self.facts)
+        for where, msg in warns:
+            self.warn("facts-evidence", "docs/ue_api_facts.json, %s" % where, msg)
+        for where, msg in errors:
+            self.err("facts-evidence", "docs/ue_api_facts.json, %s" % where, msg)
+        self.notes.append(summary)
+
     def check_self_contained(self):
         if not self.compile_headers:
             return
@@ -653,10 +672,13 @@ class Lint:
         self.check_uproject()
         self.check_ini()
         self.check_names(refresh)
+        self.check_facts_evidence()
         for w in self.warns:
             print(w)
         for e in self.errors:
             print(e)
+        for n in self.notes:
+            print(n)
         print("uht_lint: %d error(s), %d warning(s)" % (len(self.errors), len(self.warns)))
         return 1 if self.errors else 0
 

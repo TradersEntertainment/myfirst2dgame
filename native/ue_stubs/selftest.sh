@@ -157,6 +157,48 @@ PYEOF
 	fi
 done <<<"$CASES"
 
+# One more case, on the facts instead of the shell: the lint check facts-evidence (check_evidence.py) must
+# report a build-evidence line whose number has slipped by one. It reads git history, so it is run (and
+# counted) only where the commit it cites is available; an extract without history skips it.
+EV_COMMIT=e4f322c
+EV_OLD='Shell/SunturnProbeKf1.cpp:50 '
+EV_NEW='Shell/SunturnProbeKf1.cpp:51 '
+name="facts-evidence-slipped-line"
+file="docs/ue_api_facts.json"
+if git -C "$REPO" cat-file -e "$EV_COMMIT^{commit}" 2>/dev/null; then
+	TOTAL=$((TOTAL + 1))
+	dir="$WORK/$name"
+	mkdir -p "$dir"
+	"$PY" "$HERE/check_evidence.py" --repo "$REPO" >"$dir/base.txt" 2>&1
+	brc=$?
+	if ! "$PY" - "$REPO/docs/ue_api_facts.json" "$dir/facts.json" "$EV_OLD" "$EV_NEW" <<'PYEOF'
+import sys
+s = open(sys.argv[1], encoding="utf-8").read()
+if sys.argv[3] not in s:
+    print("anchor not found: %r" % sys.argv[3]); sys.exit(1)
+open(sys.argv[2], "w", encoding="utf-8").write(s.replace(sys.argv[3], sys.argv[4], 1))
+PYEOF
+	then
+		printf '%-42s %-26s %-8s %s\n' "$name" "$file" "BROKEN" "mutation anchor not found (update selftest.sh)"
+	else
+		"$PY" "$HERE/check_evidence.py" --repo "$REPO" --facts "$dir/facts.json" >"$dir/out.txt" 2>&1
+		rc=$?
+		want='ERROR \[facts-evidence\].*Max3.*does not contain'
+		hit="$(grep -E -m1 -- "$want" "$dir/out.txt" | cut -c1-110)"
+		basehit="$(grep -E -m1 -- "$want" "$dir/base.txt" | cut -c1-110)"
+		if [ -n "$basehit" ]; then
+			printf '%-42s %-26s %-8s %s\n' "$name" "$file" "VACUOUS" "already in the unmodified run: $basehit"
+		elif [ $rc -ne 0 ] && [ -n "$hit" ] && [ $brc -eq 0 ]; then
+			CAUGHT=$((CAUGHT + 1))
+			printf '%-42s %-26s %-8s %s\n' "$name" "$file" "CAUGHT" "$hit"
+		else
+			printf '%-42s %-26s %-8s %s\n' "$name" "$file" "MISSED" "rc=$rc, unmodified rc=$brc; see $dir/out.txt"
+		fi
+	fi
+else
+	printf '%-42s %-26s %-8s %s\n' "$name" "$file" "SKIPPED" "commit $EV_COMMIT is not available here (no git history): not counted"
+fi
+
 # leave the stub tree generated for the real sources again
 "$PY" "$HERE/gen_stubs.py" --quiet
 

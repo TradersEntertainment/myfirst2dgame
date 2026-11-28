@@ -39,7 +39,7 @@ T_PINCH = (0.08, 1.6)     # out in 0.08 s; wick glows red to 1.6 s
 T_FLARE = 0.35            # a match head's sulphur flare
 T_FAIL = 0.25             # a lighter that sparks and does not catch
 SMOKE_LIFE = {CAP: 2.2, SNUFF: 1.6, BLOWOUT: 2.6, PINCH: 3.4, FLARE: 0.9}
-SMOKE_START = {CAP: 0.12, SNUFF: 0.35, BLOWOUT: 0.22, PINCH: 0.30, FLARE: 0.0}
+SMOKE_START = {CAP: 0.12, SNUFF: 0.50, BLOWOUT: 0.22, PINCH: 0.30, FLARE: 0.0}
 
 # ------------------------------------------------------------------------------------------------ types
 # rest height H (m, wick top to tip), half-width ratio R (half width / H), core nits, light cd, glass,
@@ -268,7 +268,7 @@ class FlameSim:
         elif s == SNUFF:
             k = 1.0 - float(smoothstep(0, T_SNUFF, tau))
             height *= 0.10 + 0.90 * k * k
-            inten *= k
+            inten *= k * k            # the light follows the visible flame (a shrinking bead lights nothing)
         elif s == BLOWOUT:
             a, b = T_BLOWOUT
             if tau < a:

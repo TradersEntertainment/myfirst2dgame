@@ -926,7 +926,7 @@
      "type": "bool",
      "python": "",
      "confidence": "VERIFIED",
-     "note": "Real declaration: static CORE_API bool Value(const TCHAR* Stream, const TCHAR* Match, FString& Value, bool bShouldStopOnSeparator = true, const TCHAR** OptStreamGotTo = nullptr); - Runtime/Core/Public/Misc/Parse.h:71 (5.8.4); compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27 (REPORT.md section 13 (auto-capture code, commit 24c4f5a, built first try with 0 warnings)). Match INCLUDES \"=\": TEXT(\"SunturnChapter=\"). Read numbers as FString and parse with the core (locale-proof). [real build 2026-11-27, round 2] Round 9: BY DEFAULT THE VALUE ENDS AT A COMMA (observed: -SunturnKf1Rayleigh=0.373,0.493,1.0 arrived as 0.373); pass bShouldStopOnSeparator = false for lists. That four-argument call compiled by MSVC against UE 5.8.4 in PC round 9, commit e4f322c, Shell/SunturnDirector.cpp:592. [real build 2026-11-27, round 9]"
+     "note": "Real declaration: static CORE_API bool Value(const TCHAR* Stream, const TCHAR* Match, FString& Value, bool bShouldStopOnSeparator = true, const TCHAR** OptStreamGotTo = nullptr); - Runtime/Core/Public/Misc/Parse.h:71 (5.8.4); compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27 (REPORT.md section 13 (auto-capture code, commit 24c4f5a, built first try with 0 warnings)). Match INCLUDES \"=\": TEXT(\"SunturnChapter=\"). Read numbers as FString and parse with the core (locale-proof). [real build 2026-11-27, round 2] Round 9: BY DEFAULT THE VALUE ENDS AT A COMMA (observed: -SunturnKf1Rayleigh=0.373,0.493,1.0 arrived as 0.373); pass bShouldStopOnSeparator = false for lists. That four-argument call compiled by MSVC against UE 5.8.4 in PC round 9, commit e4f322c, Shell/SunturnDirector.cpp:573 (line 592 of the file since round 11). [real build 2026-11-27, round 9]"
     }
    ],
    "class_confidence": "KNOWN",
@@ -1547,7 +1547,7 @@
    "include": "UObject/WeakObjectPtrTemplates.h",
    "base": "",
    "python": "",
-   "note": "PC round 11 (commit 19dccc9) compiled TWeakObjectPtr<UPointLightComponent> in Shell/SunturnSkelTest.cpp:110 although that file does not include UObject/WeakObjectPtrTemplates.h: on 5.8.4 the template is reachable through the engine headers the file does include (which one is not established). The stubs keep the stricter model (only this header provides it), as for Cast and TObjectPtr: a shell file that uses TWeakObjectPtr includes UObject/WeakObjectPtrTemplates.h itself, like SunturnDirector.h and SunturnPlayerController.h. [real build 2026-11-27, round 11]",
+   "note": "Compiled by MSVC against UE 5.8.4 in PC round 11, commit 19dccc9, Shell/SunturnSkelTest.cpp:110 - TWeakObjectPtr<UPointLightComponent> FillLight; in a file that does not include UObject/WeakObjectPtrTemplates.h: on 5.8.4 the template is reachable through the engine headers the file does include (which one is not established). The stubs keep the stricter model (only this header provides it), as for Cast and TObjectPtr: a shell file that uses TWeakObjectPtr includes UObject/WeakObjectPtrTemplates.h itself, like SunturnDirector.h and SunturnPlayerController.h. [real build 2026-11-27, round 11]",
    "members": [
     {
      "cpp": "T* Get() const",

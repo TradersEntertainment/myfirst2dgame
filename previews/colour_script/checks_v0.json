@@ -2,22 +2,22 @@
  "frames": [
   {
    "id": "CS01",
-   "mean_L": 0.25786013235966404,
+   "mean_L": 0.2578601518194692,
    "p5_L": 0.1626481694487414,
    "p98_L": 0.5513402942663569,
-   "chroma_mean": 0.02549099266696324,
+   "chroma_mean": 0.025490991076294732,
    "chroma_p99": 0.08622233481380327,
-   "chromatic_share": 0.23452970297029702,
+   "chromatic_share": 0.23450907590759076,
    "dominant_hue": 250.0,
-   "dominant_band_share": 0.7842568161829375,
+   "dominant_band_share": 0.7842818189814408,
    "light_hues": 2,
    "light_hue_bins": [
     "30-90",
     "240-270"
    ],
-   "key_hex": "#8FA3C8",
-   "key_hue": 262.64313487121154,
-   "key_C": 0.05879152528014505,
+   "key_hex": "#678CCF",
+   "key_hue": 261.69866228345563,
+   "key_C": 0.10943101736854297,
    "night": true,
    "target": [
     0.2,
@@ -27,14 +27,14 @@
   },
   {
    "id": "CS02",
-   "mean_L": 0.19410746854144478,
-   "p5_L": 0.07116232681041301,
-   "p98_L": 0.4155245630150054,
-   "chroma_mean": 0.016710610902860527,
-   "chroma_p99": 0.05513855604944534,
-   "chromatic_share": 0.18847993827160495,
+   "mean_L": 0.17499117799593736,
+   "p5_L": 0.06720461525885703,
+   "p98_L": 0.3522286026800206,
+   "chroma_mean": 0.015372296492721928,
+   "chroma_p99": 0.04665639400707968,
+   "chromatic_share": 0.17650462962962962,
    "dominant_hue": 250.0,
-   "dominant_band_share": 0.7498260121996152,
+   "dominant_band_share": 0.8009617486338798,
    "light_hues": 2,
    "light_hue_bins": [
     "60-90",
@@ -45,8 +45,8 @@
    "key_C": 0.1485902320030837,
    "night": true,
    "target": [
-    0.15,
-    0.22
+    0.13,
+    0.19
    ],
    "in_target": true
   },
@@ -77,14 +77,14 @@
   },
   {
    "id": "CS04",
-   "mean_L": 0.5099197622700646,
-   "p5_L": 0.25600154059285035,
+   "mean_L": 0.5103647136955479,
+   "p5_L": 0.24725168596843305,
    "p98_L": 0.7462213070840362,
-   "chroma_mean": 0.032178126591804176,
-   "chroma_p99": 0.07352788611392112,
-   "chromatic_share": 0.5244946369636964,
-   "dominant_hue": 275.0,
-   "dominant_band_share": 0.46856749582145313,
+   "chroma_mean": 0.031636367107810405,
+   "chroma_p99": 0.07369142954214822,
+   "chromatic_share": 0.5331889438943894,
+   "dominant_hue": 51.0,
+   "dominant_band_share": 0.4666331386127123,
    "light_hues": 2,
    "light_hue_bins": [
     "30-60",
@@ -102,14 +102,14 @@
   },
   {
    "id": "CS05",
-   "mean_L": 0.20409273442498096,
+   "mean_L": 0.20419266311735548,
    "p5_L": 0.11820692168425541,
    "p98_L": 0.4645283405097934,
-   "chroma_mean": 0.020025753194168047,
+   "chroma_mean": 0.019995214797887052,
    "chroma_p99": 0.08307570278566755,
-   "chromatic_share": 0.14030864197530865,
+   "chromatic_share": 0.1397067901234568,
    "dominant_hue": 57.0,
-   "dominant_band_share": 0.8463484381874176,
+   "dominant_band_share": 0.8456865127582017,
    "light_hues": 2,
    "light_hue_bins": [
     "30-90",
@@ -127,14 +127,14 @@
   },
   {
    "id": "CS06",
-   "mean_L": 0.3440070135053711,
-   "p5_L": 0.142759775164777,
-   "p98_L": 0.691892399909639,
-   "chroma_mean": 0.019901417144753696,
-   "chroma_p99": 0.05913398051966292,
-   "chromatic_share": 0.29054012345679014,
+   "mean_L": 0.2942487297258597,
+   "p5_L": 0.11101187243045453,
+   "p98_L": 0.5891957476838727,
+   "chroma_mean": 0.017749944685798,
+   "chroma_p99": 0.05074038782568312,
+   "chromatic_share": 0.2707638888888889,
    "dominant_hue": 271.0,
-   "dominant_band_share": 0.7924788867052637,
+   "dominant_band_share": 0.8085833974523382,
    "light_hues": 2,
    "light_hue_bins": [
     "120-150",
@@ -145,21 +145,21 @@
    "key_C": 0.030293065100762778,
    "night": true,
    "target": [
-    0.26,
-    0.34
+    0.24,
+    0.32
    ],
-   "in_target": false
+   "in_target": true
   },
   {
    "id": "CS07",
-   "mean_L": 0.594952555804805,
-   "p5_L": 0.33347318044150676,
-   "p98_L": 0.8374150926737576,
-   "chroma_mean": 0.0263698188108589,
+   "mean_L": 0.5809544314084604,
+   "p5_L": 0.30044888344462795,
+   "p98_L": 0.740613472642511,
+   "chroma_mean": 0.027842605360934435,
    "chroma_p99": 0.07091341740516727,
-   "chromatic_share": 0.3745679012345679,
+   "chromatic_share": 0.3874537037037037,
    "dominant_hue": 244.0,
-   "dominant_band_share": 0.7335613052076466,
+   "dominant_band_share": 0.7084080137013582,
    "light_hues": 2,
    "light_hue_bins": [
     "30-90",
@@ -177,39 +177,14 @@
   },
   {
    "id": "CS08",
-   "mean_L": 0.21242103230573928,
-   "p5_L": 0.1151102569905074,
-   "p98_L": 0.42163362967169,
-   "chroma_mean": 0.01641769326579197,
-   "chroma_p99": 0.04558128117823354,
-   "chromatic_share": 0.09222222222222222,
-   "dominant_hue": 73.0,
-   "dominant_band_share": 0.7971887550200804,
-   "light_hues": 2,
-   "light_hue_bins": [
-    "60-90",
-    "240-270"
-   ],
-   "key_hex": "#FFF2B0",
-   "key_hue": 98.32455020210959,
-   "key_C": 0.08467634260313475,
-   "night": true,
-   "target": [
-    0.16,
-    0.22
-   ],
-   "in_target": true
-  },
-  {
-   "id": "CS09",
-   "mean_L": 0.4046970046869597,
-   "p5_L": 0.24280333150322594,
-   "p98_L": 0.6910123172347017,
-   "chroma_mean": 0.02911944806453925,
-   "chroma_p99": 0.08283968756213948,
-   "chromatic_share": 0.3912962962962963,
+   "mean_L": 0.39937178561359427,
+   "p5_L": 0.23843729440166403,
+   "p98_L": 0.6914898436197335,
+   "chroma_mean": 0.02926846249483532,
+   "chroma_p99": 0.08235118406415885,
+   "chromatic_share": 0.3922145061728395,
    "dominant_hue": 277.0,
-   "dominant_band_share": 0.5586448966713993,
+   "dominant_band_share": 0.5531860478841651,
    "light_hues": 1,
    "light_hue_bins": [
     "0-360"
@@ -225,18 +200,41 @@
    "in_target": true
   },
   {
-   "id": "CS10",
-   "mean_L": 0.2504614268464442,
-   "p5_L": 0.16673264788133546,
-   "p98_L": 0.6246783922043233,
-   "chroma_mean": 0.020246467143268346,
-   "chroma_p99": 0.0978870020682732,
-   "chromatic_share": 0.08844884488448845,
-   "dominant_hue": 253.0,
-   "dominant_band_share": 0.44239738805970147,
-   "light_hues": 2,
+   "id": "CS09",
+   "mean_L": 0.1663313067452477,
+   "p5_L": 0.06923949790124433,
+   "p98_L": 0.32935848266904416,
+   "chroma_mean": 0.014017270517499257,
+   "chroma_p99": 0.044838865965443536,
+   "chromatic_share": 0.04020424836601307,
+   "dominant_hue": 139.0,
+   "dominant_band_share": 0.5565941881731356,
+   "light_hues": 1,
    "light_hue_bins": [
-    "60-90",
+    "120-150"
+   ],
+   "key_hex": "#8AFFC8",
+   "key_hue": 161.80334063754785,
+   "key_C": 0.13250671713845302,
+   "night": true,
+   "target": [
+    0.12,
+    0.17
+   ],
+   "in_target": true
+  },
+  {
+   "id": "CS10",
+   "mean_L": 0.24698643885043275,
+   "p5_L": 0.1542094740776424,
+   "p98_L": 0.6464564368914074,
+   "chroma_mean": 0.01888561937920021,
+   "chroma_p99": 0.10206902254839474,
+   "chromatic_share": 0.051557343234323434,
+   "dominant_hue": 249.0,
+   "dominant_band_share": 0.3736747349469894,
+   "light_hues": 1,
+   "light_hue_bins": [
     "240-270"
    ],
    "key_hex": "#FFC27E",
@@ -244,21 +242,21 @@
    "key_C": 0.11013101496885114,
    "night": true,
    "target": [
-    0.18,
+    0.19,
     0.24
    ],
    "in_target": false
   },
   {
    "id": "CS11",
-   "mean_L": 0.3290046377859661,
-   "p5_L": 0.12813958451738833,
-   "p98_L": 0.5755737027392768,
-   "chroma_mean": 0.021234935824303244,
-   "chroma_p99": 0.10961790696139419,
-   "chromatic_share": 0.31055555555555553,
+   "mean_L": 0.32710114751534297,
+   "p5_L": 0.12275013920459642,
+   "p98_L": 0.5778223864458156,
+   "chroma_mean": 0.021246277331681534,
+   "chroma_p99": 0.11183477614504937,
+   "chromatic_share": 0.318695987654321,
    "dominant_hue": 252.0,
-   "dominant_band_share": 0.6572003577817531,
+   "dominant_band_share": 0.6405345858654335,
    "light_hues": 2,
    "light_hue_bins": [
     "30-90",
@@ -269,24 +267,24 @@
    "key_C": 0.021006405365709926,
    "night": true,
    "target": [
-    0.26,
+    0.28,
     0.34
    ],
    "in_target": true
   },
   {
    "id": "CS12",
-   "mean_L": 0.3843176644463709,
-   "p5_L": 0.18166837664465257,
-   "p98_L": 0.6517842707651901,
-   "chroma_mean": 0.02646427035451311,
-   "chroma_p99": 0.08931781694482924,
-   "chromatic_share": 0.3585956790123457,
-   "dominant_hue": 277.0,
-   "dominant_band_share": 0.5722339372552395,
+   "mean_L": 0.3959851877499832,
+   "p5_L": 0.19569844017779217,
+   "p98_L": 0.6477909006545518,
+   "chroma_mean": 0.02599117296485732,
+   "chroma_p99": 0.08239896059894558,
+   "chromatic_share": 0.3375848765432099,
+   "dominant_hue": 276.0,
+   "dominant_band_share": 0.6087860848894883,
    "light_hues": 2,
    "light_hue_bins": [
-    "30-90",
+    "0-90",
     "240-330"
    ],
    "key_hex": "#DFAB7F",
@@ -294,45 +292,45 @@
    "key_C": 0.08463858441514796,
    "night": false,
    "target": [
-    0.3,
-    0.4
+    0.38,
+    0.45
    ],
    "in_target": true
   },
   {
    "id": "CS13",
-   "mean_L": 0.2498732677056735,
-   "p5_L": 0.16733326270566717,
-   "p98_L": 0.36637972620342146,
-   "chroma_mean": 0.02322948866174452,
-   "chroma_p99": 0.07278876332294418,
-   "chromatic_share": 0.16537808641975307,
-   "dominant_hue": 261.0,
-   "dominant_band_share": 0.9181169225026827,
+   "mean_L": 0.28993558763836025,
+   "p5_L": 0.18287775469961712,
+   "p98_L": 0.36967872742098956,
+   "chroma_mean": 0.023601345133707905,
+   "chroma_p99": 0.04130006356680737,
+   "chromatic_share": 0.14357253086419752,
+   "dominant_hue": 265.0,
+   "dominant_band_share": 0.9288439834470898,
    "light_hues": 1,
    "light_hue_bins": [
     "240-270"
    ],
-   "key_hex": "#B7C3D9",
-   "key_hue": 262.67142011682574,
-   "key_C": 0.03371063512491548,
+   "key_hex": "#809FD7",
+   "key_hue": 261.91913083261045,
+   "key_C": 0.08973140598911539,
    "night": true,
    "target": [
-    0.2,
-    0.26
+    0.25,
+    0.31
    ],
    "in_target": true
   },
   {
    "id": "CS14",
-   "mean_L": 0.1902939528265883,
-   "p5_L": 0.0893189232734734,
-   "p98_L": 0.456409766794291,
-   "chroma_mean": 0.018954445986786368,
-   "chroma_p99": 0.09951578018294722,
-   "chromatic_share": 0.1016820987654321,
-   "dominant_hue": 63.0,
-   "dominant_band_share": 0.8621186826529064,
+   "mean_L": 0.17227791099888506,
+   "p5_L": 0.06923949790124433,
+   "p98_L": 0.34972474945793475,
+   "chroma_mean": 0.0179180382824775,
+   "chroma_p99": 0.05527452828531446,
+   "chromatic_share": 0.0866214859437751,
+   "dominant_hue": 56.0,
+   "dominant_band_share": 0.4047136095817637,
    "light_hues": 1,
    "light_hue_bins": [
     "30-90"
@@ -342,58 +340,57 @@
    "key_C": 0.1485902320030837,
    "night": true,
    "target": [
-    0.14,
-    0.2
+    0.12,
+    0.17
    ],
-   "in_target": true
+   "in_target": false
   },
   {
    "id": "CS15",
-   "mean_L": 0.5780102435193175,
-   "p5_L": 0.11439243034366195,
-   "p98_L": 0.8659372351164083,
-   "chroma_mean": 0.028849351674813194,
-   "chroma_p99": 0.08256954305309691,
-   "chromatic_share": 0.3791769801980198,
-   "dominant_hue": 72.0,
-   "dominant_band_share": 0.8254589963280293,
-   "light_hues": 2,
+   "mean_L": 0.4900673578928034,
+   "p5_L": 0.27677200824024367,
+   "p98_L": 0.7101244342657762,
+   "chroma_mean": 0.026344990656917484,
+   "chroma_p99": 0.09737387419522912,
+   "chromatic_share": 0.1762037037037037,
+   "dominant_hue": 42.0,
+   "dominant_band_share": 0.9390874058504116,
+   "light_hues": 1,
    "light_hue_bins": [
-    "60-90",
-    "240-270"
+    "30-60"
    ],
    "key_hex": "#FFB27A",
    "key_hue": 56.383944345992695,
    "key_C": 0.11525543012016305,
    "night": false,
    "target": [
-    0.45,
-    0.58
+    0.4,
+    0.5
    ],
    "in_target": true
   },
   {
    "id": "CS16",
-   "mean_L": 0.633549012735996,
-   "p5_L": 0.3389766288925919,
-   "p98_L": 0.8256932622539267,
-   "chroma_mean": 0.04331127332766934,
-   "chroma_p99": 0.07792418920432445,
-   "chromatic_share": 0.7331944444444445,
-   "dominant_hue": 62.0,
-   "dominant_band_share": 0.5886426301277599,
+   "mean_L": 0.45083612265981016,
+   "p5_L": 0.200170880557882,
+   "p98_L": 0.7215072705478148,
+   "chroma_mean": 0.027070172398039702,
+   "chroma_p99": 0.06167731848440643,
+   "chromatic_share": 0.47216820987654323,
+   "dominant_hue": 60.0,
+   "dominant_band_share": 0.5357802363015377,
    "light_hues": 2,
    "light_hue_bins": [
     "30-90",
     "240-270"
    ],
-   "key_hex": "#EDD3B0",
-   "key_hue": 75.15681829718142,
-   "key_C": 0.054653479106461594,
+   "key_hex": "#FFD9B0",
+   "key_hue": 68.93042628740139,
+   "key_C": 0.06829083901947176,
    "night": false,
    "target": [
-    0.58,
-    0.68
+    0.4,
+    0.52
    ],
    "in_target": true
   }
@@ -401,13 +398,13 @@
  "adjacent": [
   {
    "pair": "CS01-CS02",
-   "dL": 0.064,
+   "dL": 0.083,
    "dom_hues": [
     250,
     250
    ],
    "key_hues": [
-    263,
+    262,
     72
    ],
    "fail_measured": false,
@@ -415,7 +412,7 @@
   },
   {
    "pair": "CS02-CS03",
-   "dL": 0.452,
+   "dL": 0.471,
    "dom_hues": [
     250,
     240
@@ -432,7 +429,7 @@
    "dL": 0.136,
    "dom_hues": [
     240,
-    275
+    51
    ],
    "key_hues": [
     77,
@@ -445,7 +442,7 @@
    "pair": "CS04-CS05",
    "dL": 0.306,
    "dom_hues": [
-    275,
+    51,
     57
    ],
    "key_hues": [
@@ -457,7 +454,7 @@
   },
   {
    "pair": "CS05-CS06",
-   "dL": 0.14,
+   "dL": 0.09,
    "dom_hues": [
     57,
     271
@@ -471,7 +468,7 @@
   },
   {
    "pair": "CS06-CS07",
-   "dL": 0.251,
+   "dL": 0.287,
    "dom_hues": [
     271,
     244
@@ -485,41 +482,41 @@
   },
   {
    "pair": "CS07-CS08",
-   "dL": 0.383,
+   "dL": 0.182,
    "dom_hues": [
     244,
-    73
-   ],
-   "key_hues": [
-    75,
-    98
-   ],
-   "fail_measured": false,
-   "fail_declared": false
-  },
-  {
-   "pair": "CS08-CS09",
-   "dL": 0.192,
-   "dom_hues": [
-    73,
     277
    ],
    "key_hues": [
-    98,
+    75,
     318
    ],
    "fail_measured": false,
    "fail_declared": false
   },
   {
-   "pair": "CS09-CS10",
-   "dL": 0.154,
+   "pair": "CS08-CS09",
+   "dL": 0.233,
    "dom_hues": [
     277,
-    253
+    139
    ],
    "key_hues": [
     318,
+    162
+   ],
+   "fail_measured": false,
+   "fail_declared": false
+  },
+  {
+   "pair": "CS09-CS10",
+   "dL": 0.081,
+   "dom_hues": [
+    139,
+    249
+   ],
+   "key_hues": [
+    162,
     68
    ],
    "fail_measured": false,
@@ -527,9 +524,9 @@
   },
   {
    "pair": "CS10-CS11",
-   "dL": 0.079,
+   "dL": 0.08,
    "dom_hues": [
-    253,
+    249,
     252
    ],
    "key_hues": [
@@ -541,10 +538,10 @@
   },
   {
    "pair": "CS11-CS12",
-   "dL": 0.055,
+   "dL": 0.069,
    "dom_hues": [
     252,
-    277
+    276
    ],
    "key_hues": [
     269,
@@ -555,27 +552,27 @@
   },
   {
    "pair": "CS12-CS13",
-   "dL": 0.134,
+   "dL": 0.106,
    "dom_hues": [
-    277,
-    261
+    276,
+    265
    ],
    "key_hues": [
     61,
-    263
+    262
    ],
    "fail_measured": false,
    "fail_declared": false
   },
   {
    "pair": "CS13-CS14",
-   "dL": 0.06,
+   "dL": 0.118,
    "dom_hues": [
-    261,
-    63
+    265,
+    56
    ],
    "key_hues": [
-    263,
+    262,
     72
    ],
    "fail_measured": false,
@@ -583,10 +580,10 @@
   },
   {
    "pair": "CS14-CS15",
-   "dL": 0.388,
+   "dL": 0.318,
    "dom_hues": [
-    63,
-    72
+    56,
+    42
    ],
    "key_hues": [
     72,
@@ -597,17 +594,17 @@
   },
   {
    "pair": "CS15-CS16",
-   "dL": 0.056,
+   "dL": 0.039,
    "dom_hues": [
-    72,
-    62
+    42,
+    60
    ],
    "key_hues": [
     56,
-    75
+    69
    ],
-   "fail_measured": false,
-   "fail_declared": false
+   "fail_measured": true,
+   "fail_declared": true
   }
  ],
  "night": [
@@ -628,7 +625,7 @@
     "60-90",
     "240-270"
    ],
-   "band_share": 0.75,
+   "band_share": 0.801,
    "ok": true
   },
   {
@@ -648,28 +645,26 @@
     "120-150",
     "240-300"
    ],
-   "band_share": 0.792,
+   "band_share": 0.809,
    "ok": true
   },
   {
-   "id": "CS08",
-   "light_hues": 2,
+   "id": "CS09",
+   "light_hues": 1,
    "bins": [
-    "60-90",
-    "240-270"
+    "120-150"
    ],
-   "band_share": 0.797,
-   "ok": true
+   "band_share": 0.557,
+   "ok": false
   },
   {
    "id": "CS10",
-   "light_hues": 2,
+   "light_hues": 1,
    "bins": [
-    "60-90",
     "240-270"
    ],
-   "band_share": 0.442,
-   "ok": true
+   "band_share": 0.374,
+   "ok": false
   },
   {
    "id": "CS11",
@@ -678,7 +673,7 @@
     "30-90",
     "240-270"
    ],
-   "band_share": 0.657,
+   "band_share": 0.641,
    "ok": true
   },
   {
@@ -687,7 +682,7 @@
    "bins": [
     "240-270"
    ],
-   "band_share": 0.918,
+   "band_share": 0.929,
    "ok": false
   },
   {
@@ -696,15 +691,15 @@
    "bins": [
     "30-90"
    ],
-   "band_share": 0.862,
+   "band_share": 0.405,
    "ok": false
   }
  ],
  "summary": {
-  "adjacent_fail_measured": 0,
-  "adjacent_fail_declared": 0,
+  "adjacent_fail_measured": 1,
+  "adjacent_fail_declared": 1,
   "night_frames": 9,
-  "night_fail": 2,
+  "night_fail": 4,
   "mean_in_target": 14
  }
 }

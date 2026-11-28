@@ -332,6 +332,20 @@ def separate_fingers(F, side, slot=0.0018, mat_index=None):
         capped += walls
         rec['cuts'][key] = {'applied': walls > 0, 'removed_faces': len(dead), 'wall_faces': walls,
                             'plane_point': [round(float(x), 4) for x in p], 'plane_normal': [round(float(x), 3) for x in nrm]}
+    # the far end of every slot (the new web between two fingers) and any other edge the cuts left open
+    kn0 = H['knuckles']
+    open_edges = [e for e in bm.edges if e.is_boundary and all((np.array(v.co) - kn0).__abs__().max() < 0.12 for v in e.verts)
+                  and all(fam(v, FINGERS) > 0.3 for v in e.verts)]
+    web_faces = 0
+    if open_edges:
+        res = bmesh.ops.holes_fill(bm, edges=open_edges, sides=0)
+        for f in res.get('faces', []):
+            f.smooth = False
+            if mat_index is not None:
+                f.material_index = mat_index
+            web_faces += 1
+    rec['web_faces'] = web_faces
+    rec['open_edges_left'] = len([e for e in bm.edges if e.is_boundary and all((np.array(v.co) - kn0).__abs__().max() < 0.12 for v in e.verts)])
     # each finger's vertices to its own bones: territory by the planes between the bones
     order = list(FINGERS)
     mids = {}
