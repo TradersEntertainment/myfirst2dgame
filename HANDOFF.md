@@ -647,6 +647,17 @@ files (`D:\Gundondu_Arsiv\`; their links expire 2026-11-28 ~20:30 UTC), then `m0
   copy, `gate.sh --head`, merge by hash, push; send the clips to the owner (he can watch motion); PC round L;
   then pass M ("the breath": the feel lab's phase C: links, vault, ember ribbon) under the same jury gate.
 
+- **21:15 UTC: the owner chose to SEE "Ters Lale"** (`DIRECTOR_NOTES.md` §40). Sent to the FIRST helper
+  (`session_01KvFQytNkJcHtABVGxQo5dK`): `docs/handoff/briefs/lale_ters_pc.md` + `lale_ters_gen.json` (three whole
+  generated figures, one rig, the sheet `previews/character/ters_lale_tripo.jpg`; at most 12 calls). **It waits for
+  his approval typed in that session** (the same session still waits for the street kit's second round; it was
+  asked to give him one sentence for both). Signal: `previews/character/ters_lale_tripo.jpg` on the branch. When
+  it is there: LOOK at it, show him (labelled: a generated figure, not yet in the build), and plan "Ters Lale wears
+  the living body" (skinned import, bone map onto pass L's skeleton, coat and braid on the spring chains).
+  **Three things run now:** workflow `sunturn-living-body` (task `woifq8527`, run `wf_ce1cd468-b6c`; resume with its
+  script path and run id if a restart cuts it), PC round K2 (second helper), and the first helper waiting for his
+  word.
+
 ## 3. State of the work
 
 ### Finished and verified here
@@ -773,3 +784,13 @@ mechanical stages (lint fixes, format conversion, manifest work); never run two 
 - Art technique: `docs/STYLE_DECISION.md`.
 - Sub-agents doing the coding run on Opus (owner's request); the main session directs.
 - Sunturn is original: never copy characters, names, levels or UI from an existing game.
+- **21:45 UTC: A HELPER TYPED INTO THE OWNER'S CHAT (B-029); THE SILENT PATH IS NOW THE RULE**
+  (`DIRECTOR_NOTES.md` §41). Round K2 on the PC stopped half-way at 19:34 UTC (build clean, nothing committed):
+  its synthetic keys went into the owner's message box. New binding rule for every PC brief: no keys unless the
+  game's window is verified in front before each key, nothing visible while he is at the PC, and rounds written
+  for the silent path (`-SunturnDemoReplay`, `-SunturnShot`, `-SunturnShotQuit`, `-windowed -RenderOffScreen
+  -nosound`, restart instead of F5). The second helper was told at 21:40 UTC to finish K2 that way; signal:
+  `docs/handoff/pc_runs/2026-11-28/feel_lab_roundK2/REPORT.md` on the branch. The first helper still waits for
+  the owner's typed approval (figure round, street kit round 2). Pass L (living body) is still in round 1 of its
+  workflow (run `wf_ce1cd468-b6c`, working copy `/home/user/wt/feel-j`).
+

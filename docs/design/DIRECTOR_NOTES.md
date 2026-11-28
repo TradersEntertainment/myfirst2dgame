@@ -1262,3 +1262,51 @@ dynamically; she must feel alive.
   jury gate, on sheets of chained play.
 - The background does not stop (round K2 on the PC tonight; step three of §34 after it), but the character goes
   first from here on: no build is called better for its street alone.
+
+## 40. The owner chooses to see "Ters Lale" (2026-11-28, 21:15 UTC)
+
+He asked "tripoyla karakteri çizmiş miydin" (had you drawn the character with the generator?). Answered plainly:
+the realistic candidates of rounds 1 and 2 are generated figures (two finalists); the four surreal directions are
+our own code-built studies; none of them is in the build, whose figure is a mannequin of boxes. Shown the
+directions sheet again (labelled as a target picture), he wrote: **"ters lale görelim bi"**.
+- **Decision:** the heroine's direction is Ters Lale (the inverted tulip: her grandfather's coat gathered at the
+  waist, opening like a bell when she runs), until he says otherwise after seeing her. The character lead's
+  combination (Ters Lale's body, Boya's face, Serbest's shadow: `docs/design/character/SURREAL.md`) stays the
+  design intent; the strangers' 4.3 of 10 for the code-built study ("rubbery legs and hands") is why the whole
+  figure now goes to the generator, whose hand he trusts.
+- **Sent to the first helper:** `docs/handoff/briefs/lale_ters_pc.md` with
+  `docs/design/character/lale_ters_gen.json` (three whole figures in an A-pose, one rig on the best, a sheet
+  `previews/character/ters_lale_tripo.jpg`; at most 12 calls). It spends credits: his approval, typed in that
+  session, for this round and for the street kit's second round (asked for in one sentence).
+- **Where it leads:** pass L's procedural skeleton (running now, under the jury of 8) is built to drive a real
+  figure. When a generated Ters Lale exists and he accepts her: her mesh on that skeleton in the engine (a skinned
+  import and a bone map; the shell already has a skeletal test path), her bell coat and braid on the spring chains,
+  and the same jury on HER motion sheets. Pass M ("the breath") follows on her, not on boxes, if she is ready.
+
+## 41. A helper typed into the owner's chat: the silent path, and a rule (2026-11-28, 21:45 UTC)
+
+- **What happened (B-029).** Round K2 on the PC drove the lab with synthetic keys while the owner sat at the
+  machine with his chat in front: "dd" landed in his message box and an Esc stopped the request he had just sent
+  to me (my transcript shows the interruption and then "dddevam"). The helper stopped by itself, told him, deleted
+  the stills that showed his screen and has waited since for his "Başla" or "Sonra". **The fault is mine:** every
+  PC brief asked for keys and none of them asked whose window was in front.
+- **The rule (binding for every PC brief from now on):**
+  1. No synthetic key, click or focus change unless the foreground window is verified to be the game's own
+     window immediately before EACH one; otherwise stop, send nothing more (no Esc), end the game by process id.
+  2. No visible game window and no input while he is at the PC: ten minutes without keyboard or mouse input, or
+     his own words that he has left the screen.
+  3. **The silent path first.** A round is written so that it needs no key and no window: records played by
+     `-SunturnDemoReplay`, captures by `-SunturnShot` / `-SunturnShotName` / `-SunturnShotQuit`, the game started
+     `-windowed -ResX -ResY -RenderOffScreen -nosound`, a restart in place of F5. What a round cannot check that
+     way (a human hand on the pad, rumble, a real full-screen start) is named in the brief as "needs the screen"
+     and waits for him.
+- **Sent to the second helper (21:40 UTC):** finish K2 by the silent path; prove on the first run that no visible
+  window belongs to the process, that the foreground window did not change and that the capture is the game's
+  picture; if that fails twice, wait for him. `-RenderOffScreen` is unverified until that report.
+- **What this changes in the plan:** round L's PC brief (the living body in the engine) is written for the silent
+  path: the three records replayed with captures at chosen seconds, a clip from stills if it can be had without
+  a window. The lab needs one small thing for it that it does not have yet: a way to stand her at a given x with
+  no input (a start-x switch or a short scripted record per place); it goes into pass L's merge or the pass after.
+- **Both helpers now wait for him:** the first for his typed approval of the generator calls (the figure, at most
+  12; the street kit's second round, at most 19), the second no longer needs him unless the silent path fails.
+
