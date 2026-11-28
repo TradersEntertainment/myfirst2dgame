@@ -1,0 +1,335 @@
+[2026.11.28-11.55.41:761][  0]LogSunturn: rumble: force-feedback path 'PlayDynamicForceFeedback' compiled in (UNVERIFIED until the feel lab phase-0 PC round)
+[2026.11.28-11.55.55:631][345]LogSunturn: rumble page: item 1: Ağır motor tek başına 0,10 / Low motor (heavy) alone at 0.10 [L 0.10 hold 120]
+[2026.11.28-11.55.57:115][507]LogSunturn: rumble page: item 2: Ağır motor tek başına 0,20 / Low motor (heavy) alone at 0.20 [L 0.20 hold 120]
+[2026.11.28-11.55.57:127][508]LogSunturn: rumble: on (low 0.20, high 0.00) via PlayDynamicForceFeedback
+[2026.11.28-11.55.58:373][578]LogSunturn: rumble page: delivered low 998.3 ms (70 frames) at 70 fps, item 3
+[2026.11.28-11.55.58:373][578]LogSunturn: rumble: off after 70 ticks (peak low 0.20, high 0.00): levels 0
+[2026.11.28-11.55.58:963][640]LogSunturn: rumble page: item 3: Ağır motor tek başına 0,30 / Low motor (heavy) alone at 0.30 [L 0.30 hold 120]
+[2026.11.28-11.55.58:973][641]LogSunturn: rumble: on (low 0.30, high 0.00) via PlayDynamicForceFeedback
+[2026.11.28-11.55.59:971][747]LogSunturn: rumble page: delivered low 997.6 ms (106 frames) at 106 fps, item 4
+[2026.11.28-11.55.59:972][747]LogSunturn: rumble: off after 106 ticks (peak low 0.30, high 0.00): levels 0
+[2026.11.28-11.56.00:561][811]LogSunturn: rumble page: item 4: Ağır motor tek başına 0,40 / Low motor (heavy) alone at 0.40 [L 0.40 hold 120]
+[2026.11.28-11.56.00:573][812]LogSunturn: rumble: on (low 0.40, high 0.00) via PlayDynamicForceFeedback
+[2026.11.28-11.56.01:576][919]LogSunturn: rumble page: delivered low 1005.4 ms (107 frames) at 106 fps, item 5
+[2026.11.28-11.56.01:579][919]LogSunturn: rumble: off after 107 ticks (peak low 0.40, high 0.00): levels 0
+[2026.11.28-11.56.02:161][982]LogSunturn: rumble page: item 5: Ağır motor tek başına 0,50 / Low motor (heavy) alone at 0.50 [L 0.50 hold 120]
+[2026.11.28-11.56.02:174][983]LogSunturn: rumble: on (low 0.50, high 0.00) via PlayDynamicForceFeedback
+[2026.11.28-11.56.03:176][113]LogSunturn: rumble page: delivered low 1005.6 ms (130 frames) at 129 fps, item 6
+[2026.11.28-11.56.03:176][113]LogSunturn: rumble: off after 130 ticks (peak low 0.50, high 0.00): levels 0
+[2026.11.28-11.56.03:769][191]LogSunturn: rumble page: item 6: Ağır motor tek başına 0,60 / Low motor (heavy) alone at 0.60 [L 0.60 hold 120]
+[2026.11.28-11.56.03:769][191]LogSunturn: rumble: on (low 0.60, high 0.00) via PlayDynamicForceFeedback
+[2026.11.28-11.56.04:768][307]LogSunturn: rumble page: delivered low 1001.2 ms (116 frames) at 116 fps, item 7
+[2026.11.28-11.56.04:768][307]LogSunturn: rumble: off after 116 ticks (peak low 0.60, high 0.00): levels 0
+[2026.11.28-11.56.05:366][385]LogSunturn: rumble page: item 7: Ağır motor tek başına 0,70 / Low motor (heavy) alone at 0.70 [L 0.70 hold 120]
+[2026.11.28-11.56.05:375][386]LogSunturn: rumble: on (low 0.70, high 0.00) via PlayDynamicForceFeedback
+[2026.11.28-11.56.06:375][522]LogSunturn: rumble page: delivered low 999.6 ms (136 frames) at 136 fps, item 8
+[2026.11.28-11.56.06:376][522]LogSunturn: rumble: off after 136 ticks (peak low 0.70, high 0.00): levels 0
+[2026.11.28-11.56.06:965][607]LogSunturn: rumble page: item 8: Ağır motor tek başına 0,80 / Low motor (heavy) alone at 0.80 [L 0.80 hold 120]
+[2026.11.28-11.56.06:972][608]LogSunturn: rumble: on (low 0.80, high 0.00) via PlayDynamicForceFeedback
+[2026.11.28-11.56.07:972][752]LogSunturn: rumble page: delivered low 1000.8 ms (144 frames) at 144 fps, item 9
+[2026.11.28-11.56.07:972][752]LogSunturn: rumble: off after 144 ticks (peak low 0.80, high 0.00): levels 0
+[2026.11.28-11.56.08:565][835]LogSunturn: rumble page: item 9: Ağır motor tek başına 0,90 / Low motor (heavy) alone at 0.90 [L 0.90 hold 120]
+[2026.11.28-11.56.08:571][836]LogSunturn: rumble: on (low 0.90, high 0.00) via PlayDynamicForceFeedback
+[2026.11.28-11.56.09:572][975]LogSunturn: rumble page: delivered low 1001.3 ms (139 frames) at 139 fps, item 10
+[2026.11.28-11.56.09:573][975]LogSunturn: rumble: off after 139 ticks (peak low 0.90, high 0.00): levels 0
+[2026.11.28-11.56.10:164][ 59]LogSunturn: rumble page: item 10: İnce motor tek başına 0,10 / High motor (thin) alone at 0.10 [H 0.10 hold 120]
+[2026.11.28-11.56.11:764][287]LogSunturn: rumble page: item 11: İnce motor tek başına 0,20 / High motor (thin) alone at 0.20 [H 0.20 hold 120]
+[2026.11.28-11.56.11:771][288]LogSunturn: rumble: on (low 0.00, high 0.20) via PlayDynamicForceFeedback
+[2026.11.28-11.56.12:772][422]LogSunturn: rumble page: delivered high 1001.1 ms (134 frames) at 134 fps, item 12
+[2026.11.28-11.56.12:772][422]LogSunturn: rumble: off after 134 ticks (peak low 0.00, high 0.20): levels 0
+[2026.11.28-11.56.13:366][504]LogSunturn: rumble page: item 12: İnce motor tek başına 0,30 / High motor (thin) alone at 0.30 [H 0.30 hold 120]
+[2026.11.28-11.56.13:371][505]LogSunturn: rumble: on (low 0.00, high 0.30) via PlayDynamicForceFeedback
+[2026.11.28-11.56.14:367][647]LogSunturn: rumble page: delivered high 994.9 ms (142 frames) at 143 fps, item 13
+[2026.11.28-11.56.14:367][647]LogSunturn: rumble: off after 142 ticks (peak low 0.00, high 0.30): levels 0
+[2026.11.28-11.56.14:963][733]LogSunturn: rumble page: item 13: İnce motor tek başına 0,40 / High motor (thin) alone at 0.40 [H 0.40 hold 120]
+[2026.11.28-11.56.14:970][734]LogSunturn: rumble: on (low 0.00, high 0.40) via PlayDynamicForceFeedback
+[2026.11.28-11.56.15:974][877]LogSunturn: rumble page: delivered high 1002.9 ms (143 frames) at 143 fps, item 14
+[2026.11.28-11.56.15:975][877]LogSunturn: rumble: off after 143 ticks (peak low 0.00, high 0.40): levels 0
+[2026.11.28-11.56.16:564][962]LogSunturn: rumble page: item 14: İnce motor tek başına 0,50 / High motor (thin) alone at 0.50 [H 0.50 hold 120]
+[2026.11.28-11.56.16:571][963]LogSunturn: rumble: on (low 0.00, high 0.50) via PlayDynamicForceFeedback
+[2026.11.28-11.56.17:572][100]LogSunturn: rumble page: delivered high 1000.7 ms (137 frames) at 137 fps, item 15
+[2026.11.28-11.56.17:572][100]LogSunturn: rumble: off after 137 ticks (peak low 0.00, high 0.50): levels 0
+[2026.11.28-11.56.18:161][184]LogSunturn: rumble page: item 15: İnce motor tek başına 0,60 / High motor (thin) alone at 0.60 [H 0.60 hold 120]
+[2026.11.28-11.56.18:168][185]LogSunturn: rumble: on (low 0.00, high 0.60) via PlayDynamicForceFeedback
+[2026.11.28-11.56.19:175][327]LogSunturn: rumble page: delivered high 1007.0 ms (142 frames) at 141 fps, item 16
+[2026.11.28-11.56.19:175][327]LogSunturn: rumble: off after 142 ticks (peak low 0.00, high 0.60): levels 0
+[2026.11.28-11.56.19:760][412]LogSunturn: rumble page: item 16: İnce motor tek başına 0,70 / High motor (thin) alone at 0.70 [H 0.70 hold 120]
+[2026.11.28-11.56.19:768][413]LogSunturn: rumble: on (low 0.00, high 0.70) via PlayDynamicForceFeedback
+[2026.11.28-11.56.20:771][557]LogSunturn: rumble page: delivered high 1001.5 ms (144 frames) at 144 fps, item 17
+[2026.11.28-11.56.20:771][557]LogSunturn: rumble: off after 144 ticks (peak low 0.00, high 0.70): levels 0
+[2026.11.28-11.56.21:362][641]LogSunturn: rumble page: item 17: İnce motor tek başına 0,80 / High motor (thin) alone at 0.80 [H 0.80 hold 120]
+[2026.11.28-11.56.21:369][642]LogSunturn: rumble: on (low 0.00, high 0.80) via PlayDynamicForceFeedback
+[2026.11.28-11.56.22:374][785]LogSunturn: rumble page: delivered high 1004.2 ms (143 frames) at 142 fps, item 18
+[2026.11.28-11.56.22:374][785]LogSunturn: rumble: off after 143 ticks (peak low 0.00, high 0.80): levels 0
+[2026.11.28-11.56.22:968][870]LogSunturn: rumble page: item 18: İnce motor tek başına 0,90 / High motor (thin) alone at 0.90 [H 0.90 hold 120]
+[2026.11.28-11.56.22:974][871]LogSunturn: rumble: on (low 0.00, high 0.90) via PlayDynamicForceFeedback
+[2026.11.28-11.56.23:972][  9]LogSunturn: rumble page: delivered high 996.5 ms (138 frames) at 138 fps, item 19
+[2026.11.28-11.56.23:972][  9]LogSunturn: rumble: off after 138 ticks (peak low 0.00, high 0.90): levels 0
+[2026.11.28-11.56.24:570][ 94]LogSunturn: rumble page: item 19: Ağır motor darbesi 33 ms (4 adım = 33,3 ms), 3 kez / Low motor pulse 33 ms (4 steps = 33.3 ms), 3 times [L 0.50 hold 4, three times, every 60 steps]
+[2026.11.28-11.56.24:570][ 94]LogSunturn: rumble: on (low 0.50, high 0.00) via PlayDynamicForceFeedback
+[2026.11.28-11.56.24:602][ 99]LogSunturn: rumble page: delivered low 35.1 ms (5 frames) at 143 fps, item 19
+[2026.11.28-11.56.24:602][ 99]LogSunturn: rumble: off after 5 ticks (peak low 0.50, high 0.00): levels 0
+[2026.11.28-11.56.25:067][166]LogSunturn: rumble: on (low 0.50, high 0.00) via PlayDynamicForceFeedback
+[2026.11.28-11.56.25:103][171]LogSunturn: rumble page: delivered low 33.5 ms (5 frames) at 149 fps, item 19
+[2026.11.28-11.56.25:103][171]LogSunturn: rumble: off after 5 ticks (peak low 0.50, high 0.00): levels 0
+[2026.11.28-11.56.25:567][233]LogSunturn: rumble: on (low 0.50, high 0.00) via PlayDynamicForceFeedback
+[2026.11.28-11.56.25:601][238]LogSunturn: rumble page: delivered low 33.1 ms (5 frames) at 151 fps, item 20
+[2026.11.28-11.56.25:602][238]LogSunturn: rumble: off after 5 ticks (peak low 0.50, high 0.00): levels 0
+[2026.11.28-11.56.26:194][321]LogSunturn: rumble page: item 20: Ağır motor darbesi 45 ms (5 adım = 41,7 ms), 3 kez / Low motor pulse 45 ms (5 steps = 41.7 ms), 3 times [L 0.50 hold 5, three times, every 60 steps]
+[2026.11.28-11.56.26:201][322]LogSunturn: rumble: on (low 0.50, high 0.00) via PlayDynamicForceFeedback
+[2026.11.28-11.56.26:246][328]LogSunturn: rumble page: delivered low 46.2 ms (6 frames) at 130 fps, item 20
+[2026.11.28-11.56.26:246][328]LogSunturn: rumble: off after 6 ticks (peak low 0.50, high 0.00): levels 0
+[2026.11.28-11.56.26:701][393]LogSunturn: rumble: on (low 0.50, high 0.00) via PlayDynamicForceFeedback
+[2026.11.28-11.56.26:743][399]LogSunturn: rumble page: delivered low 41.4 ms (6 frames) at 145 fps, item 20
+[2026.11.28-11.56.26:744][399]LogSunturn: rumble: off after 6 ticks (peak low 0.50, high 0.00): levels 0
+[2026.11.28-11.56.27:203][466]LogSunturn: rumble: on (low 0.50, high 0.00) via PlayDynamicForceFeedback
+[2026.11.28-11.56.27:246][472]LogSunturn: rumble page: delivered low 42.5 ms (6 frames) at 141 fps, item 21
+[2026.11.28-11.56.27:246][472]LogSunturn: rumble: off after 6 ticks (peak low 0.50, high 0.00): levels 0
+[2026.11.28-11.56.27:835][558]LogSunturn: rumble page: item 21: Ağır motor darbesi 67 ms (8 adım = 66,7 ms), 3 kez / Low motor pulse 67 ms (8 steps = 66.7 ms), 3 times [L 0.50 hold 8, three times, every 60 steps]
+[2026.11.28-11.56.27:843][559]LogSunturn: rumble: on (low 0.50, high 0.00) via PlayDynamicForceFeedback
+[2026.11.28-11.56.27:913][569]LogSunturn: rumble page: delivered low 70.8 ms (10 frames) at 141 fps, item 21
+[2026.11.28-11.56.27:913][569]LogSunturn: rumble: off after 10 ticks (peak low 0.50, high 0.00): levels 0
+[2026.11.28-11.56.28:347][631]LogSunturn: rumble: on (low 0.50, high 0.00) via PlayDynamicForceFeedback
+[2026.11.28-11.56.28:414][641]LogSunturn: rumble page: delivered low 68.5 ms (10 frames) at 146 fps, item 21
+[2026.11.28-11.56.28:415][641]LogSunturn: rumble: off after 10 ticks (peak low 0.50, high 0.00): levels 0
+[2026.11.28-11.56.28:849][701]LogSunturn: rumble: on (low 0.50, high 0.00) via PlayDynamicForceFeedback
+[2026.11.28-11.56.28:909][710]LogSunturn: rumble page: delivered low 61.6 ms (9 frames) at 146 fps, item 22
+[2026.11.28-11.56.28:909][710]LogSunturn: rumble: off after 9 ticks (peak low 0.50, high 0.00): levels 0
+[2026.11.28-11.56.29:503][796]LogSunturn: rumble page: item 22: Ağır motor darbesi 90 ms (11 adım = 91,7 ms), 3 kez / Low motor pulse 90 ms (11 steps = 91.7 ms), 3 times [L 0.50 hold 11, three times, every 60 steps]
+[2026.11.28-11.56.29:509][797]LogSunturn: rumble: on (low 0.50, high 0.00) via PlayDynamicForceFeedback
+[2026.11.28-11.56.29:606][811]LogSunturn: rumble page: delivered low 95.7 ms (14 frames) at 146 fps, item 22
+[2026.11.28-11.56.29:606][811]LogSunturn: rumble: off after 14 ticks (peak low 0.50, high 0.00): levels 0
+[2026.11.28-11.56.30:012][869]LogSunturn: rumble: on (low 0.50, high 0.00) via PlayDynamicForceFeedback
+[2026.11.28-11.56.30:106][882]LogSunturn: rumble page: delivered low 94.0 ms (13 frames) at 138 fps, item 22
+[2026.11.28-11.56.30:106][882]LogSunturn: rumble: off after 13 ticks (peak low 0.50, high 0.00): levels 0
+[2026.11.28-11.56.30:512][939]LogSunturn: rumble: on (low 0.50, high 0.00) via PlayDynamicForceFeedback
+[2026.11.28-11.56.30:602][952]LogSunturn: rumble page: delivered low 90.1 ms (13 frames) at 144 fps, item 23
+[2026.11.28-11.56.30:603][952]LogSunturn: rumble: off after 13 ticks (peak low 0.50, high 0.00): levels 0
+[2026.11.28-11.56.31:197][ 35]LogSunturn: rumble page: item 23: İnce motor darbesi 33 ms (4 adım = 33,3 ms), 3 kez / High motor pulse 33 ms (4 steps = 33.3 ms), 3 times [H 0.50 hold 4, three times, every 60 steps]
+[2026.11.28-11.56.31:203][ 36]LogSunturn: rumble: on (low 0.00, high 0.50) via PlayDynamicForceFeedback
+[2026.11.28-11.56.31:243][ 41]LogSunturn: rumble page: delivered high 37.3 ms (5 frames) at 134 fps, item 23
+[2026.11.28-11.56.31:243][ 41]LogSunturn: rumble: off after 5 ticks (peak low 0.00, high 0.50): levels 0
+[2026.11.28-11.56.31:706][107]LogSunturn: rumble: on (low 0.00, high 0.50) via PlayDynamicForceFeedback
+[2026.11.28-11.56.31:742][112]LogSunturn: rumble page: delivered high 36.6 ms (5 frames) at 137 fps, item 23
+[2026.11.28-11.56.31:742][112]LogSunturn: rumble: off after 5 ticks (peak low 0.00, high 0.50): levels 0
+[2026.11.28-11.56.32:201][179]LogSunturn: rumble: on (low 0.00, high 0.50) via PlayDynamicForceFeedback
+[2026.11.28-11.56.32:236][184]LogSunturn: rumble page: delivered high 34.1 ms (5 frames) at 146 fps, item 24
+[2026.11.28-11.56.32:236][184]LogSunturn: rumble: off after 5 ticks (peak low 0.00, high 0.50): levels 0
+[2026.11.28-11.56.32:829][268]LogSunturn: rumble page: item 24: İnce motor darbesi 45 ms (5 adım = 41,7 ms), 3 kez / High motor pulse 45 ms (5 steps = 41.7 ms), 3 times [H 0.50 hold 5, three times, every 60 steps]
+[2026.11.28-11.56.32:836][269]LogSunturn: rumble: on (low 0.00, high 0.50) via PlayDynamicForceFeedback
+[2026.11.28-11.56.32:880][275]LogSunturn: rumble page: delivered high 43.7 ms (6 frames) at 137 fps, item 24
+[2026.11.28-11.56.32:880][275]LogSunturn: rumble: off after 6 ticks (peak low 0.00, high 0.50): levels 0
+[2026.11.28-11.56.33:337][340]LogSunturn: rumble: on (low 0.00, high 0.50) via PlayDynamicForceFeedback
+[2026.11.28-11.56.33:380][346]LogSunturn: rumble page: delivered high 42.7 ms (6 frames) at 141 fps, item 24
+[2026.11.28-11.56.33:380][346]LogSunturn: rumble: off after 6 ticks (peak low 0.00, high 0.50): levels 0
+[2026.11.28-11.56.33:839][410]LogSunturn: rumble: on (low 0.00, high 0.50) via PlayDynamicForceFeedback
+[2026.11.28-11.56.33:878][415]LogSunturn: rumble page: delivered high 39.1 ms (5 frames) at 128 fps, item 25
+[2026.11.28-11.56.33:879][415]LogSunturn: rumble: off after 5 ticks (peak low 0.00, high 0.50): levels 0
+[2026.11.28-11.56.34:469][498]LogSunturn: rumble page: item 25: İnce motor darbesi 67 ms (8 adım = 66,7 ms), 3 kez / High motor pulse 67 ms (8 steps = 66.7 ms), 3 times [H 0.50 hold 8, three times, every 60 steps]
+[2026.11.28-11.56.34:478][499]LogSunturn: rumble: on (low 0.00, high 0.50) via PlayDynamicForceFeedback
+[2026.11.28-11.56.34:547][508]LogSunturn: rumble page: delivered high 71.6 ms (9 frames) at 126 fps, item 25
+[2026.11.28-11.56.34:547][508]LogSunturn: rumble: off after 9 ticks (peak low 0.00, high 0.50): levels 0
+[2026.11.28-11.56.34:978][571]LogSunturn: rumble: on (low 0.00, high 0.50) via PlayDynamicForceFeedback
+[2026.11.28-11.56.35:047][581]LogSunturn: rumble page: delivered high 69.5 ms (10 frames) at 144 fps, item 25
+[2026.11.28-11.56.35:047][581]LogSunturn: rumble: off after 10 ticks (peak low 0.00, high 0.50): levels 0
+[2026.11.28-11.56.35:477][643]LogSunturn: rumble: on (low 0.00, high 0.50) via PlayDynamicForceFeedback
+[2026.11.28-11.56.35:547][653]LogSunturn: rumble page: delivered high 70.4 ms (10 frames) at 142 fps, item 26
+[2026.11.28-11.56.35:548][653]LogSunturn: rumble: off after 10 ticks (peak low 0.00, high 0.50): levels 0
+[2026.11.28-11.56.36:142][739]LogSunturn: rumble page: item 26: İnce motor darbesi 90 ms (11 adım = 91,7 ms), 3 kez / High motor pulse 90 ms (11 steps = 91.7 ms), 3 times [H 0.50 hold 11, three times, every 60 steps]
+[2026.11.28-11.56.36:149][740]LogSunturn: rumble: on (low 0.00, high 0.50) via PlayDynamicForceFeedback
+[2026.11.28-11.56.36:239][753]LogSunturn: rumble page: delivered high 90.4 ms (13 frames) at 144 fps, item 26
+[2026.11.28-11.56.36:239][753]LogSunturn: rumble: off after 13 ticks (peak low 0.00, high 0.50): levels 0
+[2026.11.28-11.56.36:644][812]LogSunturn: rumble: on (low 0.00, high 0.50) via PlayDynamicForceFeedback
+[2026.11.28-11.56.36:739][825]LogSunturn: rumble page: delivered high 95.5 ms (13 frames) at 136 fps, item 26
+[2026.11.28-11.56.36:739][825]LogSunturn: rumble: off after 13 ticks (peak low 0.00, high 0.50): levels 0
+[2026.11.28-11.56.37:145][885]LogSunturn: rumble: on (low 0.00, high 0.50) via PlayDynamicForceFeedback
+[2026.11.28-11.56.37:243][898]LogSunturn: rumble page: delivered high 94.9 ms (13 frames) at 137 fps, item 27
+[2026.11.28-11.56.37:243][898]LogSunturn: rumble: off after 13 ticks (peak low 0.00, high 0.50): levels 0
+[2026.11.28-11.56.37:834][979]LogSunturn: rumble page: item 27: Ayak sesleri, koşu, boşa savuruş, zıplama kalkışı: titreşim yok / Footsteps, running, whiffs, jump take-off: none [none]
+[2026.11.28-11.56.38:934][137]LogSunturn: rumble page: item 28: Zıplama kalkışı (laboratuvar varyantı) / Jump take-off (lab variant) [H 0.15 hold 4]
+[2026.11.28-11.56.38:942][138]LogSunturn: rumble: on (low 0.00, high 0.15) via PlayDynamicForceFeedback
+[2026.11.28-11.56.38:971][142]LogSunturn: rumble page: delivered high 29.8 ms (4 frames) at 134 fps, item 29
+[2026.11.28-11.56.38:971][142]LogSunturn: rumble: off after 4 ticks (peak low 0.00, high 0.15): levels 0
+[2026.11.28-11.56.39:564][228]LogSunturn: rumble page: item 29: Kapak (başlık fiskesi) / Cap (hood flick) [H 0.15 hold 4]
+[2026.11.28-11.56.39:571][229]LogSunturn: rumble: on (low 0.00, high 0.15) via PlayDynamicForceFeedback
+[2026.11.28-11.56.39:607][234]LogSunturn: rumble page: delivered high 35.2 ms (5 frames) at 142 fps, item 30
+[2026.11.28-11.56.39:607][234]LogSunturn: rumble: off after 5 ticks (peak low 0.00, high 0.15): levels 0
+[2026.11.28-11.56.40:196][318]LogSunturn: rumble page: item 30: İniş 3.5 m/s: titreşim yok (4 m/s altı) / Landing at 3.5 m/s: nothing (below 4 m/s) [nothing below 4 m/s]
+[2026.11.28-11.56.41:297][475]LogSunturn: rumble page: item 31: İniş 5.0 m/s (hafif) / Landing at 5.0 m/s (light) [L = 0.15 + 0.55k = 0.15, hold 8 + 8k = 8, release 6; k = 0.00]
+[2026.11.28-11.56.41:305][476]LogSunturn: rumble: on (low 0.15, high 0.00) via PlayDynamicForceFeedback
+[2026.11.28-11.56.41:379][486]LogSunturn: rumble page: delivered low 71.6 ms (10 frames) at 140 fps, item 31
+[2026.11.28-11.56.41:379][486]LogSunturn: rumble: off after 10 ticks (peak low 0.15, high 0.00): levels 0
+[2026.11.28-11.56.42:015][577]LogSunturn: rumble page: item 32: İniş 7.2 m/s (sert) / Landing at 7.2 m/s (hard) [L = 0.15 + 0.55k = 0.34, hold 8 + 8k = 11, release 6; H 0.20 hold 4 (from 7.2 m/s); k = 0.34]
+[2026.11.28-11.56.42:021][578]LogSunturn: rumble: on (low 0.34, high 0.20) via PlayDynamicForceFeedback
+[2026.11.28-11.56.42:055][583]LogSunturn: rumble page: delivered high 34.8 ms (5 frames) at 144 fps, item 32
+[2026.11.28-11.56.42:143][596]LogSunturn: rumble page: delivered low 123.5 ms (18 frames) at 146 fps, item 32
+[2026.11.28-11.56.42:144][596]LogSunturn: rumble: off after 18 ticks (peak low 0.34, high 0.20): levels 0
+[2026.11.28-11.56.42:755][684]LogSunturn: rumble page: item 33: İniş 9.5 m/s (en sert) / Landing at 9.5 m/s (hardest) [L = 0.15 + 0.55k = 0.70, hold 8 + 8k = 16, release 6; H 0.20 hold 4 (from 7.2 m/s); k = 1.00]
+[2026.11.28-11.56.42:761][685]LogSunturn: rumble: on (low 0.70, high 0.20) via PlayDynamicForceFeedback
+[2026.11.28-11.56.42:796][690]LogSunturn: rumble page: delivered high 34.5 ms (5 frames) at 145 fps, item 33
+[2026.11.28-11.56.42:939][710]LogSunturn: rumble page: delivered low 176.2 ms (25 frames) at 142 fps, item 34
+[2026.11.28-11.56.42:939][710]LogSunturn: rumble: off after 25 ticks (peak low 0.70, high 0.20): levels 0
+[2026.11.28-11.56.43:537][797]LogSunturn: rumble page: item 34: Yuvarlanma / Roll [L 0.20 hold 10 release 10]
+[2026.11.28-11.56.43:544][798]LogSunturn: rumble: on (low 0.20, high 0.00) via PlayDynamicForceFeedback
+[2026.11.28-11.56.43:662][815]LogSunturn: rumble page: delivered low 116.8 ms (17 frames) at 145 fps, item 34
+[2026.11.28-11.56.43:662][815]LogSunturn: rumble: off after 17 ticks (peak low 0.20, high 0.00): levels 0
+[2026.11.28-11.56.44:309][880]LogSunturn: rumble page: item 35: Savuruş → alev verir / Sweep -> the flame gives [H 0.30 hold 4 -> L swell 0 -> 0.18 over 24, release 36]
+[2026.11.28-11.56.44:318][881]LogSunturn: rumble: on (low 0.00, high 0.30) via PlayDynamicForceFeedback
+[2026.11.28-11.56.44:345][885]LogSunturn: rumble page: delivered high 28.5 ms (4 frames) at 140 fps, item 35
+[2026.11.28-11.56.44:346][885]LogSunturn: rumble: off after 4 ticks (peak low 0.00, high 0.30): levels 0
+[2026.11.28-11.56.44:470][903]LogSunturn: rumble: on (low 0.12, high 0.00) via PlayDynamicForceFeedback
+[2026.11.28-11.56.44:644][928]LogSunturn: rumble page: delivered low 175.2 ms (25 frames) at 143 fps, item 35
+[2026.11.28-11.56.44:646][928]LogSunturn: rumble: off after 25 ticks (peak low 0.18, high 0.00): levels 0
+[2026.11.28-11.56.45:436][ 43]LogSunturn: rumble page: item 36: Savuruş → sırık alır, bilerek kopya (önce ağırlık, sonra tık) / Sweep -> the pole takes, deliberate copy (weight then click) [L 0.22 hold 8 -> H 0.25 hold 4]
+[2026.11.28-11.56.45:443][ 44]LogSunturn: rumble: on (low 0.22, high 0.00) via PlayDynamicForceFeedback
+[2026.11.28-11.56.45:515][ 54]LogSunturn: rumble page: delivered low 72.6 ms (10 frames) at 138 fps, item 36
+[2026.11.28-11.56.45:545][ 58]LogSunturn: rumble page: delivered high 30.1 ms (4 frames) at 133 fps, item 37
+[2026.11.28-11.56.45:545][ 58]LogSunturn: rumble: off after 14 ticks (peak low 0.22, high 0.25): levels 0
+[2026.11.28-11.56.46:137][144]LogSunturn: rumble page: item 37: Savuruş → yanan sırık daha genç bir fenerden alır / Sweep -> a lit pole takes from a younger lamp [H 0.25 hold 4 -> L swell 0 -> 0.15 over 24 (release 36 as in the give shape: assumed)]
+[2026.11.28-11.56.46:146][145]LogSunturn: rumble: on (low 0.00, high 0.25) via PlayDynamicForceFeedback
+[2026.11.28-11.56.46:180][150]LogSunturn: rumble page: delivered high 37.3 ms (5 frames) at 134 fps, item 37
+[2026.11.28-11.56.46:181][150]LogSunturn: rumble: off after 5 ticks (peak low 0.00, high 0.25): levels 0
+[2026.11.28-11.56.46:343][173]LogSunturn: rumble: on (low 0.12, high 0.00) via PlayDynamicForceFeedback
+[2026.11.28-11.56.46:438][186]LogSunturn: rumble page: delivered low 96.1 ms (13 frames) at 135 fps, item 37
+[2026.11.28-11.56.46:438][186]LogSunturn: rumble: off after 13 ticks (peak low 0.15, high 0.00): levels 0
+[2026.11.28-11.56.47:275][307]LogSunturn: rumble page: item 38: Kuru tık / Dry tock [H 0.18 hold 4]
+[2026.11.28-11.56.47:281][308]LogSunturn: rumble: on (low 0.00, high 0.18) via PlayDynamicForceFeedback
+[2026.11.28-11.56.47:310][312]LogSunturn: rumble page: delivered high 28.5 ms (4 frames) at 140 fps, item 39
+[2026.11.28-11.56.47:310][312]LogSunturn: rumble: off after 4 ticks (peak low 0.00, high 0.18): levels 0
+[2026.11.28-11.56.47:907][400]LogSunturn: rumble page: item 39: Reddedildi ('hayır' şekli) / Refused (the 'no' shape) [H 0.45 hold 4, gap 4, H 0.20 hold 4]
+[2026.11.28-11.56.47:915][401]LogSunturn: rumble: on (low 0.00, high 0.45) via PlayDynamicForceFeedback
+[2026.11.28-11.56.47:947][406]LogSunturn: rumble page: delivered high 33.6 ms (5 frames) at 149 fps, item 39
+[2026.11.28-11.56.47:947][406]LogSunturn: rumble: off after 5 ticks (peak low 0.00, high 0.45): levels 0
+[2026.11.28-11.56.47:983][411]LogSunturn: rumble: on (low 0.00, high 0.20) via PlayDynamicForceFeedback
+[2026.11.28-11.56.48:012][415]LogSunturn: rumble page: delivered high 31.5 ms (4 frames) at 127 fps, item 40
+[2026.11.28-11.56.48:012][415]LogSunturn: rumble: off after 4 ticks (peak low 0.00, high 0.20): levels 0
+[2026.11.28-11.56.48:606][502]LogSunturn: rumble page: item 40: Demire savuruş (çınlama + takılma) / Sweep on iron (ring + hitch) [H 0.20 hold 4 + L 0.12 hold 8]
+[2026.11.28-11.56.48:615][503]LogSunturn: rumble: on (low 0.12, high 0.20) via PlayDynamicForceFeedback
+[2026.11.28-11.56.48:642][507]LogSunturn: rumble page: delivered high 28.5 ms (4 frames) at 140 fps, item 40
+[2026.11.28-11.56.48:675][512]LogSunturn: rumble page: delivered low 62.7 ms (9 frames) at 143 fps, item 41
+[2026.11.28-11.56.48:675][512]LogSunturn: rumble: off after 9 ticks (peak low 0.12, high 0.20): levels 0
+[2026.11.28-11.56.49:277][597]LogSunturn: rumble page: item 41: Çakma, sıradan / Plant, ordinary [H 0.28 hold 4 + L 0.30 hold 8 release 4]
+[2026.11.28-11.56.49:283][598]LogSunturn: rumble: on (low 0.30, high 0.28) via PlayDynamicForceFeedback
+[2026.11.28-11.56.49:317][602]LogSunturn: rumble page: delivered high 33.8 ms (4 frames) at 118 fps, item 41
+[2026.11.28-11.56.49:373][610]LogSunturn: rumble page: delivered low 89.8 ms (12 frames) at 134 fps, item 42
+[2026.11.28-11.56.49:374][610]LogSunturn: rumble: off after 12 ticks (peak low 0.30, high 0.28): levels 0
+[2026.11.28-11.56.49:971][692]LogSunturn: rumble page: item 42: Çakma, kusursuz / Plant, perfect [H 0.40 hold 5 + L 0.38 hold 10 release 6]
+[2026.11.28-11.56.49:978][693]LogSunturn: rumble: on (low 0.38, high 0.40) via PlayDynamicForceFeedback
+[2026.11.28-11.56.50:022][699]LogSunturn: rumble page: delivered high 43.5 ms (6 frames) at 138 fps, item 42
+[2026.11.28-11.56.50:098][710]LogSunturn: rumble page: delivered low 120.4 ms (17 frames) at 141 fps, item 42
+[2026.11.28-11.56.50:098][710]LogSunturn: rumble: off after 17 ticks (peak low 0.38, high 0.40): levels 0
+[2026.11.28-11.56.50:707][798]LogSunturn: rumble page: item 43: Sırıkla atlama: çakma / Vault plant [L 0.25 hold 8]
+[2026.11.28-11.56.50:713][799]LogSunturn: rumble: on (low 0.25, high 0.00) via PlayDynamicForceFeedback
+[2026.11.28-11.56.50:781][809]LogSunturn: rumble page: delivered low 68.7 ms (10 frames) at 146 fps, item 44
+[2026.11.28-11.56.50:782][809]LogSunturn: rumble: off after 10 ticks (peak low 0.25, high 0.00): levels 0
+[2026.11.28-11.56.51:370][895]LogSunturn: rumble page: item 44: Sırıkla atlama: dikey tık / Vault: vertical tick [H 0.15 hold 4]
+[2026.11.28-11.56.51:376][896]LogSunturn: rumble: on (low 0.00, high 0.15) via PlayDynamicForceFeedback
+[2026.11.28-11.56.51:413][901]LogSunturn: rumble page: delivered high 35.9 ms (5 frames) at 139 fps, item 45
+[2026.11.28-11.56.51:413][901]LogSunturn: rumble: off after 5 ticks (peak low 0.00, high 0.15): levels 0
+[2026.11.28-11.56.52:006][986]LogSunturn: rumble page: item 45: Sırıkla atlama: kusursuz bırakış / Vault: perfect release [+ H 0.30 hold 4]
+[2026.11.28-11.56.52:012][987]LogSunturn: rumble: on (low 0.00, high 0.30) via PlayDynamicForceFeedback
+[2026.11.28-11.56.52:046][992]LogSunturn: rumble page: delivered high 34.8 ms (5 frames) at 144 fps, item 46
+[2026.11.28-11.56.52:046][992]LogSunturn: rumble: off after 5 ticks (peak low 0.00, high 0.30): levels 0
+[2026.11.28-11.56.52:639][ 79]LogSunturn: rumble page: item 46: Çan / Bell [L 0.25 attack 4 hold 10 release 40 + H 0.20 hold 4]
+[2026.11.28-11.56.52:646][ 80]LogSunturn: rumble: on (low 0.00, high 0.20) via PlayDynamicForceFeedback
+[2026.11.28-11.56.52:682][ 85]LogSunturn: rumble page: delivered high 34.2 ms (5 frames) at 146 fps, item 46
+[2026.11.28-11.56.52:936][122]LogSunturn: rumble page: delivered low 283.3 ms (41 frames) at 145 fps, item 46
+[2026.11.28-11.56.52:936][122]LogSunturn: rumble: off after 42 ticks (peak low 0.25, high 0.20): levels 0
+[2026.11.28-11.56.53:692][231]LogSunturn: rumble page: item 47: Bağ bonusu: kusursuz çakma, 6. halka (tavanda: +0.10 H, +0.08 L) / Link bonus: plant, perfect, at link 6 (at the cap: +0.10 H, +0.08 L) [H 0.40 + 0.10 hold 5 + L 0.38 + 0.08 hold 10 release 6]
+[2026.11.28-11.56.53:698][232]LogSunturn: rumble: on (low 0.46, high 0.50) via PlayDynamicForceFeedback
+[2026.11.28-11.56.53:739][238]LogSunturn: rumble page: delivered high 42.1 ms (6 frames) at 142 fps, item 47
+[2026.11.28-11.56.53:821][250]LogSunturn: rumble page: delivered low 122.2 ms (18 frames) at 147 fps, item 48
+[2026.11.28-11.56.53:822][250]LogSunturn: rumble: off after 18 ticks (peak low 0.46, high 0.50): levels 0
+[2026.11.28-11.56.54:421][335]LogSunturn: rumble page: item 48: Karaltı, yanlış saat (soğuk cevap) / Karalti, wrong hour (the cold answer) [H 0.16 hold 6]
+[2026.11.28-11.56.54:429][336]LogSunturn: rumble: on (low 0.00, high 0.16) via PlayDynamicForceFeedback
+[2026.11.28-11.56.54:479][343]LogSunturn: rumble page: delivered high 50.3 ms (7 frames) at 139 fps, item 49
+[2026.11.28-11.56.54:479][343]LogSunturn: rumble: off after 7 ticks (peak low 0.00, high 0.16): levels 0
+[2026.11.28-11.56.55:074][430]LogSunturn: rumble page: item 49: Karaltı kaldırıldı (örtü açılır) / Karalti lifted (unveil) [L swell 0 -> 0.22 over 30, release 30; no H]
+[2026.11.28-11.56.55:217][451]LogSunturn: rumble: on (low 0.12, high 0.00) via PlayDynamicForceFeedback
+[2026.11.28-11.56.55:450][485]LogSunturn: rumble page: delivered low 232.0 ms (34 frames) at 147 fps, item 49
+[2026.11.28-11.56.55:451][485]LogSunturn: rumble: off after 34 ticks (peak low 0.22, high 0.00): levels 0
+[2026.11.28-11.56.56:172][590]LogSunturn: rumble page: item 50: Karaltı uzanır (önceden haber) / Karalti reaches (telegraph) [H 0.14 hold 4 at the lean]
+[2026.11.28-11.56.56:179][591]LogSunturn: rumble: on (low 0.00, high 0.14) via PlayDynamicForceFeedback
+[2026.11.28-11.56.56:213][596]LogSunturn: rumble page: delivered high 33.9 ms (5 frames) at 147 fps, item 51
+[2026.11.28-11.56.56:213][596]LogSunturn: rumble: off after 5 ticks (peak low 0.00, high 0.14): levels 0
+[2026.11.28-11.56.56:808][682]LogSunturn: rumble page: item 51: Karaltı ateşine kapanır / Karalti closes on her fire [L 0.45 hold 10 release 10, no H]
+[2026.11.28-11.56.56:815][683]LogSunturn: rumble: on (low 0.45, high 0.00) via PlayDynamicForceFeedback
+[2026.11.28-11.56.56:967][705]LogSunturn: rumble page: delivered low 151.4 ms (22 frames) at 145 fps, item 51
+[2026.11.28-11.56.56:969][705]LogSunturn: rumble: off after 22 ticks (peak low 0.45, high 0.00): levels 0
+[2026.11.28-11.56.57:574][793]LogSunturn: rumble page: item 52: Karaltı sakinleşti (örnek; asla zafer değil) / Karalti calmed (an example; never a victory) [authored per person, no stronger than L 0.30, a swell: example L swell 0 -> 0.30 over 60, release 60]
+[2026.11.28-11.56.57:771][822]LogSunturn: rumble: on (low 0.12, high 0.00) via PlayDynamicForceFeedback
+[2026.11.28-11.56.58:381][909]LogSunturn: rumble page: delivered low 608.7 ms (87 frames) at 143 fps, item 52
+[2026.11.28-11.56.58:381][909]LogSunturn: rumble: off after 87 ticks (peak low 0.30, high 0.00): levels 0
+[2026.11.28-11.56.59:174][ 21]LogSunturn: rumble page: item 53: Yuva: çakma / Socket plant [L 0.30 hold 8]
+[2026.11.28-11.56.59:181][ 22]LogSunturn: rumble: on (low 0.30, high 0.00) via PlayDynamicForceFeedback
+[2026.11.28-11.56.59:243][ 31]LogSunturn: rumble page: delivered low 62.4 ms (9 frames) at 144 fps, item 54
+[2026.11.28-11.56.59:243][ 31]LogSunturn: rumble: off after 9 ticks (peak low 0.30, high 0.00): levels 0
+[2026.11.28-11.56.59:842][117]LogSunturn: rumble page: item 54: Yuva: başlık açılır / Socket: hood open [H 0.15 hold 4]
+[2026.11.28-11.56.59:850][118]LogSunturn: rumble: on (low 0.00, high 0.15) via PlayDynamicForceFeedback
+[2026.11.28-11.56.59:882][122]LogSunturn: rumble page: delivered high 32.5 ms (4 frames) at 123 fps, item 55
+[2026.11.28-11.56.59:883][122]LogSunturn: rumble: off after 4 ticks (peak low 0.00, high 0.15): levels 0
+[2026.11.28-11.57.00:476][203]LogSunturn: rumble page: item 55: Yuva basıncı (yarım saniyede bir nabız, 0.10 → 0.30) / Socket pressure (a pulse every 0.5 s, 0.10 -> 0.30) [a pulse every 0.5 s: L 0.10 rising to 0.30 by the press time, hold 8, release 6 (five pulses)]
+[2026.11.28-11.57.00:980][277]LogSunturn: rumble: on (low 0.15, high 0.00) via PlayDynamicForceFeedback
+[2026.11.28-11.57.01:055][288]LogSunturn: rumble page: delivered low 73.7 ms (11 frames) at 149 fps, item 55
+[2026.11.28-11.57.01:055][288]LogSunturn: rumble: off after 11 ticks (peak low 0.15, high 0.00): levels 0
+[2026.11.28-11.57.01:478][350]LogSunturn: rumble: on (low 0.20, high 0.00) via PlayDynamicForceFeedback
+[2026.11.28-11.57.01:565][363]LogSunturn: rumble page: delivered low 88.5 ms (13 frames) at 147 fps, item 55
+[2026.11.28-11.57.01:566][363]LogSunturn: rumble: off after 13 ticks (peak low 0.20, high 0.00): levels 0
+[2026.11.28-11.57.01:977][420]LogSunturn: rumble: on (low 0.25, high 0.00) via PlayDynamicForceFeedback
+[2026.11.28-11.57.02:072][433]LogSunturn: rumble page: delivered low 93.7 ms (13 frames) at 139 fps, item 55
+[2026.11.28-11.57.02:072][433]LogSunturn: rumble: off after 13 ticks (peak low 0.25, high 0.00): levels 0
+[2026.11.28-11.57.02:480][488]LogSunturn: rumble: on (low 0.30, high 0.00) via PlayDynamicForceFeedback
+[2026.11.28-11.57.02:582][501]LogSunturn: rumble page: delivered low 100.2 ms (13 frames) at 130 fps, item 55
+[2026.11.28-11.57.02:582][501]LogSunturn: rumble: off after 13 ticks (peak low 0.30, high 0.00): levels 0
+[2026.11.28-11.57.03:187][587]LogSunturn: rumble page: item 56: Kusursuz tutuş tıkı / Perfect hold click [H 0.35 hold 4]
+[2026.11.28-11.57.03:193][588]LogSunturn: rumble: on (low 0.00, high 0.35) via PlayDynamicForceFeedback
+[2026.11.28-11.57.03:226][593]LogSunturn: rumble page: delivered high 33.3 ms (5 frames) at 150 fps, item 57
+[2026.11.28-11.57.03:227][593]LogSunturn: rumble: off after 5 ticks (peak low 0.00, high 0.35): levels 0
+[2026.11.28-11.57.03:825][678]LogSunturn: rumble page: item 57: Yuva bırakışı (sıradan) / Socket release (ordinary) [L 0.45 hold 10 release 10 + H 0.30 hold 4]
+[2026.11.28-11.57.03:833][679]LogSunturn: rumble: on (low 0.45, high 0.30) via PlayDynamicForceFeedback
+[2026.11.28-11.57.03:865][683]LogSunturn: rumble page: delivered high 29.5 ms (4 frames) at 136 fps, item 57
+[2026.11.28-11.57.03:981][699]LogSunturn: rumble page: delivered low 147.5 ms (20 frames) at 136 fps, item 57
+[2026.11.28-11.57.03:981][699]LogSunturn: rumble: off after 20 ticks (peak low 0.45, high 0.30): levels 0
+[2026.11.28-11.57.04:587][779]LogSunturn: rumble page: item 58: Bölümün aksiyon doruğu / The chapter's action peak [L 0.75 attack 1 hold 14 release 12 + H 0.55 hold 6]
+[2026.11.28-11.57.04:595][780]LogSunturn: rumble: on (low 0.75, high 0.55) via PlayDynamicForceFeedback
+[2026.11.28-11.57.04:648][787]LogSunturn: rumble page: delivered high 52.0 ms (7 frames) at 135 fps, item 58
+[2026.11.28-11.57.04:803][808]LogSunturn: rumble page: delivered low 208.4 ms (28 frames) at 134 fps, item 58
+[2026.11.28-11.57.04:803][808]LogSunturn: rumble: off after 28 ticks (peak low 0.75, high 0.55): levels 0
+[2026.11.28-11.57.05:416][892]LogSunturn: rumble page: item 59: Nefes verişi (3 halka ya da daha çok) / Breath exhale (3 links or more) [L 0.25 hold 8 release 24]
+[2026.11.28-11.57.05:424][893]LogSunturn: rumble: on (low 0.25, high 0.00) via PlayDynamicForceFeedback
+[2026.11.28-11.57.05:597][918]LogSunturn: rumble page: delivered low 171.9 ms (25 frames) at 145 fps, item 59
+[2026.11.28-11.57.05:597][918]LogSunturn: rumble: off after 25 ticks (peak low 0.25, high 0.00): levels 0
+[2026.11.28-11.57.06:278][ 13]LogSunturn: rumble page: item 60: Birine çarpmak: titreşim yok / Bumping a person: nothing [nothing]
+[2026.11.28-11.57.07:381][164]LogSunturn: rumble page: item 61: Kavuşma (örnek) / A reunion (an example) [authored per person, below L 0.75: example L swell 0 -> 0.50 over 60, hold 30, release 90]
+[2026.11.28-11.57.07:505][181]LogSunturn: rumble: on (low 0.12, high 0.00) via PlayDynamicForceFeedback
+[2026.11.28-11.57.08:715][351]LogSunturn: rumble page: delivered low 1212.4 ms (170 frames) at 140 fps, item 61
+[2026.11.28-11.57.08:715][351]LogSunturn: rumble: off after 170 ticks (peak low 0.50, high 0.00): levels 0
+[2026.11.28-11.57.09:481][459]LogSunturn: rumble page: item 62: Saklı doruk (oyunda bir kez) / The reserved peak (once in the game) [L 0.9 swell over 60, hold 30, release 90]
+[2026.11.28-11.57.09:551][469]LogSunturn: rumble: on (low 0.12, high 0.00) via PlayDynamicForceFeedback
+[2026.11.28-11.57.10:888][659]LogSunturn: rumble page: delivered low 1338.2 ms (190 frames) at 142 fps, item 62
+[2026.11.28-11.57.10:888][659]LogSunturn: rumble: off after 190 ticks (peak low 0.90, high 0.00): levels 0
+[2026.11.28-11.57.11:581][759]LogSunturn: rumble page: item 63: F: saatin tıkırtısı (saniyede bir) / F: the clock ticking (once a second) [H 0.15 hold 4 once a second (four ticks)]
+[2026.11.28-11.57.11:587][760]LogSunturn: rumble: on (low 0.00, high 0.15) via PlayDynamicForceFeedback
+[2026.11.28-11.57.11:624][765]LogSunturn: rumble page: delivered high 34.7 ms (5 frames) at 144 fps, item 63
+[2026.11.28-11.57.11:624][765]LogSunturn: rumble: off after 5 ticks (peak low 0.00, high 0.15): levels 0
+[2026.11.28-11.57.12:585][902]LogSunturn: rumble: on (low 0.00, high 0.15) via PlayDynamicForceFeedback
+[2026.11.28-11.57.12:623][908]LogSunturn: rumble page: delivered high 38.2 ms (6 frames) at 157 fps, item 63
+[2026.11.28-11.57.12:623][908]LogSunturn: rumble: off after 6 ticks (peak low 0.00, high 0.15): levels 0
+[2026.11.28-11.57.13:588][ 45]LogSunturn: rumble: on (low 0.00, high 0.15) via PlayDynamicForceFeedback
+[2026.11.28-11.57.13:618][ 49]LogSunturn: rumble page: delivered high 29.8 ms (4 frames) at 134 fps, item 63
+[2026.11.28-11.57.13:619][ 49]LogSunturn: rumble: off after 4 ticks (peak low 0.00, high 0.15): levels 0
+[2026.11.28-11.57.14:588][187]LogSunturn: rumble: on (low 0.00, high 0.15) via PlayDynamicForceFeedback
+[2026.11.28-11.57.14:622][192]LogSunturn: rumble page: delivered high 33.5 ms (5 frames) at 149 fps, item 64
+[2026.11.28-11.57.14:623][192]LogSunturn: rumble: off after 5 ticks (peak low 0.00, high 0.15): levels 0
+[2026.11.28-11.57.15:214][278]LogSunturn: rumble page: item 64: F: dedenin feneri: hiçbir şey / F: grandfather's lantern: nothing at all [nothing at all]
+[2026.11.28-11.57.51:292][363]LogSunturn: rumble page: item 1: Ağır motor tek başına 0,10 / Low motor (heavy) alone at 0.10 [L 0.10 hold 120]
+[2026.11.28-11.57.51:292][363]LogSunturn: rumble: on (low 0.10, high 0.00) via PlayDynamicForceFeedback
+[2026.11.28-11.57.52:294][506]LogSunturn: rumble page: delivered low 1006.4 ms (143 frames) at 142 fps, item 1
+[2026.11.28-11.57.52:295][506]LogSunturn: rumble: off after 143 ticks (peak low 0.10, high 0.00): levels 0
+[2026.11.28-11.57.55:710][  0]LogSunturn: rumble page: item 10: İnce motor tek başına 0,10 / High motor (thin) alone at 0.10 [H 0.10 hold 120]
+[2026.11.28-11.57.55:710][  0]LogSunturn: rumble: on (low 0.00, high 0.10) via PlayDynamicForceFeedback
+[2026.11.28-11.57.56:706][144]LogSunturn: rumble page: delivered high 998.3 ms (144 frames) at 144 fps, item 10
+[2026.11.28-11.57.56:706][144]LogSunturn: rumble: off after 144 ticks (peak low 0.00, high 0.10): levels 0
+[2026.11.28-11.57.58:713][423]LogSunturn: rumble page: item 9: Ağır motor tek başına 0,90 / Low motor (heavy) alone at 0.90 [L 0.90 hold 120]
+[2026.11.28-11.57.58:714][423]LogSunturn: rumble: on (low 0.90, high 0.00) via PlayDynamicForceFeedback
+[2026.11.28-11.57.58:888][446]LogSunturn: rumble: off after 22 ticks (peak low 0.90, high 0.00): end of play

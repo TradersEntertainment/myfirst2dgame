@@ -1,0 +1,69 @@
+# Sunturn - the feel lab strip (his laboratuvari): a record. Format 1.
+#
+# Plain text, one item per line; '#' starts a comment (to the end of the line); blank lines are
+# ignored. Steps are the body's fixed steps of 1/120 s (st::step_body), numbered from 0.
+#   sunturn_feel_replay 1          format and version (first line that is not a comment)
+#   strip defaults                 the strip: stdemo::default_strip() (== probe_feel.json "collision")
+#   session <word>                 "script", or when the owner's session began
+#   feel <digest>                  feel_text_hash of feel.json at the start (information only)
+#   preset <keys>                  the blind choices at the start: '<run-up>+<length>' (1 or 2, then
+#                                  3, 4 or 5; the lab starts on 1+4), or '-' for none
+#   start <x> <y>                  her feet at the start (st::place_body)
+#   tunes <n>                      then n lines 'tune <key> <value>': the numbers at the start are
+#                                  st::feel_defaults() with these fields changed
+#   counts <steps> <marks> <events> <retunes>
+#   in <n> <move> <buttons>        the next n steps all get this input; buttons: w walk, d down,
+#                                  J / j jump pressed / held, S / s strike, C / c cap, H / h hands,
+#                                  P the press came from the pad, '-' none (in this order)
+#   ev <step> <kind> <detail> <speed> <x> <y> <segment>
+#                                  a body event of that step, in order (st::BodyEvents)
+#   retune <at> <preset> <n>       after <at> steps (and the marks there) the numbers become
+#                                  st::feel_defaults() with the n 'tune' lines that follow; <preset>
+#                                  is the choices from then on (every switch of keys 1-5, and F5)
+#   mark <at> <name> <digest>      a capture point after <at> steps and stdemo::lab_digest there
+#   end <steps> <digest>           the last line: the step count and the final digest
+# Numbers: a float is a small integer ("0", "1", "-1") or its IEEE-754 bit pattern written as
+# 'x' and 8 hex digits, as in the light maquette's records (st_demo_replay.h), so it reads back bit
+# for bit; digests are 16 hex digits. Read by Shell/Demo/st_feel_lab.cpp (parse_feel_record);
+# natively: native/demo feel_tool replay <file>; in the engine: -SunturnProbeFile=probe_feel
+# -SunturnDemoReplay=<file>.
+
+sunturn_feel_replay 1
+strip defaults
+session 2026.11.28-14.58.39
+feel acb8fd9010f60909
+preset 1+4
+start x41f33333 0
+tunes 0
+counts 29297 25 2 0
+mark 0 session_start efa5ee5a60f9ba33
+in 29053 0 -
+mark 1200 t10s 9cd4a3c4a3adb7f3
+mark 2400 t20s ea79e8503a55af83
+mark 3600 t30s cc63d033b8cfba97
+mark 4800 t40s 689b47667ce7dc1f
+mark 6000 t50s b83451c008137d2f
+mark 7200 t60s 02b93cff4e7952a3
+mark 8400 t70s ef70e1b17ca6a7b3
+mark 9600 t80s 1e609d4202427c03
+mark 10800 t90s e032749c7235589f
+mark 12000 t100s 15c5dfc32686b497
+mark 13200 t110s 4b4fd22f723c8017
+mark 14400 t120s d32a5da3efc945a3
+mark 15600 t130s 35e1297c9ac22a83
+mark 16800 t140s 8b8a260aa0493573
+mark 18000 t150s f1f4b084332c96e7
+mark 19200 t160s 1bcd33477a952c07
+mark 20400 t170s d5cf466d38bc664f
+mark 21600 t180s 61be4422fa4d1813
+mark 22800 t190s da147857e9fe9dc3
+mark 24000 t200s caf079c95657ded3
+mark 25200 t210s 34a114649ed9c9df
+mark 26400 t220s 5da24a1616e5de0f
+mark 27600 t230s 9dadd060ecbfe547
+mark 28800 t240s 8b68568e93567193
+in 1 0 J
+ev 29053 took_off 0 x4073fa65 x41f33333 0 -1
+in 243 0 -
+ev 29098 landed 0 x4080096b x41f33333 0 3
+end 29297 1f7c22db40ba9197
