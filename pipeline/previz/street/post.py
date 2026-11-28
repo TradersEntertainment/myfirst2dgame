@@ -67,14 +67,22 @@ def grade(exr, out, light, Lx):
     lvl = float(np.percentile(sky_px.mean(-1), 30)) if sky_px.size else float(rgb.mean())
     fogrgb = fc / max(fc.mean(), 1e-6) * lvl * F.get('level', 0.85)
     rgb = rgb * T[..., None] + fogrgb * (1 - T[..., None])
-    # ---- the sky's colour toward the sun's side (the model is right but the frame faces north)
+    # ---- the sky's colour toward the sun's side (the model is right, but the frame faces north and a
+    #      painter's sky is graded): lighter and warmer low on the sun's side, deeper and cooler upward
     st = Lx.get('sky_tint', {})
     if st:
         key = 'low_left' if 'low_left' in st else 'low_right'
         side = (1 - xx) if key == 'low_left' else xx
-        wgt = np.clip(side, 0, 1) ** 1.6 * np.clip(yy * 1.6, 0, 1) ** 1.2 * st['amt']
+        low = np.clip((yy - 0.0) / 0.45, 0, 1)                    # 0 at the top, 1 from 45 % down
+        wgt = np.clip(side, 0, 1) ** 1.4 * low ** 1.3 * st['amt']
         tint = lin(st[key]) / lin(st[key]).mean()
-        skyrgb = rgb * (1 - wgt[..., None]) + rgb * tint[None, None, :] * wgt[..., None]
+        up = 1.0 - st.get('top_dark', 0.35) * (1 - low) ** 1.5
+        cool = lin(st.get('top_hex', '#8FA2C8'))
+        cool = cool / cool.mean()
+        cw = (1 - low) ** 2 * st.get('top_amt', 0.25)
+        skyrgb = rgb * up[..., None]
+        skyrgb = skyrgb * (1 - cw[..., None]) + skyrgb * cool[None, None, :] * cw[..., None]
+        skyrgb = skyrgb * (1 - wgt[..., None]) + skyrgb * tint[None, None, :] * (1 + 0.4 * wgt[..., None]) * wgt[..., None]
         rgb = np.where(sky[..., None], skyrgb, rgb)
     # ---- exposure + curve
     x = rgb * Lx['exposure']

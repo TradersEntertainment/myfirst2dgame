@@ -34,6 +34,7 @@ def piece(pid, name, pos, yaw=0.0, scale=1.0, unique=False):
         _SRC[pid] = dst.objects[0]
         ob = _SRC[pid]
         bpy.context.scene.collection.objects.link(ob)
+        grade_material(ob, *GRADE.get(pid, GRADE['default']))
     else:
         ob = _SRC[pid].copy()
         bpy.context.scene.collection.objects.link(ob)
@@ -43,6 +44,34 @@ def piece(pid, name, pos, yaw=0.0, scale=1.0, unique=False):
     s = (scale, scale, scale) if isinstance(scale, (int, float)) else tuple(scale)
     ob.matrix_world = Matrix.Translation(S2B(pos)) @ Matrix.Rotation(math.radians(yaw), 4, 'Z') @ Matrix.Diagonal((*s, 1.0))
     return ob
+
+
+# the generated albedo carries daylight (delit, but bright and saturated): (saturation, value) per piece
+GRADE = {
+    'default': (0.8, 0.78),
+    'env_olive_tree': (0.7, 0.55),
+    'env_cypress': (0.6, 0.45),
+    'env_house_cumba': (0.85, 0.8),
+    'sat_shop_clock': (0.7, 0.85),
+    'cmn_street_cat_loaf': (0.9, 0.8),
+    'v2_street_cat': (0.9, 0.8),
+    'env_moped': (0.85, 0.8),
+}
+
+
+def grade_material(ob, sat, val):
+    for m in ob.data.materials:
+        if not m or not m.node_tree:
+            continue
+        nt = m.node_tree
+        for n in list(nt.nodes):
+            if n.bl_idname == 'ShaderNodeBsdfPrincipled' and n.inputs['Base Color'].is_linked:
+                l = n.inputs['Base Color'].links[0]
+                hsv = nt.nodes.new('ShaderNodeHueSaturation')
+                hsv.inputs['Saturation'].default_value = sat
+                hsv.inputs['Value'].default_value = val
+                nt.links.new(l.from_socket, hsv.inputs['Color'])
+                nt.links.new(hsv.outputs['Color'], n.inputs['Base Color'])
 
 
 # ------------------------------------------------------------------------------------------------
@@ -384,8 +413,9 @@ def cut_window(ob, rect, depth=(0.015, 0.9), ny=-0.2):
     x0, z0, x1, z1 = rect
     m = ((ce[:, 0] > x0) & (ce[:, 0] < x1) & (ce[:, 2] > z0) & (ce[:, 2] < z1)
          & (ce[:, 1] > depth[0]) & (ce[:, 1] < depth[1]) & (nr[:, 1] < ny))
+    yl = float(np.median(ce[m, 1])) if m.any() else None
     delete_faces(ob, m)
-    return int(m.sum())
+    return int(m.sum()), yl
 
 
 def glow_panes(ob, region, name, rule='pale'):
@@ -477,8 +507,8 @@ def room(name, win_S, size_S, wall_hex, light, curtain=None, shelf=True, seed=0)
         ld.shadow_soft_size = light.get('radius', 0.15)
         lo = bpy.data.objects.new(name + '_lamp', ld)
         bpy.context.scene.collection.objects.link(lo)
-        lx = light.get('x', (X0 + X1) / 2 + rng.uniform(-0.4, 0.4))
-        lo.location = S2B((lx, Y1 - 0.25, Z0 + dep * light.get('zfrac', 0.55)))
+        lx = light.get('x', (X0 + X1) / 2 + rng.uniform(-0.25, 0.25))
+        lo.location = S2B((lx, Y1 - 0.2, Z0 + dep * light.get('zfrac', 0.55)))
         obs.append(lo)
     return obs
 
@@ -541,4 +571,23 @@ def leaves(name, n, xr, zr, y=0.012, seed=5, size=(0.07, 0.14)):
     ob = bpy.data.objects.new(name, me)
     bpy.context.scene.collection.objects.link(ob)
     me.materials.append(m)
+    return ob
+
+
+def puddle(name, c, r, mat, seed=0, n=24):
+    """A shallow puddle: an irregular flat ellipse 4 mm above the cobbles."""
+    rng = random.Random(seed)
+    bm = bmesh.new()
+    vs = []
+    for i in range(n):
+        t = i / n * 2 * math.pi
+        k = 0.75 + 0.25 * math.sin(3 * t + rng.uniform(0, 6)) + rng.uniform(-0.08, 0.08)
+        vs.append(bm.verts.new(S2B((c[0] + r[0] * k * math.cos(t), 0.004, c[1] + r[1] * k * math.sin(t)))))
+    bm.faces.new(vs)
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me)
+    bm.free()
+    ob = bpy.data.objects.new(name, me)
+    bpy.context.scene.collection.objects.link(ob)
+    me.materials.append(mat)
     return ob

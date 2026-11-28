@@ -26,14 +26,14 @@ from . import common as C
 # ------------------------------------------------------------------------------------------------
 LIGHTS = {
     'gurup': dict(
-        sky_strength=0.55,            # the street sits in the hill's shadow: less of the sky reaches it
+        sky_strength=0.4,            # the street sits in the hill's shadow: less of the sky reaches it
         sun_hex='#FF8F5E', sun_lux=2600.0, sun_angle=0.55,
-        occluder=(9.5, 0.145),        # western houses/hill: top height = a + b * z (S), at x = -120
-        exposure=1.0 / 150.0, sky_cam=0.35,
+        occluder=(10.5, 0.14),        # western houses/hill: top height = a + b * z (S), at x = -120
+        exposure=1.0 / 200.0, sky_cam=0.35,
         lamps_on=True, windows='dusk', lantern=True, smoke=True,
         fog=dict(density=0.0028, start=24.0, hex='#C9A898', top_hex='#8E9AB0', level=0.8),
         grade=dict(shadow='#2B2A3C', shadow_amt=0.12, high='#FFE9D2', high_amt=0.06, sat=0.95, contrast=1.06),
-        sky_tint=dict(low_left='#F2B48A', amt=0.35),
+        sky_tint=dict(low_left='#F79A6A', amt=0.85, top_hex='#6F80BC', top_amt=0.45, top_dark=0.55),
     ),
     'varis': dict(
         sky_strength=1.0,
@@ -42,7 +42,7 @@ LIGHTS = {
         lamps_on=True, windows='dawn', lantern=True, smoke=False,
         fog=dict(density=0.004, start=24.0, hex='#5B6A80', top_hex='#3A465A', level=0.8),
         grade=dict(shadow='#1B2230', shadow_amt=0.1, high='#F2F4FF', high_amt=0.03, sat=0.9, contrast=1.04),
-        sky_tint=dict(low_right='#7E8FA6', amt=0.2),
+        sky_tint=dict(low_right='#9AA6B8', amt=0.35, top_hex='#6E7EA0', top_amt=0.2, top_dark=0.5),
     ),
 }
 
@@ -99,8 +99,10 @@ def build_scene(light, args):
     g = B.quad('lane', [(-40, 0, -14), (40, 0, -14), (40, 0, 5.2), (-40, 0, 5.2)], cob)
     kerb_m = B.mat_simple('kerb', '#7D776E', 0.8)
     B.box('kerb', (0.0, 0.06, 2.0), (80, 0.12, 0.9), kerb_m)
-    gut = B.mat_simple('gutter', '#2E2C2A', 0.08)
-    B.box('gutter', (0.0, 0.004, 1.22), (80, 0.01, 0.22), gut)
+    gut = B.mat_simple('gutter', '#262422', 0.06)
+    B.box('gutter', (0.0, 0.004, 1.25), (80, 0.01, 0.34), gut)
+    for i, (px, pz, rx, rz) in enumerate(((-2.6, -1.2, 1.1, 0.35), (1.9, 0.3, 0.7, 0.22), (5.8, -3.0, 1.4, 0.45))):
+        B.puddle('puddle%d' % i, (px, pz), (rx, rz), gut, seed=i)
     B.leaves('leaves', 420, (-11.0, 11.0), (-5.5, 1.5), seed=5)
     B.leaves('leaves_kerb', 160, (-11.0, 11.0), (1.45, 2.45), y=0.125, seed=9)
     crate_m = B.mat_simple('crate', '#7A5A3A', 0.8)
@@ -229,6 +231,10 @@ def windows_and_lamps(bpy, B, L, obs, fx, Lx, light):
 
     def cut(obname, rect_local):
         ob = obs[obname]
+        if len(rect_local) == 5 and rect_local[4] == 'bay':   # the pane stands in front of the main front plane
+            return B.cut_window(ob, rect_local[:4], depth=(-1.6, -0.05))
+        if len(rect_local) == 5:                                # flush with the front (a rolling shutter)
+            return B.cut_window(ob, rect_local[:4], depth=(-0.4, 0.9))
         return B.cut_window(ob, rect_local)
 
     def piece_xy(obname, lx, lz):
@@ -241,34 +247,37 @@ def windows_and_lamps(bpy, B, L, obs, fx, Lx, light):
     if dusk:
         wins += [
             ('cumba', (-1.78, 3.78, -0.82, 5.02), '#E8C9A0', dict(hex='#FFB466', watts=14000), ('r', 0.35, '#E9D7B8'), 0.0),
-            ('grocer', (-1.15, 0.45, 2.3, 1.75), '#D9DED8', None, None, 0.0),       # shutter half up: the shop
+            ('grocer', (-1.15, 0.45, 2.3, 1.75, 'flush'), '#D9DED8', None, None, 0.0),       # shutter half up: the shop
+            ('cumba', (0.82, 3.68, 1.62, 5.02, 'bay'), '#E6C08E', dict(hex='#FFA858', watts=12000), ('l', 0.3, '#E2CDB0'), 0.0),
+            ('stone', (-2.75, 4.25, -1.75, 5.85), '#3A4660', None, ('l', 0.3, '#B9C4D8'), 0.0),   # television
+            ('stone', (1.55, 4.25, 2.55, 5.85), '#E9CFA8', dict(hex='#FFB870', watts=11000), ('r', 0.3, '#D8C3A3'), 0.0),
             ('teahouse', (-2.95, 0.35, 2.95, 3.35), '#D6B58C', dict(hex='#FFC27A', watts=22000), None, 0.0),
-            ('plaster', (-3.05, 3.85, -2.15, 5.05), '#3A4660', None, ('l', 0.3, '#B9C4D8'), 0.0),   # television
-            ('plaster', (1.35, 3.85, 2.25, 5.05), '#E2C29A', dict(hex='#FFAE5E', watts=9000), ('l', 0.45, '#F0DCC0'), 0.0),
-            ('stone', (-2.75, 4.25, -1.75, 5.85), '#E9CFA8', dict(hex='#FFB870', watts=11000), ('r', 0.3, '#D8C3A3'), 0.0),
         ]
     wins += [
-        ('bakery', (-1.45, 0.92, -0.42, 2.25), '#EBD3A8', dict(hex='#FFC680', watts=16000), None, 0.75),
-        ('bakery', (0.58, 0.92, 1.55, 2.25), '#EBD3A8', dict(hex='#FFC680', watts=16000), None, 0.75),
+        ('bakery', (-1.45, 0.92, -0.42, 2.25), '#EBD3A8', dict(hex='#FFC680', watts=16000), None, 0.45),
+        ('bakery', (0.58, 0.92, 1.55, 2.25), '#EBD3A8', dict(hex='#FFC680', watts=16000), None, 0.45),
     ]
     for k, (obn, rect, wall, li, curt, frost) in enumerate(wins):
-        n = cut(obn, rect)
+        n, yl = cut(obn, rect)
+        rect = rect[:4]
         ob = obs[obn]
+        print('[street] window %s %s: %d faces cut, pane y %s' % (obn, rect, n, yl), flush=True)
         # S rectangle of the opening
         ax, ay, az = piece_xy(obn, rect[0], rect[1])
         bx, by, bz = piece_xy(obn, rect[2], rect[3])
         x0, x1 = min(ax, bx), max(ax, bx)
         y0, y1 = min(ay, by), max(ay, by)
-        zf = az + 0.12
+        zf = (ob.matrix_world @ Vector((0, yl, 0))).y + 0.1 if yl is not None else az + 0.12
+        free = free_depth(bpy, B, (x0, y0, x1, y1), zf)
         if obn == 'grocer':
             # the shop: deep, shelves of tins and crates, a cold fluorescent tube on the ceiling
-            objs = B.room('shop', (x0, y0, x1, y1, zf), (0.5, 3.0), wall, None, None, shelf=True, seed=11)
+            objs = B.room('shop', (x0, y0, x1, y1, zf), (0.5, free), wall, None, None, shelf=True, seed=11)
             sh = B.mat_simple('shop_shelf', '#6E6A5E', 0.6)
             for j in range(3):
-                B.box('shop_shelf_%d' % j, ((x0 + x1) / 2, y0 + 0.35 + j * 0.45, zf + 2.85), (x1 - x0 + 0.6, 0.03, 0.35), sh)
+                B.box('shop_shelf_%d' % j, ((x0 + x1) / 2, y0 + 0.35 + j * 0.45, zf + free - 0.2), (x1 - x0 + 0.6, 0.03, 0.35), sh)
                 for q in range(int((x1 - x0) / 0.22)):
                     c = rng_choice(['#B33A2A', '#E0C14A', '#3C6E9A', '#D8D2C4', '#6E8A3A'], k * 100 + j * 10 + q)
-                    B.box('tin_%d_%d' % (j, q), (x0 - 0.2 + q * 0.23, y0 + 0.45 + j * 0.45, zf + 2.85),
+                    B.box('tin_%d_%d' % (j, q), (x0 - 0.2 + q * 0.23, y0 + 0.45 + j * 0.45, zf + free - 0.2),
                           (0.14, 0.18, 0.14), B.mat_simple('tin_' + c, c, 0.45))
             tube = B.box('fluo', ((x0 + x1) / 2, y1 + 0.55, zf + 1.4), (1.3, 0.04, 0.04), B.mat_emit('fluo', '#E8F4FF', 900.0))
             ld = bpy.data.lights.new('fluo_area', 'AREA')
@@ -281,21 +290,22 @@ def windows_and_lamps(bpy, B, L, obs, fx, Lx, light):
             lo.location = B.S2B(((x0 + x1) / 2, y1 + 0.5, zf + 1.4))
             lo.rotation_euler = (0, 0, 0)            # area lights face -Z (down) by default
             continue
-        if obn == 'plaster' and wall == '#3A4660':
-            objs = B.room('tv', (x0, y0, x1, y1, zf), (0.6, 2.4), '#8C8A86', None, curt, shelf=False, seed=k)
+        if wall == '#3A4660':
+            objs = B.room('tv', (x0, y0, x1, y1, zf), (0.35, free), '#8C8A86', None, curt, shelf=False, seed=k)
             ld = bpy.data.lights.new('tv', 'AREA')
             ld.size = 0.5
             ld.energy = 2500.0
             ld.color = srgb('#6E9CFF')
             lo = bpy.data.objects.new('tv', ld)
             bpy.context.scene.collection.objects.link(lo)
-            lo.location = B.S2B(((x0 + x1) / 2 + 0.3, y0 + 0.4, zf + 2.0))
+            lo.location = B.S2B(((x0 + x1) / 2 + 0.2, y0 + 0.3, zf + free * 0.8))
             lo.rotation_euler = (math.radians(90), 0, 0)   # facing the window (toward -Y in Blender)
             continue
-        objs = B.room('room%d' % k, (x0, y0, x1, y1, zf), (0.6, 2.6 if obn != 'teahouse' else 3.5), wall, li, curt,
-                      shelf=True, seed=k)
+        if li:
+            li = dict(li, zfrac=min(0.5, 0.45 * free) / max(free, 0.3))
+        objs = B.room('room%d' % k, (x0, y0, x1, y1, zf), (0.35, free), wall, li, curt, shelf=True, seed=k)
         if frost > 0:
-            gm = B.mat_glass('steam%d' % k, frost=frost, steam_nits=60.0)
+            gm = B.mat_glass('steam%d' % k, frost=frost, steam_nits=45.0)
             B.quad('pane%d' % k, [(x0, y0, zf - 0.06), (x1, y0, zf - 0.06), (x1, y1, zf - 0.06), (x0, y1, zf - 0.06)], gm)
         elif obn != 'teahouse':
             gm = B.mat_glass('glass%d' % k)
@@ -309,7 +319,7 @@ def windows_and_lamps(bpy, B, L, obs, fx, Lx, light):
         gl.visible_shadow = False
     lx, ly, lz = lamp_ob.matrix_world.translation.x, lamp_ob.matrix_world.translation.z, lamp_ob.matrix_world.translation.y
     if dusk:
-        lamp('lamp_light', (lx, ly + 3.62, lz), 2600.0, '#FFB25C', 0.06)
+        lamp('lamp_light', (lx, ly + 3.36, lz - 0.02), 6000.0, '#FFB25C', 0.06)
     else:
         lamp('lamp_light', (lx, ly + 3.62, lz), 0.0, '#FFB25C', 0.06)   # asleep: the post is not lit at 05:17
     # ---- his lantern by the blue door ---------------------------------------------------------------
@@ -320,9 +330,26 @@ def windows_and_lamps(bpy, B, L, obs, fx, Lx, light):
         gl.data.materials.append(B.mat_emit('lantern_glass', '#FFB860', 380.0))
         gl.visible_shadow = False
     p = lan.matrix_world @ Vector((0.24, 0.0, -0.12))
-    lamp('lantern_light', (p.x, p.z, p.y), 1400.0 if dusk else 300.0, '#FFA94D', 0.04)
+    lamp('lantern_light', (p.x, p.z, p.y), 2600.0 if dusk else 1400.0, '#FFA94D', 0.04)
     # ---- dials with OUR hands at 5:17 -----------------------------------------------------------------
     dial(bpy, B, obs['tower'], centre_local=(0.05, 9.2), r_cover=0.5, r_hand=0.75, scale=1.0)
+
+
+def free_depth(bpy, B, rect, zf, most=3.2):
+    """How deep a room can be behind an opening before the piece's own inner surfaces: the nearest hit of
+    nine rays cast north from just behind the opening (minus a margin), at least 0.5 m."""
+    from mathutils import Vector
+    dg = bpy.context.evaluated_depsgraph_get()
+    sc = bpy.context.scene
+    x0, y0, x1, y1 = rect
+    best = most
+    for fx in (0.2, 0.5, 0.8):
+        for fy in (0.2, 0.5, 0.8):
+            o = B.S2B((x0 + (x1 - x0) * fx, y0 + (y1 - y0) * fy, zf + 0.02))
+            hit, loc, nor, idx, ob, mx = sc.ray_cast(dg, o, Vector((0, 1, 0)), distance=most)
+            if hit:
+                best = min(best, loc.y - o.y)
+    return max(0.5, best - 0.08)
 
 
 def rng_choice(seq, k):
