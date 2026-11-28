@@ -5,12 +5,12 @@
  "checks": [
   {
    "key": "frame.mean_L_night",
-   "value": 0.26597,
+   "value": 0.25708,
    "lo": 0.2,
    "hi": 0.26,
    "bar": "A-4",
    "P": false,
-   "pass": false,
+   "pass": true,
    "note": "",
    "label": "frame mean L"
   },
@@ -27,13 +27,13 @@
   },
   {
    "key": "frame.hue_band_share",
-   "value": 0.52719,
+   "value": 0.55411,
    "lo": null,
    "hi": 0.85,
    "bar": "A-2",
    "P": false,
    "pass": true,
-   "note": "h 253-283 of chromatic px (C > 0.03: 9.8 % of frame)",
+   "note": "h 253-283 of chromatic px (C > 0.03: 9.9 % of frame)",
    "label": "largest 30 deg hue band"
   },
   {
@@ -66,12 +66,12 @@
    "bar": "A-3",
    "P": false,
    "pass": true,
-   "note": "tenths [] (0 = top); median detail 0.0437",
+   "note": "tenths [] (0 = top); median detail 0.0415",
    "label": "dead horizontal tenths"
   },
   {
    "key": "frame.rest_share",
-   "value": 0.05586,
+   "value": 0.05944,
    "lo": 0.3,
    "hi": null,
    "bar": "A-3",
@@ -82,7 +82,7 @@
   },
   {
    "key": "frame.detail_share",
-   "value": 0.71355,
+   "value": 0.69628,
    "lo": null,
    "hi": 0.4,
    "bar": "A-3",
@@ -93,13 +93,13 @@
   },
   {
    "key": "frame.light_chroma_ratio",
-   "value": 1.953,
+   "value": 2.01367,
    "lo": 1.0,
    "hi": null,
    "bar": "A-2",
    "P": false,
    "pass": true,
-   "note": "light C 0.097, elsewhere C 0.050 (p99), estimated: brightest 0.5 % grown 6 px",
+   "note": "light C 0.097, elsewhere C 0.048 (p99), estimated: brightest 0.5 % grown 6 px",
    "label": "light chroma / rest of frame"
   },
   {
@@ -126,8 +126,8 @@
   }
  ],
  "info": [
-  "L mean 0.266  p5 0.071  p98 0.717 · rows 0.17 0.26 0.27 0.20 0.29 0.25 0.21 0.23 0.37 0.41",
-  "columns 0.23 0.26 0.28 0.25 0.29 0.30 0.28 0.25 0.24 0.26 · median chroma of chromatic px 0.034"
+  "L mean 0.257  p5 0.071  p98 0.696 · rows 0.17 0.25 0.26 0.20 0.28 0.24 0.21 0.22 0.36 0.40",
+  "columns 0.23 0.26 0.27 0.25 0.28 0.29 0.27 0.24 0.24 0.25 · median chroma of chromatic px 0.034"
  ],
  "panels": [
   "the frame (letterbox cropped)",
@@ -141,52 +141,52 @@
   "the frame at 320 px wide (x2, nearest)"
  ],
  "data": {
-  "mean_L": 0.26597,
+  "mean_L": 0.25708,
   "p5_L": 0.07116,
-  "p98_L": 0.71714,
+  "p98_L": 0.6956,
   "rows_L": [
-   0.16701,
-   0.25582,
-   0.27139,
-   0.20383,
-   0.29099,
-   0.24873,
-   0.21425,
-   0.23159,
-   0.36598,
-   0.41012
+   0.16536,
+   0.24634,
+   0.26378,
+   0.19816,
+   0.27894,
+   0.23813,
+   0.20529,
+   0.22152,
+   0.3553,
+   0.39799
   ],
   "cols_L": [
-   0.23228,
-   0.26341,
-   0.28417,
-   0.25401,
-   0.29072,
-   0.29857,
-   0.28215,
-   0.25223,
-   0.24418,
-   0.258
+   0.22508,
+   0.25569,
+   0.27369,
+   0.24556,
+   0.28042,
+   0.28883,
+   0.27311,
+   0.24369,
+   0.23552,
+   0.24922
   ],
   "rows_detail": [
-   0.0172,
-   0.04313,
-   0.04054,
-   0.05184,
-   0.07095,
-   0.06665,
-   0.05949,
-   0.05652,
-   0.0456,
-   0.0182
+   0.01679,
+   0.04203,
+   0.03879,
+   0.04942,
+   0.06794,
+   0.06336,
+   0.05631,
+   0.05352,
+   0.04364,
+   0.01773
   ],
-  "median_detail": 0.04371,
+  "median_detail": 0.04153,
   "dead_tenths": [],
   "hue_band": [
    253,
    283
   ],
-  "hue_band_share": 0.52719,
+  "hue_band_share": 0.55411,
   "light_hue_bins": [
    [
     1,
@@ -196,8 +196,8 @@
     8
    ]
   ],
-  "rest": 0.05586,
-  "detail": 0.71355,
+  "rest": 0.05944,
+  "detail": 0.69628,
   "sky_L": 0.16094,
   "sky_share": 0.02359,
   "wall_L": 0.10832,
@@ -207,7 +207,7 @@
    1080
   ],
   "night": true,
-  "light_chroma_ratio": 1.953,
+  "light_chroma_ratio": 2.01367,
   "focal_320": {}
  }
 }
