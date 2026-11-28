@@ -328,6 +328,16 @@ def assemble(ppm, far_w, test=False):
     far_jpg = os.path.join(OUT, pre + 'layer_far_1.jpg')
     P.grade(os.path.join(EXR, pre + 'far.exr'), far_jpg, 'gurup', far_lights(), {})
     far = np.asarray(Image.open(far_jpg).convert('RGB'), np.float32) / 255.0
+    # under the terrace edge (z 8.45, y 3.1) the far camera sees only the mountain's foot and painted sky: the
+    # hill is continued down instead (its last rows stretched, darkening), since a jump can look down there
+    t0_, t1_ = FAR['ty']
+    r0 = int(((t1_ - (3.1 - FAR['y']) / (8.45 + GAME_CAM['dist'])) / (t1_ - t0_)) * far.shape[0]) - 8
+    from scipy.ndimage import gaussian_filter as _gf
+    src = _gf(far[r0 - 24:r0].mean(0), (6, 0))
+    n = far.shape[0] - r0
+    k = np.linspace(1.0, 0.55, n)[:, None, None]
+    far[r0:] = src[None] * k
+    Image.fromarray((np.clip(far, 0, 1) * 255 + 0.5).astype(np.uint8)).save(far_jpg, quality=92)
     D = FAR['depth'] + GAME_CAM['dist']
     t0, t1 = FAR['ty']
     far_rect = (FAR['x'] + OFFSET - FAR['tx'] * D, FAR['x'] + OFFSET + FAR['tx'] * D, FAR['y'] + t0 * D, FAR['y'] + t1 * D)
