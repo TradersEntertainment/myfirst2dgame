@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Gündöndü — arkadaş denemesi</title>
+<meta name="description" content="Erken bir hareket denemesi. Windows için indir, aç, bir cümle yaz.">
+<meta property="og:title" content="Gündöndü — arkadaş denemesi">
+<meta property="og:description" content="Her alev, yakıldığı saati saklar. Erken bir hareket denemesi (Windows).">
+<meta property="og:type" content="website">
+<!-- SITE_URL is filled in when the page's address is known (a link preview needs an absolute address). -->
+<meta property="og:image" content="SITE_URL/paylas.jpg">
+<style>
+  :root { --night:#0e0f15; --ink:#e9e4da; --dim:#a39d92; --amber:#f0b25a; --line:#2a2b35; --card:#161720; }
+  * { box-sizing:border-box; }
+  html { background:var(--night); }
+  body { margin:0; color:var(--ink); font:17px/1.6 "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif; }
+  .hero { position:relative; min-height:62vh; display:flex; align-items:flex-end; overflow:hidden; }
+  .hero img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:38% 62%; }
+  .hero::after { content:""; position:absolute; inset:0;
+    background:linear-gradient(180deg, rgba(14,15,21,.05) 0%, rgba(14,15,21,.25) 45%, rgba(14,15,21,.92) 88%, var(--night) 100%); }
+  .title { position:relative; z-index:1; width:100%; max-width:880px; margin:0 auto; padding:0 20px 26px; }
+  h1 { font:500 clamp(46px, 9vw, 86px)/1 "Cormorant Garamond", "Palatino Linotype", Palatino, Georgia, serif; margin:0 0 8px; letter-spacing:.01em; }
+  .tag { font:italic 400 clamp(19px, 3.2vw, 25px)/1.35 "Cormorant Garamond", "Palatino Linotype", Palatino, Georgia, serif; color:#f3dcb4; margin:0; }
+  main { max-width:880px; margin:0 auto; padding:8px 20px 56px; }
+  .badge { display:inline-block; margin:18px 0 6px; padding:4px 12px; border:1px solid #5a4a2c; border-radius:999px;
+    color:var(--amber); font-size:14px; letter-spacing:.04em; }
+  .get { display:flex; flex-wrap:wrap; align-items:center; gap:14px 22px; margin:14px 0 8px; }
+  a.btn { display:inline-block; background:var(--amber); color:#1b1408; text-decoration:none; font-weight:650;
+    padding:14px 26px; border-radius:10px; font-size:19px; }
+  a.btn:hover, a.btn:focus { background:#ffc670; outline:none; }
+  .get small { color:var(--dim); font-size:15px; }
+  .phone { display:none; margin:10px 0 0; color:#f3dcb4; font-size:15px; }
+  @media (max-width:700px) { .phone { display:block; } }
+  h2 { font:500 27px/1.2 "Cormorant Garamond", "Palatino Linotype", Palatino, Georgia, serif; margin:38px 0 10px; color:#f6efe2; }
+  ol { margin:0; padding-left:22px; } li { margin:6px 0; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px 18px; }
+  table { width:100%; border-collapse:collapse; font-size:16px; }
+  th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); }
+  th { color:var(--dim); font-weight:500; font-size:14px; letter-spacing:.03em; }
+  tr:last-child td { border-bottom:0; }
+  kbd { display:inline-block; min-width:26px; text-align:center; padding:1px 7px; border:1px solid #3a3b47; border-bottom-width:2px;
+    border-radius:6px; background:#1d1e29; font:600 14px/1.5 "Segoe UI", system-ui, sans-serif; color:var(--ink); }
+  .en { color:var(--dim); font-size:14.5px; }
+  .note { color:var(--dim); font-size:15px; }
+  figure { margin:0; } figcaption { color:var(--dim); font-size:14px; padding:8px 2px 0; }
+  footer { max-width:880px; margin:0 auto; padding:18px 20px 44px; color:#77736b; font-size:13.5px; border-top:1px solid var(--line); }
+  .wrap { overflow-x:auto; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <img src="sokak.jpg" alt="Akşamüstü eski bir kasaba sokağı: mavi kapının yanında yanan bir fener.">
+  <div class="title">
+    <h1>Gündöndü</h1>
+    <p class="tag">Her alev, yakıldığı saati saklar.</p>
+  </div>
+</header>
+
+<main>
+  <span class="badge">ARKADAŞ DENEMESİ · çok erken sürüm</span>
+
+  <div class="get">
+    <!-- DOWNLOAD_URL and the size are filled in when the zip is uploaded. -->
+    <a class="btn" href="DOWNLOAD_URL">İndir · Windows</a>
+    <small>Zip dosyası, yaklaşık ZIP_MB MB · sürüm VERSION</small>
+  </div>
+  <p class="phone">Bu bir Windows oyunu. Telefondaysan bu sayfayı bilgisayarında aç.</p>
+
+  <h2>Bu ne?</h2>
+  <p>Yaptığımız oyunun <strong>hareket denemesi</strong>: koşma, zıplama ve sırıkla vurma. Beyaz bir şeritte, gri bir
+  figürle oynanıyor. <strong>Oyunun görüntüsü bu değil</strong>; yukarıdaki resim, hedeflediğimiz görüntüden bir kare.
+  Senden istediğimiz tek şey: on dakika oyna ve elinde nasıl durduğunu söyle.</p>
+  <p class="en">A very early movement test of the game we are making: running, jumping and striking with a pole, on a
+  white strip with a grey figure. Not the look of the game; the picture above is a frame of the look we are aiming for.</p>
+
+  <h2>Nasıl açılır?</h2>
+  <ol>
+    <li><strong>İndir</strong>'e bas. İnen zip dosyasına sağ tıkla → <strong>Tümünü ayıkla</strong>.</li>
+    <li>Açılan klasörde <strong>Sunturn.exe</strong> dosyasına çift tıkla.</li>
+    <li>Windows «Windows bilgisayarınızı korudu» derse: <strong>Ek bilgi</strong> → <strong>Yine de çalıştır</strong>.
+        (Dosya imzasız olduğu için bu uyarı çıkar.)</li>
+    <li>Kapatmak için <kbd>Esc</kbd>.</li>
+  </ol>
+  <p class="note">Gereken: Windows 10 ya da 11 (64 bit) ve DirectX 12 destekli bir ekran kartı. Hiç açılmazsa klasördeki
+  <code>OKU_BENI.txt</code> dosyasına bak.</p>
+
+  <h2>Tuşlar</h2>
+  <div class="card wrap">
+    <table>
+      <tr><th></th><th>Klavye</th><th>Oyun kolu</th></tr>
+      <tr><td>Koş</td><td><kbd>A</kbd> <kbd>D</kbd></td><td>Sol çubuk</td></tr>
+      <tr><td>Yürü</td><td><kbd>Shift</kbd></td><td>Çubuğu az it</td></tr>
+      <tr><td>Zıpla</td><td><kbd>Boşluk</kbd></td><td><kbd>A</kbd></td></tr>
+      <tr><td>Vur</td><td><kbd>J</kbd> ya da sol fare</td><td><kbd>X</kbd></td></tr>
+      <tr><td>Başlık (alevi ört)</td><td><kbd>K</kbd> ya da sağ fare</td><td><kbd>LB</kbd></td></tr>
+      <tr><td>Aşağı</td><td><kbd>S</kbd></td><td>Çubuk aşağı</td></tr>
+      <tr><td>Başa dön</td><td><kbd>E</kbd></td><td><kbd>B</kbd></td></tr>
+    </table>
+  </div>
+  <p class="note">Havadayken <kbd>S</kbd> + <kbd>J</kbd>: sırığı demire çakıp sıçrarsın. Kolun varsa oyunu açmadan önce tak;
+  titreşim yalnızca kolda hissedilir.</p>
+
+  <h2>Oynadıktan sonra</h2>
+  <p>Bir cümle yaz, yeter: <strong>en çok ne hoşuna gitti, nerede takıldın?</strong> Lütfen dosyayı başkasına gönderme;
+  bu sayfanın adresini de paylaşma.</p>
+</main>
+
+<footer>
+  Gündöndü · Sunturn — yapım aşamasında. Unreal Engine ile yapılıyor.
+</footer>
+
+</body>
+</html>
