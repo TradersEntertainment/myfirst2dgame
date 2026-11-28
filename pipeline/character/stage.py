@@ -1831,7 +1831,8 @@ def lights_off_peak(res=(240, 135), hide=()):
     peak = 0.0
     try:
         from PIL import Image
-        peak = float(np.asarray(Image.open(path).convert('RGB'), dtype=np.float64).max() / 255.0)
+        with Image.open(path) as im:                 # read and let go before the file is removed (Windows)
+            peak = float(np.asarray(im.convert('RGB'), dtype=np.float64).max() / 255.0)
         os.remove(path)
     except OSError:
         pass

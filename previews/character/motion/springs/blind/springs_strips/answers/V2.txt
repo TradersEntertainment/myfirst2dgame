@@ -1,0 +1,28 @@
+1. What happens in each picture
+- 1.png: A figure in a long dark coat with a red scarf and a cap runs or lunges to the right, holding a long staff or spear level at hip height in both hands. Over the row the body drops lower and leans further forward, so it reads as a charge that is speeding up or building into an attack. A round gold disc hangs at the front of the coat.
+- 2.png: This is the same charge. The person starts more upright, with a wider stride, then crouches low and pushes forward with the spear held level. In the later frames the body is a little lower and more compact than in picture 1.
+- 3.png: The same person runs to the right at a steady, upright pace. The spear is held horizontally at waist height and the legs take full running strides. This is a steady run, not a lunge.
+- 4.png: This is the same steady run. The posture and spear position are almost the same as in picture 3, but the coat hem is much wider and more active.
+
+2. How the hair and clothing move
+- 1.png: A thin ponytail or tail of hair sticks out behind the head as a stiff little hook and keeps nearly the same curl in every frame. The coat skirt hangs as a fairly solid shape that moves with the legs, with little flare or lag. The scarf ends stay tucked against the chest.
+- 2.png: In the first two frames the coat flares back and the hair streams out behind. After that the hem trails and bunches around the bent legs as the person crouches. The hair stays a thin curl that bobs a bit more than in picture 1. The gold disc swings and sits lower on the coat.
+- 3.png: The hair tail sticks straight back and stays almost horizontal in every frame, like a fixed antenna. The back of the coat lifts a little as a stiff panel, and the gold disc slides, rotates and partly vanishes into the coat (it shows as a half-disc in frames 1-3).
+- 4.png: The coat skirt flares out and swings from side to side with each stride. It lifts and settles in a wave and opens wide behind the legs (strongest around frames 7-8). The hair curls up and bounces more loosely. The gold disc swings with the cloth and fades into the fabric at the ends of the row.
+
+3. What kind of person, and their mood
+It looks like a young fighter or wanderer, perhaps a monk-warrior or ronin-type figure, dressed for travel in a long coat, scarf and cap and carrying a polearm. In pictures 1 and 2 they look determined and aggressive, committed to a charging attack. In pictures 3 and 4 they look focused and in a hurry, running somewhere with purpose rather than in panic.
+
+4. Which one moves more like real hair and cloth
+- 1 vs 2: Picture 2 is more natural. Its coat reacts to the change in speed: it flares at the start, then trails and gathers as the body drops, and the hair lags behind the head. In picture 1 the coat and hair keep nearly the same shape through the whole charge, which feels stiff, like a rubber shell or bent wire, with no follow-through.
+- 3 vs 4: Picture 4 is more natural. The hem swings with a delay after each stride, spreads out and settles, and has the weight you would expect from heavy cloth. In picture 3 the coat barely moves for a running pace and the hair tail stays rigidly straight back, like wire. That wire-like hair and stiff coat is the more rubbery version.
+
+5. Things that look wrong or unnatural
+- 3, first to third from left: The gold disc is cut to a half or pac-man shape where it passes through the coat (clipping).
+- 3, sixth to eighth from left: The disc slides around on the coat and sticks out of the hem area instead of hanging from a fixed point.
+- 3, all frames: The hair tail stays almost perfectly horizontal and the same shape, like a stiff wire.
+- 4, ninth and tenth from left: The disc almost disappears into the coat, leaving only a faint smudge (clipping or sinking into the cloth).
+- 4, seventh and eighth from left: The hem flares very wide and flat, a little too much like a skirt spinning for a straight run.
+- 1, all frames: The hair hook is frozen in the same curl, and the coat does not react to the forward lunge.
+- 2, first and second from left: The coat flares out behind more than such a short start would cause, then collapses quickly by the third frame. The change is a bit abrupt.
+- 2, fifth to eighth from left: The disc sits low near the knees and appears to pass through the lower coat or legs.

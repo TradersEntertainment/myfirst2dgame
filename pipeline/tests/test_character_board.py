@@ -9,7 +9,8 @@ Three layers, so that a fresh checkout on any machine runs what it can:
      hanging cord, the pose files. Skipped when bpy cannot be imported.
   3. a real generated rig (round 1's candidate h, decoded by Node): the stand-ins with and without a rig,
      the fingers, the pinch. Skipped when the model, Node or the decoder packages are missing.
-No test renders a picture: the check renders are listed in the studio's report and were looked at by eye.
+No test of the default run renders a picture: the check renders are listed in the studio's report and were
+looked at by eye. SUNTURN_CHARACTER_RENDER_TESTS=1 adds one draft-size smoke run of the board (about 3 minutes).
 """
 import json
 import math
@@ -307,6 +308,55 @@ class TestComparison(unittest.TestCase):
         out = os.path.join(self.root, 'cli.jpg')
         self.assertEqual(compare.main(['m_r2', 'm_r1', '--sheet', 'faces', '--root', self.root, '--out', out]), 0)
         self.assertTrue(os.path.isfile(out))
+
+
+class TestCoverCaption(unittest.TestCase):
+    """The board's layout file carries round 1's caption under the key image; the board rewrites that one
+    line for round 2's cover, and only when the cover really is where the layout puts it."""
+
+    def _board(self, d, key_at_its_place=True):
+        from character import compose
+        key = Image.effect_noise((1920, 1080), 40).convert('RGB')
+        key.save(os.path.join(d, 'key.jpg'), quality=95)
+        b = Image.new('RGB', (compose.W, compose.H), compose.BG)
+        kw = int(720 * 16 / 9)
+        with Image.open(os.path.join(d, 'key.jpg')) as im:
+            small = im.resize((kw, 720), Image.LANCZOS)
+        b.paste(small, (compose.W - compose.M - kw if key_at_its_place else 100, 236))
+        b.save(os.path.join(d, 'board.jpg'), quality=95)
+        return compose, kw
+
+    def test_the_line_is_rewritten_when_the_cover_is_in_place(self):
+        d = tempfile.mkdtemp()
+        try:
+            compose, kw = self._board(d)
+            meta = {'key': {'camera': {'lens_mm': 70, 'fstop': 2.8, 'height_m': 0.5}, 'standins_built': ['scarf', 'braid', 'watch']}}
+            note = board.cover_caption(d, meta)
+            self.assertIn('rewritten', note)
+            with Image.open(os.path.join(d, 'board.jpg')) as im:
+                a = np.asarray(im.convert('RGB')).astype(int)
+            x0 = compose.W - compose.M - kw
+            strip = a[236 + 720 + 8:236 + 720 + 68, x0:x0 + 900]
+            self.assertGreater((np.abs(strip - np.array(compose.BG)).sum(2) > 120).sum(), 500)      # there is text there now
+            self.assertTrue(os.path.isfile(os.path.join(d, 'board_1920.jpg')))
+        finally:
+            shutil.rmtree(d)
+
+    def test_nothing_is_touched_when_the_layout_is_not_the_known_one(self):
+        d = tempfile.mkdtemp()
+        try:
+            self._board(d, key_at_its_place=False)
+            with open(os.path.join(d, 'board.jpg'), 'rb') as f:
+                before = f.read()
+            note = board.cover_caption(d, {'key': {'camera': {'lens_mm': 70, 'fstop': 2.8, 'height_m': 0.5}}})
+            self.assertIn('still describes round 1', note)
+            with open(os.path.join(d, 'board.jpg'), 'rb') as f:
+                self.assertEqual(f.read(), before)
+        finally:
+            shutil.rmtree(d)
+
+    def test_a_round1_key_frame_keeps_its_caption(self):
+        self.assertIsNone(board.cover_caption(tempfile.gettempdir(), {'key': {'file': 'key.jpg', 'standins': ['scarf']}}))
 
 
 class TestBlindPack(unittest.TestCase):
@@ -666,6 +716,34 @@ class TestWithoutARig(unittest.TestCase):
         co = stage.world_points([o for o in objs if o.name.startswith('standin_braid_loop')])
         self.assertGreater(float(co[:, 1].min()), -0.02)                   # behind her
         self.assertTrue(1.2 < float(co[:, 2].min()) < 1.4)
+
+
+@unittest.skipUnless(HAVE_RIG and os.environ.get('SUNTURN_CHARACTER_RENDER_TESTS') == '1',
+                     'renders (about 3 minutes on 2 CPU threads): set SUNTURN_CHARACTER_RENDER_TESTS=1 to run')
+class TestBoardSmoke(unittest.TestCase):
+    """The board's own code paths, at draft size: the hands, the section, the silhouettes with and without her
+    two shapes, the whole pose strip with the stand-ins built and cleared nine times. Not part of the default
+    run: the machine is shared."""
+
+    def test_draft_board_of_the_cheap_parts(self):
+        d = tempfile.mkdtemp()
+        try:
+            rc = board.main([SUBJECT, '--id', 'smoke', '--out', os.path.join(d, 'smoke'), '--draft', '--only', 'detail,weights,pose,sil',
+                             '--standins', 'scarf,braid,lighter,pole'])
+            self.assertEqual(rc, 0)
+            with open(os.path.join(d, 'smoke', 'parts', 'parts.json'), encoding='utf-8') as f:
+                m = json.load(f)
+            self.assertEqual(len(m['poses']), 9)
+            for p in m['poses']:
+                self.assertEqual(p['standins'], ['braid', 'scarf'], p['id'])
+            self.assertEqual([t['pose'] for t in m['hands']['tiles']], ['spread', 'spread', 'fist', 'fist'])
+            self.assertIn('gaps_open', m['hands']['numbers']['r'])
+            self.assertIn('verdict_tr', m['section'])
+            self.assertGreater(m['sil_standing']['behind_px'], 4)
+            for n in ('board.jpg', 'gates.jpg', os.path.join('parts', 'section_midthigh.jpg'), os.path.join('parts', 'sil_standing_bare.png')):
+                self.assertTrue(os.path.isfile(os.path.join(d, 'smoke', n)), n)
+        finally:
+            shutil.rmtree(d, ignore_errors=True)
 
 
 if __name__ == '__main__':

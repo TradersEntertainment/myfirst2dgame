@@ -64,7 +64,9 @@ ${REPO}/docs/design/DIRECTOR_NOTES.md section 14: read that section.
   and the files in the order to open them, must tell them to open nothing else, must ask the open, unprompted
   questions first and the pointed ones last, and must NEVER contain the game's, the town's, the characters' or the
   owner's names, the purpose of the test or the hoped-for answer; (3) END YOUR FINAL ANSWER with one block per round,
-  exactly in this form (at most four rounds, at most five viewers each):
+  exactly in this form (at most four rounds, at most five viewers each; a stranger opens AT MOST EIGHT files in a
+  round: put a strip or a contact sheet in the folder instead of many single pictures, because long sessions are
+  not blind any more):
   BLIND_ROUND <short_name_without_spaces> viewers=<n>
   <<<
   <the exact prompt>

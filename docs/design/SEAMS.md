@@ -139,5 +139,3 @@ reworked. Same pass rules, written before any answer; and, new, **the place fami
 The table cannot shrink below the six (signed); at six, the two stretch rows simply wait. If one more must go, the
 **Nebahat** row is the last to cut (the finale needs it); **İsmail** is the cheapest night (74 agent-hours, CONTENT_BUDGET)
 but the bar protects his refusal (QUALITY_BAR §0c).
-
-She arrives on Fri 7 Oct 2004.

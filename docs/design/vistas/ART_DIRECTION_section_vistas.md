@@ -39,7 +39,8 @@ gökten bir adım koyudur; takvimin o günkü olayları resimde olmak zorundadı
   narrow far and wide near, white at the core, warm at the rim, fading through the sun's penumbra.
 - **Olive is evergreen.** Olive crowns stay grey-green (OKLab h 120–135°, C ≤ 0.04) in every light, silver
   where the light grazes; yellow belongs to planes, poplars and garden fruit trees in their weeks only.
-- **No sign by accident.** Every roof-furniture silhouette (chimney hoods, aerials, tanks) is checked at 160 px
+- **No sign by accident.** Every prop and roof-furniture silhouette (grave markers, poles, chimney hoods, aerials,
+  tanks) is checked at 160 px
   and 1:1 for cross, star and crescent shapes; hoods ≤ 1.4× the stack, never with arms, off the ridge.
 - **Life in every still**: at least three far life marks (smoke on the one wind, boats, birds, a vehicle's
   lights, people at work), checked at 1:1.

@@ -335,3 +335,19 @@ def world_points(objs):
         pts.append(co @ mw[:3, :3].T + mw[:3, 3])
         ev.to_mesh_clear()
     return np.concatenate(pts) if pts else np.zeros((0, 3))
+
+
+def mat_vertex_colour(name, attribute='Col', rough=0.6, spec=0.3, fallback_hex='#AF9374'):
+    """A material whose base colour is the mesh's own colour attribute (the band over the neck seam
+    takes its colours from the skins it joins)."""
+    m = bpy.data.materials.new(name)
+    nt = m.node_tree
+    b = nt.nodes['Principled BSDF']
+    b.inputs['Base Color'].default_value = (*common.hex_to_linear(fallback_hex), 1)
+    b.inputs['Roughness'].default_value = rough
+    if 'Specular IOR Level' in b.inputs:
+        b.inputs['Specular IOR Level'].default_value = spec
+    at = nt.nodes.new('ShaderNodeVertexColor')
+    at.layer_name = attribute
+    nt.links.new(at.outputs['Color'], b.inputs['Base Color'])
+    return m

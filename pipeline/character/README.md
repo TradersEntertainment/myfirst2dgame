@@ -38,7 +38,7 @@ round-2 parts (below). Every board also writes `gates.jpg`: one model's gate par
 |---|---|---|
 | `SUNTURN_RENDER_DEVICE` | `CPU` | `CPU`: 2 threads (this shared Linux machine). `GPU`: Cycles on OptiX, falling back to CUDA, HIP, Metal, oneAPI; all threads. If no GPU is found it says so in the log and renders on the CPU. |
 | `SUNTURN_RENDER_QUALITY` | `1.0` | multiplies every sample count (e.g. `8` for final boards on an RTX 3090) |
-| `SUNTURN_RENDER_SCALE` | `1.0` (`1.5` when the quality is above 1.5) | multiplies the board's tile sizes (turnaround, faces, portrait, details, 3× crops, poses, key image); the game-size frames (1920×1080) and the silhouettes (117 px/m) never change |
+| `SUNTURN_RENDER_SCALE` | `1.0` (`1.5` when the quality is above 1.5) | multiplies the board's tile sizes (turnaround, faces, portrait, details, hands, 3× crops, poses, the cover and its 2× crop); the game-size frames (1920×1080, the gate's 1:1) and the silhouettes (117 px/m) never change |
 | `SUNTURN_CHARACTER_SCRATCH` | `<temp>/sunturn-character` | renders before conversion, decoded GLBs, the peers' silhouette cache |
 | `SUNTURN_TRIPO_TOOLS` | `<temp>/sunturn-tripo-tools` | the Node packages of the meshopt decoder |
 
@@ -58,6 +58,13 @@ Fonts come from the repository (`pipeline/ui/fonts/ui.ttf` and `title.ttf`: EB G
 `pipeline/ui/fonts/OFL_EBGaramond.txt`), so the board's Turkish text renders the same on every machine; the
 system fonts are only a fallback. Not tested on Windows here (no Windows machine): the GPU path and Windows
 paths are written to the API, not proven.
+
+Round 2's parts add nothing to that list: the section, the hands' numbers and the sheets are numpy, scipy and
+pillow; the stand-ins and the cover's place are built in bpy; the lights-off check writes one small PNG to
+`tempfile.gettempdir()` and removes it; image files are read and let go at once (Windows locks open files).
+What a Windows run could still trip on is listed in the round-2 studio report. The tests
+(`python -m unittest tests.test_character_board`, from `pipeline\`) run without rendering and skip what a
+machine lacks (bpy; Node and the decoder; the round-1 test model).
 
 - A folder is read as `model.glb` + `rigged.glb` (the rig is used when present; `--no-rig` ignores it).
 - `--title` / `--idea`: default from `docs/design/character/lale_round1.json` when the id starts with a
@@ -178,13 +185,38 @@ nice -n 10 /opt/sunturn/venv/bin/python -m character.board _explore/tripo_test3/
   **uncorrected**: where the coat tears or swallows the legs is shown as it is.
 - **Palette** — measured on the base-colour texture (area-weighted surface samples, k-means in OKLab),
   each swatch with OKLCh and its place against ART_DIRECTION 4.1's ceiling (C ≤ 0.065, accents ≤ 0.11).
-- **Key image** (`key.py`) — pose `p8_diz_cokme`; night; the camera ¾ front from her left at 54° to her
-  facing, 90 mm, at chest height, f/1.6 focused between her face and the flame; the lantern's flame placed on
-  the lower-right third crossing, her face above it on the diagonal; lights: the match (4 W point) and the
-  candle in Lokum's lantern (5 W point), a faint cold sky, a faint moon and a narrow cool rim behind her;
-  the foot of a lime-washed wall 4 m behind her, out of focus; the stand-ins of ROUND1_PROTOCOL §1 when asked.
-  Every figure is put in the same pose, set and light; the camera is solved per figure so that the flame and
-  her head land on the same places (the frame is fixed relative to her, not in absolute pixels).
+- **The cover** (`key.py`, `render_cover`; pose `k1_kapak`) — judged by one question: would a stranger
+  remember *her*?
+  - *Pose*: the nurse's low kneel on the right knee, toes tucked, the left foot planted; the back straight and
+    inclined from the hips; the head in line with the back and turned a little to her right. She faces screen
+    right (LALE 5.8).
+  - *Hands*: thumb and forefinger of the right hand are closed on the match by a small search on the rig's own
+    joints (`key.pinch`); the match stands upright out of the fingers and the flame burns above the hand. The
+    left hand is solved from the flame: its palm 9 cm from it, turned to it and to the camera (`_cup_hand`).
+  - *Lokum*: placed from the match, not from the pose file: the lantern's wick a hand's width along from the
+    flame, and he steps further until he is clear of her coat. The lantern is not alight yet.
+  - *Camera*: at her **front right**, low (0.50 m), 70 mm, f/2.8, focused nearer her face than her hands; a
+    level camera with a shifted lens (verticals stay vertical). Its distance is solved per figure: her eyes at
+    20 % of the frame's height, the cobbles under the tortoise at 95 %, the flame at 58 % of the width. Her
+    face is about 150 px tall at 1080p (round 1: about 85).
+  - *Light*: **one warm source**: a point light AT the flame (0.3 W, 8 mm) and a 40° cone from the same point
+    towards her face (24 W, 3 cm: the flame and the hand that cups it). It is the film set's cheat that keeps
+    a face readable beside a hand 6 cm from the flame; position and shadows are the match's. A cold sky, a moon
+    from behind her back raking along the wall (her face is on its dark side), a thin cool rim linked to her
+    and the loop. No fill.
+  - *Nothing is self-lit*: the figure's materials are checked (`figure_no_self_light`), and the scene is
+    rendered once with every lamp and the sky off and the flame hidden: `key.self_light_peak` is the brightest
+    pixel left (0.004 on the test figures: black).
+  - *The place*: wet cobbles; 2.8 m behind her, out of focus, a lime-washed wall with a damp plinth, a window
+    with closed louvred shutters and a stone sill (frame left), a plank door in a stone frame with its stone
+    step (frame right). `stage.build_cover_place`.
+  - *Stand-ins*: the narrow band, the braid loop, the fob watch, the dead plastic lighter by her right knee, the
+    1.80 m pole lying along her line on her far side.
+  - `parts/key_2x.jpg`: the same camera at twice the focal length, centred between her face and the flame.
+  - What remains short is said in the round-2 studio report (`docs/handoff/reports/`).
+- **Round 1's key frame** (`render_key_r1`; pose `p8_diz_cokme`; `--old-key` → `key_r1.jpg`) — unchanged: ¾ from
+  her left at 54°, 90 mm at chest height, f/1.6, the match (4 W) and the lantern's candle (5 W), the foot of
+  a wall 4 m behind (a near-black void), the torus scarf and the open ring of a braid.
 
 ## How the front is found
 
@@ -217,8 +249,15 @@ figure's height. This tool adds optional keys (ignored by other readers):
 | `props` | `{"kind": "pole", "through": "hand_r", "toward"/"away_from": "hand_l", "length": 2.4, "head_beyond": m}`, `{"kind": "match", "hand": "hand_r"}` |
 | `set` | `{"kind": "tortoise", "at": [x, y], "yaw": deg}`, `{"kind": "step", "size": [w, d, h], "under": "pelvis"}` (the pelvis is solved so the seat rests on the step) |
 | `view.yaw`, `name_tr`, `name_en`, `about` | the lit picture's turn; labels |
+| `hands` | `{"hand_r": {"palm": [x, y, z], "fingers": [x, y, z]}}`: after the IK, turn the hand so that its palm faces / its fingers point along these figure directions |
+| `fingers` | `{"l": {…}, "r": {…}, "both": {…}}` with `spread: [index, middle, ring, little]` (degrees about the palm's normal, + towards the little finger), `curl: [j1, j2, j3]` or per finger `{"index": […]}`, `thumb: {spread, oppose, curl: [j2, j3]}`. Every axis is found from the rig's own joints (the knuckle line, the palm's normal), so it holds whatever the export's bone rolls are |
+| `use` | which sheet reads the file: `strip` (the default: the board's pose strip), `hand` (the hand sheet), `cover` (the cover) |
+| `cover` | the cover's staging, read by `key.py`: which hand holds the match, where the other hand's palm sits from the flame, where the lantern stands from the match, the tortoise's turn, the lighter and the pole |
 
-The nine poses: p1 standing (weight on the left leg, hands in pockets), p2 first step of a run, p3 middle
+Round 2's files: `h1_el_acik` and `h2_el_yumruk` (`use: hand`), `k1_kapak` (`use: cover`). `p8_diz_cokme` is
+unchanged: round 1's key frame and the tortoise's own board (`pipeline/_explore/lokum`) pose her with it.
+
+The nine poses of the strip: p1 standing (weight on the left leg, hands in pockets), p2 first step of a run, p3 middle
 of a run, p4 top of a jump with the knees drawn up, p5 landing, p6/p7 two-handed overhead strike with the
 2.4 m stand-in pole (wind-up / hit), p8 kneeling to light the tortoise's lantern (the key image's pose),
 p9 sitting on a 0.20 m door step. The IK error of every chain is in the log (`parts.json` → `poses[].log`):
@@ -249,12 +288,21 @@ coat tears, whether she reads at game size, whether a face is specific or a doll
   kit's Node script run as is; the posing is a new solver (`pose.py`), written because `cozykit.prep.pose_figure`
   writes its solve back into the pose file and bakes the mesh, and the board needs many poses on one live rig.
 - The generated skin weights are used as delivered: the coat follows the thighs; that is the point of
-  showing them. No re-weighting, no cloth.
-- The stand-ins (pole, match, step) are plain shapes; the tortoise and lantern are the raw test files (the
-  lantern's painted-opaque glass is made to glow by a texture-brightness mask, a stand-in for the glass slot).
-- The world strip is a simple set (wall, cobbles, gutter, door recess), not the KF1 street.
-- Without a rig: no poses, no key image; hands and the nape are located from geometry (labelled).
+  showing them. No re-weighting, no cloth: in the cover too. A coat whose skirt is welded to the legs stretches
+  from the planted thigh as one stiff sheet when she kneels (worst on a mid-calf coat); the cover's camera,
+  light and pose keep it dark and out of the lap, they do not mend it.
+- The stand-ins (band, loop, watch, lighter, pole, match, step) are plain shapes; the tortoise and lantern are
+  the raw test files. In the cover the lantern is not alight and its painted-opaque glass is plain white paint.
+- The braid loop hangs as a heavy cord would (taut from the tie to what it rests on): on a stooped figure in a
+  thick coat it leans back to the coat at an angle instead of lying along the neck as hair does.
+- The world strip is a simple set (wall, cobbles, gutter, door recess), not the KF1 street; the cover's place
+  is a simple set too (a wall, a shuttered window, a door, a step).
+- In the daylight frames Lokum's candle still paints an orange pool (the same 20 W light as by night).
+- The daylight frames show her in the evening state (loop out, band low), because gate 1 is about the two
+  shapes. LALE.md's morning state (the loop tucked into the collar, the band high) is not built.
+- Without a rig: no poses, no cover, no spread hand or fist (both hands are shown as delivered, located from
+  geometry, labelled), no leg weights; the two shapes and the section are still made.
+- The nape (gate 5) and the hem's height are still judged by eye; nothing measures them yet.
 - The seated neighbour's height (1.24 m crown when seated) is an estimate given on the command line.
-- The ROUND1_PROTOCOL asks for more than this tool does tonight (raw vs re-weighted skirt renders, a skirt
-  weight heat map, the basket carry, the stand-in scarf band and braid loop, the pole at 1.95 m); see the
-  report.
+- Still not built from ROUND1_PROTOCOL §2: the re-weighted "beauty" skirt render, the basket carry, the props
+  sheet.

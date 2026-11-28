@@ -422,7 +422,7 @@ def face_landmarks(co, skin_mask, chin, crown_z, x_mid, y_ear):
     k = Hh / 0.22
     p = co[skin_mask]
     out = {}
-    face = p[(p[:, 1] < y_ear + 0.004 * k) & (p[:, 2] > chin[2] - 0.002) & (p[:, 2] < chin[2] + 0.13 * k)]
+    face = p[(p[:, 1] < y_ear - 0.012 * k) & (p[:, 2] > chin[2] - 0.002) & (p[:, 2] < chin[2] + 0.13 * k)]   # in front of the ears
     zs = chin[2] + np.arange(0.006, 0.0781, 0.003) * k
     for side, sx in (('l', 1.0), ('r', -1.0)):
         lat = sx * (face[:, 0] - x_mid)

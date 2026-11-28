@@ -128,7 +128,7 @@
     290
    ],
    "octaves": 4,
-   "min_rel": 1.22
+   "min_rel": 1.5
   },
   {
    "height": 1500,
@@ -145,7 +145,11 @@
     225,
     275
    ],
-   "min_rel": 1.12
+   "min_rel": 1.2,
+   "shade": [
+    0.6,
+    0.35
+   ]
   }
  ],
  "boats": [],
@@ -504,7 +508,7 @@
    "compress": 0.6
   },
   "L4_roofs": {
-   "kuwahara": 3,
+   "kuwahara": 5,
    "two_value": {
     "relative": true,
     "dark": -0.015,
@@ -512,7 +516,12 @@
     "keep": 0.0,
     "lit_lo": 0.3,
     "lit_hi": 0.7
-   }
+   },
+   "chroma": 0.45,
+   "tint": [
+    0.008,
+    0.008
+   ]
   },
   "L1_near": {
    "rim": {

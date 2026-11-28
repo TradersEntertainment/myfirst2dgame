@@ -152,10 +152,10 @@
   },
   {
    "height": 1400,
-   "cover": 0.16,
+   "cover": 0.09,
    "density": 10.0,
-   "scale_along": 1400,
-   "scale_across": 1100,
+   "scale_along": 1600,
+   "scale_across": 900,
    "wind_to_deg": 200,
    "seed": 13,
    "air_k": 3.0,
@@ -165,7 +165,11 @@
     -30,
     30
    ],
-   "min_rel": 1.6
+   "min_rel": 1.25,
+   "shade": [
+    0.9,
+    0.45
+   ]
   }
  ],
  "sea": {

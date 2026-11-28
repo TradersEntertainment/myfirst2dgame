@@ -55,7 +55,7 @@ PASS  eight + candidates: the last third carries a noon/midnight/sahur/clock-cha
 ## evenings: GREEN
 
 ```
-== EVENINGS — escalation map and transit: 0 FAIL, 11 WARN ==
+== EVENINGS — escalation map and transit: 0 FAIL, 12 WARN ==
       -- six households: E01 > E02 > E03 > E04 > E06 > E07 > E08 > E09 > E10 > E11 > E12 > E13 --
 PASS  six: no two consecutive evenings share a centrepiece (12 evenings)
         same household two evenings running: E01 -> E02 (rahmi); centrepieces HUNGER_ROOF / LEAD_DAWN
@@ -112,8 +112,8 @@ WARN  E11: iron 22 % of the evening, under the 25 % target
       ES Light and Dark (2004-11-03, stretch): 15 min; iron 150 s = authored 80 + default lane 70 (2 crossings) = 17 %; walkers: saniye (freeze: moves only in darkness); her sleepwalker (moves only in light)
 WARN  ES: iron 17 % of the evening, under the 25 % target
 PASS  ES: escort 20 m = 12 s, under the 30 s cap
-      E12 The Power Goes Out (2004-11-04, town): 15 min; iron 235 s = authored 130 + default lane 105 (3 crossings) = 26 %; walkers: the dark households' figures (cannot be calmed: the cloth lifts to the shoulders and falls back); the girl at 17:17 (blue door to the bus stop)
-PASS  E12: iron 26 % (target 25 %)
+      E12 The Power Goes Out (2004-11-04, town): 15 min; iron 130 s = authored 130 + default lane 0 (0 crossings) = 14 %; walkers: the dark households' figures (cannot be calmed: the cloth lifts to the shoulders and falls back); the girl at 17:17 (blue door to the bus stop)
+WARN  E12: iron 14 % of the evening, under the 25 % target
 PASS  E12: first meeting at 17:40 is after local sunset 17:07 (V34)
       E13 The Last Run (2004-11-13, core): 15 min; iron 150 s = authored 150 + default lane 0 (0 crossings) = 17 %; walkers: the dark households' figures (pinned by the healed houses); the girl on the child's stool (not walking)
 WARN  E13: iron 17 % of the evening, under the 25 % target

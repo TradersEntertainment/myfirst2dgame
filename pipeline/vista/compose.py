@@ -441,7 +441,15 @@ def cloud_layer(cam, dirs, state, spec, keys, env_up, sky=None):
             Lc += (e_top[None, None, :] * tr) * (lit * hg * 0.9)[..., None]
         amb = env_up / math.pi * 0.55
         Lc = (Lc * cl.get('gain', 1.0) + amb) * a[..., None]
-        if cl.get('min_rel') and sky is not None:
+        if cl.get('shade') and sky is not None:
+            # a painter's cumulus: the top edge lit, the flat base a step darker than the sky behind it
+            sa = ndimage.gaussian_filter(a, cl.get('shade_px', 2.0) * cam.w0 / 960.0)
+            gy = np.gradient(sa, axis=0) * cam.h / 54.0
+            top = np.clip(gy / 0.25, 0, 1)
+            base = np.clip(-gy / 0.25, 0, 1)
+            Lc = np.maximum(Lc, sky * cl.get('min_rel', 1.0) * a[..., None])
+            Lc = Lc * (1 + cl['shade'][0] * top - cl['shade'][1] * base)[..., None]
+        if cl.get('min_rel') and sky is not None and not cl.get('shade'):
             # moonlit or backlit thin cloud is a step LIGHTER than the sky behind it; never a dark band that
             # reads as a far ridge (critique 2026-11-28, study a)
             Lc = np.maximum(Lc, sky * cl['min_rel'] * a[..., None])

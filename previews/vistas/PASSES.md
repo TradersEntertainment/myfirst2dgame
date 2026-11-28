@@ -98,3 +98,46 @@ dial, the grave, the flags, the boats, the sight-marks and the crescent. Code: `
    poster (it stays in KF1). **The fresh grave's marker had a crossbar — it read as a cross on a Muslim grave** →
    a plain raw-wood plank at the head and a low one at the foot; the marker lifted as the moon catches it.
    1:1: the dial reads 5:17 (hour hand just past the 5, minute hand on the 17th mark).
+4. **A12** the moonlit cirrus made a step lighter than the sky behind it (`min_rel` 1.7): faint strands now
+   cross the upper third from the moon's side. Still quiet; painted cloud cards are the next step.
+   Sky share 46 % (58 % before); land mean L 0.21; land C95 0.015; the crude 96-px mass coherence fell
+   0.88 → 0.67 because the tower now cuts the dark level in two (by design; the notan + IoU measure will judge it).
+
+## (b) Gurup
+1. **B5** (960) sea repainted from the sky it mirrors (×0.86, −0.08 L and cooler toward the shore, Fresnel
+   line, lanes, stroke glitter); aureole + pale disc; Lale redrawn at x 0.33 facing the sun; eye +0.8 m.
+   Clouds were at **0 %** of the frame: the noise threshold never fired → `cover` is now the frame's fraction.
+2. **B6** a 5 % crescent's glitter came out as bright as the sun's (the road was normalised by the frame's own
+   maximum) → absolute against the horizon sky's brightness. The "earthshine legibility lift" made the crescent
+   read as a full grey disc in a day-bright sky → dropped (the crescent stays true; findable at W5–W7).
+3. **B7** (1920) the aureole's core was a round "bulb" halo → core 0.7°, falloff 6°, stretched ×2.8 along the line.
+   The roofs below read as a city of pale posts: their values were already one dark step (L 0.30) but their
+   cool hue against the warm plain made them read pale → hue and chroma folded into the roofs' warm-dark mass,
+   Kuwahara 5. The kırkı: its own air (40 km), slate sea, door lamps, two townspeople (stiff — a proxy).
+4. Not solved here: Lale's head sits against the plain band (the price of seeing the town; owner's question 2);
+   cirrus reads from W5 on, faintly at W4.
+
+## (c) Berrak sabah
+1. **C6** (960) the black "shark fins" were the persimmon's twigs: `column(...)` then `v[3:]` moved one base vertex
+   with the top ring → `v[4:]`. The stepped orange wall: free walls now stand on the ground at each course's
+   mid-point with a stepped coping. **The chimney cross** → pitched tile hoods / clay pipes, off the ridge. Wire
+   removed. Yaw 0 → −5°.
+2. **C7** (960) the L4 band's saw-teeth were 3.2 m terrace risers on steep ground → risers 1.5–2.5 m, no terraces
+   where the slope > ~0.4 or in the town, and `world.ground_h` now returns the terraced ground (walls and houses
+   stand on the drawn surface). Yaw −8° (fog and bay inside the frame). Groves generated as patches with bare
+   contour bands; olive hue clamp; bare poplars and planes; lit/shadow split; sky gradient toward the sun.
+3. **C8** (1920) the near layer made one dark framing shape (two values ≤ 0.25, chroma ×0.6); a painter's cumulus
+   (lit top edge, flat base a step darker than the sky): flat cloud now crosses the sky. The poles' crossarms
+   moved to the very top (a T, never a cross).
+4. Not solved here: the lane's flat dark slope fills the lower right (the play floor; empty in a backdrop-only
+   still); the harvest is under 3 px; the fog lake still touches the left edge — the hero frame is C-west.
+
+## The owner's sheet
+`manzaralar.jpg`: the three studies large, one Turkish line under each, the kırkı as an inset beside the sunset.
+`study_a_0517_engine_dof_f14.jpg`: the poster with TECH_SPEC's depth of field (f/1.4, focus 21 m) — what the
+engine would show (VISTAS §6.6).
+
+## Costs (round 2)
+Builds at 1920 × 16 samples on 2 threads, with other agents rendering: (a) 5.3 min (+3.8 min for two layers),
+(b) ≈ 5 min + 1.5 min for the kırkı's near layer, (c) ≈ 14 min (world building is slower now that `ground_h`
+includes the terraces). Composing: (a) 40–60 s, (c) 70–90 s, (b) 8.5 min for all eight keys and sheets.

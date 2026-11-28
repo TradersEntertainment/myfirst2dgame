@@ -250,6 +250,7 @@ class Board:
                 r = posemod.apply(F, p, log)
                 made = posemod.build_props(F, p, r, log, lit=False)
                 sti = self.world_standins(F, where=p['id'])
+                sti_names = sorted({o.name.split('_')[1] for o in sti if o.name.startswith('standin_')})
                 made['objects'] += sti
                 extra = [o for o in made['objects'] + made['tortoise'] if o.type == 'MESH']
                 vyaw = float(p.get('view', {}).get('yaw', 45))
@@ -272,7 +273,7 @@ class Board:
                 posemod.unpose(F)
                 poses.append({'id': p['id'], 'name_tr': p.get('name_tr', p['id']), 'name_en': p.get('name_en', ''),
                               'file': lit, 'sil': sil, 'view_yaw': vyaw, 'log': log, 'seconds': round(time.time() - t, 1),
-                              'standins': sorted({o.name.split('_')[1] for o in sti if o.name.startswith('standin_')})})
+                              'standins': sti_names})
             self.meta['poses'] = poses
             stage.set_yaw(F, 0)
         # --- the standing silhouette (the standing pose with a rig, as delivered without)

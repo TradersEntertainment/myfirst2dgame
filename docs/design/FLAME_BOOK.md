@@ -322,7 +322,19 @@ each cross-side pair (rose vs vermilion, lavender vs blue, white-gold vs honey),
 --item previews/fx/flame/blind/sheet_night_a.png --item …sheet_day_a.png --item …sheet_night_b.png --item
 …sheet_day_b.png --viewers 5 --results previews/fx/flame/blind/round1 --seed 11` makes a new one.
 
-<!-- KF1 -->
+**KF1 A, before and after** (`kf1/kf1_before_after.jpg`; same copy of the scene, same camera, same lights,
+motes, fog and grade except the flame-safe bloom). Before: the lantern is a glowing box and Lokum's lantern a
+white cube, both blooming into the wall. After: the lantern is a glazed lantern with honey panes and a small
+flame low inside; the pool, the cap's dots and the wet-cobble reflections stay; Lokum's lantern is a softer
+lavender box whose flame still does not separate from its glass at game size (§9). The motes are unchanged (they
+belong to hour-look-2; strangers called them fireflies).
+
+**Every flame in place** (`kf1/kf1_game_camera_all_flames.jpg`, a test sheet, not a game frame: it breaks "one
+warm pool per frame" on purpose). The pole leaning on the wall reads as a flame on a stick; the taper in the tin is
+a rose glow; **the blue-hour oil lamp paints a cold bluish-white spot that reads as an electric lamp** — 70 % of
+`#7EA2FF` over candle warm is close to a cold bulb. The blue band is the one most at risk of "bulb": the blind
+round must include it (sheets a and b do), and if it fails, the blue band's light needs more candle warmth (50 %)
+and the glass, not the light, must carry the blue.
 
 ## 8. For the director to sign or amend
 
@@ -332,6 +344,9 @@ each cross-side pair (rose vs vermilion, lavender vs blue, white-gold vs honey),
 3. **Lokum's flame 40 mm** (asset 27 mm).
 4. **Flame-safe bloom** for every frame with a flame (KF1 and the engine's post settings).
 5. **One picture per type**: the contact sheet `previews/fx/flame/closeup_sheet.jpg` (§7) is the sheet to sign.
+6. **The flame's light never seen through or mirrored in its own glass** and **the wall behind a flame darker than
+   its body** (§6) as rules for every scene.
+7. **The blue band's light colour** if the blind round calls the blue lamps bulbs (§7).
 
 ## 9. Short of the bar, and what comes next
 

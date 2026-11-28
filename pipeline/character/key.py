@@ -295,6 +295,7 @@ def render_cover(F, pose, path, res=(1920, 1080), samples=24, log=None, standins
                'her face is about %.0f px tall' % (fr['distance_m'], cam_z * k, lens, fstop, fr['flame_px'][0], fr['flame_px'][1],
                                                    fr['eyes_px'][0], fr['eyes_px'][1], res[0], res[1], face_px_h))
     if check_self_light:
+        sc.view_settings.exposure = exposure                 # measured as the cover will be shown
         flames = [o for o in made['objects'] if o.name.startswith('match_flame')] + ([place['glow']] if 'glow' in place else [])
         out['self_light_peak'] = round(stage.lights_off_peak(hide=flames), 4)
         log.append('cover: lights-off check, brightest pixel %.3f (0 = nothing on her or around her gives off light of its own)' % out['self_light_peak'])

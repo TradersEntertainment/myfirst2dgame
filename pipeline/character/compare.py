@@ -377,7 +377,11 @@ def blind_pack(ids, dest, root=None, seed=2, key_path=None, window=(1280, 720), 
     root = root or common.PREVIEWS
     dest = os.path.abspath(dest)
     key_path = os.path.abspath(key_path or (dest.rstrip('/\\') + '_KEY.json'))
-    if os.path.commonpath([dest, key_path]) == dest:
+    try:
+        inside = os.path.commonpath([dest, key_path]) == dest
+    except ValueError:                           # two drives (Windows): certainly not inside
+        inside = False
+    if inside:
         raise SystemExit('blind pack: the key %s would lie inside the folder the viewers are shown' % key_path)
     low = dest.replace(os.sep, '/').lower()
     if any(w in low for w in TELLING) or low.startswith(os.path.abspath(common.REPO).replace(os.sep, '/').lower() + '/'):

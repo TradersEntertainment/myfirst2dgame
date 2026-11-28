@@ -198,21 +198,28 @@ class Tex:
         med = np.median(lab, axis=0)
         Lm, Cm, hm = lab_lch(med)
         Lt, Ct, ht = lab_lch(np.asarray(target_lab, dtype=float))
-        C = np.hypot(lab[:, 1], lab[:, 2])
-        h = np.arctan2(lab[:, 2], lab[:, 1])
-        ratio = min(Ct / max(Cm, 1e-3), 3.0)
-        C2 = C * ratio
-        h2 = h + math.radians(ht - hm)
         new = np.empty_like(lab)
         new[:, 0] = np.clip(Lt + (lab[:, 0] - Lm) * gain_l, 0.02, 0.98)
-        new[:, 1] = C2 * np.cos(h2)
-        new[:, 2] = C2 * np.sin(h2)
+        if Cm < 0.03 and Ct < 0.03:
+            # nearly grey to nearly grey: hue means nothing there, a plain shift is the honest move
+            ratio, how = 1.0, 'shift'
+            new[:, 1] = lab[:, 1] + (target_lab[1] - med[1])
+            new[:, 2] = lab[:, 2] + (target_lab[2] - med[2])
+        else:
+            how = 'chroma scaled, hue turned'
+            C = np.hypot(lab[:, 1], lab[:, 2])
+            h = np.arctan2(lab[:, 2], lab[:, 1])
+            ratio = min(Ct / max(Cm, 1e-3), 3.0)
+            C2 = C * ratio
+            h2 = h + math.radians(ht - hm)
+            new[:, 1] = C2 * np.cos(h2)
+            new[:, 2] = C2 * np.sin(h2)
         self.set_colours(to_srgb(new).astype(np.float32), m)
         after = np.median(new, axis=0)
         return {'texels': int(m.sum()), 'before_LCh': [round(float(x), 3) for x in lab_lch(med)],
                 'after_LCh': [round(float(x), 3) for x in lab_lch(after)],
                 'before_hex': common.hexstr(to_srgb(med[None, :])[0] * 255), 'after_hex': common.hexstr(to_srgb(after[None, :])[0] * 255),
-                'chroma_scaled_by': round(float(ratio), 3), 'hue_turned_deg': round(float(ht - hm), 1),
+                'how': how, 'chroma_scaled_by': round(float(ratio), 3), 'hue_turned_deg': round(float(ht - hm), 1) if how != 'shift' else 0.0,
                 'lightness_spread_kept': round(float(np.percentile(new[:, 0], 90) - np.percentile(new[:, 0], 10)), 3)}
 
     # --- back to the image

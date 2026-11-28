@@ -186,12 +186,14 @@ CS15). What fails, and why:
 
 ## 5. The blind round
 
-**Not run.** This session had no tool to start fresh agents. The round is prepared for the v1 frames:
+**Run on 2026-11-28 by the director's session: FAIL, 0 of 5** (noon 5/5, evening 5/5, midnight 1/5, morning 0/5; every answer and count in `previews/colour_script/blind/RESULT.md`). The dawn half of the day is read as its mirror in the dusk half by every viewer: the last morning as "late afternoon, 16:00–17:00", the first sunrise as "golden hour before sunset", 05:17 as "about 22:00". Phase 2 answers this with DIRECTOR_NOTES §18 (morning and evening are never mirror images). The text below was written before the run. **(Was: Not run.)** This session had no tool to start fresh agents. The round is prepared for the v1 frames:
 `previews/colour_script/blind/RUN.md` (folder maker, verbatim message, key, scoring). The **v1 scoring is stricter**
 (review finding): morning = 7 **and** 16 before 11:00 and neither called noon; evening = at least two of 4, 8, 12;
 midnight = 9 placed later in the night than 5. Pass = ≥ 4 of 5. Neutral folder: `/tmp/v94fd7ca8` (numbers only; I
 opened its strip). My guess, worth nothing until tested: noon, the dusk seams and the morning of 7 will be named;
 16 may be read as late afternoon (low sun, shaded street); 9 against 5 is the hardest pair.
+
+**Run 2026-11-28 (the recorder's line; the paragraph above was written before the run):** five Explore viewers on `/tmp/v94fd7ca8`, scored by `blind/RUN.md` §4 as written — **FAIL, 0 of 5 name the four faces** (pass = ≥ 4): noon 5/5, evening 5/5, midnight 1/5 (four of five do not place 9 later than 5), morning 0/5 (all five lead with late afternoon, 16:00–17:00, for 16; 2/5 if a bracketed morning alternative counts, and the total is still 0/5); answers in `previews/colour_script/blind/answers/V1–V5.txt`, every quoted clause, the unscored records and the conditions of the run in `previews/colour_script/blind/RESULT.md`.
 
 ## 6. Decisions for the director
 
@@ -248,7 +250,7 @@ opened its strip). My guess, worth nothing until tested: noon, the dusk seams an
 
 ## 9. What I could not check
 
-- The blind round (§5): prepared, not run.
+- The blind round (§5): run 2026-11-28, FAIL 0/5 (see §5 and `blind/RESULT.md`).
 - Anything in the engine: Lumen, the engine's tone mapper and auto-exposure will move every number (grade parity is
   WP10); the thin margins (A-1 ΔL 0.061–0.086, CS05 band 0.846, CS13 warm bin 1.8 %) may not survive it. No PC round
   is needed for phase 1.

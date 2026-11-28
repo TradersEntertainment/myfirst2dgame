@@ -536,3 +536,41 @@ stock faces). Should the WHOLE look move there: a graphic, painted, light-driven
 instead of "cinematic, naturalistic"? Nothing in the story, the mechanic or the core changes; the art direction
 (DIRECTION_V2 §4, ART_DIRECTION) would. Shown to him with the two sunset frames; work on the heroine's four directions
 goes on either way, and KF1's second round waits for his answer.
+
+## 18. Morning and evening are never mirror images (2026-11-28; from the colour strip's blind round)
+
+Five strangers put an hour on each of the colour script's sixteen frames (`previews/colour_script/blind/RESULT.md`).
+Noon 5/5, evening 5/5 — and **the whole dawn half of the day was read as its mirror in the dusk half by every one of
+them**: the game's last morning as "late afternoon, 16:00–17:00", its first sunrise as "golden hour before sunset",
+the 05:17 arrival as "about 22:00", midnight as earlier than the evening run. It is the second time strangers tell us
+this (the first hour-light stills: a morning kept inside midday, 0 of 5). Physics gives a low warm sun twice a day; the
+eye tells them apart by everything else. For a game whose premise is that people's morning and evening selves have
+come apart, this is not a lighting note: it is art direction. **Binding from today, for every frame, backdrop, strip
+and scene:**
+1. **The sun has a side.** The play camera looks north: the morning sun is on the RIGHT (east, over the land) and
+   shadows fall to the left; the evening sun is on the LEFT (west, over the sea) and shadows fall to the right. No
+   frame, pool or backdrop breaks this, so that within minutes a player reads the hour from the ground.
+2. **The sea is the evening's and the land is the morning's.** Wherever the sea shows: by evening it burns and the
+   land is a silhouette against it; by morning the sea is flat, cool and dark and the hills behind the town take the
+   light first.
+3. **Two airs.** Morning air is washed: cool blue shadows under rose and pale gold light, hard clean edges, mist lying
+   in the low ground and on the water, wet stone, breath and steam that are white. Evening air is used: amber and
+   vermilion light over warm brown and violet shadows, dust and smoke that glow, soft edges, a sky that keeps colour
+   after the ground has lost it.
+4. **Two towns.** A morning frame holds things only a morning has (the bakery's lit glass and its steam, shutters
+   still closed or just opening, street lamps on but pale against the sky, doorsteps being washed, the first bus's
+   lights, laundry not yet out); an evening frame holds things only an evening has (windows coming on one by one, the
+   blue of a television behind a curtain, chairs put out, grills and their smoke, laundry taken in, the fluorescent of
+   a shop still open).
+5. **Night has an early and a late.** Early night keeps a line of sunset on the western horizon (left), lit windows
+   and people; the small hours have neither: no glow anywhere on the horizon, almost no windows, the lamps alone.
+   Before dawn the first paleness is on the RIGHT.
+6. **The gate (QUALITY_BAR A-1, restated):** strangers shown a morning frame and an evening frame of the same place,
+   without labels, say which is which, 4 of 5; the same for small hours against early night. The colour script's
+   phase 2, the vista bible, `hour-look-2` and KF1's second round are held to it. (The hour BANDS of the mechanic are a
+   learned code of colours and do not depend on this; the skies and streets do.)
+
+**A leak in the blind method, found by the recorder:** after about ten tool calls the harness shows a viewer the
+director's task list (project names and results in Turkish). No answer shows a trace of it, but it is not blind. From
+now on: a viewer opens at most eight files, and the director's task list holds no names, results or expectations
+(cleaned today; the state lives in HANDOFF.md and these notes).

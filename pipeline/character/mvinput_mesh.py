@@ -530,10 +530,11 @@ def ground_and_scale(F, objs=None, height=None):
     return -z0, s
 
 
-def smooth_vertices(ob, mask, iterations=10, factor=0.5):
+def smooth_vertices(ob, mask, iterations=10, factor=0.5, limit=None):
     """Laplacian smoothing of the vertices in `mask` (each moves `factor` of the way to the mean of its
     neighbours, `iterations` times); vertices outside the mask stay, so the patch keeps its border.
-    Returns the largest move in metres."""
+    With `limit` no vertex ends further than that from where it started. Returns the largest move in
+    metres."""
     co = coords(ob).copy()
     tv, _ = triangles(ob)
     e = np.concatenate([tv[:, [0, 1]], tv[:, [1, 2]], tv[:, [2, 0]]])
@@ -551,5 +552,10 @@ def smooth_vertices(ob, mask, iterations=10, factor=0.5):
         np.add.at(acc, e[:, 0], co[e[:, 1]])
         mean = acc[idx] / np.maximum(deg[idx], 1.0)[:, None]
         co[idx] += factor * (mean - co[idx])
+    if limit is not None:
+        d = co - start
+        n_ = np.linalg.norm(d, axis=1)
+        over = n_ > limit
+        co[over] = start[over] + d[over] * (limit / n_[over])[:, None]
     set_coords(ob, co)
     return float(np.linalg.norm(co - start, axis=1).max())

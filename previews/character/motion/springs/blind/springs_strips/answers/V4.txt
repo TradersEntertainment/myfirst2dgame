@@ -1,0 +1,26 @@
+1. What is happening
+- 1.png: A figure in a long dark coat, red scarf and close cap runs from left to right in a low, crouched stride. Both hands hold a long staff level across the body, the tip pointing forward. The steps are short and fast, almost a shuffle-run.
+- 2.png: The same crouched run with the staff held level. The torso leans forward more and the knees bend more in the middle frames. It reads as a slightly more urgent dash.
+- 3.png: A more upright, longer-striding run to the right. The staff is held lower and flatter at hip height. The legs reach farther and the body bobs more from frame to frame.
+- 4.png: The same upright run with the staff at the hip. The steps are long and regular and the trunk stays fairly steady. It reads as a steady, purposeful run.
+
+2. Hair and clothing
+- 1.png: A thin ponytail or hair tie sticks out behind the head. It stays as a stiff curl in about the same shape in every frame. The coat skirt hangs and swings only a little with the legs. The round gold disc on the coat stays almost fixed, and the scarf barely moves.
+- 2.png: In the first two frames the ponytail streams back long and wavy, then settles into a trailing curl. The coat hem flares backward strongly at the start (frames 1-3), then lies against the legs and folds around them as the run goes on. The disc tilts and moves with the cloth.
+- 3.png: The ponytail flicks out behind in a short arc, and its shape changes a little from frame to frame. The coat skirt opens and closes with each stride, and the back flap kicks out behind the trailing leg. The disc rotates and sometimes shows edge-on (it reads as a "Pac-Man" shape in frames 2-3).
+- 4.png: The ponytail curls up and back in a loop, and its shape stays about the same. The coat skirt is wide and bell-shaped and fans out a lot, especially in frames 6-9. There the hem sweeps out behind in a broad, wavy sheet. The disc stays fairly upright and moves with the cloth.
+
+3. Who and what mood
+The figure looks like a wandering warrior or monk-like fighter: a long traveller's coat, a scarf, a staff or spear, and a gold emblem or medallion on the coat. The crouched, leaning run with the weapon held ready suggests urgency and alertness, as if they are charging in or hurrying toward a threat. They seem focused and determined, not panicked.
+
+4. Comparison
+- 1 vs 2: 2 is more like real hair and cloth. The coat flares out at the start and then trails and settles with lag, and the ponytail streams and then falls. That shows inertia and drag. 1 is more like rubber or wire: the ponytail keeps a fixed curl, and the coat moves almost rigidly with the body, as if it were a stiff shell.
+- 3 vs 4: 4 is more like real cloth. The coat skirt billows, overlaps itself and trails behind the legs with visible delay and soft wave shapes. 3 is stiffer: the coat flaps move in step with the legs like hinged panels, and the hair arc stays wire-like. The hair in 4 is also somewhat stiff (a constant loop), so 4 wins mainly because of the cloth.
+
+5. Things that look wrong or unnatural
+- 1, all frames: the ponytail keeps the same rigid curl shape in every frame, like a bent wire.
+- 2, first from the left: the coat hem flares out very wide while the body is only starting to move. The cloth looks thrown by wind, not by motion, and it is a sudden jump compared with frame 3.
+- 3, second and third from the left: the gold disc looks cut or sliced (a "Pac-Man" shape), which suggests it is intersecting or clipping with the coat.
+- 3, seventh and eighth from the left: the coat panel between the legs seems to pass through or stick to the leg, which hints at clipping.
+- 4, ninth and tenth from the left: the disc nearly disappears or shows only faint marks, as if it went under or through the cloth surface (clipping).
+- 4, seventh and eighth from the left: the hem spreads out very wide and flat, almost like a skirt in a strong wind. It is plausible but slightly exaggerated.

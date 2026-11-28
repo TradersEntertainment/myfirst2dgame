@@ -11,7 +11,8 @@ taslağını didikledi; 58 bulgu çıktı. Bu gece hepsine karar verildi: çoğu
   meydanın üstüne, 12 m'lik bir vince alındı). Kadranı ay ışığında açık renk, akrep ile yelkovan 5:17'de.
   Mahalle tek tek gri kutular değil, iki değerli tek bir kütle: aya bakan yüzler bir ton açık, gerisi koyu; sahur
   pencereleri gruplar hâlinde. 29 Ekim'in işaretleri eklendi: balkonlarda bayraklar, koyun üstünde pastırma
-  yazının ılık pusu, ovada bir arabanın farı, koyda yedi lamba teknesi.
+  yazının ılık pusu, ovada bir arabanın farı, koyda yedi lamba teknesi. Mezarlık tepesindeki taze mezarın geçici
+  işareti yanlışlıkla **haç** biçimindeydi; düzeltildi: başında ve ayağında birer düz tahta (Müslüman mezarı gibi).
 - **(b) Gurup.** Güneş artık turuncu bir pul değil: soluk sarı-beyaz bir disk ve çevresinde ılık bir hale. Deniz
   gökten bir adım koyu ve kıyıya doğru koyulaşıyor; güneşin altında kırık kırık bir parıltı yolu. Lale bir
   "kutu" değil, korkulukta dizini karnına çekmiş oturan bir kadın; güneşe bakıyor. Göz bir tık yükseldi; böylece

@@ -101,15 +101,25 @@ def head_landmarks(F, ob=None, head_joint=None):
     near = np.linalg.norm(co[:, :2] - hj[:2], axis=1) < 0.20
     crown = float(co[near & (co[:, 2] > hj[2] - 0.05), 2].max())
     skin_f = (zone == Z['skin']) | (zone == Z['other']) if zone is not None else None
-    chin = geo.chin_landmark(co, tv, hj, skin_f)
-    out = {'crown_z': crown, 'head_joint': hj.tolist(), 'x_mid': float(hj[0])}
+    # the face's own midline: the middle of its width at cheek level, in front of the ears (the rig's
+    # head joint can sit several millimetres off it)
+    x_mid = float(hj[0])
+    if zone is not None:
+        sv = mm.vertex_any(tv, zone == Z['skin'], len(co))
+        k0 = F.height / 1.66
+        m = sv & (co[:, 2] > hj[2] + 0.03 * k0) & (co[:, 2] < hj[2] + 0.07 * k0) & (co[:, 1] < hj[1] - 0.02 * k0) \
+            & (np.abs(co[:, 0] - hj[0]) < 0.12 * k0)
+        if m.sum() > 20:
+            x_mid = float((np.percentile(co[m, 0], 1) + np.percentile(co[m, 0], 99)) / 2.0)
+    chin = geo.chin_landmark(co, tv, np.array([x_mid, hj[1], hj[2]]), skin_f)
+    out = {'crown_z': crown, 'head_joint': hj.tolist(), 'x_mid': x_mid, 'face_midline_off_the_joint_m': round(x_mid - float(hj[0]), 4)}
     if chin is None:
         return out
     out.update(chin)
     out['crown_to_chin_m'] = round(crown - chin['menton'][2], 4)
     if zone is not None:
         skin_v = mm.vertex_any(tv, zone == Z['skin'], len(co))
-        out.update(geo.face_landmarks(co, skin_v, chin['menton'], crown, float(hj[0]), float(hj[1])))
+        out.update(geo.face_landmarks(co, skin_v, chin['menton'], crown, x_mid, float(hj[1])))
     return out
 
 
@@ -203,6 +213,34 @@ def graft_head(B, D, crown_to_chin=0.22, above_collar=0.015, below_neck02=0.006,
                     'coat_collar_top_z': col.get('coat_top_z'),
                     'under_the_chin_m': round(clear(slope), 4),
                     'steepened_for_the_jaw': bool(slope > first + 1e-9)}
+    # centre the donor's neck on the body's neck where the plane cuts them (joints of two auto-rigs do
+    # not sit at the same place inside two necks)
+    def neck_centroid(ob, zone_ok):
+        co_ = mm.coords(ob)
+        tv_, _ = mm.triangles(ob)
+        zn = mm.get_face_int(ob, 'zone')
+        cen = co_[tv_].mean(1)
+        near = (np.hypot(cen[:, 0] - nb[0], cen[:, 1] - nb[1]) < 0.085) & (np.abs((cen - A) @ n) < 0.03) & np.isin(zn, zone_ok)
+        segs, _ = geo.plane_section(co_, tv_, A, n, near)
+        loops = [(p_, c_) for p_, c_ in geo.chain_segments(segs) if len(p_) >= 8]
+        if not loops:
+            return None
+        p_ = max(loops, key=lambda lc: geo.loop_length(lc[0], lc[1]))[0]
+        q = geo.resample_loop(p_, 64)
+        return q.mean(0)
+    cb = neck_centroid(B.ob, (Z['skin'], Z['other'], Z['hair']))
+    cd = neck_centroid(D.ob, (Z['skin'], Z['other'], Z['hair']))
+    if cb is not None and cd is not None:
+        shift = np.array([cb[0] - cd[0], cb[1] - cd[1], 0.0])
+        if np.linalg.norm(shift) < 0.03:
+            mm.set_coords(D.ob, mm.coords(D.ob) + shift)
+            D.joints = {k_: v_ + shift for k_, v_ in D.joints.items()}
+            men = men + shift
+            rec['neck_centred_on_neck_m'] = [round(float(x), 4) for x in shift[:2]]
+        else:
+            rec['neck_centred_on_neck_m'] = 'not done: the two neck sections are %.3f m apart, which is not a neck' % float(np.linalg.norm(shift))
+    else:
+        rec['neck_centred_on_neck_m'] = 'not done: a neck section was not found'
     # the body: cut the neck, drop the head
     LB = head_landmarks(B)
     chin_b = LB['menton'][2] if 'menton' in LB else hd_b[2] - 0.05
@@ -329,7 +367,7 @@ def _neck_loop(B, ob, p0, n, mask, count, centre):
     return geo.resample_loop(ring, count, start_dir=(0.0, 1.0, 0.0), centre=centre, n=n), 'radius by direction (%d of %d directions seen)' % (int(have.sum()), count)
 
 
-def build_bridge(B, mat, band=0.02, count=96, rows=7, lift=0.0008):
+def build_bridge(B, mat, band=0.02, count=96, rows=7, lift=0.0008, colour_from=None):
     """The seam's band: a ring of skin from the body's neck half a band below the cut to the head's
     neck half a band above it, lofted between the two outlines and standing a hair proud of both.
     Rebuilt whenever either neck changes. Returns its measurements."""
@@ -361,9 +399,17 @@ def build_bridge(B, mat, band=0.02, count=96, rows=7, lift=0.0008):
         rings[0] = rings[1] - n * band
         how[0] = 'none found on the body: the head\'s outline carried down'
     verts = []
+    # each point of the band goes from the body's outline to the head's; where the body's neck is the
+    # wider one the band keeps its width up to the cut and only then comes in (and the other way round),
+    # so the band never dips under the surface it is meant to cover
+    rb_ = np.linalg.norm(rings[0] - cents[0], axis=1)
+    rh_ = np.linalg.norm(rings[1] - cents[1], axis=1)
+    body_wider = rb_ > rh_
     for r in range(rows):
         t = r / (rows - 1)
-        h = float(geo.smoothstep(t))
+        h_late = float(geo.smoothstep((t - 0.5) / 0.5))
+        h_early = float(geo.smoothstep(t / 0.5))
+        h = np.where(body_wider, h_late, h_early)[:, None]
         ring = rings[0] * (1 - h) + rings[1] * h
         c = cents[0] + (cents[1] - cents[0]) * t
         out = ring - c[None, :]
@@ -380,6 +426,49 @@ def build_bridge(B, mat, band=0.02, count=96, rows=7, lift=0.0008):
     for p in me.polygons:
         p.use_smooth = True
     me.materials.append(mat)
+    coloured = False
+    if colour_from is not None:
+        # each end of the band takes the colour of the skin it lands on (the texels nearest to it on
+        # the body's and on the head's texture), and blends from one to the other in between
+        from scipy.spatial import cKDTree
+        from . import mvinput_paint as paint
+        ends = []
+        for tex_, ring in zip(colour_from, rings):
+            if tex_ is None:
+                ends.append(None)
+                continue
+            pos = tex_.positions()
+            near = np.linalg.norm(pos - cents[0], axis=1) < 0.14
+            if tex_.zone is not None:
+                near &= tex_.zone == Z['skin']
+            if near.sum() < 50:
+                ends.append(None)
+                continue
+            tree = cKDTree(pos[near])
+            _, idx = tree.query(ring, k=min(24, int(near.sum())))
+            lab = tex_.lab()[near][idx].mean(1)
+            lab = (np.roll(lab, 2, 0) + np.roll(lab, 1, 0) + lab + np.roll(lab, -1, 0) + np.roll(lab, -2, 0)) / 5.0
+            ends.append(lab)
+        if ends[0] is None and ends[1] is not None:
+            ends[0] = ends[1]
+        if ends[1] is None and ends[0] is not None:
+            ends[1] = ends[0]
+        if ends[0] is not None:
+            cols = []
+            for r in range(rows):
+                h = float(geo.smoothstep(r / (rows - 1)))
+                lab = ends[0] * (1 - h) + ends[1] * h
+                lin = np.clip(common_lin(lab), 0.0, 1.0)
+                cols.append(np.concatenate([lin, np.ones((count, 1))], 1))
+            cols = np.concatenate(cols)
+            ca = me.color_attributes.new('Col', 'FLOAT_COLOR', 'POINT')
+            ca.data.foreach_set('color', cols.reshape(-1))
+            me.color_attributes.active_color = ca
+            try:
+                me.color_attributes.render_color_index = 0
+            except Exception:
+                pass
+            coloured = True
     me.update()
     ob = bpy.data.objects.new('bridge', me)
     bpy.context.scene.collection.objects.link(ob)
@@ -388,7 +477,13 @@ def build_bridge(B, mat, band=0.02, count=96, rows=7, lift=0.0008):
     return {'applied': True, 'band_m': band, 'rows': rows, 'points_round': count,
             'outline_body': how[0], 'outline_head': how[1],
             'neck_girth_body_m': round(geo.loop_length(rings[0]), 4), 'neck_girth_head_m': round(geo.loop_length(rings[1]), 4),
-            'largest_step_between_necks_m': round(float(step.max()), 4), 'median_step_m': round(float(np.median(step)), 4)}
+            'largest_step_between_necks_m': round(float(step.max()), 4), 'median_step_m': round(float(np.median(step)), 4),
+            'coloured_from_both_skins': coloured}
+
+
+def common_lin(lab):
+    from . import common
+    return common.oklab_to_linear(np.asarray(lab, dtype=float))
 
 
 # ---------------------------------------------------------------------------------------------
@@ -526,6 +621,30 @@ def reshape_nape(B, edge_z, blend_up=0.045, full_until_deg=58.0, none_at_deg=78.
     prof, have = geo.radial_profile(back, (cxr, cyr, z_ref), bins=48)
     prof = (np.roll(prof, 1) + 2 * prof + np.roll(prof, -1)) / 4.0
     rec['neck_radius_at_the_back_m'] = round(float(geo.radial_lookup(prof, np.array([0.0]))[0]), 4)
+    # the ledge under the hair's old rim (the underside of the hair shell, facing down, between the rim
+    # and the neck) would be folded flat against the neck by the pull and spoil the shading: it goes
+    cen = co[tv].mean(1)
+    fn = np.cross(co[tv[:, 1]] - co[tv[:, 0]], co[tv[:, 2]] - co[tv[:, 0]])
+    fn /= np.maximum(np.linalg.norm(fn, axis=1), 1e-20)[:, None]
+    fcx, fcy = neck_centre(B, cen[:, 2])
+    fr = np.hypot(cen[:, 0] - fcx, cen[:, 1] - fcy)
+    fang = np.arctan2(cen[:, 0] - fcx, cen[:, 1] - fcy)
+    fref = geo.radial_lookup(prof, fang)
+    soft_f = (zone == Z['hair']) | (zone == Z['skin']) | (zone == Z['other'])
+    ledge = soft_f & (fn[:, 2] < -0.35) & (fr > fref + 0.003) & (fr < 0.16) & (cen[:, 2] > z_ref - 0.03) \
+        & (cen[:, 2] < edge_z) & (np.abs(np.degrees(fang)) < none_at_deg + 25.0) & (cen[:, 1] > fcy - 0.03)
+    rec['ledge_triangles_removed'] = int(ledge.sum())
+    if ledge.any():
+        bm = bmesh.new()
+        bm.from_mesh(src.data)
+        bm.faces.ensure_lookup_table()
+        bmesh.ops.delete(bm, geom=[bm.faces[i] for i in np.nonzero(ledge)[0]], context='FACES')
+        bm.to_mesh(src.data)
+        bm.free()
+        src.data.update()
+        co = mm.coords(src).copy()
+        tv, _ = mm.triangles(src)
+        zone = mm.get_face_int(src, 'zone')
     cx, cy = neck_centre(B, co[:, 2])
     dx, dy = co[:, 0] - cx, co[:, 1] - cy
     r = np.hypot(dx, dy)
@@ -537,9 +656,11 @@ def reshape_nape(B, edge_z, blend_up=0.045, full_until_deg=58.0, none_at_deg=78.
     w_z = np.where(zz <= edge_z, 1.0, 0.5 * (1.0 + np.cos(np.pi * np.clip((zz - edge_z) / blend_up, 0.0, 1.0))))
     soft_v = mm.vertex_any(tv, (zone == Z['hair']) | (zone == Z['skin']) | (zone == Z['other']), len(co))
     hard_v = mm.vertex_any(tv, (zone == Z['coat']) | (zone == Z['shirt']), len(co))
+    hair_v = mm.vertex_any(tv, zone == Z['hair'], len(co))
     m = soft_v & ~hard_v & (zz > z_ref - 0.06) & (zz < edge_z + blend_up) & (r > r_ref) & (r < 0.16) & (w_ang > 0)
     w = (w_ang * w_z)[m]
-    r_new = r_ref[m] + (r[m] - r_ref[m]) * (1.0 - w)
+    # what was hair lands a third of a millimetre outside the neck's own skin, never in the same place
+    r_new = r_ref[m] + (r[m] - r_ref[m]) * (1.0 - w) + 0.0003 * hair_v[m] * w
     k = r_new / np.maximum(r[m], 1e-9)
     co1 = co.copy()
     co1[m, 0] = cx[m] + dx[m] * k
@@ -791,7 +912,7 @@ def skirt_vertices(B, top_z, hem_z=None):
     legw = mm.family_weight(names, W, mm.LEG_KEYS) if names else np.zeros(len(co))
     d = leg_distance(B, co)
     k = B.height / 1.66
-    leg = (legw >= 0.5) | (legz & ~notleg & (d < 0.115 * k)) | (legz & (d < 0.085 * k))
+    leg = (legz & (legw >= 0.5)) | (legz & ~notleg & (d < 0.115 * k)) | (legz & (d < 0.085 * k))
     if hem_z is not None:
         band = co[:, 2] < hem_z + 0.08 * k
         leg = np.where(band, d < 0.095 * k, leg)
@@ -890,8 +1011,8 @@ def vent_measure(B, hem_z, hip_z, half_width=0.05):
         if not len(left) or not len(right):
             continue
         gap = float(left.min() - right.max())
-        # a closed wall is sampled every few millimetres; a gap wider than 4 mm is the vent
-        if gap > 0.004 and left.min() < half_width and -right.max() < half_width:
+        # no piece of wall crosses the axis at this height and both edges are close by: the slit
+        if gap > 0.0003 and left.min() < half_width and -right.max() < half_width:
             top = float(z)
             if z < hem_z + 0.012:
                 width_hem = max(width_hem, gap)
