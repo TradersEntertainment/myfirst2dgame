@@ -1,5 +1,30 @@
 # Street frame from generated pieces — progress (read first if you continue)
 
+## ROUND 3 (brief docs/handoff/briefs/street_round3.md; rulings DIRECTOR_NOTES 25.2) — IN PROGRESS
+Round 2 finals kept as previews/street/passes/final2_gurup.jpg / final2_varis.jpg. Passes: passes/r3_NN_<light>.jpg
+(960 wide, 32-48 spp). Budget: at most 8 test passes per lighting, one final each. No round-2 kit piece had arrived
+(pipeline/_explore/street_kit/round2/ absent at the start).
+CODE (new module r3.py; render.py dress() + windows_and_lamps; post.py flame_colour + mist):
+- [x] 1 lane: r3.lane -> ~6.5k cobbles (one mesh, attributes rnd/crown/gut) + 1.6k pavement stones, a gutter line of
+  dressed stones (z 1.12-1.5, 2 cm low), bed planes (water in the joints at dusk, rough 0.03), worn doorstep at
+  his door (x -4.25). wet_strip, puddle and post.reflect are gone (LIGHTS has no 'reflect').
+- [x] 2 land: r3.mountain (vista.land.fbm ridged noise; summit ~900 m at z 3200, x -520; index 5, own haze share);
+  dusk: linked sun 'alpen' (az 262, alt 1.5) + a camera-invisible 'earth_shadow' wall at x -3250 (top 760 m) =
+  rose summit over blue flanks. Olive groves / olive_far / scatter olives removed; haze soften 0 (no blur);
+  far houses tinted per object (build._tint); tower: ivy painted out (build._deivy), foot behind 'tw_hide'.
+- [x] 3 arrival: no paleness; light group 'flame' -> EXR Combined_flame; post.flame_colour desaturates to 0.1 + silver
+  tint outside the flames' share; post.mist (height from depth; warm near flames). Baker: one room behind both
+  windows + the OPEN door (cut), spill light, loaves on shelves, baker silhouette behind the steamed left pane
+  (arrival), FIRIN board, two simit trays on the terrace wall. Chairs tipped at the arrival (own table + 3 chairs).
+- [x] 4 lamps: lamp (stair foot) lit at dusk with a flame mesh + frosted glass; lamp2 up the stair (3.62, z 5.2) dark;
+  unlit glass = moon_glass (no_scale); iron greyed (yellow cap gone); mercury pole r3.mercury_pole at x 8.45 + wires.
+- [x] 5 his house: cumba rooms removed, closed shutters on the upper window; grocer upper-right room lit; shoes.
+- [x] 6 BAKKAL (grocer's upper board, dark green) / FIRIN (dull red): r3.sign_texture, DejaVu Sans Bold, 22 cm caps.
+- [x] 7 right third: olive_front removed; whitewashed one-storey neighbour (x 8.1-12.2, front z 2.05); shop_goods.
+- [x] 8 cat v2_street_cat x1.4 in profile (x -2.95); tea glasses (dusk); bicycle under the arbor; washing on the roof.
+- [x] 9 loaf cat, pastel tins, wet strip, bar puddle removed.
+PASSES: (one line each below)
+
 ## ROUND 2 (art director's notes, 2026-11-28 afternoon) — DONE (finals, sheet, PC brief)
 The first finals are kept as `previews/street/passes/final1_gurup.jpg` / `final1_varis.jpg` (AD: dusk 5, arrival 3.5).
 Passes: `passes/r2_NN_gurup.jpg` (01-11), `passes/r2_NN_varis.jpg` (01-05), 1280 x 720 at 16 spp (~40 s each).

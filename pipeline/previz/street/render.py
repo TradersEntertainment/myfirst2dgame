@@ -6,8 +6,9 @@
 --light gurup : Friday 8 October 2004, 18:49; the true sun at alt -1.9 deg, az 264: just under the western
                 horizon on the LEFT; the street in cool shadow; only the tower's top and the two highest far
                 roofs keep a last pink rim (a linked light, an art decision); the left sky the warmest.
---light varis : Thursday 7 October 2004, 05:17; the waning moon high in the east (upper RIGHT), the
-                first paleness low on the right; the town asleep: only the bakery and his lantern.
+--light varis : Thursday 7 October 2004, 05:17; the waning moon high in the east (upper RIGHT, out of
+                frame); the sun 23 deg under the horizon: no paleness anywhere (round 3); the town asleep and
+                shut: only the baker (open door, light down the steps) and his lantern; colour only in flames.
 Options: --samples N (times SUNTURN_RENDER_QUALITY), --size W (16:9), --exr path, --blend path, --no-render,
 --post-only (re-grade the cached EXR).
 Device from SUNTURN_RENDER_DEVICE (CPU default, 3 threads), see common.py. Output: the graded JPEG, and the
@@ -40,16 +41,20 @@ LIGHTS = {
         exposure=1.0 / 150.0,
         lamps_on=True, windows='dusk', lantern=True,
         # aerial haze beyond z 10 (post.py): share at the first step and at the far town; toward the sky's low colour
-        haze=dict(d0=27.0, d1=35.0, first=0.5, far=0.72, d_far=230.0, to='sky', gain=0.45, desat=0.4, keep=0.6, soften=7.0),
+        # round 3: no blur but the lens's own (soften 0); the mountain (index 5) takes its own share
+        haze=dict(d0=27.0, d1=35.0, first=0.42, far=0.66, d_far=230.0, to='sky', gain=0.45, desat=0.4, keep=0.6, soften=0.0,
+                  mountain=0.5, mountain_to='#7E86A8'),
+        # round 3: the summit's last rose light (a linked sun over an earth-shadow line; see build_scene)
+        alpen=dict(dir=(262.0, 1.5), lux=1500.0, hex='#FF8A70', line=760.0),
+        merc=(9000.0, 260.0),        # the mercury lamp: spot watts, lens nits
         grade=dict(shadow='#2B2A3C', shadow_amt=0.10, high='#FFE9D2', high_amt=0.05, sat=0.95, contrast=1.06),
         # the painted sky (display sRGB): amber-rose low on the LEFT, a dusky violet-blue at the top right
         sky_paint=dict(low_left='#F1A782', low_right='#B49AAE', top_left='#8E8BB4', top_right='#46507F',
                        horizon_v=0.36, glow=1.0),
         clouds=dict(seed=4, thr=0.8, amt=0.45, y=0.14, half=0.14, lit='#F7B08E', shade='#7A7393', gain=1.05),
-        reflect=dict(squash=9.0, amount=0.6, blur=(4.0, 1.0), ripple=2.5),
         plume=dict(hex='#9C928C', lit='#D9B49A', alpha=0.45, rise_m=3.0, drift_m=0.9, width_m=(0.2, 1.0),
                    level=0.62),
-        lane=dict(v0=0.885, amt=0.3),
+        lane=dict(v0=0.885, amt=0.12),
     ),
     'varis': dict(
         sky_strength=1.5,
@@ -59,16 +64,21 @@ LIGHTS = {
                                     # the walls under the deep eaves (round 2)
         exposure=18.0, practical_scale=1.0 / 9000.0,
         lamps_on=True, windows='dawn', lantern=True,
-        haze=dict(d0=27.0, d1=35.0, first=0.68, far=0.88, d_far=230.0, to='#46526A', gain=1.0, soften=7.0, keep=0.7),
+        haze=dict(d0=27.0, d1=35.0, first=0.55, far=0.85, d_far=230.0, to='#343E52', gain=1.0, soften=0.0, keep=0.7,
+                  mountain=0.25, mountain_gain=0.3),
+        merc=(6000.0, 260.0),
+        # round 3 (ruling 2): the moon gives values only; colour returns inside the flames' own contribution
+        # (the 'flame' light group pass, Combined_flame): outside it saturation x sat, toward a silver tint
+        colour=dict(sat=0.1, tint='#C3CDDC', tint_amt=0.5, gamma=0.7, blur=1.5),
+        # round 3: dew and a thin low mist lying in the lane (by height above the street, from the depth pass)
+        mist=dict(hex='#66707E', amt=0.8, height=0.6, dist=8.0, glow=0.35),
         grade=dict(shadow='#141A26', shadow_amt=0.1, high='#F2F4FF', high_amt=0.03, sat=0.8, contrast=1.1),
-        stars=dict(n=150, seed=3, gain=0.5, x_fade=(0.45, 0.7)),
-        # the painted night: darkest at the upper left, the first paleness low on the RIGHT (steel-blue to a
-        # faint rose) behind the far roofs
-        sky_paint=dict(low_left='#1A2236', low_right='#2A3550', top_left='#070B16', top_right='#141C30',
-                       horizon_v=0.40, glow=1.2,
-                       pale=dict(x=(0.56, 1.0), v=(0.06, 0.26), steel='#8E9CB8', rose='#C4AAB4', amt=1.0)),
+        stars=dict(n=170, seed=3, gain=0.5, x_fade=(0.8, 1.0)),
+        # the painted night: darkest at the upper left, a little lighter low toward the moon's side (round 3:
+        # no paleness, no rose)
+        sky_paint=dict(low_left='#1A2236', low_right='#1E273B', top_left='#070B16', top_right='#141C30',
+                       horizon_v=0.40, glow=1.2),          # round 3: no paleness (the sun is 23 deg under)
         vignette=0.18,
-        reflect=dict(squash=12.0, amount=0.6, blur=(4.0, 1.0), ripple=2.5),
         plume=dict(hex='#8D939E', lit='#D9BE98', alpha=0.45, rise_m=3.2, drift_m=0.25, width_m=(0.16, 0.8),
                    level=2.2, from_below=True),
         lane=dict(v0=0.885, amt=0.45),
@@ -99,7 +109,7 @@ def camera(bpy, Vector):
     cam.dof.aperture_fstop = CAM['fstop']
     cam.dof.focus_distance = CAM['dist']
     cam.clip_start = 0.3
-    cam.clip_end = 3000
+    cam.clip_end = 9000
     sc.camera = ob
     return ob
 
@@ -136,8 +146,11 @@ def build_scene(light, args):
         if n in obs:
             obs[n].pass_index = 3
     # ---- ground: cobbled lane, kerb and gutter, the terrace and the hill ------------------------------
-    cob = B.mat_cobble('cobble', 7.0)
-    g = B.quad('lane', [(-40, 0, -14), (40, 0, -14), (40, 0, 9.0), (-40, 0, 9.0)], cob)   # to the terrace wall: no gap
+    # round 3 (ruling 7): the lane is real stones -- rounded cobbles as geometry over a bed whose joints hold
+    # the sprinkled water (dusk) or the dew (arrival); a gutter line of dressed stones; the pavement's smaller
+    # cobbles; his worn doorstep. No painted reflection anywhere: the glints are ray traced.
+    from . import r3 as R3
+    stones, pave_stones = R3.lane(light)
     kerb_m = B.mat_plaster('kerb', '#5E5850', stain='#38342E', scale=3.0)
     kr = random.Random(21)
     x = -40.0
@@ -147,22 +160,16 @@ def build_scene(light, args):
             B.box('kerb_%.1f' % x, (x + ln / 2, 0.05 + kr.uniform(-0.02, 0.02), 1.62 + kr.uniform(-0.03, 0.03)),
                   (ln - 0.03, 0.1, 0.22), kerb_m, rot_deg=kr.uniform(-1.5, 1.5))
         x += ln
-    B.box('pavement', (0.0, 0.045, 2.1), (80, 0.09, 0.8), B.mat_cobble('pavecob', 9.0))
-    gut = B.mat_simple('gutter', '#262422', 0.5)
-    B.box('gutter', (0.0, 0.004, 1.25), (80, 0.01, 0.34), gut)
-    # round 2: ONE wet line along the gutter under his house and the lamp (x 450-1150 px): standing water at
-    # roughness 0.28 draws the lantern's and the lamp's streaks toward the camera
-    wet = B.wet_strip('wet_gutter', (-4.9, 1.9), 1.5, 3.2, B.mat_wet('wet'), seed=3)   # ~25 px tall at 1080: the lane is foreshortened
-    wet.pass_index = 7                    # post.py paints the wet line's reflection inside this mask
-    pud = B.puddle('puddle_front', (-2.6, -5.0), (1.35, 0.85), B.mat_wet('wet'), seed=4)
-    pud.pass_index = 7
+    B.box('pavement', (0.0, 0.045, 2.1), (80, 0.09, 0.8), bpy.data.materials['bed_' + ('wet' if light == 'gurup' else 'dew')])
+    R3.doorstep('doorstep', (-4.25, 0.16, 2.33), (1.12, 0.14, 0.38))
     # round 2: about 30 % of the leaves, gathered against the kerb, the doorsteps and the stair's foot
+    # (round 3: lying on the stones' crowns, not under them)
     LV = dict(night=(light == 'varis'))
-    B.leaves('leaves', 40, (-11.0, 11.0), (-5.0, 1.0), seed=5, size=(0.08, 0.15), **LV)
-    B.leaves('leaves_gutter', 120, (-11.0, 11.0), (1.0, 1.5), y=0.016, seed=6, size=(0.08, 0.14),
+    B.leaves('leaves', 40, (-11.0, 11.0), (-5.0, 1.0), y=0.05, seed=5, size=(0.08, 0.15), **LV)
+    B.leaves('leaves_gutter', 120, (-11.0, 11.0), (1.0, 1.5), y=0.02, seed=6, size=(0.08, 0.14),
              clusters=[(-4.6, 1.42, 0.9, 0.08, 0.25), (2.1, 1.42, 0.8, 0.08, 0.25), (6.4, 1.42, 1.2, 0.08, 0.2)], **LV)
-    B.leaves('leaves_kerb', 110, (-11.0, 11.0), (1.75, 2.45), y=0.095, seed=9, size=(0.07, 0.13),
-             clusters=[(-4.05, 2.3, 0.45, 0.12, 0.35), (2.1, 2.3, 1.2, 0.15, 0.35), (-9.0, 2.2, 1.2, 0.2, 0.15)], **LV)
+    B.leaves('leaves_kerb', 110, (-11.0, 11.0), (1.75, 2.45), y=0.135, seed=9, size=(0.07, 0.13),
+             clusters=[(-3.3, 2.3, 0.45, 0.12, 0.35), (2.1, 2.3, 1.2, 0.15, 0.35), (-9.0, 2.2, 1.2, 0.2, 0.15)], **LV)
     crate_m = B.mat_simple('crate', '#7A5A3A', 0.8)
     fruit = ['#B5702C', '#8E2A22', '#B19A4C']           # oranges, pomegranates, quinces (muted by the dusk)
     for i, (cx, cy) in enumerate(((6.55, 0.0), (7.05, 0.0), (6.8, 0.31))):
@@ -170,8 +177,10 @@ def build_scene(light, args):
         B.produce('fruit%d' % i, (cx, 0.12 + cy + 0.3, 2.05), (0.42, 0.3), fruit[i], seed=i)
     hill_m = B.mat_plaster('hill', '#4B443C', stain='#29241F', scale=0.6)     # grey-brown: never green
     B.terrain('hill', hill_m, height=L.ground_y, z=(8.45, 820.0), nx=96, nz=90)   # starts on the terrace wall's top
-    ridge_m = B.mat_simple('ridge', '#2F3430', 0.95)
-    B.ridge('mountain', L.ridge_y, 720.0, ridge_m)
+    # round 3 (ruling 8): the mountain to the north, a real massif with spurs and ravines (index 5: its own haze)
+    mtn = R3.mountain('mountain', R3.mat_mountain('mountain'))
+    mtn.pass_index = 5
+    obs['mountain'] = mtn
     # fill walls that close the gaps between generated pieces (nothing may read as a cut)
     wall_a = B.mat_plaster('fillwall', '#CFC3AE', stain='#8C7E68', scale=1.2)
     # round 2: lime plaster over a dark rubble plinth (the voronoi stones read as a tile wall)
@@ -191,11 +200,10 @@ def build_scene(light, args):
     fx = {}
     fx['lantern'] = B.piece('env_wall_lantern_arm', 'lantern', (-3.55, 2.45, fz - 0.18), 0, 1.0)
     fx['clock'] = B.piece('sat_shop_clock', 'shopclock', (-4.65, 2.55, fz - 0.08), 0, 1.0)
-    fx['sign'] = B.piece('env_shop_sign', 'sign', (4.95, 3.25, fz - 0.35), 0, 1.0)
     fx['bell'] = B.piece('env_bell_bracket', 'bell', (-6.35, 2.75, fz - 0.15), 0, 1.0)
     obs['stone'] = obs['grocer']        # (round 2: the stone house left the frame; its television moved here)
     # round 2: the awning without its ground poles (all below 2.3 m), tilted out so it reads as an awning
-    aw = B.piece('env_awning_arm', 'awning', (8.15, 1.75, fz - 0.05), 0, (1.1, 1.0, 1.05), unique=True)
+    aw = B.piece('env_awning_arm', 'awning', (6.9, 1.75, fz - 0.05), 0, (0.75, 1.0, 1.05), unique=True)
     B.delete_below(aw, 2.3)
     co_ = np.empty(len(aw.data.vertices) * 3, np.float32)
     aw.data.vertices.foreach_get('co', co_)
@@ -203,9 +211,15 @@ def build_scene(light, args):
     piv = aw.matrix_world @ Vector((0.0, float(co_[:, 1].max()), float(co_[:, 2].max())))
     aw.matrix_world = Matrix.Translation(piv) @ Matrix.Rotation(math.radians(-14.0), 4, 'X') @ Matrix.Translation(-piv) @ aw.matrix_world
     fx['awning'] = aw
-    fx['shut_o1'] = B.piece('env_shutters_pair', 'shutters_open_l', (-5.1, 4.4, fz - 0.06), 0, (0.5, 1.0, 0.86))
-    fx['shut_o2'] = B.piece('env_shutters_pair', 'shutters_open_r', (-3.5, 4.4, fz - 0.06), 0, (0.5, 1.0, 0.86))
-    B.piece('cmn_street_cat_loaf', 'cat_loaf', (-1.6, 0.62, fz - 0.15), 180, 1.0)
+    if light == 'varis':
+        bpy.data.objects.remove(aw)        # round 3: at 05:17 the awning is wound in, the roller is down
+    # round 3 (ruling 5): his windows are shut at both hours: the closed pair over the upper window
+    fx['shut_c'] = B.piece('env_shutters_pair', 'shutters_closed', (-4.3, 3.7, fz - 0.07), 0, (0.92, 1.0, 0.95))
+    # round 3: the whitewashed neighbour at the right edge (one storey, lime over a dark plinth): the right
+    # third ends in a pale plaster plane that takes the moon
+    ww = B.mat_plaster_plinth('whitewash', '#D9D3C4', '#5A534A', 0.45, stain='#9C9282', scale=0.9)
+    B.box('neighbour_wall', (10.15, 1.8, 2.6), (4.1, 3.6, 1.1), ww)
+    B.box('neighbour_cornice', (10.15, 3.66, 2.03), (4.2, 0.12, 0.16), ww)
     # 2004 western Turkey: two sagging cables across the street from his eave to the grocer, one dish
     wire = B.mat_simple('wire', '#141312', 0.6)
     B.cable('cable_a', (-5.9, 5.55, 2.2), (5.4, 6.35, 2.3), 0.55, wire)
@@ -247,6 +261,25 @@ def build_scene(light, args):
             if n in obs:
                 rc.objects.link(obs[n])
         so.light_linking.receiver_collection = rc
+        # round 3: the land is the largest clock -- the mountain's summit still holds the sun (alt +1.5 deg seen
+        # from 900 m) while everything below it is in the blue shadow: a linked sun on the mountain only, and a
+        # camera-invisible wall far to the west that casts the earth's shadow line across its flanks (~830 m)
+        A = Lx['alpen']
+        az, alt = (math.radians(v) for v in A['dir'])
+        d = Vector((math.sin(az) * math.cos(alt), math.cos(az) * math.cos(alt), math.sin(alt))).normalized()
+        ld = bpy.data.lights.new('alpen', 'SUN')
+        ld.energy = A['lux']
+        ld.color = srgb(A['hex'])
+        ld.angle = math.radians(0.6)
+        ao = bpy.data.objects.new('alpen', ld)
+        sc.collection.objects.link(ao)
+        ao.rotation_euler = (-d).to_track_quat('-Z', 'Y').to_euler()
+        ac = bpy.data.collections.new('alpen_receivers')
+        ac.objects.link(obs['mountain'])
+        ao.light_linking.receiver_collection = ac
+        wall = B.box('earth_shadow', (-3250.0, A['line'] / 2 - 100.0, 4500.0), (100.0, A['line'] + 200.0, 7000.0),
+                     B.mat_simple('none', '#000000'))
+        R3.shadow_only(wall)
     else:
         moon = facts['moon']['scene']
         if Lx.get('moon_art'):
@@ -261,6 +294,7 @@ def build_scene(light, args):
         d = Vector((moon[0], moon[2], moon[1])).normalized()
         so.rotation_euler = (-d).to_track_quat('-Z', 'Y').to_euler()
     windows_and_lamps(bpy, B, L, obs, fx, Lx, light)
+    dress(bpy, B, L, obs, fx, Lx, light)
     k = Lx.get('practical_scale')
     if k:
         # the same flames, seen by an eye adapted to moonlight: every practical light and emitter scaled
@@ -268,7 +302,7 @@ def build_scene(light, args):
             if o.type == 'LIGHT' and o.data.type != 'SUN':
                 o.data.energy *= k
         for m in bpy.data.materials:
-            if m.node_tree:
+            if m.node_tree and not m.get('no_scale'):
                 for n in m.node_tree.nodes:
                     if n.bl_idname == 'ShaderNodeEmission':
                         n.inputs['Strength'].default_value *= k
@@ -345,21 +379,18 @@ def windows_and_lamps(bpy, B, L, obs, fx, Lx, light):
     # each lit window: piece, local rect (x0, z0, x1, z1), wall colour, light, curtain, glass
     wins = []
     if dusk:
+        # round 3 (ruling 5): his house is the only dark house in a lit row -- the cumba's rooms stay dark
+        # and shut; the neighbours' rooms come on (the shop, a room and a television above it, the tea-house)
         wins += [
-            ('cumba', (-1.78, 3.78, -0.82, 5.02), '#E8C9A0', dict(hex='#FFB466', watts=14000), ('r', 0.35, '#E9D7B8'), 0.0),
             ('grocer', (-1.15, 0.45, 2.3, 1.75, 'flush'), '#8E968C', None, None, 0.0),       # shutter half up: the shop
-            ('cumba', (0.82, 3.68, 1.62, 5.02, 'bay'), '#E6C08E', dict(hex='#FFA858', watts=12000), ('l', 0.3, '#E2CDB0'), 0.0),
             ('stone', (-2.15, 4.35, -1.05, 6.1), '#3A4660', None, ('l', 0.3, '#B9C4D8'), 0.0),   # television above the shop
+            ('grocer', (1.02, 4.62, 1.95, 5.95), '#E4C9A2', dict(hex='#FFB466', watts=5200), ('r', 0.4, '#E6D2B4'), 0.0),
             ('teahouse', (-2.95, 0.35, 2.95, 3.35), '#C9A57C', dict(hex='#FFB870', watts=9000), None, 0.1),
         ]
-    wins += [
-        ('bakery', (-1.45, 0.92, -0.42, 2.25), '#EBD3A8', dict(hex='#FFC680', watts=16000), None, 0.22),
-        ('bakery', (0.58, 0.92, 1.55, 2.25), '#EBD3A8', dict(hex='#FFC680', watts=16000), None, 0.22),
-    ]
     for k, (obn, rect, wall, li, curt, frost) in enumerate(wins):
         n, yl = cut(obn, rect)
         rect = rect[:4]
-        if obn == 'grocer' and dusk:
+        if obn == 'grocer' and dusk and rect[1] < 1.0:
             rect = (-1.85,) + tuple(rect[1:])      # the room also spans the opened door (no inner wall behind it)
         ob = obs[obn]
         print('[street] window %s %s: %d faces cut, pane y %s' % (obn, rect, n, yl), flush=True)
@@ -370,20 +401,14 @@ def windows_and_lamps(bpy, B, L, obs, fx, Lx, light):
         y0, y1 = min(ay, by), max(ay, by)
         zf = (ob.matrix_world @ Vector((0, yl, 0))).y + 0.1 if yl is not None else az + 0.12
         free = free_depth(bpy, B, (x0, y0, x1, y1), zf)
-        if obn == 'grocer':
+        if obn == 'grocer' and rect[1] < 1.0:
             # round 2: the blank grey door panel beside the shutter is opened too: the lit shop shows through it
             nd, _ = B.cut_window(ob, (-1.85, 0.45, -1.15, 2.4), depth=(-0.4, 0.9))
             print('[street] grocer door: %d faces cut' % nd, flush=True)
             # the shop: deep, shelves of tins and crates, a cold green-white tube on the ceiling (~4500 K, a
             # little green: the evening-only marker) whose light spills a pale rectangle onto the crates
-            objs = B.room('shop', (x0, y0, x1, y1 + 0.65, zf), (0.85, free), wall, None, None, shelf=True, seed=11)
-            sh = B.mat_simple('shop_shelf', '#6E6A5E', 0.6)
-            for j in range(4):
-                B.box('shop_shelf_%d' % j, ((x0 + x1) / 2 - 0.4, y0 + 0.35 + j * 0.45, zf + free - 0.2), (x1 - x0 + 1.5, 0.03, 0.35), sh)
-                for q in range(int((x1 - x0 + 1.2) / 0.22)):
-                    c = rng_choice(['#6E4A3E', '#8A7C52', '#4E5A64', '#8E897E', '#5C6648'], k * 100 + j * 10 + q)
-                    B.box('tin_%d_%d' % (j, q), (x0 - 0.95 + q * 0.23, y0 + 0.45 + j * 0.45, zf + free - 0.2),
-                          (0.14, 0.18, 0.14), B.mat_simple('tin_' + c, c, 0.45))
+            objs = B.room('shop', (x0, y0, x1, y1 + 0.65, zf), (0.85, free), wall, None, None, shelf=False, seed=11)
+            shop_goods(bpy, B, x0 - 0.95, x1 + 0.55, y0, zf, free)
             tube = B.box('fluo', ((x0 + x1) / 2, y1 + 0.3, zf + free * 0.35), (1.3, 0.04, 0.04), B.mat_emit('fluo', '#EEF6DC', 700.0))
             ld = bpy.data.lights.new('fluo_area', 'AREA')
             ld.shape = 'RECTANGLE'
@@ -452,16 +477,97 @@ def windows_and_lamps(bpy, B, L, obs, fx, Lx, light):
         else:
             gm = B.mat_glass('glass%d' % k)
             B.quad('pane%d' % k, [(x0, y0, zf - 0.06), (x1, y0, zf - 0.06), (x1, y1, zf - 0.06), (x0, y1, zf - 0.06)], gm)
-    # ---- the lamp post: its painted panes become glowing glass, a flame inside ---------------------------
+    # ---- round 3 (ruling 1): the baker is up. One room behind both windows and the OPEN door (the stair climbs
+    # to it); his light spills down the steps; loaves on the shelves; at 05:17 his shadow behind the steamed pane
+    from . import r3 as R3
+    bk = obs['bakery']
+    yls = []
+    for rect in ((-1.45, 0.92, -0.42, 2.25), (0.58, 0.92, 1.55, 2.25)):
+        n, yl = B.cut_window(bk, rect)
+        yls.append(yl)
+    nd, _ = B.cut_window(bk, (-0.42, 0.14, 0.52, 2.3))
+    print('[street] bakery: door %d faces cut, pane y %s' % (nd, yls), flush=True)
+    yl = yls[0] if yls[0] is not None else 0.1
+    zf = (bk.matrix_world @ Vector((0, yl, 0))).y + 0.1
+    ax, ay, az = piece_xy('bakery', -1.45, 0.14)
+    bx, by, bz = piece_xy('bakery', 1.55, 2.3)
+    free = min(2.6, free_depth(bpy, B, (ax, ay + 0.8, bx, by), zf))
+    B.room('bake', (ax, ay + 1.0, bx, by, zf), (0.12, free), '#E2C9A0',
+           dict(hex='#FFC27A', watts=15000, x=(ax + bx) / 2 - 0.7, zfrac=0.45), None, shelf=False, seed=21)
+    lamp('bake_lamp2', ((ax + bx) / 2 + 0.8, by + 0.45, zf + free * 0.45), 1200.0, '#FFC27A', 0.15)
+    wood = B.mat_simple('bake_wood', '#5E4430', 0.7)
+    loaf_m = B.mat_simple('loaf', '#9C5A28', 0.6)
+    zb = zf + free - 0.16
+    for j, sy in enumerate((0.95, 1.4, 1.85)):
+        B.box('bake_shelf%d' % j, ((ax + bx) / 2, ay + sy, zb), (bx - ax - 0.3, 0.03, 0.3), wood)
+        q = 0
+        x = ax + 0.25
+        rr = random.Random(40 + j)
+        while x < bx - 0.3:
+            ln = rr.uniform(0.2, 0.3)
+            o = R3.torus('bake_loaf%d_%d' % (j, q), (x + ln / 2, ay + sy + 0.05, zb), ln / 2 - 0.02, 0.035, loaf_m, axis='y', segs=(16, 6))
+            x += ln + rr.uniform(0.0, 0.06)
+            q += 1
+    B.box('bake_table', ((ax + bx) / 2 + 0.2, ay + 0.86, zf + free * 0.5), (1.3, 0.06, 0.6), B.mat_simple('floured', '#B9A88E', 0.85))
+    B.box('bake_table_leg', ((ax + bx) / 2 + 0.2, ay + 0.42, zf + free * 0.5), (1.1, 0.84, 0.5), wood)
+    ld = bpy.data.lights.new('bake_spill', 'AREA')
+    ld.shape = 'RECTANGLE'
+    ld.size, ld.size_y = 0.9, 0.6
+    ld.energy = 7000.0
+    ld.color = srgb('#FFC27A')
+    lo = bpy.data.objects.new('bake_spill', ld)
+    bpy.context.scene.collection.objects.link(lo)
+    dx_, dy_, dz_ = piece_xy('bakery', 0.05, 2.2)
+    lo.location = B.S2B((dx_, dy_, zf - 0.35))
+    lo.rotation_euler = (math.radians(-58), 0, 0)
+    for q, (lx0, lx1) in enumerate(((-1.45, -0.42), (0.58, 1.55))):
+        px0, py0, _ = piece_xy('bakery', lx0, 0.92)
+        px1, py1, _ = piece_xy('bakery', lx1, 2.25)
+        fr = (0.55 if q == 0 else 0.38) if not dusk else 0.22
+        gm = B.mat_glass('bake_steam%d' % q, frost=fr, steam_nits=14.0)
+        B.quad('bake_pane%d' % q, [(px0, py0, zf - 0.06), (px1, py0, zf - 0.06), (px1, py1, zf - 0.06), (px0, py1, zf - 0.06)], gm)
+        if q == 0 and not dusk:
+            R3.figure('baker', ((px0 + px1) / 2 + 0.05, ay, zf + 0.42), B.mat_simple('baker', '#17110D', 0.9))
+    fx_, fy_, fz_ = piece_xy('bakery', 0.05, 2.65)
+    R3.sign_board('sign_firin', 'FIRIN', (fx_, fy_, fz_ - 0.02), 1.3, 0.38, '#8A3226', seed=5)
+    gx_, gy_, gz_ = piece_xy('grocer', -0.1, 4.78)
+    R3.sign_board('sign_bakkal', 'BAKKAL', (gx_, gy_, gz_ - 0.2), 2.0, 0.6, '#2E4A36', seed=6)
+    # ---- round 3 (ruling 4): HIS oil lamps -- the post at the stair's foot (lit at dusk: her work has begun;
+    # dark at 05:17 with the moon on its glass) and one up the stair (dark at both hours). The yellow cap is
+    # gone (build.GRADE greys the iron); the flame is a flame.
+    bpy.context.view_layer.update()
+    lamp2 = B.piece('env_lamp_post', 'lamp2', (3.62, R3.drop(3.62, 5.2, 4.0), 5.2), 0, 0.95, unique=True)
+    obs['lamp2'] = lamp2
+    for lob in (obs['lamp'], lamp2):
+        gl = B.glow_panes(lob, (-0.3, -0.3, 3.3, 0.3, 0.3, 3.95), lob.name + '_panes')
+        lit = dusk and lob is obs['lamp']
+        if gl is not None:
+            gl.data.materials.clear()
+            if lit:
+                gl.data.materials.append(B.mat_glass('lamp_glass_lit', frost=0.3, steam_nits=22.0, steam_col='#FFB060'))
+            else:
+                gl.data.materials.append(moon_glass(bpy, B, dusk))
+            gl.visible_shadow = False
     lamp_ob = obs['lamp']
-    gl = B.glow_panes(lamp_ob, (-0.3, -0.3, 3.3, 0.3, 0.3, 3.95), 'lamp_panes')
-    if gl is not None:
-        gl.data.materials.clear()
-        gl.data.materials.append(B.mat_emit('lamp_glass', '#FFA650', 55.0 if dusk else 0.0))
-        gl.visible_shadow = False
     lx, ly, lz = lamp_ob.matrix_world.translation.x, lamp_ob.matrix_world.translation.z, lamp_ob.matrix_world.translation.y
     if dusk:
-        lo = lamp('lamp_light', (lx, ly + 3.62, lz), 3400.0, '#FFA650', 0.06)     # third after lantern and bakery
+        # a real flame: a small teardrop of fire inside the head
+        import bmesh as _bm
+        bm = _bm.new()
+        _bm.ops.create_uvsphere(bm, u_segments=10, v_segments=8, radius=1.0)
+        for v in bm.verts:
+            v.co.x *= 0.016
+            v.co.y *= 0.016
+            v.co.z = v.co.z * 0.04 + (0.02 * v.co.z if v.co.z > 0 else 0)
+        me = bpy.data.meshes.new('lamp_flame')
+        bm.to_mesh(me)
+        bm.free()
+        fo = bpy.data.objects.new('lamp_flame', me)
+        bpy.context.scene.collection.objects.link(fo)
+        fo.location = B.S2B((lx, ly + 3.6, lz))
+        me.materials.append(B.mat_emit('lamp_flame', '#FFB347', 2400.0))
+        fo.visible_shadow = False
+        lo = lamp('lamp_light', (lx, ly + 3.62, lz), 3400.0, '#FFA650', 0.03)     # third after lantern and bakery
         # round 2: the lamp no longer floods his bay (the lantern is that house's light): light linking
         ex = bpy.data.collections.new('lamp_receivers')
         ex.objects.link(obs['cumba'])
@@ -470,8 +576,13 @@ def windows_and_lamps(bpy, B, L, obs, fx, Lx, light):
         for co in ex.collection_objects:
             co.light_linking.link_state = 'EXCLUDE'
         lamp_ob.visible_shadow = False      # the head is a closed mesh: its flame must reach the street
-    else:
-        lamp('lamp_light', (lx, ly + 3.62, lz), 0.0, '#FFB25C', 0.06)   # asleep: the post is not lit at 05:17
+    # ---- round 3: the town's own light is electric: one mercury lamp on a concrete pole at the right, burning
+    # pale at both hours, its pool far from his lamps, never the brightest thing
+    mo, lens, top = R3.mercury_pole('merc', (8.45, 0.09, 1.9), watts=Lx['merc'][0], nits=Lx['merc'][1])
+    wire = B.mat_simple('wire', '#141312', 0.6)
+    B.cable('merc_w1', top, (14.0, 7.2, 2.6), 0.25, wire, r=0.007)
+    B.cable('merc_w2', top, (-13.0, 7.9, 0.6), 0.9, wire, r=0.007)
+    B.cable('merc_w3', (top[0] - 0.38, top[1], top[2]), (6.2, 6.55, 2.47), 0.2, wire, r=0.006)
     # ---- his lantern by the blue door ---------------------------------------------------------------
     lan = fx['lantern']
     gl = B.glow_panes(lan, (0.0, -0.3, -0.6, 0.6, 0.3, 0.2), 'lantern_panes')
@@ -498,6 +609,145 @@ def windows_and_lamps(bpy, B, L, obs, fx, Lx, light):
     bpy.context.scene['street_chimney_S'] = (tw.x, tw.z + 0.05, tw.y)
     # ---- dials with OUR hands at 5:17 -----------------------------------------------------------------
     dial(bpy, B, obs['tower'], centre_local=(0.05, 9.2), r_cover=0.5, r_hand=0.75, scale=1.0)
+
+
+def dress(bpy, B, L, obs, fx, Lx, light):
+    """Round 3: his shoes, the cat at true size, the traces of people, the trays of simit, the tower's foot, the
+    light groups (post.py gives colour back only inside a flame's pool at 05:17)."""
+    from mathutils import Vector
+    from . import r3 as R3
+    dusk = light == 'gurup'
+    bpy.context.view_layer.update()
+    # ---- his shoes on the doorstep, toes to the street, inside the lantern's pool (ruling 5)
+    st = obs.get('doorstep') or bpy.data.objects.get('doorstep')
+    y = R3.drop(-3.94, 2.31, 1.0)
+    lm = R3.mat_leather('leather')
+    sole = B.mat_simple('sole', '#14100D', 0.6)
+    R3.shoe('shoe_l', (-4.02, y, 2.31), 4.0, True, lm, sole)
+    R3.shoe('shoe_r', (-3.86, y, 2.33), -3.0, False, lm, sole)
+    # ---- the cat: the better generated cat (v2_street_cat) at 45 cm sitting, in profile, in the pool
+    cy = R3.drop(-2.95, 2.05, 1.0)
+    B.piece('v2_street_cat', 'cat', (-2.95, cy, 2.05), -90, 1.4)
+    # ---- the tea-house: glasses left on the table at dusk; at 05:17 the chairs tipped against the table
+    tb = obs['table']
+    tx, tz = tb.matrix_world.translation.x, tb.matrix_world.translation.y
+    if dusk:
+        ty = R3.drop(tx, tz, 2.0)
+        print('[street] tea table top', round(ty, 3), flush=True)
+        R3.tea_glass('glass_a', (tx - 0.12, ty, tz - 0.05))
+        R3.tea_glass('glass_b', (tx + 0.1, ty, tz + 0.06))
+        R3.tea_glass('glass_c', (tx + 0.02, ty, tz - 0.16), tea=False)
+    else:
+        bpy.data.objects.remove(tb)
+        dark = B.mat_simple('kahve_wood', '#4A3626', 0.75)
+        B.box('ktable_top', (tx, 0.79, tz), (0.62, 0.035, 0.62), dark)
+        for dx in (-0.26, 0.26):
+            for dz in (-0.26, 0.26):
+                B.box('ktable_leg', (tx + dx, 0.44, tz + dz), (0.04, 0.7, 0.04), dark)
+        R3.chair('kchair_a', (tx - 0.1, 0.09, tz + 0.62), 180, 28, dark)
+        R3.chair('kchair_b', (tx + 0.64, 0.09, tz), 90, 28, dark)
+        R3.chair('kchair_c', (tx - 0.66, 0.09, tz - 0.05), -90, 28, dark)
+    # ---- a bicycle under the arbor against the garden wall; washing on the grocer's roof by the heater
+    R3.bicycle('bicycle', (-6.55, 0.0, 3.3))
+    R3.washing('washing', (5.0, 8.35, 4.2), (7.7, 8.25, 4.5), 0.12,
+               [(0.12, 0.42, 0.6, '#DCD7CC'), (0.36, 0.55, 0.75, '#7D8EA2'), (0.6, 0.32, 0.42, '#B9A48C'),
+                (0.83, 0.5, 0.8, '#E3DFD6')], seed=2)
+    for px in (5.0, 7.7):
+        B.box('wash_pole', (px, 7.7, 4.35), (0.04, 1.3, 0.04), B.mat_simple('wash_pole', '#5A5650', 0.6))
+    # ---- two trays of simit cooling on the terrace wall by the baker's door
+    R3.simit_tray('tray_a', (3.25, 3.12, 8.38), 24.0)
+    R3.simit_tray('tray_b', (3.92, 3.12, 8.4), 20.0)
+    # ---- the tower: its foot behind a rank-1 roof (never haze)
+    tw = obs['tower']
+    bb = [tw.matrix_world @ Vector(c) for c in tw.bound_box]
+    foot = min(v.z for v in bb)
+    hgt = max(v.z for v in bb) - foot
+    tx_, tz_ = tw.matrix_world.translation.x, tw.matrix_world.translation.y
+    hp = C.load_pieces()['env_house_stone']['bbox_after_m'][2] * 0.95
+    B.piece('env_house_stone', 'tw_hide', (tx_ + 1.5, foot + 0.42 * hgt - hp, tz_ - 9.0), 8, 0.95)
+    # ---- light groups: the flames' own contribution (post.py's colour mask at 05:17)
+    sc = bpy.context.scene
+    vl = sc.view_layers[0]
+    if 'flame' not in vl.lightgroups:
+        vl.lightgroups.add(name='flame')
+    cold = ('moon', 'rim_sun', 'alpen', 'merc', 'tv', 'fluo_area', 'fluo_spill')
+    for o in sc.objects:
+        if o.type == 'LIGHT' and o.name not in cold:
+            o.lightgroup = 'flame'
+        elif o.type == 'MESH' and not o.name.startswith(('merc', 'fluo', 'farwin')):
+            for m in o.data.materials:
+                if m and m.node_tree and any(n.bl_idname == 'ShaderNodeEmission' and n.inputs['Strength'].default_value > 0
+                                             for n in m.node_tree.nodes):
+                    o.lightgroup = 'flame'
+                    break
+
+
+def shop_goods(bpy, B, xa, xb, y0, zf, free):
+    """The grocer's shelves: real things of real sizes, never rows of equal boxes -- tins, jars, bottles and
+    packets of different heights with plain colour labels, sacks of pulses on the floor."""
+    from . import r3 as R3
+    rr = random.Random(77)
+    zb = zf + free - 0.22
+    sh = B.mat_simple('shop_shelf', '#6E6A5E', 0.6)
+    lab = ['#8C3B2E', '#C9B27A', '#3E5A6E', '#D8D2C2', '#6B7A3E', '#A0602E', '#2F3A44', '#B8A890']
+    glass = B.mat_simple('jar_glass', '#9A8A5A', 0.15)
+    for j in range(4):
+        sy = y0 + 0.3 + j * 0.42
+        B.box('shop_shelf_%d' % j, ((xa + xb) / 2, sy, zb), (xb - xa, 0.03, 0.36), sh)
+        x = xa + rr.uniform(0.02, 0.1)
+        while x < xb - 0.12:
+            kind = rr.choice(['tin', 'tin', 'jar', 'bottle', 'packet', 'packet', 'gap'])
+            c = rr.choice(lab)
+            m = B.mat_simple('lab_' + c, c, 0.55)
+            zz = zb + rr.uniform(-0.08, 0.08)
+            if kind == 'tin':
+                r, h = rr.uniform(0.035, 0.05), rr.uniform(0.07, 0.12)
+                for st in range(rr.choice([1, 1, 2])):
+                    R3.tube('tin', (x + r, sy + 0.015 + st * h, zz), (x + r, sy + 0.015 + (st + 1) * h, zz), r, m, 10)
+                w = 2 * r
+            elif kind == 'jar':
+                r, h = rr.uniform(0.04, 0.055), rr.uniform(0.11, 0.16)
+                R3.tube('jar', (x + r, sy + 0.015, zz), (x + r, sy + 0.015 + h, zz), r, glass, 10)
+                R3.tube('jar_lid', (x + r, sy + 0.015 + h, zz), (x + r, sy + 0.03 + h, zz), r * 0.9, m, 10)
+                w = 2 * r
+            elif kind == 'bottle':
+                r, h = rr.uniform(0.03, 0.04), rr.uniform(0.2, 0.28)
+                R3.tube('bottle', (x + r, sy + 0.015, zz), (x + r, sy + 0.015 + h * 0.7, zz), r, B.mat_simple('bottle', rr.choice(['#2E3A22', '#5A3A1A', '#C8C0A8']), 0.2), 10)
+                R3.tube('bottle_neck', (x + r, sy + 0.015 + h * 0.7, zz), (x + r, sy + 0.015 + h, zz), r * 0.35, m, 8)
+                w = 2 * r
+            elif kind == 'packet':
+                w, h, d = rr.uniform(0.08, 0.2), rr.uniform(0.1, 0.3), rr.uniform(0.05, 0.12)
+                B.box('packet', (x + w / 2, sy + 0.015 + h / 2, zz), (w, h, d), m, rot_deg=rr.uniform(-6, 6))
+            else:
+                w = rr.uniform(0.08, 0.25)
+            x += w + rr.uniform(0.005, 0.03)
+    # sacks of pulses and bulgur on the floor, rolled down at the neck
+    sk = B.mat_simple('sack', '#A89878', 0.95)
+    for q, (sx, grain) in enumerate(((xa + 0.35, '#B8752E'), (xa + 0.85, '#D8C9A0'), (xb - 0.6, '#E6E0D0'))):
+        r = rr.uniform(0.2, 0.26)
+        R3.tube('sack%d' % q, (sx, y0, zf + 0.6), (sx, y0 + 0.5, zf + 0.6), r, sk, 12)
+        R3.tube('grain%d' % q, (sx, y0 + 0.5, zf + 0.6), (sx, y0 + 0.52, zf + 0.6), r * 0.92, B.mat_simple('grain%d' % q, grain, 0.9), 12)
+
+
+def moon_glass(bpy, B, dusk):
+    """The glass of an unlit lamp: dark, glossy, with a faint cold sheen (the moon on it at 05:17; the sky at
+    dusk). Marked no_scale: the arrival's practical scaling does not touch it."""
+    from .common import srgb
+    name = 'moon_glass_dusk' if dusk else 'moon_glass'
+    m = bpy.data.materials.get(name)
+    if m:
+        return m
+    m = bpy.data.materials.new(name)
+    nt, out = B._nodes(m)
+    bs = nt.nodes.new('ShaderNodeBsdfPrincipled')
+    bs.inputs['Base Color'].default_value = (*srgb('#1C2024'), 1)
+    bs.inputs['Roughness'].default_value = 0.08
+    bs.inputs['Specular IOR Level'].default_value = 0.9
+    bs.inputs['Emission Color'].default_value = (*srgb('#A9B6C8'), 1)
+    bs.inputs['Emission Strength'].default_value = 0.0 if dusk else 0.09
+    nt.links.new(bs.outputs[0], out.inputs['Surface'])
+    m['no_scale'] = 1
+    return m
 
 
 def screen_meta(sc, cam_ob, B, Lx):

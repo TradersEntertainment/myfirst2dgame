@@ -82,6 +82,54 @@ def load(path, index=False):
     return rgb, alpha, depth, idx
 
 
+def load_flame(path):
+    """The 'flame' light group's own contribution (Combined_flame), or None."""
+    ch = read_exr(path)
+    try:
+        return np.stack([_get(ch, 'Combined_flame.R'), _get(ch, 'Combined_flame.G'), _get(ch, 'Combined_flame.B')], -1).astype(np.float32)
+    except KeyError:
+        return None
+
+
+def flame_colour(rgb, flame, P, k):
+    """Round 3, ruling 2: by moonlight nothing keeps its hue; a flame gives colour back. The share of each
+    pixel's light that comes from the flames (light group pass) decides how much of its saturation it keeps;
+    the rest goes toward a silver value with a cold tint."""
+    w = np.array([0.2126, 0.7152, 0.0722], np.float32)
+    lt = (rgb * w).sum(-1)
+    lf = (np.maximum(flame, 0) * w).sum(-1)
+    r = np.clip(lf / np.maximum(lt, 1e-7), 0, 1)
+    r = gaussian_filter(r, P.get('blur', 1.5) * k) ** P.get('gamma', 0.7)
+    s = P['sat'] + (1 - P['sat']) * r
+    lum = lt[..., None]
+    tint = lin(P['tint'])
+    tint = tint / (tint * w).sum()
+    grey = lum * (1 - P['tint_amt'] + P['tint_amt'] * tint[None, None, :])
+    grey = grey * (1 - r[..., None]) + lum * r[..., None]
+    return grey + (rgb - lum) * s[..., None]
+
+
+def mist(rgb, alpha, depth, flame, P, Lx, k):
+    """A thin low mist lying in the lane: its density falls with height above the street (from the depth
+    pass and the camera), grows with the distance looked through; lit by the moon, and warm where a flame's
+    light reaches it."""
+    from .render import CAM
+    h, w = depth.shape
+    t = np.tan(np.radians(CAM['vfov']) / 2)
+    tan_b = -CAM['h'] / (CAM['dist'] + 2.5)
+    tan_c = (CAM['ground_frac'] * 2 * t - t) + tan_b
+    vv = (np.arange(h) + 0.5) / h
+    ty = (tan_c + (0.5 - vv) * 2 * t)[:, None]
+    d = np.where(alpha > 0.5, depth, 60.0)
+    y = CAM['h'] + d * ty
+    a = P['amt'] * np.exp(-np.maximum(y, 0) / P['height']) * (1 - np.exp(-np.maximum(d - 3.0, 0) / P['dist']))
+    a = np.clip(a, 0, 0.9)[..., None] * np.clip(alpha, 0, 1)[..., None]
+    col = display_to_scene(lin(P['hex']), Lx)[None, None, :] * np.ones_like(rgb)
+    if flame is not None:
+        col = col + gaussian_filter(flame, (24 * k, 24 * k, 0)) * P.get('glow', 0.3) * 4.0
+    return rgb * (1 - a) + col * a
+
+
 def reflect(rgb, mask, R, k):
     """The wet line's reflection, painted: inside the mask each pixel takes the picture mirrored about the
     mask's top edge (the kerb), squashed `squash` times (a flat puddle seen from a 2 m eye would mirror only the
@@ -180,6 +228,7 @@ def plume(h, w, meta, P, sky_level, rgb):
 def grade(exr, out, light, Lx, meta=None):
     meta = meta or {}
     rgb, alpha, depth, idx = load(exr, index=True)
+    flame = load_flame(exr)
     h, w = depth.shape
     k = w / 1920.0
     yy = (np.arange(h) / (h - 1))[:, None] * np.ones((1, w))
@@ -189,9 +238,17 @@ def grade(exr, out, light, Lx, meta=None):
     # ---- 0. the wet line's painted reflection (object index 7 = the wet strip)
     if Lx.get('reflect'):
         rgb = reflect(rgb, np.abs(idx - 7) < 0.5, Lx['reflect'], k)
+    # ---- 0b. round 3: colour only inside a flame's pool (night)
+    if Lx.get('colour') and flame is not None:
+        rgb = flame_colour(rgb, flame, Lx['colour'], k)
     # ---- 1. aerial haze on the geometry (premultiplied: the haze colour scaled by alpha)
     H = Lx['haze']
     f = haze_share(np.where(alpha > 0.01, depth, 0.0), H)
+    m5 = np.abs(idx - 5) < 0.5
+    if 'mountain' in H:                     # index 5: the mountain, its own share (a dark mass at night)
+        f = np.where(m5, H['mountain'], f)
+    if H.get('mountain_gain'):
+        rgb = rgb * np.where(m5, H['mountain_gain'], 1.0)[..., None]
     # index 3: the kept silhouettes (tower, two cypresses); the mask is softened so no hard edge shows
     m3 = gaussian_filter((np.abs(idx - 3) < 0.5).astype(np.float32), 1.2 * k)
     f = (f * (1 - (1 - H.get('keep', 0.6)) * m3))[..., None]
@@ -202,6 +259,8 @@ def grade(exr, out, light, Lx, meta=None):
         hz = (hl + (hz - hl) * (1 - H.get('desat', 0.0))) * H.get('gain', 1.0)
     else:
         hz = display_to_scene(lin(H['to']), Lx)[None, None, :] * np.ones((h, w, 1)) * H.get('gain', 1.0)
+    if H.get('mountain_to'):                # the mountain's air: the blue of the shadow side of the sky
+        hz = np.where(m5[..., None], display_to_scene(lin(H['mountain_to']), Lx)[None, None, :] * H.get('gain', 1.0), hz)
     if H.get('soften'):
         # soft edges far away: the hazed layers lose their fine detail with the contrast (a far-only blur,
         # normalised so the near row does not bleed into it)
@@ -211,6 +270,8 @@ def grade(exr, out, light, Lx, meta=None):
         mix = np.clip(f * 1.3, 0, 1) * (wf[..., None] > 0)
         rgb = rgb * (1 - mix) + bl * al * mix
     rgb = rgb * (1 - f) + hz * f * al
+    if Lx.get('mist'):
+        rgb = mist(rgb, alpha, depth, flame, Lx['mist'], Lx, k)
     # ---- 2. the painted sky behind the geometry
     rgb = rgb + (1 - al) * sky
     skym = (1 - al[..., 0])
@@ -253,7 +314,7 @@ def grade(exr, out, light, Lx, meta=None):
     # ---- 5. the lane: darker toward the bottom edge
     ln = Lx.get('lane')
     if ln:
-        t = np.clip((yy - ln['v0']) / (1 - ln['v0']), 0, 1)
+        t = np.clip((yy - ln['v0']) / (1 - ln['v0']), 0, 1)  # noqa
         rgb = rgb * (1 - ln['amt'] * t * t * (3 - 2 * t))[..., None]
     # ---- 6. exposure + curve
     x = rgb * Lx['exposure']

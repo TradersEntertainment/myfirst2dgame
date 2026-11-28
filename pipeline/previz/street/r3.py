@@ -140,8 +140,6 @@ def cobbles(name, xr, zr, y0, mat, seed=1, size=(0.09, 0.17), height=(0.32, 0.5)
     Y = y0 + low[:, None] + ly
     verts = np.stack([X, Y, Z], -1).reshape(-1, 3)
     base = (np.arange(n) * nV)[:, None]
-    faces = []
-    tfa = np.asarray([f if len(f) == 4 else (f[0], f[1], f[2], f[2]) for f in tf])
     quads = [f for f in tf if len(f) == 4]
     tris = [f for f in tf if len(f) == 3]
     qa = (np.asarray(quads)[None, :, :] + base[:, :, None]).reshape(-1, 4)
@@ -215,7 +213,7 @@ def mat_stones(name, mode):
     dk.inputs['A'].default_value = (*srgb('#2E2A26'), 1)
     nt.links.new(col, dk.inputs['B'])
     col = dk.outputs['Result']
-    wet_dark = 0.55 if mode == 'wet' else 0.7
+    wet_dark = 0.75 if mode == 'wet' else 0.8
     wd = nt.nodes.new('ShaderNodeMix')
     wd.data_type = 'RGBA'
     wd.blend_type = 'MULTIPLY'
@@ -325,7 +323,7 @@ def doorstep(name, cS, size):
 # ------------------------------------------------------------------------------------------------
 # 2. the land: the mountain to the north (vista's noise), its earth-shadow line
 # ------------------------------------------------------------------------------------------------
-def mountain(name, mat, xc=-520.0, zc=3200.0, peak=905.0, x=(-4200.0, 4200.0), z=(1500.0, 6500.0), nx=360, nz=150):
+def mountain(name, mat, xc=-520.0, zc=3200.0, peak=730.0, x=(-4200.0, 4200.0), z=(1500.0, 6500.0), nx=360, nz=150):
     """A massif with a summit, spurs and ravines: a broad dome whose flanks are cut by ridged noise (vista's
     value noise, pipeline/vista/land.fbm), falling to the east (right) as §17.4's land does."""
     import sys
@@ -341,8 +339,8 @@ def mountain(name, mat, xc=-520.0, zc=3200.0, peak=905.0, x=(-4200.0, 4200.0), z
     massif = np.exp(-1.15 * r2)
     rid = 1.0 - np.abs(2.0 * (land.fbm(X / 820.0, Z / 820.0, octaves=5, seed=7) + 0.5) - 1.0)
     rid2 = 1.0 - np.abs(2.0 * (land.fbm(X / 260.0, Z / 260.0, octaves=4, seed=9) + 0.5) - 1.0)
-    H = peak * (massif ** 0.85) * (0.62 + 0.34 * rid ** 1.6 + 0.08 * rid2) + 140.0 * land.fbm(X / 400.0, Z / 400.0, seed=3)
-    H = H + 260.0 * np.exp(-((X - 900.0) / 1500.0) ** 2 - ((Z - 2500.0) / 900.0) ** 2) * (0.7 + 0.3 * rid)
+    H = peak * (massif ** 0.85) * (0.7 + 0.24 * rid ** 1.6 + 0.08 * rid2) + 140.0 * land.fbm(X / 400.0, Z / 400.0, seed=3)
+    H = H + 150.0 * np.exp(-((X - 900.0) / 1500.0) ** 2 - ((Z - 2500.0) / 900.0) ** 2) * (0.7 + 0.3 * rid)
     verts = np.stack([X, H, Z], -1).reshape(-1, 3)
     faces = []
     for j in range(nz):
@@ -365,9 +363,9 @@ def mat_mountain(name):
     nt.links.new(geo.outputs['Position'], nz.inputs['Vector'])
     ramp = nt.nodes.new('ShaderNodeValToRGB')
     ramp.color_ramp.elements[0].position = 0.4
-    ramp.color_ramp.elements[0].color = (*srgb('#3E3A33'), 1)       # maquis
+    ramp.color_ramp.elements[0].color = (*srgb('#2E2B26'), 1)       # maquis
     ramp.color_ramp.elements[1].position = 0.62
-    ramp.color_ramp.elements[1].color = (*srgb('#8A8174'), 1)       # limestone
+    ramp.color_ramp.elements[1].color = (*srgb('#6E665A'), 1)       # limestone
     nt.links.new(nz.outputs['Fac'], ramp.inputs['Fac'])
     nt.links.new(ramp.outputs['Color'], bs.inputs['Base Color'])
     bs.inputs['Roughness'].default_value = 0.95
@@ -431,7 +429,7 @@ def sign_texture(text, w_m, h_m, letter_hex, seed=0, cap_m=0.22, ppm=900):
     # brush edge: threshold against a fine noise; flaking: big patches where the paint is gone
     a = np.clip((a - 0.5 + 0.12 * field(1.5)) * 5 + 0.5, 0, 1)
     flake = np.clip((field(6) - 1.2) * 2.0, 0, 1) + np.clip((field(18) - 1.4) * 1.5, 0, 1)
-    a = a * (1 - np.clip(flake, 0, 1)) * (0.82 + 0.12 * field(12))
+    a = np.clip(a * (1 - np.clip(flake, 0, 1)) * (0.82 + 0.12 * field(12)), 0, 1)
     lc = np.array([int(letter_hex[i:i + 2], 16) / 255 for i in (1, 3, 5)])
     img = ground * (1 - a[..., None]) + lc[None, None, :] * a[..., None]
     # wood showing through where the cream has flaked
@@ -519,16 +517,16 @@ def shoe(name, cS, yaw_deg, left, mat, sole_m):
         for j in range(nv):
             a = i * (nv + 1) + j
             # the opening: top faces of the rear 40 %
-            if i < nu * 0.42 and 3 <= j < nv / 2 - 2:
+            if i < nu * 0.42 and 2 <= j < nv / 2 - 1:
                 continue
             fs.append((a, a + 1, a + nv + 2, a + nv + 1))
     c, s_ = math.cos(math.radians(yaw_deg)), math.sin(math.radians(yaw_deg))
     w = [(cS[0] + x * c - z * s_, cS[1] + y, cS[2] + x * s_ + z * c) for x, y, z in vs]
     ob = _mesh_ob(name, w, fs, mat)
-    sol = box(name + '_sole', (cS[0], cS[1] + 0.007, cS[2]), (Wd + 0.008, 0.014, L + 0.01), sole_m, rot_deg=-yaw_deg)
-    hb = box(name + '_heel', (cS[0] + 0.1 * s_, cS[1] + 0.016, cS[2] + 0.1 * c), (0.07, 0.03, 0.07), sole_m, rot_deg=-yaw_deg)
+    sol = box(name + '_sole', (cS[0], cS[1] + 0.007, cS[2]), (Wd + 0.008, 0.014, L + 0.01), sole_m, rot_deg=yaw_deg)
+    hb = box(name + '_heel', (cS[0] - 0.1 * s_, cS[1] + 0.016, cS[2] + 0.1 * c), (0.07, 0.03, 0.07), sole_m, rot_deg=yaw_deg)
     # the dark inside, seen through the opening
-    ins = box(name + '_in', (cS[0] + 0.07 * s_, cS[1] + 0.05, cS[2] + 0.07 * c), (0.07, 0.06, 0.1), mat_simple('shoe_in', '#120D0A', 0.9), rot_deg=-yaw_deg)
+    ins = box(name + '_in', (cS[0] - 0.07 * s_, cS[1] + 0.05, cS[2] + 0.07 * c), (0.07, 0.06, 0.1), mat_simple('shoe_in', '#120D0A', 0.9), rot_deg=yaw_deg)
     return ob
 
 
@@ -666,7 +664,7 @@ def chair(name, cS, yaw_deg, tip_deg, mat):
     obs.append(box(name + '_rail2', (0, sh + 0.24, 0.19), (0.4, 0.04, 0.025), mat))
     # tip about the front legs' feet (local -z edge), then yaw, then place
     M = (Matrix.Translation(S2B(cS)) @ Matrix.Rotation(math.radians(yaw_deg), 4, 'Z')
-         @ Matrix.Translation(S2B((0, 0, -0.2))) @ Matrix.Rotation(math.radians(-tip_deg), 4, 'X') @ Matrix.Translation(S2B((0, 0, 0.2))))
+         @ Matrix.Translation(S2B((0, 0, -0.2))) @ Matrix.Rotation(math.radians(tip_deg), 4, 'X') @ Matrix.Translation(S2B((0, 0, 0.2))))
     for o in obs:
         o.matrix_world = M @ o.matrix_world
     return obs
@@ -804,3 +802,51 @@ def mercury(name, wall_S, out_m=0.95, watts=1500.0, nits=260.0):
     lo.location = S2B((tip[0], tip[1] - 0.08, tip[2] - 0.18))
     lo.rotation_euler = (0, 0, 0)         # points down (-Z)
     return lo, lens
+
+
+def mercury_pole(name, base_S, height=7.6, arm_y=5.9, arm_len=1.15, watts=9000.0, nits=260.0):
+    """The town's electric light of 2004: a tapered concrete pole carrying the wires, a galvanised bracket
+    reaching over the pavement toward -x, a cobra-head mercury fitting; a cold blue-green pool straight down."""
+    x, y, z = base_S
+    conc = mat_plaster('pole_concrete', '#8E8B84', stain='#5E5A52', scale=4.0)
+    n = 6
+    for i in range(n):
+        h0, h1 = height * i / n, height * (i + 1) / n
+        w = 0.21 - 0.07 * (i + 0.5) / n
+        box('%s_pole%d' % (name, i), (x, y + (h0 + h1) / 2, z), (w, h1 - h0 + 0.002, w), conc)
+    galv = mat_simple('galv', '#7C807E', 0.45, 0.8)
+    tip = (x - arm_len, y + arm_y + 0.22, z)
+    tube(name + '_arm', (x - 0.1, y + arm_y, z), (x - arm_len * 0.6, y + arm_y + 0.18, z), 0.024, galv)
+    tube(name + '_arm2', (x - arm_len * 0.6, y + arm_y + 0.18, z), tip, 0.024, galv)
+    tube(name + '_brace', (x - 0.1, y + arm_y - 0.45, z), (x - arm_len * 0.5, y + arm_y + 0.14, z), 0.014, galv)
+    for k, dy in enumerate((0.05, -0.5)):
+        box('%s_band%d' % (name, k), (x, y + arm_y + dy, z), (0.2, 0.05, 0.2), galv)
+    # cross-arm with the insulators at the top
+    box(name + '_xarm', (x, y + height - 0.25, z), (0.9, 0.08, 0.08), galv)
+    ins = mat_simple('insulator', '#D8D4CC', 0.3)
+    for dx in (-0.38, 0.0, 0.38):
+        box('%s_ins%.0f' % (name, dx * 100), (x + dx, y + height - 0.16, z), (0.05, 0.1, 0.05), ins)
+    bm = bmesh.new()
+    bmesh.ops.create_uvsphere(bm, u_segments=16, v_segments=8, radius=1.0)
+    bmesh.ops.scale(bm, vec=Vector((0.32, 0.16, 0.1)), verts=bm.verts)
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < -0.02], context='VERTS')
+    me = bpy.data.meshes.new(name + '_head')
+    bm.to_mesh(me)
+    bm.free()
+    hd = _link(bpy.data.objects.new(name + '_head', me))
+    hx = tip[0] - 0.22
+    hd.location = S2B((hx, tip[1] - 0.02, z))
+    me.materials.append(mat_simple('merc_shell', '#8E9290', 0.5, 0.6))
+    hd.visible_shadow = False
+    lens = box(name + '_lens', (hx, tip[1] - 0.04, z), (0.44, 0.012, 0.24), mat_emit('merc_lens', '#DDEEEA', nits))
+    lens.visible_shadow = False
+    ld = bpy.data.lights.new(name, 'SPOT')
+    ld.energy = watts
+    ld.color = srgb('#CFE6E2')
+    ld.spot_size = math.radians(130)
+    ld.spot_blend = 0.7
+    ld.shadow_soft_size = 0.12
+    lo = _link(bpy.data.objects.new(name, ld))
+    lo.location = S2B((hx, tip[1] - 0.08, z))
+    top = (x, y + height - 0.1, z)
+    return lo, lens, top

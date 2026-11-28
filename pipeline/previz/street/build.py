@@ -61,7 +61,10 @@ GRADE = {
     'cmn_street_cat_loaf': dict(sat=0.9, val=0.8),
     'v2_street_cat': dict(sat=0.9, val=0.8),
     'env_moped': dict(sat=0.85, val=0.8, rmin=0.45, spec=0.4),
-    'env_lamp_post': dict(rmin=0.55, spec=0.35),
+    'env_lamp_post': dict(sat=0.18, val=0.5, rmin=0.55, spec=0.35),     # round 3: the yellow cap goes: dark iron
+    'env_clock_tower': dict(deivy='#8E8576'),                             # round 3: no ivy on the tower
+    'env_hill_block_a': dict(tint=True), 'env_hill_block_b': dict(tint=True), 'v2_house_front': dict(tint=True),
+    'env_house_plaster_stair': dict(tint=True), 'env_house_stone': dict(tint=True),
     'env_wall_lantern_arm': dict(rmin=0.55, spec=0.35),
 }
 
@@ -73,7 +76,7 @@ def _image_mean(img):
     return a.reshape(-1, 4)[::7, :3].mean(0)
 
 
-def grade_material(ob, sat, val, nrm=None, rmin=None, spec=None, contrast=1.0, lime=None):
+def grade_material(ob, sat, val, nrm=None, rmin=None, spec=None, contrast=1.0, lime=None, deivy=None, tint=False):
     for m in ob.data.materials:
         if not m or not m.node_tree:
             continue
@@ -119,7 +122,74 @@ def grade_material(ob, sat, val, nrm=None, rmin=None, spec=None, contrast=1.0, l
                 col = mix.outputs['Result']
             if lime:
                 col = _lime_skim(nt, src, col, lime)
+            if deivy:
+                col = _deivy(nt, src, col, deivy)
+            if tint:
+                col = _tint(nt, col)
             nt.links.new(col, n.inputs['Base Color'])
+
+
+def _deivy(nt, tex_socket, col, hexc):
+    """Where the texel is green (ivy), paint the tower's stone instead (keeping the texel's light and dark)."""
+    sp = nt.nodes.new('ShaderNodeSeparateColor')
+    nt.links.new(tex_socket, sp.inputs[0])
+    mx = nt.nodes.new('ShaderNodeMath')
+    mx.operation = 'MAXIMUM'
+    nt.links.new(sp.outputs['Red'], mx.inputs[0])
+    nt.links.new(sp.outputs['Blue'], mx.inputs[1])
+    g = nt.nodes.new('ShaderNodeMath')
+    g.operation = 'SUBTRACT'
+    nt.links.new(sp.outputs['Green'], g.inputs[0])
+    nt.links.new(mx.outputs[0], g.inputs[1])
+    mr = nt.nodes.new('ShaderNodeMapRange')
+    mr.inputs['From Min'].default_value = 0.0
+    mr.inputs['From Max'].default_value = 0.04
+    nt.links.new(g.outputs[0], mr.inputs['Value'])
+    lum = nt.nodes.new('ShaderNodeRGBToBW')
+    nt.links.new(tex_socket, lum.inputs[0])
+    st = nt.nodes.new('ShaderNodeMix')
+    st.data_type = 'RGBA'
+    st.blend_type = 'MULTIPLY'
+    st.inputs['Factor'].default_value = 1.0
+    st.inputs['A'].default_value = (*srgb(hexc), 1)
+    m2 = nt.nodes.new('ShaderNodeMath')
+    m2.operation = 'MULTIPLY_ADD'
+    m2.inputs[1].default_value = 1.6
+    m2.inputs[2].default_value = 0.35
+    nt.links.new(lum.outputs[0], m2.inputs[0])
+    nt.links.new(m2.outputs[0], st.inputs['B'])
+    mix = nt.nodes.new('ShaderNodeMix')
+    mix.data_type = 'RGBA'
+    nt.links.new(mr.outputs[0], mix.inputs['Factor'])
+    nt.links.new(col, mix.inputs['A'])
+    nt.links.new(st.outputs['Result'], mix.inputs['B'])
+    return mix.outputs['Result']
+
+
+def _tint(nt, col):
+    """Round 3: every far house its own lime wash and its own age (per-object random value and a small hue
+    turn), so the far ranks stop reading as one pasted band."""
+    oi = nt.nodes.new('ShaderNodeObjectInfo')
+    hv = nt.nodes.new('ShaderNodeMapRange')
+    hv.inputs['To Min'].default_value = 0.47
+    hv.inputs['To Max'].default_value = 0.53
+    nt.links.new(oi.outputs['Random'], hv.inputs['Value'])
+    vv = nt.nodes.new('ShaderNodeMath')
+    vv.operation = 'FRACT'
+    m3 = nt.nodes.new('ShaderNodeMath')
+    m3.operation = 'MULTIPLY'
+    m3.inputs[1].default_value = 7.31
+    nt.links.new(oi.outputs['Random'], m3.inputs[0])
+    nt.links.new(m3.outputs[0], vv.inputs[0])
+    vr = nt.nodes.new('ShaderNodeMapRange')
+    vr.inputs['To Min'].default_value = 0.72
+    vr.inputs['To Max'].default_value = 1.25
+    nt.links.new(vv.outputs[0], vr.inputs['Value'])
+    hs = nt.nodes.new('ShaderNodeHueSaturation')
+    nt.links.new(hv.outputs[0], hs.inputs['Hue'])
+    nt.links.new(vr.outputs[0], hs.inputs['Value'])
+    nt.links.new(col, hs.inputs['Color'])
+    return hs.outputs['Color']
 
 
 def _lime_skim(nt, tex_socket, col, band):
@@ -434,7 +504,8 @@ def base_image(ob):
                 if n.bl_idname == 'ShaderNodeBsdfPrincipled' and n.inputs['Base Color'].is_linked:
                     t = n.inputs['Base Color'].links[0].from_node
                     while t.bl_idname != 'ShaderNodeTexImage' and t.inputs:
-                        ls = [l for i in t.inputs for l in i.links]
+                        ls = ([l for i in t.inputs if i.name in ('Color', 'A', 'B') for l in i.links]
+                              or [l for i in t.inputs for l in i.links])
                         if not ls:
                             break
                         t = ls[0].from_node

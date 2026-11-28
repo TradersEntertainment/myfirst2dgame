@@ -99,19 +99,18 @@ PIECES = [
     # ---- trees on the hill ---------------------------------------------------------------------------
     ('cypress1', 'env_cypress', (-7.6, 3.6, 16.0), 0, 0.85),
     ('cypress2', 'env_cypress', (-20.0, T(3.6), 47.0), 0, 0.9),
-    ('olive_far', 'env_olive_tree', (-12.5, 3.4, 13.0), 20, 1.0),
-    ('olive_far3', 'env_olive_tree', (-31.0, T(2.0), 62.0), 260, 1.1),
+    # round 3: no olive groves on the slope (they read as giant fuzzy plants); the tower's foot is hidden
+    # behind a rank-1 roof (render.py places 'tw_hide' by the tower's own foot), never by haze
     # ---- street pieces -------------------------------------------------------------------------
-    ('olive_front', 'env_olive_tree', (8.35, 0.0, 1.25), 200, 0.8),     # round 2: back and smaller (leaf scale)
+    # round 3: the olive at the right edge left (it was the right third's black mass)
     ('lamp', 'env_lamp_post', (0.55, 0.0, 1.15), 0, 1.0),                # round 2: left of the stair's mouth (frames it)
     ('bollard', 'env_bollard_chain', (3.75, 0.12, 2.05), 0, 1.0),
     ('fountain', 'v2_fountain', (-0.55, 0.12, FRONT_Z + 0.05), 0, 0.95),
     ('arbor', 'env_vine_arbor', (-6.35, 0.09, 1.95), 0, (0.85, 0.75, 1.0)),   # round 2: over the gap's doorstep
-    ('table', 'env_tea_table_chairs', (-8.4, 0.09, 1.2), 15, 1.0),
+    ('table', 'env_tea_table_chairs', (-7.75, 0.09, 1.25), 15, 1.0),
     ('moped', 'env_moped', (5.2, 0.12, 1.55), 0, 1.0),
-    ('pots', 'v2_flower_pots', (-6.0, 0.12, 2.25), 0, 1.0),
-    ('pots2', 'sat_pots', (3.3, 3.15, 8.4), 0, 1.0),
-    ('cat_sit', 'v2_street_cat', (-3.42, 0.09, 2.22), -20, 1.0),        # on the blue door's step, in the lantern
+    ('pots', 'v2_flower_pots', (-5.35, 0.12, 2.25), 0, 1.0),
+    # round 3: the cat is placed in render.py at 45 cm (scale 1.4), in profile, inside the lantern's pool
     ('solar1', 'env_roof_solar_aerial', (8.4, 7.05, 4.6), 0, 1.0),
 ]
 
@@ -166,13 +165,13 @@ def scatter(seed=11):
         if rng.random() < 0.22:
             out.append(('env_cypress', (x, G(-0.3), z), rng.uniform(0, 360), rng.uniform(0.6, 0.95)))
         else:
-            out.append(('env_olive_tree', (x, G(-0.2), z), rng.uniform(0, 360), rng.uniform(0.9, 1.3)))
+            rng.uniform(0, 360)
+            rng.uniform(0, 1)
     # olive groves on the slopes the low first row leaves open (behind the tea-house; beside the bakery)
     for i in range(46):
         x, z = rng.uniform(-34.0, -9.0), rng.uniform(17.0, 46.0)
-        if i >= 34:
-            continue
-        out.append(('env_olive_tree', (x, G(-0.15), z), rng.uniform(0, 360), rng.uniform(0.85, 1.25)))
+        rng.uniform(0, 360)
+        rng.uniform(0, 1)          # round 3: the groves are gone (the draws stay, so the houses keep their places)
     return out
 
 
