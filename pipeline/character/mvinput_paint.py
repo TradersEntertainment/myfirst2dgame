@@ -378,3 +378,147 @@ def hair_patch(tex, hair_mask):
     return {'centre_uv': ((ix + 0.5) / tex.w, (iy + 0.5) / tex.h), 'radius_uv': (r * 0.7) / tex.w,
             'strand_dir': (math.cos(ang), math.sin(ang)), 'radius_px': round(r, 1),
             'anisotropy': round(float(math.hypot(jxx - jyy, 2 * jxy) / (jxx + jyy + 1e-12)), 3)}
+
+
+# ---------------------------------------------------------------------------------------------
+# the body's painted parts
+# ---------------------------------------------------------------------------------------------
+
+def _arm_weight_at_texels(B, tex):
+    names, W = mm.weights(B.ob)
+    if not names:
+        return np.zeros(len(tex.pix))
+    return tex.vertex_values(mm.family_weight(names, W, mm.ARM_KEYS))
+
+
+def throat_landmarks(B, tex, pos):
+    """On the body's front: the base of the neck (where the throat's skin lies deepest between the cut
+    and the chest, on the midline) and the middle of the bare V below it. Found from the skin texels."""
+    J = B.joints
+    k = B.height / 1.66
+    n1 = np.asarray(J['neck_01'], dtype=float)
+    skin = tex.zone == Z['skin']
+    front = pos[:, 1] < n1[1] + 0.01 * k
+    mid = skin & front & (np.abs(pos[:, 0] - n1[0]) < 0.012 * k) & (pos[:, 2] > n1[2] - 0.16 * k) & (pos[:, 2] < n1[2] + 0.04 * k)
+    if mid.sum() < 30:
+        return None
+    z = pos[mid, 2]
+    y = pos[mid, 1]
+    # the profile's deepest point: highest y per 4 mm of height, then the height where that is largest
+    bins = np.floor((z - z.min()) / 0.004).astype(int)
+    prof_z, prof_y = [], []
+    for b in np.unique(bins):
+        m = bins == b
+        prof_z.append(float(z[m].mean()))
+        prof_y.append(float(np.percentile(y[m], 10)))          # the front surface in this slice
+    prof_z, prof_y = np.array(prof_z), np.array(prof_y)
+    i = int(np.argmax(prof_y))
+    z_nb = float(prof_z[i])
+    v = skin & front & (np.abs(pos[:, 2] - (z_nb - 0.02 * k)) < 0.012 * k) & (np.abs(pos[:, 0] - n1[0]) < 0.09 * k)
+    x_v = float(np.median(pos[v, 0])) if v.sum() > 10 else float(n1[0])
+    return {'neck_base_z': z_nb, 'neck_base_y': float(prof_y[i]), 'v_centre_x': x_v}
+
+
+def paint_pullover(B, tex, knit_hex='#8A8784', band_m=0.015, collar_drop=0.035, hem_band_m=0.04, rib_m=0.0034):
+    """The chest in the coat's opening becomes a thin grey knit: every shirt texel on the front of the
+    torso below the collar points, and the bare V of skin below a crew neckline, down to where the
+    shirt itself ends; a 1.5 cm ribbed band along the neckline, a ribbed hem. The collar above stays
+    shirt (it is regraded to linen afterwards). Returns (record, knit mask over the texels)."""
+    pos = tex.positions()
+    T = throat_landmarks(B, tex, pos)
+    if T is None:
+        return {'applied': False, 'why': 'the throat was not found on the body\'s front'}, None
+    k = B.height / 1.66
+    J = B.joints
+    n1 = np.asarray(J['neck_01'], dtype=float)
+    armw = _arm_weight_at_texels(B, tex)
+    front = (pos[:, 1] < n1[1] + 0.02 * k) & (armw < 0.3) & (np.abs(pos[:, 0] - n1[0]) < 0.22 * k)
+    z_tip = T['neck_base_z'] - collar_drop * k
+    z_nl0 = T['neck_base_z'] - 0.012 * k
+    dxv = pos[:, 0] - T['v_centre_x']
+    z_nl = z_nl0 + np.minimum(12.5 / k * dxv * dxv, 0.03 * k)
+    hip = B.notes.get('hip_joint_z', 0.9 * k)
+    shirt_knit = (tex.zone == Z['shirt']) & front & (pos[:, 2] < z_tip) & (pos[:, 2] > hip - 0.15 * k)
+    skin_knit = (tex.zone == Z['skin']) & front & (pos[:, 2] < z_nl) & (np.abs(dxv) < 0.085 * k) & (pos[:, 2] > hip)
+    knit = shirt_knit | skin_knit
+    if knit.sum() < 200:
+        return {'applied': False, 'why': 'no shirt or bare chest found in the coat\'s opening', 'throat': T}, None
+    z_low = float(np.percentile(pos[knit, 2], 1))
+    p = pos[knit]
+    base = hex_lab(knit_hex)
+    lab = np.tile(base, (len(p), 1))
+    rib = np.sin(2 * math.pi * p[:, 0] / (rib_m * k))
+    grain = value_noise(p, 900.0, 7) - 0.5
+    cloud = value_noise(p, 28.0, 8) - 0.5
+    lab[:, 0] += 0.013 * rib + 0.012 * grain + 0.018 * cloud
+    # the neck band and the hem: coarser, deeper ribs, a shade darker, a seam line where they join the body
+    znl = z_nl[knit]
+    in_band = (p[:, 2] > znl - band_m * k) & skin_knit[knit]
+    in_hem = p[:, 2] < z_low + hem_band_m * k
+    for m, seam_z in ((in_band, znl - band_m * k), (in_hem, np.full(len(p), z_low + hem_band_m * k))):
+        coarse = np.sin(2 * math.pi * p[:, 0] / (rib_m * 1.5 * k))
+        lab[m, 0] = base[0] - 0.02 + 0.03 * coarse[m] + 0.008 * grain[m]
+        seam = np.abs(p[:, 2] - seam_z) < 0.0012 * k
+        lab[seam, 0] -= 0.07
+    # a soft shadow where the knit goes under the collar and meets the throat
+    top_edge = skin_knit[knit] & (p[:, 2] > znl - 0.002 * k)
+    lab[top_edge, 0] -= 0.05
+    tex.set_colours(to_srgb(lab).astype(np.float32), knit)
+    tex.zone = np.where(knit, KNIT, tex.zone)
+    rec = {'applied': True, 'knit_hex': knit_hex, 'texels': int(knit.sum()), 'of_which_bare_chest': int(skin_knit.sum()),
+           'neck_base_z_m': round(T['neck_base_z'], 4), 'crew_neckline_z_m_at_centre': round(float(z_nl0), 4),
+           'collar_stays_linen_above_z_m': round(float(z_tip), 4), 'knit_down_to_z_m': round(z_low, 4),
+           'neck_band_m': band_m, 'neck_band_texels': int(in_band.sum()), 'hem_band_m': hem_band_m,
+           'measured_LCh': [round(float(x), 3) for x in lab_lch(np.median(lab, axis=0))]}
+    return rec, knit
+
+
+def paint_cuffs(B, tex, grey_hex='#8B8780', cream_hex='#E4DCC9', stripe_m=0.004, reach_m=0.10):
+    """The shirt cuff that shows at each wrist becomes the coat's turned-back sleeve lining: narrow grey
+    and cream stripes running along the arm. Returns the record and the mask."""
+    pos = tex.positions()
+    armw = _arm_weight_at_texels(B, tex)
+    J = B.joints
+    k = B.height / 1.66
+    allm = np.zeros(len(pos), dtype=bool)
+    rec = {}
+    g, c = hex_lab(grey_hex), hex_lab(cream_hex)
+    old = tex.lab()
+    for side in 'lr':
+        w, e = np.asarray(J['hand_' + side], dtype=float), np.asarray(J['lowerarm_' + side], dtype=float)
+        axis = geo.unit(w - e)
+        d = pos - w
+        along = d @ axis
+        radial = d - np.outer(along, axis)
+        rr = np.linalg.norm(radial, axis=1)
+        m = (tex.zone == Z['shirt']) & (armw > 0.5) & (np.abs(along) < reach_m * k) & (rr < 0.08 * k)
+        if m.sum() < 100:
+            rec[side] = {'found': False, 'texels': int(m.sum())}
+            continue
+        u = geo.unit(np.cross(axis, [0.0, 1.0, 0.0]))
+        v = np.cross(axis, u)
+        phi = np.arctan2(radial[m] @ v, radial[m] @ u)
+        r_med = float(np.median(rr[m]))
+        n = max(8, 2 * int(round(math.pi * r_med / (stripe_m * k))))
+        idx = np.floor((phi + math.pi) / (2 * math.pi) * n).astype(int) % n
+        lab = np.where((idx % 2 == 0)[:, None], c[None, :], g[None, :]).astype(float)
+        o = old[m]
+        lab[:, 0] += 0.5 * (o[:, 0] - np.median(o[:, 0]))       # keep the cuff's own folds
+        tex.set_colours(to_srgb(lab).astype(np.float32), m)
+        allm |= m
+        rec[side] = {'found': True, 'texels': int(m.sum()), 'stripes_round': n, 'stripe_width_mm': round(2 * math.pi * r_med / n * 1000, 1),
+                     'cuff_radius_m': round(r_med, 4), 'cuff_length_m': round(float(np.ptp(along[m])), 4)}
+    tex.zone = np.where(allm, STRIPE, tex.zone)
+    rec['applied'] = bool(allm.any())
+    rec['grey_hex'], rec['cream_hex'] = grey_hex, cream_hex
+    return rec, allm
+
+
+def set_flat(mat, lab=None, hexcol=None):
+    """Give a flat material a colour (OKLab or hex)."""
+    b = mat.node_tree.nodes['Principled BSDF']
+    if lab is not None:
+        rgb = common.oklab_to_linear(np.asarray(lab, dtype=float))
+        b.inputs['Base Color'].default_value = (float(np.clip(rgb[0], 0, 1)), float(np.clip(rgb[1], 0, 1)), float(np.clip(rgb[2], 0, 1)), 1.0)
+    else:
+        b.inputs['Base Color'].default_value = (*common.hex_to_linear(hexcol), 1.0)
