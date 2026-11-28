@@ -1,0 +1,625 @@
+{
+ "env_house_cumba": {
+  "id": "env_house_cumba",
+  "file": "pipeline/_explore/street_kit/round1/env_house_cumba/model_retry_2k.glb",
+  "group": "facade",
+  "yaw": -90,
+  "size_axis": "h",
+  "size_m": 7.0,
+  "origin": "front",
+  "faults": "his house: stone ground floor with the faded blue door, plastered upper floor with a timber bay projecting toward +X before yaw (screen right after). Window openings are EMPTY (dark holes, no painted glass): rooms can sit behind them.",
+  "front_depth_m": 3.37,
+  "scale": 7.0,
+  "bbox_after_m": [
+   6.148,
+   4.888,
+   7.0
+  ],
+  "tris": 90932
+ },
+ "env_house_stone": {
+  "id": "env_house_stone",
+  "file": "pipeline/_explore/street_kit/round1/env_house_stone/model_2k.glb",
+  "group": "facade",
+  "yaw": -90,
+  "size_axis": "h",
+  "size_m": 7.5,
+  "origin": "front",
+  "faults": "cut-stone two-storey front, iron balcony, green shutters painted on, arched brown door. TWO-FACED: the back (+X/-X) repeats the front. Thin (depth ~0.58 of width). Upper windows dark.",
+  "front_depth_m": 3.084,
+  "scale": 8.4815,
+  "bbox_after_m": [
+   8.482,
+   4.903,
+   7.5
+  ],
+  "tris": 84524
+ },
+ "env_house_plaster_stair": {
+  "id": "env_house_plaster_stair",
+  "file": "pipeline/_explore/street_kit/round1/env_house_plaster_stair/model_2k.glb",
+  "group": "facade",
+  "yaw": -90,
+  "size_axis": "h",
+  "size_m": 7.0,
+  "origin": "front",
+  "faults": "ochre plaster over rubble stone, blue window frames, outside stair climbing left to right to a landing door. Good.",
+  "front_depth_m": 3.058,
+  "scale": 8.04433,
+  "bbox_after_m": [
+   8.044,
+   4.553,
+   7.0
+  ],
+  "tris": 93864
+ },
+ "env_bakery_front": {
+  "id": "env_bakery_front",
+  "file": "pipeline/_explore/street_kit/round1/env_bakery_front/model_2k.glb",
+  "group": "facade",
+  "yaw": -90,
+  "size_axis": "h",
+  "size_m": 4.5,
+  "origin": "front",
+  "faults": "free-standing single-storey house with side walls and a brick chimney (left); front = timber shopfront with two gridded windows (painted panes, grey) and a door. Windows must be replaced by our glass + room.",
+  "front_depth_m": 2.21,
+  "scale": 4.5,
+  "bbox_after_m": [
+   3.842,
+   2.862,
+   4.5
+  ],
+  "tris": 90326
+ },
+ "env_grocer_front": {
+  "id": "env_grocer_front",
+  "file": "pipeline/_explore/street_kit/round1/env_grocer_front/model_2k.glb",
+  "group": "facade",
+  "yaw": -90,
+  "size_axis": "h",
+  "size_m": 7.0,
+  "origin": "front",
+  "faults": "two storeys; rolling shutter + door at ground, a plank sign board between upper windows (no lettering), striped awning valance fused on. Good.",
+  "front_depth_m": 2.241,
+  "scale": 7.0,
+  "bbox_after_m": [
+   6.806,
+   3.64,
+   7.0
+  ],
+  "tris": 85906
+ },
+ "env_teahouse_front": {
+  "id": "env_teahouse_front",
+  "file": "pipeline/_explore/street_kit/round1/env_teahouse_front/model_retry_2k.glb",
+  "group": "facade",
+  "yaw": -90,
+  "size_axis": "w",
+  "size_m": 8.0,
+  "origin": "front",
+  "faults": "low hipped-roof pavilion with a row of green-framed glazed doors (painted dark panes). Chimney. Reads small and squat.",
+  "front_depth_m": 4.168,
+  "scale": 8.0,
+  "bbox_after_m": [
+   8.0,
+   5.615,
+   5.682
+  ],
+  "tris": 89724
+ },
+ "env_clock_tower": {
+  "id": "env_clock_tower",
+  "file": "pipeline/_explore/street_kit/round1/env_clock_tower/model_2k.glb",
+  "group": "landmark",
+  "yaw": 0,
+  "size_axis": "h",
+  "size_m": 16.0,
+  "origin": "ground",
+  "faults": "stone tower, four dials (Tripo painted its own hands ~10:10: cover with our dial centre + hands at 5:17), belfry, pyramid cap.",
+  "scale": 16.0,
+  "bbox_after_m": [
+   3.669,
+   3.753,
+   16.0
+  ],
+  "tris": 113746
+ },
+ "env_garden_gate": {
+  "id": "env_garden_gate",
+  "file": "pipeline/_explore/street_kit/round1/env_garden_gate/model_2k.glb",
+  "group": "facade",
+  "yaw": 0,
+  "size_axis": "w",
+  "size_m": 6.0,
+  "origin": "front",
+  "faults": "rubble garden wall with a small tiled gate hood and a plank door (right), bougainvillea spilling over (strong magenta).",
+  "front_depth_m": 3.544,
+  "scale": 6.0,
+  "bbox_after_m": [
+   6.0,
+   5.428,
+   2.753
+  ],
+  "tris": 76960
+ },
+ "env_step_street": {
+  "id": "env_step_street",
+  "file": "pipeline/_explore/street_kit/round1/env_step_street/model_2k.glb",
+  "group": "facade",
+  "yaw": -90,
+  "size_axis": "w",
+  "size_m": 5.0,
+  "origin": "front",
+  "faults": "stone stair climbing away between two rubble walls (front +X before yaw). Reads as a block from the side; from the front the steps show.",
+  "front_depth_m": 3.96,
+  "scale": 5.1101,
+  "bbox_after_m": [
+   5.0,
+   5.11,
+   3.088
+  ],
+  "tris": 76848
+ },
+ "env_hill_block_a": {
+  "id": "env_hill_block_a",
+  "file": "pipeline/_explore/street_kit/round1/env_hill_block_a/model_2k.glb",
+  "group": "far",
+  "yaw": 0,
+  "size_axis": "w",
+  "size_m": 25.0,
+  "origin": "ground",
+  "faults": "a cluster of whitewashed timber houses on a rocky base: far town. Roofs red-orange.",
+  "scale": 25.0,
+  "bbox_after_m": [
+   25.0,
+   24.681,
+   17.104
+  ],
+  "tris": 112944
+ },
+ "env_hill_block_b": {
+  "id": "env_hill_block_b",
+  "file": "pipeline/_explore/street_kit/round1/env_hill_block_b/model_2k.glb",
+  "group": "far",
+  "yaw": -90,
+  "size_axis": "w",
+  "size_m": 30.0,
+  "origin": "ground",
+  "faults": "a long row of townhouses on a low base: far town. Thin (depth 0.37 of length).",
+  "scale": 30.0,
+  "bbox_after_m": [
+   30.0,
+   11.157,
+   10.823
+  ],
+  "tris": 112842
+ },
+ "env_lamp_post": {
+  "id": "env_lamp_post",
+  "file": "pipeline/_explore/street_kit/round1/env_lamp_post/model_2k.glb",
+  "group": "interactive",
+  "yaw": 0,
+  "size_axis": "h",
+  "size_m": 4.0,
+  "origin": "ground",
+  "faults": "cast-iron post with a four-pane lantern head; pane glass painted pale (replace with emissive flame + glass).",
+  "scale": 4.0,
+  "bbox_after_m": [
+   1.001,
+   1.01,
+   4.0
+  ],
+  "tris": 47778
+ },
+ "env_wall_lantern_arm": {
+  "id": "env_wall_lantern_arm",
+  "file": "pipeline/_explore/street_kit/round1/env_wall_lantern_arm/model_2k.glb",
+  "group": "interactive",
+  "yaw": -90,
+  "size_axis": "w",
+  "size_m": 0.8,
+  "origin": "centre",
+  "faults": "scroll arm (wall plate on the LEFT after yaw) and a hanging lantern with painted white panes.",
+  "scale": 0.8,
+  "bbox_after_m": [
+   0.8,
+   0.272,
+   0.746
+  ],
+  "tris": 37542
+ },
+ "env_shop_sign": {
+  "id": "env_shop_sign",
+  "file": "pipeline/_explore/street_kit/round1/env_shop_sign/model_2k.glb",
+  "group": "interactive",
+  "yaw": -90,
+  "size_axis": "w",
+  "size_m": 0.9,
+  "origin": "centre",
+  "faults": "iron bracket (wall post on the RIGHT after yaw) with a blank plank board on two chains. No lettering.",
+  "scale": 0.9,
+  "bbox_after_m": [
+   0.9,
+   0.082,
+   0.709
+  ],
+  "tris": 28100
+ },
+ "env_bell_bracket": {
+  "id": "env_bell_bracket",
+  "file": "pipeline/_explore/street_kit/round1/env_bell_bracket/model_2k.glb",
+  "group": "interactive",
+  "yaw": -90,
+  "size_axis": "h",
+  "size_m": 0.6,
+  "origin": "centre",
+  "faults": "scroll bracket (wall plate on the RIGHT after yaw), verdigris bell, chain with a ring pull.",
+  "scale": 0.6,
+  "bbox_after_m": [
+   0.448,
+   0.223,
+   0.6
+  ],
+  "tris": 28186
+ },
+ "env_shutters_pair": {
+  "id": "env_shutters_pair",
+  "file": "pipeline/_explore/street_kit/round1/env_shutters_pair/model_2k.glb",
+  "group": "interactive",
+  "yaw": -90,
+  "size_axis": "h",
+  "size_m": 1.4,
+  "origin": "centre",
+  "faults": "two loose louvred green leaves, peeling; back side is planked.",
+  "scale": 1.4,
+  "bbox_after_m": [
+   1.108,
+   0.226,
+   1.4
+  ],
+  "tris": 25514
+ },
+ "env_awning_arm": {
+  "id": "env_awning_arm",
+  "file": "pipeline/_explore/street_kit/round1/env_awning_arm/model_2k.glb",
+  "group": "interactive",
+  "yaw": -90,
+  "size_axis": "w",
+  "size_m": 3.0,
+  "origin": "centre",
+  "faults": "striped canvas awning on folding arms; wall side on the LEFT in the side view (projects +X before yaw). After yaw the canvas faces the camera.",
+  "scale": 3.0,
+  "bbox_after_m": [
+   3.0,
+   1.741,
+   2.377
+  ],
+  "tris": 38626
+ },
+ "env_bollard_chain": {
+  "id": "env_bollard_chain",
+  "file": "pipeline/_explore/street_kit/round1/env_bollard_chain/model_2k.glb",
+  "group": "interactive",
+  "yaw": 0,
+  "size_axis": "h",
+  "size_m": 0.7,
+  "origin": "ground",
+  "faults": "rubble-stone bollard with an iron collar, ring and short chain.",
+  "scale": 0.7,
+  "bbox_after_m": [
+   0.3,
+   0.25,
+   0.7
+  ],
+  "tris": 19834
+ },
+ "env_olive_tree": {
+  "id": "env_olive_tree",
+  "file": "pipeline/_explore/street_kit/round1/env_olive_tree/model_2k.glb",
+  "group": "life",
+  "yaw": 0,
+  "size_axis": "h",
+  "size_m": 5.0,
+  "origin": "ground",
+  "faults": "old twisted olive, sparse silver-green crown with fruit. Good.",
+  "scale": 5.0,
+  "bbox_after_m": [
+   3.997,
+   4.645,
+   5.0
+  ],
+  "tris": 95308
+ },
+ "env_cypress": {
+  "id": "env_cypress",
+  "file": "pipeline/_explore/street_kit/round1/env_cypress/model_2k.glb",
+  "group": "life",
+  "yaw": 0,
+  "size_axis": "h",
+  "size_m": 11.0,
+  "origin": "ground",
+  "faults": "tall cypress; foliage a little bright green and clumpy (darken).",
+  "scale": 11.0,
+  "bbox_after_m": [
+   2.395,
+   2.532,
+   11.0
+  ],
+  "tris": 79552
+ },
+ "env_vine_arbor": {
+  "id": "env_vine_arbor",
+  "file": "pipeline/_explore/street_kit/round1/env_vine_arbor/model_2k.glb",
+  "group": "life",
+  "yaw": 0,
+  "size_axis": "w",
+  "size_m": 3.0,
+  "origin": "ground",
+  "faults": "pole arbor with a top of autumn vine leaves (yellow, orange). Good.",
+  "scale": 3.0,
+  "bbox_after_m": [
+   3.0,
+   2.913,
+   2.745
+  ],
+  "tris": 75518
+ },
+ "env_tea_table_chairs": {
+  "id": "env_tea_table_chairs",
+  "file": "pipeline/_explore/street_kit/round1/env_tea_table_chairs/model_2k.glb",
+  "group": "life",
+  "yaw": 0,
+  "size_axis": "w",
+  "size_m": 1.6,
+  "origin": "ground",
+  "faults": "square table, four rush-seat chairs. Good.",
+  "scale": 1.64014,
+  "bbox_after_m": [
+   1.6,
+   1.64,
+   1.023
+  ],
+  "tris": 36738
+ },
+ "env_roof_solar_aerial": {
+  "id": "env_roof_solar_aerial",
+  "file": "pipeline/_explore/street_kit/round1/env_roof_solar_aerial/model_2k.glb",
+  "group": "life",
+  "yaw": 0,
+  "size_axis": "w",
+  "size_m": 2.0,
+  "origin": "ground",
+  "faults": "roof solar water heater (panel faces -Y = south = the camera) + TV aerial on a mast. Good.",
+  "scale": 2.1754,
+  "bbox_after_m": [
+   2.0,
+   2.175,
+   2.014
+  ],
+  "tris": 37928
+ },
+ "env_moped": {
+  "id": "env_moped",
+  "file": "pipeline/_explore/street_kit/round1/env_moped/model_2k.glb",
+  "group": "life",
+  "yaw": -90,
+  "size_axis": "w",
+  "size_m": 1.8,
+  "origin": "ground",
+  "faults": "red step-through moped with a front basket and a rear crate; profile faces LEFT after yaw.",
+  "scale": 1.8,
+  "bbox_after_m": [
+   1.8,
+   1.038,
+   0.988
+  ],
+  "tris": 56472
+ },
+ "v2_plane_tree": {
+  "id": "v2_plane_tree",
+  "file": "pipeline/_explore/tripo_test2/v2_plane_tree/model.glb",
+  "group": "life",
+  "yaw": 0,
+  "size_axis": "h",
+  "size_m": 12.0,
+  "origin": "ground",
+  "faults": "thin young tree, bark right, leaves a few orange solid clumps: weak up close; usable as a dark silhouette or far.",
+  "scale": 12.0,
+  "bbox_after_m": [
+   9.335,
+   8.174,
+   12.0
+  ],
+  "tris": 93616
+ },
+ "v2_fountain": {
+  "id": "v2_fountain",
+  "file": "pipeline/_explore/tripo_test2/v2_fountain/model.glb",
+  "group": "life",
+  "yaw": -90,
+  "size_axis": "h",
+  "size_m": 2.0,
+  "origin": "ground",
+  "faults": "marble wall fountain with pointed niche, basin and brass spout. Strong.",
+  "scale": 2.0,
+  "bbox_after_m": [
+   0.883,
+   0.527,
+   2.0
+  ],
+  "tris": 58452
+ },
+ "v2_wall_lantern": {
+  "id": "v2_wall_lantern",
+  "file": "pipeline/_explore/tripo_test2/v2_wall_lantern/model.glb",
+  "group": "life",
+  "yaw": -90,
+  "size_axis": "h",
+  "size_m": 0.7,
+  "origin": "centre",
+  "faults": "scroll bracket with a hurricane kerosene lamp (wrong lamp type for the street lanterns; fine in a window or on a sill).",
+  "scale": 0.7,
+  "bbox_after_m": [
+   0.465,
+   0.503,
+   0.7
+  ],
+  "tris": 38666
+ },
+ "v2_workshop_door": {
+  "id": "v2_workshop_door",
+  "file": "pipeline/_explore/tripo_test2/v2_workshop_door/model.glb",
+  "group": "facade_part",
+  "yaw": -90,
+  "size_axis": "h",
+  "size_m": 2.3,
+  "origin": "front",
+  "faults": "green double door with glazed upper half and a clock box above it (painted hands).",
+  "front_depth_m": 0.255,
+  "scale": 2.3,
+  "bbox_after_m": [
+   1.335,
+   0.564,
+   2.3
+  ],
+  "tris": 56250
+ },
+ "v2_flower_pots": {
+  "id": "v2_flower_pots",
+  "file": "pipeline/_explore/tripo_test2/v2_flower_pots/model.glb",
+  "group": "life",
+  "yaw": -90,
+  "size_axis": "w",
+  "size_m": 0.9,
+  "origin": "ground",
+  "faults": "three pots of red/yellow flowers on a low bench.",
+  "scale": 0.91976,
+  "bbox_after_m": [
+   0.9,
+   0.452,
+   0.92
+  ],
+  "tris": 38646
+ },
+ "v2_street_cat": {
+  "id": "v2_street_cat",
+  "file": "pipeline/_explore/tripo_test2/v2_street_cat/model.glb",
+  "group": "life",
+  "yaw": 0,
+  "size_axis": "h",
+  "size_m": 0.32,
+  "origin": "ground",
+  "faults": "sitting ginger tabby, 3/4 to the camera; fur has shard-like artefacts (invisible at 21 m).",
+  "scale": 0.32,
+  "bbox_after_m": [
+   0.179,
+   0.233,
+   0.32
+  ],
+  "tris": 49704
+ },
+ "v2_house_front": {
+  "id": "v2_house_front",
+  "file": "pipeline/_explore/tripo_test2/v2_house_front/model.glb",
+  "group": "facade",
+  "yaw": -90,
+  "size_axis": "h",
+  "size_m": 6.5,
+  "origin": "front",
+  "faults": "older test: stone ground floor, timber-framed upper storey with bay; usable in the second row.",
+  "front_depth_m": 3.982,
+  "scale": 6.5,
+  "bbox_after_m": [
+   5.895,
+   5.067,
+   6.5
+  ],
+  "tris": 88954
+ },
+ "sat_door_lantern": {
+  "id": "sat_door_lantern",
+  "file": "pipeline/_explore/tripo_test3/sat_door_lantern/model.glb",
+  "group": "interactive",
+  "yaw": 0,
+  "size_axis": "h",
+  "size_m": 0.45,
+  "origin": "ground",
+  "faults": "hexagonal brass lantern with open panes and a candle (light goes inside). Brass is saturated: tone down.",
+  "scale": 0.45,
+  "bbox_after_m": [
+   0.211,
+   0.238,
+   0.45
+  ],
+  "tris": 33800
+ },
+ "sat_shop_clock": {
+  "id": "sat_shop_clock",
+  "file": "pipeline/_explore/tripo_test3/sat_shop_clock/model.glb",
+  "group": "facade_part",
+  "yaw": -90,
+  "size_axis": "w",
+  "size_m": 0.55,
+  "origin": "centre",
+  "faults": "round enamel shop clock in brass bezel; Tripo painted hands at ~10:08 (cover the centre, add ours). Back is grey.",
+  "scale": 0.55,
+  "bbox_after_m": [
+   0.55,
+   0.125,
+   0.55
+  ],
+  "tris": 35064
+ },
+ "sat_pots": {
+  "id": "sat_pots",
+  "file": "pipeline/_explore/tripo_test3/sat_pots/model.glb",
+  "group": "life",
+  "yaw": 0,
+  "size_axis": "w",
+  "size_m": 0.8,
+  "origin": "ground",
+  "faults": "three empty terracotta pots.",
+  "scale": 0.81981,
+  "bbox_after_m": [
+   0.8,
+   0.82,
+   0.51
+  ],
+  "tris": 35094
+ },
+ "sat_workshop_door": {
+  "id": "sat_workshop_door",
+  "file": "pipeline/_explore/tripo_test3/sat_workshop_door/model.glb",
+  "group": "facade_part",
+  "yaw": -90,
+  "size_axis": "h",
+  "size_m": 2.3,
+  "origin": "front",
+  "faults": "weathered blue-grey plank double door with a lintel.",
+  "front_depth_m": 0.311,
+  "scale": 2.3,
+  "bbox_after_m": [
+   1.668,
+   0.642,
+   2.3
+  ],
+  "tris": 31558
+ },
+ "cmn_street_cat_loaf": {
+  "id": "cmn_street_cat_loaf",
+  "file": "pipeline/_explore/tripo_test3/cmn_street_cat_loaf/model_retry.glb",
+  "group": "life",
+  "yaw": 0,
+  "size_axis": "l",
+  "size_m": 0.45,
+  "origin": "ground",
+  "faults": "sleeping ginger cat curled as a loaf, side view with head right.",
+  "scale": 0.45,
+  "bbox_after_m": [
+   0.388,
+   0.45,
+   0.228
+  ],
+  "tris": 34744
+ }
+}

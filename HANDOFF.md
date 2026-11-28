@@ -430,6 +430,37 @@ files (`D:\Gundondu_Arsiv\`; their links expire 2026-11-28 ~20:30 UTC), then `m0
   round-2 studio (`pipeline/character/mvinput*.py`, unfinished) and `vistas-canon-round` (to be re-scoped: the
   canon's skies and the land as data for the generated town).
 
+## 2i. 2026-11-28, 10:20 UTC — the street is assembled on Linux, the feel lab's pass B.1, the usage warning (READ THIS FIRST)
+
+- **Usage: the account's seven-day limit is in its WARNING state** (seen in `get_session` of this session and of the
+  PC helper; reset 5 December 00:00 UTC). The owner was told and asked how to go on (money is his). Until he answers:
+  run lean. Nothing new beyond the three jobs below; no polling; packages that only refine things he has not asked to
+  see wait (`DIRECTOR_NOTES.md` §23).
+- **The 24 generated street pieces arrived** (`pipeline/_explore/street_kit/round1/<id>/model_2k.glb`, contact sheet
+  `previews/street/kit_round1_onizleme.jpg`, shown to the owner). **The street is being assembled on Linux** because
+  the fresh PC helper needs a click per command: workflow `tools/workflows/sunturn-street-from-generated-pieces.js`
+  (environment artist → art director → second pass → three strangers per frame → recorder). It writes
+  `pipeline/previz/street/` (read its `PROGRESS.md`), `previews/street/passes/pass01_gurup.jpg` first, then
+  `sokak_gurup.jpg`, `sokak_varis.jpg`, `once_sonra.jpg`, `BLIND_STREET.md`, the report
+  `docs/handoff/reports/street__first-frames.md` and the PC brief `docs/handoff/briefs/street_pc_finals.md` (4K
+  finals, the six-second clip, `interactive.json`: send to the EARLIER helper, which is idle, in Auto, with a
+  compacted context; never while the other one builds). If a restart cut it: resume with its run id from the
+  transcript, or relaunch (the artist reads PROGRESS.md and continues).
+- **Feel lab.** Phase B is verified in the working copy `/home/user/wt/feel-b` (local branch `wt/feel-b`, commit
+  `158829a`, never pushed; report `docs/handoff/reports/feel_lab__B_final.md` there). The designer's rulings are in
+  `DIRECTOR_NOTES.md` §22; pass B.1 implements rulings 2, 3 and 5 (`tools/workflows/sunturn-feel-lab-B1.js`: one
+  engineer, one independent verifier). When its verifier says ready: commit in the working copy, merge the session
+  branch into `wt/feel-b`, run the gates there, `git merge wt/feel-b` in the main checkout, `bash tools/ci/gate.sh
+  --head` on the pushed commit, then the PC round `docs/handoff/briefs/feel_lab_pc_roundB.md` (in the working copy
+  until merged).
+- **PC:** the fresh helper (`session_01KvFQyru3eNSCmxyiVXooxR`) is doing the feel lab's rounds 0 and A on the
+  gate-checked sources with the owner approving each command (he set "Accept edits"; "Auto" in the same menu stops
+  the questions). After it: the owner tries `Sunturn\Hisset.bat` with a gamepad. That is the first thing he PLAYS.
+- **Springs ruled** (`DIRECTOR_NOTES.md` §23): clip list signed; braid at 1.0 Hz; the astrolabe rigid on the thigh;
+  the old coat's cloth is not tuned further (the figure is being redrawn); open rows copied to `GAP_PLAN.md`.
+- **Still waiting for the owner:** the "two shadows" question (§21); six households first (default yes); the
+  ElevenLabs plan and person/company (default Pro, person); the second Windows user test; four licence pages as PDF.
+
 ## 3. State of the work
 
 ### Finished and verified here

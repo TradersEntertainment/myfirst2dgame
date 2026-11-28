@@ -720,3 +720,39 @@ until merged). **Ruled, for the items left to the designer:**
 **Next:** a short pass B.1 in the same working copy for rulings 2, 3 and 5 with tests and the same gates; then the
 merge into the session branch, the whole gate on the pushed commit, and the PC round
 `docs/handoff/briefs/feel_lab_pc_roundB.md` after rounds 0 and A.
+
+## 23. The body's springs: rulings; and the week's usage is in the warning zone (2026-11-28, 10:20 UTC)
+
+**Springs (`docs/handoff/reports/quality__lale-body.md`, decisions D-1 … D-8).** The second blind rounds turned the
+table (the tuned strips chosen 5 of 5 and 10 of 10; nobody calls her a warrior any more) and still fail by the
+written rule, on real faults. Ruled:
+- **D-1 signed:** the clip list (123 live, 28 retired, 0 orphans) is the one list. A clip that leans on the retired
+  realistic figure's anatomy is re-checked when the new figure is rigged; the list itself is about what she does.
+- **D-2 yes, provisional:** Lokum's one glance into the lens on the fortieth morning stays as the single exception,
+  held under conditions: no close-up, no cut made for it, no sound cue on it, at most 1.2 s. If strangers read it as
+  "cute" or "the animal knows", it goes. He is a working animal to the last frame (§14.2).
+- **D-3 yes:** the braid loop is the slow heavy one (gravity 0.3, k 36, about 1.0 Hz; the bar becomes 1.0 Hz ± 15 %).
+  LALE 5.1's gravity 1.2 is amended with the measured reason (16 runs could not go under 1.08 Hz at gravity 1.0).
+- **D-4 done:** the four open body faults are copied into `docs/quality/GAP_PLAN.md` (Q08 open rows).
+- **D-5 yes:** the four judge-kit requests (frame-rate parity first, then hang, the disc, panel visibility) go to the
+  judge kit's next pass; M-5 cannot pass while parity has no meter.
+- **D-6 yes:** the astrolabe is rigid on the right thigh. R14 stays only as a general request for pendants.
+- **D-7, D-8 yes:** the round-2 lines are copied into the other pages with the next pass; the rule is not relaxed;
+  a fresh blind round only after the fall's missing lift (finding 12) and the turn's overshoot (13) are fixed.
+- **What waits, on purpose:** the coat's remaining tuning (findings 12, 13, the wind, parity on the hem) is NOT
+  continued on the old coat. The figure is being redrawn (§21: the belted bell coat), and tuning cloth that will be
+  replaced is waste. What does not depend on the figure goes on with the next core job: R13 (a rest shape that
+  hangs), R14, the parity meter, the disc on the thigh, the trail carry and the start/stop and sweep clips' bars.
+
+**The week's usage.** Both this session and the PC helper report the account's seven-day limit in its warning state
+(reset: 5 December, 00:00 UTC). This is money, so it is the owner's: he is told plainly and asked whether to go on
+at this pace. Until he answers, the director runs lean: nothing new is started beyond the three jobs that serve his
+own last requests (the street from generated pieces; the feel lab's short pass B.1; the PC's feel-lab rounds 0 and A,
+which end in the thing he can hold in his hands), no polling, and every package that only refines something he has
+not asked to see waits.
+
+**The PC helpers.** The second helper (`session_01KvFQyru3eNSCmxyiVXooxR`) is building the feel lab (round 0) with
+the owner approving each command by hand: he set "Accept edits", which still asks for every command; the mode that
+stops the questions is "Auto" in the same menu. The first helper (`session_01KvFQytNkJcHtABVGxQo5dK`) compacted its
+context, is idle and in Auto: it takes the GPU finals of the street when the Linux package lands (never while the
+second one builds or the editor runs).

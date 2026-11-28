@@ -212,8 +212,19 @@ def norm(ids):
         if org == 'ground':          # footprint centre on the ground
             fp = co[co[:, 2] <= lo[2] + 0.03 * (hi[2] - lo[2])]
             t = (-(fp[:, 0].min() + fp[:, 0].max()) / 2, -(fp[:, 1].min() + fp[:, 1].max()) / 2, -lo[2])
-        elif org == 'ground_front':  # centre in x, the front face's plane (min y) at y = 0, on the ground
-            t = (-(lo[0] + hi[0]) / 2, -float(np.percentile(co[:, 1], 2)), -lo[2])
+        elif org == 'front':         # centre in x; the main front plane at y = 0; on the ground
+            # the front plane: area-weighted median y of the faces looking at the camera (-Y), lower 60 %
+            me = ob.data
+            n = len(me.polygons)
+            nr = np.empty(n * 3, np.float32); me.polygons.foreach_get('normal', nr); nr = nr.reshape(-1, 3)
+            ce = np.empty(n * 3, np.float32); me.polygons.foreach_get('center', ce); ce = ce.reshape(-1, 3)
+            ar = np.empty(n, np.float32); me.polygons.foreach_get('area', ar)
+            sel = (nr[:, 1] < -0.85) & (ce[:, 2] < lo[2] + 0.6 * (hi[2] - lo[2]))
+            ys, ws = ce[sel, 1], ar[sel]
+            o = np.argsort(ys); cw = np.cumsum(ws[o]) / ws.sum()
+            yf = float(ys[o][np.searchsorted(cw, 0.5)])
+            e['front_depth_m'] = round(float(hi[1] - yf), 3)
+            t = (-(lo[0] + hi[0]) / 2, -yf, -lo[2])
         elif org == 'wall':          # mounting plane = max y (the back), centred in x, top at z = 0
             t = (-(lo[0] + hi[0]) / 2, -hi[1], -hi[2])
         else:                        # 'centre'
