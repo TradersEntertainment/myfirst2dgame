@@ -106,3 +106,17 @@ My permission system refused one smoke-test command with:
 - `498f270`: `Sunturn.uproject`, NNEDenoiser and NNERuntimeORT disabled.
 - This report.
 - **The zips and the staged folders are not committed** (`Saved\Builds\`).
+
+## Editor path after the plugin change
+
+Checked on HEAD `9d3aff7`, with NNEDenoiser and NNERuntimeORT disabled in `Sunturn.uproject`. No configuration or
+facts file changed in this check.
+- **`Derle.bat`** (its Build.bat call, `SunturnEditor Win64 Development`): `Target is up to date`,
+  `Result: Succeeded`, exit 0, 2 s. No error, no warning, no line naming NNE, no prompt.
+- **`Hisset.bat`** (plain):
+  - The editor opens the feel lab phase B in game mode in 18 s, full screen (command line
+    `-fullscreen -SunturnProbeFile=probe_feel -game`).
+  - One J gave `lab 7.89s: contact port pole_takes_copy (post_1.port) hour 18:30 at x 54.00 y 1.74`, and Esc quit
+    (`RequestExit(0, ...)`).
+  - The log has **0 lines** naming NNE, Denoiser or NNERuntime, and 0 `Error:` lines. No dialog appeared.
+- **Result:** the plugin change stays. Nothing was reverted. No game or editor is left running.
