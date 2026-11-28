@@ -941,3 +941,20 @@ credits" said in so many words), wrote: **"sen devam et oynu ben sonra denicem."
 When `docs/handoff/briefs/quality/evening-lane.md` starts it reads §25 and this section first; its layout comes
 from an export of the street's own layout (one JSON from `pipeline/previz/street/layout.py`, to be written by that
 package), and the owner's five scores stay as its gate.
+
+## 27. Phase B runs in the engine (PC round B, 2026-11-28, 14:15 UTC) — `docs/handoff/pc_runs/2026-11-28/feel_lab_roundB/REPORT.md`
+
+Unattended, on the build of `3c0b480`: 0 errors and 0 warnings (53 s; `/fp:precise`, no `/arch`); the fix of B-023
+holds (record A with keys: 17 of 17 marks, no key warning, one waited frame per mark); phase B's record replays to
+its digest `cbc7a8223cfa5e66` with and without keys (19 of 19 marks, 97 of 97 events); phase A's record and the
+garden's keys replay still pass; a double-click on `Hisset.bat` opens phase B in 19 s and one strike gave its
+contact, its motor pattern and its flash. **The core is bit-identical on the owner's compiler.** What is NOT done:
+anything a hand must feel. No pad is connected to the PC (round 0's gate, the two motors, is still open) and the
+owner's own session (15 minutes on the pad, 5 on the keys, six questions) waits for him.
+- From the helper's blind lines on the stills (written before it knew the strip): it found the lamps, the ladder
+  bars, the bollards and even the pigeon; it took the **crowns** for decoration and at dusk found only the lit
+  lamp. Ruled for phase C's readability pass (`docs/quality/GAP_PLAN.md`, feel lab rows): a bell must have a bell's
+  mouth (both read as boxes at 21 m); post 5's rose-gold sun must be seen before the strike or it warns nobody;
+  the pigeon gets a pale breast and a moving head; a crown that can be planted on must look like a seat, not an
+  ornament; at dusk an unlit lamp keeps a glint on its glass (the same rule as the street's dark lamps, §25.2-4).
+- The rolled-chord count and the `spring_light_fall` trial at 2.0 m (§24) need the owner's hands: still open.

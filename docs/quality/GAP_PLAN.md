@@ -288,3 +288,13 @@ technology-production §5, with the household count from Q12).
 - The Saatli synthesis (`SAATLI.md`, `HOUSEHOLDS`, `STORY_V3`) is not on disk; rows that need it are marked.
 - Costs of merged rows are my re-estimates; agent-hours to quota is an estimate, not a measurement.
 - Which running workflows will finish tonight is unknown; wave 1's shifts B and C start on their completion.
+
+## Feel lab: readability rows for phase C (from PC round B, 2026-11-28; DIRECTOR_NOTES §27)
+
+| Row | Seen | Wanted |
+|---|---|---|
+| Bells | both bells read as dark boxes on gallows at 21 m | a bell's silhouette (a flared mouth, a clapper) |
+| Post 5's sun | the small rose-gold sun over the morning-only lamp cannot be made out at 21 m | seen before the strike (size or glow), or the refusal teaches nothing |
+| Pigeon | a dark lump on the floor | a pale breast, a head that moves: the check-swing's cause must be seen |
+| Crowns | taken for decoration by a fresh eye | a crown that can be planted on looks like a seat |
+| Unlit lamps at dusk | only the lit lamp is found at once | a glint on unlit glass (the street's rule too) |

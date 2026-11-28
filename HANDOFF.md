@@ -510,6 +510,14 @@ files (`D:\Gundondu_Arsiv\`; their links expire 2026-11-28 ~20:30 UTC), then `m0
   owner in Turkish what to double-click. Then: round 3 of the street as ONE environment artist (brief =
   `DIRECTOR_NOTES.md` §25.3 with §25.2 binding), lean.
 
+- **14:15 UTC: PC round B is in and GREEN** (`DIRECTOR_NOTES.md` §27; report
+  `docs/handoff/pc_runs/2026-11-28/feel_lab_roundB/REPORT.md`): clean build, B-023 fixed in the engine, phase A and
+  B records replay to their digests with and without keys, the garden regression passes, **`Hisset.bat` opens
+  phase B** (keys: A/D, Shift, Space, J strike, K cap, S down, E restart, Esc; pad: stick, A, X, LB, B). Open:
+  no pad connected (round 0's gate), the owner's own play session and six questions (the second helper asks them
+  when he has played), the rolled-chord count and the `spring_light_fall` trial (§24). Kit round 2 was still
+  running on the first helper at this time (signal: `previews/street/kit_round2_onizleme.jpg` on the branch).
+
 ## 3. State of the work
 
 ### Finished and verified here
