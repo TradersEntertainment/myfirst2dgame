@@ -291,10 +291,10 @@ index abe01de..4508831 100644
      LabGoalEvent goal_event_;
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp
 new file mode 100644
-index 0000000..19ac985
+index 0000000..2dd7a06
 --- /dev/null
 +++ b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp
-@@ -0,0 +1,2663 @@
+@@ -0,0 +1,2670 @@
 +// st_lab_figure.cpp - the feel lab's living body (pass L). See st_lab_figure.h.
 +//
 +// One advance, in order: read her state (read_situation), turn (step_yaw), walk the feet (step_feet), make the
@@ -935,9 +935,11 @@ index 0000000..19ac985
 +    if (s.landed) {
 +        // (the body's own number is the fold's measure; the drawn body goes half as deep again and takes its time:
 +        // down in a tenth of a second, up again through the next half second, the rule's recovery long over)
++        // (landing at a run her speed carries her on: the fold is shallower and she is out of it within a stride)
 +        land_hard_ = s.land_hard && s.grounded;
-+        const float drop = st::landing_pelvis_drop(p, s.land_speed) * (land_hard_ ? 1.0f : 1.5f);
-+        crouch_omega_ = land_hard_ ? 13.0f : 13.5f;
++        const float flow = st::smoothstep(1.2f, 3.6f, s.speed);
++        const float drop = st::landing_pelvis_drop(p, s.land_speed) * (land_hard_ ? 1.0f : st::lerp(1.5f, 0.95f, flow));
++        crouch_omega_ = land_hard_ ? 13.0f : st::lerp(13.5f, 17.5f, flow);
 +        crouch_zeta_ = land_hard_ ? 0.8f : 0.62f;
 +        const float peak = land_hard_ ? 0.283f : 0.486f;      // of v0 / omega that the fold reaches
 +        crouch_.v += drop * crouch_omega_ / peak;
@@ -1883,16 +1885,21 @@ index 0000000..19ac985
 +    if ((changed || ready_) && s.took_off && s.air && air_kind_ != 1) {
 +        quick_steps_ = 16;
 +        // the squash is on the take-off step itself: the pelvis drops and the spine curls on this very step,
-+        // then she opens into the launch; no step of input is spent on it
++        // then she opens into the launch; no step of input is spent on it. (Off the ground it is whole; in the
++        // air, off the pole's spring, it is half, and her arms are left where they are: they are up there, and a
++        // curl of the spine already carries them far)
++        const float whole = prev_phase_ == 0 ? 1.0f : 0.5f;
 +        const std::size_t h = static_cast<std::size_t>(ch_hip_h);
-+        offset_[h] -= 0.060f;
-+        shown_[h] -= 0.060f;
-+        offset_[static_cast<std::size_t>(ch_bend_lo)] += 7.0f * deg;
-+        shown_[static_cast<std::size_t>(ch_bend_lo)] += 7.0f * deg;
-+        offset_[static_cast<std::size_t>(ch_bend_hi)] += 9.0f * deg;
-+        shown_[static_cast<std::size_t>(ch_bend_hi)] += 9.0f * deg;
-+        offset_[static_cast<std::size_t>(ch_arm)] -= 22.0f * deg;
-+        shown_[static_cast<std::size_t>(ch_arm)] -= 22.0f * deg;
++        offset_[h] -= 0.060f * whole;
++        shown_[h] -= 0.060f * whole;
++        offset_[static_cast<std::size_t>(ch_bend_lo)] += 7.0f * deg * whole;
++        shown_[static_cast<std::size_t>(ch_bend_lo)] += 7.0f * deg * whole;
++        offset_[static_cast<std::size_t>(ch_bend_hi)] += 9.0f * deg * whole;
++        shown_[static_cast<std::size_t>(ch_bend_hi)] += 9.0f * deg * whole;
++        if (prev_phase_ == 0) {
++            offset_[static_cast<std::size_t>(ch_arm)] -= 22.0f * deg;
++            shown_[static_cast<std::size_t>(ch_arm)] -= 22.0f * deg;
++        }
 +    }
 +    body_mode_ = key;
 +}
@@ -2960,10 +2967,10 @@ index 0000000..19ac985
 +}  // namespace stdemo
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.h b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.h
 new file mode 100644
-index 0000000..be74185
+index 0000000..0d33b4a
 --- /dev/null
 +++ b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.h
-@@ -0,0 +1,360 @@
+@@ -0,0 +1,364 @@
 +// st_lab_figure.h - the feel lab's LIVING BODY (pass L): a procedural skeleton drawn from the body's own
 +// state, every lab step, deterministically. It replaces the DRAWING of the blocked-pose mannequin (which stays
 +// reachable as LabFigureStyle::Mannequin, for the before / after motion sheets). Presentation only: nothing here
@@ -3171,6 +3178,10 @@ index 0000000..be74185
 +    const CoatTail& tail() const { return tail_; }           // the coat's back tail (the lab's coat())
 +    st::Vec2 pole_tip() const { return st::Vec2{sk_.pole_tip.x, sk_.pole_tip.y}; }
 +    float pelvis_drop() const { return crouch_.x > 0.0f ? crouch_.x : 0.0f; }
++    // Her breath as drawn now (-1 out .. 1 in at rest, deeper when she is out of breath) and how far out of breath
++    // she is (0 rested .. 1): tests and measures.
++    float breath() const { return breath_now_; }
++    float exertion() const { return exert_; }
 +    const FigureSkeleton& skeleton() const { return sk_; }
 +    const FigureFoot& foot(std::int32_t i) const { return feet_[static_cast<std::size_t>(i == 0 ? 0 : 1)]; }
 +    const FigureChain& braid() const { return braid_; }
@@ -3384,81 +3395,136 @@ index 0000000..2d503aa
 +None of this may change a digest, a jump height or a step of timing: it is all in the drawn body.
 diff --git a/docs/handoff/reports/feel_lab__L_PROGRESS.md b/docs/handoff/reports/feel_lab__L_PROGRESS.md
 new file mode 100644
-index 0000000..bd4f865
+index 0000000..a0c913c
 --- /dev/null
 +++ b/docs/handoff/reports/feel_lab__L_PROGRESS.md
-@@ -0,0 +1,71 @@
+@@ -0,0 +1,126 @@
 +# Feel lab pass L: the living body (progress; whoever continues reads this first)
 +
 +> **Director's notes on round 1's sheets: `docs/handoff/reports/feel_lab__L_DIRECTOR.md` (read before the next change to the body).**
 +
-+
 +Working copy `/home/user/wt/feel-j` (branch `wt/feel-j`, started on HEAD 3b7e9b7, tree clean). The agent never runs a
-+state-changing git command; someone else commits. The brief: replace the mannequin's DRAWING with a procedural skeleton
-+animated from the body's state, VISUAL ONLY (digests A 687493cdf1204f21, B e8476e68a6db4556, goal 34c1bfed92fb8254 must
-+not move), motion sheets old/new for a jury, clips for the owner.
++state-changing git command; someone else commits (the "wip: feel lab pass L (snapshot n)" commits are not the agent's).
++The brief: replace the mannequin's DRAWING with a procedural skeleton animated from the body's state, VISUAL ONLY
++(digests A 687493cdf1204f21, B e8476e68a6db4556, goal 34c1bfed92fb8254 must not move), motion sheets old / new for a
++jury, clips for the owner.
 +
-+## Round 1
++All clock times below are UTC of 2026-11-28 as the machine's `date` gave them. (Two earlier entries of this file were
++headed "21:40" and "23:20": those were guesses and wrong; the real times were about 20:40 and 21:10.)
 +
-+### Plan (files)
-+- `Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.{h,cpp}` (NEW, portable): the skeleton, the gait from distance,
-+  IK, the spring chains (braid, coat skirt panels, sash), the pole in her hands. No rule reads it.
-+- `Shell/Demo/st_feel_lab.{h,cpp}`: `FeelLab::set_figure(LabFigureStyle)`; the old drawing (blocked poses + J-2 motion
-+  layer) stays reachable as `LabFigureStyle::Mannequin` (the flag for the "before" strips); `lab_max_parts` raised.
-+- `native/demo/feel_tool.cpp`: `dump-sheets [--figure old|new]` (scripted inputs of the four strips, every step).
-+- `native/demo/draw_motion.py`: REPLACED (the J-2 one-off before/after picture needed a binary of snapshot cf826ca;
-+  the old body is now reproducible with the flag): strips, clips. Make target `motion_sheets`.
-+- `native/demo/test_feel_lab.cpp`: new tests for the figure (planted feet, determinism, hold in a hit-stop, bone
-+  lengths, the grip, the aim's exactness kept).
-+- Shell (unverified until the PC round): `SunturnProbeDemo.cpp` only if new tints need a key.
++## Round 1 (ended 22:20)
 +
-+### State
-+- [x] 19:50 read the lab, the body, the tests, the shell's part drawing. Baseline `make -C native/demo test` started.
-+- [ ] sheet tool + the old body's four strips (P)
-+- [ ] the skeleton and gait
-+- [ ] starts / stops / turn
-+- [ ] jump, landing, fall
-+- [ ] idle, pole, strike, plant
-+- [ ] tests, proofs, clips, hand-over folder `/tmp/mv_r1`
++### What exists (files)
++- `Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.{h,cpp}` (NEW, portable C++17/20, no Unreal include, no macro):
++  `stdemo::LabFigure`: the skeleton (pelvis, two-segment spine, chest, neck, head, two-bone IK legs and arms, hands,
++  feet), the gait from distance, the feet's plants, the pose channels with their blends, the pole in her hands, the
++  spring chains (braid, scarf end, coat tail, two front flaps), and the 40 fixed parts it draws with. No rule reads it.
++  The types the drawing shares moved here from st_feel_lab.h (`LabPart`, `LabPose`, `PoseKind`, `LabTint`, `CoatTail`).
++- `Shell/Demo/st_feel_lab.{h,cpp}`: `FeelLab::set_figure_style(LabFigureStyle)` (`Living` is the default, `Mannequin`
++  is the drawing as it was before pass L: its code path is untouched), `figure()`, `set_run_cap_bonus` (tool / test
++  only: the sprint of a full breath; never part of a record).
++- `native/demo/feel_tool.cpp`: `dump-sheets [--figure old|new]`, `figure-measures [<record>...]` (digests, planted
++  slide, aim error, single-step pops), `pose-jumps ... [--figure old|new]` (the J4 measure, for either drawing).
++- `native/demo/draw_motion.py` (REPLACED the J-2 one-off): `strips`, `clips`.
++- `native/demo/Makefile`: target `motion_sheets`; every configuration's test run also replays the three records under
++  the living body and greps their digests (`build/<cfg>/figure_measures.txt`).
++- `native/demo/test_feel_lab.cpp`: 14 new tests `figure_*` (35 in all; no existing test changed).
++- `Sunturn/Content/Sunturn/Data/probe_feel.json`: regenerated ("looks" gained "dark", "scarf").
++- `previews/feel_lab/motion/`: `new_1..4.png`, `old_1..4.png`, `new_<n>.mp4`, `new_<n>_half.mp4`, `both_<n>.mp4`,
++  `measures.txt` (all of 22:16, the final state).
++- The jury's folder `/tmp/mv_r1/`: exactly `P1..P4.png` (the body before pass L) and `Q1..Q4.png` (the new body).
 +
-+### Facts found
-+- The cap: `lab_max_parts = 24` (st_feel_lab.h). The shell (`SunturnProbeDemo.cpp` DrawFeelLab) gives every mannequin
-+  part the dynamic id `100 + part.id` and zone 2's parts `300 + id`: ids 100..299 are free, no fixed array on the
-+  shell's side (TArray / TMap in `USunturnScenery::ApplyDynamics`); a part whose SHAPE changes under one id destroys and
-+  recreates its component, so every id keeps one shape for good.
-+- Tests that read the drawing: `test_feel_lab` `takeoff_and_poses` (kind Rise/Apex on the take-off step, root == feet,
-+  18 <= count <= cap, finite parts), `pose_kinds` (all 12), `coat_tail` (`coat().p[4]` hangs > 0.4 m, lags on take-off,
-+  deterministic); `test_feel_b` `freeze_holds_camera_and_coat` (the coat's tip holds in a hit-stop).
++### The Unreal shell: what was touched (UNVERIFIED until the PC round)
++- `Sunturn/Source/Sunturn/Shell/SunturnProbeDemo.cpp`: two lines in `FeelTintKey` (`LabTint::Dark` -> "dark",
++  `LabTint::Scarf` -> "scarf"). Nothing else.
++- The part cap: `lab_max_parts` 24 -> 40 (now in st_lab_figure.h). The shell sizes nothing by it on its side: it loops
++  `Pose.count` (bounded by the constant) and gives every part the dynamic id `100 + part.id`; ids 100..299 are free
++  (zone 2's parts start at 300); components live in a TArray / TMap in `USunturnScenery::ApplyDynamics`. A part whose
++  SHAPE changes under one id destroys and recreates its component, so the living body keeps one shape per id for good
++  (40 parts every step, measured). UNVERIFIED on the PC: 40 dynamic parts instead of 18, the two new tint keys (a look
++  the shell does not know falls back to its default material), and that a part's SIZE may change every frame (the
++  chest swells with her breath by 5 %).
 +
-+### 21:40 state (round 1, still building)
-+- DONE: `st_lab_figure.{h,cpp}` exists and draws (40 fixed parts); `FeelLab::set_figure_style` (Living default, Mannequin =
-+  the old drawing, untouched code path); `lab_max_parts` 24 -> 40 (in st_lab_figure.h now, with PoseKind / LabPart /
-+  LabPose / CoatTail moved there); tints `Dark`, `Scarf` appended (shell: 2 lines in `FeelTintKey`, UNVERIFIED;
-+  `feel_tool` looks gain "dark", "scarf": `make -C native/demo probe_feel` must be run before the test).
-+- DONE: `feel_tool dump-sheets [--figure old|new]` (four strips, scripted inputs, every 2nd step) and
-+  `native/demo/draw_motion.py` (`strips`, `clips`; `--boxes` writes each cell's rectangle). Scratch helpers (not in the
-+  repo): `<scratchpad>/rr.sh` (build + dump + draw), `<scratchpad>/crop.py`.
-+- Looked at so far and fixed: chains whipped up (bound zeroed world speed; fixed, plus weight / carry / follow),
-+  the first step hung in the air (now 0.3 cycle), hips too low (stand 0.98; walk / run heights re-derived), hair too
-+  big, the tail floated (flutter fed on its own speed: now on her speed), sticky swing start at a walk, the skid
-+  (brace held 12 steps), the hard landing's fold, the pole under the floor, stray lamp glows in other cells.
-+- NOT YET: tests for the figure, `figure-measures`, the Makefile target, probe_feel.json regeneration, mock compile,
-+  the full `make test`, clips, the jury folder, the old pose-jumps tool's part names.
-+- OPEN (seen, not fixed yet): launch silhouette weak, the turn needs a look, the strike's body, idle visibility.
++### Log
++- [x] 19:50 read the lab, the body, the tests, the shell's part drawing; baseline `make -C native/demo test` green.
++- [x] ~20:40 skeleton, gait, chains, pole, the sheet tool and the old body's strips; looked at every strip, fixed what
++  showed (chains whipped up, the first step hung, hips too low, hair over the face, the tail floated, sticky swing,
++  the skid, the hard landing's fold, the pole under the floor).
++- [x] ~21:10 tests for the figure, `figure-measures`, the Makefile target, probe_feel.json, mock compile, full test
++  green; the walking staff (pole mode 7).
++- [x] 21:25 - 22:00 A SECOND PASS ON CONTINUITY, after running the old J4 pop measure on the new body (it had never
++  been run on it): it found real jumps the 30-per-second strips hide. Found and fixed, each looked at step by step:
++  - hair and scarf WHIPPED ABOUT ON THEIR OWN at rest after a stop or a turn (the "lies in front of her" state had no
++    stable place: its end moved 0.3 - 0.6 m a step). Now: thrown, they swing out and fall back by their own weight;
++    her back takes them again gently; the surfaces' ends are tapered. Tested (`figure_continuity`).
++  - a walk could have BOTH FEET IN THE AIR for a third of a second (out of a skid's stance, walking back). Now a walk
++    always keeps a foot down (the foot in the air is hurried down, the other waits). Tested.
++  - the walking staff's butt leapt 0.8 m when the cycle passed 0.4; now it goes by distance alone. Tested.
++  - the pelvis dropped / rose in one step when a foot planted on a lower stair or let go; now feet on their way down
++    bring it down with them and it rises at a pace; a settling foot comes down on her own level.
++  - a pose target that leaps with no change of state (a jump cut short, an air jump) is blended like a change of
++    state; an air take-off blends too (and its squash is half, without the arm).
++  - hands jumped along the pole with every change of grip; the grip's place is now blended (and survives the pole's
++    slide off the floor); an elbow comes round at a pace, never flips; the mantle's hand goes to the lip and comes off
++    it over a few steps; a foot high in the air at a landing or a mantle's end steps down quickly instead of snapping.
++  - quick placements of a foot were 4 - 5 steps whatever the distance (a foot 0.95 m in 5 steps); now never faster
++    than a leg goes. The swing foot arrives on its heel / ball where the planted foot's ankle is (no knee snap at
++    every contact). A brink she walks off: the foot is not planted on air.
++  - the strike: the sweep already swings at what it will meet (the rule's own `choose_sweep_target`, read only) and
++    the plant's butt reaches for the iron it is coming over (the rule's capsule, read only); an aim let go is
++    blended; the latch puts the butt on the iron at once while the pole still passes through her hand.
++  - the pole's "never under the floor" used the floor query that answers "her feet's height" in open air: in the air
++    its butt could not go below her feet, and it jumped 0.45 m when the ground left the query's window. Now a true
++    floor query, eased over a step's edge.
++  - the gait's lock to the body's footsteps is a tenth at most (was a sixth) and to either foot's footstep, and the
++    first step from rest is short (0.19 .. 0.26 of a cycle): steps of one length with both feet down between them.
++- [x] 22:00 strip 1 lengthened (the walk is 196 steps: 1.75 cycles, so that a walk can be read at all).
++- [x] 22:03 - 22:15 THE DIRECTOR'S NOTES (feel_lab__L_DIRECTOR.md, found at 22:02; worked through in its order):
++  1. the stance at rest: two stances, never a plumb line. On the back leg: hips forward, shoulders round, the front
++     foot at ease ahead (flat, its knee soft because that hip hangs), the staff leaning against her shoulder. On the
++     front leg: chest open, the back foot on its ball, the staff at arm's length. She begins in one (spawn), settles
++     into the other one after every move, and changes by herself every 3.5 - 6 s: her feet STEP to the new stance.
++     Breath: the chest part swells 5 %, shoulders, upper spine and head go with it. Out of breath after a run, a
++     sprint, a jump (`exertion()`): faster (3.7 s -> 1.15 s) and deeper, fading in about 6 s. Tested (`figure_stance`).
++  2. the walk: more lean and a rocking trunk, a nod a step, the head leading, the free arm swinging from the
++     shoulder with an elbow that opens on the way back and folds late on the way forward.
++  3. the head's flicker: the hair mass was drawn in front of or behind the skull by the sign of a few degrees of
++     head yaw (the chest's counter-rotation each stride). It now stays on the skull's back half; only a head turned
++     well toward the camera shows the face in front of it. Looked at: every run cell has the same head.
++  4. the landing: the drawn fold is half as deep again as the body's number and takes its time (down in a tenth of
++     a second, up through the next half second); the trunk comes forward, the arms come down, the staff's butt
++     meets the ground as she folds (a landing she stands in); at a run the fold is shallower and she is out of it
++     within a stride. The hard landing keeps its own shape (hand down, pole held back).
++  5. start / stop: she settles out of the brace into the stance of note 1 (the other one each time).
++  6. no two strides alike: two slow wanderings along the ground she covers vary the arm swing (13 %), the bob, the
++     trunk's lean, the elbow and the pole's angle. (Small. See "known weak".)
 +
-+### 23:20 state (round 1)
-+- GREEN: `make -C native/demo test JOBS=3` in all five configurations (lint 0 findings over 11 files; feel lab 33 tests
-+  incl. 12 new `figure_*`; A / B / goal play-throughs and records byte-equal to the committed files with the living body
-+  as the default drawing). `mock_compile.sh` running (2 shell lines changed: `FeelTintKey` Dark / Scarf).
-+- `feel_tool figure-measures <records>`: A 687493cdf1204f21, B e8476e68a6db4556, goal 34c1bfed92fb8254 replay OK under the
-+  living body; largest slide of a planted foot 0.00000 m over the four strips' inputs and the three records (12.7 k
-+  planted foot-steps); 328 aimed steps, largest aim error 0.00000 m; 40 parts every step.
-+- New API: `FeelLab::set_figure_style`, `figure()`, `set_run_cap_bonus` (tool / test only: the sprint of a full breath).
-+- Makefile: `motion_sheets` target (strips old / new, clips, measures.txt into previews/feel_lab/motion/); every
-+  configuration's run now also checks the three digests under the living body (`figure_measures.txt`).
-+- `probe_feel.json` regenerated ("looks" gained "dark", "scarf").
-+- STILL TO DO: look again at every strip after the last fixes (ledge feet, pelvis sink, hand order, hard fold), polish
-+  (turn, launch, strike), render clips, the jury folder /tmp/mv_r1 (P1..4 old, Q1..4 new), final report.
++### Measures (gcc20, `previews/feel_lab/motion/measures.txt`, final state)
++- A 687493cdf1204f21, B e8476e68a6db4556, goal 34c1bfed92fb8254: replay OK under the living body, in all five
++  configurations (`make -C native/demo test JOBS=3`: all passed; lint 0 findings over 11 files; feel lab 35 tests,
++  425 checks). `bash native/mock_compile.sh`: all passed.
++- Largest slide of a planted foot: 0.00000 m over the four strips' inputs and the three records (13.2 k planted
++  foot-steps). A skid's feet slide by design (0.33 m at most) and are measured apart.
++- 328 aimed steps, largest aim error 0.00000 m. 40 parts every step.
++- Single-step pops over 6 cm (a part's move in one step more than 2.5 x the steps before and after), body parts over
++  the three records: 103 (A 38, B 46, goal 19), cloth and hair 24. A scratch count over all 40 parts (the pole
++  too) gave 2432 before the continuity pass and gives 159 now. What is left is by rule or by choice: the strike's
++  own wind-up (3 steps from rest to contact: the arms get there in 3 steps; the largest, 0.41 m, is a hand on its
++  2nd step) and the take-off's squash on the take-off step itself. Outside those the largest is about 0.20 m: her
++  far hand on the first step of turning round out of a stand (the turn's spring starts at its full pace).
++- 15 s at rest: in its stillest second a body part still moved 0.026 m.
++
++### Not verified / known weak (the agent's own eye)
++- Nothing Unreal-side (see above).
++- The clips were looked at only as sampled frames, never played: timing and rhythm are unjudged.
++- The stances are sagittal (seen from the side): hip-out and shoulder-tilt happen in depth and barely show; what
++  shows is the feet, the knee, the slouch and the staff. Within one stance the cells still differ only by breath.
++- The walk is better, not yet good: the trunk moves, but the hips do not visibly drop and the step still reads long
++  and deliberate; the staff swings like a metronome.
++- Note 6 is only begun: variation is small and smooth; a loop point is still easy to find in the run.
++- The skid's brace reads as a stiff plank for a few cells (strip 2 cells 36 - 41, strip 4 cells 227 - 232).
++- The strike's wind-up is 3 steps by rule: the arms snap there (the largest pops left).
++- At a walk's start the scarf's end flicks out level for two cells.
 diff --git a/native/demo/Makefile b/native/demo/Makefile
 index 4bd7a95..fc49da0 100644
 --- a/native/demo/Makefile
@@ -4538,7 +4604,7 @@ index e8fe1e5..0963bc7 100644
      return 2;
  }
 diff --git a/native/demo/test_feel_lab.cpp b/native/demo/test_feel_lab.cpp
-index a36526a..229cc5e 100644
+index a36526a..5a5800e 100644
 --- a/native/demo/test_feel_lab.cpp
 +++ b/native/demo/test_feel_lab.cpp
 @@ -9,6 +9,7 @@
@@ -4549,7 +4615,7 @@ index a36526a..229cc5e 100644
  #include <cmath>
  #include <cstddef>
  #include <cstdint>
-@@ -1068,6 +1069,831 @@ void test_committed_record(Suite& s) {
+@@ -1068,6 +1069,873 @@ void test_committed_record(Suite& s) {
                   st::fmt_int(expected_first) + ")");
  }
  
@@ -5158,6 +5224,48 @@ index a36526a..229cc5e 100644
 +    s.expect(whole, "no link of the braid, the scarf or the tail tears (0.4 .. 1.8 of its length)");
 +}
 +
++void test_figure_stance(Suite& s) {
++    // At rest she stands in a stance, never a plumb line (the director's note on round 1): her feet apart, the
++    // staff leaning; the stance changes by itself and the staff leans the other way; after a sprint she breathes
++    // harder, and it fades.
++    FeelLab lab = make_lab(st::Vec2{66.0f, figure_floor});
++    float lean_lo = 1000.0f;
++    float lean_hi = -1000.0f;
++    float apart = 10.0f;
++    float breath_rest = 0.0f;
++    for (std::int32_t i = 0; i < 1500; ++i) {
++        lab.step(LabInput());
++        if (i < 120) continue;
++        const stdemo::FigureSkeleton& k = lab.figure().skeleton();
++        const float lean = std::atan2(k.pole_tip.x - k.pole_foot.x, k.pole_tip.y - k.pole_foot.y) * 57.29578f;
++        if (lab.figure().pole_mode() == 0) {
++            lean_lo = st::min_of(lean_lo, lean);
++            lean_hi = st::max_of(lean_hi, lean);
++        }
++        if (lab.figure().foot(0).planted && lab.figure().foot(1).planted) apart = st::min_of(apart, std::fabs(lab.figure().foot(0).plant_x - lab.figure().foot(1).plant_x));
++        breath_rest = st::max_of(breath_rest, std::fabs(lab.figure().breath()));
++    }
++    s.expect(apart > 0.12f, "at rest her feet never stand side by side (" + f3(static_cast<double>(apart)) + " m apart at least)");
++    s.expect(st::max_of(std::fabs(lean_lo), std::fabs(lean_hi)) > 5.0f, "the staff is not plumb (it leans " + f3(static_cast<double>(lean_lo)) + " to " +
++                                                                       f3(static_cast<double>(lean_hi)) + " deg)");
++    s.expect(lean_hi - lean_lo > 6.0f, "her stance changes by itself: the staff leans one way, then another");
++    s.expect(lab.figure().exertion() == 0.0f, "rested, she is not out of breath");
++    lab.set_run_cap_bonus(lab.numbers().run_cap_bonus_max);
++    for (std::int32_t i = 0; i < 420; ++i) lab.step(mv(1.0f));
++    for (std::int32_t i = 0; i < 80; ++i) lab.step(LabInput());
++    const float winded = lab.figure().exertion();
++    float breath_after = 0.0f;
++    for (std::int32_t i = 0; i < 240; ++i) {
++        lab.step(LabInput());
++        breath_after = st::max_of(breath_after, std::fabs(lab.figure().breath()));
++    }
++    s.expect(lab.body().pos.x < 91.0f, "(the sprint stays on the strip's flat floor)");
++    s.expect(winded > 0.5f && breath_after > 1.5f * breath_rest, "after a sprint she breathes harder (" + f3(static_cast<double>(breath_after)) + " against " +
++                                                                    f3(static_cast<double>(breath_rest)) + " at rest)");
++    for (std::int32_t i = 0; i < 1200; ++i) lab.step(LabInput());
++    s.expect(lab.figure().exertion() < 0.05f, "and it fades (" + f3(static_cast<double>(lab.figure().exertion())) + " after 10 s)");
++}
++
 +void test_figure_continuity(Suite& s) {
 +    // Nothing of her jumps: a run to the east, a skid stop, a walk back to the west, a stand facing west, a walk
 +    // east again and a stop. Step by step: the pelvis never leaps, a walk always keeps a foot on the ground,
@@ -5381,7 +5489,7 @@ index a36526a..229cc5e 100644
  void test_no_allocation_per_step(Suite& s) {
      FeelLab lab = make_lab(st::Vec2{32.9f, 0.54f});
      const LabFrameKeys none;
-@@ -1122,6 +1948,19 @@ int main(int argc, char** argv) {
+@@ -1122,6 +1990,20 @@ int main(int argc, char** argv) {
          {"committed_record", test_committed_record},
          {"trace_determinism", test_trace_determinism},
          {"no_allocation_per_step", test_no_allocation_per_step},
@@ -5394,6 +5502,7 @@ index a36526a..229cc5e 100644
 +        {"figure_jump", test_figure_jump},
 +        {"figure_idle", test_figure_idle},
 +        {"figure_chains", test_figure_chains},
++        {"figure_stance", test_figure_stance},
 +        {"figure_continuity", test_figure_continuity},
 +        {"figure_holds_and_aims", test_figure_holds_and_aims},
 +        {"figure_spine", test_figure_spine},
