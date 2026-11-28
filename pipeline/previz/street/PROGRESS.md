@@ -18,7 +18,9 @@ Steps:
   far_windows specks on front houses read as noise -> only bd_C, bd_E, bd_T1, cell 1.4, share 0.3.
 - test 2: terrace houses read; setting visible_camera=True on lights in the front part made point lights show as
   blown discs (bakery, a room) -> lights are only hidden in the band part now. 2 of 6 tests used.
-- FINALS running (17:5x): _cache/bd_final.sh runs front_l, front_r, band, far (100 px/m, far 3200 px, 64 spp), skipping
+- FINALS: front_l 465 s, front_r 476 s, band 350 s, far 275 s; assembled. Band mirrored the area lights (bake_flight,
+  fluo_spill) as hard bright rectangles -> area lights not glossy-visible in the band; band re-rendered.
+- (was) FINALS running (17:5x): _cache/bd_final.sh runs front_l, front_r, band, far (100 px/m, far 3200 px, 64 spp), skipping
   parts whose EXR exists in _cache/exr/backdrop/, then --assemble. Logs _cache/bd_<part>.log. If the machine restarted,
   just run `bash previz/street/_cache/bd_final.sh` again (_cache is git-ignored: if missing, copy it from this note).
 

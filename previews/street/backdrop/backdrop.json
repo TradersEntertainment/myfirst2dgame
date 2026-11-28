@@ -1,0 +1,74 @@
+{
+ "about": "Sunturn street backdrop (dusk, round 3 light). Metres: +X right, +Y up, z behind the play lane. Front PNGs are straight (not premultiplied) RGBA. Unreal = 100*(x, -z, y).",
+ "game_x_minus_scene_x": 57.5,
+ "tiles": [
+  {
+   "file": "layer_front_1.png",
+   "layer": "front",
+   "rect": [
+    16.0,
+    37.5,
+    -3.5,
+    12.0
+   ],
+   "z": 2.5,
+   "ppm": 100,
+   "px": [
+    2150,
+    1550
+   ],
+   "how": "Blender Cycles, orthographic camera looking north (level above y 0, tilted 30 deg down for the ground below y 0), round-3 dusk light, 64 spp + OIDN; alpha = geometry; graded with post.py's dusk curve as one strip, then cut"
+  },
+  {
+   "file": "layer_front_2.png",
+   "layer": "front",
+   "rect": [
+    37.5,
+    69.75,
+    -3.5,
+    12.0
+   ],
+   "z": 2.5,
+   "ppm": 100,
+   "px": [
+    3225,
+    1550
+   ],
+   "how": "Blender Cycles, orthographic camera looking north (level above y 0, tilted 30 deg down for the ground below y 0), round-3 dusk light, 64 spp + OIDN; alpha = geometry; graded with post.py's dusk curve as one strip, then cut"
+  },
+  {
+   "file": "layer_front_3.png",
+   "layer": "front",
+   "rect": [
+    69.75,
+    92.0,
+    -3.5,
+    12.0
+   ],
+   "z": 2.5,
+   "ppm": 100,
+   "px": [
+    2225,
+    1550
+   ],
+   "how": "Blender Cycles, orthographic camera looking north (level above y 0, tilted 30 deg down for the ground below y 0), round-3 dusk light, 64 spp + OIDN; alpha = geometry; graded with post.py's dusk curve as one strip, then cut"
+  },
+  {
+   "file": "layer_far_1.jpg",
+   "layer": "far",
+   "rect": [
+    -58.2,
+    162.8,
+    -52.35,
+    102.35
+   ],
+   "z": 200.0,
+   "ppm": 14.48,
+   "px": [
+    3200,
+    2240
+   ],
+   "how": "Blender Cycles, perspective game camera (level, y 2.9, x 52.3, 21 m before the lane) seeing only what stands beyond z 12 (hill, far town, tower, mountain); sky, clouds and haze painted by post.grade; the card is that view placed at z 200"
+  }
+ ]
+}

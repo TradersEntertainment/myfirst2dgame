@@ -1141,3 +1141,24 @@ into the playable build now** (§26's "lane in the street", brought forward from
   generator's terms are re-read before the zip is put anywhere public (`docs/legal/LICENSES.md`, its row).
 - **Rule, from this day:** nothing is shown to the owner as "the game" that is not a capture of the playable
   build; a rendered frame is labelled "hedef görüntü" (the look we aim for) every time it is shown.
+
+## 35. Pass J-2 is merged: the gap, the body's motion, "light them all" (2026-11-28, 19:15 UTC)
+
+Report `docs/handoff/reports/feel_lab__J2_final.md`; pictures `previews/feel_lab/motion_before_after.png` and
+`goal.png` (looked at); gate green in all twelve steps on `523e3a1`
+(`docs/handoff/reports/feel_lab__J2_gate_523e3a1.txt`); merged and pushed as `934b045`.
+- **The gaps:** the first is 1.9 m (take-off window 36 steps, six of them saved by the mantle), a 2.3 m reach
+  follows (21 steps). The reach is 96 % of the jump, a hair over the rule's 95 %: accepted as built, since it
+  behaves as a reach. The rule is in ACTION 2.6.
+- **The body:** every pose change crosses over six steps, the turn is a turn (the head leads), squash on the
+  take-off step itself, stretch on the rise, landing squash by impact, lean, dust at take-off, landing and skid.
+  The largest one-step jump of a body part fell from 1.18 m to 0.31 m. No digest moved.
+- **The goal:** six posts; "Lambalar 2 / 6 · Lamps 2 / 6", a clock from the first strike, dusk and both bells at
+  the end, "Hepsi yandı · m:ss", the session's best, E again; one hint after sixty seconds at a lamp she cannot
+  light; a dead end restarts with E; each round is a line in the session record. A scripted first-timer lights
+  all six in twenty seconds (one cap press is needed: the morning flame for post 5).
+- **Known and accepted for now:** the packaged build starts in zone 2 and cannot walk back into zone 1 (a 1.6 m
+  wall), so friends never meet the new first gap; the goal lives in zone 2, where they are. The blocks are still
+  a mannequin of boxes: the figure itself is the heroine's package, not this one.
+- **PC:** round J2's first half is sent (build, three replays, stills of the HUD line and the end). The zip waits
+  for pass K (the street's cards in the build), running in the same working copy on top of J-2.

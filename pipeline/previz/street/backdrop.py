@@ -154,6 +154,8 @@ def set_part(bpy, part, ppm, kinds):
             o.visible_camera = kinds[o.name] in show
         elif o.type == 'LIGHT' and part == 'band':
             o.visible_camera = False               # the area spills are not shapes on the ground
+            if o.data.type == 'AREA':
+                o.visible_glossy = False           # nor sharp rectangles mirrored in the wet stones (previz cheats)
     cam = sc.camera
     cd = cam.data
     W = SX[1] - SX[0]
