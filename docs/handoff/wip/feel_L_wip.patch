@@ -291,10 +291,10 @@ index abe01de..4508831 100644
      LabGoalEvent goal_event_;
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp
 new file mode 100644
-index 0000000..2dd7a06
+index 0000000..82ffb4e
 --- /dev/null
 +++ b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp
-@@ -0,0 +1,2670 @@
+@@ -0,0 +1,2722 @@
 +// st_lab_figure.cpp - the feel lab's living body (pass L). See st_lab_figure.h.
 +//
 +// One advance, in order: read her state (read_situation), turn (step_yaw), walk the feet (step_feet), make the
@@ -567,6 +567,58 @@ index 0000000..2dd7a06
 +    std::array<float, 6> r = {};
 +    for (std::size_t i = 0; i < 6; ++i) r[i] = st::lerp(a[i], b[i], k);
 +    return r;
++}
++
++// ---- the air: poses keyed along the arc (never held: every step of a jump is a different shape) ----
++// hip height, hip ahead (m), pitch, lumbar, thoracic, head; lead thigh, knee, foot; trail thigh, knee, foot;
++// left arm swing, out, elbow; right arm swing, out, elbow; the pole (degrees); both hands on the pole (0 .. 1)
++constexpr std::size_t air_values = 20;
++using AirPose = std::array<float, air_values>;
++struct AirKey {
++    float u = 0.0f;            // where along the arc: 0 the take-off, 0.5 the top, 1 the ground
++    AirPose pose = {};
++};
++constexpr std::size_t air_keys = 6;
++using AirTable = std::array<AirKey, air_keys>;
++
++// The pose at u: a curve through the keys with one slope at every key (no key is a corner, no key is a rest).
++AirPose air_pose_at(const AirTable& t, float u) {
++    std::size_t i = 0;
++    while (i + 2 < air_keys && u > t[i + 1].u) ++i;
++    const float span = st::max_of(t[i + 1].u - t[i].u, 1.0e-4f);
++    const float x = st::clamp01((u - t[i].u) / span);
++    const float x2 = x * x;
++    const float x3 = x2 * x;
++    const float h00 = 2.0f * x3 - 3.0f * x2 + 1.0f;
++    const float h10 = x3 - 2.0f * x2 + x;
++    const float h01 = -2.0f * x3 + 3.0f * x2;
++    const float h11 = x3 - x2;
++    AirPose r = {};
++    for (std::size_t n = 0; n < air_values; ++n) {
++        auto slope = [&t, n](std::size_t k) {
++            const std::size_t a = k > 0 ? k - 1 : k;
++            const std::size_t b = k + 1 < air_keys ? k + 1 : k;
++            return (t[b].pose[n] - t[a].pose[n]) / st::max_of(t[b].u - t[a].u, 1.0e-4f);
++        };
++        r[n] = h00 * t[i].pose[n] + h10 * span * slope(i) + h01 * t[i + 1].pose[n] + h11 * span * slope(i + 1);
++    }
++    return r;
++}
++
++AirTable mix_tables(const AirTable& a, const AirTable& b, float k) {
++    AirTable r = {};
++    for (std::size_t i = 0; i < air_keys; ++i) {
++        r[i].u = st::lerp(a[i].u, b[i].u, k);
++        for (std::size_t n = 0; n < air_values; ++n) r[i].pose[n] = st::lerp(a[i].pose[n], b[i].pose[n], k);
++    }
++    return r;
++}
++
++// The take-off's squash: how deep on airborne step n (1 = the take-off step itself). It costs no input: the body
++// has left already; the drawn pelvis stays low over feet that still hold the ground, then she opens out of it.
++float squash_at(std::int32_t n) {
++    constexpr std::array<float, 9> shape = {0.0f, 0.55f, 0.90f, 1.0f, 0.86f, 0.58f, 0.30f, 0.10f, 0.0f};
++    return n >= 1 && n <= 8 ? shape[static_cast<std::size_t>(n)] : 0.0f;
 +}
 +
 +// The smallest contact time of foot i at or after `after` (foot 0 lands on whole cycles, foot 1 on halves).
@@ -2967,10 +3019,10 @@ index 0000000..2dd7a06
 +}  // namespace stdemo
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.h b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.h
 new file mode 100644
-index 0000000..0d33b4a
+index 0000000..18f2636
 --- /dev/null
 +++ b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.h
-@@ -0,0 +1,364 @@
+@@ -0,0 +1,370 @@
 +// st_lab_figure.h - the feel lab's LIVING BODY (pass L): a procedural skeleton drawn from the body's own
 +// state, every lab step, deterministically. It replaces the DRAWING of the blocked-pose mannequin (which stays
 +// reachable as LabFigureStyle::Mannequin, for the before / after motion sheets). Presentation only: nothing here
@@ -3137,6 +3189,7 @@ index 0000000..0d33b4a
 +    float swing_to = 0.0f;        // its target x (a placement: relative to her feet)
 +    float swing_lift = 0.0f;      // its height
 +    float swing_u = 0.0f;         // 0 .. 1 through its swing (1 while planted)
++    float swing_pitch = 0.0f;     // the pitch a timed swing arrives with (a brace's front foot comes down on its heel)
 +    float arc = 1.0f;             // the part of the gait's swing height it takes (a hurried step stays low)
 +    float need = 0.0f;            // how far the pelvis had to come down for this foot alone on the last step
 +};
@@ -3250,6 +3303,11 @@ index 0000000..0d33b4a
 +    float air_v0_ = 6.0f;                    // the launch's vertical speed
 +    float fall_from_ = 0.0f;                 // the highest feet of this stretch
 +    float takeoff_y_ = 0.0f;                 // her feet where the stretch began
++    float air_u_ = 0.0f;                     // where she is along the arc: 0 the take-off .. 0.5 the top .. 1 the ground
++    std::int32_t apex_steps_ = 0;            // steps since she began to come down
++    std::int32_t push_steps_ = 0;            // a jump off the ground: steps her feet may still hold the ground (the push-off)
++    bool launch_ground_ = false;             // this stretch began on the ground (the take-off's squash is whole)
++    std::array<bool, 2> leg_freed_ = {};     // a pushing foot left the ground on the last step: its leg blends into the air pose
 +    FigureSpring crouch_;                    // the landing's fold (metres of pelvis drop), a spring with an overshoot
 +    float crouch_omega_ = 23.0f;
 +    float crouch_zeta_ = 0.5f;
@@ -3395,10 +3453,10 @@ index 0000000..2d503aa
 +None of this may change a digest, a jump height or a step of timing: it is all in the drawn body.
 diff --git a/docs/handoff/reports/feel_lab__L_PROGRESS.md b/docs/handoff/reports/feel_lab__L_PROGRESS.md
 new file mode 100644
-index 0000000..f1a50c0
+index 0000000..59c81bb
 --- /dev/null
 +++ b/docs/handoff/reports/feel_lab__L_PROGRESS.md
-@@ -0,0 +1,150 @@
+@@ -0,0 +1,167 @@
 +# Feel lab pass L: the living body (progress; whoever continues reads this first)
 +
 +> **Director's notes on round 1's sheets: `docs/handoff/reports/feel_lab__L_DIRECTOR.md` (read before the next change to the body).**
@@ -3548,7 +3606,24 @@ index 0000000..f1a50c0
 +6. "some sprint frames lean so far forward they look unstable"; "a few poses look broken at the hips".
 +
 +### Log
-+- [ ] 22:25 read the whole figure (st_lab_figure.cpp), the sheet tool and the four strips as the jury saw them.
++- [x] 22:25 - 22:50 read the whole figure (st_lab_figure.cpp), its tests, the sheet tool; looked at the jury's places
++  step by step at a larger scale (scratch tool, not in the repo). What I found behind their words:
++  - the stop: both feet end up TOGETHER ahead of her (the planted foot counts as "front" while the other is in
++    the air), she sits back on two straight legs; the coat's tail and flaps (thin dark strips) hang free behind
++    her hips and read as a second pair of legs; the body stops dead in 8 steps over 0.13 m, so everything a stop
++    shows must be drawn after the body has already stopped; the pole goes from the carry to upright in 8 steps.
++  - the jumps: the apex pose is held for 20 - 28 steps (the weights by vy saturate): a hover. The tuck is a chair
++    (thighs level, shins down, trunk upright), the pole goes flat in 12 steps. Nothing is on the ground at the
++    take-off: the squash is 6 cm for one step.
++  - the strike: 3 steps of wind-up by rule, then the aim is held 17 steps (freeze included), then the pole turns
++    a whole circle backward in 40 steps in one hand while the body stands.
++  - the spring off the pole: the "soar" pose is upright with an arm up.
++- [ ] PLAN (in this order): (1) the air: a push-off with the feet still on the ground, poses keyed along the whole
++  arc (never held), the pole rocking about upright instead of going flat, the spring flown feet first; (2) the
++  stop: one foot ahead, one under her, hips down, back lean, the pole dug in ahead as a brake, then she rocks
++  forward over her feet and rises; the coat's skirt flared so it reads as cloth; (3) the strike: a thrust with
++  the whole body, then one heavy wheel led by the pole's own weight, a settle; (4) the idle: a sequence of small
++  acts inside the first four seconds; (5) less lean in the sprint.
 diff --git a/native/demo/Makefile b/native/demo/Makefile
 index 4bd7a95..fc49da0 100644
 --- a/native/demo/Makefile
