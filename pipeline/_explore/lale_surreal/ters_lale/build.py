@@ -43,12 +43,12 @@ FLAME = {'hour': 'sunset'}          # set by the driver per frame; {'hour': None
 # per-pose cloth authoring: how the bell hangs and opens
 CLOTH = {
     #          trail  flare  gap_hem vent  tail  length hinge(near, far)
-    'stand':  (0.0,   1.02,  9.0,    3.0,  0.0,  1.00, (14.0, 10.0)),
+    'stand':  (0.0,   1.02,  7.0,    3.0,  0.0,  1.00, (9.0, 5.0)),
     'turn':   (0.0,   1.00,  7.0,    2.0,  0.0,  1.00, (6.0, 6.0)),
     'run':    (16.0,  1.22,  30.0,   20.0, 22.0, 0.97, (112.0, 70.0)),
     'jump':   (20.0,  1.50,  40.0,   34.0, 14.0, 0.88, (120.0, 105.0)),
     'strike': (10.0,  1.22,  28.0,   26.0, 10.0, 0.98, (80.0, 45.0)),
-    'kneel':  (0.0,   1.18,  40.0,   26.0, 0.0,  1.00, (35.0, 25.0)),
+    'kneel':  (0.0,   1.10,  30.0,   26.0, 0.0,  1.00, (18.0, 12.0)),
 }
 
 _MATS = {}
@@ -64,7 +64,7 @@ def mats():
         'boot': mat('tl_boot', '#4A3628', rough=0.45, spec=0.45, coat=0.15),
         'sole': mat('tl_sole', '#9C8662', rough=0.75, spec=0.2),
         'skin': mat('tl_skin', '#9A7860', rough=0.55, spec=0.4, sss=0.15),
-        'hair': mat('tl_hair', '#1F1814', rough=0.42, spec=0.5, sheen=0.25, aniso=0.6),
+        'hair': mat('tl_hair', '#1F1814', rough=0.62, spec=0.3, sheen=0.35, sheen_tint='#6A5A4C', bump=0.4, bump_scale=900),
         'red': mat('tl_red', '#922B2F', rough=0.8, spec=0.3, sheen=0.4, sheen_tint='#D06060'),
         'wick': mat('tl_wick', '#CBBE9E', rough=0.85),
         'pullover': mat('tl_pullover', '#6B6660', rough=0.9, spec=0.2, sheen=0.4),
@@ -353,7 +353,7 @@ def head_shape(dx, dy, dz):
     y = AY * dy
     z = AZ * dz
     if dz < 0:
-        k = 1 - 0.34 * (-dz) ** 1.3
+        k = 1 - 0.24 * (-dz) ** 1.3
         y *= k
         if dx > 0:
             x *= 1 - 0.10 * (-dz) ** 2
@@ -364,20 +364,22 @@ def head_shape(dx, dy, dz):
         zn = dz
         # nose ridge: from the bridge (dz .15) to the tip (dz -.30)
         if -0.38 < zn < 0.18:
-            amp = 0.003 + 0.013 * smoothstep(0.18, -0.30, zn)
+            amp = 0.004 + 0.022 * smoothstep(0.18, -0.30, zn)
             if zn < -0.30:
                 amp *= max(0.0, 1 - (-0.30 - zn) / 0.08)
-            x += f * amp * math.exp(-(y / 0.010) ** 2)
+            x += f * amp * math.exp(-(y / 0.013) ** 2)
         # brow bar
-        x += f * 0.008 * math.exp(-((z - 0.20 * AZ) / 0.016) ** 2) * smoothstep(0.060, 0.040, abs(y))
+        x += f * 0.011 * math.exp(-((z - 0.20 * AZ) / 0.018) ** 2) * smoothstep(0.060, 0.040, abs(y))
         # sockets: in shadow unless a flame is low and in front
-        x -= f * 0.007 * math.exp(-(((abs(y) - 0.031) / 0.015) ** 2 + ((z - 0.10 * AZ) / 0.013) ** 2))
+        x -= f * 0.013 * math.exp(-(((abs(y) - 0.031) / 0.015) ** 2 + ((z - 0.10 * AZ) / 0.013) ** 2))
+        # high flat cheekbones: a plane, not a ball
+        x -= f * 0.006 * smoothstep(0.035, 0.060, abs(y)) * math.exp(-((z + 0.05 * AZ) / 0.05) ** 2)
         # a wide mouth line, barely
         x -= f * 0.002 * math.exp(-((z + 0.47 * AZ) / 0.004) ** 2) * smoothstep(0.03, 0.02, abs(y))
     return x, y, z
 
 
-def head(J, M):
+def head(J, M, strands=False):
     centre, fwd, left, up = head_frame(J)
     nlat, nlon = 30, 52
     def P(i, j, off=0.0, extra=None):
@@ -410,30 +412,38 @@ def head(J, M):
     def mass(dx, dy, dz, x, y, z):
         b = math.exp(-(((dx + 0.85) / 0.35) ** 2 + ((dz + 0.25) / 0.30) ** 2))
         return x - 0.020 * b, y, z
-    hv, hf, keep = [], [], []
-    for i in range(nlat + 1):
+    nlh = nlat
+    hv, hf = [], []
+    for i in range(nlh + 1):
         for j in range(nlon):
-            p, d = P(i, j, off=0.007, extra=mass)
-            hv.append(p)
-            keep.append(d[2] > hairline(d[0], d[1]) - 0.04)
-    for i in range(nlat):
+            phi = -math.pi / 2 + math.pi * i / nlh
+            lam = 2 * math.pi * j / nlon
+            dx, dy, dz = math.cos(phi) * math.cos(lam), math.cos(phi) * math.sin(lam), math.sin(phi)
+            h = hairline(dx, dy)
+            off = -0.006 + 0.014 * smoothstep(h - 0.10, h + 0.03, dz)
+            x, y, z = head_shape(dx, dy, dz)
+            x, y, z = mass(dx, dy, dz, x + dx * off, y + dy * off, z + dz * off)
+            if off > 0.0:
+                # hair pulled back: faint combed ridges running back from the hairline
+                rid = 0.0012 * math.sin(lam * 26) * smoothstep(h, h + 0.3, dz)
+                x, y, z = x + dx * rid, y + dy * rid, z + dz * rid
+            hv.append(centre + fwd * x + left * y + up * z)
+    for i in range(nlh):
         for j in range(nlon):
             j2 = (j + 1) % nlon
-            q = (i * nlon + j, i * nlon + j2, (i + 1) * nlon + j2, (i + 1) * nlon + j)
-            if all(keep[k] for k in q):
-                hf.append(q)
-    used = sorted({k for f in hf for k in f})
-    remap = {k: n for n, k in enumerate(used)}
-    hob = mesh_obj('tl_hair', [hv[k] for k in used], [tuple(remap[k] for k in f) for f in hf], [M['hair']])
+            hf.append((i * nlon + j, i * nlon + j2, (i + 1) * nlon + j2, (i + 1) * nlon + j))
+    hob = mesh_obj('tl_hair', hv, hf, [M['hair']])
     subsurf(hob, 1)
     obs.append(hob)
+    if not strands:
+        return obs
     # temple strands (strand_l/r): short, loose, they lift in a run
     for side in ('l', 'r'):
         a, b = V(J['strand_%s_01' % side]), V(J['strand_%s_02' % side])
         sgn = 1 if side == 'l' else -1
         top = centre + fwd * 0.050 + left * (sgn * 0.058) + up * 0.040
         d = (b - a)
-        tip = top + d.normalized() * 0.10 if d.length > 1e-6 else top - up * 0.10
+        tip = top - up * 0.075 + fwd * 0.004 + left * (sgn * 0.004)
         obs.append(tube('tl_strand', catmull([top, top.lerp(tip, 0.5) + left * (sgn * 0.006), tip], 3), [0.0035] * 7, M['hair'], n=5, sub=0))
     return obs
 
@@ -678,7 +688,7 @@ def build(pose):
         if hr:
             h = HOURS[hr]
             frames.flame('pole_flame', tuple(V(P['cup']) + Vector((0, 0, 0.022))), h['w'], core_hex=h['core'], light_hex=h['light'],
-                         size=0.010, radius=0.012)
+                         size=0.017, radius=0.014)
     return info
 
 

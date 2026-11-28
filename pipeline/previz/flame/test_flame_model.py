@@ -56,13 +56,16 @@ class TestFlame(unittest.TestCase):
         self.assertAlmostEqual(fm.bloom_curve(0.80), 1.0, places=2)
 
     def test_no_cut(self):
-        # no state change moves intensity by more than 0.25 between two 60 fps frames, except the
-        # 0.08 s pinch and 0.15 s cap, which may not jump more than 0.5 (drawn over 5 and 9 frames)
-        for st, lim in ((fm.KINDLE, 0.25), (fm.BLOOM, 0.25), (fm.SNUFF, 0.25), (fm.BLOWOUT, 0.25),
-                        (fm.CAP, 0.5), (fm.PINCH, 0.5)):
+        # FX-3 "none is a cut": no state change moves intensity by more than 0.25 between two 60 fps frames
+        # (the pinch and the cap included, since the close-out of 2026-11-28), and at the game's 30 fps no
+        # single frame step makes more than 40 % of the whole change
+        for st in (fm.KINDLE, fm.BLOOM, fm.SNUFF, fm.BLOWOUT, fm.CAP, fm.PINCH):
             start = fm.OUT if st == fm.KINDLE else fm.BURN
             I = np.array([v['intensity'] for v in fm.run_script('taper', [(0.5, 'state', st)], 2.0, fps=60, state=start)])
-            self.assertLessEqual(np.abs(np.diff(I)).max(), lim, fm.STATE_NAMES[st])
+            self.assertLessEqual(np.abs(np.diff(I)).max(), 0.25, fm.STATE_NAMES[st])
+            I30 = np.array([v['intensity'] for v in fm.run_script('taper', [(0.5, 'state', st)], 2.0, fps=30, state=start)])
+            share = np.abs(np.diff(I30)).max() / (I30.max() - I30.min())
+            self.assertLess(share, 0.40, (fm.STATE_NAMES[st], share))
 
     def test_card_zones(self):
         p = dict(lean=0.0, height=1.0, intensity=1.0, state=fm.BURN, state_t=1.0)

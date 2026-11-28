@@ -361,6 +361,42 @@ files (`D:\Gundondu_Arsiv\`; their links expire 2026-11-28 ~20:30 UTC), then `m0
 `karalti-team` phase 1 remainder after the director rules on its blind answers, KF1 round 2
 (`docs/handoff/briefs/kf1_round2.md`) when the vista study and a passing Lale model exist.
 
+## 2g. Later on 2026-11-28 — the owner proposes a surreal heroine; isolated working copies; what is running (READ THIS FIRST)
+
+- **The owner (2026-11-28):** *"Laleyi biraz böyle Journey oyunundaki gibi sürreal yapabiliriz, ne dersin?"* The
+  director said yes, in our own way (`DIRECTOR_NOTES.md` §16) and asked him whether the WHOLE look should follow
+  (§17; not answered when this was written; default: explore, do not change binding art documents yet). Running:
+  `tools/workflows/sunturn-lale-surreal-directions.js` — four directions as real figures in the same frames
+  (`previews/character/surreal/<key>/`, kit in `pipeline/_explore/lale_surreal/kit/`), strangers, two critics, then
+  the owner's sheet `previews/character/lale_surreal_yonler.jpg` + `docs/design/character/SURREAL_TR.md` and a PC
+  brief `docs/handoff/briefs/lale_surreal_pc.md`. **The realistic round 2 is paused** (six text models exist with
+  boards: `previews/character/lale_r2_*`, quick sheet `lale_r2_hizli_bakis.jpg`; the two image routes were not run).
+  KF1 round 2, the cover, the cast and the karaltı's next look-dev wait for his choice.
+- **Blind rounds so far** (§16–§18): KF1 A — adults 5/5, score 6/10, **the heroine "a man in a hat" 5/5**, the
+  tortoise "a small lamp"; the finale on paper 5/5 (provisional); the karaltı — a person and "shadow" 5/5, nobody
+  would kill it, but "ghost" 5/5 and "robe" 4/5: **the floor-length bell is refused**, body never darker than L 0.14;
+  the colour strip — **dawn read as dusk by 5/5: morning and evening are never mirror images** (binding rules in §18:
+  the sun has a side, the sea is the evening's, two airs, two towns). The judge kit's blind scorer was fixed
+  (B-020 lists its remaining limits); a blind viewer opens at most eight files; the director's task list holds no
+  names or results (it leaks into viewers after about ten tool calls).
+- **Signed since §2f:** the play books (`docs/design/{EVENINGS,MORNINGS,SEAMS,RULE_LOAD,DEDUCTION}.md`,
+  `requests.md`; §19), the colour script phase 1 (§17), the feel lab's close with an amendment in ACTION §2.3 (§15).
+- **The Linux gate:** the catch-up for PC rounds 9–11 landed (stubs, facts, self-test 51/51) and a five-line fix was
+  applied to `Shell/SunturnSkelTest.cpp`; the mock compile is green; `bash tools/ci/gate.sh --head` was started on
+  commit `9ae78f1` (output: scratchpad `gate_head_run1.txt`). **When it is green: send `feel_lab_pc_round0.md` and
+  `feel_lab_pc_roundA.md` to the PC helper, naming the commit** (first check `git diff --stat <commit>..HEAD -- Sunturn native`
+  is empty or re-run the gate), then `m0_pc_round.md`.
+- **Isolated working copies for core and shell work (new rule):** anything that edits `Sunturn/Source/` over hours
+  runs in its own git worktree, so that the director's snapshot commits never put half-written code on the branch
+  the PC builds. Feel lab **phase B** (strike, plant, hit-stop, rumble mixer; `tools/workflows/sunturn-feel-lab-B.js`)
+  runs in `/home/user/wt/feel-b` (branch `wt/feel-b`, local only, never pushed). When its verifier says
+  ready: in that worktree `git add -A && git commit`, merge the session branch into it, re-run the gates there, then
+  `git merge wt/feel-b` in the main checkout, `gate.sh --head`, push, and send `feel_lab_pc_roundB.md`.
+  `image-stack` and then `follow-camera-v2` (both edit the core's camera) are started the same way, one after the other.
+- **PC helper:** told to finish the model in hand, then the local safety copy (`D:\Gundondu_Arsiv\`) and M0a, then
+  wait. Queued for it: feel lab rounds 0 and A (after the green gate), M0 packaging, the surreal generation brief,
+  `lokum_pc_round.md`.
+
 ## 3. State of the work
 
 ### Finished and verified here

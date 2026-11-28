@@ -5,7 +5,8 @@
  "height_m": 1.66,
  "draft": false,
  "timing_s": {
-  "atelier": 330.4
+  "atelier": 330.4,
+  "world": 379.4
  },
  "log": [],
  "title": "lale_r2_h3 — Sade, 2004 (stüdyo denetimi)",
@@ -357,5 +358,106 @@
    0,
    189
   ]
+ },
+ "world": {
+  "night": {
+   "full": "world_night_full.jpg",
+   "figure_px_tall": 194.1,
+   "figure_px_as_posed": 193.4,
+   "crop_centre_px": [
+    785.8,
+    669.8
+   ],
+   "standins": [
+    "braid",
+    "scarf"
+   ],
+   "crop": "world_night_3x.jpg",
+   "oklab_L": {
+    "mean": 0.228,
+    "p5": 0.116,
+    "p98": 0.387
+   },
+   "chroma_p95": 0.046,
+   "wall_L": 0.277,
+   "coat_L": 0.178,
+   "wall_minus_coat_L": 0.099
+  },
+  "noon": {
+   "full": "world_noon_full.jpg",
+   "figure_px_tall": 194.1,
+   "figure_px_as_posed": 193.4,
+   "crop_centre_px": [
+    785.8,
+    669.8
+   ],
+   "standins": [
+    "braid",
+    "scarf"
+   ],
+   "crop": "world_noon_3x.jpg",
+   "oklab_L": {
+    "mean": 0.529,
+    "p5": 0.321,
+    "p98": 0.722
+   },
+   "chroma_p95": 0.027,
+   "wall_L": 0.703,
+   "coat_L": 0.231,
+   "wall_minus_coat_L": 0.472
+  },
+  "midwall": {
+   "full": "world_midwall_full.jpg",
+   "figure_px_tall": 194.1,
+   "figure_px_as_posed": 193.4,
+   "crop_centre_px": [
+    785.8,
+    669.8
+   ],
+   "standins": [
+    "braid",
+    "scarf"
+   ],
+   "oklab_L": {
+    "mean": 0.418,
+    "p5": 0.217,
+    "p98": 0.633
+   },
+   "chroma_p95": 0.03,
+   "wall_L": 0.472,
+   "coat_L": 0.227,
+   "wall_minus_coat_L": 0.245
+  },
+  "camera": {
+   "dist": 21.0,
+   "height": 2.6,
+   "look": 1.9,
+   "vfov": 24.7,
+   "follow_x": 1.6,
+   "note": "ART_DIRECTION 6.1: 21 m, height 2.6 m, look 1.9 m, vertical FOV 24.7 deg; the figure ~18 % of the frame"
+  },
+  "tortoise_flame": [
+   0.29,
+   -0.334,
+   0.281
+  ],
+  "gate_frame": "world_night_full.jpg is the 1:1 frame the \"a woman at game size by night\" gate uses; world_night_3x.jpg is evidence only; world_noon_full.jpg and world_midwall_full.jpg are the two daylight frames of the gate",
+  "standin_scarf": {
+   "length_mm": 180.0,
+   "chord_mm": 173.6,
+   "tall_mm": 45.0,
+   "z_m": 1.329,
+   "colour": "#922B2F",
+   "from": "rig"
+  },
+  "standin_braid": {
+   "tie_z_m": 1.515,
+   "length_m": 0.25,
+   "depth_at_tie_mm": 56.6,
+   "behind_tie_line_mm": 84.5,
+   "hair": "#2A211C",
+   "free_share": 0.0,
+   "from": "rig"
+  }
  }
 }

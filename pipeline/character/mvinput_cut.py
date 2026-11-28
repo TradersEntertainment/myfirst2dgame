@@ -398,6 +398,31 @@ def build_bridge(B, mat, band=0.02, count=96, rows=7, lift=0.0008, colour_from=N
     if rings[0] is None:
         rings[0] = rings[1] - n * band
         how[0] = 'none found on the body: the head\'s outline carried down'
+    # lay each end on the surface it joins (where that surface is within 6 mm: under a collar the
+    # body's neck is not there to lie on)
+    from mathutils.bvhtree import BVHTree
+    snapped = []
+    for ring, ob, mask in ((rings[0], B.ob, (zone_b == Z['skin']) | (zone_b == Z['other'])), (rings[1], B.head, None)):
+        co_ = mm.coords(ob)
+        tv_, _ = mm.triangles(ob)
+        cen_ = co_[tv_].mean(1)
+        near_ = np.linalg.norm(cen_ - cents[0], axis=1) < 0.13
+        if mask is not None:
+            near_ &= mask
+        if near_.sum() < 4:
+            snapped.append(0)
+            continue
+        used = np.unique(tv_[near_])
+        remap = -np.ones(len(co_), dtype=np.int64)
+        remap[used] = np.arange(len(used))
+        tree = BVHTree.FromPolygons(co_[used].tolist(), remap[tv_[near_]].tolist())
+        k_ = 0
+        for i in range(len(ring)):
+            hit = tree.find_nearest(ring[i].tolist(), 0.006)
+            if hit is not None and hit[0] is not None:
+                ring[i] = np.array(hit[0])
+                k_ += 1
+        snapped.append(k_)
     verts = []
     # each point of the band goes from the body's outline to the head's; where the body's neck is the
     # wider one the band keeps its width up to the cut and only then comes in (and the other way round),
@@ -478,7 +503,7 @@ def build_bridge(B, mat, band=0.02, count=96, rows=7, lift=0.0008, colour_from=N
             'outline_body': how[0], 'outline_head': how[1],
             'neck_girth_body_m': round(geo.loop_length(rings[0]), 4), 'neck_girth_head_m': round(geo.loop_length(rings[1]), 4),
             'largest_step_between_necks_m': round(float(step.max()), 4), 'median_step_m': round(float(np.median(step)), 4),
-            'coloured_from_both_skins': coloured}
+            'coloured_from_both_skins': coloured, 'points_laid_on_body': snapped[0], 'points_laid_on_head': snapped[1]}
 
 
 def common_lin(lab):
@@ -593,7 +618,7 @@ def hair_edge_measure(B, ob=None, half_angle_deg=40.0):
     return float(np.percentile(co[m, 2], 2))
 
 
-def reshape_nape(B, edge_z, blend_up=0.045, full_until_deg=58.0, none_at_deg=78.0):
+def reshape_nape(B, edge_z, blend_up=0.045, full_until_deg=58.0, none_at_deg=78.0, fill_mat=None):
     """Pull the hair shell's lower back in to the neck: below `edge_z` the back of the head takes the
     radius the neck's own skin has just under the old hair line; above it the pull fades out over
     `blend_up` metres so the skull rounds into the neck instead of ending in a ledge. Heights do not
@@ -621,50 +646,6 @@ def reshape_nape(B, edge_z, blend_up=0.045, full_until_deg=58.0, none_at_deg=78.
     prof, have = geo.radial_profile(back, (cxr, cyr, z_ref), bins=48)
     prof = (np.roll(prof, 1) + 2 * prof + np.roll(prof, -1)) / 4.0
     rec['neck_radius_at_the_back_m'] = round(float(geo.radial_lookup(prof, np.array([0.0]))[0]), 4)
-    # the ledge under the hair's old rim (the underside of the hair shell, facing down, between the rim
-    # and the neck) would be folded flat against the neck by the pull and spoil the shading: it goes
-    cen = co[tv].mean(1)
-    fn = np.cross(co[tv[:, 1]] - co[tv[:, 0]], co[tv[:, 2]] - co[tv[:, 0]])
-    fn /= np.maximum(np.linalg.norm(fn, axis=1), 1e-20)[:, None]
-    fcx, fcy = neck_centre(B, cen[:, 2])
-    fr = np.hypot(cen[:, 0] - fcx, cen[:, 1] - fcy)
-    fang = np.arctan2(cen[:, 0] - fcx, cen[:, 1] - fcy)
-    fref = geo.radial_lookup(prof, fang)
-    soft_f = (zone == Z['hair']) | (zone == Z['skin']) | (zone == Z['other'])
-    # the rim's height by direction: the lowest hair that stands clear of the neck, in 15-degree sectors
-    hv = mm.vertex_any(tv, zone == Z['hair'], len(co))
-    vcx, vcy = neck_centre(B, co[:, 2])
-    vr = np.hypot(co[:, 0] - vcx, co[:, 1] - vcy)
-    vang = np.arctan2(co[:, 0] - vcx, co[:, 1] - vcy)
-    clear = hv & (vr > geo.radial_lookup(prof, vang) + 0.008) & (vr < 0.16) & (co[:, 2] > z_ref - 0.03) & (co[:, 2] < edge_z + 0.03)
-    nb_ = 24
-    vb = np.floor((vang + math.pi) / (2 * math.pi) * nb_).astype(int) % nb_
-    rim = np.full(nb_, np.nan)
-    for i in range(nb_):
-        mi_ = clear & (vb == i)
-        if mi_.sum() >= 3:
-            rim[i] = np.percentile(co[mi_, 2], 5)
-    if np.isfinite(rim).any():
-        idx_ = np.arange(nb_)
-        okr = np.isfinite(rim)
-        rim[~okr] = np.interp(idx_[~okr], idx_[okr], rim[okr], period=nb_)
-    else:
-        rim[:] = old_edge
-    frim = rim[np.floor((fang + math.pi) / (2 * math.pi) * nb_).astype(int) % nb_]
-    ledge = soft_f & (fn[:, 2] < -0.75) & (fr > fref + 0.003) & (fr < 0.16) & (cen[:, 2] > z_ref - 0.03) \
-        & (cen[:, 2] < np.minimum(frim + 0.010, edge_z)) & (np.abs(np.degrees(fang)) < none_at_deg + 25.0) & (cen[:, 1] > fcy - 0.03)
-    rec['ledge_triangles_removed'] = int(ledge.sum())
-    if ledge.any():
-        bm = bmesh.new()
-        bm.from_mesh(src.data)
-        bm.faces.ensure_lookup_table()
-        bmesh.ops.delete(bm, geom=[bm.faces[i] for i in np.nonzero(ledge)[0]], context='FACES')
-        bm.to_mesh(src.data)
-        bm.free()
-        src.data.update()
-        co = mm.coords(src).copy()
-        tv, _ = mm.triangles(src)
-        zone = mm.get_face_int(src, 'zone')
     cx, cy = neck_centre(B, co[:, 2])
     dx, dy = co[:, 0] - cx, co[:, 1] - cy
     r = np.hypot(dx, dy)
@@ -688,6 +669,54 @@ def reshape_nape(B, edge_z, blend_up=0.045, full_until_deg=58.0, none_at_deg=78.
     rec['vertices_pulled_in'] = int(m.sum())
     rec['largest_pull_mm'] = round(float((r[m] - r_new).max()) * 1000, 1) if m.any() else 0.0
     mm.set_coords(src, co1)
+    # the underside of the hair's old rim is now folded flat against the neck (its triangles squashed
+    # or turned inside out): take those out and close the gap they leave with plain skin
+    def tri_normals(c):
+        nn = np.cross(c[tv[:, 1]] - c[tv[:, 0]], c[tv[:, 2]] - c[tv[:, 0]])
+        ar = np.linalg.norm(nn, axis=1)
+        return nn / np.maximum(ar, 1e-20)[:, None], ar / 2.0
+    n0, a0 = tri_normals(co)
+    n1, a1 = tri_normals(co1)
+    cen = co1[tv].mean(1)
+    fcx, fcy = neck_centre(B, cen[:, 2])
+    rad = np.stack([cen[:, 0] - fcx, cen[:, 1] - fcy, np.zeros(len(cen))], 1)
+    fr = np.linalg.norm(rad, axis=1)
+    rad /= np.maximum(fr, 1e-9)[:, None]
+    fang = np.arctan2(cen[:, 0] - fcx, cen[:, 1] - fcy)
+    moved_f = m[tv].any(1)
+    soft_f = (zone == Z['hair']) | (zone == Z['skin']) | (zone == Z['other'])
+    folded = moved_f & soft_f & (cen[:, 2] < edge_z + 0.004) & (fr < geo.radial_lookup(prof, fang) + 0.006) \
+        & (((n1 * rad).sum(1) < 0.15) | (a1 < 0.10 * a0))
+    rec['folded_triangles_removed'] = int(folded.sum())
+    if folded.any():
+        mi = material_slot(src, fill_mat) if fill_mat is not None else None
+        bm = bmesh.new()
+        bm.from_mesh(src.data)
+        zl = _zone_layer(bm)
+        bm.faces.ensure_lookup_table()
+        bmesh.ops.delete(bm, geom=[bm.faces[i] for i in np.nonzero(folded)[0]], context='FACES')
+        edges = [e for e in bm.edges if e.is_boundary]
+        res = bmesh.ops.holes_fill(bm, edges=edges, sides=0)
+        new_faces = list(res.get('faces', []))
+        for f in new_faces:
+            f.smooth = True
+            f[zl] = Z['skin']
+            if mi is not None:
+                f.material_index = mi
+        tri_in = [f for f in bm.faces if len(f.verts) > 3]
+        if tri_in:
+            res2 = bmesh.ops.triangulate(bm, faces=tri_in)
+            for f in res2.get('faces', []):
+                if mi is not None and f.material_index != mi and f in new_faces:
+                    f.material_index = mi
+        rec['gap_closed_with_faces'] = len(new_faces)
+        rec['open_edges_left'] = len([e for e in bm.edges if e.is_boundary])
+        bm.to_mesh(src.data)
+        bm.free()
+        src.data.update()
+        co1 = mm.coords(src).copy()
+        tv, _ = mm.triangles(src)
+        zone = mm.get_face_int(src, 'zone')
     # hair under the edge at the back is bare neck now
     cen = co1[tv].mean(1)
     ccx, ccy = neck_centre(B, cen[:, 2])

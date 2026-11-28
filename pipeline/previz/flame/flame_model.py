@@ -32,10 +32,11 @@ T_KINDLE_BEAD = 0.10      # blue bead on the wick
 T_KINDLE_CLIMB = 0.32     # the flame climbs (0.2-0.4 s)
 T_BLOOM = (0.12, 0.40, 0.80)   # 1 -> 0.3 by 0.12, -> 1.25 by 0.40, -> 1 by 0.80 (MECHANIC 2.2)
 T_REFUSE = 0.45           # the wick spits 2-4 sparks, no flame
-T_CAP = 0.15              # hood closes: light dies in 0.15 s
+T_CAP = 0.22              # hood closes: light dies over 0.22 s (7 frames at 30 fps: never a cut, FX-3)
 T_SNUFF = 0.55            # turned down / smothered: shrinks to a blue bead and dies
 T_BLOWOUT = (0.12, 0.30)  # lean hard, tear (upper part lifts and fades), out
-T_PINCH = (0.08, 1.6)     # out in 0.08 s; wick glows red to 1.6 s
+T_PINCH = (0.18, 1.6)     # fingers press the flame flat and it dies over 0.18 s (>= 5 frames at 30 fps);
+                          # the wick glows red to 1.6 s and the thread carries the rest
 T_FLARE = 0.35            # a match head's sulphur flare
 T_FAIL = 0.25             # a lighter that sparks and does not catch
 SMOKE_LIFE = {CAP: 2.2, SNUFF: 1.6, BLOWOUT: 2.6, PINCH: 3.4, FLARE: 0.9}
@@ -398,11 +399,22 @@ def shade_card(p, ftype, res=(96, 108), layer='body', seed=1, time_s=0.0):
             col = col * (1 - tip_w[..., None]) + np.array(DEEP)[None, None] * tip_w[..., None]
             lum = c['nits'] * (0.10 + 0.90 * core_w ** 1.4) * (1 - 0.6 * tip_w) * (1 - 0.55 * smoothstep(0.45, 1.0, d))
             if kind == 'fire':
-                # a wood fire behind an oven door: deeper, ragged tongues, no blue, no dark zone
-                tongue = vnoise2(X * 5.0, Y * 2.0 - time_s * 2.2, seed + 5)
-                body_w = cov * smoothstep(0.25, 0.7, tongue + 0.35 * (1 - yc))
-                col = np.array(DEEP)[None, None] * 0.7 + np.array(BODY)[None, None] * 0.3
-                lum = c['nits'] * (0.5 + 0.5 * (1 - yc))
+                # a wood fire behind an oven door: one broad sheet rooted in the embers that breaks upward
+                # into overlapping tongues of different heights (a threshold on rising two-octave noise that
+                # climbs with the height: the base is shared, only the noise's peaks reach high), deeper
+                # orange, no blue, no dark zone
+                Rf = 0.55 * hl
+                sheet = smoothstep(-0.03, 0.06, yn) * (1 - smoothstep(0.35, 1.0, np.abs(Xb) / (Rf * (1 - 0.35 * yc))))
+                n1 = vnoise2(X * 6.0, Y * 0.9 - time_s * 3.2, seed + 5)
+                n2 = vnoise2(X * 13.0, Y * 2.4 - time_s * 6.0, seed + 9)
+                field = 0.65 * n1 + 0.35 * n2
+                thr = 0.02 + 0.85 * yc ** 1.5
+                body_w = sheet * smoothstep(thr - 0.10, thr + 0.10, field + 0.25 * (1 - yc) ** 3) \
+                    * (1 - smoothstep(0.90, 1.1, yn))
+                cov = body_w
+                col = (np.array(DEEP)[None, None] * (0.45 + 0.45 * yc[..., None])
+                       + np.array(BODY)[None, None] * (0.55 - 0.45 * yc[..., None]))
+                lum = c['nits'] * (0.40 + 0.60 * (1 - yc)) * (0.75 + 0.25 * field)
                 blue = blue * 0
                 dark = dark * 0
             rgb = col * (lum * body_w)[..., None]
