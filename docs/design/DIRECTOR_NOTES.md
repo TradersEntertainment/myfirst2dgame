@@ -958,3 +958,34 @@ owner's own session (15 minutes on the pad, 5 on the keys, six questions) waits 
   the pigeon gets a pale breast and a moving head; a crown that can be planted on must look like a seat, not an
   ornament; at dusk an unlit lamp keeps a glint on its glass (the same rule as the street's dark lamps, §25.2-4).
 - The rolled-chord count and the `spring_light_fall` trial at 2.0 m (§24) need the owner's hands: still open.
+
+## 28. The owner wants to send the demo to his friends (2026-11-28, 14:35 UTC)
+
+His words, in order: "demo oynmk için github pages yap arkaşlarıma atıcam" (make a GitHub Pages for playing the
+demo, I will send it to my friends); "hayır ya indirip deneyecekler tarayaıcıda değil" (no, they will download it
+and try it, not in the browser); "direkt exe olarwk hazırla tabi mümkğnse tarayıcı daha iyi olur ya her şeyi
+koyabileceksen" (prepare it directly as an exe; of course the browser would be better if you could put everything
+in it). Decisions:
+- **The first build that leaves his PC is the feel lab, phase B, as a friends' edition.** `Paketle.bat arkadas`
+  (new: the staged `probe.json` becomes `probe_feel.json`; `tools/version.py stage-texts --edition friends` writes
+  a read-me with the keys, the SmartScreen line and one question for the friend). The gate's table for this
+  commit (`d52ac22`): `docs/handoff/reports/m0f_gate_d52ac22.txt`; the round is sent only if it is green.
+  The PC round is M0 itself with differences: `docs/handoff/briefs/m0_friends_zip.md` (**M0-F**).
+- **Clean or it does not leave:** the eleven retired music pieces are kept out of the cook and their absence is
+  PROVED from the container listing (MUSIC_VERDICT stands); every `/Game/Sunturn` asset in the zip is listed for
+  the licence ledger; no file may carry the owner's user name or profile path. The second Windows user test stays
+  required (his consent, typed in the helper's session). The zip stays on his PC until he uploads it himself.
+- **AD-61 amended** (`docs/PLAN.md` §7): the friends' test moves from week 11 to week 1 at the owner's wish, by
+  the unsigned zip and one instruction line (option c). What SmartScreen really shows is measured in M0-F.
+- **Where it is downloaded from.** The repository is private: neither Pages nor a release download can be opened
+  by a friend from it. The owner is asked to make one small PUBLIC repository that holds only the page and the
+  zip (a release asset); the page is drafted in `web/arkadas_sayfasi/` (no names, `noindex`, one picture of the
+  look, the keys, the SmartScreen step, "this is a movement test, not the look of the game").
+- **The browser.** Honest answer given to him: the PLAY can run in a browser (the core is portable C++ and
+  compiles to WebAssembly; a thin web shell would draw the lab's shapes), Unreal's PICTURE cannot. Today's
+  movement test would fit almost whole, open on a phone and need no download and no Windows warning; the game's
+  real look will need the exe. A web shell would also give this side something it has never had: a playable that
+  runs and can be photographed on Linux. It is one engineering package, not started (the week's usage); the owner
+  is asked whether he wants it.
+- **Said to him plainly:** what his friends will see today is a white strip and a grey figure. The lane in the
+  street (§26) is the first thing that looks like the game; he may prefer to send that. His decision.

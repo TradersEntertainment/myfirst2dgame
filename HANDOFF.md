@@ -518,6 +518,17 @@ files (`D:\Gundondu_Arsiv\`; their links expire 2026-11-28 ~20:30 UTC), then `m0
   when he has played), the rolled-chord count and the `spring_light_fall` trial (§24). Kit round 2 was still
   running on the first helper at this time (signal: `previews/street/kit_round2_onizleme.jpg` on the branch).
 
+- **14:35 to 15:00 UTC: the owner wants to send the demo to friends as a downloaded exe** (`DIRECTOR_NOTES.md`
+  §28). Done: `Paketle.bat arkadas` + the friends' read-me (commit `d52ac22`; its gate table is
+  `docs/handoff/reports/m0f_gate_d52ac22.txt`, and the round is sent only when that is green), the PC brief
+  `docs/handoff/briefs/m0_friends_zip.md` (M0-F: the first packaging ever, feel lab start, music proved absent,
+  zip stays on the PC), the page draft `web/arkadas_sayfasi/` (placeholders SITE_URL, DOWNLOAD_URL, ZIP_MB, VERSION).
+  **Needs the owner:** a small PUBLIC repository for the page and the zip (this one is private), then Pages
+  switched on in its settings and the zip uploaded as a release; his typed consent for the second Windows user
+  test; whether he also wants a browser version (one package, after the usage resets). **Running:** the street's
+  round 3 (one artist, `docs/handoff/briefs/street_round3.md`, snapshots every ten minutes); kit round 2 waits in
+  the first helper's session for his typed credit approval.
+
 ## 3. State of the work
 
 ### Finished and verified here
