@@ -403,7 +403,24 @@ the PC helper. Nothing goes to the owner before G2 (CH-7).
 
 Filled from the board `previews/character/lokum/standin_tripo3/board.jpg` and its parts (made by
 `pipeline/_explore/lokum/lokum_board.py`; numbers from `standin_cmn_tortoise.json`,
-`standin_cmn_lokum_lantern.json`). See the package report for the line-by-line checklist.
+`standin_cmn_lokum_lantern.json`). The checklist line by line is `pipeline/_explore/lokum/standin_b8.json`
+(printed on the board): **9 FAIL, 1 PASS (stance), 3 not legible, 2 not applicable** for the tortoise;
+the lantern fails both static B11 lines. The lessons, in order of weight:
+1. **The species is wrong where it cannot be fixed**: the foreleg studs (B8.3), the box-like dome (B8.1),
+   the lumpy scutes (B8.7) and the head (B8.6) are geometry. A re-grade fixes only gloss and colour (B8.8,
+   B8.9). So the stand-in is a stand-in for phase 2's rig tests only, never a candidate.
+2. **Stance is the generator's one good habit**: four straight legs and a plastron gap (4 cm at scale).
+   Keep "standing on four straight legs, shell lifted clear of the ground" in every prompt.
+3. **At game size by day** the shell reads as "a shell with legs and a head" once it is at its true 0.38 m;
+   the bright gold lantern is the loudest thing on him, louder than the dome.
+4. **At game size by night**, with the stand-in lantern and our capped pane glow (1.5), the shell is nearly
+   black and the lit lantern is a small bright upright rectangle: the dome is drawn only by a faint rim. This is
+   the KF1 "box" in the making; §4.4's rules (light falling out of the panes' lower edge onto the crown, the
+   warm pool under the gap) are not yet met by any model and must be tested on the round-1 winner.
+5. **Two pipeline faults found and fixed in our copy**: the studio scales the tortoise by its total length
+   (head included: carapace ≈ 0.32 m) and places the lantern's root, not its base, on the crown; and a new
+   light's world matrix must be updated before it is re-parented (our first renders had the candle on the
+   ground under the plastron). Neither fix touches the studio's files (§11.5).
 
 ---
 

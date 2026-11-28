@@ -121,11 +121,16 @@ def auto_wall(L, C, E, sky, block=24):
     """Broad, low-chroma, not-emitter field outside the sky: blocks at or above the 75th percentile of block L
     (a stand-in for "the moonlit wall"; give a regions file when it matters)."""
     H, W = L.shape
+    # skyline: per column the lowest sky row, widened to neighbouring columns (a sky run can stop early at a
+    # wire or a star); blocks above it are sky the estimator missed, not wall
+    has = sky.any(axis=0)
+    low = np.where(has, H - 1 - np.argmax(sky[::-1], axis=0), -1)
+    skyline = ndi.maximum_filter1d(low, size=5 * block)
     vals, boxes = [], []
     for y in range(0, H - block + 1, block):
         for x in range(0, W - block + 1, block):
             sl = (slice(y, y + block), slice(x, x + block))
-            if sky[sl].mean() > 0.2:
+            if sky[sl].mean() > 0.2 or y < skyline[x:x + block].max():
                 continue
             l, c = L[sl], C[sl]
             if l.max() > 0.75 or np.median(c) > 0.08 or l.std() > 0.06:
@@ -323,7 +328,9 @@ def analyse(rgb, regions=None, night=None, name="frame"):
     d_sw = None if (sky_L is None or wall_L is None) else sky_L - wall_L
     sh.check("frame.sky_minus_wall_L", d_sw if night else None, label="sky L - wall L",
              note=("sky %.3f (%.0f %% of frame) wall %.3f, %s" % (sky_L, 100 * sky.mean(), wall_L, src))
-             if d_sw is not None else "no sky or wall found (%s)" % src)
+             if d_sw is not None else "no %s found (%s)%s" % (
+                 "sky" if sky_L is None and wall_L is not None else ("wall" if sky_L is not None else "sky or wall"), src,
+                 "; wall %.3f" % wall_L if wall_L is not None else ""))
     sh.check("frame.dead_bands", len(dead), label="dead horizontal tenths",
              note="tenths %s (0 = top); median detail %.4f" % (dead, medE))
     sh.check("frame.rest_share", rest, label="rest share (energy < %.3f)" % REST_E)

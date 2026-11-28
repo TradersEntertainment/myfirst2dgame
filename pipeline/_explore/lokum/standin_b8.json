@@ -1,0 +1,17 @@
+[
+ ["B8.1 kubbe / dome", "FAIL", "0.54-0.57 of carapace length (target 0.42-0.48); sides near vertical in the front view: a box with a lid"],
+ ["B8.2 kuyruk üstü / supracaudal", "?", "not legible on the rear close-up (lumpy rear marginals)"],
+ ["B8.3 ön bacak pulları / foreleg scales", "FAIL", "raised conical studs with pale tips: the sulcata foreleg"],
+ ["B8.4 tırnaklar / claws", "FAIL", "five front claws but long, pale and pointed (target short, dark, blunt)"],
+ ["B8.5 uyluk mahmuzu / thigh spur", "?", "not seen; addable by code"],
+ ["B8.6 baş / head", "FAIL", "0.061 m wide (+23 %), large round glossy eye with a pale ring, a smile-like mouth line"],
+ ["B8.7 kabuk yüzeyi / shell surface", "FAIL", "raised lumpy scutes (pyramiding look), scribbled dark seams"],
+ ["B8.8 pürüzlülük / roughness", "FAIL", "median 0.38, p10 0.14: glossy (fixable at ingest)"],
+ ["B8.9 renk / colour", "FAIL", "28 % of texels above C 0.065; honey-orange (fixable by re-grade)"],
+ ["B8.10 ölçek / scale", "?", "0.38 m by construction; width 0.27-0.29 m measured with the splayed legs (target 0.24-0.27)"],
+ ["B8.11 duruş / stance", "PASS", "four straight legs, plastron 0.041 m clear, head forward"],
+ ["B8.12 bizim izler / our marks", "N/A", "chip, moss, wear map not built yet"],
+ ["B8.13 kör okuma / blind read", "N/A", "not run tonight (no viewer agents available to this session)"],
+ ["B11 fener pirinci / lantern brass", "FAIL", "L 0.67, C 0.105, roughness 0.38: new saturated gold (target L ~0.48, C <= 0.06)"],
+ ["B11 ayrı cam / separate glass", "FAIL", "glass painted into the brass material, one material"]
+]
