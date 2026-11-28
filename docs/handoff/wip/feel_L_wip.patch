@@ -291,10 +291,10 @@ index abe01de..4508831 100644
      LabGoalEvent goal_event_;
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp
 new file mode 100644
-index 0000000..b6f71f5
+index 0000000..7b1ac85
 --- /dev/null
 +++ b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp
-@@ -0,0 +1,3095 @@
+@@ -0,0 +1,3118 @@
 +// st_lab_figure.cpp - the feel lab's living body (pass L). See st_lab_figure.h.
 +//
 +// One advance, in order: read her state (read_situation: also where she is along an arc in the air), turn
@@ -1035,8 +1035,14 @@ index 0000000..b6f71f5
 +                    }
 +                }
 +                if (pick >= 0) {
++                    // (planted where it is: the plant is the flat ankle's ground point, which for a foot on its ball
++                    // or its heel lies behind or ahead of the ankle as it is now)
 +                    const FigureFoot& ft = feet_[static_cast<std::size_t>(pick)];
-+                    plant_foot(f, pick, st::clamp_of(ft.ankle.x, prev_pos_.x - 0.5f, prev_pos_.x + 0.5f), ft.ankle.z);
++                    const float pt = ft.pitch;
++                    const float off = pt < 0.0f ? figure_detail::ball_fwd * (1.0f - std::cos(pt)) - figure_detail::ankle_h * std::sin(pt)
++                                                : -figure_detail::heel_back * (1.0f - std::cos(pt)) - figure_detail::ankle_h * std::sin(pt);
++                    const float flat_x = ft.ankle.x - std::cos(yaw_.x) * off;
++                    plant_foot(f, pick, st::clamp_of(flat_x, prev_pos_.x - 0.6f, prev_pos_.x + 0.5f), ft.ankle.z);
 +                    on0 = pick == 0;
 +                    on1 = pick == 1;
 +                }
@@ -1047,6 +1053,13 @@ index 0000000..b6f71f5
 +                lead_ = (feet_[0].ankle.x - feet_[1].ankle.x) * travel_ >= 0.0f ? 0 : 1;
 +            }
 +            if (launch_ground_) push_steps_ = 7;
++        } else if (walked && launch_ground_ && ready_) {
++            // she walks off an edge: the foot that stands on it stays there for a moment while the other reaches
++            // down into the drop (the body itself hangs at the brink for a tenth of a second: the coyote's grace)
++            const bool on0 = feet_[0].planted && !feet_[0].sliding;
++            const bool on1 = feet_[1].planted && !feet_[1].sliding;
++            if (on0 != on1) lead_ = on0 ? 1 : 0;
++            push_steps_ = 9;
 +        }
 +    } else if (s.air && prev_phase_ != 1) {
 +        // in the air without a take-off event of this step (placed there): a fall
@@ -1934,9 +1947,9 @@ index 0000000..b6f71f5
 +        static constexpr AirTable run_jump = {{
 +            {0.00f, {0.992f, 0.02f, 13.0f, -3.0f, -6.0f, -6.0f, 60.0f, 100.0f, -20.0f, -18.0f, 6.0f, -55.0f, 120.0f, 8.0f, 30.0f, -10.0f, 10.0f, 40.0f, 196.0f, 0.0f}},
 +            {0.14f, {0.992f, 0.03f, 17.0f, -4.0f, -8.0f, -9.0f, 84.0f, 104.0f, -15.0f, -28.0f, 8.0f, -62.0f, 152.0f, 8.0f, 18.0f, -34.0f, 12.0f, 26.0f, 204.0f, 0.0f}},
-+            {0.34f, {0.970f, 0.01f, 14.0f, -5.0f, -7.0f, -5.0f, 78.0f, 70.0f, -5.0f, -18.0f, 50.0f, -50.0f, 112.0f, 16.0f, 24.0f, -44.0f, 14.0f, 20.0f, 186.0f, 0.0f}},
-+            {0.56f, {0.950f, 0.00f, 11.0f, -1.0f, 1.0f, 0.0f, 66.0f, 36.0f, 8.0f, -6.0f, 88.0f, -36.0f, 76.0f, 26.0f, 26.0f, -34.0f, 14.0f, 20.0f, 174.0f, 0.0f}},
-+            {0.80f, {0.945f, 0.00f, 12.0f, 6.0f, 6.0f, 6.0f, 52.0f, 22.0f, 14.0f, 0.0f, 84.0f, -10.0f, 46.0f, 34.0f, 32.0f, -8.0f, 22.0f, 30.0f, 152.0f, 0.0f}},
++            {0.34f, {0.970f, 0.01f, 14.0f, -5.0f, -7.0f, -5.0f, 78.0f, 70.0f, -5.0f, -30.0f, 14.0f, -55.0f, 112.0f, 16.0f, 24.0f, -44.0f, 14.0f, 20.0f, 186.0f, 0.0f}},
++            {0.56f, {0.950f, 0.00f, 11.0f, -1.0f, 1.0f, 0.0f, 66.0f, 36.0f, 8.0f, -22.0f, 40.0f, -44.0f, 76.0f, 26.0f, 26.0f, -34.0f, 14.0f, 20.0f, 174.0f, 0.0f}},
++            {0.80f, {0.945f, 0.00f, 12.0f, 6.0f, 6.0f, 6.0f, 52.0f, 22.0f, 14.0f, -4.0f, 80.0f, -14.0f, 46.0f, 34.0f, 32.0f, -8.0f, 22.0f, 30.0f, 152.0f, 0.0f}},
 +            {1.00f, {0.955f, 0.00f, 7.0f, 4.0f, 2.0f, 10.0f, 27.0f, 13.0f, 16.0f, -4.0f, 38.0f, 6.0f, 56.0f, 36.0f, 34.0f, -26.0f, 30.0f, 30.0f, 132.0f, 0.0f}},
 +        }};
 +        // The spring off the planted pole: she is thrown, not lifted. Her legs swing through and lead (she flies
@@ -1976,6 +1989,16 @@ index 0000000..b6f71f5
 +        // the take-off's squash, on the take-off step itself and the few after it: the hips low over feet that
 +        // still hold the ground, the spine coiled, the head down; she opens out of it into the launch
 +        const float sq = fall ? 0.0f : squash_at(b.air_steps) * (launch_ground_ ? 1.0f : 0.45f);
++        // a walk off an edge: while the foot behind her still stands on it she sinks over that leg and the other
++        // reaches down into the drop, its toe pointed (she steps off; she is never stood on the air)
++        const float step_off = (fall && launch_ground_ && !s.void_cut)
++                                   ? st::smoothstep(0.0f, 7.0f, static_cast<float>(b.air_steps)) * (1.0f - st::smoothstep(9.0f, 22.0f, static_cast<float>(b.air_steps)))
++                                   : 0.0f;
++        o[0] -= 0.13f * step_off;
++        o[2] += 5.0f * step_off;
++        o[6] = st::lerp(o[6], 20.0f, step_off);
++        o[7] = st::lerp(o[7], 5.0f, step_off);
++        o[8] = st::lerp(o[8], -26.0f, step_off);
 +        if (s.anchored) {
 +            // off the ground: the hips are held to the ground she left (they dip while her feet rise away under
 +            // the body's own number), then let go of it for the pose's height: a crouch, and a stretch out of it
@@ -3162,7 +3185,7 @@ index 0000000..b6f71f5
 +        look.link = 0.15f;
 +        look.drag = 0.948f;
 +        look.stiff = 0.4f;
-+        look.straight = 0.0f;
++        look.straight = 0.035f;   // (wool: it swings in a curve, it never kinks like a limb)
 +        look.hang = 0.025f;
 +        look.flutter = 9.0f;
 +        look.weight = 2.2f;
