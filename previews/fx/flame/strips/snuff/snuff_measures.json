@@ -4,49 +4,49 @@
  "fps": 30,
  "regions": {
   "flame": [
-   0.455,
-   0.4774436090225564,
-   0.525,
-   0.5939849624060151
+   0.46,
+   0.48120300751879697,
+   0.545,
+   0.6052631578947368
   ],
   "wall": [
    0.03,
-   0.4157142857142857,
+   0.42323308270676696,
    0.16,
-   0.6557142857142857
+   0.663233082706767
   ]
  },
  "strip_sheet": "/home/user/myfirst2dgame/previews/fx/flame/strips/snuff/snuff_strip_report.jpg",
  "flicker": {
   "flame": {
-   "peak_hz": 0.46461354991976345,
-   "peak_amp": 0.19892860491954117,
-   "mean": 0.16976656758848307,
-   "idle_amp": 1.1717772689010675
+   "peak_hz": 0.36655334479943724,
+   "peak_amp": 0.17649015855965688,
+   "mean": 0.13153075372926432,
+   "idle_amp": 1.3418166744709343
   },
   "wall": {
-   "peak_hz": 0.46599513255039515,
-   "peak_amp": 0.12627950011179714,
-   "mean": 0.13253287852927906,
-   "idle_amp": 0.9528163993201096
+   "peak_hz": 0.38737166340723017,
+   "peak_amp": 0.07001640193444696,
+   "mean": 0.09235965180490083,
+   "idle_amp": 0.7580842994335727
   },
-  "correlation": 0.9032477758033316
+  "correlation": 0.998334948422908
  },
  "flicker_sheet": "/home/user/myfirst2dgame/previews/fx/flame/strips/snuff/snuff_flicker_report.jpg",
  "flicker_checks": [
   [
    "flame idle 0.5-3 Hz amplitude",
-   1.1717772689010675,
+   1.3418166744709343,
    false
   ],
   [
    "wall idle 0.5-3 Hz amplitude",
-   0.9528163993201096,
+   0.7580842994335727,
    false
   ],
   [
    "corr flame / wall",
-   0.9032477758033316,
+   0.998334948422908,
    true
   ]
  ],
@@ -61,50 +61,43 @@
    20,
    21,
    22,
-   23,
-   24,
-   25,
-   26,
-   27,
-   28
+   23
   ],
   "wall": [
+   15,
+   16,
    17,
    18,
    19,
    20,
-   21,
-   22,
-   23,
-   24,
-   25
+   21
   ]
  },
  "pop_checks": [
   [
    "flame largest step / median step",
-   572.2169389152135,
+   196.31750988939083,
    false
   ],
   [
    "wall largest step / median step",
-   332.7644445623062,
+   302.08775920861075,
    false
   ]
  ],
  "pop_sheet": "/home/user/myfirst2dgame/previews/fx/flame/strips/snuff/snuff_pop_report.jpg",
  "cut": {
   "flame": {
-   "largest_step_share": 0.5922969424291071,
-   "at_frame": 23,
-   "frames_10_90": 13,
-   "range": 0.4802398028885037
+   "largest_step_share": 0.1543308229401998,
+   "at_frame": 16,
+   "frames_10_90": 7,
+   "range": 0.4518226292221766
   },
   "wall": {
-   "largest_step_share": 0.09778648723128702,
-   "at_frame": 19,
-   "frames_10_90": 9,
-   "range": 0.2782344091250625
+   "largest_step_share": 0.12565103596749688,
+   "at_frame": 17,
+   "frames_10_90": 8,
+   "range": 0.17410720768821286
   }
  }
 }

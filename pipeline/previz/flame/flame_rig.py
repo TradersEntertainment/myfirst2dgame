@@ -282,7 +282,7 @@ class FlameRig:
             self.imgs[layer], self.cards[layer] = img, ob
         # the light (the flame's centroid; follows the lean)
         ld = bpy.data.lights.new(name + '_light', 'POINT')
-        ld.shadow_soft_size = 0.35 * self.c['R'] * H + 0.004
+        ld.shadow_soft_size = 0.003
         ld.use_shadow = shadow
         col = srgb(WARM)
         if band and self.c['glass']:
@@ -294,7 +294,8 @@ class FlameRig:
         self.light = link(bpy.data.objects.new(name + '_light', ld))
         # the light's own sphere must never be seen through the glass: it IS the blob/bulb of KF1 pass 10
         self.light.visible_transmission = False
-        self.light.visible_glossy = False          # reflections show the flame card instead
+        # its reflection in the back pane lands inside the flame's core: keep the sphere tiny (3 mm), not hidden,
+        # so wet stone and brass still reflect the light
         self.light_radius = light_radius
         if light_radius:
             _window(ld, light_radius)

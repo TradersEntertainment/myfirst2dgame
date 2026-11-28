@@ -32,7 +32,11 @@ Ses dosyaları `Sunturn/SourceAssets/audio/` altında (ambience, loops, music, s
 Kör tur: KF1 A için beş izleyicilik paket hazır (`previews/judge/blind_kf1/`); bu oturumda yeni ajan açma
 aracı yoktu, turu yönetmen çalıştıracak (`RUN.md`). Puanlayıcı artık bütün sözcükle sayıyor ("kızıl" kız
 değil), olumsuzu ayırıyor ("çocuklar için değil" yasaklı değil), her niyeti kendi sorusunda ve Bölüm 1 / 2
-ayrı sayıyor ve geçme çizgileri var (kadın ≥ 4/5 kendiliğinden, adam ≤ 1/5). 74 birim testi yeşil, ~20 saniye.
+ayrı sayıyor ve geçme çizgileri var (kadın ≥ 4/5 kendiliğinden, adam ≤ 1/5).
+**28 Kasım onarımı:** ilk gerçek turda puanlayıcı yanıldı ("1.5" numarasını 1. soru sandı, komşu kadını Lale
+saydı). Artık izleyicinin kendi numaralandırmasını okuyor, okuyamazsa kırmızı satırla ve hata koduyla duruyor;
+kimlik sorularını doğru kişiye bağlıyor (emin olamazsa "belirsiz", asla geçti değil); her cümleyi sayfaya tam
+basıyor. Gerçek turun yeni sayıları elle sayımla aynı: Lale'yi kadın diyen 0/5, adam 5/5. 104 test yeşil.
 
 ---
 
@@ -51,12 +55,48 @@ its QUALITY_BAR id) and exits 1 if any check fails. Use `nice -n 10` and `OMP_NU
 | audio | `python -m judge audio report cap.wav [--events ev.json] --kind mix\|voice\|bed --out P` (a **bed** is judged on −24 ± 2 LUFS [P] and on its own loop length ≥ 120 s) · `audio repeat bed.ogg [--capture]` · `audio phrase take.wav --score theme.musicxml` · `audio listen --a x.wav --b y.wav --out d/listen.html` | S-9 / S-7 loudness (native BS.1770-4: K-weighting, gating, LRA, 4× true peak) under an event timeline; S-4 repeats < 120 s; S-5 phrase intervals in cents; the owner's offline Turkish-first A/B page with answers saved as JSON | −23 LUFS tone reads **−23.00**; 0 dBFS 997 Hz reads −3.01 (spec); K-weighting coefficients equal BS.1770-4's at 48 kHz; agrees with ffmpeg ebur128 within 0.15 LU; looped 30 s bed → similarity **1.00 at 30.0 s, fail**; fresh bed 0.18; phrase +20 cents on note 4 → **20.0 c, fail** | pitch = strongest partial: wrong for real bells (strike note); per-bus loudness needs stems; voice detector and tone probe not built; the A/B page embeds the clips (large file) and was syntax-checked, not opened in a browser here |
 | ux | `python -m judge ux text dumps_dir --out P` · `ux contrast dump.json --over render.jpg` · `ux cvd img.jpg` · `ux bands` · `ux bindings [--source st_ui.cpp]` | U-3 body height (XAG: ascender to descender) at 1080p and 1280×800; contrast over the real picture (halo copies credited); U-5 colour-vision sheet and band ΔE00 matrix; U-4 one input two verbs per context, drift from ACTION §2.2, migration hazards | 20 px label → 18.2 px body, fail; 3:1 label → **3.00:1, fail**; predawn/blue → **12.8 ΔE00 (normal), fail**; old glyph table → **pad X (Strike + Interact) and kb J (Strike + Journal once J strikes)**, fail | contexts live in `ux_contexts.json` (hand-kept from ACTION §2.2 and st_ui.h); glyph table only (no engine input map yet); text box from the font's advance, not the engine's layout |
 | text | `python -m judge text notebook docs/design/NOTEBOOK.md --out P` · `text loc Sunturn/Content/Sunturn/Data/loc --out P` | N-3 voiced lines and minutes (2.6 / 3.4 syll/s [P]); N-8 banned and **retired** words (fail: Mercek, Kartpostal, Mavi Saat, Grandpa, Test Garden), names **held for later towns** (warn only, from STORY_V3's disposition table: Kapadokya, Hıdır, Mansur, Japonya, Shōkei, Cemal, Sayyid, Jiří, Ladislav), Turkish typography, key parity | straight quotes, "!", "...", "05:17", banned "harika", a missing key: all caught; "Hıdır" warns, "Mercek" fails | syllables = vowels; rules are a starting set until the glossary package's `glossary.json`; it cannot judge whether a line names a feeling (it lists candidates) |
-| blind | `python -m judge blind prepare --discipline frame\|motion\|fx\|karalti --item a.jpg … --viewers 5 --results D [--intent words.json]` · `blind score --results D` | neutral folder `/tmp/v<hex>/` with re-encoded, shuffled `1.jpg…`; fixed open questions TR + EN, unprompted first; banned words per discipline; verbatim answers in `D/answers/V*.txt`; scorer: **whole words** with Turkish / English endings (`kız` matches kızı, kızın, never kızıl; `x=` exact; `x{a,b}` only those endings), negation in the clause cancels a hit ("not a children's game", "çocuklar için değil", "too dark for kids"), answers split by question number and each intent counted only on its own questions, **Part 1 and Part 2 apart**; intents with a `pass` entry are checks (`blind.woman_part1` ≥ 0.8, `blind.man_any` ≤ 0.2, `blind.adult_any` ≥ 0.8, `blind.banned_viewers` = 0) | `TestBlind`: no path names the game or the test; the reviewer's planted answer ("Şapkalı bir adam", "kızıl bir parıltı", "Akşam saati", "dükkân penceresine", "Çocuklar için değil") scores woman 0, clock 0, window 0, man 1, banned 0; five "a man in a hat … cute cartoon … kids" answers fail all four marks | viewers see the whole prompt at once, so "unprompted" relies on them answering Part 1 first; an answer with no question numbers counts as Part 2 only; a pronoun ("she") is credited as naming a woman; the director still reads the quoted clauses; viewers are agents, not people (the human protocols stay) |
-| selftest | `python -m judge selftest` | all 30 clean / planted cases in one run (sheets to `/tmp/sunturn-judge/selftest/`), two of them on real artefacts (KF1_A.jpg with no regions file; the stored core step dump) | 30 cases, 0 wrong | — |
+| blind | `python -m judge blind prepare --discipline frame\|motion\|fx\|karalti --item a.jpg … --viewers 5 --results D [--intent words.json]` · `blind score --results D [--intent F]` (exit 1 when any check fails or an answer cannot be split) | neutral folder `/tmp/v<hex>/` with re-encoded, shuffled `1.jpg…`; fixed open questions TR + EN, unprompted first; banned words per discipline as **English–Turkish pairs** (`masal` = fairy-tale / fairy tale / storybook / fable …; the key's old list is extended by the kit's); verbatim answers in `D/answers/V*.txt`; scorer: **whole words** with Turkish / English endings (`kız` never kızıl; `x=` exact; `x{a,b}` only those endings); **splitter** reads `5.`, `5)`, `Q5`, `Soru 5`, `5. soru`, `1.5` / `2.5` (picture.question or part.question), `Picture 1, question 5`, `### 5`, letters `a)`, headings `PICTURE 1` / `Resim 1`, `Part 2` / `Bölüm 2` (Part 2's `1.` = question 5) and **fails loudly** (red row, `blind.split_failures`, exit 1; the answer is not scored) instead of guessing; each intent counted only on its own questions, Part 1 and Part 2 apart; **subject scoping** for identity intents (`subject`: cues of the person, cues of the others, rival words): a hit counts only in a clause / sentence about the right person, "about someone else" and "unclear" are shown and never counted; negation up to seven words back in the clause ("not aimed at small children"), `credit_if_negated`, qualified banned words are flags ("older kids could enjoy it"), hedges marked ("a round clock or sign"); the sheet prints **every counted, unclear and excluded sentence in full**, wrapped, per viewer, under its mark | **the real KF1 A round** (`judge/fixtures/blind_kf1/`, verbatim) scored against the recorder's hand-count: woman for the heroine **0/5** (old scorer: false PASS 5/5), man 5/5, adults **5/5** (old: false FAIL 0/5), night 5/5, lantern 5/5, clock 5/5 with 4 hedged, the neighbour 5/5, dawn 0/5; V2 "fairy-tale" banned, V1 "older kids" a flag; a planted one-paragraph answer → **could not split, exit 1**; `TestSplitter`, `TestScoping`, `TestNegationAndBanned` (`tests/test_judge_blind.py`) | see "Reading a blind sheet" below; a cue list that misses a viewer's words makes a true hit "unclear" (never a false pass); viewers are agents, not people |
+| selftest | `python -m judge selftest` | all 33 clean / planted cases in one run (sheets to `/tmp/sunturn-judge/selftest/`), three on real artefacts (KF1_A.jpg with no regions file; the stored core step dump; the real KF1 A blind answers against the hand-count, plus a planted unsplittable answer) | 33 cases, 0 wrong | — |
 | stubs | `python -m judge stubs` | the later plug-ins and who builds them | — | — |
 
-Tests: `cd pipeline && /opt/sunturn/venv/bin/python -m unittest tests.test_judge tests.test_judge_meters` —
-74 tests, about 17–21 s on the shared machine. Fixtures (trimmed core dumps) live in `pipeline/judge/fixtures/`.
+Tests: `cd pipeline && /opt/sunturn/venv/bin/python -m unittest tests.test_judge tests.test_judge_meters tests.test_judge_blind` —
+104 tests, about 20–30 s on the shared machine. Fixtures (trimmed core dumps) live in `pipeline/judge/fixtures/`.
+
+## Reading a blind sheet (`blind_report.jpg`) · Kör tur sayfası nasıl okunur
+
+*Türkçe:* Sayılar yardımcıdır; kanıt, altlarına tam olarak basılan cümlelerdir. Bir kişinin **kim olduğu**
+üzerine verilen GEÇTİ (ör. "Lale'yi kadın olarak adlandırıyor"), ancak dayandığı cümle sayfada görünüyorsa
+geçerlidir; cümleyi okuyun, sayıya güvenmeyin. "unclear" (belirsiz) ve "about another" (başkası hakkında)
+satırları gösterilir ama asla sayılmaz. Kırmızı "could not split" satırı bir cevabın hiç puanlanmadığını söyler.
+
+1. **Top line and the red "READ THIS FIRST".** The tallies are aids; the sentences are the evidence.
+2. **Splitting.** One grey line per viewer: which markers were understood and which questions were found. A red
+   **COULD NOT SPLIT** line means that answer was not scored at all (the check `blind.split_failures` fails and
+   the command exits 1): fix its markers by hand in a copy, or split it by hand, and score again. Never read a
+   sheet with a red split row as a result.
+3. **Each mark** (bold heading): `Part 1 a/n, Part 2 b/n, any c/n · unclear · about someone else · hedged`,
+   then its scope (questions; "only sentences about <the person>" when the intent is subject-scoped; a legacy
+   intent says **NOT subject-scoped** in the scope line and must be read sentence by sentence).
+4. **Under each mark, every sentence it used, in full, per viewer:** `COUNTED` (white), `unclear` (grey: the
+   scorer could not tell who the sentence is about, e.g. "She is easy to miss" or "he looks up at the woman"),
+   `about another` (grey: the sentence's cues name another person, e.g. the neighbour at the window),
+   `hedged` ("a round clock or sign": counted, but the viewer was not sure). The reason is in brackets.
+5. **The rule the first round taught (2026-11-28): a scorer's PASS on an identity question must show the
+   sentence it relied on.** Before you write "N/5 read her as a woman", find N `COUNTED` lines from N viewers
+   under that mark and read them. If a PASS has no such lines, it is not a pass (the scorer turns it to n/a).
+6. **Banned words** list `BANNED` (counted), `flag` (qualified: "older kids could enjoy it"; not counted) and
+   `negated` ("nothing childish, bright or cartoonish"; not counted). A flag is for the director to weigh.
+
+**What the scorer cannot know** (also printed at the bottom of every sheet): it reads words, not meaning
+(irony, a later self-correction, a word about how the picture was made); subject scoping rests on the cue words
+of the intent file, so a viewer who names the heroine without any cue word ("the woman is small") is unclear,
+never counted; negation is a seven-word look-back inside the clause (a short list clause inherits it), double
+and long-range negation are not parsed; hedges are marked only next to the word; an object word can name the
+wrong object ("a small white lamp" on the ground is the tortoise, yet it counts for "a lantern or the light by
+the door"; that mark is still 5/5 on the real lantern); the viewers are agents who saw the whole prompt at once.
+For a new round, write the intent file with a `subject` for every question about who a person is
+(`pipeline/judge/intents/kf1_a_frame.json` is the worked example) and add the round's real answers to
+`judge/fixtures/` when a human recorder has hand-counted them.
 
 ## Later plug-ins (specified in `judge/stubs.py`, not built)
 

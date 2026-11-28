@@ -450,11 +450,11 @@ def sixpx(args):
     for k, (ft, bd) in enumerate(order):
         x = x0 + k * bay
         if ft == 'bulb':
-            fr.bulb_lamp((x, 1.75, 0.45), cd=15.0, nits=40.0, kind='bulb', radius=2.25)
+            fr.bulb_lamp((x, 1.75, 0.45), cd=15.0 * (1.0 if night else 0.08), nits=40.0, kind='bulb', radius=2.25)
             key[k] = ('bulb', None, 1.71)
             continue
         if ft == 'tube':
-            fr.bulb_lamp((x, 1.75, 0.5), cd=20.0, nits=25.0, kind='tube', radius=3.0)
+            fr.bulb_lamp((x, 1.75, 0.5), cd=20.0 * (1.0 if night else 0.08), nits=25.0, kind='tube', radius=3.0)
             key[k] = ('tube', None, 1.75)
             continue
         y = {'lantern': 1.56 + 0.117, 'oil_lamp': 1.70, 'lokum': 0.27 + 0.049, 'taper': 0.95, 'match': 1.0,
@@ -464,7 +464,7 @@ def sixpx(args):
         if ft in ('taper', 'match', 'pole'):
             # held: a stand-in hand-height post so the prop is not floating
             fr.box('post%d' % k, (0.03, y - 0.05, 0.03), fin, (x - 0.03, (y - 0.05) / 2, 0.3))
-        r = fr.FlameRig(ft, (x, y, {'lantern': 0.40, 'oil_lamp': 0.38}.get(ft, 0.25)), band=bd, seed=11 + k, tex_res=(48, 54),
+        r = fr.FlameRig(ft, (x, y, {'lantern': 0.40, 'oil_lamp': 0.30}.get(ft, 0.25)), band=bd, seed=11 + k, tex_res=(48, 54),
                         prop_pos=(x, 0, 0.60) if ft == 'oil_lamp' else None, light_radius=2.25)
         if ft == 'lantern':
             fr.asset('sat_lantern_bracket', (x, y - 0.117 + 0.64, 0.60))
@@ -482,6 +482,8 @@ def sixpx(args):
     sc.render.border_min_x, sc.render.border_max_x = 0.0, 1.0
     sc.render.border_min_y, sc.render.border_max_y = fy(-0.1), fy(2.45)
     for i, (r, ft) in enumerate(rigs):
+        if not night:
+            r.c = dict(r.c, cd=r.c['cd'] * 0.08)      # ART 9.3: by day a flame lights almost nothing
         r.update(view_at(ft, [], 2.0 + 0.37 * i, seed=r.seed), time_s=2.0 + 0.37 * i)
     lin = render_linear('sixpx_%s_%s' % (args.light, args.set))
     im = to_img(lin, exposure=0.3 if night else 0.16, ref_h=1080)

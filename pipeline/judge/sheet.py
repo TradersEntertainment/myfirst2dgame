@@ -12,6 +12,7 @@ panel captions and any extra data the plug-in attaches (s.data[...]).
 """
 import json
 import os
+import textwrap
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
@@ -78,6 +79,19 @@ def _clean(o):
     return o
 
 
+def d0_textlength(text, fnt):
+    return ImageDraw.Draw(Image.new("RGB", (4, 4))).textlength(text, font=fnt)
+
+
+def wrap_line(text, ncols, indent=2):
+    """Wrap one sheet line to ncols characters; continuation lines are indented. Nothing is ever cut."""
+    if len(text) <= ncols:
+        return [text]
+    w = textwrap.TextWrapper(width=ncols, subsequent_indent=" " * min(indent, ncols // 3),
+                             break_long_words=True, break_on_hyphens=False)
+    return w.wrap(text) or [text]
+
+
 class Sheet:
     def __init__(self, title, subtitle="", panel_w=480):
         self.title = title
@@ -86,7 +100,9 @@ class Sheet:
         self.panels = []
         self.checks = []
         self.infos = []
+        self.info_styles = []
         self.data = {}
+        self.min_w = 1300
 
     def panel(self, img, caption="", width=None):
         im = to_image(img)
@@ -107,8 +123,11 @@ class Sheet:
         self.checks.append(c)
         return c
 
-    def info(self, text):
+    def info(self, text, style=None):
+        """style: None (plain), "head" (bold heading), "warn" (red), "good" (green), "dim" (grey), "quote"
+        (a quoted clause; wrapped lines are indented under it). Long lines are wrapped, never cut."""
         self.infos.append(text)
+        self.info_styles.append(style)
 
     @property
     def failed(self):
@@ -132,13 +151,30 @@ class Sheet:
         if row:
             rows.append(row)
         W = max([pad + sum(im.width + pad for im, _ in r) for r in rows] + [1300])
-        W = min(max(W, 1300), max_w)
+        W = min(max(W, self.min_w), max(max_w, self.min_w))
         W = max([W] + [im.width + 2 * pad for im, _ in self.panels])   # a wide panel widens the sheet
         H = 70
         for r in rows:
             H += max(im.height for im, _ in r) + 26
         line_h = 21
-        H += pad + line_h * (len(self.checks) + len(self.infos) + 2)
+        cw = max(1.0, d0_textlength("M" * 10, f_l) / 10.0)
+        ncols = max(40, int((W - 2 * pad) / cw))
+        lines = []                                   # (text, colour, font)
+        for c in self.checks:
+            rng = "%s..%s" % ("" if c["lo"] is None else fmt(c["lo"]), "" if c["hi"] is None else fmt(c["hi"]))
+            mark = "PASS" if c["pass"] else ("FAIL" if c["pass"] is False else "n/a ")
+            col = GREEN if c["pass"] else (RED if c["pass"] is False else DIM)
+            txt = "%s  %-34s %10s   want %-12s %s%s   %s" % (mark, c["label"], fmt(c["value"]), rng, c["bar"],
+                                                       " [P]" if c["P"] else "", c["note"])
+            for k, ln in enumerate(wrap_line(txt, ncols, 6)):
+                lines.append((ln, col, f_l))
+        styles = self.info_styles + [None] * (len(self.infos) - len(self.info_styles))
+        for t, st in zip(self.infos, styles):
+            col = {"warn": RED, "good": GREEN, "dim": DIM, "head": FG}.get(st, FG)
+            ind = len(t) - len(t.lstrip(" ")) + (4 if st == "quote" else 2)
+            for ln in wrap_line(t, ncols, ind):
+                lines.append((ln, col, font(14, True, mono=False) if st == "head" else f_l))
+        H += pad + line_h * (len(lines) + 2)
         out = Image.new("RGB", (W, H), BG)
         d = ImageDraw.Draw(out)
         d.text((pad, 10), self.title, font=f_t, fill=FG)
@@ -157,16 +193,8 @@ class Sheet:
                 x += im.width + pad
             y += hmax + 26
         y += 4
-        for c in self.checks:
-            rng = "%s..%s" % ("" if c["lo"] is None else fmt(c["lo"]), "" if c["hi"] is None else fmt(c["hi"]))
-            mark = "PASS" if c["pass"] else ("FAIL" if c["pass"] is False else "n/a ")
-            col = GREEN if c["pass"] else (RED if c["pass"] is False else DIM)
-            txt = "%s  %-34s %10s   want %-12s %s%s   %s" % (mark, c["label"], fmt(c["value"]), rng, c["bar"],
-                                                       " [P]" if c["P"] else "", c["note"])
-            d.text((pad, y), txt, font=f_l, fill=col)
-            y += line_h
-        for t in self.infos:
-            d.text((pad, y), t, font=f_l, fill=FG)
+        for ln, col, fnt in lines:
+            d.text((pad, y), ln, font=fnt, fill=col)
             y += line_h
         return out
 

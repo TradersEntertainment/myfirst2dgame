@@ -1,9 +1,9 @@
 """The strip, the value strip and the strip checks of the colour script (v0).
 
 Reads previews/colour_script/frames/CSxx.png (the unlabelled frames post.py wrote) and writes
-  previews/colour_script/colour_script_strip_v0.jpg    2 rows x 8, story order, captions, a mean-L / colour bar
-  previews/colour_script/colour_script_values_v0.jpg   the same frames as OKLab L only, and as five values
-  previews/colour_script/checks_v0.json                every number below
+  previews/colour_script/colour_script_strip_v1.jpg    2 rows x 8, story order, captions, a mean-L / colour bar
+  previews/colour_script/colour_script_values_v1.jpg   the same frames as OKLab L only, and as five values
+  previews/colour_script/checks_v1.json                every number below
 Checks (QUALITY_BAR A-1, A-2; art-environment B2, B3), measured with the judge kit's own colour code and hue
 statistics (pipeline/judge/color.py, frame.hue_stats; C > 0.03 is "chromatic"):
   adjacent   no two neighbours share BOTH key hue (dominant 30 deg band centres within 30 deg) and mean value
@@ -84,7 +84,7 @@ def strip(ms, values=False):
     d = ImageDraw.Draw(im)
     f = ImageFont.truetype(FONT, 11)
     fs = ImageFont.truetype(FONT, 10)
-    d.text((6, 6), "GÜNDÖNDÜ · Saatli renk betiği v0 — taslak renk şeridi (16 vuruş, 7 Ekim → 14 Kasım 2004)" +
+    d.text((6, 6), "GÜNDÖNDÜ · Saatli renk betiği v1 — taslak renk şeridi (16 vuruş, 7 Ekim → 14 Kasım 2004)" +
            ("  ·  yalnız değer (OKLab L)" if values else ""), font=f, fill=(210, 205, 195))
     for k, (b, m) in enumerate(zip(B.BEATS, ms)):
         x, y = (k % cols) * tw, 30 + (k // cols) * (th + cap + 10)
@@ -119,19 +119,30 @@ def five_values(ms):
 def main():
     ms = [measure(b) for b in B.BEATS]
     adj, night = checks(ms)
-    strip(ms).save(os.path.join(OUT, "colour_script_strip_v0.jpg"), quality=92)
+    strip(ms).save(os.path.join(OUT, "colour_script_strip_v1.jpg"), quality=92)
     v = strip(ms, values=True)
     fv = five_values(ms)
     canvas = Image.new("RGB", (v.width, v.height + fv.height + 10), (16, 16, 18))
     canvas.paste(v, (0, 0))
     canvas.paste(fv, ((v.width - fv.width) // 2, v.height + 5))
-    canvas.save(os.path.join(OUT, "colour_script_values_v0.jpg"), quality=92)
-    res = dict(frames=ms, adjacent=adj, night=night,
+    canvas.save(os.path.join(OUT, "colour_script_values_v1.jpg"), quality=92)
+    # the big frames, labelled (the CSxx.jpg post.py wrote), 4 x 4
+    sheet = Image.new("RGB", (4 * 480, 4 * 270), (0, 0, 0))
+    for k, bb in enumerate(B.BEATS):
+        sheet.paste(Image.open(os.path.join(FR, bb["id"] + ".jpg")).convert("RGB"), ((k % 4) * 480, (k // 4) * 270))
+    sheet.save(os.path.join(OUT, "colour_script_frames_v1.jpg"), quality=90)
+    # the arc as a curve: mean L and mean chroma per act (P, I, II, III, IV)
+    acts = {}
+    for bb, m in zip(B.BEATS, ms):
+        acts.setdefault(bb["act"], []).append(m)
+    arc = {a: dict(beats=[m["id"] for m in v], mean_L=round(float(np.mean([m["mean_L"] for m in v])), 3),
+                   chroma_p99=round(float(np.mean([m["chroma_p99"] for m in v])), 3)) for a, v in acts.items()}
+    res = dict(frames=ms, adjacent=adj, night=night, arc=arc,
                summary=dict(adjacent_fail_measured=sum(a["fail_measured"] for a in adj),
                             adjacent_fail_declared=sum(a["fail_declared"] for a in adj),
                             night_frames=len(night), night_fail=sum(not n["ok"] for n in night),
                             mean_in_target=sum(m["in_target"] for m in ms)))
-    with open(os.path.join(OUT, "checks_v0.json"), "w") as f:
+    with open(os.path.join(OUT, "checks_v1.json"), "w") as f:
         json.dump(res, f, indent=1, ensure_ascii=False)
     for m in ms:
         print("%s L %.3f %s C̄ %.3f dom h %3d (%.0f%%) lights %d %s key h %3d" % (
@@ -142,6 +153,7 @@ def main():
     for n in night:
         print(n)
     print(res["summary"])
+    print(arc)
 
 
 if __name__ == "__main__":

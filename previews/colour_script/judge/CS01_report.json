@@ -1,11 +1,11 @@
 {
  "title": "Frame report · CS01.png",
  "subtitle": "480x270, letterbox rows 34..236 cropped · analysed at 960x404 · night frame",
- "pass": false,
+ "pass": true,
  "checks": [
   {
    "key": "frame.mean_L_night",
-   "value": 0.25785,
+   "value": 0.25308,
    "lo": 0.2,
    "hi": 0.26,
    "bar": "A-4",
@@ -27,13 +27,13 @@
   },
   {
    "key": "frame.hue_band_share",
-   "value": 0.78359,
+   "value": 0.76259,
    "lo": null,
    "hi": 0.85,
    "bar": "A-2",
    "P": false,
    "pass": true,
-   "note": "h 240-270 of chromatic px (C > 0.03: 23.5 % of frame)",
+   "note": "h 240-270 of chromatic px (C > 0.03: 21.4 % of frame)",
    "label": "largest 30 deg hue band"
   },
   {
@@ -49,13 +49,13 @@
   },
   {
    "key": "frame.sky_minus_wall_L",
-   "value": -0.03814,
+   "value": -0.04126,
    "lo": null,
    "hi": -0.04,
    "bar": "A-3",
    "P": false,
-   "pass": false,
-   "note": "sky 0.257 (39 % of frame) wall 0.295, estimated",
+   "pass": true,
+   "note": "sky 0.247 (41 % of frame) wall 0.288, estimated",
    "label": "sky L - wall L"
   },
   {
@@ -66,12 +66,12 @@
    "bar": "A-3",
    "P": false,
    "pass": true,
-   "note": "tenths [] (0 = top); median detail 0.0093",
+   "note": "tenths [] (0 = top); median detail 0.0086",
    "label": "dead horizontal tenths"
   },
   {
    "key": "frame.rest_share",
-   "value": 0.5582,
+   "value": 0.57101,
    "lo": 0.3,
    "hi": null,
    "bar": "A-3",
@@ -82,7 +82,7 @@
   },
   {
    "key": "frame.detail_share",
-   "value": 0.07857,
+   "value": 0.07838,
    "lo": null,
    "hi": 0.4,
    "bar": "A-3",
@@ -126,8 +126,8 @@
   }
  ],
  "info": [
-  "L mean 0.258  p5 0.163  p98 0.551 · rows 0.23 0.25 0.25 0.27 0.28 0.25 0.22 0.24 0.29 0.30",
-  "columns 0.25 0.25 0.28 0.28 0.29 0.29 0.23 0.23 0.23 0.24 · median chroma of chromatic px 0.033"
+  "L mean 0.253  p5 0.163  p98 0.551 · rows 0.23 0.24 0.25 0.26 0.27 0.25 0.22 0.24 0.29 0.30",
+  "columns 0.24 0.24 0.27 0.27 0.29 0.29 0.23 0.23 0.23 0.23 · median chroma of chromatic px 0.033"
  ],
  "panels": [
   "the frame (letterbox cropped)",
@@ -141,52 +141,52 @@
   "the frame at 320 px wide (x2, nearest)"
  ],
  "data": {
-  "mean_L": 0.25785,
+  "mean_L": 0.25308,
   "p5_L": 0.16265,
   "p98_L": 0.55135,
   "rows_L": [
-   0.23391,
-   0.24622,
-   0.255,
-   0.26643,
-   0.27729,
-   0.25277,
-   0.22016,
+   0.22633,
+   0.23827,
+   0.24669,
+   0.25773,
+   0.26821,
+   0.24708,
+   0.22007,
    0.24172,
    0.28863,
    0.29715
   ],
   "cols_L": [
-   0.24908,
-   0.24741,
-   0.27883,
-   0.27598,
-   0.28941,
-   0.2945,
-   0.23497,
-   0.23477,
-   0.23498,
-   0.23859
+   0.24367,
+   0.24196,
+   0.27359,
+   0.27083,
+   0.28812,
+   0.28917,
+   0.22971,
+   0.22992,
+   0.23017,
+   0.23365
   ],
   "rows_detail": [
-   0.00175,
-   0.00205,
-   0.00177,
-   0.00205,
-   0.00706,
-   0.01571,
-   0.02192,
-   0.02624,
+   0.00164,
+   0.00194,
+   0.00165,
+   0.00183,
+   0.00641,
+   0.01468,
+   0.02158,
+   0.02622,
    0.02316,
    0.02288
   ],
-  "median_detail": 0.00933,
+  "median_detail": 0.00864,
   "dead_tenths": [],
   "hue_band": [
    240,
    270
   ],
-  "hue_band_share": 0.78359,
+  "hue_band_share": 0.76259,
   "light_hue_bins": [
    [
     1,
@@ -196,11 +196,11 @@
     8
    ]
   ],
-  "rest": 0.5582,
-  "detail": 0.07857,
-  "sky_L": 0.25698,
-  "sky_share": 0.38952,
-  "wall_L": 0.29512,
+  "rest": 0.57101,
+  "detail": 0.07838,
+  "sky_L": 0.24676,
+  "sky_share": 0.40894,
+  "wall_L": 0.28802,
   "regions": "estimated",
   "letterbox": [
    34,

@@ -3,7 +3,7 @@
  "notes": "side=cpp entries feed the stub headers; side=editor_python entries document the Python API (cpp field holds the Python call form). kind=macro/function members are free functions or macros.",
  "generated_by": "/tmp/sunturn-apifacts/tools/build.py",
  "confidence_legend": {
-  "VERIFIED": "name seen in Epic Python API reference (UE 5.8 docs), or declaration read in the real UE 5.8.4 engine headers / call compiled against UE 5.8.4 (the note then names the engine file and line)",
+  "VERIFIED": "name seen in Epic Python API reference (UE 5.8 docs), or declaration read in the real UE 5.8.4 engine headers / call compiled against UE 5.8.4 (the note then names the engine file and line). Since PC round 9 also as a 'VERIFIED call form': the call compiled in a real build, but the PC report quotes no engine declaration; the note then names the PC round, the commit and the SHELL file and line of the call (checked against git history by native/ue_stubs/check_evidence.py), says what is NOT verified, and the stubs declare exactly that call form and nothing wider (docs/UE_API_FACTS.md section 2f).",
   "KNOWN": "not reflected; long-stable, signature known with high confidence",
   "UNSURE": "do not depend on it without the documented fallback"
  },

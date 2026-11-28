@@ -374,9 +374,9 @@ def lights(beat, sky):
     zl = HK._lin(keys["zen"])
     hl = HK._lin(keys["hN"])
     c = [float(0.5 * a + 0.5 * b) for a, b in zip(zl, hl)]
-    if beat["camera"] == "east" and s["sun_alt"] < 10.0:
-        # looking into the low sun: the faces we see are in shade and face the west, lit by the blue of the
-        # sky away from the sun (the zenith key), not by the warm horizon behind them
+    if beat["camera"] == "belfry" and -2.0 < s["sun_alt"] < 10.0:
+        # the belfry sees the whole sky over the roofs; at sunrise the shade is lit mostly by the blue zenith,
+        # not by the warm horizon under the sun (the street cameras see half the dome and keep the mean)
         c = [float(v) for v in zl]
     if (s["sun_alt"] < -6.0 and not turned) or overcast:
         # night and rain: the dome's light carries the night key at the vista key's luminance, so the cool half

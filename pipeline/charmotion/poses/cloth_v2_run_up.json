@@ -1,0 +1,107 @@
+{
+ "format": "charmotion-pose/1",
+ "name": "cloth_v2_run_up",
+ "about": "Run flight (left knee driving forward, right leg trailing): the LEFT front opens round the driving thigh so the lining frames the knee (28 deg); the right front swings back; tails high (as the draft) (lale-body v2, 2026-11-28; springs add lag on top; hem angles summed down the chain)",
+ "fk": {
+  "coat_fl_01": [
+   14.0,
+   0.0,
+   7.0
+  ],
+  "coat_fl_02": [
+   8.0,
+   0.0,
+   3.0
+  ],
+  "coat_fl_03": [
+   4.0,
+   0.0,
+   0.0
+  ],
+  "coat_fl_04": [
+   2.0,
+   0.0,
+   0.0
+  ],
+  "coat_fr_01": [
+   -3.0,
+   0.0,
+   0.0
+  ],
+  "coat_fr_02": [
+   -2.0,
+   0.0,
+   0.0
+  ],
+  "coat_fr_03": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "coat_fr_04": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "coat_bl_01": [
+   -13.5,
+   0.0,
+   1.4
+  ],
+  "coat_bl_02": [
+   -13.5,
+   0.0,
+   0.0
+  ],
+  "coat_bl_03": [
+   -12.2,
+   0.0,
+   0.0
+  ],
+  "coat_bl_04": [
+   -10.8,
+   0.0,
+   0.0
+  ],
+  "coat_br_01": [
+   -12.2,
+   0.0,
+   0.0
+  ],
+  "coat_br_02": [
+   -12.2,
+   0.0,
+   0.0
+  ],
+  "coat_br_03": [
+   -10.8,
+   0.0,
+   0.0
+  ],
+  "coat_br_04": [
+   -9.5,
+   0.0,
+   0.0
+  ],
+  "braid_01": [
+   -16.2,
+   0.0,
+   2.7
+  ],
+  "braid_02": [
+   -12.2,
+   0.0,
+   1.4
+  ],
+  "braid_03": [
+   -9.5,
+   0.0,
+   0.0
+  ],
+  "braid_04": [
+   -6.8,
+   0.0,
+   0.0
+  ]
+ }
+}

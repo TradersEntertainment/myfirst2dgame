@@ -48,6 +48,8 @@ def key_spec(spec, key):
     for lid, k in (('L6_island', 'isl'), ('L5_plain', 'coast'), ('L4_roofs', 'roofs'), ('L1_near', 'near')):
         if k in t:
             g.setdefault(lid, {})['target_L'] = t[k]
+    if 'roofs' in t and g.get('L1_near', {}).get('flatten_below'):
+        g['L1_near']['flatten_below'] = dict(g['L1_near']['flatten_below'], L=t['roofs'] - 0.02)
     if 'boats' in key:
         s['boats'] = key['boats']
     if 'date' in key:

@@ -203,7 +203,15 @@ def classify_faces(lab, z, region_head, region_feet, adj, boots_top=0.26, waist=
     out[skin] = Z['skin']
     feet = region_feet & (z < boots_top)
     out[feet & (brown | dark)] = Z['boots']
-    out[region_head & (brown | dark) & ~skin] = Z['hair']
+    # on the head: dark means hair, unless it has the coat's own colour (a collar standing at the neck)
+    body_dark = dark & ~region_head & ~feet
+    if body_dark.sum() > 20:
+        ab = np.median(lab[body_dark][:, 1:], axis=0)
+        Lc = float(np.median(L[body_dark]))
+        coat_like = (np.hypot(lab[:, 1] - ab[0], lab[:, 2] - ab[1]) < 0.011) & (np.abs(L - Lc) < 0.09)
+    else:
+        coat_like = np.zeros(len(L), dtype=bool)
+    out[region_head & (brown | dark) & ~skin & ~coat_like] = Z['hair']
     # boots can only be on the feet, hair only on the head
     out[(out == Z['boots']) & ~feet] = Z['coat']
     for _ in range(rounds):

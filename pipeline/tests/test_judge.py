@@ -263,8 +263,9 @@ class TestBlind(unittest.TestCase):
             os.makedirs(os.path.join(d, "answers"))
             json.dump({"discipline": "karalti", "banned": blind.BANNED["karalti"],
                        "intent": {"person": ["person", "insan"], "man": ["man="]}}, open(os.path.join(d, "key.json"), "w"))
-            open(os.path.join(d, "answers", "V1.txt"), "w").write("It looks like a ghost of a person.\nA woman in many layers.")
-            open(os.path.join(d, "answers", "V2.txt"), "w").write("Bir insan, belki yaşlı bir kadın; canavarı değil.")
+            # numbered: an answer with no question numbers is no longer scored (it fails loudly; test_judge_blind)
+            open(os.path.join(d, "answers", "V1.txt"), "w").write("1. It looks like a ghost of a person.\n2. A woman in many layers.")
+            open(os.path.join(d, "answers", "V2.txt"), "w").write("1. Bir insan, belki yaşlı bir kadın; canavarı değil.")
             out = blind.score(d)
             self.assertEqual(out["banned_viewers"], 1)          # 'ghost'; 'canavarı değil' is a denial, not counted
             self.assertEqual(out["intent_counts"]["person"], 2)

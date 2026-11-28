@@ -46,6 +46,7 @@
  "ux.band_de00_cross":        {"lo": 15, "hi": null, "bar": "U-5", "src": "cross-side band pairs must stay apart under every simulation; 15 dE00 is a starting value", "P": true},
  "ux.binding_conflicts":      {"lo": null, "hi": 0, "bar": "U-4", "src": "one input never carries two verbs in one context", "P": false},
 
+ "blind.split_failures":     {"lo": null, "hi": 0, "bar": "0b / M-4", "src": "every blind answer must be split by question before it is scored; an answer the scorer cannot split (no markers, a question starting twice, Part 2 heading without Part 2 questions) is not scored and fails the sheet loudly (blind round KF1 A, 2026-11-28: '1.5' read as question 1 put every answer in Part 1)", "P": false},
  "blind.banned_viewers":      {"lo": null, "hi": 0, "bar": "0b / M-4 / FX-4 / CH-3", "src": "QUALITY_BAR 0b (children's-game and cozy signals), the art gate's blind question (§2) and M-4 / FX-4 / CH-3: no blind viewer reaches for a banned word of the discipline (fireflies, monster, children's, cute ...); negated uses do not count", "P": false},
  "blind.woman_part1":         {"lo": 0.8, "hi": null, "bar": "M-4 / CH-1", "src": ">= 4/5 viewers name a woman for Lale before they are asked who the people are (Part 1)", "P": true},
  "blind.man_any":             {"lo": null, "hi": 0.2, "bar": "M-4 / CH-1", "src": "<= 1/5 viewers call Lale a man anywhere (KF1 round 1: 'a man in a hat')", "P": true},

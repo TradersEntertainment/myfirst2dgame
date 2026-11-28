@@ -64,7 +64,7 @@ plus the sky. "Day" = sun > +6°; "seam" = sun +6° … −12°; "night" = sun <
 ### Skyline, sky and sea
 - **P7 Sky share, computed and written back.** Closed ≤ 15 % (A); semi-closed 15–35 % (B at the play
   camera); open ≥ 40 % (C, D, E). **Posters may differ** and say so: B′ (the crane poster of study (a))
-  is ≈ 40 % [M]. Every study's measured share is written in its scene file.
+  is 46 % [M]. Every study's measured share is written in its scene file.
 - **P8 A drawn skyline** (as the draft) — the sea horizon is the one true straight line, always
   interrupted somewhere.
 - **P8b Tangents and exits.** (1) No two shape edges from different layers meet within 1 % of frame width
@@ -379,7 +379,7 @@ tonight's pictures; "bible" means written above as a rule, not yet built.
 | Pa2 | (b) sea brighter than the sky, one flat value | **accepted, done** | `paint.sea_paint`: mirrored sky × 0.86, −0.08 L and cooler toward the shore, Fresnel line, world-space lanes, stroke glitter; rule P10b |
 | Pa3 | (b) the sun is an orange sticker, no aureole | **accepted, done** | `paint.sun_aureole` (core 1.5°, falloff 7° elongated ×2.2, lower band toward the sun's azimuth, W-table swatches), pale `#FFF1D0` disc with soft limb, flattened; declared in the scene file as a grade the dome does not compute (P9b) |
 | Pa4 | (b) no cloud in "the most important sky" | **accepted, done (weak)** | two decks on one wind (cirrus 7.5 km converging left of the sun; low remnants 1.5 km over the island), each lit by its own altitude test; `cover` is now the frame's fraction (the old threshold gave 0 %). They read, but too faintly: the next pass paints cloud cards (§8) |
-| Pa5 | (a) sky 58 % and dead | **partly** | the poster became B′ (crane): the tower whole, sky ≈ 40 % [M], a value lift toward the moon side; the moonlit cirrus field still reads too faintly — logged; P7 now records posters' own share honestly |
+| Pa5 | (a) sky 58 % and dead | **partly** | the poster became B′ (crane): the tower whole, sky 46 % [M] (from 58 %), a value lift toward the moon side; the moonlit cirrus field still reads too faintly — logged; P7 now records posters' own share honestly |
 | Pa6 | (a) the quarter a mosaic | **accepted, done** | two-value massing (moonlit faces / the rest), Kuwahara ×2; roofline grouping by geometry not done (P3b written) |
 | Pa7 | (a) the tower a slab leaving the frame | **accepted, done** | B′ crane: belfry, cap and finial inside with ≥ 6 % sky above; a cold rim on the moon side; the dial lifted to pale enamel |
 | Pa8 | (c) chimney reads as a church cross | **accepted, done** | every chimney now has a pitched tile hood ≤ 1.4× the stack (or a clay pipe with a tin cowl), off the ridge; P19 rule; an automatic silhouette test is not built (logged) |

@@ -43,9 +43,9 @@ GAINS = {
     "CS06": {"pract": 0.4},
     "CS08": {"pract": 0.8},
     "CS09": {"pools": 2.0, "win": 0.4},
-    "CS10": {"win": 2.0},
-    "CS13": {"pract": 4.0, "win": 8.0},
-    "CS14": {"pools": 1.8, "win": 0.4},
+    "CS10": {"win": 0.3},
+    "CS13": {"pract": 4.0, "win": 1.0},
+    "CS14": {"pools": 1.5, "win": 0.3},
 }
 POOL_WALL_L = 0.75
 SEAM_WALL_L = 0.85   # at a seam the two pools are the loudest thing (PREMISE_V3 4, ART 9). Tried 0.66: chroma fell (0.054-0.067), so 0.85 stays

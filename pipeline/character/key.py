@@ -31,7 +31,7 @@ from . import common, pose as posemod, stage
 
 KEY_POSE = 'p8_diz_cokme'        # round 1's key frame (kept for comparison)
 COVER_POSE = 'k1_kapak'          # round 2's cover
-MATCH_LEN = 0.045
+MATCH_LEN = 0.050
 
 
 # ---------------------------------------------------------------------------------------------
@@ -42,6 +42,46 @@ def _fig(v, n=3):
     return Vector([float(a) for a in v][:n] + [0.0] * (3 - min(n, len(v))))
 
 
+def pinch(F, pose, hand='hand_r', gap=0.012):
+    """Close thumb and forefinger of `hand` on a match: the forefinger's curl and the thumb's
+    opposition and curl are searched (a small grid) for the pair of angles at which the two fingertips
+    are `gap` apart, on this rig's own joints. The other fingers keep what the pose file gives them.
+    Returns the distance left between the fingertips."""
+    s = hand[-1]
+    base = json_copy(pose.get('fingers', {}))
+    side = base.setdefault(s, {})
+    curl = side.get('curl')
+    if not isinstance(curl, dict):
+        curl = {'all': list(curl)} if curl else {}
+    side['curl'] = curl
+    best = None
+    k = F.height / 1.66
+    for j1 in (10, 25, 40, 55):
+        for j2 in (20, 40, 60, 80):
+            for op in (15, 35, 55, 75):
+                for tc in (0, 20, 40):
+                    curl['index'] = [j1, j2, j2 * 0.5]
+                    side['thumb'] = {'oppose': op, 'curl': [tc * 0.6, tc]}
+                    posemod.set_fingers(F, {s: side})
+                    a, b = posemod.fingertip(F, 'thumb', s), posemod.fingertip(F, 'index', s)
+                    if a is None or b is None:
+                        return None
+                    d = float(np.linalg.norm(a - b))
+                    cost = abs(d - gap * k) + 0.00006 * (j1 + j2 + op + tc)      # the gentlest hand that does it
+                    if best is None or cost < best[0]:
+                        best = (cost, d, j1, j2, op, tc)
+    _, d, j1, j2, op, tc = best
+    curl['index'] = [j1, j2, j2 * 0.5]
+    side['thumb'] = {'oppose': op, 'curl': [tc * 0.6, tc]}
+    posemod.set_fingers(F, {s: side})
+    return d
+
+
+def json_copy(d):
+    import json
+    return json.loads(json.dumps(d))
+
+
 def match_in_fingers(F, hand='hand_r', lit=True):
     """A 45 mm match pinched between thumb and forefinger of `hand`, upright (the way she holds a
     syringe): the stick starts 12 mm below the pinch, the flame burns on its head. Returns
@@ -50,30 +90,30 @@ def match_in_fingers(F, hand='hand_r', lit=True):
     s = hand[-1]
     tt, it = posemod.fingertip(F, 'thumb', s), posemod.fingertip(F, 'index', s)
     if tt is None or it is None:
-        pinch = Vector(posemod.grip_world(F, hand))
+        pinch_pt = Vector(posemod.grip_world(F, hand))
     else:
-        pinch = Vector((tt + it) / 2)
+        pinch_pt = Vector((tt + it) / 2)
     up = Vector((0, 0, 1))
-    base = pinch - up * 0.012 * k
+    base = pinch_pt - up * 0.012 * k
     L = MATCH_LEN * k
-    bpy.ops.mesh.primitive_cylinder_add(radius=0.0012 * k, depth=L, vertices=8, location=base + up * L / 2)
+    bpy.ops.mesh.primitive_cylinder_add(radius=0.0015 * k, depth=L, vertices=8, location=base + up * L / 2)
     stick = bpy.context.active_object
     stick.data.materials.append(stage.mat_flat('match_wood', common.hex_to_linear('#CDBB98'), rough=0.8))
-    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.0021 * k, segments=8, ring_count=6, location=base + up * (L + 0.0008 * k))
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.0025 * k, segments=8, ring_count=6, location=base + up * (L + 0.0008 * k))
     head = bpy.context.active_object
     head.scale = (1, 1, 1.4)
     head.data.materials.append(stage.mat_flat('match_head', common.hex_to_linear('#3A2622'), rough=0.7))
     objs = [stick, head]
-    flame = base + up * (L + 0.011 * k)
+    flame = base + up * (L + 0.014 * k)
     if lit:
-        bpy.ops.mesh.primitive_uv_sphere_add(radius=0.0042 * k, segments=14, ring_count=10, location=flame)
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=0.006 * k, segments=14, ring_count=10, location=flame)
         fl = bpy.context.active_object
         fl.name = 'match_flame'
-        fl.scale = (0.72, 0.72, 2.3)
-        fl.data.materials.append(stage.mat_emit('match_flame', common.hex_to_linear('#FFD9A0'), 40.0))
+        fl.scale = (0.72, 0.72, 2.6)
+        fl.data.materials.append(stage.mat_emit('match_flame', common.hex_to_linear('#FFC978'), 14.0))
         fl.visible_shadow = False
         objs.append(fl)
-    return objs, flame, pinch
+    return objs, flame, pinch_pt
 
 
 def _cup_hand(F, pose, flame, log):
@@ -126,9 +166,9 @@ def solve_frame(cam, eyes, flame, res, lens=70.0, cam_z=0.5, span=0.5, flame_at=
 
 
 def render_cover(F, pose, path, res=(1920, 1080), samples=24, log=None, standins=('scarf', 'braid', 'watch', 'lighter', 'pole'),
-                 yaw=47.0, lens=70.0, cam_z=0.50, span=0.50, flame_at=(0.60, 0.76), fstop=4.0,
-                 match_w=1.6, face_w=30.0, face_cone=40.0, sky=1.0, moon=1.2, rim_w=22.0, exposure=0.6,
-                 wall_back=2.8, glow=1.6, crop2x=None, check_self_light=True):
+                 yaw=47.0, lens=70.0, cam_z=0.50, span=0.42, flame_at=(0.58, 0.64), fstop=2.8,
+                 match_w=0.3, face_w=24.0, face_cone=40.0, sky=0.9, moon=0.9, rim_w=26.0, exposure=0.9,
+                 wall_back=2.8, glow=0.0, crop2x=None, check_self_light=True):
     """Pose her, build the match, the cupped hand, the tortoise, the stand-ins, the place and the light,
     solve the frame and render it. `crop2x`: a path for a second render at twice the focal length
     centred between her face and the flame (rendered, not enlarged). Returns the measured numbers."""
@@ -138,8 +178,11 @@ def render_cover(F, pose, path, res=(1920, 1080), samples=24, log=None, standins
     stage.figure_no_self_light(F)
     posemod.apply(F, pose, log)
     made = {'objects': [], 'lights': [], 'tortoise': [], 'markers': {}}
-    # the match in her fingers, then the other hand cupped behind its flame
-    mobjs, flame, pinch = match_in_fingers(F, C.get('match_hand', 'hand_r'))
+    # the match pinched in her fingers, then the other hand cupped behind its flame
+    gap = pinch(F, pose, C.get('match_hand', 'hand_r'))
+    if gap is not None:
+        log.append('cover: thumb and forefinger closed on the match, %.1f cm between the fingertips' % (gap * 100))
+    mobjs, flame, _ = match_in_fingers(F, C.get('match_hand', 'hand_r'))
     made['objects'] += mobjs
     _cup_hand(F, pose, flame, log)
     # the tortoise: the lantern's wick a hand's width from the match, further along lantern_dir
@@ -184,14 +227,15 @@ def render_cover(F, pose, path, res=(1920, 1080), samples=24, log=None, standins
     # the place and the night
     place = stage.build_cover_place(wall_y=wall_back, glow=glow)
     stage.world_gradient('#141B2C', '#262B3D', strength=sky)
-    stage.sun_light('moon_cover', (0.45, -0.35, 0.82), common.hex_to_linear('#B7C3D9'), moon, angle_deg=2.0)
+    if moon > 0:      # the moon from behind her back, raking along the wall: her face is on its dark side
+        stage.sun_light('moon_cover', (-0.75, -0.25, 0.60), common.hex_to_linear('#B7C3D9'), moon, angle_deg=3.0)
     # ONE warm source: the point light at the flame, and its cone towards her face
     warm = common.hex_to_linear('#FFAE63')
-    ml = stage.point_light('match_light', tuple(flame_w), warm, match_w, radius=0.004 * k)
+    ml = stage.point_light('match_light', tuple(flame_w), warm, match_w, radius=0.008 * k)
     made['lights'].append(ml)
     if face_w > 0:
         fs = stage.spot_light('match_to_face', tuple(flame_w), tuple(eyes_w - Vector((0, 0, 0.03 * k))), warm, face_w,
-                              cone_deg=face_cone, blend=0.6, radius=0.004 * k)
+                              cone_deg=face_cone, blend=0.6, radius=0.03 * k)
         made['lights'].append(fs)
     # the thinnest cool rim from behind her, above: her back edge, the back of the head, the braid loop
     yr = math.radians(yaw)

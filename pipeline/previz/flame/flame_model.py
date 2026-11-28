@@ -49,7 +49,7 @@ TYPES = {
     'taper':    dict(H=0.034, R=0.15, nits=40.0, cd=4.0,  glass='collar',  amp=0.05,  kind='candle', wick=0.0008),
     'pole':     dict(H=0.055, R=0.19, nits=46.0, cd=9.0,  glass='collar',  amp=0.045, kind='oilwick', wick=0.0016),
     'lantern':  dict(H=0.050, R=0.17, nits=45.0, cd=14.0, glass='panes',   amp=0.045, kind='candle', wick=0.0012),
-    'oil_lamp': dict(H=0.040, R=0.30, nits=40.0, cd=10.0, glass='chimney', amp=0.03,  kind='flatwick', wick=0.0030),
+    'oil_lamp': dict(H=0.040, R=0.30, nits=40.0, cd=6.0,  glass='chimney', amp=0.03,  kind='flatwick', wick=0.0030),
     'oven':     dict(H=0.22,  R=0.15, nits=14.0, cd=25.0, glass=None,      amp=0.13,  kind='fire',   wick=0.0),
     'match':    dict(H=0.024, R=0.20, nits=38.0, cd=2.5,  glass=None,      amp=0.07,  kind='match',  wick=0.0010),
     'lighter':  dict(H=0.022, R=0.16, nits=20.0, cd=1.5,  glass=None,      amp=0.10,  kind='lighter', wick=0.0),

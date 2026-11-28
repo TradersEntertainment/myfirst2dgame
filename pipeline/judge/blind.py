@@ -20,7 +20,9 @@ score
   only on its own questions, Part 1 (unprompted) apart from Part 2 (prompted). Intents come from
   <results>/intent.json (else the key); an intent with a "pass" entry is a check against thresholds.json
   (e.g. blind.woman_part1 >= 0.8), so the sheet can fail. Writes <results>/scores.json and
-  <results>/blind_report.jpg/.json. The director still reads the quoted clauses on the sheet.
+  <results>/blind_report.jpg/.json. Identity intents can be scoped to a subject (see "Subject scoping"); an
+  answer that cannot be split is not scored and fails the sheet loudly. The tallies are aids; the sentences
+  printed in full under each mark are the evidence.
 """
 import argparse
 import glob
@@ -92,13 +94,41 @@ QUESTIONS = {
     },
 }
 
-BANNED = {  # per discipline: words a viewer must NOT reach for (stems; Turkish and English)
-    "frame": ["cartoon", "children's=", "kids=", "kid's=", "cute", "cozy", "cosy", "toy", "storybook", "çocuk oyunu",
-              "sevimli", "masal"],
-    "motion": ["cute", "warrior", "bouncy", "floaty", "robot", "sevimli", "savaşçı", "zıp zıp"],
-    "fx": ["fireflies", "firefly", "magic", "magical", "glitter", "sparkle", "fairy", "ateş böceği", "sihir", "büyü", "simli", "pırıltı"],
-    "karalti": ["monster", "creature", "ghost", "demon", "zombie", "beast", "canavar", "yaratık", "hayalet", "iblis", "şeytan"],
+BANNED_PAIRS = {  # per discipline: words a viewer must NOT reach for, as (English, Turkish) pairs of one idea
+    "frame": [
+        (["cartoon", "cartoonish", "cartoony"], ["çizgi film", "karikatür"]),
+        (["children's=", "kids=", "kid's=", "kids'=", "children's game", "kids' game", "child's play"],
+         ["çocuk oyunu", "çocuklar için"]),
+        (["cute"], ["sevimli", "şirin"]),
+        (["cozy", "cosy"], ["sıcacık"]),
+        (["toy", "toylike"], ["oyuncak"]),
+        (["storybook", "fairy-tale", "fairytale", "fable"], ["masal", "masalsı", "masal kitabı"]),
+    ],
+    "motion": [
+        (["cute"], ["sevimli", "şirin"]),
+        (["warrior"], ["savaşçı"]),
+        (["bouncy"], ["zıp zıp", "zıplayan", "hoplayan"]),
+        (["floaty"], ["süzülen", "uçuşan"]),
+        (["robot", "robotic"], ["robot", "robotik"]),
+    ],
+    "fx": [
+        (["fireflies", "firefly"], ["ateş böceği"]),
+        (["magic", "magical"], ["sihir", "sihirli", "büyü", "büyülü"]),
+        (["glitter", "glittery"], ["simli", "sim="]),
+        (["sparkle", "sparkly"], ["pırıltı", "pırıl pırıl"]),
+        (["fairy"], ["peri"]),
+    ],
+    "karalti": [
+        (["monster"], ["canavar"]),
+        (["creature"], ["yaratık"]),
+        (["ghost", "spectre", "specter"], ["hayalet", "hortlak"]),
+        (["demon", "devil"], ["iblis", "şeytan"]),
+        (["zombie"], ["zombi"]),
+        (["beast"], ["vahşi hayvan", "canavar"]),
+    ],
 }
+BANNED = {d: [w for en, tr in pairs for w in en + tr] for d, pairs in BANNED_PAIRS.items()}
+BANNED = {d: [w for k, w in enumerate(ws) if w not in ws[:k]] for d, ws in BANNED.items()}
 
 
 def prompt_text(discipline, folder):
@@ -168,9 +198,12 @@ Discipline: `{discipline}` · viewers: {viewers} · neutral folder: `{folder}` (
 2. Give each the text of `PROMPT.txt` **verbatim** (nothing before, nothing after). Ask for plain text.
 3. Paste each answer **verbatim** into `answers/V1.txt` … `answers/V{viewers}.txt` (first line may say the
    agent id and the time; nothing else added).
-4. Score: `cd pipeline && /opt/sunturn/venv/bin/python -m judge blind score --results {results}` and read
-   `blind_report.jpg` (intents and pass marks come from `intent.json` beside the key when it exists; every
-   quoted clause is on the sheet, so read them before you trust a tally). Then delete the neutral folder.
+4. Score: `cd pipeline && /opt/sunturn/venv/bin/python -m judge blind score --results {results} [--intent F]`
+   and read `blind_report.jpg` (intents and pass marks come from `--intent`, else `intent.json` beside the key,
+   else the key). The tallies are aids; the evidence is the sentences: every counted, unclear and
+   "about someone else" sentence is printed in full under its mark, per viewer. A red "could not split" row
+   means an answer was not scored (exit code 1): fix its markers or split it by hand. Read
+   `docs/quality/JUDGE_KIT.md` → "Reading a blind sheet". Then delete the neutral folder.
 
 If the neutral folder is gone (a reboot clears /tmp), prepare again with the command in `key.json` → "command".
 """
@@ -178,20 +211,41 @@ If the neutral folder is gone (a reboot clears /tmp), prepare again with the com
 
 # ---------------------------------------------------------------- scoring
 #
+# Tallies are aids; the quoted sentences are the evidence. Every counted, unclear and excluded sentence is
+# printed in full on the sheet under its mark, per viewer.
+#
 # Matching is on whole words. A word list entry is
 #   "kadın"          the word with no ending or with one of the common Turkish / English endings below
 #                    (kadın, kadını, kadınlar, kadın'ın ... but never kızıl for "kız"),
 #   "adam="          the word exactly,
 #   "pencere{de,deki,den}"   only these endings ("{,s}" allows none or -s),
-#   "clock face"     a phrase: consecutive words, each matched as above.
+#   "clock face"     a phrase: consecutive words, each matched as above ("fairy-tale" = "fairy tale").
 # Letters are folded before matching (İ/I -> i, ı -> i, ü -> u, ö -> o) so vowel harmony needs one ending list.
-# A hit is NOT counted when a negation stands in the same clause within three words before or after it
-# ("not a children's game", "çocuklar için değil", "too dark for kids"), unless the entry itself holds the
-# negation ("not for children"). Clauses end at . , ; : ! ? and at "but" / "ama" / "fakat".
-# Answers are split by question number; each intent is counted only on the answers to its own questions,
-# Part 1 (unprompted) and Part 2 (prompted) apart. Text without question numbers counts as Part 2 only.
-# An intent may name "unless_in_clause" entries: a hit in a clause that also holds one of them is not
-# counted (the woman at the window is not Lale).
+# Clauses end at . , ; : ! ? ( ) and at "but" / "ama" / "fakat" / "ancak"; sentences end at . ! ? ; and line ends.
+# Negation: a hit is "negated" when a negator stands in the same clause up to seven words before it or three
+# after it ("not aimed at small children", "çocuklar için değil", "too dark for kids"), unless the entry itself
+# holds the negation ("not for children"). An intent may list "credit_if_negated" entries: their NEGATED use is
+# a hit ("not aimed at small children" credits "adults, not small children").
+# Qualified banned words: a banned hit right after "older" / "big" / "büyük" ... ("older kids could enjoy it")
+# is a FLAG: shown, never counted.
+# Hedges: a counted hit next to "or" / "maybe" / "perhaps" / "belki" / "ya da" ... ("a round clock or sign") is
+# marked hedged; it still counts, and the sheet says how many viewers hedged.
+#
+# Splitting: answers are split by the viewer's own markers: "5.", "5)", "Q5", "Soru 5", "5. soru",
+# "1.5" / "2.5" (picture.question or part.question: the second number is the question), "Picture 1, question 5",
+# letters "a)" "b." (only when no number marker exists), headings "PICTURE 1" / "Resim 1", "Part 2" / "Bölüm 2".
+# Numbers 1..4 under a Part 2 heading are read as the viewer restarting the count (Part 2's 1 = question 5).
+# An answer that cannot be split (no marker, the same question starting twice, a Part 2 heading with no Part 2
+# question, a long answer with fewer than half the questions) is NOT scored: a red "could not split" row, the
+# blind.split_failures check fails and the command exits 1. Its hits are listed as unclear.
+#
+# Subject scoping (identity intents): an intent may name a "subject":
+#   {"name": "the heroine", "cues": [...], "others": {"the neighbour": [...]}, "rivals": [...]}
+# A hit is COUNTED only when its clause names a cue of the subject and no cue of another person and no rival
+# word (a word for another person, e.g. "man" / "he" for the woman intent), or, when the clause names no cue,
+# when its sentence does so. A clause or sentence that names only another person's cues makes the hit "about
+# someone else" (shown, not counted). Anything else (no cue at all, cues of both, a rival in the sentence) is
+# "unclear": shown, never counted as a pass. A legacy "unless_in_clause" list works on the whole sentence.
 
 def fold(text):
     t = text.replace("İ", "i").replace("I", "i").lower()
@@ -206,11 +260,32 @@ TR_ENDINGS = ("", "lar", "ler", "i", "u", "a", "e", "ya", "ye", "yi", "yu", "in"
               "lerden", "larla", "lerle", "lardir", "lerdir", "deki", "daki", "teki", "taki", "cik", "cuk")
 EN_ENDINGS = ("s", "es", "'s", "s'")
 ENDINGS = frozenset(TR_ENDINGS + EN_ENDINGS)
-NEGATORS = frozenset(fold(w) for w in ["not", "no", "never", "nothing", "isn't", "isnt", "aren't", "doesn't", "don't", "without",
-                      "nor", "neither", "hardly", "too", "rather", "instead", "unlike",
-                      "degil", "değil", "degildir", "değildir", "degiller", "değiller", "olmayan", "olmadigi",
-                      "olmadığı", "yok", "hic", "hiç", "asla", "fazla", "yerine"])
-CLAUSE = re.compile(r"[.,;:!?\n]+|\s(?:but|ama|fakat|ancak)\s")
+# Negators that govern what FOLLOWS them (English, and Turkish "hiç" / "asla") and what PRECEDES them (Turkish
+# "değil", "yok" ...). "too" negates only through "for" ("too dark for kids"; "too cute" is not a denial);
+# "rather" only as "rather than". "made for kids, not adults" does not negate "kids".
+NEG_BEFORE_WORDS = frozenset(fold(w) for w in [
+    "not", "no", "never", "nothing", "isn't", "isnt", "aren't", "arent", "doesn't", "doesnt", "don't", "dont",
+    "wasn't", "won't", "cannot", "can't", "cant", "without", "nor", "neither", "hardly", "instead", "unlike",
+    "nobody", "none", "hic", "hiç", "asla", "hicbir", "hiçbir"])
+NEG_AFTER_WORDS = frozenset(fold(w) for w in [
+    "degil", "değil", "degildir", "değildir", "degiller", "değiller", "olmayan", "olmadigi", "olmadığı", "yok",
+    "fazla", "yerine"])
+NEGATORS = NEG_BEFORE_WORDS | NEG_AFTER_WORDS | frozenset(["too", "rather"])
+# Phrases built of negators that AFFIRM ("there is no doubt it is a storybook scene", "nobody would deny it looks
+# like a toy village"): their words never negate anything.
+AFFIRMERS = ["no doubt", "without doubt", "without a doubt", "beyond doubt", "no question", "not in doubt",
+             "nobody would deny", "no one would deny", "nobody can deny", "no one can deny", "nobody could deny",
+             "can't deny", "cannot deny", "cant deny", "could not deny", "couldn't deny", "can't help", "cannot help",
+             "not only", "nothing but", "no wonder", "none other than", "never been more", "nothing less than",
+             "şüphe yok", "şüphesiz", "kuşkusuz", "kuşku yok", "inkar edilemez", "yadsınamaz", "hiç şüphe"]
+NEG_NEAR = 3      # at most this many words between a negator and the hit: negated; farther (to NEG_BEFORE): unclear
+QUALIFIERS = frozenset(fold(w) for w in ["older", "old", "big", "bigger", "grown", "teenage", "büyük", "buyuk"])
+HEDGES = frozenset(fold(w) for w in ["or", "maybe", "perhaps", "possibly", "seems", "seem", "might", "belki", "sanki",
+                                     "ya", "veya", "yahut", "galiba", "herhalde", "muhtemelen"])
+LIST_JOINERS = frozenset(["or", "and", "nor", "ve", "veya", "ya"])
+CLAUSE = re.compile(r"[.,;:!?()\n]+|\s(?:but|ama|fakat|ancak)\s")
+SENTENCE = re.compile(r"(?<=[.!?;])\s+|\n+")
+NEG_BEFORE, NEG_AFTER = 7, 3
 
 
 def tokens(text):
@@ -238,119 +313,420 @@ def _word_match(tok, stem, ends):
     return rest in (ends if ends is not None else ENDINGS)
 
 
-def find_hits(text, entries, negation=True):
-    """Whole-word hits of the entries in text: list of (entry, clause, negated)."""
-    hits = []
-    for clause in CLAUSE.split(text):
-        toks = tokens(clause)
-        if not toks:
+def _positions(toks, entries):
+    """[(entry, start, length)] of every whole-word match of the entries in a token list."""
+    out = []
+    for e in entries:
+        pat = _parse_entry(e)
+        n = len(pat)
+        if not n:
             continue
-        for e in entries:
-            pat = _parse_entry(e)
-            self_neg = any(st in NEGATORS for st, _ in pat)
-            n = len(pat)
-            for i in range(len(toks) - n + 1):
-                if all(_word_match(toks[i + k], pat[k][0], pat[k][1]) for k in range(n)):
-                    win = toks[max(0, i - 3):i] + toks[i + n:i + n + 3]
-                    neg = negation and not self_neg and any(w in NEGATORS for w in win)
-                    hits.append((e, clause.strip()[:160], neg))
+        for i in range(len(toks) - n + 1):
+            if all(_word_match(toks[i + k], pat[k][0], pat[k][1]) for k in range(n)):
+                out.append((e, i, n))
+    return out
+
+
+def _has(text, entries):
+    return bool(entries) and bool(_positions(tokens(text), entries))
+
+
+def scan(text, entries, negation=True):
+    """Every whole-word hit of the entries in text, as dicts: entry, clause, sentence (both in full),
+    negated, qualified ("older kids"), hedged ("a clock or sign")."""
+    hits = []
+    for sent in SENTENCE.split(text):
+        if not sent.strip():
+            continue
+        prev = []
+        for clause in CLAUSE.split(sent):
+            toks = tokens(clause)
+            if not toks:
+                continue
+            # a short clause that continues a list ("nothing childish, bright or cartoonish") inherits the
+            # negation of the clause before it
+            lead = prev if (len(toks) <= 3 and any(w in LIST_JOINERS for w in toks)) else []
+            taken = set()
+            for e, i, n in sorted(_positions(toks, entries), key=lambda x: (-x[2], x[1])):
+                if taken & set(range(i, i + n)):
+                    continue          # "adult" inside "adults", "clock" inside "wall clock": one hit
+                taken |= set(range(i, i + n))
+                self_neg = any(st in NEGATORS for st, _ in _parse_entry(e))
+                before = (lead + toks[:i])[-NEG_BEFORE:]
+                win = before + toks[i + n:i + n + NEG_AFTER]
+                near = toks[max(0, i - 2):i] + toks[i + n:i + n + 2]
+                hits.append({"entry": e, "clause": clause.strip(), "sentence": " ".join(sent.split()),
+                             "negated": bool(negation and not self_neg and any(w in NEGATORS for w in win)),
+                             "qualified": any(w in QUALIFIERS for w in toks[max(0, i - 2):i]),
+                             "hedged": any(w in HEDGES for w in near) or "gibi" in near})
+            prev = toks
     return hits
 
 
-QMARK = re.compile(r"^\s*[#>*_\-\s]*(?:(?:soru|question|q|s)\s*\.?\s*)?(\d{1,2})\s*(?:[.):\-–—]|\*\*|/|$)", re.I)
-PART2 = re.compile(r"^\s*[#>*_\-\s]*(?:bölüm|bolum|part)\s*2\b", re.I)
+def find_hits(text, entries, negation=True):
+    """Whole-word hits of the entries in text: list of (entry, clause, negated). Clauses are whole."""
+    return [(h["entry"], h["clause"], h["negated"]) for h in scan(text, entries, negation)]
 
 
-def split_answers(text, n_unprompted, n_questions):
-    """-> list of (question number or None, part 1 or 2, text). A question marker is a line that starts with a
-    number 1..n (optionally 'Soru' / 'Question' / 'Q' and markdown). Text before any marker belongs to Part 1
-    only when markers exist and no Part 2 heading came first; with no markers at all, everything is Part 2."""
-    segs, q, part, buf, any_marker = [], None, 1, [], False
-    for line in text.splitlines():
-        m = QMARK.match(line)
-        if m and 1 <= int(m.group(1)) <= n_questions:
-            segs.append((q, part, "\n".join(buf)))
-            buf, q = [line[m.end():]], int(m.group(1))
-            part = 1 if q <= n_unprompted else 2
-            any_marker = True
+# ------------------------------------------------ splitting a viewer's answer by question
+
+_LEAD = r"^\s*[#>*_\-\s•·]*(?:\*\*)?\s*"
+PIC_HEAD = re.compile(_LEAD + r"(?:picture|image|photo|resim|görsel|gorsel|fotoğraf|fotograf)\s*(?:no\.?\s*)?(\d{1,2})"
+                      r"\s*(?:\*\*)?\s*[:.\-–—)]*\s*(?:\*\*)?\s*$", re.I)
+PART_HEAD = re.compile(_LEAD + r"(?:part|bölüm|bolum|section|kısım|kisim)\s*(1|2|one|two|bir|iki)\b", re.I)
+PQ_WORDS = re.compile(_LEAD + r"(?:picture|image|resim|görsel|gorsel)\s*(\d{1,2})\s*[,;/·\-–—]?\s*"
+                      r"(?:question|soru|q|s)\s*\.?\s*(\d{1,2})\s*(?:\*\*)?\s*(?:[.):\-–—]|$)?", re.I)
+PQ_NUM = re.compile(_LEAD + r"(\d{1,2})\.(\d{1,2})(?![\d/])\s*(?:\*\*)?\s*(?:[.):\-–—](?!\d))?")
+Q_TR = re.compile(_LEAD + r"(\d{1,2})\s*\.\s*soru\b\s*(?:\*\*)?\s*[.:)\-–—]?", re.I)
+Q_ONLY = re.compile(_LEAD + r"(?:(?:soru|question|q|s)\s*\.?\s*)?(\d{1,2})\s*(?:\*\*)?\s*(?:[.):\-–—](?![\d/])|\*\*|$)", re.I)
+Q_HEAD = re.compile(r"^\s*#{1,6}\s*(\d{1,2})(?![.\d/])\b")
+Q_LETTER = re.compile(_LEAD + r"(?:\(([a-h])\)|([a-h])[.)])\s+(?=\S)", re.I)
+NUMWORD = {"1": 1, "2": 2, "one": 1, "two": 2, "bir": 1, "iki": 2}
+
+
+def _marker(line, letters):
+    """-> (form, picture or None, number, end) or None."""
+    for form, rx in (("picture, question", PQ_WORDS), ("p.q", PQ_NUM), ("n. soru", Q_TR), ("q", Q_ONLY),
+                     ("heading", Q_HEAD)):
+        m = rx.match(line)
+        if m:
+            if form in ("picture, question", "p.q"):
+                return form, int(m.group(1)), int(m.group(2)), m.end()
+            return form, None, int(m.group(1)), m.end()
+    if letters:
+        m = Q_LETTER.match(line)
+        if m:
+            return "letter", None, ord((m.group(1) or m.group(2)).lower()) - ord("a") + 1, m.end()
+    return None
+
+
+def split_answers(text, n_unprompted, n_questions, n_pictures=1):
+    """-> (segments, info). segments: list of dicts {q, part, picture, text} (q None = text before any marker);
+    info: {"ok": bool, "reason": str, "forms": [...], "found": [q ...], "notes": [...]}.
+    ok is False when the answer cannot be split; the caller must then not score it (see the comment above)."""
+    lines = text.splitlines()
+    letters = not any(_marker(ln, False) for ln in lines)
+    segs, cur, buf = [], {"q": None, "part": 1, "picture": 1}, []
+    part_ctx, picture, forms, notes, seen, dup = 1, 1, [], [], {}, []
+    part2_heading = False
+
+    def flush():
+        segs.append(dict(cur, text="\n".join(buf)))
+
+    for ln in lines:
+        m = PIC_HEAD.match(ln)
+        if m:
+            flush()
+            buf, picture, part_ctx = [], int(m.group(1)), 1
+            cur = {"q": None, "part": 1, "picture": picture}
             continue
-        if PART2.match(line):
-            segs.append((q, part, "\n".join(buf)))
-            buf, q, part = [], None, 2
+        mk = _marker(ln, letters)
+        if mk:
+            form, p, qn, end = mk
+            raw = qn
+            if 1 <= qn <= n_questions:
+                if part_ctx == 2 and qn <= n_unprompted and qn + n_unprompted <= n_questions:
+                    qn += n_unprompted
+                    if "restart" not in notes:
+                        notes.append("restart")
+                pic = p if (p is not None and n_pictures > 1) else picture
+                flush()
+                buf = [ln[end:]]
+                cur = {"q": qn, "part": 1 if qn <= n_unprompted else 2, "picture": pic}
+                if form not in forms:
+                    forms.append(form)
+                k = (pic, qn)
+                seen[k] = seen.get(k, 0) + 1
+                if seen[k] == 2:
+                    dup.append((pic, qn, raw, ln.strip()[:40]))
+                continue
+        m = PART_HEAD.match(ln)
+        if m and len(ln.strip()) <= 90:
+            flush()
+            part_ctx = NUMWORD[m.group(1).lower()]
+            part2_heading = part2_heading or part_ctx == 2
+            buf = []
+            cur = {"q": None, "part": part_ctx, "picture": picture}
             continue
-        buf.append(line)
-    segs.append((q, part, "\n".join(buf)))
-    if not any_marker:
-        return [(None, 2, text)], False
-    return [s for s in segs if s[2].strip()], True
+        buf.append(ln)
+    flush()
+    segs = [s for s in segs if s["text"].strip()]
+    found = sorted({s["q"] for s in segs if s["q"] is not None})
+    info = {"ok": True, "reason": "", "forms": forms, "found": found, "notes": notes}
+    need = (n_questions + 1) // 2
+    if not found:
+        info.update(ok=False, reason="no question markers found")
+    elif dup:
+        pic, qn, raw, ln = dup[0]
+        info.update(ok=False, reason="question %d starts more than once (picture %d; marker '%s'): the numbering "
+                    "was not understood" % (qn, pic, ln))
+    elif part2_heading and not any(q > n_unprompted for q in found):
+        info.update(ok=False, reason="a Part 2 heading but no Part 2 question found")
+    elif len(found) < need and len(text) > 600:
+        info.update(ok=False, reason="only questions %s found in %d characters" % (found, len(text)))
+    if not info["ok"]:
+        return [{"q": None, "part": None, "picture": 1, "text": text}], info
+    return segs, info
 
+
+# ------------------------------------------------ subject scoping
+
+def _referent(text, subj, exclude):
+    """'own' / 'other:<name>' / 'both' / 'rival' / 'none' for the cues named in a clause or sentence.
+    exclude: the hit's own words (a hit word never counts as its own cue)."""
+    toks = tokens(text)
+    keep = lambda e: [x for x in _positions(toks, e) if (x[1], x[2]) not in exclude]
+    own = bool(keep(subj.get("cues", [])))
+    others = [name for name, cues in subj.get("others", {}).items() if keep(cues)]
+    rival = bool(keep(subj.get("rivals", [])))
+    if others and not own:
+        return "other:" + others[0]
+    if own and others:
+        return "both"
+    if own and rival:
+        return "rival"
+    if own:
+        return "own"
+    return "rival" if rival else "none"
+
+
+def classify_hit(hit, spec):
+    """-> ("counted" | "unclear" | "other" | "negated", note)."""
+    if hit["entry"] in spec.get("credit_if_negated", []):
+        # "not aimed at small children" credits the intent; a plain "for small children" never does
+        return ("counted", "negated use credited") if hit["negated"] else ("negated", "")
+    if hit["negated"]:
+        return "negated", ""
+    if spec.get("unless_in_clause") and _has(hit["sentence"], spec["unless_in_clause"]):
+        return "other", "sentence names %s" % "/".join(spec["unless_in_clause"][:2])
+    subj = spec.get("subject")
+    if not subj:
+        return "counted", ""
+    # the hit word's own token span in the clause / sentence is not a cue
+    def span(text):
+        return {(i, n) for e, i, n in _positions(tokens(text), [hit["entry"]])}
+    r = _referent(hit["clause"], subj, span(hit["clause"]))
+    where = "clause"
+    if r in ("none", "rival"):
+        rs = _referent(hit["sentence"], subj, span(hit["sentence"]))
+        if r == "none" or rs.startswith("other:"):
+            r, where = rs, "sentence"
+    if r == "own":
+        # a word for another person anywhere in the sentence ("he looks up, either at the woman or at the
+        # lantern"): two people are in play and the clause cue may belong to the other one
+        sp = span(hit["sentence"])
+        if [x for x in _positions(tokens(hit["sentence"]), subj.get("rivals", [])) if (x[1], x[2]) not in sp]:
+            return "unclear", "the sentence also speaks of another person"
+        return "counted", ""
+    if r.startswith("other:"):
+        return "other", "the %s is about %s" % (where, r[6:])
+    if r == "both":
+        return "unclear", "the %s names %s and another person" % (where, subj.get("name", "the subject"))
+    if r == "rival":
+        return "unclear", "two people in the %s" % where
+    return "unclear", "nothing in the sentence says who"
+
+
+# ------------------------------------------------ scoring a round
 
 def _intent_spec(v):
     return v if isinstance(v, dict) else {"words": v}
 
 
-def score(results):
+def banned_list(discipline, key_banned=()):
+    out = list(key_banned or [])
+    for w in BANNED.get(discipline, []):
+        if w not in out:
+            out.append(w)
+    return out
+
+
+def score(results, intent_path=None):
+    """Score a round folder; writes scores.json and blind_report.jpg/.json beside it. -> the scores dict."""
+    return score_sheet(results, intent_path)[0]
+
+
+def score_sheet(results, intent_path=None):
+    """-> (scores dict, the Sheet)."""
     key = json.load(open(os.path.join(results, "key.json"), encoding="utf-8"))
-    ip = os.path.join(results, "intent.json")
+    ip = intent_path or os.path.join(results, "intent.json")
     intents = json.load(open(ip, encoding="utf-8")) if os.path.exists(ip) else key.get("intent", {})
+    intent_src = ip if os.path.exists(ip) else "key.json"
     intents = {k: _intent_spec(v) for k, v in intents.items() if not k.startswith("_")}
     q = QUESTIONS[key["discipline"]]
     nu, nq = len(q["unprompted"]), len(q["unprompted"]) + len(q["prompted"])
+    n_pics = max(1, len(key.get("pictures", {})) or 1)
+    banned_words = banned_list(key["discipline"], key.get("banned"))
     files = sorted(glob.glob(os.path.join(results, "answers", "V*.txt")))
     rows = []
     for f in files:
         t = open(f, encoding="utf-8").read()
-        segs, numbered = split_answers(t, nu, nq)
-        banned_all = find_hits(t, key["banned"])
-        banned = [(w, line) for w, line, neg in banned_all if not neg]
-        denied = [(w, line) for w, line, neg in banned_all if neg]
-        row = {"viewer": os.path.basename(f)[:-4], "chars": len(t), "numbered": numbered,
-               "banned": banned, "banned_negated": denied, "intent": {}}
+        segs, sinfo = split_answers(t, nu, nq, n_pics)
+        banned = {"counted": [], "flag": [], "negated": []}
+        for h in scan(t, banned_words):
+            st = "flag" if h["qualified"] else ("negated" if h["negated"] else "counted")
+            banned[st].append({"entry": h["entry"], "sentence": h["sentence"]})
+        row = {"viewer": os.path.basename(f)[:-4], "chars": len(t), "split": sinfo, "numbered": sinfo["ok"],
+               "banned": [(b["entry"], b["sentence"]) for b in banned["counted"]],
+               "banned_flag": [(b["entry"], b["sentence"]) for b in banned["flag"]],
+               "banned_negated": [(b["entry"], b["sentence"]) for b in banned["negated"]], "intent": {}}
         for name, spec in intents.items():
             qs = spec.get("questions")
-            r = {"part1": [], "part2": []}
-            for qn, part, seg in segs:
-                if qs is not None and qn is not None and qn not in qs:
-                    continue
-                if qs is not None and qn is None and part == 1:
-                    continue          # preamble text is not an answer to any question
-                for w, line, neg in find_hits(seg, spec["words"]):
-                    if spec.get("unless_in_clause") and find_hits(line, spec["unless_in_clause"], negation=False):
-                        continue      # e.g. "an old woman at the window" is not Lale
-                    if not neg:
-                        r["part%d" % part].append((qn, w, line))
-            row["intent"][name] = {"part1": bool(r["part1"]), "part2": bool(r["part2"]),
-                                   "any": bool(r["part1"] or r["part2"]), "hits": r["part1"][:3] + r["part2"][:3]}
+            hits = []
+            for sg in segs:
+                qn = sg["q"]
+                if sinfo["ok"]:
+                    if qn is None:
+                        continue      # preamble text is not an answer to any question
+                    if qs is not None and qn not in qs:
+                        continue
+                for h in scan(sg["text"], spec["words"]):
+                    status, note = classify_hit(h, spec)
+                    if not sinfo["ok"]:
+                        status, note = "unclear", "answer could not be split; not scored"
+                    if status == "negated":
+                        continue
+                    hits.append({"q": qn, "part": sg["part"], "picture": sg["picture"], "entry": h["entry"],
+                                 "status": status, "note": note, "hedged": h["hedged"] and status == "counted",
+                                 "sentence": h["sentence"]})
+            c = [h for h in hits if h["status"] == "counted"]
+            row["intent"][name] = {
+                "part1": any(h["part"] == 1 for h in c), "part2": any(h["part"] == 2 for h in c), "any": bool(c),
+                "unclear": bool([h for h in hits if h["status"] == "unclear"]) and not c,
+                "other": bool([h for h in hits if h["status"] == "other"]),
+                "hedged": any(h["hedged"] for h in c), "hits": hits}
         rows.append(row)
     n = len(rows)
-    counts = {k: {p: sum(1 for r in rows if r["intent"][k][p]) for p in ("part1", "part2", "any")} for k in intents}
-    out = {"discipline": key["discipline"], "viewers": n, "rows": rows,
+    parts = ("part1", "part2", "any", "unclear", "other", "hedged")
+    counts = {k: {p: sum(1 for r in rows if r["intent"][k][p]) for p in parts} for k in intents}
+    split_fail = [r["viewer"] for r in rows if not r["split"]["ok"]]
+    out = {"discipline": key["discipline"], "viewers": n, "intent_source": intent_src, "rows": rows,
+           "split_failures": split_fail, "banned_words": banned_words,
            "banned_viewers": sum(1 for r in rows if r["banned"]),
+           "banned_flagged_viewers": sum(1 for r in rows if r["banned_flag"] and not r["banned"]),
            "intent_counts": {k: c["any"] for k, c in counts.items()}, "intent_parts": counts}
+    sh = _sheet(key, results, intents, rows, counts, out)
+    out["pass"] = sh.passed
     with open(os.path.join(results, "scores.json"), "w", encoding="utf-8") as f:
         json.dump(out, f, indent=1, ensure_ascii=False)
-    sh = S.Sheet("Blind round · " + key["discipline"], "%d viewers answered · %s" % (n, results), panel_w=900)
-    sh.check("blind.banned_viewers", out["banned_viewers"] if n else None, label="viewers using a banned word",
-             note="negated uses ('not a children's game') are not counted; %d viewers" % n)
-    for k, spec in intents.items():
-        c = counts[k]
-        txt = "%s: Part 1 %d/%d, Part 2 %d/%d, any %d/%d" % (k, c["part1"], n, c["part2"], n, c["any"], n)
-        pm = spec.get("pass")
-        if pm:
-            v = c[pm.get("part", "any")] / n if n else None
-            sh.check(pm["key"], v, label="%s (%s)" % (k, pm.get("part", "any")), note=txt)
-        else:
-            sh.info(txt)
-    for r in rows:
-        if not r["numbered"]:
-            sh.info("%s: no question numbers found; all of it counted as Part 2" % r["viewer"])
-        for w, line in r["banned"][:3]:
-            sh.info("%s banned '%s': %s" % (r["viewer"], w, line[:110]))
-        for w, line in r["banned_negated"][:2]:
-            sh.info("%s (negated, not counted) '%s': %s" % (r["viewer"], w, line[:100]))
     sh.data.update(out)
     sh.write(os.path.join(results, "blind"))
-    return out
+    return out, sh
+
+
+LIMITS = [
+    "It reads words, not meaning: irony, a correction later in the answer ('a man... no, maybe a woman'), or a word "
+    "used about the picture's making rather than its content are not understood.",
+    "Subject scoping uses cue words the intent file gives (coat, hat, window, headscarf ...): a sentence with no "
+    "cue is 'unclear', a cue list that misses a viewer's wording makes a true hit 'unclear' (never a false pass).",
+    "Negation is a seven-word look-back in the clause (a list clause of up to three words inherits it); "
+    "double negatives and long-range negation are not parsed.",
+    "Hedges are only marked next to the hit ('a clock or sign'); 'it seems' two clauses away is not.",
+    "An object word can name the wrong object (a 'lamp' on the ground is counted for 'a lantern'): object marks "
+    "are not subject-scoped; read their sentences.",
+    "Viewers are agents, not people; they saw the whole prompt at once, so 'unprompted' relies on them "
+    "answering Part 1 first.",
+]
+
+
+def _sheet(key, results, intents, rows, counts, out):
+    n = len(rows)
+    sh = S.Sheet("Blind round · %s · %d viewers" % (key["discipline"], n),
+                 "Tallies are aids; the quoted sentences below are the evidence. Read them before you trust a number.",
+                 panel_w=900)
+    sh.min_w = 1700
+    src = out["intent_source"]
+    src = os.path.relpath(os.path.abspath(src), S_REPO()) if src != "key.json" else "key.json"
+    sh.info("results: %s · intents: %s · banned words: %d (key + the kit's current list, English and Turkish)" % (
+        os.path.relpath(os.path.abspath(results), S_REPO()), src, len(out["banned_words"])), "dim")
+    sh.check("blind.split_failures", len(out["split_failures"]) if n else None,
+             label="answers that could not be split",
+             note=("not scored: " + ", ".join(out["split_failures"])) if out["split_failures"] else
+             "every answer split by question")
+    sh.check("blind.banned_viewers", out["banned_viewers"] if n else None, label="viewers using a banned word",
+             note="negated uses ('not aimed at small children') are not counted; qualified uses ('older kids "
+                  "could enjoy it') are flags (%d viewers), not fails" % out["banned_flagged_viewers"])
+    for k, spec in intents.items():
+        pm = spec.get("pass")
+        if not pm:
+            continue
+        c = counts[k]
+        v = c[pm.get("part", "any")] / n if n else None
+        # an identity PASS must show the sentence it relied on: no sentence, no verdict
+        counted = [h for r in rows for h in r["intent"][k]["hits"] if h["status"] == "counted"]
+        if v and any(not h["sentence"].strip() for h in counted):
+            v = None
+        sh.check(pm["key"], v, label="%s (%s)" % (k, pm.get("part", "any")),
+                 note="%s; unclear %d, about someone else %d; evidence quoted below" % (
+                     _tally(c, n), c["unclear"], c["other"]))
+    sh.info("READ THIS FIRST: the tallies are aids; the quoted sentences are the evidence. A PASS on who a "
+            "person is stands only on the sentences printed under it. 'unclear' is shown and never counted; "
+            "'about someone else' is a sentence about another person (shown, not counted).", "warn")
+    sh.info("Splitting", "head")
+    for r in rows:
+        si = r["split"]
+        if si["ok"]:
+            sh.info("%s: split by %s; questions %s%s" % (
+                r["viewer"], " + ".join(si["forms"]), ",".join(str(x) for x in si["found"]),
+                "; numbers under a Part 2 heading read as restarting at 5" if "restart" in si["notes"] else ""), "dim")
+        else:
+            sh.info("%s: COULD NOT SPLIT (%s). Not scored; its hits are listed as unclear. Fix the markers or "
+                    "split it by hand." % (r["viewer"], si["reason"]), "warn")
+    for k, spec in intents.items():
+        c = counts[k]
+        pm = spec.get("pass")
+        qs = spec.get("questions")
+        head = "%s%s: %s · unclear %d/%d · about someone else %d/%d · hedged %d/%d" % (
+            k, " [mark %s]" % pm["key"] if pm else "", _tally(c, n), c["unclear"], n, c["other"], n, c["hedged"], n)
+        sh.info(head, "head")
+        scope = []
+        if qs:
+            scope.append("questions " + ",".join(str(x) for x in qs))
+        if spec.get("subject"):
+            scope.append("only sentences about " + spec["subject"].get("name", "the subject"))
+        elif spec.get("unless_in_clause"):
+            scope.append("NOT subject-scoped (legacy unless_in_clause): hits about another person may be counted")
+        if scope:
+            sh.info("  scope: " + "; ".join(scope), "dim")
+        any_line = False
+        order = {"counted": 0, "unclear": 1, "other": 2}
+        for r in rows:
+            merged = {}                       # one line per viewer, sentence and verdict; its words joined
+            for h in r["intent"][k]["hits"]:
+                mk = (h["status"], h["q"], h["sentence"])
+                m = merged.setdefault(mk, dict(h, entries=[]))
+                if h["entry"] not in m["entries"]:
+                    m["entries"].append(h["entry"])
+                m["hedged"] = m["hedged"] or h["hedged"]
+            for h in sorted(merged.values(), key=lambda h: (order[h["status"]], h["q"] or 0)):
+                any_line = True
+                tag = {"counted": "COUNTED", "unclear": "unclear", "other": "about another"}[h["status"]]
+                if h["hedged"]:
+                    tag += ", hedged"
+                where = "Q%s%s" % (h["q"] if h["q"] is not None else "?",
+                                   " (P%d)" % h["part"] if h["part"] else "")
+                note = " [%s]" % h["note"] if h["note"] else ""
+                sh.info("  %s %-17s %s %s: \"%s\"%s" % (r["viewer"], tag, where,
+                                                       "/".join("'%s'" % e for e in h["entries"]), h["sentence"], note),
+                        "quote" if h["status"] == "counted" else "dim")
+        if not any_line:
+            sh.info("  (no viewer used any of its words)", "dim")
+    sh.info("Banned words (whole answer)", "head")
+    for r in rows:
+        for w, line in r["banned"]:
+            sh.info("  %s BANNED  '%s': \"%s\"" % (r["viewer"], w, line), "warn")
+        for w, line in r["banned_flag"]:
+            sh.info("  %s flag (qualified, not counted) '%s': \"%s\"" % (r["viewer"], w, line), "quote")
+        for w, line in r["banned_negated"]:
+            sh.info("  %s negated (not counted) '%s': \"%s\"" % (r["viewer"], w, line), "dim")
+    sh.info("What the scorer cannot know", "head")
+    for t in LIMITS:
+        sh.info("  - " + t, "dim")
+    return sh
+
+
+def _tally(c, n):
+    return "Part 1 %d/%d, Part 2 %d/%d, any %d/%d" % (c["part1"], n, c["part2"], n, c["any"], n)
 
 
 def main(argv=None):
@@ -360,7 +736,7 @@ def main(argv=None):
     ap.add_argument("--item", action="append", default=[])
     ap.add_argument("--viewers", type=int, default=5)
     ap.add_argument("--results", default="")
-    ap.add_argument("--intent", default="", help="JSON file {name: [words...]}")
+    ap.add_argument("--intent", default="", help="JSON file {name: [words...] or {words, questions, subject, pass}}")
     ap.add_argument("--seed", type=int, default=None)
     a = ap.parse_args(argv)
     if a.tool == "prompt":
@@ -372,6 +748,8 @@ def main(argv=None):
         print(folder)
         print(os.path.join(a.results, "PROMPT.txt"))
         return 0
-    out = score(a.results)
-    print(json.dumps({k: v for k, v in out.items() if k != "rows"}, ensure_ascii=False))
-    return 0
+    out = score(a.results, a.intent or None)
+    print(json.dumps({k: v for k, v in out.items() if k not in ("rows", "banned_words")}, ensure_ascii=False))
+    if out["split_failures"]:
+        print("COULD NOT SPLIT: %s (not scored; see the sheet)" % ", ".join(out["split_failures"]))
+    return 0 if out["pass"] else 1

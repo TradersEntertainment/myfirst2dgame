@@ -1,0 +1,202 @@
+{
+ "day_a": {
+  "A": {
+   "type": "bulb",
+   "band": null
+  },
+  "B": {
+   "type": "oil_lamp",
+   "band": "sunset"
+  },
+  "C": {
+   "type": "lantern",
+   "band": "night"
+  },
+  "D": {
+   "type": "lantern",
+   "band": "evening"
+  },
+  "E": {
+   "type": "lantern",
+   "band": "day"
+  },
+  "F": {
+   "type": "lantern",
+   "band": "dawn"
+  },
+  "G": {
+   "type": "lokum",
+   "band": "blue"
+  },
+  "H": {
+   "type": "taper",
+   "band": "dawn"
+  },
+  "I": {
+   "type": "lantern",
+   "band": "sunset"
+  },
+  "J": {
+   "type": "lantern",
+   "band": "blue"
+  },
+  "K": {
+   "type": "lantern",
+   "band": "predawn"
+  },
+  "L": {
+   "type": "tube",
+   "band": null
+  }
+ },
+ "day_b": {
+  "A": {
+   "type": "oil_lamp",
+   "band": "predawn"
+  },
+  "B": {
+   "type": "oil_lamp",
+   "band": "blue"
+  },
+  "C": {
+   "type": "oil_lamp",
+   "band": "evening"
+  },
+  "D": {
+   "type": "lokum",
+   "band": "predawn"
+  },
+  "E": {
+   "type": "bulb",
+   "band": null
+  },
+  "F": {
+   "type": "tube",
+   "band": null
+  },
+  "G": {
+   "type": "oil_lamp",
+   "band": "dawn"
+  },
+  "H": {
+   "type": "oil_lamp",
+   "band": "day"
+  },
+  "I": {
+   "type": "oil_lamp",
+   "band": "night"
+  },
+  "J": {
+   "type": "pole",
+   "band": "evening"
+  },
+  "K": {
+   "type": "oil_lamp",
+   "band": "sunset"
+  },
+  "L": {
+   "type": "match",
+   "band": null
+  }
+ },
+ "night_a": {
+  "A": {
+   "type": "lantern",
+   "band": "sunset"
+  },
+  "B": {
+   "type": "lantern",
+   "band": "day"
+  },
+  "C": {
+   "type": "taper",
+   "band": "dawn"
+  },
+  "D": {
+   "type": "tube",
+   "band": null
+  },
+  "E": {
+   "type": "oil_lamp",
+   "band": "sunset"
+  },
+  "F": {
+   "type": "lokum",
+   "band": "blue"
+  },
+  "G": {
+   "type": "lantern",
+   "band": "blue"
+  },
+  "H": {
+   "type": "lantern",
+   "band": "dawn"
+  },
+  "I": {
+   "type": "lantern",
+   "band": "evening"
+  },
+  "J": {
+   "type": "lantern",
+   "band": "predawn"
+  },
+  "K": {
+   "type": "bulb",
+   "band": null
+  },
+  "L": {
+   "type": "lantern",
+   "band": "night"
+  }
+ },
+ "night_b": {
+  "A": {
+   "type": "oil_lamp",
+   "band": "evening"
+  },
+  "B": {
+   "type": "pole",
+   "band": "evening"
+  },
+  "C": {
+   "type": "tube",
+   "band": null
+  },
+  "D": {
+   "type": "match",
+   "band": null
+  },
+  "E": {
+   "type": "oil_lamp",
+   "band": "blue"
+  },
+  "F": {
+   "type": "oil_lamp",
+   "band": "night"
+  },
+  "G": {
+   "type": "bulb",
+   "band": null
+  },
+  "H": {
+   "type": "lokum",
+   "band": "predawn"
+  },
+  "I": {
+   "type": "oil_lamp",
+   "band": "sunset"
+  },
+  "J": {
+   "type": "oil_lamp",
+   "band": "dawn"
+  },
+  "K": {
+   "type": "oil_lamp",
+   "band": "day"
+  },
+  "L": {
+   "type": "oil_lamp",
+   "band": "predawn"
+  }
+ }
+}

@@ -495,3 +495,44 @@ and so does the look of the karaltılar.
   Part 2 tally zero from a numbering fault; "fairy-tale" not on the English banned list): the recorder caught it by
   reading the answers. A fix round is started; until it lands, tallies are read against the quoted answers, never
   from the sheet alone.
+
+## 17. The colour script, the land, and a question about the whole look (2026-11-28, morning)
+
+**The colour script, phase 1** (`docs/design/COLOUR_SCRIPT.md` v1, `previews/colour_script/`; package report
+`docs/handoff/reports/quality__colour-script.md`): sixteen beats from 7 Oct 05:17 to 14 Nov 07:35, every frame lit by
+the true sun and moon of its date (`pipeline/sky`) on one terrain. It is a block-out for lighting artists, not a
+picture for the owner. Its blind round (can strangers name morning, noon, evening and midnight from the frames) is
+running through `tools/workflows/sunturn-blind-generic.js`. Decided on its five questions:
+1. **The night is silver, not bluer.** ART §5.2's night key stays (the first frame's fault was "97 % one blue", and
+   the cure is not more blue). A night frame's second hue comes from the town's own lights, which in 2004 are many and
+   true: the green-white of a fluorescent tube in a kitchen or a shop, a mercury street lamp, a television behind a
+   curtain, sodium far below, and the hour bands. The judge's A-2 line for the moonlit term drops to C 0.015 [P] until
+   `hour-look-2` has real frames; the phase-2 strip is re-keyed.
+2. **A seam is the frame where two hours touch**: the peak of hue variety, not of chroma. Signed (a) and (b): honey
+   pools outside seams are held to C 0.10 on the wall.
+3. **The last sunrise is the only sky that looks into the sun and the only full-chroma sky of the game.** The vista
+   round lowers the noon zenith (an Aegean October noon is pale and hazed) and the light plots hold the rain's honey
+   reflection under it.
+4. **The canon wins over the vista draft, and the mountain moves.** The east is low (about 1°: the sun's rim clears
+   it at 06:58 on 14 Nov, and the tower strikes seven) and the west is the sea (the death at 18:47 is that day's seen
+   sunset). The high ridge of the vista draft stands to the NORTH, behind the town, in the backdrop of the north-facing
+   play frame, where it never hides a sunrise or a sunset of this autumn. "The land is the largest clock" is then the
+   mountain's own relief: its spurs and ravines turn their shadows through the day, its summit takes the first light
+   and keeps the last. Every sky moment of VISTAS is redone on the canon's dates (the first crescent of Ramazan in the
+   dusk of mid-October is a gift of the real calendar: use it).
+5. **The judge's night band** applies only to frames whose sun is below −6° and whose sky is not turned; up to three
+   deliberate troughs per game may go to mean L 0.15. Proposed to QUALITY_BAR §12 as written; signed.
+
+**The vista studies** (`previews/vistas/`; the round is in its last pass): the plainest frame is the best one. The
+sunset over the sea with a headland, a line of roofs and one seated silhouette (`study_b_gurup.jpg`,
+`study_b_blue_hour.jpg`) is a picture; the detailed hillside of the morning study is low-poly. The 05:17 town is a
+readable constellation of windows but flat in value. A chapel with a cross stands in the morning study: if it stays it
+is a roofless ruin of the town's Rum past (the story has Kevser and "Stavros'a incir dalı"), never a working church
+with a smoking chimney.
+
+**The question this raises, put to the owner (taste):** his proposal for Lale and our best landscape frames point the
+same way — few things, true light, drawn shapes — and the realistic route keeps giving 5 to 6 out of 10 (box houses,
+stock faces). Should the WHOLE look move there: a graphic, painted, light-driven world with a designed heroine,
+instead of "cinematic, naturalistic"? Nothing in the story, the mechanic or the core changes; the art direction
+(DIRECTION_V2 §4, ART_DIRECTION) would. Shown to him with the two sunset frames; work on the heroine's four directions
+goes on either way, and KF1's second round waits for his answer.

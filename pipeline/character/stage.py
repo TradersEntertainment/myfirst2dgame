@@ -903,6 +903,17 @@ def build_street(wall_y=None, gutter=True):
     e = bpy.context.active_object
     e.scale = (40, 0.8, 0.12)
     e.data.materials.append(mat_flat('eaves', common.hex_to_linear('#3A3430'), rough=0.8))
+    return {'ground': g, 'wall': w, 'door': d, 'step': st, 'eaves': e}
+
+
+MIDWALL = ('#857F74', '#766F64', '#625C54')        # a weathered ochre-grey render: base, mottle, damp plinth
+
+
+def midwall_material():
+    """LALE.md 3.4's mid-value wall for the daylight frame: the same wall, a render of OKLab L about
+    0.58 instead of lime wash (L 0.85). In noon light its displayed value is measured per frame
+    (parts.json -> world.midwall.wall_L); the coat (L 0.34) has less to stand against."""
+    return _noise_mat('midwall', MIDWALL[0], MIDWALL[1], 4.0, rough=0.95, bump=0.06, band=(0.42, MIDWALL[2]))
 
 
 def game_camera(cam, x_follow=0.0):
@@ -1191,22 +1202,39 @@ def rest_points(F):
     return np.concatenate(pts) if pts else np.zeros((0, 3))
 
 
-def bone_weights(F, keys):
-    """Per vertex (in the order of world_points / rest_points): the summed skin weight of every bone
-    whose name contains one of `keys`. All ones' complement is not implied: a figure without a rig
-    gives None."""
+def weight_table(F):
+    """(bone names, weights[n_vertices, n_bones]) of the figure's skin, vertices in the order of
+    world_points / rest_points. Read once and kept on the figure. None without a rig."""
     if F.arm is None:
         return None
-    out = []
-    for ob in F.meshes:
-        idx = {g.index for g in ob.vertex_groups if any(k in g.name for k in keys)}
-        w = np.zeros(len(ob.data.vertices))
-        for v in ob.data.vertices:
-            for g in v.groups:
-                if g.group in idx:
-                    w[v.index] += g.weight
-        out.append(w)
-    return np.concatenate(out) if out else np.zeros(0)
+    t = F.__dict__.get('_weights')
+    if t is None:
+        names = [b.name for b in F.arm.data.bones]
+        col = {n: i for i, n in enumerate(names)}
+        blocks = []
+        for ob in F.meshes:
+            gi = {g.index: col[g.name] for g in ob.vertex_groups if g.name in col}
+            W = np.zeros((len(ob.data.vertices), len(names)), dtype=np.float32)
+            for v in ob.data.vertices:
+                for g in v.groups:
+                    c = gi.get(g.group)
+                    if c is not None:
+                        W[v.index, c] += g.weight
+            blocks.append(W)
+        t = (names, np.concatenate(blocks) if blocks else np.zeros((0, len(names)), dtype=np.float32))
+        F.__dict__['_weights'] = t
+    return t
+
+
+def bone_weights(F, keys):
+    """Per vertex (in the order of world_points / rest_points): the summed skin weight of every bone
+    whose name contains one of `keys`. None for a figure without a rig."""
+    t = weight_table(F)
+    if t is None:
+        return None
+    names, W = t
+    cols = [i for i, n in enumerate(names) if any(k in n for k in keys)]
+    return W[:, cols].sum(1).astype(np.float64) if cols else np.zeros(len(W))
 
 
 def torso_mask(F):
@@ -1731,7 +1759,7 @@ def build_cover_place(wall_y=2.8, shutter_x=-1.15, door_x=1.55, glow=0.0):
     for dx in (-(sw / 2 + 0.05), sw / 2 + 0.05):
         _box('cover_window_jamb', (0.10, 0.07, sh + 0.20), (shutter_x + dx, y0 - 0.015, sz + sh / 2), stone)
     _box('cover_window_lintel', (sw + 0.30, 0.07, 0.13), (shutter_x, y0 - 0.015, sz + sh + 0.065), stone)
-    out['sill'] = _box('cover_window_sill', (sw + 0.34, 0.14, 0.07), (shutter_x, y0 - 0.05, sz - 0.035), stone)
+    out['sill'] = _box('cover_window_sill', (sw + 0.34, 0.10, 0.07), (shutter_x, y0 - 0.03, sz - 0.035), stone)
     lw = sw / 2 - 0.012
     for side in (-1, 1):
         cx = shutter_x + side * (lw / 2 + 0.006)
@@ -1814,3 +1842,111 @@ def lights_off_peak(res=(240, 135), hide=()):
     sc.render.resolution_x, sc.render.resolution_y, sc.cycles.samples, sc.render.filepath, sc.cycles.use_denoising = keep
     log('self-light check: with every lamp and the sky off and the flames hidden, the brightest pixel is %.3f' % peak)
     return peak
+
+
+# ---------------------------------------------------------------------------------------------
+# ROUND 2: the horizontal section (ROUND1_PROTOCOL 2.j): the figure as delivered cut by a level
+# plane, seen from above. "Two trouser legs and an air gap" or "one welded mass" at a glance.
+# ---------------------------------------------------------------------------------------------
+
+def triangles(F):
+    """Vertex indices [n, 3] of every triangle of the figure, numbered as in rest_points / world_points."""
+    out, off = [], 0
+    for o in F.meshes:
+        me = o.data
+        me.calc_loop_triangles()
+        tv = np.empty(len(me.loop_triangles) * 3, dtype=np.int32)
+        me.loop_triangles.foreach_get('vertices', tv)
+        out.append(tv.reshape(-1, 3) + off)
+        off += len(me.vertices)
+    return np.concatenate(out) if out else np.zeros((0, 3), dtype=np.int32)
+
+
+def horizontal_section(F, z, weights=None):
+    """Cut the figure as delivered (rest pose, figure metres) with the plane of height z.
+    Returns {'seg': [n, 2, 2] the cut lines (x, y), 'normal': [n, 2] the surface's outward direction
+    in the plane, 'w': [n, 2] a per-vertex value (e.g. leg weight) carried to the two ends}."""
+    co = rest_points(F)
+    tri = triangles(F)
+    d = co[:, 2] - float(z)
+    d[d == 0.0] = 1e-9
+    dt = d[tri]
+    cross = ~((dt > 0).all(1) | (dt < 0).all(1))
+    tri, dt = tri[cross], dt[cross]
+    P = co[tri]
+    wv = weights[tri] if weights is not None else np.zeros(tri.shape)
+    nrm = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0])
+    pts = np.zeros((len(tri), 2, 2))
+    ws = np.zeros((len(tri), 2))
+    cnt = np.zeros(len(tri), dtype=int)
+    for a, b in ((0, 1), (1, 2), (2, 0)):
+        m = (dt[:, a] * dt[:, b]) < 0
+        t = dt[m, a] / (dt[m, a] - dt[m, b])
+        q = P[m, a, :2] + (P[m, b, :2] - P[m, a, :2]) * t[:, None]
+        w = wv[m, a] + (wv[m, b] - wv[m, a]) * t
+        idx = np.flatnonzero(m)
+        slot = cnt[idx]
+        ok = slot < 2
+        pts[idx[ok], slot[ok]] = q[ok]
+        ws[idx[ok], slot[ok]] = w[ok]
+        cnt[idx] += 1
+    good = cnt == 2
+    n2 = nrm[good, :2]
+    ln = np.linalg.norm(n2, axis=1)
+    n2 = n2 / np.maximum(ln, 1e-12)[:, None]
+    n2[ln < 1e-12] = 0.0
+    return {'seg': pts[good], 'normal': n2, 'w': ws[good], 'z': float(z)}
+
+
+def section_loops(seg, tol=2e-5):
+    """Join cut lines into chains. Returns a list of {'pts': [m, 2], 'closed': bool, 'area_cm2',
+    'length_m', 'centroid', 'bbox'} sorted by area, largest first."""
+    if not len(seg):
+        return []
+    key = np.round(seg.reshape(-1, 2) / tol).astype(np.int64)
+    _, inv = np.unique(key, axis=0, return_inverse=True)
+    inv = np.asarray(inv).reshape(-1, 2)
+    nxt = {}
+    for i, (a, b) in enumerate(inv):
+        nxt.setdefault(int(a), []).append((int(b), i))
+        nxt.setdefault(int(b), []).append((int(a), i))
+    pos = {}
+    for (a, b), (p, q) in zip(inv, seg):
+        pos[int(a)] = p
+        pos[int(b)] = q
+    used = np.zeros(len(seg), dtype=bool)
+    chains = []
+    starts = [n for n, l in nxt.items() if len(l) == 1] + list(nxt.keys())      # open ends first
+    for st in starts:
+        if all(used[i] for _, i in nxt[st]):
+            continue
+        chain = [st]
+        cur = st
+        while True:
+            step = next(((n, i) for n, i in nxt[cur] if not used[i]), None)
+            if step is None:
+                break
+            used[step[1]] = True
+            cur = step[0]
+            chain.append(cur)
+            if cur == st:
+                break
+        pts = np.array([pos[n] for n in chain])
+        closed = len(chain) > 3 and chain[0] == chain[-1]
+        x, y = pts[:, 0], pts[:, 1]
+        area = 0.5 * float(np.sum(x[:-1] * y[1:] - x[1:] * y[:-1])) if closed else 0.0
+        chains.append({'pts': pts, 'closed': bool(closed), 'area_cm2': abs(area) * 1e4,
+                       'length_m': float(np.linalg.norm(np.diff(pts, axis=0), axis=1).sum()),
+                       'centroid': [float(x.mean()), float(y.mean())],
+                       'bbox': [float(x.min()), float(y.min()), float(x.max()), float(y.max())]})
+    chains.sort(key=lambda c: (-c['area_cm2'], -c['length_m']))
+    return chains
+
+
+def point_in_loop(p, pts):
+    """Even-odd test of a point against a closed chain."""
+    x, y = float(p[0]), float(p[1])
+    xs, ys = pts[:-1, 0], pts[:-1, 1]
+    xe, ye = pts[1:, 0], pts[1:, 1]
+    c = ((ys > y) != (ye > y)) & (x < (xe - xs) * (y - ys) / (ye - ys + 1e-30) + xs)
+    return bool(c.sum() % 2)

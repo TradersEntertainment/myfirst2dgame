@@ -9,7 +9,7 @@ import tempfile
 
 import numpy as np
 
-from . import audio, frame, fx, motion, synth, text, ux
+from . import audio, blind, frame, fx, motion, synth, text, ux
 from . import thresholds as T
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -122,7 +122,45 @@ def cases(out):
     synth.write_loc(os.path.join(tmp, "loc"), {"a": "Evet", "b": "Hayır"}, {"a": "Yes"})
     sh = text.loc_sheet(os.path.join(tmp, "loc"))
     rec("text_loc_missing", sh, True, "text.loc_missing", sh.data["only_tr"])
+    res.extend(blind_cases(out, rec))
     return res
+
+
+# the hand-count of the first real blind round (KF1 A, 2026-11-28), read by a human recorder
+KF1_HAND = {"names a woman (Lale)": 0, "names a man (the known misread)": 5, "adults, not small children": 5,
+            "night or evening": 5, "a lantern or the light by the door": 5, "the shop clock (seen as a clock)": 5,
+            "the woman at the window": 5, "says dawn or morning (the intended hour is before dawn)": 0}
+
+
+def blind_round(answers, key, folder):
+    import json
+    import shutil
+    if os.path.exists(folder):
+        shutil.rmtree(folder)
+    os.makedirs(os.path.join(folder, "answers"))
+    json.dump(key, open(os.path.join(folder, "key.json"), "w", encoding="utf-8"), ensure_ascii=False)
+    for k, a in enumerate(answers, 1):
+        open(os.path.join(folder, "answers", "V%d.txt" % k), "w", encoding="utf-8").write(a)
+    return folder
+
+
+def blind_cases(out, rec):
+    """Two blind cases: the real KF1 A round against its hand-count, and a planted unsplittable answer."""
+    fx_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures", "blind_kf1")
+    intent = os.path.join(os.path.dirname(os.path.abspath(__file__)), "intents", "kf1_a_frame.json")
+    answers = [open(os.path.join(fx_dir, "V%d.txt" % k), encoding="utf-8").read() for k in range(1, 6)]
+    key = {"discipline": "frame", "banned": blind.BANNED["frame"], "pictures": {"1": {"label": "KF1_A.jpg"}}}
+    d = blind_round(answers, key, os.path.join(out, "blind_kf1_real"))
+    sc, sh = blind.score_sheet(d, intent)
+    rec("blind_kf1_real", sh, True, "blind.woman_part1", "woman %d/5, man %d/5" % (
+        sc["intent_counts"]["names a woman (Lale)"], sc["intent_counts"]["names a man (the known misread)"]))
+    agree = (sc["intent_counts"] == KF1_HAND and not sc["split_failures"]
+             and sc["intent_parts"]["the shop clock (seen as a clock)"]["hedged"] == 4)
+    blob = " ".join(a.replace("\n", " ") for a in answers[:1])            # planted: one paragraph, no markers
+    d = blind_round([blob] + answers[1:], key, os.path.join(out, "blind_planted_blob"))
+    sc2, sh2 = blind.score_sheet(d, intent)
+    rec("blind_planted_blob", sh2, True, "blind.split_failures", sc2["split_failures"])
+    return [("blind_kf1_hand_count", "agree", "-", {k[:12]: v for k, v in sc["intent_counts"].items()}, agree)]
 
 
 # the glyph table of an earlier revision (git 36c3c55) where Interact (then the world's use verb) shared X

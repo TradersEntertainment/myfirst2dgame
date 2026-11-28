@@ -1,0 +1,402 @@
+{
+ "_about": "What the KF1 A frame intends a stranger to see, per question of PROMPT.txt (1-4 = Part 1, unprompted; 5-8 = Part 2, prompted). Entries are whole words with Turkish / English endings ('kız' never matches 'kızıl'); 'x=' exact; 'x{a,b}' only those endings; phrases are consecutive words. 'pass' makes an intent a check against pipeline/judge/thresholds.json.  'subject' scopes an identity intent to one person (pipeline/judge/blind.py, 'Subject scoping'): a hit counts only in a clause or sentence whose cue words name THAT person, a sentence about the neighbour at the window is 'about someone else', anything it cannot tell is 'unclear' and never counted. Kept in pipeline/judge/intents/ because the round folder's own intent.json is the round's record (unscoped; scored 2026-11-28 morning).",
+ "names a woman (Lale)": {
+  "words": [
+   "woman",
+   "women",
+   "girl",
+   "lady",
+   "her=",
+   "she=",
+   "kadın",
+   "kız",
+   "hanım",
+   "bayan",
+   "genç kadın"
+  ],
+  "questions": [
+   1,
+   2,
+   3,
+   4,
+   6
+  ],
+  "pass": {
+   "key": "blind.woman_part1",
+   "part": "part1"
+  },
+  "subject": {
+   "name": "the heroine (the figure under the lantern)",
+   "cues": [
+    "coat",
+    "long coat",
+    "hat",
+    "brimmed",
+    "fedora",
+    "street",
+    "lantern",
+    "lamp",
+    "door",
+    "doorway",
+    "below",
+    "beneath",
+    "stands",
+    "standing",
+    "stand",
+    "silhouette",
+    "silhouetted",
+    "traveller",
+    "traveler",
+    "looking up",
+    "looks up",
+    "look up",
+    "gaze",
+    "palto",
+    "şapka",
+    "şapkalı",
+    "kapı",
+    "fener",
+    "lamba",
+    "sokak",
+    "aşağıda",
+    "duran",
+    "duruyor",
+    "ayakta",
+    "yukarı bakıyor"
+   ],
+   "others": {
+    "the neighbour at the window": [
+     "window",
+     "windows",
+     "sill",
+     "headscarf",
+     "scarf",
+     "balcony",
+     "leans",
+     "leaning",
+     "lean",
+     "upper",
+     "above him",
+     "grandmother",
+     "granny",
+     "neighbour",
+     "neighbor",
+     "looking down",
+     "looks down",
+     "pencere",
+     "balkon",
+     "başörtü",
+     "başörtülü",
+     "eşarp",
+     "yemeni",
+     "komşu",
+     "nine",
+     "aşağı bakıyor"
+    ]
+   },
+   "rivals": [
+    "man=",
+    "men=",
+    "he=",
+    "his=",
+    "him=",
+    "guy",
+    "gentleman",
+    "adam",
+    "erkek"
+   ]
+  }
+ },
+ "names a man (the known misread)": {
+  "words": [
+   "man=",
+   "man's=",
+   "men=",
+   "male",
+   "guy",
+   "gentleman",
+   "he=",
+   "his=",
+   "adam",
+   "erkek",
+   "bey="
+  ],
+  "questions": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8
+  ],
+  "pass": {
+   "key": "blind.man_any",
+   "part": "any"
+  },
+  "subject": {
+   "name": "the heroine (the figure under the lantern)",
+   "cues": [
+    "coat",
+    "long coat",
+    "hat",
+    "brimmed",
+    "fedora",
+    "street",
+    "lantern",
+    "lamp",
+    "door",
+    "doorway",
+    "below",
+    "beneath",
+    "stands",
+    "standing",
+    "stand",
+    "silhouette",
+    "silhouetted",
+    "traveller",
+    "traveler",
+    "looking up",
+    "looks up",
+    "look up",
+    "gaze",
+    "palto",
+    "şapka",
+    "şapkalı",
+    "kapı",
+    "fener",
+    "lamba",
+    "sokak",
+    "aşağıda",
+    "duran",
+    "duruyor",
+    "ayakta",
+    "yukarı bakıyor"
+   ],
+   "others": {
+    "the neighbour at the window": [
+     "window",
+     "windows",
+     "sill",
+     "headscarf",
+     "scarf",
+     "balcony",
+     "leans",
+     "leaning",
+     "lean",
+     "upper",
+     "above him",
+     "grandmother",
+     "granny",
+     "neighbour",
+     "neighbor",
+     "looking down",
+     "looks down",
+     "pencere",
+     "balkon",
+     "başörtü",
+     "başörtülü",
+     "eşarp",
+     "yemeni",
+     "komşu",
+     "nine",
+     "aşağı bakıyor"
+    ]
+   },
+   "rivals": [
+    "woman",
+    "women",
+    "lady",
+    "girl",
+    "she=",
+    "her=",
+    "kadın",
+    "kız"
+   ]
+  }
+ },
+ "adults, not small children": {
+  "words": [
+   "adult",
+   "adults",
+   "grown-up",
+   "grown-ups",
+   "mature",
+   "teen",
+   "teens",
+   "teenager",
+   "teenagers",
+   "yetişkin",
+   "büyük{ler,lere}",
+   "genç{ler,lere}",
+   "olgun",
+   "not for children",
+   "not for kids",
+   "not a children's",
+   "not a kids",
+   "çocuklar için değil",
+   "çocuk oyunu değil",
+   "small children",
+   "young children",
+   "little children",
+   "small kids",
+   "young kids",
+   "küçük çocuk"
+  ],
+  "questions": [
+   3,
+   7
+  ],
+  "pass": {
+   "key": "blind.adult_any",
+   "part": "any"
+  },
+  "credit_if_negated": [
+   "small children",
+   "young children",
+   "little children",
+   "small kids",
+   "young kids",
+   "küçük çocuk"
+  ]
+ },
+ "night or evening": {
+  "words": [
+   "night",
+   "nighttime",
+   "evening",
+   "dusk",
+   "twilight",
+   "gece",
+   "akşam",
+   "alacakaranlık"
+  ],
+  "questions": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ]
+ },
+ "a lantern or the light by the door": {
+  "words": [
+   "lantern",
+   "lamp",
+   "wall lamp",
+   "sconce",
+   "fener",
+   "lamba",
+   "aplik"
+  ],
+  "questions": [
+   1,
+   2,
+   3,
+   4
+  ]
+ },
+ "the shop clock (seen as a clock)": {
+  "words": [
+   "clock",
+   "clocks",
+   "clock face",
+   "wall clock",
+   "kadran",
+   "duvar saat",
+   "saat kule",
+   "yuvarlak saat",
+   "asılı saat",
+   "saat kaçı gösteriyor",
+   "what time it shows"
+  ],
+  "questions": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6
+  ]
+ },
+ "the woman at the window": {
+  "words": [
+   "at the window",
+   "in the window",
+   "at a window",
+   "in a window",
+   "from the window",
+   "from a window",
+   "upper window",
+   "pencere{de,deki,den,dedir}",
+   "pencerenin önünde",
+   "pencereye yaslanmış",
+   "out of a window",
+   "out of the window",
+   "leans out",
+   "leaning out",
+   "pencereden bakan",
+   "pencereden sarkan"
+  ],
+  "questions": [
+   1,
+   2,
+   3,
+   4,
+   6
+  ],
+  "subject": {
+   "name": "a person (not the window alone)",
+   "cues": [
+    "woman",
+    "women",
+    "lady",
+    "girl",
+    "she=",
+    "her=",
+    "figure",
+    "someone",
+    "somebody",
+    "person",
+    "neighbour",
+    "neighbor",
+    "grandmother",
+    "granny",
+    "mother",
+    "kadın",
+    "kız",
+    "biri",
+    "birisi",
+    "komşu",
+    "nine",
+    "teyze"
+   ]
+  }
+ },
+ "says dawn or morning (the intended hour is before dawn)": {
+  "words": [
+   "dawn",
+   "daybreak",
+   "sunrise",
+   "morning",
+   "predawn",
+   "pre-dawn",
+   "before dawn",
+   "şafak",
+   "sabah",
+   "tan vakti",
+   "tan yeri",
+   "gün doğumu",
+   "seher",
+   "gün ağarırken"
+  ],
+  "questions": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ]
+ }
+}

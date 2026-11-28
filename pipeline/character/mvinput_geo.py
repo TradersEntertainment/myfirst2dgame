@@ -359,3 +359,142 @@ def finger_report(co, tri, J, side, tri_mask=None, level=0.5):
     return {'loops': out_loops, 'separate': separate, 'gaps_of_3': 3 - len(fused), 'fused_pairs': fused,
             'necks': necks, 'min_gap_mm': round(min(gaps), 2) if gaps else None,
             'level': level}
+
+
+# ---------------------------------------------------------------------------------------------
+# head landmarks (found on the mesh, never typed in)
+# ---------------------------------------------------------------------------------------------
+
+def midline_profile(co, tri, x_mid, z_lo, z_hi, tri_mask=None):
+    """Points of the mesh's section with the plane x = x_mid between two heights: (N, 3)."""
+    zc = co[tri][:, :, 2]
+    m = (zc.max(1) > z_lo) & (zc.min(1) < z_hi)
+    if tri_mask is not None:
+        m &= tri_mask
+    segs, _ = plane_section(co, tri, (x_mid, 0.0, 0.0), (1.0, 0.0, 0.0), m)
+    return segs.reshape(-1, 3)
+
+
+def chin_landmark(co, tri, head_joint, tri_mask=None, reach=0.085):
+    """The chin on the midline: the profile point that reaches furthest forward-and-down (40 degrees
+    below straight ahead) within `reach` below the head joint and in front of it, and under it the
+    menton, the lowest point of the chin (within 12 mm behind that point).
+    Returns {'pogonion': [...], 'menton': [...]} or None."""
+    hj = np.asarray(head_joint, dtype=float)
+    p = midline_profile(co, tri, hj[0], hj[2] - reach, hj[2] + 0.01, tri_mask)
+    p = p[(p[:, 1] < hj[1] - 0.03)]
+    if len(p) < 4:
+        return None
+    a = math.radians(40.0)
+    score = -p[:, 1] * math.cos(a) - p[:, 2] * math.sin(a)
+    q = p[int(np.argmax(score))]
+    near = p[(p[:, 1] <= q[1] + 0.012) & (p[:, 2] <= q[2] + 1e-6)]
+    m = near[int(np.argmin(near[:, 2]))] if len(near) else q
+    return {'pogonion': q.tolist(), 'menton': m.tolist()}
+
+
+def face_landmarks(co, skin_mask, chin, crown_z, x_mid, y_ear):
+    """The jaw's corners (gonial angles), the cheekbones' widest points and the mid-cheeks, from the
+    skin vertices of a head. `chin` is the menton, `y_ear` the head joint's y (the ears sit about there).
+    The jaw's corner is looked for outside the neck's own width (measured just under the chin), so the
+    neck below the jaw cannot be taken for it. Returns the landmarks that were found, e.g.
+    {'gonial_l': [...], 'gonial_r': [...], 'zygion_l': ..., 'midcheek_l': ..., 'neck_half_width_m': w}."""
+    chin = np.asarray(chin, dtype=float)
+    Hh = float(crown_z - chin[2])
+    k = Hh / 0.22
+    p = co[skin_mask]
+    out = {}
+    under = (p[:, 2] > chin[2] - 0.022 * k) & (p[:, 2] < chin[2] - 0.006 * k) & (p[:, 1] > chin[1] + 0.035 * k) \
+        & (np.abs(p[:, 0] - x_mid) < 0.09 * k)
+    neck_half = float(np.percentile(np.abs(p[under, 0] - x_mid), 97)) if under.sum() > 10 else 0.045 * k
+    out['neck_half_width_m'] = round(neck_half, 4)
+    for side, sx in (('l', 1.0), ('r', -1.0)):
+        lat = sx * (p[:, 0] - x_mid)
+        # the jaw's corner: the lowest, rearmost skin outside the neck's width, below and in front of the ear
+        m = (lat > neck_half + 0.003 * k) & (p[:, 2] > chin[2] + 0.006 * k) & (p[:, 2] < chin[2] + 0.065 * k) \
+            & (p[:, 1] > chin[1] + 0.040 * k) & (p[:, 1] < y_ear + 0.012 * k)
+        if m.sum() >= 3:
+            q = p[m]
+            score = 0.6 * (q[:, 1] - chin[1]) - 1.0 * (q[:, 2] - chin[2]) + 0.3 * sx * (q[:, 0] - x_mid)
+            out['gonial_' + side] = q[int(np.argmax(score))].tolist()
+        # the cheekbone: the widest skin point at the level under the eyes, in front of the ear
+        zz = chin[2] + 0.100 * k
+        m = (lat > 0.03 * k) & (np.abs(p[:, 2] - zz) < 0.006 * k) & (p[:, 1] < y_ear - 0.020 * k)
+        if m.sum() >= 3:
+            q = p[m]
+            z = q[int(np.argmax(sx * (q[:, 0] - x_mid)))]
+            out['zygion_' + side] = z.tolist()
+            # 2 cm below it, on the skin: the nearest skin vertex to that point at about the same depth
+            tgt = z + np.array([0.0, -0.004 * k, -0.020 * k])
+            m2 = (lat > 0.02 * k) & (np.abs(p[:, 2] - tgt[2]) < 0.006 * k) & (p[:, 1] < y_ear - 0.015 * k)
+            if m2.any():
+                q2 = p[m2]
+                out['midcheek_' + side] = q2[int(np.argmin(np.linalg.norm(q2[:, :2] - tgt[:2], axis=1)))].tolist()
+    return out
+
+
+def soft_push(co, centre, direction, amount, radius, mask=None):
+    """Displacement of every vertex: `amount` metres along `direction` at `centre`, falling smoothly
+    to nothing at `radius`. Returns the (V, 3) displacement (zero outside the mask)."""
+    d = np.linalg.norm(co - np.asarray(centre, dtype=float), axis=1)
+    w = falloff(d, radius)
+    if mask is not None:
+        w = w * mask
+    return w[:, None] * (unit(direction) * float(amount))[None, :]
+
+
+def crease_measure(co0, co1, tri, moved):
+    """How much a displacement bends the surface: over the triangles that touch a moved vertex, the
+    largest and the 99th percentile turn of a triangle's normal (degrees), how many normals flipped,
+    and the largest change of an edge's length (ratio)."""
+    f = moved[tri].any(1)
+    if not f.any():
+        return {'triangles': 0, 'normal_turn_max_deg': 0.0, 'normal_turn_p99_deg': 0.0, 'flipped': 0, 'edge_ratio_max': 1.0}
+    T = tri[f]
+
+    def nrm(c):
+        n = np.cross(c[T[:, 1]] - c[T[:, 0]], c[T[:, 2]] - c[T[:, 0]])
+        l = np.linalg.norm(n, axis=1)
+        return n / np.where(l < 1e-20, 1.0, l)[:, None], l
+    n0, a0 = nrm(co0)
+    n1, a1 = nrm(co1)
+    ok = (a0 > 1e-12) & (a1 > 1e-12)
+    dots = np.clip((n0 * n1).sum(1), -1, 1)[ok]
+    ang = np.degrees(np.arccos(dots))
+    e0 = np.linalg.norm(co0[T[:, [1, 2, 0]]] - co0[T], axis=2)
+    e1 = np.linalg.norm(co1[T[:, [1, 2, 0]]] - co1[T], axis=2)
+    r = (e1 / np.where(e0 < 1e-9, 1.0, e0))[e0 > 1e-6]
+    return {'triangles': int(f.sum()), 'normal_turn_max_deg': round(float(ang.max()), 2) if len(ang) else 0.0,
+            'normal_turn_p99_deg': round(float(np.percentile(ang, 99)), 2) if len(ang) else 0.0,
+            'flipped': int((dots < 0).sum()),
+            'edge_ratio_max': round(float(max(r.max(), 1.0 / max(r.min(), 1e-9))), 3) if len(r) else 1.0}
+
+
+def radial_profile(points, centre, bins=48, axis_dir=(0.0, 0.0, 1.0), stat='median'):
+    """Points round an axis -> the radius in each of `bins` directions (angle 0 = +Y, the back; +90 =
+    +X, her left), empty directions filled from their neighbours. Returns (radius (bins,), filled mask)."""
+    p = np.asarray(points, dtype=float) - np.asarray(centre, dtype=float)
+    a = unit(axis_dir)
+    p = p - np.outer(p @ a, a)
+    ang = np.arctan2(p[:, 0], p[:, 1])
+    r = np.linalg.norm(p, axis=1)
+    k = np.floor((ang + math.pi) / (2 * math.pi) * bins).astype(int) % bins
+    out = np.full(bins, np.nan)
+    for i in range(bins):
+        m = k == i
+        if m.any():
+            out[i] = np.median(r[m]) if stat == 'median' else (r[m].max() if stat == 'max' else r[m].min())
+    have = np.isfinite(out)
+    if have.any() and not have.all():
+        idx = np.arange(bins)
+        out[~have] = np.interp(idx[~have], idx[have], out[have], period=bins)
+    return out, have
+
+
+def radial_lookup(profile, angle):
+    """Interpolate a radial_profile at angles (radians, 0 = +Y, +pi/2 = +X)."""
+    bins = len(profile)
+    t = (np.asarray(angle) + math.pi) / (2 * math.pi) * bins - 0.5
+    i0 = np.floor(t).astype(int)
+    f = t - i0
+    return profile[i0 % bins] * (1 - f) + profile[(i0 + 1) % bins] * f

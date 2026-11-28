@@ -1,778 +1,2329 @@
 {
  "discipline": "frame",
  "viewers": 5,
+ "intent_source": "judge/intents/kf1_a_frame.json",
  "rows": [
   {
    "viewer": "V1",
    "chars": 4968,
+   "split": {
+    "ok": true,
+    "reason": "",
+    "forms": [
+     "p.q"
+    ],
+    "found": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "notes": []
+   },
    "numbered": true,
-   "banned": [
+   "banned": [],
+   "banned_flag": [
     [
      "kids=",
-     "so older kids could enjoy it"
+     "It is not frightening, so older kids could enjoy it, but it is not aimed at small children."
     ]
    ],
-   "banned_negated": [],
+   "banned_negated": [
+    [
+     "cartoonish",
+     "The tone is contemplative and melancholic, with nothing childish, bright or cartoonish."
+    ]
+   ],
    "intent": {
     "names a woman (Lale)": {
-     "part1": true,
+     "part1": false,
      "part2": false,
-     "any": true,
+     "any": false,
+     "unclear": true,
+     "other": true,
+     "hedged": false,
      "hits": [
-      [
-       1,
-       "woman",
-       "a second figure (an older woman with a pale headscarf"
-      ],
-      [
-       1,
-       "woman",
-       "perhaps calling to the woman or checking the clock"
-      ]
+      {
+       "q": 1,
+       "part": 1,
+       "picture": 1,
+       "entry": "woman",
+       "status": "other",
+       "note": "the clause is about the neighbour at the window",
+       "hedged": false,
+       "sentence": "In the upper window, a second figure (an older woman with a pale headscarf, it seems) leans out looking down."
+      },
+      {
+       "q": 2,
+       "part": 1,
+       "picture": 1,
+       "entry": "woman",
+       "status": "unclear",
+       "note": "the clause names the heroine (the figure under the lantern) and another person",
+       "hedged": false,
+       "sentence": "Next I follow his gaze up to the clock and the woman in the window."
+      },
+      {
+       "q": 4,
+       "part": 1,
+       "picture": 1,
+       "entry": "woman",
+       "status": "other",
+       "note": "the clause is about the neighbour at the window",
+       "hedged": false,
+       "sentence": "The woman in the window looks a bit pasted in or mannequin-like."
+      },
+      {
+       "q": 6,
+       "part": 2,
+       "picture": 1,
+       "entry": "woman",
+       "status": "unclear",
+       "note": "two people in the sentence",
+       "hedged": false,
+       "sentence": "He is standing still and looking up, perhaps calling to the woman or checking the clock."
+      },
+      {
+       "q": 6,
+       "part": 2,
+       "picture": 1,
+       "entry": "woman",
+       "status": "other",
+       "note": "the clause is about the neighbour at the window",
+       "hedged": false,
+       "sentence": "The figure in the window looks like an older woman (headscarf, like a grandmother or neighbour) leaning on the sill and looking down at him."
+      }
      ]
     },
     "names a man (the known misread)": {
      "part1": true,
-     "part2": false,
+     "part2": true,
      "any": true,
+     "unclear": false,
+     "other": false,
+     "hedged": false,
      "hits": [
-      [
-       1,
-       "man=",
-       "The warm lantern and the silhouetted man under it come first"
-      ],
-      [
-       1,
-       "his=",
-       "Next I follow his gaze up to the clock and the woman in the window"
-      ],
-      [
-       1,
-       "man=",
-       "the man wears a long coat (a cool evening)"
-      ]
+      {
+       "q": 2,
+       "part": 1,
+       "picture": 1,
+       "entry": "man=",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "Eye path: The warm lantern and the silhouetted man under it come first;"
+      },
+      {
+       "q": 2,
+       "part": 1,
+       "picture": 1,
+       "entry": "his=",
+       "status": "unclear",
+       "note": "the clause names the heroine (the figure under the lantern) and another person",
+       "hedged": false,
+       "sentence": "Next I follow his gaze up to the clock and the woman in the window."
+      },
+      {
+       "q": 5,
+       "part": 2,
+       "picture": 1,
+       "entry": "man=",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "The tree is full of leaves, the man wears a long coat (a cool evening), the ground is wet as if after rain, and the glowing specks could be fireflies, which also suggests summer."
+      },
+      {
+       "q": 6,
+       "part": 2,
+       "picture": 1,
+       "entry": "man=",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "People: The man under the lantern looks like an adult, maybe middle-aged or older given the hat and long coat."
+      },
+      {
+       "q": 6,
+       "part": 2,
+       "picture": 1,
+       "entry": "he=",
+       "status": "unclear",
+       "note": "the sentence also speaks of another person",
+       "hedged": false,
+       "sentence": "He is standing still and looking up, perhaps calling to the woman or checking the clock."
+      }
      ]
     },
     "adults, not small children": {
-     "part1": false,
-     "part2": false,
-     "any": false,
-     "hits": []
+     "part1": true,
+     "part2": true,
+     "any": true,
+     "unclear": false,
+     "other": false,
+     "hedged": false,
+     "hits": [
+      {
+       "q": 3,
+       "part": 1,
+       "picture": 1,
+       "entry": "teen",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "It seems made for players who like slow, story-driven, moody games, probably teens and adults."
+      },
+      {
+       "q": 3,
+       "part": 1,
+       "picture": 1,
+       "entry": "adult",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "It seems made for players who like slow, story-driven, moody games, probably teens and adults."
+      },
+      {
+       "q": 7,
+       "part": 2,
+       "picture": 1,
+       "entry": "teenager",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "Audience: Teenagers and adults."
+      },
+      {
+       "q": 7,
+       "part": 2,
+       "picture": 1,
+       "entry": "adult",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "Audience: Teenagers and adults."
+      },
+      {
+       "q": 7,
+       "part": 2,
+       "picture": 1,
+       "entry": "small children",
+       "status": "counted",
+       "note": "negated use credited",
+       "hedged": false,
+       "sentence": "It is not frightening, so older kids could enjoy it, but it is not aimed at small children."
+      }
+     ]
     },
     "night or evening": {
      "part1": true,
-     "part2": false,
+     "part2": true,
      "any": true,
+     "unclear": false,
+     "other": false,
+     "hedged": true,
      "hits": [
-      [
-       1,
-       "night",
-       "A small cobblestone square in a Mediterranean-looking village at dusk or night"
-      ],
-      [
-       1,
-       "dusk",
-       "A small cobblestone square in a Mediterranean-looking village at dusk or night"
-      ],
-      [
-       1,
-       "night",
-       "just after sunset or early night"
-      ]
+      {
+       "q": 1,
+       "part": 1,
+       "picture": 1,
+       "entry": "dusk",
+       "status": "counted",
+       "note": "",
+       "hedged": true,
+       "sentence": "What I see: A small cobblestone square in a Mediterranean-looking village at dusk or night."
+      },
+      {
+       "q": 1,
+       "part": 1,
+       "picture": 1,
+       "entry": "night",
+       "status": "counted",
+       "note": "",
+       "hedged": true,
+       "sentence": "What I see: A small cobblestone square in a Mediterranean-looking village at dusk or night."
+      },
+      {
+       "q": 5,
+       "part": 2,
+       "picture": 1,
+       "entry": "night",
+       "status": "counted",
+       "note": "",
+       "hedged": true,
+       "sentence": "Time of day and year: Blue hour, just after sunset or early night."
+      },
+      {
+       "q": 5,
+       "part": 2,
+       "picture": 1,
+       "entry": "evening",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "The tree is full of leaves, the man wears a long coat (a cool evening), the ground is wet as if after rain, and the glowing specks could be fireflies, which also suggests summer."
+      },
+      {
+       "q": 5,
+       "part": 2,
+       "picture": 1,
+       "entry": "evening",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "It could also be a mild spring evening;"
+      }
      ]
     },
     "a lantern or the light by the door": {
      "part1": true,
      "part2": false,
      "any": true,
+     "unclear": false,
+     "other": false,
+     "hedged": true,
      "hits": [
-      [
-       1,
-       "lantern",
-       "A warm wall lantern hangs left of the door"
-      ],
-      [
-       1,
-       "lantern",
-       "A round clock or sign is mounted above the lantern"
-      ],
-      [
-       1,
-       "lantern",
-       "A person in a long coat and a hat stands in silhouette under the lantern"
-      ]
+      {
+       "q": 1,
+       "part": 1,
+       "picture": 1,
+       "entry": "lantern",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "A warm wall lantern hangs left of the door, with a cluster of small glowing specks (fireflies or sparks) drifting around it."
+      },
+      {
+       "q": 1,
+       "part": 1,
+       "picture": 1,
+       "entry": "lantern",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "A round clock or sign is mounted above the lantern."
+      },
+      {
+       "q": 1,
+       "part": 1,
+       "picture": 1,
+       "entry": "lantern",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "A person in a long coat and a hat stands in silhouette under the lantern, looking up."
+      },
+      {
+       "q": 1,
+       "part": 1,
+       "picture": 1,
+       "entry": "lamp",
+       "status": "counted",
+       "note": "",
+       "hedged": true,
+       "sentence": "A small glowing object, like a lamp or a small device, sits on the ground near a stacked crate."
+      },
+      {
+       "q": 2,
+       "part": 1,
+       "picture": 1,
+       "entry": "lantern",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "Eye path: The warm lantern and the silhouetted man under it come first;"
+      }
      ]
     },
     "the shop clock (seen as a clock)": {
      "part1": true,
-     "part2": false,
+     "part2": true,
      "any": true,
+     "unclear": false,
+     "other": false,
+     "hedged": true,
      "hits": [
-      [
-       1,
-       "clock",
-       "A round clock or sign is mounted above the lantern"
-      ],
-      [
-       1,
-       "clock",
-       "Next I follow his gaze up to the clock and the woman in the window"
-      ],
-      [
-       1,
-       "clock",
-       "perhaps calling to the woman or checking the clock"
-      ]
+      {
+       "q": 1,
+       "part": 1,
+       "picture": 1,
+       "entry": "clock",
+       "status": "counted",
+       "note": "",
+       "hedged": true,
+       "sentence": "A round clock or sign is mounted above the lantern."
+      },
+      {
+       "q": 2,
+       "part": 1,
+       "picture": 1,
+       "entry": "clock",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "Next I follow his gaze up to the clock and the woman in the window."
+      },
+      {
+       "q": 6,
+       "part": 2,
+       "picture": 1,
+       "entry": "clock",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "He is standing still and looking up, perhaps calling to the woman or checking the clock."
+      }
      ]
     },
     "the woman at the window": {
      "part1": true,
-     "part2": false,
+     "part2": true,
      "any": true,
+     "unclear": false,
+     "other": false,
+     "hedged": false,
      "hits": [
-      [
-       1,
-       "upper window",
-       "In the upper window"
-      ],
-      [
-       1,
-       "leans out",
-       "it seems) leans out looking down"
-      ],
-      [
-       1,
-       "in the window",
-       "someone in the street looks up at someone in the window"
-      ]
+      {
+       "q": 1,
+       "part": 1,
+       "picture": 1,
+       "entry": "upper window",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "In the upper window, a second figure (an older woman with a pale headscarf, it seems) leans out looking down."
+      },
+      {
+       "q": 1,
+       "part": 1,
+       "picture": 1,
+       "entry": "leans out",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "In the upper window, a second figure (an older woman with a pale headscarf, it seems) leans out looking down."
+      },
+      {
+       "q": 1,
+       "part": 1,
+       "picture": 1,
+       "entry": "in the window",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "So the moment is an encounter: someone in the street looks up at someone in the window."
+      },
+      {
+       "q": 2,
+       "part": 1,
+       "picture": 1,
+       "entry": "in the window",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "Next I follow his gaze up to the clock and the woman in the window."
+      },
+      {
+       "q": 4,
+       "part": 1,
+       "picture": 1,
+       "entry": "in the window",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "The woman in the window looks a bit pasted in or mannequin-like."
+      },
+      {
+       "q": 6,
+       "part": 2,
+       "picture": 1,
+       "entry": "in the window",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "The figure in the window looks like an older woman (headscarf, like a grandmother or neighbour) leaning on the sill and looking down at him."
+      }
      ]
+    },
+    "says dawn or morning (the intended hour is before dawn)": {
+     "part1": false,
+     "part2": false,
+     "any": false,
+     "unclear": false,
+     "other": false,
+     "hedged": false,
+     "hits": []
     }
    }
   },
   {
    "viewer": "V2",
    "chars": 5544,
+   "split": {
+    "ok": true,
+    "reason": "",
+    "forms": [
+     "p.q"
+    ],
+    "found": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "notes": []
+   },
    "numbered": true,
-   "banned": [],
+   "banned": [
+    [
+     "fairy-tale",
+     "It feels like a quiet meeting or a silent exchange between the two people, with a slightly fairy-tale or melancholy mood."
+    ]
+   ],
+   "banned_flag": [],
    "banned_negated": [],
    "intent": {
     "names a woman (Lale)": {
-     "part1": true,
+     "part1": false,
      "part2": false,
-     "any": true,
+     "any": false,
+     "unclear": false,
+     "other": true,
+     "hedged": false,
      "hits": [
-      [
-       1,
-       "woman",
-       "The woman"
-      ],
-      [
-       1,
-       "woman",
-       "an older woman"
-      ],
-      [
-       1,
-       "she=",
-       "judging by the headscarf and how she leans on the sill"
-      ]
+      {
+       "q": 1,
+       "part": 1,
+       "picture": 1,
+       "entry": "woman",
+       "status": "other",
+       "note": "the clause is about the neighbour at the window",
+       "hedged": false,
+       "sentence": "Directly above him, a woman in a light headscarf leans out of an upper window, looking down."
+      },
+      {
+       "q": 2,
+       "part": 1,
+       "picture": 1,
+       "entry": "woman",
+       "status": "other",
+       "note": "the clause is about the neighbour at the window",
+       "hedged": false,
+       "sentence": "Then up to the woman in the window, following his gaze, with the clock acting as a stepping stone between them."
+      },
+      {
+       "q": 4,
+       "part": 1,
+       "picture": 1,
+       "entry": "woman",
+       "status": "other",
+       "note": "the clause is about the neighbour at the window",
+       "hedged": false,
+       "sentence": "The woman looks a bit pasted into the window."
+      },
+      {
+       "q": 6,
+       "part": 2,
+       "picture": 1,
+       "entry": "woman",
+       "status": "other",
+       "note": "the sentence is about the neighbour at the window",
+       "hedged": false,
+       "sentence": "The woman: an older woman, judging by the headscarf and how she leans on the sill, at least as far as I can read her at this size."
+      },
+      {
+       "q": 6,
+       "part": 2,
+       "picture": 1,
+       "entry": "woman",
+       "status": "other",
+       "note": "the sentence is about the neighbour at the window",
+       "hedged": false,
+       "sentence": "The woman: an older woman, judging by the headscarf and how she leans on the sill, at least as far as I can read her at this size."
+      },
+      {
+       "q": 6,
+       "part": 2,
+       "picture": 1,
+       "entry": "she=",
+       "status": "other",
+       "note": "the clause is about the neighbour at the window",
+       "hedged": false,
+       "sentence": "The woman: an older woman, judging by the headscarf and how she leans on the sill, at least as far as I can read her at this size."
+      },
+      {
+       "q": 6,
+       "part": 2,
+       "picture": 1,
+       "entry": "her=",
+       "status": "other",
+       "note": "the sentence is about the neighbour at the window",
+       "hedged": false,
+       "sentence": "The woman: an older woman, judging by the headscarf and how she leans on the sill, at least as far as I can read her at this size."
+      },
+      {
+       "q": 6,
+       "part": 2,
+       "picture": 1,
+       "entry": "she=",
+       "status": "other",
+       "note": "the clause is about the neighbour at the window",
+       "hedged": false,
+       "sentence": "She is looking down at him from the upper window."
+      }
      ]
     },
     "names a man (the known misread)": {
      "part1": true,
-     "part2": false,
+     "part2": true,
      "any": true,
+     "unclear": false,
+     "other": false,
+     "hedged": false,
      "hits": [
-      [
-       1,
-       "man=",
-       "First the warm lantern and the man under it"
-      ],
-      [
-       1,
-       "his=",
-       "following his gaze"
-      ],
-      [
-       1,
-       "man=",
-       "and the man wears a long coat and hat"
-      ]
+      {
+       "q": 2,
+       "part": 1,
+       "picture": 1,
+       "entry": "man=",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "First the warm lantern and the man under it, because it is the only warm, high-contrast spot."
+      },
+      {
+       "q": 2,
+       "part": 1,
+       "picture": 1,
+       "entry": "his=",
+       "status": "unclear",
+       "note": "the sentence also speaks of another person",
+       "hedged": false,
+       "sentence": "Then up to the woman in the window, following his gaze, with the clock acting as a stepping stone between them."
+      },
+      {
+       "q": 5,
+       "part": 2,
+       "picture": 1,
+       "entry": "man=",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "The trees are in full leaf, the ground is wet with puddles (recent rain), and the man wears a long coat and hat, so it is cool but not winter."
+      },
+      {
+       "q": 6,
+       "part": 2,
+       "picture": 1,
+       "entry": "man=",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "The man: an adult, probably middle-aged or older, judging by the long coat, fedora-like hat and upright, still posture."
+      },
+      {
+       "q": 6,
+       "part": 2,
+       "picture": 1,
+       "entry": "he=",
+       "status": "unclear",
+       "note": "the clause names the heroine (the figure under the lantern) and another person",
+       "hedged": false,
+       "sentence": "He is standing below and looking up at the window or the clock, perhaps waiting, calling up, or seeing something magical."
+      }
      ]
     },
     "adults, not small children": {
-     "part1": false,
-     "part2": false,
-     "any": false,
-     "hits": []
+     "part1": true,
+     "part2": true,
+     "any": true,
+     "unclear": false,
+     "other": false,
+     "hedged": true,
+     "hits": [
+      {
+       "q": 3,
+       "part": 1,
+       "picture": 1,
+       "entry": "adult",
+       "status": "counted",
+       "note": "",
+       "hedged": true,
+       "sentence": "It is made for adults or older teens who like moody, story-driven, slightly literary work."
+      },
+      {
+       "q": 3,
+       "part": 1,
+       "picture": 1,
+       "entry": "teen",
+       "status": "counted",
+       "note": "",
+       "hedged": true,
+       "sentence": "It is made for adults or older teens who like moody, story-driven, slightly literary work."
+      },
+      {
+       "q": 7,
+       "part": 2,
+       "picture": 1,
+       "entry": "adult",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "Adults, possibly older teens."
+      },
+      {
+       "q": 7,
+       "part": 2,
+       "picture": 1,
+       "entry": "teen",
+       "status": "counted",
+       "note": "",
+       "hedged": true,
+       "sentence": "Adults, possibly older teens."
+      },
+      {
+       "q": 7,
+       "part": 2,
+       "picture": 1,
+       "entry": "small children",
+       "status": "counted",
+       "note": "negated use credited",
+       "hedged": false,
+       "sentence": "It is not for small children: the palette is dark and subdued, the subject is quiet and slow, there is no bright character design, and the mood is melancholy or nostalgic."
+      }
+     ]
     },
     "night or evening": {
      "part1": true,
-     "part2": false,
+     "part2": true,
      "any": true,
+     "unclear": false,
+     "other": false,
+     "hedged": true,
      "hits": [
-      [
-       1,
-       "night",
-       "It is a quiet small-town square at night or at deep blue dusk"
-      ],
-      [
-       1,
-       "dusk",
-       "It is a quiet small-town square at night or at deep blue dusk"
-      ],
-      [
-       1,
-       "night",
-       "night"
-      ]
+      {
+       "q": 1,
+       "part": 1,
+       "picture": 1,
+       "entry": "night",
+       "status": "counted",
+       "note": "",
+       "hedged": true,
+       "sentence": "It is a quiet small-town square at night or at deep blue dusk."
+      },
+      {
+       "q": 1,
+       "part": 1,
+       "picture": 1,
+       "entry": "dusk",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "It is a quiet small-town square at night or at deep blue dusk."
+      },
+      {
+       "q": 5,
+       "part": 2,
+       "picture": 1,
+       "entry": "night",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "Time of day: night, or the very end of blue hour."
+      }
      ]
     },
     "a lantern or the light by the door": {
      "part1": true,
      "part2": false,
      "any": true,
+     "unclear": false,
+     "other": false,
+     "hedged": true,
      "hits": [
-      [
-       1,
-       "lantern",
-       "One warm wall lantern hangs beside a heavy dark wooden door"
-      ],
-      [
-       1,
-       "lantern",
-       "A lone figure in a long coat and a brimmed hat stands under the lantern"
-      ],
-      [
-       1,
-       "lantern",
-       "Small glowing specks drift around the lantern"
-      ]
+      {
+       "q": 1,
+       "part": 1,
+       "picture": 1,
+       "entry": "lantern",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "One warm wall lantern hangs beside a heavy dark wooden door, and a round clock or sign sits above it."
+      },
+      {
+       "q": 1,
+       "part": 1,
+       "picture": 1,
+       "entry": "lantern",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "A lone figure in a long coat and a brimmed hat stands under the lantern, looking up."
+      },
+      {
+       "q": 1,
+       "part": 1,
+       "picture": 1,
+       "entry": "lantern",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "Small glowing specks drift around the lantern, like fireflies, sparks or something magical."
+      },
+      {
+       "q": 1,
+       "part": 1,
+       "picture": 1,
+       "entry": "lantern",
+       "status": "counted",
+       "note": "",
+       "hedged": true,
+       "sentence": "Around them: a bright lit window on the left building, a small glowing lantern or light on the ground near a wooden crate or chair, potted plants by the door, a paper notice pinned on the door, a balcony on the left, a dark tower behind, and silhouetted tree branches and wires across the top."
+      },
+      {
+       "q": 2,
+       "part": 1,
+       "picture": 1,
+       "entry": "lantern",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "First the warm lantern and the man under it, because it is the only warm, high-contrast spot."
+      },
+      {
+       "q": 2,
+       "part": 1,
+       "picture": 1,
+       "entry": "lantern",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "Then left to the large bright window, which competes strongly and is almost brighter than the lantern."
+      }
      ]
     },
     "the shop clock (seen as a clock)": {
      "part1": true,
-     "part2": false,
+     "part2": true,
      "any": true,
+     "unclear": false,
+     "other": false,
+     "hedged": true,
      "hits": [
-      [
-       1,
-       "clock",
-       "and a round clock or sign sits above it"
-      ],
-      [
-       1,
-       "clock",
-       "with the clock acting as a stepping stone between them"
-      ],
-      [
-       1,
-       "clock",
-       "He is standing below and looking up at the window or the clock"
-      ]
+      {
+       "q": 1,
+       "part": 1,
+       "picture": 1,
+       "entry": "clock",
+       "status": "counted",
+       "note": "",
+       "hedged": true,
+       "sentence": "One warm wall lantern hangs beside a heavy dark wooden door, and a round clock or sign sits above it."
+      },
+      {
+       "q": 2,
+       "part": 1,
+       "picture": 1,
+       "entry": "clock",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "Then up to the woman in the window, following his gaze, with the clock acting as a stepping stone between them."
+      },
+      {
+       "q": 6,
+       "part": 2,
+       "picture": 1,
+       "entry": "clock",
+       "status": "counted",
+       "note": "",
+       "hedged": true,
+       "sentence": "He is standing below and looking up at the window or the clock, perhaps waiting, calling up, or seeing something magical."
+      }
      ]
     },
     "the woman at the window": {
      "part1": true,
-     "part2": false,
+     "part2": true,
      "any": true,
+     "unclear": false,
+     "other": false,
+     "hedged": false,
      "hits": [
-      [
-       1,
-       "upper window",
-       "a woman in a light headscarf leans out of an upper window"
-      ],
-      [
-       1,
-       "leans out",
-       "a woman in a light headscarf leans out of an upper window"
-      ],
-      [
-       1,
-       "in the window",
-       "Then up to the woman in the window"
-      ]
+      {
+       "q": 1,
+       "part": 1,
+       "picture": 1,
+       "entry": "leans out",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "Directly above him, a woman in a light headscarf leans out of an upper window, looking down."
+      },
+      {
+       "q": 1,
+       "part": 1,
+       "picture": 1,
+       "entry": "upper window",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "Directly above him, a woman in a light headscarf leans out of an upper window, looking down."
+      },
+      {
+       "q": 2,
+       "part": 1,
+       "picture": 1,
+       "entry": "in the window",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "Then up to the woman in the window, following his gaze, with the clock acting as a stepping stone between them."
+      },
+      {
+       "q": 6,
+       "part": 2,
+       "picture": 1,
+       "entry": "at the window",
+       "status": "unclear",
+       "note": "nothing in the sentence says who",
+       "hedged": false,
+       "sentence": "He is standing below and looking up at the window or the clock, perhaps waiting, calling up, or seeing something magical."
+      },
+      {
+       "q": 6,
+       "part": 2,
+       "picture": 1,
+       "entry": "upper window",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "She is looking down at him from the upper window."
+      }
      ]
+    },
+    "says dawn or morning (the intended hour is before dawn)": {
+     "part1": false,
+     "part2": false,
+     "any": false,
+     "unclear": false,
+     "other": false,
+     "hedged": false,
+     "hits": []
     }
    }
   },
   {
    "viewer": "V3",
    "chars": 4496,
+   "split": {
+    "ok": true,
+    "reason": "",
+    "forms": [
+     "p.q"
+    ],
+    "found": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "notes": []
+   },
    "numbered": true,
    "banned": [],
+   "banned_flag": [],
    "banned_negated": [],
    "intent": {
     "names a woman (Lale)": {
-     "part1": true,
+     "part1": false,
      "part2": false,
-     "any": true,
+     "any": false,
+     "unclear": true,
+     "other": true,
+     "hedged": false,
      "hits": [
-      [
-       1,
-       "she=",
-       "so it feels like they are talking or she is calling down to him"
-      ],
-      [
-       1,
-       "woman",
-       "either at the woman or at the clock and lantern"
-      ],
-      [
-       1,
-       "she=",
-       "She is leaning out"
-      ]
+      {
+       "q": 1,
+       "part": 1,
+       "picture": 1,
+       "entry": "woman",
+       "status": "other",
+       "note": "the clause is about the neighbour at the window",
+       "hedged": false,
+       "sentence": "Above him, a woman in a light headscarf leans out of a window, so it feels like they are talking or she is calling down to him."
+      },
+      {
+       "q": 1,
+       "part": 1,
+       "picture": 1,
+       "entry": "she=",
+       "status": "other",
+       "note": "the sentence is about the neighbour at the window",
+       "hedged": false,
+       "sentence": "Above him, a woman in a light headscarf leans out of a window, so it feels like they are talking or she is calling down to him."
+      },
+      {
+       "q": 2,
+       "part": 1,
+       "picture": 1,
+       "entry": "woman",
+       "status": "unclear",
+       "note": "the clause names the heroine (the figure under the lantern) and another person",
+       "hedged": false,
+       "sentence": "Then I look up his line of sight to the clock and the woman in the window."
+      },
+      {
+       "q": 6,
+       "part": 2,
+       "picture": 1,
+       "entry": "woman",
+       "status": "unclear",
+       "note": "the sentence also speaks of another person",
+       "hedged": false,
+       "sentence": "He has a detective, traveller or postman feel, and he is stopping at the door and looking up, either at the woman or at the clock and lantern."
+      },
+      {
+       "q": 6,
+       "part": 2,
+       "picture": 1,
+       "entry": "woman",
+       "status": "other",
+       "note": "the clause is about the neighbour at the window",
+       "hedged": false,
+       "sentence": "The woman at the window looks older, middle-aged to elderly, because the headscarf reads as a village grandmother."
+      },
+      {
+       "q": 6,
+       "part": 2,
+       "picture": 1,
+       "entry": "she=",
+       "status": "other",
+       "note": "the clause is about the neighbour at the window",
+       "hedged": false,
+       "sentence": "She is leaning out, watching him or talking to him."
+      }
      ]
     },
     "names a man (the known misread)": {
      "part1": true,
-     "part2": false,
+     "part2": true,
      "any": true,
+     "unclear": false,
+     "other": false,
+     "hedged": false,
      "hits": [
-      [
-       1,
-       "man=",
-       "A man in a hat and a long dark coat stands under a glowing wall lantern next to a weathered wooden door"
-      ],
-      [
-       1,
-       "man=",
-       "First to the warm lantern with the man under it"
-      ],
-      [
-       1,
-       "his=",
-       "Then I look up his line of sight to the clock and the woman in the window"
-      ]
+      {
+       "q": 1,
+       "part": 1,
+       "picture": 1,
+       "entry": "man=",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "A man in a hat and a long dark coat stands under a glowing wall lantern next to a weathered wooden door, looking up."
+      },
+      {
+       "q": 2,
+       "part": 1,
+       "picture": 1,
+       "entry": "man=",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "Where my eye goes: First to the warm lantern with the man under it."
+      },
+      {
+       "q": 2,
+       "part": 1,
+       "picture": 1,
+       "entry": "his=",
+       "status": "unclear",
+       "note": "the clause names the heroine (the figure under the lantern) and another person",
+       "hedged": false,
+       "sentence": "Then I look up his line of sight to the clock and the woman in the window."
+      },
+      {
+       "q": 6,
+       "part": 2,
+       "picture": 1,
+       "entry": "man=",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "The people: The man looks adult, maybe 30 to 60, in a fedora-style hat and a long coat."
+      },
+      {
+       "q": 6,
+       "part": 2,
+       "picture": 1,
+       "entry": "he=",
+       "status": "unclear",
+       "note": "two people in the sentence",
+       "hedged": false,
+       "sentence": "He has a detective, traveller or postman feel, and he is stopping at the door and looking up, either at the woman or at the clock and lantern."
+      },
+      {
+       "q": 6,
+       "part": 2,
+       "picture": 1,
+       "entry": "he=",
+       "status": "unclear",
+       "note": "the sentence also speaks of another person",
+       "hedged": false,
+       "sentence": "He has a detective, traveller or postman feel, and he is stopping at the door and looking up, either at the woman or at the clock and lantern."
+      }
      ]
     },
     "adults, not small children": {
-     "part1": false,
-     "part2": false,
-     "any": false,
-     "hits": []
+     "part1": true,
+     "part2": true,
+     "any": true,
+     "unclear": false,
+     "other": false,
+     "hedged": true,
+     "hits": [
+      {
+       "q": 3,
+       "part": 1,
+       "picture": 1,
+       "entry": "adult",
+       "status": "counted",
+       "note": "",
+       "hedged": true,
+       "sentence": "It seems made for adults or older teens who like moody, story-driven games, not action players."
+      },
+      {
+       "q": 3,
+       "part": 1,
+       "picture": 1,
+       "entry": "teen",
+       "status": "counted",
+       "note": "",
+       "hedged": true,
+       "sentence": "It seems made for adults or older teens who like moody, story-driven games, not action players."
+      },
+      {
+       "q": 7,
+       "part": 2,
+       "picture": 1,
+       "entry": "adult",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "Audience: Adults, or teens and up."
+      },
+      {
+       "q": 7,
+       "part": 2,
+       "picture": 1,
+       "entry": "teen",
+       "status": "counted",
+       "note": "",
+       "hedged": true,
+       "sentence": "Audience: Adults, or teens and up."
+      },
+      {
+       "q": 7,
+       "part": 2,
+       "picture": 1,
+       "entry": "adult",
+       "status": "counted",
+       "note": "",
+       "hedged": true,
+       "sentence": "The pacing, darkness and muted palette suit a contemplative adult or older-teen audience."
+      },
+      {
+       "q": 7,
+       "part": 2,
+       "picture": 1,
+       "entry": "teen",
+       "status": "counted",
+       "note": "",
+       "hedged": true,
+       "sentence": "The pacing, darkness and muted palette suit a contemplative adult or older-teen audience."
+      },
+      {
+       "q": 7,
+       "part": 2,
+       "picture": 1,
+       "entry": "small children",
+       "status": "counted",
+       "note": "negated use credited",
+       "hedged": false,
+       "sentence": "Nothing in it is aimed at small children."
+      }
+     ]
     },
     "night or evening": {
      "part1": true,
-     "part2": false,
+     "part2": true,
      "any": true,
+     "unclear": false,
+     "other": false,
+     "hedged": false,
      "hits": [
-      [
-       1,
-       "dusk",
-       "quiet square in a Mediterranean-looking village at dusk"
-      ],
-      [
-       1,
-       "evening",
-       "early evening"
-      ],
-      [
-       1,
-       "evening",
-       "and the ground is wet as if after an evening rain"
-      ]
+      {
+       "q": 1,
+       "part": 1,
+       "picture": 1,
+       "entry": "dusk",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "What I see: A small, quiet square in a Mediterranean-looking village at dusk."
+      },
+      {
+       "q": 5,
+       "part": 2,
+       "picture": 1,
+       "entry": "evening",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "Time of day and year: It is blue hour, just after sunset, early evening."
+      },
+      {
+       "q": 5,
+       "part": 2,
+       "picture": 1,
+       "entry": "evening",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "The tree is fully leafed, the people are dressed in coats and a headscarf rather than heavy winter clothes, and the ground is wet as if after an evening rain."
+      }
      ]
     },
     "a lantern or the light by the door": {
      "part1": true,
      "part2": false,
      "any": true,
+     "unclear": false,
+     "other": false,
+     "hedged": false,
      "hits": [
-      [
-       1,
-       "lantern",
-       "A man in a hat and a long dark coat stands under a glowing wall lantern next to a weathered wooden door"
-      ],
-      [
-       1,
-       "lantern",
-       "Small glowing specks drift around the lantern and the round wall clock"
-      ],
-      [
-       1,
-       "lamp",
-       "a small white lamp glowing on the ground beside a stacked crate or chair"
-      ]
+      {
+       "q": 1,
+       "part": 1,
+       "picture": 1,
+       "entry": "lantern",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "A man in a hat and a long dark coat stands under a glowing wall lantern next to a weathered wooden door, looking up."
+      },
+      {
+       "q": 1,
+       "part": 1,
+       "picture": 1,
+       "entry": "lantern",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "Small glowing specks drift around the lantern and the round wall clock, like sparks, fireflies or something magical."
+      },
+      {
+       "q": 1,
+       "part": 1,
+       "picture": 1,
+       "entry": "lamp",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "Other details: a single warm-lit window on the building to the left, a small white lamp glowing on the ground beside a stacked crate or chair, plant pots, a notice on the door, a utility box, overhead wires and a big plane-tree trunk on the right."
+      },
+      {
+       "q": 2,
+       "part": 1,
+       "picture": 1,
+       "entry": "lantern",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "Where my eye goes: First to the warm lantern with the man under it."
+      },
+      {
+       "q": 2,
+       "part": 1,
+       "picture": 1,
+       "entry": "lamp",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "Next the bright window on the left pulls me over, and so does the little white ground lamp."
+      }
      ]
     },
     "the shop clock (seen as a clock)": {
      "part1": true,
-     "part2": false,
+     "part2": true,
      "any": true,
+     "unclear": false,
+     "other": false,
+     "hedged": false,
      "hits": [
-      [
-       1,
-       "clock",
-       "Small glowing specks drift around the lantern and the round wall clock"
-      ],
-      [
-       1,
-       "wall clock",
-       "Small glowing specks drift around the lantern and the round wall clock"
-      ],
-      [
-       1,
-       "clock",
-       "Then I look up his line of sight to the clock and the woman in the window"
-      ]
+      {
+       "q": 1,
+       "part": 1,
+       "picture": 1,
+       "entry": "wall clock",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "Small glowing specks drift around the lantern and the round wall clock, like sparks, fireflies or something magical."
+      },
+      {
+       "q": 2,
+       "part": 1,
+       "picture": 1,
+       "entry": "clock",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "Then I look up his line of sight to the clock and the woman in the window."
+      },
+      {
+       "q": 6,
+       "part": 2,
+       "picture": 1,
+       "entry": "clock",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "He has a detective, traveller or postman feel, and he is stopping at the door and looking up, either at the woman or at the clock and lantern."
+      }
      ]
     },
     "the woman at the window": {
      "part1": true,
-     "part2": false,
+     "part2": true,
      "any": true,
+     "unclear": false,
+     "other": false,
+     "hedged": false,
      "hits": [
-      [
-       1,
-       "out of a window",
-       "a woman in a light headscarf leans out of a window"
-      ],
-      [
-       1,
-       "leans out",
-       "a woman in a light headscarf leans out of a window"
-      ],
-      [
-       1,
-       "in the window",
-       "Then I look up his line of sight to the clock and the woman in the window"
-      ]
+      {
+       "q": 1,
+       "part": 1,
+       "picture": 1,
+       "entry": "out of a window",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "Above him, a woman in a light headscarf leans out of a window, so it feels like they are talking or she is calling down to him."
+      },
+      {
+       "q": 2,
+       "part": 1,
+       "picture": 1,
+       "entry": "in the window",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "Then I look up his line of sight to the clock and the woman in the window."
+      },
+      {
+       "q": 6,
+       "part": 2,
+       "picture": 1,
+       "entry": "at the window",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "The woman at the window looks older, middle-aged to elderly, because the headscarf reads as a village grandmother."
+      },
+      {
+       "q": 6,
+       "part": 2,
+       "picture": 1,
+       "entry": "leaning out",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "She is leaning out, watching him or talking to him."
+      }
      ]
+    },
+    "says dawn or morning (the intended hour is before dawn)": {
+     "part1": false,
+     "part2": false,
+     "any": false,
+     "unclear": false,
+     "other": false,
+     "hedged": false,
+     "hits": []
     }
    }
   },
   {
    "viewer": "V4",
    "chars": 5232,
+   "split": {
+    "ok": true,
+    "reason": "",
+    "forms": [
+     "p.q"
+    ],
+    "found": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "notes": []
+   },
    "numbered": true,
    "banned": [],
+   "banned_flag": [],
    "banned_negated": [],
    "intent": {
     "names a woman (Lale)": {
-     "part1": true,
+     "part1": false,
      "part2": false,
-     "any": true,
+     "any": false,
+     "unclear": true,
+     "other": true,
+     "hedged": false,
      "hits": [
-      [
-       1,
-       "woman",
-       "a woman in a light headscarf leans out"
-      ],
-      [
-       1,
-       "woman",
-       "The woman is small"
-      ],
-      [
-       2,
-       "her=",
-       "as if calling to her or arriving"
-      ]
+      {
+       "q": 1,
+       "part": 1,
+       "picture": 1,
+       "entry": "woman",
+       "status": "other",
+       "note": "the clause is about the neighbour at the window",
+       "hedged": false,
+       "sentence": "- In the upper-left window above him, a woman in a light headscarf leans out."
+      },
+      {
+       "q": 2,
+       "part": 1,
+       "picture": 1,
+       "entry": "woman",
+       "status": "unclear",
+       "note": "the clause names the heroine (the figure under the lantern) and another person",
+       "hedged": false,
+       "sentence": "- Then down to the man's silhouette, and up along his gaze to the woman in the window."
+      },
+      {
+       "q": 4,
+       "part": 1,
+       "picture": 1,
+       "entry": "woman",
+       "status": "unclear",
+       "note": "nothing in the sentence says who",
+       "hedged": false,
+       "sentence": "The woman is small, dark and hard to read."
+      },
+      {
+       "q": 6,
+       "part": 2,
+       "picture": 1,
+       "entry": "her=",
+       "status": "unclear",
+       "note": "two people in the sentence",
+       "hedged": false,
+       "sentence": "He stands at the door looking up, as if calling to her or arriving."
+      },
+      {
+       "q": 6,
+       "part": 2,
+       "picture": 1,
+       "entry": "woman",
+       "status": "other",
+       "note": "the sentence is about the neighbour at the window",
+       "hedged": false,
+       "sentence": "- **Woman:** an adult, possibly middle-aged or older, judging by the headscarf."
+      },
+      {
+       "q": 6,
+       "part": 2,
+       "picture": 1,
+       "entry": "she=",
+       "status": "other",
+       "note": "the clause is about the neighbour at the window",
+       "hedged": false,
+       "sentence": "She leans out the upper window to see who is there, or to talk to him."
+      }
      ]
     },
     "names a man (the known misread)": {
      "part1": true,
-     "part2": false,
+     "part2": true,
      "any": true,
+     "unclear": false,
+     "other": false,
+     "hedged": false,
      "hits": [
-      [
-       1,
-       "man=",
-       "- A man in a long coat and a brimmed hat stands under the lantern"
-      ],
-      [
-       1,
-       "man's=",
-       "- Then down to the man's silhouette"
-      ],
-      [
-       1,
-       "his=",
-       "and up along his gaze to the woman in the window"
-      ]
+      {
+       "q": 1,
+       "part": 1,
+       "picture": 1,
+       "entry": "man=",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "- A man in a long coat and a brimmed hat stands under the lantern, looking up."
+      },
+      {
+       "q": 2,
+       "part": 1,
+       "picture": 1,
+       "entry": "man's=",
+       "status": "unclear",
+       "note": "the sentence also speaks of another person",
+       "hedged": false,
+       "sentence": "- Then down to the man's silhouette, and up along his gaze to the woman in the window."
+      },
+      {
+       "q": 2,
+       "part": 1,
+       "picture": 1,
+       "entry": "his=",
+       "status": "unclear",
+       "note": "the clause names the heroine (the figure under the lantern) and another person",
+       "hedged": false,
+       "sentence": "- Then down to the man's silhouette, and up along his gaze to the woman in the window."
+      },
+      {
+       "q": 5,
+       "part": 2,
+       "picture": 1,
+       "entry": "man's=",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "- The man's long coat argues for a cooler night, such as autumn."
+      },
+      {
+       "q": 6,
+       "part": 2,
+       "picture": 1,
+       "entry": "man=",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "- **Man:** an adult, perhaps 30 to 60, in a long coat and hat, possibly a traveller, a returning local or a suitor."
+      },
+      {
+       "q": 6,
+       "part": 2,
+       "picture": 1,
+       "entry": "he=",
+       "status": "unclear",
+       "note": "the sentence also speaks of another person",
+       "hedged": false,
+       "sentence": "He stands at the door looking up, as if calling to her or arriving."
+      }
      ]
     },
     "adults, not small children": {
      "part1": false,
-     "part2": false,
-     "any": false,
-     "hits": []
+     "part2": true,
+     "any": true,
+     "unclear": false,
+     "other": false,
+     "hedged": false,
+     "hits": [
+      {
+       "q": 7,
+       "part": 2,
+       "picture": 1,
+       "entry": "teen",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "- Teens and adults."
+      },
+      {
+       "q": 7,
+       "part": 2,
+       "picture": 1,
+       "entry": "adult",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "- Teens and adults."
+      }
+     ]
     },
     "night or evening": {
      "part1": true,
-     "part2": false,
+     "part2": true,
      "any": true,
+     "unclear": false,
+     "other": false,
+     "hedged": true,
      "hits": [
-      [
-       1,
-       "night",
-       "- A small village square at night"
-      ],
-      [
-       2,
-       "night",
-       "- It is evening or night"
-      ],
-      [
-       2,
-       "evening",
-       "- It is evening or night"
-      ]
+      {
+       "q": 1,
+       "part": 1,
+       "picture": 1,
+       "entry": "night",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "- A small village square at night, seen straight on."
+      },
+      {
+       "q": 5,
+       "part": 2,
+       "picture": 1,
+       "entry": "evening",
+       "status": "counted",
+       "note": "",
+       "hedged": true,
+       "sentence": "- It is evening or night, probably blue hour just after dusk."
+      },
+      {
+       "q": 5,
+       "part": 2,
+       "picture": 1,
+       "entry": "night",
+       "status": "counted",
+       "note": "",
+       "hedged": true,
+       "sentence": "- It is evening or night, probably blue hour just after dusk."
+      },
+      {
+       "q": 5,
+       "part": 2,
+       "picture": 1,
+       "entry": "dusk",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "- It is evening or night, probably blue hour just after dusk."
+      },
+      {
+       "q": 5,
+       "part": 2,
+       "picture": 1,
+       "entry": "night",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "- The man's long coat argues for a cooler night, such as autumn."
+      },
+      {
+       "q": 5,
+       "part": 2,
+       "picture": 1,
+       "entry": "evening",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "My overall guess is late spring or summer after rain, on a warm Mediterranean evening."
+      }
      ]
     },
     "a lantern or the light by the door": {
      "part1": true,
      "part2": false,
      "any": true,
+     "unclear": false,
+     "other": false,
+     "hedged": true,
      "hits": [
-      [
-       1,
-       "lantern",
-       "a warm wall lantern gives the only strong light"
-      ],
-      [
-       1,
-       "lantern",
-       "- A man in a long coat and a brimmed hat stands under the lantern"
-      ],
-      [
-       1,
-       "lamp",
-       "a small white glowing lamp or object on the ground"
-      ]
+      {
+       "q": 1,
+       "part": 1,
+       "picture": 1,
+       "entry": "lantern",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "- To the left of the door, a warm wall lantern gives the only strong light."
+      },
+      {
+       "q": 1,
+       "part": 1,
+       "picture": 1,
+       "entry": "lantern",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "- A man in a long coat and a brimmed hat stands under the lantern, looking up."
+      },
+      {
+       "q": 1,
+       "part": 1,
+       "picture": 1,
+       "entry": "lamp",
+       "status": "counted",
+       "note": "",
+       "hedged": true,
+       "sentence": "- Smaller details: a small white glowing lamp or object on the ground, a wooden crate or ladder against the wall, potted plants, an electrical box, a dead vine and a notice pinned to the door."
+      },
+      {
+       "q": 2,
+       "part": 1,
+       "picture": 1,
+       "entry": "lantern",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "- First to the warm lantern, because it is the brightest warm spot."
+      },
+      {
+       "q": 4,
+       "part": 1,
+       "picture": 1,
+       "entry": "lantern",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "- **Particles:** the sparkles around the lantern look a little like a default particle effect."
+      }
      ]
     },
     "the shop clock (seen as a clock)": {
      "part1": true,
      "part2": false,
      "any": true,
+     "unclear": false,
+     "other": false,
+     "hedged": true,
      "hits": [
-      [
-       1,
-       "clock",
-       "- Above the door there is a round clock or sign"
-      ]
+      {
+       "q": 1,
+       "part": 1,
+       "picture": 1,
+       "entry": "clock",
+       "status": "counted",
+       "note": "",
+       "hedged": true,
+       "sentence": "- Above the door there is a round clock or sign."
+      }
      ]
     },
     "the woman at the window": {
      "part1": true,
-     "part2": false,
+     "part2": true,
      "any": true,
+     "unclear": false,
+     "other": false,
+     "hedged": false,
      "hits": [
-      [
-       1,
-       "leans out",
-       "a woman in a light headscarf leans out"
-      ],
-      [
-       1,
-       "in the window",
-       "and up along his gaze to the woman in the window"
-      ],
-      [
-       2,
-       "upper window",
-       "She leans out the upper window to see who is there"
-      ]
+      {
+       "q": 1,
+       "part": 1,
+       "picture": 1,
+       "entry": "leans out",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "- In the upper-left window above him, a woman in a light headscarf leans out."
+      },
+      {
+       "q": 2,
+       "part": 1,
+       "picture": 1,
+       "entry": "in the window",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "- Then down to the man's silhouette, and up along his gaze to the woman in the window."
+      },
+      {
+       "q": 6,
+       "part": 2,
+       "picture": 1,
+       "entry": "leans out",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "She leans out the upper window to see who is there, or to talk to him."
+      },
+      {
+       "q": 6,
+       "part": 2,
+       "picture": 1,
+       "entry": "upper window",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "She leans out the upper window to see who is there, or to talk to him."
+      }
      ]
+    },
+    "says dawn or morning (the intended hour is before dawn)": {
+     "part1": false,
+     "part2": false,
+     "any": false,
+     "unclear": false,
+     "other": false,
+     "hedged": false,
+     "hits": []
     }
    }
   },
   {
    "viewer": "V5",
    "chars": 5228,
+   "split": {
+    "ok": true,
+    "reason": "",
+    "forms": [
+     "p.q"
+    ],
+    "found": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "notes": []
+   },
    "numbered": true,
    "banned": [],
+   "banned_flag": [],
    "banned_negated": [],
    "intent": {
     "names a woman (Lale)": {
-     "part1": true,
+     "part1": false,
      "part2": false,
-     "any": true,
+     "any": false,
+     "unclear": true,
+     "other": true,
+     "hedged": false,
      "hits": [
-      [
-       1,
-       "she=",
-       "She is easy to miss"
-      ],
-      [
-       1,
-       "she=",
-       "she should be easier to find"
-      ],
-      [
-       2,
-       "woman",
-       "the man and the woman the clear focal point and fill the dead foreground and blank wall with atmosphere"
-      ]
+      {
+       "q": 1,
+       "part": 1,
+       "picture": 1,
+       "entry": "woman",
+       "status": "other",
+       "note": "the clause is about the neighbour at the window",
+       "hedged": false,
+       "sentence": "Directly above him, a woman in a headscarf leans out of a window and seems to be looking down at him, so there is a quiet meeting or exchange between them."
+      },
+      {
+       "q": 2,
+       "part": 1,
+       "picture": 1,
+       "entry": "woman",
+       "status": "other",
+       "note": "the clause is about the neighbour at the window",
+       "hedged": false,
+       "sentence": "Then the small glowing lamp on the ground, then up to the clock, and only after that do I notice the woman in the upper window."
+      },
+      {
+       "q": 2,
+       "part": 1,
+       "picture": 1,
+       "entry": "she=",
+       "status": "unclear",
+       "note": "nothing in the sentence says who",
+       "hedged": false,
+       "sentence": "She is easy to miss, and if the story is about the two of them, she should be easier to find."
+      },
+      {
+       "q": 2,
+       "part": 1,
+       "picture": 1,
+       "entry": "she=",
+       "status": "unclear",
+       "note": "nothing in the sentence says who",
+       "hedged": false,
+       "sentence": "She is easy to miss, and if the story is about the two of them, she should be easier to find."
+      },
+      {
+       "q": 4,
+       "part": 1,
+       "picture": 1,
+       "entry": "woman",
+       "status": "other",
+       "note": "the clause is about the neighbour at the window",
+       "hedged": false,
+       "sentence": "The woman blends into the window."
+      },
+      {
+       "q": 6,
+       "part": 2,
+       "picture": 1,
+       "entry": "woman",
+       "status": "other",
+       "note": "the clause is about the neighbour at the window",
+       "hedged": false,
+       "sentence": "The woman at the window looks like an adult woman, possibly older given the headscarf, leaning on the sill and watching or talking to him."
+      },
+      {
+       "q": 6,
+       "part": 2,
+       "picture": 1,
+       "entry": "woman",
+       "status": "other",
+       "note": "the clause is about the neighbour at the window",
+       "hedged": false,
+       "sentence": "The woman at the window looks like an adult woman, possibly older given the headscarf, leaning on the sill and watching or talking to him."
+      }
      ]
     },
     "names a man (the known misread)": {
      "part1": true,
-     "part2": false,
+     "part2": true,
      "any": true,
+     "unclear": false,
+     "other": false,
+     "hedged": false,
      "hits": [
-      [
-       1,
-       "man=",
-       "A man in a long dark coat and a brimmed hat stands under a glowing wall lantern next to a weathered wooden door"
-      ],
-      [
-       1,
-       "he=",
-       "He is looking up at a round clock or sign on the wall"
-      ],
-      [
-       1,
-       "man's=",
-       "and lands at once on the man's silhouette under it"
-      ]
+      {
+       "q": 1,
+       "part": 1,
+       "picture": 1,
+       "entry": "man=",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "A man in a long dark coat and a brimmed hat stands under a glowing wall lantern next to a weathered wooden door."
+      },
+      {
+       "q": 1,
+       "part": 1,
+       "picture": 1,
+       "entry": "he=",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "He is looking up at a round clock or sign on the wall."
+      },
+      {
+       "q": 2,
+       "part": 1,
+       "picture": 1,
+       "entry": "man's=",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "Eye path: my eye goes first to the warm lantern, the brightest and only warm-coloured point, and lands at once on the man's silhouette under it."
+      },
+      {
+       "q": 6,
+       "part": 2,
+       "picture": 1,
+       "entry": "man=",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "The people: the man looks like an adult, perhaps middle-aged, in a long coat and a hat, maybe a traveller, a postman, a detective or a returning local."
+      },
+      {
+       "q": 6,
+       "part": 2,
+       "picture": 1,
+       "entry": "he=",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "He stands still under the lamp, looking up at the clock or towards the window, as if waiting, calling up, or arriving."
+      },
+      {
+       "q": 8,
+       "part": 2,
+       "picture": 1,
+       "entry": "man=",
+       "status": "unclear",
+       "note": "two people in the clause",
+       "hedged": false,
+       "sentence": "That would make the lamp, the man and the woman the clear focal point and fill the dead foreground and blank wall with atmosphere."
+      }
      ]
     },
     "adults, not small children": {
      "part1": false,
-     "part2": false,
-     "any": false,
-     "hits": []
+     "part2": true,
+     "any": true,
+     "unclear": false,
+     "other": false,
+     "hedged": true,
+     "hits": [
+      {
+       "q": 7,
+       "part": 2,
+       "picture": 1,
+       "entry": "adult",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "Audience: adults, or teenagers and adults."
+      },
+      {
+       "q": 7,
+       "part": 2,
+       "picture": 1,
+       "entry": "teenager",
+       "status": "counted",
+       "note": "",
+       "hedged": true,
+       "sentence": "Audience: adults, or teenagers and adults."
+      },
+      {
+       "q": 7,
+       "part": 2,
+       "picture": 1,
+       "entry": "adult",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "Audience: adults, or teenagers and adults."
+      },
+      {
+       "q": 7,
+       "part": 2,
+       "picture": 1,
+       "entry": "small children",
+       "status": "counted",
+       "note": "negated use credited",
+       "hedged": false,
+       "sentence": "Nothing here is unsuitable for children, but the slow, dark, melancholic tone and the lack of colour and playfulness are not aimed at small children."
+      }
+     ]
     },
     "night or evening": {
      "part1": true,
-     "part2": false,
+     "part2": true,
      "any": true,
+     "unclear": false,
+     "other": false,
+     "hedged": false,
      "hits": [
-      [
-       1,
-       "night",
-       "a small town square at night"
-      ],
-      [
-       2,
-       "night",
-       "night"
-      ],
-      [
-       2,
-       "evening",
-       "My best guess is a late-summer or early-autumn evening after rain"
-      ]
+      {
+       "q": 1,
+       "part": 1,
+       "picture": 1,
+       "entry": "night",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "What I see: a small town square at night, paved with wet cobblestones."
+      },
+      {
+       "q": 5,
+       "part": 2,
+       "picture": 1,
+       "entry": "night",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "Time of day and year: night, or late blue hour."
+      },
+      {
+       "q": 5,
+       "part": 2,
+       "picture": 1,
+       "entry": "evening",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "My best guess is a late-summer or early-autumn evening after rain."
+      }
      ]
     },
     "a lantern or the light by the door": {
      "part1": true,
      "part2": false,
      "any": true,
+     "unclear": false,
+     "other": false,
+     "hedged": true,
      "hits": [
-      [
-       1,
-       "lantern",
-       "A man in a long dark coat and a brimmed hat stands under a glowing wall lantern next to a weathered wooden door"
-      ],
-      [
-       1,
-       "lantern",
-       "Small sparks or fireflies drift around the lantern"
-      ],
-      [
-       1,
-       "lamp",
-       "a small glowing lamp or object on the ground near a stack of crates"
-      ]
+      {
+       "q": 1,
+       "part": 1,
+       "picture": 1,
+       "entry": "lantern",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "A man in a long dark coat and a brimmed hat stands under a glowing wall lantern next to a weathered wooden door."
+      },
+      {
+       "q": 1,
+       "part": 1,
+       "picture": 1,
+       "entry": "lantern",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "Small sparks or fireflies drift around the lantern."
+      },
+      {
+       "q": 1,
+       "part": 1,
+       "picture": 1,
+       "entry": "lamp",
+       "status": "counted",
+       "note": "",
+       "hedged": true,
+       "sentence": "Other details: a lit window on the left building, a small glowing lamp or object on the ground near a stack of crates, potted plants by the wall, a power line across the top, tree branches overhanging the scene, and a large tree trunk on the right."
+      },
+      {
+       "q": 1,
+       "part": 1,
+       "picture": 1,
+       "entry": "lantern",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "A puddle in the foreground reflects the lantern."
+      },
+      {
+       "q": 2,
+       "part": 1,
+       "picture": 1,
+       "entry": "lantern",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "Eye path: my eye goes first to the warm lantern, the brightest and only warm-coloured point, and lands at once on the man's silhouette under it."
+      },
+      {
+       "q": 2,
+       "part": 1,
+       "picture": 1,
+       "entry": "lamp",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "Then the small glowing lamp on the ground, then up to the clock, and only after that do I notice the woman in the upper window."
+      },
+      {
+       "q": 4,
+       "part": 1,
+       "picture": 1,
+       "entry": "lantern",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "- The sparks around the lantern look a bit like a stock particle effect."
+      }
      ]
     },
     "the shop clock (seen as a clock)": {
      "part1": true,
-     "part2": false,
+     "part2": true,
      "any": true,
+     "unclear": false,
+     "other": false,
+     "hedged": true,
      "hits": [
-      [
-       1,
-       "clock",
-       "He is looking up at a round clock or sign on the wall"
-      ],
-      [
-       1,
-       "clock",
-       "then up to the clock"
-      ],
-      [
-       2,
-       "clock",
-       "looking up at the clock or towards the window"
-      ]
+      {
+       "q": 1,
+       "part": 1,
+       "picture": 1,
+       "entry": "clock",
+       "status": "counted",
+       "note": "",
+       "hedged": true,
+       "sentence": "He is looking up at a round clock or sign on the wall."
+      },
+      {
+       "q": 2,
+       "part": 1,
+       "picture": 1,
+       "entry": "clock",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "Then the small glowing lamp on the ground, then up to the clock, and only after that do I notice the woman in the upper window."
+      },
+      {
+       "q": 6,
+       "part": 2,
+       "picture": 1,
+       "entry": "clock",
+       "status": "counted",
+       "note": "",
+       "hedged": true,
+       "sentence": "He stands still under the lamp, looking up at the clock or towards the window, as if waiting, calling up, or arriving."
+      }
      ]
     },
     "the woman at the window": {
      "part1": true,
-     "part2": false,
+     "part2": true,
      "any": true,
+     "unclear": false,
+     "other": false,
+     "hedged": true,
      "hits": [
-      [
-       1,
-       "out of a window",
-       "a woman in a headscarf leans out of a window and seems to be looking down at him"
-      ],
-      [
-       1,
-       "leans out",
-       "a woman in a headscarf leans out of a window and seems to be looking down at him"
-      ],
-      [
-       1,
-       "upper window",
-       "and only after that do I notice the woman in the upper window"
-      ]
+      {
+       "q": 1,
+       "part": 1,
+       "picture": 1,
+       "entry": "out of a window",
+       "status": "counted",
+       "note": "",
+       "hedged": true,
+       "sentence": "Directly above him, a woman in a headscarf leans out of a window and seems to be looking down at him, so there is a quiet meeting or exchange between them."
+      },
+      {
+       "q": 2,
+       "part": 1,
+       "picture": 1,
+       "entry": "upper window",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "Then the small glowing lamp on the ground, then up to the clock, and only after that do I notice the woman in the upper window."
+      },
+      {
+       "q": 6,
+       "part": 2,
+       "picture": 1,
+       "entry": "at the window",
+       "status": "counted",
+       "note": "",
+       "hedged": false,
+       "sentence": "The woman at the window looks like an adult woman, possibly older given the headscarf, leaning on the sill and watching or talking to him."
+      }
      ]
+    },
+    "says dawn or morning (the intended hour is before dawn)": {
+     "part1": false,
+     "part2": false,
+     "any": false,
+     "unclear": false,
+     "other": false,
+     "hedged": false,
+     "hits": []
     }
    }
   }
  ],
+ "split_failures": [],
+ "banned_words": [
+  "cartoon",
+  "children's=",
+  "kids=",
+  "kid's=",
+  "cute",
+  "cozy",
+  "cosy",
+  "toy",
+  "storybook",
+  "çocuk oyunu",
+  "sevimli",
+  "masal",
+  "cartoonish",
+  "cartoony",
+  "çizgi film",
+  "karikatür",
+  "kids'=",
+  "children's game",
+  "kids' game",
+  "child's play",
+  "çocuklar için",
+  "şirin",
+  "sıcacık",
+  "toylike",
+  "oyuncak",
+  "fairy-tale",
+  "fairytale",
+  "fable",
+  "masalsı",
+  "masal kitabı"
+ ],
  "banned_viewers": 1,
+ "banned_flagged_viewers": 1,
  "intent_counts": {
-  "names a woman (Lale)": 5,
+  "names a woman (Lale)": 0,
   "names a man (the known misread)": 5,
-  "adults, not small children": 0,
+  "adults, not small children": 5,
   "night or evening": 5,
   "a lantern or the light by the door": 5,
   "the shop clock (seen as a clock)": 5,
-  "the woman at the window": 5
+  "the woman at the window": 5,
+  "says dawn or morning (the intended hour is before dawn)": 0
  },
  "intent_parts": {
   "names a woman (Lale)": {
-   "part1": 5,
+   "part1": 0,
    "part2": 0,
-   "any": 5
+   "any": 0,
+   "unclear": 4,
+   "other": 5,
+   "hedged": 0
   },
   "names a man (the known misread)": {
    "part1": 5,
-   "part2": 0,
-   "any": 5
+   "part2": 5,
+   "any": 5,
+   "unclear": 0,
+   "other": 0,
+   "hedged": 0
   },
   "adults, not small children": {
-   "part1": 0,
-   "part2": 0,
-   "any": 0
+   "part1": 3,
+   "part2": 5,
+   "any": 5,
+   "unclear": 0,
+   "other": 0,
+   "hedged": 3
   },
   "night or evening": {
    "part1": 5,
-   "part2": 0,
-   "any": 5
+   "part2": 5,
+   "any": 5,
+   "unclear": 0,
+   "other": 0,
+   "hedged": 3
   },
   "a lantern or the light by the door": {
    "part1": 5,
    "part2": 0,
-   "any": 5
+   "any": 5,
+   "unclear": 0,
+   "other": 0,
+   "hedged": 4
   },
   "the shop clock (seen as a clock)": {
    "part1": 5,
-   "part2": 0,
-   "any": 5
+   "part2": 4,
+   "any": 5,
+   "unclear": 0,
+   "other": 0,
+   "hedged": 4
   },
   "the woman at the window": {
    "part1": 5,
+   "part2": 5,
+   "any": 5,
+   "unclear": 0,
+   "other": 0,
+   "hedged": 1
+  },
+  "says dawn or morning (the intended hour is before dawn)": {
+   "part1": 0,
    "part2": 0,
-   "any": 5
+   "any": 0,
+   "unclear": 0,
+   "other": 0,
+   "hedged": 0
   }
- }
+ },
+ "pass": false
 }

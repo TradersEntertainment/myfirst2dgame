@@ -1,0 +1,46 @@
+{
+ "discipline": "fx",
+ "folder": "/tmp/v44f450",
+ "viewers": 5,
+ "pictures": {
+  "1": {
+   "source": "../previews/fx/flame/blind/sheet_night_a.png",
+   "label": "sheet_night_a.png"
+  },
+  "2": {
+   "source": "../previews/fx/flame/blind/sheet_day_a.png",
+   "label": "sheet_day_a.png"
+  },
+  "3": {
+   "source": "../previews/fx/flame/blind/sheet_night_b.png",
+   "label": "sheet_night_b.png"
+  },
+  "4": {
+   "source": "../previews/fx/flame/blind/sheet_day_b.png",
+   "label": "sheet_day_b.png"
+  }
+ },
+ "command": "python -m judge blind prepare --discipline fx --item ../previews/fx/flame/blind/sheet_night_a.png --item ../previews/fx/flame/blind/sheet_day_a.png --item ../previews/fx/flame/blind/sheet_night_b.png --item ../previews/fx/flame/blind/sheet_day_b.png --viewers 5 --results ../previews/fx/flame/blind/round1",
+ "banned": [
+  "fireflies",
+  "firefly",
+  "ateş böceği",
+  "magic",
+  "magical",
+  "sihir",
+  "sihirli",
+  "büyü",
+  "büyülü",
+  "glitter",
+  "glittery",
+  "simli",
+  "sim=",
+  "sparkle",
+  "sparkly",
+  "pırıltı",
+  "pırıl pırıl",
+  "fairy",
+  "peri"
+ ],
+ "intent": {}
+}

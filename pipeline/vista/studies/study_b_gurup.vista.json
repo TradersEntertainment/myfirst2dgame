@@ -106,7 +106,7 @@
   {
    "height": 7500,
    "cover": 0.22,
-   "density": 6.0,
+   "density": 7.0,
    "scale_along": 26000,
    "scale_across": 1500,
    "wind_to_deg": 232,
@@ -118,7 +118,7 @@
     290
    ],
    "octaves": 4,
-   "min_rel": 1.08
+   "min_rel": 1.22
   },
   {
    "height": 1500,
@@ -135,7 +135,7 @@
     225,
     275
    ],
-   "min_rel": 1.08
+   "min_rel": 1.12
   }
  ],
  "boats": [],
@@ -513,6 +513,10 @@
     "px": 1.5,
     "dL": 0.1,
     "rgb": "#E7B98C"
+   },
+   "flatten_below": {
+    "z": 174.3,
+    "keep": 0.08
    }
   }
  },
@@ -521,15 +525,16 @@
    "glow": "#FFD692",
    "hsun": "#FFBF88",
    "disc": "#FFF1D0",
-   "core_deg": 1.5,
-   "fall_deg": 7.0,
-   "core": 0.85,
+   "core_deg": 0.7,
+   "fall_deg": 6.0,
+   "core": 0.75,
    "fall": 0.5,
    "band": 0.55,
    "band_deg": 3.0,
    "band_az": 30.0,
    "flatten": 0.82,
-   "note": "a grade the sky dome does not compute (forward-scatter aureole); W-table hSun/glow swatches; disc pale #FFF1D0 - no smoke or dust named this evening"
+   "note": "a grade the sky dome does not compute (forward-scatter aureole); W-table hSun/glow swatches; disc pale #FFF1D0 - no smoke or dust named this evening",
+   "elong": 1.8
   },
   "sea": {
    "ratio": 0.86,

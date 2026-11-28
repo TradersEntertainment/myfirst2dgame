@@ -115,6 +115,14 @@ director decides, and the decision goes to the hour-band-access package (gap pla
    strangers could do: telling the two sides of the day apart (5/5 night in day).
 The cost: +2 rules (R12 cell, R27 near miss; R22 öbür yarı is a convenience) and a readout that must work.
 
+**The judge kit's numbers on the glass colours** (`python -m judge ux bands`, run 2026-11-28): the three morning
+bands are far apart as colours (ΔE00 lavender–rose 24.3, lavender–white-gold 49.5, rose–white-gold 38.7 for normal
+vision; the closest, rose–white-gold, is 16.2 for deutan), so the band grain's weakness is **not** legibility but the
+answer collapsing to three. The kit **fails U-5 on the side of the day**: the closest cross-side pair is lavender
+(before dawn) against blue (blue hour), ΔE00 12.8 normal, **4.5 protan**, 7.2 deutan (threshold 15 [P]). Under the
+numeral grain the glass colour carries exactly that job (which lap), so this failure is the hour-band-access
+package's first fix, before or with the grain decision; the rim glyph's position does not depend on it.
+
 **What the picture and the carried-hour readout must then show (the spec handed to hour-band-access):**
 - **At the door, diegetic:** after civil dusk Sabri's door lamp crown throws its numeral (Roman, in spots of light a
   metre across) on the wall above the door (R16.1). By day the pierced crown is readable within 2 m.

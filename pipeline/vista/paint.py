@@ -218,6 +218,15 @@ def layer_extras(disp, A, g, ctx):
             wall = np.clip((0.5 - np.abs(ctx['n'][..., 2])) / 0.3, 0, 1)
             f = _smooth(acc['r'], acc['r'] * 0.6, d) * wall * m * (ctx['alb'] @ LUM > 0.3)
             lb[..., 0] = lb[..., 0] * (1 - f) + acc['L'] * f
+    # everything of this layer below a level (e.g. the roofs just under the parapet) joins the mass
+    # behind it at one value (critique 2026-11-28: pale chimney stacks read as a city skyline)
+    fb = g.get('flatten_below')
+    if fb and fb.get('L') is not None:
+        lb = L()
+        low = (ctx['pos'][..., 2] < fb['z']) & m
+        lb[..., 0] = np.where(low, fb['L'] + fb.get('keep', 0.08) * (lb[..., 0] - fb['L']), lb[..., 0])
+        lb[..., 1] = np.where(low, lb[..., 1] * 0.6, lb[..., 1])
+        lb[..., 2] = np.where(low, lb[..., 2] * 0.6, lb[..., 2])
     # vegetation hue clamp: olive (evergreen) grey-green, never ochre
     vg = g.get('veg')
     if vg:

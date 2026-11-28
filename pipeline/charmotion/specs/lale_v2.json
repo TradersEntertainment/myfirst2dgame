@@ -1,0 +1,278 @@
+{
+ "format": "charmotion-spec/1",
+ "id": "lale_v2",
+ "about": "lale-body part B (2026-11-28): the draft figure's joints (same 80 + 29 + pole) with the springs TUNED TO THE DESIGN on the scratch prototype of the core requests (docs/design/anim/core_requests.md R1-R8). Values marked 'needs' only mean what they say once the core has that request; on today's core the table below is NOT enough (see springs._source). Never writes into the game's Data folder: always run with --tag (data mirror under out_dir).",
+ "source": "pipeline/_explore/tripo_test3/chr_lale/rigged.glb",
+ "height": 1.66,
+ "out_dir": "/tmp/sunturn-charmotion/lale_v2",
+ "rig_json": "/tmp/sunturn-charmotion/lale_v2/v2/data/rigs/lale_v2.json",
+ "clips_json": "/tmp/sunturn-charmotion/lale_v2/v2/data/clips/lale_v2.json",
+ "hair": {
+  "bun": "kept: the generator's nape knot becomes the place the doubled braid is tied (the loop hangs from under it)",
+  "braid": {
+   "bones": 4,
+   "bone_length": 0.065,
+   "width": 0.04,
+   "loop_gap": 0.026,
+   "clearance": 0.012
+  },
+  "strands": {
+   "bones": 2,
+   "use_generated_strands": true
+  }
+ },
+ "coat": {
+  "panels": {
+   "fl": 35,
+   "bl": 145,
+   "fr": -35,
+   "br": -145
+  },
+  "joint_heights": [
+   0.88,
+   0.755,
+   0.63,
+   0.505
+  ],
+  "hip_line": [
+   0.86,
+   0.93
+  ],
+  "leg_cut_height": 0.585,
+  "leg_radius": 0.072,
+  "vent_top": 0.7,
+  "front_soft_deg": 14,
+  "smooth_iterations": 8,
+  "repair_legs": true,
+  "knee_cut": 0.42
+ },
+ "bag": {
+  "hip_side": "left",
+  "size": [
+   0.3,
+   0.23,
+   0.07
+  ],
+  "centre_y": 0.8,
+  "back_offset": 0.05,
+  "evening": false
+ },
+ "astrolabe": {
+  "diameter": 0.15,
+  "chain": 0.12,
+  "centre_y": 0.84
+ },
+ "pole": {
+  "length": 1.8,
+  "butt_d": 0.03,
+  "head_d": 0.026,
+  "head_len": 0.22,
+  "rest_grip_from_butt": 1.0
+ },
+ "springs": {
+  "_source": "Tuned 2026-11-28 by lale-body on st_motion_dump_v2 (the core's st_anim.cpp with step_springs replaced by the prototype of core_requests R1-R6; scratch only). Measured with the judge kit's motion functions (pipeline/judge/motion.py) on the step test (2 m/s for 0.6 s, stop in 0.07 s) and the steady 1.4 m/s test. stiffness = omega^2 of the FIRST bone; the damped frequency is lower than sqrt(k)/2pi by sqrt(1-zeta^2) and by the coupling of the chain, so k is found by measurement, not by formula. needs.k_taper / damp_taper / lim_taper: node i uses k*k_taper^i, zeta*damp_taper^i, limit*lim_taper^i (R3). needs.collide: capsule group (R4). The draft's LALE values are kept as lale_*.",
+  "braid": {
+   "f": 0.9,
+   "stiffness": 44.4,
+   "damping": 0.45,
+   "gravity": 0.3,
+   "limit": 25,
+   "wind": 0.05,
+   "needs": {
+    "k_taper": 12,
+    "damp_taper": 2.6,
+    "lim_taper": 0.4,
+    "collide": "back"
+   },
+   "why": "a pendulum about the tie: the first bone swings, the three below follow it nearly rigid (bend 0.67); gravity 0.3 because the loop's first bone runs almost horizontal from the tie and a bigger gravity sags it onto its limit",
+   "lale_stiffness": 32,
+   "lale_damping": 0.35,
+   "lale_limit": 30
+  },
+  "strand_l": {
+   "f": 2.2,
+   "stiffness": 121.2,
+   "damping": 0.75,
+   "gravity": 0.3,
+   "limit": 25,
+   "wind": 0.25,
+   "needs": {
+    "k_taper": 2
+   },
+   "game_distance_limit": 12
+  },
+  "strand_r": {
+   "f": 2.2,
+   "stiffness": 121.2,
+   "damping": 0.75,
+   "gravity": 0.3,
+   "limit": 25,
+   "wind": 0.25,
+   "needs": {
+    "k_taper": 2
+   },
+   "game_distance_limit": 12
+  },
+  "coat_fl": {
+   "f": 1.1,
+   "stiffness": 40.5,
+   "damping": 0.55,
+   "gravity": 1.3,
+   "limit": 14,
+   "wind": 0.12,
+   "needs": {
+    "k_taper": 4,
+    "damp_taper": 1.6,
+    "lim_taper": 0.7,
+    "collide": "legs"
+   },
+   "why": "the coin hem: 0.85 x the front stiffness (1.1 Hz against 1.2), gravity 1.3: heavier and late",
+   "lale_stiffness": 48,
+   "lale_damping": 0.5,
+   "lale_limit": 25
+  },
+  "coat_fr": {
+   "f": 1.2,
+   "stiffness": 58.9,
+   "damping": 0.55,
+   "gravity": 1.0,
+   "limit": 14,
+   "wind": 0.14,
+   "needs": {
+    "k_taper": 4,
+    "damp_taper": 1.6,
+    "lim_taper": 0.7,
+    "collide": "legs"
+   },
+   "lale_stiffness": 57,
+   "lale_damping": 0.5,
+   "lale_limit": 25
+  },
+  "coat_bl": {
+   "f": 1.4,
+   "stiffness": 93.2,
+   "damping": 0.55,
+   "gravity": 1.0,
+   "limit": 14,
+   "wind": 0.16,
+   "needs": {
+    "k_taper": 4,
+    "damp_taper": 1.6,
+    "lim_taper": 0.7,
+    "collide": "legs"
+   },
+   "lale_stiffness": 77,
+   "lale_damping": 0.5,
+   "lale_limit": 25
+  },
+  "coat_br": {
+   "f": 1.4,
+   "stiffness": 89.2,
+   "damping": 0.55,
+   "gravity": 1.0,
+   "limit": 14,
+   "wind": 0.16,
+   "needs": {
+    "k_taper": 4,
+    "damp_taper": 1.6,
+    "lim_taper": 0.7,
+    "collide": "legs"
+   },
+   "lale_stiffness": 77,
+   "lale_damping": 0.5,
+   "lale_limit": 25
+  },
+  "bag": {
+   "f": 1.0,
+   "stiffness": 20.4,
+   "damping": 0.55,
+   "gravity": 0.6,
+   "limit": 15,
+   "wind": 0.03,
+   "needs": {
+    "k_taper": 4,
+    "damp_taper": 1.6
+   },
+   "why": "a thud, not a bounce (morning only)"
+  },
+  "astro": {
+   "f": 1.6,
+   "stiffness": 105.8,
+   "damping": 0.45,
+   "gravity": 1.0,
+   "limit": 20,
+   "wind": 0.02,
+   "needs": {
+    "k_taper": 4
+   },
+   "game_distance_limit": 10
+  },
+  "watch": {
+   "f": 3.0,
+   "stiffness": 505.6,
+   "damping": 0.6,
+   "gravity": 1.0,
+   "limit": 15,
+   "wind": 0.0,
+   "game_distance": "rigid (no chain) at the game camera; this chain only in close shots",
+   "why": "measured 3.00 Hz with no aliasing on the step test; the draft's 21.6 Hz reading came from the stuck limit clamp"
+  }
+ },
+ "spring_world": {
+  "_source": "the prototype switches that produced the numbers above (core_requests R1-R6); a chain's capsules are its 'needs.collide' group",
+  "limit_fix": true,
+  "air_drag_against_own_velocity": true,
+  "air_gravity_share": 0.8,
+  "ground_y": 0.01,
+  "capsules": {
+   "legs": [
+    [
+     "thigh_l",
+     "calf_l",
+     0.085,
+     0.2
+    ],
+    [
+     "calf_l",
+     "foot_l",
+     0.062,
+     0.0
+    ],
+    [
+     "thigh_r",
+     "calf_r",
+     0.085,
+     0.2
+    ],
+    [
+     "calf_r",
+     "foot_r",
+     0.062,
+     0.0
+    ]
+   ],
+   "back": [
+    [
+     "spine_03",
+     "spine_05",
+     0.135,
+     0.0
+    ],
+    [
+     "spine_05",
+     "neck_01",
+     0.12,
+     0.0
+    ],
+    [
+     "neck_01",
+     "head",
+     0.075,
+     0.0
+    ]
+   ]
+  },
+  "capsule_format": "[joint a, joint b, radius m, start fraction along a->b]: the thigh capsule starts 0.2 down the femur, where the hip line blends coat and thigh",
+  "wind_field": "one per space, m/s, from the space's data (DIRECTION_V2 one wind); zero indoors"
+ }
+}

@@ -55,7 +55,7 @@ BUS_STOP_X = 15.5
 POLE = ("fluor", 9.0, 1.2, 4.6)          # the slope's street lamp: a cold tube on a pole (SAATLI 2.3, 2004)
 
 BEATS = [
-    dict(id="CS01", act="P", story="P1-P2", date="2004-10-07", time="05:17", face="gece (tan öncesi)",
+    dict(id="CS01", sky_gain=0.9, act="P", story="P1-P2", date="2004-10-07", time="05:17", face="gece (tan öncesi)",
          title_tr="Varış, 05.17", title_en="Arrival, 05:17", camera="poster",
          pools=[("honey", LANTERN_X, LANTERN_Z, 60, 3.2), ("lavender", -2.6, 0.35, 10, 1.2)],
          practicals=[("bulb", BAKERY_DOOR_X + 1.5, 2.6, 1.6, 25)],
@@ -64,7 +64,7 @@ BEATS = [
          key_hex="#678CCF",
          feel_tr="Uyku ile uyanıklık arası; her şey bekliyor, yalnız onun feneri sıcak.",
          feel_en="Between sleep and waking; everything waits, only his lantern is warm."),
-    dict(id="CS02", act="P", story="Son Tur", date="2004-10-07", time="05:31", face="gece (tan öncesi)",
+    dict(id="CS02", sky_gain=0.7, act="P", story="Son Tur", date="2004-10-07", time="05:31", face="gece (tan öncesi)",
          title_tr="Son Tur: binilmeyen otobüs", title_en="Son Tur: the bus not taken", camera="game",
          pools=[("honey", b, 3.4, 22, 2.2) for b in BRACKETS] + [("honey", LANTERN_X, LANTERN_Z, 40, 3.0)],
          practicals=[("fluor", 21.0, -3.0, 1.9, 120), ("headlamp", 15.2, -3.0, 0.8, 300),
@@ -106,7 +106,7 @@ BEATS = [
          pools=[("lavender", BAKERY_DOOR_X - 1.1, 1.5, 1200, 2.6), ("night", BAKERY_DOOR_X + 1.1, 1.5, 1200, 2.6)],
          practicals=[],   # no electric light within reach of a seam (SAATLI V37); the pools are the only colour
          windows=(0.0, "none"), figures=[("lale", BAKERY_DOOR_X - 2.4, 1.6), ("karalti", BAKERY_DOOR_X + 1.6, 2.2)],
-         wall_L=0.14, sky_gain=0.6, mean_target=(0.28, 0.36), key="çevrilmiş gök, şafak / the turned sky, dawn", key_hex="#958EA2",
+         wall_L=0.14, sky_gain=0.45, mean_target=(0.28, 0.36), key="çevrilmiş gök, şafak / the turned sky, dawn", key_hex="#958EA2",
          feel_tr="Durgun bir ürperti: iki ışık eşikte değiyor, un tozu havada asılı.",
          feel_en="A still shiver: two lights touch at the threshold, flour dust hangs in the air."),
     dict(id="CS07", act="I", story="4.1 / 5.1", date="2004-10-10", time="08:35", face="sabah",
@@ -129,12 +129,12 @@ BEATS = [
          key_hex="#887B8C",
          feel_tr="Komik ve sıcak: kızgın yağ, kalabalık, iki dondurma borcu.",
          feel_en="Funny and warm: hot oil, a crowd, two ice creams owed."),
-    dict(id="CS09", act="I", story="10.1 (Hayri's patrol)", date="2004-10-14", time="00:05", face="gece yarısı",
+    dict(id="CS09", sky_gain=0.75, act="I", story="10.1 (Hayri's patrol)", date="2004-10-14", time="00:05", face="gece yarısı",
          title_tr="Devriye, 24.00: bekçinin yeşili", title_en="The patrol, 24:00: the watchman's green", camera="game",
          pools=[("night", -2.4, 1.55, 40, 2.4), ("rose", SHOP_LAMP_X, 2.6, 220, 2.8)],
          practicals=[POLE + (35,)],
          windows=(0.02, "warm"), figures=[("lale", -2.0, 1.4), ("karalti", -6.5, 2.4)],
-         wall_L=0.09, mean_target=(0.12, 0.17), key="Hayri'nin yeşil feneri / Hayri's green lantern (24:00)",
+         wall_L=0.09, mean_target=(0.14, 0.19), key="Hayri'nin yeşil feneri / Hayri's green lantern (24:00)",
          key_hex="#8AFFC8",
          feel_tr="En derin saat: yeni ay, kapalı panjurlar; elinde bir ölünün devriyesi, kapıda unutulmuş bir sabah.",
          feel_en="The deepest hour: new moon, shutters shut; a dead man's round in her hand, a morning left burning at a door."),
@@ -166,7 +166,7 @@ BEATS = [
          key_hex="#DFAB7F",
          feel_tr="Ağır ve doymuş: oyunun en yoğun rengi, en sessiz anı.",
          feel_en="Grave and saturated: the game's most intense colour, its quietest moment."),
-    dict(id="CS13", act="III", story="27.2", date="2004-10-31", time="05:17", face="gece (saatler geri)",
+    dict(id="CS13", sky_gain=0.75, act="III", story="27.2", date="2004-10-31", time="05:17", face="gece (saatler geri)",
          title_tr="Saatler geri: kuleden, durakta bir kız", title_en="Clocks back: from the belfry, a girl at the stop",
          camera="belfry",
          pools=[], practicals=[("bulb", BUS_STOP_X, -1.0, 2.45, 400)],
@@ -175,13 +175,13 @@ BEATS = [
          key_hex="#809FD7",
          feel_tr="Tekinsiz ve soğuk: oyunun en soğuk karesi; mutfaklarda sahur, aşağıda kendi on sekiz yaşı.",
          feel_en="Uncanny and cold: the coldest frame; sahur in the kitchens, below, her own eighteenth year."),
-    dict(id="CS14", act="III", story="39.3-39.5", date="2004-11-13", time="19:10", face="akşam (söndürme)",
+    dict(id="CS14", sky_gain=0.75, act="III", story="39.3-39.5", date="2004-11-13", time="19:10", face="akşam (söndürme)",
          title_tr="Feneri söndürme, 19.10", title_en="Putting out the lantern, 19:10", camera="game",
          # his lantern closing; two of Feride's five wedding lamps on their brackets (HOUSEHOLDS F1: 06.00 by the
          # bakery = rose, 20.00 lit from Cevdet's door = blue); seven door flames lit at the real sunset 17:00
          # (honey band 15:30-19:30) in the thresholds' niches (STORY 39.3)
          pools=[("honey", LANTERN_X, LANTERN_Z, 22, 1.8), ("rose", BAKERY_DOOR_X + 1.6, 3.0, 140, 3.0),
-                ("blue", 11.6, 3.0, 400, 3.4)],
+                ("blue", 11.6, 3.0, 900, 3.6)],
          practicals=[("flame", x, 2.95, 2.35, 3) for x in (-12.4, -8.8, -5.2, 2.2, 5.0, 8.6, 11.8)],
          windows=(0.04, "warm"), figures=[("lale", -0.9, 2.2)],
          wall_L=0.07, mean_target=(0.13, 0.18), key="onun feneri, kapanan / his lantern, closing", key_hex="#FFB347",
