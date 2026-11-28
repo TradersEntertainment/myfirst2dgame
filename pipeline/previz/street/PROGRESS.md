@@ -23,7 +23,13 @@ CODE (new module r3.py; render.py dress() + windows_and_lamps; post.py flame_col
 - [x] 7 right third: olive_front removed; whitewashed one-storey neighbour (x 8.1-12.2, front z 2.05); shop_goods.
 - [x] 8 cat v2_street_cat x1.4 in profile (x -2.95); tea glasses (dusk); bicycle under the arbor; washing on the roof.
 - [x] 9 loaf cat, pastel tins, wet strip, bar puddle removed.
-PASSES: (one line each below)
+PASSES: (one line each below; 960 x 540, 32 spp, ~45 s dusk / ~35 s arrival)
+- g01: stones + mountain in; mountain too high and pink, BAKKAL hidden (the grocer's board stands 0.6 m proud).
+- v01: small hours read; mountain moonlit white (-> mountain_gain 0.3), mercury pool blocked by the awning.
+- g02/v02: mountain blue with a rose summit; awning wound in at 05:17; tea glasses/bicycle were hidden (moved).
+- g03/v03: mercury pole at x 7.9 arm toward the camera; BAKKAL shows (pole in front of it -> moved to x 8.32).
+- g04/v04: dusk far haze lowered (first 0.32, far 0.56); baker's door spot added but at 1/9000 it was 4 % of
+  the moon -> bake_light per lighting (arrival 150k/420k W before the practical scale).
 
 ## ROUND 2 (art director's notes, 2026-11-28 afternoon) — DONE (finals, sheet, PC brief)
 The first finals are kept as `previews/street/passes/final1_gurup.jpg` / `final1_varis.jpg` (AD: dusk 5, arrival 3.5).

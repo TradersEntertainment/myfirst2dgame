@@ -42,11 +42,12 @@ LIGHTS = {
         lamps_on=True, windows='dusk', lantern=True,
         # aerial haze beyond z 10 (post.py): share at the first step and at the far town; toward the sky's low colour
         # round 3: no blur but the lens's own (soften 0); the mountain (index 5) takes its own share
-        haze=dict(d0=27.0, d1=35.0, first=0.42, far=0.66, d_far=230.0, to='sky', gain=0.45, desat=0.4, keep=0.6, soften=0.0,
+        haze=dict(d0=27.0, d1=35.0, first=0.32, far=0.56, d_far=230.0, to='sky', gain=0.42, desat=0.6, keep=0.6, soften=0.0,
                   mountain=0.5, mountain_to='#7E86A8'),
         # round 3: the summit's last rose light (a linked sun over an earth-shadow line; see build_scene)
         alpen=dict(dir=(262.0, 1.5), lux=1500.0, hex='#FF8A70', line=760.0),
         merc=(9000.0, 260.0),        # the mercury lamp: spot watts, lens nits
+        bake_light=(12000.0, 26000.0),   # the baker's door: area spill, spot down the steps (W)
         grade=dict(shadow='#2B2A3C', shadow_amt=0.10, high='#FFE9D2', high_amt=0.05, sat=0.95, contrast=1.06),
         # the painted sky (display sRGB): amber-rose low on the LEFT, a dusky violet-blue at the top right
         sky_paint=dict(low_left='#F1A782', low_right='#B49AAE', top_left='#8E8BB4', top_right='#46507F',
@@ -67,11 +68,12 @@ LIGHTS = {
         haze=dict(d0=27.0, d1=35.0, first=0.55, far=0.85, d_far=230.0, to='#343E52', gain=1.0, soften=0.0, keep=0.7,
                   mountain=0.25, mountain_gain=0.3),
         merc=(6000.0, 260.0),
+        bake_light=(150000.0, 300000.0),   # x practical_scale: the eye adapted to the moon sees his door as bright
         # round 3 (ruling 2): the moon gives values only; colour returns inside the flames' own contribution
         # (the 'flame' light group pass, Combined_flame): outside it saturation x sat, toward a silver tint
         colour=dict(sat=0.1, tint='#C3CDDC', tint_amt=0.5, gamma=0.7, blur=1.5),
         # round 3: dew and a thin low mist lying in the lane (by height above the street, from the depth pass)
-        mist=dict(hex='#66707E', amt=0.8, height=0.6, dist=8.0, glow=0.35),
+        mist=dict(hex='#66707E', amt=0.5, height=0.6, dist=8.0, glow=0.35),
         grade=dict(shadow='#141A26', shadow_amt=0.1, high='#F2F4FF', high_amt=0.03, sat=0.8, contrast=1.1),
         stars=dict(n=170, seed=3, gain=0.5, x_fade=(0.8, 1.0)),
         # the painted night: darkest at the upper left, a little lighter low toward the moon's side (round 3:
@@ -513,25 +515,37 @@ def windows_and_lamps(bpy, B, L, obs, fx, Lx, light):
     ld = bpy.data.lights.new('bake_spill', 'AREA')
     ld.shape = 'RECTANGLE'
     ld.size, ld.size_y = 0.9, 0.6
-    ld.energy = 7000.0
+    ld.energy = Lx['bake_light'][0]
     ld.color = srgb('#FFC27A')
     lo = bpy.data.objects.new('bake_spill', ld)
     bpy.context.scene.collection.objects.link(lo)
     dx_, dy_, dz_ = piece_xy('bakery', 0.05, 2.2)
     lo.location = B.S2B((dx_, dy_, zf - 0.35))
-    lo.rotation_euler = (math.radians(-58), 0, 0)
+    lo.rotation_euler = (math.radians(-68), 0, 0)
+    # the light that falls out of the open door and down the steps (a spot from just inside the threshold)
+    sp = bpy.data.lights.new('bake_door', 'SPOT')
+    sp.energy = Lx['bake_light'][1]
+    sp.color = srgb('#FFC27A')
+    sp.spot_size = math.radians(75)
+    sp.spot_blend = 0.8
+    sp.shadow_soft_size = 0.3
+    so_ = bpy.data.objects.new('bake_door', sp)
+    bpy.context.scene.collection.objects.link(so_)
+    so_.location = B.S2B((dx_, 4.7, 8.2))
+    tgt = B.S2B((dx_, 0.9, 4.0))
+    so_.rotation_euler = (tgt - so_.location).to_track_quat('-Z', 'Y').to_euler()
     for q, (lx0, lx1) in enumerate(((-1.45, -0.42), (0.58, 1.55))):
         px0, py0, _ = piece_xy('bakery', lx0, 0.92)
         px1, py1, _ = piece_xy('bakery', lx1, 2.25)
-        fr = (0.55 if q == 0 else 0.38) if not dusk else 0.22
+        fr = (0.3 if q == 0 else 0.4) if not dusk else 0.22
         gm = B.mat_glass('bake_steam%d' % q, frost=fr, steam_nits=14.0)
         B.quad('bake_pane%d' % q, [(px0, py0, zf - 0.06), (px1, py0, zf - 0.06), (px1, py1, zf - 0.06), (px0, py1, zf - 0.06)], gm)
         if q == 0 and not dusk:
-            R3.figure('baker', ((px0 + px1) / 2 + 0.05, ay, zf + 0.42), B.mat_simple('baker', '#17110D', 0.9))
+            R3.figure('baker', ((px0 + px1) / 2 + 0.05, ay, zf + max(0.16, free - 0.14)), B.mat_simple('baker', '#17110D', 0.9))
     fx_, fy_, fz_ = piece_xy('bakery', 0.05, 2.65)
     R3.sign_board('sign_firin', 'FIRIN', (fx_, fy_, fz_ - 0.02), 1.3, 0.38, '#8A3226', seed=5)
-    gx_, gy_, gz_ = piece_xy('grocer', -0.1, 4.78)
-    R3.sign_board('sign_bakkal', 'BAKKAL', (gx_, gy_, gz_ - 0.2), 2.0, 0.6, '#2E4A36', seed=6)
+    gx_, gy_, gz_ = piece_xy('grocer', -0.55, 4.78)
+    R3.sign_board('sign_bakkal', 'BAKKAL', (gx_, gy_, gz_ - 0.62), 2.0, 0.6, '#2E4A36', seed=6)
     # ---- round 3 (ruling 4): HIS oil lamps -- the post at the stair's foot (lit at dusk: her work has begun;
     # dark at 05:17 with the moon on its glass) and one up the stair (dark at both hours). The yellow cap is
     # gone (build.GRADE greys the iron); the flame is a flame.
@@ -578,7 +592,7 @@ def windows_and_lamps(bpy, B, L, obs, fx, Lx, light):
         lamp_ob.visible_shadow = False      # the head is a closed mesh: its flame must reach the street
     # ---- round 3: the town's own light is electric: one mercury lamp on a concrete pole at the right, burning
     # pale at both hours, its pool far from his lamps, never the brightest thing
-    mo, lens, top = R3.mercury_pole('merc', (8.45, 0.09, 1.9), watts=Lx['merc'][0], nits=Lx['merc'][1])
+    mo, lens, top = R3.mercury_pole('merc', (8.32, 0.09, 1.92), arm_y=5.4, arm_len=1.2, arm_dir=(0.0, -1.0), watts=Lx['merc'][0], nits=Lx['merc'][1])
     wire = B.mat_simple('wire', '#141312', 0.6)
     B.cable('merc_w1', top, (14.0, 7.2, 2.6), 0.25, wire, r=0.007)
     B.cable('merc_w2', top, (-13.0, 7.9, 0.6), 0.9, wire, r=0.007)
@@ -634,9 +648,9 @@ def dress(bpy, B, L, obs, fx, Lx, light):
     if dusk:
         ty = R3.drop(tx, tz, 2.0)
         print('[street] tea table top', round(ty, 3), flush=True)
-        R3.tea_glass('glass_a', (tx - 0.12, ty, tz - 0.05))
-        R3.tea_glass('glass_b', (tx + 0.1, ty, tz + 0.06))
-        R3.tea_glass('glass_c', (tx + 0.02, ty, tz - 0.16), tea=False)
+        R3.tea_glass('glass_a', (tx - 0.25, ty, tz - 0.36))
+        R3.tea_glass('glass_b', (tx - 0.05, ty, tz - 0.3))
+        R3.tea_glass('glass_c', (tx - 0.4, ty, tz - 0.22), tea=False)
     else:
         bpy.data.objects.remove(tb)
         dark = B.mat_simple('kahve_wood', '#4A3626', 0.75)
@@ -647,8 +661,8 @@ def dress(bpy, B, L, obs, fx, Lx, light):
         R3.chair('kchair_a', (tx - 0.1, 0.09, tz + 0.62), 180, 28, dark)
         R3.chair('kchair_b', (tx + 0.64, 0.09, tz), 90, 28, dark)
         R3.chair('kchair_c', (tx - 0.66, 0.09, tz - 0.05), -90, 28, dark)
-    # ---- a bicycle under the arbor against the garden wall; washing on the grocer's roof by the heater
-    R3.bicycle('bicycle', (-6.55, 0.0, 3.3))
+    # ---- a bicycle against the tea-house front (its lit room behind it at dusk); washing on the grocer's roof by the heater
+    R3.bicycle('bicycle', (-7.75, 0.09, 2.2), lean_deg=9.0)
     R3.washing('washing', (5.0, 8.35, 4.2), (7.7, 8.25, 4.5), 0.12,
                [(0.12, 0.42, 0.6, '#DCD7CC'), (0.36, 0.55, 0.75, '#7D8EA2'), (0.6, 0.32, 0.42, '#B9A48C'),
                 (0.83, 0.5, 0.8, '#E3DFD6')], seed=2)

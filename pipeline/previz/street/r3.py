@@ -804,7 +804,7 @@ def mercury(name, wall_S, out_m=0.95, watts=1500.0, nits=260.0):
     return lo, lens
 
 
-def mercury_pole(name, base_S, height=7.6, arm_y=5.9, arm_len=1.15, watts=9000.0, nits=260.0):
+def mercury_pole(name, base_S, height=7.6, arm_y=5.9, arm_len=1.15, watts=9000.0, nits=260.0, arm_dir=(-1.0, 0.0)):
     """The town's electric light of 2004: a tapered concrete pole carrying the wires, a galvanised bracket
     reaching over the pavement toward -x, a cobra-head mercury fitting; a cold blue-green pool straight down."""
     x, y, z = base_S
@@ -815,10 +815,13 @@ def mercury_pole(name, base_S, height=7.6, arm_y=5.9, arm_len=1.15, watts=9000.0
         w = 0.21 - 0.07 * (i + 0.5) / n
         box('%s_pole%d' % (name, i), (x, y + (h0 + h1) / 2, z), (w, h1 - h0 + 0.002, w), conc)
     galv = mat_simple('galv', '#7C807E', 0.45, 0.8)
-    tip = (x - arm_len, y + arm_y + 0.22, z)
-    tube(name + '_arm', (x - 0.1, y + arm_y, z), (x - arm_len * 0.6, y + arm_y + 0.18, z), 0.024, galv)
-    tube(name + '_arm2', (x - arm_len * 0.6, y + arm_y + 0.18, z), tip, 0.024, galv)
-    tube(name + '_brace', (x - 0.1, y + arm_y - 0.45, z), (x - arm_len * 0.5, y + arm_y + 0.14, z), 0.014, galv)
+    ux, uz = arm_dir
+    def P(t, dy):
+        return (x + ux * t, y + arm_y + dy, z + uz * t)
+    tip = P(arm_len, 0.22)
+    tube(name + '_arm', P(0.1, 0.0), P(arm_len * 0.6, 0.18), 0.024, galv)
+    tube(name + '_arm2', P(arm_len * 0.6, 0.18), tip, 0.024, galv)
+    tube(name + '_brace', P(0.1, -0.45), P(arm_len * 0.5, 0.14), 0.014, galv)
     for k, dy in enumerate((0.05, -0.5)):
         box('%s_band%d' % (name, k), (x, y + arm_y + dy, z), (0.2, 0.05, 0.2), galv)
     # cross-arm with the insulators at the top
@@ -826,19 +829,21 @@ def mercury_pole(name, base_S, height=7.6, arm_y=5.9, arm_len=1.15, watts=9000.0
     ins = mat_simple('insulator', '#D8D4CC', 0.3)
     for dx in (-0.38, 0.0, 0.38):
         box('%s_ins%.0f' % (name, dx * 100), (x + dx, y + height - 0.16, z), (0.05, 0.1, 0.05), ins)
+    along_x = abs(ux) > abs(uz)
     bm = bmesh.new()
     bmesh.ops.create_uvsphere(bm, u_segments=16, v_segments=8, radius=1.0)
-    bmesh.ops.scale(bm, vec=Vector((0.32, 0.16, 0.1)), verts=bm.verts)
+    bmesh.ops.scale(bm, vec=Vector((0.32, 0.16, 0.1) if along_x else (0.16, 0.32, 0.1)), verts=bm.verts)
     bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < -0.02], context='VERTS')
     me = bpy.data.meshes.new(name + '_head')
     bm.to_mesh(me)
     bm.free()
     hd = _link(bpy.data.objects.new(name + '_head', me))
-    hx = tip[0] - 0.22
-    hd.location = S2B((hx, tip[1] - 0.02, z))
+    hx, hz = tip[0] + ux * 0.22, tip[2] + uz * 0.22
+    hd.location = S2B((hx, tip[1] - 0.02, hz))
     me.materials.append(mat_simple('merc_shell', '#8E9290', 0.5, 0.6))
     hd.visible_shadow = False
-    lens = box(name + '_lens', (hx, tip[1] - 0.04, z), (0.44, 0.012, 0.24), mat_emit('merc_lens', '#DDEEEA', nits))
+    lens = box(name + '_lens', (hx, tip[1] - 0.04, hz), (0.44, 0.012, 0.24) if along_x else (0.24, 0.012, 0.44),
+               mat_emit('merc_lens', '#DDEEEA', nits))
     lens.visible_shadow = False
     ld = bpy.data.lights.new(name, 'SPOT')
     ld.energy = watts
@@ -847,6 +852,6 @@ def mercury_pole(name, base_S, height=7.6, arm_y=5.9, arm_len=1.15, watts=9000.0
     ld.spot_blend = 0.7
     ld.shadow_soft_size = 0.12
     lo = _link(bpy.data.objects.new(name, ld))
-    lo.location = S2B((hx, tip[1] - 0.08, z))
+    lo.location = S2B((hx, tip[1] - 0.08, hz))
     top = (x, y + height - 0.1, z)
     return lo, lens, top
