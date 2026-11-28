@@ -145,7 +145,8 @@ HEADERS = {
                                          pre="SUBCLASSOF\nclass AInfo : public AActor\n{\n\tSTUB_ENGINE_UCLASS(AInfo, AActor)\n};\n"),
     # EDynamicForceFeedbackAction lives in PlayerController.h (Python page, feel lab phase 0). FLatentActionInfo is
     # only the parameter type of the reflected latent PlayDynamicForceFeedback overload (helper, no facts members);
-    # FDynamicForceFeedbackHandle (typedef uint64, round-6 prose) exists only with candidate (a).
+    # FDynamicForceFeedbackHandle (typedef uint64) is declared always: the native overload that returns it was
+    # VERIFIED from the 5.8.4 headers in PC round A (2026-11-28), so the facts no longer guard it as a candidate.
     "GameFramework/PlayerController.h": dict(classes=["FInputModeGameOnly", "EDynamicForceFeedbackAction",
                                                       "APlayerController"],
                                              includes=["GameFramework/Actor.h", "Camera/PlayerCameraManager.h",
@@ -154,8 +155,7 @@ HEADERS = {
                                              pre="struct FViewTargetTransitionParams\n{\n\tFViewTargetTransitionParams();\n};\n"
                                                  "struct FInputModeDataBase\n{\n};\n"
                                                  "struct FLatentActionInfo\n{\n\tFLatentActionInfo();\n};\n"
-                                                 "#ifdef STUB_CANDIDATE_FORCE_FEEDBACK_A  // UNSURE candidate (a), feel lab phase 0\n"
-                                                 "typedef uint64 FDynamicForceFeedbackHandle;\n#endif\n"
+                                                 "typedef uint64 FDynamicForceFeedbackHandle;\n"
                                                  "class AController : public AActor\n{\n\tSTUB_ENGINE_UCLASS(AController, AActor)\n};\n"),
     "GameFramework/PlayerInput.h": dict(classes=["FKeyBind", "UPlayerInput"],
                                         includes=["UObject/Object.h", "InputCoreTypes.h"]),
