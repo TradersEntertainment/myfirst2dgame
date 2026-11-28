@@ -300,10 +300,39 @@ def neck_centre(B, z):
     return a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])
 
 
-def build_bridge(B, mat, band=0.02, bins=64, rows=6, lift=0.0005):
+def _neck_loop(B, ob, p0, n, mask, count, centre):
+    """The neck's outline in the plane (p0, n) as `count` points running counter-clockwise about n
+    from the back. Uses the real closed loop of the section when there is one; otherwise the radius
+    by direction about the neck's centre. Returns (points (count, 3), how it was found)."""
+    co = mm.coords(ob)
+    tv, _ = mm.triangles(ob)
+    cen = co[tv].mean(1)
+    cx, cy = neck_centre(B, cen[:, 2])
+    near = (np.linalg.norm(cen - centre, axis=1) < 0.11) & (np.hypot(cen[:, 0] - cx, cen[:, 1] - cy) < 0.078)
+    if mask is not None:
+        near &= mask
+    segs, _ = geo.plane_section(co, tv, p0, n, near)
+    if len(segs) < 6:
+        return None, 'no section'
+    loops = [(p, c) for p, c in geo.chain_segments(segs) if c and len(p) >= 8]
+    if loops:
+        p = max(loops, key=lambda lc: geo.loop_area(lc[0], n))[0]
+        if geo.point_in_loop(centre, p, n) and geo.loop_area(p, n) > 0.002:
+            return geo.resample_loop(p, count, start_dir=(0.0, 1.0, 0.0), centre=centre, n=n), 'closed loop'
+    pts = segs.reshape(-1, 3)
+    prof, have = geo.radial_profile(pts, centre, bins=count, axis_dir=n)
+    prof = (np.roll(prof, 1) + 2 * prof + np.roll(prof, -1)) / 4.0
+    ang = (np.arange(count) + 0.5) / count * 2 * math.pi - math.pi
+    dirs = np.stack([np.sin(ang), np.cos(ang), -(n[0] * np.sin(ang) + n[1] * np.cos(ang)) / n[2]], 1)
+    dirs /= np.linalg.norm(dirs, axis=1)[:, None]
+    ring = centre[None, :] + dirs * prof[:, None]
+    return geo.resample_loop(ring, count, start_dir=(0.0, 1.0, 0.0), centre=centre, n=n), 'radius by direction (%d of %d directions seen)' % (int(have.sum()), count)
+
+
+def build_bridge(B, mat, band=0.02, count=96, rows=7, lift=0.0008):
     """The seam's band: a ring of skin from the body's neck half a band below the cut to the head's
-    neck half a band above it, lofted between the two outlines. Rebuilt whenever either neck changes.
-    Returns its measurements."""
+    neck half a band above it, lofted between the two outlines and standing a hair proud of both.
+    Rebuilt whenever either neck changes. Returns its measurements."""
     old = B.extras.pop('bridge', None)
     if old is not None:
         bpy.data.objects.remove(old, do_unlink=True)
@@ -317,50 +346,35 @@ def build_bridge(B, mat, band=0.02, bins=64, rows=6, lift=0.0005):
     def centre_on(p0):
         t = float((p0 - ax0) @ n) / float(ad @ n)
         return ax0 + ad * t
-    profs, cents, counts = [], [], []
     zone_b = mm.get_face_int(B.ob, 'zone')
+    rings, how, cents = [], [], []
     for ob, off, mask in ((B.ob, -band / 2, (zone_b == Z['skin']) | (zone_b == Z['other'])), (B.head, band / 2, None)):
         p0 = A + n * off
         c = centre_on(p0)
-        co = mm.coords(ob)
-        tv, _ = mm.triangles(ob)
-        cen = co[tv].mean(1)
-        cx, cy = neck_centre(B, cen[:, 2])
-        near = (np.linalg.norm(cen - c, axis=1) < 0.11) & (np.hypot(cen[:, 0] - cx, cen[:, 1] - cy) < 0.078)
-        if mask is not None:
-            near &= mask
-        segs, _ = geo.plane_section(co, tv, p0, n, near)
-        pts = segs.reshape(-1, 3)
-        if len(pts) < 8:
-            profs.append(None)
-            cents.append(c)
-            counts.append(int(len(pts)))
-            continue
-        prof, have = geo.radial_profile(pts, c, bins=bins, axis_dir=n)
-        prof = (np.roll(prof, 1) + 2 * prof + np.roll(prof, -1)) / 4.0
-        profs.append(prof)
+        ring, h = _neck_loop(B, ob, p0, n, mask, count, c)
+        rings.append(ring)
+        how.append(h)
         cents.append(c)
-        counts.append(int(have.sum()))
-    if profs[1] is None:
+    if rings[1] is None:
         return {'applied': False, 'why': 'the head has no neck at the cut'}
-    if profs[0] is None:
-        profs[0] = profs[1].copy()
-    ang = (np.arange(bins) + 0.5) / bins * 2 * math.pi - math.pi
-    dirs = np.stack([np.sin(ang), np.cos(ang), -(n[0] * np.sin(ang) + n[1] * np.cos(ang)) / n[2]], 1)
-    dirs /= np.linalg.norm(dirs, axis=1)[:, None]
+    if rings[0] is None:
+        rings[0] = rings[1] - n * band
+        how[0] = 'none found on the body: the head\'s outline carried down'
     verts = []
     for r in range(rows):
         t = r / (rows - 1)
         h = float(geo.smoothstep(t))
+        ring = rings[0] * (1 - h) + rings[1] * h
         c = cents[0] + (cents[1] - cents[0]) * t
-        rad = profs[0] * (1 - h) + profs[1] * h + lift * math.sin(math.pi * t)
-        verts.append(c[None, :] + dirs * rad[:, None])
+        out = ring - c[None, :]
+        out /= np.linalg.norm(out, axis=1)[:, None]
+        verts.append(ring + out * (lift * (0.35 + 0.65 * math.sin(math.pi * t))))
     verts = np.concatenate(verts)
     faces = []
     for r in range(rows - 1):
-        for i in range(bins):
-            a, b = r * bins + i, r * bins + (i + 1) % bins
-            faces.append((a, b, b + bins, a + bins))
+        for i in range(count):
+            a, b_ = r * count + i, r * count + (i + 1) % count
+            faces.append((a, b_, b_ + count, a + count))
     me = bpy.data.meshes.new('bridge')
     me.from_pydata(verts.tolist(), [], faces)
     for p in me.polygons:
@@ -370,17 +384,18 @@ def build_bridge(B, mat, band=0.02, bins=64, rows=6, lift=0.0005):
     ob = bpy.data.objects.new('bridge', me)
     bpy.context.scene.collection.objects.link(ob)
     B.extras['bridge'] = ob
-    return {'applied': True, 'band_m': band, 'rows': rows, 'directions': bins,
-            'outline_points_body': counts[0], 'outline_points_head': counts[1],
-            'neck_radius_body_m': round(float(np.median(profs[0])), 4), 'neck_radius_head_m': round(float(np.median(profs[1])), 4),
-            'largest_step_between_necks_m': round(float(np.abs(profs[0] - profs[1]).max()), 4)}
+    step = np.linalg.norm((rings[0] - cents[0]) - (rings[1] - cents[1]), axis=1)
+    return {'applied': True, 'band_m': band, 'rows': rows, 'points_round': count,
+            'outline_body': how[0], 'outline_head': how[1],
+            'neck_girth_body_m': round(geo.loop_length(rings[0]), 4), 'neck_girth_head_m': round(geo.loop_length(rings[1]), 4),
+            'largest_step_between_necks_m': round(float(step.max()), 4), 'median_step_m': round(float(np.median(step)), 4)}
 
 
 # ---------------------------------------------------------------------------------------------
 # the bone step
 # ---------------------------------------------------------------------------------------------
 
-def bone_step(B, pushes, max_turn_deg=25.0, apply=True):
+def bone_step(B, pushes, max_fold_deg=18.0, apply=True):
     """Soft displacements on the grafted head at landmarks found on the mesh.
     pushes: [{'at': 'gonial' | 'midcheek' | 'chin', 'direction': 'inward' | 'outward' | 'down', 'mm': 6, 'radius_mm': 30}]
     Returns (record, displaced coordinates or None). With apply=False nothing is changed (the caller
@@ -429,7 +444,7 @@ def bone_step(B, pushes, max_turn_deg=25.0, apply=True):
         return rec, None
     co1 = co0 + disp
     moved = np.linalg.norm(disp, axis=1) > 1e-5
-    cr = geo.crease_measure(co0, co1, tv, moved)
+    cr = geo.crease_measure(co0, co1, tv, moved, mm.face_adjacency(tv))
     rec['surface'] = cr
     rec['largest_move_mm'] = round(float(np.linalg.norm(disp, axis=1).max()) * 1000, 2)
     rec['vertices_moved'] = int(moved.sum())
@@ -442,11 +457,12 @@ def bone_step(B, pushes, max_turn_deg=25.0, apply=True):
     cm = np.linalg.norm(co0 - np.asarray(L['menton']), axis=1).argmin()
     rec['crown_to_chin_mm'] = {'before': round(float(L['crown_z'] - co0[cm, 2]) * 1000, 1),
                                'after': round(float(L['crown_z'] - co1[cm, 2]) * 1000, 1)}
-    creases = cr['flipped'] > 0 or cr['normal_turn_max_deg'] > max_turn_deg
+    creases = cr['flipped'] > 0 or cr['fold_change_max_deg'] > max_fold_deg
     rec['creases'] = bool(creases)
+    rec['crease_limit_deg'] = max_fold_deg
     if creases:
-        rec.update({'applied': False, 'why': 'the surface creases: a triangle turns %.1f deg (limit %.0f), %d flipped' % (
-            cr['normal_turn_max_deg'], max_turn_deg, cr['flipped'])})
+        rec.update({'applied': False, 'why': 'the surface creases: the angle between two neighbouring triangles changes by %.1f deg (limit %.0f), %d flipped' % (
+            cr['fold_change_max_deg'], max_fold_deg, cr['flipped'])})
         return rec, None
     if apply:
         mm.set_coords(head, co1)

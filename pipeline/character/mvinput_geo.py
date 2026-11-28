@@ -405,7 +405,7 @@ def face_landmarks(co, skin_mask, chin, crown_z, x_mid, y_ear):
     p = co[skin_mask]
     out = {}
     under = (p[:, 2] > chin[2] - 0.022 * k) & (p[:, 2] < chin[2] - 0.006 * k) & (p[:, 1] > chin[1] + 0.035 * k) \
-        & (np.abs(p[:, 0] - x_mid) < 0.09 * k)
+        & (p[:, 1] < y_ear - 0.004 * k) & (np.abs(p[:, 0] - x_mid) < 0.09 * k)
     neck_half = float(np.percentile(np.abs(p[under, 0] - x_mid), 97)) if under.sum() > 10 else 0.045 * k
     out['neck_half_width_m'] = round(neck_half, 4)
     for side, sx in (('l', 1.0), ('r', -1.0)):
@@ -443,31 +443,45 @@ def soft_push(co, centre, direction, amount, radius, mask=None):
     return w[:, None] * (unit(direction) * float(amount))[None, :]
 
 
-def crease_measure(co0, co1, tri, moved):
-    """How much a displacement bends the surface: over the triangles that touch a moved vertex, the
-    largest and the 99th percentile turn of a triangle's normal (degrees), how many normals flipped,
-    and the largest change of an edge's length (ratio)."""
+def crease_measure(co0, co1, tri, moved, adj=None):
+    """How much a displacement bends the surface, over the triangles that touch a moved vertex: how far
+    a triangle's normal turns (a smooth push turns many a little), how many normals flip, the largest
+    change of an edge's length, and - with the pairs of neighbouring triangles `adj` - how much the
+    angle between two neighbours changes. That last number is the crease: a smooth push changes it by a
+    few degrees, a fold by tens."""
     f = moved[tri].any(1)
+    out = {'triangles': int(f.sum()), 'normal_turn_max_deg': 0.0, 'normal_turn_p99_deg': 0.0, 'flipped': 0,
+           'edge_ratio_max': 1.0, 'fold_change_max_deg': 0.0, 'fold_change_p99_deg': 0.0}
     if not f.any():
-        return {'triangles': 0, 'normal_turn_max_deg': 0.0, 'normal_turn_p99_deg': 0.0, 'flipped': 0, 'edge_ratio_max': 1.0}
-    T = tri[f]
+        return out
 
-    def nrm(c):
+    def nrm(c, T):
         n = np.cross(c[T[:, 1]] - c[T[:, 0]], c[T[:, 2]] - c[T[:, 0]])
         l = np.linalg.norm(n, axis=1)
         return n / np.where(l < 1e-20, 1.0, l)[:, None], l
-    n0, a0 = nrm(co0)
-    n1, a1 = nrm(co1)
+    n0, a0 = nrm(co0, tri)
+    n1, a1 = nrm(co1, tri)
     ok = (a0 > 1e-12) & (a1 > 1e-12)
-    dots = np.clip((n0 * n1).sum(1), -1, 1)[ok]
-    ang = np.degrees(np.arccos(dots))
+    dots = np.clip((n0 * n1).sum(1), -1, 1)
+    sel = f & ok
+    ang = np.degrees(np.arccos(dots[sel]))
+    T = tri[f]
     e0 = np.linalg.norm(co0[T[:, [1, 2, 0]]] - co0[T], axis=2)
     e1 = np.linalg.norm(co1[T[:, [1, 2, 0]]] - co1[T], axis=2)
     r = (e1 / np.where(e0 < 1e-9, 1.0, e0))[e0 > 1e-6]
-    return {'triangles': int(f.sum()), 'normal_turn_max_deg': round(float(ang.max()), 2) if len(ang) else 0.0,
-            'normal_turn_p99_deg': round(float(np.percentile(ang, 99)), 2) if len(ang) else 0.0,
-            'flipped': int((dots < 0).sum()),
-            'edge_ratio_max': round(float(max(r.max(), 1.0 / max(r.min(), 1e-9))), 3) if len(r) else 1.0}
+    out.update({'normal_turn_max_deg': round(float(ang.max()), 2) if len(ang) else 0.0,
+                'normal_turn_p99_deg': round(float(np.percentile(ang, 99)), 2) if len(ang) else 0.0,
+                'flipped': int((dots[sel] < 0).sum()),
+                'edge_ratio_max': round(float(max(r.max(), 1.0 / max(r.min(), 1e-9))), 3) if len(r) else 1.0})
+    if adj is not None and len(adj):
+        pair = adj[(f[adj[:, 0]] | f[adj[:, 1]]) & ok[adj[:, 0]] & ok[adj[:, 1]]]
+        if len(pair):
+            d0 = np.degrees(np.arccos(np.clip((n0[pair[:, 0]] * n0[pair[:, 1]]).sum(1), -1, 1)))
+            d1 = np.degrees(np.arccos(np.clip((n1[pair[:, 0]] * n1[pair[:, 1]]).sum(1), -1, 1)))
+            ch = np.abs(d1 - d0)
+            out['fold_change_max_deg'] = round(float(ch.max()), 2)
+            out['fold_change_p99_deg'] = round(float(np.percentile(ch, 99)), 2)
+    return out
 
 
 def radial_profile(points, centre, bins=48, axis_dir=(0.0, 0.0, 1.0), stat='median'):

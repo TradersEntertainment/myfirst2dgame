@@ -331,9 +331,45 @@ def _has(text, entries):
     return bool(entries) and bool(_positions(tokens(text), entries))
 
 
+def _negation(seq, i, n, list_start=None):
+    """seq: the tokens before and including the hit's clause (an inherited list lead first); the hit is
+    seq[i:i+n]. -> ("none" | "negated" | "unclear" | "affirmed", note).
+    negated: one negator governs the hit from close by (NEG_NEAR words); unclear: a negator farther away
+    (up to NEG_BEFORE words) or two negators (a double negative); affirmed: the only negators belong to a
+    phrase that affirms ("no doubt", "nobody would deny")."""
+    masked = set()
+    for e, a, m in _positions(seq, AFFIRMERS):
+        masked |= set(range(a, a + m))
+    anchor = i if list_start is None else list_start     # an inherited list negation is measured to the list
+    found = []                                           # (distance, word)
+    for j in range(max(0, i - NEG_BEFORE), i):
+        w = seq[j]
+        if j in masked:
+            continue
+        if w in NEG_BEFORE_WORDS:
+            found.append((max(0, anchor - j - 1), w))
+        elif w == "too" and "for" in seq[j + 1:i]:
+            found.append((0, w))                          # "too dark for kids"
+        elif w == "rather" and j + 1 < len(seq) and seq[j + 1] == "than":
+            found.append((max(0, anchor - j - 2), w))
+    for j in range(i + n, min(len(seq), i + n + NEG_AFTER)):
+        if seq[j] in NEG_AFTER_WORDS and j not in masked:
+            found.append((j - i - n, seq[j]))
+    if not found:
+        aff = [j for j in masked if j < i]
+        return ("affirmed", "an affirming phrase, not a denial") if aff else ("none", "")
+    if len(found) >= 2:
+        return "unclear", "two negators (%s): a double negative is not parsed" % ", ".join(w for _, w in found)
+    d, w = found[0]
+    if d <= NEG_NEAR:
+        return "negated", ""
+    return "unclear", "'%s' stands %d words away: its scope is not parsed" % (w, d)
+
+
 def scan(text, entries, negation=True):
     """Every whole-word hit of the entries in text, as dicts: entry, clause, sentence (both in full),
-    negated, qualified ("older kids"), hedged ("a clock or sign")."""
+    negation ("none" / "negated" / "unclear" / "affirmed", see _negation) with negated = (negation ==
+    "negated"), qualified ("older kids"), hedged ("a clock or sign")."""
     hits = []
     for sent in SENTENCE.split(text):
         if not sent.strip():
@@ -344,7 +380,7 @@ def scan(text, entries, negation=True):
             if not toks:
                 continue
             # a short clause that continues a list ("nothing childish, bright or cartoonish") inherits the
-            # negation of the clause before it
+            # negation of the clause before it, measured to the start of the list
             lead = prev if (len(toks) <= 3 and any(w in LIST_JOINERS for w in toks)) else []
             taken = set()
             for e, i, n in sorted(_positions(toks, entries), key=lambda x: (-x[2], x[1])):
@@ -352,11 +388,15 @@ def scan(text, entries, negation=True):
                     continue          # "adult" inside "adults", "clock" inside "wall clock": one hit
                 taken |= set(range(i, i + n))
                 self_neg = any(st in NEGATORS for st, _ in _parse_entry(e))
-                before = (lead + toks[:i])[-NEG_BEFORE:]
-                win = before + toks[i + n:i + n + NEG_AFTER]
+                if negation and not self_neg:
+                    seq = lead + toks
+                    neg, neg_note = _negation(seq, len(lead) + i, n,
+                                              list_start=(len(lead) - 1 if lead else None))
+                else:
+                    neg, neg_note = "none", ""
                 near = toks[max(0, i - 2):i] + toks[i + n:i + n + 2]
                 hits.append({"entry": e, "clause": clause.strip(), "sentence": " ".join(sent.split()),
-                             "negated": bool(negation and not self_neg and any(w in NEGATORS for w in win)),
+                             "negation": neg, "negation_note": neg_note, "negated": neg == "negated",
                              "qualified": any(w in QUALIFIERS for w in toks[max(0, i - 2):i]),
                              "hedged": any(w in HEDGES for w in near) or "gibi" in near})
             prev = toks
@@ -382,6 +422,15 @@ Q_ONLY = re.compile(_LEAD + r"(?:(?:soru|question|q|s)\s*\.?\s*)?(\d{1,2})\s*(?:
 Q_HEAD = re.compile(r"^\s*#{1,6}\s*(\d{1,2})(?![.\d/])\b")
 Q_LETTER = re.compile(_LEAD + r"(?:\(([a-h])\)|([a-h])[.)])\s+(?=\S)", re.I)
 NUMWORD = {"1": 1, "2": 2, "one": 1, "two": 2, "bir": 1, "iki": 2}
+# lines that LOOK like a question marker the splitter does not read ("A1:", "(1)", "Answer one ->",
+# "Cevap 2 -"): three or more of one kind are a numbering scheme, and an answer numbered that way is not scored
+_SPELLED = r"(?:one|two|three|four|five|six|seven|eight|bir|iki|üç|uc|dört|dort|beş|bes|altı|alti|yedi|sekiz)"
+UNKNOWN_MARK = [
+    ("'<letters><n>:'", re.compile(_LEAD + r"([a-zçğıöşü]{1,10})\s?-?\s?(\d{1,2})\s*(?:\*\*)?\s*[:.)\-–—>]", re.I)),
+    ("'(n)'", re.compile(_LEAD + r"\((\d{1,2})\)")),
+    ("'<word> <spelled number>'", re.compile(_LEAD + r"([a-zçğıöşü]{1,10})\s+" + _SPELLED + r"\b\s*[:.)\-–—>]", re.I)),
+]
+PREAMBLE_MAX = 400        # characters of text before the first marker beyond which the split is not trusted
 
 
 def _marker(line, letters):
@@ -409,6 +458,8 @@ def split_answers(text, n_unprompted, n_questions, n_pictures=1):
     segs, cur, buf = [], {"q": None, "part": 1, "picture": 1}, []
     part_ctx, picture, forms, notes, seen, dup = 1, 1, [], [], {}, []
     part2_heading = False
+    unknown = {}                  # kind -> lines that look like a marker the splitter does not read
+    last_q, backwards = {}, []    # per picture: the last question number; markers that went back
 
     def flush():
         segs.append(dict(cur, text="\n".join(buf)))
@@ -439,6 +490,9 @@ def split_answers(text, n_unprompted, n_questions, n_pictures=1):
                 seen[k] = seen.get(k, 0) + 1
                 if seen[k] == 2:
                     dup.append((pic, qn, raw, ln.strip()[:40]))
+                if qn < last_q.get(pic, 0) and seen[k] == 1:
+                    backwards.append((pic, last_q[pic], qn, ln.strip()[:40]))
+                last_q[pic] = max(last_q.get(pic, 0), qn)
                 continue
         m = PART_HEAD.match(ln)
         if m and len(ln.strip()) <= 90:
@@ -448,22 +502,41 @@ def split_answers(text, n_unprompted, n_questions, n_pictures=1):
             buf = []
             cur = {"q": None, "part": part_ctx, "picture": picture}
             continue
+        if not mk:
+            for kind, rx in UNKNOWN_MARK:
+                if rx.match(ln):
+                    unknown.setdefault(kind, []).append(ln.strip()[:30])
+                    break
         buf.append(ln)
     flush()
     segs = [s for s in segs if s["text"].strip()]
     found = sorted({s["q"] for s in segs if s["q"] is not None})
     info = {"ok": True, "reason": "", "forms": forms, "found": found, "notes": notes}
     need = (n_questions + 1) // 2
-    if not found:
+    scheme = [(k, v) for k, v in unknown.items() if len(v) >= 3]
+    first = next((k for k, s in enumerate(segs) if s["q"] is not None), len(segs))
+    preamble = sum(len(s["text"].strip()) for s in segs[:first])
+    if scheme:
+        k, v = scheme[0]
+        info.update(ok=False, reason="numbered in a form the splitter does not read (%s: %s)" % (
+            k, ", ".join("'%s'" % x for x in v[:3])))
+    elif not found:
         info.update(ok=False, reason="no question markers found")
     elif dup:
         pic, qn, raw, ln = dup[0]
         info.update(ok=False, reason="question %d starts more than once (picture %d; marker '%s'): the numbering "
                     "was not understood" % (qn, pic, ln))
+    elif backwards:
+        pic, a, b, ln = backwards[0]
+        info.update(ok=False, reason="question %d comes after question %d (picture %d; marker '%s'): the "
+                    "numbering was not understood" % (b, a, pic, ln))
     elif part2_heading and not any(q > n_unprompted for q in found):
         info.update(ok=False, reason="a Part 2 heading but no Part 2 question found")
-    elif len(found) < need and len(text) > 600:
-        info.update(ok=False, reason="only questions %s found in %d characters" % (found, len(text)))
+    elif len(found) < need:
+        info.update(ok=False, reason="only questions %s of %d found" % (found, n_questions))
+    elif preamble > PREAMBLE_MAX:
+        info.update(ok=False, reason="%d characters before the first question marker: the answer may be numbered "
+                    "in a form the splitter does not read" % preamble)
     if not info["ok"]:
         return [{"q": None, "part": None, "picture": 1, "text": text}], info
     return segs, info
@@ -492,11 +565,19 @@ def _referent(text, subj, exclude):
 
 def classify_hit(hit, spec):
     """-> ("counted" | "unclear" | "other" | "negated", note)."""
+    neg = hit.get("negation", "negated" if hit.get("negated") else "none")
     if hit["entry"] in spec.get("credit_if_negated", []):
-        # "not aimed at small children" credits the intent; a plain "for small children" never does
-        return ("counted", "negated use credited") if hit["negated"] else ("negated", "")
-    if hit["negated"]:
+        # "not aimed at small children" credits the intent; a plain "for small children" never does; a far or
+        # double negation is unclear, never a credit
+        if neg == "negated":
+            return "counted", "negated use credited"
+        if neg == "unclear":
+            return "unclear", "negation unclear: " + hit.get("negation_note", "")
         return "negated", ""
+    if neg == "negated":
+        return "negated", ""
+    if neg == "unclear":
+        return "unclear", "negation unclear: " + hit.get("negation_note", "")
     if spec.get("unless_in_clause") and _has(hit["sentence"], spec["unless_in_clause"]):
         return "other", "sentence names %s" % "/".join(spec["unless_in_clause"][:2])
     subj = spec.get("subject")
@@ -517,6 +598,15 @@ def classify_hit(hit, spec):
         sp = span(hit["sentence"])
         if [x for x in _positions(tokens(hit["sentence"]), subj.get("rivals", [])) if (x[1], x[2]) not in sp]:
             return "unclear", "the sentence also speaks of another person"
+        # a generic cue ("stands", "doorway", "street") fits anyone in the picture: a count needs a cue that
+        # locks the sentence to this person ("long coat", "hat", "under the lantern")
+        strong = subj.get("strong_cues")
+        if strong is not None:
+            hit_strong = [x for x in _positions(tokens(hit["sentence"]), strong) if (x[1], x[2]) not in sp]
+            if not hit_strong:
+                return "unclear", "only a generic cue (%s) points to %s" % (
+                    "/".join(e for e, _, _ in _positions(tokens(hit["sentence"]), subj.get("cues", []))[:3]),
+                    subj.get("name", "the subject"))
         return "counted", ""
     if r.startswith("other:"):
         return "other", "the %s is about %s" % (where, r[6:])
