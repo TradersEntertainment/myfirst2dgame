@@ -3459,9 +3459,8 @@
      "kind": "method",
      "type": "FDynamicForceFeedbackHandle",
      "python": "",
-     "confidence": "UNSURE",
-     "note": "Force-feedback CANDIDATE (a) of feel lab phase 0: the NATIVE overload (two motor levels per frame through two handles: large = low motor, small = high motor; Start, then Update every frame, Stop). Exists in 5.8.4 at Engine/Classes/GameFramework/PlayerController.h:1315 (PC round 6 named the line); FDynamicForceFeedbackHandle is 'typedef uint64' (line 79, same prose). docs/handoff/pc_runs/2026-11-27/demo1/REPORT.md, 'Force feedback without an asset' (PC round 6) quotes this declaration in prose, not as a verbatim header excerpt and not compiled; kept UNSURE until the phase-0 PC round reads the 5.8.4 header (docs/handoff/briefs/feel_lab_pc_round0.md). Stubs: declared ONLY with -DSTUB_CANDIDATE_FORCE_FEEDBACK_A (mock_compile.sh run 'cand-a'); the shell reaches it only behind a requires-check (SunturnPlayerController.cpp, SunturnRumble::HasDynamicForceFeedback). [feel lab phase 0, 2026-11-27]",
-     "candidate": "force_feedback_a"
+     "confidence": "VERIFIED",
+     "note": "Force-feedback CANDIDATE (a) of feel lab phase 0: the NATIVE overload (two motor levels per frame through two handles: large = low motor, small = high motor; Start, then Update every frame, Stop). Exists in 5.8.4 at Engine/Classes/GameFramework/PlayerController.h:1315 (PC round 6 named the line); FDynamicForceFeedbackHandle is 'typedef uint64' (line 79, same prose). docs/handoff/pc_runs/2026-11-27/demo1/REPORT.md, 'Force feedback without an asset' (PC round 6) quotes this declaration in prose, not as a verbatim header excerpt and not compiled; kept UNSURE until the phase-0 PC round reads the 5.8.4 header (docs/handoff/briefs/feel_lab_pc_round0.md). Stubs: declared ONLY with -DSTUB_CANDIDATE_FORCE_FEEDBACK_A (mock_compile.sh run 'cand-a'); the shell reaches it only behind a requires-check (SunturnPlayerController.cpp, SunturnRumble::HasDynamicForceFeedback). [feel lab phase 0, 2026-11-27] Real declaration: ENGINE_API FDynamicForceFeedbackHandle PlayDynamicForceFeedback(float Intensity, float Duration, bool bAffectsLeftLarge, bool bAffectsLeftSmall, bool bAffectsRightLarge, bool bAffectsRightSmall, EDynamicForceFeedbackAction::Type Action = EDynamicForceFeedbackAction::Start, FDynamicForceFeedbackHandle ActionHandle = 0); - Runtime/Engine/Classes/GameFramework/PlayerController.h:1315 (5.8.4); the shell compiled this branch (log: force-feedback path 'PlayDynamicForceFeedback'). Body (PlayerController.cpp:4416-4472): Start with an existing handle restarts that action (TotalTime = Duration, TimeElapsed = 0); Update changes only intensity and channels and returns the handle (0 if the handle is gone); a negative Duration set at Start never expires (FDynamicForceFeedbackAction::Update, :4256-4267, expires only if TotalTime >= 0); Stop removes it and returns 0. Actions combine per channel by max (FDynamicForceFeedbackDetails::Update, :6567-6585); dynamic actions are not ticked while paused (:4756). [real build 2026-11-28, feel lab round 0]"
     }
    ],
    "python_file": "PlayerController.h",
@@ -3554,9 +3553,8 @@
      "kind": "property",
      "type": "float",
      "python": "",
-     "confidence": "UNSURE",
-     "note": "Force-feedback CANDIDATE (b) of feel lab phase 0. Stubs: declared ONLY with -DSTUB_CANDIDATE_FORCE_FEEDBACK_B (mock_compile.sh run 'cand-b'); the shell reaches it behind a requires-check and includes the header only under __has_include. Field names from memory (LeftLarge / LeftSmall / RightLarge / RightSmall, large = low motor). [feel lab phase 0, 2026-11-27]",
-     "candidate": "force_feedback_b"
+     "confidence": "VERIFIED",
+     "note": "Force-feedback CANDIDATE (b) of feel lab phase 0. Stubs: declared ONLY with -DSTUB_CANDIDATE_FORCE_FEEDBACK_B (mock_compile.sh run 'cand-b'); the shell reaches it behind a requires-check and includes the header only under __has_include. Field names from memory (LeftLarge / LeftSmall / RightLarge / RightSmall, large = low motor). [feel lab phase 0, 2026-11-27] Real declaration: float LeftLarge; - Runtime/ApplicationCore/Public/GenericPlatform/IInputInterface.h:28 (5.8.4) [real build 2026-11-28, feel lab round 0]"
     },
     {
      "cpp": "float LeftSmall",
@@ -3564,9 +3562,8 @@
      "kind": "property",
      "type": "float",
      "python": "",
-     "confidence": "UNSURE",
-     "note": "Force-feedback CANDIDATE (b) of feel lab phase 0. Stubs: declared ONLY with -DSTUB_CANDIDATE_FORCE_FEEDBACK_B (mock_compile.sh run 'cand-b'); the shell reaches it behind a requires-check and includes the header only under __has_include. Field names from memory (LeftLarge / LeftSmall / RightLarge / RightSmall, large = low motor). [feel lab phase 0, 2026-11-27]",
-     "candidate": "force_feedback_b"
+     "confidence": "VERIFIED",
+     "note": "Force-feedback CANDIDATE (b) of feel lab phase 0. Stubs: declared ONLY with -DSTUB_CANDIDATE_FORCE_FEEDBACK_B (mock_compile.sh run 'cand-b'); the shell reaches it behind a requires-check and includes the header only under __has_include. Field names from memory (LeftLarge / LeftSmall / RightLarge / RightSmall, large = low motor). [feel lab phase 0, 2026-11-27] Real declaration: float LeftSmall; - Runtime/ApplicationCore/Public/GenericPlatform/IInputInterface.h:29 (5.8.4) [real build 2026-11-28, feel lab round 0]"
     },
     {
      "cpp": "float RightLarge",
@@ -3574,9 +3571,8 @@
      "kind": "property",
      "type": "float",
      "python": "",
-     "confidence": "UNSURE",
-     "note": "Force-feedback CANDIDATE (b) of feel lab phase 0. Stubs: declared ONLY with -DSTUB_CANDIDATE_FORCE_FEEDBACK_B (mock_compile.sh run 'cand-b'); the shell reaches it behind a requires-check and includes the header only under __has_include. Field names from memory (LeftLarge / LeftSmall / RightLarge / RightSmall, large = low motor). [feel lab phase 0, 2026-11-27]",
-     "candidate": "force_feedback_b"
+     "confidence": "VERIFIED",
+     "note": "Force-feedback CANDIDATE (b) of feel lab phase 0. Stubs: declared ONLY with -DSTUB_CANDIDATE_FORCE_FEEDBACK_B (mock_compile.sh run 'cand-b'); the shell reaches it behind a requires-check and includes the header only under __has_include. Field names from memory (LeftLarge / LeftSmall / RightLarge / RightSmall, large = low motor). [feel lab phase 0, 2026-11-27] Real declaration: float RightLarge; - Runtime/ApplicationCore/Public/GenericPlatform/IInputInterface.h:30 (5.8.4) [real build 2026-11-28, feel lab round 0]"
     },
     {
      "cpp": "float RightSmall",
@@ -3584,9 +3580,8 @@
      "kind": "property",
      "type": "float",
      "python": "",
-     "confidence": "UNSURE",
-     "note": "Force-feedback CANDIDATE (b) of feel lab phase 0. Stubs: declared ONLY with -DSTUB_CANDIDATE_FORCE_FEEDBACK_B (mock_compile.sh run 'cand-b'); the shell reaches it behind a requires-check and includes the header only under __has_include. Field names from memory (LeftLarge / LeftSmall / RightLarge / RightSmall, large = low motor). [feel lab phase 0, 2026-11-27]",
-     "candidate": "force_feedback_b"
+     "confidence": "VERIFIED",
+     "note": "Force-feedback CANDIDATE (b) of feel lab phase 0. Stubs: declared ONLY with -DSTUB_CANDIDATE_FORCE_FEEDBACK_B (mock_compile.sh run 'cand-b'); the shell reaches it behind a requires-check and includes the header only under __has_include. Field names from memory (LeftLarge / LeftSmall / RightLarge / RightSmall, large = low motor). [feel lab phase 0, 2026-11-27] Real declaration: float RightSmall; - Runtime/ApplicationCore/Public/GenericPlatform/IInputInterface.h:31 (5.8.4) [real build 2026-11-28, feel lab round 0]"
     }
    ],
    "class_confidence": "KNOWN",
@@ -3607,9 +3602,8 @@
      "kind": "method",
      "type": "void",
      "python": "",
-     "confidence": "UNSURE",
-     "note": "Force-feedback CANDIDATE (b) of feel lab phase 0. Stubs: declared ONLY with -DSTUB_CANDIDATE_FORCE_FEEDBACK_B (mock_compile.sh run 'cand-b'); the shell reaches it behind a requires-check and includes the header only under __has_include. docs/handoff/pc_runs/2026-11-27/demo1/REPORT.md, 'Force feedback without an asset' (PC round 6) quotes this declaration in prose, not as a verbatim header excerpt and not compiled; kept UNSURE until the phase-0 PC round reads the 5.8.4 header (docs/handoff/briefs/feel_lab_pc_round0.md). [feel lab phase 0, 2026-11-27]",
-     "candidate": "force_feedback_b"
+     "confidence": "VERIFIED",
+     "note": "Force-feedback CANDIDATE (b) of feel lab phase 0. Stubs: declared ONLY with -DSTUB_CANDIDATE_FORCE_FEEDBACK_B (mock_compile.sh run 'cand-b'); the shell reaches it behind a requires-check and includes the header only under __has_include. docs/handoff/pc_runs/2026-11-27/demo1/REPORT.md, 'Force feedback without an asset' (PC round 6) quotes this declaration in prose, not as a verbatim header excerpt and not compiled; kept UNSURE until the phase-0 PC round reads the 5.8.4 header (docs/handoff/briefs/feel_lab_pc_round0.md). [feel lab phase 0, 2026-11-27] Real declaration: virtual void SetForceFeedbackChannelValues(int32 ControllerId, const FForceFeedbackValues &Values) = 0; - Runtime/ApplicationCore/Public/GenericPlatform/IInputInterface.h:341 (5.8.4). NOTE: APlayerController writes it itself EVERY tick (UpdateForceFeedback, PlayerController.cpp:4877-4880, zeros when nothing plays), so a direct call would be overwritten; EndPlay zeroes it (:1604-1623). [real build 2026-11-28, feel lab round 0]"
     }
    ],
    "class_confidence": "KNOWN",
@@ -3630,9 +3624,8 @@
      "kind": "method",
      "type": "IInputInterface*",
      "python": "",
-     "confidence": "UNSURE",
-     "note": "Force-feedback CANDIDATE (b) of feel lab phase 0. Stubs: declared ONLY with -DSTUB_CANDIDATE_FORCE_FEEDBACK_B (mock_compile.sh run 'cand-b'); the shell reaches it behind a requires-check and includes the header only under __has_include. From memory; not read in any 5.8 header. [feel lab phase 0, 2026-11-27]",
-     "candidate": "force_feedback_b"
+     "confidence": "VERIFIED",
+     "note": "Force-feedback CANDIDATE (b) of feel lab phase 0. Stubs: declared ONLY with -DSTUB_CANDIDATE_FORCE_FEEDBACK_B (mock_compile.sh run 'cand-b'); the shell reaches it behind a requires-check and includes the header only under __has_include. From memory; not read in any 5.8 header. [feel lab phase 0, 2026-11-27] Real declaration: virtual IInputInterface* GetInputInterface() { return nullptr; } - Runtime/ApplicationCore/Public/GenericPlatform/GenericApplication.h:547 (5.8.4) [real build 2026-11-28, feel lab round 0]"
     }
    ],
    "class_confidence": "KNOWN",
@@ -3653,9 +3646,8 @@
      "kind": "static",
      "type": "FSlateApplicationBase&",
      "python": "",
-     "confidence": "UNSURE",
-     "note": "Force-feedback CANDIDATE (b) of feel lab phase 0. Stubs: declared ONLY with -DSTUB_CANDIDATE_FORCE_FEEDBACK_B (mock_compile.sh run 'cand-b'); the shell reaches it behind a requires-check and includes the header only under __has_include. From memory. [feel lab phase 0, 2026-11-27]",
-     "candidate": "force_feedback_b"
+     "confidence": "VERIFIED",
+     "note": "Force-feedback CANDIDATE (b) of feel lab phase 0. Stubs: declared ONLY with -DSTUB_CANDIDATE_FORCE_FEEDBACK_B (mock_compile.sh run 'cand-b'); the shell reaches it behind a requires-check and includes the header only under __has_include. From memory. [feel lab phase 0, 2026-11-27] Real declaration: static FSlateApplicationBase& Get( ) - Runtime/SlateCore/Public/Application/SlateApplicationBase.h:559 (5.8.4) [real build 2026-11-28, feel lab round 0]"
     },
     {
      "cpp": "static bool IsInitialized()",
@@ -3663,9 +3655,8 @@
      "kind": "static",
      "type": "bool",
      "python": "",
-     "confidence": "UNSURE",
-     "note": "Force-feedback CANDIDATE (b) of feel lab phase 0. Stubs: declared ONLY with -DSTUB_CANDIDATE_FORCE_FEEDBACK_B (mock_compile.sh run 'cand-b'); the shell reaches it behind a requires-check and includes the header only under __has_include. From memory. [feel lab phase 0, 2026-11-27]",
-     "candidate": "force_feedback_b"
+     "confidence": "VERIFIED",
+     "note": "Force-feedback CANDIDATE (b) of feel lab phase 0. Stubs: declared ONLY with -DSTUB_CANDIDATE_FORCE_FEEDBACK_B (mock_compile.sh run 'cand-b'); the shell reaches it behind a requires-check and includes the header only under __has_include. From memory. [feel lab phase 0, 2026-11-27] Real declaration: static bool IsInitialized( ) - Runtime/SlateCore/Public/Application/SlateApplicationBase.h:571 (5.8.4) [real build 2026-11-28, feel lab round 0]"
     },
     {
      "cpp": "TSharedPtr<GenericApplication> GetPlatformApplication()",
@@ -3673,9 +3664,8 @@
      "kind": "method",
      "type": "TSharedPtr<GenericApplication>",
      "python": "",
-     "confidence": "UNSURE",
-     "note": "Force-feedback CANDIDATE (b) of feel lab phase 0. Stubs: declared ONLY with -DSTUB_CANDIDATE_FORCE_FEEDBACK_B (mock_compile.sh run 'cand-b'); the shell reaches it behind a requires-check and includes the header only under __has_include. From memory (may be static or const in the engine; the shell calls it as Get().GetPlatformApplication(), valid for either). [feel lab phase 0, 2026-11-27]",
-     "candidate": "force_feedback_b"
+     "confidence": "VERIFIED",
+     "note": "Force-feedback CANDIDATE (b) of feel lab phase 0. Stubs: declared ONLY with -DSTUB_CANDIDATE_FORCE_FEEDBACK_B (mock_compile.sh run 'cand-b'); the shell reaches it behind a requires-check and includes the header only under __has_include. From memory (may be static or const in the engine; the shell calls it as Get().GetPlatformApplication(), valid for either). [feel lab phase 0, 2026-11-27] Real declaration: TSharedPtr<class GenericApplication> GetPlatformApplication() - Runtime/SlateCore/Public/Application/SlateApplicationBase.h:664 (5.8.4); also a const overload: virtual const TSharedPtr<GenericApplication> GetPlatformApplication ( ) const (:341). Neither is static. [real build 2026-11-28, feel lab round 0]"
     }
    ],
    "class_confidence": "UNSURE",
@@ -5374,9 +5364,8 @@
      "kind": "static",
      "type": "bool",
      "python": "",
-     "confidence": "UNSURE",
-     "note": "CANDIDATE 'app_focus' (feel lab phase 0): whether the game window has focus, so the motors stop on focus loss (ACTION 6.1 'zero at once on pause, focus loss'). From memory of Misc/App.h, not read in any 5.8 header. Stubs: declared only in the mock compile's candidate runs (-DSTUB_CANDIDATE_APP_FOCUS, runs 'cand-a' and 'cand-b'); the shell reaches it behind a requires-check and otherwise assumes focus. [feel lab phase 0, 2026-11-27]",
-     "candidate": "app_focus"
+     "confidence": "VERIFIED",
+     "note": "CANDIDATE 'app_focus' (feel lab phase 0): whether the game window has focus, so the motors stop on focus loss (ACTION 6.1 'zero at once on pause, focus loss'). From memory of Misc/App.h, not read in any 5.8 header. Stubs: declared only in the mock compile's candidate runs (-DSTUB_CANDIDATE_APP_FOCUS, runs 'cand-a' and 'cand-b'); the shell reaches it behind a requires-check and otherwise assumes focus. [feel lab phase 0, 2026-11-27] Real declaration: static CORE_API bool HasFocus(); - Runtime/Core/Public/Misc/App.h:832 (5.8.4) [real build 2026-11-28, feel lab round 0]"
     }
    ],
    "class_confidence": "KNOWN",
