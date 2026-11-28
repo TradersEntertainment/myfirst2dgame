@@ -446,15 +446,19 @@ files (`D:\Gundondu_Arsiv\`; their links expire 2026-11-28 ~20:30 UTC), then `m0
   finals, the six-second clip, `interactive.json`: send to the EARLIER helper, which is idle, in Auto, with a
   compacted context; never while the other one builds). If a restart cut it: resume with its run id from the
   transcript, or relaunch (the artist reads PROGRESS.md and continues).
-- **Feel lab.** Phase B is verified in the working copy `/home/user/wt/feel-b` (local branch `wt/feel-b`, commit
-  `158829a`, never pushed; report `docs/handoff/reports/feel_lab__B_final.md` there). The designer's rulings are in
-  `DIRECTOR_NOTES.md` §22; pass B.1 implements rulings 2, 3 and 5 (`tools/workflows/sunturn-feel-lab-B1.js`: one
-  engineer, one independent verifier). When its verifier says ready: commit in the working copy, merge the session
-  branch into `wt/feel-b`, run the gates there, `git merge wt/feel-b` in the main checkout, `bash tools/ci/gate.sh
-  --head` on the pushed commit, then the PC round `docs/handoff/briefs/feel_lab_pc_roundB.md` (in the working copy
-  until merged).
+- **Feel lab.** Phase B and its pass B.1 are built, independently verified and GATE-GREEN, but NOT pushed: they
+  live in the working copy `/home/user/wt/feel-b` (local branch `wt/feel-b`, never pushed): `158829a` phase B,
+  `f73cc37` pass B.1, `a1f15bb` the merge with the session branch, on which `bash tools/ci/gate.sh --head` was
+  GREEN at 11:13 UTC (all twelve steps, 541 s; table in the scratchpad `gate_b1/run.txt`). Rulings:
+  `DIRECTOR_NOTES.md` §22 and §24; follow-ups `docs/BUGS.md` B-022. **Do not push it while the PC helper is inside
+  rounds 0 and A** (an older binary with a newer `feel.json` on its disk wastes the round). When its report is in:
+  in the main checkout `git merge wt/feel-b`, check that `git diff --stat a1f15bb..HEAD -- Sunturn native tools/ci
+  pipeline/tests` prints nothing (else run the gate again), push, then send the PC round
+  `docs/handoff/briefs/feel_lab_pc_roundB.md` (it arrives with the merge; it tries the row
+  `strike.spring_light_fall` at 2.0 and counts strikes that follow a cap by three steps or fewer: §24).
 - **PC:** the fresh helper (`session_01KvFQyru3eNSCmxyiVXooxR`) is doing the feel lab's rounds 0 and A on the
-  gate-checked sources with the owner approving each command (he set "Accept edits"; "Auto" in the same menu stops
+  gate-checked sources (11:05 UTC: the module built, run (a) passed, it noted that the keys replay loses a press
+  after `sec7_second_pass`) with the owner approving each command (he set "Accept edits"; "Auto" in the same menu stops
   the questions). After it: the owner tries `Sunturn\Hisset.bat` with a gamepad. That is the first thing he PLAYS.
 - **Springs ruled** (`DIRECTOR_NOTES.md` §23): clip list signed; braid at 1.0 Hz; the astrolabe rigid on the thigh;
   the old coat's cloth is not tuned further (the figure is being redrawn); open rows copied to `GAP_PLAN.md`.
