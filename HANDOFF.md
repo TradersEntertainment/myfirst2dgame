@@ -492,8 +492,8 @@ files (`D:\Gundondu_Arsiv\`; their links expire 2026-11-28 ~20:30 UTC), then `m0
   `previews/street/once_sonra.jpg` (shown to the owner), strangers 7/7/7 dusk and 6/6/5 arrival. **The director's
   rulings and round 3's ordered list: `DIRECTOR_NOTES.md` §25** (the arrival is a small-hours frame with no dawn
   glow; moon gives values, flame gives colour; the lane as real stones; the mountain and a three-rank far town;
-  lettering by our hand; a far minaret; the stair climbs to the baker's door; dark lamp posts as a pattern; his
-  house the only dark one). **Kit round 2 is written, not sent:** `docs/design/env/street_kit_round2.json` (15
+  lettering by our hand; a far minaret; the stair climbs to the baker's door; his two oil lamps dark beside one cold electric town
+  lamp; his house the only dark one). **Kit round 2 is written, not sent:** `docs/design/env/street_kit_round2.json` (15
   pieces, at most 19 calls) with `docs/handoff/briefs/street_kit2_pc.md` (for the EARLIER helper,
   `session_01KvFQytNkJcHtABVGxQo5dK`: idle, Auto, small context; never while the other builds or the game runs).
   `street_pc_finals.md` (4K + the six-second clip) waits for round 3.

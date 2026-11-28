@@ -857,10 +857,15 @@ The generated pieces were the right decision; the owner has the sheet.
 3. **Flames are warm and keep an hour; electric light is cold and keeps none.** The grocer's tube and a
    television's blue are the present (2004); the lantern is his hour. A frame may set them against each other; the
    cold light is never the brightest thing and never the first thing seen.
-4. **The dark lamp post stays dark, as a pattern.** Two viewers read it as "a light someone forgot to place"; both
-   asked to "turn on the street lamp". That wish is the game's first verb. Three posts are in view (by the stair,
-   up the stair, far right): all dark at the arrival, moon-glint on their glass; at dusk on the 8th the nearest
-   burns (her first evening's work) with a real pool on the stair's foot, the next is still dark.
+4. **The old lamp on the stair is one of HIS lamps, and it stays dark.** Canon: the town's light is electric
+   (MECHANIC V16, SAATLI SE5 and V37); the stepped lane keeps the six old oil lamps he went on lighting (ACTION
+   §2.6, "his round"). Nobody has lit them for two evenings. Two viewers read the dark post as "a light someone
+   forgot to place" and asked to "turn on the street lamp": that wish is the game's first verb, so the frame must
+   make the darkness a fact, not a fault. Two of his lamps are in view (at the stair's foot and up the stair),
+   both dark at the arrival with the moon on their glass; and **the town's own light is in the frame too**: one
+   cold mercury fitting on a pole or a wall arm with its wires, burning pale all night, off to one side, its pool
+   never touching his lamps (V37). At dusk on the 8th the lamp at the stair's foot burns with a real pool on the
+   steps (her work has begun) and the next one up is still dark. The lamp's flame is a flame; the yellow cap goes.
 5. **His house is the only dark house in a lit row.** At dusk the neighbours' rooms come on; his windows stay
    shut and black; the lantern outside burns. One viewer said "cozy": this is the third evening after a death and
    the frame must hold that without a word. Provisional, for the story's keeper to check against CANON and for the
