@@ -58,12 +58,12 @@ def mats():
     _MATS.clear()
     _MATS.update({
         'wool': mat('tl_wool', '#3B3631', rough=0.88, spec=0.25, sheen=0.5, sheen_tint='#8C8274', bump=0.25, bump_scale=140),
-        'lining': mat('tl_lining', '#D8D0C0', rough=0.38, spec=0.5, sheen=0.3, sheen_tint='#FFFFFF', aniso=0.4),
+        'lining': mat('tl_lining', '#BFB5A4', rough=0.40, spec=0.5, sheen=0.3, sheen_tint='#FFFFFF', aniso=0.4),
         'belt': mat('tl_belt', '#2C2824', rough=0.8, spec=0.3, sheen=0.3),
         'trouser': mat('tl_trouser', '#5A544B', rough=0.85, spec=0.25, sheen=0.3, bump=0.15, bump_scale=200),
         'boot': mat('tl_boot', '#4A3628', rough=0.45, spec=0.45, coat=0.15),
         'sole': mat('tl_sole', '#9C8662', rough=0.75, spec=0.2),
-        'skin': mat('tl_skin', '#B08F74', rough=0.55, spec=0.4, sss=0.15),
+        'skin': mat('tl_skin', '#9A7860', rough=0.55, spec=0.4, sss=0.15),
         'hair': mat('tl_hair', '#1F1814', rough=0.42, spec=0.5, sheen=0.25, aniso=0.6),
         'red': mat('tl_red', '#922B2F', rough=0.8, spec=0.3, sheen=0.4, sheen_tint='#D06060'),
         'wick': mat('tl_wick', '#CBBE9E', rough=0.85),
@@ -155,8 +155,8 @@ def coat(J, pose, M, capsules):
         for angs, row in ((la, rowL), (ra, rowR)):
             for th in angs:
                 back = (1 - math.cos(th)) / 2           # 0 front, 1 back
-                h = (0.030 + 0.062 * back ** 1.2) * t
-                fl = 1.0 + 0.30 * t * (0.6 + 0.4 * back)
+                h = (0.022 + 0.044 * back ** 1.2) * t
+                fl = 1.0 + 0.16 * t * (0.6 + 0.4 * back)
                 p = c0 + up0 * h + fwd0 * (dx0 + D0 * fl * sexp(math.cos(th))) + left0 * (W0 * fl * sexp(math.sin(th)))
                 row.append(p)
         collar_rows.append((rowL, rowR))
@@ -364,14 +364,14 @@ def head_shape(dx, dy, dz):
         zn = dz
         # nose ridge: from the bridge (dz .15) to the tip (dz -.30)
         if -0.38 < zn < 0.18:
-            amp = 0.004 + 0.020 * smoothstep(0.18, -0.30, zn)
+            amp = 0.003 + 0.013 * smoothstep(0.18, -0.30, zn)
             if zn < -0.30:
                 amp *= max(0.0, 1 - (-0.30 - zn) / 0.08)
             x += f * amp * math.exp(-(y / 0.010) ** 2)
         # brow bar
         x += f * 0.008 * math.exp(-((z - 0.20 * AZ) / 0.016) ** 2) * smoothstep(0.060, 0.040, abs(y))
         # sockets: in shadow unless a flame is low and in front
-        x -= f * 0.010 * math.exp(-(((abs(y) - 0.031) / 0.015) ** 2 + ((z - 0.10 * AZ) / 0.013) ** 2))
+        x -= f * 0.007 * math.exp(-(((abs(y) - 0.031) / 0.015) ** 2 + ((z - 0.10 * AZ) / 0.013) ** 2))
         # a wide mouth line, barely
         x -= f * 0.002 * math.exp(-((z + 0.47 * AZ) / 0.004) ** 2) * smoothstep(0.03, 0.02, abs(y))
     return x, y, z
@@ -479,11 +479,11 @@ def braid_loop(J, M):
     for strand in range(3):
         pts3 = []
         for i in range(md):
-            ph = 2 * math.pi * (i / md) * 16 + strand * 2 * math.pi / 3
+            ph = 2 * math.pi * (i / md) * 9 + strand * 2 * math.pi / 3
             a1 = perp(dt[i], left)
             b1 = dt[i].cross(a1)
             pts3.append(centre_line[i] + a1 * (0.009 * math.cos(ph)) + b1 * (0.008 * math.sin(ph)))
-        obs.append(tube('tl_braid', pts3, [0.0115] * md, M['hair'], n=6, closed=True, caps=False, sub=0))
+        obs.append(tube('tl_braid', pts3, [0.0140] * md, M['hair'], n=6, closed=True, caps=False, sub=0))
     obs.append(tube('tl_wick', [tie - axis * 0.004, tie + axis * 0.020], [(0.026, 0.022), (0.026, 0.022)], M['wick'], n=10,
                     ref=pa, sub=0))
     # the hair gathered from the skull into the tie
@@ -552,7 +552,7 @@ def hand(J, side, mode, M, axis=None, target=None, pinch_at=None):
     curls = {
         'grip': [(70, 95, 60)] * 4,
         'relax': [(18, 22, 12), (22, 26, 14), (26, 30, 16), (30, 34, 18)],
-        'open': [(28, 34, 20), (30, 36, 20), (32, 38, 22), (34, 40, 24)],
+        'open': [(40, 50, 30), (44, 54, 30), (48, 58, 32), (52, 60, 34)],
         'cup': [(20, 26, 18), (22, 28, 18), (24, 30, 18), (26, 32, 20)],
         'pinch': [(38, 42, 20), (60, 75, 45), (70, 85, 55), (75, 90, 60)],
     }[mode]

@@ -1,11 +1,17 @@
-# PACKAGE play-content-books: REPORT (closing pass, 2026-11-28)
+# PACKAGE play-content-books: REPORT (closing pass, 2026-11-28; blind round 2 filed and scored)
 
 **Türkçe özet**
 1. Yabancıların dört turu dosyalandı (`previews/design/blind/round1/`, cevaplar kelimesi kelimesine) ve önceden yazdığım kurallarla puanlandı: fırıncının bulmacası geçti (4/5), son akşamların yeni oyunu geçti (5/5); Nebahat'ın günündeki "Feride'nin Fenerleri" kaldı (1/5).
 2. Kitapların kendi kuralları uygulandı: Feride'nin Fenerleri yıldızını kaybetti; yerine "Öbür Yarı" adayı yazıldı (kapıların rakamını okuyup kadranın öbür yarısını dolaşmak). 5. akşam 6.'ya katıldı. Kesinti akşamında saatçinin turu artık karanlık. Bekçinin, Meliha'nın ve Hilmi'nin kavuşma hareketleri değişti (öneri).
 3. Rakam/bant sınavı ikisini ayıramadı: ikisi de 5/5. Kural "rakam" diyor, ama dayanak sınav değil. Çıkarım sınavında cevap taçta yazılıydı, bu yüzden taçsız yeniden yapılacak.
 4. Betikler sıkılaştı: kavuşmalarda el fiili, akşamlarda demir payı, aynı anda tutulan kural tavanı (20) ve tacın dışında en az iki sabah ipucu. On bir kasıtlı hatanın on biri yakalanıyor. Dikiş tablosu hâlâ KIRMIZI: İsmail'in imzalı ölçüleri. Kontrolü gevşetmedim; yönetmenin imzası (D-7) gerekiyor.
-5. Üç yeni kör tur hazır (aha2, deduction2, read2). PC işi yok.
+5. İkinci kör tur geldi, dosyalandı (`previews/design/blind/round2/`, kelimesi kelimesine) ve önceden yazılmış kurallarla puanlandı:
+   - **Öbür Yarı (Nebahat'ın sabahı) geçti, 5/5**; beş okurun hiçbiri onu ilk bulmacanın tekrarı saymadı. Ama şaşırtıcılık beş okurda da 2/5 ve "çözmesi mekanik, sayfa hileyi söylüyor" diyorlar. Yıldız kural gereği hak edildi; dürüst not: zayıf bir yıldız.
+   - **Fırıncının bulmacası yine geçti, 5/5** (ilk turda 4/5).
+   - **Taçsız çıkarım: fırıncı 5/5 ve dul 5/5 geçti** (dilimin ikisi). Okurlar dulun saatini fırıncının dosyasından ("ilk ekmek yedide") bağladı, yani haneler arası iz çalışıyor. **Bakkal 1/5 kaldı**: okul zilinin saati hiçbir yerde yazmıyor, dört okur kendi dünyasından "dokuz" dedi. Bir ipucu eklenmeli (karar D-14).
+   - **Kavuşmalar ve akşamlar geçti:** dokuz el hareketi herkes için ayrı; Rahmi/Hayri benzerliği 5/5'ten 1/5'e indi. "Bırakma/verme" ailesi 7/9'dan en katı okumayla 5/9'a indi, yani sınırda. Son akşamların yeni oyunu 5/5. Hiçbir akşam üç okur tarafından tekrar sayılmadı; son koşu artık 12. akşamın tekrarı sayılmıyor (3/5'ten 1/5'e).
+   - İzlenecekler: Rahmi/İsmail ikilisi 2/5 ve bekçinin iki akşamı 2/5, ikisi de eşiğin altında.
+6. Kitaplar bu geçişte değişmedi (görev: başka hiçbir şeye dokunma); sonuçlar yönetmenin kararlarından sonra kitaplara işlenecek. Yeni kör tur yok, PC işi yok.
 
 Step sizes, as said when each started: filing and scoring, small; the data, checker and packet changes, medium; the
 book edits, medium.
@@ -19,6 +25,7 @@ book edits, medium.
   - `run_all.py` (with `--self-test`).
 - **Blind packets:** `pipeline/design/blind/packets/{aha,deduction,read,grain}` for round 1 and `{aha2,deduction2,read2}` for round 2. The round-2 copies for strangers are in `/tmp/q7_ukayoa`, `/tmp/q7_fwlksu` and `/tmp/q7_icgwpd`; I compared each with `cmp` and they are identical to the packets.
 - **Round 1, filed** (previews/design/blind/round1): `grain.json`, `aha.json`, `deduction.json`, `read.json` hold the prompts and answers verbatim. `SCORES.md` scores them.
+- **Round 2, filed** (previews/design/blind/round2): `aha2.json`, `deduction2.json`, `read2.json` hold the prompts and answers verbatim (5 viewers each). `SCORES.md` scores them by the rules written in the books before the answers came back. That is the only scoring of round 2; the books themselves still show round 1 (see §6).
 - **Outputs** (previews/design):
   - `CHECKS.md`;
   - `puzzle_ledger.json` and `.md`, which now have a star column, a blind column and the old design novelty;
@@ -53,18 +60,43 @@ evenings or the mornings are good. The strangers and the slice playtest judge th
 - Two repeats were found and reworked:
   - E06 was a repeat of E05 for 5/5 readers ("Evening 6 is nearly evening 5 again").
   - The last run read as a rerun of E12 for 3/5 ("Evening 12 goes back over evening 11's clockmaker's round"). I found this one by my own rule; the reviewer did not list it.
-- Read2 re-tests the map.
+- **Read2 confirmed both reworks (round 2):**
+  - The new play of evenings 10–12 passes again, 5/5.
+  - No evening is called a repeat by ≥ 3 readers.
+  - The last run (E13), called a rerun of E12 by 3/5 in round 1, is now called that by 1/5.
+  - Below the trigger: E08 as a replay of E07 (the watchman's two evenings) at 2/5. One reader: "Evening 7 replays Evening 6: the same watchman and the same round, this time solved". Watched, not reworked.
 
 **2. The puzzle ledger passes its script: holds.**
 
-**3. The seam table passes its script, or each violation is signed: NOT MET.**
+**3. The seam table passes its script, or each violation is signed: NOT MET.** (Round 2 does not touch this. The strangers judged the acts; İsmail's fault is geometry.)
+- **The acts' blind read (SEAMS §4) passed round 2 on all three rules:**
+  - Distinct acts 5/5, 9 of 9 for each reader.
+  - No pair named most alike by ≥ 3. A/C (Rahmi / Hayri) fell from 5/5 to 1/5.
+  - The new place-family limit holds for 5/5 readers: 5 of 9 on the strictest reading, at the limit, against 7 of 9 in round 1.
+  - Residue: A/E (Rahmi's apron, İsmail's receipt) at 2/5, "set down an object tied to the person's past … in a fixed place … and then let go".
 - The only violation is İsmail. It is real (the reviewer confirmed it against HOUSEHOLDS) and it is unsigned.
 - It needs D-7 and RQ-6a, and then the HOUSEHOLDS owner writing the new coordinates (RQ-15f).
 
-**4. The slice households' aha and deduction blind tests pass ≥ 4/5: half met.**
-- **Rahmi's aha PASSES 4/5** (surprise 4.0, dull 1.4). One reader: "Reading 'dead' as 'stuck at 3 a.m.' is a real turn".
-- **Nebahat's aha FAILED 1/5.** One reader: "It is mostly a matching job: pair each hour with its obvious source". Four of five called it a rerun of the first puzzle's move. M6b goes to round 2.
-- **Deduction passed 5/5 for all three households, but the test was not diagnostic.** One reader: "The lamp numerals seem to give the answers away". It is re-run without the crowns in round 2.
+**4. The slice households' aha and deduction blind tests pass ≥ 4/5: MET by the written rules (round 2), with one caveat stated.**
+- **Rahmi's aha (M1) PASSES 5/5 in round 2** (round 1: 4/5).
+  - Means: surprise 4.0, fair 4.0, dull 1.8.
+  - One reader: "The 4 a.m. kneading room inside a 7:30 shop is a striking picture."
+- **Nebahat's aha (M6b *Öbür Yarı*) PASSES 5/5 in round 2.**
+  - Every reader names the trick: "the bare 24-hour times in the plan are the house numbers read on the evening lap".
+  - 0/5 call it the same idea as puzzle 1; M6 was called a rerun by 4/5.
+  - No "fair but dull" verdict: dull 3 from all five.
+  - **Caveat, not hidden:** surprise is 2 from all five readers, the same as the failed M6.
+  - 5/5 call the solving mechanical ("close to a lookup").
+  - 4/5 say the page's rule 8 gives the trick away ("a mapping the rules have already spelled out").
+  - The rule measured that the trick is *read*. It did not measure that it surprises. M6b is the weakest star in the ledger, and D-15 asks the director to take it knowing this.
+- **Deduction without the crowns (round 2) is now diagnostic.**
+  - **Baker 5/5, widow 5/5: PASS.** These are the two slice households.
+  - The widow's hour is found only by carrying "the first bread at seven" across from the baker's file. 5/5 did it, so the cross-household trail works.
+  - Distractors held 5/5 again.
+  - **The grocer (Cevdet, not in the slice) FAILS 1/5.** 4/5 answered 09:00, outside the 08:00–08:29 cell.
+  - The cause, named by 5/5: the school bell's hour is never given, so readers filled it from their own world ("School bells usually ring around 8:45 to 9:00").
+  - The trail has two clues and passes `deduction_check` (G-6). But the checker cannot see that one clue leans on outside knowledge. The fix is one in-world clue that fixes the school's hour (D-14).
+- Rahmi's deduction was round 1 only and not diagnostic. Rahmi is the baker in the deduction packets, so the baker's 5/5 in round 2 is his household's crown-less pass.
 
 **5. The grain decision is made by the director: NOT YET.**
 - Both grains passed 5/5, every viewer 12 of 12. The decision rule gives numeral, but the test did not tell the two apart.
@@ -122,21 +154,19 @@ evenings or the mornings are good. The strangers and the slice playtest judge th
 
 - Every minute, second, novelty step and coordinate is [P]. So are the four stretch and dark seam positions, which I placed myself.
 - No reunion or morning has an st_sim solve. RQ-9 waits on the core's karaltı, seam, day and side.
-- The four reworked acts (Hayri, Meliha, Hilmi, and E12's dark round) have not yet been seen by strangers. They are in read2.
-- M6b has never been read by a stranger. Neither has the crown-less deduction.
+- The reworked acts and E12's dark round have been read by strangers on paper (read2: pass), not played.
+- M6b and the crown-less deduction have been read on paper by strangers. The grocer's added clue (D-14) has not.
+- Whether M6b's low surprise survives in play, with the other lap taught by an earlier morning rather than printed beside the puzzle, is for the slice playtest; paper cannot show it.
 - Whether players really hold each merged pair as one rule is a question for the slice playtest.
 - The iron target is unmet in 10 of 12 evenings at six.
 
 ## 6. Next phase
 
 The brief has no numbered phases. What comes next for this package:
-1. File and score round 2 by the rules already written:
-   - MORNINGS §5 (M6b);
-   - DEDUCTION §3 (crown-less);
-   - SEAMS §4, now with a limit on the place family;
-   - EVENINGS §7.
-2. Once the core has RQ-1, RQ-2 and RQ-9, write the per-reunion and per-morning `.sol` files.
-3. Re-time the evenings with `st_sim --deadtime` (AD-07) against the 25 % target.
+1. ~~File and score round 2~~: done (`previews/design/blind/round2/SCORES.md`).
+2. Once the director decides D-10, D-12, D-14 and D-15, carry the round-2 results into the books (MORNINGS §5, DEDUCTION §3, SEAMS §4, EVENINGS §7), `books.json` and the ledger: M6b's star and blind column, the grocer's third clue, the acts as signed. This pass changed nothing outside the round-2 folder and this report, as instructed. The scripts were not re-run because no data changed, so §2 stands as written.
+3. Once the core has RQ-1, RQ-2 and RQ-9, write the per-reunion and per-morning `.sol` files.
+4. Re-time the evenings with `st_sim --deadtime` (AD-07) against the 25 % target.
 
 **PC-round briefs to send: none.** This package needs nothing from the PC.
 
@@ -146,9 +176,12 @@ The brief has no numbered phases. What comes next for this package:
 |---|---|---|
 | **D-7** | Sign İsmail's seam fix and RQ-6a (threshold tested at chest height) | Sign. It is the only reason the seam table is RED. |
 | **D-1** | Grain | Numeral. The memo's reasons carry it, not the non-discriminating round. Order the discriminating test only if you want the decision to rest on a test. |
-| **D-10** | M6 loses its star now; M6b gets the star only if round 2 passes it | Yes. |
+| **D-10** | M6 loses its star now; M6b gets the star only if round 2 passes it | Yes. **Round 2 passed M6b 5/5**, so by this rule it gets the star (see D-15). |
+| **D-15** | Take M6b's star knowing that it surprises no one: surprise 2/5 from all five, "close to a lookup" | Yes, take it. The morning book's aim is puzzles that are read, not eliminated, and 5/5 call it a reading puzzle distinct from M1. It is still the weakest star. In the slice, teach the other lap on an earlier morning so that the page does not state it, and judge its surprise again at the slice playtest. Cut rule: M6b is a new puzzle, so it had one round; no third attempt is needed. |
+| **D-14** | Cevdet's crown-less trail fails (1/5): add one in-world clue that fixes the school bell's hour (for example, the hour written on the school's gate or said by the children on the hill) | Yes. It is a one-line book change, and the baker and the widow are not affected. Add to `deduction_check` a note that a clue must not rely on outside knowledge; this is a review item, since a script cannot judge it. |
 | **D-11** | E05 folded into E06; E12's round stays dark | Yes. |
-| **D-12** | The reworked acts of Hayri, Meliha and Hilmi [P] | Yes, pending read2. Then the HOUSEHOLDS owner writes them in (RQ-15b–d). |
+| **D-12** | The reworked acts of Hayri, Meliha and Hilmi [P] | Yes: **read2 passed them** (distinct 5/5, no most-alike pair at ≥ 3, place family 5 of 9 at the limit). Then the HOUSEHOLDS owner writes them in (RQ-15b–d). Do not add another "place" act: the family sits exactly at its limit. |
+| **D-11b** | E07/E08 (the watchman's two evenings) read as one person's pair by 5/5, as a repeat by 2/5 | No change now (below the trigger). If E07 is cut (EVENINGS §6, item 3), this pair goes away. |
 | **D-13** | Cap of 20 reasoning rules held at once, with the five merged families taught as one rule each | Yes. |
 | **D-9** | Eleven reunions, not thirteen | Sign. |
 | **D-4** | P-E2 amended: 1–12 Nov, fenced from 13 Nov 17:17 | Yes. |
