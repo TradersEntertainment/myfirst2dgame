@@ -784,3 +784,13 @@ mechanical stages (lint fixes, format conversion, manifest work); never run two 
 - Art technique: `docs/STYLE_DECISION.md`.
 - Sub-agents doing the coding run on Opus (owner's request); the main session directs.
 - Sunturn is original: never copy characters, names, levels or UI from an existing game.
+- **21:45 UTC: A HELPER TYPED INTO THE OWNER'S CHAT (B-029); THE SILENT PATH IS NOW THE RULE**
+  (`DIRECTOR_NOTES.md` §41). Round K2 on the PC stopped half-way at 19:34 UTC (build clean, nothing committed):
+  its synthetic keys went into the owner's message box. New binding rule for every PC brief: no keys unless the
+  game's window is verified in front before each key, nothing visible while he is at the PC, and rounds written
+  for the silent path (`-SunturnDemoReplay`, `-SunturnShot`, `-SunturnShotQuit`, `-windowed -RenderOffScreen
+  -nosound`, restart instead of F5). The second helper was told at 21:40 UTC to finish K2 that way; signal:
+  `docs/handoff/pc_runs/2026-11-28/feel_lab_roundK2/REPORT.md` on the branch. The first helper still waits for
+  the owner's typed approval (figure round, street kit round 2). Pass L (living body) is still in round 1 of its
+  workflow (run `wf_ce1cd468-b6c`, working copy `/home/user/wt/feel-j`).
+
