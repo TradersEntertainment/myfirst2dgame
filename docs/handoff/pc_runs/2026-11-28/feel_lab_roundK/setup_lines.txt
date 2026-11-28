@@ -1,0 +1,12 @@
+2026-11-28 21:33:57 INFO  mesh bkd_gurup_front_2 (meshes/bkd/bkd_gurup_front_2.glb): imported as /Game/Sunturn/Gen/Backdrops/bkd_gurup_front_2/bkd_gurup_front_2/StaticMeshes/bkd_gurup_front_2.bkd_gurup_front_2, slots ['emit_card'], bounds_cm [-1112.5, 0.0, 0.0, 1112.5, 0.0, 1550.0]
+2026-11-28 21:33:57 INFO  manifest written (intermediate, 4/178 imports done; in Play press F5 to load what is ready): C:\Sunturn\Sunturn\Content\Sunturn\Data\gen_manifest.json (67 meshes, 239 sounds, 2 of 7 enhancements built, 0 errors)
+2026-11-28 21:34:10 INFO  manifest written (intermediate, 29/178 imports done; in Play press F5 to load what is ready): C:\Sunturn\Sunturn\Content\Sunturn\Data\gen_manifest.json (67 meshes, 239 sounds, 2 of 7 enhancements built, 0 errors)
+2026-11-28 21:34:27 INFO  manifest written (intermediate, 54/178 imports done; in Play press F5 to load what is ready): C:\Sunturn\Sunturn\Content\Sunturn\Data\gen_manifest.json (67 meshes, 239 sounds, 2 of 7 enhancements built, 0 errors)
+2026-11-28 21:34:34 INFO  manifest written (intermediate, 79/178 imports done; in Play press F5 to load what is ready): C:\Sunturn\Sunturn\Content\Sunturn\Data\gen_manifest.json (67 meshes, 239 sounds, 2 of 7 enhancements built, 0 errors)
+2026-11-28 21:34:41 INFO  manifest written (intermediate, 104/178 imports done; in Play press F5 to load what is ready): C:\Sunturn\Sunturn\Content\Sunturn\Data\gen_manifest.json (67 meshes, 239 sounds, 2 of 7 enhancements built, 0 errors)
+2026-11-28 21:34:49 INFO  manifest written (intermediate, 129/178 imports done; in Play press F5 to load what is ready): C:\Sunturn\Sunturn\Content\Sunturn\Data\gen_manifest.json (67 meshes, 239 sounds, 2 of 7 enhancements built, 0 errors)
+2026-11-28 21:34:56 INFO  manifest written (intermediate, 154/178 imports done; in Play press F5 to load what is ready): C:\Sunturn\Sunturn\Content\Sunturn\Data\gen_manifest.json (67 meshes, 239 sounds, 2 of 7 enhancements built, 0 errors)
+2026-11-28 21:35:03 INFO  manifest written: C:\Sunturn\Sunturn\Content\Sunturn\Data\gen_manifest.json (67 meshes, 239 sounds, 2 of 7 enhancements built, 0 errors)
+2026-11-28 21:35:06 INFO  enhancement card built: /Game/Sunturn/Gen/Materials/M_Sunturn_Card.M_Sunturn_Card
+2026-11-28 21:35:06 INFO  manifest written: C:\Sunturn\Sunturn\Content\Sunturn\Data\gen_manifest.json (67 meshes, 239 sounds, 3 of 8 enhancements built, 0 errors)
+2026-11-28 21:35:06 INFO  Sunturn setup finished: 67 meshes, 239 sounds, 0 errors (75 s)
