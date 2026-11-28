@@ -22,10 +22,12 @@ elektrikli sokak lambaları da var; oyunun kuralı alevle ampulü bir bakışta 
 2. **Alev hiç durmaz ama sakin yanar.** Durgun havada alev neredeyse sabittir: yavaş bir dalgalanma (0.5–3 Hz,
    en çok %8). Hızlı titreme yalnız bir olaydır (rüzgâr, kapı, yanından koşan biri) ve 0.8 saniyede geçer; alev
    %60'ın altına düşmez, kendiliğinden asla sönmez. Taşıyan durunca alev bir kez ileri salınır, 0.6 saniyede durulur.
-3. **Her durum değişikliği çizildi, hiçbiri kesme değil**: tutuşma (fitilde mavi boncuk, sonra alev tırmanır),
-   veren alevin "çiçeklenmesi" (1 → 0.3 → 1.25 → 1), reddedilen ateş (fitil tükürür, alev yok), kapak (ışık 0.15 s'de
-   söner, yarıktan duman), kısma, üfleme (sert eğilir, kopar, duman kıvrılır), parmakla söndürme (fitil 1–2 s kızıl
-   kalır, sonra beyaz-gri bir duman ipliği yükselir).
+3. **Her durum değişikliği çizildi**: tutuşma (fitilde mavi boncuk, sonra alev tırmanır), veren alevin
+   "çiçeklenmesi" (1 → 0.3 → 1.25 → 1), reddedilen ateş (fitil tükürür, alev yok), kapak (kapak ve ışık 0.22 s'de
+   kapanır, yarıktan duman), kısma, üfleme (sert eğilir, kopar, duman kıvrılır), parmakla söndürme (alev 0.18 s'de
+   ezilip söner, fitil 1–2 s kızıl kalır, sonra beyaz-gri bir duman ipliği yükselir). İlk sürümde parmakla
+   söndürme (0.08 s) ve kapak (0.15 s) kendi ölçerimle **kesmeydi**; süreler uzatıldı ve 30 kare/s'de yeniden
+   ölçüldü (§7).
 4. **Işık, alevin şekli, cam ve ses tek bir sinyalden** gelir: alev parlayınca uzar, duvar aydınlanır, camın rengi
    güçlenir, sesi yükselir. Işık, alevin eğildiği yana 2–3 cm kayar: gölgeler nefes alır.
 5. **Leke neden oluyordu**: üç neden bulundu, en büyüğü bu gece. (a) Blender'daki ışık kaynağının kendisi — 2 cm'lik
@@ -86,7 +88,7 @@ Sizes are wick-top-to-tip at rest. Pixels at the game camera (117 px/m at 1080p)
 | **Dedenin feneri** · grandfather's lantern, 18:47 | over the workshop door (KF1), fixed flame (R1.6) | 50 × 17 mm (asset ✔) | 5.9 × 2.0 | 45 | 14 cd, radius 2.25 m | six panes + the soldered one: peak 3.5 nits (was a flat 12), falloff 16 cm, floor 45 %; the pierced cap throws honey dots | 2.3 % |
 | **Kule yolunun kandilleri** · the six oil bracket lamps (x 8 … 54) and the door lamps | iron brackets at 2.6 m; kerosene with a flat wick under a glass chimney; the pierced-tin numeral crown throws the numeral on the wall after civil dusk (SAATLI R16.1) | 40 × 24 mm, a broad flat-topped fan | 4.7 × 2.8 | 40 | 6 cd (10 cd washed the wall behind it white and hid the flame at 6 px) | the chimney: 2 nits, falloff 9 cm, floor 35 % | 1.6 % (a chimney steadies a flame) |
 | *Sevim'in lambası* · Sevim's lamp (03:00, fixed; Rahmi pinches it) | the trough shelf in the kneading room | as the oil lamp, small (30 mm) | — (interior) | 38 | 6 cd | its chimney, night band | 1.6 % |
-| **Fırının ağzı** · the bakery oven through its door | the oven hall; seen through the door's mouth and seams | a wood fire: 4 ragged tongues 0.12–0.22 m over a bed of embers | — | 14 (tongues), embers 0.2–9 | 25 cd, deep `#FF8A3D` | **none** — not a flame prop (R1.1): no hour, no motes | 4–7 %, and faster tongues: it must look like a *fire*, not an hour flame |
+| **Fırının ağzı** · the bakery oven through its door | the oven hall; seen through the door's mouth and seams | a wood fire: **one** fire rooted in the ember bed — three broad, overlapping fire sheets (≈ 0.24 m wide each) that break upward into ragged tongues of different heights (up to ≈ 0.2 m); not a count of separate flames | — | 14 (tongues), embers 0.2–9 | 25 cd, deep `#FF8A3D` | **none** — not a flame prop (R1.1): no hour, no motes | 4–7 %, and faster tongues: it must look like a *fire*, not an hour flame |
 | **Kibrit** · a match | her pocket (his matches, 5 October, on credit); the cover image | 24 × 10 mm after a 0.35 s flare to 1.9 × | 2.8 | 38 | 2.5 cd | none | 3 % |
 | **Çakmak** · the failing plastic lighter | her own, 2004, cheap; fails twice in the cover image | 22 mm, mostly blue, weak when it holds | 2.6 | 20 | 1.5 cd | none | 5 % |
 | *Ampul* · the electric bulb (counter-example) | the bakery, a few street lamps | a 6 cm pear of glass under an enamel shade | 7 | 40, **constant** | 15 cd spot, `#FFD1A0` | none | **0 %** — a bulb hums, a flame flickers |
@@ -103,8 +105,9 @@ event with amplitude 1); it never goes out from motion. In the trail carry it is
 a long sliver, not a comet.
 
 **The six oil lamps and the door lamps**: a flat wick makes a broad fan, not a teardrop — the one flame in the town
-that is wider than tall. It is the easiest to tell from a bulb at 6 px (a flat warm bar inside a tall glass) and
-its chimney steadies it (half the candle's drift). Their tin crowns project the numeral; this look-dev has not cut
+that is wider than tall; its chimney steadies it (half the candle's drift). **Measured state (not the intent):** at
+30 cm from lime wash its flame vanished at 6 px into the wall it lights (§6, §9); the look-dev now holds it 35 cm
+off the wall, and whether its flat warm bar then reads as a flame is for the blind round. Their tin crowns project the numeral; this look-dev has not cut
 the piercings (§9).
 
 ## 3. Behaviour (FX-2): one signal
@@ -155,10 +158,10 @@ pushed by `0.35 · e`. Measured in the signal: minimum **0.67** at 0.09 s, large
 | BURN | 2 | steady | — | — | §1 | — | flame bed gain = intensity |
 | BLOOM | 3 | the giver first in every meeting (A6, R2); every kindle ends in it | 1 → 0.3 by 0.12, → 1.25 by 0.40, → 1 by 0.80 (MECHANIC §2.2) | 0–4 dip, 4–12 swell, 12–24 settle | height and intensity follow; the glass takes the band at the swell | — | glass shimmer at the band's pitch at 0.12 |
 | REFUSE | 4 | a refused catch (`catch_if`, `light_by`) | 0–0.45: 2–4 sparks spit from the wick, ballistic, each fading in 0.3 s; no flame | 0–14 | orange points, no streak, no star | — | wooden *tock* + spit |
-| CAP | 5 | Kapa: the pole's hood closes | hood 0 → closed in 0.12 s; light and flame die in 0.15 s; the wick glows 3 nits to 1.0 s | 0–4 close, 0–5 light out | the lid swings down over the cup | a thread from the slot from 0.12 s, 2.2 s | lid click, a small *pff* |
+| CAP | 5 | Kapa: the pole's hood closes | hood 0 → closed and light and flame out together in 0.22 s (was 0.12 / 0.15 s: a cut at 30 fps); the wick glows 3 nits to 1.0 s | 0–7 | the lid swings down over the cup | a thread from the slot from 0.12 s, 2.2 s | lid click, a small *pff* |
 | SNUFF | 6 | an oil lamp turned down, a lid set on a flame | 0–0.55: the flame shrinks to a blue bead and goes (height → 0.10, intensity → 0) | 0–17 | goes blue as it shrinks | thin, from 0.35 s, 1.6 s | wick-wheel creak |
 | BLOWOUT | 7 | the breath out (F, R1.6 cup-and-breathe), a draft that a script allows | 0–0.12 lean hard (+1.6) and stretch to 1.35; 0.12–0.30 the tear: the upper part lifts and fades, the root dies; wick glows 4 nits to 1.1 s | 0–4 lean, 4–9 tear | | a curl from 0.22 s, 2.6 s | breath, then nothing (no *pop*) |
-| PINCH | 8 | fingers at a wick (Lale at the cot; Rahmi at Sevim's; the households' `on_wake`) | 0–0.08 out (height → 0.3, intensity → 0); wick red 6 nits fading to 1.6 s | 0–2 out, 2–48 glow | | a white-grey thread from 0.30 s, rising 0.3–0.45 m, curling, 3.4 s | a damp *ts* |
+| PINCH | 8 | fingers at a wick (Lale at the cot; Rahmi at Sevim's; the households' `on_wake`) | 0–0.18 pressed flat and out (height → 0.3, intensity → 0; was 0.08 s: a cut at 30 fps — MECHANIC gives no number); wick red 6 nits fading to 1.6 s | 0–5 out, 5–48 glow | | a white-grey thread from 0.30 s, rising 0.3–0.45 m, curling, 3.4 s | a damp *ts* |
 | FLARE | 9 | a match struck | 0–0.35: height 1.9 → 1, intensity 1.6 → 1; 2 sparks | 0–11 | the sulphur flare, then a small steady flame creeping on the stick | a puff, 0.9 s | strike scratch + flare hiss |
 | FAIL | 10 | the lighter's flint sparks, no flame | 0–0.25: 3–6 sparks | 0–8 | | — | thumb wheel *tsk* |
 
@@ -209,9 +212,11 @@ share one function, not two lookalikes.
 
 ### 5.3 Light, glass, smoke, sound
 
-- **Light**: one point light per flame at `pos + light_offset`, candela = `light_cd × intensity`, colour 70 % band
-  over candle warm `#FFB46B` when the flame has glass (ART 9.2), candle warm without; soft radius
-  `0.35 · R · H + 4 mm`; attenuation radius as the pool (`st_hourlight`). Shadowed for the lantern, Lokum and the
+- **Light**: one point light per flame at `pos + light_offset`, candela = `light_cd × intensity`, colour **at most
+  50 % band** over candle warm `#FFB46B` when the flame has glass, **30 % for the cold bands** (blue, night,
+  predawn), candle warm without (R7: the glass takes the band, the fire stays fire; 70 % made the blue lamp an
+  electric wall light, close-out 2026-11-28); source radius = the flame's own width `2 · R · H` (a point source
+  threw the hard cones under and over the lantern that strangers called "a decal"); attenuation radius as the pool (`st_hourlight`). Shadowed for the lantern, Lokum and the
   pole; at most three shadowed flame lights per camera zone (ART 9.2).
 - **Glass**: emission = `glass_nits × (0.15 + 0.85 · intensity) × (floor + (1 − floor) · exp(−(d / falloff)²))`
   with d the distance from the shading point to the flame's centroid. Band colour from the flame's hour (R7.2).
@@ -255,8 +260,11 @@ Rules for every frame with a flame (each one learnt from a picture tonight):
 - the glass displays darker than the flame body, as a broad gradient, never a spot;
 - **the wall directly behind a flame displays darker than the flame body** (≤ about 0.85 L): a 10 cd oil lamp
   28 cm from lime wash washed the wall white and the flame vanished into it at 6 px; 6 cd at 30 cm still loses
-  most of it — the bracket arm should hold oil lamps ≥ 35 cm off the wall, or the crown's shadow must fall behind
-  the flame;
+  most of it. The rule as a distance: a lit wall of albedo ρ is brighter than the flame body inside
+  `d_min = √(ρ · cd / (π · core_nits))` — for lime wash (ρ 0.8): taper 16 cm, Lokum 19 cm, oil lamp 20 cm, pole
+  22 cm, lantern 28 cm (its cap and base shade the wall above and below). Below that a flame throws a round disc
+  on the wall (the game-camera sheet's taper at 8 cm and pole at 12 cm did). Brackets hold oil lamps ≥ 35 cm off;
+  a taper or the pole rests ≥ 25 cm off; a lantern hangs off its bracket's 0.3–0.4 m arm;
 - by day a flame lights almost nothing (ART 9.3): its light × 0.08 in the day look-dev; the band reads from the
   glass alone;
 - a close shot exposes for the flame (the look-dev uses 0.06, one fifth of KF1's 0.3); at the game exposure a
@@ -346,7 +354,11 @@ and the glass, not the light, must carry the blue.
 5. **One picture per type**: the contact sheet `previews/fx/flame/closeup_sheet.jpg` (§7) is the sheet to sign.
 6. **The flame's light never seen through or mirrored in its own glass** and **the wall behind a flame darker than
    its body** (§6) as rules for every scene.
-7. **The blue band's light colour** if the blind round calls the blue lamps bulbs (§7).
+7. **The light's band tint** at most 50 %, 30 % for blue, night and predawn (§5.3; changed in the close-out, the
+   glass carries the band).
+8. **FX-3 timings**: pinch 0.18 s, cap 0.22 s (the book's own earlier 0.08 / 0.15 s were cuts at 30 fps; MECHANIC
+   names no number). No exemption is asked.
+9. **The wall distance rule** `d_min = √(ρ · cd / (π · core_nits))` (§6) for the set-dressing and kit packages.
 
 ## 9. Short of the bar, and what comes next
 

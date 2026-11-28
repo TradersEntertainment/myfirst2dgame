@@ -1,0 +1,28 @@
+I opened only these four files: /tmp/q9_debiiy/1.png, 2.png, 3.png and 4.png. Pictures 1 and 2 each have 10 frames, and pictures 3 and 4 each have 12. The frames are small, so fine detail is uncertain.
+
+1. What is happening
+- Picture 1: A figure in a long dark grey coat and a red scarf runs to the right at a steady pace. The body bobs a little, the legs take long strides, and the arms stay bent with the hands near the hips or lower back instead of swinging. A small gold disc, like a badge or medallion, sits on the front of the coat.
+- Picture 2: This is the same run with the same pace, stride and arm pose. What changes is how the hair and coat behave, not the body motion.
+- Picture 3: The figure comes down from a high point, like the end of a jump or a drop. The early frames are high in the image and the later ones are lower. In the later frames the person lands and moves into a crouched, forward-leaning run.
+- Picture 4: This is the same drop, landing and crouched run, again with different hair and coat behaviour.
+
+2. How the hair and clothing move
+- Picture 1: The ponytail or braid is short and stays fairly close to the head and neck. It bounces a little but mostly hangs down. The coat hem swings with each stride and flares back when the legs reach out, most clearly in frames 6 to 8. The scarf ends stay close to the chest.
+- Picture 2: The ponytail sticks straight out behind the head, flat and thin, and has almost the same shape in every frame, like a bent piece of wire. The back of the coat stands out as a stiff, wide fan that hardly changes from frame to frame. It does not rise and fall with the steps.
+- Picture 3: In frames 1 to 5 the hair sticks up and back from the head as a thin, stiff strand. The coat is swept back in one solid sheet. After the landing (frame 6 onward) the hair drops out of sight and the coat bunches around the legs.
+- Picture 4: The hair stays against the back of the head and neck the whole time. The coat hangs down during the fall, flares out around the legs at the moment of landing (frames 4 and 5), and then settles and wraps around the legs in the crouched run.
+
+3. The person and their mood
+It looks like a young person, probably a woman or girl with a ponytail, dressed for cold weather in a long heavy coat and a thick scarf. They could be a traveller or someone out in winter. The mood seems hurried and tense, as if they are rushing away or trying to get somewhere urgently. The crouched run after the landing in 3 and 4 makes them look careful or sneaky. Holding the hands at the back instead of swinging the arms makes them look guarded and contained, not carefree.
+
+4. Which one moves more like real hair and cloth
+- 1 vs 2: Picture 1 looks more real and picture 2 looks more like wire or rubber. In 1 the hair has weight and only bounces a little, and the coat swings, lags behind the legs and changes shape every step. In 2 the ponytail is frozen straight back and the coat sticks out like a stiff panel. Neither one sags under gravity or reacts to individual steps.
+- 3 vs 4: Picture 4 looks more real and picture 3 looks more like wire or rubber. In 4 the coat reacts to the landing, flaring out on impact and then settling, and the hair stays heavy against the head. In 3 the hair stands up like an antenna during the fall. The coat stays swept back in one rigid shape, even though a falling coat would be pushed upward rather than straight back.
+
+5. Things that look wrong or unnatural
+- Picture 2, frames 1, 2, 3, 9 and 10 (first, second, third, ninth and tenth from the left): the gold disc is cut off into a half-moon or partial shape, as if the coat passes through it.
+- Picture 2, all frames: the ponytail keeps the same rigid horizontal shape every frame.
+- Picture 3, frames 1 to 5 (first to fifth from the left): the hair stands stiffly up and back like a wire.
+- Picture 3, frames 1 to 6: the gold disc is not visible at all. It only appears from the seventh frame on, so it seems to pop into view.
+- Picture 4, frames 6 and 7 (sixth and seventh from the left): the gold disc is faint or mostly hidden, then comes back in the eighth frame. The coat seems to pass over or through it.
+- Pictures 1 and 2, all frames: the arms stay locked behind the body during a fast run. This is a strange pose for running, but it is the same in both versions.

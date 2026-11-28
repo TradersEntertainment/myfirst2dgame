@@ -7,11 +7,14 @@ c = json.load(open(P))
 by = {x["name"]: x for x in c["clips"]}
 j = by["jump_keyed"]
 keys = [k for k in j["keys"] if k.get("cloth") != "cloth_v2_jump_land_late2"]
-new = {"t": 0.7325, "pose": "jump_land", "set": {}, "curve": "ease", "cloth": "cloth_v2_jump_land_late2",
-       "about": "cloth-only key, contact +3.9 frames (60 Hz): the hem nearly down (10 deg); the slap follows"}
+new = {"t": 0.755, "pose": "jump_land", "set": {}, "curve": "ease", "cloth": "cloth_v2_jump_land_late2",
+       "about": "cloth-only key, contact +4.8 frames (60 Hz): the hem nearly down (14 deg); the slap follows"}
 i = [k["t"] for k in keys].index(0.775)
 keys.insert(i, new)
 j["keys"] = keys
+for k in keys:
+    if k.get("cloth") == "cloth_v2_jump_land_late":
+        k["t"] = 0.73
 for k in by["run_keyed"]["keys"]:
     if k.get("cloth") == "cloth_run_contact":
         k["cloth"] = "cloth_v2_run_contact"

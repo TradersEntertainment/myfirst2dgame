@@ -7,13 +7,13 @@
  "device": "CPU",
  "quality_mul": 1.0,
  "files": {
-  "F6": "/home/user/myfirst2dgame/previews/character/surreal/ters_lale/F6_head.jpg"
+  "F4": "/home/user/myfirst2dgame/previews/character/surreal/ters_lale/F4_cover.jpg"
  },
  "sheet": "/home/user/myfirst2dgame/previews/character/surreal/ters_lale/sheet.jpg",
  "render_s": {
-  "F6": 29.7
+  "F4": 105.2
  },
- "total_s": 30.6,
+ "total_s": 107.4,
  "measured": {},
  "joint_notes": {
   "stand": [],
@@ -24,9 +24,9 @@
   "turn": []
  },
  "log": [
-  "rendered F6_plain.png 384x432 12 spp in 16.3 s",
-  "rendered F6_flame.png 384x432 12 spp in 13.4 s",
-  "F6 done in 30.1 s (render 29.7 s)",
-  "all frames in 30.6 s (draft)"
+  "F4: flame at 58%, 72%; head at 60%, 34% of the frame",
+  "rendered F4.png 640x800 16 spp in 105.2 s",
+  "F4 done in 106.6 s (render 105.2 s)",
+  "all frames in 107.4 s (draft)"
  ]
 }

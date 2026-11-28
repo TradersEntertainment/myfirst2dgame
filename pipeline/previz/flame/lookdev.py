@@ -386,6 +386,15 @@ def flame_px(rig, ft, cell_h):
     return int(round(m * cell_h / frame_at))
 
 
+def title_lines(d, measures, exposure):
+    """The sheet's title: the smallest burning flame among the type cells (the first ten; the state cells such as
+    a kindle's bead are small on purpose and carry their own number)."""
+    lit = [m['flame_px'] for m in measures if m['flame_px'] and m['cell'] < 10]
+    d.text((10, 8), 'Alev kitabı · yakın plan (alev boyu her karede yazılı, kartın kendi maskesinden; türlerin en küçüğü %d px; '
+           'pozlama %.2f = oyunun 1/5\'i, alev-güvenli parlama)' % (min(lit) if lit else 0, exposure),
+           font=font(20), fill=(235, 228, 214))
+
+
 def closeup(args):
     cells = []
     W, H = args.cell
@@ -426,10 +435,7 @@ def closeup(args):
     rows = (len(cells) + cols - 1) // cols
     sheet = Image.new('RGB', (cols * W + (cols + 1) * 6, rows * H + (rows + 1) * 6 + 56), (22, 22, 24))
     d = ImageDraw.Draw(sheet)
-    lit = [m['flame_px'] for m in measures if m['flame_px']]
-    d.text((10, 8), 'Alev kitabı · yakın plan (alev boyu her karede yazılı, kartın kendi maskesinden; en küçük yanan alev %d px; '
-           'pozlama %.2f = oyunun 1/5\'i, alev-güvenli parlama)' % (min(lit) if lit else 0, args.exposure),
-           font=font(20), fill=(235, 228, 214))
+    title_lines(d, measures, args.exposure)
     d.text((10, 32), 'Flame book · close-up sheet: every type and state; the flame height in px (from the card\'s own mask) is printed '
            'on each cell. Look-dev: the props of taper, pole, oil lamp, match and lighter are simple code models.',
            font=font(14), fill=(150, 146, 138))

@@ -1,0 +1,29 @@
+Caveat: each strip is 2400x284 with 10 frames (pictures 1 and 2) or 12 frames (pictures 3 and 4), so every figure is only about 100-150 px tall. Fine detail such as faces, single hair strands and folds is hard to make out, and some of what follows is a best reading at that size.
+
+1. What happens
+- Picture 1: A stylized 3D character runs to the right across 10 frames, in a steady jogging gait. They wear a long dark-grey coat, a red scarf and dark boots. Their elbows are bent and their hands sit at or behind the hips. A small tan/gold disc sits on the coat at hip height.
+- Picture 2: It is the same run with the same gait and the same disc. The body motion looks almost identical to picture 1. The difference is in how the hair and coat behave.
+- Picture 3: Across 12 frames the character comes down from a jump or leap. In frames 1-5 they are in the air, with feet tucked and the body high. Around frame 6 they come down. In frames 7-12 they land in a crouch and push forward low, as if absorbing the landing and moving off.
+- Picture 4: It is the same jump and landing: airborne in frames 1-5, touchdown around frames 5-6, then a low crouched landing and step forward in frames 7-12.
+
+2. Hair and clothing
+- Picture 1: A thin ponytail or hair strand hangs loosely behind the head and droops mostly downward and back. It shifts a little from frame to frame. The coat skirt swings with the legs. The hem flicks out behind in the middle frames (about 6-8) and falls back in again, so it has some lag and settling.
+- Picture 2: The hair strand sticks straight out behind the head, almost horizontal, in every frame. It keeps the same shape whatever the stride is doing. The back of the coat is held out behind the body like a stiff flat panel, and it stays lifted in all frames. The disc is partly cut off (a "pac-man" shape) in several frames, which suggests it is passing through the coat.
+- Picture 3: While airborne (frames 1-5), the hair strand stands up and back in a wavy line, like an antenna. The coat streams out behind in a long sweep, like a flag. After the landing the coat drops and bunches around the legs, and the hair strand flattens back toward horizontal. The disc is not visible in the airborne frames and appears suddenly from frame 7.
+- Picture 4: The hair stays close to the head and hangs down, so it is barely visible. In the air the coat hangs fairly straight down like a bell. At touchdown (about frame 5) the hem flares outward around the legs, then settles again as the character crouches. The disc stays visible throughout.
+
+3. Person and mood
+A young adult in a long winter coat and red scarf, dressed for cold weather, somewhat like a traveller or courier. Age and gender cannot be read reliably at this size. The posture is leaning forward and hunched, with hands tucked at the hips. They seem to be in a hurry: purposeful and maybe a little tense or anxious, like someone rushing through the cold rather than running for fun. In 3 and 4 the low crouch after landing reads as cautious or evasive, as if dodging or sneaking.
+
+4. Comparison
+- 1 vs 2: Picture 1 looks more like real hair and cloth. The hair droops under gravity, the coat swings in time with the legs, and the hem lags and settles. Picture 2 looks like wire or rubber. The hair stays the same straight horizontal line in every frame, and the coat stays lifted out behind as a rigid panel no matter what the stride does. Real material would rise and fall with each step.
+- 3 vs 4: Picture 4 looks more natural. The hair moves with the head, and the coat reacts to the landing impact: it flares out on touchdown and then settles. Picture 3 looks more like wire or rubber. The hair strand stands stiffly up like an antenna in the air frames, and the coat streams out in a long, stiff, flag-like sweep. Then everything snaps down after landing instead of following through. One caveat about 4: a falling coat would normally float up a little relative to the body, so the coat hanging straight down during the fall (frames 1-4) is also not fully convincing.
+
+5. Things that look wrong or unnatural
+- Picture 2, all frames: the hair strand is a rigid horizontal line that never changes.
+- Picture 2, first to third from the left and ninth to tenth from the left: the disc is partly cut off, so it looks like it is passing through the coat.
+- Picture 2, all frames: the coat tail stays lifted straight out behind and does not fall back between strides.
+- Picture 3, first to fifth from the left: the hair strand points up like a stiff wire or antenna.
+- Picture 3, sixth to seventh from the left: the disc appears suddenly from the seventh frame and was not visible before. The coat also drops from fully streaming to bunched very abruptly.
+- Picture 4, first to fourth from the left: the coat hangs straight down while the character is falling, with no upward drift. This is mildly unnatural.
+- Picture 1, eighth from the left: the disc looks dimmer or partly hidden, which may be minor clipping with the coat hem. This is uncertain at this resolution.

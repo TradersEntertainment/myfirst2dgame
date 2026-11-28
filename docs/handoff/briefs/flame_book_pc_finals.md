@@ -23,16 +23,19 @@ when `SUNTURN_RENDER_DEVICE=GPU`; `SUNTURN_RENDER_QUALITY` multiplies every samp
    set SUNTURN_RENDER_QUALITY=8
    set SUNTURN_FLAME_TMP=C:\Sunturn\.render-scratch\flame
    set PY=C:\Sunturn\.render-venv\Scripts\python.exe
-   set OUT=C:\Sunturn\previews\fx\flame\pc
+   set OUT=C:\Sunturn\docs\handoff\pc_runs\%DATE_TAG%\flame_book
    ```
+   Set `DATE_TAG` first to today's date as `YYYY-MM-DD` (for example `set DATE_TAG=2026-11-29`). Everything is
+   written straight into the return folder; nothing else is written outside `%SUNTURN_FLAME_TMP%`.
 
-## Run (one at a time; each line must end with `wrote ...`)
+## Run (one at a time; each line must end with `wrote ...`; `blind_sheets.py` writes four `wrote` lines)
 ```bat
 %PY% pipeline\previz\flame\lookdev.py closeup --out %OUT%\closeup_sheet_hq.jpg --cell 450 600 --samples 48
 %PY% pipeline\previz\flame\lookdev.py sixpx night --set a --out %OUT%\sixpx --samples 48
 %PY% pipeline\previz\flame\lookdev.py sixpx day   --set a --out %OUT%\sixpx --samples 48
 %PY% pipeline\previz\flame\lookdev.py sixpx night --set b --out %OUT%\sixpx --samples 48
 %PY% pipeline\previz\flame\lookdev.py sixpx day   --set b --out %OUT%\sixpx --samples 48
+%PY% pipeline\previz\flame\blind_sheets.py --src %OUT%\sixpx --out %OUT%\blind
 %PY% pipeline\previz\flame\kf1_flames.py --out %OUT%\kf1_after_A_hq.jpg --res 1920 1080 --samples 64
 %PY% pipeline\previz\flame\kf1_flames.py --out %OUT%\kf1_after_A_extras_hq.jpg --res 1920 1080 --samples 64 --extras
 %PY% pipeline\previz\flame\kf1_flames.py --out %OUT%\kf1_lantern_detail_hq.jpg --res 5760 3240 --samples 48 --crop 0.38 0.40 0.52 0.62
@@ -41,7 +44,9 @@ The strips are optional on the PC (they were measured on Linux); if time allows,
 `%PY% pipeline\previz\flame\lookdev.py strip kindle --out %OUT%\strips --res 480 640 --samples 24`.
 
 ## What must come back (to `docs/handoff/pc_runs/<date>/flame_book/`)
-- every picture above (the `sixpx_*_key.json` files too);
+- every picture above (the `sixpx_*_key.json` files too), the four `blind\sheet_{night,day}_{a,b}.png` and
+  `blind\KEY_not_for_viewers.json` (the key: do not open it in front of anyone, do not describe it), and
+  `closeup_sheet_hq_measures.json`;
 - `REPORT.md`: for each command, the seconds it took, the device Blender used (OptiX / CUDA / CPU), any warning or
   error verbatim, and **what you see** in each picture in two lines (open each one; do not describe a picture you
   did not open);

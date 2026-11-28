@@ -1,0 +1,40 @@
+{
+ "key": {
+  "id": "serbest",
+  "label": "Serbest — Ateşte gölgesi, giden kız / In firelight her shadow is the girl who left"
+ },
+ "quality": "draft",
+ "device": "CPU",
+ "quality_mul": 1.0,
+ "files": {
+  "F1": "/home/user/myfirst2dgame/previews/character/surreal/serbest/F1_night_stand.jpg"
+ },
+ "sheet": "/home/user/myfirst2dgame/previews/character/surreal/serbest/sheet.jpg",
+ "render_s": {
+  "F1": 60.9
+ },
+ "total_s": 63.3,
+ "measured": {
+  "figure": {
+   "F1": {
+    "height_m": 1.648,
+    "px_at_1080": 192.7
+   }
+  }
+ },
+ "joint_notes": {
+  "stand": [],
+  "run": [],
+  "jump": [],
+  "strike": [],
+  "kneel": [],
+  "turn": []
+ },
+ "log": [
+  "F1: figure 1.648 m tall = 192.7 px of 1080",
+  "serbest: shadow linking, 2 fire lights, 1 now lights, 12 girl parts",
+  "rendered F1.png 960x540 10 spp in 60.9 s",
+  "F1 done in 63.0 s (render 60.9 s)",
+  "all frames in 63.3 s (draft)"
+ ]
+}

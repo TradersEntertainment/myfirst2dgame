@@ -48,7 +48,7 @@ CLOTH = {
     'run':    (16.0,  1.22,  30.0,   20.0, 22.0, 0.97, (112.0, 70.0)),
     'jump':   (20.0,  1.50,  40.0,   34.0, 14.0, 0.88, (120.0, 105.0)),
     'strike': (10.0,  1.22,  28.0,   26.0, 10.0, 0.98, (80.0, 45.0)),
-    'kneel':  (0.0,   1.10,  30.0,   26.0, 0.0,  1.00, (18.0, 12.0)),
+    'kneel':  (0.0,   1.06,  20.0,   26.0, 0.0,  1.00, (4.0, 0.0)),
 }
 
 _MATS = {}
@@ -315,7 +315,7 @@ def inner(J, M):
     htop = V(J['head_top'])
     hup = (htop - hd).normalized()
     neck = [c, V(J['neck_01']) * 0.5 + V(J['neck_02']) * 0.5, hd + hup * 0.02]
-    obs.append(tube('tl_neck', neck, [0.050, 0.046, 0.044], M['skin'], n=14))
+    obs.append(tube('tl_neck', neck, [0.056, 0.051, 0.048], M['skin'], n=14))
     # linen collar points: two small soft triangles at the base of the throat, out over the pullover
     fwd, left = body_frame(up)
     for sgn in (1, -1):
@@ -353,6 +353,7 @@ def head_shape(dx, dy, dz):
     y = AY * dy
     z = AZ * dz
     if dz < 0:
+        z *= 1.14                      # a longer jaw: the chin comes down over the neck
         k = 1 - 0.24 * (-dz) ** 1.3
         y *= k
         if dx > 0:
@@ -367,7 +368,7 @@ def head_shape(dx, dy, dz):
             amp = 0.004 + 0.022 * smoothstep(0.18, -0.30, zn)
             if zn < -0.30:
                 amp *= max(0.0, 1 - (-0.30 - zn) / 0.08)
-            x += f * amp * math.exp(-(y / 0.013) ** 2)
+            x += f * amp * 1.25 * math.exp(-(y / 0.0075) ** 2)
         # brow bar
         x += f * 0.011 * math.exp(-((z - 0.20 * AZ) / 0.018) ** 2) * smoothstep(0.060, 0.040, abs(y))
         # sockets: in shadow unless a flame is low and in front
@@ -381,7 +382,7 @@ def head_shape(dx, dy, dz):
 
 def head(J, M, strands=False):
     centre, fwd, left, up = head_frame(J)
-    nlat, nlon = 30, 52
+    nlat, nlon = 44, 96
     def P(i, j, off=0.0, extra=None):
         phi = -math.pi / 2 + math.pi * i / nlat
         lam = 2 * math.pi * j / nlon
@@ -435,13 +436,26 @@ def head(J, M, strands=False):
     hob = mesh_obj('tl_hair', hv, hf, [M['hair']])
     subsurf(hob, 1)
     obs.append(hob)
+    # her one face mark: heavy straight dark brows (LALE 1.2), and two short dark eye slits beneath -
+    # no eyes to look into, no lit points; read only when a flame is low and in front
+    def surf(yl, zl, out=0.0025):
+        dy, dz = yl / AY, zl / AZ
+        dx = math.sqrt(max(0.05, 1 - dy * dy - dz * dz))
+        x, y, z = head_shape(dx, dy, dz)
+        return centre + fwd * (x + out) + left * yl + up * zl
+    for sgn in (1, -1):
+        bp = [surf(sgn * yy, 0.200 * AZ + 0.004 - 0.05 * (yy - 0.012), 0.003) for yy in (0.010, 0.024, 0.038, 0.050)]
+        obs.append(tube('tl_brow', bp, [(0.0035, 0.002), (0.0045, 0.0022), (0.0042, 0.002), (0.0028, 0.0015)], M['hair'], n=6,
+                        ref=[up] * 4, sub=0))
+        ep = [surf(sgn * yy, 0.085 * AZ, 0.0) for yy in (0.022, 0.031, 0.039)]
+        obs.append(tube('tl_eye', ep, [(0.0018, 0.0012), (0.0024, 0.0014), (0.0016, 0.001)], M['hair'], n=6, ref=[up] * 3, sub=0))
     if not strands:
         return obs
     # temple strands (strand_l/r): short, loose, they lift in a run
     for side in ('l', 'r'):
         a, b = V(J['strand_%s_01' % side]), V(J['strand_%s_02' % side])
         sgn = 1 if side == 'l' else -1
-        top = centre + fwd * 0.050 + left * (sgn * 0.058) + up * 0.040
+        top = centre + fwd * 0.018 + left * (sgn * 0.068) + up * 0.030
         d = (b - a)
         tip = top - up * 0.075 + fwd * 0.004 + left * (sgn * 0.004)
         obs.append(tube('tl_strand', catmull([top, top.lerp(tip, 0.5) + left * (sgn * 0.006), tip], 3), [0.0035] * 7, M['hair'], n=5, sub=0))
@@ -640,7 +654,7 @@ def build(pose):
     for s in ('l', 'r'):
         obs += leg(J, s, M)
     obs += inner(J, M)
-    obs += head(J, M, strands=True)
+    obs += head(J, M, strands=False)   # temple strands: close shots only (they read as cables)
     obs += braid_loop(J, M)
     for s in ('l', 'r'):
         obs += sleeve(J, s, M)
@@ -711,8 +725,8 @@ def build_baker(at=(1.30, 0.05), facing_deg=180.0):
     before = set(bpy.data.objects)
     obs = []
     # torso: a loaf, belly forward, shoulders round and low
-    rings = [(-0.05, 0.150, 0.130, 0.00), (0.06, 0.200, 0.170, 0.02), (0.17, 0.215, 0.215, 0.06), (0.28, 0.215, 0.200, 0.05),
-             (0.38, 0.210, 0.160, 0.02), (0.44, 0.200, 0.130, -0.01), (0.50, 0.110, 0.090, 0.0), (0.53, 0.075, 0.075, 0.01)]
+    rings = [(-0.05, 0.170, 0.150, 0.00), (0.06, 0.225, 0.205, 0.03), (0.17, 0.240, 0.255, 0.08), (0.28, 0.240, 0.240, 0.07),
+             (0.38, 0.230, 0.190, 0.03), (0.44, 0.215, 0.150, -0.01), (0.50, 0.120, 0.100, 0.0), (0.53, 0.080, 0.080, 0.01)]
     pts, rad, refs = [], [], []
     for L, W, D, dx in rings:
         c, up = chain_at(J, max(0.0, L))
@@ -726,7 +740,7 @@ def build_baker(at=(1.30, 0.05), facing_deg=180.0):
     # legs: straight dark trousers, flat shoes
     for sd in ('l', 'r'):
         th, kn, an = V(J['thigh_' + sd]), V(J['calf_' + sd]), V(J['foot_' + sd])
-        obs.append(tube('rb_leg', [th + Vector((0, 0, 0.08)), th, kn, an], [0.10, 0.095, 0.070, 0.062], trou, n=12))
+        obs.append(tube('rb_leg', [th + Vector((0, 0, 0.08)), th, kn, an], [0.115, 0.110, 0.080, 0.068], trou, n=12))
         toe = V(J['toe_' + sd])
         obs.append(tube('rb_shoe', [an + Vector((-0.06, 0, -0.07)), an.lerp(toe, 0.5) + Vector((0, 0, -0.06)), toe + Vector((0.01, 0, 0.0))],
                         [(0.050, 0.040), (0.052, 0.034), (0.040, 0.022)], M['boot'], n=10, ref=[Vector((0, 1, 0))] * 3))
@@ -749,14 +763,14 @@ def build_baker(at=(1.30, 0.05), facing_deg=180.0):
         row = []
         for j in range(11):
             u = -1 + 2 * j / 10
-            yy = u * (0.17 + 0.07 * smoothstep(1.30, 0.95, z))
+            yy = u * (0.15 + 0.09 * smoothstep(1.30, 0.95, z))
             if z > 0.80:
                 Lz = z - 0.868
                 c, up = chain_at(J, max(0.0, Lz))
-                bulge = 0.24 * math.exp(-((z - 1.04) / 0.20) ** 2) + 0.10
+                bulge = 0.19 * math.exp(-((z - 1.04) / 0.22) ** 2) + 0.12
                 xx = c.x + bulge * (1 - 0.5 * u * u) + 0.03
             else:
-                xx = 0.20 - (0.80 - z) * 0.05 + 0.04 * (1 - u * u)
+                xx = 0.16 - (0.80 - z) * 0.04 + 0.02 * (1 - u * u)
             row.append(Vector((xx, -yy, z)))
         rows.append(row)
     obs.append(grid_obj('rb_apron', rows, [apron, apron], solid=0.006, sub=1))
@@ -813,6 +827,7 @@ def run_frames(names, quality='draft', out=OUT):
     recs = {}
     for n in names:
         if n == 'F9':
+            print('FRAME F9', flush=True)
             FLAME['hour'] = 'sunset'
             tmp = out / '_f9'
             frames.render_all(build_with_baker, KEY, str(tmp), quality=quality, only=['F1'])

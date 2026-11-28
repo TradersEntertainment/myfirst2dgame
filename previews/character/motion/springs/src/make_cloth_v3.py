@@ -14,7 +14,7 @@ def save(d):
     with open(os.path.join(P, d["name"] + ".json"), "w") as f:
         json.dump(d, f, indent=1)
 
-def scaled(src, name, about, coat=1.0, fronts=None, tails=None, z=None, braid=1.0):
+def scaled(src, name, about, coat=1.0, fronts=None, tails=None, z=None, braid=1.0, tz=None):
     d = load(src)
     out = {"format": "charmotion-pose/1", "name": name, "about": about, "fk": {}}
     for j, v in d["fk"].items():
@@ -23,6 +23,7 @@ def scaled(src, name, about, coat=1.0, fronts=None, tails=None, z=None, braid=1.
         if j.startswith(("coat_bl", "coat_br")) and tails is not None: s = tails
         if j.startswith("braid"): s = braid
         zs = z if (z is not None and j.startswith("coat")) else s
+        if tz is not None and j.startswith(("coat_bl", "coat_br")): zs = tz
         out["fk"][j] = [round(v[0] * s, 1), round(v[1] * s, 1), round(v[2] * zs, 1)]
     return out
 
@@ -47,9 +48,9 @@ def scaled_o(n, name, about, **kw):
 
 T = " (lale-body v3 close-out, 2026-11-28; springs add lag on top; hem angles summed down the chain)"
 save(scaled_o("cloth_v2_jump_fall", "cloth_v2_jump_fall", "Fall: the hem rides UP round the knees (22 deg): the air lifts it as she drops" + T, coat=22 / 16, braid=1.0))
-save(scaled_o("cloth_v2_jump_land", "cloth_v2_jump_land", "Touch-down (contact +0): the feet are down, the hem still up and back (32 deg)" + T, coat=32 / 18, braid=1.0))
-save(scaled_o("cloth_v2_jump_land_late", "cloth_v2_jump_land_late", "Contact +2.4 frames (60 Hz): the hem coming down, 22 deg" + T, coat=2.2, braid=1.0))
-save(scaled_o("cloth_v2_jump_land_late", "cloth_v2_jump_land_late2", "Contact +3.9 frames (60 Hz): the hem nearly down, 10 deg; the slap follows" + T, coat=1.0, braid=0.6))
+save(scaled_o("cloth_v2_jump_land", "cloth_v2_jump_land", "Touch-down (contact +0): the feet are down, the hem still up and back (32 deg) and splayed out round the calves (z x3: the tails went into the right calf at x1)" + T, coat=32 / 18, tz=3 * 32 / 18, braid=1.0))
+save(scaled_o("cloth_v2_jump_land_late", "cloth_v2_jump_land_late", "Contact +3.3 frames (60 Hz): the hem coming down, 28 deg, splayed round the calves" + T, coat=2.8, tz=3 * 2.8, braid=1.0))
+save(scaled_o("cloth_v2_jump_land_late", "cloth_v2_jump_land_late2", "Contact +4.8 frames (60 Hz): the hem nearly down, 14 deg; the slap follows" + T, coat=1.4, tz=3 * 1.4, braid=0.6))
 save(scaled_o("cloth_v2_run_up", "cloth_v2_run_up", "Run flight: the LEFT front opens round the driving thigh, HALF the old bell (14 deg summed), side flare cut to a third; the back tails carry the trail (-15 %)" + T, coat=1.0, fronts=0.5, tails=0.85, z=1 / 3.0))
 save(scaled("cloth_run_contact", "cloth_v2_run_contact", "Run contact (right heel strike): the draft's key with the right front's bell halved and the side flare cut to a third; the tails keep the trail (-15 %)" + T, fronts=0.5, tails=0.85, z=1 / 3.0))
 print("ok")

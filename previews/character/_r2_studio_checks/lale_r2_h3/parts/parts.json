@@ -5,10 +5,38 @@
  "height_m": 1.66,
  "draft": false,
  "timing_s": {
-  "atelier": 330.4,
-  "world": 379.4
+  "atelier": 151.2,
+  "world": 379.4,
+  "key": 853.8,
+  "render_total": 1005.0,
+  "compose": 1.7
  },
- "log": [],
+ "log": [
+  "figure rigged.glb: 39794 triangles, rig yes (80 joints), front rig (high): the toes (foot -> ball bones) and the left-right axis of the shoulders agree within 2 deg",
+  "  geometry cue alone points 1 deg from the rig front (high)",
+  "hands, right: 4 of 4 gaps open in the spread hand (fingers webbed to [0.4, 0.3, 0.1] of their length; thumb to index 48.7 mm); bending one finger moves the others by 5.5 mm (worst: middle)",
+  "hands, left: 4 of 4 gaps open in the spread hand (fingers webbed to [0.4, 0.3, 0.1] of their length; thumb to index 45.0 mm); bending one finger moves the others by 3.5 mm (worst: middle)",
+  "rendered hand_r_spread.png 480x480 16 spp in 28.5 s",
+  "rendered hand_l_spread.png 480x480 16 spp in 21.2 s",
+  "rendered hand_r_fist.png 480x480 16 spp in 18.7 s",
+  "rendered hand_l_fist.png 480x480 16 spp in 20.2 s",
+  "rendered detail_yaka.png 480x480 16 spp in 19.6 s",
+  "rendered detail_etek.png 480x480 16 spp in 19.5 s",
+  "rendered detail_ense.png 480x480 16 spp in 13.4 s",
+  "rendered weights_000.png 362x360 4 spp in 2.1 s",
+  "rendered weights_090.png 132x360 4 spp in 1.0 s",
+  "rendered weights_180.png 362x360 4 spp in 2.2 s",
+  "section at mid-thigh (z 0.668 m, rig (half way between the hip joints and the knee joints)): two legs can be told, but the coat is welded to them (one surface); no air behind the legs",
+  "figure rigged.glb: 39794 triangles, rig yes (80 joints), front rig (high): the toes (foot -> ball bones) and the left-right axis of the shoulders agree within 2 deg",
+  "  geometry cue alone points 1 deg from the rig front (high)",
+  "stand-in scarf band: a flat band 180 mm long (chord 161 mm), 45 mm tall, at z 1.329 m in the chest frame (rig); the last 23 mm of each end goes under the cloth",
+  "stand-in braid loop: tie at z 1.041 m (rig), 0.25 m long, 57 mm deep at the tie, reaching 240 mm behind the tie line; hair colour #17140F",
+  "stand-in fob watch: pinned at z 0.704 m on her left lapel, a 31 mm steel case hanging 34 mm below the pin, twelve towards the ground (rig)",
+  "self-light check: with every lamp and the sky off and the flames hidden, the brightest pixel is 0.004",
+  "rendered key.png 1920x1080 20 spp in 359.3 s",
+  "rendered key_close.png 1920x1080 20 spp in 490.3 s",
+  "board caption: the line under the cover rewritten for round 2's frame"
+ ],
  "title": "lale_r2_h3 — Sade, 2004 (stüdyo denetimi)",
  "idea": "A round-2 text model, boarded with the round-2 studio on the Linux CPU as a check before the PC renders the finals.",
  "front": {
@@ -221,18 +249,28 @@
  "hands": {
   "numbers": {
    "r": {
-    "gaps_between_fingers": 2,
+    "gaps_between_fingers": 3,
+    "webbed_to": [
+     0.4,
+     0.3,
+     0.1
+    ],
     "thumb_index_gap_mm": 48.7,
-    "gaps_open": 3,
+    "gaps_open": 4,
     "of": 4,
     "drag_mm": 5.5,
     "drag_worst_finger": "middle",
     "bends_alone": false
    },
    "l": {
-    "gaps_between_fingers": 2,
+    "gaps_between_fingers": 3,
+    "webbed_to": [
+     0.4,
+     0.3,
+     0.1
+    ],
     "thumb_index_gap_mm": 45.0,
-    "gaps_open": 3,
+    "gaps_open": 4,
     "of": 4,
     "drag_mm": 3.5,
     "drag_worst_finger": "middle",
@@ -266,7 +304,7 @@
    }
   ],
   "sheet": "detail_eller.jpg",
-  "about": "each hand from the back: spread (index -12, middle -4, ring +4, little +12 degrees about the palm normal, thumb 25) and as a fist (80, 95, 70 degrees); gaps_open counts the three gaps between the four fingers that show from the back of the spread hand plus the thumb-index gap; drag_mm is how far (95th percentile) the other fingers' skin moves when one finger alone is bent 60 degrees"
+  "about": "each hand from the back: spread (index -12, middle -4, ring +4, little +12 degrees about the palm normal, thumb 25) and as a fist; webbed_to: for each pair of neighbouring fingers, the share of their length up to which skin joins them, read on a drawing of the hand's own triangles seen from its back (0 = free from the knuckle, 1 = joined to the tip); gaps_open counts the pairs free from mid-finger outwards (webbed_to <= 0.5) plus the thumb-index gap; drag_mm is how far (95th percentile) the other fingers' skin moves when one finger alone is bent 60 degrees"
  },
  "details": [
   {
@@ -331,14 +369,34 @@
   "solid_cm2": 834.3,
   "outline_hull_cm2": 1152.9,
   "air_share_in_outline": 0.276,
-  "legs": 0,
-  "leg_cores": [],
-  "cloth_outside_legs_cm2": 0.0,
-  "air_behind_legs_cm": [],
-  "verdict_tr": "tek kaynaşmış kütle: paltonun içinde ayrı bacak yok",
-  "verdict_en": "one welded mass: no separate legs inside the coat",
+  "legs": 2,
+  "leg_cores": [
+   {
+    "area_cm2": 346.3,
+    "centre_m": [
+     0.131,
+     -0.014
+    ]
+   },
+   {
+    "area_cm2": 328.2,
+    "centre_m": [
+     -0.126,
+     -0.01
+    ]
+   }
+  ],
+  "cores_found_after_mm": 35,
+  "cloth_outside_legs_cm2": 159.8,
+  "air_behind_legs_cm": [
+   null,
+   null
+  ],
+  "open_sheet_m": 0.0,
+  "verdict_tr": "iki bacak seçiliyor, ama palto bacaklara kaynak (tek yüzey); bacakların arkasında hava yok",
+  "verdict_en": "two legs can be told, but the coat is welded to them (one surface); no air behind the legs",
   "gate_two_legs_and_gap": false,
-  "method": "closed cut lines filled even-odd at 1 mm; legs = compact cores left after 12 mm is taken off every surface",
+  "method": "closed cut lines filled even-odd at 1 mm; legs = compact cores left after 12 mm (or, if they do not come apart, 25 or 35 mm) is taken off every surface",
   "z_m": 0.668,
   "height_from": "rig (half way between the hip joints and the knee joints)",
   "file": "section_midthigh.jpg",
@@ -459,5 +517,105 @@
    "free_share": 0.0,
    "from": "rig"
   }
+ },
+ "key": {
+  "flame_px": [
+   1113.6,
+   659.3
+  ],
+  "eyes_px": [
+   1041.9,
+   216.0
+  ],
+  "head_px": [
+   981.6,
+   255.1
+  ],
+  "camera": {
+   "yaw_deg": 47.0,
+   "lens_mm": 70.0,
+   "height_m": 0.5,
+   "distance_m": 3.77,
+   "fstop": 2.8,
+   "focus_m": 3.77
+  },
+  "light": {
+   "match_point_w": 0.3,
+   "match_cone_to_face_w": 24.0,
+   "cone_deg": 40.0,
+   "sky": 0.9,
+   "moon": 0.9,
+   "rim_w": 26.0,
+   "exposure": 0.9,
+   "note": "one warm source: a point light at the flame and a cone from the same point towards her face"
+  },
+  "scarf": {
+   "length_mm": 180.1,
+   "chord_mm": 161.3,
+   "tall_mm": 45.0,
+   "z_m": 1.329,
+   "colour": "#922B2F",
+   "from": "rig"
+  },
+  "braid": {
+   "tie_z_m": 1.041,
+   "length_m": 0.25,
+   "depth_at_tie_mm": 56.6,
+   "behind_tie_line_mm": 240.4,
+   "hair": "#17140F",
+   "free_share": 0.0,
+   "from": "rig"
+  },
+  "watch": {
+   "pin_z_m": 0.704,
+   "case_mm": 31.0,
+   "side": "left",
+   "centre": [
+    0.0889,
+    -0.1802,
+    0.6701
+   ]
+  },
+  "face_px_tall": 150.0,
+  "self_light_peak": 0.0039,
+  "close_factor": 1.46,
+  "file": "key.jpg",
+  "frame": "round 2 cover (key.render_cover)",
+  "pose": "k1_kapak",
+  "log": [
+   "ik foot_l: off its target by 0.0 cm, pole angle 0",
+   "ik foot_r: off its target by 0.0 cm, pole angle 0",
+   "ik hand_r: off its target by 3.3 cm, pole angle 100",
+   "ik hand_l: off its target by 2.9 cm, pole angle -110",
+   "fingers: 30 joints turned",
+   "pose k1_kapak: lowest point moved 4.4 cm to the ground",
+   "cover: thumb and forefinger closed on the match, 1.1 cm between the fingertips",
+   "cover: the cupped left hand: its palm is 0.0 cm from its place, 8.7 cm from the flame",
+   "cover: the tortoise stands 8 cm clear of her (the lantern 8 cm along from the match)",
+   "cover: the match burns 42 cm above the cobbles, 16 cm from the lantern's wick (which is at 28 cm)",
+   "cover stand-ins: scarf, braid, watch, lighter, pole",
+   "cover: camera 3.77 m away at 0.50 m height, 70 mm, f/2.8; flame at (1114, 659) px, eyes at (1042, 216) px of 1920x1080; her face is about 150 px tall",
+   "cover: lights-off check, brightest pixel 0.004 (0 = nothing on her or around her gives off light of its own)",
+   "cover: the close frame of her face and hands is the same camera at 1.46 times the focal length"
+  ],
+  "standins": [
+   "atkı bandı",
+   "örgü halkası",
+   "çakmak",
+   "1,80 m sırık",
+   "hemşire saati"
+  ],
+  "standins_built": [
+   "scarf",
+   "braid",
+   "lighter",
+   "pole",
+   "watch"
+  ],
+  "size": [
+   1920,
+   1080
+  ],
+  "close": "key_close.jpg"
  }
 }

@@ -4,8 +4,8 @@
 ran before this one (`docs/handoff/pc_runs/2026-11-27/motion1/REPORT.md`): this round repeats it with two new dumps.*
 
 **Sahip için:** Bu tur derleme istemiyor; geçen turda yapılan `-SunturnSkelTest=dump` deneyini iki yeni hareket
-dosyasıyla yeniden oynatıp film ve kareler alıyor: biri bugünkü çekirdek ("önce"), biri ayarlı yaylar ("sonra"). Sizden
-bir şey istenmiyor. Süre: yaklaşık 1 saat (Blender işi isteğe bağlı, +30 dk).
+dosyasıyla yeniden oynatıp film ve kareler alıyor: biri bugünkü çekirdek ("önce"), biri ayarlı yayların son hâli
+("v3", 28 Kasım kapanış: örgü artık bağından sarkıyor, iniş eteği ayaklardan sonra iniyor). Sizden bir şey istenmiyor. Süre: yaklaşık 1 saat (Blender işi isteğe bağlı, +30 dk).
 
 ## What this round needs (no build)
 
@@ -17,8 +17,10 @@ bir şey istenmiyor. Süre: yaklaşık 1 saat (Blender işi isteğe bağlı, +30
 - Two dumps from the repo (pull the session branch first):
   - `previews/character/motion/springs/engine/lale_springs_before.engine.json` — today's core, the draft clips (what round
     11 showed);
-  - `previews/character/motion/springs/engine/lale_springs_v2.engine.json` — the tuned springs (`pipeline/charmotion/
-    specs/lale_v2.json`) on the scratch prototype of `docs/design/anim/core_requests.md` R1–R8, with the v2 keyed cloth.
+  - `previews/character/motion/springs/engine/lale_springs_v3.engine.json` — **the close-out table (use this one)**: the
+    tuned springs (`pipeline/charmotion/specs/lale_v2.json`, braid re-posed by R13) on the scratch prototype of
+    `docs/design/anim/core_requests.md` R1–R8 + R13/R14, with the v3 keyed cloth (landing hem up at contact, run bell
+    halved). `lale_springs_v2.engine.json` is the superseded table: do not play it.
   Both: 60 Hz, 479 frames, 111 bones, the same format and units as round 11's `lale_motion_test_01.engine.json`.
 
 ## Steps
@@ -34,17 +36,18 @@ bir şey istenmiyor. Süre: yaklaşık 1 saat (Blender işi isteğe bağlı, +30
    dump.
 3. **Bursts (stills), each dump, close camera, `-SunturnSkelBurst=stills`**, frames: 258, 264, 270 (the jump's apex and the
    frame where round 11 saw "wings"), 275–285 every frame (landing), 180, 190, 200, 210 (run), 357–372 every 3rd (the stop
-   and settle), 377–385 (strike). Name them `before_<frame>.jpg` / `v2_<frame>.jpg`.
+   and settle), 377–385 (strike). Name them `before_<frame>.jpg` / `v3_<frame>.jpg`.
 4. **Two films**, one per dump, the same recording method as round 11 (`ddagrab`, cropped to the game window, 1280×720),
    both cameras if the experiment allows switching; else the close camera. `lale_springs_before.mp4`,
-   `lale_springs_v2.mp4`.
-5. **Side-by-side sheets** (any tool; Python + Pillow is fine): `sheet_jump.jpg` (258/264/270, before above v2),
+   `lale_springs_v3.mp4`.
+5. **Side-by-side sheets** (any tool; Python + Pillow is fine): `sheet_jump.jpg` (258/264/270, before above v3),
    `sheet_landing.jpg` (275–285), `sheet_run.jpg`, `sheet_stop.jpg`.
 6. **Optional, only if no build or measurement is running (rule 2): the Blender strips at full size on the GPU.** From
    `pipeline/`: `python -m charmotion.render strip --dump <dump> --t0 <t0> --t1 <t1> --n 10 --cell 600x900 --samples 64
-   --view-h 3.0 --out <png>` for the six moments of `previews/character/motion/springs/src/render_strips.sh` (landing
-   4.55–4.85, jump 3.88–4.33, run 3.00–3.70, strike 6.26–6.70 on the sequence dumps; stop and wind need the scratch dumps,
-   skip them). The 120 Hz core dumps this needs are not in git (14 MB each); if you want them, say so in the report and the
+   --view-h 3.0 --out <png>` for the moments of `previews/character/motion/springs/src/render_strips_v3.sh` (landing
+   4.43–4.80, jump 3.88–4.33, run 3.00–3.70, strike 6.26–6.70 on the sequence dumps; turn, kneel, stop and wind need the
+   scratch dumps, skip them). Use `previews/character/motion/springs/src/render_np.py` in place of `-m charmotion.render`
+   (same arguments; it hides the pole, as the blind strips do). The 120 Hz core dumps this needs are not in git (14 MB each); if you want them, say so in the report and the
    next round carries them. Otherwise skip this step.
 
 ## What must come back (commit to `docs/handoff/pc_runs/<date>/springs1/`, push to the session branch)
@@ -60,5 +63,7 @@ bir şey istenmiyor. Süre: yaklaşık 1 saat (Blender işi isteğe bağlı, +30
 ## How it will be judged on Linux
 
 The stills go through `python -m judge strip --images` and are compared with the Blender strips of the same frames
-(`previews/character/motion/springs/compare_*.jpg`). Pass for this round: frame 270 of v2 shows no panel above 45° from
-hanging (Linux measures 23° on the dump; before: 79°), and the engine shows the same silhouettes as the Blender strips.
+(`previews/character/motion/springs/compare_*.jpg`). Pass for this round: frame 270 of v3 shows no panel above 45° from
+hanging (Linux measures 29° on the v3 dump, worst back tail; before: 79°); at 275 (contact) the back hem is still up
+(Linux: 38–40°) and is down within 4 frames; the braid hangs from the tie (no hook above the collar); and the engine
+shows the same silhouettes as the Blender strips.

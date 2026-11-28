@@ -1,0 +1,10 @@
+Bu klasördeki resme bakmanızı istiyoruz: /tmp/q7m3k2
+Resimde harflerle işaretli kareler var. Size ne olduklarını söylemiyoruz; doğru cevap yok, açık yüreklilikle cevap verin.
+Please look at the picture in this folder: /tmp/q7m3k2
+It holds squares marked with letters. We are not telling you what they are; there is no right answer; be frank.
+
+Her harf için tek satır / One line per letter:
+<harf>: ateş mi, yoksa parlayan bir şekil mi? (ateş / parlayan şekil / emin değilim) + gördüğünüzü üç-beş sözcükle
+<letter>: fire, or a glowing shape? (fire / glowing shape / not sure) + what you see in three to five words
+
+Örnek biçim / format example:  A: ... | ...

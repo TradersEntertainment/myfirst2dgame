@@ -241,6 +241,47 @@ def graft_head(B, D, crown_to_chin=0.22, above_collar=0.015, below_neck02=0.006,
             rec['neck_centred_on_neck_m'] = 'not done: the two neck sections are %.3f m apart, which is not a neck' % float(np.linalg.norm(shift))
     else:
         rec['neck_centred_on_neck_m'] = 'not done: a neck section was not found'
+    # two necks of two figures do not have the same girth: widen (or narrow) the donor's neck to the
+    # body's outline where the plane cuts them, fading out 3 cm above the cut, so they meet without a step
+    def neck_profile(ob, zone_ok, centre):
+        co_ = mm.coords(ob)
+        tv_, _ = mm.triangles(ob)
+        zn = mm.get_face_int(ob, 'zone')
+        cen = co_[tv_].mean(1)
+        near = (np.hypot(cen[:, 0] - centre[0], cen[:, 1] - centre[1]) < 0.085) & (np.abs((cen - A) @ n) < 0.03) & np.isin(zn, zone_ok)
+        segs, _ = geo.plane_section(co_, tv_, A, n, near)
+        if len(segs) < 6:
+            return None, 0
+        prof, have = geo.radial_profile(segs.reshape(-1, 3), centre, bins=72, axis_dir=n)
+        return prof, int(have.sum())
+    nd2, hd2 = np.asarray(D.joints['neck_02']), np.asarray(D.joints['head'])
+    ad = geo.unit(hd2 - nd2)
+    cpl = nd2 + ad * (float((A - nd2) @ n) / float(ad @ n))          # where the neck's axis meets the plane
+    pb, seen_b = neck_profile(B.ob, (Z['skin'], Z['other'], Z['hair']), cpl)
+    pd_, seen_d = neck_profile(D.ob, (Z['skin'], Z['other'], Z['hair']), cpl)
+    if pb is not None and pd_ is not None and seen_b >= 24 and seen_d >= 36:
+        ratio = np.clip(pb / np.maximum(pd_, 1e-6), 0.88, 1.25)
+        for _ in range(3):
+            ratio = (np.roll(ratio, 1) + 2 * ratio + np.roll(ratio, -1)) / 4.0
+        co_d = mm.coords(D.ob).copy()
+        tvd, _ = mm.triangles(D.ob)
+        zd = mm.get_face_int(D.ob, 'zone')
+        soft_v = mm.vertex_any(tvd, np.isin(zd, (Z['skin'], Z['other'], Z['hair'])), len(co_d))
+        hard_v = mm.vertex_any(tvd, np.isin(zd, (Z['coat'], Z['shirt'])), len(co_d))
+        dd = (co_d - A) @ n
+        q = co_d - cpl - np.outer((co_d - cpl) @ n, n)
+        rq = np.linalg.norm(q, axis=1)
+        angq = np.arctan2(q[:, 0], q[:, 1])
+        wq = np.where(dd >= 0, geo.smoothstep(1.0 - dd / 0.03), 1.0)
+        mq = soft_v & ~hard_v & (rq < 0.085) & (dd > -0.03) & (dd < 0.03)
+        f = 1.0 + (geo.radial_lookup(ratio, angq[mq]) - 1.0) * wq[mq]
+        co_d[mq] = cpl + q[mq] * f[:, None] + np.outer(dd[mq], n)
+        mm.set_coords(D.ob, co_d)
+        rec['neck_matched_to_body'] = {'girth_ratio_median': round(float(np.median(ratio)), 3), 'ratio_range': [round(float(ratio.min()), 3), round(float(ratio.max()), 3)],
+                                       'vertices_moved': int(mq.sum()), 'largest_move_mm': round(float((rq[mq] * np.abs(f - 1.0)).max()) * 1000, 1) if mq.any() else 0.0,
+                                       'directions_seen_body': seen_b, 'directions_seen_head': seen_d, 'fades_out_above_cut_m': 0.03}
+    else:
+        rec['neck_matched_to_body'] = 'not done: too little of a neck outline was found (body %s, head %s directions of 72)' % (seen_b, seen_d)
     # the body: cut the neck, drop the head
     LB = head_landmarks(B)
     chin_b = LB['menton'][2] if 'menton' in LB else hd_b[2] - 0.05
@@ -339,32 +380,39 @@ def neck_centre(B, z):
 
 
 def _neck_loop(B, ob, p0, n, mask, count, centre):
-    """The neck's outline in the plane (p0, n) as `count` points running counter-clockwise about n
-    from the back. Uses the real closed loop of the section when there is one; otherwise the radius
-    by direction about the neck's centre. Returns (points (count, 3), how it was found)."""
+    """The neck's outline in the plane (p0, n) as `count` points, one in each direction about the neck's
+    centre (so two outlines always correspond point to point), counter-clockwise about n from the back.
+    Each point is where a ray from the centre, in the plane, first meets the surface: exact, and it
+    finds a neck that a collar hides from outside. A direction with no surface within 9 cm takes its
+    radius from its neighbours. Returns (points (count, 3), how it was found)."""
+    from mathutils.bvhtree import BVHTree
     co = mm.coords(ob)
     tv, _ = mm.triangles(ob)
     cen = co[tv].mean(1)
-    cx, cy = neck_centre(B, cen[:, 2])
-    near = (np.linalg.norm(cen - centre, axis=1) < 0.11) & (np.hypot(cen[:, 0] - cx, cen[:, 1] - cy) < 0.078)
+    near = np.linalg.norm(cen - centre, axis=1) < 0.13
     if mask is not None:
         near &= mask
-    segs, _ = geo.plane_section(co, tv, p0, n, near)
-    if len(segs) < 6:
-        return None, 'no section'
-    loops = [(p, c) for p, c in geo.chain_segments(segs) if c and len(p) >= 8]
-    if loops:
-        p = max(loops, key=lambda lc: geo.loop_area(lc[0], n))[0]
-        if geo.point_in_loop(centre, p, n) and geo.loop_area(p, n) > 0.002:
-            return geo.resample_loop(p, count, start_dir=(0.0, 1.0, 0.0), centre=centre, n=n), 'closed loop'
-    pts = segs.reshape(-1, 3)
-    prof, have = geo.radial_profile(pts, centre, bins=count, axis_dir=n)
-    prof = (np.roll(prof, 1) + 2 * prof + np.roll(prof, -1)) / 4.0
+    if near.sum() < 8:
+        return None, 'no surface'
+    used = np.unique(tv[near])
+    remap = -np.ones(len(co), dtype=np.int64)
+    remap[used] = np.arange(len(used))
+    tree = BVHTree.FromPolygons(co[used].tolist(), remap[tv[near]].tolist())
     ang = (np.arange(count) + 0.5) / count * 2 * math.pi - math.pi
     dirs = np.stack([np.sin(ang), np.cos(ang), -(n[0] * np.sin(ang) + n[1] * np.cos(ang)) / n[2]], 1)
     dirs /= np.linalg.norm(dirs, axis=1)[:, None]
-    ring = centre[None, :] + dirs * prof[:, None]
-    return geo.resample_loop(ring, count, start_dir=(0.0, 1.0, 0.0), centre=centre, n=n), 'radius by direction (%d of %d directions seen)' % (int(have.sum()), count)
+    rad = np.full(count, np.nan)
+    for i in range(count):
+        hit = tree.ray_cast(centre.tolist(), dirs[i].tolist(), 0.09)
+        if hit is not None and hit[0] is not None:
+            rad[i] = hit[3]
+    have = np.isfinite(rad) & (rad > 0.02)
+    if have.sum() < count // 4:
+        return None, 'only %d of %d directions meet the surface' % (int(have.sum()), count)
+    if not have.all():
+        idx = np.arange(count)
+        rad[~have] = np.interp(idx[~have], idx[have], rad[have], period=count)
+    return centre[None, :] + dirs * rad[:, None], '%d of %d directions meet the surface' % (int(have.sum()), count)
 
 
 def build_bridge(B, mat, band=0.02, count=96, rows=7, lift=0.0008, colour_from=None):
@@ -398,48 +446,25 @@ def build_bridge(B, mat, band=0.02, count=96, rows=7, lift=0.0008, colour_from=N
     if rings[0] is None:
         rings[0] = rings[1] - n * band
         how[0] = 'none found on the body: the head\'s outline carried down'
-    # lay each end on the surface it joins (where that surface is within 6 mm: under a collar the
-    # body's neck is not there to lie on)
-    from mathutils.bvhtree import BVHTree
-    snapped = []
-    for ring, ob, mask in ((rings[0], B.ob, (zone_b == Z['skin']) | (zone_b == Z['other'])), (rings[1], B.head, None)):
-        co_ = mm.coords(ob)
-        tv_, _ = mm.triangles(ob)
-        cen_ = co_[tv_].mean(1)
-        near_ = np.linalg.norm(cen_ - cents[0], axis=1) < 0.13
-        if mask is not None:
-            near_ &= mask
-        if near_.sum() < 4:
-            snapped.append(0)
-            continue
-        used = np.unique(tv_[near_])
-        remap = -np.ones(len(co_), dtype=np.int64)
-        remap[used] = np.arange(len(used))
-        tree = BVHTree.FromPolygons(co_[used].tolist(), remap[tv_[near_]].tolist())
-        k_ = 0
-        for i in range(len(ring)):
-            hit = tree.find_nearest(ring[i].tolist(), 0.006)
-            if hit is not None and hit[0] is not None:
-                ring[i] = np.array(hit[0])
-                k_ += 1
-        snapped.append(k_)
     verts = []
-    # each point of the band goes from the body's outline to the head's; where the body's neck is the
-    # wider one the band keeps its width up to the cut and only then comes in (and the other way round),
-    # so the band never dips under the surface it is meant to cover
+    # each point of the band climbs evenly from the body's outline to the head's; only its distance
+    # from the neck's centre is blended. Where the body's neck is the wider one the band keeps that
+    # width up to the cut and comes in above it (and the other way round), so it never dips under
+    # the surface it covers
     rb_ = np.linalg.norm(rings[0] - cents[0], axis=1)
     rh_ = np.linalg.norm(rings[1] - cents[1], axis=1)
-    body_wider = rb_ > rh_
+    sw = geo.smoothstep((rb_ - rh_) / 0.004 + 0.5)              # 1 where the body is clearly wider
     for r in range(rows):
         t = r / (rows - 1)
         h_late = float(geo.smoothstep((t - 0.5) / 0.5))
         h_early = float(geo.smoothstep(t / 0.5))
-        h = np.where(body_wider, h_late, h_early)[:, None]
-        ring = rings[0] * (1 - h) + rings[1] * h
+        h = h_early * (1.0 - sw) + h_late * sw
         c = cents[0] + (cents[1] - cents[0]) * t
-        out = ring - c[None, :]
+        mid = rings[0] * (1.0 - t) + rings[1] * t
+        out = mid - c[None, :]
         out /= np.linalg.norm(out, axis=1)[:, None]
-        verts.append(ring + out * (lift * (0.35 + 0.65 * math.sin(math.pi * t))))
+        rad = rb_ * (1.0 - h) + rh_ * h + lift * (0.35 + 0.65 * math.sin(math.pi * t))
+        verts.append(c[None, :] + out * rad[:, None])
     verts = np.concatenate(verts)
     faces = []
     for r in range(rows - 1):
@@ -503,7 +528,7 @@ def build_bridge(B, mat, band=0.02, count=96, rows=7, lift=0.0008, colour_from=N
             'outline_body': how[0], 'outline_head': how[1],
             'neck_girth_body_m': round(geo.loop_length(rings[0]), 4), 'neck_girth_head_m': round(geo.loop_length(rings[1]), 4),
             'largest_step_between_necks_m': round(float(step.max()), 4), 'median_step_m': round(float(np.median(step)), 4),
-            'coloured_from_both_skins': coloured, 'points_laid_on_body': snapped[0], 'points_laid_on_head': snapped[1]}
+            'coloured_from_both_skins': coloured}
 
 
 def common_lin(lab):
@@ -714,9 +739,17 @@ def reshape_nape(B, edge_z, blend_up=0.045, full_until_deg=58.0, none_at_deg=78.
         bm.to_mesh(src.data)
         bm.free()
         src.data.update()
+        old_co = co1
         co1 = mm.coords(src).copy()
         tv, _ = mm.triangles(src)
         zone = mm.get_face_int(src, 'zone')
+        # a displacement kept per vertex (the bone step's) follows its vertices through the change
+        if len(co1) != len(old_co):
+            from scipy.spatial import cKDTree
+            _, nearest = cKDTree(old_co).query(co1)
+            for key in ('bone_disp', 'bone_disp_unapplied'):
+                if B.notes.get(key) is not None and len(B.notes[key]) == len(old_co):
+                    B.notes[key] = B.notes[key][nearest]
     # hair under the edge at the back is bare neck now
     cen = co1[tv].mean(1)
     ccx, ccy = neck_centre(B, cen[:, 2])

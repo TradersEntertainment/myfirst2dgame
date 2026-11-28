@@ -1,0 +1,269 @@
+{
+ "id": "lale_r1_b",
+ "source": "pipeline/_explore/lale_round1/lale_r1_b/model.glb",
+ "rig": "pipeline/_explore/lale_round1/lale_r1_b/rigged.glb",
+ "height_m": 1.66,
+ "draft": false,
+ "timing_s": {
+  "atelier": 241.4
+ },
+ "log": [],
+ "title": "lale_r1_b — Onun paltosu (stüdyo denetimi)",
+ "idea": "Round 1's candidate b (T-pose, mid-calf coat): the parts round 2 added.",
+ "front": {
+  "method": "rig",
+  "vector": [
+   0.9999291636477424,
+   -0.011902423565230157,
+   0.0
+  ],
+  "votes": {
+   "toes": [
+    1.0,
+    -0.024
+   ],
+   "shoulders (left x up)": [
+    1.0,
+    -0.0
+   ]
+  },
+  "disagreement_deg": 1.4,
+  "confidence": "high",
+  "note": "the toes (foot -> ball bones) and the left-right axis of the shoulders agree within 1 deg",
+  "geometry_check": {
+   "deg_from_rig": 0.7,
+   "geometry_confidence": "high",
+   "note": "soles reach 11.4 cm beyond the ankles forward, -0.5 cm back; sole centroid 6.2 cm ahead of the ankles; lower body -1.7 cm forward of the upper; margin over the next direction 84 %; the angle refined by left-right mirror symmetry (340 -> 0 deg, mean mirror error 1.8 cm)"
+  },
+  "front_yaw_in_file_deg": -0.7
+ },
+ "triangles": 39792,
+ "joints": 80,
+ "landmarks": {
+  "head": {
+   "at": [
+    0.009,
+    -0.005,
+    1.564
+   ],
+   "from": "rig"
+  },
+  "crown": {
+   "at": [
+    0.009,
+    -0.005,
+    1.66
+   ],
+   "from": "rig"
+  },
+  "neck": {
+   "at": [
+    0.009,
+    0.014,
+    1.384
+   ],
+   "from": "rig"
+  },
+  "chest": {
+   "at": [
+    0.009,
+    0.008,
+    1.196
+   ],
+   "from": "rig"
+  },
+  "hand_r": {
+   "at": [
+    -0.678,
+    -0.035,
+    1.145
+   ],
+   "from": "rig"
+  },
+  "hand_l": {
+   "at": [
+    0.685,
+    -0.014,
+    1.144
+   ],
+   "from": "rig"
+  },
+  "pelvis": {
+   "at": [
+    0.009,
+    -0.012,
+    0.872
+   ],
+   "from": "rig"
+  },
+  "feet": {
+   "at": [
+    0.011,
+    0.053,
+    0.126
+   ],
+   "from": "rig"
+  },
+  "height": {
+   "at": [
+    0.0,
+    0.0,
+    1.66
+   ],
+   "from": "measured"
+  }
+ },
+ "hands": {
+  "numbers": {
+   "r": {
+    "gaps_between_fingers": 1,
+    "thumb_index_gap_mm": 49.2,
+    "gaps_open": 2,
+    "of": 4,
+    "drag_mm": 8.3,
+    "drag_worst_finger": "middle",
+    "bends_alone": false
+   },
+   "l": {
+    "gaps_between_fingers": 1,
+    "thumb_index_gap_mm": 49.5,
+    "gaps_open": 2,
+    "of": 4,
+    "drag_mm": 6.0,
+    "drag_worst_finger": "middle",
+    "bends_alone": false
+   }
+  },
+  "tiles": [
+   {
+    "hand": "r",
+    "pose": "spread",
+    "label": "sağ el, açık",
+    "file": "hand_r_spread.jpg"
+   },
+   {
+    "hand": "l",
+    "pose": "spread",
+    "label": "sol el, açık",
+    "file": "hand_l_spread.jpg"
+   },
+   {
+    "hand": "r",
+    "pose": "fist",
+    "label": "sağ el, yumruk",
+    "file": "hand_r_fist.jpg"
+   },
+   {
+    "hand": "l",
+    "pose": "fist",
+    "label": "sol el, yumruk",
+    "file": "hand_l_fist.jpg"
+   }
+  ],
+  "sheet": "detail_eller.jpg",
+  "about": "each hand from the back: spread (index -12, middle -4, ring +4, little +12 degrees about the palm normal, thumb 25) and as a fist (80, 95, 70 degrees); gaps_open counts the three gaps between the four fingers that show from the back of the spread hand plus the thumb-index gap; drag_mm is how far (95th percentile) the other fingers' skin moves when one finger alone is bent 60 degrees"
+ },
+ "details": [
+  {
+   "key": "eller",
+   "label": "eller (iki el: açık ve yumruk)",
+   "file": "detail_eller.jpg",
+   "located_from": "rig"
+  },
+  {
+   "key": "yaka",
+   "label": "yaka ve atkı",
+   "file": "detail_yaka.jpg",
+   "located_from": "rig"
+  },
+  {
+   "key": "etek",
+   "label": "palto eteği ve çizmeler",
+   "file": "detail_etek.jpg",
+   "located_from": "measured"
+  },
+  {
+   "key": "ense",
+   "label": "başın arkası (saç nasıl toplanmış)",
+   "file": "detail_ense.jpg",
+   "located_from": "rig"
+  }
+ ],
+ "leg_weights": {
+  "views": [
+   {
+    "yaw": 0,
+    "label": "ön",
+    "file": "weights_000.jpg"
+   },
+   {
+    "yaw": 90,
+    "label": "profil",
+    "file": "weights_090.jpg"
+   },
+   {
+    "yaw": 180,
+    "label": "arka",
+    "file": "weights_180.jpg"
+   },
+   {
+    "yaw": "section",
+    "label": "uyluk ortası kesiti",
+    "file": "section_midthigh.jpg"
+   }
+  ],
+  "hip_z": 0.902,
+  "stats": {
+   "vertices_below_hip": 11673,
+   "share_over_0.3": 1.0,
+   "share_over_0.9": 0.927
+  },
+  "about": "total thigh+calf+foot influence per vertex below the hip: black 0, red 0.5, yellow 1; grey above the hip"
+ },
+ "section": {
+  "loops_closed": 1,
+  "open_chains": 0,
+  "solid_cm2": 1247.9,
+  "outline_hull_cm2": 1472.5,
+  "air_share_in_outline": 0.152,
+  "legs": 1,
+  "leg_cores": [
+   {
+    "area_cm2": 1235.1,
+    "centre_m": [
+     0.005,
+     0.018
+    ]
+   }
+  ],
+  "cores_found_after_mm": 12,
+  "cloth_outside_legs_cm2": 12.8,
+  "air_behind_legs_cm": [
+   null
+  ],
+  "open_sheet_m": 0.0,
+  "verdict_tr": "tek kaynaşmış kütle: paltonun içinde ayrı bacak yok",
+  "verdict_en": "one welded mass: no separate legs inside the coat",
+  "gate_two_legs_and_gap": false,
+  "method": "closed cut lines filled even-odd at 1 mm; legs = compact cores left after 12 mm (or, if they do not come apart, 25 or 35 mm) is taken off every surface",
+  "z_m": 0.674,
+  "height_from": "rig (half way between the hip joints and the knee joints)",
+  "file": "section_midthigh.jpg",
+  "coloured_by": "leg weight (black 0, red 0.5, yellow 1)"
+ },
+ "sil_standing": {
+  "pose": "p1_durus",
+  "file": "sil_standing.png",
+  "bare": "sil_standing_bare.png",
+  "standins": [
+   "braid",
+   "scarf"
+  ],
+  "added_px": 278,
+  "behind_px": 12,
+  "rows_px": [
+   1,
+   188
+  ]
+ }
+}

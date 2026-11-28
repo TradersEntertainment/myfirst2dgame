@@ -96,20 +96,25 @@ def main():
     swap('lantern', 'lantern', (104.6, 1.56 + 0.117, 0.9), 'sunset', 14.0, 2.25)
     swap('lokum_lantern', 'lokum', (102.78, 0.265 + 0.049, -0.4), 'predawn', 6.0, 1.8)
     if a.extras:
-        # a lit taper standing in the tin by the door (the tin's mouth at y 0.9 + 0.30)
-        rigs.append(fr.FlameRig('taper', (104.2, 0.9 + 0.30 + 0.24 - 0.02, 1.02), band='dawn', seed=21,
+        # FLAME_BOOK §6 wall rule: a flame stands at least sqrt(rho*cd/(pi*nits)) off a lit wall, or the wall
+        # displays brighter than the flame and throws a round disc (review 2026-11-28: the taper in the wall
+        # tin at 8 cm and the pole's head at 12 cm did). A lit taper stands in a bottle on the cobbles,
+        # 35 cm off the facade (the tin by the door holds unlit tapers)
+        bottle = fr.principled('bottle', '#24392A', rough=0.2)
+        fr.cyl('taper_bottle', 0.035, 0.24, bottle, (103.70, 0.0, 0.75), segs=14, r2=0.012)
+        rigs.append(fr.FlameRig('taper', (103.70, 0.24 + 0.24 - 0.01, 0.75), band='dawn', seed=21,
                                 tex_res=(64, 72), light_radius=1.6))
-        # the pole leaning on the wall left of the chairs, hood open, its butt on the cobbles
-        head = (103.85, 1.72, 0.98)
+        # the pole leaning on the stacked chairs left of the door, hood open, its head 25 cm off the facade
+        head = (103.85, 1.72, 0.85)
         rp = fr.FlameRig('pole', head, band='evening', seed=22, tex_res=(64, 72), light_radius=1.8)
         ash = fr.principled('ash_full', '#6B5646', rough=0.55)
-        butt = (103.55, 0.0, 0.80)
+        butt = (103.55, 0.0, 0.85)
         L = math.dist((head[0], head[1] - 0.40), (butt[0], butt[1]))
         sh = fr.cyl('pole_full', 0.014, L, ash, butt, segs=10)
         sh.rotation_euler = (0, math.atan2(head[0] - butt[0], head[1] - 0.40 - butt[1]), 0)
         rigs.append(rp)
         # one of his oil bracket lamps on the right-hand wall (x 109.6), at the street's bracket height
-        rigs.append(fr.FlameRig('oil_lamp', (109.6, 2.30, 0.88), band='blue', seed=23, tex_res=(64, 72),
+        rigs.append(fr.FlameRig('oil_lamp', (109.6, 2.30, 0.75), band='blue', seed=23, tex_res=(64, 72),
                                 prop_pos=(109.6, 0, 1.10), light_radius=2.0))
     for r in rigs:
         v = fm.run_script(r.ftype, [], a.t, fps=120, seed=r.seed)[-1]

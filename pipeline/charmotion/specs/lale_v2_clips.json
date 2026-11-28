@@ -590,20 +590,20 @@
      "cloth": "cloth_v2_jump_land"
     },
     {
-     "t": 0.72,
+     "t": 0.73,
      "pose": "jump_land",
      "set": {},
      "curve": "ease",
      "cloth": "cloth_v2_jump_land_late",
-     "about": "a cloth-only key: the body holds jump_land's solve; feet down 3 frames, hem coming"
+     "about": "a cloth-only key: the body holds jump_land's solve; contact +3.3 frames (60 Hz), the hem still 28 deg up"
     },
     {
-     "t": 0.7325,
+     "t": 0.755,
      "pose": "jump_land",
      "set": {},
      "curve": "ease",
      "cloth": "cloth_v2_jump_land_late2",
-     "about": "cloth-only key, contact +3.9 frames (60 Hz): the hem nearly down (10 deg); the slap follows"
+     "about": "cloth-only key, contact +4.8 frames (60 Hz): the hem nearly down (14 deg); the slap follows"
     },
     {
      "t": 0.775,

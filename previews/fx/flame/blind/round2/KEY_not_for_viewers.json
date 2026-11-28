@@ -1,0 +1,80 @@
+{
+ "neutral_folder": "/tmp/q7m3k2",
+ "key": {
+  "A": {
+   "cell": 1,
+   "type": "taper",
+   "label": "the taper"
+  },
+  "B": {
+   "cell": 18,
+   "type": "lantern",
+   "label": "blow-out: the hard lean"
+  },
+  "C": {
+   "cell": 13,
+   "type": "lokum",
+   "label": "the giver's bloom at 1.25"
+  },
+  "D": {
+   "cell": 0,
+   "type": "lokum",
+   "label": "Lokum's candle"
+  },
+  "E": {
+   "cell": 8,
+   "type": "bulb",
+   "label": "electric bulb (counter-example)"
+  },
+  "F": {
+   "cell": 24,
+   "type": "pole",
+   "label": "running: streams back"
+  },
+  "G": {
+   "cell": 23,
+   "type": "lantern",
+   "label": "gutter (floor 60 %)"
+  },
+  "H": {
+   "cell": 9,
+   "type": "tube",
+   "label": "municipal tube (counter-example)"
+  },
+  "I": {
+   "cell": 4,
+   "type": "oil_lamp",
+   "label": "a tower-lane oil lamp"
+  },
+  "J": {
+   "cell": 11,
+   "type": "taper",
+   "label": "kindle: the climb (0.26 s)"
+  },
+  "K": {
+   "cell": 25,
+   "type": "match",
+   "label": "a match's flare"
+  },
+  "L": {
+   "cell": 2,
+   "type": "pole",
+   "label": "the pole's wick"
+  },
+  "M": {
+   "cell": 3,
+   "type": "lantern",
+   "label": "grandfather's lantern"
+  },
+  "N": {
+   "cell": 5,
+   "type": "oven",
+   "label": "the bakery oven"
+  },
+  "O": {
+   "cell": 6,
+   "type": "match",
+   "label": "a match"
+  }
+ }
+}

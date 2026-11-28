@@ -1,0 +1,8 @@
+Open the folder /tmp/q9_debiiy and look at its four pictures in this order: 1.png, 2.png, 3.png, 4.png. Open nothing else. Each picture is one short movement shown as a row of frames from a rendered animation, read left to right at even time steps. Pictures 1 and 2 show the same movement made two ways; pictures 3 and 4 show another movement made two ways.
+
+Answer in this order, numbering your answers.
+1. For each picture, say in two or three sentences what you see happening and what the person is doing.
+2. For each picture, describe how the hair and the clothing move. Use your own words.
+3. What kind of person do you think this is, and what kind of mood or state are they in?
+4. Now compare 1 with 2, and 3 with 4. In each pair, which one moves more like real hair and real cloth, and which more like rubber or wire? Why?
+5. Does anything in any picture look wrong or unnatural to you? Name the picture and the frame position (for example "3, fourth from the left").

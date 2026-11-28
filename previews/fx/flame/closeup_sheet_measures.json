@@ -1,0 +1,243 @@
+{
+ "cell": [
+  450,
+  600
+ ],
+ "exposure": 0.06,
+ "cells": [
+  {
+   "cell": 0,
+   "type": "lokum",
+   "label": "Lokum's candle",
+   "flame_px": 127,
+   "rim_on_smoke": false,
+   "max_display": 240.0,
+   "p99_display": 115.0
+  },
+  {
+   "cell": 1,
+   "type": "taper",
+   "label": "the taper",
+   "flame_px": 116,
+   "rim_on_smoke": false,
+   "max_display": 254.0,
+   "p99_display": 208.0
+  },
+  {
+   "cell": 2,
+   "type": "pole",
+   "label": "the pole's wick",
+   "flame_px": 117,
+   "rim_on_smoke": false,
+   "max_display": 255.0,
+   "p99_display": 235.0
+  },
+  {
+   "cell": 3,
+   "type": "lantern",
+   "label": "grandfather's lantern",
+   "flame_px": 134,
+   "rim_on_smoke": false,
+   "max_display": 248.0,
+   "p99_display": 195.0
+  },
+  {
+   "cell": 4,
+   "type": "oil_lamp",
+   "label": "a tower-lane oil lamp",
+   "flame_px": 99,
+   "rim_on_smoke": false,
+   "max_display": 255.0,
+   "p99_display": 207.0
+  },
+  {
+   "cell": 5,
+   "type": "oven",
+   "label": "the bakery oven",
+   "flame_px": 92,
+   "rim_on_smoke": false,
+   "max_display": 223.0,
+   "p99_display": 166.0
+  },
+  {
+   "cell": 6,
+   "type": "match",
+   "label": "a match",
+   "flame_px": 110,
+   "rim_on_smoke": false,
+   "max_display": 255.0,
+   "p99_display": 199.0
+  },
+  {
+   "cell": 7,
+   "type": "lighter",
+   "label": "the failing lighter",
+   "flame_px": null,
+   "rim_on_smoke": false,
+   "max_display": 245.0,
+   "p99_display": 20.0
+  },
+  {
+   "cell": 8,
+   "type": "bulb",
+   "label": "electric bulb (counter-example)",
+   "flame_px": null,
+   "rim_on_smoke": false,
+   "max_display": 248.0,
+   "p99_display": 27.0
+  },
+  {
+   "cell": 9,
+   "type": "tube",
+   "label": "municipal tube (counter-example)",
+   "flame_px": null,
+   "rim_on_smoke": false,
+   "max_display": 240.0,
+   "p99_display": 238.0
+  },
+  {
+   "cell": 10,
+   "type": "taper",
+   "label": "kindle: the blue bead (0.06 s)",
+   "flame_px": 9,
+   "rim_on_smoke": false,
+   "max_display": 239.0,
+   "p99_display": 102.0
+  },
+  {
+   "cell": 11,
+   "type": "taper",
+   "label": "kindle: the climb (0.26 s)",
+   "flame_px": 70,
+   "rim_on_smoke": false,
+   "max_display": 253.0,
+   "p99_display": 183.0
+  },
+  {
+   "cell": 12,
+   "type": "lokum",
+   "label": "the giver's bloom at 0.3",
+   "flame_px": 0,
+   "rim_on_smoke": false,
+   "max_display": 209.0,
+   "p99_display": 51.0
+  },
+  {
+   "cell": 13,
+   "type": "lokum",
+   "label": "the giver's bloom at 1.25",
+   "flame_px": 152,
+   "rim_on_smoke": false,
+   "max_display": 241.0,
+   "p99_display": 139.0
+  },
+  {
+   "cell": 14,
+   "type": "oil_lamp",
+   "label": "refused catch: the wick spits",
+   "flame_px": null,
+   "rim_on_smoke": false,
+   "max_display": 239.0,
+   "p99_display": 19.0
+  },
+  {
+   "cell": 15,
+   "type": "pole",
+   "label": "cap: the hood closing",
+   "flame_px": 103,
+   "rim_on_smoke": false,
+   "max_display": 254.0,
+   "p99_display": 226.0
+  },
+  {
+   "cell": 16,
+   "type": "pole",
+   "label": "capped: smoke from the slot",
+   "flame_px": null,
+   "rim_on_smoke": true,
+   "max_display": 50.0,
+   "p99_display": 33.0
+  },
+  {
+   "cell": 17,
+   "type": "oil_lamp",
+   "label": "snuff: turned down",
+   "flame_px": 0,
+   "rim_on_smoke": false,
+   "max_display": 249.0,
+   "p99_display": 57.0
+  },
+  {
+   "cell": 18,
+   "type": "lantern",
+   "label": "blow-out: the hard lean",
+   "flame_px": 178,
+   "rim_on_smoke": false,
+   "max_display": 246.0,
+   "p99_display": 199.0
+  },
+  {
+   "cell": 19,
+   "type": "lantern",
+   "label": "blow-out: the tear",
+   "flame_px": 95,
+   "rim_on_smoke": false,
+   "max_display": 228.0,
+   "p99_display": 132.0
+  },
+  {
+   "cell": 20,
+   "type": "lantern",
+   "label": "blow-out: the smoke curl",
+   "flame_px": null,
+   "rim_on_smoke": true,
+   "max_display": 51.0,
+   "p99_display": 27.0
+  },
+  {
+   "cell": 21,
+   "type": "taper",
+   "label": "pinch: the wick glows red",
+   "flame_px": null,
+   "rim_on_smoke": false,
+   "max_display": 185.0,
+   "p99_display": 20.0
+  },
+  {
+   "cell": 22,
+   "type": "taper",
+   "label": "pinch: the smoke thread",
+   "flame_px": null,
+   "rim_on_smoke": true,
+   "max_display": 87.0,
+   "p99_display": 45.0
+  },
+  {
+   "cell": 23,
+   "type": "lantern",
+   "label": "gutter (floor 60 %)",
+   "flame_px": 85,
+   "rim_on_smoke": false,
+   "max_display": 245.0,
+   "p99_display": 169.0
+  },
+  {
+   "cell": 24,
+   "type": "pole",
+   "label": "running: streams back",
+   "flame_px": 179,
+   "rim_on_smoke": false,
+   "max_display": 255.0,
+   "p99_display": 236.0
+  },
+  {
+   "cell": 25,
+   "type": "match",
+   "label": "a match's flare",
+   "flame_px": 214,
+   "rim_on_smoke": false,
+   "max_display": 255.0,
+   "p99_display": 254.0
+  }
+ ]
+}

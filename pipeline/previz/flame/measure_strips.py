@@ -26,8 +26,28 @@ sys.path.insert(0, HERE)
 import flame_grade as fg  # noqa: E402
 from judge import fx, frames as F, strip as ST  # noqa: E402
 
-FPS = {'kindle': 30, 'meeting': 30, 'cap': 30, 'pinch': 15, 'blowout': 15, 'gutter': 30, 'idle': 30,
+FPS = {'kindle': 30, 'meeting': 30, 'cap': 30, 'pinch': 30, 'blowout': 30, 'gutter': 30, 'idle': 30,
        'snuff': 30, 'refuse': 30}
+TEX = (96, 108)          # the strips' card texture size (lookdev.strip)
+
+
+def card_shape(view, ftype, seed, time_s):
+    """The SHAPE of the flame from its own card mask (the alpha lookdev wrote into the card for this frame):
+    covered area in m^2 and covered height in m (alpha > 0.5). Zero when the flame is not lit."""
+    import flame_model as fm
+    if float(view['intensity']) <= 0.05 or float(view['height']) <= 1e-4:
+        return 0.0, 0.0
+    v = dict(view)
+    lean = float(v['lean'])
+    if abs(lean) > 0.8:
+        v['lean'] = 0.8 if lean > 0 else -0.8
+    _, a = fm.shade_card(v, ftype, TEX, layer='body', seed=seed, time_s=time_s)
+    H = fm.TYPES[ftype]['H']
+    cw = (fm.CARD_X[1] - fm.CARD_X[0]) * H / TEX[0]
+    ch = (fm.CARD_Y[1] - fm.CARD_Y[0]) * H / TEX[1]
+    m = a > 0.5
+    rows = np.where(m.any(1))[0]
+    return float(m.sum() * cw * ch), float((rows.max() - rows.min() + 1) * ch if len(rows) else 0.0)
 
 
 def rel_lum(a):
@@ -107,6 +127,28 @@ def main():
             'PASS' if (cut[k]['largest_step_share'] < 0.5) else 'FAIL', k + ' largest step / whole change',
             cut[k]['largest_step_share'], i + 1, abs(a0 - b0)))
     res['cut'] = cut
+    # FX-2 shape vs light: the card's own mask (shape) against the WALL's displayed luminance (light). The
+    # older "flame region vs wall" correlation compared light with light (both scale with one intensity).
+    fv_path = os.path.join(out, name + '_flameview.json')
+    if os.path.exists(fv_path):
+        fv = json.load(open(fv_path))
+        wall = fx.region_series(clip, regs['wall'])
+        area, hgt = zip(*[card_shape(v, fv['type'], 3, (i + 1) / fps) for i, v in enumerate(fv['views'])])
+        area, hgt = np.array(area), np.array(hgt)
+        n = min(len(area), len(wall))
+        lit = area[:n] > 0
+        sl = {'frames_lit': int(lit.sum()),
+              'corr_area_wall': fx.correlation(area[:n], wall[:n]) if np.ptp(area[:n]) > 0 else None,
+              'corr_height_wall': fx.correlation(hgt[:n], wall[:n]) if np.ptp(hgt[:n]) > 0 else None}
+        if lit.sum() > 20 and np.ptp(area[:n][lit]) > 0:
+            sl['corr_area_wall_lit_only'] = fx.correlation(area[:n][lit], wall[:n][lit])
+        res['shape_light'] = sl
+        print('shape/light (card mask vs wall):', sl)
+    # FX-8: the flash meter (WCAG general flash, <= 3 per second)
+    sh, worst = fx.flash_sheet(clip, name=name)
+    res['flash_worst_per_s'] = int(worst)
+    res['flash_sheet'] = sh.write(os.path.join(out, name + '_flash'))[0]
+    print('flash: worst %d per s (bar <= 3)' % worst)
     g = grid(paths, cols=10, fps=fps, title='%s · %d frames at %d fps (every frame)' % (name, len(paths), fps))
     g.save(os.path.join(out, name + '_frames.jpg'), quality=90)
     mp4 = os.path.join(out, name + '.mp4')

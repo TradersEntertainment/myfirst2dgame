@@ -1,0 +1,267 @@
+{
+ "id": "r3_c_morning",
+ "title_tr": "Sabah: Cuma 8 Ekim 2004, 07.25 — aynı seki, güneş arkada",
+ "title_en": "Morning: Fri 8 Oct 2004, 07:25 - the same terrace, the sun behind",
+ "vista": "D",
+ "date": "2004-10-08",
+ "time": "07:25",
+ "lat": 38.45,
+ "lon": 27.35,
+ "camera": {
+  "name": "Gurup Sekisi zone camera (standing eye, yaw 253: the island left, the sun right of centre)",
+  "pos_W": [
+   -64.7,
+   317.6,
+   187.70000000000002
+  ],
+  "yaw": 253.0,
+  "pitch": 2.5,
+  "vfov": 24.7,
+  "aspect": 1.7778
+ },
+ "atmosphere": {
+  "name": "washed morning air after a still clear night",
+  "visibility_m": 40000,
+  "k_rgb": [
+   0.75,
+   1.0,
+   1.35
+  ],
+  "horizon_el": 0.6
+ },
+ "wind": {
+  "to_deg": 250.0,
+  "speed": 0.3
+ },
+ "layers": [
+  {
+   "id": "L0_framer",
+   "range": [
+    0,
+    0
+   ],
+   "terrain": false
+  },
+  {
+   "id": "L1_near",
+   "range": [
+    0,
+    45
+   ]
+  },
+  {
+   "id": "L4_roofs",
+   "range": [
+    45,
+    700
+   ]
+  },
+  {
+   "id": "L5_plain",
+   "range": [
+    700,
+    3600
+   ]
+  },
+  {
+   "id": "L6_island",
+   "range": [
+    3600,
+    60000
+   ],
+   "az_step": 0.06
+  }
+ ],
+ "content": {
+  "windows": {
+   "threshold": 0.8
+  },
+  "olives": {
+   "rmin": 300,
+   "rmax": 1500
+  }
+ },
+ "near": [
+  {
+   "kind": "parapet",
+   "layer": "L1_near",
+   "at": [
+    -84.8,
+    311.5
+   ],
+   "level": 184.3,
+   "lale": true,
+   "framer_layer": "L0_framer",
+   "lale_at": -3.5,
+   "lale_faces": 1,
+   "cypress": false,
+   "branch": false
+  }
+ ],
+ "sea": {
+  "wind": 0.6,
+  "island_shadow": false,
+  "body": [
+   0.01,
+   0.016,
+   0.022
+  ]
+ },
+ "clouds": [
+  {
+   "height": 7500,
+   "cover": 0.1,
+   "density": 5.0,
+   "scale_along": 26000,
+   "scale_across": 1500,
+   "wind_to_deg": 250,
+   "seed": 21,
+   "air_k": 10.0,
+   "gain": 4.0,
+   "band": [
+    196,
+    290
+   ],
+   "octaves": 4,
+   "min_rel": 1.2
+  }
+ ],
+ "boats": [],
+ "sky": {
+  "adaptation": "dark"
+ },
+ "land_slope": 0.2,
+ "far_secret": {
+  "what": "the island's east face takes the first sun pink while the sea below it is still in the earth's shadow",
+  "where": "az 215-238, 17-20 km"
+ },
+ "small_secrets": [
+  "one plume from the roofs below rising straight, white, then flattening at the inversion",
+  "shutters still closed: almost no window lit"
+ ],
+ "movers": [
+  "the mist on the plain lifting",
+  "the bay glassy, no lanes",
+  "smoke rising straight"
+ ],
+ "grades": {
+  "L0_framer": {
+   "blur": 3.0
+  },
+  "L5_plain": {
+   "kuwahara": 3,
+   "compress": 0.6,
+   "target_L": 0.52
+  },
+  "L4_roofs": {
+   "kuwahara": 5,
+   "two_value": {
+    "relative": true,
+    "dark": -0.015,
+    "light": 0.02,
+    "keep": 0.0,
+    "lit_lo": 0.3,
+    "lit_hi": 0.7
+   },
+   "chroma": 0.45,
+   "tint": [
+    0.008,
+    0.008
+   ],
+   "target_L": 0.46
+  },
+  "L1_near": {
+   "flatten_below": {
+    "z": 174.3,
+    "keep": 0.08
+   },
+   "target_L": 0.3
+  },
+  "L6_island": {
+   "target_L": 0.62
+  },
+  "sky": {
+   "top_L": 0.66,
+   "horizon": {
+    "dL": 0.0,
+    "height_deg": 4.0,
+    "tint": [
+     0.004,
+     -0.004
+    ]
+   }
+  }
+ },
+ "paint": {
+  "sun": null,
+  "sea": {
+   "ratio": 0.8,
+   "near_dL": 0.06,
+   "near_cool": [
+    -0.006,
+    -0.02
+   ],
+   "chroma": 0.6,
+   "line_dL": 0.02,
+   "lanes_dL": 0.015,
+   "glint_gain": 0.0,
+   "stroke_far_px": 2.5,
+   "stroke_near_px": 20.0
+  }
+ },
+ "notes_2026_11_28": [
+  "round 3: the pair of B - same camera, the next morning; the sun +2 deg BEHIND the camera (az 98): the land is front-lit, its shadows fall AWAY toward the sea; the sea is flat, cool and dark; the earth's shadow and the pink band stand over the sea (the anti-twilight is the west's only colour in a morning)",
+  "morning signatures (DIRECTOR_NOTES 18): mist lying on the plain and the water, washed cool air, hard clean edges, white straight smoke, almost no windows"
+ ],
+ "calendar": [
+  {
+   "item": "8 Oct 07:25: the sun +2 deg at az 98 behind the camera (cleared the low east at 07:20)",
+   "status": "present",
+   "how": "pipeline/sky"
+  },
+  {
+   "item": "8 Oct: the moon 34 % waning, 70 deg high in the SE (behind the camera)",
+   "status": "waived",
+   "reason": "behind the camera (az 134); nothing to draw"
+  },
+  {
+   "item": "the üçü (day 3): the house of the dead full of people from noon, not at dawn",
+   "status": "waived",
+   "reason": "noon event; the street is under 2 px here"
+  },
+  {
+   "item": "mist on the plain after a still clear night",
+   "status": "present",
+   "how": "fog top 34 m"
+  },
+  {
+   "item": "morning town: shutters closed, one straight plume",
+   "status": "present",
+   "how": "windows fraction 0.04; smoke still"
+  },
+  {
+   "item": "the sight-marks on the coping",
+   "status": "present",
+   "how": "near.n_parapet"
+  }
+ ],
+ "windows_light": {
+  "fraction": 0.04,
+  "nits": 4.0
+ },
+ "smoke": {
+  "fraction": 0.12,
+  "rise": 26.0,
+  "opacity": 0.8,
+  "albedo": 0.95,
+  "inversion": 120.0,
+  "still": true
+ },
+ "fog": {
+  "top": 34.0,
+  "soft": 5.0,
+  "albedo": 1.0,
+  "side_lit": 0.55,
+  "relief": 0.3
+ }
+}

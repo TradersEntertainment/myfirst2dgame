@@ -1,0 +1,39 @@
+{
+ "key": {
+  "id": "boya",
+  "label": "Boya — boyanmış figür / the painted figure"
+ },
+ "quality": "draft",
+ "device": "CPU",
+ "quality_mul": 1.0,
+ "files": {
+  "F5": "/home/user/myfirst2dgame/previews/character/surreal/boya/F5_turnaround.jpg",
+  "F6": "/home/user/myfirst2dgame/previews/character/surreal/boya/F6_head.jpg"
+ },
+ "sheet": "/home/user/myfirst2dgame/previews/character/surreal/boya/sheet.jpg",
+ "render_s": {
+  "F5": 46.8,
+  "F6": 40.5
+ },
+ "total_s": 88.9,
+ "measured": {},
+ "joint_notes": {
+  "stand": [],
+  "run": [],
+  "jump": [],
+  "strike": [],
+  "kneel": [],
+  "turn": []
+ },
+ "log": [
+  "rendered F5_front.png 240x540 8 spp in 11.6 s",
+  "rendered F5_side.png 240x540 8 spp in 11.0 s",
+  "rendered F5_back.png 240x540 8 spp in 11.7 s",
+  "rendered F5_three-quarter.png 240x540 8 spp in 12.5 s",
+  "F5 done in 47.3 s (render 46.8 s)",
+  "rendered F6_plain.png 384x432 12 spp in 20.3 s",
+  "rendered F6_flame.png 384x432 12 spp in 20.2 s",
+  "F6 done in 40.9 s (render 40.5 s)",
+  "all frames in 88.9 s (draft)"
+ ]
+}

@@ -69,7 +69,7 @@ def write_data(cfg, tag, clips_src):
     return d
 
 
-def dump(cfg, data, script, out, fps=120, wind="0,0,0", drag=None):
+def dump(cfg, data, script, out, fps=120, wind="0,0,0", drag=None, gust=0.0):
     sp = out + ".txt"
     open(sp, "w").write(script)
     env = dict(os.environ)
@@ -82,6 +82,8 @@ def dump(cfg, data, script, out, fps=120, wind="0,0,0", drag=None):
         drag = cfg.get("drag_hack", 0)
     cmd = ["nice", "-n", "10", TOOLS[cfg.get("tool", "v2")], "--rig", "lale_v2", "--script", sp, "--fps", str(fps), "--yaw", "90",
            "--x0", "-6", "--drag", str(drag), "--wind", wind, "--data", data, "--out", out]
+    if gust:
+        cmd[-2:-2] = ["--gust", str(gust)]   # the scratch dump tool only (st_motion_dump_exact.cpp)
     r = subprocess.run(cmd, capture_output=True, text=True, env=env)
     if r.returncode == 2:
         raise SystemExit(r.stderr)

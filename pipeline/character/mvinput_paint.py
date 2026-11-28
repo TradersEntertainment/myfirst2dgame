@@ -171,7 +171,9 @@ class Tex:
         light_c = (L >= 0.46) & (C < 0.03)
         dark_c = (L < 0.36) & (C < 0.03)
         f = self.face
+        shade_c = (C >= 0.06) & (hdeg >= 15) & (hdeg <= 70) & (L >= 0.30) & (L < 0.42)      # skin in shadow
         z = np.where(skin_c & np.isin(z, (Z['shirt'], Z['coat'], Z['other'])), Z['skin'], z)
+        z = np.where(shade_c & touch['skin'][f] & np.isin(z, (Z['shirt'], Z['other'])), Z['skin'], z)
         on_skin = zf[f] == Z['skin']
         z = np.where(on_skin & light_c & touch['shirt'][f], Z['shirt'], z)
         z = np.where(on_skin & dark_c & touch['coat'][f] & ~touch['hair'][f], Z['coat'], z)

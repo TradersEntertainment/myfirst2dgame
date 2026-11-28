@@ -201,18 +201,26 @@ def _fingertips(F, side):
 
 
 def finger_state(F, side, co=None, joints=None):
-    """The section report of geo.finger_report at two levels (a third and three quarters of the way
-    along the fingers)."""
+    """The section report of geo.finger_report at three levels along the fingers: at the web (35 % of
+    the way from the first to the last joint, where real fingers are still joined), in the middle (55 %)
+    and near the tips (85 %). A pair counts as fused when it shares a loop in the middle or near the
+    tips; the web's own loops are reported, not judged."""
     ob = F.ob
     co = mm.coords(ob) if co is None else co
     tv, _ = mm.triangles(ob)
     J = joints or (mm.joints_now(F) if F.arm is not None else F.joints)
-    a = geo.finger_report(co, tv, J, side, level=0.35)
-    b = geo.finger_report(co, tv, J, side, level=0.8)
+    w = geo.finger_report(co, tv, J, side, level=0.35)
+    a = geo.finger_report(co, tv, J, side, level=0.55)
+    b = geo.finger_report(co, tv, J, side, level=0.85)
     fused = sorted(set(a['fused_pairs']) | set(b['fused_pairs']))
-    return {'near_the_knuckles': {k: a[k] for k in ('loops', 'fused_pairs', 'min_gap_mm')},
+    necks_low = dict(w['necks'])
+    necks_low.update({k: v for k, v in a['necks'].items() if k not in necks_low or necks_low[k]['thickness_mm'] == 0.0})
+    return {'at_the_web': {k: w[k] for k in ('loops', 'fused_pairs')},
+            'in_the_middle': {k: a[k] for k in ('loops', 'fused_pairs', 'min_gap_mm')},
             'near_the_tips': {k: b[k] for k in ('loops', 'fused_pairs', 'min_gap_mm')},
-            'fused_pairs': fused, 'gaps_between_the_four_fingers': 3 - len(fused), '_necks': (a['necks'], b['necks'])}
+            'fused_pairs': fused, 'joined_at_the_web': sorted(w['fused_pairs']),
+            'gaps_between_the_four_fingers': 3 - len(fused), '_necks': (necks_low, b['necks']),
+            '_cut_pairs': sorted(set(w['fused_pairs']) | set(fused))}
 
 
 def separate_fingers(F, side, slot=0.0018, mat_index=None):
@@ -229,12 +237,12 @@ def separate_fingers(F, side, slot=0.0018, mat_index=None):
     g = lambda nm: np.asarray(J['%s_%s' % (nm, side)], dtype=float)
     st = finger_state(F, side, joints=J)
     necks_a, necks_b = st.pop('_necks')
-    rec = {'before': st, 'cuts': {}}
+    rec = {'before': {k: v for k, v in st.items() if not k.startswith('_')}, 'cuts': {}}
     names = [vg.name for vg in ob.vertex_groups]
     planes = {}
     for a, b in zip(FINGERS[:-1], FINGERS[1:]):
         key = a + '|' + b
-        if key not in st['fused_pairs']:
+        if key not in st['_cut_pairs']:
             continue
         pa = np.array(necks_a[key]['point']) if key in necks_a else (g(a + '_01') + g(b + '_01') + g(a + '_02') + g(b + '_02')) / 4
         pb = np.array(necks_b[key]['point']) if key in necks_b else (g(a + '_03') + g(b + '_03')) / 2

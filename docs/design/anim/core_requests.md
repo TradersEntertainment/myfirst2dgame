@@ -24,11 +24,13 @@ fps'de 1° içinde) yalnız 60 fps'de tutuyor; 30 ve 144'te 1,2–1,8°, temasl�
 | R5 | ground half-space | `ground_y` from the support | no chain tip below support + 0.01 m in a kneel | — | holds (no kneel clip yet) |
 | R6 | chains fall in **her** gravity while airborne | `Puppet::set_body_accel(Vec3)` from `st_body` | jump arc: back-hem angle from hanging at 60 Hz frame 270 ≤ 30° | 78.9° (the engine's "wings") | 23.3° |
 | R7 | drivers: a joint takes a share of another's rotation | rig `drivers` | run: front-panel tips in thighs 0 frames | 13 % after R1–R6 alone | 0 % |
-| R8 | frame-rate independence: chain-wise sub-steps, exact sub-step times, fractional output step | none | same input at 30/60/144 vs 240 fps: every chain bone ≤ 1° | 49° / 3.4° / 44° | free 1.84° / 0.87° / 1.16°; with contacts 4.8° / 30° / 2.6° (**not met**) |
+| R8 | frame-rate independence: chain-wise sub-steps, exact sub-step times, fractional output step | none | same input at 30/60/144 vs 240 fps: every chain bone ≤ 1° | 49° / 3.4° / 44° | v2 table: free 1.84° / 0.87° / 1.16°, contacts 4.8° / 30° / 2.6°; **v3 table (close-out): contacts 3.1° / 1.87° / 1.68°, free 2.49° / 2.01° / 1.80° (NOT met; worst bone braid_03/04 at the stop)** |
 | R9 | `set_spring_weight(chain, w, fade_s)` | API | w = 0 → chain equals animated pose exactly; fade → no tip step > 40 mm per frame | — | not prototyped |
 | R10 | mirroring with the facing | root scale X −1 handled by the springs | mirrored run: chain angles = mirrored unmirrored angles ± 0.5° | untested | not prototyped |
 | R11 | the flame chain keeps moving through hit-stop | `Puppet::update_chains_only(dt, mask)` | during 8 frozen steps the body pose is bit-equal, the flame chain is not | the whole puppet freezes | not prototyped |
 | R12 | the one clip contract in `st_player.h` | code lists | `st_sim --check-clips` against `clip_list.json` | rail-era list | patch below |
+| R13 | a chain's **rest shape** independent of the authored bind: each node's animated direction blended toward "down" in the chain parent's rest frame (`hang`, 0…1), applied **before** the parent's correction so the loop still swings as one | `SpringChain::hang`, `hang_frame` (0 world, 1 parent) | `lale_v2` standing 1 s: braid tip below the tie, tie→tip within 20° of vertical, **every** braid bone within 30° of vertical (today bone 1 is 66° and bone 4 turns forward: the "frozen hook" 5/5 strangers saw) | bone angles 66 / 19 / 22 / 3° | hang 0.8: 17 / 13 / 5 / 9°, tie→tip 11°, tip 0.254 m below the tie |
+| R14 | a pendant's first bone turned off the body (`out_deg`) | `SpringChain::out_deg` | astrolabe disc centre ≥ 4 cm outside the coat surface at the hip in the run cycle | — | 12°: prototype only, not yet judged (the judge kit has no disc capsule; see the judge-kit requests) |
 
 ## R1 · The limit clamp (a bug)
 
@@ -169,6 +171,42 @@ Removed: `hop`, `cheer`, `wave`, `paint`, `stairs_up`, `stairs_down`, `ladder`, 
 `flame_sneeze`, `light_offer`, `crane_flicker`, `push`, `sit` (now `settle`). Reasons per name in `clip_list.json`
 `retired`. The `st_anim.h` contract comment changes with it. Data impact: `st_sim --check-clips` and the stick clips in
 `Data/clips` (core team's data).
+
+## R13 · The rest shape (the braid hangs from its tie)
+
+The strangers called the tuned braid "a frozen hook", "a rigid curl against the direction the hair should trail, like
+wire" (blind round `springs_strips`, 5/5 on picture 1). Cause: the draft's braid joints follow the back of the skull, so
+bone 1 runs back almost level (66° from vertical standing) and bone 4 turns forward; the springs hold that bind shape.
+Request: `SpringChain::hang` (0…1, default 0 = today) and `hang_frame` (0 = world down, 1 = the chain parent's rest
+down). Each node's ANIMATED direction is blended toward that down vector before the parent's simulated correction is
+applied (prototype: `previews/character/motion/springs/src/springs_v2_body.cpp.in`, `shape()`; world-frame hang was
+tried and rejected: the swing collapsed to 5°, the loop stops answering the head). Test (native, `test_spring_hang`):
+`lale_v2` standing 1 s, hang 0.8, frame 1 → every braid bone ≤ 30° from vertical, tie→tip ≤ 20°, tip below the tie;
+hang 0 → bit-equal to today.
+
+Gravity: the finding asked for gravity 1.0. Measured on the prototype with hang 0.8: gravity 1.0 puts the braid at
+1.08–1.77 Hz for every stiffness tried from 2 to 60 (16 runs, damping 0.45–2.5) (the 6.5 cm nodes' own `2·g/L` term alone is ≈ 0.9 Hz), so 0.9 Hz is not
+reachable with gravity 1.0 in this per-node model; a real 0.25 m loop would swing at ≈ 1.2 Hz. The table keeps gravity
+0.3 and k 36 (0.9 Hz is a design choice: a heavier, slower loop than physics gives). Director decision D-3 in the report.
+
+## R14 · A pendant kept off the coat (`out_deg`)
+
+The disc "looks sliced", "Pac-Man", "fades into the coat" (4/5 strangers in both versions). Request
+`SpringChain::out_deg`: the first bone's animated direction turned away from the body's centre line (horizontal,
+perpendicular to the facing) by that many degrees. Prototype value 12° for `astro`. If that is not enough on the round-2
+mesh, the fallback is LALE 5.5's own: rigid on `thigh_r` with a 1-bone swing.
+
+## Requests to the judge kit (not mine to build: `pipeline/judge` belongs to the judge-kit package)
+
+1. **Frame-rate parity meter** (M-5 "≤ 1°"): `judge motion --parity d30.json d60.json d144.json --ref d240.json`, the
+   worst angle between the same chain bone at the same time (directions interpolated between samples). The lab's
+   version is `springlab.parity()` (prototype only); the kit's JUDGE_KIT row says "frame-rate parity … not built".
+2. **Hang check** for hanging chains: standing window, tie→tip within 20° of vertical, tip below the tie, every bone
+   within 30° (catches the "?" hook the step-test meters cannot see).
+3. **The astrolabe disc in the penetration list**: a disc (centre, normal, radius 0.075 m) against the coat panels'
+   bone segments, and the disc's own clearance from the hip capsule.
+4. **Front panels at the game camera**: per frame, the front panels' visible outline at 194 px (today the sheet shows
+   silhouettes but no per-chain visibility count).
 
 ## Also needed from the runtime (listed, owned by `core-motion-runtime`, not prototyped here)
 

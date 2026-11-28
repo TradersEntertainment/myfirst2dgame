@@ -13,7 +13,7 @@ Renders every part with Cycles (CPU, 2 threads, denoised; or the GPU: see README
 Round 2 (ROUND2.md, lale_round2.json "studio_before_round2") added: her two shapes as stand-ins (the narrow
 red band, the doubled braid loop) in every game-camera frame, in the silhouettes and in the poses; the
 daylight frame against a mid-value wall; both hands, spread and as fists, with the gaps counted; the mid-thigh
-horizontal section; the cover as its own picture (key.py) with a 2x crop of face and hands.
+horizontal section; the cover as its own picture (key.py) with a close frame of her face and hands.
 """
 import argparse
 import json
@@ -181,7 +181,6 @@ class Board:
         if 'detail' in only:
             H = F.height
             dets = []
-            hand = np.array(L['hand_r'][0])
             neck = np.array(L['neck'][0])
             head = np.array(L['head'][0])
             # both hands, each spread and as a fist (round 1 rendered only the right hand, hanging); their
@@ -428,9 +427,10 @@ class Board:
         out['tiles'] = tiles
         out['sheet'] = 'detail_eller.jpg'
         out['about'] = ('each hand from the back: spread (index -12, middle -4, ring +4, little +12 degrees about the palm normal, thumb 25) '
-                        'and as a fist (80, 95, 70 degrees); gaps_open counts the three gaps between the four fingers that show from the '
-                        'back of the spread hand plus the thumb-index gap; drag_mm is how far (95th percentile) the other fingers\' skin '
-                        'moves when one finger alone is bent 60 degrees')
+                        'and as a fist; webbed_to: for each pair of neighbouring fingers, the share of their length up to which skin joins '
+                        'them, read on a drawing of the hand\'s own triangles seen from its back (0 = free from the knuckle, 1 = joined to '
+                        'the tip); gaps_open counts the pairs free from mid-finger outwards (webbed_to <= 0.5) plus the thumb-index gap; '
+                        'drag_mm is how far (95th percentile) the other fingers\' skin moves when one finger alone is bent 60 degrees')
         return out
 
     def section_sheet(self, F):
@@ -530,8 +530,8 @@ class Board:
 
     # -----------------------------------------------------------------------------------------
     def phase_key(self):
-        """The cover (key.jpg, with parts/key_2x.jpg: face and hands at twice the focal length) and, on
-        --old-key, round 1's frame as key_r1.jpg for comparison."""
+        """The cover (key.jpg, with parts/key_close.jpg: her face and hands, the same camera at a longer
+        focal length) and, on --old-key, round 1's frame as key_r1.jpg for comparison."""
         from . import key, pose as posemod, stage
         t0 = time.time()
         sti = tuple(x for x in (self.a.standins or '').split(',') if x)
@@ -544,14 +544,14 @@ class Board:
         else:
             log = []
             png = self.tmp_png('key')
-            png2 = None if self.a.draft else self.tmp_png('key_2x')
-            r = key.render_cover(F, p, png, res=self.Q['key_px'], samples=self.Q['key_spp'], log=log, standins=sti, crop2x=png2)
+            png2 = None if self.a.draft else self.tmp_png('key_close')
+            r = key.render_cover(F, p, png, res=self.Q['key_px'], samples=self.Q['key_spp'], log=log, standins=sti, close=png2)
             _save_jpg(png, os.path.join(self.out, 'key.jpg'), q=94)
             rec = {k: v for k, v in r.items() if k != 'made'}
             rec.update({'file': 'key.jpg', 'frame': 'round 2 cover (key.render_cover)', 'pose': key.COVER_POSE, 'log': log,
                         'standins': [STANDIN_TR.get(n, n) for n in sti], 'standins_built': list(sti), 'size': list(self.Q['key_px'])})
             if png2:
-                rec['crop2x'] = os.path.basename(_save_jpg(png2, self.part('key_2x.jpg'), q=94))
+                rec['close'] = os.path.basename(_save_jpg(png2, self.part('key_close.jpg'), q=94))
             self.meta['key'] = rec
         if self.a.old_key:
             F = self.load()
@@ -732,34 +732,40 @@ def finger_report(F):
             for t in tri[tm]:
                 dr.polygon([((X[i] - x0) * ppm, (Y[i] - y0) * ppm) for i in t], fill=1)
             mask = np.asarray(im, dtype=bool)
-            yk, ln = [], []
+            # for each pair of neighbours: walk out along the two fingers and look for air between them
+            ends = {}
             for g in posemod.FINGERS:
-                a_ = posemod.head_world(F, '%s_01_%s' % (g, side))
-                tip = posemod.fingertip(F, g, side)
-                yk.append(float((a_ - w) @ f))
-                ln.append(float((tip - a_) @ f))
-            seen = []
-            for frac in (0.35, 0.55, 0.75):
-                row = int((float(np.mean(yk)) + frac * float(np.mean(ln)) - y0) * ppm)
-                if row < 0 or row >= Hp:
-                    continue
-                line = mask[row]
-                on = np.flatnonzero(line)
-                if not len(on):
-                    seen.append(0)
-                    continue
-                z = ~line[on[0]:on[-1] + 1]
-                runs, cur = 0, 0
-                for v in z:
-                    cur = cur + 1 if v else 0
-                    runs += int(cur == 2)                       # a run of air at least 1 mm wide
-                seen.append(min(runs, 3))
-            between = int(np.median(seen)) if seen else 0
+                k0 = posemod.head_world(F, '%s_01_%s' % (g, side)) - w
+                t0 = posemod.fingertip(F, g, side) - w
+                ends[g] = (np.array([k0 @ u, k0 @ f]), np.array([t0 @ u, t0 @ f]))
+            fracs = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8]
+            webs = []
+            for ga, gb in zip(posemod.FINGERS[:-1], posemod.FINGERS[1:]):
+                opened = []
+                for fr in fracs:
+                    pa = ends[ga][0] + fr * (ends[ga][1] - ends[ga][0])
+                    pb = ends[gb][0] + fr * (ends[gb][1] - ends[gb][0])
+                    n_s = max(8, int(np.linalg.norm(pb - pa) * ppm * 2))
+                    xs = np.clip(((np.linspace(pa[0], pb[0], n_s) - x0) * ppm).astype(int), 0, Wp - 1)
+                    ys = np.clip(((np.linspace(pa[1], pb[1], n_s) - y0) * ppm).astype(int), 0, Hp - 1)
+                    air = ~mask[ys, xs]
+                    run, best = 0, 0
+                    for v in air:
+                        run = run + 1 if v else 0
+                        best = max(best, run)
+                    opened.append(best >= 4)                    # at least 1 mm of air on the way across
+                web = 1.0
+                for i_ in range(len(fracs) - 1, -1, -1):        # from the tips inwards: where does the air stop?
+                    if not opened[i_]:
+                        break
+                    web = fracs[i_] - 0.1
+                webs.append(round(max(web, 0.0), 1))
+            between = int(sum(1 for v in webs if v <= 0.5))     # a gap counts when the fingers are apart from mid-finger outwards
             t3 = np.flatnonzero(W[:, cols(['thumb_03'])].sum(1) >= 0.5)
             ix = np.flatnonzero(fing['index'] >= 0.5)
             d_ti = float(cKDTree(base[ix]).query(base[t3])[0].min()) if len(t3) and len(ix) else 0.0
             thumb_open = d_ti > 0.012 * k
-            rec.update({'gaps_between_fingers': between, 'thumb_index_gap_mm': round(d_ti * 1000, 1),
+            rec.update({'gaps_between_fingers': between, 'webbed_to': webs, 'thumb_index_gap_mm': round(d_ti * 1000, 1),
                         'gaps_open': between + int(thumb_open), 'of': 4})
         # one finger bends alone: how far do the others' vertices go with it?
         worst = (0.0, None, None)
@@ -780,9 +786,10 @@ def finger_report(F):
         rec['drag_worst_finger'] = worst[1]
         rec['bends_alone'] = bool(worst[0] <= 0.002 * k)
         out[side] = rec
-        stage.log('hands, %s: %s of 4 gaps open in the spread hand (thumb to index %s mm); bending one finger moves the others by '
-                  '%.1f mm (worst: %s)' % ('right' if side == 'r' else 'left', rec.get('gaps_open', '?'), rec.get('thumb_index_gap_mm', '?'),
-                                           rec['drag_mm'], rec['drag_worst_finger']))
+        stage.log('hands, %s: %s of 4 gaps open in the spread hand (fingers webbed to %s of their length; thumb to index %s mm); '
+                  'bending one finger moves the others by %.1f mm (worst: %s)' % (
+                      'right' if side == 'r' else 'left', rec.get('gaps_open', '?'), rec.get('webbed_to', '?'),
+                      rec.get('thumb_index_gap_mm', '?'), rec['drag_mm'], rec['drag_worst_finger']))
     return out
 
 
@@ -1032,7 +1039,7 @@ GATE_ROWS = ['key', 'keyface', 'night1', 'noon1', 'midwall1', 'hands', 'weights'
 
 def gate_sheet(out, meta):
     """<out>/gates.jpg: the parts round 2's gates are read from, one model, at their own size (the 1:1
-    frames unscaled, the cover and its 2x crop, both hands with their numbers, the skirt weights and the
+    frames unscaled, the cover and its close frame, both hands with their numbers, the skirt weights and the
     section, the silhouettes without and with her two shapes). Made by the comparison's own code."""
     try:
         from . import compare

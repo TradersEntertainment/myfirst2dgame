@@ -1,20 +1,20 @@
 {
  "format": "charmotion-pose/1",
  "name": "cloth_v2_jump_land_late2",
- "about": "Contact +3.9 frames (60 Hz): the hem nearly down, 10 deg; the slap follows (lale-body v3 close-out, 2026-11-28; springs add lag on top; hem angles summed down the chain)",
+ "about": "Contact +4.8 frames (60 Hz): the hem nearly down, 14 deg; the slap follows (lale-body v3 close-out, 2026-11-28; springs add lag on top; hem angles summed down the chain)",
  "fk": {
   "coat_fl_01": [
-   1.2,
+   1.8,
    0.0,
-   2.0
+   2.8
   ],
   "coat_fl_02": [
-   3.0,
+   4.2,
    0.0,
    0.0
   ],
   "coat_fl_03": [
-   2.0,
+   2.8,
    0.0,
    0.0
   ],
@@ -24,17 +24,17 @@
    0.0
   ],
   "coat_fr_01": [
-   1.2,
+   1.8,
    0.0,
-   -2.0
+   -2.8
   ],
   "coat_fr_02": [
-   3.0,
+   4.2,
    0.0,
    0.0
   ],
   "coat_fr_03": [
-   2.0,
+   2.8,
    0.0,
    0.0
   ],
@@ -44,17 +44,17 @@
    0.0
   ],
   "coat_bl_01": [
-   -5.0,
+   -7.0,
    0.0,
-   1.0
+   4.2
   ],
   "coat_bl_02": [
-   -3.0,
+   -4.2,
    0.0,
    0.0
   ],
   "coat_bl_03": [
-   -2.0,
+   -2.8,
    0.0,
    0.0
   ],
@@ -64,17 +64,17 @@
    0.0
   ],
   "coat_br_01": [
-   -5.0,
+   -7.0,
    0.0,
-   -1.0
+   -4.2
   ],
   "coat_br_02": [
-   -3.0,
+   -4.2,
    0.0,
    0.0
   ],
   "coat_br_03": [
-   -2.0,
+   -2.8,
    0.0,
    0.0
   ],

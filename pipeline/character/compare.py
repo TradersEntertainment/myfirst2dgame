@@ -12,7 +12,7 @@ sheet and the console say so.
 
 Rows:
   key       the cover (the whole frame; a round-1 board's key frame is cut to the figure, as it was)
-  keyface   the cover's face and hands: the middle of the 2x frame (rendered at twice the focal length)
+  keyface   the cover's face and hands: the middle of the close frame (the same camera, a longer lens; rendered)
   portrait  the face in one low warm source          face      the face, three-quarter, atelier light
   turn / front / back   the turnaround's views, one common scale
   hands     both hands, spread and as fists, with the counted gaps and the drag
@@ -100,7 +100,7 @@ def build(ids, out, labels=None, title=None, root=None, row_keys=None):
     W = 2 * M + 240 + n * col_w + (n - 1) * gap
     ROWS = {
         'key': ('Kapak', 'gece; diz çökmüş, kibritle', int(col_w * 9 / 16)),
-        'keyface': ('Kapakta yüz ve eller', '2× odakla yeniden çizildi', col_w),
+        'keyface': ('Kapakta yüz ve eller', 'uzun odakla yeniden çizildi', col_w),
         'turn': ('Atölye, üç çeyrek', 'aynı ölçek, aynı ışık', None),
         'front': ('Atölye, ön', 'aynı ölçek, aynı ışık', None),
         'back': ('Atölye, arka', 'aynı ölçek, aynı ışık', None),
@@ -112,7 +112,7 @@ def build(ids, out, labels=None, title=None, root=None, row_keys=None):
         'section': ('Uyluk ortası kesiti', 'yukarıdan; açık dolgu: katı', 360),
         'night1': ('Gece, oyun boyu 1:1', 'kapının karesi: büyütülmedi', 300),
         'noon1': ('Öğle, oyun boyu 1:1', 'kireç badanalı duvar', 300),
-        'midwall1': ('Gündüz, orta değerli duvar 1:1', 'öğle ışığı, koyu sıva', 300),
+        'midwall1': ('Gündüz, orta değerli duvar, 1:1', 'öğle ışığı, koyu sıva', 300),
         'night': ('Gece ×3', 'yalnızca kanıt, kapı değil', col_w),
         'sil': ('Siluet, 1:1', 'çıplak · iki şekliyle · koşu · 40 px', None),
     }
@@ -152,13 +152,14 @@ def build(ids, out, labels=None, title=None, root=None, row_keys=None):
             if m['key'].get('face_px_tall'):
                 cap = 'yüz ≈ %s px (1080p)' % tr_num(m['key']['face_px_tall'] * 1080.0 / m['key'].get('size', [1920, 1080])[1], 0)
             return pic, cap
-        if key == 'keyface' and m.get('key', {}).get('crop2x'):
-            pic = _img(root, i, 'parts', m['key']['crop2x'])
+        if key == 'keyface' and m.get('key', {}).get('close'):
+            pic = _img(root, i, 'parts', m['key']['close'])
             if pic is not None:
                 W_, H_ = pic.size
                 s = min(W_, H_)
                 pic = pic.crop(((W_ - s) // 2, (H_ - s) // 2, (W_ + s) // 2, (H_ + s) // 2))
-            return pic, None
+            f_ = m['key'].get('close_factor')
+            return pic, ('aynı kamera, %s× odak' % tr_num(f_, 2)) if f_ else None
         if key in ('turn', 'front', 'back'):
             pic = turn_imgs[key][c]
             if pic is not None and ts < 1:
@@ -246,12 +247,29 @@ def build(ids, out, labels=None, title=None, root=None, row_keys=None):
     heights['sil'] = sh
     CAP = 30
     note_h = 40 if missing else 0
-    H = 200 + sum(heights[r[0]] + 70 + CAP for r in rows) + 40 + note_h
+    H = 214 + sum(heights[r[0]] + 70 + CAP for r in rows) + 40 + note_h
     im = Image.new('RGB', (W, H), BG)
     d = ImageDraw.Draw(im)
-    d.text((M, 48), title or 'Karşılaştırma — %d aday' % n, font=_f('serif', 56), fill=INK)
-    d.text((M, 118), 'Her aday aynı komutla, aynı ölçekte ve aynı ışıkta çizildi (character.board); hiçbiri rötuşlanmadı.',
-           font=_f('serif_italic', 28), fill=INK3)
+
+    def fit(text, kind, size, width, smallest=18):
+        while size > smallest and d.textlength(text, font=_f(kind, size)) > width:
+            size -= 2
+        return _f(kind, size)
+
+    def wrap(text, font, width):
+        lines, cur = [], ''
+        for w_ in text.split():
+            t = (cur + ' ' + w_).strip()
+            if cur and d.textlength(t, font=font) > width:
+                lines.append(cur)
+                cur = w_
+            else:
+                cur = t
+        return lines + [cur]
+    head = title or 'Karşılaştırma — %d aday' % n
+    d.text((M, 48), head, font=fit(head, 'serif', 56, W - 2 * M, 26), fill=INK)
+    sub = 'Her aday aynı komutla, aynı ölçekte ve aynı ışıkta çizildi (character.board); hiçbiri rötuşlanmadı.'
+    d.text((M, 118), sub, font=fit(sub, 'serif_italic', 28, W - 2 * M, 14), fill=INK3)
     x0 = M + 240
     for c, (i, m) in enumerate(zip(ids, metas)):
         cx = x0 + c * (col_w + gap)
@@ -259,12 +277,17 @@ def build(ids, out, labels=None, title=None, root=None, row_keys=None):
         d.text((cx, 168), i, font=_f('serif', 28), fill=INK)
         if lab != i:
             d.text((cx, 168 + 32), lab.replace(i + ' — ', ''), font=_f('serif_italic', 22), fill=INK2)
-    y = 240
+    y = 254                                      # clear of the second line under each model's id
     for key, t1, t2, _ in rows:
         h = heights[key]
         d.line([(M, y - 16), (W - M, y - 16)], fill=RULE, width=1)
-        d.text((M, y), t1, font=_f('serif', 26), fill=INK)
-        d.text((M, y + 34), t2, font=_f('serif_italic', 20), fill=INK3)
+        ly = y
+        for ln in wrap(t1, _f('serif', 26), 224):
+            d.text((M, ly), ln, font=_f('serif', 26), fill=INK)
+            ly += 31
+        for ln in wrap(t2, _f('serif_italic', 20), 224):
+            d.text((M, ly + 3), ln, font=_f('serif_italic', 20), fill=INK3)
+            ly += 24
         for c, (i, m) in enumerate(zip(ids, metas)):
             cx = x0 + c * (col_w + gap)
             if key == 'sil':

@@ -1,0 +1,41 @@
+{
+ "title": "Strip",
+ "subtitle": "12 frames, dt 0.0333 s, /tmp/claude-0/-home-user-myfirst2dgame/15480a4c-07ce-5a01-8ddb-a63250d70878/scratchpad/lb/dumps/strip3/after_seq/d.json",
+ "pass": true,
+ "checks": [],
+ "info": [],
+ "panels": [
+  "contact sheet: 12 frames at fixed dt",
+  "onion skin (all frames; early blue, late orange)",
+  "spacing chart (tracked points; bars = step per frame)",
+  "silhouettes at 194 px (game size), 8 frames (scaled from 2093 px wide)",
+  "silhouettes at 40 px (far), native pixels",
+  "timing bar with events"
+ ],
+ "data": {
+  "t": [
+   3.88333,
+   3.91667,
+   3.98333,
+   4.01667,
+   4.05,
+   4.11667,
+   4.15,
+   4.21667,
+   4.25,
+   4.28333,
+   4.35,
+   4.38333
+  ],
+  "events": [
+   [
+    3.88333,
+    "run_keyed"
+   ],
+   [
+    3.91667,
+    "jump_keyed"
+   ]
+  ]
+ }
+}
