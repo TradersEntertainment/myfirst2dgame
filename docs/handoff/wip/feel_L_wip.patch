@@ -3395,10 +3395,10 @@ index 0000000..2d503aa
 +None of this may change a digest, a jump height or a step of timing: it is all in the drawn body.
 diff --git a/docs/handoff/reports/feel_lab__L_PROGRESS.md b/docs/handoff/reports/feel_lab__L_PROGRESS.md
 new file mode 100644
-index 0000000..a0c913c
+index 0000000..f1a50c0
 --- /dev/null
 +++ b/docs/handoff/reports/feel_lab__L_PROGRESS.md
-@@ -0,0 +1,126 @@
+@@ -0,0 +1,150 @@
 +# Feel lab pass L: the living body (progress; whoever continues reads this first)
 +
 +> **Director's notes on round 1's sheets: `docs/handoff/reports/feel_lab__L_DIRECTOR.md` (read before the next change to the body).**
@@ -3525,6 +3525,30 @@ index 0000000..a0c913c
 +- The skid's brace reads as a stiff plank for a few cells (strip 2 cells 36 - 41, strip 4 cells 227 - 232).
 +- The strike's wind-up is 3 steps by rule: the arms snap there (the largest pops left).
 +- At a walk's start the scarf's end flicks out level for two cells.
++
++## Round 2 (began 22:20 UTC)
++
++Round 1's jury (three blind viewers) gave the new body 7 / 7 / 7 for "alive" and for "wants to keep watching" (the
++old one 3): NOT 8, so the pass is not done. In round 2 the jury's folder is `/tmp/mv_r2/` and the letters are
++SWAPPED: `P1..P4.png` = the NEW body, `Q1..Q4.png` = the body before pass L.
++
++What the viewers named (their frame numbers are the strips' indices), most often first:
++1. The stop out of the sprint (strip 1, 99 - 104): "knotted, broken-looking hip and leg poses", "the body suddenly
++   shrinks and crumples, an arm flails out and the pole snaps upright: a glitch, a collapse". Wanted: the lead foot
++   plants ahead, knees bend, hips drop, the trunk leans back against the momentum, the pole stays low or digs in as
++   a brake, and only then she rises.
++2. The jumps (strip 3): the standing jump (8 - 17) "sits on an invisible stool, hovering with very little arc", the
++   pole "snaps out flat"; the running jump's take-off (49 - 53) "almost flat with the legs splayed, floaty and odd
++   rather than powerful". Wanted: a deeper, faster crouch, a full stretch out of the ground, a visible peak and
++   fall, the pole held with intent.
++3. The strike (strip 4, 131 - 135): its recovery "flails, the pole snapping through weightless angles"; wanted a
++   clear anticipation and a settle, a pole that feels heavy.
++4. The idle (strip 4, 5 - 120) "still fairly static".
++5. The vault (strip 4, 205 - 212): "hangs nearly vertical while travelling sideways: hoisted rather than sprung".
++6. "some sprint frames lean so far forward they look unstable"; "a few poses look broken at the hips".
++
++### Log
++- [ ] 22:25 read the whole figure (st_lab_figure.cpp), the sheet tool and the four strips as the jury saw them.
 diff --git a/native/demo/Makefile b/native/demo/Makefile
 index 4bd7a95..fc49da0 100644
 --- a/native/demo/Makefile
