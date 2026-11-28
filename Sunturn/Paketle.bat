@@ -26,7 +26,13 @@ set "UE_DIR="
 rem  MAQUETTE=1: the zip starts the light maquette on double-click (the staged
 rem  copy of probe.json is replaced by probe_demo.json; the source files are
 rem  never touched). MAQUETTE=0: the zip starts whatever probe.json says.
+rem  MAQUETTE=2: the FRIENDS' zip: it starts the feel lab on double-click (the
+rem  staged copy of probe.json is replaced by probe_feel.json) and carries the
+rem  friends' read-me (tools\version.py stage-texts --edition friends).
 set "MAQUETTE=1"
+rem  "Paketle.bat arkadas" (or "friends") is the same as MAQUETTE=2, without editing this file.
+if /i "%~1"=="arkadas" set "MAQUETTE=2"
+if /i "%~1"=="friends" set "MAQUETTE=2"
 rem ---------------------------------------------------------------------------
 
 set "PROJECT_DIR=%~dp0"
@@ -161,16 +167,21 @@ set "COOKWARN=1"
 
 rem ---- 5. the staged copy only: maquette start, notices, read-me ----
 set "GDATA=%GAME%\Sunturn\Content\Sunturn\Data"
-if not "%MAQUETTE%"=="1" goto no_maquette
-if not exist "%GDATA%\probe_demo.json" goto no_maquette
+set "EDITION=maquette"
+set "STARTFILE="
+if "%MAQUETTE%"=="1" set "STARTFILE=probe_demo.json"
+if "%MAQUETTE%"=="2" set "STARTFILE=probe_feel.json"
+if "%MAQUETTE%"=="2" set "EDITION=friends"
+if not defined STARTFILE goto no_maquette
+if not exist "%GDATA%\%STARTFILE%" goto no_maquette
 if exist "%GDATA%\probe.json" move /y "%GDATA%\probe.json" "%GDATA%\probe_calibration.json" >nul
-copy /y "%GDATA%\probe_demo.json" "%GDATA%\probe.json" >nul
->> "%LOG_FILE%" echo staged probe.json replaced by probe_demo.json (maquette on double-click)
+copy /y "%GDATA%\%STARTFILE%" "%GDATA%\probe.json" >nul
+>> "%LOG_FILE%" echo staged probe.json replaced by %STARTFILE% (what the zip starts on double-click)
 :no_maquette
 rem The read-me and the notice carry Turkish letters, which an ASCII .bat cannot: tools\version.py
 rem writes them as UTF-8 (with BOM) and stamps the version into THIRD_PARTY.txt.
 set "TEXTS_OK=0"
-if defined PY "%PY%" "%REPO%\tools\version.py" stage-texts --repo "%REPO%" --out "%GAME%" >> "%LOG_FILE%" 2>&1 && set "TEXTS_OK=1"
+if defined PY "%PY%" "%REPO%\tools\version.py" stage-texts --repo "%REPO%" --out "%GAME%" --edition %EDITION% >> "%LOG_FILE%" 2>&1 && set "TEXTS_OK=1"
 if "%TEXTS_OK%"=="1" goto texts_done
 echo  UYARI: OKU_BENI.txt Python olmadan yazildi (yalnizca Ingilizce).
 >> "%LOG_FILE%" echo stage-texts failed: English-only read-me written

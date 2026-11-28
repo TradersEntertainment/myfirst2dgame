@@ -18,7 +18,7 @@ QUALITY_BAR §10 T-4 ("version string everywhere"), technology-production B25, A
       every pinned key is present in the report and matches, or when no report exists at all (prints
       "not reported yet"); exit 1 on any mismatch or any pinned key ABSENT from a report; 2 on a missing /
       unreadable pin block.
-  python tools/version.py stage-texts --out <archive folder> [--repo R]
+  python tools/version.py stage-texts --out <archive folder> [--repo R] [--edition maquette|friends]
       writes the player-facing OKU_BENI.txt (UTF-8 with BOM, CRLF, correct Turkish letters) and copies
       THIRD_PARTY.txt with the build's version stamped into its second line (Paketle.bat calls this:
       a .bat file is ASCII and cannot carry Turkish letters).
@@ -173,6 +173,46 @@ README_LINES = [
 ]
 THIRD_PARTY_POINTER = '<set when packaged>'
 
+# The friends' edition (Paketle.bat MAQUETTE=2: the zip starts the feel lab). The owner sends this zip to
+# friends himself, so it does not say "share with nobody". Three lines are [unv] until the packaging round
+# has looked: the prerequisites installer's path, the keys as the packaged build has them, and where a
+# session record lands in a Shipping build (the helper corrects them here if they differ).
+README_FRIENDS_LINES = [
+    'Gündöndü — arkadaş denemesi {ver}',
+    '(Hareket denemesi: koşma, zıplama, sırıkla vurma. Çok erken bir sürümdür; oyunun görüntüsü değildir.)',
+    '',
+    'Başlatmak için: zip dosyasını bir klasöre çıkarın, Sunturn.exe dosyasına çift tıklayın.',
+    'Kapatmak için: Esc ya da Alt+F4.',
+    'Windows «' + SMARTSCREEN_TR + '» derse: «Ek bilgi»ye, sonra «Yine de çalıştır»a tıklayın.',
+    'Hiç açılmazsa: Engine\\Extras\\Redist\\en-us klasöründeki UEPrereqSetup_x64.exe dosyasını bir kez çalıştırın.',
+    'Gereken: Windows 10 ya da 11 (64 bit) ve DirectX 12 destekli bir ekran kartı.',
+    '',
+    'Klavye: A / D koş · Shift yürü · Boşluk zıpla · J ya da sol fare vur · K ya da sağ fare başlık · S aşağı · E başa dön',
+    'Oyun kolu (oyunu açmadan önce takın): sol çubuk koş · A zıpla · X vur · LB başlık · çubuk aşağı · B başa dön',
+    'Havadayken S + J: sırığı demire çakıp sıçrarsınız.',
+    '',
+    'Oynadıktan sonra bir cümle yazarsanız çok seviniriz: en çok ne hoşunuza gitti, nerede takıldınız?',
+    'Lütfen bu dosyayı başkasına göndermeyin.',
+    '',
+    'Gündöndü — friends\' test {ver}',
+    '(A movement test: running, jumping, striking with the pole. Very early; not the look of the game.)',
+    '',
+    'To start: extract the zip into a folder and double-click Sunturn.exe. To quit: Esc or Alt+F4.',
+    'If Windows says "' + SMARTSCREEN_EN + '": click "More info", then "Run anyway".',
+    'If it does not start at all: run UEPrereqSetup_x64.exe once (folder Engine\\Extras\\Redist\\en-us).',
+    'Needs: Windows 10 or 11 (64-bit) and a graphics card that supports DirectX 12.',
+    '',
+    'Keyboard: A / D run · Shift walk · Space jump · J or left mouse strike · K or right mouse cap · S down · E restart',
+    'Gamepad (connect it before you start): left stick run · A jump · X strike · LB cap · stick down · B restart',
+    'In the air, S + J: plant the pole on iron and spring off it.',
+    '',
+    'One sentence after you play would mean a lot: what did you like most, where did you get stuck?',
+    'Please do not pass this file on.',
+    '',
+    'Sürüm / version: {ver}',
+]
+README_EDITIONS = {'maquette': README_LINES, 'friends': README_FRIENDS_LINES}
+
 
 def cmd_stage_texts(a):
     ver = info(a.repo)['string']
@@ -181,7 +221,7 @@ def cmd_stage_texts(a):
         return 2
     readme = os.path.join(a.out, 'OKU_BENI.txt')
     with open(readme, 'w', encoding='utf-8-sig', newline='\r\n') as fh:
-        fh.write('\n'.join(ln.format(ver=ver) for ln in README_LINES) + '\n')
+        fh.write('\n'.join(ln.format(ver=ver) for ln in README_EDITIONS[a.edition]) + '\n')
     src = os.path.join(a.repo, 'THIRD_PARTY.txt')
     if os.path.isfile(src):
         text = open(src, encoding='utf-8').read()
@@ -263,6 +303,8 @@ def main(argv=None):
     st = sub.add_parser('stage-texts')
     st.add_argument('--repo', default=repo_default())
     st.add_argument('--out', required=True, help='the archive folder that becomes the zip')
+    st.add_argument('--edition', default='maquette', choices=sorted(README_EDITIONS),
+                    help='which read-me: the light maquette (default) or the friends\' feel lab zip')
     a = ap.parse_args(argv)
     if a.cmd == 'write':
         return cmd_write(a)
