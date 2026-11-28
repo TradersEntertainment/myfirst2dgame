@@ -586,6 +586,18 @@ files (`D:\Gundondu_Arsiv\`; their links expire 2026-11-28 ~20:30 UTC), then `m0
   street, and the friends' zip (this time `Gen/Meshes` must keep the backdrop cards and drop the rest; prove the
   listing). The owner tries it himself before any friend does.
 
+- **19:15 UTC: pass J-2 is merged and pushed (`934b045`; gate green on `523e3a1`; `DIRECTOR_NOTES.md` §35).**
+  **Running, three things:** (1) PC round J2, first half (signal
+  `docs/handoff/pc_runs/2026-11-28/feel_lab_roundJ2/REPORT.md`); (2) the backdrop artist in the main checkout
+  (final tiles and `backdrop.json` in `previews/street/backdrop/`; `test_*` files there are its small tests);
+  (3) pass K, one engineer in `/home/user/wt/feel-j` on top of `41dad84` (brief
+  `docs/handoff/briefs/feel_lab_passK_street_cards.md`; progress `docs/handoff/reports/feel_lab__K_PROGRESS.md`
+  there; patch backup `docs/handoff/wip/feel_K_wip.patch` against `41dad84`). **When K reports and the tiles
+  exist:** run the engineer's ONE command that builds the cards from the real `backdrop.json` (if it ran on test
+  tiles), one clean commit, `gate.sh --head`, merge BY HASH (never the wip commits), push, send
+  `docs/handoff/briefs/feel_lab_pc_roundK.md` (stills with the street, then the friends' zip), then tell the owner
+  to try it himself first.
+
 ## 3. State of the work
 
 ### Finished and verified here
