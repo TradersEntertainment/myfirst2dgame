@@ -244,11 +244,12 @@ def grade(exr, out, light, Lx, meta=None):
     # ---- 1. aerial haze on the geometry (premultiplied: the haze colour scaled by alpha)
     H = Lx['haze']
     f = haze_share(np.where(alpha > 0.01, depth, 0.0), H)
-    m5 = np.abs(idx - 5) < 0.5
+    # the index pass is not antialiased: a soft mask, so the mountain's edge against the far roofs never steps
+    m5 = gaussian_filter((np.abs(idx - 5) < 0.5).astype(np.float32), 1.0 * k) * (alpha > 0.01)
     if 'mountain' in H:                     # index 5: the mountain, its own share (a dark mass at night)
-        f = np.where(m5, H['mountain'], f)
+        f = f * (1 - m5) + H['mountain'] * m5
     if H.get('mountain_gain'):
-        rgb = rgb * np.where(m5, H['mountain_gain'], 1.0)[..., None]
+        rgb = rgb * (1 - (1 - H['mountain_gain']) * m5)[..., None]
     # index 3: the kept silhouettes (tower, two cypresses); the mask is softened so no hard edge shows
     m3 = gaussian_filter((np.abs(idx - 3) < 0.5).astype(np.float32), 1.2 * k)
     f = (f * (1 - (1 - H.get('keep', 0.6)) * m3))[..., None]
@@ -260,7 +261,8 @@ def grade(exr, out, light, Lx, meta=None):
     else:
         hz = display_to_scene(lin(H['to']), Lx)[None, None, :] * np.ones((h, w, 1)) * H.get('gain', 1.0)
     if H.get('mountain_to'):                # the mountain's air: the blue of the shadow side of the sky
-        hz = np.where(m5[..., None], display_to_scene(lin(H['mountain_to']), Lx)[None, None, :] * H.get('gain', 1.0), hz)
+        mt = display_to_scene(lin(H['mountain_to']), Lx)[None, None, :] * H.get('gain', 1.0)
+        hz = hz * (1 - m5[..., None]) + mt * m5[..., None]
     if H.get('soften'):
         # soft edges far away: the hazed layers lose their fine detail with the contrast (a far-only blur,
         # normalised so the near row does not bleed into it)
