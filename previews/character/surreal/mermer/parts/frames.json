@@ -7,26 +7,16 @@
  "device": "CPU",
  "quality_mul": 1.0,
  "files": {
-  "F1": "/home/user/myfirst2dgame/previews/character/surreal/mermer/F1_night_stand.jpg",
   "F5": "/home/user/myfirst2dgame/previews/character/surreal/mermer/F5_turnaround.jpg",
-  "F7": "/home/user/myfirst2dgame/previews/character/surreal/mermer/F7_silhouettes.png"
+  "F6": "/home/user/myfirst2dgame/previews/character/surreal/mermer/F6_head.jpg"
  },
  "sheet": "/home/user/myfirst2dgame/previews/character/surreal/mermer/sheet.jpg",
  "render_s": {
-  "F1": 31.5,
-  "F5": 37.2,
-  "F7": 16.0
+  "F5": 42.4,
+  "F6": 31.7
  },
- "total_s": 88.9,
- "measured": {
-  "figure": {
-   "F1": {
-    "height_m": 1.665,
-    "px_at_1080": 194.6
-   }
-  },
-  "silhouette_stand_body_px": 194.5
- },
+ "total_s": 76.1,
+ "measured": {},
  "joint_notes": {
   "stand": [],
   "run": [],
@@ -36,21 +26,14 @@
   "turn": []
  },
  "log": [
-  "F1: figure 1.665 m tall = 194.6 px of 1080",
-  "rendered F1.png 960x540 10 spp in 31.5 s",
-  "F1 done in 32.7 s (render 31.5 s)",
-  "rendered F5_front.png 240x540 8 spp in 8.2 s",
-  "rendered F5_side.png 240x540 8 spp in 10.3 s",
-  "rendered F5_back.png 240x540 8 spp in 8.9 s",
-  "rendered F5_three-quarter.png 240x540 8 spp in 9.8 s",
-  "F5 done in 37.7 s (render 37.2 s)",
-  "F7: standing body 1.665 m = 194.5 px at 116.9 px/m (props such as the pole left out)",
-  "rendered F7_stand.png 374x292 2 spp in 3.0 s",
-  "rendered F7_run.png 374x292 2 spp in 3.4 s",
-  "rendered F7_jump.png 374x292 2 spp in 3.1 s",
-  "rendered F7_strike.png 374x292 2 spp in 3.1 s",
-  "rendered F7_kneel.png 374x292 2 spp in 3.3 s",
-  "F7 done in 18.3 s (render 16.0 s)",
-  "all frames in 88.9 s (draft)"
+  "rendered F5_front.png 240x540 8 spp in 10.0 s",
+  "rendered F5_side.png 240x540 8 spp in 10.4 s",
+  "rendered F5_back.png 240x540 8 spp in 11.2 s",
+  "rendered F5_three-quarter.png 240x540 8 spp in 10.8 s",
+  "F5 done in 43.0 s (render 42.4 s)",
+  "rendered F6_plain.png 384x432 12 spp in 15.0 s",
+  "rendered F6_flame.png 384x432 12 spp in 16.7 s",
+  "F6 done in 32.9 s (render 31.7 s)",
+  "all frames in 76.1 s (draft)"
  ]
 }
