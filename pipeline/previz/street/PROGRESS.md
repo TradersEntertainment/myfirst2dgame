@@ -1,5 +1,23 @@
 # Street frame from generated pieces — progress (read first if you continue)
 
+## BACKDROP (brief docs/handoff/briefs/street_backdrop_for_the_lab.md) — IN PROGRESS
+Code: backdrop.py (new; render.py/post.py untouched, the finals unchanged). It patches layout.PIECES / r3.lane in
+memory, calls render.build_scene('gurup'), deletes the stair-foot lamp, the bollard, the wall bell and the mercury
+pole in front of the house line, adds the long street, then renders PARTS (one Blender process each):
+  front_l / front_r : level ORTHO camera looking north, y 0..12, x game 16..92 (scene = game - 57.5), 2 halves
+                      with a 64 px crossfade overlap; only objects nearer than z 12 seen by the camera (alpha).
+  band              : ORTHO tilted 30 deg down, ground only (cobbles, kerb, pavement): the card below the lane,
+                      y -3.5..0 (v = (z - 2.5) sin 30).
+  far               : perspective game camera (level, y 2.9, scene x -5.2), tan x +-0.5, tan y -0.25..0.45;
+                      only z > 12 (hill, town, tower, mountain); sky painted by post.grade (one image: no seams).
+  --assemble        : grade, tiles cut from ONE graded front image (seams invisible by construction), json,
+                      onizleme, pencere windows.
+Steps:
+- test 1 (20 px/m, 16 spp, ~60 s all): works. Band showed area lights as shapes (hidden from the band camera
+  now); the gardens / low neighbour showed a flat hazed hill slab -> three second-terrace houses (bd_T1-3, z ~10.7).
+  far_windows specks on front houses read as noise -> only bd_C, bd_E, bd_T1, cell 1.4, share 0.3.
+- test 2: running.
+
 ## ROUND 3 (brief docs/handoff/briefs/street_round3.md; rulings DIRECTOR_NOTES 25.2) — DONE (finals, report)
 Round 2 finals kept as previews/street/passes/final2_gurup.jpg / final2_varis.jpg. Passes: passes/r3_NN_<light>.jpg
 (960 wide, 32-48 spp). Budget: at most 8 test passes per lighting, one final each. No round-2 kit piece had arrived
