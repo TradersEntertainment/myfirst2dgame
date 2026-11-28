@@ -690,6 +690,22 @@ def score_sheet(results, intent_path=None):
                     hits.append({"q": qn, "part": sg["part"], "picture": sg["picture"], "entry": h["entry"],
                                  "status": status, "note": note, "hedged": h["hedged"] and status == "counted",
                                  "sentence": h["sentence"]})
+            row["intent"][name] = {"hits": hits}
+        # one viewer cannot read the same person as both: "contradicted_by" names an intent whose COUNTED hit
+        # in the same answer turns this intent's counted hits to unclear (a woman named in one sentence while
+        # the heroine is called a man in another is not evidence that the heroine reads as a woman)
+        for name, spec in intents.items():
+            for other in spec.get("contradicted_by", []):
+                oc = [h for h in row["intent"].get(other, {}).get("hits", []) if h["status"] == "counted"]
+                if not oc:
+                    continue
+                for h in row["intent"][name]["hits"]:
+                    if h["status"] == "counted":
+                        h["status"], h["hedged"] = "unclear", False
+                        h["note"] = "this viewer calls the same person '%s' elsewhere (Q%s: \"%s\")" % (
+                            oc[0]["entry"].rstrip("="), oc[0]["q"], oc[0]["sentence"][:90])
+        for name in intents:
+            hits = row["intent"][name]["hits"]
             c = [h for h in hits if h["status"] == "counted"]
             row["intent"][name] = {
                 "part1": any(h["part"] == 1 for h in c), "part2": any(h["part"] == 2 for h in c), "any": bool(c),
@@ -701,11 +717,19 @@ def score_sheet(results, intent_path=None):
     parts = ("part1", "part2", "any", "unclear", "other", "hedged")
     counts = {k: {p: sum(1 for r in rows if r["intent"][k][p]) for p in parts} for k in intents}
     split_fail = [r["viewer"] for r in rows if not r["split"]["ok"]]
+    unscoped = [k for k, spec in intents.items() if is_unscoped_identity(spec)]
+    for k in unscoped:
+        counts[k]["unscoped"] = True
+    banned_v = sum(1 for r in rows if r["banned"])
+    banned_u = sum(1 for r in rows if r["banned_unclear"] and not r["banned"])
     out = {"discipline": key["discipline"], "viewers": n, "intent_source": intent_src, "rows": rows,
            "split_failures": split_fail, "banned_words": banned_words,
-           "banned_viewers": sum(1 for r in rows if r["banned"]),
+           "banned_viewers": banned_v, "banned_unclear_viewers": banned_u,
            "banned_flagged_viewers": sum(1 for r in rows if r["banned_flag"] and not r["banned"]),
-           "intent_counts": {k: c["any"] for k, c in counts.items()}, "intent_parts": counts}
+           "unscoped_identity": unscoped,
+           # an identity mark that is not subject-scoped has no tally: its raw word count includes other people
+           "intent_counts": {k: (None if k in unscoped else c["any"]) for k, c in counts.items()},
+           "intent_parts": counts}
     sh = _sheet(key, results, intents, rows, counts, out)
     out["pass"] = sh.passed
     with open(os.path.join(results, "scores.json"), "w", encoding="utf-8") as f:
