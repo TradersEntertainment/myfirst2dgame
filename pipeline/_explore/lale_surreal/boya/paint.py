@@ -21,7 +21,7 @@ def _hex(h):
 
 
 def paint(name, palette, cell=0.03, stretch=(1.0, 1.0, 2.5), tilt=0.35, rough=0.88, spec=0.25,
-          weights=None, sheen=0.0, seed=0.0, coords='Object'):
+          weights=None, sheen=0.0, seed=0.0, coords='Object', warp=0.0, key=0.0):
     """palette: list of hex colours; the first is the dominant local colour.
     cell: dab size in metres; stretch: dab elongation per axis (bigger = longer stroke along that axis).
     tilt: how much each dab tilts the normal (0 = smooth surface, 0.5 = strong planes)."""
@@ -41,11 +41,31 @@ def paint(name, palette, cell=0.03, stretch=(1.0, 1.0, 2.5), tilt=0.35, rough=0.
     mp.inputs['Scale'].default_value = (1.0 / (cell * stretch[0]), 1.0 / (cell * stretch[1]), 1.0 / (cell * stretch[2]))
     mp.inputs['Location'].default_value = (seed * 3.17, seed * 1.91, seed * 2.33)
     L.new(tc.outputs[coords], mp.inputs['Vector'])
+    vin = mp.outputs['Vector']
+    if warp > 0:
+        # a brush does not lay cells, it lays strokes: bend the dab field with a low noise
+        nz = N.new('ShaderNodeTexNoise')
+        nz.inputs['Scale'].default_value = 1.3
+        nz.inputs['Detail'].default_value = 1.0
+        L.new(mp.outputs['Vector'], nz.inputs['Vector'])
+        sub0 = N.new('ShaderNodeVectorMath')
+        sub0.operation = 'SUBTRACT'
+        sub0.inputs[1].default_value = (0.5, 0.5, 0.5)
+        L.new(nz.outputs['Color'], sub0.inputs[0])
+        sc0 = N.new('ShaderNodeVectorMath')
+        sc0.operation = 'SCALE'
+        sc0.inputs['Scale'].default_value = warp
+        L.new(sub0.outputs[0], sc0.inputs[0])
+        ad0 = N.new('ShaderNodeVectorMath')
+        ad0.operation = 'ADD'
+        L.new(mp.outputs['Vector'], ad0.inputs[0])
+        L.new(sc0.outputs[0], ad0.inputs[1])
+        vin = ad0.outputs[0]
     vo = N.new('ShaderNodeTexVoronoi')
     vo.voronoi_dimensions = '3D'
     vo.feature = 'F1'
     vo.inputs['Randomness'].default_value = 1.0
-    L.new(mp.outputs['Vector'], vo.inputs['Vector'])
+    L.new(vin, vo.inputs['Vector'])
     # albedo: one flat colour per dab from the palette (constant ramp)
     sep = N.new('ShaderNodeSeparateColor')
     L.new(vo.outputs['Color'], sep.inputs['Color'])
@@ -62,7 +82,26 @@ def paint(name, palette, cell=0.03, stretch=(1.0, 1.0, 2.5), tilt=0.35, rough=0.
         els[i].color = (*_hex(h), 1.0)
         pos += w[i]
     L.new(sep.outputs['Red'], ramp.inputs['Fac'])
-    L.new(ramp.outputs['Color'], b.inputs['Base Color'])
+    col_out = ramp.outputs['Color']
+    if key > 0:
+        # the painter's key: planes that face the sky are painted a little lighter, planes that face the
+        # ground a little darker (+-key of the local colour). It is ALBEDO only: it reflects, never emits,
+        # and in darkness it is black like everything else. It keeps her a carved form, not a flat cut-out.
+        g2 = N.new('ShaderNodeNewGeometry')
+        sz = N.new('ShaderNodeSeparateXYZ')
+        L.new(g2.outputs['Normal'], sz.inputs[0])
+        mr = N.new('ShaderNodeMapRange')
+        mr.inputs['From Min'].default_value = -1.0
+        mr.inputs['From Max'].default_value = 1.0
+        mr.inputs['To Min'].default_value = 1.0 - key
+        mr.inputs['To Max'].default_value = 1.0 + key
+        L.new(sz.outputs['Z'], mr.inputs['Value'])
+        mul = N.new('ShaderNodeVectorMath')
+        mul.operation = 'SCALE'
+        L.new(col_out, mul.inputs[0])
+        L.new(mr.outputs['Result'], mul.inputs['Scale'])
+        col_out = mul.outputs[0]
+    L.new(col_out, b.inputs['Base Color'])
     # the planes: a fixed random tilt per dab, added to the true normal
     if tilt > 0:
         geo = N.new('ShaderNodeNewGeometry')

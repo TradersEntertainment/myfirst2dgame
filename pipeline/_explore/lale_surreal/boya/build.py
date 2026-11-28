@@ -28,18 +28,18 @@ OUT = REPO / 'previews' / 'character' / 'surreal' / 'boya'
 # palette (local colours only; the light does the rest). LALE.md section 2 values, broken into dabs.
 # -------------------------------------------------------------------------------------------------
 PAL = {
-    'coat': ['#3B3631', '#322E2A', '#443D37', '#37373A', '#4A4036'],
+    'coat': ['#3B3631', '#34302B', '#413932', '#393637', '#443B33'],
     'lining': ['#7D766C', '#71695F', '#8A8277'],
     'pull': ['#66625D', '#5A5652', '#726D66'],
     'linen': ['#D3CBBB', '#C6BDAC', '#DED7C9'],
     'trous': ['#4E4943', '#57514A', '#433F3A', '#4B4A49'],
     'boot': ['#4A3A2E', '#3D3027', '#56453A'],
     'sole': ['#A68E6A', '#958060'],
-    'skin': ['#A28567', '#937659', '#B09676', '#85705D'],
-    'hair': ['#2A211C', '#211A16', '#382C25', '#2D2A2B'],
+    'skin': ['#9A7F62', '#93795E', '#A2876A', '#8E7860'],
+    'hair': ['#29201B', '#251D19', '#2F251F', '#2A2421'],
     'red': ['#922B2F', '#86262A', '#9C3438'],
-    'wick': ['#D8CDB3', '#C9BC9F'],
-    'brass': ['#B39858', '#9C8247'],
+    'wick': ['#C4B89D', '#B5A98E'],
+    'brass': ['#8E7848', '#7C683E'],
 }
 
 # per pose: how far the coat's fronts part at the hem, how far the vent opens, fold strength
@@ -59,28 +59,31 @@ def mats():
     if MATS and all(m.name in bpy.data.materials for m in MATS.values()):
         return MATS
     MATS.clear()
-    MATS['coat'] = paint.paint('by_coat', PAL['coat'], cell=0.042, stretch=(0.7, 0.7, 2.8), tilt=0.3, rough=0.86, sheen=0.25,
-                               weights=[0.36, 0.2, 0.18, 0.14, 0.12])
-    MATS['lining'] = paint.paint('by_lining', PAL['lining'], cell=0.03, stretch=(1, 1, 2.2), tilt=0.3, rough=0.6, spec=0.4)
-    MATS['pull'] = paint.paint('by_pull', PAL['pull'], cell=0.02, stretch=(1, 1, 1.4), tilt=0.3)
-    MATS['linen'] = paint.paint('by_linen', PAL['linen'], cell=0.016, stretch=(1, 1, 1.6), tilt=0.28, rough=0.8)
-    MATS['trous'] = paint.paint('by_trous', PAL['trous'], cell=0.036, stretch=(0.8, 0.8, 2.8), tilt=0.28, sheen=0.15)
-    MATS['boot'] = paint.paint('by_boot', PAL['boot'], cell=0.018, stretch=(1.4, 1, 1), tilt=0.3, rough=0.5, spec=0.45)
-    MATS['sole'] = paint.paint('by_sole', PAL['sole'], cell=0.02, tilt=0.15, rough=0.9)
-    MATS['skin'] = paint.paint('by_skin', PAL['skin'], cell=0.03, stretch=(1, 1, 1.4), tilt=0.24, rough=0.62, spec=0.35,
-                               weights=[0.4, 0.22, 0.22, 0.16])
-    MATS['hair'] = paint.paint('by_hair', PAL['hair'], cell=0.018, stretch=(3.0, 1.0, 1.6), tilt=0.32, rough=0.5, spec=0.45)
-    MATS['red'] = paint.paint('by_red', PAL['red'], cell=0.014, stretch=(1.6, 1.6, 1), tilt=0.22, rough=0.8)
-    MATS['wick'] = paint.paint('by_wick', PAL['wick'], cell=0.008, tilt=0.2)
-    MATS['brass'] = paint.paint('by_brass', PAL['brass'], cell=0.01, tilt=0.25, rough=0.35, spec=0.7)
+    # round 1: bigger, quieter strokes. The dabs differ in hue more than in value (a painter keeps the value
+    # of a plane and breaks its colour), and they barely tilt the normal: the planes come from the carved
+    # geometry, not from the paint, so the light lands in a few big shapes instead of a mosaic.
+    MATS['coat'] = paint.paint('by_coat', PAL['coat'], cell=0.032, stretch=(0.55, 0.55, 2.2), tilt=0.06, rough=0.9,
+                               weights=[0.42, 0.2, 0.16, 0.11, 0.11], warp=1.0, seed=0.3, key=0.2)
+    MATS['lining'] = paint.paint('by_lining', PAL['lining'], cell=0.05, stretch=(1, 1, 2.2), tilt=0.05, rough=0.6, spec=0.4, warp=1.0, key=0.12)
+    MATS['pull'] = paint.paint('by_pull', PAL['pull'], cell=0.035, stretch=(1, 1, 1.4), tilt=0.06, warp=1.0, key=0.15)
+    MATS['linen'] = paint.paint('by_linen', PAL['linen'], cell=0.03, stretch=(1, 1, 1.6), tilt=0.04, rough=0.8, key=0.1)
+    MATS['trous'] = paint.paint('by_trous', PAL['trous'], cell=0.045, stretch=(0.8, 0.8, 1.8), tilt=0.06, warp=0.7, seed=1.7, key=0.18)
+    MATS['boot'] = paint.paint('by_boot', PAL['boot'], cell=0.03, stretch=(1.6, 1, 1), tilt=0.06, rough=0.45, spec=0.5, key=0.15)
+    MATS['sole'] = paint.paint('by_sole', PAL['sole'], cell=0.03, tilt=0.0, rough=0.9)
+    MATS['skin'] = paint.paint('by_skin', PAL['skin'], cell=0.07, stretch=(1, 1, 1.5), tilt=0.0, rough=0.7, spec=0.3,
+                               weights=[0.5, 0.2, 0.18, 0.12], warp=0.8, seed=2.2, key=0.12)
+    MATS['hair'] = paint.paint('by_hair', PAL['hair'], cell=0.02, stretch=(4.0, 0.8, 1.0), tilt=0.08, rough=0.55, spec=0.4, warp=0.9, key=0.15)
+    MATS['red'] = paint.paint('by_red', PAL['red'], cell=0.03, stretch=(1.6, 1.6, 1), tilt=0.04, rough=0.85, key=0.12)
+    MATS['wick'] = paint.paint('by_wick', PAL['wick'], cell=0.012, tilt=0.0)
+    MATS['brass'] = paint.paint('by_brass', PAL['brass'], cell=0.02, tilt=0.1, rough=0.35, spec=0.7)
     MATS['brass'].node_tree.nodes['Principled BSDF'].inputs['Metallic'].default_value = 0.85
-    MATS['cuff'] = paint.stripes('by_cuff', '#77736C', '#C4BBA8', period=0.006)
+    MATS['cuff'] = paint.stripes('by_cuff', '#6A665F', '#BDB3A0', period=0.01)
     # the face's strokes: flat, unbroken, matte (paint, not make-up)
     MATS['brow'] = frames.mat_flat('by_stroke_brow', frames.hex_lin('#241C18'), rough=0.9, spec=0.1)
-    MATS['eye'] = frames.mat_flat('by_stroke_eye', frames.hex_lin('#6A5244'), rough=0.9, spec=0.1)
-    MATS['mouth'] = frames.mat_flat('by_stroke_mouth', frames.hex_lin('#6B463C'), rough=0.85, spec=0.15)
+    MATS['eye'] = frames.mat_flat('by_stroke_eye', frames.hex_lin('#4E3B31'), rough=0.9, spec=0.1)
+    MATS['mouth'] = frames.mat_flat('by_stroke_mouth', frames.hex_lin('#694740'), rough=0.85, spec=0.15)
     MATS['nose'] = frames.mat_flat('by_stroke_nose', frames.hex_lin('#B99C80'), rough=0.6, spec=0.3)
-    MATS['steel'] = frames.mat_flat('by_steel', frames.hex_lin('#9A9A98'), rough=0.3, spec=0.6)
+    MATS['steel'] = frames.mat_flat('by_steel', frames.hex_lin('#77777A'), rough=0.35, spec=0.5)
     return MATS
 
 
@@ -139,15 +142,18 @@ def build_coat(B, pose):
     sh_c = (J['clavicle_l'] + J['clavicle_r']) / 2
     rows_def = [
         (neck - f * 0.012 + t * 0.012, 0.064, 0.072, 0.040, 1.0),
-        (sh_c - f * 0.02 - t * 0.01, 0.102, 0.188, 0.068, 0.8),
-        ((J['spine_05'] + J['spine_04']) / 2 - f * 0.01, 0.118, 0.172, 0.058, 1.0),
-        (J['spine_03'] - f * 0.0, 0.09, 0.128, 0.004, 1.0),
+        (sh_c - f * 0.02 - t * 0.012, 0.098, 0.168, 0.068, 1.0),
+        ((J['spine_05'] + J['spine_04']) / 2 - f * 0.01, 0.112, 0.156, 0.058, 1.0),
+        (J['spine_03'] - f * 0.0, 0.086, 0.116, 0.004, 1.0),
     ]
     halves = []
     for side, s_fl, s_bl, s_fr, s_br in ((1, 'fl', 'bl', 'fr', 'br'), (-1, 'fr', 'br', 'fl', 'bl')):
         rows = []
-        for C, af, al, fs, sq in rows_def:
-            rows.append(_ellipse_half(C, f, l, af, al, side, fs, n, sq=sq))
+        for ri, (C, af, al, fs, sq) in enumerate(rows_def):
+            ring = _ellipse_half(C, f, l, af, al, side, fs, n, sq=sq)
+            if ri == 1:     # a woman's shoulder slopes: the coat's shoulder line falls 4 cm to the seam
+                ring = [p - t * (0.04 * ((p - C).dot(l) / al) ** 2) for p in ring]
+            rows.append(ring)
         # skirt rows from the coat chains (they carry the pose's swing and opening)
         chain = []
         for k in range(1, 5):
@@ -170,11 +176,11 @@ def build_coat(B, pose):
             lat = Y * side
             front_open = cl['front'] * depth ** 0.8
             vent = cl['vent'] * depth
-            FE = mid_f + fwd_h * 0.035 + lat * (front_open - 0.012)
+            FE = mid_f + fwd_h * (0.004 + 0.03 * depth) + lat * (front_open - 0.012)
             if side > 0:
                 FE += fwd_h * 0.006                        # the left front laps over the right
             SDp = (fl + bl) / 2
-            SD = SDp + lat * (max(abs(fl.y), abs(bl.y)) + 0.072 + 0.03 * depth - abs(SDp.y))
+            SD = SDp + lat * (max(abs(fl.y), abs(bl.y)) + 0.078 + 0.045 * depth - abs(SDp.y))
             BE = mid_b - fwd_h * 0.028 + lat * (vent / 2)
             ctrl = [FE, fl + lat * 0.012, SD, bl + lat * 0.012, BE]
             ring = geo.spline_ring(ctrl, n)
@@ -250,14 +256,14 @@ def build_inner(B, pose):
     f, l, t = B.f, B.l, B.t
     objs = []
     rows = []
-    for C, af, al in ((J['pelvis'], 0.115, 0.15), (J['spine_03'], 0.095, 0.13), (J['spine_05'], 0.105, 0.15),
-                      ((J['clavicle_l'] + J['clavicle_r']) / 2, 0.085, 0.15), (J['neck_01'] - t * 0.005, 0.055, 0.058)):
+    for C, af, al in ((J['pelvis'], 0.095, 0.13), (J['spine_03'], 0.078, 0.104), (J['spine_05'], 0.095, 0.135),
+                      ((J['clavicle_l'] + J['clavicle_r']) / 2 - t * 0.02, 0.075, 0.12), (J['neck_01'] - t * 0.005, 0.055, 0.058)):
         rows.append([C + f * (af * math.cos(2 * math.pi * k / 12)) + l * (al * math.sin(2 * math.pi * k / 12)) for k in range(12)])
     v, fc = geo.loft(rows, True, True, False)
     objs.append(geo.mesh_obj('by_pullover', v, fc, M['pull']))
     # the neck: long (Modigliani's lesson, capped at 8 heads)
     h, n1 = J['head'], J['neck_01']
-    v, fc = geo.tube([n1 - (h - n1) * 0.4, n1, J['neck_02'], h + (h - n1).normalized() * 0.02], [0.05, 0.047, 0.045, 0.045], sides=10, hint=f)
+    v, fc = geo.tube([n1 - (h - n1) * 0.4, n1, J['neck_02'], h + (h - n1).normalized() * 0.02], [0.058, 0.055, 0.052, 0.05], sides=12, hint=f)
     objs.append(geo.mesh_obj('by_neck', v, fc, M['skin']))
     # linen collar points over the pullover, either side of the throat
     for side in (1, -1):
@@ -301,7 +307,7 @@ def _head_shape(sx, sy, sz):
     x, y, z = sx * 0.096, sy * 0.071, sz * 0.110
     if sz < 0:                                    # jaw taper, chin forward
         k = -sz
-        y *= 1.0 - 0.38 * k ** 1.4
+        y *= 1.0 - 0.46 * k ** 1.3
         if sx > 0:
             x *= 1.0 - 0.10 * k
         else:
@@ -337,7 +343,7 @@ def build_head(B, pose):
             a = i * seg + j
             b = i * seg + (j + 1) % seg
             faces.append((a, b, b + seg, a + seg))
-    hd = geo.mesh_obj('by_head', verts, faces, M['skin'], smooth=True)
+    hd = geo.mesh_obj('by_head', verts, faces, M['skin'], smooth=False)   # a painter's block-in: planes
     bm_ok = True
     objs.append(hd)
     bpy.context.view_layer.update()
@@ -348,7 +354,8 @@ def build_head(B, pose):
         hit = bvh.ray_cast(o, -fw)
         if hit[0] is None:
             return W(0.08, y, z), fw.copy()
-        return hit[0], hit[1]
+        nrm = hit[1] if hit[1].dot(fw) > 0 else -hit[1]       # the sphere is wound inward
+        return hit[0], nrm
 
     def stroke(name, mat, y, z, w, h, rot=0.0, lift=0.0015, depth=0.003):
         p, nrm = surf(y, z)
@@ -368,12 +375,30 @@ def build_head(B, pose):
         faces = [(0, 2, 6, 4), (1, 5, 7, 3), (0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6)]
         objs.append(geo.mesh_obj(name, vs, faces, mat, smooth=False))
 
-    # 1-2: the brows, heavy and straight (her one inherited fact), a little lowered at the inner end
+    def ribbon(name, mat, y0, z0, y1, z1, h, lift=0.0012, bow=0.0, n=9, blunt=0.35):
+        """One brush stroke laid ON the carved face: fat in the middle, thinning to its ends."""
+        top, bot = [], []
+        for i in range(n):
+            tt = i / (n - 1)
+            y = y0 + (y1 - y0) * tt
+            z = z0 + (z1 - z0) * tt + bow * math.sin(math.pi * tt)
+            p, nrm = surf(y, z)
+            hh = h / 2 * (blunt + (1 - blunt) * math.sin(math.pi * tt) ** 0.7)
+            vv = (u - nrm * u.dot(nrm)).normalized()
+            top.append(p + nrm * lift + vv * hh)
+            bot.append(p + nrm * lift - vv * hh)
+        vs = top + bot
+        fcs = [(i, i + 1, n + i + 1, n + i) for i in range(n - 1)]
+        if (vs[1] - vs[0]).cross(vs[n] - vs[0]).dot(fw) < 0:
+            fcs = [tuple(reversed(f_)) for f_ in fcs]
+        objs.append(geo.mesh_obj(name, vs, fcs, mat, smooth=True))
+
+    # 1: the shadow of the eyes: one soft dark plane under each brow (no eye, no white, no pupil)
     for s in (1, -1):
-        stroke('by_brow', M['brow'], s * 0.026, 0.024, 0.036, 0.0075, rot=s * -0.06)
-    # 3: the shadow of the eyes: one dark plane under each brow (no eye, no white, no pupil)
+        ribbon('by_eyeshadow', M['eye'], s * 0.010, 0.0175, s * 0.044, 0.019, 0.0125, lift=0.0009, bow=-0.0012, blunt=0.75)
+    # 2-3: the brows, heavy and straight (her one inherited fact), the inner end a little lower
     for s in (1, -1):
-        stroke('by_eyeshadow', M['eye'], s * 0.025, 0.007, 0.030, 0.012, lift=0.0008)
+        ribbon('by_brow', M['brow'], s * 0.009, 0.0235, s * 0.046, 0.027, 0.0085, lift=0.0016, blunt=0.55)
     # 4: the nose: a carved wedge, its lit plane one stroke lighter
     top = surf(0.0, 0.016)[0]
     tip = W(0, 0, -0.03)
@@ -384,31 +409,43 @@ def build_head(B, pose):
     objs.append(geo.mesh_obj('by_nose_lit', [top + fw * 0.001 + lt * 0.001, tip + fw * 0.001, (top + base_r) / 2 + fw * 0.001],
                              [(0, 1, 2)], M['nose'], smooth=False))
     # 5: the mouth: one stroke, wide, the lower lip implied by a lighter plane below it
-    stroke('by_mouth', M['mouth'], 0.0, -0.058, 0.040, 0.0045)
+    ribbon('by_mouth', M['mouth'], -0.021, -0.057, 0.021, -0.057, 0.0042, lift=0.0012, bow=0.0012, blunt=0.25)
 
     # the hair: pulled back flat over the skull, an open face, the hairline a clean line
-    hv, hf = [], []
-    seg, rings = 40, 22
-    for i in range(rings + 1):
-        th = math.pi * i / rings
+    # a cap whose lower edge IS the hairline (a clean painted line, no staircase): for each azimuth find the
+    # polar angle where the hairline is, and lay the rows from the crown down to it
+    def hairline_ok(th, ph):
+        sx, sy, sz = math.sin(th) * math.cos(ph), math.sin(th) * math.sin(ph), math.cos(th)
+        k = min(1.0, max(0.0, (sx + 0.15) / 0.75))
+        return sz > -0.40 + 0.86 * k - 0.05 * abs(sy) * k     # high at the forehead, sloping to the nape
+    seg, rings = 64, 18
+    edge = []
+    for j in range(seg):
+        ph = 2 * math.pi * j / seg
+        lo, hi = 0.05, math.pi
+        for _ in range(30):
+            mid = (lo + hi) / 2
+            if hairline_ok(mid, ph):
+                lo = mid
+            else:
+                hi = mid
+        edge.append(lo)
+    # smooth the edge a little (a brush line, not a computed contour)
+    for _ in range(4):
+        edge = [(edge[j - 1] + 2 * edge[j] + edge[(j + 1) % seg]) / 4 for j in range(seg)]
+    hrows = []
+    for i in range(1, rings + 1):
+        row = []
         for j in range(seg):
             ph = 2 * math.pi * j / seg
+            th = edge[j] * (i / rings) ** 0.9
             sx, sy, sz = math.sin(th) * math.cos(ph), math.sin(th) * math.sin(ph), math.cos(th)
             x, y, z = _head_shape(sx, sy, sz)
-            hv.append(W(x * 1.06 - 0.004, y * 1.07, z * 1.04 + 0.002))
-    for i in range(rings):
-        for j in range(seg):
-            a = i * seg + j
-            b = i * seg + (j + 1) % seg
-            # face-centre in sphere coords
-            th = math.pi * (i + 0.5) / rings
-            ph = 2 * math.pi * (j + 0.5) / seg
-            sx, sy, sz = math.sin(th) * math.cos(ph), math.sin(th) * math.sin(ph), math.cos(th)
-            k = min(1.0, max(0.0, (sx + 0.15) / 0.75))
-            hairline = -0.40 + 0.88 * k - 0.06 * abs(sy) * k   # high at the forehead, sloping to the nape
-            keep = sz > hairline
-            if keep:
-                hf.append((a, b, b + seg, a + seg))
+            # the hair sits close at the hairline and fuller over the crown
+            g = 1.014 + 0.045 * (1 - (i / rings) ** 3)
+            row.append(W(x * g - 0.003, y * (g + 0.008), z * g + 0.002))
+        hrows.append(row)
+    hv, hf = geo.loft(hrows, True, True, False)
     objs.append(geo.mesh_obj('by_hair', hv, hf, M['hair']))
     # the braid, doubled up into a loop and tied at the nape with lamp wick; a separate, heavy mass
     b1 = J['braid_01'] - u * 0.03 - fw * 0.005
@@ -423,25 +460,47 @@ def build_head(B, pose):
     # outer strand along the chain, inner strand returning nearer the nape: a loop with daylight in it
     hang = (b4 - b1)
     side = lt * 0.012
-    outer = [root, b2 + back * 0.022 + side, b3 + back * 0.02 + side, b4 + back * 0.008 + side,
-             b4 + hang.normalized() * 0.028 - back * 0.012]
-    inner = [b4 - back * 0.03 - side, b3 - back * 0.022 - side, b2 - back * 0.012 - side, root - u * 0.012]
+    outer = [root, b2 + back * 0.03 + side, b3 + back * 0.03 + side, b4 + back * 0.014 + side,
+             b4 + hang.normalized() * 0.03 - back * 0.012]
+    inner = [b4 - back * 0.038 - side, b3 - back * 0.032 - side, b2 - back * 0.02 - side, root - u * 0.012]
     pts = outer + inner
-    loop = geo.curve_obj('by_braidloop', [tuple(p) for p in pts], 0.021, M['hair'], closed=True, res=6,
+    # the doubled braid: a dark core and three strands plaited round it, so that close up it is a braid and
+    # at 194 px it is one heavy loop with daylight in it
+    loop = geo.curve_obj('by_braidloop', [tuple(p) for p in pts], 0.011, M['hair'], closed=True, res=6,
                          taper=[1.0, 1.05, 1.1, 1.08, 1.0, 1.0, 1.05, 1.05, 1.0])
     objs.append(loop)
+    m = len(pts)
+    cl = []
+    for i in range(m):                          # closed Catmull-Rom centreline
+        p0, p1, p2, p3 = pts[(i - 1) % m], pts[i], pts[(i + 1) % m], pts[(i + 2) % m]
+        for k in range(10):
+            tt = k / 10
+            t2, t3 = tt * tt, tt * tt * tt
+            cl.append(0.5 * ((2 * p1) + (-p0 + p2) * tt + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 + (-p0 + 3 * p1 - 3 * p2 + p3) * t3))
+    Lc = sum((cl[(i + 1) % len(cl)] - cl[i]).length for i in range(len(cl)))
+    turns = Lc / 0.034                          # one crossing every 3.4 cm, as a thick plait
+    for st in range(3):
+        sp, acc = [], 0.0
+        for i, c0 in enumerate(cl):
+            d = (cl[(i + 1) % len(cl)] - cl[i - 1]).normalized()
+            uu, ww = geo.frame_for(d, lt)
+            ang = 2 * math.pi * (turns * acc / Lc + st / 3)
+            sp.append(c0 + (uu * math.cos(ang) + ww * math.sin(ang)) * 0.0085)
+            acc += (cl[(i + 1) % len(cl)] - c0).length
+        sp.append(sp[0])
+        v, fc = geo.tube(sp, [0.0088] * len(sp), sides=6, hint=lt, cap=False)
+        objs.append(geo.mesh_obj('by_braidstrand', v, fc, M['hair']))
     # the wick tie: a narrow pale band round the root of the loop
     tie_c = root - u * 0.018 + back * 0.002
     dirn = (b2 - root).normalized()
-    v, fc = geo.tube([tie_c - dirn * 0.011, tie_c + dirn * 0.011], [0.026, 0.026], sides=10)
+    v, fc = geo.tube([tie_c - dirn * 0.009, tie_c + dirn * 0.009], [0.024, 0.024], sides=12)
     objs.append(geo.mesh_obj('by_wick', v, fc, M['wick']))
     # two loose strands at the temples (they lift in the run, settle at rest)
     for s in ('l', 'r'):
         sg = 1 if s == 'l' else -1
-        a = W(0.045, sg * 0.07, 0.045)
-        d = (J['strand_%s_02' % s] - J['strand_%s_01' % s])
-        pts = [a, a + d * 0.6 - u * 0.01, a + d * 1.3 - u * 0.03 + fw * 0.004]
-        objs.append(geo.curve_obj('by_strand', [tuple(p) for p in pts], 0.0028, M['hair'], res=4))
+        a = W(0.05, sg * 0.066, 0.035)
+        pts = [a, W(0.053, sg * 0.07, 0.012), W(0.05, sg * 0.069, -0.008)]
+        objs.append(geo.curve_obj('by_strand', [tuple(p) for p in pts], 0.0026, M['hair'], res=5, taper=[1.0, 0.8, 0.35]))
     return objs
 
 
@@ -482,6 +541,11 @@ def build_legs(B, pose):
             rows.append(ring)
         v, fc = geo.loft(rows, True, True, True)
         objs.append(geo.mesh_obj('by_boot_' + s, v, fc, M['boot']))
+        # the ankle boot's shaft over the trouser hem: a lace-up boot, not a slipper
+        sh_dir = (ca - fo).normalized()
+        v, fc = geo.tube([fo - sh_dir * 0.04 - d_h * 0.01, fo + sh_dir * 0.035 - d_h * 0.004],
+                         [0.05, 0.049], sides=10, hint=d_h, scale_w=[0.82, 0.82])
+        objs.append(geo.mesh_obj('by_bootshaft_' + s, v, fc, M['boot']))
         # the crepe sole
         srows = []
         for along, wdt, ht, _ in prof:
@@ -527,13 +591,13 @@ def fist(name, w, g, p, side_sign):
     objs.append(geo.mesh_obj(name + '_back', v, fc, M['skin']))
     # finger rolls round the pole
     for i, off in enumerate((-0.027, -0.009, 0.009, 0.026)):
-        R = 0.022 - (0.002 if i in (0, 3) else 0.0)
+        R = 0.0215 - (0.0015 if i in (0, 3) else 0.0)
         pts, rad = [], []
         for k in range(9):
             ang = math.radians(-40 + 260 * k / 8)
             pts.append(g + p * off + (r0 * math.cos(ang) + q * math.sin(ang)) * R)
-            rad.append(0.0092 - 0.002 * k / 8)
-        v, fc = geo.tube(pts, rad, sides=6, hint=p)
+            rad.append(0.0102 - 0.0018 * k / 8)
+        v, fc = geo.tube(pts, rad, sides=7, hint=p, scale_w=[0.85] * len(rad))
         objs.append(geo.mesh_obj(name + '_finger', v, fc, M['skin']))
     # the thumb wraps from the other side, at the top of the fist (towards the tip for a right hand)
     end = 0.04 * side_sign
@@ -562,7 +626,7 @@ def open_hand(name, w, g, palm_n, right, curl=0.35, spread=0.0, thumb_curl=0.4, 
                      for k in range(8)])
     v, fc = geo.loft(rows, True, True, True)
     objs.append(geo.mesh_obj(name + '_palm', v, fc, M['skin']))
-    for i, (off, ln) in enumerate(((-0.026, 0.066), (-0.0088, 0.08), (0.0088, 0.084), (0.0262, 0.074))):
+    for i, (off, ln) in enumerate(((-0.0255, 0.064), (-0.0086, 0.078), (0.0086, 0.083), (0.0255, 0.074))):
         off *= tsign
         base = w + a * (L - 0.004) + s * off
         d = a.copy()
@@ -570,14 +634,14 @@ def open_hand(name, w, g, palm_n, right, curl=0.35, spread=0.0, thumb_curl=0.4, 
         d = (d * math.cos(sp) + s * math.sin(sp) * tsign).normalized()
         pts, rad = [base], []
         for k, frac in enumerate((0.45, 0.30, 0.25)):
-            ang = curl * (0.9 + 0.35 * k)
+            ang = curl * (0.8, 1.0, 0.85)[k]
             d = (d * math.cos(ang) + n * math.sin(ang)).normalized()
             pts.append(pts[-1] + d * (ln * length * frac))
-        v, fc = geo.tube(pts, [0.0098, 0.0092, 0.0083, 0.0072], sides=6, hint=n)
+        v, fc = geo.tube(pts, [0.0098, 0.0093, 0.0086, 0.0078], sides=7, hint=n, scale_w=[0.9] * 4)
         objs.append(geo.mesh_obj(name + '_finger', v, fc, M['skin']))
     # thumb: from the heel of the palm, out to the side and forward
     base = w + a * 0.025 + s * (0.026 * tsign) + n * 0.006
-    d = (a * 0.55 + s * 0.55 * tsign + n * 0.45).normalized()
+    d = (a * 0.8 + s * 0.3 * tsign + n * 0.3).normalized()
     pts = [base]
     for k, ln in enumerate((0.034, 0.03, 0.024)):
         pts.append(pts[-1] + d * ln * length)
@@ -587,11 +651,13 @@ def open_hand(name, w, g, palm_n, right, curl=0.35, spread=0.0, thumb_curl=0.4, 
     return objs
 
 
-BRAID_SWING = {'stand': 14, 'turn': 14, 'run': 32, 'jump': 120, 'strike': 26, 'kneel': 8}
+POLE_FLAME_W = 5.0     # the pole's flame: a real point light at the cup (see boya.md, 'light')
+
+BRAID_SWING = {'stand': 14, 'turn': 14, 'run': 32, 'jump': 70, 'strike': 26, 'kneel': 8}
 
 HANDS = {   # per pose and side: palm normal hint and curl for an open hand (fists are found on the pole)
-    'stand': {'l': (V((0.15, -1, 0)), 0.32)},
-    'turn': {'l': (V((0.1, -1, 0)), 0.3), 'r': (V((0.1, 1, 0)), 0.3)},
+    'stand': {'l': (V((0.15, -1, 0)), 0.2)},
+    'turn': {'l': (V((0.1, -1, 0)), 0.2), 'r': (V((0.1, 1, 0)), 0.2)},
     'run': {'l': (V((0.4, -1, 0)), 0.55)},
     'jump': {'l': (V((0.0, -0.4, -1)), 0.25)},
     'kneel': {'l': (V((0.0, -1, 0.5)), 0.5), 'r': (V((0.3, 1, 0.6)), 0.75)},
@@ -607,12 +673,13 @@ def build_arms(B, pose):
         fa = (ha - la).normalized()
         cuff_end = ha - fa * 0.015
         # the coat sleeve: a man's sleeve, a little wide, turned back once at the wrist
-        sh = ua + V((0, 0, 0.02)) + (Y if s == 'l' else -Y) * 0.012
-        v, fc = geo.tube([sh, ua.lerp(la, 0.5), la, la.lerp(cuff_end, 0.55), cuff_end - fa * 0.05],
-                         [0.064, 0.058, 0.054, 0.051, 0.05], sides=9, hint=X)
+        sh = ua - V((0, 0, 0.004)) - (Y if s == 'l' else -Y) * 0.016
+        dome = sh + Z * 0.03 - (Y if s == 'l' else -Y) * 0.025      # the sleeve head rounds into the shoulder
+        v, fc = geo.tube([dome, sh, ua.lerp(la, 0.5), la, la.lerp(cuff_end, 0.55), cuff_end - fa * 0.03],
+                         [0.025, 0.054, 0.054, 0.05, 0.047, 0.046], sides=10, hint=X)
         objs.append(geo.mesh_obj('by_sleeve_' + s, v, fc, M['coat']))
         # the turned-back cuff: the striped lining shows: a light point at each wrist
-        v, fc = geo.tube([cuff_end - fa * 0.036, cuff_end], [0.053, 0.054], sides=10, hint=X)
+        v, fc = geo.tube([cuff_end - fa * 0.034, cuff_end - fa * 0.002], [0.0475, 0.048], sides=12, hint=X)
         ob = geo.mesh_obj('by_cuff_' + s, v, fc, M['cuff'])
         objs.append(ob)
         # the wrist and the hand
@@ -633,20 +700,33 @@ def build_extras(B, pose):
     objs = []
     a, d = J['astro_chain'], J['astro_disc']
     dirn = (d - a).normalized()
-    out = -Y
+    out = Z.copy() if pose == "kneel" else -Y
     v, fc = geo.tube([d - out * 0.004, d + out * 0.006], [0.04, 0.04], sides=14)
     v, fc = geo.tube([d + out * 0.004, d + out * 0.011], [0.042, 0.042], sides=14)
     objs.append(geo.mesh_obj('by_astrolabe', v, fc, M['brass'], smooth=False))
     objs.append(geo.curve_obj('by_chain', [tuple(a + out * 0.01), tuple(d - dirn * 0.042 + out * 0.01)], 0.0018, M['steel']))
     wt = J['watch'] - B.f * 0.004
-    v, fc = geo.tube([wt, wt + B.f * 0.006], [0.017, 0.017], sides=10)
+    v, fc = geo.tube([wt, wt + B.f * 0.005], [0.0135, 0.0135], sides=12)
     objs.append(geo.mesh_obj('by_watch', v, fc, M['steel'], smooth=False))
     return objs
 
 
+KNEEL_COAT = {   # the kneel, authored: the left front drapes over the planted thigh and falls past the knee,
+                 # the back panels run down behind her and pool on the cobbles over the right calf
+    'coat_fl_01': (0.06, 0.10, 0.50), 'coat_fl_02': (0.17, 0.125, 0.535), 'coat_fl_03': (0.29, 0.135, 0.53),
+    'coat_fl_04': (0.36, 0.145, 0.44),
+    'coat_bl_02': (-0.22, 0.13, 0.30), 'coat_bl_03': (-0.27, 0.155, 0.15), 'coat_bl_04': (-0.33, 0.175, 0.04),
+    'coat_br_02': (-0.22, -0.13, 0.30), 'coat_br_03': (-0.27, -0.155, 0.15), 'coat_br_04': (-0.33, -0.175, 0.04),
+    'astro_chain': (-0.03, -0.21, 0.43), 'astro_disc': (-0.10, -0.26, 0.035),   # swung down onto the pooled coat
+}
+KNEEL_MATCH = (0.452, -0.082, 0.168)     # at the door's near corner, where the camera can see it
+
+
 def build(pose):
     MATS.clear()
-    J = joints.pose_joints(pose)
+    J = dict(joints.pose_joints(pose))
+    if pose == 'kneel':
+        J.update(KNEEL_COAT)
     B = Body(J)
     who = _caller()
     objs = []
@@ -659,7 +739,12 @@ def build(pose):
     info = {}
     if 'pole_butt' in J:
         lit = who == 'night'
-        frames.pole_prop(J['pole_butt'], J['pole_tip'], lit=lit, flame_w=2.0)
+        P = frames.pole_prop(J['pole_butt'], J['pole_tip'], lit=lit, flame_w=POLE_FLAME_W)
+        for o in P['objects']:
+            if o.name.startswith(('pole_cup', 'pole_neck')):
+                o.visible_shadow = False      # the cup does not shade its own flame's light off her (boya.md)
+    if pose == 'kneel':
+        info['match'] = KNEEL_MATCH
     return info
 
 

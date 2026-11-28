@@ -34,8 +34,8 @@ def _render(name, res_full, spp, q, exposure):
     return im
 
 
-def frame_two_shadows(q='draft', pose='stand', name='F10_two_shadows', lantern=(1.25, -1.55), lens_k=1.9, cam_x=0.25,
-                      candle_w=30.0, baker=False, lantern_z=0.42):
+def frame_two_shadows(q='draft', pose='stand', name='F10_two_shadows', lantern=(1.45, -2.4), lens_k=1.9, cam_x=0.25,
+                      candle_w=55.0, baker=False, lantern_z=0.42, moon_k=1.4):
     """Night, the game camera's direction, closer. The moon (now) throws HER shadow, pole and all; a
     household lantern on the cobbles (a kept hour) throws the girl's on the wall behind her."""
     F = frames.call_build(B.build, pose)
@@ -44,7 +44,8 @@ def frame_two_shadows(q='draft', pose='stand', name='F10_two_shadows', lantern=(
         BK.build_baker(at=(-0.95, 0.15))
     frames.street()
     frames.night_sky(0.55)
-    frames.moon(0.6)
+    # the moon of NOW, low in front and to the left: it lays HER shadow, pole and all, on the wall to her right
+    frames.sun_light('moon', (-0.42, -0.80, 0.42), frames.hex_lin('#B7C3D9'), 0.55 * moon_k, angle_deg=0.6)
     # the household lantern stands on a low stone (a mounting block by a door), 0.42 m up
     frames.box('stone_block', (0.34, 0.30, lantern_z), (lantern[0], lantern[1], lantern_z / 2),
                frames._noise_mat('blockstone', '#8A857B', '#5E5B55', 8.0, rough=0.9, bump=0.2))
@@ -64,19 +65,28 @@ def frame_two_shadows(q='draft', pose='stand', name='F10_two_shadows', lantern=(
 def frame_cover_shadow(q='draft', name='F11_kneel_shadow'):
     """The kneel at the lantern, seen from her right and a little behind the lantern: she kneels, and on
     the wall behind her the lantern throws a girl who stands, holdall in hand."""
+    B.GIRL['kneel_offset'] = (-0.88 * 0.7, 0.47 * 0.7)      # 'behind her' = towards the wall once she is turned
     F = frames.call_build(B.build, 'kneel')
     J = F.joints
-    lan = (J['lantern'][0], J['lantern'][1])
-    Lp = frames.lantern_prop(lan, lit=True, candle_w=3.0)
-    frames.match_prop(J['match_flame'], towards=Lp['wick'], stick=True, watts=0.45)
+    # she kneels turned three-quarters to the street (towards the camera), so the lantern is between
+    # her and us and the wall is behind her: the fire lays the standing girl on the wall
+    ang = math.radians(-62.0)
+    F.root.rotation_euler.z = ang
+    bpy.context.view_layer.update()
+    from mathutils import Matrix
+    R = Matrix.Rotation(ang, 3, 'Z')
+    lan3 = R @ Vector((J['lantern'][0], J['lantern'][1], 0.0))
+    mf = R @ Vector(J['match_flame'])
+    Lp = frames.lantern_prop((lan3.x, lan3.y), lit=True, candle_w=14.0, door_towards=(-lan3.x, -lan3.y))
+    frames.match_prop(tuple(mf), towards=Lp['wick'], stick=True, watts=0.45)
     frames.street()
     frames.night_sky(0.35)
     frames.moon(0.45)
     cam = frames.camera()
     cd = cam.data
-    cd.lens = 40.0
-    cam.location = (0.9, -4.2, 1.05)
-    frames.look_at(cam, (0.0, 0.6, 1.0))
+    cd.lens = 24.0
+    cam.location = (0.9, -4.6, 0.85)
+    frames.look_at(cam, (0.0, 0.8, 1.6))
     return _render(name, (1920, 1080), Q[q]['spp'], q, exposure=0.9)
 
 
@@ -130,7 +140,7 @@ if __name__ == '__main__':
     if what == 'F10':
         save(frame_two_shadows(q), 'F10_two_shadows.jpg')
     elif what == 'F10run':
-        save(frame_two_shadows(q, pose='run', name='F10b_run_shadows', lantern=(1.6, -1.0), cam_x=0.4), 'F10b_run_shadows.jpg')
+        save(frame_two_shadows(q, pose='run', name='F10b_run_shadows', lantern=(1.75, -2.5), cam_x=0.4), 'F10b_run_shadows.jpg')
     elif what == 'F11':
         save(frame_cover_shadow(q), 'F11_kneel_shadow.jpg')
     elif what == 'F9':

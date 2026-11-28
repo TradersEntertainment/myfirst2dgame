@@ -35,17 +35,48 @@ OUT = REPO / 'previews' / 'character' / 'surreal' / 'serbest'
 # ---------------------------------------------------------------------------------------------
 
 PALETTE = {
-    'coat': '#3B3631', 'coat_lining': '#7D766C', 'trousers': '#4E4943', 'linen': '#D3CBBB', 'red': '#922B2F',
-    'boot': '#5A4434', 'sole': '#C8B48C', 'skin': '#8E6B54', 'hair': '#1F1915', 'wick': '#D8CCAE',
+    'coat': '#3B3631', 'coat_lining': '#5A544C', 'trousers': '#4E4943', 'linen': '#D3CBBB', 'red': '#7E1F24',
+    'boot': '#5A4434', 'sole': '#6E5A44', 'skin': '#8E6B54', 'hair': '#1F1915', 'wick': '#B8AD94',
     'glove': '#5C4330', 'brass': '#8C7448', 'steel': '#9A9C9E',
 }
 
 
-def mat(name, hexcol, rough=0.8, sheen=0.0, spec=0.3, metal=0.0, coat=0.0):
+def add_bump(m, kind, scale, strength, distance=0.002):
+    """A fine surface: 'wool' (noise, the coat and trousers), 'hair' (bands combed front-to-back),
+    'skin' (very faint), 'leather'."""
+    nt = m.node_tree
+    b = nt.nodes['Principled BSDF']
+    tc = nt.nodes.new('ShaderNodeTexCoord')
+    if kind == 'hair':
+        t = nt.nodes.new('ShaderNodeTexWave')
+        t.wave_type = 'BANDS'
+        t.bands_direction = 'Y'
+        t.inputs['Scale'].default_value = scale
+        t.inputs['Distortion'].default_value = 3.0
+        t.inputs['Detail'].default_value = 3.0
+        out = t.outputs['Fac']
+    else:
+        t = nt.nodes.new('ShaderNodeTexNoise')
+        t.inputs['Scale'].default_value = scale
+        t.inputs['Detail'].default_value = 8.0
+        t.inputs['Roughness'].default_value = 0.65
+        out = t.outputs['Fac']
+    nt.links.new(tc.outputs['Object'], t.inputs['Vector'])
+    bp = nt.nodes.new('ShaderNodeBump')
+    bp.inputs['Strength'].default_value = strength
+    bp.inputs['Distance'].default_value = distance
+    nt.links.new(out, bp.inputs['Height'])
+    nt.links.new(bp.outputs['Normal'], b.inputs['Normal'])
+    return m
+
+
+def mat(name, hexcol, rough=0.8, sheen=0.0, spec=0.3, metal=0.0, coat=0.0, bump=None):
     m = bpy.data.materials.get('sb_' + name)
     if m:
         return m
     m = bpy.data.materials.new('sb_' + name)
+    if bump:
+        add_bump(m, *bump)
     b = m.node_tree.nodes['Principled BSDF']
     b.inputs['Base Color'].default_value = (*frames.hex_lin(hexcol), 1)
     b.inputs['Roughness'].default_value = rough
@@ -55,6 +86,9 @@ def mat(name, hexcol, rough=0.8, sheen=0.0, spec=0.3, metal=0.0, coat=0.0):
     if sheen and 'Sheen Weight' in b.inputs:
         b.inputs['Sheen Weight'].default_value = sheen
         b.inputs['Sheen Roughness'].default_value = 0.45
+        if 'Sheen Tint' in b.inputs:            # a sheen of the cloth's own colour, not a white haze
+            c = frames.hex_lin(hexcol)
+            b.inputs['Sheen Tint'].default_value = (min(1, c[0] * 3), min(1, c[1] * 3), min(1, c[2] * 3), 1)
     if coat and 'Coat Weight' in b.inputs:
         b.inputs['Coat Weight'].default_value = coat
     return m
@@ -62,20 +96,21 @@ def mat(name, hexcol, rough=0.8, sheen=0.0, spec=0.3, metal=0.0, coat=0.0):
 
 def M():
     return {
-        'coat': mat('coat', PALETTE['coat'], 0.82, sheen=0.6),
+        'coat': mat('coat', PALETTE['coat'], 0.86, sheen=0.35, spec=0.2, bump=('wool', 260.0, 0.35)),
         'lining': mat('lining', PALETTE['coat_lining'], 0.55, sheen=0.2, spec=0.45),
-        'trousers': mat('trousers', PALETTE['trousers'], 0.85, sheen=0.4),
+        'trousers': mat('trousers', PALETTE['trousers'], 0.85, sheen=0.3, bump=('wool', 300.0, 0.25)),
         'linen': mat('linen', PALETTE['linen'], 0.7, sheen=0.3),
-        'red': mat('red', PALETTE['red'], 0.75, sheen=0.5),
+        'red': mat('red', PALETTE['red'], 0.8, sheen=0.25, bump=('wool', 400.0, 0.3)),
         'boot': mat('boot', PALETTE['boot'], 0.45, spec=0.5),
         'sole': mat('sole', PALETTE['sole'], 0.85),
-        'skin': mat('skin', PALETTE['skin'], 0.55, spec=0.35),
-        'hair': mat('hair', PALETTE['hair'], 0.42, sheen=0.3, spec=0.55),
+        'skin': mat('skin', PALETTE['skin'], 0.58, spec=0.32, bump=('skin', 900.0, 0.06)),
+        'hair': mat('hair', PALETTE['hair'], 0.46, sheen=0.0, spec=0.3, bump=('hair', 55.0, 0.5, 0.004)),
         'wick': mat('wick', PALETTE['wick'], 0.9),
-        'glove': mat('glove', PALETTE['glove'], 0.5, spec=0.45),
-        'brass': mat('brass', PALETTE['brass'], 0.3, metal=0.85),
+        'glove': mat('glove', PALETTE['glove'], 0.55, spec=0.4, bump=('leather', 500.0, 0.15)),
+        'brass': mat('brass', '#6E5A38', 0.38, metal=0.8),
         'steel': mat('steel', PALETTE['steel'], 0.3, metal=0.9),
         'girl': mat('girl', '#808080', 0.9),
+        'lining_stripe': mat('lining_stripe', '#B9B2A2', 0.6, sheen=0.2),
     }
 
 
@@ -137,9 +172,9 @@ def hand(name, J, side, mode, mt, axis=None, glove=False):
                      ref=w, n=10, subd=1))
     # fingers
     lens = {0: (0.040, 0.025, 0.019), 1: (0.045, 0.028, 0.021), 2: (0.042, 0.026, 0.020), 3: (0.034, 0.021, 0.017)}
-    radii = (0.0098, 0.0094, 0.0088, 0.0078)
+    radii = (0.0104, 0.0102, 0.0096, 0.0086)
     for i in range(4):
-        off = (-0.025 + 0.0168 * i)
+        off = (-0.022 + 0.0148 * i)
         base = k_line + w * off
         if mode == 'grip':
             # wrap around the pole axis (through grip along a)
@@ -163,7 +198,7 @@ def hand(name, J, side, mode, mt, axis=None, glove=False):
                     d = geo.rot_about(rel.normalized(), a, ang0)
                     pts.append(axis_pt + d * r)
         else:
-            curl = {'rest': (28, 34, 22), 'cup': (35, 40, 30), 'pinch': (40, 55, 40) if i else (25, 20, 10)}[mode]
+            curl = {'rest': (34, 40, 26), 'cup': (35, 40, 30), 'pinch': (40, 55, 40) if i else (25, 20, 10)}[mode]
             if mode == 'pinch' and i >= 2:
                 curl = (70, 80, 60)
             d = fp.copy()
@@ -217,7 +252,7 @@ def sculpt_face(x, y, z):
     zn = z / 0.118
     if z < 0:                                   # a long jaw that narrows to a firm chin
         k = min(1.0, -zn)
-        y *= (1 - 0.30 * k ** 1.3)
+        y *= (1 - 0.20 * k ** 1.3)
         x *= (1 - 0.06 * k)
     if x > 0.072:                               # the face plane
         x = 0.072 + (x - 0.072) * 0.45
@@ -239,29 +274,44 @@ def sculpt_face(x, y, z):
     return x, y, z
 
 
+HS = 0.873          # the head is sculpted at 0.236 m and built at 0.206 m: 1/8.06 of her height
+HR = (0.094, 0.071, 0.118)
+
+
+def sculpt_scaled(x, y, z):
+    X, Y, Z = sculpt_face(x / HS, y / HS, z / HS)
+    return X * HS, Y * HS, Z * HS
+
+
+def face_pt(y, z, lift=0.0):
+    """A point on the sculpted face surface (original, unscaled sculpt space) for side y and height z."""
+    q = 1 - (y / HR[1]) ** 2 - (z / HR[2]) ** 2
+    x0 = HR[0] * math.sqrt(max(0.0, q))
+    x, y2, z2 = sculpt_face(x0, y, z)
+    return x + lift, y2, z2
+
+
+def head_pt(H, x, y, z):
+    C, fwd, side, up = H
+    return C + fwd * (x * HS) + side * (y * HS) + up * (z * HS)
+
+
 def build_head(J, mt):
     fwd, side, up = head_axes(J)
-    C = V(J['head_top']) - up * 0.122
-    objs = [geo.ellipsoid('head', C, (fwd, side, up), (0.094, 0.071, 0.118), mt['skin'], seg=48, rings=32, subd=1, deform=sculpt_face)]
-    # ears, small and close
-    for s in (-1, 1):
-        objs.append(geo.ellipsoid('ear', C + side * (0.069 * s) + fwd * (-0.008) + up * (-0.006), (fwd, side, up), (0.014, 0.007, 0.024),
-                                  mt['skin'], seg=12, rings=8, subd=1))
-
-    # hair: a flat cap pulled back from the face, a soft parting, covering the back of the skull
-    def hair_def(x, y, z):
-        x, y, z = sculpt_face(x, y, z)
-        return x, y, z
+    C = V(J['head_top']) - up * (HR[2] * HS)
+    H = (C, fwd, side, up)
+    objs = [geo.ellipsoid('head', C, (fwd, side, up), tuple(r * HS for r in HR), mt['skin'], seg=48, rings=32, subd=1,
+                          deform=sculpt_scaled)]
 
     def smooth(e0, e1, v):
         t = max(0.0, min(1.0, (v - e0) / (e1 - e0)))
         return t * t * (3 - 2 * t)
 
     def hair_mask(dx, dy, dz):
-        """1 where the face/skin shows, 0 under the hair; a smooth hairline (high forehead, hair drawn
-        back over the ears, a low clean nape)."""
-        face = smooth(0.05, 0.42, dx) * smooth(-0.62, -0.42, -dz)          # front, below the hairline (dz < 0.52)
-        jaw = smooth(-0.05, -0.30, dz) * smooth(-0.55, -0.2, dx)           # the jaw and under the ears
+        """1 where the face/skin shows, 0 under the hair; a high forehead, the hair drawn back over the
+        ears, a low clean nape."""
+        face = smooth(0.05, 0.42, dx) * smooth(-0.62, -0.42, -dz)
+        jaw = smooth(-0.05, -0.30, dz) * smooth(-0.55, -0.2, dx)
         return max(face, jaw)
 
     bpy.ops.mesh.primitive_uv_sphere_add(radius=1.0, segments=64, ring_count=40)
@@ -270,11 +320,11 @@ def build_head(J, mt):
     me = hob.data
     for v in me.vertices:
         dx, dy, dz = v.co.x, v.co.y, v.co.z
-        x, y, z = sculpt_face(dx * 0.094, dy * 0.071, dz * 0.118)
+        x, y, z = sculpt_scaled(dx * HR[0] * HS, dy * HR[1] * HS, dz * HR[2] * HS)
         k = hair_mask(dx, dy, dz)
-        r = 1.0 + 0.075 * (1 - k) - 0.12 * k          # outside the skull under the hair, tucked inside on the face
-        # parting: a shallow groove on the crown, hair pulled flat towards the nape
-        r -= 0.03 * gauss(dy, 0.05) * smooth(0.3, 0.7, dz) * smooth(-0.2, 0.3, dx)
+        r = 1.0 + 0.06 * (1 - k) - 0.12 * k
+        r -= 0.025 * gauss(dy, 0.05) * smooth(0.3, 0.7, dz) * smooth(-0.2, 0.3, dx)       # the parting
+        r += 0.03 * smooth(-0.1, -0.6, dx) * smooth(-0.7, -0.1, dz) * (1 - k)              # fullness at the back
         v.co = C + fwd * (x * r) + side * (y * r) + up * (z * r)
     for p in me.polygons:
         p.use_smooth = True
@@ -283,37 +333,40 @@ def build_head(J, mt):
     m.levels = 1
     m.render_levels = 1
     objs.append(hob)
-    # heavy straight brows (the left cut by a small gap: the scar), dark, on the brow bar
+    # heavy straight brows lying ON the brow bar (the left cut by a small gap: the scar)
     for sgn in (-1, 1):
-        y0, y1 = 0.011 * sgn, 0.050 * sgn
         pts = []
         for t in (0.0, 0.33, 0.66, 1.0):
-            yy = y0 + (y1 - y0) * t
-            zz = 0.025 + 0.002 * math.sin(math.pi * t) - 0.004 * t
-            xx, _, _ = sculpt_face(0.2, yy, zz)
-            pts.append(C + fwd * (xx + 0.0015) + side * yy + up * zz)
-        if sgn > 0:      # her left brow: the scar gap
-            objs.append(tube('brow_l_a', pts[:2] + [lerp(pts[1], pts[2], 0.35)], [0.0032, 0.0034, 0.003], mt['hair'], ref=up, n=6, subd=1))
-            objs.append(tube('brow_l_b', [lerp(pts[1], pts[2], 0.65), pts[2], pts[3]], [0.003, 0.0034, 0.0022], mt['hair'], ref=up, n=6, subd=1))
+            yy = (0.012 + 0.038 * t) * sgn
+            zz = 0.026 + 0.002 * math.sin(math.pi * t) - 0.005 * t
+            pts.append(head_pt(H, *face_pt(yy, zz, 0.0008)))
+        r0 = 0.0026
+        if sgn > 0:
+            objs.append(tube('brow_l_a', pts[:2] + [lerp(pts[1], pts[2], 0.35)], [r0, r0 * 1.05, r0 * 0.9], mt['hair'], ref=up, n=6, subd=1))
+            objs.append(tube('brow_l_b', [lerp(pts[1], pts[2], 0.65), pts[2], pts[3]], [r0 * 0.9, r0, r0 * 0.6], mt['hair'], ref=up, n=6, subd=1))
         else:
-            objs.append(tube('brow_r', pts, [0.0032, 0.0035, 0.0032, 0.0022], mt['hair'], ref=up, n=6, subd=1))
-    # temple strands (strand_l/r_01 -> 02): two thin loose locks
+            objs.append(tube('brow_r', pts, [r0, r0 * 1.05, r0, r0 * 0.6], mt['hair'], ref=up, n=6, subd=1))
+    # the eyes: no eyes, only the painted mark of a lowered lid in each socket (Cycladic paint, not a toy's eye)
+    for sgn in (-1, 1):
+        pts = [head_pt(H, *face_pt(yy * sgn, zz, 0.0012)) for yy, zz in ((0.019, 0.0035), (0.030, 0.0015), (0.042, 0.003))]
+        objs.append(tube('lid_%d' % sgn, pts, [0.0012, 0.0016, 0.0011], mt['hair'], ref=up, n=6, subd=1))
+    # temple strands (strand_l/r): two thin loose locks lying on the hair at the temples, down to the jaw
     for s_ in ('l', 'r'):
-        # the rig's strand bones drive them; the mesh lies on the temple, in front of the ear
         sgn = 1 if s_ == 'l' else -1
-        a2 = C + fwd * 0.052 + side * (0.072 * sgn) + up * 0.035
-        m2 = C + fwd * 0.058 + side * (0.071 * sgn) - up * 0.01
-        b2 = C + fwd * 0.050 + side * (0.064 * sgn) - up * 0.055
-        objs.append(tube('strand_' + s_, [a2 + up * 0.02 - fwd * 0.01, a2, m2, b2], [0.0045, 0.0045, 0.004, 0.0015], mt['hair'],
-                         ref=side, n=6, subd=1, cap=True))
-    return objs, (C, fwd, side, up)
+        pts = []
+        for (x, y, z) in ((0.022, 0.064, 0.064), (0.026, 0.069, 0.022), (0.020, 0.068, -0.020), (0.010, 0.064, -0.058)):
+            q = math.sqrt((x / HR[0]) ** 2 + (y / HR[1]) ** 2 + (z / HR[2]) ** 2)
+            k = 1.065 / q
+            pts.append(head_pt(H, x * k, y * k * sgn, z * k))
+        objs.append(tube('strand_' + s_, pts, [0.0035, 0.0032, 0.0026, 0.0012], mt['hair'], ref=side, n=6, subd=1))
+    return objs, H
 
 
 def build_braid(J, mt, H):
     """The doubled braid: from the nape down the braid chain and back up into the wick tie, as one rope
     with three-strand lumps; a separate mass with a gap to the collar."""
     C, fwd, side, up = H
-    nape = C - fwd * 0.078 - up * 0.072
+    nape = C - fwd * 0.070 - up * 0.062
     chain = [V(J['braid_0%d' % i]) for i in range(1, 5)]
     # the braid chain is the outer edge of the loop; the loop hangs from the nape
     b1, b2, b3, b4 = chain
@@ -338,7 +391,7 @@ def build_braid(J, mt, H):
     objs = [tube('braid_loop', path, rad, mt['hair'], ref=side, n=10, subd=1, radial=lumps)]
     # the lamp-wick tie: a flat pale band around the root
     td = (path[3] - path[0]).normalized()
-    objs.append(tube('braid_wick', [tie - td * 0.008, tie + td * 0.012], [0.024, 0.024], mt['wick'], ref=side, n=12, subd=1))
+    objs.append(tube('braid_wick', [tie - td * 0.006, tie + td * 0.010], [0.0215, 0.0215], mt['wick'], ref=side, n=12, subd=1))
     return objs
 
 
@@ -354,7 +407,7 @@ def build_legs(J, mt, side_v, kneel=False):
         ball, toe = V(J['ball_' + s]), V(J['toe_' + s])
         hem = ankle + (knee - ankle).normalized() * 0.03
         pts = [hip, lerp(hip, knee, 0.45), knee, lerp(knee, ankle, 0.5), hem]
-        objs.append(tube('leg_' + s, pts, [(0.078, 0.082), (0.068, 0.070), 0.054, (0.050, 0.052), (0.052, 0.054)], mt['trousers'],
+        objs.append(tube('leg_' + s, pts, [(0.071, 0.075), (0.060, 0.063), 0.047, (0.042, 0.044), (0.044, 0.046)], mt['trousers'],
                          ref=side_v, n=12, subd=1))
         # boot: ankle shaft, then the foot (flattened), crêpe sole under it
         fdir = (toe - ankle)
@@ -363,15 +416,15 @@ def build_legs(J, mt, side_v, kneel=False):
         heel = ankle - fl.normalized() * 0.035 + (ball - ankle) * 0.0
         heel = heel + Vector((0, 0, -(ankle.z - min(ball.z, toe.z)) * 0.78))
         objs.append(tube('boot_' + s, [ankle + (knee - ankle).normalized() * 0.07, ankle, lerp(ankle, ball, 0.5), ball, toe],
-                         [0.046, (0.046, 0.05), (0.043, 0.036), (0.041, 0.028), (0.03, 0.02)], mt['boot'], ref=side_v, n=12, subd=1))
-        objs.append(tube('heel_' + s, [ankle, heel], [0.044, (0.04, 0.036)], mt['boot'], ref=side_v, n=10, subd=1))
-        # the crêpe sole: a pale strip from heel to toe
+                         [0.040, (0.040, 0.044), (0.037, 0.032), (0.035, 0.025), (0.025, 0.017)], mt['boot'], ref=side_v, n=12, subd=1))
+        objs.append(tube('heel_' + s, [ankle, heel], [0.039, (0.036, 0.033)], mt['boot'], ref=side_v, n=10, subd=1))
+        # the crêpe sole: a thin pale strip under heel, ball and toe
         sole_dir = (toe - heel)
         nrm = sole_dir.normalized().cross(side_v).normalized()
         if nrm.z > 0:
             nrm = -nrm
-        sa, sb = heel + nrm * 0.022, toe + nrm * 0.012 + sole_dir.normalized() * 0.006
-        objs.append(tube('sole_' + s, [sa, lerp(sa, sb, 0.5), sb], [(0.040, 0.010), (0.043, 0.010), (0.030, 0.009)], mt['sole'],
+        sa, sm, sb = heel + nrm * 0.024, ball + nrm * 0.017, toe + nrm * 0.010 + sole_dir.normalized() * 0.004
+        objs.append(tube('sole_' + s, [sa, sm, sb], [(0.030, 0.009), (0.032, 0.009), (0.022, 0.008)], mt['sole'],
                          ref=side_v, n=10, subd=1))
     return objs
 
@@ -394,7 +447,7 @@ def build_coat(J, mt, pose, side_v):
     top = lerp(s5, n1, 0.9)
     # torso loft: hip, waist break (0.63 H), chest, shoulder, collar
     pts = [pel - (s3 - pel).normalized() * 0.02, lerp(pel, s2, 0.5), s3, s5, sh, top]
-    radii = [(0.166, 0.112), (0.156, 0.106), (0.140, 0.098), (0.160, 0.108), (0.184, 0.096), (0.082, 0.072)]
+    radii = [(0.170, 0.116), (0.158, 0.108), (0.128, 0.092), (0.150, 0.102), (0.176, 0.094), (0.076, 0.066)]
     objs.append(tube('coat_body', pts, radii, mt['coat'], ref=side_v, n=18, subd=2,
                      radial=lambda i, k, th: (0.004 * math.cos(th * 2) if i in (4,) else 0.0)))
     # lapels: two flat lighter-edged panels in a V on the chest, linen shirt in the V, the red band above
@@ -412,7 +465,7 @@ def build_coat(J, mt, pose, side_v):
     objs.append(geo.grid_panel('shirt_v', shirt, mt['linen'], thickness=0.004, subd=1))
     # collar of the coat: a soft roll behind the neck
     cb = lerp(s5, n1, 0.85)
-    objs.append(tube('coat_collar', [cb - upv * 0.01, cb + upv * 0.045], [(0.085, 0.07), (0.072, 0.062)], mt['coat'], ref=side_v, n=14,
+    objs.append(tube('coat_collar', [cb - upv * 0.01, cb + upv * 0.06], [(0.086, 0.071), (0.068, 0.060)], mt['coat'], ref=side_v, n=14,
                      subd=1, cap=False, radial=lambda i, k, th: (-0.03 if math.cos(th - math.pi / 2) > 0.85 else 0.0)))
 
     # skirt: rows from the four chains (01..04) and an extrapolated hem
@@ -456,16 +509,16 @@ def build_coat(J, mt, pose, side_v):
                 d = p - c
                 d.z = 0
                 dn = d.normalized() if d.length > 1e-5 else Vector((1, 0, 0))
-                amp = foldk * (0.003 + 0.012 * t ** 1.4)
+                amp = foldk * (0.002 + 0.020 * t ** 1.6)        # two deep wool folds per side, set by hand
                 ph = k / (len(row) - 1)
-                q = p + dn * (amp * math.sin(2 * math.pi * 2.5 * ph + li * 0.6) + 0.05 * t * t)
+                q = p + dn * (amp * math.sin(2 * math.pi * 2.0 * ph + 0.9 + li * 0.25) + 0.05 * t * t)
                 if q.z < 0.012:                     # pooling on the ground
                     q = q + dn * (0.012 - q.z) * 0.9
                     q.z = 0.012
                 newrow.append(q)
             arr.append(newrow)
-    objs.append(geo.grid_panel('coat_skirt_r', rows_r, mt['coat'], thickness=0.014, subd=2))
-    objs.append(geo.grid_panel('coat_skirt_l', rows_l, mt['coat'], thickness=0.014, subd=2))
+    objs.append(geo.grid_panel('coat_skirt_r', rows_r, mt['coat'], thickness=0.009, subd=2))
+    objs.append(geo.grid_panel('coat_skirt_l', rows_l, mt['coat'], thickness=0.009, subd=2))
     # the grey lining shows at the open fronts and the vent: a slightly smaller inner skirt
     inner = []
     for rr, rl in zip(rows_r, rows_l):
@@ -473,16 +526,19 @@ def build_coat(J, mt, pose, side_v):
         c = sum(row, Vector()) / len(row)
         inner.append([c + (p - c) * 0.965 for p in row])
     objs.append(geo.grid_panel('coat_lining', inner, mt['lining'], thickness=0.004, subd=1))
-    # sleeves: from the shoulder seam to the turned-back striped cuff
+    # sleeves: from the shoulder seam to a cuff turned back one fold (the striped lining shows as a narrow
+    # light line), the linen shirt cuff out at the wrist: light points that make her hands read
     for s in ('l', 'r'):
         cl, ua, la, wr = V(J['clavicle_' + s]), V(J['upperarm_' + s]), V(J['lowerarm_' + s]), V(J['hand_' + s])
-        shp = ua + (ua - cl).normalized() * 0.03 + Vector((0, 0, 0.012))
-        cuff_a = wr + (la - wr).normalized() * 0.075
-        cuff_b = wr + (la - wr).normalized() * 0.02
-        objs.append(tube('sleeve_' + s, [shp + (cl - ua).normalized() * 0.04, shp, lerp(shp, la, 0.5), la, lerp(la, cuff_a, 0.5), cuff_a],
-                         [0.040, 0.054, 0.051, 0.047, 0.044, 0.043], mt['coat'], ref=side_v, n=12, subd=1))
-        objs.append(tube('cuff_' + s, [cuff_a + (la - wr).normalized() * 0.004, cuff_b], [0.048, 0.047], mt['linen'], ref=side_v, n=12,
-                         subd=1))
+        shp = ua + (ua - cl).normalized() * 0.006 + Vector((0, 0, -0.008))
+        dn = (la - wr).normalized()
+        cuff_a = wr + dn * 0.085
+        cuff_b = wr + dn * 0.035
+        objs.append(tube('sleeve_' + s, [shp + (cl - ua).normalized() * 0.05, shp, lerp(shp, la, 0.5), la, lerp(la, cuff_a, 0.5), cuff_a],
+                         [0.034, 0.044, 0.044, 0.041, 0.039, 0.038], mt['coat'], ref=side_v, n=12, subd=1))
+        objs.append(tube('cuff_' + s, [cuff_a + dn * 0.004, cuff_b], [0.0415, 0.0425], mt['coat'], ref=side_v, n=12, subd=1))
+        objs.append(tube('cuffline_' + s, [cuff_a + dn * 0.006, cuff_a - dn * 0.006], [0.0425, 0.0428], mt['lining_stripe'], ref=side_v, n=12, subd=1))
+        objs.append(tube('shirtcuff_' + s, [cuff_b + dn * 0.01, wr + dn * 0.004], [0.031, 0.030], mt['linen'], ref=side_v, n=12, subd=1))
     return objs
 
 
@@ -490,14 +546,14 @@ def build_neck(J, mt, H):
     C, fwd, side, up = H
     n1 = V(J['neck_01'])
     a = n1 - (V(J['head']) - n1) * 0.4
-    b = C - up * 0.06 - fwd * 0.012
-    objs = [tube('neck', [a, n1, b], [(0.05, 0.047), (0.046, 0.044), (0.043, 0.041)], mt['skin'], ref=side, n=12, subd=1)]
-    # the narrow red band: wound once, close at the throat; it never flies (no bone)
-    ba = lerp(n1, b, 0.15)
-    bb = lerp(n1, b, 0.55)
-    objs.append(tube('red_band', [ba, lerp(ba, bb, 0.5), bb], [(0.056, 0.054), (0.058, 0.055), (0.053, 0.051)], mt['red'], ref=side, n=16,
-                     subd=1))
-    # the knot's short tail tucked flat under the band at the front (moves with the neck only)
+    b = C - up * 0.05 - fwd * 0.010
+    objs = [tube('neck', [a, n1, lerp(n1, b, 0.6), b], [(0.047, 0.045), (0.043, 0.041), (0.040, 0.039), (0.038, 0.037)], mt['skin'],
+                 ref=side, n=12, subd=1)]
+    # the narrow red band: wound once, flat and close at the throat; it never flies (no bone)
+    ba = lerp(n1, b, 0.18)
+    bb = lerp(n1, b, 0.48)
+    objs.append(tube('red_band', [ba, lerp(ba, bb, 0.5), bb], [(0.0455, 0.0435), (0.0462, 0.0442), (0.0445, 0.0425)], mt['red'], ref=side,
+                     n=16, subd=1))
     return objs
 
 
@@ -511,8 +567,8 @@ def build_extras(J, mt, side_v):
     # the astrolabe at the right hip on its chain (brass), face to her thigh
     ch, dc = V(J['astro_chain']), V(J['astro_disc'])
     objs.append(tube('astro_chain', [ch + Vector((0.0, -0.03, 0.02)), dc + Vector((0, -0.03, 0.06))], [0.003, 0.003], mt['steel'], n=6, subd=0))
-    objs.append(geo.ellipsoid('astrolabe', dc + Vector((0, -0.035, 0.0)), (Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1))),
-                              (0.06, 0.008, 0.06), mt['brass'], seg=24, rings=8, subd=0))
+    objs.append(geo.ellipsoid('astrolabe', dc + Vector((0, -0.028, 0.0)), (Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1))),
+                              (0.045, 0.007, 0.045), mt['brass'], seg=24, rings=8, subd=0))
     return objs
 
 
@@ -528,9 +584,10 @@ def girl_joints(pose):
     else:
         G = dict(joints.pose_joints('stand'))
         dx = joints.pose_joints(pose)['pelvis'][0] - G['pelvis'][0]
-        if pose == 'kneel':
-            dx = -0.05
-        G = {k: (v[0] + dx, v[1], v[2]) for k, v in G.items()}
+        dy = 0.0
+        if pose == 'kneel':                 # she does not kneel: she stands a step behind her, waiting
+            dx, dy = GIRL['kneel_offset']
+        G = {k: (v[0] + dx, v[1] + dy, v[2]) for k, v in G.items()}
     return G
 
 
@@ -543,22 +600,22 @@ def build_girl(pose, mt):
     sh = lerp(s5, n1, 0.62)
     # a short, too-light jacket to the hip; narrow jeans
     objs.append(tube('girl_jacket', [pel - Vector((0, 0, 0.07)), pel - Vector((0, 0, 0.05)), s3, s5, sh, lerp(s5, n1, 0.92)],
-                     [(0.16, 0.115), (0.165, 0.12), (0.13, 0.092), (0.148, 0.10), (0.168, 0.088), (0.07, 0.06)], m, ref=side_v, n=12, subd=1))
-    objs.append(tube('girl_hips', [pel - Vector((0, 0, 0.12)), pel + Vector((0, 0, 0.02))], [(0.15, 0.10), (0.14, 0.095)], m, ref=side_v, n=12, subd=1))
+                     [(0.145, 0.10), (0.15, 0.105), (0.118, 0.085), (0.135, 0.092), (0.155, 0.08), (0.062, 0.055)], m, ref=side_v, n=12, subd=1))
+    objs.append(tube('girl_hips', [pel - Vector((0, 0, 0.12)), pel + Vector((0, 0, 0.02))], [(0.14, 0.095), (0.13, 0.09)], m, ref=side_v, n=12, subd=1))
     for s in ('l', 'r'):
         hip = V(G['thigh_' + s]) + Vector((0, 0, 0.06))
         knee, ankle, toe = V(G['calf_' + s]), V(G['foot_' + s]), V(G['toe_' + s])
-        objs.append(tube('girl_leg_' + s, [hip, knee, ankle], [0.068, 0.05, 0.042], m, ref=side_v, n=10, subd=1))
+        objs.append(tube('girl_leg_' + s, [hip, knee, ankle], [0.062, 0.046, 0.038], m, ref=side_v, n=10, subd=1))
         objs.append(tube('girl_shoe_' + s, [ankle, toe + Vector((0, 0, 0.01))], [0.04, 0.03], m, ref=side_v, n=8, subd=1))
     # head, smaller crown, one short single braid hanging straight down
     up = (V(G['head_top']) - n1).normalized()
     fwd = ortho(Vector((1, 0, 0)), up)
     C = V(G['head']) + up * 0.035
-    objs.append(geo.ellipsoid('girl_head', C, (fwd, up.cross(fwd), up), (0.092, 0.07, 0.112), m, seg=24, rings=16, subd=1, deform=sculpt_face))
+    objs.append(geo.ellipsoid('girl_head', C, (fwd, up.cross(fwd), up), (0.080, 0.062, 0.100), m, seg=24, rings=16, subd=1, deform=sculpt_scaled))
     objs.append(tube('girl_neck', [n1 - up * 0.02, C - up * 0.06], [0.042, 0.04], m, ref=side_v, n=8, subd=1))
     nape = C - fwd * 0.07 - up * 0.06
     # one single short braid, swinging a little off her back (Lale's is doubled into a loop)
-    swing = -fwd * (0.06 if pose == 'stand' else 0.14)
+    swing = -fwd * (0.11 if pose == 'stand' else 0.17)
     objs.append(tube('girl_braid', [nape + up * 0.03, nape, nape - up * 0.11 + swing * 0.6, nape - up * 0.24 + swing, nape - up * 0.27 + swing * 1.05],
                      [0.022, 0.02, 0.017, 0.013, 0.016], m, ref=side_v, n=8, subd=1))
     # arms: the left arm as Lale's when she walks, else hanging; the right hand holds the holdall
@@ -576,16 +633,13 @@ def build_girl(pose, mt):
                          [0.055, 0.045, 0.036, 0.03], m, ref=side_v, n=8, subd=1))
         if s == 'r':
             hand_at = wr + (wr - el).normalized() * 0.08
-            # the holdall: a soft canvas bag 0.46 x 0.24 x 0.26 hanging by its handles
-            # the holdall: a soft canvas duffel (0.50 long, round), sagging, hanging by its two handles
-            bag_c = hand_at + Vector((0, 0, -0.21))
+            # the holdall: a soft canvas sports bag, 0.48 long, 0.25 high, hanging by its two handles
+            bag_c = hand_at + Vector((0, 0, -0.20))
             ax = Vector((1, 0, 0))
-            bp = [bag_c - ax * 0.25, bag_c - ax * 0.2 + Vector((0, 0, -0.01)), bag_c + Vector((0, 0, -0.025)), bag_c + ax * 0.2 + Vector((0, 0, -0.01)),
-                  bag_c + ax * 0.25]
-            objs.append(tube('girl_holdall', bp, [0.06, (0.125, 0.11), (0.13, 0.115), (0.125, 0.11), 0.06], m, ref=Vector((0, 1, 0)), n=12, subd=1))
+            objs.append(geo.box_between('girl_holdall', bag_c - ax * 0.24, bag_c + ax * 0.24, 0.20, 0.25, m, bevel=0.05))
             for sx in (-1, 1):
-                objs.append(tube('girl_handle', [bag_c + Vector((0.08 * sx, 0, 0.1)), hand_at + Vector((0.03 * sx, 0, -0.03)), hand_at + Vector((0.01 * sx, 0, 0.0))],
-                                 [0.008] * 3, m, n=6, subd=0))
+                objs.append(tube('girl_handle', [bag_c + Vector((0.10 * sx, 0, 0.12)), bag_c + Vector((0.07 * sx, 0, 0.19)),
+                                                 hand_at + Vector((0.012 * sx, 0, -0.01))], [0.009] * 3, m, n=6, subd=0))
     for o in objs:
         o.visible_camera = False
         o.visible_diffuse = False
@@ -601,7 +655,7 @@ def build_girl(pose, mt):
 # build(pose) for the kit
 # ---------------------------------------------------------------------------------------------
 
-GIRL = {'on': True}
+GIRL = {'on': True, 'kneel_offset': (-0.35, 0.45)}
 POLE_LIT = {'stand': True, 'run': True, 'jump': True, 'strike': True}
 
 
@@ -668,12 +722,16 @@ def apply_shadow_linking():
         for o in root.children_recursive:
             fig.add(o)
     body = [o for o in obs if o in fig and not o.get('serbest_girl')]
-    for name in ('sb_now', 'sb_fire'):
+    for o in [o for o in sc.objects if o.type == 'LIGHT' and o.get('sb_onher')]:
+        bpy.data.objects.remove(o, do_unlink=True)          # idempotent: a frame may render several times
+    for name in ('sb_now', 'sb_fire', 'sb_world', 'sb_her'):
         c = bpy.data.collections.get(name)
         if c:
             bpy.data.collections.remove(c)
-    now = bpy.data.collections.new('sb_now')
-    fire = bpy.data.collections.new('sb_fire')
+    now = bpy.data.collections.new('sb_now')        # blockers for the lights of now: everything real
+    fire = bpy.data.collections.new('sb_fire')      # blockers for fire falling on the world: the girl, not Lale
+    world = bpy.data.collections.new('sb_world')    # receivers: everything but Lale
+    her = bpy.data.collections.new('sb_her')        # Lale's own body (she shadows herself under every light)
     for o in obs:
         if o.get('serbest_girl'):
             fire.objects.link(o)
@@ -682,13 +740,32 @@ def apply_shadow_linking():
             now.objects.link(o)
             if nm.startswith(('lantern', 'match', 'candle')):
                 fire.objects.link(o)
+                world.objects.link(o)
+            elif nm.startswith('pole'):          # the girl carries no pole: the pole never darkens a kept hour
+                world.objects.link(o)
+            else:
+                her.objects.link(o)
         else:
             now.objects.link(o)
             fire.objects.link(o)
+            world.objects.link(o)
+    n_fire = 0
     for L in [o for o in sc.objects if o.type == 'LIGHT']:
-        L.light_linking.blocker_collection = fire if is_fire(L) else now
-    frames.log('serbest: shadow linking, %d fire lights, %d now lights, %d girl parts' % (
-        sum(1 for o in sc.objects if o.type == 'LIGHT' and is_fire(o)), sum(1 for o in sc.objects if o.type == 'LIGHT' and not is_fire(o)), len(girl)))
+        if not is_fire(L):
+            L.light_linking.blocker_collection = now
+            continue
+        n_fire += 1
+        # the fire's light on the world: the girl casts, Lale does not
+        L.light_linking.receiver_collection = world
+        L.light_linking.blocker_collection = fire
+        # the same fire on Lale herself: an identical light that lights only her, and only she shadows it
+        L2 = L.copy()
+        L2.name = L.name + '_onher'
+        L2['sb_onher'] = True
+        sc.collection.objects.link(L2)
+        L2.light_linking.receiver_collection = her
+        L2.light_linking.blocker_collection = her
+    frames.log('serbest: shadow linking, %d fire lights, %d girl parts, %d body parts' % (n_fire, len(girl), len(her.objects)))
 
 
 _orig_render = frames.render

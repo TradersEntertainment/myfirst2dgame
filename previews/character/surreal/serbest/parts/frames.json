@@ -7,20 +7,43 @@
  "device": "CPU",
  "quality_mul": 1.0,
  "files": {
-  "F1": "/home/user/myfirst2dgame/previews/character/surreal/serbest/F1_night_stand.jpg"
+  "F1": "/home/user/myfirst2dgame/previews/character/surreal/serbest/F1_night_stand.jpg",
+  "F2": "/home/user/myfirst2dgame/previews/character/surreal/serbest/F2_night_run.jpg",
+  "F3": "/home/user/myfirst2dgame/previews/character/surreal/serbest/F3_day_stand.jpg",
+  "F4": "/home/user/myfirst2dgame/previews/character/surreal/serbest/F4_cover.jpg",
+  "F5": "/home/user/myfirst2dgame/previews/character/surreal/serbest/F5_turnaround.jpg",
+  "F6": "/home/user/myfirst2dgame/previews/character/surreal/serbest/F6_head.jpg",
+  "F7": "/home/user/myfirst2dgame/previews/character/surreal/serbest/F7_silhouettes.png",
+  "F8": "/home/user/myfirst2dgame/previews/character/surreal/serbest/F8_hours.jpg"
  },
  "sheet": "/home/user/myfirst2dgame/previews/character/surreal/serbest/sheet.jpg",
  "render_s": {
-  "F1": 60.9
+  "F1": 9.7,
+  "F2": 9.6,
+  "F3": 9.2,
+  "F4": 21.9,
+  "F5": 10.1,
+  "F6": 7.5,
+  "F7": 3.1,
+  "F8": 14.3
  },
- "total_s": 63.3,
+ "total_s": 92.1,
  "measured": {
   "figure": {
    "F1": {
     "height_m": 1.648,
     "px_at_1080": 192.7
+   },
+   "F2": {
+    "height_m": 1.614,
+    "px_at_1080": 188.7
+   },
+   "F3": {
+    "height_m": 1.648,
+    "px_at_1080": 192.7
    }
-  }
+  },
+  "silhouette_stand_body_px": 192.6
  },
  "joint_notes": {
   "stand": [],
@@ -32,9 +55,48 @@
  },
  "log": [
   "F1: figure 1.648 m tall = 192.7 px of 1080",
-  "serbest: shadow linking, 2 fire lights, 1 now lights, 12 girl parts",
-  "rendered F1.png 960x540 10 spp in 60.9 s",
-  "F1 done in 63.0 s (render 60.9 s)",
-  "all frames in 63.3 s (draft)"
+  "serbest: shadow linking, 2 fire lights, 14 girl parts, 52 body parts",
+  "rendered F1.png 960x540 10 spp in 9.7 s",
+  "F1 done in 10.5 s (render 9.7 s)",
+  "F2: figure 1.614 m tall = 188.7 px of 1080",
+  "serbest: shadow linking, 2 fire lights, 14 girl parts, 52 body parts",
+  "rendered F2.png 960x540 10 spp in 9.6 s",
+  "F2 done in 10.4 s (render 9.6 s)",
+  "F3: figure 1.648 m tall = 192.7 px of 1080",
+  "serbest: shadow linking, 1 fire lights, 14 girl parts, 52 body parts",
+  "rendered F3.png 960x540 10 spp in 9.2 s",
+  "F3 done in 9.9 s (render 9.2 s)",
+  "F4: flame at 58%, 72%; head at 60%, 34% of the frame",
+  "serbest: shadow linking, 3 fire lights, 14 girl parts, 52 body parts",
+  "rendered F4.png 640x800 16 spp in 21.9 s",
+  "F4 done in 22.5 s (render 21.9 s)",
+  "rendered F5_front.png 240x540 8 spp in 2.7 s",
+  "rendered F5_side.png 240x540 8 spp in 2.4 s",
+  "rendered F5_back.png 240x540 8 spp in 2.4 s",
+  "rendered F5_three-quarter.png 240x540 8 spp in 2.5 s",
+  "F5 done in 10.3 s (render 10.1 s)",
+  "rendered F6_plain.png 384x432 12 spp in 3.8 s",
+  "rendered F6_flame.png 384x432 12 spp in 3.7 s",
+  "F6 done in 8.1 s (render 7.5 s)",
+  "F7: standing body 1.648 m = 192.6 px at 116.9 px/m (props such as the pole left out)",
+  "serbest: shadow linking, 1 fire lights, 14 girl parts, 52 body parts",
+  "rendered F7_stand.png 374x292 2 spp in 0.6 s",
+  "serbest: shadow linking, 1 fire lights, 14 girl parts, 52 body parts",
+  "rendered F7_run.png 374x292 2 spp in 0.6 s",
+  "serbest: shadow linking, 1 fire lights, 14 girl parts, 52 body parts",
+  "rendered F7_jump.png 374x292 2 spp in 0.6 s",
+  "serbest: shadow linking, 1 fire lights, 14 girl parts, 52 body parts",
+  "rendered F7_strike.png 374x292 2 spp in 0.6 s",
+  "serbest: shadow linking, 0 fire lights, 14 girl parts, 52 body parts",
+  "rendered F7_kneel.png 374x292 2 spp in 0.7 s",
+  "F7 done in 4.7 s (render 3.1 s)",
+  "serbest: shadow linking, 2 fire lights, 14 girl parts, 52 body parts",
+  "rendered F8_0.png 320x540 10 spp in 4.9 s",
+  "serbest: shadow linking, 2 fire lights, 14 girl parts, 52 body parts",
+  "rendered F8_1.png 320x540 10 spp in 4.6 s",
+  "serbest: shadow linking, 2 fire lights, 14 girl parts, 52 body parts",
+  "rendered F8_2.png 320x540 10 spp in 4.8 s",
+  "F8 done in 15.3 s (render 14.3 s)",
+  "all frames in 92.1 s (draft)"
  ]
 }
