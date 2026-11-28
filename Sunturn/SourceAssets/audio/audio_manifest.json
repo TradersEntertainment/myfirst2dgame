@@ -5676,5 +5676,53 @@
    "retired_reason": "UI with a glass shimmer layer (A1)",
    "retired_on": "2026-11-27"
   }
+ ],
+ "previews": [
+  {
+   "id": "preview_kf1_b_sound",
+   "file": "previews/kf1/KF1_B_sound.mp4",
+   "timeline": "previews/audio/kf1/kf1_b.json",
+   "report": "previews/audio/kf1/KF1_B_sound.json",
+   "measured": "wav -24.0 LUFS I / -7.9 dBTP / LRA 13.7; mp4 audio -24.1 / -8.0 / 13.6",
+   "tags": [
+    "diegetic",
+    "face:tan",
+    "calendar:ilk_gunler",
+    "weather:clear"
+   ],
+   "heard_by": null,
+   "verdict": null,
+   "listening_page": "previews/audio/listen/index.html"
+  },
+  {
+   "id": "preview_kf1_a_sound",
+   "file": "previews/kf1/KF1_A_sound.mp4",
+   "timeline": "previews/audio/kf1/kf1_a.json",
+   "report": "previews/audio/kf1/KF1_A_sound.json",
+   "measured": "wav -24.0 LUFS I / -3.1 dBTP / LRA 14.4; mp4 audio -24.1 / -3.0 / 14.4",
+   "tags": [
+    "diegetic",
+    "face:tan",
+    "calendar:ilk_gunler",
+    "weather:clear"
+   ],
+   "heard_by": null,
+   "verdict": null,
+   "listening_page": "previews/audio/listen/index.html"
+  },
+  {
+   "id": "theme_chime_renders",
+   "file": "pipeline/audio/theme/out/",
+   "score": "pipeline/audio/theme/chime.musicxml",
+   "tags": [
+    "theme",
+    "calendar:f_only"
+   ],
+   "heard_by": null,
+   "verdict": null,
+   "reviewed_by": null,
+   "listening_page": "previews/audio/listen/index.html",
+   "note": "bells, quarters, the hour and the F version; F-only in game data (M3); not in the catalogue until F's data exists"
+  }
  ]
 }

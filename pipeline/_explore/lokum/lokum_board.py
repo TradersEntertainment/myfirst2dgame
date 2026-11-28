@@ -30,6 +30,7 @@ ap.add_argument('--lantern', required=True)
 ap.add_argument('--id', required=True)
 ap.add_argument('--carapace-front', type=float, default=None)
 ap.add_argument('--draft', action='store_true')
+ap.add_argument('--dry', action='store_true', help='build the world scene, list lights and emitters, render nothing')
 ap.add_argument('--only', default='turn,close,lantern,world')
 ap.add_argument('--hours', default='noon,night')
 ap.add_argument('--pane-glow', type=float, default=1.5,
@@ -228,12 +229,22 @@ if 'world' in only:
     top = shell_top(tm)
     lroot, lm, lextra = load_lantern(at=top, lit=True)
     pair = stage.empty('lokum')
+    bpy.context.view_layer.update()          # new lights have an identity matrix_world until the update
     for o in [troot, lroot] + lextra:
         mw = o.matrix_world.copy(); o.parent = pair; o.matrix_world = mw
     pair.location = (0.55, -0.30, 0.0)        # LALE.md 8: he plods into the space at her feet, ahead of her
     bpy.context.view_layer.update()
     cam = stage.camera('game')
     bpy.context.scene.camera = cam
+    if a.dry:
+        for o in bpy.data.objects:
+            if o.type == 'LIGHT':
+                print('LIGHT', o.name, o.data.type, [round(v, 3) for v in o.matrix_world.translation], o.data.energy)
+        co = stage.world_points(tm)
+        print('TORTOISE z range', co[:, 2].min(), co[:, 2].max(), 'x', co[:, 0].min(), co[:, 0].max())
+        lco = stage.world_points(lm)
+        print('LANTERN z range', lco[:, 2].min(), lco[:, 2].max(), 'x', lco[:, 0].min(), lco[:, 0].max())
+        sys.exit(0)
     world = {}
     for hour in a.hours.split(','):
         for o in [o for o in bpy.data.objects if o.type == 'LIGHT' and o.name.split('.')[0] in ('moon', 'sun')]:

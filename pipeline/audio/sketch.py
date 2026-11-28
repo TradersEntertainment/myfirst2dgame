@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """sketch.py - a sound sketch for a still frame: JSON timeline -> stereo mix (48 kHz / 24-bit) -> MP4 with a slow push.
 
-    /opt/sunturn/venv/bin/python pipeline/audio/sketch.py pipeline/audio/sketches/kf1_b.json
+    /opt/sunturn/venv/bin/python pipeline/audio/sketch.py previews/audio/kf1/kf1_b.json
 
 The timeline names sources (catalogue ids from the manifest - only status keep/provisional - or a synth recipe
 from SYNTH below), places events in time and in the side-on scene (pan -1..1 = screen left..right, z = metres

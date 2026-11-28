@@ -62,19 +62,13 @@
   0.067,
   0.16
  ],
- "seconds": 386.1,
+ "seconds": 77.6,
  "flame_point_m": [
   -0.002,
   0.002,
   0.32
  ],
  "world": {
-  "noon": {
-   "full": "world_noon_full.jpg",
-   "crop3x": "world_noon_3x.jpg",
-   "crop8x": "world_noon_8x.jpg",
-   "carapace_px_at_1080p": 45.1
-  },
   "night": {
    "full": "world_night_full.jpg",
    "crop3x": "world_night_3x.jpg",
@@ -82,5 +76,6 @@
    "carapace_px_at_1080p": 45.1
   }
  },
- "flame_point_above_ground_m": 0.32
+ "flame_point_above_ground_m": 0.32,
+ "welded_vertices": 4113
 }

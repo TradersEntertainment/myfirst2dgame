@@ -10,7 +10,8 @@ Measures on the displayed sRGB pixels, in OKLab (letterbox bars are found and cr
      number of distinct light hues each >= 1.5 % of the frame;
   4. detail-density map (local band-pass energy of L) with rest % and detail %;
   5. dead-band detector (a horizontal tenth flat against its neighbours and empty of detail);
-  6. sky vs wall (regions from --regions, else estimated: sky = smooth field joined to the top edge,
+  6. sky vs wall (regions from --regions, else estimated: sky = per column the unbroken smooth run from the
+     top edge, fine-texture free, within 0.05 L of the top rows, never below 0.6 of the height;
      wall = the brightest broad low-chroma field below it); layer steps when the regions give layers;
   7. the 320 px legibility view and a screen-width strip (wide images cut into 16:9 screens).
 
@@ -90,15 +91,27 @@ def rect_mask(shape, rects):
     return m
 
 
+SKY_FINE = 0.0035   # fine-scale texture (L minus its 1.5 px blur, RMS over 3 px) of open sky; KF1: sky 0.002,
+                    # cobbles 0.005-0.007, plaster 0.003-0.004 at 960 px wide                                  [P]
+SKY_LOWEST = 0.6    # no estimated sky below 0.6 of the frame height (a street can be as dark and flat as a sky)
+
+
 def auto_sky(L, E):
-    """Smooth region joined to the top edge whose L stays near the top rows' median."""
+    """Estimated open sky: per column, the unbroken run from the top edge of pixels that are smooth at
+    composition scale (E), smooth at fine scale (no cobble, plaster or foliage texture), free of edges
+    (small vertical gradient) and within 0.05 L of the top rows' median; never below SKY_LOWEST of the
+    height. A run stops at the first roof line, wire or tree, so nothing below the highest roofline of
+    that column is taken. Under 2 % of the frame -> no sky."""
     H, W = L.shape
     Lm = ndi.median_filter(L, 5)                      # stars and grain out
+    hp = Lm - ndi.gaussian_filter(Lm, 1.5)
+    fine = np.sqrt(ndi.gaussian_filter(hp * hp, 3.0))
+    gy = np.abs(ndi.sobel(ndi.gaussian_filter(Lm, 2.0), axis=0)) / 8.0
     top = np.median(Lm[:max(2, H // 50)])
-    cand = (E < REST_E * 1.5) & (np.abs(Lm - top) < 0.05)
-    lab, n = ndi.label(cand)
-    ids = np.unique(lab[0][lab[0] > 0])
-    m = np.isin(lab, ids)
+    cand = (E < REST_E * 1.5) & (np.abs(Lm - top) < 0.05) & (fine < SKY_FINE) & (gy < 0.004)
+    cand[int(SKY_LOWEST * H):] = False
+    m = np.cumprod(cand, axis=0).astype(bool)         # top-down run per column
+    m = ndi.binary_opening(m, np.ones((1, 5), bool))  # single stray columns out
     if m.mean() < 0.02:
         return np.zeros_like(m)
     return m
@@ -285,9 +298,12 @@ def analyse(rgb, regions=None, night=None, name="frame"):
     sky_L = float(L[sky].mean()) if sky.mean() >= 0.02 else None
     # dead bands (B7): flat against its neighbours AND empty of composition-scale detail; tenths that are
     # mostly sky are rest by design and are not judged here
+    # The exemption uses the regions-file sky OR the estimated sky, and only in the upper 60 %: the lower four
+    # tenths (street, play path) are always judged, whatever a sky mask says.
+    sky_ex = sky | (auto_sky(L, E) if "sky" in reg else sky)
     dead = []
     for i in range(10):
-        if sky[rb[i]].mean() > 0.5:
+        if i < 6 and sky_ex[rb[i]].mean() > 0.5:
             continue
         nb = [j for j in (i - 1, i + 1) if 0 <= j < 10]
         flat = all(abs(rows[i] - rows[j]) <= 0.02 for j in nb)

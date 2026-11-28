@@ -1,7 +1,7 @@
 {
  "timeline": "previews/audio/kf1/kf1_a.json",
  "out_mp4": "previews/kf1/KF1_A_sound.mp4",
- "out_wav": "previews/audio/kf1/KF1_A_sound.wav",
+ "out_wav": "(24-bit WAV master deleted after measuring to keep the repository small; re-render with pipeline/audio/sketch.py)",
  "measured_wav": {
   "lufs_i": -24.0,
   "lra_lu": 14.4,

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dinleme sayfası</title>
+<style>
+  :root { --bg:#f6f3ec; --fg:#1d1c1a; --mute:#6b665d; --line:#d9d3c6; --card:#fffdf8; --accent:#8a5a2b; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#16161a; --fg:#ece8df; --mute:#9a958b; --line:#2c2c33; --card:#1d1d22; --accent:#d8a86a; } }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.55 Georgia, "Times New Roman", serif; }
+  main { max-width:860px; margin:0 auto; padding:24px 16px 64px; }
+  h1 { font-size:1.6rem; margin:0 0 4px; } h2 { font-size:1.15rem; margin:0 0 6px; }
+  .en { color:var(--mute); font-size:.92rem; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:6px; padding:16px; margin:18px 0; }
+  video, audio { width:100%; margin:8px 0; }
+  label { display:block; margin-top:10px; font-weight:bold; }
+  textarea { width:100%; box-sizing:border-box; min-height:64px; font:inherit; padding:8px; border:1px solid var(--line); border-radius:4px; background:var(--bg); color:var(--fg); }
+  select { font:inherit; padding:4px; }
+  button { font:inherit; padding:8px 16px; border:1px solid var(--accent); background:transparent; color:var(--accent); border-radius:4px; cursor:pointer; }
+  pre { white-space:pre-wrap; background:var(--bg); border:1px solid var(--line); padding:8px; font-size:.85rem; }
+  ol { padding-left:1.2em; }
+</style>
+</head>
+<body>
+<main>
+<h1>Dinleme sayfası — Gündöndü</h1>
+<p>Bu sayfadaki hiçbir sesi henüz bir insan dinlemedi. Sizin cevabınız, her sesin kayıttaki ilk "kim dinledi, ne dedi" satırı olacak. Toplam 10 dakika.</p>
+<p class="en">Listening page. Nobody has heard any of these yet; your answers become each sound's first verdict line. About ten minutes.</p>
+
+<section>
+<h2>0 · Ses ayarı (bir kez)</h2>
+<ol>
+<li>Kulaklığı takın. Aşağıdaki hışırtıyı çalın; rahat, alçak bir konuşma sesi seviyesine ayarlayın.</li>
+<li>Bundan sonra ses düğmesine dokunmayın. (İkinci tur: aynısını PC hoparlörüyle.)</li>
+</ol>
+<audio controls preload="none" src="kalibrasyon.wav"></audio>
+<label>Cihaz <span class="en">/ device</span>
+<select id="device"><option>kulaklık</option><option>PC hoparlörü</option><option>dizüstü hoparlörü</option><option>diğer</option></select></label>
+</section>
+
+<section>
+<h2>1 · Birinci kayıt (60 sn)</h2>
+<video controls preload="none" src="../../kf1/KF1_B_sound.mp4"></video>
+<label>Burası neresi, saat kaç, kim var? <span class="en">Where, when, who?</span></label><textarea id="b_where"></textarea>
+<label>Yanlış, yapay ya da fazla gelen bir şey var mı? Neydi? <span class="en">Anything false, artificial or too much?</span></label><textarea id="b_wrong"></textarea>
+<label>Sonundaki sessizlik ve uzaktan gelen ses size ne düşündürdü? <span class="en">The silence and the far sound at the end?</span></label><textarea id="b_end"></textarea>
+<label>Karar <span class="en">/ verdict</span> <select id="b_verdict"><option value="">—</option><option>kalsın</option><option>düzelt</option><option>at</option></select></label>
+</section>
+
+<section>
+<h2>2 · İkinci kayıt (60 sn)</h2>
+<video controls preload="none" src="../../kf1/KF1_A_sound.mp4"></video>
+<label>Kadının adımları duyuluyor mu? Nasıl biri yürüyor? <span class="en">Her steps: audible? who is walking?</span></label><textarea id="a_steps"></textarea>
+<label>Fener, fırın, köpek, kepenk, rüzgâr: hangisi inandırıcı değil? <span class="en">Which of these is not believable?</span></label><textarea id="a_wrong"></textarea>
+<label>Karar <span class="en">/ verdict</span> <select id="a_verdict"><option value="">—</option><option>kalsın</option><option>düzelt</option><option>at</option></select></label>
+</section>
+
+<section>
+<h2>3 · Kulenin çanları — tema</h2>
+<p>Önce tek tek altı çan (kuru, yakından), sonra ezginin ilk çeyreği, sonra saat başı (kule meydanından duyulduğu gibi), sonra finaldeki hâli (saat kurulmuş, işliyor).</p>
+<p>Yegâh · Dügâh · Segâh · Çargâh · Nevâ · Hüseynî</p>
+<audio controls preload="none" src="../../../pipeline/audio/theme/out/bell_kul_yegah_01_dry.ogg"></audio>
+<audio controls preload="none" src="../../../pipeline/audio/theme/out/bell_kul_dugah_01_dry.ogg"></audio>
+<audio controls preload="none" src="../../../pipeline/audio/theme/out/bell_kul_segah_01_dry.ogg"></audio>
+<audio controls preload="none" src="../../../pipeline/audio/theme/out/bell_kul_cargah_01_dry.ogg"></audio>
+<audio controls preload="none" src="../../../pipeline/audio/theme/out/bell_kul_neva_01_dry.ogg"></audio>
+<audio controls preload="none" src="../../../pipeline/audio/theme/out/bell_kul_huseyni_01_dry.ogg"></audio>
+<p>Birinci çeyrek · saat başı (kule) · final (kurulmuş saat)</p>
+<audio controls preload="none" src="../../../pipeline/audio/theme/out/chime_q1_tower.ogg"></audio>
+<audio controls preload="none" src="../../../pipeline/audio/theme/out/chime_q4_tower.ogg"></audio>
+<audio controls preload="none" src="../../../pipeline/audio/theme/out/chime_f_kurulus_tower.ogg"></audio>
+<label>Bu bir kasaba saat kulesi gibi mi? <span class="en">Does it sound like a town clock tower?</span></label><textarea id="c_tower"></textarea>
+<label>Ezgi aklınızda kalıyor mu? Bir yerden tanıdık mı? <span class="en">Memorable? Familiar from somewhere?</span></label><textarea id="c_melody"></textarea>
+<label>Yabancı, "turistik" ya da "oryantal" geliyor mu? <span class="en">Foreign, touristic, "oriental"?</span></label><textarea id="c_exotic"></textarea>
+<label>Karar <span class="en">/ verdict</span> <select id="c_verdict"><option value="">—</option><option>kalsın</option><option>düzelt</option><option>at</option></select></label>
+</section>
+
+<section>
+<h2>4 · Akşamın demiri</h2>
+<p>Lale akşamları sopayla sokağın demirlerine vurdukça bu notalar çıkar (16 vuruş).</p>
+<audio controls preload="none" src="../../../pipeline/audio/theme/out/iron_phrase_street.wav"></audio>
+<label>Bunu çanlarla ilişkilendirdiniz mi? <span class="en">Did you connect it with the bells?</span></label><textarea id="i_link"></textarea>
+</section>
+
+<section>
+<h2>Cevaplar <span class="en">/ answers</span></h2>
+<button id="copy">Cevapları metne çevir ve kopyala</button>
+<pre id="out">(boş)</pre>
+<p class="en">Send the text back to the director; it is written into the manifest as heard_by / verdict.</p>
+</section>
+</main>
+<script>
+  var ids = ["device","b_where","b_wrong","b_end","b_verdict","a_steps","a_wrong","a_verdict","c_tower","c_melody","c_exotic","c_verdict","i_link"];
+  function collect() {
+    var o = { page: "previews/audio/listen/index.html", date: new Date().toISOString(), heard_by: "sahibi" };
+    ids.forEach(function (k) { var el = document.getElementById(k); o[k] = el ? el.value : ""; });
+    return JSON.stringify(o, null, 1);
+  }
+  document.getElementById("copy").addEventListener("click", function () {
+    var t = collect();
+    document.getElementById("out").textContent = t;
+    try { navigator.clipboard.writeText(t); } catch (e) {}
+  });
+</script>
+</body>
+</html>
