@@ -638,3 +638,53 @@ morning that cannot be an evening; the last sunrise from the belfry), blind gate
 arrival's hour, "a picture, not a model"). The team's three questions for the owner are craft and are answered here:
 open vistas at f/2.8; the standing eye at the gurup terrace; no sunset on the fortieth day (the game ends that
 morning). Named frames may turn the camera west to the sea or east to the last sunrise; they must be few.
+
+## 21. The owner on the backgrounds, and the heroine's four directions (2026-11-28, morning)
+
+**The owner, after the vista sheet, the sunset studies and the first figure sketches:** *"Bana attığın görsellerdeki
+arka planlar hiç estetik değil. Tripo kullanmayı dene."* (The backgrounds in the pictures you sent me are not
+aesthetic at all. Try using Tripo.) and then *"Hazır Tripo'dan yaparken arka plan etkileşimli şeyler de olabilir."*
+(While you are making it with Tripo anyway, the background could also hold interactive things.) **This answers the
+question of §17: the plain, graphic language is NOT his taste.** He wants backgrounds that are rich and beautiful, and
+alive. Binding from now:
+1. **Backgrounds are assembled from generated pieces, lit by us.** The generator makes what code made badly (facades,
+   the tower, trees, street furniture: `docs/design/env/street_kit_round1.json`, 24 pieces; the earlier test pieces in
+   `pipeline/_explore/tripo_test2/` already look richer than any code-built house). Code keeps what it does well: the
+   true sky and sun (`pipeline/sky`), the light and its hours, the lane, walls between pieces, glass, rooms behind lit
+   windows, air. The earlier recipe "whole buildings: do not use" (texel density at 4K) is answered by detailed
+   textures, facades no wider than eight metres, and nothing generated nearer than the play plane except pieces.
+2. **The background answers.** Every street holds things that respond to her pole, to her passing, and to the hour:
+   lamps and lanterns that kindle and sway, signs that swing, a bell that rings a note of the tower's chime, shutters
+   and awnings that follow their household's hours, laundry and leaves that stir, a cat, pigeons. The action design
+   already says the place answers every fourth link of a breath: these pieces are that answer. Each interactive piece
+   ships with its strike points and pivots as data.
+3. **The first picture he sees next is a dusk** (the most flattering hour), then the arrival's night, then six seconds
+   of the street moving. Round on the PC: `docs/handoff/briefs/street_tripo_pc.md` (sent to the fresh helper, ahead of
+   the feel-lab round). KF1's second round, the vista round 3 and the colour script's phase 2 take their backdrop
+   from this kit; the vista team's sky, land and morning/evening rules stay binding for LIGHT and composition, its
+   code-built houses do not.
+4. The `vistas-canon-round` package (interrupted by the machine's restart before it produced anything) is re-scoped
+   when the street's first frames are in: the canon's skies and the land's layout as data for the generated town,
+   not more box houses.
+
+**The heroine's four surreal directions are in** (`previews/character/lale_surreal_yonler.jpg`,
+`docs/design/character/SURREAL_TR.md`, `SURREAL.md`, report `docs/handoff/reports/lale__surreal-directions.md`).
+Honest result: strangers gave every direction 4 or 5 out of 10, the same as the realistic model; all twelve said
+"mannequin, doll, unfinished" (the four share one cheap code-built body). Two things work: **a silhouette** — the
+bell coat with the braid loop reads as a woman at game size by night for 3 of 3, twice, where the realistic model
+reads as a man for 3 of 3 — and **an idea** — by firelight her shadow is the girl she was at eighteen, with her
+suitcase (ordinary shadow from a real flame; the dark figures have no shadow, the living have one, she has two by
+fire). Nobody named Journey or any other game's figure; all named Georges de La Tour's candle paintings, which is an
+asset. Nobody read the Aegean or 2004 (high collar, cravat-like white, frock cut: to be redrawn as her 2004 clothes).
+"Mermer" is retired (two of three named another game). The lead's proposal: one figure from three parts (the bell
+coat and silhouette; the carved-and-painted face with a shorter neck; the two shadows, used only where a place is
+built for them). **Shown to the owner with one question (taste): is the girl with the suitcase on the wall the heart
+of the game, or too much?** The figure itself goes the way of the backgrounds: our design as the shape, the
+generator for the richness (an image route from our own turnaround), judged again by strangers.
+
+**The machine restarted twice this morning** (probably out of memory: five renders and two builds at once on 15 GB).
+Running work was cut at 03:04; nothing on disk was lost. Rule from now: at most two render-capable jobs and one build
+at a time on the Linux machine, and long agents keep a progress file. `lale-body` had in fact finished (report
+`docs/handoff/reports/quality__lale-body.md`); the surreal round was resumed and finished; `flame-book`'s close, the
+gate catch-up's verifier, the feel lab's phase B (relaunched in its working copy `/home/user/wt/feel-b`) and the
+realistic round-2 studio (parked: its code is on disk, unfinished) were the others.
