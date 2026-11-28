@@ -610,6 +610,16 @@ files (`D:\Gundondu_Arsiv\`; their links expire 2026-11-28 ~20:30 UTC), then `m0
   Then step three (§34): the generated lamp post, bollard, bell and sign on the strip's own objects. The working
   copy `/home/user/wt/feel-j` is fully merged; nothing lives only there. No agent is running on Linux.
 
+- **19:00 UTC: THE STREET IS IN THE ENGINE** (`DIRECTOR_NOTES.md` §37; PC round K's report and stills in
+  `docs/handoff/pc_runs/2026-11-28/feel_lab_roundK/`). `Hisset.bat` on the owner's PC opens the dusk street behind
+  the strip with the new jump, the motion layer and the lamp goal; the clean zip
+  `C:\Sunturn\Sunturn\Saved\Builds\Gundondu_0.1.0_7ac105d.zip` (251 MB) holds the same at card brightness 0.5.
+  **In flight:** the cards' brightness is 0.8 now (commit `96efbb3`: `st_feel_lab.h` + regenerated `probe_feel.json`);
+  its gate runs; when green: push, then ask the second helper for pull, `Derle.bat`, one still, and the zip again
+  (older zips renamed `GONDERME_…`). **Next:** pass "K2: the dusk reads" (§37: the purple cast, posts dark on
+  dark, the title on a dark sky), then step three (§34). **The owner tries the build himself before any friend;
+  his sentence for the second Windows user and a public place for the page are still open.**
+
 ## 3. State of the work
 
 ### Finished and verified here

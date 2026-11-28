@@ -1192,3 +1192,28 @@ Report `docs/handoff/reports/feel_lab__J2_final.md`; pictures `previews/feel_lab
   accepted for tonight; the inputs move out of git with the next pipeline pass (they can be re-rendered).
 - **Step three stays as §34 says** (the strip's posts, bollards, bells and signs wear the generated pieces), after
   the owner has seen step two.
+
+## 37. The street is in the engine (PC round K, 2026-11-28, 18:55 UTC) — `docs/handoff/pc_runs/2026-11-28/feel_lab_roundK/REPORT.md`
+
+At the first run: after the import and a clean build the dusk street stands behind the strip in the engine
+(`street_54.jpg`, a capture of the build, shown to the owner as such): his house with the lantern behind the
+strip's first post, the tea-house's lit panes, FIRIN, the far town in its air. The picture's own light came
+through Epic's glTF import (parents `MI_Default_Mask` and `MI_Default_Opaque`); the fallback was not needed.
+139 frames a second at 2560 × 1440. The three records and the garden replay to their digests. A new clean zip
+exists on the PC: `Gundondu_0.1.0_7ac105d.zip`, 251 MB (proof table: 0 of everything forbidden, the cards in).
+- **Wrong in the engine frame, in this order** (the helper's words and my own eyes):
+  1. **A purple cast over everything** and a lane that is dark purple where the reference is grey: the lab's dusk
+     sky table (fog colour, tints) lies over pictures that already carry their own air. With a backdrop present
+     the fog must be near nothing and the grade neutral.
+  2. **The strip's posts and bollards are dark on dark**: pale in the reference, but lit only by the dusk sky in
+     the engine. They need light of their own on the play plane (a soft key from the camera's side at dusk) or a
+     paler, self-lit tint; a lamp post the player cannot find is not a lamp post.
+  3. The cards were a little dark at the first guess (0.5): **0.8 measured against the reference** (mean luminance
+     34.3 against 33.1). Set in `st_feel_lab.h`, `probe_feel.json` regenerated, the lab's tests green; gate and a
+     re-zip follow.
+  4. The mannequin and the box posts in front of that street look what they are. Step three (§34) and the
+     heroine's figure answer that; not tonight.
+- **Next pass ("K2: the dusk reads"), one small agent plus one PC round with F5:** the lab's look at dusk when a
+  backdrop is present (fog, tints, exposure) as DATA the helper can tune live; a play-plane key; the title's
+  colour on a dark sky; zone 1's pillar off the title. Then step three.
+- **For the owner tonight:** `Hisset.bat` and the zip both open the street. He tries it himself first.
