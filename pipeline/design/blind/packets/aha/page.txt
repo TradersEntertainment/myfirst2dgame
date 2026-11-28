@@ -1,0 +1,17 @@
+WHAT THE PLAYER ALREADY KNOWS AT THIS POINT OF THE GAME
+
+You play a woman in a small hill town. These rules have been shown to the player before the two puzzles below:
+
+1. Every flame remembers the hour at which it was lit, for as long as it burns.
+2. A flame's light makes the things it touches live by that hour. Inside a lamp lit at 4 a.m., a room looks and
+   behaves as it does at 4 a.m., and a person in it does what they do at 4 a.m., whatever the sky outside says.
+3. A flame lit fresh with a match takes the hour the sky shows at that moment.
+4. Standing still, the player can turn the sky to any hour of the day (but never past sunrise).
+5. Light does not pass through walls: a room has only the hours of the flames inside it.
+6. A slow tortoise carries a small candle lantern on its back. Set down in a spot, its light fills a few metres
+   around it. Its candle can be lit from any flame or with a match.
+7. When two burning flames touch, the one lit more recently passes its hour to the other.
+8. Every house in the town has a number from 1 to 12, pierced in the tin crown of its door lamp. A person's working
+   morning begins at the hour of their number (the number 4 house starts work at 4 a.m.; the number 2 house at 2 p.m.).
+
+Read 1.txt and then 2.txt. Each is a puzzle, shown as the steps of one correct solution.

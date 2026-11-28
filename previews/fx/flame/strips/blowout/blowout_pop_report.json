@@ -5,7 +5,7 @@
  "checks": [
   {
    "key": "fx.pop_jump_ratio",
-   "value": 3634.51416,
+   "value": 3482.46746,
    "lo": null,
    "hi": 4.0,
    "bar": "FX-8",
@@ -16,7 +16,7 @@
   },
   {
    "key": "fx.pop_jump_ratio",
-   "value": 2518.40284,
+   "value": 2452.49183,
    "lo": null,
    "hi": 4.0,
    "bar": "FX-8",

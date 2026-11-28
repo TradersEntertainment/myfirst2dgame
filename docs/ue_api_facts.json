@@ -1216,7 +1216,7 @@
    "include": "Containers/Array.h",
    "base": "",
    "python": "",
-   "note": "",
+   "note": "An element type of internal linkage works: compiled by MSVC against UE 5.8.4 in PC round 11, commit 19dccc9, Shell/SunturnSkelTest.cpp:96 - TArray<FShot> Shots; with FShot declared in an unnamed namespace, default-constructed at namespace scope, then Add, Reset, Num and operator[] on it (the same file, lines 296, 303, 413, 497, 503; 0 errors / 0 warnings). The engine defines TArray's members in its header; a declaration-only stub cannot be used that way (clang: 'used but not defined in this translation unit, and cannot be defined in any other translation unit because its type does not have linkage'), so the stubs define every TArray member with a trivial body. The declarations are unchanged; TMap and TSet stay declarations only (no real build has used them with such a type). [real build 2026-11-27, round 11]",
    "members": [
     {
      "cpp": "int32 Num() const",

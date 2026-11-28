@@ -1,0 +1,65 @@
+== SEAMS — reunion table and paper solves: 1 FAIL, 1 WARN ==
+      -- 1. the table rule (no two consecutive reunions share flame source AND threshold type) --
+PASS  table rule (flame source + threshold type) holds for six (build order of play): rahmi > cevdet > hayri > meliha > ismail > nebahat > lale
+PASS  table rule (flame source + threshold type) holds for six, Ramazan order ismail-meliha: rahmi > cevdet > hayri > ismail > meliha > nebahat > lale
+PASS  table rule (flame source + threshold type) holds for eight, Ramazan order hilmi-meliha-ismail: rahmi > cevdet > hayri > hilmi > meliha > ismail > saniye > nebahat > lale
+PASS  table rule (flame source + threshold type) holds for eight, Ramazan order hilmi-ismail-meliha: rahmi > cevdet > hayri > hilmi > ismail > meliha > saniye > nebahat > lale
+PASS  table rule (flame source + threshold type) holds for eight, Ramazan order meliha-hilmi-ismail: rahmi > cevdet > hayri > meliha > hilmi > ismail > saniye > nebahat > lale
+PASS  table rule (flame source + threshold type) holds for eight, Ramazan order meliha-ismail-hilmi: rahmi > cevdet > hayri > meliha > ismail > hilmi > saniye > nebahat > lale
+PASS  table rule (flame source + threshold type) holds for eight, Ramazan order ismail-hilmi-meliha: rahmi > cevdet > hayri > ismail > hilmi > meliha > saniye > nebahat > lale
+PASS  table rule (flame source + threshold type) holds for eight, Ramazan order ismail-meliha-hilmi: rahmi > cevdet > hayri > ismail > meliha > hilmi > saniye > nebahat > lale
+      -- 2. paper solves (geometry R12.1/R20.1 + real sky V30, canon dates) --
+PASS  rahmi: paper solve holds
+        seam exists (2075 samples); threshold to seam: 0.01 m at chest, 0.45 m at ground (R20.1b <= 1.0)
+        a figure can stand on it at chest y 1.20, x 96.76..97.32; nearest to the threshold 0.01 m (R20.1d <= 1.2)
+        window on 2004-10-08: tan 06:46-07:18 (civil dawn to the tooth)
+        V30b: evening flame band 0 against sky bands [2]: contrast holds
+        turn forward from 19:40 to the tooth to 06:46: quiet gaps covered by R12.4(d'): M 04:00 quiet 03:45-04:15; E 03:00 quiet 02:45-03:15
+        forward turn stops at the tooth (R19): the window is entered by the catch
+PASS  cevdet: paper solve holds
+        seam exists (4259 samples); threshold to seam: 0.26 m at chest, 0.62 m at ground (R20.1b <= 1.0)
+        a figure can stand on it at chest y 1.20, x 22.06..22.54; nearest to the threshold 0.26 m (R20.1d <= 1.2)
+        window on 2004-10-12: gurup 18:07-19:07 (sunset 18:37)
+        V30b: evening flame band 5 against sky bands [4]: contrast holds
+        turn backward from 20:40 round past sunset to 19:07: quiet gaps covered by R12.4(d'): E 20:00 quiet 19:45-20:15
+PASS  hayri: paper solve holds
+        seam exists (5664 samples); threshold to seam: 0.06 m at chest, 0.90 m at ground (R20.1b <= 1.0)
+        a figure can stand on it at chest y 1.20, x 113.98..114.66; nearest to the threshold 0.08 m (R20.1d <= 1.2)
+        window on 2004-10-15: tan 06:53-07:25 (civil dawn to the tooth)
+        V30b: evening flame band 0 against sky bands [2]: contrast holds
+        turn forward from 01:20 to the tooth to 06:53: no quiet gap
+        forward turn stops at the tooth (R19): the window is entered by the catch
+PASS  meliha: paper solve holds
+        seam exists (5838 samples); threshold to seam: 0.01 m at chest, 0.86 m at ground (R20.1b <= 1.0)
+        a figure can stand on it at chest y 6.80, x 24.76..25.66; nearest to the threshold 0.01 m (R20.1d <= 1.2)
+        window on 2004-10-19: gurup 17:57-18:57 (sunset 18:27)
+        V30b: evening flame band 6 against sky bands [4]: contrast holds
+        turn backward from 21:40 round past sunset to 18:57: quiet gaps covered by R12.4(d'): E 21:00 quiet 20:45-21:15
+FAIL  ismail: paper solve BROKEN
+        NO SEAM: pools do not overlap (flame distance 5.23 m > reaches 2.5 + 2.5 = 5.00 m)
+        window on 2004-10-24: gurup 17:50-18:50 (sunset 18:20)
+        V30b: evening flame band 0 against sky bands [4]: contrast holds
+        turn backward from 03:20 round past sunset to 18:50: quiet gaps covered by R12.4(d'): E 02:00 quiet 01:45-02:15
+        proposed fix: as signed, the two pools miss each other by 0.23 m (5.23 m apart, reaches 2.5 + 2.5), and a vertical seam can never sit within 1.0 m of a threshold on the top landing; fix: lower the landing lamp's port to the stair-head bracket (44.4, 6.9), move the threshold anchor to the stair's half-landing (44.0, 3.4) and his crate-mending to the steps just above it; the figure stands on the half-landing, he sits two steps up
+WARN  ismail (proposed fix): threshold-to-seam passes only at chest height
+PASS  ismail (proposed fix): paper solve holds
+        seam exists (778 samples); threshold to seam: 0.00 m at chest, 1.02 m at ground (R20.1b <= 1.0)
+        AMBIGUOUS: passes only at chest height (RQ-6 must say which)
+        a figure can stand on it at chest y 4.60, x 43.44..44.68; nearest to the threshold 0.00 m (R20.1d <= 1.2)
+        window on 2004-10-24: gurup 17:50-18:50 (sunset 18:20)
+        V30b: evening flame band 0 against sky bands [4]: contrast holds
+        turn backward from 03:20 round past sunset to 18:50: quiet gaps covered by R12.4(d'): E 02:00 quiet 01:45-02:15
+PASS  nebahat: paper solve holds
+        seam exists (5027 samples); threshold to seam: 0.12 m at chest, 0.87 m at ground (R20.1b <= 1.0)
+        window on 2004-11-13: gurup 2nd half 16:59-17:29 (sunset 16:59)
+        V30b: evening flame band 4 = a sky band in the window; authored True: allowed
+PASS  nebahat@2004-10-30: fails as designed (the hidden gate)
+        seam exists (5027 samples); threshold to seam: 0.12 m at chest, 0.87 m at ground (R20.1b <= 1.0)
+        window on 2004-10-30: gurup 2nd half 18:13-18:43 (sunset 18:13)
+        V30a: evening flame 18:47 goes QUIET inside the window at 18:33-18:44
+        V30b: evening flame band 4 = a sky band in the window; authored True: allowed
+      lale: not modelled here (finale/real sun)
+      hilmi: not modelled here (stretch/dark: no coordinates in a signed file yet)
+      saniye: not modelled here (stretch/dark: no coordinates in a signed file yet)
+      kemal_kevser: not modelled here (stretch/dark: no coordinates in a signed file yet)
+      selahattin_gulten: not modelled here (stretch/dark: no coordinates in a signed file yet)

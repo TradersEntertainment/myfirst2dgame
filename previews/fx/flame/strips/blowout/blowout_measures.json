@@ -19,34 +19,34 @@
  "strip_sheet": "/home/user/myfirst2dgame/previews/fx/flame/strips/blowout/blowout_strip_report.jpg",
  "flicker": {
   "flame": {
-   "peak_hz": 0.0545718275348957,
-   "peak_amp": 0.06343653861888682,
-   "mean": 0.05286023872984654,
-   "idle_amp": 0.2198368028767926
+   "peak_hz": 0.0546072420639345,
+   "peak_amp": 0.0641112414505415,
+   "mean": 0.05478319393735342,
+   "idle_amp": 0.21470758911922433
   },
   "wall": {
-   "peak_hz": 0.05340219885218181,
-   "peak_amp": 0.041136812003965954,
-   "mean": 0.03565928881434112,
-   "idle_amp": 0.1968355856421586
+   "peak_hz": 0.05343667617265707,
+   "peak_amp": 0.04153373387907817,
+   "mean": 0.039089537226665964,
+   "idle_amp": 0.1817636905718217
   },
-  "correlation": 0.9971798645128795
+  "correlation": 0.9972677642365798
  },
  "flicker_sheet": "/home/user/myfirst2dgame/previews/fx/flame/strips/blowout/blowout_flicker_report.jpg",
  "flicker_checks": [
   [
    "flame idle 0.5-3 Hz amplitude",
-   0.2198368028767926,
+   0.21470758911922433,
    false
   ],
   [
    "wall idle 0.5-3 Hz amplitude",
-   0.1968355856421586,
+   0.1817636905718217,
    false
   ],
   [
    "corr flame / wall",
-   0.9971798645128795,
+   0.9972677642365798,
    true
   ]
  ],
@@ -65,28 +65,28 @@
  "pop_checks": [
   [
    "flame largest step / median step",
-   3634.5141640137613,
+   3482.467463419918,
    false
   ],
   [
    "wall largest step / median step",
-   2518.4028363055177,
+   2452.491830856744,
    false
   ]
  ],
  "pop_sheet": "/home/user/myfirst2dgame/previews/fx/flame/strips/blowout/blowout_pop_report.jpg",
  "cut": {
   "flame": {
-   "largest_step_share": 0.5010156892713743,
+   "largest_step_share": 0.5031382171919759,
    "at_frame": 9,
    "frames_10_90": 1,
-   "range": 0.376188791353543
+   "range": 0.37941385129066596
   },
   "wall": {
-   "largest_step_share": 0.4340407568104761,
-   "at_frame": 8,
+   "largest_step_share": 0.4323173347686556,
+   "at_frame": 9,
    "frames_10_90": 2,
-   "range": 0.2506866064291556
+   "range": 0.2525736815422455
   }
  }
 }

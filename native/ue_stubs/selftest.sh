@@ -2,9 +2,13 @@
 # native/ue_stubs/selftest.sh - mutation self-test of the mock compile (run: native/mock_compile.sh --selftest).
 #
 # Each case copies the shell sources to /tmp/sunturn-stubs/selftest/<case>/, injects ONE deliberate
-# error into a file that passes the mock compile unmodified, runs native/mock_compile.sh on the
-# copy, and requires (1) a non-zero exit and (2) the expected diagnostic in the compiler logs or
-# the lint output. The real tree is never modified. Exit status 0 only if every case is caught.
+# error into a shell file, runs native/mock_compile.sh on the copy, and requires (1) a non-zero exit,
+# (2) the expected diagnostic in the compiler logs or the lint output, and (3) that the same diagnostic
+# is ABSENT from the baseline: one run over the unmodified sources, made first. (3) is what makes a case
+# a proof when its target does not pass unmodified (a red file exits non-zero whatever is injected):
+# the expected text must be new. A case whose text is already in the baseline is VACUOUS and counts as
+# not caught; a case on a target that fails unmodified is marked CAUGHT* and listed below the table.
+# The real tree is never modified. Exit status 0 only if every case is caught.
 set -u
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -46,13 +50,48 @@ rumble-both-prefers-a ||| SunturnPlayerController.cpp ||| 	constexpr EPath Compi
 rumble-neither-falls-back ||| SunturnPlayerController.cpp ||| 	constexpr EPath CompiledRumblePath = SelectPath<APlayerController, FInputApp, FInputValues>(); ||| 	constexpr EPath CompiledRumblePath = SelectPath<APlayerController, FInputApp, FInputValues>();\n	static_assert(CompiledRumblePath != EPath::None, "selftest: fallback selected"); ||| 0 ||| selftest: fallback selected ||| *.g++.format.log
 rumble-candidate-a-wrong-arguments ||| SunturnPlayerController.cpp ||| 					static_cast<void>(Controller.PlayDynamicForceFeedback(0.0f, 0.0f, bLargeMotors, bSmallMotors, bLargeMotors, ||| 					static_cast<void>(Controller.PlayDynamicForceFeedback(0.0f, bLargeMotors, bSmallMotors, bLargeMotors, ||| 0 ||| (no matching member function for call to 'PlayDynamicForceFeedback'|too few arguments) ||| *.clang++.cand_a.log
 rumble-candidate-b-wrong-field ||| SunturnPlayerController.cpp ||| 			Values.RightSmall = High;\n			Input-> ||| 			Values.RightSmal = High;\n			Input-> ||| 0 ||| no member named 'RightSmal' ||| *.clang++.cand_b.log
+max3-two-arguments ||| SunturnProbeKf1.cpp ||| FMath::Max3(C.R, C.G, C.B) ||| FMath::Max3(C.R, C.G) ||| 0 ||| no matching function for call to .*Max3
+max3-doubles-not-in-facts ||| SunturnProbeKf1.cpp ||| const float M = FMath::Max3(C.R, C.G, C.B); ||| const float M = float(FMath::Max3(double(C.R), double(C.G), double(C.B))); ||| 0 ||| no matching function for call to .*Max3
+fmod-float-and-int ||| SunturnCameraRig.cpp ||| void USunturnCameraRig::Apply(const FSunturnCameraState& State, APlayerController* PlayerController)\n{ ||| void USunturnCameraRig::Apply(const FSunturnCameraState& State, APlayerController* PlayerController)\n{\n	const float SelfTestWrap = FMath::Fmod(State.FovVDeg, 2);\n	(void)SelfTestWrap; ||| 0 ||| no matching function for call to .*Fmod
+findchar-without-out-index ||| SunturnProbeKf1.cpp ||| Id.FindChar(TEXT('_'), Underscore) ||| Id.FindChar(TEXT('_')) ||| 0 ||| (too few arguments to function call|no matching function for call to .*FindChar)
+mid-text-instead-of-index ||| SunturnProbeKf1.cpp ||| Id.Mid(Underscore + 1) ||| Id.Mid(TEXT("_")) ||| 0 ||| (cannot initialize a parameter of type .int32|invalid conversion from .* to .int32)
+mid-count-not-in-facts ||| SunturnProbeKf1.cpp ||| Id.Mid(Underscore + 1) ||| Id.Mid(Underscore + 1, 3) ||| 0 ||| (too many arguments to function call|no matching function for call to .*Mid)
+endswith-search-case-not-in-facts ||| SunturnProbeKf1.cpp ||| R.EndsWith(TEXT("_") + Key) ||| R.EndsWith(TEXT("_") + Key, ESearchCase::CaseSensitive) ||| 0 ||| (too many arguments to function call|no matching function for call to .*EndsWith)
+join-not-a-string-array ||| SunturnScenery.cpp ||| FString::Join(Info.SlotNames, TEXT(", ")) ||| FString::Join(Info.SlotNames.Num(), TEXT(", ")) ||| 0 ||| (could not bind to an rvalue of type .int32|cannot convert .int32.* to .const TArray<FString>)
+fstring-reset-size-not-in-facts ||| SunturnCameraRig.cpp ||| void USunturnCameraRig::Apply(const FSunturnCameraState& State, APlayerController* PlayerController)\n{ ||| void USunturnCameraRig::Apply(const FSunturnCameraState& State, APlayerController* PlayerController)\n{\n	FString SelfTestText;\n	SelfTestText.Reset(16); ||| 0 ||| (too many arguments to function call|no matching function for call to .*FString::Reset)
+addunique-wrong-element-type ||| SunturnProbeKf1.cpp ||| Ids.AddUnique(P.AssetId); ||| Ids.AddUnique(7); ||| 0 ||| (could not bind to an rvalue of type .int|invalid user-defined conversion from .int)
+tarray-init-without-count ||| SunturnCameraRig.cpp ||| void USunturnCameraRig::Apply(const FSunturnCameraState& State, APlayerController* PlayerController)\n{ ||| void USunturnCameraRig::Apply(const FSunturnCameraState& State, APlayerController* PlayerController)\n{\n	TArray<int32> SelfTestMap;\n	SelfTestMap.Init(INDEX_NONE); ||| 0 ||| (too few arguments to function call|no matching function for call to .*Init)
+tarray-braced-list-wrong-element ||| SunturnDirector.cpp ||| RequestReplayCapture(TArray<FString>{ CaptureName }); ||| RequestReplayCapture(TArray<FString>{ bSkelFinished }); ||| 0 ||| (no matching constructor for initialization of .TArray<FString>|no matching function for call to .TArray<FString>::TArray)
+linearcolor-equals-not-a-colour ||| SunturnSkyRig.cpp ||| Factor.Equals(AppliedSkyLuminanceFactor) ||| Factor.Equals(1.0f) ||| 0 ||| (could not bind to an rvalue of type .float|cannot convert .float. to .const FLinearColor)
+linearcolor-equals-tolerance-not-in-facts ||| SunturnSkyRig.cpp ||| Factor.Equals(AppliedSkyLuminanceFactor) ||| Factor.Equals(AppliedSkyLuminanceFactor, 0.01f) ||| 0 ||| (too many arguments to function call|no matching function for call to .*FLinearColor::Equals)
+linearcolor-two-floats ||| SunturnProbeKf1.cpp ||| FLinearColor TintColor; ||| FLinearColor TintColor(0.5f, 0.5f); ||| 0 ||| (no matching constructor for initialization of .FLinearColor|no matching function for call to .FLinearColor::FLinearColor)
+quat-rotatevector-not-a-vector ||| SunturnCameraRig.cpp ||| void USunturnCameraRig::Apply(const FSunturnCameraState& State, APlayerController* PlayerController)\n{ ||| void USunturnCameraRig::Apply(const FSunturnCameraState& State, APlayerController* PlayerController)\n{\n	const FVector SelfTestTurned = FQuat::Identity.RotateVector(FQuat::Identity);\n	(void)SelfTestTurned; ||| 0 ||| (no viable conversion from .const FQuat. to .FVector|cannot convert .const FQuat. to .FVector)
+quat-getnormalized-tolerance-not-in-facts ||| SunturnCameraRig.cpp ||| void USunturnCameraRig::Apply(const FSunturnCameraState& State, APlayerController* PlayerController)\n{ ||| void USunturnCameraRig::Apply(const FSunturnCameraState& State, APlayerController* PlayerController)\n{\n	const FQuat SelfTestUnit = FQuat::Identity.GetNormalized(0.001);\n	(void)SelfTestUnit; ||| 0 ||| (too many arguments to function call|no matching function for call to .*GetNormalized)
+transform-relative-without-parent ||| SunturnCameraRig.cpp ||| void USunturnCameraRig::Apply(const FSunturnCameraState& State, APlayerController* PlayerController)\n{ ||| void USunturnCameraRig::Apply(const FSunturnCameraState& State, APlayerController* PlayerController)\n{\n	const FTransform SelfTestLocal = FTransform::Identity.GetRelativeTransform();\n	(void)SelfTestLocal; ||| 0 ||| (too few arguments to function call|no matching function for call to .*GetRelativeTransform)
+transform-times-rotator ||| SunturnCameraRig.cpp ||| void USunturnCameraRig::Apply(const FSunturnCameraState& State, APlayerController* PlayerController)\n{ ||| void USunturnCameraRig::Apply(const FSunturnCameraState& State, APlayerController* PlayerController)\n{\n	const FTransform SelfTestProduct = FTransform::Identity * FRotator(0.0, 0.0, 0.0);\n	(void)SelfTestProduct; ||| 0 ||| (invalid operands to binary expression|no match for .operator\*)
+transform-scale-is-a-vector ||| SunturnCameraRig.cpp ||| void USunturnCameraRig::Apply(const FSunturnCameraState& State, APlayerController* PlayerController)\n{ ||| void USunturnCameraRig::Apply(const FSunturnCameraState& State, APlayerController* PlayerController)\n{\n	const FRotator SelfTestScale = FTransform::Identity.GetScale3D();\n	(void)SelfTestScale; ||| 0 ||| (no viable conversion from .FVector. to .const FRotator|conversion from .FVector. to non-scalar type .const FRotator)
+rotator-tostring-argument ||| SunturnCameraRig.cpp ||| void USunturnCameraRig::Apply(const FSunturnCameraState& State, APlayerController* PlayerController)\n{ ||| void USunturnCameraRig::Apply(const FSunturnCameraState& State, APlayerController* PlayerController)\n{\n	const FString SelfTestAngles = FRotator(0.0, 0.0, 0.0).ToString(2);\n	(void)SelfTestAngles; ||| 0 ||| (too many arguments to function call|no matching function for call to .*FRotator::ToString)
+relative-location-is-a-vector ||| SunturnCameraRig.cpp ||| 	Camera->SetWorldLocationAndRotation(PosU, LookU.Rotation()); ||| 	Camera->SetWorldLocationAndRotation(PosU, LookU.Rotation());\n	const FRotator SelfTestPlace = Camera->GetRelativeLocation();\n	(void)SelfTestPlace; ||| 0 ||| (no viable conversion from .FVector. to .const FRotator|conversion from .FVector. to non-scalar type .const FRotator)
+showmaterialsection-two-arguments ||| SunturnSkelTest.cpp ||| Component->ShowMaterialSection(MaterialIndex, MaterialIndex, false, 0); ||| Component->ShowMaterialSection(MaterialIndex, false); ||| 0 ||| (too few arguments to function call, expected 4|no matching function for call to .*ShowMaterialSection)
 EOF
 )
 
+# Baseline: the unmodified sources, every file, with the lint (same copy layout as a case).
+BASE="$WORK/_baseline"
+mkdir -p "$BASE/src"
+cp -r "$SRC/Shell" "$BASE/src/Shell"
+cp -r "$SRC/Core" "$BASE/src/Core"
+cp "$SRC/Sunturn.Build.cs" "$BASE/src/"
+MOCK_SRC="$BASE/src" MOCK_LOGS="$BASE/logs" bash "$HERE/../mock_compile.sh" >"$BASE/out.txt" 2>&1
+BASE_RC=$?
+# the lint part of the baseline output (everything from the first lint line on)
+grep -E '^(WARN|ERROR) |^uht_lint:' "$BASE/out.txt" >"$BASE/lint.txt" 2>/dev/null || true
+
 TOTAL=0
 CAUGHT=0
-printf '%-36s %-26s %-8s %s\n' "case" "file" "result" "evidence"
-printf '%-36s %-26s %-8s %s\n' "----" "----" "------" "--------"
+RED_TARGETS=""
+printf '%-42s %-26s %-8s %s\n' "case" "file" "result" "evidence"
+printf '%-42s %-26s %-8s %s\n' "----" "----" "------" "--------"
 while IFS= read -r line; do
 	[ -z "$line" ] && continue
 	TOTAL=$((TOTAL + 1))
@@ -74,7 +113,7 @@ if old not in s:
 open(p, "w", encoding="utf-8").write(s.replace(old, new, 1))
 PYEOF
 	then
-		printf '%-36s %-26s %-8s %s\n' "$name" "$file" "BROKEN" "mutation anchor not found (update selftest.sh)"
+		printf '%-42s %-26s %-8s %s\n' "$name" "$file" "BROKEN" "mutation anchor not found (update selftest.sh)"
 		continue
 	fi
 	use_lint="$(awk -F' \\|\\|\\| ' '{print $5}' <<<"$line")"
@@ -86,17 +125,35 @@ PYEOF
 	[ "$use_lint" = 1 ] && flags=()
 	MOCK_SRC="$dir/src" MOCK_LOGS="$dir/logs" bash "$HERE/../mock_compile.sh" "${flags[@]}" "$target" >"$dir/out.txt" 2>&1
 	rc=$?
+	tbase="$(basename "$target" .cpp)"
 	if [ -n "$logglob" ]; then
 		# shellcheck disable=SC2086  # the glob must expand
 		hit="$(cat "$dir"/logs/$logglob 2>/dev/null | grep -E -m1 -- "$want" | sed 's|^.*/Shell/||' | cut -c1-110)"
+		# shellcheck disable=SC2086
+		basehit="$(cat "$BASE"/logs/${logglob/#\*/$tbase} 2>/dev/null | grep -E -m1 -- "$want" | cut -c1-110)"
 	else
 		hit="$(cat "$dir/out.txt" "$dir"/logs/*.log 2>/dev/null | grep -E -m1 -- "$want" | sed 's|^.*/Shell/||' | cut -c1-110)"
+		basehit="$(cat "$BASE"/logs/"$tbase".*.log 2>/dev/null | grep -E -m1 -- "$want" | cut -c1-110)"
+		# a lint case prints the lint of the whole copy: its text must be new there too
+		[ "$use_lint" = 1 ] && [ -z "$basehit" ] && basehit="$(grep -E -m1 -- "$want" "$BASE/lint.txt" 2>/dev/null | cut -c1-110)"
 	fi
-	if [ $rc -ne 0 ] && [ -n "$hit" ]; then
+	# does the target pass unmodified? (every baseline run of the file, and the lint for a lint case)
+	red=0
+	if cat "$BASE"/logs/"$tbase".*.log.status 2>/dev/null | grep -qv PASS; then red=1; fi
+	if ! ls "$BASE"/logs/"$tbase".*.log.status >/dev/null 2>&1; then red=1; fi
+	if [ "$use_lint" = 1 ] && grep -q '^ERROR ' "$BASE/lint.txt" 2>/dev/null; then red=1; fi
+	if [ -n "$basehit" ]; then
+		printf '%-42s %-26s %-8s %s\n' "$name" "$file" "VACUOUS" "already in the unmodified run: $basehit"
+	elif [ $rc -ne 0 ] && [ -n "$hit" ]; then
 		CAUGHT=$((CAUGHT + 1))
-		printf '%-36s %-26s %-8s %s\n' "$name" "$file" "CAUGHT" "$hit"
+		if [ $red = 1 ]; then
+			printf '%-42s %-26s %-8s %s\n' "$name" "$file" "CAUGHT*" "$hit"
+			case " $RED_TARGETS " in *" $target "*) ;; *) RED_TARGETS="$RED_TARGETS $target" ;; esac
+		else
+			printf '%-42s %-26s %-8s %s\n' "$name" "$file" "CAUGHT" "$hit"
+		fi
 	else
-		printf '%-36s %-26s %-8s %s\n' "$name" "$file" "MISSED" "rc=$rc; see $dir/out.txt"
+		printf '%-42s %-26s %-8s %s\n' "$name" "$file" "MISSED" "rc=$rc; see $dir/out.txt"
 	fi
 done <<<"$CASES"
 
@@ -104,5 +161,11 @@ done <<<"$CASES"
 "$PY" "$HERE/gen_stubs.py" --quiet
 
 echo
+if [ -n "$RED_TARGETS" ]; then
+	echo "* target does not pass the mock compile unmodified (baseline: $BASE/out.txt):$RED_TARGETS"
+	echo "  These cases are counted because their expected text appears only with the injected error;"
+	echo "  the non-zero exit alone would prove nothing there. Fix the shell file (or the stubs) first."
+fi
+echo "baseline (unmodified sources): $(tail -n 1 "$BASE/out.txt") [rc=$BASE_RC]"
 echo "selftest: $CAUGHT / $TOTAL injected errors caught"
 [ "$CAUGHT" -eq "$TOTAL" ]

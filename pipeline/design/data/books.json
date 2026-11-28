@@ -1,0 +1,1916 @@
+{
+ "_about": "Design source of the play content books (package play-content-books, 2026-11-28). Read by pipeline/design/*.py. Every row is design data, not scene data: when Saatli chapter files exist, the same fields move into them as a 'ledger' / 'clues' / 'seam' block (docs/design/requests.md RQ-8) and the generators read the chapters instead. Positions are scene metres (x along the street, y up), hours are sky hours 'hh:mm', dates are the canon (docs/design/canon.json). Count: 'core' = the six built first (Rahmi, Cevdet, Hayri, Meliha, Ismail, Nebahat) + Lale's finale; 'stretch' = Hilmi & Fatma, Saniye; 'town' = no household (prologue, clock-change night, outage, last run).",
+ "version": 1,
+ "timeline_six": [
+  {
+   "id": "P",
+   "start": 0,
+   "end": 25,
+   "label": "P + Son Tur (7 Oct, 05:17)"
+  },
+  {
+   "id": "rahmi",
+   "start": 25,
+   "end": 100,
+   "label": "Rahmi (7-8 Oct)"
+  },
+  {
+   "id": "cevdet",
+   "start": 100,
+   "end": 160,
+   "label": "Cevdet (9-12 Oct, yedisi)"
+  },
+  {
+   "id": "hayri",
+   "start": 160,
+   "end": 205,
+   "label": "Hayri (13-15 Oct)"
+  },
+  {
+   "id": "ramazan",
+   "start": 205,
+   "end": 265,
+   "label": "Meliha, Ismail (Ramazan, free order)"
+  },
+  {
+   "id": "clocks",
+   "start": 265,
+   "end": 295,
+   "label": "Clock-change night + Four Hours (30/31 Oct)"
+  },
+  {
+   "id": "outage",
+   "start": 295,
+   "end": 310,
+   "label": "The outage evening (4 Nov)"
+  },
+  {
+   "id": "day39",
+   "start": 310,
+   "end": 335,
+   "label": "Day 39: Feride's lamps, Nebahat, the last run"
+  },
+  {
+   "id": "day40",
+   "start": 335,
+   "end": 345,
+   "label": "Day 40: the finale"
+  }
+ ],
+ "rules": [
+  {
+   "id": "R01",
+   "name_en": "a match strikes a flame at the sky's hour",
+   "name_tr": "kibrit göğün saatini verir",
+   "taught": 3,
+   "retire": null,
+   "kind": "core",
+   "where": "P1",
+   "src": "R1.3a"
+  },
+  {
+   "id": "R02",
+   "name_en": "a pool lays its hour on the things of the place",
+   "name_tr": "havuz yerin şeylerine saatini verir",
+   "taught": 5,
+   "retire": null,
+   "kind": "core",
+   "where": "P2 the cat's supper",
+   "src": "R3, R6.3"
+  },
+  {
+   "id": "R04",
+   "name_en": "Lokum: settled = a big pool, walking = small, carried = none",
+   "name_tr": "Lokum: yerleşik büyük, yürürken küçük, sırtta hiç",
+   "taught": 8,
+   "retire": null,
+   "kind": "core",
+   "where": "P1-P2",
+   "src": "R3.2-3.3"
+  },
+  {
+   "id": "R03",
+   "name_en": "the younger flame gives",
+   "name_tr": "genç alev verir",
+   "taught": 10,
+   "retire": null,
+   "kind": "core",
+   "where": "P3",
+   "src": "R2.2"
+  },
+  {
+   "id": "R05",
+   "name_en": "the pole: sweep to take or give, cap to put out",
+   "name_tr": "sırık: süpür, al ya da ver; kapa",
+   "taught": 14,
+   "retire": null,
+   "kind": "core",
+   "where": "P bench",
+   "src": "A2, A6"
+  },
+  {
+   "id": "R06",
+   "name_en": "iron: plant, vault, socket, one breath; the lower line always goes on",
+   "name_tr": "demir: dik, sıçra, yuva, tek nefes; alt yol hep sürer",
+   "taught": 18,
+   "retire": null,
+   "kind": "core",
+   "where": "Son Tur",
+   "src": "A3-A7, A14.5"
+  },
+  {
+   "id": "R08",
+   "name_en": "turn the sky only when still; the survey ghost",
+   "name_tr": "gök durunca döner; keşif hayaleti",
+   "taught": 30,
+   "retire": null,
+   "kind": "core",
+   "where": "7 Oct, the plane tree",
+   "src": "A13, R10"
+  },
+  {
+   "id": "R09",
+   "name_en": "the tooth: the sky cannot cross sunrise",
+   "name_tr": "diş: gök gün doğumunu geçemez",
+   "taught": 31,
+   "retire": 343,
+   "kind": "core",
+   "where": "7 Oct, the plane tree",
+   "src": "R19"
+  },
+  {
+   "id": "R07",
+   "name_en": "the glass's colour is the hour's family; two sides of the day",
+   "name_tr": "camın rengi saatin ailesidir; günün iki yanı",
+   "taught": 33,
+   "retire": null,
+   "kind": "core",
+   "where": "7 Oct, first dusk",
+   "src": "R7.1, R7.5"
+  },
+  {
+   "id": "R10",
+   "name_en": "evening fire on the pole is what they reach for; the hood shuts",
+   "name_tr": "sırıktaki akşam ateşine uzanırlar; başlık kapanır",
+   "taught": 45,
+   "retire": null,
+   "kind": "core",
+   "where": "7 Oct, bakery roof",
+   "src": "A11.5, A14.3"
+  },
+  {
+   "id": "R11",
+   "name_en": "hunger: the lamps of a roof line go dark in one gulp",
+   "name_tr": "açlık: bir yudumda dam hattının lambaları söner",
+   "taught": 45,
+   "retire": 100,
+   "kind": "verb",
+   "where": "7 Oct, bakery roof",
+   "src": "R18.1"
+  },
+  {
+   "id": "R19",
+   "name_en": "morning light is a wall to them",
+   "name_tr": "sabah ışığı onlara duvardır",
+   "taught": 47,
+   "retire": null,
+   "kind": "core",
+   "where": "7 Oct, lavender pole on the roof",
+   "src": "R12.4b"
+  },
+  {
+   "id": "R12",
+   "name_en": "the right hour is the hand on their numeral (the cell)",
+   "name_tr": "doğru saat, akrebin onların rakamında olduğu saattir",
+   "taught": 48,
+   "retire": null,
+   "kind": "core",
+   "where": "7 Oct, stud of 4",
+   "src": "R16.3",
+   "grain": true
+  },
+  {
+   "id": "R13",
+   "name_en": "the lift; it stands unveiled for four seconds",
+   "name_tr": "kaldırış; dört saniye örtüsüz durur",
+   "taught": 52,
+   "retire": null,
+   "kind": "core",
+   "where": "7 Oct, chimney ring",
+   "src": "A11.6"
+  },
+  {
+   "id": "R14",
+   "name_en": "calmed in a pool of its hour or a held socket",
+   "name_tr": "kendi saatinin havuzunda ya da tutulan yuvada sakinleşir",
+   "taught": 53,
+   "retire": null,
+   "kind": "core",
+   "where": "7 Oct, chimney ring socket",
+   "src": "A11.7, A12"
+  },
+  {
+   "id": "R15",
+   "name_en": "rooms stop hour-light",
+   "name_tr": "odalar saat ışığını durdurur",
+   "taught": 62,
+   "retire": null,
+   "kind": "core",
+   "where": "8 Oct, kneading room",
+   "src": "R4"
+  },
+  {
+   "id": "R16",
+   "name_en": "kept light holds still the things that count time",
+   "name_tr": "tutulan ışık zamanı sayan şeyleri durdurur",
+   "taught": 63,
+   "retire": 100,
+   "kind": "mode",
+   "where": "8 Oct, Ekşi Maya",
+   "src": "R6.7"
+  },
+  {
+   "id": "R17",
+   "name_en": "the nearer flame wins (two hours in one room)",
+   "name_tr": "yakın alev kazanır (bir odada iki saat)",
+   "taught": 66,
+   "retire": null,
+   "kind": "core",
+   "where": "8 Oct, kneading room",
+   "src": "R5.2"
+  },
+  {
+   "id": "R18",
+   "name_en": "a calmed figure follows a moving flame of its hour",
+   "name_tr": "sakin figür kendi saatindeki yürüyen alevi izler",
+   "taught": 80,
+   "retire": null,
+   "kind": "core",
+   "where": "8 Oct, outside stair",
+   "src": "R17.1"
+  },
+  {
+   "id": "R20",
+   "name_en": "the seam, the reunion, the hands' act",
+   "name_tr": "dikiş, kavuşma, ellerin işi",
+   "taught": 88,
+   "retire": null,
+   "kind": "core",
+   "where": "8 Oct, between the troughs",
+   "src": "R12, R20"
+  },
+  {
+   "id": "R21",
+   "name_en": "the turning windows (tan, gurup)",
+   "name_tr": "dönüm pencereleri (tan, gurup)",
+   "taught": 90,
+   "retire": null,
+   "kind": "core",
+   "where": "8 Oct, the tooth catches",
+   "src": "R20.1e"
+  },
+  {
+   "id": "R22",
+   "name_en": "öbür yarı: jump to the same numeral on the other lap",
+   "name_tr": "öbür yarı: aynı rakamın öbür turuna atla",
+   "taught": 104,
+   "retire": null,
+   "kind": "core",
+   "where": "9 Oct, VIII lamp",
+   "src": "R19 (öbür yarı)"
+  },
+  {
+   "id": "R23",
+   "name_en": "wrap: a morning hour on its own door lamp holds it there",
+   "name_tr": "sarılma: kendi kapı lambasında sabah saati onu orada tutar",
+   "taught": 110,
+   "retire": 160,
+   "kind": "verb",
+   "where": "9 Oct dusk, grocer's door",
+   "src": "R3.6, A11.4"
+  },
+  {
+   "id": "R24",
+   "name_en": "the sleepwalker: morning light on a sleeper by night wakes their morning half",
+   "name_tr": "uyurgezer: gece uyuyana sabah ışığı sabah yarısını uyandırır",
+   "taught": 122,
+   "retire": 160,
+   "kind": "mode",
+   "where": "9 Oct 22:00, Gece Defteri",
+   "src": "R17.4"
+  },
+  {
+   "id": "R25",
+   "name_en": "drape: a cloth makes a lamp count for nothing until morning side",
+   "name_tr": "örtü: bez, sabah yanına dek lambayı hiçe sayar",
+   "taught": 124,
+   "retire": 265,
+   "kind": "verb",
+   "where": "9 Oct 22:00, bracket lamp",
+   "src": "R18.1"
+  },
+  {
+   "id": "R26",
+   "name_en": "lamps keep burning overnight: plan a day ahead",
+   "name_tr": "lambalar gece boyu yanar: bir gün önceden kur",
+   "taught": 140,
+   "retire": null,
+   "kind": "core",
+   "where": "10 Oct, the round read",
+   "src": "R21"
+  },
+  {
+   "id": "R27",
+   "name_en": "the near miss: right colour, wrong hour",
+   "name_tr": "kıl payı: doğru renk, yanlış saat",
+   "taught": 150,
+   "retire": null,
+   "kind": "core",
+   "where": "12 Oct, the ambush at 07:00",
+   "src": "R16.3",
+   "grain": true
+  },
+  {
+   "id": "R28",
+   "name_en": "patrol: the stick's tap caps the pole within 3 m",
+   "name_tr": "devriye: değneğin vuruşu 3 m içinde sırığı kapatır",
+   "taught": 170,
+   "retire": 205,
+   "kind": "verb",
+   "where": "13 Oct midnight, the arch",
+   "src": "R18.1"
+  },
+  {
+   "id": "R29",
+   "name_en": "noon: an evening pool lets a sleeper's shadow walk inside it; a carried lantern counts only on the ground",
+   "name_tr": "öğle: akşam havuzu uyuyanın gölgesini içinde yürütür; elde fener yalnız yerde sayılır",
+   "taught": 185,
+   "retire": 205,
+   "kind": "mode",
+   "where": "14 Oct, the tower bench",
+   "src": "R16.4, R3.3a"
+  },
+  {
+   "id": "R30",
+   "name_en": "whole houses' lamps let the night pass, and pin it",
+   "name_tr": "bütün hanelerin lambaları geceye yol verir, onu iğneler",
+   "taught": 198,
+   "retire": null,
+   "kind": "core",
+   "where": "14 Oct night, the longest lead",
+   "src": "R12.6, R12.8"
+  },
+  {
+   "id": "R31",
+   "name_en": "a quarter metre decides which flame is nearer (the margin as a lock)",
+   "name_tr": "çeyrek metre hangi alevin yakın olduğuna karar verir",
+   "taught": 212,
+   "retire": null,
+   "kind": "core",
+   "where": "Ramazan, Beyaz",
+   "src": "R5.2"
+  },
+  {
+   "id": "R32",
+   "name_en": "routines, not light, wall people: change a neighbour's hour to shut a way",
+   "name_tr": "insanları ışık değil alışkanlık durdurur: komşunun saatini değiştir, yolu kapa",
+   "taught": 240,
+   "retire": 295,
+   "kind": "mode",
+   "where": "Ramazan, Dolambaç",
+   "src": "R13, R4"
+  },
+  {
+   "id": "R33",
+   "name_en": "speed: the fastest turns to her fire early",
+   "name_tr": "hız: en hızlısı ateşe erken döner",
+   "taught": 248,
+   "retire": 265,
+   "kind": "verb",
+   "where": "Ramazan, the grocer's shutter",
+   "src": "R18.1"
+  },
+  {
+   "id": "R34",
+   "name_en": "forks: a calmed figure takes its own way unless morning light walls it",
+   "name_tr": "çatallar: sakin figür sabah ışığı kapatmadıkça kendi yolunu seçer",
+   "taught": 250,
+   "retire": 265,
+   "kind": "mode",
+   "where": "Ramazan, the reverse lead",
+   "src": "R17.3"
+  },
+  {
+   "id": "R35",
+   "name_en": "some figures cannot be lifted by any flame",
+   "name_tr": "bazı figürler hiçbir alevle kalkmaz",
+   "taught": 285,
+   "retire": null,
+   "kind": "core",
+   "where": "31 Oct 05:17, the bus stop",
+   "src": "R20.5"
+  },
+  {
+   "id": "R36",
+   "name_en": "a flame near the sky's own hour does nothing (quiet)",
+   "name_tr": "göğün saatine yakın alev bir şey yapmaz (sessiz)",
+   "taught": 33,
+   "retire": null,
+   "kind": "shown",
+   "where": "7 Oct 18:44, the lantern vanishes",
+   "src": "R5.2",
+   "never_required": true
+  },
+  {
+   "id": "R37",
+   "name_en": "the lantern's breath: hold, then let go",
+   "name_tr": "fenerin nefesi: tut, sonra bırak",
+   "taught": 6,
+   "retire": null,
+   "kind": "core",
+   "where": "P2 gesture; used 13 Nov",
+   "src": "R1.6"
+  },
+  {
+   "id": "R38",
+   "name_en": "the winding drives the dawn",
+   "name_tr": "kurgu şafağı getirir",
+   "taught": 337,
+   "retire": null,
+   "kind": "finale",
+   "where": "14 Nov, the clock room",
+   "src": "FINALE §3",
+   "signed_exception": "FINALE.md signed 2026-11-28 (DIRECTOR_NOTES 14.3)"
+  },
+  {
+   "id": "R39",
+   "name_en": "a wrong hour fills its cloth (no harm)",
+   "name_tr": "yanlış saat örtüsünü doldurur (zararsız)",
+   "taught": 50,
+   "retire": null,
+   "kind": "feel",
+   "where": "7 Oct, bakery roof",
+   "src": "A11.8, DIRECTOR_NOTES 14.5"
+  },
+  {
+   "id": "R40",
+   "name_en": "electric light carries no hour",
+   "name_tr": "elektrik ışığının saati yoktur",
+   "taught": 300,
+   "retire": null,
+   "kind": "shown",
+   "where": "4 Nov, the outage",
+   "src": "R1.1",
+   "never_required": true
+  }
+ ],
+ "mornings": [
+  {
+   "id": "M0",
+   "household": "prologue",
+   "count": "town",
+   "act": "P",
+   "date": "2004-10-07",
+   "title_tr": "Kedinin Akşam Yemeği",
+   "title_en": "The Cat's Supper",
+   "trick_en": "Put an evening on the doorstep and the cat goes to her supper, leaving the key she was lying on.",
+   "trick_tr": "Kapı önüne bir akşam koy, kedi yemeğine gider ve üstünde yattığı anahtar kalır.",
+   "core_trick": "pool_changes_a_routine",
+   "rule_family": "R6.3",
+   "rules": [
+    "R02",
+    "R04"
+   ],
+   "routine": "the cat's supper at sundown",
+   "twists": "the template itself (entry A's loop: set an hour, watch a routine, find what is missing)",
+   "novelty": 1,
+   "difficulty": 1,
+   "centre_verb": "place a pool",
+   "new_interaction": "pool_drives_routine",
+   "proof": "P_saatli.sol#P2 (format: availability gate, RQ-4)",
+   "designer": "P (signed)",
+   "slice": true,
+   "breaks_loop": "it IS the loop: every later morning is built to break it"
+  },
+  {
+   "id": "M1",
+   "household": "rahmi",
+   "count": "core",
+   "act": "I",
+   "date": "2004-10-08",
+   "title_tr": "Ekşi Maya",
+   "title_en": "The Sourdough",
+   "trick_en": "Carry the dead starter OUT of the light that has kept it, so time can reach it, then bring the baker's four o'clock back into his room with Lokum so the living man is there to smell it.",
+   "trick_tr": "Ölü sanılan mayayı onu tutan ışığın DIŞINA taşı ki zaman ona ulaşsın; sonra fırıncının dördünü Lokum'la odasına geri getir ki yaşayan adam orada olup kokusunu alsın.",
+   "core_trick": "take_out_of_the_light",
+   "rule_family": "R6.7",
+   "rules": [
+    "R16",
+    "R15",
+    "R17",
+    "R04"
+   ],
+   "routine": "his kneading 04:00-07:30",
+   "twists": "M0: a pool CHANGES a routine; here a pool has STOPPED a thing, and the answer is to remove light, not add it",
+   "novelty": 2,
+   "difficulty": 3,
+   "centre_verb": "take out of the light",
+   "new_interaction": "light_freezes_time",
+   "proof": "rahmi_morning.sol (to write; RQ-9)",
+   "designer": "lead (SAATLI) / this package",
+   "slice": true,
+   "breaks_loop": "the hour is taken AWAY from the thing (into the sky's hour), and only then is an hour carried in: the loop runs backwards"
+  },
+  {
+   "id": "M2",
+   "household": "cevdet",
+   "count": "core",
+   "act": "I",
+   "date": "2004-10-09",
+   "title_tr": "Gece Defteri",
+   "title_en": "The Night Ledger",
+   "trick_en": "Light a sleeping man's way through two rooms and a step with morning light under a night sky, so his sleepwalking morning half opens the book he cannot open awake.",
+   "trick_tr": "Uyuyan adamın iki odadan ve bir basamaktan geçen yolunu gece göğü altında sabah ışığıyla aydınlat ki uyurgezer sabah yarısı, uyanıkken açamadığı defteri açsın.",
+   "core_trick": "light_a_route_for_a_sleeper",
+   "rule_family": "R17.4",
+   "rules": [
+    "R24",
+    "R15",
+    "R23",
+    "R25"
+   ],
+   "routine": "his shutter-and-book morning, walked asleep",
+   "twists": "M1's rooms stop light: now three spaces need three sources, and his own door lamp is the wrong one (it would wrap his night half)",
+   "novelty": 3,
+   "difficulty": 4,
+   "centre_verb": "light a route",
+   "new_interaction": "midnight_mixed",
+   "proof": "cevdet_morning.sol (to write)",
+   "designer": "this package",
+   "slice": false,
+   "breaks_loop": "the sky is set to NIGHT and the person comes to the thing; nothing is carried into shade"
+  },
+  {
+   "id": "M3",
+   "household": "hayri",
+   "count": "core",
+   "act": "I",
+   "date": "2004-10-14",
+   "title_tr": "Kulübe ve Öğle Nöbeti",
+   "title_en": "The Kiosk and the Noon Watch",
+   "trick_en": "By day, carry his midnight in your own hand so his shadow can stand up and walk the round he no longer dares, stopping wherever your light stops.",
+   "trick_tr": "Gündüz, onun gece yarısını kendi elinde taşı ki gölgesi kalkıp artık cesaret edemediği turu yürüsün; ışığın durduğu yerde dursun.",
+   "core_trick": "carry_the_pool_for_a_shadow",
+   "rule_family": "R16.4",
+   "rules": [
+    "R29",
+    "R02",
+    "R15"
+   ],
+   "routine": "asleep upright on the tower bench 11:30-14:30",
+   "twists": "M2 lit a fixed route for a walker; here YOU are the moving light, and you lose the iron while you carry it",
+   "novelty": 4,
+   "difficulty": 4,
+   "centre_verb": "carry the light",
+   "new_interaction": "noon_mixed",
+   "proof": "hayri_morning.sol (to write)",
+   "designer": "this package",
+   "slice": false,
+   "breaks_loop": "the hour is carried as a moving room; the routine is a shadow's, not a person's"
+  },
+  {
+   "id": "M4",
+   "household": "meliha",
+   "count": "core",
+   "act": "II",
+   "date": "2004-10-19",
+   "title_tr": "Beyaz",
+   "title_en": "White",
+   "trick_en": "Make one corner of her room evening and keep her chair morning, by a quarter of a metre: the margin of 'the nearer flame wins' is the lock.",
+   "trick_tr": "Odasının bir köşesini akşam yap, sandalyesini sabahta tut; aradaki çeyrek metre ('yakın alev kazanır') kilidin kendisidir.",
+   "core_trick": "split_one_room_by_a_margin",
+   "rule_family": "R5.2",
+   "rules": [
+    "R31",
+    "R17",
+    "R04",
+    "R02"
+   ],
+   "routine": "treadle 09:00, window 09:30 (she packs the dress if she sees it)",
+   "twists": "M1 put two hours in one room as a seam; here two hours in one room fight, and you set the border by moving a lamp a hand's width",
+   "novelty": 5,
+   "difficulty": 5,
+   "centre_verb": "split a room",
+   "new_interaction": "margin_lock",
+   "proof": "meliha_morning.sol (to write)",
+   "designer": "this package",
+   "slice": false,
+   "breaks_loop": "no hour is found; a distance is"
+  },
+  {
+   "id": "M5",
+   "household": "ismail",
+   "count": "core",
+   "act": "II",
+   "date": "2004-10-24",
+   "title_tr": "Dolambaç",
+   "title_en": "The Detour",
+   "trick_en": "People are not walled by light but by routines: make both of his detours read evening at two in the afternoon, one of them behind a door, so the only way left is past the shop.",
+   "trick_tr": "İnsanları ışık değil alışkanlıklar durdurur: iki dolambacını da öğleden sonra ikide akşam yap, birini bir kapının ardında; geriye tek yol kalsın, dükkânın önünden.",
+   "core_trick": "close_ways_with_a_neighbours_hour",
+   "rule_family": "R13",
+   "rules": [
+    "R32",
+    "R15",
+    "R02"
+   ],
+   "routine": "his 14:00 descent over Kemal's plank and the barn",
+   "twists": "M0 changed a routine by light; here the routine you change is a NEIGHBOUR's (a dark household), and the room behind a portal needs its own lamp",
+   "novelty": 6,
+   "difficulty": 5,
+   "centre_verb": "close a way",
+   "new_interaction": "neighbour_routine_as_wall",
+   "proof": "ismail_morning.sol (to write)",
+   "designer": "this package",
+   "slice": false,
+   "breaks_loop": "the person you help is never touched by light at all"
+  },
+  {
+   "id": "M7",
+   "household": "town",
+   "count": "town",
+   "act": "III",
+   "date": "2004-10-31",
+   "title_tr": "Dört Saat",
+   "title_en": "Four Hours",
+   "trick_en": "Hold four hours on one street at once, one per door, each kept from spilling onto its neighbour, so four people who never share an hour stand at their windows together, each with a clock set back in their hands.",
+   "trick_tr": "Tek sokakta aynı anda dört saati tut, her kapıya bir; hiçbiri komşusuna taşmasın ki hiç saat paylaşmayan dört insan pencerelerinde birlikte dursun, ellerinde geri alınmış birer saat.",
+   "core_trick": "four_hours_at_once",
+   "rule_family": "R5.2",
+   "rules": [
+    "R31",
+    "R15",
+    "R17",
+    "R26"
+   ],
+   "routine": "four households setting their clocks back by hand",
+   "twists": "M4's margin, four times over, plus M5's use of dark households: the clocks in their hands state each hour (the one place where same-half hours are read, BLIND_ROUND1 lesson 2)",
+   "novelty": 8,
+   "difficulty": 8,
+   "centre_verb": "hold four at once",
+   "new_interaction": "simultaneous_four_and_clock_change",
+   "proof": "four_hours.sol (to write)",
+   "designer": "this package",
+   "slice": false,
+   "breaks_loop": "four routines at once; the reward is a picture of the town, not one person"
+  },
+  {
+   "id": "M6",
+   "household": "nebahat",
+   "count": "core",
+   "act": "III",
+   "date": "2004-11-13",
+   "title_tr": "Feride'nin Fenerleri",
+   "title_en": "Feride's Lamps",
+   "trick_en": "His pencil plan names five hours; the town's numerals tell you whose door each hour is fetched from (the noon one is yours to strike), and from the tower the five lamps turn out to be a pattern of seams.",
+   "trick_tr": "Kalem planı beş saat yazar; kasabanın rakamları her saatin kimin kapısından alınacağını söyler (öğlekini sen yakarsın); kuleden bakınca beş fener bir dikiş deseni çıkar.",
+   "core_trick": "read_the_dial_as_the_town",
+   "rule_family": "R2.2",
+   "rules": [
+    "R03",
+    "R12",
+    "R20",
+    "R26"
+   ],
+   "routine": "the neighbours offering their own fires",
+   "twists": "every earlier morning used one household's hour; here the whole dial is the key, and the households you healed are the sources (the dark ones' doors stay shut)",
+   "novelty": 7,
+   "difficulty": 3,
+   "centre_verb": "fetch from the town",
+   "new_interaction": "town_as_sources",
+   "proof": "feride_lamps.sol (to write)",
+   "designer": "lead (SAATLI) / this package",
+   "slice": true,
+   "breaks_loop": "no routine is watched; the hours come from the plan and the dial, and the shade is the whole square at dusk"
+  },
+  {
+   "id": "S1",
+   "household": "hilmi",
+   "count": "stretch",
+   "act": "II",
+   "date": "2004-10-21",
+   "title_tr": "Hah!",
+   "title_en": "Hah!",
+   "trick_en": "Beat his wife's dawn habit at his own bench by bringing a nearer lamp lit at seven in the evening, before she comes for him at eleven.",
+   "trick_tr": "Karısının şafak alışkanlığını kendi bankında yen: akşam yedide yakılmış daha yakın bir lambayı, kadın onu on birde almaya gelmeden getir.",
+   "core_trick": "beat_a_habit_with_a_nearer_lamp",
+   "rule_family": "R5.2",
+   "rules": [
+    "R17",
+    "R22",
+    "R02"
+   ],
+   "routine": "Fatma's 11:00 walk",
+   "twists": "M4's nearer-wins, used to WIN rather than to split",
+   "novelty": 5,
+   "difficulty": 4,
+   "centre_verb": "bring a nearer lamp",
+   "new_interaction": "anchor_per_entry",
+   "proof": "hilmi_morning.sol (to write)",
+   "designer": "this package",
+   "slice": false,
+   "breaks_loop": "the deadline is a person's walk, not the sky"
+  },
+  {
+   "id": "S2",
+   "household": "saniye",
+   "count": "stretch",
+   "act": "III",
+   "date": "2004-11-03",
+   "title_tr": "İlk Sayfa",
+   "title_en": "The First Page",
+   "trick_en": "Let her light her own lamp, then give it your hour: rekindled, her own flame keeps the night of the page.",
+   "trick_tr": "Lambasını kendisi yaksın, sonra ona senin saatini ver: yeniden yakılan kendi alevi sayfanın gecesini tutar.",
+   "core_trick": "rekindle_their_own_flame",
+   "rule_family": "R1.4",
+   "rules": [
+    "R03",
+    "R17"
+   ],
+   "routine": "her 13:00 spirit lamp",
+   "twists": "every earlier morning fought a person's flame; here you let it be lit and change its hour",
+   "novelty": 7,
+   "difficulty": 6,
+   "centre_verb": "rekindle theirs",
+   "new_interaction": "rekindle_routine_flame",
+   "proof": "saniye_morning.sol (to write)",
+   "designer": "this package",
+   "slice": false,
+   "breaks_loop": "her routine is used, not avoided"
+  }
+ ],
+ "evenings": [
+  {
+   "id": "E01",
+   "date": "2004-10-07",
+   "day": 2,
+   "act": "I",
+   "count": "core",
+   "household": "rahmi",
+   "title_tr": "Açlık",
+   "title_en": "Hunger",
+   "walkers": [
+    "rahmi (station on the roof)",
+    "cevdet (short loop, seen at 21:00)"
+   ],
+   "centrepiece": "HUNGER_ROOF",
+   "centrepiece_en": "the roof line's light is swallowed: climb in the dark between gulps with an hour fetched from the other side of the sky",
+   "combos": [
+    "evening_fire_danger",
+    "carry_morning_hour",
+    "hunger_gulp"
+   ],
+   "verb_test": "this evening I had to fetch the baker's four o'clock from the other side of the sky and carry it up a roof whose lamps he kept swallowing",
+   "minutes": 25,
+   "set_pieces": [
+    {
+     "name": "the first climb (stair, awning, roof, chimney ring)",
+     "s": 90
+    }
+   ],
+   "lanes": [
+    {
+     "name": "workshop to bakery stair",
+     "s": 25
+    }
+   ],
+   "escort_m": 0,
+   "taught_after_sunset": "18:45",
+   "first_meeting": true
+  },
+  {
+   "id": "E02",
+   "date": "2004-10-08",
+   "day": 3,
+   "act": "I",
+   "count": "core",
+   "household": "rahmi",
+   "title_tr": "Merdivenden İniş",
+   "title_en": "Down the Stair",
+   "walkers": [
+    "rahmi (calmed, follows)",
+    "cevdet (short loop passes the square, reaches for nothing: her fire is morning)"
+   ],
+   "centrepiece": "LEAD_DAWN",
+   "centrepiece_en": "bring him down the outside stair into his own room and hold the night into a dawn the sky will not show",
+   "combos": [
+    "escort",
+    "dawn_island",
+    "morning_fire_is_safe"
+   ],
+   "verb_test": "this evening I had to walk a frightening thing down a stair and through a door, then turn the sky toward a dawn it would not let me see",
+   "minutes": 20,
+   "set_pieces": [],
+   "lanes": [
+    {
+     "name": "outside stair down (escort)",
+     "s": 20
+    }
+   ],
+   "escort_m": 28,
+   "escort_events": [
+    "stair",
+    "side door",
+    "Sevim's pool"
+   ]
+  },
+  {
+   "id": "E03",
+   "date": "2004-10-09",
+   "day": 4,
+   "act": "I",
+   "count": "core",
+   "household": "cevdet",
+   "title_tr": "Sarılma",
+   "title_en": "The Wrap",
+   "walkers": [
+    "cevdet (short loop: his door to the workshop door)"
+   ],
+   "centrepiece": "WRAP_OWN_GIFT",
+   "centrepiece_en": "the rose you gave his lamp this morning holds him: take your own gift back to free him",
+   "combos": [
+    "wrap",
+    "morning_choice_has_a_night_cost"
+   ],
+   "verb_test": "this evening I had to undo the light I had given his lamp that morning before he would let me near",
+   "minutes": 8,
+   "set_pieces": [],
+   "lanes": [
+    {
+     "name": "grocer's awning arm and sign bracket",
+     "s": 25
+    }
+   ],
+   "escort_m": 0,
+   "first_meeting": true,
+   "taught_after_sunset": "18:45"
+  },
+  {
+   "id": "E04",
+   "date": "2004-10-09",
+   "day": 4,
+   "act": "I",
+   "count": "core",
+   "household": "cevdet",
+   "title_tr": "Gece Defteri (gece)",
+   "title_en": "The Night Ledger (night)",
+   "walkers": [
+    "meliha (down her stair 20:30-22:30, drapes)",
+    "cevdet's sleepwalker (his morning half)"
+   ],
+   "centrepiece": "SLEEPER_VS_DRAPE",
+   "centrepiece_en": "keep a sleepwalker's ground lit while another person's night half drapes your lamps",
+   "combos": [
+    "two_wants_crossing",
+    "midnight_mixed",
+    "drape_first_seen"
+   ],
+   "verb_test": "this night I had to keep three lamps alive for a sleepwalking man while a girl with a bundle covered them one by one",
+   "minutes": 15,
+   "set_pieces": [],
+   "lanes": [
+    {
+     "name": "sign bracket to bracket x 24 and back (lift the cloth, twice)",
+     "s": 22
+    }
+   ],
+   "escort_m": 0,
+   "morning_puzzle": "M2"
+  },
+  {
+   "id": "E05",
+   "date": "2004-10-10",
+   "day": 5,
+   "act": "I",
+   "count": "core",
+   "household": "cevdet",
+   "kind": "quiet",
+   "title_tr": "Pazar Dolmuşu",
+   "title_en": "The Sunday Dolmuş",
+   "walkers": [
+    "cevdet (the full round, six doors)",
+    "meliha (20:30-22:30)"
+   ],
+   "centrepiece": "QUIET_BUS",
+   "centrepiece_en": "an authored walk-and-look evening: the 19:30 dolmuş opens its door and she does not get on; the collector's round can be watched, door by door, in the book's order",
+   "combos": [
+    "want_on_a_timetable"
+   ],
+   "verb_test": "this evening I had to decide whether to get on a bus, and then I followed a man's round from door to door to see where he stops",
+   "minutes": 10,
+   "set_pieces": [],
+   "lanes": [],
+   "escort_m": 0,
+   "authored_walk_and_look": true
+  },
+  {
+   "id": "E06",
+   "date": "2004-10-12",
+   "day": 7,
+   "act": "I",
+   "count": "core",
+   "household": "cevdet",
+   "title_tr": "Pusu (yedisi)",
+   "title_en": "The Ambush (the seventh day)",
+   "walkers": [
+    "cevdet (round)",
+    "meliha (from 20:30)"
+   ],
+   "centrepiece": "AMBUSH_CELL",
+   "centrepiece_en": "be at his next door before him with exactly eight o'clock on the pole, laid the morning before; seven o'clock is the same colour and fails",
+   "combos": [
+    "plan_day_ahead",
+    "near_miss",
+    "gurup_seam_turned_back"
+   ],
+   "verb_test": "this evening I had to be at his next door before him, with exactly eight o'clock on the pole, not seven",
+   "minutes": 20,
+   "set_pieces": [
+    {
+     "name": "the ambush from the bracket port",
+     "s": 60
+    }
+   ],
+   "lanes": [
+    {
+     "name": "the round's doors (upper line over the awnings)",
+     "s": 35
+    }
+   ],
+   "escort_m": 30,
+   "escort_events": [
+    "lokma tables",
+    "the girl far up the street (sighting 2)"
+   ]
+  },
+  {
+   "id": "E07",
+   "date": "2004-10-13",
+   "day": 8,
+   "act": "I",
+   "count": "core",
+   "household": "hayri",
+   "title_tr": "Devriye",
+   "title_en": "The Patrol",
+   "walkers": [
+    "hayri (patrol, 23:30-01:30)",
+    "meliha's cloths still on the street lamps from 21:00 (she is at her landing)"
+   ],
+   "centrepiece": "PATROL_CAPS_X_DRAPE",
+   "centrepiece_en": "his stick's tap caps any fire on your pole within three metres, and the lamps you would relight from are still under her white cloths: move between the taps, or lift a cloth before you need it",
+   "combos": [
+    "patrol_caps",
+    "stake_made_real",
+    "two_wants_across_hours"
+   ],
+   "verb_test": "this night I had to keep my fire between the taps of an old man's stick, because every lamp to relight from was under a white cloth",
+   "minutes": 10,
+   "set_pieces": [],
+   "lanes": [
+    {
+     "name": "the arch to the square (between taps)",
+     "s": 30
+    }
+   ],
+   "escort_m": 0,
+   "first_meeting": true,
+   "taught_after_sunset": "23:30"
+  },
+  {
+   "id": "E08",
+   "date": "2004-10-14",
+   "day": 9,
+   "act": "I",
+   "count": "core",
+   "household": "hayri",
+   "title_tr": "Düdük",
+   "title_en": "The Whistle",
+   "walkers": [
+    "hayri (patrol; whistle station at the bus stop)",
+    "the first sahur drum, far off (night 14/15)"
+   ],
+   "centrepiece": "RACE_SILENCE",
+   "centrepiece_en": "reach the bus stop before his round does and lift him in four seconds of silence, then walk him the whole street home through the doors he bolted",
+   "combos": [
+    "race_to_a_station",
+    "silence",
+    "whole_houses_let_pass",
+    "unbolt_while_leading"
+   ],
+   "verb_test": "this night I had to race an old man's round to the bus stop, lift him in the silence, and walk him the whole street home through the doors he had bolted",
+   "minutes": 20,
+   "set_pieces": [
+    {
+     "name": "the race to the whistle (upper street)",
+     "s": 120
+    }
+   ],
+   "lanes": [
+    {
+     "name": "fountain steps vault",
+     "s": 25
+    }
+   ],
+   "escort_m": 108,
+   "escort_events": [
+    "the broken step x 58 (he stops 4 s: authored look)",
+    "first bolted door (unbolt: 30 m saved)",
+    "Rahmi's lavender door (his pool lets him pass)",
+    "second bolted door",
+    "Cevdet's 20:00 door (passes)"
+   ]
+  },
+  {
+   "id": "E09",
+   "date": "2004-10-19",
+   "day": 14,
+   "act": "II",
+   "count": "core",
+   "household": "meliha",
+   "title_tr": "İftardan Sonra",
+   "title_en": "After the Fast Is Broken",
+   "walkers": [
+    "meliha (20:30-22:30)",
+    "the crowd home from the night prayer (the living)",
+    "ismail stands at the shutter from 01:30 (later)"
+   ],
+   "centrepiece": "WHITE_STREET_LEAD",
+   "centrepiece_en": "catch her while a healed neighbour's door holds her six seconds, then lead her home through a crowded street that goes white behind you",
+   "combos": [
+    "pin_as_ambush",
+    "crowd_after_iftar",
+    "follower_kills_light"
+   ],
+   "verb_test": "this evening I had to catch her while a healed neighbour's door held her, then walk her home through a street full of people as every lamp behind us went white",
+   "minutes": 13,
+   "set_pieces": [
+    {
+     "name": "the upper line relights the white street (optional, one breath)",
+     "s": 70
+    }
+   ],
+   "lanes": [
+    {
+     "name": "the arch to the tea house over the crowd",
+     "s": 30
+    }
+   ],
+   "escort_m": 95,
+   "escort_events": [
+    "the crowd parts at the tea house",
+    "Rahmi's door pins nothing (she is calmed)",
+    "the girl's braid at the bench (sighting 3, from the landing)",
+    "choice: relight from the upper line or walk on in the cloths",
+    "her stair over the nav graph"
+   ]
+  },
+  {
+   "id": "E10",
+   "date": "2004-10-24",
+   "day": 19,
+   "act": "II",
+   "count": "core",
+   "household": "ismail",
+   "title_tr": "Sahur",
+   "title_en": "Before Dawn, in Ramadan",
+   "walkers": [
+    "ismail (from 01:30, speed)",
+    "the sahur drum and Hayri's lantern (the living, 02:45-03:15)",
+    "if Meliha is not yet whole: her loop was cut at x 38 by the day lamps laid for his forks"
+   ],
+   "centrepiece": "SPEED_FORKS",
+   "centrepiece_en": "drop on the fastest of them from a shop sign before he turns on you, then shut every short way home he knows with this morning's light so he walks past the door he hates",
+   "combos": [
+    "speed_early_turn",
+    "reverse_lead_forks",
+    "sahur_drum_living",
+    "order_dependent_crossing"
+   ],
+   "verb_test": "this night I had to drop on the fastest of them from a shop sign, and then shut every short way home he knew, so he had to walk past the door he hated",
+   "minutes": 13,
+   "set_pieces": [
+    {
+     "name": "the drop from the GÜVEN sign bracket",
+     "s": 60
+    }
+   ],
+   "lanes": [
+    {
+     "name": "Damlar roofs (built for Hayri)",
+     "s": 35
+    }
+   ],
+   "escort_m": 26,
+   "escort_events": [
+    "the wall-top fork",
+    "Kemal's plank fork",
+    "the roof-door fork",
+    "the grocer's door: Cevdet writing at his counter (sahur)"
+   ]
+  },
+  {
+   "id": "EH",
+   "date": "2004-10-21",
+   "day": 16,
+   "act": "II",
+   "count": "stretch",
+   "household": "hilmi",
+   "title_tr": "Kol Kola",
+   "title_en": "Arm in Arm",
+   "walkers": [
+    "hilmi (no verb)",
+    "Fatma carrying her lamp (the living)"
+   ],
+   "centrepiece": "LED_BY_ANOTHER",
+   "centrepiece_en": "you do not lead: his wife's carried lamp does, and you clear the street ahead of her",
+   "combos": [
+    "lead_by_a_living_person",
+    "first_rain"
+   ],
+   "verb_test": "this evening I had to clear the way for an old woman's lamp, because he would follow only her",
+   "minutes": 13,
+   "set_pieces": [],
+   "lanes": [
+    {
+     "name": "the station road",
+     "s": 30
+    }
+   ],
+   "escort_m": 40
+  },
+  {
+   "id": "E11",
+   "date": "2004-10-31",
+   "day": 26,
+   "act": "III",
+   "count": "town",
+   "household": "town",
+   "title_tr": "Saatler Geri",
+   "title_en": "The Clocks Go Back",
+   "walkers": [
+    "from this night the dark households' figures walk (Kevser 21:30-23:30, Selahattin & Gülten 22:30-00:30, Kemal 02:30-04:30; at six also Hilmi and Saniye)",
+    "the girl at 05:17 (cannot be lifted)"
+   ],
+   "centrepiece": "BELFRY_CHASE",
+   "centrepiece_en": "climb the stopped tower past a town setting its clocks back by hand, and run down to a figure your pole cannot lift",
+   "combos": [
+    "unliftable_checkswing",
+    "dark_figures_walk",
+    "windows_leap_an_hour"
+   ],
+   "verb_test": "this night I had to climb the stopped tower past people turning their clocks back, and then run down to a girl my pole would not touch",
+   "minutes": 15,
+   "set_pieces": [
+    {
+     "name": "the tower climb to the belfry",
+     "s": 90
+    }
+   ],
+   "lanes": [
+    {
+     "name": "the run down to the bus stop",
+     "s": 40
+    }
+   ],
+   "escort_m": 0,
+   "first_meeting": true,
+   "taught_after_sunset": "05:17 (night)"
+  },
+  {
+   "id": "E12",
+   "date": "2004-11-04",
+   "day": 30,
+   "act": "III",
+   "count": "town",
+   "household": "town",
+   "title_tr": "Elektrik Kesildi",
+   "title_en": "The Power Goes Out",
+   "walkers": [
+    "the dark households' figures (cannot be calmed: the cloth lifts to the shoulders and falls back)",
+    "the girl at 17:17 (blue door to the bus stop)"
+   ],
+   "centrepiece": "OUTAGE_ONLY_FLAMES",
+   "centrepiece_en": "the street lights die: only flames show the iron; the healed houses come out with their own fires at their own hours, lit islands that pin the unhealed, and you light the dead lamps of his round to see your way",
+   "combos": [
+    "outage_only_flames",
+    "town_lights_its_own_fires",
+    "girl_1717_walk",
+    "pins_as_cover"
+   ],
+   "verb_test": "this evening I had to light my own way through a town with no electricity, from one neighbour's fire to the next, while the ones who are not healed walked between them",
+   "minutes": 15,
+   "set_pieces": [
+    {
+     "name": "his round relit in the dark (upper line)",
+     "s": 100
+    }
+   ],
+   "lanes": [
+    {
+     "name": "fountain steps to the square by candlelight",
+     "s": 30
+    }
+   ],
+   "escort_m": 0,
+   "taught_after_sunset": "17:40"
+  },
+  {
+   "id": "ES",
+   "date": "2004-11-03",
+   "day": 29,
+   "act": "III",
+   "count": "stretch",
+   "household": "saniye",
+   "title_tr": "Işık ve Karanlık",
+   "title_en": "Light and Dark",
+   "walkers": [
+    "saniye (freeze: moves only in darkness)",
+    "her sleepwalker (moves only in light)"
+   ],
+   "centrepiece": "LIGHT_FOR_ONE_DARK_FOR_OTHER",
+   "centrepiece_en": "lead one half by putting lights out and the other by lighting them, on the same yard",
+   "combos": [
+    "put_light_out_as_play",
+    "two_halves_opposed"
+   ],
+   "verb_test": "this night I had to put out the lights I had lit so one half could walk, and light them again for the other",
+   "minutes": 15,
+   "set_pieces": [
+    {
+     "name": "the yard by the fountain",
+     "s": 80
+    }
+   ],
+   "lanes": [],
+   "escort_m": 20
+  },
+  {
+   "id": "E13",
+   "date": "2004-11-13",
+   "day": 39,
+   "act": "III",
+   "count": "core",
+   "household": "nebahat",
+   "title_tr": "Son Koşu",
+   "title_en": "The Last Run",
+   "walkers": [
+    "the dark households' figures (pinned by the healed houses)",
+    "the girl on the child's stool (not walking)"
+   ],
+   "centrepiece": "LAST_RUN",
+   "centrepiece_en": "his round up and down in one breath with his own hour on the pole, the healed houses pinning the unhealed for you; then his lantern, with your own breath (FINALE, signed)",
+   "combos": [
+    "the_town_plays_with_her",
+    "one_breath_whole_street",
+    "held_breath_out"
+   ],
+   "verb_test": "this evening I had to run his whole round in one breath with his own hour on the pole, and then put his lantern out with my own breath",
+   "minutes": 15,
+   "set_pieces": [
+    {
+     "name": "Son Tur reversed (FINALE 39.5)",
+     "s": 150
+    }
+   ],
+   "lanes": [],
+   "escort_m": 0,
+   "signed_elsewhere": "saatli/FINALE.md 39.5-39.6"
+  }
+ ],
+ "seams": [
+  {
+   "id": "rahmi",
+   "count": "core",
+   "order_six": 1,
+   "order_eight": 1,
+   "date": "2004-10-08",
+   "window": "tan",
+   "m": {
+    "what": "Lokum 04:00 settled on the trough-1 disc",
+    "source": "lokum",
+    "x": 96.0,
+    "y": 0.55,
+    "r": 3.0,
+    "h": "04:00",
+    "room": "kneading"
+   },
+   "e": {
+    "what": "Sevim's lamp 03:00 (fixed) on the trough-2 shelf",
+    "source": "fixed_flame",
+    "x": 98.2,
+    "y": 1.6,
+    "r": 1.5,
+    "h": "03:00",
+    "room": "kneading"
+   },
+   "threshold": {
+    "type": "interior_between_troughs",
+    "x": 97.1,
+    "y": 0.0
+   },
+   "floor_y": 0.0,
+   "shaded": "interior",
+   "arrival": "led",
+   "arrival_en": "led down the outside stair, across the square, through the propped side door",
+   "turn": "forward_to_tooth",
+   "lead_in": "19:40",
+   "hands": "lays Sevim's apron over trough 2",
+   "new_for_hands": "the first act: lay a thing where it always hung"
+  },
+  {
+   "id": "cevdet",
+   "count": "core",
+   "order_six": 2,
+   "order_eight": 2,
+   "date": "2004-10-12",
+   "window": "gurup",
+   "m": {
+    "what": "his shop door lamp 08:00 (lit after the calming, so it cannot wrap)",
+    "source": "house_lamp",
+    "x": 20.6,
+    "y": 2.2,
+    "r": 2.5,
+    "h": "08:00",
+    "room": "outdoors"
+   },
+   "e": {
+    "what": "street bracket x 24 relit 20:00 (copied from Lokum)",
+    "source": "street_bracket",
+    "x": 24.0,
+    "y": 2.2,
+    "r": 2.5,
+    "h": "20:00",
+    "room": "outdoors"
+   },
+   "threshold": {
+    "type": "street_step",
+    "x": 21.8,
+    "y": 0.0
+   },
+   "floor_y": 0.0,
+   "shaded": false,
+   "arrival": "ambushed_then_led",
+   "arrival_en": "waylaid at a door read from the book, then led along the street",
+   "turn": "back_past_sunset",
+   "lead_in": "20:40",
+   "hands": "lays the coins of her own 1989 line on the open book",
+   "new_for_hands": "count out money, coin by coin"
+  },
+  {
+   "id": "hayri",
+   "count": "core",
+   "order_six": 3,
+   "order_eight": 3,
+   "date": "2004-10-15",
+   "window": "tan",
+   "m": {
+    "what": "Lokum 12:00 settled on the tower-gate disc",
+    "source": "lokum",
+    "x": 113.5,
+    "y": 0.55,
+    "r": 3.0,
+    "h": "12:00",
+    "room": "outdoors"
+   },
+   "e": {
+    "what": "his own lantern 00:00 hung on the dawn hook",
+    "source": "carried_lantern",
+    "x": 115.0,
+    "y": 2.0,
+    "r": 2.5,
+    "h": "00:00",
+    "room": "outdoors"
+   },
+   "threshold": {
+    "type": "public_gate",
+    "x": 113.9,
+    "y": 0.0
+   },
+   "floor_y": 0.0,
+   "shaded": false,
+   "arrival": "chased_then_led",
+   "arrival_en": "raced to a station and lifted in silence, then the longest lead",
+   "turn": "forward_to_tooth",
+   "lead_in": "01:20",
+   "hands": "lays the Prague coat over the sleeping man's shoulders",
+   "new_for_hands": "dress a sleeping man"
+  },
+  {
+   "id": "meliha",
+   "count": "core",
+   "order_six": 4,
+   "order_eight": 5,
+   "date": "2004-10-19",
+   "window": "gurup",
+   "m": {
+    "what": "her landing door lamp 09:00",
+    "source": "house_lamp",
+    "x": 25.6,
+    "y": 7.6,
+    "r": 2.5,
+    "h": "09:00",
+    "room": "outdoors"
+   },
+   "e": {
+    "what": "Lokum 21:00 on the top-step disc (carried up, kindled there)",
+    "source": "lokum",
+    "x": 24.6,
+    "y": 6.15,
+    "r": 3.0,
+    "h": "21:00",
+    "room": "outdoors"
+   },
+   "threshold": {
+    "type": "landing",
+    "x": 25.0,
+    "y": 5.6
+   },
+   "floor_y": 5.6,
+   "shaded": false,
+   "arrival": "led",
+   "arrival_en": "led home 95 m while she drapes every lamp she passes",
+   "turn": "back_past_sunset",
+   "lead_in": "21:40",
+   "hands": "lifts the dress from the chest and lays it in her arms",
+   "new_for_hands": "give a heavy thing into another's arms"
+  },
+  {
+   "id": "ismail",
+   "count": "core",
+   "order_six": 5,
+   "order_eight": 6,
+   "date": "2004-10-24",
+   "window": "gurup",
+   "m": {
+    "what": "his landing lamp 14:00 (above)",
+    "source": "house_lamp",
+    "x": 44.6,
+    "y": 7.4,
+    "r": 2.5,
+    "h": "14:00",
+    "room": "outdoors"
+   },
+   "e": {
+    "what": "street bracket x 44 relit 02:00 (below)",
+    "source": "street_bracket",
+    "x": 44.0,
+    "y": 2.2,
+    "r": 2.5,
+    "h": "02:00",
+    "room": "outdoors"
+   },
+   "threshold": {
+    "type": "stair_vertical",
+    "x": 44.0,
+    "y": 5.4
+   },
+   "floor_y": 4.2,
+   "stand_floor_y": 2.6,
+   "shaded": false,
+   "arrival": "reverse_led",
+   "arrival_en": "follows her pole but takes its own forks: she shapes the ways with day light",
+   "turn": "back_past_sunset",
+   "lead_in": "03:20",
+   "hands": "lays Halil's 1946 receipt on his top step",
+   "new_for_hands": "leave a paper and step back (he does not take it from her)",
+   "fix": {
+    "m": {
+     "what": "his landing lamp 14:00, port lowered to the stair-head bracket (44.4, 6.9)",
+     "source": "house_lamp",
+     "x": 44.4,
+     "y": 6.9,
+     "r": 2.5,
+     "h": "14:00",
+     "room": "outdoors"
+    },
+    "stand_floor_y": 3.4,
+    "why": "as signed, the two pools miss each other by 0.23 m (5.23 m apart, reaches 2.5 + 2.5), and a vertical seam can never sit within 1.0 m of a threshold on the top landing; fix: lower the landing lamp's port to the stair-head bracket (44.4, 6.9), move the threshold anchor to the stair's half-landing (44.0, 3.4) and his crate-mending to the steps just above it; the figure stands on the half-landing, he sits two steps up",
+    "threshold": {
+     "type": "stair_vertical",
+     "x": 44.0,
+     "y": 3.4
+    }
+   }
+  },
+  {
+   "id": "nebahat",
+   "count": "core",
+   "order_six": 6,
+   "order_eight": 8,
+   "date": "2004-11-13",
+   "window": "gurup_second_half",
+   "m": {
+    "what": "Lokum 07:00 on the jamb disc",
+    "source": "lokum",
+    "x": 106.9,
+    "y": 0.55,
+    "r": 3.0,
+    "h": "07:00",
+    "room": "outdoors"
+   },
+   "e": {
+    "what": "his lantern 18:47 (fixed)",
+    "source": "fixed_flame",
+    "x": 104.6,
+    "y": 2.4,
+    "r": 2.5,
+    "h": "18:47",
+    "room": "outdoors"
+   },
+   "threshold": {
+    "type": "doorway_to_window",
+    "x": 106.0,
+    "y": 0.0
+   },
+   "floor_y": 0.0,
+   "shaded": true,
+   "karalti": false,
+   "arrival": "comes_on_its_own",
+   "arrival_en": "no figure: her evening soul is the woman at the window in his lantern's pool",
+   "turn": "none_after_clock_change",
+   "lead_in": "16:50",
+   "hands": "fills his lantern from her oil can",
+   "new_for_hands": "do her daily act for her",
+   "gate_note": "V30 must FAIL before 31 Oct (the lantern goes quiet inside the window) and pass on 13 Nov"
+  },
+  {
+   "id": "lale",
+   "count": "core",
+   "order_six": 7,
+   "order_eight": 9,
+   "date": "2004-11-14",
+   "window": "real_sunrise",
+   "m": {
+    "what": "the real sun clearing the ridge (no flame)",
+    "source": "the_sun"
+   },
+   "e": {
+    "what": "none: the girl of 05:17",
+    "source": "none"
+   },
+   "threshold": {
+    "type": "bus_step",
+    "x": 0.5,
+    "y": 0.0
+   },
+   "floor_y": 0.0,
+   "shaded": false,
+   "karalti": "unliftable",
+   "arrival": "comes_on_its_own",
+   "arrival_en": "she steps out of the blue door at 04:40 and sits at the bus stop",
+   "turn": "winding_drives_dawn",
+   "hands": "winds the clock, 42 turns, held",
+   "new_for_hands": "a held, slow input that moves the sky",
+   "model": false
+  },
+  {
+   "id": "hilmi",
+   "count": "stretch",
+   "order_six": null,
+   "order_eight": 4,
+   "date": "2004-10-21",
+   "window": "gurup_second_half",
+   "m": {
+    "what": "Fatma's carried lamp 06:00 (walking, then stopped)",
+    "source": "person_carried_lamp"
+   },
+   "e": {
+    "what": "their door lamp 17:00 (shaded)",
+    "source": "house_lamp"
+   },
+   "threshold": {
+    "type": "street_step",
+    "x": 13.0,
+    "y": 0.0
+   },
+   "floor_y": 0.0,
+   "shaded": true,
+   "arrival": "led_by_another",
+   "arrival_en": "led by his wife's lamp, not by Lale",
+   "turn": "back_past_sunset",
+   "hands": "gives Sabri's dice into his palm",
+   "new_for_hands": "put a small thing into a hand",
+   "model": false
+  },
+  {
+   "id": "saniye",
+   "count": "stretch",
+   "order_six": null,
+   "order_eight": 7,
+   "date": "2004-11-03",
+   "window": "tan",
+   "m": {
+    "what": "her lantern 13:00 carried by her sleepwalker",
+    "source": "person_carried_lamp"
+   },
+   "e": {
+    "what": "street bracket 01:00",
+    "source": "street_bracket"
+   },
+   "threshold": {
+    "type": "yard",
+    "x": 50.0,
+    "y": 0.0
+   },
+   "floor_y": 0.0,
+   "shaded": false,
+   "arrival": "led_by_darkness",
+   "arrival_en": "led by darkness (freeze); the seam forms around it",
+   "turn": "forward_to_tooth",
+   "hands": "lays her fob watch in the sleepwalker's palm",
+   "new_for_hands": "give away her own watch",
+   "model": false
+  },
+  {
+   "id": "kemal_kevser",
+   "count": "dark",
+   "order_six": null,
+   "order_eight": null,
+   "date": null,
+   "window": "gurup",
+   "m": {
+    "source": "house_lamp"
+   },
+   "e": {
+    "source": "house_lamp"
+   },
+   "threshold": {
+    "type": "cross_wall"
+   },
+   "arrival": "two_figures_met",
+   "turn": "back_past_sunset",
+   "hands": "(update)",
+   "new_for_hands": "a seam across a wall",
+   "model": false
+  },
+  {
+   "id": "selahattin_gulten",
+   "count": "dark",
+   "order_six": null,
+   "order_eight": null,
+   "date": null,
+   "window": "gurup",
+   "m": {
+    "source": "house_lamp"
+   },
+   "e": {
+    "source": "house_lamp"
+   },
+   "threshold": {
+    "type": "teahouse_step"
+   },
+   "arrival": "waits",
+   "turn": "back_past_sunset",
+   "hands": "(update)",
+   "new_for_hands": "(update)",
+   "model": false
+  }
+ ],
+ "clues": [
+  {
+   "household": "rahmi",
+   "count": "core",
+   "cell": [
+    "04:00",
+    "04:45"
+   ],
+   "numeral": 4,
+   "evening_on": "2004-10-07",
+   "items": [
+    {
+     "id": "rahmi.window",
+     "kind": "routine_seen",
+     "what": "the kneading-room window lit and the double thud of dough at 05:17 on the first morning",
+     "met": "2004-10-07 05:17, Son Tur crosses the square",
+     "distance_m": 14,
+     "journal_tr": "Fırının penceresi şafaktan önce yanıyordu; içeride hamur yoğruluyordu.",
+     "journal_en": "The bakery window was lit before dawn; someone inside was kneading."
+    },
+    {
+     "id": "rahmi.alarm",
+     "kind": "object_voiced",
+     "what": "his page: the alarm clock that rings 'at four in the morning and at four in the afternoon'",
+     "met": "2004-10-07 13:00, walking back from the plate",
+     "distance_m": 0,
+     "journal_tr": "Sayfasında bir çalar saat: 'sabah dörtte de çalar, ikindi dörtte de'.",
+     "journal_en": "On his page, an alarm clock: 'it rings at four in the morning and at four in the afternoon'."
+    },
+    {
+     "id": "rahmi.crown",
+     "kind": "crown_numeral",
+     "what": "after civil dusk his door lamp's tin crown throws IV on the wall above the bakery door",
+     "met": "2004-10-07 19:15, the square",
+     "distance_m": 9,
+     "journal_tr": "Fırın kapısının üstünde duvara ışıktan bir IV düşüyor.",
+     "journal_en": "Above the bakery door, an IV of light falls on the wall."
+    }
+   ]
+  },
+  {
+   "household": "cevdet",
+   "count": "core",
+   "cell": [
+    "08:00",
+    "08:30"
+   ],
+   "numeral": 8,
+   "evening_on": "2004-10-09",
+   "items": [
+    {
+     "id": "cevdet.shutter",
+     "kind": "routine_seen",
+     "what": "the shutter cranked up on the step as the school bell up the hill rings",
+     "met": "2004-10-09 08:00, the grocer's step",
+     "distance_m": 5,
+     "journal_tr": "Bakkal kepengini kendi eliyle açıyor; yukarıda okul zili çalıyor.",
+     "journal_en": "The grocer cranks his shutter up himself; up the hill the school bell rings."
+    },
+    {
+     "id": "cevdet.pips",
+     "kind": "sound",
+     "what": "the radio on the shelf gives the hour's pips as he opens the book and shuts it",
+     "met": "2004-10-09 08:00, inside the shop",
+     "distance_m": 4,
+     "journal_tr": "Defteri açıp kapatırken raftaki radyo saat başı sinyalini verdi.",
+     "journal_en": "As he opened the book and shut it, the radio on the shelf gave the hour's pips."
+    },
+    {
+     "id": "cevdet.crown",
+     "kind": "crown_numeral",
+     "what": "the cold door lamp: VIII pierced in its tin crown, readable by day from the step",
+     "met": "2004-10-09 13:00, the plate",
+     "distance_m": 2,
+     "journal_tr": "Sönük kapı fenerinin tacında delik delik bir VIII.",
+     "journal_en": "In the crown of the cold door lamp, a VIII of pierced holes."
+    }
+   ]
+  },
+  {
+   "household": "hayri",
+   "count": "core",
+   "cell": [
+    "12:00",
+    "12:45"
+   ],
+   "numeral": 12,
+   "evening_on": "2004-10-13",
+   "items": [
+    {
+     "id": "hayri.bench",
+     "kind": "routine_seen",
+     "what": "asleep upright on the tower bench, his shadow short and flat on the wall behind him",
+     "met": "2004-10-13 midday, the square",
+     "distance_m": 8,
+     "journal_tr": "Kule bankında oturarak uyuyor; gölgesi arkasındaki duvarda kısacık.",
+     "journal_en": "Asleep sitting up on the tower bench; his shadow very short on the wall behind him."
+    },
+    {
+     "id": "hayri.watch",
+     "kind": "routine_act",
+     "what": "before he sleeps he winds his whistle watch, under a plane tree whose shadow lies straight down at its foot",
+     "met": "2004-10-13 midday",
+     "distance_m": 6,
+     "journal_tr": "Uyumadan önce düdüklü saatini kuruyor; çınarın gölgesi tam dibine düşmüş.",
+     "journal_en": "Before he sleeps he winds his whistle watch; the plane tree's shadow lies right at its foot."
+    },
+    {
+     "id": "hayri.crown",
+     "kind": "crown_numeral",
+     "what": "the kiosk's brass lamp throws XII on the arch wall at night",
+     "met": "2004-10-13 night, the arch",
+     "distance_m": 6,
+     "journal_tr": "Kulübenin feneri kemer duvarına bir XII düşürüyor.",
+     "journal_en": "The kiosk's lamp throws an XII on the arch wall."
+    }
+   ]
+  },
+  {
+   "household": "meliha",
+   "count": "core",
+   "cell": [
+    "09:00",
+    "09:45"
+   ],
+   "numeral": 9,
+   "evening_on": "2004-10-18",
+   "items": [
+    {
+     "id": "meliha.treadle",
+     "kind": "sound",
+     "what": "the treadle starts above the grocer's as the shop's awning goes out",
+     "met": "Ramazan morning, the grocer's step",
+     "distance_m": 7,
+     "journal_tr": "Bakkalın tentesi açılırken yukarıda dikiş makinesinin pedalı başladı.",
+     "journal_en": "As the grocer's awning went out, a treadle started upstairs."
+    },
+    {
+     "id": "meliha.postman",
+     "kind": "routine_seen",
+     "what": "she leaves the treadle to watch the postman pass, a mouthful of pins, and goes back",
+     "met": "Ramazan morning, from the street",
+     "distance_m": 9,
+     "journal_tr": "Postacı geçerken pencereye çıkıyor, ağzında iğneler; sonra makineye dönüyor.",
+     "journal_en": "When the postman passes she comes to the window, pins in her mouth, then goes back to the machine."
+    },
+    {
+     "id": "meliha.crown",
+     "kind": "crown_numeral",
+     "what": "her landing lamp throws IX on the wall by her door",
+     "met": "Ramazan night, the landing",
+     "distance_m": 4,
+     "journal_tr": "Sahanlık fenerinin tacı kapının yanına bir IX düşürüyor.",
+     "journal_en": "Her landing lamp throws an IX beside her door."
+    }
+   ]
+  },
+  {
+   "household": "ismail",
+   "count": "core",
+   "cell": [
+    "14:00",
+    "14:45"
+   ],
+   "numeral": 2,
+   "evening_on": "2004-10-23",
+   "items": [
+    {
+     "id": "ismail.descent",
+     "kind": "routine_seen",
+     "what": "after mending crates at noon he comes down by the wall and the plank, never the street, in the full afternoon sun",
+     "met": "Ramazan afternoon, the street",
+     "distance_m": 10,
+     "journal_tr": "Öğle sonu sandıkları bitirince duvardan ve tahtadan iniyor, sokaktan hiç değil; güneş tepede.",
+     "journal_en": "After the crates he comes down by the wall and the plank, never the street; the sun high."
+    },
+    {
+     "id": "ismail.watch",
+     "kind": "stopped_clock",
+     "what": "Halil's pocket watch on the barn shelf, stopped with its hand on 2",
+     "met": "Ramazan morning, the tobacco barn",
+     "distance_m": 1,
+     "journal_tr": "Ambar rafında Halil'in cep saati; akrebi ikide durmuş.",
+     "journal_en": "On the barn shelf, Halil's pocket watch; its hand stopped at two."
+    },
+    {
+     "id": "ismail.crown",
+     "kind": "crown_numeral",
+     "what": "his landing lamp throws II on his barn wall",
+     "met": "Ramazan night, his stair",
+     "distance_m": 5,
+     "journal_tr": "Sahanlık feneri ambar duvarına bir II düşürüyor.",
+     "journal_en": "His landing lamp throws a II on the barn wall."
+    }
+   ]
+  },
+  {
+   "household": "nebahat",
+   "count": "core",
+   "cell": [
+    "07:00",
+    "07:45"
+   ],
+   "numeral": 7,
+   "evening_on": "2004-11-13",
+   "target": "the morning flame of her seam (she has no figure)",
+   "items": [
+    {
+     "id": "nebahat.lantern",
+     "kind": "routine_seen",
+     "what": "every morning she sweeps his step and fills his lantern as the bread queue forms",
+     "met": "every morning from 2004-10-08, his step",
+     "distance_m": 3,
+     "journal_tr": "Her sabah ekmek kuyruğu dizilirken basamağını süpürüp fenerini dolduruyor.",
+     "journal_en": "Every morning, as the bread queue forms, she sweeps his step and fills his lantern."
+    },
+    {
+     "id": "nebahat.lettuce",
+     "kind": "trace",
+     "what": "Lokum's lettuce left on the left of the step, fresh at the hour she comes down",
+     "met": "every morning",
+     "distance_m": 1,
+     "journal_tr": "Basamağın solunda Lokum'un marulu, hep aynı saatte taze.",
+     "journal_en": "Lokum's lettuce on the left of the step, fresh at the same hour each day."
+    },
+    {
+     "id": "nebahat.crown",
+     "kind": "crown_numeral",
+     "what": "her street door lamp throws VII on the wall beside his",
+     "met": "any night",
+     "distance_m": 4,
+     "journal_tr": "Kapı feneri onunkinin yanına bir VII düşürüyor.",
+     "journal_en": "Her door lamp throws a VII beside his."
+    }
+   ]
+  }
+ ]
+}

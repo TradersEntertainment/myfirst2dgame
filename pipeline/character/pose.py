@@ -21,6 +21,16 @@ This module reads those keys and adds a few optional ones, ignored by readers th
   "set":      [{"kind": "step", "size": [w, d, h], "at": [x, y, z]},
                {"kind": "tortoise", "at": [x, y], "yaw": deg}]
   "view":     {"yaw": deg}                                   the turn for its lit picture
+  "hands":    {"hand_r": {"palm": [x, y, z], "fingers": [x, y, z]}}   after the IK: turn the hand so that
+                                                             its palm faces / its fingers point along
+                                                             these FIGURE directions (either or both)
+  "fingers":  {"l": {...}, "r": {...}, "both": {...}}        finger joints, anatomical, solved per rig:
+              "spread": [index, middle, ring, pinky]         degrees about the palm normal, + = towards
+                                                             the little finger (a fan is -12, -4, 4, 12)
+              "curl":   [j1, j2, j3] or {"index": [...]}     flexion of a finger's three joints
+              "thumb":  {"spread": deg, "oppose": deg, "curl": [j2, j3]}
+  "use":      "strip" (default) | "cover" | "hand"           which sheet reads the file: the board's pose
+                                                             strip takes only "strip" poses
 
 Angles: a positive rx tips the top of a bone forward (towards -Y): a bow; a positive ry tips it
 towards her right (-X)... use the sign that reads in the picture; every pose is checked by eye.
@@ -47,13 +57,27 @@ def load(path):
     return p
 
 
-def load_all(folder=None):
+def load_all(folder=None, use='strip'):
+    """The pose files of a folder, by name. `use` picks a sheet: 'strip' (the board's pose strip: files
+    with no "use" key or "use": "strip"), 'cover', 'hand'; None returns every file."""
     folder = folder or common.POSES_DIR
     out = []
     for n in sorted(os.listdir(folder)):
         if n.endswith('.json'):
-            out.append(load(os.path.join(folder, n)))
+            p = load(os.path.join(folder, n))
+            if use is None or p.get('use', 'strip') == use:
+                out.append(p)
     return out
+
+
+def find(pose_id, folder=None):
+    """One pose by id, whatever sheet it is for; the package's own folder is the fallback when a
+    caller's folder (--poses) does not hold it. None when it is nowhere."""
+    for f in ([folder] if folder else []) + [common.POSES_DIR]:
+        for p in load_all(f, use=None):
+            if p.get('id') == pose_id:
+                return p
+    return None
 
 
 def _update():
@@ -252,6 +276,7 @@ def apply(F, pose, log):
 def _apply(F, pose, log):
     from . import stage
     stage.set_yaw(F, 0)
+    F.turn.location.z = 0.0          # IK targets are figure metres: never solve on a figure still lifted by an earlier pose
     reset(F)
     H = F.height
     k = H / float(pose.get('height_m', H))                 # poses scale with the figure's height
@@ -283,6 +308,11 @@ def _apply(F, pose, log):
                 _flat_foot(F, ik['bone'])
     for bone, rot in pose.get('after', []):
         turn(F, bone, rot)
+    for hand, want in pose.get('hands', {}).items():
+        if not orient_hand(F, hand, want.get('palm'), want.get('fingers')):
+            log.append('hands: %s could not be turned (no such hand on this rig)' % hand)
+    if pose.get('fingers'):
+        set_fingers(F, pose['fingers'], log)
     for lk in pose.get('look', []):
         _look(F, lk['bone'], sc(lk['target']), lk.get('influence', 1.0))
     _update()
@@ -312,6 +342,183 @@ def _look(F, bone, target, influence):
     q = Matrix.Identity(3).to_quaternion().slerp(q, influence)
     e = q.to_euler('XYZ')
     turn(F, bone, [math.degrees(e.x), math.degrees(e.y), math.degrees(e.z)])
+
+
+# ---------------------------------------------------------------------------------------------
+# hands: where the palm faces, where the fingers point, how the fingers bend. Everything is found
+# from the rig's own joints, so it holds on any 80-joint export whatever its bone rolls are.
+# ---------------------------------------------------------------------------------------------
+
+FINGERS = ('index', 'middle', 'ring', 'pinky')
+
+
+def _unit(v):
+    v = Vector(v)
+    return v.normalized() if v.length > 1e-9 else v
+
+
+def hand_axes(F, side, posed=True):
+    """(wrist, fingers, ulnar, palm) of a hand: the wrist joint; the unit direction wrist -> middle
+    knuckle; the unit direction index knuckle -> little-finger knuckle (squared to the first); the
+    unit normal out of the PALM. In the world as posed now (posed=True) or in the armature at rest.
+    None when the rig has no such joints."""
+    arm = F.arm
+    names = ['hand_' + side, 'middle_01_' + side, 'index_01_' + side, 'pinky_01_' + side]
+    if arm is None or any(n not in arm.pose.bones for n in names):
+        return None
+    if posed:
+        A = arm.matrix_world
+        w, km, ki, kp = (A @ arm.pose.bones[n].head for n in names)
+    else:
+        w, km, ki, kp = (arm.data.bones[n].head_local.copy() for n in names)
+    f = _unit(km - w)
+    u = (kp - ki)
+    u = _unit(u - f * u.dot(f))
+    n = u.cross(f) if side == 'l' else -(u.cross(f))
+    return w, f, u, _unit(n)
+
+
+def turn_matrix(F, bone, R_world):
+    """Turn a bone about its own joint by a world rotation (3x3)."""
+    pb = F.arm.pose.bones.get(bone)
+    if pb is None:
+        return False
+    A = _A(F).to_3x3().normalized()
+    h = pb.head.copy()
+    pb.matrix = Matrix.Translation(h) @ (A.inverted() @ R_world @ A).to_4x4() @ Matrix.Translation(-h) @ pb.matrix
+    _update()
+    return True
+
+
+def orient_hand(F, hand, palm=None, fingers=None):
+    """Turn a hand about its wrist so that its palm faces `palm` and / or its fingers point along
+    `fingers` (world directions; with both, the fingers win and the palm is squared to them)."""
+    ax = hand_axes(F, hand[-1])
+    if ax is None or (palm is None and fingers is None):
+        return False
+    _, f, _, n = ax
+    if fingers is not None and palm is not None:
+        ft = _unit(fingers)
+        nt = Vector(palm)
+        nt = _unit(nt - ft * nt.dot(ft))
+        cur = Matrix((f, n, f.cross(n))).transposed()
+        tgt = Matrix((ft, nt, ft.cross(nt))).transposed()
+        R = tgt @ cur.inverted()
+    elif fingers is not None:
+        R = f.rotation_difference(_unit(fingers)).to_matrix()
+    else:
+        R = n.rotation_difference(_unit(palm)).to_matrix()
+    return turn_matrix(F, hand, R)
+
+
+def _local_axis_rot(arm, bone, axis_rest, deg):
+    """The quaternion, in the bone's own rest frame, of a turn of `deg` about an armature-space axis."""
+    b = arm.data.bones[bone]
+    ax = b.matrix_local.to_3x3().inverted() @ Vector(axis_rest)
+    return Matrix.Rotation(math.radians(deg), 3, ax.normalized()).to_quaternion()
+
+
+def _finger_dir(arm, name):
+    b = arm.data.bones.get(name)
+    kids = [c for c in b.children] if b is not None else []
+    if b is None or not kids:
+        return None
+    return _unit(kids[0].head_local - b.head_local)
+
+
+def set_fingers(F, spec, log=None):
+    """Bend and spread the fingers (the "fingers" key of a pose file). Every joint is turned in its
+    own bone frame about an axis found from the hand's joints at rest: flexion about the line of the
+    knuckles (towards the palm), spreading about the palm's normal (+ towards the little finger); the
+    thumb is spread away from the index, opposed about the hand's long axis, and curled across the
+    palm. Returns the number of joints turned."""
+    arm = F.arm
+    n_done = 0
+    for side in ('l', 'r'):
+        want = dict(spec.get('both', {}))
+        want.update(spec.get(side, {}))
+        if not want:
+            continue
+        ax = hand_axes(F, side, posed=False)
+        if ax is None:
+            if log is not None:
+                log.append('fingers: no finger joints on side %s of this rig' % side)
+            continue
+        _, f, u, n = ax
+        spread = want.get('spread')
+        curl = want.get('curl')
+        for i, g in enumerate(FINGERS):
+            c = curl.get(g, curl.get('all')) if isinstance(curl, dict) else curl
+            for j in (1, 2, 3):
+                name = '%s_%02d_%s' % (g, j, side)
+                pb = arm.pose.bones.get(name)
+                if pb is None:
+                    continue
+                d = _finger_dir(arm, name)
+                d = f if d is None else d
+                q = Matrix.Identity(3).to_quaternion()
+                if c is not None and j - 1 < len(c) and c[j - 1]:
+                    a = u if u.cross(d).dot(n) > 0 else -u
+                    q = _local_axis_rot(arm, name, a, float(c[j - 1])) @ q
+                if j == 1 and spread is not None and spread[i]:
+                    b = n if n.cross(d).dot(u) > 0 else -n
+                    q = _local_axis_rot(arm, name, b, float(spread[i])) @ q
+                pb.rotation_mode = 'QUATERNION'
+                pb.rotation_quaternion = q
+                n_done += 1
+        th = want.get('thumb')
+        if th:
+            n1, n2, n3 = ('thumb_%02d_%s' % (j, side) for j in (1, 2, 3))
+            if n1 in arm.pose.bones:
+                d = _finger_dir(arm, n1)
+                d = f if d is None else d
+                q = Matrix.Identity(3).to_quaternion()
+                if th.get('spread'):
+                    b = n if n.cross(d).dot(-u) > 0 else -n
+                    q = _local_axis_rot(arm, n1, b, float(th['spread'])) @ q
+                if th.get('oppose'):
+                    c = f if f.cross(d).dot(n) > 0 else -f
+                    q = _local_axis_rot(arm, n1, c, float(th['oppose'])) @ q
+                pb = arm.pose.bones[n1]
+                pb.rotation_mode = 'QUATERNION'
+                pb.rotation_quaternion = q
+                n_done += 1
+                tc = th.get('curl') or []
+                for name, ang in zip((n2, n3), tc):
+                    pb = arm.pose.bones.get(name)
+                    dd = _finger_dir(arm, name)
+                    dd = d if dd is None else dd
+                    if pb is None or not ang:
+                        continue
+                    at = n - dd * n.dot(dd)
+                    at = _unit(at)
+                    if at.cross(dd).dot(u) < 0:
+                        at = -at
+                    pb.rotation_mode = 'QUATERNION'
+                    pb.rotation_quaternion = _local_axis_rot(arm, name, at, float(ang))
+                    n_done += 1
+    _update()
+    if log is not None:
+        log.append('fingers: %d joints turned' % n_done)
+    return n_done
+
+
+def fingertip(F, finger, side, beyond=0.022):
+    """The world position of a fingertip: the last joint plus `beyond` metres (at 1.66 m) along the
+    last segment."""
+    arm = F.arm
+    a = arm.pose.bones.get('%s_02_%s' % (finger, side))
+    b = arm.pose.bones.get('%s_03_%s' % (finger, side))
+    if a is None or b is None:
+        return None
+    A = _A(F)
+    pa, pb = A @ a.head, A @ b.head
+    return np.array(pb + _unit(pb - pa) * beyond * F.height / 1.66)
+
+
+def solve_arm(F, hand, target, pole, log):
+    """Two-bone IK of one arm on the figure as it stands (world metres): the wrist goes to `target`."""
+    return _solve_ik(F, hand, [float(v) for v in target], [float(v) for v in pole] if pole is not None else None, log)
 
 
 def unpose(F):

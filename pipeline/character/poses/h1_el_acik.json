@@ -1,0 +1,24 @@
+{
+ "format": "sunturn-pose/1",
+ "id": "h1_el_acik",
+ "use": "hand",
+ "name_tr": "El açık (parmaklar yelpaze)",
+ "name_en": "Spread hand",
+ "about": "The body as delivered; only the fingers move: the four fingers fanned about the palm's normal (-12, -4, +4, +12 degrees, the numbers of lale_round2.json 'spread_fingers'), every joint straight, the thumb spread 25 degrees. Four gaps must show on each hand; a fused hand opens as one web.",
+ "fingers": {
+  "both": {
+   "spread": [
+    -12,
+    -4,
+    4,
+    12
+   ],
+   "thumb": {
+    "spread": 25
+   }
+  }
+ },
+ "ground": "auto",
+ "height_m": 1.66,
+ "left_is_plus_x": true
+}

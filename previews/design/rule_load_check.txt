@@ -1,0 +1,11 @@
+== RULE LOAD: 0 FAIL, 1 WARN ==
+PASS  R38 "the winding drives the dawn" taught at 337 min (after hour five): signed exception: FINALE.md signed 2026-11-28 (DIRECTOR_NOTES 14.3)
+      peak active rules: 29 at minute 255; at the end: 26
+      hour 1: 16 new (R01 R02 R04 R03 R05 R06 R08 R09 R07 R10 R11 R19 R12 R13 R14 R37)
+      hour 2: 8 new (R15 R16 R17 R18 R20 R21 R22 R23)
+      hour 3: 5 new (R24 R25 R26 R27 R28)
+      hour 4: 3 new (R29 R30 R31)
+      hour 5: 4 new (R32 R33 R34 R35)
+      hour 6: 1 new (R38)
+WARN  hour 1 teaches 16 rules: check D38 (one new idea per teaching space) in the slice playtest
+      wrote previews/design/rule_load.png and rule_load.csv

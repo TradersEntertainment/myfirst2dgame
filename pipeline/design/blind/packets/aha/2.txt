@@ -1,0 +1,20 @@
+PUZZLE TWO, AS SOLVED (five steps)
+
+Step 1. Among a dead clockmaker's papers the player finds a pencil plan for his daughter's wedding, never held:
+five lamps round the town square, each with an hour written beside it: "06.00 bakery · 12.00 plane tree ·
+sunset coffee house · 20.00 fountain · 24.00 gate road". Five empty brackets wait round the square.
+
+Step 2. She walks round the square. The grocer (house number 8) comes out with his own door lamp, which burns at
+8 in the evening. The old night watchman (house number 12) comes out with his lantern, which he lights every
+midnight. The door of house number 6 stays shut; that family is not well.
+
+Step 3. She lights the fountain lamp (20.00) from the grocer's lamp, and the gate-road lamp (24.00) from the
+watchman's lantern.
+
+Step 4. With no one to give her six o'clock, she turns the sky to six, lights the tortoise's candle under it and
+lights the bakery lamp from the tortoise. At noon, under the plane tree, she strikes a match and lights the noon
+lamp herself. At sunset she lights the coffee-house lamp from the clockmaker's own lantern, which was lit at sunset.
+
+Step 5. At dusk, seen from the clock tower: wherever a morning lamp stands next to an evening lamp, their lights
+meet in a still, two-coloured curtain of dust. The five lamps draw on the square exactly the lines of the pencil
+plan.

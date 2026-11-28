@@ -1160,3 +1160,657 @@ def link_light(light, receivers):
         return True
     except AttributeError:
         return False
+
+
+# ---------------------------------------------------------------------------------------------
+# ROUND 2: her two shapes (the narrow red band, the doubled braid loop) and the fob watch as
+# stand-ins, built on the figure as it stands (posed or not, rigged or not). LALE.md 3.1, 3.3,
+# 5.1, 2.8. Plain shapes, labelled as stand-ins wherever shown; never asked of the generator.
+# ---------------------------------------------------------------------------------------------
+
+SCARF_RED = '#922B2F'       # LALE.md 2: the one saturated colour
+HAIR_DARK = '#2A211C'       # round 2's near-black brown, used when the model's own hair cannot be read
+WICK_PALE = '#D8D0C0'       # the flat lamp wick that ties the doubled braid
+STEEL = '#B9BCBE'
+TORSO_BONES = ('pelvis', 'spine', 'clavicle', 'neck_01')
+LEG_BONES = ('thigh', 'calf', 'foot', 'ball')
+
+
+def rest_points(F):
+    """The figure's vertices in FIGURE space as delivered (unposed): metres, front -Y, her left +X,
+    feet on z 0, whatever the armature's pose and the turntable's turn are now."""
+    Ti = F.turn.matrix_world.inverted()
+    pts = []
+    for o in F.meshes:
+        me = o.data
+        co = np.empty(len(me.vertices) * 3)
+        me.vertices.foreach_get('co', co)
+        co = co.reshape(-1, 3)
+        m = np.array(Ti @ o.matrix_world)
+        pts.append(co @ m[:3, :3].T + m[:3, 3])
+    return np.concatenate(pts) if pts else np.zeros((0, 3))
+
+
+def bone_weights(F, keys):
+    """Per vertex (in the order of world_points / rest_points): the summed skin weight of every bone
+    whose name contains one of `keys`. All ones' complement is not implied: a figure without a rig
+    gives None."""
+    if F.arm is None:
+        return None
+    out = []
+    for ob in F.meshes:
+        idx = {g.index for g in ob.vertex_groups if any(k in g.name for k in keys)}
+        w = np.zeros(len(ob.data.vertices))
+        for v in ob.data.vertices:
+            for g in v.groups:
+                if g.group in idx:
+                    w[v.index] += g.weight
+        out.append(w)
+    return np.concatenate(out) if out else np.zeros(0)
+
+
+def torso_mask(F):
+    """True for the vertices that belong to the trunk (pelvis, spine, collarbones, lower neck): what a
+    scarf band or a pinned watch rests on, whatever the arms and the head are doing. Cached. Without
+    a rig every vertex counts (the figure is as delivered)."""
+    m = F.__dict__.get('_torso_mask')
+    if m is None:
+        w = bone_weights(F, TORSO_BONES)
+        m = (w >= 0.5) if w is not None else np.ones(sum(len(o.data.vertices) for o in F.meshes), dtype=bool)
+        F.__dict__['_torso_mask'] = m
+    return m
+
+
+def bone_delta(F, bone):
+    """The world matrix that carries a point fixed to `bone` from the rest pose to the pose of this
+    moment (the turntable's turn is in both). Identity without a rig or without that bone."""
+    if F.arm is None or not bone or bone not in F.arm.pose.bones:
+        return Matrix.Identity(4)
+    A = F.arm.matrix_world
+    pb = F.arm.pose.bones[bone]
+    return A @ pb.matrix @ pb.bone.matrix_local.inverted() @ A.inverted()
+
+
+def _first_bone(F, names):
+    if F.arm is None:
+        return None
+    return next((n for n in names if n in F.arm.pose.bones), None)
+
+
+def anchors(F):
+    """Rest-space anchor points the stand-ins hang on, with their source ('rig' or 'proportion'):
+    head_joint (the base of the skull), crown_z, collar (the pit of the throat: x, 0, z), and the
+    bones that carry the chest and the head (None without a rig)."""
+    H = float(F.height)
+    co = rest_points(F)
+    out = {'crown_z': float(co[:, 2].max()) if len(co) else H}
+    R = F.rest if (F.arm is not None and F.rest) else {}
+    if 'head' in R:
+        out['head_joint'] = np.array(R['head'], dtype=float)
+        out['source'] = 'rig'
+    else:
+        top = co[co[:, 2] > 0.90 * H]
+        x = float(top[:, 0].mean()) if len(top) else 0.0
+        out['head_joint'] = np.array([x, 0.0, 0.885 * H])
+        out['source'] = 'proportion'
+    if 'clavicle_l' in R and 'clavicle_r' in R:
+        c = (np.array(R['clavicle_l']) + np.array(R['clavicle_r'])) / 2
+        out['collar'] = np.array([c[0], 0.0, c[2] + 0.004 * H / 1.66])
+    else:
+        nk = co[(co[:, 2] > 0.80 * H) & (co[:, 2] < 0.84 * H)]
+        out['collar'] = np.array([float(nk[:, 0].mean()) if len(nk) else 0.0, 0.0, 0.801 * H])
+    out['chest_bone'] = _first_bone(F, ('spine_05', 'spine_04', 'spine_03'))
+    out['head_bone'] = _first_bone(F, ('head',))
+    return out
+
+
+def _mesh_object(name, verts, faces, mat=None, smooth=True):
+    me = bpy.data.meshes.new(name)
+    me.from_pydata([tuple(map(float, v)) for v in verts], [], [tuple(f) for f in faces])
+    me.update()
+    if smooth:
+        for p in me.polygons:
+            p.use_smooth = True
+    o = bpy.data.objects.new(name, me)
+    bpy.context.scene.collection.objects.link(o)
+    if mat is not None:
+        me.materials.append(mat)
+    return o
+
+
+def _tube(name, centres, radii, n1, n2, sides=12, squash=(1.0, 1.0), twist=None, mat=None):
+    """A closed tube through `centres` (N x 3). Ring k lies in the plane of n1[k], n2[k] (unit
+    vectors across the tube); squash scales the two axes; twist = (lobes, amplitude, turns per
+    metre) gives the cross-section a turning lobed outline (a rope of strands)."""
+    C = np.asarray(centres, dtype=float)
+    N = len(C)
+    r = np.broadcast_to(np.asarray(radii, dtype=float), (N,))
+    n1 = np.broadcast_to(np.asarray(n1, dtype=float), (N, 3))
+    n2 = np.broadcast_to(np.asarray(n2, dtype=float), (N, 3))
+    seg = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(C, axis=0), axis=1))]
+    th = np.linspace(0, 2 * math.pi, sides, endpoint=False)
+    verts, faces = [], []
+    for k in range(N):
+        rr = np.full(sides, r[k])
+        if twist:
+            lobes, amp, turns = twist
+            rr = rr * (1.0 + amp * np.cos(lobes * th - 2 * math.pi * turns * seg[k]))
+        ring = (C[k][None, :] + (rr * np.cos(th) * squash[0])[:, None] * n1[k][None, :]
+                + (rr * np.sin(th) * squash[1])[:, None] * n2[k][None, :])
+        verts.extend(ring)
+    for k in range(N - 1):
+        a, b = k * sides, (k + 1) * sides
+        for j in range(sides):
+            j2 = (j + 1) % sides
+            faces.append((a + j, a + j2, b + j2, b + j))
+    verts.append(C[0])
+    verts.append(C[-1])
+    c0, c1 = N * sides, N * sides + 1
+    for j in range(sides):
+        j2 = (j + 1) % sides
+        faces.append((c0, j2, j))
+        faces.append((c1, (N - 1) * sides + j, (N - 1) * sides + j2))
+    return _mesh_object(name, verts, faces, mat)
+
+
+def _hull_over(x, y, upper=True):
+    """The taut line over (upper) or under the points (x, y): what a cord or a band under a little
+    tension follows when it rests on a bumpy profile."""
+    x = np.asarray(x, dtype=float)
+    y = np.asarray(y, dtype=float)
+    sgn = 1.0 if upper else -1.0
+    hull = []
+    for p in zip(x, sgn * y):
+        while len(hull) >= 2:
+            (x1, y1), (x2, y2) = hull[-2], hull[-1]
+            if (x2 - x1) * (p[1] - y1) - (y2 - y1) * (p[0] - x1) >= 0:
+                hull.pop()
+            else:
+                break
+        hull.append(p)
+    hx, hy = zip(*hull)
+    return sgn * np.interp(x, hx, hy)
+
+
+def hang_profile(s, g):
+    """A heavy cord hanging from its first point and resting on whatever pushes it out: taut between
+    contacts, straight down after the last one. `g` is how far the obstacle (plus the cord's own
+    radius) stands out at each depth `s`; returns the cord's distance out at each depth."""
+    g = np.asarray(g, dtype=float).copy()
+    g[-1] = max(g[-1], float(g.max()))
+    return np.maximum.accumulate(_hull_over(s, g, upper=True))
+
+
+def hair_colour_at(F, p_rest, radius=0.035):
+    """The model's own base colour near a rest-space point (the median texel of the vertices within
+    `radius`), as an sRGB hex, or None when it cannot be read. So that the braid stand-in is the
+    colour of the hair it hangs from."""
+    try:
+        from . import palette
+        cols = []
+        Ti = F.turn.matrix_world.inverted()
+        for o in F.meshes:
+            me = o.data
+            img = None
+            for m in me.materials:
+                img = img or (palette._base_image(m) if m else None)
+            if img is None or me.uv_layers.active is None:
+                continue
+            co = np.empty(len(me.vertices) * 3)
+            me.vertices.foreach_get('co', co)
+            co = co.reshape(-1, 3)
+            mw = np.array(Ti @ o.matrix_world)
+            co = co @ mw[:3, :3].T + mw[:3, 3]
+            near = np.linalg.norm(co - np.asarray(p_rest, dtype=float), axis=1) < radius
+            if not near.any():
+                continue
+            lv = np.empty(len(me.loops), dtype=np.int32)
+            me.loops.foreach_get('vertex_index', lv)
+            uv = np.empty(len(me.loops) * 2)
+            me.uv_layers.active.data.foreach_get('uv', uv)
+            uv = uv.reshape(-1, 2)[near[lv]]
+            if not len(uv):
+                continue
+            w, h = img.size
+            px = np.empty(w * h * 4, dtype=np.float32)
+            img.pixels.foreach_get(px)
+            px = px.reshape(h, w, 4)
+            x = np.clip((uv[:, 0] % 1.0) * w, 0, w - 1).astype(int)
+            y = np.clip((uv[:, 1] % 1.0) * h, 0, h - 1).astype(int)
+            c = px[y, x, :3].astype(np.float64)
+            cols.append(c if not img.is_float else common.linear_to_srgb(c))
+            del px
+        if not cols:
+            return None
+        c = np.median(np.concatenate(cols), axis=0)
+        return common.hexstr(np.clip(np.round(c * 255), 0, 255))
+    except Exception as e:                                  # a stand-in must never stop a board
+        log('hair colour: could not be read (%s)' % e)
+        return None
+
+
+def _horizontal_unit(v, fallback):
+    v = Vector((v[0], v[1], 0.0))
+    if v.length < 1e-4:
+        v = Vector((fallback[0], fallback[1], 0.0))
+    return v.normalized()
+
+
+def standin_braid_loop(F, hair_hex=None, band_hex=WICK_PALE, length=0.25, r_top=0.019):
+    """LALE.md 5.1: the braid doubled up and tied at the nape with flat lamp wick: a heavy loop,
+    0.25 m from the tie to the fold, each leg about 40 mm thick at the top, in the vertical plane
+    through her back.
+
+    The tie sits on the back of the head at the low occiput (where `braid_01` will root) and follows
+    the head; the loop hangs by gravity and rests on whatever is behind her (collar, back). Works
+    with or without a rig. Returns [loop, wick band]; the measured numbers go to the log."""
+    k = F.height / 1.66
+    A = anchors(F)
+    Tw = F.turn.matrix_world
+    rest = rest_points(F)
+    hj = A['head_joint']
+    z_t = hj[2] + 0.30 * (A['crown_z'] - hj[2])
+    slab = rest[(np.abs(rest[:, 2] - z_t) < 0.012 * k) & (np.abs(rest[:, 0] - hj[0]) < 0.03 * k)
+                & (rest[:, 1] > hj[1])]
+    y_back = float(slab[:, 1].max()) if len(slab) else float(hj[1] + 0.09 * k)
+    tie_rest = np.array([hj[0], y_back, z_t])
+    if hair_hex is None:
+        hair_hex = F.__dict__.get('_hair_hex')
+        if hair_hex is None:
+            hair_hex = hair_colour_at(F, tie_rest + np.array([0, 0, 0.03 * k])) or HAIR_DARK
+            F.__dict__['_hair_hex'] = hair_hex
+    Dh = bone_delta(F, A['head_bone'])
+    T = Dh @ (Tw @ Vector(tie_rest))
+    Dc = bone_delta(F, A['chest_bone'])
+    back = _horizontal_unit(Dc.to_3x3() @ (Tw.to_3x3() @ Vector((0, 1, 0))), Tw.to_3x3() @ Vector((0, 1, 0)))
+    up = Vector((0, 0, 1))
+    lat = up.cross(back).normalized()
+    nb, nu, nl = np.array(back), np.array(up), np.array(lat)
+    co = world_points(F.meshes)
+    rel = co - np.array(T)
+    lat_d, bk, dz = rel @ nl, rel @ nb, rel[:, 2]
+    near = np.abs(lat_d) < 0.045 * k
+    L = length * k
+    s = np.arange(0.0, L + 1e-6, 0.004 * k)
+    r_in = r_top * k * (1.0 - 0.15 * s / L)
+    r_out = r_top * k * (0.58 + 0.22 * s / L)
+    reach = np.full(len(s), -1.0)
+    for i, si in enumerate(s):
+        m = near & (np.abs(dz + si) < 0.010 * k)
+        if m.any():
+            reach[i] = float(bk[m].max())
+    # it comes out of the hair at the tie (its top half sunk in the hair mass), then hangs: free, straight
+    # down; pushed out by whatever is behind her below the hairline
+    g = np.where(s < 0.03 * k, 0.0, np.maximum(reach + r_in, 0.0))
+    c = hang_profile(s, g)
+    P_in = np.array(T)[None, :] - nu[None, :] * s[:, None] + nb[None, :] * c[:, None]
+    gap = (r_in + r_out) * 0.94
+    P_out = P_in + nb[None, :] * gap[:, None]
+    # the fold: half a turn from the inner leg's end round below to the outer leg's end
+    rho = gap[-1] / 2
+    mid = (P_in[-1] + P_out[-1]) / 2
+    ang = np.linspace(0, math.pi, 11)[1:-1]
+    fold = np.array([mid - nb * rho * math.cos(a) - nu * rho * 1.25 * math.sin(a) for a in ang])
+    r_fold = np.linspace(r_in[-1], r_out[-1], len(ang) + 2)[1:-1]
+    i0 = int(np.searchsorted(s, 0.018 * k))                 # the outer leg ends under the wick band
+    centres = np.concatenate([P_in, fold, P_out[::-1][:len(s) - i0]])
+    radii = np.concatenate([r_in, r_fold, r_out[::-1][:len(s) - i0]])
+    tang = np.gradient(centres, axis=0)
+    tang /= np.linalg.norm(tang, axis=1)[:, None] + 1e-12
+    n1 = np.repeat(nl[None, :], len(centres), 0)
+    n2 = np.cross(tang, n1)
+    hair = mat_flat('braid_loop', common.hex_to_linear(hair_hex), rough=0.55, spec=0.35)
+    loop = _tube('standin_braid_loop', centres, radii, n1, n2, sides=12, squash=(1.12, 0.94),
+                 twist=(3, 0.13, 1.0 / (0.034 * k)), mat=hair)
+    # the wick: a flat pale band round both legs, just under the tie
+    depth = gap[i0] + 0.94 * (r_in[i0] + r_out[i0])
+    bc0 = (P_in[i0] + P_out[i0]) / 2 + nb * 0.47 * (r_out[i0] - r_in[i0])
+    bc = np.array([bc0 + nu * 0.009 * k, bc0 - nu * 0.009 * k])
+    band = _tube('standin_braid_wick', bc, [1.0, 1.0], np.repeat(nl[None, :], 2, 0), np.repeat(nb[None, :], 2, 0),
+                 sides=20, squash=(r_in[i0] * 1.12 + 0.0015 * k, depth / 2 + 0.0015 * k),
+                 mat=mat_flat('braid_wick', common.hex_to_linear(band_hex), rough=0.85, spec=0.15))
+    behind = float((c + r_in * 0.94 + 2 * r_out * 0.94).max())
+    F.__dict__['_braid'] = {'tie_z_m': round(float(T.z), 3), 'length_m': round(L, 3), 'depth_at_tie_mm': round(depth * 1000, 1),
+                            'behind_tie_line_mm': round(behind * 1000, 1), 'hair': hair_hex,
+                            'free_share': round(float((reach < -0.5).mean()), 2), 'from': A['source']}
+    log('stand-in braid loop: tie at z %.3f m (%s), %.2f m long, %.0f mm deep at the tie, reaching %.0f mm behind the tie '
+        'line; hair colour %s' % (float(T.z), A['source'], L, depth * 1000, behind * 1000, hair_hex))
+    return [loop, band]
+
+
+def standin_scarf_band(F, hexcol=SCARF_RED, length=0.18, height=0.045):
+    """LALE.md 3.3, the evening state as it is seen from outside: a NARROW flat band of her red,
+    0.18 m long, low at the collarbones, lying over the shirt collar with its ends going under the
+    coat. Never a ring: round 1's torus read as "a neck ring". Built in the chest's frame, so it
+    follows a posed torso; works with or without a rig. Returns [band] (empty, and logged, if not)."""
+    k = F.height / 1.66
+    A = anchors(F)
+    Tw = F.turn.matrix_world
+    M = bone_delta(F, A['chest_bone']) @ Tw                   # chest frame (rest figure space) -> world now
+    Mi = np.array(M.inverted())
+    co = world_points(F.meshes)[torso_mask(F)]
+    loc = co @ Mi[:3, :3].T + Mi[:3, 3]                       # the posed trunk as the chest sees it
+    cx, cz = float(A['collar'][0]), float(A['collar'][2]) - 0.008 * k
+    front = loc[(np.abs(loc[:, 0] - cx) < 0.16 * k) & (np.abs(loc[:, 2] - cz) < 0.09 * k) & (loc[:, 1] < 0.03 * k)]
+    if len(front) < 30:
+        log('stand-in scarf band: NOT APPLIED (no surface found at the collarbones)')
+        return []
+    rise = 0.014 * k                                          # a shallow smile: the ends a little higher
+    win = 0.011 * k
+    nt = 41
+    idx = np.arange(nt, dtype=float)
+    kern = np.exp(-0.5 * (np.arange(-9, 10) / 3.5) ** 2)
+    kern /= kern.sum()
+
+    def row(t, dz, hw):
+        xs = cx + t * hw
+        zs = cz + dz + rise * t * t
+        ys = np.full(nt, np.nan)
+        for i, (x, z) in enumerate(zip(xs, zs)):
+            m = (np.abs(front[:, 0] - x) < win) & (np.abs(front[:, 2] - z) < win)
+            if m.any():
+                ys[i] = float(front[m, 1].min())
+        ok = ~np.isnan(ys)
+        if ok.sum() < nt // 2:
+            return None
+        surf = np.interp(idx, np.flatnonzero(ok), ys[ok])
+        # cloth: it rests on what sticks out (the taut line over the profile) and sags a little into the
+        # hollows between (the smoothed profile), and never goes into the body (the front is -Y)
+        taut = _hull_over(idx, surf, upper=False)
+        soft = np.convolve(np.pad(surf, 9, mode='edge'), kern, mode='valid')
+        y = np.minimum(0.55 * taut + 0.45 * soft, surf)
+        y = np.minimum(np.convolve(np.pad(y, 9, mode='edge'), kern, mode='valid') - 0.001 * k, surf)
+        return np.stack([xs, y, zs], 1)
+
+    t = np.linspace(-1, 1, nt)
+    hw = length * k / 2
+    arc = length * k
+    for _ in range(4):                                        # the half-chord for which the band is 0.18 m long
+        mid = row(t, 0.0, hw)
+        if mid is None:
+            log('stand-in scarf band: NOT APPLIED (no surface under the band)')
+            return []
+        arc = float(np.linalg.norm(np.diff(mid, axis=0), axis=1).sum())
+        hw *= (length * k) / max(arc, 1e-6)
+    us = np.linspace(0.0, 1.0, 9)
+    rows = [row(t, (0.5 - u) * height * k, hw) for u in us]
+    if any(r is None for r in rows):
+        log('stand-in scarf band: NOT APPLIED (the band runs off the surface)')
+        return []
+    dive = 0.014 * k * np.clip((np.abs(t) - 0.72) / 0.28, 0, 1) ** 2      # the ends go under the coat's fronts
+    verts, faces = [], []
+    nr = len(rows)
+    for face_off in (-0.0045 * k, 0.0010 * k):                # the front face, then the back: 5.5 mm of wool
+        for u, r in zip(us, rows):
+            v = r.copy()
+            fold = 0.0022 * k * np.sin(2 * math.pi * 1.5 * u + 2.2 * np.sin(2.1 * t))   # two soft folds along it
+            curl = 0.0035 * k * (2 * abs(u - 0.5)) ** 4                                # the edges turn in
+            v[:, 1] += face_off + dive + (fold + curl if face_off < 0 else curl * 0.3)
+            verts.extend(v)
+    off = nt * nr
+    for j in range(nr - 1):
+        for i in range(nt - 1):
+            a, b, c2, d = j * nt + i, j * nt + i + 1, (j + 1) * nt + i + 1, (j + 1) * nt + i
+            faces.append((a, d, c2, b))
+            faces.append((off + a, off + b, off + c2, off + d))
+    for i in range(nt - 1):                                   # top and bottom edges
+        faces.append((i, i + 1, off + i + 1, off + i))
+        a = (nr - 1) * nt + i
+        faces.append((a + 1, a, off + a, off + a + 1))
+    for j in range(nr - 1):                                   # the two ends
+        a, d = j * nt, (j + 1) * nt
+        faces.append((a, off + a, off + d, d))
+        a, d = j * nt + nt - 1, (j + 1) * nt + nt - 1
+        faces.append((d, off + d, off + a, a))
+    o = _mesh_object('standin_scarf_band', verts, faces, mat_flat('scarf_band', common.hex_to_linear(hexcol), rough=0.92, spec=0.12))
+    o.matrix_world = M
+    bpy.context.view_layer.update()
+    F.__dict__['_scarf'] = {'length_mm': round(arc * 1000, 1), 'chord_mm': round(2 * hw * 1000, 1), 'tall_mm': round(height * k * 1000, 1),
+                            'z_m': round(cz, 3), 'colour': hexcol, 'from': A['source']}
+    log('stand-in scarf band: a flat band %.0f mm long (chord %.0f mm), %.0f mm tall, at z %.3f m in the chest frame (%s); '
+        'the last %.0f mm of each end goes under the cloth' % (arc * 1000, 2 * hw * 1000, height * k * 1000, cz, A['source'],
+                                                                0.28 * hw * 1000))
+    return [o]
+
+
+def standin_fob_watch(F, side=1.0):
+    """LALE.md 2.8: the steel nurse's fob watch pinned UPSIDE DOWN on the left lapel (twelve towards
+    the ground, so that she reads it by looking down). A pin bar, a short link and a steel case with
+    a pale dial; it hangs by gravity from the pin and rests on the coat. Follows the chest when
+    there is a rig. Returns the objects (empty, and logged, if no lapel surface is found)."""
+    k = F.height / 1.66
+    A = anchors(F)
+    Tw = F.turn.matrix_world
+    M = bone_delta(F, A['chest_bone']) @ Tw
+    Mi = np.array(M.inverted())
+    co = world_points(F.meshes)[torso_mask(F)]
+    loc = co @ Mi[:3, :3].T + Mi[:3, 3]
+    px, pz = float(A['collar'][0]) + side * 0.082 * k, float(A['collar'][2]) - 0.082 * k
+    m = (np.abs(loc[:, 0] - px) < 0.012 * k) & (np.abs(loc[:, 2] - pz) < 0.012 * k) & (loc[:, 1] < 0.03 * k)
+    if not m.any():
+        log('stand-in fob watch: NOT APPLIED (no lapel surface found)')
+        return []
+    pin = M @ Vector((px, float(loc[m, 1].min()) - 0.003 * k, pz))
+    fwd = _horizontal_unit(M.to_3x3() @ Vector((0, -1, 0)), Tw.to_3x3() @ Vector((0, -1, 0)))
+    up = Vector((0, 0, 1))
+    lat = up.cross(fwd).normalized()
+    drop = 0.034 * k
+    R = 0.0155 * k
+    # it hangs straight down from the pin unless the coat below pushes it out
+    rel = co - np.array(pin)
+    mm = (np.abs(rel @ np.array(lat)) < R) & (rel[:, 2] < -drop + R) & (rel[:, 2] > -drop - R)
+    out = max(float((rel[mm] @ np.array(fwd)).max()) if mm.any() else 0.0, 0.0) + 0.005 * k
+    c = pin - up * drop + fwd * out
+    rot = Matrix((lat, up, fwd)).transposed().to_4x4()         # local X = across, Y = up, Z = out of the dial
+    steel = bpy.data.materials.new('watch_steel')
+    b = steel.node_tree.nodes['Principled BSDF']
+    b.inputs['Base Color'].default_value = (*common.hex_to_linear(STEEL), 1)
+    b.inputs['Metallic'].default_value = 1.0
+    b.inputs['Roughness'].default_value = 0.24
+    dial = mat_flat('watch_dial', common.hex_to_linear('#E6E0D0'), rough=0.35, spec=0.5)
+    ink = mat_flat('watch_ink', common.hex_to_linear('#1E1C1A'), rough=0.6)
+    objs = []
+
+    def put(o, at, mat, scale=None):
+        o.matrix_world = Matrix.Translation(at) @ rot
+        if scale is not None:
+            o.scale = scale
+        o.data.materials.append(mat)
+        for p in o.data.polygons:
+            p.use_smooth = True
+        objs.append(o)
+
+    bpy.ops.mesh.primitive_cylinder_add(radius=R, depth=0.0075 * k, vertices=40)
+    put(bpy.context.active_object, c, steel)
+    bpy.ops.mesh.primitive_torus_add(major_radius=R * 0.94, minor_radius=0.0024 * k, major_segments=40, minor_segments=10)
+    put(bpy.context.active_object, c + fwd * 0.0036 * k, steel)                 # the bezel
+    bpy.ops.mesh.primitive_cylinder_add(radius=R * 0.80, depth=0.0006 * k, vertices=40)
+    put(bpy.context.active_object, c + fwd * 0.0040 * k, dial)
+    # twelve o'clock is DOWN: a dark mark at the bottom of the dial, and the two hands
+    for (w, h, dx, dy) in ((0.0022, 0.0040, 0.0, -0.0092), (0.0010, 0.0080, 0.0, 0.0030), (0.0010, 0.0055, 0.0024, -0.0012)):
+        bpy.ops.mesh.primitive_cube_add(size=1)
+        put(bpy.context.active_object, c + fwd * 0.0045 * k + lat * dx * k + up * dy * k, ink, (w * k, h * k, 0.0004 * k))
+    # the link from the pin to the case, and the pin bar on the lapel
+    top = c + up * R
+    if (top - pin).length > 1e-5:
+        bpy.ops.mesh.primitive_cylinder_add(radius=0.0016 * k, depth=(pin - top).length, vertices=8, location=pin.lerp(top, 0.5))
+        o = bpy.context.active_object
+        o.rotation_mode = 'QUATERNION'
+        o.rotation_quaternion = (top - pin).normalized().to_track_quat('Z', 'Y')
+        o.data.materials.append(steel)
+        objs.append(o)
+    bpy.ops.mesh.primitive_cube_add(size=1)
+    put(bpy.context.active_object, pin, steel, (0.024 * k, 0.0045 * k, 0.004 * k))
+    bpy.context.view_layer.update()
+    F.__dict__['_watch'] = {'pin_z_m': round(float(pin.z), 3), 'case_mm': round(2 * R * 1000, 1), 'side': 'left' if side > 0 else 'right',
+                            'centre': [round(float(v), 4) for v in c]}
+    log('stand-in fob watch: pinned at z %.3f m on her %s lapel, a %.0f mm steel case hanging %.0f mm below the pin, twelve '
+        'towards the ground (%s)' % (float(pin.z), 'left' if side > 0 else 'right', 2 * R * 1000, drop * 1000, A['source']))
+    return objs
+
+
+def figure_no_self_light(F):
+    """No material of the figure may give off light of its own (round 1's cover: "lit as if it were
+    the light source"). Returns how many materials had an emission that was switched off."""
+    n = 0
+    for o in F.meshes:
+        for m in o.data.materials:
+            if m is None or not m.use_nodes:
+                continue
+            for nd in m.node_tree.nodes:
+                if nd.type == 'BSDF_PRINCIPLED' and 'Emission Strength' in nd.inputs:
+                    es = nd.inputs['Emission Strength']
+                    if es.is_linked or es.default_value > 0.0:
+                        for l in list(es.links):
+                            m.node_tree.links.remove(l)
+                        es.default_value = 0.0
+                        n += 1
+                elif nd.type == 'EMISSION':
+                    if nd.inputs['Strength'].is_linked or nd.inputs['Strength'].default_value > 0.0:
+                        for l in list(nd.inputs['Strength'].links):
+                            m.node_tree.links.remove(l)
+                        nd.inputs['Strength'].default_value = 0.0
+                        n += 1
+    if n:
+        log('self-light: %d material(s) of the figure had an emission of their own; switched off' % n)
+    return n
+
+
+def standins(F, names, where=''):
+    """Build the named round-2 stand-ins ('scarf', 'braid', 'watch') on the figure as it stands and
+    return the objects. One that cannot be built is logged as NOT APPLIED; it never stops a board."""
+    out = []
+    for n, fn in (('scarf', standin_scarf_band), ('braid', standin_braid_loop), ('watch', standin_fob_watch)):
+        if n not in names:
+            continue
+        try:
+            out += fn(F)
+        except Exception as e:
+            log('stand-in %s%s: NOT APPLIED (%s: %s)' % (n, (' in ' + where) if where else '', type(e).__name__, e))
+    return out
+
+
+# ---------------------------------------------------------------------------------------------
+# ROUND 2: the cover's place (LALE.md "The cover"; ROUND2.md, the critic's point 6): wet cobbles and,
+# behind her and out of focus, a plastered wall with a closed shutter, a door and its stone step.
+# Built simply; it only has to be a real place and not a black void.
+# ---------------------------------------------------------------------------------------------
+
+def _box(name, size, at, mat, rot_x_deg=0.0):
+    bpy.ops.mesh.primitive_cube_add(size=1, location=at)
+    o = bpy.context.active_object
+    o.name = name
+    o.scale = size
+    if rot_x_deg:
+        o.rotation_euler = (math.radians(rot_x_deg), 0, 0)
+    o.data.materials.append(mat)
+    return o
+
+
+def build_cover_place(wall_y=2.8, shutter_x=-1.15, door_x=1.55, glow=0.0):
+    """The cover's set, in the world of the key camera (which looks along +Y): cobbles under her, a
+    lime-washed wall at y = wall_y with a damp plinth, a window with closed louvred shutters at
+    x = shutter_x, a plank door with a stone step at x = door_x. `glow` > 0 lets a little warm light
+    through the louvres (one lit window in the dark town). Returns {name: object}."""
+    out = {}
+    bpy.ops.mesh.primitive_plane_add(size=1, location=(0, (wall_y - 30) / 2, 0))
+    g = bpy.context.active_object
+    g.name = 'cover_cobbles'
+    g.scale = (40, 30 + wall_y, 1)
+    g.data.materials.append(_noise_mat('cobble_wet', '#5E5B55', '#2A2826', 7.0, rough=0.52, bump=0.9, voronoi=True))
+    out['ground'] = g
+    plaster = _noise_mat('plaster', '#D6D0C3', '#B9B1A2', 2.6, rough=0.95, bump=0.08, band=(0.46, '#948E82'))
+    out['wall'] = _box('cover_wall', (40, 0.6, 6.0), (0, wall_y + 0.3, 3.0), plaster)
+    stone = _noise_mat('step_stone', '#8E897E', '#5F5B54', 9.0, rough=0.9, bump=0.25)
+    wood = _noise_mat('shutter_paint', '#5C6B66', '#46524E', 22.0, rough=0.75, bump=0.12)
+    dark = mat_flat('shutter_gap', common.hex_to_linear('#17191A'), rough=0.9)
+    # the window: a stone surround, two shutter leaves of louvres in a frame, a sill
+    sw, sh, sz = 0.96, 1.18, 0.88                     # opening width, height, sill height
+    y0 = wall_y
+    out['recess'] = _box('cover_window_recess', (sw, 0.10, sh), (shutter_x, y0 + 0.04, sz + sh / 2), dark)
+    for dx in (-(sw / 2 + 0.05), sw / 2 + 0.05):
+        _box('cover_window_jamb', (0.10, 0.07, sh + 0.20), (shutter_x + dx, y0 - 0.015, sz + sh / 2), stone)
+    _box('cover_window_lintel', (sw + 0.30, 0.07, 0.13), (shutter_x, y0 - 0.015, sz + sh + 0.065), stone)
+    out['sill'] = _box('cover_window_sill', (sw + 0.34, 0.14, 0.07), (shutter_x, y0 - 0.05, sz - 0.035), stone)
+    lw = sw / 2 - 0.012
+    for side in (-1, 1):
+        cx = shutter_x + side * (lw / 2 + 0.006)
+        for dx in (-(lw / 2 - 0.03), lw / 2 - 0.03):          # stiles
+            _box('cover_shutter_stile', (0.06, 0.035, sh - 0.02), (cx + dx, y0 - 0.03, sz + sh / 2), wood)
+        for zz in (sz + 0.045, sz + sh / 2, sz + sh - 0.045):  # rails
+            _box('cover_shutter_rail', (lw - 0.06, 0.035, 0.07), (cx, y0 - 0.03, zz), wood)
+        nsl = 13
+        for i in range(nsl):                                   # louvres
+            zz = sz + 0.10 + (sh - 0.20) * (i + 0.5) / nsl
+            if abs(zz - (sz + sh / 2)) < 0.05:
+                continue
+            _box('cover_shutter_slat', (lw - 0.10, 0.045, 0.012), (cx, y0 - 0.028, zz), wood, rot_x_deg=-38)
+    if glow > 0:
+        e = _box('cover_window_glow', (sw - 0.06, 0.01, sh - 0.06), (shutter_x, y0 + 0.02, sz + sh / 2),
+                 mat_emit('window_glow', common.hex_to_linear('#F2A65A'), glow))
+        e.visible_shadow = False
+        out['glow'] = e
+    # the door: planks in a stone frame, and its step
+    dw, dh = 0.92, 2.05
+    planks = _noise_mat('door_planks', '#4F4840', '#342F2A', 18.0, rough=0.8, bump=0.25)
+    out['door'] = _box('cover_door', (dw, 0.06, dh), (door_x, y0 + 0.01, dh / 2 + 0.17), planks)
+    for dx in (-(dw / 2 + 0.06), dw / 2 + 0.06):
+        _box('cover_door_jamb', (0.12, 0.09, dh + 0.17), (door_x + dx, y0 - 0.02, (dh + 0.17) / 2), stone)
+    _box('cover_door_lintel', (dw + 0.36, 0.09, 0.15), (door_x, y0 - 0.02, dh + 0.17 + 0.075), stone)
+    out['step'] = _box('cover_step', (dw + 0.44, 0.36, 0.17), (door_x, y0 - 0.18, 0.085), stone)
+    for i in range(1, 5):                                      # the joints between the planks
+        _box('cover_door_joint', (0.008, 0.01, dh - 0.06), (door_x - dw / 2 + dw * i / 5, y0 - 0.022, dh / 2 + 0.17), dark)
+    return out
+
+
+def spot_light(name, loc, target, color, watts, cone_deg=40.0, blend=0.5, radius=0.006):
+    ld = bpy.data.lights.new(name, 'SPOT')
+    ld.energy = watts
+    ld.color = color
+    ld.spot_size = math.radians(cone_deg)
+    ld.spot_blend = blend
+    ld.shadow_soft_size = radius
+    o = bpy.data.objects.new(name, ld)
+    bpy.context.scene.collection.objects.link(o)
+    o.location = loc
+    look_at(o, target)
+    return o
+
+
+def lights_off_peak(res=(240, 135), hide=()):
+    """Render the scene of this moment with every lamp and the sky switched off and the objects in
+    `hide` (the flames themselves) hidden: whatever still shows is lit by its own material. Returns
+    the brightest pixel (0..1). The scene is left as it was."""
+    import tempfile
+    sc = bpy.context.scene
+    lamps = [o for o in bpy.data.objects if o.type == 'LIGHT']
+    was = [(o, o.hide_render) for o in lamps + list(hide)]
+    for o in lamps + list(hide):
+        o.hide_render = True
+    w = sc.world
+    bgs = [(n, n.inputs['Strength'].default_value) for n in w.node_tree.nodes if n.type == 'BACKGROUND'] if w and w.use_nodes else []
+    for n, _ in bgs:
+        n.inputs['Strength'].default_value = 0.0
+    keep = (sc.render.resolution_x, sc.render.resolution_y, sc.cycles.samples, sc.render.filepath, sc.cycles.use_denoising)
+    path = os.path.join(tempfile.gettempdir(), 'sunturn_lights_off_%d.png' % os.getpid())
+    sc.cycles.use_denoising = False
+    sc.render.resolution_x, sc.render.resolution_y = int(res[0]), int(res[1])
+    sc.cycles.samples = 2
+    sc.render.film_transparent = False
+    sc.render.image_settings.color_mode = 'RGB'
+    sc.render.filepath = path
+    bpy.ops.render.render(write_still=True)
+    peak = 0.0
+    try:
+        from PIL import Image
+        peak = float(np.asarray(Image.open(path).convert('RGB'), dtype=np.float64).max() / 255.0)
+        os.remove(path)
+    except OSError:
+        pass
+    for o, h in was:
+        o.hide_render = h
+    for n, v in bgs:
+        n.inputs['Strength'].default_value = v
+    sc.render.resolution_x, sc.render.resolution_y, sc.cycles.samples, sc.render.filepath, sc.cycles.use_denoising = keep
+    log('self-light check: with every lamp and the sky off and the flames hidden, the brightest pixel is %.3f' % peak)
+    return peak

@@ -160,6 +160,20 @@ def measure(res, play_band=None):
     hist, edges = np.histogram(Ls, bins=24, range=(0, 1))
     peaks = [i for i in range(24) if hist[i] > 0.04 * Ls.size and hist[i] >= hist[max(i - 1, 0)] and hist[i] >= hist[min(i + 1, 23)]]
     out['thumb96_value_peaks'] = len(peaks)
+    # masses, not mosaics (VISTAS P1/P3b): the thumbnail blurred (sigma 1 px) and posterised to 4 levels;
+    # per level, the share of its area held by its largest connected region (1.0 = one mass)
+    from scipy import ndimage as _nd
+    Lb = _nd.gaussian_filter(Ls, 1.0)
+    thr = np.quantile(Lb, [0.25, 0.5, 0.75])
+    lev = np.digitize(Lb, thr)
+    coh = []
+    for k in range(4):
+        lab_, n_ = _nd.label(lev == k)
+        if n_:
+            sizes = np.bincount(lab_.ravel())[1:]
+            coh.append(float(sizes.max() / sizes.sum()))
+    out['thumb96_largest_region_per_level'] = coh
+    out['thumb96_mass_coherence'] = float(np.mean(coh)) if coh else None
     # skyline: first land row per column -> straight runs
     land_rows = np.argmax(cover > 0.5, axis=0).astype(float)
     land_rows[~(cover > 0.5).any(0)] = np.nan

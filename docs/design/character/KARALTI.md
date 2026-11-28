@@ -124,7 +124,7 @@ Common to all three:
   **wall** background: a ring 0.3–0.8 m around its silhouette at the game camera, excluding other figures, lantern
   glass and the floor (so the lamps' bright floor pools under the figures do not inflate it; `delta_L_wall`). Its
   darkest 5 % of pixels stay ≥ L 0.06 absolute: never pure black.
-  **The upper bound is not set yet.** Revision 1 put it at 0.28, just above tonight's measured 0.257: that was
+  **The upper bound is set (director, 2026-11-28, from the blind hole ladder; `previews/character/karalti/BLIND_P1.md`): a karaltı's body is never darker than OKLab L 0.14, and never more than 0.233 below its local wall.** At L 0.14 and 0.18 five of five strangers saw a body; at 0.10 all five put it "in between"; at 0.06 and 0.02 five of five saw a hole or a paper cut-out. The strict reading binds. (The earlier text follows.) **The upper bound was not set at the time of writing.** Revision 1 put it at 0.28, just above tonight's measured 0.257: that was
   fitting the bound to the result, and it is withdrawn as a bound. 0.28 stays only as a *provisional* flag in the
   look-dev's checks. The bound will be set from the blind **hole ladder** (`sheets/sheet_05.png`: the same figure
   at body L 0.02 … 0.20 on the same street; the first step that viewers call "a hole / a cut-out / black paper"

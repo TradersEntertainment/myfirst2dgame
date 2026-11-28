@@ -40,9 +40,13 @@ CAMS = {
     "game": dict(pos=(0.0, -19.0, 2.4), yaw=0.0, pitch=7.0, focal=30.0, letterbox=None),
     "poster": dict(pos=(0.0, -31.0, 3.0), yaw=0.0, pitch=10.5, focal=30.0, letterbox=2.39),
     "high": dict(pos=(4.0, -21.0, 16.0), yaw=0.0, pitch=-24.0, focal=28.0, letterbox=None),
-    "east": dict(pos=(-30.0, -3.0, 8.0), yaw=96.0, pitch=9.0, focal=24.0, letterbox=2.39),
+    # the belfry's fixed camera (STORY 27.2, 40.6): high, east of the bus stop, looking west down the street to it
+    # (SAATLI 2.1: the street climbs west from the square to the bus stop; the tower stands at the square). The
+    # block-out row is extended east under it; the stop ~47 m away (the block-out's street is shorter than
+    # SAATLI's 113 m), a 40 mm lens, the stop in the lower third, the sky in the top quarter.
+    "belfry": dict(pos=(62.0, -4.0, 14.0), yaw=-80.0, pitch=-6.0, focal=40.0, letterbox=None),
 }
-CAM_X = {"CS05": -10.5, "CS06": -10.0, "CS08": 5.0, "CS09": 4.0, "CS12": 10.0, "CS11": 1.0, "CS14": -0.5,
+CAM_X = {"CS05": -10.5, "CS06": -10.0, "CS08": 4.0, "CS09": -1.5, "CS12": 10.0, "CS11": 1.0, "CS14": -0.5,
          "CS16": 0.5, "CS02": 9.0, "CS13": 8.0, "CS01": -1.0, "CS04": -0.5, "CS10": 1.0}
 
 # surfaces (base colour sRGB, roughness): ART_DIRECTION 3.2 / 4.3 row "P Saatli" and "F Saatli"
@@ -54,7 +58,7 @@ MAT = {
     "coat": ("#3B3631", 0.9), "scarf": ("#922B2F", 0.9), "skin": ("#9C7A66", 0.7), "linen": ("#D3CBBB", 0.9),
     "girl_coat": ("#55504A", 0.9), "karalti": ("#0D0E11", 1.0), "sleeper": ("#CFC8B8", 0.9),
     "neigh": ("#5A554E", 0.9), "headscarf": ("#D8D2C4", 0.9), "bus": ("#6E6F6C", 0.5), "iron": ("#3B3A39", 0.6),
-    "cloth": ("#E2DED4", 0.95), "awning": ("#7A6A58", 0.9), "interior": ("#6A5A48", 0.9),
+    "cloth": ("#E2DED4", 0.95), "fig": ("#4F5A3E", 0.9), "olive": ("#5E6150", 0.95), "awning": ("#7A6A58", 0.9), "interior": ("#6A5A48", 0.9),
 }
 
 
@@ -145,23 +149,35 @@ HOUSES = [  # x0, x1, height, material, name
 def build_set(beat, rng):
     wet = bool(beat.get("rain"))
     # street (cobble) and the low wall / step line
-    box("street", -40, 27, -30, 3.0, -0.2, 0.0, mat("cobble", wet))
-    if beat["camera"] == "east":
-        # the south side of the street, seen only from the east-looking camera
-        x = -36.0
-        k = 0
-        while x < 26.0:
-            w = 4.5 + 3.0 * rng.random()
-            h = 5.5 + 2.5 * rng.random()
-            box("south_%d" % k, x, x + w - 0.2, -16.0, -9.0, 0.0, h, mat(("lime", "lime2", "lime3")[k % 3]), index=1)
-            box("southr_%d" % k, x - 0.1, x + w - 0.1, -16.0, -8.7, h, h + 0.35, mat("roof", wet))
-            x += w
-            k += 1
-    box("kerb", -40, 40, 2.4, 3.0, 0.0, 0.14, mat("stone", wet))
+    belfry = beat["camera"] == "belfry"
+    # the street; there are no houses on its near (south) side: a parapet with fig branches and the drop to the
+    # olive terraces (SAATLI 2.1). Only the belfry sees past the parapet, so only there is the street cut at it.
+    if belfry:
+        box("street", -40, 120, -5.2, 3.0, -0.2, 0.0, mat("cobble", wet))
+        box("parapet", -40, 120, -5.6, -5.2, -0.2, 0.85, mat("stone", wet))
+        box("terraces", -60, 130, -60, -5.6, -9.0, -6.0, mat("olive", wet))
+        # olive trees on the terraces below the parapet (dark crowns), so the drop reads as land, not a floor
+        for k in range(70):
+            ox, oy = -40.0 + 160.0 * rng.random(), -9.0 - 45.0 * rng.random()
+            sphere("olive_%d" % k, ox, oy, -4.6, 1.5 + 0.7 * rng.random(), mat("fig"))
+    else:
+        box("street", -40, 27, -30, 3.0, -0.2, 0.0, mat("cobble", wet))
+    box("kerb", -40, 120 if belfry else 40, 2.4, 3.0, 0.0, 0.14, mat("stone", wet))
     win_frac, win_kind = beat["windows"]
     lit_mat = emit_mat("win_lit", B.PRACT["tv" if win_kind == "tv" else "window"], 1.0 * G("win"))
     warm_mat = emit_mat("win_warm", B.PRACT["window"], 1.0 * G("win"))
-    for x0, x1, h, m, nm in HOUSES:
+    houses = list(HOUSES)
+    if belfry:
+        # the street on toward the square, under the belfry (block-out only; SAATLI 2.1 x 0 -> 124)
+        x = 26.0
+        k = 0
+        while x < 104.0:
+            w = 5.0 + 3.5 * rng.random()
+            houses.append((x, x + w, 5.8 + 2.4 * rng.random(), ("lime", "lime2", "lime3", "lime_ochre")[k % 4],
+                           "e%d" % k))
+            x += w
+            k += 1
+    for x0, x1, h, m, nm in houses:
         box("wall_" + nm, x0, x1, 3.0, 9.0, 0.0, h, mat(m), index=1)
         box("roof_" + nm, x0 - 0.2, x1 + 0.2, 2.6, 9.0, h, h + 0.35, mat("roof", wet))
         box("plinth_" + nm, x0, x1, 2.92, 3.0, 0.0, 0.45, mat("stone", wet))
@@ -209,15 +225,16 @@ def build_set(beat, rng):
     box("stop_back", B.BUS_STOP_X - 1.4, B.BUS_STOP_X + 1.4, -0.4, -0.3, 0.0, 2.5, mat("timber"))
     box("stop_bench", B.BUS_STOP_X - 1.0, B.BUS_STOP_X + 1.0, -0.9, -0.4, 0.4, 0.48, mat("timber"))
     # the tower behind (stone), the dial on its south face
-    box("tower", -5.5, -1.5, 13.0, 17.0, 0.0, 24.0, mat("stone"), index=2)
-    box("belfry_cap", -5.9, -1.1, 12.6, 17.4, 24.0, 24.6, mat("roof"))
-    bpy.ops.mesh.primitive_cylinder_add(vertices=32, radius=1.1, depth=0.1, location=(-3.5, 12.94, 19.0),
-                                        rotation=(math.pi / 2, 0, 0))
-    bpy.context.active_object.data.materials.append(mat("dial"))
+    if not belfry:
+        box("tower", -5.5, -1.5, 13.0, 17.0, 0.0, 24.0, mat("stone"), index=2)
+        box("belfry_cap", -5.9, -1.1, 12.6, 17.4, 24.0, 24.6, mat("roof"))
+        bpy.ops.mesh.primitive_cylinder_add(vertices=32, radius=1.1, depth=0.1, location=(-3.5, 12.94, 19.0),
+                                            rotation=(math.pi / 2, 0, 0))
+        bpy.context.active_object.data.materials.append(mat("dial"))
     # the second row, up the hill (y 22-34, standing on rising ground)
     x = -40.0
     k = 0
-    while x < 40.0:
+    while x < (112.0 if belfry else 40.0):
         w = 4.0 + 4.0 * rng.random()
         base = 3.5 + 0.8 * rng.random()
         h = base + 5.0 + 3.5 * rng.random()
@@ -297,6 +314,33 @@ def pool_color(band):
     return [0.7 * x + 0.3 * y for x, y in zip(a, b)]
 
 
+def figs(beat, alt, az):
+    """The parapet's fig branches on the near side of the street (SAATLI 2.1): canopies 2.4-5.6 m high on the
+    line y = -7, shadow only (the game camera stands south of them). With door_sun, a canopy whose shadow would
+    fall on the blue door at the facade line y = 3 is left out (the door catches the first sun)."""
+    a, z = math.radians(alt), math.radians(az)
+    sx, sy = math.sin(z) * math.cos(a), math.cos(z) * math.cos(a)
+    m = mat("fig")
+    x = -60.0
+    k = 0
+    while x < 60.0:
+        cx = x + 1.2 * math.sin(k * 2.3)
+        shift = -sx * (10.0 / max(-sy, 0.05))       # where its shadow meets the facades (x offset)
+        if beat.get("door_sun") and abs(cx + shift - B.BLUE_DOOR_X) < 2.6:
+            x += 4.6
+            k += 1
+            continue
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=10, ring_count=6, radius=1.0, location=(cx, -7.0, 4.0))
+        o = bpy.context.active_object
+        o.scale = (2.1 + 0.4 * math.sin(k), 1.6, 1.6)
+        o.data.materials.append(m)
+        o.visible_camera = False
+        t = cyl("fig_trunk_%d" % k, cx, -7.0, 0.0, 2.8, 0.14, m)
+        t.visible_camera = False
+        x += 4.6
+        k += 1
+
+
 def lights(beat, sky):
     s = HK.true_sky(beat["date"], beat["time"])
     keys, desc = sky
@@ -307,16 +351,18 @@ def lights(beat, sky):
         col = "#FFB27A" if alt < 5 else ("#FFD9B0" if alt < 22 else "#FFF3E2")
         col = beat.get("sun_hex", col)
         sun_lamp("sun", alt, s["sun_az"], hex_lin(col), 4.0 * G("sun"), "sun")
-        if beat.get("town_shadow"):
-            # the land between the low sun and the town (VISTAS 4.4: the coast's shadow reaches the town ~10 min
-            # before sunset; in the morning the hill's shadow withdraws across the town): a caster 300 m toward
-            # the sun, unseen by the camera, shading everything below z = town_shadow (m) at the facades
-            zc = float(beat["town_shadow"])
-            run = 300.0 / max(abs(math.sin(math.radians(s["sun_az"]))), 0.2)   # along the ray, not along x
+        if beat.get("caster"):
+            # ONE terrain for every frame: CANON's east ridge stands 1.05 deg above the town and shades nothing
+            # once the sun is up. A low-sun shadow therefore comes only from a NAMED near mass on the sun's line
+            # (beats.py: name, distance toward the sun in m, shade height at the facades), unseen by the camera
+            name, dist, zc = beat["caster"]
+            run = dist / max(abs(math.sin(math.radians(s["sun_az"]))), 0.2)   # along the ray, not along x
             cut = zc + run * math.tan(math.radians(alt))
-            xs = (300.0, 312.0) if 0.0 < s["sun_az"] < 180.0 else (-312.0, -300.0)
-            b = box("hill_shadow", xs[0], xs[1], -400.0, 400.0, 0.0, cut, mat("stone"))
+            xs = (dist, dist + 8.0) if 0.0 < s["sun_az"] < 180.0 else (-dist - 8.0, -dist)
+            b = box("caster", xs[0], xs[1], -400.0, 400.0, 0.0, cut, mat("stone"))
             b.visible_camera = False
+        if beat.get("figs"):
+            figs(beat, alt, s["sun_az"])
     if s["moon_alt"] > 0 and s["sun_alt"] < -8 and not overcast and not turned:
         sun_lamp("moon", s["moon_alt"], s["moon_az"], hex_lin("#809FD7"), 1.0 * s["moon_illum"] * G("moon"), "moon",
                  angle=1.0)
@@ -355,6 +401,11 @@ def lights(beat, sky):
     for i, (kind, x, y, z, power) in enumerate(beat["practicals"]):
         point("pract_%d" % i, (x, y, z), hex_lin(B.PRACT[kind]), power * G("pract"), 0.08 if kind != "fluor" else 0.6,
               "pract")
+        if kind == "fluor" and z > 3.0:
+            # the slope's street lamp: a cold tube under the pole's arm (SAATLI 2.3)
+            g = box("tube_%d" % i, x - 0.45, x + 0.45, y - 0.05, y + 0.05, z - 0.04, z + 0.04,
+                    emit_mat("tubem_%d" % i, B.PRACT[kind], 4.0 * G("pract")), group="pract")
+            g.visible_shadow = False
         if kind in ("bulb", "flame", "tail", "headlamp", "lokma_fire"):
             g = sphere("bulb_%d" % i, x, y, z, 0.06, emit_mat("bulbm_%d" % i, B.PRACT[kind], 6.0 * G("pract")))
             g.lightgroup = "pract"

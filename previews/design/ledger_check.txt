@@ -1,0 +1,22 @@
+== MORNINGS — puzzle ledger: 0 FAIL, 0 WARN ==
+      scene-data ledger rows found: 0 (design rows used for the rest)
+      -- six: M0 > M1 > M2 > M3 > M4 > M5 > M7 > M6 --
+PASS  six: no trick is the core of more than two puzzles (8 distinct tricks in 8 puzzles)
+PASS  six: every household morning has a distinct aha
+PASS  six: no two consecutive mornings share a centre verb
+PASS  six: act P adds pool_drives_routine
+PASS  six: act I adds light_freezes_time, midnight_mixed, noon_mixed
+PASS  six: act II adds margin_lock, neighbour_routine_as_wall
+PASS  six: act III adds simultaneous_four_and_clock_change, town_as_sources
+PASS  six: the last third carries a noon/midnight/sahur/clock-change interaction: M7
+      -- eight: M0 > M1 > M2 > M3 > M4 > S1 > M5 > M7 > S2 > M6 --
+PASS  eight: no trick is the core of more than two puzzles (10 distinct tricks in 10 puzzles)
+        rule family R5.2 carries 3 puzzles (M4, S1, M7): at the edge
+PASS  eight: every household morning has a distinct aha
+PASS  eight: no two consecutive mornings share a centre verb
+PASS  eight: act P adds pool_drives_routine
+PASS  eight: act I adds light_freezes_time, midnight_mixed, noon_mixed
+PASS  eight: act II adds anchor_per_entry, margin_lock, neighbour_routine_as_wall
+PASS  eight: act III adds rekindle_routine_flame, simultaneous_four_and_clock_change, town_as_sources
+PASS  eight: the last third carries a noon/midnight/sahur/clock-change interaction: M7
+      wrote previews/design/puzzle_ledger.json, puzzle_ledger.md, novelty_curve.png

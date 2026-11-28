@@ -142,7 +142,7 @@ G-10: the lantern (39.6, hold ≥ 1.2 s, release) and the winding (40.6, 42 slow
 
 ## 5. Checks this design must pass (who tests)
 
-- **"Who ended it?" (G-10): OPEN — not run.** This package has no tool to start fresh readers (no Agent tool in its
+- **"Who ended it?" (G-10): RUN 2026-11-28 by the director's session — PASS 5/5 on paper, provisional** (the page still carried the sentence "nothing ends it but her hand" and every reader echoed it; the winding was named by nobody because the question asked about "the last minute": the next read strips that sentence and asks about the winding outright, and the gate that counts is blind PLAYERS on the greybox). The original note follows. **(was: OPEN — not run.)** This package has no tool to start fresh readers (no Agent tool in its
   toolset, and none in the reviewer's). The packet is ready: `previews/story/r2/page.txt` is a **verbatim** copy of
   §3 40.4–40.11 and the §4 input table with the names and project words removed (Lale → "the woman", the girl → "the
   girl", Saatli → "the town", Bayram → "the holiday", Turkish lines in English) and with 40.6–40.8 kept whole, the
@@ -153,7 +153,31 @@ G-10: the lantern (39.6, hold ≥ 1.2 s, release) and the winding (40.6, 42 slow
 
   | Reader | "Who ended it?" (verbatim) | "What did your hands do in the last minute?" (verbatim) | she / I? |
   |---|---|---|---|
-  | 1–5 | *(not yet run)* | | |
+  | 1 | (1) The player ends it, through the woman's hand. Nothing in the game finishes on its own: the bus only leaves when the player lets go of the door frame, and the game closes after she pushes her own door open and writes her line. | (2) My hands let go of the held button so the bus could leave. Then my thumb walked her back to the blue door on the left stick, I held the button and pushed toward the door to open it, and one last press sat her down to write. | **I** (the player; also *she*: "through the woman's hand") |
+  | 2 | (1) The player ended it, acting as the woman. No timer or cutscene closes anything: the bus leaves only when she lets go of its door frame, and the game finishes after she opens the blue door herself and writes her line. | (2) My hands held B to keep her palm on the bus's door frame, feeling the engine idle as a faint rumble, then let go so the bus could leave. After that I steered her back to the blue door with the left stick, held B while pushing toward the door until it opened, and pressed B one last time so she would sit and write. | **I** (the player; also *she*: "acting as the woman") |
+  | 3 | (1) The player ended it, acting through the woman. Nothing in the game moves on by itself. The bus leaves only when she lets go of the door frame, and the game finishes once she has written her line on the doorstep. | (2) My right thumb held B to keep her palm on the bus's door frame. I could feel the engine's idle in the controller while the girl climbed aboard, and then I lifted my thumb to let the bus go. After that I steered her back to the blue door with the left stick, held B while pushing toward the door to open it, and pressed B once more so she would sit and write. | **I** (the player; also *she*: "acting through the woman") |
+  | 4 | (1) The woman ended it, which means the player did. Nothing in the ending runs on a timer. The bus leaves only when the player lets go of the door frame, and the game closes after she pushes open the blue door and writes her line on the step. | (2) In the last minute I would hold B to rest her hand on the bus door frame, feeling the engine's faint rumble in the controller while the girl climbs aboard, then release B to let the bus go. After that I would steer her back to the blue door with the left stick, hold B while pushing the stick toward the door to open it, and press B once more to sit and write. | **she** (the woman; also *I*: "which means the player did") |
+  | 5 | (1) The player ended it, acting through the woman's hand. Nothing in the game ends it for her: there are no timers or prompts, the dawn stops whenever she stops winding, and the bus waits forever until she lets go of the door frame. After that, she opens the blue door and writes her line, and that closes the game. | (2) In the last minute I would let go of the held B button so the bus could leave. Then I would steer the left stick to walk her back to the blue door, hold B while pushing the stick toward the door until it opened, and press B one last time to have her sit down and write. On keyboard and mouse it is the same sequence using E and A/D. | **I** (the player; also *she*: "acting through the woman's hand") |
+
+  **Run 2026-11-28** by the director's session, with five readers who had no project context; their answers were handed
+  to the test recorder and stand above verbatim (the "(1)" / "(2)" labels are the readers' own). Marks by the protocol:
+  *she* = the woman / the heroine / her hand; *I* = the player / me / my hands; *other* = the game, the sun, the clock,
+  the bus driver, the girl, fate, nobody. Every reader named both the player and the woman; the mark is the subject of
+  the reader's first sentence.
+
+  **Tally (1): she or I 5/5 (I 4, she 1, other 0) → PASS** (pass = ≥ 4/5). No reader gave the ending to anything on the
+  protocol's *other* list.
+
+  **(2), diagnostic.** The held release at the bus door: named by **5/5** (R1 "let go of the held button so the bus
+  could leave"; R2 "then let go so the bus could leave"; R3 "then I lifted my thumb to let the bus go"; R4 "then
+  release B to let the bus go"; R5 "let go of the held B button so the bus could leave"). The turning of the crank:
+  named by **0/5** in answer (2); all five put "the last minute" at the bus door and the blue door (inputs 6–10 of §4).
+  Only R5 names the winding at all, in answer (1): "the dawn stops whenever she stops winding".
+
+  *Recorder's note.* The page the readers saw still carries "nothing ends it but her hand" (`page.txt` lines 38–39,
+  from 40.10), and all five follow their first sentence with one that begins "Nothing …" or "No timer …", close to the
+  page's own wording. The tally is the protocol's; whether that sentence belonged on the removals list is the
+  director's call. The lead sentence of this bullet ("OPEN — not run") predates the run and is left as written.
 
 - Greybox on the build after the slice: the winding's speed gate and last-turn resistance tuned so ≥ 4/5 players finish
   the last turn without reading anything, and nobody calls it a QTE; players asked the same two questions (G-10 says

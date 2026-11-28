@@ -41,11 +41,11 @@ GAINS = {
     "CS02": {"pract": 0.35, "win": 0.6, "pools": 1.2},
     "CS05": {"win": 0.25, "pract": 0.4, "pools": 1.5},
     "CS06": {"pract": 0.4},
-    "CS08": {"pract": 0.35, "pools": 5.0},
-    "CS09": {"pract": 0.8},
+    "CS08": {"pract": 0.8},
+    "CS09": {"pools": 2.0, "win": 0.4},
     "CS10": {"win": 0.8},
     "CS13": {"pract": 4.0, "win": 2.5},
-    "CS14": {"pools": 3.0},
+    "CS14": {"pools": 2.2, "win": 0.4},
 }
 POOL_WALL_L = 0.75
 SEAM_WALL_L = 0.85   # at a seam the two pools are the loudest thing (PREMISE_V3 4, ART 9). Tried 0.66: chroma fell (0.054-0.067), so 0.85 stays
@@ -153,9 +153,10 @@ def paint_backdrop(keys, cam, W, H, beat, sky):
     # the quarter: a roofline of small masses (steps of ~0.6 deg) with drawn chimneys and lit windows
     step = np.floor(az / 0.7)
     roof = -1.3 + (1.8 * smooth(-30, 30, az) if not east else 1.2) + 0.7 * noise1(step, 9, 1.0)
-    lay(roof, "qtr")
+    if beat["camera"] != "belfry":   # looking west from the belfry, the quarter (north) is out of frame
+        lay(roof, "qtr")
     frac = beat["windows"][0]
-    if frac > 0:
+    if frac > 0 and beat["camera"] != "belfry":
         r = np.random.RandomState(5)
         n = int(1400 * frac)
         wx, wy = r.randint(0, W, n), r.randint(0, H, n)
@@ -242,7 +243,7 @@ def compose(beat, gains=None, final=False):
             meta["final"] = True
         else:
             print("  %s: the final render's baked gains differ from the balance; using the balance pass" % beat["id"])
-    bg = paint_backdrop(meta["keys"], meta["camera"], W, H, beat, meta["sky"])
+    bg = paint_backdrop(meta["keys"], meta["camera"], W, H, beat, meta["sky"]) * float(beat.get("sky_gain", 1.0))
     out = near * expo + (1 - A[..., None]) * bg
     out = gam(shoulder(out))
     lb = meta["camera"].get("letterbox")

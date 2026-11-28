@@ -1,0 +1,14 @@
+== DEDUCTION — morning clues per household: 0 FAIL, 0 WARN ==
+PASS  rahmi: 3 clues, 3 kinds (crown_numeral, object_voiced, routine_seen); cell 04:00-04:45
+        rahmi clues: window (routine_seen, 14 m) | alarm (object_voiced, 0 m) | crown (crown_numeral, 9 m)
+PASS  cevdet: 3 clues, 3 kinds (crown_numeral, routine_seen, sound); cell 08:00-08:30
+        cevdet clues: shutter (routine_seen, 5 m) | pips (sound, 4 m) | crown (crown_numeral, 2 m)
+PASS  hayri: 3 clues, 3 kinds (crown_numeral, routine_act, routine_seen); cell 12:00-12:45
+        hayri clues: bench (routine_seen, 8 m) | watch (routine_act, 6 m) | crown (crown_numeral, 6 m)
+PASS  meliha: 3 clues, 3 kinds (crown_numeral, routine_seen, sound); cell 09:00-09:45
+        meliha clues: treadle (sound, 7 m) | postman (routine_seen, 9 m) | crown (crown_numeral, 4 m)
+PASS  ismail: 3 clues, 3 kinds (crown_numeral, routine_seen, stopped_clock); cell 14:00-14:45
+        ismail clues: descent (routine_seen, 10 m) | watch (stopped_clock, 1 m) | crown (crown_numeral, 5 m)
+PASS  nebahat: 3 clues, 3 kinds (crown_numeral, routine_seen, trace); cell 07:00-07:45
+        nebahat clues: lantern (routine_seen, 3 m) | lettuce (trace, 1 m) | crown (crown_numeral, 4 m)
+      telemetry rule for DX14: flag a household when a player tries >= 4 different numeral cells (or >= 4 bands under the band fallback) on its figure before the calming; the fix is a clue, never a hint

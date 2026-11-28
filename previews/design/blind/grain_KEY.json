@@ -1,0 +1,98 @@
+[
+ {
+  "file": "1.png",
+  "kind": "B",
+  "door": 1,
+  "glass_band": 1,
+  "readout_hour": null,
+  "match": true
+ },
+ {
+  "file": "2.png",
+  "kind": "B",
+  "door": 2,
+  "glass_band": 3,
+  "readout_hour": null,
+  "match": false
+ },
+ {
+  "file": "3.png",
+  "kind": "B",
+  "door": 3,
+  "glass_band": 3,
+  "readout_hour": null,
+  "match": true
+ },
+ {
+  "file": "4.png",
+  "kind": "B",
+  "door": 1,
+  "glass_band": 2,
+  "readout_hour": null,
+  "match": false
+ },
+ {
+  "file": "5.png",
+  "kind": "B",
+  "door": 2,
+  "glass_band": 2,
+  "readout_hour": null,
+  "match": true
+ },
+ {
+  "file": "6.png",
+  "kind": "B",
+  "door": 3,
+  "glass_band": 4,
+  "readout_hour": null,
+  "match": false
+ },
+ {
+  "file": "7.png",
+  "kind": "N",
+  "door": "IV",
+  "glass_band": 1,
+  "readout_hour": 4,
+  "match": true
+ },
+ {
+  "file": "8.png",
+  "kind": "N",
+  "door": "VIII",
+  "glass_band": 2,
+  "readout_hour": 7,
+  "match": false
+ },
+ {
+  "file": "9.png",
+  "kind": "N",
+  "door": "II",
+  "glass_band": 3,
+  "readout_hour": 2,
+  "match": true
+ },
+ {
+  "file": "10.png",
+  "kind": "N",
+  "door": "IX",
+  "glass_band": 3,
+  "readout_hour": 10,
+  "match": false
+ },
+ {
+  "file": "11.png",
+  "kind": "N",
+  "door": "XII",
+  "glass_band": 3,
+  "readout_hour": 12,
+  "match": true
+ },
+ {
+  "file": "12.png",
+  "kind": "N",
+  "door": "II",
+  "glass_band": 0,
+  "readout_hour": 2,
+  "match": false
+ }
+]

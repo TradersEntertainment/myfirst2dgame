@@ -441,3 +441,57 @@ the ten seconds run from the first input; the held-stick latch stays as built fo
 page; `feel_lab_pc_roundA.md`, the body on the white strip with new digests, end `e06ff4bfe487ebf8`) go to the helper
 as soon as the whole Linux gate is green on the pushed commit, and then the owner's own hands on `Sunturn\Hisset.bat`
 are the verdict: nobody has held this body yet.
+
+## 16. The owner proposes a surreal heroine; and what strangers said on the same morning (2026-11-28)
+
+**The owner, on seeing the two finalist faces:** *"Laleyi biraz böyle Journey oyunundaki gibi sürreal yapabiliriz, ne
+dersin?"* (We could make Lale a bit surreal, as in the game Journey: what do you say?) **The director's answer: yes,
+in our own way**, and the evidence arrived within the hour (below). What we take is the principle (the figure is its
+silhouette, its cloth and one accent; the face is reduced; the body is designed, not scanned), never the character:
+our game is played with her hands, so she keeps arms and hands; who she is (a night nurse of 31, his coat, the braid
+loop, the red band, the pole) stays in the design, the text and the voice; nothing cute; nothing that two strangers
+out of three would name as an existing game's figure. If she changes, the townspeople follow in the same language,
+and so does the look of the karaltılar.
+- **Started at once:** workflow `sunturn-lale-surreal-directions` (script in the session's workflow folder; copy in
+  `tools/workflows/`): a principles scout, a shared frames kit with the realistic baseline, four designers each
+  building one direction as a real figure in the same eight frames — *Ters Lale* (the coat as the hanging bell of the
+  crown imperial, the flower of grief; the lining carries the hour she holds), *Mermer* (Aegean sculptural reduction;
+  features as paint ghosts that firelight reveals), *Boya* (a figure painted like the town's backdrops), *Serbest*
+  (the designer's own idea from the story) — three strangers per direction, two adversarial critics, one sheet for the
+  owner: `previews/character/lale_surreal_yonler.jpg`, `docs/design/character/SURREAL_TR.md`.
+- **The realistic round 2 is paused** on the PC after the model in progress (no more credits on that route until the
+  owner has chosen with his eyes). The round-2 studio work on Linux goes on: its cover, night frames, hands and the
+  multiview tool serve any direction. **KF1 round 2, the cover, the cast and the karaltı's next look-dev wait for this
+  choice.** This is taste: the owner decides from the sheet.
+
+**Blind rounds 1** (20 strangers; workflow `sunturn-blind-rounds-1`; every answer filed verbatim):
+- **The first frame, KF1 A** (`previews/judge/blind_kf1/`): for adults or older teens 5/5, night 5/5, the lantern 5/5,
+  the clock seen 5/5, the neighbour at her window 5/5, score 6/10 — and **Lale is "a man in a long coat and a brimmed
+  hat" for five of five.** Nobody reads the hour as before dawn ("just after sunset"); the motes are "fireflies"; the
+  tortoise is "a small white lamp", "a gameplay pickup or a debug light", never an animal. Their own first requests:
+  the dead bottom third, the blown-out left window that competes with the lantern. Her outline at game size is the
+  first fault of the frame, which is exactly what the owner's proposal answers.
+- **The finale on paper, "who ended it?"** (FINALE §5): she / I for 5/5 — passes, provisionally (one sentence on the
+  page gave the answer away; the winding was not asked about). The gate that counts is blind players on the greybox.
+- **The karaltı sheets** (`previews/character/karalti/BLIND_P1.md`): a person 5/5 and "shadow" from all five, nobody
+  would kill it (they would talk to it and shine the lantern on it: the intended verb), uneasy / eerie / lonely and no
+  comedy — but "ghost" from every viewer and "a long robe", "a statue on a pedestal" from four; Rahmi matched to his
+  karaltı 5/5, Hilmi 0/5. **Ruled:** (1) the material is the velvet (A), with the backlit edge as the band-colour
+  response; **the body is never darker than L 0.14** (the strangers' own boundary between "a body" and "a hole"),
+  written into KARALTI §4; (2) the pull method is signed (a daily gesture held too long, one spine curve, the head
+  turned toward what the person will not look at); (3) "evening fire does not land on its body" is signed as the look,
+  with its engine fallbacks; (4) **the floor-length bell is refused**: it is what says robe, ghost and pedestal. The
+  next look-dev finds a lower body that says "this person's evening half" (three alternatives, tested blind: the
+  figure continuous with a flat cast-shadow shape on the ground; the person's own legs and shoes in the same velvet
+  with no cast shadow and no contact light; the cloth ending at mid-calf) and gives every person a silhouette that
+  cannot be given to another (Hilmi's failed). It is built in whatever language the heroine's choice sets.
+- **The tortoise stand-in** (`previews/character/lokum/standin_tripo3/BLIND.md`): at night nobody volunteers a tortoise
+  (0/5: "a small glowing object"), by day one of five; nobody calls the thing on his shell a lantern ("a lit white
+  candle"); the species is "African spurred tortoise" for 5/5, as expected of the stand-in; no cute word from anyone.
+  **Ruled for Lokum's phase 1b:** the shell and legs are lit by his own lantern (its light falls on him first), and the
+  lantern is a housing that reads as a lantern at 45 px, before any other refinement; "a lit candle in a holder on his
+  back" counts as naming it.
+- **The judge kit's blind scorer miscounted** (a false PASS on "names a woman" from clauses about the neighbour; every
+  Part 2 tally zero from a numbering fault; "fairy-tale" not on the English banned list): the recorder caught it by
+  reading the answers. A fix round is started; until it lands, tallies are read against the quoted answers, never
+  from the sheet alone.

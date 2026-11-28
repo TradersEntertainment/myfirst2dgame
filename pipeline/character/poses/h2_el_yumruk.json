@@ -1,0 +1,27 @@
+{
+ "format": "sunturn-pose/1",
+ "id": "h2_el_yumruk",
+ "use": "hand",
+ "name_tr": "Yumruk",
+ "name_en": "Fist",
+ "about": "The body as delivered; every finger closed (80, 95, 70 degrees at its three joints), the thumb opposed and folded over them. Separate fingers fold as four; fused fingers fold as one flap and the skin between them tears or stretches.",
+ "fingers": {
+  "both": {
+   "curl": [
+    80,
+    95,
+    70
+   ],
+   "thumb": {
+    "oppose": 40,
+    "curl": [
+     30,
+     45
+    ]
+   }
+  }
+ },
+ "ground": "auto",
+ "height_m": 1.66,
+ "left_is_plus_x": true
+}

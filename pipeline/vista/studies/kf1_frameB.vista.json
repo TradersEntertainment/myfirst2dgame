@@ -1,0 +1,430 @@
+{
+ "id": "kf1_frameB",
+ "title_tr": "05:17, iki saatin gecesi",
+ "title_en": "KF1 Frame B backdrop (the game camera of the first frame; plates beyond the near cut)",
+ "vista": "B",
+ "date": "2004-10-29",
+ "time": "05:17",
+ "lat": 38.5,
+ "lon": 26.9,
+ "camera": {
+  "name": "KF1 Frame B (LOOK_FRAME_BRIEF section 5): S (104.8, 1.2, -34.0) -> (104.8, 6.0, 0)",
+  "pos_W": [
+   2.2,
+   -43.6,
+   161.2
+  ],
+  "yaw": 0.0,
+  "pitch": 8.0,
+  "vfov": 22.0,
+  "aspect": 2.39
+ },
+ "atmosphere": {
+  "name": "pastirma",
+  "visibility_m": 15000,
+  "k_rgb": [
+   0.85,
+   1.0,
+   1.2
+  ]
+ },
+ "wind": {
+  "to_deg": 40.0,
+  "speed": 1.5
+ },
+ "layers": [
+  {
+   "id": "L4_quarter",
+   "range": [
+    90,
+    470
+   ]
+  },
+  {
+   "id": "L5_knoll_flank",
+   "range": [
+    470,
+    1600
+   ]
+  },
+  {
+   "id": "L6_plain_bay",
+   "range": [
+    1600,
+    8500
+   ]
+  },
+  {
+   "id": "L7_cape",
+   "range": [
+    8500,
+    60000
+   ],
+   "az_step": 0.08
+  }
+ ],
+ "content": {
+  "windows": {
+   "threshold": 0.52
+  },
+  "olives": {
+   "rmin": 300,
+   "rmax": 2200
+  }
+ },
+ "near": [],
+ "windows_light": {
+  "fraction": 1.0,
+  "nits": 5.0
+ },
+ "ring_lit": 18.0,
+ "far_lights": [
+  {
+   "layer": "L6_plain_bay",
+   "kind": "sodium",
+   "nits": 40,
+   "pos": [
+    [
+     -1352,
+     2400,
+     30
+    ],
+    [
+     -1351,
+     2700,
+     30
+    ],
+    [
+     -1349,
+     3000,
+     30
+    ],
+    [
+     -1346,
+     3300,
+     30
+    ],
+    [
+     -1343,
+     3600,
+     30
+    ],
+    [
+     -1339,
+     3900,
+     30
+    ],
+    [
+     -1335,
+     4200,
+     30
+    ],
+    [
+     -1331,
+     4500,
+     30
+    ],
+    [
+     -1327,
+     4800,
+     30
+    ],
+    [
+     -1324,
+     5100,
+     30
+    ],
+    [
+     -1321,
+     5400,
+     30
+    ]
+   ]
+  },
+  {
+   "layer": "L6_plain_bay",
+   "kind": "tungsten",
+   "nits": 25,
+   "pos": [
+    [
+     -1800,
+     3300,
+     18
+    ],
+    [
+     -1600,
+     5200,
+     14
+    ],
+    [
+     -2050,
+     4400,
+     12
+    ]
+   ]
+  },
+  {
+   "layer": "L6_plain_bay",
+   "kind": "cold",
+   "nits": 90,
+   "pos": [
+    [
+     -1349,
+     3150,
+     26
+    ]
+   ],
+   "what": "a car on the plain road (headlights, coming south)"
+  }
+ ],
+ "boats": [
+  {
+   "nits": 140,
+   "pos": [
+    [
+     -2520,
+     7350,
+     1.5
+    ],
+    [
+     -2650,
+     7330,
+     1.5
+    ],
+    [
+     -2790,
+     7320,
+     1.5
+    ],
+    [
+     -2930,
+     7300,
+     1.5
+    ],
+    [
+     -3060,
+     7290,
+     1.5
+    ],
+    [
+     -3200,
+     7270,
+     1.5
+    ],
+    [
+     -3330,
+     7260,
+     1.5
+    ]
+   ]
+  }
+ ],
+ "clouds": [
+  {
+   "height": 8000,
+   "cover": 0.3,
+   "density": 3.2,
+   "scale_along": 18000,
+   "scale_across": 1700,
+   "wind_to_deg": 330,
+   "seed": 3,
+   "air_k": 8.0,
+   "gain": 7.0,
+   "octaves": 4,
+   "band": [
+    -90,
+    40
+   ],
+   "min_rel": 1.45
+  }
+ ],
+ "smoke": {
+  "fraction": 0.05,
+  "rise": 14.0,
+  "opacity": 0.7,
+  "albedo": 0.75
+ },
+ "sea": {
+  "wind": 2.0
+ },
+ "sky": {
+  "adaptation": "dark",
+  "glare": 1.0
+ },
+ "lamps": [],
+ "play_lamp": {
+  "pos": [
+   2.0,
+   -8.9,
+   161.7
+  ],
+  "cd": 6.0,
+  "reach": 4.5,
+  "rgb": [
+   1.0,
+   0.7,
+   0.3
+  ]
+ },
+ "grades": {
+  "sky": {
+   "top_L": 0.25,
+   "horizon": {
+    "dL": 0.17,
+    "height_deg": 8.0,
+    "tint": [
+     -0.002,
+     -0.008
+    ]
+   },
+   "glows": [
+    {
+     "az": -35,
+     "dL": 0.03,
+     "width": 22,
+     "height_deg": 3.0,
+     "tint": [
+      0.006,
+      0.02
+     ]
+    },
+    {
+     "az": -80,
+     "dL": 0.05,
+     "width": 55,
+     "height_deg": 25.0,
+     "tint": [
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  "sea": {
+   "target_L": 0.3,
+   "compress": 0.6
+  },
+  "L7_cape": {
+   "kuwahara": 2,
+   "compress": 0.4,
+   "target_L": 0.27
+  },
+  "L6_plain_bay": {
+   "kuwahara": 2,
+   "compress": 0.55,
+   "target_L": 0.21
+  },
+  "L5_knoll_flank": {
+   "kuwahara": 3,
+   "compress": 0.6,
+   "target_L": 0.19
+  },
+  "L4_quarter": {
+   "kuwahara": 6,
+   "compress": 0.6,
+   "target_L": 0.2,
+   "two_value": {
+    "dark": 0.165,
+    "light": 0.255,
+    "keep": 0.18,
+    "lit_lo": 0.2,
+    "lit_hi": 0.5,
+    "soften_px": 1.0
+   },
+   "flags": {
+    "n": 28,
+    "L": 0.34,
+    "a": 0.085,
+    "b": 0.045
+   }
+  }
+ },
+ "far_secret": {
+  "what": "the fresh grave on the cemetery knoll: dark turned earth and a temporary wooden marker",
+  "where_W": [
+   242,
+   530,
+   262
+  ]
+ },
+ "small_secrets": [
+  "the minaret's balcony ring lit through Ramadan (dark from 14 Nov)",
+  "door-lamp flames of households made whole (none yet on the night of arrival)"
+ ],
+ "movers": [
+  "chimney smoke bent by the one wind (to NE)",
+  "cirrus drifting NE",
+  "the lamp boats' slow drift",
+  "a car's lights on the plain road (engine only)"
+ ],
+ "land_slope": 0.25,
+ "mist": {
+  "top": 152.0,
+  "visibility_m": 900.0,
+  "gain": 1.05,
+  "ramp_m": 80.0,
+  "max_m": 500.0
+ },
+ "paint": {
+  "sky_lateral": {
+   "side": "left",
+   "dL": 0.045,
+   "tint": [
+    -0.002,
+    -0.006
+   ]
+  }
+ },
+ "notes_2026_11_28": [
+  "the tower, the square's far side, the street row and Lale are KF1's own geometry: this file bakes only what lies beyond 90 m (VISTAS.md 6.1)",
+  "KF1's sat_far_quarter and sat_far_sea are replaced by these layers; do not draw both"
+ ],
+ "calendar": [
+  {
+   "item": "29 Oct: pastirma air, V 15 km, gold haze",
+   "status": "present",
+   "how": "atmosphere V 15000; the haze over the bay lit warm from below (sky glow az -35, C <= 0.035)"
+  },
+  {
+   "item": "29 Oct: Republic Day flags on balconies as far points (C <= 0.11)",
+   "status": "present",
+   "how": "grades.L4_quarter.flags: ~28 small red cloths beside lit windows"
+  },
+  {
+   "item": "29 Oct 05:17: moon 99 %, 40 deg high at az 262 (out of frame, behind-left)",
+   "status": "present",
+   "how": "the key light; cirrus lit on the moon side; the tower's left arris"
+  },
+  {
+   "item": "Ramadan: the sahur constellation (a third of the houses)",
+   "status": "present"
+  },
+  {
+   "item": "Ramadan: the minaret's balcony ring lit (to 13 Nov)",
+   "status": "present"
+  },
+  {
+   "item": "seven lamp boats in the bay",
+   "status": "present"
+  },
+  {
+   "item": "the fresh grave on the knoll (far secret)",
+   "status": "present"
+  },
+  {
+   "item": "smoke from the sahur chimneys bent by the one wind (to NE)",
+   "status": "present"
+  },
+  {
+   "item": "a car's lights on the plain road in the gap",
+   "status": "present"
+  },
+  {
+   "item": "press dark before 1 Nov",
+   "status": "present",
+   "how": "no press light in the scene file"
+  }
+ ],
+ "near_cut_m": 90,
+ "export_exclude": []
+}
