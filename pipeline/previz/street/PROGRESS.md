@@ -16,7 +16,11 @@ Steps:
 - test 1 (20 px/m, 16 spp, ~60 s all): works. Band showed area lights as shapes (hidden from the band camera
   now); the gardens / low neighbour showed a flat hazed hill slab -> three second-terrace houses (bd_T1-3, z ~10.7).
   far_windows specks on front houses read as noise -> only bd_C, bd_E, bd_T1, cell 1.4, share 0.3.
-- test 2: running.
+- test 2: terrace houses read; setting visible_camera=True on lights in the front part made point lights show as
+  blown discs (bakery, a room) -> lights are only hidden in the band part now. 2 of 6 tests used.
+- FINALS running (17:5x): _cache/bd_final.sh runs front_l, front_r, band, far (100 px/m, far 3200 px, 64 spp), skipping
+  parts whose EXR exists in _cache/exr/backdrop/, then --assemble. Logs _cache/bd_<part>.log. If the machine restarted,
+  just run `bash previz/street/_cache/bd_final.sh` again (_cache is git-ignored: if missing, copy it from this note).
 
 ## ROUND 3 (brief docs/handoff/briefs/street_round3.md; rulings DIRECTOR_NOTES 25.2) — DONE (finals, report)
 Round 2 finals kept as previews/street/passes/final2_gurup.jpg / final2_varis.jpg. Passes: passes/r3_NN_<light>.jpg

@@ -152,8 +152,8 @@ def set_part(bpy, part, ppm, kinds):
     for o in sc.objects:
         if o.name in kinds:
             o.visible_camera = kinds[o.name] in show
-        elif o.type == 'LIGHT':
-            o.visible_camera = part != 'band'      # the area spills are not shapes on the ground
+        elif o.type == 'LIGHT' and part == 'band':
+            o.visible_camera = False               # the area spills are not shapes on the ground
     cam = sc.camera
     cd = cam.data
     W = SX[1] - SX[0]
