@@ -1,0 +1,12 @@
+(loose data)                                 0      0.4 MB
+Sunturn/Gen/Audio                          228     30.7 MB
+Sunturn/Gen/Materials                        2      0.0 MB
+engine (top):
+Engine/Plugins/NNE                          24    103.2 MB
+Engine/Content/EngineSky                    25     14.7 MB
+Engine/Content/EngineMaterials              90      6.6 MB
+Engine/Plugins/Interchange                 110      2.9 MB
+Engine/Plugins/Animation                   119      1.0 MB
+Engine/Content/VREditor                     49      0.8 MB
+Engine/Plugins/Editor                       13      0.7 MB
+Engine/Content/EditorResources              15      0.2 MB
