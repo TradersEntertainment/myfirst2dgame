@@ -291,10 +291,10 @@ index abe01de..4508831 100644
      LabGoalEvent goal_event_;
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp
 new file mode 100644
-index 0000000..a0eb653
+index 0000000..edf09d9
 --- /dev/null
 +++ b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp
-@@ -0,0 +1,2261 @@
+@@ -0,0 +1,2328 @@
 +// st_lab_figure.cpp - the feel lab's living body (pass L). See st_lab_figure.h.
 +//
 +// One advance, in order: read her state (read_situation), turn (step_yaw), walk the feet (step_feet), make the
@@ -391,6 +391,7 @@ index 0000000..a0eb653
 +constexpr std::int32_t pole_gather = 4;
 +constexpr std::int32_t pole_flourish = 5;
 +constexpr std::int32_t pole_across = 6;
++constexpr std::int32_t pole_walk = 7;
 +
 +float frac(float v) {
 +    return v - std::floor(v);
@@ -515,6 +516,13 @@ index 0000000..a0eb653
 +        }
 +    }
 +    return best;
++}
++
++// The floor a foot may use at x while she stands at feet_y: within a step's height of her own feet (a foot never
++// reaches down a ledge or up a wall).
++constexpr float foot_step = 0.22f;
++float foot_ground(const st::Collision* c, float x, float feet_y) {
++    return st::clamp_of(ground_at(c, x, feet_y), feet_y - foot_step, feet_y + foot_step);
 +}
 +
 +// A curve through six values at u = 0, 0.2 .. 1 (Catmull-Rom).
@@ -928,14 +936,22 @@ index 0000000..a0eb653
 +    FigureFoot& ft = feet_[static_cast<std::size_t>(i)];
 +    ft.planted = true;
 +    ft.sliding = false;
++    // on ground she can stand on: beside a ledge's edge or a wall's top the foot comes in toward her own feet
++    const float feet_y = f.body->pos.y;
++    for (std::int32_t tries = 0; tries < 6; ++tries) {
++        const float g = figure_detail::ground_at(f.collision, x, feet_y);
++        if (std::fabs(g - feet_y) <= figure_detail::foot_step) break;
++        x = st::lerp(x, f.body->pos.x, 0.4f);
++    }
 +    ft.plant_x = x;
-+    ft.plant_y = figure_detail::ground_at(f.collision, x, f.body->pos.y);
++    ft.plant_y = figure_detail::foot_ground(f.collision, x, feet_y);
 +    ft.plant_z = z;
 +    ft.contact_at = cycle_;
 +    ft.swing_kind = figure_detail::swing_gait;
 +    ft.swing_len = 0;
 +    ft.swing_steps = 0;
 +    ft.air_steps = 0;
++    ft.skid = 0.0f;
 +    ft.fresh = true;
 +}
 +
@@ -953,16 +969,17 @@ index 0000000..a0eb653
 +    ft.pitch_from = ft.pitch;
 +}
 +
-+// The gait begins: the cycle is set so that foot `first` lifts now; the other stands. After a landing it lands
-+// on the body's own next footstep. From rest (and out of a turn) the first step is a short, quick one (0.3 of
-+// a cycle: no long first stride with a foot hanging in the air), and the cycle is drawn to the body's
-+// footsteps over the strides that follow.
-+void LabFigure::start_cycle(const FigureFrame& f, const Situation& s, std::int32_t first, bool from_rest) {
++// The gait begins: the cycle is set so that foot `first` lifts now; the other stands. first_step 0: it lands on
++// the body's own next footstep (after a landing). first_step > 0: from rest, and out of a turn, the first step is
++// a short, quick one of that part of a cycle (no long first stride with a foot hanging in the air), and the
++// cycle is drawn to the body's footsteps over the strides that follow.
++void LabFigure::start_cycle(const FigureFrame& f, const Situation& s, std::int32_t first, float first_step) {
++    const bool from_rest = first_step > 0.0f;
 +    const st::BodyMotion& b = *f.body;
 +    const float len = 2.0f * s.stride;
 +    float t = (s.stride - b.stride_acc) / len;
 +    if ((b.next_foot == 0 ? 0 : 1) != first) t += 0.5f;
-+    t = from_rest ? 0.34f : st::clamp_of(t, 0.30f, 0.62f);
++    t = from_rest ? first_step : st::clamp_of(t, 0.30f, 0.62f);
 +    const float off = first == 0 ? 0.0f : 0.5f;
 +    cycle_ = 4.0f + figure_detail::frac(off - t);
 +    const float land = cycle_ + t;
@@ -1081,7 +1098,7 @@ index 0000000..a0eb653
 +                    const bool from_rest = !arrived && speed_.x < 1.2f;
 +                    if (from_rest) start_dist_ = 0.0f;
 +                    ground_state_ = ground_move;
-+                    start_cycle(f, s, b.next_foot == 0 ? 0 : 1, from_rest);
++                    start_cycle(f, s, b.next_foot == 0 ? 0 : 1, from_rest ? 0.34f : 0.0f);
 +                }
 +            }
 +            break;
@@ -1094,7 +1111,7 @@ index 0000000..a0eb653
 +            } else if (released || s.hard_recovery) {
 +                enter_skid();
 +            } else if (s.vx * travel_ < 0.0f) {
-+                start_cycle(f, s, b.next_foot == 0 ? 0 : 1, true);   // a slow reversal: she steps off the other way
++                start_cycle(f, s, b.next_foot == 0 ? 0 : 1, 0.34f);   // a slow reversal: she steps off the other way
 +            }
 +            break;
 +        case ground_skid:
@@ -1105,7 +1122,7 @@ index 0000000..a0eb653
 +                enter_brake();
 +            } else if (f.move != 0.0f && !s.hard_recovery && s.speed >= prev_speed_) {
 +                ground_state_ = ground_move;
-+                start_cycle(f, s, b.next_foot == 0 ? 0 : 1, false);
++                start_cycle(f, s, b.next_foot == 0 ? 0 : 1, 0.0f);
 +            }
 +            break;
 +        default:
@@ -1113,7 +1130,8 @@ index 0000000..a0eb653
 +                if (s.speed > 0.05f) {
 +                    ground_state_ = ground_move;
 +                    start_dist_ = 0.0f;
-+                    start_cycle(f, s, 1 - turn_foot_, true);   // she pushes off the planted foot: the other steps first
++                    travel_ = s.facing;                          // the new way, from this step on
++                    start_cycle(f, s, 1 - turn_foot_, 0.24f);   // she pushes off the planted foot: the other steps first, short
 +                } else {
 +                    ground_state_ = ground_stand;
 +                    stand_steps_ = 0;
@@ -1185,8 +1203,11 @@ index 0000000..a0eb653
 +                ft.sliding = true;
 +                const bool front = !other.planted || (ft.plant_x - other.plant_x) * travel_ > 0.0f || ((ft.plant_x - other.plant_x) * travel_ == 0.0f && i == 0);
 +                const float want = root_x + travel_ * (front ? 0.33f : -0.15f);
++                const float was_x = ft.plant_x;
 +                ft.plant_x = approach(ft.plant_x + dx_signed, want, 0.030f);
-+                ft.plant_y = ground_at(f.collision, ft.plant_x, b.pos.y);
++                ft.skid += std::fabs(ft.plant_x - was_x);
++                max_skid_ = st::max_of(max_skid_, ft.skid);
++                ft.plant_y = foot_ground(f.collision, ft.plant_x, b.pos.y);
 +                pitch_target = (front ? 18.0f : -16.0f) * deg;
 +            } else if (ground_state_ == ground_brake) {
 +                pitch_target = (i == turn_foot_ ? 12.0f : -12.0f) * deg;
@@ -1202,10 +1223,10 @@ index 0000000..a0eb653
 +                // a settling step: one foot at a time comes home under her
 +                const bool calm = stand_steps_ > 16 && other.planted && std::fabs(wrap_pi(yaw_.x - (fwd < 0.0f ? pi : 0.0f))) < 0.5f &&
 +                                  hand_down_.x < 0.2f && crouch_.x < 0.06f && skid_.x < 0.35f;
-+                if (calm) {
++                if (calm || (ft.overreach && other.planted)) {
 +                    const float err = std::fabs(ft.plant_x - home_x(i));
 +                    const float err_other = std::fabs(other.plant_x - home_x(1 - i));
-+                    if ((err > 0.07f || ft.overreach) && err >= err_other) {
++                    if (ft.overreach || (err > 0.07f && err >= err_other)) {
 +                        const std::int32_t steps = 14 + static_cast<std::int32_t>(st::clamp01(err / 0.5f) * 8.0f);
 +                        begin_timed_swing(i, home_x(i), steps, 0.045f + 0.06f * st::clamp01(err / 0.5f), swing_settle);
 +                        stand_steps_ = 6;   // the other waits its turn
@@ -1250,7 +1271,7 @@ index 0000000..a0eb653
 +                const std::array<float, 6> run_h = {0.0f, 0.230f, 0.390f, 0.300f, 0.130f, 0.0f};
 +                const std::array<float, 6> sprint_h = {0.0f, 0.300f, 0.520f, 0.380f, 0.150f, 0.0f};
 +                const std::array<float, 6> keys = mix6(mix6(walk_h, run_h, s.run), sprint_h, s.sprint);
-+                const float ground_to = ground_at(f.collision, target_x, b.pos.y);
++                const float ground_to = foot_ground(f.collision, target_x, b.pos.y);
 +                const float ground = st::lerp(ft.from_ground, ground_to, e);
 +                const float extra = (ft.from.y - ft.from_ground - ankle_h) * (1.0f - st::smoothstep(0.0f, 0.45f, u));
 +                ft.ankle = st::Vec3{ft.from.x + (target_x - ft.from.x) * e, ground + ankle_h + extra + curve6(keys, u) * (1.0f + 0.2f * drive_.x),
@@ -1270,7 +1291,7 @@ index 0000000..a0eb653
 +                if (ground_state_ == ground_skid) ft.sliding = true;
 +            } else {
 +                const float e = st::smoothstep(0.0f, 1.0f, u);
-+                const float ground_to = ground_at(f.collision, target_x, b.pos.y);
++                const float ground_to = foot_ground(f.collision, target_x, b.pos.y);
 +                const float ground = st::lerp(ft.from_ground, ground_to, e);
 +                const float extra = (ft.from.y - ft.from_ground - ankle_h) * (1.0f - e);
 +                ft.ankle = st::Vec3{ft.from.x + (target_x - ft.from.x) * e, ground + ankle_h + st::max_of(extra, 0.0f) + ft.swing_lift * std::sin(pi * u),
@@ -1428,12 +1449,12 @@ index 0000000..a0eb653
 +    at(ch_hip_h) = stand_hip - g * st::lerp(0.030f, 0.015f, r) + g * bob - 0.085f * dr * g - 0.15f * sk - 0.12f * br - cr - 0.31f * hd +
 +                   still * (0.005f * breath - 0.032f * std::fabs(wt) - 0.015f * ak) + 0.045f * tiptoe_.x;
 +    at(ch_hip_x) = g * st::lerp(0.0f, 0.02f, r) + 0.04f * dr * g - 0.13f * sk + still * (0.080f * wt + 0.010f * sway - 0.07f * ak) - 0.12f * cr - 0.05f * hd;
-+    at(ch_pitch) = (g * (st::lerp(4.0f, 6.5f, r) + 4.0f * sp + 9.0f * dr + st::lerp(2.6f, 1.5f, r) * std::sin(two_pi * (phs - low_at))) - 2.0f * sk +
++    at(ch_pitch) = (g * (st::lerp(4.0f, 6.5f, r) + 7.0f * sp + 9.0f * dr + st::lerp(2.6f, 1.5f, r) * std::sin(two_pi * (phs - low_at))) - 2.0f * sk +
 +                    still * (0.5f + 2.5f * wt + 9.0f * ak)) * deg + 0.60f * cr + 0.42f * hd;
 +    const float spine_cycle = g * st::lerp(4.0f, 4.5f, r) * deg * std::cos(two_pi * (phs - low_at));
 +    at(ch_bend_lo) = (g * (st::lerp(1.0f, 3.0f, r) + 3.0f * sp + 4.0f * dr) - 4.0f * sk + still * (3.5f * wt + 1.0f * sway + 5.0f * ak)) * deg +
 +                     0.5f * spine_cycle + 0.95f * cr + 0.12f * hd;
-+    at(ch_bend_hi) = (g * (st::lerp(1.0f, 4.0f, r) + 4.0f * sp + 5.0f * dr) - 6.0f * sk - still * (3.0f * breath - 0.5f + 1.5f * wt - 7.0f * ak)) * deg + spine_cycle +
++    at(ch_bend_hi) = (g * (st::lerp(1.0f, 4.0f, r) + 6.0f * sp + 5.0f * dr) - 6.0f * sk - still * (3.0f * breath - 0.5f + 1.5f * wt - 7.0f * ak)) * deg + spine_cycle +
 +                     1.15f * cr + 0.15f * hd;
 +    at(ch_twist) = (-g * st::lerp(8.0f, 11.0f, r) * std::cos(ph0) + still * 8.0f * wt) * deg;
 +    at(ch_ctwist) = (g * (st::lerp(11.0f, 14.0f, r) + 5.0f * sp) * std::cos(ph0 - 0.35f) - still * 7.0f * wt) * deg;
@@ -1445,15 +1466,18 @@ index 0000000..a0eb653
 +    at(ch_head_p) = 0.28f * lean_all + 7.0f * deg * dr * g + look_pitch_.x - 0.50f * hd + 3.0f * deg * sk + still * (6.0f * tap + 4.0f * ak) * deg;
 +    at(ch_head_y) = look_yaw_.x;
 +    // the arms: opposite the legs, a little late; the right carries the pole and swings half as far
-+    const float swing = (st::lerp(27.0f, 42.0f, r) + 13.0f * sp) * (1.0f + 0.35f * dr);
++    const float swing = (st::lerp(27.0f, 44.0f, r) + 16.0f * sp) * (1.0f + 0.35f * dr);
 +    const float sw0 = -std::cos(ph0 - 0.45f);
 +    const float sw1 = std::cos(ph0 - 0.45f);
 +    const float fold = cr / 0.2f;
 +    arm(0, g * swing * sw0 + still * (-5.0f + 9.0f * wt + 36.0f * ak) + 52.0f * sk + 26.0f * br - 16.0f * fold + 58.0f * hd,
 +        5.0f + 3.0f * g * r + 18.0f * sk + 32.0f * br + 10.0f * fold + still * (1.5f * breath + 4.0f * ak),
 +        g * st::lerp(13.0f + 10.0f * st::max_of(sw0, 0.0f), 92.0f + 16.0f * sw0, r) + still * (9.0f + 50.0f * ak) + 24.0f * sk + 10.0f * fold);
-+    arm(1, g * (-8.0f + st::lerp(0.5f, 0.72f, r) * swing * sw1) + still * (12.0f - 36.0f * rest + 14.0f * ak) + 22.0f * sk + 14.0f * br - 10.0f * fold - 30.0f * hd, 8.0f + 12.0f * sk + 20.0f * br + 14.0f * fold + 16.0f * hd,
-+        g * st::lerp(38.0f, 58.0f, r) + still * (72.0f + 16.0f * tap + 62.0f * rest - 10.0f * ak) * (1.0f - hd) + 10.0f * sk + 30.0f * hd);
++    const float staff_walk = g * (1.0f - st::smoothstep(0.15f, 0.45f, r));   // walking with the staff
++    arm(1, g * st::lerp(-8.0f + st::lerp(0.5f, 0.72f, r) * swing * sw1, 15.0f + 17.0f * std::cos(ph0 + 0.5f), staff_walk / st::max_of(g, 0.001f)) +
++               still * (12.0f - 36.0f * rest + 14.0f * ak) + 22.0f * sk + 14.0f * br - 10.0f * fold - 30.0f * hd, 8.0f + 12.0f * sk + 20.0f * br + 14.0f * fold + 16.0f * hd,
++        g * st::lerp(38.0f, 58.0f, r) + staff_walk * (30.0f - 7.0f * std::cos(ph0 + 0.5f)) + still * (72.0f + 16.0f * tap + 62.0f * rest - 10.0f * ak) * (1.0f - hd) +
++            10.0f * sk + 30.0f * hd);
 +    // the carried pole: level and low at a walk, its hooded end lifting behind her as she runs
 +    at(ch_pole) = (g * (st::lerp(165.0f, 157.0f, r) + 8.0f * sp) + still * 95.0f) * deg;
 +    at(ch_pole) = st::lerp(at(ch_pole), 112.0f * deg, st::clamp01(sk + 0.7f * br));
@@ -1740,7 +1764,7 @@ index 0000000..a0eb653
 +                sink = st::max_of(sink, dy - std::sqrt(reach * reach - dx2));
 +            }
 +        }
-+        sink_ = st::min_of(sink, 0.12f);
++        sink_ = st::min_of(sink, 0.26f);
 +        pelvis.y -= sink_;
 +    } else {
 +        sink_ = 0.0f;
@@ -1831,7 +1855,6 @@ index 0000000..a0eb653
 +            sk.ankle[k] = end;
 +            if (ft.sliding) {
 +                ft.slide = 0.0f;
-+                max_skid_ = st::max_of(max_skid_, std::fabs(b.pos.x - prev_pos_.x));
 +            } else {
 +                ft.slide = miss;
 +                max_slide_ = st::max_of(max_slide_, miss);
@@ -1901,6 +1924,8 @@ index 0000000..a0eb653
 +
 +    // ---- the pole: which grip, where, how it points ----
 +    std::int32_t mode = (s.grounded && ground_state_ == ground_stand && stand_steps_ > 12 && hand_down_.x < 0.3f) ? pole_staff : pole_carried;
++    // walking, the pole is her walking staff: it swings forward with her left foot, stands while she passes it
++    if (s.grounded && ground_state_ == ground_move && s.run < 0.35f && s.speed < 2.4f) mode = pole_walk;
 +    if (s.strike_phase == 1) {
 +        mode = pole_sweep;
 +    } else if (s.strike_phase == 3) {
@@ -1940,7 +1965,7 @@ index 0000000..a0eb653
 +        // a staff at rest: its butt stands on the ground beside her leading foot, her right hand on it
 +        if (!staff_set_ || pole_mode_ != pole_staff) {
 +            staff_at_ = st::Vec2{b.pos.x + s.facing * 0.27f, 0.0f};
-+            staff_at_.y = ground_at(f.collision, staff_at_.x, b.pos.y);
++            staff_at_.y = foot_ground(f.collision, staff_at_.x, b.pos.y);
 +            staff_set_ = true;
 +        }
 +        foot_target = st::Vec3{staff_at_.x, staff_at_.y + tap, wrist_pose[1].z};
@@ -1948,6 +1973,51 @@ index 0000000..a0eb653
 +        const float along = st::dot(d, f0);
 +        ang = std::atan2(d.y, along);
 +        grip_b = st::clamp_of(st::length(d), 0.3f, 1.6f);
++        grip_a = grip_b + 0.13f;
++    } else if (mode == pole_walk) {
++        // a walking staff: its butt is a third foot. It stands on the ground through the half of the cycle that
++        // begins with her left foot's contact, then lifts and swings on to where it will stand next.
++        const float feet_y = b.pos.y;
++        const float len2 = 2.0f * s.stride;
++        const float c = frac(cycle_);
++        const float reach_ahead = 0.40f;
++        if (pole_mode_ != pole_walk) {
++            // from rest it stands where it stood; out of a carry it comes down from where it is
++            walk_planted_ = pole_mode_ == pole_staff && staff_set_;
++            walk_butt_ = walk_planted_ ? staff_at_ : st::Vec2{root.x + pole_foot_.x, root.y + pole_foot_.y};
++            walk_swing_ = 0.0f;
++            walk_cycle_ = cycle_;
++        }
++        const float target_x = b.pos.x + travel_ * (reach_ahead + st::max_of(1.0f - c, 0.0f) * len2 * (c >= 0.4f ? 1.0f : 0.0f));
++        const float behind = (b.pos.x - walk_butt_.x) * travel_;
++        if (walk_planted_) {
++            if ((c >= 0.40f && c < 0.9f) || behind > 0.20f || behind < -0.75f) {
++                walk_planted_ = false;
++                walk_swing_ = 0.0f;
++            }
++        } else {
++            walk_swing_ += st::max_of(cycle_ - walk_cycle_, 0.0f) / 0.52f + 0.004f;
++            if (walk_swing_ >= 1.0f && (c < 0.5f || c > 0.97f)) {
++                walk_planted_ = true;
++                walk_butt_ = st::Vec2{b.pos.x + travel_ * reach_ahead, 0.0f};
++                walk_butt_.x = st::clamp_of(walk_butt_.x, b.pos.x - 0.6f, b.pos.x + 0.6f);
++                walk_butt_.y = foot_ground(f.collision, walk_butt_.x, feet_y);
++            }
++        }
++        walk_cycle_ = cycle_;
++        st::Vec2 butt = walk_butt_;
++        if (!walk_planted_) {
++            const float u = st::clamp01(walk_swing_);
++            const float e = st::smoothstep(0.0f, 1.0f, u);
++            const float ground = foot_ground(f.collision, target_x, feet_y);
++            butt = st::Vec2{walk_butt_.x + (target_x - walk_butt_.x) * e, st::lerp(walk_butt_.y, ground, e) + 0.13f * std::sin(pi * u)};
++        }
++        staff_at_ = butt;
++        staff_set_ = true;
++        foot_target = st::Vec3{butt.x, butt.y, wrist_pose[1].z};
++        const st::Vec3 d = wrist_pose[1] - foot_target;
++        ang = std::atan2(d.y, st::dot(d, f0));
++        grip_b = st::clamp_of(st::length(d), 0.4f, 1.6f);
 +        grip_a = grip_b + 0.13f;
 +    } else if (mode == pole_carried || mode == pole_flourish) {
 +        staff_set_ = false;
@@ -2115,7 +2185,7 @@ index 0000000..a0eb653
 +        st::Vec3 shoulder = sk.shoulder[k];
 +        bool on = false;
 +        if (i == 1) {
-+            const float g = st::clamp_of((two_hands || mode == pole_staff ? grip_b : carry_grip) - slid, 0.04f, pole_len - 0.04f);
++            const float g = st::clamp_of((two_hands || mode == pole_staff || mode == pole_walk ? grip_b : carry_grip) - slid, 0.04f, pole_len - 0.04f);
 +            goal = pole_foot + pole_dir * g;
 +            on = true;
 +        } else {
@@ -2255,13 +2325,10 @@ index 0000000..a0eb653
 +    back.add(waist_back, pelvis_back, 0.012f);
 +    Bound front;
 +    front.dir = bounds ? fdir : 0.0f;
-+    const st::Vec3 face_front = sk.head + hf * 0.105f;
-+    const st::Vec3 neck_front = sk.neck + cf * 0.090f;
 +    const st::Vec3 chest_front = sk.chest + cu * 0.10f + cf * 0.135f;
 +    const st::Vec3 waist_front = sk.waist + waist_b_[1] * 0.07f + wf * 0.115f;
 +    const st::Vec3 pelvis_front = sk.pelvis + pu * 0.04f + pf * 0.135f;
-+    front.add(face_front, neck_front, 0.012f);
-+    front.add(neck_front, chest_front, 0.012f);
++    // (only her chest and belly: at her neck the chain comes over her shoulder, from the back of her head)
 +    front.add(chest_front, waist_front, 0.012f);
 +    front.add(waist_front, pelvis_front, 0.012f);
 +    const bool thrown = s.grounded && (accel_.x * travel_ < -22.0f || ground_state_ == ground_brake);
@@ -2558,10 +2625,10 @@ index 0000000..a0eb653
 +}  // namespace stdemo
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.h b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.h
 new file mode 100644
-index 0000000..fe2b25c
+index 0000000..aebdfc5
 --- /dev/null
 +++ b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.h
-@@ -0,0 +1,336 @@
+@@ -0,0 +1,343 @@
 +// st_lab_figure.h - the feel lab's LIVING BODY (pass L): a procedural skeleton drawn from the body's own
 +// state, every lab step, deterministically. It replaces the DRAWING of the blocked-pose mannequin (which stays
 +// reachable as LabFigureStyle::Mannequin, for the before / after motion sheets). Presentation only: nothing here
@@ -2719,6 +2786,7 @@ index 0000000..fe2b25c
 +    st::Vec2 contact;             // the contact point as drawn now (the heel's or the ball's ground point)
 +    st::Vec2 contact_ref;         // the flat ankle's ground point where it took the weight
 +    float slide = 0.0f;           // metres the drawn foot is off its plant, now
++    float skid = 0.0f;            // metres it has slid over the ground in this skid (by design; 0 otherwise)
 +    std::int32_t air_steps = 0;   // steps since it last left the ground
 +    std::int32_t swing_kind = 0;  // 0 the gait's swing, 1 a quick placement, 2 a settling step, 3 in the air (the pose's leg)
 +    std::int32_t swing_steps = 0; // steps into a timed swing
@@ -2768,11 +2836,13 @@ index 0000000..fe2b25c
 +    const FigureFoot& foot(std::int32_t i) const { return feet_[static_cast<std::size_t>(i == 0 ? 0 : 1)]; }
 +    const FigureChain& braid() const { return braid_; }
 +    const FigureChain& scarf() const { return scarf_; }
-+    // The largest slide of a planted foot since the last reset (metres), and of a foot sliding by design.
++    // The largest slide of a planted foot since the last reset (metres); and, apart, the furthest a foot slid
++    // over the ground in one skid stop (by design: the body itself skids, the feet go into a brace).
 +    float max_plant_slide() const { return max_slide_; }
 +    float max_skid_slide() const { return max_skid_; }
 +    float cycle() const { return cycle_; }                   // the gait's cycle count (one per two steps)
-+    std::int32_t pole_mode() const { return pole_mode_; }    // 0 staff at rest, 1 carried, 2 sweep, 3 plant, 4 gather, 5 flourish, 6 across (the tuck)
++    // 0 a staff at rest, 1 carried, 2 sweep, 3 plant, 4 gather, 5 flourish, 6 across (the tuck), 7 a walking staff
++    std::int32_t pole_mode() const { return pole_mode_; }
 +    bool pole_aimed() const { return pole_aimed_; }          // the pole's end is put exactly on a point this step
 +
 +private:
@@ -2781,7 +2851,7 @@ index 0000000..fe2b25c
 +    void read_situation(const FigureFrame& f, Situation& s);
 +    void step_yaw(const Situation& s);
 +    void step_feet(const FigureFrame& f, const Situation& s);
-+    void start_cycle(const FigureFrame& f, const Situation& s, std::int32_t first, bool from_rest);
++    void start_cycle(const FigureFrame& f, const Situation& s, std::int32_t first, float first_step);
 +    void plant_foot(const FigureFrame& f, std::int32_t i, float x, float z);
 +    void begin_timed_swing(std::int32_t i, float to_x, std::int32_t steps, float lift, std::int32_t kind);
 +    void pose_targets(const FigureFrame& f, const Situation& s, Rig& t);
@@ -2873,6 +2943,10 @@ index 0000000..fe2b25c
 +    FigureSpring pole_lag_;                  // the carried pole swings behind her hand
 +    st::Vec2 staff_at_;                      // where the staff's butt stands at rest (world)
 +    bool staff_set_ = false;
++    st::Vec2 walk_butt_;                     // the walking staff's butt: where it stands, or where it lifted from (world)
++    bool walk_planted_ = false;
++    float walk_swing_ = 1.0f;                // 0 .. 1 through its swing to the next place
++    float walk_cycle_ = 0.0f;                // the gait's cycle count last step
 +    std::int32_t flourish_left_ = 0;         // steps of the flourish still to come
 +    std::int32_t flourish_len_ = 1;
 +    bool flame_passed_ = false;              // this sweep lit a lamp or took a flame
@@ -2913,10 +2987,10 @@ index 1ad6ed8..82c2334 100644
  	}
 diff --git a/docs/handoff/reports/feel_lab__L_PROGRESS.md b/docs/handoff/reports/feel_lab__L_PROGRESS.md
 new file mode 100644
-index 0000000..62f19ff
+index 0000000..239b2e8
 --- /dev/null
 +++ b/docs/handoff/reports/feel_lab__L_PROGRESS.md
-@@ -0,0 +1,54 @@
+@@ -0,0 +1,68 @@
 +# Feel lab pass L: the living body (progress; whoever continues reads this first)
 +
 +Working copy `/home/user/wt/feel-j` (branch `wt/feel-j`, started on HEAD 3b7e9b7, tree clean). The agent never runs a
@@ -2971,8 +3045,80 @@ index 0000000..62f19ff
 +- NOT YET: tests for the figure, `figure-measures`, the Makefile target, probe_feel.json regeneration, mock compile,
 +  the full `make test`, clips, the jury folder, the old pose-jumps tool's part names.
 +- OPEN (seen, not fixed yet): launch silhouette weak, the turn needs a look, the strike's body, idle visibility.
++
++### 23:20 state (round 1)
++- GREEN: `make -C native/demo test JOBS=3` in all five configurations (lint 0 findings over 11 files; feel lab 33 tests
++  incl. 12 new `figure_*`; A / B / goal play-throughs and records byte-equal to the committed files with the living body
++  as the default drawing). `mock_compile.sh` running (2 shell lines changed: `FeelTintKey` Dark / Scarf).
++- `feel_tool figure-measures <records>`: A 687493cdf1204f21, B e8476e68a6db4556, goal 34c1bfed92fb8254 replay OK under the
++  living body; largest slide of a planted foot 0.00000 m over the four strips' inputs and the three records (12.7 k
++  planted foot-steps); 328 aimed steps, largest aim error 0.00000 m; 40 parts every step.
++- New API: `FeelLab::set_figure_style`, `figure()`, `set_run_cap_bonus` (tool / test only: the sprint of a full breath).
++- Makefile: `motion_sheets` target (strips old / new, clips, measures.txt into previews/feel_lab/motion/); every
++  configuration's run now also checks the three digests under the living body (`figure_measures.txt`).
++- `probe_feel.json` regenerated ("looks" gained "dark", "scarf").
++- STILL TO DO: look again at every strip after the last fixes (ledge feet, pelvis sink, hand order, hard fold), polish
++  (turn, launch, strike), render clips, the jury folder /tmp/mv_r1 (P1..4 old, Q1..4 new), final report.
+diff --git a/native/demo/Makefile b/native/demo/Makefile
+index 4bd7a95..fc49da0 100644
+--- a/native/demo/Makefile
++++ b/native/demo/Makefile
+@@ -15,6 +15,12 @@
+ #   make -C native/demo feel_previews regenerate previews/feel_lab/*.png (draw_feel.py, needs the venv)
+ #   make -C native/demo street_previews  pass K: previews/feel_lab/street_behind_<x>.jpg, the engine camera's view with the
+ #                                     backdrop cards (draw_street.py, needs the venv): the PC helper's reference
++#   make -C native/demo motion_sheets pass L (the living body): previews/feel_lab/motion/: the four motion strips of the figure
++#                                     (new_1..4.png) and of the body as it was drawn before pass L (old_1..4.png: the lab's
++#                                     Mannequin style), a clip per strip (new_<n>.mp4 at 60 frames a second, new_<n>_half.mp4
++#                                     at half speed, both_<n>.mp4: before | after), and the figure's measures (the largest
++#                                     slide of a planted foot, the aim's error, the three records' digests) as
++#                                     measures.txt (draw_motion.py; needs the venv and ffmpeg)
+ #   make -C native/demo playthrough   regenerate native/demo/playthrough.txt (gcc20)
+ #   make -C native/demo replay        regenerate Sunturn/Content/Sunturn/Data/probe_demo_replay.txt (gcc20)
+ #   make -C native/demo previews      regenerate previews/demo1/*.png (draw_state.py, needs the venv)
+@@ -64,7 +70,7 @@ asan_CXX     := $(if $(filter yes,$(CLANG_ASAN_OK)),clang++,g++)
+ asan_FLAGS   := -std=c++17 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer
+ asan_LDFLAGS := -fsanitize=address,undefined
+ 
+-.PHONY: all test lint playthrough replay previews feel_playthrough probe_feel feel_previews street_previews clean $(foreach c,$(CONFIGS),run-$(c))
++.PHONY: all test lint playthrough replay previews feel_playthrough probe_feel feel_previews street_previews motion_sheets clean $(foreach c,$(CONFIGS),run-$(c))
+ .DEFAULT_GOAL := all
+ 
+ define CONFIG_RULES
+@@ -199,6 +205,12 @@ run-$(1): $(BUILD)/$(1)/demo_tests $(BUILD)/$(1)/demo_tool $(BUILD)/$(1)/replay_
+ 	 cmp -s $(BUILD)/$(1)/feel_b_trace_1.txt $(BUILD)/$(1)/feel_b_trace_r.txt || \
+ 	  (echo "*** --trace feel (phase B): the play-through twice and its record replayed traced differently in configuration $(1)"; exit 1)
+ 	@echo "        [$(1)] --trace feel (phase B): the play-through twice and its record replayed give byte-equal body, strike and feedback traces"
++	@$(BUILD)/$(1)/feel_tool figure-measures --data $(DATA) $(FEEL_REPLAY) $(FEEL_REPLAY_B) $(FEEL_REPLAY_GOAL) > $(BUILD)/$(1)/figure_measures.txt 2>&1 || \
++	  (cat $(BUILD)/$(1)/figure_measures.txt; echo "*** the living body's measures FAILED in configuration $(1) (a record did not replay under it)"; exit 1)
++	@grep -q "687493cdf1204f21" $(BUILD)/$(1)/figure_measures.txt && grep -q "e8476e68a6db4556" $(BUILD)/$(1)/figure_measures.txt && \
++	 grep -q "34c1bfed92fb8254" $(BUILD)/$(1)/figure_measures.txt || \
++	  (cat $(BUILD)/$(1)/figure_measures.txt; echo "*** pass L: a record's final digest moved under the living body in configuration $(1)"; exit 1)
++	@tail -n 1 $(BUILD)/$(1)/figure_measures.txt | sed 's/^/        [$(1)] the living body (pass L): A, B and goal replay to 687493cdf1204f21, e8476e68a6db4556, 34c1bfed92fb8254; /'
+ 
+ -include $$($(1)_OBJ:.o=.d) $(BUILD)/$(1)/tools/test_demo.d $(BUILD)/$(1)/tools/demo_tool.d \
+          $(BUILD)/$(1)/tools/demo_script.d $(BUILD)/$(1)/tools/test_replay.d $(BUILD)/$(1)/tools/test_rumble_page.d \
+@@ -252,5 +264,18 @@ feel_previews: $(BUILD)/gcc20/feel_tool
+ 	@$(BUILD)/gcc20/feel_tool dump-goal --data $(DATA) > $(BUILD)/goal.json && \
+ 	 $(PY) draw_goal.py --dump $(BUILD)/goal.json --out $(REPO)/previews/feel_lab/goal.png
+ 
++MOTION := $(REPO)/previews/feel_lab/motion
++
++motion_sheets: $(BUILD)/gcc20/feel_tool
++	@mkdir -p $(MOTION)
++	@$(BUILD)/gcc20/feel_tool dump-sheets --figure new --data $(DATA) > $(BUILD)/sheets_new.json
++	@$(BUILD)/gcc20/feel_tool dump-sheets --figure old --data $(DATA) > $(BUILD)/sheets_old.json
++	@$(PY) draw_motion.py strips --dump $(BUILD)/sheets_new.json --out $(MOTION) --prefix new_
++	@$(PY) draw_motion.py strips --dump $(BUILD)/sheets_old.json --out $(MOTION) --prefix old_
++	@$(PY) draw_motion.py clips --dump $(BUILD)/sheets_new.json --out $(MOTION) --prefix new_
++	@$(PY) draw_motion.py clips --dump $(BUILD)/sheets_new.json --other $(BUILD)/sheets_old.json --out $(MOTION) --prefix both_ --no-half
++	@$(BUILD)/gcc20/feel_tool figure-measures --data $(DATA) $(FEEL_REPLAY) $(FEEL_REPLAY_B) $(FEEL_REPLAY_GOAL) > $(MOTION)/measures.txt
++	@cat $(MOTION)/measures.txt
++
+ clean:
+ 	rm -rf $(BUILD)
 diff --git a/native/demo/draw_motion.py b/native/demo/draw_motion.py
-index 90656a6..4a74529 100644
+index 90656a6..539bc29 100644
 --- a/native/demo/draw_motion.py
 +++ b/native/demo/draw_motion.py
 @@ -1,32 +1,47 @@
@@ -3042,7 +3188,7 @@ index 90656a6..4a74529 100644
  
  
  def font(size):
-@@ -38,89 +53,262 @@ def font(size):
+@@ -38,89 +53,263 @@ def font(size):
      return ImageFont.load_default()
  
  
@@ -3296,7 +3442,7 @@ index 90656a6..4a74529 100644
 +
 +def encode(frames, path, rate):
 +    cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "%dx%d" % (CLIP_W, CLIP_H), "-r", str(rate), "-i", "-",
-+           "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18", "-preset", "medium", "-r", "60", path]
++           "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "23", "-preset", "slow", "-r", "60", path]
 +    p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
 +    for im in frames:
 +        p.stdin.write(im.tobytes())
@@ -3327,9 +3473,9 @@ index 90656a6..4a74529 100644
 +                images.extend([images[-1]] * 20)     # a breath between the moves
 +        path = os.path.join(a.out, "%s%d.mp4" % (a.prefix, i + 1))
 +        encode(images, path, 60)
-+        half = os.path.join(a.out, "%s%d_half.mp4" % (a.prefix, i + 1))
-+        encode(images, half, 30)
-+        print("wrote", path, "and", half, len(images), "frames")
++        if not a.no_half:
++            encode(images, os.path.join(a.out, "%s%d_half.mp4" % (a.prefix, i + 1)), 30)
++        print("wrote", path, len(images), "frames", "" if a.no_half else "(and its half-speed copy)")
  
  
  def main():
@@ -3349,6 +3495,7 @@ index 90656a6..4a74529 100644
 +    c.add_argument("--out", required=True)
 +    c.add_argument("--prefix", default="clip_")
 +    c.add_argument("--other")
++    c.add_argument("--no-half", action="store_true")
      a = ap.parse_args()
 -    before = json.load(open(a.before))["moves"]
 -    after = json.load(open(a.after))["moves"]
@@ -3379,7 +3526,7 @@ index 90656a6..4a74529 100644
  
  if __name__ == "__main__":
 diff --git a/native/demo/feel_tool.cpp b/native/demo/feel_tool.cpp
-index e8fe1e5..c0e33ea 100644
+index e8fe1e5..169afb1 100644
 --- a/native/demo/feel_tool.cpp
 +++ b/native/demo/feel_tool.cpp
 @@ -38,8 +38,14 @@
@@ -3550,13 +3697,13 @@ index e8fe1e5..c0e33ea 100644
 +std::string sheet_strip_1(bool old_figure, const std::string& text, float* slide) {
 +    SheetTake t(old_figure, st::Vec2{76.0f, sheet_floor}, text);
 +    t.idle(24);
-+    t.move(76, 1.0f, true);
++    t.move(112, 1.0f, true);
 +    t.move(100, 1.0f, false);
 +    t.lab().set_run_cap_bonus(t.lab().numbers().run_cap_bonus_max);
 +    t.move(72, 1.0f, false);
 +    t.idle(84);
 +    if (slide != nullptr) *slide = t.worst_slide();
-+    return "{\"name\": \"walk, run, sprint, skid stop\", \"segments\": [" + t.segment("walk into run into sprint and a skid stop", 16, 352, 4, sheet_floor, 2.45f) +
++    return "{\"name\": \"walk, run, sprint, skid stop\", \"segments\": [" + t.segment("walk into run into sprint and a skid stop", 16, 388, 4, sheet_floor, 2.45f) +
 +           "]}";
 +}
 +
@@ -3758,7 +3905,7 @@ index e8fe1e5..c0e33ea 100644
 +                    ++planted_steps;
 +                }
 +            }
-+            rec_skid = st::max_of(rec_skid, lab.figure().max_skid_slide());
++            rec_skid = lab.figure().max_skid_slide();
 +            if (lab.figure().pole_aimed()) {
 +                const stdemo::FigureSkeleton& k = lab.figure().skeleton();
 +                if (lab.strike().phase == st::StrikePhase::Plant && lab.strike().latched >= 0) {
@@ -3774,8 +3921,8 @@ index e8fe1e5..c0e33ea 100644
 +        }
 +        const bool ok = rp.finish(lab);
 +        s += "  " + path.substr(path.find_last_of('/') + 1) + ": " + st::fmt_int(static_cast<std::int64_t>(steps)) + " steps, replay " + (ok ? "OK" : "FAILED") + " (final digest " +
-+             stdemo::replay_hex(stdemo::lab_digest(lab)) + "); largest slide of a planted foot " + feel_script::fixed(static_cast<double>(rec_slide), 4) + " m over " +
-+             st::fmt_int(planted_steps) + " planted foot-steps; " + st::fmt_int(aimed) + " aimed steps, largest error " + feel_script::fixed(static_cast<double>(aim), 5) +
++             stdemo::replay_hex(stdemo::lab_digest(lab)) + "); largest slide of a planted foot " + feel_script::fixed(static_cast<double>(rec_slide), 5) + " m over " +
++             st::fmt_int(planted_steps) + " planted foot-steps (a skid's feet slide by design, " + feel_script::fixed(static_cast<double>(rec_skid), 3) + " m at most); " + st::fmt_int(aimed) + " aimed steps, largest error " + feel_script::fixed(static_cast<double>(aim), 5) +
 +             " m; 40 parts every step: " + (parts ? "yes" : "NO") + "\n";
 +        worst = st::max_of(worst, rec_slide);
 +        if (!ok) {
@@ -3806,7 +3953,7 @@ index e8fe1e5..c0e33ea 100644
 +        }
 +        s += "  15 s at rest: in its stillest second a body part still moved " + feel_script::fixed(static_cast<double>(least), 4) + " m\n";
 +    }
-+    s += "largest slide of a planted foot over all of it: " + feel_script::fixed(static_cast<double>(worst), 4) + " m\n";
++    s += "largest slide of a planted foot over all of it: " + feel_script::fixed(static_cast<double>(worst), 5) + " m\n";
 +    out(s);
 +    return 0;
 +}
