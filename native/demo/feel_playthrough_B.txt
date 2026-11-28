@@ -195,7 +195,8 @@ measures (phases A and B; steps of 1/120 s):
   jumps 6, coyote jumps 0, walk-offs 0, take-off latency at most 0 step(s) (2.3: within 1)
   landings light / hard / roll: 4 / 1 / 1, fastest 15.00 m/s
   mantles 0 (jump-cancelled 0), rolls 1 (jump-cancelled 0), turn skids 0, head bumps 0, corner corrections 0
-  falls into the 2.4 m gap: 0 (gate: at most 2; after a jump 0, walked or dropped in 0), crossings 0, void cuts 0, back to the start (E) 0
+  falls into the first gap (1.9 m): 0 (gate: at most 2; after a jump 0, walked or dropped in 0), crossings 0
+  falls into the reach (2.3 m): 0 (after a jump 0, walked or dropped in 0), crossings 0, void cuts 0, back to the start (E) 0
   presses keyboard / pad: 27 / 2, retunes (keys 1-5, F5) 0
   time per blind choice: run-up 1 (0.09 s) 34.35 s, 2 (0.12 s) 0.00 s; length 3 (2.1 m) 0.00 s, 4 (2.4 m) 34.35 s, 5 (2.7 m) 0.00 s
   phase B (strike and plant):
@@ -227,4 +228,4 @@ measures (phases A and B; steps of 1/120 s):
     landing x6: low up to 0.70 high up to 0.20
     the highest levels sent in a frame: low 0.70 high 0.45
 every phase B verb seen: yes
-lab digest at the end: 97e4a100e475865a (exact f06f895fce37a9e3)
+lab digest at the end: e8476e68a6db4556 (exact 9551a4aa4ddd1a98)

@@ -1,20 +1,25 @@
 // st_feel_lab.cpp - the feel lab strip, phase A: the strip, the update loop around st::step_body, the
 // mannequin's Tier 0 poses and coat tail, the camera, the overlay, the records. See st_feel_lab.h.
 //
-// The strip (scene metres, +X right, +Y up; the play plane z = 0). Zone 1, the body, x 29.6 - 52.4:
-//   x 29.0 - 29.6   the west end wall (6 m)
-//   x 29.6 - 33.6   floor A, y 0 (the start: feet at x 30.4)                 room to run, stop and turn
-//   x 33.6 - 34.0   the 0.6 m wall (pass J: a running or a standing jump clears it; a tap mantles it)
-//   x 34.0 - 35.2   floor A, y 0
-//   x 35.2 - 35.7   garden steps, 3 x 0.18 m (treads 0.25 m), walked up (step_up 0.20)
-//   x 35.7 - 37.0   the terrace, y 0.54
-//   x 37.0 - 38.6   the 1.2 m ledge: platform P at y 1.74 (a running jump from the terrace reaches
+// The strip (scene metres, +X right, +Y up; the play plane z = 0). Zone 1, the body, x 26.6 - 52.4 (pass J-2,
+// J3b: everything west of x 41.2 moved 3.0 m west to make room for a second gap; ACTION 2.6's gap rule: a gap
+// a plain running jump is meant to clear is at most 80 % of its length, 80-95 % is a reach the mantle or
+// coyote time may save, wider needs the pole; the running jump is 2.40 m long):
+//   x 26.0 - 26.6   the west end wall (6 m)
+//   x 26.6 - 30.6   floor A, y 0 (the start: feet at x 27.4)                 room to run, stop and turn
+//   x 30.6 - 31.0   the 0.6 m wall (pass J: a running or a standing jump clears it; a tap mantles it)
+//   x 31.0 - 32.2   floor A, y 0
+//   x 32.2 - 32.7   garden steps, 3 x 0.18 m (treads 0.25 m), walked up (step_up 0.20)
+//   x 32.7 - 34.0   the terrace, y 0.54
+//   x 34.0 - 35.6   the 1.2 m ledge: platform P at y 1.74 (a running jump from the terrace reaches
 //                   1.64 m since pass J, 0.10 m below the lip: the mantle of 2.3)
-//   x 38.6 - 41.0   the 2.4 m gap; the lower path under it, y -0.46 (a fall into it is a 2.2 m drop). Pass J:
-//                   the running jump is 2.40 m long (was 2.55), so a take-off at P's lip lands at F's lip;
-//                   the box's 0.45 m, coyote time and the mantle carry the rest)
-//   x 41.0 - 42.2   platform F, top 1.74, a 0.24 m slab: the lower path passes under it (1.96 m clear)
-//   x 42.2          the 2.2 m drop from F onto the lower path (3.6 m of floor: a run off F lands about
+//   x 35.6 - 37.5   the first gap, 1.9 m (79 % of the jump: the welcome); the lower path under both gaps,
+//                   y -0.46 (a fall into either is a 2.2 m drop)
+//   x 37.5 - 38.9   platform F, top 1.74, a 0.24 m slab: the lower path passes under it (1.96 m clear)
+//   x 38.9 - 41.2   the reach, 2.3 m (96 % of the jump, at the rule's 95 % edge: a full-speed take-off in
+//                   the last 0.55 m before F's lip lands on R; coyote time and the mantle carry the rest)
+//   x 41.2 - 42.2   platform R, top 1.74, a 0.24 m slab like F (the old F's east metre, unmoved)
+//   x 42.2          the 2.2 m drop from R onto the lower path (3.6 m of floor: a run off R lands about
 //                   2 m out and rolls about 1 m)
 //   x 45.8 - 47.0   a 0.6 m step block S (y 0.14); x 47.0 - 48.0 block H (y 1.14: a 1.0 m mantle from a
 //                   standing jump; since pass J a running jump, 1.10 m, clears it)
@@ -53,7 +58,8 @@
 //   x 72.2 / 73.7   two swinging signs (G+2.15 / G+1.95) on one gallows (post at x 72.95)
 // Zone 3 (x 75 - 93): white set dressing behind the play plane (houses, door-lamp posts; phases C-D).
 // Zone 1 is longer than the brief's 15 m (x 30 - 45): the drops need room for a roll and the start needs
-// room to run, stop and turn before the first obstacle; zones 2 and 3 move east by the same amount.
+// room to run, stop and turn before the first obstacle; zones 2 and 3 move east by the same amount (pass J-2:
+// zone 1 grew west instead, so zone 2 and its records stay where they were).
 #include "st_feel_lab.h"
 
 #include <array>
@@ -259,6 +265,49 @@ constexpr float upper_arm_len = 0.29f;
 constexpr float forearm_len = 0.27f;
 constexpr float coat_link_len = 0.15f;
 constexpr float pole_len = 1.8f;
+
+// J4 (pass J-2): the motion layer's numbers (presentation only).
+constexpr float stretch_max = 0.06f;          // the rise's stretch at launch speed
+constexpr float takeoff_squash = -0.10f;      // the take-off step: 1 + 0.06 - 0.10 = 0.96 tall
+constexpr float takeoff_squash_decay = 0.5f;  // per step
+constexpr float land_squash_min = 0.03f;      // the landing squash at 4 m/s ...
+constexpr float land_squash_max = 0.10f;      // ... and at the hard-landing speed and above
+constexpr float head_lead = 0.06f;            // m: how far the head is carried toward the side it turns to
+constexpr float yaw_rate = 3.14159265f / 14.0f;       // rad per step: a half turn in 14 steps (0.12 s)
+constexpr float head_yaw_rate = 3.14159265f / 7.0f;   // the head's: twice as quick, so it leads
+constexpr float lean_gain = 0.25f;            // degrees per m/s^2 of forward acceleration
+constexpr float lean_max = 10.0f;
+constexpr float lean_rate = 0.2f;             // the lean eases this part of the way per step
+constexpr std::int32_t dust_life = 36;        // steps
+constexpr float pole_turn_max = 20.0f;        // degrees per step (a sweep's own authored swing is under 15)
+constexpr float pole_slide_max = 0.20f;       // m per step
+constexpr std::int32_t nudge_steps = 10;      // ACTION 6.3: back over 10 steps
+
+float wrap_deg(float a) {
+    while (a > 180.0f) a -= 360.0f;
+    while (a <= -180.0f) a += 360.0f;
+    return a;
+}
+
+// The crossfade's weight: linear (the same share of the change on every step: the least any one step moves).
+float blend_weight(float t) {
+    return st::clamp01(t);
+}
+
+// Moves a toward b by at most rate.
+float approach(float a, float b, float rate) {
+    if (b > a) return st::min_of(a + rate, b);
+    return st::max_of(a - rate, b);
+}
+
+// The landing squash's shape: half in on the landing step, full on the next, then out (x 0.75 per step).
+float land_envelope(std::int32_t age) {
+    if (age < 0 || age > 40) return 0.0f;
+    if (age == 0) return 0.5f;
+    float e = 1.0f;
+    for (std::int32_t i = 1; i < age; ++i) e *= 0.75f;
+    return e;
+}
 
 std::string_view arc_name(st::ArcKind a) {
     switch (a) {
@@ -584,16 +633,20 @@ Strip default_strip() {
     using lab_detail::dressing;
     Strip s;
     const StripLook c = StripLook::Chalk;
-    s.blocks.push_back(block(29.0f, 29.6f, -6.0f, 6.0f, c, false));      // west end wall
-    s.blocks.push_back(block(29.6f, 33.6f, -6.0f, 0.0f, c, true));       // floor A (the start)
-    s.blocks.push_back(block(33.6f, 34.0f, -6.0f, 0.6f, c, false));      // the 0.6 m wall
-    s.blocks.push_back(block(34.0f, 35.2f, -6.0f, 0.0f, c, true));       // floor A
-    s.blocks.push_back(block(35.2f, 35.45f, -6.0f, 0.18f, c, false));    // garden step 1
-    s.blocks.push_back(block(35.45f, 35.7f, -6.0f, 0.36f, c, false));    // garden step 2
-    s.blocks.push_back(block(35.7f, 37.0f, -6.0f, 0.54f, c, true));      // the terrace (step 3)
-    s.blocks.push_back(block(37.0f, 38.6f, -6.0f, 1.74f, c, true));      // P: the 1.2 m ledge
-    s.blocks.push_back(block(38.6f, 45.8f, -6.0f, -0.46f, c, true));     // the lower path
-    s.blocks.push_back(block(41.0f, 42.2f, 1.5f, 1.74f, c, true));       // F: across the 2.4 m gap
+    // Pass J-2 (J3b, 2026-11-28): the west half moved 3 m west to make room for two gaps: the first one a
+    // player meets is 1.9 m (80 % of the 2.40 m running jump: meant to be cleared), the second 2.3 m (the
+    // reach: the mantle or coyote time may save it; ACTION 2.6).
+    s.blocks.push_back(block(26.0f, 26.6f, -6.0f, 6.0f, c, false));      // west end wall
+    s.blocks.push_back(block(26.6f, 30.6f, -6.0f, 0.0f, c, true));       // floor A (the start)
+    s.blocks.push_back(block(30.6f, 31.0f, -6.0f, 0.6f, c, false));      // the 0.6 m wall
+    s.blocks.push_back(block(31.0f, 32.2f, -6.0f, 0.0f, c, true));       // floor A
+    s.blocks.push_back(block(32.2f, 32.45f, -6.0f, 0.18f, c, false));    // garden step 1
+    s.blocks.push_back(block(32.45f, 32.7f, -6.0f, 0.36f, c, false));    // garden step 2
+    s.blocks.push_back(block(32.7f, 34.0f, -6.0f, 0.54f, c, true));      // the terrace (step 3)
+    s.blocks.push_back(block(34.0f, 35.6f, -6.0f, 1.74f, c, true));      // P: the 1.2 m ledge
+    s.blocks.push_back(block(35.6f, 45.8f, -6.0f, -0.46f, c, true));     // the lower path
+    s.blocks.push_back(block(37.5f, 38.9f, 1.5f, 1.74f, c, true));       // F: across the first gap (1.9 m)
+    s.blocks.push_back(block(41.2f, 42.2f, 1.5f, 1.74f, c, true));       // R: across the reach (2.3 m)
     s.blocks.push_back(block(45.8f, 47.0f, -6.0f, 0.14f, c, true));      // S: a 0.6 m step block
     s.blocks.push_back(block(47.0f, 48.0f, -6.0f, 1.14f, c, true));      // H: the 1.6 m drop
     s.blocks.push_back(block(48.0f, 50.2f, -6.0f, -0.46f, c, true));     // floor
@@ -611,16 +664,18 @@ Strip default_strip() {
     s.blocks.push_back(dressing(81.6f - 0.06f, 81.6f + 0.06f, -0.46f, 1.94f, 1.6f, 1.72f, true));
     s.blocks.push_back(dressing(89.6f - 0.06f, 89.6f + 0.06f, -0.46f, 1.94f, 1.6f, 1.72f, true));
 
-    s.start = st::Vec2{30.4f, 0.0f};
-    s.zone1_x0 = 29.6f;
+    s.start = st::Vec2{27.4f, 0.0f};
+    s.zone1_x0 = 26.6f;
     s.zone1_x1 = 52.4f;
     s.zone2_x1 = 75.0f;
     s.zone3_x1 = 93.0f;
-    s.gap_x0 = 38.6f;
-    s.gap_x1 = 41.0f;
+    s.gap_x0 = 35.6f;
+    s.gap_x1 = 37.5f;
+    s.reach_x0 = 38.9f;
+    s.reach_x1 = 41.2f;
     s.gap_top_y = 1.74f;
     s.gap_low_y = -0.46f;
-    s.camera_x_lo = 35.5f;
+    s.camera_x_lo = 32.5f;
     s.camera_x_hi = 87.0f;
     s.zone2_x0 = 52.4f;
     build_strip_collision(s);
@@ -828,11 +883,11 @@ bool strip_equal(const Strip& a, const Strip& b, std::string& why) {
     if (!collision_equal(a.collision, b.collision, why)) {
         return false;
     }
-    const float av[12] = {a.start.x, a.start.y, a.zone1_x0, a.zone1_x1, a.zone2_x1, a.zone3_x1,
-                          a.gap_x0,  a.gap_x1,  a.gap_top_y, a.gap_low_y, a.camera_x_lo, a.camera_x_hi};
-    const float bv[12] = {b.start.x, b.start.y, b.zone1_x0, b.zone1_x1, b.zone2_x1, b.zone3_x1,
-                          b.gap_x0,  b.gap_x1,  b.gap_top_y, b.gap_low_y, b.camera_x_lo, b.camera_x_hi};
-    for (std::int32_t i = 0; i < 12; ++i) {
+    const float av[14] = {a.start.x, a.start.y, a.zone1_x0, a.zone1_x1, a.zone2_x1, a.zone3_x1,  a.gap_x0,
+                          a.gap_x1,  a.gap_top_y, a.gap_low_y, a.camera_x_lo, a.camera_x_hi, a.reach_x0, a.reach_x1};
+    const float bv[14] = {b.start.x, b.start.y, b.zone1_x0, b.zone1_x1, b.zone2_x1, b.zone3_x1,  b.gap_x0,
+                          b.gap_x1,  b.gap_top_y, b.gap_low_y, b.camera_x_lo, b.camera_x_hi, b.reach_x0, b.reach_x1};
+    for (std::int32_t i = 0; i < 14; ++i) {
         if (!same_bits(av[i], bv[i])) {
             why = "strip number " + st::fmt_int(i) + " differs";
             return false;
@@ -1011,6 +1066,11 @@ bool read_probe_feel_value(const st::json::Value& root, Strip& strip, LabCameraP
                 s.gap_x0 = g[0];
                 s.gap_x1 = g[1];
             }
+            float r[2] = {s.reach_x0, s.reach_x1};
+            if (f.floats("reach", r, 2, false)) {
+                s.reach_x0 = r[0];
+                s.reach_x1 = r[1];
+            }
             s.gap_top_y = f.num("gap_top_y", s.gap_top_y);
             s.gap_low_y = f.num("gap_low_y", s.gap_low_y);
             float cx[2] = {s.camera_x_lo, s.camera_x_hi};
@@ -1158,6 +1218,9 @@ void FeelLab::restart(const st::FeelBody& b, const st::FeelStrike& sp, const st:
     preset_flash_steps_ = 0;
     camera_switched_ = false;
     reset_world();
+    goal_ = LabGoal();   // J5: a fresh session (the best time too)
+    goal_event_now_ = false;
+    count_goal();
     reset_presentation();
 }
 
@@ -1204,9 +1267,12 @@ void FeelLab::reset_presentation() {
     cam_vy_ = 0.0f;
     cam_x_ = st::clamp_of(body_.pos.x, strip_.camera_x_lo, strip_.camera_x_hi);
     cam_y_ = body_.pos.y;
+    motion_ = LabMotion();
+    advance_motion(st::BodyEvents());
     build_pose();
     step_coat();
     build_pose();
+    motion_ = motion_next_;
     step_camera(true);
 }
 
@@ -1528,30 +1594,54 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
     if (strike_on_) {
         take_strike_events(strike_events_);
     }
+    goal_event_now_ = false;
+    if (strike_on_) {
+        step_goal(in, returned, fb_out_.frozen);   // J5
+    }
     if (preset_flash_steps_ > 0) {
         --preset_flash_steps_;
     }
     if (returned) {
         coat_ = CoatTail();
+        motion_ = LabMotion();   // J4: placed: the next pose is shown as it is
+        advance_motion(ev);
         build_pose();
         step_coat();
         build_pose();
+        motion_ = motion_next_;
         step_camera(true);
     } else {
         // A8.2: in a hit-stop everything holds but the fire: the coat tail and the camera's follow too
-        // (only the kick and the shake move the camera; findings 19 and 31).
+        // (only the kick and the shake move the camera; findings 19 and 31). J4: the motion layer holds too.
         const bool hold = strike_on_ && fb_out_.frozen;
+        for (std::int32_t i = 0; i < ev.count; ++i) {
+            if (ev.items[static_cast<std::size_t>(i)].kind == st::BodyEventKind::Respawned) {
+                // J4: a void cut's return places her: the coat and the pose start again where she stands (the
+                // world-space coat would otherwise swing across the 1.4 m she was carried)
+                coat_ = CoatTail();
+                motion_ = LabMotion();
+            }
+        }
+        if (!hold) {
+            advance_motion(ev);
+        }
         build_pose();
         if (!hold) {
             step_coat();
         }
         build_pose();
+        if (!hold) {
+            motion_ = motion_next_;
+        }
         step_camera(false, hold);
     }
     if (recorder_ != nullptr) {
         recorder_->record_step(in, steps_ - 1u, ev);
         if (strike_on_) {
             recorder_->record_strike(steps_ - 1u, strike_events_);
+        }
+        if (goal_event_now_) {
+            recorder_->record_round(goal_event_);   // J5
         }
         if (auto_marks_ && steps_ % lab_session_mark_steps == 0u) {
             std::string name = "t";
@@ -1784,7 +1874,7 @@ void FeelLab::measure_step(const LabInput& in, const st::BodyEvents& ev, bool re
                 if (m.first_landing_step < 0) {
                     m.first_landing_step = now;
                 }
-                // The gate's measure: a fall from the lips into the 2.4 m gap onto the lower path.
+                // The gate's measure: a fall from the lips into the first gap onto the lower path.
                 if (e.at.x >= strip_.gap_x0 && e.at.x <= strip_.gap_x1 + 0.25f && e.at.y < strip_.gap_low_y + 0.05f &&
                     air_start_y_ > strip_.gap_low_y + 1.0f && air_start_x_ < strip_.gap_x1) {
                     ++m.gap_falls;
@@ -1796,6 +1886,19 @@ void FeelLab::measure_step(const LabInput& in, const st::BodyEvents& ev, bool re
                     e.at.x < strip_.gap_x1 + 1.5f && air_start_x_ < strip_.gap_x0 + 0.5f) {
                     ++m.gap_crossings;
                 }
+                // The same for the reach (pass J-2): a stretch that began on F (between the two gaps).
+                if (reach_start()) {
+                    if (e.at.x >= strip_.reach_x0 && e.at.x <= strip_.reach_x1 + 0.25f && e.at.y < strip_.gap_low_y + 0.05f) {
+                        ++m.reach_falls;
+                        if (air_start_jump_) {
+                            ++m.reach_falls_after_jump;
+                        }
+                    }
+                    if (e.at.y > strip_.gap_top_y - 0.05f && e.at.y < strip_.gap_top_y + 0.05f && e.at.x > strip_.reach_x1 - 0.3f &&
+                        e.at.x < strip_.reach_x1 + 1.5f) {
+                        ++m.reach_crossings;
+                    }
+                }
                 break;
             }
             case st::BodyEventKind::Mantled:
@@ -1803,6 +1906,10 @@ void FeelLab::measure_step(const LabInput& in, const st::BodyEvents& ev, bool re
                 if (e.at.x > strip_.gap_x1 - 0.3f && e.at.x < strip_.gap_x1 + 0.3f && e.at.y > strip_.gap_top_y - 0.05f &&
                     e.at.y < strip_.gap_top_y + 0.05f && air_start_x_ < strip_.gap_x0 + 0.5f) {
                     ++m.gap_crossings;
+                }
+                if (reach_start() && e.at.x > strip_.reach_x1 - 0.3f && e.at.x < strip_.reach_x1 + 0.3f &&
+                    e.at.y > strip_.gap_top_y - 0.05f && e.at.y < strip_.gap_top_y + 0.05f) {
+                    ++m.reach_crossings;
                 }
                 break;
             case st::BodyEventKind::MantleEnded:
@@ -1829,7 +1936,8 @@ void FeelLab::measure_step(const LabInput& in, const st::BodyEvents& ev, bool re
 
 void FeelLab::step_coat() {
     // The anchor: the back of the pelvis (pose_.parts[0] is the pelvis; its base is the hip joint).
-    const float f = static_cast<float>(body_.facing < 0 ? -1 : 1);
+    // J4: the side follows the shown yaw (a turn swings the anchor round, it never jumps)
+    const float f = motion_.ready ? std::cos(motion_.yaw) : static_cast<float>(body_.facing < 0 ? -1 : 1);
     const st::Vec2 anchor{pose_.parts[0].base.x - f * 0.13f, pose_.parts[0].base.y + 0.04f};
     const st::Vec2 rest = st::normalized(st::Vec2{-f * 0.28f, -1.0f});
     CoatTail& c = coat_;
@@ -2036,30 +2144,83 @@ void FeelLab::build_pose() {
         }
     }
 
+    // J4: the target's hip lift (the lower foot on the ground, or the airborne hip), then the crossfade: on a
+    // change of pose kind or pole mode every channel blends from what was shown over lab_pose_blend_steps (the
+    // same share on every step: the first step already moves a sixth of the way), so no pose pops. Rise, apex and fall are one blend by
+    // vertical speed (above), so their kind changes are continuous already.
+    float target_lift = hip_lift;
+    if (grounded_feet) {
+        const st::Vec2 tk = down_dir(d.near_thigh) * lab_detail::thigh_len;
+        const st::Vec2 tf = tk + down_dir(d.near_thigh - d.near_knee) * lab_detail::shin_len;
+        const st::Vec2 uk = down_dir(d.far_thigh) * lab_detail::thigh_len;
+        const st::Vec2 uf = uk + down_dir(d.far_thigh - d.far_knee) * lab_detail::shin_len;
+        target_lift = -st::min_of(tf.y, uf.y) + 0.03f;   // the lower foot on the ground (ankle height)
+    }
+    std::array<float, lab_pose_channels> target = {d.torso,   d.near_thigh, d.near_knee, d.far_thigh, d.far_knee, d.near_arm,
+                                                   d.near_elbow, d.far_arm, d.far_elbow, target_lift, lab_detail::wrap_deg(whole_rot)};
+    LabMotion& mn = motion_next_;
+    mn = motion_;
+    const bool changed = !motion_.shown_ready || out.kind != motion_.kind || pole_mode != motion_.pole_mode;
+    if (!motion_.shown_ready) {
+        mn.left = 0;
+    } else if (changed) {
+        mn.from = motion_.shown;
+        mn.left = lab_pose_blend_steps - 1;
+    } else {
+        mn.left = st::max_of(motion_.left - 1, 0);
+    }
+    mn.shown_ready = true;
+    mn.kind = out.kind;
+    mn.pole_mode = pole_mode;
+    const float w = (motion_.shown_ready && (changed || motion_.left > 0))
+                        ? lab_detail::blend_weight(1.0f - static_cast<float>(mn.left) / static_cast<float>(lab_pose_blend_steps))
+                        : 1.0f;
+    for (std::size_t i = 0; i < target.size(); ++i) {
+        float t = target[i];
+        if (i == 10) {
+            // the rotation blends the short way round (a roll ends at -360 = 0)
+            t = mn.from[i] + lab_detail::wrap_deg(t - mn.from[i]);
+        }
+        mn.shown[i] = w >= 1.0f ? target[i] : st::lerp(mn.from[i], t, w);
+    }
+    d = lab_detail::pose_def(mn.shown[0] + motion_.lean, mn.shown[1], mn.shown[2], mn.shown[3], mn.shown[4], mn.shown[5], mn.shown[6],
+                             mn.shown[7], mn.shown[8]);
+
     // Forward kinematics in the local frame (x forward, origin at the feet).
     st::Vec2 hip{0.0f, 0.0f};
     const st::Vec2 nk = hip + down_dir(d.near_thigh) * lab_detail::thigh_len;
     const st::Vec2 nf = nk + down_dir(d.near_thigh - d.near_knee) * lab_detail::shin_len;
     const st::Vec2 fk = hip + down_dir(d.far_thigh) * lab_detail::thigh_len;
     const st::Vec2 ff = fk + down_dir(d.far_thigh - d.far_knee) * lab_detail::shin_len;
-    float lift = hip_lift;
-    if (grounded_feet) {
-        lift = -st::min_of(nf.y, ff.y) + 0.03f;   // the lower foot on the ground (ankle height)
-    }
+    const float lift = mn.shown[9];
     const st::Vec2 shift{0.0f, lift};
     // Whole-body rotation (the roll) about the body's centre.
     const st::Vec2 centre{0.0f, 0.5f};
-    const float rot = whole_rot;
+    const float rot = mn.shown[10];
+    // J4: squash and stretch about her feet (volume kept: x by 1 / sqrt(y)). Stretch on the rise from her vertical
+    // speed; the take-off step's own squash (never a delay: she is already rising); the landing squash scaled by
+    // the impact, in over two steps and out over about ten.
+    float sy = 1.0f;
+    if (motion_.ready) {
+        if (b.phase == st::BodyPhase::Airborne && b.vel.y > 0.0f) {
+            sy += lab_detail::stretch_max * st::clamp01(b.vel.y / st::max_of(tuning_.v0_run, 1.0f));
+        }
+        sy += motion_.takeoff_squash;
+        sy -= motion_.land_amp * lab_detail::land_envelope(motion_.land_age);
+    }
+    const float sx = 1.0f / std::sqrt(st::max_of(sy, 0.5f));
     auto place = [&](st::Vec2 v) {
         st::Vec2 q = v + shift;
         if (rot != 0.0f) {
             q = centre + st::rotate_deg(q - centre, rot);
         }
-        return q;
+        return st::Vec2{q.x * sx, q.y * sy};
     };
-    const float face = static_cast<float>(b.facing < 0 ? -1 : 1);
+    // J4: the side she faces is a yaw seen from the side: x by cos(yaw); mid-turn the forward parts swing in depth.
+    const float face = motion_.ready ? std::cos(motion_.yaw) : static_cast<float>(b.facing < 0 ? -1 : 1);
+    const float depth = motion_.ready ? std::sin(motion_.yaw) : 0.0f;
     auto world = [&](st::Vec2 local, float z) {
-        return st::Vec3{b.pos.x + face * local.x, b.pos.y + local.y, strip_.collision.plane_z + z};
+        return st::Vec3{b.pos.x + face * local.x, b.pos.y + local.y, strip_.collision.plane_z + z + depth * local.x};
     };
     const st::Vec2 H = place(hip);
     const st::Vec2 shoulder_l = hip + up_dir(d.torso) * lab_detail::torso_len;
@@ -2071,7 +2232,7 @@ void FeelLab::build_pose() {
     const st::Vec2 fh = fe + down_dir(d.far_arm + d.far_elbow) * lab_detail::forearm_len;
 
     out.count = 0;
-    auto add = [&](LabShape shape, LabTint tint, st::Vec2 a_local_placed, st::Vec2 b_local_placed, float thick, float depth,
+    auto add = [&](LabShape shape, LabTint tint, st::Vec2 a_local_placed, st::Vec2 b_local_placed, float thick, float part_depth,
                    float z) {
         if (out.count >= lab_max_parts) {
             return;
@@ -2086,7 +2247,7 @@ void FeelLab::build_pose() {
         part.shape = shape;
         part.tint = tint;
         part.base = wa;
-        part.size = st::Vec3{thick, st::max_of(len, 0.001f), depth};
+        part.size = st::Vec3{thick * sx, st::max_of(len, 0.001f), part_depth};
         part.roll_deg = (len > 1.0e-6f) ? std::atan2(-dx, dy) / lab_detail::deg : 0.0f;
         ++out.count;
     };
@@ -2097,6 +2258,11 @@ void FeelLab::build_pose() {
         const st::Vec2 up = st::normalized(neck - S);
         const st::Vec2 top = neck + up * (2.0f * lab_detail::head_r);
         add(LabShape::Sphere, LabTint::Body, neck, top, 2.0f * lab_detail::head_r, 0.22f, 0.0f);
+        // J4: the head leads a turn: its yaw eases faster than the body's and starts with the turn skid; shown
+        // as the head carried toward the side it turns to (a world-space shift: it never scales with the yaw)
+        if (motion_.ready && out.count == 3) {
+            out.parts[2].base.x += lab_detail::head_lead * (std::cos(motion_.head_yaw) - face);
+        }
     }
     // 3-4 far leg, 5-6 near leg (the far limbs a shade darker, behind)
     add(LabShape::Cylinder, LabTint::BodyFar, H, place(fk), 0.15f, 0.15f, 0.09f);
@@ -2149,7 +2315,26 @@ void FeelLab::build_pose() {
                 a = hand - dir_local * slide;
             }
         }
-        const st::Vec2 tip = a + dir_local * lab_detail::pole_len;
+        st::Vec2 tip = a + dir_local * lab_detail::pole_len;
+        // J4: the pole turns at most pole_turn_max degrees and its foot slides at most pole_slide_max metres a
+        // step (into and out of a sweep or a plant, at a gather, through a turn; a sweep's own authored swing is
+        // slower than the limit). Only an aimed pole is exact (ACTION 9.2: its tip meets the struck point on the
+        // contact step, the strike's impact frame); after the aim it swings back under the limit.
+        if (motion_.shown_ready && !pole_aim) {
+            const st::Vec2 pf{motion_.pole_shown[0], motion_.pole_shown[1]};
+            const st::Vec2 pt{motion_.pole_shown[2], motion_.pole_shown[3]};
+            const float pa = std::atan2(pt.y - pf.y, pt.x - pf.x) / lab_detail::deg;
+            const float ta = std::atan2(dir_local.y, dir_local.x) / lab_detail::deg;
+            const float na = pa + st::clamp_of(lab_detail::wrap_deg(ta - pa), -lab_detail::pole_turn_max, lab_detail::pole_turn_max);
+            dir_local = st::Vec2{std::cos(na * lab_detail::deg), std::sin(na * lab_detail::deg)};
+            const st::Vec2 move = a - pf;
+            const float ml = st::length(move);
+            if (ml > lab_detail::pole_slide_max && std::isfinite(ml)) {
+                a = pf + move * (lab_detail::pole_slide_max / ml);
+            }
+            tip = a + dir_local * lab_detail::pole_len;
+        }
+        mn.pole_shown = {a.x, a.y, tip.x, tip.y};
         add(LabShape::Cylinder, LabTint::Pole, a, tip, 0.035f, 0.035f, z);
         st::Vec2 hood_dir = dir_local;
         if (strike_on_ && strike_.cap_anim_left > 0) {
@@ -2158,6 +2343,105 @@ void FeelLab::build_pose() {
         }
         add(LabShape::Cylinder, LabTint::Brass, tip, tip + hood_dir * 0.12f, 0.07f, 0.07f, z);
         pole_tip_ = st::Vec2{b.pos.x + face * tip.x, b.pos.y + tip.y};
+    }
+}
+
+void FeelLab::advance_motion(const st::BodyEvents& ev) {
+    using lab_detail::dust_life;
+    using lab_detail::head_yaw_rate;
+    using lab_detail::land_squash_max;
+    using lab_detail::land_squash_min;
+    using lab_detail::lean_gain;
+    using lab_detail::lean_max;
+    using lab_detail::lean_rate;
+    using lab_detail::takeoff_squash;
+    using lab_detail::takeoff_squash_decay;
+    using lab_detail::yaw_rate;
+    LabMotion& m = motion_;
+    const st::BodyMotion& b = body_;
+    const float pi = 3.14159265f;
+    const float yaw_target = b.facing < 0 ? pi : 0.0f;
+    if (!m.ready) {
+        m.yaw = yaw_target;
+        m.head_yaw = yaw_target;
+        m.lean = 0.0f;
+        m.takeoff_squash = 0.0f;
+        m.land_amp = 0.0f;
+        m.land_age = 1000;
+        m.nudge_age = 1000;
+        m.dust = {};
+    } else {
+        m.yaw = lab_detail::approach(m.yaw, yaw_target, yaw_rate);
+        // the head turns first: into the turn skid's new side at once, and faster than the body
+        float head_target = yaw_target;
+        if (b.phase == st::BodyPhase::Grounded && b.turn_skid_left > 0 && std::fabs(b.vel.x) > 0.1f) {
+            head_target = b.vel.x > 0.0f ? pi : 0.0f;
+        }
+        m.head_yaw = lab_detail::approach(m.head_yaw, head_target, head_yaw_rate);
+        // she leans into her acceleration (forward when she speeds up, back when she brakes or skids)
+        const float accel = (b.vel.x - m.prev_vx) / lab_step_s * static_cast<float>(b.facing < 0 ? -1 : 1);
+        const float lean_target = b.phase == st::BodyPhase::Grounded ? st::clamp_of(accel * lean_gain, -lean_max, lean_max) : 0.0f;
+        m.lean += (lean_target - m.lean) * lean_rate;
+        m.takeoff_squash *= takeoff_squash_decay;
+        if (std::fabs(m.takeoff_squash) < 0.002f) m.takeoff_squash = 0.0f;
+        if (m.land_age < 1000) ++m.land_age;
+        if (m.nudge_age < 1000) ++m.nudge_age;
+        for (LabDust& d : m.dust) {
+            if (d.strength > 0.0f && ++d.age >= dust_life) d = LabDust();
+        }
+    }
+    m.prev_vx = b.vel.x;
+    auto puff = [&m](st::Vec2 at, float strength, float drift) {
+        std::size_t slot = 0;
+        for (std::size_t i = 0; i < m.dust.size(); ++i) {
+            if (m.dust[i].strength <= 0.0f) {
+                slot = i;
+                break;
+            }
+            if (m.dust[i].age > m.dust[slot].age) slot = i;   // all in use: the oldest
+        }
+        m.dust[slot] = LabDust{at, strength, drift, 0};
+    };
+    const float away = b.vel.x > 0.05f ? -1.0f : (b.vel.x < -0.05f ? 1.0f : 0.0f);
+    const float hard = st::max_of(tuning_.p.hard_landing_speed, 1.0f);
+    for (std::int32_t i = 0; i < ev.count; ++i) {
+        const st::BodyEvent& e = ev.items[static_cast<std::size_t>(i)];
+        if (e.kind == st::BodyEventKind::TookOff &&
+            (e.detail == static_cast<std::uint8_t>(st::TakeoffKind::Jump) || e.detail == static_cast<std::uint8_t>(st::TakeoffKind::CoyoteJump))) {
+            m.takeoff_squash = takeoff_squash;
+            if (e.detail == static_cast<std::uint8_t>(st::TakeoffKind::Jump)) puff(e.at, 0.45f, 0.5f * away);
+        } else if (e.kind == st::BodyEventKind::Landed) {
+            const float k = st::clamp01((e.speed - 4.0f) / st::max_of(hard - 4.0f, 0.1f));
+            m.land_amp = st::lerp(land_squash_min, land_squash_max, k);
+            m.land_age = 0;
+            puff(e.at, st::clamp_of(e.speed / hard, 0.25f, 1.0f), 0.0f);
+            if (e.detail != static_cast<std::uint8_t>(st::LandingClass::Light) && !strike_on_) m.nudge_age = 0;
+        } else if (e.kind == st::BodyEventKind::TurnSkid) {
+            puff(e.at, 0.4f, 0.8f * away);
+        }
+    }
+    if (b.phase == st::BodyPhase::Grounded && b.turn_skid_left > 0 && b.turn_skid_left % 4 == 0) {
+        puff(b.pos, 0.22f, 0.6f * away);
+    }
+    m.ready = true;
+}
+
+void FeelLab::add_dust_glows(LabWorldView& v) const {
+    for (const LabDust& d : motion_.dust) {
+        if (d.strength <= 0.0f || v.glow_count >= lab_max_glows) continue;
+        const float t = static_cast<float>(d.age) / static_cast<float>(lab_detail::dust_life);
+        const float secs = static_cast<float>(d.age) * lab_step_s;
+        LabGlow& q = v.glows[static_cast<std::size_t>(v.glow_count)];
+        q.id = v.glow_count;
+        q.kind = LabGlowKind::Dust;
+        // a pale stone puff at her feet, in front of the plane: it swells, rises a little, drifts and fades
+        q.pos = st::Vec3{d.at.x + d.drift * secs, d.at.y + 0.06f + 0.25f * t * d.strength, strip_.collision.plane_z - 0.25f};
+        q.size = (0.14f + 0.55f * d.strength) * (0.5f + 0.7f * std::sqrt(t));
+        q.r = 0.80f;
+        q.g = 0.76f;
+        q.b = 0.70f;
+        q.intensity = 0.55f * d.strength * (1.0f - t) * (1.0f - t);
+        ++v.glow_count;
     }
 }
 
@@ -2193,7 +2477,13 @@ void FeelLab::step_camera(bool snap, bool frozen) {
     const float dist = zone_cam_ ? cp.zone_distance : cp.distance;
     LabCameraView& v = camera_;
     // ACTION 6.3: the kicks and the bell's trauma shake (st_feedback, capped), presentation only.
-    const st::Vec2 kick = strike_on_ ? fb_out_.camera_offset : st::Vec2{0.0f, 0.0f};
+    st::Vec2 kick = strike_on_ ? fb_out_.camera_offset : st::Vec2{0.0f, 0.0f};
+    // J4: phase A has no feedback layer: the hard landing's nudge of ACTION 6.3 (3 cm down, the same number as
+    // st_feedback's kick_hard_landing, back over 10 steps) is the lab's own here
+    if (!strike_on_ && motion_.nudge_age < lab_detail::nudge_steps) {
+        kick.y -= feedback_p_.kick_hard_landing *
+                  (1.0f - static_cast<float>(motion_.nudge_age) / static_cast<float>(lab_detail::nudge_steps));
+    }
     v.pos = st::Vec3{cam_x_ + kick.x, cam_y_ + cp.height + kick.y, strip_.collision.plane_z - dist};
     v.target = st::Vec3{cam_x_ + kick.x, cam_y_ + cp.target_height + kick.y, strip_.collision.plane_z};
     v.fov_v = cp.fov_v;
@@ -2332,6 +2622,177 @@ void zone2_statics(const Strip& s, std::vector<LabPart>& out) {
     }
 }
 
+// ---- J5: the goal ----
+bool goal_lamp_counts(const st::StrikeLamp& l) {
+    return !l.fixed && !l.lokum;
+}
+
+bool goal_lamp_takes(const st::StrikeLamp& l, std::int32_t hour_min) {
+    if (hour_min < 0) return false;
+    if (l.takes_from_min < 0 || l.takes_to_min < 0) return true;
+    if (l.takes_from_min <= l.takes_to_min) return hour_min >= l.takes_from_min && hour_min < l.takes_to_min;
+    return hour_min >= l.takes_from_min || hour_min < l.takes_to_min;   // wraps at midnight
+}
+
+std::string goal_clock_text(std::uint32_t steps) {
+    const std::uint32_t secs = steps / 120u;
+    std::string s;
+    st::append_int(s, static_cast<std::int64_t>(secs / 60u));
+    s += ':';
+    if (secs % 60u < 10u) s += '0';
+    st::append_int(s, static_cast<std::int64_t>(secs % 60u));
+    return s;
+}
+
+void FeelLab::count_goal() {
+    goal_.total = 0;
+    goal_.lit = 0;
+    goal_.dead_end = false;
+    for (const st::StrikeLamp& l : world_.lamps) {
+        if (!goal_lamp_counts(l)) continue;
+        ++goal_.total;
+        if (l.lit) {
+            ++goal_.lit;
+            continue;
+        }
+        // can it still be lit? some flame (a lamp or the pole) must burn at an hour it takes
+        bool source = strike_.pole.lit && goal_lamp_takes(l, strike_.pole.hour_min);
+        for (const st::StrikeLamp& o : world_.lamps) {
+            source = source || (o.lit && goal_lamp_takes(l, o.hour_min));
+        }
+        goal_.dead_end = goal_.dead_end || !source;
+    }
+}
+
+void FeelLab::step_goal(const LabInput& in, bool returned, bool frozen) {
+    LabGoal& g = goal_;
+    const std::uint32_t now = steps_ - 1u;   // this step's index
+    if (returned && (g.stage == GoalStage::Done || g.dead_end)) {
+        // "again": the lamps as the strip lays them, the pole capped; she is already back at the start
+        if (g.stage != GoalStage::Done) {
+            goal_event_ = LabGoalEvent{now, false, g.stage == GoalStage::Running ? g.clock_steps : 0u, g.lit, g.total};
+            goal_event_now_ = true;
+            ++g.rounds_left;
+        }
+        reset_world();
+        g.stage = GoalStage::Waiting;
+        g.clock_steps = 0;
+        g.clock_start = 0;
+        g.near_lamp = -1;
+        g.near_steps = 0;
+        g.hint = GoalHint::None;
+    }
+    count_goal();
+    if (g.stage == GoalStage::Waiting && in.strike_pressed) {
+        g.stage = GoalStage::Running;
+        g.clock_start = now;
+    }
+    if (g.stage == GoalStage::Running) {
+        g.clock_steps = now + 1u - g.clock_start;
+    }
+    if (g.stage != GoalStage::Done && g.total > 0 && g.lit == g.total) {
+        g.stage = GoalStage::Done;
+        ++g.rounds_done;
+        if (g.best_steps < 0 || static_cast<std::int32_t>(g.clock_steps) < g.best_steps) {
+            g.best_steps = static_cast<std::int32_t>(g.clock_steps);
+        }
+        goal_event_ = LabGoalEvent{now, true, g.clock_steps, g.lit, g.total};
+        goal_event_now_ = true;
+        g.ring_left = lab_goal_ring_steps;
+        contact_clicks_ += 2;   // the two bells ring once by themselves (the shell's stand-in sound)
+        g.near_lamp = -1;
+        g.near_steps = 0;
+    }
+    // presentation clocks
+    g.dusk = g.stage == GoalStage::Done ? st::min_of(g.dusk + 1, lab_goal_dusk_steps) : st::max_of(g.dusk - 1, 0);
+    if (g.ring_left > 0 && !frozen) --g.ring_left;
+    // the hint: a counted, unlit lamp within reach that her pole cannot light now, for 60 s
+    std::int32_t lamp_near = -1;
+    float best = lab_goal_hint_reach;
+    GoalHint kind = GoalHint::None;
+    if (g.stage != GoalStage::Done) {
+        for (std::size_t i = 0; i < world_.lamps.size(); ++i) {
+            const st::StrikeLamp& l = world_.lamps[i];
+            const float d = std::fabs(l.flame.x - body_.pos.x);
+            if (!goal_lamp_counts(l) || l.lit || d > best) continue;
+            const st::MeetingKind mk = st::preview_meeting(strike_.pole, l);
+            if (mk == st::MeetingKind::PoleGives) continue;
+            bool source = strike_.pole.lit && goal_lamp_takes(l, strike_.pole.hour_min);
+            for (const st::StrikeLamp& o : world_.lamps) {
+                source = source || (o.lit && goal_lamp_takes(l, o.hour_min));
+            }
+            lamp_near = static_cast<std::int32_t>(i);
+            best = d;
+            kind = !source ? GoalHint::HourGone : (mk == st::MeetingKind::Refused ? GoalHint::WantsHour : GoalHint::TakeFirst);
+        }
+    }
+    if (lamp_near < 0) {
+        g.near_lamp = -1;
+        g.near_steps = 0;
+    } else if (lamp_near == g.near_lamp) {
+        ++g.near_steps;
+    } else {
+        g.near_lamp = lamp_near;
+        g.near_steps = 1;
+    }
+    g.hint = (lamp_near >= 0 && g.near_steps >= lab_goal_hint_steps) ? kind : GoalHint::None;
+}
+
+void FeelLab::goal_lines(std::vector<std::string>& out) const {
+    out.clear();
+    if (!strike_on_ || goal_.total <= 0) return;
+    const std::string dot = " \xC2\xB7 ";
+    if (goal_.stage == GoalStage::Done) {
+        out.push_back("Hepsi yand\xC4\xB1" + dot + goal_clock_text(goal_.clock_steps));
+        out.push_back("En iyi" + dot + "Best " + goal_clock_text(static_cast<std::uint32_t>(st::max_of(goal_.best_steps, 0))));
+        out.push_back("E: yeniden" + dot + "E: again");
+        return;
+    }
+    std::string a;
+    st::append_int(a, goal_.lit);
+    a += " / ";
+    st::append_int(a, goal_.total);
+    std::string line = "Lambalar " + a + dot + "Lamps " + a;
+    if (goal_.stage == GoalStage::Running) line += dot + goal_clock_text(goal_.clock_steps);
+    out.push_back(line);
+    if (goal_.best_steps >= 0) {
+        out.push_back("En iyi" + dot + "Best " + goal_clock_text(static_cast<std::uint32_t>(goal_.best_steps)));
+    }
+}
+
+bool FeelLab::goal_hint(std::string& text, st::Vec3& at) const {
+    if (!strike_on_ || goal_.hint == GoalHint::None || goal_.near_lamp < 0 ||
+        static_cast<std::size_t>(goal_.near_lamp) >= world_.lamps.size()) {
+        return false;
+    }
+    const st::StrikeLamp& l = world_.lamps[static_cast<std::size_t>(goal_.near_lamp)];
+    const std::string dot = " \xC2\xB7 ";
+    if (goal_.hint == GoalHint::TakeFirst) {
+        text = "Direk s\xC3\xB6n\xC3\xBCk: yanan bir lambadan al" + dot + "The pole is out: take from a lit lamp";
+    } else if (goal_.hint == GoalHint::WantsHour) {
+        auto hhmm = [](std::int32_t m) {
+            std::string s;
+            if (m / 60 < 10) s += '0';
+            st::append_int(s, m / 60);
+            s += ':';
+            if (m % 60 < 10) s += '0';
+            st::append_int(s, m % 60);
+            return s;
+        };
+        const std::string w = hhmm(st::max_of(l.takes_from_min, 0)) + "-" + hhmm(st::max_of(l.takes_to_min, 0));
+        text = w + " aras\xC4\xB1 bir ate\xC5\x9F ister" + dot + "It takes a flame lit " + w;
+    } else {
+        text = "Bu saatin ate\xC5\x9Fi kalmad\xC4\xB1" + dot + "E: ba\xC5\x9Ftan" + dot + "No flame of its hour is left" + dot + "E: again";
+    }
+    at = st::Vec3{l.flame.x, l.flame.y + 0.55f, zone2_z};
+    return true;
+}
+
+float FeelLab::goal_sky_hour(float base_hour) const {
+    const float k = st::smoothstep(0.0f, 1.0f, static_cast<float>(goal_.dusk) / static_cast<float>(lab_goal_dusk_steps));
+    return st::lerp(base_hour, lab_goal_dusk_hour, k);
+}
+
 void FeelLab::world_view(LabWorldView& v) const {
     using lab_detail::hang;
     using lab_detail::shape_part;
@@ -2339,6 +2800,7 @@ void FeelLab::world_view(LabWorldView& v) const {
     v.glow_count = 0;
     v.light_count = 0;
     if (!strike_on_) {
+        add_dust_glows(v);   // J4: phase A draws only the dust
         return;
     }
     const float z = zone2_z;
@@ -2368,8 +2830,14 @@ void FeelLab::world_view(LabWorldView& v) const {
     auto shiver_of = [&](std::int32_t point) {
         return (shiver_on && fb_out_.shiver_point == point) ? fb_out_.shiver : st::Vec2{0.0f, 0.0f};
     };
+    // J5: at the end of a round the two bells ring once by themselves (a decaying swing, presentation only)
+    const float bell_ring = goal_.ring_left > 0
+                           ? 0.35f * std::sin(static_cast<float>(lab_goal_ring_steps - goal_.ring_left) * 0.11f) *
+                                 static_cast<float>(goal_.ring_left) / static_cast<float>(lab_goal_ring_steps)
+                           : 0.0f;
     auto swing_of = [&](std::size_t point) {
-        return point < strike_.swing_angle.size() ? strike_.swing_angle[point] : 0.0f;
+        const float own = point < strike_.swing_angle.size() ? strike_.swing_angle[point] : 0.0f;
+        return (point < world_.points.size() && world_.points[point].kind == st::StrikeKind::Bell) ? own + bell_ring : own;
     };
     for (std::size_t i = 0; i < world_.points.size(); ++i) {
         const st::StrikePoint& p = world_.points[i];
@@ -2473,6 +2941,7 @@ void FeelLab::world_view(LabWorldView& v) const {
         lab_detail::hour_colour(strike_.pole.hour_min, r, g, b);
         add_glow(LabGlowKind::PoleFlame, st::Vec3{pole_tip_.x, pole_tip_.y + 0.06f, -0.2f}, 0.14f, r, g, b, 6.0f);
     }
+    add_dust_glows(v);   // J4: after zone 2's light (its glows keep their ids)
 }
 
 std::int32_t FeelLab::zone_in_view() const {
@@ -2627,6 +3096,8 @@ void FeelLab::overlay_lines(std::vector<std::string>& state, std::vector<std::st
     put_i(s, measures_.landings[2]);
     s += "  bo\xC5\x9Fluk / gap falls ";
     put_i(s, measures_.gap_falls);
+    s += " + ";
+    put_i(s, measures_.reach_falls);
     s += "  void ";
     put_i(s, measures_.void_cuts);
     s += "  mantle ";
@@ -2798,6 +3269,14 @@ std::uint64_t lab_digest(const FeelLab& lab) {
     d.put(m.gap_crossings);
     d.put(m.returns);
     d.put(m.retunes);
+    // J5: the goal's state that decides later steps (a finished round makes E lay the lamps out again), folded
+    // only once a round has ended (a lab that never finished one hashes as before)
+    const LabGoal& gl = lab.goal();
+    if (gl.stage == GoalStage::Done || gl.rounds_done > 0 || gl.rounds_left > 0) {
+        d.put(static_cast<std::int64_t>(gl.stage));
+        d.put(gl.rounds_done);
+        d.put(gl.rounds_left);
+    }
     if (lab.strike_layer()) {
         // Phase B (format-2 records): the strike, every flame, the hit-stop clock, the pigeon, the counts.
         // Integers only, as above (positions in mm).
@@ -3066,7 +3545,7 @@ void append_measures(std::string& out, const LabMeasures& m) {
     out += ", corner corrections ";
     put_i(out, m.corner_corrections);
     out += "\n";
-    out += "  falls into the 2.4 m gap: ";
+    out += "  falls into the first gap (1.9 m): ";
     put_i(out, m.gap_falls);
     out += " (gate: at most 2; after a jump ";
     put_i(out, m.gap_falls_after_jump);
@@ -3074,6 +3553,14 @@ void append_measures(std::string& out, const LabMeasures& m) {
     put_i(out, m.gap_falls - m.gap_falls_after_jump);
     out += "), crossings ";
     put_i(out, m.gap_crossings);
+    out += "\n  falls into the reach (2.3 m): ";
+    put_i(out, m.reach_falls);
+    out += " (after a jump ";
+    put_i(out, m.reach_falls_after_jump);
+    out += ", walked or dropped in ";
+    put_i(out, m.reach_falls - m.reach_falls_after_jump);
+    out += "), crossings ";
+    put_i(out, m.reach_crossings);
     out += ", void cuts ";
     put_i(out, m.void_cuts);
     out += ", back to the start (E) ";
@@ -3413,6 +3900,7 @@ void FeelRecorder::begin(const FeelLab& lab, std::string_view session) {
     events_.clear();
     strike_events_.clear();
     sticks_.clear();
+    rounds_.clear();
     steps_ = 0;
 }
 
@@ -3431,6 +3919,7 @@ void FeelRecorder::begin_like(const FeelRecord& record) {
     marks_.clear();
     events_.clear();
     sticks_.clear();
+    rounds_.clear();
     steps_ = 0;
 }
 
@@ -3679,6 +4168,20 @@ std::string FeelRecorder::text(std::uint64_t final_digest) const {
                 s += "\n";
             }
             boundary(k + 1);
+        }
+    }
+    if (!rounds_.empty()) {
+        s += "# J5 (pass J-2): the goal's rounds: round <step> done|left <clock steps> <lamps lit> <lamps that count>\n";
+        for (const LabGoalEvent& e : rounds_) {
+            s += "round ";
+            put_uint(s, e.step);
+            s += e.done ? " done " : " left ";
+            put_uint(s, e.clock_steps);
+            s += ' ';
+            put_int(s, e.lit);
+            s += ' ';
+            put_int(s, e.total);
+            s += "\n";
         }
     }
     s += "end ";
@@ -3933,6 +4436,27 @@ bool parse_feel_record(std::string_view text, FeelRecord& out, ReplayError& err)
             out.strike_events.push_back(e);
             continue;
         }
+        if (key == "round") {
+            LabGoalEvent e;
+            std::uint32_t lit = 0;
+            std::uint32_t total = 0;
+            const bool kind_ok = tk.n == 6 && (tk.t[2] == "done" || tk.t[2] == "left");
+            if (out.format < 3 || !kind_ok || !read_u32(tk.t[1], e.step) || !read_u32(tk.t[3], e.clock_steps) || !read_u32(tk.t[4], lit) ||
+                !read_u32(tk.t[5], total) || lit > total || total > 1024u) {
+                return fail(err, line_no, "bad 'round' line (round <step> done|left <clock steps> <lit> <total>; format 3)");
+            }
+            e.done = tk.t[2] == "done";
+            e.lit = static_cast<std::int32_t>(lit);
+            e.total = static_cast<std::int32_t>(total);
+            if (!out.rounds.empty() && e.step < out.rounds.back().step) {
+                return fail(err, line_no, "'round' lines out of order");
+            }
+            if (out.rounds.size() >= 65536u) {
+                return fail(err, line_no, "too many 'round' lines");
+            }
+            out.rounds.push_back(e);
+            continue;
+        }
         if (key == "stick") {
             FeelStickPress p;
             if (out.format < 3 || tk.n != 6 || !read_u32(tk.t[1], p.step) || !read_float(tk.t[2], p.x) || !read_float(tk.t[3], p.y) ||
@@ -4026,6 +4550,7 @@ bool FeelReplay::begin(const FeelRecord& record, FeelLab& lab, float tolerance, 
     next_retune_ = 0;
     next_event_ = 0;
     next_strike_event_ = 0;
+    next_round_ = 0;
     hit_count_ = 0;
     marks_ok_ = 0;
     marks_bad_ = 0;
@@ -4100,10 +4625,38 @@ void FeelReplay::step(FeelLab& lab, const LabInput* override_input) {
     lab.step(in, false);
     compare_events(lab);
     compare_strike_events(lab);
+    compare_rounds(lab);
     ++done_;
     check_marks(lab);
     while (next_retune_ < record_->retunes.size() && record_->retunes[next_retune_].at == done_) {
         apply_retune(lab, record_->retunes[next_retune_++]);
+    }
+}
+
+// J5: the goal's rounds, exactly (they are integers): a round the record has on this step and the lab made.
+void FeelReplay::compare_rounds(const FeelLab& lab) {
+    const std::vector<LabGoalEvent>& ev = record_->rounds;
+    auto text = [](const LabGoalEvent& e) {
+        return std::string(e.done ? "round done " : "round left ") + st::fmt_int(static_cast<std::int64_t>(e.clock_steps)) + " " +
+               st::fmt_int(e.lit) + "/" + st::fmt_int(e.total);
+    };
+    while (next_round_ < ev.size() && ev[next_round_].step < done_) {
+        add_mismatch("step " + st::fmt_int(static_cast<std::int64_t>(ev[next_round_].step)) + ": expected " + text(ev[next_round_]) + ", got nothing");
+        ++next_round_;
+    }
+    const LabGoalEvent* got = lab.goal_event();
+    const bool expected = next_round_ < ev.size() && ev[next_round_].step == done_;
+    if (expected && got != nullptr) {
+        const LabGoalEvent& e = ev[next_round_++];
+        if (e.done == got->done && e.clock_steps == got->clock_steps && e.lit == got->lit && e.total == got->total) {
+            ++events_matched_;
+        } else {
+            add_mismatch("step " + st::fmt_int(static_cast<std::int64_t>(done_)) + ": expected " + text(e) + ", got " + text(*got));
+        }
+    } else if (expected) {
+        add_mismatch("step " + st::fmt_int(static_cast<std::int64_t>(done_)) + ": expected " + text(ev[next_round_++]) + ", got nothing");
+    } else if (got != nullptr) {
+        add_mismatch("step " + st::fmt_int(static_cast<std::int64_t>(done_)) + ": expected nothing, got " + text(*got));
     }
 }
 
@@ -4217,6 +4770,10 @@ bool FeelReplay::finish(const FeelLab& lab) {
         add_mismatch("step " + st::fmt_int(sev[next_strike_event_].step) + ": expected " +
                      lab_detail::strike_event_line(sev[next_strike_event_]) + ", never reached");
         ++next_strike_event_;
+    }
+    while (next_round_ < record_->rounds.size()) {
+        add_mismatch("step " + st::fmt_int(static_cast<std::int64_t>(record_->rounds[next_round_].step)) + ": expected a round, never reached");
+        ++next_round_;
     }
     final_ok_ = done_ == record_->step_count && lab_digest(lab) == record_->final_digest;
     return final_ok_ && marks_bad_ == 0 && event_mismatches_ == 0;

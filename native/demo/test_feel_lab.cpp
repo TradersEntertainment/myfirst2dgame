@@ -156,15 +156,20 @@ void test_strip_measures(Suite& s) {
     std::vector<std::string> bad;
     s.expect(st::check_collision(c, bad) == 0, "the strip's collision has no unusable entry");
     auto near = [](float a, float b) { return std::fabs(a - b) < 1.0e-4f; };
-    s.expect(near(floor_at(c, 30.4f, 10.0f), 0.0f), "floor A at y 0 (the start)");
-    s.expect(near(floor_at(c, 33.8f, 10.0f), 0.6f), "the 0.6 m wall");
-    s.expect(near(floor_at(c, 35.3f, 10.0f), 0.18f) && near(floor_at(c, 35.6f, 10.0f), 0.36f) &&
-                 near(floor_at(c, 35.8f, 10.0f), 0.54f),
+    s.expect(near(floor_at(c, 27.4f, 10.0f), 0.0f), "floor A at y 0 (the start)");
+    s.expect(near(floor_at(c, 30.8f, 10.0f), 0.6f), "the 0.6 m wall");
+    s.expect(near(floor_at(c, 32.3f, 10.0f), 0.18f) && near(floor_at(c, 32.6f, 10.0f), 0.36f) &&
+                 near(floor_at(c, 32.8f, 10.0f), 0.54f),
              "garden steps 3 x 0.18 m");
-    s.expect(near(floor_at(c, 37.5f, 10.0f) - floor_at(c, 36.5f, 10.0f), 1.2f), "the 1.2 m ledge (terrace 0.54 -> P 1.74)");
-    s.expect(near(strip.gap_x1 - strip.gap_x0, 2.4f), "the gap is 2.4 m lip to lip");
-    s.expect(near(floor_at(c, 39.8f, 10.0f), -0.46f), "the lower path under the gap");
-    s.expect(near(floor_at(c, 41.5f, 10.0f) - floor_at(c, 41.5f, 1.0f), 2.2f), "the 2.2 m drop (F 1.74 over the lower path -0.46)");
+    s.expect(near(floor_at(c, 34.5f, 10.0f) - floor_at(c, 33.5f, 10.0f), 1.2f), "the 1.2 m ledge (terrace 0.54 -> P 1.74)");
+    // pass J-2 (ACTION 2.6): the running jump is 2.40 m long; the first gap is at most 80 % of it (1.92 m), the
+    // reach 80-95 % (2.28 m; 2.3 m is the brief's number, 0.8 % over that edge: it stays a reach, see the windows)
+    s.expect(near(strip.gap_x1 - strip.gap_x0, 1.9f), "the first gap is 1.9 m lip to lip");
+    s.expect(near(strip.reach_x1 - strip.reach_x0, 2.3f), "the reach is 2.3 m lip to lip");
+    s.expect(strip.reach_x0 > strip.gap_x1 + 1.0f, "F, between the gaps, is more than 1 m wide (a landing and a run-up)");
+    s.expect(near(floor_at(c, 36.5f, 10.0f), -0.46f) && near(floor_at(c, 40.0f, 10.0f), -0.46f), "the lower path under both gaps");
+    s.expect(near(floor_at(c, 38.0f, 10.0f) - floor_at(c, 38.0f, 1.0f), 2.2f), "F: 1.74 over the lower path -0.46");
+    s.expect(near(floor_at(c, 41.5f, 10.0f) - floor_at(c, 41.5f, 1.0f), 2.2f), "the 2.2 m drop (R 1.74 over the lower path -0.46)");
     s.expect(near(floor_at(c, 47.5f, 10.0f) - floor_at(c, 48.5f, 10.0f), 1.6f), "the 1.6 m drop (H 1.14 -> -0.46)");
     s.expect(c.voids.size() == 1 && near(c.voids[0].lo.x, 51.4f) && near(c.voids[0].hi.x, 52.4f), "the void channel x 51.4 - 52.4");
     s.expect(floor_at(c, 51.9f, 10.0f) < -5.0f, "no floor across the void channel");
@@ -191,7 +196,7 @@ void test_strip_seamless(Suite& s) {
     }
     s.expect(!air && lab.body().pos.x > 50.9f, "running across the floor / foothold joint stays on the ground (no seam)");
     // Walking up the garden steps at a run never leaves the ground and ends on the terrace.
-    FeelLab up = make_lab(st::Vec2{34.4f, 0.0f});
+    FeelLab up = make_lab(st::Vec2{31.4f, 0.0f});
     bool up_air = false;
     for (std::int32_t i = 0; i < 80; ++i) {
         up.step(mv(1.0f));
@@ -199,11 +204,11 @@ void test_strip_seamless(Suite& s) {
     }
     s.expect(!up_air && std::fabs(up.body().pos.y - 0.54f) < 1.0e-4f, "the garden steps are run up without a jump (step-up 0.20)");
     // The 0.6 m wall blocks a walk.
-    FeelLab w = make_lab(st::Vec2{32.8f, 0.0f});
+    FeelLab w = make_lab(st::Vec2{29.8f, 0.0f});
     for (std::int32_t i = 0; i < 120; ++i) {
         w.step(mv(1.0f));
     }
-    s.expect(w.body().pos.x < 33.6f && std::fabs(w.body().pos.y) < 1.0e-4f, "the 0.6 m wall stops a walk");
+    s.expect(w.body().pos.x < 30.6f && std::fabs(w.body().pos.y) < 1.0e-4f, "the 0.6 m wall stops a walk");
 }
 
 void test_probe_feel_json(Suite& s) {
@@ -241,18 +246,18 @@ void test_probe_feel_json(Suite& s) {
 }
 
 void test_update_loop(Suite& s) {
-    FeelLab lab = make_lab(st::Vec2{30.4f, 0.0f});
+    FeelLab lab = make_lab(st::Vec2{27.4f, 0.0f});
     const LabFrameKeys keys;
     for (std::int32_t i = 0; i < 60; ++i) {
         lab.update(1.0f / 60.0f, LabInput(), keys);
     }
     s.expect(lab.steps() == 120u, "60 frames of 1/60 s run 120 steps (" + st::fmt_int(lab.steps()) + ")");
-    FeelLab b = make_lab(st::Vec2{30.4f, 0.0f});
+    FeelLab b = make_lab(st::Vec2{27.4f, 0.0f});
     for (std::int32_t i = 0; i < 144; ++i) {
         b.update(1.0f / 144.0f, LabInput(), keys);
     }
     s.expect(b.steps() == 119u || b.steps() == 120u, "144 frames of 1/144 s run 120 steps, +-1 (" + st::fmt_int(b.steps()) + ")");
-    FeelLab c = make_lab(st::Vec2{30.4f, 0.0f});
+    FeelLab c = make_lab(st::Vec2{27.4f, 0.0f});
     c.update(1.0f, LabInput(), keys);
     s.expect(c.steps() == static_cast<std::uint32_t>(stdemo::lab_max_steps_per_update), "a 1 s frame runs at most 30 steps");
     c.update(-1.0f, LabInput(), keys);
@@ -260,7 +265,7 @@ void test_update_loop(Suite& s) {
     s.expect(c.steps() == static_cast<std::uint32_t>(stdemo::lab_max_steps_per_update), "negative and NaN frames run nothing");
 
     // A press in a frame that runs no step is delivered to the next frame's first step.
-    FeelLab d = make_lab(st::Vec2{30.4f, 0.0f});
+    FeelLab d = make_lab(st::Vec2{27.4f, 0.0f});
     LabInput press;
     press.jump_pressed = true;
     press.jump_held = true;
@@ -271,7 +276,7 @@ void test_update_loop(Suite& s) {
     d.update(0.005f, held, keys);
     s.expect(d.steps() == 1u && has_event(d, st::BodyEventKind::TookOff), "the latched press takes off on the next frame's first step");
     // Two steps in one frame: the press goes to the first only.
-    FeelLab e = make_lab(st::Vec2{30.4f, 0.0f});
+    FeelLab e = make_lab(st::Vec2{27.4f, 0.0f});
     e.update(1.0f / 60.0f, press, keys);
     std::int32_t took = 0;
     for (std::int32_t i = 0; i < e.event_count(); ++i) {
@@ -280,7 +285,7 @@ void test_update_loop(Suite& s) {
     s.expect(took == 1 && e.event_at(0).step == 0u, "a frame of two steps: the jump leaves on its first step, once");
 
     // A tap pressed and released inside one frame: a minimum jump (A1.4).
-    FeelLab t = make_lab(st::Vec2{30.4f, 0.0f});
+    FeelLab t = make_lab(st::Vec2{27.4f, 0.0f});
     LabInput tap;
     tap.jump_pressed = true;
     t.update(1.0f / 60.0f, tap, keys);
@@ -332,10 +337,10 @@ void test_stick_shaper(Suite& s) {
 void test_takeoff_and_poses(Suite& s) {
     // The lab's body equals a bare st::step_body fed the same inputs, every step: no pose, coat or
     // camera ever touches the body.
-    FeelLab lab = make_lab(st::Vec2{35.9f, 0.54f});
+    FeelLab lab = make_lab(st::Vec2{32.9f, 0.54f});
     st::BodyMotion bare;
     const st::BodyTuning t = st::derive_body_tuning(st::feel_defaults().body);
-    st::place_body(bare, st::Vec2{35.9f, 0.54f}, t, lab.strip().collision);
+    st::place_body(bare, st::Vec2{32.9f, 0.54f}, t, lab.strip().collision);
     bool same = true;
     bool takeoff_seen = false;
     bool takeoff_pose_ok = true;
@@ -384,7 +389,7 @@ void test_pose_kinds(Suite& s) {
     // Drive through each body verb and collect the pose kinds seen.
     bool seen[12] = {};
     auto note = [&seen](const FeelLab& l) { seen[static_cast<std::size_t>(l.pose().kind)] = true; };
-    FeelLab a = make_lab(st::Vec2{30.4f, 0.0f});
+    FeelLab a = make_lab(st::Vec2{27.4f, 0.0f});
     note(a);
     for (std::int32_t i = 0; i < 20; ++i) { a.step(mv(0.3f)); note(a); }
     for (std::int32_t i = 0; i < 40; ++i) { a.step(mv(1.0f)); note(a); }
@@ -396,11 +401,11 @@ void test_pose_kinds(Suite& s) {
     note(a);
     j.jump_pressed = false;
     for (std::int32_t i = 0; i < 120; ++i) { a.step(j); note(a); }
-    FeelLab h = make_lab(st::Vec2{38.3f, 1.74f});   // walk off P: a hard landing
+    FeelLab h = make_lab(st::Vec2{35.3f, 1.74f});   // walk off P: a hard landing
     for (std::int32_t i = 0; i < 200; ++i) { LabInput w = mv(1.0f); w.walk = true; h.step(w); note(h); }
-    FeelLab r = make_lab(st::Vec2{41.3f, 1.74f});   // run off F: a roll
+    FeelLab r = make_lab(st::Vec2{41.3f, 1.74f});   // run off R: a roll
     for (std::int32_t i = 0; i < 200; ++i) { r.step(mv(1.0f)); note(r); }
-    FeelLab m = make_lab(st::Vec2{35.9f, 0.54f});   // the ledge: a mantle
+    FeelLab m = make_lab(st::Vec2{32.9f, 0.54f});   // the ledge: a mantle
     for (std::int32_t i = 0; i < 200; ++i) {
         LabInput in = mv(1.0f);
         in.jump_pressed = i == 25;
@@ -448,7 +453,7 @@ void test_coat_tail(Suite& s) {
 }
 
 void test_rumble_page_mode(Suite& s) {
-    FeelLab lab = make_lab(st::Vec2{30.4f, 0.0f});
+    FeelLab lab = make_lab(st::Vec2{27.4f, 0.0f});
     LabFrameKeys open;
     open.page_toggle = true;
     lab.update(1.0f / 60.0f, mv(1.0f), open);
@@ -484,7 +489,7 @@ void test_rumble_page_mode(Suite& s) {
 }
 
 void test_camera(Suite& s) {
-    FeelLab lab = make_lab(st::Vec2{35.9f, 0.54f});
+    FeelLab lab = make_lab(st::Vec2{32.9f, 0.54f});
     s.expect(lab.camera().distance == 21.0f && lab.camera().fov_v == 24.7f, "the real game camera: 21 m, FOV 24.7");
     s.expect(std::fabs(lab.camera().pos.y - (0.54f + 2.6f)) < 1.0e-4f && std::fabs(lab.camera().target.y - (0.54f + 1.9f)) < 1.0e-4f,
              "2.6 m above the path, aimed 1.9 m above it (TECH_SPEC 8)");
@@ -509,7 +514,7 @@ void test_camera(Suite& s) {
     }
     s.expect(drift < 1.0e-4f, "during a jump the frame does not follow the arc (" + f3(static_cast<double>(drift)) + ")");
     // re-centre on landing: after the mantle onto P the frame rises toward 1.74
-    FeelLab m = make_lab(st::Vec2{35.9f, 0.54f});
+    FeelLab m = make_lab(st::Vec2{32.9f, 0.54f});
     for (std::int32_t i = 0; i < 300; ++i) {
         LabInput in = mv(i < 120 ? 1.0f : 0.0f);
         in.jump_pressed = i == 25;
@@ -541,7 +546,7 @@ void test_presets_and_reload(Suite& s) {
         s.expect(false, "--data is needed (feel.json)");
         return;
     }
-    FeelLab lab = make_lab(st::Vec2{30.4f, 0.0f});
+    FeelLab lab = make_lab(st::Vec2{27.4f, 0.0f});
     st::FeelReport rep;
     s.expect(lab.preset() == "1+4" && lab.runup_choice() == 1 && lab.length_choice() == 4, "the lab starts on 1 + 4");
     const st::FeelBody base = lab.numbers();
@@ -585,7 +590,7 @@ void test_presets_and_reload(Suite& s) {
 }
 
 void test_return_to_start(Suite& s) {
-    FeelLab lab = make_lab(st::Vec2{30.4f, 0.0f});
+    FeelLab lab = make_lab(st::Vec2{27.4f, 0.0f});
     for (std::int32_t i = 0; i < 60; ++i) lab.step(mv(1.0f));
     LabInput e;
     e.hands_pressed = true;
@@ -594,14 +599,14 @@ void test_return_to_start(Suite& s) {
     j.jump_held = true;
     lab.step(j);
     lab.step(e);
-    s.expect(lab.body().pos.x != 30.4f, "E in the air does nothing");
+    s.expect(lab.body().pos.x != 27.4f, "E in the air does nothing");
     for (std::int32_t i = 0; i < 120; ++i) lab.step(LabInput());
     lab.step(e);
-    s.expect(lab.body().pos.x == 30.4f && lab.body().pos.y == 0.0f && lab.measures().returns == 1, "E on the ground: back to the start");
+    s.expect(lab.body().pos.x == 27.4f && lab.body().pos.y == 0.0f && lab.measures().returns == 1, "E on the ground: back to the start");
 }
 
 void test_measures(Suite& s) {
-    FeelLab fall = make_lab(st::Vec2{38.3f, 1.74f});
+    FeelLab fall = make_lab(st::Vec2{35.3f, 1.74f});
     for (std::int32_t i = 0; i < 240; ++i) {
         LabInput w = mv(1.0f);
         w.walk = true;
@@ -610,10 +615,10 @@ void test_measures(Suite& s) {
     s.expect(fall.measures().gap_falls == 1 && fall.measures().landings[1] == 1, "walking off P: one fall into the gap, a hard landing");
     s.expect(fall.measures().gap_falls_after_jump == 0, "a walk-off is not a missed jump");
     // a running tap from P's lip falls short: a fall after a jump (the gate's reading, kept apart)
-    FeelLab miss = make_lab(st::Vec2{37.3f, 1.74f});
+    FeelLab miss = make_lab(st::Vec2{34.3f, 1.74f});
     for (std::int32_t i = 0; i < 300; ++i) {
         LabInput in = mv(1.0f);
-        in.jump_pressed = miss.body().pos.x >= 38.4f && miss.body().phase == st::BodyPhase::Grounded && miss.measures().jumps == 0;
+        in.jump_pressed = miss.body().pos.x >= 35.4f && miss.body().phase == st::BodyPhase::Grounded && miss.measures().jumps == 0;
         in.jump_held = in.jump_pressed;
         miss.step(in);
         if (miss.measures().landings[0] + miss.measures().landings[1] + miss.measures().landings[2] > 0) break;
@@ -621,10 +626,10 @@ void test_measures(Suite& s) {
     s.expect(miss.measures().gap_falls == 1 && miss.measures().gap_falls_after_jump == 1,
              "a short jump from P: one fall, counted as after a jump (" + st::fmt_int(miss.measures().gap_falls_after_jump) + ")");
     s.expect(miss.measures().first_input_step == 0, "the first input is step 0 here");
-    FeelLab cross = make_lab(st::Vec2{37.3f, 1.74f});
+    FeelLab cross = make_lab(st::Vec2{34.3f, 1.74f});
     for (std::int32_t i = 0; i < 200; ++i) {
         LabInput in = mv(1.0f);
-        in.jump_pressed = cross.body().pos.x >= 38.5f && cross.body().phase == st::BodyPhase::Grounded && cross.measures().jumps == 0;
+        in.jump_pressed = cross.body().pos.x >= 35.5f && cross.body().phase == st::BodyPhase::Grounded && cross.measures().jumps == 0;
         in.jump_held = cross.body().phase == st::BodyPhase::Airborne || in.jump_pressed;
         cross.step(in);
         if (cross.measures().landings[0] > 0) break;
@@ -640,6 +645,77 @@ void test_measures(Suite& s) {
     }
     s.expect(landing_line, "the F1 overlay shows the last landing's class and speed");
     s.expect(tun.size() == st::feel_body_field_count() + 1u, "the F1 overlay lists every live tunable (" + st::fmt_int(static_cast<std::int64_t>(tun.size())) + ")");
+}
+
+// Pass J-2 (J3b): the take-off window of each gap, in steps. From a standstill 0.1 m inside the platform before
+// the gap, she runs at full stick; the jump is pressed on step k (held for the whole air) for every k; each try
+// ends at its first landing or mantle. A window step is a k whose jump lands on the far platform or mantles its
+// lip; coyote steps are the window steps pressed after she left the ground. The rule (ACTION 2.6): a gap meant to
+// be cleared (at most 80 % of the 2.40 m jump) gives a wide window; the reach (80-95 %) a narrow one the mantle
+// and coyote time widen.
+struct GapWindow {
+    std::int32_t steps = 0;       // window steps (k)
+    std::int32_t landed = 0;      // of those, landed on the far top
+    std::int32_t mantled = 0;     // of those, mantled the far lip
+    std::int32_t coyote = 0;      // of those, pressed while airborne (coyote time)
+    std::int32_t first = -1;      // first and last window k (contiguous: checked)
+    std::int32_t last = -1;
+    bool contiguous = true;
+    std::int32_t falls = 0;       // the matching fall measure summed over every try
+    std::int32_t other_falls = 0; // the other gap's fall measure summed (never: the measures are kept apart)
+};
+
+GapWindow measure_gap_window(float start_x, bool reach) {
+    GapWindow w;
+    for (std::int32_t k = 0; k < 70; ++k) {
+        FeelLab lab = make_lab(st::Vec2{start_x, 1.74f});
+        bool pressed = false;
+        bool pressed_airborne = false;
+        for (std::int32_t i = 0; i < 260; ++i) {
+            LabInput in = mv(1.0f);
+            in.jump_pressed = i == k;
+            in.jump_held = i >= k;
+            if (in.jump_pressed) {
+                pressed = true;
+                pressed_airborne = lab.body().phase != st::BodyPhase::Grounded;
+            }
+            lab.step(in);
+            const stdemo::LabMeasures& m = lab.measures();
+            if (m.landings[0] + m.landings[1] + m.landings[2] + m.mantles > 0 && pressed) break;
+            if (!pressed && lab.body().phase == st::BodyPhase::Grounded && lab.body().pos.y < 0.0f) break;   // walked off, landed
+        }
+        const stdemo::LabMeasures& m = lab.measures();
+        const bool across = reach ? m.reach_crossings > 0 : m.gap_crossings > 0;
+        w.falls += reach ? m.reach_falls : m.gap_falls;
+        w.other_falls += reach ? m.gap_falls : m.reach_falls;
+        if (across && m.jumps + m.coyote_jumps > 0) {
+            if (w.last >= 0 && w.last != k - 1) w.contiguous = false;
+            if (w.first < 0) w.first = k;
+            w.last = k;
+            ++w.steps;
+            if (m.mantles > 0) ++w.mantled; else ++w.landed;
+            if (pressed_airborne) ++w.coyote;
+        }
+    }
+    return w;
+}
+
+void test_gap_windows(Suite& s) {
+    const stdemo::Strip strip = stdemo::default_strip();
+    const GapWindow first = measure_gap_window(strip.gap_x0 - 1.5f, false);
+    const GapWindow reach = measure_gap_window(strip.reach_x0 - 1.3f, true);
+    out("  take-off windows (full run, 1/120 s steps): first gap (1.9 m) " + st::fmt_int(first.steps) + " steps (" +
+        st::fmt_int(first.landed) + " land on F, " + st::fmt_int(first.mantled) + " mantle, " + st::fmt_int(first.coyote) +
+        " coyote; k " + st::fmt_int(first.first) + "-" + st::fmt_int(first.last) + "); the reach (2.3 m) " + st::fmt_int(reach.steps) +
+        " steps (" + st::fmt_int(reach.landed) + " land on R, " + st::fmt_int(reach.mantled) + " mantle, " + st::fmt_int(reach.coyote) +
+        " coyote; k " + st::fmt_int(reach.first) + "-" + st::fmt_int(reach.last) + ")\n");
+    s.expect(first.contiguous && reach.contiguous, "each window is one run of steps");
+    // the welcome: wider than the 20 steps the old 2.4 m gap gave the old jump (J-1's report: 11 with today's)
+    s.expect(first.steps >= 24, "the first gap's window is at least 24 steps (0.2 s)");
+    s.expect(reach.steps >= 8 && reach.steps < first.steps, "the reach's window is narrower, but at least 8 steps");
+    s.expect(reach.mantled + reach.coyote > 0, "the mantle or coyote time saves some reach jumps (80-95 %: a reach)");
+    s.expect(first.falls > 0 && reach.falls > 0, "a jump too early falls into each gap (the measure exists for both)");
+    s.expect(first.other_falls == 0 && reach.other_falls == 0, "a fall into one gap is never counted for the other");
 }
 
 // ---- records ----
@@ -708,7 +784,7 @@ bool replay_text(const std::string& text, std::string& regenerated, std::int32_t
 }
 
 void test_record_round_trip(Suite& s) {
-    FeelLab lab = make_lab(st::Vec2{30.4f, 0.0f});
+    FeelLab lab = make_lab(st::Vec2{27.4f, 0.0f});
     stdemo::FeelRecorder rec;
     const std::string text = record_session(rec, lab);
     stdemo::FeelRecord r;
@@ -766,7 +842,7 @@ void test_record_round_trip(Suite& s) {
 }
 
 void test_record_corrupt(Suite& s) {
-    FeelLab lab = make_lab(st::Vec2{30.4f, 0.0f});
+    FeelLab lab = make_lab(st::Vec2{27.4f, 0.0f});
     stdemo::FeelRecorder rec;
     const std::string text = record_session(rec, lab);
     struct Case {
@@ -837,7 +913,7 @@ void test_record_corrupt(Suite& s) {
 // close, -SunturnShotQuit: ASunturnDirector::QuitThroughEngine and EndPlay call FlushFeelSession);
 // what it writes at any moment is a whole record that replays.
 void test_ten_second_session(Suite& s) {
-    FeelLab lab = make_lab(st::Vec2{30.4f, 0.0f});
+    FeelLab lab = make_lab(st::Vec2{27.4f, 0.0f});
     stdemo::FeelRecorder rec;
     rec.begin(lab, "2026.11.27-22.00.00");
     lab.set_recorder(&rec, true);
@@ -860,7 +936,7 @@ void test_ten_second_session(Suite& s) {
     std::string why;
     s.expect(replay_text(text, regenerated, first_bad, why), "it replays to its end digest (" + why + ")");
     // the record taken earlier (a quit at 4.5 s) is just as whole
-    FeelLab lab2 = make_lab(st::Vec2{30.4f, 0.0f});
+    FeelLab lab2 = make_lab(st::Vec2{27.4f, 0.0f});
     stdemo::FeelRecorder rec2;
     rec2.begin(lab2, "2026.11.27-22.01.00");
     lab2.set_recorder(&rec2, true);
@@ -993,7 +1069,7 @@ void test_committed_record(Suite& s) {
 }
 
 void test_no_allocation_per_step(Suite& s) {
-    FeelLab lab = make_lab(st::Vec2{35.9f, 0.54f});
+    FeelLab lab = make_lab(st::Vec2{32.9f, 0.54f});
     const LabFrameKeys none;
     lab.update(1.0f / 60.0f, mv(1.0f), none);
     const std::int64_t before = g_allocations;
@@ -1038,6 +1114,7 @@ int main(int argc, char** argv) {
         {"presets_and_reload", test_presets_and_reload},
         {"return_to_start", test_return_to_start},
         {"measures", test_measures},
+        {"gap_windows", test_gap_windows},
         {"record_round_trip", test_record_round_trip},
         {"record_corrupt", test_record_corrupt},
         {"ten_second_session", test_ten_second_session},

@@ -151,11 +151,11 @@ def picture_strip(tool, out):
     d.text((30, 18), "Feel lab strip, phase A - zone 1 (the body), side view from the real collision", fill=INK, font=F26)
     d.text((30, 54), "scene metres: x right, y up; the play plane z = 0. Blocks = what the shell draws (probe_feel.json statics); "
            "coloured lines = the collision the body steps against (CORE_DELTA 10.2)", fill=FAINT, font=F14)
-    v = View(29.0, 53.0, -1.2, 2.6, 40, 100, 1720, 620)
+    v = View(26.0, 53.0, -1.2, 2.6, 40, 100, 1720, 620)
     draw_blocks(d, v, strip)
     draw_collision(d, v, strip)
     # grid
-    for x in range(30, 54, 2):
+    for x in range(26, 54, 2):
         p = v.p(x, -1.2)
         d.line([p, (p[0], p[1] + 6)], fill=FAINT)
         d.text((p[0] - 8, p[1] + 8), str(x), fill=FAINT, font=F12)
@@ -164,22 +164,26 @@ def picture_strip(tool, out):
     d.rectangle([sp[0] - 0.225 * v.k, sp[1] - 1.7 * v.k, sp[0] + 0.225 * v.k, sp[1]], outline=(40, 90, 200), width=2)
     d.text((sp[0] - 22, sp[1] - 1.7 * v.k - 20), "start", fill=(40, 90, 200), font=F14)
     # measures (read off the collision by eye from the same numbers the tests check)
-    dim(d, v, 33.5, 0.0, 33.5, 0.6, "0.6 m wall", left=True)
-    dim(d, v, 35.1, 0.0, 35.1, 0.54, "3 x 0.18 m steps", above=True)
-    dim(d, v, 36.9, 0.54, 36.9, 1.74, "1.2 m ledge (mantle)", left=True)
+    dim(d, v, 30.5, 0.0, 30.5, 0.6, "0.6 m wall", left=True)
+    dim(d, v, 32.1, 0.0, 32.1, 0.54, "3 x 0.18 m steps", above=True)
+    dim(d, v, 33.9, 0.54, 33.9, 1.74, "1.2 m ledge (mantle)", left=True)
     g = strip["gap"]
-    dim(d, v, g[0], 2.05, g[1], 2.05, "2.4 m gap")
-    d.text(v.p(38.8, -0.55), "lower path (y -0.46): a fall into the gap", fill=INK, font=F12)
-    dim(d, v, 42.35, -0.46, 42.35, 1.74, "2.2 m drop (F)")
+    dim(d, v, g[0], 2.05, g[1], 2.05, "first gap 1.9 m")
+    r = strip.get("reach")
+    if r:
+        dim(d, v, r[0], 2.05, r[1], 2.05, "reach 2.3 m")
+    d.text(v.p(35.8, -0.55), "lower path (y -0.46): a fall into either gap", fill=INK, font=F12)
+    dim(d, v, 42.35, -0.46, 42.35, 1.74, "2.2 m drop (R)")
     dim(d, v, 48.15, -0.46, 48.15, 1.14, "1.6 m drop (H)")
     d.text(v.p(50.22, -0.55), "safe foothold", fill=INK, font=F12)
     d.text(v.p(51.44, -0.75), "void", fill=(240, 236, 228), font=F14)
-    d.text(v.p(41.05, 1.32), "F: a 0.24 m slab, 1.96 m clear under it", fill=INK, font=F12)
+    d.text(v.p(37.55, 1.32), "F: a 0.24 m slab", fill=INK, font=F12)
+    d.text(v.p(41.25, 1.32), "R: 1.96 m clear under", fill=INK, font=F12)
     legend(d, 1380, 110, [(SAFE, "floor, safe ground (A14.2)"), (FLOOR, "floor / ceiling, not safe"), (WALL, "wall")])
     # the whole strip
     top2 = v.bottom + 70
-    v2 = View(28.5, 94.5, -1.0, 6.5, 40, top2, 1720, 250)
-    d.text((40, top2 - 28), "the whole strip (x 29 - 94): zone 1 the body; zones 2 (iron) and 3 (evening) are white set dressing only "
+    v2 = View(25.5, 94.5, -1.0, 6.5, 40, top2, 1720, 250)
+    d.text((40, top2 - 28), "the whole strip (x 26 - 94): zone 1 the body; zones 2 (iron) and 3 (evening) are white set dressing only "
            "(outlined, behind the play plane); zone 2's strike points (phase B) are drawn in zone2.png", fill=INK, font=F14)
     draw_blocks(d, v2, strip)
     draw_collision(d, v2, strip, width=2)
@@ -245,7 +249,7 @@ def picture_landings(tool, data, out):
            fill=INK, font=F20)
     d.text((30, 50), "from feel_tool dump-landings: the feet every step from leaving the ground to 40 steps after landing (a dot = the landing, "
            "a tick = 40 steps later); the colour is the class the body chose", fill=FAINT, font=F14)
-    v = View(36.8, 53.0, -1.0, 2.4, 40, 90, 1720, 450)
+    v = View(33.8, 53.0, -1.0, 2.4, 40, 90, 1720, 450)
     draw_blocks(d, v, strip, dressing=False)
     draw_collision(d, v, strip, width=2)
     flat = None
@@ -328,9 +332,9 @@ def picture_route(tool, data, out):
     palette = [(30, 90, 200), (200, 70, 50), (40, 150, 80), (160, 80, 180), (210, 140, 20), (20, 150, 160), (120, 120, 40),
                (200, 60, 140), (60, 60, 60)]
     pts = route["route"]
-    v = View(29.0, 53.0, -1.0, 2.9, 40, 110, 1720, 600)
+    v = View(26.0, 53.0, -1.0, 2.9, 40, 110, 1720, 600)
     d.text((40, 88), "zone 1 (sections 0 - 13)", fill=INK, font=F16)
-    draw_route(d, v, strip, pts, palette, 29.0, 53.0)
+    draw_route(d, v, strip, pts, palette, 26.0, 53.0)
     top2 = v.bottom + 60
     v2 = View(52.0, 81.0, -1.0, 2.0, 40, top2, 1720, 250)
     d.text((40, top2 - 24), "zone 2's floor (sections 13 - 16: the coyote landing, the buffered jump, the running tap, the blind choices' jumps)", fill=INK, font=F16)

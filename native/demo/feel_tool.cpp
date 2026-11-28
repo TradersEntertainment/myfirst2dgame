@@ -12,6 +12,10 @@
 //                                                     native/demo/feel_playthrough_B.txt; --record writes its
 //                                                     format-2 record, Content/Sunturn/Data/feel_playthrough_B_replay.txt;
 //                                                     --trace feel writes body, strike and feedback lines per step)
+//   feel_tool play-goal [--data <dir>] [--record <file>]
+//                                                     pass J-2 (J5): the goal "light them all" as a first-time
+//                                                     player could play it (native/demo/feel_playthrough_goal.txt;
+//                                                     --record: Content/Sunturn/Data/feel_playthrough_goal_replay.txt)
 //   feel_tool replay <file> [--tolerance <m>] [--trace feel <file>]
 //                                                     plays a record (the owner's session from the PC, or
 //                                                     the play-through's): every mark digest, every event
@@ -28,8 +32,11 @@
 //                                                     for a session. Exit 0 only when every check that counts
 //                                                     passes.
 //   feel_tool probe-json                              writes Content/Sunturn/Data/probe_feel.json to stdout
-//   feel_tool dump-strip | dump-route | dump-arcs | dump-landings | dump-zone2 | dump-route-b [--data <dir>]
-//                                                     JSON for the diagrams (previews/feel_lab, draw_feel.py)
+//   feel_tool dump-strip | dump-route | dump-arcs | dump-landings | dump-zone2 | dump-route-b | dump-motion | dump-goal [--data <dir>]
+//                                                     JSON for the diagrams (previews/feel_lab, draw_feel.py,
+//                                                     draw_motion.py, draw_goal.py)
+//   feel_tool pose-jumps <record>...                  pass J-2 (J4): the largest one-step move of any mannequin
+//                                                     part relative to her feet over the records' every step
 //
 // <dir> is Content/Sunturn/Data (feel.json is read from it; default ../../Sunturn/Content/Sunturn/Data).
 #include <array>
@@ -37,6 +44,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <string>
 #include <string_view>
@@ -295,13 +303,14 @@ std::string probe_json() {
     s += "  \"collision\": " + collision_json(strip.collision, "  ") + ",\n";
     s += "  \"strike\": " + strike_json(strip) + ",\n";
     s += "  \"lab\": {\n";
-    s += "    \"about\": \"strip: start feet, zone extents, the 2.4 m gap (the gate's measure), the camera's x range; camera: TECH_SPEC 8 "
+    s += "    \"about\": \"strip: start feet, zone extents, the first gap (1.9 m, the gate's measure) and the reach (2.3 m), the camera's x range; camera: TECH_SPEC 8 "
          "(21 m, FOV 24.7, 2.6 m high, aim 1.9 m above the path, f/1.4 on 64 mm) and ACTION 6.3 (look-ahead 1.0 / 2.0 m; the "
          "14-16 m action zone). Presentation only: F5 reloads it; records do not depend on the camera.\",\n";
     s += "    \"strip\": {\"start\": " + xy(strip.start) + ", \"zone1\": [" + num(static_cast<double>(strip.zone1_x0)) + ", " +
          num(static_cast<double>(strip.zone1_x1)) + "], \"zone2_x1\": " + num(static_cast<double>(strip.zone2_x1)) + ", \"zone3_x1\": " +
          num(static_cast<double>(strip.zone3_x1)) + ", \"gap\": [" + num(static_cast<double>(strip.gap_x0)) + ", " +
-         num(static_cast<double>(strip.gap_x1)) + "], \"gap_top_y\": " + num(static_cast<double>(strip.gap_top_y)) +
+         num(static_cast<double>(strip.gap_x1)) + "], \"reach\": [" + num(static_cast<double>(strip.reach_x0)) + ", " +
+         num(static_cast<double>(strip.reach_x1)) + "], \"gap_top_y\": " + num(static_cast<double>(strip.gap_top_y)) +
          ", \"gap_low_y\": " + num(static_cast<double>(strip.gap_low_y)) + ", \"camera_x\": [" +
          num(static_cast<double>(strip.camera_x_lo)) + ", " + num(static_cast<double>(strip.camera_x_hi)) + "]},\n";
     s += "    \"camera\": {\"distance\": " + num(static_cast<double>(cam.distance)) + ", \"zone_distance\": " +
@@ -371,6 +380,20 @@ int cmd_play(int argc, char** argv, const std::string& data) {
     }
     if (!trace.empty() && !write_file(trace, trace_text)) {
         std::fprintf(stderr, "feel_tool: could not write %s\n", trace.c_str());
+        return 2;
+    }
+    return r;
+}
+
+// J5 (pass J-2): the goal's scripted run (prints native/demo/feel_playthrough_goal.txt; --record writes its record,
+// Content/Sunturn/Data/feel_playthrough_goal_replay.txt).
+int cmd_play_goal(int argc, char** argv, const std::string& data) {
+    const std::string record = arg_value(argc, argv, "--record", "");
+    stdemo::FeelRecorder rec;
+    feel_script::PlaythroughB play(false, record.empty() ? nullptr : &rec, feel_text(data));
+    const std::int32_t r = play.play_goal();
+    if (!record.empty() && !write_file(record, rec.text(stdemo::lab_digest(play.lab())))) {
+        std::fprintf(stderr, "feel_tool: could not write %s\n", record.c_str());
         return 2;
     }
     return r;
@@ -537,7 +560,8 @@ int cmd_dump_strip() {
              look_name(b.look) + "\", \"solid\": " + (b.solid ? "true" : "false") + ", \"round\": " + (b.round ? "true" : "false") + "}";
     }
     s += "], \"collision\": " + collision_json(strip.collision, "") + ", \"start\": " + xy(strip.start) + ", \"gap\": [" +
-         num(static_cast<double>(strip.gap_x0)) + ", " + num(static_cast<double>(strip.gap_x1)) + "], \"zone1\": [" +
+         num(static_cast<double>(strip.gap_x0)) + ", " + num(static_cast<double>(strip.gap_x1)) + "], \"reach\": [" +
+         num(static_cast<double>(strip.reach_x0)) + ", " + num(static_cast<double>(strip.reach_x1)) + "], \"zone1\": [" +
          num(static_cast<double>(strip.zone1_x0)) + ", " + num(static_cast<double>(strip.zone1_x1)) + "], \"zone2_x1\": " +
          num(static_cast<double>(strip.zone2_x1)) + ", \"zone3_x1\": " + num(static_cast<double>(strip.zone3_x1)) + "}\n";
     out(s);
@@ -626,8 +650,8 @@ int cmd_dump_landings(const std::string& data) {
         {"running jump on flat floor (1.10 m)", 55.0f, -0.46f, 1.0f, false, true},
         {"walk off H (1.6 m)", 47.5f, 1.14f, 1.0f, true, false},
         {"run off H, stick forward (1.6 m)", 47.25f, 1.14f, 1.0f, false, false},
-        {"walk off P into the gap (2.2 m)", 38.2f, 1.74f, 1.0f, true, false},
-        {"run off F, stick forward (2.2 m)", 41.25f, 1.74f, 1.0f, false, false},
+        {"walk off P into the gap (2.2 m)", 35.2f, 1.74f, 1.0f, true, false},
+        {"run off R, stick forward (2.2 m)", 41.25f, 1.74f, 1.0f, false, false},
     };
     std::string s = "{\"cases\": [";
     bool first = true;
@@ -765,6 +789,328 @@ int cmd_dump_route_b(const std::string& data) {
     return 0;
 }
 
+// dump-goal (pass J-2, J5): three moments of the goal as JSON for draw_goal.py: the round running (post 3 lit),
+// the hint at post 5 (60 s there with an evening pole), the end (3 s after every lamp burns).
+namespace goal_dump {
+
+void walk_to(stdemo::FeelLab& lab, float x) {
+    for (std::int32_t i = 0; i < 2000 && std::fabs(lab.body().pos.x - x) > 0.04f; ++i) {
+        stdemo::LabInput in;
+        in.move = x > lab.body().pos.x ? 1.0f : -1.0f;
+        in.walk = true;
+        lab.step(in);
+    }
+    for (std::int32_t i = 0; i < 60; ++i) lab.step(stdemo::LabInput());
+    if (lab.body().facing < 0) {
+        stdemo::LabInput in;
+        in.move = 1.0f;
+        in.walk = true;
+        lab.step(in);
+        for (std::int32_t i = 0; i < 30; ++i) lab.step(stdemo::LabInput());
+    }
+}
+
+void sweep(stdemo::FeelLab& lab) {
+    stdemo::LabInput in;
+    in.strike_pressed = true;
+    in.strike_held = true;
+    lab.step(in);
+    for (std::int32_t i = 0; i < 90; ++i) lab.step(stdemo::LabInput());
+}
+
+std::string snapshot(const stdemo::FeelLab& lab, const char* label) {
+    std::vector<std::string> lines;
+    lab.goal_lines(lines);
+    std::string s = std::string("{\"label\": \"") + label + "\", \"lines\": [";
+    for (std::size_t i = 0; i < lines.size(); ++i) s += std::string(i > 0 ? ", " : "") + "\"" + lines[i] + "\"";
+    s += "], \"hint\": ";
+    std::string hint;
+    st::Vec3 at;
+    if (lab.goal_hint(hint, at)) {
+        s += "{\"text\": \"" + hint + "\", \"x\": " + num(static_cast<double>(at.x)) + ", \"y\": " + num(static_cast<double>(at.y)) + "}";
+    } else {
+        s += "null";
+    }
+    s += ", \"sky_hour\": " + num(static_cast<double>(lab.goal_sky_hour(9.0f))) + ", \"her\": " + xy(lab.body().pos) +
+         ", \"pole_lit\": " + (lab.strike().pole.lit ? "true" : "false") + ", \"pole_hour\": " + st::fmt_int(lab.strike().pole.hour_min) +
+         ", \"lamps\": [";
+    for (std::size_t i = 0; i < lab.world().lamps.size(); ++i) {
+        const st::StrikeLamp& l = lab.world().lamps[i];
+        s += std::string(i > 0 ? ", " : "") + "{\"id\": \"" + l.id + "\", \"x\": " + num(static_cast<double>(l.flame.x)) + ", \"y\": " +
+             num(static_cast<double>(l.flame.y)) + ", \"lit\": " + (l.lit ? "true" : "false") + ", \"hour\": " + st::fmt_int(l.hour_min) + "}";
+    }
+    s += "]}";
+    return s;
+}
+
+}  // namespace goal_dump
+
+int cmd_dump_goal(const std::string& data) {
+    const std::string text = feel_text(data);
+    st::Feel feel = st::feel_defaults();
+    st::FeelReport rep;
+    st::parse_feel(text, stdemo::lab_start_choices, feel, rep);
+    stdemo::Strip strip = stdemo::default_strip();
+    strip.start = strip.start_b;
+    std::string s = "{\"moments\": [";
+    {
+        stdemo::FeelLab lab;
+        lab.init(strip, feel, text);
+        goal_dump::sweep(lab);
+        goal_dump::walk_to(lab, 56.15f);
+        goal_dump::sweep(lab);
+        goal_dump::walk_to(lab, 59.45f);
+        goal_dump::sweep(lab);
+        s += goal_dump::snapshot(lab, "the round running: post 3 lit");
+        goal_dump::walk_to(lab, 69.35f);
+        goal_dump::sweep(lab);
+        goal_dump::walk_to(lab, 66.6f);
+        stdemo::LabInput cap;
+        cap.cap_pressed = true;
+        cap.cap_held = true;
+        lab.step(cap);
+        for (std::int32_t i = 0; i < 30; ++i) lab.step(stdemo::LabInput());
+        goal_dump::walk_to(lab, 62.8f);
+        goal_dump::sweep(lab);
+        goal_dump::walk_to(lab, 65.8f);
+        goal_dump::sweep(lab);
+        for (std::int32_t i = 0; i < 3 * 120 + 30; ++i) lab.step(stdemo::LabInput());
+        s += ", " + goal_dump::snapshot(lab, "the end: 3 s after every lamp burns");
+    }
+    {
+        stdemo::FeelLab lab;
+        lab.init(strip, feel, text);
+        goal_dump::sweep(lab);
+        goal_dump::walk_to(lab, 66.4f);
+        for (std::int32_t i = 0; i < stdemo::lab_goal_hint_steps; ++i) lab.step(stdemo::LabInput());
+        s += ", " + goal_dump::snapshot(lab, "the hint: 60 s at post 5 with an evening pole");
+    }
+    s += "]}\n";
+    out(s);
+    return 0;
+}
+
+// ---- J4 (pass J-2): the mannequin's motion, measured and dumped ----
+
+// The two endpoints of a part relative to her feet (base, and base + its up axis x its length).
+void part_ends(const stdemo::LabPart& part, st::Vec2 root, st::Vec2& a, st::Vec2& b) {
+    const float r = part.roll_deg * 3.14159265f / 180.0f;
+    a = st::Vec2{part.base.x - root.x, part.base.y - root.y};
+    b = st::Vec2{a.x - std::sin(r) * part.size.y, a.y + std::cos(r) * part.size.y};
+}
+
+const char* part_name(std::int32_t id) {
+    static const char* names[] = {"pelvis",   "torso",    "head",     "far thigh", "far shin",  "near thigh", "near shin",
+                                  "far upper arm", "far forearm", "near upper arm", "near forearm", "coat",  "coat tail 1",
+                                  "coat tail 2", "coat tail 3", "coat tail 4", "pole", "pole hood"};
+    return id >= 0 && id < 18 ? names[id] : "part";
+}
+
+// pose-jumps <record>...: replays each record step by step and measures, for every mannequin part, how far
+// each of its two endpoints moves in one step relative to her feet (the pop measure of J4). Steps where the
+// body is placed (E, a void cut's return) are left out: the whole figure moves with her there.
+int cmd_pose_jumps(int argc, char** argv) {
+    float best = 0.0f;
+    std::string best_where;
+    std::int32_t over_10cm = 0;
+    std::int32_t over_5cm = 0;
+    std::uint32_t steps_total = 0;
+    std::array<float, stdemo::lab_max_parts> per_part = {};
+    std::array<std::string, stdemo::lab_max_parts> per_where;
+    float contact_max = 0.0f;   // the pole on an aim's first step (ACTION 9.2)
+    float change_max = 0.0f;    // the largest on a step where the pose kind changes (the snaps of blocked poses)
+    float body_noroll_max = 0.0f;   // the body's parts (pelvis .. coat, not the tail or the pole), outside a roll
+    for (std::int32_t a = 2; a < argc; ++a) {
+        const std::string path = argv[a];
+        if (path.rfind("--", 0) == 0) break;
+        std::string text;
+        stdemo::FeelRecord record;
+        stdemo::ReplayError err;
+        if (!read_file(path, text) || !stdemo::parse_feel_record(text, record, err)) {
+            std::fprintf(stderr, "feel_tool: could not read the record %s\n", path.c_str());
+            return 2;
+        }
+        stdemo::FeelLab lab;
+        lab.init(stdemo::default_strip(), st::feel_defaults(), "");
+        stdemo::FeelReplay rp;
+        std::string why;
+        if (!rp.begin(record, lab, 0.0f, why)) {
+            std::fprintf(stderr, "feel_tool: replay refused: %s\n", why.c_str());
+            return 1;
+        }
+        stdemo::LabPose prev = lab.pose();
+        std::int32_t returns = lab.measures().returns;
+        bool prev_connected = lab.strike().connected;
+        std::int32_t prev_latched = lab.strike().latched;
+        while (!rp.finished()) {
+            rp.step(lab, nullptr);
+            const stdemo::LabPose& now = lab.pose();
+            bool placed = lab.measures().returns != returns;
+            returns = lab.measures().returns;
+            for (std::int32_t k = 0; k < lab.event_count(); ++k) {
+                if (lab.event_at(k).e.kind == st::BodyEventKind::Respawned) placed = true;
+            }
+            // the aim's first step (a sweep's contact, a plant's latch): the pole is put on the point (ACTION 9.2),
+            // counted apart
+            const bool contact = (lab.strike().phase == st::StrikePhase::Sweep && lab.strike().connected && !prev_connected) ||
+                                 (lab.strike().phase == st::StrikePhase::Plant && lab.strike().latched >= 0 && prev_latched < 0);
+            prev_connected = lab.strike().connected;
+            prev_latched = lab.strike().latched;
+            if (!placed && now.count == prev.count) {
+                ++steps_total;
+                for (std::int32_t i = 0; i < now.count; ++i) {
+                    st::Vec2 a0;
+                    st::Vec2 b0;
+                    st::Vec2 a1;
+                    st::Vec2 b1;
+                    part_ends(prev.parts[static_cast<std::size_t>(i)], prev.root, a0, b0);
+                    part_ends(now.parts[static_cast<std::size_t>(i)], now.root, a1, b1);
+                    const float j = st::max_of(st::length(a1 - a0), st::length(b1 - b0));
+                    if (contact && i >= 16) {
+                        contact_max = st::max_of(contact_max, j);
+                        continue;
+                    }
+                    if (j > per_part[static_cast<std::size_t>(i)]) {
+                        per_part[static_cast<std::size_t>(i)] = j;
+                        per_where[static_cast<std::size_t>(i)] = path.substr(path.find_last_of('/') + 1) + " step " + st::fmt_int(lab.steps()) + ", " +
+                                                                 std::string(stdemo::pose_kind_name(prev.kind)) + " -> " +
+                                                                 std::string(stdemo::pose_kind_name(now.kind));
+                    }
+                    if (j > best) {
+                        best = j;
+                        best_where = path.substr(path.find_last_of('/') + 1) + " step " + st::fmt_int(lab.steps()) + ", " + part_name(i) + ", " +
+                                     std::string(stdemo::pose_kind_name(prev.kind)) + " -> " + std::string(stdemo::pose_kind_name(now.kind));
+                    }
+                }
+                float step_max = 0.0f;
+                std::int32_t step_part = -1;
+                for (std::int32_t i = 0; i < now.count; ++i) {
+                    st::Vec2 a0;
+                    st::Vec2 b0;
+                    st::Vec2 a1;
+                    st::Vec2 b1;
+                    part_ends(prev.parts[static_cast<std::size_t>(i)], prev.root, a0, b0);
+                    part_ends(now.parts[static_cast<std::size_t>(i)], now.root, a1, b1);
+                    const float jj = (contact && i >= 16) ? 0.0f : st::max_of(st::length(a1 - a0), st::length(b1 - b0));
+                    if (jj > step_max) {
+                        step_max = jj;
+                        step_part = i;
+                    }
+                }
+                if (step_max > 0.25f && std::getenv("FEEL_POSE_DEBUG") != nullptr) {
+                    out("  debug " + path.substr(path.find_last_of('/') + 1) + " step " + st::fmt_int(lab.steps()) + " " +
+                        feel_script::fixed(static_cast<double>(step_max), 3) + " " + std::string(stdemo::pose_kind_name(prev.kind)) + " -> " +
+                        std::string(stdemo::pose_kind_name(now.kind)) + " strike " + st::fmt_int(static_cast<std::int32_t>(lab.strike().phase)) +
+                        " facing " + st::fmt_int(lab.body().facing) + " " + part_name(step_part) + "\n");
+                }
+                if (prev.kind != now.kind) change_max = st::max_of(change_max, step_max);
+                float body_max = 0.0f;
+                for (std::int32_t i = 0; i < now.count && i < 12; ++i) {
+                    st::Vec2 a0;
+                    st::Vec2 b0;
+                    st::Vec2 a1;
+                    st::Vec2 b1;
+                    part_ends(prev.parts[static_cast<std::size_t>(i)], prev.root, a0, b0);
+                    part_ends(now.parts[static_cast<std::size_t>(i)], now.root, a1, b1);
+                    body_max = st::max_of(body_max, st::max_of(st::length(a1 - a0), st::length(b1 - b0)));
+                }
+                if (!(prev.kind == stdemo::PoseKind::Roll && now.kind == stdemo::PoseKind::Roll)) {
+                    body_noroll_max = st::max_of(body_noroll_max, body_max);
+                }
+                if (step_max > 0.10f) ++over_10cm;
+                if (step_max > 0.05f) ++over_5cm;
+            }
+            prev = now;
+        }
+    }
+    out("pose jumps over " + st::fmt_int(steps_total) + " steps: the largest " + feel_script::fixed(static_cast<double>(best), 3) + " m (" +
+        best_where + "); steps with a part moving more than 5 cm: " + st::fmt_int(over_5cm) + ", more than 10 cm: " + st::fmt_int(over_10cm) +
+        "\n  on a step where the pose kind changes: " + feel_script::fixed(static_cast<double>(change_max), 3) +
+        " m; the body's parts (pelvis to coat) outside a roll's own turn: " + feel_script::fixed(static_cast<double>(body_noroll_max), 3) +
+        " m\n  the pole on an aim's first step (a sweep's contact, a plant's latch: ACTION 9.2, apart): " +
+        feel_script::fixed(static_cast<double>(contact_max), 3) + " m\n");
+    for (std::int32_t i = 0; i < stdemo::lab_max_parts; ++i) {
+        if (per_part[static_cast<std::size_t>(i)] > 0.0f) {
+            out("  " + std::string(part_name(i)) + " " + feel_script::fixed(static_cast<double>(per_part[static_cast<std::size_t>(i)]), 3) + " m (" +
+                per_where[static_cast<std::size_t>(i)] + ")\n");
+        }
+    }
+    return 0;
+}
+
+// dump-motion: the mannequin every 2nd step through four moves on flat zone-3 floor (a running jump, a
+// standing jump, the 1.6 m hard landing off H, a turn at a run), with the dust glows: JSON for draw_motion.py.
+int cmd_dump_motion(const std::string& data) {
+    const std::string text = feel_text(data);
+    struct Move {
+        const char* name;
+        float x;
+        float y;
+    };
+    const Move moves[4] = {{"running jump", 76.0f, -0.46f}, {"standing jump", 80.0f, -0.46f}, {"landing (walk off H, 1.6 m)", 47.4f, 1.14f},
+                           {"turn at a run", 84.0f, -0.46f}};
+    std::string s = "{\"moves\": [";
+    for (std::int32_t m = 0; m < 4; ++m) {
+        st::Feel feel = st::feel_defaults();
+        st::FeelReport rep;
+        st::parse_feel(text, "1+4", feel, rep);
+        stdemo::Strip strip = stdemo::default_strip();
+        strip.start = st::Vec2{moves[m].x, moves[m].y};
+        stdemo::FeelLab lab;
+        lab.set_strike_layer(false);
+        lab.init(strip, feel, text);
+        s += std::string(m > 0 ? ", " : "") + "{\"name\": \"" + moves[m].name + "\", \"frames\": [";
+        bool first = true;
+        for (std::int32_t i = 0; i < 150; ++i) {
+            stdemo::LabInput in;
+            if (m == 0) {
+                in.move = 1.0f;
+                in.jump_pressed = i == 40;
+                in.jump_held = i >= 40 && i < 100;
+            } else if (m == 1) {
+                in.jump_pressed = i == 20;
+                in.jump_held = i >= 20 && i < 90;
+            } else if (m == 2) {
+                in.move = i < 70 ? 1.0f : 0.0f;
+                in.walk = true;
+            } else {
+                in.move = i < 50 ? 1.0f : -1.0f;
+            }
+            lab.step(in);
+            if (i % 2 != 1) continue;
+            const stdemo::LabPose& p = lab.pose();
+            stdemo::LabWorldView wv;
+            lab.world_view(wv);
+            s += std::string(first ? "" : ", ") + "{\"step\": " + st::fmt_int(i + 1) + ", \"kind\": \"" + std::string(stdemo::pose_kind_name(p.kind)) +
+                 "\", \"root\": " + xy(p.root) + ", \"parts\": [";
+            first = false;
+            for (std::int32_t k = 0; k < p.count; ++k) {
+                const stdemo::LabPart& q = p.parts[static_cast<std::size_t>(k)];
+                s += std::string(k > 0 ? ", " : "") + "[" + st::fmt_int(static_cast<std::int32_t>(q.shape)) + ", " +
+                     st::fmt_int(static_cast<std::int32_t>(q.tint)) + ", " + num(static_cast<double>(q.base.x)) + ", " +
+                     num(static_cast<double>(q.base.y)) + ", " + num(static_cast<double>(q.base.z)) + ", " + num(static_cast<double>(q.size.x)) +
+                     ", " + num(static_cast<double>(q.size.y)) + ", " + num(static_cast<double>(q.roll_deg)) + "]";
+            }
+            s += "], \"glows\": [";
+            bool g0 = true;
+            for (std::int32_t k = 0; k < wv.glow_count; ++k) {
+                const stdemo::LabGlow& g = wv.glows[static_cast<std::size_t>(k)];
+                if (g.intensity <= 0.0f) continue;
+                s += std::string(g0 ? "" : ", ") + "[" + st::fmt_int(static_cast<std::int32_t>(g.kind)) + ", " + num(static_cast<double>(g.pos.x)) +
+                     ", " + num(static_cast<double>(g.pos.y)) + ", " + num(static_cast<double>(g.size)) + ", " +
+                     num(static_cast<double>(g.intensity)) + "]";
+                g0 = false;
+            }
+            const stdemo::LabCameraView& c = lab.camera();
+            s += "], \"camera_y\": " + num(static_cast<double>(c.target.y)) + "}";
+        }
+        s += "]}";
+    }
+    s += "]}\n";
+    out(s);
+    return 0;
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -778,6 +1124,7 @@ int main(int argc, char** argv) {
     const std::string data = arg_value(argc, argv, "--data", "../../Sunturn/Content/Sunturn/Data");
     if (cmd == "play") return cmd_play(argc, argv, data);
     if (cmd == "play-b") return cmd_play_b(argc, argv, data);
+    if (cmd == "play-goal") return cmd_play_goal(argc, argv, data);
     if (cmd == "replay") return cmd_replay(argc, argv);
     if (cmd == "probe-json") {
         out(probe_json());
@@ -789,6 +1136,9 @@ int main(int argc, char** argv) {
     if (cmd == "dump-landings") return cmd_dump_landings(data);
     if (cmd == "dump-zone2") return cmd_dump_zone2(data);
     if (cmd == "dump-route-b") return cmd_dump_route_b(data);
+    if (cmd == "dump-motion") return cmd_dump_motion(data);
+    if (cmd == "dump-goal") return cmd_dump_goal(data);
+    if (cmd == "pose-jumps") return cmd_pose_jumps(argc, argv);
     std::fprintf(stderr, "feel_tool: unknown command %s\n", cmd.c_str());
     return 2;
 }

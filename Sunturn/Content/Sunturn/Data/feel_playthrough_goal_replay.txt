@@ -1,0 +1,167 @@
+# Sunturn - the feel lab strip (his laboratuvari): a record. Format 3 (B.1: the stick at every press).
+#
+# Format 2 as written below, plus (R5, the designer 2026-11-28):
+#   counts <steps> <marks> <events> <retunes> <strike events> <stick presses>
+#   stick <step> <x> <y> <angle> <magnitude>
+#                                  the pad stick at a strike or plant press on that step (x right, y up;
+#                                  0 0 for keys), after its 'sev' lines; angle in degrees (0 right, -90
+#                                  straight down) and magnitude: stdemo::lab_stick_angle_deg / _magnitude.
+#                                  No rule reads it: it counts presses near the plant cone's edge.
+#
+# Sunturn - the feel lab strip (his laboratuvari): a record. Format 2 (phase B: the strike and the plant).
+#
+# Format 1 (phase A) as written below, plus:
+#   hitstop on|reduced|off         ACTION 6.6 / A8.5: the hit-stop setting (only which steps freeze)
+#   tune strike.<key> <value>      the strike's numbers (feel.json "strike") and
+#   tune feedback.<key> <value>    the feedback's scalars (feel.json "feedback"), as body tunes
+#   counts <steps> <marks> <events> <retunes> <strike events>
+#   sev <step> <kind> <target> <contact> <point> <perfect> <x> <y>
+#                                  a strike event of that step (st_strike_events.h), after its 'ev' lines
+# Steps are lab steps: a hit-stop step (A8.1) is a step whose input is buffered and nothing moves.
+# Zone 2 is stdemo::default_strip()'s strike world (== probe_feel.json "strike"). A record starts
+# where the session began (zone 2's west end, x 52.9, for a phase B session).
+#
+# Sunturn - the feel lab strip (his laboratuvari): a record. Format 1.
+#
+# Plain text, one item per line; '#' starts a comment (to the end of the line); blank lines are
+# ignored. Steps are the body's fixed steps of 1/120 s (st::step_body), numbered from 0.
+#   sunturn_feel_replay 1          format and version (first line that is not a comment)
+#   strip defaults                 the strip: stdemo::default_strip() (== probe_feel.json "collision")
+#   session <word>                 "script", or when the owner's session began
+#   feel <digest>                  feel_text_hash of feel.json at the start (information only)
+#   preset <keys>                  the blind choices at the start: '<run-up>+<length>' (1 or 2, then
+#                                  3, 4 or 5; the lab starts on 1+4), or '-' for none
+#   start <x> <y>                  her feet at the start (st::place_body)
+#   tunes <n>                      then n lines 'tune <key> <value>': the numbers at the start are
+#                                  st::feel_defaults() with these fields changed
+#   counts <steps> <marks> <events> <retunes>
+#   in <n> <move> <buttons>        the next n steps all get this input; buttons: w walk, d down,
+#                                  J / j jump pressed / held, S / s strike, C / c cap, H / h hands,
+#                                  P the press came from the pad, '-' none (in this order)
+#   ev <step> <kind> <detail> <speed> <x> <y> <segment>
+#                                  a body event of that step, in order (st::BodyEvents)
+#   retune <at> <preset> <n>       after <at> steps (and the marks there) the numbers become
+#                                  st::feel_defaults() with the n 'tune' lines that follow; <preset>
+#                                  is the choices from then on (every switch of keys 1-5, and F5)
+#   mark <at> <name> <digest>      a capture point after <at> steps and stdemo::lab_digest there
+#   end <steps> <digest>           the last line: the step count and the final digest
+# Numbers: a float is a small integer ("0", "1", "-1") or its IEEE-754 bit pattern written as
+# 'x' and 8 hex digits, as in the light maquette's records (st_demo_replay.h), so it reads back bit
+# for bit; digests are 16 hex digits. Read by Shell/Demo/st_feel_lab.cpp (parse_feel_record);
+# natively: native/demo feel_tool replay <file>; in the engine: -SunturnProbeFile=probe_feel
+# -SunturnDemoReplay=<file>.
+
+sunturn_feel_replay 3
+strip defaults
+hitstop on
+session script
+feel cd29be44d1a30551
+preset 1+4
+start x42553333 xbeeb851f
+tunes 0
+counts 2974 8 36 0 13 6
+mark 0 g0_start 18954420f9e03c3d
+in 60 0 -
+mark 60 g1_copy f379f3fb2ab24a2d
+in 1 0 Ss
+stick 60 0 0 0 0
+in 1 0 s
+in 42 0 -
+sev 63 contact port pole_takes_copy 1 0 54 x3fdeb852
+sev 63 kindle pole none -1 0 54 x3fdeb852
+mark 104 g2_post2 d41decc8dcd1ed22
+in 228 1 w
+ev 161 footstep 0 x3fc00000 x42580a00 xbeeb851f 37
+ev 217 footstep 1 x3fc00000 x425ad6d8 xbeeb851f 37
+ev 273 footstep 0 x3fc00000 x425da3b0 xbeeb851f 37
+ev 329 footstep 1 x3fc00000 x42607088 xbeeb851f 37
+in 18 0 -
+in 1 0 Ss
+stick 350 0 0 0 0
+in 1 0 s
+in 42 0 -
+sev 353 contact port flame_gives 6 0 x42653333 x3fdeb852
+sev 353 kindle port none 6 0 x42653333 x3fdeb852
+mark 394 g3_post3 794f2c65677b1be6
+in 264 1 w
+ev 446 footstep 0 x3fc00000 x426334fe xbeeb851f 37
+ev 502 footstep 1 x3fc00000 x426601d6 xbeeb851f 37
+ev 558 footstep 0 x3fc00000 x4268ceae xbeeb851f 37
+ev 614 footstep 1 x3fc00000 x426b9b86 xbeeb851f 37
+in 18 0 -
+in 1 0 Ss
+stick 676 0 0 0 0
+in 1 0 s
+in 42 0 -
+sev 679 contact port flame_gives 11 0 x42726666 x3fdeb852
+sev 679 kindle port none 11 0 x42726666 x3fdeb852
+mark 720 g4_post6 bebb785982a43d27
+in 792 1 w
+ev 732 footstep 0 x3fc00000 x426e6cc9 xbeeb851f 37
+ev 788 footstep 1 x3fc00000 x427139a1 xbeeb851f 37
+ev 844 footstep 0 x3fc00000 x42740679 xbeeb851f 37
+ev 900 footstep 1 x3fc00000 x4276d351 xbeeb851f 37
+ev 956 footstep 0 x3fc00000 x4279a029 xbeeb851f 37
+ev 1012 footstep 1 x3fc00000 x427c6d01 xbeeb851f 37
+ev 1068 footstep 0 x3fc00000 x427f39d9 xbeeb851f 37
+ev 1124 footstep 1 x3fc00000 x42810344 xbeeb851f 37
+ev 1180 footstep 0 x3fc00000 x42826994 xbeeb851f 37
+ev 1236 footstep 1 x3fc00000 x4283cfe4 xbeeb851f 37
+ev 1292 footstep 0 x3fc00000 x42853634 xbeeb851f 37
+ev 1348 footstep 1 x3fc00000 x42869c84 xbeeb851f 37
+ev 1404 footstep 0 x3fc00000 x428802d4 xbeeb851f 37
+ev 1460 footstep 1 x3fc00000 x42896924 xbeeb851f 37
+in 18 0 -
+in 1 0 Ss
+stick 1530 0 0 0 0
+in 1 0 s
+in 42 0 -
+sev 1533 contact port flame_gives 24 0 x428d0000 x3fdeb852
+sev 1533 kindle port none 24 0 x428d0000 x3fdeb852
+mark 1574 g5_cap_copy c40d107309326301
+in 222 -1 w
+ev 1578 footstep 0 x3fc00000 x428aa152 xbeeb851f 37
+ev 1634 footstep 1 x3fc00000 x42893b02 xbeeb851f 37
+ev 1690 footstep 0 x3fc00000 x4287d4b2 xbeeb851f 37
+ev 1746 footstep 1 x3fc00000 x42866e62 xbeeb851f 37
+in 18 0 -
+in 1 0 Cc
+sev 1814 cap pole none -1 0 x42852ad4 x3f6b851e
+in 1 0 c
+in 26 0 -
+in 304 -1 w
+ev 1847 footstep 0 x3fc00000 x42850c42 xbeeb851f 37
+ev 1903 footstep 1 x3fc00000 x4283a5f2 xbeeb851f 37
+ev 1959 footstep 0 x3fc00000 x42823fa2 xbeeb851f 37
+ev 2015 footstep 1 x3fc00000 x4280d952 xbeeb851f 37
+ev 2071 footstep 0 x3fc00000 x427ee5ed xbeeb851f 37
+ev 2127 footstep 1 x3fc00000 x427c1915 xbeeb851f 37
+in 18 0 -
+in 2 1 w
+in 16 0 -
+in 1 0 Ss
+stick 2182 0 0 0 0
+in 1 0 s
+in 42 0 -
+sev 2185 contact port pole_takes_copy 16 0 x427f999a x3fdeb852
+sev 2185 kindle pole none -1 0 x427f999a x3fdeb852
+mark 2226 g6_all_lit a3c336a3b7785a40
+in 240 1 w
+ev 2261 footstep 0 x3fc00000 x427cefa4 xbeeb851f 37
+ev 2317 footstep 1 x3fc00000 x427fbc7c xbeeb851f 37
+ev 2373 footstep 0 x3fc00000 x42814491 xbeeb851f 37
+ev 2429 footstep 1 x3fc00000 x4282aae1 xbeeb851f 37
+in 18 0 -
+in 1 0 Ss
+stick 2484 0 0 0 0
+in 1 0 s
+in 426 0 -
+sev 2487 contact port flame_gives 21 0 x42866666 x3fdeb852
+sev 2487 kindle port none 21 0 x42866666 x3fdeb852
+mark 2912 g7_again 5c612f36feb4da5c
+in 1 0 Hh
+in 1 0 h
+in 60 0 -
+# J5 (pass J-2): the goal's rounds: round <step> done|left <clock steps> <lamps lit> <lamps that count>
+round 2487 done 2428 6 6
+end 2974 34c1bfed92fb8254
