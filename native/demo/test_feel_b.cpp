@@ -1190,6 +1190,158 @@ void test_backdrop_cards(Suite& s) {
     }
 }
 
+// Pass K2: probe_feel.json "look" (read, clamp, absent = unchanged), the key from the camera's side, the ink's rule.
+bool rgb_is(const stdemo::LabLookRgb& c, float r, float g, float b) {
+    return c.r == r && c.g == g && c.b == b;
+}
+
+stdemo::LabSkyFields dusk_like_sky() {
+    stdemo::LabSkyFields k;
+    k.fog_density = 0.03f;
+    k.fog_color = {0.40f, 0.25f, 0.25f};
+    k.sky_light_intensity = 1.2f;
+    k.sky_light_tint = {0.95f, 0.80f, 0.85f};
+    k.exposure_bias_ev = 0.2f;
+    k.grade_temperature_k = 7000.0f;
+    k.grade_tint = 0.0f;
+    k.grade_saturation = 1.10f;
+    k.grade_contrast = 1.02f;
+    k.grade_gain = {1.0f, 1.0f, 1.0f};
+    k.grade_shadow_tint = {0.012f, 0.0f, 0.025f};
+    k.grade_highlight_tint = {0.02f, 0.01f, 0.0f};
+    k.moon_lux = 0.03f;
+    k.moon_color = {0.62f, 0.72f, 1.0f};
+    k.moon_elevation_deg = 3.7f;
+    k.moon_dir = st::Vec3{-0.92f, 0.06f, 0.39f};   // the hour's moon: low, BEHIND the scene (+z)
+    return k;
+}
+
+bool sky_equal(const stdemo::LabSkyFields& a, const stdemo::LabSkyFields& b) {
+    auto same = [](const stdemo::LabLookRgb& x, const stdemo::LabLookRgb& y) { return x.r == y.r && x.g == y.g && x.b == y.b; };
+    return a.fog_density == b.fog_density && same(a.fog_color, b.fog_color) && a.sky_light_intensity == b.sky_light_intensity &&
+           same(a.sky_light_tint, b.sky_light_tint) && a.exposure_bias_ev == b.exposure_bias_ev && a.grade_temperature_k == b.grade_temperature_k &&
+           a.grade_tint == b.grade_tint && a.grade_saturation == b.grade_saturation && a.grade_contrast == b.grade_contrast &&
+           same(a.grade_gain, b.grade_gain) && same(a.grade_shadow_tint, b.grade_shadow_tint) && same(a.grade_highlight_tint, b.grade_highlight_tint) &&
+           a.moon_lux == b.moon_lux && same(a.moon_color, b.moon_color) && a.moon_elevation_deg == b.moon_elevation_deg &&
+           a.moon_dir.x == b.moon_dir.x && a.moon_dir.y == b.moon_dir.y && a.moon_dir.z == b.moon_dir.z;
+}
+
+void test_street_look(Suite& s) {
+    st::json::Value root;
+    st::json::ParseError pe;
+    std::vector<std::string> msgs;
+    stdemo::LabLook look;
+
+    // absent: nothing read, nothing changed
+    s.expect(st::json::parse("{\"backdrop\": []}", root, pe), "a file without a look parses");
+    s.expect(!stdemo::read_probe_feel_look(root, true, look, msgs) && msgs.empty() && !look.any(), "no look: an empty look, no message");
+    {
+        stdemo::LabSkyFields sky = dusk_like_sky();
+        stdemo::apply_lab_look(look, sky);
+        s.expect(sky_equal(sky, dusk_like_sky()), "an empty look leaves every field of the hour's sky alone");
+    }
+
+    // a partial look: only its fields change
+    s.expect(st::json::parse("{\"look\": {\"about\": \"x\", \"fog_density_scale\": 0.5, \"grade_shadow_tint\": [0, 0, 0]}}", root, pe),
+             "a partial look parses");
+    msgs.clear();
+    s.expect(stdemo::read_probe_feel_look(root, true, look, msgs) && msgs.empty() && look.has_fog_density_scale && look.has_grade_shadow_tint &&
+                 !look.has_fog_color && !look.has_key_lux && !look.has_grade_temperature_k,
+             "a partial look reads cleanly (\"about\" allowed), only its two fields present");
+    {
+        stdemo::LabSkyFields sky = dusk_like_sky();
+        stdemo::apply_lab_look(look, sky);
+        stdemo::LabSkyFields want = dusk_like_sky();
+        want.fog_density = 0.03f * 0.5f;
+        want.grade_shadow_tint = {0.0f, 0.0f, 0.0f};
+        s.expect(sky_equal(sky, want), "the fog's density is scaled, the shadow tint replaced, everything else the hour's");
+    }
+
+    // out of range: clamped, all named in ONE line; a wrong type and an unknown field: one line each
+    s.expect(st::json::parse("{\"look\": {\"key_lux\": 25, \"grade_contrast\": 0.1, \"fog_color\": [-1, 0.5, 9], \"grade_tint\": \"warm\","
+                             " \"sky_light_tint\": [1, 1], \"kye_lux\": 2}}",
+                             root, pe),
+             "a look with bad values parses");
+    msgs.clear();
+    s.expect(stdemo::read_probe_feel_look(root, true, look, msgs), "a look with bad values is still read");
+    std::int32_t clamp_lines = 0;
+    std::string clamp_line;
+    for (const std::string& m : msgs) {
+        if (m.find("look: clamped") == 0) {
+            ++clamp_lines;
+            clamp_line = m;
+        }
+    }
+    s.expect(clamp_lines == 1 && clamp_line.find("key_lux 25 -> 20") != std::string::npos && clamp_line.find("grade_contrast 0.1 -> 0.5") != std::string::npos &&
+                 clamp_line.find("fog_color[0] -1 -> 0") != std::string::npos && clamp_line.find("fog_color[2] 9 -> 4") != std::string::npos,
+             "every clamped value named in one line: " + clamp_line);
+    s.expect(look.key_lux == 20.0f && look.grade_contrast == 0.5f && rgb_is(look.fog_color, 0.0f, 0.5f, 4.0f), "the clamped values are used");
+    s.expect(!look.has_grade_tint && !look.has_sky_light_tint && msgs.size() == 4, "a wrong type is left out; an unknown field named (4 lines)");
+
+    // read only with a backdrop; not an object
+    s.expect(st::json::parse("{\"look\": {\"key_lux\": 1}}", root, pe), "a small look parses");
+    msgs.clear();
+    s.expect(!stdemo::read_probe_feel_look(root, false, look, msgs) && !look.any() && msgs.size() == 1, "no backdrop: the look is ignored, one line");
+    s.expect(st::json::parse("{\"look\": [1]}", root, pe), "a look list parses");
+    msgs.clear();
+    s.expect(!stdemo::read_probe_feel_look(root, true, look, msgs) && !look.any() && msgs.size() == 1, "a look that is not an object: ignored, one line");
+
+    // the key: elevation and azimuth rebuild the moon's direction; azimuth 0 = from the camera (-z)
+    {
+        stdemo::LabLook k;
+        k.has_key_lux = true;
+        k.key_lux = 1.5f;
+        k.has_key_elevation_deg = true;
+        k.key_elevation_deg = 30.0f;
+        k.has_key_azimuth_deg = true;
+        k.key_azimuth_deg = -20.0f;
+        stdemo::LabSkyFields sky = dusk_like_sky();
+        stdemo::apply_lab_look(k, sky);
+        const st::Vec3 d = sky.moon_dir;
+        const float len = std::sqrt(d.x * d.x + d.y * d.y + d.z * d.z);
+        s.expect(std::fabs(len - 1.0f) < 1e-5f && std::fabs(d.y - 0.5f) < 1e-5f && d.z < -0.8f && d.x < 0.0f && sky.moon_elevation_deg == 30.0f &&
+                     sky.moon_lux == 1.5f && rgb_is(sky.moon_color, 0.62f, 0.72f, 1.0f),
+                 "the key: unit, 30 degrees up, on the camera's side (z < 0), a little from screen left; lux replaced, colour kept");
+        stdemo::LabLook only_el;
+        only_el.has_key_elevation_deg = true;
+        only_el.key_elevation_deg = 45.0f;
+        stdemo::LabSkyFields sky2 = dusk_like_sky();
+        stdemo::apply_lab_look(only_el, sky2);
+        const float az_before = std::atan2(-0.92f, -0.39f);
+        const float az_after = std::atan2(sky2.moon_dir.x, -sky2.moon_dir.z);
+        s.expect(std::fabs(az_before - az_after) < 1e-4f && std::fabs(sky2.moon_dir.y - std::sin(45.0f * 3.14159265f / 180.0f)) < 1e-5f &&
+                     sky2.moon_lux == 0.03f,
+                 "an elevation alone keeps the hour's azimuth and lux");
+    }
+
+    // the committed probe_feel.json: a look, read cleanly, neutral, near-fogless, keyed from the camera's side
+    if (!g_data_dir.empty()) {
+        std::string text;
+        s.expect(read_file(g_data_dir + "/probe_feel.json", text) && st::json::parse(text, root, pe), "probe_feel.json parses");
+        msgs.clear();
+        s.expect(stdemo::read_probe_feel_look(root, true, look, msgs) && msgs.empty(), "its look reads cleanly, nothing clamped");
+        stdemo::LabSkyFields sky = dusk_like_sky();
+        stdemo::apply_lab_look(look, sky);
+        const float spread_fog = std::fabs(sky.fog_color.r - sky.fog_color.b);
+        s.expect(look.has_fog_density_scale && look.fog_density_scale <= 0.2f && spread_fog < 0.05f, "fog near nothing and not purple");
+        s.expect(sky.grade_temperature_k == 6500.0f && sky.grade_tint == 0.0f && sky.grade_saturation == 1.0f && rgb_is(sky.grade_shadow_tint, 0.0f, 0.0f, 0.0f) &&
+                     rgb_is(sky.grade_gain, 1.0f, 1.0f, 1.0f),
+                 "a neutral grade (6500 K, no tint, saturation 1, no shadow offset, gain 1)");
+        s.expect(sky.moon_lux > 0.5f && sky.moon_dir.z < 0.0f && sky.moon_elevation_deg > 10.0f && sky.moon_color.b >= sky.moon_color.r,
+                 "a cool-neutral key from the camera's side");
+    }
+
+    // the ink: cream whenever the sky is dark
+    s.expect(stdemo::lab_words_cream(true, false, 10.5f), "a picture behind the strip: cream");
+    s.expect(stdemo::lab_words_cream(false, true, 10.5f), "the goal's end: cream");
+    s.expect(stdemo::lab_words_cream(false, false, 19.25f) && stdemo::lab_words_cream(false, false, 2.0f) &&
+                 stdemo::lab_words_cream(false, false, 18.0f),
+             "a dark hour (from 18:00 to 06:00): cream, with no backdrop");
+    s.expect(!stdemo::lab_words_cream(false, false, 10.5f) && !stdemo::lab_words_cream(false, false, 6.0f) &&
+                 !stdemo::lab_words_cream(false, false, 17.9f),
+             "the day without a picture: the dark ink");
+}
+
 int main(int argc, char** argv) {
     std::string filter;
     for (int i = 1; i < argc; ++i) {
@@ -1218,6 +1370,7 @@ int main(int argc, char** argv) {
         {"spring_landings_light_and_under_the_spring", test_spring_landings_light_and_under_the_spring},
         {"goal_light_them_all", test_goal_light_them_all},
         {"backdrop_cards", test_backdrop_cards},
+        {"street_look", test_street_look},
     };
     Suite s;
     std::int32_t run = 0;

@@ -54,6 +54,21 @@ namespace
 		return FSunturnVecS(V.x, V.y, V.z);
 	}
 
+	// Pass K2: the frame's sky colours to and from the portable look (stdemo::apply_lab_look).
+	stdemo::LabLookRgb ToLook(const FLinearColor& C)
+	{
+		stdemo::LabLookRgb R;
+		R.r = C.R;
+		R.g = C.G;
+		R.b = C.B;
+		return R;
+	}
+
+	FLinearColor FromLook(const stdemo::LabLookRgb& C)
+	{
+		return FLinearColor(C.r, C.g, C.b);
+	}
+
 	FSunturnQuatS Mul(const FSunturnQuatS& A, const FSunturnQuatS& B)
 	{
 		return FSunturnQuatS(
@@ -1327,6 +1342,17 @@ void FSunturnProbe::LoadFeelLab(const st::json::Value* Root, FSunturnDiagnostics
 	}
 	FeelLab.set_goal_end_hour(GoalEndHour);
 	bFeelBackdrop = !FeelCards.empty();
+	// ---- pass K2: the street's look over the hour's sky (read only with a backdrop; F5 reloads it) ----
+	FeelLook = stdemo::LabLook();
+	std::vector<std::string> LookMessages;
+	if (Root != nullptr)
+	{
+		stdemo::read_probe_feel_look(*Root, bFeelBackdrop, FeelLook, LookMessages);
+	}
+	for (const std::string& Line : LookMessages)
+	{
+		Diag.Warn(FString(TEXT("feel lab: ")) + SunturnFiles::Utf8ToString(Line));
+	}
 	DemoGlows.Reset();
 	DemoMotes.Reset();
 	Status += TEXT("; feel lab strip (phases A and B)");
@@ -1475,6 +1501,45 @@ void FSunturnProbe::DrawFeelLab(FSunturnFrame& Out)
 {
 	// ---- sky (the probe's own day table at the file's start hour; pass J-2: slid to dusk when every lamp burns) ----
 	SunturnProbeSky::Evaluate(FeelLab.goal_sky_hour(Hour), Out.Sky, Lamp, Daylight);
+	// Pass K2: probe_feel.json "look" over the hour (fog, grade, the moon light as the play plane's key);
+	// absent fields keep the hour's values. Field assignments only: the rig applies them as before.
+	if (bFeelBackdrop && FeelLook.any())
+	{
+		stdemo::LabSkyFields Look;
+		Look.fog_density = Out.Sky.FogDensity;
+		Look.fog_color = ToLook(Out.Sky.FogColor);
+		Look.sky_light_intensity = Out.Sky.SkyLightIntensity;
+		Look.sky_light_tint = ToLook(Out.Sky.SkyLightTint);
+		Look.exposure_bias_ev = Out.Sky.ExposureBiasEv;
+		Look.grade_temperature_k = Out.Sky.GradeTemperatureK;
+		Look.grade_tint = Out.Sky.GradeTint;
+		Look.grade_saturation = Out.Sky.GradeSaturation;
+		Look.grade_contrast = Out.Sky.GradeContrast;
+		Look.grade_gain = ToLook(Out.Sky.GradeGain);
+		Look.grade_shadow_tint = ToLook(Out.Sky.GradeShadowTint);
+		Look.grade_highlight_tint = ToLook(Out.Sky.GradeHighlightTint);
+		Look.moon_lux = Out.Sky.MoonLux;
+		Look.moon_color = ToLook(Out.Sky.MoonColor);
+		Look.moon_elevation_deg = Out.Sky.MoonElevationDeg;
+		Look.moon_dir = st::Vec3{Out.Sky.MoonDir.X, Out.Sky.MoonDir.Y, Out.Sky.MoonDir.Z};
+		stdemo::apply_lab_look(FeelLook, Look);
+		Out.Sky.FogDensity = Look.fog_density;
+		Out.Sky.FogColor = FromLook(Look.fog_color);
+		Out.Sky.SkyLightIntensity = Look.sky_light_intensity;
+		Out.Sky.SkyLightTint = FromLook(Look.sky_light_tint);
+		Out.Sky.ExposureBiasEv = Look.exposure_bias_ev;
+		Out.Sky.GradeTemperatureK = Look.grade_temperature_k;
+		Out.Sky.GradeTint = Look.grade_tint;
+		Out.Sky.GradeSaturation = Look.grade_saturation;
+		Out.Sky.GradeContrast = Look.grade_contrast;
+		Out.Sky.GradeGain = FromLook(Look.grade_gain);
+		Out.Sky.GradeShadowTint = FromLook(Look.grade_shadow_tint);
+		Out.Sky.GradeHighlightTint = FromLook(Look.grade_highlight_tint);
+		Out.Sky.MoonLux = Look.moon_lux;
+		Out.Sky.MoonColor = FromLook(Look.moon_color);
+		Out.Sky.MoonElevationDeg = Look.moon_elevation_deg;
+		Out.Sky.MoonDir = ToS(Look.moon_dir);
+	}
 
 	// ---- camera (TECH_SPEC 8: 21 m, FOV 24.7; the lab frames it, ACTION 6.3) ----
 	const stdemo::LabCameraView& Cam = FeelLab.camera();
@@ -1622,9 +1687,12 @@ bool FSunturnProbe::GetFeelReplayNextInput(stdemo::LabInput& Out) const
 
 void FSunturnProbe::BuildFeelLabUi(const FSunturnProbeUiInfo& Info, TArray<FSunturnUiCmd>& Ui) const
 {
-	// Pass K: on the dusk picture the words are cream (the dark ink would vanish into it).
-	const FColor Ink = bFeelBackdrop ? FColor(244, 233, 208, 255) : FColor(46, 44, 40, 255);
-	const FColor InkFaint = bFeelBackdrop ? FColor(244, 233, 208, 190) : FColor(46, 44, 40, 170);
+	// Pass K / K2: the words are cream whenever the sky is dark (a picture behind the strip, the goal's end, or
+	// a dark hour; stdemo::lab_words_cream): the dark ink would vanish into it.
+	const bool bGoalDone = FeelLab.goal().stage == stdemo::GoalStage::Done;
+	const bool bCreamInk = stdemo::lab_words_cream(bFeelBackdrop, bGoalDone, FeelLab.goal_sky_hour(Hour));
+	const FColor Ink = bCreamInk ? FColor(244, 233, 208, 255) : FColor(46, 44, 40, 255);
+	const FColor InkFaint = bCreamInk ? FColor(244, 233, 208, 190) : FColor(46, 44, 40, 170);
 	const FColor Cream(244, 233, 208, 255);
 	const FColor CreamFaint(244, 233, 208, 160);
 	const FColor Brass(200, 160, 80, 255);
@@ -1644,7 +1712,7 @@ void FSunturnProbe::BuildFeelLabUi(const FSunturnProbeUiInfo& Info, TArray<FSunt
 	{
 		std::vector<std::string> GoalLines;
 		FeelLab.goal_lines(GoalLines);
-		const bool bDusk = FeelLab.goal().stage == stdemo::GoalStage::Done;   // the sky darkens: cream on it
+		const bool bDusk = bCreamInk;   // the sky darkens (or is dark): cream on it
 		for (std::size_t Index = 0; Index < GoalLines.size(); ++Index)
 		{
 			UiText(Ui, SunturnFiles::Utf8ToString(GoalLines[Index]), 48.0f, 112.0f + 34.0f * float(Index), ESunturnFont::Ui,
