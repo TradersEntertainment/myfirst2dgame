@@ -620,6 +620,23 @@ files (`D:\Gundondu_Arsiv\`; their links expire 2026-11-28 ~20:30 UTC), then `m0
   dark, the title on a dark sky), then step three (§34). **The owner tries the build himself before any friend;
   his sentence for the second Windows user and a public place for the page are still open.**
 
+- **20:45 UTC: the state at the end of the day's push** (`DIRECTOR_NOTES.md` §32 to §38). On the owner's PC:
+  `Hisset.bat` and the zip `C:\Sunturn\Sunturn\Saved\Builds\Gundondu_0.1.0_6452296.zip` (251 MB, proved clean)
+  open the dusk street behind the strip, the new jump (pass J-1), the motion layer and the goal "light them all"
+  (J-2), the cards at 0.8 nits. **Pass K2 (the dusk look as data) is merged and pushed (`1f5e822`, gate green on
+  `19d06f6`); PC round K2 is RUNNING** on the second helper (`docs/handoff/briefs/feel_lab_pc_roundK2.md`: F5 tuning
+  against four numbers, then the zip); signal `docs/handoff/pc_runs/2026-11-28/feel_lab_roundK2/REPORT.md`.
+  **When it is in:** look at its before/after stills; if its `look` values or nits differ from the committed
+  ones, put them into the generator (`native/demo/feel_tool.cpp` / `st_feel_lab.h` constants), `make -C native/demo
+  probe_feel`, `make -C native/demo test`, gate `--head`, push, one short PC round for the zip; show the owner a
+  capture of the build. **Then step three** (§34): the generated lamp post, bollard, bell and sign on the strip's
+  own objects (the kit's measured strike points: `pipeline/previz/street/interactive.json`). **Patch backups are
+  text only now** (B-028). No agent is running on Linux; `/home/user/wt/feel-j` is fully merged.
+  **Open with the owner:** he has not yet tried any build himself; his sentence for the second Windows user; a
+  public place for `web/arkadas_sayfasi/` (its picture and texts now promise less than the build shows: update
+  the page's "Bu ne?" paragraph when the zip he approves exists); Tripo credit approval for the kit's second
+  round (first helper's session); the browser version (asked, unanswered).
+
 ## 3. State of the work
 
 ### Finished and verified here
