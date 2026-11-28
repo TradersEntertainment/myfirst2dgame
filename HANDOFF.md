@@ -637,6 +637,16 @@ files (`D:\Gundondu_Arsiv\`; their links expire 2026-11-28 ~20:30 UTC), then `m0
   the page's "Bu ne?" paragraph when the zip he approves exists); Tripo credit approval for the kit's second
   round (first helper's session); the browser version (asked, unanswered).
 
+- **20:55 UTC: THE OWNER'S NEW BINDING INSTRUCTION: the character first, alive and exciting, and a jury of 8**
+  (`DIRECTOR_NOTES.md` §39, his words verbatim). **Running:** workflow `sunturn-living-body` (pass L: animator →
+  three blind viewers on motion sheets, old body against new, unlabelled → loop until a mean of 8 or three rounds
+  → verifier with gate and PC brief) in `/home/user/wt/feel-j`; a text-only patch backup
+  `docs/handoff/wip/feel_L_wip.patch` every ten minutes. Also running: PC round K2 (the dusk look; signal
+  `docs/handoff/pc_runs/2026-11-28/feel_lab_roundK2/REPORT.md`). **When the workflow returns:** read its history
+  of scores; LOOK at the motion sheets and clips in `previews/feel_lab/motion/`; one clean commit in the working
+  copy, `gate.sh --head`, merge by hash, push; send the clips to the owner (he can watch motion); PC round L;
+  then pass M ("the breath": the feel lab's phase C: links, vault, ember ribbon) under the same jury gate.
+
 ## 3. State of the work
 
 ### Finished and verified here

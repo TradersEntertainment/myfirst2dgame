@@ -1233,3 +1233,32 @@ The posts were dark because the only light near dusk stood behind the scene.
   neutral within 6 %; each post at least 1.6 times the wall behind it; the house row within 10 % of the
   reference; the figure as the posts), reports the values back, and makes the zip again.
 - Open in the engine: whether the key moves the exposure and so the cards; whether the cards stay unlit by it.
+
+## 39. The owner: "do not lose the character while you do the background" — the living body, and a jury of 8 (2026-11-28, 20:55 UTC)
+
+His words (binding): **"arka planı yaparken karakter odağını kaybetme ve karakteri eğlenceli yapmak için mekanikler
+gösterişli ilerlemeler üstüne çalış ekrana bakan bakmaya devam etmek istesin yürüdükçe koştukça zıpladıkça
+insanları heyecanlandırsın sonra kendini jüriye göster jüri 8 vermeden geçirme dümdüz bir çubuk yutmuş biri
+yürümesin dinamik değişsin duruşu canlı hissettirsin"**, then "devam". In English: while doing the background do
+not lose the focus on the character; work on mechanics and showy progressions that make her fun; whoever looks at
+the screen must want to go on looking; walking, running and jumping must excite people; then show it to a jury
+and do not pass it until the jury gives 8; nobody may walk as if they had swallowed a rod; her posture must change
+dynamically; she must feel alive.
+- **The gate, from now on (a line of `docs/QUALITY_BAR.md` when it is next edited):** any pass that changes how
+  the figure moves is shown to blind viewers as motion sheets next to the body it replaces, unlabelled; it passes
+  only at a mean of 8 of 10 on "how alive" and on "how much do you want to go on watching", no viewer under 7, and
+  clearly above the old body. Fresh viewers every round. Then the engine, then the owner's own eyes.
+- **Pass L, "the living body" (now):** a procedural skeleton for the lab's figure (pelvis, a spine that bends,
+  chest, neck, head; two-bone arms and legs with planted feet; braid, coat and sash as spring chains; the pole in
+  her hands), a gait that grows from walk to run to sprint with weight and counter-rotation, starts that push
+  off and stops that skid, turns that whip the coat, a jump that reads in three silhouettes (launch, tuck or
+  leap, reach), landings that fold by impact and recover, an idle that breathes and looks at the nearest lamp,
+  the pole carried, trailed and flourished. Visual only: no digest moves. Drawn as shapes today; the same
+  skeleton drives the heroine's mesh later (DIRECTION_V2 §6c). Workflow `sunturn-living-body`: animator, three
+  blind viewers, loop until 8 or three rounds, then a verifier with the gate and the PC brief.
+- **Pass M, "the breath" (next; the feel lab's phase C):** the showy progression he asks for: links that chain
+  (strike, plant, spring, vault) into one breath, each link lengthening the ember ribbon from the pole's tip,
+  raising the pitch, the speed cap and the camera's breath; the vault; a flourish when a breath closes. The same
+  jury gate, on sheets of chained play.
+- The background does not stop (round K2 on the PC tonight; step three of §34 after it), but the character goes
+  first from here on: no build is called better for its street alone.
