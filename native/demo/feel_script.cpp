@@ -190,7 +190,7 @@ std::int32_t Playthrough::play() {
          fixed(static_cast<double>(p0.jump_apex_run), 2) + " m at step " + st::fmt_int(p0.jump_apex_steps) + ").");
 
     // ---------------------------------------------------------------------------------------------
-    heading("0. start: feet at x 30.40 on floor A (y 0.00)", "sec0_start");
+    heading("0. start: feet at x 27.40 on floor A (y 0.00)", "sec0_start");
     idle(0.5f);
 
     // ---------------------------------------------------------------------------------------------
@@ -226,7 +226,7 @@ std::int32_t Playthrough::play() {
     // ---------------------------------------------------------------------------------------------
     heading("2. jumps on the floor: a tap, a standing jump, the standstill assist, held down (A1.4, A1.6)", "sec2_jumps");
     {
-        go_to(31.0f, true);
+        go_to(28.0f, true);
         track();
         jump(1.0f / 60.0f, 0.0f);   // a tap: released after 2 steps; the cut acts from step 4 (A1.4, pass J)
         wait_grounded(2.0f);
@@ -237,7 +237,7 @@ std::int32_t Playthrough::play() {
         wait_grounded(2.0f);
         line("  standing jump held: apex " + fixed(static_cast<double>(track_top_ - track_ground_), 3) + " m (2.3: 0.90 +- 0.01)");
         stop_and_settle();
-        go_to(30.6f, true);
+        go_to(27.6f, true);
         stdemo::LabInput in = move_in(1.0f);
         in.jump_pressed = true;
         in.jump_held = true;
@@ -250,7 +250,7 @@ std::int32_t Playthrough::play() {
         }
         stop_and_settle();
         // A1.6: held down on the ground never brakes: her velocity is kept 16 steps after down is taken.
-        go_to(30.2f, true);
+        go_to(27.2f, true);
         hold(move_in(1.0f), 0.3f);
         stdemo::LabInput down;
         down.down = true;
@@ -273,7 +273,7 @@ std::int32_t Playthrough::play() {
     heading("3. the 0.6 m wall (a tap toward it mantles it; a held standing jump clears it) and the garden steps (3 x 0.18 m)",
             "sec3_wall_steps");
     {
-        go_to(33.30f, true);
+        go_to(30.30f, true);
         stdemo::LabInput in = move_in(1.0f);
         in.jump_pressed = true;
         in.jump_held = true;
@@ -285,7 +285,7 @@ std::int32_t Playthrough::play() {
         }
         line("  on the wall top: feet y " + fixed(static_cast<double>(y()), 2));
         stop_and_settle();
-        go_to(36.0f, true);
+        go_to(33.0f, true);
         line("  walked down onto floor A and up the steps: feet x " + fixed(static_cast<double>(x()), 2) + " y " +
              fixed(static_cast<double>(y()), 2) + " (the terrace is 0.54)");
     }
@@ -293,8 +293,8 @@ std::int32_t Playthrough::play() {
     // ---------------------------------------------------------------------------------------------
     heading("4. the 1.2 m ledge: a running jump from the terrace misses it by 0.10 m and mantles (2.3)", "sec4_ledge_mantle");
     {
-        go_to(35.8f, true);
-        run_until(36.25f, 1.0f);
+        go_to(32.8f, true);
+        run_until(33.25f, 1.0f);
         jump(0.5f, 1.0f);
         for (std::int32_t i = 0; i < 90 && !grounded(); ++i) {
             frame(move_in(1.0f));
@@ -304,10 +304,10 @@ std::int32_t Playthrough::play() {
     }
 
     // ---------------------------------------------------------------------------------------------
-    heading("5. walking off P into the 2.4 m gap: a 2.2 m drop at walking speed (a fall into the gap)", "sec5_gap_fall");
+    heading("5. walking off P into the first gap (1.9 m): a 2.2 m drop at walking speed (a fall into the gap)", "sec5_gap_fall");
     {
-        go_to(38.3f, true);
-        for (std::int32_t i = 0; i < 180 && (grounded() ? x() < 39.2f : true); ++i) {
+        go_to(35.3f, true);
+        for (std::int32_t i = 0; i < 180 && (grounded() ? x() < 36.2f : true); ++i) {
             frame(move_in(1.0f, true));
             if (grounded() && y() < -0.4f) {
                 break;
@@ -318,7 +318,7 @@ std::int32_t Playthrough::play() {
     }
 
     // ---------------------------------------------------------------------------------------------
-    heading("6. under platform F: a head bump (ceiling grace) and a corner correction (2.3)", "sec6_ceiling");
+    heading("6. under platform R: a head bump (ceiling grace) and a corner correction (2.3)", "sec6_ceiling");
     {
         go_to(41.6f, true);
         jump(0.4f, 0.0f);
@@ -339,12 +339,12 @@ std::int32_t Playthrough::play() {
         frame(e);
         idle(0.3f);
         line("  back at x " + fixed(static_cast<double>(x()), 2) + " y " + fixed(static_cast<double>(y()), 2));
-        run_until(32.6f, 1.0f);
+        run_until(29.6f, 1.0f);
         jump(0.45f, 1.0f);
         for (std::int32_t i = 0; i < 90 && !grounded(); ++i) {
             frame(move_in(1.0f));
         }
-        run_until(36.3f, 1.0f);   // up the steps at a run, onto the terrace
+        run_until(33.3f, 1.0f);   // up the steps at a run, onto the terrace
         jump(0.5f, 1.0f);
         for (std::int32_t i = 0; i < 90 && !grounded(); ++i) {
             frame(move_in(1.0f));
@@ -354,22 +354,33 @@ std::int32_t Playthrough::play() {
     }
 
     // ---------------------------------------------------------------------------------------------
-    heading("8. the 2.4 m gap: a running jump from P lands on F", "sec8_gap_jump");
+    heading("8. the two gaps: a running jump from P over the first (1.9 m) lands on F; a run-up on F and a jump at its lip "
+            "over the reach (2.3 m) lands on R", "sec8_gap_jump");
     {
-        go_to(37.3f, true);
-        run_until(38.5f, 1.0f);
-        const float x0 = x();
+        go_to(34.3f, true);
+        run_until(35.5f, 1.0f);
+        float x0 = x();
         jump(0.5f, 1.0f);
         for (std::int32_t i = 0; i < 120 && !grounded(); ++i) {
             frame(move_in(1.0f));
         }
-        line("  took off at x " + fixed(static_cast<double>(x0), 2) + ", stands at x " + fixed(static_cast<double>(x()), 2) +
-             " y " + fixed(static_cast<double>(y()), 2) + " (F is x 41.0 - 42.2 at y 1.74)");
+        line("  first gap: took off at x " + fixed(static_cast<double>(x0), 2) + ", stands at x " + fixed(static_cast<double>(x()), 2) +
+             " y " + fixed(static_cast<double>(y()), 2) + " (F is x 37.5 - 38.9 at y 1.74)");
+        stop_and_settle();
+        go_to(37.7f, true);
+        run_until(38.8f, 1.0f);
+        x0 = x();
+        jump(0.5f, 1.0f);
+        for (std::int32_t i = 0; i < 120 && !grounded(); ++i) {
+            frame(move_in(1.0f));
+        }
+        line("  the reach: took off at x " + fixed(static_cast<double>(x0), 2) + ", stands at x " + fixed(static_cast<double>(x()), 2) +
+             " y " + fixed(static_cast<double>(y()), 2) + " (R is x 41.2 - 42.2 at y 1.74)");
         stop_and_settle();
     }
 
     // ---------------------------------------------------------------------------------------------
-    heading("9. off F's far edge at a run, the stick held forward: the 2.2 m drop becomes a roll", "sec9_drop_roll");
+    heading("9. off R's far edge at a run, the stick held forward: the 2.2 m drop becomes a roll", "sec9_drop_roll");
     {
         go_to(41.3f, true);
         for (std::int32_t i = 0; i < 240; ++i) {

@@ -625,4 +625,101 @@ std::int32_t PlaythroughB::play() {
     return all ? 0 : 1;
 }
 
+std::int32_t PlaythroughB::play_goal() {
+    auto hud = [&]() {
+        std::vector<std::string> lines;
+        lab_.goal_lines(lines);
+        for (const std::string& l : lines) {
+            line("  HUD: " + l);
+        }
+    };
+    auto lamps = [&]() {
+        std::string t = "  lamps:";
+        for (std::size_t i = 0; i < lab_.world().lamps.size(); ++i) {
+            const st::StrikeLamp& l = lab_.world().lamps[i];
+            t += " " + l.id + (l.lit ? " " + st::fmt_int(l.hour_min / 60) + ":" + (l.hour_min % 60 < 10 ? "0" : "") + st::fmt_int(l.hour_min % 60)
+                                     : std::string(" -"));
+        }
+        t += std::string("; pole ") + (lab_.strike().pole.lit ? st::fmt_int(lab_.strike().pole.hour_min / 60) + ":" +
+                                                                   (lab_.strike().pole.hour_min % 60 < 10 ? "0" : "") +
+                                                                   st::fmt_int(lab_.strike().pole.hour_min % 60)
+                                                             : std::string("capped"));
+        line(t);
+    };
+    auto sweep_at = [&](float stand_x) {
+        go_to(stand_x, true);
+        face(1.0f);
+        strike(0.0f, false, false);
+        stop_and_settle();
+    };
+    line("Sunturn - the feel lab strip, pass J-2 (J5): the goal \"light them all\" played as a first-time player could");
+    line("(60 frames per second, 2 steps a frame; times are lab time). The lamps that count: every lamp that is not");
+    line("fixed and not Lokum's candle = the six posts; two burn at the start (post 1 18:30, post 4 07:10, older);");
+    line("post 5 takes only 05:00-09:00, so the morning flame has to be carried from post 4 by a capped pole.");
+
+    heading("0. start: zone 2's west end, the clock waits for the first strike", "g0_start");
+    idle(0.5f);
+    hud();
+    lamps();
+
+    heading("1. post 1: the first strike starts the clock; the capped pole takes 18:30 (a copy)", "g1_copy");
+    strike(0.0f, false, false);
+    stop_and_settle();
+    hud();
+
+    heading("2. post 2 from the ground: the pole gives 18:30", "g2_post2");
+    sweep_at(56.15f);
+    hud();
+
+    heading("3. post 3 from the ground", "g3_post3");
+    sweep_at(59.45f);
+    hud();
+
+    heading("4. past post 4 (left alone: its morning flame is the only one) to post 6", "g4_post6");
+    sweep_at(69.35f);
+    hud();
+    lamps();
+
+    heading("5. the cap (K) away from the lamps, then post 4 with the capped pole: it takes 07:10 (a copy)", "g5_cap_copy");
+    {
+        go_to(66.6f, true);
+        stdemo::LabInput in;
+        in.cap_pressed = true;
+        in.cap_held = true;
+        frame(in);
+        frame(stdemo::LabInput());
+        idle(0.2f);
+        sweep_at(62.8f);
+        lamps();
+    }
+
+    heading("6. post 5 takes the morning hour: every lamp burns; the sky slides to dusk, the bells ring", "g6_all_lit");
+    sweep_at(65.8f);
+    const bool done = lab_.goal().stage == stdemo::GoalStage::Done;
+    const stdemo::LabGoal end = lab_.goal();
+    idle(3.2f);
+    hud();
+    lamps();
+    line("  round: " + std::string(done ? "done" : "NOT DONE") + " in " + st::fmt_int(static_cast<std::int64_t>(end.clock_steps)) + " steps (" +
+         stdemo::goal_clock_text(end.clock_steps) + "), the sky at " + fixed(static_cast<double>(lab_.goal_sky_hour(9.0f)), 2) +
+         " h from a 9.00 h start");
+
+    heading("7. E: the round starts again (the lamps as the strip lays them, the pole capped, back at the start)", "g7_again");
+    {
+        stdemo::LabInput e;
+        e.hands_pressed = true;
+        e.hands_held = true;
+        frame(e);
+        idle(0.5f);
+        hud();
+        lamps();
+    }
+    const stdemo::LabGoal& g = lab_.goal();
+    const bool again = g.stage == stdemo::GoalStage::Waiting && g.lit == 2 && g.total == 6 && g.rounds_done == 1 && g.best_steps >= 0 &&
+                       !lab_.strike().pole.lit;
+    line(std::string("\ngoal: ") + (done && again ? "every lamp lit, the round recorded, E started it again" : "INCOMPLETE"));
+    line("lab digest at the end: " + stdemo::replay_hex(stdemo::lab_digest(lab_)) + " (exact " + stdemo::replay_hex(stdemo::lab_exact_digest(lab_)) + ")");
+    return done && again ? 0 : 1;
+}
+
 }  // namespace feel_script

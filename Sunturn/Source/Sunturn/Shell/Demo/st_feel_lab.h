@@ -7,7 +7,7 @@
 //
 // What is here:
 // - Strip: zone 1 of the brief in full (a 0.6 m wall, garden steps 3 x 0.18 m, a 1.2 m ledge to mantle,
-//   a 2.4 m gap with a lower path under it, a 1.6 m and a 2.2 m drop onto flat floor, a void channel
+//   two gaps with a lower path under them (1.9 m first, 2.3 m the reach; pass J-2), a 1.6 m and a 2.2 m drop onto flat floor, a void channel
 //   with a safe foothold before it) as solid blocks; their collision (CORE_DELTA 10.2, the outline of
 //   the blocks with shared edges removed); zones 2 and 3 as white set dressing only (unfinished).
 // - FeelLab: the update loop around st::step_body at 1/120 s steps (A1.2) with press edges latched to
@@ -111,9 +111,11 @@ struct Strip {
     float zone1_x1 = 0.0f;
     float zone2_x1 = 0.0f;       // zone 2: iron (set dressing only in phase A)
     float zone3_x1 = 0.0f;       // zone 3: evening (set dressing only in phase A)
-    float gap_x0 = 0.0f;         // the 2.4 m gap, lip to lip
+    float gap_x0 = 0.0f;         // the first gap (1.9 m since pass J-2: meant to be cleared), lip to lip
     float gap_x1 = 0.0f;
-    float gap_top_y = 0.0f;      // its lips' height
+    float reach_x0 = 0.0f;       // the reach (2.3 m, pass J-2: the mantle or coyote time may save it), lip to lip
+    float reach_x1 = 0.0f;
+    float gap_top_y = 0.0f;      // both gaps' lips' height
     float gap_low_y = 0.0f;      // the lower path under it
     float camera_x_lo = 0.0f;    // the camera's centre stays in this range
     float camera_x_hi = 0.0f;
@@ -267,6 +269,41 @@ struct LabPose {
     std::array<LabPart, lab_max_parts> parts = {};
 };
 
+// J4 (pass J-2, "no statue"): the mannequin's own motion state. Presentation only: no rule, record, event or
+// digest reads it; it is driven by the body's state and events and advances once per lab step (it holds in a
+// hit-stop, as the coat does). Channels of a pose: the nine joint angles of the Tier 0 poses, the hip's lift
+// above the feet and the whole-body rotation (the roll).
+constexpr std::int32_t lab_pose_channels = 11;
+constexpr std::int32_t lab_pose_blend_steps = 6;     // every pose change blends over 6 steps (brief: four to six)
+constexpr std::int32_t lab_max_dust = 8;
+
+struct LabDust {
+    st::Vec2 at;                  // where it rose (her feet)
+    float strength = 0.0f;        // 0 = unused; 0.2 .. 1 (a landing: the impact speed)
+    float drift = 0.0f;           // m/s along x (away from her motion)
+    std::int32_t age = 0;         // steps since it rose
+};
+
+struct LabMotion {
+    bool ready = false;           // the yaw, lean and squash have been started from her state
+    bool shown_ready = false;     // false: the next pose is shown as it is (a start, E, a restart)
+    PoseKind kind = PoseKind::Idle;
+    std::int32_t pole_mode = 0;
+    std::int32_t left = 0;        // steps of the pose crossfade still to run
+    std::array<float, lab_pose_channels> from = {};
+    std::array<float, lab_pose_channels> shown = {};
+    std::array<float, 4> pole_shown = {};  // the pole's foot and tip in her frame (x forward), metres
+    float yaw = 0.0f;             // 0 facing +x, pi facing -x: a turn is a rotation seen from the side
+    float head_yaw = 0.0f;        // leads the body's yaw into a turn
+    float lean = 0.0f;            // degrees forward, into her acceleration
+    float prev_vx = 0.0f;
+    float takeoff_squash = 0.0f;  // the take-off step's squash, decaying
+    float land_amp = 0.0f;        // the landing squash, scaled by the impact speed
+    std::int32_t land_age = 1000;
+    std::int32_t nudge_age = 1000;   // phase A: the camera's hard-landing nudge (ACTION 6.3: 3 cm down, back over 10 steps)
+    std::array<LabDust, lab_max_dust> dust = {};
+};
+
 struct CoatTail {
     std::array<st::Vec2, lab_coat_links + 1> p = {};     // p[0] = the anchor at the back of the pelvis
     std::array<st::Vec2, lab_coat_links + 1> prev = {};
@@ -287,7 +324,8 @@ void zone2_statics(const Strip& s, std::vector<LabPart>& out);
 // plant point ahead, the 2-frame emissive flash of 6.5 on a struck polished spot, the lamps' lights.
 // Mark: a steady, wordless sign of what a lamp takes (a small disc in the colour of the hours it accepts),
 // drawn on a lamp whose catch window is limited, lit or not (review finding 23: the refusal's reason).
-enum class LabGlowKind : std::uint8_t { Flame, PoleFlame, Glint, SoftGlint, Flash, Mark };
+// Dust (pass J-2, J4): a small pale puff at a take-off, a landing (scaled by the impact) and a turn skid.
+enum class LabGlowKind : std::uint8_t { Flame, PoleFlame, Glint, SoftGlint, Flash, Mark, Dust };
 
 struct LabGlow {
     std::int32_t id = 0;
@@ -355,9 +393,14 @@ struct LabMeasures {
     std::int32_t corner_corrections = 0;
     std::int32_t turn_skids = 0;
     std::int32_t void_cuts = 0;
-    std::int32_t gap_falls = 0;               // the gate: no more than two (any landing on the lower path from the lips)
+    std::int32_t gap_falls = 0;               // the first gap: the gate: no more than two (any landing on the lower path from the lips)
     std::int32_t gap_falls_after_jump = 0;    // of those, the ones whose stretch began with a jump (a missed jump)
     std::int32_t gap_crossings = 0;
+    // The reach (pass J-2): the same measures for the 2.3 m gap (never part of a digest: lab_digest reads
+    // the first gap's two counts as before, so records that never meet the reach keep their digests).
+    std::int32_t reach_falls = 0;
+    std::int32_t reach_falls_after_jump = 0;
+    std::int32_t reach_crossings = 0;
     std::int32_t returns = 0;                 // E / pad B: back to the start
     std::int32_t retunes = 0;                 // presets and F5
     std::int32_t presses_pad = 0;             // jump / strike / cap / hands presses by device
@@ -429,6 +472,60 @@ struct LabMeasures {
     std::int32_t stick_near_inside = 0;       //     inside the cone (a plant)
     std::int32_t stick_near_outside = 0;      //     outside it (a sweep)
 };
+
+// =================================================================================================
+// J5 (pass J-2): "light them all" - zone 2's goal, made only of what the strip has
+// =================================================================================================
+// The lamps that count: every lamp of the strip that is not fixed (R1.6) and not Lokum's candle; on the
+// default strip all six posts (two burn at the start). The clock starts at the round's first strike press;
+// the round ends when every counted lamp burns: the sky slides to dusk over 3 s, the two bells ring once by
+// themselves, the HUD shows the time and the session's best, and E (grounded) starts the round again (the
+// lamps as the strip lays them, the pole capped, back to the start). E also starts again when a counted lamp
+// can no longer be lit (no flame of an hour it takes burns anywhere: the only dead end there is, e.g. post 4's
+// morning flame overwritten before post 5 had it). No fail state. A lamp her pole cannot light now (it needs
+// the cap or the copy, or its hour is gone) shows one short line beside it after she has stood within 2 m of
+// it for 60 s; it goes when she moves on. Presentation and records only: no rule of the body or the strike
+// reads it; the world reset of "again" is the lab's (like E's teleport).
+constexpr std::int32_t lab_goal_hint_steps = 60 * 120;   // 60 s near the same lamp
+constexpr float lab_goal_hint_reach = 2.0f;               // m from her feet to the lamp (x)
+constexpr std::int32_t lab_goal_dusk_steps = 3 * 120;     // the sky's slide to dusk (and back on "again")
+constexpr float lab_goal_dusk_hour = 19.25f;
+constexpr std::int32_t lab_goal_ring_steps = 240;         // the bells' own ring (presentation)
+
+enum class GoalStage : std::uint8_t { Waiting, Running, Done };
+enum class GoalHint : std::uint8_t { None, TakeFirst, WantsHour, HourGone };
+
+// A round's result as the session record keeps it ("round <step> done|left <clock steps> <lit> <total>").
+struct LabGoalEvent {
+    std::uint32_t step = 0;       // the lab step it happened on (0-based)
+    bool done = true;             // done: every lamp burns; left: E started again before that (a dead end)
+    std::uint32_t clock_steps = 0;
+    std::int32_t lit = 0;
+    std::int32_t total = 0;
+};
+
+struct LabGoal {
+    GoalStage stage = GoalStage::Waiting;
+    std::int32_t total = 0;       // lamps that count
+    std::int32_t lit = 0;         // of those, burning
+    std::uint32_t clock_start = 0;    // the step of the round's first strike press
+    std::uint32_t clock_steps = 0;    // the round's time so far (its result when done)
+    std::int32_t best_steps = -1;     // the session's best round (-1 none yet)
+    std::int32_t rounds_done = 0;
+    std::int32_t rounds_left = 0;
+    bool dead_end = false;        // a counted lamp can no longer be lit
+    std::int32_t near_lamp = -1;  // the lamp she stands near that her pole cannot light now
+    std::int32_t near_steps = 0;
+    GoalHint hint = GoalHint::None;   // shown once near_steps reaches lab_goal_hint_steps
+    std::int32_t dusk = 0;        // 0 .. lab_goal_dusk_steps: the sky's slide (presentation)
+    std::int32_t ring_left = 0;   // the bells' own ring (presentation)
+};
+
+// Whether a lamp counts for the goal; whether `hour_min` is an hour it takes.
+bool goal_lamp_counts(const st::StrikeLamp& l);
+bool goal_lamp_takes(const st::StrikeLamp& l, std::int32_t hour_min);
+// "1:42" (minutes and seconds of 120 steps each, rounded down).
+std::string goal_clock_text(std::uint32_t steps);
 
 // One body event with the lab step it happened on (0-based).
 struct LabEvent {
@@ -505,6 +602,7 @@ public:
     const Strip& strip() const { return strip_; }
     const LabPose& pose() const { return pose_; }
     const CoatTail& coat() const { return coat_; }
+    const LabMotion& motion() const { return motion_; }   // J4: the mannequin's presentation state
     const LabCameraView& camera() const { return camera_; }
     const LabMeasures& measures() const { return measures_; }
     std::uint32_t steps() const { return steps_; }
@@ -539,6 +637,17 @@ public:
     const LabStrikeEvent& strike_event_at(std::int32_t i) const { return sevents_[static_cast<std::size_t>(i)]; }
     std::int32_t cue_count() const { return cue_count_; }
     const st::FeedbackCue& cue_at(std::int32_t i) const { return cues_[static_cast<std::size_t>(i)]; }
+    // ---- J5: the goal ----
+    const LabGoal& goal() const { return goal_; }
+    // A round's result made by the last step (null: none).
+    const LabGoalEvent* goal_event() const { return goal_event_now_ ? &goal_event_ : nullptr; }
+    // The HUD's lines, Turkish first then English on each ("Lambalar 2 / 6 - Lamps 2 / 6 - 0:42" with middle dots;
+    // at the end "Hepsi yandi - 1:42", "En iyi - Best 1:38", "E: yeniden - E: again"). Empty when the strike layer is off.
+    void goal_lines(std::vector<std::string>& out) const;
+    // The hint beside a lamp: its text (Turkish, then English) and where (scene metres). False: none now.
+    bool goal_hint(std::string& text, st::Vec3& at) const;
+    // The sky's hour for the shell: base_hour until a round ends, then slid to lab_goal_dusk_hour over 3 s.
+    float goal_sky_hour(float base_hour) const;
     // Zone 2 as the shell draws it this frame (moving parts, flames, glints, flashes, lights).
     void world_view(LabWorldView& out) const;
     bool page_item_changed() const { return page_item_changed_; }
@@ -560,8 +669,20 @@ private:
     void step_pigeon(bool frozen);
     void reset_world();
     void measure_step(const LabInput& in, const st::BodyEvents& ev, bool returned, bool was_grounded);
+    // The current airborne stretch began on F, between the two gaps, at least 1 m above the lower path.
+    bool reach_start() const {
+        return air_start_x_ > strip_.gap_x1 - 0.3f && air_start_x_ < strip_.reach_x0 + 0.3f && air_start_y_ > strip_.gap_low_y + 1.0f;
+    }
     void step_coat();
     void build_pose();
+    // J4: once per step (not in a hit-stop): yaw, lean, squash, dust and the camera nudge from the body's state
+    // and the step's events; then the pose crossfade build_pose computed is committed.
+    void advance_motion(const st::BodyEvents& ev);
+    void add_dust_glows(LabWorldView& v) const;
+    // J5: once per step after the strike (phase B): the count, the clock, the end, the hint; again: whether
+    // this step's E return starts the round again (then the world is laid out afresh).
+    void step_goal(const LabInput& in, bool returned, bool frozen);
+    void count_goal();
     // frozen: a hit-stop step: the follow holds (only the kick and shake move it, A8.2).
     void step_camera(bool snap, bool frozen = false);
     void reset_presentation();
@@ -586,6 +707,11 @@ private:
     bool camera_switched_ = false;
     LabPose pose_;
     CoatTail coat_;
+    LabMotion motion_;
+    LabGoal goal_;
+    LabGoalEvent goal_event_;
+    bool goal_event_now_ = false;
+    LabMotion motion_next_;           // build_pose's crossfade for this step (committed by step)
     float stride_phase_ = 0.0f;
     std::int32_t preset_flash_steps_ = 0;
     std::uint32_t steps_ = 0;
@@ -745,6 +871,7 @@ struct FeelRecord {
     std::vector<ReplayMark> marks;     // in order of `at` (several may share one)
     std::vector<FeelRecordEvent> events;
     std::vector<FeelStickPress> sticks;  // format 3 (R5): in order of step
+    std::vector<LabGoalEvent> rounds;    // J5: the goal's rounds ("round" lines), in order of step
     std::uint32_t step_count = 0;
     std::uint64_t final_digest = 0;
 
@@ -775,6 +902,9 @@ public:
     void record_step(const LabInput& in, std::uint32_t step, const st::BodyEvents& ev);
     // Format 2: the strike events of the step (after its body events).
     void record_strike(std::uint32_t step, const st::StrikeEvents& ev);
+    // J5: a round's result.
+    void record_round(const LabGoalEvent& e) { rounds_.push_back(e); }
+    std::size_t round_count() const { return rounds_.size(); }
     void retune(std::uint32_t at, std::string_view preset, const st::FeelBody& b);
     void retune(std::uint32_t at, std::string_view preset, const st::FeelBody& b, const st::FeelStrike& sp, const st::FeelFeedback& fp);
     std::int32_t format() const { return format_; }
@@ -799,6 +929,7 @@ private:
     std::vector<ReplayMark> marks_;
     std::vector<FeelRecordEvent> events_;
     std::vector<FeelStickPress> sticks_;   // format 3 (R5)
+    std::vector<LabGoalEvent> rounds_;     // J5
     std::uint32_t steps_ = 0;
 };
 
@@ -825,7 +956,8 @@ public:
     std::int32_t first_bad_mark() const { return first_bad_mark_; }
     std::int32_t events_matched() const { return events_matched_; }
     std::int32_t events_expected() const {
-        return static_cast<std::int32_t>(record_ != nullptr ? record_->events.size() + record_->strike_events.size() : 0u);
+        return static_cast<std::int32_t>(record_ != nullptr ? record_->events.size() + record_->strike_events.size() + record_->rounds.size()
+                                                            : 0u);
     }
     std::int32_t event_mismatches() const { return event_mismatches_; }
     // The first mismatching events (expected / got as text) for the log: at most replay_max_mismatches.
@@ -839,6 +971,7 @@ private:
     void check_marks(const FeelLab& lab);
     void compare_events(const FeelLab& lab);
     void compare_strike_events(const FeelLab& lab);
+    void compare_rounds(const FeelLab& lab);
     void apply_retune(FeelLab& lab, const FeelRetune& r);
     void add_mismatch(const std::string& line);
 
@@ -848,6 +981,7 @@ private:
     std::size_t next_retune_ = 0;
     std::size_t next_event_ = 0;
     std::size_t next_strike_event_ = 0;
+    std::size_t next_round_ = 0;
     std::int32_t hit_count_ = 0;
     std::array<std::int32_t, 16> hits_ = {};
     std::array<bool, 16> hit_ok_ = {};

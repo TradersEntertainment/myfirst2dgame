@@ -29,6 +29,11 @@ public:
 
     // Plays zone 2. Returns 0 when every phase B verb was seen, else 1.
     std::int32_t play();
+    // J5 (pass J-2): the goal "light them all" played as a first-time player could (on a fresh lab: call it
+    // instead of play()): post 1 copied, 2, 3 and 6 given, the cap, post 4's morning flame copied, post 5;
+    // then the end, and E starts again. Returns 0 when every lamp that counts burned, the round's result was
+    // made and E laid the lamps out again; else 1.
+    std::int32_t play_goal();
 
     const stdemo::FeelLab& lab() const { return lab_; }
     const std::string& output() const { return out_; }

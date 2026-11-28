@@ -721,6 +721,124 @@ void test_playthrough_b_records(Suite& s) {
     s.expect(same_flames, "hit-stop off: the same flames and hours at the end (A8.5)");
 }
 
+// J5 (pass J-2): the goal "light them all": the count, the clock, the end, the restart, the hint and the record.
+namespace goal_test {
+
+void walk_to(FeelLab& lab, float x) {
+    for (std::int32_t i = 0; i < 2000 && std::fabs(lab.body().pos.x - x) > 0.04f; ++i) {
+        LabInput in;
+        in.move = x > lab.body().pos.x ? 1.0f : -1.0f;
+        in.walk = true;
+        lab.step(in);
+    }
+    for (std::int32_t i = 0; i < 60; ++i) lab.step(LabInput());
+}
+
+void face_right(FeelLab& lab) {
+    if (lab.body().facing < 0) {
+        LabInput in;
+        in.move = 1.0f;
+        in.walk = true;
+        lab.step(in);
+        for (std::int32_t i = 0; i < 30; ++i) lab.step(LabInput());
+    }
+}
+
+void sweep(FeelLab& lab) {
+    LabInput in;
+    in.strike_pressed = true;
+    in.strike_held = true;
+    lab.step(in);
+    for (std::int32_t i = 0; i < 90; ++i) lab.step(LabInput());
+}
+
+void press_e(FeelLab& lab) {
+    LabInput in;
+    in.hands_pressed = true;
+    in.hands_held = true;
+    lab.step(in);
+    for (std::int32_t i = 0; i < 30; ++i) lab.step(LabInput());
+}
+
+}  // namespace goal_test
+
+void test_goal_light_them_all(Suite& s) {
+    using goal_test::face_right;
+    using goal_test::press_e;
+    using goal_test::sweep;
+    using goal_test::walk_to;
+    // the count: the six posts count, two burn at the start; nothing runs before the first strike
+    FeelLab lab = make_lab(stdemo::default_strip().start_b);
+    std::vector<std::string> lines;
+    lab.goal_lines(lines);
+    s.expect(lab.goal().total == 6 && lab.goal().lit == 2, "the lamps that count: the six posts, two burning");
+    s.expect(lines.size() == 1 && lines[0] == "Lambalar 2 / 6 \xC2\xB7 Lamps 2 / 6", "the HUD line, Turkish first: " + (lines.empty() ? std::string() : lines[0]));
+    for (std::int32_t i = 0; i < 240; ++i) lab.step(LabInput());
+    s.expect(lab.goal().stage == stdemo::GoalStage::Waiting && lab.goal().clock_steps == 0, "the clock waits for the first strike");
+    // the first strike starts the clock (post 1: the capped pole takes a copy, the count stays 2)
+    sweep(lab);
+    s.expect(lab.goal().stage == stdemo::GoalStage::Running && lab.goal().clock_steps == 91u, "the clock runs from the strike's step (91 steps later: " +
+                                                                                         st::fmt_int(static_cast<std::int64_t>(lab.goal().clock_steps)) + ")");
+    lab.goal_lines(lines);
+    s.expect(!lines.empty() && lines[0] == "Lambalar 2 / 6 \xC2\xB7 Lamps 2 / 6 \xC2\xB7 0:00", "the clock shows beside the count: " + (lines.empty() ? std::string() : lines[0]));
+    // the hint: standing near post 5 (it takes only 05:00-09:00) with an evening pole, 60 s
+    walk_to(lab, 66.4f);
+    // (she came within 2 m of it about 160 steps ago, on the way)
+    for (std::int32_t i = 0; i < stdemo::lab_goal_hint_steps - 400; ++i) lab.step(LabInput());
+    std::string hint;
+    st::Vec3 at;
+    s.expect(!lab.goal_hint(hint, at), "no hint before 60 s at the lamp");
+    for (std::int32_t i = 0; i < 400; ++i) lab.step(LabInput());
+    s.expect(lab.goal_hint(hint, at) && hint.find("05:00-09:00") != std::string::npos && std::fabs(at.x - 67.2f) < 0.01f,
+             "after 60 s at post 5 with an evening pole: one line beside it (" + hint + ")");
+    walk_to(lab, 64.6f);
+    s.expect(!lab.goal_hint(hint, at), "it goes when she moves on");
+    // a dead end: the evening pole overwrites post 4's morning flame; post 5's hour is gone; E starts again
+    walk_to(lab, 62.8f);
+    face_right(lab);
+    sweep(lab);
+    s.expect(lab.world().lamps[3].lit && lab.world().lamps[3].hour_min == 18 * 60 + 30 && lab.goal().dead_end,
+             "post 4 overwritten with 18:30: no morning flame is left (a dead end)");
+    walk_to(lab, 66.4f);
+    for (std::int32_t i = 0; i < stdemo::lab_goal_hint_steps; ++i) lab.step(LabInput());
+    s.expect(lab.goal_hint(hint, at) && hint.find("E: ba\xC5\x9Ftan") != std::string::npos, "the dead end's line says E starts again (" + hint + ")");
+    press_e(lab);
+    s.expect(lab.goal().stage == stdemo::GoalStage::Waiting && lab.goal().lit == 2 && lab.goal().rounds_left == 1 &&
+                 lab.world().lamps[3].hour_min == 7 * 60 + 10 && !lab.strike().pole.lit,
+             "E at a dead end: the lamps as laid (post 4 07:10 again), the pole capped, the clock waiting");
+    // the end: the scripted run lights all six; the round's event; E starts again; the best time stays
+    stdemo::FeelRecorder rec;
+    feel_script::PlaythroughB run(true, &rec, feel_text());
+    s.expect(run.play_goal() == 0, "the scripted run lights every lamp, ends the round and E starts it again");
+    const stdemo::LabGoal& g = run.lab().goal();
+    s.expect(g.rounds_done == 1 && g.best_steps > 0 && g.best_steps < 60 * 120, "one round done, its time is the best (" +
+                                                                                     stdemo::goal_clock_text(static_cast<std::uint32_t>(g.best_steps)) + ")");
+    const std::string& out = run.output();
+    s.expect(out.find("HUD: Hepsi yand\xC4\xB1 \xC2\xB7 ") != std::string::npos && out.find("HUD: En iyi \xC2\xB7 Best ") != std::string::npos,
+             "the end's lines: \"Hepsi yand\xC4\xB1 \xC2\xB7 m:ss\" with the best under it");
+    s.expect(out.find("the sky at 19.25 h") != std::string::npos, "3 s after the end the sky has slid to dusk (19.25 h)");
+    // the record: the round's result is a line in it; it replays, the round compared exactly
+    const std::string text = rec.text(stdemo::lab_digest(run.lab()));
+    const std::size_t rpos = text.find("\nround ");
+    s.expect(rpos != std::string::npos && text.find(" done ", rpos) != std::string::npos, "the session record has the round's result");
+    bool ok = false;
+    std::string why;
+    const std::string again = replay_record(text, ok, why, nullptr);
+    s.expect(ok && again == text, "the goal record replays (the round matched) and is written again byte for byte (" + why + ")");
+    std::string bad = text;
+    const std::size_t d = bad.find(" done ", rpos);
+    bad.replace(d, 6, " left ");
+    bool ok2 = true;
+    std::string why2;
+    replay_record(bad, ok2, why2, nullptr);
+    s.expect(!ok2 && why2.find("round") != std::string::npos, "a record whose round differs fails its replay (" + why2 + ")");
+    if (!g_data_dir.empty()) {
+        std::string committed;
+        s.expect(read_file(g_data_dir + "/feel_playthrough_goal_replay.txt", committed) && committed == text,
+                 "the committed goal record equals what the scripted run records now");
+    }
+}
+
 // The strike layer never moves the body unasked: phase A's play-through input, replayed with the layer
 // on (no strike or cap is pressed in it), gives the same body trace as the phase A replay.
 void test_layer_leaves_the_body_alone(Suite& s) {
@@ -997,6 +1115,7 @@ int main(int argc, char** argv) {
         {"record_b_corrupt", test_record_b_corrupt},
         {"record_keeps_the_stick", test_record_keeps_the_stick},
         {"spring_landings_light_and_under_the_spring", test_spring_landings_light_and_under_the_spring},
+        {"goal_light_them_all", test_goal_light_them_all},
     };
     Suite s;
     std::int32_t run = 0;

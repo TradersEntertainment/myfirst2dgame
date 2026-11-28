@@ -1,4 +1,80 @@
-# Feel lab pass J — progress (J-1 agent)
+# Feel lab pass J — progress
+
+**J-2 DONE: full gate GREEN at HEAD 1dccdaa (12 steps, 437 s); table in feel_lab__J2_final.md section 7.**
+
+## J-2 (second agent, 2026-11-28): J3b, then J4, then J5
+### J3b — done (code + regenerated files), tests: gcc20 feel_tests / feel_b_tests green; full demo suite pending
+- Strip: everything west of x 41.2 moved 3.0 m west (start 27.4, west wall 26.0, camera_x_lo 32.5); first gap
+  P 35.6 -> F 37.5 (1.9 m), F 37.5-38.9 (slab), the reach 38.9 -> R 41.2 (2.3 m), R 41.2-42.2 (= the old F's east
+  metre). Everything east of 41.2 and zone 2 unmoved. Strip.reach_x0/x1, LabMeasures reach_falls /
+  reach_falls_after_jump / reach_crossings (NOT in lab_digest), probe_feel "lab.strip.reach".
+- Take-off windows (test_feel_lab gap_windows): first 36 steps (30 land, 6 mantle, 6 coyote), reach 21 (15 land,
+  6 mantle, 1 coyote).
+- Digests: A end 3331b91321eefe32 -> 687493cdf1204f21 (exact 2ad50e258201528b -> a532a6793d8a397f), 5174 -> 5564 steps;
+  B end 97e4a100e475865a -> e8476e68a6db4556 (exact f06f895fce37a9e3 -> 9551a4aa4ddd1a98): B's positions are
+  unchanged, the body digest folds its support segment index and R's outline renumbers zone 2's floor segment.
+- ACTION 2.6: the gap rule sentence. draw_feel.py coordinates.
+- Before-J3b copies of A/B texts and records in the scratchpad (not needed any more).
+- J3b mark digests old -> new (A then B):
+  sec0_start 25e7657dcca02de1 -> 142f6fa12bddb7ad
+  sec1_run_stop_turn 658036ee492621e1 -> 2c76673f957eecf5
+  sec2_jumps 6b66b6d218d6b69f -> 2e4bb325efcf2ff0
+  sec3_wall_steps 741a8865a76014aa -> 8b0e8eabcac67fea
+  sec4_ledge_mantle 462490e6b8e875a1 -> 0022318ad2531b81
+  sec5_gap_fall fdc6addbdfba6e0a -> 32e808bdfb28999f
+  sec6_ceiling b81072a730f6e508 -> 6e93de17bde069b4
+  sec7_second_pass cb12e6107dad6bc8 -> b5fed50119bba471
+  sec8_gap_jump b06e7077ffcd90d8 -> f6d550f0b0481816
+  sec9_drop_roll d503fc485b8779e5 -> 94b7357e0de02867
+  sec10_mantle_cancel 8f324ba4e5af95a7 -> a2fb0a3f458543e9
+  sec11_drop_hard c2504e78d58a75cf -> 4a2c1f72bde9af6d
+  sec12_void_cut ad02e6b98cd0350e -> 8aa93ef24ba72fee
+  sec13_coyote 846cee405ec33cc3 -> 7329ef7654401cb3
+  sec14_buffer 167cf1159f47ce01 -> 7204d1d939c69ab4
+  sec15_choices 423f29a0e84a9207 -> 76196f762eff9bfc
+  sec16_end 5b371c9aee0b7e19 -> e0ea4f6d99b02f6f
+  b0_start cb00bc080ce596a1 -> 18954420f9e03c3d
+  b1_copy 052c0a19ab7cf5c1 -> f379f3fb2ab24a2d
+  b2_bounce_give 768a29478bc26c56 -> d41decc8dcd1ed22
+  b3_take_younger 2b6e59e842efc834 -> 36462a6aeec6abc8
+  b4_iron 7cfdfe9bd49e45d3 -> aa189b49c0350fb7
+  b5_check_swing cc3063b29ced111b -> 989b6fb794299ad7
+  b6_give 3621f0d1854069da -> da77e43dd46794d6
+  b7_bell 494005b105af1d55 -> 3f8aee72bfde4c89
+  b8_overwrite 3280266e7b7044d7 -> a32f113ff2405803
+  b9_perfect_refused c0d53c91f2234bb6 -> 169701b81e7411fa
+  b10_put_out 50f471d3bdc609ef -> 17a3e927ba9b8483
+  b11_cap deae18167a928c42 -> ec0a58b832cde236
+  b12_dry_tock e4e66cea7be866ac -> 5b1d33a884e21a68
+  b13_high_bell d0764e3fcb3cada0 -> 44eb682eb3782cfc
+  b14_staircase 61bf7dd12864a1f5 -> 797201a307084aa1
+  b15_sign b49f031f8f019af9 -> 1a194ae7f1e4655d
+  b16_seek 3383104adb3f1a77 -> 1202261a62eb66d3
+  b17_whiff 67498a26b3b307fe -> b013e96a299700a2
+  b18_end 343393b6fd6ad32f -> f32b49d85979130b
+- J3b DONE: make -C native/demo test green in all 5 configs.
+
+
+### J4 — code done (Shell/Demo/st_feel_lab.*: LabMotion, advance_motion, build_pose crossfade, dust glows,
+phase-A camera nudge; feel_tool pose-jumps / dump-motion; native/demo/draw_motion.py). Play-throughs A/B byte-equal
+to the J3b baseline (checked with gcc20). Picture previews/feel_lab/motion_before_after.png looked at.
+- Pose jumps (A+B records, 9684 steps), before -> after: largest 2.878 -> 0.948 m (pole); at a pose-kind change
+  2.772 -> 0.616; body parts (pelvis..coat) outside a roll 1.179 -> 0.305; coat tail 0.973 -> 0.264; pole on an
+  aim's first step (ACTION 9.2, kept exact) 3.030 -> 3.023. Before-binary: scratchpad/before (built from snapshot cf826ca).
+- No shell file touched for J4 (dust uses the generic glow quads; nudge goes through camera()).
+- NEXT: J5 (goal), then full demo test, gate, report, PC brief.
+
+### J5 — code done: LabGoal in st_feel_lab.* (count, clock, end, again, dead end, hint, dusk, bells), "round" record
+lines + replay compare, PlaythroughB::play_goal + feel_tool play-goal/dump-goal, committed
+native/demo/feel_playthrough_goal.txt + Content/.../feel_playthrough_goal_replay.txt (Makefile compares them),
+test_feel_b goal_light_them_all, previews/feel_lab/goal.png (draw_goal.py; in make feel_previews). Shell edits
+(SunturnProbeDemo.cpp): sky via goal_sky_hour, HUD goal lines + hint in BuildFeelLabUi. mock_compile green.
+A/B play-throughs and records byte-equal after J5 (no digest moved; lab_digest folds the goal only after a round ended).
+- NEXT: full `make -C native/demo test`, gate, J2_final report, PC brief roundJ2.
+- DONE: demo test green (5 configs, lint 0 after renaming `near` - a banned identifier); mock green;
+  docs/handoff/reports/feel_lab__J2_final.md and docs/handoff/briefs/feel_lab_pc_roundJ2.md written; full gate running
+  (GATE_TMP=/tmp/feel-j-gate/full2, log /tmp/feel-j-gate/full2.log) at HEAD 1dccdaa. Paste its table into J2_final section 7.
+
 
 Brief: `docs/handoff/briefs/feel_lab_passJ.md`, J-1 only (J0..J3). Working copy `/home/user/wt/feel-j`.
 

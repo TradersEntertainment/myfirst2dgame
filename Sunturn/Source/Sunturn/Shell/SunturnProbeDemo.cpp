@@ -1420,8 +1420,8 @@ void FSunturnProbe::SaveFeelSession()
 
 void FSunturnProbe::DrawFeelLab(FSunturnFrame& Out)
 {
-	// ---- sky (the probe's own day table at the file's start hour) ----
-	SunturnProbeSky::Evaluate(Hour, Out.Sky, Lamp, Daylight);
+	// ---- sky (the probe's own day table at the file's start hour; pass J-2: slid to dusk when every lamp burns) ----
+	SunturnProbeSky::Evaluate(FeelLab.goal_sky_hour(Hour), Out.Sky, Lamp, Daylight);
 
 	// ---- camera (TECH_SPEC 8: 21 m, FOV 24.7; the lab frames it, ACTION 6.3) ----
 	const stdemo::LabCameraView& Cam = FeelLab.camera();
@@ -1584,6 +1584,26 @@ void FSunturnProbe::BuildFeelLabUi(const FSunturnProbeUiInfo& Info, TArray<FSunt
 	UiText(Ui, Word(TEXT("title")), 48.0f, 30.0f, ESunturnFont::Title, 30.0f, Ink, ESunturnAlign::Left);
 	UiText(Ui, Word(TEXT("not_game")) + TEXT("   ") + Word(TEXT("title_en")) + TEXT(" \u00B7 ") + Word(TEXT("not_game_en")), 48.0f, 72.0f,
 		ESunturnFont::Ui, 15.0f, InkFaint, ESunturnAlign::Left);
+
+	// ---- pass J-2: the goal's line under the title (Turkish first) and a lamp's hint beside the lamp ----
+	{
+		std::vector<std::string> GoalLines;
+		FeelLab.goal_lines(GoalLines);
+		const bool bDusk = FeelLab.goal().stage == stdemo::GoalStage::Done;   // the sky darkens: cream on it
+		for (std::size_t Index = 0; Index < GoalLines.size(); ++Index)
+		{
+			UiText(Ui, SunturnFiles::Utf8ToString(GoalLines[Index]), 48.0f, 112.0f + 34.0f * float(Index), ESunturnFont::Ui,
+				(Index == 0) ? 26.0f : 18.0f, (Index == 0) ? (bDusk ? Cream : Ink) : (bDusk ? CreamFaint : InkFaint), ESunturnAlign::Left);
+		}
+		std::string HintText;
+		st::Vec3 HintAt;
+		float HintX = 0.0f;
+		float HintY = 0.0f;
+		if (FeelLab.goal_hint(HintText, HintAt) && FeelLab.project(HintAt, HintX, HintY))
+		{
+			UiText(Ui, SunturnFiles::Utf8ToString(HintText), HintX, HintY - 28.0f, ESunturnFont::Ui, 16.0f, Ink, ESunturnAlign::Center);
+		}
+	}
 
 	// ---- small state lines (top right): recording, replay, the action-zone camera ----
 	float RightY = 30.0f;

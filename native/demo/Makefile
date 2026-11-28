@@ -9,7 +9,7 @@
 #                                     must equal what feel_tool writes; the committed record must replay),
 #                                     phase B (feel_b_tests, test_feel_b.cpp; feel_playthrough_B.txt and its
 #                                     format-2 record must equal the committed files and replay; --trace feel twice)
-#   make -C native/demo feel_playthrough   regenerate feel_playthrough_A.txt, _B.txt and their records (gcc20)
+#   make -C native/demo feel_playthrough   regenerate feel_playthrough_A.txt, _B.txt, _goal.txt (J5) and their records (gcc20)
 #   make -C native/demo probe_feel    regenerate Sunturn/Content/Sunturn/Data/probe_feel.json (gcc20)
 #   make -C native/demo feel_previews regenerate previews/feel_lab/*.png (draw_feel.py, needs the venv)
 #   make -C native/demo playthrough   regenerate native/demo/playthrough.txt (gcc20)
@@ -32,6 +32,7 @@ REPLAY   := $(DATA)/probe_demo_replay.txt
 FEEL_REPLAY := $(DATA)/feel_playthrough_A_replay.txt
 FEEL_PROBE  := $(DATA)/probe_feel.json
 FEEL_REPLAY_B := $(DATA)/feel_playthrough_B_replay.txt
+FEEL_REPLAY_GOAL := $(DATA)/feel_playthrough_goal_replay.txt
 
 DEMO_SRC := $(sort $(wildcard $(DEMO_DIR)/*.cpp))
 CORE_SRC := $(CORE_DIR)/st_math.cpp $(CORE_DIR)/st_str.cpp $(CORE_DIR)/st_json.cpp \
@@ -174,6 +175,17 @@ run-$(1): $(BUILD)/$(1)/demo_tests $(BUILD)/$(1)/demo_tool $(BUILD)/$(1)/replay_
 	@$(BUILD)/$(1)/feel_tool replay $(FEEL_REPLAY_B) > $(BUILD)/$(1)/feel_replay_b.log 2>&1 || \
 	  (cat $(BUILD)/$(1)/feel_replay_b.log; echo "*** the committed feel record B does not replay in configuration $(1)"; exit 1)
 	@echo "        [$(1)] feel record B: identical to Content/Sunturn/Data/feel_playthrough_B_replay.txt, replays byte for byte"
+	@$(BUILD)/$(1)/feel_tool play-goal --data $(DATA) --record $(BUILD)/$(1)/feel_playthrough_goal_replay.txt > $(BUILD)/$(1)/feel_playthrough_goal.txt 2>&1 || \
+	  (cat $(BUILD)/$(1)/feel_playthrough_goal.txt; echo "*** the goal's scripted run FAILED in configuration $(1)"; exit 1)
+	@cmp -s $(BUILD)/$(1)/feel_playthrough_goal.txt feel_playthrough_goal.txt || \
+	  (diff feel_playthrough_goal.txt $(BUILD)/$(1)/feel_playthrough_goal.txt | head -n 20; \
+	   echo "*** the goal run of $(1) differs from native/demo/feel_playthrough_goal.txt (make -C native/demo feel_playthrough)"; exit 1)
+	@cmp -s $(BUILD)/$(1)/feel_playthrough_goal_replay.txt $(FEEL_REPLAY_GOAL) || \
+	  (diff $(FEEL_REPLAY_GOAL) $(BUILD)/$(1)/feel_playthrough_goal_replay.txt | head -n 20; \
+	   echo "*** the goal record of $(1) differs from Content/Sunturn/Data/feel_playthrough_goal_replay.txt (make -C native/demo feel_playthrough)"; exit 1)
+	@$(BUILD)/$(1)/feel_tool replay $(FEEL_REPLAY_GOAL) > $(BUILD)/$(1)/feel_replay_goal.log 2>&1 || \
+	  (cat $(BUILD)/$(1)/feel_replay_goal.log; echo "*** the committed goal record does not replay in configuration $(1)"; exit 1)
+	@echo "        [$(1)] goal run (J5): every lamp lit and E again, identical to feel_playthrough_goal.txt; its record replays byte for byte"
 	@$(BUILD)/$(1)/feel_tool play-b --data $(DATA) --trace feel $(BUILD)/$(1)/feel_b_trace_1.txt > /dev/null 2>&1 && \
 	 $(BUILD)/$(1)/feel_tool play-b --data $(DATA) --trace feel $(BUILD)/$(1)/feel_b_trace_2.txt > /dev/null 2>&1 && \
 	 $(BUILD)/$(1)/feel_tool replay $(FEEL_REPLAY_B) --trace feel $(BUILD)/$(1)/feel_b_trace_r.txt > /dev/null 2>&1 || \
@@ -220,6 +232,8 @@ feel_playthrough: $(BUILD)/gcc20/feel_tool
 	@echo "wrote native/demo/feel_playthrough_A.txt and Sunturn/Content/Sunturn/Data/feel_playthrough_A_replay.txt"
 	@$(BUILD)/gcc20/feel_tool play-b --data $(DATA) --record $(FEEL_REPLAY_B) > feel_playthrough_B.txt
 	@echo "wrote native/demo/feel_playthrough_B.txt and Sunturn/Content/Sunturn/Data/feel_playthrough_B_replay.txt"
+	@$(BUILD)/gcc20/feel_tool play-goal --data $(DATA) --record $(FEEL_REPLAY_GOAL) > feel_playthrough_goal.txt
+	@echo "wrote native/demo/feel_playthrough_goal.txt and Sunturn/Content/Sunturn/Data/feel_playthrough_goal_replay.txt"
 
 probe_feel: $(BUILD)/gcc20/feel_tool
 	@$(BUILD)/gcc20/feel_tool probe-json > $(FEEL_PROBE)
@@ -227,6 +241,8 @@ probe_feel: $(BUILD)/gcc20/feel_tool
 
 feel_previews: $(BUILD)/gcc20/feel_tool
 	@$(PY) draw_feel.py --tool $(BUILD)/gcc20/feel_tool --data $(DATA) --out $(REPO)/previews/feel_lab
+	@$(BUILD)/gcc20/feel_tool dump-goal --data $(DATA) > $(BUILD)/goal.json && \
+	 $(PY) draw_goal.py --dump $(BUILD)/goal.json --out $(REPO)/previews/feel_lab/goal.png
 
 clean:
 	rm -rf $(BUILD)

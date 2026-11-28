@@ -221,6 +221,11 @@ bells) answer a sweep. An ordinary bounce off iron at height *H* puts her feet a
 one at *H* + 1.35 m [D]:
 - from the ground, a running jump (feet ≤ 1.10 m) reaches bollards, newel caps, a fountain spout, a cart rim, never
   the bar;
+- **gaps (2026-11-28, pass J-2):** a gap that a plain running jump is MEANT to clear is at most **80 %** of that
+  jump's length (1.9 m today, the jump being 2.40 m); from 80 % to 95 % it is a **reach** that the mantle or coyote
+  time may save; wider than that needs the pole. The first gap a player meets is always a meant one. (The feel
+  lab: the first gap, 1.9 m, gives a 36-step take-off window at a full run; the 2.3 m reach 21 steps, 7 of them
+  saved by the mantle or coyote time.)
 - bollard → bar: ordinary (feet to 1.6 m);
 - bar → crown: **perfect only** (feet to 2.75 m, 0.15 m above the crown; ordinary reaches only 2.4 m);
 - bar → bracket → crown: ordinary (2.4 m, then 3.1 m).
