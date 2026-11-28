@@ -18,7 +18,7 @@ from . import common as C
 from .common import srgb
 from .build import S2B, _nodes, mat_simple, mat_emit, mat_plaster, box, quad
 
-R3 = os.path.join(C.CACHE, 'r3')
+SIGNS = os.path.join(C.HERE, 'signs')     # the painted boards (kept in git: the PC has no DejaVu font)
 
 
 def _link(ob):
@@ -392,7 +392,11 @@ FONT = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
 def sign_texture(text, w_m, h_m, letter_hex, seed=0, cap_m=0.22, ppm=900):
     """A hand-painted board: cream ground gone yellow, block capitals with brush-edge wobble, flaking."""
     from PIL import Image, ImageDraw, ImageFont, ImageFilter
-    os.makedirs(R3, exist_ok=True)
+    path = os.path.join(SIGNS, 'sign_%s.png' % text)
+    if not os.path.exists(FONT):
+        # the PC has no DejaVu: the boards painted on Linux are kept in the package (signs/), reused as they are
+        return path
+    os.makedirs(SIGNS, exist_ok=True)
     W, H = int(w_m * ppm), int(h_m * ppm)
     rng = np.random.default_rng(seed)
 
@@ -435,7 +439,6 @@ def sign_texture(text, w_m, h_m, letter_hex, seed=0, cap_m=0.22, ppm=900):
     # wood showing through where the cream has flaked
     wood = np.clip((field(10) - 1.6) * 2.0, 0, 1)[..., None]
     img = img * (1 - wood) + np.array([0.36, 0.28, 0.2])[None, None, :] * wood
-    path = os.path.join(R3, 'sign_%s.png' % text)
     Image.fromarray((np.clip(img, 0, 1) * 255).astype(np.uint8)).save(path)
     return path
 

@@ -1,6 +1,6 @@
 # Street frame from generated pieces — progress (read first if you continue)
 
-## ROUND 3 (brief docs/handoff/briefs/street_round3.md; rulings DIRECTOR_NOTES 25.2) — IN PROGRESS
+## ROUND 3 (brief docs/handoff/briefs/street_round3.md; rulings DIRECTOR_NOTES 25.2) — DONE (finals, report)
 Round 2 finals kept as previews/street/passes/final2_gurup.jpg / final2_varis.jpg. Passes: passes/r3_NN_<light>.jpg
 (960 wide, 32-48 spp). Budget: at most 8 test passes per lighting, one final each. No round-2 kit piece had arrived
 (pipeline/_explore/street_kit/round2/ absent at the start).
@@ -36,7 +36,21 @@ PASSES: (one line each below; 960 x 540, 32 spp, ~45 s dusk / ~35 s arrival)
   ~0.46 m deep: the piece's inner shell).
 - v08: the steps glow down from the open door, FIRIN lit by it: the arrival reads "the baker is up". (8/8 used)
 - g05: check of all dusk changes. (5/8 used)
-FINALS: started 1920 x 1080, 128 spp -> passes/r3_final_<light>.jpg, then copied to sokak_*.jpg.
+FINALS (1920 x 1080, 128 spp, CPU 3 threads): passes/r3_final_gurup.jpg (682 s) and r3_final_varis.jpg (191 s),
+copied to previews/street/sokak_gurup.jpg / sokak_varis.jpg. Post-only regrades after: arrival exposure 18 -> 15 and a
+darker night sky (mean L 0.278 -> 0.257); the index-5 mask softened (the mountain's edge stepped against the far
+roofs). First arrival grade kept as passes/r3_final_varis_a.jpg. Report: docs/handoff/reports/street__round3.md.
+JUDGE (round 2 -> round 3): dusk: dead tenths 0 -> 1 (the bottom tenth: the dark lane), rest 0.132 -> 0.068,
+detail 0.558 -> 0.603, chroma 1.657 -> 1.835, hue band 0.322 PASS, sky 0.538 / wall 0.353 -> 0.332.
+Arrival (--night): mean L 0.257 -> 0.257 PASS, p5 0.071 -> 0.071, sky-wall -0.347 -> +0.053 FAIL (the wall region is
+now his shut upper storey under the eave, 0.108), dead 0 -> 0, rest 0.089 -> 0.059, detail 0.645 -> 0.697,
+chroma 1.411 -> 2.015. Reports previews/street/judge/sokak_*_r3_report.jpg.
+STILL WEAK (next): tower: its lower body's pale arch still shows left of tw_hide (raise tw_hide to ~0.55 of the
+tower's height); the shoes and the bicycle barely read at 1920 (the bicycle is dark against the tea-house's dark
+front at dusk); the baker's figure does not read (the room is only 0.46 m deep); the boards' flaking is too
+spotty (r3.sign_texture: fewer, larger flakes); the grocer's ground floor is still near-black at 05:17 (the
+mercury pool falls in front of it); the right third's mercury head is cut by the frame's right edge at dusk.
+Signs: the painted boards are kept in signs/ (git): the PC has no DejaVu font and reuses them as they are.
 
 ## ROUND 2 (art director's notes, 2026-11-28 afternoon) — DONE (finals, sheet, PC brief)
 The first finals are kept as `previews/street/passes/final1_gurup.jpg` / `final1_varis.jpg` (AD: dusk 5, arrival 3.5).

@@ -994,3 +994,29 @@ in it). Decisions:
   is asked whether he wants it.
 - **Said to him plainly:** what his friends will see today is a white strip and a grey figure. The lane in the
   street (§26) is the first thing that looks like the game; he may prefer to send that. His decision.
+
+## 29. The street's round 3 is in (2026-11-28, 15:40 UTC) — `docs/handoff/reports/street__round3.md`
+
+One artist, 49 minutes, thirteen test passes and two finals, no new pieces (the kit's second round still waits
+for the owner's credit approval). What I see in `previews/street/sokak_gurup.jpg` and `sokak_varis.jpg`:
+- **Dusk: a picture a person stops for.** The lane is stones and it is wet: the lantern and the lamp come toward
+  the eye as broken glints. Mountains stand behind the town with the last rose on their summits; the town is
+  houses in ranks; BAKKAL and FIRIN are on their boards; the lamp at the stair's foot burns and the next one is
+  dark; his house is shut and dark in a lit row. Weak, in this order: the mountain is a row of like humps (it
+  needs one drawn ridge with spurs); the far town is still one soft pink band and the tower is still the belfry;
+  the left quarter is one dark mass; the lane's bottom tenth is too dark; the boards' flaking looks like shot
+  holes and the letters are a modern face (a painted hand is wanted); the shop's goods are still blocks.
+- **Arrival: it is the small hours now.** Silver walls, colour only inside the lantern's pool and the baker's
+  light, steam lit from below, bread on his shelves, every other house shut. Wrong, and ruled: (1) the moonlit
+  world is NEUTRAL grey; silver is cool: a slight cold cast (never a saturated blue), or it reads as a monochrome
+  photograph of a day; (2) the far town is too bright and too legible for 05:17; (3) a pale pool lies on the lane
+  in front of the stair with no source (the cheat that lights the lower steps): the baker's light must fall as a
+  wedge from his door on the upper steps only, and the lane keeps the moon; (4) the dark lamp's cap is white as
+  if snowed on: a glint, not a coat; (5) the lantern must be seen before the baker's window (now they tie);
+  (6) the shoes and the baker's figure do not read; (7) the grocer's ground floor is still a hole.
+- The judge's numbers and the artist's own list are in the report. No blind round on this state: it is run
+  after round 4, with the two gates of §25 (the place; asleep or awake and who is up).
+- **Round 4** (one artist, when the round 2 pieces are in or when the usage allows, whichever comes first):
+  the seven arrival points above; the drawn ridge; the kit's clock tower, far minaret, grocer, bread rack, paving
+  and cat as they arrive; hand-painted letters. The 4K finals and the clip (`street_pc_finals.md`) follow it.
+- The friends' download page takes its picture from the dusk final (`web/arkadas_sayfasi/sokak.jpg`, updated).
