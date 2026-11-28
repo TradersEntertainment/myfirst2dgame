@@ -1,0 +1,26 @@
+[2026.11.28-17.22.05:836][  0]LogSunturn: rumble: force-feedback path 'PlayDynamicForceFeedback' compiled in (UNVERIFIED until the feel lab phase-0 PC round)
+[2026.11.28-17.22.05:836][  0]LogSunturn: Sunturn shell starting, engine 5.8.4-58902052+++UE5+Release-5.8
+[2026.11.28-17.22.05:836][  0]LogSunturn: -SunturnProbeFile=probe_feel
+[2026.11.28-17.22.05:836][  0]LogSunturn: data folder: C:/Sunturn/Sunturn/Content/Sunturn/Data/
+[2026.11.28-17.22.05:837][  0]LogSunturn: manifest v1, engine 5.8.4, 63 meshes, 239 sounds, 2 enhancements, 0 import errors
+[2026.11.28-17.22.05:838][  0]LogSunturn: feel lab: feel.json cd29be44d1a30551, the session record is written every 10 s to C:/Sunturn/Sunturn/Saved/SunturnFeel_2026.11.28-20.22.05.txt
+[2026.11.28-17.22.05:838][  0]LogSunturn: probe_feel.json: 87 static placements, 0 calibration ids; feel lab strip (phases A and B)
+[2026.11.28-17.22.05:865][  0]LogSunturn: sky rig: sun ok, moon ok, atmosphere ok, sky light ok, fog ok, clouds ok, post ok
+[2026.11.28-17.22.05:865][  0]LogSunturn: player controller bound
+[2026.11.28-17.22.05:865][  0]LogSunturn: StartPlay: director spawned
+[2026.11.28-17.22.06:040][  0]LogSunturn: font title: C:/Sunturn/Sunturn/Content/Sunturn/Data/fonts/title.ttf
+[2026.11.28-17.22.06:040][  0]LogSunturn: font ui: C:/Sunturn/Sunturn/Content/Sunturn/Data/fonts/ui.ttf
+[2026.11.28-17.22.06:040][  0]LogSunturn: font hand: C:/Sunturn/Sunturn/Content/Sunturn/Data/fonts/hand.ttf
+[2026.11.28-17.22.06:040][  0]LogSunturn: font title: TTF (runtime UFont); last text 0 px em drawn 0 px tall
+[2026.11.28-17.22.06:040][  0]LogSunturn: font ui: TTF (runtime UFont); last text 0 px em drawn 0 px tall
+[2026.11.28-17.22.06:040][  0]LogSunturn: font hand: TTF (runtime UFont); last text 0 px em drawn 0 px tall
+[2026.11.28-17.22.06:657][  1]LogSunturn: engine debug keys: removed [], left [F3] (F3 = back to the lit view)
+[2026.11.28-17.22.06:672][  1]LogSunturn: statics built: 87 placements in 11 instanced groups (revision 1)
+[2026.11.28-17.22.14:032][930]LogSunturn: lab 7.45s: contact port pole_takes_copy (post_1.port) hour 18:30 at x 54.00 y 1.74
+[2026.11.28-17.22.14:032][930]LogSunturn: lab 7.45s: kindle pole hour 18:30 at x 54.00 y 1.74
+[2026.11.28-17.22.14:032][930]LogSunturn: lab feedback: pattern pole_takes_copy low 0.22 high 0.25
+[2026.11.28-17.22.14:032][930]LogSunturn: lab feedback: sub-bass 71 Hz 67 ms strength 0.22
+[2026.11.28-17.22.14:032][930]LogSunturn: lab feedback: flash post_1.port 2 frames after 8 steps
+[2026.11.28-17.22.14:034][930]LogSunturn: rumble: on (low 0.22, high 0.00) via PlayDynamicForceFeedback
+[2026.11.28-17.22.14:136][943]LogSunturn: rumble: off after 13 ticks (peak low 0.22, high 0.25): levels 0
+[2026.11.28-17.22.16:160][197]LogSunturn: Esc: ending the game

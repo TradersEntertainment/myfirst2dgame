@@ -1,0 +1,140 @@
+[2026.11.28-17.13.52:994][  0]LogSunturn: rumble: force-feedback path 'PlayDynamicForceFeedback' compiled in (UNVERIFIED until the feel lab phase-0 PC round)
+[2026.11.28-17.13.52:994][  0]LogSunturn: Sunturn shell starting, engine 5.8.4-58902052+++UE5+Release-5.8
+[2026.11.28-17.13.52:995][  0]LogSunturn: -SunturnProbeFile=probe_feel
+[2026.11.28-17.13.52:995][  0]LogSunturn: data folder: C:/Sunturn/Sunturn/Content/Sunturn/Data/
+[2026.11.28-17.13.52:996][  0]LogSunturn: manifest v1, engine 5.8.4, 63 meshes, 239 sounds, 2 enhancements, 0 import errors
+[2026.11.28-17.13.52:997][  0]LogSunturn: feel lab: feel.json cd29be44d1a30551, the session record is written every 10 s to C:/Sunturn/Sunturn/Saved/SunturnFeel_2026.11.28-20.13.52.txt
+[2026.11.28-17.13.52:997][  0]LogSunturn: probe_feel.json: 87 static placements, 0 calibration ids; feel lab strip (phases A and B)
+[2026.11.28-17.13.52:997][  0]LogSunturn: replay: feel_playthrough_A_replay.txt loaded (feel lab record, session script): 5174 steps, 17 marks, 130 events, 5 retunes
+[2026.11.28-17.13.52:997][  0]LogSunturn: -SunturnDemoReplay=feel_playthrough_A_replay.txt: starts 10.0 s after the level begins
+[2026.11.28-17.13.53:025][  0]LogSunturn: sky rig: sun ok, moon ok, atmosphere ok, sky light ok, fog ok, clouds ok, post ok
+[2026.11.28-17.13.53:025][  0]LogSunturn: player controller bound
+[2026.11.28-17.13.53:026][  0]LogSunturn: StartPlay: director spawned
+[2026.11.28-17.13.53:208][  0]LogSunturn: font title: C:/Sunturn/Sunturn/Content/Sunturn/Data/fonts/title.ttf
+[2026.11.28-17.13.53:208][  0]LogSunturn: font ui: C:/Sunturn/Sunturn/Content/Sunturn/Data/fonts/ui.ttf
+[2026.11.28-17.13.53:210][  0]LogSunturn: font hand: C:/Sunturn/Sunturn/Content/Sunturn/Data/fonts/hand.ttf
+[2026.11.28-17.13.53:210][  0]LogSunturn: font title: TTF (runtime UFont); last text 0 px em drawn 0 px tall
+[2026.11.28-17.13.53:210][  0]LogSunturn: font ui: TTF (runtime UFont); last text 0 px em drawn 0 px tall
+[2026.11.28-17.13.53:210][  0]LogSunturn: font hand: TTF (runtime UFont); last text 0 px em drawn 0 px tall
+[2026.11.28-17.13.53:889][  1]LogSunturn: engine debug keys: removed [], left [F3] (F3 = back to the lit view)
+[2026.11.28-17.13.53:907][  1]LogSunturn: statics built: 87 placements in 11 instanced groups (revision 1)
+[2026.11.28-17.14.03:803][225]LogSunturn: replay started: 5174 updates (feel lab steps of 1/120 s), 17 marks (one recorded step per rendered frame)
+[2026.11.28-17.14.03:803][225]LogSunturn: replay mark sec0_start digest 25e7657dcca02de1 expected 25e7657dcca02de1 OK (after 0 updates)
+[2026.11.28-17.14.06:171][435]LogSunturn: replay mark sec1_run_stop_turn digest 658036ee492621e1 expected 658036ee492621e1 OK (after 60 updates)
+[2026.11.28-17.14.06:636][492]LogSunturn: replay capture: C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/replay_00_sec0_start.png (from C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/ScreenShot00407.png)
+[2026.11.28-17.14.08:343][670]LogSunturn: lab 1.23s: turn_skid at x 30.26 y 0.00
+[2026.11.28-17.14.08:575][699]LogSunturn: replay capture: C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/replay_01_sec1_run_stop_turn.png (from C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/ScreenShot00408.png)
+[2026.11.28-17.14.09:388][805]LogSunturn: replay mark sec2_jumps digest 6b66b6d218d6b69f expected 6b66b6d218d6b69f OK (after 284 updates)
+[2026.11.28-17.14.11:669][ 63]LogSunturn: lab 3.22s: took_off jump vy 7.70 at x 30.98 y 0.00
+[2026.11.28-17.14.11:775][ 76]LogSunturn: replay capture: C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/replay_02_sec2_jumps.png (from C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/ScreenShot00409.png)
+[2026.11.28-17.14.11:872][ 89]LogSunturn: lab 3.43s: landed light 6.40 m/s at x 30.98 y 0.00
+[2026.11.28-17.14.11:991][105]LogSunturn: lab 3.57s: took_off jump vy 7.70 at x 30.98 y 0.00
+[2026.11.28-17.14.12:394][158]LogSunturn: lab 4.01s: landed light 9.46 m/s at x 30.98 y 0.00
+[2026.11.28-17.14.13:001][237]LogSunturn: lab 4.67s: took_off jump vy 7.70 at x 30.60 y 0.00
+[2026.11.28-17.14.13:406][290]LogSunturn: lab 5.11s: landed light 9.46 m/s at x 32.08 y 0.00
+[2026.11.28-17.14.15:577][572]LogSunturn: replay mark sec3_wall_steps digest 741a8865a76014aa expected 741a8865a76014aa OK (after 896 updates)
+[2026.11.28-17.14.17:910][836]LogSunturn: lab 8.37s: took_off jump vy 7.70 at x 33.30 y 0.00
+[2026.11.28-17.14.17:962][842]LogSunturn: replay capture: C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/replay_03_sec3_wall_steps.png (from C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/ScreenShot00410.png)
+[2026.11.28-17.14.17:962][842]LogSunturn: lab 8.42s: mantled at x 33.60 y 0.60
+[2026.11.28-17.14.18:287][885]LogSunturn: lab 8.78s: mantle_ended at x 33.92 y 0.60
+[2026.11.28-17.14.18:593][923]LogSunturn: lab 9.09s: took_off walk_off vy 0.00 at x 34.23 y 0.60
+[2026.11.28-17.14.18:793][948]LogSunturn: lab 9.30s: landed light 7.68 m/s at x 34.55 y 0.00
+[2026.11.28-17.14.19:812][ 81]LogSunturn: replay mark sec4_ledge_mantle digest 462490e6b8e875a1 expected 462490e6b8e875a1 OK (after 1250 updates)
+[2026.11.28-17.14.21:717][290]LogSunturn: lab 10.85s: took_off jump vy 8.51 at x 36.32 y 0.54
+[2026.11.28-17.14.21:849][308]LogSunturn: lab 11.00s: mantled at x 37.00 y 1.74
+[2026.11.28-17.14.22:179][351]LogSunturn: lab 11.36s: mantle_ended at x 37.33 y 1.74
+[2026.11.28-17.14.22:220][356]LogSunturn: replay capture: C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/replay_04_sec4_ledge_mantle.png (from C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/ScreenShot00411.png)
+[2026.11.28-17.14.22:269][363]LogSunturn: replay mark sec5_gap_fall digest fdc6addbdfba6e0a expected fdc6addbdfba6e0a OK (after 1376 updates)
+[2026.11.28-17.14.24:659][639]LogSunturn: replay capture: C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/replay_05_sec5_gap_fall.png (from C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/ScreenShot00412.png)
+[2026.11.28-17.14.24:807][659]LogSunturn: lab 12.62s: took_off walk_off vy 0.00 at x 38.83 y 1.74
+[2026.11.28-17.14.25:127][701]LogSunturn: lab 12.97s: landed hard 14.93 m/s at x 39.35 y -0.46
+[2026.11.28-17.14.25:320][726]LogSunturn: replay mark sec6_ceiling digest b81072a730f6e508 expected b81072a730f6e508 OK (after 1582 updates)
+[2026.11.28-17.14.27:718][997]LogSunturn: replay capture: C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/replay_06_sec6_ceiling.png (from C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/ScreenShot00413.png)
+[2026.11.28-17.14.28:328][ 76]LogSunturn: lab 14.82s: took_off jump vy 7.70 at x 41.60 y -0.46
+[2026.11.28-17.14.28:360][ 80]LogSunturn: lab 14.85s: head_bump at x 41.60 y -0.20
+[2026.11.28-17.14.28:510][ 99]LogSunturn: lab 15.01s: landed light 5.10 m/s at x 41.60 y -0.46
+[2026.11.28-17.14.29:372][212]LogSunturn: lab 15.95s: took_off jump vy 7.70 at x 42.33 y -0.46
+[2026.11.28-17.14.29:403][216]LogSunturn: lab 15.98s: corner_corrected at x 42.43 y -0.17
+[2026.11.28-17.14.29:774][265]LogSunturn: lab 16.39s: landed light 9.46 m/s at x 42.43 y -0.46
+[2026.11.28-17.14.29:914][283]LogSunturn: replay mark sec7_second_pass digest cb12e6107dad6bc8 expected cb12e6107dad6bc8 OK (after 1986 updates)
+[2026.11.28-17.14.32:195][532]LogSunturn: lab 17.37s: took_off jump vy 8.51 at x 32.60 y 0.00
+[2026.11.28-17.14.32:318][548]LogSunturn: replay capture: C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/replay_07_sec7_second_pass.png (from C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/ScreenShot00414.png)
+[2026.11.28-17.14.32:649][591]LogSunturn: lab 17.86s: landed light 10.74 m/s at x 34.98 y 0.00
+[2026.11.28-17.14.32:965][632]LogSunturn: lab 18.20s: took_off jump vy 8.51 at x 36.38 y 0.54
+[2026.11.28-17.14.33:101][650]LogSunturn: lab 18.35s: mantled at x 37.00 y 1.74
+[2026.11.28-17.14.33:431][693]LogSunturn: lab 18.71s: mantle_ended at x 37.33 y 1.74
+[2026.11.28-17.14.33:524][705]LogSunturn: replay mark sec8_gap_jump digest b06e7077ffcd90d8 expected b06e7077ffcd90d8 OK (after 2258 updates)
+[2026.11.28-17.14.35:450][915]LogSunturn: lab 19.27s: took_off jump vy 8.51 at x 38.55 y 1.74
+[2026.11.28-17.14.35:898][974]LogSunturn: lab 19.76s: landed light 10.74 m/s at x 40.95 y 1.74
+[2026.11.28-17.14.35:926][977]LogSunturn: replay capture: C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/replay_08_sec8_gap_jump.png (from C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/ScreenShot00415.png)
+[2026.11.28-17.14.36:066][996]LogSunturn: replay mark sec9_drop_roll digest d503fc485b8779e5 expected d503fc485b8779e5 OK (after 2394 updates)
+[2026.11.28-17.14.38:115][220]LogSunturn: lab 20.53s: took_off walk_off vy 0.00 at x 42.43 y 1.74
+[2026.11.28-17.14.38:440][262]LogSunturn: lab 20.88s: landed roll 14.93 m/s at x 44.11 y -0.46
+[2026.11.28-17.14.38:441][262]LogSunturn: lab 20.88s: rolled at x 44.11 y -0.46
+[2026.11.28-17.14.38:485][267]LogSunturn: replay capture: C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/replay_09_sec9_drop_roll.png (from C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/ScreenShot00416.png)
+[2026.11.28-17.14.38:732][300]LogSunturn: lab 21.20s: roll_ended at x 45.48 y -0.46
+[2026.11.28-17.14.38:867][317]LogSunturn: replay mark sec10_mantle_cancel digest 8f324ba4e5af95a7 expected 8f324ba4e5af95a7 OK (after 2562 updates)
+[2026.11.28-17.14.40:559][497]LogSunturn: lab 21.55s: took_off jump vy 7.70 at x 45.50 y -0.46
+[2026.11.28-17.14.40:607][503]LogSunturn: lab 21.60s: mantled at x 45.80 y 0.14
+[2026.11.28-17.14.40:805][529]LogSunturn: lab 21.82s: mantle_ended (jump-cancelled) at x 45.81 y 0.14
+[2026.11.28-17.14.40:805][529]LogSunturn: lab 21.82s: took_off jump vy 7.70 at x 45.81 y 0.14
+[2026.11.28-17.14.41:199][582]LogSunturn: lab 22.26s: landed light 9.46 m/s at x 45.81 y 0.14
+[2026.11.28-17.14.41:268][591]LogSunturn: replay capture: C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/replay_10_sec10_mantle_cancel.png (from C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/ScreenShot00417.png)
+[2026.11.28-17.14.41:307][596]LogSunturn: replay mark sec11_drop_hard digest c2504e78d58a75cf expected c2504e78d58a75cf OK (after 2686 updates)
+[2026.11.28-17.14.43:330][813]LogSunturn: lab 22.93s: took_off jump vy 7.70 at x 46.41 y 0.14
+[2026.11.28-17.14.43:443][828]LogSunturn: lab 23.06s: mantled at x 47.00 y 1.14
+[2026.11.28-17.14.43:731][866]LogSunturn: replay capture: C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/replay_11_sec11_drop_hard.png (from C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/ScreenShot00418.png)
+[2026.11.28-17.14.43:768][871]LogSunturn: lab 23.42s: mantle_ended at x 47.33 y 1.14
+[2026.11.28-17.14.44:456][961]LogSunturn: lab 24.17s: took_off walk_off vy 0.00 at x 48.23 y 1.14
+[2026.11.28-17.14.44:737][998]LogSunturn: lab 24.48s: landed hard 12.80 m/s at x 48.69 y -0.46
+[2026.11.28-17.14.44:920][ 22]LogSunturn: replay mark sec12_void_cut digest ad02e6b98cd0350e expected ad02e6b98cd0350e OK (after 2962 updates)
+[2026.11.28-17.14.47:323][296]LogSunturn: replay capture: C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/replay_12_sec12_void_cut.png (from C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/ScreenShot00419.png)
+[2026.11.28-17.14.48:506][453]LogSunturn: lab 26.98s: took_off walk_off vy 0.00 at x 51.64 y -0.46
+[2026.11.28-17.14.48:622][468]LogSunturn: lab 27.11s: void_cut at x 51.82 y -0.63
+[2026.11.28-17.14.48:846][498]LogSunturn: lab 27.36s: respawned at x 50.43 y -0.46
+[2026.11.28-17.14.48:939][510]LogSunturn: replay mark sec13_coyote digest 846cee405ec33cc3 expected 846cee405ec33cc3 OK (after 3296 updates)
+[2026.11.28-17.14.50:869][725]LogSunturn: lab 27.93s: took_off walk_off vy 0.00 at x 51.64 y -0.46
+[2026.11.28-17.14.50:930][733]LogSunturn: lab 28.00s: took_off coyote_jump vy 8.51 at x 51.92 y -0.49
+[2026.11.28-17.14.51:331][786]LogSunturn: replay capture: C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/replay_13_sec13_coyote.png (from C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/ScreenShot00420.png)
+[2026.11.28-17.14.51:370][791]LogSunturn: lab 28.48s: landed light 10.31 m/s at x 54.28 y -0.46
+[2026.11.28-17.14.51:526][812]LogSunturn: replay mark sec14_buffer digest 167cf1159f47ce01 expected 167cf1159f47ce01 OK (after 3440 updates)
+[2026.11.28-17.14.53:863][ 80]LogSunturn: lab 29.58s: took_off jump vy 8.51 at x 54.60 y -0.46
+[2026.11.28-17.14.53:929][ 88]LogSunturn: replay capture: C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/replay_14_sec14_buffer.png (from C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/ScreenShot00421.png)
+[2026.11.28-17.14.54:306][139]LogSunturn: lab 30.07s: landed light 10.74 m/s at x 57.00 y -0.46
+[2026.11.28-17.14.54:313][140]LogSunturn: lab 30.08s: took_off jump vy 8.51 at x 57.00 y -0.46
+[2026.11.28-17.14.54:756][199]LogSunturn: lab 30.57s: landed light 10.74 m/s at x 59.40 y -0.46
+[2026.11.28-17.14.58:216][652]LogSunturn: lab 34.35s: took_off jump vy 8.51 at x 56.04 y -0.46
+[2026.11.28-17.14.58:396][676]LogSunturn: lab 34.55s: landed light 6.40 m/s at x 57.04 y -0.46
+[2026.11.28-17.14.58:567][699]LogSunturn: replay mark sec15_choices digest 423f29a0e84a9207 expected 423f29a0e84a9207 OK (after 4170 updates)
+[2026.11.28-17.15.00:791][952]LogSunturn: lab 35.53s: took_off jump vy 8.51 at x 58.94 y -0.46
+[2026.11.28-17.15.00:964][975]LogSunturn: replay capture: C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/replay_15_sec15_choices.png (from C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/ScreenShot00422.png)
+[2026.11.28-17.15.01:240][ 11]LogSunturn: lab 36.02s: landed light 10.74 m/s at x 61.34 y -0.46
+[2026.11.28-17.15.02:070][120]LogSunturn: lab 36.93s: took_off jump vy 8.51 at x 63.06 y -0.46
+[2026.11.28-17.15.02:559][179]LogSunturn: lab 37.42s: landed light 10.74 m/s at x 65.46 y -0.46
+[2026.11.28-17.15.03:464][294]LogSunturn: lab 38.38s: took_off jump vy 9.65 at x 67.25 y -0.46
+[2026.11.28-17.15.03:872][345]LogSunturn: lab 38.81s: landed light 11.77 m/s at x 69.33 y -0.46
+[2026.11.28-17.15.04:962][486]LogSunturn: lab 39.98s: took_off jump vy 7.42 at x 71.46 y -0.46
+[2026.11.28-17.15.05:471][553]LogSunturn: lab 40.54s: landed light 9.09 m/s at x 74.18 y -0.46
+[2026.11.28-17.15.06:151][642]LogSunturn: lab 41.28s: took_off jump vy 8.51 at x 75.65 y -0.46
+[2026.11.28-17.15.06:600][701]LogSunturn: lab 41.77s: landed light 10.74 m/s at x 78.05 y -0.46
+[2026.11.28-17.15.06:764][723]LogSunturn: replay mark sec16_end digest 5b371c9aee0b7e19 expected 5b371c9aee0b7e19 OK (after 5036 updates)
+[2026.11.28-17.15.09:171][  2]LogSunturn: replay capture: C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/replay_16_sec16_end.png (from C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/ScreenShot00423.png)
+[2026.11.28-17.15.09:296][ 19]LogSunturn: replay marks: 17 OK, 0 MISMATCH; event mismatches: 0
+[2026.11.28-17.15.09:296][ 19]LogSunturn: replay finished: 5174 updates, 17 marks, events 130/130 matched, digest 3331b91321eefe32 expected 3331b91321eefe32 RESULT OK
+[2026.11.28-17.15.09:298][ 19]LogSunturn: replay measures (phase A; steps of 1/120 s):
+[2026.11.28-17.15.09:298][ 19]LogSunturn: replay   played: 43.12 s (5174 steps), standing still 6.82 s
+[2026.11.28-17.15.09:298][ 19]LogSunturn: replay   time to first input: 0.50 s (step 60)
+[2026.11.28-17.15.09:298][ 19]LogSunturn: replay   time to first move: 0.50 s (step 60)
+[2026.11.28-17.15.09:298][ 19]LogSunturn: replay   time to first jump: 3.22 s (step 386)
+[2026.11.28-17.15.09:298][ 19]LogSunturn: replay   time to first landing: 3.43 s (step 412)
+[2026.11.28-17.15.09:298][ 19]LogSunturn: replay   first input to first jump: 2.72 s (the gate: within 10 s)
+[2026.11.28-17.15.09:299][ 19]LogSunturn: replay   jumps 21, coyote jumps 1, walk-offs 6, take-off latency at most 0 step(s) (2.3: within 1)
+[2026.11.28-17.15.09:299][ 19]LogSunturn: replay   landings light / hard / roll: 18 / 2 / 1, fastest 14.93 m/s
+[2026.11.28-17.15.09:299][ 19]LogSunturn: replay   mantles 5 (jump-cancelled 1), rolls 1 (jump-cancelled 0), turn skids 1, head bumps 1, corner corrections 1
+[2026.11.28-17.15.09:299][ 19]LogSunturn: replay   falls into the 2.4 m gap: 1 (gate: at most 2; after a jump 0, walked or dropped in 1), crossings 1, void cuts 1, back to the start (E) 1
+[2026.11.28-17.15.09:299][ 19]LogSunturn: replay   presses keyboard / pad: 23 / 0, retunes (keys 1-5, F5) 5
+[2026.11.28-17.15.09:299][ 19]LogSunturn: replay   time per blind choice: run-up 1 (0.09 s) 41.68 s, 2 (0.12 s) 1.43 s; length 3 (2.1 m) 1.60 s, 4 (2.4 m) 40.22 s, 5 (2.7 m) 1.30 s
+[2026.11.28-17.15.09:299][ 19]LogSunturn: replay   motor levels of the events: none in phase A (the rumble mixer is phase B)
+[2026.11.28-17.15.09:299][ 19]LogSunturn: replay: 5174 updates in 65.1 s of real time (80 per second, the still pictures included)
+[2026.11.28-17.15.09:299][ 19]LogSunturn: replay: RESULT OK
+[2026.11.28-17.15.11:309][302]LogSunturn: replay finished (OK): ending the game
