@@ -1,0 +1,181 @@
+{
+ "title": "Frame report · sokak_gurup.jpg",
+ "subtitle": "1920x1080, letterbox rows 0..1080 cropped · analysed at 960x540 · day frame",
+ "pass": false,
+ "checks": [
+  {
+   "key": "frame.hue_band_share",
+   "value": 0.49614,
+   "lo": null,
+   "hi": 0.85,
+   "bar": "A-2",
+   "P": false,
+   "pass": true,
+   "note": "h 10-40 of chromatic px (C > 0.03: 51.8 % of frame)",
+   "label": "largest 30 deg hue band"
+  },
+  {
+   "key": "frame.sky_minus_wall_L",
+   "value": null,
+   "lo": null,
+   "hi": -0.04,
+   "bar": "A-3",
+   "P": false,
+   "pass": null,
+   "note": "sky 0.538 (2 % of frame) wall 0.353, regions file",
+   "label": "sky L - wall L"
+  },
+  {
+   "key": "frame.dead_bands",
+   "value": 0,
+   "lo": null,
+   "hi": 0,
+   "bar": "A-3",
+   "P": false,
+   "pass": true,
+   "note": "tenths [] (0 = top); median detail 0.0328",
+   "label": "dead horizontal tenths"
+  },
+  {
+   "key": "frame.rest_share",
+   "value": 0.13239,
+   "lo": 0.3,
+   "hi": null,
+   "bar": "A-3",
+   "P": true,
+   "pass": false,
+   "note": "",
+   "label": "rest share (energy < 0.012)"
+  },
+  {
+   "key": "frame.detail_share",
+   "value": 0.55832,
+   "lo": null,
+   "hi": 0.4,
+   "bar": "A-3",
+   "P": true,
+   "pass": false,
+   "note": "",
+   "label": "detail share (energy > 0.030)"
+  },
+  {
+   "key": "frame.light_chroma_ratio",
+   "value": 1.65658,
+   "lo": 1.0,
+   "hi": null,
+   "bar": "A-2",
+   "P": false,
+   "pass": true,
+   "note": "light C 0.128, elsewhere C 0.077 (p99), estimated: brightest 0.5 % grown 6 px",
+   "label": "light chroma / rest of frame"
+  },
+  {
+   "key": "frame.focal_detail_ratio",
+   "value": null,
+   "lo": 1.2,
+   "hi": null,
+   "bar": "A-3",
+   "P": true,
+   "pass": null,
+   "note": "needs 'focal' and 'play' in a regions file",
+   "label": "detail on focal + play / frame"
+  },
+  {
+   "key": "frame.focal_dL_320",
+   "value": null,
+   "lo": 0.08,
+   "hi": null,
+   "bar": "A-4",
+   "P": true,
+   "pass": null,
+   "note": "needs 'focal' in a regions file (pool, Lale, story window)",
+   "label": "320 px: focal things read"
+  }
+ ],
+ "info": [
+  "L mean 0.303  p5 0.096  p98 0.655 · rows 0.56 0.53 0.35 0.27 0.28 0.23 0.22 0.22 0.19 0.19",
+  "columns 0.33 0.32 0.30 0.34 0.31 0.34 0.33 0.29 0.24 0.22 · median chroma of chromatic px 0.046"
+ ],
+ "panels": [
+  "the frame (letterbox cropped)",
+  "160 px and its five values (x3, nearest)",
+  "OKLab L histogram",
+  "row bands (red = dead) and column bands",
+  "chroma heat map (0..0.15)",
+  "hue of chromatic pixels; white = largest 30 deg band",
+  "detail density; blue tint = rest, bright = detail",
+  "regions: blue sky, yellow wall (regions file); red edge = dead band; green focal, white play, orange light",
+  "the frame at 320 px wide (x2, nearest)"
+ ],
+ "data": {
+  "mean_L": 0.30251,
+  "p5_L": 0.09612,
+  "p98_L": 0.65462,
+  "rows_L": [
+   0.55732,
+   0.52878,
+   0.34633,
+   0.26731,
+   0.2782,
+   0.2341,
+   0.21733,
+   0.21508,
+   0.18628,
+   0.19436
+  ],
+  "cols_L": [
+   0.3281,
+   0.32102,
+   0.29867,
+   0.34225,
+   0.30555,
+   0.3409,
+   0.33462,
+   0.28639,
+   0.24355,
+   0.22405
+  ],
+  "rows_detail": [
+   0.01332,
+   0.03269,
+   0.03533,
+   0.03774,
+   0.05093,
+   0.05139,
+   0.04613,
+   0.03989,
+   0.02979,
+   0.02144
+  ],
+  "median_detail": 0.03275,
+  "dead_tenths": [],
+  "hue_band": [
+   10,
+   40
+  ],
+  "hue_band_share": 0.49614,
+  "light_hue_bins": [
+   [
+    0,
+    1,
+    2,
+    9,
+    10,
+    11
+   ]
+  ],
+  "rest": 0.13239,
+  "detail": 0.55832,
+  "sky_L": 0.53763,
+  "sky_share": 0.02359,
+  "wall_L": 0.35326,
+  "regions": "regions file",
+  "letterbox": [
+   0,
+   1080
+  ],
+  "night": false,
+  "light_chroma_ratio": 1.65658,
+  "focal_320": {}
+ }
+}

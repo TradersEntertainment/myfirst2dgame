@@ -34,7 +34,7 @@ def piece(pid, name, pos, yaw=0.0, scale=1.0, unique=False):
         _SRC[pid] = dst.objects[0]
         ob = _SRC[pid]
         bpy.context.scene.collection.objects.link(ob)
-        grade_material(ob, *GRADE.get(pid, GRADE['default']))
+        grade_material(ob, **dict(GRADE['default'], **GRADE.get(pid, {})))
     else:
         ob = _SRC[pid].copy()
         bpy.context.scene.collection.objects.link(ob)
@@ -46,32 +46,133 @@ def piece(pid, name, pos, yaw=0.0, scale=1.0, unique=False):
     return ob
 
 
-# the generated albedo carries daylight (delit, but bright and saturated): (saturation, value) per piece
+# the generated albedo carries daylight (delit, but bright and saturated): saturation and value per piece.
+# Round 2 (the AD: "the generated look turns plasticky under our contrast"): normal maps at 0.3, roughness at
+# least 0.8, a low specular level; the cypress at 30 % of its texture contrast (a soft near-black silhouette,
+# not stacked plates); a lime skim over the upper half of his house's boulder base.
 GRADE = {
-    'default': (0.78, 0.7),
-    'env_olive_tree': (0.6, 0.38),
-    'env_cypress': (0.6, 0.45),
-    'env_house_cumba': (0.85, 0.8),
-    'sat_shop_clock': (0.7, 0.85),
-    'cmn_street_cat_loaf': (0.9, 0.8),
-    'v2_street_cat': (0.9, 0.8),
-    'env_moped': (0.85, 0.8),
+    'default': dict(sat=0.78, val=0.7, nrm=0.3, rmin=0.8, spec=0.2),
+    'env_olive_tree': dict(sat=0.6, val=0.34, contrast=0.6),
+    'env_cypress': dict(sat=0.5, val=0.3, contrast=0.3),
+    'env_house_cumba': dict(sat=0.85, val=0.8, spec=0.12, lime=(1.25, 2.7)),
+    'env_step_street': dict(spec=0.1),
+    'env_garden_gate': dict(sat=0.62, val=0.9, spec=0.1),     # the bougainvillea a dusty magenta
+    'sat_shop_clock': dict(sat=0.7, val=0.85, rmin=0.5),
+    'cmn_street_cat_loaf': dict(sat=0.9, val=0.8),
+    'v2_street_cat': dict(sat=0.9, val=0.8),
+    'env_moped': dict(sat=0.85, val=0.8, rmin=0.45, spec=0.4),
+    'env_lamp_post': dict(rmin=0.55, spec=0.35),
+    'env_wall_lantern_arm': dict(rmin=0.55, spec=0.35),
 }
 
 
-def grade_material(ob, sat, val):
+def _image_mean(img):
+    w, h = img.size
+    a = np.empty(w * h * 4, np.float32)
+    img.pixels.foreach_get(a)
+    return a.reshape(-1, 4)[::7, :3].mean(0)
+
+
+def grade_material(ob, sat, val, nrm=None, rmin=None, spec=None, contrast=1.0, lime=None):
     for m in ob.data.materials:
         if not m or not m.node_tree:
             continue
         nt = m.node_tree
         for n in list(nt.nodes):
-            if n.bl_idname == 'ShaderNodeBsdfPrincipled' and n.inputs['Base Color'].is_linked:
-                l = n.inputs['Base Color'].links[0]
-                hsv = nt.nodes.new('ShaderNodeHueSaturation')
-                hsv.inputs['Saturation'].default_value = sat
-                hsv.inputs['Value'].default_value = val
-                nt.links.new(l.from_socket, hsv.inputs['Color'])
-                nt.links.new(hsv.outputs['Color'], n.inputs['Base Color'])
+            if n.bl_idname == 'ShaderNodeNormalMap' and nrm is not None:
+                n.inputs['Strength'].default_value = nrm
+        for n in list(nt.nodes):
+            if n.bl_idname != 'ShaderNodeBsdfPrincipled':
+                continue
+            if spec is not None:
+                n.inputs['Specular IOR Level'].default_value = spec
+            if rmin is not None:
+                r = n.inputs['Roughness']
+                mx = nt.nodes.new('ShaderNodeMath')
+                mx.operation = 'MAXIMUM'
+                mx.inputs[1].default_value = rmin
+                if r.is_linked:
+                    nt.links.new(r.links[0].from_socket, mx.inputs[0])
+                else:
+                    mx.inputs[0].default_value = r.default_value
+                nt.links.new(mx.outputs[0], r)
+            if not n.inputs['Base Color'].is_linked:
+                continue
+            l = n.inputs['Base Color'].links[0]
+            src = l.from_socket
+            hsv = nt.nodes.new('ShaderNodeHueSaturation')
+            hsv.inputs['Saturation'].default_value = sat
+            hsv.inputs['Value'].default_value = val
+            nt.links.new(src, hsv.inputs['Color'])
+            col = hsv.outputs['Color']
+            if contrast < 1.0 and l.from_node.bl_idname == 'ShaderNodeTexImage' and l.from_node.image:
+                mean = _image_mean(l.from_node.image)
+                mc = nt.nodes.new('ShaderNodeHueSaturation')
+                mc.inputs['Saturation'].default_value = sat
+                mc.inputs['Value'].default_value = val
+                mc.inputs['Color'].default_value = (*[float(v) for v in mean], 1)
+                mix = nt.nodes.new('ShaderNodeMix')
+                mix.data_type = 'RGBA'
+                mix.inputs['Factor'].default_value = contrast
+                nt.links.new(mc.outputs['Color'], mix.inputs['A'])
+                nt.links.new(col, mix.inputs['B'])
+                col = mix.outputs['Result']
+            if lime:
+                col = _lime_skim(nt, src, col, lime)
+            nt.links.new(col, n.inputs['Base Color'])
+
+
+def _lime_skim(nt, tex_socket, col, band):
+    """A lime-mortar skim on grey stone between local heights band[0]..band[1] (not on painted wood: only
+    where the texel is unsaturated), broken by noise."""
+    tc = nt.nodes.new('ShaderNodeTexCoord')
+    sep = nt.nodes.new('ShaderNodeSeparateXYZ')
+    nt.links.new(tc.outputs['Object'], sep.inputs[0])
+    lo = nt.nodes.new('ShaderNodeMapRange')
+    lo.interpolation_type = 'SMOOTHSTEP'
+    lo.inputs['From Min'].default_value = band[0]
+    lo.inputs['From Max'].default_value = band[0] + 0.5
+    nt.links.new(sep.outputs['Z'], lo.inputs['Value'])
+    hi = nt.nodes.new('ShaderNodeMapRange')
+    hi.interpolation_type = 'SMOOTHSTEP'
+    hi.inputs['From Min'].default_value = band[1] + 0.05
+    hi.inputs['From Max'].default_value = band[1] - 0.1
+    nt.links.new(sep.outputs['Z'], hi.inputs['Value'])
+    hs = nt.nodes.new('ShaderNodeSeparateColor')
+    hs.mode = 'HSV'
+    nt.links.new(tex_socket, hs.inputs[0])
+    gs = nt.nodes.new('ShaderNodeMapRange')
+    gs.inputs['From Min'].default_value = 0.32
+    gs.inputs['From Max'].default_value = 0.18
+    nt.links.new(hs.outputs[1], gs.inputs['Value'])
+    nz = nt.nodes.new('ShaderNodeTexNoise')
+    nz.inputs['Scale'].default_value = 2.2
+    nz.inputs['Detail'].default_value = 6
+    nt.links.new(tc.outputs['Object'], nz.inputs['Vector'])
+    nm = nt.nodes.new('ShaderNodeMapRange')
+    nm.inputs['From Min'].default_value = 0.42
+    nm.inputs['From Max'].default_value = 0.56
+    nt.links.new(nz.outputs['Fac'], nm.inputs['Value'])
+    f = None
+    for s_ in (lo.outputs[0], hi.outputs[0], gs.outputs[0], nm.outputs[0]):
+        if f is None:
+            f = s_
+            continue
+        mm = nt.nodes.new('ShaderNodeMath')
+        mm.operation = 'MULTIPLY'
+        nt.links.new(f, mm.inputs[0])
+        nt.links.new(s_, mm.inputs[1])
+        f = mm.outputs[0]
+    k = nt.nodes.new('ShaderNodeMath')
+    k.operation = 'MULTIPLY'
+    k.inputs[1].default_value = 0.7
+    nt.links.new(f, k.inputs[0])
+    mix = nt.nodes.new('ShaderNodeMix')
+    mix.data_type = 'RGBA'
+    nt.links.new(k.outputs[0], mix.inputs['Factor'])
+    nt.links.new(col, mix.inputs['A'])
+    mix.inputs['B'].default_value = (*srgb('#A69F90'), 1)
+    return mix.outputs['Result']
 
 
 # ------------------------------------------------------------------------------------------------
@@ -404,15 +505,18 @@ def delete_faces(ob, mask):
     bm.free()
 
 
-def cut_window(ob, rect, depth=(0.015, 0.9), ny=-0.2):
+def cut_window(ob, rect, depth=(0.015, 0.9), ny=-0.2, dark=None):
     """Open a window in a facade piece: delete the faces whose centres lie inside rect (local x0, z0, x1, z1)
-    and behind the front plane (local y in depth). Returns the number of faces removed."""
+    and behind the front plane (local y in depth). dark: only faces whose painted texel is darker than this
+    (the panes), so that the frames and mullions stay. Returns the number of faces removed."""
     if not isinstance(ob.data, bpy.types.Mesh):
         return 0
     nr, ce = _face_arrays(ob.data)
     x0, z0, x1, z1 = rect
     m = ((ce[:, 0] > x0) & (ce[:, 0] < x1) & (ce[:, 2] > z0) & (ce[:, 2] < z1)
          & (ce[:, 1] > depth[0]) & (ce[:, 1] < depth[1]) & (nr[:, 1] < ny))
+    if dark is not None:
+        m &= face_colours(ob).max(1) < dark
     yl = float(np.median(ce[m, 1])) if m.any() else None
     delete_faces(ob, m)
     return int(m.sum()), yl
@@ -537,18 +641,20 @@ def terrain(name, mat, x=(-160, 160), z=(4.0, 400.0), height=None, nx=64, nz=60,
     return ob
 
 
-def leaves(name, n, xr, zr, y=0.012, seed=5, size=(0.07, 0.14)):
-    """Fallen plane leaves: small irregular cards lying on the cobbles."""
+def leaves(name, n, xr, zr, y=0.012, seed=5, size=(0.07, 0.14), night=False, clusters=None):
+    """Fallen plane leaves: small irregular cards lying on the cobbles. clusters: [(x, z, rx, rz, share)] --
+    that share of the leaves is gathered in those ellipses (against a kerb, a doorstep, a stair foot)."""
     rng = random.Random(seed)
     m = bpy.data.materials.new(name)
     nt, out = _nodes(m)
     bs = nt.nodes.new('ShaderNodeBsdfPrincipled')
     oi = nt.nodes.new('ShaderNodeObjectInfo')
     ramp = nt.nodes.new('ShaderNodeValToRGB')
-    ramp.color_ramp.elements[0].color = (*srgb('#8A5A26'), 1)
-    ramp.color_ramp.elements[1].color = (*srgb('#D69A3A'), 1)
+    cols = ('#5E5A52', '#9A968C', '#76706A') if night else ('#8A5A26', '#D69A3A', '#8E5A26')
+    ramp.color_ramp.elements[0].color = (*srgb(cols[0]), 1)
+    ramp.color_ramp.elements[1].color = (*srgb(cols[1]), 1)
     e = ramp.color_ramp.elements.new(0.5)
-    e.color = (*srgb('#8E5A26'), 1)
+    e.color = (*srgb(cols[2]), 1)
     nt.links.new(oi.outputs['Random'], ramp.inputs['Fac'])
     nt.links.new(ramp.outputs['Color'], bs.inputs['Base Color'])
     bs.inputs['Roughness'].default_value = 0.75
@@ -556,6 +662,14 @@ def leaves(name, n, xr, zr, y=0.012, seed=5, size=(0.07, 0.14)):
     bm = bmesh.new()
     for i in range(n):
         cx, cz = rng.uniform(*xr), rng.uniform(*zr)
+        if clusters:
+            u = rng.random()
+            for (qx, qz, rx, rz, share) in clusters:
+                if u < share:
+                    a_, r_ = rng.uniform(0, 6.283), rng.random() ** 0.7
+                    cx, cz = qx + rx * r_ * math.cos(a_), qz + rz * r_ * math.sin(a_)
+                    break
+                u -= share
         s = rng.uniform(*size)
         a = rng.uniform(0, 6.28)
         k = 5
@@ -633,8 +747,8 @@ def smoke(name, top_S, height=7.0, drift=1.6, width0=0.25, width1=1.3, density=0
     core = math_node('EXPONENT', math_node('MULTIPLY', q, -1.0))
     fade = math_node('SUBTRACT', 1.0, math_node('POWER', t, 0.9))
     nz = nt.nodes.new('ShaderNodeTexNoise')
-    nz.inputs['Scale'].default_value = 3.0
-    nz.inputs['Detail'].default_value = 4.0
+    nz.inputs['Scale'].default_value = 1.6
+    nz.inputs['Detail'].default_value = 2.0
     nz.inputs['Roughness'].default_value = 0.6
     nt.links.new(tc.outputs['Object'], nz.inputs['Vector'])
     nzm = math_node('POWER', math_node('MULTIPLY', nz.outputs['Fac'], 1.7), 1.3)
@@ -724,3 +838,129 @@ def far_windows(ob, name, seed=0, share=0.15, cell=0.9):
     o.data.polygons.foreach_set('material_index', mi)
     o.visible_shadow = False
     return o
+
+
+def mat_wet(name, rough=0.28, hexc='#1C1A18'):
+    """Standing water on cobbles: dark, a rough-ish glossy sheet (a mirror would show only the facades' foot
+    from a 2 m eye; at roughness ~0.3 the lantern and the lamp draw long streaks toward the camera)."""
+    m = bpy.data.materials.new(name)
+    nt, out = _nodes(m)
+    bs = nt.nodes.new('ShaderNodeBsdfPrincipled')
+    bs.inputs['Base Color'].default_value = (*srgb(hexc), 1)
+    bs.inputs['Roughness'].default_value = rough
+    bs.inputs['Specular IOR Level'].default_value = 0.5
+    tc = nt.nodes.new('ShaderNodeTexCoord')
+    nz = nt.nodes.new('ShaderNodeTexNoise')
+    nz.inputs['Scale'].default_value = 14.0
+    nt.links.new(tc.outputs['Object'], nz.inputs['Vector'])
+    bump = nt.nodes.new('ShaderNodeBump')
+    bump.inputs['Strength'].default_value = 0.08
+    nt.links.new(nz.outputs['Fac'], bump.inputs['Height'])
+    nt.links.new(bump.outputs['Normal'], bs.inputs['Normal'])
+    nt.links.new(bs.outputs[0], out.inputs['Surface'])
+    return m
+
+
+def wet_strip(name, xr, z_kerb, depth, mat, seed=3, n=90, y=0.006):
+    """A narrow puddle along the gutter: its back edge the kerb line, its front edge ragged."""
+    rng = random.Random(seed)
+    bm = bmesh.new()
+    xs = [xr[0] + (xr[1] - xr[0]) * i / n for i in range(n + 1)]
+    ph = [rng.uniform(0, 6.28) for _ in range(3)]
+    front = []
+    for i, x in enumerate(xs):
+        t = i / n
+        env = math.sin(math.pi * t) ** 0.6
+        d = depth * env * (0.65 + 0.2 * math.sin(x * 1.7 + ph[0]) + 0.15 * math.sin(x * 4.3 + ph[1])) + rng.uniform(-0.02, 0.02)
+        front.append(max(0.02, d))
+    vb = [bm.verts.new(S2B((x, y, z_kerb))) for x in xs]
+    vf = [bm.verts.new(S2B((x, y, z_kerb - d))) for x, d in zip(xs, front)]
+    for i in range(n):
+        bm.faces.new((vf[i], vf[i + 1], vb[i + 1], vb[i]))
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me)
+    bm.free()
+    ob = bpy.data.objects.new(name, me)
+    bpy.context.scene.collection.objects.link(ob)
+    me.materials.append(mat)
+    return ob
+
+
+def cable(name, a_S, b_S, sag, mat, r=0.008, n=40):
+    """A sagging electric / telephone cable (a catenary-ish parabola) between two S points."""
+    cu = bpy.data.curves.new(name, 'CURVE')
+    cu.dimensions = '3D'
+    cu.bevel_depth = r
+    cu.bevel_resolution = 2
+    sp = cu.splines.new('POLY')
+    sp.points.add(n)
+    for i in range(n + 1):
+        t = i / n
+        p = [a_S[k] + (b_S[k] - a_S[k]) * t for k in range(3)]
+        p[1] -= sag * 4 * t * (1 - t)
+        sp.points[i].co = (*S2B(p), 1.0)
+    ob = bpy.data.objects.new(name, cu)
+    bpy.context.scene.collection.objects.link(ob)
+    cu.materials.append(mat)
+    return ob
+
+
+def dish(name, cS, diameter=0.6, yaw=-25.0, tilt=28.0):
+    """A satellite dish of 2004 (offset reflector, an arm and the LNB) on a short wall bracket."""
+    m = mat_simple('dish', '#8E8A82', 0.7)
+    k = mat_simple('dish_arm', '#4A4844', 0.6)
+    bm = bmesh.new()
+    bmesh.ops.create_uvsphere(bm, u_segments=24, v_segments=8, radius=diameter / 2)
+    for v in bm.verts:
+        v.co.z = v.co.z * 0.18
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z > 0.0], context='VERTS')
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me)
+    bm.free()
+    ob = bpy.data.objects.new(name, me)
+    bpy.context.scene.collection.objects.link(ob)
+    me.materials.append(m)
+    # face the reflector south-up (toward the camera side, tilted to the sky)
+    ob.matrix_world = (Matrix.Translation(S2B(cS)) @ Matrix.Rotation(math.radians(yaw), 4, 'Z')
+                       @ Matrix.Rotation(math.radians(90 - tilt), 4, 'X'))
+    arm = box(name + '_arm', (cS[0], cS[1] - diameter * 0.1, cS[2] - 0.22), (0.03, 0.03, 0.45), k)
+    post = box(name + '_post', (cS[0], cS[1] - 0.25, cS[2] + 0.05), (0.04, 0.5, 0.04), k)
+    return ob
+
+
+def mat_plaster_plinth(name, hexc, plinth_hex, plinth_h, stain='#6B5E4E', scale=1.2):
+    """Lime plaster over a dark rubble plinth (world height below plinth_h)."""
+    m = mat_plaster(name, hexc, stain=stain, scale=scale)
+    nt = m.node_tree
+    bs = [n for n in nt.nodes if n.bl_idname == 'ShaderNodeBsdfPrincipled'][0]
+    src = bs.inputs['Base Color'].links[0].from_socket
+    geo = nt.nodes.new('ShaderNodeNewGeometry')
+    sep = nt.nodes.new('ShaderNodeSeparateXYZ')
+    nt.links.new(geo.outputs['Position'], sep.inputs[0])
+    nz = nt.nodes.new('ShaderNodeTexNoise')
+    nz.inputs['Scale'].default_value = 3.0
+    nt.links.new(geo.outputs['Position'], nz.inputs['Vector'])
+    ad = nt.nodes.new('ShaderNodeMath')
+    ad.operation = 'MULTIPLY_ADD'
+    nt.links.new(nz.outputs['Fac'], ad.inputs[0])
+    ad.inputs[1].default_value = 0.3
+    nt.links.new(sep.outputs['Z'], ad.inputs[2])
+    st = nt.nodes.new('ShaderNodeMath')
+    st.operation = 'LESS_THAN'
+    st.inputs[1].default_value = plinth_h + 0.15
+    nt.links.new(ad.outputs[0], st.inputs[0])
+    mix = nt.nodes.new('ShaderNodeMix')
+    mix.data_type = 'RGBA'
+    nt.links.new(st.outputs[0], mix.inputs['Factor'])
+    nt.links.new(src, mix.inputs['A'])
+    mix.inputs['B'].default_value = (*srgb(plinth_hex), 1)
+    nt.links.new(mix.outputs['Result'], bs.inputs['Base Color'])
+    return m
+
+
+def delete_below(ob, world_y_S):
+    """Delete the faces of a piece whose centre lies below a scene height (its ground poles)."""
+    nr, ce = _face_arrays(ob.data)
+    mw = np.asarray(ob.matrix_world)
+    wz = ce @ mw[2, :3] + mw[2, 3]
+    delete_faces(ob, wz < world_y_S)

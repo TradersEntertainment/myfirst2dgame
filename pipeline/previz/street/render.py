@@ -3,16 +3,24 @@
     python -m previz.street.render --light gurup --size 1920 --out ../previews/street/sokak_gurup.jpg
     python -m previz.street.render --light varis --size 1920 --out ../previews/street/sokak_varis.jpg
 
---light gurup : Friday 8 October 2004, 18:35; the sun (alt 1.1 deg, az 262) just behind the western
-                houses on the LEFT; the street in shadow, the high walls and the tower still pink.
+--light gurup : Friday 8 October 2004, 18:49; the true sun at alt -1.9 deg, az 264: just under the western
+                horizon on the LEFT; the street in cool shadow; only the tower's top and the two highest far
+                roofs keep a last pink rim (a linked light, an art decision); the left sky the warmest.
 --light varis : Thursday 7 October 2004, 05:17; the waning moon high in the east (upper RIGHT), the
                 first paleness low on the right; the town asleep: only the bakery and his lantern.
-Options: --samples N (times SUNTURN_RENDER_QUALITY), --size W (16:9), --exr path, --blend path, --no-render.
-Device from SUNTURN_RENDER_DEVICE (CPU default, 3 threads), see common.py. Output: the graded JPEG, and
-<out>.exr (linear, with depth) unless --exr is given.
+Options: --samples N (times SUNTURN_RENDER_QUALITY), --size W (16:9), --exr path, --blend path, --no-render,
+--post-only (re-grade the cached EXR).
+Device from SUNTURN_RENDER_DEVICE (CPU default, 3 threads), see common.py. Output: the graded JPEG, and the
+linear EXR (combined with alpha = the geometry, the sky is painted in post; depth) in
+pipeline/previz/street/_cache/exr/<name of --out>.exr unless --exr is given, with <that>.json beside it (the
+screen points post.py needs: the chimney, the lights). A fresh checkout first builds the git-ignored piece
+cache (decode + norm) by itself: that needs node on PATH (or SUNTURN_NODE) and the npm packages of
+tools/package.json (see the PC brief docs/handoff/briefs/street_pc_finals.md).
 """
 import argparse
+import json
 import math
+import subprocess
 import os
 import random
 import sys
@@ -26,26 +34,44 @@ from . import common as C
 # ------------------------------------------------------------------------------------------------
 LIGHTS = {
     'gurup': dict(
-        sky_strength=0.4,            # the street sits in the hill's shadow: less of the sky reaches it
-        sun_hex='#FF8F5E', sun_lux=2600.0, sun_angle=0.55,
-        occluder=(10.5, 0.14),        # western houses/hill: top height = a + b * z (S), at x = -120
-        exposure=1.0 / 260.0, sky_cam=0.35,
-        lamps_on=True, windows='dusk', lantern=True, smoke=True,
-        fog=dict(density=0.0028, start=24.0, hex='#C9A898', top_hex='#8E9AB0', level=0.8),
-        grade=dict(shadow='#2B2A3C', shadow_amt=0.12, high='#FFE9D2', high_amt=0.06, sat=0.95, contrast=1.06),
-        sky_tint=dict(low_left='#F79A6A', amt=0.85, top_hex='#6F80BC', top_amt=0.45, top_dark=0.55),
-        clouds=dict(seed=4, thr=0.8, amt=0.55, y=0.14, half=0.16, lit='#F6A386', shade='#7E7894', gain=1.15),
+        sky_strength=0.55,           # the true sky of 18:49 lights the street (the sun is under the horizon)
+        rim_hex='#FF7A62', rim_lux=3000.0, rim_angle=0.6, rim_dir=(262.0, 0.6),   # (az, alt): art decision
+        rim_receivers=('tower', 'l1_f', 'l1_a'),
+        exposure=1.0 / 150.0,
+        lamps_on=True, windows='dusk', lantern=True,
+        # aerial haze beyond z 10 (post.py): share at the first step and at the far town; toward the sky's low colour
+        haze=dict(d0=27.0, d1=35.0, first=0.5, far=0.72, d_far=230.0, to='sky', gain=0.45, desat=0.4, keep=0.6, soften=7.0),
+        grade=dict(shadow='#2B2A3C', shadow_amt=0.10, high='#FFE9D2', high_amt=0.05, sat=0.95, contrast=1.06),
+        # the painted sky (display sRGB): amber-rose low on the LEFT, a dusky violet-blue at the top right
+        sky_paint=dict(low_left='#F1A782', low_right='#B49AAE', top_left='#8E8BB4', top_right='#46507F',
+                       horizon_v=0.36, glow=1.0),
+        clouds=dict(seed=4, thr=0.8, amt=0.45, y=0.14, half=0.14, lit='#F7B08E', shade='#7A7393', gain=1.05),
+        reflect=dict(squash=9.0, amount=0.6, blur=(4.0, 1.0), ripple=2.5),
+        plume=dict(hex='#9C928C', lit='#D9B49A', alpha=0.45, rise_m=3.0, drift_m=0.9, width_m=(0.2, 1.0),
+                   level=0.62),
+        lane=dict(v0=0.885, amt=0.3),
     ),
     'varis': dict(
-        sky_strength=2.6,
-        moon_hex='#D6DCE6', moon_lux=0.12, moon_angle=0.52,
-        moon_art=(128.0, 48.0),     # (az, alt): the true moon stands at az 100, alt 57 (grazing on the fronts);
-                                    # turned 28 deg toward the camera so its silver reaches the walls
-        exposure=36.0, sky_cam=3.0, practical_scale=1.0 / 9000.0,
-        lamps_on=True, windows='dawn', lantern=True, smoke=False,
-        fog=dict(density=0.004, start=24.0, hex='#5B6A80', top_hex='#3A465A', level=0.8),
-        grade=dict(shadow='#1B2230', shadow_amt=0.08, high='#F2F4FF', high_amt=0.03, sat=0.8, contrast=1.06),
-        sky_tint=dict(low_right='#C4C2C6', amt=0.75, low_span=0.13, top_hex='#5E6E92', top_amt=0.25, top_dark=0.55),
+        sky_strength=1.5,
+        moon_hex='#D6DCE6', moon_lux=0.3, moon_angle=3.0,
+        moon_art=(128.0, 38.0),     # (az, alt): the true moon stands at az 100, alt 57 (grazing on the fronts);
+                                    # turned 28 deg toward the camera and lowered 19 deg, so its silver reaches
+                                    # the walls under the deep eaves (round 2)
+        exposure=18.0, practical_scale=1.0 / 9000.0,
+        lamps_on=True, windows='dawn', lantern=True,
+        haze=dict(d0=27.0, d1=35.0, first=0.68, far=0.88, d_far=230.0, to='#46526A', gain=1.0, soften=7.0, keep=0.7),
+        grade=dict(shadow='#141A26', shadow_amt=0.1, high='#F2F4FF', high_amt=0.03, sat=0.8, contrast=1.1),
+        stars=dict(n=150, seed=3, gain=0.5, x_fade=(0.45, 0.7)),
+        # the painted night: darkest at the upper left, the first paleness low on the RIGHT (steel-blue to a
+        # faint rose) behind the far roofs
+        sky_paint=dict(low_left='#1A2236', low_right='#2A3550', top_left='#070B16', top_right='#141C30',
+                       horizon_v=0.40, glow=1.2,
+                       pale=dict(x=(0.56, 1.0), v=(0.06, 0.26), steel='#8E9CB8', rose='#C4AAB4', amt=1.0)),
+        vignette=0.18,
+        reflect=dict(squash=12.0, amount=0.6, blur=(4.0, 1.0), ripple=2.5),
+        plume=dict(hex='#8D939E', lit='#D9BE98', alpha=0.45, rise_m=3.2, drift_m=0.25, width_m=(0.16, 0.8),
+                   level=2.2, from_below=True),
+        lane=dict(v0=0.885, amt=0.45),
     ),
 }
 
@@ -106,9 +132,12 @@ def build_scene(light, args):
         y = L.cap_top(x, z, y, PIECES_H[pid] * scale)
         B.piece(pid, 'far_%03d' % i, (x, y, z), yaw, scale)
     rng = random.Random(7)
+    for n in ('tower', 'cypress1', 'cypress2'):          # the silhouettes the haze must keep (post.py index 3)
+        if n in obs:
+            obs[n].pass_index = 3
     # ---- ground: cobbled lane, kerb and gutter, the terrace and the hill ------------------------------
-    cob = B.mat_cobble('cobble', 7.0, wet=(0.95, 1.45, 0.25))
-    g = B.quad('lane', [(-40, 0, -14), (40, 0, -14), (40, 0, 5.2), (-40, 0, 5.2)], cob)
+    cob = B.mat_cobble('cobble', 7.0)
+    g = B.quad('lane', [(-40, 0, -14), (40, 0, -14), (40, 0, 9.0), (-40, 0, 9.0)], cob)   # to the terrace wall: no gap
     kerb_m = B.mat_plaster('kerb', '#5E5850', stain='#38342E', scale=3.0)
     kr = random.Random(21)
     x = -40.0
@@ -119,26 +148,44 @@ def build_scene(light, args):
                   (ln - 0.03, 0.1, 0.22), kerb_m, rot_deg=kr.uniform(-1.5, 1.5))
         x += ln
     B.box('pavement', (0.0, 0.045, 2.1), (80, 0.09, 0.8), B.mat_cobble('pavecob', 9.0))
-    gut = B.mat_simple('gutter', '#262422', 0.06)
+    gut = B.mat_simple('gutter', '#262422', 0.5)
     B.box('gutter', (0.0, 0.004, 1.25), (80, 0.01, 0.34), gut)
-    for i, (px, pz, rx, rz) in enumerate(((-2.6, -1.2, 1.1, 0.35), (1.9, 0.3, 0.7, 0.22), (5.8, -3.0, 1.4, 0.45))):
-        B.puddle('puddle%d' % i, (px, pz), (rx, rz), gut, seed=i)
-    B.leaves('leaves', 260, (-11.0, 11.0), (-5.5, 1.0), seed=5, size=(0.08, 0.16))
-    B.leaves('leaves_gutter', 340, (-11.0, 11.0), (0.95, 1.5), y=0.016, seed=6, size=(0.08, 0.15))
-    B.leaves('leaves_tree', 160, (5.5, 10.0), (-4.0, -1.0), seed=7, size=(0.09, 0.17))
-    B.leaves('leaves_kerb', 160, (-11.0, 11.0), (1.45, 2.45), y=0.125, seed=9)
+    # round 2: ONE wet line along the gutter under his house and the lamp (x 450-1150 px): standing water at
+    # roughness 0.28 draws the lantern's and the lamp's streaks toward the camera
+    wet = B.wet_strip('wet_gutter', (-4.9, 1.9), 1.5, 3.2, B.mat_wet('wet'), seed=3)   # ~25 px tall at 1080: the lane is foreshortened
+    wet.pass_index = 7                    # post.py paints the wet line's reflection inside this mask
+    pud = B.puddle('puddle_front', (-2.6, -5.0), (1.35, 0.85), B.mat_wet('wet'), seed=4)
+    pud.pass_index = 7
+    # round 2: about 30 % of the leaves, gathered against the kerb, the doorsteps and the stair's foot
+    LV = dict(night=(light == 'varis'))
+    B.leaves('leaves', 40, (-11.0, 11.0), (-5.0, 1.0), seed=5, size=(0.08, 0.15), **LV)
+    B.leaves('leaves_gutter', 120, (-11.0, 11.0), (1.0, 1.5), y=0.016, seed=6, size=(0.08, 0.14),
+             clusters=[(-4.6, 1.42, 0.9, 0.08, 0.25), (2.1, 1.42, 0.8, 0.08, 0.25), (6.4, 1.42, 1.2, 0.08, 0.2)], **LV)
+    B.leaves('leaves_kerb', 110, (-11.0, 11.0), (1.75, 2.45), y=0.095, seed=9, size=(0.07, 0.13),
+             clusters=[(-4.05, 2.3, 0.45, 0.12, 0.35), (2.1, 2.3, 1.2, 0.15, 0.35), (-9.0, 2.2, 1.2, 0.2, 0.15)], **LV)
     crate_m = B.mat_simple('crate', '#7A5A3A', 0.8)
     fruit = ['#B5702C', '#8E2A22', '#B19A4C']           # oranges, pomegranates, quinces (muted by the dusk)
     for i, (cx, cy) in enumerate(((6.55, 0.0), (7.05, 0.0), (6.8, 0.31))):
         B.box('crate%d' % i, (cx, 0.12 + cy + 0.15, 2.05), (0.46, 0.3, 0.34), crate_m)
         B.produce('fruit%d' % i, (cx, 0.12 + cy + 0.3, 2.05), (0.42, 0.3), fruit[i], seed=i)
-    hill_m = B.mat_plaster('hill', '#4E4A3A', stain='#262A1E', scale=0.6)
-    B.terrain('hill', hill_m, height=L.ground_y, z=(4.6, 820.0), nx=96, nz=90)
+    hill_m = B.mat_plaster('hill', '#4B443C', stain='#29241F', scale=0.6)     # grey-brown: never green
+    B.terrain('hill', hill_m, height=L.ground_y, z=(8.45, 820.0), nx=96, nz=90)   # starts on the terrace wall's top
     ridge_m = B.mat_simple('ridge', '#2F3430', 0.95)
     B.ridge('mountain', L.ridge_y, 720.0, ridge_m)
     # fill walls that close the gaps between generated pieces (nothing may read as a cut)
     wall_a = B.mat_plaster('fillwall', '#CFC3AE', stain='#8C7E68', scale=1.2)
-    B.box('terrace_wall', (0.0, 1.55, 8.4), (80, 3.1, 0.4), B.mat_plaster('terrace', '#9C9282', stain='#5E5648', scale=0.6))
+    # round 2: lime plaster over a dark rubble plinth (the voronoi stones read as a tile wall)
+    tw_m = B.mat_plaster_plinth('terrace_plaster', '#9A8E7C', '#3E3832', 0.75, stain='#5E5244')
+    B.box('terrace_wall', (0.0, 1.55, 8.4), (80, 3.1, 0.4), tw_m)
+    # the stair's left pier (a lumpy, carved-looking blob in the piece) -> the piece's own plain right wall,
+    # mirrored onto the left (a mirrored copy of the piece keeps only that wall)
+    st = obs['steps']
+    nr_, ce_ = B._face_arrays(st.data)
+    B.delete_faces(st, ce_[:, 0] < -1.55)
+    pl, (px_, py_, pz_), pyaw, psc = [e for e in L.PIECES if e[0] == 'steps'][0][1:]
+    mir = B.piece(pl, 'steps_left_wall', (px_, py_, pz_), pyaw, (-psc[0], psc[1], psc[2]), unique=True)
+    nr_, ce_ = B._face_arrays(mir.data)
+    B.delete_faces(mir, ce_[:, 0] < 1.55)
     # ---- fixtures on the facades -------------------------------------------------------------------
     fz = L.FRONT_Z
     fx = {}
@@ -146,11 +193,24 @@ def build_scene(light, args):
     fx['clock'] = B.piece('sat_shop_clock', 'shopclock', (-4.65, 2.55, fz - 0.08), 0, 1.0)
     fx['sign'] = B.piece('env_shop_sign', 'sign', (4.95, 3.25, fz - 0.35), 0, 1.0)
     fx['bell'] = B.piece('env_bell_bracket', 'bell', (-6.35, 2.75, fz - 0.15), 0, 1.0)
-    fx['awning'] = B.piece('env_awning_arm', 'awning', (8.15, 1.6, fz - 0.55), 0, (1.1, 0.6, 1.25))
-    fx['shut_c'] = B.piece('env_shutters_pair', 'shutters_closed', (5.78, 5.3, fz - 0.06), 0, (0.9, 1.0, 1.0))
+    obs['stone'] = obs['grocer']        # (round 2: the stone house left the frame; its television moved here)
+    # round 2: the awning without its ground poles (all below 2.3 m), tilted out so it reads as an awning
+    aw = B.piece('env_awning_arm', 'awning', (8.15, 1.75, fz - 0.05), 0, (1.1, 1.0, 1.05), unique=True)
+    B.delete_below(aw, 2.3)
+    co_ = np.empty(len(aw.data.vertices) * 3, np.float32)
+    aw.data.vertices.foreach_get('co', co_)
+    co_ = co_.reshape(-1, 3)
+    piv = aw.matrix_world @ Vector((0.0, float(co_[:, 1].max()), float(co_[:, 2].max())))
+    aw.matrix_world = Matrix.Translation(piv) @ Matrix.Rotation(math.radians(-14.0), 4, 'X') @ Matrix.Translation(-piv) @ aw.matrix_world
+    fx['awning'] = aw
     fx['shut_o1'] = B.piece('env_shutters_pair', 'shutters_open_l', (-5.1, 4.4, fz - 0.06), 0, (0.5, 1.0, 0.86))
     fx['shut_o2'] = B.piece('env_shutters_pair', 'shutters_open_r', (-3.5, 4.4, fz - 0.06), 0, (0.5, 1.0, 0.86))
     B.piece('cmn_street_cat_loaf', 'cat_loaf', (-1.6, 0.62, fz - 0.15), 180, 1.0)
+    # 2004 western Turkey: two sagging cables across the street from his eave to the grocer, one dish
+    wire = B.mat_simple('wire', '#141312', 0.6)
+    B.cable('cable_a', (-5.9, 5.55, 2.2), (5.4, 6.35, 2.3), 0.55, wire)
+    B.cable('cable_b', (-2.6, 6.05, 2.25), (8.6, 5.95, 2.35), 0.42, wire, r=0.006)
+    B.dish('dish', (8.35, 5.75, 2.05), diameter=0.55, yaw=-62.0, tilt=38.0)     # on the grocer's upper balcony
     # ---- lights ---------------------------------------------------------------------------------
     sky = skyworld.build(light)
     w = bpy.data.worlds.new('sky')
@@ -162,38 +222,31 @@ def build_scene(light, args):
     out = nt.nodes.new('ShaderNodeOutputWorld')
     env = nt.nodes.new('ShaderNodeTexEnvironment')
     env.image = bpy.data.images.load(sky, check_existing=True)
-    bgc = nt.nodes.new('ShaderNodeBackground')
     bgl = nt.nodes.new('ShaderNodeBackground')
     bgl.inputs['Strength'].default_value = Lx['sky_strength']
-    bgc.inputs['Strength'].default_value = Lx.get('sky_cam', 1.0)
-    nt.links.new(env.outputs['Color'], bgc.inputs['Color'])
     nt.links.new(env.outputs['Color'], bgl.inputs['Color'])
-    lp = nt.nodes.new('ShaderNodeLightPath')
-    mx = nt.nodes.new('ShaderNodeMixShader')
-    nt.links.new(lp.outputs['Is Camera Ray'], mx.inputs['Fac'])
-    nt.links.new(bgl.outputs[0], mx.inputs[1])
-    nt.links.new(bgc.outputs[0], mx.inputs[2])
-    nt.links.new(mx.outputs[0], out.inputs['Surface'])
+    nt.links.new(bgl.outputs[0], out.inputs['Surface'])
+    # round 2: the camera does not see the sky texture (film transparent): post.py paints the sky behind the
+    # geometry's alpha, so its gradient is a decision, not a side effect of the model
+    sc.render.film_transparent = True
     facts = skyworld.facts(light)
     if light == 'gurup':
-        sun = facts['sun']['scene']
-        ld = bpy.data.lights.new('sun', 'SUN')
-        ld.energy = Lx['sun_lux']
-        ld.color = srgb(Lx['sun_hex'])
-        ld.angle = math.radians(Lx['sun_angle'])
-        so = bpy.data.objects.new('sun', ld)
+        # the sun is 1.9 deg under the horizon: nothing in the street sees it. A last pink rim from the LEFT on
+        # the tower's top and the two highest far roofs only (light linking): an art decision
+        az, alt = (math.radians(v) for v in Lx['rim_dir'])
+        d = Vector((math.sin(az) * math.cos(alt), math.cos(az) * math.cos(alt), math.sin(alt))).normalized()
+        ld = bpy.data.lights.new('rim_sun', 'SUN')
+        ld.energy = Lx['rim_lux']
+        ld.color = srgb(Lx['rim_hex'])
+        ld.angle = math.radians(Lx['rim_angle'])
+        so = bpy.data.objects.new('rim_sun', ld)
         sc.collection.objects.link(so)
-        d = Vector((sun[0], sun[2], sun[1])).normalized()
         so.rotation_euler = (-d).to_track_quat('-Z', 'Y').to_euler()
-        a, b = Lx['occluder']
-        occ_m = B.mat_simple('occluder', '#202020', 1.0)
-        zs = [-80, 0, 100, 250, 450]
-        for i in range(len(zs) - 1):
-            z0, z1 = zs[i], zs[i + 1]
-            o = B.quad('west_houses_%d' % i, [(-120, -5, z0), (-120, -5, z1), (-120, a + b * z1, z1), (-120, a + b * z0, z0)], occ_m)
-            o.visible_camera = False
-            o.visible_diffuse = False
-            o.visible_glossy = False
+        rc = bpy.data.collections.new('rim_receivers')
+        for n in Lx['rim_receivers']:
+            if n in obs:
+                rc.objects.link(obs[n])
+        so.light_linking.receiver_collection = rc
     else:
         moon = facts['moon']['scene']
         if Lx.get('moon_art'):
@@ -223,7 +276,8 @@ def build_scene(light, args):
                             mm = l.from_node
                             if mm.bl_idname == 'ShaderNodeMath':
                                 mm.inputs[1].default_value *= k
-    camera(bpy, Vector)
+    cam_ob = camera(bpy, Vector)
+    sc['street_meta'] = json.dumps(screen_meta(sc, cam_ob, B, Lx))
     # ---- render settings ------------------------------------------------------------------------
     sc.cycles.samples = C.samples(args.samples)
     sc.cycles.use_adaptive_sampling = True
@@ -245,9 +299,11 @@ def build_scene(light, args):
     sc.view_settings.view_transform = 'Standard'
     vl = sc.view_layers[0]
     vl.use_pass_z = True
+    vl.use_pass_object_index = True
     st = sc.render.image_settings
     st.media_type = 'MULTI_LAYER_IMAGE'
     st.file_format = 'OPEN_EXR_MULTILAYER'
+    st.color_mode = 'RGBA'
     st.exr_codec = 'NONE'
     st.color_depth = '32'
     return sc
@@ -273,6 +329,8 @@ def windows_and_lamps(bpy, B, L, obs, fx, Lx, light):
 
     def cut(obname, rect_local):
         ob = obs[obname]
+        if len(rect_local) == 5 and rect_local[4] == 'panes':  # only the painted-dark panes: mullions stay
+            return B.cut_window(ob, rect_local[:4], dark=0.2)
         if len(rect_local) == 5 and rect_local[4] == 'bay':   # the pane stands in front of the main front plane
             return B.cut_window(ob, rect_local[:4], depth=(-1.6, -0.05))
         if len(rect_local) == 5:                                # flush with the front (a rolling shutter)
@@ -289,18 +347,20 @@ def windows_and_lamps(bpy, B, L, obs, fx, Lx, light):
     if dusk:
         wins += [
             ('cumba', (-1.78, 3.78, -0.82, 5.02), '#E8C9A0', dict(hex='#FFB466', watts=14000), ('r', 0.35, '#E9D7B8'), 0.0),
-            ('grocer', (-1.15, 0.45, 2.3, 1.75, 'flush'), '#D9DED8', None, None, 0.0),       # shutter half up: the shop
+            ('grocer', (-1.15, 0.45, 2.3, 1.75, 'flush'), '#8E968C', None, None, 0.0),       # shutter half up: the shop
             ('cumba', (0.82, 3.68, 1.62, 5.02, 'bay'), '#E6C08E', dict(hex='#FFA858', watts=12000), ('l', 0.3, '#E2CDB0'), 0.0),
-            ('stone', (1.55, 4.25, 2.55, 5.85), '#3A4660', None, ('l', 0.3, '#B9C4D8'), 0.0),   # television
-            ('teahouse', (-2.95, 0.35, 2.95, 3.35), '#D6B58C', dict(hex='#FFC27A', watts=22000), None, 0.0),
+            ('stone', (-2.15, 4.35, -1.05, 6.1), '#3A4660', None, ('l', 0.3, '#B9C4D8'), 0.0),   # television above the shop
+            ('teahouse', (-2.95, 0.35, 2.95, 3.35), '#C9A57C', dict(hex='#FFB870', watts=9000), None, 0.1),
         ]
     wins += [
-        ('bakery', (-1.45, 0.92, -0.42, 2.25), '#EBD3A8', dict(hex='#FFC680', watts=16000), None, 0.45),
-        ('bakery', (0.58, 0.92, 1.55, 2.25), '#EBD3A8', dict(hex='#FFC680', watts=16000), None, 0.45),
+        ('bakery', (-1.45, 0.92, -0.42, 2.25), '#EBD3A8', dict(hex='#FFC680', watts=16000), None, 0.22),
+        ('bakery', (0.58, 0.92, 1.55, 2.25), '#EBD3A8', dict(hex='#FFC680', watts=16000), None, 0.22),
     ]
     for k, (obn, rect, wall, li, curt, frost) in enumerate(wins):
         n, yl = cut(obn, rect)
         rect = rect[:4]
+        if obn == 'grocer' and dusk:
+            rect = (-1.85,) + tuple(rect[1:])      # the room also spans the opened door (no inner wall behind it)
         ob = obs[obn]
         print('[street] window %s %s: %d faces cut, pane y %s' % (obn, rect, n, yl), flush=True)
         # S rectangle of the opening
@@ -311,42 +371,74 @@ def windows_and_lamps(bpy, B, L, obs, fx, Lx, light):
         zf = (ob.matrix_world @ Vector((0, yl, 0))).y + 0.1 if yl is not None else az + 0.12
         free = free_depth(bpy, B, (x0, y0, x1, y1), zf)
         if obn == 'grocer':
-            # the shop: deep, shelves of tins and crates, a cold fluorescent tube on the ceiling
-            objs = B.room('shop', (x0, y0, x1, y1, zf), (0.5, free), wall, None, None, shelf=True, seed=11)
+            # round 2: the blank grey door panel beside the shutter is opened too: the lit shop shows through it
+            nd, _ = B.cut_window(ob, (-1.85, 0.45, -1.15, 2.4), depth=(-0.4, 0.9))
+            print('[street] grocer door: %d faces cut' % nd, flush=True)
+            # the shop: deep, shelves of tins and crates, a cold green-white tube on the ceiling (~4500 K, a
+            # little green: the evening-only marker) whose light spills a pale rectangle onto the crates
+            objs = B.room('shop', (x0, y0, x1, y1 + 0.65, zf), (0.85, free), wall, None, None, shelf=True, seed=11)
             sh = B.mat_simple('shop_shelf', '#6E6A5E', 0.6)
-            for j in range(3):
-                B.box('shop_shelf_%d' % j, ((x0 + x1) / 2, y0 + 0.35 + j * 0.45, zf + free - 0.2), (x1 - x0 + 0.6, 0.03, 0.35), sh)
-                for q in range(int((x1 - x0) / 0.22)):
-                    c = rng_choice(['#B33A2A', '#E0C14A', '#3C6E9A', '#D8D2C4', '#6E8A3A'], k * 100 + j * 10 + q)
-                    B.box('tin_%d_%d' % (j, q), (x0 - 0.2 + q * 0.23, y0 + 0.45 + j * 0.45, zf + free - 0.2),
+            for j in range(4):
+                B.box('shop_shelf_%d' % j, ((x0 + x1) / 2 - 0.4, y0 + 0.35 + j * 0.45, zf + free - 0.2), (x1 - x0 + 1.5, 0.03, 0.35), sh)
+                for q in range(int((x1 - x0 + 1.2) / 0.22)):
+                    c = rng_choice(['#6E4A3E', '#8A7C52', '#4E5A64', '#8E897E', '#5C6648'], k * 100 + j * 10 + q)
+                    B.box('tin_%d_%d' % (j, q), (x0 - 0.95 + q * 0.23, y0 + 0.45 + j * 0.45, zf + free - 0.2),
                           (0.14, 0.18, 0.14), B.mat_simple('tin_' + c, c, 0.45))
-            tube = B.box('fluo', ((x0 + x1) / 2, y1 + 0.55, zf + free * 0.45), (1.3, 0.04, 0.04), B.mat_emit('fluo', '#E8F4FF', 900.0))
+            tube = B.box('fluo', ((x0 + x1) / 2, y1 + 0.3, zf + free * 0.35), (1.3, 0.04, 0.04), B.mat_emit('fluo', '#EEF6DC', 700.0))
             ld = bpy.data.lights.new('fluo_area', 'AREA')
             ld.shape = 'RECTANGLE'
             ld.size, ld.size_y = 1.3, 0.1
-            ld.energy = 30000.0
-            ld.color = srgb('#D8ECFF')
+            ld.energy = 9000.0
+            ld.color = srgb('#E2F0CC')
             lo = bpy.data.objects.new('fluo_area', ld)
             bpy.context.scene.collection.objects.link(lo)
-            lo.location = B.S2B(((x0 + x1) / 2, y1 + 0.5, zf + free * 0.45))
+            lo.location = B.S2B(((x0 + x1) / 2, y1 + 0.25, zf + free * 0.35))
             lo.rotation_euler = (0, 0, 0)            # area lights face -Z (down) by default
+            # the spill out of the opening: the tube's light seen from the pavement (faces the street, downward)
+            ld = bpy.data.lights.new('fluo_spill', 'AREA')
+            ld.shape = 'RECTANGLE'
+            ld.size, ld.size_y = (x1 - x0) * 0.9, 0.3
+            ld.energy = 2000.0
+            ld.color = srgb('#E2F0CC')
+            lo = bpy.data.objects.new('fluo_spill', ld)
+            bpy.context.scene.collection.objects.link(lo)
+            lo.location = B.S2B(((x0 + x1) / 2, y1 - 0.1, zf + 0.15))
+            lo.rotation_euler = (math.radians(-50), 0, 0)
             continue
         if wall == '#3A4660':
             objs = B.room('tv', (x0, y0, x1, y1, zf), (0.35, free), '#8C8A86', None, curt, shelf=False, seed=k)
+            # round 2: no lit panel: a dim blue that rakes up over the ceiling and the curtain's edge from a
+            # screen low and out of sight beside the window
             ld = bpy.data.lights.new('tv', 'AREA')
-            ld.size = 0.5
-            ld.energy = 2500.0
-            ld.color = srgb('#6E9CFF')
+            ld.size = 0.4
+            ld.energy = 220.0
+            ld.color = srgb('#6A8BD6')
             lo = bpy.data.objects.new('tv', ld)
             bpy.context.scene.collection.objects.link(lo)
-            lo.location = B.S2B(((x0 + x1) / 2 + 0.2, y0 + 0.3, zf + free * 0.8))
-            lo.rotation_euler = (math.radians(90), 0, 0)   # facing the window (toward -Y in Blender)
+            lo.location = B.S2B((x0 - 0.15, y0 - 0.35, zf + min(free, 1.2) * 0.5))
+            lo.rotation_euler = (math.radians(165), math.radians(-25), 0)   # faces up and toward the window
             continue
         if li:
             li = dict(li, zfrac=min(0.5, 0.45 * free) / max(free, 0.3))
         objs = B.room('room%d' % k, (x0, y0, x1, y1, zf), (0.35, free), wall, li, curt, shelf=True, seed=k)
         if obn == 'teahouse':
-            # the kahvehane: tables and chair backs against the light, a hanging lamp
+            # the kahvehane: tables and chair backs against the light; one bare hanging bulb (the room's light);
+            # a tulip tea glass on the nearest table, a silhouette against the room
+            bx = x1 - 0.9          # the visible (right) end of the row of glazed doors
+            by = y1 + 0.35
+            bz = zf + min(free, 2.0) * 0.45
+            B.box('tea_bulb', (bx, by, bz), (0.07, 0.09, 0.07), B.mat_emit('tea_bulb', '#FFD49A', 900.0))
+            B.box('tea_flex', (bx, (by + y1 + 0.69) / 2, bz), (0.01, y1 + 0.69 - by, 0.01), B.mat_simple('flex', '#1A1612', 0.7))
+            lampo = [o for o in objs if o.type == 'LIGHT']
+            if lampo:
+                lampo[0].location = B.S2B((bx, by - 0.08, bz))
+                lampo[0].data.shadow_soft_size = 0.04
+            gl_m = B.mat_simple('tea_glass', '#3A1E0E', 0.2)
+            for q, gx in enumerate((x1 - 1.55, x1 - 0.55)):
+                B.box('tea_cup%d' % q, (gx, y0 + 0.81, zf + 0.42), (0.055, 0.1, 0.055), gl_m)
+                B.box('tea_saucer%d' % q, (gx, y0 + 0.755, zf + 0.42), (0.11, 0.012, 0.11), B.mat_simple('saucer', '#D8D2C6', 0.4))
+                B.box('tea_tabn%d' % q, (gx + 0.1, y0 + 0.74, zf + 0.42), (0.5, 0.03, 0.4), B.mat_simple('tea_furn', '#3A2A1E', 0.7))
+                B.box('tea_legn%d' % q, (gx + 0.1, y0 + 0.37, zf + 0.42), (0.05, 0.74, 0.05), B.mat_simple('tea_furn', '#3A2A1E', 0.7))
             dark = B.mat_simple('tea_furn', '#3A2A1E', 0.7)
             for q in range(7):
                 cx = x0 + 0.4 + q * (x1 - x0 - 0.8) / 6
@@ -355,9 +447,9 @@ def windows_and_lamps(bpy, B, L, obs, fx, Lx, light):
                 B.box('tea_chair%d' % q, (cx + 0.38, y0 + 0.62, zf + free * 0.38), (0.4, 0.04, 0.04), dark)
                 B.box('tea_chairb%d' % q, (cx + 0.38, y0 + 0.75, zf + free * 0.38), (0.42, 0.5, 0.03), dark)
         if frost > 0:
-            gm = B.mat_glass('steam%d' % k, frost=frost, steam_nits=45.0)
+            gm = B.mat_glass('steam%d' % k, frost=frost, steam_nits=12.0)
             B.quad('pane%d' % k, [(x0, y0, zf - 0.06), (x1, y0, zf - 0.06), (x1, y1, zf - 0.06), (x0, y1, zf - 0.06)], gm)
-        elif obn != 'teahouse':
+        else:
             gm = B.mat_glass('glass%d' % k)
             B.quad('pane%d' % k, [(x0, y0, zf - 0.06), (x1, y0, zf - 0.06), (x1, y1, zf - 0.06), (x0, y1, zf - 0.06)], gm)
     # ---- the lamp post: its painted panes become glowing glass, a flame inside ---------------------------
@@ -365,11 +457,18 @@ def windows_and_lamps(bpy, B, L, obs, fx, Lx, light):
     gl = B.glow_panes(lamp_ob, (-0.3, -0.3, 3.3, 0.3, 0.3, 3.95), 'lamp_panes')
     if gl is not None:
         gl.data.materials.clear()
-        gl.data.materials.append(B.mat_emit('lamp_glass', '#FFC46E', 450.0 if dusk else 0.0))
+        gl.data.materials.append(B.mat_emit('lamp_glass', '#FFA650', 55.0 if dusk else 0.0))
         gl.visible_shadow = False
     lx, ly, lz = lamp_ob.matrix_world.translation.x, lamp_ob.matrix_world.translation.z, lamp_ob.matrix_world.translation.y
     if dusk:
-        lamp('lamp_light', (lx, ly + 3.62, lz), 14000.0, '#FFB25C', 0.06)
+        lo = lamp('lamp_light', (lx, ly + 3.62, lz), 3400.0, '#FFA650', 0.06)     # third after lantern and bakery
+        # round 2: the lamp no longer floods his bay (the lantern is that house's light): light linking
+        ex = bpy.data.collections.new('lamp_receivers')
+        ex.objects.link(obs['cumba'])
+        ex.objects.link(lamp_ob)          # its own iron next to the flame burned to white (head peak <= 200)
+        lo.light_linking.receiver_collection = ex
+        for co in ex.collection_objects:
+            co.light_linking.link_state = 'EXCLUDE'
         lamp_ob.visible_shadow = False      # the head is a closed mesh: its flame must reach the street
     else:
         lamp('lamp_light', (lx, ly + 3.62, lz), 0.0, '#FFB25C', 0.06)   # asleep: the post is not lit at 05:17
@@ -381,7 +480,7 @@ def windows_and_lamps(bpy, B, L, obs, fx, Lx, light):
         gl.data.materials.append(B.mat_emit('lantern_glass', '#FFB860', 380.0))
         gl.visible_shadow = False
     p = lan.matrix_world @ Vector((0.24, -0.12, -0.12))
-    lamp('lantern_light', (p.x, p.z, p.y), 2300.0 if dusk else 1800.0, '#FFA94D', 0.04)
+    lamp('lantern_light', (p.x, p.z, p.y), 2600.0 if dusk else 1100.0, '#FFA94D', 0.04)
     # ---- tiny lit windows in the far town by dusk (dark painted window texels, a few cells lit)
     if dusk:
         for k, n in enumerate(L.FAR_LIT):
@@ -395,12 +494,27 @@ def windows_and_lamps(bpy, B, L, obs, fx, Lx, light):
     top = co[co[:, 2].argmax()]
     tw = bk.matrix_world @ Vector((float(top[0]), float(top[1]), float(top[2])))
     print('[street] chimney top S', round(tw.x, 2), round(tw.z, 2), round(tw.y, 2), flush=True)
-    if Lx.get('smoke'):
-        B.smoke('smoke', (tw.x, tw.z + 0.05, tw.y), height=4.6, drift=1.4, density=1.2, hexc='#B8B4B6')
-    else:
-        B.smoke('steam', (tw.x, tw.z + 0.05, tw.y), height=4.0, drift=0.3, density=2.0, hexc='#D0D4DC')
+    # round 2: no smoke volume (grainy at any sample count): post.py paints a soft plume from this point
+    bpy.context.scene['street_chimney_S'] = (tw.x, tw.z + 0.05, tw.y)
     # ---- dials with OUR hands at 5:17 -----------------------------------------------------------------
     dial(bpy, B, obs['tower'], centre_local=(0.05, 9.2), r_cover=0.5, r_hand=0.75, scale=1.0)
+
+
+def screen_meta(sc, cam_ob, B, Lx):
+    """Screen points post.py needs (fractions of the frame, v from the TOP): the chimney's mouth, how many
+    frame heights one metre is there (for the painted plume)."""
+    from bpy_extras.object_utils import world_to_camera_view
+    bpy_ctx = __import__('bpy').context
+    bpy_ctx.view_layer.update()
+    out = {}
+    ch = sc.get('street_chimney_S')
+    if ch:
+        ch = tuple(ch)
+        a = world_to_camera_view(sc, cam_ob, B.S2B(ch))
+        b = world_to_camera_view(sc, cam_ob, B.S2B((ch[0], ch[1] + 1.0, ch[2])))
+        out['chimney'] = [float(a.x), float(1.0 - a.y)]
+        out['metre_v'] = float(b.y - a.y)
+    return out
 
 
 def free_depth(bpy, B, rect, zf, most=3.2):
@@ -448,6 +562,7 @@ def dial(bpy, B, ob, centre_local, r_cover, r_hand, scale=1.0):
     disc = bpy.data.objects.new('dial_disc', me)
     bpy.context.scene.collection.objects.link(disc)
     disc.matrix_world = mw @ Matrix.Translation((cx, yf - 0.015, cz)) @ Matrix.Rotation(math.radians(90), 4, 'X')
+    disc.pass_index = ob.pass_index
     me.materials.append(enamel)
     for name, ang, length, width, dy in (('hour', (5 + 17 / 60) * 30, 0.48 * r_hand, 0.11 * r_hand, -0.03),
                                          ('minute', 17 * 6, 0.92 * r_hand, 0.045 * r_hand, -0.045)):
@@ -465,10 +580,30 @@ def dial(bpy, B, ob, centre_local, r_cover, r_hand, scale=1.0):
         o = bpy.data.objects.new('hand_' + name, me)
         bpy.context.scene.collection.objects.link(o)
         o.matrix_world = mw.copy()
+        o.pass_index = ob.pass_index          # hazed like the tower it belongs to
         me.materials.append(iron)
 
 
 # ------------------------------------------------------------------------------------------------
+def ensure_pieces():
+    """A fresh checkout has no _cache (git-ignored): decode and normalise the pieces first, each in its own
+    process (decode needs node and the npm packages of tools/package.json; norm needs bpy)."""
+    from . import pieces as P
+    need = [pid for pid in P.SOURCES if not os.path.exists(os.path.join(C.CACHE, 'norm', pid + '.blend'))]
+    if not need:
+        return
+    print('[street] %d pieces are not in the cache yet: decode + norm first' % len(need), flush=True)
+    for step in ('decode', 'norm'):
+        cmd = [sys.executable, '-m', 'previz.street.pieces', step] + need
+        print('[street] running', ' '.join(cmd[1:]), flush=True)
+        r = subprocess.run(cmd, cwd=C.PIPE)
+        if r.returncode != 0:
+            sys.exit('[street] "%s" failed. By hand, from pipeline/:\n  python -m previz.street.pieces decode\n'
+                     '  python -m previz.street.pieces norm\n(decode needs node on PATH or SUNTURN_NODE, and '
+                     'SUNTURN_TRIPO_TOOLS pointing to a folder where "npm install" ran with '
+                     'previz/street/tools/package.json; see docs/handoff/briefs/street_pc_finals.md)' % step)
+
+
 def main():
     argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
     ap = argparse.ArgumentParser()
@@ -489,9 +624,12 @@ def main():
     os.makedirs(os.path.dirname(out), exist_ok=True)
     t0 = time.time()
     if not args.post_only:
+        ensure_pieces()
         import bpy
         sc = build_scene(args.light, args)
         sc.render.filepath = exr
+        with open(exr + '.json', 'w', encoding='utf-8', newline='\n') as f:
+            f.write(sc['street_meta'])
         if args.blend:
             bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(args.blend))
         if args.no_render:
@@ -500,7 +638,11 @@ def main():
         bpy.ops.render.render(write_still=True)
         print('[street] rendered in %.0f s' % (time.time() - t0), flush=True)
     from . import post
-    post.grade(exr, out, args.light, LIGHTS[args.light])
+    meta = {}
+    if os.path.exists(exr + '.json'):
+        with open(exr + '.json', encoding='utf-8') as f:
+            meta = json.load(f)
+    post.grade(exr, out, args.light, LIGHTS[args.light], meta)
     print('[street] wrote', out, flush=True)
 
 

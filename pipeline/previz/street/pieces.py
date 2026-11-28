@@ -74,12 +74,16 @@ def dec_path(pid):
 def decode(ids):
     os.makedirs(C.DEC, exist_ok=True)
     node = os.environ.get('SUNTURN_NODE', 'node')
+    env = dict(os.environ)
+    local = os.path.join(C.HERE, 'tools')
+    if 'SUNTURN_TRIPO_TOOLS' not in env and os.path.isdir(os.path.join(local, 'node_modules')):
+        env['SUNTURN_TRIPO_TOOLS'] = local        # 'npm install --prefix previz/street/tools' was run here
     args = []
     for pid in ids:
         if not os.path.exists(dec_path(pid)):
             args += [src_path(pid), dec_path(pid)]
     for i in range(0, len(args), 12):
-        subprocess.run([node, C.DECODER] + args[i:i + 12], check=True, cwd=C.CACHE)
+        subprocess.run([node, C.DECODER] + args[i:i + 12], check=True, cwd=C.CACHE, env=env)
     print('decoded', len(args) // 2, 'of', len(ids))
 
 
@@ -240,7 +244,7 @@ def norm(ids):
                 img.pack()
         bpy.ops.wm.save_as_mainfile(filepath=os.path.join(ndir, pid + '.blend'), compress=False)
         print('norm', pid, e['bbox_after_m'], flush=True)
-    with open(C.PIECES_JSON, 'w', encoding='utf-8') as f:
+    with open(C.PIECES_JSON, 'w', encoding='utf-8', newline='\n') as f:     # LF on Windows too (tracked file)
         json.dump(P, f, indent=1, ensure_ascii=False)
 
 

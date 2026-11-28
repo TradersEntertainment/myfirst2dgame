@@ -4,6 +4,8 @@
 
 The camera looks NORTH (azimuth 0): scene +X = east (screen right), scene +Z = north.
 Lights: 'gurup' = Friday 8 Oct 2004, the dusk; 'varis' = Thursday 7 Oct 2004 05:17, the arrival.
+Round 2: the dusk is 18:49 (true sun alt -1.9 deg, az 263.7: just under the western horizon, as the brief
+intends; at the brief's 18:35 the true sun still stood at +1.1 deg and the frame read as late afternoon).
 The sun disk is clamped out of the texture (the street's sun is a lamp of our own, so that the
 houses to the west can shade it); everything else is the sky model's radiance in nits.
 """
@@ -16,13 +18,14 @@ import numpy as np
 from . import common as C
 
 MOMENTS = {
-    'gurup': ('2004-10-08', '18:35'),
+    'gurup': ('2004-10-08', '18:49'),
     'varis': ('2004-10-07', '05:17'),
 }
 
 
 def sky_path(light):
-    return os.path.join(C.CACHE, 'sky', light + '.hdr')
+    d, t = MOMENTS[light]
+    return os.path.join(C.CACHE, 'sky', '%s_%s%s.hdr' % (light, d.replace('-', ''), t.replace(':', '')))
 
 
 def facts(light):
