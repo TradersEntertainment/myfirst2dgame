@@ -1262,3 +1262,23 @@ dynamically; she must feel alive.
   jury gate, on sheets of chained play.
 - The background does not stop (round K2 on the PC tonight; step three of §34 after it), but the character goes
   first from here on: no build is called better for its street alone.
+
+## 40. The owner chooses to see "Ters Lale" (2026-11-28, 21:15 UTC)
+
+He asked "tripoyla karakteri çizmiş miydin" (had you drawn the character with the generator?). Answered plainly:
+the realistic candidates of rounds 1 and 2 are generated figures (two finalists); the four surreal directions are
+our own code-built studies; none of them is in the build, whose figure is a mannequin of boxes. Shown the
+directions sheet again (labelled as a target picture), he wrote: **"ters lale görelim bi"**.
+- **Decision:** the heroine's direction is Ters Lale (the inverted tulip: her grandfather's coat gathered at the
+  waist, opening like a bell when she runs), until he says otherwise after seeing her. The character lead's
+  combination (Ters Lale's body, Boya's face, Serbest's shadow: `docs/design/character/SURREAL.md`) stays the
+  design intent; the strangers' 4.3 of 10 for the code-built study ("rubbery legs and hands") is why the whole
+  figure now goes to the generator, whose hand he trusts.
+- **Sent to the first helper:** `docs/handoff/briefs/lale_ters_pc.md` with
+  `docs/design/character/lale_ters_gen.json` (three whole figures in an A-pose, one rig on the best, a sheet
+  `previews/character/ters_lale_tripo.jpg`; at most 12 calls). It spends credits: his approval, typed in that
+  session, for this round and for the street kit's second round (asked for in one sentence).
+- **Where it leads:** pass L's procedural skeleton (running now, under the jury of 8) is built to drive a real
+  figure. When a generated Ters Lale exists and he accepts her: her mesh on that skeleton in the engine (a skinned
+  import and a bone map; the shell already has a skeletal test path), her bell coat and braid on the spring chains,
+  and the same jury on HER motion sheets. Pass M ("the breath") follows on her, not on boxes, if she is ready.

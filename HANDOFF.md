@@ -647,6 +647,17 @@ files (`D:\Gundondu_Arsiv\`; their links expire 2026-11-28 ~20:30 UTC), then `m0
   copy, `gate.sh --head`, merge by hash, push; send the clips to the owner (he can watch motion); PC round L;
   then pass M ("the breath": the feel lab's phase C: links, vault, ember ribbon) under the same jury gate.
 
+- **21:15 UTC: the owner chose to SEE "Ters Lale"** (`DIRECTOR_NOTES.md` §40). Sent to the FIRST helper
+  (`session_01KvFQytNkJcHtABVGxQo5dK`): `docs/handoff/briefs/lale_ters_pc.md` + `lale_ters_gen.json` (three whole
+  generated figures, one rig, the sheet `previews/character/ters_lale_tripo.jpg`; at most 12 calls). **It waits for
+  his approval typed in that session** (the same session still waits for the street kit's second round; it was
+  asked to give him one sentence for both). Signal: `previews/character/ters_lale_tripo.jpg` on the branch. When
+  it is there: LOOK at it, show him (labelled: a generated figure, not yet in the build), and plan "Ters Lale wears
+  the living body" (skinned import, bone map onto pass L's skeleton, coat and braid on the spring chains).
+  **Three things run now:** workflow `sunturn-living-body` (task `woifq8527`, run `wf_ce1cd468-b6c`; resume with its
+  script path and run id if a restart cuts it), PC round K2 (second helper), and the first helper waiting for his
+  word.
+
 ## 3. State of the work
 
 ### Finished and verified here
