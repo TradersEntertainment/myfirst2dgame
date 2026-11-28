@@ -74,6 +74,22 @@ Sunturn/Content/Sunturn/Data/version.json
 pipeline/_explore/**/_big/
 ```
 
+**Before the M0 packaging round — independent of the LFS migration, the director does this now (2026-11-28 review).**
+`version.json` is **already tracked** (another session's snapshot committed it as `0.1.0+4fe3a85.dirty`); a `.gitignore` line
+alone leaves a tracked file tracked, and `Paketle.bat` rewrites it on the PC, so GitHub Desktop would show a local change and
+refuse or conflict on the next pull. Untrack it in the same commit as its ignore line (two state-changing git commands;
+agents do not run them):
+
+```
+git rm --cached Sunturn/Content/Sunturn/Data/version.json
+printf '%s\n' '# written by tools/version.py before every cook (Paketle.bat)' 'Sunturn/Content/Sunturn/Data/version.json' >> .gitignore
+git add .gitignore && git commit -m "Untrack the generated version.json (written by Paketle.bat on the PC)"
+```
+
+After that, the file stays on disk and nothing reads a committed copy: the shell does not read it yet (M1), the gate's
+`tree_complete.py` already skips it, and `tools/version.py` ignores it when deciding `.dirty`. The `.gitignore` block above then
+loses its `version.json` lines.
+
 **Caution for the migration package:** `.ttf` files are read at runtime from `Content/Sunturn/Data/fonts/` (staged loose).
 With LFS, a clone without LFS gets pointer files and the HUD silently loses its fonts; the helper must confirm GitHub Desktop
 fetched real files (size > 1 kB) before building. The CI workflow must check out with `lfs: true`.

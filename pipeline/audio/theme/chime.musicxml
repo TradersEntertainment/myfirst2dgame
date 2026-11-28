@@ -45,6 +45,10 @@
     <measure number="8">
       <note><pitch><step>D</step><alter>-0.019</alter><octave>3</octave></pitch><duration>6</duration><type>half</type><dot/><lyric><text>Yegâh -1.9c</text></lyric></note>
       <note><pitch><step>D</step><alter>-0.019</alter><octave>3</octave></pitch><duration>6</duration><type>half</type><dot/><lyric><text>Yegâh -1.9c</text></lyric></note>
+    </measure>
+    <measure number="9">
+      <note><pitch><step>D</step><alter>-0.019</alter><octave>3</octave></pitch><duration>6</duration><type>half</type><dot/><lyric><text>Yegâh -1.9c</text></lyric></note>
+      <note><rest/><duration>6</duration><type>half</type><dot/></note>
     <barline location="right"><bar-style>light-heavy</bar-style></barline></measure>
   </part>
 </score-partwise>

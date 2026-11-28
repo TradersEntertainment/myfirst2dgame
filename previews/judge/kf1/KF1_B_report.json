@@ -1,0 +1,257 @@
+{
+ "title": "Frame report · KF1_B.jpg",
+ "subtitle": "1920x1080, letterbox rows 138..942 cropped · analysed at 960x402 · night frame",
+ "pass": false,
+ "checks": [
+  {
+   "key": "frame.mean_L_night",
+   "value": 0.27946,
+   "lo": 0.2,
+   "hi": 0.26,
+   "bar": "A-4",
+   "P": false,
+   "pass": false,
+   "note": "",
+   "label": "frame mean L"
+  },
+  {
+   "key": "frame.p5_L_night",
+   "value": 0.15634,
+   "lo": 0.06,
+   "hi": null,
+   "bar": "A-4",
+   "P": false,
+   "pass": true,
+   "note": "",
+   "label": "darkest 5 % L"
+  },
+  {
+   "key": "frame.hue_band_share",
+   "value": 0.98916,
+   "lo": null,
+   "hi": 0.85,
+   "bar": "A-2",
+   "P": false,
+   "pass": false,
+   "note": "h 253-283 of chromatic px (C > 0.03: 94.7 % of frame)",
+   "label": "largest 30 deg hue band"
+  },
+  {
+   "key": "frame.light_hues_night",
+   "value": 1,
+   "lo": 2,
+   "hi": null,
+   "bar": "A-2",
+   "P": true,
+   "pass": false,
+   "note": "bins 240-300",
+   "label": "light hues >= 1.5 % each"
+  },
+  {
+   "key": "frame.sky_minus_wall_L",
+   "value": 0.03351,
+   "lo": null,
+   "hi": -0.04,
+   "bar": "A-3",
+   "P": false,
+   "pass": false,
+   "note": "sky 0.334 (14 % of frame) wall 0.300, regions file",
+   "label": "sky L - wall L"
+  },
+  {
+   "key": "frame.dead_bands",
+   "value": 0,
+   "lo": null,
+   "hi": 0,
+   "bar": "A-3",
+   "P": false,
+   "pass": true,
+   "note": "tenths [] (0 = top); median detail 0.0138",
+   "label": "dead horizontal tenths"
+  },
+  {
+   "key": "frame.rest_share",
+   "value": 0.4272,
+   "lo": 0.3,
+   "hi": null,
+   "bar": "A-3",
+   "P": true,
+   "pass": true,
+   "note": "",
+   "label": "rest share (energy < 0.012)"
+  },
+  {
+   "key": "frame.detail_share",
+   "value": 0.09698,
+   "lo": null,
+   "hi": 0.4,
+   "bar": "A-3",
+   "P": true,
+   "pass": true,
+   "note": "",
+   "label": "detail share (energy > 0.030)"
+  },
+  {
+   "key": "frame.light_chroma_ratio",
+   "value": 1.19969,
+   "lo": 1.0,
+   "hi": null,
+   "bar": "A-2",
+   "P": false,
+   "pass": true,
+   "note": "light C 0.091, elsewhere C 0.076 (p99), regions file",
+   "label": "light chroma / rest of frame"
+  },
+  {
+   "key": "frame.focal_detail_ratio",
+   "value": 1.63338,
+   "lo": 1.2,
+   "hi": null,
+   "bar": "A-3",
+   "P": true,
+   "pass": true,
+   "note": "mean energy 0.0284 there, 0.0174 frame (12 % of frame)",
+   "label": "detail on focal + play / frame"
+  },
+  {
+   "key": "frame.focal_dL_320",
+   "value": 0.72638,
+   "lo": 0.08,
+   "hi": null,
+   "bar": "A-4",
+   "P": true,
+   "pass": true,
+   "note": "bright; ring L 0.225, region p10 0.228 p90 0.951, Weber 3.24",
+   "label": "320 px: pool dL to its ring"
+  },
+  {
+   "key": "frame.focal_dL_320",
+   "value": 0.07164,
+   "lo": 0.08,
+   "hi": null,
+   "bar": "A-4",
+   "P": true,
+   "pass": false,
+   "note": "dark; ring L 0.201, region p10 0.129 p90 0.670, Weber 0.36",
+   "label": "320 px: lale dL to its ring"
+  },
+  {
+   "key": "frame.focal_dL_320",
+   "value": 0.12996,
+   "lo": 0.08,
+   "hi": null,
+   "bar": "A-4",
+   "P": true,
+   "pass": true,
+   "note": "dark; ring L 0.279, region p10 0.149 p90 0.222, Weber 0.47",
+   "label": "320 px: story_window dL to its ring"
+  }
+ ],
+ "info": [
+  "L mean 0.279  p5 0.156  p98 0.370 · rows 0.31 0.32 0.31 0.29 0.26 0.25 0.24 0.29 0.32 0.20",
+  "columns 0.30 0.30 0.30 0.30 0.25 0.28 0.27 0.26 0.28 0.26 · median chroma of chromatic px 0.060"
+ ],
+ "panels": [
+  "the frame (letterbox cropped)",
+  "160 px and its five values (x3, nearest)",
+  "OKLab L histogram",
+  "row bands (red = dead) and column bands",
+  "chroma heat map (0..0.15)",
+  "hue of chromatic pixels; white = largest 30 deg band",
+  "detail density; blue tint = rest, bright = detail",
+  "regions: blue sky, yellow wall (regions file); red edge = dead band; green focal, white play, orange light",
+  "the frame at 320 px wide (x2, nearest)"
+ ],
+ "data": {
+  "mean_L": 0.27946,
+  "p5_L": 0.15634,
+  "p98_L": 0.36974,
+  "rows_L": [
+   0.3115,
+   0.3226,
+   0.31084,
+   0.29006,
+   0.26088,
+   0.24539,
+   0.23909,
+   0.29239,
+   0.31661,
+   0.20342
+  ],
+  "cols_L": [
+   0.29866,
+   0.29901,
+   0.30474,
+   0.30387,
+   0.24737,
+   0.27648,
+   0.27188,
+   0.2592,
+   0.27694,
+   0.2565
+  ],
+  "rows_detail": [
+   0.00773,
+   0.00677,
+   0.00981,
+   0.01174,
+   0.01627,
+   0.01788,
+   0.02117,
+   0.03076,
+   0.03267,
+   0.01945
+  ],
+  "median_detail": 0.01376,
+  "dead_tenths": [],
+  "hue_band": [
+   253,
+   283
+  ],
+  "hue_band_share": 0.98916,
+  "light_hue_bins": [
+   [
+    8,
+    9
+   ]
+  ],
+  "rest": 0.4272,
+  "detail": 0.09698,
+  "sky_L": 0.33351,
+  "sky_share": 0.14459,
+  "wall_L": 0.3,
+  "regions": "regions file",
+  "letterbox": [
+   138,
+   942
+  ],
+  "night": true,
+  "light_chroma_ratio": 1.19969,
+  "focal_320": {
+   "pool": {
+    "dL": 0.72638,
+    "polarity": "bright",
+    "weber": 3.2351,
+    "ring_L": 0.22453,
+    "p10": 0.22803,
+    "p90": 0.95091
+   },
+   "lale": {
+    "dL": 0.07164,
+    "polarity": "dark",
+    "weber": 0.35686,
+    "ring_L": 0.20076,
+    "p10": 0.12912,
+    "p90": 0.66992
+   },
+   "story_window": {
+    "dL": 0.12996,
+    "polarity": "dark",
+    "weber": 0.46593,
+    "ring_L": 0.27892,
+    "p10": 0.14896,
+    "p90": 0.2222
+   }
+  }
+ }
+}

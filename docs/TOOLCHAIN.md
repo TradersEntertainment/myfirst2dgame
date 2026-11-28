@@ -15,7 +15,7 @@
 > 3. Visual Studio Installer'da Visual Studio **2022** için "Güncelle" (Update) çıkarsa da basmayın.
 >    (Bilgisayarda Visual Studio 2026 da var; Unreal 5.8 onunla sorun çıkarıyor. 2022'de kalıyoruz.)
 >
-> Yardımcı oturum bunu bir sonraki turda kontrol edip bize yazacak (`m0_pc_round.md` §1).
+> Yardımcı oturum bunu bir sonraki turda kontrol edip bize yazacak (`m0a_archive_pc_round.md` §1).
 
 *English: do not press Update in the Epic Games Launcher or the Visual Studio Installer until version 1; turn
 off Auto-Update on the 5.8 engine tile (Library → 5.8 ▾ → untick Auto-Update). Any upgrade is a costed
@@ -32,7 +32,7 @@ ue_version            = 5.8.4
 ue_changelist         = 58902052
 ue_install_dir        = D:\Epic Games\UE_5.8
 ue_auto_update        = off
-msvc_toolset          = 14.44.35207
+msvc_toolset          = 14.44.35207    # the MSVC FOLDER name in parentheses on UBT's line "Using Visual Studio 14.44.35230 toolchain (...\MSVC\14.44.35207)", not the 14.44.35230 before it
 visual_studio         = 17.14.*
 windows_sdk           = 10.0.*
 gpu_driver            = *
@@ -48,7 +48,7 @@ technology-production P13 is where a driver change shows up first.)
 | Unreal Engine | **5.8.4**, changelist 58902052 (compatible 55116800), `++UE5+Release-5.8`, launcher build | PC REPORT §2 (round 1) | frozen until version 1; no source build (technology-production §7) |
 | Engine folder | `D:\Epic Games\UE_5.8` | PC REPORT §2 | `Derle.bat`, `Oyna.bat`, `Paketle.bat` find it through the launcher's list |
 | Visual Studio | **2022 17.14.45**, MSVC **14.44.35207** | HANDOFF §2 | VS 2026 (18.12.1, MSVC 14.52) is installed beside it; UE 5.8 must keep picking 14.44 (check `UnrealBuildTool` log line "Using Visual Studio 2022 14.44…") |
-| Windows SDK | not recorded | — | the helper reports it in `m0_pc_round.md` §1 |
+| Windows SDK | not recorded | — | the helper reports it in `m0a_archive_pc_round.md` §1 |
 | GPU / driver | RTX 3090; driver not recorded | HANDOFF §2 | reported each round from now on |
 | Renderer | DX12, SM6 (and SM5), software Lumen, VSM, TSR | `Sunturn/Config/DefaultEngine.ini` | pinned in config, not by the launcher |
 | Blender on the PC (render farm) | must equal the Linux bpy below (5.3.x) | `pc_render_farm.md` | the farm brief installs bpy into a venv; same minor version or renders differ |

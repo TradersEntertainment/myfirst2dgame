@@ -5,7 +5,7 @@
  "checks": [
   {
    "key": "motion.foot_drift_loop_mm",
-   "value": 7.4,
+   "value": 11.2,
    "lo": null,
    "hi": 5,
    "bar": "M-1",
@@ -33,7 +33,7 @@
    "bar": "M-2",
    "P": false,
    "pass": false,
-   "note": "hand_l into strike_overhead at 6.28 s (7 changes)",
+   "note": "hand_l into strike_overhead at 6.28 s (7 changes); raw max step 435.7 mm",
    "label": "worst pop at a clip change, body (mm)"
   },
   {
@@ -99,8 +99,294 @@
    "bar": "M-5",
    "P": false,
    "pass": false,
-   "note": "braid 2, coat_fl 161, coat_fr 75, coat_br 19",
+   "note": "whole dump; braid 2, coat_fl 161, coat_fr 75, coat_br 19",
    "label": "chain tips inside the body (frames x tips)"
+  },
+  {
+   "key": "motion.penetrations",
+   "value": 104,
+   "lo": null,
+   "hi": 0,
+   "bar": "M-5",
+   "P": false,
+   "pass": false,
+   "note": "coat_fl 59, coat_fr 45",
+   "label": "  of which in 2.30-3.90 s"
+  },
+  {
+   "key": "motion.penetrations",
+   "value": 81,
+   "lo": null,
+   "hi": 0,
+   "bar": "M-5",
+   "P": false,
+   "pass": false,
+   "note": "braid 2, coat_fl 55, coat_fr 9, coat_br 15",
+   "label": "  of which in 3.90-4.95 s"
+  },
+  {
+   "key": "motion.spring_freq_err",
+   "value": 0.45433,
+   "lo": null,
+   "hi": 0.15,
+   "bar": "M-5",
+   "P": false,
+   "pass": false,
+   "note": "0.491 Hz vs design 0.900 (zero crossings, half periods [0.584, 1.453] s; extrema say 0.632)",
+   "label": "braid frequency error"
+  },
+  {
+   "key": "motion.settle_half_swings",
+   "value": 2,
+   "lo": null,
+   "hi": 3,
+   "bar": "M-5",
+   "P": false,
+   "pass": true,
+   "note": "first swing 35.4 deg",
+   "label": "braid half swings to settle"
+  },
+  {
+   "key": "motion.residual_deg",
+   "value": 10.65505,
+   "lo": null,
+   "hi": 2.0,
+   "bar": "M-5",
+   "P": false,
+   "pass": false,
+   "note": "",
+   "label": "braid residual 1 s after stop (deg)"
+  },
+  {
+   "key": "motion.spring_freq_err",
+   "value": 0.00092,
+   "lo": null,
+   "hi": 0.15,
+   "bar": "M-5",
+   "P": false,
+   "pass": true,
+   "note": "2.198 Hz vs design 2.200 (zero crossings, half periods [0.379, 0.183, 0.214, 0.212, 0.233, 0.214, 0.243, 0.208] s; extrema say 1.765)",
+   "label": "strand_l frequency error"
+  },
+  {
+   "key": "motion.settle_half_swings",
+   "value": 6,
+   "lo": null,
+   "hi": 3,
+   "bar": "M-5",
+   "P": false,
+   "pass": false,
+   "note": "first swing 42.8 deg",
+   "label": "strand_l half swings to settle"
+  },
+  {
+   "key": "motion.residual_deg",
+   "value": 6.87235,
+   "lo": null,
+   "hi": 2.0,
+   "bar": "M-5",
+   "P": false,
+   "pass": false,
+   "note": "",
+   "label": "strand_l residual 1 s after stop (deg)"
+  },
+  {
+   "key": "motion.spring_freq_err",
+   "value": 0.00223,
+   "lo": null,
+   "hi": 0.15,
+   "bar": "M-5",
+   "P": false,
+   "pass": true,
+   "note": "2.195 Hz vs design 2.200 (zero crossings, half periods [0.382, 0.181, 0.217, 0.208, 0.237, 0.208, 0.248, 0.207] s; extrema say 1.739)",
+   "label": "strand_r frequency error"
+  },
+  {
+   "key": "motion.settle_half_swings",
+   "value": 6,
+   "lo": null,
+   "hi": 3,
+   "bar": "M-5",
+   "P": false,
+   "pass": false,
+   "note": "first swing 43.7 deg",
+   "label": "strand_r half swings to settle"
+  },
+  {
+   "key": "motion.residual_deg",
+   "value": 6.49049,
+   "lo": null,
+   "hi": 2.0,
+   "bar": "M-5",
+   "P": false,
+   "pass": false,
+   "note": "",
+   "label": "strand_r residual 1 s after stop (deg)"
+  },
+  {
+   "key": "motion.spring_freq_err",
+   "value": 0.12454,
+   "lo": null,
+   "hi": 0.15,
+   "bar": "M-5",
+   "P": false,
+   "pass": true,
+   "note": "0.870 Hz vs design 0.994 (zero crossings, half periods [0.575] s; extrema say -)",
+   "label": "bag frequency error"
+  },
+  {
+   "key": "motion.settle_half_swings",
+   "value": 1,
+   "lo": null,
+   "hi": 3,
+   "bar": "M-5",
+   "P": false,
+   "pass": true,
+   "note": "first swing 32.4 deg",
+   "label": "bag half swings to settle"
+  },
+  {
+   "key": "motion.residual_deg",
+   "value": 0.32788,
+   "lo": null,
+   "hi": 2.0,
+   "bar": "M-5",
+   "P": false,
+   "pass": true,
+   "note": "",
+   "label": "bag residual 1 s after stop (deg)"
+  },
+  {
+   "key": "motion.spring_freq_err",
+   "value": null,
+   "lo": null,
+   "hi": 0.15,
+   "bar": "M-5",
+   "P": false,
+   "pass": null,
+   "note": "no swing through rest after the stop (fewer than two crossings): over-damped or creeping",
+   "label": "coat_fl frequency error"
+  },
+  {
+   "key": "motion.settle_half_swings",
+   "value": 1,
+   "lo": null,
+   "hi": 3,
+   "bar": "M-5",
+   "P": false,
+   "pass": true,
+   "note": "first swing 50.8 deg",
+   "label": "coat_fl half swings to settle"
+  },
+  {
+   "key": "motion.residual_deg",
+   "value": 22.01783,
+   "lo": null,
+   "hi": 2.0,
+   "bar": "M-5",
+   "P": false,
+   "pass": false,
+   "note": "",
+   "label": "coat_fl residual 1 s after stop (deg)"
+  },
+  {
+   "key": "motion.spring_freq_err",
+   "value": null,
+   "lo": null,
+   "hi": 0.15,
+   "bar": "M-5",
+   "P": false,
+   "pass": null,
+   "note": "no swing through rest after the stop (fewer than two crossings): over-damped or creeping",
+   "label": "coat_bl frequency error"
+  },
+  {
+   "key": "motion.settle_half_swings",
+   "value": 1,
+   "lo": null,
+   "hi": 3,
+   "bar": "M-5",
+   "P": false,
+   "pass": true,
+   "note": "first swing 53.5 deg",
+   "label": "coat_bl half swings to settle"
+  },
+  {
+   "key": "motion.residual_deg",
+   "value": 16.93593,
+   "lo": null,
+   "hi": 2.0,
+   "bar": "M-5",
+   "P": false,
+   "pass": false,
+   "note": "",
+   "label": "coat_bl residual 1 s after stop (deg)"
+  },
+  {
+   "key": "motion.spring_freq_err",
+   "value": null,
+   "lo": null,
+   "hi": 0.15,
+   "bar": "M-5",
+   "P": false,
+   "pass": null,
+   "note": "no swing through rest after the stop (fewer than two crossings): over-damped or creeping",
+   "label": "coat_fr frequency error"
+  },
+  {
+   "key": "motion.settle_half_swings",
+   "value": 1,
+   "lo": null,
+   "hi": 3,
+   "bar": "M-5",
+   "P": false,
+   "pass": true,
+   "note": "first swing 52.2 deg",
+   "label": "coat_fr half swings to settle"
+  },
+  {
+   "key": "motion.residual_deg",
+   "value": 21.53863,
+   "lo": null,
+   "hi": 2.0,
+   "bar": "M-5",
+   "P": false,
+   "pass": false,
+   "note": "",
+   "label": "coat_fr residual 1 s after stop (deg)"
+  },
+  {
+   "key": "motion.spring_freq_err",
+   "value": null,
+   "lo": null,
+   "hi": 0.15,
+   "bar": "M-5",
+   "P": false,
+   "pass": null,
+   "note": "no swing through rest after the stop (fewer than two crossings): over-damped or creeping",
+   "label": "coat_br frequency error"
+  },
+  {
+   "key": "motion.settle_half_swings",
+   "value": 1,
+   "lo": null,
+   "hi": 3,
+   "bar": "M-5",
+   "P": false,
+   "pass": true,
+   "note": "first swing 53.3 deg",
+   "label": "coat_br half swings to settle"
+  },
+  {
+   "key": "motion.residual_deg",
+   "value": 13.74493,
+   "lo": null,
+   "hi": 2.0,
+   "bar": "M-5",
+   "P": false,
+   "pass": false,
+   "note": "",
+   "label": "coat_br residual 1 s after stop (deg)"
   }
  ],
  "info": [],
@@ -124,9 +410,9 @@
    {
     "foot": "l",
     "t0": 1.54167,
-    "t1": 2.0,
+    "t1": 2.01667,
     "clip": "walk",
-    "drift_mm": 7.4,
+    "drift_mm": 11.2,
     "transition": false
    },
    {
@@ -180,9 +466,9 @@
    {
     "foot": "r",
     "t0": 1.05833,
-    "t1": 1.46667,
+    "t1": 1.48333,
     "clip": "walk",
-    "drift_mm": 24.9,
+    "drift_mm": 28.7,
     "transition": true
    },
    {
@@ -236,9 +522,9 @@
    {
     "foot": "r",
     "t0": 6.44167,
-    "t1": 7.875,
+    "t1": 7.98333,
     "clip": "strike_overhead",
-    "drift_mm": 28.1,
+    "drift_mm": 28.2,
     "transition": true
    }
   ],
@@ -249,7 +535,9 @@
     "group": "body",
     "joint": "foot_r",
     "excess_mm": 1.1,
-    "key": "motion.pop_body_mm"
+    "key": "motion.pop_body_mm",
+    "raw_max_jump_mm": 217.6,
+    "raw_median_mm": 2.2
    },
    {
     "t": 0.80833,
@@ -265,7 +553,9 @@
     "group": "body",
     "joint": "hand_r",
     "excess_mm": 7.5,
-    "key": "motion.pop_body_mm"
+    "key": "motion.pop_body_mm",
+    "raw_max_jump_mm": 57.5,
+    "raw_median_mm": 20.7
    },
    {
     "t": 2.30833,
@@ -281,7 +571,9 @@
     "group": "body",
     "joint": "hand_l",
     "excess_mm": 56.3,
-    "key": "motion.pop_body_mm"
+    "key": "motion.pop_body_mm",
+    "raw_max_jump_mm": 110.9,
+    "raw_median_mm": 22.4
    },
    {
     "t": 3.90833,
@@ -297,7 +589,9 @@
     "group": "body",
     "joint": "foot_l",
     "excess_mm": 16.8,
-    "key": "motion.pop_body_mm"
+    "key": "motion.pop_body_mm",
+    "raw_max_jump_mm": 46.3,
+    "raw_median_mm": 27.3
    },
    {
     "t": 4.93333,
@@ -313,7 +607,9 @@
     "group": "body",
     "joint": "foot_r",
     "excess_mm": 20.8,
-    "key": "motion.pop_body_mm"
+    "key": "motion.pop_body_mm",
+    "raw_max_jump_mm": 94.1,
+    "raw_median_mm": 22.6
    },
    {
     "t": 5.98333,
@@ -329,7 +625,9 @@
     "group": "body",
     "joint": "hand_l",
     "excess_mm": 405.4,
-    "key": "motion.pop_body_mm"
+    "key": "motion.pop_body_mm",
+    "raw_max_jump_mm": 435.7,
+    "raw_median_mm": 14.9
    },
    {
     "t": 6.28333,
@@ -345,7 +643,9 @@
     "group": "body",
     "joint": "foot_r",
     "excess_mm": 3.4,
-    "key": "motion.pop_body_mm"
+    "key": "motion.pop_body_mm",
+    "raw_max_jump_mm": 117.6,
+    "raw_median_mm": 12.5
    },
    {
     "t": 6.55833,
@@ -363,7 +663,123 @@
    "coat_fr": 75,
    "coat_br": 19
   },
-  "springs": {},
+  "penetrations_windows": {
+   "2.30-3.90": {
+    "braid": 0,
+    "coat_fl": 59,
+    "coat_bl": 0,
+    "coat_fr": 45,
+    "coat_br": 0
+   },
+   "3.90-4.95": {
+    "braid": 2,
+    "coat_fl": 55,
+    "coat_bl": 0,
+    "coat_fr": 9,
+    "coat_br": 15
+   }
+  },
+  "springs": {
+   "braid": {
+    "freq_hz": 0.49111,
+    "freq_hz_extrema": 0.63158,
+    "zero_crossings": 3,
+    "half_periods_s": [
+     0.584,
+     1.453
+    ],
+    "first_swing_deg": 35.38796,
+    "half_swings_to_settle": 2,
+    "residual_deg_after_1s": 10.65505,
+    "freq_err": 0.45433
+   },
+   "strand_l": {
+    "freq_hz": 2.19797,
+    "freq_hz_extrema": 1.76473,
+    "zero_crossings": 9,
+    "half_periods_s": [
+     0.379,
+     0.183,
+     0.214,
+     0.212,
+     0.233,
+     0.214,
+     0.243,
+     0.208
+    ],
+    "first_swing_deg": 42.77107,
+    "half_swings_to_settle": 6,
+    "residual_deg_after_1s": 6.87235,
+    "freq_err": 0.00092
+   },
+   "strand_r": {
+    "freq_hz": 2.19509,
+    "freq_hz_extrema": 1.73913,
+    "zero_crossings": 9,
+    "half_periods_s": [
+     0.382,
+     0.181,
+     0.217,
+     0.208,
+     0.237,
+     0.208,
+     0.248,
+     0.207
+    ],
+    "first_swing_deg": 43.73229,
+    "half_swings_to_settle": 6,
+    "residual_deg_after_1s": 6.49049,
+    "freq_err": 0.00223
+   },
+   "bag": {
+    "freq_hz": 0.87021,
+    "freq_hz_extrema": null,
+    "zero_crossings": 2,
+    "half_periods_s": [
+     0.575
+    ],
+    "first_swing_deg": 32.37796,
+    "half_swings_to_settle": 1,
+    "residual_deg_after_1s": 0.32788,
+    "freq_err": 0.12454
+   },
+   "coat_fl": {
+    "freq_hz": null,
+    "freq_hz_extrema": null,
+    "zero_crossings": 1,
+    "half_periods_s": [],
+    "first_swing_deg": 50.84015,
+    "half_swings_to_settle": 1,
+    "residual_deg_after_1s": 22.01783
+   },
+   "coat_bl": {
+    "freq_hz": null,
+    "freq_hz_extrema": null,
+    "zero_crossings": 0,
+    "half_periods_s": [],
+    "first_swing_deg": 53.48954,
+    "half_swings_to_settle": 1,
+    "residual_deg_after_1s": 16.93593
+   },
+   "coat_fr": {
+    "freq_hz": null,
+    "freq_hz_extrema": null,
+    "zero_crossings": 0,
+    "half_periods_s": [],
+    "first_swing_deg": 52.18437,
+    "half_swings_to_settle": 1,
+    "residual_deg_after_1s": 21.53863
+   },
+   "coat_br": {
+    "freq_hz": null,
+    "freq_hz_extrema": null,
+    "zero_crossings": 0,
+    "half_periods_s": [],
+    "first_swing_deg": 53.30459,
+    "half_swings_to_settle": 1,
+    "residual_deg_after_1s": 13.74493
+   }
+  },
   "fps": 120.0
  }
 }

@@ -37,6 +37,14 @@ def cases(out):
     rec("frame_monochrome", sh, True, "frame.hue_band_share", round(sh.data["hue_band_share"], 3))
     sh = frame.analyse(synth.plant_bright_sky(img), None, True, "planted: sky brighter than the wall")
     rec("frame_bright_sky", sh, True, "frame.sky_minus_wall_L", round(sh.data["sky_L"] - sh.data["wall_L"], 3))
+    kf1a = os.path.join(REPO, "previews", "kf1", "KF1_A.jpg")
+    if os.path.exists(kf1a):            # a real frame, no regions file: the dead street must be found unaided
+        from PIL import Image
+        a = np.asarray(Image.open(kf1a).convert("RGB"), np.float32) / 255.0
+        sh = frame.analyse(a, None, True, "real: KF1_A.jpg, no regions file")
+        rec("frame_kf1A_noregions", sh, True, "frame.dead_bands", sh.data["dead_tenths"])
+        if sh.data["dead_tenths"] != [8, 9]:
+            res[-1] = res[-1][:4] + (False,)
 
     c = synth.flicker_clip(2.0, 0.05)
     sh, r = fx.flicker_sheet(c, {"flame": synth.FLAME, "wall": synth.WALL}, "planted: 2 Hz at 5 %")
@@ -61,6 +69,13 @@ def cases(out):
     good = synth.walk_dump(seconds=4.0, stop_at=1.0, braid_zeta=0.35)
     sh = motion.analyse(good, "clean braid", settle=good, t_stop=1.0, design={"braid": 0.9})
     rec("motion_braid_clean", sh, False, "motion.settle_half_swings", sh.data["springs"]["braid"]["half_swings_to_settle"])
+    from . import frames as F
+    core = F.load_dump(os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures", "core_step_braid.json.gz"))
+    sh = motion.analyse(synth.walk_dump(), "real: core step dump (braid, after charmotion)", settle=core, t_stop=1.67,
+                        design={"braid": 0.9})
+    rec("motion_core_braid", sh, True, "motion.spring_freq_err", round(sh.data["springs"]["braid"]["freq_hz"], 3))
+    if abs(sh.data["springs"]["braid"]["freq_hz"] - 0.49) > 0.05:
+        res[-1] = res[-1][:4] + (False,)
     jelly = synth.walk_dump(seconds=4.0, stop_at=1.0, braid_zeta=0.04, braid_freq=0.6)
     sh = motion.analyse(jelly, "planted: jelly braid", settle=jelly, t_stop=1.0, design={"braid": 0.9})
     rec("motion_braid_jelly", sh, True, "motion.settle_half_swings", sh.data["springs"]["braid"]["half_swings_to_settle"])

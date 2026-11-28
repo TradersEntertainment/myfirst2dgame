@@ -83,33 +83,59 @@ Intervals (komas): −9 +18 −23 | +5 | +9 −14 −8 | +13 | −5 +14 −22 | 
 - **It walks**: no more than two rising intervals in a row; largest leap 23 komas (a fourth plus a koma); it
   starts on nevâ (the güçlü) and ends on çargâh, unresolved — the resolution to dügâh belongs to the tower.
 - **His round line** (A7.7) has sixteen fixtures: the iron phrase has sixteen notes.
-- **In the action layer** (package `fire-iron-bells`): link *n* plays note *n* of the phrase (wrapping), on the
-  struck material's own timbre, any octave the material needs (rendered here two octaves up, on cast iron), each
-  within ±5 c of `iron_phrase.musicxml` (S-5).
+- **In the action layer** (package `fire-iron-bells`): the *n*-th link struck **in an evening** plays
+  `chime.iron_link_note(n)`, on the struck material's own timbre, any octave the material needs (rendered here two
+  octaves up, on cast iron), each within ±5 c of `iron_phrase.musicxml` (S-5). The rule (revised 2026-11-28 after
+  review):
+  1. **The count runs for the whole evening, across breaths** (A7.8: "each link plays the *next* note"); it resets
+     only at the next dusk change. A new breath does **not** restart at link 1.
+  2. Links 1–16 play C D A B. **From link 17 on, only the second half repeats: notes 9–16 (A B), again and
+     again.** B is therefore never followed by C D.
+  - *Why:* the first draft wrapped to note 1, so links 9–24 played A B C D — the whole hour chime, in tower order,
+    on any breath of 24+ links (ACTION 7.4–7.5 set no cap), against S-2 ("never heard whole before F"). Restarting
+    at link 1 on each new breath is no cure either: a 16-link breath followed by another plays A B | C D.
+  - *Checked* (`chime.checks()` → `theme.json`): 512 links of one evening contain the hour chime's 15 intervals
+    **0** times (longest run of the hour's intervals: 7); 17 225 ways of splitting an evening into 2 or 3 breaths:
+    **0**; the refused restart-per-breath rule, run through the same test, finds it **1 896** times (the check is
+    shown to catch the fault). A B → A joins çargâh to çargâh (a repeated note); the walking rules still hold.
 - **M2 by construction**: the iron phrase's first 7 intervals (C D) are the hour chime's last 7; its last 7 (A B)
   are the hour chime's first 7. `checks.iron_in_hour_chime_longest_interval_run` = 7.
+
+### 4b. Can it be hummed? (a test for the owner, not yet run)
+
+Before F the player hears the theme only as the iron phrase, one note per link, at the uneven timing of action, and
+no 4-note cell repeats inside it (A and D share only their B→A close). Nothing yet shows a person could hum it.
+The listening page (`previews/audio/listen/index.html`, section 5) therefore plays the iron phrase **twice at a
+steady tempo** (`iron_phrase_steady_x2`, ♩ = 100) and asks the owner to sing, whistle or tap it back and to say
+what he remembers. *If he cannot after two hearings:* make phrase A a returning head motif — the hour as A B A C A
+D-like shapes (A heard three times per hour), re-derive the iron phrase from that, and re-run every check here.
+That is a decision for the director after the owner's answer, not tonight.
 
 ## 5. Renders (48 kHz; bells mono 24-bit WAV + OGG; stereo renders OGG only, reproducible from the score)
 
 `pipeline/audio/theme/out/`: `bell_kul_<yegah|dugah|segah|cargah|neva|huseyni>_01_dry` (one full stroke each);
 `chime_q1…q4_dry` and `chime_q1…q4_tower` (the belfry heard from the square: house-front reflections, a 2.1 s
 tail, distance low-pass); `chime_f_kurulus_tower` (F: the escapement starts — the synth `tun_clock_tick_loop`,
-a *keep* sound tagged F-only — then the whole chime with the heaviest first stroke, then six hour strokes; the
-hour count is the data's choice); `iron_phrase_street.wav` (the sixteen links on cast iron, uneven timing).
+a *keep* sound tagged F-only — then the whole chime with the heaviest first stroke, then **seven** hour strokes:
+SAATLI.md's day 40 reads "the first sunrise of the game; the chime of seven" — `HOUR_STROKES = 7`, and the
+quarter-4 renders and `chime.musicxml` strike seven too); `iron_phrase_street.wav` (the sixteen links on cast iron, uneven timing).
 Pictures: `previews/audio/theme/score.png` (opened and read: staff, names, komas, cents, the iron phrase),
 `spectrogram_chime_hour_dry.png`, `spectrogram_chime_F_tower.png`, `spectrogram_iron_phrase.png`,
 `spectrogram_bell_segah.png` (all opened and looked at: strokes, partial ladders and the escapement's 1/s
 clicks are where the score puts them; the bells' tails decay to silence before the file ends).
 
-## 6. Measured (phrase_verify.py, run tonight; numbers, not verdicts)
+## 6. Measured (phrase_verify.py, re-run 2026-11-28 after the seven-stroke re-render; numbers, not verdicts)
+
+`phrase_verify.py` runs as shipped: it reads the OGG beside a missing WAV (`_audio()`), so the stereo renders need
+no WAV masters. Re-run with `/opt/sunturn/venv/bin/python pipeline/audio/theme/phrase_verify.py` from the repo.
 
 | Check | Result |
 |---|---|
 | Bells: hum, prime, tierce, quint, nominal of each dry bell vs `bells.py` (FFT, 4 s) | max error **0.65 c** (hum of yegâh); prime and nominal ≤ 0.38 c → **within ±3 c** |
-| Hour chime, dry: blind tracking (hammer onsets + strongest new peak with octave support) vs the MusicXML | **22/22 strokes**, pitch-class error ≤ 0.52 c, interval error ≤ 0.17 c |
-| Hour chime, tower space (no escapement) | 20/22 strokes found (the onset detector misses 2 in the reverberant tail), found ones ≤ 2.1 c |
-| F version (tower + escapement) | 22/22 strokes; 20 within ±10 c, two off by 22 c and 11 c (a tick on top of a stroke, reverberant overlap); interval error ≤ 30 c |
-| Iron phrase render vs `iron_phrase.musicxml` | **16/16 strokes**, ≤ 0.25 c (S-5 asks ±5 c) |
+| Hour chime, dry: blind tracking (hammer onsets + strongest new peak with octave support) vs the MusicXML | **23/23 strokes** (16 + 7 hour), pitch-class error ≤ 0.52 c, interval error ≤ 0.17 c |
+| Hour chime, tower space (no escapement) | 21/23 strokes found (the onset detector misses notes 7 and 12 in the reverberant tail), found ones ≤ 2.1 c, interval error ≤ 2.6 c |
+| F version (tower + escapement) | 23/23 strokes; 21 within ±10 c, two off by 22 c and 11 c (a tick on top of a stroke, reverberant overlap); interval error ≤ 30 c |
+| Iron phrase render vs `iron_phrase.musicxml` | **16/16 strokes**, ≤ 0.16 c interval error (S-5 asks ±5 c) |
 | **M2: the iron phrase found inside the F chime, from audio, both tracked blind** | **7 consecutive intervals** (iron notes 1–8 = chime notes 9–16), tolerance ±10 c; the bar asks ≥ 6 → **meets it**. The second half (A B) is matched for only 5 intervals in the tower render and is broken in the F render by the 22 c stroke. |
 
 These measure that the renders play the score. They say nothing about whether the theme is beautiful, Aegean or
@@ -121,7 +147,9 @@ memorable — only a listener can.
 > street's **iron phrase**: the sixteen notes of the tower's hour chime with its two halves swapped (C D A B,
 > `docs/audio/THEME.md` §4), on the six pitches of the chime — dügâh, segâh (koma-flat), çargâh, nevâ, hüseynî,
 > yegâh — tuned in Holdrian komas (Uşşak / Hüseyni on A), each struck note within ±5 cents of
-> `pipeline/audio/theme/iron_phrase.musicxml` in any octave the material needs." *Why:* a pentatonic set reads as
+> `pipeline/audio/theme/iron_phrase.musicxml` in any octave the material needs. The link count runs for the whole
+> evening across breaths (it resets at the dusk change); after the sixteenth note only the second half (A B)
+> repeats, so the hour chime is never heard in order before F (§4)." *Why:* a pentatonic set reads as
 > the East-Asian cliché to a Western ear and is not how the Aegean sings; the chime's own intervals make A7.8 and
 > §6.4 one idea (the player plays the theme without knowing it, and hears it whole only in F). The rest of A7.8
 > ("the phrase walks; it never climbs as a scale"; "the tower chime is never heard until F") stands and is met.
@@ -159,10 +187,22 @@ decides whether and whom to pay. Until this page exists, S-2 is not met and the 
 
 - **Nothing was heard.** Tuning, phrase identity and loudness are measured; beauty, Aegean truth and "is this a
   tower clock" are not.
-- Whether a real Aegean hill-town tower in 2004 rang **quarter chimes** (many Ottoman-era towers strike only the
-  hours, often on imported bells) is not researched; the quarters are a design choice for the musician and package
-  `ezan-calendar-respect` to weigh. Bells are not an instrument of makam music; tuning them in komas is our
-  invention, to be judged as such.
+- **Quarter chimes on a Turkish town tower: a research note (2026-11-28, one search; not finished).** The one
+  reference found, TDV İslâm Ansiklopedisi, "Saat kulesi", says tower clocks were made to strike the hour's count
+  or one stroke each hour, some also the half hour, and some repeat the hour strokes after a minute or two; a
+  tower may have one or more bells; it says **nothing of quarter melodies**. So a melodic six-bell quarter chime
+  on a small Aegean town tower in 2004 is **probably atypical** — a north-European church-tower model — and is
+  not shown to be true. The fuller sources are Hakkı Acun, *Anadolu Saat Kuleleri* (1994) and *Osmanlı
+  İmparatorluğu Saat Kuleleri* (2011); package `ezan-calendar-respect` (or `research_the-real-town.md`) should read
+  them **before §8 is sent**, and the musician's question 4 already asks whether it sounds like a tower clock.
+  **Fallbacks if the answer is "hours only":** (a) *Sabri's chime* — the town's tower struck only hours until the
+  clockmaker Sabri Efendi (SAATÇİ) hung five small bells beside the hour bell himself; the chime is then his, not
+  the town's custom, which the story can carry (only he could set it; it stopped with him). The notes stay. (b)
+  *Hours only* — the tower keeps one bell (yegâh), striking the count and, in the Ottoman manner, repeating it a
+  minute later; the theme lives only in the iron phrase and in F the tower's hour is answered by the street's
+  iron (the five upper pitches move from bells to the iron fixtures); M2 becomes "the iron phrase is heard whole in
+  F", re-measured. The director chooses; until then the quarters stand as a draft.
+  Bells are not an instrument of makam music; tuning them in komas is our invention, to be judged as such.
 - Named chimes other than Westminster were excluded by rule (no long stepwise runs), not by their notes.
 - The tracker is mine (the judge kit's phrase verifier has not landed); it was written and tuned on these renders
   — a reviewer should rerun it on an engine capture of F when one exists.

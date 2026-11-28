@@ -15,10 +15,12 @@ prepare
      Agent tool, subagent type "Explore"; one viewer per agent; the prompt verbatim; answers pasted verbatim
      into <results>/answers/V<n>.txt).
 score
-  reads answers/V*.txt, finds banned words (whole words and stems, Turkish and English, per discipline) and
-  intent words from the key, and writes <results>/scores.json and a sheet <results>/blind_report.jpg/.json.
-  A banned word is counted wherever it appears, even in a denial ("not a monster"): telling use from denial
-  is left to the director, who reads the quoted sentence on the sheet.
+  reads answers/V*.txt, finds banned words and intent words as WHOLE words with Turkish / English endings
+  (see "scoring" below), skips negated uses, splits each answer by question number and counts every intent
+  only on its own questions, Part 1 (unprompted) apart from Part 2 (prompted). Intents come from
+  <results>/intent.json (else the key); an intent with a "pass" entry is a check against thresholds.json
+  (e.g. blind.woman_part1 >= 0.8), so the sheet can fail. Writes <results>/scores.json and
+  <results>/blind_report.jpg/.json. The director still reads the quoted clauses on the sheet.
 """
 import argparse
 import glob
@@ -91,7 +93,8 @@ QUESTIONS = {
 }
 
 BANNED = {  # per discipline: words a viewer must NOT reach for (stems; Turkish and English)
-    "frame": ["cartoon", "children's", "kids", "cute", "cozy", "cosy", "toy", "storybook", "çocuk oyunu", "sevimli", "masal"],
+    "frame": ["cartoon", "children's=", "kids=", "kid's=", "cute", "cozy", "cosy", "toy", "storybook", "çocuk oyunu",
+              "sevimli", "masal"],
     "motion": ["cute", "warrior", "bouncy", "floaty", "robot", "sevimli", "savaşçı", "zıp zıp"],
     "fx": ["fireflies", "firefly", "magic", "magical", "glitter", "sparkle", "fairy", "ateş böceği", "sihir", "büyü", "simli", "pırıltı"],
     "karalti": ["monster", "creature", "ghost", "demon", "zombie", "beast", "canavar", "yaratık", "hayalet", "iblis", "şeytan"],
@@ -166,48 +169,185 @@ Discipline: `{discipline}` · viewers: {viewers} · neutral folder: `{folder}` (
 3. Paste each answer **verbatim** into `answers/V1.txt` … `answers/V{viewers}.txt` (first line may say the
    agent id and the time; nothing else added).
 4. Score: `cd pipeline && /opt/sunturn/venv/bin/python -m judge blind score --results {results}` and read
-   `blind_report.jpg`. Then delete the neutral folder.
+   `blind_report.jpg` (intents and pass marks come from `intent.json` beside the key when it exists; every
+   quoted clause is on the sheet, so read them before you trust a tally). Then delete the neutral folder.
 
 If the neutral folder is gone (a reboot clears /tmp), prepare again with the command in `key.json` → "command".
 """
 
 
 # ---------------------------------------------------------------- scoring
+#
+# Matching is on whole words. A word list entry is
+#   "kadın"          the word with no ending or with one of the common Turkish / English endings below
+#                    (kadın, kadını, kadınlar, kadın'ın ... but never kızıl for "kız"),
+#   "adam="          the word exactly,
+#   "pencere{de,deki,den}"   only these endings ("{,s}" allows none or -s),
+#   "clock face"     a phrase: consecutive words, each matched as above.
+# Letters are folded before matching (İ/I -> i, ı -> i, ü -> u, ö -> o) so vowel harmony needs one ending list.
+# A hit is NOT counted when a negation stands in the same clause within three words before or after it
+# ("not a children's game", "çocuklar için değil", "too dark for kids"), unless the entry itself holds the
+# negation ("not for children"). Clauses end at . , ; : ! ? and at "but" / "ama" / "fakat".
+# Answers are split by question number; each intent is counted only on the answers to its own questions,
+# Part 1 (unprompted) and Part 2 (prompted) apart. Text without question numbers counts as Part 2 only.
+# An intent may name "unless_in_clause" entries: a hit in a clause that also holds one of them is not
+# counted (the woman at the window is not Lale).
 
-def _stem_hits(text, words):
-    low = text.lower()
+def fold(text):
+    t = text.replace("İ", "i").replace("I", "i").lower()
+    return t.replace("ı", "i").replace("ü", "u").replace("ö", "o").replace("’", "'")
+
+
+TR_ENDINGS = ("", "lar", "ler", "i", "u", "a", "e", "ya", "ye", "yi", "yu", "in", "un", "nin", "nun", "da", "de",
+              "ta", "te", "dan", "den", "tan", "ten", "la", "le", "yla", "yle", "ca", "ce", "ki", "dir", "dur",
+              "tir", "tur", "di", "du", "ydi", "ydu", "im", "um", "si", "su", "sin", "sun", "sini", "sina", "sine",
+              "sinin", "sinda", "sinde", "sindan", "sinden", "siyla", "siyle", "nda", "nde", "ndan", "nden", "na",
+              "ne", "ni", "nu", "lari", "leri", "lara", "lere", "larin", "lerin", "larda", "lerde", "lardan",
+              "lerden", "larla", "lerle", "lardir", "lerdir", "deki", "daki", "teki", "taki", "cik", "cuk")
+EN_ENDINGS = ("s", "es", "'s", "s'")
+ENDINGS = frozenset(TR_ENDINGS + EN_ENDINGS)
+NEGATORS = frozenset(fold(w) for w in ["not", "no", "never", "nothing", "isn't", "isnt", "aren't", "doesn't", "don't", "without",
+                      "nor", "neither", "hardly", "too", "rather", "instead", "unlike",
+                      "degil", "değil", "degildir", "değildir", "degiller", "değiller", "olmayan", "olmadigi",
+                      "olmadığı", "yok", "hic", "hiç", "asla", "fazla", "yerine"])
+CLAUSE = re.compile(r"[.,;:!?\n]+|\s(?:but|ama|fakat|ancak)\s")
+
+
+def tokens(text):
+    return [w.strip("'") for w in re.findall(r"[a-zçğşâîû0-9']+", fold(text)) if w.strip("'")]
+
+
+def _parse_entry(entry):
+    """-> list of (stem, allowed endings or None for the default set) per word of the entry."""
+    out = []
+    for w in entry.replace("-", " ").split():
+        m = re.match(r"^(.*?)\{(.*)\}$", w)
+        if m:
+            out.append((fold(m.group(1)), frozenset(fold(x) for x in m.group(2).split(","))))
+        elif w.endswith("="):
+            out.append((fold(w[:-1]), frozenset([""])))
+        else:
+            out.append((fold(w), None))
+    return out
+
+
+def _word_match(tok, stem, ends):
+    if not tok.startswith(stem):
+        return False
+    rest = tok[len(stem):].lstrip("'")
+    return rest in (ends if ends is not None else ENDINGS)
+
+
+def find_hits(text, entries, negation=True):
+    """Whole-word hits of the entries in text: list of (entry, clause, negated)."""
     hits = []
-    for w in words:
-        # a word is a stem (Turkish suffixes follow it) unless it ends with "=": then it must end there too
-        pat = r"(?<!\w)%s(?!\w)" % re.escape(w[:-1].lower()) if w.endswith("=") else r"(?<!\w)%s" % re.escape(w.lower())
-        for m in re.finditer(pat, low):
-            a = max(0, low.rfind("\n", 0, m.start()) + 1)
-            b = low.find("\n", m.end())
-            hits.append((w, text[a:b if b > 0 else None].strip()[:160]))
+    for clause in CLAUSE.split(text):
+        toks = tokens(clause)
+        if not toks:
+            continue
+        for e in entries:
+            pat = _parse_entry(e)
+            self_neg = any(st in NEGATORS for st, _ in pat)
+            n = len(pat)
+            for i in range(len(toks) - n + 1):
+                if all(_word_match(toks[i + k], pat[k][0], pat[k][1]) for k in range(n)):
+                    win = toks[max(0, i - 3):i] + toks[i + n:i + n + 3]
+                    neg = negation and not self_neg and any(w in NEGATORS for w in win)
+                    hits.append((e, clause.strip()[:160], neg))
     return hits
+
+
+QMARK = re.compile(r"^\s*[#>*_\-\s]*(?:(?:soru|question|q|s)\s*\.?\s*)?(\d{1,2})\s*(?:[.):\-–—]|\*\*|/|$)", re.I)
+PART2 = re.compile(r"^\s*[#>*_\-\s]*(?:bölüm|bolum|part)\s*2\b", re.I)
+
+
+def split_answers(text, n_unprompted, n_questions):
+    """-> list of (question number or None, part 1 or 2, text). A question marker is a line that starts with a
+    number 1..n (optionally 'Soru' / 'Question' / 'Q' and markdown). Text before any marker belongs to Part 1
+    only when markers exist and no Part 2 heading came first; with no markers at all, everything is Part 2."""
+    segs, q, part, buf, any_marker = [], None, 1, [], False
+    for line in text.splitlines():
+        m = QMARK.match(line)
+        if m and 1 <= int(m.group(1)) <= n_questions:
+            segs.append((q, part, "\n".join(buf)))
+            buf, q = [line[m.end():]], int(m.group(1))
+            part = 1 if q <= n_unprompted else 2
+            any_marker = True
+            continue
+        if PART2.match(line):
+            segs.append((q, part, "\n".join(buf)))
+            buf, q, part = [], None, 2
+            continue
+        buf.append(line)
+    segs.append((q, part, "\n".join(buf)))
+    if not any_marker:
+        return [(None, 2, text)], False
+    return [s for s in segs if s[2].strip()], True
+
+
+def _intent_spec(v):
+    return v if isinstance(v, dict) else {"words": v}
 
 
 def score(results):
     key = json.load(open(os.path.join(results, "key.json"), encoding="utf-8"))
+    ip = os.path.join(results, "intent.json")
+    intents = json.load(open(ip, encoding="utf-8")) if os.path.exists(ip) else key.get("intent", {})
+    intents = {k: _intent_spec(v) for k, v in intents.items() if not k.startswith("_")}
+    q = QUESTIONS[key["discipline"]]
+    nu, nq = len(q["unprompted"]), len(q["unprompted"]) + len(q["prompted"])
     files = sorted(glob.glob(os.path.join(results, "answers", "V*.txt")))
     rows = []
     for f in files:
         t = open(f, encoding="utf-8").read()
-        banned = _stem_hits(t, key["banned"])
-        intents = {name: len(_stem_hits(t, words)) > 0 for name, words in key.get("intent", {}).items()}
-        rows.append({"viewer": os.path.basename(f)[:-4], "chars": len(t), "banned": banned, "intent": intents})
-    out = {"discipline": key["discipline"], "viewers": len(rows), "rows": rows,
+        segs, numbered = split_answers(t, nu, nq)
+        banned_all = find_hits(t, key["banned"])
+        banned = [(w, line) for w, line, neg in banned_all if not neg]
+        denied = [(w, line) for w, line, neg in banned_all if neg]
+        row = {"viewer": os.path.basename(f)[:-4], "chars": len(t), "numbered": numbered,
+               "banned": banned, "banned_negated": denied, "intent": {}}
+        for name, spec in intents.items():
+            qs = spec.get("questions")
+            r = {"part1": [], "part2": []}
+            for qn, part, seg in segs:
+                if qs is not None and qn is not None and qn not in qs:
+                    continue
+                if qs is not None and qn is None and part == 1:
+                    continue          # preamble text is not an answer to any question
+                for w, line, neg in find_hits(seg, spec["words"]):
+                    if spec.get("unless_in_clause") and find_hits(line, spec["unless_in_clause"], negation=False):
+                        continue      # e.g. "an old woman at the window" is not Lale
+                    if not neg:
+                        r["part%d" % part].append((qn, w, line))
+            row["intent"][name] = {"part1": bool(r["part1"]), "part2": bool(r["part2"]),
+                                   "any": bool(r["part1"] or r["part2"]), "hits": r["part1"][:3] + r["part2"][:3]}
+        rows.append(row)
+    n = len(rows)
+    counts = {k: {p: sum(1 for r in rows if r["intent"][k][p]) for p in ("part1", "part2", "any")} for k in intents}
+    out = {"discipline": key["discipline"], "viewers": n, "rows": rows,
            "banned_viewers": sum(1 for r in rows if r["banned"]),
-           "intent_counts": {k: sum(1 for r in rows if r["intent"].get(k)) for k in key.get("intent", {})}}
+           "intent_counts": {k: c["any"] for k, c in counts.items()}, "intent_parts": counts}
     with open(os.path.join(results, "scores.json"), "w", encoding="utf-8") as f:
         json.dump(out, f, indent=1, ensure_ascii=False)
-    sh = S.Sheet("Blind round · " + key["discipline"], "%d viewers answered · %s" % (len(rows), results), panel_w=900)
-    for k, v in out["intent_counts"].items():
-        sh.info("%-28s %d / %d viewers" % (k, v, len(rows)))
-    sh.info("viewers using a banned word: %d / %d" % (out["banned_viewers"], len(rows)))
+    sh = S.Sheet("Blind round · " + key["discipline"], "%d viewers answered · %s" % (n, results), panel_w=900)
+    sh.check("blind.banned_viewers", out["banned_viewers"] if n else None, label="viewers using a banned word",
+             note="negated uses ('not a children's game') are not counted; %d viewers" % n)
+    for k, spec in intents.items():
+        c = counts[k]
+        txt = "%s: Part 1 %d/%d, Part 2 %d/%d, any %d/%d" % (k, c["part1"], n, c["part2"], n, c["any"], n)
+        pm = spec.get("pass")
+        if pm:
+            v = c[pm.get("part", "any")] / n if n else None
+            sh.check(pm["key"], v, label="%s (%s)" % (k, pm.get("part", "any")), note=txt)
+        else:
+            sh.info(txt)
     for r in rows:
+        if not r["numbered"]:
+            sh.info("%s: no question numbers found; all of it counted as Part 2" % r["viewer"])
         for w, line in r["banned"][:3]:
             sh.info("%s banned '%s': %s" % (r["viewer"], w, line[:110]))
+        for w, line in r["banned_negated"][:2]:
+            sh.info("%s (negated, not counted) '%s': %s" % (r["viewer"], w, line[:100]))
     sh.data.update(out)
     sh.write(os.path.join(results, "blind"))
     return out

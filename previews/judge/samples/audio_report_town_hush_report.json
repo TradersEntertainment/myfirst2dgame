@@ -1,8 +1,19 @@
 {
  "title": "Capture report · amb_pro_town_hush.ogg",
  "subtitle": "27.4 s, 44100 Hz, 2 ch · kind: bed",
- "pass": true,
+ "pass": false,
  "checks": [
+  {
+   "key": "audio.bed_lufs",
+   "value": -24.00057,
+   "lo": -26,
+   "hi": -22,
+   "bar": "S-9",
+   "P": true,
+   "pass": true,
+   "note": "",
+   "label": "integrated loudness (LUFS)"
+  },
   {
    "key": "audio.true_peak_dbtp",
    "value": -11.36396,
@@ -13,10 +24,20 @@
    "pass": true,
    "note": "",
    "label": "true peak (dBTP)"
+  },
+  {
+   "key": "audio.repeat_min_lag_s",
+   "value": 27.4,
+   "lo": 120,
+   "hi": null,
+   "bar": "S-4",
+   "P": false,
+   "pass": false,
+   "note": "a looped bed repeats at its own length; run 'audio repeat' for repeats inside it",
+   "label": "loop length of the bed file (s)"
   }
  ],
  "info": [
-  "integrated loudness -24.00 LUFS (no target for kind bed)",
   "LRA 1.1 LU"
  ],
  "panels": [

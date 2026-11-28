@@ -2,8 +2,10 @@
  "_about": "Rules of the text meter (narrative N-02 essentials; QUALITY_BAR N-3, N-8). The full banned list, glossary and style guide belong to the nar-glossary-style package (GAP_PLAN row 37); this file holds the starting set and will be replaced by its glossary.json when that lands.",
  "voice_rate_syll_per_s": {"grandfather": 2.6, "lale": 3.4},
  "voice_rate_P": true,
- "retired_frame": ["Kapadokya", "Japonya", "Mercek", "Kartpostal", "Mavi Saat", "Grandpa", "Test Garden", "Hıdır", "Mansur", "Shōkei"],
- "retired_note": "From narrative-localisation N-02 (Kapadokya, Mercek, Kartpostal, Grandpa, Test Garden, Mavi Saat) and the journey chapters and people of NOTEBOOK.md that SAATLI.md / HOUSEHOLDS.md no longer contain. Common words that were also chapter names (Nil, Prag, Kuzey) are left out: they collide with ordinary text.",
+ "retired_frame": ["Mercek", "Kartpostal", "Mavi Saat", "Grandpa", "Test Garden"],
+ "retired_note": "RETIRED (a hit fails the sheet): the old frame's strings from narrative-localisation N-02 that no signed document keeps.",
+ "held_for_later_towns": ["Kapadokya", "Hıdır", "Mansur", "Japonya", "Shōkei", "Cemal", "Sayyid", "Jiří", "Ladislav"],
+ "held_note": "HELD (a hit is a warning, never counted in the fail): docs/design/saatli/STORY_V3.md, the disposition table (line 333-334): NOTEBOOK I Kapadokya (Hıdır), IV Nil (Mansur), X Japonya (Shōkei), and Cemal, Sayyid, the ferryman are 'set aside for later towns'; IX Prag's Jiří / Věra / Ladislav / Marta are set aside except Věra's coat (re-homed as Hayri's coat, so Věra is not listed). Common words or common names that were also chapter names or people (Nil, Prag, Kuzey, Marta, the unnamed ferryman) are left out: they collide with ordinary text. A held name in Saatli's text means a later town is leaking into this one: the writer decides.",
  "banned": {
   "tr": ["harika", "muhteşem", "büyülü", "sihirli", "tebrikler", "aferin", "başardın", "rahatlatıcı", "efsanevi", "canavar", "yaratık", "hayalet"],
   "en": ["cozy", "cosy", "epic", "magical", "relaxing", "you did it", "congratulations", "awesome", "amazing", "monster", "creature", "ghost", "achievement unlocked"]

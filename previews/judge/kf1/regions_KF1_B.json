@@ -1,0 +1,82 @@
+{
+ "_about": "Regions for previews/kf1/KF1_B.jpg after the letterbox crop (rows 138..942), fractions [x0, y0, x1, y1]. sky and wall as regions_B.json; focal = lantern pool, Lale, the story window (woman at the window); play = the street band; light = the hour-lantern. Polarity: Lale and the woman in the window are dark against their ground; the pool is bright.",
+ "sky": [
+  [
+   0.02,
+   0.03,
+   0.22,
+   0.45
+  ],
+  [
+   0.5,
+   0.03,
+   0.85,
+   0.2
+  ]
+ ],
+ "wall": [
+  [
+   0.115,
+   0.715,
+   0.26,
+   0.775
+  ],
+  [
+   0.65,
+   0.64,
+   0.755,
+   0.75
+  ]
+ ],
+ "focal": {
+  "pool": {
+   "rects": [
+    [
+     0.47,
+     0.77,
+     0.52,
+     0.9
+    ]
+   ],
+   "polarity": "bright"
+  },
+  "lale": {
+   "rects": [
+    [
+     0.507,
+     0.823,
+     0.524,
+     0.954
+    ]
+   ],
+   "polarity": "dark"
+  },
+  "story_window": {
+   "rects": [
+    [
+     0.476,
+     0.674,
+     0.503,
+     0.749
+    ]
+   ],
+   "polarity": "dark"
+  }
+ },
+ "play": [
+  [
+   0.0,
+   0.86,
+   1.0,
+   0.97
+  ]
+ ],
+ "light": [
+  [
+   0.483,
+   0.79,
+   0.503,
+   0.85
+  ]
+ ]
+}

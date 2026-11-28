@@ -6,7 +6,7 @@
 notebook: the spoken lines are the blockquote lines ("> ...") that are not italic (italic = the English).
 A bold line is Lale's; every other spoken line is the grandfather's. Per line: words, syllables (Turkish:
 one per vowel a e ı i o ö u ü â î û), voice seconds at the rates of text_rules.json [P]. Lint on the
-Turkish lines: banned and retired-frame words (both languages), typography (straight double quotes,
+Turkish lines: banned and retired-frame words (both languages; names held for later towns warn only), typography (straight double quotes,
 straight apostrophes, "..." instead of the ellipsis, double spaces, a space before , . ; : ? !, the
 exclamation mark, clock times written 05:17 instead of 05.17).
 loc: key parity between tr.json and en.json, empty strings, the same lint on every string.
@@ -61,9 +61,10 @@ TYPO = [
 def lint_line(s, lang, R):
     hits = []
     low = s.lower()
-    for w in R["retired_frame"]:
-        if re.search(r"(?<!\w)%s" % re.escape(w.lower()), low):
-            hits.append(("retired", w))
+    for kind, key in (("retired", "retired_frame"), ("held", "held_for_later_towns")):
+        for w in R.get(key, []):
+            if re.search(r"(?<!\w)%s" % re.escape(w.lower()), low):
+                hits.append((kind, w))
     for w in R["banned"].get(lang, []) + (R["banned"]["en"] if lang == "tr" else []):
         if re.search(r"(?<!\w)%s(?!\w)" % re.escape(w.lower()), low):
             hits.append(("banned", w))
@@ -137,6 +138,8 @@ def notebook_sheet(path):
         if raw.startswith("## "):
             for k, w in lint_line(raw[3:], "tr", R)[0]:
                 hits.append((raw[3:].strip()[:40], "(heading)", k, w))
+    held = [h for h in hits if h[2] == "held"]
+    hits = [h for h in hits if h[2] != "held"]
     sh = S.Sheet("Text meter · notebook", "%s · %d spoken Turkish lines" % (path, len(lines)), panel_w=900)
     sh.panel(bar_chart([(k, v[1]) for k, v in per_sec.items()]), "voice minutes per section (rates [P] %s)" % rate)
     sh.check("text.voiced_lines", len(lines), label="voiced lines")
@@ -145,10 +148,13 @@ def notebook_sheet(path):
              note="; ".join(sorted({w for *_, w in hits}))[:120])
     sh.check("text.typography_hits", len(typos), label="Turkish typography",
              note="; ".join(sorted({n for *_, n in typos}))[:120])
+    if held:
+        sh.info("WARN held for later towns (STORY_V3, not counted): %d hits · %s" % (
+            len(held), "; ".join(sorted({w for *_, w in held}))[:110]))
     for f in feels[:10]:
         sh.info("names a feeling? [%s] %s ... (%s)" % f)
     sh.data.update({"lines": len(lines), "voice_minutes": secs_total / 60, "per_section": per_sec,
-                    "hits": hits, "typography": typos, "feelings": feels})
+                    "hits": hits, "held": held, "typography": typos, "feelings": feels})
     return sh
 
 
@@ -166,6 +172,8 @@ def loc_sheet(loc_dir):
             h, ty, _ = lint_line(str(v), lang, R)
             hits += [(lang, k, kind, w) for kind, w in h]
             typos += [(lang, k, n) for n in ty]
+    held = [h for h in hits if h[2] == "held"]
+    hits = [h for h in hits if h[2] != "held"]
     sh = S.Sheet("Text meter · localisation", "%s · %d tr keys, %d en keys" % (loc_dir, len(ts), len(es)), panel_w=900)
     sh.check("text.loc_missing", len(only_tr) + len(only_en) + len(empty), label="key parity and empty strings",
              note="only tr %d, only en %d, empty %d" % (len(only_tr), len(only_en), len(empty)))
@@ -174,7 +182,9 @@ def loc_sheet(loc_dir):
     sh.check("text.typography_hits", len(typos), label="typography", note=", ".join("%s:%s %s" % t for t in typos[:5]))
     for l, k, kind, w in hits[:30]:
         sh.info("%-8s %s %-32s %s" % (kind, l, k, w))
-    sh.data.update({"only_tr": only_tr, "only_en": only_en, "empty": empty, "hits": hits, "typography": typos})
+    for l, k, kind, w in held[:10]:
+        sh.info("WARN held for later towns (not counted) %s %-32s %s" % (l, k, w))
+    sh.data.update({"only_tr": only_tr, "only_en": only_en, "empty": empty, "hits": hits, "held": held, "typography": typos})
     return sh
 
 

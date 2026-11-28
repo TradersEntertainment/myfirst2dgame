@@ -178,9 +178,9 @@
   }
  },
  "chime_hour_dry_vs_score": {
-  "strokes_found": 22,
-  "score_notes": 22,
-  "matched": 22,
+  "strokes_found": 23,
+  "score_notes": 23,
+  "matched": 23,
   "missed_score_notes": [],
   "pitch_class_error_cents": [
    0.32,
@@ -204,7 +204,8 @@
    0.52,
    0.52,
    0.51,
-   0.51
+   0.51,
+   0.5
   ],
   "interval_error_cents": [
    0.02,
@@ -227,15 +228,16 @@
    0.02,
    0.0,
    -0.01,
-   0.0
+   0.0,
+   -0.01
   ],
   "max_abs_interval_error_cents": 0.17,
   "max_abs_pitch_class_error_cents": 0.52
  },
  "chime_hour_tower_vs_score": {
-  "strokes_found": 20,
-  "score_notes": 22,
-  "matched": 20,
+  "strokes_found": 21,
+  "score_notes": 23,
+  "matched": 21,
   "missed_score_notes": [
    6,
    11
@@ -260,7 +262,8 @@
    -0.46,
    -0.43,
    -0.44,
-   -0.46
+   -0.46,
+   -0.32
   ],
   "interval_error_cents": [
    -0.72,
@@ -279,16 +282,17 @@
    -0.03,
    0.03,
    -0.01,
-   -0.02
+   -0.02,
+   0.14
   ],
   "max_abs_interval_error_cents": 2.58,
   "max_abs_pitch_class_error_cents": 2.1
  },
- "f_chime_strokes_tracked": 22,
+ "f_chime_strokes_tracked": 23,
  "f_chime_vs_score": {
-  "strokes_found": 22,
-  "score_notes": 22,
-  "matched": 22,
+  "strokes_found": 23,
+  "score_notes": 23,
+  "matched": 23,
   "missed_score_notes": [],
   "pitch_class_error_cents": [
    2.06,
@@ -312,7 +316,8 @@
    7.25,
    0.45,
    -0.43,
-   10.99
+   10.99,
+   4.68
   ],
   "interval_error_cents": [
    19.93,
@@ -335,7 +340,8 @@
    7.7,
    -6.8,
    -0.88,
-   11.42
+   11.42,
+   -6.31
   ],
   "max_abs_interval_error_cents": 30.3,
   "max_abs_pitch_class_error_cents": 21.99

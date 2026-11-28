@@ -135,10 +135,11 @@ JOINTS = [("root", -1), ("pelvis", 0), ("spine_03", 1), ("spine_05", 2), ("neck_
 
 
 def walk_dump(seconds=3.0, fps=60, speed=1.4, stride=1.4, slide_mm=0.0, pop_mm=0.0, twin=False,
-              braid_freq=0.9, braid_zeta=0.25, stop_at=None):
+              braid_freq=0.9, braid_zeta=0.25, stop_at=None, head_lag_s=0.0):
     """A greybox walker with world-planted feet. Faults: slide_mm (stance foot drifts that much per contact),
     pop_mm (hand jumps at the clip change at the middle), twin (both legs in phase). With stop_at, the root
-    stops there and the braid swings as a damped spring (braid_freq, braid_zeta) from that moment."""
+    stops there and the braid swings as a damped spring (braid_freq, braid_zeta) from that moment. head_lag_s:
+    the head's bob follows the pelvis's that much later (a known lag for the head-lag meter)."""
     n = int(seconds * fps)
     names = [j for j, _ in JOINTS]
     t = np.arange(n) / fps
@@ -157,7 +158,8 @@ def walk_dump(seconds=3.0, fps=60, speed=1.4, stride=1.4, slide_mm=0.0, pop_mm=0
         P["spine_03"] = (rx, 1.15 + bob, 0.0)
         P["spine_05"] = (rx, 1.35 + bob, 0.0)
         P["neck_01"] = (rx, 1.50 + bob, 0.0)
-        P["head"] = (rx, 1.62 + bob, 0.0)
+        hbob = (0.02 * np.cos(4 * np.pi * (((tk - head_lag_s) / T) % 1.0)) if moving else 0.0) if head_lag_s else bob
+        P["head"] = (rx, 1.62 + hbob, 0.0)
         for side, off in (("l", 0.0), ("r", 0.0 if twin else 0.5)):
             ph = (phase + off) % 1.0
             cyc = np.floor(tk / T + off) if moving else np.floor(stop_at / T + off)

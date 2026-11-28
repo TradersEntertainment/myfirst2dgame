@@ -6,18 +6,24 @@
 #   tools/ci/gate.sh --head          check the COMMIT: git-archive HEAD into a scratch folder and run every
 #                                    step there (the owner's PC builds the commit, not this working tree;
 #                                    use this before naming a PC round while other agents are editing)
+#                                    In this mode the step tree-wt ALSO checks the working tree against HEAD:
+#                                    a needed file that is on disk here but untracked (round 8's
+#                                    st_world_hour.cpp) cannot be seen from the extract, and the mock compile
+#                                    is -fsyntax-only and never links, so only tree-wt catches it
 #   tools/ci/gate.sh --head --plant  as --head, plus one planted untracked-but-needed file
-#                                    (Shell/SunturnPlantedGate.cpp + a dangling include) in the extract:
-#                                    the tree step MUST turn red (proof that the gate catches round 8)
+#                                    (Shell/SunturnPlantedGate.cpp + a dangling include) in a scratch COPY of
+#                                    the working tree's build inputs (never in the working tree itself):
+#                                    tree-wt MUST turn red (proof that the gate catches round 8)
 #   tools/ci/gate.sh --fast          one compiler configuration (gcc20) instead of six; no mock self-test
 #   tools/ci/gate.sh --only a,b      run only these steps (names in the table)
 #   tools/ci/gate.sh --keep          keep the --head extract (path printed)
 #
-# Steps (in order): tree, snapshot (working-tree mode only), core, mock, mock-selftest, setup, data,
+# Steps (in order): tree, tree-wt (--head only), snapshot (working-tree mode only), core, mock, mock-selftest, setup, data,
 # sim-check, sim-clips, solve, assets, toolchain.
 # Environment: GATE_JOBS (default 2), GATE_NICE (default 10), GATE_PY (python with jsonschema; default
 # /opt/sunturn/venv/bin/python if present, else python3), GATE_TMP (scratch root; default $TMPDIR or /tmp).
-# Exit: 0 all green, 1 any red, 2 usage. Logs: <scratch>/gate-logs/<step>.log (path printed).
+# Exit: 0 all green, 1 any red, 2 usage. Logs: <scratch>/gate-logs/<step>.log and the mock compile's
+# per-file logs <scratch>/mock-logs/ (paths printed; kept after the run, a few MB; delete old sunturn-gate-run.* yourself).
 set -u
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -37,7 +43,7 @@ while [ $# -gt 0 ]; do
     --fast) FAST=1 ;;
     --only) shift; ONLY="${1:-}" ;;
     --keep) KEEP=1 ;;
-    -h|--help) sed -n '2,25p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,29p' "$0"; exit 0 ;;
     *) echo "gate: unknown argument $1"; exit 2 ;;
   esac
   shift
@@ -57,9 +63,15 @@ if [ "$MODE" = head ]; then
         ':(exclude)pipeline/_explore' ':(exclude)Sunturn/SourceAssets/audio' | tar -x -C "$TREE"; then
     echo "gate: git archive of HEAD failed"; exit 2
   fi
+  # tree-wt reads the working tree's build inputs; with --plant it reads a scratch copy of them instead
+  WT="$REPO"
   if [ "$PLANT" = 1 ]; then
+    WT="$WORK/wtcopy"; mkdir -p "$WT/Sunturn/Content"
+    ( cd "$REPO" && cp -a Sunturn/Source Sunturn/Config "$WT/Sunturn/" && cp -a Sunturn/*.bat Sunturn/Sunturn.uproject "$WT/Sunturn/" \
+        && cp -a Sunturn/Content/Python "$WT/Sunturn/Content/" && mkdir -p "$WT/Sunturn/Content/Sunturn" \
+        && cp -a Sunturn/Content/Sunturn/Data "$WT/Sunturn/Content/Sunturn/" ) || { echo "gate: copy for --plant failed"; exit 2; }
     printf '#include "Core/st_planted_missing_gate.h"\nint sunturn_planted_gate() { return 1; }\n' \
-      > "$TREE/Sunturn/Source/Sunturn/Shell/SunturnPlantedGate.cpp"
+      > "$WT/Sunturn/Source/Sunturn/Shell/SunturnPlantedGate.cpp"
   fi
 else
   TREE="$REPO"
@@ -88,6 +100,10 @@ BUILD="$WORK/native-build"
 
 # 1. every file the shell build needs is in the commit (round 8 broke three times on this)
 run_step tree "needed files in HEAD" python3 "$REPO/tools/ci/tree_complete.py" --repo "$REPO" --root "$TREE"
+# 1b. --head only: the working tree (or its planted copy) vs HEAD - a needed file left untracked on disk
+if [ "$MODE" = head ]; then
+  run_step tree-wt "untracked needed files" python3 "$REPO/tools/ci/tree_complete.py" --repo "$REPO" --root "$WT"
+fi
 # 2. working tree only: nothing under Source/native differs from HEAD (the existing Makefile target)
 if [ "$MODE" = worktree ]; then
   run_step snapshot "Source+native == HEAD" make --no-print-directory -C "$REPO/native" snapshot-check
@@ -132,7 +148,7 @@ echo "| **total** | $([ $red -eq 0 ] && echo '**green**' || echo "**RED ($red)**
 echo
 echo "gate: logs in $LOGS"
 if [ "$MODE" = head ] && [ "$KEEP" = 0 ]; then
-  rm -rf "$TREE" "$BUILD" "$WORK/mock-logs" "$WORK/mock-selftest-logs"
-  echo "gate: extract and build folders removed (logs kept)"
+  rm -rf "$TREE" "$BUILD" "$WORK/wtcopy"
+  echo "gate: extract and build folders removed (logs kept, including $WORK/mock-logs)"
 fi
 [ $red -eq 0 ] && exit 0 || exit 1

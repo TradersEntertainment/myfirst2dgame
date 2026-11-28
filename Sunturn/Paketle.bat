@@ -167,14 +167,17 @@ if exist "%GDATA%\probe.json" move /y "%GDATA%\probe.json" "%GDATA%\probe_calibr
 copy /y "%GDATA%\probe_demo.json" "%GDATA%\probe.json" >nul
 >> "%LOG_FILE%" echo staged probe.json replaced by probe_demo.json (maquette on double-click)
 :no_maquette
+rem The read-me and the notice carry Turkish letters, which an ASCII .bat cannot: tools\version.py
+rem writes them as UTF-8 (with BOM) and stamps the version into THIRD_PARTY.txt.
+set "TEXTS_OK=0"
+if defined PY "%PY%" "%REPO%\tools\version.py" stage-texts --repo "%REPO%" --out "%GAME%" >> "%LOG_FILE%" 2>&1 && set "TEXTS_OK=1"
+if "%TEXTS_OK%"=="1" goto texts_done
+echo  UYARI: OKU_BENI.txt Python olmadan yazildi (yalnizca Ingilizce).
+>> "%LOG_FILE%" echo stage-texts failed: English-only read-me written
 if exist "%REPO%\THIRD_PARTY.txt" copy /y "%REPO%\THIRD_PARTY.txt" "%GAME%\THIRD_PARTY.txt" >nul
-> "%GAME%\OKU_BENI.txt" echo Gundondu - deneme surumu %VER% (isik maketi: mekanigin deneme duzenegi; oyunun goruntusu degildir).
->> "%GAME%\OKU_BENI.txt" echo Baslatmak icin: Sunturn.exe dosyasina cift tikla. Kapatmak: Esc ya da Alt+F4.
->> "%GAME%\OKU_BENI.txt" echo Windows "Bilgisayariniz korundu" derse: "Ek bilgi" ye, sonra "Yine de calistir" a tikla.
->> "%GAME%\OKU_BENI.txt" echo.
->> "%GAME%\OKU_BENI.txt" echo Gundondu - test build %VER% (light maquette: a test rig of the mechanic, not the look of the game).
->> "%GAME%\OKU_BENI.txt" echo To start: double-click Sunturn.exe. To quit: Esc or Alt+F4.
->> "%GAME%\OKU_BENI.txt" echo If Windows says "Windows protected your PC": click "More info", then "Run anyway".
+> "%GAME%\OKU_BENI.txt" echo Test build %VER% (light maquette: a test rig of the mechanic, not the look of the game).
+>> "%GAME%\OKU_BENI.txt" echo To start: double-click Sunturn.exe. To quit: Esc or Alt+F4. Please do not share this file.
+:texts_done
 
 rem ---- 6. keep the symbols of this build (for crash dumps), outside the zip ----
 if exist "%~dp0Binaries\Win64\Sunturn-Win64-Shipping.pdb" (

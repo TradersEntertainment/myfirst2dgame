@@ -1,0 +1,334 @@
+{
+ "about": "Round 2 of the player character's generation (LALE.md v2; ROUND1_PROTOCOL.md 5; decisions in ROUND2.md). Two finalists from round 1, each generated four ways: three text prompts said better (the same person, with round 1's lessons) and one image route from our own corrected renders. Every one of the eight results is rigged, exported and put through the character studio on the owner's PC, then blind-tested at 1:1 game size before anything is shown to the owner (QUALITY_BAR CH-7: nobody is shown to the owner before G2). Prompts use only generic words: never the game's, the town's or the character's name.",
+ "what_round1_taught": {
+  "hair": "Asked for 'smooth and flat, tied out of sight', all eight came back as the same short cropped helmet; from behind and at 40 px it reads as a man (5 of 8 viewers' 'weakest thing'; KF1's 'a man in a hat'). Round 2 asks for long hair in a small low knot at the nape, visible. The knot is where our braid loop roots (LALE 5.1): by morning it is the 'tucked' fullness, by evening our loop hangs from it. 'bun' leaves the negative prompt; 'high bun, top knot, ponytail, short / cropped / slicked-back hair' enter it.",
+  "hands": "Seven of eight are mittens. 'Open hands, fingers apart' was not enough: round 2 says 'each finger separate, fingers spread', negatives 'fused fingers, mitten hands, fist', and the image routes show spread fingers.",
+  "coat": "Asked for single-breasted, six of eight came back double-breasted and read as a military greatcoat (24 of 24 viewers dated her 1900s-1940s). Round 2 says 'one row of four buttons, notched lapels, soft civilian shoulders' and negates 'double-breasted, two rows of buttons, military greatcoat, uniform, epaulettes, half-belt, khaki, period costume'.",
+  "skirt": "76-93 % of the skirt below the hip is bound to the legs on every rig, and no candidate showed a back vent. The motion test asks for a skirt that is a separate shell from the hip down, full trouser legs under it, the hem at 0.42 m. Round 2 says 'a separate garment hanging open over the trousers', 'full straight trouser legs visible under the coat', 'a deep back vent'; the image routes show an air gap between coat and legs and a cut vent.",
+  "face": "Every face is smooth porcelain from one generator default; light or blue-grey eyes on d, f, g; nobody read anything Mediterranean (0 of 24). Round 2 describes the face by its bones and its tiredness, the age as facts, the origin generically ('a woman from the eastern Mediterranean coast'), and negates 'light eyes, blue eyes, pale pink skin, rosy cheeks, wax skin'.",
+  "age": "h read 35-45 in plain light (median 40) from the heavy jaw and long lower face: the critic is right that paint will not take years off a jaw. h's prompts ask for 'young-adult fullness under the cheekbones' and 'a firm rounded jaw' instead of 'a heavier lower face and soft square jaw'; h's image route softens the jaw angle in the mesh before the render.",
+  "pose": "b and f came back near T-pose; the arms are short (shoulder to wrist ~0.45 m). Round 2 says 'arms straight 45 degrees down, clear of the coat'; the image routes lengthen the forearm to ~0.50 m.",
+  "what_stays_ours": "The scarf, the braid loop, the strands, the fob watch, the bag, the pole, the glove: never asked of the generator (it fuses them). The narrow red band and the braid loop are stand-ins in every board and in the blind frames."
+ },
+ "prompt_length_note": "Every prompt is under 1024 characters (prompt_chars per entry). If the server refuses one, shorten the TAIL clause first, then 'shoulders relaxed'. Never shorten the hair, hands or coat clauses.",
+ "common": {
+  "coat": "a man's old single-breasted charcoal-brown wool overcoat, one row of buttons, notched lapels, soft shoulders, a separate garment hanging open over the trousers, just below the knee, deep back vent",
+  "under": "open shirt collar over a thin grey crew-neck pullover, bare neck; full straight grey-brown trouser legs under the coat, flat brown lace-up ankle boots",
+  "under_2004_test": "a grey fine-knit crew-neck jumper, shirt collar out, bare neck; faded grey straight-leg jeans under the coat, low brown rubber-soled boots",
+  "hair": "long near-black hair pulled back into a small low knot at the nape, the knot visible",
+  "pose_and_hands": "A-pose, arms straight 45 degrees down, clear of the coat, each finger separate, fingers spread",
+  "tail": "life-size 1.66 m adult; matte, worn; front view, no base",
+  "negative_prompt_character": "cartoon, toy, cute, stylized, figurine, plastic, glossy, saturated colours, fantasy, glow, big head, big eyes, smiling, pristine, base, pedestal, text, logo, young girl, teenager, doll face, porcelain skin, wax skin, rosy cheeks, pale pink skin, light eyes, blue eyes, make-up, lipstick, glamour, fashion model, man, male, beard, stubble, short hair, cropped hair, slicked-back hair, helmet hair, high bun, top knot, ponytail, braid, loose long hair, hat, cap, hood, scarf, shawl, turtleneck, double-breasted, two rows of buttons, military greatcoat, uniform, epaulettes, belt, half-belt, trench coat, khaki, 1940s costume, period costume, coat fused to the legs, skirt merged with trousers, fused fingers, mitten hands, fist, sleeves over the hands, T-pose, horizontal arms, raised arms, holding an object, weapon, staff, bag, watch, jewellery, straps, pouches, armour, high heels",
+  "negative_prompt_source": "Round 1's negative minus the words that did no work (chibi, clay, bevels, outlines) and minus 'bun'; plus what round 1 delivered against the prompt: the cropped helmet, the double-breasted greatcoat and its period read, the fused fingers and the welded skirt, the porcelain pink skin and the light eyes, the male read.",
+  "about_the_2004_seed": "h3 and b3 test the critic's point that the clothes date her: the same coat over a fine-knit jumper and faded grey jeans (L about 0.45, still a value step above the coat). LALE 2.2/2.5 say a thin wool pullover and grey-brown wool trousers; if the 2004 seed wins the year question and the others do not, ROUND2.md asks the director to amend LALE 2.5."
+ },
+ "finalists": [
+  {
+   "finalist": 1,
+   "name_tr": "Sade",
+   "source": "lale_r1_h: face and body (the panel's winner, 302.5; the only face read as an adult nurse in plain light and the only one nobody tied to a lead heroine). Not the panel's sentence 'h in b's costume with a's cut': that chimera was never generated and no stranger has seen it. Round 2 generates it.",
+   "what_changes": "the age comes down in the bones (jaw, cheek fullness), not in paint; the hair gets a knot; the coat becomes single-breasted with a vent and an air gap; the thin grey pullover (b's) goes under it; fingers spread; olive skin and dark eyes.",
+   "text": [
+    {
+     "id": "lale_r2_h1",
+     "name_tr": "Sade, sözle",
+     "idea": "h's plain face said by its bones, the age as facts, in the baseline costume that round 1 lost (single-breasted, knee, vent, grey pullover, knot).",
+     "prompt": "a woman from the eastern Mediterranean coast, a night nurse, aged thirty-one, no wrinkles, three grey hairs at one temple, lean; a man's old single-breasted charcoal-brown wool overcoat, one row of buttons, notched lapels, soft shoulders, a separate garment hanging open over the trousers, just below the knee, deep back vent; open shirt collar over a thin grey crew-neck pullover, bare neck; full straight grey-brown trouser legs under the coat, flat brown lace-up ankle boots; long near-black hair pulled back into a small low knot at the nape, the knot visible; plain face: long face, high flat cheekbones with young-adult fullness under them, strong straight nose with a small bump, heavy straight dark brows, deep-set dark brown eyes, grey under the eyes, two lines between the brows, wide mouth, fuller lower lip, firm rounded jaw, sallow olive skin, no make-up; A-pose, arms straight 45 degrees down, clear of the coat, each finger separate, fingers spread; life-size 1.66 m adult; matte, worn; front view, no base",
+     "prompt_chars": 1021,
+     "negative_prompt": "cartoon, toy, cute, stylized, figurine, plastic, glossy, saturated colours, fantasy, glow, big head, big eyes, smiling, pristine, base, pedestal, text, logo, young girl, teenager, doll face, porcelain skin, wax skin, rosy cheeks, pale pink skin, light eyes, blue eyes, make-up, lipstick, glamour, fashion model, man, male, beard, stubble, short hair, cropped hair, slicked-back hair, helmet hair, high bun, top knot, ponytail, braid, loose long hair, hat, cap, hood, scarf, shawl, turtleneck, double-breasted, two rows of buttons, military greatcoat, uniform, epaulettes, belt, half-belt, trench coat, khaki, 1940s costume, period costume, coat fused to the legs, skirt merged with trousers, fused fingers, mitten hands, fist, sleeves over the hands, T-pose, horizontal arms, raised arms, holding an object, weapon, staff, bag, watch, jewellery, straps, pouches, armour, high heels",
+     "settings": {
+      "tool": "tripo_text_to_model",
+      "family": "hd",
+      "model_version": "the newest HD version the server lists at call time (round 1 used v3.1-20260211); record it",
+      "texture": true,
+      "pbr": true,
+      "texture_quality": "detailed",
+      "delight": true,
+      "quad": false,
+      "face_limit": 42000,
+      "seeds": "if the tool offers model_seed / texture_seed, use 201, 202, 203 for the finalist's three prompts in order; otherwise leave them unset and record that",
+      "then": "tripo_rig_model (type biped, spec unreal, 80 joints) on the result; tripo_export_model to FBX and to GLB (texture_size 2048)"
+     },
+     "what_to_check": "the twelve checks of what_to_check (top level)"
+    },
+    {
+     "id": "lale_r2_h2",
+     "name_tr": "Sade, yorgun",
+     "idea": "the same face with the tiredness of ten years of nights put first (heavy eyelids, grey under the eyes); 'tired, not old' said outright.",
+     "prompt": "a woman from the eastern Mediterranean coast, a night nurse, aged thirty-one after ten years of nights, tired not old; a man's old single-breasted charcoal-brown wool overcoat, one row of buttons, notched lapels, soft shoulders, a separate garment hanging open over the trousers, just below the knee, deep back vent; open shirt collar over a thin grey crew-neck pullover, bare neck; full straight grey-brown trouser legs under the coat, flat brown lace-up ankle boots; long near-black hair pulled back into a small low knot at the nape, the knot visible; tired face, heavy eyelids, long face, high flat cheekbones with young-adult fullness under them, strong straight nose with a small bump, heavy straight dark brows, deep-set dark brown eyes, grey under the eyes, two lines between the brows, wide mouth, fuller lower lip, firm rounded jaw, sallow olive skin; A-pose, arms straight 45 degrees down, clear of the coat, each finger separate, fingers spread; life-size 1.66 m adult; matte, worn; front view, no base",
+     "prompt_chars": 1014,
+     "negative_prompt": "cartoon, toy, cute, stylized, figurine, plastic, glossy, saturated colours, fantasy, glow, big head, big eyes, smiling, pristine, base, pedestal, text, logo, young girl, teenager, doll face, porcelain skin, wax skin, rosy cheeks, pale pink skin, light eyes, blue eyes, make-up, lipstick, glamour, fashion model, man, male, beard, stubble, short hair, cropped hair, slicked-back hair, helmet hair, high bun, top knot, ponytail, braid, loose long hair, hat, cap, hood, scarf, shawl, turtleneck, double-breasted, two rows of buttons, military greatcoat, uniform, epaulettes, belt, half-belt, trench coat, khaki, 1940s costume, period costume, coat fused to the legs, skirt merged with trousers, fused fingers, mitten hands, fist, sleeves over the hands, T-pose, horizontal arms, raised arms, holding an object, weapon, staff, bag, watch, jewellery, straps, pouches, armour, high heels",
+     "settings": {
+      "tool": "tripo_text_to_model",
+      "family": "hd",
+      "model_version": "the newest HD version the server lists at call time (round 1 used v3.1-20260211); record it",
+      "texture": true,
+      "pbr": true,
+      "texture_quality": "detailed",
+      "delight": true,
+      "quad": false,
+      "face_limit": 42000,
+      "seeds": "if the tool offers model_seed / texture_seed, use 201, 202, 203 for the finalist's three prompts in order; otherwise leave them unset and record that",
+      "then": "tripo_rig_model (type biped, spec unreal, 80 joints) on the result; tripo_export_model to FBX and to GLB (texture_size 2048)"
+     },
+     "what_to_check": "the twelve checks of what_to_check (top level)"
+    },
+    {
+     "id": "lale_r2_h3",
+     "name_tr": "Sade, 2004",
+     "idea": "the same face in the same coat over clothes that date themselves to the early 2000s (fine-knit jumper, faded grey jeans, rubber-soled boots): the year test.",
+     "prompt": "a woman from the eastern Mediterranean coast, a night nurse, aged thirty-one, ordinary clothes of the early 2000s, lean; a man's old single-breasted charcoal-brown wool overcoat, one row of buttons, notched lapels, soft shoulders, a separate garment hanging open over the trousers, just below the knee, deep back vent; a grey fine-knit crew-neck jumper, shirt collar out, bare neck; faded grey straight-leg jeans under the coat, low brown rubber-soled boots; long near-black hair pulled back into a small low knot at the nape, the knot visible; plain face: long face, high flat cheekbones with young-adult fullness under them, strong straight nose with a small bump, heavy straight dark brows, deep-set dark brown eyes, grey under the eyes, two lines between the brows, wide mouth, fuller lower lip, firm rounded jaw, sallow olive skin, no make-up; A-pose, arms straight 45 degrees down, clear of the coat, each finger separate, fingers spread; life-size 1.66 m adult; matte, worn; front view, no base",
+     "prompt_chars": 1001,
+     "negative_prompt": "cartoon, toy, cute, stylized, figurine, plastic, glossy, saturated colours, fantasy, glow, big head, big eyes, smiling, pristine, base, pedestal, text, logo, young girl, teenager, doll face, porcelain skin, wax skin, rosy cheeks, pale pink skin, light eyes, blue eyes, make-up, lipstick, glamour, fashion model, man, male, beard, stubble, short hair, cropped hair, slicked-back hair, helmet hair, high bun, top knot, ponytail, braid, loose long hair, hat, cap, hood, scarf, shawl, turtleneck, double-breasted, two rows of buttons, military greatcoat, uniform, epaulettes, belt, half-belt, trench coat, khaki, 1940s costume, period costume, coat fused to the legs, skirt merged with trousers, fused fingers, mitten hands, fist, sleeves over the hands, T-pose, horizontal arms, raised arms, holding an object, weapon, staff, bag, watch, jewellery, straps, pouches, armour, high heels",
+     "settings": {
+      "tool": "tripo_text_to_model",
+      "family": "hd",
+      "model_version": "the newest HD version the server lists at call time (round 1 used v3.1-20260211); record it",
+      "texture": true,
+      "pbr": true,
+      "texture_quality": "detailed",
+      "delight": true,
+      "quad": false,
+      "face_limit": 42000,
+      "seeds": "if the tool offers model_seed / texture_seed, use 201, 202, 203 for the finalist's three prompts in order; otherwise leave them unset and record that",
+      "then": "tripo_rig_model (type biped, spec unreal, 80 joints) on the result; tripo_export_model to FBX and to GLB (texture_size 2048)"
+     },
+     "what_to_check": "the twelve checks of what_to_check (top level)"
+    }
+   ],
+   "image_route": {
+    "id": "lale_r2_h_img",
+    "what_it_is": "h's own head (age-corrected in the mesh) on a's single-breasted body, corrected; four neutral views to tripo_multiview_to_model. This is protocol 5.1's face graft, with a as the costume donor because a is the only round-1 coat that is single-breasted, just below the knee and in a clean A-pose (b's coat is double-breasted and in a T-pose). The two image routes share the same corrected body so that they differ only in the head: a clean face comparison, which round 1 never had.",
+    "inputs_from": {
+     "body": "pipeline/_explore/lale_round1/lale_r1_a/rigged_export.glb (80 joints; the 4K model.glb is on the PC only, the 2K export is enough for a 1024 px render)",
+     "head": "pipeline/_explore/lale_round1/lale_r1_h/rigged.glb"
+    },
+    "one_command": "cd pipeline && nice -n 10 /opt/sunturn/venv/bin/python -m character.mvinput ../docs/design/character/lale_round2.json --route lale_r2_h_img  (TO BE BUILT by the character studio's engineer: it reads 'steps' below as data and writes pipeline/_explore/lale_round2/lale_r2_h_img/input/{front,left,back,right}.png, check_head.png, corrected.glb and steps_log.json; every step logs what it measured and whether it was applied)",
+    "steps": [
+     {
+      "step": "decode",
+      "do": "decode both GLBs with cozykit/tools/gltf_decode.mjs; scale each to 1.66 m crown to sole, feet on the ground, front to -Y (the board's front finder)."
+     },
+     {
+      "step": "pose_arms",
+      "do": "on the body's rig: upperarm_l/r so the arm hangs 45 degrees below horizontal in the frontal plane, elbow straight, palm facing the thigh; at least 8 cm between wrist and coat. Shoulders (clavicle) neutral, no shrug. Feet 0.25 m apart, weight even."
+     },
+     {
+      "step": "arm_length",
+      "do": "scale lowerarm_l/r along the bone by 1.10 and upperarm_l/r by 1.03 so that upperarm joint to hand joint is 0.50 +/- 0.01 m (round 1: about 0.45). Log before/after; skip if the sleeve stretches visibly (log it)."
+     },
+     {
+      "step": "spread_fingers",
+      "do": "index_01, middle_01, ring_01, pinky_01 rotated about the palm normal by -12, -4, +4, +12 degrees, all finger joints straight; thumb_01 abducted 25 degrees. Render check: four gaps visible on both hands in the front view. If the generated fingers are one fused mass, the rotation cannot open them: log 'fused' and go on (the generator still sees the spread silhouette)."
+     },
+     {
+      "step": "graft_head",
+      "do": "cut the head mesh (from the head donor) and the body at the same plane, 1.5 cm above the top of the shirt collar at the back (just below neck_02's joint); scale the donor head uniformly so crown to chin = 0.22 m; align at neck_02 position and the head joint's orientation; delete the body's own head above the plane; bridge the seam with a 2 cm skin cylinder in the donor's neck colour (the seam only has to survive four renders)."
+     },
+     {
+      "step": "age_in_the_bone",
+      "applies_to": "lale_r2_h_img only",
+      "do": "soft displacement on the grafted head, by landmarks found on the mesh (gonial angle = the jaw's lowest-back corner on each side; mid-cheek = 2 cm below the cheekbone's most lateral point): gonial angles inward 6 mm, falloff radius 30 mm; mid-cheek outward 3 mm, radius 25 mm; chin unchanged. Render face_040 before and after into the log; if it reads as a different person or the surface creases, do not apply it and say so."
+     },
+     {
+      "step": "hair_knot_and_nape",
+      "do": "pull the hair shell's lowest back rows in to the skull so the hair ends clean at the low occiput with a straight edge, the bare neck visible below it (target: hair edge 1.50-1.52 m at 1.66 m); add a small low knot at the nape, an oval twisted mass 7 x 5 x 4 cm, its centre 2 cm above the hair edge, textured from the hair's own texels; regrade all hair to near-black brown #2A211C."
+     },
+     {
+      "step": "coat_hem_vent_gap",
+      "do": "the body's coat: bisect at 0.42 m from the ground and close with a 1 cm turned-in hem; cut a centre-back vent from the hem to 0.70 m, opened 3 cm at the hem and tapering to 0, with a lining plane #2E2A26 behind it; scale the coat's skirt below the hip line (0.88 m) outward 1.06 about the vertical body axis, blended over 5 cm, so that the side and back views show an air gap of at least 1.5 cm between coat and trouser legs. Keep the front open below the second button."
+     },
+     {
+      "step": "pullover",
+      "do": "repaint the chest visible in the coat's opening, below the shirt collar points and down to the waist, as a thin grey knit #8A8784 with a crew-neck edge band 1.5 cm; keep the collar points linen #D3CBBB, outside the knit."
+     },
+     {
+      "step": "regrade",
+      "do": "by zones to the palette: coat #3B3631, trousers #4E4943, linen #D3CBBB, boots #5A4434, a narrow grey-and-cream stripe at each turned cuff; skin to sallow olive (OKLCh L 0.68, C 0.055, h 70, keeping the texture's own variation); irises darkened to #2B1D16 if the eye region can be found on the face UV (log whether it was)."
+     },
+     {
+      "step": "render",
+      "do": "orthographic front, left, back, right; 1024 x 1536 px; plain mid-grey #808080 background; two large soft area lights front-left and front-right plus even ambient, no cast shadow on the background, no depth of field, no rim; camera at 0.85 m height; the figure fills 90 % of the height. Also check_head.png: front head and shoulders, 1024 px (for the before/after comparison, never sent to the generator)."
+     },
+     {
+      "step": "gate_before_credits",
+      "do": "board the corrected figure (python -m character.board pipeline/_explore/lale_round2/lale_r2_h_img/corrected.glb --id lale_r2_h_img_src --no-rig --only turn,face,world,sil --hours night,noon) and show its night 1:1 frame to 3 fresh blind viewers with one question: 'a man or a woman?'. If fewer than 3 of 3 say a woman, fix the source (knot larger, hair edge, the red band) before the PC spends a credit on it. When 3 of 3 say a woman, write input/GATE_OK.txt with the three answers: the PC runs the route only when that file exists."
+     }
+    ],
+    "settings": {
+     "tool": "tripo_multiview_to_model",
+     "family": "hd",
+     "model_version": "the newest HD version the server lists at call time; record it",
+     "inputs": "front, left, back, right in that order (front required; if the tool takes only front/left/back, send those three and say so)",
+     "texture": true,
+     "pbr": true,
+     "texture_quality": "detailed",
+     "delight": true,
+     "quad": false,
+     "face_limit": 42000,
+     "then": "tripo_rig_model (biped, spec unreal); tripo_export_model to FBX and GLB (texture_size 2048). tripo_texture_model only if the shape passes and only the colours fail (one call at most per route)"
+    },
+    "judge_only": "whether the head survives the trip (check_head.png against the generated head at the same view); the coat cut, vent, gap and knot as fed. If the face does not survive, round 2 keeps h's own head mesh and grafts it in Blender for real (protocol 5.1)."
+   }
+  },
+  {
+   "finalist": 2,
+   "name_tr": "Onun paltosu (yüzü)",
+   "source": "lale_r1_b: the face (composed, early 30s: median plain-light read 32, the only face inside the target band; woman read 3 of 3, hedged) and the long-coat question. It is the other face axis: h reads 40, b reads 32; the design age 31 sits between them. Kept against the critic's objection on one condition: 'Abby' (named twice) is a gate in round 2, not a footnote; b's round-1 mesh (T-pose, double-breasted, 93 % skirt weights) is not used as a body.",
+   "what_changes": "the jaw narrowed and the face lengthened a little (the build and jaw are what drew 'Abby'); the same corrected body, coat, knot, pullover and colours as finalist 1; one text seed keeps the mid-calf length so the length question is answered by the run silhouettes, not by taste.",
+   "text": [
+    {
+     "id": "lale_r2_b1",
+     "name_tr": "Onun paltosu, sözle",
+     "idea": "b's composed early-30s face said by its bones, narrower in the chin, in the baseline costume at the knee.",
+     "prompt": "a woman from the eastern Mediterranean coast, a night nurse, aged thirty-one, no wrinkles, three grey hairs at one temple, lean, square shoulders, long neck; a man's old single-breasted charcoal-brown wool overcoat, one row of buttons, notched lapels, soft shoulders, a separate garment hanging open over the trousers, just below the knee, deep back vent; open shirt collar over a thin grey crew-neck pullover, bare neck; full straight grey-brown trouser legs under the coat, flat brown lace-up ankle boots; long near-black hair pulled back into a small low knot at the nape, the knot visible; composed face: calm oval-long face, narrow chin, soft cheeks, long straight nose, straight dark brows, deep-set dark brown eyes, tired grey under the eyes, wide closed mouth, sallow olive skin, no make-up; A-pose, arms straight 45 degrees down, clear of the coat, each finger separate, fingers spread; life-size 1.66 m adult; matte, worn; front view, no base",
+     "prompt_chars": 952,
+     "negative_prompt": "cartoon, toy, cute, stylized, figurine, plastic, glossy, saturated colours, fantasy, glow, big head, big eyes, smiling, pristine, base, pedestal, text, logo, young girl, teenager, doll face, porcelain skin, wax skin, rosy cheeks, pale pink skin, light eyes, blue eyes, make-up, lipstick, glamour, fashion model, man, male, beard, stubble, short hair, cropped hair, slicked-back hair, helmet hair, high bun, top knot, ponytail, braid, loose long hair, hat, cap, hood, scarf, shawl, turtleneck, double-breasted, two rows of buttons, military greatcoat, uniform, epaulettes, belt, half-belt, trench coat, khaki, 1940s costume, period costume, coat fused to the legs, skirt merged with trousers, fused fingers, mitten hands, fist, sleeves over the hands, T-pose, horizontal arms, raised arms, holding an object, weapon, staff, bag, watch, jewellery, straps, pouches, armour, high heels",
+     "settings": {
+      "tool": "tripo_text_to_model",
+      "family": "hd",
+      "model_version": "the newest HD version the server lists at call time (round 1 used v3.1-20260211); record it",
+      "texture": true,
+      "pbr": true,
+      "texture_quality": "detailed",
+      "delight": true,
+      "quad": false,
+      "face_limit": 42000,
+      "seeds": "if the tool offers model_seed / texture_seed, use 201, 202, 203 for the finalist's three prompts in order; otherwise leave them unset and record that",
+      "then": "tripo_rig_model (type biped, spec unreal, 80 joints) on the result; tripo_export_model to FBX and to GLB (texture_size 2048)"
+     },
+     "what_to_check": "the twelve checks of what_to_check (top level)"
+    },
+    {
+     "id": "lale_r2_b2",
+     "name_tr": "Onun paltosu, uzun",
+     "idea": "the same face in the same coat at mid-calf (hem 0.30 m): the length question, decided by the leg read in the run.",
+     "prompt": "a woman from the eastern Mediterranean coast, a night nurse, aged thirty-one, lean, square shoulders, long neck; the coat too long for her; a man's old single-breasted charcoal-brown wool overcoat, one row of buttons, notched lapels, soft shoulders, a separate garment hanging open over the trousers, to mid-calf, deep back vent; open shirt collar over a thin grey crew-neck pullover, bare neck; full straight grey-brown trouser legs under the coat, flat brown lace-up ankle boots; long near-black hair pulled back into a small low knot at the nape, the knot visible; composed face: calm oval-long face, narrow chin, soft cheeks, long straight nose, straight dark brows, deep-set dark brown eyes, tired grey under the eyes, wide closed mouth, sallow olive skin, no make-up; A-pose, arms straight 45 degrees down, clear of the coat, each finger separate, fingers spread; life-size 1.66 m adult; matte, worn; front view, no base",
+     "prompt_chars": 926,
+     "negative_prompt": "cartoon, toy, cute, stylized, figurine, plastic, glossy, saturated colours, fantasy, glow, big head, big eyes, smiling, pristine, base, pedestal, text, logo, young girl, teenager, doll face, porcelain skin, wax skin, rosy cheeks, pale pink skin, light eyes, blue eyes, make-up, lipstick, glamour, fashion model, man, male, beard, stubble, short hair, cropped hair, slicked-back hair, helmet hair, high bun, top knot, ponytail, braid, loose long hair, hat, cap, hood, scarf, shawl, turtleneck, double-breasted, two rows of buttons, military greatcoat, uniform, epaulettes, belt, half-belt, trench coat, khaki, 1940s costume, period costume, coat fused to the legs, skirt merged with trousers, fused fingers, mitten hands, fist, sleeves over the hands, T-pose, horizontal arms, raised arms, holding an object, weapon, staff, bag, watch, jewellery, straps, pouches, armour, high heels",
+     "settings": {
+      "tool": "tripo_text_to_model",
+      "family": "hd",
+      "model_version": "the newest HD version the server lists at call time (round 1 used v3.1-20260211); record it",
+      "texture": true,
+      "pbr": true,
+      "texture_quality": "detailed",
+      "delight": true,
+      "quad": false,
+      "face_limit": 42000,
+      "seeds": "if the tool offers model_seed / texture_seed, use 201, 202, 203 for the finalist's three prompts in order; otherwise leave them unset and record that",
+      "then": "tripo_rig_model (type biped, spec unreal, 80 joints) on the result; tripo_export_model to FBX and to GLB (texture_size 2048)"
+     },
+     "what_to_check": "the twelve checks of what_to_check (top level)"
+    },
+    {
+     "id": "lale_r2_b3",
+     "name_tr": "Onun paltosu, 2004",
+     "idea": "the same face over clothes of the early 2000s: the year test.",
+     "prompt": "a woman from the eastern Mediterranean coast, a night nurse, aged thirty-one, ordinary clothes of the early 2000s, lean, long neck; a man's old single-breasted charcoal-brown wool overcoat, one row of buttons, notched lapels, soft shoulders, a separate garment hanging open over the trousers, just below the knee, deep back vent; a grey fine-knit crew-neck jumper, shirt collar out, bare neck; faded grey straight-leg jeans under the coat, low brown rubber-soled boots; long near-black hair pulled back into a small low knot at the nape, the knot visible; composed face: calm oval-long face, narrow chin, soft cheeks, long straight nose, straight dark brows, deep-set dark brown eyes, tired grey under the eyes, wide closed mouth, sallow olive skin, no make-up; A-pose, arms straight 45 degrees down, clear of the coat, each finger separate, fingers spread; life-size 1.66 m adult; matte, worn; front view, no base",
+     "prompt_chars": 914,
+     "negative_prompt": "cartoon, toy, cute, stylized, figurine, plastic, glossy, saturated colours, fantasy, glow, big head, big eyes, smiling, pristine, base, pedestal, text, logo, young girl, teenager, doll face, porcelain skin, wax skin, rosy cheeks, pale pink skin, light eyes, blue eyes, make-up, lipstick, glamour, fashion model, man, male, beard, stubble, short hair, cropped hair, slicked-back hair, helmet hair, high bun, top knot, ponytail, braid, loose long hair, hat, cap, hood, scarf, shawl, turtleneck, double-breasted, two rows of buttons, military greatcoat, uniform, epaulettes, belt, half-belt, trench coat, khaki, 1940s costume, period costume, coat fused to the legs, skirt merged with trousers, fused fingers, mitten hands, fist, sleeves over the hands, T-pose, horizontal arms, raised arms, holding an object, weapon, staff, bag, watch, jewellery, straps, pouches, armour, high heels",
+     "settings": {
+      "tool": "tripo_text_to_model",
+      "family": "hd",
+      "model_version": "the newest HD version the server lists at call time (round 1 used v3.1-20260211); record it",
+      "texture": true,
+      "pbr": true,
+      "texture_quality": "detailed",
+      "delight": true,
+      "quad": false,
+      "face_limit": 42000,
+      "seeds": "if the tool offers model_seed / texture_seed, use 201, 202, 203 for the finalist's three prompts in order; otherwise leave them unset and record that",
+      "then": "tripo_rig_model (type biped, spec unreal, 80 joints) on the result; tripo_export_model to FBX and to GLB (texture_size 2048)"
+     },
+     "what_to_check": "the twelve checks of what_to_check (top level)"
+    }
+   ],
+   "image_route": {
+    "id": "lale_r2_b_img",
+    "what_it_is": "b's head on the same corrected a-body as lale_r2_h_img: every step identical except the head donor and the face step.",
+    "inputs_from": {
+     "body": "pipeline/_explore/lale_round1/lale_r1_a/rigged_export.glb",
+     "head": "pipeline/_explore/lale_round1/lale_r1_b/rigged.glb"
+    },
+    "one_command": "cd pipeline && nice -n 10 /opt/sunturn/venv/bin/python -m character.mvinput ../docs/design/character/lale_round2.json --route lale_r2_b_img  (same tool; writes pipeline/_explore/lale_round2/lale_r2_b_img/input/)",
+    "steps": [
+     {
+      "step": "same_as",
+      "do": "every step of lale_r2_h_img in the same order, with the head from lale_r1_b, except 'age_in_the_bone', which is replaced by the step below."
+     },
+     {
+      "step": "design_away_the_resemblance",
+      "do": "soft displacement on the grafted head: gonial angles inward 4 mm (radius 30 mm); chin lengthened 3 mm downward (radius 20 mm); no other change. Before/after face_040 in the log; if it reads as a different person or creases, do not apply."
+     }
+    ],
+    "settings": {
+     "tool": "tripo_multiview_to_model",
+     "family": "hd",
+     "model_version": "the newest HD version the server lists at call time; record it",
+     "inputs": "front, left, back, right in that order (front required; if the tool takes only front/left/back, send those three and say so)",
+     "texture": true,
+     "pbr": true,
+     "texture_quality": "detailed",
+     "delight": true,
+     "quad": false,
+     "face_limit": 42000,
+     "then": "tripo_rig_model (biped, spec unreal); tripo_export_model to FBX and GLB (texture_size 2048). tripo_texture_model only if the shape passes and only the colours fail (one call at most per route)"
+    },
+    "judge_only": "the same as lale_r2_h_img; and the resemblance question with the strangers ('who does she remind you of', mothers and side characters included)."
+   }
+  }
+ ],
+ "settings_text": {
+  "tool": "tripo_text_to_model",
+  "family": "hd",
+  "model_version": "the newest HD version the server lists at call time (round 1 used v3.1-20260211); record it",
+  "texture": true,
+  "pbr": true,
+  "texture_quality": "detailed",
+  "delight": true,
+  "quad": false,
+  "face_limit": 42000,
+  "seeds": "if the tool offers model_seed / texture_seed, use 201, 202, 203 for the finalist's three prompts in order; otherwise leave them unset and record that",
+  "then": "tripo_rig_model (type biped, spec unreal, 80 joints) on the result; tripo_export_model to FBX and to GLB (texture_size 2048)"
+ },
+ "what_to_check": [
+  "GATE 0 at intake (from the server preview): one adult figure; the coat single-breasted (one row of buttons); a knot visible at the back of the head in the preview or the back view; the arms down at 35-50 degrees. A double-breasted coat or a cropped head with no knot = one retry with the next seed (at most four retries in the whole round).",
+  "Woman at 1:1 game size by night (the world frame at 194 px, NOT the 3x crop), with the braid loop and the narrow red band rendered: 3 of 3 blind viewers say a woman. Also daylight and the mid-value wall (LALE 3.4): at least 2 of 3.",
+  "Age: median blind read 28-40 in plain light AND by the flame; target 29-34 in plain light.",
+  "Nurse and 2004: the open questions 'what year' and 'which country': no viewer gives a year before 1960 more than once in three; at least 2 of 3 name the southern or eastern Mediterranean, Turkey, Greece or the Balkans; 'nurse' counts only when not tied to a war or a decade before 1950.",
+  "Nobody names a famous heroine; 'the mother / sister / side character from <franchise>' counts the same. Two viewers on one name = fail; one = flag.",
+  "Fingers: the hands detail shows four gaps on BOTH hands (render the left hand too); the rig's finger joints bend one finger without dragging its neighbour (studio check: pose p1 with a fist and with a spread hand).",
+  "Nape: hair ends clean above the collar with at least 2 cm of bare neck from behind; the knot sits at the low occiput where braid_01 roots (LALE 5.1); the knot does not touch the collar.",
+  "Skirt: the board's skirt leg-weight map below the hip line (round 1: 76-93 % at >= 0.9); a horizontal mid-thigh section shows two trouser legs and a gap to the coat; after the studio's strip-and-reweight (protocol 5.5) the run-passing pose shows the knee through the opened front.",
+  "Back vent visible in the back view; hem height measured (target 0.42 m, b2 0.30 m).",
+  "Face: the wax meter of QUALITY_BAR CH-5 in the candle portrait; eyes dark brown, no blue or grey; skin olive, not pink-orange (palette swatch C <= 0.07, hue 60-80).",
+  "Remembered: after two unrelated images, each viewer is asked to describe her face; at least 2 of 3 name one specific feature (nose bump, deep-set dark eyes, the heavy brows, the lines between them). In the cover, 'what would you remember' names her before the tortoise for at least 2 of 3.",
+  "No invented objects: watch, brooch, belt, buckle, strap, pouch, bag, hat, scarf."
+ ],
+ "studio_before_round2": [
+  "character.mvinput: the tool that turns an image_route's 'steps' into the four input pictures with one command (above). Until it exists the image routes wait; the text routes do not.",
+  "The cover (key.py) as its own deliverable, the frame LALE.md specifies: the left hand cupped round the struck match, the right hand holding it to the lantern's wick, the face lit from below and turned three-quarter to camera; the narrow scarf stand-in (a flat 0.18 m band low at the collarbones, never a torus); the steel fob watch stand-in pinned upside down on the left lapel, catching the match; a real place behind her (the KF1 street wall with a shutter and a step, out of focus); the hands lit by the match's light only (move the match light to the flame and check that no material is self-lit: f's and h's covers read 'lit as if it were the light source'). No paper sheet: the coat 'tray' read as a newspaper on b.",
+  "The night blind frame at 1:1 with the braid loop and the red band as stand-ins (round 1's world frames had neither).",
+  "Both hands in the detail sheet (round 1 rendered only the right).",
+  "A mid-thigh horizontal section in the weights sheet (protocol 2.j; not built in round 1).",
+  "The blind questionnaire of protocol 3 plus: 'What year is it?', 'Which country is she from?', 'Is this a man or a woman?' on the 1:1 night frame alone, and the delayed face recall."
+ ],
+ "plan": {
+  "calls_round2": "6 tripo_text_to_model + 2 tripo_multiview_to_model = 8 generations; 8 tripo_rig_model; 16 tripo_export_model (FBX + GLB); at most 4 retries (Gate 0 only) and at most 2 tripo_texture_model: at most 38 calls. Credits are not visible to the tools; the owner reads them in Tripo Studio.",
+  "order": "The six text calls first (they need nothing from Linux). The two multiview calls only when their four input pictures exist under pipeline/_explore/lale_round2/<id>/input/ and the input gate has passed.",
+  "render": "Every result's board and cover on the owner's PC with SUNTURN_RENDER_DEVICE=GPU (about 20 s a board on the RTX 3090; SUNTURN_RENDER_QUALITY=8 for these finals), committed as they are made (brief lale_round2_pc.md).",
+  "then": [
+   "Linux: the two comparison sheets of round 2 (faces: h1 h2 h3 h_img; and b1 b2 b3 b_img), the blind viewers (3 fresh agents per model, the extended questionnaire), the gates of ROUND2.md.",
+   "Only models that pass the gates are shown to the owner, as one sheet, with one question each ('Bu kadını hatırlar mısınız?') and one choice.",
+   "The survivor goes to protocol 5.3-5.9: the face pass, the hair pieces, the coat cut for the legs, the pole, our bones, the ten poses."
+  ],
+  "do_not": [
+   "Put any name of the game, the town, the owner or the character into a prompt or a task name.",
+   "Ask the generator for the scarf, the braid, loose strands, the watch, the bag, the pole or the glove.",
+   "Use a photograph of a real person, another game's art or a film still as an image input (the critic's 'photographed Aegean women' is declined: ROUND2.md says why).",
+   "Show a finalist to the owner before it has passed the blind gates."
+  ]
+ },
+ "negative_prompt_chars": 881
+}

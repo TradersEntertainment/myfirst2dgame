@@ -1,5 +1,5 @@
 GÜNDÖNDÜ · SUNTURN — ÜÇÜNCÜ TARAF BİLEŞENLERİ / THIRD-PARTY COMPONENTS
-TASLAK / DRAFT 2026-11-27 — sürüm / version: see version.json in this folder
+TASLAK / DRAFT 2026-11-27 — sürüm / version: <set when packaged>
 (Backed by dated licences in docs/legal/ of the source repository. Draft: the director and the owner
 approve it before any public build; QUALITY_BAR §10 T-4.)
 

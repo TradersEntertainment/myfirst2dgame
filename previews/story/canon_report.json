@@ -1,7 +1,7 @@
 {
- "errors": 58,
- "warnings": 4,
- "superseded": 21,
+ "errors": 64,
+ "warnings": 6,
+ "superseded": 41,
  "items": [
   {
    "severity": "error",
@@ -81,6 +81,17 @@
    "fix": "one ticket: İstanbul — Paz 23.45 / 17 (LALE.md v2 wins; canon P-C2)"
   },
   {
+   "severity": "warn",
+   "kind": "event-date",
+   "message": "kırkı: the text puts it on Saturday 2004-11-13 (stated as a hypothesis)",
+   "file": "docs/design/SAATLI.md",
+   "line": 96,
+   "text": "\"burial day as day 1\" as a deduction): if the day of death is day 1, the fortieth is **Saturday 13 November, arife",
+   "expected": "the kırkı is day 40 = Sun 14 Nov 2004, Bayram morning",
+   "owner": "lead designer (Saatli synthesis)",
+   "fix": "use the canon date (docs/design/canon.json calendar)"
+  },
+  {
    "severity": "error",
    "kind": "clock-change",
    "message": "the 2004 change was 02:00 EEST -> 01:00 EET (01:00-02:00 happens twice), not 04:00 -> 03:00",
@@ -100,7 +111,7 @@
    "text": "| **Taziye** — condolence | Thu 7 – Thu 14 Oct (3–10) | folding chairs by his door, covered plates, the death notice, men unshaven; *\"Başın sağ olsun\" / \"Dostlar sağ olsun\"* from every neighbour she passes, once each; th",
    "expected": "day 3 = 2004-10-08",
    "owner": "lead designer (Saatli synthesis)",
-   "fix": "either keep the date and say \"day 2\", or keep \"day 3\" and move it to 2004-10-08 (count from the burial, canon P-C1)"
+   "fix": "re-label only: 07 Oct is day 2. This row names a real calendar state (Ramazan, Taziye, Saatler Geri, ...): its dates are the calendar's and never move (canon P-C1)"
   },
   {
    "severity": "error",
@@ -111,7 +122,7 @@
    "text": "| **Taziye** — condolence | Thu 7 – Thu 14 Oct (3–10) | folding chairs by his door, covered plates, the death notice, men unshaven; *\"Başın sağ olsun\" / \"Dostlar sağ olsun\"* from every neighbour she passes, once each; th",
    "expected": "day 10 = 2004-10-15",
    "owner": "lead designer (Saatli synthesis)",
-   "fix": "either keep the date and say \"day 9\", or keep \"day 10\" and move it to 2004-10-15 (count from the burial, canon P-C1)"
+   "fix": "re-label only: 14 Oct is day 9. This row names a real calendar state (Ramazan, Taziye, Saatler Geri, ...): its dates are the calendar's and never move (canon P-C1)"
   },
   {
    "severity": "error",
@@ -122,7 +133,7 @@
    "text": "| **Ramazan** | Fri 15 – Sat 30 Oct (11–26) | the drum before sahur (Cemil the davulcu, with Hayri beside him once Hayri is whole), kitchens lit at 03:30, the tea house empty by day and full after iftar, pide at dusk, th",
    "expected": "day 11 = 2004-10-16",
    "owner": "lead designer (Saatli synthesis)",
-   "fix": "either keep the date and say \"day 10\", or keep \"day 11\" and move it to 2004-10-16 (count from the burial, canon P-C1)"
+   "fix": "re-label only: 15 Oct is day 10. This row names a real calendar state (Ramazan, Taziye, Saatler Geri, ...): its dates are the calendar's and never move (canon P-C1)"
   },
   {
    "severity": "error",
@@ -133,7 +144,7 @@
    "text": "| **Ramazan** | Fri 15 – Sat 30 Oct (11–26) | the drum before sahur (Cemil the davulcu, with Hayri beside him once Hayri is whole), kitchens lit at 03:30, the tea house empty by day and full after iftar, pide at dusk, th",
    "expected": "day 26 = 2004-10-31",
    "owner": "lead designer (Saatli synthesis)",
-   "fix": "either keep the date and say \"day 25\", or keep \"day 26\" and move it to 2004-10-31 (count from the burial, canon P-C1)"
+   "fix": "re-label only: 30 Oct is day 25. This row names a real calendar state (Ramazan, Taziye, Saatler Geri, ...): its dates are the calendar's and never move (canon P-C1)"
   },
   {
    "severity": "error",
@@ -144,7 +155,7 @@
    "text": "| **Saatler geri** — clocks back | Sun 31 Oct – Fri 12 Nov (27–39) | every clock set back by hand without him; olive nets; scarves (one shared overlay garment) | the clock-change night; 1 Saniye; 7 Nebahat (day 39) |",
    "expected": "day 27 = 2004-11-01",
    "owner": "lead designer (Saatli synthesis)",
-   "fix": "either keep the date and say \"day 26\", or keep \"day 27\" and move it to 2004-11-01 (count from the burial, canon P-C1)"
+   "fix": "re-label only: 31 Oct is day 26. This row names a real calendar state (Ramazan, Taziye, Saatler Geri, ...): its dates are the calendar's and never move (canon P-C1)"
   },
   {
    "severity": "error",
@@ -155,7 +166,7 @@
    "text": "| **Saatler geri** — clocks back | Sun 31 Oct – Fri 12 Nov (27–39) | every clock set back by hand without him; olive nets; scarves (one shared overlay garment) | the clock-change night; 1 Saniye; 7 Nebahat (day 39) |",
    "expected": "day 39 = 2004-11-13",
    "owner": "lead designer (Saatli synthesis)",
-   "fix": "either keep the date and say \"day 38\", or keep \"day 39\" and move it to 2004-11-13 (count from the burial, canon P-C1)"
+   "fix": "re-label only: 12 Nov is day 38. This row names a real calendar state (Ramazan, Taziye, Saatler Geri, ...): its dates are the calendar's and never move (canon P-C1)"
   },
   {
    "severity": "error",
@@ -324,6 +335,28 @@
   },
   {
    "severity": "superseded",
+   "kind": "event-date",
+   "message": "kırkı: the text puts it on Saturday 2004-11-13",
+   "file": "docs/design/saatli/SAATLI_DRAFT.md",
+   "line": 20,
+   "text": "> Lale üçüncü gün gelir; taziye günleri, Ramazan, saatlerin geri alındığı gece (31 Ekim) ve kırkı (13 Kasım, bayram",
+   "expected": "the kırkı is day 40 = Sun 14 Nov 2004, Bayram morning",
+   "owner": "document owner",
+   "fix": "use the canon date (docs/design/canon.json calendar)"
+  },
+  {
+   "severity": "superseded",
+   "kind": "event-date",
+   "message": "kırkı: the text puts it on Saturday 2004-11-13",
+   "file": "docs/design/saatli/SAATLI_DRAFT.md",
+   "line": 86,
+   "text": "at 18:47: the third day is Thursday 7 October (P), the fortieth **Saturday 13 November, the arife of Ramazan Bayramı**",
+   "expected": "the kırkı is day 40 = Sun 14 Nov 2004, Bayram morning",
+   "owner": "document owner",
+   "fix": "use the canon date (docs/design/canon.json calendar)"
+  },
+  {
+   "severity": "superseded",
    "kind": "day-count",
    "message": "range start: day 3 of mourning is Friday 08 Oct; text puts it on Thursday 07 Oct",
    "file": "docs/design/saatli/SAATLI_DRAFT.md",
@@ -331,7 +364,7 @@
    "text": "| **Taziye** — condolence | Thu 7 – Thu 14 Oct (3–10) | folding chairs by his door, covered plates on the step, the death notice, men unshaven; the women's *mevlit* upstairs at Nebahat's on day 3; *lokma* fried in the sq",
    "expected": "day 3 = 2004-10-08",
    "owner": "document owner",
-   "fix": "either keep the date and say \"day 2\", or keep \"day 3\" and move it to 2004-10-08 (count from the burial, canon P-C1)"
+   "fix": "re-label only: 07 Oct is day 2. This row names a real calendar state (Ramazan, Taziye, Saatler Geri, ...): its dates are the calendar's and never move (canon P-C1)"
   },
   {
    "severity": "superseded",
@@ -342,7 +375,7 @@
    "text": "| **Taziye** — condolence | Thu 7 – Thu 14 Oct (3–10) | folding chairs by his door, covered plates on the step, the death notice, men unshaven; the women's *mevlit* upstairs at Nebahat's on day 3; *lokma* fried in the sq",
    "expected": "day 10 = 2004-10-15",
    "owner": "document owner",
-   "fix": "either keep the date and say \"day 9\", or keep \"day 10\" and move it to 2004-10-15 (count from the burial, canon P-C1)"
+   "fix": "re-label only: 14 Oct is day 9. This row names a real calendar state (Ramazan, Taziye, Saatler Geri, ...): its dates are the calendar's and never move (canon P-C1)"
   },
   {
    "severity": "superseded",
@@ -353,7 +386,7 @@
    "text": "| **Ramazan** | Fri 15 – Sat 30 Oct (11–26) | the drum before *sahur*, kitchens lit at 03:30, the tea house empty by day and full after iftar, *pide* at dusk, the first rain | 6 Hilmi & Fatma, 9 Meliha, 11 Selahattin & G",
    "expected": "day 11 = 2004-10-16",
    "owner": "document owner",
-   "fix": "either keep the date and say \"day 10\", or keep \"day 11\" and move it to 2004-10-16 (count from the burial, canon P-C1)"
+   "fix": "re-label only: 15 Oct is day 10. This row names a real calendar state (Ramazan, Taziye, Saatler Geri, ...): its dates are the calendar's and never move (canon P-C1)"
   },
   {
    "severity": "superseded",
@@ -364,7 +397,7 @@
    "text": "| **Ramazan** | Fri 15 – Sat 30 Oct (11–26) | the drum before *sahur*, kitchens lit at 03:30, the tea house empty by day and full after iftar, *pide* at dusk, the first rain | 6 Hilmi & Fatma, 9 Meliha, 11 Selahattin & G",
    "expected": "day 26 = 2004-10-31",
    "owner": "document owner",
-   "fix": "either keep the date and say \"day 25\", or keep \"day 26\" and move it to 2004-10-31 (count from the burial, canon P-C1)"
+   "fix": "re-label only: 30 Oct is day 25. This row names a real calendar state (Ramazan, Taziye, Saatler Geri, ...): its dates are the calendar's and never move (canon P-C1)"
   },
   {
    "severity": "superseded",
@@ -375,7 +408,7 @@
    "text": "| **Saatler geri** — clocks back | Sun 31 Oct – Fri 12 Nov (27–39) | every clock set back by hand without him; the olive harvest, nets under the trees, stovepipes, coats | the clock-change night; 10 Kevser & 3 Kemal, 1 S",
    "expected": "day 27 = 2004-11-01",
    "owner": "document owner",
-   "fix": "either keep the date and say \"day 26\", or keep \"day 27\" and move it to 2004-11-01 (count from the burial, canon P-C1)"
+   "fix": "re-label only: 31 Oct is day 26. This row names a real calendar state (Ramazan, Taziye, Saatler Geri, ...): its dates are the calendar's and never move (canon P-C1)"
   },
   {
    "severity": "superseded",
@@ -386,7 +419,7 @@
    "text": "| **Saatler geri** — clocks back | Sun 31 Oct – Fri 12 Nov (27–39) | every clock set back by hand without him; the olive harvest, nets under the trees, stovepipes, coats | the clock-change night; 10 Kevser & 3 Kemal, 1 S",
    "expected": "day 39 = 2004-11-13",
    "owner": "document owner",
-   "fix": "either keep the date and say \"day 38\", or keep \"day 39\" and move it to 2004-11-13 (count from the burial, canon P-C1)"
+   "fix": "re-label only: 12 Nov is day 38. This row names a real calendar state (Ramazan, Taziye, Saatler Geri, ...): its dates are the calendar's and never move (canon P-C1)"
   },
   {
    "severity": "superseded",
@@ -397,7 +430,7 @@
    "text": "| **Kırkı** — the fortieth | Sat 13 Nov (40) + Bayram morning | helva, graves visited on arife, the kırk mevlidi, the last iftar | 5 Lale |",
    "expected": "day 40 = 2004-11-14",
    "owner": "document owner",
-   "fix": "either keep the date and say \"day 39\", or keep \"day 40\" and move it to 2004-11-14 (count from the burial, canon P-C1)"
+   "fix": "re-label only: 13 Nov is day 39. This row names a real calendar state (Ramazan, Taziye, Saatler Geri, ...): its dates are the calendar's and never move (canon P-C1)"
   },
   {
    "severity": "superseded",
@@ -442,6 +475,17 @@
    "expected": "02:00 -> 01:00; \"the double 01:00\"",
    "owner": "document owner",
    "fix": "canon calendar.clock_change"
+  },
+  {
+   "severity": "superseded",
+   "kind": "event-date",
+   "message": "kırkı: the text puts it on Saturday 2004-11-13",
+   "file": "docs/design/saatli/SAATLI_DRAFT.md",
+   "line": 847,
+   "text": "11. **Kırkı, arife, Saturday 13 November (day 40), 04:20.** The drum wakes her: Hayri on the last night of sahur, every",
+   "expected": "the kırkı is day 40 = Sun 14 Nov 2004, Bayram morning",
+   "owner": "document owner",
+   "fix": "use the canon date (docs/design/canon.json calendar)"
   },
   {
    "severity": "error",
@@ -529,7 +573,18 @@
    "text": "### Day 40 · the fortieth (Saturday 13 November, arife — or Bayram morning if the kırk is counted from the burial [?])",
    "expected": "day 40 = 2004-11-14",
    "owner": "lead designer (Saatli synthesis)",
-   "fix": "either keep the date and say \"day 39\", or keep \"day 40\" and move it to 2004-11-14 (count from the burial, canon P-C1)"
+   "fix": "re-label only: 13 Nov is day 39. This row names a real calendar state (Ramazan, Taziye, Saatler Geri, ...): its dates are the calendar's and never move (canon P-C1)"
+  },
+  {
+   "severity": "warn",
+   "kind": "event-date",
+   "message": "kırkı: the text puts it on Saturday 2004-11-13 (stated as a hypothesis)",
+   "file": "docs/design/saatli/STORY_V3.md",
+   "line": 267,
+   "text": "### Day 40 · the fortieth (Saturday 13 November, arife — or Bayram morning if the kırk is counted from the burial [?])",
+   "expected": "the kırkı is day 40 = Sun 14 Nov 2004, Bayram morning",
+   "owner": "lead designer (Saatli synthesis)",
+   "fix": "use the canon date (docs/design/canon.json calendar)"
   },
   {
    "severity": "error",
@@ -577,6 +632,28 @@
   },
   {
    "severity": "superseded",
+   "kind": "title",
+   "message": "\"Saniye Hanım\": canon form is \"Saniye Ebe\"",
+   "file": "docs/design/saatli/entry_A-dial.md",
+   "line": 282,
+   "text": "### VIII · 08:00 / 20:00 · dusk — **Hüsnü Bey, 79, retired teacher; Saniye Hanım, 77** · *middle*",
+   "expected": "Saniye Ebe",
+   "owner": "document owner",
+   "fix": ""
+  },
+  {
+   "severity": "superseded",
+   "kind": "age",
+   "message": "Saniye is 77 in the text; canon: born 1925, so [78, 79] in 2004 (or an age the canon names for another year: [])",
+   "file": "docs/design/saatli/entry_A-dial.md",
+   "line": 282,
+   "text": "### VIII · 08:00 / 20:00 · dusk — **Hüsnü Bey, 79, retired teacher; Saniye Hanım, 77** · *middle*",
+   "expected": "79",
+   "owner": "document owner",
+   "fix": ""
+  },
+  {
+   "severity": "superseded",
    "kind": "story",
    "message": "the prologue ends with her NOT getting on the 05:30 (SAATLI §4.7)",
    "file": "docs/design/saatli/entry_A-dial.md",
@@ -585,6 +662,72 @@
    "expected": "she stands at its open door and does not get on; she pinches Lokum's candle at the cot",
    "owner": "document owner",
    "fix": ""
+  },
+  {
+   "severity": "superseded",
+   "kind": "event-date",
+   "message": "kırkı: the text puts it on Saturday 2004-11-13",
+   "file": "docs/design/saatli/entry_B-street.md",
+   "line": 21,
+   "text": "> yedisi, Ramazan (15 Ekim), saatlerin geri alındığı gece (31 Ekim), kırkı (13 Kasım, arife) ve Bayram sabahı:",
+   "expected": "the kırkı is day 40 = Sun 14 Nov 2004, Bayram morning",
+   "owner": "document owner",
+   "fix": "use the canon date (docs/design/canon.json calendar)"
+  },
+  {
+   "severity": "superseded",
+   "kind": "event-date",
+   "message": "kırkı: the text puts it on Saturday 2004-11-13",
+   "file": "docs/design/saatli/entry_B-street.md",
+   "line": 762,
+   "text": "10. **Kırkı, arife, Saturday 13 November (day 40).** The morning: at 04:00 Rahmi lights a taper at his lamp and",
+   "expected": "the kırkı is day 40 = Sun 14 Nov 2004, Bayram morning",
+   "owner": "document owner",
+   "fix": "use the canon date (docs/design/canon.json calendar)"
+  },
+  {
+   "severity": "superseded",
+   "kind": "household",
+   "message": "Kevser Hanım: header numeral 1, canon 10",
+   "file": "docs/design/saatli/entry_B-street.md",
+   "line": 317,
+   "text": "### 1 · Kevser Hanım (No. 7, the old Rum house, x 26–33) · 13:00 / 01:00 · band 3 (day), evening band 0 (night)",
+   "expected": "10",
+   "owner": "document owner",
+   "fix": ""
+  },
+  {
+   "severity": "superseded",
+   "kind": "household",
+   "message": "Kevser Hanım: header hours 13:00 / 01:00, canon 10:00 / 22:00",
+   "file": "docs/design/saatli/entry_B-street.md",
+   "line": 317,
+   "text": "### 1 · Kevser Hanım (No. 7, the old Rum house, x 26–33) · 13:00 / 01:00 · band 3 (day), evening band 0 (night)",
+   "expected": "10:00 / 22:00",
+   "owner": "document owner",
+   "fix": ""
+  },
+  {
+   "severity": "superseded",
+   "kind": "age",
+   "message": "Kevser: dossier age 26, canon 85 (born 1919)",
+   "file": "docs/design/saatli/entry_B-street.md",
+   "line": 458,
+   "text": "**Who.** 26, posted from Kars to Saatli's primary school two years ago; rents Kevser's upper room. Her father died in",
+   "expected": "85",
+   "owner": "document owner",
+   "fix": ""
+  },
+  {
+   "severity": "superseded",
+   "kind": "event-date",
+   "message": "arife: the text puts it on Sunday 2004-11-14",
+   "file": "docs/design/saatli/entry_C-nights.md",
+   "line": 86,
+   "text": "| **IV. Kırkı** | 10–14 Nov | helva smell, the mevlit announced on the mosque board, olive harvest at full, cold | 12 Hayriye, then 7 Nebahat, then the fortieth night (13/14 Nov, arife) | 17:00 / 06:51 |",
+   "expected": "arife = Sat 13 Nov 2004 (day 39)",
+   "owner": "document owner",
+   "fix": "use the canon date (docs/design/canon.json calendar)"
   },
   {
    "severity": "superseded",
@@ -599,6 +742,39 @@
   },
   {
    "severity": "superseded",
+   "kind": "event-date",
+   "message": "arife: the text puts it on Sunday 2004-11-14",
+   "file": "docs/design/saatli/entry_C-nights.md",
+   "line": 812,
+   "text": "7. **The fortieth night, 13/14 November, arife.** F1 (the five lamps, five hours, his plan) on the afternoon. At",
+   "expected": "arife = Sat 13 Nov 2004 (day 39)",
+   "owner": "document owner",
+   "fix": "use the canon date (docs/design/canon.json calendar)"
+  },
+  {
+   "severity": "superseded",
+   "kind": "event-date",
+   "message": "death: the text puts it on Thursday 2004-10-07",
+   "file": "docs/design/saatli/entry_D-forty-days.md",
+   "line": 26,
+   "text": "Efendi's death (Thursday 7 October 2004, 05:17) and the fortieth (Saturday 13 November, *arife*, the eve of Ramazan",
+   "expected": "he died on Tue 5 Oct 2004 at 18:47",
+   "owner": "document owner",
+   "fix": "use the canon date (docs/design/canon.json calendar)"
+  },
+  {
+   "severity": "superseded",
+   "kind": "event-date",
+   "message": "kırkı: the text puts it on Saturday 2004-11-13",
+   "file": "docs/design/saatli/entry_D-forty-days.md",
+   "line": 26,
+   "text": "Efendi's death (Thursday 7 October 2004, 05:17) and the fortieth (Saturday 13 November, *arife*, the eve of Ramazan",
+   "expected": "the kırkı is day 40 = Sun 14 Nov 2004, Bayram morning",
+   "owner": "document owner",
+   "fix": "use the canon date (docs/design/canon.json calendar)"
+  },
+  {
+   "severity": "superseded",
    "kind": "day-count",
    "message": "range start: day 3 of mourning is Friday 08 Oct; text puts it on Thursday 07 Oct",
    "file": "docs/design/saatli/entry_D-forty-days.md",
@@ -606,7 +782,7 @@
    "text": "| **Taziye** — condolence | Thu 7 – Thu 14 Oct (3–10) | folding chairs stacked by his door, covered pots on the step, the death notice, men unshaven, *lokma* fried in the square for his soul (Aegean [S]), crickets still ",
    "expected": "day 3 = 2004-10-08",
    "owner": "document owner",
-   "fix": "either keep the date and say \"day 2\", or keep \"day 3\" and move it to 2004-10-08 (count from the burial, canon P-C1)"
+   "fix": "re-label only: 07 Oct is day 2. This row names a real calendar state (Ramazan, Taziye, Saatler Geri, ...): its dates are the calendar's and never move (canon P-C1)"
   },
   {
    "severity": "superseded",
@@ -617,7 +793,7 @@
    "text": "| **Taziye** — condolence | Thu 7 – Thu 14 Oct (3–10) | folding chairs stacked by his door, covered pots on the step, the death notice, men unshaven, *lokma* fried in the square for his soul (Aegean [S]), crickets still ",
    "expected": "day 10 = 2004-10-15",
    "owner": "document owner",
-   "fix": "either keep the date and say \"day 9\", or keep \"day 10\" and move it to 2004-10-15 (count from the burial, canon P-C1)"
+   "fix": "re-label only: 14 Oct is day 9. This row names a real calendar state (Ramazan, Taziye, Saatler Geri, ...): its dates are the calendar's and never move (canon P-C1)"
   },
   {
    "severity": "superseded",
@@ -628,7 +804,7 @@
    "text": "| **Ramazan** | Fri 15 – Sat 30 Oct (11–26) | the drum before *sahur*, tables set before sunset, the tea house empty by day and full by night, *pide* smell at dusk, the first rain | Cemil (11), then Gülsüm, Saniye, Necmi",
    "expected": "day 11 = 2004-10-16",
    "owner": "document owner",
-   "fix": "either keep the date and say \"day 10\", or keep \"day 11\" and move it to 2004-10-16 (count from the burial, canon P-C1)"
+   "fix": "re-label only: 15 Oct is day 10. This row names a real calendar state (Ramazan, Taziye, Saatler Geri, ...): its dates are the calendar's and never move (canon P-C1)"
   },
   {
    "severity": "superseded",
@@ -639,7 +815,7 @@
    "text": "| **Ramazan** | Fri 15 – Sat 30 Oct (11–26) | the drum before *sahur*, tables set before sunset, the tea house empty by day and full by night, *pide* smell at dusk, the first rain | Cemil (11), then Gülsüm, Saniye, Necmi",
    "expected": "day 26 = 2004-10-31",
    "owner": "document owner",
-   "fix": "either keep the date and say \"day 25\", or keep \"day 26\" and move it to 2004-10-31 (count from the burial, canon P-C1)"
+   "fix": "re-label only: 30 Oct is day 25. This row names a real calendar state (Ramazan, Taziye, Saatler Geri, ...): its dates are the calendar's and never move (canon P-C1)"
   },
   {
    "severity": "superseded",
@@ -650,7 +826,7 @@
    "text": "| **Saatler geri** — clocks back | Sun 31 Oct – Fri 12 Nov (27–39) | every clock set back by hand on the 31st; sunset jumps from 18:13 to 17:12; olive harvest, nets under the trees, stovepipes, the first cold | Kâmil (27",
    "expected": "day 27 = 2004-11-01",
    "owner": "document owner",
-   "fix": "either keep the date and say \"day 26\", or keep \"day 27\" and move it to 2004-11-01 (count from the burial, canon P-C1)"
+   "fix": "re-label only: 31 Oct is day 26. This row names a real calendar state (Ramazan, Taziye, Saatler Geri, ...): its dates are the calendar's and never move (canon P-C1)"
   },
   {
    "severity": "superseded",
@@ -661,7 +837,7 @@
    "text": "| **Saatler geri** — clocks back | Sun 31 Oct – Fri 12 Nov (27–39) | every clock set back by hand on the 31st; sunset jumps from 18:13 to 17:12; olive harvest, nets under the trees, stovepipes, the first cold | Kâmil (27",
    "expected": "day 39 = 2004-11-13",
    "owner": "document owner",
-   "fix": "either keep the date and say \"day 38\", or keep \"day 39\" and move it to 2004-11-13 (count from the burial, canon P-C1)"
+   "fix": "re-label only: 12 Nov is day 38. This row names a real calendar state (Ramazan, Taziye, Saatler Geri, ...): its dates are the calendar's and never move (canon P-C1)"
   },
   {
    "severity": "superseded",
@@ -672,7 +848,84 @@
    "text": "| **Kırkı** — the fortieth | Sat 13 Nov (40) + Sun 14 Nov | *helva* from neighbours' flour and butter [S], graves visited on *arife*, the *kırk mevlidi*, the last *iftar*, the Bayram bus bringing the town's children home",
    "expected": "day 40 = 2004-11-14",
    "owner": "document owner",
-   "fix": "either keep the date and say \"day 39\", or keep \"day 40\" and move it to 2004-11-14 (count from the burial, canon P-C1)"
+   "fix": "re-label only: 13 Nov is day 39. This row names a real calendar state (Ramazan, Taziye, Saatler Geri, ...): its dates are the calendar's and never move (canon P-C1)"
+  },
+  {
+   "severity": "superseded",
+   "kind": "title",
+   "message": "\"Hayri Efendi\": canon form is \"Bekçi Hayri\"",
+   "file": "docs/design/saatli/entry_D-forty-days.md",
+   "line": 228,
+   "text": "| 3 ★ | Hayri Efendi, 71 | retired bekçi | 12 (00:00) | 05:30 before dawn | 8 Tue 12 Oct | dawn |",
+   "expected": "Bekçi Hayri",
+   "owner": "document owner",
+   "fix": ""
+  },
+  {
+   "severity": "superseded",
+   "kind": "title",
+   "message": "\"İsmail Ağa\": canon form is \"Tütüncü İsmail\"",
+   "file": "docs/design/saatli/entry_D-forty-days.md",
+   "line": 233,
+   "text": "| 8 | İsmail Ağa, 73 | tobacco grower | 5 (17:00) | 04:45 before dawn | 30/32/35 | dawn, walking |",
+   "expected": "Tütüncü İsmail",
+   "owner": "document owner",
+   "fix": ""
+  },
+  {
+   "severity": "superseded",
+   "kind": "age",
+   "message": "İsmail is 73 in the text; canon: born 1952, so [51, 52] in 2004 (or an age the canon names for another year: [])",
+   "file": "docs/design/saatli/entry_D-forty-days.md",
+   "line": 233,
+   "text": "| 8 | İsmail Ağa, 73 | tobacco grower | 5 (17:00) | 04:45 before dawn | 30/32/35 | dawn, walking |",
+   "expected": "52",
+   "owner": "document owner",
+   "fix": ""
+  },
+  {
+   "severity": "superseded",
+   "kind": "title",
+   "message": "\"Hayri Efendi\": canon form is \"Bekçi Hayri\"",
+   "file": "docs/design/saatli/entry_D-forty-days.md",
+   "line": 321,
+   "text": "### H3 · Hayri Efendi — by the gate (x 18) · numeral 12 · morning 05:30 · day 8 · ★",
+   "expected": "Bekçi Hayri",
+   "owner": "document owner",
+   "fix": ""
+  },
+  {
+   "severity": "superseded",
+   "kind": "title",
+   "message": "\"İsmail Ağa\": canon form is \"Tütüncü İsmail\"",
+   "file": "docs/design/saatli/entry_D-forty-days.md",
+   "line": 480,
+   "text": "### H8 · İsmail Ağa — the terraces (upper quarter, x 250) · numeral 5 · morning 04:45 · day 30–35",
+   "expected": "Tütüncü İsmail",
+   "owner": "document owner",
+   "fix": ""
+  },
+  {
+   "severity": "superseded",
+   "kind": "event-date",
+   "message": "kırkı: the text puts it on Saturday 2004-11-13",
+   "file": "docs/design/saatli/entry_D-forty-days.md",
+   "line": 815,
+   "text": "**Kırkı (day 40, Saturday 13 November, arife).**",
+   "expected": "the kırkı is day 40 = Sun 14 Nov 2004, Bayram morning",
+   "owner": "document owner",
+   "fix": "use the canon date (docs/design/canon.json calendar)"
+  },
+  {
+   "severity": "error",
+   "kind": "event-date",
+   "message": "kırkı: the text puts it on Sunday 2004-12-05",
+   "file": "docs/design/vistas/VISTAS_DRAFT.md",
+   "line": 30,
+   "text": "dolunay (26 Kasım) ve **kırkıncı gün (5 Aralık)** güneşin adanın burnundan ilk kez açık denize batması.",
+   "expected": "the kırkı is day 40 = Sun 14 Nov 2004, Bayram morning",
+   "owner": "vista round (workflow sunturn-vistas)",
+   "fix": "use the canon date (docs/design/canon.json calendar)"
   },
   {
    "severity": "error",
@@ -684,6 +937,50 @@
    "expected": "7 Oct",
    "owner": "vista round (workflow sunturn-vistas)",
    "fix": ""
+  },
+  {
+   "severity": "error",
+   "kind": "event-date",
+   "message": "clock change: the text puts it on Monday 2004-11-01",
+   "file": "docs/design/vistas/VISTAS_DRAFT.md",
+   "line": 149,
+   "text": "| 1 Nov (clocks back) | 05:10 | 06:12 | 06:40 (108°) | 07:35 | 36.9° | 17:13 (252°) | 17:40 | 18:43 |",
+   "expected": "the clocks went back in the night of 30/31 Oct 2004 (Sun 31 Oct, 02:00 EEST -> 01:00 EET)",
+   "owner": "vista round (workflow sunturn-vistas)",
+   "fix": "use the canon date (docs/design/canon.json calendar)"
+  },
+  {
+   "severity": "error",
+   "kind": "event-date",
+   "message": "kırkı: the text puts it on Sunday 2004-12-05",
+   "file": "docs/design/vistas/VISTAS_DRAFT.md",
+   "line": 399,
+   "text": "each evening it sets about 0.3° further left, down the island's slope; on the **fortieth day (5 Dec, 241.6°) it sets",
+   "expected": "the kırkı is day 40 = Sun 14 Nov 2004, Bayram morning",
+   "owner": "vista round (workflow sunturn-vistas)",
+   "fix": "use the canon date (docs/design/canon.json calendar)"
+  },
+  {
+   "severity": "error",
+   "kind": "event-date",
+   "message": "death: the text puts it on Wednesday 2004-10-27",
+   "file": "docs/design/vistas/VISTAS_DRAFT.md",
+   "line": 534,
+   "text": "Mourning day 1 = 27 Oct (death); kırkı = **5 Dec**. Weather is designed (true to the season, not to the 2004 record).",
+   "expected": "he died on Tue 5 Oct 2004 at 18:47",
+   "owner": "vista round (workflow sunturn-vistas)",
+   "fix": "use the canon date (docs/design/canon.json calendar)"
+  },
+  {
+   "severity": "error",
+   "kind": "event-date",
+   "message": "kırkı: the text puts it on Sunday 2004-12-05",
+   "file": "docs/design/vistas/VISTAS_DRAFT.md",
+   "line": 534,
+   "text": "Mourning day 1 = 27 Oct (death); kırkı = **5 Dec**. Weather is designed (true to the season, not to the 2004 record).",
+   "expected": "the kırkı is day 40 = Sun 14 Nov 2004, Bayram morning",
+   "owner": "vista round (workflow sunturn-vistas)",
+   "fix": "use the canon date (docs/design/canon.json calendar)"
   },
   {
    "severity": "error",
@@ -782,7 +1079,7 @@
    "text": "| Sat 13 Nov (18) | arife; last sahur | 30 km | — | **many far figures in the cemetery** (B's knoll) in the morning |",
    "expected": "day 18 = 2004-10-23",
    "owner": "vista round (workflow sunturn-vistas)",
-   "fix": "either keep the date and say \"day 39\", or keep \"day 18\" and move it to 2004-10-23 (count from the burial, canon P-C1)"
+   "fix": "re-label only: 13 Nov is day 39. This row names a real calendar state (Ramazan, Taziye, Saatler Geri, ...): its dates are the calendar's and never move (canon P-C1)"
   },
   {
    "severity": "error",
@@ -838,6 +1135,17 @@
    "expected": "",
    "owner": "vista round (workflow sunturn-vistas)",
    "fix": ""
+  },
+  {
+   "severity": "error",
+   "kind": "event-date",
+   "message": "kırkı: the text puts it on Sunday 2004-12-05",
+   "file": "docs/design/vistas/VISTAS_DRAFT.md",
+   "line": 692,
+   "text": "1. **The calendar** [D]. Death 27 Oct, funeral 28 Oct (the eclipse morning), arrival 29 Oct 05:17, kırkı 5 Dec. Then",
+   "expected": "the kırkı is day 40 = Sun 14 Nov 2004, Bayram morning",
+   "owner": "vista round (workflow sunturn-vistas)",
+   "fix": "use the canon date (docs/design/canon.json calendar)"
   },
   {
    "severity": "error",

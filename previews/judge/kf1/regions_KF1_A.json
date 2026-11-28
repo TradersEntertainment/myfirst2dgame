@@ -1,0 +1,69 @@
+{
+ "_about": "Regions for previews/kf1/KF1_A.jpg (fractions [x0, y0, x1, y1]). No sky is visible. wall = moonlit plaster of the right-hand house. focal = the three things A-4 names: the lantern pool on the wall, Lale (the figure under the clock), the story window (the woman at the upper window); play = the street band she stands on; light = the hour-lantern and its pool. Polarity: Lale and the woman in the window are dark against their ground; the pool is bright.",
+ "sky": [],
+ "wall": [
+  [
+   0.76,
+   0.28,
+   0.93,
+   0.4
+  ],
+  [
+   0.76,
+   0.46,
+   0.93,
+   0.57
+  ]
+ ],
+ "focal": {
+  "pool": {
+   "rects": [
+    [
+     0.4,
+     0.46,
+     0.51,
+     0.62
+    ]
+   ],
+   "polarity": "bright"
+  },
+  "lale": {
+   "rects": [
+    [
+     0.48,
+     0.525,
+     0.508,
+     0.705
+    ]
+   ],
+   "polarity": "dark"
+  },
+  "story_window": {
+   "rects": [
+    [
+     0.42,
+     0.3,
+     0.48,
+     0.41
+    ]
+   ],
+   "polarity": "dark"
+  }
+ },
+ "play": [
+  [
+   0.0,
+   0.66,
+   1.0,
+   0.75
+  ]
+ ],
+ "light": [
+  [
+   0.43,
+   0.47,
+   0.48,
+   0.55
+  ]
+ ]
+}

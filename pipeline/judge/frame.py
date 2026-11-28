@@ -16,7 +16,14 @@ Measures on the displayed sRGB pixels, in OKLab (letterbox bars are found and cr
   7. the 320 px legibility view and a screen-width strip (wide images cut into 16:9 screens).
 
 regions.json (all rectangles in 0..1 of the cropped frame: [x0, y0, x1, y1]):
-  {"sky": [[...]], "wall": [[...]], "layers": {"near": [[...]], "play": [[...]], "far": [[...]]}}
+  {"sky": [[...]], "wall": [[...]], "layers": {"near": [[...]], "play": [[...]], "far": [[...]]},
+   "focal": {"pool": [[...]], "lale": {"rects": [[...]], "polarity": "dark"}, ...},  # A-3 detail, A-4 320 px
+            (polarity "dark" / "bright" says which tail of the region must stand off its ring; default either)
+   "play": [[...]],                                                       # the play path band (A-3)
+   "light": [[...]]}                                                      # the hour-light (A-2); else estimated
+  8. A-2 light chroma: the light region's peak chroma over the rest of the frame's (>= 1);
+  9. A-3 detail on focal + play regions over the frame mean; A-4 each focal region's dL to a ring around it,
+     measured on the frame at 320 px wide.
 """
 import argparse
 import json
@@ -180,6 +187,47 @@ def hue_stats(C, h, n_frame):
     return float(share), len(clusters), hist, (s0, s0 + 30), clusters
 
 
+def focal_at_320(rgb, rects, polarity=None):
+    """Legibility of one focal thing at 320 px wide: L of the frame at 320 px (Lanczos), the region's p10 and
+    p90 against the median of a ring around it (the region grown by half its size, at least 3 px, minus the
+    region). dL = the larger of |p10 - ring| and |p90 - ring| (a dark figure or a bright pool both count);
+    Weber = dL / ring."""
+    v = resize_arr(rgb, 320)
+    L = color.oklch(v)[0]
+    m = rect_mask(L.shape, rects)
+    if m.sum() < 2:
+        return None
+    ys, xs = np.where(m)
+    g = max(3, int(0.5 * max(ys.max() - ys.min() + 1, xs.max() - xs.min() + 1)))
+    ring = ndi.binary_dilation(m, np.ones((2 * g + 1, 2 * g + 1), bool)) & ~m
+    rl = float(np.median(L[ring]))
+    p10, p90 = float(np.percentile(L[m], 10)), float(np.percentile(L[m], 90))
+    if polarity == "dark":          # a figure against its ground: only its darkest tenth counts
+        dl = rl - p10
+    elif polarity == "bright":      # a pool or a lit window: only its brightest tenth counts
+        dl = p90 - rl
+    else:
+        dl = max(abs(p10 - rl), abs(p90 - rl))
+    return {"dL": dl, "polarity": polarity or "either", "weber": dl / max(rl, 1e-3), "ring_L": rl, "p10": p10, "p90": p90}
+
+
+def light_chroma(C, L, rects=None):
+    """A-2 'the hour-light is the most saturated thing in its frame': the peak chroma (C smoothed over 2 px,
+    99th percentile) inside the light region against the same outside it. Light region from regions 'light',
+    else estimated as the brightest 0.5 % of pixels grown by 6 px (lanterns, lit windows)."""
+    Cs = ndi.gaussian_filter(C, 2.0)
+    if rects:
+        m = rect_mask(C.shape, rects)
+        src = "regions file"
+    else:
+        m = ndi.binary_dilation(L >= np.percentile(L, 99.5), np.ones((13, 13), bool))
+        src = "estimated: brightest 0.5 % grown 6 px"
+    if not m.any() or m.all():
+        return None, None, None, src
+    cin, cout = float(np.percentile(Cs[m], 99)), float(np.percentile(Cs[~m], 99))
+    return cin / max(cout, 1e-4), cin, cout, src
+
+
 # ---------------------------------------------------------------- panels
 
 def panel_histogram(L, mean, p5, p98, w=480, h=160):
@@ -341,6 +389,34 @@ def analyse(rgb, regions=None, night=None, name="frame"):
         for i in range(1, len(names)):
             sh.check("frame.layer_step_L", abs(vals[i] - vals[i - 1]), label="layer step %s->%s" % (names[i - 1], names[i]),
                      note="%.3f -> %.3f" % (vals[i - 1], vals[i]))
+    # A-2: the light is the most saturated thing
+    lr, cin, cout, lsrc = light_chroma(C, L, reg.get("light"))
+    sh.check("frame.light_chroma_ratio", lr, label="light chroma / rest of frame",
+             note=("light C %.3f, elsewhere C %.3f (p99), %s" % (cin, cout, lsrc)) if lr is not None else "no light found")
+    # A-3: detail peaks on the focal point and the play path
+    foc = reg.get("focal") or {}
+    fp = [r for v in foc.values() for r in (v["rects"] if isinstance(v, dict) else v)] + list(reg.get("play") or [])
+    if fp:
+        fm = rect_mask(L.shape, fp)
+        fdr = float(E[fm].mean() / max(float(E.mean()), 1e-6))
+        sh.check("frame.focal_detail_ratio", fdr, label="detail on focal + play / frame",
+                 note="mean energy %.4f there, %.4f frame (%.0f %% of frame)" % (float(E[fm].mean()), float(E.mean()), 100 * fm.mean()))
+    else:
+        sh.check("frame.focal_detail_ratio", None, label="detail on focal + play / frame",
+                 note="needs 'focal' and 'play' in a regions file")
+    # A-4: at 320 px the focal things still read
+    f320 = {}
+    for k, spec in foc.items():
+        rects, pol = (spec["rects"], spec.get("polarity")) if isinstance(spec, dict) else (spec, None)
+        r = focal_at_320(rgb, rects, pol)
+        if r is None:
+            continue
+        f320[k] = r
+        sh.check("frame.focal_dL_320", r["dL"], label="320 px: %s dL to its ring" % k,
+                 note="%s; ring L %.3f, region p10 %.3f p90 %.3f, Weber %.2f" % (r["polarity"], r["ring_L"], r["p10"], r["p90"], r["weber"]))
+    if not foc:
+        sh.check("frame.focal_dL_320", None, label="320 px: focal things read",
+                 note="needs 'focal' in a regions file (pool, Lale, story window)")
     sh.info("L mean %.3f  p5 %.3f  p98 %.3f · rows %s" % (mean, p5, p98, " ".join("%.2f" % r for r in rows)))
     sh.info("columns %s · median chroma of chromatic px %.3f" % (" ".join("%.2f" % c for c in cols),
                                                                float(np.median(C[C > CHROMA_MIN])) if (C > CHROMA_MIN).any() else 0))
@@ -367,7 +443,14 @@ def analyse(rgb, regions=None, night=None, name="frame"):
         r = rb[i]
         ov[r[0]:r[-1] + 1, :4] = (1, 0.2, 0.2)
         ov[r[0]:r[-1] + 1, -4:] = (1, 0.2, 0.2)
-    sh.panel(ov, "regions: blue sky, yellow wall (%s); red edge = dead band" % src)
+    for rects, col in [(rr["rects"] if isinstance(rr, dict) else rr, (0.3, 1.0, 0.4)) for rr in foc.values()] + \
+            [(reg.get("play") or [], (1.0, 1.0, 1.0)), (reg.get("light") or [], (1.0, 0.5, 0.1))]:
+        for x0, y0, x1, y1 in rects:
+            ya, yb = int(y0 * H), min(H - 1, int(np.ceil(y1 * H)))
+            xa, xb = int(x0 * W), min(W - 1, int(np.ceil(x1 * W)))
+            ov[ya:yb + 1, [xa, xb]] = col
+            ov[[ya, yb], xa:xb + 1] = col
+    sh.panel(ov, "regions: blue sky, yellow wall (%s); red edge = dead band; green focal, white play, orange light" % src)
     v320 = resize_arr(rgb, 320)
     sh.panel(np.kron(v320, np.ones((2, 2, 1))), "the frame at 320 px wide (x2, nearest)", width=0)
     sw = H0 * 16 / 9
@@ -388,7 +471,8 @@ def analyse(rgb, regions=None, night=None, name="frame"):
                     "median_detail": medE, "dead_tenths": dead, "hue_band": [band[0] % 360, band[1] % 360],
                     "hue_band_share": share, "light_hue_bins": clusters, "rest": rest, "detail": detail,
                     "sky_L": sky_L, "sky_share": float(sky.mean()), "wall_L": wall_L, "regions": src,
-                    "letterbox": [top, bot], "night": night})
+                    "letterbox": [top, bot], "night": night, "light_chroma_ratio": lr,
+                    "focal_320": f320})
     return sh
 
 

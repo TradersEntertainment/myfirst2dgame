@@ -15,8 +15,13 @@ QUALITY_BAR §10 T-4 ("version string everywhere"), technology-production B25, A
   python tools/version.py toolchain-check [--repo R] [--report FILE]
       compares the pins in docs/TOOLCHAIN.md (the fenced block "toolchain-pins") with the newest
       docs/handoff/pc_runs/**/toolchain_reported.json (written by the PC helper each round). Exit 0 when
-      every reported value matches its pin, or when nothing has been reported yet (prints "not reported
-      yet"); exit 1 on any mismatch; 2 on a missing / unreadable pin block.
+      every pinned key is present in the report and matches, or when no report exists at all (prints
+      "not reported yet"); exit 1 on any mismatch or any pinned key ABSENT from a report; 2 on a missing /
+      unreadable pin block.
+  python tools/version.py stage-texts --out <archive folder> [--repo R]
+      writes the player-facing OKU_BENI.txt (UTF-8 with BOM, CRLF, correct Turkish letters) and copies
+      THIRD_PARTY.txt with the build's version stamped into its second line (Paketle.bat calls this:
+      a .bat file is ASCII and cannot carry Turkish letters).
 
   python tools/version.py cook-check --manifest <Data/gen_manifest.json> --cooked <Saved/Cooked/Windows>
       after a cook (Paketle.bat runs it): every object path the shell loads by string - the entries of
@@ -56,8 +61,10 @@ def info(repo):
     rc, d = git(repo, 'log', '-1', '--format=%cd', '--date=format-local:%Y-%m-%d', 'HEAD')
     if rc != 0 or not d:
         d = '0000-00-00'
-    rc, st = git(repo, 'status', '--porcelain', '--untracked-files=no', '--', *DIRTY_PATHS)
-    # version.json itself is generated: a stale copy must not make the tree "dirty"
+    # Untracked files count: a new uncommitted Shell .cpp or Data file goes into the cook (round 8's hazard).
+    # Git-ignored files (gen_manifest.json, _big/) are not listed by status, so they add no false dirt.
+    rc, st = git(repo, 'status', '--porcelain', '--untracked-files=all', '--', *DIRTY_PATHS)
+    # version.json itself is generated: a stale copy (tracked or not) must not make the tree "dirty"
     lines = [ln for ln in st.split('\n') if ln.strip() and not ln.rstrip().endswith('version.json')]
     dirty = bool(lines)
     s = '%s+%s%s' % (VERSION, h, '.dirty' if dirty else '')
@@ -121,7 +128,7 @@ def cmd_toolchain(a):
     print('toolchain-check: %d pins (%s)' % (len(pins), ', '.join('%s=%s' % kv for kv in sorted(pins.items()))))
     if not reports:
         print('toolchain-check: not reported yet - the PC helper writes toolchain_reported.json in its next round '
-              '(docs/handoff/briefs/m0_pc_round.md section 1). Nothing to compare: pass.')
+              '(docs/handoff/briefs/m0a_archive_pc_round.md section 1). Nothing to compare: pass.')
         return 0
     rep_path = reports[-1]
     try:
@@ -132,7 +139,8 @@ def cmd_toolchain(a):
     bad = 0
     for k, want in sorted(pins.items()):
         if k not in rep:
-            print('  %-24s pinned %-22s reported (absent)' % (k, want))
+            print('  %-24s pinned %-22s reported (absent)          MISMATCH (key missing from the report)' % (k, want))
+            bad += 1
             continue
         got = str(rep[k])
         ok = got == want or (want.endswith('*') and got.startswith(want[:-1]))
@@ -140,6 +148,52 @@ def cmd_toolchain(a):
         bad += 0 if ok else 1
     print('toolchain-check: %s (report %s)' % ('OK' if bad == 0 else '%d MISMATCH' % bad, os.path.relpath(rep_path, a.repo)))
     return 0 if bad == 0 else 1
+
+
+# The SmartScreen title on Turkish Windows 11 as quoted in m0_pc_round.md; the M0 round screenshots the real
+# dialog (m0_smartscreen.jpg) and the director corrects this line if the wording differs.
+SMARTSCREEN_TR = 'Windows bilgisayarınızı korudu'
+SMARTSCREEN_EN = 'Windows protected your PC'
+README_LINES = [
+    'Gündöndü — deneme sürümü {ver}',
+    '(Işık maketi: mekaniğin deneme düzeneği; oyunun görüntüsü değildir.)',
+    '',
+    'Başlatmak için: Sunturn.exe dosyasına çift tıklayın. Kapatmak için: Esc ya da Alt+F4.',
+    'Windows «' + SMARTSCREEN_TR + '» derse: «Ek bilgi»ye, sonra «Yine de çalıştır»a tıklayın.',
+    'Lütfen bu dosyayı kimseyle paylaşmayın.',
+    '',
+    'Gündöndü — test build {ver}',
+    '(Light maquette: a test rig of the mechanic, not the look of the game.)',
+    '',
+    'To start: double-click Sunturn.exe. To quit: Esc or Alt+F4.',
+    'If Windows says "' + SMARTSCREEN_EN + '": click "More info", then "Run anyway".',
+    'Please do not share this file.',
+    '',
+    'Sürüm / version: {ver}',
+]
+THIRD_PARTY_POINTER = '<set when packaged>'
+
+
+def cmd_stage_texts(a):
+    ver = info(a.repo)['string']
+    if not os.path.isdir(a.out):
+        print('stage-texts: archive folder not found: %s' % a.out)
+        return 2
+    readme = os.path.join(a.out, 'OKU_BENI.txt')
+    with open(readme, 'w', encoding='utf-8-sig', newline='\r\n') as fh:
+        fh.write('\n'.join(ln.format(ver=ver) for ln in README_LINES) + '\n')
+    src = os.path.join(a.repo, 'THIRD_PARTY.txt')
+    if os.path.isfile(src):
+        text = open(src, encoding='utf-8').read()
+        if THIRD_PARTY_POINTER in text:
+            text = text.replace(THIRD_PARTY_POINTER, ver, 1)
+        else:
+            text = text.rstrip('\n') + '\n\nsürüm / version: %s\n' % ver
+        with open(os.path.join(a.out, 'THIRD_PARTY.txt'), 'w', encoding='utf-8-sig', newline='\r\n') as fh:
+            fh.write(text)
+    print('stage-texts: OKU_BENI.txt%s written to %s (version %s)'
+          % (' and THIRD_PARTY.txt' if os.path.isfile(src) else ' (no THIRD_PARTY.txt in the repo)', a.out, ver))
+    return 0
 
 
 SHELL_PATH_RE = re.compile(r'TEXT\("(/(?:Game|Engine)/[^"%]+)"\)')
@@ -206,6 +260,9 @@ def main(argv=None):
     t = sub.add_parser('toolchain-check')
     t.add_argument('--repo', default=repo_default())
     t.add_argument('--report', default=None)
+    st = sub.add_parser('stage-texts')
+    st.add_argument('--repo', default=repo_default())
+    st.add_argument('--out', required=True, help='the archive folder that becomes the zip')
     a = ap.parse_args(argv)
     if a.cmd == 'write':
         return cmd_write(a)
@@ -213,6 +270,8 @@ def main(argv=None):
         return cmd_print(a)
     if a.cmd == 'toolchain-check':
         return cmd_toolchain(a)
+    if a.cmd == 'stage-texts':
+        return cmd_stage_texts(a)
     if a.cmd == 'cook-check':
         return cmd_cook_check(a)
     ap.print_help()

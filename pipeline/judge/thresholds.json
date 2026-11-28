@@ -9,6 +9,9 @@
  "frame.dead_bands":          {"lo": null, "hi": 0, "bar": "A-3", "src": "art-environment B7: no horizontal tenth flat (dL <= 0.02 to neighbours) and empty (detail < 60 % of median)", "P": false},
  "frame.rest_share":          {"lo": 0.30, "hi": null, "bar": "A-3", "src": "art-environment B8 / ART_DIRECTION §7.2", "P": true},
  "frame.detail_share":        {"lo": null, "hi": 0.40, "bar": "A-3", "src": "art-environment B8 / ART_DIRECTION §7.2", "P": true},
+ "frame.light_chroma_ratio":  {"lo": 1.0, "hi": null, "bar": "A-2", "src": "the hour-light is the most saturated thing in its frame: p99 chroma inside the light region >= p99 outside", "P": false},
+ "frame.focal_detail_ratio":  {"lo": 1.2, "hi": null, "bar": "A-3", "src": "detail peaks on the focal point and the play path: their mean composition-scale energy >= 1.2x the frame mean", "P": true},
+ "frame.focal_dL_320":        {"lo": 0.08, "hi": null, "bar": "A-4", "src": "at 320 px the pool, Lale and the story window still read: region p10 or p90 >= 0.08 L from the median of a ring around it", "P": true},
  "frame.layer_step_L":        {"lo": 0.04, "hi": null, "bar": "A-3", "src": "art-environment B6 (needs layer masks)", "P": false},
 
  "fx.flashes_per_s":          {"lo": null, "hi": 3, "bar": "FX-8", "src": "WCAG 2.3.1 general flash: >= 10 % relative-luminance swing with the darker state < 0.80, over >= 25 % of the screen", "P": false},
@@ -30,6 +33,7 @@
 
  "audio.mix_lufs":            {"lo": -26, "hi": -22, "bar": "S-9", "src": "-24 LUFS +-2 integrated", "P": false},
  "audio.voice_lufs":          {"lo": -24, "hi": -22, "bar": "S-7", "src": "-23 LUFS +-1", "P": false},
+ "audio.bed_lufs":            {"lo": -26, "hi": -22, "bar": "S-9", "src": "ambience bed file: -24 LUFS +-2, the file target already in use (docs/quality/audio.md section 2 row 21: 'ambience -24 LUFS'); to be replaced by the audio-direction-and-theme package's bed target when it lands", "P": true},
  "audio.true_peak_dbtp":      {"lo": null, "hi": -1.0, "bar": "S-9", "src": "<= -1 dBTP", "P": false},
  "audio.lra_default_lu":      {"lo": 12, "hi": null, "bar": "S-9", "src": "LRA >= 12 LU default mix", "P": false},
  "audio.repeat_corr":         {"lo": null, "hi": 0.6, "bar": "S-4", "src": "audio P3: no loudness/chroma autocorrelation peak > 0.6 at lags < 120 s (bed length)", "P": true},
@@ -41,6 +45,11 @@
  "ux.contrast":               {"lo": 4.5, "hi": null, "bar": "U-3", "src": "WCAG 4.5:1 over the real picture", "P": false},
  "ux.band_de00_cross":        {"lo": 15, "hi": null, "bar": "U-5", "src": "cross-side band pairs must stay apart under every simulation; 15 dE00 is a starting value", "P": true},
  "ux.binding_conflicts":      {"lo": null, "hi": 0, "bar": "U-4", "src": "one input never carries two verbs in one context", "P": false},
+
+ "blind.banned_viewers":      {"lo": null, "hi": 0, "bar": "0b / M-4 / FX-4 / CH-3", "src": "QUALITY_BAR 0b (children's-game and cozy signals), the art gate's blind question (§2) and M-4 / FX-4 / CH-3: no blind viewer reaches for a banned word of the discipline (fireflies, monster, children's, cute ...); negated uses do not count", "P": false},
+ "blind.woman_part1":         {"lo": 0.8, "hi": null, "bar": "M-4 / CH-1", "src": ">= 4/5 viewers name a woman for Lale before they are asked who the people are (Part 1)", "P": true},
+ "blind.man_any":             {"lo": null, "hi": 0.2, "bar": "M-4 / CH-1", "src": "<= 1/5 viewers call Lale a man anywhere (KF1 round 1: 'a man in a hat')", "P": true},
+ "blind.adult_any":           {"lo": 0.8, "hi": null, "bar": "0b / I-4", "src": "the art gate's blind question 'a children's game?' (QUALITY_BAR §2), 0b, I-4: >= 4/5 viewers say it is for adults or teenagers, not small children (questions 3 and 7)", "P": true},
 
  "text.voiced_lines":         {"lo": null, "hi": 110, "bar": "N-3", "src": "<= 110 voiced lines", "P": false},
  "text.voice_minutes":        {"lo": null, "hi": 12, "bar": "N-3", "src": "<= 12 minutes; 2.6 syll/s old man [P], 3.4 Lale", "P": true},

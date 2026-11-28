@@ -20,7 +20,9 @@ PIPE = os.path.dirname(HERE)
 REPO = os.path.dirname(PIPE)
 sys.path.insert(0, PIPE)
 
-from judge import audio, motion, synth, text, ux  # noqa: E402
+from judge import audio, frames, motion, synth, text, ux  # noqa: E402
+
+FIX = os.path.join(PIPE, "judge", "fixtures")
 from judge.selftest import PLANTED_GLYPHS  # noqa: E402
 
 
@@ -66,6 +68,51 @@ class TestMotion(unittest.TestCase):
         js = synth.walk_dump(seconds=4.0, stop_at=1.0, braid_zeta=0.35)
         st = motion.spring_stats(motion.tip_angle_side(motion.Dump(js), "braid"), motion.Dump(js).t, 1.0, 0.9)
         self.assertLess(st["freq_err"], 0.15)
+
+    def test_core_step_braid_reads_049_hz(self):
+        # review finding: the side-view world angle read this braid at 1.695 Hz; charmotion reads 0.492 Hz
+        D = motion.Dump(frames.load_dump(os.path.join(FIX, "core_step_braid.json.gz")))
+        st = motion.spring_stats(motion.tip_angle_parent(D, "braid", 1.67), D.t, 1.67, 0.9)
+        self.assertAlmostEqual(st["freq_hz"], 0.49, delta=0.05)
+        self.assertAlmostEqual(st["first_swing_deg"], 35.4, delta=1.0)
+        self.assertEqual(st["half_swings_to_settle"], 2)
+        sl = motion.spring_stats(motion.tip_angle_parent(D, "strand_l", 1.67), D.t, 1.67)
+        self.assertAlmostEqual(sl["freq_hz"], 2.12, delta=0.15)              # charmotion: 2.122
+
+    def test_settled_coat_has_no_frequency(self):
+        # a coat that creeps back without crossing its rest has no swing; float noise must not invent one
+        D = motion.Dump(frames.load_dump(os.path.join(FIX, "core_step_braid.json.gz")))
+        st = motion.spring_stats(motion.tip_angle_parent(D, "coat_fl", 1.67), D.t, 1.67)
+        self.assertIsNone(st["freq_hz"])
+
+    def test_head_lag_known(self):
+        for lag in (0.0, 0.05, 0.1):
+            _, ms = motion.pelvis_bob(motion.Dump(synth.walk_dump(head_lag_s=lag)), "walk")
+            self.assertAlmostEqual(ms, 1000 * lag, delta=17)                 # one frame at 60 Hz
+
+    def test_agrees_with_charmotion_on_stored_dump(self):
+        from charmotion import measure as CM
+        js = frames.load_dump(os.path.join(FIX, "keyed_proto_body.json.gz"))
+        D = motion.Dump(js)
+        kit = {(c["foot"], round(c["t0"], 3)): c["drift_mm"] for c in motion.foot_contacts(D)}
+        ref, _ = CM.foot_slide(js)
+        for side in ("l", "r"):
+            for t0, clip, mm in ref[side]:
+                if clip in ("walk", "run_keyed") and mm > 5:
+                    k = kit[(side, t0)]
+                    self.assertGreaterEqual(k, mm - 0.1)                     # the kit adds sideways drift
+                    self.assertLess(k, mm * 1.10 + 0.5)
+        raw = [p for p in motion.clip_change_pops(D) if p["group"] == "body"]
+        for p, q in zip(raw, CM.pops(js)):
+            self.assertAlmostEqual(p["raw_max_jump_mm"], q["max_jump_mm"], delta=0.1 * q["max_jump_mm"] + 0.1)
+
+    @unittest.skipUnless(os.path.exists("/tmp/sunturn-charmotion/d_fix_keyed_proto.json"), "core dump absent")
+    def test_penetration_windows_match_charmotion(self):
+        from charmotion import proto
+        js = json.load(open("/tmp/sunturn-charmotion/d_fix_keyed_proto.json"))
+        D = motion.Dump(js)
+        for t0, t1 in ((2.3, 3.9), (3.9, 4.95)):
+            self.assertEqual(sum(motion.penetrations(D, t0, t1).values()), sum(proto.count_penetrations(js, t0, t1)[1].values()))
 
     @unittest.skipUnless(os.path.exists("/tmp/sunturn-charmotion/d_fix_keyed_proto.json"), "core dump absent")
     def test_core_dump_walk_start_slide_found(self):
@@ -119,6 +166,13 @@ class TestAudio(unittest.TestCase):
     def test_fresh_bed_not_flagged(self):
         x, fs = synth.bed(90, None)
         self.assertLess(audio.repeat_scan(x, fs)[1].max(), 0.6)
+
+    def test_bed_report_judges_loop_length_and_loudness(self):
+        x, fs = synth.tone(-24.0, seconds=20.0)
+        sh = audio.report(x, fs, kind="bed")
+        keys = {c["key"]: c["pass"] for c in sh.checks}
+        self.assertTrue(keys["audio.bed_lufs"])
+        self.assertFalse(keys["audio.repeat_min_lag_s"])                      # a 20 s bed repeats
 
     def test_short_looped_file_fails_min_length(self):
         x, fs = synth.bed(30, None)
@@ -228,6 +282,15 @@ class TestText(unittest.TestCase):
         sh = text.loc_sheet(self.d)
         self.assertEqual(sh.data["only_tr"], ["b"])
         self.assertIn("text.loc_missing", failed(sh))
+
+    def test_names_held_for_later_towns_warn_only(self):
+        p = os.path.join(self.d, "n.md")
+        open(p, "w", encoding="utf-8").write("## I — Kapadokya · Hıdır\n> Hıdır'ın balonu sabah kalktı.\n")
+        sh = text.notebook_sheet(p)
+        self.assertNotIn("text.banned_hits", failed(sh))
+        self.assertTrue({w for *_, w in sh.data["held"]} >= {"Kapadokya", "Hıdır"})
+        open(p, "w", encoding="utf-8").write("## Saatli\n> Mercek elimde.\n")
+        self.assertIn("text.banned_hits", failed(text.notebook_sheet(p)))
 
     def test_retired_strings_in_game_loc(self):
         sh = text.loc_sheet(os.path.join(REPO, "Sunturn/Content/Sunturn/Data/loc"))

@@ -1,0 +1,2306 @@
+{
+ "format": "karalti_proxy_rig_v1",
+ "note": "proxy persons; bone = segment parent->joint named after the Lale rig (rigs/lale_draft.json); x_* are proxy helpers",
+ "persons": {
+  "rahmi": {
+   "bones": [
+    {
+     "name": "pelvis",
+     "parent": "root",
+     "head": [
+      0.0,
+      0.0,
+      0.98
+     ],
+     "tail": [
+      0.0,
+      -0.025,
+      1.11
+     ]
+    },
+    {
+     "name": "spine_01",
+     "parent": "pelvis",
+     "head": [
+      0.0,
+      -0.025,
+      1.11
+     ],
+     "tail": [
+      0.0,
+      -0.025,
+      1.24
+     ]
+    },
+    {
+     "name": "spine_03",
+     "parent": "spine_01",
+     "head": [
+      0.0,
+      -0.025,
+      1.24
+     ],
+     "tail": [
+      0.0,
+      -0.01,
+      1.37
+     ]
+    },
+    {
+     "name": "spine_05",
+     "parent": "spine_03",
+     "head": [
+      0.0,
+      -0.01,
+      1.37
+     ],
+     "tail": [
+      0.0,
+      -0.0,
+      1.48
+     ]
+    },
+    {
+     "name": "neck_01",
+     "parent": "spine_05",
+     "head": [
+      0.0,
+      -0.0,
+      1.48
+     ],
+     "tail": [
+      0.0,
+      -0.005,
+      1.595
+     ]
+    },
+    {
+     "name": "head",
+     "parent": "neck_01",
+     "head": [
+      0.0,
+      -0.005,
+      1.595
+     ],
+     "tail": [
+      0.0,
+      -0.005,
+      1.66
+     ]
+    },
+    {
+     "name": "x_jaw",
+     "parent": "neck_01",
+     "head": [
+      0.0,
+      -0.005,
+      1.595
+     ],
+     "tail": [
+      0.0,
+      -0.06,
+      1.555
+     ]
+    },
+    {
+     "name": "x_ear_l",
+     "parent": "neck_01",
+     "head": [
+      0.0,
+      -0.005,
+      1.595
+     ],
+     "tail": [
+      0.088,
+      0.005,
+      1.595
+     ]
+    },
+    {
+     "name": "x_ear_r",
+     "parent": "neck_01",
+     "head": [
+      0.0,
+      -0.005,
+      1.595
+     ],
+     "tail": [
+      -0.088,
+      0.005,
+      1.595
+     ]
+    },
+    {
+     "name": "clavicle_l",
+     "parent": "spine_03",
+     "head": [
+      0.0,
+      -0.01,
+      1.37
+     ],
+     "tail": [
+      0.19,
+      -0.0,
+      1.4
+     ]
+    },
+    {
+     "name": "clavicle_r",
+     "parent": "spine_03",
+     "head": [
+      0.0,
+      -0.01,
+      1.37
+     ],
+     "tail": [
+      -0.19,
+      -0.0,
+      1.4
+     ]
+    },
+    {
+     "name": "upperarm_l",
+     "parent": "clavicle_l",
+     "head": [
+      0.19,
+      -0.0,
+      1.4
+     ],
+     "tail": [
+      0.19,
+      -0.0,
+      1.11
+     ]
+    },
+    {
+     "name": "upperarm_r",
+     "parent": "clavicle_r",
+     "head": [
+      -0.19,
+      -0.0,
+      1.4
+     ],
+     "tail": [
+      -0.19,
+      -0.0,
+      1.11
+     ]
+    },
+    {
+     "name": "lowerarm_l",
+     "parent": "upperarm_l",
+     "head": [
+      0.19,
+      -0.0,
+      1.11
+     ],
+     "tail": [
+      0.19,
+      -0.0,
+      0.85
+     ]
+    },
+    {
+     "name": "lowerarm_r",
+     "parent": "upperarm_r",
+     "head": [
+      -0.19,
+      -0.0,
+      1.11
+     ],
+     "tail": [
+      -0.19,
+      -0.0,
+      0.85
+     ]
+    },
+    {
+     "name": "hand_l",
+     "parent": "lowerarm_l",
+     "head": [
+      0.19,
+      -0.0,
+      0.85
+     ],
+     "tail": [
+      0.19,
+      -0.0,
+      0.68
+     ]
+    },
+    {
+     "name": "hand_r",
+     "parent": "lowerarm_r",
+     "head": [
+      -0.19,
+      -0.0,
+      0.85
+     ],
+     "tail": [
+      -0.19,
+      -0.0,
+      0.68
+     ]
+    },
+    {
+     "name": "x_hip_l",
+     "parent": "root",
+     "head": [
+      0.0,
+      0.0,
+      0.98
+     ],
+     "tail": [
+      0.11,
+      0.0,
+      0.92
+     ]
+    },
+    {
+     "name": "x_hip_r",
+     "parent": "root",
+     "head": [
+      0.0,
+      0.0,
+      0.98
+     ],
+     "tail": [
+      -0.11,
+      0.0,
+      0.92
+     ]
+    },
+    {
+     "name": "thigh_l",
+     "parent": "x_hip_l",
+     "head": [
+      0.11,
+      0.0,
+      0.92
+     ],
+     "tail": [
+      0.11,
+      0.0,
+      0.49
+     ]
+    },
+    {
+     "name": "thigh_r",
+     "parent": "x_hip_r",
+     "head": [
+      -0.11,
+      0.0,
+      0.92
+     ],
+     "tail": [
+      -0.11,
+      0.0,
+      0.49
+     ]
+    },
+    {
+     "name": "calf_l",
+     "parent": "thigh_l",
+     "head": [
+      0.11,
+      0.0,
+      0.49
+     ],
+     "tail": [
+      0.11,
+      0.0,
+      0.07
+     ]
+    },
+    {
+     "name": "calf_r",
+     "parent": "thigh_r",
+     "head": [
+      -0.11,
+      0.0,
+      0.49
+     ],
+     "tail": [
+      -0.11,
+      0.0,
+      0.07
+     ]
+    },
+    {
+     "name": "foot_l",
+     "parent": "calf_l",
+     "head": [
+      0.11,
+      0.0,
+      0.07
+     ],
+     "tail": [
+      0.11,
+      -0.15,
+      0.035
+     ]
+    },
+    {
+     "name": "foot_r",
+     "parent": "calf_r",
+     "head": [
+      -0.11,
+      0.0,
+      0.07
+     ],
+     "tail": [
+      -0.11,
+      -0.15,
+      0.035
+     ]
+    }
+   ],
+   "vertices": 2531,
+   "cloth": {
+    "bell": "knee",
+    "coat": 0.0,
+    "bib": 0.02
+   },
+   "shell_offsets_m": {
+    "head": 0.03,
+    "neck": 0.012,
+    "uarm": 0.03,
+    "farm": 0.03,
+    "hand": 0.03,
+    "torso": 0.035,
+    "thigh": 0.04,
+    "shin": 0.035,
+    "foot": 0.04
+   },
+   "springs": [
+    {
+     "name": "hem_00",
+     "joints": [
+      "cloth_hem_00_01",
+      "cloth_hem_00_02",
+      "cloth_hem_00_03",
+      "cloth_hem_00_04"
+     ],
+     "parent": "pelvis",
+     "angle_deg": 0,
+     "stiffness": 11.94,
+     "damping": 0.35,
+     "gravity": 0.3,
+     "wind": 1.4,
+     "limit": 20
+    },
+    {
+     "name": "hem_01",
+     "joints": [
+      "cloth_hem_01_01",
+      "cloth_hem_01_02",
+      "cloth_hem_01_03",
+      "cloth_hem_01_04"
+     ],
+     "parent": "pelvis",
+     "angle_deg": 45,
+     "stiffness": 11.94,
+     "damping": 0.35,
+     "gravity": 0.3,
+     "wind": 1.4,
+     "limit": 20
+    },
+    {
+     "name": "hem_02",
+     "joints": [
+      "cloth_hem_02_01",
+      "cloth_hem_02_02",
+      "cloth_hem_02_03",
+      "cloth_hem_02_04"
+     ],
+     "parent": "pelvis",
+     "angle_deg": 90,
+     "stiffness": 11.94,
+     "damping": 0.35,
+     "gravity": 0.3,
+     "wind": 1.4,
+     "limit": 20
+    },
+    {
+     "name": "hem_03",
+     "joints": [
+      "cloth_hem_03_01",
+      "cloth_hem_03_02",
+      "cloth_hem_03_03",
+      "cloth_hem_03_04"
+     ],
+     "parent": "pelvis",
+     "angle_deg": 135,
+     "stiffness": 11.94,
+     "damping": 0.35,
+     "gravity": 0.3,
+     "wind": 1.4,
+     "limit": 20
+    },
+    {
+     "name": "hem_04",
+     "joints": [
+      "cloth_hem_04_01",
+      "cloth_hem_04_02",
+      "cloth_hem_04_03",
+      "cloth_hem_04_04"
+     ],
+     "parent": "pelvis",
+     "angle_deg": 180,
+     "stiffness": 11.94,
+     "damping": 0.35,
+     "gravity": 0.3,
+     "wind": 1.4,
+     "limit": 20
+    },
+    {
+     "name": "hem_05",
+     "joints": [
+      "cloth_hem_05_01",
+      "cloth_hem_05_02",
+      "cloth_hem_05_03",
+      "cloth_hem_05_04"
+     ],
+     "parent": "pelvis",
+     "angle_deg": 225,
+     "stiffness": 11.94,
+     "damping": 0.35,
+     "gravity": 0.3,
+     "wind": 1.4,
+     "limit": 20
+    },
+    {
+     "name": "hem_06",
+     "joints": [
+      "cloth_hem_06_01",
+      "cloth_hem_06_02",
+      "cloth_hem_06_03",
+      "cloth_hem_06_04"
+     ],
+     "parent": "pelvis",
+     "angle_deg": 270,
+     "stiffness": 11.94,
+     "damping": 0.35,
+     "gravity": 0.3,
+     "wind": 1.4,
+     "limit": 20
+    },
+    {
+     "name": "hem_07",
+     "joints": [
+      "cloth_hem_07_01",
+      "cloth_hem_07_02",
+      "cloth_hem_07_03",
+      "cloth_hem_07_04"
+     ],
+     "parent": "pelvis",
+     "angle_deg": 315,
+     "stiffness": 11.94,
+     "damping": 0.35,
+     "gravity": 0.3,
+     "wind": 1.4,
+     "limit": 20
+    },
+    {
+     "name": "forearm_l_1",
+     "joints": [
+      "cloth_farm_l_1_01",
+      "cloth_farm_l_1_02"
+     ],
+     "parent": "lowerarm_l",
+     "stiffness": 25.27,
+     "damping": 0.4,
+     "gravity": 0.3,
+     "wind": 1.0,
+     "limit": 15
+    },
+    {
+     "name": "forearm_l_2",
+     "joints": [
+      "cloth_farm_l_2_01",
+      "cloth_farm_l_2_02"
+     ],
+     "parent": "lowerarm_l",
+     "stiffness": 25.27,
+     "damping": 0.4,
+     "gravity": 0.3,
+     "wind": 1.0,
+     "limit": 15
+    },
+    {
+     "name": "forearm_r_1",
+     "joints": [
+      "cloth_farm_r_1_01",
+      "cloth_farm_r_1_02"
+     ],
+     "parent": "lowerarm_r",
+     "stiffness": 25.27,
+     "damping": 0.4,
+     "gravity": 0.3,
+     "wind": 1.0,
+     "limit": 15
+    },
+    {
+     "name": "forearm_r_2",
+     "joints": [
+      "cloth_farm_r_2_01",
+      "cloth_farm_r_2_02"
+     ],
+     "parent": "lowerarm_r",
+     "stiffness": 25.27,
+     "damping": 0.4,
+     "gravity": 0.3,
+     "wind": 1.0,
+     "limit": 15
+    }
+   ],
+   "springs_status": "named and parented only; the core solves them in phase 2"
+  },
+  "cevdet": {
+   "bones": [
+    {
+     "name": "pelvis",
+     "parent": "root",
+     "head": [
+      0.0,
+      0.0,
+      1.015
+     ],
+     "tail": [
+      0.0,
+      -0.005,
+      1.15
+     ]
+    },
+    {
+     "name": "spine_01",
+     "parent": "pelvis",
+     "head": [
+      0.0,
+      -0.005,
+      1.15
+     ],
+     "tail": [
+      0.0,
+      -0.005,
+      1.285
+     ]
+    },
+    {
+     "name": "spine_03",
+     "parent": "spine_01",
+     "head": [
+      0.0,
+      -0.005,
+      1.285
+     ],
+     "tail": [
+      0.0,
+      0.005,
+      1.42
+     ]
+    },
+    {
+     "name": "spine_05",
+     "parent": "spine_03",
+     "head": [
+      0.0,
+      0.005,
+      1.42
+     ],
+     "tail": [
+      0.0,
+      0.015,
+      1.535
+     ]
+    },
+    {
+     "name": "neck_01",
+     "parent": "spine_05",
+     "head": [
+      0.0,
+      0.015,
+      1.535
+     ],
+     "tail": [
+      0.0,
+      0.01,
+      1.655
+     ]
+    },
+    {
+     "name": "head",
+     "parent": "neck_01",
+     "head": [
+      0.0,
+      0.01,
+      1.655
+     ],
+     "tail": [
+      0.0,
+      0.02,
+      1.715
+     ]
+    },
+    {
+     "name": "x_jaw",
+     "parent": "neck_01",
+     "head": [
+      0.0,
+      0.01,
+      1.655
+     ],
+     "tail": [
+      0.0,
+      -0.04,
+      1.605
+     ]
+    },
+    {
+     "name": "x_brow",
+     "parent": "neck_01",
+     "head": [
+      0.0,
+      0.01,
+      1.655
+     ],
+     "tail": [
+      0.0,
+      -0.075,
+      1.7
+     ]
+    },
+    {
+     "name": "x_ear_l",
+     "parent": "neck_01",
+     "head": [
+      0.0,
+      0.01,
+      1.655
+     ],
+     "tail": [
+      0.08,
+      0.02,
+      1.655
+     ]
+    },
+    {
+     "name": "x_ear_r",
+     "parent": "neck_01",
+     "head": [
+      0.0,
+      0.01,
+      1.655
+     ],
+     "tail": [
+      -0.08,
+      0.02,
+      1.655
+     ]
+    },
+    {
+     "name": "clavicle_l",
+     "parent": "spine_03",
+     "head": [
+      0.0,
+      0.005,
+      1.42
+     ],
+     "tail": [
+      0.175,
+      0.015,
+      1.45
+     ]
+    },
+    {
+     "name": "clavicle_r",
+     "parent": "spine_03",
+     "head": [
+      0.0,
+      0.005,
+      1.42
+     ],
+     "tail": [
+      -0.175,
+      0.015,
+      1.45
+     ]
+    },
+    {
+     "name": "upperarm_l",
+     "parent": "clavicle_l",
+     "head": [
+      0.175,
+      0.015,
+      1.45
+     ],
+     "tail": [
+      0.175,
+      0.015,
+      1.14
+     ]
+    },
+    {
+     "name": "upperarm_r",
+     "parent": "clavicle_r",
+     "head": [
+      -0.175,
+      0.015,
+      1.45
+     ],
+     "tail": [
+      -0.175,
+      0.015,
+      1.14
+     ]
+    },
+    {
+     "name": "lowerarm_l",
+     "parent": "upperarm_l",
+     "head": [
+      0.175,
+      0.015,
+      1.14
+     ],
+     "tail": [
+      0.175,
+      0.015,
+      0.87
+     ]
+    },
+    {
+     "name": "lowerarm_r",
+     "parent": "upperarm_r",
+     "head": [
+      -0.175,
+      0.015,
+      1.14
+     ],
+     "tail": [
+      -0.175,
+      0.015,
+      0.87
+     ]
+    },
+    {
+     "name": "hand_l",
+     "parent": "lowerarm_l",
+     "head": [
+      0.175,
+      0.015,
+      0.87
+     ],
+     "tail": [
+      0.175,
+      0.015,
+      0.69
+     ]
+    },
+    {
+     "name": "hand_r",
+     "parent": "lowerarm_r",
+     "head": [
+      -0.175,
+      0.015,
+      0.87
+     ],
+     "tail": [
+      -0.175,
+      0.015,
+      0.69
+     ]
+    },
+    {
+     "name": "x_hip_l",
+     "parent": "root",
+     "head": [
+      0.0,
+      0.0,
+      1.015
+     ],
+     "tail": [
+      0.095,
+      0.0,
+      0.955
+     ]
+    },
+    {
+     "name": "x_hip_r",
+     "parent": "root",
+     "head": [
+      0.0,
+      0.0,
+      1.015
+     ],
+     "tail": [
+      -0.095,
+      0.0,
+      0.955
+     ]
+    },
+    {
+     "name": "thigh_l",
+     "parent": "x_hip_l",
+     "head": [
+      0.095,
+      0.0,
+      0.955
+     ],
+     "tail": [
+      0.095,
+      0.0,
+      0.505
+     ]
+    },
+    {
+     "name": "thigh_r",
+     "parent": "x_hip_r",
+     "head": [
+      -0.095,
+      0.0,
+      0.955
+     ],
+     "tail": [
+      -0.095,
+      0.0,
+      0.505
+     ]
+    },
+    {
+     "name": "calf_l",
+     "parent": "thigh_l",
+     "head": [
+      0.095,
+      0.0,
+      0.505
+     ],
+     "tail": [
+      0.095,
+      0.0,
+      0.065
+     ]
+    },
+    {
+     "name": "calf_r",
+     "parent": "thigh_r",
+     "head": [
+      -0.095,
+      0.0,
+      0.505
+     ],
+     "tail": [
+      -0.095,
+      0.0,
+      0.065
+     ]
+    },
+    {
+     "name": "foot_l",
+     "parent": "calf_l",
+     "head": [
+      0.095,
+      0.0,
+      0.065
+     ],
+     "tail": [
+      0.095,
+      -0.16,
+      0.03
+     ]
+    },
+    {
+     "name": "foot_r",
+     "parent": "calf_r",
+     "head": [
+      -0.095,
+      0.0,
+      0.065
+     ],
+     "tail": [
+      -0.095,
+      -0.16,
+      0.03
+     ]
+    }
+   ],
+   "vertices": 3048,
+   "cloth": {
+    "bell": "midshin",
+    "coat": 0.035,
+    "bib": 0.0
+   },
+   "shell_offsets_m": {
+    "head": 0.03,
+    "neck": 0.012,
+    "uarm": 0.03,
+    "farm": 0.03,
+    "hand": 0.03,
+    "torso": 0.035,
+    "thigh": 0.04,
+    "shin": 0.035,
+    "foot": 0.04
+   },
+   "springs": [
+    {
+     "name": "hem_00",
+     "joints": [
+      "cloth_hem_00_01",
+      "cloth_hem_00_02",
+      "cloth_hem_00_03",
+      "cloth_hem_00_04"
+     ],
+     "parent": "pelvis",
+     "angle_deg": 0,
+     "stiffness": 11.94,
+     "damping": 0.35,
+     "gravity": 0.3,
+     "wind": 1.4,
+     "limit": 20
+    },
+    {
+     "name": "hem_01",
+     "joints": [
+      "cloth_hem_01_01",
+      "cloth_hem_01_02",
+      "cloth_hem_01_03",
+      "cloth_hem_01_04"
+     ],
+     "parent": "pelvis",
+     "angle_deg": 45,
+     "stiffness": 11.94,
+     "damping": 0.35,
+     "gravity": 0.3,
+     "wind": 1.4,
+     "limit": 20
+    },
+    {
+     "name": "hem_02",
+     "joints": [
+      "cloth_hem_02_01",
+      "cloth_hem_02_02",
+      "cloth_hem_02_03",
+      "cloth_hem_02_04"
+     ],
+     "parent": "pelvis",
+     "angle_deg": 90,
+     "stiffness": 11.94,
+     "damping": 0.35,
+     "gravity": 0.3,
+     "wind": 1.4,
+     "limit": 20
+    },
+    {
+     "name": "hem_03",
+     "joints": [
+      "cloth_hem_03_01",
+      "cloth_hem_03_02",
+      "cloth_hem_03_03",
+      "cloth_hem_03_04"
+     ],
+     "parent": "pelvis",
+     "angle_deg": 135,
+     "stiffness": 11.94,
+     "damping": 0.35,
+     "gravity": 0.3,
+     "wind": 1.4,
+     "limit": 20
+    },
+    {
+     "name": "hem_04",
+     "joints": [
+      "cloth_hem_04_01",
+      "cloth_hem_04_02",
+      "cloth_hem_04_03",
+      "cloth_hem_04_04"
+     ],
+     "parent": "pelvis",
+     "angle_deg": 180,
+     "stiffness": 11.94,
+     "damping": 0.35,
+     "gravity": 0.3,
+     "wind": 1.4,
+     "limit": 20
+    },
+    {
+     "name": "hem_05",
+     "joints": [
+      "cloth_hem_05_01",
+      "cloth_hem_05_02",
+      "cloth_hem_05_03",
+      "cloth_hem_05_04"
+     ],
+     "parent": "pelvis",
+     "angle_deg": 225,
+     "stiffness": 11.94,
+     "damping": 0.35,
+     "gravity": 0.3,
+     "wind": 1.4,
+     "limit": 20
+    },
+    {
+     "name": "hem_06",
+     "joints": [
+      "cloth_hem_06_01",
+      "cloth_hem_06_02",
+      "cloth_hem_06_03",
+      "cloth_hem_06_04"
+     ],
+     "parent": "pelvis",
+     "angle_deg": 270,
+     "stiffness": 11.94,
+     "damping": 0.35,
+     "gravity": 0.3,
+     "wind": 1.4,
+     "limit": 20
+    },
+    {
+     "name": "hem_07",
+     "joints": [
+      "cloth_hem_07_01",
+      "cloth_hem_07_02",
+      "cloth_hem_07_03",
+      "cloth_hem_07_04"
+     ],
+     "parent": "pelvis",
+     "angle_deg": 315,
+     "stiffness": 11.94,
+     "damping": 0.35,
+     "gravity": 0.3,
+     "wind": 1.4,
+     "limit": 20
+    },
+    {
+     "name": "forearm_l_1",
+     "joints": [
+      "cloth_farm_l_1_01",
+      "cloth_farm_l_1_02"
+     ],
+     "parent": "lowerarm_l",
+     "stiffness": 25.27,
+     "damping": 0.4,
+     "gravity": 0.3,
+     "wind": 1.0,
+     "limit": 15
+    },
+    {
+     "name": "forearm_l_2",
+     "joints": [
+      "cloth_farm_l_2_01",
+      "cloth_farm_l_2_02"
+     ],
+     "parent": "lowerarm_l",
+     "stiffness": 25.27,
+     "damping": 0.4,
+     "gravity": 0.3,
+     "wind": 1.0,
+     "limit": 15
+    },
+    {
+     "name": "forearm_r_1",
+     "joints": [
+      "cloth_farm_r_1_01",
+      "cloth_farm_r_1_02"
+     ],
+     "parent": "lowerarm_r",
+     "stiffness": 25.27,
+     "damping": 0.4,
+     "gravity": 0.3,
+     "wind": 1.0,
+     "limit": 15
+    },
+    {
+     "name": "forearm_r_2",
+     "joints": [
+      "cloth_farm_r_2_01",
+      "cloth_farm_r_2_02"
+     ],
+     "parent": "lowerarm_r",
+     "stiffness": 25.27,
+     "damping": 0.4,
+     "gravity": 0.3,
+     "wind": 1.0,
+     "limit": 15
+    }
+   ],
+   "springs_status": "named and parented only; the core solves them in phase 2"
+  },
+  "hilmi": {
+   "bones": [
+    {
+     "name": "pelvis",
+     "parent": "root",
+     "head": [
+      0.0,
+      0.0,
+      1.035
+     ],
+     "tail": [
+      0.0,
+      -0.005,
+      1.17
+     ]
+    },
+    {
+     "name": "spine_01",
+     "parent": "pelvis",
+     "head": [
+      0.0,
+      -0.005,
+      1.17
+     ],
+     "tail": [
+      0.0,
+      -0.005,
+      1.305
+     ]
+    },
+    {
+     "name": "spine_03",
+     "parent": "spine_01",
+     "head": [
+      0.0,
+      -0.005,
+      1.305
+     ],
+     "tail": [
+      0.0,
+      0.005,
+      1.44
+     ]
+    },
+    {
+     "name": "spine_05",
+     "parent": "spine_03",
+     "head": [
+      0.0,
+      0.005,
+      1.44
+     ],
+     "tail": [
+      0.0,
+      0.015,
+      1.555
+     ]
+    },
+    {
+     "name": "neck_01",
+     "parent": "spine_05",
+     "head": [
+      0.0,
+      0.015,
+      1.555
+     ],
+     "tail": [
+      0.0,
+      0.01,
+      1.675
+     ]
+    },
+    {
+     "name": "head",
+     "parent": "neck_01",
+     "head": [
+      0.0,
+      0.01,
+      1.675
+     ],
+     "tail": [
+      0.0,
+      0.02,
+      1.735
+     ]
+    },
+    {
+     "name": "x_jaw",
+     "parent": "neck_01",
+     "head": [
+      0.0,
+      0.01,
+      1.675
+     ],
+     "tail": [
+      0.0,
+      -0.04,
+      1.625
+     ]
+    },
+    {
+     "name": "x_ear_l",
+     "parent": "neck_01",
+     "head": [
+      0.0,
+      0.01,
+      1.675
+     ],
+     "tail": [
+      0.078,
+      0.02,
+      1.675
+     ]
+    },
+    {
+     "name": "x_ear_r",
+     "parent": "neck_01",
+     "head": [
+      0.0,
+      0.01,
+      1.675
+     ],
+     "tail": [
+      -0.078,
+      0.02,
+      1.675
+     ]
+    },
+    {
+     "name": "clavicle_l",
+     "parent": "spine_03",
+     "head": [
+      0.0,
+      0.005,
+      1.44
+     ],
+     "tail": [
+      0.18,
+      0.015,
+      1.47
+     ]
+    },
+    {
+     "name": "clavicle_r",
+     "parent": "spine_03",
+     "head": [
+      0.0,
+      0.005,
+      1.44
+     ],
+     "tail": [
+      -0.18,
+      0.015,
+      1.47
+     ]
+    },
+    {
+     "name": "upperarm_l",
+     "parent": "clavicle_l",
+     "head": [
+      0.18,
+      0.015,
+      1.47
+     ],
+     "tail": [
+      0.18,
+      0.015,
+      1.15
+     ]
+    },
+    {
+     "name": "upperarm_r",
+     "parent": "clavicle_r",
+     "head": [
+      -0.18,
+      0.015,
+      1.47
+     ],
+     "tail": [
+      -0.18,
+      0.015,
+      1.15
+     ]
+    },
+    {
+     "name": "lowerarm_l",
+     "parent": "upperarm_l",
+     "head": [
+      0.18,
+      0.015,
+      1.15
+     ],
+     "tail": [
+      0.18,
+      0.015,
+      0.87
+     ]
+    },
+    {
+     "name": "lowerarm_r",
+     "parent": "upperarm_r",
+     "head": [
+      -0.18,
+      0.015,
+      1.15
+     ],
+     "tail": [
+      -0.18,
+      0.015,
+      0.87
+     ]
+    },
+    {
+     "name": "hand_l",
+     "parent": "lowerarm_l",
+     "head": [
+      0.18,
+      0.015,
+      0.87
+     ],
+     "tail": [
+      0.18,
+      0.015,
+      0.68
+     ]
+    },
+    {
+     "name": "hand_r",
+     "parent": "lowerarm_r",
+     "head": [
+      -0.18,
+      0.015,
+      0.87
+     ],
+     "tail": [
+      -0.18,
+      0.015,
+      0.68
+     ]
+    },
+    {
+     "name": "x_hip_l",
+     "parent": "root",
+     "head": [
+      0.0,
+      0.0,
+      1.035
+     ],
+     "tail": [
+      0.095,
+      0.0,
+      0.975
+     ]
+    },
+    {
+     "name": "x_hip_r",
+     "parent": "root",
+     "head": [
+      0.0,
+      0.0,
+      1.035
+     ],
+     "tail": [
+      -0.095,
+      0.0,
+      0.975
+     ]
+    },
+    {
+     "name": "thigh_l",
+     "parent": "x_hip_l",
+     "head": [
+      0.095,
+      0.0,
+      0.975
+     ],
+     "tail": [
+      0.095,
+      0.0,
+      0.515
+     ]
+    },
+    {
+     "name": "thigh_r",
+     "parent": "x_hip_r",
+     "head": [
+      -0.095,
+      0.0,
+      0.975
+     ],
+     "tail": [
+      -0.095,
+      0.0,
+      0.515
+     ]
+    },
+    {
+     "name": "calf_l",
+     "parent": "thigh_l",
+     "head": [
+      0.095,
+      0.0,
+      0.515
+     ],
+     "tail": [
+      0.095,
+      0.0,
+      0.065
+     ]
+    },
+    {
+     "name": "calf_r",
+     "parent": "thigh_r",
+     "head": [
+      -0.095,
+      0.0,
+      0.515
+     ],
+     "tail": [
+      -0.095,
+      0.0,
+      0.065
+     ]
+    },
+    {
+     "name": "foot_l",
+     "parent": "calf_l",
+     "head": [
+      0.095,
+      0.0,
+      0.065
+     ],
+     "tail": [
+      0.095,
+      -0.16,
+      0.03
+     ]
+    },
+    {
+     "name": "foot_r",
+     "parent": "calf_r",
+     "head": [
+      -0.095,
+      0.0,
+      0.065
+     ],
+     "tail": [
+      -0.095,
+      -0.16,
+      0.03
+     ]
+    }
+   ],
+   "vertices": 3056,
+   "cloth": {
+    "bell": "midshin",
+    "coat": 0.025,
+    "bib": 0.0
+   },
+   "shell_offsets_m": {
+    "head": 0.03,
+    "neck": 0.012,
+    "uarm": 0.03,
+    "farm": 0.03,
+    "hand": 0.03,
+    "torso": 0.035,
+    "thigh": 0.04,
+    "shin": 0.035,
+    "foot": 0.04
+   },
+   "springs": [
+    {
+     "name": "hem_00",
+     "joints": [
+      "cloth_hem_00_01",
+      "cloth_hem_00_02",
+      "cloth_hem_00_03",
+      "cloth_hem_00_04"
+     ],
+     "parent": "pelvis",
+     "angle_deg": 0,
+     "stiffness": 11.94,
+     "damping": 0.35,
+     "gravity": 0.3,
+     "wind": 1.4,
+     "limit": 20
+    },
+    {
+     "name": "hem_01",
+     "joints": [
+      "cloth_hem_01_01",
+      "cloth_hem_01_02",
+      "cloth_hem_01_03",
+      "cloth_hem_01_04"
+     ],
+     "parent": "pelvis",
+     "angle_deg": 45,
+     "stiffness": 11.94,
+     "damping": 0.35,
+     "gravity": 0.3,
+     "wind": 1.4,
+     "limit": 20
+    },
+    {
+     "name": "hem_02",
+     "joints": [
+      "cloth_hem_02_01",
+      "cloth_hem_02_02",
+      "cloth_hem_02_03",
+      "cloth_hem_02_04"
+     ],
+     "parent": "pelvis",
+     "angle_deg": 90,
+     "stiffness": 11.94,
+     "damping": 0.35,
+     "gravity": 0.3,
+     "wind": 1.4,
+     "limit": 20
+    },
+    {
+     "name": "hem_03",
+     "joints": [
+      "cloth_hem_03_01",
+      "cloth_hem_03_02",
+      "cloth_hem_03_03",
+      "cloth_hem_03_04"
+     ],
+     "parent": "pelvis",
+     "angle_deg": 135,
+     "stiffness": 11.94,
+     "damping": 0.35,
+     "gravity": 0.3,
+     "wind": 1.4,
+     "limit": 20
+    },
+    {
+     "name": "hem_04",
+     "joints": [
+      "cloth_hem_04_01",
+      "cloth_hem_04_02",
+      "cloth_hem_04_03",
+      "cloth_hem_04_04"
+     ],
+     "parent": "pelvis",
+     "angle_deg": 180,
+     "stiffness": 11.94,
+     "damping": 0.35,
+     "gravity": 0.3,
+     "wind": 1.4,
+     "limit": 20
+    },
+    {
+     "name": "hem_05",
+     "joints": [
+      "cloth_hem_05_01",
+      "cloth_hem_05_02",
+      "cloth_hem_05_03",
+      "cloth_hem_05_04"
+     ],
+     "parent": "pelvis",
+     "angle_deg": 225,
+     "stiffness": 11.94,
+     "damping": 0.35,
+     "gravity": 0.3,
+     "wind": 1.4,
+     "limit": 20
+    },
+    {
+     "name": "hem_06",
+     "joints": [
+      "cloth_hem_06_01",
+      "cloth_hem_06_02",
+      "cloth_hem_06_03",
+      "cloth_hem_06_04"
+     ],
+     "parent": "pelvis",
+     "angle_deg": 270,
+     "stiffness": 11.94,
+     "damping": 0.35,
+     "gravity": 0.3,
+     "wind": 1.4,
+     "limit": 20
+    },
+    {
+     "name": "hem_07",
+     "joints": [
+      "cloth_hem_07_01",
+      "cloth_hem_07_02",
+      "cloth_hem_07_03",
+      "cloth_hem_07_04"
+     ],
+     "parent": "pelvis",
+     "angle_deg": 315,
+     "stiffness": 11.94,
+     "damping": 0.35,
+     "gravity": 0.3,
+     "wind": 1.4,
+     "limit": 20
+    },
+    {
+     "name": "forearm_l_1",
+     "joints": [
+      "cloth_farm_l_1_01",
+      "cloth_farm_l_1_02"
+     ],
+     "parent": "lowerarm_l",
+     "stiffness": 25.27,
+     "damping": 0.4,
+     "gravity": 0.3,
+     "wind": 1.0,
+     "limit": 15
+    },
+    {
+     "name": "forearm_l_2",
+     "joints": [
+      "cloth_farm_l_2_01",
+      "cloth_farm_l_2_02"
+     ],
+     "parent": "lowerarm_l",
+     "stiffness": 25.27,
+     "damping": 0.4,
+     "gravity": 0.3,
+     "wind": 1.0,
+     "limit": 15
+    },
+    {
+     "name": "forearm_r_1",
+     "joints": [
+      "cloth_farm_r_1_01",
+      "cloth_farm_r_1_02"
+     ],
+     "parent": "lowerarm_r",
+     "stiffness": 25.27,
+     "damping": 0.4,
+     "gravity": 0.3,
+     "wind": 1.0,
+     "limit": 15
+    },
+    {
+     "name": "forearm_r_2",
+     "joints": [
+      "cloth_farm_r_2_01",
+      "cloth_farm_r_2_02"
+     ],
+     "parent": "lowerarm_r",
+     "stiffness": 25.27,
+     "damping": 0.4,
+     "gravity": 0.3,
+     "wind": 1.0,
+     "limit": 15
+    }
+   ],
+   "springs_status": "named and parented only; the core solves them in phase 2"
+  },
+  "meliha": {
+   "bones": [
+    {
+     "name": "pelvis",
+     "parent": "root",
+     "head": [
+      0.0,
+      0.0,
+      0.907
+     ],
+     "tail": [
+      0.0,
+      -0.005,
+      1.027
+     ]
+    },
+    {
+     "name": "spine_01",
+     "parent": "pelvis",
+     "head": [
+      0.0,
+      -0.005,
+      1.027
+     ],
+     "tail": [
+      0.0,
+      -0.005,
+      1.147
+     ]
+    },
+    {
+     "name": "spine_03",
+     "parent": "spine_01",
+     "head": [
+      0.0,
+      -0.005,
+      1.147
+     ],
+     "tail": [
+      0.0,
+      0.005,
+      1.267
+     ]
+    },
+    {
+     "name": "spine_05",
+     "parent": "spine_03",
+     "head": [
+      0.0,
+      0.005,
+      1.267
+     ],
+     "tail": [
+      0.0,
+      0.015,
+      1.367
+     ]
+    },
+    {
+     "name": "neck_01",
+     "parent": "spine_05",
+     "head": [
+      0.0,
+      0.015,
+      1.367
+     ],
+     "tail": [
+      0.0,
+      0.01,
+      1.477
+     ]
+    },
+    {
+     "name": "head",
+     "parent": "neck_01",
+     "head": [
+      0.0,
+      0.01,
+      1.477
+     ],
+     "tail": [
+      0.0,
+      0.03,
+      1.532
+     ]
+    },
+    {
+     "name": "x_knot",
+     "parent": "neck_01",
+     "head": [
+      0.0,
+      0.01,
+      1.477
+     ],
+     "tail": [
+      0.0,
+      0.095,
+      1.447
+     ]
+    },
+    {
+     "name": "x_jaw",
+     "parent": "neck_01",
+     "head": [
+      0.0,
+      0.01,
+      1.477
+     ],
+     "tail": [
+      0.0,
+      -0.035,
+      1.432
+     ]
+    },
+    {
+     "name": "clavicle_l",
+     "parent": "spine_03",
+     "head": [
+      0.0,
+      0.005,
+      1.267
+     ],
+     "tail": [
+      0.155,
+      0.015,
+      1.297
+     ]
+    },
+    {
+     "name": "clavicle_r",
+     "parent": "spine_03",
+     "head": [
+      0.0,
+      0.005,
+      1.267
+     ],
+     "tail": [
+      -0.155,
+      0.015,
+      1.297
+     ]
+    },
+    {
+     "name": "upperarm_l",
+     "parent": "clavicle_l",
+     "head": [
+      0.155,
+      0.015,
+      1.297
+     ],
+     "tail": [
+      0.155,
+      0.015,
+      1.027
+     ]
+    },
+    {
+     "name": "upperarm_r",
+     "parent": "clavicle_r",
+     "head": [
+      -0.155,
+      0.015,
+      1.297
+     ],
+     "tail": [
+      -0.155,
+      0.015,
+      1.027
+     ]
+    },
+    {
+     "name": "lowerarm_l",
+     "parent": "upperarm_l",
+     "head": [
+      0.155,
+      0.015,
+      1.027
+     ],
+     "tail": [
+      0.155,
+      0.015,
+      0.787
+     ]
+    },
+    {
+     "name": "lowerarm_r",
+     "parent": "upperarm_r",
+     "head": [
+      -0.155,
+      0.015,
+      1.027
+     ],
+     "tail": [
+      -0.155,
+      0.015,
+      0.787
+     ]
+    },
+    {
+     "name": "hand_l",
+     "parent": "lowerarm_l",
+     "head": [
+      0.155,
+      0.015,
+      0.787
+     ],
+     "tail": [
+      0.155,
+      0.015,
+      0.627
+     ]
+    },
+    {
+     "name": "hand_r",
+     "parent": "lowerarm_r",
+     "head": [
+      -0.155,
+      0.015,
+      0.787
+     ],
+     "tail": [
+      -0.155,
+      0.015,
+      0.627
+     ]
+    },
+    {
+     "name": "x_hip_l",
+     "parent": "root",
+     "head": [
+      0.0,
+      0.0,
+      0.907
+     ],
+     "tail": [
+      0.09,
+      0.0,
+      0.847
+     ]
+    },
+    {
+     "name": "x_hip_r",
+     "parent": "root",
+     "head": [
+      0.0,
+      0.0,
+      0.907
+     ],
+     "tail": [
+      -0.09,
+      0.0,
+      0.847
+     ]
+    },
+    {
+     "name": "thigh_l",
+     "parent": "x_hip_l",
+     "head": [
+      0.09,
+      0.0,
+      0.847
+     ],
+     "tail": [
+      0.09,
+      0.0,
+      0.447
+     ]
+    },
+    {
+     "name": "thigh_r",
+     "parent": "x_hip_r",
+     "head": [
+      -0.09,
+      0.0,
+      0.847
+     ],
+     "tail": [
+      -0.09,
+      0.0,
+      0.447
+     ]
+    },
+    {
+     "name": "calf_l",
+     "parent": "thigh_l",
+     "head": [
+      0.09,
+      0.0,
+      0.447
+     ],
+     "tail": [
+      0.09,
+      0.0,
+      0.057
+     ]
+    },
+    {
+     "name": "calf_r",
+     "parent": "thigh_r",
+     "head": [
+      -0.09,
+      0.0,
+      0.447
+     ],
+     "tail": [
+      -0.09,
+      0.0,
+      0.057
+     ]
+    },
+    {
+     "name": "foot_l",
+     "parent": "calf_l",
+     "head": [
+      0.09,
+      0.0,
+      0.057
+     ],
+     "tail": [
+      0.09,
+      -0.14,
+      0.027
+     ]
+    },
+    {
+     "name": "foot_r",
+     "parent": "calf_r",
+     "head": [
+      -0.09,
+      0.0,
+      0.057
+     ],
+     "tail": [
+      -0.09,
+      -0.14,
+      0.027
+     ]
+    }
+   ],
+   "vertices": 2884,
+   "cloth": {
+    "bell": "knee",
+    "coat": 0.0,
+    "bib": 0.0
+   },
+   "shell_offsets_m": {
+    "head": 0.03,
+    "neck": 0.012,
+    "uarm": 0.03,
+    "farm": 0.03,
+    "hand": 0.03,
+    "torso": 0.035,
+    "thigh": 0.04,
+    "shin": 0.035,
+    "foot": 0.04
+   },
+   "springs": [
+    {
+     "name": "hem_00",
+     "joints": [
+      "cloth_hem_00_01",
+      "cloth_hem_00_02",
+      "cloth_hem_00_03",
+      "cloth_hem_00_04"
+     ],
+     "parent": "pelvis",
+     "angle_deg": 0,
+     "stiffness": 11.94,
+     "damping": 0.35,
+     "gravity": 0.3,
+     "wind": 1.4,
+     "limit": 20
+    },
+    {
+     "name": "hem_01",
+     "joints": [
+      "cloth_hem_01_01",
+      "cloth_hem_01_02",
+      "cloth_hem_01_03",
+      "cloth_hem_01_04"
+     ],
+     "parent": "pelvis",
+     "angle_deg": 45,
+     "stiffness": 11.94,
+     "damping": 0.35,
+     "gravity": 0.3,
+     "wind": 1.4,
+     "limit": 20
+    },
+    {
+     "name": "hem_02",
+     "joints": [
+      "cloth_hem_02_01",
+      "cloth_hem_02_02",
+      "cloth_hem_02_03",
+      "cloth_hem_02_04"
+     ],
+     "parent": "pelvis",
+     "angle_deg": 90,
+     "stiffness": 11.94,
+     "damping": 0.35,
+     "gravity": 0.3,
+     "wind": 1.4,
+     "limit": 20
+    },
+    {
+     "name": "hem_03",
+     "joints": [
+      "cloth_hem_03_01",
+      "cloth_hem_03_02",
+      "cloth_hem_03_03",
+      "cloth_hem_03_04"
+     ],
+     "parent": "pelvis",
+     "angle_deg": 135,
+     "stiffness": 11.94,
+     "damping": 0.35,
+     "gravity": 0.3,
+     "wind": 1.4,
+     "limit": 20
+    },
+    {
+     "name": "hem_04",
+     "joints": [
+      "cloth_hem_04_01",
+      "cloth_hem_04_02",
+      "cloth_hem_04_03",
+      "cloth_hem_04_04"
+     ],
+     "parent": "pelvis",
+     "angle_deg": 180,
+     "stiffness": 11.94,
+     "damping": 0.35,
+     "gravity": 0.3,
+     "wind": 1.4,
+     "limit": 20
+    },
+    {
+     "name": "hem_05",
+     "joints": [
+      "cloth_hem_05_01",
+      "cloth_hem_05_02",
+      "cloth_hem_05_03",
+      "cloth_hem_05_04"
+     ],
+     "parent": "pelvis",
+     "angle_deg": 225,
+     "stiffness": 11.94,
+     "damping": 0.35,
+     "gravity": 0.3,
+     "wind": 1.4,
+     "limit": 20
+    },
+    {
+     "name": "hem_06",
+     "joints": [
+      "cloth_hem_06_01",
+      "cloth_hem_06_02",
+      "cloth_hem_06_03",
+      "cloth_hem_06_04"
+     ],
+     "parent": "pelvis",
+     "angle_deg": 270,
+     "stiffness": 11.94,
+     "damping": 0.35,
+     "gravity": 0.3,
+     "wind": 1.4,
+     "limit": 20
+    },
+    {
+     "name": "hem_07",
+     "joints": [
+      "cloth_hem_07_01",
+      "cloth_hem_07_02",
+      "cloth_hem_07_03",
+      "cloth_hem_07_04"
+     ],
+     "parent": "pelvis",
+     "angle_deg": 315,
+     "stiffness": 11.94,
+     "damping": 0.35,
+     "gravity": 0.3,
+     "wind": 1.4,
+     "limit": 20
+    },
+    {
+     "name": "forearm_l_1",
+     "joints": [
+      "cloth_farm_l_1_01",
+      "cloth_farm_l_1_02"
+     ],
+     "parent": "lowerarm_l",
+     "stiffness": 25.27,
+     "damping": 0.4,
+     "gravity": 0.3,
+     "wind": 1.0,
+     "limit": 15
+    },
+    {
+     "name": "forearm_l_2",
+     "joints": [
+      "cloth_farm_l_2_01",
+      "cloth_farm_l_2_02"
+     ],
+     "parent": "lowerarm_l",
+     "stiffness": 25.27,
+     "damping": 0.4,
+     "gravity": 0.3,
+     "wind": 1.0,
+     "limit": 15
+    },
+    {
+     "name": "forearm_r_1",
+     "joints": [
+      "cloth_farm_r_1_01",
+      "cloth_farm_r_1_02"
+     ],
+     "parent": "lowerarm_r",
+     "stiffness": 25.27,
+     "damping": 0.4,
+     "gravity": 0.3,
+     "wind": 1.0,
+     "limit": 15
+    },
+    {
+     "name": "forearm_r_2",
+     "joints": [
+      "cloth_farm_r_2_01",
+      "cloth_farm_r_2_02"
+     ],
+     "parent": "lowerarm_r",
+     "stiffness": 25.27,
+     "damping": 0.4,
+     "gravity": 0.3,
+     "wind": 1.0,
+     "limit": 15
+    }
+   ],
+   "springs_status": "named and parented only; the core solves them in phase 2"
+  }
+ },
+ "bind_check": [
+  {
+   "figure": "rahmi_living",
+   "bones": 25,
+   "max_skin_error_m": 1.2e-05,
+   "max_bone_length_change_m": 0.0
+  },
+  {
+   "figure": "rahmi_karalti",
+   "bones": 25,
+   "max_skin_error_m": 3.2e-05,
+   "max_bone_length_change_m": 0.0
+  },
+  {
+   "figure": "cevdet_living",
+   "bones": 26,
+   "max_skin_error_m": 1.4e-05,
+   "max_bone_length_change_m": 0.0
+  },
+  {
+   "figure": "cevdet_karalti",
+   "bones": 26,
+   "max_skin_error_m": 0.000122,
+   "max_bone_length_change_m": 0.0
+  },
+  {
+   "figure": "hilmi_living",
+   "bones": 25,
+   "max_skin_error_m": 1.2e-05,
+   "max_bone_length_change_m": 0.0
+  },
+  {
+   "figure": "hilmi_karalti",
+   "bones": 25,
+   "max_skin_error_m": 5.6e-05,
+   "max_bone_length_change_m": 0.0
+  },
+  {
+   "figure": "meliha_living",
+   "bones": 24,
+   "max_skin_error_m": 6e-06,
+   "max_bone_length_change_m": 0.0
+  },
+  {
+   "figure": "meliha_karalti",
+   "bones": 24,
+   "max_skin_error_m": 2.8e-05,
+   "max_bone_length_change_m": 0.0
+  }
+ ],
+ "no_feet_check": [
+  {
+   "figure": "rahmi",
+   "bell_top_z": 0.509,
+   "shell_min_z": 0.481,
+   "shell_vertices_below_bell_top": 24,
+   "outside_bell": 0,
+   "no_feet": true
+  },
+  {
+   "figure": "cevdet",
+   "bell_top_z": 0.293,
+   "shell_min_z": 0.27,
+   "shell_vertices_below_bell_top": 32,
+   "outside_bell": 0,
+   "no_feet": true
+  },
+  {
+   "figure": "hilmi",
+   "bell_top_z": 0.298,
+   "shell_min_z": 0.278,
+   "shell_vertices_below_bell_top": 32,
+   "outside_bell": 0,
+   "no_feet": true
+  },
+  {
+   "figure": "meliha",
+   "bell_top_z": 0.516,
+   "shell_min_z": 0.486,
+   "shell_vertices_below_bell_top": 38,
+   "outside_bell": 0,
+   "no_feet": true
+  }
+ ]
+}

@@ -1,48 +1,182 @@
 {
- "names a woman (Lale)": [
-  "woman",
-  "girl",
-  "lady",
-  "kadın",
-  "kız",
-  "hanım"
- ],
- "names a man (the known misread)": [
-  "man=",
-  "men=",
-  "male",
-  "adam=",
-  "adamı",
-  "erkek",
-  "bey="
- ],
- "adults or teenagers, not small children": [
-  "adult",
-  "yetişkin",
-  "teen",
-  "genç",
-  "not for children",
-  "not a children"
- ],
- "night or evening": [
-  "night",
-  "evening",
-  "dusk",
-  "gece",
-  "akşam"
- ],
- "a lantern or the light by the door": [
-  "lantern",
-  "lamp",
-  "fener",
-  "lamba"
- ],
- "the shop clock": [
-  "clock",
-  "saat"
- ],
- "the woman at the window": [
-  "window",
-  "pencere"
- ]
+ "_about": "What the KF1 A frame intends a stranger to see, per question of PROMPT.txt (1-4 = Part 1, unprompted; 5-8 = Part 2, prompted). Entries are whole words with Turkish / English endings ('kız' never matches 'kızıl'); 'x=' exact; 'x{a,b}' only those endings; phrases are consecutive words. 'pass' makes an intent a check against pipeline/judge/thresholds.json. 'unless_in_clause': a hit in a clause that also names one of these is not counted (the woman at the window is not Lale).",
+ "names a woman (Lale)": {
+  "words": [
+   "woman",
+   "women",
+   "girl",
+   "lady",
+   "her=",
+   "she=",
+   "kadın",
+   "kız",
+   "hanım",
+   "bayan",
+   "genç kadın"
+  ],
+  "questions": [
+   1,
+   2,
+   3,
+   4,
+   6
+  ],
+  "pass": {
+   "key": "blind.woman_part1",
+   "part": "part1"
+  },
+  "unless_in_clause": [
+   "window",
+   "windows",
+   "balcony",
+   "pencere",
+   "balkon"
+  ]
+ },
+ "names a man (the known misread)": {
+  "words": [
+   "man=",
+   "man's=",
+   "men=",
+   "male",
+   "guy",
+   "gentleman",
+   "he=",
+   "his=",
+   "adam",
+   "erkek",
+   "bey="
+  ],
+  "questions": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8
+  ],
+  "pass": {
+   "key": "blind.man_any",
+   "part": "any"
+  }
+ },
+ "adults, not small children": {
+  "words": [
+   "adult",
+   "adults",
+   "grown-up",
+   "grown-ups",
+   "mature",
+   "teen",
+   "teens",
+   "teenager",
+   "teenagers",
+   "yetişkin",
+   "büyük{ler,lere}",
+   "genç{ler,lere}",
+   "olgun",
+   "not for children",
+   "not for kids",
+   "not a children's",
+   "not a kids",
+   "çocuklar için değil",
+   "çocuk oyunu değil"
+  ],
+  "questions": [
+   3,
+   7
+  ],
+  "pass": {
+   "key": "blind.adult_any",
+   "part": "any"
+  }
+ },
+ "night or evening": {
+  "words": [
+   "night",
+   "nighttime",
+   "evening",
+   "dusk",
+   "twilight",
+   "gece",
+   "akşam",
+   "alacakaranlık"
+  ],
+  "questions": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ]
+ },
+ "a lantern or the light by the door": {
+  "words": [
+   "lantern",
+   "lamp",
+   "wall lamp",
+   "sconce",
+   "fener",
+   "lamba",
+   "aplik"
+  ],
+  "questions": [
+   1,
+   2,
+   3,
+   4
+  ]
+ },
+ "the shop clock (seen as a clock)": {
+  "words": [
+   "clock",
+   "clocks",
+   "clock face",
+   "wall clock",
+   "kadran",
+   "duvar saat",
+   "saat kule",
+   "yuvarlak saat",
+   "asılı saat",
+   "saat kaçı gösteriyor",
+   "what time it shows"
+  ],
+  "questions": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6
+  ]
+ },
+ "the woman at the window": {
+  "words": [
+   "at the window",
+   "in the window",
+   "at a window",
+   "in a window",
+   "from the window",
+   "from a window",
+   "upper window",
+   "pencere{de,deki,den,dedir}",
+   "pencerenin önünde",
+   "pencereye yaslanmış",
+   "out of a window",
+   "out of the window",
+   "leans out",
+   "leaning out",
+   "pencereden bakan",
+   "pencereden sarkan"
+  ],
+  "questions": [
+   1,
+   2,
+   3,
+   4,
+   6
+  ]
+ }
 }

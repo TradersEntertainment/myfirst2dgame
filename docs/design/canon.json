@@ -6,128 +6,816 @@
     "lat_deg": 38.45,
     "lon_deg": 27.35,
     "ridge_apparent_alt_deg": 1.05,
-    "_ridge_note": "The eastern ridge seen from the street. Chosen so that the sun's upper limb clears it at 06:58 on 14 Nov 2004 (his pencil, 'corrected for the hills', STORY_V3 40.6). The tooth (R19) is one minute before this visible sunrise. To be replaced by the vista team's measured ridge profile (VISTAS L4).",
+    "_ridge_note": "FITTED, not measured: 1.05 deg was chosen so that the sun's upper limb clears the ridge at 06:58 on 14 Nov 2004 (his pencil, 'corrected for the hills', STORY_V3 40.6). The checker's kirk_visible_sunrise fact therefore agrees by construction and proves only that the ridge stays consistent across dates. Re-check against the vista team's measured L4 ridge profile (VISTAS L4).",
     "time_zone": "Turkey 2004: EEST UTC+3 until Sun 31 Oct 2004 02:00 local, then EET UTC+2 (01:00-02:00 happens twice). Source: IANA tzdata Europe/Istanbul (rule Turkey 1996-2006, Oct lastSun 1:00s), pipeline/sky/timescale.py."
   },
   "calendar": {
     "year": 2004,
-    "death": {"date": "2004-10-05", "time": "18:47", "weekday": "Tuesday", "note": "he lit the lantern at sunset as every evening and died in his chair; 18:47 is that day's sunset at Saatli (checked)", "source": "SAATLI.md §1; DIRECTOR_NOTES §13"},
-    "burial": {"date": "2004-10-06", "weekday": "Wednesday", "note": "after the noon prayer (cenaze namazı); Lale was not there", "source": "DIRECTOR_NOTES §13 ('the morning after the funeral'); P_saatli 'When'"},
+    "death": {
+      "date": "2004-10-05",
+      "time": "18:47",
+      "weekday": "Tuesday",
+      "note": "he lit the lantern at sunset as every evening and died in his chair; 18:47 is that day's sunset at Saatli (checked)",
+      "source": "SAATLI.md §1; DIRECTOR_NOTES §13"
+    },
+    "burial": {
+      "date": "2004-10-06",
+      "weekday": "Wednesday",
+      "note": "after the noon prayer (cenaze namazı); Lale was not there",
+      "source": "DIRECTOR_NOTES §13 ('the morning after the funeral'); P_saatli 'When'"
+    },
     "day_count_rule": "burial",
     "_day_count_note": "PROPOSED (P-C1). Day N of mourning = 2004-10-05 + N days; the burial day (6 Oct) is day 1. This is the only count under which the signed dates hold together: arrival on the morning after the funeral (7 Oct) AND the fortieth on Bayram morning (14 Nov). Under it 7 Oct is day 2, not 'the third day'. The custom itself is checked by package faith-and-mourning (an imam and two Aegean families).",
     "observances": {
-      "ucu": {"day": 3, "date": "2004-10-08", "name_tr": "üçü", "name_en": "the third day"},
-      "yedisi": {"day": 7, "date": "2004-10-12", "name_tr": "yedisi", "name_en": "the seventh day"},
-      "kirki": {"day": 40, "date": "2004-11-14", "name_tr": "kırkı", "name_en": "the fortieth day"},
-      "elli_ikisi": {"day": 52, "date": "2004-11-26", "name_tr": "elli ikisi", "name_en": "the fifty-second day", "in_game": false}
+      "ucu": {
+        "day": 3,
+        "date": "2004-10-08",
+        "name_tr": "üçü",
+        "name_en": "the third day"
+      },
+      "yedisi": {
+        "day": 7,
+        "date": "2004-10-12",
+        "name_tr": "yedisi",
+        "name_en": "the seventh day"
+      },
+      "kirki": {
+        "day": 40,
+        "date": "2004-11-14",
+        "name_tr": "kırkı",
+        "name_en": "the fortieth day"
+      },
+      "elli_ikisi": {
+        "day": 52,
+        "date": "2004-11-26",
+        "name_tr": "elli ikisi",
+        "name_en": "the fifty-second day",
+        "in_game": false
+      }
     },
     "ramadan": {
-      "start": "2004-10-15", "start_weekday": "Friday",
+      "start": "2004-10-15",
+      "start_weekday": "Friday",
       "first_sahur_night": "2004-10-14/15",
       "kadir_night_evening": "2004-11-09",
-      "arife": "2004-11-13", "arife_weekday": "Saturday",
+      "arife": "2004-11-13",
+      "arife_weekday": "Saturday",
       "last_sahur": "2004-11-13 before dawn",
       "last_iftar": "2004-11-13 at sunset (~16:59)",
-      "bayram_day1": "2004-11-14", "bayram_weekday": "Sunday",
+      "bayram_day1": "2004-11-14",
+      "bayram_weekday": "Sunday",
       "length_days": 30,
       "source": "research_the-real-town.md §0 [S: calculated calendars]; checked against the astronomical new moons of 14 Oct and 12 Nov 2004 (pipeline/sky)"
     },
-    "clock_change": {"date": "2004-10-31", "weekday": "Sunday", "from": "02:00 EEST", "to": "01:00 EET", "repeated_hour": "01:00-02:00", "source": "IANA tzdata; pipeline/sky/timescale.py"},
+    "clock_change": {
+      "date": "2004-10-31",
+      "weekday": "Sunday",
+      "from": "02:00 EEST",
+      "to": "01:00 EET",
+      "repeated_hour": "01:00-02:00",
+      "source": "IANA tzdata; pipeline/sky/timescale.py"
+    },
     "civic": [
-      {"date": "2004-10-28", "what": "total lunar eclipse at dawn (total ~05:23-06:44 local, moon low in the west over the sea)", "in_game": "AD-34 decides"},
-      {"date": "2004-10-29", "what": "Cumhuriyet Bayramı (flags); fener alayı on the evening of 28 or 29 Oct", "in_game": "AD-34 decides"},
-      {"date": "2004-11-10", "what": "10 Kasım 09:05, the standstill", "in_game": "AD-34 decides"},
-      {"date": "2004-11-09", "what": "Kadir Gecesi (evening)", "in_game": "AD-34 decides"}
-    ]
+      {
+        "date": "2004-10-28",
+        "what": "total lunar eclipse at dawn (total ~05:23-06:44 local, moon low in the west over the sea)",
+        "in_game": "AD-34 decides"
+      },
+      {
+        "date": "2004-10-29",
+        "what": "Cumhuriyet Bayramı (flags); fener alayı on the evening of 28 or 29 Oct",
+        "in_game": "AD-34 decides"
+      },
+      {
+        "date": "2004-11-10",
+        "what": "10 Kasım 09:05, the standstill",
+        "in_game": "AD-34 decides"
+      },
+      {
+        "date": "2004-11-09",
+        "what": "Kadir Gecesi (evening)",
+        "in_game": "AD-34 decides"
+      }
+    ],
+    "range_states": [
+      "Taziye",
+      "Ramazan",
+      "Saatler Geri",
+      "Kırkı",
+      "Bayram",
+      "arife"
+    ],
+    "_range_states_note": "Rows that name a real calendar state keep their dates; a checker fix may only re-label their day numbers, never move the date."
   },
   "acts": [
-    {"id": "P", "name_tr": "Duran Saat", "name_en": "The Stopped Clock", "dates": ["2004-10-07"], "days": [2], "sky": {"date": "2004-10-07", "hour": "05:17"}, "content": "prologue and Son Tur; the 05:30 leaves without her", "shiver": "the second glass"},
-    {"id": "I", "name_tr": "Taziye", "name_en": "Condolence", "first": "2004-10-07", "last": "2004-10-15", "days": [2, 10], "households": ["4 Rahmi", "8 Cevdet", "12 Hayri"], "sky_keys": [{"date": "2004-10-07", "hour": "18:44", "what": "his lantern vanishes into the dusk"}, {"date": "2004-10-08", "hour": "tan 06:46-07:19", "what": "Rahmi's reunion"}, {"date": "2004-10-12", "hour": "gurup ~18:36", "what": "Cevdet's seam in the lokma smoke (yedisi)"}, {"date": "2004-10-15", "hour": "tan", "what": "Hayri's whistle at first light"}]},
-    {"id": "II", "name_tr": "Ramazan", "name_en": "Ramadan", "first": "2004-10-16", "last": "2004-10-30", "days": [11, 25], "households": ["6 Hilmi & Fatma", "9 Meliha", "2 İsmail"], "sky_keys": [{"date": "2004-10-20", "hour": "gurup ~18:24", "what": "a Ramazan gurup (typical)"}]},
-    {"id": "III", "name_tr": "Saatler Geri", "name_en": "Clocks Back", "first": "2004-10-30", "last": "2004-11-13", "days": [25, 39], "households": ["clock-change night", "1 Saniye", "7 Nebahat (day 39)"], "sky_keys": [{"date": "2004-10-31", "hour": "05:17 EET", "what": "the girl seen from the belfry"}, {"date": "2004-10-31", "hour": "12:00", "what": "the muvakkithane opened"}, {"date": "2004-11-13", "hour": "16:59", "what": "the matches down the hill; last iftar; Nebahat"}, {"date": "2004-11-13", "hour": "17:17", "what": "the girl comes down the street"}, {"date": "2004-11-13", "hour": "19:10", "what": "the lantern put out"}]},
-    {"id": "IV", "name_tr": "Kırkı", "name_en": "The Fortieth", "dates": ["2004-11-14"], "days": [40], "sky_keys": [{"date": "2004-11-14", "hour": "05:30", "what": "the bus waits"}, {"date": "2004-11-14", "hour": "06:58", "what": "first sunrise of the game (visible over the ridge)"}, {"date": "2004-11-14", "hour": "07:00", "what": "the chime of seven"}]}
+    {
+      "id": "P",
+      "name_tr": "Duran Saat",
+      "name_en": "The Stopped Clock",
+      "dates": [
+        "2004-10-07"
+      ],
+      "days": [
+        2
+      ],
+      "sky": {
+        "date": "2004-10-07",
+        "hour": "05:17"
+      },
+      "content": "prologue and Son Tur; the 05:30 leaves without her",
+      "shiver": "the second glass"
+    },
+    {
+      "id": "I",
+      "name_tr": "Taziye",
+      "name_en": "Condolence",
+      "first": "2004-10-07",
+      "last": "2004-10-14",
+      "days": [
+        2,
+        9
+      ],
+      "households": [
+        "4 Rahmi",
+        "8 Cevdet",
+        "12 Hayri"
+      ],
+      "sky_keys": [
+        {
+          "date": "2004-10-07",
+          "hour": "18:44",
+          "what": "his lantern vanishes into the dusk"
+        },
+        {
+          "date": "2004-10-08",
+          "hour": "tan 06:46-07:19",
+          "what": "Rahmi's reunion"
+        },
+        {
+          "date": "2004-10-12",
+          "hour": "gurup ~18:36",
+          "what": "Cevdet's seam in the lokma smoke (yedisi)"
+        },
+        {
+          "date": "2004-10-15",
+          "hour": "tan",
+          "what": "Hayri's whistle at first light"
+        }
+      ],
+      "_note": "ends on day 9 (14 Oct); its last household, Hayri, is reunited at the first dawn of Ramadan (15 Oct, day 10): the hinge into act II"
+    },
+    {
+      "id": "II",
+      "name_tr": "Ramazan",
+      "name_en": "Ramadan",
+      "first": "2004-10-15",
+      "last": "2004-10-30",
+      "days": [
+        10,
+        25
+      ],
+      "households": [
+        "6 Hilmi & Fatma",
+        "9 Meliha",
+        "2 İsmail"
+      ],
+      "sky_keys": [
+        {
+          "date": "2004-10-20",
+          "hour": "gurup ~18:24",
+          "what": "a Ramazan gurup (typical)"
+        }
+      ],
+      "_note": "Ramadan 2004 began Fri 15 Oct (day 10); the act begins with it. Day labels follow the real calendar, never the reverse."
+    },
+    {
+      "id": "III",
+      "name_tr": "Saatler Geri",
+      "name_en": "Clocks Back",
+      "first": "2004-10-30",
+      "last": "2004-11-13",
+      "days": [
+        25,
+        39
+      ],
+      "households": [
+        "clock-change night",
+        "1 Saniye",
+        "7 Nebahat (day 39)"
+      ],
+      "sky_keys": [
+        {
+          "date": "2004-10-31",
+          "hour": "05:17 EET",
+          "what": "the girl seen from the belfry"
+        },
+        {
+          "date": "2004-10-31",
+          "hour": "12:00",
+          "what": "the muvakkithane opened"
+        },
+        {
+          "date": "2004-11-13",
+          "hour": "16:59",
+          "what": "the matches down the hill; last iftar; Nebahat"
+        },
+        {
+          "date": "2004-11-13",
+          "hour": "17:17",
+          "what": "the girl comes down the street"
+        },
+        {
+          "date": "2004-11-13",
+          "hour": "19:10",
+          "what": "the lantern put out"
+        }
+      ]
+    },
+    {
+      "id": "IV",
+      "name_tr": "Kırkı",
+      "name_en": "The Fortieth",
+      "dates": [
+        "2004-11-14"
+      ],
+      "days": [
+        40
+      ],
+      "sky_keys": [
+        {
+          "date": "2004-11-14",
+          "hour": "05:30",
+          "what": "the bus waits"
+        },
+        {
+          "date": "2004-11-14",
+          "hour": "06:58",
+          "what": "first sunrise of the game (visible over the ridge)"
+        },
+        {
+          "date": "2004-11-14",
+          "hour": "07:00",
+          "what": "the chime of seven"
+        }
+      ]
+    }
   ],
   "beats": [
-    {"id": "arrival", "date": "2004-10-07", "time": "05:17", "day": 2, "what": "P opens; the morning after the funeral"},
-    {"id": "first_bus_not_taken", "date": "2004-10-07", "time": "05:30", "day": 2, "what": "the İzmir bus; she stands between two doors"},
-    {"id": "mevlit_upstairs", "date": "2004-10-07", "time": "13:00", "day": 2, "what": "women reading at Nebahat's (through the ceiling)", "note": "if it is to be the üçü mevlit it belongs on 8 Oct (day 3); faith-and-mourning decides"},
-    {"id": "rahmi_reunion", "date": "2004-10-08", "window": "tan", "day": 3},
-    {"id": "cevdet_book_night", "date": "2004-10-09", "time": "22:00", "day": 4},
-    {"id": "dolmus", "date": "2004-10-10", "time": "19:30", "day": 5, "weekday": "Sunday", "what": "the dolmuş for the İzmir coach; second bus not taken"},
-    {"id": "phone_ward", "date": "2004-10-11", "day": 6, "weekday": "Monday"},
-    {"id": "yedisi_lokma_cevdet_seam", "date": "2004-10-12", "window": "gurup", "day": 7},
-    {"id": "hayri_whistle", "date": "2004-10-15", "window": "tan", "day": 10, "note": "the drum is first heard far off on the night of 14/15 Oct (first sahur); Hayri walks beside Cemil from the night of 15/16"},
-    {"id": "clock_change_night", "date": "2004-10-30/31", "day": "25/26"},
-    {"id": "girl_from_belfry", "date": "2004-10-31", "time": "05:17", "day": 26},
-    {"id": "muvakkithane", "date": "2004-10-31", "time": "12:00", "day": 26},
-    {"id": "leave_unpaid", "date": "2004-11-01", "day": 27, "what": "third bus not taken: 'İzin istedim. Ücretsiz.'"},
-    {"id": "feride_lamps_nebahat", "date": "2004-11-13", "day": 39, "weekday": "Saturday", "what": "arife: Feride's five lamps; 16:59 matches and the last iftar; Nebahat; 17:17 the girl comes down"},
-    {"id": "lantern_out", "date": "2004-11-13", "time": "19:10", "day": 39},
-    {"id": "no_drum", "date": "2004-11-14", "time": "04:20", "day": 40, "what": "Bayram morning: no sahur, no drum (the last drum was the night before)"},
-    {"id": "girl_out_of_blue_door", "date": "2004-11-14", "time": "04:40", "day": 40},
-    {"id": "bus_waits", "date": "2004-11-14", "time": "05:30", "day": 40},
-    {"id": "first_sunrise", "date": "2004-11-14", "time": "06:58", "day": 40},
-    {"id": "chime_of_seven", "date": "2004-11-14", "time": "07:00", "day": 40},
-    {"id": "bayram_prayer", "date": "2004-11-14", "time": "~07:30", "day": 40, "what": "men walking to the Bayram prayer as she comes down; graves after it"}
+    {
+      "id": "arrival",
+      "date": "2004-10-07",
+      "time": "05:17",
+      "day": 2,
+      "what": "P opens; the morning after the funeral"
+    },
+    {
+      "id": "first_bus_not_taken",
+      "date": "2004-10-07",
+      "time": "05:30",
+      "day": 2,
+      "what": "the İzmir bus; she stands between two doors"
+    },
+    {
+      "id": "mevlit_upstairs",
+      "date": "2004-10-07",
+      "time": "13:00",
+      "day": 2,
+      "what": "women reading at Nebahat's (through the ceiling)",
+      "note": "if it is to be the üçü mevlit it belongs on 8 Oct (day 3); faith-and-mourning decides"
+    },
+    {
+      "id": "rahmi_reunion",
+      "date": "2004-10-08",
+      "window": "tan",
+      "day": 3
+    },
+    {
+      "id": "cevdet_book_night",
+      "date": "2004-10-09",
+      "time": "22:00",
+      "day": 4
+    },
+    {
+      "id": "dolmus",
+      "date": "2004-10-10",
+      "time": "19:30",
+      "day": 5,
+      "weekday": "Sunday",
+      "what": "the dolmuş for the İzmir coach; second bus not taken"
+    },
+    {
+      "id": "phone_ward",
+      "date": "2004-10-11",
+      "day": 6,
+      "weekday": "Monday"
+    },
+    {
+      "id": "yedisi_lokma_cevdet_seam",
+      "date": "2004-10-12",
+      "window": "gurup",
+      "day": 7
+    },
+    {
+      "id": "hayri_whistle",
+      "date": "2004-10-15",
+      "window": "tan",
+      "day": 10,
+      "note": "the hinge of acts I and II: Hayri is act I's last household, and his whistle sounds at the first dawn of Ramadan (day 10, the first fast). The drum is first heard far off on the night of 14/15 Oct (first sahur); Hayri walks beside Cemil from the night of 15/16"
+    },
+    {
+      "id": "clock_change_night",
+      "date": "2004-10-30/31",
+      "day": "25/26"
+    },
+    {
+      "id": "girl_from_belfry",
+      "date": "2004-10-31",
+      "time": "05:17",
+      "day": 26
+    },
+    {
+      "id": "muvakkithane",
+      "date": "2004-10-31",
+      "time": "12:00",
+      "day": 26
+    },
+    {
+      "id": "leave_unpaid",
+      "date": "2004-11-01",
+      "day": 27,
+      "what": "third bus not taken: 'İzin istedim. Ücretsiz.'"
+    },
+    {
+      "id": "feride_lamps_nebahat",
+      "date": "2004-11-13",
+      "day": 39,
+      "weekday": "Saturday",
+      "what": "arife: Feride's five lamps; 16:59 matches and the last iftar; Nebahat; 17:17 the girl comes down"
+    },
+    {
+      "id": "lantern_out",
+      "date": "2004-11-13",
+      "time": "19:10",
+      "day": 39
+    },
+    {
+      "id": "no_drum",
+      "date": "2004-11-14",
+      "time": "04:20",
+      "day": 40,
+      "what": "Bayram morning: no sahur, no drum (the last drum was the night before)"
+    },
+    {
+      "id": "girl_out_of_blue_door",
+      "date": "2004-11-14",
+      "time": "04:40",
+      "day": 40
+    },
+    {
+      "id": "bus_waits",
+      "date": "2004-11-14",
+      "time": "05:30",
+      "day": 40
+    },
+    {
+      "id": "first_sunrise",
+      "date": "2004-11-14",
+      "time": "06:58",
+      "day": 40
+    },
+    {
+      "id": "chime_of_seven",
+      "date": "2004-11-14",
+      "time": "07:00",
+      "day": 40
+    },
+    {
+      "id": "bayram_prayer",
+      "date": "2004-11-14",
+      "time": "~07:30",
+      "day": 40,
+      "what": "men walking to the Bayram prayer as she comes down; graves after it"
+    }
   ],
   "tickets_and_buses": {
-    "izmir_bus": {"time": "05.30", "daily": true, "note": "the 05:30 Saatli-İzmir bus"},
-    "stub_1991": {"text": "Saatli–İzmir 05.30, 23.06.1991", "date": "1991-06-23", "weekday": "Sunday", "paper": 1},
-    "return_ticket": {"text": "İstanbul — Paz 23.45 / 17", "date": "2004-10-10", "weekday": "Sunday", "time": "23.45", "seat": 17, "from": "İzmir otogar", "status": "proposed", "_note": "LALE.md v2 (signed, critic-accepted 'Paz 23.45 / 17', ink on her hand) wins over NOTEBOOK/STORY_V3 '22.00'. The 19:30 dolmuş reaches the otogar with time either way."},
-    "dolmus": {"time": "19:30", "date": "2004-10-10"},
-    "hilmi_train": {"time": "18.10", "year": 1961, "note": "the train Fatma arrived on; the station closed in 1987"}
+    "izmir_bus": {
+      "time": "05.30",
+      "daily": true,
+      "note": "the 05:30 Saatli-İzmir bus"
+    },
+    "stub_1991": {
+      "text": "Saatli–İzmir 05.30, 23.06.1991",
+      "date": "1991-06-23",
+      "weekday": "Sunday",
+      "paper": 1
+    },
+    "return_ticket": {
+      "text": "İstanbul — Paz 23.45 / 17",
+      "date": "2004-10-10",
+      "weekday": "Sunday",
+      "time": "23.45",
+      "seat": 17,
+      "from": "İzmir otogar",
+      "status": "proposed",
+      "_note": "LALE.md v2 (signed, critic-accepted 'Paz 23.45 / 17', ink on her hand) wins over NOTEBOOK/STORY_V3 '22.00'. The 19:30 dolmuş reaches the otogar with time either way."
+    },
+    "dolmus": {
+      "time": "19:30",
+      "date": "2004-10-10"
+    },
+    "hilmi_train": {
+      "time": "18.10",
+      "year": 1961,
+      "note": "the train Fatma arrived on; the station closed in 1987"
+    }
   },
-  "lantern": {"time": "18:47", "note": "his lantern keeps the hour he lit it: the sunset of 5 Oct 2004", "aksamlar_last_five": ["18.53", "18.52", "18.50", "18.49", "18.47"], "aksamlar_dates": ["2004-10-01", "2004-10-02", "2004-10-03", "2004-10-04", "2004-10-05"]},
+  "lantern": {
+    "time": "18:47",
+    "note": "his lantern keeps the hour he lit it: the sunset of 5 Oct 2004",
+    "aksamlar_last_five": [
+      "18.53",
+      "18.52",
+      "18.50",
+      "18.49",
+      "18.47"
+    ],
+    "aksamlar_dates": [
+      "2004-10-01",
+      "2004-10-02",
+      "2004-10-03",
+      "2004-10-04",
+      "2004-10-05"
+    ]
+  },
   "sun_facts": [
-    {"id": "death_sunset", "date": "2004-10-05", "event": "sunset", "value": "18:47", "tol_min": 2, "source": "SAATLI §1"},
-    {"id": "p_sunset", "date": "2004-10-07", "event": "sunset", "value": "18:44", "tol_min": 2, "source": "SAATLI §1 table; STORY 3.2"},
-    {"id": "p_sun_depression", "date": "2004-10-07", "time": "05:17", "event": "sun_alt", "value": -23.2, "tol_deg": 1.0, "source": "computed; P_saatli says 'about 21°'"},
-    {"id": "noon_before", "date": "2004-10-07", "event": "solar_noon", "value": "12:58", "tol_min": 1, "source": "research_the-real-town §0"},
-    {"id": "noon_after", "date": "2004-11-01", "event": "solar_noon", "value": "11:54", "tol_min": 1, "source": "entry_D"},
-    {"id": "last_summer_sunset", "date": "2004-10-30", "event": "sunset", "value": "18:12", "tol_min": 2, "source": "SAATLI §1"},
-    {"id": "first_winter_sunset", "date": "2004-10-31", "event": "sunset", "value": "17:11", "tol_min": 2, "source": "SAATLI §1"},
-    {"id": "arife_sunset", "date": "2004-11-13", "event": "sunset", "value": "16:59", "tol_min": 2, "source": "SAATLI §1 (17:00 / 16:59)"},
-    {"id": "kirk_sunset", "date": "2004-11-14", "event": "sunset", "value": "16:59", "tol_min": 2, "source": "research §0; OZET"},
-    {"id": "kirk_sea_sunrise", "date": "2004-11-14", "event": "sunrise", "value": "06:51", "tol_min": 2, "source": "research §0"},
-    {"id": "kirk_visible_sunrise", "date": "2004-11-14", "event": "visible_sunrise", "value": "06:58", "tol_min": 1, "source": "STORY 40.6 his pencil 06.58"},
-    {"id": "stub_dawn", "date": "1991-06-23", "time": "05:30", "event": "sun_alt_between", "value": [-6.0, 1.5], "source": "'Kule saati her sabah kurulur, gün ağarırken' and he was winding when the 05:30 left"}
+    {
+      "id": "death_sunset",
+      "date": "2004-10-05",
+      "event": "sunset",
+      "value": "18:47",
+      "tol_min": 2,
+      "source": "SAATLI §1"
+    },
+    {
+      "id": "p_sunset",
+      "date": "2004-10-07",
+      "event": "sunset",
+      "value": "18:44",
+      "tol_min": 2,
+      "source": "SAATLI §1 table; STORY 3.2"
+    },
+    {
+      "id": "p_sun_depression",
+      "date": "2004-10-07",
+      "time": "05:17",
+      "event": "sun_alt",
+      "value": -23.2,
+      "tol_deg": 1.0,
+      "source": "computed; P_saatli says 'about 21°'"
+    },
+    {
+      "id": "noon_before",
+      "date": "2004-10-07",
+      "event": "solar_noon",
+      "value": "12:58",
+      "tol_min": 1,
+      "source": "research_the-real-town §0"
+    },
+    {
+      "id": "noon_after",
+      "date": "2004-11-01",
+      "event": "solar_noon",
+      "value": "11:54",
+      "tol_min": 1,
+      "source": "entry_D"
+    },
+    {
+      "id": "last_summer_sunset",
+      "date": "2004-10-30",
+      "event": "sunset",
+      "value": "18:12",
+      "tol_min": 2,
+      "source": "SAATLI §1"
+    },
+    {
+      "id": "first_winter_sunset",
+      "date": "2004-10-31",
+      "event": "sunset",
+      "value": "17:11",
+      "tol_min": 2,
+      "source": "SAATLI §1"
+    },
+    {
+      "id": "arife_sunset",
+      "date": "2004-11-13",
+      "event": "sunset",
+      "value": "16:59",
+      "tol_min": 2,
+      "source": "SAATLI §1 (17:00 / 16:59)"
+    },
+    {
+      "id": "kirk_sunset",
+      "date": "2004-11-14",
+      "event": "sunset",
+      "value": "16:59",
+      "tol_min": 2,
+      "source": "research §0; OZET"
+    },
+    {
+      "id": "kirk_sea_sunrise",
+      "date": "2004-11-14",
+      "event": "sunrise",
+      "value": "06:51",
+      "tol_min": 2,
+      "source": "research §0"
+    },
+    {
+      "id": "kirk_visible_sunrise",
+      "date": "2004-11-14",
+      "event": "visible_sunrise",
+      "value": "06:58",
+      "tol_min": 1,
+      "source": "STORY 40.6 his pencil 06.58"
+    },
+    {
+      "id": "stub_dawn",
+      "date": "1991-06-23",
+      "time": "05:30",
+      "event": "sun_alt_between",
+      "value": [
+        -6.0,
+        1.5
+      ],
+      "source": "'Kule saati her sabah kurulur, gün ağarırken' and he was winding when the 05:30 left"
+    }
   ],
   "moon_facts": [
-    {"id": "p_moon", "date": "2004-10-07", "time": "05:17", "phase": "waning, 40-48 % lit", "alt_min": 50, "az_range": [85, 115], "text": "a half moon high in the east (last quarter was 6 Oct); Venus (-3.9) low in the east; NOT 'an old moon low in the east'"},
-    {"id": "ramadan_new_moon", "date": "2004-10-14", "event": "new_moon_local_date"},
-    {"id": "full_moon_eclipse", "date": "2004-10-28", "event": "full_moon_local_date", "eclipse": "total at ~06:00 local"},
-    {"id": "bayram_new_moon", "date": "2004-11-12", "event": "new_moon_local_date"},
-    {"id": "finale_dawn", "date": "2004-11-14", "time": "06:40", "phase": "no moon above the horizon", "planets": "Venus and Jupiter close together in the ESE (alt ~27° and ~35°), Mars below them; Saturn high in the WSW"}
+    {
+      "id": "p_moon",
+      "date": "2004-10-07",
+      "time": "05:17",
+      "phase": "waning, 40-48 % lit",
+      "alt_min": 50,
+      "az_range": [
+        85,
+        115
+      ],
+      "text": "a half moon high in the east (last quarter was 6 Oct); Venus (-3.9) low in the east; NOT 'an old moon low in the east'"
+    },
+    {
+      "id": "ramadan_new_moon",
+      "date": "2004-10-14",
+      "event": "new_moon_local_date"
+    },
+    {
+      "id": "full_moon_eclipse",
+      "date": "2004-10-28",
+      "event": "full_moon_local_date",
+      "eclipse": "total at ~06:00 local"
+    },
+    {
+      "id": "bayram_new_moon",
+      "date": "2004-11-12",
+      "event": "new_moon_local_date"
+    },
+    {
+      "id": "finale_dawn",
+      "date": "2004-11-14",
+      "time": "06:40",
+      "phase": "no moon above the horizon",
+      "planets": "Venus and Jupiter close together in the ESE (alt ~27° and ~35°), Mars below them; Saturn high in the WSW"
+    }
   ],
   "people": [
-    {"id": "sabri", "name": "Sabri Efendi", "born": 1922, "died": "2004-10-05", "ages": {"2004": 82}, "events": {"at_sea": [1946, 1952], "halil_ship_money": 1946, "prague_coat_given": 1970, "pole_made": 1972, "meliha_told": "1972-08", "nordic_cards_from": 1953}},
-    {"id": "lale", "name": "Lale", "born": 1973, "born_before": "06-23", "ages": {"1980": 7, "1991": 18, "2004": 31}, "events": {"left": "1991-06-23", "raised_here_from": 1980}},
-    {"id": "feride", "name": "Feride", "born": 1953, "died": 1980, "ages": {"1960": 7, "1972": 19, "1980": 27}, "events": {"ran_away": "1972-08"}},
-    {"id": "rahmi", "name": "Rahmi", "born": 1946, "ages": {"2004": 58}},
-    {"id": "sevim", "name": "Sevim", "died": "2004-03", "note": "seven months before October 2004"},
-    {"id": "cevdet", "name": "Cevdet", "born": 1943, "ages": {"2004": 61}},
-    {"id": "elif", "name": "Elif", "born": 1981, "ages": {"2004": 23}},
-    {"id": "hayri", "name": "Hayri", "born": 1933, "ages": {"2004": 71}, "events": {"bekci_from": 1952, "fell": "2004-02"}},
-    {"id": "hilmi", "name": "Hilmi", "born": 1926, "ages": {"2004": 78}, "events": {"station": [1957, 1987], "fatma_arrived": 1961}},
-    {"id": "meliha", "name": "Meliha", "born": 1953, "ages": {"1960": 7, "1972": 19, "2004": 51}},
-    {"id": "ismail", "name": "İsmail", "born": 1952, "ages": {"2004": 52}, "events": {"tobacco_law": 2002}},
-    {"id": "saniye", "name": "Saniye", "born": 1925, "ages": {"2004": 79}, "events": {"midwife_from": 1950, "first_child": 1951, "watch_stopped": 1987, "births": 1140}},
-    {"id": "nebahat", "name": "Nebahat", "born": 1930, "ages": {"2004": 74}, "role": "the postman's widow (Postacının dulu)", "events": {"above_workshop_from": 1964}},
-    {"id": "kevser", "name": "Kevser", "born": 1919, "ages": {"1924": 5, "2004": 85}, "events": {"exchange": 1924}},
-    {"id": "selahattin_gulten", "name": "Selahattin & Gülten", "events": {"eloped": 1962}}
+    {
+      "id": "sabri",
+      "name": "Sabri Efendi",
+      "born": 1922,
+      "died": "2004-10-05",
+      "ages": {
+        "2004": 82
+      },
+      "events": {
+        "at_sea": [
+          1946,
+          1952
+        ],
+        "halil_ship_money": 1946,
+        "prague_coat_given": 1970,
+        "pole_made": 1972,
+        "meliha_told": "1972-08",
+        "nordic_cards_from": 1953
+      }
+    },
+    {
+      "id": "lale",
+      "name": "Lale",
+      "born": 1973,
+      "born_before": "06-23",
+      "ages": {
+        "1980": 7,
+        "1991": 18,
+        "2004": 31
+      },
+      "events": {
+        "left": "1991-06-23",
+        "raised_here_from": 1980
+      }
+    },
+    {
+      "id": "feride",
+      "name": "Feride",
+      "born": 1953,
+      "died": 1980,
+      "ages": {
+        "1960": 7,
+        "1972": 19,
+        "1980": 27
+      },
+      "events": {
+        "ran_away": "1972-08"
+      }
+    },
+    {
+      "id": "rahmi",
+      "name": "Rahmi",
+      "born": 1946,
+      "ages": {
+        "2004": 58
+      }
+    },
+    {
+      "id": "sevim",
+      "name": "Sevim",
+      "died": "2004-03",
+      "note": "seven months before October 2004"
+    },
+    {
+      "id": "cevdet",
+      "name": "Cevdet",
+      "born": 1943,
+      "ages": {
+        "2004": 61
+      }
+    },
+    {
+      "id": "elif",
+      "name": "Elif",
+      "born": 1981,
+      "ages": {
+        "2004": 23
+      }
+    },
+    {
+      "id": "hayri",
+      "name": "Hayri",
+      "born": 1933,
+      "ages": {
+        "2004": 71
+      },
+      "events": {
+        "bekci_from": 1952,
+        "fell": "2004-02"
+      }
+    },
+    {
+      "id": "hilmi",
+      "name": "Hilmi",
+      "born": 1926,
+      "ages": {
+        "2004": 78
+      },
+      "events": {
+        "station": [
+          1957,
+          1987
+        ],
+        "fatma_arrived": 1961
+      }
+    },
+    {
+      "id": "meliha",
+      "name": "Meliha",
+      "born": 1953,
+      "ages": {
+        "1960": 7,
+        "1972": 19,
+        "2004": 51
+      }
+    },
+    {
+      "id": "ismail",
+      "name": "İsmail",
+      "born": 1952,
+      "ages": {
+        "2004": 52
+      },
+      "events": {
+        "tobacco_law": 2002
+      }
+    },
+    {
+      "id": "saniye",
+      "name": "Saniye",
+      "born": 1925,
+      "ages": {
+        "2004": 79
+      },
+      "events": {
+        "midwife_from": 1950,
+        "first_child": 1951,
+        "watch_stopped": 1987,
+        "births": 1140
+      }
+    },
+    {
+      "id": "nebahat",
+      "name": "Nebahat",
+      "born": 1930,
+      "ages": {
+        "2004": 74
+      },
+      "role": "the postman's widow (Postacının dulu)",
+      "events": {
+        "above_workshop_from": 1964
+      }
+    },
+    {
+      "id": "kevser",
+      "name": "Kevser",
+      "born": 1919,
+      "ages": {
+        "1924": 5,
+        "2004": 85
+      },
+      "events": {
+        "exchange": 1924
+      }
+    },
+    {
+      "id": "selahattin_gulten",
+      "name": "Selahattin & Gülten",
+      "events": {
+        "eloped": 1962
+      }
+    }
   ],
   "spans": [
-    {"id": "nordic_cards", "from": 1953, "to": 2003, "count": 51, "text": "fifty-one Norwegian Christmas cards"},
-    {"id": "hayri_sabri_years", "from": 1952, "to": 2004, "count": 52, "text": "Elli iki yıl"},
-    {"id": "pole_years", "from": 1972, "to": 2004, "count": 32, "text": "used for thirty-two years"},
-    {"id": "double_rhythm", "from": 1971, "to": 2004, "count": 33, "text": "otuz üç yıl"},
-    {"id": "sevim_months", "from": "2004-03", "to": "2004-10", "count": 7, "text": "yedi aydır"},
-    {"id": "tower_turns", "count": 42, "text": "Kırk iki tur"},
-    {"id": "lantern_gap_end", "minutes": 107, "text": "1 h 48 min (18:47 vs the 16:59 sunset of 14 Nov = 1 h 48 min; vs 17:00 on 13 Nov = 1 h 47 min)"}
+    {
+      "id": "nordic_cards",
+      "from": 1953,
+      "to": 2003,
+      "count": 51,
+      "text": "fifty-one Norwegian Christmas cards"
+    },
+    {
+      "id": "hayri_sabri_years",
+      "from": 1952,
+      "to": 2004,
+      "count": 52,
+      "text": "Elli iki yıl"
+    },
+    {
+      "id": "pole_years",
+      "from": 1972,
+      "to": 2004,
+      "count": 32,
+      "text": "used for thirty-two years"
+    },
+    {
+      "id": "double_rhythm",
+      "from": 1971,
+      "to": 2004,
+      "count": 33,
+      "text": "otuz üç yıl"
+    },
+    {
+      "id": "sevim_months",
+      "from": "2004-03",
+      "to": "2004-10",
+      "count": 7,
+      "text": "yedi aydır"
+    },
+    {
+      "id": "tower_turns",
+      "count": 42,
+      "text": "Kırk iki tur"
+    },
+    {
+      "id": "lantern_gap_end",
+      "minutes": 109,
+      "text": "1 h 49 min (18:47 vs the 16:58 sunset of 14 Nov = 1 h 49 min; vs the 16:59 sunset of 13 Nov = 1 h 48 min)"
+    }
   ],
   "fixed_lines": {
-    "first": {"tr": "Dedem kasabanın saatini kurardı.", "en": "My grandfather wound the town's clock."},
-    "last": {"tr": "Bu sabah ben kurdum.", "en": "This morning, I did."}
+    "first": {
+      "tr": "Dedem kasabanın saatini kurardı.",
+      "en": "My grandfather wound the town's clock."
+    },
+    "last": {
+      "tr": "Bu sabah ben kurdum.",
+      "en": "This morning, I did."
+    }
   },
   "story_decisions": {
     "prologue_ending": "she stands at the 05:30's open door and does not get on; she pinches Lokum's candle at the cot (SAATLI §4.7 P)",
@@ -138,8 +826,155 @@
     "ezan_akşam": "the akşam ezan follows sunset by a few minutes; on 13 Nov it is also the last iftar"
   },
   "superseded_documents": [
-    "docs/design/saatli/SAATLI_DRAFT.md", "docs/design/saatli/entry_A-dial.md", "docs/design/saatli/entry_B-street.md",
-    "docs/design/saatli/entry_C-nights.md", "docs/design/saatli/entry_D-forty-days.md",
-    "docs/chapters/I_kapadokya.md", "docs/chapters/IV_nil.md", "docs/chapters/IX_prag.md", "docs/chapters/X_japonya.md", "docs/chapters/XII_kuzey.md"
-  ]
+    "docs/design/saatli/SAATLI_DRAFT.md",
+    "docs/design/saatli/entry_A-dial.md",
+    "docs/design/saatli/entry_B-street.md",
+    "docs/design/saatli/entry_C-nights.md",
+    "docs/design/saatli/entry_D-forty-days.md",
+    "docs/chapters/I_kapadokya.md",
+    "docs/chapters/IV_nil.md",
+    "docs/chapters/IX_prag.md",
+    "docs/chapters/X_japonya.md",
+    "docs/chapters/XII_kuzey.md"
+  ],
+  "households": [
+    {
+      "id": "rahmi",
+      "person": "rahmi",
+      "name": "Rahmi",
+      "title": "Rahmi Usta",
+      "numeral": 4,
+      "M": "04:00",
+      "E": "16:00",
+      "lit": "core",
+      "_hour_note": "INTENT, not a slip: the town and the Kule Saati page say the baker rises at four ('Fırıncı dörtte kalkar'); his Rahmi page says 'Rahmi üçte kalkar. Sevim de üçte kalkardı.' He still rises at Sevim's three. After the reunion he rises at four, the town's hour (the alarm clock rings at four and at four). Setup in STORY_V3 l.30 + l.39; payoff: the bread at 07:40 and the four o'clock alarm (STORY_REVIEW §3)."
+    },
+    {
+      "id": "cevdet",
+      "person": "cevdet",
+      "name": "Cevdet",
+      "title": "Cevdet Bey",
+      "numeral": 8,
+      "M": "08:00",
+      "E": "20:00",
+      "lit": "core"
+    },
+    {
+      "id": "hayri",
+      "person": "hayri",
+      "name": "Hayri",
+      "title": "Bekçi Hayri",
+      "numeral": 12,
+      "M": "12:00",
+      "E": "00:00",
+      "lit": "core"
+    },
+    {
+      "id": "hilmi",
+      "person": "hilmi",
+      "name": "Hilmi",
+      "title": "Hilmi Bey",
+      "numeral": 6,
+      "M": "06:00",
+      "E": "18:00",
+      "lit": "stretch 1"
+    },
+    {
+      "id": "fatma",
+      "person": "fatma",
+      "name": "Fatma",
+      "title": "Fatma Hanım",
+      "numeral": null,
+      "lit": "with Hilmi"
+    },
+    {
+      "id": "meliha",
+      "person": "meliha",
+      "name": "Meliha",
+      "title": "Terzi Meliha",
+      "numeral": 9,
+      "M": "09:00",
+      "E": "21:00",
+      "lit": "core"
+    },
+    {
+      "id": "ismail",
+      "person": "ismail",
+      "name": "İsmail",
+      "title": "Tütüncü İsmail",
+      "numeral": 2,
+      "M": "14:00",
+      "E": "02:00",
+      "lit": "core"
+    },
+    {
+      "id": "saniye",
+      "person": "saniye",
+      "name": "Saniye",
+      "title": "Saniye Ebe",
+      "numeral": 1,
+      "M": "13:00",
+      "E": "01:00",
+      "lit": "stretch 2"
+    },
+    {
+      "id": "nebahat",
+      "person": "nebahat",
+      "name": "Nebahat",
+      "title": "Nebahat Hanım",
+      "numeral": 7,
+      "M": "07:00",
+      "E": "19:00",
+      "lit": "core (built in M3 with Rahmi)"
+    },
+    {
+      "id": "lale",
+      "person": "lale",
+      "name": "Lale",
+      "title": null,
+      "numeral": 5,
+      "M": "05:17",
+      "E": "17:17",
+      "lit": "finale"
+    },
+    {
+      "id": "kemal",
+      "person": "kemal",
+      "name": "Kemal",
+      "title": "Kemal Bey",
+      "numeral": 3,
+      "M": "15:00",
+      "E": "03:00",
+      "lit": "dark"
+    },
+    {
+      "id": "kevser",
+      "person": "kevser",
+      "name": "Kevser",
+      "title": "Kevser Hanım",
+      "numeral": 10,
+      "M": "10:00",
+      "E": "22:00",
+      "lit": "dark"
+    },
+    {
+      "id": "selahattin",
+      "person": "selahattin_gulten",
+      "name": "Selahattin",
+      "title": "Kahveci Selahattin",
+      "numeral": 11,
+      "M": "11:00",
+      "E": "23:00",
+      "lit": "dark"
+    },
+    {
+      "id": "sabri",
+      "person": "sabri",
+      "name": "Sabri",
+      "title": "Sabri Efendi",
+      "numeral": null,
+      "lit": "the dead"
+    }
+  ],
+  "_households_about": "Source: HOUSEHOLDS.md headers and 'person X: numeral N, M hh:mm, E hh:mm' lines (signed 2026-11-27). 'title' is the one form the documents use; a prefix title (Bekçi, Terzi, Tütüncü, Kahveci) means no suffix honorific is used for that person. The checker flags '<Name> (Usta|Bey|Efendi|Hanım|Amca|Ebe|Abla|Teyze|Dede)' whenever it differs."
 }

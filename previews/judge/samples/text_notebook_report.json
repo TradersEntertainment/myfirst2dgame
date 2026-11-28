@@ -27,13 +27,13 @@
   },
   {
    "key": "text.banned_hits",
-   "value": 11,
+   "value": 0,
    "lo": null,
    "hi": 0,
    "bar": "N-8",
    "P": false,
-   "pass": false,
-   "note": "Hıdır; Japonya; Kapadokya; Mansur; Shōkei",
+   "pass": true,
+   "note": "",
    "label": "banned / retired-frame words"
   },
   {
@@ -48,7 +48,9 @@
    "label": "Turkish typography"
   }
  ],
- "info": [],
+ "info": [
+  "WARN held for later towns (STORY_V3, not counted): 17 hits · Hıdır; Japonya; Jiří; Kapadokya; Ladislav; Mansur; Shōkei"
+ ],
  "panels": [
   "voice minutes per section (rates [P] {'grandfather': 2.6, 'lale': 3.4})"
  ],
@@ -89,71 +91,108 @@
     0.31146
    ]
   },
-  "hits": [
+  "hits": [],
+  "held": [
    [
     "I — Kapadokya · Şafak · Hıdır",
     "Hıdır balonu annesinin çarşaflarından dikti. On do",
-    "retired",
+    "held",
     "Hıdır"
    ],
    [
     "I — Kapadokya · Şafak · Hıdır",
     "Eldivenlerimi camla birlikte Hıdır'a bıraktım.",
-    "retired",
+    "held",
     "Hıdır"
    ],
    [
     "IV — Nil · Öğle · Mansur",
     "Sıtmaya tutuldum. Kırk gün Mansur'un anasının evin",
-    "retired",
+    "held",
     "Mansur"
    ],
    [
     "IV — Nil · Öğle · Mansur",
     "Mansur on yaşındaydı. Öğlen suyumu o getirirdi, ya",
-    "retired",
+    "held",
     "Mansur"
    ],
    [
     "IV — Nil · Öğle · Mansur",
     "Mansur saat istedi.",
-    "retired",
+    "held",
     "Mansur"
+   ],
+   [
+    "IX — Prag · Yatsıdan Önce · Dört komşu",
+    "Bir kış Ladislav'ın babasının çatı katında kaldım.",
+    "held",
+    "Ladislav"
+   ],
+   [
+    "IX — Prag · Yatsıdan Önce · Dört komşu",
+    "Akşamları dördü yukarı çıkardı: fırıncı Jiří, terz",
+    "held",
+    "Jiří"
+   ],
+   [
+    "IX — Prag · Yatsıdan Önce · Dört komşu",
+    "Akşamları dördü yukarı çıkardı: fırıncı Jiří, terz",
+    "held",
+    "Ladislav"
+   ],
+   [
+    "IX — Prag · Yatsıdan Önce · Dört komşu",
+    "Jiří erken yatardı, Ladislav geç. Yine de gelirler",
+    "held",
+    "Jiří"
+   ],
+   [
+    "IX — Prag · Yatsıdan Önce · Dört komşu",
+    "Jiří erken yatardı, Ladislav geç. Yine de gelirler",
+    "held",
+    "Ladislav"
+   ],
+   [
+    "IX — Prag · Yatsıdan Önce · Dört komşu",
+    "Věra bana palto dikti. Baharda Ladislav'la evlenec",
+    "held",
+    "Ladislav"
    ],
    [
     "X — Japonya · Yatsı · Shōkei",
     "Shōkei geceyi tütsüyle ölçerdi. Koku değişince saa",
-    "retired",
+    "held",
     "Shōkei"
    ],
    [
     "I — Kapadokya · Şafak · Hıdır",
     "(heading)",
-    "retired",
+    "held",
     "Kapadokya"
    ],
    [
     "I — Kapadokya · Şafak · Hıdır",
     "(heading)",
-    "retired",
+    "held",
     "Hıdır"
    ],
    [
     "IV — Nil · Öğle · Mansur",
     "(heading)",
-    "retired",
+    "held",
     "Mansur"
    ],
    [
     "X — Japonya · Yatsı · Shōkei",
     "(heading)",
-    "retired",
+    "held",
     "Japonya"
    ],
    [
     "X — Japonya · Yatsı · Shōkei",
     "(heading)",
-    "retired",
+    "held",
     "Shōkei"
    ]
   ],

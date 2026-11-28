@@ -41,7 +41,7 @@ QUARTERS = {"q1": ["A"], "q2": ["A", "B"], "q3": ["A", "B", "C"], "q4": ["A", "B
 IRON_ORDER = ["C", "D", "A", "B"]   # the evening's iron phrase: the hour's second half first, then the first half
 TEMPO_BPM = 66.0
 BEAT = 60.0 / TEMPO_BPM
-HOUR_STROKES = 6                    # the hour shown in renders (06:00); the game's data chooses the real count
+HOUR_STROKES = 7                    # F strikes seven (SAATLI.md, day 40: "the chime of seven"); renders use the same count
 
 
 def note_komas(bell: str) -> int:
@@ -58,6 +58,35 @@ def hour_sequence():
 
 def iron_sequence():
     return [DEG[d] for p in IRON_ORDER for d in PHRASES[p]]
+
+
+IRON_RECYCLE_FROM = 8               # 0-based: after link 16 the phrase continues with notes 9-16 (A B), repeated
+
+
+def iron_link_note(n: int) -> str:
+    """The note of the n-th link struck in an EVENING (1-based; the count runs across breaths, A7.8 "each link
+    plays the next note", and resets only at the next dusk change). Links 1-16 play C D A B; from link 17 on, the
+    second half (A B, notes 9-16) repeats, so B is never followed by C D and the hour chime A B C D can never be
+    heard in order before F, however long a breath (ACTION 7.4-7.5 set no cap) and however breaths are split.
+    A restart at link 1 on every new breath is NOT allowed: a 16-link breath followed by a new one would play
+    A B | C D (the check below proves that rule fails)."""
+    seq = iron_sequence()
+    i = n - 1
+    if i < len(seq):
+        return seq[i]
+    return seq[IRON_RECYCLE_FROM + (i - len(seq)) % (len(seq) - IRON_RECYCLE_FROM)]
+
+
+def iron_evening(breath_lengths, restart_each_breath=False):
+    """The notes an evening of breaths plays (the rule above); restart_each_breath=True is the refused rule."""
+    out, n = [], 0
+    for L in breath_lengths:
+        if restart_each_breath:
+            n = 0
+        for _ in range(L):
+            n += 1
+            out.append(iron_link_note(n))
+    return out
 
 
 def intervals_k(seq):
@@ -101,7 +130,33 @@ def checks():
             best = max(best, L)
     out["iron_in_hour_chime_longest_interval_run"] = best
     out["hour_semitone_intervals"] = semis
-    out["pass"] = (not hits) and worst < 3 and rises < 3 and best >= 6
+    # S-2 / A7.8: the theme is never heard whole before F. Play the iron as the action layer will, for a very long
+    # breath, and also every possible join of two breaths (breath 1 of any length, then a restart at link 1):
+    # no run of 15 consecutive iron intervals may equal the hour chime's 15 (transposition-invariant).
+    play = [iron_link_note(n) for n in range(1, 513)]
+    pk = intervals_k(play)
+    hour_runs_in_play = [i for i in range(len(pk) - len(ik) + 1) if pk[i:i + len(ik)] == ik]
+    def has_hour(notes):
+        k = intervals_k(notes)
+        return any(k[i:i + len(ik)] == ik for i in range(len(k) - len(ik) + 1))
+    splits = [(a, b) for a in range(1, 41) for b in range(1, 41)] + \
+             [(a, b, c) for a in range(1, 26) for b in range(1, 26) for c in range(1, 26)]
+    joins = sum(1 for sp in splits if has_hour(iron_evening(sp)))
+    joins_if_restart = sum(1 for sp in splits if has_hour(iron_evening(sp, restart_each_breath=True)))
+    out["iron_breath_splits_tested"] = len(splits)
+    out["iron_breath_splits_hour_chime_found_if_restart_each_breath_refused_rule"] = joins_if_restart
+    longest_play = 0
+    for i in range(len(pk)):
+        for j in range(len(ik)):
+            L = 0
+            while i + L < len(pk) and j + L < len(ik) and pk[i + L] == ik[j + L]:
+                L += 1
+            longest_play = max(longest_play, L)
+    out["iron_play_512_links_hour_chime_found"] = len(hour_runs_in_play)
+    out["iron_breath_joins_hour_chime_found"] = joins
+    out["iron_play_longest_run_of_hour_intervals"] = longest_play
+    out["pass"] = ((not hits) and worst < 3 and rises < 3 and best >= 6 and not hour_runs_in_play and joins == 0
+                   and longest_play < len(ik))
     return out
 
 
@@ -186,9 +241,12 @@ def write_musicxml(path, title, parts, hour=True, transpose_octaves=0, instrumen
         for h in range(0, HOUR_STROKES, 2):
             mno += 1
             xml.append(f'    <measure number="{mno}">' + ('<direction placement="above"><direction-type><words>Saat (yegâh çanı)</words></direction-type></direction>' if h == 0 else ''))
-            for _ in range(2):
+            n_here = min(2, HOUR_STROKES - h)   # an odd hour: the last bar holds one stroke and a rest
+            for _ in range(n_here):
                 cents = round(cents_from_a4("yegah") - (ET_MIDI["yegah"] - 69) * 100, 1)
                 xml.append(f'      <note>{pitch_xml("yegah")}<duration>6</duration><type>half</type><dot/><lyric><text>Yegâh {cents:+.1f}c</text></lyric></note>')
+            if n_here == 1:
+                xml.append('      <note><rest/><duration>6</duration><type>half</type><dot/></note>')
             xml.append('    </measure>')
     xml[-1] = xml[-1].replace('</measure>', '<barline location="right"><bar-style>light-heavy</bar-style></barline></measure>')
     xml += ['  </part>', '</score-partwise>']
@@ -337,7 +395,22 @@ def render_all():
         k = int(tt * B.SR)
         xi[k:k + len(s)] += s[: len(xi) - k]
     write_audio("iron_phrase_street", xi)
+    render_iron_steady()
     return ev_i
+
+
+def render_iron_steady(bpm=100.0, times=2, gap_beats=4):
+    """The memorability test (THEME.md 4b): the iron phrase twice at a steady tempo, the same cast-iron strike."""
+    beat = 60.0 / bpm
+    seq = iron_sequence()
+    times_s = [0.4 + rep * (len(seq) + gap_beats) * beat + i * beat for rep in range(times) for i in range(len(seq))]
+    bells = seq * times
+    xi = np.zeros(int((times_s[-1] + 2.5) * B.SR))
+    for i, (tt, b) in enumerate(zip(times_s, bells)):
+        s = B.iron_strike(cents_from_a4(b) + 2400, 1.0, seed=100 + i % len(seq))
+        k = int(tt * B.SR)
+        xi[k:k + len(s)] += s[: len(xi) - k]
+    return write_audio("iron_phrase_steady_x2", xi)
 
 
 # ------------------------------------------------------------------------------------------------ pictures
@@ -474,6 +547,8 @@ def main():
     theme = {"tempo_bpm": TEMPO_BPM, "koma_cents": round(B.KOMA, 4), "bells": pitch,
              "phrases": {p: [DEG[d] for d in v] for p, v in PHRASES.items()}, "quarters": QUARTERS,
              "hour_sequence": hour_sequence(), "iron_order": IRON_ORDER, "iron_sequence": iron_sequence(),
+             "iron_play_rule": "the link count runs for the whole evening across breaths (resets at the dusk change); links 1-16 = iron_sequence; from link 17 notes 9-16 (A B) repeat",
+             "iron_first_40_links": [iron_link_note(n) for n in range(1, 41)], "hour_strokes": HOUR_STROKES,
              "hour_intervals_komas": intervals_k(hour_sequence()), "iron_intervals_komas": intervals_k(iron_sequence()),
              "checks": c}
     json.dump(theme, open(os.path.join(HERE, "theme.json"), "w"), indent=1, ensure_ascii=False)
@@ -483,10 +558,10 @@ def main():
         return
     render_all()
     spectrogram_png(os.path.join(OUT, "chime_q4_dry.ogg"), os.path.join(PREV, "spectrogram_chime_hour_dry.png"),
-                    "Chime, the hour (A B C D + 6 strokes of the yegâh bell), dry - log frequency",
+                    f"Chime, the hour (A B C D + {HOUR_STROKES} strokes of the yegâh bell), dry - log frequency",
                     marks=[(i * 6 * BEAT, p) for i, p in enumerate("ABCD")])
     spectrogram_png(os.path.join(OUT, "chime_f_kurulus_tower.ogg"), os.path.join(PREV, "spectrogram_chime_F_tower.png"),
-                    "F: the wound clock (escapement), then the whole chime and the hour, in the tower's space",
+                    f"F: the wound clock (escapement), then the whole chime and {HOUR_STROKES} hour strokes, in the tower's space",
                     marks=[(6 + i * 6 * BEAT, p) for i, p in enumerate("ABCD")])
     spectrogram_png(os.path.join(OUT, "iron_phrase_street.wav"), os.path.join(PREV, "spectrogram_iron_phrase.png"),
                     "The iron phrase (C D A B, two octaves up) on cast iron, uneven link timing", fmin=200, fmax=8000)

@@ -6,19 +6,24 @@
 The dump is st_motion_dump's "puppet_dump" (joints with world position + rotation per sample, clip name
 per sample, events). Copied logic (never imported) from pipeline/charmotion/measure.py and proto.py.
 
-1. Foot drift per contact (ball joint below 4.5 cm and slower than 0.25 m/s vertically for >= 0.05 s):
+1. Foot drift per contact (ball joint below 5 cm, as charmotion.measure's code, and slower than 0.25 m/s vertically for >= 0.05 s):
    horizontal drift in mm; a contact within 0.25 s of a clip change counts as a transition (15 mm), the
    rest as loop contacts (5 mm).                                                                  M-1
 2. Pops at clip changes: for the body points (hands, feet, head, pelvis; root removed) and the chain tips,
    the frame step minus its local trend (mean of the two steps before and after), within 3 frames of each
    change; a step discontinuity of d mm reads d mm at any frame rate.                             M-2
+   Beside it, charmotion's own number: the largest raw step of hands, feet and head (root removed, own
+   motion included) within +-15 frames (raw_max_jump_mm). The two differ by design: on the keyed core
+   sequence the strike reads 405 mm excess (kit) against 436 mm raw (charmotion), the walk start 1 mm
+   against 218 mm (a fast but smooth move is not a pop).
 3. Pelvis bob (peak-to-peak of pelvis height per stride, median) in walk and run clips, head lag (ms,
    cross-correlation of pelvis and head vertical velocity).                                       M-4
 4. Left / right twin correlation: the two balls' heights at zero lag inside walk / run (they must
    alternate: a value near +1 is a twin).                                                         M-6
-5. Springs (optional second dump of a root that walks and stops): per chain the tip angle in the side
-   view, frequency from zero crossings, half swings to settle (< 10 % of the first), residual 1 s after
-   the stop.                                                                                      M-5
+5. Springs (optional second dump of a root that walks and stops): per chain the tip angle in the frame of
+   the chain's parent joint (head / pelvis, as charmotion.measure), frequency from interpolated zero
+   crossings (extrema >= 20 % of the first swing as a cross-check), half swings to settle (< 10 % of
+   the first), residual 1 s after the stop.                                                                                      M-5
 6. Penetrations: chain bone tips inside the body capsules.                                        M-5
 """
 import argparse
@@ -74,13 +79,20 @@ class Dump:
 
 # ---------------------------------------------------------------- meters
 
+CONTACT_Y = 0.05   # ball below 5 cm: the threshold charmotion.measure.foot_slide uses in code (its docstring says 4.5)
+RAW_POP_JOINTS = ("hand_l", "hand_r", "foot_l", "foot_r", "head")   # charmotion.measure.pops
+
+
 def foot_contacts(D, trans_window=0.25):
+    """Contacts as charmotion.measure.foot_slide (ball y < 5 cm, |vy| < 0.25 m/s, >= 0.05 s, not frozen);
+    drift = the horizontal extent in X and Z together (charmotion measures X only, so the kit reads the same
+    or more: a foot sliding sideways is a slide too)."""
     ch_t = [D.t[k] for k in D.changes()]
     out = []
     for side in ("l", "r"):
         P = D.p("ball_" + side)
         vy = np.abs(np.gradient(P[:, 1], D.t))
-        low = (P[:, 1] < 0.045) & (vy < 0.25)
+        low = (P[:, 1] < CONTACT_Y) & (vy < 0.25)
         i = 0
         n = len(D.t)
         while i < n:
@@ -122,8 +134,16 @@ def clip_change_pops(D, pts=BODY, near=3):
                 j = int(np.argmax(ex))
                 if ex[j] > best[0]:
                     best = (float(ex[j]), members[j], i + 1)
-            out.append({"t": float(D.t[k]), "to": D.clip[k], "group": group, "joint": best[1],
-                        "excess_mm": round(best[0], 1), "key": key})
+            e = {"t": float(D.t[k]), "to": D.clip[k], "group": group, "joint": best[1],
+                 "excess_mm": round(best[0], 1), "key": key}
+            if group == "body":
+                # charmotion's number for the same change, kept beside the kit's: the largest raw frame step
+                # (root removed, own motion included) of hands, feet and head within +-15 frames
+                rid = [D.idx[n] for n in RAW_POP_JOINTS if n in D.idx]
+                w = np.linalg.norm(step[max(0, k - 15):k + 15][:, rid], axis=2).max(1)
+                e["raw_max_jump_mm"] = round(1000 * float(w.max()), 1)
+                e["raw_median_mm"] = round(1000 * float(np.median(w)), 1)
+            out.append(e)
     return out
 
 
@@ -208,28 +228,85 @@ def penetrations(D, t0=0.0, t1=1e9):
     return out
 
 
-def tip_angle_side(D, chain):
-    """Side-view (XY) angle in degrees of the chain's tip relative to its first joint."""
+CHAIN_PARENT = {"braid": "head", "strand_l": "head", "strand_r": "head", "coat_fl": "pelvis", "coat_fr": "pelvis",
+                "coat_bl": "pelvis", "coat_br": "pelvis", "astro": "pelvis", "watch": "spine_05", "bag": "spine_02"}
+# (copied from pipeline/charmotion/measure.py, never imported)
+
+
+def qconj(a):
+    return np.array([-a[0], -a[1], -a[2], a[3]])
+
+
+def tip_angle_parent(D, chain, t_stop=None):
+    """The chain's tip direction in the frame of the chain's PARENT joint (head for the braid and strands,
+    pelvis for the coat, as charmotion.measure.tip_angle), in degrees from hanging straight down.
+    Direction = the last bone's own axis (its rotation applied to -Y, 0.1 m) when the dump carries
+    rotations, else the last bone from positions (the previous joint to the last). Of the two swing angles
+    in the parent frame (toward +X and toward +Z), the one that varies more after t_stop is returned, so
+    the head's or pelvis's own motion never mixes into the swing."""
     js_ = chains_of(D.names)[chain]
-    a, b = D.p(js_[0]), D.p(js_[-1])
-    v = b - a
-    return np.degrees(np.arctan2(v[:, 0], -v[:, 1]))
+    last = D.idx[js_[-1]]
+    par = D.idx.get(CHAIN_PARENT.get(chain, "pelvis"), D.idx.get("pelvis"))
+    Q = D.J[:, :, 3:7]
+    has_rot = bool(np.abs(Q[:, [D.idx[n] for n in js_], :3]).max() > 1e-6)
+    ang_x, ang_z = [], []
+    for s in range(len(D.t)):
+        if has_rot:
+            d = qrot(Q[s, last], np.array([0.0, -0.1, 0.0]))
+        else:
+            prev = D.idx[js_[-2]] if len(js_) > 1 else par
+            d = D.P[s, last] - D.P[s, prev]
+        if par is not None:
+            d = qrot(qconj(Q[s, par]), d)
+        ang_x.append(np.degrees(np.arctan2(d[0], -d[1])))
+        ang_z.append(np.degrees(np.arctan2(d[2], -d[1])))
+    ang_x, ang_z = np.array(ang_x), np.array(ang_z)
+    m = D.t >= (t_stop if t_stop is not None else D.t[0])
+    return ang_z if ang_z[m].std() >= ang_x[m].std() else ang_x
+
+
+def tip_angle_side(D, chain):
+    """Kept for old callers: the parent-frame tip angle (the world side-view angle it once returned mixed the
+    head's motion into the braid and misread a 0.49 Hz braid as 1.7 Hz)."""
+    return tip_angle_parent(D, chain)
 
 
 def spring_stats(sig, t, t_stop, design_hz=None):
+    """Period from the zero crossings about the rest value (the mean of the last 20 %), interpolated;
+    cross-check from the spacing of extrema, where extrema smaller than 20 % of the first swing are
+    rejected (wiggles riding on a slow swing are not half periods). Settle = half swings until the
+    amplitude stays under 10 % of the first; residual = largest excursion 1.0-1.25 s after the stop."""
     m = t >= t_stop
     x = sig[m]
     tt = t[m]
     rest = x[-max(3, int(len(x) * 0.2)):].mean()
     x = x - rest
-    zc = [tt[i - 1] + (tt[i] - tt[i - 1]) * x[i - 1] / (x[i - 1] - x[i]) for i in range(1, len(x)) if x[i - 1] * x[i] < 0]
-    # period from the spacing of the first extrema (independent of the rest value, which is biased while a
-    # weakly damped chain is still swinging); zero crossings as the fallback
-    ext = [i for i in range(1, len(x) - 1) if (x[i] - x[i - 1]) * (x[i + 1] - x[i]) < 0 and abs(x[i]) > 0.05 * np.abs(x).max()]
-    if len(ext) >= 3:
-        period = 2 * float(np.mean(np.diff(tt[ext][:6])))
+    # crossings with hysteresis: a crossing counts only once the signal has gone past +-h on the far side
+    # (h = 1 % of the largest excursion), so float noise around a settled rest (a dump rounded to 4 decimals
+    # read a settled coat at 2.1 Hz without it) is not read as swings; a slow creep through the rest that
+    # goes past h still counts, as in charmotion.measure (on the core braid that third crossing is what
+    # makes 0.49 Hz; the first two alone would say 0.85 Hz: see half_periods_s); the time is the last sign
+    # change before that, interpolated
+    h = 0.01 * float(np.abs(x).max()) if len(x) else 0.0
+    zc = []
+    state = 0
+    last_sc = None
+    for i in range(1, len(x)):
+        if x[i - 1] * x[i] < 0:
+            last_sc = tt[i - 1] + (tt[i] - tt[i - 1]) * x[i - 1] / (x[i - 1] - x[i])
+        sgn = 1 if x[i] > h else (-1 if x[i] < -h else 0)
+        if sgn and sgn != state:
+            if state and last_sc is not None:
+                zc.append(last_sc)
+            state = sgn
+    # same-direction crossings (k to k+2) are one full period each and unbiased by an offset in the rest
+    # value; with three crossings this equals charmotion's 2 x mean spacing
+    if len(zc) >= 3:
+        period = float(np.mean(np.array(zc[2:]) - np.array(zc[:-2])))
+    elif len(zc) == 2:
+        period = 2 * float(zc[1] - zc[0])
     else:
-        period = 2 * float(np.mean(np.diff(zc[:6]))) if len(zc) >= 3 else float("nan")
+        period = float("nan")
     segs = np.split(np.arange(len(x)), [int(np.searchsorted(tt, z)) for z in zc])
     peaks = [float(np.max(np.abs(x[s]))) for s in segs if len(s)]
     first = peaks[0] if peaks else 0.0
@@ -237,10 +314,24 @@ def spring_stats(sig, t, t_stop, design_hz=None):
     for k, pk in enumerate(peaks):
         if pk > 0.1 * first:
             n = k + 1
+    ext = [i for i in range(1, len(x) - 1) if (x[i] - x[i - 1]) * (x[i + 1] - x[i]) < 0 and abs(x[i]) >= 0.2 * first]
+    # keep one extremum per lobe (the largest between zero crossings)
+    lobes = {}
+    for i in ext:
+        k = int(np.searchsorted(zc, tt[i]))
+        if k not in lobes or abs(x[i]) > abs(x[lobes[k]]):
+            lobes[k] = i
+    ext = sorted(lobes.values())
+    period_ext = 2 * float(np.mean(np.diff(tt[ext]))) if len(ext) >= 2 else float("nan")
+    if period != period:                     # fewer than two crossings: the extrema are all there is
+        period = period_ext
     after = (tt >= t_stop + 1.0) & (tt <= t_stop + 1.25)
     resid = float(np.max(np.abs(x[after]))) if after.any() else None
     f = 1 / period if period == period else None
-    out = {"freq_hz": f, "first_swing_deg": first, "half_swings_to_settle": n, "residual_deg_after_1s": resid}
+    out = {"freq_hz": f, "freq_hz_extrema": (1 / period_ext if period_ext == period_ext else None),
+           "zero_crossings": len(zc), "half_periods_s": [round(float(b - a), 3) for a, b in zip(zc[:-1], zc[1:])],
+           "first_swing_deg": first, "half_swings_to_settle": n,
+           "residual_deg_after_1s": resid}
     if design_hz and f:
         out["freq_err"] = abs(f - design_hz) / design_hz
     return out
@@ -248,7 +339,7 @@ def spring_stats(sig, t, t_stop, design_hz=None):
 
 # ---------------------------------------------------------------- the report
 
-def analyse(js, name="dump", settle=None, t_stop=None, design=None):
+def analyse(js, name="dump", settle=None, t_stop=None, design=None, windows=None):
     D = Dump(js)
     sh = S.Sheet("Motion meters · " + name, "%s · %d samples at %.0f Hz · clips %s" %
                  (js.get("tool", "?"), len(D.t), D.fps, " > ".join(c["clip"] for c in js.get("segments", []))))
@@ -278,7 +369,8 @@ def analyse(js, name="dump", settle=None, t_stop=None, design=None):
         if g:
             w = max(g, key=lambda x: x["excess_mm"])
             sh.check(key, w["excess_mm"], label="worst pop at a clip change, %s (mm)" % lab,
-                     note="%s into %s at %.2f s (%d changes)" % (w["joint"], w["to"], w["t"], len(g)))
+                     note="%s into %s at %.2f s (%d changes)%s" % (w["joint"], w["to"], w["t"], len(g),
+                                                                    "; raw max step %.1f mm" % w["raw_max_jump_mm"] if "raw_max_jump_mm" in w else ""))
     # 3 weight
     for clip_has, key in (("walk", "motion.pelvis_bob_walk_m"), ("run", "motion.pelvis_bob_run_m")):
         bob, lag = pelvis_bob(D, clip_has)
@@ -292,22 +384,34 @@ def analyse(js, name="dump", settle=None, t_stop=None, design=None):
     # 6 penetrations
     pen = penetrations(D)
     sh.check("motion.penetrations", int(sum(pen.values())), label="chain tips inside the body (frames x tips)",
-             note=", ".join("%s %d" % kv for kv in pen.items() if kv[1]) or "none")
+             note="whole dump; " + (", ".join("%s %d" % kv for kv in pen.items() if kv[1]) or "none"))
+    pen_w = {}
+    for (w0, w1) in (windows or []):
+        pw = penetrations(D, w0, w1)
+        pen_w["%.2f-%.2f" % (w0, w1)] = pw
+        sh.check("motion.penetrations", int(sum(pw.values())), label="  of which in %.2f-%.2f s" % (w0, w1),
+                 note=", ".join("%s %d" % kv for kv in pw.items() if kv[1]) or "none")
     # 5 springs
     springs = {}
     if settle is not None and t_stop is not None:
         D2 = Dump(settle)
         for ch in chains_of(D2.names):
-            st = spring_stats(tip_angle_side(D2, ch), D2.t, t_stop, (design or {}).get(ch))
+            st = spring_stats(tip_angle_parent(D2, ch, t_stop), D2.t, t_stop, (design or {}).get(ch))
             springs[ch] = st
+            if (design or {}).get(ch) and st["freq_hz"] is None:
+                sh.check("motion.spring_freq_err", None, label="%s frequency error" % ch,
+                         note="no swing through rest after the stop (fewer than two crossings): over-damped or creeping")
             if "freq_err" in st:
                 sh.check("motion.spring_freq_err", st["freq_err"], label="%s frequency error" % ch,
-                         note="%.3f Hz vs design %.3f" % (st["freq_hz"], design[ch]))
+                         note="%.3f Hz vs design %.3f (zero crossings, half periods %s s; extrema say %s)" % (
+                             st["freq_hz"], design[ch], st["half_periods_s"],
+                             "-" if st["freq_hz_extrema"] is None else "%.3f" % st["freq_hz_extrema"]))
             sh.check("motion.settle_half_swings", st["half_swings_to_settle"], label="%s half swings to settle" % ch,
                      note="first swing %.1f deg" % st["first_swing_deg"])
             if st["residual_deg_after_1s"] is not None:
                 sh.check("motion.residual_deg", st["residual_deg_after_1s"], label="%s residual 1 s after stop (deg)" % ch)
-    sh.data.update({"contacts": cont, "pops": pp, "penetrations": pen, "springs": springs, "fps": D.fps})
+    sh.data.update({"contacts": cont, "pops": pp, "penetrations": pen, "penetrations_windows": pen_w,
+                    "springs": springs, "fps": D.fps})
     return sh
 
 
@@ -318,11 +422,14 @@ def main(argv=None):
     ap.add_argument("--settle-dump", default="")
     ap.add_argument("--t-stop", type=float, default=None)
     ap.add_argument("--design", action="append", default=[], help="chain=Hz")
+    ap.add_argument("--window", action="append", default=[], help="t0,t1: also count penetrations in this window "
+                    "(charmotion counts run 2.3,3.9 and jump 3.9,4.95 on the keyed sequence)")
     a = ap.parse_args(argv)
     js = F.load_dump(a.dump)
     settle = F.load_dump(a.settle_dump) if a.settle_dump else None
     design = {k: float(v) for k, v in (d.split("=") for d in a.design)}
-    sh = analyse(js, a.dump.split("/")[-1], settle, a.t_stop, design)
+    windows = [tuple(float(v) for v in w.split(",")) for w in a.window]
+    sh = analyse(js, a.dump.split("/")[-1], settle, a.t_stop, design, windows)
     jpg, _ = sh.write(a.out)
     for c in sh.checks:
         print("%-5s %-44s %s  %s" % ({True: "PASS", False: "FAIL", None: "n/a"}[c["pass"]], c["label"], S.fmt(c["value"]), c["note"]))

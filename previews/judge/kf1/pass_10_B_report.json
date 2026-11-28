@@ -90,6 +90,39 @@
    "pass": true,
    "note": "",
    "label": "detail share (energy > 0.030)"
+  },
+  {
+   "key": "frame.light_chroma_ratio",
+   "value": 1.27588,
+   "lo": 1.0,
+   "hi": null,
+   "bar": "A-2",
+   "P": false,
+   "pass": true,
+   "note": "light C 0.094, elsewhere C 0.073 (p99), estimated: brightest 0.5 % grown 6 px",
+   "label": "light chroma / rest of frame"
+  },
+  {
+   "key": "frame.focal_detail_ratio",
+   "value": null,
+   "lo": 1.2,
+   "hi": null,
+   "bar": "A-3",
+   "P": true,
+   "pass": null,
+   "note": "needs 'focal' and 'play' in a regions file",
+   "label": "detail on focal + play / frame"
+  },
+  {
+   "key": "frame.focal_dL_320",
+   "value": null,
+   "lo": 0.08,
+   "hi": null,
+   "bar": "A-4",
+   "P": true,
+   "pass": null,
+   "note": "needs 'focal' in a regions file (pool, Lale, story window)",
+   "label": "320 px: focal things read"
   }
  ],
  "info": [
@@ -104,7 +137,7 @@
   "chroma heat map (0..0.15)",
   "hue of chromatic pixels; white = largest 30 deg band",
   "detail density; blue tint = rest, bright = detail",
-  "regions: blue sky, yellow wall (regions file); red edge = dead band",
+  "regions: blue sky, yellow wall (regions file); red edge = dead band; green focal, white play, orange light",
   "the frame at 320 px wide (x2, nearest)"
  ],
  "data": {
@@ -170,6 +203,8 @@
    137,
    942
   ],
-  "night": true
+  "night": true,
+  "light_chroma_ratio": 1.27588,
+  "focal_320": {}
  }
 }

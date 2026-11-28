@@ -2,49 +2,324 @@
  "shot": "materials",
  "hour": "05:17",
  "material": "kadife",
- "samples": 1,
+ "samples": 24,
  "resolution": [
   2880,
   1620
  ],
  "scale": 1.5,
+ "rig_bind_check": [
+  {
+   "figure": "rahmi_living",
+   "bones": 25,
+   "max_skin_error_m": 1.5e-05,
+   "max_bone_length_change_m": 0.0
+  },
+  {
+   "figure": "rahmi_karalti",
+   "bones": 25,
+   "max_skin_error_m": 1.2e-05,
+   "max_bone_length_change_m": 0.0
+  },
+  {
+   "figure": "rahmi_karalti",
+   "bones": 25,
+   "max_skin_error_m": 1.2e-05,
+   "max_bone_length_change_m": 0.0
+  },
+  {
+   "figure": "rahmi_karalti",
+   "bones": 25,
+   "max_skin_error_m": 1.2e-05,
+   "max_bone_length_change_m": 0.0
+  },
+  {
+   "figure": "rahmi_karalti",
+   "bones": 25,
+   "max_skin_error_m": 1.2e-05,
+   "max_bone_length_change_m": 0.0
+  }
+ ],
+ "no_feet_check": [
+  {
+   "figure": "kadife",
+   "bell_top_z": 0.558,
+   "shell_min_z": 0.564,
+   "shell_vertices_below_bell_top": 0,
+   "outside_bell": 0,
+   "no_feet": true
+  },
+  {
+   "figure": "tul",
+   "bell_top_z": 0.558,
+   "shell_min_z": 0.564,
+   "shell_vertices_below_bell_top": 0,
+   "outside_bell": 0,
+   "no_feet": true
+  },
+  {
+   "figure": "tasvir",
+   "bell_top_z": 0.558,
+   "shell_min_z": 0.564,
+   "shell_vertices_below_bell_top": 0,
+   "outside_bell": 0,
+   "no_feet": true
+  },
+  {
+   "figure": "kontrol_delik",
+   "bell_top_z": 0.558,
+   "shell_min_z": 0.564,
+   "shell_vertices_below_bell_top": 0,
+   "outside_bell": 0,
+   "no_feet": true
+  }
+ ],
+ "note": "OKLab L. ring = 0.3-0.8 m round the silhouette excluding figures and lantern glass; ring_wall also excludes the floor (the lamps' pools); delta = ring - body. edge_minus_core = a 2 px inner rim minus the core (3 px in). width_above_knee: rows above 27 % of the height.",
  "figures": {
   "living_rahmi": {
-   "pixels": 7643,
+   "pixels": 7468,
    "height_px": 201,
-   "body_L_mean": 0.2086,
+   "body_L_mean": 0.1546,
    "body_L_p05": 0.0304,
-   "body_L_p95": 0.3832,
-   "ring_L_mean": 0.3646,
-   "delta_L": 0.156
+   "body_L_p95": 0.2934,
+   "ring_L_mean": 0.2764,
+   "ring_wall_L_mean": 0.2966,
+   "delta_L": 0.1218,
+   "delta_L_wall": 0.142,
+   "edge_minus_core_L": -0.0231,
+   "hem_fibre_px": 2,
+   "width_above_knee": {
+    "max_px": 56,
+    "mean_px": 40.9,
+    "area_above_knee_px": 5969
+   }
   },
   "kadife": {
-   "pixels": 10497,
-   "height_px": 191,
-   "body_L_mean": 0.1278,
-   "body_L_p05": 0.1107,
-   "body_L_p95": 0.15,
-   "ring_L_mean": 0.3875,
-   "delta_L": 0.2596
+   "pixels": 11097,
+   "height_px": 205,
+   "body_L_mean": 0.1491,
+   "body_L_p05": 0.1153,
+   "body_L_p95": 0.2023,
+   "ring_L_mean": 0.2995,
+   "ring_wall_L_mean": 0.323,
+   "delta_L": 0.1504,
+   "delta_L_wall": 0.1738,
+   "edge_minus_core_L": 0.0471,
+   "hem_fibre_px": 20,
+   "width_above_knee": {
+    "max_px": 69,
+    "mean_px": 52.8,
+    "area_above_knee_px": 7868
+   },
+   "width_ratio_to_living": {
+    "max": 1.23,
+    "mean": 1.29
+   }
   },
   "tul": {
-   "pixels": 10718,
-   "height_px": 191,
-   "body_L_mean": 0.2411,
-   "body_L_p05": 0.1572,
-   "body_L_p95": 0.3369,
-   "ring_L_mean": 0.3868,
-   "delta_L": 0.1457
+   "pixels": 11396,
+   "height_px": 204,
+   "body_L_mean": 0.1886,
+   "body_L_p05": 0.1284,
+   "body_L_p95": 0.2557,
+   "ring_L_mean": 0.2964,
+   "ring_wall_L_mean": 0.3215,
+   "delta_L": 0.1077,
+   "delta_L_wall": 0.1329,
+   "edge_minus_core_L": 0.0421,
+   "hem_fibre_px": 25,
+   "width_above_knee": {
+    "max_px": 69,
+    "mean_px": 53.9,
+    "area_above_knee_px": 7979
+   },
+   "width_ratio_to_living": {
+    "max": 1.23,
+    "mean": 1.32
+   }
   },
   "tasvir": {
-   "pixels": 11027,
-   "height_px": 191,
-   "body_L_mean": 0.1535,
-   "body_L_p05": 0.1143,
-   "body_L_p95": 0.2431,
-   "ring_L_mean": 0.3315,
-   "delta_L": 0.178
+   "pixels": 11610,
+   "height_px": 204,
+   "body_L_mean": 0.1489,
+   "body_L_p05": 0.1101,
+   "body_L_p95": 0.2245,
+   "ring_L_mean": 0.3037,
+   "ring_wall_L_mean": 0.3283,
+   "delta_L": 0.1547,
+   "delta_L_wall": 0.1794,
+   "edge_minus_core_L": 0.0601,
+   "hem_fibre_px": 35,
+   "width_above_knee": {
+    "max_px": 70,
+    "mean_px": 54.4,
+    "area_above_knee_px": 8058
+   },
+   "width_ratio_to_living": {
+    "max": 1.25,
+    "mean": 1.33
+   }
+  },
+  "kontrol_delik": {
+   "pixels": 11930,
+   "height_px": 204,
+   "body_L_mean": 0.0077,
+   "body_L_p05": 0.0,
+   "body_L_p95": 0.0672,
+   "ring_L_mean": 0.2693,
+   "ring_wall_L_mean": 0.2919,
+   "delta_L": 0.2617,
+   "delta_L_wall": 0.2843,
+   "edge_minus_core_L": 0.0047,
+   "hem_fibre_px": 22,
+   "width_above_knee": {
+    "max_px": 72,
+    "mean_px": 55.6,
+    "area_above_knee_px": 8230
+   },
+   "width_ratio_to_living": {
+    "max": 1.29,
+    "mean": 1.36
+   }
+  },
+  "_lantern_glass": {
+   "pixels": 658,
+   "L_mean": 0.315,
+   "C_mean": 0.11
   }
  },
- "note": "OKLab L; ring = 0.3-0.8 m around the silhouette excluding figures; delta_L = ring - body"
+ "checks": {
+  "kadife": {
+   "value_floor (dL_wall >= 0.04)": [
+    0.1738,
+    true
+   ],
+   "not_a_hole (p05 >= 0.06 and dL_wall <= 0.28)": [
+    [
+     0.1153,
+     0.1738
+    ],
+    true
+   ],
+   "edge (edge - core >= 0.05)": [
+    0.0471,
+    false
+   ],
+   "hem_fibres_break_outline (px > 0)": [
+    20,
+    true
+   ],
+   "width_ratio_max (<= 1.2, same yaw)": [
+    1.23,
+    false
+   ]
+  },
+  "tul": {
+   "value_floor (dL_wall >= 0.04)": [
+    0.1329,
+    true
+   ],
+   "not_a_hole (p05 >= 0.06 and dL_wall <= 0.28)": [
+    [
+     0.1284,
+     0.1329
+    ],
+    true
+   ],
+   "edge (edge - core >= 0.05)": [
+    0.0421,
+    false
+   ],
+   "hem_fibres_break_outline (px > 0)": [
+    25,
+    true
+   ],
+   "width_ratio_max (<= 1.2, same yaw)": [
+    1.23,
+    false
+   ]
+  },
+  "tasvir": {
+   "value_floor (dL_wall >= 0.04)": [
+    0.1794,
+    true
+   ],
+   "not_a_hole (p05 >= 0.06 and dL_wall <= 0.28)": [
+    [
+     0.1101,
+     0.1794
+    ],
+    true
+   ],
+   "edge (edge - core >= 0.05)": [
+    0.0601,
+    true
+   ],
+   "hem_fibres_break_outline (px > 0)": [
+    35,
+    true
+   ],
+   "width_ratio_max (<= 1.2, same yaw)": [
+    1.25,
+    false
+   ]
+  },
+  "kontrol_delik": {
+   "value_floor (dL_wall >= 0.04)": [
+    0.2843,
+    true
+   ],
+   "not_a_hole (p05 >= 0.06 and dL_wall <= 0.28)": [
+    [
+     0.0,
+     0.2843
+    ],
+    false
+   ],
+   "edge (edge - core >= 0.05)": [
+    0.0047,
+    false
+   ],
+   "hem_fibres_break_outline (px > 0)": [
+    22,
+    true
+   ],
+   "width_ratio_max (<= 1.2, same yaw)": [
+    1.29,
+    false
+   ]
+  },
+  "_no_feet_geometry": {
+   "kadife": [
+    0,
+    true
+   ],
+   "tul": [
+    0,
+    true
+   ],
+   "tasvir": [
+    0,
+    true
+   ],
+   "kontrol_delik": [
+    0,
+    true
+   ]
+  }
+ },
+ "contract": {
+  "floor": 0.04,
+  "upper_provisional": 0.28,
+  "p05_min": 0.06,
+  "edge_min": 0.05,
+  "width_ratio_max": 1.2
+ },
+ "ids": {
+  "living_rahmi": 1,
+  "kadife": 2,
+  "tul": 3,
+  "tasvir": 4,
+  "kontrol_delik": 5
+ }
 }

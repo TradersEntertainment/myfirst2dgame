@@ -387,8 +387,24 @@ def check_canon(canon, sky, rep):
                 rep.add('error', 'span', 'Sevim: months')
         if s['id'] == 'lantern_gap_end':
             gap = minutes(canon['lantern']['time']) - tmin(sky.day(cal['observances']['kirki']['date'])['sunset'])
-            if abs(gap - 108) > 2:
-                rep.add('error', 'span', 'lantern gap on the fortieth: %.0f min' % gap)
+            if abs(gap - s['minutes']) > 1:
+                rep.add('error', 'span', 'lantern gap on the fortieth: computed %.0f min, canon %d' % (gap, s['minutes']))
+
+    # households: numeral and hours are the dial's (numeral N -> morning N:00, evening N+12)
+    seen_num = {}
+    for h in canon.get('households', []):
+        n = h.get('numeral')
+        if n is None or h['id'] == 'lale':
+            continue
+        if n in seen_num:
+            rep.add('error', 'household', 'numeral %d given to both %s and %s' % (n, seen_num[n], h['id']))
+        seen_num[n] = h['id']
+        m_exp = '%02d:00' % (n % 12 if n != 12 else 12)
+        if n in (1, 2, 3):
+            m_exp = '%02d:00' % (n + 12)          # the small hours belong to the evening side: morning band is the afternoon
+        e_exp = '%02d:00' % ((int(m_exp[:2]) + 12) % 24)
+        if h.get('M') != m_exp or h.get('E') != e_exp:
+            rep.add('error', 'household', '%s: numeral %d expects %s / %s, canon %s / %s' % (h['id'], n, m_exp, e_exp, h.get('M'), h.get('E')))
 
 
 # ------------------------------------------------------------------------------------------------
@@ -453,15 +469,22 @@ def scan_line(rel, ln, text, canon, sky, rep):
                 rep.add('error', 'weekday', '%s %d/%d/2004 is a %s' % (wdn, dd, mm, WD_NAMES[real.weekday()]), rel, ln, text)
 
     # --- day of mourning paired with a date ---
+    states = canon['calendar'].get('range_states', [])
+    is_state = any(re.search(r'\b' + re.escape(st) + r'\b', text, re.I) for st in states)
+
     def pair(n, dd, mm, label):
         exp = mourning_date(canon, n)
         got = date(base_year, mm, dd)
         if exp != got:
+            if is_state:
+                fix = ('re-label only: %s is day %d. This row names a real calendar state (Ramazan, Taziye, Saatler Geri, ...): '
+                       'its dates are the calendar\'s and never move (canon P-C1)' % (got.strftime('%d %b'), mourning_day(canon, got)))
+            else:
+                fix = ('either keep the date and say "day %d", or keep "day %d" and move it to %s (count from the burial, canon P-C1)'
+                       % (mourning_day(canon, got), n, exp.isoformat()))
             rep.add('error', 'day-count', '%s: day %d of mourning is %s %s; text puts it on %s %s' % (
                 label, n, WD_NAMES[exp.weekday()], exp.strftime('%d %b'), WD_NAMES[got.weekday()], got.strftime('%d %b')),
-                rel, ln, text, expected='day %d = %s' % (n, exp.isoformat()),
-                fix='either keep the date and say "day %d", or keep "day %d" and move it to %s (count from the burial, canon P-C1)'
-                    % (mourning_day(canon, got), n, exp.isoformat()))
+                rel, ln, text, expected='day %d = %s' % (n, exp.isoformat()), fix=fix)
     for m in re.finditer(r'\bDay (\d{1,2})\s*·\s*(?:[^(\n]{0,30}\()?' + WD_RE + r'\s+(\d{1,2})\s+' + MON_RE, text):
         pair(int(m.group(1)), int(m.group(3)), MONTHS[m.group(4)], 'heading')
     for m in re.finditer(r'(\d{1,2})\s+' + MON_RE + r'\w*(?:,\s*\d\d[:.]\d\d)?\s*[—–(-]\s*the (second|third|seventh|fortieth) day', text):
@@ -587,38 +610,295 @@ def scan_line(rel, ln, text, canon, sky, rep):
     if re.search(r'post-office clerk\'s widow', text):
         rep.add('warn', 'role', 'Nebahat: his Book says "Postacının dulu" (the postman\'s widow)', rel, ln, text, expected='the postman\'s widow')
 
-    # --- ages ---
-    for name, pid in (('Rahmi', 'rahmi'), ('Cevdet', 'cevdet'), ('Hayri', 'hayri'), ('Hilmi', 'hilmi'), ('Meliha', 'meliha'),
-                      ('İsmail', 'ismail'), ('Saniye', 'saniye'), ('Nebahat', 'nebahat'), ('Kevser', 'kevser'), ('Elif', 'elif'),
-                      ('Lale', 'lale'), ('Sabri Efendi', 'sabri')):
-        for m in re.finditer(r'\*{0,2}\b' + name + r'\*{0,2}\s*(,|\()\s*(\d{2})\b(?![:.]\d)(?!\s*(?:Oct|Nov|Ekim|Kasım|October|November|years|yıl|m\b|min))', text):
-            age = int(m.group(2))
+    # --- event keywords near a date; honorifics; ages ---
+    scan_events(rel, ln, text, canon, rep)
+    scan_titles(rel, ln, text, canon, rep)
+    scan_ages(rel, ln, text, canon, rep)
+
+
+# ------------------------------------------------------------------------------------------------
+# Dates near event keywords, honorifics, ages (added after the review of 2026-11-28: the checker must
+# not depend on the exact strings it was first written for)
+# ------------------------------------------------------------------------------------------------
+
+LONG_MON = '(January|February|March|April|May|June|July|August|September|October|November|December|' \
+           'Ocak|Şubat|Mart|Nisan|Mayıs|Haziran|Temmuz|Ağustos|Eylül|Ekim|Kasım|Aralık)'
+ALL_MONTHS = dict(MONTHS)
+ALL_MONTHS.update({'January': 1, 'Jan': 1, 'Ocak': 1, 'February': 2, 'Feb': 2, 'Şubat': 2, 'March': 3, 'Mar': 3,
+                   'Mart': 3, 'April': 4, 'Apr': 4, 'Nisan': 4, 'May': 5, 'Mayıs': 5, 'July': 7, 'Jul': 7,
+                   'Temmuz': 7, 'August': 8, 'Aug': 8, 'Ağustos': 8})
+AMON_RE = '(' + '|'.join(sorted(ALL_MONTHS, key=len, reverse=True)) + ')'
+_WDP = r'(?:' + WD_RE[1:-1] + r')\.?,?\s+'
+RX_ISO = re.compile(r'\b(\d{4})-(\d\d)-(\d\d)\b')
+RX_DOT = re.compile(r'\b(\d{1,2})\.(\d{1,2})\.(\d{4})\b')
+RX_RANGE = re.compile(r'\b(?:' + _WDP + r')?(\d{1,2})(?:\s+' + AMON_RE + r'\w*)?\s*[–-]\s*(?:' + _WDP + r')?(\d{1,2})\s+' +
+                      AMON_RE + r"(?:\w*|'\w+)(?:\s+(\d{4}))?")
+RX_DM = re.compile(r'\b(\d{1,2})\s+' + AMON_RE + r"(?:\w*|'\w+)(?:\s+(\d{4}))?")
+RX_MD = re.compile(r'\b' + LONG_MON + r'\s+(\d{1,2})(?:st|nd|rd|th)?\b(?![\d:.])')
+CLAUSE_SPLIT = re.compile(r'[;|\n]|\.\s')
+
+
+def find_dates(text):
+    """[(start, end, date-or-None, explicit_year_or_None, is_range_end)] in text order."""
+    out, used = [], []
+
+    def free(a, b):
+        return all(b <= u0 or a >= u1 for u0, u1 in used)
+
+    def mk(y, m, d):
+        try:
+            return date(y, m, d)
+        except ValueError:
+            return None
+    for m in RX_ISO.finditer(text):
+        out.append((m.start(), m.end(), mk(int(m.group(1)), int(m.group(2)), int(m.group(3))), int(m.group(1)), False))
+        used.append(m.span())
+    for m in RX_DOT.finditer(text):
+        if free(*m.span()):
+            out.append((m.start(), m.end(), mk(int(m.group(3)), int(m.group(2)), int(m.group(1))), int(m.group(3)), False))
+            used.append(m.span())
+    for m in RX_RANGE.finditer(text):
+        if not free(*m.span()):
+            continue
+        m2 = ALL_MONTHS[m.group(4)]
+        m1 = ALL_MONTHS[m.group(2)] if m.group(2) else m2
+        y = int(m.group(5)) if m.group(5) else None
+        yy = y or year_near(text, m.start(), m.end())
+        start_d, end_d = mk(yy, m1, int(m.group(1))), mk(yy, m2, int(m.group(3)))
+        out.append((m.start(), m.start() + len(m.group(0).split('–')[0].split('-')[0]), start_d, y, end_d))
+        out.append((m.end() - 1, m.end(), end_d, y, True))
+        used.append(m.span())
+    for rx, gd, gm, gy in ((RX_DM, 1, 2, 3), (RX_MD, 2, 1, None)):
+        for m in rx.finditer(text):
+            if not free(*m.span()):
+                continue
+            y = int(m.group(gy)) if gy and m.group(gy) else None
+            yy = y or year_near(text, m.start(), m.end())
+            out.append((m.start(), m.end(), mk(yy, ALL_MONTHS[m.group(gm)], int(m.group(gd))), y or (yy if yy != 2004 else None), False))
+            used.append(m.span())
+    out.sort(key=lambda t: t[0])
+    return out
+
+
+def clause_bounds(text, pos):
+    a = 0
+    for m in CLAUSE_SPLIT.finditer(text):
+        if m.end() <= pos:
+            a = m.end()
+        elif m.start() >= pos:
+            return a, m.start()
+    return a, len(text)
+
+
+BEFORE_GAP = re.compile(r'^[\s,(*—–-]*(?:day \d+,?\s*)?$')
+
+
+def nearest_date(text, kstart, kend, dates, others, window=45):
+    """The date a keyword speaks of: the first one after it in its clause (no other event keyword and no
+    closing bracket between), else one directly before it (only punctuation or '(day N, ' between)."""
+    a, b = clause_bounds(text, kstart)
+    for d in dates:
+        if d[0] >= kend and d[0] - kend <= window and d[1] <= b:
+            gap = text[kend:d[0]]
+            closes = gap.find(')') != -1 and (gap.find('(') == -1 or gap.find(')') < gap.find('('))
+            if any(o[0] >= kend and o[1] <= d[0] for o in others) or closes:
+                return None
+            return d
+        if d[0] >= kend:
+            break
+    before = [d for d in dates if d[1] <= kstart and kstart - d[1] <= window and d[0] >= a]
+    if before and BEFORE_GAP.match(text[before[-1][1]:kstart]):
+        return before[-1]
+    return None
+
+
+OTHER_DEAD = re.compile(r'Sevim|Feride|Lokum|Stavros|Signe|Halil|wife|mother|karısı|annesi|father|babası')
+
+
+def event_rules(canon):
+    cal = canon['calendar']
+    r = cal['ramadan']
+    d0 = D(r['start']) - timedelta(days=1)
+    rng = (d0, D(r['bayram_day1']))
+    return [
+        ('death', re.compile(r'\b(?:died|dies|death|öldü|öldüğü|ölümü|vefat\w*)\b(?!\s+notice|\s+ilan)'), {D(cal['death']['date'])},
+         'he died on Tue 5 Oct 2004 at 18:47'),
+        ('ramadan start', re.compile(r'\b(?:Ramazan|Ramadan)\w*\s+(?:\w+\s+){0,2}?(?:began|begins|begin|started|starts|start|başladı|başlar|başlıyor|girdi)\b|'
+                                     r'\bfirst day of (?:Ramazan|Ramadan)|\b1 Ramazan\b|Ramazan\'ın ilk günü|\bfirst fast\b|ilk oruç'),
+         {D(r['start'])}, 'Ramadan 2004 began Fri 15 Oct (first sahur night 14/15 Oct)'),
+        ('ramadan', re.compile(r'\b(?:Ramazan|Ramadan)\b(?!\s*(?:began|begins|starts|başladı))'), rng,
+         'Ramadan 2004: 15 Oct - 13 Nov (first sahur night 14/15 Oct; Bayram 14 Nov)'),
+        ('bayram', re.compile(r'(?<!Cumhuriyet )(?<!Kurban )(?<!Republic )\bBayram\w*'), {D(r['bayram_day1'])},
+         'Ramazan Bayramı 2004 began Sun 14 Nov (= the kırkı)'),
+        ('kırkı', re.compile(r'\bkırkı(?:n[ae]?|nı|ndan)?\b|\bfortieth\b|\b[Dd]ay 40\b|\bkırkıncı gün'), {D(cal['observances']['kirki']['date'])},
+         'the kırkı is day 40 = Sun 14 Nov 2004, Bayram morning'),
+        ('arife', re.compile(r'\b[Aa]rife\w*'), {D(r['arife'])}, 'arife = Sat 13 Nov 2004 (day 39)'),
+        ('clock change', re.compile(r'\bclocks? (?:go|goes|went|going|gone|are put|were put|turn|turned) back|\bclocks back\b|\bClocks Back\b|'
+                                    r'\bsaatler(?:in)? geri|\bSaatler Geri\b|\bclock[- ]change\b|\bsaat değişimi'),
+         {D(cal['clock_change']['date']) - timedelta(days=1), D(cal['clock_change']['date'])},
+         'the clocks went back in the night of 30/31 Oct 2004 (Sun 31 Oct, 02:00 EEST -> 01:00 EET)'),
+    ]
+
+
+HYPOTHETICAL = re.compile(r'\bif\b|\beğer\b|\bwould\b|\[\?|\bor Bayram\b|\bunder (?:the|a) (?:other|death) count')
+
+
+def scan_events(rel, ln, text, canon, rep):
+    rules = canon.setdefault('_event_rules', event_rules(canon))
+    hits = []
+    for name, rx, allowed, say in rules:
+        for k in rx.finditer(text):
+            hits.append((k.start(), k.end(), name, allowed, say))
+    if not hits:
+        return
+    dates = find_dates(text)
+    if not dates:
+        return
+    spans = [(h[0], h[1]) for h in hits]
+    for ks, ke, name, allowed, say in hits:
+        others = [sp for sp in spans if sp != (ks, ke)]
+        nd = nearest_date(text, ks, ke, dates, others)
+        if nd is None:
+            continue
+        _, _, dt, yr, end = nd
+        if dt is None or end is True or (yr is not None and yr != 2004) or dt.year != 2004:
+            continue
+        a, b = clause_bounds(text, ks)
+        clause = text[a:b]
+        if name == 'death':
+            if not (date(2004, 9, 1) <= dt <= date(2004, 12, 31)) or OTHER_DEAD.search(clause):
+                continue
+        if name == 'bayram' and re.search(r'second|third|ikinci|üçüncü|2nd|3rd|day 2|day 3', clause):
+            continue
+        lo, hi = dt, (end if isinstance(end, date) else dt)
+        if isinstance(allowed, tuple):
+            ok = allowed[0] <= lo <= allowed[1]
+        else:
+            ok = any(lo <= x <= hi for x in allowed)
+        if not ok:
+            sev = 'warn' if HYPOTHETICAL.search(clause) else 'error'
+            rep.add(sev, 'event-date', '%s: the text puts it on %s %s%s' % (
+                name, WD_NAMES[dt.weekday()], dt.isoformat(), ' (stated as a hypothesis)' if sev == 'warn' else ''),
+                rel, ln, text, expected=say, fix='use the canon date (docs/design/canon.json calendar)')
+
+
+HONORIFICS = r'(Usta|Bey|Efendi|Hanım|Amca|Ebe|Abla|Teyze|Dede|Dayı|Ağa)'
+
+
+def scan_titles(rel, ln, text, canon, rep):
+    for h in canon.get('households', []):
+        title = h.get('title')
+        if not title:
+            continue
+        name = h['name']
+        suffix = title.split()[-1] if title.startswith(name + ' ') else None
+        for m in re.finditer(r'\b' + name + r'\s+' + HONORIFICS + r'\b', text):
+            if m.group(1) == suffix:
+                continue
+            wrong = m.group(0)
+            if title in text and re.search('["“”]' + re.escape(wrong) + '["“”]', text):
+                continue                         # a line that discusses the name ("the brief says \"Sabri Usta\"")
+            rep.add('error', 'title', '"%s": canon form is "%s"' % (wrong, title), rel, ln, text, expected=title)
+
+
+TR_TENS = {'on': 10, 'yirmi': 20, 'otuz': 30, 'kırk': 40, 'elli': 50, 'altmış': 60, 'yetmiş': 70, 'seksen': 80, 'doksan': 90}
+TR_UNITS = {'bir': 1, 'iki': 2, 'üç': 3, 'dört': 4, 'beş': 5, 'altı': 6, 'yedi': 7, 'sekiz': 8, 'dokuz': 9}
+TR_NUM = r'((?:' + '|'.join(TR_TENS) + r')(?:\s+(?:' + '|'.join(TR_UNITS) + r'))?|(?:' + '|'.join(TR_UNITS) + r'))'
+AGE_NAMES = [('Sabri', 'sabri'), ('Rahmi', 'rahmi'), ('Cevdet', 'cevdet'), ('Hayri', 'hayri'), ('Hilmi', 'hilmi'), ('Meliha', 'meliha'),
+             ('İsmail', 'ismail'), ('Saniye', 'saniye'), ('Nebahat', 'nebahat'), ('Kevser', 'kevser'), ('Elif', 'elif'),
+             ('Lale', 'lale'), ('Feride', 'feride')]
+NAME_TAIL = r"(?:\s+(?:" + HONORIFICS[1:-1] + r"))?\*{0,2}(?:'\w+)?"
+
+
+def tr_num(s):
+    parts = s.split()
+    return sum(TR_TENS.get(p, 0) + TR_UNITS.get(p, 0) for p in parts)
+
+
+def check_age(rel, ln, text, canon, rep, name, pid, age, at, numeral_guard=False, age_end=None):
+    p = next((q for q in canon['people'] if q['id'] == pid), None)
+    if not p or not p.get('born'):
+        return
+    a, b = clause_bounds(text, at)
+    clause = text[a:b]
+    if numeral_guard and (age <= 12 or re.search(r'numeral|dial|rakam|o\'clock|hour', clause)):
+        return
+    ae = age_end if age_end is not None else at
+    ym = (re.match(r'^\s*(?:years old\s*)?(?:in|,? in|yaşında,?\s*)\s*(19[2-9]\d|200[0-4])\b', text[ae:ae + 24]) or
+          re.search(r'\b(?:in|In)\s+(19[2-9]\d|200[0-4])\b[^.;|\n]{0,12}$', text[max(a, at - 30):at]) or
+          re.search(r"\b(19[2-9]\d|200[0-4])(?:'\w+)?\s*$", text[max(a, at - 14):at]))
+    if ym:
+        y = int(ym.group(1))
+        ok = {y - p['born'], y - p['born'] - 1}
+        where = 'in %d' % y
+    else:
+        named = sorted(v for y, v in (p.get('ages') or {}).items() if y != '2004')
+        ok = {2004 - p['born'], 2004 - p['born'] - 1} | set(named)
+        where = 'in 2004 (or an age the canon names for another year: %s)' % named
+    if p.get('died') and isinstance(p['died'], int) and not ym:
+        ok |= {p['died'] - p['born'], p['died'] - p['born'] - 1}
+    if age not in ok:
+        rep.add('error', 'age', '%s is %d in the text; canon: born %d, so %s %s' % (name, age, p['born'], sorted(ok), where),
+                rel, ln, text, expected=str(p.get('ages', {}).get('2004', '')))
+
+
+def scan_ages(rel, ln, text, canon, rep):
+    for name, pid in AGE_NAMES:
+        nm = r'\*{0,2}\b' + name + NAME_TAIL
+        for m in re.finditer(nm + r'\s*(,|\()\s*(\d{2})\b(?![:.]\d)(?!\s*(?:Oct|Nov|Ekim|Kasım|October|November|years|yıl|m\b|min|[–-]\d))', text):
             if m.group(1) == '(' and re.search(r'\bday|Oct|Nov|Ekim|Kasım|gün', text):
-                continue                  # 'Nebahat (39)' in a calendar line is a day, not an age
-            p = next((q for q in canon['people'] if q['id'] == pid), None)
-            if p and p.get('born') and 18 <= age <= 99:
-                ok = (2004 - p['born'], 2004 - p['born'] - 1)
-                if age not in ok:
-                    rep.add('error', 'age', '%s is %d in the text; canon: born %d, %d in 2004' % (name, age, p['born'], 2004 - p['born']),
-                            rel, ln, text, expected=str(p['ages'].get('2004')))
+                continue                          # 'Nebahat (39)' in a calendar line is a day, not an age
+            if int(m.group(2)) < 13:
+                continue                          # '8 Cevdet, 12 Hayri': a numeral list, not an age
+            check_age(rel, ln, text, canon, rep, name, pid, int(m.group(2)), m.start(), age_end=m.end())
+        for m in re.finditer(nm + r'\s+(?:is|was|turns|turned|is now|was then)\s+(\d{1,2})\b(?![:.]\d)(?!\s*(?:Oct|Nov|October|November|years? (?:ago|later|before|after)|min|m\b|turns|times))', text):
+            check_age(rel, ln, text, canon, rep, name, pid, int(m.group(1)), m.start(), numeral_guard=True, age_end=m.end())
+        for m in re.finditer(nm + r"[^.;|\n]{0,30}?\b(\d{1,2})\s+yaşında", text):
+            check_age(rel, ln, text, canon, rep, name, pid, int(m.group(1)), m.start(), age_end=m.end())
+        for m in re.finditer(nm + r"[^.;|\n\d]{0,30}?\b" + TR_NUM + r"\s+yaşında", text):
+            check_age(rel, ln, text, canon, rep, name, pid, tr_num(m.group(1)), m.start(), age_end=m.end())
 
 
 HEAD_RE = re.compile(r'^#{2,4}\s+(\d{1,2})\s+·\s+(.*)$')
 
 
 def scan_households(rel, lines, canon, rep):
-    """'## 4 · Rahmi Usta ...' followed by '**Who.** 58.'"""
+    """'## 4 · Rahmi Usta — … · 04:00 / 16:00' headers, 'person rahmi: numeral 4, M 04:00, E 16:00' lines, and
+    '**Who.** 58.' under a dossier header - all against canon households[] and people[]."""
+    hh = canon.get('households', [])
+    by_person = {h['id']: h for h in hh}
+    by_person.update({h['person']: h for h in hh})
     cur = None
-    names = {'Rahmi': 'rahmi', 'Cevdet': 'cevdet', 'Hayri': 'hayri', 'Hilmi': 'hilmi', 'Meliha': 'meliha', 'İsmail': 'ismail',
-             'Saniye': 'saniye', 'Nebahat': 'nebahat', 'Lale': 'lale', 'Kevser': 'kevser'}
     for i, t in enumerate(lines, 1):
         h = HEAD_RE.match(t)
         if h:
             cur = None
-            for n, pid in names.items():
-                if n in h.group(2):
-                    cur = pid
-                    break
+            body = h.group(2)
+            best = None
+            for x in hh:
+                k = body.find(x['name'])
+                if k >= 0 and (best is None or k < best[0]):
+                    best = (k, x)
+            if best:
+                x = best[1]
+                cur = x['person']
+                num = int(h.group(1))
+                if x.get('numeral') is not None and num != x['numeral']:
+                    rep.add('error', 'household', '%s: header numeral %d, canon %d' % (x['title'] or x['name'], num, x['numeral']),
+                            rel, i, t, expected=str(x['numeral']))
+                hm2 = re.search(r'(\d\d:\d\d)\s*/\s*(\d\d:\d\d)', body)
+                if hm2 and x.get('M') and (hm2.group(1), hm2.group(2)) != (x['M'], x['E']):
+                    rep.add('error', 'household', '%s: header hours %s / %s, canon %s / %s' % (
+                        x['title'] or x['name'], hm2.group(1), hm2.group(2), x['M'], x['E']), rel, i, t, expected='%s / %s' % (x['M'], x['E']))
+            continue
+        m = re.match(r'^person\s+(\w+):\s*numeral\s+(\d+),\s*M\s+(\d\d:\d\d)(?:,\s*E\s+(\d\d:\d\d))?', t)
+        if m and m.group(1) in by_person:
+            x = by_person[m.group(1)]
+            got = (int(m.group(2)), m.group(3), m.group(4) or x.get('E'))
+            want = (x.get('numeral'), x.get('M'), x.get('E'))
+            if got != want:
+                rep.add('error', 'household', 'person %s: numeral %d, M %s, E %s; canon numeral %s, M %s, E %s' % ((m.group(1),) + got + want),
+                        rel, i, t, expected='numeral %s, M %s, E %s' % want)
             continue
         m = re.match(r'^\*\*Who\.\*\*\s+(\d{2})\b', t)
         if m and cur:
@@ -645,8 +925,7 @@ def scan_docs(root, canon, sky, rep):
             if len(t) > 6000:
                 continue
             scan_line(rel, i, t, canon, sky, rep)
-        if rel.endswith('HOUSEHOLDS.md') or 'households' in rel.lower():
-            scan_households(rel, lines, canon, rep)
+        scan_households(rel, lines, canon, rep)
     return nfiles
 
 
@@ -687,38 +966,98 @@ def print_report(rep, nfiles, secs, out=sys.stdout):
     out.write('\nRESULT: %s\n' % ('FAIL (%d open errors)' % rep.count('error') if rep.count('error') else 'OK'))
 
 
-def self_test(canon_path):
-    """Plant a wrong weekday and a wrong age (in a document and in the canon); the checker must catch all."""
+# The plants: every one must be caught on its own line, by the kind named. Ten come from the adversarial review of
+# 2026-11-28 (only 2 of them were caught then); the rest are the original weekday and age plants.
+PLANTS = [
+    ('docs/design/PLANTED.md', 'She arrives on Tuesday 7 October at 05:17.', 'weekday'),
+    ('docs/design/PLANTED.md', 'Ramazan began on Saturday 16 October 2004.', 'event-date'),
+    ('docs/design/PLANTED.md', 'The kırkı falls on Monday 15 November, Bayram morning.', 'event-date'),
+    ('docs/design/PLANTED.md', 'He died on Wednesday 6 October at 18:47.', 'event-date'),
+    ('docs/design/PLANTED.md', 'The fortieth day is 13 November 2004.', 'event-date'),
+    ('docs/design/PLANTED.md', 'Bayram: 2004-11-15.', 'event-date'),
+    ('docs/design/PLANTED.md', 'The clocks went back on Sunday 24 October.', 'event-date'),
+    ('docs/design/PLANTED.md', 'Lale is 29 when she comes home.', 'age'),
+    ('docs/design/PLANTED.md', 'Sabri Efendi, 80, wound the clock.', 'age'),
+    ('docs/design/PLANTED.md', 'Arife: Friday 12 November.', 'event-date'),
+    ('docs/design/PLANTED.md', 'Rahmi 59 yaşında.', 'age'),
+    ('docs/design/saatli/HOUSEHOLDS.md', '## 4 · Rahmi Usta — the baker · 05:00 / 17:00 · lavender', 'household'),
+    ('docs/design/saatli/HOUSEHOLDS.md', '**Who.** 59. Bakes bread.', 'age'),
+    ('docs/design/saatli/HOUSEHOLDS.md', 'person rahmi: numeral 4, M 05:00, E 17:00', 'household'),
+    ('docs/design/saatli/HOUSEHOLDS.md', '## 9 · Meliha Hanım — the seamstress · 09:00 / 21:00', 'title'),
+    ('docs/design/saatli/STORY_X.md', 'the oil can, the akşam ezan; *"Sabri Usta… çayın soğudu."* The oil can goes inside.', 'title'),
+]
+# Correct lines: none may produce an error or a warning.
+CONTROLS = [
+    'She arrives on Thursday 7 October at 05:17.',
+    'Ramazan began Friday 15 October; the clocks went back on 31 October at 02:00.',
+    'The kırkı falls on Sunday 14 November, Bayram morning.',
+    'He died on Tuesday 5 October at 18:47, in his chair.',
+    'Bayram: 2004-11-14. Arife: Saturday 13 November (day 39).',
+    'arife Sat 13 Nov (day 39), kırkı Sun 14 Nov (day 40, Bayram).',
+    '| **Ramazan** | Fri 15 – Sat 30 Oct (10–25) | the drum before sahur |',
+    '| **Saatler Geri** | Sat 30 Oct – Sat 13 Nov (25–39) | the double 01:00 |',
+    'the clock-change night (30/31 October), and the Republic Day flags on 29 October; Cumhuriyet Bayramı 29 Ekim.',
+    'Lale is 31 and has worked nights for ten years; Lale, 18 in 1991, left on the 05:30.',
+    'Sabri Efendi, 82, wound the clock; Rahmi Usta kneads; Bekçi Hayri whistles; Nebahat Hanım calls; Saniye Ebe stirs.',
+    'Lale on sekiz yaşında, at the bus door. Hayri is 12 on the dial.',
+    'Version 1 lights: 4 Rahmi, 8 Cevdet, 12 Hayri, 9 Meliha, 2 İsmail, 7 Nebahat; dark: 3 Kemal, 10 Kevser, 11 Selahattin.',
+    '**Hilmi**, 78, clerk for thirty years at the station, closed in 1987.',
+    'Sevim died in March 2004; Feride died in 1980.',
+    'the death notice on 6 October, pinned to the plane tree.',
+    '## 4 · Rahmi Usta — the baker · 04:00 / 16:00 · lavender',
+    'person rahmi: numeral 4, M 04:00, E 16:00',
+]
+
+
+def self_test(canon_path, verbose=True):
+    """Plant wrong weekdays, event dates, ages, hours and titles in documents, a wrong weekday and a wrong age in the
+    canon; every plant must be caught, every control line must stay silent."""
     tmp = tempfile.mkdtemp(prefix='canon_selftest_')
     ok = True
     try:
-        os.makedirs(os.path.join(tmp, 'docs/design/saatli'))
-        os.makedirs(os.path.join(tmp, 'docs/chapters'))
-        with open(os.path.join(tmp, 'docs/design/saatli/HOUSEHOLDS.md'), 'w', encoding='utf-8') as fh:
-            fh.write('## 4 · Rahmi Usta — the baker\n**Who.** 59. Bakes bread.\n')
-        with open(os.path.join(tmp, 'docs/design/PLANTED.md'), 'w', encoding='utf-8') as fh:
-            fh.write('She arrives on Tuesday 7 October at 05:17.\nThe clean line: Thursday 7 October.\n')
+        files = {}
+        lines_of = []
+        for rel, line, kind in PLANTS:
+            files.setdefault(rel, []).append(line)
+            lines_of.append((rel, len(files[rel]), kind, line))
+        files['docs/design/CONTROL.md'] = CONTROLS
+        for rel, lines in files.items():
+            pth = os.path.join(tmp, rel)
+            os.makedirs(os.path.dirname(pth), exist_ok=True)
+            with open(pth, 'w', encoding='utf-8') as fh:
+                fh.write('\n'.join(lines) + '\n')
+        os.makedirs(os.path.join(tmp, 'docs/chapters'), exist_ok=True)
         with open(canon_path, encoding='utf-8') as fh:
             canon = json.load(fh)
         for p in canon['people']:
-            if p['id'] == 'lale':
-                p['ages']['2004'] = 29
+            if p['id'] == 'cevdet':
+                p['ages']['2004'] = 66
+        canon['calendar']['ramadan']['start_weekday'] = 'Saturday'
         cpath = os.path.join(tmp, 'canon.json')
         with open(cpath, 'w', encoding='utf-8') as fh:
             json.dump(canon, fh)
         _, rep, _ = run(tmp, cpath, with_sky=True)
-        found_wd = any(it['kind'] == 'weekday' and it['file'] == 'docs/design/PLANTED.md' and it['line'] == 1 for it in rep.items)
-        clean_wd = not any(it['kind'] == 'weekday' and it['file'] == 'docs/design/PLANTED.md' and it['line'] == 2 for it in rep.items)
-        found_age_doc = any(it['kind'] == 'age' and it['file'].endswith('HOUSEHOLDS.md') for it in rep.items)
-        found_age_canon = any(it['kind'] == 'age' and it['file'] == 'canon.json' and 'Lale' in it['message'] for it in rep.items)
-        for label, cond in (('planted wrong weekday caught', found_wd), ('correct weekday not flagged', clean_wd),
-                            ('planted wrong age in a dossier caught', found_age_doc), ('planted wrong age in the canon caught', found_age_canon),
-                            ('the run fails (open errors)', rep.count('error') > 0)):
-            print('%-42s %s' % (label, 'yes' if cond else 'NO'))
+        checks = []
+        for rel, ln, kind, line in lines_of:
+            hit = any(it['kind'] == kind and it['file'] == rel and it['line'] == ln and it['severity'] == 'error' for it in rep.items)
+            checks.append(('plant caught [%s] %s' % (kind, line[:52]), hit))
+        noise = [it for it in rep.items if it['file'] == 'docs/design/CONTROL.md']
+        checks.append(('%d control lines silent' % len(CONTROLS), not noise))
+        checks.append(('canon plant caught: Cevdet 66 in 2004',
+                       any(it['kind'] == 'age' and it['file'] == 'canon.json' and 'Cevdet' in it['message'] for it in rep.items)))
+        checks.append(('canon plant caught: Ramadan start "Saturday"',
+                       any(it['kind'] == 'weekday' and it['file'] == 'canon.json' and 'ramadan' in it['message'] for it in rep.items)))
+        checks.append(('the run fails (open errors)', rep.count('error') > 0))
+        for label, cond in checks:
+            if verbose:
+                print('%-74s %s' % (label, 'yes' if cond else 'NO'))
             ok = ok and cond
+        if noise and verbose:
+            for it in noise:
+                print('   noise:', it['kind'], it['line'], it['message'])
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
-    print('SELF-TEST %s' % ('OK' if ok else 'FAILED'))
+    print('SELF-TEST %s (%d plants, %d controls)' % ('OK' if ok else 'FAILED', len(PLANTS) + 2, len(CONTROLS)))
     return ok
 
 

@@ -1,0 +1,56 @@
+The last minutes of a game, as written by its designer. Read it, then answer the two questions you are asked.
+
+It is morning. A woman has come back to a small hill town; a bus has been waiting at the stop since before dawn, and a girl with a bag sits on the bench beside it.
+
+- 1. the run up to the clock. Her pole is capped and stays
+ capped: nothing she carries is this hour. She runs the street to the tower gate (about 36 s) and
+ up the three flights. The street wakes for the holiday as she passes (shutters, the baker's lamp, water cans and
+ myrtle on doorsteps), and the run is broken once at the square: the fallen steps must be vaulted.
+- 2. preparing the clock (three hand acts). Sleeve-covers from the nail; the two pins from her hem, hair pinned;
+ two drops of oil from the neighbour's can (the note says "Fridays, two drops of oil"; six Fridays were missed).
+- 3. the winding drives the dawn. She fits the crank at about 05:45. From here the sky moves only with her
+ hand: each counted turn advances it ≈ 1.75 min (42 × 1.75 ≈ 73 min, 05:45 → 06:58). If she stops, the dawn stops
+ where it is: no timer, no prompt, the street holds its breath at that light. (The bus waits about ninety minutes.) Forty-two turns, one ratchet click each.
+ Input: one full clockwise circle of the right stick per turn (keyboard and mouse: hold E and draw circles with the
+ mouse; accessibility option: hold E 1.2 s per turn). A turn counts only at ≤ 1 revolution per second; faster and the
+ ratchet slips back a quarter (no sound of failure, the pawl just does not catch, and the sky does not move). The controller clicks with each turn and its hum rises with the spring's tension. The last turn is not
+ forced ("Don't force the last one; your hand will know."): on turn 42 the resistance doubles; only a slow, steady circle
+ (≤ 0.5 rev/s) completes it; a hard fast push stops at three quarters and waits, the sun's rim a glow under the ridge.
+ The 42nd click is what lets the rim clear the ridge (06:58, the first sunrise of the game). No
+ counter on screen; the camera holds. Then the tick comes back after forty days: a tick in the controller once a second, in step with the tower; at the bus stop the girl hears it.
+- 4. setting the hands, by her hand. She takes the setting knob (hold B + right stick): the hands sweep from
+ 5:17 at the speed she turns. She releases where she chooses; the hands stop exactly there. If she lets go early
+ or late she may take the knob again; nothing snaps, nothing is corrected for her, no number is on screen. "Set it by the sun" is advice on a page, not a rule: the tower runs from the hour she gave it, and the save keeps it.
+ She lifts the crank off its shaft and hangs it back on its nail, for tomorrow.
+- 5. the chime of seven. When her hands reach seven (two minutes after 06:58 if she set
+ them by the sun; at her seven if she did not), the tower strikes: the tick, then seven strokes. The hush
+ (the street bed drops, a slow push in), no music, no quotation of her breaths, no swell, no belfry view; the camera
+ stays on her hands on the rail. 
+- 6. the descent, walked, not cut. Down the three flights at a walk (stairs are walked) and up the whole street
+ at her walking pace (about 90 s). Men walking to the holiday prayer
+ (≈ 07:30); water cans and myrtle carried toward the graves; an old midwife with her copper jug, an old watchman in a borrowed coat, an old woman with her husband on her arm. Some say "My condolences"; pressing B answers
+ "And to all friends" (optional; she may also just walk).
+- 7. the bus step. The sun has lifted the night off the girl by itself: eighteen, in colour;
+ she looks at the woman for the first time. The driver starts the engine. The woman holds B: her hand on the bus's door frame,
+ and under her palm the idle of the engine through the frame (a faint rumble in the controller). While it is
+ held the girl climbs the step. When the player releases, the hand comes away and the idle leaves the hand with it,
+ the door folds shut, the driver drops the cigarette, and the bus goes down the switchbacks. No music; the tick across
+ the roofs. The goodbye he never gave. (If the player never releases, the girl stands on the step and the bus waits:
+ nothing ends it but her hand.)
+- 8. the door. She walks back to the blue door, palm on it, and pushes: it opens (on the first morning she took her palm away).
+ She sits on the step, the door open behind her, and writes: "This morning, I did." Title. The game ends here.
+
+The last ten inputs (gamepad · keyboard):
+
+| # | Input | Gamepad | Keyboard / mouse | What it does |
+| --- | --- | --- | --- | --- |
+| 1 | the 42nd turn, slow | right stick, one circle ≤ 0.5 rev/s | hold E, one mouse circle (or hold E 1.2 s) | the sun's rim clears the ridge; the clock runs; the tick returns |
+| 2 | take the setting knob | hold B + right stick | hold E + mouse | the hands sweep from 5:17 at her speed |
+| 3 | let go where she chooses | release B | release E | the hands stop there; she may take the knob again; nothing is corrected |
+| 4 | hang the crank on its nail | B | E | the crank back for tomorrow |
+| 5 | walk down and up the street | left stick | A / D | the descent, walked |
+| 6 | the hand on the door frame | hold B | hold E | the girl climbs while it is held; the engine's idle in her palm |
+| 7 | let go | release B | release E | the door folds; the bus goes |
+| 8 | walk to the blue door | left stick | A / D | — |
+| 9 | palm on the door and push | hold B + left stick toward the door | hold E + D | the door opens |
+| 10 | sit and write | B | E | "This morning, I did." |

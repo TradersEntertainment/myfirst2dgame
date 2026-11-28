@@ -1,0 +1,111 @@
+// ST_FlameCard.ush - the flame card for the engine material (FLAME_BOOK.md §5.2; vfx FX4).
+// The same function as shade_card() in pipeline/previz/flame/flame_model.py, same parameter names.
+// STATUS: written on the Linux side, NOT COMPILED (no engine here). The PC round compiles it in a
+// Custom node and compares one frame with the Blender card at the same FlameView (parity, FX14).
+//
+// Inputs (material parameters set per frame from the core's FlameView):
+//   UV        card UV, (0,0) bottom-left; card spans x in [-1,1]*H, y in [-0.25,2.0]*H
+//   lean      tan of the lean angle (+X), already limited to +-0.8 (the card rotates for the rest)
+//   height    x rest height;   intensity  the one signal;   state (0..10), state_t (s)
+//   seed      per flame;       time_s     material time (only for the waver)
+//   R         half width / H;  core_nits; kind (0 candle, 1 oilwick, 2 flatwick, 3 fire, 4 match, 5 lighter)
+//   layer     0 body, 1 mantle
+// Output: float4(emission nits rgb, coverage). Blend: dst * (1 - 0.55 * coverage) + emission.
+
+uint st_hash(uint x) { x ^= x >> 16; x *= 0x7FEB352Du; x ^= x >> 15; x *= 0x846CA68Bu; x ^= x >> 16; return x; }
+float st_h01(int ix, int iy, uint seed)
+{
+    uint k = (uint(ix) * 0x8DA6B343u) ^ (uint(iy) * 0xD8163841u) ^ (seed * 0xCB1AB31Fu);
+    return float(st_hash(k)) / 4294967296.0;
+}
+float st_quintic(float f) { return f * f * f * (f * (f * 6.0 - 15.0) + 10.0); }
+float st_vnoise2(float x, float y, uint seed)
+{
+    float ix = floor(x), iy = floor(y);
+    float fx = st_quintic(x - ix), fy = st_quintic(y - iy);
+    float a = st_h01(int(ix), int(iy), seed),     b = st_h01(int(ix) + 1, int(iy), seed);
+    float c = st_h01(int(ix), int(iy) + 1, seed), d = st_h01(int(ix) + 1, int(iy) + 1, seed);
+    float ab = lerp(a, b, fx), cd = lerp(c, d, fx);
+    return lerp(ab, cd, fy);
+}
+float st_ss(float e0, float e1, float x) { float t = saturate((x - e0) / (e1 - e0)); return t * t * (3.0 - 2.0 * t); }
+
+float4 st_flame_card(float2 UV, float lean, float height, float intensity, int state, float state_t,
+                     uint seed, float time_s, float R, float core_nits, int kind, int layer)
+{
+    const float3 CORE = float3(1.0, 0.7605, 0.4342), BODY = float3(1.0, 0.4564, 0.1470);
+    const float3 DEEP = float3(1.0, 0.262, 0.045), BLUE = float3(0.04, 0.14, 1.0);
+    float X = lerp(-1.0, 1.0, UV.x);
+    float Y = lerp(-0.25, 2.0, UV.y);
+    float h = max(height, 0.0);
+    float3 rgb = 0; float alpha = 0;
+    if (h > 1e-4)
+    {
+        float hl = h + 0.05;
+        float yn = (Y + 0.05) / hl;
+        float wav = st_vnoise2(Y * 2.2 - time_s * 1.7, 0.5, seed + 11) - 0.5;
+        if (kind == 3) wav *= 2.6;
+        float yc = saturate(yn);
+        float Xb = X - lean * hl * pow(clamp(yn, 0.0, 1.2), 2.0) - 0.10 * hl * wav * pow(yc, 1.5);
+        float Rk = R * (layer == 1 ? 1.18 : 1.0);
+        float prof = (kind == 2) ? Rk * pow(yc, 0.30) * pow(1.0 - yc, 0.55) / 0.576 * hl
+                                 : Rk * pow(yc, 0.45) * pow(1.0 - yc, 0.85) / 0.432 * hl;
+        prof = max(prof, 1e-5);
+        float en = st_vnoise2(X * 7.0, Y * 5.0 - time_s * 3.0, seed + 23) - 0.5;
+        float d = abs(Xb) / prof * (1.0 + 0.10 * en);
+        float inside_y = st_ss(-0.03, 0.05, yn) * (1.0 - pow(st_ss(0.62, 1.05, yn), 1.5));
+        if (layer == 1)
+        {
+            float cov = (1.0 - st_ss(0.55, 1.0, d)) * inside_y;
+            float lum = core_nits * 0.10 * cov * (0.4 + 0.6 * st_ss(0.1, 0.5, yc));
+            rgb = (DEEP * 0.6 + BODY * 0.4) * lum;
+            alpha = cov * 0.35;
+        }
+        else
+        {
+            float cov = (1.0 - st_ss(0.78, 1.0, d)) * inside_y;
+            float blue = st_ss(0.30, 0.02, yn) * st_ss(0.25, 0.75, d) * (yn > -0.06 ? 1.0 : 0.0);
+            float dark = st_ss(0.36, 0.12, yn) * st_ss(0.62, 0.18, d);
+            float small = 1.0 - st_ss(0.18, 0.6, h);
+            float body_w = cov * (1.0 - 0.9 * dark) * (1.0 - 0.95 * blue) * (1.0 - small);
+            float core_w = (1.0 - st_ss(0.0, 0.55, d)) * st_ss(0.22, 0.42, yc) * (1.0 - st_ss(0.55, 0.85, yc));
+            float tip_w = saturate(st_ss(0.62, 0.98, yc) * 0.8 + st_ss(0.75, 1.0, d) * 0.5);
+            float3 col = lerp(lerp(BODY, CORE, core_w), DEEP, tip_w);
+            float lum = core_nits * (0.10 + 0.90 * pow(core_w, 1.4)) * (1.0 - 0.6 * tip_w) * (1.0 - 0.55 * st_ss(0.45, 1.0, d));
+            if (kind == 3)
+            {
+                float tongue = st_vnoise2(X * 5.0, Y * 2.0 - time_s * 2.2, seed + 5);
+                body_w = cov * st_ss(0.25, 0.7, tongue + 0.35 * (1.0 - yc));
+                col = DEEP * 0.7 + BODY * 0.3;
+                lum = core_nits * (0.5 + 0.5 * (1.0 - yc));
+                blue = 0; dark = 0;
+            }
+            rgb = col * lum * body_w;
+            float bl = blue * max(cov, st_ss(1.05, 0.7, d) * 0.8) * (0.7 + 0.3 * small);
+            rgb += BLUE * core_nits * 0.13 * bl;
+            float dk = dark * cov * (1.0 - small);
+            rgb += float3(0.10, 0.12, 0.35) * core_nits * 0.025 * dk;
+            alpha = saturate(body_w * 0.95 + bl * 0.45 + dk * 0.15);
+            if (kind == 5) rgb = rgb * 0.6 + BLUE * core_nits * 0.08 * cov * st_ss(0.5, 0.0, yc);
+            if (state == 7 && state_t > 0.12)        // BLOWOUT: the tear
+            {
+                float k = st_ss(0.12, 0.30, state_t);
+                float gap = st_ss(0.30, 0.45 + 0.6 * k, yn);
+                float keep = 1.0 - gap * st_ss(0.0, 0.15, k);
+                float lift = gap * (1.0 - k);
+                rgb *= keep + lift; alpha *= saturate(keep + lift);
+            }
+        }
+        rgb *= intensity;
+    }
+    if (state == 1 && state_t < 0.22 && layer == 0)  // KINDLE: the blue bead
+    {
+        float r2 = (X / 0.10) * (X / 0.10) + ((Y - 0.04) / 0.12) * ((Y - 0.04) / 0.12);
+        float bead = exp(-r2 * 2.0) * (1.0 - st_ss(0.10, 0.22, state_t)) * st_ss(0.0, 0.03, state_t);
+        rgb += float3(0.35, 0.45, 1.0) * core_nits * 0.25 * bead;
+        alpha = saturate(alpha + bead * 0.6);
+    }
+    // Sparks (REFUSE 4, FAIL 10, FLARE 9) are drawn by the same rule as _sparks() in flame_model.py;
+    // left to the PC round's port (a loop of at most 6 points).
+    return float4(rgb, alpha);
+}

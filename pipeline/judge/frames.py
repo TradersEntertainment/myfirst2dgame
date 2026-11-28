@@ -103,6 +103,10 @@ def _family(name):
 def load_dump(path_or_obj):
     if isinstance(path_or_obj, dict):
         return path_or_obj
+    if str(path_or_obj).endswith(".gz"):
+        import gzip
+        with gzip.open(path_or_obj, "rt") as f:
+            return json.load(f)
     with open(path_or_obj) as f:
         return json.load(f)
 

@@ -286,12 +286,16 @@ def report(x, fs, events=(), kind="mix", name="capture"):
     sh = S.Sheet("Capture report · " + name, "%.1f s, %d Hz, %d ch · kind: %s" % (dur, fs, _as2d(x).shape[1], kind), panel_w=1400)
     sh.panel(plot_loudness({"momentary": (tm, Lm), "short-term": (ts, Ls)}, list(events), dur),
              "loudness: blue momentary (400 ms), yellow short-term (3 s); red = events")
-    key = {"mix": "audio.mix_lufs", "voice": "audio.voice_lufs"}.get(kind)
+    key = {"mix": "audio.mix_lufs", "voice": "audio.voice_lufs", "bed": "audio.bed_lufs"}.get(kind)
     if key:
         sh.check(key, I, label="integrated loudness (LUFS)")
     else:
         sh.info("integrated loudness %.2f LUFS (no target for kind %s)" % (I, kind))
     sh.check("audio.true_peak_dbtp", tp, label="true peak (dBTP)")
+    if kind == "bed":
+        # a bed file is played as a loop, so it repeats at its own length (audio T3 / S-4: no bed < 120 s)
+        sh.check("audio.repeat_min_lag_s", round(dur, 2), label="loop length of the bed file (s)",
+                 note="a looped bed repeats at its own length; run 'audio repeat' for repeats inside it")
     if kind == "mix" and dur >= 20:
         sh.check("audio.lra_default_lu", R, label="loudness range (LU)")
     else:

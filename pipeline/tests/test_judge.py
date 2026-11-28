@@ -30,7 +30,8 @@ def load(p):
 class TestCore(unittest.TestCase):
     def test_every_threshold_cites_a_bar_id(self):
         for k, v in thresholds.load().items():
-            self.assertRegex(v["bar"], r"^[A-Z]{1,2}-\d+$", k)
+            # one QUALITY_BAR id, or several joined by " / " ("0b" is the game-wide refuse list)
+            self.assertRegex(v["bar"], r"^(?:[A-Z]{1,2}-\d+|0b)(?: / (?:[A-Z]{1,2}-\d+|0b))*$", k)
             self.assertIn("P", v)
             self.assertTrue(v["lo"] is not None or v["hi"] is not None, k)
 
@@ -152,6 +153,53 @@ class TestFrame(unittest.TestCase):
         self.assertIn("frame.sky_minus_wall_L", f)
         self.assertGreater(sh.data["sky_L"], sh.data["wall_L"])
 
+    @unittest.skipUnless(os.path.exists(os.path.join(KF1, "KF1_A.jpg")), "KF1 frames absent")
+    def test_kf1_A_final_without_regions_finds_dead_lower_band(self):
+        # review finding: the estimated sky once swallowed the empty street (47 % "sky") and hid the dead band
+        sh = frame.analyse(load(os.path.join(KF1, "KF1_A.jpg")), None, True)
+        self.assertEqual(sh.data["dead_tenths"], [8, 9])
+        self.assertLess(sh.data["sky_share"], 0.05)              # no open sky is visible in A
+
+    @unittest.skipUnless(os.path.exists(os.path.join(KF1, "KF1_B.jpg")), "KF1 frames absent")
+    def test_kf1_B_final_without_regions_sky_brighter_than_wall(self):
+        sh = frame.analyse(load(os.path.join(KF1, "KF1_B.jpg")), None, True)
+        self.assertIn("frame.sky_minus_wall_L", self.failed(sh))
+        self.assertEqual(sh.data["dead_tenths"], [])            # the top tenth is sky, not a dead band
+        self.assertLess(sh.data["sky_share"], 0.45)
+
+    def test_estimated_sky_never_below_six_tenths(self):
+        img = np.full((270, 480, 3), 0.12, np.float32)          # one flat dark field top to bottom
+        L = color.oklch(img)[0]
+        sky = frame.auto_sky(L, frame.detail_energy(L))
+        self.assertFalse(sky[int(0.6 * L.shape[0]) + 1:].any())
+
+    def test_focal_at_320_dark_figure(self):
+        img = np.full((540, 960, 3), 0.30, np.float32)
+        img[300:460, 470:490] = 0.02                            # a dark figure on a lit wall
+        r = frame.focal_at_320(img, [[0.47, 0.53, 0.53, 0.88]], "dark")
+        self.assertGreater(r["dL"], 0.08)
+        faint = np.full((540, 960, 3), 0.30, np.float32)
+        faint[300:460, 470:490] = 0.27                          # nearly the wall's value: does not read
+        r = frame.focal_at_320(faint, [[0.47, 0.53, 0.53, 0.88]], "dark")
+        self.assertLess(r["dL"], 0.08)
+
+    def test_focal_checks_fail_and_pass_in_report(self):
+        img = synth.clean_night()
+        reg = {"focal": {"fig": {"rects": [[0.40, 0.40, 0.45, 0.60]], "polarity": "dark"}}, "play": [[0, 0.6, 1, 0.8]]}
+        sh = frame.analyse(img, reg, True)
+        keys = {c["key"] for c in sh.checks}
+        self.assertIn("frame.focal_dL_320", keys)
+        self.assertIn("frame.focal_detail_ratio", keys)
+
+    def test_light_must_be_the_most_saturated_thing(self):
+        img = np.full((270, 480, 3), 0.15, np.float32)
+        img[100:120, 100:120] = (1.0, 0.75, 0.35)               # the light: warm, bright
+        ok, _, _, _ = frame.light_chroma(color.oklch(img)[1], color.oklch(img)[0], [[0.2, 0.36, 0.26, 0.46]])
+        img[200:240, 300:400] = (0.05, 0.6, 0.05)               # a louder green poster elsewhere
+        bad, _, _, _ = frame.light_chroma(color.oklch(img)[1], color.oklch(img)[0], [[0.2, 0.36, 0.26, 0.46]])
+        self.assertGreaterEqual(ok, 1.0)
+        self.assertLess(bad, 1.0)
+
 
 class TestFx(unittest.TestCase):
     def test_2hz_sinusoid_reads_2hz(self):
@@ -218,11 +266,74 @@ class TestBlind(unittest.TestCase):
             open(os.path.join(d, "answers", "V1.txt"), "w").write("It looks like a ghost of a person.\nA woman in many layers.")
             open(os.path.join(d, "answers", "V2.txt"), "w").write("Bir insan, belki yaşlı bir kadın; canavarı değil.")
             out = blind.score(d)
-            self.assertEqual(out["banned_viewers"], 2)          # 'ghost' and 'canavar' (a denial still counts)
+            self.assertEqual(out["banned_viewers"], 1)          # 'ghost'; 'canavarı değil' is a denial, not counted
             self.assertEqual(out["intent_counts"]["person"], 2)
             self.assertEqual(out["intent_counts"]["man"], 0)    # 'woman' and 'many' are not 'man'
         finally:
             shutil.rmtree(d)
+
+    def _score_kf1(self, answers):
+        d = tempfile.mkdtemp()
+        os.makedirs(os.path.join(d, "answers"))
+        intent = json.load(open(os.path.join(REPO, "previews", "judge", "blind_kf1", "intent.json"), encoding="utf-8"))
+        json.dump({"discipline": "frame", "banned": blind.BANNED["frame"], "intent": intent},
+                  open(os.path.join(d, "key.json"), "w", encoding="utf-8"), ensure_ascii=False)
+        for k, a in enumerate(answers, 1):
+            open(os.path.join(d, "answers", "V%d.txt" % k), "w", encoding="utf-8").write(a)
+        try:
+            return blind.score(d)
+        finally:
+            shutil.rmtree(d)
+
+    def test_planted_answer_review_sentences(self):
+        # the reviewer's planted answer: names only a man; 'kızıl', 'Akşam saati', 'dükkân penceresine'
+        out = self._score_kf1(["1. Şapkalı bir adam kapının önünde duruyor; lambanın altında kızıl bir parıltı var.\n"
+                               "2. Önce ışığa, sonra dükkân penceresine.\n3. Çocuklar için değil; not a children's game.\n"
+                               "4. Bitmiş.\n5. Akşam saati, sonbahar.\n6. Bir adam.\n7. Yetişkinler.\n8. 6."])
+        p = out["intent_parts"]
+        self.assertEqual(p["names a woman (Lale)"]["any"], 0)             # 'kızıl' is not 'kız'
+        self.assertEqual(p["the shop clock (seen as a clock)"]["any"], 0)  # 'saati' of a time-of-day answer
+        self.assertEqual(p["the woman at the window"]["any"], 0)           # a shop window is not her window
+        self.assertEqual(p["names a man (the known misread)"]["any"], 1)
+        self.assertEqual(out["banned_viewers"], 0)                         # negated "children's" is not banned
+        self.assertEqual(p["adults, not small children"]["any"], 1)
+
+    def test_part1_and_part2_counted_apart(self):
+        out = self._score_kf1(["1. A street at night.\n2. The lamp.\n3. A game.\n4. Yes.\n5. Night.\n"
+                               "6. A woman of about forty.\n7. Adults.\n8. 6.",
+                               "1. A woman in a long coat looks up at a clock face.\n2. Her.\n3. Adults.\n4. Yes.\n"
+                               "5. Night.\n6. A woman.\n7. Adults.\n8. 7.",
+                               "1. An old woman leans out of a window above the door; a man stands below.\n2. The lamp.\n"
+                               "3. Grown-ups.\n4. Yes.\n5. Evening.\n6. A man and an old lady at the window.\n7. Adults.\n8. 5."])
+        p = out["intent_parts"]["names a woman (Lale)"]
+        self.assertEqual((p["part1"], p["part2"]), (1, 2))                 # only V2 named her unprompted
+        self.assertEqual(out["intent_parts"]["the shop clock (seen as a clock)"]["part1"], 1)
+        self.assertEqual(out["intent_parts"]["the woman at the window"]["part1"], 1)
+
+    def test_sheet_can_fail(self):
+        d = tempfile.mkdtemp()
+        os.makedirs(os.path.join(d, "answers"))
+        intent = json.load(open(os.path.join(REPO, "previews", "judge", "blind_kf1", "intent.json"), encoding="utf-8"))
+        json.dump({"discipline": "frame", "banned": blind.BANNED["frame"], "intent": intent},
+                  open(os.path.join(d, "key.json"), "w", encoding="utf-8"), ensure_ascii=False)
+        for k in range(5):
+            open(os.path.join(d, "answers", "V%d.txt" % (k + 1)), "w").write(
+                "1. A man in a hat under a lamp.\n3. A cute cartoon.\n7. Kids.")
+        try:
+            blind.score(d)
+            rep = json.load(open(os.path.join(d, "blind_report.json")))
+            failed_keys = {c["key"] for c in rep["checks"] if c["pass"] is False}
+            self.assertTrue({"blind.woman_part1", "blind.man_any", "blind.banned_viewers", "blind.adult_any"} <= failed_keys)
+        finally:
+            shutil.rmtree(d)
+
+    def test_whole_words_and_endings(self):
+        hits = lambda t, w: [h for h in blind.find_hits(t, w) if not h[2]]
+        self.assertTrue(hits("Kızın elinde bir fener", ["kız"]))
+        self.assertFalse(hits("kızıl bir ışık", ["kız"]))
+        self.assertTrue(hits("Lale'nin paltosu", ["lale"]))
+        self.assertFalse(hits("too dark for kids", ["kids="]))
+        self.assertTrue(hits("made for kids", ["kids="]))
 
     def test_questions_exist_in_both_languages(self):
         for disc, q in blind.QUESTIONS.items():

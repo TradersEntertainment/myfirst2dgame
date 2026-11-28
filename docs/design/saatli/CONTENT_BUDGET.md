@@ -1,6 +1,7 @@
 # Saatli — the content budget and the household count for version 1
 
-*Package `story-spine` (Q12, absorbs AD-30), 2026-11-27 night. Sources: `SAATLI.md` §1 hour table, §2.5, §7.1–7.2;
+*Package `story-spine` (Q12, absorbs AD-30), 2026-11-27 night; revised 2026-11-28 (owner's line completed; N-1 at six
+stated as a failure with its two remedies). Sources: `SAATLI.md` §1 hour table, §2.5, §7.1–7.2;
 `HOUSEHOLDS.md`; `SLICE_V3.md` §5; `docs/quality/technology-production.md` §5; `docs/quality/GAP_PLAN.md` waves.
 Every cost below is a **[P] estimate** in agent-hours: no household has been built, and the three numbers SAATLI §7.2
 measures on the slice (seconds of keyed animation per agent-day; person-days per 7/10 frame; person-days for grey
@@ -8,12 +9,15 @@ Rahmi) replace them at the M3 gate.*
 
 > **Sahibin evet / hayır satırı:** *"Birinci sürümde önce altı hane tamamen bitirilsin — Rahmi, Cevdet, Hayri, Meliha,
 > İsmail, Nebahat (ve sonda Lale'nin kendisi); Hilmi–Fatma ile Saniye, dilimden sonra ölçülen sayılar yetiyorsa
-> yedinci ve sekizinci olarak eklensin, yetmiyorsa onlar da üç karanlık hane gibi kasabada yaşayıp iyileşmesin. Evet mi,
-> hayır mı?"* — **Önerim: evet.**
+> yedinci ve sekizinci olarak eklensin, yetmiyorsa onlar da üç karanlık hane gibi kasabada yaşayıp iyileşmesin. Altıda
+> on iki rakamın beşi karanlık kalır, son üçte yeni bir oynanış kalmaz ve bedel çeşidi yediye düşer (çıta sekiz;
+> sekizincisi Lale'nin ücretsiz izni olur ya da çıtadan altıda açıkça vazgeçilir). Evet mi, hayır mı?"* — **Önerim: evet.**
 >
 > *(English: finish six households first — Rahmi, Cevdet, Hayri, Meliha, İsmail, Nebahat, plus Lale's own ending; add
 > Hilmi & Fatma and Saniye as the seventh and eighth only if the numbers measured on the slice allow; otherwise they
-> live on the street unhealed like the three dark households. Yes or no?)*
+> live on the street unhealed like the three dark households. At six, five of twelve numerals stay dark, the last third
+> has no new play, and the kinds of cost fall to seven (the bar is eight; the eighth is Lale's unpaid leave, P-16, or the
+> bar is waived at six in writing). Yes or no?)*
 
 ## 1. The recommendation, in one paragraph
 
@@ -22,7 +26,8 @@ measured numbers may reach). At a realistic pace the six core households, the fi
 **≈ 88 %** of the content window (M5, weeks 17–30); the signed eight fill **≈ 115 %** and twelve **≈ 138 %**. The six
 carry the whole arc (the first reunion, the hidden kindness, his unforgiven wrong, the refusal, the lantern, the girl
 on the bus); what the story loses without the two stretch households is named in §4 and is real: the reunion that
-cures nothing (Fatma), the giving of Lale's watch, and one act's reunion shiver.
+cures nothing (Fatma), the giving of Lale's watch, one act's reunion shiver, **the last third's only new play**, and
+**one kind of cost too few for N-1** (7 against 8) unless the director signs P-16 or waives the bar at six.
 
 ## 2. Per household (one seam each; minutes of a first play; [P] agent-hours)
 
@@ -105,8 +110,15 @@ lets the lantern go out). M5 then builds Cevdet → Hayri → Meliha → İsmail
 - **Saniye** (stretch 2): Lale gives away her watch (a cost of her own before the finale), putting light out as play
   before the lantern, the helva stirred together in the epilogue, the act-III reunion shiver (it moves to the girl seen
   from the belfry, P-12d). Days 27–38 then pass in one sleep after the clock-change night.
-- **At six the beat board holds 6 shivers but only 7 kinds of cost** (8 if the hidden 51 cards are counted): N-1's
-  "≥ 8 kinds" is met only narrowly. This is the honest price of six; it is why eight stays the target.
+- **At six the beat board holds 6 shivers but only 7 kinds of cost** by the strict rule (STORY_REVIEW §1b: what is
+  lost · who bears it). **N-1 asks for 8: at six it fails.** The 51 hidden cards are a kindness, not a cost, and are
+  not counted. The director chooses one: **sign P-16** (Lale's unpaid leave of 1 Nov becomes a costed beat — her wage;
+  one prop, a line already written, ≈ 1 agent-hour — giving 8), or **waive N-1's ≥ 8 at six in writing**. Recommendation:
+  sign P-16. The board drawn at six: `previews/story/beat_board_six.png`.
+- **The last third at six has no new play.** Saniye's household was its only new rule (light for one half, darkness
+  for the other; putting light out as play). Without her, days 27–38 pass in one sleep and the last third (≈ 60 min:
+  the clock-change night, day 39, day 40) rests on the Street of Four Hours, the town lighting its own lamps, the last
+  run and the finale's two held inputs. This is in the owner's line.
 - **The dark households** (3 + 10, 11, and at six also 6 and 1): live on the street all game, their routines run, their
   karaltılar stand at their windows every night, their numerals stay dark on the tower; their promises are paid
   without healing (P-11). At six, five of twelve numerals stay dark: "some people do not heal in forty days" becomes

@@ -115,6 +115,60 @@ class TestCanon(unittest.TestCase):
         finally:
             shutil.rmtree(tmp)
 
+    def test_review_plants_each_caught(self):
+        """The ten contradictions of the 2026-11-28 review, each on its own, each caught by the kind named."""
+        for rel, line, kind in cc.PLANTS:
+            if line.startswith('**Who.**'):           # a dossier age needs its header
+                line = '## 4 · Rahmi Usta — the baker · 04:00 / 16:00\n' + line
+            tmp = make_tree({rel: line})
+            try:
+                _, rep, _ = cc.run(tmp, CANON, with_sky=False)
+                got = {it['kind'] for it in rep.items if it['severity'] == 'error' and it['file'] == rel}
+                self.assertIn(kind, got, '%r: got %s' % (line, got))
+            finally:
+                shutil.rmtree(tmp)
+
+    def test_controls_silent(self):
+        tmp = make_tree({'docs/design/CONTROL.md': '\n'.join(cc.CONTROLS)})
+        try:
+            _, rep, _ = cc.run(tmp, CANON, with_sky=False)
+            self.assertEqual([(it['line'], it['message']) for it in rep.items], [])
+        finally:
+            shutil.rmtree(tmp)
+
+    def test_calendar_state_rows_are_relabelled_never_moved(self):
+        tmp = make_tree({'docs/design/S.md': '| **Ramazan** | Fri 15 – Sat 30 Oct (11–26) | the drum |'})
+        try:
+            _, rep, _ = cc.run(tmp, CANON, with_sky=False)
+            fixes = [it['fix'] for it in rep.items if it['kind'] == 'day-count']
+            self.assertTrue(fixes)
+            for f in fixes:
+                self.assertIn('re-label only', f)
+                self.assertNotIn('move it to', f)
+        finally:
+            shutil.rmtree(tmp)
+
+    def test_canon_acts_follow_the_calendar(self):
+        acts = {a['id']: a for a in self.canon['acts']}
+        self.assertEqual(acts['II']['first'], self.canon['calendar']['ramadan']['start'])
+        self.assertEqual(cc.D(acts['I']['last']) + cc.timedelta(days=1), cc.D(acts['II']['first']))
+        self.assertEqual(acts['III']['name_tr'], 'Saatler Geri')
+
+    def test_households_in_canon(self):
+        nums = [h['numeral'] for h in self.canon['households'] if h.get('numeral')]
+        self.assertEqual(sorted(nums), list(range(1, 13)))
+        titles = {h['id']: h['title'] for h in self.canon['households']}
+        self.assertEqual(titles['sabri'], 'Sabri Efendi')
+        self.assertEqual(titles['rahmi'], 'Rahmi Usta')
+
+    def test_name_discussion_is_not_a_title_error(self):
+        tmp = make_tree({'docs/design/N.md': '- **The name:** the task brief says "Sabri Usta"; the bible insists on **Sabri Efendi**.'})
+        try:
+            _, rep, _ = cc.run(tmp, CANON, with_sky=False)
+            self.assertEqual([it for it in rep.items if it['kind'] == 'title'], [])
+        finally:
+            shutil.rmtree(tmp)
+
     def test_full_run_under_30_s(self):
         t0 = time.time()
         _, rep, n = cc.run(REPO, CANON)

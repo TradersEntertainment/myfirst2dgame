@@ -9,7 +9,7 @@ Nothing was moved or deleted to make this file.*
 - **Tripo: 80 çağrı** (4 set). 68 dosya bu depoda ve git'te; **12 dosya yalnızca sizin PC'nizde** (`pipeline/_explore/lale_round1/_big/`,
   git'e alınmıyor): Lale'nin beş adayının (a, c, d, e, g) ilk modelleri ve iskeletli halleri, iki fener başı denemesi.
   **İndirme bağlantıları 28 Kasım 2026 akşamı (~20:30 UTC) sona eriyor.** PC'deki yardımcı bu klasörü bir sonraki turda
-  ilk iş olarak güvenli bir yere kopyalamalı (`m0_pc_round.md` §0). Tripo Studio geçmişi de kopya tutar; yine de güvenmeyin.
+  ilk iş olarak güvenli bir yere kopyalamalı (`m0a_archive_pc_round.md` §0). Tripo Studio geçmişi de kopya tutar; yine de güvenmeyin.
 - **ElevenLabs: 110 ses kimliği, 134 dosya** (müzik 11, ortam 23, döngü 11, efekt 65 kimlik / 89 dosya; manifeste göre). İşlenmiş dosyalar git'te. **Ham indirmeler
   kayboldu** (`/tmp/sunturn-audio/` makine yeniden başlayınca silindi); gerekirse ElevenLabs geçmişinden yeniden indirilir.
 - **Tohum (seed):** hiçbir üretimde verilmedi; sunucu rastgele seçti. Aynı istem aynı modeli yeniden vermez.

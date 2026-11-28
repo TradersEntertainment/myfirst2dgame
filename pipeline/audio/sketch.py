@@ -168,7 +168,7 @@ def syn_drips(dur, seed, rate=0.45):
     return x
 
 
-def syn_bakery(dur, seed, mixer_on=(0.0, 31.0), slaps=None, peel=None, door=None):
+def syn_bakery(dur, seed, mixer_on=(0.0, 31.0), slaps=None, peel=None, door=None, peel_gain=1.0):
     """Behind steamed glass: a dough mixer's motor and bowl, hand slaps of dough on the trough, the peel on the
     oven floor, the oven door. The glass is a low-pass and a level drop applied by the timeline (depth/lowpass)."""
     n = int(dur * SR)
@@ -191,7 +191,7 @@ def syn_bakery(dur, seed, mixer_on=(0.0, 31.0), slaps=None, peel=None, door=None
     if peel is not None:
         m = int(1.1 * SR)
         tt = np.arange(m) / SR
-        s = bp(r.standard_normal(m), 900, 3500) * np.sin(np.pi * tt / 1.1) ** 0.7 * 0.35
+        s = bp(r.standard_normal(m), 900, 3500) * np.sin(np.pi * tt / 1.1) ** 0.7 * 0.35 * peel_gain
         i = int(peel * SR)
         x[i:i + m] += s[: n - i]
     if door is not None:
@@ -284,7 +284,7 @@ SYNTH = {
     "leaves": lambda p, d: syn_leaves(d, p.get("seed", 2), syn_wind(d, p.get("gust_seed", 1), p.get("gust_rate", 0.07))[1]),
     "wires": lambda p, d: syn_wires(d, p.get("seed", 3), syn_wind(d, p.get("gust_seed", 1), p.get("gust_rate", 0.07))[1]),
     "drips": lambda p, d: syn_drips(d, p.get("seed", 4), p.get("rate", 0.45)),
-    "bakery": lambda p, d: syn_bakery(d, p.get("seed", 5), tuple(p.get("mixer_on", (0, 31))), p.get("slaps"), p.get("peel"), p.get("door")),
+    "bakery": lambda p, d: syn_bakery(d, p.get("seed", 5), tuple(p.get("mixer_on", (0, 31))), p.get("slaps"), p.get("peel"), p.get("door"), p.get("peel_gain", 1.0)),
     "dog": lambda p, d: syn_dog(d, p.get("seed", 6), p["barks"]),
     "crepe_steps": lambda p, d: syn_crepe_steps(d, p.get("seed", 7), p["times"], p.get("wet", True), p.get("level", 1.0)),
     "cloth": lambda p, d: syn_cloth(d, p.get("seed", 8), p["t0"], p.get("length", 0.7), p.get("level", 1.0)),
@@ -388,6 +388,48 @@ def manifest_status():
     return st
 
 
+def band_frames_db(mix, lo=300.0, hi=6000.0, win=0.05, hop=0.01):
+    """Level (dB) of the 300-6000 Hz band of the mono mix in 50 ms frames every 10 ms."""
+    x = bp(mix.mean(1) if mix.ndim == 2 else mix, lo, hi, 4)
+    w, h = int(win * SR), int(hop * SR)
+    p = np.convolve(x ** 2, np.ones(w) / w, mode="valid")[::h]
+    return 20 * np.log10(np.sqrt(p) + 1e-12), hop
+
+
+def prominence(mix, named, dur, seed=5, need_db=6.0):
+    """Each named event's peak band level (within -0.05..+win s of its time, win 0.35 s unless the event says) above the median band level of the
+    six seconds around it, the event's own 0.9 s excluded. The same statistic at 400 random times gives the bed's
+    own spread, so a pass means the event stands out of the bed and not merely of a quiet moment."""
+    L, hop = band_frames_db(mix)
+    def stat(t, win=0.35):
+        i0, i1 = int(max(0, t - 0.05) / hop), int(min(dur, t + win) / hop) + 1
+        a0, a1 = int(max(0, t - 3.0) / hop), int(min(dur, t + 3.0) / hop)
+        ctx = np.r_[L[a0:max(a0, i0 - 25)], L[min(a1, i1 + 25):a1]]
+        if len(ctx) < 10 or i1 <= i0:
+            return None
+        return float(L[i0:i1].max() - np.median(ctx))
+    rows = []
+    for ev in named:
+        v = stat(float(ev["t"]), float(ev.get("win", 0.35)))  # win: a long event's own length (a 1.1 s peel slide)
+        rows.append({"name": ev["name"], "t": ev["t"], "prominence_db": None if v is None else round(v, 1),
+                     "pass": v is not None and v >= need_db})
+    r = np.random.default_rng(seed)
+    rnd = [v for v in (stat(t) for t in r.uniform(3.5, dur - 3.5, 400)) if v is not None]
+    return {"band_hz": [300, 6000], "need_db": need_db, "events": rows,
+            "random_times_median_db": round(float(np.median(rnd)), 1),
+            "random_times_p90_db": round(float(np.percentile(rnd, 90)), 1),
+            "all_pass": all(x["pass"] for x in rows)}
+
+
+def low_share(mix, f=150.0):
+    """Share of the mix's energy below f Hz (20 Hz up)."""
+    m = mix.mean(1) if mix.ndim == 2 else mix
+    S = np.abs(np.fft.rfft(m)) ** 2
+    fr = np.fft.rfftfreq(len(m), 1 / SR)
+    tot = S[fr >= 20].sum()
+    return round(float(S[(fr >= 20) & (fr < f)].sum() / tot), 3)
+
+
 def render(tl_path):
     tl = json.load(open(tl_path, encoding="utf-8"))
     dur = float(tl["duration"])
@@ -440,6 +482,8 @@ def render(tl_path):
             st, sg = place(seg, pan, ev.get("z", 3.0), lowpass=ev.get("lowpass"))
         if ev.get("highpass"):
             st = hp(st, ev["highpass"])
+        if ev.get("low_shelf"):  # [corner Hz, gain dB]: the part of the signal below the corner scaled by gain
+            st = st + (undb(ev["low_shelf"][1]) - 1.0) * lp(st, ev["low_shelf"][0], 2)
         i = int(t0 * SR)
         dry[i:i + len(st)] += st
         send[i:i + len(st)] += st * ev.get("reverb", sg)
@@ -485,6 +529,12 @@ def render(tl_path):
         m = ffmpeg_r128(wav)
         if abs(m["lufs_i"] - target) < 0.3 and m["true_peak_dbtp"] <= ceiling + 0.3:
             break
+    if AUDIO_ONLY:  # a trial mix: measure only, no video, the official report untouched
+        rep = {"measured_wav": m, "energy_share_below_150hz": low_share(mix),
+               "event_prominence": prominence(mix, tl.get("named_events", []), dur) if tl.get("named_events") else None}
+        json.dump(rep, open(base + "_trial.json", "w"), indent=1, ensure_ascii=False)
+        print(json.dumps(rep))
+        return rep
     # video
     vid = tl.get("image")
     fps = 25
@@ -514,9 +564,12 @@ def render(tl_path):
            "measured_wav": m, "measured_mp4_audio": m_mp4, "target_lufs": target, "ceiling_dbtp": ceiling,
            "sources": used, "events": log, "loudness_png": os.path.relpath(png, REPO),
            "short_term_min_lufs": round(float(st_l.min()), 1), "short_term_max_lufs": round(float(st_l.max()), 1),
+           "energy_share_below_150hz": low_share(mix),
+           "event_prominence": prominence(mix, tl.get("named_events", []), dur) if tl.get("named_events") else None,
            "verdict": "none - measured only; for a human listener (docs/AUDIO_DIRECTION.md §11)"}
     json.dump(rep, open(base + ".json", "w"), indent=1, ensure_ascii=False)
-    print(json.dumps({"wav": m, "mp4": m_mp4, "st_min": rep["short_term_min_lufs"], "st_max": rep["short_term_max_lufs"]}))
+    print(json.dumps({"wav": m, "mp4": m_mp4, "st_min": rep["short_term_min_lufs"], "st_max": rep["short_term_max_lufs"],
+                      "low_share": rep["energy_share_below_150hz"], "prominence": rep["event_prominence"]}))
     return rep
 
 
@@ -563,6 +616,9 @@ def strip(png, ts, vals, log, dur, title, target, marks=None):
     im.save(png)
 
 
+AUDIO_ONLY = "--audio-only" in sys.argv
+
 if __name__ == "__main__":
     for p in sys.argv[1:]:
-        render(p)
+        if not p.startswith("--"):
+            render(p)
