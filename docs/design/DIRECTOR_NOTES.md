@@ -1064,3 +1064,32 @@ renamed or named as old in the helper's Turkish lines.
 - **Rule from today, for `docs/handoff/pc_queue.md`:** a helper that changes a configuration file or the facts
   file says so in the first line of its report, and the director runs `native/mock_compile.sh` on the merge before
   anything else is built on it.
+
+## 32. The first player's verdict: "there is nothing in the game, the jumps are very bad" (2026-11-28, 16:10 UTC)
+
+The owner sent the clean zip to a friend before trying it himself, then wrote: **"sen devam et hiçbir şey yok
+oyunda zıplamalar çok kötü"**. No session record of that play exists on his PC (the helper searched:
+`docs/handoff/pc_runs/2026-11-28/owner_sessions/REPORT.md`), so there are no numbers of those hands, only the
+verdict and our own values. Both halves are accepted as true.
+- **The jump (rulings; the brief is `docs/handoff/briefs/feel_lab_passJ.md`).** Today: run 3.6 m/s; running apex
+  0.95 m in 0.39 s; standing apex 0.50 m; air control 0.4; a hard landing from 1.15 m. It floats and is weak at
+  once, a standing jump is a hop, the air is stiff, the ground is sluggish, and the body snaps between poses.
+  New default: run 4.8 m/s (run-up 0.09 s, stop 9 steps, turn skid 10); running apex 1.10 m at step 33;
+  standing 0.90 m; a tap 0.40 m; fall about 1.6 times the rise; terminal 15 m/s; air control 0.85; light landing
+  2 steps; hard only from about 1.6 m. **The length stays about 2.5 m and what needed the pole still needs it**:
+  the design's idea (a modest jump, height from the pole) stands; the float, the weak standing jump, the stiff
+  air and the sluggish ground go. ACTION's signed numbers yield to hands; its tables are corrected with a dated
+  line. The five blind keys are re-centred on the new default.
+- **The body** (part J-2): poses blend, take-off and landing have weight without costing input time, lean, dust,
+  the camera's landing nudge. Visual only; no digest moves.
+- **"Nothing in the game"** (part J-2): the strip gets one goal made of what it has: light them all. A count, a
+  clock from the first strike, dusk and the two bells when the last lamp lights, the best time of the session.
+  It is still a test rig and says so; but a person who opens it now has something to do and a reason to do it
+  again, and a friend's record will carry their times.
+- **Process.** The work runs in its own working copy (`/home/user/wt/feel-j`, local branch `wt/feel-j`) so that no
+  unfinished code reaches the PC; its work in progress is saved every ten minutes as a patch file on the branch
+  (`docs/handoff/wip/feel_J_wip.patch`: inert). J-1 closes B-025 first. After J-1: gate, merge, PC round J
+  (build, replays, `Hisset.bat`, the friends' zip again); then J-2 the same way.
+- **What I got wrong, for the record:** I let a zip go out whose first thirty seconds I had never watched a
+  stranger play, and I had signed a jump on paper. From now on no build leaves before a stranger's hands have
+  been on it here or on the PC, and "how it feels in the first thirty seconds" is a gate of its own.

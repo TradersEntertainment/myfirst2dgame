@@ -554,6 +554,17 @@ files (`D:\Gundondu_Arsiv\`; their links expire 2026-11-28 ~20:30 UTC), then `m0
   whether he wants a browser version. Linux lint: `native/mock_compile.sh` all passed; B-025's two self-test cases
   still open (no C++ change before they are closed).
 
+- **16:30 UTC: the first player's verdict and the jump pass** (`DIRECTOR_NOTES.md` §32). The owner sent the zip
+  to a friend untried; verdict: "nothing in the game, the jumps are very bad". **Running:** pass J-1 (B-025's
+  repair, then the jump and the run on new numbers) by ONE agent in the working copy `/home/user/wt/feel-j` (local
+  branch `wt/feel-j`, base `91cc586`); brief `docs/handoff/briefs/feel_lab_passJ.md` (it is in that working copy
+  until the merge); its progress file `docs/handoff/reports/feel_lab__J_PROGRESS.md` (there); a background loop
+  saves the work every ten minutes as `docs/handoff/wip/feel_J_wip.patch` on the branch (apply it to `91cc586`
+  with `git apply` if this container is lost). **When J-1 reports:** commit in the working copy, `bash
+  tools/ci/gate.sh --head` there, merge into the main checkout, push, send
+  `docs/handoff/briefs/feel_lab_pc_roundJ.md` to the second helper; then launch J-2 (the body's motion and the
+  goal "light them all") in the same working copy. Ask the owner nothing new; he said "sen devam et".
+
 ## 3. State of the work
 
 ### Finished and verified here
