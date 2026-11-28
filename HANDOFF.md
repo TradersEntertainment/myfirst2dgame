@@ -811,4 +811,9 @@ mechanical stages (lint fixes, format conversion, manifest work); never run two 
   (`make -C native/demo probe_feel`), test, and merge with pass L. Also owed there: a dark plate behind the top-left
   HUD words (the end line is unreadable over the bakery window), and round L's PC brief rewritten for the silent
   path. Owed on the PC when he is away: one on-screen / off-screen pair, the frame rate. No zip was made.
+- **Late on 28 Nov: PASS M IS WRITTEN, NOT STARTED** (`docs/handoff/briefs/feel_lab_passM_breath.md`,
+  `DIRECTOR_NOTES.md` §43): the breath, the vault, the ember ribbon, in three stages (rules, spectacle with the
+  blind jury of 8, verifier with a silent-path PC brief). It starts only after pass L is merged, in the same
+  working copy. Pass L's workflow (`sunturn-living-body`) was in its second round at this point; the backup
+  loop was restarted (snapshots 23 to 34).
 

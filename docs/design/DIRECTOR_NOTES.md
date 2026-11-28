@@ -1346,3 +1346,32 @@ directions sheet again (labelled as a target picture), he wrote: **"ters lale gÃ
 - **A fault found by the helper:** at the goal's end the line "Hepsi yandÄ±" sits over the bakery's bright window
   and cannot be read. Ruled: the words at the top left get the same dark plate the key legend already has.
 
+
+## 43. Pass M is written: "Tek Nefes" as the answer to "showy ways forward" (2026-11-28, late)
+
+Brief: `docs/handoff/briefs/feel_lab_passM_breath.md`. Written while pass L's jury was still running, so that the
+next engineer starts the hour L is merged. What I ruled in it:
+- **What is built now of ACTION's phase C:** the breath (A7.1 to A7.6, A7.10, A7.12) as `Core/st_breath`, the
+  vault (A4) with its 3.0 m gap on the way to no lamp, the ember ribbon, the breath in her body, the camera's
+  signed numbers, the place's answers, the iron phrase as synthesised one-shots.
+- **What waits (a pass N):** sockets, the awning arms, hush volumes (they come with the first real anchor), the
+  "his round" line and its door. **The hook (A5) is my candidate for the pass after M**: the owner asks for showy
+  ways of moving forward, and the design holds it back only "if the verbs go stale".
+- **Two additions of mine, both inside the game's own rule:**
+  1. every mote of the ribbon keeps the hour of the flame that shed it, so a breath in which she takes another
+     lamp's hour leaves a ribbon of two colours: the chain's history drawn in the air;
+  2. when a breath of three links or more ends, the lamps she lit in it swell once in the order she lit them
+     (A7.9's "the hour voices of everything she lit come in together", made visible; A7.10's "the lit chain is
+     the record").
+- **Nothing is counted on the screen** (A7.10 holds): no number, no meter, no grade word. A perfect plant or
+  vault is shown by the pole's bend and a burst of sparks.
+- **Three stages in one working copy:** the rules (records made again where a rule moved them, plus a fourth
+  record, the showpiece: a beginner's breath, the vault and the upper route, a long line of eight links, sixteen
+  if the strip allows), then the spectacle (visual only, one switch Off / On so the same record draws both ways),
+  then the verifier with a PC brief for the silent path.
+- **The gate is the owner's:** three fresh blind viewers on Off and On sheets drawn as the screen over the dusk
+  street; a mean of 8 on "exciting to watch" and "want to go on watching", nobody under 7, and two of three able
+  to say what the glowing trail is for. Three rounds at most; if it does not reach 8, it is not called passed.
+- **Order after L:** PC round L with the one cook and the friends' zip first (he and his friends have waited for
+  a build with a living figure); pass M in the working copy while the PC works. The strip's stone and the
+  generated posts follow M unless the usage allows an artist beside the engineer.
