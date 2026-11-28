@@ -574,3 +574,48 @@ and scene:**
 director's task list (project names and results in Turkish). No answer shows a trace of it, but it is not blind. From
 now on: a viewer opens at most eight files, and the director's task list holds no names, results or expectations
 (cleaned today; the state lives in HANDOFF.md and these notes).
+
+## 19. The play books are in: what every evening and morning asks of the hands (2026-11-28)
+
+Package `play-content-books` (`docs/design/{EVENINGS,MORNINGS,SEAMS,RULE_LOAD,DEDUCTION}.md`, `docs/design/requests.md`,
+checkers in `pipeline/design/`, two blind rounds filed in `previews/design/blind/`; report
+`docs/handoff/reports/quality__play-content-books.md`). Thirty-nine agents; strangers read paper puzzles, reunions and
+evenings twice. **What strangers confirmed:** the baker's morning puzzle is read, not eliminated (5/5); the widow's
+replacement puzzle *Öbür Yarı* is read (5/5) but surprises nobody (2 of 5 from every reader: "close to a lookup");
+the nine reunion acts are told apart by everyone after the rework; no evening is called a repeat by three readers;
+the last evenings bring new play (5/5); the hour of the baker and of the widow can be deduced without the crown
+numerals (5/5 each), the grocer's cannot (1/5: the school bell's hour is nowhere in the town). **What the checkers
+found:** İsmail's vertical seam as signed does not exist (the two flames are 5.23 m apart, their reaches cover 5.00 m).
+**Signed, each as recommended in `requests.md`:**
+- **D-0** one sitting is one dated day, its morning and its evening on the same street, ending on the cot; the date
+  moves only by sleep (about fifteen sittings of 10 to 45 minutes at six households).
+- **D-1** the grain of "the right hour" is the numeral's cell (the blind round passed both grains and did not tell
+  them apart; the memo's reasons carry it). What that round did measure goes to the dial's design: the hand's tip must
+  never be covered and the hours must not need counting from twelve.
+- **D-2, D-3** from the night the clocks go back the dark households' figures walk too and cannot be lifted; on
+  Thursday 4 November the power is out and only flames light the iron. This is the last third's new play at six.
+- **D-4** in the first twelve days of November the girl can be held from the bus stop by morning light the player
+  left burning: unannounced, optional, fenced from 13 Nov 17:17. Whoever discovers it will have held her before they
+  let her go.
+- **D-5** the wrong hour's extra reach is cut (the body never grows: §14.5). **D-6** noon and midnight both stay at
+  six; if one must go, noon. **D-8** the generalised `availability` gate: every Saatli morning latch reads a person's
+  local hour, so the pattern is accepted and proven by the chapter's solution instead of the static rule.
+- **D-7** İsmail's seam: the landing lamp's port moves to (44.4, 6.9), the threshold anchor to the half-landing
+  (44.0, 3.4), and a threshold is tested at chest height (R20.1). The HOUSEHOLDS owner writes it in; the seam table
+  turns green with it.
+- **D-9** eleven reunions, not thirteen. **D-10, D-15** *Feride's Lamps* loses its star and stays a walk-and-look
+  beat; *Öbür Yarı* takes the star as the weakest in the ledger: its other lap is taught on an earlier morning so that
+  the puzzle's own page does not say it, and its surprise is judged again at the slice's playtest; no third attempt on
+  paper. **D-11, D-12** the fifth evening folds into the sixth, the outage evening leaves his round dark, and the
+  reworked acts stand (Hayri draws his own last bolt; Meliha's chest is held open and she takes the dress herself;
+  Hilmi's dice are thrown); the "place an object" family is at its limit: no more of it. **D-14** one in-world clue
+  fixes the school's hour for the grocer's trail, and no clue may lean on what a player knows from outside the town.
+- **D-13, signed only as a ceiling, not as a comfort:** at most twenty reasoning rules are held at once, with five
+  families taught as one rule each. The number was set where the design already stood; the slice's playtest measures
+  what players really hold, and the cut list of RULE_LOAD applies the day they do not.
+**Not solved, and the first worry of the action half:** iron is 13 to 26 % of an evening's minutes and only two of
+twelve evenings reach the 25 % target. "It looks like an action game and plays like an errand" is still true on
+paper. Paper cannot fix it: the next step is the body and the pole in the owner's hands (the feel lab's phases B to E
+in the core, then the greybox evening lane, `evening-lane`), measured with the dead-time meter. Those are scheduled
+ahead of every further book. Core requests RQ-1 to RQ-16 go to the core's next packages (M3b: `day`, `side`, the
+town's persistence, the availability gate, the solver's parity for the town).

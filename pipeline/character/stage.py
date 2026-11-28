@@ -1389,7 +1389,8 @@ def hair_colour_at(F, p_rest, radius=0.035):
             co = co.reshape(-1, 3)
             mw = np.array(Ti @ o.matrix_world)
             co = co @ mw[:3, :3].T + mw[:3, 3]
-            near = np.linalg.norm(co - np.asarray(p_rest, dtype=float), axis=1) < radius
+            dist = np.linalg.norm(co - np.asarray(p_rest, dtype=float), axis=1)
+            near = dist < max(radius, float(dist.min()) + 0.015)        # the surface nearest the point, wherever it is
             if not near.any():
                 continue
             lv = np.empty(len(me.loops), dtype=np.int32)

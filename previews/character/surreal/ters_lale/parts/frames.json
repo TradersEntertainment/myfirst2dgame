@@ -7,16 +7,14 @@
  "device": "CPU",
  "quality_mul": 1.0,
  "files": {
-  "F7": "/home/user/myfirst2dgame/previews/character/surreal/ters_lale/F7_silhouettes.png"
+  "F4": "/home/user/myfirst2dgame/previews/character/surreal/ters_lale/F4_cover.jpg"
  },
  "sheet": "/home/user/myfirst2dgame/previews/character/surreal/ters_lale/sheet.jpg",
  "render_s": {
-  "F7": 14.5
+  "F4": 76.7
  },
- "total_s": 16.0,
- "measured": {
-  "silhouette_stand_body_px": 190.8
- },
+ "total_s": 77.8,
+ "measured": {},
  "joint_notes": {
   "stand": [],
   "run": [],
@@ -27,16 +25,20 @@
  },
  "log": [
   "F1: figure 1.632 m tall = 190.9 px of 1080",
-  "rendered F1.png 960x540 10 spp in 40.6 s",
-  "F1 done in 41.2 s (render 40.6 s)",
-  "all frames in 41.3 s (draft)",
-  "F7: standing body 1.632 m = 190.8 px at 116.9 px/m (props such as the pole left out)",
-  "rendered F7_stand.png 374x292 2 spp in 2.8 s",
-  "rendered F7_run.png 374x292 2 spp in 2.8 s",
-  "rendered F7_jump.png 374x292 2 spp in 2.9 s",
-  "rendered F7_strike.png 374x292 2 spp in 2.8 s",
-  "rendered F7_kneel.png 374x292 2 spp in 3.0 s",
-  "F7 done in 15.8 s (render 14.5 s)",
-  "all frames in 16.0 s (draft)"
+  "rendered F1.png 960x540 10 spp in 39.1 s",
+  "F1 done in 39.8 s (render 39.1 s)",
+  "all frames in 40.1 s (draft)",
+  "F2: figure 1.599 m tall = 187.0 px of 1080",
+  "rendered F2.png 960x540 10 spp in 34.3 s",
+  "F2 done in 34.7 s (render 34.3 s)",
+  "all frames in 35.0 s (draft)",
+  "F3: figure 1.632 m tall = 190.9 px of 1080",
+  "rendered F3.png 960x540 10 spp in 34.5 s",
+  "F3 done in 35.0 s (render 34.5 s)",
+  "all frames in 35.4 s (draft)",
+  "F4: flame at 58%, 72%; head at 60%, 34% of the frame",
+  "rendered F4.png 640x800 16 spp in 76.7 s",
+  "F4 done in 77.5 s (render 76.7 s)",
+  "all frames in 77.8 s (draft)"
  ]
 }

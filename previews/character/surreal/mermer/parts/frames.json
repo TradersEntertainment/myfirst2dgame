@@ -12,10 +12,10 @@
  },
  "sheet": "/home/user/myfirst2dgame/previews/character/surreal/mermer/sheet.jpg",
  "render_s": {
-  "F5": 42.4,
-  "F6": 31.7
+  "F5": 43.9,
+  "F6": 31.8
  },
- "total_s": 76.1,
+ "total_s": 78.7,
  "measured": {},
  "joint_notes": {
   "stand": [],
@@ -26,14 +26,14 @@
   "turn": []
  },
  "log": [
-  "rendered F5_front.png 240x540 8 spp in 10.0 s",
-  "rendered F5_side.png 240x540 8 spp in 10.4 s",
-  "rendered F5_back.png 240x540 8 spp in 11.2 s",
-  "rendered F5_three-quarter.png 240x540 8 spp in 10.8 s",
-  "F5 done in 43.0 s (render 42.4 s)",
-  "rendered F6_plain.png 384x432 12 spp in 15.0 s",
-  "rendered F6_flame.png 384x432 12 spp in 16.7 s",
-  "F6 done in 32.9 s (render 31.7 s)",
-  "all frames in 76.1 s (draft)"
+  "rendered F5_front.png 240x540 8 spp in 10.4 s",
+  "rendered F5_side.png 240x540 8 spp in 9.7 s",
+  "rendered F5_back.png 240x540 8 spp in 11.0 s",
+  "rendered F5_three-quarter.png 240x540 8 spp in 12.8 s",
+  "F5 done in 44.9 s (render 43.9 s)",
+  "rendered F6_plain.png 384x432 12 spp in 16.0 s",
+  "rendered F6_flame.png 384x432 12 spp in 15.8 s",
+  "F6 done in 33.4 s (render 31.8 s)",
+  "all frames in 78.7 s (draft)"
  ]
 }

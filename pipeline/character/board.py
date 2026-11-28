@@ -815,23 +815,34 @@ def section_numbers(S):
         mask ^= np.asarray(im, dtype=bool)
     solid = float(mask.sum()) / ppm ** 2 * 1e4
     hull = float(ConvexHull(allp).volume) * 1e4
-    r = 12
-    yy, xx = np.mgrid[-r:r + 1, -r:r + 1]
-    disk = (xx * xx + yy * yy) <= r * r
-    lab, n = ndimage.label(ndimage.binary_erosion(mask, structure=disk))
-    legs, grown = [], np.zeros_like(mask)
-    for i in range(1, n + 1):
-        m = lab == i
-        a = float(m.sum()) / ppm ** 2 * 1e4
-        ys, xs = np.nonzero(m)
-        bw, bh = xs.max() - xs.min() + 1, ys.max() - ys.min() + 1
-        compact = (m.sum() / float(bw * bh)) >= 0.55 and max(bw, bh) / float(min(bw, bh)) <= 1.9
-        if a >= 25.0 and compact:
-            full = ndimage.binary_dilation(m, structure=disk) & mask
-            legs.append({'area_cm2': round(float(full.sum()) / ppm ** 2 * 1e4, 1),
-                         'centre_m': [round(x0 + xs.mean() / ppm, 3), round(y1 - ys.mean() / ppm, 3)], '_m': m, '_full': full})
-            grown |= full
-    cloth = float((mask & ~ndimage.binary_dilation(grown, structure=disk)).sum()) / ppm ** 2 * 1e4 if legs else 0.0
+
+    def cores(r):
+        """Compact thick cores left when r mm is taken off every surface, each grown back to its lobe."""
+        yy, xx = np.mgrid[-r:r + 1, -r:r + 1]
+        disk = (xx * xx + yy * yy) <= r * r
+        lab, n = ndimage.label(ndimage.binary_erosion(mask, structure=disk))
+        found, grown = [], np.zeros_like(mask)
+        for i in range(1, n + 1):
+            m = lab == i
+            ys, xs = np.nonzero(m)
+            bw, bh = xs.max() - xs.min() + 1, ys.max() - ys.min() + 1
+            compact = (m.sum() / float(bw * bh)) >= 0.55 and max(bw, bh) / float(min(bw, bh)) <= 1.9
+            if float(m.sum()) / ppm ** 2 * 1e4 >= (25.0 if r <= 12 else 12.0) and compact:
+                full = ndimage.binary_dilation(m, structure=disk) & mask
+                found.append({'area_cm2': round(float(full.sum()) / ppm ** 2 * 1e4, 1),
+                              'centre_m': [round(x0 + xs.mean() / ppm, 3), round(y1 - ys.mean() / ppm, 3)], '_m': m})
+                grown |= full
+        return found, grown
+
+    # legs under a thin coat come apart at 12 mm; legs joined by a thick band of coat need more taken off
+    legs, grown, used = [], np.zeros_like(mask), 12
+    for r in (12, 25, 35):
+        f, g = cores(r)
+        if r == 12 or len(f) >= 2:
+            legs, grown, used = f, g, r
+        if len(f) >= 2:
+            break
+    cloth = float((mask & ~grown).sum()) / ppm ** 2 * 1e4 if legs else 0.0
     gaps = []
     for lg in legs:                                             # straight back from each leg: air, then cloth?
         ys, xs = np.nonzero(lg['_m'])
@@ -847,17 +858,26 @@ def section_numbers(S):
         gaps.append(round(air / ppm * 100, 1) if rr >= 0 else None)   # None: nothing behind the leg at all
     for lg in legs:
         lg.pop('_m')
-        lg.pop('_full')
+    sheet = float(sum(c['length_m'] for c in loops if not c['closed']))
     rec.update({'solid_cm2': round(solid, 1), 'outline_hull_cm2': round(hull, 1), 'air_share_in_outline': round(1.0 - solid / max(hull, 1e-6), 3),
-                'legs': len(legs), 'leg_cores': legs, 'cloth_outside_legs_cm2': round(cloth, 1), 'air_behind_legs_cm': gaps})
+                'legs': len(legs), 'leg_cores': legs, 'cores_found_after_mm': used, 'cloth_outside_legs_cm2': round(cloth, 1),
+                'air_behind_legs_cm': gaps, 'open_sheet_m': round(sheet, 2)})
     air_ok = [g for g in gaps if g is not None and g >= 0.5]
-    if len(legs) >= 2 and cloth >= 15.0 and rec['loops_closed'] >= 3 and len(air_ok) >= 2:
+    if len(legs) >= 2 and cloth < 15.0 and sheet >= 0.30:
+        tr = 'iki bacak ve kalınlıksız, tek katlı bir palto yüzeyi: boşluğu gözle bakın'
+        en = 'two legs and a coat that is a single sheet with no thickness: judge the gap by eye'
+        ok = False
+    elif len(legs) >= 2 and cloth >= 15.0 and rec['loops_closed'] >= 3 and len(air_ok) >= 2:
         tr = 'iki bacak ve ayrı bir palto kabuğu; arkada %s cm hava' % ' / '.join(str(g).replace('.', ',') for g in gaps)
         en = 'two legs and a separate coat shell; %s cm of air behind them' % ' / '.join(str(g) for g in gaps)
         ok = True
     elif len(legs) >= 2 and cloth >= 15.0:
-        tr = 'iki bacak seçiliyor, ama palto bacaklara kaynak (tek yüzey); arkada hava: %s cm' % ' / '.join('yok' if g is None else str(g).replace('.', ',') for g in gaps)
-        en = 'two legs can be told, but the coat is welded to them (one surface); air behind: %s cm' % ' / '.join('none' if g is None else str(g) for g in gaps)
+        if air_ok:
+            tr = 'iki bacak seçiliyor, ama palto bacaklara kaynak (tek yüzey); arkada hava: %s cm' % ' / '.join('yok' if g is None else str(g).replace('.', ',') for g in gaps)
+            en = 'two legs can be told, but the coat is welded to them (one surface); air behind: %s cm' % ' / '.join('none' if g is None else str(g) for g in gaps)
+        else:
+            tr = 'iki bacak seçiliyor, ama palto bacaklara kaynak (tek yüzey); bacakların arkasında hava yok'
+            en = 'two legs can be told, but the coat is welded to them (one surface); no air behind the legs'
         ok = False
     elif len(legs) >= 2:
         tr = 'iki bacak; bu yükseklikte palto yok'
@@ -870,7 +890,7 @@ def section_numbers(S):
     else:
         tr, en, ok = 'kesit okunamadı', 'the section could not be read', False
     rec.update({'verdict_tr': tr, 'verdict_en': en, 'gate_two_legs_and_gap': ok,
-                'method': 'closed cut lines filled even-odd at 1 mm; legs = compact cores left after 12 mm is taken off every surface'})
+                'method': 'closed cut lines filled even-odd at 1 mm; legs = compact cores left after 12 mm (or, if they do not come apart, 25 or 35 mm) is taken off every surface'})
     return rec
 
 

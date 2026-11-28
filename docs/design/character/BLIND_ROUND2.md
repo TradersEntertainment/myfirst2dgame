@@ -190,7 +190,7 @@ All in `previews/character/<id>/parts/parts.json`, and drawn on `previews/charac
 | 5 nape | `detail_ense.jpg`, `turn_135.jpg`, `turn_180.jpg` | by eye: the hair ends clean above the collar, ≥ 2 cm of bare neck, the knot at the low occiput and clear of the collar. Not measured yet. |
 | 6 legs | `section.gate_two_legs_and_gap`, `section.air_behind_legs_cm`, `section.verdict_tr`; `leg_weights.stats.share_over_0.9`; `section_midthigh.jpg`; the run pose `pose_p3_kosu.jpg`; `turn_180.jpg` for the vent | the section shows two legs and a separate coat shell with air behind; after the strip-and-reweight no skirt vertex has more than 0.3 leg weight (the share at ≥ 0.9 is what the auto-rig gave: round 1 was 76–93 %); the knee shows in the run; the vent shows from behind. The hem's height is read on `turn_000.jpg` against the board's 0.5 m line: not measured yet. |
 | 9 skin, eyes, coat | the judge kit's wax meter on `portrait.jpg` (QUALITY_BAR CH-5); `palette.swatches` (skin C ≤ 0.07, hue 60–80); `face_000.jpg`; `turn_000.jpg` | by the meter and the swatches; one row of buttons by eye |
-| 1, the frame itself | `world.night.standins` = both; `world.night.figure_px_tall` ≈ 194; `sil_standing.added_px`, `.behind_px` | the gate frame carries both shapes; the loop stands ≥ 8 px behind the bare outline at 117 px/m |
+| 1, the frame itself | `world.night.standins` = both; `world.night.figure_px_tall` ≈ 194; `sil_standing.added_px`, `.behind_px` | the gate frame carries both shapes. The studio's own check, not a design gate: the loop shows in the side silhouette at 117 px/m (12–13 px behind the bare outline on the figures tried so far; under about 6 px it would be lost) |
 
 ## 6. Running it with agents
 

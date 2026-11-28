@@ -232,6 +232,17 @@ class TestSectionReading(unittest.TestCase):
         self.assertEqual(r['legs'], 2)
         self.assertGreaterEqual(r['cloth_outside_legs_cm2'], 15.0)
 
+    def test_two_lobes_joined_by_a_band_of_coat(self):
+        # what a round-2 text model gave: two legs, the coat's back a thick band between them, one surface
+        dumbbell = np.array([[-0.17, -0.07], [-0.03, -0.07], [-0.03, 0.03], [0.03, 0.03], [0.03, -0.07], [0.17, -0.07],
+                             [0.17, 0.07], [-0.17, 0.07], [-0.17, -0.07]])
+        r = board.section_numbers(segments(dumbbell))
+        self.assertEqual(r['legs'], 2)
+        self.assertGreater(r['cores_found_after_mm'], 12)
+        self.assertFalse(r['gate_two_legs_and_gap'])
+        self.assertIn('welded', r['verdict_en'])
+        self.assertEqual(r['air_behind_legs_cm'], [None, None])            # nothing but the outside behind the legs
+
     def test_nothing_to_read(self):
         r = board.section_numbers({'seg': np.zeros((0, 2, 2)), 'normal': np.zeros((0, 2)), 'w': np.zeros((0, 2)), 'z': 0.6})
         self.assertFalse(r['gate_two_legs_and_gap'])

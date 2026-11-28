@@ -156,6 +156,8 @@ Amber against pale gold was flagged close by 4/5 (judge `ux bands` to add that p
 
 ## Decisions for the director (each with the recommendation)
 
+**Signed by the director, 2026-11-28 (DIRECTOR_NOTES §19): every row below as recommended; D-13 as a ceiling to be measured at the slice's playtest, D-15 with the other lap taught on an earlier morning.**
+
 | # | Decision | Recommendation |
 |---|---|---|
 | D-0 | the unit of play (RQ-1) | one dated day per sitting |

@@ -78,6 +78,10 @@ struct Segment {
     float g_down = 9.81f;
     float hit_t = -1.0f;
     int hit_steps = 0;
+    bool turn = false;      // lale-body scratch: yaw=Y1,T0,T1 turns the facing to Y1 between T0 and T1 (smoothstep)
+    float yaw1 = 0.0f;
+    float yaw_t0 = 0.0f;
+    float yaw_t1 = 0.0f;
 };
 
 bool parse_floats(std::string_view s, char sep, std::vector<float>& out) {
@@ -161,6 +165,14 @@ bool parse_script(const std::string& text, std::vector<Segment>& segs, std::stri
                     s.g_up = v[1];
                     s.g_down = v[2];
                 }
+            } else if (key == "yaw") {
+                ok = parse_floats(val, ',', v) && v.size() == 3 && v[2] > v[1];
+                if (ok) {
+                    s.turn = true;
+                    s.yaw1 = v[0];
+                    s.yaw_t0 = v[1];
+                    s.yaw_t1 = v[2];
+                }
             } else if (key == "hitstop") {
                 ok = parse_floats(val, ',', v) && v.size() == 2;
                 if (ok) {
@@ -212,6 +224,7 @@ int main(int argc, char** argv) {
     float drag = 0.0f;
     bool on_twos = false;
     st::Vec3 wind_field;
+    float gust = 0.0f;   // lale-body scratch: wind(t) = wind_field * (1 + gust * g(t)), g a fixed two-sine gust in [-1, 1]
     for (int i = 1; i < argc; ++i) {
         const std::string_view a = argv[i];
         if (a == "--on-twos") {
@@ -240,6 +253,8 @@ int main(int argc, char** argv) {
             ok = st::parse_float(v, x0);
         } else if (a == "--drag") {
             ok = st::parse_float(v, drag);
+        } else if (a == "--gust") {
+            ok = st::parse_float(v, gust);
         } else if (a == "--wind") {
             std::vector<float> f;
             ok = parse_floats(v, ',', f) && f.size() == 3;
@@ -350,6 +365,8 @@ int main(int argc, char** argv) {
     std::vector<st::Xform> jw;
     std::vector<st::Xform> jl;
     float prev_vx = 0.0f;
+    float yaw_now = yaw;
+    float yaw_from = yaw;
     for (std::int32_t f = 0; f < frames; ++f) {
         const float t = static_cast<float>(f) * dt;
         const Segment* seg = &segs[seg_i];
@@ -371,6 +388,7 @@ int main(int argc, char** argv) {
                 seg_t = 0.0f;
                 p.play(seg->clip, seg->fade, 1.0f);
                 hit_done = false;
+                yaw_from = yaw_now;
                 if (seg->arc) {
                     airborne = true;
                     vy = seg->vy0;
@@ -402,10 +420,16 @@ int main(int argc, char** argv) {
                     airborne = false;
                 }
             }
-            const bool can_sync = seg->sync == 1 || (seg->sync == -1 && vx > 0.05f);
-            p.set_root_yaw(forward * x + st::Vec3{0.0f, y, 0.0f}, yaw);
+            const bool can_sync = seg->sync == 1 || (seg->sync == -1 && std::fabs(vx) > 0.05f);
+            if (seg->turn) {
+                float u = (seg_t - seg->yaw_t0) / (seg->yaw_t1 - seg->yaw_t0);
+                u = u < 0.0f ? 0.0f : (u > 1.0f ? 1.0f : u);
+                u = u * u * (3.0f - 2.0f * u);
+                yaw_now = yaw_from + (seg->yaw1 - yaw_from) * u;
+            }
+            p.set_root_yaw(forward * x + st::Vec3{0.0f, y, 0.0f}, yaw_now);
             if (can_sync) {
-                p.sync_speed(vx);
+                p.sync_speed(std::fabs(vx));
             } else {
                 p.set_speed(1.0f);
             }
@@ -413,7 +437,9 @@ int main(int argc, char** argv) {
             prev_vx = vx;
             p.set_lean(accel / seg->lean_k);
             const st::Vec3 vel = forward * vx + st::Vec3{0.0f, vy, 0.0f};
-            wind_used = wind_field - vel * drag;
+            const float tw = t;
+            const float g = 0.6f * std::sin(6.2831853f * 0.35f * tw) + 0.4f * std::sin(6.2831853f * 1.1f * tw + 1.3f);
+            wind_used = wind_field * (1.0f + gust * g) - vel * drag;
             p.update(step, wind_used);
             if (seg->hit_steps > 0 && !hit_done && seg_t >= seg->hit_t) {
                 hit_done = true;

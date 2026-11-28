@@ -17,6 +17,7 @@
 #include "Misc/Parse.h"
 #include "ReferenceSkeleton.h"
 #include "UObject/UObjectGlobals.h"
+#include "UObject/WeakObjectPtrTemplates.h"
 
 #include "Shell/SunturnDiagnostics.h"
 #include "Shell/SunturnFiles.h"
@@ -177,7 +178,7 @@ namespace
 		Dump.NumFrames = Dump.Actor.Num();
 		Dump.bLoaded = Dump.NumFrames > 0;
 		Diag.Info(FString::Printf(TEXT("skeltest dump: %s: %d bones, %d frames at %.0f Hz (%.2f s), actor rotation (%.4f, %.4f, %.4f, %.4f)"),
-			*Path, Dump.NumBones, Dump.NumFrames, Dump.Fps, Dump.NumFrames / Dump.Fps, Dump.ActorRotation.X, Dump.ActorRotation.Y,
+			*Path, Dump.NumBones, Dump.NumFrames, Dump.Fps, float(Dump.NumFrames) / Dump.Fps, Dump.ActorRotation.X, Dump.ActorRotation.Y,
 			Dump.ActorRotation.Z, Dump.ActorRotation.W));
 		return Dump.bLoaded;
 	}
@@ -514,7 +515,7 @@ namespace SunturnSkelTest
 								bShotRequested = true;
 								const int32 F = Shot.Frame;
 								Diag.Info(FString::Printf(TEXT("skeltest dump: capture %s (frame %d, t %.3f s, clip %s%s%s%s%s)"), *Shot.Name, F,
-									F / Dump.Fps, *Dump.Clip[F], Dump.Frozen[F] ? TEXT(", frozen") : TEXT(""),
+									float(F) / Dump.Fps, *Dump.Clip[F], Dump.Frozen[F] ? TEXT(", frozen") : TEXT(""),
 									Dump.Events[F].IsEmpty() ? TEXT("") : TEXT(", events "), *Dump.Events[F],
 									Shot.bMirror ? TEXT(", component scale X = -1") : TEXT("")));
 							}
@@ -531,12 +532,12 @@ namespace SunturnSkelTest
 			else
 			{
 				// The loop: frame i at t = i / fps, real time, the last held for half a second before it restarts.
-				const float Period = Dump.NumFrames / Dump.Fps + 0.5f;
+				const float Period = float(Dump.NumFrames) / Dump.Fps + 0.5f;
 				const float T = FMath::Fmod(TimeSeconds, Period);
 				CurrentFrame = FMath::Min(int32(T * Dump.Fps), Dump.NumFrames - 1);
 				if (CurrentFrame != LastLoggedFrame && CurrentFrame > 0 && Dump.Clip[CurrentFrame] != Dump.Clip[CurrentFrame - 1])
 				{
-					Diag.Info(FString::Printf(TEXT("skeltest dump: t %.2f s frame %d clip %s"), CurrentFrame / Dump.Fps, CurrentFrame, *Dump.Clip[CurrentFrame]));
+					Diag.Info(FString::Printf(TEXT("skeltest dump: t %.2f s frame %d clip %s"), float(CurrentFrame) / Dump.Fps, CurrentFrame, *Dump.Clip[CurrentFrame]));
 				}
 				LastLoggedFrame = CurrentFrame;
 			}

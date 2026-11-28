@@ -631,8 +631,28 @@ def reshape_nape(B, edge_z, blend_up=0.045, full_until_deg=58.0, none_at_deg=78.
     fang = np.arctan2(cen[:, 0] - fcx, cen[:, 1] - fcy)
     fref = geo.radial_lookup(prof, fang)
     soft_f = (zone == Z['hair']) | (zone == Z['skin']) | (zone == Z['other'])
-    ledge = soft_f & (fn[:, 2] < -0.35) & (fr > fref + 0.003) & (fr < 0.16) & (cen[:, 2] > z_ref - 0.03) \
-        & (cen[:, 2] < edge_z) & (np.abs(np.degrees(fang)) < none_at_deg + 25.0) & (cen[:, 1] > fcy - 0.03)
+    # the rim's height by direction: the lowest hair that stands clear of the neck, in 15-degree sectors
+    hv = mm.vertex_any(tv, zone == Z['hair'], len(co))
+    vcx, vcy = neck_centre(B, co[:, 2])
+    vr = np.hypot(co[:, 0] - vcx, co[:, 1] - vcy)
+    vang = np.arctan2(co[:, 0] - vcx, co[:, 1] - vcy)
+    clear = hv & (vr > geo.radial_lookup(prof, vang) + 0.008) & (vr < 0.16) & (co[:, 2] > z_ref - 0.03) & (co[:, 2] < edge_z + 0.03)
+    nb_ = 24
+    vb = np.floor((vang + math.pi) / (2 * math.pi) * nb_).astype(int) % nb_
+    rim = np.full(nb_, np.nan)
+    for i in range(nb_):
+        mi_ = clear & (vb == i)
+        if mi_.sum() >= 3:
+            rim[i] = np.percentile(co[mi_, 2], 5)
+    if np.isfinite(rim).any():
+        idx_ = np.arange(nb_)
+        okr = np.isfinite(rim)
+        rim[~okr] = np.interp(idx_[~okr], idx_[okr], rim[okr], period=nb_)
+    else:
+        rim[:] = old_edge
+    frim = rim[np.floor((fang + math.pi) / (2 * math.pi) * nb_).astype(int) % nb_]
+    ledge = soft_f & (fn[:, 2] < -0.75) & (fr > fref + 0.003) & (fr < 0.16) & (cen[:, 2] > z_ref - 0.03) \
+        & (cen[:, 2] < np.minimum(frim + 0.010, edge_z)) & (np.abs(np.degrees(fang)) < none_at_deg + 25.0) & (cen[:, 1] > fcy - 0.03)
     rec['ledge_triangles_removed'] = int(ledge.sum())
     if ledge.any():
         bm = bmesh.new()

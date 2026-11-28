@@ -14,7 +14,9 @@
 6. Kitaplar bu geçişte değişmedi (görev: başka hiçbir şeye dokunma); sonuçlar yönetmenin kararlarından sonra kitaplara işlenecek. Yeni kör tur yok, PC işi yok.
 
 Step sizes, as said when each started: filing and scoring, small; the data, checker and packet changes, medium; the
-book edits, medium.
+book edits, medium. This last pass (round 2 filed and scored, this report updated): small.
+
+`canon_check` re-run after this pass: still 73 open errors, none in the round-2 folder or in this report.
 
 ## 1. What exists and where
 

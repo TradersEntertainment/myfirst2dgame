@@ -10,7 +10,11 @@ struct ChainOpt {
     float k_taper = 1.0f;     // stiffness of node i = k * k_taper^i
     float lim_taper = 1.0f;   // limit of node i = limit * lim_taper^i
     float damp_taper = 1.0f;  // damping ratio of node i = zeta * damp_taper^i
-    int collide = 0;          // 0 none, 1 legs, 2 back
+    int collide = 0;          // bit mask of capsule groups: 1 legs, 2 back, 4 the astrolabe disc
+    float hang = 0.0f;        // R13: the animated direction of every node is blended this far toward world down
+    float out_deg = 0.0f;     // R14: the first bone's animated direction is turned this far away from the body
+    int hang_frame = 0;       // R13: 0 = hang toward world down; 1 = toward the chain parent's rest down (re-posed
+                              //      rest shape that still turns with the head)
 };
 struct Cap {
     std::string a, b;
@@ -89,6 +93,9 @@ inline Opts& opts() {
             if (k == "lim_taper") c->lim_taper = v;
             if (k == "damp_taper") c->damp_taper = v;
             if (k == "collide") c->collide = static_cast<int>(v);
+            if (k == "hang") c->hang = v;
+            if (k == "out") c->out_deg = v;
+            if (k == "hang_frame") c->hang_frame = static_cast<int>(v);
         }
         (void)w2;
     }
@@ -185,6 +192,33 @@ void Puppet::step_springs(float dt, Vec3 wind) {
             const SpringChain& chain = rig_->springs[springs_[b].chain];
             const proto::ChainOpt* co = proto::chain_opt(chain.name);
             const int grp = (po.collide && co) ? co->collide : 0;
+            // R13 / R14 (prototype): the chain's REST shape, independent of the authored bind: hang blends each
+            // node's animated direction toward world down (a hanging loop hangs from its tie whatever the head does);
+            // out turns the first bone away from the body's centre line (a pendant kept off the coat)
+            Vec3 out_u{};
+            if (co && co->out_deg != 0.0f) {
+                const Index ipv = rig_->joint_index("pelvis");
+                if (ipv != no_index) {
+                    const Vec3 pv = compose(root_, model_[static_cast<std::size_t>(ipv)]).pos;
+                    const Vec3 o0 = compose(root_, model_[static_cast<std::size_t>(springs_[b].joint)]).pos;
+                    const Vec3 fw = rotate(root_.rot, Vec3{0.0f, 0.0f, -1.0f});
+                    Vec3 u = o0 - pv;
+                    u.y = 0.0f;
+                    u -= fw * dot(u, fw);
+                    if (length(u) > 1e-4f) out_u = normalized(u) * std::tan(co->out_deg * deg_to_rad);
+                }
+            }
+            Vec3 hang_down{0.0f, -1.0f, 0.0f};
+            if (co && co->hang_frame == 1) {
+                const Index pj = rig_->joints[static_cast<std::size_t>(springs_[b].joint)].parent;
+                if (pj != no_index) hang_down = normalized(rotate(compose(root_, model_[static_cast<std::size_t>(pj)]).rot, Vec3{0.0f, -1.0f, 0.0f}));
+            }
+            auto shape = [&](Vec3 d, std::size_t k) {
+                if (co == nullptr) return d;
+                if (k == 0 && length_sq(out_u) > 0.0f) d = normalized(d + out_u);
+                if (co->hang > 0.0f) d = normalized(lerp(d, hang_down, co->hang));
+                return d;
+            };
             Vec3 A1[16];
             float Lb[16];
             Vec3 O1root;
@@ -199,7 +233,7 @@ void Puppet::step_springs(float dt, Vec3 wind) {
                 for (std::size_t k = 0; k < m && k < 16; ++k) {
                     SpringNode& sn = springs_[b + k];
                     const Xform w = compose(root_, model_[static_cast<std::size_t>(sn.joint)]);
-                    sn.p = apply_point(w, sn.tip_local);
+                    sn.p = w.pos + shape(A1[k], k) * Lb[k];
                     sn.v = Vec3{};
                     sn.target_prev = sn.p;
                     sn.origin_prev = w.pos;
@@ -226,7 +260,7 @@ void Puppet::step_springs(float dt, Vec3 wind) {
                     const float cc = 2.0f * chain.damping * (co ? std::pow(co->damp_taper, fk) : 1.0f) * std::sqrt(kk);
                     const float denom = 1.0f + h * (cc + drag) + h * h * kk;
                     const float limit = chain.limit_deg * (co ? std::pow(co->lim_taper, fk) : 1.0f) * deg_to_rad;
-                    const Vec3 anim_dir = rotate(rc, normalized(lerp(po.a_prev[b + k], A1[k], a)));
+                    const Vec3 anim_dir = rotate(rc, shape(normalized(lerp(po.a_prev[b + k], A1[k], a)), k));   // R13: the rest shape first, then the parent's correction
                     const Vec3 tgt = org + anim_dir * Lb[k];
                     const Vec3 tvel = (tgt - sn.target_prev) * (1.0f / h);
                     sn.target_prev = tgt;
@@ -248,7 +282,7 @@ void Puppet::step_springs(float dt, Vec3 wind) {
                     if (grp != 0 || po.ground) {
                         for (int it = 0; it < 2; ++it) {
                             for (const proto::Cap& cp : po.caps) {
-                                if (grp == 0 || cp.group != grp || cp.ia == no_index || cp.ib == no_index) continue;
+                                if (grp == 0 || (cp.group & grp) == 0 || cp.ia == no_index || cp.ib == no_index) continue;
                                 const Vec3 ca = lerp(cp.pa0, cp.pa1, a);
                                 const Vec3 cb = lerp(cp.pb0, cp.pb1, a);
                                 const Vec3 q = proto::seg_closest(sn.p, ca, cb);
@@ -290,7 +324,7 @@ void Puppet::step_springs(float dt, Vec3 wind) {
                 Vec3 outdir[16];
                 for (std::size_t k = 0; k < m && k < 16; ++k) {
                     SpringNode& sn = springs_[b + k];
-                    const Vec3 anim_dir = rotate(rc, A1[k]);
+                    const Vec3 anim_dir = rotate(rc, shape(A1[k], k));
                     Vec3 dir = normalized(sn.p - po.ox_last[b + k]);
                     if (hf > 1e-7f) {
                         const float fk = static_cast<float>(k);
@@ -310,7 +344,7 @@ void Puppet::step_springs(float dt, Vec3 wind) {
                         Vec3 pp = org + dir * Lb[k];
                         for (int it = 0; it < 2; ++it) {
                             for (const proto::Cap& cp : po.caps) {
-                                if (grp == 0 || cp.group != grp || cp.ia == no_index || cp.ib == no_index) continue;
+                                if (grp == 0 || (cp.group & grp) == 0 || cp.ia == no_index || cp.ib == no_index) continue;
                                 const Vec3 q = proto::seg_closest(pp, cp.pa1, cp.pb1);
                                 const Vec3 d = pp - q;
                                 const float dd = length(d);
@@ -397,7 +431,7 @@ void Puppet::step_springs(float dt, Vec3 wind) {
             if (grp != 0 || po.ground) {
                 for (int it = 0; it < 2; ++it) {
                     for (const proto::Cap& cp : po.caps) {
-                        if (grp == 0 || cp.group != grp || cp.ia == no_index || cp.ib == no_index) continue;
+                        if (grp == 0 || (cp.group & grp) == 0 || cp.ia == no_index || cp.ib == no_index) continue;
                         const Vec3 ca = lerp(cp.pa0, cp.pa1, a);
                         const Vec3 cb = lerp(cp.pb0, cp.pb1, a);
                         const Vec3 q = proto::seg_closest(s.p, ca, cb);
