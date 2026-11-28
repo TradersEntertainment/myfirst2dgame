@@ -1,0 +1,26 @@
+project folders (assets = .uasset/.umap; MB incl. bulk; pak = loose files in .pak):
+(root)                                            0      0.4 MB  pak-files 0
+Characters/Mannequins/Materials                   3      0.0 MB  pak-files 0
+Characters/Mannequins/Meshes                      2      1.8 MB  pak-files 0
+Characters/Mannequins/Rigs                        1      0.0 MB  pak-files 0
+Characters/Mannequins/Textures                    7      3.0 MB  pak-files 0
+Sunturn/Gen/Audio                               228     30.7 MB  pak-files 0
+Sunturn/Gen/Exp                                  46     20.2 MB  pak-files 0
+Sunturn/Gen/Materials                             2      0.0 MB  pak-files 0
+Sunturn/Gen/Meshes                              349    100.9 MB  pak-files 0
+top non-project folders:
+Engine/Plugins/NNE                               24    103.2 MB
+Engine/Content/EngineSky                         25     14.7 MB
+Engine/Content/EngineMaterials                   92      8.0 MB
+Engine/Plugins/Interchange                      112      2.9 MB
+Engine/Plugins/Animation                        119      1.0 MB
+Engine/Content/VREditor                          49      0.8 MB
+Engine/Plugins/Editor                            13      0.7 MB
+Engine/Content/EditorResources                   15      0.2 MB
+Engine/Content/EngineMeshes                       2      0.1 MB
+Engine/Content/EditorMaterials                   20      0.1 MB
+Engine/Content/EditorMeshes                      12      0.1 MB
+Engine/Content/BasicShapes                       11      0.1 MB
+Engine/Plugins/Experimental                      33      0.1 MB
+Engine/Content/EngineFonts                        8      0.0 MB
+Engine/Content/EngineResources                   12      0.0 MB

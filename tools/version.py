@@ -177,6 +177,10 @@ THIRD_PARTY_POINTER = '<set when packaged>'
 # friends himself, so it does not say "share with nobody". Three lines are [unv] until the packaging round
 # has looked: the prerequisites installer's path, the keys as the packaged build has them, and where a
 # session record lands in a Shipping build (the helper corrects them here if they differ).
+# Checked in PC round M0-F (2026-11-28, UE 5.8.4): -prereqs stages vc_redist.x64.exe, not UEPrereqSetup_x64.exe
+# (WinPlatform.Automation.cs:209 has that line commented out); J, K, E, Space and Esc answered in the packaged
+# build (A / D, S and Shift were not driven by the test); session records land in
+# %LOCALAPPDATA%\Sunturn\Saved\SunturnFeel_<date>.txt.
 README_FRIENDS_LINES = [
     'Gündöndü — arkadaş denemesi {ver}',
     '(Hareket denemesi: koşma, zıplama, sırıkla vurma. Çok erken bir sürümdür; oyunun görüntüsü değildir.)',
@@ -184,7 +188,7 @@ README_FRIENDS_LINES = [
     'Başlatmak için: zip dosyasını bir klasöre çıkarın, Sunturn.exe dosyasına çift tıklayın.',
     'Kapatmak için: Esc ya da Alt+F4.',
     'Windows «' + SMARTSCREEN_TR + '» derse: «Ek bilgi»ye, sonra «Yine de çalıştır»a tıklayın.',
-    'Hiç açılmazsa: Engine\\Extras\\Redist\\en-us klasöründeki UEPrereqSetup_x64.exe dosyasını bir kez çalıştırın.',
+    'Hiç açılmazsa: Engine\\Extras\\Redist\\en-us klasöründeki vc_redist.x64.exe dosyasını bir kez çalıştırın.',
     'Gereken: Windows 10 ya da 11 (64 bit) ve DirectX 12 destekli bir ekran kartı.',
     '',
     'Klavye: A / D koş · Shift yürü · Boşluk zıpla · J ya da sol fare vur · K ya da sağ fare başlık · S aşağı · E başa dön',
@@ -199,7 +203,7 @@ README_FRIENDS_LINES = [
     '',
     'To start: extract the zip into a folder and double-click Sunturn.exe. To quit: Esc or Alt+F4.',
     'If Windows says "' + SMARTSCREEN_EN + '": click "More info", then "Run anyway".',
-    'If it does not start at all: run UEPrereqSetup_x64.exe once (folder Engine\\Extras\\Redist\\en-us).',
+    'If it does not start at all: run vc_redist.x64.exe once (folder Engine\\Extras\\Redist\\en-us).',
     'Needs: Windows 10 or 11 (64-bit) and a graphics card that supports DirectX 12.',
     '',
     'Keyboard: A / D run · Shift walk · Space jump · J or left mouse strike · K or right mouse cap · S down · E restart',
