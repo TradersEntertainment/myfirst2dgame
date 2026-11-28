@@ -352928,7 +352928,7 @@ index 0000000..e6e5c44
 +with the proof table, and every deviation from this brief.
 diff --git a/docs/handoff/reports/feel_lab__K_PROGRESS.md b/docs/handoff/reports/feel_lab__K_PROGRESS.md
 new file mode 100644
-index 0000000..519c1f3
+index 0000000..2f45713
 --- /dev/null
 +++ b/docs/handoff/reports/feel_lab__K_PROGRESS.md
 @@ -0,0 +1,17 @@
@@ -352948,13 +352948,13 @@ index 0000000..519c1f3
 +- REAL RUN done 18:15 (final tiles): `cd pipeline && /opt/sunturn/venv/bin/python -m cozykit.cards --copy-from /home/user/myfirst2dgame/previews/street/backdrop/backdrop.json && make -C ../native/demo probe_feel street_previews`
 +- TECH_SPEC 6.1 bullet "Backdrop cards" added.
 +- NEXT: PC brief feel_lab_pc_roundK.md, final report feel_lab__K_final.md, full `make -C native/demo test`, gate.
-+- make -C native/demo test: all 5 configs green (exit 0). Final report written. Full gate RUNNING (log /tmp/feel-k-gate/gate.log); paste its table into feel_lab__K_final.md §10 when done.
++- DONE: demo tests green, gate green (432 s, HEAD cb1f9dd), table in feel_lab__K_final.md §10.
 diff --git a/docs/handoff/reports/feel_lab__K_final.md b/docs/handoff/reports/feel_lab__K_final.md
 new file mode 100644
-index 0000000..3e347c5
+index 0000000..0c801a6
 --- /dev/null
 +++ b/docs/handoff/reports/feel_lab__K_final.md
-@@ -0,0 +1,113 @@
+@@ -0,0 +1,133 @@
 +# Feel lab pass K — the street stands behind the strip (final report)
 +
 +Brief: `docs/handoff/briefs/feel_lab_passK_street_cards.md`. PC brief: `docs/handoff/briefs/feel_lab_pc_roundK.md`.
@@ -353068,6 +353068,26 @@ index 0000000..3e347c5
 +path, pin `A`), `static_materials` write-back, the HUD in cream, the frame rate with four large masked cards. The
 +reference pictures draw the strip's shapes flat (×0.8), not lit. The source tiles are in the repository twice (inputs
 +in `pipeline/backdrop/gurup/`, ~19 MB, and embedded in the GLBs, ~18 MB).
++
++## 10. Checks run here
++`make -C native/demo test`: lint 0 findings, five configurations green (phase B 17 tests incl. `backdrop_cards`).
++`pipeline/tests/test_setup.py`: 72 tests OK (new `BackdropCardTests`, the card enhancement). Gate (working tree, `GATE_JOBS=2`):
++
++| step | result | seconds | what |
++|---|---|---:|---|
++| tree | green | 0 | needed files in HEAD |
++| snapshot | green | 0 | Source+native == HEAD |
++| core | green | 336 | lint + 6 configs |
++| mock | green | 15 | shell vs stubs |
++| mock-selftest | green | 70 | mutations caught |
++| setup | green | 2 | editor setup tests |
++| data | green | 2 | schemas + V1..V18 |
++| sim-check | green | 4 | st_sim --check-data |
++| sim-clips | green | 1 | st_sim --check-clips |
++| solve | green | 1 | st_sim --solve-all |
++| assets | green | 1 | cozykit validate |
++| toolchain | green | 0 | pins vs PC report |
++| **total** | **green** | 432 | mode worktree, HEAD cb1f9dd |
 diff --git a/native/demo/Makefile b/native/demo/Makefile
 index d0d9768..4bd7a95 100644
 --- a/native/demo/Makefile
