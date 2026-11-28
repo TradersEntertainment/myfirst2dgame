@@ -191,8 +191,8 @@ struct LabStatic {
     bool shadows = false;
 };
 
-constexpr float lab_card_nits_front = 0.5f;   // the first guess (feel_lab__K_final.md: mid grey at the dusk exposure)
-constexpr float lab_card_nits_far = 0.5f;
+constexpr float lab_card_nits_front = 0.8f;   // measured in the engine (PC round K, 2026-11-28): at 0.8 the house row's mean
+constexpr float lab_card_nits_far = 0.8f;     // luminance matches the reference picture (34.3 against 33.1); 0.5 was the first guess
 constexpr float lab_backdrop_hour = 18.3f;    // pass K: the backdrop's hour (the sky table's "dusk" key)
 constexpr float lab_backdrop_end_hour = 20.6f;   // ...and where the goal's end slides (between blue hour and night)
 
