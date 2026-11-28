@@ -1112,3 +1112,9 @@ the body really derives with its hang, 32.0); the running jump is 2.40 m long; a
   "light them all").
 - Not verified, and said so to the owner: how it feels. Risks named by the agent: the tap's hard stop, the
   shorter hang of the hitch, the footstep stride at the new speed.
+- **18:00 UTC, PC round J (first half) is in** (`docs/handoff/pc_runs/2026-11-28/feel_lab_roundJ/REPORT.md`): 0 errors
+  and 0 warnings; records A and B replay to the new digests with and without keys (`3331b91321eefe32`,
+  `97e4a100e475865a`); the garden's regression passes; **`Hisset.bat` on the owner's PC opens the new jump**
+  (standing take-off 7.70 m/s as built). The lab logs take-off speed and landing but not the apex reached: the
+  apex goes into the lab's log and record with J-2 or the next pass (a feel lab that cannot report the height of
+  a jump cannot answer the question we now ask of it).
