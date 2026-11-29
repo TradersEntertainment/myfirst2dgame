@@ -1,5 +1,5 @@
 diff --git a/Sunturn/Content/Sunturn/Data/assets.json b/Sunturn/Content/Sunturn/Data/assets.json
-index 9c2585f..114c39e 100644
+index 9c2585f..6b9217b 100644
 --- a/Sunturn/Content/Sunturn/Data/assets.json
 +++ b/Sunturn/Content/Sunturn/Data/assets.json
 @@ -127,32 +127,33 @@
@@ -55,14 +55,23 @@ index 9c2585f..114c39e 100644
      "pk_wall_garden_mxy": {"bounds": [[-4.8894, -1.2545, -0.3282], [4.8075, 1.2039, 0.5079]], "category": "kit", "layer": "play", "tris": 12000, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_wall_garden_mxy.jpg"},
 -    "pk_wall_garden_my": {"bounds": [[-4.8075, -1.2545, -0.3282], [4.8894, 1.2039, 0.5079]], "category": "kit", "layer": "play", "tris": 12000, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_wall_garden_my.jpg"}
 +    "pk_wall_garden_my": {"bounds": [[-4.8075, -1.2545, -0.3282], [4.8894, 1.2039, 0.5079]], "category": "kit", "layer": "play", "tris": 12000, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_wall_garden_my.jpg"},
-+    "pk_wall_garden_mx_en134": {"bounds": [[-4.8894, -1.2023, -0.3282], [-1.34, 1.2118, 0.5079]], "category": "kit", "layer": "play", "tris": 4582, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_wall_garden_mx_en134.jpg"},
-+    "pk_wall_garden_my_wn462": {"bounds": [[-4.62, -1.2545, -0.3282], [4.8894, 1.2039, 0.5079]], "category": "kit", "layer": "play", "tris": 11968, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_wall_garden_my_wn462.jpg"}
++    "pk_wall_garden_my_wn462": {"bounds": [[-4.62, -1.2545, -0.3282], [4.8894, 1.2039, 0.5079]], "category": "kit", "layer": "play", "tris": 11968, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_wall_garden_my_wn462.jpg"},
++    "pk_wall_garden_mx_w122": {"bounds": [[1.22, -1.1977, 0.0178], [4.8075, 1.2545, 0.4914]], "category": "kit", "layer": "play", "tris": 4346, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_wall_garden_mx_w122.jpg"}
    }
  }
 diff --git a/Sunturn/Content/Sunturn/Data/probe_feel.json b/Sunturn/Content/Sunturn/Data/probe_feel.json
-index 996dc66..c9e222b 100644
+index 996dc66..be76455 100644
 --- a/Sunturn/Content/Sunturn/Data/probe_feel.json
 +++ b/Sunturn/Content/Sunturn/Data/probe_feel.json
+@@ -24,7 +24,7 @@
+     "recording": "oturum kaydediliyor",
+     "recording_en": "the session is being recorded"
+   },
+-  "looks": {"body": "#F4F0E9", "body_far": "#DCD6CC", "coat": "#7F8791", "pole": "#8B6F4E", "brass": "#C8A050", "chalk": "#CFC9BD", "iron": "#5E5A55", "glass": "#E9EEF0", "polish": "#F6E7BE", "pigeon": "#8E8C8F", "dark": "#4A423A", "scarf": "#922B2F"},
++  "looks": {"body": "#F4F0E9", "body_far": "#DCD6CC", "coat": "#7F8791", "pole": "#8B6F4E", "brass": "#C8A050", "chalk": "#CFC9BD", "iron": "#5E5A55", "glass": "#E9EEF0", "polish": "#9A7840", "pigeon": "#8E8C8F", "dark": "#4A423A", "scarf": "#922B2F"},
+   "look": {
+     "about": "Pass K2: the street's look over the hour's sky (read only with a backdrop; every field optional, an absent field leaves the hour's value; out-of-range values are clamped and named in one log line; F5 reloads). Colours linear [r, g, b]. key_* = the sky rig's moon light used as the play plane's key (azimuth 0 = from the camera, + toward screen right). Tuned on the PC, regenerated here (feel_tool).",
+     "fog_density_scale": 0.1,
 @@ -121,8 +121,6 @@
      {"asset": "shape_cube", "pos": [50.8, -6, 0.2], "scale": [1.2, 5.54, 2], "tint": "#5E5850"},
      {"asset": "shape_cube", "pos": [50.8, -0.466, 0.2], "scale": [1.2, 0.01, 2], "tint": "#57554E"},
@@ -72,20 +81,96 @@ index 996dc66..c9e222b 100644
      {"asset": "shape_cube", "pos": [103.3, -6, 0.2], "scale": [0.6, 10.3, 2], "tint": "#2E2A25"},
      {"asset": "shape_cube", "pos": [103.3, 4.294, 0.2], "scale": [0.6, 0.01, 2], "tint": "#57554E"},
      {"asset": "shape_cube", "pos": [98, -6, 0.2], "scale": [10, 5.54, 2], "tint": "#4B4741"},
-@@ -156,8 +154,10 @@
-     {"asset": "shape_cube", "pos": [78.9, 0.135, 0.35], "scale": [0.12, 0.01, 0.12], "tint": "#F6E7BE"}
+@@ -133,166 +131,148 @@
+     {"asset": "shape_cube", "pos": [100.8, -0.216, 0.2], "scale": [0.6, 0.01, 2], "tint": "#57554E"},
+     {"asset": "shape_cube", "pos": [102.05, -0.46, 0.2], "scale": [1.9, 0.6, 2], "tint": "#4B4741"},
+     {"asset": "shape_cube", "pos": [102.05, 0.134, 0.2], "scale": [1.9, 0.01, 2], "tint": "#57554E"},
+-    {"asset": "shape_cube", "pos": [51.9, -6, 0.9], "scale": [1, 5.54, 0.6], "tint": "#1C1B1A", "shadows": false},
+-    {"asset": "shape_cube", "pos": [54, 0.88, 0.285], "scale": [0.12, 0.12, 0.01], "tint": "#F6E7BE"},
+-    {"asset": "shape_cube", "pos": [54, 2.01, 0.265], "scale": [0.12, 0.12, 0.01], "tint": "#F6E7BE"},
+-    {"asset": "shape_cube", "pos": [54.45, 1.58, 0.285], "scale": [0.12, 0.12, 0.01], "tint": "#F6E7BE"},
+-    {"asset": "shape_cube", "pos": [56.15, 0.135, 0.35], "scale": [0.12, 0.01, 0.12], "tint": "#F6E7BE"},
+-    {"asset": "shape_cube", "pos": [57.3, 0.88, 0.285], "scale": [0.12, 0.12, 0.01], "tint": "#F6E7BE"},
+-    {"asset": "shape_cube", "pos": [57.3, 2.01, 0.265], "scale": [0.12, 0.12, 0.01], "tint": "#F6E7BE"},
+-    {"asset": "shape_cube", "pos": [57.75, 1.58, 0.285], "scale": [0.12, 0.12, 0.01], "tint": "#F6E7BE"},
+-    {"asset": "shape_cube", "pos": [59.45, 0.135, 0.35], "scale": [0.12, 0.01, 0.12], "tint": "#F6E7BE"},
+-    {"asset": "shape_cube", "pos": [60.6, 0.88, 0.285], "scale": [0.12, 0.12, 0.01], "tint": "#F6E7BE"},
+-    {"asset": "shape_cube", "pos": [60.6, 2.01, 0.265], "scale": [0.12, 0.12, 0.01], "tint": "#F6E7BE"},
+-    {"asset": "shape_cube", "pos": [61.05, 1.58, 0.285], "scale": [0.12, 0.12, 0.01], "tint": "#F6E7BE"},
+-    {"asset": "shape_cube", "pos": [63.9, 0.88, 0.285], "scale": [0.12, 0.12, 0.01], "tint": "#F6E7BE"},
+-    {"asset": "shape_cube", "pos": [63.9, 2.01, 0.265], "scale": [0.12, 0.12, 0.01], "tint": "#F6E7BE"},
+-    {"asset": "shape_cube", "pos": [64.35, 1.58, 0.285], "scale": [0.12, 0.12, 0.01], "tint": "#F6E7BE"},
+-    {"asset": "shape_cube", "pos": [66.05, 0.135, 0.35], "scale": [0.12, 0.01, 0.12], "tint": "#F6E7BE"},
+-    {"asset": "shape_cube", "pos": [67.2, 0.88, 0.285], "scale": [0.12, 0.12, 0.01], "tint": "#F6E7BE"},
+-    {"asset": "shape_cube", "pos": [69.35, 0.135, 0.35], "scale": [0.12, 0.01, 0.12], "tint": "#F6E7BE"},
+-    {"asset": "shape_cube", "pos": [70.5, 0.88, 0.285], "scale": [0.12, 0.12, 0.01], "tint": "#F6E7BE"},
+-    {"asset": "shape_cube", "pos": [76.8, 0.135, 0.35], "scale": [0.12, 0.01, 0.12], "tint": "#F6E7BE"},
+-    {"asset": "shape_cube", "pos": [78.9, 0.135, 0.35], "scale": [0.12, 0.01, 0.12], "tint": "#F6E7BE"}
++    {"asset": "shape_cube", "pos": [51.9, -6, 0.9], "scale": [1, 5.54, 0.6], "tint": "#1C1B1A", "shadows": false}
    ],
    "kit": {
 -    "about": "Stage 2 of the play line from generated pieces: every iron thing of zone 2 and the ground between x 52.4 and 93 as a generated piece (assets of the set kit, cozykit/kit.py, from pipeline/playkit/out/lab_kit.json). role post / lantern / bollard / bell / board: a moving part the lab draws at its strike point (point; its origin is the pivot, pos is its rest); gallows / sign_post / door_lamp / wall / top: a static at pos, scale 1, no rotation. stand_in: the lab's pale shapes drawn when the piece's mesh is not imported (never nothing). covers: the strip's cards hidden when every wall and top piece is imported. Presentation only.",
-+    "about": "Stage 2 of the play line from generated pieces: every iron thing of zone 2 and the ground between x 52.4 and 93 as a generated piece (assets of the set kit, cozykit/kit.py, from pipeline/playkit/out/lab_kit.json). role post / lantern / bollard / bell / board: a moving part the lab draws at its strike point (point; its origin is the pivot, pos is its rest); gallows / sign_post / door_lamp / wall / top: a static at pos, scale 1, no rotation. stand_in: the lab's pale shapes drawn when the piece's mesh is not imported (never nothing). covers: the strip's cards hidden when every wall and top piece is imported. ground_stand_in: the strip's blocks under the ground (taken out of statics), drawn while the ground is not complete; ground_bed: drawn in their place when it is (set back behind the wall tiles' rubble and under the top tiles: the dark between the stones). Presentation only.",
++    "about": "Stage 2 of the play line from generated pieces: every iron thing of zone 2 and the ground between x 52.4 and 93 as a generated piece (assets of the set kit, cozykit/kit.py, from pipeline/playkit/out/lab_kit.json). role post / lantern / bollard / bell / board: a moving part the lab draws at its strike point (point; its origin is the pivot, pos is its rest); gallows / sign_post / door_lamp / wall / top: a static at pos, scale 1, no rotation. stand_in: the lab's pale shapes drawn when the piece's mesh is not imported (never nothing). covers: the strip's cards hidden when every wall and top piece is imported. marks: a piece's strike marks (point, the mark's middle in its origin's frame), drawn as small worn-brass discs on its own surface while its mesh is there (its stand-in carries the old polished patch). ground_stand_in: the strip's blocks under the ground (taken out of statics), drawn while the ground is not complete; ground_bed: drawn in their place when it is (set back behind the wall tiles' rubble and under the top tiles: the dark between the stones). Presentation only.",
      "covers": ["bkd_serit_16", "bkd_serit_26"],
 +    "ground_stand_in": [{"asset": "shape_cube", "pos": [72.7, -6, 0.2], "scale": [40.6, 5.54, 2], "tint": "#4B4741"}, {"asset": "shape_cube", "pos": [72.7, -0.466, 0.2], "scale": [40.6, 0.01, 2], "tint": "#57554E"}],
 +    "ground_bed": [{"asset": "shape_cube", "pos": [72.7, -6, 0.464], "scale": [40.6, 5.424, 1.472], "tint": "#24211E"}],
      "pieces": [
-       {"asset": "pk_post_full_c", "thing": "post_1", "role": "post", "pos": [54, -0.46, 0.35], "point": "post_1.bar", "stand_in": [{"asset": "shape_cylinder", "pos": [54, -0.46, 0.35], "scale": [0.1, 2.48, 0.1], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [54, 0.89, 0.35], "scale": [0.56, 0.05, 0.05], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [54, 0.89, 0.35], "scale": [0.16, 0.1, 0.12], "tint": "#C8A050"}, {"asset": "shape_sphere", "pos": [54, 1.98, 0.35], "scale": [0.16, 0.16, 0.16], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [54.23, 1.6, 0.35], "scale": [0.5, 0.04, 0.04], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [54.45, 1.59, 0.35], "scale": [0.14, 0.1, 0.12], "tint": "#C8A050"}]},
-       {"asset": "pk_lantern_b", "thing": "post_1", "role": "lantern", "pos": [54, 1.94, 0.35], "point": "post_1.port"},
-@@ -192,107 +192,107 @@
-       {"asset": "pk_board_sign_4", "thing": "sign_4", "role": "board", "pos": [80.8, 2.14, 0.35], "point": "sign_4.sign"},
+-      {"asset": "pk_post_full_c", "thing": "post_1", "role": "post", "pos": [54, -0.46, 0.35], "point": "post_1.bar", "stand_in": [{"asset": "shape_cylinder", "pos": [54, -0.46, 0.35], "scale": [0.1, 2.48, 0.1], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [54, 0.89, 0.35], "scale": [0.56, 0.05, 0.05], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [54, 0.89, 0.35], "scale": [0.16, 0.1, 0.12], "tint": "#C8A050"}, {"asset": "shape_sphere", "pos": [54, 1.98, 0.35], "scale": [0.16, 0.16, 0.16], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [54.23, 1.6, 0.35], "scale": [0.5, 0.04, 0.04], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [54.45, 1.59, 0.35], "scale": [0.14, 0.1, 0.12], "tint": "#C8A050"}]},
+-      {"asset": "pk_lantern_b", "thing": "post_1", "role": "lantern", "pos": [54, 1.94, 0.35], "point": "post_1.port"},
+-      {"asset": "pk_bollard_a", "thing": "bollard_1", "role": "bollard", "pos": [56.15, -0.46, 0.35], "point": "bollard_1.top", "stand_in": [{"asset": "shape_cylinder", "pos": [56.15, -0.46, 0.35], "scale": [0.24, 0.54, 0.24], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [56.15, 0.08, 0.35], "scale": [0.24, 0.06, 0.24], "tint": "#C8A050"}]},
+-      {"asset": "pk_post_full_b", "thing": "post_2", "role": "post", "pos": [57.3, -0.46, 0.35], "point": "post_2.bar", "stand_in": [{"asset": "shape_cylinder", "pos": [57.3, -0.46, 0.35], "scale": [0.1, 2.48, 0.1], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [57.3, 0.89, 0.35], "scale": [0.56, 0.05, 0.05], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [57.3, 0.89, 0.35], "scale": [0.16, 0.1, 0.12], "tint": "#C8A050"}, {"asset": "shape_sphere", "pos": [57.3, 1.98, 0.35], "scale": [0.16, 0.16, 0.16], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [57.53, 1.6, 0.35], "scale": [0.5, 0.04, 0.04], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [57.75, 1.59, 0.35], "scale": [0.14, 0.1, 0.12], "tint": "#C8A050"}]},
+-      {"asset": "pk_lantern_a", "thing": "post_2", "role": "lantern", "pos": [57.3, 1.94, 0.35], "point": "post_2.port"},
+-      {"asset": "pk_bollard_b", "thing": "bollard_2", "role": "bollard", "pos": [59.45, -0.46, 0.35], "point": "bollard_2.top", "stand_in": [{"asset": "shape_cylinder", "pos": [59.45, -0.46, 0.35], "scale": [0.24, 0.54, 0.24], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [59.45, 0.08, 0.35], "scale": [0.24, 0.06, 0.24], "tint": "#C8A050"}]},
+-      {"asset": "pk_post_full_a", "thing": "post_3", "role": "post", "pos": [60.6, -0.46, 0.35], "point": "post_3.bar", "stand_in": [{"asset": "shape_cylinder", "pos": [60.6, -0.46, 0.35], "scale": [0.1, 2.48, 0.1], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [60.6, 0.89, 0.35], "scale": [0.56, 0.05, 0.05], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [60.6, 0.89, 0.35], "scale": [0.16, 0.1, 0.12], "tint": "#C8A050"}, {"asset": "shape_sphere", "pos": [60.6, 1.98, 0.35], "scale": [0.16, 0.16, 0.16], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [60.83, 1.6, 0.35], "scale": [0.5, 0.04, 0.04], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [61.05, 1.59, 0.35], "scale": [0.14, 0.1, 0.12], "tint": "#C8A050"}]},
+-      {"asset": "pk_lantern_b", "thing": "post_3", "role": "lantern", "pos": [60.6, 1.94, 0.35], "point": "post_3.port"},
++      {"asset": "pk_post_full_c", "thing": "post_1", "role": "post", "pos": [54, -0.46, 0.35], "point": "post_1.bar", "marks": [{"point": "post_1.bar", "at": [0.0277, 1.3986, -0.1591]}, {"point": "post_1.crown", "at": [0.0068, 2.5608, -0.0251]}, {"point": "post_1.bracket", "at": [0.3939, 2.095, -0.0178]}], "stand_in": [{"asset": "shape_cylinder", "pos": [54, -0.46, 0.35], "scale": [0.1, 2.48, 0.1], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [54, 0.89, 0.35], "scale": [0.56, 0.05, 0.05], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [54, 0.89, 0.35], "scale": [0.16, 0.1, 0.12], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [54, 0.88, 0.285], "scale": [0.12, 0.12, 0.01], "tint": "#9A7840"}, {"asset": "shape_sphere", "pos": [54, 1.98, 0.35], "scale": [0.16, 0.16, 0.16], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [54, 2.01, 0.265], "scale": [0.12, 0.12, 0.01], "tint": "#9A7840"}, {"asset": "shape_cube", "pos": [54.23, 1.6, 0.35], "scale": [0.5, 0.04, 0.04], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [54.45, 1.59, 0.35], "scale": [0.14, 0.1, 0.12], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [54.45, 1.58, 0.285], "scale": [0.12, 0.12, 0.01], "tint": "#9A7840"}]},
++      {"asset": "pk_lantern_b", "thing": "post_1", "role": "lantern", "pos": [54, 1.94, 0.35], "point": "post_1.port", "marks": [{"point": "post_1.port", "at": [0.0699, -0.1965, -0.1575]}]},
++      {"asset": "pk_bollard_a", "thing": "bollard_1", "role": "bollard", "pos": [56.15, -0.46, 0.35], "point": "bollard_1.top", "marks": [{"point": "bollard_1.top", "at": [-0.0073, 0.561, -0.0699]}], "stand_in": [{"asset": "shape_cylinder", "pos": [56.15, -0.46, 0.35], "scale": [0.24, 0.54, 0.24], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [56.15, 0.08, 0.35], "scale": [0.24, 0.06, 0.24], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [56.15, 0.135, 0.35], "scale": [0.12, 0.01, 0.12], "tint": "#9A7840"}]},
++      {"asset": "pk_post_full_b", "thing": "post_2", "role": "post", "pos": [57.3, -0.46, 0.35], "point": "post_2.bar", "marks": [{"point": "post_2.bar", "at": [0.0386, 1.4027, -0.1451]}, {"point": "post_2.crown", "at": [-0.0044, 2.5624, -0.0272]}, {"point": "post_2.bracket", "at": [0.4294, 2.1036, -0.0145]}], "stand_in": [{"asset": "shape_cylinder", "pos": [57.3, -0.46, 0.35], "scale": [0.1, 2.48, 0.1], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [57.3, 0.89, 0.35], "scale": [0.56, 0.05, 0.05], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [57.3, 0.89, 0.35], "scale": [0.16, 0.1, 0.12], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [57.3, 0.88, 0.285], "scale": [0.12, 0.12, 0.01], "tint": "#9A7840"}, {"asset": "shape_sphere", "pos": [57.3, 1.98, 0.35], "scale": [0.16, 0.16, 0.16], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [57.3, 2.01, 0.265], "scale": [0.12, 0.12, 0.01], "tint": "#9A7840"}, {"asset": "shape_cube", "pos": [57.53, 1.6, 0.35], "scale": [0.5, 0.04, 0.04], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [57.75, 1.59, 0.35], "scale": [0.14, 0.1, 0.12], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [57.75, 1.58, 0.285], "scale": [0.12, 0.12, 0.01], "tint": "#9A7840"}]},
++      {"asset": "pk_lantern_a", "thing": "post_2", "role": "lantern", "pos": [57.3, 1.94, 0.35], "point": "post_2.port", "marks": [{"point": "post_2.port", "at": [-0.0043, -0.1631, -0.1751]}]},
++      {"asset": "pk_bollard_b", "thing": "bollard_2", "role": "bollard", "pos": [59.45, -0.46, 0.35], "point": "bollard_2.top", "marks": [{"point": "bollard_2.top", "at": [0.0019, 0.561, -0.0791]}], "stand_in": [{"asset": "shape_cylinder", "pos": [59.45, -0.46, 0.35], "scale": [0.24, 0.54, 0.24], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [59.45, 0.08, 0.35], "scale": [0.24, 0.06, 0.24], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [59.45, 0.135, 0.35], "scale": [0.12, 0.01, 0.12], "tint": "#9A7840"}]},
++      {"asset": "pk_post_full_a", "thing": "post_3", "role": "post", "pos": [60.6, -0.46, 0.35], "point": "post_3.bar", "marks": [{"point": "post_3.bar", "at": [-0.0225, 1.4145, -0.3818]}, {"point": "post_3.crown", "at": [-0.0075, 2.5619, -0.0238]}, {"point": "post_3.bracket", "at": [0.4259, 2.1304, -0.0228]}], "stand_in": [{"asset": "shape_cylinder", "pos": [60.6, -0.46, 0.35], "scale": [0.1, 2.48, 0.1], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [60.6, 0.89, 0.35], "scale": [0.56, 0.05, 0.05], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [60.6, 0.89, 0.35], "scale": [0.16, 0.1, 0.12], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [60.6, 0.88, 0.285], "scale": [0.12, 0.12, 0.01], "tint": "#9A7840"}, {"asset": "shape_sphere", "pos": [60.6, 1.98, 0.35], "scale": [0.16, 0.16, 0.16], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [60.6, 2.01, 0.265], "scale": [0.12, 0.12, 0.01], "tint": "#9A7840"}, {"asset": "shape_cube", "pos": [60.83, 1.6, 0.35], "scale": [0.5, 0.04, 0.04], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [61.05, 1.59, 0.35], "scale": [0.14, 0.1, 0.12], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [61.05, 1.58, 0.285], "scale": [0.12, 0.12, 0.01], "tint": "#9A7840"}]},
++      {"asset": "pk_lantern_b", "thing": "post_3", "role": "lantern", "pos": [60.6, 1.94, 0.35], "point": "post_3.port", "marks": [{"point": "post_3.port", "at": [0.0699, -0.1965, -0.1575]}]},
+       {"asset": "pk_gallows_bell", "thing": "bell", "role": "gallows", "pos": [62.9, -0.46, 0.35], "stand_in": [{"asset": "shape_cylinder", "pos": [62.9, -0.46, 0.35], "scale": [0.1, 3.01, 0.1], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [62.57, 2.49, 0.35], "scale": [0.76, 0.05, 0.05], "tint": "#CFC9BD"}]},
+-      {"asset": "pk_bell", "thing": "bell", "role": "bell", "pos": [62.3, 2.32, 0.35], "point": "bell.bell"},
+-      {"asset": "pk_post_full_b", "thing": "post_4", "role": "post", "pos": [63.9, -0.46, 0.35], "point": "post_4.bar", "stand_in": [{"asset": "shape_cylinder", "pos": [63.9, -0.46, 0.35], "scale": [0.1, 2.48, 0.1], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [63.9, 0.89, 0.35], "scale": [0.56, 0.05, 0.05], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [63.9, 0.89, 0.35], "scale": [0.16, 0.1, 0.12], "tint": "#C8A050"}, {"asset": "shape_sphere", "pos": [63.9, 1.98, 0.35], "scale": [0.16, 0.16, 0.16], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [64.13, 1.6, 0.35], "scale": [0.5, 0.04, 0.04], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [64.35, 1.59, 0.35], "scale": [0.14, 0.1, 0.12], "tint": "#C8A050"}]},
+-      {"asset": "pk_lantern_a", "thing": "post_4", "role": "lantern", "pos": [63.9, 1.94, 0.35], "point": "post_4.port"},
+-      {"asset": "pk_bollard_c", "thing": "bollard_3", "role": "bollard", "pos": [66.05, -0.46, 0.35], "point": "bollard_3.top", "stand_in": [{"asset": "shape_cylinder", "pos": [66.05, -0.46, 0.35], "scale": [0.24, 0.54, 0.24], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [66.05, 0.08, 0.35], "scale": [0.24, 0.06, 0.24], "tint": "#C8A050"}]},
+-      {"asset": "pk_post_plain_b", "thing": "post_5", "role": "post", "pos": [67.2, -0.46, 0.35], "point": "post_5.bar", "stand_in": [{"asset": "shape_cylinder", "pos": [67.2, -0.46, 0.35], "scale": [0.1, 2.48, 0.1], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [67.2, 0.89, 0.35], "scale": [0.56, 0.05, 0.05], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [67.2, 0.89, 0.35], "scale": [0.16, 0.1, 0.12], "tint": "#C8A050"}]},
+-      {"asset": "pk_lantern_b", "thing": "post_5", "role": "lantern", "pos": [67.2, 1.94, 0.35], "point": "post_5.port"},
+-      {"asset": "pk_bollard_b", "thing": "bollard_4", "role": "bollard", "pos": [69.35, -0.46, 0.35], "point": "bollard_4.top", "stand_in": [{"asset": "shape_cylinder", "pos": [69.35, -0.46, 0.35], "scale": [0.24, 0.54, 0.24], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [69.35, 0.08, 0.35], "scale": [0.24, 0.06, 0.24], "tint": "#C8A050"}]},
+-      {"asset": "pk_post_plain_a", "thing": "post_6", "role": "post", "pos": [70.5, -0.46, 0.35], "point": "post_6.bar", "stand_in": [{"asset": "shape_cylinder", "pos": [70.5, -0.46, 0.35], "scale": [0.1, 2.48, 0.1], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [70.5, 0.89, 0.35], "scale": [0.56, 0.05, 0.05], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [70.5, 0.89, 0.35], "scale": [0.16, 0.1, 0.12], "tint": "#C8A050"}]},
+-      {"asset": "pk_lantern_a", "thing": "post_6", "role": "lantern", "pos": [70.5, 1.94, 0.35], "point": "post_6.port"},
++      {"asset": "pk_bell", "thing": "bell", "role": "bell", "pos": [62.3, 2.32, 0.35], "point": "bell.bell", "marks": [{"point": "bell.bell", "at": [-0.0025, -0.3196, -0.1202]}]},
++      {"asset": "pk_post_full_b", "thing": "post_4", "role": "post", "pos": [63.9, -0.46, 0.35], "point": "post_4.bar", "marks": [{"point": "post_4.bar", "at": [0.0386, 1.4027, -0.1451]}, {"point": "post_4.crown", "at": [-0.0044, 2.5624, -0.0272]}, {"point": "post_4.bracket", "at": [0.4294, 2.1036, -0.0145]}], "stand_in": [{"asset": "shape_cylinder", "pos": [63.9, -0.46, 0.35], "scale": [0.1, 2.48, 0.1], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [63.9, 0.89, 0.35], "scale": [0.56, 0.05, 0.05], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [63.9, 0.89, 0.35], "scale": [0.16, 0.1, 0.12], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [63.9, 0.88, 0.285], "scale": [0.12, 0.12, 0.01], "tint": "#9A7840"}, {"asset": "shape_sphere", "pos": [63.9, 1.98, 0.35], "scale": [0.16, 0.16, 0.16], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [63.9, 2.01, 0.265], "scale": [0.12, 0.12, 0.01], "tint": "#9A7840"}, {"asset": "shape_cube", "pos": [64.13, 1.6, 0.35], "scale": [0.5, 0.04, 0.04], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [64.35, 1.59, 0.35], "scale": [0.14, 0.1, 0.12], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [64.35, 1.58, 0.285], "scale": [0.12, 0.12, 0.01], "tint": "#9A7840"}]},
++      {"asset": "pk_lantern_a", "thing": "post_4", "role": "lantern", "pos": [63.9, 1.94, 0.35], "point": "post_4.port", "marks": [{"point": "post_4.port", "at": [-0.0043, -0.1631, -0.1751]}]},
++      {"asset": "pk_bollard_c", "thing": "bollard_3", "role": "bollard", "pos": [66.05, -0.46, 0.35], "point": "bollard_3.top", "marks": [{"point": "bollard_3.top", "at": [0.0066, 0.5613, -0.0582]}], "stand_in": [{"asset": "shape_cylinder", "pos": [66.05, -0.46, 0.35], "scale": [0.24, 0.54, 0.24], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [66.05, 0.08, 0.35], "scale": [0.24, 0.06, 0.24], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [66.05, 0.135, 0.35], "scale": [0.12, 0.01, 0.12], "tint": "#9A7840"}]},
++      {"asset": "pk_post_plain_b", "thing": "post_5", "role": "post", "pos": [67.2, -0.46, 0.35], "point": "post_5.bar", "marks": [{"point": "post_5.bar", "at": [0.0386, 1.4027, -0.1451]}], "stand_in": [{"asset": "shape_cylinder", "pos": [67.2, -0.46, 0.35], "scale": [0.1, 2.48, 0.1], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [67.2, 0.89, 0.35], "scale": [0.56, 0.05, 0.05], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [67.2, 0.89, 0.35], "scale": [0.16, 0.1, 0.12], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [67.2, 0.88, 0.285], "scale": [0.12, 0.12, 0.01], "tint": "#9A7840"}]},
++      {"asset": "pk_lantern_b", "thing": "post_5", "role": "lantern", "pos": [67.2, 1.94, 0.35], "point": "post_5.port", "marks": [{"point": "post_5.port", "at": [0.0699, -0.1965, -0.1575]}]},
++      {"asset": "pk_bollard_b", "thing": "bollard_4", "role": "bollard", "pos": [69.35, -0.46, 0.35], "point": "bollard_4.top", "marks": [{"point": "bollard_4.top", "at": [0.0019, 0.561, -0.0791]}], "stand_in": [{"asset": "shape_cylinder", "pos": [69.35, -0.46, 0.35], "scale": [0.24, 0.54, 0.24], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [69.35, 0.08, 0.35], "scale": [0.24, 0.06, 0.24], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [69.35, 0.135, 0.35], "scale": [0.12, 0.01, 0.12], "tint": "#9A7840"}]},
++      {"asset": "pk_post_plain_a", "thing": "post_6", "role": "post", "pos": [70.5, -0.46, 0.35], "point": "post_6.bar", "marks": [{"point": "post_6.bar", "at": [-0.038, 1.4016, -0.1329]}], "stand_in": [{"asset": "shape_cylinder", "pos": [70.5, -0.46, 0.35], "scale": [0.1, 2.48, 0.1], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [70.5, 0.89, 0.35], "scale": [0.56, 0.05, 0.05], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [70.5, 0.89, 0.35], "scale": [0.16, 0.1, 0.12], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [70.5, 0.88, 0.285], "scale": [0.12, 0.12, 0.01], "tint": "#9A7840"}]},
++      {"asset": "pk_lantern_a", "thing": "post_6", "role": "lantern", "pos": [70.5, 1.94, 0.35], "point": "post_6.port", "marks": [{"point": "post_6.port", "at": [-0.0043, -0.1631, -0.1751]}]},
+       {"asset": "pk_gallows_high_bell", "thing": "high_bell", "role": "gallows", "pos": [71.2, -0.46, 0.35], "stand_in": [{"asset": "shape_cylinder", "pos": [71.2, -0.46, 0.35], "scale": [0.1, 5.76, 0.1], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [70.54, 5.24, 0.35], "scale": [1.36, 0.05, 0.05], "tint": "#CFC9BD"}]},
+-      {"asset": "pk_bell", "thing": "high_bell", "role": "bell", "pos": [70, 5.07, 0.35], "point": "high_bell.bell"},
++      {"asset": "pk_bell", "thing": "high_bell", "role": "bell", "pos": [70, 5.07, 0.35], "point": "high_bell.bell", "marks": [{"point": "high_bell.bell", "at": [-0.0025, -0.3196, -0.1202]}]},
+       {"asset": "pk_signpost_pair_1_2", "thing": "sign_1", "role": "sign_post", "pos": [72.95, -0.46, 0.35], "stand_in": [{"asset": "shape_cylinder", "pos": [72.95, -0.46, 0.35], "scale": [0.1, 2.66, 0.1], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [72.95, 2.14, 0.35], "scale": [1.8, 0.05, 0.05], "tint": "#CFC9BD"}]},
+-      {"asset": "pk_board_sign_1", "thing": "sign_1", "role": "board", "pos": [72.2, 2.14, 0.35], "point": "sign_1.sign"},
+-      {"asset": "pk_board_sign_2", "thing": "sign_2", "role": "board", "pos": [73.7, 2.14, 0.35], "point": "sign_2.sign"},
+-      {"asset": "pk_bollard_c", "thing": "bollard_5", "role": "bollard", "pos": [76.8, -0.46, 0.35], "point": "bollard_5.top", "stand_in": [{"asset": "shape_cylinder", "pos": [76.8, -0.46, 0.35], "scale": [0.24, 0.54, 0.24], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [76.8, 0.08, 0.35], "scale": [0.24, 0.06, 0.24], "tint": "#C8A050"}]},
++      {"asset": "pk_board_sign_1", "thing": "sign_1", "role": "board", "pos": [72.2, 2.14, 0.35], "point": "sign_1.sign", "marks": [{"point": "sign_1.sign", "at": [-0.0019, -0.4634, 0.0047]}]},
++      {"asset": "pk_board_sign_2", "thing": "sign_2", "role": "board", "pos": [73.7, 2.14, 0.35], "point": "sign_2.sign", "marks": [{"point": "sign_2.sign", "at": [-0.0019, -0.6634, 0.0047]}]},
++      {"asset": "pk_bollard_c", "thing": "bollard_5", "role": "bollard", "pos": [76.8, -0.46, 0.35], "point": "bollard_5.top", "marks": [{"point": "bollard_5.top", "at": [0.0066, 0.5613, -0.0582]}], "stand_in": [{"asset": "shape_cylinder", "pos": [76.8, -0.46, 0.35], "scale": [0.24, 0.54, 0.24], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [76.8, 0.08, 0.35], "scale": [0.24, 0.06, 0.24], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [76.8, 0.135, 0.35], "scale": [0.12, 0.01, 0.12], "tint": "#9A7840"}]},
+       {"asset": "pk_signpost_sign_3", "thing": "sign_3", "role": "sign_post", "pos": [77.5, -0.46, 0.35], "stand_in": [{"asset": "shape_cylinder", "pos": [77.5, -0.46, 0.35], "scale": [0.1, 2.66, 0.1], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [77.7, 2.14, 0.35], "scale": [0.7, 0.05, 0.05], "tint": "#CFC9BD"}]},
+-      {"asset": "pk_board_sign_3", "thing": "sign_3", "role": "board", "pos": [77.9, 2.14, 0.35], "point": "sign_3.sign"},
+-      {"asset": "pk_bollard_a", "thing": "bollard_6", "role": "bollard", "pos": [78.9, -0.46, 0.35], "point": "bollard_6.top", "stand_in": [{"asset": "shape_cylinder", "pos": [78.9, -0.46, 0.35], "scale": [0.24, 0.54, 0.24], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [78.9, 0.08, 0.35], "scale": [0.24, 0.06, 0.24], "tint": "#C8A050"}]},
++      {"asset": "pk_board_sign_3", "thing": "sign_3", "role": "board", "pos": [77.9, 2.14, 0.35], "point": "sign_3.sign", "marks": [{"point": "sign_3.sign", "at": [-0.0019, -0.7634, 0.0047]}]},
++      {"asset": "pk_bollard_a", "thing": "bollard_6", "role": "bollard", "pos": [78.9, -0.46, 0.35], "point": "bollard_6.top", "marks": [{"point": "bollard_6.top", "at": [-0.0073, 0.561, -0.0699]}], "stand_in": [{"asset": "shape_cylinder", "pos": [78.9, -0.46, 0.35], "scale": [0.24, 0.54, 0.24], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [78.9, 0.08, 0.35], "scale": [0.24, 0.06, 0.24], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [78.9, 0.135, 0.35], "scale": [0.12, 0.01, 0.12], "tint": "#9A7840"}]},
+       {"asset": "pk_gallows_lane_bell", "thing": "lane_bell", "role": "gallows", "pos": [79.4, -0.46, 0.35], "stand_in": [{"asset": "shape_cylinder", "pos": [79.4, -0.46, 0.35], "scale": [0.1, 2.96, 0.1], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [79.73, 2.44, 0.35], "scale": [0.76, 0.05, 0.05], "tint": "#CFC9BD"}]},
+-      {"asset": "pk_bell", "thing": "lane_bell", "role": "bell", "pos": [80, 2.27, 0.35], "point": "lane_bell.bell"},
++      {"asset": "pk_bell", "thing": "lane_bell", "role": "bell", "pos": [80, 2.27, 0.35], "point": "lane_bell.bell", "marks": [{"point": "lane_bell.bell", "at": [-0.0025, -0.3196, -0.1202]}]},
+       {"asset": "pk_signpost_sign_4", "thing": "sign_4", "role": "sign_post", "pos": [81.2, -0.46, 0.35], "stand_in": [{"asset": "shape_cylinder", "pos": [81.2, -0.46, 0.35], "scale": [0.1, 2.66, 0.1], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [81, 2.14, 0.35], "scale": [0.7, 0.05, 0.05], "tint": "#CFC9BD"}]},
+-      {"asset": "pk_board_sign_4", "thing": "sign_4", "role": "board", "pos": [80.8, 2.14, 0.35], "point": "sign_4.sign"},
++      {"asset": "pk_board_sign_4", "thing": "sign_4", "role": "board", "pos": [80.8, 2.14, 0.35], "point": "sign_4.sign", "marks": [{"point": "sign_4.sign", "at": [-0.0019, -0.5634, 0.0047]}]},
        {"asset": "pk_door_lamp_a", "thing": "door_lamp_0", "role": "door_lamp", "pos": [81.6, -0.46, 1.66], "stand_in": [{"asset": "shape_cylinder", "pos": [81.6, -0.46, 1.66], "scale": [0.12, 2.4, 0.12], "tint": "#CFC9BD", "shadows": false}]},
        {"asset": "pk_door_lamp_b", "thing": "door_lamp_1", "role": "door_lamp", "pos": [89.6, -0.46, 1.66], "stand_in": [{"asset": "shape_cylinder", "pos": [89.6, -0.46, 1.66], "scale": [0.12, 2.4, 0.12], "tint": "#CFC9BD", "shadows": false}]},
 -      {"asset": "pk_wall_garden_my", "thing": "ground", "role": "wall", "pos": [57.263, -1.83, -0.8]},
@@ -193,7 +278,7 @@ index 996dc66..c9e222b 100644
 +      {"asset": "pk_wall_garden_mxy", "thing": "ground", "role": "wall", "pos": [66.44, -1.79, -0.8]},
 +      {"asset": "pk_wall_garden_my", "thing": "ground", "role": "wall", "pos": [75.62, -1.79, -0.8]},
 +      {"asset": "pk_wall_garden_mxy", "thing": "ground", "role": "wall", "pos": [85.04, -1.79, -0.8]},
-+      {"asset": "pk_wall_garden_mx_en134", "thing": "ground", "role": "wall", "pos": [94.34, -1.79, -0.8]},
++      {"asset": "pk_wall_garden_mx_w122", "thing": "ground", "role": "wall", "pos": [88.38, -1.79, -0.8]},
 +      {"asset": "pk_top_step2_mx", "thing": "ground", "role": "top", "pos": [53.75, -0.4689, -0.8]},
 +      {"asset": "pk_top_step2", "thing": "ground", "role": "top", "pos": [56.41, -0.4689, -0.8]},
 +      {"asset": "pk_top_step1", "thing": "ground", "role": "top", "pos": [59.07, -0.4915, -0.8]},
@@ -294,7 +379,7 @@ index 996dc66..c9e222b 100644
    },
    "collision": {
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp b/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp
-index 827acf0..486acb2 100644
+index 827acf0..18a5973 100644
 --- a/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp
 +++ b/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp
 @@ -1358,6 +1358,25 @@ bool read_vec3(st::json::Fields& f, std::string_view key, st::Vec3& out, bool re
@@ -357,13 +442,18 @@ index 827acf0..486acb2 100644
          const st::json::Value* list = k->find("pieces");
          if (list == nullptr || !list->is_array()) {
              diag.warn(*k, "kit: no \"pieces\" list (no kit)");
-@@ -1396,21 +1442,7 @@ bool read_probe_feel_kit(const st::json::Value& root, const st::StrikeWorld& wor
+@@ -1396,19 +1442,26 @@ bool read_probe_feel_kit(const st::json::Value& root, const st::StrikeWorld& wor
                  const std::string point = f.str("point", "");
                  lab_kit_detail::read_vec3(f, "pos", pc.pos, true);
                  if (const st::json::Value* si = f.opt("stand_in")) {
 -                    if (!si->is_array()) {
 -                        one.warn(*si, "kit.pieces[].stand_in: not a list (none)");
--                    } else {
++                    lab_kit_detail::read_statics(*si, one, "kit.pieces[].stand_in", pc.stand_in);
++                }
++                if (const st::json::Value* ms = f.opt("marks")) {
++                    if (!ms->is_array()) {
++                        one.warn(*ms, "kit.pieces[].marks: not a list (none)");
+                     } else {
 -                        for (std::size_t j = 0; j < si->size(); ++j) {
 -                            st::json::Fields g(si->at(j), one, "kit.pieces[].stand_in[]");
 -                            LabStatic st_in;
@@ -372,15 +462,54 @@ index 827acf0..486acb2 100644
 -                            lab_kit_detail::read_vec3(g, "scale", st_in.scale, false);
 -                            st_in.tint = g.str("tint", "");
 -                            st_in.shadows = g.flag("shadows", true);
--                            g.finish();
++                        for (std::size_t j = 0; j < ms->size(); ++j) {
++                            st::json::Fields g(ms->at(j), one, "kit.pieces[].marks[]");
++                            LabKitMark mk;
++                            const std::string mp = g.str("point", "");
++                            lab_kit_detail::read_vec3(g, "at", mk.at, true);
+                             g.finish();
 -                            if (!st_in.asset.empty()) pc.stand_in.push_back(st_in);
--                        }
--                    }
-+                    lab_kit_detail::read_statics(*si, one, "kit.pieces[].stand_in", pc.stand_in);
++                            for (std::size_t q = 0; q < world.points.size(); ++q) {
++                                if (world.points[q].id == mp) mk.point = static_cast<std::int32_t>(q);
++                            }
++                            if (mk.point < 0) {
++                                one.warn(ms->at(j), "kit.pieces[].marks[]: no strike point '" + mp + "' in this world (mark left out)");
++                            } else {
++                                pc.marks.push_back(mk);
++                            }
+                         }
+                     }
                  }
-                 f.finish();
-                 if (pc.asset.empty()) one.error(list->at(i), "kit.pieces[]: no asset id");
-@@ -1481,8 +1513,10 @@ void kit_frame_statics(const LabKit& kit, const std::vector<bool>* present, std:
+@@ -1437,6 +1490,16 @@ bool read_probe_feel_kit(const st::json::Value& root, const st::StrikeWorld& wor
+     return true;
+ }
+ 
++LabStatic kit_mark_static(const LabKitPiece& pc, const LabKitMark& m) {
++    LabStatic s;
++    s.asset = "shape_sphere";
++    s.pos = st::Vec3{pc.pos.x + m.at.x, pc.pos.y + m.at.y - 0.5f * lab_kit_mark_m, pc.pos.z + m.at.z};   // the disc's foot
++    s.scale = st::Vec3{lab_kit_mark_m, lab_kit_mark_m, lab_kit_mark_depth_m};
++    s.tint = lab_polish_tint;
++    s.shadows = false;
++    return s;
++}
++
+ void kit_frame_statics(const LabKit& kit, const std::vector<bool>* present, std::vector<LabStatic>& out, bool& ground_complete,
+                        std::vector<std::string>& lines) {
+     out.clear();
+@@ -1470,6 +1533,11 @@ void kit_frame_statics(const LabKit& kit, const std::vector<bool>* present, std:
+                 item.shadows = true;
+                 out.push_back(item);
+             }
++            if (pc.role == LabKitRole::Post || pc.role == LabKitRole::Bollard) {
++                // ground fix, item 5: a standing piece's strike marks (its bar, crown, bracket, its cap's edge) on its own
++                // surface; a hung piece's swing with it (world_view)
++                for (const LabKitMark& m : pc.marks) out.push_back(kit_mark_static(pc, m));
++            }
+             continue;
+         }
+         if (have) continue;   // a ground tile that is there, left out with the rest of an incomplete ground
+@@ -1481,8 +1549,10 @@ void kit_frame_statics(const LabKit& kit, const std::vector<bool>* present, std:
          }
          for (const LabStatic& s : pc.stand_in) out.push_back(s);
      }
@@ -392,11 +521,101 @@ index 827acf0..486acb2 100644
                         (ground_there > 0 ? "incomplete (" + st::fmt_int(ground_there) + " of " + st::fmt_int(ground) +
                                                 " there; none of its tiles drawn, the cards stay)"
                                           : "absent (the cards stay)"));
+@@ -3338,7 +3408,7 @@ void zone2_statics_owned(const Strip& s, std::vector<LabPart>& out, std::vector<
+     std::string thing;   // the thing the next shapes belong to (the strike point's id before its '.')
+     auto push = [&](const LabPart& q) {
+         out.push_back(q);
+-        owner.push_back(q.tint == LabTint::Polish ? std::string() : thing);   // a polished patch stays in every case
++        owner.push_back(thing);   // a polished patch too: with the kit, the piece's own strike marks replace it (ground fix)
+     };
+     auto fitting = [&](st::Vec2 at, float w) {
+         // a brass fitting on the strike point and its polished patch facing the camera (z toward the camera)
+@@ -3592,6 +3662,8 @@ void FeelLab::set_kit(const LabKit& kit, const std::vector<bool>& present) {
+     kit_post_point_.clear();
+     kit_post_pos_.clear();
+     kit_post_is_bollard_.clear();
++    kit_mark_.assign(n, st::Vec3{});
++    kit_mark_has_.assign(n, 0u);
+     for (std::size_t i = 0; i < kit.pieces.size() && i < static_cast<std::size_t>(lab_max_kit_pieces); ++i) {
+         const LabKitPiece& pc = kit.pieces[i];
+         if (!kit_role_moving(pc.role) || pc.point < 0 || static_cast<std::size_t>(pc.point) >= n) continue;
+@@ -3612,6 +3684,12 @@ void FeelLab::set_kit(const LabKit& kit, const std::vector<bool>& present) {
+             }
+         } else {
+             kit_at_point_[static_cast<std::size_t>(pc.point)] = k;
++            for (const LabKitMark& m : pc.marks) {
++                if (m.point == pc.point) {
++                    kit_mark_[static_cast<std::size_t>(pc.point)] = m.at;
++                    kit_mark_has_[static_cast<std::size_t>(pc.point)] = 1u;
++                }
++            }
+         }
+     }
+ }
+@@ -3652,6 +3730,25 @@ void FeelLab::world_view(LabWorldView& v) const {
+             ++v.part_count;
+         }
+     };
++    // the polished patch of a hung thing at point i: with its kit piece, the strike mark on the piece's own surface
++    // (ground fix, item 5), turned with the swing about the pivot; else the old patch, `drop` below the pivot at depth pz
++    auto add_polish = [&](std::size_t i, st::Vec2 pivot, float angle, float drop, float pz) {
++        if (kit_mesh(i) >= 0 && i < kit_mark_has_.size() && kit_mark_has_[i] != 0u) {
++            const st::Vec3 m = kit_mark_[i];
++            const float lx = m.x;
++            const float ly = m.y - 0.5f * lab_kit_mark_m;   // the disc's foot, in the pivot's frame
++            const float ca = std::cos(angle);
++            const float sa = std::sin(angle);
++            LabPart mark = shape_part(LabShape::Sphere, LabTint::Polish, pivot.x + lx * ca - ly * sa, pivot.y + lx * sa + ly * ca,
++                                      z + m.z, lab_kit_mark_m, lab_kit_mark_m, lab_kit_mark_depth_m);
++            mark.roll_deg = angle / lab_detail::deg;
++            add_part(mark);
++            return;
++        }
++        LabPart polish = shape_part(LabShape::Box, LabTint::Polish, 0.0f, 0.0f, pz, 0.12f, 0.12f, 0.01f);
++        hang(polish, pivot, drop, angle, pz);
++        add_part(polish);
++    };
+     auto add_glow = [&v](LabGlowKind kind, st::Vec3 pos, float size, float r, float g, float b, float intensity, float height = 0.0f) {
+         if (v.glow_count < lab_max_glows) {
+             LabGlow& q = v.glows[static_cast<std::size_t>(v.glow_count)];
+@@ -3701,9 +3798,7 @@ void FeelLab::world_view(LabWorldView& v) const {
+                 hang(ring, pivot, 0.24f, a, z - 0.125f);
+                 add_part(ring);
+             }
+-            LabPart polish = shape_part(LabShape::Box, LabTint::Polish, 0.0f, 0.0f, z - 0.14f, 0.12f, 0.12f, 0.01f);
+-            hang(polish, pivot, 0.26f, a, z - 0.14f);
+-            add_part(polish);
++            add_polish(i, pivot, a, 0.26f, z - 0.14f);
+             const std::int32_t li = p.lamp;
+             if (li >= 0 && static_cast<std::size_t>(li) < world_.lamps.size() && world_.lamps[static_cast<std::size_t>(li)].takes_from_min >= 0) {
+                 // A6's refusal made readable without a word: a lamp that takes only some hours wears a small
+@@ -3763,9 +3858,7 @@ void FeelLab::world_view(LabWorldView& v) const {
+                 hang(bell, pivot, 0.46f, swing_of(i), z);
+                 add_part(bell);
+             }
+-            LabPart polish = shape_part(LabShape::Box, LabTint::Polish, 0.0f, 0.0f, z - 0.155f, 0.12f, 0.12f, 0.01f);
+-            hang(polish, pivot, 0.30f, swing_of(i), z - 0.155f);
+-            add_part(polish);
++            add_polish(i, pivot, swing_of(i), 0.30f, z - 0.155f);
+             // pass N: struck, its mouth shows: a warm light inside the rim as it swings out
+             const float ring = breath_style_ == LabBreathStyle::On ? show_.point_flare(pi) : 0.0f;
+             if (ring > 0.01f) {
+@@ -3791,9 +3884,7 @@ void FeelLab::world_view(LabWorldView& v) const {
+                 hang(edge, pivot, drop - 0.30f, swing_of(i), z - 0.025f);
+                 add_part(edge);
+             }
+-            LabPart polish = shape_part(LabShape::Box, LabTint::Polish, 0.0f, 0.0f, z - 0.03f, 0.12f, 0.12f, 0.01f);
+-            hang(polish, pivot, drop - 0.11f, swing_of(i), z - 0.03f);
+-            add_part(polish);
++            add_polish(i, pivot, swing_of(i), drop - 0.11f, z - 0.03f);
+         }
+         // A9.3 the glint on entering reach; the soft glint of a plant point ahead; 6.5 the flash
+         const st::Vec3 at{p.at.x + sh.x, p.at.y + sh.y, z - 0.16f};
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.h b/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.h
-index 0ba7be9..cbfb7d2 100644
+index 0ba7be9..1d493e9 100644
 --- a/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.h
 +++ b/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.h
-@@ -253,8 +253,9 @@ void backdrop_frame_statics(const std::vector<LabCard>& cards, const std::vector
+@@ -253,11 +253,23 @@ void backdrop_frame_statics(const std::vector<LabCard>& cards, const std::vector
  //                           Their stand-ins (shaft, bar, crown, arm, cylinder and brass) are statics.
  //   lantern, bell, board    moving parts hung at their pivot (the lab's own); their stand-ins are world_view's shapes.
  //   gallows, sign_post,     statics at pos, scale 1, no rotation; their stand-ins are statics (a gallows' post and
@@ -408,10 +627,33 @@ index 0ba7be9..cbfb7d2 100644
  // The polished patches at the strike points (A9.2) stay in every case, until the meshes carry worn metal themselves.
  enum class LabKitRole : std::uint8_t { Post, Lantern, Bollard, Bell, Board, Gallows, SignPost, DoorLamp, Wall, Top };
  
-@@ -267,9 +268,24 @@ struct LabKitPiece {
++// Ground fix, item 5 (PC round Kit: the polished patches were pale 12 cm squares floating beside the new pieces): a
++// strike mark, metal worn bright where a pole has struck it for years (feel_lab_passS2b_iron.md, "What she can strike
++// must be findable in the dark"). cozykit/kit.py finds it on the piece's own surface: the point nearest the camera
++// within a few centimetres of the rule's point. It is drawn only with the piece's mesh: a small flat disc of worn brass,
++// lab_kit_mark_m across, at a low level so that it only glints (no arrow, no icon, no outline); a missing mesh draws
++// the old patch with its pale shapes.
++struct LabKitMark {
++    std::int32_t point = -1;      // the strike point (index into the strip's world.points)
++    st::Vec3 at;                  // the mark's middle, in the piece's origin's frame (a hung part's: its pivot's, at rest)
++};
++
+ struct LabKitPiece {
+     std::string asset;            // "pk_post_full_c"
+     std::string thing;            // "post_1", "bell", "sign_3", "door_lamp_0", "ground"
+@@ -265,11 +277,33 @@ struct LabKitPiece {
+     st::Vec3 pos;                 // its origin (scene metres); a moving part's: its pivot at rest
+     std::int32_t point = -1;      // a moving part's strike point (index into the strip's world.points); -1: a static
      std::vector<LabStatic> stand_in;   // statics drawn when its mesh is missing (may be empty)
++    std::vector<LabKitMark> marks;     // its strike marks (posts: bar, crown, bracket; the others: their one point)
  };
  
++constexpr float lab_kit_mark_m = 0.05f;          // a strike mark's width and height (the brief: at most about 6 cm)
++constexpr float lab_kit_mark_depth_m = 0.004f;   // its thickness: a disc on the surface
++// The polished patches' and the marks' colour: worn brass at a low level (it glints only in a flame's light). The old
++// patches were #F6E7BE, pale cream, and read in the engine as pale squares (PC round Kit).
++constexpr const char* lab_polish_tint = "#9A7840";
++
 +// Ground fix (2026-11-29, after PC round Kit): the strip's block under the ground stood with its front face at z -0.80,
 +// through the middle of the wall tiles' rubble (z -1.13 .. -0.29), and the engine's depth test hid 82 % of the wall behind
 +// it. Like the cards, the blocks the ground covers are named in the kit's data: ground_stand_in holds them (with their lane
@@ -433,7 +675,7 @@ index 0ba7be9..cbfb7d2 100644
      bool empty() const { return pieces.empty(); }
  };
  
-@@ -279,16 +295,18 @@ constexpr float lab_kit_jolt_m = 0.02f;            // a struck bollard jolts thi
+@@ -279,22 +313,27 @@ constexpr float lab_kit_jolt_m = 0.02f;            // a struck bollard jolts thi
  const char* kit_role_name(LabKitRole r);
  bool kit_role_from_name(std::string_view name, LabKitRole& out);
  bool kit_role_moving(LabKitRole r);   // post, lantern, bollard, bell, board
@@ -456,13 +698,35 @@ index 0ba7be9..cbfb7d2 100644
 +// and those blocks are not. lines: one summary line, and one naming the missing pieces (if any; each asset once).
  void kit_frame_statics(const LabKit& kit, const std::vector<bool>* present, std::vector<LabStatic>& out, bool& ground_complete,
                         std::vector<std::string>& lines);
++// A standing piece's strike mark as a static (a flat worn-brass disc, lab_kit_mark_m across, on its surface).
++LabStatic kit_mark_static(const LabKitPiece& pc, const LabKitMark& m);
  // The cards still shown: every card, less those the kit's ground covers when the ground is complete.
+ std::vector<LabCard> cards_not_covered(const std::vector<LabCard>& cards, const LabKit& kit, bool ground_complete);
+-// Zone 2's still shapes with the thing each belongs to ("post_1" for post_1.bar's shaft, bar, brass, crown, arm; "bell"
+-// for the bell's gallows; "" for a polished patch: those stay in every case). Same parts and order as zone2_statics.
++// Zone 2's still shapes with the thing each belongs to ("post_1" for post_1.bar's shaft, bar, brass, crown, arm and their
++// polished patches; "bell" for the bell's gallows). Same parts and order as zone2_statics. (Ground fix: a polished patch
++// used to have no owner and stayed in every case; now the kit piece that carries strike marks takes it into its stand-in.)
+ void zone2_statics_owned(const Strip& s, std::vector<LabPart>& out, std::vector<std::string>& owner);
+ // A sign post's stand-in when its mesh is missing: a pale shaft from the lane to G+2.66 and an arm at G+2.6 over its
+ // boards (board_x: the boards it carries), as the lab's gallows were drawn (0.10 m shaft, 0.05 m arm).
+@@ -973,6 +1012,10 @@ private:
+     std::vector<std::int32_t> kit_post_point_;    // its strike point (bar / top)
+     std::vector<st::Vec3> kit_post_pos_;          // its foot
+     std::vector<std::uint8_t> kit_post_is_bollard_;
++    // ground fix, item 5: per strike point, the strike mark of the hung piece drawn there (its pivot's frame; has = 0:
++    // the old polished patch)
++    std::vector<st::Vec3> kit_mark_;
++    std::vector<std::uint8_t> kit_mark_has_;
+     LabFigure figure_;
+     LabMotion motion_;
+     LabGoal goal_;
 diff --git a/docs/handoff/reports/playkit__ground_fix_PROGRESS.md b/docs/handoff/reports/playkit__ground_fix_PROGRESS.md
 new file mode 100644
-index 0000000..f3403cf
+index 0000000..11e7580
 --- /dev/null
 +++ b/docs/handoff/reports/playkit__ground_fix_PROGRESS.md
-@@ -0,0 +1,40 @@
+@@ -0,0 +1,66 @@
 +# The kit's ground after its first run in the engine: progress
 +
 +Brief: the director's task of 2026-11-29 (after PC round Kit, `docs/handoff/pc_runs/2026-11-29/feel_lab_roundKit/REPORT.md`).
@@ -503,11 +767,45 @@ index 0000000..f3403cf
 +The front row's nose reaches z -0.93 (the wall's median face is 0.15-0.23 m behind it) and down to y -0.65 (p5) / -0.72.
 +Holes: 3.5 % of the wall's x-y cells (x 52.4 .. 93, y -3.0 .. -0.7) have no stone (most at the cut west edge x 52.4 .. 52.6,
 +the rest small gaps between stones); 4.9 % of the top's x-z cells (between the rows). Today the block fills them.
++
++## Step 2: the drafts see the depth (`native/demo/draw_street.py`, `draw_breath.py`)
++`draw_street.Depth`: per pixel, the camera-forward distance to the nearest surface drawn so far (the lab's boxes as
++whole boxes by a ray-box test, the near cards as their cut-out planes). `Kit.draw_ground` now samples every ground
++triangle densely (about 1.6 samples per pixel along its longest edge), keeps the nearest sample per pixel and draws it
++only where it is nearer than that buffer: the engine's depth test. Both drafts build the buffer as they draw the boxes and
++cards. Before the fix the draft at x 60 shows the defect exactly as the engine did: a flat dark face with scattered stones
++(`previews/feel_lab/kit_engine/frame_60_before_fix.jpg`).
++
++## Step 3: the fix (presentation only)
++- **The block not drawn.** `feel_tool probe-json` takes the strip's block under the ground (x 52.4 .. 93.0, the one whose
++  x range lies inside lab_kit.json's `ground_x`) and its lane skin out of "statics" into probe_feel.json kit
++  `ground_stand_in`; `kit_frame_statics` draws them only while the ground is incomplete (all or nothing, as the cards),
++  and in their place, when it is complete, `ground_bed`: the same block set back (front z -0.272, 2 cm behind the wall
++  tiles' deepest point; top y -0.576, 1 cm under the top tiles' lowest walked point; tint #24211E), the dark the few
++  gaps between stones look into. No shell line: the shell already places what kit_frame_statics returns.
++- **The top tiles on the rule's lane** (`pipeline/cozykit/kit.py`): each top tile's y is the lane top less its own mean
++  walking height (lowered 0.4 .. 3.2 cm); the crowns of single stones more than 2.5 cm above a tile's mean are baked
++  down to 2.5 cm (3 .. 55 vertices per tile, 21 top GLBs rewritten). Result: walking surface -0.01 cm on average
++  (+0.10 cm on her band |z| < 0.3), p95 +1.8 cm, highest +2.55 cm (before: +1.81 cm, max +8.38 cm).
++- **The wall** (kit.py): raised 4 cm (its top behind the slabs' nose: the columns with a gap went from 35 % to 4 %);
++  laid by its solid width (`lay_walls`: the first tile's solid west end on x 52.4, each next tile's 6 cm into the one
++  before; stage 1's 9.687 m pitch had left 0.2 .. 0.4 m of the ragged ends open at x 62.15, 71.84, 81.52, 91.2). New
++  x: 57.02, 66.44, 75.62, 85.04, 94.34; the first tile is cut at x 52.4 (`pk_wall_garden_my_wn462`, new), the last at
++  93.0 (`pk_wall_garden_mx_en134`, replaces `_en301`). 51 kit assets (was 50). Wall face open to the bed: 1.4 %.
++  Wall cells behind a drawn static's face: 0 % (was 82 %).
 diff --git a/native/demo/draw_breath.py b/native/demo/draw_breath.py
-index cac01c3..2f82080 100644
+index cac01c3..b13260f 100644
 --- a/native/demo/draw_breath.py
 +++ b/native/demo/draw_breath.py
-@@ -116,23 +116,24 @@ class Backdrops:
+@@ -66,6 +66,7 @@ GAP = 6
+ PAD = 12
+ PER_ROW = 8
+ DUSK_TINT = 0.80
++POLISH = 8             # LabTint::Polish (draw_motion TINTS)
+ GLOW_GAIN = 0.12
+ # the engine's answer to a glow's level after that gain (held against PC round N's K_0.12 stills: the ribbon's core,
+ # level about 0.5 of its amber, is a warm cream there, about (248, 231, 199))
+@@ -116,23 +117,24 @@ class Backdrops:
              if q['asset'] in self.files and os.path.exists(self.files[q['asset']]):
                  ds.draw_card(canvas, cam, q, self.files[q['asset']])
          dr = ImageDraw.Draw(canvas)
@@ -536,8 +834,20 @@ index cac01c3..2f82080 100644
          ds.draw_kit_statics(canvas, cam, self.kit, roles=still, backs=backs, behind=False)
          if len(self.cache) > 64:
              self.cache.clear()
+@@ -161,6 +163,11 @@ def draw_shapes(img, cam, parts, kit=None):
+             return cam.project((x, y, z))[0]
+         pts = part_polygon(q, to_px)
+         tint = q[1]
++        if tint == POLISH:
++            # ground fix: a hung piece's strike mark (a worn-brass disc on its surface; probe_feel.json kit "marks"), or
++            # without its piece the old patch, in the lab's worn-brass colour at dusk (looks "polish"), no outline
++            dr.polygon(pts, fill=ds.hexrgb(ds.MARK_TINT, ds.DUSK))
++            continue
+         edge = EDGE.get(tint)
+         dr.polygon(pts, fill=dusk(TINTS.get(tint, (200, 200, 200))), outline=dusk(edge, 0.7) if edge else None)
+ 
 diff --git a/native/demo/draw_street.py b/native/demo/draw_street.py
-index 90bbb6c..7f97e0e 100644
+index 90bbb6c..d5f9d85 100644
 --- a/native/demo/draw_street.py
 +++ b/native/demo/draw_street.py
 @@ -111,7 +111,7 @@ def card_corners(card):
@@ -714,7 +1024,13 @@ index 90bbb6c..7f97e0e 100644
  
      def _load(self, asset):
          if asset not in self.cache:
-@@ -414,6 +528,16 @@ def draw_kit_statics(canvas, cam, kit, roles=ALL_ROLES, backs=None, behind=None)
+@@ -409,11 +523,46 @@ def draw_kit_statics(canvas, cam, kit, roles=ALL_ROLES, backs=None, behind=None)
+         if behind is not None and behind_back_card(p, backs or []) != behind:
+             continue
+         if kit.draw(canvas, cam, p['asset'], p['pos']):
++            draw_marks(canvas, cam, p)          # ground fix: its strike marks on its own surface, at rest
+             continue
+         for t in p.get('stand_in', []):
              draw_box(dr, cam, t['pos'], t['scale'], t.get('tint', '#808080'))
  
  
@@ -728,10 +1044,34 @@ index 90bbb6c..7f97e0e 100644
 +    return out
 +
 +
++MARK_M = 0.05          # st_feel_lab.h lab_kit_mark_m
++MARK_TINT = '#9A7840'  # st_feel_lab.h lab_polish_tint
++
++
++def draw_mark(canvas, cam, centre, k=DUSK):
++    """One strike mark (a flat disc of worn brass, MARK_M across, facing the camera; no outline), drawn flat in its
++    colour (the engine lights it: it glints only in a flame's light)."""
++    (sx, sy), zc = cam.project(centre)
++    if zc <= 0.1:
++        return
++    (ex, _), _ = cam.project((centre[0] + MARK_M / 2.0, centre[1], centre[2]))
++    r = max(0.5, abs(ex - sx))
++    ImageDraw.Draw(canvas).ellipse([sx - r, sy - r, sx + r, sy + r], fill=hexrgb(MARK_TINT, k))
++
++
++def draw_marks(canvas, cam, piece, origin=None, roll_deg=0.0, k=DUSK):
++    """A piece's strike marks (probe_feel.json kit "marks": the middle in its origin's frame), turned with it."""
++    o = piece['pos'] if origin is None else origin
++    c, s_ = math.cos(math.radians(roll_deg)), math.sin(math.radians(roll_deg))
++    for m in piece.get('marks', []):
++        x, y, z = m['at']
++        draw_mark(canvas, cam, (o[0] + x * c - y * s_, o[1] + x * s_ + y * c, o[2] + z), k)
++
++
  def feet_y(blocks, x):
      best = None
      for b in blocks:
-@@ -439,12 +563,14 @@ def render(x, probe, strip, files, cards, fonts, dressed=False, clean=False, fig
+@@ -439,12 +588,14 @@ def render(x, probe, strip, files, cards, fonts, dressed=False, clean=False, fig
          if c['asset'] in files and os.path.exists(files[c['asset']]):
              draw_card(canvas, cam, c, files[c['asset']])
      dr = ImageDraw.Draw(canvas)
@@ -748,7 +1088,7 @@ index 90bbb6c..7f97e0e 100644
      # pass S: the strip's faces stand a hair in front of the blocks: drawn over their flat fronts. Pass S2a round 2,
      # painter's order for what a sketch has no depth test for: the lane's back (upright, behind the lane), the tops
      # (lowest first), the flanks, then the faces
-@@ -463,7 +589,7 @@ def render(x, probe, strip, files, cards, fonts, dressed=False, clean=False, fig
+@@ -463,7 +614,7 @@ def render(x, probe, strip, files, cards, fonts, dressed=False, clean=False, fig
          draw_kit_statics(canvas, cam, kit, backs=backs, behind=True)
      for c in sorted(near, key=rank):
          if c['asset'] in files and os.path.exists(files[c['asset']]):
@@ -757,7 +1097,7 @@ index 90bbb6c..7f97e0e 100644
      dr = ImageDraw.Draw(canvas)
      # the posts, bollards and their brass stand on the lane behind the faces' plane, never under a face card:
      # drawn again so a card's flat quad (a sketch has no depth test) never covers them; round 2: a post standing
-@@ -472,7 +598,7 @@ def render(x, probe, strip, files, cards, fonts, dressed=False, clean=False, fig
+@@ -472,7 +623,7 @@ def render(x, probe, strip, files, cards, fonts, dressed=False, clean=False, fig
      if kit is not None:
          # stage 2: the ground's tiles from their GLBs (when complete), then the pieces (stage 1's renders) where the lab's
          # shapes were; a missing render: the stand-in shapes
@@ -767,7 +1107,7 @@ index 90bbb6c..7f97e0e 100644
          dr = ImageDraw.Draw(canvas)
      for s in statics:
 diff --git a/native/demo/feel_tool.cpp b/native/demo/feel_tool.cpp
-index a059d6e..f5df690 100644
+index a059d6e..9a7863c 100644
 --- a/native/demo/feel_tool.cpp
 +++ b/native/demo/feel_tool.cpp
 @@ -166,6 +166,10 @@ constexpr double end_wall_drawn_top = 4.0;
@@ -781,12 +1121,24 @@ index a059d6e..f5df690 100644
  
  // Pass K2: probe_feel.json "look" (st_feel_lab.h LabLook), written only with a backdrop. The first values were
  // chosen from the engine still of round K (street_54.jpg) against the reference (street_behind_54.jpg) and from
-@@ -344,9 +348,18 @@ std::string kit_json(const stdemo::LabKit& kit, const std::string& source) {
+@@ -272,7 +276,8 @@ const char* tint_hex(stdemo::LabTint t) {
+ }
+ 
+ const char* tint_hex_dusk(stdemo::LabTint t) {
+-    return t == stdemo::LabTint::Chalk ? dusk_chalk : tint_hex(t);
++    // ground fix (PC round Kit): at dusk the polished patches are worn brass at a low level, not pale cream squares
++    return t == stdemo::LabTint::Chalk ? dusk_chalk : (t == stdemo::LabTint::Polish ? stdemo::lab_polish_tint : tint_hex(t));
+ }
+ 
+ std::string minutes_json(std::int32_t m) {
+@@ -344,9 +349,20 @@ std::string kit_json(const stdemo::LabKit& kit, const std::string& source) {
           "as a generated piece (assets of the set kit, cozykit/kit.py, from " + source + "). role post / lantern / bollard / bell / board: "
           "a moving part the lab draws at its strike point (point; its origin is the pivot, pos is its rest); gallows / sign_post / "
           "door_lamp / wall / top: a static at pos, scale 1, no rotation. stand_in: the lab's pale shapes drawn when the piece's mesh is "
 -         "not imported (never nothing). covers: the strip's cards hidden when every wall and top piece is imported. Presentation only.\",\n";
-+         "not imported (never nothing). covers: the strip's cards hidden when every wall and top piece is imported. ground_stand_in: "
++         "not imported (never nothing). covers: the strip's cards hidden when every wall and top piece is imported. marks: a piece's strike marks (point, "
++         "the mark's middle in its origin's frame), drawn as small worn-brass discs on its own surface while its mesh is there "
++         "(its stand-in carries the old polished patch). ground_stand_in: "
 +         "the strip's blocks under the ground (taken out of statics), drawn while the ground is not complete; ground_bed: drawn "
 +         "in their place when it is (set back behind the wall tiles' rubble and under the top tiles: the dark between the stones). "
 +         "Presentation only.\",\n";
@@ -801,7 +1153,32 @@ index a059d6e..f5df690 100644
      s += "],\n    \"pieces\": [\n";
      const stdemo::Strip strip = stdemo::default_strip();
      for (std::size_t i = 0; i < kit.pieces.size(); ++i) {
-@@ -468,6 +481,32 @@ std::string probe_json(const std::vector<stdemo::LabCard>& cards, const std::str
+@@ -354,6 +370,15 @@ std::string kit_json(const stdemo::LabKit& kit, const std::string& source) {
+         s += "      {\"asset\": \"" + p.asset + "\", \"thing\": \"" + p.thing + "\", \"role\": \"" + stdemo::kit_role_name(p.role) +
+              "\", \"pos\": [" + num(static_cast<double>(p.pos.x)) + ", " + num(static_cast<double>(p.pos.y)) + ", " + num(static_cast<double>(p.pos.z)) + "]";
+         if (p.point >= 0) s += ", \"point\": \"" + strip.world.points[static_cast<std::size_t>(p.point)].id + "\"";
++        if (!p.marks.empty()) {
++            s += ", \"marks\": [";
++            for (std::size_t k = 0; k < p.marks.size(); ++k) {
++                const stdemo::LabKitMark& m = p.marks[k];
++                s += std::string(k > 0 ? ", " : "") + "{\"point\": \"" + strip.world.points[static_cast<std::size_t>(m.point)].id + "\", \"at\": [" +
++                     num(static_cast<double>(m.at.x)) + ", " + num(static_cast<double>(m.at.y)) + ", " + num(static_cast<double>(m.at.z)) + "]}";
++            }
++            s += "]";
++        }
+         if (!p.stand_in.empty()) {
+             s += ", \"stand_in\": [";
+             for (std::size_t k = 0; k < p.stand_in.size(); ++k) s += std::string(k > 0 ? ", " : "") + static_json(p.stand_in[k]);
+@@ -434,7 +459,7 @@ std::string probe_json(const std::vector<stdemo::LabCard>& cards, const std::str
+     s += "  },\n";
+     s += "  \"looks\": {\"body\": \"#F4F0E9\", \"body_far\": \"#DCD6CC\", \"coat\": \"#7F8791\", \"pole\": \"#8B6F4E\", "
+          "\"brass\": \"#C8A050\", \"chalk\": \"" + std::string(dusk ? dusk_chalk : "#ECE7DD") +
+-         "\", \"iron\": \"#5E5A55\", \"glass\": \"#E9EEF0\", \"polish\": \"#F6E7BE\", "
++         "\", \"iron\": \"#5E5A55\", \"glass\": \"#E9EEF0\", \"polish\": \"" + std::string(dusk ? stdemo::lab_polish_tint : "#F6E7BE") + "\", "
+          "\"pigeon\": \"#8E8C8F\", \"dark\": \"#4A423A\", \"scarf\": \"#922B2F\"},\n";
+     if (dusk) {
+         s += look_json();
+@@ -468,6 +493,32 @@ std::string probe_json(const std::vector<stdemo::LabCard>& cards, const std::str
          const double top = west_end ? end_wall_drawn_top : (east_end ? east_wall_drawn_top : static_cast<double>(b.y1));   // drawn top (presentation)
          const double h = top - static_cast<double>(b.y0);
          const double d = static_cast<double>(b.z1) - static_cast<double>(b.z0);
@@ -834,11 +1211,449 @@ index a059d6e..f5df690 100644
          if (b.round && !kit.empty()) {
              // stage 2: a door-lamp post the kit replaces (its piece stands at the same x): its stand-in
              stdemo::LabKitPiece* door = nullptr;
+@@ -506,9 +557,12 @@ std::string probe_json(const std::vector<stdemo::LabCard>& cards, const std::str
+     stdemo::zone2_statics_owned(strip, iron, owner);
+     for (std::size_t k = 0; k < iron.size(); ++k) {
+         const stdemo::LabPart& p = iron[k];
+-        // stage 2: a shape of a thing the kit draws goes to that piece's stand-in (a polished patch has no owner: it stays)
+-        if (stdemo::LabKitPiece* piece = owner[k].empty() ? nullptr :
+-                kit_piece(owner[k], {stdemo::LabKitRole::Post, stdemo::LabKitRole::Bollard, stdemo::LabKitRole::Gallows})) {
++        // stage 2: a shape of a thing the kit draws goes to that piece's stand-in; ground fix: a polished patch too, when the
++        // piece carries its own strike marks (they replace it while its mesh is there)
++        stdemo::LabKitPiece* piece = owner[k].empty() ? nullptr :
++                kit_piece(owner[k], {stdemo::LabKitRole::Post, stdemo::LabKitRole::Bollard, stdemo::LabKitRole::Gallows});
++        if (piece != nullptr && p.tint == stdemo::LabTint::Polish && piece->marks.empty()) piece = nullptr;
++        if (piece != nullptr) {
+             piece->stand_in.push_back(stand_in_of(p, dusk));
+             continue;
+         }
+diff --git a/native/demo/test_feel_b.cpp b/native/demo/test_feel_b.cpp
+index 2856d7f..f187cdc 100644
+--- a/native/demo/test_feel_b.cpp
++++ b/native/demo/test_feel_b.cpp
+@@ -14,6 +14,7 @@
+ #include <cstddef>
+ #include <cstdint>
+ #include <cstdio>
++#include <cstring>
+ #include <string>
+ #include <string_view>
+ #include <vector>
+@@ -1492,12 +1493,16 @@ void test_kit_fallback(Suite& s) {
+     std::vector<std::string> lines;
+     bool ground = true;
+     stdemo::kit_frame_statics(kit, nullptr, none, ground, lines);
+-    std::size_t stand_ins = 0;
++    std::size_t stand_ins = kit.ground_stand_in.size();
+     for (const stdemo::LabKitPiece& p : kit.pieces) stand_ins += p.stand_in.size();
+     bool any_mesh = false;
+     for (const stdemo::LabStatic& t : none) any_mesh = any_mesh || t.asset.rfind("pk_", 0) == 0;
+     s.expect(none.size() == stand_ins && !any_mesh && !ground, "nothing imported: the " + st::fmt_int(static_cast<std::int64_t>(stand_ins)) +
+-                                                                   " pale shapes, no piece, the ground's cards stay");
++                                                                   " pale shapes and the strip's blocks, no piece, the ground's cards stay");
++    // ground fix: the blocks under the ground are named in the kit (its stand-in), none left among the strip's statics
++    s.expect(kit.ground_stand_in.size() == 2 && kit.ground_bed.size() == 1,
++             "the ground names the strip's block it covers and its lane skin (" + st::fmt_int(static_cast<std::int64_t>(kit.ground_stand_in.size())) +
++                 ") and one bed (" + st::fmt_int(static_cast<std::int64_t>(kit.ground_bed.size())) + ")");
+     // every still thing has a stand-in: 6 posts, 6 bollards, 3 gallows, 3 sign posts, 2 door lamps
+     std::int32_t with = 0;
+     std::int32_t things = 0;
+@@ -1522,11 +1527,25 @@ void test_kit_fallback(Suite& s) {
+     lines.clear();
+     stdemo::kit_frame_statics(kit, &all, full, ground, lines);
+     std::size_t statics = 0;
+-    for (const stdemo::LabKitPiece& p : kit.pieces) statics += stdemo::kit_role_moving(p.role) ? 0u : 1u;
++    std::size_t marks = 0;
++    for (const stdemo::LabKitPiece& p : kit.pieces) {
++        statics += stdemo::kit_role_moving(p.role) ? 0u : 1u;
++        marks += (p.role == stdemo::LabKitRole::Post || p.role == stdemo::LabKitRole::Bollard) ? p.marks.size() : 0u;
++    }
+     bool only_meshes = true;
+-    for (const stdemo::LabStatic& t : full) only_meshes = only_meshes && t.asset.rfind("pk_", 0) == 0 && t.scale.x == 1.0f && t.tint.empty();
+-    s.expect(full.size() == statics && only_meshes && ground, "all imported: " + st::fmt_int(static_cast<std::int64_t>(statics)) +
+-                                                                 " static pieces at scale 1 with no tint, the ground complete");
++    std::size_t mark_n = 0;
++    std::size_t bed_n = 0;
++    for (const stdemo::LabStatic& t : full) {
++        const bool mark = t.asset == "shape_sphere" && t.tint == stdemo::lab_polish_tint && t.scale.x <= 0.06f && t.scale.y <= 0.06f;
++        bool bed = false;
++        for (const stdemo::LabStatic& b : kit.ground_bed) bed = bed || (t.asset == b.asset && t.pos.x == b.pos.x && t.pos.z == b.pos.z);
++        mark_n += mark ? 1u : 0u;
++        bed_n += bed ? 1u : 0u;
++        only_meshes = only_meshes && (mark || bed || (t.asset.rfind("pk_", 0) == 0 && t.scale.x == 1.0f && t.tint.empty()));
++    }
++    s.expect(full.size() == statics + marks + kit.ground_bed.size() && only_meshes && ground && mark_n == marks && bed_n == kit.ground_bed.size(),
++             "all imported: " + st::fmt_int(static_cast<std::int64_t>(statics)) + " static pieces at scale 1 with no tint, " +
++                 st::fmt_int(static_cast<std::int64_t>(marks)) + " strike marks of the posts and bollards, the ground complete and its bed, no strip block");
+     std::vector<stdemo::LabCard> cards;
+     for (const std::string& c : kit.covers) {
+         stdemo::LabCard card;
+@@ -1552,6 +1571,13 @@ void test_kit_fallback(Suite& s) {
+     bool ground_mesh = false;
+     for (const stdemo::LabStatic& t : full) ground_mesh = ground_mesh || t.asset.rfind("pk_wall_", 0) == 0 || t.asset.rfind("pk_top_", 0) == 0;
+     s.expect(!ground && !ground_mesh, "a wall tile missing: the ground is not complete, none of its tiles drawn (the cards alone, no double image)");
++    std::size_t blocks_back = 0;
++    bool bed_drawn = false;
++    for (const stdemo::LabStatic& t : full) {
++        for (const stdemo::LabStatic& b : kit.ground_stand_in) blocks_back += (t.asset == b.asset && t.pos.y == b.pos.y && t.scale.y == b.scale.y) ? 1u : 0u;
++        for (const stdemo::LabStatic& b : kit.ground_bed) bed_drawn = bed_drawn || (t.pos.z == b.pos.z && t.scale.z == b.scale.z);
++    }
++    s.expect(blocks_back == kit.ground_stand_in.size() && !bed_drawn, "a wall tile missing: the strip's blocks come back with the cards, no bed");
+     // the missing list names each asset once, by its whole name (pk_top_step3 is not hidden by pk_top_step3_mx)
+     std::vector<bool> two_off = all;
+     std::vector<std::string> want;
+@@ -1597,7 +1623,7 @@ void test_kit_fallback(Suite& s) {
+         polish += q.tint == stdemo::LabTint::Polish ? 1 : 0;
+     }
+     s.expect(meshes == 25 && lab.kit_parts_drawn() == 25, "every mesh present: 25 pieces drawn as meshes (" + st::fmt_int(meshes) + ")");
+-    s.expect(glass == 0 && polish == 13, "no lantern glass box; the polished patches stay on every port, bell and sign (" + st::fmt_int(polish) + ")");
++    s.expect(glass == 0 && polish == 13, "no lantern glass box; every port, bell and sign carries its strike mark (" + st::fmt_int(polish) + ")");
+     s.expect(unit && rest, "a piece is drawn at unit scale, at rest at the origin its manifest names (its pivot)");
+     s.expect(v.part_count <= stdemo::lab_max_world_parts && v.part_count <= before.part_count + 12,
+              "within lab_max_world_parts (" + st::fmt_int(v.part_count) + " parts, " + st::fmt_int(before.part_count) + " before)");
+@@ -1613,6 +1639,328 @@ void test_kit_fallback(Suite& s) {
+     s.expect(same, "every mesh missing: world_view draws the shapes of before, part for part");
+ }
+ 
++// Ground fix (after PC round Kit): a kit GLB's triangles in scene space (x, y, -glTF z), 9 floats each. A small reader
++// for cozykit's own files (one mesh; float POSITION; u8 / u16 / u32 indices; tightly packed views).
++bool read_kit_triangles(const std::string& path, std::vector<float>& tris) {
++    tris.clear();
++    std::string bytes;
++    if (!read_file(path, bytes) || bytes.size() < 20 || bytes.compare(0, 4, "glTF") != 0) return false;
++    auto u32 = [&bytes](std::size_t at) {
++        std::uint32_t v = 0;
++        for (int k = 3; k >= 0; --k) v = (v << 8) | static_cast<unsigned char>(bytes[at + static_cast<std::size_t>(k)]);
++        return v;
++    };
++    const std::size_t json_len = u32(12);
++    if (20 + json_len + 8 > bytes.size()) return false;
++    st::json::Value g;
++    st::json::ParseError pe;
++    if (!st::json::parse(bytes.substr(20, json_len), g, pe)) return false;
++    const std::size_t bin = 20 + json_len + 8;
++    const st::json::Value* meshes = g.find("meshes");
++    const st::json::Value* accessors = g.find("accessors");
++    const st::json::Value* views = g.find("bufferViews");
++    if (meshes == nullptr || accessors == nullptr || views == nullptr || meshes->size() == 0) return false;
++    auto view_of = [&](std::size_t acc, std::size_t& at, std::size_t& count, std::int32_t& comp) {
++        const st::json::Value& a = accessors->at(acc);
++        const st::json::Value& v = views->at(static_cast<std::size_t>(a.find("bufferView")->as_double(0.0)));
++        at = bin + static_cast<std::size_t>((v.find("byteOffset") != nullptr ? v.find("byteOffset")->as_double(0.0) : 0.0) +
++                                            (a.find("byteOffset") != nullptr ? a.find("byteOffset")->as_double(0.0) : 0.0));
++        count = static_cast<std::size_t>(a.find("count")->as_double(0.0));
++        comp = static_cast<std::int32_t>(a.find("componentType")->as_double(0.0));
++    };
++    const st::json::Value* prims = meshes->at(0).find("primitives");
++    for (std::size_t p = 0; prims != nullptr && p < prims->size(); ++p) {
++        const st::json::Value& pr = prims->at(p);
++        std::size_t pat = 0, pn = 0, iat = 0, in = 0;
++        std::int32_t pc = 0, ic = 0;
++        view_of(static_cast<std::size_t>(pr.find("attributes")->find("POSITION")->as_double(0.0)), pat, pn, pc);
++        view_of(static_cast<std::size_t>(pr.find("indices")->as_double(0.0)), iat, in, ic);
++        if (pc != 5126 || pat + pn * 12 > bytes.size()) return false;
++        const std::size_t isz = ic == 5125 ? 4u : (ic == 5123 ? 2u : 1u);
++        if (iat + in * isz > bytes.size()) return false;
++        for (std::size_t t = 0; t + 2 < in; t += 3) {
++            for (std::size_t c = 0; c < 3; ++c) {
++                std::size_t at = iat + (t + c) * isz;
++                std::uint32_t idx = isz == 4 ? u32(at) : (isz == 2 ? (static_cast<std::uint32_t>(static_cast<unsigned char>(bytes[at])) |
++                                                                     (static_cast<std::uint32_t>(static_cast<unsigned char>(bytes[at + 1])) << 8))
++                                                               : static_cast<unsigned char>(bytes[at]));
++                if (idx >= pn) return false;
++                for (std::size_t k = 0; k < 3; ++k) {
++                    const std::uint32_t bits = u32(pat + idx * 12 + k * 4);
++                    float f = 0.0f;
++                    std::memcpy(&f, &bits, sizeof f);
++                    tris.push_back(k == 2 ? -f : f);
++                }
++            }
++        }
++    }
++    return !tris.empty();
++}
++
++// Points on a triangle about every 1 cm (its corners, its edges and its inside), handed to `fn(x, y, z)`.
++template <typename Fn>
++void sample_triangle(const float* t, float ox, float oy, float oz, Fn fn) {
++    float edge = 0.0f;
++    for (int a = 0; a < 3; ++a) {
++        const int b = (a + 1) % 3;
++        const float dx = t[a * 3] - t[b * 3];
++        const float dy = t[a * 3 + 1] - t[b * 3 + 1];
++        const float dz = t[a * 3 + 2] - t[b * 3 + 2];
++        edge = st::max_of(edge, std::sqrt(dx * dx + dy * dy + dz * dz));
++    }
++    const int n = st::min_of(64, st::max_of(1, static_cast<int>(std::ceil(edge / 0.01f))));
++    for (int i = 0; i <= n; ++i) {
++        for (int j = 0; j <= n - i; ++j) {
++            const float u = static_cast<float>(i) / static_cast<float>(n);
++            const float v = static_cast<float>(j) / static_cast<float>(n);
++            const float w = 1.0f - u - v;
++            fn(ox + u * t[0] + v * t[3] + w * t[6], oy + u * t[1] + v * t[4] + w * t[7], oz + u * t[2] + v * t[5] + w * t[8]);
++        }
++    }
++}
++
++// What the engine shows of the kit's ground (PC round Kit: the strip's block, drawn in front of the wall tiles, hid 82 %
++// of their rubble; the top tiles stood 1.8 cm above the rule's lane on average). With every piece imported:
++//  - no wall tile's seen surface (its nearest point to the camera in each 2 cm cell) lies behind a drawn static's face;
++//  - the top tiles' walking surface (the highest point in each 2 cm cell) is the rule's lane top within 1 cm on average,
++//    over the whole lane and on her own band (|z| < 0.3), and no more than 1 % of it stands 3 cm above it;
++//  - the wall is whole: at most 3 % of its face open to the bed behind it, and its top reaches behind the slabs' nose in
++//    at least 94 % of the columns (no ledge, no gap).
++void test_kit_ground_seen(Suite& s) {
++    stdemo::LabKit kit;
++    if (!read_committed_kit(s, kit)) return;
++    std::string text;
++    st::json::Value root;
++    st::json::ParseError pe;
++    if (!read_file(g_data_dir + "/probe_feel.json", text) || !st::json::parse(text, root, pe)) return;
++    // what is drawn when the ground is complete: the strip's statics and the kit's own (its bed, the marks); boxes
++    std::vector<stdemo::LabStatic> drawn;
++    if (const st::json::Value* list = root.find("statics")) {
++        for (std::size_t i = 0; i < list->size(); ++i) {
++            const st::json::Value& e = list->at(i);
++            const std::string asset(e.find("asset")->as_string());
++            if (asset != "shape_cube" && asset != "shape_cylinder") continue;
++            stdemo::LabStatic t;
++            t.asset = asset;
++            t.pos = st::Vec3{e.find("pos")->at(0).as_float(0.0f), e.find("pos")->at(1).as_float(0.0f), e.find("pos")->at(2).as_float(0.0f)};
++            t.scale = st::Vec3{e.find("scale")->at(0).as_float(1.0f), e.find("scale")->at(1).as_float(1.0f), e.find("scale")->at(2).as_float(1.0f)};
++            drawn.push_back(t);
++        }
++    }
++    std::vector<bool> all(kit.pieces.size(), true);
++    std::vector<stdemo::LabStatic> kit_statics;
++    std::vector<std::string> lines;
++    bool complete = false;
++    stdemo::kit_frame_statics(kit, &all, kit_statics, complete, lines);
++    for (const stdemo::LabStatic& t : kit_statics) {
++        if (t.asset.rfind("shape_", 0) == 0) drawn.push_back(t);
++    }
++    // the ground's limits and the rule's lane top: the strip's block it covers
++    float gx0 = 0.0f;
++    float gx1 = 0.0f;
++    float lane = 0.0f;
++    bool have_block = false;
++    for (const stdemo::LabStatic& b : kit.ground_stand_in) {
++        if (b.scale.y > 0.05f) {
++            gx0 = b.pos.x - 0.5f * b.scale.x;
++            gx1 = b.pos.x + 0.5f * b.scale.x;
++            lane = b.pos.y + b.scale.y;
++            have_block = true;
++        }
++    }
++    s.expect(complete && have_block, "the ground complete with every piece, and it names the strip's block it covers");
++    if (!have_block) return;
++    for (const stdemo::StripBlock& b : stdemo::default_strip().blocks) {
++        if (b.solid && b.x0 <= gx0 + 0.01f && b.x1 >= gx1 - 0.01f) lane = b.y1;   // the rule's own top
++    }
++    const float cell = 0.02f;
++    const std::int32_t nx = static_cast<std::int32_t>((gx1 - gx0) / cell) + 1;
++    auto col = [&](float x) { return static_cast<std::int32_t>(std::floor((x - gx0) / cell)); };
++    // the wall: nearest z per (x, y) cell, y from -4 to 0
++    const std::int32_t ny = 200;
++    std::vector<float> seen(static_cast<std::size_t>(nx * ny), 1.0e9f);
++    // the top: highest y per (x, z) cell, z from -1 to 1.4
++    const std::int32_t nz = 120;
++    std::vector<float> walk(static_cast<std::size_t>(nx * nz), -1.0e9f);
++    // the front row's nose: lowest y per x column seen from the camera
++    std::vector<float> nose(static_cast<std::size_t>(nx), 1.0e9f);
++    float front_row = 1.0e9f;
++    for (const stdemo::LabKitPiece& p : kit.pieces) {
++        if (p.role == stdemo::LabKitRole::Top) front_row = st::min_of(front_row, p.pos.z);
++    }
++    std::vector<std::string> names;
++    std::vector<std::vector<float>> meshes;
++    std::int32_t unread = 0;
++    for (const stdemo::LabKitPiece& p : kit.pieces) {
++        if (p.role != stdemo::LabKitRole::Wall && p.role != stdemo::LabKitRole::Top) continue;
++        std::size_t m = names.size();
++        for (std::size_t k = 0; k < names.size(); ++k) {
++            if (names[k] == p.asset) m = k;
++        }
++        if (m == names.size()) {
++            names.push_back(p.asset);
++            meshes.emplace_back();
++            if (!read_kit_triangles(repo_dir() + "/Sunturn/SourceAssets/meshes/kit/" + p.asset + ".glb", meshes.back())) ++unread;
++        }
++        const std::vector<float>& tri = meshes[m];
++        const bool wall = p.role == stdemo::LabKitRole::Wall;
++        const bool front = !wall && p.pos.z < front_row + 0.01f;
++        for (std::size_t t = 0; t + 8 < tri.size(); t += 9) {
++            sample_triangle(&tri[t], p.pos.x, p.pos.y, p.pos.z, [&](float x, float y, float z) {
++                if (x < gx0 || x >= gx1) return;
++                const std::int32_t ix = col(x);
++                if (ix < 0 || ix >= nx) return;
++                if (wall) {
++                    const std::int32_t iy = static_cast<std::int32_t>(std::floor((y + 4.0f) / cell));
++                    if (iy >= 0 && iy < ny) {
++                        float& c = seen[static_cast<std::size_t>(iy * nx + ix)];
++                        c = st::min_of(c, z);
++                    }
++                } else {
++                    const std::int32_t iz = static_cast<std::int32_t>(std::floor((z + 1.0f) / cell));
++                    if (iz >= 0 && iz < nz) {
++                        float& c = walk[static_cast<std::size_t>(iz * nx + ix)];
++                        c = st::max_of(c, y);
++                    }
++                    if (front) nose[static_cast<std::size_t>(ix)] = st::min_of(nose[static_cast<std::size_t>(ix)], y);
++                }
++            });
++        }
++    }
++    s.expect(unread == 0, "every ground GLB reads (" + st::fmt_int(unread) + " unread)");
++    // 1. the wall's seen surface against every drawn static's front face
++    std::int32_t cells = 0;
++    std::int32_t hidden = 0;
++    std::vector<float> wall_top(static_cast<std::size_t>(nx), -1.0e9f);
++    for (std::int32_t iy = 0; iy < ny; ++iy) {
++        for (std::int32_t ix = 0; ix < nx; ++ix) {
++            const float z = seen[static_cast<std::size_t>(iy * nx + ix)];
++            if (z > 1.0e8f) continue;
++            ++cells;
++            const float x = gx0 + (static_cast<float>(ix) + 0.5f) * cell;
++            const float y = -4.0f + (static_cast<float>(iy) + 0.5f) * cell;
++            wall_top[static_cast<std::size_t>(ix)] = st::max_of(wall_top[static_cast<std::size_t>(ix)], y + 0.5f * cell);
++            for (const stdemo::LabStatic& b : drawn) {
++                const bool over = x >= b.pos.x - 0.5f * b.scale.x && x <= b.pos.x + 0.5f * b.scale.x && y >= b.pos.y && y <= b.pos.y + b.scale.y;
++                if (over && b.pos.z - 0.5f * b.scale.z < z - 0.001f) {
++                    ++hidden;
++                    break;
++                }
++            }
++        }
++    }
++    const double hidden_share = cells > 0 ? static_cast<double>(hidden) / static_cast<double>(cells) : 1.0;
++    s.expect(cells > 1000 && hidden_share <= 0.005,
++             "no wall tile's seen surface behind a drawn static's face: " + f3(100.0 * hidden_share) + " % of " + st::fmt_int(cells) +
++                 " cells hidden (PC round Kit: 82 %, the strip's block at z -0.80)");
++    // 2. the walking surface against the rule's lane top
++    double sum = 0.0;
++    double band = 0.0;
++    std::int32_t n = 0;
++    std::int32_t nb = 0;
++    std::int32_t high = 0;
++    float top = -1.0e9f;
++    for (std::int32_t iz = 0; iz < nz; ++iz) {
++        const float z = -1.0f + (static_cast<float>(iz) + 0.5f) * cell;
++        if (z < -0.8f || z > 1.2f) continue;   // the rule's lane: the block's depth
++        for (std::int32_t ix = 0; ix < nx; ++ix) {
++            const float y = walk[static_cast<std::size_t>(iz * nx + ix)];
++            if (y < -1.0e8f) continue;
++            const float d = y - lane;
++            sum += static_cast<double>(d);
++            ++n;
++            high += d > 0.03f ? 1 : 0;
++            top = st::max_of(top, d);
++            if (std::fabs(z) < 0.3f) {
++                band += static_cast<double>(d);
++                ++nb;
++            }
++        }
++    }
++    const double mean = n > 0 ? sum / n : 1.0;
++    const double mean_band = nb > 0 ? band / nb : 1.0;
++    s.expect(n > 1000 && std::fabs(mean) <= 0.01 && std::fabs(mean_band) <= 0.01,
++             "the top tiles' walking surface on the rule's lane top: " + f3(100.0 * mean) + " cm on average, " + f3(100.0 * mean_band) +
++                 " cm on her band (allowance 1 cm; PC round Kit: +1.8 cm)");
++    s.expect(n > 0 && high <= n / 100, "a stone's own relief: " + f3(100.0 * high / st::max_of(n, 1)) + " % of the lane more than 3 cm above it (at most 1 %), the highest " +
++                                           f3(100.0 * static_cast<double>(top)) + " cm");
++    // 3. the wall whole and meeting the slabs
++    std::int32_t open = 0;
++    std::int32_t face = 0;
++    std::int32_t cols = 0;
++    std::int32_t gaps = 0;
++    for (std::int32_t ix = 0; ix < nx; ++ix) {
++        if (nose[static_cast<std::size_t>(ix)] < 1.0e8f && wall_top[static_cast<std::size_t>(ix)] > -1.0e8f) {
++            ++cols;
++            gaps += nose[static_cast<std::size_t>(ix)] > wall_top[static_cast<std::size_t>(ix)] ? 1 : 0;
++        }
++        for (std::int32_t iy = static_cast<std::int32_t>((4.0f - 2.9f) / cell); iy < static_cast<std::int32_t>((4.0f - 0.7f) / cell); ++iy) {
++            ++face;
++            open += seen[static_cast<std::size_t>(iy * nx + ix)] > 1.0e8f ? 1 : 0;
++        }
++    }
++    s.expect(face > 0 && open * 100 <= face * 3, "the wall whole: " + f3(100.0 * open / st::max_of(face, 1)) + " % of its face open to the bed (at most 3 %)");
++    s.expect(cols > 0 && gaps * 100 <= cols * 6, "the wall's top behind the slabs' nose in " + f3(100.0 - 100.0 * gaps / st::max_of(cols, 1)) +
++                                                    " % of the columns (at least 94 %)");
++}
++
++// Ground fix, item 5: every strike point of a kit piece carries a strike mark, small (at most 6 cm), worn brass, on the
++// piece's own surface near the rule's point (within 8 cm of it, its feature), drawn with the piece and not without it.
++void test_kit_strike_marks(Suite& s) {
++    stdemo::LabKit kit;
++    if (!read_committed_kit(s, kit)) return;
++    const stdemo::Strip strip = stdemo::default_strip();
++    std::vector<std::int32_t> marked(strip.world.points.size(), 0);
++    float worst = 0.0f;
++    for (const stdemo::LabKitPiece& p : kit.pieces) {
++        for (const stdemo::LabKitMark& m : p.marks) {
++            if (m.point < 0 || static_cast<std::size_t>(m.point) >= marked.size()) continue;
++            ++marked[static_cast<std::size_t>(m.point)];
++            const st::Vec2 at = strip.world.points[static_cast<std::size_t>(m.point)].at;
++            worst = st::max_of(worst, std::hypot(p.pos.x + m.at.x - at.x, p.pos.y + m.at.y - at.y));
++        }
++    }
++    std::int32_t once = 0;
++    for (const std::int32_t c : marked) once += c == 1 ? 1 : 0;
++    s.expect(once == static_cast<std::int32_t>(marked.size()), "every strike point carries one strike mark (" + st::fmt_int(once) + " of " +
++                                                                   st::fmt_int(static_cast<std::int64_t>(marked.size())) + ")");
++    s.expect(worst <= 0.08f, "each mark within 8 cm of its rule point (the farthest " + f3(static_cast<double>(worst)) + " m)");
++    s.expect(stdemo::lab_kit_mark_m <= 0.06f && std::string(stdemo::lab_polish_tint) != "#F6E7BE",
++             "a mark is at most 6 cm across and worn brass, not the pale patch of before");
++    // with the meshes: the posts' and bollards' marks are statics, no pale patch among them; without: the patches come back
++    std::vector<bool> all(kit.pieces.size(), true);
++    std::vector<stdemo::LabStatic> full;
++    std::vector<std::string> lines;
++    bool ground = false;
++    stdemo::kit_frame_statics(kit, &all, full, ground, lines);
++    std::int32_t discs = 0;
++    std::int32_t pale = 0;
++    for (const stdemo::LabStatic& t : full) {
++        discs += (t.asset == "shape_sphere" && t.scale.x <= 0.06f && t.scale.z <= 0.01f) ? 1 : 0;
++        pale += (t.asset == "shape_cube" && t.scale.x >= 0.11f && t.scale.x <= 0.13f && (t.scale.y <= 0.011f || t.scale.z <= 0.011f)) ? 1 : 0;
++    }
++    std::vector<stdemo::LabStatic> none;
++    stdemo::kit_frame_statics(kit, nullptr, none, ground, lines);
++    std::int32_t patches = 0;
++    for (const stdemo::LabStatic& t : none) {
++        patches += (t.asset == "shape_cube" && t.scale.x >= 0.11f && t.scale.x <= 0.13f && (t.scale.y <= 0.011f || t.scale.z <= 0.011f)) ? 1 : 0;
++    }
++    s.expect(discs == 20 && pale == 0, "every mesh: the 20 marks of the posts and bollards as small discs, no pale patch (" + st::fmt_int(discs) + ", " +
++                                           st::fmt_int(pale) + ")");
++    s.expect(patches == 20, "no mesh: the 20 polished patches come back with the pale shapes (" + st::fmt_int(patches) + ")");
++    // a hung piece's mark swings with it: struck, the lantern's mark keeps its place on the lantern
++    FeelLab lab = make_lab(strip.start_b);
++    lab.set_kit(kit, all);
++    stdemo::LabWorldView v;
++    lab.world_view(v);
++    std::int32_t hung = 0;
++    for (std::int32_t i = 0; i < v.part_count; ++i) {
++        const stdemo::LabPart& q = v.parts[static_cast<std::size_t>(i)];
++        hung += (q.tint == stdemo::LabTint::Polish && q.shape == stdemo::LabShape::Sphere && q.size.x <= 0.06f) ? 1 : 0;
++    }
++    s.expect(hung == 13, "the 13 hung pieces (6 lanterns, 3 bells, 4 boards) carry their marks (" + st::fmt_int(hung) + ")");
++}
++
+ // A glow with an angle: one long thin quad (a spark's streak); the square default stays.
+ void test_glow_angle(Suite& s) {
+     stdemo::LabGlow g;
+@@ -1714,6 +2062,8 @@ int main(int argc, char** argv) {
+         {"kit_assets", test_kit_assets},
+         {"kit_rule_points", test_kit_rule_points},
+         {"kit_fallback", test_kit_fallback},
++        {"kit_ground_seen", test_kit_ground_seen},
++        {"kit_strike_marks", test_kit_strike_marks},
+         {"glow_angle", test_glow_angle},
+     };
+     Suite s;
 diff --git a/pipeline/cozykit/kit.py b/pipeline/cozykit/kit.py
-index 62dd8ba..0822d8a 100644
+index 62dd8ba..45348c8 100644
 --- a/pipeline/cozykit/kit.py
 +++ b/pipeline/cozykit/kit.py
-@@ -28,6 +28,19 @@ What it does to stage 1's files (pure Python: no Blender; byte-stable for the sa
+@@ -28,6 +28,21 @@ What it does to stage 1's files (pure Python: no Blender; byte-stable for the sa
      as stage 2a left them (the strip's own cards);
    - the cards the kit's ground covers (pipeline/backdrop/serit/lab_cards.json: a front face or a top lying wholly
      inside the limits) are named in lab_kit.json "covers": the lab hides them only when every ground tile is there.
@@ -851,14 +1666,16 @@ index 62dd8ba..0822d8a 100644
 +  - the WALL tiles stand WALL_LIFT higher than stage 1 put them, so that their top reaches up behind the slabs' nose
 +    (stage 1 left the wall's top under the nose in only two columns of three: a thin dark gap), and are laid along x by
 +    their solid width (lay_walls: stage 1's 9.687 m pitch left their ragged ends 0.2 to 0.4 m apart); the first one is
-+    cut straight at the ground's west limit, the void's lip;
++    cut straight at the ground's west limit, the void's lip, through the garden wall's own pier, which is its west end;
++    the last one stands with its pier's solid face on the east limit, keeping that pier's own end stones (up to 0.17 m
++    past it), and is cut on its west side behind the pier of the one before;
 +  - lab_kit.json "bed": where the lab's dark bed stands when the ground is complete, in place of the strip's block
 +    it covers (that block's front face at z -0.80 cut through the wall's rubble): its front behind the wall tiles'
 +    deepest point, its top under the top tiles' lowest walked point (feel_tool probe-json builds it from the block).
  """
  import hashlib
  import io
-@@ -50,6 +63,13 @@ GROUND_X = (52.4, 93.0)          # stage 1's coverage (playkit/ground.py layout(
+@@ -50,6 +65,21 @@ GROUND_X = (52.4, 93.0)          # stage 1's coverage (playkit/ground.py layout(
  # kinds the lab moves although the manifest's 'moving' is false (they ring / jolt when struck; the sidecar's tag)
  LAB_MOVING_KINDS = ('lamp_post', 'lamp_post_plain', 'bollard')
  CUT_SLACK = 0.10                 # a tile may overhang a limit by this much uncut
@@ -866,13 +1683,21 @@ index 62dd8ba..0822d8a 100644
 +CROWN_M = 0.025                  # ground fix: a top tile's stone crowns are baked down to this above its mean surface
 +WALL_LIFT = 0.04                 # ground fix: the wall tiles stand this much higher than stage 1's layout
 +WALL_OVERLAP = 0.06              # ground fix: neighbouring wall tiles' solid ends overlap this much (lay_walls)
++WALL_END_SLACK = 0.25           # ground fix: the last wall tile's pier keeps its own end stones this far past the east limit
 +WALL_SOLID = 0.85                # ground fix: a column of a wall tile is solid when this much of its height is stone
 +BED_GAP = 0.02                   # ground fix: the bed's front this far behind the wall tiles' deepest point
 +SURFACE_CELL = 0.02              # the cell of the walking surface (m)
++# ground fix, item 5: the strike marks (metal worn bright where a pole has struck it for years) on the pieces' own surface
++TABLE = os.path.join(paths.PIPELINE_DIR, 'playkit', 'out', 'play_line_table.json')   # stage 1's rule points per thing
++MARK_POINTS = {'post': ('bar', 'crown', 'bracket'), 'lantern': ('port',), 'bollard': ('cap',), 'bell': ('bell',),
++               'board': ('board',)}
++LAB_POINT = {'cap': 'top', 'board': 'sign'}     # the table's name -> the lab's strike point name
++MARK_RADII = (0.04, 0.07, 0.10)  # how far from the rule's point (in x / y) the piece's surface is looked for, nearest first
++MARK_PROUD = 0.003               # the mark's middle this far in front of the surface (it is 4 mm thick)
  DEFAULT_MANIFEST = os.path.join(paths.PIPELINE_DIR, 'playkit', 'out', 'manifest.json')
  LAB_CARDS = os.path.join(paths.PIPELINE_DIR, 'backdrop', 'serit', 'lab_cards.json')
  PIECE_RENDERS = os.path.join(paths.REPO, 'previews', 'feel_lab', 'kit', 'pieces')
-@@ -201,6 +221,56 @@ def x_extent(prims):
+@@ -201,6 +231,112 @@ def x_extent(prims):
      return (min(float(p[0][:, 0].min()) for p in prims), max(float(p[0][:, 0].max()) for p in prims))
  
  
@@ -902,6 +1727,62 @@ index 62dd8ba..0822d8a 100644
 +    return p[order][first]
 +
 +
++def front_surface(prims):
++    """Points on every triangle that faces the camera (scene normal toward -z), in scene space (x, y, -glTF z)."""
++    out = []
++    for pos, nrm, uv, idx, m in prims:
++        tri = pos[idx]
++        n = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0])
++        n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12)
++        keep = n[:, 2] > 0.3              # glTF +z is the scene's -z: toward the camera
++        if keep.any():
++            out.append(_samples([[pos, nrm, uv, idx[keep], m]], spacing=0.005))
++    if not out:
++        return np.zeros((0, 3))
++    p = np.concatenate(out)
++    return np.stack([p[:, 0], p[:, 1], -p[:, 2]], 1)
++
++
++def mark_on(front, target):
++    """The mark for a rule point at `target` (x, y in the piece's frame): the piece's surface nearest the camera within
++    MARK_RADII of it (the feature where the pole strikes), MARK_PROUD in front of it. None: no surface there."""
++    for r in MARK_RADII:
++        sel = np.hypot(front[:, 0] - target[0], front[:, 1] - target[1]) <= r
++        if sel.any():
++            q = front[sel][int(np.argmin(front[sel, 2]))]
++            return [round(float(q[0]), 4), round(float(q[1]), 4), round(float(q[2]) - MARK_PROUD, 4)]
++    return None
++
++
++def place_marks(pieces, prims_of, table, log=print):
++    """Every piece that carries a strike point gets "marks": [{"point": "<thing>.<point>", "at": [x, y, z]}], its origin's
++    frame (a hung part's origin is its pivot; the mark swings with it)."""
++    things = {t['id']: t for t in table.get('things', [])}
++    lane = float(table.get('lane_y', LANE_Y))
++    n = 0
++    for p in pieces:
++        names = MARK_POINTS.get(p['role'])
++        t = things.get(p['thing'])
++        if names is None or t is None:
++            continue
++        foot = t.get('foot') or [t.get('at_x', 0.0), lane]
++        front = front_surface(prims_of[p['asset']])
++        marks = []
++        for name in names:
++            if name not in t.get('rule', {}):
++                continue
++            dx, dy = t['rule'][name]
++            target = (foot[0] + dx - p['pos'][0], foot[1] + dy - p['pos'][1])
++            at = mark_on(front, target)
++            if at is None:
++                raise KitError('%s at %s: no surface of the piece within %.2f m of %s.%s' % (p['asset'], p['pos'], MARK_RADII[-1], p['thing'], name))
++            marks.append(dict(point='%s.%s' % (p['thing'], LAB_POINT.get(name, name)), at=at))
++            n += 1
++        if marks:
++            p['marks'] = marks
++    log('marks: %d strike marks on the pieces\' own surface' % n)
++
++
 +def walked_mean(surface):
 +    """A top tile's mean walking height (its own frame): the cells within 5 cm of its median (the stair's nose turning
 +    down at its front edge is not walked on)."""
@@ -929,7 +1810,7 @@ index 62dd8ba..0822d8a 100644
  def pack(aid, src, prims, pieces):
      """The asset's GLB: the source's materials and pictures (bytes unchanged), our geometry and names."""
      js = src.json
-@@ -254,6 +324,43 @@ def pack(aid, src, prims, pieces):
+@@ -254,6 +390,53 @@ def pack(aid, src, prims, pieces):
  # plan: what the lab places, and the assets that needs
  # ------------------------------------------------------------------------------------------------
  
@@ -949,22 +1830,32 @@ index 62dd8ba..0822d8a 100644
 +
 +def lay_walls(man):
 +    """Ground fix: the wall tiles' x, west to east (stage 1's variants and order kept): the first one's solid west edge on
-+    the ground's west limit, each next one's solid west edge WALL_OVERLAP before the solid east edge of the one before
-+    (stage 1 laid them 9.687 m apart by their full width of 9.70 m, so their ragged ends left dark gaps 0.2 to 0.4 m wide,
-+    measured in the draft after the strip's block stopped covering them). Returns {index in manifest ground: x}."""
++    the ground's west limit (the garden wall's own pier is that tile's west end: it stands at the void's lip), each next
++    one's solid west edge WALL_OVERLAP before the solid east edge of the one before (stage 1 laid them 9.687 m apart by
++    their full width of 9.70 m, so their ragged ends left dark gaps 0.2 to 0.4 m wide). The LAST one stands by its solid
++    east edge on the ground's east limit (its pier there: the kit's wall ends on a pier against the strip's coursed wall,
++    with its own end stones, not a cut through the rubble) and is cut on its west side where the one before ends (behind
++    that one's pier). Returns {index in manifest ground: (x, west cut x or None)}."""
 +    walls = sorted((k for k, g in enumerate(man.get('ground', [])) if g.get('part') == 'wall'),
 +                   key=lambda k: man['ground'][k]['at'][0])
 +    out, ext = {}, {}
 +    west = GROUND_X[0]
-+    for k in walls:
++    for n, k in enumerate(walls):
 +        g = man['ground'][k]
 +        sx = int(round(g['scale'][0]))
 +        key = (g['asset'], sx)
 +        if key not in ext:
 +            ext[key] = solid_extent(read_prims(glbmod.read_glb(source_path(man, g['asset']))), sx)
 +        lo, hi = ext[key]
-+        out[k] = round(west - lo, 3)
-+        west = out[k] + hi - WALL_OVERLAP
++        if n == len(walls) - 1 and n > 0:
++            x = round(GROUND_X[1] - hi, 3)
++            if x + lo > west:
++                raise KitError('the wall tiles leave x %.2f .. %.2f open' % (west, x + lo))
++            out[k] = (x, round(west, 3))
++            west = GROUND_X[1]
++        else:
++            out[k] = (round(west - lo, 3), None)
++            west = out[k][0] + hi - WALL_OVERLAP
 +    if walls and west + WALL_OVERLAP < GROUND_X[1]:
 +        raise KitError('the wall tiles end at x %.2f, short of the ground\'s east limit %.1f' % (west + WALL_OVERLAP, GROUND_X[1]))
 +    return out
@@ -973,7 +1864,7 @@ index 62dd8ba..0822d8a 100644
  def plan(man, lab_cards=None):
      """(assets {id: recipe}, pieces [lab entries], covers [card ids]). A recipe: source asset, mirror (sx, sy),
      cut (x_lo, x_hi in the asset's own frame, or None)."""
-@@ -268,6 +375,7 @@ def plan(man, lab_cards=None):
+@@ -268,6 +451,7 @@ def plan(man, lab_cards=None):
          pieces.append(e)
      src_ext = {}
      ground = []
@@ -981,19 +1872,34 @@ index 62dd8ba..0822d8a 100644
      for k, g in enumerate(man.get('ground', [])):
          base = kit_id_of(g['asset'])
          s = list(g['scale'])
-@@ -279,7 +387,7 @@ def plan(man, lab_cards=None):
+@@ -279,12 +463,18 @@ def plan(man, lab_cards=None):
              src_ext[base] = x_extent(read_prims(glbmod.read_glb(source_path(man, base))))
          lo, hi = src_ext[base]
          lo, hi = (lo, hi) if sx > 0 else (-hi, -lo)
 -        x = float(g['at'][0])
-+        x = wall_x.get(k, float(g['at'][0]))      # ground fix: a wall tile laid by its solid width (lay_walls)
++        inner_at = None
++        x, inner_cut = wall_x.get(k, (float(g['at'][0]), None))   # ground fix: a wall tile laid by its solid width (lay_walls)
          cut_lo, cut_hi, name = None, None, vid
-         if x + lo < GROUND_X[0] - CUT_SLACK:
+-        if x + lo < GROUND_X[0] - CUT_SLACK:
++        if inner_cut is not None:
++            # the last wall tile: cut where the one before it ends; its east end keeps its own stones past the limit
++            cut_lo = inner_cut - x
++            name = '%s_w%s%03d' % (vid, 'n' if cut_lo < 0 else '', int(round(abs(cut_lo) * 100)))
++            inner_at = inner_cut
++        elif x + lo < GROUND_X[0] - CUT_SLACK:
              cut_lo = GROUND_X[0] - x
-@@ -292,16 +400,48 @@ def plan(man, lab_cards=None):
+             name = '%s_w%s%03d' % (vid, 'n' if cut_lo < 0 else '', int(round(abs(cut_lo) * 100)))
+-        if x + hi > GROUND_X[1] + CUT_SLACK:
++        if x + hi > GROUND_X[1] + (WALL_END_SLACK if inner_cut is not None else CUT_SLACK):
+             cut_hi = GROUND_X[1] - x
+             name = '%s_e%s%03d' % (vid, 'n' if cut_hi < 0 else '', int(round(abs(cut_hi) * 100)))
+         if cut_lo is not None and cut_hi is not None:
+@@ -292,16 +482,50 @@ def plan(man, lab_cards=None):
          recipe = dict(source=base, mirror=(sx, sy),
                        cut=None if cut_lo is None and cut_hi is None else (cut_lo if cut_lo is not None else -1e9,
                                                                            cut_hi if cut_hi is not None else 1e9))
++        if inner_at is not None:
++            recipe['inner'] = round(inner_at, 3)   # the cut is where the wall tile before it ends, not a ground limit
 +        if g.get('part') != 'wall':
 +            recipe['crown'] = CROWN_M        # ground fix: the stones' crowns baked down (build)
          if name in assets and assets[name] != recipe:
@@ -1040,16 +1946,17 @@ index 62dd8ba..0822d8a 100644
  def covered_cards(lab_cards):
      """The strip's cards the kit's ground stands in front of: a front face (z <= -0.8) or a top lying wholly inside
      the limits, at the lane (top -0.46)."""
-@@ -416,6 +556,8 @@ def build(manifest_path=DEFAULT_MANIFEST, out_root=None, catalog=True, log=print
+@@ -416,6 +640,9 @@ def build(manifest_path=DEFAULT_MANIFEST, out_root=None, catalog=True, log=print
      mesh_dir = paths.mesh_dir(SET, out_root)
      os.makedirs(mesh_dir, exist_ok=True)
      ids, errors = [], []
 +    walk = {}      # top tile -> (its mean walking height, its walking surface), its own frame
++    prims_of = {}  # asset -> its geometry as written (the strike marks are found on it)
 +    back = {}      # wall tile -> the scene z of its deepest point, its own frame
      for aid in sorted(assets):
          r = assets[aid]
          spath = source_path(man, r['source'])
-@@ -428,6 +570,15 @@ def build(manifest_path=DEFAULT_MANIFEST, out_root=None, catalog=True, log=print
+@@ -428,6 +655,16 @@ def build(manifest_path=DEFAULT_MANIFEST, out_root=None, catalog=True, log=print
              prims = mirror(prims, sx, sy)
          if r['cut'] is not None:
              prims = cut(prims, r['cut'][0], r['cut'][1])
@@ -1062,23 +1969,34 @@ index 62dd8ba..0822d8a 100644
 +            walk[aid] = (walked_mean(surf), surf)
 +        else:
 +            back[aid] = max(float((-p[0][:, 2]).max()) for p in prims)    # scene z of its deepest point
++        prims_of[aid] = prims
          raw = pack(aid, src, prims, mat_pieces)
          a = manifest_asset(man, r['source'])
          moving = bool(a.get('moving'))
-@@ -441,6 +592,8 @@ def build(manifest_path=DEFAULT_MANIFEST, out_root=None, catalog=True, log=print
+@@ -439,8 +676,13 @@ def build(manifest_path=DEFAULT_MANIFEST, out_root=None, catalog=True, log=print
+                         (-1, -1): 'turned 180 degrees about the face normal'}[(sx, sy)] + ' (baked)')
+         if r['cut'] is not None:
              lo, hi = r['cut']
-             how.append('cut at x %+.3f m of its origin (the ground\'s %s limit, x %.1f)' %
-                        (lo if lo > -1e8 else hi, 'west' if lo > -1e8 else 'east', GROUND_X[0] if lo > -1e8 else GROUND_X[1]))
+-            how.append('cut at x %+.3f m of its origin (the ground\'s %s limit, x %.1f)' %
+-                       (lo if lo > -1e8 else hi, 'west' if lo > -1e8 else 'east', GROUND_X[0] if lo > -1e8 else GROUND_X[1]))
++            if r.get('inner') is not None:
++                how.append('cut at x %+.3f m of its origin (x %.2f: where the wall tile before it ends, behind that one\'s pier)' % (lo, r['inner']))
++            else:
++                how.append('cut at x %+.3f m of its origin (the ground\'s %s limit, x %.1f)' %
++                           (lo if lo > -1e8 else hi, 'west' if lo > -1e8 else 'east', GROUND_X[0] if lo > -1e8 else GROUND_X[1]))
 +        if crowned:
 +            how.append('%d vertices of its stones\' crowns baked down to %.1f cm above its mean walking surface' % (crowned, 100 * r['crown']))
          notes = 'playkit %s (%s)%s; origin %s; %s' % (r['source'], a.get('kind'), (': ' + ', '.join(how)) if how else '',
                                                        'the pivot' if moving else ('its centre on its front plane' if a.get('kind') == 'wall_tile'
                                                                                    else ('the nose\'s top edge' if ground else 'the foot')),
-@@ -475,14 +628,18 @@ def build(manifest_path=DEFAULT_MANIFEST, out_root=None, catalog=True, log=print
+@@ -475,14 +717,23 @@ def build(manifest_path=DEFAULT_MANIFEST, out_root=None, catalog=True, log=print
      for f in sorted(os.listdir(pdir)) if os.path.isdir(pdir) else []:
          if f.endswith('.jpg') and f[:-4] not in ids:
              os.remove(os.path.join(pdir, f))
 +    bed = stand_ground(pieces, walk, back, log)
++    if os.path.exists(TABLE):
++        with open(TABLE, encoding='utf-8') as f:
++            place_marks(pieces, prims_of, json.load(f), log)
      lab = dict(about='The play line\'s kit for the lab (cozykit/kit.py from %s): every iron thing of the strip and the ground '
                       'between x %.1f and %.1f names its asset (Sunturn/SourceAssets/meshes/kit/) and the origin it is drawn at, '
                       'scene metres. role post / lantern / bollard / bell / board: drawn by the lab as moving parts at their strike '
@@ -1090,6 +2008,8 @@ index 62dd8ba..0822d8a 100644
 +                     'sign_post / door_lamp / wall / top: statics at "pos", unit scale, no rotation (a top tile stands with its mean '
 +                     'walking surface on the lane top, a wall tile %.2f m above stage 1\'s place, its top behind the slabs\' nose). '
 +                     'covers: the strip\'s cards the ground stands in front of (hidden only when every ground tile is imported). '
++                     'marks: where a piece carries a strike point, the strike mark on its own surface toward the camera (its '
++                     'origin\'s frame; the lab draws a small worn-brass mark there). '
 +                     'bed: front_z / top_y of the dark bed the lab draws in place of the strip\'s block under the ground '
 +                     'when it is complete (behind the wall tiles\' deepest point, under the top tiles\' lowest walked point). '
 +                     'feel_tool probe-json --kit reads this file.' % (paths.rel_to_repo(manifest_path), GROUND_X[0], GROUND_X[1], WALL_LIFT),
@@ -1098,13 +2018,13 @@ index 62dd8ba..0822d8a 100644
                              os.path.join(paths.out_root(out_root)), 'lab_kit.json')
      write_if_changed(lab_path, (json.dumps(lab, indent=1, ensure_ascii=False) + '\n').encode('utf-8'))
 diff --git a/pipeline/playkit/out/lab_kit.json b/pipeline/playkit/out/lab_kit.json
-index ec0a4e7..8441aa9 100644
+index ec0a4e7..c5b3e67 100644
 --- a/pipeline/playkit/out/lab_kit.json
 +++ b/pipeline/playkit/out/lab_kit.json
 @@ -1,5 +1,5 @@
  {
 - "about": "The play line's kit for the lab (cozykit/kit.py from pipeline/playkit/out/manifest.json): every iron thing of the strip and the ground between x 52.4 and 93.0 names its asset (Sunturn/SourceAssets/meshes/kit/) and the origin it is drawn at, scene metres. role post / lantern / bollard / bell / board: drawn by the lab as moving parts at their strike point (\"point\"; a moving part's origin is its pivot, the position given is the rest pose); gallows / sign_post / door_lamp / wall / top: statics at \"pos\", unit scale, no rotation. covers: the strip's cards the ground stands in front of (hidden only when every ground tile is imported). feel_tool probe-json --kit reads this file.",
-+ "about": "The play line's kit for the lab (cozykit/kit.py from pipeline/playkit/out/manifest.json): every iron thing of the strip and the ground between x 52.4 and 93.0 names its asset (Sunturn/SourceAssets/meshes/kit/) and the origin it is drawn at, scene metres. role post / lantern / bollard / bell / board: drawn by the lab as moving parts at their strike point (\"point\"; a moving part's origin is its pivot, the position given is the rest pose); gallows / sign_post / door_lamp / wall / top: statics at \"pos\", unit scale, no rotation (a top tile stands with its mean walking surface on the lane top, a wall tile 0.04 m above stage 1's place, its top behind the slabs' nose). covers: the strip's cards the ground stands in front of (hidden only when every ground tile is imported). bed: front_z / top_y of the dark bed the lab draws in place of the strip's block under the ground when it is complete (behind the wall tiles' deepest point, under the top tiles' lowest walked point). feel_tool probe-json --kit reads this file.",
++ "about": "The play line's kit for the lab (cozykit/kit.py from pipeline/playkit/out/manifest.json): every iron thing of the strip and the ground between x 52.4 and 93.0 names its asset (Sunturn/SourceAssets/meshes/kit/) and the origin it is drawn at, scene metres. role post / lantern / bollard / bell / board: drawn by the lab as moving parts at their strike point (\"point\"; a moving part's origin is its pivot, the position given is the rest pose); gallows / sign_post / door_lamp / wall / top: statics at \"pos\", unit scale, no rotation (a top tile stands with its mean walking surface on the lane top, a wall tile 0.04 m above stage 1's place, its top behind the slabs' nose). covers: the strip's cards the ground stands in front of (hidden only when every ground tile is imported). marks: where a piece carries a strike point, the strike mark on its own surface toward the camera (its origin's frame; the lab draws a small worn-brass mark there). bed: front_z / top_y of the dark bed the lab draws in place of the strip's block under the ground when it is complete (behind the wall tiles' deepest point, under the top tiles' lowest walked point). feel_tool probe-json --kit reads this file.",
   "variants_seed": "sunturn-playkit-1",
   "ground_x": [
    52.4,
@@ -1119,7 +2039,546 @@ index ec0a4e7..8441aa9 100644
   "pieces": [
    {
     "asset": "pk_post_full_c",
-@@ -366,12 +370,12 @@
+@@ -19,7 +23,33 @@
+     -0.46,
+     0.35
+    ],
+-   "point": "post_1.bar"
++   "point": "post_1.bar",
++   "marks": [
++    {
++     "point": "post_1.bar",
++     "at": [
++      0.0277,
++      1.3986,
++      -0.1591
++     ]
++    },
++    {
++     "point": "post_1.crown",
++     "at": [
++      0.0068,
++      2.5608,
++      -0.0251
++     ]
++    },
++    {
++     "point": "post_1.bracket",
++     "at": [
++      0.3939,
++      2.095,
++      -0.0178
++     ]
++    }
++   ]
+   },
+   {
+    "asset": "pk_lantern_b",
+@@ -30,7 +60,17 @@
+     1.94,
+     0.35
+    ],
+-   "point": "post_1.port"
++   "point": "post_1.port",
++   "marks": [
++    {
++     "point": "post_1.port",
++     "at": [
++      0.0699,
++      -0.1965,
++      -0.1575
++     ]
++    }
++   ]
+   },
+   {
+    "asset": "pk_bollard_a",
+@@ -41,7 +81,17 @@
+     -0.46,
+     0.35
+    ],
+-   "point": "bollard_1.top"
++   "point": "bollard_1.top",
++   "marks": [
++    {
++     "point": "bollard_1.top",
++     "at": [
++      -0.0073,
++      0.561,
++      -0.0699
++     ]
++    }
++   ]
+   },
+   {
+    "asset": "pk_post_full_b",
+@@ -52,7 +102,33 @@
+     -0.46,
+     0.35
+    ],
+-   "point": "post_2.bar"
++   "point": "post_2.bar",
++   "marks": [
++    {
++     "point": "post_2.bar",
++     "at": [
++      0.0386,
++      1.4027,
++      -0.1451
++     ]
++    },
++    {
++     "point": "post_2.crown",
++     "at": [
++      -0.0044,
++      2.5624,
++      -0.0272
++     ]
++    },
++    {
++     "point": "post_2.bracket",
++     "at": [
++      0.4294,
++      2.1036,
++      -0.0145
++     ]
++    }
++   ]
+   },
+   {
+    "asset": "pk_lantern_a",
+@@ -63,7 +139,17 @@
+     1.94,
+     0.35
+    ],
+-   "point": "post_2.port"
++   "point": "post_2.port",
++   "marks": [
++    {
++     "point": "post_2.port",
++     "at": [
++      -0.0043,
++      -0.1631,
++      -0.1751
++     ]
++    }
++   ]
+   },
+   {
+    "asset": "pk_bollard_b",
+@@ -74,7 +160,17 @@
+     -0.46,
+     0.35
+    ],
+-   "point": "bollard_2.top"
++   "point": "bollard_2.top",
++   "marks": [
++    {
++     "point": "bollard_2.top",
++     "at": [
++      0.0019,
++      0.561,
++      -0.0791
++     ]
++    }
++   ]
+   },
+   {
+    "asset": "pk_post_full_a",
+@@ -85,7 +181,33 @@
+     -0.46,
+     0.35
+    ],
+-   "point": "post_3.bar"
++   "point": "post_3.bar",
++   "marks": [
++    {
++     "point": "post_3.bar",
++     "at": [
++      -0.0225,
++      1.4145,
++      -0.3818
++     ]
++    },
++    {
++     "point": "post_3.crown",
++     "at": [
++      -0.0075,
++      2.5619,
++      -0.0238
++     ]
++    },
++    {
++     "point": "post_3.bracket",
++     "at": [
++      0.4259,
++      2.1304,
++      -0.0228
++     ]
++    }
++   ]
+   },
+   {
+    "asset": "pk_lantern_b",
+@@ -96,7 +218,17 @@
+     1.94,
+     0.35
+    ],
+-   "point": "post_3.port"
++   "point": "post_3.port",
++   "marks": [
++    {
++     "point": "post_3.port",
++     "at": [
++      0.0699,
++      -0.1965,
++      -0.1575
++     ]
++    }
++   ]
+   },
+   {
+    "asset": "pk_gallows_bell",
+@@ -117,7 +249,17 @@
+     2.32,
+     0.35
+    ],
+-   "point": "bell.bell"
++   "point": "bell.bell",
++   "marks": [
++    {
++     "point": "bell.bell",
++     "at": [
++      -0.0025,
++      -0.3196,
++      -0.1202
++     ]
++    }
++   ]
+   },
+   {
+    "asset": "pk_post_full_b",
+@@ -128,7 +270,33 @@
+     -0.46,
+     0.35
+    ],
+-   "point": "post_4.bar"
++   "point": "post_4.bar",
++   "marks": [
++    {
++     "point": "post_4.bar",
++     "at": [
++      0.0386,
++      1.4027,
++      -0.1451
++     ]
++    },
++    {
++     "point": "post_4.crown",
++     "at": [
++      -0.0044,
++      2.5624,
++      -0.0272
++     ]
++    },
++    {
++     "point": "post_4.bracket",
++     "at": [
++      0.4294,
++      2.1036,
++      -0.0145
++     ]
++    }
++   ]
+   },
+   {
+    "asset": "pk_lantern_a",
+@@ -139,7 +307,17 @@
+     1.94,
+     0.35
+    ],
+-   "point": "post_4.port"
++   "point": "post_4.port",
++   "marks": [
++    {
++     "point": "post_4.port",
++     "at": [
++      -0.0043,
++      -0.1631,
++      -0.1751
++     ]
++    }
++   ]
+   },
+   {
+    "asset": "pk_bollard_c",
+@@ -150,7 +328,17 @@
+     -0.46,
+     0.35
+    ],
+-   "point": "bollard_3.top"
++   "point": "bollard_3.top",
++   "marks": [
++    {
++     "point": "bollard_3.top",
++     "at": [
++      0.0066,
++      0.5613,
++      -0.0582
++     ]
++    }
++   ]
+   },
+   {
+    "asset": "pk_post_plain_b",
+@@ -161,7 +349,17 @@
+     -0.46,
+     0.35
+    ],
+-   "point": "post_5.bar"
++   "point": "post_5.bar",
++   "marks": [
++    {
++     "point": "post_5.bar",
++     "at": [
++      0.0386,
++      1.4027,
++      -0.1451
++     ]
++    }
++   ]
+   },
+   {
+    "asset": "pk_lantern_b",
+@@ -172,7 +370,17 @@
+     1.94,
+     0.35
+    ],
+-   "point": "post_5.port"
++   "point": "post_5.port",
++   "marks": [
++    {
++     "point": "post_5.port",
++     "at": [
++      0.0699,
++      -0.1965,
++      -0.1575
++     ]
++    }
++   ]
+   },
+   {
+    "asset": "pk_bollard_b",
+@@ -183,7 +391,17 @@
+     -0.46,
+     0.35
+    ],
+-   "point": "bollard_4.top"
++   "point": "bollard_4.top",
++   "marks": [
++    {
++     "point": "bollard_4.top",
++     "at": [
++      0.0019,
++      0.561,
++      -0.0791
++     ]
++    }
++   ]
+   },
+   {
+    "asset": "pk_post_plain_a",
+@@ -194,7 +412,17 @@
+     -0.46,
+     0.35
+    ],
+-   "point": "post_6.bar"
++   "point": "post_6.bar",
++   "marks": [
++    {
++     "point": "post_6.bar",
++     "at": [
++      -0.038,
++      1.4016,
++      -0.1329
++     ]
++    }
++   ]
+   },
+   {
+    "asset": "pk_lantern_a",
+@@ -205,7 +433,17 @@
+     1.94,
+     0.35
+    ],
+-   "point": "post_6.port"
++   "point": "post_6.port",
++   "marks": [
++    {
++     "point": "post_6.port",
++     "at": [
++      -0.0043,
++      -0.1631,
++      -0.1751
++     ]
++    }
++   ]
+   },
+   {
+    "asset": "pk_gallows_high_bell",
+@@ -226,7 +464,17 @@
+     5.07,
+     0.35
+    ],
+-   "point": "high_bell.bell"
++   "point": "high_bell.bell",
++   "marks": [
++    {
++     "point": "high_bell.bell",
++     "at": [
++      -0.0025,
++      -0.3196,
++      -0.1202
++     ]
++    }
++   ]
+   },
+   {
+    "asset": "pk_signpost_pair_1_2",
+@@ -247,7 +495,17 @@
+     2.14,
+     0.35
+    ],
+-   "point": "sign_1.sign"
++   "point": "sign_1.sign",
++   "marks": [
++    {
++     "point": "sign_1.sign",
++     "at": [
++      -0.0019,
++      -0.4634,
++      0.0047
++     ]
++    }
++   ]
+   },
+   {
+    "asset": "pk_board_sign_2",
+@@ -258,7 +516,17 @@
+     2.14,
+     0.35
+    ],
+-   "point": "sign_2.sign"
++   "point": "sign_2.sign",
++   "marks": [
++    {
++     "point": "sign_2.sign",
++     "at": [
++      -0.0019,
++      -0.6634,
++      0.0047
++     ]
++    }
++   ]
+   },
+   {
+    "asset": "pk_bollard_c",
+@@ -269,7 +537,17 @@
+     -0.46,
+     0.35
+    ],
+-   "point": "bollard_5.top"
++   "point": "bollard_5.top",
++   "marks": [
++    {
++     "point": "bollard_5.top",
++     "at": [
++      0.0066,
++      0.5613,
++      -0.0582
++     ]
++    }
++   ]
+   },
+   {
+    "asset": "pk_signpost_sign_3",
+@@ -290,7 +568,17 @@
+     2.14,
+     0.35
+    ],
+-   "point": "sign_3.sign"
++   "point": "sign_3.sign",
++   "marks": [
++    {
++     "point": "sign_3.sign",
++     "at": [
++      -0.0019,
++      -0.7634,
++      0.0047
++     ]
++    }
++   ]
+   },
+   {
+    "asset": "pk_bollard_a",
+@@ -301,7 +589,17 @@
+     -0.46,
+     0.35
+    ],
+-   "point": "bollard_6.top"
++   "point": "bollard_6.top",
++   "marks": [
++    {
++     "point": "bollard_6.top",
++     "at": [
++      -0.0073,
++      0.561,
++      -0.0699
++     ]
++    }
++   ]
+   },
+   {
+    "asset": "pk_gallows_lane_bell",
+@@ -322,7 +620,17 @@
+     2.27,
+     0.35
+    ],
+-   "point": "lane_bell.bell"
++   "point": "lane_bell.bell",
++   "marks": [
++    {
++     "point": "lane_bell.bell",
++     "at": [
++      -0.0025,
++      -0.3196,
++      -0.1202
++     ]
++    }
++   ]
+   },
+   {
+    "asset": "pk_signpost_sign_4",
+@@ -343,7 +651,17 @@
+     2.14,
+     0.35
+    ],
+-   "point": "sign_4.sign"
++   "point": "sign_4.sign",
++   "marks": [
++    {
++     "point": "sign_4.sign",
++     "at": [
++      -0.0019,
++      -0.5634,
++      0.0047
++     ]
++    }
++   ]
+   },
+   {
+    "asset": "pk_door_lamp_a",
+@@ -366,12 +684,12 @@
     ]
    },
    {
@@ -1135,7 +2594,7 @@ index ec0a4e7..8441aa9 100644
      -0.8
     ]
    },
-@@ -380,8 +384,8 @@
+@@ -380,8 +698,8 @@
     "thing": "ground",
     "role": "wall",
     "pos": [
@@ -1146,7 +2605,7 @@ index ec0a4e7..8441aa9 100644
      -0.8
     ]
    },
-@@ -390,8 +394,8 @@
+@@ -390,8 +708,8 @@
     "thing": "ground",
     "role": "wall",
     "pos": [
@@ -1157,7 +2616,7 @@ index ec0a4e7..8441aa9 100644
      -0.8
     ]
    },
-@@ -400,18 +404,18 @@
+@@ -400,18 +718,18 @@
     "thing": "ground",
     "role": "wall",
     "pos": [
@@ -1170,18 +2629,18 @@ index ec0a4e7..8441aa9 100644
    },
    {
 -   "asset": "pk_wall_garden_mx_en301",
-+   "asset": "pk_wall_garden_mx_en134",
++   "asset": "pk_wall_garden_mx_w122",
     "thing": "ground",
     "role": "wall",
     "pos": [
 -    96.009,
 -    -1.83,
-+    94.34,
++    88.38,
 +    -1.79,
      -0.8
     ]
    },
-@@ -421,7 +425,7 @@
+@@ -421,7 +739,7 @@
     "role": "top",
     "pos": [
      53.75,
@@ -1190,7 +2649,7 @@ index ec0a4e7..8441aa9 100644
      -0.8
     ]
    },
-@@ -431,7 +435,7 @@
+@@ -431,7 +749,7 @@
     "role": "top",
     "pos": [
      56.41,
@@ -1199,7 +2658,7 @@ index ec0a4e7..8441aa9 100644
      -0.8
     ]
    },
-@@ -441,7 +445,7 @@
+@@ -441,7 +759,7 @@
     "role": "top",
     "pos": [
      59.07,
@@ -1208,7 +2667,7 @@ index ec0a4e7..8441aa9 100644
      -0.8
     ]
    },
-@@ -451,7 +455,7 @@
+@@ -451,7 +769,7 @@
     "role": "top",
     "pos": [
      61.73,
@@ -1217,7 +2676,7 @@ index ec0a4e7..8441aa9 100644
      -0.8
     ]
    },
-@@ -461,7 +465,7 @@
+@@ -461,7 +779,7 @@
     "role": "top",
     "pos": [
      64.39,
@@ -1226,7 +2685,7 @@ index ec0a4e7..8441aa9 100644
      -0.8
     ]
    },
-@@ -471,7 +475,7 @@
+@@ -471,7 +789,7 @@
     "role": "top",
     "pos": [
      67.05,
@@ -1235,7 +2694,7 @@ index ec0a4e7..8441aa9 100644
      -0.8
     ]
    },
-@@ -481,7 +485,7 @@
+@@ -481,7 +799,7 @@
     "role": "top",
     "pos": [
      69.71,
@@ -1244,7 +2703,7 @@ index ec0a4e7..8441aa9 100644
      -0.8
     ]
    },
-@@ -491,7 +495,7 @@
+@@ -491,7 +809,7 @@
     "role": "top",
     "pos": [
      72.37,
@@ -1253,7 +2712,7 @@ index ec0a4e7..8441aa9 100644
      -0.8
     ]
    },
-@@ -501,7 +505,7 @@
+@@ -501,7 +819,7 @@
     "role": "top",
     "pos": [
      75.03,
@@ -1262,7 +2721,7 @@ index ec0a4e7..8441aa9 100644
      -0.8
     ]
    },
-@@ -511,7 +515,7 @@
+@@ -511,7 +829,7 @@
     "role": "top",
     "pos": [
      77.69,
@@ -1271,7 +2730,7 @@ index ec0a4e7..8441aa9 100644
      -0.8
     ]
    },
-@@ -521,7 +525,7 @@
+@@ -521,7 +839,7 @@
     "role": "top",
     "pos": [
      80.35,
@@ -1280,7 +2739,7 @@ index ec0a4e7..8441aa9 100644
      -0.8
     ]
    },
-@@ -531,7 +535,7 @@
+@@ -531,7 +849,7 @@
     "role": "top",
     "pos": [
      83.01,
@@ -1289,7 +2748,7 @@ index ec0a4e7..8441aa9 100644
      -0.8
     ]
    },
-@@ -541,7 +545,7 @@
+@@ -541,7 +859,7 @@
     "role": "top",
     "pos": [
      85.67,
@@ -1298,7 +2757,7 @@ index ec0a4e7..8441aa9 100644
      -0.8
     ]
    },
-@@ -551,7 +555,7 @@
+@@ -551,7 +869,7 @@
     "role": "top",
     "pos": [
      88.33,
@@ -1307,7 +2766,7 @@ index ec0a4e7..8441aa9 100644
      -0.8
     ]
    },
-@@ -561,7 +565,7 @@
+@@ -561,7 +879,7 @@
     "role": "top",
     "pos": [
      90.99,
@@ -1316,7 +2775,7 @@ index ec0a4e7..8441aa9 100644
      -0.8
     ]
    },
-@@ -571,7 +575,7 @@
+@@ -571,7 +889,7 @@
     "role": "top",
     "pos": [
      93.65,
@@ -1325,7 +2784,7 @@ index ec0a4e7..8441aa9 100644
      -0.8
     ]
    },
-@@ -581,7 +585,7 @@
+@@ -581,7 +899,7 @@
     "role": "top",
     "pos": [
      52.4,
@@ -1334,7 +2793,7 @@ index ec0a4e7..8441aa9 100644
      -0.46
     ]
    },
-@@ -591,7 +595,7 @@
+@@ -591,7 +909,7 @@
     "role": "top",
     "pos": [
      55.06,
@@ -1343,7 +2802,7 @@ index ec0a4e7..8441aa9 100644
      -0.46
     ]
    },
-@@ -601,7 +605,7 @@
+@@ -601,7 +919,7 @@
     "role": "top",
     "pos": [
      57.72,
@@ -1352,7 +2811,7 @@ index ec0a4e7..8441aa9 100644
      -0.46
     ]
    },
-@@ -611,7 +615,7 @@
+@@ -611,7 +929,7 @@
     "role": "top",
     "pos": [
      60.38,
@@ -1361,7 +2820,7 @@ index ec0a4e7..8441aa9 100644
      -0.46
     ]
    },
-@@ -621,7 +625,7 @@
+@@ -621,7 +939,7 @@
     "role": "top",
     "pos": [
      63.04,
@@ -1370,7 +2829,7 @@ index ec0a4e7..8441aa9 100644
      -0.46
     ]
    },
-@@ -631,7 +635,7 @@
+@@ -631,7 +949,7 @@
     "role": "top",
     "pos": [
      65.7,
@@ -1379,7 +2838,7 @@ index ec0a4e7..8441aa9 100644
      -0.46
     ]
    },
-@@ -641,7 +645,7 @@
+@@ -641,7 +959,7 @@
     "role": "top",
     "pos": [
      68.36,
@@ -1388,7 +2847,7 @@ index ec0a4e7..8441aa9 100644
      -0.46
     ]
    },
-@@ -651,7 +655,7 @@
+@@ -651,7 +969,7 @@
     "role": "top",
     "pos": [
      71.02,
@@ -1397,7 +2856,7 @@ index ec0a4e7..8441aa9 100644
      -0.46
     ]
    },
-@@ -661,7 +665,7 @@
+@@ -661,7 +979,7 @@
     "role": "top",
     "pos": [
      73.68,
@@ -1406,7 +2865,7 @@ index ec0a4e7..8441aa9 100644
      -0.46
     ]
    },
-@@ -671,7 +675,7 @@
+@@ -671,7 +989,7 @@
     "role": "top",
     "pos": [
      76.34,
@@ -1415,7 +2874,7 @@ index ec0a4e7..8441aa9 100644
      -0.46
     ]
    },
-@@ -681,7 +685,7 @@
+@@ -681,7 +999,7 @@
     "role": "top",
     "pos": [
      79.0,
@@ -1424,7 +2883,7 @@ index ec0a4e7..8441aa9 100644
      -0.46
     ]
    },
-@@ -691,7 +695,7 @@
+@@ -691,7 +1009,7 @@
     "role": "top",
     "pos": [
      81.66,
@@ -1433,7 +2892,7 @@ index ec0a4e7..8441aa9 100644
      -0.46
     ]
    },
-@@ -701,7 +705,7 @@
+@@ -701,7 +1019,7 @@
     "role": "top",
     "pos": [
      84.32,
@@ -1442,7 +2901,7 @@ index ec0a4e7..8441aa9 100644
      -0.46
     ]
    },
-@@ -711,7 +715,7 @@
+@@ -711,7 +1029,7 @@
     "role": "top",
     "pos": [
      86.98,
@@ -1451,7 +2910,7 @@ index ec0a4e7..8441aa9 100644
      -0.46
     ]
    },
-@@ -721,7 +725,7 @@
+@@ -721,7 +1039,7 @@
     "role": "top",
     "pos": [
      89.64,
@@ -1460,7 +2919,7 @@ index ec0a4e7..8441aa9 100644
      -0.46
     ]
    },
-@@ -731,7 +735,7 @@
+@@ -731,7 +1049,7 @@
     "role": "top",
     "pos": [
      92.3,
@@ -1469,7 +2928,7 @@ index ec0a4e7..8441aa9 100644
      -0.46
     ]
    },
-@@ -741,7 +745,7 @@
+@@ -741,7 +1059,7 @@
     "role": "top",
     "pos": [
      53.75,
@@ -1478,7 +2937,7 @@ index ec0a4e7..8441aa9 100644
      -0.12
     ]
    },
-@@ -751,7 +755,7 @@
+@@ -751,7 +1069,7 @@
     "role": "top",
     "pos": [
      56.41,
@@ -1487,7 +2946,7 @@ index ec0a4e7..8441aa9 100644
      -0.12
     ]
    },
-@@ -761,7 +765,7 @@
+@@ -761,7 +1079,7 @@
     "role": "top",
     "pos": [
      59.07,
@@ -1496,7 +2955,7 @@ index ec0a4e7..8441aa9 100644
      -0.12
     ]
    },
-@@ -771,7 +775,7 @@
+@@ -771,7 +1089,7 @@
     "role": "top",
     "pos": [
      61.73,
@@ -1505,7 +2964,7 @@ index ec0a4e7..8441aa9 100644
      -0.12
     ]
    },
-@@ -781,7 +785,7 @@
+@@ -781,7 +1099,7 @@
     "role": "top",
     "pos": [
      64.39,
@@ -1514,7 +2973,7 @@ index ec0a4e7..8441aa9 100644
      -0.12
     ]
    },
-@@ -791,7 +795,7 @@
+@@ -791,7 +1109,7 @@
     "role": "top",
     "pos": [
      67.05,
@@ -1523,7 +2982,7 @@ index ec0a4e7..8441aa9 100644
      -0.12
     ]
    },
-@@ -801,7 +805,7 @@
+@@ -801,7 +1119,7 @@
     "role": "top",
     "pos": [
      69.71,
@@ -1532,7 +2991,7 @@ index ec0a4e7..8441aa9 100644
      -0.12
     ]
    },
-@@ -811,7 +815,7 @@
+@@ -811,7 +1129,7 @@
     "role": "top",
     "pos": [
      72.37,
@@ -1541,7 +3000,7 @@ index ec0a4e7..8441aa9 100644
      -0.12
     ]
    },
-@@ -821,7 +825,7 @@
+@@ -821,7 +1139,7 @@
     "role": "top",
     "pos": [
      75.03,
@@ -1550,7 +3009,7 @@ index ec0a4e7..8441aa9 100644
      -0.12
     ]
    },
-@@ -831,7 +835,7 @@
+@@ -831,7 +1149,7 @@
     "role": "top",
     "pos": [
      77.69,
@@ -1559,7 +3018,7 @@ index ec0a4e7..8441aa9 100644
      -0.12
     ]
    },
-@@ -841,7 +845,7 @@
+@@ -841,7 +1159,7 @@
     "role": "top",
     "pos": [
      80.35,
@@ -1568,7 +3027,7 @@ index ec0a4e7..8441aa9 100644
      -0.12
     ]
    },
-@@ -851,7 +855,7 @@
+@@ -851,7 +1169,7 @@
     "role": "top",
     "pos": [
      83.01,
@@ -1577,7 +3036,7 @@ index ec0a4e7..8441aa9 100644
      -0.12
     ]
    },
-@@ -861,7 +865,7 @@
+@@ -861,7 +1179,7 @@
     "role": "top",
     "pos": [
      85.67,
@@ -1586,7 +3045,7 @@ index ec0a4e7..8441aa9 100644
      -0.12
     ]
    },
-@@ -871,7 +875,7 @@
+@@ -871,7 +1189,7 @@
     "role": "top",
     "pos": [
      88.33,
@@ -1595,7 +3054,7 @@ index ec0a4e7..8441aa9 100644
      -0.12
     ]
    },
-@@ -881,7 +885,7 @@
+@@ -881,7 +1199,7 @@
     "role": "top",
     "pos": [
      90.99,
@@ -1604,7 +3063,7 @@ index ec0a4e7..8441aa9 100644
      -0.12
     ]
    },
-@@ -891,7 +895,7 @@
+@@ -891,7 +1209,7 @@
     "role": "top",
     "pos": [
      93.65,
@@ -1613,7 +3072,7 @@ index ec0a4e7..8441aa9 100644
      -0.12
     ]
    },
-@@ -901,7 +905,7 @@
+@@ -901,7 +1219,7 @@
     "role": "top",
     "pos": [
      52.4,
@@ -1622,7 +3081,7 @@ index ec0a4e7..8441aa9 100644
      0.22
     ]
    },
-@@ -911,7 +915,7 @@
+@@ -911,7 +1229,7 @@
     "role": "top",
     "pos": [
      55.06,
@@ -1631,7 +3090,7 @@ index ec0a4e7..8441aa9 100644
      0.22
     ]
    },
-@@ -921,7 +925,7 @@
+@@ -921,7 +1239,7 @@
     "role": "top",
     "pos": [
      57.72,
@@ -1640,7 +3099,7 @@ index ec0a4e7..8441aa9 100644
      0.22
     ]
    },
-@@ -931,7 +935,7 @@
+@@ -931,7 +1249,7 @@
     "role": "top",
     "pos": [
      60.38,
@@ -1649,7 +3108,7 @@ index ec0a4e7..8441aa9 100644
      0.22
     ]
    },
-@@ -941,7 +945,7 @@
+@@ -941,7 +1259,7 @@
     "role": "top",
     "pos": [
      63.04,
@@ -1658,7 +3117,7 @@ index ec0a4e7..8441aa9 100644
      0.22
     ]
    },
-@@ -951,7 +955,7 @@
+@@ -951,7 +1269,7 @@
     "role": "top",
     "pos": [
      65.7,
@@ -1667,7 +3126,7 @@ index ec0a4e7..8441aa9 100644
      0.22
     ]
    },
-@@ -961,7 +965,7 @@
+@@ -961,7 +1279,7 @@
     "role": "top",
     "pos": [
      68.36,
@@ -1676,7 +3135,7 @@ index ec0a4e7..8441aa9 100644
      0.22
     ]
    },
-@@ -971,7 +975,7 @@
+@@ -971,7 +1289,7 @@
     "role": "top",
     "pos": [
      71.02,
@@ -1685,7 +3144,7 @@ index ec0a4e7..8441aa9 100644
      0.22
     ]
    },
-@@ -981,7 +985,7 @@
+@@ -981,7 +1299,7 @@
     "role": "top",
     "pos": [
      73.68,
@@ -1694,7 +3153,7 @@ index ec0a4e7..8441aa9 100644
      0.22
     ]
    },
-@@ -991,7 +995,7 @@
+@@ -991,7 +1309,7 @@
     "role": "top",
     "pos": [
      76.34,
@@ -1703,7 +3162,7 @@ index ec0a4e7..8441aa9 100644
      0.22
     ]
    },
-@@ -1001,7 +1005,7 @@
+@@ -1001,7 +1319,7 @@
     "role": "top",
     "pos": [
      79.0,
@@ -1712,7 +3171,7 @@ index ec0a4e7..8441aa9 100644
      0.22
     ]
    },
-@@ -1011,7 +1015,7 @@
+@@ -1011,7 +1329,7 @@
     "role": "top",
     "pos": [
      81.66,
@@ -1721,7 +3180,7 @@ index ec0a4e7..8441aa9 100644
      0.22
     ]
    },
-@@ -1021,7 +1025,7 @@
+@@ -1021,7 +1339,7 @@
     "role": "top",
     "pos": [
      84.32,
@@ -1730,7 +3189,7 @@ index ec0a4e7..8441aa9 100644
      0.22
     ]
    },
-@@ -1031,7 +1035,7 @@
+@@ -1031,7 +1349,7 @@
     "role": "top",
     "pos": [
      86.98,
@@ -1739,7 +3198,7 @@ index ec0a4e7..8441aa9 100644
      0.22
     ]
    },
-@@ -1041,7 +1045,7 @@
+@@ -1041,7 +1359,7 @@
     "role": "top",
     "pos": [
      89.64,
@@ -1748,7 +3207,7 @@ index ec0a4e7..8441aa9 100644
      0.22
     ]
    },
-@@ -1051,7 +1055,7 @@
+@@ -1051,7 +1369,7 @@
     "role": "top",
     "pos": [
      92.3,
@@ -1757,7 +3216,7 @@ index ec0a4e7..8441aa9 100644
      0.22
     ]
    },
-@@ -1061,7 +1065,7 @@
+@@ -1061,7 +1379,7 @@
     "role": "top",
     "pos": [
      53.75,
@@ -1766,7 +3225,7 @@ index ec0a4e7..8441aa9 100644
      0.56
     ]
    },
-@@ -1071,7 +1075,7 @@
+@@ -1071,7 +1389,7 @@
     "role": "top",
     "pos": [
      56.41,
@@ -1775,7 +3234,7 @@ index ec0a4e7..8441aa9 100644
      0.56
     ]
    },
-@@ -1081,7 +1085,7 @@
+@@ -1081,7 +1399,7 @@
     "role": "top",
     "pos": [
      59.07,
@@ -1784,7 +3243,7 @@ index ec0a4e7..8441aa9 100644
      0.56
     ]
    },
-@@ -1091,7 +1095,7 @@
+@@ -1091,7 +1409,7 @@
     "role": "top",
     "pos": [
      61.73,
@@ -1793,7 +3252,7 @@ index ec0a4e7..8441aa9 100644
      0.56
     ]
    },
-@@ -1101,7 +1105,7 @@
+@@ -1101,7 +1419,7 @@
     "role": "top",
     "pos": [
      64.39,
@@ -1802,7 +3261,7 @@ index ec0a4e7..8441aa9 100644
      0.56
     ]
    },
-@@ -1111,7 +1115,7 @@
+@@ -1111,7 +1429,7 @@
     "role": "top",
     "pos": [
      67.05,
@@ -1811,7 +3270,7 @@ index ec0a4e7..8441aa9 100644
      0.56
     ]
    },
-@@ -1121,7 +1125,7 @@
+@@ -1121,7 +1439,7 @@
     "role": "top",
     "pos": [
      69.71,
@@ -1820,7 +3279,7 @@ index ec0a4e7..8441aa9 100644
      0.56
     ]
    },
-@@ -1131,7 +1135,7 @@
+@@ -1131,7 +1449,7 @@
     "role": "top",
     "pos": [
      72.37,
@@ -1829,7 +3288,7 @@ index ec0a4e7..8441aa9 100644
      0.56
     ]
    },
-@@ -1141,7 +1145,7 @@
+@@ -1141,7 +1459,7 @@
     "role": "top",
     "pos": [
      75.03,
@@ -1838,7 +3297,7 @@ index ec0a4e7..8441aa9 100644
      0.56
     ]
    },
-@@ -1151,7 +1155,7 @@
+@@ -1151,7 +1469,7 @@
     "role": "top",
     "pos": [
      77.69,
@@ -1847,7 +3306,7 @@ index ec0a4e7..8441aa9 100644
      0.56
     ]
    },
-@@ -1161,7 +1165,7 @@
+@@ -1161,7 +1479,7 @@
     "role": "top",
     "pos": [
      80.35,
@@ -1856,7 +3315,7 @@ index ec0a4e7..8441aa9 100644
      0.56
     ]
    },
-@@ -1171,7 +1175,7 @@
+@@ -1171,7 +1489,7 @@
     "role": "top",
     "pos": [
      83.01,
@@ -1865,7 +3324,7 @@ index ec0a4e7..8441aa9 100644
      0.56
     ]
    },
-@@ -1181,7 +1185,7 @@
+@@ -1181,7 +1499,7 @@
     "role": "top",
     "pos": [
      85.67,
@@ -1874,7 +3333,7 @@ index ec0a4e7..8441aa9 100644
      0.56
     ]
    },
-@@ -1191,7 +1195,7 @@
+@@ -1191,7 +1509,7 @@
     "role": "top",
     "pos": [
      88.33,
@@ -1883,7 +3342,7 @@ index ec0a4e7..8441aa9 100644
      0.56
     ]
    },
-@@ -1201,7 +1205,7 @@
+@@ -1201,7 +1519,7 @@
     "role": "top",
     "pos": [
      90.99,
@@ -1892,7 +3351,7 @@ index ec0a4e7..8441aa9 100644
      0.56
     ]
    },
-@@ -1211,7 +1215,7 @@
+@@ -1211,7 +1529,7 @@
     "role": "top",
     "pos": [
      93.65,
@@ -1901,7 +3360,7 @@ index ec0a4e7..8441aa9 100644
      0.56
     ]
    },
-@@ -1221,7 +1225,7 @@
+@@ -1221,7 +1539,7 @@
     "role": "top",
     "pos": [
      52.4,
@@ -1910,7 +3369,7 @@ index ec0a4e7..8441aa9 100644
      0.9
     ]
    },
-@@ -1231,7 +1235,7 @@
+@@ -1231,7 +1549,7 @@
     "role": "top",
     "pos": [
      55.06,
@@ -1919,7 +3378,7 @@ index ec0a4e7..8441aa9 100644
      0.9
     ]
    },
-@@ -1241,7 +1245,7 @@
+@@ -1241,7 +1559,7 @@
     "role": "top",
     "pos": [
      57.72,
@@ -1928,7 +3387,7 @@ index ec0a4e7..8441aa9 100644
      0.9
     ]
    },
-@@ -1251,7 +1255,7 @@
+@@ -1251,7 +1569,7 @@
     "role": "top",
     "pos": [
      60.38,
@@ -1937,7 +3396,7 @@ index ec0a4e7..8441aa9 100644
      0.9
     ]
    },
-@@ -1261,7 +1265,7 @@
+@@ -1261,7 +1579,7 @@
     "role": "top",
     "pos": [
      63.04,
@@ -1946,7 +3405,7 @@ index ec0a4e7..8441aa9 100644
      0.9
     ]
    },
-@@ -1271,7 +1275,7 @@
+@@ -1271,7 +1589,7 @@
     "role": "top",
     "pos": [
      65.7,
@@ -1955,7 +3414,7 @@ index ec0a4e7..8441aa9 100644
      0.9
     ]
    },
-@@ -1281,7 +1285,7 @@
+@@ -1281,7 +1599,7 @@
     "role": "top",
     "pos": [
      68.36,
@@ -1964,7 +3423,7 @@ index ec0a4e7..8441aa9 100644
      0.9
     ]
    },
-@@ -1291,7 +1295,7 @@
+@@ -1291,7 +1609,7 @@
     "role": "top",
     "pos": [
      71.02,
@@ -1973,7 +3432,7 @@ index ec0a4e7..8441aa9 100644
      0.9
     ]
    },
-@@ -1301,7 +1305,7 @@
+@@ -1301,7 +1619,7 @@
     "role": "top",
     "pos": [
      73.68,
@@ -1982,7 +3441,7 @@ index ec0a4e7..8441aa9 100644
      0.9
     ]
    },
-@@ -1311,7 +1315,7 @@
+@@ -1311,7 +1629,7 @@
     "role": "top",
     "pos": [
      76.34,
@@ -1991,7 +3450,7 @@ index ec0a4e7..8441aa9 100644
      0.9
     ]
    },
-@@ -1321,7 +1325,7 @@
+@@ -1321,7 +1639,7 @@
     "role": "top",
     "pos": [
      79.0,
@@ -2000,7 +3459,7 @@ index ec0a4e7..8441aa9 100644
      0.9
     ]
    },
-@@ -1331,7 +1335,7 @@
+@@ -1331,7 +1649,7 @@
     "role": "top",
     "pos": [
      81.66,
@@ -2009,7 +3468,7 @@ index ec0a4e7..8441aa9 100644
      0.9
     ]
    },
-@@ -1341,7 +1345,7 @@
+@@ -1341,7 +1659,7 @@
     "role": "top",
     "pos": [
      84.32,
@@ -2018,7 +3477,7 @@ index ec0a4e7..8441aa9 100644
      0.9
     ]
    },
-@@ -1351,7 +1355,7 @@
+@@ -1351,7 +1669,7 @@
     "role": "top",
     "pos": [
      86.98,
@@ -2027,7 +3486,7 @@ index ec0a4e7..8441aa9 100644
      0.9
     ]
    },
-@@ -1361,7 +1365,7 @@
+@@ -1361,7 +1679,7 @@
     "role": "top",
     "pos": [
      89.64,
@@ -2036,7 +3495,7 @@ index ec0a4e7..8441aa9 100644
      0.9
     ]
    },
-@@ -1371,7 +1375,7 @@
+@@ -1371,7 +1689,7 @@
     "role": "top",
     "pos": [
      92.3,
