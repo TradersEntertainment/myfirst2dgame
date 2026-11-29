@@ -1,3 +1,462 @@
+diff --git a/Sunturn/Content/Sunturn/Data/assets.json b/Sunturn/Content/Sunturn/Data/assets.json
+index 9c2585f..114c39e 100644
+--- a/Sunturn/Content/Sunturn/Data/assets.json
++++ b/Sunturn/Content/Sunturn/Data/assets.json
+@@ -127,32 +127,33 @@
+     "pk_signpost_pair_1_2": {"bounds": [[-1.0611, 0, -0.2691], [1.0611, 2.9591, 0.2781]], "category": "kit", "layer": "play", "tris": 14999, "materials": ["opaque_iron", "opaque_sign"], "sway": "none", "preview": "previews/assets/kit/pk_signpost_pair_1_2.jpg"},
+     "pk_signpost_sign_3": {"bounds": [[-0.2781, 0, -0.2744], [0.7114, 2.9591, 0.2759]], "category": "kit", "layer": "play", "tris": 14999, "materials": ["opaque_iron", "opaque_sign"], "sway": "none", "preview": "previews/assets/kit/pk_signpost_sign_3.jpg"},
+     "pk_signpost_sign_4": {"bounds": [[-0.7114, 0, -0.2744], [0.2693, 2.9591, 0.2759]], "category": "kit", "layer": "play", "tris": 14999, "materials": ["opaque_iron", "opaque_sign"], "sway": "none", "preview": "previews/assets/kit/pk_signpost_sign_4.jpg"},
+-    "pk_top_step0_mx": {"bounds": [[-1.4016, -0.2577, -0.1301], [1.3813, 0.0784, 0.4123]], "category": "kit", "layer": "play", "tris": 1199, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_step0_mx.jpg"},
+-    "pk_top_step1": {"bounds": [[-1.4343, -0.199, -0.1011], [1.4251, 0.0656, 0.4235]], "category": "kit", "layer": "play", "tris": 1190, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_step1.jpg"},
+-    "pk_top_step1_mx": {"bounds": [[-1.4251, -0.199, -0.1011], [1.4343, 0.0656, 0.4235]], "category": "kit", "layer": "play", "tris": 1190, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_step1_mx.jpg"},
+-    "pk_top_step2": {"bounds": [[-1.4353, -0.225, -0.1126], [1.4317, 0.0499, 0.3989]], "category": "kit", "layer": "play", "tris": 1137, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_step2.jpg"},
+-    "pk_top_step2_mx": {"bounds": [[-1.4317, -0.225, -0.1126], [1.4353, 0.0499, 0.3989]], "category": "kit", "layer": "play", "tris": 1137, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_step2_mx.jpg"},
+-    "pk_top_step3": {"bounds": [[-1.3905, -0.2024, -0.049], [1.3991, 0.0838, 0.3903]], "category": "kit", "layer": "play", "tris": 1096, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_step3.jpg"},
+-    "pk_top_step3_en065": {"bounds": [[-1.3905, -0.1925, -0.049], [-0.65, 0.0656, 0.3823]], "category": "kit", "layer": "play", "tris": 326, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_step3_en065.jpg"},
+-    "pk_top_step3_mx": {"bounds": [[-1.3991, -0.2024, -0.049], [1.3905, 0.0838, 0.3903]], "category": "kit", "layer": "play", "tris": 1096, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_step3_mx.jpg"},
+-    "pk_top_tread0": {"bounds": [[-1.3813, -0.0738, -0.0567], [1.3896, 0.0784, 0.4123]], "category": "kit", "layer": "play", "tris": 473, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_tread0.jpg"},
+-    "pk_top_tread0_mx": {"bounds": [[-1.3896, -0.0738, -0.0567], [1.3813, 0.0784, 0.4123]], "category": "kit", "layer": "play", "tris": 473, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_tread0_mx.jpg"},
+-    "pk_top_tread0_mx_en065": {"bounds": [[-1.3896, -0.0738, 0.0154], [-0.65, 0.0784, 0.3739]], "category": "kit", "layer": "play", "tris": 143, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_tread0_mx_en065.jpg"},
+-    "pk_top_tread1": {"bounds": [[-1.3846, -0.0794, -0.0191], [1.4251, 0.0656, 0.4235]], "category": "kit", "layer": "play", "tris": 551, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_tread1.jpg"},
+-    "pk_top_tread1_mx": {"bounds": [[-1.4251, -0.0794, -0.0191], [1.3846, 0.0656, 0.4235]], "category": "kit", "layer": "play", "tris": 551, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_tread1_mx.jpg"},
+-    "pk_top_tread2": {"bounds": [[-1.4135, -0.0633, -0.0624], [1.4317, 0.0499, 0.3989]], "category": "kit", "layer": "play", "tris": 504, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_tread2.jpg"},
+-    "pk_top_tread2_mx": {"bounds": [[-1.4317, -0.0633, -0.0624], [1.4135, 0.0499, 0.3989]], "category": "kit", "layer": "play", "tris": 504, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_tread2_mx.jpg"},
++    "pk_top_step0_mx": {"bounds": [[-1.4016, -0.2577, -0.1301], [1.3813, 0.0327, 0.4123]], "category": "kit", "layer": "play", "tris": 1199, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_step0_mx.jpg"},
++    "pk_top_step1": {"bounds": [[-1.4343, -0.199, -0.1011], [1.4251, 0.0565, 0.4235]], "category": "kit", "layer": "play", "tris": 1190, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_step1.jpg"},
++    "pk_top_step1_mx": {"bounds": [[-1.4251, -0.199, -0.1011], [1.4343, 0.0565, 0.4235]], "category": "kit", "layer": "play", "tris": 1190, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_step1_mx.jpg"},
++    "pk_top_step2": {"bounds": [[-1.4353, -0.225, -0.1126], [1.4317, 0.034, 0.3989]], "category": "kit", "layer": "play", "tris": 1137, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_step2.jpg"},
++    "pk_top_step2_mx": {"bounds": [[-1.4317, -0.225, -0.1126], [1.4353, 0.034, 0.3989]], "category": "kit", "layer": "play", "tris": 1137, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_step2_mx.jpg"},
++    "pk_top_step3": {"bounds": [[-1.3905, -0.2024, -0.049], [1.3991, 0.0433, 0.3903]], "category": "kit", "layer": "play", "tris": 1096, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_step3.jpg"},
++    "pk_top_step3_en065": {"bounds": [[-1.3905, -0.1925, -0.049], [-0.65, 0.0435, 0.3823]], "category": "kit", "layer": "play", "tris": 326, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_step3_en065.jpg"},
++    "pk_top_step3_mx": {"bounds": [[-1.3991, -0.2024, -0.049], [1.3905, 0.0433, 0.3903]], "category": "kit", "layer": "play", "tris": 1096, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_step3_mx.jpg"},
++    "pk_top_tread0": {"bounds": [[-1.3813, -0.0738, -0.0567], [1.3896, 0.0334, 0.4123]], "category": "kit", "layer": "play", "tris": 473, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_tread0.jpg"},
++    "pk_top_tread0_mx": {"bounds": [[-1.3896, -0.0738, -0.0567], [1.3813, 0.0334, 0.4123]], "category": "kit", "layer": "play", "tris": 473, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_tread0_mx.jpg"},
++    "pk_top_tread0_mx_en065": {"bounds": [[-1.3896, -0.0738, 0.0154], [-0.65, 0.0293, 0.3739]], "category": "kit", "layer": "play", "tris": 143, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_tread0_mx_en065.jpg"},
++    "pk_top_tread1": {"bounds": [[-1.3846, -0.0794, -0.0191], [1.4251, 0.0571, 0.4235]], "category": "kit", "layer": "play", "tris": 551, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_tread1.jpg"},
++    "pk_top_tread1_mx": {"bounds": [[-1.4251, -0.0794, -0.0191], [1.3846, 0.0571, 0.4235]], "category": "kit", "layer": "play", "tris": 551, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_tread1_mx.jpg"},
++    "pk_top_tread2": {"bounds": [[-1.4135, -0.0633, -0.0624], [1.4317, 0.0347, 0.3989]], "category": "kit", "layer": "play", "tris": 504, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_tread2.jpg"},
++    "pk_top_tread2_mx": {"bounds": [[-1.4317, -0.0633, -0.0624], [1.4135, 0.0347, 0.3989]], "category": "kit", "layer": "play", "tris": 504, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_tread2_mx.jpg"},
+     "pk_top_tread2_mx_e070": {"bounds": [[-1.4317, -0.0633, -0.0624], [0.7, 0.0346, 0.39]], "category": "kit", "layer": "play", "tris": 424, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_tread2_mx_e070.jpg"},
+-    "pk_top_tread2_mx_w000": {"bounds": [[0, -0.0633, -0.0624], [1.4135, 0.0499, 0.3989]], "category": "kit", "layer": "play", "tris": 284, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_tread2_mx_w000.jpg"},
++    "pk_top_tread2_mx_w000": {"bounds": [[0, -0.0633, -0.0624], [1.4135, 0.0376, 0.3989]], "category": "kit", "layer": "play", "tris": 284, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_tread2_mx_w000.jpg"},
+     "pk_top_tread2_w000": {"bounds": [[0, -0.0605, 0.0542], [1.4317, 0.0205, 0.39]], "category": "kit", "layer": "play", "tris": 248, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_tread2_w000.jpg"},
+-    "pk_top_tread3": {"bounds": [[-1.3905, -0.0676, -0.0374], [1.3991, 0.0838, 0.3903]], "category": "kit", "layer": "play", "tris": 441, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_tread3.jpg"},
+-    "pk_top_tread3_e070": {"bounds": [[-1.3905, -0.0676, -0.0374], [0.7, 0.0838, 0.3903]], "category": "kit", "layer": "play", "tris": 345, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_tread3_e070.jpg"},
+-    "pk_top_tread3_en065": {"bounds": [[-1.3905, -0.0676, -0.0374], [-0.65, 0.0656, 0.3823]], "category": "kit", "layer": "play", "tris": 137, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_tread3_en065.jpg"},
+-    "pk_top_tread3_mx": {"bounds": [[-1.3991, -0.0676, -0.0374], [1.3905, 0.0838, 0.3903]], "category": "kit", "layer": "play", "tris": 441, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_tread3_mx.jpg"},
+-    "pk_top_tread3_mx_e070": {"bounds": [[-1.3991, -0.06, -0.0104], [0.7, 0.0838, 0.3903]], "category": "kit", "layer": "play", "tris": 353, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_tread3_mx_e070.jpg"},
++    "pk_top_tread3": {"bounds": [[-1.3905, -0.0676, -0.0374], [1.3991, 0.0438, 0.3903]], "category": "kit", "layer": "play", "tris": 441, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_tread3.jpg"},
++    "pk_top_tread3_e070": {"bounds": [[-1.3905, -0.0676, -0.0374], [0.7, 0.0426, 0.3903]], "category": "kit", "layer": "play", "tris": 345, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_tread3_e070.jpg"},
++    "pk_top_tread3_en065": {"bounds": [[-1.3905, -0.0676, -0.0374], [-0.65, 0.0442, 0.3823]], "category": "kit", "layer": "play", "tris": 137, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_tread3_en065.jpg"},
++    "pk_top_tread3_mx": {"bounds": [[-1.3991, -0.0676, -0.0374], [1.3905, 0.0438, 0.3903]], "category": "kit", "layer": "play", "tris": 441, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_tread3_mx.jpg"},
++    "pk_top_tread3_mx_e070": {"bounds": [[-1.3991, -0.06, -0.0104], [0.7, 0.0435, 0.3903]], "category": "kit", "layer": "play", "tris": 353, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_tread3_mx_e070.jpg"},
+     "pk_top_tread3_w000": {"bounds": [[0, -0.06, -0.0104], [1.3991, 0.0378, 0.3903]], "category": "kit", "layer": "play", "tris": 213, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_tread3_w000.jpg"},
+-    "pk_wall_garden_mx_en301": {"bounds": [[-4.8894, -1.2023, -0.1395], [-3.009, 1.2118, 0.5079]], "category": "kit", "layer": "play", "tris": 2411, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_wall_garden_mx_en301.jpg"},
+     "pk_wall_garden_mxy": {"bounds": [[-4.8894, -1.2545, -0.3282], [4.8075, 1.2039, 0.5079]], "category": "kit", "layer": "play", "tris": 12000, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_wall_garden_mxy.jpg"},
+-    "pk_wall_garden_my": {"bounds": [[-4.8075, -1.2545, -0.3282], [4.8894, 1.2039, 0.5079]], "category": "kit", "layer": "play", "tris": 12000, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_wall_garden_my.jpg"}
++    "pk_wall_garden_my": {"bounds": [[-4.8075, -1.2545, -0.3282], [4.8894, 1.2039, 0.5079]], "category": "kit", "layer": "play", "tris": 12000, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_wall_garden_my.jpg"},
++    "pk_wall_garden_mx_en134": {"bounds": [[-4.8894, -1.2023, -0.3282], [-1.34, 1.2118, 0.5079]], "category": "kit", "layer": "play", "tris": 4582, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_wall_garden_mx_en134.jpg"},
++    "pk_wall_garden_my_wn462": {"bounds": [[-4.62, -1.2545, -0.3282], [4.8894, 1.2039, 0.5079]], "category": "kit", "layer": "play", "tris": 11968, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_wall_garden_my_wn462.jpg"}
+   }
+ }
+diff --git a/Sunturn/Content/Sunturn/Data/probe_feel.json b/Sunturn/Content/Sunturn/Data/probe_feel.json
+index 996dc66..c9e222b 100644
+--- a/Sunturn/Content/Sunturn/Data/probe_feel.json
++++ b/Sunturn/Content/Sunturn/Data/probe_feel.json
+@@ -121,8 +121,6 @@
+     {"asset": "shape_cube", "pos": [50.8, -6, 0.2], "scale": [1.2, 5.54, 2], "tint": "#5E5850"},
+     {"asset": "shape_cube", "pos": [50.8, -0.466, 0.2], "scale": [1.2, 0.01, 2], "tint": "#57554E"},
+     {"asset": "shape_cube", "pos": [51.9, -8, 0.2], "scale": [1, 2, 2], "tint": "#1C1B1A"},
+-    {"asset": "shape_cube", "pos": [72.7, -6, 0.2], "scale": [40.6, 5.54, 2], "tint": "#4B4741"},
+-    {"asset": "shape_cube", "pos": [72.7, -0.466, 0.2], "scale": [40.6, 0.01, 2], "tint": "#57554E"},
+     {"asset": "shape_cube", "pos": [103.3, -6, 0.2], "scale": [0.6, 10.3, 2], "tint": "#2E2A25"},
+     {"asset": "shape_cube", "pos": [103.3, 4.294, 0.2], "scale": [0.6, 0.01, 2], "tint": "#57554E"},
+     {"asset": "shape_cube", "pos": [98, -6, 0.2], "scale": [10, 5.54, 2], "tint": "#4B4741"},
+@@ -156,8 +154,10 @@
+     {"asset": "shape_cube", "pos": [78.9, 0.135, 0.35], "scale": [0.12, 0.01, 0.12], "tint": "#F6E7BE"}
+   ],
+   "kit": {
+-    "about": "Stage 2 of the play line from generated pieces: every iron thing of zone 2 and the ground between x 52.4 and 93 as a generated piece (assets of the set kit, cozykit/kit.py, from pipeline/playkit/out/lab_kit.json). role post / lantern / bollard / bell / board: a moving part the lab draws at its strike point (point; its origin is the pivot, pos is its rest); gallows / sign_post / door_lamp / wall / top: a static at pos, scale 1, no rotation. stand_in: the lab's pale shapes drawn when the piece's mesh is not imported (never nothing). covers: the strip's cards hidden when every wall and top piece is imported. Presentation only.",
++    "about": "Stage 2 of the play line from generated pieces: every iron thing of zone 2 and the ground between x 52.4 and 93 as a generated piece (assets of the set kit, cozykit/kit.py, from pipeline/playkit/out/lab_kit.json). role post / lantern / bollard / bell / board: a moving part the lab draws at its strike point (point; its origin is the pivot, pos is its rest); gallows / sign_post / door_lamp / wall / top: a static at pos, scale 1, no rotation. stand_in: the lab's pale shapes drawn when the piece's mesh is not imported (never nothing). covers: the strip's cards hidden when every wall and top piece is imported. ground_stand_in: the strip's blocks under the ground (taken out of statics), drawn while the ground is not complete; ground_bed: drawn in their place when it is (set back behind the wall tiles' rubble and under the top tiles: the dark between the stones). Presentation only.",
+     "covers": ["bkd_serit_16", "bkd_serit_26"],
++    "ground_stand_in": [{"asset": "shape_cube", "pos": [72.7, -6, 0.2], "scale": [40.6, 5.54, 2], "tint": "#4B4741"}, {"asset": "shape_cube", "pos": [72.7, -0.466, 0.2], "scale": [40.6, 0.01, 2], "tint": "#57554E"}],
++    "ground_bed": [{"asset": "shape_cube", "pos": [72.7, -6, 0.464], "scale": [40.6, 5.424, 1.472], "tint": "#24211E"}],
+     "pieces": [
+       {"asset": "pk_post_full_c", "thing": "post_1", "role": "post", "pos": [54, -0.46, 0.35], "point": "post_1.bar", "stand_in": [{"asset": "shape_cylinder", "pos": [54, -0.46, 0.35], "scale": [0.1, 2.48, 0.1], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [54, 0.89, 0.35], "scale": [0.56, 0.05, 0.05], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [54, 0.89, 0.35], "scale": [0.16, 0.1, 0.12], "tint": "#C8A050"}, {"asset": "shape_sphere", "pos": [54, 1.98, 0.35], "scale": [0.16, 0.16, 0.16], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [54.23, 1.6, 0.35], "scale": [0.5, 0.04, 0.04], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [54.45, 1.59, 0.35], "scale": [0.14, 0.1, 0.12], "tint": "#C8A050"}]},
+       {"asset": "pk_lantern_b", "thing": "post_1", "role": "lantern", "pos": [54, 1.94, 0.35], "point": "post_1.port"},
+@@ -192,107 +192,107 @@
+       {"asset": "pk_board_sign_4", "thing": "sign_4", "role": "board", "pos": [80.8, 2.14, 0.35], "point": "sign_4.sign"},
+       {"asset": "pk_door_lamp_a", "thing": "door_lamp_0", "role": "door_lamp", "pos": [81.6, -0.46, 1.66], "stand_in": [{"asset": "shape_cylinder", "pos": [81.6, -0.46, 1.66], "scale": [0.12, 2.4, 0.12], "tint": "#CFC9BD", "shadows": false}]},
+       {"asset": "pk_door_lamp_b", "thing": "door_lamp_1", "role": "door_lamp", "pos": [89.6, -0.46, 1.66], "stand_in": [{"asset": "shape_cylinder", "pos": [89.6, -0.46, 1.66], "scale": [0.12, 2.4, 0.12], "tint": "#CFC9BD", "shadows": false}]},
+-      {"asset": "pk_wall_garden_my", "thing": "ground", "role": "wall", "pos": [57.263, -1.83, -0.8]},
+-      {"asset": "pk_wall_garden_mxy", "thing": "ground", "role": "wall", "pos": [66.95, -1.83, -0.8]},
+-      {"asset": "pk_wall_garden_my", "thing": "ground", "role": "wall", "pos": [76.636, -1.83, -0.8]},
+-      {"asset": "pk_wall_garden_mxy", "thing": "ground", "role": "wall", "pos": [86.323, -1.83, -0.8]},
+-      {"asset": "pk_wall_garden_mx_en301", "thing": "ground", "role": "wall", "pos": [96.009, -1.83, -0.8]},
+-      {"asset": "pk_top_step2_mx", "thing": "ground", "role": "top", "pos": [53.75, -0.46, -0.8]},
+-      {"asset": "pk_top_step2", "thing": "ground", "role": "top", "pos": [56.41, -0.46, -0.8]},
+-      {"asset": "pk_top_step1", "thing": "ground", "role": "top", "pos": [59.07, -0.46, -0.8]},
+-      {"asset": "pk_top_step3_mx", "thing": "ground", "role": "top", "pos": [61.73, -0.46, -0.8]},
+-      {"asset": "pk_top_step0_mx", "thing": "ground", "role": "top", "pos": [64.39, -0.46, -0.8]},
+-      {"asset": "pk_top_step3", "thing": "ground", "role": "top", "pos": [67.05, -0.46, -0.8]},
+-      {"asset": "pk_top_step3_mx", "thing": "ground", "role": "top", "pos": [69.71, -0.46, -0.8]},
+-      {"asset": "pk_top_step2_mx", "thing": "ground", "role": "top", "pos": [72.37, -0.46, -0.8]},
+-      {"asset": "pk_top_step2", "thing": "ground", "role": "top", "pos": [75.03, -0.46, -0.8]},
+-      {"asset": "pk_top_step0_mx", "thing": "ground", "role": "top", "pos": [77.69, -0.46, -0.8]},
+-      {"asset": "pk_top_step1", "thing": "ground", "role": "top", "pos": [80.35, -0.46, -0.8]},
+-      {"asset": "pk_top_step2_mx", "thing": "ground", "role": "top", "pos": [83.01, -0.46, -0.8]},
+-      {"asset": "pk_top_step3", "thing": "ground", "role": "top", "pos": [85.67, -0.46, -0.8]},
+-      {"asset": "pk_top_step3_mx", "thing": "ground", "role": "top", "pos": [88.33, -0.46, -0.8]},
+-      {"asset": "pk_top_step1_mx", "thing": "ground", "role": "top", "pos": [90.99, -0.46, -0.8]},
+-      {"asset": "pk_top_step3_en065", "thing": "ground", "role": "top", "pos": [93.65, -0.46, -0.8]},
+-      {"asset": "pk_top_tread2_w000", "thing": "ground", "role": "top", "pos": [52.4, -0.46, -0.46]},
+-      {"asset": "pk_top_tread1", "thing": "ground", "role": "top", "pos": [55.06, -0.46, -0.46]},
+-      {"asset": "pk_top_tread0_mx", "thing": "ground", "role": "top", "pos": [57.72, -0.46, -0.46]},
+-      {"asset": "pk_top_tread2_mx", "thing": "ground", "role": "top", "pos": [60.38, -0.46, -0.46]},
+-      {"asset": "pk_top_tread0", "thing": "ground", "role": "top", "pos": [63.04, -0.46, -0.46]},
+-      {"asset": "pk_top_tread3_mx", "thing": "ground", "role": "top", "pos": [65.7, -0.46, -0.46]},
+-      {"asset": "pk_top_tread2", "thing": "ground", "role": "top", "pos": [68.36, -0.46, -0.46]},
+-      {"asset": "pk_top_tread2_mx", "thing": "ground", "role": "top", "pos": [71.02, -0.46, -0.46]},
+-      {"asset": "pk_top_tread3", "thing": "ground", "role": "top", "pos": [73.68, -0.46, -0.46]},
+-      {"asset": "pk_top_tread2_mx", "thing": "ground", "role": "top", "pos": [76.34, -0.46, -0.46]},
+-      {"asset": "pk_top_tread1_mx", "thing": "ground", "role": "top", "pos": [79, -0.46, -0.46]},
+-      {"asset": "pk_top_tread0", "thing": "ground", "role": "top", "pos": [81.66, -0.46, -0.46]},
+-      {"asset": "pk_top_tread1_mx", "thing": "ground", "role": "top", "pos": [84.32, -0.46, -0.46]},
+-      {"asset": "pk_top_tread0_mx", "thing": "ground", "role": "top", "pos": [86.98, -0.46, -0.46]},
+-      {"asset": "pk_top_tread0", "thing": "ground", "role": "top", "pos": [89.64, -0.46, -0.46]},
+-      {"asset": "pk_top_tread3_e070", "thing": "ground", "role": "top", "pos": [92.3, -0.46, -0.46]},
+-      {"asset": "pk_top_tread2_mx", "thing": "ground", "role": "top", "pos": [53.75, -0.46, -0.12]},
+-      {"asset": "pk_top_tread3", "thing": "ground", "role": "top", "pos": [56.41, -0.46, -0.12]},
+-      {"asset": "pk_top_tread1_mx", "thing": "ground", "role": "top", "pos": [59.07, -0.46, -0.12]},
+-      {"asset": "pk_top_tread1", "thing": "ground", "role": "top", "pos": [61.73, -0.46, -0.12]},
+-      {"asset": "pk_top_tread3_mx", "thing": "ground", "role": "top", "pos": [64.39, -0.46, -0.12]},
+-      {"asset": "pk_top_tread0_mx", "thing": "ground", "role": "top", "pos": [67.05, -0.46, -0.12]},
+-      {"asset": "pk_top_tread3", "thing": "ground", "role": "top", "pos": [69.71, -0.46, -0.12]},
+-      {"asset": "pk_top_tread1_mx", "thing": "ground", "role": "top", "pos": [72.37, -0.46, -0.12]},
+-      {"asset": "pk_top_tread1", "thing": "ground", "role": "top", "pos": [75.03, -0.46, -0.12]},
+-      {"asset": "pk_top_tread1_mx", "thing": "ground", "role": "top", "pos": [77.69, -0.46, -0.12]},
+-      {"asset": "pk_top_tread3", "thing": "ground", "role": "top", "pos": [80.35, -0.46, -0.12]},
+-      {"asset": "pk_top_tread2", "thing": "ground", "role": "top", "pos": [83.01, -0.46, -0.12]},
+-      {"asset": "pk_top_tread0_mx", "thing": "ground", "role": "top", "pos": [85.67, -0.46, -0.12]},
+-      {"asset": "pk_top_tread1", "thing": "ground", "role": "top", "pos": [88.33, -0.46, -0.12]},
+-      {"asset": "pk_top_tread3", "thing": "ground", "role": "top", "pos": [90.99, -0.46, -0.12]},
+-      {"asset": "pk_top_tread0_mx_en065", "thing": "ground", "role": "top", "pos": [93.65, -0.46, -0.12]},
+-      {"asset": "pk_top_tread3_w000", "thing": "ground", "role": "top", "pos": [52.4, -0.46, 0.22]},
+-      {"asset": "pk_top_tread2_mx", "thing": "ground", "role": "top", "pos": [55.06, -0.46, 0.22]},
+-      {"asset": "pk_top_tread0_mx", "thing": "ground", "role": "top", "pos": [57.72, -0.46, 0.22]},
+-      {"asset": "pk_top_tread0", "thing": "ground", "role": "top", "pos": [60.38, -0.46, 0.22]},
+-      {"asset": "pk_top_tread1_mx", "thing": "ground", "role": "top", "pos": [63.04, -0.46, 0.22]},
+-      {"asset": "pk_top_tread2_mx", "thing": "ground", "role": "top", "pos": [65.7, -0.46, 0.22]},
+-      {"asset": "pk_top_tread1_mx", "thing": "ground", "role": "top", "pos": [68.36, -0.46, 0.22]},
+-      {"asset": "pk_top_tread0_mx", "thing": "ground", "role": "top", "pos": [71.02, -0.46, 0.22]},
+-      {"asset": "pk_top_tread1_mx", "thing": "ground", "role": "top", "pos": [73.68, -0.46, 0.22]},
+-      {"asset": "pk_top_tread2_mx", "thing": "ground", "role": "top", "pos": [76.34, -0.46, 0.22]},
+-      {"asset": "pk_top_tread0_mx", "thing": "ground", "role": "top", "pos": [79, -0.46, 0.22]},
+-      {"asset": "pk_top_tread2", "thing": "ground", "role": "top", "pos": [81.66, -0.46, 0.22]},
+-      {"asset": "pk_top_tread2_mx", "thing": "ground", "role": "top", "pos": [84.32, -0.46, 0.22]},
+-      {"asset": "pk_top_tread1", "thing": "ground", "role": "top", "pos": [86.98, -0.46, 0.22]},
+-      {"asset": "pk_top_tread2", "thing": "ground", "role": "top", "pos": [89.64, -0.46, 0.22]},
+-      {"asset": "pk_top_tread2_mx_e070", "thing": "ground", "role": "top", "pos": [92.3, -0.46, 0.22]},
+-      {"asset": "pk_top_tread2", "thing": "ground", "role": "top", "pos": [53.75, -0.46, 0.56]},
+-      {"asset": "pk_top_tread2_mx", "thing": "ground", "role": "top", "pos": [56.41, -0.46, 0.56]},
+-      {"asset": "pk_top_tread1_mx", "thing": "ground", "role": "top", "pos": [59.07, -0.46, 0.56]},
+-      {"asset": "pk_top_tread2_mx", "thing": "ground", "role": "top", "pos": [61.73, -0.46, 0.56]},
+-      {"asset": "pk_top_tread1", "thing": "ground", "role": "top", "pos": [64.39, -0.46, 0.56]},
+-      {"asset": "pk_top_tread3", "thing": "ground", "role": "top", "pos": [67.05, -0.46, 0.56]},
+-      {"asset": "pk_top_tread2_mx", "thing": "ground", "role": "top", "pos": [69.71, -0.46, 0.56]},
+-      {"asset": "pk_top_tread0", "thing": "ground", "role": "top", "pos": [72.37, -0.46, 0.56]},
+-      {"asset": "pk_top_tread3", "thing": "ground", "role": "top", "pos": [75.03, -0.46, 0.56]},
+-      {"asset": "pk_top_tread1_mx", "thing": "ground", "role": "top", "pos": [77.69, -0.46, 0.56]},
+-      {"asset": "pk_top_tread2_mx", "thing": "ground", "role": "top", "pos": [80.35, -0.46, 0.56]},
+-      {"asset": "pk_top_tread3", "thing": "ground", "role": "top", "pos": [83.01, -0.46, 0.56]},
+-      {"asset": "pk_top_tread0_mx", "thing": "ground", "role": "top", "pos": [85.67, -0.46, 0.56]},
+-      {"asset": "pk_top_tread1_mx", "thing": "ground", "role": "top", "pos": [88.33, -0.46, 0.56]},
+-      {"asset": "pk_top_tread1", "thing": "ground", "role": "top", "pos": [90.99, -0.46, 0.56]},
+-      {"asset": "pk_top_tread3_en065", "thing": "ground", "role": "top", "pos": [93.65, -0.46, 0.56]},
+-      {"asset": "pk_top_tread2_mx_w000", "thing": "ground", "role": "top", "pos": [52.4, -0.46, 0.9]},
+-      {"asset": "pk_top_tread3", "thing": "ground", "role": "top", "pos": [55.06, -0.46, 0.9]},
+-      {"asset": "pk_top_tread2", "thing": "ground", "role": "top", "pos": [57.72, -0.46, 0.9]},
+-      {"asset": "pk_top_tread3", "thing": "ground", "role": "top", "pos": [60.38, -0.46, 0.9]},
+-      {"asset": "pk_top_tread1_mx", "thing": "ground", "role": "top", "pos": [63.04, -0.46, 0.9]},
+-      {"asset": "pk_top_tread2_mx", "thing": "ground", "role": "top", "pos": [65.7, -0.46, 0.9]},
+-      {"asset": "pk_top_tread3_mx", "thing": "ground", "role": "top", "pos": [68.36, -0.46, 0.9]},
+-      {"asset": "pk_top_tread3", "thing": "ground", "role": "top", "pos": [71.02, -0.46, 0.9]},
+-      {"asset": "pk_top_tread2_mx", "thing": "ground", "role": "top", "pos": [73.68, -0.46, 0.9]},
+-      {"asset": "pk_top_tread0", "thing": "ground", "role": "top", "pos": [76.34, -0.46, 0.9]},
+-      {"asset": "pk_top_tread1", "thing": "ground", "role": "top", "pos": [79, -0.46, 0.9]},
+-      {"asset": "pk_top_tread3", "thing": "ground", "role": "top", "pos": [81.66, -0.46, 0.9]},
+-      {"asset": "pk_top_tread1", "thing": "ground", "role": "top", "pos": [84.32, -0.46, 0.9]},
+-      {"asset": "pk_top_tread2_mx", "thing": "ground", "role": "top", "pos": [86.98, -0.46, 0.9]},
+-      {"asset": "pk_top_tread0_mx", "thing": "ground", "role": "top", "pos": [89.64, -0.46, 0.9]},
+-      {"asset": "pk_top_tread3_mx_e070", "thing": "ground", "role": "top", "pos": [92.3, -0.46, 0.9]}
++      {"asset": "pk_wall_garden_my_wn462", "thing": "ground", "role": "wall", "pos": [57.02, -1.79, -0.8]},
++      {"asset": "pk_wall_garden_mxy", "thing": "ground", "role": "wall", "pos": [66.44, -1.79, -0.8]},
++      {"asset": "pk_wall_garden_my", "thing": "ground", "role": "wall", "pos": [75.62, -1.79, -0.8]},
++      {"asset": "pk_wall_garden_mxy", "thing": "ground", "role": "wall", "pos": [85.04, -1.79, -0.8]},
++      {"asset": "pk_wall_garden_mx_en134", "thing": "ground", "role": "wall", "pos": [94.34, -1.79, -0.8]},
++      {"asset": "pk_top_step2_mx", "thing": "ground", "role": "top", "pos": [53.75, -0.4689, -0.8]},
++      {"asset": "pk_top_step2", "thing": "ground", "role": "top", "pos": [56.41, -0.4689, -0.8]},
++      {"asset": "pk_top_step1", "thing": "ground", "role": "top", "pos": [59.07, -0.4915, -0.8]},
++      {"asset": "pk_top_step3_mx", "thing": "ground", "role": "top", "pos": [61.73, -0.4781, -0.8]},
++      {"asset": "pk_top_step0_mx", "thing": "ground", "role": "top", "pos": [64.39, -0.4674, -0.8]},
++      {"asset": "pk_top_step3", "thing": "ground", "role": "top", "pos": [67.05, -0.4781, -0.8]},
++      {"asset": "pk_top_step3_mx", "thing": "ground", "role": "top", "pos": [69.71, -0.4781, -0.8]},
++      {"asset": "pk_top_step2_mx", "thing": "ground", "role": "top", "pos": [72.37, -0.4689, -0.8]},
++      {"asset": "pk_top_step2", "thing": "ground", "role": "top", "pos": [75.03, -0.4689, -0.8]},
++      {"asset": "pk_top_step0_mx", "thing": "ground", "role": "top", "pos": [77.69, -0.4674, -0.8]},
++      {"asset": "pk_top_step1", "thing": "ground", "role": "top", "pos": [80.35, -0.4915, -0.8]},
++      {"asset": "pk_top_step2_mx", "thing": "ground", "role": "top", "pos": [83.01, -0.4689, -0.8]},
++      {"asset": "pk_top_step3", "thing": "ground", "role": "top", "pos": [85.67, -0.4781, -0.8]},
++      {"asset": "pk_top_step3_mx", "thing": "ground", "role": "top", "pos": [88.33, -0.4781, -0.8]},
++      {"asset": "pk_top_step1_mx", "thing": "ground", "role": "top", "pos": [90.99, -0.4915, -0.8]},
++      {"asset": "pk_top_step3_en065", "thing": "ground", "role": "top", "pos": [93.65, -0.4783, -0.8]},
++      {"asset": "pk_top_tread2_w000", "thing": "ground", "role": "top", "pos": [52.4, -0.4664, -0.46]},
++      {"asset": "pk_top_tread1", "thing": "ground", "role": "top", "pos": [55.06, -0.4921, -0.46]},
++      {"asset": "pk_top_tread0_mx", "thing": "ground", "role": "top", "pos": [57.72, -0.4681, -0.46]},
++      {"asset": "pk_top_tread2_mx", "thing": "ground", "role": "top", "pos": [60.38, -0.4696, -0.46]},
++      {"asset": "pk_top_tread0", "thing": "ground", "role": "top", "pos": [63.04, -0.4681, -0.46]},
++      {"asset": "pk_top_tread3_mx", "thing": "ground", "role": "top", "pos": [65.7, -0.4786, -0.46]},
++      {"asset": "pk_top_tread2", "thing": "ground", "role": "top", "pos": [68.36, -0.4696, -0.46]},
++      {"asset": "pk_top_tread2_mx", "thing": "ground", "role": "top", "pos": [71.02, -0.4696, -0.46]},
++      {"asset": "pk_top_tread3", "thing": "ground", "role": "top", "pos": [73.68, -0.4786, -0.46]},
++      {"asset": "pk_top_tread2_mx", "thing": "ground", "role": "top", "pos": [76.34, -0.4696, -0.46]},
++      {"asset": "pk_top_tread1_mx", "thing": "ground", "role": "top", "pos": [79, -0.4921, -0.46]},
++      {"asset": "pk_top_tread0", "thing": "ground", "role": "top", "pos": [81.66, -0.4681, -0.46]},
++      {"asset": "pk_top_tread1_mx", "thing": "ground", "role": "top", "pos": [84.32, -0.4921, -0.46]},
++      {"asset": "pk_top_tread0_mx", "thing": "ground", "role": "top", "pos": [86.98, -0.4681, -0.46]},
++      {"asset": "pk_top_tread0", "thing": "ground", "role": "top", "pos": [89.64, -0.4681, -0.46]},
++      {"asset": "pk_top_tread3_e070", "thing": "ground", "role": "top", "pos": [92.3, -0.4773, -0.46]},
++      {"asset": "pk_top_tread2_mx", "thing": "ground", "role": "top", "pos": [53.75, -0.4696, -0.12]},
++      {"asset": "pk_top_tread3", "thing": "ground", "role": "top", "pos": [56.41, -0.4786, -0.12]},
++      {"asset": "pk_top_tread1_mx", "thing": "ground", "role": "top", "pos": [59.07, -0.4921, -0.12]},
++      {"asset": "pk_top_tread1", "thing": "ground", "role": "top", "pos": [61.73, -0.4921, -0.12]},
++      {"asset": "pk_top_tread3_mx", "thing": "ground", "role": "top", "pos": [64.39, -0.4786, -0.12]},
++      {"asset": "pk_top_tread0_mx", "thing": "ground", "role": "top", "pos": [67.05, -0.4681, -0.12]},
++      {"asset": "pk_top_tread3", "thing": "ground", "role": "top", "pos": [69.71, -0.4786, -0.12]},
++      {"asset": "pk_top_tread1_mx", "thing": "ground", "role": "top", "pos": [72.37, -0.4921, -0.12]},
++      {"asset": "pk_top_tread1", "thing": "ground", "role": "top", "pos": [75.03, -0.4921, -0.12]},
++      {"asset": "pk_top_tread1_mx", "thing": "ground", "role": "top", "pos": [77.69, -0.4921, -0.12]},
++      {"asset": "pk_top_tread3", "thing": "ground", "role": "top", "pos": [80.35, -0.4786, -0.12]},
++      {"asset": "pk_top_tread2", "thing": "ground", "role": "top", "pos": [83.01, -0.4696, -0.12]},
++      {"asset": "pk_top_tread0_mx", "thing": "ground", "role": "top", "pos": [85.67, -0.4681, -0.12]},
++      {"asset": "pk_top_tread1", "thing": "ground", "role": "top", "pos": [88.33, -0.4921, -0.12]},
++      {"asset": "pk_top_tread3", "thing": "ground", "role": "top", "pos": [90.99, -0.4786, -0.12]},
++      {"asset": "pk_top_tread0_mx_en065", "thing": "ground", "role": "top", "pos": [93.65, -0.4638, -0.12]},
++      {"asset": "pk_top_tread3_w000", "thing": "ground", "role": "top", "pos": [52.4, -0.4805, 0.22]},
++      {"asset": "pk_top_tread2_mx", "thing": "ground", "role": "top", "pos": [55.06, -0.4696, 0.22]},
++      {"asset": "pk_top_tread0_mx", "thing": "ground", "role": "top", "pos": [57.72, -0.4681, 0.22]},
++      {"asset": "pk_top_tread0", "thing": "ground", "role": "top", "pos": [60.38, -0.4681, 0.22]},
++      {"asset": "pk_top_tread1_mx", "thing": "ground", "role": "top", "pos": [63.04, -0.4921, 0.22]},
++      {"asset": "pk_top_tread2_mx", "thing": "ground", "role": "top", "pos": [65.7, -0.4696, 0.22]},
++      {"asset": "pk_top_tread1_mx", "thing": "ground", "role": "top", "pos": [68.36, -0.4921, 0.22]},
++      {"asset": "pk_top_tread0_mx", "thing": "ground", "role": "top", "pos": [71.02, -0.4681, 0.22]},
++      {"asset": "pk_top_tread1_mx", "thing": "ground", "role": "top", "pos": [73.68, -0.4921, 0.22]},
++      {"asset": "pk_top_tread2_mx", "thing": "ground", "role": "top", "pos": [76.34, -0.4696, 0.22]},
++      {"asset": "pk_top_tread0_mx", "thing": "ground", "role": "top", "pos": [79, -0.4681, 0.22]},
++      {"asset": "pk_top_tread2", "thing": "ground", "role": "top", "pos": [81.66, -0.4696, 0.22]},
++      {"asset": "pk_top_tread2_mx", "thing": "ground", "role": "top", "pos": [84.32, -0.4696, 0.22]},
++      {"asset": "pk_top_tread1", "thing": "ground", "role": "top", "pos": [86.98, -0.4921, 0.22]},
++      {"asset": "pk_top_tread2", "thing": "ground", "role": "top", "pos": [89.64, -0.4696, 0.22]},
++      {"asset": "pk_top_tread2_mx_e070", "thing": "ground", "role": "top", "pos": [92.3, -0.4701, 0.22]},
++      {"asset": "pk_top_tread2", "thing": "ground", "role": "top", "pos": [53.75, -0.4696, 0.56]},
++      {"asset": "pk_top_tread2_mx", "thing": "ground", "role": "top", "pos": [56.41, -0.4696, 0.56]},
++      {"asset": "pk_top_tread1_mx", "thing": "ground", "role": "top", "pos": [59.07, -0.4921, 0.56]},
++      {"asset": "pk_top_tread2_mx", "thing": "ground", "role": "top", "pos": [61.73, -0.4696, 0.56]},
++      {"asset": "pk_top_tread1", "thing": "ground", "role": "top", "pos": [64.39, -0.4921, 0.56]},
++      {"asset": "pk_top_tread3", "thing": "ground", "role": "top", "pos": [67.05, -0.4786, 0.56]},
++      {"asset": "pk_top_tread2_mx", "thing": "ground", "role": "top", "pos": [69.71, -0.4696, 0.56]},
++      {"asset": "pk_top_tread0", "thing": "ground", "role": "top", "pos": [72.37, -0.4681, 0.56]},
++      {"asset": "pk_top_tread3", "thing": "ground", "role": "top", "pos": [75.03, -0.4786, 0.56]},
++      {"asset": "pk_top_tread1_mx", "thing": "ground", "role": "top", "pos": [77.69, -0.4921, 0.56]},
++      {"asset": "pk_top_tread2_mx", "thing": "ground", "role": "top", "pos": [80.35, -0.4696, 0.56]},
++      {"asset": "pk_top_tread3", "thing": "ground", "role": "top", "pos": [83.01, -0.4786, 0.56]},
++      {"asset": "pk_top_tread0_mx", "thing": "ground", "role": "top", "pos": [85.67, -0.4681, 0.56]},
++      {"asset": "pk_top_tread1_mx", "thing": "ground", "role": "top", "pos": [88.33, -0.4921, 0.56]},
++      {"asset": "pk_top_tread1", "thing": "ground", "role": "top", "pos": [90.99, -0.4921, 0.56]},
++      {"asset": "pk_top_tread3_en065", "thing": "ground", "role": "top", "pos": [93.65, -0.479, 0.56]},
++      {"asset": "pk_top_tread2_mx_w000", "thing": "ground", "role": "top", "pos": [52.4, -0.4725, 0.9]},
++      {"asset": "pk_top_tread3", "thing": "ground", "role": "top", "pos": [55.06, -0.4786, 0.9]},
++      {"asset": "pk_top_tread2", "thing": "ground", "role": "top", "pos": [57.72, -0.4696, 0.9]},
++      {"asset": "pk_top_tread3", "thing": "ground", "role": "top", "pos": [60.38, -0.4786, 0.9]},
++      {"asset": "pk_top_tread1_mx", "thing": "ground", "role": "top", "pos": [63.04, -0.4921, 0.9]},
++      {"asset": "pk_top_tread2_mx", "thing": "ground", "role": "top", "pos": [65.7, -0.4696, 0.9]},
++      {"asset": "pk_top_tread3_mx", "thing": "ground", "role": "top", "pos": [68.36, -0.4786, 0.9]},
++      {"asset": "pk_top_tread3", "thing": "ground", "role": "top", "pos": [71.02, -0.4786, 0.9]},
++      {"asset": "pk_top_tread2_mx", "thing": "ground", "role": "top", "pos": [73.68, -0.4696, 0.9]},
++      {"asset": "pk_top_tread0", "thing": "ground", "role": "top", "pos": [76.34, -0.4681, 0.9]},
++      {"asset": "pk_top_tread1", "thing": "ground", "role": "top", "pos": [79, -0.4921, 0.9]},
++      {"asset": "pk_top_tread3", "thing": "ground", "role": "top", "pos": [81.66, -0.4786, 0.9]},
++      {"asset": "pk_top_tread1", "thing": "ground", "role": "top", "pos": [84.32, -0.4921, 0.9]},
++      {"asset": "pk_top_tread2_mx", "thing": "ground", "role": "top", "pos": [86.98, -0.4696, 0.9]},
++      {"asset": "pk_top_tread0_mx", "thing": "ground", "role": "top", "pos": [89.64, -0.4681, 0.9]},
++      {"asset": "pk_top_tread3_mx_e070", "thing": "ground", "role": "top", "pos": [92.3, -0.4783, 0.9]}
+     ]
+   },
+   "collision": {
+diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp b/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp
+index 827acf0..486acb2 100644
+--- a/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp
++++ b/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp
+@@ -1358,6 +1358,25 @@ bool read_vec3(st::json::Fields& f, std::string_view key, st::Vec3& out, bool re
+     return true;
+ }
+ 
++// A list of statics ({"asset", "pos", "scale"?, "tint"?, "shadows"?}): a piece's stand_in, the ground's stand-in or bed.
++void read_statics(const st::json::Value& list, st::json::Diag& diag, std::string_view what, std::vector<LabStatic>& out) {
++    if (!list.is_array()) {
++        diag.warn(list, std::string(what) + ": not a list (none)");
++        return;
++    }
++    for (std::size_t j = 0; j < list.size(); ++j) {
++        st::json::Fields g(list.at(j), diag, std::string(what) + "[]");
++        LabStatic st_in;
++        st_in.asset = g.str("asset", "");
++        read_vec3(g, "pos", st_in.pos, true);
++        read_vec3(g, "scale", st_in.scale, false);
++        st_in.tint = g.str("tint", "");
++        st_in.shadows = g.flag("shadows", true);
++        g.finish();
++        if (!st_in.asset.empty()) out.push_back(st_in);
++    }
++}
++
+ }  // namespace lab_kit_detail
+ 
+ bool read_probe_feel_kit(const st::json::Value& root, const st::StrikeWorld& world, LabKit& kit, std::vector<std::string>& messages) {
+@@ -1382,6 +1401,33 @@ bool read_probe_feel_kit(const st::json::Value& root, const st::StrikeWorld& wor
+                 diag.warn(*covers, "kit.covers: not a list (ignored)");
+             }
+         }
++        // ground fix: the blocks the ground covers and its bed (probe_feel.json); its limits and the bed's planes (lab_kit.json)
++        if (const st::json::Value* gs = k->find("ground_stand_in")) {
++            lab_kit_detail::read_statics(*gs, diag, "kit.ground_stand_in", kit.ground_stand_in);
++        }
++        if (const st::json::Value* gb = k->find("ground_bed")) {
++            lab_kit_detail::read_statics(*gb, diag, "kit.ground_bed", kit.ground_bed);
++        }
++        if (const st::json::Value* gx = k->find("ground_x")) {
++            if (gx->is_array() && gx->size() == 2 && gx->at(0).is_number() && gx->at(1).is_number()) {
++                kit.has_ground_x = true;
++                kit.ground_x0 = gx->at(0).as_float(0.0f);
++                kit.ground_x1 = gx->at(1).as_float(0.0f);
++            } else {
++                diag.warn(*gx, "kit.ground_x: not two numbers (ignored)");
++            }
++        }
++        if (const st::json::Value* bed = k->find("bed")) {
++            const st::json::Value* fz = bed->find("front_z");
++            const st::json::Value* ty = bed->find("top_y");
++            if (fz != nullptr && ty != nullptr && fz->is_number() && ty->is_number()) {
++                kit.has_bed = true;
++                kit.bed_front_z = fz->as_float(0.0f);
++                kit.bed_top_y = ty->as_float(0.0f);
++            } else {
++                diag.warn(*bed, "kit.bed: needs front_z and top_y (ignored)");
++            }
++        }
+         const st::json::Value* list = k->find("pieces");
+         if (list == nullptr || !list->is_array()) {
+             diag.warn(*k, "kit: no \"pieces\" list (no kit)");
+@@ -1396,21 +1442,7 @@ bool read_probe_feel_kit(const st::json::Value& root, const st::StrikeWorld& wor
+                 const std::string point = f.str("point", "");
+                 lab_kit_detail::read_vec3(f, "pos", pc.pos, true);
+                 if (const st::json::Value* si = f.opt("stand_in")) {
+-                    if (!si->is_array()) {
+-                        one.warn(*si, "kit.pieces[].stand_in: not a list (none)");
+-                    } else {
+-                        for (std::size_t j = 0; j < si->size(); ++j) {
+-                            st::json::Fields g(si->at(j), one, "kit.pieces[].stand_in[]");
+-                            LabStatic st_in;
+-                            st_in.asset = g.str("asset", "");
+-                            lab_kit_detail::read_vec3(g, "pos", st_in.pos, true);
+-                            lab_kit_detail::read_vec3(g, "scale", st_in.scale, false);
+-                            st_in.tint = g.str("tint", "");
+-                            st_in.shadows = g.flag("shadows", true);
+-                            g.finish();
+-                            if (!st_in.asset.empty()) pc.stand_in.push_back(st_in);
+-                        }
+-                    }
++                    lab_kit_detail::read_statics(*si, one, "kit.pieces[].stand_in", pc.stand_in);
+                 }
+                 f.finish();
+                 if (pc.asset.empty()) one.error(list->at(i), "kit.pieces[]: no asset id");
+@@ -1481,8 +1513,10 @@ void kit_frame_statics(const LabKit& kit, const std::vector<bool>* present, std:
+         }
+         for (const LabStatic& s : pc.stand_in) out.push_back(s);
+     }
++    // ground fix: the blocks the ground covers while it is not complete, its bed when it is (all or nothing, as the cards)
++    for (const LabStatic& s : ground_complete ? kit.ground_bed : kit.ground_stand_in) out.push_back(s);
+     std::string line = "kit: " + st::fmt_int(there) + " of " + st::fmt_int(static_cast<std::int64_t>(kit.pieces.size())) +
+-                       " pieces drawn as meshes; the ground " + (ground_complete ? "complete (its cards hidden)" :
++                       " pieces drawn as meshes; the ground " + (ground_complete ? "complete (its cards and blocks hidden, its bed drawn)" :
+                        (ground_there > 0 ? "incomplete (" + st::fmt_int(ground_there) + " of " + st::fmt_int(ground) +
+                                                " there; none of its tiles drawn, the cards stay)"
+                                          : "absent (the cards stay)"));
+diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.h b/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.h
+index 0ba7be9..cbfb7d2 100644
+--- a/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.h
++++ b/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.h
+@@ -253,8 +253,9 @@ void backdrop_frame_statics(const std::vector<LabCard>& cards, const std::vector
+ //                           Their stand-ins (shaft, bar, crown, arm, cylinder and brass) are statics.
+ //   lantern, bell, board    moving parts hung at their pivot (the lab's own); their stand-ins are world_view's shapes.
+ //   gallows, sign_post,     statics at pos, scale 1, no rotation; their stand-ins are statics (a gallows' post and
+-//   door_lamp, wall, top    arm, a sign post's shaft and arm to its boards, a door lamp's pale post; the ground has
+-//                           none: the strip's blocks stay, and its cards stay unless every ground piece is there).
++//   door_lamp, wall, top    arm, a sign post's shaft and arm to its boards, a door lamp's pale post; the ground's are
++//                           the strip's blocks it covers, LabKit::ground_stand_in, and its cards: both stay unless every
++//                           ground piece is there; then its bed, LabKit::ground_bed, is drawn).
+ // The polished patches at the strike points (A9.2) stay in every case, until the meshes carry worn metal themselves.
+ enum class LabKitRole : std::uint8_t { Post, Lantern, Bollard, Bell, Board, Gallows, SignPost, DoorLamp, Wall, Top };
+ 
+@@ -267,9 +268,24 @@ struct LabKitPiece {
+     std::vector<LabStatic> stand_in;   // statics drawn when its mesh is missing (may be empty)
+ };
+ 
++// Ground fix (2026-11-29, after PC round Kit): the strip's block under the ground stood with its front face at z -0.80,
++// through the middle of the wall tiles' rubble (z -1.13 .. -0.29), and the engine's depth test hid 82 % of the wall behind
++// it. Like the cards, the blocks the ground covers are named in the kit's data: ground_stand_in holds them (with their lane
++// skins) and they are drawn only while the ground is not complete; when it is, ground_bed is drawn instead: the same block
++// set back behind the wall tiles' deepest point and under the top tiles' lowest walked point (the dark the few gaps between
++// the stones look into). All or nothing, as the cards.
+ struct LabKit {
+     std::vector<LabKitPiece> pieces;
+     std::vector<std::string> covers;   // the strip's cards the ground replaces (hidden only when every ground piece is there)
++    std::vector<LabStatic> ground_stand_in;   // the strip's blocks the ground covers: drawn while it is not complete
++    std::vector<LabStatic> ground_bed;        // the ground's dark bed: drawn when it is complete
++    // lab_kit.json only (feel_tool builds the two lists above from them): the ground's limits and its bed's planes
++    bool has_ground_x = false;
++    float ground_x0 = 0.0f;
++    float ground_x1 = 0.0f;
++    bool has_bed = false;
++    float bed_front_z = 0.0f;
++    float bed_top_y = 0.0f;
+     bool empty() const { return pieces.empty(); }
+ };
+ 
+@@ -279,16 +295,18 @@ constexpr float lab_kit_jolt_m = 0.02f;            // a struck bollard jolts thi
+ const char* kit_role_name(LabKitRole r);
+ bool kit_role_from_name(std::string_view name, LabKitRole& out);
+ bool kit_role_moving(LabKitRole r);   // post, lantern, bollard, bell, board
+-// probe_feel.json "kit" ({"covers": [...], "pieces": [{"asset", "thing", "role", "pos", "point"?, "stand_in"?: [{"asset",
+-// "pos", "scale", "tint"}]}]}). A moving part names its strike point by id; it is resolved against world (a point that is
+-// not there: the piece is reported and left out). No "kit": empty, true. A broken entry is reported and left out (the lab
+-// never fails on its dressing).
++// probe_feel.json "kit" ({"covers": [...], "ground_stand_in"?: [static...], "ground_bed"?: [static...], "pieces": [{"asset",
++// "thing", "role", "pos", "point"?, "stand_in"?: [static...]}]}, a static being {"asset", "pos", "scale", "tint",
++// "shadows"?}); lab_kit.json's "ground_x": [x0, x1] and "bed": {"front_z", "top_y"} are read too. A moving part names its
++// strike point by id; it is resolved against world (a point that is not there: the piece is reported and left out). No
++// "kit": empty, true. A broken entry is reported and left out (the lab never fails on its dressing).
+ bool read_probe_feel_kit(const st::json::Value& root, const st::StrikeWorld& world, LabKit& kit, std::vector<std::string>& messages);
+ // The frame's statics for the kit. present (may be null = none imported): one flag per piece. A static piece that is
+ // there: its mesh at pos (scale 1, no tint); missing: its stand-in. A moving piece: nothing when it is there (world_view
+ // draws it), its stand-in when it is missing. ground_complete: every wall and top piece is there (then the cards it
+ // covers are hidden). The ground is all or nothing: when it is not complete none of its tiles is drawn (the cards
+-// alone show the stone). lines: one summary line, and one naming the missing pieces (if any; each asset once).
++// alone show the stone) and the blocks it covers are drawn (ground_stand_in); when it is, its bed (ground_bed) is drawn
++// and those blocks are not. lines: one summary line, and one naming the missing pieces (if any; each asset once).
+ void kit_frame_statics(const LabKit& kit, const std::vector<bool>* present, std::vector<LabStatic>& out, bool& ground_complete,
+                        std::vector<std::string>& lines);
+ // The cards still shown: every card, less those the kit's ground covers when the ground is complete.
 diff --git a/docs/handoff/reports/playkit__ground_fix_PROGRESS.md b/docs/handoff/reports/playkit__ground_fix_PROGRESS.md
 new file mode 100644
 index 0000000..f3403cf
@@ -307,11 +766,79 @@ index 90bbb6c..7f97e0e 100644
          draw_kit_statics(canvas, cam, kit, backs=backs, behind=False)
          dr = ImageDraw.Draw(canvas)
      for s in statics:
+diff --git a/native/demo/feel_tool.cpp b/native/demo/feel_tool.cpp
+index a059d6e..f5df690 100644
+--- a/native/demo/feel_tool.cpp
++++ b/native/demo/feel_tool.cpp
+@@ -166,6 +166,10 @@ constexpr double end_wall_drawn_top = 4.0;
+ // which no card can cover (the round-M stills): a shaded flank of the pier, not a pale slab.
+ constexpr double east_wall_drawn_top = 4.3;
+ const char* east_wall_tint = "#2E2A25";
++// Ground fix (2026-11-29): the kit's ground's bed, seen only through the few gaps between the wall's stones and between
++// the slabs' rows (3.5 % and 4.9 % of their cells) and at the west lip's flank: the dark of a deep joint, the void's own
++// dark back (#1C1B1A) a step lighter so a gap reads as depth in the stone, not as a hole in the picture.
++const char* ground_bed_tint = "#24211E";
+ 
+ // Pass K2: probe_feel.json "look" (st_feel_lab.h LabLook), written only with a backdrop. The first values were
+ // chosen from the engine still of round K (street_54.jpg) against the reference (street_behind_54.jpg) and from
+@@ -344,9 +348,18 @@ std::string kit_json(const stdemo::LabKit& kit, const std::string& source) {
+          "as a generated piece (assets of the set kit, cozykit/kit.py, from " + source + "). role post / lantern / bollard / bell / board: "
+          "a moving part the lab draws at its strike point (point; its origin is the pivot, pos is its rest); gallows / sign_post / "
+          "door_lamp / wall / top: a static at pos, scale 1, no rotation. stand_in: the lab's pale shapes drawn when the piece's mesh is "
+-         "not imported (never nothing). covers: the strip's cards hidden when every wall and top piece is imported. Presentation only.\",\n";
++         "not imported (never nothing). covers: the strip's cards hidden when every wall and top piece is imported. ground_stand_in: "
++         "the strip's blocks under the ground (taken out of statics), drawn while the ground is not complete; ground_bed: drawn "
++         "in their place when it is (set back behind the wall tiles' rubble and under the top tiles: the dark between the stones). "
++         "Presentation only.\",\n";
+     s += "    \"covers\": [";
+     for (std::size_t i = 0; i < kit.covers.size(); ++i) s += std::string(i > 0 ? ", " : "") + "\"" + kit.covers[i] + "\"";
++    s += "],\n";
++    // ground fix: the strip's blocks the ground covers (drawn while it is not complete) and its bed (drawn when it is)
++    s += "    \"ground_stand_in\": [";
++    for (std::size_t i = 0; i < kit.ground_stand_in.size(); ++i) s += std::string(i > 0 ? ", " : "") + static_json(kit.ground_stand_in[i]);
++    s += "],\n    \"ground_bed\": [";
++    for (std::size_t i = 0; i < kit.ground_bed.size(); ++i) s += std::string(i > 0 ? ", " : "") + static_json(kit.ground_bed[i]);
+     s += "],\n    \"pieces\": [\n";
+     const stdemo::Strip strip = stdemo::default_strip();
+     for (std::size_t i = 0; i < kit.pieces.size(); ++i) {
+@@ -468,6 +481,32 @@ std::string probe_json(const std::vector<stdemo::LabCard>& cards, const std::str
+         const double top = west_end ? end_wall_drawn_top : (east_end ? east_wall_drawn_top : static_cast<double>(b.y1));   // drawn top (presentation)
+         const double h = top - static_cast<double>(b.y0);
+         const double d = static_cast<double>(b.z1) - static_cast<double>(b.z0);
++        if (dusk && !kit.empty() && kit.has_ground_x && kit.has_bed && b.solid && !b.round && b.look != stdemo::StripLook::Void &&
++            b.x0 >= kit.ground_x0 - 0.01f && b.x1 <= kit.ground_x1 + 0.01f) {
++            // ground fix: a block the kit's ground covers (with its lane skin) is the ground's stand-in, drawn only while the
++            // ground is not complete; its bed is the same block set back behind the wall tiles and under the top tiles
++            const std::string tint = east_end ? east_wall_tint : look_tint_dusk(b.look);
++            stdemo::LabStatic blk;
++            blk.asset = "shape_cube";
++            blk.pos = st::Vec3{static_cast<float>(cx), b.y0, static_cast<float>(cz)};
++            blk.scale = st::Vec3{static_cast<float>(w), static_cast<float>(h), static_cast<float>(d)};
++            blk.tint = tint;
++            blk.shadows = true;
++            kit.ground_stand_in.push_back(blk);
++            stdemo::LabStatic skin = blk;
++            skin.pos.y = static_cast<float>(top - 0.006);
++            skin.scale.y = 0.01f;
++            skin.tint = dusk_lane_top;
++            kit.ground_stand_in.push_back(skin);
++            stdemo::LabStatic bed;
++            bed.asset = "shape_cube";
++            bed.pos = st::Vec3{static_cast<float>(cx), b.y0, 0.5f * (kit.bed_front_z + b.z1)};
++            bed.scale = st::Vec3{static_cast<float>(w), kit.bed_top_y - b.y0, b.z1 - kit.bed_front_z};
++            bed.tint = ground_bed_tint;
++            bed.shadows = true;
++            kit.ground_bed.push_back(bed);
++            continue;
++        }
+         if (b.round && !kit.empty()) {
+             // stage 2: a door-lamp post the kit replaces (its piece stands at the same x): its stand-in
+             stdemo::LabKitPiece* door = nullptr;
 diff --git a/pipeline/cozykit/kit.py b/pipeline/cozykit/kit.py
-index 62dd8ba..7640a8f 100644
+index 62dd8ba..0822d8a 100644
 --- a/pipeline/cozykit/kit.py
 +++ b/pipeline/cozykit/kit.py
-@@ -28,6 +28,17 @@ What it does to stage 1's files (pure Python: no Blender; byte-stable for the sa
+@@ -28,6 +28,19 @@ What it does to stage 1's files (pure Python: no Blender; byte-stable for the sa
      as stage 2a left them (the strip's own cards);
    - the cards the kit's ground covers (pipeline/backdrop/serit/lab_cards.json: a front face or a top lying wholly
      inside the limits) are named in lab_kit.json "covers": the lab hides them only when every ground tile is there.
@@ -322,22 +849,1199 @@ index 62dd8ba..7640a8f 100644
 +    and the crowns of single stones that stood more than CROWN_M above the tile's mean surface are BAKED down to it
 +    (her feet stand on the rule's surface; the stone keeps its own relief of a centimetre or two);
 +  - the WALL tiles stand WALL_LIFT higher than stage 1 put them, so that their top reaches up behind the slabs' nose
-+    (stage 1 left the wall's top under the nose in only two columns of three: a thin dark gap);
-+  - lab_kit.json "ground_bed": where the lab's dark bed stands when the ground is complete, in place of the strip's block
++    (stage 1 left the wall's top under the nose in only two columns of three: a thin dark gap), and are laid along x by
++    their solid width (lay_walls: stage 1's 9.687 m pitch left their ragged ends 0.2 to 0.4 m apart); the first one is
++    cut straight at the ground's west limit, the void's lip;
++  - lab_kit.json "bed": where the lab's dark bed stands when the ground is complete, in place of the strip's block
 +    it covers (that block's front face at z -0.80 cut through the wall's rubble): its front behind the wall tiles'
 +    deepest point, its top under the top tiles' lowest walked point (feel_tool probe-json builds it from the block).
  """
  import hashlib
  import io
-@@ -50,6 +61,11 @@ GROUND_X = (52.4, 93.0)          # stage 1's coverage (playkit/ground.py layout(
+@@ -50,6 +63,13 @@ GROUND_X = (52.4, 93.0)          # stage 1's coverage (playkit/ground.py layout(
  # kinds the lab moves although the manifest's 'moving' is false (they ring / jolt when struck; the sidecar's tag)
  LAB_MOVING_KINDS = ('lamp_post', 'lamp_post_plain', 'bollard')
  CUT_SLACK = 0.10                 # a tile may overhang a limit by this much uncut
 +LANE_Y = -0.46                   # the rule's lane top (the strip's block top; stage 1's table "lane_y")
 +CROWN_M = 0.025                  # ground fix: a top tile's stone crowns are baked down to this above its mean surface
 +WALL_LIFT = 0.04                 # ground fix: the wall tiles stand this much higher than stage 1's layout
++WALL_OVERLAP = 0.06              # ground fix: neighbouring wall tiles' solid ends overlap this much (lay_walls)
++WALL_SOLID = 0.85                # ground fix: a column of a wall tile is solid when this much of its height is stone
 +BED_GAP = 0.02                   # ground fix: the bed's front this far behind the wall tiles' deepest point
 +SURFACE_CELL = 0.02              # the cell of the walking surface (m)
  DEFAULT_MANIFEST = os.path.join(paths.PIPELINE_DIR, 'playkit', 'out', 'manifest.json')
  LAB_CARDS = os.path.join(paths.PIPELINE_DIR, 'backdrop', 'serit', 'lab_cards.json')
  PIECE_RENDERS = os.path.join(paths.REPO, 'previews', 'feel_lab', 'kit', 'pieces')
+@@ -201,6 +221,56 @@ def x_extent(prims):
+     return (min(float(p[0][:, 0].min()) for p in prims), max(float(p[0][:, 0].max()) for p in prims))
+ 
+ 
++def _samples(prims, spacing=0.01):
++    """Points on every triangle (glTF space), no farther apart than about `spacing` along any edge."""
++    out = []
++    for pos, nrm, uv, idx, m in prims:
++        tri = pos[idx]
++        edge = np.max(np.linalg.norm(tri[:, [1, 2, 0]] - tri, axis=2), 1)
++        need = np.maximum(1, np.ceil(edge / spacing)).astype(int)
++        for n in np.unique(need):
++            sel = tri[need == n]
++            bary = np.array([(i / n, j / n, 1.0 - (i + j) / n) for i in range(n + 1) for j in range(n + 1 - i)])
++            out.append(np.einsum('kb,tbc->tkc', bary, sel).reshape(-1, 3))
++    return np.concatenate(out)
++
++
++def walking_surface(prims, offset=(0.0, 0.0, 0.0), cell=SURFACE_CELL):
++    """The surface seen from above: per cell of `cell` m in scene x / z, the highest point. Returns (n, 3) scene points
++    (x, y, z = -glTF z) moved by `offset`."""
++    p = _samples(prims)
++    p = np.stack([p[:, 0] + offset[0], p[:, 1] + offset[1], -p[:, 2] + offset[2]], 1)
++    key = np.floor(p[:, 0] / cell).astype(np.int64) * 1000003 + np.floor(p[:, 2] / cell).astype(np.int64)
++    order = np.lexsort((-p[:, 1], key))
++    k = key[order]
++    first = np.r_[True, k[1:] != k[:-1]]
++    return p[order][first]
++
++
++def walked_mean(surface):
++    """A top tile's mean walking height (its own frame): the cells within 5 cm of its median (the stair's nose turning
++    down at its front edge is not walked on)."""
++    y = surface[:, 1]
++    keep = y >= np.median(y) - 0.05
++    return float(y[keep].mean())
++
++
++def crown(prims, limit):
++    """Bake every vertex standing above `limit` (glTF y) down to it, its normal turned up (a worn flat crown). Returns
++    (prims, number of vertices moved)."""
++    out, moved = [], 0
++    for pos, nrm, uv, idx, m in prims:
++        hi = pos[:, 1] > limit
++        if hi.any():
++            pos = pos.copy()
++            nrm = nrm.copy()
++            pos[hi, 1] = limit
++            nrm[hi] = (0.0, 1.0, 0.0)
++            moved += int(hi.sum())
++        out.append([pos, nrm, uv, idx, m])
++    return out, moved
++
++
+ def pack(aid, src, prims, pieces):
+     """The asset's GLB: the source's materials and pictures (bytes unchanged), our geometry and names."""
+     js = src.json
+@@ -254,6 +324,43 @@ def pack(aid, src, prims, pieces):
+ # plan: what the lab places, and the assets that needs
+ # ------------------------------------------------------------------------------------------------
+ 
++def solid_extent(prims, sx, cell=SURFACE_CELL, full=WALL_SOLID):
++    """A wall tile's solid width: the outermost columns (cell wide, in x after the mirror sx) in which at least `full` of
++    its height is stone. Its ends are ragged (the rubble's edge stones are round), 15 to 20 cm deep."""
++    p = _samples(prims)
++    ix = np.floor(p[:, 0] * sx / cell).astype(np.int64)
++    iy = np.floor(p[:, 1] / cell).astype(np.int64)
++    rows = int(iy.max() - iy.min() + 1)
++    cols, counts = np.unique(np.unique(ix * 1000003 + (iy - iy.min()))//1000003, return_counts=True)
++    solid = cols[counts >= full * rows]
++    if not len(solid):
++        raise KitError('a wall tile with no solid column')
++    return float(solid.min() * cell), float((solid.max() + 1) * cell)
++
++
++def lay_walls(man):
++    """Ground fix: the wall tiles' x, west to east (stage 1's variants and order kept): the first one's solid west edge on
++    the ground's west limit, each next one's solid west edge WALL_OVERLAP before the solid east edge of the one before
++    (stage 1 laid them 9.687 m apart by their full width of 9.70 m, so their ragged ends left dark gaps 0.2 to 0.4 m wide,
++    measured in the draft after the strip's block stopped covering them). Returns {index in manifest ground: x}."""
++    walls = sorted((k for k, g in enumerate(man.get('ground', [])) if g.get('part') == 'wall'),
++                   key=lambda k: man['ground'][k]['at'][0])
++    out, ext = {}, {}
++    west = GROUND_X[0]
++    for k in walls:
++        g = man['ground'][k]
++        sx = int(round(g['scale'][0]))
++        key = (g['asset'], sx)
++        if key not in ext:
++            ext[key] = solid_extent(read_prims(glbmod.read_glb(source_path(man, g['asset']))), sx)
++        lo, hi = ext[key]
++        out[k] = round(west - lo, 3)
++        west = out[k] + hi - WALL_OVERLAP
++    if walls and west + WALL_OVERLAP < GROUND_X[1]:
++        raise KitError('the wall tiles end at x %.2f, short of the ground\'s east limit %.1f' % (west + WALL_OVERLAP, GROUND_X[1]))
++    return out
++
++
+ def plan(man, lab_cards=None):
+     """(assets {id: recipe}, pieces [lab entries], covers [card ids]). A recipe: source asset, mirror (sx, sy),
+     cut (x_lo, x_hi in the asset's own frame, or None)."""
+@@ -268,6 +375,7 @@ def plan(man, lab_cards=None):
+         pieces.append(e)
+     src_ext = {}
+     ground = []
++    wall_x = lay_walls(man)
+     for k, g in enumerate(man.get('ground', [])):
+         base = kit_id_of(g['asset'])
+         s = list(g['scale'])
+@@ -279,7 +387,7 @@ def plan(man, lab_cards=None):
+             src_ext[base] = x_extent(read_prims(glbmod.read_glb(source_path(man, base))))
+         lo, hi = src_ext[base]
+         lo, hi = (lo, hi) if sx > 0 else (-hi, -lo)
+-        x = float(g['at'][0])
++        x = wall_x.get(k, float(g['at'][0]))      # ground fix: a wall tile laid by its solid width (lay_walls)
+         cut_lo, cut_hi, name = None, None, vid
+         if x + lo < GROUND_X[0] - CUT_SLACK:
+             cut_lo = GROUND_X[0] - x
+@@ -292,16 +400,48 @@ def plan(man, lab_cards=None):
+         recipe = dict(source=base, mirror=(sx, sy),
+                       cut=None if cut_lo is None and cut_hi is None else (cut_lo if cut_lo is not None else -1e9,
+                                                                           cut_hi if cut_hi is not None else 1e9))
++        if g.get('part') != 'wall':
++            recipe['crown'] = CROWN_M        # ground fix: the stones' crowns baked down (build)
+         if name in assets and assets[name] != recipe:
+             raise KitError('%s: two different recipes' % name)
+         assets[name] = recipe
+         ground.append(dict(asset=name, thing='ground', role='wall' if g.get('part') == 'wall' else 'top',
+-                           pos=[round(float(v), 4) for v in g['at']]))
++                           pos=[round(x, 4)] + [round(float(v), 4) for v in g['at'][1:]]))
+     pieces.extend(ground)
+     covers = covered_cards(lab_cards) if lab_cards else []
+     return assets, pieces, covers
+ 
+ 
++def stand_ground(pieces, walk, back, log=print):
++    """Ground fix: stand the ground's tiles (pieces changed in place) and return the bed ({"front_z", "top_y"}).
++    A top tile's y: the lane top less its own mean walking height (from the manifest's -0.46 at its nose's top edge); a wall
++    tile's: WALL_LIFT above the manifest's. The bed: its front BED_GAP behind the deepest point of any wall tile, its top
++    1 cm under the lowest walked point of the top tiles over its depth."""
++    walls = [p for p in pieces if p['role'] == 'wall']
++    tops = [p for p in pieces if p['role'] == 'top']
++    if not walls or not tops:
++        return None
++    for p in tops:
++        p['pos'][1] = round(LANE_Y - walk[p['asset']][0], 4)
++    for p in walls:
++        p['pos'][1] = round(p['pos'][1] + WALL_LIFT, 4)
++    front = max(p['pos'][2] + back[p['asset']] for p in walls) + BED_GAP
++    low = None
++    for p in tops:
++        s = walk[p['asset']][1]
++        z = s[:, 2] + p['pos'][2]
++        x = s[:, 0] + p['pos'][0]
++        sel = (z >= front) & (x >= GROUND_X[0]) & (x <= GROUND_X[1])
++        if sel.any():
++            y = float(s[sel, 1].min()) + p['pos'][1]
++            low = y if low is None else min(low, y)
++    top = (low if low is not None else LANE_Y) - 0.01
++    means = sorted(set(round(100 * walk[p['asset']][0], 1) for p in tops))
++    log('ground: top tiles lowered by %.1f .. %.1f cm onto the lane top; wall tiles raised %.0f cm; bed front z %.3f, top y %.3f' %
++        (means[0], means[-1], 100 * WALL_LIFT, front, top))
++    return dict(front_z=round(front, 3), top_y=round(top, 3))
++
++
+ def covered_cards(lab_cards):
+     """The strip's cards the kit's ground stands in front of: a front face (z <= -0.8) or a top lying wholly inside
+     the limits, at the lane (top -0.46)."""
+@@ -416,6 +556,8 @@ def build(manifest_path=DEFAULT_MANIFEST, out_root=None, catalog=True, log=print
+     mesh_dir = paths.mesh_dir(SET, out_root)
+     os.makedirs(mesh_dir, exist_ok=True)
+     ids, errors = [], []
++    walk = {}      # top tile -> (its mean walking height, its walking surface), its own frame
++    back = {}      # wall tile -> the scene z of its deepest point, its own frame
+     for aid in sorted(assets):
+         r = assets[aid]
+         spath = source_path(man, r['source'])
+@@ -428,6 +570,15 @@ def build(manifest_path=DEFAULT_MANIFEST, out_root=None, catalog=True, log=print
+             prims = mirror(prims, sx, sy)
+         if r['cut'] is not None:
+             prims = cut(prims, r['cut'][0], r['cut'][1])
++        crowned = 0
++        if r.get('crown') is not None:
++            # ground fix: a top tile's crowns down to CROWN_M above its mean walking surface, then that mean measured again
++            # (the lab's data stands the tile on the lane by it)
++            prims, crowned = crown(prims, walked_mean(walking_surface(prims)) + r['crown'])
++            surf = walking_surface(prims)
++            walk[aid] = (walked_mean(surf), surf)
++        else:
++            back[aid] = max(float((-p[0][:, 2]).max()) for p in prims)    # scene z of its deepest point
+         raw = pack(aid, src, prims, mat_pieces)
+         a = manifest_asset(man, r['source'])
+         moving = bool(a.get('moving'))
+@@ -441,6 +592,8 @@ def build(manifest_path=DEFAULT_MANIFEST, out_root=None, catalog=True, log=print
+             lo, hi = r['cut']
+             how.append('cut at x %+.3f m of its origin (the ground\'s %s limit, x %.1f)' %
+                        (lo if lo > -1e8 else hi, 'west' if lo > -1e8 else 'east', GROUND_X[0] if lo > -1e8 else GROUND_X[1]))
++        if crowned:
++            how.append('%d vertices of its stones\' crowns baked down to %.1f cm above its mean walking surface' % (crowned, 100 * r['crown']))
+         notes = 'playkit %s (%s)%s; origin %s; %s' % (r['source'], a.get('kind'), (': ' + ', '.join(how)) if how else '',
+                                                       'the pivot' if moving else ('its centre on its front plane' if a.get('kind') == 'wall_tile'
+                                                                                   else ('the nose\'s top edge' if ground else 'the foot')),
+@@ -475,14 +628,18 @@ def build(manifest_path=DEFAULT_MANIFEST, out_root=None, catalog=True, log=print
+     for f in sorted(os.listdir(pdir)) if os.path.isdir(pdir) else []:
+         if f.endswith('.jpg') and f[:-4] not in ids:
+             os.remove(os.path.join(pdir, f))
++    bed = stand_ground(pieces, walk, back, log)
+     lab = dict(about='The play line\'s kit for the lab (cozykit/kit.py from %s): every iron thing of the strip and the ground '
+                      'between x %.1f and %.1f names its asset (Sunturn/SourceAssets/meshes/kit/) and the origin it is drawn at, '
+                      'scene metres. role post / lantern / bollard / bell / board: drawn by the lab as moving parts at their strike '
+                      'point ("point"; a moving part\'s origin is its pivot, the position given is the rest pose); gallows / '
+-                     'sign_post / door_lamp / wall / top: statics at "pos", unit scale, no rotation. covers: the strip\'s cards the '
+-                     'ground stands in front of (hidden only when every ground tile is imported). feel_tool probe-json --kit '
+-                     'reads this file.' % (paths.rel_to_repo(manifest_path), GROUND_X[0], GROUND_X[1]),
+-               variants_seed=man.get('variants_seed', ''), ground_x=list(GROUND_X), covers=covers, pieces=pieces)
++                     'sign_post / door_lamp / wall / top: statics at "pos", unit scale, no rotation (a top tile stands with its mean '
++                     'walking surface on the lane top, a wall tile %.2f m above stage 1\'s place, its top behind the slabs\' nose). '
++                     'covers: the strip\'s cards the ground stands in front of (hidden only when every ground tile is imported). '
++                     'bed: front_z / top_y of the dark bed the lab draws in place of the strip\'s block under the ground '
++                     'when it is complete (behind the wall tiles\' deepest point, under the top tiles\' lowest walked point). '
++                     'feel_tool probe-json --kit reads this file.' % (paths.rel_to_repo(manifest_path), GROUND_X[0], GROUND_X[1], WALL_LIFT),
++               variants_seed=man.get('variants_seed', ''), ground_x=list(GROUND_X), covers=covers, bed=bed, pieces=pieces)
+     lab_path = os.path.join(os.path.dirname(os.path.abspath(manifest_path)) if out_root is None else
+                             os.path.join(paths.out_root(out_root)), 'lab_kit.json')
+     write_if_changed(lab_path, (json.dumps(lab, indent=1, ensure_ascii=False) + '\n').encode('utf-8'))
+diff --git a/pipeline/playkit/out/lab_kit.json b/pipeline/playkit/out/lab_kit.json
+index ec0a4e7..8441aa9 100644
+--- a/pipeline/playkit/out/lab_kit.json
++++ b/pipeline/playkit/out/lab_kit.json
+@@ -1,5 +1,5 @@
+ {
+- "about": "The play line's kit for the lab (cozykit/kit.py from pipeline/playkit/out/manifest.json): every iron thing of the strip and the ground between x 52.4 and 93.0 names its asset (Sunturn/SourceAssets/meshes/kit/) and the origin it is drawn at, scene metres. role post / lantern / bollard / bell / board: drawn by the lab as moving parts at their strike point (\"point\"; a moving part's origin is its pivot, the position given is the rest pose); gallows / sign_post / door_lamp / wall / top: statics at \"pos\", unit scale, no rotation. covers: the strip's cards the ground stands in front of (hidden only when every ground tile is imported). feel_tool probe-json --kit reads this file.",
++ "about": "The play line's kit for the lab (cozykit/kit.py from pipeline/playkit/out/manifest.json): every iron thing of the strip and the ground between x 52.4 and 93.0 names its asset (Sunturn/SourceAssets/meshes/kit/) and the origin it is drawn at, scene metres. role post / lantern / bollard / bell / board: drawn by the lab as moving parts at their strike point (\"point\"; a moving part's origin is its pivot, the position given is the rest pose); gallows / sign_post / door_lamp / wall / top: statics at \"pos\", unit scale, no rotation (a top tile stands with its mean walking surface on the lane top, a wall tile 0.04 m above stage 1's place, its top behind the slabs' nose). covers: the strip's cards the ground stands in front of (hidden only when every ground tile is imported). bed: front_z / top_y of the dark bed the lab draws in place of the strip's block under the ground when it is complete (behind the wall tiles' deepest point, under the top tiles' lowest walked point). feel_tool probe-json --kit reads this file.",
+  "variants_seed": "sunturn-playkit-1",
+  "ground_x": [
+   52.4,
+@@ -9,6 +9,10 @@
+   "bkd_serit_16",
+   "bkd_serit_26"
+  ],
++ "bed": {
++  "front_z": -0.272,
++  "top_y": -0.576
++ },
+  "pieces": [
+   {
+    "asset": "pk_post_full_c",
+@@ -366,12 +370,12 @@
+    ]
+   },
+   {
+-   "asset": "pk_wall_garden_my",
++   "asset": "pk_wall_garden_my_wn462",
+    "thing": "ground",
+    "role": "wall",
+    "pos": [
+-    57.263,
+-    -1.83,
++    57.02,
++    -1.79,
+     -0.8
+    ]
+   },
+@@ -380,8 +384,8 @@
+    "thing": "ground",
+    "role": "wall",
+    "pos": [
+-    66.95,
+-    -1.83,
++    66.44,
++    -1.79,
+     -0.8
+    ]
+   },
+@@ -390,8 +394,8 @@
+    "thing": "ground",
+    "role": "wall",
+    "pos": [
+-    76.636,
+-    -1.83,
++    75.62,
++    -1.79,
+     -0.8
+    ]
+   },
+@@ -400,18 +404,18 @@
+    "thing": "ground",
+    "role": "wall",
+    "pos": [
+-    86.323,
+-    -1.83,
++    85.04,
++    -1.79,
+     -0.8
+    ]
+   },
+   {
+-   "asset": "pk_wall_garden_mx_en301",
++   "asset": "pk_wall_garden_mx_en134",
+    "thing": "ground",
+    "role": "wall",
+    "pos": [
+-    96.009,
+-    -1.83,
++    94.34,
++    -1.79,
+     -0.8
+    ]
+   },
+@@ -421,7 +425,7 @@
+    "role": "top",
+    "pos": [
+     53.75,
+-    -0.46,
++    -0.4689,
+     -0.8
+    ]
+   },
+@@ -431,7 +435,7 @@
+    "role": "top",
+    "pos": [
+     56.41,
+-    -0.46,
++    -0.4689,
+     -0.8
+    ]
+   },
+@@ -441,7 +445,7 @@
+    "role": "top",
+    "pos": [
+     59.07,
+-    -0.46,
++    -0.4915,
+     -0.8
+    ]
+   },
+@@ -451,7 +455,7 @@
+    "role": "top",
+    "pos": [
+     61.73,
+-    -0.46,
++    -0.4781,
+     -0.8
+    ]
+   },
+@@ -461,7 +465,7 @@
+    "role": "top",
+    "pos": [
+     64.39,
+-    -0.46,
++    -0.4674,
+     -0.8
+    ]
+   },
+@@ -471,7 +475,7 @@
+    "role": "top",
+    "pos": [
+     67.05,
+-    -0.46,
++    -0.4781,
+     -0.8
+    ]
+   },
+@@ -481,7 +485,7 @@
+    "role": "top",
+    "pos": [
+     69.71,
+-    -0.46,
++    -0.4781,
+     -0.8
+    ]
+   },
+@@ -491,7 +495,7 @@
+    "role": "top",
+    "pos": [
+     72.37,
+-    -0.46,
++    -0.4689,
+     -0.8
+    ]
+   },
+@@ -501,7 +505,7 @@
+    "role": "top",
+    "pos": [
+     75.03,
+-    -0.46,
++    -0.4689,
+     -0.8
+    ]
+   },
+@@ -511,7 +515,7 @@
+    "role": "top",
+    "pos": [
+     77.69,
+-    -0.46,
++    -0.4674,
+     -0.8
+    ]
+   },
+@@ -521,7 +525,7 @@
+    "role": "top",
+    "pos": [
+     80.35,
+-    -0.46,
++    -0.4915,
+     -0.8
+    ]
+   },
+@@ -531,7 +535,7 @@
+    "role": "top",
+    "pos": [
+     83.01,
+-    -0.46,
++    -0.4689,
+     -0.8
+    ]
+   },
+@@ -541,7 +545,7 @@
+    "role": "top",
+    "pos": [
+     85.67,
+-    -0.46,
++    -0.4781,
+     -0.8
+    ]
+   },
+@@ -551,7 +555,7 @@
+    "role": "top",
+    "pos": [
+     88.33,
+-    -0.46,
++    -0.4781,
+     -0.8
+    ]
+   },
+@@ -561,7 +565,7 @@
+    "role": "top",
+    "pos": [
+     90.99,
+-    -0.46,
++    -0.4915,
+     -0.8
+    ]
+   },
+@@ -571,7 +575,7 @@
+    "role": "top",
+    "pos": [
+     93.65,
+-    -0.46,
++    -0.4783,
+     -0.8
+    ]
+   },
+@@ -581,7 +585,7 @@
+    "role": "top",
+    "pos": [
+     52.4,
+-    -0.46,
++    -0.4664,
+     -0.46
+    ]
+   },
+@@ -591,7 +595,7 @@
+    "role": "top",
+    "pos": [
+     55.06,
+-    -0.46,
++    -0.4921,
+     -0.46
+    ]
+   },
+@@ -601,7 +605,7 @@
+    "role": "top",
+    "pos": [
+     57.72,
+-    -0.46,
++    -0.4681,
+     -0.46
+    ]
+   },
+@@ -611,7 +615,7 @@
+    "role": "top",
+    "pos": [
+     60.38,
+-    -0.46,
++    -0.4696,
+     -0.46
+    ]
+   },
+@@ -621,7 +625,7 @@
+    "role": "top",
+    "pos": [
+     63.04,
+-    -0.46,
++    -0.4681,
+     -0.46
+    ]
+   },
+@@ -631,7 +635,7 @@
+    "role": "top",
+    "pos": [
+     65.7,
+-    -0.46,
++    -0.4786,
+     -0.46
+    ]
+   },
+@@ -641,7 +645,7 @@
+    "role": "top",
+    "pos": [
+     68.36,
+-    -0.46,
++    -0.4696,
+     -0.46
+    ]
+   },
+@@ -651,7 +655,7 @@
+    "role": "top",
+    "pos": [
+     71.02,
+-    -0.46,
++    -0.4696,
+     -0.46
+    ]
+   },
+@@ -661,7 +665,7 @@
+    "role": "top",
+    "pos": [
+     73.68,
+-    -0.46,
++    -0.4786,
+     -0.46
+    ]
+   },
+@@ -671,7 +675,7 @@
+    "role": "top",
+    "pos": [
+     76.34,
+-    -0.46,
++    -0.4696,
+     -0.46
+    ]
+   },
+@@ -681,7 +685,7 @@
+    "role": "top",
+    "pos": [
+     79.0,
+-    -0.46,
++    -0.4921,
+     -0.46
+    ]
+   },
+@@ -691,7 +695,7 @@
+    "role": "top",
+    "pos": [
+     81.66,
+-    -0.46,
++    -0.4681,
+     -0.46
+    ]
+   },
+@@ -701,7 +705,7 @@
+    "role": "top",
+    "pos": [
+     84.32,
+-    -0.46,
++    -0.4921,
+     -0.46
+    ]
+   },
+@@ -711,7 +715,7 @@
+    "role": "top",
+    "pos": [
+     86.98,
+-    -0.46,
++    -0.4681,
+     -0.46
+    ]
+   },
+@@ -721,7 +725,7 @@
+    "role": "top",
+    "pos": [
+     89.64,
+-    -0.46,
++    -0.4681,
+     -0.46
+    ]
+   },
+@@ -731,7 +735,7 @@
+    "role": "top",
+    "pos": [
+     92.3,
+-    -0.46,
++    -0.4773,
+     -0.46
+    ]
+   },
+@@ -741,7 +745,7 @@
+    "role": "top",
+    "pos": [
+     53.75,
+-    -0.46,
++    -0.4696,
+     -0.12
+    ]
+   },
+@@ -751,7 +755,7 @@
+    "role": "top",
+    "pos": [
+     56.41,
+-    -0.46,
++    -0.4786,
+     -0.12
+    ]
+   },
+@@ -761,7 +765,7 @@
+    "role": "top",
+    "pos": [
+     59.07,
+-    -0.46,
++    -0.4921,
+     -0.12
+    ]
+   },
+@@ -771,7 +775,7 @@
+    "role": "top",
+    "pos": [
+     61.73,
+-    -0.46,
++    -0.4921,
+     -0.12
+    ]
+   },
+@@ -781,7 +785,7 @@
+    "role": "top",
+    "pos": [
+     64.39,
+-    -0.46,
++    -0.4786,
+     -0.12
+    ]
+   },
+@@ -791,7 +795,7 @@
+    "role": "top",
+    "pos": [
+     67.05,
+-    -0.46,
++    -0.4681,
+     -0.12
+    ]
+   },
+@@ -801,7 +805,7 @@
+    "role": "top",
+    "pos": [
+     69.71,
+-    -0.46,
++    -0.4786,
+     -0.12
+    ]
+   },
+@@ -811,7 +815,7 @@
+    "role": "top",
+    "pos": [
+     72.37,
+-    -0.46,
++    -0.4921,
+     -0.12
+    ]
+   },
+@@ -821,7 +825,7 @@
+    "role": "top",
+    "pos": [
+     75.03,
+-    -0.46,
++    -0.4921,
+     -0.12
+    ]
+   },
+@@ -831,7 +835,7 @@
+    "role": "top",
+    "pos": [
+     77.69,
+-    -0.46,
++    -0.4921,
+     -0.12
+    ]
+   },
+@@ -841,7 +845,7 @@
+    "role": "top",
+    "pos": [
+     80.35,
+-    -0.46,
++    -0.4786,
+     -0.12
+    ]
+   },
+@@ -851,7 +855,7 @@
+    "role": "top",
+    "pos": [
+     83.01,
+-    -0.46,
++    -0.4696,
+     -0.12
+    ]
+   },
+@@ -861,7 +865,7 @@
+    "role": "top",
+    "pos": [
+     85.67,
+-    -0.46,
++    -0.4681,
+     -0.12
+    ]
+   },
+@@ -871,7 +875,7 @@
+    "role": "top",
+    "pos": [
+     88.33,
+-    -0.46,
++    -0.4921,
+     -0.12
+    ]
+   },
+@@ -881,7 +885,7 @@
+    "role": "top",
+    "pos": [
+     90.99,
+-    -0.46,
++    -0.4786,
+     -0.12
+    ]
+   },
+@@ -891,7 +895,7 @@
+    "role": "top",
+    "pos": [
+     93.65,
+-    -0.46,
++    -0.4638,
+     -0.12
+    ]
+   },
+@@ -901,7 +905,7 @@
+    "role": "top",
+    "pos": [
+     52.4,
+-    -0.46,
++    -0.4805,
+     0.22
+    ]
+   },
+@@ -911,7 +915,7 @@
+    "role": "top",
+    "pos": [
+     55.06,
+-    -0.46,
++    -0.4696,
+     0.22
+    ]
+   },
+@@ -921,7 +925,7 @@
+    "role": "top",
+    "pos": [
+     57.72,
+-    -0.46,
++    -0.4681,
+     0.22
+    ]
+   },
+@@ -931,7 +935,7 @@
+    "role": "top",
+    "pos": [
+     60.38,
+-    -0.46,
++    -0.4681,
+     0.22
+    ]
+   },
+@@ -941,7 +945,7 @@
+    "role": "top",
+    "pos": [
+     63.04,
+-    -0.46,
++    -0.4921,
+     0.22
+    ]
+   },
+@@ -951,7 +955,7 @@
+    "role": "top",
+    "pos": [
+     65.7,
+-    -0.46,
++    -0.4696,
+     0.22
+    ]
+   },
+@@ -961,7 +965,7 @@
+    "role": "top",
+    "pos": [
+     68.36,
+-    -0.46,
++    -0.4921,
+     0.22
+    ]
+   },
+@@ -971,7 +975,7 @@
+    "role": "top",
+    "pos": [
+     71.02,
+-    -0.46,
++    -0.4681,
+     0.22
+    ]
+   },
+@@ -981,7 +985,7 @@
+    "role": "top",
+    "pos": [
+     73.68,
+-    -0.46,
++    -0.4921,
+     0.22
+    ]
+   },
+@@ -991,7 +995,7 @@
+    "role": "top",
+    "pos": [
+     76.34,
+-    -0.46,
++    -0.4696,
+     0.22
+    ]
+   },
+@@ -1001,7 +1005,7 @@
+    "role": "top",
+    "pos": [
+     79.0,
+-    -0.46,
++    -0.4681,
+     0.22
+    ]
+   },
+@@ -1011,7 +1015,7 @@
+    "role": "top",
+    "pos": [
+     81.66,
+-    -0.46,
++    -0.4696,
+     0.22
+    ]
+   },
+@@ -1021,7 +1025,7 @@
+    "role": "top",
+    "pos": [
+     84.32,
+-    -0.46,
++    -0.4696,
+     0.22
+    ]
+   },
+@@ -1031,7 +1035,7 @@
+    "role": "top",
+    "pos": [
+     86.98,
+-    -0.46,
++    -0.4921,
+     0.22
+    ]
+   },
+@@ -1041,7 +1045,7 @@
+    "role": "top",
+    "pos": [
+     89.64,
+-    -0.46,
++    -0.4696,
+     0.22
+    ]
+   },
+@@ -1051,7 +1055,7 @@
+    "role": "top",
+    "pos": [
+     92.3,
+-    -0.46,
++    -0.4701,
+     0.22
+    ]
+   },
+@@ -1061,7 +1065,7 @@
+    "role": "top",
+    "pos": [
+     53.75,
+-    -0.46,
++    -0.4696,
+     0.56
+    ]
+   },
+@@ -1071,7 +1075,7 @@
+    "role": "top",
+    "pos": [
+     56.41,
+-    -0.46,
++    -0.4696,
+     0.56
+    ]
+   },
+@@ -1081,7 +1085,7 @@
+    "role": "top",
+    "pos": [
+     59.07,
+-    -0.46,
++    -0.4921,
+     0.56
+    ]
+   },
+@@ -1091,7 +1095,7 @@
+    "role": "top",
+    "pos": [
+     61.73,
+-    -0.46,
++    -0.4696,
+     0.56
+    ]
+   },
+@@ -1101,7 +1105,7 @@
+    "role": "top",
+    "pos": [
+     64.39,
+-    -0.46,
++    -0.4921,
+     0.56
+    ]
+   },
+@@ -1111,7 +1115,7 @@
+    "role": "top",
+    "pos": [
+     67.05,
+-    -0.46,
++    -0.4786,
+     0.56
+    ]
+   },
+@@ -1121,7 +1125,7 @@
+    "role": "top",
+    "pos": [
+     69.71,
+-    -0.46,
++    -0.4696,
+     0.56
+    ]
+   },
+@@ -1131,7 +1135,7 @@
+    "role": "top",
+    "pos": [
+     72.37,
+-    -0.46,
++    -0.4681,
+     0.56
+    ]
+   },
+@@ -1141,7 +1145,7 @@
+    "role": "top",
+    "pos": [
+     75.03,
+-    -0.46,
++    -0.4786,
+     0.56
+    ]
+   },
+@@ -1151,7 +1155,7 @@
+    "role": "top",
+    "pos": [
+     77.69,
+-    -0.46,
++    -0.4921,
+     0.56
+    ]
+   },
+@@ -1161,7 +1165,7 @@
+    "role": "top",
+    "pos": [
+     80.35,
+-    -0.46,
++    -0.4696,
+     0.56
+    ]
+   },
+@@ -1171,7 +1175,7 @@
+    "role": "top",
+    "pos": [
+     83.01,
+-    -0.46,
++    -0.4786,
+     0.56
+    ]
+   },
+@@ -1181,7 +1185,7 @@
+    "role": "top",
+    "pos": [
+     85.67,
+-    -0.46,
++    -0.4681,
+     0.56
+    ]
+   },
+@@ -1191,7 +1195,7 @@
+    "role": "top",
+    "pos": [
+     88.33,
+-    -0.46,
++    -0.4921,
+     0.56
+    ]
+   },
+@@ -1201,7 +1205,7 @@
+    "role": "top",
+    "pos": [
+     90.99,
+-    -0.46,
++    -0.4921,
+     0.56
+    ]
+   },
+@@ -1211,7 +1215,7 @@
+    "role": "top",
+    "pos": [
+     93.65,
+-    -0.46,
++    -0.479,
+     0.56
+    ]
+   },
+@@ -1221,7 +1225,7 @@
+    "role": "top",
+    "pos": [
+     52.4,
+-    -0.46,
++    -0.4725,
+     0.9
+    ]
+   },
+@@ -1231,7 +1235,7 @@
+    "role": "top",
+    "pos": [
+     55.06,
+-    -0.46,
++    -0.4786,
+     0.9
+    ]
+   },
+@@ -1241,7 +1245,7 @@
+    "role": "top",
+    "pos": [
+     57.72,
+-    -0.46,
++    -0.4696,
+     0.9
+    ]
+   },
+@@ -1251,7 +1255,7 @@
+    "role": "top",
+    "pos": [
+     60.38,
+-    -0.46,
++    -0.4786,
+     0.9
+    ]
+   },
+@@ -1261,7 +1265,7 @@
+    "role": "top",
+    "pos": [
+     63.04,
+-    -0.46,
++    -0.4921,
+     0.9
+    ]
+   },
+@@ -1271,7 +1275,7 @@
+    "role": "top",
+    "pos": [
+     65.7,
+-    -0.46,
++    -0.4696,
+     0.9
+    ]
+   },
+@@ -1281,7 +1285,7 @@
+    "role": "top",
+    "pos": [
+     68.36,
+-    -0.46,
++    -0.4786,
+     0.9
+    ]
+   },
+@@ -1291,7 +1295,7 @@
+    "role": "top",
+    "pos": [
+     71.02,
+-    -0.46,
++    -0.4786,
+     0.9
+    ]
+   },
+@@ -1301,7 +1305,7 @@
+    "role": "top",
+    "pos": [
+     73.68,
+-    -0.46,
++    -0.4696,
+     0.9
+    ]
+   },
+@@ -1311,7 +1315,7 @@
+    "role": "top",
+    "pos": [
+     76.34,
+-    -0.46,
++    -0.4681,
+     0.9
+    ]
+   },
+@@ -1321,7 +1325,7 @@
+    "role": "top",
+    "pos": [
+     79.0,
+-    -0.46,
++    -0.4921,
+     0.9
+    ]
+   },
+@@ -1331,7 +1335,7 @@
+    "role": "top",
+    "pos": [
+     81.66,
+-    -0.46,
++    -0.4786,
+     0.9
+    ]
+   },
+@@ -1341,7 +1345,7 @@
+    "role": "top",
+    "pos": [
+     84.32,
+-    -0.46,
++    -0.4921,
+     0.9
+    ]
+   },
+@@ -1351,7 +1355,7 @@
+    "role": "top",
+    "pos": [
+     86.98,
+-    -0.46,
++    -0.4696,
+     0.9
+    ]
+   },
+@@ -1361,7 +1365,7 @@
+    "role": "top",
+    "pos": [
+     89.64,
+-    -0.46,
++    -0.4681,
+     0.9
+    ]
+   },
+@@ -1371,7 +1375,7 @@
+    "role": "top",
+    "pos": [
+     92.3,
+-    -0.46,
++    -0.4783,
+     0.9
+    ]
+   }
