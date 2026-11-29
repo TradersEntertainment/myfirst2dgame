@@ -4290,10 +4290,10 @@ index 0000000..2d503aa
 +None of this may change a digest, a jump height or a step of timing: it is all in the drawn body.
 diff --git a/docs/handoff/reports/feel_lab__L_PROGRESS.md b/docs/handoff/reports/feel_lab__L_PROGRESS.md
 new file mode 100644
-index 0000000..02752b2
+index 0000000..7aa70c2
 --- /dev/null
 +++ b/docs/handoff/reports/feel_lab__L_PROGRESS.md
-@@ -0,0 +1,474 @@
+@@ -0,0 +1,491 @@
 +# Feel lab pass L: the living body (progress; whoever continues reads this first)
 +
 +> **Director's notes on round 1's sheets: `docs/handoff/reports/feel_lab__L_DIRECTOR.md` (read before the next change to the body).**
@@ -4690,7 +4690,8 @@ index 0000000..02752b2
 +    flipped, 0.48 m of her upper arm in a step: record B step 4018).
 +  - out of a stop she PANTS while she leans on the staff (quick, deep breath whatever is left of her exertion).
 +  - the pivot's lean is 0.44 rad (0.50 looked like a fall on one footing).
-+- [x] 01:01 - 01:04 FINAL STATE OF ROUND 3 (after the last change to the code):
++- [x] 01:01 - 01:04 the state before the last two small changes (superseded by the 01:11 entry further down; kept
++  because it says what was checked and how):
 +  - `make -C native/demo test JOBS=3`: all five configurations passed (gcc17 gcc20 clang17 clang20 asan; feel lab 44
 +    tests, 503 checks, 0 failures in each; lint 0 findings over 11 files; A 687493cdf1204f21, B e8476e68a6db4556,
 +    goal 34c1bfed92fb8254 replay under the living body in every configuration; the committed records and
@@ -4702,6 +4703,23 @@ index 0000000..02752b2
 +    all 1006 frames. Every strip of the new body was looked at in full after the last change.
 +  - `/tmp/mv_r3/` made fresh: exactly `Q1..Q4.png` (the NEW body) and `P1..P4.png` (the body before pass L), the
 +    same sizes strip for strip (3078 x 3343, 2610 x 2241, 3078 x 4981, 3078 x 4695), pixel chunks only.
++- [x] 01:05 - 01:09 two last changes, both small, both looked at: the coat's front flaps are combed over a thigh more
++  gently (`thigh.most` 0.022 -> 0.014: a settling foot flicked them 9 cm in a step; cloth pops over the three
++  records 19 -> 7); the staff's tap is larger and has a shape (lifted 19 cm, its butt swung in toward her so that
++  its top tips forward, set down with a knock and a little dust: `LabFigure::puff` again).
++- [x] 01:11 FINAL STATE OF ROUND 3 (after the last change to the code, the tap):
++  - `make -C native/demo test JOBS=3` (01:09): all five configurations passed (gcc17 gcc20 clang17 clang20 asan;
++    feel lab 44 tests, 503 checks, 0 failures in each; lint 0 findings over 11 files; A 687493cdf1204f21,
++    B e8476e68a6db4556, goal 34c1bfed92fb8254 replay under the living body in every configuration; the committed
++    play-throughs and records compare byte for byte as before).
++  - `bash native/mock_compile.sh` (01:10): all passed.
++  - `make -C native/demo motion_sheets` (01:10): strips, clips and `previews/feel_lab/motion/measures.txt`.
++    Checked again: the rendered strips are the final binary's frames (`dump-sheets` equals `build/sheets_new.json`
++    / `sheets_old.json` byte for byte); old and new sheets have the same step, feet, pose kind and facing on all
++    1006 frames; strips 1 - 3 of the new body are byte-identical to the ones looked at in full before the tap
++    change, strip 4 differs only inside its idle rows, which were looked at again.
++  - `/tmp/mv_r3/` made fresh (01:11): exactly `Q1..Q4.png` (the NEW body) and `P1..P4.png` (the body before
++    pass L), the same sizes strip for strip (3078 x 3343, 2610 x 2241, 3078 x 4981, 3078 x 4695), pixel chunks only.
 +  ROUND 3 IS HANDED OVER. Nothing is running. If the jury still does not give 8: start from "Round 3: not verified /
 +  known weak" below and from their words.
 +
@@ -4723,7 +4741,7 @@ index 0000000..02752b2
 +  turn and stop on other footings; unset, the sheets are the sheets), the part's name "nose", and with
 +  `FEEL_FIGURE_DEBUG` set every single-step pop is listed.
 +- `native/demo/draw_motion.py`: the far limbs are drawn in shade (TINTS[1] and its edge), for both bodies.
-+- `previews/feel_lab/motion/`: all strips, clips and `measures.txt` re-rendered (01:02).
++- `previews/feel_lab/motion/`: all strips, clips and `measures.txt` re-rendered (01:10).
 +- The Unreal shell: NOT TOUCHED in round 3 (`git diff` against the round's first snapshot shows no file outside
 +  `Shell/Demo/`, the tools, the tests, this report and the previews). What rounds 1 and 2 left unverified until the
 +  PC round still stands (40 dynamic parts instead of 18, the tint keys "dark" and "scarf", part sizes that change
@@ -4738,9 +4756,8 @@ index 0000000..02752b2
 +  foot-steps). A skid's feet slide by design and are measured apart: 0.396 m at most (round 2: 0.456).
 +- 194 aimed steps, largest aim error 0.00000 m. 40 parts every step.
 +- Single-step pops over 6 cm, body parts over the three records: 68 (A 20, B 44, goal 4; round 2: 93), cloth and
-+  hair 19 (A 3, B 15, goal 1; round 2: 8: more, because the coat's panels are wider and the test counts their
-+  ends). The largest: 0.449 m, her left hand on record B step 258 (the strike's 3-step wind-up, by rule); outside
-+  the strike 0.232 m (a hand on a take-off's first step, record A step 2977).
++  hair 7 (A 1, B 6, goal 0; round 2: 8). The largest: 0.449 m, her left hand on record B step 258 (the strike's
++  3-step wind-up, by rule); outside the strike 0.232 m (a hand on a take-off's first step, record A step 2977).
 +- The turn at a run (test `figure_pivot`, 16 turns: 8 footings, both ways): the planted foot is her outside foot in
 +  16 of 16; 8 through the front, 8 through the back; her hips are between a fifth and four fifths of the way round
 +  for 10 steps at least; coming round her neck is 0.29 m past her hips at least and her hips 0.67 m at most; the
