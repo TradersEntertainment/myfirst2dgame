@@ -14,10 +14,10 @@ index 1023dd1..d8ce8d4 100644
      std::uint32_t steps() const { return steps_; }
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_body.cpp b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_body.cpp
 new file mode 100644
-index 0000000..3030f21
+index 0000000..8706df3
 --- /dev/null
 +++ b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_body.cpp
-@@ -0,0 +1,728 @@
+@@ -0,0 +1,743 @@
 +// st_lab_body.cpp - the heroine's skinned body driven by the lab (body stage 1). See st_lab_body.h.
 +// The solve mirrors pipeline/body/solve.py line by line (the names of its functions are kept in the comments).
 +#include "st_lab_body.h"
@@ -641,6 +641,12 @@ index 0000000..3030f21
 +    // the roots ride the pelvis
 +    std::array<BodyV3, body_skirt_chains> root = {};
 +    for (std::size_t c = 0; c < nc; ++c) root[c] = world(sr.point[c][0]);
++    // the bell's shape now (each chain laid along its target directions from its root): the ring's spacing
++    std::array<std::array<BodyV3, body_skirt_bones + 1>, body_skirt_chains> shape = {};
++    for (std::size_t c = 0; c < nc; ++c) {
++        shape[c][0] = root[c];
++        for (std::size_t j = 0; j < nj; ++j) shape[c][j + 1] = add(shape[c][j], mul(dir[c][j], len[c][j]));
++    }
 +    if (!state.ready) {
 +        for (std::size_t c = 0; c < nc; ++c) {
 +            state.x[c][0] = root[c];
@@ -674,12 +680,13 @@ index 0000000..3030f21
 +            }
 +        }
 +    };
-+    // 2. the hem stays one bell: neighbouring chains' joints within the slack of their rest spacing (two passes)
++    // 2. the hem stays one bell: neighbouring chains' joints within the slack of their spacing in the bell's shape now
++    //    (two passes)
 +    for (std::int32_t it = 0; it < 2; ++it) {
 +        for (std::size_t j = 1; j <= nj; ++j) {
 +            for (std::size_t c = 0; c < nc; ++c) {
 +                const std::size_t e = (c + 1) % nc;
-+                const double d0 = length(sub(sr.point[e][j], sr.point[c][j]));
++                const double d0 = length(sub(shape[e][j], shape[c][j]));
 +                const BodyV3 d = sub(state.x[e][j], state.x[c][j]);
 +                const double dl = length(d);
 +                const double lo = d0 * (1.0 - t.ring_slack);
@@ -693,19 +700,27 @@ index 0000000..3030f21
 +        }
 +        keep_lengths();
 +    }
-+    // 3. the legs part it: every joint out of the thighs' capsules (hip to knee), then the lengths again
++    // 3. the legs part it: every joint out of the thighs' capsules (hip to knee), then the lengths again (three passes)
 +    const double r = sr.thigh_radius + t.thigh_margin;
-+    for (std::size_t c = 0; c < nc; ++c) {
-+        const BodyV3 out_dir = sub(state.x[c][1], root[c]);
-+        for (std::size_t j = 1; j <= nj; ++j) {
-+            for (std::size_t k = 0; k < 2; ++k) {
-+                const std::size_t a = static_cast<std::size_t>(rest.leg[k].a);
-+                const std::size_t b = static_cast<std::size_t>(rest.leg[k].b);
-+                push_out(state.x[c][j], pose.pos[a], pose.pos[b], r, out_dir);
++    for (std::int32_t it = 0; it < 3; ++it) {
++        for (std::size_t c = 0; c < nc; ++c) {
++            const BodyV3 out_dir = sub(state.x[c][1], root[c]);
++            for (std::size_t j = 1; j <= nj; ++j) {
++                for (std::size_t k = 0; k < 2; ++k) {
++                    const std::size_t a = static_cast<std::size_t>(rest.leg[k].a);
++                    const std::size_t b = static_cast<std::size_t>(rest.leg[k].b);
++                    push_out(state.x[c][j], pose.pos[a], pose.pos[b], r, out_dir);
++                }
 +            }
 +        }
++        keep_lengths();
 +    }
-+    keep_lengths();
++    state.ring_worst = 0.0;
++    for (std::size_t c = 0; c < nc; ++c) {
++        const std::size_t e = (c + 1) % nc;
++        const double d0 = length(sub(shape[e][nj], shape[c][nj]));
++        if (d0 > 1.0e-9) state.ring_worst = std::fmax(state.ring_worst, std::fabs(length(sub(state.x[e][nj], state.x[c][nj])) / d0 - 1.0));
++    }
 +    // 4. the bones: each aims from its joint to the next, its roll from the ring's tangent there
 +    for (std::size_t c = 0; c < nc; ++c) {
 +        const std::size_t cn = (c + 1) % nc;
@@ -748,10 +763,10 @@ index 0000000..3030f21
 +}  // namespace stdemo
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_body.h b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_body.h
 new file mode 100644
-index 0000000..4b28dd0
+index 0000000..93f5363
 --- /dev/null
 +++ b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_body.h
-@@ -0,0 +1,186 @@
+@@ -0,0 +1,187 @@
 +// st_lab_body.h - the heroine's skinned body driven by the lab (body stage 1): the C++ twin of pipeline/body/solve.py.
 +//
 +// The lab's living body (st_lab_figure.h) is a skeleton of joints and torso frames; the game shows a generated,
@@ -914,6 +929,7 @@ index 0000000..4b28dd0
 +    std::array<std::array<BodyV3, body_skirt_bones + 1>, body_skirt_chains> prev = {};
 +    double speed = 0.0;           // her eased ground speed (m/s)
 +    double bell_deg = 0.0;        // the bell's tilt now
++    double ring_worst = 0.0;      // after the step: the hem's worst neighbour spacing off its spacing in the bell's shape (0.1 = 10 %)
 +};
 +// One lab step (dt s): the pose's skirt bones (placed rigidly with the pelvis by body_solve) are set from the springs.
 +// speed: her ground speed (m/s); air: off the ground. No skirt in the rest: nothing happens.
@@ -939,7 +955,7 @@ index 0000000..4b28dd0
 +
 +}  // namespace stdemo
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp
-index 8e7c1b6..fbf29bb 100644
+index 8e7c1b6..1d03043 100644
 --- a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp
 +++ b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp
 @@ -30,25 +30,16 @@ constexpr float two_pi = 6.28318531f;
@@ -973,7 +989,7 @@ index 8e7c1b6..fbf29bb 100644
  constexpr float pole_len = 1.8f;
  constexpr float carry_grip = 0.80f;           // her hand from the pole's butt when she carries it
  constexpr float turn_out = 0.66f;             // radians her hips are turned toward the camera at rest
-@@ -608,7 +599,14 @@ struct LabFigure::Rig {
+@@ -608,7 +599,42 @@ struct LabFigure::Rig {
  };
  
  void LabFigure::reset() {
@@ -982,13 +998,41 @@ index 8e7c1b6..fbf29bb 100644
 +    ms_ = m;
 +}
 +
++FigureFrames LabFigure::frames() const {
++    // the least rotation taking b's up onto the unit direction d, applied to all three of its axes
++    auto align = [](const std::array<st::Vec3, 3>& b, st::Vec3 seg) {
++        const float sl = st::length(seg);
++        if (sl < 1.0e-6f) return b;
++        const st::Vec3 d = seg * (1.0f / sl);
++        const st::Vec3 u = b[1];
++        const st::Vec3 ax = st::cross(u, d);
++        const float sn = st::length(ax);
++        const float cs = st::dot(u, d);
++        if (sn < 1.0e-7f) return b;
++        const st::Vec3 k = ax * (1.0f / sn);
++        std::array<st::Vec3, 3> out = {};
++        for (std::size_t i = 0; i < 3; ++i) {
++            const st::Vec3 v = b[i];
++            out[i] = v * cs + st::cross(k, v) * sn + k * (st::dot(k, v) * (1.0f - cs));
++        }
++        return out;
++    };
++    FigureFrames out;
++    out.pelvis = align(pelvis_b_, sk_.waist - sk_.pelvis);
++    out.waist = align(waist_b_, sk_.chest - sk_.waist);
++    out.chest = align(chest_b_, sk_.neck - sk_.chest);
++    out.head = align(head_b_, sk_.head - neck_top_);
++    out.neck_top = neck_top_;
++    return out;
++}
++
 +void LabFigure::set_measures(const FigureMeasures& m) {
 +    *this = LabFigure();
 +    ms_ = m;
  }
  
  void LabFigure::write_parts(LabPose& out) const {
-@@ -630,6 +628,9 @@ void LabFigure::advance(const FigureFrame& f) {
+@@ -630,6 +656,9 @@ void LabFigure::advance(const FigureFrame& f) {
      step_yaw(s);
      Rig t;
      pose_targets(f, s, t);
@@ -998,7 +1042,7 @@ index 8e7c1b6..fbf29bb 100644
      blend_channels(s, t);
      if (ready_) sk_ = raw_sk_;
      solve(f, s);
-@@ -836,8 +837,8 @@ void LabFigure::read_situation(const FigureFrame& f, Situation& s) {
+@@ -836,8 +865,8 @@ void LabFigure::read_situation(const FigureFrame& f, Situation& s) {
                      // or its heel lies behind or ahead of the ankle as it is now)
                      const FigureFoot& ft = feet_[static_cast<std::size_t>(pick)];
                      const float pt = ft.pitch;
@@ -1009,7 +1053,7 @@ index 8e7c1b6..fbf29bb 100644
                      const float flat_x = ft.ankle.x - std::cos(yaw_.x) * off;
                      plant_foot(f, pick, st::clamp_of(flat_x, prev_pos_.x - 0.6f, prev_pos_.x + 0.5f), ft.ankle.z);
                      on0 = pick == 0;
-@@ -1067,7 +1068,7 @@ void LabFigure::plant_foot(const FigureFrame& f, std::int32_t i, float x, float
+@@ -1067,7 +1096,7 @@ void LabFigure::plant_foot(const FigureFrame& f, std::int32_t i, float x, float
  void LabFigure::begin_timed_swing(std::int32_t i, float to_x, std::int32_t steps, float lift, std::int32_t kind) {
      FigureFoot& ft = feet_[static_cast<std::size_t>(i)];
      ft.from = ft.ankle;
@@ -1018,7 +1062,7 @@ index 8e7c1b6..fbf29bb 100644
      ft.planted = false;
      ft.sliding = false;
      ft.swing_kind = kind;
-@@ -1157,7 +1158,7 @@ void LabFigure::step_feet(const FigureFrame& f, const Situation& s) {
+@@ -1157,7 +1186,7 @@ void LabFigure::step_feet(const FigureFrame& f, const Situation& s) {
      const float plane = s.root.z;
      const float cy = std::cos(yaw_.x);
      const float fwd = s.facing;
@@ -1027,7 +1071,7 @@ index 8e7c1b6..fbf29bb 100644
      // where her feet stand at rest: a stance, never side by side. On the back leg: the front foot well ahead, at
      // ease; on the front leg: the back foot well behind, on its ball
      const float w_lean = act_w_[static_cast<std::size_t>(figure_act_lean)];
-@@ -1230,7 +1231,7 @@ void LabFigure::step_feet(const FigureFrame& f, const Situation& s) {
+@@ -1230,7 +1259,7 @@ void LabFigure::step_feet(const FigureFrame& f, const Situation& s) {
              plant_foot(f, i, x, z);
              // a foot still well above the ground (a tucked leg, the end of a mantle) comes down in a quick step
              // (one that was within this step's own fall of it has simply landed)
@@ -1036,7 +1080,7 @@ index 8e7c1b6..fbf29bb 100644
              if (high > 0.07f + st::max_of(prev_pos_.y - b.pos.y, 0.0f)) {
                  begin_timed_swing(i, ft.plant_x, st::clamp_of(static_cast<std::int32_t>(high / 0.04f) + 2, 4, 9), 0.0f, swing_settle);
              }
-@@ -1652,8 +1653,8 @@ void LabFigure::step_feet(const FigureFrame& f, const Situation& s) {
+@@ -1652,8 +1681,8 @@ void LabFigure::step_feet(const FigureFrame& f, const Situation& s) {
                  const std::array<float, 6> keys = mix6(mix6(walk_h, run_h, s.run), sprint_h, s.sprint);
                  const float ground_to = foot_ground(f.collision, target_x, feet_eased);
                  const float ground = st::lerp(ft.from_ground, ground_to, e);
@@ -1047,7 +1091,7 @@ index 8e7c1b6..fbf29bb 100644
                                      st::lerp(ft.from.z, home_z(i), e)};
                  // it arrives as it will stand: on its heel (a walk) or the ball of the foot (a run), the ankle where
                  // the planted foot's ankle is on the very next step (no snap of the knee at the contact)
-@@ -1662,9 +1663,9 @@ void LabFigure::step_feet(const FigureFrame& f, const Situation& s) {
+@@ -1662,9 +1691,9 @@ void LabFigure::step_feet(const FigureFrame& f, const Situation& s) {
                  const st::Vec3 fw{std::cos(ft.yaw), 0.0f, std::sin(ft.yaw)};
                  const st::Vec3 toe_dir = fw * std::cos(pitch_strike) + st::Vec3{0.0f, std::sin(pitch_strike), 0.0f};
                  const st::Vec3 sole_dir = st::Vec3{0.0f, std::cos(pitch_strike), 0.0f} - fw * std::sin(pitch_strike);
@@ -1060,7 +1104,7 @@ index 8e7c1b6..fbf29bb 100644
                  const float droop = (8.0f + 22.0f * s.run) * deg * std::sin(pi * st::clamp01(u / 0.65f));
                  ft.pitch = st::lerp(ft.pitch_from, pitch_strike, st::smoothstep(0.30f, 0.95f, u)) - droop;
                  ft.slide = 0.0f;
-@@ -1685,9 +1686,9 @@ void LabFigure::step_feet(const FigureFrame& f, const Situation& s) {
+@@ -1685,9 +1714,9 @@ void LabFigure::step_feet(const FigureFrame& f, const Situation& s) {
                  ft.yaw = st::lerp(ft.yaw_from, ft.yaw_to, st::smoothstep(0.1f, 0.9f, u));
                  const float ground_to = foot_ground(f.collision, target_x, feet_eased);
                  const float ground = st::lerp(ft.from_ground, ground_to, e);
@@ -1072,7 +1116,7 @@ index 8e7c1b6..fbf29bb 100644
                                      st::lerp(ft.from.z, home_z(i), e)};
                  ft.pitch = st::lerp(ft.pitch_from, ft.swing_pitch, e) - 8.0f * deg * std::sin(pi * u);
                  ft.slide = 0.0f;
-@@ -2302,9 +2303,10 @@ void LabFigure::pose_targets(const FigureFrame& f, const Situation& s, Rig& t) {
+@@ -2302,9 +2331,10 @@ void LabFigure::pose_targets(const FigureFrame& f, const Situation& s, Rig& t) {
              // off the ground: the hips are held to the ground she left (they dip while her feet rise away under
              // the body's own number), then let go of it for the pose's height: a crouch, and a stretch out of it
              const float rise = b.pos.y - launch_floor_;
@@ -1085,7 +1129,7 @@ index 8e7c1b6..fbf29bb 100644
          } else {
              at(ch_hip_h) = o[0] - 0.13f * sq;
          }
-@@ -2655,18 +2657,18 @@ void LabFigure::solve(const FigureFrame& f, const Situation& s) {
+@@ -2655,18 +2685,18 @@ void LabFigure::solve(const FigureFrame& f, const Situation& s) {
      const float roll_p = ch(ch_roll) - lean * std::sin(yaw_p);
      const Basis pb = basis_of(yaw_p, pitch_p, roll_p);
      st::Vec3 pelvis = root + f0 * ch(ch_hip_x) + up * (ch(ch_hip_h) + root_lift_.x);
@@ -1107,7 +1151,7 @@ index 8e7c1b6..fbf29bb 100644
              st::Vec3 goal = ft.ankle;
              float part = 1.0f;
              if (ft.planted) {
-@@ -2678,7 +2680,7 @@ void LabFigure::solve(const FigureFrame& f, const Situation& s) {
+@@ -2678,7 +2708,7 @@ void LabFigure::solve(const FigureFrame& f, const Situation& s) {
                  const float pt = in_front ? ft.pitch : -66.0f * deg;
                  const st::Vec3 toe = ff * std::cos(pt) + up * std::sin(pt);
                  const st::Vec3 sole_up = up * std::cos(pt) - ff * std::sin(pt);
@@ -1116,7 +1160,7 @@ index 8e7c1b6..fbf29bb 100644
              } else {
                  // a foot on its way down (a step onto lower ground, a long reach): the pelvis comes down with it
                  // through the second half of its swing, so that nothing is left to drop when it lands
-@@ -2707,11 +2709,11 @@ void LabFigure::solve(const FigureFrame& f, const Situation& s) {
+@@ -2707,11 +2737,11 @@ void LabFigure::solve(const FigureFrame& f, const Situation& s) {
      const float pitch_c = ch(ch_pitch) + ch(ch_bend_lo) + ch(ch_bend_hi) + lean * 1.15f * std::cos(yaw_c);
      const float roll_c = ch(ch_croll) - lean * 1.15f * std::sin(yaw_c);
      const Basis cb = basis_of(yaw_c, pitch_c, roll_c);
@@ -1132,7 +1176,7 @@ index 8e7c1b6..fbf29bb 100644
      const float head_lead = st::clamp_of(wrap_pi(yaw_head_.x - yaw), -1.6f, 1.6f);
      const float yaw_h = yaw + st::clamp_of(ch(ch_ctwist) * 0.3f + head_lead + ch(ch_head_y), chest_lead + ch(ch_ctwist) - 1.3f, chest_lead + ch(ch_ctwist) + 1.3f);
      const Basis hb = basis_of(yaw_h, ch(ch_head_p) + 0.35f * lean * std::cos(yaw_h), -0.35f * lean * std::sin(yaw_h));
-@@ -2752,7 +2754,7 @@ void LabFigure::solve(const FigureFrame& f, const Situation& s) {
+@@ -2752,7 +2782,7 @@ void LabFigure::solve(const FigureFrame& f, const Situation& s) {
          const std::size_t k = static_cast<std::size_t>(i);
          FigureFoot& ft = feet_[k];
          const float side = i == 0 ? 1.0f : -1.0f;
@@ -1141,7 +1185,7 @@ index 8e7c1b6..fbf29bb 100644
          sk.hip[k] = hip;
          // (the foot's own forward: a planted foot keeps its direction, whatever her hips do over it; the knee bends
          // between the two)
-@@ -2784,14 +2786,14 @@ void LabFigure::solve(const FigureFrame& f, const Situation& s) {
+@@ -2784,14 +2814,14 @@ void LabFigure::solve(const FigureFrame& f, const Situation& s) {
              for (std::int32_t tries = 0; tries < 30; ++tries) {
                  foot_axes(pitch, toe, sole_up);
                  if (pitch >= 0.0f) {
@@ -1160,7 +1204,7 @@ index 8e7c1b6..fbf29bb 100644
              const float miss = std::sqrt((end.x - goal.x) * (end.x - goal.x) + (end.y - goal.y) * (end.y - goal.y));
              if (pushing && miss > 5.0e-5f) {
                  // the leg is long: the foot leaves the ground on this step (it goes with her as it is, and
-@@ -2822,7 +2824,7 @@ void LabFigure::solve(const FigureFrame& f, const Situation& s) {
+@@ -2822,7 +2852,7 @@ void LabFigure::solve(const FigureFrame& f, const Situation& s) {
                  ft.slide = 0.0f;
                  sk.knee[k] = knee;
                  sk.ankle[k] = end;
@@ -1169,7 +1213,7 @@ index 8e7c1b6..fbf29bb 100644
              } else {
                  ft.overreach = miss > 0.004f;
                  ft.pitch = pitch;
-@@ -2852,7 +2854,7 @@ void LabFigure::solve(const FigureFrame& f, const Situation& s) {
+@@ -2852,7 +2882,7 @@ void LabFigure::solve(const FigureFrame& f, const Situation& s) {
                  const float kn = ch(ch_leg + 3 * i + 1);
                  const st::Vec3 thigh_dir = lb.f * std::sin(th) - lb.u * std::cos(th);
                  const st::Vec3 shin_dir = lb.f * std::sin(th - kn) - lb.u * std::cos(th - kn);
@@ -1178,7 +1222,7 @@ index 8e7c1b6..fbf29bb 100644
                  goal.z = hip.z;
                  air_bend = thigh_dir + lb.f * 0.2f;
                  in_air = true;
-@@ -2861,26 +2863,26 @@ void LabFigure::solve(const FigureFrame& f, const Situation& s) {
+@@ -2861,26 +2891,26 @@ void LabFigure::solve(const FigureFrame& f, const Situation& s) {
                  // never under the floor it is over (a real floor: past a ledge's edge there is none, and a leg
                  // that trails below her feet is left where it is)
                  float floor_under = 0.0f;
@@ -1210,7 +1254,7 @@ index 8e7c1b6..fbf29bb 100644
          foot_pitch_[k] = ft.pitch;
          // what the solver found, for the pose's leg channels (a take-off blends from it, and a foot that leaves
          // the ground after the push-off)
-@@ -2901,12 +2903,12 @@ void LabFigure::solve(const FigureFrame& f, const Situation& s) {
+@@ -2901,12 +2931,12 @@ void LabFigure::solve(const FigureFrame& f, const Situation& s) {
      for (std::int32_t i = 0; i < 2; ++i) {
          const std::size_t k = static_cast<std::size_t>(i);
          const float side = i == 0 ? 1.0f : -1.0f;
@@ -1226,7 +1270,7 @@ index 8e7c1b6..fbf29bb 100644
      }
  
      // ---- the pole: which grip, where, how it points ----
-@@ -3545,7 +3547,7 @@ void LabFigure::solve(const FigureFrame& f, const Situation& s) {
+@@ -3545,7 +3575,7 @@ void LabFigure::solve(const FigureFrame& f, const Situation& s) {
                  const float w = st::clamp01(hand_down_.x * 1.25f);
                  goal = st::lerp(goal, spot, w);
                  const st::Vec3 to = goal - shoulder;
@@ -1235,7 +1279,7 @@ index 8e7c1b6..fbf29bb 100644
                  if (far_by > 0.0f) shoulder = shoulder + st::normalized(to) * (st::min_of(far_by, 0.09f) * w);
                  on = false;
              }
-@@ -3637,7 +3639,7 @@ void LabFigure::solve(const FigureFrame& f, const Situation& s) {
+@@ -3637,7 +3667,7 @@ void LabFigure::solve(const FigureFrame& f, const Situation& s) {
          }
          st::Vec3 elbow;
          st::Vec3 wrist;
@@ -1244,7 +1288,7 @@ index 8e7c1b6..fbf29bb 100644
          if (i == 1) {
              if (!aimed) {
                  // out of her reach: the pole comes to her hand
-@@ -3823,7 +3825,7 @@ void LabFigure::apply_recoil(const FigureFrame& f, const Situation& s) {
+@@ -3823,7 +3853,7 @@ void LabFigure::apply_recoil(const FigureFrame& f, const Situation& s) {
              const st::Vec3 hint = sk_.elbow[0] - (sk_.shoulder[0] + sk_.hand[0]) * 0.5f;
              st::Vec3 elbow;
              st::Vec3 wrist;
@@ -1253,7 +1297,7 @@ index 8e7c1b6..fbf29bb 100644
              sk_.elbow[0] = elbow;
              sk_.hand[0] = wrist;
          }
-@@ -3878,7 +3880,7 @@ void LabFigure::apply_recoil(const FigureFrame& f, const Situation& s) {
+@@ -3878,7 +3908,7 @@ void LabFigure::apply_recoil(const FigureFrame& f, const Situation& s) {
              const st::Vec3 hint = sk_.elbow[k] - (sk_.shoulder[k] + sk_.hand[k]) * 0.5f;
              st::Vec3 elbow;
              st::Vec3 wrist;
@@ -1262,7 +1306,7 @@ index 8e7c1b6..fbf29bb 100644
              const st::Vec3 moved = wrist - sk_.hand[k];
              sk_.elbow[k] = elbow;
              sk_.hand[k] = wrist;
-@@ -3987,20 +3989,20 @@ void LabFigure::apply_vault_flight(const FigureFrame& f, const Situation& s) {
+@@ -3987,20 +4017,20 @@ void LabFigure::apply_vault_flight(const FigureFrame& f, const Situation& s) {
          const st::Vec3 hip = sk_.hip[i];
          const st::Vec3 thigh{fx * std::cos(lift), std::sin(lift), 0.0f};
          const st::Vec3 shin = st::normalized(st::Vec3{fx * (i == 0 ? -0.25f : -0.55f), -1.0f, 0.0f});
@@ -1287,7 +1331,7 @@ index 8e7c1b6..fbf29bb 100644
          sk_.knee[i] = knee_f;
          sk_.ankle[i] = ankle_f;
          sk_.toe[i] = ankle_f + toe_off;
-@@ -4115,7 +4117,7 @@ void LabFigure::settle_pops() {
+@@ -4115,7 +4145,7 @@ void LabFigure::settle_pops() {
          }
          st::Vec3 elbow = raw.elbow[k];
          st::Vec3 wrist = raw.hand[k];
@@ -1296,7 +1340,7 @@ index 8e7c1b6..fbf29bb 100644
          {
              const st::Vec3 side = (elbow - raw.shoulder[k]) - line * st::dot(elbow - raw.shoulder[k], line);
              if (st::length(side) > 1.0e-4f) pop_side_[k] = st::normalized(side);
-@@ -4449,10 +4451,10 @@ void LabFigure::emit_parts(const FigureFrame& f, const Situation& s) {
+@@ -4449,10 +4479,10 @@ void LabFigure::emit_parts(const FigureFrame& f, const Situation& s) {
          const st::Vec3 c = sk.pelvis + pb.u * 0.055f;
          put_bone(part(figure_part_pelvis), figure_part_pelvis, LabShape::Sphere, LabTint::Coat, c - pb.u * 0.125f, c + pb.u * 0.125f,
                   seen_width(pb, 0.26f, 0.34f), seen_depth(pb, 0.26f, 0.34f), 0.0f);
@@ -1309,7 +1353,7 @@ index 8e7c1b6..fbf29bb 100644
          // (the chest swells and sinks with her breath: seen, not only measured)
          const float swell = 1.0f + 0.085f * breath_now_;
          put_bone(part(figure_part_chest), figure_part_chest, LabShape::Sphere, LabTint::Coat, t - cb.u * (0.170f + 0.006f * breath_now_), t + cb.u * (0.170f + 0.006f * breath_now_),
-@@ -4507,7 +4509,7 @@ void LabFigure::emit_parts(const FigureFrame& f, const Situation& s) {
+@@ -4507,7 +4537,7 @@ void LabFigure::emit_parts(const FigureFrame& f, const Situation& s) {
          const float syaw = std::sin(feet_[k].yaw);
          const st::Vec3 toe3{cyaw * std::cos(pt), std::sin(pt), syaw * std::cos(pt)};
          const st::Vec3 up3{-cyaw * std::sin(pt), std::cos(pt), -syaw * std::sin(pt)};
@@ -1318,7 +1362,7 @@ index 8e7c1b6..fbf29bb 100644
          st::Vec3 a = heel + up3 * 0.042f;
          st::Vec3 c = a + toe3 * (heel_back + toe_fwd);
          {
-@@ -4667,8 +4669,6 @@ void LabFigure::emit_parts(const FigureFrame& f, const Situation& s) {
+@@ -4667,8 +4697,6 @@ void LabFigure::emit_parts(const FigureFrame& f, const Situation& s) {
  // -------------------------------------------------------------------------------------------------
  namespace figure_detail {
  
@@ -1327,7 +1371,7 @@ index 8e7c1b6..fbf29bb 100644
  float plane_ang(st::Vec3 v) {
      return std::atan2(v.y, v.x);
  }
-@@ -4773,11 +4773,11 @@ st::Vec3 pole_dir_of(const FigureKin& q) {
+@@ -4773,11 +4801,11 @@ st::Vec3 pole_dir_of(const FigureKin& q) {
      return st::Vec3{std::cos(q.pole_ang) * c, std::sin(q.pole_ang) * c, q.pole_tilt};
  }
  
@@ -1342,7 +1386,7 @@ index 8e7c1b6..fbf29bb 100644
      auto seg = [&](std::size_t i) {
          st::Vec3 v = plane_seg(q.ang[i], q.len[i], q.dz[i]);
          const float l = st::length(v);
-@@ -4846,8 +4846,10 @@ struct KinAuthor {
+@@ -4846,8 +4874,10 @@ struct KinAuthor {
      FigureKin q;
      float fx = 1.0f;
      st::Vec2 feet;
@@ -1353,7 +1397,7 @@ index 8e7c1b6..fbf29bb 100644
          for (std::size_t i = 0; i < 5; ++i) seg(i, l[i], spine_lens[i]);
      }
      void seg(std::size_t i, float local_deg, float full) {
-@@ -4855,25 +4857,25 @@ struct KinAuthor {
+@@ -4855,25 +4885,25 @@ struct KinAuthor {
          q.len[i] = std::sqrt(st::max_of(full * full - q.dz[i] * q.dz[i], 1.0e-4f));
      }
      void leg(std::size_t j, float thigh_deg, float shin_deg, float pitch_deg) {
@@ -1386,7 +1430,7 @@ index 8e7c1b6..fbf29bb 100644
          float a1 = 0.0f;
          float a2 = 0.0f;
          plane_ik(st::Vec2{k.shoulder[j].x, k.shoulder[j].y}, to, l1, l2, st::Vec2{hint_local.x * fx, hint_local.y}, a1, a2);
-@@ -4885,8 +4887,8 @@ struct KinAuthor {
+@@ -4885,8 +4915,8 @@ struct KinAuthor {
      // her foot j's ankle to a point, the knee to the side of `hint_local`
      void step_to(std::size_t j, st::Vec2 to, st::Vec2 hint_local) {
          const FigureSkeleton k = build();
@@ -1397,7 +1441,7 @@ index 8e7c1b6..fbf29bb 100644
          float a1 = 0.0f;
          float a2 = 0.0f;
          plane_ik(st::Vec2{k.hip[j].x, k.hip[j].y}, to, l1, l2, st::Vec2{hint_local.x * fx, hint_local.y}, a1, a2);
-@@ -4927,7 +4929,7 @@ void LabFigure::put_kin(const FigureKin& q, st::Vec2 feet) {
+@@ -4927,7 +4957,7 @@ void LabFigure::put_kin(const FigureKin& q, st::Vec2 feet) {
      using namespace figure_detail;
      const FigureKin was = kin_now(feet);
      FigureSkeleton k = sk_;
@@ -1406,7 +1450,7 @@ index 8e7c1b6..fbf29bb 100644
      k.spine_bend = sk_.spine_bend;
      sk_ = k;
      foot_pitch_ = q.pitch;
-@@ -5088,6 +5090,7 @@ void LabFigure::apply_move(const FigureFrame& f, const Situation& s) {
+@@ -5088,6 +5118,7 @@ void LabFigure::apply_move(const FigureFrame& f, const Situation& s) {
  
      // ---- the keys ----
      KinAuthor A;
@@ -1414,7 +1458,7 @@ index 8e7c1b6..fbf29bb 100644
      A.q = solve;
      A.fx = mv_fx_;
      A.feet = feet;
-@@ -5129,7 +5132,7 @@ void LabFigure::apply_move(const FigureFrame& f, const Situation& s) {
+@@ -5129,7 +5160,7 @@ void LabFigure::apply_move(const FigureFrame& f, const Situation& s) {
              const FigureSkeleton t = A.build();
              const float gaze = A.local_to(t.head, at);
              const float hd = st::clamp_of(gaze + 90.0f - 8.0f * pr, 55.0f, 150.0f);
@@ -1423,7 +1467,7 @@ index 8e7c1b6..fbf29bb 100644
              A.seg(4, hd, head_up);
          }
          if (s.air) {
-@@ -5191,7 +5194,7 @@ void LabFigure::apply_move(const FigureFrame& f, const Situation& s) {
+@@ -5191,7 +5222,7 @@ void LabFigure::apply_move(const FigureFrame& f, const Situation& s) {
          {
              const FigureSkeleton t = A.build();
              const float hd = st::clamp_of(A.local_to(t.head, next) + 90.0f, 60.0f, 140.0f);
@@ -1432,7 +1476,7 @@ index 8e7c1b6..fbf29bb 100644
              A.seg(4, hd, head_up);
          }
          if (s.air) {
-@@ -5425,6 +5428,7 @@ void LabFigure::apply_move(const FigureFrame& f, const Situation& s) {
+@@ -5425,6 +5456,7 @@ void LabFigure::apply_move(const FigureFrame& f, const Situation& s) {
          drawn.on_pole[0] = false;   // (her free hand lets go at the press: its arm blends from where it held the pole)
          // her striking hand leads the pole round: up over her shoulder with the cock, out along the arc after it
          KinAuthor H;
@@ -1440,7 +1484,7 @@ index 8e7c1b6..fbf29bb 100644
          H.q = drawn;
          H.fx = fx;
          H.feet = feet;
-@@ -5491,7 +5495,7 @@ void LabFigure::apply_move(const FigureFrame& f, const Situation& s) {
+@@ -5491,7 +5523,7 @@ void LabFigure::apply_move(const FigureFrame& f, const Situation& s) {
                  const st::Vec3 hint = solve_sk.knee[j] - (solve_sk.hip[j] + solve_sk.ankle[j]) * 0.5f;   // (the solve's own knee: it never swings in depth)
                  st::Vec3 knee;
                  st::Vec3 ankle;
@@ -1450,7 +1494,7 @@ index 8e7c1b6..fbf29bb 100644
                  sk.ankle[j] = ankle;
                  sk.toe[j] = solve_sk.toe[j] + (ankle - solve_sk.ankle[j]);
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.h b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.h
-index bc46335..0bc9b65 100644
+index bc46335..af088e3 100644
 --- a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.h
 +++ b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.h
 @@ -313,6 +313,17 @@ struct FigureSkeleton {
@@ -1509,24 +1553,20 @@ index bc46335..0bc9b65 100644
      // The next advance starts from her state as it is (a start, E, a void cut's return): no blend, the chains hang.
      void reset();
      bool started() const { return ready_; }
-@@ -350,6 +390,16 @@ public:
+@@ -350,6 +390,12 @@ public:
      float breath() const { return breath_now_; }
      float exertion() const { return exert_; }
      const FigureSkeleton& skeleton() const { return sk_; }
-+    // Body stage 1: the pelvis, waist, chest and head frames that go with skeleton() (exact: no derivation needed)
-+    FigureFrames frames() const {
-+        FigureFrames out;
-+        out.pelvis = pelvis_b_;
-+        out.waist = waist_b_;
-+        out.chest = chest_b_;
-+        out.head = head_b_;
-+        out.neck_top = neck_top_;
-+        return out;
-+    }
++    // Body stage 1: the pelvis, waist, chest and head frames that go with skeleton() (the lab's own bases, no
++    // derivation). Each is turned by the least rotation that lays its up along the segment the lab drew (pelvis to
++    // waist, waist to chest, chest to neck, the neck's top to the head): the move layer (pass O) blends the drawn
++    // segments in the picture's plane and turns the bases about the depth axis only, which leaves a base's up up to
++    // 33 degrees off its drawn segment while a move hands back to the solve; its forward and side are kept otherwise.
++    FigureFrames frames() const;
      const FigureFoot& foot(std::int32_t i) const { return feet_[static_cast<std::size_t>(i == 0 ? 0 : 1)]; }
      const FigureChain& braid() const { return braid_; }
      const FigureChain& scarf() const { return scarf_; }
-@@ -658,6 +708,7 @@ private:
+@@ -658,6 +704,7 @@ private:
      bool last_roll_ = false;
      // ---- the result ----
      FigureSkeleton sk_;
@@ -1556,10 +1596,10 @@ index bd4f595..d30e12d 100644
  jury sees the result.
 diff --git a/docs/handoff/reports/body__stage1_PROGRESS.md b/docs/handoff/reports/body__stage1_PROGRESS.md
 new file mode 100644
-index 0000000..fbf181f
+index 0000000..1b2b847
 --- /dev/null
 +++ b/docs/handoff/reports/body__stage1_PROGRESS.md
-@@ -0,0 +1,35 @@
+@@ -0,0 +1,95 @@
 +# The heroine's body, stage 1 — progress (the engineer's foundations, items 1 to 5)
 +
 +Brief: `docs/handoff/briefs/body_stage1_measures_and_bones.md`. Study: `docs/handoff/reports/body__wear_study.md`.
@@ -1595,37 +1635,1067 @@ index 0000000..fbf181f
 +- `measures.py`'s header writer and `--check` (no header any more); the script is kept as a printout of the table.
 +Checked: with the default measures the new build's `figure-measures` over the four records is byte-identical to pass O's
 +(`/tmp/body1/fm_passO_on.txt`), so nothing moved for the default figure.
++
++## Item 1 — the lab's frames, exact (done)
++- `LabFigure::frames()` (st_lab_figure.{h,cpp}): the lab's own `pelvis_b_ / waist_b_ / chest_b_ / head_b_` and `neck_top_`,
++  each turned by the least rotation that lays its up along the segment the lab DREW. Found by the new test: the move
++  layer's hand-back to the solve (`figure_move_out`, showpiece steps 202-205 and 540-546) blends the drawn segments and
++  turns the bases about the depth axis only, which left the chest's up 33 degrees off its drawn chest (cosine 0.839).
++  After the alignment every frame of the showpiece is orthonormal and its up agrees with its drawn segment (cos > 0.99999).
++  Presentation only (the lab never reads it).
++
++## Item 2 — her measures as the figure's measures (done)
++- How the lab carries them: as DATA. `FigureMeasures` (st_lab_figure.h, 13 numbers; defaults = pass O's figure) is set
++  at run time by `FeelLab::set_figure_measures` / `LabFigure::set_measures` from `figure_measures_of(BodyRest)`
++  (st_lab_body.h), which reads them out of the figure's rest file (`pipeline/body/rest_<tag>.json`) - the same file
++  Blender writes and the game's solve reads. feel_tool takes `--body <rest.json>` (dump-breath, figure-measures,
++  dump-bones). The rest file is the one thing to ship to the engine for a figure; the shell's one call
++  (`lab.set_figure_measures(figure_measures_of(rest))` after it has read the file) is the next stage's (the shell is not
++  this stage's).
++- The measures of lale_r2_h1 (from rest_h1.json): thigh 0.3574, shin (lab) 0.3559, ankle 0.1135 (leg = hip height
++  0.8268), hips 0.2010 apart, upper arm 0.2296, forearm 0.2227, pelvis_up 0.1232, waist 0.1548, chest 0.2862, neck
++  0.0843, shoulders 0.3048 apart, 0.1102 below the neck's base, 0.0479 behind the chest's axis.
++  Pass O: thigh 0.46, shin 0.45, ankle 0.08 (leg 0.99), hips 0.17, upper arm 0.28, forearm 0.25, 0.09 / 0.15 / 0.21 /
++  0.09, shoulders 0.34 apart, 0.04 below, 0 behind.
++- Before / after (`/opt/sunturn/venv/bin/python pipeline/body/reach.py`, 2 s): see the table under "Numbers" below.
++
++## Item 3 — the solve's C++ twin (done)
++- `Shell/Demo/st_lab_body.{h,cpp}` (namespace stdemo, portable rules, lint clean): `parse_body_rest`,
++  `figure_measures_of`, `body_frames_derived` (solve.py's lab_frames) and `body_frames_exact` (LabFigure::frames),
++  `body_solve` (solve.py line by line, doubles), `body_delta`, `body_quat`, `body_to_unreal`; plus the skirt's springs
++  (item 4) and the braid (`body_hair_apply`).
++- Tests `native/demo/test_body.cpp` (target body_tests, in `make test` for every configuration): the three reference
++  poses to 1e-4 (positions, rotations, deltas, hand_r in Unreal, drop, shortfalls: worst error ~1e-5), every rotation
++  proper and orthonormal, every length kept, rest in -> rest out (torso and legs exact, arms < 0.2 deg), her measures
++  as the study's table, the lab's frames over the whole showpiece, no lowering with her measures and no shortfall
++  standing, the skirt's springs, the braid, a figure without skirt or braid passed through untouched.
++- `feel_tool dump-bones <record> --from a --to b [--every n] [--body rest.json] [--lab body|passO] [--style on|off]
++  [--frames exact|derived]` in `native/demo/feel_tool_body.cpp`; registration in feel_tool.cpp: one declaration line and
++  one dispatch line (plus `body_arg(lab, argc, argv)` in dump-breath and figure-measures for `--body`). Per step: every
++  bone's world head, world rotation and delta (quaternions w, x, y, z), drop, shortfalls, the skirt's bell, the lab's
++  pelvis / shoulders / hands / grips / ankles / head, the pole as the lab draws it, the lit lamps' lights, the camera.
++  Check: `--lab passO --frames derived` at step 31 gives the study's table (pelvis 53.3449, 0.4186, -0.0118; drop
++  -0.1599; upperarm_l short 0.082).
++
++### Numbers (reach.py: largest lowering and shortfall, metres, step in brackets)
++| where | pass O's measures: drop / legs / arms | her measures: drop / legs / arms |
++|---|---|---|
++| standing, step 31 | -0.160 / 0, 0 / 0.082, 0 | 0.000 / 0, 0 / 0, 0 |
++| strip 1 (116-260) | -0.165 / 0.058, 0.050 / 0.170, 0.176 | 0 / 0, 0 / 0.046, 0.041 |
++| strip 2 (268-556) | -0.207 / 0.270, 0.222 / 0.180, 0.140 | 0 / 0, 0 / 0.055, 0.042 |
++| strip 3 (1196-1580) | -0.160 / 0.060, 0.148 / 0.126, 0.121 | 0 / 0, 0 / 0.018, 0.010 |
++| strip 4 (1716-1900) | -0.164 / 0.036, 0.146 / 0.182, 0.141 | 0 / 0, 0 / 0.048, 0.006 |
++| strip 5 (116-162) | -0.150 / 0.058, 0.050 / 0.125, 0.131 | 0 / 0, 0 / 0.003, 0 |
++| strip 6 (286-380) | -0.207 / 0.270, 0.222 / 0.079, 0.129 | 0 / 0, 0 / 0.017, 0 |
++| strip 7 (1198-1290) | -0.157 / 0.060, 0.094 / 0.114, 0.117 | 0 / 0, 0 / 0.006, 0.003 |
++| strip 8 (1745-1849) | -0.162 / 0.036, 0 / 0.182, 0.141 | 0 / 0, 0 / 0.048, 0.006 |
++| whole record | -0.208 / 0.270, 0.222 / 0.245, 0.176 | 0 / 0, 0 / 0.137, 0.042 |
++What is left (arms only, never standing): (a) her shoulder (FK of her spine, whose five bones bend as the lab's two
++segments do) sits 2-12 cm from the lab's shoulder in crouches and bends (#260 5.7 cm, #545 9-12 cm, #1809 6.6 cm),
++and the clavicles only ride the chest (no shrug); (b) at #1082 the lab's own left grip is 0.605 m from its own
++shoulder, beyond its own arm (0.452): a lab pose, not the body. Both for the animator (item 6) or a clavicle reach in
++the solve (would change solve.py and its reference; not done).
+diff --git a/native/demo/Makefile b/native/demo/Makefile
+index 967d95a..7c2869c 100644
+--- a/native/demo/Makefile
++++ b/native/demo/Makefile
+@@ -48,6 +48,9 @@ FEEL_REPLAY_BREATH := $(DATA)/feel_playthrough_breath_replay.txt
+ BACKDROP := $(REPO)/pipeline/backdrop/gurup/backdrop.json
+ # pass S: the strip's front faces as the street's wall (cozykit/strip.py made the bkd_serit_* cards and this list)
+ STRIP_CARDS := $(REPO)/pipeline/backdrop/serit/lab_cards.json
++# body stage 1: the test body's rest file (its bones, the measures the lab takes) and the solve's reference poses
++BODY_REST := $(REPO)/pipeline/body/rest_h1.json
++BODY_POSES := $(REPO)/pipeline/body/test_poses.json
+ 
+ DEMO_SRC := $(sort $(wildcard $(DEMO_DIR)/*.cpp))
+ CORE_SRC := $(CORE_DIR)/st_math.cpp $(CORE_DIR)/st_str.cpp $(CORE_DIR)/st_json.cpp \
+@@ -121,12 +124,16 @@ $(BUILD)/$(1)/feel_b_tests: $$($(1)_OBJ) $(BUILD)/$(1)/tools/test_feel_b.o $(BUI
+ 	@echo "  LD  [$(1)] feel_b_tests"
+ 	@$$($(1)_CXX) $$($(1)_FLAGS) $$^ $$($(1)_LDFLAGS) -o $$@
+ 
+-$(BUILD)/$(1)/feel_tool: $$($(1)_OBJ) $(BUILD)/$(1)/tools/feel_tool.o $(BUILD)/$(1)/tools/feel_script.o $(BUILD)/$(1)/tools/feel_script_b.o
++$(BUILD)/$(1)/body_tests: $$($(1)_OBJ) $(BUILD)/$(1)/tools/test_body.o
++	@echo "  LD  [$(1)] body_tests"
++	@$$($(1)_CXX) $$($(1)_FLAGS) $$^ $$($(1)_LDFLAGS) -o $$@
++
++$(BUILD)/$(1)/feel_tool: $$($(1)_OBJ) $(BUILD)/$(1)/tools/feel_tool.o $(BUILD)/$(1)/tools/feel_tool_body.o $(BUILD)/$(1)/tools/feel_script.o $(BUILD)/$(1)/tools/feel_script_b.o
+ 	@echo "  LD  [$(1)] feel_tool"
+ 	@$$($(1)_CXX) $$($(1)_FLAGS) $$^ $$($(1)_LDFLAGS) -o $$@
+ 
+ run-$(1): $(BUILD)/$(1)/demo_tests $(BUILD)/$(1)/demo_tool $(BUILD)/$(1)/replay_tests $(BUILD)/$(1)/rumble_tests \
+-          $(BUILD)/$(1)/feel_tests $(BUILD)/$(1)/feel_tool $(BUILD)/$(1)/feel_b_tests
++          $(BUILD)/$(1)/feel_tests $(BUILD)/$(1)/feel_tool $(BUILD)/$(1)/feel_b_tests $(BUILD)/$(1)/body_tests
+ 	@$(BUILD)/$(1)/demo_tests --data $(DATA) > $(BUILD)/$(1)/test.log 2>&1 || \
+ 	  (cat $(BUILD)/$(1)/test.log; echo "*** demo tests FAILED in configuration $(1)"; exit 1)
+ 	@tail -n 1 $(BUILD)/$(1)/test.log | sed 's/^/        [$(1)] /'
+@@ -242,17 +249,29 @@ run-$(1): $(BUILD)/$(1)/demo_tests $(BUILD)/$(1)/demo_tool $(BUILD)/$(1)/replay_
+ 	@cat $(BUILD)/$(1)/figure_measures.txt $(BUILD)/$(1)/figure_measures_off.txt | awk -f pops_ceiling.awk || \
+ 	  (echo "*** pass N: her single-step pops over 6 cm rose above their ceilings in configuration $(1) (pops_ceiling.awk)"; exit 1)
+ 	@echo "        [$(1)] pass N: single-step pops over 6 cm at or under their ceilings in A, B, goal and the showpiece, breath style on and off (pops_ceiling.awk)"
++	@$(BUILD)/$(1)/body_tests --data $(DATA) --rest $(BODY_REST) --poses $(BODY_POSES) > $(BUILD)/$(1)/body_test.log 2>&1 || \
++	  (cat $(BUILD)/$(1)/body_test.log; echo "*** body stage 1 tests FAILED in configuration $(1)"; exit 1)
++	@tail -n 1 $(BUILD)/$(1)/body_test.log | sed 's/^/        [$(1)] /'
++	@for bs in on off; do \
++	  $(BUILD)/$(1)/feel_tool figure-measures --data $(DATA) $(FEEL_REPLAY) $(FEEL_REPLAY_B) $(FEEL_REPLAY_GOAL) $(FEEL_REPLAY_BREATH) --breath-style $$$$bs \
++	    --body $(BODY_REST) > $(BUILD)/$(1)/figure_measures_body_$$$$bs.txt 2>&1 || \
++	    { cat $(BUILD)/$(1)/figure_measures_body_$$$$bs.txt; echo "*** body stage 1: a record did not replay with her measures (breath style $$$$bs) in configuration $(1)"; exit 1; }; \
++	  grep -q "687493cdf1204f21" $(BUILD)/$(1)/figure_measures_body_$$$$bs.txt && grep -q "e8476e68a6db4556" $(BUILD)/$(1)/figure_measures_body_$$$$bs.txt && grep -q "34c1bfed92fb8254" $(BUILD)/$(1)/figure_measures_body_$$$$bs.txt && grep -q "8425b391d40eb753" $(BUILD)/$(1)/figure_measures_body_$$$$bs.txt || \
++	    { echo "*** body stage 1: a record's digest moved with her measures in the lab (breath style $$$$bs) in configuration $(1)"; exit 1; }; \
++	done
++	@echo "        [$(1)] body stage 1: with her measures in the lab (pipeline/body/rest_h1.json) the four records replay to the same four digests, breath style on and off"
+ 
+ -include $$($(1)_OBJ:.o=.d) $(BUILD)/$(1)/tools/test_demo.d $(BUILD)/$(1)/tools/demo_tool.d \
+          $(BUILD)/$(1)/tools/demo_script.d $(BUILD)/$(1)/tools/test_replay.d $(BUILD)/$(1)/tools/test_rumble_page.d \
+          $(BUILD)/$(1)/tools/test_feel_lab.d $(BUILD)/$(1)/tools/feel_script.d $(BUILD)/$(1)/tools/feel_tool.d \
+-         $(BUILD)/$(1)/tools/feel_script_b.d $(BUILD)/$(1)/tools/test_feel_b.d
++         $(BUILD)/$(1)/tools/feel_script_b.d $(BUILD)/$(1)/tools/test_feel_b.d \
++         $(BUILD)/$(1)/tools/test_body.d $(BUILD)/$(1)/tools/feel_tool_body.d
+ endef
+ 
+ $(foreach c,$(CONFIGS),$(eval $(call CONFIG_RULES,$(c))))
+ 
+ all: $(foreach c,$(CONFIGS),$(BUILD)/$(c)/demo_tests $(BUILD)/$(c)/demo_tool $(BUILD)/$(c)/replay_tests $(BUILD)/$(c)/rumble_tests \
+-     $(BUILD)/$(c)/feel_tests $(BUILD)/$(c)/feel_tool $(BUILD)/$(c)/feel_b_tests)
++     $(BUILD)/$(c)/feel_tests $(BUILD)/$(c)/feel_tool $(BUILD)/$(c)/feel_b_tests $(BUILD)/$(c)/body_tests)
+ 
+ lint:
+ 	@python3 $(REPO)/native/lint_core.py $(DEMO_DIR)
+diff --git a/native/demo/feel_tool.cpp b/native/demo/feel_tool.cpp
+index 620a076..6f4a392 100644
+--- a/native/demo/feel_tool.cpp
++++ b/native/demo/feel_tool.cpp
+@@ -73,6 +73,9 @@
+ #include "feel_script_b.h"
+ #include "st_feel_lab.h"
+ 
++// body stage 1 (feel_tool_body.cpp): dump-bones; --body <rest.json> on dump-breath and figure-measures
++int cmd_dump_bones(int argc, char** argv);  bool body_arg(stdemo::FeelLab& lab, int argc, char** argv);
++
+ namespace {
+ 
+ void out(const std::string& s) {
+@@ -1740,6 +1743,7 @@ int cmd_dump_breath(int argc, char** argv) {
+     lab.init(stdemo::default_strip(), st::feel_defaults(), "");
+     lab.set_breath_style(on ? stdemo::LabBreathStyle::On : stdemo::LabBreathStyle::Off);
+     lab.set_breath_camera(false);
++    if (!body_arg(lab, argc, argv)) return 2;
+     stdemo::FeelReplay rp;
+     std::string why;
+     if (!rp.begin(record, lab, 0.0f, why)) {
+@@ -1822,6 +1826,7 @@ int cmd_figure_measures(int argc, char** argv, const std::string& data) {
+         stdemo::FeelLab lab;
+         lab.init(stdemo::default_strip(), st::feel_defaults(), "");
+         lab.set_breath_style(arg_value(argc, argv, "--breath-style", "on") == "off" ? stdemo::LabBreathStyle::Off : stdemo::LabBreathStyle::On);
++        if (!body_arg(lab, argc, argv)) return 2;
+         stdemo::FeelReplay rp;
+         std::string why;
+         if (!rp.begin(record, lab, 0.0f, why)) {
+@@ -2017,6 +2022,7 @@ int main(int argc, char** argv) {
+     if (cmd == "dump-idle") return cmd_dump_idle(argc, argv, data);
+     if (cmd == "figure-measures") return cmd_figure_measures(argc, argv, data);
+     if (cmd == "dump-breath") return cmd_dump_breath(argc, argv);
++    if (cmd == "dump-bones") return cmd_dump_bones(argc, argv);
+     std::fprintf(stderr, "feel_tool: unknown command %s\n", cmd.c_str());
+     return 2;
+ }
+diff --git a/native/demo/feel_tool_body.cpp b/native/demo/feel_tool_body.cpp
+new file mode 100644
+index 0000000..f54ab68
+--- /dev/null
++++ b/native/demo/feel_tool_body.cpp
+@@ -0,0 +1,205 @@
++// feel_tool_body.cpp - body stage 1: the heroine's skinned body in feel_tool (registered in feel_tool.cpp by two lines).
++//
++//   feel_tool dump-bones <record> --from <step> --to <step> [--every n] [--body <rest.json>] [--lab body|passO]
++//                        [--style on|off] [--frames exact|derived]
++//       replays a record exactly as dump-breath does and writes, for every n-th step, every bone of the figure as the
++//       game poses it (st_lab_body.h: the C++ twin of pipeline/body/solve.py): world head, world rotation and change
++//       from rest (quaternions w, x, y, z), the coat skirt from its springs (stepped on every lab step, a freeze
++//       included), a free braid from the lab's braid; plus the pelvis' lowering and each limb's shortfall, the
++//       camera, the pole as the lab draws it and the lights of the lit lamps. --lab passO keeps the lab's own figure
++//       (pass O's measures: the "before" numbers); by default the lab takes the figure's measures from --body.
++//       The Blender strips are driven by this dump only (pipeline/body/pose_cells.py, native/demo/draw_body.py).
++//   --body <rest.json> on dump-breath and figure-measures: the lab's figure takes that figure's measures.
++#include <array>
++#include <cmath>
++#include <cstddef>
++#include <cstdint>
++#include <cstdio>
++#include <cstdlib>
++#include <string>
++#include <string_view>
++#include <vector>
++
++#include "Core/st_body.h"
++#include "Core/st_feel.h"
++#include "Core/st_str.h"
++#include "st_feel_lab.h"
++#include "st_lab_body.h"
++
++namespace {
++
++bool read_text(const std::string& path, std::string& text) {
++    std::FILE* f = std::fopen(path.c_str(), "rb");
++    if (f == nullptr) return false;
++    text.clear();
++    char buf[65536];
++    std::size_t n = 0;
++    while ((n = std::fread(buf, 1, sizeof buf, f)) > 0) text.append(buf, n);
++    std::fclose(f);
++    return true;
++}
++
++std::string arg_of(int argc, char** argv, const char* key, const char* fallback) {
++    for (int i = 2; i + 1 < argc; ++i) {
++        if (std::string_view(argv[i]) == key) return argv[i + 1];
++    }
++    return fallback;
++}
++
++std::string n5(double v) {
++    return st::fmt_num(v, 5);
++}
++
++std::string n5f(float v) {
++    return n5(static_cast<double>(v));
++}
++
++bool load_rest(const std::string& path, stdemo::BodyRest& rest) {
++    std::string text;
++    std::vector<std::string> msgs;
++    if (!read_text(path, text)) {
++        std::fprintf(stderr, "feel_tool: cannot read the figure's rest file %s\n", path.c_str());
++        return false;
++    }
++    if (!stdemo::parse_body_rest(text, rest, msgs)) {
++        for (const std::string& m : msgs) std::fprintf(stderr, "feel_tool: %s: %s\n", path.c_str(), m.c_str());
++        return false;
++    }
++    return true;
++}
++
++}  // namespace
++
++// --body <rest.json> given: the lab's figure takes that figure's measures. False only when the file is broken.
++bool body_arg(stdemo::FeelLab& lab, int argc, char** argv) {
++    const std::string path = arg_of(argc, argv, "--body", "");
++    if (path.empty()) return true;
++    stdemo::BodyRest rest;
++    if (!load_rest(path, rest)) return false;
++    lab.set_figure_measures(stdemo::figure_measures_of(rest));
++    return true;
++}
++
++int cmd_dump_bones(int argc, char** argv) {
++    if (argc < 3) {
++        std::fprintf(stderr, "usage: feel_tool dump-bones <record> --from <step> --to <step> [--every n] [--body <rest.json>] "
++                             "[--lab body|passO] [--style on|off] [--frames exact|derived]\n");
++        return 2;
++    }
++    std::string rtext;
++    stdemo::FeelRecord record;
++    stdemo::ReplayError err;
++    if (!read_text(argv[2], rtext) || !stdemo::parse_feel_record(rtext, record, err)) {
++        std::fprintf(stderr, "feel_tool: could not read the record %s\n", argv[2]);
++        return 2;
++    }
++    const std::string rest_path = arg_of(argc, argv, "--body", "../../pipeline/body/rest_h1.json");
++    stdemo::BodyRest rest;
++    if (!load_rest(rest_path, rest)) return 2;
++    const std::int32_t from = std::atoi(arg_of(argc, argv, "--from", "0").c_str());
++    const std::int32_t to = std::atoi(arg_of(argc, argv, "--to", "0").c_str());
++    const std::int32_t every = st::max_of(std::atoi(arg_of(argc, argv, "--every", "1").c_str()), 1);
++    const bool own = arg_of(argc, argv, "--lab", "body") != "passO";
++    const bool exact = arg_of(argc, argv, "--frames", "exact") != "derived";
++    const bool on = arg_of(argc, argv, "--style", "on") != "off";
++    stdemo::FeelLab lab;
++    lab.init(stdemo::default_strip(), st::feel_defaults(), "");
++    lab.set_breath_style(on ? stdemo::LabBreathStyle::On : stdemo::LabBreathStyle::Off);
++    lab.set_breath_camera(false);
++    if (own) lab.set_figure_measures(stdemo::figure_measures_of(rest));
++    const stdemo::FigureMeasures ms = lab.figure().measures();
++    stdemo::FeelReplay rp;
++    std::string why;
++    if (!rp.begin(record, lab, 0.0f, why)) {
++        std::fprintf(stderr, "feel_tool: replay refused: %s\n", why.c_str());
++        return 1;
++    }
++    std::string s = "{\"body\": \"" + rest_path + "\", \"lab\": \"" + (own ? "body" : "passO") + "\", \"frames_from\": \"" +
++                    (exact ? "exact" : "derived") + "\", \"lab_leg\": " + n5f(ms.leg()) + ", \"lab_ankle\": " + n5f(ms.ankle_h) +
++                    ", \"skirt\": " + (rest.skirt.present ? "true" : "false") + ", \"hair\": " + st::fmt_int(rest.hair.count) + ", \"names\": [";
++    for (std::size_t i = 0; i < rest.bones.size(); ++i) s += std::string(i ? ", " : "") + "\"" + rest.bones[i].name + "\"";
++    s += "], \"frames\": [";
++    bool first = true;
++    std::int32_t step = 0;
++    stdemo::BodyPose pose;
++    stdemo::BodySkirt skirt;
++    const stdemo::BodySkirtTuning tuning;
++    stdemo::LabWorldView wv;
++    const double dt = static_cast<double>(st::body_step_dt);
++    while (!rp.finished()) {
++        rp.step(lab, nullptr);
++        ++step;
++        const stdemo::LabFigure& fig = lab.figure();
++        const stdemo::FigureSkeleton& sk = fig.skeleton();
++        const stdemo::BodyFrames fr = exact ? stdemo::body_frames_exact(sk, fig.frames()) : stdemo::body_frames_derived(sk);
++        stdemo::body_solve(rest, sk, fr, static_cast<double>(ms.leg()), static_cast<double>(ms.ankle_h), pose);
++        const bool air = lab.body().phase == st::BodyPhase::Airborne;
++        const double speed = std::fabs(static_cast<double>(lab.body().vel.x));
++        stdemo::body_skirt_step(rest, tuning, speed, air, dt, skirt, pose);
++        const stdemo::FigureChain& br = fig.braid();
++        std::array<stdemo::BodyV3, stdemo::figure_chain_points> chain = {};
++        for (std::size_t k = 0; k < chain.size(); ++k) {
++            chain[k] = stdemo::BodyV3{static_cast<double>(br.p[k].x), static_cast<double>(br.p[k].y) + pose.drop, static_cast<double>(br.z)};
++        }
++        stdemo::body_hair_apply(rest, chain, br.ready ? stdemo::figure_chain_points : 0, pose);
++        if (step < from || step > to || (step - from) % every != 0) continue;
++        const stdemo::LabCameraView& c = lab.camera();
++        lab.world_view(wv);
++        s += std::string(first ? "\n" : ",\n") + "{\"step\": " + st::fmt_int(step) + ", \"frozen\": " + st::fmt_int(lab.feedback_out().frozen ? 1 : 0) +
++             ", \"air\": " + st::fmt_int(air ? 1 : 0) + ", \"speed\": " + n5(speed) + ", \"cam\": [" + n5f(c.pos.x) + ", " + n5f(c.pos.y) + ", " +
++             n5f(c.pos.z) + ", " + n5f(c.target.x) + ", " + n5f(c.target.y) + ", " + n5f(c.target.z) + ", " + n5f(c.fov_v) + "]";
++        first = false;
++        s += ", \"drop\": " + n5(pose.drop) + ", \"short\": [" + n5(pose.short_leg[0]) + ", " + n5(pose.short_leg[1]) + ", " + n5(pose.short_arm[0]) +
++             ", " + n5(pose.short_arm[1]) + "], \"bell_deg\": " + n5(skirt.bell_deg);
++        auto p3 = [&](st::Vec3 v) { return "[" + n5f(v.x) + ", " + n5f(v.y) + ", " + n5f(v.z) + "]"; };
++        s += ", \"lab\": {\"pelvis\": " + p3(sk.pelvis) + ", \"shoulder\": [" + p3(sk.shoulder[0]) + ", " + p3(sk.shoulder[1]) + "], \"hand\": [" +
++             p3(sk.hand[0]) + ", " + p3(sk.hand[1]) + "], \"grip\": [" + p3(sk.grip[0]) + ", " + p3(sk.grip[1]) + "], \"on_pole\": [" +
++             st::fmt_int(sk.on_pole[0] ? 1 : 0) + ", " + st::fmt_int(sk.on_pole[1] ? 1 : 0) + "], \"ankle\": [" + p3(sk.ankle[0]) + ", " + p3(sk.ankle[1]) +
++             "], \"head\": " + p3(sk.head) + "}";
++        s += ", \"lights\": [";
++        for (std::int32_t k = 0; k < wv.light_count; ++k) {
++            const stdemo::LabLight& l = wv.lights[static_cast<std::size_t>(k)];
++            s += std::string(k ? ", " : "") + "[" + n5f(l.pos.x) + ", " + n5f(l.pos.y) + ", " + n5f(l.pos.z) + ", " + n5f(l.r) + ", " + n5f(l.g) + ", " +
++                 n5f(l.b) + ", " + n5f(l.candela) + ", " + n5f(l.radius) + "]";
++        }
++        // the pole as the lab draws it (pass O: up to four parts along its bow); each end's depth along the skeleton's
++        // pole line (a part's own z is a drawing layer), lowered with her (drop: 0 when the lab has her measures)
++        s += "], \"pole\": [";
++        const stdemo::LabPose& lp = lab.pose();
++        const st::Vec3 pa = sk.pole_foot;
++        const st::Vec3 pb = sk.pole_tip;
++        const float abx = pb.x - pa.x;
++        const float aby = pb.y - pa.y;
++        const float ab2 = st::max_of(abx * abx + aby * aby, 1.0e-9f);
++        bool p0 = true;
++        auto end3 = [&](float x, float y) {
++            float t = ((x - pa.x) * abx + (y - pa.y) * aby) / ab2;
++            t = st::clamp01(t);
++            return "[" + n5f(x) + ", " + n5(static_cast<double>(y) + pose.drop) + ", " + n5f(pa.z + (pb.z - pa.z) * t) + "]";
++        };
++        for (std::int32_t k = 0; k < lp.count; ++k) {
++            const stdemo::LabPart& q = lp.parts[static_cast<std::size_t>(k)];
++            if (q.tint != stdemo::LabTint::Pole || q.shape != stdemo::LabShape::Cylinder) continue;
++            const float r = q.roll_deg * 3.14159265f / 180.0f;
++            s += std::string(p0 ? "" : ", ") + "[" + end3(q.base.x, q.base.y) + ", " +
++                 end3(q.base.x - std::sin(r) * q.size.y, q.base.y + std::cos(r) * q.size.y) + "]";
++            p0 = false;
++        }
++        if (p0) {
++            s += "[" + end3(pa.x, pa.y) + ", " + end3(pb.x, pb.y) + "]";
++        }
++        s += "], \"b\": [";
++        for (std::size_t i = 0; i < rest.bones.size(); ++i) {
++            const stdemo::BodyQuat q = stdemo::body_quat(pose.rot[i]);
++            const stdemo::BodyQuat d = stdemo::body_quat(stdemo::body_delta(rest, pose, static_cast<std::int32_t>(i)));
++            const stdemo::BodyV3 p = pose.pos[i];
++            s += std::string(i ? ", " : "") + "[" + n5(p.x) + ", " + n5(p.y) + ", " + n5(p.z) + ", " + n5(q.w) + ", " + n5(q.x) + ", " + n5(q.y) + ", " +
++                 n5(q.z) + ", " + n5(d.w) + ", " + n5(d.x) + ", " + n5(d.y) + ", " + n5(d.z) + "]";
++        }
++        s += "]}";
++    }
++    const bool ok = rp.finish(lab);
++    s += std::string("\n], \"digest\": \"") + stdemo::replay_hex(stdemo::lab_digest(lab)) + "\", \"replay_ok\": " + (ok ? "true" : "false") + "}\n";
++    std::fwrite(s.data(), 1, s.size(), stdout);
++    return ok ? 0 : 1;
++}
+diff --git a/native/demo/test_body.cpp b/native/demo/test_body.cpp
+new file mode 100644
+index 0000000..7f643f8
+--- /dev/null
++++ b/native/demo/test_body.cpp
+@@ -0,0 +1,612 @@
++// test_body.cpp - body stage 1: the heroine's skinned body (st_lab_body.h) and the lab's frames and measures.
++//
++//   body_tests --data <Content/Sunturn/Data> --rest <pipeline/body/rest_h1.json> --poses <pipeline/body/test_poses.json>
++//
++// - the rest file reads; her measures come out of it as the study's table says (lale_r2_h1 at 1.66 m);
++// - the C++ solve gives pipeline/body/solve.py's three test poses (steps 31, 126, 280 of the showpiece; the
++//   frames derived from the joints, the lab of pass O's measures) to 1e-4: positions, rotations, changes from rest,
++//   one bone in Unreal's axes, the pelvis' lowering and the limbs' shortfalls;
++// - every rotation proper and orthonormal, every bone its rest length; the rest pose in gives the rest pose out;
++// - the lab's frames (LabFigure::frames) are orthonormal and agree with its joints over the whole showpiece; with
++//   her measures in the lab, the solve lowers nothing and no limb falls short when she stands;
++// - the coat skirt's springs: deterministic, lengths kept, out of the thighs, the hem round, a bell with speed, a
++//   figure without a skirt passed through untouched; a free braid aimed along the lab's braid.
++#include <array>
++#include <cmath>
++#include <cstddef>
++#include <cstdint>
++#include <cstdio>
++#include <string>
++#include <string_view>
++#include <vector>
++
++#include "Core/st_body.h"
++#include "Core/st_feel.h"
++#include "Core/st_json.h"
++#include "Core/st_str.h"
++#include "st_feel_lab.h"
++#include "st_lab_body.h"
++
++namespace {
++
++using stdemo::BodyM3;
++using stdemo::BodyPose;
++using stdemo::BodyRest;
++using stdemo::BodyV3;
++
++std::string g_data_dir;
++std::string g_rest_path;
++std::string g_poses_path;
++
++void out(const std::string& s) {
++    std::fwrite(s.data(), 1, s.size(), stdout);
++}
++
++struct Suite {
++    std::int32_t checks = 0;
++    std::int32_t fails = 0;
++    std::string test;
++    void expect(bool ok, const std::string& what) {
++        ++checks;
++        if (!ok) {
++            ++fails;
++            out("  FAIL [" + test + "] " + what + "\n");
++        }
++    }
++};
++
++std::string f6(double v) {
++    return st::fmt_fixed(v, 6);
++}
++
++bool read_file(const std::string& path, std::string& text) {
++    std::FILE* f = std::fopen(path.c_str(), "rb");
++    if (f == nullptr) return false;
++    text.clear();
++    char buf[65536];
++    std::size_t n = 0;
++    while ((n = std::fread(buf, 1, sizeof buf, f)) > 0) text.append(buf, n);
++    std::fclose(f);
++    return true;
++}
++
++bool load_rest(BodyRest& rest) {
++    std::string text;
++    std::vector<std::string> msgs;
++    return read_file(g_rest_path, text) && stdemo::parse_body_rest(text, rest, msgs);
++}
++
++BodyV3 sub(BodyV3 a, BodyV3 b) {
++    return BodyV3{a.x - b.x, a.y - b.y, a.z - b.z};
++}
++
++double len(BodyV3 a) {
++    return std::sqrt(a.x * a.x + a.y * a.y + a.z * a.z);
++}
++
++double angle_deg(const BodyM3& a) {   // the angle of a rotation
++    const double c = (a.m[0] + a.m[4] + a.m[8] - 1.0) * 0.5;
++    return std::acos(c > 1.0 ? 1.0 : (c < -1.0 ? -1.0 : c)) * 180.0 / 3.14159265358979323846;
++}
++
++st::Vec3 v3f(const st::json::Value& v) {
++    return st::Vec3{v.at(0).as_float(0.0f), v.at(1).as_float(0.0f), v.at(2).as_float(0.0f)};
++}
++
++BodyV3 v3d(const st::json::Value& v) {
++    return BodyV3{v.at(0).as_double(0.0), v.at(1).as_double(0.0), v.at(2).as_double(0.0)};
++}
++
++// every rotation proper and orthonormal, every bone (but the root's child) its rest length
++void check_pose(Suite& s, const BodyRest& rest, const BodyPose& pose, const std::string& what) {
++    double worst_o = 0.0;
++    double worst_l = 0.0;
++    for (std::size_t i = 0; i < rest.bones.size(); ++i) {
++        const BodyM3 rr = stdemo::body_mul(pose.rot[i], stdemo::body_transpose(pose.rot[i]));
++        const BodyM3 id;
++        for (std::size_t k = 0; k < 9; ++k) worst_o = std::fmax(worst_o, std::fabs(rr.m[k] - id.m[k]));
++        worst_o = std::fmax(worst_o, std::fabs(stdemo::body_det(pose.rot[i]) - 1.0));
++        const std::int32_t p = rest.bones[i].parent;
++        if (p > 0) {
++            const std::size_t pi = static_cast<std::size_t>(p);
++            const double l0 = len(sub(rest.bones[i].head, rest.bones[pi].head));
++            const double l1 = len(sub(pose.pos[i], pose.pos[pi]));
++            worst_l = std::fmax(worst_l, std::fabs(l0 - l1));
++        }
++    }
++    s.expect(worst_o < 1.0e-9, what + ": every rotation proper and orthonormal (worst " + f6(worst_o) + ")");
++    s.expect(worst_l < 1.0e-9, what + ": every bone keeps its rest length (worst " + f6(worst_l) + " m)");
++}
++
++void test_rest_and_measures(Suite& s) {
++    BodyRest rest;
++    std::string text;
++    std::vector<std::string> msgs;
++    s.expect(read_file(g_rest_path, text), "the rest file is readable: " + g_rest_path);
++    s.expect(stdemo::parse_body_rest(text, rest, msgs), "the rest file reads " + (msgs.empty() ? std::string() : msgs[0]));
++    s.expect(rest.bones.size() >= 80, "her 80 bones (and her extras) are there");
++    const stdemo::FigureMeasures m = stdemo::figure_measures_of(rest);
++    // the study's table (lale_r2_h1 at 1.66 m): thigh 0.357, ankle 0.113, hip joints 0.827, upper arm 0.229, forearm
++    // 0.222 (her shorter right side), hips 0.20 apart, shoulders 0.305 apart
++    auto near = [&](float v, double want, double tol, const char* what) {
++        s.expect(std::fabs(static_cast<double>(v) - want) < tol, std::string(what) + " " + f6(static_cast<double>(v)) + " (want " + f6(want) + ")");
++    };
++    near(m.thigh_len, 0.357, 0.001, "thigh");
++    near(m.ankle_h, 0.1135, 0.001, "ankle");
++    near(m.leg(), 0.8268, 0.0005, "the straight leg = her hip height");
++    near(m.upper_arm_len, 0.2296, 0.001, "upper arm");
++    near(m.forearm_len, 0.2227, 0.001, "forearm");
++    near(m.hip_half * 2.0f, 0.201, 0.002, "hips apart");
++    near(m.shoulder_half * 2.0f, 0.305, 0.002, "shoulders apart");
++    s.expect(std::fabs(static_cast<double>(m.leg()) - rest.hip_h) < 1.0e-6, "the lab's leg is exactly her rest hip height");
++    // a broken file is refused with a message
++    BodyRest bad;
++    std::vector<std::string> m2;
++    s.expect(!stdemo::parse_body_rest("{\"bones\": []}", bad, m2) && !m2.empty(), "a rest file without bones is refused");
++    const stdemo::FigureMeasures pass_o;
++    s.expect(std::fabs(static_cast<double>(pass_o.leg()) - 0.99) < 1.0e-6 && std::fabs(static_cast<double>(pass_o.leg_scale()) - 1.0) < 1.0e-6,
++             "the default figure is pass O's (a leg of 0.99 m, leg_scale 1)");
++}
++
++// solve.py's three test poses to 1e-4
++void test_reference_poses(Suite& s) {
++    BodyRest rest;
++    s.expect(load_rest(rest), "the rest file reads");
++    std::string text;
++    s.expect(read_file(g_poses_path, text), "test_poses.json is readable: " + g_poses_path);
++    st::json::Value root;
++    st::json::ParseError pe;
++    s.expect(st::json::parse(text, root, pe), "test_poses.json parses");
++    const st::json::Value* poses = root.find("poses");
++    s.expect(poses != nullptr && poses->size() == 3, "three test poses");
++    if (poses == nullptr || rest.bones.empty()) return;
++    for (std::size_t pi = 0; pi < poses->size(); ++pi) {
++        const st::json::Value& p = poses->at(pi);
++        const st::json::Value& lab = *p.find("lab");
++        const st::json::Value& ex = *p.find("expect");
++        const std::string step = st::fmt_int(static_cast<std::int64_t>(p.find("step")->as_double(0.0)));
++        stdemo::FigureSkeleton sk;
++        sk.pelvis = v3f(*lab.find("pelvis"));
++        sk.waist = v3f(*lab.find("waist"));
++        sk.chest = v3f(*lab.find("chest"));
++        sk.neck = v3f(*lab.find("neck"));
++        sk.head = v3f(*lab.find("head"));
++        for (std::size_t k = 0; k < 2; ++k) {
++            sk.hip[k] = v3f(lab.find("hip")->at(k));
++            sk.knee[k] = v3f(lab.find("knee")->at(k));
++            sk.ankle[k] = v3f(lab.find("ankle")->at(k));
++            sk.toe[k] = v3f(lab.find("toe")->at(k));
++            sk.shoulder[k] = v3f(lab.find("shoulder")->at(k));
++            sk.elbow[k] = v3f(lab.find("elbow")->at(k));
++            sk.hand[k] = v3f(lab.find("hand")->at(k));
++            sk.grip[k] = v3f(lab.find("grip")->at(k));
++            sk.on_pole[k] = lab.find("on_pole")->at(k).as_bool(false);
++        }
++        sk.pole_foot = v3f(*lab.find("pole_foot"));
++        sk.pole_tip = v3f(*lab.find("pole_tip"));
++        sk.head_yaw = lab.find("head_yaw")->as_float(0.0f);
++        sk.hip_height = lab.find("hip_height")->as_float(0.0f);
++        // (the reference was made from these numbers as floats in Python: the floats here carry them to 1e-7)
++        BodyPose pose;
++        stdemo::body_solve(rest, sk, stdemo::body_frames_derived(sk), 0.99, 0.08, pose);
++        check_pose(s, rest, pose, "step " + step);
++        double worst = 0.0;
++        std::string worst_at;
++        for (std::size_t m = 0; m < ex.size(); ++m) {
++            const st::json::Member& mb = ex.member(m);
++            if (mb.key == "drop" || mb.key == "short" || mb.key == "hand_r_unreal") continue;
++            const std::int32_t bi = stdemo::body_bone(rest, mb.key);
++            s.expect(bi >= 0, "bone " + mb.key);
++            if (bi < 0) continue;
++            const std::size_t b = static_cast<std::size_t>(bi);
++            const BodyV3 want_p = v3d(*mb.value.find("pos"));
++            const stdemo::BodyQuat q = stdemo::body_quat(pose.rot[b]);
++            const stdemo::BodyQuat d = stdemo::body_quat(stdemo::body_delta(rest, pose, bi));
++            const st::json::Value& wq = *mb.value.find("quat_wxyz");
++            const st::json::Value& wd = *mb.value.find("delta_wxyz");
++            const std::array<double, 11> got = {pose.pos[b].x, pose.pos[b].y, pose.pos[b].z, q.w, q.x, q.y, q.z, d.w, d.x, d.y, d.z};
++            const std::array<double, 11> want = {want_p.x, want_p.y, want_p.z, wq.at(0).as_double(0.0), wq.at(1).as_double(0.0), wq.at(2).as_double(0.0),
++                                                 wq.at(3).as_double(0.0), wd.at(0).as_double(0.0), wd.at(1).as_double(0.0), wd.at(2).as_double(0.0),
++                                                 wd.at(3).as_double(0.0)};
++            for (std::size_t k = 0; k < 11; ++k) {
++                const double e = std::fabs(got[k] - want[k]);
++                if (e > worst) {
++                    worst = e;
++                    worst_at = mb.key;
++                }
++            }
++        }
++        s.expect(worst < 1.0e-4, "step " + step + ": every checked bone as solve.py has it to 1e-4 (worst " + f6(worst) + " at " + worst_at + ")");
++        // one bone in Unreal's axes
++        const std::int32_t hr = stdemo::body_bone(rest, "hand_r");
++        BodyV3 pu;
++        BodyM3 ru;
++        stdemo::body_to_unreal(pose.pos[static_cast<std::size_t>(hr)], stdemo::body_delta(rest, pose, hr), pu, ru);
++        const stdemo::BodyQuat qu = stdemo::body_quat(ru);
++        const st::json::Value& hu = *ex.find("hand_r_unreal");
++        const BodyV3 wpu = v3d(*hu.find("pos_cm"));
++        const st::json::Value& wqu = *hu.find("delta_wxyz");
++        s.expect(len(sub(pu, wpu)) < 1.0e-2 && std::fabs(qu.w - wqu.at(0).as_double(0.0)) < 1.0e-4 && std::fabs(qu.x - wqu.at(1).as_double(0.0)) < 1.0e-4 &&
++                     std::fabs(qu.y - wqu.at(2).as_double(0.0)) < 1.0e-4 && std::fabs(qu.z - wqu.at(3).as_double(0.0)) < 1.0e-4,
++                 "step " + step + ": hand_r in Unreal's axes as solve.py has it");
++        s.expect(std::fabs(pose.drop - ex.find("drop")->as_double(0.0)) < 1.0e-4, "step " + step + ": the pelvis' lowering " + f6(pose.drop));
++        const st::json::Value& sh = *ex.find("short");
++        const double want_short[4] = {sh.find("thigh_l")->as_double(0.0), sh.find("thigh_r")->as_double(0.0), sh.find("upperarm_l")->as_double(0.0),
++                                      sh.find("upperarm_r")->as_double(0.0)};
++        const double got_short[4] = {pose.short_leg[0], pose.short_leg[1], pose.short_arm[0], pose.short_arm[1]};
++        bool ok = true;
++        for (std::size_t k = 0; k < 4; ++k) ok = ok && std::fabs(want_short[k] - got_short[k]) < 1.0e-4;
++        s.expect(ok, "step " + step + ": the limbs' shortfalls as solve.py has them");
++    }
++}
++
++// the figure's own rest joints as a lab skeleton (her measures, upright frames): the rest comes back
++void test_rest_in_rest_out(Suite& s) {
++    BodyRest rest;
++    s.expect(load_rest(rest), "the rest file reads");
++    if (rest.bones.empty()) return;
++    auto hd = [&](const char* n) {
++        const BodyV3 h = rest.bones[static_cast<std::size_t>(stdemo::body_bone(rest, n))].head;
++        return st::Vec3{static_cast<float>(h.x), static_cast<float>(h.y), static_cast<float>(h.z)};
++    };
++    stdemo::FigureSkeleton sk;
++    sk.pelvis = st::Vec3{static_cast<float>(rest.hip_mid.x), static_cast<float>(rest.hip_mid.y), static_cast<float>(rest.hip_mid.z)};
++    sk.waist = hd("spine_01");
++    sk.chest = hd("spine_04");
++    sk.neck = hd("neck_01");
++    sk.head = hd("head");
++    const char* sfx[2] = {"_l", "_r"};
++    for (std::size_t k = 0; k < 2; ++k) {
++        const std::string x = sfx[k];
++        sk.hip[k] = hd(("thigh" + x).c_str());
++        sk.knee[k] = hd(("calf" + x).c_str());
++        sk.ankle[k] = hd(("foot" + x).c_str());
++        sk.toe[k] = hd(("ball" + x).c_str());
++        sk.shoulder[k] = hd(("upperarm" + x).c_str());
++        sk.elbow[k] = hd(("lowerarm" + x).c_str());
++        sk.hand[k] = hd(("hand" + x).c_str());
++        sk.grip[k] = sk.hand[k];
++    }
++    sk.hip_height = static_cast<float>(rest.hip_h);
++    stdemo::BodyFrames fr;
++    for (std::size_t k = 0; k < 5; ++k) {
++        fr.aim[k] = BodyV3{0.0, 1.0, 0.0};
++        fr.hint[k] = BodyV3{1.0, 0.0, 0.0};
++    }
++    BodyPose pose;
++    stdemo::body_solve(rest, sk, fr, rest.hip_h, rest.ankle_h, pose);
++    check_pose(s, rest, pose, "rest");
++    s.expect(std::fabs(pose.drop) < 1.0e-9, "rest: nothing lowered");
++    double worst_torso = 0.0;
++    double worst_limb = 0.0;
++    double worst_p = 0.0;
++    for (const char* n : {"pelvis", "spine_03", "spine_05", "neck_02", "head", "thigh_l", "calf_l", "foot_l", "thigh_r", "calf_r", "foot_r"}) {
++        const std::int32_t b = stdemo::body_bone(rest, n);
++        worst_torso = std::fmax(worst_torso, angle_deg(stdemo::body_delta(rest, pose, b)));
++        worst_p = std::fmax(worst_p, len(sub(pose.pos[static_cast<std::size_t>(b)], rest.bones[static_cast<std::size_t>(b)].head)));
++    }
++    for (const char* n : {"upperarm_l", "lowerarm_l", "hand_l", "upperarm_r", "lowerarm_r", "hand_r"}) {
++        worst_limb = std::fmax(worst_limb, angle_deg(stdemo::body_delta(rest, pose, stdemo::body_bone(rest, n))));
++    }
++    s.expect(worst_torso < 0.01, "rest in, rest out: the torso and the legs turned " + f6(worst_torso) + " deg");
++    s.expect(worst_p < 1.0e-5, "rest in, rest out: the torso's and the legs' joints where they rest (" + f6(worst_p) + " m)");
++    s.expect(worst_limb < 0.2, "rest in, rest out: the arms within 0.2 deg (" + f6(worst_limb) + ")");
++    s.expect(pose.short_leg[0] < 1.0e-6 && pose.short_leg[1] < 1.0e-6 && pose.short_arm[0] < 1.0e-6 && pose.short_arm[1] < 1.0e-6,
++             "rest: every limb reaches");
++}
++
++bool unit_basis(const std::array<st::Vec3, 3>& b) {
++    auto d = [](st::Vec3 a, st::Vec3 c) { return static_cast<double>(a.x * c.x + a.y * c.y + a.z * c.z); };
++    return std::fabs(d(b[0], b[0]) - 1.0) < 1.0e-3 && std::fabs(d(b[1], b[1]) - 1.0) < 1.0e-3 && std::fabs(d(b[2], b[2]) - 1.0) < 1.0e-3 &&
++           std::fabs(d(b[0], b[1])) < 1.0e-3 && std::fabs(d(b[0], b[2])) < 1.0e-3 && std::fabs(d(b[1], b[2])) < 1.0e-3;
++}
++
++// the showpiece replayed with her measures in the lab: frames exact and sound, no lowering, standing reaches
++void test_lab_frames_and_her_measures(Suite& s) {
++    BodyRest rest;
++    s.expect(load_rest(rest), "the rest file reads");
++    std::string rtext;
++    stdemo::FeelRecord record;
++    stdemo::ReplayError err;
++    s.expect(!g_data_dir.empty() && read_file(g_data_dir + "/feel_playthrough_breath_replay.txt", rtext) && stdemo::parse_feel_record(rtext, record, err),
++             "the showpiece record reads");
++    if (rest.bones.empty() || record.runs.empty()) return;
++    for (std::int32_t pass = 0; pass < 2; ++pass) {
++        stdemo::FeelLab lab;
++        lab.init(stdemo::default_strip(), st::feel_defaults(), "");
++        lab.set_breath_style(stdemo::LabBreathStyle::On);
++        if (pass == 1) lab.set_figure_measures(stdemo::figure_measures_of(rest));
++        const stdemo::FigureMeasures ms = lab.figure().measures();
++        stdemo::FeelReplay rp;
++        std::string why;
++        s.expect(rp.begin(record, lab, 0.0f, why), "the replay begins " + why);
++        std::int32_t step = 0;
++        std::int32_t bad_basis = 0;
++        double worst_up = 1.0;
++        double worst_drop = 0.0;
++        double stand_short = 0.0;
++        std::int32_t stand_steps = 0;
++        BodyPose pose;
++        while (!rp.finished()) {
++            rp.step(lab, nullptr);
++            ++step;
++            const stdemo::LabFigure& fig = lab.figure();
++            if (!fig.started()) continue;
++            const stdemo::FigureFrames fr = fig.frames();
++            const stdemo::FigureSkeleton& sk = fig.skeleton();
++            if (!unit_basis(fr.pelvis) || !unit_basis(fr.waist) || !unit_basis(fr.chest) || !unit_basis(fr.head)) ++bad_basis;
++            // the chest's up agrees with its joints (the thoracic joint to the neck's base)
++            const st::Vec3 cn = st::normalized(sk.neck - sk.chest);
++            worst_up = std::fmin(worst_up, static_cast<double>(st::dot(cn, fr.chest[1])));
++            stdemo::body_solve(rest, sk, stdemo::body_frames_exact(sk, fr), static_cast<double>(ms.leg()), static_cast<double>(ms.ankle_h), pose);
++            worst_drop = std::fmax(worst_drop, std::fabs(pose.drop));
++            if (fig.rest_steps() > 60) {
++                ++stand_steps;
++                for (std::size_t k = 0; k < 2; ++k) stand_short = std::fmax(stand_short, std::fmax(pose.short_leg[k], pose.short_arm[k]));
++            }
++        }
++        s.expect(rp.finish(lab), "the showpiece replays to its digest with " + std::string(pass == 0 ? "pass O's" : "her") + " measures");
++        s.expect(bad_basis == 0, "every frame of the lab is orthonormal (" + st::fmt_int(bad_basis) + " steps not)");
++        s.expect(worst_up > 0.99999, "the chest's frame agrees with its joints (worst cosine " + f6(worst_up) + ")");
++        if (pass == 1) {
++            s.expect(worst_drop < 1.0e-6, "with her measures in the lab the solve never lowers her pelvis (" + f6(worst_drop) + " m)");
++            s.expect(stand_steps > 50 && stand_short < 1.0e-3,
++                     "with her measures, standing (" + st::fmt_int(stand_steps) + " steps) no limb falls short (" + f6(stand_short) + " m)");
++        } else {
++            s.expect(worst_drop > 0.1, "with pass O's measures the solve lowers her pelvis (" + f6(worst_drop) + " m: the study's P1)");
++        }
++    }
++}
++
++// a skirt of eight chains round her hips, made here so that the springs are tested whatever the figure file holds
++void add_test_skirt(BodyRest& rest) {
++    const std::int32_t pel = rest.pelvis;
++    for (std::size_t c = 0; c < 8; ++c) {
++        const double a = static_cast<double>(c) * 45.0;
++        const double ar = a * 3.14159265358979323846 / 180.0;
++        const BodyV3 rad{std::cos(ar), 0.0, std::sin(ar)};
++        rest.skirt.angle_deg[c] = a;
++        for (std::size_t j = 0; j < 4; ++j) {
++            const double drop = 0.16 * static_cast<double>(j);
++            const double r = 0.15 + 0.03 * static_cast<double>(j);
++            rest.skirt.point[c][j] = BodyV3{rest.hip_mid.x + rad.x * r, rest.hip_mid.y + 0.05 - drop, rest.hip_mid.z + rad.z * r};
++        }
++        for (std::size_t j = 0; j < 3; ++j) {
++            stdemo::BodyBone b;
++            b.name = "skirt_" + st::fmt_int(static_cast<std::int64_t>(c)) + "_" + st::fmt_int(static_cast<std::int64_t>(j + 1));
++            b.parent = j == 0 ? pel : static_cast<std::int32_t>(rest.bones.size()) - 1;
++            b.head = rest.skirt.point[c][j];
++            b.rot = stdemo::body_frame(sub(rest.skirt.point[c][j + 1], rest.skirt.point[c][j]), BodyV3{-rad.z, 0.0, rad.x});
++            rest.skirt.bone[c][j] = static_cast<std::int32_t>(rest.bones.size());
++            rest.bones.push_back(b);
++        }
++    }
++    rest.skirt.present = true;
++}
++
++// her rest skeleton, moved by dx and with the hips bent so (a stand-in for the lab in the springs' tests)
++stdemo::FigureSkeleton stand_at(const BodyRest& rest, double dx) {
++    stdemo::FigureSkeleton sk;
++    auto hd = [&](const char* n) {
++        const BodyV3 h = rest.bones[static_cast<std::size_t>(stdemo::body_bone(rest, n))].head;
++        return st::Vec3{static_cast<float>(h.x + dx), static_cast<float>(h.y), static_cast<float>(h.z)};
++    };
++    sk.pelvis = st::Vec3{static_cast<float>(rest.hip_mid.x + dx), static_cast<float>(rest.hip_mid.y), static_cast<float>(rest.hip_mid.z)};
++    sk.waist = hd("spine_01");
++    sk.chest = hd("spine_04");
++    sk.neck = hd("neck_01");
++    sk.head = hd("head");
++    const char* sfx[2] = {"_l", "_r"};
++    for (std::size_t k = 0; k < 2; ++k) {
++        const std::string x = sfx[k];
++        sk.hip[k] = hd(("thigh" + x).c_str());
++        sk.knee[k] = hd(("calf" + x).c_str());
++        sk.ankle[k] = hd(("foot" + x).c_str());
++        sk.toe[k] = hd(("ball" + x).c_str());
++        sk.shoulder[k] = hd(("upperarm" + x).c_str());
++        sk.elbow[k] = hd(("lowerarm" + x).c_str());
++        sk.hand[k] = hd(("hand" + x).c_str());
++        sk.grip[k] = sk.hand[k];
++    }
++    sk.hip_height = static_cast<float>(rest.hip_h);
++    return sk;
++}
++
++stdemo::BodyFrames upright() {
++    stdemo::BodyFrames fr;
++    for (std::size_t k = 0; k < 5; ++k) {
++        fr.aim[k] = BodyV3{0.0, 1.0, 0.0};
++        fr.hint[k] = BodyV3{1.0, 0.0, 0.0};
++    }
++    return fr;
++}
++
++void test_skirt_springs(Suite& s) {
++    BodyRest rest;
++    s.expect(load_rest(rest), "the rest file reads");
++    if (rest.bones.empty()) return;
++    // a figure without a skirt passes through untouched
++    {
++        BodyRest plain = rest;
++        plain.skirt = stdemo::BodySkirtRest{};
++        plain.hair = stdemo::BodyHairRest{};
++        BodyPose a;
++        stdemo::body_solve(plain, stand_at(plain, 0.0), upright(), plain.hip_h, plain.ankle_h, a);
++        BodyPose b = a;
++        stdemo::BodySkirt st;
++        stdemo::body_skirt_step(plain, stdemo::BodySkirtTuning{}, 3.0, true, 1.0 / 120.0, st, b);
++        bool same = true;
++        for (std::size_t i = 0; i < a.pos.size(); ++i) {
++            same = same && len(sub(a.pos[i], b.pos[i])) == 0.0;
++            for (std::size_t k = 0; k < 9; ++k) same = same && a.rot[i].m[k] == b.rot[i].m[k];
++        }
++        s.expect(same && !st.ready, "a figure without a skirt passes through the skirt's springs untouched");
++    }
++    if (!rest.skirt.present) add_test_skirt(rest);
++    const stdemo::BodySkirtTuning tun;
++    const double dt = static_cast<double>(st::body_step_dt);
++    // 2 s standing, then a run at 4.8 m/s for 1.5 s, then a stop: twice (determinism)
++    auto run = [&](std::vector<double>& trace, double& bell_stand, double& bell_run, double& open_stand, double& open_run, double& worst_in,
++                   double& worst_ring, double& worst_len) {
++        stdemo::BodySkirt st;
++        BodyPose pose;
++        double x = 0.0;
++        double v = 0.0;
++        worst_in = 1.0;
++        worst_ring = 0.0;
++        worst_len = 0.0;
++        for (std::int32_t i = 0; i < 600; ++i) {
++            const double want = i >= 240 && i < 420 ? 4.8 : 0.0;
++            v += (want - v) * 0.05;
++            x += v * dt;
++            stdemo::body_solve(rest, stand_at(rest, x), upright(), rest.hip_h, rest.ankle_h, pose);
++            stdemo::body_skirt_step(rest, tun, v, false, dt, st, pose);
++            // how far the hem stands out from her hips' axis, on average
++            double open = 0.0;
++            for (std::size_t c = 0; c < 8; ++c) {
++                const BodyV3 h = st.x[c][3];
++                open += std::sqrt((h.x - rest.hip_mid.x - x) * (h.x - rest.hip_mid.x - x) + (h.z - rest.hip_mid.z) * (h.z - rest.hip_mid.z)) / 8.0;
++                for (std::size_t j = 1; j <= 3; ++j) {
++                    trace.push_back(st.x[c][j].x);
++                    trace.push_back(st.x[c][j].y);
++                    trace.push_back(st.x[c][j].z);
++                    worst_len = std::fmax(worst_len, std::fabs(len(sub(st.x[c][j], st.x[c][j - 1])) -
++                                                               len(sub(rest.skirt.point[c][j], rest.skirt.point[c][j - 1]))));
++                    // out of the thighs
++                    for (std::size_t k = 0; k < 2; ++k) {
++                        const BodyV3 a = pose.pos[static_cast<std::size_t>(rest.leg[k].a)];
++                        const BodyV3 b = pose.pos[static_cast<std::size_t>(rest.leg[k].b)];
++                        const BodyV3 ab = sub(b, a);
++                        double t = (sub(st.x[c][j], a).x * ab.x + sub(st.x[c][j], a).y * ab.y + sub(st.x[c][j], a).z * ab.z) / (len(ab) * len(ab));
++                        t = t < 0.0 ? 0.0 : (t > 1.0 ? 1.0 : t);
++                        const BodyV3 q{a.x + ab.x * t, a.y + ab.y * t, a.z + ab.z * t};
++                        worst_in = std::fmin(worst_in, len(sub(st.x[c][j], q)) / (rest.skirt.thigh_radius + tun.thigh_margin));
++                    }
++                }
++            }
++            worst_ring = std::fmax(worst_ring, st.ring_worst);
++            if (i == 230) {
++                bell_stand = st.bell_deg;
++                open_stand = open;
++            }
++            if (i == 410) {
++                bell_run = st.bell_deg;
++                open_run = open;
++            }
++        }
++        // the skirt's bones are proper rotations of their own length
++        check_pose(s, rest, pose, "the skirt");
++    };
++    std::vector<double> t1;
++    std::vector<double> t2;
++    double bs = 0.0;
++    double br = 0.0;
++    double os = 0.0;
++    double orun = 0.0;
++    double win = 0.0;
++    double wring = 0.0;
++    double wlen = 0.0;
++    run(t1, bs, br, os, orun, win, wring, wlen);
++    double bs2 = 0.0;
++    double br2 = 0.0;
++    double os2 = 0.0;
++    double or2 = 0.0;
++    double w2 = 0.0;
++    double r2 = 0.0;
++    double l2 = 0.0;
++    run(t2, bs2, br2, os2, or2, w2, r2, l2);
++    s.expect(t1 == t2, "the skirt's springs are deterministic (the same steps twice, the same numbers)");
++    s.expect(std::fabs(bs - tun.bell_rest_deg) < 0.5 && std::fabs(br - (tun.bell_rest_deg + tun.bell_run_deg)) < 1.0,
++             "the bell: " + f6(bs) + " deg standing, " + f6(br) + " deg at a run");
++    s.expect(orun > os + 0.02, "at a run the hem stands further out (" + f6(os) + " -> " + f6(orun) + " m)");
++    s.expect(wlen < 1.0e-6, "the skirt's bones keep their lengths (" + f6(wlen) + ")");
++    s.expect(win > 0.97, "nothing of the skirt inside her thighs (closest " + f6(win) + " of the radius)");
++    s.expect(wring < tun.ring_slack + 0.05, "the hem stays one bell: neighbours within their slack of the bell's spacing (worst " + f6(wring) + ")");
++}
++
++void test_hair_chain(Suite& s) {
++    BodyRest rest;
++    s.expect(load_rest(rest), "the rest file reads");
++    if (rest.bones.empty()) return;
++    // a braid of four bones hanging from the head down her back (made here: lale_r2_h1 has a bun, no free hair)
++    const std::int32_t head = stdemo::body_bone(rest, "head");
++    const BodyV3 h0 = rest.bones[static_cast<std::size_t>(head)].head;
++    BodyRest br = rest;
++    for (std::int32_t k = 0; k < 4; ++k) {
++        stdemo::BodyBone b;
++        b.name = "braid_0" + st::fmt_int(k + 1);
++        b.parent = k == 0 ? head : static_cast<std::int32_t>(br.bones.size()) - 1;
++        b.head = BodyV3{h0.x - 0.08, h0.y - 0.05 - 0.1 * static_cast<double>(k), h0.z};
++        b.rot = stdemo::body_frame(BodyV3{0.0, -1.0, 0.0}, BodyV3{1.0, 0.0, 0.0});
++        br.hair.bone[static_cast<std::size_t>(k)] = static_cast<std::int32_t>(br.bones.size());
++        br.bones.push_back(b);
++    }
++    br.hair.count = 4;
++    BodyPose pose;
++    stdemo::body_solve(br, stand_at(br, 0.0), upright(), br.hip_h, br.ankle_h, pose);
++    std::array<BodyV3, stdemo::figure_chain_points> chain = {};
++    for (std::size_t k = 0; k < chain.size(); ++k) {   // the lab's braid thrown back and up, as in a run
++        chain[k] = BodyV3{h0.x - 0.08 - 0.09 * static_cast<double>(k), h0.y - 0.05 - 0.04 * static_cast<double>(k), h0.z};
++    }
++    stdemo::body_hair_apply(br, chain, stdemo::figure_chain_points, pose);
++    check_pose(s, br, pose, "the braid");
++    double worst = 1.0;
++    for (std::int32_t k = 0; k < 4; ++k) {
++        const std::size_t b = static_cast<std::size_t>(br.hair.bone[static_cast<std::size_t>(k)]);
++        const BodyV3 y{pose.rot[b].m[1], pose.rot[b].m[4], pose.rot[b].m[7]};
++        const BodyV3 seg = sub(chain[static_cast<std::size_t>(k + 1)], chain[static_cast<std::size_t>(k)]);
++        worst = std::fmin(worst, (y.x * seg.x + y.y * seg.y + y.z * seg.z) / len(seg));
++    }
++    s.expect(worst > 0.9999, "each braid bone lies along its segment of the lab's braid (worst cosine " + f6(worst) + ")");
++    BodyPose plain;
++    stdemo::body_solve(rest, stand_at(rest, 0.0), upright(), rest.hip_h, rest.ankle_h, plain);
++    BodyPose b2 = plain;
++    stdemo::body_hair_apply(rest, chain, stdemo::figure_chain_points, b2);
++    bool same = true;
++    for (std::size_t i = 0; i < plain.pos.size(); ++i) same = same && len(sub(plain.pos[i], b2.pos[i])) == 0.0;
++    s.expect(rest.hair.count > 0 || same, "a figure without free hair passes through untouched");
++}
++
++struct Test {
++    const char* name;
++    void (*fn)(Suite&);
++};
++
++}  // namespace
++
++int main(int argc, char** argv) {
++    std::string filter;
++    for (int i = 1; i < argc; ++i) {
++        const std::string_view a(argv[i]);
++        if (a == "--data" && i + 1 < argc) {
++            g_data_dir = argv[++i];
++        } else if (a == "--rest" && i + 1 < argc) {
++            g_rest_path = argv[++i];
++        } else if (a == "--poses" && i + 1 < argc) {
++            g_poses_path = argv[++i];
++        } else {
++            filter = std::string(a);
++        }
++    }
++    const Test tests[] = {
++        {"rest_and_measures", test_rest_and_measures},
++        {"reference_poses", test_reference_poses},
++        {"rest_in_rest_out", test_rest_in_rest_out},
++        {"lab_frames_and_her_measures", test_lab_frames_and_her_measures},
++        {"skirt_springs", test_skirt_springs},
++        {"hair_chain", test_hair_chain},
++    };
++    Suite s;
++    std::int32_t run = 0;
++    for (const Test& t : tests) {
++        if (!filter.empty() && std::string_view(t.name).find(filter) == std::string_view::npos) continue;
++        s.test = t.name;
++        const std::int32_t before = s.fails;
++        t.fn(s);
++        out(std::string(s.fails == before ? "  ok   " : "  FAIL ") + t.name + "\n");
++        ++run;
++    }
++    out(std::string("body ") + (s.fails == 0 ? "PASS" : "FAIL") + ": " + st::fmt_int(run) + " tests, " + st::fmt_int(s.checks) + " checks, " +
++        st::fmt_int(s.fails) + " failures\n");
++    return s.fails == 0 ? 0 : 1;
++}
+diff --git a/pipeline/body/figure.py b/pipeline/body/figure.py
+index 31762d1..eae2140 100644
+--- a/pipeline/body/figure.py
++++ b/pipeline/body/figure.py
+@@ -1,8 +1,12 @@
+-"""figure.py - which body the study wears, in ONE place.
++"""figure.py - which body the game wears, in ONE place.
+ 
+-The stand-in is round 2's lale_r2_h1 (the director's pick of round 2: single-breasted coat, the knot, ~40 deg arms).
+-When the "ters lale" figure comes back from the owner's PC, change SOURCE (and HEIGHT if her stature differs);
+-nothing else in pipeline/body names a file of a figure.
++The test body is round 2's lale_r2_h1 (the owner rejected her as the heroine on 2026-11-29; she stays the body every
++tool is tested on). A NEW FIGURE: set SOURCE to its rigged GLB and TAG to a short name (HEIGHT if her stature
++differs) - or pass --source / --tag to the scripts - and follow the recipe at the end of
++docs/handoff/reports/body__stage1_PROGRESS.md. Nothing else in pipeline/body names a file of a figure.
++Everything a figure has is derived from SOURCE by code: her rest file REST (pipeline/body/rest_<TAG>.json: her
++bones, her measures for the lab, her skirt's and braid's bones when she has them), her rigged body for the engine
++(pipeline/body/out/<TAG>/), her sprites (WORK).
+ """
+ import os
+ import subprocess
+@@ -10,11 +14,22 @@ import subprocess
+ HERE = os.path.dirname(os.path.abspath(__file__))
+ REPO = os.path.dirname(os.path.dirname(HERE))
+ SOURCE = os.path.join(REPO, 'pipeline', '_explore', 'lale_round2', 'lale_r2_h1', 'rigged.glb')
++TAG = 'h1'
+ HEIGHT = 1.66          # metres, the stature of LALE.md (the generator normalises to a 1-unit box)
+ WORK = os.environ.get('BODY_WORK', '/tmp/sunturn_body_work')
+ DUMP_TOOL = os.environ.get('BODY_DUMP', '/tmp/sunturn_body_build/body_dump')
+ RECORD = os.path.join(REPO, 'Sunturn', 'Content', 'Sunturn', 'Data', 'feel_playthrough_breath_replay.txt')
+ PY = '/opt/sunturn/venv/bin/python'
++FEEL_TOOL = os.path.join(REPO, 'native', 'demo', 'build', 'gcc20', 'feel_tool')
++OUT = os.path.join(HERE, 'out')
++
++
++def rest_path(tag=None):
++    """The figure's rest file: the one file Blender, the lab's measures and the game's solve read."""
++    return os.path.join(HERE, 'rest_%s.json' % (tag or TAG))
++
++
++REST = rest_path()
+ 
+ 
+ def decoded_source(src=None):
 diff --git a/pipeline/body/measures.py b/pipeline/body/measures.py
 new file mode 100644
-index 0000000..de9192f
+index 0000000..a5359e9
 --- /dev/null
 +++ b/pipeline/body/measures.py
-@@ -0,0 +1,135 @@
-+"""measures.py - her measures, from ONE file, for Blender and the game (body stage 1, item 2).
+@@ -0,0 +1,81 @@
++"""measures.py - her measures as the lab takes them (body stage 1, item 2): a printout.
 +
-+    python3 pipeline/body/measures.py            # print the table and (re)write Shell/Demo/st_lab_measures.h
-+    python3 pipeline/body/measures.py --check    # exit 1 when the header differs from what this writes (make -C native/demo test)
++    /opt/sunturn/venv/bin/python pipeline/body/measures.py [pipeline/body/rest_<tag>.json]
 +
-+The source is pipeline/body/rest_h1.json (the figure's rest pose in scene space, written by wear.py rest from the
-+generator's rig): the same file the skinned body's solve reads (solve.py; Shell/Demo/st_lab_body.{h,cpp} parses it).
-+The lab's figure (st_lab_figure.cpp) carries its measures as compile-time constants, like every other number of its
-+drawing; this script writes them into Shell/Demo/st_lab_measures.h, and the lab's test runs --check, so the figure in
-+the game can never drift from the file (the same way probe_feel.json must equal what feel_tool writes).
-+
-+How each measure is taken (her rest pose, metres; L/R averaged unless said):
++The lab reads them itself at run time from the figure's rest file (st_lab_body.cpp figure_measures_of; feel_tool
++--body <rest.json>; the game: FeelLab::set_figure_measures): no number of a figure is written into the code. This
++script applies the same rules in Python, to print the table beside pass O's figure:
 +- the leg: thigh = |calf - thigh| (the joints); ankle = the ankle joints' height above the soles; the lab's SHIN is
 +  her rest hip height minus thigh and ankle, so that the lab's whole straight leg is exactly her hip height: the
 +  solve's lowering of the pelvis is then 0, and her own shin (3 mm longer, her legs stand a little apart at rest)
 +  always reaches where the lab's does.
-+- the arms: upper arm and forearm, the SHORTER of her two sides (her right forearm is 1 cm shorter than her left
-+  in the generated rig): every point the lab's hand reaches, both of hers reach.
++- the arms: upper arm and forearm, the SHORTER of her two sides: every point the lab's hand reaches, both of hers reach.
 +- the trunk: pelvis_up = spine_01 above the hip joints; waist = spine_04 above spine_01 (the chest's pivot);
 +  chest = neck_01 above spine_04 (the neck's base); neck = head above neck_01; shoulders: half their spacing, how
-+  far below the neck's base and how far behind the chest's axis (along its forward) they sit.
-+- leg_scale: her leg over the leg the lab's poses were authored for (pass O: 0.46 + 0.45 + 0.08 = 0.99 m). The
-+  lab's pose channels of hip height and hip ahead are authored in pass O's metres and multiplied by it.
++  far below the neck's base and how far behind spine_04 (along her forward) they sit.
++- leg_scale = her leg / 0.99 (pass O's): the lab's pose channels of hip height and hip ahead are authored in pass O's
++  metres and multiplied by it.
 +The head (its centre above the neck's top, its radius) and the foot's heel / ball / toe stay the lab's: they only
-+draw the capsules and aim the foot; the solve does not read them.
++draw the capsules and aim the foot.
 +"""
 +import json
 +import math
@@ -1635,7 +2705,6 @@ index 0000000..de9192f
 +HERE = os.path.dirname(os.path.abspath(__file__))
 +REPO = os.path.dirname(os.path.dirname(HERE))
 +REST = os.path.join(HERE, 'rest_h1.json')
-+HEADER = os.path.join(REPO, 'Sunturn', 'Source', 'Sunturn', 'Shell', 'Demo', 'st_lab_measures.h')
 +LAB_LEG_PASS_O = 0.99
 +
 +
@@ -1671,68 +2740,3876 @@ index 0000000..de9192f
 +    return m
 +
 +
-+NOTES = {
-+    'thigh_len': 'hip joint to knee',
-+    'shin_len': 'knee to ankle (the lab\'s straight leg is her rest hip height)',
-+    'ankle_h': 'the ankle joint above the sole',
-+    'hip_half': 'half the spacing of the hip joints',
-+    'upper_arm_len': 'shoulder to elbow (her shorter side)',
-+    'forearm_len': 'elbow to wrist (her shorter side)',
-+    'pelvis_up': 'the lumbar joint above the hip joints',
-+    'waist_len': 'lumbar joint to thoracic joint',
-+    'chest_len': 'thoracic joint to the neck\'s base',
-+    'neck_len': 'the neck\'s base to its top',
-+    'shoulder_half': 'half the spacing of the shoulders',
-+    'shoulder_down': 'the shoulders below the neck\'s base',
-+    'shoulder_back': 'the shoulders behind the chest\'s axis',
-+    'leg_scale': 'her leg over pass O\'s (0.99 m): the pose channels\' hip height and hip ahead are authored in pass O\'s metres',
-+    'hip_h': 'the hip joints above the soles at rest (thigh + shin + ankle)',
-+}
-+
-+
-+def header_text(m):
-+    lines = [
-+        '// st_lab_measures.h - WRITTEN BY pipeline/body/measures.py FROM pipeline/body/rest_h1.json; do not edit by hand',
-+        '// (make -C native/demo test fails when it differs from what the script writes). Body stage 1: the lab\'s figure',
-+        '// takes the measures of the generated heroine (lale_r2_h1 at 1.66 m), so that her skinned body (st_lab_body.h)',
-+        '// is driven without lowering her pelvis and without limbs that cannot reach. Metres, scene space.',
-+        '#pragma once',
-+        '',
-+        'namespace stdemo {',
-+        'namespace lab_measures {',
-+        '',
-+    ]
-+    for k in ('thigh_len', 'shin_len', 'ankle_h', 'hip_h', 'hip_half', 'upper_arm_len', 'forearm_len', 'pelvis_up', 'waist_len',
-+              'chest_len', 'neck_len', 'shoulder_half', 'shoulder_down', 'shoulder_back', 'leg_scale'):
-+        lines.append('constexpr float %s = %.6ff;  // %s' % (k, m[k], NOTES[k]))
-+    lines += ['', '}  // namespace lab_measures', '}  // namespace stdemo', '']
-+    return '\n'.join(lines)
++PASS_O = {'thigh_len': 0.46, 'shin_len': 0.45, 'ankle_h': 0.08, 'hip_half': 0.085, 'upper_arm_len': 0.28, 'forearm_len': 0.25,
++          'pelvis_up': 0.09, 'waist_len': 0.15, 'chest_len': 0.21, 'neck_len': 0.09, 'shoulder_half': 0.17, 'shoulder_down': 0.04,
++          'shoulder_back': 0.0, 'leg_scale': 1.0, 'hip_h': 0.99}
 +
 +
 +def main():
-+    with open(REST) as f:
++    path = sys.argv[1] if len(sys.argv) > 1 else REST
++    with open(path) as f:
 +        rest = json.load(f)
 +    m = measures(rest)
-+    text = header_text(m)
-+    if '--check' in sys.argv:
-+        try:
-+            with open(HEADER) as f:
-+                have = f.read()
-+        except OSError:
-+            have = ''
-+        if have != text:
-+            print('*** %s differs from what pipeline/body/measures.py writes from rest_h1.json '
-+                  '(run: python3 pipeline/body/measures.py)' % os.path.relpath(HEADER, REPO))
-+            return 1
-+        print('        [measures] st_lab_measures.h: identical to what pipeline/body/measures.py writes from rest_h1.json')
-+        return 0
++    print('%-14s %8s %8s' % ('', 'figure', 'pass O'))
 +    for k, v in m.items():
-+        print('%-14s %.4f' % (k, v))
-+    with open(HEADER, 'w') as f:
-+        f.write(text)
-+    print('wrote', os.path.relpath(HEADER, REPO))
++        print('%-14s %8.4f %8.4f' % (k, v, PASS_O[k]))
 +    return 0
 +
 +
 +if __name__ == '__main__':
 +    sys.exit(main())
+diff --git a/pipeline/body/out/h1/manifest.json b/pipeline/body/out/h1/manifest.json
+new file mode 100644
+index 0000000..81fb0cc
+--- /dev/null
++++ b/pipeline/body/out/h1/manifest.json
+@@ -0,0 +1,2635 @@
++{
++ "tag": "h1",
++ "glb": "h1_body.glb",
++ "bytes": 2036668,
++ "source": "/home/user/myfirst2dgame/pipeline/_explore/lale_round2/lale_r2_h1/rigged.glb",
++ "height_m": 1.66,
++ "scene_axes": "metres, +X right (her forward at rest), +Y up, +Z into the screen (her left)",
++ "unreal_axes": "Unreal = 100 (x, -z, y) cm; a rotation r becomes M r M^T",
++ "glb_axes": "glTF: +Y up, metres (the exporter's +Y up from Blender's +Z up)",
++ "bones": [
++  {
++   "name": "root",
++   "parent": null,
++   "head": [
++    0.003242,
++    0.0,
++    0.009727
++   ],
++   "rot": [
++    1.0,
++    0.0,
++    0.0,
++    0.0,
++    1.0,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ],
++   "head_unreal_cm": [
++    0.3242,
++    -0.9727,
++    0.0
++   ]
++  },
++  {
++   "name": "pelvis",
++   "parent": "root",
++   "head": [
++    0.003242,
++    0.898086,
++    0.009727
++   ],
++   "rot": [
++    0.9977514,
++    0.048193,
++    -0.0465791,
++    0.0481929,
++    -0.0328834,
++    0.9982966,
++    0.0465793,
++    -0.9982966,
++    -0.035132
++   ],
++   "head_unreal_cm": [
++    0.3242,
++    -0.9727,
++    89.8086
++   ]
++  },
++  {
++   "name": "spine_01",
++   "parent": "pelvis",
++   "head": [
++    0.003242,
++    0.949961,
++    0.009726
++   ],
++   "rot": [
++    1.0,
++    -1e-07,
++    0.0,
++    -0.0,
++    -1e-07,
++    1.0,
++    -1e-07,
++    -1.0,
++    -0.0
++   ],
++   "head_unreal_cm": [
++    0.3242,
++    -0.9726,
++    94.9961
++   ]
++  },
++  {
++   "name": "spine_02",
++   "parent": "spine_01",
++   "head": [
++    0.003242,
++    1.009615,
++    0.009726
++   ],
++   "rot": [
++    1.0,
++    -1e-07,
++    -0.0,
++    0.0,
++    -1e-07,
++    1.0,
++    -1e-07,
++    -1.0,
++    -0.0
++   ],
++   "head_unreal_cm": [
++    0.3242,
++    -0.9726,
++    100.9615
++   ]
++  },
++  {
++   "name": "spine_03",
++   "parent": "spine_02",
++   "head": [
++    0.003242,
++    1.073164,
++    0.009726
++   ],
++   "rot": [
++    0.9846154,
++    0.1230769,
++    -0.1240346,
++    0.1230768,
++    0.0153845,
++    0.9922779,
++    0.1240347,
++    -0.9922779,
++    -1e-07
++   ],
++   "head_unreal_cm": [
++    0.3242,
++    -0.9726,
++    107.3164
++   ]
++  },
++  {
++   "name": "spine_04",
++   "parent": "spine_03",
++   "head": [
++    -0.000705,
++    1.104744,
++    0.009726
++   ],
++   "rot": [
++    0.9846154,
++    0.1230769,
++    -0.1240348,
++    0.123077,
++    0.0153845,
++    0.9922779,
++    0.1240347,
++    -0.9922779,
++    -1e-07
++   ],
++   "head_unreal_cm": [
++    -0.0705,
++    -0.9726,
++    110.4744
++   ]
++  },
++  {
++   "name": "spine_05",
++   "parent": "spine_04",
++   "head": [
++    -0.009727,
++    1.176914,
++    0.009726
++   ],
++   "rot": [
++    0.9843633,
++    0.1245002,
++    -0.1246141,
++    0.1245,
++    0.0087268,
++    0.9921812,
++    0.1246143,
++    -0.9921812,
++    -0.0069099
++   ],
++   "head_unreal_cm": [
++    -0.9727,
++    -0.9726,
++    117.6914
++   ]
++  },
++  {
++   "name": "neck_01",
++   "parent": "spine_05",
++   "head": [
++    -0.02918,
++    1.390899,
++    0.003242
++   ],
++   "rot": [
++    0.9494382,
++    -0.2191009,
++    0.22486,
++    -0.2191017,
++    0.0505617,
++    0.9743912,
++    -0.2248593,
++    -0.9743912,
++    -1e-07
++   ],
++   "head_unreal_cm": [
++    -2.918,
++    -0.3242,
++    139.0899
++   ]
++  },
++  {
++   "name": "neck_02",
++   "parent": "neck_01",
++   "head": [
++    -0.019262,
++    1.433877,
++    0.003242
++   ],
++   "rot": [
++    0.9494382,
++    -0.2191013,
++    0.2248594,
++    -0.2191011,
++    0.0505617,
++    0.9743913,
++    -0.2248596,
++    -0.9743912,
++    -1e-07
++   ],
++   "head_unreal_cm": [
++    -1.9262,
++    -0.3242,
++    143.3877
++   ]
++  },
++  {
++   "name": "head",
++   "parent": "neck_02",
++   "head": [
++    -0.009727,
++    1.475195,
++    0.003242
++   ],
++   "rot": [
++    0.9494382,
++    -0.2191013,
++    0.2248593,
++    -0.219101,
++    0.0505616,
++    0.9743913,
++    -0.2248596,
++    -0.9743912,
++    -1e-07
++   ],
++   "head_unreal_cm": [
++    -0.9727,
++    -0.3242,
++    147.5195
++   ]
++  },
++  {
++   "name": "clavicle_l",
++   "parent": "spine_05",
++   "head": [
++    -0.042148,
++    1.326055,
++    0.048633
++   ],
++   "rot": [
++    0.9982932,
++    -0.0119476,
++    -0.0571662,
++    -0.0119478,
++    0.9163663,
++    -0.4001625,
++    0.0571662,
++    0.4001628,
++    0.9146594
++   ],
++   "head_unreal_cm": [
++    -4.2148,
++    -4.8633,
++    132.6055
++   ]
++  },
++  {
++   "name": "upperarm_l",
++   "parent": "clavicle_l",
++   "head": [
++    -0.048633,
++    1.280664,
++    0.152383
++   ],
++   "rot": [
++    0.9981302,
++    -0.0233721,
++    -0.0564783,
++    -0.0233723,
++    0.7078472,
++    -0.7059788,
++    0.0564783,
++    0.7059789,
++    0.7059774
++   ],
++   "head_unreal_cm": [
++    -4.8633,
++    -15.2383,
++    128.0664
++   ]
++  },
++  {
++   "name": "lowerarm_l",
++   "parent": "upperarm_l",
++   "head": [
++    -0.061602,
++    1.118555,
++    0.314492
++   ],
++   "rot": [
++    0.9909093,
++    0.0471837,
++    0.1259858,
++    0.0471839,
++    0.7550999,
++    -0.6539097,
++    -0.1259857,
++    0.6539099,
++    0.7460092
++   ],
++   "head_unreal_cm": [
++    -6.1602,
++    -31.4492,
++    111.8555
++   ]
++  },
++  {
++   "name": "lowerarm_twist_02_l",
++   "parent": "lowerarm_l",
++   "head": [
++    -0.051851,
++    1.067944,
++    0.372232
++   ],
++   "rot": [
++    0.9909093,
++    0.0471838,
++    0.1259857,
++    0.0471839,
++    0.7550991,
++    -0.6539106,
++    -0.1259856,
++    0.6539108,
++    0.7460084
++   ],
++   "head_unreal_cm": [
++    -5.1851,
++    -37.2232,
++    106.7944
++   ]
++  },
++  {
++   "name": "lowerarm_twist_01_l",
++   "parent": "lowerarm_l",
++   "head": [
++    -0.0421,
++    1.017332,
++    0.429971
++   ],
++   "rot": [
++    0.9909093,
++    0.0471837,
++    0.1259858,
++    0.0471839,
++    0.7550997,
++    -0.65391,
++    -0.1259857,
++    0.6539101,
++    0.746009
++   ],
++   "head_unreal_cm": [
++    -4.21,
++    -42.9971,
++    101.7332
++   ]
++  },
++  {
++   "name": "hand_l",
++   "parent": "lowerarm_l",
++   "head": [
++    -0.032348,
++    0.966721,
++    0.487711
++   ],
++   "rot": [
++    0.9948786,
++    0.0345533,
++    0.0949863,
++    0.0345537,
++    0.766866,
++    -0.6408765,
++    -0.0949861,
++    0.6408766,
++    0.7617447
++   ],
++   "head_unreal_cm": [
++    -3.2348,
++    -48.7711,
++    96.6721
++   ]
++  },
++  {
++   "name": "index_metacarpal_l",
++   "parent": "hand_l",
++   "head": [
++    -0.019259,
++    0.948905,
++    0.512071
++   ],
++   "rot": [
++    0.9090393,
++    0.1238082,
++    0.3978933,
++    0.1238065,
++    0.8314849,
++    -0.5415764,
++    -0.3978938,
++    0.5415761,
++    0.7405241
++   ],
++   "head_unreal_cm": [
++    -1.9259,
++    -51.2071,
++    94.8905
++   ]
++  },
++  {
++   "name": "index_01_l",
++   "parent": "index_metacarpal_l",
++   "head": [
++    -0.000501,
++    0.923373,
++    0.546983
++   ],
++   "rot": [
++    0.9721479,
++    0.06615,
++    0.2248394,
++    0.0661484,
++    0.842895,
++    -0.5339967,
++    -0.2248399,
++    0.5339966,
++    0.8150428
++   ],
++   "head_unreal_cm": [
++    -0.0501,
++    -54.6983,
++    92.3373
++   ]
++  },
++  {
++   "name": "index_02_l",
++   "parent": "index_01_l",
++   "head": [
++    0.006576,
++    0.906565,
++    0.572638
++   ],
++   "rot": [
++    0.9631316,
++    0.0948044,
++    0.2517732,
++    0.0948037,
++    0.7562196,
++    -0.6474134,
++    -0.2517734,
++    0.6474135,
++    0.7193511
++   ],
++   "head_unreal_cm": [
++    0.6576,
++    -57.2638,
++    90.6565
++   ]
++  },
++  {
++   "name": "index_03_l",
++   "parent": "index_02_l",
++   "head": [
++    0.012769,
++    0.890641,
++    0.590331
++   ],
++   "rot": [
++    0.9631318,
++    0.094804,
++    0.2517727,
++    0.0948033,
++    0.7562206,
++    -0.6474123,
++    -0.2517729,
++    0.6474124,
++    0.7193522
++   ],
++   "head_unreal_cm": [
++    1.2769,
++    -59.0331,
++    89.0641
++   ]
++  },
++  {
++   "name": "middle_metacarpal_l",
++   "parent": "hand_l",
++   "head": [
++    -0.027876,
++    0.950109,
++    0.511351
++   ],
++   "rot": [
++    0.9870613,
++    0.0480576,
++    0.1529712,
++    0.0480574,
++    0.821501,
++    -0.5681783,
++    -0.1529713,
++    0.5681783,
++    0.8085625
++   ],
++   "head_unreal_cm": [
++    -2.7876,
++    -51.1351,
++    95.0109
++   ]
++  },
++  {
++   "name": "middle_01_l",
++   "parent": "middle_metacarpal_l",
++   "head": [
++    -0.019963,
++    0.920719,
++    0.553175
++   ],
++   "rot": [
++    0.9942334,
++    0.0345988,
++    0.101502,
++    0.034599,
++    0.7924071,
++    -0.6090106,
++    -0.1015019,
++    0.6090106,
++    0.7866408
++   ],
++   "head_unreal_cm": [
++    -1.9963,
++    -55.3175,
++    92.0719
++   ]
++  },
++  {
++   "name": "middle_02_l",
++   "parent": "middle_01_l",
++   "head": [
++    -0.016425,
++    0.899488,
++    0.5806
++   ],
++   "rot": [
++    0.9895238,
++    0.0549995,
++    0.1334817,
++    0.0549987,
++    0.711255,
++    -0.7007792,
++    -0.133482,
++    0.7007792,
++    0.7007791
++   ],
++   "head_unreal_cm": [
++    -1.6425,
++    -58.06,
++    89.9488
++   ]
++  },
++  {
++   "name": "middle_03_l",
++   "parent": "middle_02_l",
++   "head": [
++    -0.012886,
++    0.88091,
++    0.599177
++   ],
++   "rot": [
++    0.9895238,
++    0.0549986,
++    0.1334824,
++    0.054999,
++    0.7112595,
++    -0.7007746,
++    -0.1334822,
++    0.7007747,
++    0.7007836
++   ],
++   "head_unreal_cm": [
++    -1.2886,
++    -59.9177,
++    88.091
++   ]
++  },
++  {
++   "name": "thumb_01_l",
++   "parent": "hand_l",
++   "head": [
++    -0.006693,
++    0.944605,
++    0.493903
++   ],
++   "rot": [
++    0.4145539,
++    0.3602765,
++    0.8356709,
++    0.3602726,
++    0.7782926,
++    -0.5142611,
++    -0.8356726,
++    0.5142584,
++    0.1928465
++   ],
++   "head_unreal_cm": [
++    -0.6693,
++    -49.3903,
++    94.4605
++   ]
++  },
++  {
++   "name": "thumb_02_l",
++   "parent": "thumb_01_l",
++   "head": [
++    0.016308,
++    0.93045,
++    0.499211
++   ],
++   "rot": [
++    0.6861256,
++    0.3886057,
++    0.6149938,
++    0.3886042,
++    0.5188718,
++    -0.7614191,
++    -0.6149946,
++    0.7614183,
++    0.2049975
++   ],
++   "head_unreal_cm": [
++    1.6308,
++    -49.9211,
++    93.045
++   ]
++  },
++  {
++   "name": "thumb_03_l",
++   "parent": "thumb_02_l",
++   "head": [
++    0.034885,
++    0.907449,
++    0.505404
++   ],
++   "rot": [
++    0.6861264,
++    0.3886048,
++    0.6149934,
++    0.3886033,
++    0.5188729,
++    -0.7614187,
++    -0.6149944,
++    0.761418,
++    0.2049993
++   ],
++   "head_unreal_cm": [
++    3.4885,
++    -50.5404,
++    90.7449
++   ]
++  },
++  {
++   "name": "pinky_metacarpal_l",
++   "parent": "hand_l",
++   "head": [
++    -0.042313,
++    0.94201,
++    0.51043
++   ],
++   "rot": [
++    0.9508859,
++    -0.1218031,
++    -0.2845698,
++    -0.1218017,
++    0.6979312,
++    -0.7057311,
++    0.2845704,
++    0.7057308,
++    0.6488172
++   ],
++   "head_unreal_cm": [
++    -4.2313,
++    -51.043,
++    94.201
++   ]
++  },
++  {
++   "name": "pinky_01_l",
++   "parent": "pinky_metacarpal_l",
++   "head": [
++    -0.054465,
++    0.911873,
++    0.538136
++   ],
++   "rot": [
++    0.9890072,
++    -0.0494675,
++    -0.1393471,
++    -0.0494663,
++    0.7774006,
++    -0.6270577,
++    0.1393476,
++    0.6270575,
++    0.766408
++   ],
++   "head_unreal_cm": [
++    -5.4465,
++    -53.8136,
++    91.1873
++   ]
++  },
++  {
++   "name": "pinky_02_l",
++   "parent": "pinky_01_l",
++   "head": [
++    -0.058003,
++    0.895949,
++    0.557599
++   ],
++   "rot": [
++    0.9953455,
++    -0.0395635,
++    -0.0878756,
++    -0.0395621,
++    0.6637211,
++    -0.7469332,
++    0.0878762,
++    0.746933,
++    0.6590669
++   ],
++   "head_unreal_cm": [
++    -5.8003,
++    -55.7599,
++    89.5949
++   ]
++  },
++  {
++   "name": "pinky_03_l",
++   "parent": "pinky_02_l",
++   "head": [
++    -0.059773,
++    0.88091,
++    0.570869
++   ],
++   "rot": [
++    0.9953455,
++    -0.0395635,
++    -0.0878756,
++    -0.0395621,
++    0.6637212,
++    -0.7469332,
++    0.0878762,
++    0.7469329,
++    0.6590669
++   ],
++   "head_unreal_cm": [
++    -5.9773,
++    -57.0869,
++    88.091
++   ]
++  },
++  {
++   "name": "ring_metacarpal_l",
++   "parent": "hand_l",
++   "head": [
++    -0.034064,
++    0.946132,
++    0.511045
++   ],
++   "rot": [
++    0.9982669,
++    -0.0207976,
++    -0.0550516,
++    -0.0207968,
++    0.7504344,
++    -0.6606177,
++    0.0550519,
++    0.6606178,
++    0.7487012
++   ],
++   "head_unreal_cm": [
++    -3.4064,
++    -51.1045,
++    94.6132
++   ]
++  },
++  {
++   "name": "ring_01_l",
++   "parent": "ring_metacarpal_l",
++   "head": [
++    -0.036772,
++    0.913642,
++    0.547868
++   ],
++   "rot": [
++    0.9995705,
++    -0.009876,
++    -0.027587,
++    -0.0098752,
++    0.7728645,
++    -0.6344942,
++    0.0275874,
++    0.6344944,
++    0.7724349
++   ],
++   "head_unreal_cm": [
++    -3.6772,
++    -54.7868,
++    91.3642
++   ]
++  },
++  {
++   "name": "ring_02_l",
++   "parent": "ring_01_l",
++   "head": [
++    -0.037656,
++    0.893295,
++    0.572638
++   ],
++   "rot": [
++    0.9999999,
++    -4e-07,
++    -0.0,
++    3e-07,
++    0.6536214,
++    -0.7568216,
++    4e-07,
++    0.7568218,
++    0.6536213
++   ],
++   "head_unreal_cm": [
++    -3.7656,
++    -57.2638,
++    89.3295
++   ]
++  },
++  {
++   "name": "ring_03_l",
++   "parent": "ring_02_l",
++   "head": [
++    -0.037656,
++    0.873833,
++    0.589446
++   ],
++   "rot": [
++    0.9999999,
++    -5e-07,
++    0.0,
++    3e-07,
++    0.6536216,
++    -0.7568215,
++    4e-07,
++    0.7568216,
++    0.6536214
++   ],
++   "head_unreal_cm": [
++    -3.7656,
++    -58.9446,
++    87.3833
++   ]
++  },
++  {
++   "name": "upperarm_twist_01_l",
++   "parent": "upperarm_l",
++   "head": [
++    -0.052956,
++    1.226628,
++    0.206419
++   ],
++   "rot": [
++    0.9981302,
++    -0.0233721,
++    -0.0564783,
++    -0.0233723,
++    0.707848,
++    -0.705978,
++    0.0564782,
++    0.7059782,
++    0.7059782
++   ],
++   "head_unreal_cm": [
++    -5.2956,
++    -20.6419,
++    122.6628
++   ]
++  },
++  {
++   "name": "upperarm_twist_02_l",
++   "parent": "upperarm_l",
++   "head": [
++    -0.057279,
++    1.172591,
++    0.260456
++   ],
++   "rot": [
++    0.9981302,
++    -0.0233721,
++    -0.0564782,
++    -0.0233722,
++    0.7078471,
++    -0.7059789,
++    0.0564782,
++    0.705979,
++    0.7059773
++   ],
++   "head_unreal_cm": [
++    -5.7279,
++    -26.0456,
++    117.2591
++   ]
++  },
++  {
++   "name": "clavicle_r",
++   "parent": "spine_05",
++   "head": [
++    -0.042148,
++    1.326055,
++    -0.042149
++   ],
++   "rot": [
++    0.9615339,
++    -0.2692629,
++    -0.0543125,
++    -0.2692629,
++    -0.8848471,
++    -0.380188,
++    0.0543124,
++    0.3801879,
++    -0.9233131
++   ],
++   "head_unreal_cm": [
++    -4.2148,
++    4.2149,
++    132.6055
++   ]
++  },
++  {
++   "name": "upperarm_r",
++   "parent": "clavicle_r",
++   "head": [
++    -0.048633,
++    1.280664,
++    -0.152383
++   ],
++   "rot": [
++    0.9891511,
++    -0.1356108,
++    -0.0564781,
++    -0.1356105,
++    -0.6951289,
++    -0.7059785,
++    0.0564789,
++    0.7059783,
++    -0.7059778
++   ],
++   "head_unreal_cm": [
++    -4.8633,
++    15.2383,
++    128.0664
++   ]
++  },
++  {
++   "name": "lowerarm_r",
++   "parent": "upperarm_r",
++   "head": [
++    -0.061602,
++    1.118555,
++    -0.314492
++   ],
++   "rot": [
++    0.9379252,
++    0.3215587,
++    0.1299864,
++    0.3215586,
++    -0.6657295,
++    -0.6733531,
++    -0.1299866,
++    0.6733529,
++    -0.7278044
++   ],
++   "head_unreal_cm": [
++    -6.1602,
++    31.4492,
++    111.8555
++   ]
++  },
++  {
++   "name": "lowerarm_twist_02_r",
++   "parent": "lowerarm_r",
++   "head": [
++    -0.051953,
++    1.068573,
++    -0.368516
++   ],
++   "rot": [
++    0.9379253,
++    0.3215582,
++    0.1299866,
++    0.3215583,
++    -0.6657298,
++    -0.6733529,
++    -0.129986,
++    0.6733528,
++    -0.7278046
++   ],
++   "head_unreal_cm": [
++    -5.1953,
++    36.8516,
++    106.8573
++   ]
++  },
++  {
++   "name": "lowerarm_twist_01_r",
++   "parent": "lowerarm_r",
++   "head": [
++    -0.042304,
++    1.018591,
++    -0.42254
++   ],
++   "rot": [
++    0.9379253,
++    0.3215582,
++    0.1299864,
++    0.3215583,
++    -0.6657301,
++    -0.6733527,
++    -0.129986,
++    0.6733526,
++    -0.7278047
++   ],
++   "head_unreal_cm": [
++    -4.2304,
++    42.254,
++    101.8591
++   ]
++  },
++  {
++   "name": "hand_r",
++   "parent": "lowerarm_r",
++   "head": [
++    -0.032656,
++    0.96861,
++    -0.476563
++   ],
++   "rot": [
++    0.9526462,
++    0.2870376,
++    0.1003728,
++    0.2870382,
++    -0.7398962,
++    -0.6084099,
++    -0.1003709,
++    0.6084101,
++    -0.7872502
++   ],
++   "head_unreal_cm": [
++    -3.2656,
++    47.6563,
++    96.861
++   ]
++  },
++  {
++   "name": "pinky_metacarpal_r",
++   "parent": "hand_r",
++   "head": [
++    -0.042151,
++    0.943013,
++    -0.503398
++   ],
++   "rot": [
++    0.7942309,
++    -0.5546811,
++    -0.2480446,
++    -0.5546814,
++    -0.4952263,
++    -0.66864,
++    0.2480438,
++    0.66864,
++    -0.7009955
++   ],
++   "head_unreal_cm": [
++    -4.2151,
++    50.3398,
++    94.3013
++   ]
++  },
++  {
++   "name": "pinky_01_r",
++   "parent": "pinky_metacarpal_r",
++   "head": [
++    -0.053731,
++    0.911798,
++    -0.536124
++   ],
++   "rot": [
++    0.9469355,
++    -0.3006977,
++    -0.1135523,
++    -0.300698,
++    -0.7039469,
++    -0.6434589,
++    0.1135519,
++    0.6434587,
++    -0.7570117
++   ],
++   "head_unreal_cm": [
++    -5.3731,
++    53.6124,
++    91.1798
++   ]
++  },
++  {
++   "name": "pinky_02_r",
++   "parent": "pinky_01_r",
++   "head": [
++    -0.05648,
++    0.896221,
++    -0.55445
++   ],
++   "rot": [
++    0.9438933,
++    -0.2992376,
++    -0.1397232,
++    -0.299237,
++    -0.5959359,
++    -0.7451962,
++    0.1397248,
++    0.7451957,
++    -0.652043
++   ],
++   "head_unreal_cm": [
++    -5.648,
++    55.445,
++    89.6221
++   ]
++  },
++  {
++   "name": "pinky_03_r",
++   "parent": "pinky_02_r",
++   "head": [
++    -0.059229,
++    0.88156,
++    -0.567279
++   ],
++   "rot": [
++    0.9438928,
++    -0.2992385,
++    -0.1397244,
++    -0.2992394,
++    -0.5959401,
++    -0.745192,
++    0.1397228,
++    0.7451921,
++    -0.6520475
++   ],
++   "head_unreal_cm": [
++    -5.9229,
++    56.7279,
++    88.156
++   ]
++  },
++  {
++   "name": "ring_metacarpal_r",
++   "parent": "hand_r",
++   "head": [
++    -0.033722,
++    0.946929,
++    -0.50322
++   ],
++   "rot": [
++    0.9957162,
++    -0.087105,
++    -0.0310171,
++    -0.0871052,
++    -0.7711406,
++    -0.630678,
++    0.0310168,
++    0.6306778,
++    -0.7754247
++   ],
++   "head_unreal_cm": [
++    -3.3722,
++    50.322,
++    94.6929
++   ]
++  },
++  {
++   "name": "ring_01_r",
++   "parent": "ring_metacarpal_r",
++   "head": [
++    -0.035404,
++    0.912714,
++    -0.545287
++   ],
++   "rot": [
++    0.9955599,
++    -0.0888023,
++    -0.0312196,
++    -0.0888025,
++    -0.7760496,
++    -0.6243885,
++    0.0312192,
++    0.6243884,
++    -0.7804899
++   ],
++   "head_unreal_cm": [
++    -3.5404,
++    54.5287,
++    91.2714
++   ]
++  },
++  {
++   "name": "ring_02_r",
++   "parent": "ring_01_r",
++   "head": [
++    -0.036321,
++    0.894388,
++    -0.568195
++   ],
++   "rot": [
++    0.9965153,
++    -0.0766644,
++    -0.0328621,
++    -0.0766645,
++    -0.6866183,
++    -0.7229646,
++    0.032862,
++    0.7229645,
++    -0.6901031
++   ],
++   "head_unreal_cm": [
++    -3.6321,
++    56.8195,
++    89.4388
++   ]
++  },
++  {
++   "name": "ring_03_r",
++   "parent": "ring_02_r",
++   "head": [
++    -0.037237,
++    0.874229,
++    -0.587438
++   ],
++   "rot": [
++    0.9965153,
++    -0.0766644,
++    -0.0328621,
++    -0.0766645,
++    -0.6866183,
++    -0.7229646,
++    0.032862,
++    0.7229645,
++    -0.6901032
++   ],
++   "head_unreal_cm": [
++    -3.7237,
++    58.7438,
++    87.4229
++   ]
++  },
++  {
++   "name": "middle_metacarpal_r",
++   "parent": "hand_r",
++   "head": [
++    -0.027361,
++    0.95041,
++    -0.503035
++   ],
++   "rot": [
++    0.8585346,
++    0.4862868,
++    0.1626149,
++    0.4862869,
++    -0.6716089,
++    -0.558987,
++    -0.1626142,
++    0.5589871,
++    -0.8130745
++   ],
++   "head_unreal_cm": [
++    -2.7361,
++    50.3035,
++    95.041
++   ]
++  },
++  {
++   "name": "middle_01_r",
++   "parent": "middle_metacarpal_r",
++   "head": [
++    -0.017994,
++    0.918212,
++    -0.549869
++   ],
++   "rot": [
++    0.9800957,
++    0.1890936,
++    0.0604673,
++    0.1890935,
++    -0.7964026,
++    -0.5744447,
++    -0.0604673,
++    0.5744444,
++    -0.8163071
++   ],
++   "head_unreal_cm": [
++    -1.7994,
++    54.9869,
++    91.8212
++   ]
++  },
++  {
++   "name": "middle_02_r",
++   "parent": "middle_01_r",
++   "head": [
++    -0.016162,
++    0.900802,
++    -0.574609
++   ],
++   "rot": [
++    0.9393442,
++    0.3184421,
++    0.1273863,
++    0.318442,
++    -0.6718138,
++    -0.6687757,
++    -0.1273863,
++    0.6687754,
++    -0.7324699
++   ],
++   "head_unreal_cm": [
++    -1.6162,
++    57.4609,
++    90.0802
++   ]
++  },
++  {
++   "name": "middle_03_r",
++   "parent": "middle_02_r",
++   "head": [
++    -0.012497,
++    0.88156,
++    -0.595684
++   ],
++   "rot": [
++    0.9393443,
++    0.3184419,
++    0.1273862,
++    0.3184418,
++    -0.671814,
++    -0.6687757,
++    -0.1273861,
++    0.6687754,
++    -0.7324699
++   ],
++   "head_unreal_cm": [
++    -1.2497,
++    59.5684,
++    88.156
++   ]
++  },
++  {
++   "name": "index_metacarpal_r",
++   "parent": "hand_r",
++   "head": [
++    -0.018721,
++    0.950157,
++    -0.505185
++   ],
++   "rot": [
++    0.3544029,
++    0.8549783,
++    0.3786962,
++    0.8549784,
++    -0.1322666,
++    -0.5015151,
++    -0.3786954,
++    0.5015154,
++    -0.7778638
++   ],
++   "head_unreal_cm": [
++    -1.8721,
++    50.5185,
++    95.0157
++   ]
++  },
++  {
++   "name": "index_01_r",
++   "parent": "index_metacarpal_r",
++   "head": [
++    0.001248,
++    0.92371,
++    -0.546203
++   ],
++   "rot": [
++    0.8192225,
++    0.5423335,
++    0.186411,
++    0.5423331,
++    -0.627002,
++    -0.5592344,
++    -0.1864113,
++    0.5592341,
++    -0.8077798
++   ],
++   "head_unreal_cm": [
++    0.1248,
++    54.6203,
++    92.371
++   ]
++  },
++  {
++   "name": "index_02_r",
++   "parent": "index_01_r",
++   "head": [
++    0.006746,
++    0.907216,
++    -0.570028
++   ],
++   "rot": [
++    0.7965056,
++    0.5523452,
++    0.2459546,
++    0.5523454,
++    -0.4992325,
++    -0.6675936,
++    -0.2459533,
++    0.667594,
++    -0.7027272
++   ],
++   "head_unreal_cm": [
++    0.6746,
++    57.0028,
++    90.7216
++   ]
++  },
++  {
++   "name": "index_03_r",
++   "parent": "index_02_r",
++   "head": [
++    0.01316,
++    0.889806,
++    -0.588354
++   ],
++   "rot": [
++    0.7965059,
++    0.552345,
++    0.2459541,
++    0.5523445,
++    -0.4992317,
++    -0.6675949,
++    -0.2459544,
++    0.6675947,
++    -0.7027261
++   ],
++   "head_unreal_cm": [
++    1.316,
++    58.8354,
++    88.9806
++   ]
++  },
++  {
++   "name": "thumb_01_r",
++   "parent": "hand_r",
++   "head": [
++    -0.008831,
++    0.945702,
++    -0.488475
++   ],
++   "rot": [
++    0.1593317,
++    0.59548,
++    0.7874117,
++    0.5954791,
++    0.5781977,
++    -0.5577562,
++    -0.787412,
++    0.5577557,
++    -0.2624707
++   ],
++   "head_unreal_cm": [
++    -0.8831,
++    48.8475,
++    94.5702
++   ]
++  },
++  {
++   "name": "thumb_02_r",
++   "parent": "thumb_01_r",
++   "head": [
++    0.01316,
++    0.930125,
++    -0.495806
++   ],
++   "rot": [
++    0.4497066,
++    0.6253321,
++    0.637749,
++    0.6253325,
++    0.2893966,
++    -0.724713,
++    -0.6377484,
++    0.7247136,
++    -0.260897
++   ],
++   "head_unreal_cm": [
++    1.316,
++    49.5806,
++    93.0125
++   ]
++  },
++  {
++   "name": "thumb_03_r",
++   "parent": "thumb_02_r",
++   "head": [
++    0.033319,
++    0.907217,
++    -0.504053
++   ],
++   "rot": [
++    0.4497052,
++    0.6253325,
++    0.6377497,
++    0.6253343,
++    0.2893959,
++    -0.7247117,
++    -0.6377475,
++    0.7247136,
++    -0.2608991
++   ],
++   "head_unreal_cm": [
++    3.3319,
++    50.4053,
++    90.7217
++   ]
++  },
++  {
++   "name": "upperarm_twist_01_r",
++   "parent": "upperarm_r",
++   "head": [
++    -0.052956,
++    1.226628,
++    -0.206419
++   ],
++   "rot": [
++    0.9891511,
++    -0.1356107,
++    -0.0564782,
++    -0.1356105,
++    -0.6951288,
++    -0.7059786,
++    0.0564788,
++    0.7059783,
++    -0.7059777
++   ],
++   "head_unreal_cm": [
++    -5.2956,
++    20.6419,
++    122.6628
++   ]
++  },
++  {
++   "name": "upperarm_twist_02_r",
++   "parent": "upperarm_r",
++   "head": [
++    -0.057279,
++    1.172591,
++    -0.260456
++   ],
++   "rot": [
++    0.9891511,
++    -0.1356107,
++    -0.0564782,
++    -0.1356106,
++    -0.6951289,
++    -0.7059786,
++    0.0564788,
++    0.7059783,
++    -0.7059777
++   ],
++   "head_unreal_cm": [
++    -5.7279,
++    26.0456,
++    117.2591
++   ]
++  },
++  {
++   "name": "thigh_r",
++   "parent": "pelvis",
++   "head": [
++    -0.003242,
++    0.826758,
++    -0.094024
++   ],
++   "rot": [
++    0.9987633,
++    -0.0343326,
++    -0.0362867,
++    -0.0343414,
++    0.0556766,
++    -0.9978579,
++    0.0362866,
++    0.9978594,
++    0.0544283
++   ],
++   "head_unreal_cm": [
++    -0.3242,
++    9.4024,
++    82.6758
++   ]
++  },
++  {
++   "name": "calf_r",
++   "parent": "thigh_r",
++   "head": [
++    -0.016211,
++    0.470117,
++    -0.074571
++   ],
++   "rot": [
++    0.9888884,
++    -0.1019653,
++    -0.1082876,
++    -0.1019705,
++    0.0652679,
++    -0.9926439,
++    0.1082894,
++    0.9926451,
++    0.0541443
++   ],
++   "head_unreal_cm": [
++    -1.6211,
++    7.4571,
++    47.0117
++   ]
++  },
++  {
++   "name": "foot_r",
++   "parent": "calf_r",
++   "head": [
++    -0.055117,
++    0.113477,
++    -0.055117
++   ],
++   "rot": [
++    0.1708978,
++    0.4974816,
++    0.8504879,
++    0.4974616,
++    0.7015141,
++    -0.5103036,
++    -0.8504859,
++    0.5102929,
++    -0.1275827
++   ],
++   "head_unreal_cm": [
++    -5.5117,
++    5.5117,
++    11.3477
++   ]
++  },
++  {
++   "name": "ball_r",
++   "parent": "foot_r",
++   "head": [
++    0.074567,
++    0.035664,
++    -0.074571
++   ],
++   "rot": [
++    0.1708927,
++    0.4974832,
++    0.850488,
++    0.4974549,
++    0.701519,
++    -0.5103033,
++    -0.8504909,
++    0.5102847,
++    -0.1275828
++   ],
++   "head_unreal_cm": [
++    7.4567,
++    7.4571,
++    3.5664
++   ]
++  },
++  {
++   "name": "calf_twist_02_r",
++   "parent": "calf_r",
++   "head": [
++    -0.02918,
++    0.351237,
++    -0.068086
++   ],
++   "rot": [
++    0.9888887,
++    -0.1019629,
++    -0.1082876,
++    -0.1019707,
++    0.0652678,
++    -0.9926439,
++    0.108287,
++    0.9926453,
++    0.0541444
++   ],
++   "head_unreal_cm": [
++    -2.918,
++    6.8086,
++    35.1237
++   ]
++  },
++  {
++   "name": "calf_twist_01_r",
++   "parent": "calf_r",
++   "head": [
++    -0.042149,
++    0.232357,
++    -0.061602
++   ],
++   "rot": [
++    0.9888887,
++    -0.1019629,
++    -0.1082876,
++    -0.1019706,
++    0.0652678,
++    -0.9926439,
++    0.108287,
++    0.9926453,
++    0.0541444
++   ],
++   "head_unreal_cm": [
++    -4.2149,
++    6.1602,
++    23.2357
++   ]
++  },
++  {
++   "name": "thigh_twist_01_r",
++   "parent": "thigh_r",
++   "head": [
++    -0.007565,
++    0.707878,
++    -0.087539
++   ],
++   "rot": [
++    0.9987633,
++    -0.0343327,
++    -0.0362867,
++    -0.0343414,
++    0.0556766,
++    -0.9978579,
++    0.0362867,
++    0.9978594,
++    0.0544283
++   ],
++   "head_unreal_cm": [
++    -0.7565,
++    8.7539,
++    70.7878
++   ]
++  },
++  {
++   "name": "thigh_twist_02_r",
++   "parent": "thigh_r",
++   "head": [
++    -0.011888,
++    0.588998,
++    -0.081055
++   ],
++   "rot": [
++    0.9987633,
++    -0.0343327,
++    -0.0362867,
++    -0.0343414,
++    0.0556766,
++    -0.9978579,
++    0.0362867,
++    0.9978594,
++    0.0544283
++   ],
++   "head_unreal_cm": [
++    -1.1888,
++    8.1055,
++    58.8998
++   ]
++  },
++  {
++   "name": "thigh_l",
++   "parent": "pelvis",
++   "head": [
++    -0.003242,
++    0.826758,
++    0.106992
++   ],
++   "rot": [
++    0.9985934,
++    -0.0383242,
++    -0.0362856,
++    -0.0382925,
++    -0.0530364,
++    -0.997858,
++    0.0363415,
++    0.9978451,
++    -0.0544287
++   ],
++   "head_unreal_cm": [
++    -0.3242,
++    -10.6992,
++    82.6758
++   ]
++  },
++  {
++   "name": "calf_l",
++   "parent": "thigh_l",
++   "head": [
++    -0.016211,
++    0.470117,
++    0.087539
++   ],
++   "rot": [
++    0.9875858,
++    -0.1136757,
++    -0.1082886,
++    -0.1136461,
++    -0.0417425,
++    -0.992644,
++    0.1083431,
++    0.9926269,
++    -0.0541442
++   ],
++   "head_unreal_cm": [
++    -1.6211,
++    -8.7539,
++    47.0117
++   ]
++  },
++  {
++   "name": "foot_l",
++   "parent": "calf_l",
++   "head": [
++    -0.055117,
++    0.113477,
++    0.068086
++   ],
++   "rot": [
++    0.3584912,
++    0.384891,
++    0.8504807,
++    0.3849162,
++    0.7690553,
++    -0.5102876,
++    -0.8504655,
++    0.5103064,
++    0.1275701
++   ],
++   "head_unreal_cm": [
++    -5.5117,
++    -6.8086,
++    11.3477
++   ]
++  },
++  {
++   "name": "ball_l",
++   "parent": "foot_l",
++   "head": [
++    0.074571,
++    0.035664,
++    0.087539
++   ],
++   "rot": [
++    0.35849,
++    0.3848925,
++    0.8504805,
++    0.3849133,
++    0.7690566,
++    -0.5102878,
++    -0.8504674,
++    0.5103033,
++    0.1275701
++   ],
++   "head_unreal_cm": [
++    7.4571,
++    -8.7539,
++    3.5664
++   ]
++  },
++  {
++   "name": "calf_twist_02_l",
++   "parent": "calf_l",
++   "head": [
++    -0.02918,
++    0.351237,
++    0.081055
++   ],
++   "rot": [
++    0.9875858,
++    -0.1136756,
++    -0.1082885,
++    -0.1136461,
++    -0.0417425,
++    -0.992644,
++    0.1083429,
++    0.9926269,
++    -0.0541442
++   ],
++   "head_unreal_cm": [
++    -2.918,
++    -8.1055,
++    35.1237
++   ]
++  },
++  {
++   "name": "calf_twist_01_l",
++   "parent": "calf_l",
++   "head": [
++    -0.042148,
++    0.232357,
++    0.07457
++   ],
++   "rot": [
++    0.9875858,
++    -0.1136756,
++    -0.1082885,
++    -0.1136461,
++    -0.0417425,
++    -0.9926439,
++    0.1083429,
++    0.9926269,
++    -0.0541442
++   ],
++   "head_unreal_cm": [
++    -4.2148,
++    -7.457,
++    23.2357
++   ]
++  },
++  {
++   "name": "thigh_twist_01_l",
++   "parent": "thigh_l",
++   "head": [
++    -0.007565,
++    0.707878,
++    0.100508
++   ],
++   "rot": [
++    0.9985934,
++    -0.0383243,
++    -0.0362856,
++    -0.0382926,
++    -0.0530364,
++    -0.9978579,
++    0.0363416,
++    0.9978451,
++    -0.0544287
++   ],
++   "head_unreal_cm": [
++    -0.7565,
++    -10.0508,
++    70.7878
++   ]
++  },
++  {
++   "name": "thigh_twist_02_l",
++   "parent": "thigh_l",
++   "head": [
++    -0.011888,
++    0.588997,
++    0.094023
++   ],
++   "rot": [
++    0.9985934,
++    -0.0383243,
++    -0.0362856,
++    -0.0382926,
++    -0.0530365,
++    -0.997858,
++    0.0363416,
++    0.9978451,
++    -0.0544288
++   ],
++   "head_unreal_cm": [
++    -1.1888,
++    -9.4023,
++    58.8997
++   ]
++  },
++  {
++   "name": "skirt_0_1",
++   "parent": "pelvis",
++   "head": [
++    0.146568,
++    0.886758,
++    0.006484
++   ],
++   "rot": [
++    -2.3e-06,
++    0.9999964,
++    0.0030068,
++    -2e-07,
++    0.0030069,
++    -0.9999955,
++    -1.0000017,
++    1e-07,
++    -0.0
++   ],
++   "head_unreal_cm": [
++    14.6568,
++    -0.6484,
++    88.6758
++   ]
++  },
++  {
++   "name": "skirt_0_2",
++   "parent": "skirt_0_1",
++   "head": [
++    0.147008,
++    0.740431,
++    0.006484
++   ],
++   "rot": [
++    -2.3e-06,
++    0.99998,
++    -0.0064665,
++    -2e-07,
++    -0.0064664,
++    -0.9999791,
++    -1.0000017,
++    1e-07,
++    -0.0
++   ],
++   "head_unreal_cm": [
++    14.7008,
++    -0.6484,
++    74.0431
++   ]
++  },
++  {
++   "name": "skirt_0_3",
++   "parent": "skirt_0_2",
++   "head": [
++    0.146062,
++    0.594104,
++    0.006484
++   ],
++   "rot": [
++    -2.3e-06,
++    0.9979018,
++    0.0647598,
++    -2e-07,
++    0.0647599,
++    -0.9979008,
++    -1.0000017,
++    0.0,
++    -0.0
++   ],
++   "head_unreal_cm": [
++    14.6062,
++    -0.6484,
++    59.4104
++   ]
++  },
++  {
++   "name": "skirt_1_1",
++   "parent": "pelvis",
++   "head": [
++    0.104188,
++    0.886758,
++    0.113914
++   ],
++   "rot": [
++    0.7071055,
++    0.707036,
++    -0.0101283,
++    -3e-07,
++    -0.0143233,
++    -0.9998975,
++    -0.7071146,
++    0.707036,
++    -0.0101283
++   ],
++   "head_unreal_cm": [
++    10.4188,
++    -11.3914,
++    88.6758
++   ]
++  },
++  {
++   "name": "skirt_1_2",
++   "parent": "skirt_1_1",
++   "head": [
++    0.102706,
++    0.740431,
++    0.112432
++   ],
++   "rot": [
++    0.7071055,
++    0.706987,
++    0.013111,
++    -3e-07,
++    0.018542,
++    -0.9998283,
++    -0.7071146,
++    0.706987,
++    0.013111
++   ],
++   "head_unreal_cm": [
++    10.2706,
++    -11.2432,
++    74.0431
++   ]
++  },
++  {
++   "name": "skirt_1_3",
++   "parent": "skirt_1_2",
++   "head": [
++    0.104625,
++    0.594104,
++    0.114351
++   ],
++   "rot": [
++    0.7071055,
++    0.7063739,
++    0.0322231,
++    -4e-07,
++    0.0455706,
++    -0.9989613,
++    -0.7071146,
++    0.706374,
++    0.0322232
++   ],
++   "head_unreal_cm": [
++    10.4625,
++    -11.4351,
++    59.4104
++   ]
++  },
++  {
++   "name": "skirt_2_1",
++   "parent": "pelvis",
++   "head": [
++    -0.003242,
++    0.886758,
++    0.175747
++   ],
++   "rot": [
++    1.0000026,
++    1e-07,
++    0.0,
++    3e-07,
++    0.0912386,
++    -0.995829,
++    6.8e-06,
++    0.9958337,
++    0.0912386
++   ],
++   "head_unreal_cm": [
++    -0.3242,
++    -17.5747,
++    88.6758
++   ]
++  },
++  {
++   "name": "skirt_2_2",
++   "parent": "skirt_2_1",
++   "head": [
++    -0.003242,
++    0.740431,
++    0.189153
++   ],
++   "rot": [
++    1.0000026,
++    1e-07,
++    0.0,
++    3e-07,
++    0.0486092,
++    -0.9988179,
++    6.7e-06,
++    0.9988225,
++    0.048609
++   ],
++   "head_unreal_cm": [
++    -0.3242,
++    -18.9153,
++    74.0431
++   ]
++  },
++  {
++   "name": "skirt_2_3",
++   "parent": "skirt_2_2",
++   "head": [
++    -0.003242,
++    0.594104,
++    0.196274
++   ],
++   "rot": [
++    1.0000026,
++    0.0,
++    -0.0,
++    3e-07,
++    -0.0258815,
++    -0.999665,
++    6.8e-06,
++    0.9996697,
++    -0.0258821
++   ],
++   "head_unreal_cm": [
++    -0.3242,
++    -19.6274,
++    59.4104
++   ]
++  },
++  {
++   "name": "skirt_3_1",
++   "parent": "pelvis",
++   "head": [
++    -0.118988,
++    0.886758,
++    0.12223
++   ],
++   "rot": [
++    0.7071112,
++    -0.7069672,
++    -0.0140659,
++    -3e-07,
++    0.0198922,
++    -0.9998021,
++    0.7071081,
++    0.706967,
++    0.0140658
++   ],
++   "head_unreal_cm": [
++    -11.8988,
++    -12.223,
++    88.6758
++   ]
++  },
++  {
++   "name": "skirt_3_2",
++   "parent": "skirt_3_1",
++   "head": [
++    -0.121047,
++    0.740431,
++    0.124289
++   ],
++   "rot": [
++    0.7071113,
++    -0.7067438,
++    -0.0226587,
++    -3e-07,
++    0.0320444,
++    -0.9994864,
++    0.707108,
++    0.7067438,
++    0.0226587
++   ],
++   "head_unreal_cm": [
++    -12.1047,
++    -12.4289,
++    74.0431
++   ]
++  },
++  {
++   "name": "skirt_3_3",
++   "parent": "skirt_3_2",
++   "head": [
++    -0.124364,
++    0.594104,
++    0.127606
++   ],
++   "rot": [
++    0.7071113,
++    -0.706578,
++    0.0273467,
++    -3e-07,
++    -0.0386739,
++    -0.999252,
++    0.707108,
++    0.7065779,
++    -0.0273467
++   ],
++   "head_unreal_cm": [
++    -12.4364,
++    -12.7606,
++    59.4104
++   ]
++  },
++  {
++   "name": "skirt_4_1",
++   "parent": "pelvis",
++   "head": [
++    -0.146898,
++    0.886758,
++    0.006484
++   ],
++   "rot": [
++    8e-07,
++    -0.9393615,
++    0.3429285,
++    -5e-07,
++    -0.3429286,
++    -0.9393614,
++    0.9999974,
++    -2e-07,
++    0.0
++   ],
++   "head_unreal_cm": [
++    -14.6898,
++    -0.6484,
++    88.6758
++   ]
++  },
++  {
++   "name": "skirt_4_2",
++   "parent": "skirt_4_1",
++   "head": [
++    -0.093479,
++    0.740431,
++    0.006484
++   ],
++   "rot": [
++    1.1e-06,
++    -0.9380286,
++    -0.3465578,
++    -5e-07,
++    0.3465577,
++    -0.9380286,
++    0.9999974,
++    0.0,
++    0.0
++   ],
++   "head_unreal_cm": [
++    -9.3479,
++    -0.6484,
++    74.0431
++   ]
++  },
++  {
++   "name": "skirt_4_3",
++   "parent": "skirt_4_2",
++   "head": [
++    -0.14754,
++    0.594104,
++    0.006484
++   ],
++   "rot": [
++    9e-07,
++    -0.9997956,
++    -0.0202149,
++    -4e-07,
++    0.0202149,
++    -0.9997957,
++    0.9999974,
++    -1e-07,
++    0.0
++   ],
++   "head_unreal_cm": [
++    -14.754,
++    -0.6484,
++    59.4104
++   ]
++  },
++  {
++   "name": "skirt_5_1",
++   "parent": "pelvis",
++   "head": [
++    -0.124742,
++    0.886758,
++    -0.115016
++   ],
++   "rot": [
++    -0.7070996,
++    -0.7063456,
++    -0.0329673,
++    -3.8e-06,
++    0.0466252,
++    -0.9989124,
++    0.7071401,
++    -0.7063456,
++    -0.0329673
++   ],
++   "head_unreal_cm": [
++    -12.4742,
++    11.5016,
++    88.6758
++   ]
++  },
++  {
++   "name": "skirt_5_2",
++   "parent": "skirt_5_1",
++   "head": [
++    -0.129571,
++    0.740431,
++    -0.119845
++   ],
++   "rot": [
++    -0.7070996,
++    -0.7064021,
++    -0.031733,
++    -3.8e-06,
++    0.0448796,
++    -0.9989924,
++    0.7071401,
++    -0.7064022,
++    -0.031733
++   ],
++   "head_unreal_cm": [
++    -12.9571,
++    11.9845,
++    74.0431
++   ]
++  },
++  {
++   "name": "skirt_5_3",
++   "parent": "skirt_5_2",
++   "head": [
++    -0.134219,
++    0.594104,
++    -0.124493
++   ],
++   "rot": [
++    -0.7070996,
++    -0.7064133,
++    0.0314828,
++    -3.7e-06,
++    -0.04452,
++    -0.9990085,
++    0.7071401,
++    -0.7064134,
++    0.0314829
++   ],
++   "head_unreal_cm": [
++    -13.4219,
++    12.4493,
++    59.4104
++   ]
++  },
++  {
++   "name": "skirt_6_1",
++   "parent": "pelvis",
++   "head": [
++    -0.003242,
++    0.886758,
++    -0.177356
++   ],
++   "rot": [
++    -0.9999974,
++    -1e-07,
++    -0.0,
++    1.3e-06,
++    0.0659152,
++    -0.9978249,
++    -1e-05,
++    -0.9978154,
++    -0.0659171
++   ],
++   "head_unreal_cm": [
++    -0.3242,
++    17.7356,
++    88.6758
++   ]
++  },
++  {
++   "name": "skirt_6_2",
++   "parent": "skirt_6_1",
++   "head": [
++    -0.003242,
++    0.740431,
++    -0.187022
++   ],
++   "rot": [
++    -0.9999974,
++    1e-07,
++    -0.0,
++    1.3e-06,
++    0.021853,
++    -0.9997609,
++    -1.02e-05,
++    -0.9997514,
++    -0.0218553
++   ],
++   "head_unreal_cm": [
++    -0.3242,
++    18.7022,
++    74.0431
++   ]
++  },
++  {
++   "name": "skirt_6_3",
++   "parent": "skirt_6_2",
++   "head": [
++    -0.003242,
++    0.594104,
++    -0.190221
++   ],
++   "rot": [
++    -0.9999974,
++    -2e-07,
++    0.0,
++    1.3e-06,
++    -0.0380268,
++    -0.9992763,
++    -1e-05,
++    -0.9992671,
++    0.0380239
++   ],
++   "head_unreal_cm": [
++    -0.3242,
++    19.0221,
++    59.4104
++   ]
++  },
++  {
++   "name": "skirt_7_1",
++   "parent": "pelvis",
++   "head": [
++    0.10775,
++    0.886758,
++    -0.104508
++   ],
++   "rot": [
++    -0.7071093,
++    0.706611,
++    0.0265423,
++    -3e-07,
++    0.0375368,
++    -0.9992952,
++    -0.7071051,
++    -0.7066113,
++    -0.0265423
++   ],
++   "head_unreal_cm": [
++    10.775,
++    10.4508,
++    88.6758
++   ]
++  },
++  {
++   "name": "skirt_7_2",
++   "parent": "skirt_7_1",
++   "head": [
++    0.111636,
++    0.740431,
++    -0.108394
++   ],
++   "rot": [
++    -0.7071093,
++    0.7066422,
++    0.0257028,
++    -3e-07,
++    0.0363497,
++    -0.9993391,
++    -0.7071052,
++    -0.7066423,
++    -0.0257028
++   ],
++   "head_unreal_cm": [
++    11.1636,
++    10.8394,
++    74.0431
++   ]
++  },
++  {
++   "name": "skirt_7_3",
++   "parent": "skirt_7_2",
++   "head": [
++    0.1154,
++    0.594104,
++    -0.112158
++   ],
++   "rot": [
++    -0.7071093,
++    0.7064508,
++    -0.0305126,
++    -2e-07,
++    -0.0431507,
++    -0.9990686,
++    -0.7071051,
++    -0.706451,
++    0.0305126
++   ],
++   "head_unreal_cm": [
++    11.54,
++    11.2158,
++    59.4104
++   ]
++  }
++ ],
++ "skirt": true,
++ "hair": false,
++ "extras": {
++  "tag": "h1",
++  "vertices": 24089,
++  "skirt_rule": {
++   "otsu_threshold_m": 0.1053,
++   "outer_vertices": 4090,
++   "between_legs_front": 1,
++   "between_legs_back": 139,
++   "crotch_y": 0.7068,
++   "band_vertices": 8768
++  },
++  "skirt": {
++   "vertices_reweighted": 4090,
++   "hem_y": 0.4478,
++   "belt_y": 0.8868,
++   "thigh_radius": 0.1042
++  },
++  "hair_rule": {
++   "free_hair_vertices": 0
++  }
++ }
++}
+\ No newline at end of file
+diff --git a/pipeline/body/reach.py b/pipeline/body/reach.py
+new file mode 100644
+index 0000000..8c2d89d
+--- /dev/null
++++ b/pipeline/body/reach.py
+@@ -0,0 +1,73 @@
++"""reach.py - the solve's pelvis lowering and the limbs' shortfalls over the showpiece, the lab's own figure (pass O's
++measures) against the lab with the figure's measures (body stage 1, item 2), from `feel_tool dump-bones`.
++
++    /opt/sunturn/venv/bin/python pipeline/body/reach.py [--body pipeline/body/rest_<tag>.json] [--tool native/demo/build/gcc20/feel_tool]
++
++Prints, for both labs: at rest (step 31, and every step she has stood still for a second), over the eight strips'
++steps of native/demo/draw_breath.py and over the whole record: the largest lowering and each limb's largest
++shortfall (metres) and where it falls.
++"""
++import argparse
++import json
++import os
++import subprocess
++import sys
++
++HERE = os.path.dirname(os.path.abspath(__file__))
++sys.path.insert(0, HERE)
++import figure  # noqa: E402
++
++LIMBS = ('leg_l', 'leg_r', 'arm_l', 'arm_r')
++STRIPS = {1: (116, 260), 2: (268, 556), 3: (1196, 1580), 4: (1716, 1900), 5: (116, 162), 6: (286, 380), 7: (1198, 1290), 8: (1745, 1849)}
++
++
++def dump(tool, body, lab):
++    out = subprocess.check_output(['nice', '-n', '10', tool, 'dump-bones', figure.RECORD, '--from', '1', '--to', '99999', '--every', '1',
++                                   '--body', body, '--lab', lab])
++    d = json.loads(out)
++    return d['frames']
++
++
++def worst(frames, steps=None):
++    w = {'drop': (0.0, 0)}
++    for k in LIMBS:
++        w[k] = (0.0, 0)
++    for f in frames:
++        if steps is not None and f['step'] not in steps:
++            continue
++        if abs(f['drop']) > abs(w['drop'][0]):
++            w['drop'] = (f['drop'], f['step'])
++        for k, v in zip(LIMBS, f['short']):
++            if v > w[k][0]:
++                w[k] = (v, f['step'])
++    return w
++
++
++def line(name, w):
++    return '%-28s drop %7.4f (#%d)   ' % (name, w['drop'][0], w['drop'][1]) + '  '.join(
++        '%s %.4f (#%d)' % (k, w[k][0], w[k][1]) for k in LIMBS)
++
++
++def main():
++    ap = argparse.ArgumentParser()
++    ap.add_argument('--body', default=figure.REST)
++    ap.add_argument('--tool', default=figure.FEEL_TOOL)
++    a = ap.parse_args()
++    for lab in ('passO', 'body'):
++        frames = dump(a.tool, a.body, lab)
++        print('== the lab with %s measures' % ("pass O's" if lab == 'passO' else "the figure's"))
++        print(line('standing, step 31', worst(frames, {31})))
++        still = set()
++        run = 0
++        for f in frames:
++            run = run + 1 if f['speed'] < 0.01 and not f['air'] else 0
++            if run > 120:
++                still.add(f['step'])
++        print(line('standing still (%d steps)' % len(still), worst(frames, still)))
++        for n, (s0, s1) in STRIPS.items():
++            print(line('strip %d (%d-%d)' % (n, s0, s1), worst(frames, set(range(s0, s1 + 1)))))
++        print(line('the whole record', worst(frames)))
++
++
++if __name__ == '__main__':
++    main()
+diff --git a/pipeline/body/rest_h1.json b/pipeline/body/rest_h1.json
+index c8821aa..f50d0c5 100644
+--- a/pipeline/body/rest_h1.json
++++ b/pipeline/body/rest_h1.json
+@@ -1603,8 +1603,755 @@
+     0.9978451,
+     -0.0544288
+    ]
++  },
++  {
++   "name": "skirt_0_1",
++   "parent": 1,
++   "head": [
++    0.146568,
++    0.886758,
++    0.006484
++   ],
++   "rot": [
++    -2.3e-06,
++    0.9999964,
++    0.0030068,
++    -2e-07,
++    0.0030069,
++    -0.9999955,
++    -1.0000017,
++    1e-07,
++    -0.0
++   ]
++  },
++  {
++   "name": "skirt_0_2",
++   "parent": 80,
++   "head": [
++    0.147008,
++    0.740431,
++    0.006484
++   ],
++   "rot": [
++    -2.3e-06,
++    0.99998,
++    -0.0064665,
++    -2e-07,
++    -0.0064664,
++    -0.9999791,
++    -1.0000017,
++    1e-07,
++    -0.0
++   ]
++  },
++  {
++   "name": "skirt_0_3",
++   "parent": 81,
++   "head": [
++    0.146062,
++    0.594104,
++    0.006484
++   ],
++   "rot": [
++    -2.3e-06,
++    0.9979018,
++    0.0647598,
++    -2e-07,
++    0.0647599,
++    -0.9979008,
++    -1.0000017,
++    0.0,
++    -0.0
++   ]
++  },
++  {
++   "name": "skirt_1_1",
++   "parent": 1,
++   "head": [
++    0.104188,
++    0.886758,
++    0.113914
++   ],
++   "rot": [
++    0.7071055,
++    0.707036,
++    -0.0101283,
++    -3e-07,
++    -0.0143233,
++    -0.9998975,
++    -0.7071146,
++    0.707036,
++    -0.0101283
++   ]
++  },
++  {
++   "name": "skirt_1_2",
++   "parent": 83,
++   "head": [
++    0.102706,
++    0.740431,
++    0.112432
++   ],
++   "rot": [
++    0.7071055,
++    0.706987,
++    0.013111,
++    -3e-07,
++    0.018542,
++    -0.9998283,
++    -0.7071146,
++    0.706987,
++    0.013111
++   ]
++  },
++  {
++   "name": "skirt_1_3",
++   "parent": 84,
++   "head": [
++    0.104625,
++    0.594104,
++    0.114351
++   ],
++   "rot": [
++    0.7071055,
++    0.7063739,
++    0.0322231,
++    -4e-07,
++    0.0455706,
++    -0.9989613,
++    -0.7071146,
++    0.706374,
++    0.0322232
++   ]
++  },
++  {
++   "name": "skirt_2_1",
++   "parent": 1,
++   "head": [
++    -0.003242,
++    0.886758,
++    0.175747
++   ],
++   "rot": [
++    1.0000026,
++    1e-07,
++    0.0,
++    3e-07,
++    0.0912386,
++    -0.995829,
++    6.8e-06,
++    0.9958337,
++    0.0912386
++   ]
++  },
++  {
++   "name": "skirt_2_2",
++   "parent": 86,
++   "head": [
++    -0.003242,
++    0.740431,
++    0.189153
++   ],
++   "rot": [
++    1.0000026,
++    1e-07,
++    0.0,
++    3e-07,
++    0.0486092,
++    -0.9988179,
++    6.7e-06,
++    0.9988225,
++    0.048609
++   ]
++  },
++  {
++   "name": "skirt_2_3",
++   "parent": 87,
++   "head": [
++    -0.003242,
++    0.594104,
++    0.196274
++   ],
++   "rot": [
++    1.0000026,
++    0.0,
++    -0.0,
++    3e-07,
++    -0.0258815,
++    -0.999665,
++    6.8e-06,
++    0.9996697,
++    -0.0258821
++   ]
++  },
++  {
++   "name": "skirt_3_1",
++   "parent": 1,
++   "head": [
++    -0.118988,
++    0.886758,
++    0.12223
++   ],
++   "rot": [
++    0.7071112,
++    -0.7069672,
++    -0.0140659,
++    -3e-07,
++    0.0198922,
++    -0.9998021,
++    0.7071081,
++    0.706967,
++    0.0140658
++   ]
++  },
++  {
++   "name": "skirt_3_2",
++   "parent": 89,
++   "head": [
++    -0.121047,
++    0.740431,
++    0.124289
++   ],
++   "rot": [
++    0.7071113,
++    -0.7067438,
++    -0.0226587,
++    -3e-07,
++    0.0320444,
++    -0.9994864,
++    0.707108,
++    0.7067438,
++    0.0226587
++   ]
++  },
++  {
++   "name": "skirt_3_3",
++   "parent": 90,
++   "head": [
++    -0.124364,
++    0.594104,
++    0.127606
++   ],
++   "rot": [
++    0.7071113,
++    -0.706578,
++    0.0273467,
++    -3e-07,
++    -0.0386739,
++    -0.999252,
++    0.707108,
++    0.7065779,
++    -0.0273467
++   ]
++  },
++  {
++   "name": "skirt_4_1",
++   "parent": 1,
++   "head": [
++    -0.146898,
++    0.886758,
++    0.006484
++   ],
++   "rot": [
++    8e-07,
++    -0.9393615,
++    0.3429285,
++    -5e-07,
++    -0.3429286,
++    -0.9393614,
++    0.9999974,
++    -2e-07,
++    0.0
++   ]
++  },
++  {
++   "name": "skirt_4_2",
++   "parent": 92,
++   "head": [
++    -0.093479,
++    0.740431,
++    0.006484
++   ],
++   "rot": [
++    1.1e-06,
++    -0.9380286,
++    -0.3465578,
++    -5e-07,
++    0.3465577,
++    -0.9380286,
++    0.9999974,
++    0.0,
++    0.0
++   ]
++  },
++  {
++   "name": "skirt_4_3",
++   "parent": 93,
++   "head": [
++    -0.14754,
++    0.594104,
++    0.006484
++   ],
++   "rot": [
++    9e-07,
++    -0.9997956,
++    -0.0202149,
++    -4e-07,
++    0.0202149,
++    -0.9997957,
++    0.9999974,
++    -1e-07,
++    0.0
++   ]
++  },
++  {
++   "name": "skirt_5_1",
++   "parent": 1,
++   "head": [
++    -0.124742,
++    0.886758,
++    -0.115016
++   ],
++   "rot": [
++    -0.7070996,
++    -0.7063456,
++    -0.0329673,
++    -3.8e-06,
++    0.0466252,
++    -0.9989124,
++    0.7071401,
++    -0.7063456,
++    -0.0329673
++   ]
++  },
++  {
++   "name": "skirt_5_2",
++   "parent": 95,
++   "head": [
++    -0.129571,
++    0.740431,
++    -0.119845
++   ],
++   "rot": [
++    -0.7070996,
++    -0.7064021,
++    -0.031733,
++    -3.8e-06,
++    0.0448796,
++    -0.9989924,
++    0.7071401,
++    -0.7064022,
++    -0.031733
++   ]
++  },
++  {
++   "name": "skirt_5_3",
++   "parent": 96,
++   "head": [
++    -0.134219,
++    0.594104,
++    -0.124493
++   ],
++   "rot": [
++    -0.7070996,
++    -0.7064133,
++    0.0314828,
++    -3.7e-06,
++    -0.04452,
++    -0.9990085,
++    0.7071401,
++    -0.7064134,
++    0.0314829
++   ]
++  },
++  {
++   "name": "skirt_6_1",
++   "parent": 1,
++   "head": [
++    -0.003242,
++    0.886758,
++    -0.177356
++   ],
++   "rot": [
++    -0.9999974,
++    -1e-07,
++    -0.0,
++    1.3e-06,
++    0.0659152,
++    -0.9978249,
++    -1e-05,
++    -0.9978154,
++    -0.0659171
++   ]
++  },
++  {
++   "name": "skirt_6_2",
++   "parent": 98,
++   "head": [
++    -0.003242,
++    0.740431,
++    -0.187022
++   ],
++   "rot": [
++    -0.9999974,
++    1e-07,
++    -0.0,
++    1.3e-06,
++    0.021853,
++    -0.9997609,
++    -1.02e-05,
++    -0.9997514,
++    -0.0218553
++   ]
++  },
++  {
++   "name": "skirt_6_3",
++   "parent": 99,
++   "head": [
++    -0.003242,
++    0.594104,
++    -0.190221
++   ],
++   "rot": [
++    -0.9999974,
++    -2e-07,
++    0.0,
++    1.3e-06,
++    -0.0380268,
++    -0.9992763,
++    -1e-05,
++    -0.9992671,
++    0.0380239
++   ]
++  },
++  {
++   "name": "skirt_7_1",
++   "parent": 1,
++   "head": [
++    0.10775,
++    0.886758,
++    -0.104508
++   ],
++   "rot": [
++    -0.7071093,
++    0.706611,
++    0.0265423,
++    -3e-07,
++    0.0375368,
++    -0.9992952,
++    -0.7071051,
++    -0.7066113,
++    -0.0265423
++   ]
++  },
++  {
++   "name": "skirt_7_2",
++   "parent": 101,
++   "head": [
++    0.111636,
++    0.740431,
++    -0.108394
++   ],
++   "rot": [
++    -0.7071093,
++    0.7066422,
++    0.0257028,
++    -3e-07,
++    0.0363497,
++    -0.9993391,
++    -0.7071052,
++    -0.7066423,
++    -0.0257028
++   ]
++  },
++  {
++   "name": "skirt_7_3",
++   "parent": 102,
++   "head": [
++    0.1154,
++    0.594104,
++    -0.112158
++   ],
++   "rot": [
++    -0.7071093,
++    0.7064508,
++    -0.0305126,
++    -2e-07,
++    -0.0431507,
++    -0.9990686,
++    -0.7071051,
++    -0.706451,
++    0.0305126
++   ]
+   }
+  ],
+  "hip_h": 0.826758,
+- "ankle_h": 0.113477
++ "ankle_h": 0.113477,
++ "skirt": {
++  "chains": [
++   {
++    "angle_deg": 0.0,
++    "bones": [
++     "skirt_0_1",
++     "skirt_0_2",
++     "skirt_0_3"
++    ],
++    "points": [
++     [
++      0.146568,
++      0.886758,
++      0.006484
++     ],
++     [
++      0.147008,
++      0.740431,
++      0.006484
++     ],
++     [
++      0.146062,
++      0.594104,
++      0.006484
++     ],
++     [
++      0.155558,
++      0.447777,
++      0.006484
++     ]
++    ]
++   },
++   {
++    "angle_deg": 45.0,
++    "bones": [
++     "skirt_1_1",
++     "skirt_1_2",
++     "skirt_1_3"
++    ],
++    "points": [
++     [
++      0.104188,
++      0.886758,
++      0.113914
++     ],
++     [
++      0.102706,
++      0.740431,
++      0.112432
++     ],
++     [
++      0.104625,
++      0.594104,
++      0.114351
++     ],
++     [
++      0.109345,
++      0.447777,
++      0.119071
++     ]
++    ]
++   },
++   {
++    "angle_deg": 90.0,
++    "bones": [
++     "skirt_2_1",
++     "skirt_2_2",
++     "skirt_2_3"
++    ],
++    "points": [
++     [
++      -0.003242,
++      0.886758,
++      0.175747
++     ],
++     [
++      -0.003242,
++      0.740431,
++      0.189153
++     ],
++     [
++      -0.003242,
++      0.594104,
++      0.196274
++     ],
++     [
++      -0.003242,
++      0.447777,
++      0.192486
++     ]
++    ]
++   },
++   {
++    "angle_deg": 135.0,
++    "bones": [
++     "skirt_3_1",
++     "skirt_3_2",
++     "skirt_3_3"
++    ],
++    "points": [
++     [
++      -0.118988,
++      0.886758,
++      0.12223
++     ],
++     [
++      -0.121047,
++      0.740431,
++      0.124289
++     ],
++     [
++      -0.124364,
++      0.594104,
++      0.127606
++     ],
++     [
++      -0.12036,
++      0.447777,
++      0.123602
++     ]
++    ]
++   },
++   {
++    "angle_deg": 180.0,
++    "bones": [
++     "skirt_4_1",
++     "skirt_4_2",
++     "skirt_4_3"
++    ],
++    "points": [
++     [
++      -0.146898,
++      0.886758,
++      0.006484
++     ],
++     [
++      -0.093479,
++      0.740431,
++      0.006484
++     ],
++     [
++      -0.14754,
++      0.594104,
++      0.006484
++     ],
++     [
++      -0.150499,
++      0.447777,
++      0.006484
++     ]
++    ]
++   },
++   {
++    "angle_deg": 225.0,
++    "bones": [
++     "skirt_5_1",
++     "skirt_5_2",
++     "skirt_5_3"
++    ],
++    "points": [
++     [
++      -0.124742,
++      0.886758,
++      -0.115016
++     ],
++     [
++      -0.129571,
++      0.740431,
++      -0.119845
++     ],
++     [
++      -0.134219,
++      0.594104,
++      -0.124493
++     ],
++     [
++      -0.129608,
++      0.447777,
++      -0.119882
++     ]
++    ]
++   },
++   {
++    "angle_deg": 270.0,
++    "bones": [
++     "skirt_6_1",
++     "skirt_6_2",
++     "skirt_6_3"
++    ],
++    "points": [
++     [
++      -0.003242,
++      0.886758,
++      -0.177356
++     ],
++     [
++      -0.003242,
++      0.740431,
++      -0.187022
++     ],
++     [
++      -0.003242,
++      0.594104,
++      -0.190221
++     ],
++     [
++      -0.003242,
++      0.447777,
++      -0.184653
++     ]
++    ]
++   },
++   {
++    "angle_deg": 315.0,
++    "bones": [
++     "skirt_7_1",
++     "skirt_7_2",
++     "skirt_7_3"
++    ],
++    "points": [
++     [
++      0.10775,
++      0.886758,
++      -0.104508
++     ],
++     [
++      0.111636,
++      0.740431,
++      -0.108394
++     ],
++     [
++      0.1154,
++      0.594104,
++      -0.112158
++     ],
++     [
++      0.110931,
++      0.447777,
++      -0.107689
++     ]
++    ]
++   }
++  ],
++  "thigh_radius": 0.1042,
++  "rule": "otsu on the distance from the leg axes; the outer cluster passes between the legs (front or back)"
++ },
++ "extras": {
++  "tag": "h1",
++  "vertices": 24089,
++  "skirt_rule": {
++   "otsu_threshold_m": 0.1053,
++   "outer_vertices": 4090,
++   "between_legs_front": 1,
++   "between_legs_back": 139,
++   "crotch_y": 0.7068,
++   "band_vertices": 8768
++  },
++  "skirt": {
++   "vertices_reweighted": 4090,
++   "hem_y": 0.4478,
++   "belt_y": 0.8868,
++   "thigh_radius": 0.1042
++  },
++  "hair_rule": {
++   "free_hair_vertices": 0
++  }
++ }
+ }
+\ No newline at end of file
+diff --git a/pipeline/body/rig_extras.py b/pipeline/body/rig_extras.py
+new file mode 100644
+index 0000000..27d29e7
+--- /dev/null
++++ b/pipeline/body/rig_extras.py
+@@ -0,0 +1,366 @@
++"""rig_extras.py - body stage 1, item 4: the coat skirt's bones (and a free braid's chain), by rule, on any rigged figure.
++
++    nice -n 10 /opt/sunturn/venv/bin/python pipeline/body/rig_extras.py [--tag h1] [--no-export] [--no-picture]
++
++In:  <WORK>/<tag>.blend and <WORK>/<tag>_rest.json (wear.py rest: the generator's figure in metres, its 80 bones).
++Out: pipeline/body/rest_<tag>.json   the rest file (the 80 bones unchanged and first, the extras appended; "skirt" and
++                                     "hair" blocks when she has them): what the lab's measures, the C++ solve and the
++                                     skirt's springs read;
++     <WORK>/<tag>_rig.blend          the figure with the extra bones and the skirt re-weighted (wear.py render uses it);
++     pipeline/body/out/<tag>/        <tag>_body.glb (textures 2048 px, under 8 MB) and manifest.json (every bone's name,
++                                     parent, rest head and rest rotation, scene and Unreal axes) for the engine's stage;
++     previews/character/body/stage1_weights_<tag>.png   the weights, front / side / back.
++
++THE SKIRT, BY RULE (a fused mesh: the generator gives one shell, coat and trousers joined):
++1. Every vertex below the belt (the hip joints + 6 cm) whose generator weights belong to the pelvis and legs (not the
++   arms, not the spine above spine_01) is measured by its distance d from the nearer leg's axis (hip -> knee -> ankle).
++2. Trouser and skirt are the two clusters of d (Otsu's threshold on its histogram): the trousers hug the leg axes
++   (d ~ 0.06-0.10 m on h1), the skirt stands off them (d > 0.13).
++3. It IS a skirt only if the outer cluster passes BETWEEN the legs (within 4 cm of the middle, side to side), in front
++   of or behind them (a coat open in front: behind only), at least 12 cm below the crotch: trousers never have
++   geometry there. A figure without
++   (a short jacket, a waistcoat) fails this and passes through untouched: no skirt bones, no "skirt" block.
++4. The outer cluster is cleaned by its edges (a vertex takes the majority of its neighbours, three passes: the coat's
++   front edges folded inward stay coat). The hem is its lowest vertex.
++5. Eight chains at 45 degrees round her hip midpoint (0 her forward, 90 her left), three bones each from the belt to
++   the hem, laid 1 cm inside the shell (the median radius of the skirt's vertices at that angle and height), parented
++   to the pelvis, never to the thighs. Each skirt vertex: the two nearest chains by angle, the two nearest bones along
++   the chain by height; blended into the pelvis over the top 6 cm. The legs keep the generator's weights.
++THE BRAID, BY RULE: vertices weighted to the head or the neck that hang behind the neck and lower than 8 cm under the
++shoulders are free hair (a braid, a ponytail). If there are more than 150 of them, a chain of four bones from the nape
++to their lowest point is made (parented to the head) and they are weighted along it by height; a bun (h1) has none.
++"""
++import argparse
++import json
++import math
++import os
++import sys
++
++import bpy
++import numpy as np
++from mathutils import Matrix, Vector
++
++HERE = os.path.dirname(os.path.abspath(__file__))
++sys.path.insert(0, HERE)
++import figure  # noqa: E402
++from wear import S, m3_scene  # noqa: E402
++
++PICTURES = os.path.join(figure.REPO, 'previews', 'character', 'body')
++LEG_GROUPS = ('pelvis', 'spine_01', 'thigh_l', 'thigh_r', 'calf_l', 'calf_r', 'thigh_twist_01_l', 'thigh_twist_02_l',
++              'thigh_twist_01_r', 'thigh_twist_02_r', 'calf_twist_01_l', 'calf_twist_02_l', 'calf_twist_01_r', 'calf_twist_02_r',
++              'root')
++N_CHAINS = 8
++N_BONES = 3
++
++
++def otsu(values, bins=128):
++    h, edges = np.histogram(values, bins=bins)
++    mids = 0.5 * (edges[1:] + edges[:-1])
++    w0 = np.cumsum(h)
++    w1 = w0[-1] - w0
++    m0 = np.cumsum(h * mids)
++    mu0 = m0 / np.maximum(w0, 1)
++    mu1 = (m0[-1] - m0) / np.maximum(w1, 1)
++    between = w0 * w1 * (mu0 - mu1) ** 2
++    return float(mids[int(np.argmax(between))])
++
++
++def seg_dist(p, a, b):
++    """distance of points p (n, 3) from the segment a-b"""
++    ab = b - a
++    t = np.clip(((p - a) @ ab) / max(float(ab @ ab), 1e-12), 0.0, 1.0)
++    q = a[None, :] + t[:, None] * ab[None, :]
++    return np.linalg.norm(p - q, axis=1)
++
++
++def main():
++    ap = argparse.ArgumentParser()
++    ap.add_argument('--tag', default=figure.TAG)
++    ap.add_argument('--no-export', action='store_true')
++    ap.add_argument('--no-picture', action='store_true')
++    args = ap.parse_args(sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:])
++    tag = args.tag
++    with open(os.path.join(figure.WORK, tag + '_rest.json')) as f:
++        rest = json.load(f)
++    bpy.ops.wm.open_mainfile(filepath=os.path.join(figure.WORK, tag + '.blend'))
++    arm = bpy.data.objects['rig']
++    body = bpy.data.objects['body']
++    me = body.data
++    hb = {b['name']: np.array(b['head']) for b in rest['bones']}          # scene space
++    hip_h = rest['hip_h']
++    hip_mid = 0.5 * (hb['thigh_l'] + hb['thigh_r'])
++    co = np.array([S(body.matrix_world @ v.co) for v in me.vertices])     # scene space
++    nv = len(co)
++    names = [g.name for g in body.vertex_groups]
++    W = np.zeros((nv, len(names)), np.float32)
++    for v in me.vertices:
++        for g in v.groups:
++            W[v.index, g.group] = g.weight
++    leg_cols = [i for i, n in enumerate(names) if n in LEG_GROUPS]
++    leg_share = W[:, leg_cols].sum(axis=1) / np.maximum(W.sum(axis=1), 1e-9)
++    edges = np.array([e.vertices[:] for e in me.edges])
++    report = {'tag': tag, 'vertices': nv}
++
++    # ---------------------------------------------------------------- the skirt
++    y_top = hip_h + 0.06
++    band = (co[:, 1] < y_top) & (co[:, 1] > 0.05) & (leg_share > 0.9)
++    d = np.minimum.reduce([seg_dist(co, hb['thigh_' + s], hb['calf_' + s]) for s in 'lr'] +
++                          [seg_dist(co, hb['calf_' + s], hb['foot_' + s]) for s in 'lr'])
++    thr = otsu(d[band]) if band.sum() > 100 else 1e9
++    outer = band & (d > thr)
++    # clean by the edges: the majority of a vertex's neighbours (three passes), only inside the band
++    for _ in range(3):
++        votes = np.zeros(nv)
++        count = np.zeros(nv)
++        np.add.at(votes, edges[:, 0], outer[edges[:, 1]])
++        np.add.at(votes, edges[:, 1], outer[edges[:, 0]])
++        np.add.at(count, edges[:, 0], 1)
++        np.add.at(count, edges[:, 1], 1)
++        outer = band & np.where(count > 0, votes / np.maximum(count, 1) > 0.5, outer)
++    crotch = hip_h - 0.12
++    lat = co[:, 2] - hip_mid[2]
++    between = outer & (np.abs(lat) < 0.04) & (co[:, 1] < crotch - 0.12)
++    front = int((between & (co[:, 0] > hip_mid[0])).sum())
++    back = int((between & (co[:, 0] < hip_mid[0])).sum())
++    has_skirt = front >= 5 or back >= 5         # (a coat open in front has its skirt between the legs behind only)
++    report['skirt_rule'] = {'otsu_threshold_m': round(thr, 4), 'outer_vertices': int(outer.sum()), 'between_legs_front': front,
++                            'between_legs_back': back, 'crotch_y': round(crotch, 4), 'band_vertices': int(band.sum())}
++    extra = []            # (name, parent name, head scene, tail scene)
++    skirt_block = None
++    skirt_w = {}          # vertex -> {group: weight}
++    if has_skirt:
++        S_idx = np.where(outer)[0]
++        y_hem = float(co[S_idx, 1].min())
++        rel = co[S_idx] - hip_mid
++        ang = np.degrees(np.arctan2(rel[:, 2], rel[:, 0])) % 360.0          # 0 forward (+x), 90 her left (+z)
++        rad = np.hypot(rel[:, 0], rel[:, 2])
++        ys = [y_top - j * (y_top - y_hem) / N_BONES for j in range(N_BONES + 1)]
++        chains = []
++        for c in range(N_CHAINS):
++            a = c * 45.0
++            da = np.abs((ang - a + 180.0) % 360.0 - 180.0)
++            pts = []
++            for j, y in enumerate(ys):
++                sel = (da < 22.5) & (np.abs(co[S_idx, 1] - y) < 0.04)
++                if sel.sum() < 3:
++                    sel = (da < 45.0) & (np.abs(co[S_idx, 1] - y) < 0.08)
++                if sel.sum() < 3:          # (at the belt the shell may be the torso's: its radius from all of it)
++                    sel = np.abs(co[S_idx, 1] - y) < 0.08
++                r = float(np.median(rad[sel])) - 0.01 if sel.sum() else 0.15
++                pts.append([float(hip_mid[0] + math.cos(math.radians(a)) * r), float(y), float(hip_mid[2] + math.sin(math.radians(a)) * r)])
++            chains.append({'angle_deg': a, 'bones': ['skirt_%d_%d' % (c, j + 1) for j in range(N_BONES)], 'points': pts})
++            for j in range(N_BONES):
++                extra.append(('skirt_%d_%d' % (c, j + 1), 'pelvis' if j == 0 else 'skirt_%d_%d' % (c, j), pts[j], pts[j + 1]))
++        # weights: two nearest chains by angle, two nearest bones by height, the pelvis over the top 6 cm
++        for k, vi in enumerate(S_idx):
++            a = ang[k] / 45.0
++            c0 = int(math.floor(a)) % N_CHAINS
++            c1 = (c0 + 1) % N_CHAINS
++            fa = a - math.floor(a)
++            t = (y_top - co[vi, 1]) / max(y_top - y_hem, 1e-6) * N_BONES - 0.5      # bone centres at 0, 1, 2
++            t = min(max(t, 0.0), N_BONES - 1.0)
++            j0 = int(math.floor(t))
++            j1 = min(j0 + 1, N_BONES - 1)
++            fj = t - j0
++            top = min(max((y_top - co[vi, 1]) / 0.06, 0.0), 1.0)                     # 0 at the belt .. 1 6 cm under it
++            ws = {}
++            for cc, wa in ((c0, 1.0 - fa), (c1, fa)):
++                for jj, wj in ((j0, 1.0 - fj), (j1, fj)):
++                    key = 'skirt_%d_%d' % (cc, jj + 1)
++                    ws[key] = ws.get(key, 0.0) + wa * wj * top
++            if top < 1.0:
++                ws['pelvis'] = ws.get('pelvis', 0.0) + (1.0 - top)
++            skirt_w[int(vi)] = ws
++        skirt_block = {'chains': chains, 'thigh_radius': round(float(np.percentile(d[band & ~outer & (co[:, 1] > crotch - 0.25)], 90)), 4)
++                       if (band & ~outer).sum() > 20 else 0.09,
++                       'rule': 'otsu on the distance from the leg axes; the outer cluster passes between the legs (front or back)'}
++        report['skirt'] = {'vertices_reweighted': len(skirt_w), 'hem_y': round(y_hem, 4), 'belt_y': round(y_top, 4),
++                           'thigh_radius': skirt_block['thigh_radius']}
++
++    # ---------------------------------------------------------------- free hair
++    head_cols = [i for i, n in enumerate(names) if n in ('head', 'neck_01', 'neck_02')]
++    head_share = W[:, head_cols].sum(axis=1) / np.maximum(W.sum(axis=1), 1e-9)
++    sh_y = 0.5 * (hb['upperarm_l'][1] + hb['upperarm_r'][1])
++    hair = (head_share > 0.6) & (co[:, 1] < sh_y - 0.08) & (co[:, 0] < hb['neck_01'][0] - 0.03)
++    report['hair_rule'] = {'free_hair_vertices': int(hair.sum())}
++    hair_block = None
++    hair_w = {}
++    if hair.sum() > 150:
++        H = np.where(hair)[0]
++        top = hb['neck_02'] + np.array([-0.06, 0.0, 0.0])
++        low = co[H][np.argmin(co[H, 1])]
++        pts = [list(map(float, top + (low - top) * (k / 4.0))) for k in range(5)]
++        names_h = ['braid_%02d' % (k + 1) for k in range(4)]
++        for k in range(4):
++            extra.append((names_h[k], 'head' if k == 0 else names_h[k - 1], pts[k], pts[k + 1]))
++        for vi in H:
++            t = (top[1] - co[vi, 1]) / max(top[1] - low[1], 1e-6) * 4.0 - 0.5
++            t = min(max(t, 0.0), 3.0)
++            j0 = int(math.floor(t))
++            j1 = min(j0 + 1, 3)
++            f = t - j0
++            hair_w[int(vi)] = {names_h[j0]: 1.0 - f, names_h[j1]: hair_w.get(int(vi), {}).get(names_h[j1], 0.0) + f}
++        hair_block = {'bones': names_h}
++        report['hair'] = {'vertices_reweighted': len(hair_w)}
++
++    # ---------------------------------------------------------------- the bones in Blender
++    bpy.context.view_layer.objects.active = arm
++    bpy.ops.object.mode_set(mode='EDIT')
++    for name, parent, h, t in extra:
++        eb = arm.data.edit_bones.new(name)
++        eb.head = Vector(S(h))
++        eb.tail = Vector(S(t))
++        eb.parent = arm.data.edit_bones[parent]
++        eb.use_connect = False
++        if name.startswith('skirt'):
++            out = Vector(S((t[0] - hip_mid[0], 0.0, t[2] - hip_mid[2])))
++            eb.align_roll(out)                 # its Z outward from her
++        else:
++            eb.align_roll(Vector((-1.0, 0.0, 0.0)))
++    bpy.ops.object.mode_set(mode='OBJECT')
++    for vi, ws in list(skirt_w.items()) + list(hair_w.items()):
++        for g in list(me.vertices[vi].groups):
++            body.vertex_groups[g.group].remove([vi])
++        tot = sum(ws.values())
++        for gname, w in ws.items():
++            if w <= 1e-4:
++                continue
++            vg = body.vertex_groups.get(gname) or body.vertex_groups.new(name=gname)
++            vg.add([vi], w / tot, 'REPLACE')
++    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(figure.WORK, tag + '_rig.blend'))
++
++    # ---------------------------------------------------------------- the rest file (80 first, extras after)
++    out = dict(rest)
++    out['bones'] = list(rest['bones'])
++    index = {b['name']: i for i, b in enumerate(out['bones'])}
++    for name, parent, h, t in extra:
++        b = arm.data.bones[name]
++        index[name] = len(out['bones'])
++        out['bones'].append({'name': name, 'parent': index[parent], 'head': [round(c, 6) for c in S(b.head_local)],
++                             'rot': [round(c, 7) for c in m3_scene(b.matrix_local.to_3x3())]})
++    if skirt_block:
++        for ch in skirt_block['chains']:
++            ch['points'] = [[round(c, 6) for c in p] for p in ch['points']]
++        out['skirt'] = skirt_block
++    if hair_block:
++        out['hair'] = hair_block
++    out['extras'] = report
++    rest_out = figure.rest_path(tag)
++    with open(rest_out, 'w') as f:
++        json.dump(out, f, indent=1)
++    print('[rig_extras] rest written:', rest_out, json.dumps(report), flush=True)
++
++    # ---------------------------------------------------------------- the engine's body and its manifest
++    if not args.no_export:
++        od = os.path.join(figure.OUT, tag)
++        os.makedirs(od, exist_ok=True)
++        for im in bpy.data.images:
++            if im.size[0] > 2048:
++                im.scale(2048, 2048)
++        for o in bpy.data.objects:
++            o.select_set(o in (arm, body))
++        glb = os.path.join(od, tag + '_body.glb')
++        bpy.ops.export_scene.gltf(filepath=glb, use_selection=True, export_format='GLB', export_image_format='JPEG',
++                                  export_jpeg_quality=85, export_skins=True, export_animations=False, export_yup=True)
++        M = ((1, 0, 0), (0, 0, -1), (0, 1, 0))
++
++        def unreal(p):
++            return [round(100.0 * sum(M[i][k] * p[k] for k in range(3)), 4) for i in range(3)]
++        man = {'tag': tag, 'glb': os.path.basename(glb), 'bytes': os.path.getsize(glb), 'source': rest.get('source'),
++               'height_m': rest.get('height'), 'scene_axes': 'metres, +X right (her forward at rest), +Y up, +Z into the screen (her left)',
++               'unreal_axes': 'Unreal = 100 (x, -z, y) cm; a rotation r becomes M r M^T',
++               'glb_axes': 'glTF: +Y up, metres (the exporter\'s +Y up from Blender\'s +Z up)',
++               'bones': [{'name': b['name'], 'parent': out['bones'][b['parent']]['name'] if b['parent'] >= 0 else None, 'head': b['head'],
++                          'rot': b['rot'], 'head_unreal_cm': unreal(b['head'])} for b in out['bones']],
++               'skirt': bool(skirt_block), 'hair': bool(hair_block), 'extras': report}
++        with open(os.path.join(od, 'manifest.json'), 'w') as f:
++            json.dump(man, f, indent=1)
++        print('[rig_extras] exported', glb, os.path.getsize(glb), 'bytes', flush=True)
++
++    # ---------------------------------------------------------------- the weights picture
++    if not args.no_picture:
++        picture(body, arm, tag, skirt_w, hair_w, outer, report)
++
++
++def picture(body, arm, tag, skirt_w, hair_w, outer, report):
++    """Front, side and back of the rest figure: each skirt vertex in its chain's hue, darker down the chain; free hair
++    in yellow; the trousers kept on the generator's leg weights in grey-blue; the rest of her pale grey."""
++    me = body.data
++    col = me.color_attributes.new('wt', 'FLOAT_COLOR', 'POINT')
++    rgb = np.tile(np.array([0.55, 0.55, 0.55, 1.0]), (len(me.vertices), 1))
++    rgb[np.where(~outer)[0]] = [0.55, 0.55, 0.55, 1.0]
++    import colorsys
++    for vi, ws in skirt_w.items():
++        c = np.zeros(3)
++        tot = 0.0
++        for g, w in ws.items():
++            if g.startswith('skirt_'):
++                _, ci, ji = g.split('_')
++                hue = int(ci) / 8.0
++                c += w * np.array(colorsys.hsv_to_rgb(hue, 0.85, 1.0 - 0.25 * (int(ji) - 1)))
++            else:
++                c += w * np.array([0.9, 0.9, 0.9])
++            tot += w
++        rgb[vi, :3] = c / max(tot, 1e-6)
++    for vi in hair_w:
++        rgb[vi, :3] = [1.0, 0.85, 0.1]
++    col.data.foreach_set('color', rgb.astype(np.float32).ravel())
++    mat = bpy.data.materials.new('wt')
++    mat.use_nodes = True
++    nt = mat.node_tree
++    for n in list(nt.nodes):
++        nt.nodes.remove(n)
++    a = nt.nodes.new('ShaderNodeVertexColor')
++    a.layer_name = 'wt'
++    e = nt.nodes.new('ShaderNodeEmission')
++    o = nt.nodes.new('ShaderNodeOutputMaterial')
++    nt.links.new(a.outputs['Color'], e.inputs['Color'])
++    nt.links.new(e.outputs['Emission'], o.inputs['Surface'])
++    me.materials.clear()
++    me.materials.append(mat)
++    sc = bpy.context.scene
++    sc.render.engine = 'CYCLES'
++    sc.cycles.samples = 4
++    sc.cycles.use_denoising = False
++    sc.render.threads_mode = 'FIXED'
++    sc.render.threads = 2
++    sc.view_settings.view_transform = 'Standard'
++    sc.render.resolution_x, sc.render.resolution_y = 420, 760
++    world = bpy.data.worlds.new('w')
++    world.use_nodes = True
++    world.node_tree.nodes['Background'].inputs[0].default_value = (0.04, 0.04, 0.05, 1)
++    sc.world = world
++    cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam'))
++    sc.collection.objects.link(cam)
++    sc.camera = cam
++    cam.data.type = 'ORTHO'
++    cam.data.ortho_scale = 1.9
++    from PIL import Image, ImageDraw
++    tiles = []
++    for name, loc, rot in (('front', (3.0, 0.0, 0.85), (math.radians(90), 0, math.radians(90))),
++                           ('side', (0.0, -3.0, 0.85), (math.radians(90), 0, 0)),
++                           ('back', (-3.0, 0.0, 0.85), (math.radians(90), 0, math.radians(-90)))):
++        cam.location = loc
++        cam.rotation_euler = rot
++        path = os.path.join(figure.WORK, 'weights_%s_%s.png' % (tag, name))
++        sc.render.filepath = path
++        bpy.ops.render.render(write_still=True)
++        tiles.append((name, Image.open(path).convert('RGB')))
++    W_, H_ = tiles[0][1].size
++    sheet = Image.new('RGB', (3 * W_ + 40, H_ + 70), (16, 16, 18))
++    dr = ImageDraw.Draw(sheet)
++    for k, (name, im) in enumerate(tiles):
++        sheet.paste(im, (10 + k * (W_ + 10), 60))
++        dr.text((14 + k * (W_ + 10), 44), name, fill=(220, 220, 220))
++    sk = report.get('skirt', {})
++    dr.text((10, 6), 'etek ağırlıkları / skirt weights  %s: %d vertices re-weighted to 8 chains x 3 bones (hue = chain, darker = lower bone)'
++            % (tag, sk.get('vertices_reweighted', 0)), fill=(230, 226, 216))
++    dr.text((10, 22), 'rule: %s' % json.dumps(report.get('skirt_rule')), fill=(170, 170, 170))
++    os.makedirs(PICTURES, exist_ok=True)
++    out = os.path.join(PICTURES, 'stage1_weights_%s.png' % tag)
++    sheet.save(out)
++    print('[rig_extras] picture', out, flush=True)
++
++
++if __name__ == '__main__':
++    main()
