@@ -1,5 +1,34 @@
+diff --git a/Sunturn/Content/Sunturn/Data/assets.json b/Sunturn/Content/Sunturn/Data/assets.json
+index 3657dbd..8d54ea4 100644
+--- a/Sunturn/Content/Sunturn/Data/assets.json
++++ b/Sunturn/Content/Sunturn/Data/assets.json
+@@ -73,7 +73,7 @@
+     "bkd_serit_14": {"bounds": [[-0.6, 0, 0], [0.6, 3.54, 0]], "category": "backdrop", "layer": "close", "tris": 2, "materials": ["emit_card"], "sway": "none", "preview": "previews/assets/bkd/bkd_serit_14.jpg"},
+     "bkd_serit_15": {"bounds": [[-0.5, 0, 0], [0.5, 3.54, 0]], "category": "backdrop", "layer": "close", "tris": 2, "materials": ["emit_card"], "sway": "none", "preview": "previews/assets/bkd/bkd_serit_15.jpg"},
+     "bkd_serit_16": {"bounds": [[-20.3, 0, 0], [20.3, 3.54, 0]], "category": "backdrop", "layer": "close", "tris": 2, "materials": ["emit_card"], "sway": "none", "preview": "previews/assets/bkd/bkd_serit_16.jpg"},
+-    "bkd_serit_17": {"bounds": [[-0.3, 0, 0], [0.3, 10, 0]], "category": "backdrop", "layer": "close", "tris": 2, "materials": ["emit_card"], "sway": "none", "preview": "previews/assets/bkd/bkd_serit_17.jpg"},
++    "bkd_serit_17": {"bounds": [[-5, 0, 0], [5, 3.54, 0]], "category": "backdrop", "layer": "close", "tris": 2, "materials": ["emit_card"], "sway": "none", "preview": "previews/assets/bkd/bkd_serit_17.jpg"},
+     "bkd_serit_2": {"bounds": [[-0.2, 0, 0], [0.2, 4.6, 0]], "category": "backdrop", "layer": "close", "tris": 2, "materials": ["emit_card"], "sway": "none", "preview": "previews/assets/bkd/bkd_serit_2.jpg"},
+     "bkd_serit_3": {"bounds": [[-0.6, 0, 0], [0.6, 4, 0]], "category": "backdrop", "layer": "close", "tris": 2, "materials": ["emit_card"], "sway": "none", "preview": "previews/assets/bkd/bkd_serit_3.jpg"},
+     "bkd_serit_4": {"bounds": [[-0.125, 0, 0], [0.125, 4.18, 0]], "category": "backdrop", "layer": "close", "tris": 2, "materials": ["emit_card"], "sway": "none", "preview": "previews/assets/bkd/bkd_serit_4.jpg"},
+@@ -81,6 +81,14 @@
+     "bkd_serit_6": {"bounds": [[-0.65, 0, 0], [0.65, 4.54, 0]], "category": "backdrop", "layer": "close", "tris": 2, "materials": ["emit_card"], "sway": "none", "preview": "previews/assets/bkd/bkd_serit_6.jpg"},
+     "bkd_serit_7": {"bounds": [[-0.8, 0, 0], [0.8, 5.74, 0]], "category": "backdrop", "layer": "close", "tris": 2, "materials": ["emit_card"], "sway": "none", "preview": "previews/assets/bkd/bkd_serit_7.jpg"},
+     "bkd_serit_8": {"bounds": [[-5.1, 0, 0], [5.1, 3.54, 0]], "category": "backdrop", "layer": "close", "tris": 2, "materials": ["emit_card"], "sway": "none", "preview": "previews/assets/bkd/bkd_serit_8.jpg"},
+-    "bkd_serit_9": {"bounds": [[-0.7, 0, 0], [0.7, 0.24, 0]], "category": "backdrop", "layer": "close", "tris": 2, "materials": ["emit_card"], "sway": "none", "preview": "previews/assets/bkd/bkd_serit_9.jpg"}
++    "bkd_serit_9": {"bounds": [[-0.7, 0, 0], [0.7, 0.24, 0]], "category": "backdrop", "layer": "close", "tris": 2, "materials": ["emit_card"], "sway": "none", "preview": "previews/assets/bkd/bkd_serit_9.jpg"},
++    "bkd_gurup_far_1": {"bounds": [[-7.75, 0, 0], [7.75, 13, 0]], "category": "backdrop", "layer": "distant", "tris": 2, "materials": ["emit_card"], "sway": "none", "preview": "previews/assets/bkd/bkd_gurup_far_1.jpg"},
++    "bkd_gurup_front_3": {"bounds": [[-10, 0, 0], [10, 15.5, 0]], "category": "backdrop", "layer": "close", "tris": 2, "materials": ["emit_card"], "sway": "none", "preview": "previews/assets/bkd/bkd_gurup_front_3.jpg"},
++    "bkd_serit_18": {"bounds": [[-2, 0, 0], [2, 0.6, 0]], "category": "backdrop", "layer": "close", "tris": 2, "materials": ["emit_card"], "sway": "none", "preview": "previews/assets/bkd/bkd_serit_18.jpg"},
++    "bkd_serit_19": {"bounds": [[-0.3, 0, 0], [0.3, 0.25, 0]], "category": "backdrop", "layer": "close", "tris": 2, "materials": ["emit_card"], "sway": "none", "preview": "previews/assets/bkd/bkd_serit_19.jpg"},
++    "bkd_serit_20": {"bounds": [[-0.95, 0, 0], [0.95, 0.6, 0]], "category": "backdrop", "layer": "close", "tris": 2, "materials": ["emit_card"], "sway": "none", "preview": "previews/assets/bkd/bkd_serit_20.jpg"},
++    "bkd_serit_21": {"bounds": [[-0.46, 0, 0], [0.46, 0.24, 0]], "category": "backdrop", "layer": "close", "tris": 2, "materials": ["emit_card"], "sway": "none", "preview": "previews/assets/bkd/bkd_serit_21.jpg"},
++    "bkd_serit_22": {"bounds": [[-0.3, 0, 0], [0.3, 8.3, 0]], "category": "backdrop", "layer": "close", "tris": 2, "materials": ["emit_card"], "sway": "none", "preview": "previews/assets/bkd/bkd_serit_22.jpg"},
++    "bkd_serit_23": {"bounds": [[-1.5, 0, 0], [1.5, 3.54, 0]], "category": "backdrop", "layer": "close", "tris": 2, "materials": ["emit_card"], "sway": "none", "preview": "previews/assets/bkd/bkd_serit_23.jpg"}
+   }
+ }
 diff --git a/Sunturn/Content/Sunturn/Data/probe_feel.json b/Sunturn/Content/Sunturn/Data/probe_feel.json
-index 87f9998..bbe2baa 100644
+index 87f9998..fdc29c0 100644
 --- a/Sunturn/Content/Sunturn/Data/probe_feel.json
 +++ b/Sunturn/Content/Sunturn/Data/probe_feel.json
 @@ -45,9 +45,11 @@
@@ -14,7 +43,7 @@ index 87f9998..bbe2baa 100644
      {"asset": "bkd_serit_15", "x": 51.9, "y": -4, "z": 0.59, "width": 1, "height": 3.54, "nits": 1.8},
      {"asset": "bkd_serit_0", "x": 26.3, "y": -4, "z": -0.81, "width": 0.6, "height": 8, "nits": 1.8},
      {"asset": "bkd_serit_1", "x": 28.6, "y": -4, "z": -0.81, "width": 4, "height": 4, "nits": 1.8},
-@@ -65,7 +67,12 @@
+@@ -65,7 +67,13 @@
      {"asset": "bkd_serit_13", "x": 49.1, "y": -4, "z": -0.81, "width": 2.2, "height": 3.54, "nits": 1.8},
      {"asset": "bkd_serit_14", "x": 50.8, "y": -4, "z": -0.81, "width": 1.2, "height": 3.54, "nits": 1.8},
      {"asset": "bkd_serit_16", "x": 72.7, "y": -4, "z": -0.81, "width": 40.6, "height": 3.54, "nits": 1.8},
@@ -24,11 +53,12 @@ index 87f9998..bbe2baa 100644
 +    {"asset": "bkd_serit_19", "x": 100.8, "y": -0.46, "z": -0.81, "width": 0.6, "height": 0.25, "nits": 1.8},
 +    {"asset": "bkd_serit_20", "x": 102.05, "y": -0.46, "z": -0.81, "width": 1.9, "height": 0.6, "nits": 1.8},
 +    {"asset": "bkd_serit_22", "x": 103.3, "y": -4, "z": -0.81, "width": 0.6, "height": 8.3, "nits": 1.8},
++    {"asset": "bkd_serit_23", "x": 105.1, "y": -4, "z": -0.81, "width": 3, "height": 3.54, "nits": 1.8},
 +    {"asset": "bkd_serit_21", "x": 103.3, "y": 4.3, "z": -0.82, "width": 0.92, "height": 0.24, "nits": 1.8}
    ],
    "statics": [
      {"asset": "shape_cube", "pos": [26.3, -6, 0.2], "scale": [0.6, 10, 2], "tint": "#4B4741"},
-@@ -101,8 +108,8 @@
+@@ -101,8 +109,8 @@
      {"asset": "shape_cube", "pos": [51.9, -8, 0.2], "scale": [1, 2, 2], "tint": "#1C1B1A"},
      {"asset": "shape_cube", "pos": [72.7, -6, 0.2], "scale": [40.6, 5.54, 2], "tint": "#4B4741"},
      {"asset": "shape_cube", "pos": [72.7, -0.466, 0.2], "scale": [40.6, 0.01, 2], "tint": "#57554E"},
@@ -362,170 +392,57 @@ index 576bdc0..cff5113 100644
          if (dusk && b.solid && b.look != stdemo::StripLook::Void) {
              // the lane's top: a 1 cm wet-stone skin over the block's top (presentation; the collision is the block's)
              items.push_back(std::string("    {\"asset\": \"shape_cube\", \"pos\": [") + num(cx) + ", " + num(top - 0.006) +
+diff --git a/pipeline/backdrop/gurup/backdrop.json b/pipeline/backdrop/gurup/backdrop.json
+index ed85116..d0ffe74 100644
+--- a/pipeline/backdrop/gurup/backdrop.json
++++ b/pipeline/backdrop/gurup/backdrop.json
+@@ -69,6 +69,40 @@
+     2240
+    ],
+    "how": "Blender Cycles, perspective game camera (level, y 2.9, x 52.3, 21 m before the lane) seeing only what stands beyond z 12 (hill, far town, tower, mountain); sky, clouds and haze painted by post.grade; the card is that view placed at z 200"
++  },
++  {
++   "file": "layer_front_4.png",
++   "layer": "front",
++   "rect": [
++    92.0,
++    112.0,
++    -3.5,
++    12.0
++   ],
++   "z": 2.5,
++   "ppm": 100,
++   "px": [
++    2000,
++    1550
++   ],
++   "how": "the row's end (previz/street/east.py): Blender Cycles, orthographic camera looking north as backdrop.py front + band, round-3 dusk light, 64 spp + OIDN; alpha = geometry; graded with backdrop.grade_card; it continues layer_front_3.png at x 92"
++  },
++  {
++   "file": "layer_view_1.jpg",
++   "layer": "far",
++   "rect": [
++    94.5,
++    110.0,
++    -1.5,
++    11.5
++   ],
++   "z": 3.5,
++   "ppm": 100,
++   "px": [
++    1550,
++    1300
++   ],
++   "how": "the view beyond the parapet (previz/street/east.py): Blender Cycles, the game camera at its rest over the vault gap (x 97, y 2.74, 21 m before the lane, level) through this rectangle of the plane z 3.5; only what stands beyond z 12 (the land falling to the valley, the far quarter, the mountains); sky, haze and grade by post.grade (view_lights)"
+   }
+  ]
+ }
+\ No newline at end of file
 diff --git a/pipeline/backdrop/serit/backdrop.json b/pipeline/backdrop/serit/backdrop.json
-index 5778256..00c2260 100644
+index 5778256..e62bab2 100644
 --- a/pipeline/backdrop/serit/backdrop.json
 +++ b/pipeline/backdrop/serit/backdrop.json
-@@ -1,5 +1,5 @@
- {
-- "about": "Sunturn feel lab pass S: the strip's front faces as the street's wall (cozykit/strip.py from previews/street/strip/strip.json). Metres: +X right, +Y up, z behind the play lane (the faces are at z -0.8).",
-+ "about": "Sunturn feel lab pass S: the strip's front faces as the street's wall (cozykit/strip.py from ../../../../tmp/claude-0/s2a/sp/strip.json). Metres: +X right, +Y up, z behind the play lane (the faces are at z -0.8).",
-  "tiles": [
-   {
-    "file": "serit_0.jpg",
-@@ -16,7 +16,7 @@
-     60,
-     800
-    ],
--   "how": "the strip's block front: cut from previews/street/strip/strip.json at its own place, the kerb along its top"
-+   "how": "the strip's block front: cut from ../../../../tmp/claude-0/s2a/sp/strip.json at its own place, the kerb along its top"
-   },
-   {
-    "file": "serit_1.jpg",
-@@ -33,7 +33,7 @@
-     400,
-     400
-    ],
--   "how": "the strip's block front: cut from previews/street/strip/strip.json at its own place, the kerb along its top"
-+   "how": "the strip's block front: cut from ../../../../tmp/claude-0/s2a/sp/strip.json at its own place, the kerb along its top"
-   },
-   {
-    "file": "serit_2.jpg",
-@@ -50,7 +50,7 @@
-     40,
-     460
-    ],
--   "how": "the strip's block front: cut from previews/street/strip/strip.json at its own place, the kerb along its top"
-+   "how": "the strip's block front: cut from ../../../../tmp/claude-0/s2a/sp/strip.json at its own place, the kerb along its top"
-   },
-   {
-    "file": "serit_3.jpg",
-@@ -67,7 +67,7 @@
-     120,
-     400
-    ],
--   "how": "the strip's block front: cut from previews/street/strip/strip.json at its own place, the kerb along its top"
-+   "how": "the strip's block front: cut from ../../../../tmp/claude-0/s2a/sp/strip.json at its own place, the kerb along its top"
-   },
-   {
-    "file": "serit_4.jpg",
-@@ -84,7 +84,7 @@
-     25,
-     418
-    ],
--   "how": "the strip's block front: cut from previews/street/strip/strip.json at its own place, the kerb along its top"
-+   "how": "the strip's block front: cut from ../../../../tmp/claude-0/s2a/sp/strip.json at its own place, the kerb along its top"
-   },
-   {
-    "file": "serit_5.jpg",
-@@ -101,7 +101,7 @@
-     25,
-     436
-    ],
--   "how": "the strip's block front: cut from previews/street/strip/strip.json at its own place, the kerb along its top"
-+   "how": "the strip's block front: cut from ../../../../tmp/claude-0/s2a/sp/strip.json at its own place, the kerb along its top"
-   },
-   {
-    "file": "serit_6.jpg",
-@@ -118,7 +118,7 @@
-     130,
-     454
-    ],
--   "how": "the strip's block front: cut from previews/street/strip/strip.json at its own place, the kerb along its top"
-+   "how": "the strip's block front: cut from ../../../../tmp/claude-0/s2a/sp/strip.json at its own place, the kerb along its top"
-   },
-   {
-    "file": "serit_7.jpg",
-@@ -135,7 +135,7 @@
-     160,
-     574
-    ],
--   "how": "the strip's block front: cut from previews/street/strip/strip.json at its own place, the kerb along its top"
-+   "how": "the strip's block front: cut from ../../../../tmp/claude-0/s2a/sp/strip.json at its own place, the kerb along its top"
-   },
-   {
-    "file": "serit_8.jpg",
-@@ -152,7 +152,7 @@
-     1020,
-     354
-    ],
--   "how": "the strip's block front: cut from previews/street/strip/strip.json at its own place, the kerb along its top"
-+   "how": "the strip's block front: cut from ../../../../tmp/claude-0/s2a/sp/strip.json at its own place, the kerb along its top"
-   },
-   {
-    "file": "serit_9.jpg",
-@@ -169,7 +169,7 @@
-     140,
-     24
-    ],
--   "how": "the strip's block front: cut from previews/street/strip/strip.json at its own place, the kerb along its top"
-+   "how": "the strip's block front: cut from ../../../../tmp/claude-0/s2a/sp/strip.json at its own place, the kerb along its top"
-   },
-   {
-    "file": "serit_10.jpg",
-@@ -186,7 +186,7 @@
-     100,
-     24
-    ],
--   "how": "the strip's block front: cut from previews/street/strip/strip.json at its own place, the kerb along its top"
-+   "how": "the strip's block front: cut from ../../../../tmp/claude-0/s2a/sp/strip.json at its own place, the kerb along its top"
-   },
-   {
-    "file": "serit_11.jpg",
-@@ -203,7 +203,7 @@
-     120,
-     414
-    ],
--   "how": "the strip's block front: cut from previews/street/strip/strip.json at its own place, the kerb along its top"
-+   "how": "the strip's block front: cut from ../../../../tmp/claude-0/s2a/sp/strip.json at its own place, the kerb along its top"
-   },
-   {
-    "file": "serit_12.jpg",
-@@ -220,7 +220,7 @@
-     100,
-     514
-    ],
--   "how": "the strip's block front: cut from previews/street/strip/strip.json at its own place, the kerb along its top"
-+   "how": "the strip's block front: cut from ../../../../tmp/claude-0/s2a/sp/strip.json at its own place, the kerb along its top"
-   },
-   {
-    "file": "serit_13.jpg",
-@@ -237,7 +237,7 @@
-     220,
-     354
-    ],
--   "how": "the strip's block front: cut from previews/street/strip/strip.json at its own place, the kerb along its top"
-+   "how": "the strip's block front: cut from ../../../../tmp/claude-0/s2a/sp/strip.json at its own place, the kerb along its top"
-   },
-   {
-    "file": "serit_14.jpg",
-@@ -254,7 +254,7 @@
-     120,
-     354
-    ],
--   "how": "the strip's block front: cut from previews/street/strip/strip.json at its own place, the kerb along its top"
-+   "how": "the strip's block front: cut from ../../../../tmp/claude-0/s2a/sp/strip.json at its own place, the kerb along its top"
-   },
-   {
-    "file": "serit_15.jpg",
-@@ -271,7 +271,7 @@
-     100,
-     354
-    ],
--   "how": "the back of the cut in the lane, darker: cut from previews/street/strip/strip.json at its own place"
-+   "how": "the back of the cut in the lane, darker: cut from ../../../../tmp/claude-0/s2a/sp/strip.json at its own place"
-   },
-   {
-    "file": "serit_16.jpg",
-@@ -288,24 +288,109 @@
-     4060,
-     354
-    ],
--   "how": "the strip's block front: cut from previews/street/strip/strip.json at its own place, the kerb along its top"
-+   "how": "the strip's block front: cut from ../../../../tmp/claude-0/s2a/sp/strip.json at its own place, the kerb along its top"
-   },
-   {
-    "file": "serit_17.jpg",
+@@ -295,15 +295,117 @@
     "layer": "strip",
     "rect": [
      93,
@@ -541,7 +458,7 @@ index 5778256..00c2260 100644
 +    1000,
 +    354
 +   ],
-+   "how": "the strip's block front: cut from ../../../../tmp/claude-0/s2a/sp/strip.json at its own place, the kerb along its top"
++   "how": "the strip's block front: cut from previews/street/strip/strip.json at its own place, the kerb along its top"
 +  },
 +  {
 +   "file": "serit_18.jpg",
@@ -558,7 +475,7 @@ index 5778256..00c2260 100644
 +    400,
 +    60
 +   ],
-+   "how": "the strip's block front: cut from ../../../../tmp/claude-0/s2a/sp/strip.json at its own place, the kerb along its top"
++   "how": "the strip's block front: cut from previews/street/strip/strip.json at its own place, the kerb along its top"
 +  },
 +  {
 +   "file": "serit_19.jpg",
@@ -568,14 +485,15 @@ index 5778256..00c2260 100644
 +    101.1,
 +    -0.46,
 +    -0.21
-+   ],
-+   "z": -0.81,
-+   "ppm": 100.0,
-+   "px": [
-+    60,
+    ],
+    "z": -0.81,
+    "ppm": 100.0,
+    "px": [
+     60,
+-    1000
 +    25
 +   ],
-+   "how": "the strip's block front: cut from ../../../../tmp/claude-0/s2a/sp/strip.json at its own place, the kerb along its top"
++   "how": "the strip's block front: cut from previews/street/strip/strip.json at its own place, the kerb along its top"
 +  },
 +  {
 +   "file": "serit_20.jpg",
@@ -592,7 +510,7 @@ index 5778256..00c2260 100644
 +    190,
 +    60
 +   ],
-+   "how": "the strip's block front: cut from ../../../../tmp/claude-0/s2a/sp/strip.json at its own place, the kerb along its top"
++   "how": "the strip's block front: cut from previews/street/strip/strip.json at its own place, the kerb along its top"
 +  },
 +  {
 +   "file": "serit_21.jpg",
@@ -609,7 +527,7 @@ index 5778256..00c2260 100644
 +    92,
 +    24
 +   ],
-+   "how": "the gate pier's cap stone, proud of its face: cut from ../../../../tmp/claude-0/s2a/sp/strip.json at its own place"
++   "how": "the gate pier's cap stone, proud of its face: cut from previews/street/strip/strip.json at its own place"
 +  },
 +  {
 +   "file": "serit_22.jpg",
@@ -619,24 +537,37 @@ index 5778256..00c2260 100644
 +    103.6,
 +    -4.0,
 +    4.3
-    ],
-    "z": -0.81,
-    "ppm": 100.0,
-    "px": [
-     60,
--    1000
++   ],
++   "z": -0.81,
++   "ppm": 100.0,
++   "px": [
++    60,
 +    830
++   ],
++   "how": "the strip's block front: cut from previews/street/strip/strip.json at its own place, the kerb along its top"
++  },
++  {
++   "file": "serit_23.jpg",
++   "layer": "strip",
++   "rect": [
++    103.6,
++    106.6,
++    -4.0,
++    -0.46
++   ],
++   "z": -0.81,
++   "ppm": 100.0,
++   "px": [
++    300,
++    354
     ],
--   "how": "the strip's block front: cut from previews/street/strip/strip.json at its own place, the kerb along its top"
-+   "how": "the strip's block front: cut from ../../../../tmp/claude-0/s2a/sp/strip.json at its own place, the kerb along its top"
+    "how": "the strip's block front: cut from previews/street/strip/strip.json at its own place, the kerb along its top"
    }
-  ]
- }
 diff --git a/pipeline/backdrop/serit/lab_cards.json b/pipeline/backdrop/serit/lab_cards.json
-index 262e5ca..7b88f14 100644
+index 262e5ca..1628095 100644
 --- a/pipeline/backdrop/serit/lab_cards.json
 +++ b/pipeline/backdrop/serit/lab_cards.json
-@@ -18,6 +18,11 @@
+@@ -18,6 +18,12 @@
    {"asset": "bkd_serit_14", "x": 50.8, "y": -4.0, "z": -0.81, "width": 1.2, "height": 3.54, "nits": 1.8},
    {"asset": "bkd_serit_15", "x": 51.9, "y": -4.0, "z": 0.59, "width": 1.0, "height": 3.54, "nits": 1.8},
    {"asset": "bkd_serit_16", "x": 72.7, "y": -4.0, "z": -0.81, "width": 40.6, "height": 3.54, "nits": 1.8},
@@ -646,7 +577,8 @@ index 262e5ca..7b88f14 100644
 +  {"asset": "bkd_serit_19", "x": 100.8, "y": -0.46, "z": -0.81, "width": 0.6, "height": 0.25, "nits": 1.8},
 +  {"asset": "bkd_serit_20", "x": 102.05, "y": -0.46, "z": -0.81, "width": 1.9, "height": 0.6, "nits": 1.8},
 +  {"asset": "bkd_serit_21", "x": 103.3, "y": 4.3, "z": -0.82, "width": 0.92, "height": 0.24, "nits": 1.8},
-+  {"asset": "bkd_serit_22", "x": 103.3, "y": -4.0, "z": -0.81, "width": 0.6, "height": 8.3, "nits": 1.8}
++  {"asset": "bkd_serit_22", "x": 103.3, "y": -4.0, "z": -0.81, "width": 0.6, "height": 8.3, "nits": 1.8},
++  {"asset": "bkd_serit_23", "x": 105.1, "y": -4.0, "z": -0.81, "width": 3.0, "height": 3.54, "nits": 1.8}
   ]
  }
 diff --git a/pipeline/cozykit/cards.py b/pipeline/cozykit/cards.py
@@ -824,10 +756,10 @@ index c9ae4a9..1ba5a10 100644
                              width=round(x1 - x0, 4), height=round(y1 - y0, 4), nits=NITS))
 diff --git a/pipeline/previz/street/east.py b/pipeline/previz/street/east.py
 new file mode 100644
-index 0000000..9b08c2a
+index 0000000..92e4b01
 --- /dev/null
 +++ b/pipeline/previz/street/east.py
-@@ -0,0 +1,468 @@
+@@ -0,0 +1,496 @@
 +"""The street's east end: the house row ends and the street opens to the valley (feel lab pass S stage 2a, brief
 +docs/handoff/briefs/feel_lab_passS2_east_end.md). From pipeline/:
 +
@@ -875,6 +807,7 @@ index 0000000..9b08c2a
 +SEAM = 92.0                       # game x where layer_front_3.png ends and the new tile starts
 +RENDER_GX = (90.0, 112.0)         # the front and band renders (2 m west of the seam: to check the join)
 +TILE_GX = (SEAM, 112.0)
++SEAM_FADE = 0.6                   # m: the seam's brightness match fades out over this (see match_seam)
 +Y_TOP = 12.0
 +Y_BAND = 3.5
 +EXR = os.path.join(C.HERE, '_tmp', 'east')            # git-ignored (pipeline/**/_tmp/)
@@ -1225,6 +1158,31 @@ index 0000000..9b08c2a
 +    Image.fromarray((np.clip(out, 0, 1) * 255 + 0.5).astype(np.uint8)).save(jpg, quality=92)
 +
 +
++def match_seam(S, A, c0, ppm):
++    """The seam at x 92 against layer_front_3.png: the new render sees the last house, which shades the terrace wall
++    and the garden's end a little; the old tile was rendered without it. Per row, the ratio of the old tile to the new
++    render over their common last half metre (both graded, both opaque there), smoothed, is applied at the seam
++    and fades out over SEAM_FADE m, so nothing steps at x 92."""
++    from PIL import Image
++    from scipy.ndimage import gaussian_filter1d
++    old = np.asarray(Image.open(os.path.join(C.PIPE, '..', 'previews', 'street', 'backdrop', 'layer_front_3.png')), np.float32) / 255.0
++    n = int(round(0.5 * ppm))
++    o = old[:, -n:]
++    nw = S[:, c0 - n:c0]
++    ok = (o[..., 3] > 0.5) & (A[:, c0 - n:c0] > 0.5)
++    lo = (o[..., :3].mean(-1) * ok).sum(1)
++    ln = (nw.mean(-1) * ok).sum(1)
++    cnt = ok.sum(1)
++    r = np.where((cnt > n // 4) & (ln > 1e-3), lo / np.maximum(ln, 1e-3), 1.0)
++    r = np.clip(gaussian_filter1d(r, 0.08 * ppm), 0.6, 1.6)
++    w = np.clip(1.0 - (np.arange(S.shape[1] - c0) / (SEAM_FADE * ppm)), 0, 1)
++    out = S.copy()
++    out[:, c0:] = S[:, c0:] * (1.0 + (r[:, None, None] - 1.0) * w[None, :, None])
++    print('[east] seam at x %g: row gain %.2f..%.2f (median %.2f), faded over %.1f m' % (
++        SEAM, r.min(), r.max(), float(np.median(r)), SEAM_FADE), flush=True)
++    return np.clip(out, 0, 1)
++
++
 +def assemble(ppm, view_ppm, test=False):
 +    from PIL import Image
 +    from . import post as P
@@ -1239,9 +1197,11 @@ index 0000000..9b08c2a
 +    bs, ba = BD.grade_card(rb, ab, Lx, ppm, band=True)
 +    S = np.concatenate([fs, bs], 0)
 +    A = np.concatenate([fa, np.ones_like(ba)], 0)
++    c0 = int(round((TILE_GX[0] - RENDER_GX[0]) * ppm))
++    if not test:
++        S = match_seam(S, A, c0, ppm)
 +    g = np.random.default_rng(31).normal(0, 0.012, S.shape[:2]).astype(np.float32)
 +    S = np.clip(S + g[..., None], 0, 1)
-+    c0 = int(round((TILE_GX[0] - RENDER_GX[0]) * ppm))
 +    rgba = np.concatenate([S, A[..., None]], -1)
 +    Image.fromarray((rgba * 255 + 0.5).astype(np.uint8), 'RGBA').save(os.path.join(OUT, pre + 'front_render.png'))
 +    Image.fromarray((rgba[:, c0:] * 255 + 0.5).astype(np.uint8), 'RGBA').save(os.path.join(OUT, pre + 'layer_front_4.png'))
