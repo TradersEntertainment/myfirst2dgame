@@ -13,6 +13,7 @@ const TAG = (args && args.tag) || 'h1'
 const REST = (args && args.rest) || `pipeline/body/rest_${TAG}.json`
 const WHO = (args && args.who) || 'the generated figure the owner chose'
 const BRIEF = WT + '/docs/handoff/briefs/body_stage1_measures_and_bones.md'
+const EXTRA = (args && args.extra) || ''
 
 const ANIM_SCHEMA = {
   type: 'object',
@@ -59,6 +60,7 @@ function animatorPrompt(round, newSet, oldSet, juryWords) {
   let p = `You are the animator-engineer who puts the game's motion on the heroine's generated body. ${COMMON}\n\n` +
     `The heroine is ${WHO} (tag \`${TAG}\`, rest file ${REST}). Your brief is ${BRIEF}: read it whole; your part is "The motion on her body", items 6 to 8; where it says "her coat" read "her clothes and her hair, whatever this figure wears" (a figure with a short jacket has no skirt to bell; her long hair is then the line that moves). Read ${WT}/docs/handoff/reports/body__stage1_PROGRESS.md whole (the log of the engineers before you: it holds the exact commands that pose her and draw a strip with her body in the game's frame, and the recipe by which this figure was brought in) and docs/handoff/reports/body__wear_study.md (what breaks when the motion meets a real body).\n\n`
   if (round === 1) {
+    if (EXTRA) p += `What the director saw when this figure was first put on the motion, and what he asks beyond the brief:\n${EXTRA}\n\n`
     p += `This is round 1. Before you change anything: check that /tmp/feel_tool_passO exists (the capsule figure's tool, the jury's "old" version); if it does not, build the lab's tool from the untouched working copy and copy it there. Then draw strip 5 and strip 2 with her body as they come out now, open them, and write what you see in the progress file before you plan. Known from the test body: the free hand is a flat open paddle at contacts and at her mouth in the recoil; in the catch she reaches forward with both arms and her knee reaches the stone late; in the air a skirt stands out as a flat tray; at the game's size a dark figure is lost on the dusk backdrop (the body's light needs a cool rim so that she reads); with a generated figure's measures the pops counts exceed their ceilings.\n\n`
   } else {
     p += `This is round 2. Round 1's jury did not give 8. Their words, viewer by viewer:\n${juryWords}\n\nWork on what they named, in the brief's terms; do not start over.\n\n`

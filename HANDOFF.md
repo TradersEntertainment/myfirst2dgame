@@ -909,6 +909,21 @@ mechanical stages (lint fixes, format conversion, manifest work); never run two 
   small (`docs/handoff/briefs/feel_lab_passP_hang_or_bounce.md`): hang or bounce after a hit in the air as a
   blind choice on keys 6 and 7 for the owner's hand (§52 ruling 4). The machine has 4 cores: two passes at once
   at most, each told to use 2 jobs.
+- **29 Nov, about 18:40 UTC: `r3_e` IS RIGGED AND ON THE MOTION; THE MOTION PASS RUNS** The helper pushed
+  `pipeline/_explore/lale_round3/r3_e/rigged_2k.glb` and the staff `r3_staff/model_2k.glb` (both shown to the
+  owner as previews). The recipe ran in `/home/user/wt/feel-j` with tag `r3_e` (rest, rig extras, reach: lowering
+  0, legs 0, arms short up to 5.5 cm in the strips); her first-strike strip in the game's frame was shown to him
+  as a draft (`previews/character/body/r3_e_ilk_vurus_taslak.jpg`). **The skirt rule found no skirt on her** (a
+  long coat with an open front and a vent behind: two tails) and no free hair: both are the motion pass's first
+  jobs. **Running: workflow `wf_e419c67e-41a` (`tools/workflows/sunturn-body-motion.js`, args tag `r3_e`, the
+  director's six extra points incl. the staff with a clock in place of the pole) in `/home/user/wt/feel-j`**
+  (base in `/home/user/wt/.body1_base`; backup `backup3.sh 1 11 feel-j Body .body1_base`): animator rounds and a
+  jury of three, gate 8, two rounds at most. When it returns: scores, LOOK at `/tmp/body_m<round>/` and
+  `previews/character/body/r3_e/`, the merge recipe (strips over 8 MB become JPG first), then the body's stage 2
+  (the shell reads the rest file and poses one skeletal mesh; the import of `pipeline/body/out/r3_e/`; a PC round
+  that proves the axes with two stills). **Not yet known here:** whether the helper made `r3_e` from the text
+  prompt alone or with the owner's reference page, and what that page's licence line says: read the helper's
+  manifest or report before `r3_e` goes into any build.
 - **29 Nov, about 18:05 UTC: THE OWNER APPROVED ROUND 3b; `r3_e` CAME BACK AND WAS SHOWN TO HIM** (our own
   figure in the spirit of his found model: a laced corset over an open-collar blouse, a long teal coat that hangs
   free, brass shoulder and knee guards, boots, hair tied back, an A-pose with empty hands; preview
