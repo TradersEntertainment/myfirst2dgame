@@ -1970,3 +1970,39 @@ off, not the engine). **The owner's order of §54 is met for the iron and the gr
 (the body's stage 2 runs), her pole (the staff with a clock is fitted by the animator), zone 1 and the east end's
 ground, the street's grey panel at the grocer's. Open for a later pass: findability of the strike points in the
 dark (a warmer glint, or a lamp's rim light on the bars), the two joins, the drafts' stone colour.
+
+## 62. The heroine on the motion, two juries: 6 and 6; the strike was authored for a doll and does not hold on a body (2026-11-29)
+
+**What was built** (commit `dc9287e`, merged as `ef48f73`, gate green; `docs/handoff/reports/body__stage1_final.md`):
+`r3_e` on the game's motion with her measures, the coat's two tails and her ponytail on chains, her fingers on the
+staff, her gaze on the point, the generated staff with a clock fitted to the lab's pole in every cell, the catch
+authored in her metres. Pops under every ceiling with her measures; digests unchanged.
+
+| | exciting | watch | hit | figure | landing |
+|---|---|---|---|---|---|
+| round 1, her body | 6.0 | 6.0 | 6.0 | 6.5 | 4.0 |
+| round 1, the capsule figure | 4.7 | 3.8 | 5.8 | 2.8 | 3.8 |
+| round 2, her body | 6.0 | 6.0 | 5.8 | 6.2 | 4.3 |
+| round 2, the capsule figure | 4.8 | 4.0 | 5.7 | 2.7 | 3.7 |
+
+All six: "a person, but stiff in places"; at the game's size "mostly, lost in dark places". They see who she is
+("a lamplighter or a street mage, a young woman in a long teal coat"). **What they named, and I saw the same in
+`/tmp/body_m2/P5.png` and `P6.png`:** at the first strike she reads as leaning away from the lamp and the staff runs
+through her to the ground; the coat stands out as a board; a ghost of legs trails her in the vault (the halo the
+animator put under her sprite); she and the staff vanish on dark walls; the landing is a long frozen kneel and a
+walk.
+
+**Rulings.**
+1. **Five juries have now given 6, on three figures.** What they share is the strike. Pass O authored it on a
+   capsule doll holding a pole like a spear near its middle; a doll forgives that, a body with a staff does not.
+   **A strike is a two-handed swing of a long staff:** both hands on its lower third, the staff one line from her
+   hands to the point with nothing of it through her or the lane, her weight going into the blow, and her pelvis
+   and chest turning: a real body has a third dimension, and that turn is what reads as power.
+2. **No halo, no outline.** She reads by light: a cool rim from the sky, a warm one from the nearest lit lamp.
+3. **The coat lags and bends;** a tail is never a plank.
+4. **The landing is an impact and a quick rise;** the jury's strips end at the rise (the walk-off is the record's
+   script).
+5. **The gate stands at 8.** A third authoring round runs on these rulings
+   (`tools/workflows/sunturn-body-motion.js`, run `wf_3a03541d-603`).
+6. **She goes into the game without waiting for the 8** (the body's stage 2): the owner asked for her there, and
+   the zip is for his eyes; "passed" is a word for the jury, not for the build.

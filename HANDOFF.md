@@ -909,6 +909,16 @@ mechanical stages (lint fixes, format conversion, manifest work); never run two 
   small (`docs/handoff/briefs/feel_lab_passP_hang_or_bounce.md`): hang or bounce after a hit in the air as a
   blind choice on keys 6 and 7 for the owner's hand (§52 ruling 4). The machine has 4 cores: two passes at once
   at most, each told to use 2 jobs.
+- **29 Nov, about 21:00 UTC: THE MOTION PASS ON `r3_e` IS MERGED (`ef48f73`, gate green; jury 6.0 / 6.0 twice,
+  not signed; `DIRECTOR_NOTES.md` §62) AND A THIRD AUTHORING ROUND RUNS** (workflow `wf_3a03541d-603`,
+  `tools/workflows/sunturn-body-motion.js`, in `/home/user/wt/feel-j` reset to `ef48f73`; base file
+  `/home/user/wt/.body1_base`; backup `backup3.sh 1 11 feel-j Body .body1_base`): the strike as a two-handed swing
+  with the body turning, no halo, a coat that lags, the vault readable, the landing as an impact; jury of three,
+  gate 8, two rounds at most. Drafts of round 2 shown to the owner: `previews/character/body/r3_e_tur2_P5_taslak.jpg`
+  and `_P1_`. **Still running:** the body's stage 2 (`wf_4b371a8f-6eb` in `/home/user/wt/east`). When stage 2
+  returns it must take main in first (the motion pass changed `st_lab_figure`, `st_lab_body`, `pipeline/body`,
+  the draft scripts), then re-export `r3_e` (her manifest now has 7 coat chains and a ponytail chain) before its
+  PC round.
 - **29 Nov, about 20:10 UTC: THE OWNER'S ZIP WITH THE KIT INSIDE IS
   `C:\Sunturn\Sunturn\Saved\Builds\Gundondu_0.1.0_38dff7e.zip`** (360 MB; build `38dff7e`, code and data equal
   to `3eaaf72`; proof table clean, `Gen/Kit/pk_` 536 entries; his eyes only; every older zip carries `GONDERME_`).
