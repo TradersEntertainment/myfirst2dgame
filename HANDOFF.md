@@ -909,6 +909,19 @@ mechanical stages (lint fixes, format conversion, manifest work); never run two 
   small (`docs/handoff/briefs/feel_lab_passP_hang_or_bounce.md`): hang or bounce after a hit in the air as a
   blind choice on keys 6 and 7 for the owner's hand (§52 ruling 4). The machine has 4 cores: two passes at once
   at most, each told to use 2 jobs.
+- **29 Nov, about 15:50 UTC: THE BODY'S FOUNDATIONS ARE BUILT** (the engineer's report is in the session; log and
+  the new-figure recipe: `docs/handoff/reports/body__stage1_PROGRESS.md` in the commit). One clean commit `348c760`
+  on the local branch `wt/feel-j` (parent: main at `0edf394`); lab tests, mock compile and `gate.sh --head` run in
+  the background. If green: `git merge 348c760` in main, push. What it gives: `LabFigure::frames()`, measures at
+  run time (defaults = pass O's figure, so the game is unchanged), `Shell/Demo/st_lab_body.{h,cpp}` (the solve's
+  twin, skirt springs, a braid chain), `feel_tool dump-bones` and `--body <rest.json>`,
+  `pipeline/body/rig_extras.py`, `native/demo/draw_body.py` (a rendered body in the game's frame: all eight strips
+  in 17 minutes). **A new rigged figure: `wear.py rest`, `rig_extras.py`, `reach.py`, one strip, eight strips; no
+  C++.** Raw strips of the rejected test body: `previews/character/body/stage1_raw/S1..S8.jpg` (she is too dark on
+  the dusk at game size: the body's light needs a cool rim; the free hand and the catch are for the animator).
+  With a generated figure's measures the pops ceilings are exceeded: the motion pass must bring them down before
+  the shell switches. Next for the body, when round 3's rigged figures land (the owner's word is still awaited):
+  both on the motion, strips to the owner, his choice, then the motion pass and the jury.
 - **29 Nov, about 15:25 UTC: PC ROUND O IS CLOSED WITH STAGE 2a INSIDE; THE OWNER'S ZIP IS
   `C:\Sunturn\Sunturn\Saved\Builds\Gundondu_0.1.0_978e0bf.zip`** (254 MB; pass O + the east end; his eyes only;
   every older zip carries `GONDERME_`). `docs/handoff/pc_runs/2026-11-29/feel_lab_roundO/REPORT.md` section 7:
