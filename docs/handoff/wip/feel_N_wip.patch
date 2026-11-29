@@ -840,7 +840,7 @@ index d1a7da2..fa8f341 100644
      }
      add_dust_glows(v);   // J4: after zone 2's light (its glows keep their ids)
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp
-index c67a55c..27f4ca9 100644
+index c67a55c..70e07cd 100644
 --- a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp
 +++ b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp
 @@ -631,7 +631,12 @@ void LabFigure::advance(const FigureFrame& f) {
@@ -856,7 +856,7 @@ index c67a55c..27f4ca9 100644
      step_chains(f, s);
      emit_parts(f, s);
      prev_pos_ = f.body->pos;
-@@ -881,8 +886,11 @@ void LabFigure::read_situation(const FigureFrame& f, Situation& s) {
+@@ -881,8 +886,12 @@ void LabFigure::read_situation(const FigureFrame& f, Situation& s) {
          // (landing at a run her speed carries her on: the fold is shallower and she is out of it within a stride)
          land_hard_ = s.land_hard && s.grounded;
          const float flow = st::smoothstep(1.2f, 3.6f, s.speed);
@@ -864,23 +864,24 @@ index c67a55c..27f4ca9 100644
 -        crouch_omega_ = land_hard_ ? 13.0f : st::lerp(13.5f, 17.5f, flow);
 +        // (round 2, the breath's style: a hard landing out of a long line reads as a heap when it folds all the way:
 +        // it goes half as deep and comes up sooner, a landing with weight that springs, not a collapse)
-+        const float style_k = (f.hit_answer && land_hard_) ? 0.5f : 1.0f;
++        const bool breath_landing = f.hit_answer && f.heat > 0.2f;   // (only a landing inside a breath: pass L's stays)
++        const float style_k = (breath_landing && land_hard_) ? 0.5f : 1.0f;
 +        const float drop = st::landing_pelvis_drop(p, s.land_speed) * (land_hard_ ? 1.0f : st::lerp(1.5f, 0.95f, flow)) * style_k;
-+        crouch_omega_ = land_hard_ ? (f.hit_answer ? 17.0f : 13.0f) : st::lerp(13.5f, 17.5f, flow);
++        crouch_omega_ = land_hard_ ? (breath_landing ? 17.0f : 13.0f) : st::lerp(13.5f, 17.5f, flow);
          crouch_zeta_ = land_hard_ ? 0.8f : 0.55f;             // (a light landing comes up a little past standing, and settles)
          const float peak = land_hard_ ? 0.283f : 0.521f;      // of v0 / omega that the fold reaches
          crouch_.v += drop * crouch_omega_ / peak;
-@@ -892,7 +900,8 @@ void LabFigure::read_situation(const FigureFrame& f, Situation& s) {
+@@ -892,7 +901,8 @@ void LabFigure::read_situation(const FigureFrame& f, Situation& s) {
          ++land_age_;
      }
      spring_to(crouch_, 0.0f, crouch_omega_, crouch_zeta_);
 -    spring_to(hand_down_, (land_hard_ && s.grounded && land_age_ < 30 && s.speed < 2.5f) ? 1.0f : 0.0f, land_age_ < 30 ? 30.0f : 16.0f, 1.0f);
 +    // (round 2, the breath's style: the hand to the stone is left out: with the fold it drew her as a heap)
-+    spring_to(hand_down_, (land_hard_ && s.grounded && land_age_ < 30 && s.speed < 2.5f && !f.hit_answer) ? 1.0f : 0.0f, land_age_ < 30 ? 30.0f : 16.0f, 1.0f);
++    spring_to(hand_down_, (land_hard_ && s.grounded && land_age_ < 30 && s.speed < 2.5f && !(f.hit_answer && f.heat > 0.2f)) ? 1.0f : 0.0f, land_age_ < 30 ? 30.0f : 16.0f, 1.0f);
      if (land_age_ >= 30) land_hard_ = false;
  }
  
-@@ -1839,8 +1848,11 @@ void LabFigure::pose_targets(const FigureFrame& f, const Situation& s, Rig& t) {
+@@ -1839,8 +1849,11 @@ void LabFigure::pose_targets(const FigureFrame& f, const Situation& s, Rig& t) {
      }
      wheel_ask_ = wheel_ask;
      // pass M-2: a long exhale's pole round (once)
@@ -893,7 +894,7 @@ index c67a55c..27f4ca9 100644
      // each act's weight in her posture: the one she is moving into, and the one she is leaving
      act_w_ = {};
      {
-@@ -2351,6 +2363,17 @@ void LabFigure::pose_targets(const FigureFrame& f, const Situation& s, Rig& t) {
+@@ -2351,6 +2364,17 @@ void LabFigure::pose_targets(const FigureFrame& f, const Situation& s, Rig& t) {
  
      // pass M-2, the exhale (A7.9): 3 to 5 links, her shoulders drop and her head and chest come down; 6 and more, she
      // lifts her head toward what she lit (and the pole comes round, its foot to the stone: the idle's wheel, below)
@@ -911,7 +912,7 @@ index c67a55c..27f4ca9 100644
      if (f.exhale_size >= 2 && f.exhale_age < 200 && s.grounded) {
          const float a = static_cast<float>(f.exhale_age);
          const float e = st::smoothstep(4.0f, 26.0f, a) * (1.0f - st::smoothstep(120.0f, 200.0f, a));
-@@ -3686,6 +3709,407 @@ void LabFigure::solve(const FigureFrame& f, const Situation& s) {
+@@ -3686,6 +3710,448 @@ void LabFigure::solve(const FigureFrame& f, const Situation& s) {
      }
  }
  
@@ -928,6 +929,7 @@ index c67a55c..27f4ca9 100644
 +    if (!f.hit_answer) {
 +        recoil_turn_ = FigureSpring{};
 +        recoil_kick_ = FigureSpring{};
++        recoil_wheel_ = FigureSpring{};
 +        recoil_x_ = FigureSpring{};
 +        recoil_y_ = FigureSpring{};
 +        recoil_left_ = 0;
@@ -985,11 +987,17 @@ index c67a55c..27f4ca9 100644
 +    }
 +    const float a = recoil_turn_.x;
 +    const st::Vec3 off{recoil_x_.x, recoil_y_.x, 0.0f};
++    if (wheel_ || flame_passed_) {
++        recoil_wheel_ = FigureSpring{1.0f, 0.0f};   // (known at the contact itself, before her trunk has turned at all)
++    } else {
++        spring_to(recoil_wheel_, 0.0f, 20.0f, 1.0f);
++    }
 +    if (std::fabs(a) < 1.0e-5f && std::fabs(off.x) < 1.0e-5f && std::fabs(off.y) < 1.0e-5f) return;
 +    // the pole kicks off the iron once the aim lets it go: it turns further about her right hand (her left hand goes
 +    // with it)
 +    spring_to(recoil_kick_, pole_aimed_ ? 0.0f : 0.9f * a, 34.0f, 0.9f);
-+    if (!pole_aimed_ && std::fabs(recoil_kick_.x) > 1.0e-5f) {
++    // (not through the wheel after a port: that is the strike's own follow-through, led by the pole's weight)
++    if (!pole_aimed_ && !wheel_ && std::fabs(recoil_kick_.x) > 1.0e-5f) {
 +        const float k = recoil_kick_.x;
 +        const float ck = std::cos(k);
 +        const float sk = std::sin(k);
@@ -1005,10 +1013,14 @@ index c67a55c..27f4ca9 100644
 +        kick_pt(sk_.grip[1]);
 +        if (sk_.on_pole[0]) {
 +            kick_pt(sk_.grip[0]);
-+            // her left hand rides the pole; its elbow goes half the way
-+            const st::Vec3 was = sk_.hand[0];
++            // her left hand rides the pole; the arm is solved again to it (its elbow bends the side it did)
 +            kick_pt(sk_.hand[0]);
-+            sk_.elbow[0] = sk_.elbow[0] + (sk_.hand[0] - was) * 0.5f;
++            const st::Vec3 hint = sk_.elbow[0] - (sk_.shoulder[0] + sk_.hand[0]) * 0.5f;
++            st::Vec3 elbow;
++            st::Vec3 wrist;
++            solve_two_bone(sk_.shoulder[0], sk_.hand[0], upper_arm_len, forearm_len, hint, elbow, wrist);
++            sk_.elbow[0] = elbow;
++            sk_.hand[0] = wrist;
 +        }
 +    }
 +    // an aimed pole keeps its point exact (the sweep's tip on the port, a plant's butt on the iron): it turns about
@@ -1036,14 +1048,44 @@ index c67a55c..27f4ca9 100644
 +    turn_pt(sk_.neck);
 +    turn_pt(sk_.head);
 +    turn_pt(neck_top_);
++    // the wheel after a port is led by the pole's own weight: her trunk takes the hit, the pole in her hands goes on
++    // its own way (blended in and out: the arms are solved again to hands that turn the less)
++    const float wk = st::clamp01(recoil_wheel_.x);
++    const float b = a * (1.0f - wk);
++    const float cb = std::cos(b);
++    const float sb = std::sin(b);
++    auto turn_b = [&](st::Vec3& q) {
++        const float x = q.x - pivot.x;
++        const float y = q.y - pivot.y;
++        q.x = pivot.x + x * cb - y * sb;
++        q.y = pivot.y + x * sb + y * cb;
++    };
 +    for (std::size_t k = 0; k < 2; ++k) {
 +        turn_pt(sk_.shoulder[k]);
-+        turn_pt(sk_.elbow[k]);
-+        turn_pt(sk_.hand[k]);
-+        turn_pt(sk_.grip[k]);
++        turn_b(sk_.elbow[k]);
++        turn_b(sk_.hand[k]);
++        turn_b(sk_.grip[k]);
 +    }
-+    turn_pt(sk_.pole_foot);
-+    turn_pt(sk_.pole_tip);
++    turn_b(sk_.pole_foot);
++    turn_b(sk_.pole_tip);
++    if (wk > 1.0e-3f) {
++        for (std::size_t k = 0; k < 2; ++k) {
++            const st::Vec3 hint = sk_.elbow[k] - (sk_.shoulder[k] + sk_.hand[k]) * 0.5f;
++            st::Vec3 elbow;
++            st::Vec3 wrist;
++            solve_two_bone(sk_.shoulder[k], sk_.hand[k], upper_arm_len, forearm_len, hint, elbow, wrist);
++            const st::Vec3 moved = wrist - sk_.hand[k];
++            sk_.elbow[k] = elbow;
++            sk_.hand[k] = wrist;
++            if (k == 1) {
++                // (the pole stays in her right hand)
++                sk_.pole_foot = sk_.pole_foot + moved;
++                sk_.pole_tip = sk_.pole_tip + moved;
++                sk_.grip[0] = sk_.grip[0] + moved;
++                sk_.grip[1] = sk_.grip[1] + moved;
++            }
++        }
++    }
 +    for (std::size_t k = 0; k < 3; ++k) {
 +        turn_dir(waist_b_[k]);
 +        turn_dir(chest_b_[k]);
@@ -1073,14 +1115,14 @@ index c67a55c..27f4ca9 100644
 +        const float lb = -0.55f * a;
 +        const float cl = std::cos(lb);
 +        const float sl = std::sin(lb);
-+        const st::Vec3 hp = sk_.pelvis;
-+        auto leg_pt = [&](st::Vec3& q) {
-+            const float x = q.x - hp.x;
-+            const float y = q.y - hp.y;
-+            q.x = hp.x + x * cl - y * sl;
-+            q.y = hp.y + x * sl + y * cl;
-+        };
 +        for (std::size_t k = 0; k < 2; ++k) {
++            const st::Vec3 hp = sk_.hip[k];   // (about each hip: the bones keep their lengths)
++            auto leg_pt = [&](st::Vec3& q) {
++                const float x = q.x - hp.x;
++                const float y = q.y - hp.y;
++                q.x = hp.x + x * cl - y * sl;
++                q.y = hp.y + x * sl + y * cl;
++            };
 +            leg_pt(sk_.knee[k]);
 +            leg_pt(sk_.ankle[k]);
 +            leg_pt(sk_.toe[k]);
@@ -1319,7 +1361,7 @@ index c67a55c..27f4ca9 100644
  // -------------------------------------------------------------------------------------------------
  // Cloth and hair
  // -------------------------------------------------------------------------------------------------
-@@ -4124,29 +4548,31 @@ void LabFigure::emit_parts(const FigureFrame& f, const Situation& s) {
+@@ -4124,29 +4590,31 @@ void LabFigure::emit_parts(const FigureFrame& f, const Situation& s) {
      // 36 the pole, 37 its hood (the thumb flick of the cap tilts it), 38..39 its brass sleeves
      {
          const float zb = (sk.hand[1].z > plane ? 0.03f : -0.03f) + pole_far_;
@@ -1360,7 +1402,7 @@ index c67a55c..27f4ca9 100644
          }
      }
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.h b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.h
-index 4513660..1f79fe3 100644
+index 4513660..995fc13 100644
 --- a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.h
 +++ b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.h
 @@ -189,6 +189,8 @@ struct FigureFrame {
@@ -1392,7 +1434,7 @@ index 4513660..1f79fe3 100644
  
      bool ready_ = false;
      std::uint32_t age_ = 0;                  // steps since the reset (the flutter's clock)
-@@ -519,6 +527,36 @@ private:
+@@ -519,6 +527,37 @@ private:
      FigureChain braid_;
      FigureChain scarf_;
      std::array<FigureChain, 2> flap_ = {};
@@ -1419,6 +1461,7 @@ index 4513660..1f79fe3 100644
 +    // back off it a little. Drawn only: raw_sk_ never sees it. ----
 +    FigureSpring recoil_turn_;               // radians about the waist (+: counter-clockwise as the camera sees it)
 +    FigureSpring vault_tuck_;                // round 2: the vault's flight, 0 .. 1 her legs gathered and leading
++    FigureSpring recoil_wheel_;              // 0 .. 1: the pole's wheel after a port leads the pole, not her trunk
 +    FigureSpring recoil_kick_;               // the pole's own kick about her right hand (radians)
 +    FigureSpring recoil_x_;                  // metres (in the air only)
 +    FigureSpring recoil_y_;
