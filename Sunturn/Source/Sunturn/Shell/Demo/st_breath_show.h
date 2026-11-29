@@ -137,6 +137,11 @@ public:
     float point_swing(const st::StrikeWorld& w, std::int32_t point) const;
     // Round 2: the struck thing's jolt (m, added to its hanging point): a lantern, a bell, a sign shudder.
     st::Vec2 point_jolt(std::int32_t point) const;
+    // Stage 2 (the kit: a post and a bollard are pieces now, no longer statics): a struck post's iron or a struck
+    // bollard rings for the length of its answer (point_flare's: 20 steps), a damped shudder the way the pole went:
+    // x (+-1 at its first swing) and y (+-0.4), unit amplitude; the lab scales it (a post's top a few millimetres,
+    // a bollard's jolt a little more). (0, 0) for any other point, or after the answer.
+    st::Vec2 iron_answer(std::int32_t point) const;
     // The exhale's answer: how much a lamp's flame swells now (0 none .. 1 the top of its swell).
     float lamp_swell(std::int32_t lamp) const;
     float heat() const { return heat_; }

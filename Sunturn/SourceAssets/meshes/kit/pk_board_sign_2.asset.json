@@ -1,0 +1,82 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "kit",
+  "assetId": "pk_board_sign_2",
+  "set": "kit",
+  "category": "kit",
+  "tags": [
+    "kit",
+    "playkit",
+    "moving"
+  ],
+  "default_layer": "play",
+  "sway": "none",
+  "file": "pk_board_sign_2.glb",
+  "fileBytes": 1557272,
+  "glb_sha1": "d4ecc24444ecda1a3e5a61ebed33ab0f2af83dd4",
+  "bounds": {
+    "min": [
+      -0.3012,
+      -0.7826,
+      -0.0299
+    ],
+    "max": [
+      0.3032,
+      0.006,
+      0.0308
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    0.6043,
+    0.7885,
+    0.0607
+  ],
+  "origin": "custom",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 4999,
+  "budget": 15000,
+  "materials": [
+    "opaque_sign"
+  ],
+  "textures": [
+    {
+      "name": "NormalGL_01a2211e-939d-7f3f-812c-c812a2b7818d",
+      "mime": "image/png",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 1048766
+    },
+    {
+      "name": "Color_01a2211e-939d-7f3f-812c-c812a2b7818d",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 144072
+    },
+    {
+      "name": "ORM_01a2211e-939d-7f3f-812c-c812a2b7818d",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 95940
+    }
+  ],
+  "sockets": {},
+  "preview": "previews/assets/kit/pk_board_sign_2.jpg",
+  "generator": "pipeline/cozykit/kit.py",
+  "source_hash": "ba4c7dc84d6339204c4da6c2d01ebc4690a037d7",
+  "kit_version": "1.0",
+  "notes": "playkit pk_board_sign_2 (sign_board); origin the pivot; board at 0.75; its two chains lengthened to 0.51 m by 8 copies of the piece's own chain"
+}

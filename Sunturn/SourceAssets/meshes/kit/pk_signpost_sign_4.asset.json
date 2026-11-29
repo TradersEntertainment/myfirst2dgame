@@ -1,0 +1,110 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "kit",
+  "assetId": "pk_signpost_sign_4",
+  "set": "kit",
+  "category": "kit",
+  "tags": [
+    "kit",
+    "playkit",
+    "static"
+  ],
+  "default_layer": "play",
+  "sway": "none",
+  "file": "pk_signpost_sign_4.glb",
+  "fileBytes": 3006856,
+  "glb_sha1": "19cfe8bfcf58bc4307bf7c611ee837b7d58d67a4",
+  "bounds": {
+    "min": [
+      -0.7114,
+      0,
+      -0.2744
+    ],
+    "max": [
+      0.2693,
+      2.9591,
+      0.2759
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    0.9806,
+    2.9591,
+    0.5504
+  ],
+  "origin": "ground",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 14999,
+  "budget": 15000,
+  "materials": [
+    "opaque_iron",
+    "opaque_sign"
+  ],
+  "textures": [
+    {
+      "name": "NormalGL_01a22152-22a5-765c-92d8-b92becbe73b7",
+      "mime": "image/png",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 989515
+    },
+    {
+      "name": "Color_01a22152-22a5-765c-92d8-b92becbe73b7",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 139556
+    },
+    {
+      "name": "ORM_01a22152-22a5-765c-92d8-b92becbe73b7",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 58934
+    },
+    {
+      "name": "NormalGL_01a2211e-939d-7f3f-812c-c812a2b7818d",
+      "mime": "image/png",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 1048766
+    },
+    {
+      "name": "Color_01a2211e-939d-7f3f-812c-c812a2b7818d",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 144072
+    },
+    {
+      "name": "ORM_01a2211e-939d-7f3f-812c-c812a2b7818d",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 95940
+    }
+  ],
+  "sockets": {},
+  "preview": "previews/assets/kit/pk_signpost_sign_4.jpg",
+  "generator": "pipeline/cozykit/kit.py",
+  "source_hash": "e6043b4fe27e329e6d6b613b557e5d0dcdba4f42",
+  "kit_version": "1.0",
+  "notes": "playkit pk_signpost_sign_4 (sign_post); origin the foot; post at x 81.20 carrying sign_4; the shop sign's arm at 0.75, its straight bar lengthened by [0.0] m"
+}

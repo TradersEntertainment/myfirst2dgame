@@ -23,9 +23,11 @@ lighting prediction: the engine lights them by the dusk sky and the lamps); the 
 box in the body's tint. The cards are shown at the picture's own values (nits tuned so the dusk exposure
 shows them as authored; feel_lab__K_final.md).
 """
+import io
 import json
 import math
 import os
+import struct
 import subprocess
 import sys
 
@@ -42,6 +44,8 @@ STILLS = os.path.join(REPO, 'docs', 'handoff', 'pc_runs', '2026-11-29', 'feel_la
 # row against these composites (x 28..86 in 0.5 m steps; best normalised correlation, see feel_lab__S_PROGRESS.md)
 STILL_X = {'body_03_l1_run.jpg': 53.0, 'body_04_l2_apex.jpg': 54.5, 'body_07_l5_landing.jpg': 57.5,
            'body_08_b3_take_younger.jpg': 58.0, 'goal_end_plate.jpg': 66.5}
+KIT_RENDERS = os.path.join(REPO, 'previews', 'feel_lab', 'kit', 'pieces')     # stage 1's renders of the pieces
+KIT_MESHES = os.path.join(REPO, 'Sunturn', 'SourceAssets', 'meshes', 'kit')    # the kit's sidecars (their bounds)
 NEAR = 1.5     # cards nearer than this (the strip's own faces) are drawn after the strip's shapes
 OUT = os.path.join(REPO, 'previews', 'feel_lab')
 W, H = 1920, 1080
@@ -179,6 +183,237 @@ def draw_box(dr, cam, pos, scale, tint, k=DUSK, response=None, sides=False):
         dr.polygon(pts, fill=c)
 
 
+class Kit:
+    """Stage 2 (the kit): probe_feel.json "kit" drawn with stage 1's renders of the pieces (previews/feel_lab/kit/pieces/,
+    rendered from the game camera at 3x the frame's pixels, cropped to the piece's box plus 1 % of the frame): each render
+    is laid into the box its sidecar's bounds project to from this camera, turned about the piece's origin by its swing.
+    A piece with no render (a baked variant) is missing: draw() returns False and the caller draws its outline (the
+    stand-in shapes, as the engine does with a missing mesh).
+    The ground (repair round): its tiles have no render; they are drawn from their own GLB (Sunturn/SourceAssets/meshes/
+    kit/<id>.glb), every triangle projected by this camera and filled with its base-colour picture's colour there, shaded
+    by a fixed dusk light (drawn, not lit). As in the engine the ground is all or nothing: only when every wall and top
+    tile has its GLB are the tiles drawn and the cards they cover (covers) hidden; otherwise the cards alone."""
+
+    def __init__(self, probe):
+        k = probe.get('kit') or {}
+        self.pieces = k.get('pieces', [])
+        self.covers = k.get('covers', [])
+        self.cache = {}
+        self.meshes = {}
+        ground = [p for p in self.pieces if p['role'] in GROUND_ROLES]
+        self.ground_complete = bool(ground) and all(os.path.exists(os.path.join(KIT_MESHES, p['asset'] + '.glb')) for p in ground)
+
+    def cards_shown(self, cards):
+        """The cards the engine draws: less the covered ones when the ground is complete (cards_not_covered)."""
+        if not self.ground_complete:
+            return list(cards)
+        return [c for c in cards if c['asset'] not in self.covers]
+
+    def _mesh(self, asset):
+        """(tris (n,3,3) scene metres about the origin, colour (n,3) 0..255, normals (n,3)) of a kit GLB, or None."""
+        if asset not in self.meshes:
+            path = os.path.join(KIT_MESHES, asset + '.glb')
+            self.meshes[asset] = _read_kit_glb(path) if os.path.exists(path) else None
+        return self.meshes[asset]
+
+    def draw_ground(self, canvas, cam, response=None):
+        """Every wall and top tile, as one painter's list of triangles (far first). Nothing unless the ground is complete.
+        response: per channel, what the dusk engine makes of a surface's colour (default K2_RESPONSE, measured in round
+        K2 on the lane's flat top); the fixed light only models its relief about that."""
+        resp = np.asarray(K2_RESPONSE if response is None else response, dtype=float)
+        if not self.ground_complete:
+            return
+        tris, cols = [], []
+        half_w = (W / 2.0) / cam.fpx
+        for p in self.pieces:
+            if p['role'] not in GROUND_ROLES:
+                continue
+            m = self._mesh(p['asset'])
+            if m is None:
+                continue
+            t, c, n = m
+            o = np.asarray(p['pos'], dtype=float)
+            # a tile wholly out of the camera's width is skipped
+            dx = p['pos'][0] - cam.p[0]
+            if abs(dx) - 6.0 > half_w * (p['pos'][2] - cam.p[2]) + 2.0:
+                continue
+            q = t + o
+            cen = q.mean(1)
+            facing = np.einsum('ij,ij->i', n, cam.p - cen) > 0.0          # single-sided, as the engine draws them
+            light = np.clip(n @ DUSK_LIGHT, 0.0, 1.0)
+            shade = (0.6 + 0.6 * light)[:, None] * resp[None, :]
+            tris.append(q[facing])
+            cols.append(np.clip(c[facing] * shade[facing], 0, 255))
+        if not tris:
+            return
+        q = np.concatenate(tris)
+        col = np.concatenate(cols).astype(np.uint8)
+        d = q - cam.p
+        zc = d @ cam.f
+        ok = (zc > 0.1).all(1)
+        q, col, zc, d = q[ok], col[ok], zc[ok], d[ok]
+        sx = W / 2.0 + (d @ cam.r) / zc * cam.fpx
+        sy = H / 2.0 - (d @ cam.u) / zc * cam.fpx
+        vis = (sx.max(1) >= 0) & (sx.min(1) <= W) & (sy.max(1) >= 0) & (sy.min(1) <= H)
+        order = np.argsort(-zc.mean(1)[vis], kind='stable')
+        sx, sy, col = sx[vis][order], sy[vis][order], col[vis][order]
+        dr = ImageDraw.Draw(canvas)
+        for i in range(len(sx)):
+            c = (int(col[i, 0]), int(col[i, 1]), int(col[i, 2]), 255)
+            dr.polygon([(sx[i, 0], sy[i, 0]), (sx[i, 1], sy[i, 1]), (sx[i, 2], sy[i, 2])], fill=c, outline=c)
+
+    def _load(self, asset):
+        if asset not in self.cache:
+            pic = os.path.join(KIT_RENDERS, asset + '.png')
+            side = os.path.join(KIT_MESHES, asset + '.asset.json')
+            if os.path.exists(pic) and os.path.exists(side):
+                with open(side, encoding='utf-8') as f:
+                    b = json.load(f)['bounds']
+                self.cache[asset] = (Image.open(pic).convert('RGBA'), b['min'], b['max'])
+            else:
+                self.cache[asset] = None
+        return self.cache[asset]
+
+    def has(self, asset):
+        return self._load(asset) is not None
+
+    def draw(self, canvas, cam, asset, origin, roll_deg=0.0, k=1.0):
+        got = self._load(asset)
+        if got is None:
+            return False
+        pic, lo, hi = got
+        xs, ys = [], []
+        for cx in (lo[0], hi[0]):
+            for cy in (lo[1], hi[1]):
+                for cz in (lo[2], hi[2]):
+                    (sx, sy), zc = cam.project((origin[0] + cx, origin[1] + cy, origin[2] + cz))
+                    if zc <= 0.1:
+                        return True
+                    xs.append(sx)
+                    ys.append(sy)
+        x0, x1 = min(xs) - 0.01 * W, max(xs) + 0.01 * W
+        y0, y1 = min(ys) - 0.01 * H, max(ys) + 0.01 * H
+        w, h = int(round(x1 - x0)), int(round(y1 - y0))
+        if w < 2 or h < 2 or x1 < -W or x0 > 2 * W:
+            return True
+        img = pic.resize((w, h), Image.LANCZOS)
+        if k != 1.0:
+            a = np.asarray(img).astype(np.float32)
+            a[..., :3] *= k
+            img = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
+        (px, py), _ = cam.project(origin)
+        if abs(roll_deg) > 1e-3:
+            # turned about the origin (a hanging part's pivot, a post's foot): counter-clockwise on the screen as in the scene
+            pad = int(math.hypot(w, h)) + 4
+            big = Image.new('RGBA', (2 * pad, 2 * pad), (0, 0, 0, 0))
+            ox, oy = int(round(px - x0)), int(round(py - y0))
+            big.alpha_composite(img, (pad - ox, pad - oy))
+            big = big.rotate(roll_deg, resample=Image.BICUBIC, center=(pad, pad))
+            _paste_clipped(canvas, big, int(round(px)) - pad, int(round(py)) - pad)
+        else:
+            _paste_clipped(canvas, img, int(round(x0)), int(round(y0)))
+        return True
+
+
+GROUND_ROLES = ('wall', 'top')
+# the drafts' fixed light on the ground's tiles: from the lamps' side, above and before the play plane (drawn, not lit)
+DUSK_LIGHT = np.array([-0.25, 0.75, -0.6]) / np.linalg.norm([-0.25, 0.75, -0.6])
+
+
+def _read_kit_glb(path):
+    """A kit GLB (cozykit/kit.py: triangles, POSITION / NORMAL / TEXCOORD_0, one base-colour picture per material) as
+    (tris (n,3,3), colour (n,3), normal (n,3)) in scene metres about the piece's origin: scene = (gx, gy, -gz). Each
+    triangle's colour is its picture's mean over the triangle's corners and centre."""
+    with open(path, 'rb') as f:
+        data = f.read()
+    jl = struct.unpack('<I', data[12:16])[0]
+    js = json.loads(data[20:20 + jl])
+    bin0 = 20 + jl + 8
+    comp = {5126: ('<f4', 4), 5125: ('<u4', 4), 5123: ('<u2', 2), 5121: ('<u1', 1)}
+    width = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3}
+
+    def acc(i):
+        a = js['accessors'][i]
+        bv = js['bufferViews'][a['bufferView']]
+        dt, _ = comp[a['componentType']]
+        n = a['count'] * width[a['type']]
+        off = bin0 + bv.get('byteOffset', 0) + a.get('byteOffset', 0)
+        return np.frombuffer(data, dtype=dt, count=n, offset=off).astype(np.float64).reshape(a['count'], -1)
+
+    pics = {}
+
+    def picture(mat):
+        tex = (js['materials'][mat].get('pbrMetallicRoughness') or {}).get('baseColorTexture')
+        if tex is None:
+            return None
+        src = js['textures'][tex['index']]['source']
+        if src not in pics:
+            bv = js['bufferViews'][js['images'][src]['bufferView']]
+            raw = data[bin0 + bv.get('byteOffset', 0): bin0 + bv.get('byteOffset', 0) + bv['byteLength']]
+            im = Image.open(io.BytesIO(raw)).convert('RGB')
+            im.thumbnail((256, 256))
+            pics[src] = np.asarray(im).astype(np.float64)
+        return pics[src]
+
+    T, C, N = [], [], []
+    for p in js['meshes'][0]['primitives']:
+        a = p['attributes']
+        pos = acc(a['POSITION']) * np.array([1.0, 1.0, -1.0])
+        nrm = acc(a['NORMAL']) * np.array([1.0, 1.0, -1.0])
+        uv = acc(a['TEXCOORD_0'])
+        idx = acc(p['indices']).astype(np.int64).reshape(-1, 3)
+        tri = pos[idx]
+        n = nrm[idx].sum(1)
+        n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)
+        pic = picture(p.get('material', 0))
+        if pic is None:
+            col = np.full((len(idx), 3), 128.0)
+        else:
+            h, w = pic.shape[:2]
+            tuv = uv[idx]
+            samples = np.concatenate([tuv, tuv.mean(1, keepdims=True)], 1)          # corners and centre
+            px = np.clip((samples[..., 0] % 1.0) * w, 0, w - 1).astype(int)
+            py = np.clip((samples[..., 1] % 1.0) * h, 0, h - 1).astype(int)
+            col = pic[py, px].mean(1)
+        T.append(tri)
+        C.append(col)
+        N.append(n)
+    return np.concatenate(T), np.concatenate(C), np.concatenate(N)
+
+
+def _paste_clipped(canvas, img, x, y):
+    """alpha_composite that accepts a position partly off the canvas."""
+    cw, ch = canvas.size
+    l, t = max(0, -x), max(0, -y)
+    r, b = min(img.size[0], cw - x), min(img.size[1], ch - y)
+    if r <= l or b <= t:
+        return
+    canvas.alpha_composite(img.crop((l, t, r, b)), (x + l, y + t))
+
+
+ALL_ROLES = ('gallows', 'sign_post', 'door_lamp', 'post', 'bollard', 'lantern', 'bell', 'board')
+
+
+def behind_back_card(p, backs):
+    """A piece standing behind one of the lane's back cards (the door lamps at z 1.66 behind bkd_serit_37 at z 1.22):
+    drawn before the near cards, so that card covers it below its top, as the engine's depth test does."""
+    return any(p['pos'][2] > b['z'] and abs(p['pos'][0] - b['x']) < b['width'] / 2 for b in backs)
+
+
+def draw_kit_statics(canvas, cam, kit, roles=ALL_ROLES, backs=None, behind=None):
+    """Every piece of the given roles at rest (draw_street: the still frame); a missing render draws its stand-in.
+    behind: None every piece, True only those behind a back card (backs), False only the others. The ground's tiles
+    are drawn by Kit.draw_ground."""
+    dr = ImageDraw.Draw(canvas)
+    for p in sorted((p for p in kit.pieces if p['role'] in roles), key=lambda p: -p['pos'][2]):
+        if behind is not None and behind_back_card(p, backs or []) != behind:
+            continue
+        if kit.draw(canvas, cam, p['asset'], p['pos']):
+            continue
+        for t in p.get('stand_in', []):
+            draw_box(dr, cam, t['pos'], t['scale'], t.get('tint', '#808080'))
+
+
 def feet_y(blocks, x):
     best = None
     for b in blocks:
@@ -195,6 +430,9 @@ def render(x, probe, strip, files, cards, fonts, dressed=False, clean=False, fig
     fy = feet_y(strip['blocks'], x)
     cam = Cam(x, fy, cam_p)
     canvas = Image.new('RGBA', (W, H), (20, 22, 30, 255))
+    kit = Kit(probe) if dressed and probe.get('kit') else None
+    if kit is not None:
+        cards = kit.cards_shown(cards)       # the engine hides the ground's cards when every tile is there
     far = [c for c in cards if c['z'] >= NEAR]
     near = [c for c in cards if c['z'] < NEAR]
     for c in far:
@@ -220,6 +458,9 @@ def render(x, probe, strip, files, cards, fonts, dressed=False, clean=False, fig
             return (2, 0.0, c['x'])
         return (3, -c['z'], c['x'])
     backs = [c for c in near if c.get('facing', 'front') == 'front' and c['z'] > 0.5]
+    if kit is not None:
+        # repair round: the pieces behind the lane's back card first, so that card covers them below its top
+        draw_kit_statics(canvas, cam, kit, backs=backs, behind=True)
     for c in sorted(near, key=rank):
         if c['asset'] in files and os.path.exists(files[c['asset']]):
             draw_card(canvas, cam, c, files[c['asset']])
@@ -228,6 +469,12 @@ def render(x, probe, strip, files, cards, fonts, dressed=False, clean=False, fig
     # drawn again so a card's flat quad (a sketch has no depth test) never covers them; round 2: a post standing
     # behind the lane's back card shows only above that card's top (its picture's own outline is not looked up:
     # the card's rect top at the post, or the pavement's top 0.14 where the card is cut out lower)
+    if kit is not None:
+        # stage 2: the ground's tiles from their GLBs (when complete), then the pieces (stage 1's renders) where the lab's
+        # shapes were; a missing render: the stand-in shapes
+        kit.draw_ground(canvas, cam)
+        draw_kit_statics(canvas, cam, kit, backs=backs, behind=False)
+        dr = ImageDraw.Draw(canvas)
     for s in statics:
         if s['scale'][0] < 0.5 and s['pos'][1] > -1.0 and abs(s['scale'][1] - 0.01) > 1e-6:
             pos, sca = list(s['pos']), list(s['scale'])

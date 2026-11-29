@@ -108,6 +108,11 @@ struct LabPart {
     std::int32_t id = 0;
     LabShape shape = LabShape::Box;
     LabTint tint = LabTint::Body;
+    // Stage 2 of the play line from generated pieces: >= 0, this part is a generated piece of the kit (an index into
+    // the LabKit the shell gave FeelLab::set_kit): drawn with that piece's mesh at unit scale, its origin at base,
+    // turned by roll; shape, tint and size are then unused. -1: an engine shape as before. (It sits in the padding
+    // after shape and tint: LabPart keeps its 36 bytes.)
+    std::int16_t kit = -1;
     st::Vec3 base;
     st::Vec3 size;
     float roll_deg = 0.0f;

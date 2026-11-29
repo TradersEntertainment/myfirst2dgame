@@ -1,0 +1,110 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "kit",
+  "assetId": "pk_post_full_c",
+  "set": "kit",
+  "category": "kit",
+  "tags": [
+    "kit",
+    "playkit",
+    "moving"
+  ],
+  "default_layer": "play",
+  "sway": "none",
+  "file": "pk_post_full_c.glb",
+  "fileBytes": 2823848,
+  "glb_sha1": "84ee63eefce9496919672289d35d724a0e270425",
+  "bounds": {
+    "min": [
+      -0.3752,
+      0,
+      -0.3788
+    ],
+    "max": [
+      0.4263,
+      2.6,
+      0.3788
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    0.8016,
+    2.6,
+    0.7575
+  ],
+  "origin": "ground",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 15000,
+  "budget": 15000,
+  "materials": [
+    "opaque_iron",
+    "opaque_lantern"
+  ],
+  "textures": [
+    {
+      "name": "NormalGL_01a22152-22a5-765c-92d8-b92becbe73b7",
+      "mime": "image/png",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 989515
+    },
+    {
+      "name": "Color_01a22152-22a5-765c-92d8-b92becbe73b7",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 139556
+    },
+    {
+      "name": "ORM_01a22152-22a5-765c-92d8-b92becbe73b7",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 58934
+    },
+    {
+      "name": "NormalGL_01a2211e-6404-7298-8f14-c55ff12a4d1a",
+      "mime": "image/png",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 771961
+    },
+    {
+      "name": "Color_01a2211e-6404-7298-8f14-c55ff12a4d1a",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 152499
+    },
+    {
+      "name": "ORM_01a2211e-6404-7298-8f14-c55ff12a4d1a",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 99508
+    }
+  ],
+  "sockets": {},
+  "preview": "previews/assets/kit/pk_post_full_c.jpg",
+  "generator": "pipeline/cozykit/kit.py",
+  "source_hash": "89231f2abf7da301e913e0ef6f62845e3fa398fd",
+  "kit_version": "1.0",
+  "notes": "playkit pk_post_full_c (lamp_post); origin the foot; column turned 180 deg, shaft cut at phase 1.0, arm from env_wall_lantern_arm scaled 0.52"
+}

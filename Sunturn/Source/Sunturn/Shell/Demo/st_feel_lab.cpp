@@ -81,6 +81,7 @@ namespace stdemo {
 namespace lab_detail {
 
 constexpr float deg = 3.14159265f / 180.0f;
+LabPart shape_part(LabShape shape, LabTint tint, float cx, float y0, float z, float w, float h, float d);   // zone 2 drawn (below)
 constexpr std::uint32_t record_reserve_cap = 65536u;   // entries reserved up front when a record is read
 constexpr float two_pi = 6.28318531f;
 
@@ -1310,6 +1311,214 @@ void backdrop_frame_statics(const std::vector<LabCard>& cards, const std::vector
         item.shadows = false;
         out.push_back(item);
     }
+}
+
+// =================================================================================================
+// Stage 2 of the play line from generated pieces: the kit (probe_feel.json "kit")
+// =================================================================================================
+const char* kit_role_name(LabKitRole r) {
+    switch (r) {
+        case LabKitRole::Post: return "post";
+        case LabKitRole::Lantern: return "lantern";
+        case LabKitRole::Bollard: return "bollard";
+        case LabKitRole::Bell: return "bell";
+        case LabKitRole::Board: return "board";
+        case LabKitRole::Gallows: return "gallows";
+        case LabKitRole::SignPost: return "sign_post";
+        case LabKitRole::DoorLamp: return "door_lamp";
+        case LabKitRole::Wall: return "wall";
+        case LabKitRole::Top: return "top";
+    }
+    return "?";
+}
+
+bool kit_role_from_name(std::string_view name, LabKitRole& out) {
+    const LabKitRole all[] = {LabKitRole::Post, LabKitRole::Lantern, LabKitRole::Bollard, LabKitRole::Bell, LabKitRole::Board,
+                              LabKitRole::Gallows, LabKitRole::SignPost, LabKitRole::DoorLamp, LabKitRole::Wall, LabKitRole::Top};
+    for (const LabKitRole r : all) {
+        if (name == kit_role_name(r)) {
+            out = r;
+            return true;
+        }
+    }
+    return false;
+}
+
+bool kit_role_moving(LabKitRole r) {
+    return r == LabKitRole::Post || r == LabKitRole::Lantern || r == LabKitRole::Bollard || r == LabKitRole::Bell ||
+           r == LabKitRole::Board;
+}
+
+namespace lab_kit_detail {
+
+bool read_vec3(st::json::Fields& f, std::string_view key, st::Vec3& out, bool required) {
+    float v[3] = {0.0f, 0.0f, 0.0f};
+    if (!f.floats(key, v, 3, required)) return false;
+    out = st::Vec3{v[0], v[1], v[2]};
+    return true;
+}
+
+}  // namespace lab_kit_detail
+
+bool read_probe_feel_kit(const st::json::Value& root, const st::StrikeWorld& world, LabKit& kit, std::vector<std::string>& messages) {
+    kit = LabKit();
+    if (!root.is_object()) {
+        return false;
+    }
+    const st::json::Value* k = root.find("kit");
+    if (k == nullptr) {
+        return true;
+    }
+    st::json::Diag diag("probe_feel.json");
+    if (!k->is_object()) {
+        diag.warn(*k, "kit: not an object (no kit: the lab's shapes are drawn)");
+    } else {
+        if (const st::json::Value* covers = k->find("covers")) {
+            if (covers->is_array()) {
+                for (std::size_t i = 0; i < covers->size(); ++i) {
+                    if (covers->at(i).is_string()) kit.covers.push_back(std::string(covers->at(i).as_string()));
+                }
+            } else {
+                diag.warn(*covers, "kit.covers: not a list (ignored)");
+            }
+        }
+        const st::json::Value* list = k->find("pieces");
+        if (list == nullptr || !list->is_array()) {
+            diag.warn(*k, "kit: no \"pieces\" list (no kit)");
+        } else {
+            for (std::size_t i = 0; i < list->size(); ++i) {
+                st::json::Diag one("probe_feel.json");
+                st::json::Fields f(list->at(i), one, "kit.pieces[]");
+                LabKitPiece pc;
+                pc.asset = f.str("asset", "");
+                pc.thing = f.str("thing", "");
+                const std::string role = f.str("role", "");
+                const std::string point = f.str("point", "");
+                lab_kit_detail::read_vec3(f, "pos", pc.pos, true);
+                if (const st::json::Value* si = f.opt("stand_in")) {
+                    if (!si->is_array()) {
+                        one.warn(*si, "kit.pieces[].stand_in: not a list (none)");
+                    } else {
+                        for (std::size_t j = 0; j < si->size(); ++j) {
+                            st::json::Fields g(si->at(j), one, "kit.pieces[].stand_in[]");
+                            LabStatic st_in;
+                            st_in.asset = g.str("asset", "");
+                            lab_kit_detail::read_vec3(g, "pos", st_in.pos, true);
+                            lab_kit_detail::read_vec3(g, "scale", st_in.scale, false);
+                            st_in.tint = g.str("tint", "");
+                            st_in.shadows = g.flag("shadows", true);
+                            g.finish();
+                            if (!st_in.asset.empty()) pc.stand_in.push_back(st_in);
+                        }
+                    }
+                }
+                f.finish();
+                if (pc.asset.empty()) one.error(list->at(i), "kit.pieces[]: no asset id");
+                if (!kit_role_from_name(role, pc.role)) one.error(list->at(i), "kit.pieces[]: unknown role '" + role + "'");
+                if (one.ok() && kit_role_moving(pc.role)) {
+                    for (std::size_t q = 0; q < world.points.size(); ++q) {
+                        if (world.points[q].id == point) pc.point = static_cast<std::int32_t>(q);
+                    }
+                    if (pc.point < 0) one.error(list->at(i), "kit.pieces[]: " + pc.asset + " names no strike point of this world ('" + point + "')");
+                }
+                if (one.ok() && static_cast<std::int32_t>(kit.pieces.size()) >= lab_max_kit_pieces) {
+                    one.error(list->at(i), "kit.pieces[]: more than lab_max_kit_pieces");
+                }
+                for (const std::string& w : one.warnings()) messages.push_back(w);
+                if (!one.ok()) {
+                    for (const std::string& e : one.errors()) messages.push_back(e + " (piece left out)");
+                    continue;
+                }
+                kit.pieces.push_back(pc);
+            }
+        }
+    }
+    for (const std::string& w : diag.warnings()) messages.push_back(w);
+    return true;
+}
+
+void kit_frame_statics(const LabKit& kit, const std::vector<bool>* present, std::vector<LabStatic>& out, bool& ground_complete,
+                       std::vector<std::string>& lines) {
+    out.clear();
+    ground_complete = false;
+    // The ground is all or nothing: its tiles stand where the covered cards are (the wall tiles 1 cm behind the front
+    // card, the top tiles on the "up" card's plane), so an incomplete ground draws none of its tiles and the cards
+    // alone show the stone (no double image, no z-fighting).
+    std::int32_t ground = 0;
+    std::int32_t ground_there = 0;
+    for (std::size_t i = 0; i < kit.pieces.size(); ++i) {
+        const LabKitPiece& pc = kit.pieces[i];
+        if (pc.role == LabKitRole::Wall || pc.role == LabKitRole::Top) {
+            ++ground;
+            if (present != nullptr && i < present->size() && (*present)[i]) ++ground_there;
+        }
+    }
+    ground_complete = ground > 0 && ground_there == ground;
+    std::int32_t there = 0;
+    std::vector<std::string> missing;
+    std::int32_t missing_n = 0;
+    for (std::size_t i = 0; i < kit.pieces.size(); ++i) {
+        const LabKitPiece& pc = kit.pieces[i];
+        const bool have = present != nullptr && i < present->size() && (*present)[i];
+        const bool is_ground = pc.role == LabKitRole::Wall || pc.role == LabKitRole::Top;
+        if (have && !(is_ground && !ground_complete)) {
+            ++there;
+            if (!kit_role_moving(pc.role)) {
+                LabStatic item;
+                item.asset = pc.asset;
+                item.pos = pc.pos;
+                item.shadows = true;
+                out.push_back(item);
+            }
+            continue;
+        }
+        if (have) continue;   // a ground tile that is there, left out with the rest of an incomplete ground
+        bool listed = false;
+        for (const std::string& m : missing) listed = listed || m == pc.asset;
+        if (!listed) {
+            ++missing_n;
+            missing.push_back(pc.asset);
+        }
+        for (const LabStatic& s : pc.stand_in) out.push_back(s);
+    }
+    std::string line = "kit: " + st::fmt_int(there) + " of " + st::fmt_int(static_cast<std::int64_t>(kit.pieces.size())) +
+                       " pieces drawn as meshes; the ground " + (ground_complete ? "complete (its cards hidden)" :
+                       (ground_there > 0 ? "incomplete (" + st::fmt_int(ground_there) + " of " + st::fmt_int(ground) +
+                                               " there; none of its tiles drawn, the cards stay)"
+                                         : "absent (the cards stay)"));
+    lines.push_back(line);
+    if (missing_n > 0) {
+        std::string names;
+        for (std::size_t k = 0; k < missing.size() && k < 12; ++k) names += (k == 0 ? "" : ", ") + missing[k];
+        lines.push_back("kit: not imported, drawn as the pale shapes: " + names + (missing_n > 12 ? " and " + st::fmt_int(missing_n - 12) + " more" : ""));
+    }
+}
+
+std::vector<LabCard> cards_not_covered(const std::vector<LabCard>& cards, const LabKit& kit, bool ground_complete) {
+    std::vector<LabCard> out;
+    for (const LabCard& c : cards) {
+        bool hide = false;
+        if (ground_complete) {
+            for (const std::string& a : kit.covers) {
+                if (a == c.asset) hide = true;
+            }
+        }
+        if (!hide) out.push_back(c);
+    }
+    return out;
+}
+
+void sign_post_stand_in(float post_x, const std::vector<float>& board_x, float z, std::vector<LabPart>& out) {
+    const float ground = -0.46f;
+    const float top = ground + 2.6f;
+    float x0 = post_x;
+    float x1 = post_x;
+    for (const float b : board_x) {
+        x0 = st::min_of(x0, b);
+        x1 = st::max_of(x1, b);
+    }
+    out.push_back(lab_detail::shape_part(LabShape::Cylinder, LabTint::Chalk, post_x, ground, z, 0.10f, top + 0.06f - ground, 0.10f));
+    out.push_back(lab_detail::shape_part(LabShape::Box, LabTint::Chalk, 0.5f * (x0 + x1), top, z, x1 - x0 + 0.3f, 0.05f, 0.05f));
 }
 
 // =================================================================================================
@@ -3116,35 +3325,47 @@ void hour_colour(std::int32_t hour_min, float& r, float& g, float& b) {
 }  // namespace lab_detail
 
 void zone2_statics(const Strip& s, std::vector<LabPart>& out) {
+    std::vector<std::string> owner;
+    zone2_statics_owned(s, out, owner);
+}
+
+void zone2_statics_owned(const Strip& s, std::vector<LabPart>& out, std::vector<std::string>& owner) {
     using lab_detail::shape_part;
     out.clear();
+    owner.clear();
     const float z = zone2_z;
     const float patch = 0.12f;
+    std::string thing;   // the thing the next shapes belong to (the strike point's id before its '.')
+    auto push = [&](const LabPart& q) {
+        out.push_back(q);
+        owner.push_back(q.tint == LabTint::Polish ? std::string() : thing);   // a polished patch stays in every case
+    };
     auto fitting = [&](st::Vec2 at, float w) {
         // a brass fitting on the strike point and its polished patch facing the camera (z toward the camera)
-        out.push_back(shape_part(LabShape::Box, LabTint::Brass, at.x, at.y - 0.05f, z, w, 0.10f, 0.12f));
-        out.push_back(shape_part(LabShape::Box, LabTint::Polish, at.x, at.y - 0.06f, z - 0.065f, patch, patch, 0.01f));
+        push(shape_part(LabShape::Box, LabTint::Brass, at.x, at.y - 0.05f, z, w, 0.10f, 0.12f));
+        push(shape_part(LabShape::Box, LabTint::Polish, at.x, at.y - 0.06f, z - 0.065f, patch, patch, 0.01f));
     };
     std::int32_t asset = -1;
     for (const st::StrikePoint& p : s.world.points) {
         const bool new_asset = p.asset != asset;
         asset = p.asset;
         const std::string_view id(p.id);
+        thing = std::string(id.substr(0, id.find('.')));
         const bool part_of_post = id.find(".bar") != std::string_view::npos || id.find(".port") != std::string_view::npos ||
                                   id.find(".crown") != std::string_view::npos || id.find(".bracket") != std::string_view::npos;
         if (part_of_post) {
             if (id.find(".bar") != std::string_view::npos) {
                 const float ground = p.at.y - 1.4f;
                 if (new_asset) {
-                    out.push_back(shape_part(LabShape::Cylinder, LabTint::Chalk, p.at.x, ground, z, 0.10f, 2.48f, 0.10f));   // the shaft
+                    push(shape_part(LabShape::Cylinder, LabTint::Chalk, p.at.x, ground, z, 0.10f, 2.48f, 0.10f));   // the shaft
                 }
-                out.push_back(shape_part(LabShape::Box, LabTint::Chalk, p.at.x, p.at.y - 0.05f, z, 0.56f, 0.05f, 0.05f));   // the ladder bar
+                push(shape_part(LabShape::Box, LabTint::Chalk, p.at.x, p.at.y - 0.05f, z, 0.56f, 0.05f, 0.05f));   // the ladder bar
                 fitting(p.at, 0.16f);
             } else if (id.find(".crown") != std::string_view::npos) {
-                out.push_back(shape_part(LabShape::Sphere, LabTint::Brass, p.at.x, p.at.y - 0.16f, z, 0.16f, 0.16f, 0.16f));
-                out.push_back(shape_part(LabShape::Box, LabTint::Polish, p.at.x, p.at.y - 0.13f, z - 0.085f, patch, patch, 0.01f));
+                push(shape_part(LabShape::Sphere, LabTint::Brass, p.at.x, p.at.y - 0.16f, z, 0.16f, 0.16f, 0.16f));
+                push(shape_part(LabShape::Box, LabTint::Polish, p.at.x, p.at.y - 0.13f, z - 0.085f, patch, patch, 0.01f));
             } else if (id.find(".bracket") != std::string_view::npos) {
-                out.push_back(shape_part(LabShape::Box, LabTint::Chalk, p.at.x - 0.22f, p.at.y - 0.04f, z, 0.50f, 0.04f, 0.04f));   // the arm
+                push(shape_part(LabShape::Box, LabTint::Chalk, p.at.x - 0.22f, p.at.y - 0.04f, z, 0.50f, 0.04f, 0.04f));   // the arm
                 fitting(p.at, 0.14f);
             }
             // the port is on the lantern (world_view: it swings)
@@ -3153,9 +3374,9 @@ void zone2_statics(const Strip& s, std::vector<LabPart>& out) {
         switch (p.kind) {
             case st::StrikeKind::Iron: {   // a bollard (its top centre)
                 const float h = 0.6f;
-                out.push_back(shape_part(LabShape::Cylinder, LabTint::Chalk, p.at.x, p.at.y - h, z, 0.24f, h - 0.06f, 0.24f));
-                out.push_back(shape_part(LabShape::Box, LabTint::Brass, p.at.x, p.at.y - 0.06f, z, 0.24f, 0.06f, 0.24f));
-                out.push_back(shape_part(LabShape::Box, LabTint::Polish, p.at.x, p.at.y - 0.005f, z, patch, 0.01f, patch));
+                push(shape_part(LabShape::Cylinder, LabTint::Chalk, p.at.x, p.at.y - h, z, 0.24f, h - 0.06f, 0.24f));
+                push(shape_part(LabShape::Box, LabTint::Brass, p.at.x, p.at.y - 0.06f, z, 0.24f, 0.06f, 0.24f));
+                push(shape_part(LabShape::Box, LabTint::Polish, p.at.x, p.at.y - 0.005f, z, patch, 0.01f, patch));
                 break;
             }
             case st::StrikeKind::Bell: {   // a gallows: its post 0.6 m east, or the nearest place clear of the iron below
@@ -3173,8 +3394,8 @@ void zone2_statics(const Strip& s, std::vector<LabPart>& out) {
                         break;
                     }
                 }
-                out.push_back(shape_part(LabShape::Cylinder, LabTint::Chalk, p.at.x + off, ground, z, 0.10f, top + 0.06f - ground, 0.10f));
-                out.push_back(shape_part(LabShape::Box, LabTint::Chalk, p.at.x + 0.45f * off, top, z, std::fabs(off) + 0.16f, 0.05f, 0.05f));
+                push(shape_part(LabShape::Cylinder, LabTint::Chalk, p.at.x + off, ground, z, 0.10f, top + 0.06f - ground, 0.10f));
+                push(shape_part(LabShape::Box, LabTint::Chalk, p.at.x + 0.45f * off, top, z, std::fabs(off) + 0.16f, 0.05f, 0.05f));
                 break;
             }
             case st::StrikeKind::Sign:
@@ -3184,22 +3405,9 @@ void zone2_statics(const Strip& s, std::vector<LabPart>& out) {
                 break;
         }
     }
-    // the signs' gallows: one post between the signs, arms both ways at G+2.6
-    float sx0 = 1.0e9f;
-    float sx1 = -1.0e9f;
-    for (const st::StrikePoint& p : s.world.points) {
-        if (p.kind == st::StrikeKind::Sign) {
-            sx0 = st::min_of(sx0, p.at.x);
-            sx1 = st::max_of(sx1, p.at.x);
-        }
-    }
-    if (sx1 >= sx0) {
-        const float ground = -0.46f;
-        const float top = ground + 2.6f;
-        const float mid = 0.5f * (sx0 + sx1);
-        out.push_back(shape_part(LabShape::Cylinder, LabTint::Chalk, mid, ground, z, 0.10f, top + 0.06f - ground, 0.10f));
-        out.push_back(shape_part(LabShape::Box, LabTint::Chalk, mid, top, z, sx1 - sx0 + 0.3f, 0.05f, 0.05f));
-    }
+    // (stage 2: the signs' one gallows (a post at x 76.5 with an 8.9 m arm across the lane since pass M appended sign_3
+    // and sign_4) is no longer drawn: the signs hang from the kit's three sign posts, whose stand-ins are a post and an
+    // arm each (sign_post_stand_in))
     for (std::size_t i = 0; i < out.size(); ++i) {
         out[i].id = static_cast<std::int32_t>(i);
     }
@@ -3376,6 +3584,46 @@ float FeelLab::goal_sky_hour(float base_hour) const {
     return st::lerp(base_hour, goal_end_hour_, k);
 }
 
+void FeelLab::set_kit(const LabKit& kit, const std::vector<bool>& present) {
+    const std::size_t n = world_.points.size();
+    kit_at_point_.assign(n, -1);
+    kit_answer_of_point_.assign(n, -1);
+    kit_post_.clear();
+    kit_post_point_.clear();
+    kit_post_pos_.clear();
+    kit_post_is_bollard_.clear();
+    for (std::size_t i = 0; i < kit.pieces.size() && i < static_cast<std::size_t>(lab_max_kit_pieces); ++i) {
+        const LabKitPiece& pc = kit.pieces[i];
+        if (!kit_role_moving(pc.role) || pc.point < 0 || static_cast<std::size_t>(pc.point) >= n) continue;
+        if (i >= present.size() || !present[i]) continue;
+        const std::int16_t k = static_cast<std::int16_t>(i);
+        if (pc.role == LabKitRole::Post || pc.role == LabKitRole::Bollard) {
+            kit_post_.push_back(k);
+            kit_post_point_.push_back(pc.point);
+            kit_post_pos_.push_back(pc.pos);
+            kit_post_is_bollard_.push_back(pc.role == LabKitRole::Bollard ? 1u : 0u);
+            // every iron point of the same thing makes it answer (a post's bar, crown and bracket)
+            const std::string& id = world_.points[static_cast<std::size_t>(pc.point)].id;
+            const std::string prefix = id.substr(0, id.find('.') + 1);
+            for (std::size_t q = 0; q < n; ++q) {
+                if (world_.points[q].kind == st::StrikeKind::Iron && world_.points[q].id.compare(0, prefix.size(), prefix) == 0) {
+                    kit_answer_of_point_[q] = k;
+                }
+            }
+        } else {
+            kit_at_point_[static_cast<std::size_t>(pc.point)] = k;
+        }
+    }
+}
+
+std::int32_t FeelLab::kit_parts_drawn() const {
+    std::int32_t c = static_cast<std::int32_t>(kit_post_.size());
+    for (const std::int16_t k : kit_at_point_) {
+        if (k >= 0) ++c;
+    }
+    return c;
+}
+
 void FeelLab::world_view(LabWorldView& v) const {
     using lab_detail::hang;
     using lab_detail::shape_part;
@@ -3387,6 +3635,15 @@ void FeelLab::world_view(LabWorldView& v) const {
         return;
     }
     const float z = zone2_z;
+    // stage 2: the kit piece drawn at point i instead of its shapes (-1: the shapes), and its part: the piece's origin
+    // at the pivot, turned by the swing
+    auto kit_mesh = [this](std::size_t i) -> std::int16_t { return i < kit_at_point_.size() ? kit_at_point_[i] : std::int16_t(-1); };
+    auto kit_part = [z](std::int16_t k, st::Vec2 pivot, float angle) {
+        LabPart m = lab_detail::shape_part(LabShape::Box, LabTint::Iron, pivot.x, pivot.y, z, 1.0f, 1.0f, 1.0f);
+        m.roll_deg = angle / lab_detail::deg;
+        m.kit = k;
+        return m;
+    };
     auto add_part = [&v](const LabPart& p) {
         if (v.part_count < lab_max_world_parts) {
             LabPart& q = v.parts[static_cast<std::size_t>(v.part_count)];
@@ -3434,12 +3691,16 @@ void FeelLab::world_view(LabWorldView& v) const {
             const st::Vec2 jolt = breath_style_ == LabBreathStyle::On ? show_.point_jolt(pi) : st::Vec2{};
             const st::Vec2 pivot{p.at.x + sh.x + jolt.x, p.at.y + 0.20f + sh.y + jolt.y};
             const float a = swing_of(i);
-            LabPart glass = shape_part(LabShape::Box, LabTint::Glass, 0.0f, 0.0f, z, 0.24f, 0.36f, 0.24f);
-            hang(glass, pivot, 0.36f, a, z);
-            add_part(glass);
-            LabPart ring = shape_part(LabShape::Box, LabTint::Brass, 0.0f, 0.0f, z - 0.125f, 0.16f, 0.08f, 0.02f);
-            hang(ring, pivot, 0.24f, a, z - 0.125f);
-            add_part(ring);
+            if (kit_mesh(i) >= 0) {
+                add_part(kit_part(kit_mesh(i), pivot, a));   // stage 2: the generated lantern, hung at the pivot
+            } else {
+                LabPart glass = shape_part(LabShape::Box, LabTint::Glass, 0.0f, 0.0f, z, 0.24f, 0.36f, 0.24f);
+                hang(glass, pivot, 0.36f, a, z);
+                add_part(glass);
+                LabPart ring = shape_part(LabShape::Box, LabTint::Brass, 0.0f, 0.0f, z - 0.125f, 0.16f, 0.08f, 0.02f);
+                hang(ring, pivot, 0.24f, a, z - 0.125f);
+                add_part(ring);
+            }
             LabPart polish = shape_part(LabShape::Box, LabTint::Polish, 0.0f, 0.0f, z - 0.14f, 0.12f, 0.12f, 0.01f);
             hang(polish, pivot, 0.26f, a, z - 0.14f);
             add_part(polish);
@@ -3495,9 +3756,13 @@ void FeelLab::world_view(LabWorldView& v) const {
         } else if (p.kind == st::StrikeKind::Bell) {
             const st::Vec2 jolt = breath_style_ == LabBreathStyle::On ? show_.point_jolt(pi) : st::Vec2{};
             const st::Vec2 pivot{p.at.x + sh.x + jolt.x, p.at.y + 0.28f + sh.y + jolt.y};
-            LabPart bell = shape_part(LabShape::Cylinder, LabTint::Brass, 0.0f, 0.0f, z, 0.30f, 0.40f, 0.30f);
-            hang(bell, pivot, 0.46f, swing_of(i), z);
-            add_part(bell);
+            if (kit_mesh(i) >= 0) {
+                add_part(kit_part(kit_mesh(i), pivot, swing_of(i)));   // stage 2: the generated bell
+            } else {
+                LabPart bell = shape_part(LabShape::Cylinder, LabTint::Brass, 0.0f, 0.0f, z, 0.30f, 0.40f, 0.30f);
+                hang(bell, pivot, 0.46f, swing_of(i), z);
+                add_part(bell);
+            }
             LabPart polish = shape_part(LabShape::Box, LabTint::Polish, 0.0f, 0.0f, z - 0.155f, 0.12f, 0.12f, 0.01f);
             hang(polish, pivot, 0.30f, swing_of(i), z - 0.155f);
             add_part(polish);
@@ -3512,16 +3777,20 @@ void FeelLab::world_view(LabWorldView& v) const {
             const st::Vec2 jolt = breath_style_ == LabBreathStyle::On ? show_.point_jolt(pi) : st::Vec2{};
             const st::Vec2 pivot{p.at.x + sh.x + jolt.x, -0.46f + 2.6f + sh.y + jolt.y};
             const float drop = pivot.y - p.at.y + 0.17f;
-            LabPart rods = shape_part(LabShape::Box, LabTint::Chalk, 0.0f, 0.0f, z, 0.30f, drop - 0.34f, 0.02f);
-            hang(rods, pivot, drop - 0.34f, swing_of(i), z);
-            // rods hang from the pivot: their base is drop - 0.34 below it
-            add_part(rods);
-            LabPart plate = shape_part(LabShape::Box, LabTint::Chalk, 0.0f, 0.0f, z, 0.52f, 0.34f, 0.04f);
-            hang(plate, pivot, drop, swing_of(i), z);
-            add_part(plate);
-            LabPart edge = shape_part(LabShape::Box, LabTint::Brass, 0.0f, 0.0f, z - 0.025f, 0.52f, 0.04f, 0.01f);
-            hang(edge, pivot, drop - 0.30f, swing_of(i), z - 0.025f);
-            add_part(edge);
+            if (kit_mesh(i) >= 0) {
+                add_part(kit_part(kit_mesh(i), pivot, swing_of(i)));   // stage 2: the generated board on its chains
+            } else {
+                LabPart rods = shape_part(LabShape::Box, LabTint::Chalk, 0.0f, 0.0f, z, 0.30f, drop - 0.34f, 0.02f);
+                hang(rods, pivot, drop - 0.34f, swing_of(i), z);
+                // rods hang from the pivot: their base is drop - 0.34 below it
+                add_part(rods);
+                LabPart plate = shape_part(LabShape::Box, LabTint::Chalk, 0.0f, 0.0f, z, 0.52f, 0.34f, 0.04f);
+                hang(plate, pivot, drop, swing_of(i), z);
+                add_part(plate);
+                LabPart edge = shape_part(LabShape::Box, LabTint::Brass, 0.0f, 0.0f, z - 0.025f, 0.52f, 0.04f, 0.01f);
+                hang(edge, pivot, drop - 0.30f, swing_of(i), z - 0.025f);
+                add_part(edge);
+            }
             LabPart polish = shape_part(LabShape::Box, LabTint::Polish, 0.0f, 0.0f, z - 0.03f, 0.12f, 0.12f, 0.01f);
             hang(polish, pivot, drop - 0.11f, swing_of(i), z - 0.03f);
             add_part(polish);
@@ -3548,6 +3817,26 @@ void FeelLab::world_view(LabWorldView& v) const {
             // (pass O round 3: the contact's burst is the flash now; the cap's own light smaller, so no ball stays after it)
             if (cap > 0.01f) add_glow(LabGlowKind::Ribbon, st::Vec3{at.x, at.y + 0.02f, at.z - 0.02f}, 0.14f + 0.12f * cap, 1.0f, 0.90f, 0.62f, 8.0f * cap);
         }
+    }
+    // stage 2: the generated posts and bollards (their stand-ins are statics); a struck one answers: a post's column
+    // rings a few millimetres at its top (turned about its foot), a bollard jolts (iron_answer, the answer's length)
+    for (std::size_t k = 0; k < kit_post_.size(); ++k) {
+        st::Vec2 ans;
+        if (breath_style_ == LabBreathStyle::On) {
+            for (std::size_t q = 0; q < kit_answer_of_point_.size(); ++q) {
+                if (kit_answer_of_point_[q] == kit_post_[k]) ans = ans + show_.iron_answer(static_cast<std::int32_t>(q));
+            }
+        }
+        const st::Vec3 foot = kit_post_pos_[k];
+        LabPart m = shape_part(LabShape::Box, LabTint::Iron, foot.x, foot.y, foot.z, 1.0f, 1.0f, 1.0f);
+        m.kit = kit_post_[k];
+        if (kit_post_is_bollard_[k] != 0u) {
+            m.base = st::Vec3{foot.x + lab_kit_jolt_m * ans.x, foot.y + 0.2f * lab_kit_jolt_m * ans.y, foot.z};
+            m.roll_deg = -(0.5f * lab_kit_jolt_m * ans.x / 0.6f) / lab_detail::deg;
+        } else {
+            m.roll_deg = -(lab_kit_ring_m * ans.x / 2.6f) / lab_detail::deg;   // its top moves lab_kit_ring_m
+        }
+        add_part(m);
     }
     // the pigeon (a body and a head; it hops when the pole is gathered near it)
     if (!world_.living.empty()) {
@@ -3600,8 +3889,24 @@ void FeelLab::world_view(LabWorldView& v) const {
         }
         for (std::int32_t i = 0; i < show_.spark_count(); ++i) {
             const ShowMote m = show_.spark(i);
-            if (m.intensity > 0.0f) add_glow(LabGlowKind::Ribbon, m.pos, m.size, m.r, m.g, m.b, m.intensity);
             const ShowMote t = show_.spark_tail(i);
+            if (m.intensity > 0.0f && t.intensity > 0.0f) {
+                // stage 2 (PC round O: "a spark is two discs"): head and tail as ONE long thin quad along its velocity,
+                // from the tail's far edge to the head's, in the head's colour and level
+                const float dx = m.pos.x - t.pos.x;
+                const float dy = m.pos.y - t.pos.y;
+                const float len = std::sqrt(dx * dx + dy * dy);
+                const st::Vec3 mid{0.5f * (m.pos.x + t.pos.x), 0.5f * (m.pos.y + t.pos.y), m.pos.z};
+                const std::int32_t before = v.glow_count;
+                add_glow(LabGlowKind::Ribbon, mid, len + 0.5f * (m.size + t.size), m.r, m.g, m.b, m.intensity, 0.5f * m.size);
+                if (v.glow_count > before) {
+                    const float ang = st::det_atan2_deg(dy, dx);
+                    // (a streak lying exactly along +x is still a streak: never exactly 0, the square's mark)
+                    v.glows[static_cast<std::size_t>(before)].angle_deg = ang != 0.0f ? ang : 1.0e-3f;
+                }
+                continue;
+            }
+            if (m.intensity > 0.0f) add_glow(LabGlowKind::Ribbon, m.pos, m.size, m.r, m.g, m.b, m.intensity);
             if (t.intensity > 0.0f) add_glow(LabGlowKind::Ribbon, t.pos, t.size, t.r, t.g, t.b, t.intensity);
         }
         for (std::int32_t j = 0; j < show_streak; ++j) {

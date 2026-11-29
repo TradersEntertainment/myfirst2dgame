@@ -48,6 +48,9 @@ FEEL_REPLAY_BREATH := $(DATA)/feel_playthrough_breath_replay.txt
 BACKDROP := $(REPO)/pipeline/backdrop/gurup/backdrop.json
 # pass S: the strip's front faces as the street's wall (cozykit/strip.py made the bkd_serit_* cards and this list)
 STRIP_CARDS := $(REPO)/pipeline/backdrop/serit/lab_cards.json
+# stage 2 of the play line from generated pieces: the kit's pieces for the lab (cozykit/kit.py wrote them beside the
+# playkit manifest; the assets are in Sunturn/SourceAssets/meshes/kit/)
+KIT := $(REPO)/pipeline/playkit/out/lab_kit.json
 # body stage 1: the test body's rest file (its bones, the measures the lab takes) and the solve's reference poses
 BODY_REST := $(REPO)/pipeline/body/rest_h1.json
 BODY_POSES := $(REPO)/pipeline/body/test_poses.json
@@ -177,7 +180,7 @@ run-$(1): $(BUILD)/$(1)/demo_tests $(BUILD)/$(1)/demo_tool $(BUILD)/$(1)/replay_
 	@cmp -s $(BUILD)/$(1)/feel_trace_1.txt $(BUILD)/$(1)/feel_trace_r.txt || \
 	  (echo "*** --trace feel: the committed record replayed traces differently from the play-through in configuration $(1)"; exit 1)
 	@echo "        [$(1)] --trace feel: the play-through twice and its record replayed give byte-equal body traces"
-	@$(BUILD)/$(1)/feel_tool probe-json --backdrop $(BACKDROP) --strip $(STRIP_CARDS) > $(BUILD)/$(1)/probe_feel.json 2>&1 || \
+	@$(BUILD)/$(1)/feel_tool probe-json --backdrop $(BACKDROP) --strip $(STRIP_CARDS) --kit $(KIT) > $(BUILD)/$(1)/probe_feel.json 2>&1 || \
 	  (cat $(BUILD)/$(1)/probe_feel.json; echo "*** feel_tool probe-json FAILED in configuration $(1)"; exit 1)
 	@cmp -s $(BUILD)/$(1)/probe_feel.json $(FEEL_PROBE) || \
 	  (diff $(FEEL_PROBE) $(BUILD)/$(1)/probe_feel.json | head -n 20; \
@@ -305,7 +308,7 @@ feel_playthrough: $(BUILD)/gcc20/feel_tool
 	@echo "wrote native/demo/feel_playthrough_breath.txt and Sunturn/Content/Sunturn/Data/feel_playthrough_breath_replay.txt (pass M)"
 
 probe_feel: $(BUILD)/gcc20/feel_tool
-	@$(BUILD)/gcc20/feel_tool probe-json --backdrop $(BACKDROP) --strip $(STRIP_CARDS) > $(FEEL_PROBE)
+	@$(BUILD)/gcc20/feel_tool probe-json --backdrop $(BACKDROP) --strip $(STRIP_CARDS) --kit $(KIT) > $(FEEL_PROBE)
 	@echo "wrote Sunturn/Content/Sunturn/Data/probe_feel.json"
 
 street_previews: $(BUILD)/gcc20/feel_tool

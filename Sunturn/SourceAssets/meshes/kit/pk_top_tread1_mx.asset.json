@@ -1,0 +1,82 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "kit",
+  "assetId": "pk_top_tread1_mx",
+  "set": "kit",
+  "category": "kit",
+  "tags": [
+    "kit",
+    "playkit",
+    "static"
+  ],
+  "default_layer": "play",
+  "sway": "none",
+  "file": "pk_top_tread1_mx.glb",
+  "fileBytes": 1277976,
+  "glb_sha1": "738ea94259a314d892b51347dbd22be8e1f4611f",
+  "bounds": {
+    "min": [
+      -1.4251,
+      -0.0794,
+      -0.0191
+    ],
+    "max": [
+      1.3846,
+      0.0656,
+      0.4235
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    2.8097,
+    0.145,
+    0.4426
+  ],
+  "origin": "custom",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 551,
+  "budget": 15000,
+  "materials": [
+    "opaque_stone"
+  ],
+  "textures": [
+    {
+      "name": "NormalGL_01a2211d-ae3d-7499-bfef-792bd20454d7.001",
+      "mime": "image/png",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 1063274
+    },
+    {
+      "name": "Color_01a2211d-ae3d-7499-bfef-792bd20454d7.001",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 151294
+    },
+    {
+      "name": "ORM_01a2211d-ae3d-7499-bfef-792bd20454d7.001",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 39391
+    }
+  ],
+  "sockets": {},
+  "preview": "previews/assets/kit/pk_top_tread1_mx.jpg",
+  "generator": "pipeline/cozykit/kit.py",
+  "source_hash": "4e1612cbb90bce213bccd1d666678433c96e33b8",
+  "kit_version": "1.0",
+  "notes": "playkit pk_top_tread1 (top_tile): mirrored across x (baked); origin the nose's top edge; one step of the stone stair (riser without its riser: only the tread), origin at the nose's top edge"
+}

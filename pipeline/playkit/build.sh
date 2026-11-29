@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# playkit stage 1: rebuild everything (decode, table, fit, ground, check sheet, per-piece renders, frames, export,
-# composites). From the repository root:   bash pipeline/playkit/build.sh
+# playkit: rebuild everything (decode, table, fit, ground, check sheet, per-piece renders, frames, export,
+# composites; stage 2: the kit as the project's assets, cozykit/kit.py). From the repository root:
+#   bash pipeline/playkit/build.sh
 # Every Blender step runs under nice -n 19 with one thread (common.THREADS), one at a time. ~45 min on 1 CPU thread.
 # SUNTURN_RENDER_DEVICE=GPU uses a GPU when there is one. SAMPLES_FRAME / SAMPLES_PIECE override the sample counts.
 set -euo pipefail
@@ -26,3 +27,6 @@ for x in $XS; do $NICE $PY -B -m playkit.render ground $x $SF; done
 $NICE $PY -B -m playkit.export
 $PY -B -m playkit.compose $XS
 $PY -B -m playkit.compose --ground $XS
+# stage 2: the kit as assets of the project (Sunturn/SourceAssets/meshes/kit/, sidecars, the mirrored ground baked,
+# pipeline/playkit/out/lab_kit.json for feel_tool probe-json); pure Python, no Blender
+$PY -B -m cozykit.kit

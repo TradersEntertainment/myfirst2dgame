@@ -1366,6 +1366,322 @@ void test_street_look(Suite& s) {
              "the day without a picture: the dark ink");
 }
 
+// ------------------------------------------------------------------------------------------------
+// Stage 2 of the play line from generated pieces (docs/handoff/briefs/play_line_kit_engine.md): the kit.
+std::string repo_dir() {
+    return g_data_dir + "/../../../..";   // Data -> Sunturn -> Content -> Sunturn -> the repository
+}
+
+bool read_committed_kit(Suite& s, stdemo::LabKit& kit) {
+    std::string text;
+    st::json::Value root;
+    st::json::ParseError pe;
+    if (!read_file(g_data_dir + "/probe_feel.json", text) || !st::json::parse(text, root, pe)) {
+        s.expect(false, "probe_feel.json parses");
+        return false;
+    }
+    std::vector<std::string> messages;
+    const bool ok = stdemo::read_probe_feel_kit(root, stdemo::default_strip().world, kit, messages);
+    s.expect(ok && messages.empty(), "probe_feel.json's \"kit\" reads cleanly" + (messages.empty() ? std::string() : ": " + messages[0]));
+    return ok;
+}
+
+// Every asset the lab names is in the kit's set with its sidecar (Sunturn/SourceAssets/meshes/kit/).
+void test_kit_assets(Suite& s) {
+    stdemo::LabKit kit;
+    if (!read_committed_kit(s, kit)) return;
+    s.expect(kit.pieces.size() >= 30, "the kit names its pieces (" + st::fmt_int(static_cast<std::int64_t>(kit.pieces.size())) + ")");
+    std::int32_t missing = 0;
+    std::int32_t bad_sidecar = 0;
+    std::string first;
+    for (const stdemo::LabKitPiece& p : kit.pieces) {
+        const std::string base = repo_dir() + "/Sunturn/SourceAssets/meshes/kit/" + p.asset;
+        std::string glb;
+        std::string side;
+        const bool have = read_file(base + ".glb", glb) && read_file(base + ".asset.json", side);
+        if (!have) {
+            ++missing;
+            if (first.empty()) first = p.asset;
+            continue;
+        }
+        st::json::Value sc;
+        st::json::ParseError pe;
+        const bool sc_ok = st::json::parse(side, sc, pe) && sc.find("assetId") != nullptr && sc.find("assetId")->is_string() &&
+                           sc.find("assetId")->as_string() == p.asset && sc.find("set") != nullptr && sc.find("set")->is_string() &&
+                           sc.find("set")->as_string() == "kit" && sc.find("profile") != nullptr && sc.find("profile")->is_string() &&
+                           sc.find("profile")->as_string() == "kit" && glb.size() < 8u * 1024u * 1024u;
+        if (!sc_ok) {
+            ++bad_sidecar;
+            if (first.empty()) first = p.asset;
+        }
+    }
+    s.expect(missing == 0, "every named asset has its .glb and sidecar in the kit's set (missing " + st::fmt_int(missing) + (first.empty() ? "" : ", first " + first) + ")");
+    s.expect(bad_sidecar == 0, "every sidecar names its asset, the set kit and the profile kit, every file under 8 MB (" + st::fmt_int(bad_sidecar) + " bad)");
+    // every moving piece found its strike point; every static piece has its origin on the lane or the ground's planes
+    std::int32_t moving = 0;
+    std::int32_t moving_ok = 0;
+    for (const stdemo::LabKitPiece& p : kit.pieces) {
+        if (!stdemo::kit_role_moving(p.role)) continue;
+        ++moving;
+        moving_ok += p.point >= 0 ? 1 : 0;
+    }
+    s.expect(moving == 25 && moving_ok == moving, "25 moving pieces (6 posts, 6 lanterns, 6 bollards, 3 bells, 4 boards), each on its strike point (" +
+                                                      st::fmt_int(moving_ok) + " of " + st::fmt_int(moving) + ")");
+}
+
+// No rule point moved: stage 1's table (pipeline/playkit/out/play_line_table.json) against the lab's own points.
+void test_kit_rule_points(Suite& s) {
+    std::string text;
+    st::json::Value root;
+    st::json::ParseError pe;
+    s.expect(read_file(repo_dir() + "/pipeline/playkit/out/play_line_table.json", text) && st::json::parse(text, root, pe),
+             "stage 1's table of the play line parses");
+    const st::json::Value* things = root.find("things");
+    if (things == nullptr || !things->is_array()) {
+        s.expect(false, "the table lists its things");
+        return;
+    }
+    const stdemo::Strip strip = stdemo::default_strip();
+    const float lane = root.find("lane_y") != nullptr ? root.find("lane_y")->as_float(-0.46f) : -0.46f;
+    std::int32_t matched = 0;
+    float worst = 0.0f;
+    std::string worst_id;
+    for (std::size_t i = 0; i < things->size(); ++i) {
+        const st::json::Value& t = things->at(i);
+        const std::string id(t.find("id")->as_string());
+        float fx = 0.0f;
+        float fy = lane;
+        const st::json::Value* foot = t.find("foot");
+        if (foot != nullptr && foot->is_array() && foot->size() == 2) {
+            fx = foot->at(0).as_float(0.0f);
+            fy = foot->at(1).as_float(lane);
+        } else if (const st::json::Value* ax = t.find("at_x")) {
+            fx = ax->as_float(0.0f);
+        }
+        const st::json::Value* rule = t.find("rule");
+        for (std::size_t k = 0; rule != nullptr && k < rule->size(); ++k) {
+            const st::json::Member& m = rule->member(k);
+            std::string name(m.key);
+            if (name == "cap") name = "top";
+            if (name == "board") name = "sign";
+            const std::int32_t pi = point_index(strip.world, id + "." + name);
+            if (pi < 0) {
+                s.expect(false, "the lab has the table's point " + id + "." + name);
+                continue;
+            }
+            const st::Vec2 at = strip.world.points[static_cast<std::size_t>(pi)].at;
+            const float d = st::max_of(std::fabs(at.x - (fx + m.value.at(0).as_float(0.0f))), std::fabs(at.y - (fy + m.value.at(1).as_float(0.0f))));
+            if (d > worst) {
+                worst = d;
+                worst_id = id + "." + name;
+            }
+            ++matched;
+        }
+    }
+    s.expect(matched == static_cast<std::int32_t>(strip.world.points.size()), "the table names every strike point of the lab (" + st::fmt_int(matched) + " of " +
+                                                                              st::fmt_int(static_cast<std::int64_t>(strip.world.points.size())) + ")");
+    s.expect(worst < 0.0005f, "no rule point moved: the largest difference " + f3(static_cast<double>(worst)) + " m" + (worst_id.empty() ? "" : " (" + worst_id + ")"));
+}
+
+// The fallback: a missing mesh draws the pale shapes (never nothing); a present one draws the piece instead of them.
+void test_kit_fallback(Suite& s) {
+    stdemo::LabKit kit;
+    if (!read_committed_kit(s, kit)) return;
+    // nothing imported: every stand-in, no mesh, the cards stay
+    std::vector<stdemo::LabStatic> none;
+    std::vector<std::string> lines;
+    bool ground = true;
+    stdemo::kit_frame_statics(kit, nullptr, none, ground, lines);
+    std::size_t stand_ins = 0;
+    for (const stdemo::LabKitPiece& p : kit.pieces) stand_ins += p.stand_in.size();
+    bool any_mesh = false;
+    for (const stdemo::LabStatic& t : none) any_mesh = any_mesh || t.asset.rfind("pk_", 0) == 0;
+    s.expect(none.size() == stand_ins && !any_mesh && !ground, "nothing imported: the " + st::fmt_int(static_cast<std::int64_t>(stand_ins)) +
+                                                                   " pale shapes, no piece, the ground's cards stay");
+    // every still thing has a stand-in: 6 posts, 6 bollards, 3 gallows, 3 sign posts, 2 door lamps
+    std::int32_t with = 0;
+    std::int32_t things = 0;
+    for (const stdemo::LabKitPiece& p : kit.pieces) {
+        if (p.role == stdemo::LabKitRole::Post || p.role == stdemo::LabKitRole::Bollard || p.role == stdemo::LabKitRole::Gallows ||
+            p.role == stdemo::LabKitRole::SignPost || p.role == stdemo::LabKitRole::DoorLamp) {
+            ++things;
+            with += p.stand_in.empty() ? 0 : 1;
+        }
+    }
+    s.expect(things == 20 && with == things, "every post, bollard, gallows, sign post and door lamp has its pale stand-in (" + st::fmt_int(with) + " of " +
+                                                 st::fmt_int(things) + ")");
+    // the 8.9 m sign gallows is gone: no still shape is wider than 2 m above the lane
+    std::vector<stdemo::LabPart> parts;
+    stdemo::zone2_statics(stdemo::default_strip(), parts);
+    bool long_arm = false;
+    for (const stdemo::LabPart& q : parts) long_arm = long_arm || q.size.x > 2.0f;
+    s.expect(!long_arm, "the 8.9 m sign gallows is no longer drawn");
+    // everything imported: one mesh per static piece, no stand-in, the ground complete and its cards hidden
+    std::vector<bool> all(kit.pieces.size(), true);
+    std::vector<stdemo::LabStatic> full;
+    lines.clear();
+    stdemo::kit_frame_statics(kit, &all, full, ground, lines);
+    std::size_t statics = 0;
+    for (const stdemo::LabKitPiece& p : kit.pieces) statics += stdemo::kit_role_moving(p.role) ? 0u : 1u;
+    bool only_meshes = true;
+    for (const stdemo::LabStatic& t : full) only_meshes = only_meshes && t.asset.rfind("pk_", 0) == 0 && t.scale.x == 1.0f && t.tint.empty();
+    s.expect(full.size() == statics && only_meshes && ground, "all imported: " + st::fmt_int(static_cast<std::int64_t>(statics)) +
+                                                                 " static pieces at scale 1 with no tint, the ground complete");
+    std::vector<stdemo::LabCard> cards;
+    for (const std::string& c : kit.covers) {
+        stdemo::LabCard card;
+        card.asset = c;
+        cards.push_back(card);
+    }
+    stdemo::LabCard other;
+    other.asset = "bkd_serit_17";
+    cards.push_back(other);
+    s.expect(!kit.covers.empty() && stdemo::cards_not_covered(cards, kit, true).size() == 1 &&
+                 stdemo::cards_not_covered(cards, kit, false).size() == cards.size(),
+             "the ground's cards hidden only when the ground is complete (" + st::fmt_int(static_cast<std::int64_t>(kit.covers.size())) + " covered)");
+    // one ground piece missing: the ground incomplete, the cards stay
+    std::vector<bool> one_off = all;
+    for (std::size_t i = 0; i < kit.pieces.size(); ++i) {
+        if (kit.pieces[i].role == stdemo::LabKitRole::Wall) {
+            one_off[i] = false;
+            break;
+        }
+    }
+    lines.clear();
+    stdemo::kit_frame_statics(kit, &one_off, full, ground, lines);
+    bool ground_mesh = false;
+    for (const stdemo::LabStatic& t : full) ground_mesh = ground_mesh || t.asset.rfind("pk_wall_", 0) == 0 || t.asset.rfind("pk_top_", 0) == 0;
+    s.expect(!ground && !ground_mesh, "a wall tile missing: the ground is not complete, none of its tiles drawn (the cards alone, no double image)");
+    // the missing list names each asset once, by its whole name (pk_top_step3 is not hidden by pk_top_step3_mx)
+    std::vector<bool> two_off = all;
+    std::vector<std::string> want;
+    for (std::size_t i = 0; i < kit.pieces.size() && want.size() < 2; ++i) {
+        const std::string& a = kit.pieces[i].asset;
+        const bool first = want.empty() && a.size() > 3 && a.compare(a.size() - 3, 3, "_mx") == 0;
+        const bool second = want.size() == 1 && a + "_mx" == want[0];
+        if (first || second) want.push_back(a);
+    }
+    for (std::size_t i = 0; i < kit.pieces.size(); ++i) {
+        for (const std::string& a : want) {
+            if (kit.pieces[i].asset == a) two_off[i] = false;
+        }
+    }
+    lines.clear();
+    stdemo::kit_frame_statics(kit, &two_off, full, ground, lines);
+    const std::string named = lines.size() > 1 ? lines[1] : std::string();
+    s.expect(want.size() == 2 && named == "kit: not imported, drawn as the pale shapes: " + want[0] + ", " + want[1],
+             "the missing pieces named once each, by the whole name (" + named + ")");
+    // the moving parts: with every mesh the lab draws 25 pieces and no lantern glass; without, the shapes of before
+    FeelLab lab = make_lab(stdemo::default_strip().start_b);
+    stdemo::LabWorldView before;
+    lab.world_view(before);
+    lab.set_kit(kit, all);
+    stdemo::LabWorldView v;
+    lab.world_view(v);
+    std::int32_t meshes = 0;
+    std::int32_t glass = 0;
+    std::int32_t polish = 0;
+    bool unit = true;
+    bool rest = true;
+    for (std::int32_t i = 0; i < v.part_count; ++i) {
+        const stdemo::LabPart& q = v.parts[static_cast<std::size_t>(i)];
+        if (q.kit >= 0) {
+            ++meshes;
+            const stdemo::LabKitPiece& p = kit.pieces[static_cast<std::size_t>(q.kit)];
+            unit = unit && q.size.x == 1.0f && q.size.y == 1.0f && q.size.z == 1.0f;
+            // at rest (nothing struck, nothing swinging at the start) each piece stands at its manifest origin
+            rest = rest && std::fabs(q.base.x - p.pos.x) < 0.002f && std::fabs(q.base.y - p.pos.y) < 0.002f &&
+                   std::fabs(q.base.z - p.pos.z) < 0.002f;
+        }
+        glass += q.tint == stdemo::LabTint::Glass ? 1 : 0;
+        polish += q.tint == stdemo::LabTint::Polish ? 1 : 0;
+    }
+    s.expect(meshes == 25 && lab.kit_parts_drawn() == 25, "every mesh present: 25 pieces drawn as meshes (" + st::fmt_int(meshes) + ")");
+    s.expect(glass == 0 && polish == 13, "no lantern glass box; the polished patches stay on every port, bell and sign (" + st::fmt_int(polish) + ")");
+    s.expect(unit && rest, "a piece is drawn at unit scale, at rest at the origin its manifest names (its pivot)");
+    s.expect(v.part_count <= stdemo::lab_max_world_parts && v.part_count <= before.part_count + 12,
+             "within lab_max_world_parts (" + st::fmt_int(v.part_count) + " parts, " + st::fmt_int(before.part_count) + " before)");
+    // the meshes missing again: the shapes of before, part for part
+    lab.set_kit(kit, std::vector<bool>(kit.pieces.size(), false));
+    lab.world_view(v);
+    bool same = v.part_count == before.part_count;
+    for (std::int32_t i = 0; same && i < v.part_count; ++i) {
+        const stdemo::LabPart& a = v.parts[static_cast<std::size_t>(i)];
+        const stdemo::LabPart& b = before.parts[static_cast<std::size_t>(i)];
+        same = a.kit < 0 && a.tint == b.tint && a.base.x == b.base.x && a.base.y == b.base.y && a.size.x == b.size.x;
+    }
+    s.expect(same, "every mesh missing: world_view draws the shapes of before, part for part");
+}
+
+// A glow with an angle: one long thin quad (a spark's streak); the square default stays.
+void test_glow_angle(Suite& s) {
+    stdemo::LabGlow g;
+    s.expect(g.angle_deg == 0.0f && g.height == 0.0f, "a glow is square by default");
+    // run the showpiece record far enough that sparks fly, and look for streaks
+    std::string text;
+    if (!read_file(g_data_dir + "/feel_playthrough_breath_replay.txt", text)) {
+        s.expect(false, "the showpiece record exists");
+        return;
+    }
+    stdemo::FeelRecord rec;
+    stdemo::ReplayError err;
+    if (!stdemo::parse_feel_record(text, rec, err)) {
+        s.expect(false, "the showpiece record reads");
+        return;
+    }
+    FeelLab lab;
+    lab.init(stdemo::default_strip(), st::feel_defaults(), "");
+    // stage 2: every piece's mesh present, so the struck posts ring and the struck bollards jolt as pieces
+    stdemo::LabKit kit;
+    const bool have_kit = read_committed_kit(s, kit);
+    if (have_kit) lab.set_kit(kit, std::vector<bool>(kit.pieces.size(), true));
+    stdemo::FeelReplay rp;
+    std::string why;
+    if (!rp.begin(rec, lab, 0.0f, why)) {
+        s.expect(false, "the showpiece record replays: " + why);
+        return;
+    }
+    std::int32_t streaks = 0;
+    bool thin = true;
+    std::int32_t post_rings = 0;
+    std::int32_t bollard_jolts = 0;
+    std::int32_t last_iron = -1;          // the last sampled step with a post or bollard turned
+    stdemo::LabWorldView last;
+    for (std::int32_t step = 0; !rp.finished() && step < 40000; ++step) {
+        rp.step(lab, nullptr);
+        if (step % 4 != 0) continue;
+        stdemo::LabWorldView v;
+        lab.world_view(v);
+        for (std::int32_t i = 0; i < v.glow_count; ++i) {
+            const stdemo::LabGlow& q = v.glows[static_cast<std::size_t>(i)];
+            if (q.angle_deg == 0.0f) continue;
+            ++streaks;
+            thin = thin && q.height > 0.0f && q.height < q.size;
+        }
+        for (std::int32_t i = 0; have_kit && i < v.part_count; ++i) {
+            const stdemo::LabPart& q = v.parts[static_cast<std::size_t>(i)];
+            if (q.kit < 0 || q.roll_deg == 0.0f) continue;
+            const stdemo::LabKitRole r = kit.pieces[static_cast<std::size_t>(q.kit)].role;
+            post_rings += r == stdemo::LabKitRole::Post ? 1 : 0;
+            bollard_jolts += r == stdemo::LabKitRole::Bollard ? 1 : 0;
+            if (r == stdemo::LabKitRole::Post || r == stdemo::LabKitRole::Bollard) last_iron = step;
+        }
+        last = v;
+    }
+    s.expect(streaks > 20 && thin, "sparks in flight draw as streaks along their velocity, longer than thick (" + st::fmt_int(streaks) + ")");
+    // a struck post rings and a struck bollard jolts (brief item 3), and each comes to rest after its answer
+    bool settled = true;
+    for (std::int32_t i = 0; have_kit && i < last.part_count; ++i) {
+        const stdemo::LabPart& q = last.parts[static_cast<std::size_t>(i)];
+        if (q.kit < 0) continue;
+        const stdemo::LabKitRole r = kit.pieces[static_cast<std::size_t>(q.kit)].role;
+        if (r == stdemo::LabKitRole::Post || r == stdemo::LabKitRole::Bollard) settled = settled && q.roll_deg == 0.0f;
+    }
+    s.expect(have_kit && post_rings > 0 && bollard_jolts > 0 && settled,
+             "struck posts ring and struck bollards jolt (" + st::fmt_int(post_rings) + " / " + st::fmt_int(bollard_jolts) +
+                 " sampled frames), all at rest again at the end (last turned at step " + st::fmt_int(last_iron) + ")");
+}
+
 int main(int argc, char** argv) {
     std::string filter;
     for (int i = 1; i < argc; ++i) {
@@ -1395,6 +1711,10 @@ int main(int argc, char** argv) {
         {"goal_light_them_all", test_goal_light_them_all},
         {"backdrop_cards", test_backdrop_cards},
         {"street_look", test_street_look},
+        {"kit_assets", test_kit_assets},
+        {"kit_rule_points", test_kit_rule_points},
+        {"kit_fallback", test_kit_fallback},
+        {"glow_angle", test_glow_angle},
     };
     Suite s;
     std::int32_t run = 0;

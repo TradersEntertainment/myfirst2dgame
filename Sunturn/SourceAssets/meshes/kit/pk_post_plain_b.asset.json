@@ -1,0 +1,82 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "kit",
+  "assetId": "pk_post_plain_b",
+  "set": "kit",
+  "category": "kit",
+  "tags": [
+    "kit",
+    "playkit",
+    "moving"
+  ],
+  "default_layer": "play",
+  "sway": "none",
+  "file": "pk_post_plain_b.glb",
+  "fileBytes": 1723236,
+  "glb_sha1": "000e35d43e61c004c8665b1ce94276a91b6e43e7",
+  "bounds": {
+    "min": [
+      -0.3788,
+      0,
+      -0.3755
+    ],
+    "max": [
+      0.3786,
+      2.4705,
+      0.3754
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    0.7573,
+    2.4705,
+    0.7508
+  ],
+  "origin": "ground",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 15000,
+  "budget": 15000,
+  "materials": [
+    "opaque_iron"
+  ],
+  "textures": [
+    {
+      "name": "NormalGL_01a22152-22a5-765c-92d8-b92becbe73b7",
+      "mime": "image/png",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 989515
+    },
+    {
+      "name": "Color_01a22152-22a5-765c-92d8-b92becbe73b7",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 139556
+    },
+    {
+      "name": "ORM_01a22152-22a5-765c-92d8-b92becbe73b7",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 58934
+    }
+  ],
+  "sockets": {},
+  "preview": "previews/assets/kit/pk_post_plain_b.jpg",
+  "generator": "pipeline/cozykit/kit.py",
+  "source_hash": "0cda2a26f316d7e2202f27ef459aa8a2ea66b18b",
+  "kit_version": "1.0",
+  "notes": "playkit pk_post_plain_b (lamp_post_plain); origin the foot; no finial (no crown point) and no arm (no bracket point); column turned 90 deg"
+}

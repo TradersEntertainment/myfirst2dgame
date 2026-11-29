@@ -1,0 +1,16 @@
+{
+  "name": "kit",
+  "about": "The play line's generated pieces (stage 2 of the play line from generated pieces, cozykit/kit.py): lamp posts, lanterns, bollards, the bell and its gallows, sign boards and posts, the door lamps and the ground's wall and top tiles, cut and joined from Tripo pieces by pipeline/playkit. LIT: base colour, normal and metallic-roughness (ORM) maps from the piece itself, imported with the glTF importer's own materials (no emissive: the lab's flames are glow quads and point lights). One or two slots (a post joined from two pieces carries both pieces' materials). Pictures 1024 px (playkit/export.py); every file under 8 MB (the brief's limit).",
+  "max_slots": 2,
+  "budgets": {"kit": 15000},
+  "tex_max_px": 2048,
+  "texture_kinds": {
+    "baseColorTexture": "allow", "emissiveTexture": "error", "metallicRoughnessTexture": "allow",
+    "normalTexture": "allow", "occlusionTexture": "allow"
+  },
+  "opaque_base_formats": ["jpeg", "png"],
+  "data_formats": ["png", "jpeg"],
+  "size_guide_kb": 4096,
+  "size_hard_kb": 8192,
+  "allowed_extensions": []
+}

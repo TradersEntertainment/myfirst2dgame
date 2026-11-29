@@ -326,6 +326,14 @@ FSunturnQuatS FSunturnProbe::MakeRotation(float YawDeg, float PitchDeg, float Ro
 	return Mul(Mul(SunturnSpace::YawQuat(YawDeg), Pitch), Roll);
 }
 
+FSunturnQuatS FSunturnProbe::MakeGlowRotation(float AngleDeg)
+{
+	// Stage 2: the camera-facing quad (pitched -90 degrees), then turned about the view axis: +X toward +Y.
+	const float HalfRoll = 0.5f * AngleDeg * 3.14159265f / 180.0f;
+	const FSunturnQuatS Roll(0.0f, 0.0f, std::sin(HalfRoll), std::cos(HalfRoll));
+	return Mul(Roll, MakeRotation(0.0f, -90.0f, 0.0f));
+}
+
 bool FSunturnProbe::SetDemoState(const FString& Name)
 {
 	const std::string Utf8(TCHAR_TO_UTF8(*Name));
@@ -1344,6 +1352,18 @@ void FSunturnProbe::LoadFeelLab(const st::json::Value* Root, FSunturnDiagnostics
 	}
 	FeelLab.set_goal_end_hour(GoalEndHour);
 	bFeelBackdrop = !FeelCards.empty();
+	// ---- stage 2: the play line's generated pieces (placed and handed to the lab by PlaceFeelBackdrop) ----
+	FeelKit = stdemo::LabKit();
+	FeelKitPresent.clear();
+	std::vector<std::string> KitMessages;
+	if (Root != nullptr)
+	{
+		stdemo::read_probe_feel_kit(*Root, FeelLab.world(), FeelKit, KitMessages);
+	}
+	for (const std::string& Line : KitMessages)
+	{
+		Diag.Warn(FString(TEXT("feel lab: ")) + SunturnFiles::Utf8ToString(Line));
+	}
 	// ---- pass K2: the street's look over the hour's sky (read only with a backdrop; F5 reloads it) ----
 	FeelLook = stdemo::LabLook();
 	std::vector<std::string> LookMessages;
@@ -1363,18 +1383,53 @@ void FSunturnProbe::LoadFeelLab(const st::json::Value* Root, FSunturnDiagnostics
 void FSunturnProbe::PlaceFeelBackdrop(const USunturnAssetLibrary& Library, FSunturnDiagnostics& Diag)
 {
 	FeelCardEmission.Reset();
-	if (!bFeelLab || FeelCards.empty())
+	if (!bFeelLab)
 	{
 		return;
 	}
+	// ---- stage 2: the kit. A piece whose mesh the manifest lists is drawn (a static here, a moving part by the lab);
+	// one it does not list draws its pale stand-in (never nothing) ----
+	FeelKitPresent.clear();
+	for (const stdemo::LabKitPiece& Piece : FeelKit.pieces)
+	{
+		FeelKitPresent.push_back(Library.HasManifestMesh(SunturnFiles::Utf8ToString(Piece.asset)));
+	}
+	std::vector<stdemo::LabStatic> KitStatics;
+	std::vector<std::string> KitLines;
+	bool bGroundComplete = false;
+	stdemo::kit_frame_statics(FeelKit, &FeelKitPresent, KitStatics, bGroundComplete, KitLines);
+	FeelLab.set_kit(FeelKit, FeelKitPresent);
+	for (const stdemo::LabStatic& Piece : KitStatics)
+	{
+		FSunturnPlacement Placement;
+		Placement.AssetId = SunturnFiles::Utf8ToString(Piece.asset);
+		Placement.Xform.Pos = ToS(Piece.pos);
+		Placement.Xform.Scale = ToS(Piece.scale);
+		Placement.TintHex = SunturnFiles::Utf8ToString(Piece.tint);
+		Placement.bCastShadows = Piece.shadows;
+		Statics.Add(Placement);
+	}
+	if (!FeelKit.empty())
+	{
+		for (const std::string& Line : KitLines)
+		{
+			Diag.Info(FString(TEXT("feel lab: ")) + SunturnFiles::Utf8ToString(Line));
+		}
+		Diag.Info(FString::Printf(TEXT("feel lab: kit: %d moving pieces drawn as meshes by the lab"), static_cast<int32>(FeelLab.kit_parts_drawn())));
+	}
+	if (FeelCards.empty())
+	{
+		return;
+	}
+	const std::vector<stdemo::LabCard> ShownCards = stdemo::cards_not_covered(FeelCards, FeelKit, bGroundComplete);
 	std::vector<bool> Present;
-	for (const stdemo::LabCard& Card : FeelCards)
+	for (const stdemo::LabCard& Card : ShownCards)
 	{
 		Present.push_back(Library.HasManifestMesh(SunturnFiles::Utf8ToString(Card.asset)));
 	}
 	std::vector<stdemo::LabStatic> CardStatics;
 	std::vector<std::string> Skipped;
-	stdemo::backdrop_frame_statics(FeelCards, &Present, CardStatics, Skipped);
+	stdemo::backdrop_frame_statics(ShownCards, &Present, CardStatics, Skipped);
 	for (const std::string& Line : Skipped)
 	{
 		Diag.Info(FString(TEXT("feel lab: ")) + SunturnFiles::Utf8ToString(Line));
@@ -1591,6 +1646,23 @@ void FSunturnProbe::DrawFeelLab(FSunturnFrame& Out)
 		const stdemo::LabPart& Part = FeelWorld.parts[std::size_t(Index)];
 		FSunturnDynamicState State;
 		State.Id = 300 + Part.id;
+		if (Part.kit >= 0)
+		{
+			// Stage 2: a generated piece (the lab draws it only when the manifest lists its mesh): its own lit
+			// material (no tint), unit scale, its origin (a hanging part's pivot, a post's foot) at base, turned by roll.
+			if (static_cast<std::size_t>(Part.kit) >= FeelKit.pieces.size())
+			{
+				continue;
+			}
+			State.AssetId = SunturnFiles::Utf8ToString(FeelKit.pieces[std::size_t(Part.kit)].asset);
+			State.TintHex = FString();
+			State.bCastShadows = true;
+			State.Xform.Pos = ToS(Part.base);
+			State.Xform.Scale = FSunturnVecS(1.0f, 1.0f, 1.0f);
+			State.Xform.Rot = MakeRotation(0.0f, 0.0f, Part.roll_deg);
+			Out.Dynamics.Add(State);
+			continue;
+		}
 		State.AssetId = FeelShapeAsset(Part.shape);
 		const FString* Tint = FeelLooks.Find(FString(FeelTintKey(Part.tint)));
 		State.TintHex = (Tint != nullptr) ? *Tint : FString(TEXT("#ECE7DD"));
@@ -1610,6 +1682,7 @@ void FSunturnProbe::DrawFeelLab(FSunturnFrame& Out)
 		Glow.SizeY = G.height > 0.0f ? G.height : G.size;   // pass O: a line of light on the lane (the director's one line)
 		Glow.Color = FLinearColor(G.r, G.g, G.b);
 		Glow.Intensity = G.intensity;
+		Glow.AngleDeg = G.angle_deg;   // stage 2: a spark's streak (0: the square of before)
 		DemoGlows.Add(Glow);
 	}
 	for (int32 Index = 0; Index < FeelWorld.light_count && Index < stdemo::lab_max_lights; ++Index)

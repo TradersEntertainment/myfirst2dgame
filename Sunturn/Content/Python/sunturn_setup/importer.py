@@ -402,7 +402,7 @@ class MeshJob(_Job):
 
     def __init__(self, src):
         _Job.__init__(self, src)
-        self.dest = "%s/%s" % (config.mesh_root_for(src.category), src.id)   # pass K: cards in Backdrops
+        self.dest = "%s/%s" % (config.mesh_root_for(src.category), src.id)   # pass K: cards in Backdrops; stage 2: the kit in Kit
         self.before = set()
         self.replace_mode = False
 
@@ -446,6 +446,8 @@ class MeshJob(_Job):
         self.hints = run_task(task)
 
     def start_interchange_async(self):
+        if getattr(self, "blocking", False):
+            raise ImportRefused("asynchronous import needs editor ticks (blocking run)")
         self.sync = False
         im = unreal.InterchangeManager.get_interchange_manager_scripted()
         source = unreal.InterchangeManager.create_source_data(self.src.abs_path)
@@ -504,6 +506,9 @@ class MeshJob(_Job):
         if self.src.category in config.BACKDROP_SETS:
             from . import cards
             cards.after_import(self.src.id, self.dest)
+        if self.src.category in config.KIT_SETS:
+            from . import cards
+            cards.after_kit_import(self.src.id, self.dest)
         entry, details, err = describe_mesh(path)
         if err:
             self._strategy_failed(err)

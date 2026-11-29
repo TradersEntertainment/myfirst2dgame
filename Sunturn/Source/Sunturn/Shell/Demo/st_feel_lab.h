@@ -205,10 +205,14 @@ struct LabCard {
 // One static of the lab's frame placed by asset id (what the shell turns into a placement + a slot emission).
 struct LabStatic {
     std::string asset;
-    st::Vec3 pos;                 // the asset's origin (scene metres); scale 1, no rotation
-    std::string slot;             // the emissive slot the shell drives ("emit_card")
+    st::Vec3 pos;                 // the asset's origin (scene metres); no rotation
+    std::string slot;             // the emissive slot the shell drives ("emit_card"); empty: none
     float nits = 0.0f;
     bool shadows = false;
+    // Stage 2 (the kit): a kit piece is drawn at scale 1 with no tint (its own lit material); its stand-in, the
+    // lab's pale engine shape, carries the shape's scale and tint as probe_feel.json "statics" do.
+    st::Vec3 scale{1.0f, 1.0f, 1.0f};
+    std::string tint;
 };
 
 // The cards' brightness, measured in the engine. PC round K (2026-11-28, before the dusk look): 0.8 (house row 34.3
@@ -236,6 +240,65 @@ void sort_cards_far_to_near(std::vector<LabCard>& cards);
 // asset is imported; a card without one is left out with one line in `skipped` ("... not imported: skipped").
 void backdrop_frame_statics(const std::vector<LabCard>& cards, const std::vector<bool>* present, std::vector<LabStatic>& out,
                             std::vector<std::string>& skipped);
+
+// Stage 2 of the play line from generated pieces (docs/handoff/briefs/play_line_kit_engine.md): the KIT. Every iron
+// thing of zone 2 and the ground between x 52.4 and 93 names a generated piece (an asset of the set "kit", made by
+// pipeline/cozykit/kit.py from pipeline/playkit/out/manifest.json, whose seeded choice of variants it keeps) and the
+// origin it is drawn at, in probe_feel.json "kit" (feel_tool probe-json --kit, as the cards come from lab_cards.json).
+// Presentation only: no piece is collision, none is part of any digest, and the lab's engine shapes stay the rule's
+// truth and the fallback: a piece whose mesh is not imported draws its stand-in (the pale shapes of before), never
+// nothing.
+//   post, bollard           moving parts (FeelLab::world_view): standing at their foot; a struck post's column rings a
+//                           few millimetres at its top, a struck bollard jolts, for the length of their answer.
+//                           Their stand-ins (shaft, bar, crown, arm, cylinder and brass) are statics.
+//   lantern, bell, board    moving parts hung at their pivot (the lab's own); their stand-ins are world_view's shapes.
+//   gallows, sign_post,     statics at pos, scale 1, no rotation; their stand-ins are statics (a gallows' post and
+//   door_lamp, wall, top    arm, a sign post's shaft and arm to its boards, a door lamp's pale post; the ground has
+//                           none: the strip's blocks stay, and its cards stay unless every ground piece is there).
+// The polished patches at the strike points (A9.2) stay in every case, until the meshes carry worn metal themselves.
+enum class LabKitRole : std::uint8_t { Post, Lantern, Bollard, Bell, Board, Gallows, SignPost, DoorLamp, Wall, Top };
+
+struct LabKitPiece {
+    std::string asset;            // "pk_post_full_c"
+    std::string thing;            // "post_1", "bell", "sign_3", "door_lamp_0", "ground"
+    LabKitRole role = LabKitRole::Post;
+    st::Vec3 pos;                 // its origin (scene metres); a moving part's: its pivot at rest
+    std::int32_t point = -1;      // a moving part's strike point (index into the strip's world.points); -1: a static
+    std::vector<LabStatic> stand_in;   // statics drawn when its mesh is missing (may be empty)
+};
+
+struct LabKit {
+    std::vector<LabKitPiece> pieces;
+    std::vector<std::string> covers;   // the strip's cards the ground replaces (hidden only when every ground piece is there)
+    bool empty() const { return pieces.empty(); }
+};
+
+constexpr std::int32_t lab_max_kit_pieces = 512;   // a LabPart's kit index is 16 bits
+constexpr float lab_kit_ring_m = 0.006f;           // a struck post's top rings this far at its first swing (~0.7 px at 21 m)
+constexpr float lab_kit_jolt_m = 0.02f;            // a struck bollard jolts this far (and a fifth of it up and down)
+const char* kit_role_name(LabKitRole r);
+bool kit_role_from_name(std::string_view name, LabKitRole& out);
+bool kit_role_moving(LabKitRole r);   // post, lantern, bollard, bell, board
+// probe_feel.json "kit" ({"covers": [...], "pieces": [{"asset", "thing", "role", "pos", "point"?, "stand_in"?: [{"asset",
+// "pos", "scale", "tint"}]}]}). A moving part names its strike point by id; it is resolved against world (a point that is
+// not there: the piece is reported and left out). No "kit": empty, true. A broken entry is reported and left out (the lab
+// never fails on its dressing).
+bool read_probe_feel_kit(const st::json::Value& root, const st::StrikeWorld& world, LabKit& kit, std::vector<std::string>& messages);
+// The frame's statics for the kit. present (may be null = none imported): one flag per piece. A static piece that is
+// there: its mesh at pos (scale 1, no tint); missing: its stand-in. A moving piece: nothing when it is there (world_view
+// draws it), its stand-in when it is missing. ground_complete: every wall and top piece is there (then the cards it
+// covers are hidden). The ground is all or nothing: when it is not complete none of its tiles is drawn (the cards
+// alone show the stone). lines: one summary line, and one naming the missing pieces (if any; each asset once).
+void kit_frame_statics(const LabKit& kit, const std::vector<bool>* present, std::vector<LabStatic>& out, bool& ground_complete,
+                       std::vector<std::string>& lines);
+// The cards still shown: every card, less those the kit's ground covers when the ground is complete.
+std::vector<LabCard> cards_not_covered(const std::vector<LabCard>& cards, const LabKit& kit, bool ground_complete);
+// Zone 2's still shapes with the thing each belongs to ("post_1" for post_1.bar's shaft, bar, brass, crown, arm; "bell"
+// for the bell's gallows; "" for a polished patch: those stay in every case). Same parts and order as zone2_statics.
+void zone2_statics_owned(const Strip& s, std::vector<LabPart>& out, std::vector<std::string>& owner);
+// A sign post's stand-in when its mesh is missing: a pale shaft from the lane to G+2.66 and an arm at G+2.6 over its
+// boards (board_x: the boards it carries), as the lab's gallows were drawn (0.10 m shaft, 0.05 m arm).
+void sign_post_stand_in(float post_x, const std::vector<float>& board_x, float z, std::vector<LabPart>& out);
 
 // Pass K2: the street's look as data. probe_feel.json's optional top-level "look" object, read only when a
 // backdrop stands behind the strip, overrides (or, for the fog's density, scales) the frame's sky state after
@@ -452,13 +515,17 @@ struct LabGlow {
     std::int32_t id = 0;
     LabGlowKind kind = LabGlowKind::Flame;
     st::Vec3 pos;                 // centre of the quad (scene metres)
-    float size = 0.1f;            // metres (square)
+    float size = 0.1f;            // metres (square; with an angle or a height: its length)
     float r = 1.0f;               // linear colour
     float g = 1.0f;
     float b = 1.0f;
     float intensity = 0.0f;       // emissive level; 0 hides it
     float height = 0.0f;          // pass O (the director, PC round N): metres; 0 = square (size by size). A line of
                                   // light on the lane (the landing's wave) is a glow longer than it is high
+    // Stage 2 (PC round O: a spark drew as two discs, a ring of sparks as a ring of dots): degrees in the play plane,
+    // counter-clockwise from +x. Non-zero: one long thin quad, size long along the angle and height thick (a spark's
+    // streak along its velocity). 0: as before.
+    float angle_deg = 0.0f;
 };
 
 struct LabLight {
@@ -826,6 +893,11 @@ public:
     float goal_end_hour() const { return goal_end_hour_; }
     // Zone 2 as the shell draws it this frame (moving parts, flames, glints, flashes, lights).
     void world_view(LabWorldView& out) const;
+    // Stage 2 (the kit): which moving parts world_view draws as generated pieces (presentation only: no digest, record
+    // or rule reads it). present: one flag per kit piece, whether its mesh is imported; a missing one keeps its shapes.
+    // An empty kit (the default) draws the shapes of before.
+    void set_kit(const LabKit& kit, const std::vector<bool>& present);
+    std::int32_t kit_parts_drawn() const;   // pieces world_view draws as meshes (measures, the log)
     bool page_item_changed() const { return page_item_changed_; }
     bool camera_switched() const { return camera_switched_; }  // in the last update
     bool preset_flash() const { return preset_flash_steps_ > 0; }   // "ayar secildi" shows now
@@ -893,6 +965,14 @@ private:
     LabBreathStyle breath_style_ = LabBreathStyle::On;     // pass M-2
     bool breath_camera_ = true;
     BreathShow show_;                                       // pass M-2: presentation only
+    // stage 2 (the kit), per strike point: the kit piece world_view draws there (-1: the shapes), and for a post
+    // or a bollard the piece's index again on every point whose strike makes it answer (its bar, crown, bracket)
+    std::vector<std::int16_t> kit_at_point_;
+    std::vector<std::int16_t> kit_answer_of_point_;
+    std::vector<std::int16_t> kit_post_;          // kit index of each standing piece (post, bollard) drawn as a mesh
+    std::vector<std::int32_t> kit_post_point_;    // its strike point (bar / top)
+    std::vector<st::Vec3> kit_post_pos_;          // its foot
+    std::vector<std::uint8_t> kit_post_is_bollard_;
     LabFigure figure_;
     LabMotion motion_;
     LabGoal goal_;

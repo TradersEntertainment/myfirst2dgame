@@ -1,0 +1,110 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "kit",
+  "assetId": "pk_gallows_lane_bell",
+  "set": "kit",
+  "category": "kit",
+  "tags": [
+    "kit",
+    "playkit",
+    "static"
+  ],
+  "default_layer": "play",
+  "sway": "none",
+  "file": "pk_gallows_lane_bell.glb",
+  "fileBytes": 2705428,
+  "glb_sha1": "a6fb1ef536d11b76dddca200f485943a0d56c164",
+  "bounds": {
+    "min": [
+      -0.2747,
+      0,
+      -0.2693
+    ],
+    "max": [
+      0.6623,
+      3.0651,
+      0.2781
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    0.937,
+    3.065,
+    0.5473
+  ],
+  "origin": "ground",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 15000,
+  "budget": 15000,
+  "materials": [
+    "opaque_iron",
+    "opaque_bracket"
+  ],
+  "textures": [
+    {
+      "name": "NormalGL_01a22152-22a5-765c-92d8-b92becbe73b7",
+      "mime": "image/png",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 989515
+    },
+    {
+      "name": "Color_01a22152-22a5-765c-92d8-b92becbe73b7",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 139556
+    },
+    {
+      "name": "ORM_01a22152-22a5-765c-92d8-b92becbe73b7",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 58934
+    },
+    {
+      "name": "NormalGL_01a2211e-bf72-71da-9d11-214ea5f194cb",
+      "mime": "image/png",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 791333
+    },
+    {
+      "name": "Color_01a2211e-bf72-71da-9d11-214ea5f194cb",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 107947
+    },
+    {
+      "name": "ORM_01a2211e-bf72-71da-9d11-214ea5f194cb",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 73522
+    }
+  ],
+  "sockets": {},
+  "preview": "previews/assets/kit/pk_gallows_lane_bell.jpg",
+  "generator": "pipeline/cozykit/kit.py",
+  "source_hash": "247d372cc8e82c5c1c54761a5b1796a44c8be033",
+  "kit_version": "1.0",
+  "notes": "playkit pk_gallows_lane_bell (bell_gallows); origin the foot; post 0.60 m west of the bell; the bracket's straight bar lengthened by 0.08 m"
+}

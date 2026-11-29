@@ -18,8 +18,16 @@ Phases (one or a few steps per editor tick, the editor stays responsive):
   save           save everything under /Game/Sunturn/Gen, state + details files
   finish         summary line, unregister the tick callback
 
-Public: start(force=False), status(). Running again is always safe: unchanged
-files are skipped, the manifest is rebuilt from what really exists.
+Public: start(force=False), run_blocking(force=False), status(). Running again is
+always safe: unchanged files are skipped, the manifest is rebuilt from what really exists.
+
+run_blocking (stage 2 of the play line, after PC round O): the same phases, driven
+start to end in ONE call by a loop instead of the editor's tick, for the command-line
+commandlet (UnrealEditor-Cmd.exe <project> -run=pythonscript -script="..."), which
+never ticks. Asynchronous strategies need ticks, so a blocking run skips them (the
+synchronous AssetTools strategies come first anyway). It ends with one fixed line:
+
+    SunturnSetup: blocking run done, N imported, M failed
 """
 from __future__ import annotations
 
@@ -35,6 +43,8 @@ from .ueutil import asset_exists, asset_registry
 # Wall clock used for the tick time budget and the progress lines (the tests
 # replace it with a fake clock).
 _now = time.monotonic
+# Pause between two polls of a waiting import in a blocking run (the tests replace it).
+_sleep = time.sleep
 
 
 class _Progress(object):
@@ -92,6 +102,7 @@ class Runner(object):
         self.force = False
         self.tick_no = 0
         self.summary = ""
+        self.blocking = False
         self._reset()
 
     def _reset(self):
@@ -122,7 +133,58 @@ class Runner(object):
 
     # ------------------------------------------------------------------ API
     def start(self, force=False):
-        if self.handle is not None or self.phase not in ("idle", "done"):
+        if not self._begin(force, blocking=False):
+            return False
+        try:
+            self.handle = unreal.register_slate_post_tick_callback(self._tick)
+        except Exception as exc:
+            LOG.error("could not register tick callback: %s" % exc)
+            self.phase = "done"
+            return False
+        return True
+
+    def run_blocking(self, force=False):
+        """The whole setup in one call, no tick callback (the commandlet path).
+
+        Returns the number of failed imports plus setup errors (0 = clean), or -1 if it
+        did not start. The last log line is always
+        "SunturnSetup: blocking run done, N imported, M failed"."""
+        if not self._begin(force, blocking=True):
+            LOG.info("SunturnSetup: blocking run done, 0 imported, 0 failed (not started)")
+            return -1
+        LOG.info("blocking run: no editor tick; every phase runs in this call (asynchronous imports skipped)")
+        try:
+            reg = asset_registry()
+            if bool(reg.is_loading_assets()):
+                LOG.info("waiting for the asset registry (wait_for_completion)...")
+                reg.wait_for_completion()
+        except Exception as exc:
+            LOG.warn("asset registry wait failed (%s); continuing" % exc)
+        steps = 0
+        while self.phase != "done" and steps < config.BLOCKING_MAX_STEPS:
+            steps += 1
+            waiting = bool(self.queue) and self.phase == "import" and self.queue[0].phase == "wait"
+            if waiting:
+                _sleep(config.BLOCKING_POLL_S)
+            self._tick(config.BLOCKING_POLL_S)
+        if self.phase != "done":
+            self.errors.append("blocking run stopped after %d steps in phase %s" % (steps, self.phase))
+            LOG.error(self.errors[-1])
+            self.queue = []
+            self.phase = "finish"
+            self._tick(0.0)
+        imported = sum(len(v) for v in self.fresh.values())
+        failed = sum(len(v) for v in self.failed.values())
+        self.blocking = False
+        line = "SunturnSetup: blocking run done, %d imported, %d failed" % (imported, failed)
+        if failed or self.errors:
+            LOG.warn(line + " (%d setup errors)" % len(self.errors))
+        else:
+            LOG.info(line)
+        return failed + len(self.errors)
+
+    def _begin(self, force, blocking):
+        if self.handle is not None or self.blocking or self.phase not in ("idle", "done"):
             LOG.warn("setup already running (phase %s); not started again" % self.phase)
             return False
         if not _running_in_editor():
@@ -140,19 +202,15 @@ class Runner(object):
         for key in ("project_dir", "source_dir", "manifest_path", "state_path", "log_path"):
             LOG.info("  %-13s %s" % (key, getattr(self.paths, key)))
         importer.reset_caches()
+        self.blocking = bool(blocking)
         self.phase = "wait_registry"
-        try:
-            self.handle = unreal.register_slate_post_tick_callback(self._tick)
-        except Exception as exc:
-            LOG.error("could not register tick callback: %s" % exc)
-            self.phase = "done"
-            return False
         return True
 
     def status(self):
         return {
             "phase": self.phase,
-            "running": self.handle is not None,
+            "running": self.handle is not None or self.blocking,
+            "blocking": self.blocking,
             "force": self.force,
             "jobs_total": self.jobs_total,
             "jobs_done": self.jobs_done,
@@ -165,7 +223,7 @@ class Runner(object):
     def _tick(self, delta_seconds):
         # Imports can pump Slate and call us again from inside an import:
         # the busy flag makes that re-entrant call a no-op.
-        if self.busy or self.handle is None:
+        if self.busy or (self.handle is None and not self.blocking):
             return
         self.busy = True
         self.tick_no += 1
@@ -191,6 +249,9 @@ class Runner(object):
             loading = bool(asset_registry().is_loading_assets())
         except Exception as exc:
             LOG.warn("is_loading_assets failed (%s); continuing" % exc)
+            loading = False
+        if loading and self.blocking:
+            LOG.warn("asset registry still loading after wait_for_completion; continuing (blocking run)")
             loading = False
         if loading:
             if not self.wait_logged:
@@ -233,7 +294,9 @@ class Runner(object):
             if f.kind == "audio":
                 rec = self.state["files"].get(f.rel) or {}
                 prev_path = rec.get("path") or (self.prev["audio"].get(f.id) or {}).get("path") or ""
-            self.queue.append(importer.make_job(f, prev_path))
+            job = importer.make_job(f, prev_path)
+            job.blocking = self.blocking            # a blocking run skips the asynchronous strategy
+            self.queue.append(job)
         self.jobs_total = len(self.queue)
         if not self.queue:
             LOG.info("nothing to import: everything is up to date")
@@ -550,6 +613,11 @@ RUNNER = Runner()
 def start(force=False):
     """Start the setup (returns at once; work happens on editor ticks)."""
     return RUNNER.start(force)
+
+
+def run_blocking(force=False):
+    """The whole setup in one call (the commandlet path, no editor tick)."""
+    return RUNNER.run_blocking(force)
 
 
 def status():
