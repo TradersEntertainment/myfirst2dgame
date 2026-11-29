@@ -9,36 +9,43 @@ A / D run, Shift walk, Space jump, **J** strike, **K** the cap, **S** down, **S 
 **E** back to the start, the up arrow a camera look; the help line on the screen names only some of them
 ("Boşluk zıpla · J · K · S · koşarken S+J"). What is wrong with it: the three action keys are not named; the vault
 is a two-hand chord; the key that throws her back to the start sits beside the run keys (E, next to D) and is the
-same key the garden uses to interact; the left mouse button already strikes but nobody is told; a player who runs
-with the arrow keys has no jump or strike under the other hand.
+same key the garden uses to interact; the left mouse button already strikes but nobody is told; the right hand has to leave the mouse for J and K.
 
-## The layout (all of it active at once; nothing is chosen in a menu)
-| verb | keys |
+## The layout: one hand on W A S D and the keys round them, the other on the mouse
+
+**Corrected by the owner minutes after the first version of this brief** (which offered three layouts, with J K L
+and with the arrows and Z X C V): *"hayır; oyunu tek el WASD ve çevresinde ve mouse ile oynanacak hale getir"* (no;
+make the game played with one hand on WASD and round it, and the mouse). So there is ONE layout, and it is the only
+one the help line shows. Every key the left hand needs is within reach of W A S D; the right hand never leaves the
+mouse.
+
+| verb | key |
 |---|---|
-| run | A / D, and ← / → |
-| jump | Space, and **Z** |
-| strike | J, **X**, the left mouse button |
-| the cap (Kapa; held: Söndür) | K, **C**, the right mouse button (F stays) |
-| down | S, and **↓** |
-| the vault while running | **L**, and **V**: one key that does exactly what S held with a strike press does today (the rule is not touched: the shell holds "down" while the key is held and presses "strike" once on its press) |
-| walk | Shift (held) |
-| back to the start (the lab) | **R**; E no longer does it in the lab (E stays what it is in the garden) |
-| the lab's own keys | as they are: 1 to 5, T, F1, F5, the up arrow's camera look, Esc |
+| run | A / D |
+| jump | Space; W does the same |
+| strike | the left mouse button |
+| the cap (Kapa; held: Söndür) | the right mouse button; F does the same |
+| down | S |
+| the vault while running | S held with a left click (the old chord, now one hand each); and ONE key that does exactly the same: Left Ctrl, and the mouse's middle button (the rule is not touched: the shell holds "down" while that key is held and presses "strike" once on its press) |
+| walk | Left Shift (held) |
+| back to the start (the lab) | R, held for about a third of a second (so that a brush of the key does not throw her back); E no longer does it in the lab (E stays what it is in the garden) |
+| the lab's own keys | 1 to 5, T, F1, F5 as they are; the up arrow's camera look stays where it is; Esc quits |
 
-Three ways to sit at it, each complete: A / D with the mouse; A / D with J K L; the arrows with Z X C V.
-Read `docs/design/ACTION.md` for what each verb is (its Turkish names are the game's own: Kapa, Söndür) and the
-shell's `Shell/SunturnPlayerController.cpp` for how keys become the lab's inputs today. The gamepad's buttons do not
-change. If a key of this table already means something in the garden (the game's first chapter uses E, Q, Tab,
-Shift, the mouse wheel, W / S and the arrows), say so and keep the garden's meaning there: the lab's and the
-garden's inputs are separate fields of one controller; make no key do two things in one place.
+Keys that exist today and are not in this table (J, K, the arrows for running) may keep working silently; they are
+not shown and nothing new is added on the keyboard's right half. Read `docs/design/ACTION.md` for what each verb is
+(its Turkish names are the game's own: Kapa, Söndür) and the shell's `Shell/SunturnPlayerController.cpp` for how keys
+become the lab's inputs today. The gamepad's buttons do not change. If a key of this table already means something
+in the garden (the game's first chapter uses E, Q, Tab, Shift, the mouse wheel, W / S and the arrows), say so and
+keep the garden's meaning there: the lab's and the garden's inputs are separate fields of one controller; make no
+key do two things in one place. W as a second jump key applies to the lab's jump only.
 
 ## The help line names every verb
 Two lines, Turkish first, the English line under it as today, short enough for 1920 pixels at the size it has:
-- `A / D koş · Boşluk zıpla · J vur · K kapa · S eğil · L sırıkla atla · Shift yürü`
-- `fare: sol tık vur, sağ tık kapa · oklar ve Z X C V de olur · R başa dön · Esc çıkış · 1–5 ayar · T titreşim · F1 sayılar`
+- `A / D koş · Boşluk zıpla · sol tık vur · sağ tık kapa · S eğil · koşarken S + sol tık (ya da Ctrl) sırıkla atla`
+- `Shift yürü · R (basılı tut) başa dön · Esc çıkış · 1–5 ayar · T titreşim · F1 sayılar`
 
-(Adjust the wording to what fits and to what the keys truly do; the vault's old chord need not be printed.) The
-help text is written by `native/demo/feel_tool.cpp` into `probe_feel.json`: regenerate it.
+(Adjust the wording to what fits and to what the keys truly do.) The help text is written by
+`native/demo/feel_tool.cpp` into `probe_feel.json`: regenerate it.
 
 ## What must not move
 The rule, the records and their four digests (a record stores the lab's inputs, not keys). The replay switches
