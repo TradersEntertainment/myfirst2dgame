@@ -923,7 +923,12 @@ mechanical stages (lint fixes, format conversion, manifest work); never run two 
     `C:\Sunturn\GUNDONDU.bat`; `Sunturn\Paketle.bat oyna` (new mode, written on Linux, NEVER RUN) replaces that
     folder at each build for him; `Paketle.bat arkadas` (a zip) only for a friends' copy
     (`docs/handoff/briefs/pc_play_without_zip.md`, `docs/KURULUM.md` §14). (c) *The keys* (one hand on W A S D, the
-    other on the mouse): see the next entry for whether the merge and PC round Keys closed.
+    other on the mouse): **merged at `796197e`** (the lab's suite, the mock compile and the gate all ended with
+    zero on `7ba0b83`; report `docs/handoff/reports/keys__defaults.md`); **PC round Keys was sent to the second
+    helper as the last job** (`docs/handoff/briefs/feel_lab_pc_roundKeys.md`, sections 2, 3, 4 and 6: build, the
+    replays, one still, `Paketle.bat oyna` into `C:\Sunturn\Oyun`; the keys by hand are left to the owner). Its
+    report is `docs/handoff/pc_runs/2026-11-29/feel_lab_roundKeys/REPORT.md`: if that file is not on the branch,
+    the round did not close and the owner's game still has the old keys (J, K).
   - **Stopped in flight, work kept:** the heroine's third motion round (workflow run `wf_3a03541d-603`, stopped by
     me at his order, before its jury): the animator's files are in `/home/user/wt/feel-j` (last commit "wip: pass
     Body round 3", base `ef48f73`) and as text in `docs/handoff/wip/pass_Body_wip.patch` (st_lab_figure, st_lab_body,
