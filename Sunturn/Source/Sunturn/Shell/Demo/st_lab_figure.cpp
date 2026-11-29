@@ -818,6 +818,9 @@ void LabFigure::read_situation(const FigureFrame& f, Situation& s) {
     // how far she travels over a planted foot (walking 0.84 m of a 1.4 m cycle, running 0.775 m of 2.5 m, the
     // sprint 0.65 m; the first strides push a little longer), and the part of the cycle that is at her speed now
     s.stance = st::lerp(0.84f, 0.775f, s.run) - 0.125f * s.sprint + 0.06f * drive_.x * s.run;
+    // body stage 1 (items 6-8): what a planted foot covers is in pass O's metres; a shorter leg covers it in
+    // proportion (more of her cycle in the air, the hip not lowered to reach)
+    s.stance *= ms_.leg_scale();
     s.duty = st::clamp_of(s.stance / (2.0f * s.stride), 0.22f, 0.68f);
     // a step up or down (garden steps) is climbed over a few steps: her feet stay exact, the pelvis follows
     if (ready_ && s.grounded && was_ground) {
@@ -1192,15 +1195,18 @@ void LabFigure::step_feet(const FigureFrame& f, const Situation& s) {
     const float w_lean = act_w_[static_cast<std::size_t>(figure_act_lean)];
     const float w_crouch = act_w_[static_cast<std::size_t>(figure_act_crouch)];
     const float w_stretch = act_w_[static_cast<std::size_t>(figure_act_stretch)];
+    // (body stage 1: her stance in proportion to her legs - pass O's feet apart on a shorter leg are a straddle
+    // with both knees locked)
+    const float stance_k = ms_.leg() == FigureMeasures{}.leg() ? 1.0f : ms_.leg_scale();
     auto home_x = [&](std::int32_t i) {
         const bool on_back = weight_target_ < 0.0f;
         // (the idle's acts, pass L2: leaning on the staff the foot that carries her stands under her and the
         // other is crossed behind it, on its toe; crouched, her left foot is ahead, the knee she rests her
         // forearm on, and her right foot back on its ball; for the stretch she stands square)
-        if (w_crouch > 0.35f) return root_x + fwd * (i == 0 ? 0.20f : -0.27f);
-        if (w_lean > 0.35f) return root_x + fwd * (i == stance_lead_ ? 0.05f : -0.13f);
-        if (w_stretch > 0.35f) return root_x + fwd * (i == stance_lead_ ? 0.17f : -0.15f);
-        return root_x + fwd * (i == stance_lead_ ? (on_back ? 0.165f : 0.085f) : (on_back ? -0.055f : -0.17f));
+        if (w_crouch > 0.35f) return root_x + fwd * stance_k * (i == 0 ? 0.20f : -0.27f);
+        if (w_lean > 0.35f) return root_x + fwd * stance_k * (i == stance_lead_ ? 0.05f : -0.13f);
+        if (w_stretch > 0.35f) return root_x + fwd * stance_k * (i == stance_lead_ ? 0.17f : -0.15f);
+        return root_x + fwd * stance_k * (i == stance_lead_ ? (on_back ? 0.165f : 0.085f) : (on_back ? -0.055f : -0.17f));
     };
     // the way a foot points at rest: the leading (far) foot nearly along the lane, the other turned out toward the
     // camera; her hips' own turn lies between the two. A planted foot keeps its direction until it lifts (pass L2):
@@ -1724,7 +1730,10 @@ void LabFigure::step_feet(const FigureFrame& f, const Situation& s) {
             }
         }
         if (ft.planted) {
-            ft.pitch = approach(ft.pitch, pitch_target, 0.16f);
+            // (body stage 1: a planted foot rolls about its heel or its ball; a higher ankle - a heeled boot - moves
+            // further for the same roll, so it rolls slower in proportion: the ankle's pace is the same as pass O's)
+            const float roll_rate = ms_.ankle_h == 0.08f ? 0.16f : 0.16f * std::hypot(heel_back, 0.08f) / std::hypot(heel_back, ms_.ankle_h);
+            ft.pitch = approach(ft.pitch, pitch_target, roll_rate);
         }
         ft.overreach = false;
     }
@@ -2689,7 +2698,9 @@ void LabFigure::solve(const FigureFrame& f, const Situation& s) {
     // A planted foot holds: where a leg could not reach its plant (a long first stride, a change of pace), the
     // pelvis comes down to it (a foot behind her first lifts its heel as far as it goes).
     if (s.grounded) {
-        const float reach = (ms_.thigh_len + ms_.shin_len) * 0.996f;
+        // (body stage 1: a figure of her own measures keeps a little bend in a standing knee - a leg held at its full
+        // length throws its knee far at the least change of the hip or the foot)
+        const float reach = (ms_.thigh_len + ms_.shin_len) * (ms_.leg() == FigureMeasures{}.leg() ? 0.996f : 0.985f);
         float sink = 0.0f;
         for (std::int32_t i = 0; i < 2; ++i) {
             const FigureFoot& ft = feet_[static_cast<std::size_t>(i)];
@@ -2722,7 +2733,11 @@ void LabFigure::solve(const FigureFrame& f, const Situation& s) {
             }
         }
         // it comes down as far as the feet ask at once (a planted foot holds), and rises again at a pace
-        sink_ = st::min_of(st::max_of(sink, sink_ - 0.011f), 0.26f);
+        // (body stage 1: a figure of her own measures rises out of it eased, never more than a fifth of what is left in
+        // a step: with shorter legs the sink comes and goes at every change of pace, and a rise of 1.1 cm in a step
+        // throws a near-straight knee 7 cm)
+        const float rise = ms_.leg() == FigureMeasures{}.leg() ? 0.011f : st::min_of(0.011f * ms_.leg_scale(), 0.2f * (sink_ - sink));
+        sink_ = st::min_of(st::max_of(sink, sink_ - rise), 0.26f);
         pelvis.y -= sink_;
     } else {
         sink_ = st::max_of(sink_ - 0.011f, 0.0f);
@@ -2794,6 +2809,8 @@ void LabFigure::solve(const FigureFrame& f, const Situation& s) {
         const st::Vec3 bend = knee_fwd + pb.u * 0.25f + pb.s * (side * 0.12f);
         st::Vec3 goal;
         float pitch = ft.pitch;
+        // (body stage 1: her own measures keep the planted knee a little bent, as the sink does)
+        const float plant_reach = ms_.leg() == FigureMeasures{}.leg() ? 0.998f : 0.987f;
         // the foot's own frame: its toe along its own forward, pitched
         auto foot_axes = [&ff, &up](float pt, st::Vec3& toe_out, st::Vec3& up_out) {
             toe_out = ff * std::cos(pt) + up * std::sin(pt);
@@ -2818,7 +2835,7 @@ void LabFigure::solve(const FigureFrame& f, const Situation& s) {
                 } else {
                     goal = flat + ff * ball_fwd - toe * ball_fwd + sole_up * ms_.ankle_h;
                 }
-                if (st::length(goal - hip) <= (ms_.thigh_len + ms_.shin_len) * 0.998f || pitch < -68.0f * deg || ft.sliding) break;
+                if (st::length(goal - hip) <= (ms_.thigh_len + ms_.shin_len) * plant_reach || pitch < -68.0f * deg || ft.sliding) break;
                 pitch -= 2.5f * deg;
             }
             solve_two_bone(hip, goal, ms_.thigh_len, ms_.shin_len, bend, knee, end);
@@ -4015,8 +4032,15 @@ void LabFigure::apply_vault_flight(const FigureFrame& f, const Situation& s) {
         // the near leg a little higher and further forward than the far one: two legs, not one
         const float lift = i == 0 ? 0.75f : 0.45f;
         const st::Vec3 hip = sk_.hip[i];
-        const st::Vec3 thigh{fx * std::cos(lift), std::sin(lift), 0.0f};
-        const st::Vec3 shin = st::normalized(st::Vec3{fx * (i == 0 ? -0.25f : -0.55f), -1.0f, 0.0f});
+        st::Vec3 thigh{fx * std::cos(lift), std::sin(lift), 0.0f};
+        st::Vec3 shin = st::normalized(st::Vec3{fx * (i == 0 ? -0.25f : -0.55f), -1.0f, 0.0f});
+        if (ms_.leg() != FigureMeasures{}.leg()) {
+            // (body stage 1, round 2, her measures: a long coat hides a tuck: the jury saw "a bundle with a head on
+            // top". Her flight is a stride: the near knee forward and bent, its foot under it; the far leg long behind
+            // and below her, its knee soft: two legs, each with a knee and a foot, clear of the hem)
+            thigh = i == 0 ? st::Vec3{fx * std::cos(0.25f), std::sin(0.25f), 0.0f} : st::Vec3{-fx * std::cos(1.05f), -std::sin(1.05f), 0.0f};
+            shin = i == 0 ? st::normalized(st::Vec3{fx * 0.10f, -1.0f, 0.0f}) : st::normalized(st::Vec3{-fx * 0.85f, -0.55f, 0.0f});
+        }
         const st::Vec3 knee_to{hip.x + thigh.x * ms_.thigh_len, hip.y + thigh.y * ms_.thigh_len, sk_.knee[i].z};
         const st::Vec3 knee = sk_.knee[i] + (knee_to - sk_.knee[i]) * k;
         const st::Vec3 shin_now = sk_.ankle[i] - sk_.knee[i];
@@ -4345,6 +4369,9 @@ void LabFigure::step_chains(const FigureFrame& f, const Situation& s) {
             braid_.z = st::lerp(braid_.z, a3.z - (braid_.loose > 0 ? 0.16f : 0.03f), 0.25f);
         }
     }
+    // (body stage 1: the coat's tail and flaps below in proportion to her legs: pass O's links and radii on a shorter
+    // figure reach past her knees and are combed by her shins at every step)
+    const float cs = ms_.leg() == FigureMeasures{}.leg() ? 1.0f : ms_.leg_scale();
     // ---- the scarf's free end: light, from the back of her neck; it flutters in her wake ----
     {
         ChainLook look;
@@ -4355,7 +4382,7 @@ void LabFigure::step_chains(const FigureFrame& f, const Situation& s) {
         look.hang = 0.012f;
         look.flutter = 30.0f;
         look.weight = 2.0f;
-        look.carry = 0.5f;
+        look.carry = cs != 1.0f ? 0.7f : 0.5f;   // (body stage 1: her own measures: it goes with her neck a little more)
         look.follow = 0.05f;
         look.passes = 3;
         const st::Vec3 a3 = sk.neck - cf * 0.10f + cu * 0.02f;
@@ -4380,7 +4407,7 @@ void LabFigure::step_chains(const FigureFrame& f, const Situation& s) {
     // ---- the coat's back tail: wool, soft in its links (the hem lags a take-off, slaps on a landing) ----
     {
         ChainLook look;
-        look.link = 0.15f;
+        look.link = 0.15f * cs;
         look.drag = 0.948f;
         look.stiff = 0.4f;
         look.straight = 0.035f;   // (wool: it swings in a curve, it never kinks like a limb)
@@ -4394,11 +4421,11 @@ void LabFigure::step_chains(const FigureFrame& f, const Situation& s) {
         legs.dir = bounds ? -fdir : 0.0f;
         legs.most = 0.018f;
         for (std::size_t k = 0; k < 2; ++k) {
-            legs.add(sk.hip[k], sk.knee[k], 0.085f);
-            legs.add(sk.knee[k], sk.ankle[k], 0.070f);
+            legs.add(sk.hip[k], sk.knee[k], 0.085f * cs);
+            legs.add(sk.knee[k], sk.ankle[k], 0.070f * cs);
         }
-        legs.add(pelvis_back, pelvis_back - pu * 0.12f, 0.0f);
-        const st::Vec3 a3 = sk.pelvis + pu * 0.045f - pf * 0.135f;
+        legs.add(pelvis_back, pelvis_back - pu * (0.12f * cs), 0.0f);
+        const st::Vec3 a3 = sk.pelvis + pu * (0.045f * cs) - pf * (0.135f * cs);
         const st::Vec2 anchor = v2(a3);
         const st::Vec2 rest = st::normalized(st::Vec2{-0.28f * pf.x, -1.0f});
         if (!tail_.ready || !chain_finite(tail_.p.data(), lab_coat_links + 1)) {
@@ -4427,7 +4454,7 @@ void LabFigure::step_chains(const FigureFrame& f, const Situation& s) {
     for (std::int32_t i = 0; i < 2; ++i) {
         const std::size_t k = static_cast<std::size_t>(i);
         ChainLook look;
-        look.link = 0.20f;
+        look.link = 0.20f * cs;
         look.drag = 0.94f;
         look.stiff = 0.5f;
         look.straight = 0.0f;
@@ -4440,10 +4467,10 @@ void LabFigure::step_chains(const FigureFrame& f, const Situation& s) {
         Bound thigh;
         thigh.dir = bounds ? fdir : 0.0f;
         thigh.most = 0.014f;   // (a thigh that is suddenly somewhere else, a settling foot landing, combs the flap over: it never flicks it)
-        thigh.add(sk.hip[k] + pu * 0.06f, sk.knee[k], 0.088f);
-        thigh.add(sk.knee[k], sk.ankle[k], 0.070f);
+        thigh.add(sk.hip[k] + pu * (0.06f * cs), sk.knee[k], 0.088f * cs);
+        thigh.add(sk.knee[k], sk.ankle[k], 0.070f * cs);
         const float side = i == 0 ? 1.0f : -1.0f;
-        const st::Vec3 a3 = sk.hip[k] + pf * 0.105f + pu * 0.075f + ps * (side * 0.02f);
+        const st::Vec3 a3 = sk.hip[k] + pf * (0.105f * cs) + pu * (0.075f * cs) + ps * (side * 0.02f);
         const st::Vec2 anchor = v2(a3);
         const st::Vec2 rest = st::normalized(st::Vec2{0.10f * pf.x, -1.0f});
         FigureChain& c = flap_[k];
@@ -5032,6 +5059,8 @@ void LabFigure::apply_move(const FigureFrame& f, const Situation& s) {
         return true;
     };
     const float ground_s = s.air ? seconds_to_ground(f.collision, b.pos, b.vel, f.tuning->p.fall_gravity, 1.0f) : 0.0f;
+    const bool her = ms_.leg() != FigureMeasures{}.leg();   // body stage 1: a figure of her own measures (the default stays as it was)
+    const float rise_len = her ? 16.0f : 44.0f;              // the whole catch's rise, in steps
 
     // ---- the phase ----
     if (vault) {
@@ -5095,13 +5124,26 @@ void LabFigure::apply_move(const FigureFrame& f, const Situation& s) {
             land_knee_ = st::Vec3{px - mv_fx_ * 0.04f, land_ground_ + 0.07f, 0.0f};
             land_rear_ = st::Vec3{land_knee_.x - mv_fx_ * 0.40f, land_ground_ + 0.10f, 0.0f};
             land_butt_ = st::Vec3{(land_size_ == 2 ? fa.x + mv_fx_ * 0.18f : b.pos.x + mv_fx_ * 0.32f), land_ground_, 0.0f};
+            if (her) {
+                // (body stage 1, round 2, a figure of her own measures: the catch in her metres. Her rear knee goes to
+                // the stone a thigh's length under her kneeling hips, her shin lies back along the stone from it, her
+                // toes curled under: the knee is ON the stone from the first steps, not a long lunge that kneels late)
+                const float ls = ms_.leg_scale();
+                const float kx = fa.x - mv_fx_ * 0.50f * ls;
+                land_knee_ = st::Vec3{kx, land_ground_ + 0.055f, 0.0f};
+                const float drop = ms_.ankle_h * 0.80f - 0.055f;
+                land_rear_ = st::Vec3{kx - mv_fx_ * std::sqrt(st::max_of(ms_.shin_len * ms_.shin_len - drop * drop, 0.01f)), land_ground_ + ms_.ankle_h * 0.80f, 0.0f};
+                land_butt_ = st::Vec3{(land_size_ == 2 ? fa.x + mv_fx_ * 0.22f * ls : b.pos.x + mv_fx_ * 0.32f * ls), land_ground_, 0.0f};
+            }
         }
         const bool moving = std::fabs(f.move) > 0.05f || !s.grounded;
         // (round 2, the jury: "she barely crouches before she is upright and strolling again": the catch is held for a
         // beat, and when she walks off before the rise is done she goes on rising as she walks, over a third of a second)
+        // (her measures, round 2's jury: "a deep crouch held for a beat, then she rises": the catch is held longer and
+        // the rise is quicker, done as she walks off)
         if ((mv_phase_ == figure_move_catch || mv_phase_ == figure_move_rise) && moving) begin_move(figure_move_out, land_size_ == 2 ? 30 : 12);
-        if (mv_phase_ == figure_move_catch && mv_age_ >= (land_size_ == 2 ? 15 : 8)) begin_move(figure_move_rise, 1);
-        if (mv_phase_ == figure_move_rise && mv_age_ >= (land_size_ == 2 ? 44 : 30)) begin_move(figure_move_out, 18);
+        if (mv_phase_ == figure_move_catch && mv_age_ >= (land_size_ == 2 ? (her ? 22 : 15) : 8)) begin_move(figure_move_rise, 1);
+        if (mv_phase_ == figure_move_rise && static_cast<float>(mv_age_) >= (land_size_ == 2 ? rise_len : 30.0f)) begin_move(figure_move_out, 18);
     }
     if (mv_phase_ == figure_move_out && mv_age_ >= mv_len_ && (mv_done_ || mv_age_ > mv_len_ + 60)) mv_phase_ = figure_move_none;
     if (mv_phase_ == figure_move_none) {
@@ -5226,8 +5268,16 @@ void LabFigure::apply_move(const FigureFrame& f, const Situation& s) {
             A.seg(4, hd, head_up);
         }
         if (s.air) {
-            A.leg(0, 10.0f, -115.0f, -60.0f);
-            A.leg(1, -25.0f, -145.0f, -60.0f);
+            if (her) {
+                // (her measures, round 2's jury: "legs bunched up and lost under the coat": both thighs forward and
+                // both shins folded back is a seat under a long coat. Hers: the near knee drawn up before her, its
+                // shin under it; the far leg long below and behind her, its knee soft: a body gathered to spring)
+                A.leg(0, 18.0f, -95.0f, -50.0f);
+                A.leg(1, -112.0f, -132.0f, -70.0f);
+            } else {
+                A.leg(0, 10.0f, -115.0f, -60.0f);
+                A.leg(1, -25.0f, -145.0f, -60.0f);
+            }
         }
         const FigureSkeleton t = A.build();
         const float to_next = A.local_to(t.shoulder[0], next);
@@ -5265,10 +5315,22 @@ void LabFigure::apply_move(const FigureFrame& f, const Situation& s) {
         const float e = st::smoothstep(0.0f, 1.0f, rise);
         if (land_size_ == 2) {
             const st::Vec3 fa = sk_.ankle[fr];
-            const st::Vec3 kneel{fa.x - fx * 0.44f, land_ground_ + 0.56f, 0.0f};
+            st::Vec3 kneel{fa.x - fx * 0.44f, land_ground_ + 0.56f, 0.0f};
+            if (her) {
+                // (her measures: the hips a thigh's length over the knee on the stone, the thigh a little forward)
+                kneel = st::Vec3{land_knee_.x + fx * 0.31f * ms_.thigh_len, land_knee_.y + 0.95f * ms_.thigh_len, 0.0f};
+            }
             const st::Vec3 hips = st::lerp(kneel, p0, e);
             A.q.pelvis = st::Vec3{hips.x - feet.x, hips.y - feet.y, solve.pelvis.z};
-            A.spine(93.0f, 90.0f, st::lerp(86.0f, 91.0f, e), st::lerp(84.0f, 95.0f, e), st::lerp(80.0f, 97.0f, e));
+            if (her) {
+                // the weight of the fall: at the touchdown her trunk folds on over her front knee, her head down; over
+                // the held beat it comes up, and she rises upright
+                const float imp = (mv_phase_ == figure_move_catch ? 1.0f - 0.55f * st::smoothstep(5.0f, 22.0f, static_cast<float>(mv_age_)) : 0.45f) * (1.0f - e);
+                A.spine(93.0f - 20.0f * imp, 90.0f - 32.0f * imp, st::lerp(86.0f, 91.0f, e) - 38.0f * imp, st::lerp(84.0f, 95.0f, e) - 36.0f * imp,
+                        st::lerp(80.0f, 97.0f, e) - 22.0f * imp);
+            } else {
+                A.spine(93.0f, 90.0f, st::lerp(86.0f, 91.0f, e), st::lerp(84.0f, 95.0f, e), st::lerp(80.0f, 97.0f, e));
+            }
             A.step_to(fr, st::Vec2{fa.x, fa.y}, st::Vec2{1.0f, 0.3f});
             // the rear foot: from its place behind the knee it steps up to where the solve stands it (lifted, an arc)
             const float u = st::smoothstep(0.15f, 0.6f, rise);
@@ -5309,12 +5371,24 @@ void LabFigure::apply_move(const FigureFrame& f, const Situation& s) {
         // her hips rise over her hands as she rides it (at most 0.25 m over the solve's own)
         const float lift = st::clamp_of(solve_sk.hand[1].y + 0.10f - solve_sk.pelvis.y, 0.0f, 0.25f) * e;
         A.q.pelvis = st::Vec3{solve.pelvis.x + fx * 0.04f * e, solve.pelvis.y + lift, solve.pelvis.z};
-        A.spine(st::lerp(68.0f, 62.0f, e), st::lerp(72.0f, 66.0f, e), st::lerp(78.0f, 72.0f, e), st::lerp(82.0f, 80.0f, e), st::lerp(86.0f, 88.0f, e));
+        if (her) {
+            // (her measures, round 2's jury: "her legs fold up under the coat as if she were sitting on a chair, her
+            // torso straight up": her trunk opens back as her legs swing up long, knees nearly straight, a body
+            // swinging over the pole)
+            A.spine(st::lerp(68.0f, 84.0f, e), st::lerp(72.0f, 92.0f, e), st::lerp(78.0f, 98.0f, e), st::lerp(82.0f, 96.0f, e), st::lerp(86.0f, 90.0f, e));
+        } else {
+            A.spine(st::lerp(68.0f, 62.0f, e), st::lerp(72.0f, 66.0f, e), st::lerp(78.0f, 72.0f, e), st::lerp(82.0f, 80.0f, e), st::lerp(86.0f, 88.0f, e));
+        }
         if (u > 0.05f) {
             // the legs: from the run's lunge (the solve's, planted) up into a pike, leading over the pole
             KinAuthor L = A;
-            L.leg(0, 40.0f, 5.0f, -10.0f);
-            L.leg(1, 28.0f, -8.0f, -10.0f);
+            if (her) {
+                L.leg(0, 34.0f, 18.0f, 10.0f);
+                L.leg(1, 14.0f, -14.0f, -5.0f);
+            } else {
+                L.leg(0, 40.0f, 5.0f, -10.0f);
+                L.leg(1, 28.0f, -8.0f, -10.0f);
+            }
             for (std::size_t i = 5; i <= 8; ++i) A.q.ang[i] = A.q.ang[i] + wrap_pi(L.q.ang[i] - A.q.ang[i]) * e;
             for (std::size_t j = 0; j < 2; ++j) A.q.pitch[j] = A.q.pitch[j] + wrap_pi(L.q.pitch[j] - A.q.pitch[j]) * e;
         }
@@ -5419,7 +5493,7 @@ void LabFigure::apply_move(const FigureFrame& f, const Situation& s) {
             break;
         }
         case figure_move_rise:
-            target = land_key(st::clamp01(static_cast<float>(mv_age_) / (land_size_ == 2 ? 44.0f : 30.0f)));
+            target = land_key(st::clamp01(static_cast<float>(mv_age_) / (land_size_ == 2 ? rise_len : 30.0f)));
             w = 1.0f;
             break;
         default:   // out: back into the solve's own pose

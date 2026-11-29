@@ -11,6 +11,8 @@
 //   her measures in the lab, the solve lowers nothing and no limb falls short when she stands;
 // - the coat skirt's springs: deterministic, lengths kept, out of the thighs, the hem round, a bell with speed, a
 //   figure without a skirt passed through untouched; a free braid aimed along the lab's braid.
+// - items 6-8 (r3_e): a coat open in front (chains only where there is cloth) whose tails fly behind her at a run; her
+//   hands, free arm and gaze after the solve (lengths kept, a free hand off her face, the head onto the point).
 #include <array>
 #include <cmath>
 #include <cstddef>
@@ -565,6 +567,139 @@ void test_hair_chain(Suite& s) {
     s.expect(rest.hair.count > 0 || same, "a figure without free hair passes through untouched");
 }
 
+// items 6-8 (the animator, r3_e): a coat open in front (chains only where there is cloth), its tails behind her at a run
+void test_open_coat(Suite& s) {
+    BodyRest rest;
+    s.expect(load_rest(rest), "the rest file reads");
+    if (rest.bones.empty()) return;
+    if (!rest.skirt.present) add_test_skirt(rest);
+    // drop the front chain: seven chains from 45 to 315 degrees, an opening in front
+    BodyRest open = rest;
+    for (std::size_t c = 0; c + 1 < 8; ++c) {
+        open.skirt.bone[c] = rest.skirt.bone[c + 1];
+        open.skirt.point[c] = rest.skirt.point[c + 1];
+        open.skirt.angle_deg[c] = rest.skirt.angle_deg[c + 1];
+    }
+    open.skirt.count = 7;
+    const stdemo::BodySkirtTuning tun;
+    const double dt = static_cast<double>(st::body_step_dt);
+    auto run = [&](std::vector<double>& trace, double& behind_stand, double& behind_run, double& worst_len) {
+        stdemo::BodySkirt st;
+        BodyPose pose;
+        double x = 0.0;
+        double v = 0.0;
+        worst_len = 0.0;
+        for (std::int32_t i = 0; i < 480; ++i) {
+            const double want = i >= 240 ? 4.8 : 0.0;
+            v += (want - v) * 0.05;
+            x += v * dt;
+            stdemo::body_solve(open, stand_at(open, x), upright(), open.hip_h, open.ankle_h, pose);
+            stdemo::body_skirt_step(open, tun, v, false, dt, st, pose);
+            double behind = 0.0;
+            for (std::size_t c = 0; c < 7; ++c) {
+                behind += (open.hip_mid.x + x - st.x[c][3].x) / 7.0;
+                for (std::size_t j = 1; j <= 3; ++j) {
+                    trace.push_back(st.x[c][j].x);
+                    trace.push_back(st.x[c][j].z);
+                    worst_len = std::fmax(worst_len, std::fabs(len(sub(st.x[c][j], st.x[c][j - 1])) -
+                                                               len(sub(open.skirt.point[c][j], open.skirt.point[c][j - 1]))));
+                }
+            }
+            if (i == 230) behind_stand = behind;
+            if (i == 470) behind_run = behind;
+        }
+        check_pose(s, open, pose, "the open coat");
+    };
+    std::vector<double> t1;
+    std::vector<double> t2;
+    double bs = 0.0;
+    double br = 0.0;
+    double wl = 0.0;
+    run(t1, bs, br, wl);
+    double a = 0.0;
+    double b = 0.0;
+    double c = 0.0;
+    run(t2, a, b, c);
+    s.expect(t1 == t2, "the open coat's springs are deterministic");
+    s.expect(wl < 1.0e-6, "the open coat's bones keep their lengths (" + f6(wl) + ")");
+    s.expect(br > bs + 0.05, "at a run her tails fly behind her (the hem " + f6(bs) + " -> " + f6(br) + " m behind her hips)");
+    // the figure of round 3 (pipeline/body/rest_r3_e.json, beside the test body's file): seven chains, a ponytail of two
+    const std::size_t slash = g_rest_path.find_last_of('/');
+    const std::string r3 = (slash == std::string::npos ? std::string() : g_rest_path.substr(0, slash + 1)) + "rest_r3_e.json";
+    std::string text;
+    if (read_file(r3, text)) {
+        BodyRest e;
+        std::vector<std::string> msgs;
+        s.expect(stdemo::parse_body_rest(text, e, msgs), "rest_r3_e.json reads " + (msgs.empty() ? std::string() : msgs[0]));
+        s.expect(e.skirt.present && e.skirt.count == 7 && e.hair.count == 2,
+                 "r3_e: her open coat has seven chains (none in front) and her ponytail two bones (" + st::fmt_int(e.skirt.count) + ", " +
+                     st::fmt_int(e.hair.count) + ")");
+    }
+}
+
+// item 7: her hands, her free arm and her gaze, after the solve
+void test_present(Suite& s) {
+    BodyRest rest;
+    s.expect(load_rest(rest), "the rest file reads");
+    if (rest.bones.empty()) return;
+    stdemo::FigureSkeleton sk = stand_at(rest, 0.0);
+    // her left hand flung up to her mouth, her right on the pole
+    const BodyV3 hd = rest.bones[static_cast<std::size_t>(stdemo::body_bone(rest, "head"))].head;
+    sk.hand[0] = st::Vec3{static_cast<float>(hd.x + 0.10), static_cast<float>(hd.y + 0.02), static_cast<float>(hd.z + 0.03)};
+    sk.on_pole = {false, true};
+    BodyPose pose;
+    stdemo::body_solve(rest, sk, upright(), rest.hip_h, rest.ankle_h, pose);
+    const BodyPose before = pose;
+    stdemo::BodyPresent in;
+    in.look_at = BodyV3{hd.x + 1.0, hd.y + 1.0, hd.z};
+    in.look_weight = 1.0;
+    stdemo::body_present_apply(rest, sk, in, pose);
+    check_pose(s, rest, pose, "hands, free arm and gaze");
+    const std::int32_t hi = stdemo::body_bone(rest, "head");
+    const BodyM3 dh = stdemo::body_delta(rest, pose, hi);
+    const BodyV3 face{pose.pos[static_cast<std::size_t>(hi)].x + dh.m[0] * 0.09 + dh.m[1] * 0.07, pose.pos[static_cast<std::size_t>(hi)].y + dh.m[3] * 0.09 + dh.m[4] * 0.07,
+                      pose.pos[static_cast<std::size_t>(hi)].z + dh.m[6] * 0.09 + dh.m[7] * 0.07};
+    const BodyV3 wrist = pose.pos[static_cast<std::size_t>(rest.arm[0].c)];
+    const BodyM3 db = stdemo::body_delta(rest, before, hi);
+    const BodyV3 face0{before.pos[static_cast<std::size_t>(hi)].x + db.m[0] * 0.09 + db.m[1] * 0.07, before.pos[static_cast<std::size_t>(hi)].y + db.m[3] * 0.09 + db.m[4] * 0.07,
+                       before.pos[static_cast<std::size_t>(hi)].z + db.m[6] * 0.09 + db.m[7] * 0.07};
+    s.expect(len(sub(before.pos[static_cast<std::size_t>(rest.arm[0].c)], face0)) < in.face_clear &&
+                 len(sub(wrist, face0)) > in.face_clear - 1.0e-6,
+             "a free hand is kept off her face (" + f6(len(sub(before.pos[static_cast<std::size_t>(rest.arm[0].c)], face0))) + " -> " + f6(len(sub(wrist, face0))) + " m)");
+    (void)face;
+    // the head turned toward the point, at most look_most_deg
+    auto fwd_of = [&](const BodyPose& p) {
+        const BodyM3 d = stdemo::body_delta(rest, p, hi);
+        return BodyV3{d.m[0], d.m[3], d.m[6]};
+    };
+    auto ang = [&](BodyV3 a, BodyV3 b) {
+        const double c = (a.x * b.x + a.y * b.y + a.z * b.z) / (len(a) * len(b));
+        return std::acos(c > 1.0 ? 1.0 : (c < -1.0 ? -1.0 : c)) * 180.0 / 3.14159265358979323846;
+    };
+    const BodyV3 to = sub(in.look_at, pose.pos[static_cast<std::size_t>(hi)]);
+    const double a0 = ang(fwd_of(before), sub(in.look_at, before.pos[static_cast<std::size_t>(hi)]));
+    const double a1 = ang(fwd_of(pose), to);
+    s.expect(a1 < a0 - 20.0 && ang(fwd_of(before), fwd_of(pose)) <= in.look_most_deg + 1.0e-6,
+             "her head turns onto the point (" + f6(a0) + " -> " + f6(a1) + " deg off it)");
+    // the hand on the pole closes: its middle finger's tip comes toward the palm
+    const std::int32_t m3 = stdemo::body_bone(rest, "middle_03_r");
+    const std::int32_t m1 = stdemo::body_bone(rest, "middle_01_r");
+    if (m3 >= 0 && m1 >= 0) {
+        const double moved = len(sub(sub(pose.pos[static_cast<std::size_t>(m3)], pose.pos[static_cast<std::size_t>(m1)]),
+                                     sub(before.pos[static_cast<std::size_t>(m3)], before.pos[static_cast<std::size_t>(m1)])));
+        s.expect(moved > 0.01, "the hand on the pole curls its fingers (" + f6(moved) + " m)");
+    }
+    // nothing at all with everything off
+    BodyPose same = before;
+    stdemo::BodyPresent off;
+    off.hands = false;
+    off.free_arm = false;
+    stdemo::body_present_apply(rest, sk, off, same);
+    bool eq = true;
+    for (std::size_t i = 0; i < same.pos.size(); ++i) eq = eq && len(sub(same.pos[i], before.pos[i])) == 0.0;
+    s.expect(eq, "with hands, arm and gaze off the pose passes through untouched");
+}
+
 struct Test {
     const char* name;
     void (*fn)(Suite&);
@@ -593,6 +728,8 @@ int main(int argc, char** argv) {
         {"lab_frames_and_her_measures", test_lab_frames_and_her_measures},
         {"skirt_springs", test_skirt_springs},
         {"hair_chain", test_hair_chain},
+        {"open_coat", test_open_coat},
+        {"present", test_present},
     };
     Suite s;
     std::int32_t run = 0;

@@ -310,8 +310,8 @@ bool parse_body_rest(std::string_view text, BodyRest& out, std::vector<std::stri
     // the coat skirt (rig_extras.py): eight chains of three bones, or none
     if (const st::json::Value* sk = root.find("skirt")) {
         const st::json::Value* chains = sk->find("chains");
-        if (chains == nullptr || !chains->is_array() || chains->size() != static_cast<std::size_t>(body_skirt_chains)) {
-            messages.push_back("rest: \"skirt\" needs eight chains");
+        if (chains == nullptr || !chains->is_array() || chains->size() < 2 || chains->size() > static_cast<std::size_t>(body_skirt_chains)) {
+            messages.push_back("rest: \"skirt\" needs two to eight chains");
             return false;
         }
         if (const st::json::Value* r = sk->find("thigh_radius")) out.skirt.thigh_radius = r->as_double(0.09);
@@ -340,6 +340,7 @@ bool parse_body_rest(std::string_view text, BodyRest& out, std::vector<std::stri
                 }
             }
         }
+        out.skirt.count = static_cast<std::int32_t>(chains->size());
         out.skirt.present = true;
     }
     // a free braid / ponytail (rig_extras.py), or none
@@ -587,7 +588,14 @@ void body_skirt_step(const BodyRest& rest, const BodySkirtTuning& t, double spee
     using namespace body_detail;
     if (!rest.skirt.present || pose.pos.size() != rest.bones.size()) return;
     const BodySkirtRest& sr = rest.skirt;
-    const std::size_t nc = static_cast<std::size_t>(body_skirt_chains);
+    const std::size_t nc = static_cast<std::size_t>(sr.count > 0 ? sr.count : body_skirt_chains);
+    // the ring ties chain c to the next one round her unless they are the two edges of an opening (> 50 degrees apart)
+    auto tied = [&](std::size_t c) {
+        if (nc == static_cast<std::size_t>(body_skirt_chains)) return true;
+        const std::size_t e = (c + 1) % nc;
+        const double gap = std::fmod(sr.angle_deg[e] - sr.angle_deg[c] + 720.0, 360.0);
+        return gap > 0.0 && gap <= 50.0;
+    };
     const std::size_t nj = static_cast<std::size_t>(body_skirt_bones);
     const std::size_t pel = static_cast<std::size_t>(rest.pelvis);
     const BodyM3 dp = body_delta(rest, pose, rest.pelvis);
@@ -603,6 +611,20 @@ void body_skirt_step(const BodyRest& rest, const BodySkirtTuning& t, double spee
     const double bell = t.bell_rest_deg + t.bell_run_deg * (run < 1.0 ? (run > 0.0 ? run : 0.0) : 1.0) + (air ? t.bell_air_deg : 0.0);
     state.bell_deg += (bell - state.bell_deg) * (state.ready ? 1.0 - std::exp(-dt / 0.10) : 1.0);
     const double tilt = state.bell_deg * pi / 180.0;
+    // the drag: against her motion (round 2: her pelvis' eased velocity, its up-down part at drag_lift), growing with
+    // her eased speed; with no motion to speak of, toward her back as before
+    if (state.ready) {
+        const BodyV3 v_now = mul(sub(pose.pos[pel], state.last_pelvis), 1.0 / dt);
+        state.vel = add(state.vel, mul(sub(v_now, state.vel), 1.0 - std::exp(-dt / 0.10)));
+    }
+    state.last_pelvis = pose.pos[pel];
+    const BodyV3 mv{state.vel.x, state.vel.y * t.drag_lift, state.vel.z};
+    const double mv_len = length(mv);
+    const double run_mv = mv_len / t.run_speed;
+    const double drag_k = t.drag_lift > 0.0 ? run_mv : run;
+    const double trail = t.trail_run_deg * (drag_k < 1.0 ? (drag_k > 0.0 ? drag_k : 0.0) : 1.0) * pi / 180.0;
+    const BodyV3 against = (t.drag_lift > 0.0 && mv_len > 0.05) ? mul(mv, -1.0 / mv_len) : mul(fwh, -1.0);
+    const BodyV3 back_axis = norm_or(cross(BodyV3{0.0, -1.0, 0.0}, against), norm(cross(BodyV3{0.0, -1.0, 0.0}, mul(fwh, -1.0))));
     // each bone's target direction in the world now
     std::array<std::array<BodyV3, body_skirt_bones>, body_skirt_chains> dir = {};
     std::array<std::array<double, body_skirt_bones>, body_skirt_chains> len = {};
@@ -616,6 +638,7 @@ void body_skirt_step(const BodyRest& rest, const BodySkirtTuning& t, double spee
             len[c][j] = length(seg);
             const BodyV3 r = turn(norm(seg), axis, tilt);
             dir[c][j] = norm(lerp(body_apply(dp, r), body_apply(yaw_only, r), t.hang));
+            if (trail != 0.0) dir[c][j] = norm(turn(dir[c][j], back_axis, trail));
         }
     }
     // the roots ride the pelvis
@@ -647,7 +670,7 @@ void body_skirt_step(const BodyRest& rest, const BodySkirtTuning& t, double spee
         for (std::size_t j = 1; j <= nj; ++j) {
             const BodyV3 v = mul(sub(state.x[c][j], state.prev[c][j]), 1.0 / dt);
             const BodyV3 target = add(nx[j - 1], mul(dir[c][j - 1], len[c][j - 1]));
-            const BodyV3 acc = sub(mul(sub(target, state.x[c][j]), w * w), mul(sub(v, v_root), 2.0 * t.zeta * w));
+            const BodyV3 acc = sub(mul(sub(target, state.x[c][j]), w * w), mul(sub(v, mul(v_root, 1.0 - t.world_drag)), 2.0 * t.zeta * w));
             const BodyV3 v1 = add(v, mul(acc, dt));
             nx[j] = add(state.x[c][j], mul(v1, dt));
             BodyV3 dj = norm(sub(nx[j], nx[j - 1]));
@@ -670,10 +693,11 @@ void body_skirt_step(const BodyRest& rest, const BodySkirtTuning& t, double spee
         }
     };
     // 2. the hem stays one bell: neighbouring chains' joints within the slack of their spacing in the bell's shape now
-    //    (two passes)
-    for (std::int32_t it = 0; it < (t.ring ? 2 : 0); ++it) {
+    //    (three passes: round 2, with the drag against the world a sudden start parts them further)
+    for (std::int32_t it = 0; it < (t.ring ? 3 : 0); ++it) {
         for (std::size_t j = 1; j <= nj; ++j) {
             for (std::size_t c = 0; c < nc; ++c) {
+                if (!tied(c)) continue;
                 const std::size_t e = (c + 1) % nc;
                 const double d0 = length(sub(shape[e][j], shape[c][j]));
                 const BodyV3 d = sub(state.x[e][j], state.x[c][j]);
@@ -706,14 +730,16 @@ void body_skirt_step(const BodyRest& rest, const BodySkirtTuning& t, double spee
     }
     state.ring_worst = 0.0;
     for (std::size_t c = 0; c < nc; ++c) {
+        if (!tied(c)) continue;
         const std::size_t e = (c + 1) % nc;
         const double d0 = length(sub(shape[e][nj], shape[c][nj]));
         if (d0 > 1.0e-9) state.ring_worst = std::fmax(state.ring_worst, std::fabs(length(sub(state.x[e][nj], state.x[c][nj])) / d0 - 1.0));
     }
     // 4. the bones: each aims from its joint to the next, its roll from the ring's tangent there
     for (std::size_t c = 0; c < nc; ++c) {
-        const std::size_t cn = (c + 1) % nc;
-        const std::size_t cp = (c + nc - 1) % nc;
+        // (the roll from the ring's tangent; at an opening's edge from the one neighbour it has)
+        const std::size_t cn = tied(c) ? (c + 1) % nc : c;
+        const std::size_t cp = tied((c + nc - 1) % nc) ? (c + nc - 1) % nc : c;
         for (std::size_t j = 0; j < nj; ++j) {
             const std::size_t bi = static_cast<std::size_t>(sr.bone[c][j]);
             const BodyV3 aim_now = sub(state.x[c][j + 1], state.x[c][j]);
@@ -722,6 +748,118 @@ void body_skirt_step(const BodyRest& rest, const BodySkirtTuning& t, double spee
             const BodyV3 hint_rest = sub(sr.point[cn][j], sr.point[cp][j]);
             pose.pos[bi] = state.x[c][j];
             pose.rot[bi] = body_mul(delta(aim_now, hint_now, aim_rest, hint_rest), rest.bones[bi].rot);
+        }
+    }
+}
+
+// ------------------------------------------------------------------------------------------------- hands, free arm, gaze
+
+namespace body_detail {
+
+bool in_subtree(const BodyRest& rest, std::size_t j, std::size_t i) {
+    std::int32_t q = static_cast<std::int32_t>(j);
+    while (q >= 0) {
+        if (static_cast<std::size_t>(q) == i) return true;
+        q = rest.bones[static_cast<std::size_t>(q)].parent;
+    }
+    return false;
+}
+
+BodyM3 axis_angle(BodyV3 axis, double ang) {
+    const BodyV3 a = norm(axis);
+    return cols(turn(BodyV3{1.0, 0.0, 0.0}, a, ang), turn(BodyV3{0.0, 1.0, 0.0}, a, ang), turn(BodyV3{0.0, 0.0, 1.0}, a, ang));
+}
+
+// the bone i and everything hanging from it turned by r about i's head
+void turn_subtree(const BodyRest& rest, BodyPose& pose, std::size_t i, const BodyM3& r) {
+    const BodyV3 pivot = pose.pos[i];
+    for (std::size_t j = i; j < rest.bones.size(); ++j) {
+        if (!in_subtree(rest, j, i)) continue;
+        pose.pos[j] = add(pivot, body_apply(r, sub(pose.pos[j], pivot)));
+        pose.rot[j] = body_mul(r, pose.rot[j]);
+    }
+}
+
+}  // namespace body_detail
+
+void body_present_apply(const BodyRest& rest, const FigureSkeleton& sk, const BodyPresent& in, BodyPose& pose) {
+    using namespace body_detail;
+    if (pose.pos.size() != rest.bones.size()) return;
+    const std::int32_t head_i = body_bone(rest, "head");
+    // 1. a free arm: a soft elbow, its hand off her face
+    for (std::size_t k = 0; k < 2 && in.free_arm; ++k) {
+        if (sk.on_pole[k]) continue;
+        const BodyLimb& am = rest.arm[k];
+        const std::size_t a = static_cast<std::size_t>(am.a);
+        const std::size_t b = static_cast<std::size_t>(am.b);
+        const std::size_t c = static_cast<std::size_t>(am.c);
+        const BodyV3 root = pose.pos[a];
+        BodyV3 target = pose.pos[c];
+        if (head_i >= 0) {
+            // (her face: ahead of and above the head joint, in the head's own frame)
+            const BodyM3 dhd = body_delta(rest, pose, head_i);
+            const BodyV3 hp = add(pose.pos[static_cast<std::size_t>(head_i)], add(body_apply(dhd, BodyV3{0.09, 0.0, 0.0}), body_apply(dhd, BodyV3{0.0, 0.07, 0.0})));
+            const BodyV3 d = sub(target, hp);
+            if (length(d) < in.face_clear) {
+                // (out from her face and a little down: a hand near the mouth is brought to her collar's side)
+                const BodyV3 out = norm_or(add(norm_or(d, BodyV3{0.0, -1.0, 0.0}), BodyV3{0.0, -0.6, 0.0}), BodyV3{0.0, -1.0, 0.0});
+                target = add(hp, mul(out, in.face_clear));
+            }
+        }
+        const double most = in.free_reach * (am.l1 + am.l2);
+        const BodyV3 dr = sub(target, root);
+        if (length(dr) > most) target = add(root, mul(norm(dr), most));
+        if (length(sub(target, pose.pos[c])) < 1.0e-4) continue;
+        const BodyV3 hint = sub(pose.pos[b], add(root, mul(norm(sub(pose.pos[c], root)), dot(sub(pose.pos[b], root), norm(sub(pose.pos[c], root))))));
+        const TwoBone tb = two_bone(root, target, am.l1, am.l2, length(hint) > 1.0e-4 ? hint : body_apply(body_delta(rest, pose, am.a), am.bend));
+        // the upper arm onto its new line (the whole arm with it), then the forearm (the hand with it)
+        const BodyV3 ua_now = sub(pose.pos[b], root);
+        const BodyV3 ua_new = sub(tb.mid, root);
+        const BodyV3 ax1 = cross(ua_now, ua_new);
+        const double s1 = length(ax1);
+        if (s1 > 1.0e-9) turn_subtree(rest, pose, a, axis_angle(ax1, std::atan2(s1, dot(ua_now, ua_new))));
+        const BodyV3 fa_now = sub(pose.pos[c], pose.pos[b]);
+        const BodyV3 fa_new = sub(tb.end, pose.pos[b]);
+        const BodyV3 ax2 = cross(fa_now, fa_new);
+        const double s2 = length(ax2);
+        if (s2 > 1.0e-9) turn_subtree(rest, pose, b, axis_angle(ax2, std::atan2(s2, dot(fa_now, fa_new))));
+    }
+    // 2. the fingers: closed round the pole, or relaxed
+    static constexpr std::array<std::string_view, 4> fingers = {"index", "middle", "ring", "pinky"};
+    for (std::size_t k = 0; k < 2 && in.hands; ++k) {
+        const BodyLimb& am = rest.arm[k];
+        if (am.knuck_from < 0 || am.knuck_to < 0 || am.c < 0) continue;
+        const std::string side = k == 0 ? "_l" : "_r";
+        const double per = (sk.on_pole[k] ? in.curl_held_deg : in.curl_free_deg) * pi / 180.0;
+        const BodyM3 dh = body_delta(rest, pose, am.c);
+        const BodyV3 knuck_rest = norm(sub(rest.bones[static_cast<std::size_t>(am.knuck_to)].head, rest.bones[static_cast<std::size_t>(am.knuck_from)].head));
+        const BodyV3 hand_rest = rest.bones[static_cast<std::size_t>(am.c)].head;
+        const BodyV3 tip_rest = rest.bones[static_cast<std::size_t>(am.tip)].head;
+        const BodyV3 fdir = norm(sub(tip_rest, hand_rest));
+        // the palm faces her thighs at rest (the generator's A-pose): toward her hips' middle
+        const BodyV3 palm = norm_or(perp(sub(rest.hip_mid, hand_rest), fdir), BodyV3{0.0, -1.0, 0.0});
+        const double sgn = dot(cross(knuck_rest, fdir), palm) >= 0.0 ? 1.0 : -1.0;
+        const BodyV3 axis_w = body_apply(dh, knuck_rest);
+        for (const std::string_view f : fingers) {
+            for (std::int32_t j = 1; j <= 3; ++j) {
+                const std::int32_t bi = body_bone(rest, std::string(f) + "_0" + st::fmt_int(static_cast<std::int64_t>(j)) + side);
+                if (bi < 0) continue;
+                turn_subtree(rest, pose, static_cast<std::size_t>(bi), axis_angle(axis_w, sgn * per * (j == 3 ? 0.7 : 1.0)));
+            }
+        }
+    }
+    // 3. her gaze onto the point she strikes
+    if (head_i >= 0 && in.look_weight > 0.0) {
+        const std::size_t hi = static_cast<std::size_t>(head_i);
+        const BodyV3 fwd = body_apply(body_delta(rest, pose, head_i), BodyV3{1.0, 0.0, 0.0});
+        const BodyV3 want = norm_or(sub(in.look_at, pose.pos[hi]), fwd);
+        const BodyV3 ax = cross(fwd, want);
+        const double sn = length(ax);
+        if (sn > 1.0e-9) {
+            double ang = std::atan2(sn, dot(fwd, want));
+            const double most = in.look_most_deg * pi / 180.0;
+            ang = (ang > most ? most : ang) * (in.look_weight > 1.0 ? 1.0 : in.look_weight);
+            turn_subtree(rest, pose, hi, axis_angle(ax, ang));
         }
     }
 }

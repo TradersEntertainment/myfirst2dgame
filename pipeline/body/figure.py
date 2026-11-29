@@ -22,6 +22,11 @@ RECORD = os.path.join(REPO, 'Sunturn', 'Content', 'Sunturn', 'Data', 'feel_playt
 PY = '/opt/sunturn/venv/bin/python'
 FEEL_TOOL = os.path.join(REPO, 'native', 'demo', 'build', 'gcc20', 'feel_tool')
 OUT = os.path.join(HERE, 'out')
+# the lamp-lighter's staff with the clock at its head (the owner's ask, round 3: in place of the plain pole); fitted to
+# the lab's pole by code at draw time (wear.py fit_staff): the shaft's length only is scaled, the lantern cage at the
+# pole's tip (where its flame burns), the clock just under it
+STAFF = os.path.join(REPO, 'pipeline', '_explore', 'lale_round3', 'r3_staff', 'model_2k.glb')
+STAFF_HEAD = 0.95      # metres per unit of the generated staff's head (its clock 0.17 m across; the shaft 1.5 cm thick)
 
 
 def rest_path(tag=None):

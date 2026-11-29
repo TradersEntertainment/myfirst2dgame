@@ -279,7 +279,7 @@ def setup_dusk(js):
     bg.inputs[0].default_value = tuple(js.get('sky', (0.20, 0.25, 0.38))) + (1.0,)
     bg.inputs[1].default_value = js.get('sky_strength', 0.9)
     for name, energy, colr, rot in (('sky_key', js.get('key', 1.1), (0.62, 0.72, 1.0), (math.radians(35), 0, math.radians(200))),
-                                    ('fill', js.get('fill', 0.35), (0.70, 0.78, 1.0), (math.radians(75), 0, math.radians(0)))):
+                                    ('fill', js.get('fill', 0.70), (0.70, 0.78, 1.0), (math.radians(75), 0, math.radians(0)))):
         l = bpy.data.lights.new(name, 'SUN')
         l.energy = energy
         l.color = colr
@@ -287,6 +287,20 @@ def setup_dusk(js):
         o = bpy.data.objects.new(name, l)
         sc.collection.objects.link(o)
         o.rotation_euler = rot
+    # body stage 1, items 6-8: the cool rim (the dusk's sky behind her, from both sides and above): her dark trousers,
+    # boots and corset are cut out of the dusk by a thin cool edge, so she reads at the game's size; her colours are not
+    # touched (the rim lights her edges only: it comes from behind her, against the camera)
+    # (round 2, the jury: "her teal coat and dark hair sink into the dark stone": the fill 0.35 -> 0.70, the rim 4 -> 6)
+    for name, dx in (('rim_l', -0.75), ('rim_r', 0.75)):
+        l = bpy.data.lights.new(name, 'SUN')
+        l.energy = js.get('rim', 6.0)
+        l.color = (0.58, 0.74, 1.0)
+        l.angle = math.radians(6)
+        o = bpy.data.objects.new(name, l)
+        sc.collection.objects.link(o)
+        o.rotation_mode = 'QUATERNION'
+        # its light travels toward the camera (scene -Z = Blender -Y), sideways by dx and a little down
+        o.rotation_quaternion = Vector((dx, -1.0, -0.35)).normalized().to_track_quat('-Z', 'Y')
     cam = bpy.data.cameras.new('cam')
     co = bpy.data.objects.new('cam', cam)
     sc.collection.objects.link(co)
@@ -342,6 +356,72 @@ def pose_named(arm, bones):
             pb.matrix_basis = rel.inverted() @ pw.inverted() @ world[b.name]
 
 
+class Staff:
+    """The generated staff (figure.STAFF), fitted to the lab's pole by code. Its long axis is the file's Z (Blender's
+    import: height 1, from -0.5 to 0.5). Found by its radius along it: the shaft (radius ~0.0155) up to u = 0.70, the
+    brass collar, the clock (u 0.775-0.925) and the lantern cage (u 0.925-1.0, its centre at u 0.96); the clock's face looks along the file's X. Fitted: the head
+    (u > 0.70) and the shaft's thickness at figure.STAFF_HEAD metres a unit; the shaft's LENGTH alone is scaled so that
+    the cage's centre is the pole's tip (the flame burns in the cage) and the butt is the pole's foot. Bent with the
+    pole: every vertex goes to its arc length along the lab's pole as drawn (up to four parts along its bow), its
+    offset in the frame of the part it is on; the clock's face toward the camera. The generated dial's hand is left as
+    it is (the game draws the hour later)."""
+    SHAFT_TOP = 0.70
+    CAGE = 0.96
+
+    def __init__(self, sc):
+        path = figure.decoded_source(figure.STAFF)
+        before = set(bpy.data.objects)
+        bpy.ops.import_scene.gltf(filepath=path)
+        new = [o for o in bpy.data.objects if o not in before]
+        self.obj = [o for o in new if o.type == 'MESH'][0]
+        for o in new:
+            if o is not self.obj:
+                bpy.data.objects.remove(o, do_unlink=True)
+        self.obj.parent = None
+        mw = self.obj.matrix_world.copy()
+        self.obj.data.transform(mw)
+        self.obj.matrix_world = Matrix.Identity(4)
+        import numpy as np
+        self.np = np
+        n = len(self.obj.data.vertices)
+        co = np.zeros(n * 3)
+        self.obj.data.vertices.foreach_get('co', co)
+        co = co.reshape(n, 3)
+        z0, z1 = co[:, 2].min(), co[:, 2].max()
+        self.u = (co[:, 2] - z0) / (z1 - z0)
+        self.xy = co[:, :2] - np.median(co[:, :2], axis=0)          # x across the clock's face, y through it
+        self.height = z1 - z0
+
+    def fit(self, segs):
+        """segs: the pole's parts [[foot, end], ...] in scene metres (foot first, tip last)."""
+        np = self.np
+        pts = [np.array(segs[0][0], float)] + [np.array(s_[1], float) for s_ in segs]
+        lens = [float(np.linalg.norm(pts[k + 1] - pts[k])) for k in range(len(pts) - 1)]
+        total = sum(lens)
+        hs = figure.STAFF_HEAD * self.height                          # metres per unit of u in the head
+        head_below_tip = (self.CAGE - self.SHAFT_TOP) * hs
+        shaft_len = max(total - head_below_tip, 0.3)
+        u = self.u
+        s = np.where(u <= self.SHAFT_TOP, u / self.SHAFT_TOP * shaft_len, shaft_len + (u - self.SHAFT_TOP) * hs)
+        out = np.zeros((len(u), 3))
+        acc = np.concatenate([[0.0], np.cumsum(lens)])
+        seg = np.clip(np.searchsorted(acc, s, side='right') - 1, 0, len(lens) - 1)
+        cam_dir = np.array([0.0, 0.0, -1.0])                          # scene: toward the camera
+        for k in range(len(lens)):
+            m = seg == k
+            if not m.any():
+                continue
+            t = (pts[k + 1] - pts[k]) / max(lens[k], 1e-9)
+            nrm = cam_dir - t * float(cam_dir @ t)
+            nrm /= max(float(np.linalg.norm(nrm)), 1e-9)
+            bi = np.cross(t, nrm)
+            along = (s[m] - acc[k])[:, None]
+            out[m] = pts[k] + along * t + (self.xy[m, 0:1] * figure.STAFF_HEAD * self.height) * nrm + (self.xy[m, 1:2] * figure.STAFF_HEAD * self.height) * bi
+        bl = out[:, [0, 2, 1]]                                        # scene -> Blender (S)
+        self.obj.data.vertices.foreach_set('co', bl.ravel())
+        self.obj.data.update()
+
+
 def cmd_sprites(argv):
     """sprites <job.json>: one Blender run renders every cell of the job (one at a time) from the lab's camera to
     a transparent PNG cropped to the cell's border (pixels of the 1920 x 1080 frame, top-left origin)."""
@@ -350,11 +430,14 @@ def cmd_sprites(argv):
     bpy.ops.wm.open_mainfile(filepath=js['blend'])
     arm = bpy.data.objects['rig']
     sc, co, pole, hood, lamps = setup_dusk(js)
+    staff = Staff(sc) if js.get('staff') else None
     for cell in js['cells']:
         pose_named(arm, cell['bones'])
         segs = cell['pole']
+        if staff is not None:
+            staff.fit(segs)
         for k, o in enumerate(pole):
-            if k >= len(segs):
+            if staff is not None or k >= len(segs):
                 o.hide_render = True
                 continue
             o.hide_render = False
@@ -366,6 +449,7 @@ def cmd_sprites(argv):
             o.rotation_quaternion = d.to_track_quat('Z', 'Y')
             o.scale = (1, 1, max(d.length, 1e-4) + 0.01)
         hood.location = Vector(S(cell['tip']))
+        hood.hide_render = staff is not None
         for k, o in enumerate(lamps):
             if k < len(cell['lights']):
                 lx, ly, lz, r, g, b, cd, rad = cell['lights'][k]
