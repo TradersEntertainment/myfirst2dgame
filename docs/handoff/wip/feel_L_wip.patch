@@ -305,10 +305,10 @@ index abe01de..4508831 100644
      LabGoalEvent goal_event_;
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp
 new file mode 100644
-index 0000000..30e6dda
+index 0000000..7ed91cb
 --- /dev/null
 +++ b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp
-@@ -0,0 +1,3425 @@
+@@ -0,0 +1,3461 @@
 +// st_lab_figure.cpp - the feel lab's living body (pass L). See st_lab_figure.h.
 +//
 +// One advance, in order: read her state (read_situation: also where she is along an arc in the air), note a
@@ -1025,7 +1025,7 @@ index 0000000..30e6dda
 +        // while she still faces the old way, into the turn as she comes round, forward as she drives out of it)
 +        const float t = static_cast<float>(pivot_age_);
 +        const float k = st::smoothstep(-1.0f, 4.0f, t) * (1.0f - st::smoothstep(8.0f, 17.0f, t)) * st::smoothstep(2.0f, 4.4f, pivot_speed_);
-+        lean_target = st::lerp(lean_target, -turn_dir_ * 0.50f, k);
++        lean_target = st::lerp(lean_target, -turn_dir_ * 0.44f, k);
 +        spring_to(lean_, lean_target, 46.0f, 0.7f);
 +    } else {
 +        // (a start from rest tips her forward from its first step: the lean answers faster there)
@@ -1884,10 +1884,13 @@ index 0000000..30e6dda
 +    if (s.took_off) exert_ = st::min_of(exert_ + 0.08f, 1.0f);
 +    if (s.grounded) dist_ = dist_ + std::fabs(b.pos.x - prev_pos_.x);
 +    if (dist_ > 4096.0f) dist_ -= 4096.0f;
-+    breath_ = frac(breath_ + step_s / st::lerp(3.7f, 1.15f, exert_));
-+    const float deep = 1.0f + 1.5f * exert_;                 // how deep she breathes
++    // (leaning on the staff out of a stop she pants: quick and deep, whatever is left of her exertion's own number)
++    const float pant = st::max_of(exert_, 0.85f * st::clamp01(winded_.x));
++    breath_ = frac(breath_ + step_s / st::lerp(3.7f, 1.15f, pant));
++    const float deep = 1.0f + 1.5f * pant;                   // how deep she breathes
 +    const float breath = std::sin(two_pi * breath_);
 +    const float sway = std::sin(two_pi * static_cast<float>(age_) * step_s / 5.3f);
++    const float sway2 = std::sin(two_pi * static_cast<float>(age_) * step_s / 2.3f + 1.0f);   // a smaller, quicker one: she is never quite still
 +    auto roll_chance = [&]() {
 +        chance_ ^= chance_ << 13u;
 +        chance_ ^= chance_ >> 17u;
@@ -2061,7 +2064,7 @@ index 0000000..30e6dda
 +    at(ch_hip_h) = stand_hip - g * st::lerp(0.030f, 0.015f, r) + g * bob - 0.085f * dr - 0.24f * sk + 0.045f * rk * sk - 0.19f * pv - 0.04f * pv_brake - cr - 0.31f * hd +
 +                   still * (0.006f * breath * deep - 0.010f * back - 0.006f * fore - 0.015f * ak - 0.035f * wn - 0.022f * (1.0f - wt * wt)) + 0.045f * tiptoe_.x - settle_.x;
 +    at(ch_hip_x) = g * st::lerp(0.0f, 0.02f, r) + 0.012f * walk * std::sin(two_pi * (phs - low_at)) + 0.04f * dr - 0.21f * sk + 0.24f * rk +
-+                   still * (-0.005f * back + 0.090f * fore + 0.024f * sway - 0.07f * ak) - 0.12f * cr - 0.05f * hd;
++                   still * (-0.005f * back + 0.090f * fore + 0.034f * sway + 0.013f * sway2 - 0.07f * ak) - 0.12f * cr - 0.05f * hd;
 +    at(ch_pitch) = (g * (st::lerp(5.5f, 6.5f, r) + 4.0f * sp + 1.3f * vary_a + st::lerp(3.6f, 1.5f, r) * std::sin(two_pi * (phs - low_at))) + 9.0f * dr - 22.0f * skt + 18.0f * rk +
 +                    still * (-1.5f * back + 3.5f * fore + 9.0f * ak + 8.0f * wn + 2.0f * exert_ + 0.9f * breath * exert_)) * deg + 0.92f * cr + 0.42f * hd;
 +    const float spine_cycle = g * st::lerp(5.5f, 4.5f, r) * deg * std::cos(two_pi * (phs - low_at));
@@ -2119,6 +2122,14 @@ index 0000000..30e6dda
 +        8.0f + 12.0f * sk + 4.0f * pv_brake + 8.0f * pv + 14.0f * fold + 16.0f * hd,
 +        gp * st::lerp(38.0f, 58.0f, r) + 40.0f * st::max_of(pv, pv_brake) + staff_walk * (30.0f - 7.0f * std::cos(ph0 + 0.5f)) +
 +            still * (72.0f + 16.0f * tap + 24.0f * rest - 38.0f * fore * (1.0f - ak) - 10.0f * ak + 2.5f * breath * deep) * (1.0f - hd) + 36.0f * sk * (1.0f - still) - 30.0f * sk * still + 30.0f * hd);
++    {
++        // the carried pole swinging over the top (a change of facing): her hand lifts it to her chest while it
++        // stands upright (under her dipped hips its butt would go into the ground), and lets it down behind her
++        const float px = std::fabs(pole_turn_.x);
++        const float over = st::smoothstep(0.1f, 0.8f, px) * (1.0f - st::smoothstep(1.5f, 2.3f, px)) * (s.grounded ? 1.0f : 0.0f);
++        at(ch_arm + 3) = st::lerp(at(ch_arm + 3), 24.0f * deg, over);
++        at(ch_arm + 5) = st::lerp(at(ch_arm + 5), 114.0f * deg, over);
++    }
 +    if (wn > 0.001f) {
 +        // out of breath: she holds the staff off at arm's length and hangs between her arms (the staff stands, it
 +        // is never hugged: her head is clear of it)
@@ -3202,7 +3213,8 @@ index 0000000..30e6dda
 +        } else if (under_tip && tip_now.y < floor_tip && pole_dir.y < -0.08f && b.pos.y - floor_tip < 1.2f) {
 +            want = -st::min_of((floor_tip - tip_now.y) / -pole_dir.y, 0.7f);
 +        }
-+        slid_ = ready_ ? approach(slid_, want, 0.04f) : want;
++        // (out of the floor briskly, back down through her hand at leisure)
++        slid_ = ready_ ? approach(slid_, want, std::fabs(want) > std::fabs(slid_) ? 0.09f : 0.04f) : want;
 +        slid = slid_;
 +        pole_foot = pole_foot + pole_dir * slid;
 +    } else {
@@ -3256,6 +3268,30 @@ index 0000000..30e6dda
 +                const st::Vec3 knot = neck + cb.f * 0.115f + cb.u * 0.035f + cb.s * 0.02f;
 +                goal = st::lerp(goal, knot, st::smoothstep(0.0f, 1.0f, st::clamp01(tidy_.x)));
 +            }
++        }
++        if (i == 1 && !aimed) {
++            // A staff taken out of another grip (a pole coming down out of a strike) is brought to its place at a
++            // hand's pace, and her hand never passes through her own shoulder on the way (it did: the arm folded
++            // shut and its elbow flipped): it keeps a hand's length from the shoulder and goes round in front,
++            // the pole with it.
++            st::Vec3 moved = goal;
++            if (mode == pole_staff && ready_) {
++                const st::Vec3 was = sk.hand[1] + st::Vec3{b.pos.x - prev_pos_.x, b.pos.y - prev_pos_.y, 0.0f};
++                const st::Vec3 step = moved - was;
++                const float len = st::length(step);
++                constexpr float pace = 0.07f;
++                if (len > pace && len < 1.5f) moved = was + step * (pace / len);
++            }
++            constexpr float least = 0.21f;
++            const st::Vec3 to = moved - shoulder;
++            const float d = st::length(to);
++            if (d < least) {
++                const float in = st::clamp01(4.0f * (1.0f - d / least));
++                const st::Vec3 out = d > 1.0e-3f ? to * (1.0f / d) : cb.f;
++                moved = shoulder + st::normalized(out + cb.f * (0.35f * in)) * least;
++            }
++            pole_foot = pole_foot + (moved - goal);
++            goal = moved;
 +        }
 +        st::Vec3 hint = elbow_pose[k] - sk.shoulder[k];
 +        if (st::length(hint) < 1.0e-4f) hint = cb.s * side - cb.u;
