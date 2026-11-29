@@ -180,3 +180,12 @@ them** (round 2 starts here; round 1, if you read this in time):
    steps, + 8 and + 16; a bollard hit's contact + 2; the long line's landing + 2, + 10 and + 30; the vault's
    plant at its deepest bow.
 8. The pigeons with two wings read as birds now; the struck bells and signs hang turned in the stills. Keep.
+9. **The verdict on levels is in** (`REPORT.md` section A; open `K_compare_s3_answer_12.jpg`: the game with every
+   glow of the lab at 1, 0.5, 0.25, 0.12 and 0.06 of its level). At 0.12 the ribbon's core is a warm cream that
+   still reads at a glance; at 0.06 it is amber, but the exhale's glows fade out. So: **one gain on every glow
+   the lab hands the shell, `lab_glow_gain = 0.12`, applied in `st_feel_lab.cpp`'s `add_glow`** (a named constant
+   in `st_feel_lab.h`, and a test that no glow of the showpiece's busiest frame is above 1.5 after it);
+   `show_glow_gain` stays 1. Calibrate the drafts to the `K_0.12_*` stills (the ribbon's core there is about
+   (248, 231, 199)). Where a glow then vanishes, raise that glow's own level, not the gain. The lit lamp's white
+   glass did not change with the gain at all: it is not a glow but the pale lantern box lit by its own point
+   light. It becomes iron and glass at stage 2b: leave it.
