@@ -128,6 +128,37 @@ One line per K:
   single 134.5. Round M had only one start, so its own spread is unknown.
 - I fixed nothing.
 
-## Sections 6 and 7
+## Section 6: the owner's zip
 
-They follow in a later push of this file: the owner's zip, and the screen items under their rules.
+- **Before the cook:** `git status` was clean under `Content/Sunturn/Data` and `Source`. `Gen/Meshes` (349) and the
+  11 music files went out and came back; the counts match. `Gen/Backdrops` (66 files) stayed in.
+- **The cook:** `Paketle.bat arkadas`: **BASARILI**, `0.1.0+6eb2a76`, 0 errors, 0 warnings. Build 43.40 s, cook
+  50.04 s, stage 47.72 s, BuildCookRun 143.46 s.
+- **The zip: `C:\Sunturn\Sunturn\Saved\Builds\Gundondu_0.1.0_6eb2a76.zip`, 251.7 MB (263,904,015 bytes), build
+  `6eb2a76`.** It is built from the committed sources (K = 1, gain 1.0). **For the owner's eyes only.**
+- **Proof table:**
+
+  | string | count |
+  |---|---:|
+  | `mus_` | 0 |
+  | `Characters/` | 0 |
+  | `Mannequin` | 0 |
+  | `T_UE_Logo` | 0 |
+  | `Gen/Exp` | 0 |
+  | `Gen/Meshes` | 0 |
+  | `Plugins/NNE` | 0 |
+  | onnxruntime / DirectML files | 0 |
+  | `Gen/Backdrops/bkd_gurup_` | 16 |
+  | `Gen/Backdrops/bkd_serit_` | 72 |
+  | `M_Sunturn_Card` | 1 |
+  | `MI_Default_*` | 6 |
+
+  The staged data holds all four `feel_playthrough_*` records.
+- **Renamed:** `GONDERME_Gundondu_0.1.0_60f899a.zip`.
+
+**Sahip için, zip:** `C:\Sunturn\Sunturn\Saved\Builds\Gundondu_0.1.0_6eb2a76.zip` (252 MB), yalnızca senin bakman için.
+
+## Section 7: the screen items
+
+An idle waiter is started after this push. If it fires, the results follow under their rules (the game's own frame
+proved before the first key and the first kept still), in `SCREEN.md` here.
