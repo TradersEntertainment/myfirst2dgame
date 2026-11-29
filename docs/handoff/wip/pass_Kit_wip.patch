@@ -1589,6 +1589,31 @@ index 9aa9801..af64f07 100644
  		DemoGlows.Add(Glow);
  	}
  	for (int32 Index = 0; Index < FeelWorld.light_count && Index < stdemo::lab_max_lights; ++Index)
+diff --git a/docs/SETUP_SCRIPT.md b/docs/SETUP_SCRIPT.md
+index 6086c9b..d87b3d1 100644
+--- a/docs/SETUP_SCRIPT.md
++++ b/docs/SETUP_SCRIPT.md
+@@ -46,6 +46,20 @@ sunturn_setup.status()                                 # ne durumda?
+ ```
+ Otomatik çalışmayı kapatmak için: ortam değişkeni `SUNTURN_SETUP_DISABLE=1`.
+ 
++## Pencere açmadan / With no editor window (2026-11-29, after PC round O)
++`run()` işini editörün tick'ine bırakır; komut satırı komutu (`-run=pythonscript`) hiç tick atmaz, bu yüzden orada
++yalnızca başlık satırı yazılır. Onun yerine aynı içe aktarmayı tek çağrıda baştan sona yapan `run_blocking()`:
++/ `run()` works on the editor's tick, which the commandlet never gives; `run_blocking()` does the same import start to
++end in one call:
++
++```
++"<engine>\Engine\Binaries\Win64\UnrealEditor-Cmd.exe" "<project>\Sunturn\Sunturn.uproject" -run=pythonscript -script="import sunturn_setup; sunturn_setup.run_blocking()" -unattended -nosplash -nosound
++```
++Eşzamansız yöntem (`interchange_async`) tick ister: bu yolda atlanır (önce gelen iki AssetTools yöntemi eşzamanlıdır).
++Günlüğün son satırı her zaman / The log's last line is always:
++`SunturnSetup: blocking run done, N imported, M failed` (M = 0: temiz / clean). The call returns M plus the setup's
++errors (0 = clean; -1 = not started, e.g. a ticked run is still going).
++
+ ## Zaman aşımları / Timeouts (`sunturn_setup/config.py`, tek tanım / single definition)
+ Bir yöntem, **hem** saniye **hem** tick sınırı aşılınca zaman aşımına uğrar (editör saniyesi = tick
+ sürelerinin toplamı). / A strategy times out only when BOTH limits are exceeded.
 diff --git a/docs/TECH_SPEC.md b/docs/TECH_SPEC.md
 index 5fbcce5..4940667 100644
 --- a/docs/TECH_SPEC.md
@@ -1609,10 +1634,10 @@ index 5fbcce5..4940667 100644
    (named local transforms: `light` with colour/cd/radius, `hang`, `sit`, `emit`, `interact`),
 diff --git a/docs/handoff/briefs/feel_lab_pc_roundKit.md b/docs/handoff/briefs/feel_lab_pc_roundKit.md
 new file mode 100644
-index 0000000..6fa695b
+index 0000000..5dee556
 --- /dev/null
 +++ b/docs/handoff/briefs/feel_lab_pc_roundKit.md
-@@ -0,0 +1,131 @@
+@@ -0,0 +1,160 @@
 +# PC round brief, the play line from generated pieces (stage 2): the pieces stand in the game
 +
 +For the helper session on the owner's PC (Windows 11, UE 5.8.4, MSVC 14.44). Written 2026-11-29 for the director by the
@@ -1642,22 +1667,35 @@ index 0000000..6fa695b
 +| where | what |
 +|---|---|
 +| `Sunturn/SourceAssets/meshes/kit/pk_*.glb` (+ `.asset.json`) | **50 new meshes**, set `kit`, profile `kit`: 23 iron pieces (posts, lanterns, bollards, the bell, gallows, boards, sign posts, door lamps) and 27 ground tiles (the garden wall's rubble, the stair's treads; mirrored / turned / cut variants baked as their own files). LIT: one or two slots each (`opaque_iron`, `opaque_bracket`, `opaque_bronze`, `opaque_sign`, `opaque_lantern`, `opaque_stone`), base colour + normal + metallic-roughness pictures (1024 px), **no emissive**. Each under 8 MB (largest about 3 MB). |
-+| `Content/Python/sunturn_setup/config.py`, `importer.py`, `manifest.py`, `cards.py` | the set `kit` imports into **`/Game/Sunturn/Gen/Kit/<id>/`** (not `Meshes`), and one log line per piece: `kit piece pk_<...>: N textures (...), materials opaque_<...> (parent ...); lit (...)` |
++| `Content/Python/sunturn_setup/config.py`, `importer.py`, `manifest.py`, `cards.py`, `runner.py`, `__init__.py` | the set `kit` imports into **`/Game/Sunturn/Gen/Kit/<id>/`** (not `Meshes`), and two log lines per piece: `kit piece pk_<...>: N textures (...), materials opaque_<...> (parent ...); lit (...)` and `kit textures pk_<...>: NormalGL_... (compression .., srgb .., flip_green ..; wanted ...), ORM_... (...)` (the normal and ORM pictures' sRGB is cleared and saved; compression and the green flip are read back, not set). **New entry point `sunturn_setup.run_blocking()`**: the same import start to end in one call, for the command-line commandlet that never ticks (round O imported nothing that way). Console fallback `cards.set_kit_normal_flip(True/False)` |
 +| `Content/Sunturn/Data/probe_feel.json` | a new `"kit"` section (every piece, its origin, its strike point, its pale stand-in); the iron's pale shapes moved from `"statics"` into the pieces' stand-ins; the 8.9 m sign gallows is gone |
 +| `Content/Sunturn/Data/assets.json` | the 50 `pk_*` entries |
 +| `Shell/SunturnProbeDemo.cpp`, `SunturnProbe.h`, `SunturnDirectorDemo.cpp` | a static or moving part that names a piece is drawn with that mesh at unit scale, no tint; else the pale shape; a glow may carry an angle (a spark's streak) |
-+| `Shell/Demo/st_feel_lab.*`, `st_breath_show.*`, `st_lab_figure.h` | the kit's data, the stand-ins, the posts' ring and the bollards' jolt, the sparks as one long quad |
++| `Shell/Demo/st_feel_lab.*`, `st_breath_show.*`, `st_lab_figure.h` | the kit's data, the stand-ins, the posts' ring and the bollards' jolt, the sparks as one long quad (also the sphere fallback without the glow material, turned along the spark); **the ground is all or nothing**: one wall or top tile missing and none of its tiles is drawn (the two cards alone) |
 +No rule and no number of `feel.json` changed; the four records' digests are unchanged.
 +
 +## 2. Pull, import, build
 +1. Close the editor. Pull.
-+2. **The import**, as round K section 2.2 (open the editor once; the setup runs by itself). In
-+   `Saved/Logs/SunturnSetup.log` expect `found ... meshes` with **50 more** than last time and `50 to import` (or more
-+   if other assets changed); for each: `kit piece pk_<id>: <n> textures (...), materials opaque_<...> (parent
-+   /InterchangeAssets/gltf/...); lit ...` and `mesh pk_<id> ...: imported as /Game/Sunturn/Gen/Kit/pk_<id>/...`. Copy
-+   the lines of `pk_post_full_a`, `pk_bell`, `pk_lantern_a` and `pk_wall_garden_my`, and the count of the others. A post
-+   should report 6 textures and 2 materials, a lantern 3 and 1. Report the parent material path (Epic's glTF material:
-+   it is what makes the pieces lit). A failed piece: copy its error, go on.
++2. **The import, silent (no editor window).** Never open the editor for it while the owner is at the PC (round O: the
++   ticked `run()` writes only its header in a commandlet). Hidden, under the watchdog of `pc_silent_path.md`, never `-log`:
++   ```
++   Start-Process -WindowStyle Hidden -Wait -FilePath "<engine>\Engine\Binaries\Win64\UnrealEditor-Cmd.exe" -ArgumentList '"<project>\Sunturn\Sunturn.uproject" -run=pythonscript -script="import sunturn_setup; sunturn_setup.run_blocking()" -unattended -nosplash -nosound'
++   ```
++   It may take several minutes (50 kit pieces and whatever else changed). The **last line** of
++   `Saved/Logs/SunturnSetup.log` must be exactly `... INFO  SunturnSetup: blocking run done, <N> imported, 0 failed`
++   with N >= 50; the line before it is the usual `Sunturn setup finished: <m> meshes, <s> sounds, 0 errors (...)`.
++   A `WARN` last line (`..., <M> failed (<e> setup errors)`) or any other last line: copy the log's last 40 lines and
++   every `ERROR` line, and stop before the build. Also expect: `blocking run: no editor tick; ...`; `found ... meshes`
++   with **50 more** than last time and `50 to import` (or more if other assets changed); for each piece
++   `kit piece pk_<id>: <n> textures (...), materials opaque_<...> (parent /InterchangeAssets/gltf/...); lit ...`,
++   `kit textures pk_<id>: ...` and `mesh pk_<id> ...: imported as /Game/Sunturn/Gen/Kit/pk_<id>/...`. Copy the lines of
++   `pk_post_full_a`, `pk_bell`, `pk_lantern_a` and `pk_wall_garden_my`, and the count of the others. A post should
++   report 6 textures and 2 materials, a lantern 3 and 1. Report the parent material path (Epic's glTF material: it is
++   what makes the pieces lit). A failed piece: copy its error, go on.
++   **The data textures** (from `kit textures pk_post_full_a:`): each `NormalGL_...` should read `compression
++   TC_NORMALMAP, srgb False, flip_green True` and each `ORM_...` `srgb False` with `TC_MASKS` (or `TC_DEFAULT`,
++   acceptable). The setup sets only sRGB; the rest is what Epic's glTF importer chose: report the values as read. If a
++   normal map is not `TC_NORMALMAP`, say so and go on (section 3 judges whether it shows).
 +3. `Sunturn\Derle.bat`. Expected **0 errors, 0 warnings**; report every one (text, file, line). Fix a compile error
 +   only with the smallest change and report it as a diff; do not change a number, a rule or a test.
 +4. **Three** silent starts at the zone-2 start: `-SunturnShot=10 -SunturnShotName=Kit_start_<n> -SunturnShotQuit`,
@@ -1675,6 +1713,13 @@ index 0000000..6fa695b
 +very thin) or its arm points left, stop and report: the glTF-to-Unreal axes are wrong and nothing else can be judged.
 +(Stage 1 wrote: scene (x, y, z) = (glTF x, glTF y, -glTF z); Unreal = 100 (x, -z, y) of the scene.)
 +
++**The normal maps, from the same still.** Crop `Kit_start_1.jpg` at full size around post 1's foot and the lane under
++its lit lamp (keep it as `Kit_normals_crop.jpg`): the rounded stones of the wall and the slabs should be **lit on their
++upper faces** (the lamp above, the dusk sky above). If they read as lit from below (dark tops, bright undersides, the
++relief "inverted"), the GL normal maps' green channel is the wrong way round: one silent commandlet start with
++`-script="import sunturn_setup.cards as c; c.set_kit_normal_flip(<the opposite of the flip_green the log read>)"`
++(it logs `kit normal maps: <n> set to flip_green_channel <True|False>`), then one more start for a new crop. Report both.
++
 +## 4. The four replays against their digests (silent)
 +`-SunturnDemoReplay=<record>`, one start each, never with `-SunturnDemoReplayKeys`. A `687493cdf1204f21` (17 marks,
 +events 137/137), B `e8476e68a6db4556` (19 marks, 95/95), goal `34c1bfed92fb8254` (8 marks, 50/50), the showpiece
@@ -1683,8 +1728,12 @@ index 0000000..6fa695b
 +
 +## 5. Four stills beside stage 1's drafts (silent: the replays' own pictures at their marks)
 +Keep the replays' stills as JPEG q90. The drafts are `previews/feel_lab/kit/frame_<x>_ground.jpg` (stage 1, Cycles over
-+the street's cards: **drafts, not the game**) and `previews/feel_lab/kit_engine/frame_<x>.png` (stage 2's
-+draw_street with the pieces' renders). Put each still beside its two drafts in one picture `kit_<x>.jpg` (engine left):
++the street's cards, from the uncut layout: **drafts, not the game**) and `previews/feel_lab/kit_engine/frame_<x>.png`
++(stage 2's draw_street: the iron from stage 1's renders of the pieces; **the ground drawn from the kit's own GLBs**,
++every triangle filled with its colour picture's colour at the dusk response round K2 measured, shaded by a fixed light:
++drawn, not lit; the two cards the ground covers, `bkd_serit_16` and `bkd_serit_26`, hidden as the engine hides them; the
++door lamps behind the lane's back card). `frame_93.png` is the east join; `K5.jpg` and `K7.jpg` are two strikes as
++sheets. Put each still beside its two drafts in one picture `kit_<x>.jpg` (engine left):
 +| draft x | the mark nearest to it (camera x on Linux) | record |
 +|---|---|---|
 +| 54 | `sec14_buffer` (54.4) | A |
@@ -1701,16 +1750,21 @@ index 0000000..6fa695b
 +2. **Do the lamps light the iron and the stones?** Beside a lit lamp, is the post's shaft and the lane's stone under it
 +   warmer and brighter than the same things beside an unlit one? (The lamps' point lights have shadows off, as before.)
 +3. **The ground** (all four): does the wall under the lane read as one rubble wall of stone, or as tiles with seams
-+   (vertical joints every 9.7 m; the tile at x 57.3 begins at 52.4)? Does the lane's top read as worn slabs? Is there a
-+   pale card or a flat dark band showing through the stones anywhere between x 52.4 and 93?
++   (vertical joints every 9.7 m, at x 62.1, 71.8, 81.5 and 91.2; the tile at x 57.3 begins at 52.4)? **The drafts show
++   a narrow gap at each of those joins** (the tiles' own rubble edges do not meet; the strip's block shows through): is
++   there a gap or a dark line there in the engine? Does the lane's top read as worn slabs? Is there a pale card or a flat
++   dark band showing through the stones anywhere between x 52.4 and 93?
 +4. **The strike points in the dark stretch** (`b3_take_younger`, `b4_iron`, `g4_post6`): can you find each post's bar,
 +   crown and bracket and the bollards' tops by eye at the game's size, against the dark stair? (The small pale squares
 +   on them are the lab's polished patches; they stay.)
 +5. **Sparks** (the showpiece's `s1_contact_2`, `s1_contact_8`, `s3_bollard_hit_2`, `s2_bar`): do they draw as short
 +   streaks along their flight, or as dots / pairs of discs?
 +6. **The bell** (x 60: the bell at 62.3; x 72: the high bell at 70): dark old bronze, or green?
-+7. **The joins**: x 52.4 (`sec14_buffer`: the void's east lip; the cards' stone left, the kit's right) and x 93 (east,
-+   not in these stills: if any replay still shows x 90 to 96, look there): a visible step or line?
++7. **The joins**: x 52.4 (`sec14_buffer`: the void's east lip; the cards' stone left, the kit's right) and x 93 (east:
++   the kit's rubble wall, now cut along a straight line at x 93.0, against the card `bkd_serit_17`'s coursed stone and
++   the top card `bkd_serit_27`; the draft `frame_93.png` shows a sharp change of stone there). Not in the replays'
++   stills: if any replay still shows x 90 to 96, look there; otherwise one silent still at the east end if the shell
++   offers one, else list it as not seen. A visible step or line?
 +
 +## 6. A missing mesh falls back (one start, silent)
 +Close the editor. In `Content/Sunturn/Data/gen_manifest.json` rename the key `"pk_post_full_c"` to
@@ -1766,10 +1820,10 @@ index df617e4..335cf28 100644
     leftover fragment out of `pk_lantern_a`.
 diff --git a/docs/handoff/reports/playkit__engine_PROGRESS.md b/docs/handoff/reports/playkit__engine_PROGRESS.md
 new file mode 100644
-index 0000000..26e7532
+index 0000000..77d3265
 --- /dev/null
 +++ b/docs/handoff/reports/playkit__engine_PROGRESS.md
-@@ -0,0 +1,66 @@
+@@ -0,0 +1,78 @@
 +# The play line from generated pieces, stage 2 — progress
 +
 +Brief: `docs/handoff/briefs/play_line_kit_engine.md`. Working copy `/home/user/wt/east` (base dd0b24a).
@@ -1834,14 +1888,26 @@ index 0000000..26e7532
 +- `make -C native/demo test JOBS=2`: five configurations green; digests 687493cdf1204f21, e8476e68a6db4556,
 +  34c1bfed92fb8254, 8425b391d40eb753 unchanged; phase B suite 22 tests / 223 checks.
 +- Mock compile green; setup tests 73 OK; gate (worktree mode, HEAD 9501276) all green, 559 s.
-+- Drafts: `previews/feel_lab/kit_engine/frame_{54,60,72,79}.png`, `K5.png`, `K7.png` (looked at).
++- Drafts: `previews/feel_lab/kit_engine/frame_{54,60,72,79}.png`, `K5`, `K7` (looked at; repair round: now `.jpg`).
 +- Final report `playkit__engine_final.md`; PC brief `docs/handoff/briefs/feel_lab_pc_roundKit.md`.
++
++## Repair round (2026-11-29, after two reviews)
++- `sunturn_setup.run_blocking()` (runner `_begin` shared with `start`; loop over the same phases; async strategy
++  refused; fixed last line) + `BlockingRunTests` (3). Kit data textures: sRGB cleared, compression / flip logged;
++  `set_kit_normal_flip`. Fake: `wait_for_completion`, texture props. Setup tests 77 OK.
++- Shell: the sphere fallback of an angled glow turned (`MakeRotation(0, 0, AngleDeg)`). Mock compile green.
++- `st_feel_lab.cpp kit_frame_statics`: ground all or nothing; missing names by whole name. Tests: one tile missing draws
++  no ground mesh; names once; rest depth; posts ring / bollards jolt and settle.
++- `kit.py`: triangle clipping at the limits (10 cut GLBs rebuilt, `python -m cozykit.kit`: 50 assets, 0 errors); tag
++  `moving` for posts / bollards (50 sidecars rewritten).
++- Drafts: ground from GLBs, covers hidden, back-card order; frame_93 (east join); K5/K7 as JPEG (1.7 / 3.0 MB).
++- PC brief §1, §2 (silent commandlet, last line, textures), §3 (normal crop), §5 (what the drafts show, joins); docs/SETUP_SCRIPT.md.
 diff --git a/docs/handoff/reports/playkit__engine_final.md b/docs/handoff/reports/playkit__engine_final.md
 new file mode 100644
-index 0000000..79f13a4
+index 0000000..671eabf
 --- /dev/null
 +++ b/docs/handoff/reports/playkit__engine_final.md
-@@ -0,0 +1,106 @@
+@@ -0,0 +1,142 @@
 +# The play line from generated pieces, stage 2 — the pieces stand in the game (final report)
 +
 +**Sahibine (Türkçe):**
@@ -1861,15 +1927,44 @@ index 0000000..79f13a4
 +|---|---|---|
 +| 1 kit as assets | `pipeline/cozykit/kit.py`, `pipeline/cozykit/profiles/kit.json`; 50 GLB + sidecars in `Sunturn/SourceAssets/meshes/kit/` (83 MB, largest 3.03 MB); previews `previews/assets/kit/`; 50 `pk_*` entries in `assets.json` | built, validated (0 errors) |
 +| 1 playkit repairs | `pipeline/playkit/fit.py` (`darken_bell`, the burner's collar cut), `build.sh` (+ the kit step) | `build.sh` ran end to end once: 33 min 45 s, exit 0 (see below) |
-+| 1 import | `Sunturn/Content/Python/sunturn_setup/` config (`KIT_ROOT` `/Game/Sunturn/Gen/Kit`, `KIT_SETS`), importer, manifest, cards (`after_kit_import`) | fake-unreal tests green (73, new `KitPieceTests`) |
++| 1 import | `Sunturn/Content/Python/sunturn_setup/` config (`KIT_ROOT` `/Game/Sunturn/Gen/Kit`, `KIT_SETS`, `KIT_DATA_TEXTURES`, `BLOCKING_*`), importer, manifest, cards (`after_kit_import`, `_kit_data_textures`, `set_kit_normal_flip`), runner + `__init__` (**`run_blocking()`**, repair round) | fake-unreal tests green (77: `KitPieceTests`, new `BlockingRunTests`) |
 +| 2 lab data | `st_feel_lab.h/.cpp` (LabKit, reader, frame statics, stand-ins, set_kit), `feel_tool probe-json --kit`, `native/demo/Makefile` (`KIT`), `probe_feel.json` "kit" (134 pieces, covers `bkd_serit_16`, `bkd_serit_26`) | regenerated, identical in five configurations |
 +| 3 struck things move | `st_breath_show.*` `iron_answer`; world_view posts (`lab_kit_ring_m` 6 mm at the top) and bollards (`lab_kit_jolt_m` 2 cm) | native only |
 +| 4 shell | `SunturnProbeDemo.cpp`, `SunturnProbe.h`, `SunturnDirectorDemo.cpp` | mock compile green |
 +| 4 glow angle | `LabGlow.angle_deg`, `FSunturnGlowState.AngleDeg`, `MakeGlowRotation`; a spark with a tail is one quad | native test `glow_angle` |
-+| 5 drafts | `draw_street.py` (`Kit`, `draw_kit_statics`), `draw_breath.py` (`--kit` dump, pieces turned by roll, streaks) ; `previews/feel_lab/kit_engine/frame_{54,60,72,79}.png`, `K5.png`, `K7.png` | looked at |
++| 5 drafts | `draw_street.py` (`Kit`, `draw_kit_statics`, `Kit.draw_ground` from the GLBs, covered cards hidden, pieces behind the back card first), `draw_breath.py` (`--kit` dump, pieces turned by roll, streaks, `--jpg`) ; `previews/feel_lab/kit_engine/frame_{54,60,72,79,93}.png`, `K5.jpg`, `K7.jpg` | looked at |
 +| 6 tests | `test_feel_b.cpp`: `kit_assets`, `kit_rule_points`, `kit_fallback`, `glow_angle`; `test_setup.py` `KitPieceTests` | green |
 +| 7 PC brief | `docs/handoff/briefs/feel_lab_pc_roundKit.md` | written |
 +| TECH_SPEC | §6.1 a bullet for the kit set | written |
++
++## Repair round (two reviewers, 11 findings)
++- **The synchronous import (findings 1, 5).** `sunturn_setup.run_blocking(force=False)` drives the runner's own phases
++  in a loop, in one call, with no tick callback: `wait_for_completion` on the asset registry (VERIFIED in the facts),
++  then scan, the jobs (a waiting job polled every 0.05 s, the timeouts unchanged), discover, manifest, materials, save,
++  finish. `interchange_async` refuses itself in a blocking run (it needs ticks); the two AssetTools strategies are
++  synchronous and come first (round 7 imported this way headless). It ends with the fixed line
++  `SunturnSetup: blocking run done, N imported, M failed` and returns M + setup errors (0 clean, -1 not started).
++  `run()` is unchanged. Tests: three new cases under the strict fake (no tick used, the registry still loading, the
++  async strategy skipped, refused while a ticked run runs). The PC brief's step 2 now uses the hidden commandlet and
++  names the last line; `docs/SETUP_SCRIPT.md` has the command.
++- **Texture colour spaces (finding 2).** After each piece's import the `NormalGL_*` and `ORM_*` textures get
++  `srgb = False` (a bool, right for data either way) and are saved; compression and `flip_green_channel` are read back
++  and logged beside the wanted values (`TC_NORMALMAP`/flip True, `TC_MASKS`). Not enforced: the compression enum is not
++  in the facts (the cards' precedent), and forcing the flip could flip twice if Epic's glTF translator already flips. A
++  console switch `cards.set_kit_normal_flip(True/False)` and a crop of the lane under a lamp in the PC brief catch it.
++- **Sphere fallback (3):** an angled glow's ellipsoid is turned like the quad (`MakeRotation(0, 0, AngleDeg)`).
++- **Over 8 MB (4):** `K5.png` 8.8 MB and `K7.png` 17 MB replaced by `K5.jpg` 1.7 MB and `K7.jpg` 3.0 MB (regenerated
++  with the new ground, `draw_breath.py --jpg`).
++- **Drafts (6):** the ground is drawn from the kit's own GLBs (per-triangle colour from its picture, the K2 dusk
++  response, a fixed light); when every tile has a GLB the covered cards are hidden, as in the engine; pieces standing
++  behind the lane's back card (the door lamps) are drawn before it, so it covers their feet; `frame_93.png` shows the
++  east join. The drafts show narrow gaps at the wall tiles' joins (x 62.1, 71.8, 81.5, 91.2): the PC brief asks.
++- **Ground all or nothing (7):** `kit_frame_statics` draws no wall or top tile unless all are there (then the cards
++  alone); the log says `incomplete (n of 101 there; none of its tiles drawn, the cards stay)`. Test added.
++- **Cut edges (8):** `kit.py cut` clips each crossing triangle against the plane (position, normal, uv interpolated,
++  winding kept): the 10 cut assets now end exactly at x 52.4 / 93.0 (before: up to 0.128 m past, `pk_wall_garden_mx_en301`).
++- **Nits:** rest depth checked (9a); a struck post rings and a struck bollard jolts, at rest at the end (9b, in
++  `glow_angle`); the missing list compares whole names (10); the sidecar tag is `moving` for posts and bollards (11).
 +
 +## Decisions
 +- **The road**: the cards' road with one new idea, the set's folder `Gen/Kit` (kept by the friends' cook like
@@ -1883,8 +1978,9 @@ index 0000000..79f13a4
 +  x 100.8 and treads to 95.1 and over the void to 50.97; a tile more than 0.10 m past x 52.4 or 93.0 is cut there
 +  (10 assets `_w000` / `_e070` / `_en065` / `_en301`). **The joins**: west at x 52.4 (the void's east lip; the strip's
 +  cards and dark blocks left, kit stone right), east at x 93.0 (the kit's cut rubble edge against `bkd_serit_17` and the
-+  top card `bkd_serit_27`). **No draft shows the east join truly** (stage 1's ground frames were rendered from the uncut
-+  layout; draw_street has no render of a ground tile, so it shows the cards there): the PC brief asks for it.
++  top card `bkd_serit_27`). Stage 1's ground frames were rendered from the uncut layout;
++  since the repair round draw_street draws the ground from its GLBs and `frame_93.png` shows the east join (a sharp
++  change from the kit's rubble to the card's coursed stone, a straight cut): the PC brief asks for it in the engine.
 +- **Stand-ins**: the pale shapes moved from probe_feel.json "statics" into each piece's `stand_in` (posts, bollards,
 +  gallows, the door-lamp posts); a sign post's stand-in is a post and an arm over its boards (the 8.9 m gallows is no
 +  longer drawn by `zone2_statics`). Lanterns, bells and boards fall back inside world_view. The polished patches stay
@@ -1920,7 +2016,10 @@ index 0000000..79f13a4
 +own static, written as `MakeRotation` is (two `FSunturnQuatS` multiplied with the file's `Mul`), and GlowTransform
 +passes its result where it passed `MakeRotation`'s. In the editor Python `cards.after_kit_import` is `after_import`'s
 +reading (`_parts`, `load`, `getp(... "material_interface" / "parent" / "material_slot_name")`, `path_of`, `to_str`); the
-+import itself is the existing `MeshJob` with another destination folder.
++import itself is the existing `MeshJob` with another destination folder. Repair round: `AssetRegistry.wait_for_completion`
++(VERIFIED in `docs/ue_api_facts.json`; `run_blocking`, beside the existing `is_loading_assets`), texture `srgb` /
++`compression_settings` / `flip_green_channel` through the existing `getp` / `setp`, `EditorAssetLibrary.save_loaded_asset`
++(as `_set_mesh_material`); shell: `FSunturnProbe::MakeRotation` in GlowTransform's sphere branch (as its quad branch).
 +
 +## Checks run (all on this machine)
 +- `make -C native/demo test JOBS=2`: green in gcc17, gcc20, clang17, clang20, asan (2 min 8 s); phase B suite 22 tests
@@ -1941,9 +2040,12 @@ index 0000000..79f13a4
 +the ring and jolt, streak glows, the frame rate with about 0.41 M triangles more along the whole line (410,653 in 134 placements) (fewer in view), the zip with the kit.
 +
 +## What is weak
-+- The ground has no piece renders, so the drafts still show the strip's cards there; stage 1's ground frames are from
-+  the uncut layout.
-+- In draw_street a piece behind the lane's back card (the door lamps at z 1.66) is drawn over that card.
++- The drafts' ground is flat-shaded triangles in its picture's colour, not lit; stage 1's ground frames are from the
++  uncut layout.
++- The wall tiles' joins leave narrow gaps (the strip's block shows through in the drafts); not repaired here (stage 1's
++  layout); the PC round looks.
++- The normal maps' compression and green flip are Epic's importer's choice, only reported; the blocking import is
++  unverified until the PC runs it.
 +- 83 MB more in the zip: every top tile carries its own copy of the stair's three pictures (27 ground files).
 +- The treads stand up to 8 cm above the lane (stage 1's fit): her feet may sink into the slabs' tops.
 +- The bollards are stone, not cast iron with a brass cap; the high bell's gallows is a bare 5.9 m pole (stage 1).
@@ -1981,9 +2083,18 @@ index 967d95a..ceb5307 100644
  
  street_previews: $(BUILD)/gcc20/feel_tool
 diff --git a/native/demo/draw_breath.py b/native/demo/draw_breath.py
-index 12f7a8d..c5b471f 100644
+index 12f7a8d..6f7ea4a 100644
 --- a/native/demo/draw_breath.py
 +++ b/native/demo/draw_breath.py
+@@ -1,7 +1,7 @@
+ """draw_breath.py - pass M stage M-2: the breath's sheets, drawn as the screen over the dusk backdrop (draw_street.py's
+ way), from the showpiece record (feel_playthrough_breath_replay.txt) replayed by the lab itself (`feel_tool dump-breath`).
+ 
+-usage: /opt/sunturn/venv/bin/python native/demo/draw_breath.py <out_dir> [--names Q,P] [--strips 1,2,3,4,5,6] [--clips <dir>]
++usage: /opt/sunturn/venv/bin/python native/demo/draw_breath.py <out_dir> [--names Q,P] [--strips 1,2,3,4,5,6] [--clips <dir>] [--jpg]
+                                                              [--tool <feel_tool>] [--styles on,off]
+ writes <out_dir>/<Q>1.png .. <Q>4.png (the breath's layer and her body's heat ON) and <P>1.png .. <P>4.png (both OFF):
+ the four strips of the brief, S1 the beginner's breath, S2 the vault and the upper route, S3 the long line with its two
 @@ -72,8 +72,10 @@ GLOW_EXPOSURE = 1.1 / GLOW_GAIN
  
  
@@ -1997,24 +2108,39 @@ index 12f7a8d..c5b471f 100644
      d = json.loads(out)
      # pass O round 2: every glow drawn under the lab's one gain (lab_glow_gain 0.12, the director's verdict on PC round
      # N); an older build's dump has no gain in it: it is put on here, so that old and new are drawn alike
-@@ -93,6 +95,7 @@ class Backdrops:
+@@ -92,7 +94,9 @@ class Backdrops:
+         with open(os.path.join(ds.DATA, 'probe_feel.json'), encoding='utf-8') as f:
              self.probe = json.load(f)
          self.files = ds.card_files()
-         self.cards = sorted(self.probe.get('backdrop', []), key=lambda c: (-c['z'], c['x']))
-+        self.kit = ds.Kit(self.probe)      # stage 2: the play line's pieces (stage 1's renders)
+-        self.cards = sorted(self.probe.get('backdrop', []), key=lambda c: (-c['z'], c['x']))
++        self.kit = ds.Kit(self.probe)      # stage 2: the play line's pieces (stage 1's renders, the ground's GLBs)
++        # the engine hides the ground's cards when every tile is there (cards_not_covered)
++        self.cards = sorted(self.kit.cards_shown(self.probe.get('backdrop', [])), key=lambda c: (-c['z'], c['x']))
          self.cache = {}
  
      def cam(self, c):
-@@ -122,6 +125,8 @@ class Backdrops:
+@@ -115,6 +119,9 @@ class Backdrops:
+         statics.sort(key=lambda s: -(s['pos'][2] + s['scale'][2] / 2))
+         for s in statics:
+             ds.draw_box(dr, cam, s['pos'], s['scale'], s.get('tint', '#808080'))
++        still = ('gallows', 'sign_post', 'door_lamp')
++        backs = [q for q in near if q.get('facing', 'front') == 'front' and q['z'] > 0.5]
++        ds.draw_kit_statics(canvas, cam, self.kit, roles=still, backs=backs, behind=True)   # behind the lane's back card
+         for q in near:
+             if q['asset'] in self.files and os.path.exists(self.files[q['asset']]):
+                 ds.draw_card(canvas, cam, q, self.files[q['asset']])
+@@ -122,6 +129,10 @@ class Backdrops:
          for s in statics:
              if s['scale'][0] < 0.5 and s['pos'][1] > -1.0 and abs(s['scale'][1] - 0.01) > 1e-6:
                  ds.draw_box(dr, cam, s['pos'], s['scale'], s.get('tint', '#808080'))
-+        # stage 2: the still pieces (gallows, sign posts, door lamps, the ground); the moving ones come with each frame
-+        ds.draw_kit_statics(canvas, cam, self.kit, roles=('gallows', 'sign_post', 'door_lamp', 'wall', 'top'))
++        # stage 2: the ground's tiles (when complete), the still pieces (gallows, sign posts, door lamps); the moving ones
++        # come with each frame
++        self.kit.draw_ground(canvas, cam)
++        ds.draw_kit_statics(canvas, cam, self.kit, roles=still, backs=backs, behind=False)
          if len(self.cache) > 64:
              self.cache.clear()
          self.cache[key] = canvas
-@@ -132,10 +137,18 @@ def dusk(rgb, k=DUSK_TINT):
+@@ -132,10 +143,18 @@ def dusk(rgb, k=DUSK_TINT):
      return tuple(int(min(255, v * k)) for v in rgb)
  
  
@@ -2034,7 +2160,7 @@ index 12f7a8d..c5b471f 100644
  
          def to_px(x, y, z=z):
              return cam.project((x, y, z))[0]
-@@ -154,7 +167,8 @@ def add_glows(img, cam, glows):
+@@ -154,7 +173,8 @@ def add_glows(img, cam, glows):
      keep = np.ones_like(a)
      for g in glows:
          kind, x, y, z, size, r, gg, b, inten = g[:9]
@@ -2044,7 +2170,7 @@ index 12f7a8d..c5b471f 100644
          if kind == 6:           # dust: a pale puff (drawn over, not added)
              continue
          (sx, sy), zc = cam.project((x, y, z))
-@@ -163,12 +177,16 @@ def add_glows(img, cam, glows):
+@@ -163,12 +183,16 @@ def add_glows(img, cam, glows):
          rx = max(0.8, size / 3.0 * cam.fpx / zc)
          ry = max(0.8, height / 3.0 * cam.fpx / zc)
          bloom = 1.9
@@ -2064,7 +2190,7 @@ index 12f7a8d..c5b471f 100644
          disc = np.clip((1.0 - d) / 0.18 + 0.5, 0.0, 1.0)          # solid, a thin soft rim
          halo = np.exp(-np.maximum(d - 1.0, 0.0) ** 2 / 0.35) * (d > 1.0) * 0.10
          col = np.array([r, gg, b], dtype=np.float32) * inten
-@@ -205,7 +223,7 @@ def draw_dust(img, cam, glows):
+@@ -205,7 +229,7 @@ def draw_dust(img, cam, glows):
  def frame_image(bd, f):
      cam = bd.cam(f['cam'])
      img = bd.render(f['cam'])
@@ -2073,11 +2199,55 @@ index 12f7a8d..c5b471f 100644
      draw_dust(img, cam, f['glows'])
      return add_glows(img, cam, f['glows']), cam
  
+@@ -260,6 +284,7 @@ def main(argv):
+     clips = None
+     tool = None
+     styles = ('on', 'off')
++    jpeg = False
+     i = 1
+     while i < len(argv):
+         if argv[i] == '--names':
+@@ -283,6 +308,9 @@ def main(argv):
+         elif argv[i] == '--record':
+             RECORD_NOW[0] = argv[i + 1]
+             i += 2
++        elif argv[i] == '--jpg':
++            jpeg = True
++            i += 1
+         elif argv[i] == '--styles':
+             styles = tuple(argv[i + 1].split(','))
+             i += 2
+@@ -316,8 +344,11 @@ def main(argv):
+                 cells.append(crop(img, cam, f, wm, hm, mid, cell_w, fixed))
+                 held.append(1)
+                 prev = f
+-            path = os.path.join(out_dir, '%s%d.png' % (name, n))
+-            sheet(cells, font, held).save(path)
++            path = os.path.join(out_dir, '%s%d.%s' % (name, n, 'jpg' if jpeg else 'png'))
++            if jpeg:
++                sheet(cells, font, held).save(path, 'JPEG', quality=90)   # repair round: a sheet stays under 8 MB
++            else:
++                sheet(cells, font, held).save(path)
+             print('wrote %s (%d cells, digest %s)' % (path, len(cells), d['digest']))
+             if clips:
+                 os.makedirs(clips, exist_ok=True)
 diff --git a/native/demo/draw_street.py b/native/demo/draw_street.py
-index 9aa193e..c3ff601 100644
+index 9aa193e..90bbb6c 100644
 --- a/native/demo/draw_street.py
 +++ b/native/demo/draw_street.py
-@@ -42,6 +42,8 @@ STILLS = os.path.join(REPO, 'docs', 'handoff', 'pc_runs', '2026-11-29', 'feel_la
+@@ -23,9 +23,11 @@ lighting prediction: the engine lights them by the dusk sky and the lamps); the
+ box in the body's tint. The cards are shown at the picture's own values (nits tuned so the dusk exposure
+ shows them as authored; feel_lab__K_final.md).
+ """
++import io
+ import json
+ import math
+ import os
++import struct
+ import subprocess
+ import sys
+ 
+@@ -42,6 +44,8 @@ STILLS = os.path.join(REPO, 'docs', 'handoff', 'pc_runs', '2026-11-29', 'feel_la
  # row against these composites (x 28..86 in 0.5 m steps; best normalised correlation, see feel_lab__S_PROGRESS.md)
  STILL_X = {'body_03_l1_run.jpg': 53.0, 'body_04_l2_apex.jpg': 54.5, 'body_07_l5_landing.jpg': 57.5,
             'body_08_b3_take_younger.jpg': 58.0, 'goal_end_plate.jpg': 66.5}
@@ -2086,7 +2256,7 @@ index 9aa193e..c3ff601 100644
  NEAR = 1.5     # cards nearer than this (the strip's own faces) are drawn after the strip's shapes
  OUT = os.path.join(REPO, 'previews', 'feel_lab')
  W, H = 1920, 1080
-@@ -179,6 +181,92 @@ def draw_box(dr, cam, pos, scale, tint, k=DUSK, response=None, sides=False):
+@@ -179,6 +183,237 @@ def draw_box(dr, cam, pos, scale, tint, k=DUSK, response=None, sides=False):
          dr.polygon(pts, fill=c)
  
  
@@ -2094,14 +2264,80 @@ index 9aa193e..c3ff601 100644
 +    """Stage 2 (the kit): probe_feel.json "kit" drawn with stage 1's renders of the pieces (previews/feel_lab/kit/pieces/,
 +    rendered from the game camera at 3x the frame's pixels, cropped to the piece's box plus 1 % of the frame): each render
 +    is laid into the box its sidecar's bounds project to from this camera, turned about the piece's origin by its swing.
-+    A piece with no render (the ground's tiles, a baked variant) is missing: draw() returns False and the caller draws
-+    its outline (the stand-in shapes, as the engine does with a missing mesh)."""
++    A piece with no render (a baked variant) is missing: draw() returns False and the caller draws its outline (the
++    stand-in shapes, as the engine does with a missing mesh).
++    The ground (repair round): its tiles have no render; they are drawn from their own GLB (Sunturn/SourceAssets/meshes/
++    kit/<id>.glb), every triangle projected by this camera and filled with its base-colour picture's colour there, shaded
++    by a fixed dusk light (drawn, not lit). As in the engine the ground is all or nothing: only when every wall and top
++    tile has its GLB are the tiles drawn and the cards they cover (covers) hidden; otherwise the cards alone."""
 +
 +    def __init__(self, probe):
 +        k = probe.get('kit') or {}
 +        self.pieces = k.get('pieces', [])
 +        self.covers = k.get('covers', [])
 +        self.cache = {}
++        self.meshes = {}
++        ground = [p for p in self.pieces if p['role'] in GROUND_ROLES]
++        self.ground_complete = bool(ground) and all(os.path.exists(os.path.join(KIT_MESHES, p['asset'] + '.glb')) for p in ground)
++
++    def cards_shown(self, cards):
++        """The cards the engine draws: less the covered ones when the ground is complete (cards_not_covered)."""
++        if not self.ground_complete:
++            return list(cards)
++        return [c for c in cards if c['asset'] not in self.covers]
++
++    def _mesh(self, asset):
++        """(tris (n,3,3) scene metres about the origin, colour (n,3) 0..255, normals (n,3)) of a kit GLB, or None."""
++        if asset not in self.meshes:
++            path = os.path.join(KIT_MESHES, asset + '.glb')
++            self.meshes[asset] = _read_kit_glb(path) if os.path.exists(path) else None
++        return self.meshes[asset]
++
++    def draw_ground(self, canvas, cam, response=None):
++        """Every wall and top tile, as one painter's list of triangles (far first). Nothing unless the ground is complete.
++        response: per channel, what the dusk engine makes of a surface's colour (default K2_RESPONSE, measured in round
++        K2 on the lane's flat top); the fixed light only models its relief about that."""
++        resp = np.asarray(K2_RESPONSE if response is None else response, dtype=float)
++        if not self.ground_complete:
++            return
++        tris, cols = [], []
++        half_w = (W / 2.0) / cam.fpx
++        for p in self.pieces:
++            if p['role'] not in GROUND_ROLES:
++                continue
++            m = self._mesh(p['asset'])
++            if m is None:
++                continue
++            t, c, n = m
++            o = np.asarray(p['pos'], dtype=float)
++            # a tile wholly out of the camera's width is skipped
++            dx = p['pos'][0] - cam.p[0]
++            if abs(dx) - 6.0 > half_w * (p['pos'][2] - cam.p[2]) + 2.0:
++                continue
++            q = t + o
++            cen = q.mean(1)
++            facing = np.einsum('ij,ij->i', n, cam.p - cen) > 0.0          # single-sided, as the engine draws them
++            light = np.clip(n @ DUSK_LIGHT, 0.0, 1.0)
++            shade = (0.6 + 0.6 * light)[:, None] * resp[None, :]
++            tris.append(q[facing])
++            cols.append(np.clip(c[facing] * shade[facing], 0, 255))
++        if not tris:
++            return
++        q = np.concatenate(tris)
++        col = np.concatenate(cols).astype(np.uint8)
++        d = q - cam.p
++        zc = d @ cam.f
++        ok = (zc > 0.1).all(1)
++        q, col, zc, d = q[ok], col[ok], zc[ok], d[ok]
++        sx = W / 2.0 + (d @ cam.r) / zc * cam.fpx
++        sy = H / 2.0 - (d @ cam.u) / zc * cam.fpx
++        vis = (sx.max(1) >= 0) & (sx.min(1) <= W) & (sy.max(1) >= 0) & (sy.min(1) <= H)
++        order = np.argsort(-zc.mean(1)[vis], kind='stable')
++        sx, sy, col = sx[vis][order], sy[vis][order], col[vis][order]
++        dr = ImageDraw.Draw(canvas)
++        for i in range(len(sx)):
++            c = (int(col[i, 0]), int(col[i, 1]), int(col[i, 2]), 255)
++            dr.polygon([(sx[i, 0], sy[i, 0]), (sx[i, 1], sy[i, 1]), (sx[i, 2], sy[i, 2])], fill=c, outline=c)
 +
 +    def _load(self, asset):
 +        if asset not in self.cache:
@@ -2156,6 +2392,72 @@ index 9aa193e..c3ff601 100644
 +        return True
 +
 +
++GROUND_ROLES = ('wall', 'top')
++# the drafts' fixed light on the ground's tiles: from the lamps' side, above and before the play plane (drawn, not lit)
++DUSK_LIGHT = np.array([-0.25, 0.75, -0.6]) / np.linalg.norm([-0.25, 0.75, -0.6])
++
++
++def _read_kit_glb(path):
++    """A kit GLB (cozykit/kit.py: triangles, POSITION / NORMAL / TEXCOORD_0, one base-colour picture per material) as
++    (tris (n,3,3), colour (n,3), normal (n,3)) in scene metres about the piece's origin: scene = (gx, gy, -gz). Each
++    triangle's colour is its picture's mean over the triangle's corners and centre."""
++    with open(path, 'rb') as f:
++        data = f.read()
++    jl = struct.unpack('<I', data[12:16])[0]
++    js = json.loads(data[20:20 + jl])
++    bin0 = 20 + jl + 8
++    comp = {5126: ('<f4', 4), 5125: ('<u4', 4), 5123: ('<u2', 2), 5121: ('<u1', 1)}
++    width = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3}
++
++    def acc(i):
++        a = js['accessors'][i]
++        bv = js['bufferViews'][a['bufferView']]
++        dt, _ = comp[a['componentType']]
++        n = a['count'] * width[a['type']]
++        off = bin0 + bv.get('byteOffset', 0) + a.get('byteOffset', 0)
++        return np.frombuffer(data, dtype=dt, count=n, offset=off).astype(np.float64).reshape(a['count'], -1)
++
++    pics = {}
++
++    def picture(mat):
++        tex = (js['materials'][mat].get('pbrMetallicRoughness') or {}).get('baseColorTexture')
++        if tex is None:
++            return None
++        src = js['textures'][tex['index']]['source']
++        if src not in pics:
++            bv = js['bufferViews'][js['images'][src]['bufferView']]
++            raw = data[bin0 + bv.get('byteOffset', 0): bin0 + bv.get('byteOffset', 0) + bv['byteLength']]
++            im = Image.open(io.BytesIO(raw)).convert('RGB')
++            im.thumbnail((256, 256))
++            pics[src] = np.asarray(im).astype(np.float64)
++        return pics[src]
++
++    T, C, N = [], [], []
++    for p in js['meshes'][0]['primitives']:
++        a = p['attributes']
++        pos = acc(a['POSITION']) * np.array([1.0, 1.0, -1.0])
++        nrm = acc(a['NORMAL']) * np.array([1.0, 1.0, -1.0])
++        uv = acc(a['TEXCOORD_0'])
++        idx = acc(p['indices']).astype(np.int64).reshape(-1, 3)
++        tri = pos[idx]
++        n = nrm[idx].sum(1)
++        n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)
++        pic = picture(p.get('material', 0))
++        if pic is None:
++            col = np.full((len(idx), 3), 128.0)
++        else:
++            h, w = pic.shape[:2]
++            tuv = uv[idx]
++            samples = np.concatenate([tuv, tuv.mean(1, keepdims=True)], 1)          # corners and centre
++            px = np.clip((samples[..., 0] % 1.0) * w, 0, w - 1).astype(int)
++            py = np.clip((samples[..., 1] % 1.0) * h, 0, h - 1).astype(int)
++            col = pic[py, px].mean(1)
++        T.append(tri)
++        C.append(col)
++        N.append(n)
++    return np.concatenate(T), np.concatenate(C), np.concatenate(N)
++
++
 +def _paste_clipped(canvas, img, x, y):
 +    """alpha_composite that accepts a position partly off the canvas."""
 +    cw, ch = canvas.size
@@ -2166,10 +2468,23 @@ index 9aa193e..c3ff601 100644
 +    canvas.alpha_composite(img.crop((l, t, r, b)), (x + l, y + t))
 +
 +
-+def draw_kit_statics(canvas, cam, kit, roles=('gallows', 'sign_post', 'door_lamp', 'wall', 'top', 'post', 'bollard', 'lantern', 'bell', 'board')):
-+    """Every piece of the given roles at rest (draw_street: the still frame); a missing render draws its stand-in."""
++ALL_ROLES = ('gallows', 'sign_post', 'door_lamp', 'post', 'bollard', 'lantern', 'bell', 'board')
++
++
++def behind_back_card(p, backs):
++    """A piece standing behind one of the lane's back cards (the door lamps at z 1.66 behind bkd_serit_37 at z 1.22):
++    drawn before the near cards, so that card covers it below its top, as the engine's depth test does."""
++    return any(p['pos'][2] > b['z'] and abs(p['pos'][0] - b['x']) < b['width'] / 2 for b in backs)
++
++
++def draw_kit_statics(canvas, cam, kit, roles=ALL_ROLES, backs=None, behind=None):
++    """Every piece of the given roles at rest (draw_street: the still frame); a missing render draws its stand-in.
++    behind: None every piece, True only those behind a back card (backs), False only the others. The ground's tiles
++    are drawn by Kit.draw_ground."""
 +    dr = ImageDraw.Draw(canvas)
 +    for p in sorted((p for p in kit.pieces if p['role'] in roles), key=lambda p: -p['pos'][2]):
++        if behind is not None and behind_back_card(p, backs or []) != behind:
++            continue
 +        if kit.draw(canvas, cam, p['asset'], p['pos']):
 +            continue
 +        for t in p.get('stand_in', []):
@@ -2179,13 +2494,35 @@ index 9aa193e..c3ff601 100644
  def feet_y(blocks, x):
      best = None
      for b in blocks:
-@@ -228,6 +316,10 @@ def render(x, probe, strip, files, cards, fonts, dressed=False, clean=False, fig
+@@ -195,6 +430,9 @@ def render(x, probe, strip, files, cards, fonts, dressed=False, clean=False, fig
+     fy = feet_y(strip['blocks'], x)
+     cam = Cam(x, fy, cam_p)
+     canvas = Image.new('RGBA', (W, H), (20, 22, 30, 255))
++    kit = Kit(probe) if dressed and probe.get('kit') else None
++    if kit is not None:
++        cards = kit.cards_shown(cards)       # the engine hides the ground's cards when every tile is there
+     far = [c for c in cards if c['z'] >= NEAR]
+     near = [c for c in cards if c['z'] < NEAR]
+     for c in far:
+@@ -220,6 +458,9 @@ def render(x, probe, strip, files, cards, fonts, dressed=False, clean=False, fig
+             return (2, 0.0, c['x'])
+         return (3, -c['z'], c['x'])
+     backs = [c for c in near if c.get('facing', 'front') == 'front' and c['z'] > 0.5]
++    if kit is not None:
++        # repair round: the pieces behind the lane's back card first, so that card covers them below its top
++        draw_kit_statics(canvas, cam, kit, backs=backs, behind=True)
+     for c in sorted(near, key=rank):
+         if c['asset'] in files and os.path.exists(files[c['asset']]):
+             draw_card(canvas, cam, c, files[c['asset']])
+@@ -228,6 +469,12 @@ def render(x, probe, strip, files, cards, fonts, dressed=False, clean=False, fig
      # drawn again so a card's flat quad (a sketch has no depth test) never covers them; round 2: a post standing
      # behind the lane's back card shows only above that card's top (its picture's own outline is not looked up:
      # the card's rect top at the post, or the pavement's top 0.14 where the card is cut out lower)
-+    if dressed and probe.get('kit'):
-+        # stage 2: the pieces (stage 1's renders) where the lab's shapes were; a missing render: the stand-in shapes
-+        draw_kit_statics(canvas, cam, Kit(probe))
++    if kit is not None:
++        # stage 2: the ground's tiles from their GLBs (when complete), then the pieces (stage 1's renders) where the lab's
++        # shapes were; a missing render: the stand-in shapes
++        kit.draw_ground(canvas, cam)
++        draw_kit_statics(canvas, cam, kit, backs=backs, behind=False)
 +        dr = ImageDraw.Draw(canvas)
      for s in statics:
          if s['scale'][0] < 0.5 and s['pos'][1] > -1.0 and abs(s['scale'][1] - 0.01) > 1e-6:
