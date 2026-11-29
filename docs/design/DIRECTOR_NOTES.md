@@ -1436,3 +1436,10 @@ needs the screen waits).
   F1's frame rate, the zip's first start, four stills by hand, a ten-second recording.
 - A permission rule on the PC refused a delete inside `C:\Sunturn`; the helper moved the file instead and did
   not retry. Correct.
+- **Addendum (the screen window, `SCREEN.md`):** a waiter on the idle time started the helper by itself after ten
+  idle minutes. **On-screen and off-screen stills at identical settings are equal** (lane, wall, house row,
+  posts, figure): off-screen captures can be trusted for looks, and B-029 is closed. The zip's first start was
+  NOT completed: two faults of the helper's own script (a variable name, then a clean-up that deleted part of a
+  folder under the running game and so produced a crash report that is not the zip's), then the owner came back
+  and the helper stopped without having sent a key. Still owed: the zip's first start, F1, four hand stills.
+  There is no screen recorder on the PC; none is installed without his word.

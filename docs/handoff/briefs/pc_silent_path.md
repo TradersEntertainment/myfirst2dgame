@@ -33,6 +33,14 @@ Start-Process -WindowStyle Hidden -FilePath "<engine>\Engine\Binaries\Win64\Unre
 | the other zone | `-SunturnFeelPhase=A` |
 
 ## What still needs the screen (and so waits for rule 2)
-A human hand on the keys or the pad; rumble; the frame-rate line (F1); a real full-screen start; one on-screen
-still beside an off-screen one at identical settings (**not yet taken: until it is, brightness numbers from
-off-screen captures are provisional**); the packaged exe's first start as a friend would see it.
+A human hand on the keys or the pad; rumble; the frame-rate line (F1); a real full-screen start; the packaged
+exe's first start as a friend would see it.
+
+**Off-screen captures can be trusted for looks** (PC round L, 2026-11-29,
+`docs/handoff/pc_runs/2026-11-29/feel_lab_roundL/SCREEN.md`): one on-screen still beside an off-screen one at
+identical settings gave the same lane, wall, house row, posts and figure to the first decimal.
+
+**When a round uses the screen** (rule 2 met): every start with `-nosound` at night; a test folder is deleted
+only after the game has exited (a partial delete under a running game left a crash report in round L); a waiter
+on `GetLastInputInfo` (ten idle minutes, at most 110 minutes) can start the window without anyone telling the
+helper, and the idle time is read again before every step.
