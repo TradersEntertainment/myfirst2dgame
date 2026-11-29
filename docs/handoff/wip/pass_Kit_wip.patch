@@ -1295,7 +1295,7 @@ index 5fbcce5..4940667 100644
    (named local transforms: `light` with colour/cd/radius, `hang`, `sit`, `emit`, `interact`),
 diff --git a/docs/handoff/briefs/feel_lab_pc_roundKit.md b/docs/handoff/briefs/feel_lab_pc_roundKit.md
 new file mode 100644
-index 0000000..a4a61e3
+index 0000000..6fa695b
 --- /dev/null
 +++ b/docs/handoff/briefs/feel_lab_pc_roundKit.md
 @@ -0,0 +1,131 @@
@@ -1408,8 +1408,8 @@ index 0000000..a4a61e3
 +
 +## 7. The owner's zip, as round S made it (silent)
 +`feel_lab_pc_roundK.md` section 5 (steps 1 to 4, 6, 7): `Gen/Meshes` and the 11 `mus_*` out and back (count both
-+sides), **`Gen/Backdrops` and `Gen/Kit` stay** (count the files in `Gen/Kit`: expect about 50 meshes, about 70 material
-+instances and about 180 textures), `Paketle.bat arkadas`, the proof table with the new rows **`Gen/Kit/pk_` > 0 (report
++sides), **`Gen/Backdrops` and `Gen/Kit` stay** (count the files in `Gen/Kit`: expect 50 meshes, 61 material
++instances and 183 textures), `Paketle.bat arkadas`, the proof table with the new rows **`Gen/Kit/pk_` > 0 (report
 +the count)** and `/InterchangeAssets/gltf` > 0, proved from the container listing; the zip's full path, size (expect
 +about 80 MB more than round O's) and build id; older zips renamed `GONDERME_...`. Smoke test as round S (the lab opens
 +at dusk, the posts are iron, the lane is stone). **The zip is for the owner's own eyes.**
@@ -1452,10 +1452,10 @@ index df617e4..335cf28 100644
     leftover fragment out of `pk_lantern_a`.
 diff --git a/docs/handoff/reports/playkit__engine_PROGRESS.md b/docs/handoff/reports/playkit__engine_PROGRESS.md
 new file mode 100644
-index 0000000..62fd9c8
+index 0000000..26e7532
 --- /dev/null
 +++ b/docs/handoff/reports/playkit__engine_PROGRESS.md
-@@ -0,0 +1,57 @@
+@@ -0,0 +1,66 @@
 +# The play line from generated pieces, stage 2 — progress
 +
 +Brief: `docs/handoff/briefs/play_line_kit_engine.md`. Working copy `/home/user/wt/east` (base dd0b24a).
@@ -1513,9 +1513,18 @@ index 0000000..62fd9c8
 +everything else reuses calls the file already makes (`Library.HasManifestMesh`, `Statics.Add`, `Out.Dynamics.Add`,
 +`DemoGlows.Add`, `FString`, `SunturnFiles::Utf8ToString`, `Diag.Info/Warn`, `FString::Printf`). Editor Python
 +`cards.after_kit_import` uses exactly the helpers of `cards.after_import` (`_parts`, `load`, `getp`, `path_of`, `to_str`).
++
++## Close-out (2026-11-29, ~14:50)
++- `build.sh` end to end: exit 0, 33 min 45 s; 50 kit assets, 0 errors; lab_kit.json 134 pieces.
++- probe_feel.json regenerated (`make -C native/demo probe_feel`): 134 kit pieces, 64 statics (was 116), 44 cards.
++- `make -C native/demo test JOBS=2`: five configurations green; digests 687493cdf1204f21, e8476e68a6db4556,
++  34c1bfed92fb8254, 8425b391d40eb753 unchanged; phase B suite 22 tests / 223 checks.
++- Mock compile green; setup tests 73 OK; gate (worktree mode, HEAD 9501276) all green, 559 s.
++- Drafts: `previews/feel_lab/kit_engine/frame_{54,60,72,79}.png`, `K5.png`, `K7.png` (looked at).
++- Final report `playkit__engine_final.md`; PC brief `docs/handoff/briefs/feel_lab_pc_roundKit.md`.
 diff --git a/docs/handoff/reports/playkit__engine_final.md b/docs/handoff/reports/playkit__engine_final.md
 new file mode 100644
-index 0000000..5b4c9b6
+index 0000000..79f13a4
 --- /dev/null
 +++ b/docs/handoff/reports/playkit__engine_final.md
 @@ -0,0 +1,106 @@
@@ -1610,7 +1619,7 @@ index 0000000..5b4c9b6
 +  (the decode step's files were made by the same command a minute before it started, from my own test of the
 +  lantern); the only change is the kit step at its end. Blender's exporter warns "more than one shader node tex image"
 +  for the joined pieces (as before).
-+- The gate: see the PROGRESS log's last entry for its table.
++- The gate (`GATE_JOBS=2 GATE_TMP=/tmp/kitgate_east bash tools/ci/gate.sh`, working-tree mode; the workflow had already snapshotted the tree as HEAD 9501276): all twelve steps green in 559 s (tree, snapshot, core 6 configs, mock, mock-selftest, setup, data, sim-check, sim-clips, solve, assets, toolchain).
 +
 +## Unverified until the PC round
 +Everything in the engine: the import into `Gen/Kit` and its log line, the glTF -> Unreal axes (one still proves it),
