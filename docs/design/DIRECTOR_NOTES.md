@@ -1918,3 +1918,38 @@ exit code. The red was false: the selftest kept its cases in one fixed folder un
 gate ran at the same minute and wiped them (alone, in a folder of its own: 52 of 52). The kit commit gives the
 selftest a folder per run. **Rule from now on: a merge command tests `LAB_EXIT`, `MOCK_EXIT` and `GATE_EXIT`
 itself and does nothing unless all three are zero; and a red is read before it is explained.**
+
+## 60. PC round Kit: the iron stands in the game; the wall is hidden by the lab's own blocks; the owner's found model and the staff with a clock (2026-11-29)
+
+**Round Kit** (`docs/handoff/pc_runs/2026-11-29/feel_lab_roundKit/REPORT.md`; I looked at `Kit_start_1.jpg` and
+`kit_60.jpg`). The headless import works (`run_blocking()`: 50 imported, 0 failed, 53 s, no window); the build is
+clean, `st_lab_body.cpp` included, under MSVC; 134 of 134 pieces are drawn as meshes; the axes are right; a lit
+lantern shows its flame inside a dark iron frame and there is no white box left; the lamps light the iron and the
+slabs; sparks are streaks; a missing mesh falls back to its pale shape; four records replay to their digests; the
+frame rate is 101.5 as the median of three starts (118.1 in round O: 14 % lower, far above what the game needs).
+For the first time the play line is a place: cast-iron lamps on worn slabs in front of the lit street.
+**One defect, no zip:** the wall under the lane is a flat dark face with a few lit stones on it. My reading: the lab
+still draws the lane's blocks, and their front face hides the wall tiles except for the stones that stick out; the
+drafts paint in painter's order and stage 1's renders had no blocks, so no picture made here could show it; the
+pass's engineer had named the risk and nobody acted on it, I included. **Lesson: where two things overlap in depth
+a draft without a depth order does not stand for the engine; the drafts get one, and the suite gets a test.** Also
+seen: the lab's polish marks are pale squares beside the lanterns; they are to be small brass glints on the metal.
+A repair runs in `/home/user/wt/east`; then a short round Kit2 and the owner's zip.
+
+**The owner's found model.** He sent two files; the first by mistake (dropped; its copies are deleted). The second
+is a statue made by the same generator: a woman in brass and leather, a long sea-green coat, long wavy hair, a
+diving helmet under her arm; 284,000 triangles, textured, no skeleton, one arm welded to the helmet and the body,
+hair and coat welded; where it came from and its licence are not known (I asked him for the page). His wish: "put
+this one in the game; the thing she carries could be a clock, or a staff, a staff with a clock."
+1. **The staff with a clock is adopted, whatever figure he chooses.** It is the game's mechanic in her hand: her
+   pole keeps the hour of the flame it carries (`docs/design/MECHANIC.md`); the clock at its head has a blank dial
+   and the game draws its hands at that hour; a small lantern cage sits above it.
+2. **His file is neither a game asset nor an input to the generator.** It cannot be rigged and its provenance is
+   unknown; nothing of it is in the repository. We ask for our own figure in that spirit, in an A-pose with empty
+   hands, and for the staff as a piece of its own: `docs/design/character/lale_r3b_gen.json`, brief
+   `docs/handoff/briefs/lale_round3b_pc.md`, 10 calls at the very most, waiting for his typed word.
+3. **The tone.** Brass and leather on her turn the world a degree toward clockwork. That is his taste and it has
+   a root in the game (time, a stopped clock tower, lamps that keep their hour); the town's own iron and brass
+   will carry it. `DIRECTION_V2.md` gets an addendum once he has chosen his figure.
+4. **The limit.** The figure he found shows the neckline he accepts; the new prompt keeps a blouse with an open
+   collar under the corset, and I told him so, so that he can ask for more or less.

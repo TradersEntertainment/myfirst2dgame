@@ -909,6 +909,22 @@ mechanical stages (lint fixes, format conversion, manifest work); never run two 
   small (`docs/handoff/briefs/feel_lab_passP_hang_or_bounce.md`): hang or bounce after a hit in the air as a
   blind choice on keys 6 and 7 for the owner's hand (§52 ruling 4). The machine has 4 cores: two passes at once
   at most, each told to use 2 jobs.
+- **29 Nov, about 17:30 UTC: PC ROUND KIT IS IN (iron good, the wall hidden by the lab's blocks, NO zip); THE
+  OWNER SENT A FOUND MODEL AND ASKED FOR A STAFF WITH A CLOCK** (`DIRECTOR_NOTES.md` §60). The owner's zip stays
+  `Gundondu_0.1.0_978e0bf.zip`. **Running in `/home/user/wt/east` (reset to `2bd5a01`; base in
+  `/home/user/wt/.kit3_base`; backup `backup3.sh 1 11 east KitFix .kit3_base`): one engineer on the ground's
+  repair** (covered blocks not drawn, tiles on the rule's surface, a depth order in the drafts and a test, brass
+  glints for the strike marks, the join at x 52.4, PC brief `feel_lab_pc_roundKit2.md`, progress
+  `docs/handoff/reports/playkit__ground_fix_PROGRESS.md`). When it returns: look at its frames
+  (`previews/feel_lab/kit_engine/`), one clean commit, lab tests + mock + `gate.sh --head`, **merge only on three
+  zero exit codes**, push, send round Kit2 to the second helper with a waiter. **The heroine:** the owner did not
+  pick among round 3's four; he sent `steampunk_woman_3d_model.glb` (a statue, unriggable, licence unknown; copies
+  only in the session's scratchpad, never in git) and wants that look and a staff with a clock. Prepared and
+  pushed: round 3b (`docs/design/character/lale_r3b_gen.json`: `r3_e` our own figure in that spirit, `r3_staff`;
+  brief `docs/handoff/briefs/lale_round3b_pc.md`; 10 calls at most). The first helper was told and asks him for:
+  "Lale 3b turu (pirinç ve deri figür ile saatli asa) için en fazla 10 Tripo çağrısına onay veriyorum." He was
+  also asked for the page he downloaded the model from. Signals: `pipeline/_explore/lale_round3/r3_e/`,
+  `previews/character/lale_r3e.jpg`; round 3's rigs and sheet may still arrive (a waiter watches).
 - **29 Nov, about 16:50 UTC: THE KIT IS MERGED (`e8d7997`, gate green) AND PC ROUND KIT IS WITH THE SECOND
   HELPER; THE OWNER APPROVED ROUND 3 AND FOUR FIGURES CAME BACK** (`DIRECTOR_NOTES.md` §59). Waiters here: round
   Kit's `docs/handoff/pc_runs/<date>/feel_lab_roundKit/REPORT.md`; the first rigged figure or the helper's sheet
