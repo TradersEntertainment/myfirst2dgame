@@ -1,8 +1,12 @@
-"""figure.py - which body the study wears, in ONE place.
+"""figure.py - which body the game wears, in ONE place.
 
-The stand-in is round 2's lale_r2_h1 (the director's pick of round 2: single-breasted coat, the knot, ~40 deg arms).
-When the "ters lale" figure comes back from the owner's PC, change SOURCE (and HEIGHT if her stature differs);
-nothing else in pipeline/body names a file of a figure.
+The test body is round 2's lale_r2_h1 (the owner rejected her as the heroine on 2026-11-29; she stays the body every
+tool is tested on). A NEW FIGURE: set SOURCE to its rigged GLB and TAG to a short name (HEIGHT if her stature
+differs) - or pass --source / --tag to the scripts - and follow the recipe at the end of
+docs/handoff/reports/body__stage1_PROGRESS.md. Nothing else in pipeline/body names a file of a figure.
+Everything a figure has is derived from SOURCE by code: her rest file REST (pipeline/body/rest_<TAG>.json: her
+bones, her measures for the lab, her skirt's and braid's bones when she has them), her rigged body for the engine
+(pipeline/body/out/<TAG>/), her sprites (WORK).
 """
 import os
 import subprocess
@@ -10,11 +14,22 @@ import subprocess
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 SOURCE = os.path.join(REPO, 'pipeline', '_explore', 'lale_round2', 'lale_r2_h1', 'rigged.glb')
+TAG = 'h1'
 HEIGHT = 1.66          # metres, the stature of LALE.md (the generator normalises to a 1-unit box)
 WORK = os.environ.get('BODY_WORK', '/tmp/sunturn_body_work')
 DUMP_TOOL = os.environ.get('BODY_DUMP', '/tmp/sunturn_body_build/body_dump')
 RECORD = os.path.join(REPO, 'Sunturn', 'Content', 'Sunturn', 'Data', 'feel_playthrough_breath_replay.txt')
 PY = '/opt/sunturn/venv/bin/python'
+FEEL_TOOL = os.path.join(REPO, 'native', 'demo', 'build', 'gcc20', 'feel_tool')
+OUT = os.path.join(HERE, 'out')
+
+
+def rest_path(tag=None):
+    """The figure's rest file: the one file Blender, the lab's measures and the game's solve read."""
+    return os.path.join(HERE, 'rest_%s.json' % (tag or TAG))
+
+
+REST = rest_path()
 
 
 def decoded_source(src=None):

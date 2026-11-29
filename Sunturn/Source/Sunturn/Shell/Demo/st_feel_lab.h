@@ -770,6 +770,9 @@ public:
     bool breath_camera() const { return breath_camera_; }
     const BreathShow& breath_show() const { return show_; }
     const LabFigure& figure() const { return figure_; }   // the living body's skeleton, feet and chains (tests, tools)
+    // Body stage 1: the living body takes a figure's measures (st_lab_body.h reads them from the figure's rest file);
+    // presentation only, no digest moves. The figure starts again from her state on the next step.
+    void set_figure_measures(const FigureMeasures& m) { figure_.set_measures(m); }
     const LabCameraView& camera() const { return camera_; }
     const LabMeasures& measures() const { return measures_; }
     std::uint32_t steps() const { return steps_; }

@@ -48,6 +48,9 @@ FEEL_REPLAY_BREATH := $(DATA)/feel_playthrough_breath_replay.txt
 BACKDROP := $(REPO)/pipeline/backdrop/gurup/backdrop.json
 # pass S: the strip's front faces as the street's wall (cozykit/strip.py made the bkd_serit_* cards and this list)
 STRIP_CARDS := $(REPO)/pipeline/backdrop/serit/lab_cards.json
+# body stage 1: the test body's rest file (its bones, the measures the lab takes) and the solve's reference poses
+BODY_REST := $(REPO)/pipeline/body/rest_h1.json
+BODY_POSES := $(REPO)/pipeline/body/test_poses.json
 
 DEMO_SRC := $(sort $(wildcard $(DEMO_DIR)/*.cpp))
 CORE_SRC := $(CORE_DIR)/st_math.cpp $(CORE_DIR)/st_str.cpp $(CORE_DIR)/st_json.cpp \
@@ -121,12 +124,16 @@ $(BUILD)/$(1)/feel_b_tests: $$($(1)_OBJ) $(BUILD)/$(1)/tools/test_feel_b.o $(BUI
 	@echo "  LD  [$(1)] feel_b_tests"
 	@$$($(1)_CXX) $$($(1)_FLAGS) $$^ $$($(1)_LDFLAGS) -o $$@
 
-$(BUILD)/$(1)/feel_tool: $$($(1)_OBJ) $(BUILD)/$(1)/tools/feel_tool.o $(BUILD)/$(1)/tools/feel_script.o $(BUILD)/$(1)/tools/feel_script_b.o
+$(BUILD)/$(1)/body_tests: $$($(1)_OBJ) $(BUILD)/$(1)/tools/test_body.o
+	@echo "  LD  [$(1)] body_tests"
+	@$$($(1)_CXX) $$($(1)_FLAGS) $$^ $$($(1)_LDFLAGS) -o $$@
+
+$(BUILD)/$(1)/feel_tool: $$($(1)_OBJ) $(BUILD)/$(1)/tools/feel_tool.o $(BUILD)/$(1)/tools/feel_tool_body.o $(BUILD)/$(1)/tools/feel_script.o $(BUILD)/$(1)/tools/feel_script_b.o
 	@echo "  LD  [$(1)] feel_tool"
 	@$$($(1)_CXX) $$($(1)_FLAGS) $$^ $$($(1)_LDFLAGS) -o $$@
 
 run-$(1): $(BUILD)/$(1)/demo_tests $(BUILD)/$(1)/demo_tool $(BUILD)/$(1)/replay_tests $(BUILD)/$(1)/rumble_tests \
-          $(BUILD)/$(1)/feel_tests $(BUILD)/$(1)/feel_tool $(BUILD)/$(1)/feel_b_tests
+          $(BUILD)/$(1)/feel_tests $(BUILD)/$(1)/feel_tool $(BUILD)/$(1)/feel_b_tests $(BUILD)/$(1)/body_tests
 	@$(BUILD)/$(1)/demo_tests --data $(DATA) > $(BUILD)/$(1)/test.log 2>&1 || \
 	  (cat $(BUILD)/$(1)/test.log; echo "*** demo tests FAILED in configuration $(1)"; exit 1)
 	@tail -n 1 $(BUILD)/$(1)/test.log | sed 's/^/        [$(1)] /'
@@ -242,17 +249,29 @@ run-$(1): $(BUILD)/$(1)/demo_tests $(BUILD)/$(1)/demo_tool $(BUILD)/$(1)/replay_
 	@cat $(BUILD)/$(1)/figure_measures.txt $(BUILD)/$(1)/figure_measures_off.txt | awk -f pops_ceiling.awk || \
 	  (echo "*** pass N: her single-step pops over 6 cm rose above their ceilings in configuration $(1) (pops_ceiling.awk)"; exit 1)
 	@echo "        [$(1)] pass N: single-step pops over 6 cm at or under their ceilings in A, B, goal and the showpiece, breath style on and off (pops_ceiling.awk)"
+	@$(BUILD)/$(1)/body_tests --data $(DATA) --rest $(BODY_REST) --poses $(BODY_POSES) > $(BUILD)/$(1)/body_test.log 2>&1 || \
+	  (cat $(BUILD)/$(1)/body_test.log; echo "*** body stage 1 tests FAILED in configuration $(1)"; exit 1)
+	@tail -n 1 $(BUILD)/$(1)/body_test.log | sed 's/^/        [$(1)] /'
+	@for bs in on off; do \
+	  $(BUILD)/$(1)/feel_tool figure-measures --data $(DATA) $(FEEL_REPLAY) $(FEEL_REPLAY_B) $(FEEL_REPLAY_GOAL) $(FEEL_REPLAY_BREATH) --breath-style $$$$bs \
+	    --body $(BODY_REST) > $(BUILD)/$(1)/figure_measures_body_$$$$bs.txt 2>&1 || \
+	    { cat $(BUILD)/$(1)/figure_measures_body_$$$$bs.txt; echo "*** body stage 1: a record did not replay with her measures (breath style $$$$bs) in configuration $(1)"; exit 1; }; \
+	  grep -q "687493cdf1204f21" $(BUILD)/$(1)/figure_measures_body_$$$$bs.txt && grep -q "e8476e68a6db4556" $(BUILD)/$(1)/figure_measures_body_$$$$bs.txt && grep -q "34c1bfed92fb8254" $(BUILD)/$(1)/figure_measures_body_$$$$bs.txt && grep -q "8425b391d40eb753" $(BUILD)/$(1)/figure_measures_body_$$$$bs.txt || \
+	    { echo "*** body stage 1: a record's digest moved with her measures in the lab (breath style $$$$bs) in configuration $(1)"; exit 1; }; \
+	done
+	@echo "        [$(1)] body stage 1: with her measures in the lab (pipeline/body/rest_h1.json) the four records replay to the same four digests, breath style on and off"
 
 -include $$($(1)_OBJ:.o=.d) $(BUILD)/$(1)/tools/test_demo.d $(BUILD)/$(1)/tools/demo_tool.d \
          $(BUILD)/$(1)/tools/demo_script.d $(BUILD)/$(1)/tools/test_replay.d $(BUILD)/$(1)/tools/test_rumble_page.d \
          $(BUILD)/$(1)/tools/test_feel_lab.d $(BUILD)/$(1)/tools/feel_script.d $(BUILD)/$(1)/tools/feel_tool.d \
-         $(BUILD)/$(1)/tools/feel_script_b.d $(BUILD)/$(1)/tools/test_feel_b.d
+         $(BUILD)/$(1)/tools/feel_script_b.d $(BUILD)/$(1)/tools/test_feel_b.d \
+         $(BUILD)/$(1)/tools/test_body.d $(BUILD)/$(1)/tools/feel_tool_body.d
 endef
 
 $(foreach c,$(CONFIGS),$(eval $(call CONFIG_RULES,$(c))))
 
 all: $(foreach c,$(CONFIGS),$(BUILD)/$(c)/demo_tests $(BUILD)/$(c)/demo_tool $(BUILD)/$(c)/replay_tests $(BUILD)/$(c)/rumble_tests \
-     $(BUILD)/$(c)/feel_tests $(BUILD)/$(c)/feel_tool $(BUILD)/$(c)/feel_b_tests)
+     $(BUILD)/$(c)/feel_tests $(BUILD)/$(c)/feel_tool $(BUILD)/$(c)/feel_b_tests $(BUILD)/$(c)/body_tests)
 
 lint:
 	@python3 $(REPO)/native/lint_core.py $(DEMO_DIR)

@@ -1,8 +1,39 @@
+diff --git a/Sunturn/Content/Python/sunturn_setup/__init__.py b/Sunturn/Content/Python/sunturn_setup/__init__.py
+index 0d9e7d7..485f251 100644
+--- a/Sunturn/Content/Python/sunturn_setup/__init__.py
++++ b/Sunturn/Content/Python/sunturn_setup/__init__.py
+@@ -10,6 +10,13 @@ In the Unreal Editor's Python console (Output Log -> "Python"):
+ 
+ The work happens over the next editor ticks; the log is
+ <Project>/Saved/Logs/SunturnSetup.log. See docs/SETUP_SCRIPT.md.
++
++With no editor window (the commandlet never ticks, so run() would only write its
++header there), the same import start to end in one call:
++
++    UnrealEditor-Cmd.exe "<project>/Sunturn.uproject" -run=pythonscript -script="import sunturn_setup; sunturn_setup.run_blocking()"
++
++Its log ends with "SunturnSetup: blocking run done, N imported, M failed".
+ """
+ from __future__ import annotations
+ 
+@@ -22,6 +29,12 @@ def run(force=False):
+     return _runner.start(force=force)
+ 
+ 
++def run_blocking(force=False):
++    """The whole setup in one call, no tick callback (for -run=pythonscript, which never
++    ticks). Returns 0 when clean, else the number of failures and errors (-1: not started)."""
++    return _runner.run_blocking(force=force)
++
++
+ def status():
+     """Dict with phase, progress and errors of the current / last run."""
+     return _runner.status()
 diff --git a/Sunturn/Content/Python/sunturn_setup/cards.py b/Sunturn/Content/Python/sunturn_setup/cards.py
-index fc7d553..569b5e8 100644
+index fc7d553..3cb9ed1 100644
 --- a/Sunturn/Content/Python/sunturn_setup/cards.py
 +++ b/Sunturn/Content/Python/sunturn_setup/cards.py
-@@ -84,6 +84,24 @@ def after_import(asset_id, folder):
+@@ -84,6 +84,93 @@ def after_import(asset_id, folder):
                                           ", ".join(mats) or "?", config.BACKDROP_TEXTURE_COMPRESSION))
  
  
@@ -22,16 +53,85 @@ index fc7d553..569b5e8 100644
 +                                        path_of(parent) or "?"))
 +    LOG.info("kit piece %s: %d textures (%s), materials %s; lit (base colour, normal, metallic-roughness)"
 +             % (asset_id, len(tex), ", ".join(p.rsplit("/", 1)[-1] for p in tex) or "none", ", ".join(mats) or "?"))
++    _kit_data_textures(asset_id, tex)
++
++
++def _short(value):
++    """An enum or a value as its member name ("TextureCompressionSettings.TC_NORMALMAP" and
++    "<TextureCompressionSettings.TC_NORMALMAP: 1>" -> "TC_NORMALMAP")."""
++    text = to_str(value).strip().strip("<>").split(":", 1)[0] if value is not None else ""
++    return text.rsplit(".", 1)[-1] if text else "?"
++
++
++def _kit_data_textures(asset_id, tex):
++    """Stage 2: the normal and ORM pictures are data, not colour. Clears their sRGB (saved at once) and logs, per
++    texture, the compression, sRGB and green flip as read back, beside the wanted values (the PC helper confirms):
++
++        kit textures pk_post_full_a: NormalGL_... (compression TC_NORMALMAP, srgb False, flip_green True; wanted
++        TC_NORMALMAP, srgb False, flip_green True), ORM_... (...)
++    """
++    parts = []
++    for path in tex:
++        name = path.rsplit("/", 1)[-1].split(".", 1)[0]
++        want = None
++        for prefix, comp, flip in config.KIT_DATA_TEXTURES:
++            if name.startswith(prefix):
++                want = (comp, flip)
++        if want is None:
++            continue
++        t = load(path)
++        if t is None:
++            parts.append("%s (not loadable)" % name)
++            continue
++        changed = ""
++        if getp(t, "srgb", default=None, quiet=True) is not False:
++            if setp(t, "srgb", False, quiet=True):
++                changed = " (srgb set False)"
++                try:
++                    unreal.EditorAssetLibrary.save_loaded_asset(t, False)
++                except Exception as exc:
++                    LOG.warn("save_loaded_asset(%s) failed: %s" % (path, exc))
++            else:
++                changed = " (srgb could not be set)"
++        parts.append("%s (compression %s, srgb %s, flip_green %s%s; wanted %s, srgb False, flip_green %s)" % (
++            name, _short(getp(t, "compression_settings", default=None, quiet=True)),
++            _short(getp(t, "srgb", default=None, quiet=True)),
++            _short(getp(t, "flip_green_channel", default=None, quiet=True)), changed, want[0], want[1]))
++    LOG.info("kit textures %s: %s" % (asset_id, ", ".join(parts) or "no normal or ORM texture"))
++
++
++def set_kit_normal_flip(flip):
++    """The kit's normal-map fallback (PC helper, editor's Python console, no new build): if a close still shows the
++    stone and the iron lit from below, the green channel of the GL normal maps is the wrong way round:
++
++        import sunturn_setup.cards as c; c.set_kit_normal_flip(True)    # or False, to undo
++
++    Sets flip_green_channel on every NormalGL_ texture under KIT_ROOT, saves it. Returns the number changed."""
++    done = 0
++    for a in assets_in(config.KIT_ROOT, recursive=True, rescan=True):
++        if a["class"] != TEXTURE_CLASS or not a["asset_name"].startswith(config.KIT_DATA_TEXTURES[0][0]):
++            continue
++        t = load(a["object_path"])
++        if t is None or not setp(t, "flip_green_channel", bool(flip)):
++            LOG.error("kit texture %s: flip_green_channel not set" % a["object_path"])
++            continue
++        try:
++            unreal.EditorAssetLibrary.save_loaded_asset(t, False)
++        except Exception as exc:
++            LOG.warn("save_loaded_asset(%s) failed: %s" % (a["object_path"], exc))
++        done += 1
++    LOG.info("kit normal maps: %d set to flip_green_channel %s" % (done, bool(flip)))
++    return done
 +
 +
  def _card_material():
      path = "%s/M_Sunturn_Card.M_Sunturn_Card" % config.MATERIALS_ROOT
      mat = load(path) if asset_exists(path) else None
 diff --git a/Sunturn/Content/Python/sunturn_setup/config.py b/Sunturn/Content/Python/sunturn_setup/config.py
-index 0203ee1..d7e56ed 100644
+index 0203ee1..22dea4b 100644
 --- a/Sunturn/Content/Python/sunturn_setup/config.py
 +++ b/Sunturn/Content/Python/sunturn_setup/config.py
-@@ -36,8 +36,18 @@ CARD_DEFAULT_TEXTURE = "/Engine/EngineResources/DefaultTexture.DefaultTexture"
+@@ -36,8 +36,24 @@ CARD_DEFAULT_TEXTURE = "/Engine/EngineResources/DefaultTexture.DefaultTexture"
  
  
  
@@ -41,6 +141,12 @@ index 0203ee1..d7e56ed 100644
 +# zip carries it. Its materials are the glTF importer's own (lit: base colour, normal, metallic-roughness).
 +KIT_ROOT = GEN_ROOT + "/Kit"
 +KIT_SETS = ("kit",)                       # SourceAssets/meshes/<set>/ folders whose meshes are kit pieces
++# The kit's data textures, by the glTF image name's prefix: (prefix, wanted compression, wanted flip of the green
++# channel). Both are linear data, so the setup clears their sRGB; compression and the flip are read and logged against
++# these wanted values for the PC helper to confirm (the compression enum is not in the facts; the flip is the
++# translator's to make, since a GL normal map flipped twice is as wrong as one not flipped). glTF normal maps are
++# OpenGL (+Y up); Unreal reads DirectX, so the wanted flip is True.
++KIT_DATA_TEXTURES = (("NormalGL_", "TC_NORMALMAP", True), ("ORM_", "TC_MASKS", False))
 +
 +
  def mesh_root_for(category):
@@ -50,8 +156,21 @@ index 0203ee1..d7e56ed 100644
      return BACKDROP_ROOT if category in BACKDROP_SETS else MESH_ROOT
  
  
+@@ -94,6 +110,12 @@ OGG_FAIL_STREAK = 2
+ # the mesh, its materials and textures in several steps).
+ STABLE_POLLS = 2
+ 
++# Blocking run (runner.run_blocking, the commandlet path that never ticks): the pause
++# between two polls of a waiting import (it is also the "tick delta" the timeouts add
++# up), and a guard against a phase that never ends (about 14 hours of polling).
++BLOCKING_POLL_S = 0.05
++BLOCKING_MAX_STEPS = 1000000
++
+ # Mesh import strategies in the order they are tried (names defined in importer.py).
+ MESH_STRATEGIES = ("assettools_default", "assettools_override", "interchange_async")
+ AUDIO_STRATEGIES = ("soundfactory", "assettools_default")
 diff --git a/Sunturn/Content/Python/sunturn_setup/importer.py b/Sunturn/Content/Python/sunturn_setup/importer.py
-index dcea775..6315785 100644
+index dcea775..16e79aa 100644
 --- a/Sunturn/Content/Python/sunturn_setup/importer.py
 +++ b/Sunturn/Content/Python/sunturn_setup/importer.py
 @@ -402,7 +402,7 @@ class MeshJob(_Job):
@@ -63,7 +182,16 @@ index dcea775..6315785 100644
          self.before = set()
          self.replace_mode = False
  
-@@ -504,6 +504,9 @@ class MeshJob(_Job):
+@@ -446,6 +446,8 @@ class MeshJob(_Job):
+         self.hints = run_task(task)
+ 
+     def start_interchange_async(self):
++        if getattr(self, "blocking", False):
++            raise ImportRefused("asynchronous import needs editor ticks (blocking run)")
+         self.sync = False
+         im = unreal.InterchangeManager.get_interchange_manager_scripted()
+         source = unreal.InterchangeManager.create_source_data(self.src.abs_path)
+@@ -504,6 +506,9 @@ class MeshJob(_Job):
          if self.src.category in config.BACKDROP_SETS:
              from . import cards
              cards.after_import(self.src.id, self.dest)
@@ -86,6 +214,464 @@ index dda8c66..cea7e97 100644
          if not isinstance(p, str) or not any(p.startswith(r + "/" + mid + "/") for r in roots) or "." not in p:
              problems.append("meshes.%s.path bad: %r" % (mid, p))
          slots = e.get("slots")
+diff --git a/Sunturn/Content/Python/sunturn_setup/runner.py b/Sunturn/Content/Python/sunturn_setup/runner.py
+index 0e7694b..75fbe65 100644
+--- a/Sunturn/Content/Python/sunturn_setup/runner.py
++++ b/Sunturn/Content/Python/sunturn_setup/runner.py
+@@ -18,8 +18,16 @@ Phases (one or a few steps per editor tick, the editor stays responsive):
+   save           save everything under /Game/Sunturn/Gen, state + details files
+   finish         summary line, unregister the tick callback
+ 
+-Public: start(force=False), status(). Running again is always safe: unchanged
+-files are skipped, the manifest is rebuilt from what really exists.
++Public: start(force=False), run_blocking(force=False), status(). Running again is
++always safe: unchanged files are skipped, the manifest is rebuilt from what really exists.
++
++run_blocking (stage 2 of the play line, after PC round O): the same phases, driven
++start to end in ONE call by a loop instead of the editor's tick, for the command-line
++commandlet (UnrealEditor-Cmd.exe <project> -run=pythonscript -script="..."), which
++never ticks. Asynchronous strategies need ticks, so a blocking run skips them (the
++synchronous AssetTools strategies come first anyway). It ends with one fixed line:
++
++    SunturnSetup: blocking run done, N imported, M failed
+ """
+ from __future__ import annotations
+ 
+@@ -35,6 +43,8 @@ from .ueutil import asset_exists, asset_registry
+ # Wall clock used for the tick time budget and the progress lines (the tests
+ # replace it with a fake clock).
+ _now = time.monotonic
++# Pause between two polls of a waiting import in a blocking run (the tests replace it).
++_sleep = time.sleep
+ 
+ 
+ class _Progress(object):
+@@ -92,6 +102,7 @@ class Runner(object):
+         self.force = False
+         self.tick_no = 0
+         self.summary = ""
++        self.blocking = False
+         self._reset()
+ 
+     def _reset(self):
+@@ -122,7 +133,58 @@ class Runner(object):
+ 
+     # ------------------------------------------------------------------ API
+     def start(self, force=False):
+-        if self.handle is not None or self.phase not in ("idle", "done"):
++        if not self._begin(force, blocking=False):
++            return False
++        try:
++            self.handle = unreal.register_slate_post_tick_callback(self._tick)
++        except Exception as exc:
++            LOG.error("could not register tick callback: %s" % exc)
++            self.phase = "done"
++            return False
++        return True
++
++    def run_blocking(self, force=False):
++        """The whole setup in one call, no tick callback (the commandlet path).
++
++        Returns the number of failed imports plus setup errors (0 = clean), or -1 if it
++        did not start. The last log line is always
++        "SunturnSetup: blocking run done, N imported, M failed"."""
++        if not self._begin(force, blocking=True):
++            LOG.info("SunturnSetup: blocking run done, 0 imported, 0 failed (not started)")
++            return -1
++        LOG.info("blocking run: no editor tick; every phase runs in this call (asynchronous imports skipped)")
++        try:
++            reg = asset_registry()
++            if bool(reg.is_loading_assets()):
++                LOG.info("waiting for the asset registry (wait_for_completion)...")
++                reg.wait_for_completion()
++        except Exception as exc:
++            LOG.warn("asset registry wait failed (%s); continuing" % exc)
++        steps = 0
++        while self.phase != "done" and steps < config.BLOCKING_MAX_STEPS:
++            steps += 1
++            waiting = bool(self.queue) and self.phase == "import" and self.queue[0].phase == "wait"
++            if waiting:
++                _sleep(config.BLOCKING_POLL_S)
++            self._tick(config.BLOCKING_POLL_S)
++        if self.phase != "done":
++            self.errors.append("blocking run stopped after %d steps in phase %s" % (steps, self.phase))
++            LOG.error(self.errors[-1])
++            self.queue = []
++            self.phase = "finish"
++            self._tick(0.0)
++        imported = sum(len(v) for v in self.fresh.values())
++        failed = sum(len(v) for v in self.failed.values())
++        self.blocking = False
++        line = "SunturnSetup: blocking run done, %d imported, %d failed" % (imported, failed)
++        if failed or self.errors:
++            LOG.warn(line + " (%d setup errors)" % len(self.errors))
++        else:
++            LOG.info(line)
++        return failed + len(self.errors)
++
++    def _begin(self, force, blocking):
++        if self.handle is not None or self.blocking or self.phase not in ("idle", "done"):
+             LOG.warn("setup already running (phase %s); not started again" % self.phase)
+             return False
+         if not _running_in_editor():
+@@ -140,19 +202,15 @@ class Runner(object):
+         for key in ("project_dir", "source_dir", "manifest_path", "state_path", "log_path"):
+             LOG.info("  %-13s %s" % (key, getattr(self.paths, key)))
+         importer.reset_caches()
++        self.blocking = bool(blocking)
+         self.phase = "wait_registry"
+-        try:
+-            self.handle = unreal.register_slate_post_tick_callback(self._tick)
+-        except Exception as exc:
+-            LOG.error("could not register tick callback: %s" % exc)
+-            self.phase = "done"
+-            return False
+         return True
+ 
+     def status(self):
+         return {
+             "phase": self.phase,
+-            "running": self.handle is not None,
++            "running": self.handle is not None or self.blocking,
++            "blocking": self.blocking,
+             "force": self.force,
+             "jobs_total": self.jobs_total,
+             "jobs_done": self.jobs_done,
+@@ -165,7 +223,7 @@ class Runner(object):
+     def _tick(self, delta_seconds):
+         # Imports can pump Slate and call us again from inside an import:
+         # the busy flag makes that re-entrant call a no-op.
+-        if self.busy or self.handle is None:
++        if self.busy or (self.handle is None and not self.blocking):
+             return
+         self.busy = True
+         self.tick_no += 1
+@@ -192,6 +250,9 @@ class Runner(object):
+         except Exception as exc:
+             LOG.warn("is_loading_assets failed (%s); continuing" % exc)
+             loading = False
++        if loading and self.blocking:
++            LOG.warn("asset registry still loading after wait_for_completion; continuing (blocking run)")
++            loading = False
+         if loading:
+             if not self.wait_logged:
+                 LOG.info("waiting for the asset registry to finish loading...")
+@@ -233,7 +294,9 @@ class Runner(object):
+             if f.kind == "audio":
+                 rec = self.state["files"].get(f.rel) or {}
+                 prev_path = rec.get("path") or (self.prev["audio"].get(f.id) or {}).get("path") or ""
+-            self.queue.append(importer.make_job(f, prev_path))
++            job = importer.make_job(f, prev_path)
++            job.blocking = self.blocking            # a blocking run skips the asynchronous strategy
++            self.queue.append(job)
+         self.jobs_total = len(self.queue)
+         if not self.queue:
+             LOG.info("nothing to import: everything is up to date")
+@@ -552,5 +615,10 @@ def start(force=False):
+     return RUNNER.start(force)
+ 
+ 
++def run_blocking(force=False):
++    """The whole setup in one call (the commandlet path, no editor tick)."""
++    return RUNNER.run_blocking(force)
++
++
+ def status():
+     return RUNNER.status()
+diff --git a/Sunturn/Content/Sunturn/Data/assets.json b/Sunturn/Content/Sunturn/Data/assets.json
+index 4f198da..9c2585f 100644
+--- a/Sunturn/Content/Sunturn/Data/assets.json
++++ b/Sunturn/Content/Sunturn/Data/assets.json
+@@ -103,6 +103,56 @@
+     "bkd_serit_34": {"bounds": [[0, 0, 0], [0, 0.256, 2.02]], "category": "backdrop", "layer": "close", "tris": 2, "materials": ["emit_card"], "sway": "none", "preview": "previews/assets/bkd/bkd_serit_34.jpg"},
+     "bkd_serit_35": {"bounds": [[0, 0, 0], [0, 0.356, 2.02]], "category": "backdrop", "layer": "close", "tris": 2, "materials": ["emit_card"], "sway": "none", "preview": "previews/assets/bkd/bkd_serit_35.jpg"},
+     "bkd_serit_36": {"bounds": [[0, 0, 0], [0, 4.16, 2.02]], "category": "backdrop", "layer": "close", "tris": 2, "materials": ["emit_card"], "sway": "none", "preview": "previews/assets/bkd/bkd_serit_36.jpg"},
+-    "bkd_serit_37": {"bounds": [[-14.25, 0, 0], [14.25, 1.16, 0]], "category": "backdrop", "layer": "close", "tris": 2, "materials": ["emit_card"], "sway": "none", "preview": "previews/assets/bkd/bkd_serit_37.jpg"}
++    "bkd_serit_37": {"bounds": [[-14.25, 0, 0], [14.25, 1.16, 0]], "category": "backdrop", "layer": "close", "tris": 2, "materials": ["emit_card"], "sway": "none", "preview": "previews/assets/bkd/bkd_serit_37.jpg"},
++    "pk_bell": {"bounds": [[-0.1622, -0.7361, -0.1642], [0.1621, 0.0056, 0.1639]], "category": "kit", "layer": "play", "tris": 5000, "materials": ["opaque_bronze"], "sway": "none", "preview": "previews/assets/kit/pk_bell.jpg"},
++    "pk_board_sign_1": {"bounds": [[-0.3012, -0.585, -0.0305], [0.3032, 0.0058, 0.0308]], "category": "kit", "layer": "play", "tris": 4999, "materials": ["opaque_sign"], "sway": "none", "preview": "previews/assets/kit/pk_board_sign_1.jpg"},
++    "pk_board_sign_2": {"bounds": [[-0.3012, -0.7826, -0.0299], [0.3032, 0.006, 0.0308]], "category": "kit", "layer": "play", "tris": 4999, "materials": ["opaque_sign"], "sway": "none", "preview": "previews/assets/kit/pk_board_sign_2.jpg"},
++    "pk_board_sign_3": {"bounds": [[-0.3012, -0.8826, -0.0299], [0.3032, 0.0063, 0.0308]], "category": "kit", "layer": "play", "tris": 5000, "materials": ["opaque_sign"], "sway": "none", "preview": "previews/assets/kit/pk_board_sign_3.jpg"},
++    "pk_board_sign_4": {"bounds": [[-0.3012, -0.685, -0.03], [0.3032, 0.0064, 0.0308]], "category": "kit", "layer": "play", "tris": 5000, "materials": ["opaque_sign"], "sway": "none", "preview": "previews/assets/kit/pk_board_sign_4.jpg"},
++    "pk_bollard_a": {"bounds": [[-0.1285, -0.0014, -0.1072], [0.1282, 0.6009, 0.1072]], "category": "kit", "layer": "play", "tris": 4999, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_bollard_a.jpg"},
++    "pk_bollard_b": {"bounds": [[-0.1185, -0.0014, -0.1183], [0.1186, 0.6009, 0.1068]], "category": "kit", "layer": "play", "tris": 4999, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_bollard_b.jpg"},
++    "pk_bollard_c": {"bounds": [[-0.1073, -0.0014, -0.1288], [0.1119, 0.6009, 0.1259]], "category": "kit", "layer": "play", "tris": 4999, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_bollard_c.jpg"},
++    "pk_door_lamp_a": {"bounds": [[-0.2782, 0, -0.2745], [0.6488, 2.5003, 0.2758]], "category": "kit", "layer": "play", "tris": 15000, "materials": ["opaque_iron", "opaque_lantern"], "sway": "none", "preview": "previews/assets/kit/pk_door_lamp_a.jpg"},
++    "pk_door_lamp_b": {"bounds": [[-0.6488, 0, -0.2782], [0.2745, 2.5003, 0.2696]], "category": "kit", "layer": "play", "tris": 15000, "materials": ["opaque_iron", "opaque_lantern"], "sway": "none", "preview": "previews/assets/kit/pk_door_lamp_b.jpg"},
++    "pk_gallows_bell": {"bounds": [[-0.6623, 0, -0.2759], [0.2781, 3.1151, 0.2747]], "category": "kit", "layer": "play", "tris": 15000, "materials": ["opaque_iron", "opaque_bracket"], "sway": "none", "preview": "previews/assets/kit/pk_gallows_bell.jpg"},
++    "pk_gallows_high_bell": {"bounds": [[-1.2623, 0, -0.2746], [0.2696, 5.8651, 0.2758]], "category": "kit", "layer": "play", "tris": 15000, "materials": ["opaque_iron", "opaque_bracket"], "sway": "none", "preview": "previews/assets/kit/pk_gallows_high_bell.jpg"},
++    "pk_gallows_lane_bell": {"bounds": [[-0.2747, 0, -0.2693], [0.6623, 3.0651, 0.2781]], "category": "kit", "layer": "play", "tris": 15000, "materials": ["opaque_iron", "opaque_bracket"], "sway": "none", "preview": "previews/assets/kit/pk_gallows_lane_bell.jpg"},
++    "pk_lantern_a": {"bounds": [[-0.1916, -0.4281, -0.1965], [0.1827, -0.0599, 0.2001]], "category": "kit", "layer": "play", "tris": 4999, "materials": ["opaque_iron"], "sway": "none", "preview": "previews/assets/kit/pk_lantern_a.jpg"},
++    "pk_lantern_b": {"bounds": [[-0.2001, -0.4281, -0.1916], [0.1965, -0.0599, 0.1827]], "category": "kit", "layer": "play", "tris": 4999, "materials": ["opaque_iron"], "sway": "none", "preview": "previews/assets/kit/pk_lantern_b.jpg"},
++    "pk_post_full_a": {"bounds": [[-0.3755, 0, -0.3788], [0.4773, 2.6, 0.3788]], "category": "kit", "layer": "play", "tris": 14999, "materials": ["opaque_iron", "opaque_bracket"], "sway": "none", "preview": "previews/assets/kit/pk_post_full_a.jpg"},
++    "pk_post_full_b": {"bounds": [[-0.3788, 0, -0.3755], [0.4698, 2.6, 0.3754]], "category": "kit", "layer": "play", "tris": 15000, "materials": ["opaque_iron", "opaque_sign"], "sway": "none", "preview": "previews/assets/kit/pk_post_full_b.jpg"},
++    "pk_post_full_c": {"bounds": [[-0.3752, 0, -0.3788], [0.4263, 2.6, 0.3788]], "category": "kit", "layer": "play", "tris": 15000, "materials": ["opaque_iron", "opaque_lantern"], "sway": "none", "preview": "previews/assets/kit/pk_post_full_c.jpg"},
++    "pk_post_plain_a": {"bounds": [[-0.3786, 0, -0.3755], [0.3788, 2.4705, 0.3755]], "category": "kit", "layer": "play", "tris": 14999, "materials": ["opaque_iron"], "sway": "none", "preview": "previews/assets/kit/pk_post_plain_a.jpg"},
++    "pk_post_plain_b": {"bounds": [[-0.3788, 0, -0.3755], [0.3786, 2.4705, 0.3754]], "category": "kit", "layer": "play", "tris": 15000, "materials": ["opaque_iron"], "sway": "none", "preview": "previews/assets/kit/pk_post_plain_b.jpg"},
++    "pk_signpost_pair_1_2": {"bounds": [[-1.0611, 0, -0.2691], [1.0611, 2.9591, 0.2781]], "category": "kit", "layer": "play", "tris": 14999, "materials": ["opaque_iron", "opaque_sign"], "sway": "none", "preview": "previews/assets/kit/pk_signpost_pair_1_2.jpg"},
++    "pk_signpost_sign_3": {"bounds": [[-0.2781, 0, -0.2744], [0.7114, 2.9591, 0.2759]], "category": "kit", "layer": "play", "tris": 14999, "materials": ["opaque_iron", "opaque_sign"], "sway": "none", "preview": "previews/assets/kit/pk_signpost_sign_3.jpg"},
++    "pk_signpost_sign_4": {"bounds": [[-0.7114, 0, -0.2744], [0.2693, 2.9591, 0.2759]], "category": "kit", "layer": "play", "tris": 14999, "materials": ["opaque_iron", "opaque_sign"], "sway": "none", "preview": "previews/assets/kit/pk_signpost_sign_4.jpg"},
++    "pk_top_step0_mx": {"bounds": [[-1.4016, -0.2577, -0.1301], [1.3813, 0.0784, 0.4123]], "category": "kit", "layer": "play", "tris": 1199, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_step0_mx.jpg"},
++    "pk_top_step1": {"bounds": [[-1.4343, -0.199, -0.1011], [1.4251, 0.0656, 0.4235]], "category": "kit", "layer": "play", "tris": 1190, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_step1.jpg"},
++    "pk_top_step1_mx": {"bounds": [[-1.4251, -0.199, -0.1011], [1.4343, 0.0656, 0.4235]], "category": "kit", "layer": "play", "tris": 1190, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_step1_mx.jpg"},
++    "pk_top_step2": {"bounds": [[-1.4353, -0.225, -0.1126], [1.4317, 0.0499, 0.3989]], "category": "kit", "layer": "play", "tris": 1137, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_step2.jpg"},
++    "pk_top_step2_mx": {"bounds": [[-1.4317, -0.225, -0.1126], [1.4353, 0.0499, 0.3989]], "category": "kit", "layer": "play", "tris": 1137, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_step2_mx.jpg"},
++    "pk_top_step3": {"bounds": [[-1.3905, -0.2024, -0.049], [1.3991, 0.0838, 0.3903]], "category": "kit", "layer": "play", "tris": 1096, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_step3.jpg"},
++    "pk_top_step3_en065": {"bounds": [[-1.3905, -0.1925, -0.049], [-0.65, 0.0656, 0.3823]], "category": "kit", "layer": "play", "tris": 326, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_step3_en065.jpg"},
++    "pk_top_step3_mx": {"bounds": [[-1.3991, -0.2024, -0.049], [1.3905, 0.0838, 0.3903]], "category": "kit", "layer": "play", "tris": 1096, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_step3_mx.jpg"},
++    "pk_top_tread0": {"bounds": [[-1.3813, -0.0738, -0.0567], [1.3896, 0.0784, 0.4123]], "category": "kit", "layer": "play", "tris": 473, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_tread0.jpg"},
++    "pk_top_tread0_mx": {"bounds": [[-1.3896, -0.0738, -0.0567], [1.3813, 0.0784, 0.4123]], "category": "kit", "layer": "play", "tris": 473, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_tread0_mx.jpg"},
++    "pk_top_tread0_mx_en065": {"bounds": [[-1.3896, -0.0738, 0.0154], [-0.65, 0.0784, 0.3739]], "category": "kit", "layer": "play", "tris": 143, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_tread0_mx_en065.jpg"},
++    "pk_top_tread1": {"bounds": [[-1.3846, -0.0794, -0.0191], [1.4251, 0.0656, 0.4235]], "category": "kit", "layer": "play", "tris": 551, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_tread1.jpg"},
++    "pk_top_tread1_mx": {"bounds": [[-1.4251, -0.0794, -0.0191], [1.3846, 0.0656, 0.4235]], "category": "kit", "layer": "play", "tris": 551, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_tread1_mx.jpg"},
++    "pk_top_tread2": {"bounds": [[-1.4135, -0.0633, -0.0624], [1.4317, 0.0499, 0.3989]], "category": "kit", "layer": "play", "tris": 504, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_tread2.jpg"},
++    "pk_top_tread2_mx": {"bounds": [[-1.4317, -0.0633, -0.0624], [1.4135, 0.0499, 0.3989]], "category": "kit", "layer": "play", "tris": 504, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_tread2_mx.jpg"},
++    "pk_top_tread2_mx_e070": {"bounds": [[-1.4317, -0.0633, -0.0624], [0.7, 0.0346, 0.39]], "category": "kit", "layer": "play", "tris": 424, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_tread2_mx_e070.jpg"},
++    "pk_top_tread2_mx_w000": {"bounds": [[0, -0.0633, -0.0624], [1.4135, 0.0499, 0.3989]], "category": "kit", "layer": "play", "tris": 284, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_tread2_mx_w000.jpg"},
++    "pk_top_tread2_w000": {"bounds": [[0, -0.0605, 0.0542], [1.4317, 0.0205, 0.39]], "category": "kit", "layer": "play", "tris": 248, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_tread2_w000.jpg"},
++    "pk_top_tread3": {"bounds": [[-1.3905, -0.0676, -0.0374], [1.3991, 0.0838, 0.3903]], "category": "kit", "layer": "play", "tris": 441, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_tread3.jpg"},
++    "pk_top_tread3_e070": {"bounds": [[-1.3905, -0.0676, -0.0374], [0.7, 0.0838, 0.3903]], "category": "kit", "layer": "play", "tris": 345, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_tread3_e070.jpg"},
++    "pk_top_tread3_en065": {"bounds": [[-1.3905, -0.0676, -0.0374], [-0.65, 0.0656, 0.3823]], "category": "kit", "layer": "play", "tris": 137, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_tread3_en065.jpg"},
++    "pk_top_tread3_mx": {"bounds": [[-1.3991, -0.0676, -0.0374], [1.3905, 0.0838, 0.3903]], "category": "kit", "layer": "play", "tris": 441, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_tread3_mx.jpg"},
++    "pk_top_tread3_mx_e070": {"bounds": [[-1.3991, -0.06, -0.0104], [0.7, 0.0838, 0.3903]], "category": "kit", "layer": "play", "tris": 353, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_tread3_mx_e070.jpg"},
++    "pk_top_tread3_w000": {"bounds": [[0, -0.06, -0.0104], [1.3991, 0.0378, 0.3903]], "category": "kit", "layer": "play", "tris": 213, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_tread3_w000.jpg"},
++    "pk_wall_garden_mx_en301": {"bounds": [[-4.8894, -1.2023, -0.1395], [-3.009, 1.2118, 0.5079]], "category": "kit", "layer": "play", "tris": 2411, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_wall_garden_mx_en301.jpg"},
++    "pk_wall_garden_mxy": {"bounds": [[-4.8894, -1.2545, -0.3282], [4.8075, 1.2039, 0.5079]], "category": "kit", "layer": "play", "tris": 12000, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_wall_garden_mxy.jpg"},
++    "pk_wall_garden_my": {"bounds": [[-4.8075, -1.2545, -0.3282], [4.8894, 1.2039, 0.5079]], "category": "kit", "layer": "play", "tris": 12000, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_wall_garden_my.jpg"}
+   }
+ }
+diff --git a/Sunturn/Content/Sunturn/Data/probe_feel.json b/Sunturn/Content/Sunturn/Data/probe_feel.json
+index 3a9eca5..996dc66 100644
+--- a/Sunturn/Content/Sunturn/Data/probe_feel.json
++++ b/Sunturn/Content/Sunturn/Data/probe_feel.json
+@@ -125,8 +125,6 @@
+     {"asset": "shape_cube", "pos": [72.7, -0.466, 0.2], "scale": [40.6, 0.01, 2], "tint": "#57554E"},
+     {"asset": "shape_cube", "pos": [103.3, -6, 0.2], "scale": [0.6, 10.3, 2], "tint": "#2E2A25"},
+     {"asset": "shape_cube", "pos": [103.3, 4.294, 0.2], "scale": [0.6, 0.01, 2], "tint": "#57554E"},
+-    {"asset": "shape_cylinder", "pos": [81.6, -0.46, 1.66], "scale": [0.12, 2.4, 0.12], "tint": "#CFC9BD"},
+-    {"asset": "shape_cylinder", "pos": [89.6, -0.46, 1.66], "scale": [0.12, 2.4, 0.12], "tint": "#CFC9BD"},
+     {"asset": "shape_cube", "pos": [98, -6, 0.2], "scale": [10, 5.54, 2], "tint": "#4B4741"},
+     {"asset": "shape_cube", "pos": [98, -0.466, 0.2], "scale": [10, 0.01, 2], "tint": "#57554E"},
+     {"asset": "shape_cube", "pos": [95.5, -0.46, 0.2], "scale": [4, 0.6, 2], "tint": "#4B4741"},
+@@ -136,77 +134,167 @@
+     {"asset": "shape_cube", "pos": [102.05, -0.46, 0.2], "scale": [1.9, 0.6, 2], "tint": "#4B4741"},
+     {"asset": "shape_cube", "pos": [102.05, 0.134, 0.2], "scale": [1.9, 0.01, 2], "tint": "#57554E"},
+     {"asset": "shape_cube", "pos": [51.9, -6, 0.9], "scale": [1, 5.54, 0.6], "tint": "#1C1B1A", "shadows": false},
+-    {"asset": "shape_cylinder", "pos": [54, -0.46, 0.35], "scale": [0.1, 2.48, 0.1], "tint": "#CFC9BD"},
+-    {"asset": "shape_cube", "pos": [54, 0.89, 0.35], "scale": [0.56, 0.05, 0.05], "tint": "#CFC9BD"},
+-    {"asset": "shape_cube", "pos": [54, 0.89, 0.35], "scale": [0.16, 0.1, 0.12], "tint": "#C8A050"},
+     {"asset": "shape_cube", "pos": [54, 0.88, 0.285], "scale": [0.12, 0.12, 0.01], "tint": "#F6E7BE"},
+-    {"asset": "shape_sphere", "pos": [54, 1.98, 0.35], "scale": [0.16, 0.16, 0.16], "tint": "#C8A050"},
+     {"asset": "shape_cube", "pos": [54, 2.01, 0.265], "scale": [0.12, 0.12, 0.01], "tint": "#F6E7BE"},
+-    {"asset": "shape_cube", "pos": [54.23, 1.6, 0.35], "scale": [0.5, 0.04, 0.04], "tint": "#CFC9BD"},
+-    {"asset": "shape_cube", "pos": [54.45, 1.59, 0.35], "scale": [0.14, 0.1, 0.12], "tint": "#C8A050"},
+     {"asset": "shape_cube", "pos": [54.45, 1.58, 0.285], "scale": [0.12, 0.12, 0.01], "tint": "#F6E7BE"},
+-    {"asset": "shape_cylinder", "pos": [56.15, -0.46, 0.35], "scale": [0.24, 0.54, 0.24], "tint": "#CFC9BD"},
+-    {"asset": "shape_cube", "pos": [56.15, 0.08, 0.35], "scale": [0.24, 0.06, 0.24], "tint": "#C8A050"},
+     {"asset": "shape_cube", "pos": [56.15, 0.135, 0.35], "scale": [0.12, 0.01, 0.12], "tint": "#F6E7BE"},
+-    {"asset": "shape_cylinder", "pos": [57.3, -0.46, 0.35], "scale": [0.1, 2.48, 0.1], "tint": "#CFC9BD"},
+-    {"asset": "shape_cube", "pos": [57.3, 0.89, 0.35], "scale": [0.56, 0.05, 0.05], "tint": "#CFC9BD"},
+-    {"asset": "shape_cube", "pos": [57.3, 0.89, 0.35], "scale": [0.16, 0.1, 0.12], "tint": "#C8A050"},
+     {"asset": "shape_cube", "pos": [57.3, 0.88, 0.285], "scale": [0.12, 0.12, 0.01], "tint": "#F6E7BE"},
+-    {"asset": "shape_sphere", "pos": [57.3, 1.98, 0.35], "scale": [0.16, 0.16, 0.16], "tint": "#C8A050"},
+     {"asset": "shape_cube", "pos": [57.3, 2.01, 0.265], "scale": [0.12, 0.12, 0.01], "tint": "#F6E7BE"},
+-    {"asset": "shape_cube", "pos": [57.53, 1.6, 0.35], "scale": [0.5, 0.04, 0.04], "tint": "#CFC9BD"},
+-    {"asset": "shape_cube", "pos": [57.75, 1.59, 0.35], "scale": [0.14, 0.1, 0.12], "tint": "#C8A050"},
+     {"asset": "shape_cube", "pos": [57.75, 1.58, 0.285], "scale": [0.12, 0.12, 0.01], "tint": "#F6E7BE"},
+-    {"asset": "shape_cylinder", "pos": [59.45, -0.46, 0.35], "scale": [0.24, 0.54, 0.24], "tint": "#CFC9BD"},
+-    {"asset": "shape_cube", "pos": [59.45, 0.08, 0.35], "scale": [0.24, 0.06, 0.24], "tint": "#C8A050"},
+     {"asset": "shape_cube", "pos": [59.45, 0.135, 0.35], "scale": [0.12, 0.01, 0.12], "tint": "#F6E7BE"},
+-    {"asset": "shape_cylinder", "pos": [60.6, -0.46, 0.35], "scale": [0.1, 2.48, 0.1], "tint": "#CFC9BD"},
+-    {"asset": "shape_cube", "pos": [60.6, 0.89, 0.35], "scale": [0.56, 0.05, 0.05], "tint": "#CFC9BD"},
+-    {"asset": "shape_cube", "pos": [60.6, 0.89, 0.35], "scale": [0.16, 0.1, 0.12], "tint": "#C8A050"},
+     {"asset": "shape_cube", "pos": [60.6, 0.88, 0.285], "scale": [0.12, 0.12, 0.01], "tint": "#F6E7BE"},
+-    {"asset": "shape_sphere", "pos": [60.6, 1.98, 0.35], "scale": [0.16, 0.16, 0.16], "tint": "#C8A050"},
+     {"asset": "shape_cube", "pos": [60.6, 2.01, 0.265], "scale": [0.12, 0.12, 0.01], "tint": "#F6E7BE"},
+-    {"asset": "shape_cube", "pos": [60.83, 1.6, 0.35], "scale": [0.5, 0.04, 0.04], "tint": "#CFC9BD"},
+-    {"asset": "shape_cube", "pos": [61.05, 1.59, 0.35], "scale": [0.14, 0.1, 0.12], "tint": "#C8A050"},
+     {"asset": "shape_cube", "pos": [61.05, 1.58, 0.285], "scale": [0.12, 0.12, 0.01], "tint": "#F6E7BE"},
+-    {"asset": "shape_cylinder", "pos": [62.9, -0.46, 0.35], "scale": [0.1, 3.01, 0.1], "tint": "#CFC9BD"},
+-    {"asset": "shape_cube", "pos": [62.57, 2.49, 0.35], "scale": [0.76, 0.05, 0.05], "tint": "#CFC9BD"},
+-    {"asset": "shape_cylinder", "pos": [63.9, -0.46, 0.35], "scale": [0.1, 2.48, 0.1], "tint": "#CFC9BD"},
+-    {"asset": "shape_cube", "pos": [63.9, 0.89, 0.35], "scale": [0.56, 0.05, 0.05], "tint": "#CFC9BD"},
+-    {"asset": "shape_cube", "pos": [63.9, 0.89, 0.35], "scale": [0.16, 0.1, 0.12], "tint": "#C8A050"},
+     {"asset": "shape_cube", "pos": [63.9, 0.88, 0.285], "scale": [0.12, 0.12, 0.01], "tint": "#F6E7BE"},
+-    {"asset": "shape_sphere", "pos": [63.9, 1.98, 0.35], "scale": [0.16, 0.16, 0.16], "tint": "#C8A050"},
+     {"asset": "shape_cube", "pos": [63.9, 2.01, 0.265], "scale": [0.12, 0.12, 0.01], "tint": "#F6E7BE"},
+-    {"asset": "shape_cube", "pos": [64.13, 1.6, 0.35], "scale": [0.5, 0.04, 0.04], "tint": "#CFC9BD"},
+-    {"asset": "shape_cube", "pos": [64.35, 1.59, 0.35], "scale": [0.14, 0.1, 0.12], "tint": "#C8A050"},
+     {"asset": "shape_cube", "pos": [64.35, 1.58, 0.285], "scale": [0.12, 0.12, 0.01], "tint": "#F6E7BE"},
+-    {"asset": "shape_cylinder", "pos": [66.05, -0.46, 0.35], "scale": [0.24, 0.54, 0.24], "tint": "#CFC9BD"},
+-    {"asset": "shape_cube", "pos": [66.05, 0.08, 0.35], "scale": [0.24, 0.06, 0.24], "tint": "#C8A050"},
+     {"asset": "shape_cube", "pos": [66.05, 0.135, 0.35], "scale": [0.12, 0.01, 0.12], "tint": "#F6E7BE"},
+-    {"asset": "shape_cylinder", "pos": [67.2, -0.46, 0.35], "scale": [0.1, 2.48, 0.1], "tint": "#CFC9BD"},
+-    {"asset": "shape_cube", "pos": [67.2, 0.89, 0.35], "scale": [0.56, 0.05, 0.05], "tint": "#CFC9BD"},
+-    {"asset": "shape_cube", "pos": [67.2, 0.89, 0.35], "scale": [0.16, 0.1, 0.12], "tint": "#C8A050"},
+     {"asset": "shape_cube", "pos": [67.2, 0.88, 0.285], "scale": [0.12, 0.12, 0.01], "tint": "#F6E7BE"},
+-    {"asset": "shape_cylinder", "pos": [69.35, -0.46, 0.35], "scale": [0.24, 0.54, 0.24], "tint": "#CFC9BD"},
+-    {"asset": "shape_cube", "pos": [69.35, 0.08, 0.35], "scale": [0.24, 0.06, 0.24], "tint": "#C8A050"},
+     {"asset": "shape_cube", "pos": [69.35, 0.135, 0.35], "scale": [0.12, 0.01, 0.12], "tint": "#F6E7BE"},
+-    {"asset": "shape_cylinder", "pos": [70.5, -0.46, 0.35], "scale": [0.1, 2.48, 0.1], "tint": "#CFC9BD"},
+-    {"asset": "shape_cube", "pos": [70.5, 0.89, 0.35], "scale": [0.56, 0.05, 0.05], "tint": "#CFC9BD"},
+-    {"asset": "shape_cube", "pos": [70.5, 0.89, 0.35], "scale": [0.16, 0.1, 0.12], "tint": "#C8A050"},
+     {"asset": "shape_cube", "pos": [70.5, 0.88, 0.285], "scale": [0.12, 0.12, 0.01], "tint": "#F6E7BE"},
+-    {"asset": "shape_cylinder", "pos": [71.2, -0.46, 0.35], "scale": [0.1, 5.76, 0.1], "tint": "#CFC9BD"},
+-    {"asset": "shape_cube", "pos": [70.54, 5.24, 0.35], "scale": [1.36, 0.05, 0.05], "tint": "#CFC9BD"},
+-    {"asset": "shape_cylinder", "pos": [76.8, -0.46, 0.35], "scale": [0.24, 0.54, 0.24], "tint": "#CFC9BD"},
+-    {"asset": "shape_cube", "pos": [76.8, 0.08, 0.35], "scale": [0.24, 0.06, 0.24], "tint": "#C8A050"},
+     {"asset": "shape_cube", "pos": [76.8, 0.135, 0.35], "scale": [0.12, 0.01, 0.12], "tint": "#F6E7BE"},
+-    {"asset": "shape_cylinder", "pos": [78.9, -0.46, 0.35], "scale": [0.24, 0.54, 0.24], "tint": "#CFC9BD"},
+-    {"asset": "shape_cube", "pos": [78.9, 0.08, 0.35], "scale": [0.24, 0.06, 0.24], "tint": "#C8A050"},
+-    {"asset": "shape_cube", "pos": [78.9, 0.135, 0.35], "scale": [0.12, 0.01, 0.12], "tint": "#F6E7BE"},
+-    {"asset": "shape_cylinder", "pos": [79.4, -0.46, 0.35], "scale": [0.1, 2.96, 0.1], "tint": "#CFC9BD"},
+-    {"asset": "shape_cube", "pos": [79.73, 2.44, 0.35], "scale": [0.76, 0.05, 0.05], "tint": "#CFC9BD"},
+-    {"asset": "shape_cylinder", "pos": [76.5, -0.46, 0.35], "scale": [0.1, 2.66, 0.1], "tint": "#CFC9BD"},
+-    {"asset": "shape_cube", "pos": [76.5, 2.14, 0.35], "scale": [8.9, 0.05, 0.05], "tint": "#CFC9BD"}
++    {"asset": "shape_cube", "pos": [78.9, 0.135, 0.35], "scale": [0.12, 0.01, 0.12], "tint": "#F6E7BE"}
+   ],
++  "kit": {
++    "about": "Stage 2 of the play line from generated pieces: every iron thing of zone 2 and the ground between x 52.4 and 93 as a generated piece (assets of the set kit, cozykit/kit.py, from pipeline/playkit/out/lab_kit.json). role post / lantern / bollard / bell / board: a moving part the lab draws at its strike point (point; its origin is the pivot, pos is its rest); gallows / sign_post / door_lamp / wall / top: a static at pos, scale 1, no rotation. stand_in: the lab's pale shapes drawn when the piece's mesh is not imported (never nothing). covers: the strip's cards hidden when every wall and top piece is imported. Presentation only.",
++    "covers": ["bkd_serit_16", "bkd_serit_26"],
++    "pieces": [
++      {"asset": "pk_post_full_c", "thing": "post_1", "role": "post", "pos": [54, -0.46, 0.35], "point": "post_1.bar", "stand_in": [{"asset": "shape_cylinder", "pos": [54, -0.46, 0.35], "scale": [0.1, 2.48, 0.1], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [54, 0.89, 0.35], "scale": [0.56, 0.05, 0.05], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [54, 0.89, 0.35], "scale": [0.16, 0.1, 0.12], "tint": "#C8A050"}, {"asset": "shape_sphere", "pos": [54, 1.98, 0.35], "scale": [0.16, 0.16, 0.16], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [54.23, 1.6, 0.35], "scale": [0.5, 0.04, 0.04], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [54.45, 1.59, 0.35], "scale": [0.14, 0.1, 0.12], "tint": "#C8A050"}]},
++      {"asset": "pk_lantern_b", "thing": "post_1", "role": "lantern", "pos": [54, 1.94, 0.35], "point": "post_1.port"},
++      {"asset": "pk_bollard_a", "thing": "bollard_1", "role": "bollard", "pos": [56.15, -0.46, 0.35], "point": "bollard_1.top", "stand_in": [{"asset": "shape_cylinder", "pos": [56.15, -0.46, 0.35], "scale": [0.24, 0.54, 0.24], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [56.15, 0.08, 0.35], "scale": [0.24, 0.06, 0.24], "tint": "#C8A050"}]},
++      {"asset": "pk_post_full_b", "thing": "post_2", "role": "post", "pos": [57.3, -0.46, 0.35], "point": "post_2.bar", "stand_in": [{"asset": "shape_cylinder", "pos": [57.3, -0.46, 0.35], "scale": [0.1, 2.48, 0.1], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [57.3, 0.89, 0.35], "scale": [0.56, 0.05, 0.05], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [57.3, 0.89, 0.35], "scale": [0.16, 0.1, 0.12], "tint": "#C8A050"}, {"asset": "shape_sphere", "pos": [57.3, 1.98, 0.35], "scale": [0.16, 0.16, 0.16], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [57.53, 1.6, 0.35], "scale": [0.5, 0.04, 0.04], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [57.75, 1.59, 0.35], "scale": [0.14, 0.1, 0.12], "tint": "#C8A050"}]},
++      {"asset": "pk_lantern_a", "thing": "post_2", "role": "lantern", "pos": [57.3, 1.94, 0.35], "point": "post_2.port"},
++      {"asset": "pk_bollard_b", "thing": "bollard_2", "role": "bollard", "pos": [59.45, -0.46, 0.35], "point": "bollard_2.top", "stand_in": [{"asset": "shape_cylinder", "pos": [59.45, -0.46, 0.35], "scale": [0.24, 0.54, 0.24], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [59.45, 0.08, 0.35], "scale": [0.24, 0.06, 0.24], "tint": "#C8A050"}]},
++      {"asset": "pk_post_full_a", "thing": "post_3", "role": "post", "pos": [60.6, -0.46, 0.35], "point": "post_3.bar", "stand_in": [{"asset": "shape_cylinder", "pos": [60.6, -0.46, 0.35], "scale": [0.1, 2.48, 0.1], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [60.6, 0.89, 0.35], "scale": [0.56, 0.05, 0.05], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [60.6, 0.89, 0.35], "scale": [0.16, 0.1, 0.12], "tint": "#C8A050"}, {"asset": "shape_sphere", "pos": [60.6, 1.98, 0.35], "scale": [0.16, 0.16, 0.16], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [60.83, 1.6, 0.35], "scale": [0.5, 0.04, 0.04], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [61.05, 1.59, 0.35], "scale": [0.14, 0.1, 0.12], "tint": "#C8A050"}]},
++      {"asset": "pk_lantern_b", "thing": "post_3", "role": "lantern", "pos": [60.6, 1.94, 0.35], "point": "post_3.port"},
++      {"asset": "pk_gallows_bell", "thing": "bell", "role": "gallows", "pos": [62.9, -0.46, 0.35], "stand_in": [{"asset": "shape_cylinder", "pos": [62.9, -0.46, 0.35], "scale": [0.1, 3.01, 0.1], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [62.57, 2.49, 0.35], "scale": [0.76, 0.05, 0.05], "tint": "#CFC9BD"}]},
++      {"asset": "pk_bell", "thing": "bell", "role": "bell", "pos": [62.3, 2.32, 0.35], "point": "bell.bell"},
++      {"asset": "pk_post_full_b", "thing": "post_4", "role": "post", "pos": [63.9, -0.46, 0.35], "point": "post_4.bar", "stand_in": [{"asset": "shape_cylinder", "pos": [63.9, -0.46, 0.35], "scale": [0.1, 2.48, 0.1], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [63.9, 0.89, 0.35], "scale": [0.56, 0.05, 0.05], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [63.9, 0.89, 0.35], "scale": [0.16, 0.1, 0.12], "tint": "#C8A050"}, {"asset": "shape_sphere", "pos": [63.9, 1.98, 0.35], "scale": [0.16, 0.16, 0.16], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [64.13, 1.6, 0.35], "scale": [0.5, 0.04, 0.04], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [64.35, 1.59, 0.35], "scale": [0.14, 0.1, 0.12], "tint": "#C8A050"}]},
++      {"asset": "pk_lantern_a", "thing": "post_4", "role": "lantern", "pos": [63.9, 1.94, 0.35], "point": "post_4.port"},
++      {"asset": "pk_bollard_c", "thing": "bollard_3", "role": "bollard", "pos": [66.05, -0.46, 0.35], "point": "bollard_3.top", "stand_in": [{"asset": "shape_cylinder", "pos": [66.05, -0.46, 0.35], "scale": [0.24, 0.54, 0.24], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [66.05, 0.08, 0.35], "scale": [0.24, 0.06, 0.24], "tint": "#C8A050"}]},
++      {"asset": "pk_post_plain_b", "thing": "post_5", "role": "post", "pos": [67.2, -0.46, 0.35], "point": "post_5.bar", "stand_in": [{"asset": "shape_cylinder", "pos": [67.2, -0.46, 0.35], "scale": [0.1, 2.48, 0.1], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [67.2, 0.89, 0.35], "scale": [0.56, 0.05, 0.05], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [67.2, 0.89, 0.35], "scale": [0.16, 0.1, 0.12], "tint": "#C8A050"}]},
++      {"asset": "pk_lantern_b", "thing": "post_5", "role": "lantern", "pos": [67.2, 1.94, 0.35], "point": "post_5.port"},
++      {"asset": "pk_bollard_b", "thing": "bollard_4", "role": "bollard", "pos": [69.35, -0.46, 0.35], "point": "bollard_4.top", "stand_in": [{"asset": "shape_cylinder", "pos": [69.35, -0.46, 0.35], "scale": [0.24, 0.54, 0.24], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [69.35, 0.08, 0.35], "scale": [0.24, 0.06, 0.24], "tint": "#C8A050"}]},
++      {"asset": "pk_post_plain_a", "thing": "post_6", "role": "post", "pos": [70.5, -0.46, 0.35], "point": "post_6.bar", "stand_in": [{"asset": "shape_cylinder", "pos": [70.5, -0.46, 0.35], "scale": [0.1, 2.48, 0.1], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [70.5, 0.89, 0.35], "scale": [0.56, 0.05, 0.05], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [70.5, 0.89, 0.35], "scale": [0.16, 0.1, 0.12], "tint": "#C8A050"}]},
++      {"asset": "pk_lantern_a", "thing": "post_6", "role": "lantern", "pos": [70.5, 1.94, 0.35], "point": "post_6.port"},
++      {"asset": "pk_gallows_high_bell", "thing": "high_bell", "role": "gallows", "pos": [71.2, -0.46, 0.35], "stand_in": [{"asset": "shape_cylinder", "pos": [71.2, -0.46, 0.35], "scale": [0.1, 5.76, 0.1], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [70.54, 5.24, 0.35], "scale": [1.36, 0.05, 0.05], "tint": "#CFC9BD"}]},
++      {"asset": "pk_bell", "thing": "high_bell", "role": "bell", "pos": [70, 5.07, 0.35], "point": "high_bell.bell"},
++      {"asset": "pk_signpost_pair_1_2", "thing": "sign_1", "role": "sign_post", "pos": [72.95, -0.46, 0.35], "stand_in": [{"asset": "shape_cylinder", "pos": [72.95, -0.46, 0.35], "scale": [0.1, 2.66, 0.1], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [72.95, 2.14, 0.35], "scale": [1.8, 0.05, 0.05], "tint": "#CFC9BD"}]},
++      {"asset": "pk_board_sign_1", "thing": "sign_1", "role": "board", "pos": [72.2, 2.14, 0.35], "point": "sign_1.sign"},
++      {"asset": "pk_board_sign_2", "thing": "sign_2", "role": "board", "pos": [73.7, 2.14, 0.35], "point": "sign_2.sign"},
++      {"asset": "pk_bollard_c", "thing": "bollard_5", "role": "bollard", "pos": [76.8, -0.46, 0.35], "point": "bollard_5.top", "stand_in": [{"asset": "shape_cylinder", "pos": [76.8, -0.46, 0.35], "scale": [0.24, 0.54, 0.24], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [76.8, 0.08, 0.35], "scale": [0.24, 0.06, 0.24], "tint": "#C8A050"}]},
++      {"asset": "pk_signpost_sign_3", "thing": "sign_3", "role": "sign_post", "pos": [77.5, -0.46, 0.35], "stand_in": [{"asset": "shape_cylinder", "pos": [77.5, -0.46, 0.35], "scale": [0.1, 2.66, 0.1], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [77.7, 2.14, 0.35], "scale": [0.7, 0.05, 0.05], "tint": "#CFC9BD"}]},
++      {"asset": "pk_board_sign_3", "thing": "sign_3", "role": "board", "pos": [77.9, 2.14, 0.35], "point": "sign_3.sign"},
++      {"asset": "pk_bollard_a", "thing": "bollard_6", "role": "bollard", "pos": [78.9, -0.46, 0.35], "point": "bollard_6.top", "stand_in": [{"asset": "shape_cylinder", "pos": [78.9, -0.46, 0.35], "scale": [0.24, 0.54, 0.24], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [78.9, 0.08, 0.35], "scale": [0.24, 0.06, 0.24], "tint": "#C8A050"}]},
++      {"asset": "pk_gallows_lane_bell", "thing": "lane_bell", "role": "gallows", "pos": [79.4, -0.46, 0.35], "stand_in": [{"asset": "shape_cylinder", "pos": [79.4, -0.46, 0.35], "scale": [0.1, 2.96, 0.1], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [79.73, 2.44, 0.35], "scale": [0.76, 0.05, 0.05], "tint": "#CFC9BD"}]},
++      {"asset": "pk_bell", "thing": "lane_bell", "role": "bell", "pos": [80, 2.27, 0.35], "point": "lane_bell.bell"},
++      {"asset": "pk_signpost_sign_4", "thing": "sign_4", "role": "sign_post", "pos": [81.2, -0.46, 0.35], "stand_in": [{"asset": "shape_cylinder", "pos": [81.2, -0.46, 0.35], "scale": [0.1, 2.66, 0.1], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [81, 2.14, 0.35], "scale": [0.7, 0.05, 0.05], "tint": "#CFC9BD"}]},
++      {"asset": "pk_board_sign_4", "thing": "sign_4", "role": "board", "pos": [80.8, 2.14, 0.35], "point": "sign_4.sign"},
++      {"asset": "pk_door_lamp_a", "thing": "door_lamp_0", "role": "door_lamp", "pos": [81.6, -0.46, 1.66], "stand_in": [{"asset": "shape_cylinder", "pos": [81.6, -0.46, 1.66], "scale": [0.12, 2.4, 0.12], "tint": "#CFC9BD", "shadows": false}]},
++      {"asset": "pk_door_lamp_b", "thing": "door_lamp_1", "role": "door_lamp", "pos": [89.6, -0.46, 1.66], "stand_in": [{"asset": "shape_cylinder", "pos": [89.6, -0.46, 1.66], "scale": [0.12, 2.4, 0.12], "tint": "#CFC9BD", "shadows": false}]},
++      {"asset": "pk_wall_garden_my", "thing": "ground", "role": "wall", "pos": [57.263, -1.83, -0.8]},
++      {"asset": "pk_wall_garden_mxy", "thing": "ground", "role": "wall", "pos": [66.95, -1.83, -0.8]},
++      {"asset": "pk_wall_garden_my", "thing": "ground", "role": "wall", "pos": [76.636, -1.83, -0.8]},
++      {"asset": "pk_wall_garden_mxy", "thing": "ground", "role": "wall", "pos": [86.323, -1.83, -0.8]},
++      {"asset": "pk_wall_garden_mx_en301", "thing": "ground", "role": "wall", "pos": [96.009, -1.83, -0.8]},
++      {"asset": "pk_top_step2_mx", "thing": "ground", "role": "top", "pos": [53.75, -0.46, -0.8]},
++      {"asset": "pk_top_step2", "thing": "ground", "role": "top", "pos": [56.41, -0.46, -0.8]},
++      {"asset": "pk_top_step1", "thing": "ground", "role": "top", "pos": [59.07, -0.46, -0.8]},
++      {"asset": "pk_top_step3_mx", "thing": "ground", "role": "top", "pos": [61.73, -0.46, -0.8]},
++      {"asset": "pk_top_step0_mx", "thing": "ground", "role": "top", "pos": [64.39, -0.46, -0.8]},
++      {"asset": "pk_top_step3", "thing": "ground", "role": "top", "pos": [67.05, -0.46, -0.8]},
++      {"asset": "pk_top_step3_mx", "thing": "ground", "role": "top", "pos": [69.71, -0.46, -0.8]},
++      {"asset": "pk_top_step2_mx", "thing": "ground", "role": "top", "pos": [72.37, -0.46, -0.8]},
++      {"asset": "pk_top_step2", "thing": "ground", "role": "top", "pos": [75.03, -0.46, -0.8]},
++      {"asset": "pk_top_step0_mx", "thing": "ground", "role": "top", "pos": [77.69, -0.46, -0.8]},
++      {"asset": "pk_top_step1", "thing": "ground", "role": "top", "pos": [80.35, -0.46, -0.8]},
++      {"asset": "pk_top_step2_mx", "thing": "ground", "role": "top", "pos": [83.01, -0.46, -0.8]},
++      {"asset": "pk_top_step3", "thing": "ground", "role": "top", "pos": [85.67, -0.46, -0.8]},
++      {"asset": "pk_top_step3_mx", "thing": "ground", "role": "top", "pos": [88.33, -0.46, -0.8]},
++      {"asset": "pk_top_step1_mx", "thing": "ground", "role": "top", "pos": [90.99, -0.46, -0.8]},
++      {"asset": "pk_top_step3_en065", "thing": "ground", "role": "top", "pos": [93.65, -0.46, -0.8]},
++      {"asset": "pk_top_tread2_w000", "thing": "ground", "role": "top", "pos": [52.4, -0.46, -0.46]},
++      {"asset": "pk_top_tread1", "thing": "ground", "role": "top", "pos": [55.06, -0.46, -0.46]},
++      {"asset": "pk_top_tread0_mx", "thing": "ground", "role": "top", "pos": [57.72, -0.46, -0.46]},
++      {"asset": "pk_top_tread2_mx", "thing": "ground", "role": "top", "pos": [60.38, -0.46, -0.46]},
++      {"asset": "pk_top_tread0", "thing": "ground", "role": "top", "pos": [63.04, -0.46, -0.46]},
++      {"asset": "pk_top_tread3_mx", "thing": "ground", "role": "top", "pos": [65.7, -0.46, -0.46]},
++      {"asset": "pk_top_tread2", "thing": "ground", "role": "top", "pos": [68.36, -0.46, -0.46]},
++      {"asset": "pk_top_tread2_mx", "thing": "ground", "role": "top", "pos": [71.02, -0.46, -0.46]},
++      {"asset": "pk_top_tread3", "thing": "ground", "role": "top", "pos": [73.68, -0.46, -0.46]},
++      {"asset": "pk_top_tread2_mx", "thing": "ground", "role": "top", "pos": [76.34, -0.46, -0.46]},
++      {"asset": "pk_top_tread1_mx", "thing": "ground", "role": "top", "pos": [79, -0.46, -0.46]},
++      {"asset": "pk_top_tread0", "thing": "ground", "role": "top", "pos": [81.66, -0.46, -0.46]},
++      {"asset": "pk_top_tread1_mx", "thing": "ground", "role": "top", "pos": [84.32, -0.46, -0.46]},
++      {"asset": "pk_top_tread0_mx", "thing": "ground", "role": "top", "pos": [86.98, -0.46, -0.46]},
++      {"asset": "pk_top_tread0", "thing": "ground", "role": "top", "pos": [89.64, -0.46, -0.46]},
++      {"asset": "pk_top_tread3_e070", "thing": "ground", "role": "top", "pos": [92.3, -0.46, -0.46]},
++      {"asset": "pk_top_tread2_mx", "thing": "ground", "role": "top", "pos": [53.75, -0.46, -0.12]},
++      {"asset": "pk_top_tread3", "thing": "ground", "role": "top", "pos": [56.41, -0.46, -0.12]},
++      {"asset": "pk_top_tread1_mx", "thing": "ground", "role": "top", "pos": [59.07, -0.46, -0.12]},
++      {"asset": "pk_top_tread1", "thing": "ground", "role": "top", "pos": [61.73, -0.46, -0.12]},
++      {"asset": "pk_top_tread3_mx", "thing": "ground", "role": "top", "pos": [64.39, -0.46, -0.12]},
++      {"asset": "pk_top_tread0_mx", "thing": "ground", "role": "top", "pos": [67.05, -0.46, -0.12]},
++      {"asset": "pk_top_tread3", "thing": "ground", "role": "top", "pos": [69.71, -0.46, -0.12]},
++      {"asset": "pk_top_tread1_mx", "thing": "ground", "role": "top", "pos": [72.37, -0.46, -0.12]},
++      {"asset": "pk_top_tread1", "thing": "ground", "role": "top", "pos": [75.03, -0.46, -0.12]},
++      {"asset": "pk_top_tread1_mx", "thing": "ground", "role": "top", "pos": [77.69, -0.46, -0.12]},
++      {"asset": "pk_top_tread3", "thing": "ground", "role": "top", "pos": [80.35, -0.46, -0.12]},
++      {"asset": "pk_top_tread2", "thing": "ground", "role": "top", "pos": [83.01, -0.46, -0.12]},
++      {"asset": "pk_top_tread0_mx", "thing": "ground", "role": "top", "pos": [85.67, -0.46, -0.12]},
++      {"asset": "pk_top_tread1", "thing": "ground", "role": "top", "pos": [88.33, -0.46, -0.12]},
++      {"asset": "pk_top_tread3", "thing": "ground", "role": "top", "pos": [90.99, -0.46, -0.12]},
++      {"asset": "pk_top_tread0_mx_en065", "thing": "ground", "role": "top", "pos": [93.65, -0.46, -0.12]},
++      {"asset": "pk_top_tread3_w000", "thing": "ground", "role": "top", "pos": [52.4, -0.46, 0.22]},
++      {"asset": "pk_top_tread2_mx", "thing": "ground", "role": "top", "pos": [55.06, -0.46, 0.22]},
++      {"asset": "pk_top_tread0_mx", "thing": "ground", "role": "top", "pos": [57.72, -0.46, 0.22]},
++      {"asset": "pk_top_tread0", "thing": "ground", "role": "top", "pos": [60.38, -0.46, 0.22]},
++      {"asset": "pk_top_tread1_mx", "thing": "ground", "role": "top", "pos": [63.04, -0.46, 0.22]},
++      {"asset": "pk_top_tread2_mx", "thing": "ground", "role": "top", "pos": [65.7, -0.46, 0.22]},
++      {"asset": "pk_top_tread1_mx", "thing": "ground", "role": "top", "pos": [68.36, -0.46, 0.22]},
++      {"asset": "pk_top_tread0_mx", "thing": "ground", "role": "top", "pos": [71.02, -0.46, 0.22]},
++      {"asset": "pk_top_tread1_mx", "thing": "ground", "role": "top", "pos": [73.68, -0.46, 0.22]},
++      {"asset": "pk_top_tread2_mx", "thing": "ground", "role": "top", "pos": [76.34, -0.46, 0.22]},
++      {"asset": "pk_top_tread0_mx", "thing": "ground", "role": "top", "pos": [79, -0.46, 0.22]},
++      {"asset": "pk_top_tread2", "thing": "ground", "role": "top", "pos": [81.66, -0.46, 0.22]},
++      {"asset": "pk_top_tread2_mx", "thing": "ground", "role": "top", "pos": [84.32, -0.46, 0.22]},
++      {"asset": "pk_top_tread1", "thing": "ground", "role": "top", "pos": [86.98, -0.46, 0.22]},
++      {"asset": "pk_top_tread2", "thing": "ground", "role": "top", "pos": [89.64, -0.46, 0.22]},
++      {"asset": "pk_top_tread2_mx_e070", "thing": "ground", "role": "top", "pos": [92.3, -0.46, 0.22]},
++      {"asset": "pk_top_tread2", "thing": "ground", "role": "top", "pos": [53.75, -0.46, 0.56]},
++      {"asset": "pk_top_tread2_mx", "thing": "ground", "role": "top", "pos": [56.41, -0.46, 0.56]},
++      {"asset": "pk_top_tread1_mx", "thing": "ground", "role": "top", "pos": [59.07, -0.46, 0.56]},
++      {"asset": "pk_top_tread2_mx", "thing": "ground", "role": "top", "pos": [61.73, -0.46, 0.56]},
++      {"asset": "pk_top_tread1", "thing": "ground", "role": "top", "pos": [64.39, -0.46, 0.56]},
++      {"asset": "pk_top_tread3", "thing": "ground", "role": "top", "pos": [67.05, -0.46, 0.56]},
++      {"asset": "pk_top_tread2_mx", "thing": "ground", "role": "top", "pos": [69.71, -0.46, 0.56]},
++      {"asset": "pk_top_tread0", "thing": "ground", "role": "top", "pos": [72.37, -0.46, 0.56]},
++      {"asset": "pk_top_tread3", "thing": "ground", "role": "top", "pos": [75.03, -0.46, 0.56]},
++      {"asset": "pk_top_tread1_mx", "thing": "ground", "role": "top", "pos": [77.69, -0.46, 0.56]},
++      {"asset": "pk_top_tread2_mx", "thing": "ground", "role": "top", "pos": [80.35, -0.46, 0.56]},
++      {"asset": "pk_top_tread3", "thing": "ground", "role": "top", "pos": [83.01, -0.46, 0.56]},
++      {"asset": "pk_top_tread0_mx", "thing": "ground", "role": "top", "pos": [85.67, -0.46, 0.56]},
++      {"asset": "pk_top_tread1_mx", "thing": "ground", "role": "top", "pos": [88.33, -0.46, 0.56]},
++      {"asset": "pk_top_tread1", "thing": "ground", "role": "top", "pos": [90.99, -0.46, 0.56]},
++      {"asset": "pk_top_tread3_en065", "thing": "ground", "role": "top", "pos": [93.65, -0.46, 0.56]},
++      {"asset": "pk_top_tread2_mx_w000", "thing": "ground", "role": "top", "pos": [52.4, -0.46, 0.9]},
++      {"asset": "pk_top_tread3", "thing": "ground", "role": "top", "pos": [55.06, -0.46, 0.9]},
++      {"asset": "pk_top_tread2", "thing": "ground", "role": "top", "pos": [57.72, -0.46, 0.9]},
++      {"asset": "pk_top_tread3", "thing": "ground", "role": "top", "pos": [60.38, -0.46, 0.9]},
++      {"asset": "pk_top_tread1_mx", "thing": "ground", "role": "top", "pos": [63.04, -0.46, 0.9]},
++      {"asset": "pk_top_tread2_mx", "thing": "ground", "role": "top", "pos": [65.7, -0.46, 0.9]},
++      {"asset": "pk_top_tread3_mx", "thing": "ground", "role": "top", "pos": [68.36, -0.46, 0.9]},
++      {"asset": "pk_top_tread3", "thing": "ground", "role": "top", "pos": [71.02, -0.46, 0.9]},
++      {"asset": "pk_top_tread2_mx", "thing": "ground", "role": "top", "pos": [73.68, -0.46, 0.9]},
++      {"asset": "pk_top_tread0", "thing": "ground", "role": "top", "pos": [76.34, -0.46, 0.9]},
++      {"asset": "pk_top_tread1", "thing": "ground", "role": "top", "pos": [79, -0.46, 0.9]},
++      {"asset": "pk_top_tread3", "thing": "ground", "role": "top", "pos": [81.66, -0.46, 0.9]},
++      {"asset": "pk_top_tread1", "thing": "ground", "role": "top", "pos": [84.32, -0.46, 0.9]},
++      {"asset": "pk_top_tread2_mx", "thing": "ground", "role": "top", "pos": [86.98, -0.46, 0.9]},
++      {"asset": "pk_top_tread0_mx", "thing": "ground", "role": "top", "pos": [89.64, -0.46, 0.9]},
++      {"asset": "pk_top_tread3_mx_e070", "thing": "ground", "role": "top", "pos": [92.3, -0.46, 0.9]}
++    ]
++  },
+   "collision": {
+     "plane_z": 0,
+     "segments": [
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_breath_show.cpp b/Sunturn/Source/Sunturn/Shell/Demo/st_breath_show.cpp
 index 87395e2..129164f 100644
 --- a/Sunturn/Source/Sunturn/Shell/Demo/st_breath_show.cpp
@@ -126,7 +712,7 @@ index f14bd74..eb241e8 100644
      float lamp_swell(std::int32_t lamp) const;
      float heat() const { return heat_; }
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp b/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp
-index a2e37e2..43c94c7 100644
+index a2e37e2..827acf0 100644
 --- a/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp
 +++ b/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp
 @@ -81,6 +81,7 @@ namespace stdemo {
@@ -137,7 +723,7 @@ index a2e37e2..43c94c7 100644
  constexpr std::uint32_t record_reserve_cap = 65536u;   // entries reserved up front when a record is read
  constexpr float two_pi = 6.28318531f;
  
-@@ -1312,6 +1313,202 @@ void backdrop_frame_statics(const std::vector<LabCard>& cards, const std::vector
+@@ -1312,6 +1313,214 @@ void backdrop_frame_statics(const std::vector<LabCard>& cards, const std::vector
      }
  }
  
@@ -269,20 +855,27 @@ index a2e37e2..43c94c7 100644
 +                       std::vector<std::string>& lines) {
 +    out.clear();
 +    ground_complete = false;
-+    std::int32_t there = 0;
++    // The ground is all or nothing: its tiles stand where the covered cards are (the wall tiles 1 cm behind the front
++    // card, the top tiles on the "up" card's plane), so an incomplete ground draws none of its tiles and the cards
++    // alone show the stone (no double image, no z-fighting).
 +    std::int32_t ground = 0;
 +    std::int32_t ground_there = 0;
-+    std::string missing;
++    for (std::size_t i = 0; i < kit.pieces.size(); ++i) {
++        const LabKitPiece& pc = kit.pieces[i];
++        if (pc.role == LabKitRole::Wall || pc.role == LabKitRole::Top) {
++            ++ground;
++            if (present != nullptr && i < present->size() && (*present)[i]) ++ground_there;
++        }
++    }
++    ground_complete = ground > 0 && ground_there == ground;
++    std::int32_t there = 0;
++    std::vector<std::string> missing;
 +    std::int32_t missing_n = 0;
 +    for (std::size_t i = 0; i < kit.pieces.size(); ++i) {
 +        const LabKitPiece& pc = kit.pieces[i];
 +        const bool have = present != nullptr && i < present->size() && (*present)[i];
 +        const bool is_ground = pc.role == LabKitRole::Wall || pc.role == LabKitRole::Top;
-+        if (is_ground) {
-+            ++ground;
-+            if (have) ++ground_there;
-+        }
-+        if (have) {
++        if (have && !(is_ground && !ground_complete)) {
 +            ++there;
 +            if (!kit_role_moving(pc.role)) {
 +                LabStatic item;
@@ -293,20 +886,25 @@ index a2e37e2..43c94c7 100644
 +            }
 +            continue;
 +        }
-+        if (missing.find(pc.asset) == std::string::npos) {
++        if (have) continue;   // a ground tile that is there, left out with the rest of an incomplete ground
++        bool listed = false;
++        for (const std::string& m : missing) listed = listed || m == pc.asset;
++        if (!listed) {
 +            ++missing_n;
-+            if (missing_n <= 12) missing += (missing.empty() ? "" : ", ") + pc.asset;
++            missing.push_back(pc.asset);
 +        }
 +        for (const LabStatic& s : pc.stand_in) out.push_back(s);
 +    }
-+    ground_complete = ground > 0 && ground_there == ground;
 +    std::string line = "kit: " + st::fmt_int(there) + " of " + st::fmt_int(static_cast<std::int64_t>(kit.pieces.size())) +
 +                       " pieces drawn as meshes; the ground " + (ground_complete ? "complete (its cards hidden)" :
-+                       (ground_there > 0 ? "incomplete (" + st::fmt_int(ground_there) + " of " + st::fmt_int(ground) + "; the cards stay)"
++                       (ground_there > 0 ? "incomplete (" + st::fmt_int(ground_there) + " of " + st::fmt_int(ground) +
++                                               " there; none of its tiles drawn, the cards stay)"
 +                                         : "absent (the cards stay)"));
 +    lines.push_back(line);
 +    if (missing_n > 0) {
-+        lines.push_back("kit: not imported, drawn as the pale shapes: " + missing + (missing_n > 12 ? " and " + st::fmt_int(missing_n - 12) + " more" : ""));
++        std::string names;
++        for (std::size_t k = 0; k < missing.size() && k < 12; ++k) names += (k == 0 ? "" : ", ") + missing[k];
++        lines.push_back("kit: not imported, drawn as the pale shapes: " + names + (missing_n > 12 ? " and " + st::fmt_int(missing_n - 12) + " more" : ""));
 +    }
 +}
 +
@@ -340,7 +938,7 @@ index a2e37e2..43c94c7 100644
  // =================================================================================================
  // Pass K2: the street's look (probe_feel.json "look")
  // =================================================================================================
-@@ -3116,35 +3313,47 @@ void hour_colour(std::int32_t hour_min, float& r, float& g, float& b) {
+@@ -3116,35 +3325,47 @@ void hour_colour(std::int32_t hour_min, float& r, float& g, float& b) {
  }  // namespace lab_detail
  
  void zone2_statics(const Strip& s, std::vector<LabPart>& out) {
@@ -395,7 +993,7 @@ index a2e37e2..43c94c7 100644
                  fitting(p.at, 0.14f);
              }
              // the port is on the lantern (world_view: it swings)
-@@ -3153,9 +3362,9 @@ void zone2_statics(const Strip& s, std::vector<LabPart>& out) {
+@@ -3153,9 +3374,9 @@ void zone2_statics(const Strip& s, std::vector<LabPart>& out) {
          switch (p.kind) {
              case st::StrikeKind::Iron: {   // a bollard (its top centre)
                  const float h = 0.6f;
@@ -408,7 +1006,7 @@ index a2e37e2..43c94c7 100644
                  break;
              }
              case st::StrikeKind::Bell: {   // a gallows: its post 0.6 m east, or the nearest place clear of the iron below
-@@ -3173,8 +3382,8 @@ void zone2_statics(const Strip& s, std::vector<LabPart>& out) {
+@@ -3173,8 +3394,8 @@ void zone2_statics(const Strip& s, std::vector<LabPart>& out) {
                          break;
                      }
                  }
@@ -419,7 +1017,7 @@ index a2e37e2..43c94c7 100644
                  break;
              }
              case st::StrikeKind::Sign:
-@@ -3184,22 +3393,9 @@ void zone2_statics(const Strip& s, std::vector<LabPart>& out) {
+@@ -3184,22 +3405,9 @@ void zone2_statics(const Strip& s, std::vector<LabPart>& out) {
                  break;
          }
      }
@@ -445,7 +1043,7 @@ index a2e37e2..43c94c7 100644
      for (std::size_t i = 0; i < out.size(); ++i) {
          out[i].id = static_cast<std::int32_t>(i);
      }
-@@ -3376,6 +3572,46 @@ float FeelLab::goal_sky_hour(float base_hour) const {
+@@ -3376,6 +3584,46 @@ float FeelLab::goal_sky_hour(float base_hour) const {
      return st::lerp(base_hour, goal_end_hour_, k);
  }
  
@@ -492,7 +1090,7 @@ index a2e37e2..43c94c7 100644
  void FeelLab::world_view(LabWorldView& v) const {
      using lab_detail::hang;
      using lab_detail::shape_part;
-@@ -3387,6 +3623,15 @@ void FeelLab::world_view(LabWorldView& v) const {
+@@ -3387,6 +3635,15 @@ void FeelLab::world_view(LabWorldView& v) const {
          return;
      }
      const float z = zone2_z;
@@ -508,7 +1106,7 @@ index a2e37e2..43c94c7 100644
      auto add_part = [&v](const LabPart& p) {
          if (v.part_count < lab_max_world_parts) {
              LabPart& q = v.parts[static_cast<std::size_t>(v.part_count)];
-@@ -3434,12 +3679,16 @@ void FeelLab::world_view(LabWorldView& v) const {
+@@ -3434,12 +3691,16 @@ void FeelLab::world_view(LabWorldView& v) const {
              const st::Vec2 jolt = breath_style_ == LabBreathStyle::On ? show_.point_jolt(pi) : st::Vec2{};
              const st::Vec2 pivot{p.at.x + sh.x + jolt.x, p.at.y + 0.20f + sh.y + jolt.y};
              const float a = swing_of(i);
@@ -531,7 +1129,7 @@ index a2e37e2..43c94c7 100644
              LabPart polish = shape_part(LabShape::Box, LabTint::Polish, 0.0f, 0.0f, z - 0.14f, 0.12f, 0.12f, 0.01f);
              hang(polish, pivot, 0.26f, a, z - 0.14f);
              add_part(polish);
-@@ -3495,9 +3744,13 @@ void FeelLab::world_view(LabWorldView& v) const {
+@@ -3495,9 +3756,13 @@ void FeelLab::world_view(LabWorldView& v) const {
          } else if (p.kind == st::StrikeKind::Bell) {
              const st::Vec2 jolt = breath_style_ == LabBreathStyle::On ? show_.point_jolt(pi) : st::Vec2{};
              const st::Vec2 pivot{p.at.x + sh.x + jolt.x, p.at.y + 0.28f + sh.y + jolt.y};
@@ -548,7 +1146,7 @@ index a2e37e2..43c94c7 100644
              LabPart polish = shape_part(LabShape::Box, LabTint::Polish, 0.0f, 0.0f, z - 0.155f, 0.12f, 0.12f, 0.01f);
              hang(polish, pivot, 0.30f, swing_of(i), z - 0.155f);
              add_part(polish);
-@@ -3512,16 +3765,20 @@ void FeelLab::world_view(LabWorldView& v) const {
+@@ -3512,16 +3777,20 @@ void FeelLab::world_view(LabWorldView& v) const {
              const st::Vec2 jolt = breath_style_ == LabBreathStyle::On ? show_.point_jolt(pi) : st::Vec2{};
              const st::Vec2 pivot{p.at.x + sh.x + jolt.x, -0.46f + 2.6f + sh.y + jolt.y};
              const float drop = pivot.y - p.at.y + 0.17f;
@@ -579,7 +1177,7 @@ index a2e37e2..43c94c7 100644
              LabPart polish = shape_part(LabShape::Box, LabTint::Polish, 0.0f, 0.0f, z - 0.03f, 0.12f, 0.12f, 0.01f);
              hang(polish, pivot, drop - 0.11f, swing_of(i), z - 0.03f);
              add_part(polish);
-@@ -3549,6 +3806,26 @@ void FeelLab::world_view(LabWorldView& v) const {
+@@ -3549,6 +3818,26 @@ void FeelLab::world_view(LabWorldView& v) const {
              if (cap > 0.01f) add_glow(LabGlowKind::Ribbon, st::Vec3{at.x, at.y + 0.02f, at.z - 0.02f}, 0.14f + 0.12f * cap, 1.0f, 0.90f, 0.62f, 8.0f * cap);
          }
      }
@@ -606,7 +1204,7 @@ index a2e37e2..43c94c7 100644
      // the pigeon (a body and a head; it hops when the pole is gathered near it)
      if (!world_.living.empty()) {
          const st::StrikeLiving& L = world_.living[0];
-@@ -3600,8 +3877,24 @@ void FeelLab::world_view(LabWorldView& v) const {
+@@ -3600,8 +3889,24 @@ void FeelLab::world_view(LabWorldView& v) const {
          }
          for (std::int32_t i = 0; i < show_.spark_count(); ++i) {
              const ShowMote m = show_.spark(i);
@@ -633,7 +1231,7 @@ index a2e37e2..43c94c7 100644
          }
          for (std::int32_t j = 0; j < show_streak; ++j) {
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.h b/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.h
-index 1023dd1..6f6aeef 100644
+index 1023dd1..9a831bd 100644
 --- a/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.h
 +++ b/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.h
 @@ -205,10 +205,14 @@ struct LabCard {
@@ -653,7 +1251,7 @@ index 1023dd1..6f6aeef 100644
  };
  
  // The cards' brightness, measured in the engine. PC round K (2026-11-28, before the dusk look): 0.8 (house row 34.3
-@@ -237,6 +241,64 @@ void sort_cards_far_to_near(std::vector<LabCard>& cards);
+@@ -237,6 +241,65 @@ void sort_cards_far_to_near(std::vector<LabCard>& cards);
  void backdrop_frame_statics(const std::vector<LabCard>& cards, const std::vector<bool>* present, std::vector<LabStatic>& out,
                              std::vector<std::string>& skipped);
  
@@ -703,7 +1301,8 @@ index 1023dd1..6f6aeef 100644
 +// The frame's statics for the kit. present (may be null = none imported): one flag per piece. A static piece that is
 +// there: its mesh at pos (scale 1, no tint); missing: its stand-in. A moving piece: nothing when it is there (world_view
 +// draws it), its stand-in when it is missing. ground_complete: every wall and top piece is there (then the cards it
-+// covers are hidden). lines: one summary line, and one naming the missing pieces (if any).
++// covers are hidden). The ground is all or nothing: when it is not complete none of its tiles is drawn (the cards
++// alone show the stone). lines: one summary line, and one naming the missing pieces (if any; each asset once).
 +void kit_frame_statics(const LabKit& kit, const std::vector<bool>* present, std::vector<LabStatic>& out, bool& ground_complete,
 +                       std::vector<std::string>& lines);
 +// The cards still shown: every card, less those the kit's ground covers when the ground is complete.
@@ -718,7 +1317,7 @@ index 1023dd1..6f6aeef 100644
  // Pass K2: the street's look as data. probe_feel.json's optional top-level "look" object, read only when a
  // backdrop stands behind the strip, overrides (or, for the fog's density, scales) the frame's sky state after
  // the hour's evaluation, so the pictures, which carry their own air, are not tinted twice. Every field is
-@@ -452,13 +514,17 @@ struct LabGlow {
+@@ -452,13 +515,17 @@ struct LabGlow {
      std::int32_t id = 0;
      LabGlowKind kind = LabGlowKind::Flame;
      st::Vec3 pos;                 // centre of the quad (scene metres)
@@ -737,7 +1336,7 @@ index 1023dd1..6f6aeef 100644
  };
  
  struct LabLight {
-@@ -823,6 +889,11 @@ public:
+@@ -823,6 +890,11 @@ public:
      float goal_end_hour() const { return goal_end_hour_; }
      // Zone 2 as the shell draws it this frame (moving parts, flames, glints, flashes, lights).
      void world_view(LabWorldView& out) const;
@@ -749,7 +1348,7 @@ index 1023dd1..6f6aeef 100644
      bool page_item_changed() const { return page_item_changed_; }
      bool camera_switched() const { return camera_switched_; }  // in the last update
      bool preset_flash() const { return preset_flash_steps_ > 0; }   // "ayar secildi" shows now
-@@ -890,6 +961,14 @@ private:
+@@ -890,6 +962,14 @@ private:
      LabBreathStyle breath_style_ = LabBreathStyle::On;     // pass M-2
      bool breath_camera_ = true;
      BreathShow show_;                                       // pass M-2: presentation only
@@ -781,10 +1380,10 @@ index bc46335..498d080 100644
      st::Vec3 size;
      float roll_deg = 0.0f;
 diff --git a/Sunturn/Source/Sunturn/Shell/SunturnDirectorDemo.cpp b/Sunturn/Source/Sunturn/Shell/SunturnDirectorDemo.cpp
-index 2e877fd..3e048d2 100644
+index 2e877fd..e490390 100644
 --- a/Sunturn/Source/Sunturn/Shell/SunturnDirectorDemo.cpp
 +++ b/Sunturn/Source/Sunturn/Shell/SunturnDirectorDemo.cpp
-@@ -43,14 +43,15 @@ namespace
+@@ -43,18 +43,24 @@ namespace
  	const TCHAR* const TintColorParameter = TEXT("BaseColor");
  
  	// The transform of a glow (quad facing the camera, or a small sphere without the glow material).
@@ -802,7 +1401,16 @@ index 2e877fd..3e048d2 100644
  			X.Scale = FSunturnVecS(SizeX, 1.0f, SizeY);
  		}
  		else
-@@ -204,7 +205,7 @@ void ASunturnDirector::ApplyDemoVisuals()
+ 		{
++			// A glow with an angle (a spark's streak) turns its ellipsoid the same way: +X toward +Y.
++			if (AngleDeg != 0.0f)
++			{
++				X.Rot = FSunturnProbe::MakeRotation(0.0f, 0.0f, AngleDeg);
++			}
+ 			X.Scale = FSunturnVecS(0.6f * SizeX, 0.6f * SizeY, 0.6f * FMath::Min(SizeX, SizeY));
+ 		}
+ 		return SunturnSpace::Transform(X);
+@@ -204,7 +210,7 @@ void ASunturnDirector::ApplyDemoVisuals()
  		{
  			continue;
  		}
@@ -981,6 +1589,31 @@ index 9aa9801..af64f07 100644
  		DemoGlows.Add(Glow);
  	}
  	for (int32 Index = 0; Index < FeelWorld.light_count && Index < stdemo::lab_max_lights; ++Index)
+diff --git a/docs/SETUP_SCRIPT.md b/docs/SETUP_SCRIPT.md
+index 6086c9b..d87b3d1 100644
+--- a/docs/SETUP_SCRIPT.md
++++ b/docs/SETUP_SCRIPT.md
+@@ -46,6 +46,20 @@ sunturn_setup.status()                                 # ne durumda?
+ ```
+ Otomatik çalışmayı kapatmak için: ortam değişkeni `SUNTURN_SETUP_DISABLE=1`.
+ 
++## Pencere açmadan / With no editor window (2026-11-29, after PC round O)
++`run()` işini editörün tick'ine bırakır; komut satırı komutu (`-run=pythonscript`) hiç tick atmaz, bu yüzden orada
++yalnızca başlık satırı yazılır. Onun yerine aynı içe aktarmayı tek çağrıda baştan sona yapan `run_blocking()`:
++/ `run()` works on the editor's tick, which the commandlet never gives; `run_blocking()` does the same import start to
++end in one call:
++
++```
++"<engine>\Engine\Binaries\Win64\UnrealEditor-Cmd.exe" "<project>\Sunturn\Sunturn.uproject" -run=pythonscript -script="import sunturn_setup; sunturn_setup.run_blocking()" -unattended -nosplash -nosound
++```
++Eşzamansız yöntem (`interchange_async`) tick ister: bu yolda atlanır (önce gelen iki AssetTools yöntemi eşzamanlıdır).
++Günlüğün son satırı her zaman / The log's last line is always:
++`SunturnSetup: blocking run done, N imported, M failed` (M = 0: temiz / clean). The call returns M plus the setup's
++errors (0 = clean; -1 = not started, e.g. a ticked run is still going).
++
+ ## Zaman aşımları / Timeouts (`sunturn_setup/config.py`, tek tanım / single definition)
+ Bir yöntem, **hem** saniye **hem** tick sınırı aşılınca zaman aşımına uğrar (editör saniyesi = tick
+ sürelerinin toplamı). / A strategy times out only when BOTH limits are exceeded.
 diff --git a/docs/TECH_SPEC.md b/docs/TECH_SPEC.md
 index 5fbcce5..4940667 100644
 --- a/docs/TECH_SPEC.md
@@ -1001,10 +1634,10 @@ index 5fbcce5..4940667 100644
    (named local transforms: `light` with colour/cd/radius, `hang`, `sit`, `emit`, `interact`),
 diff --git a/docs/handoff/briefs/feel_lab_pc_roundKit.md b/docs/handoff/briefs/feel_lab_pc_roundKit.md
 new file mode 100644
-index 0000000..66b00e1
+index 0000000..5dee556
 --- /dev/null
 +++ b/docs/handoff/briefs/feel_lab_pc_roundKit.md
-@@ -0,0 +1,131 @@
+@@ -0,0 +1,160 @@
 +# PC round brief, the play line from generated pieces (stage 2): the pieces stand in the game
 +
 +For the helper session on the owner's PC (Windows 11, UE 5.8.4, MSVC 14.44). Written 2026-11-29 for the director by the
@@ -1034,22 +1667,35 @@ index 0000000..66b00e1
 +| where | what |
 +|---|---|
 +| `Sunturn/SourceAssets/meshes/kit/pk_*.glb` (+ `.asset.json`) | **50 new meshes**, set `kit`, profile `kit`: 23 iron pieces (posts, lanterns, bollards, the bell, gallows, boards, sign posts, door lamps) and 27 ground tiles (the garden wall's rubble, the stair's treads; mirrored / turned / cut variants baked as their own files). LIT: one or two slots each (`opaque_iron`, `opaque_bracket`, `opaque_bronze`, `opaque_sign`, `opaque_lantern`, `opaque_stone`), base colour + normal + metallic-roughness pictures (1024 px), **no emissive**. Each under 8 MB (largest about 3 MB). |
-+| `Content/Python/sunturn_setup/config.py`, `importer.py`, `manifest.py`, `cards.py` | the set `kit` imports into **`/Game/Sunturn/Gen/Kit/<id>/`** (not `Meshes`), and one log line per piece: `kit piece pk_<...>: N textures (...), materials opaque_<...> (parent ...); lit (...)` |
++| `Content/Python/sunturn_setup/config.py`, `importer.py`, `manifest.py`, `cards.py`, `runner.py`, `__init__.py` | the set `kit` imports into **`/Game/Sunturn/Gen/Kit/<id>/`** (not `Meshes`), and two log lines per piece: `kit piece pk_<...>: N textures (...), materials opaque_<...> (parent ...); lit (...)` and `kit textures pk_<...>: NormalGL_... (compression .., srgb .., flip_green ..; wanted ...), ORM_... (...)` (the normal and ORM pictures' sRGB is cleared and saved; compression and the green flip are read back, not set). **New entry point `sunturn_setup.run_blocking()`**: the same import start to end in one call, for the command-line commandlet that never ticks (round O imported nothing that way). Console fallback `cards.set_kit_normal_flip(True/False)` |
 +| `Content/Sunturn/Data/probe_feel.json` | a new `"kit"` section (every piece, its origin, its strike point, its pale stand-in); the iron's pale shapes moved from `"statics"` into the pieces' stand-ins; the 8.9 m sign gallows is gone |
 +| `Content/Sunturn/Data/assets.json` | the 50 `pk_*` entries |
 +| `Shell/SunturnProbeDemo.cpp`, `SunturnProbe.h`, `SunturnDirectorDemo.cpp` | a static or moving part that names a piece is drawn with that mesh at unit scale, no tint; else the pale shape; a glow may carry an angle (a spark's streak) |
-+| `Shell/Demo/st_feel_lab.*`, `st_breath_show.*`, `st_lab_figure.h` | the kit's data, the stand-ins, the posts' ring and the bollards' jolt, the sparks as one long quad |
++| `Shell/Demo/st_feel_lab.*`, `st_breath_show.*`, `st_lab_figure.h` | the kit's data, the stand-ins, the posts' ring and the bollards' jolt, the sparks as one long quad (also the sphere fallback without the glow material, turned along the spark); **the ground is all or nothing**: one wall or top tile missing and none of its tiles is drawn (the two cards alone) |
 +No rule and no number of `feel.json` changed; the four records' digests are unchanged.
 +
 +## 2. Pull, import, build
 +1. Close the editor. Pull.
-+2. **The import**, as round K section 2.2 (open the editor once; the setup runs by itself). In
-+   `Saved/Logs/SunturnSetup.log` expect `found ... meshes` with **50 more** than last time and `50 to import` (or more
-+   if other assets changed); for each: `kit piece pk_<id>: <n> textures (...), materials opaque_<...> (parent
-+   /InterchangeAssets/gltf/...); lit ...` and `mesh pk_<id> ...: imported as /Game/Sunturn/Gen/Kit/pk_<id>/...`. Copy
-+   the lines of `pk_post_full_a`, `pk_bell`, `pk_lantern_a` and `pk_wall_garden_my`, and the count of the others. A post
-+   should report 6 textures and 2 materials, a lantern 3 and 1. Report the parent material path (Epic's glTF material:
-+   it is what makes the pieces lit). A failed piece: copy its error, go on.
++2. **The import, silent (no editor window).** Never open the editor for it while the owner is at the PC (round O: the
++   ticked `run()` writes only its header in a commandlet). Hidden, under the watchdog of `pc_silent_path.md`, never `-log`:
++   ```
++   Start-Process -WindowStyle Hidden -Wait -FilePath "<engine>\Engine\Binaries\Win64\UnrealEditor-Cmd.exe" -ArgumentList '"<project>\Sunturn\Sunturn.uproject" -run=pythonscript -script="import sunturn_setup; sunturn_setup.run_blocking()" -unattended -nosplash -nosound'
++   ```
++   It may take several minutes (50 kit pieces and whatever else changed). The **last line** of
++   `Saved/Logs/SunturnSetup.log` must be exactly `... INFO  SunturnSetup: blocking run done, <N> imported, 0 failed`
++   with N >= 50; the line before it is the usual `Sunturn setup finished: <m> meshes, <s> sounds, 0 errors (...)`.
++   A `WARN` last line (`..., <M> failed (<e> setup errors)`) or any other last line: copy the log's last 40 lines and
++   every `ERROR` line, and stop before the build. Also expect: `blocking run: no editor tick; ...`; `found ... meshes`
++   with **50 more** than last time and `50 to import` (or more if other assets changed); for each piece
++   `kit piece pk_<id>: <n> textures (...), materials opaque_<...> (parent /InterchangeAssets/gltf/...); lit ...`,
++   `kit textures pk_<id>: ...` and `mesh pk_<id> ...: imported as /Game/Sunturn/Gen/Kit/pk_<id>/...`. Copy the lines of
++   `pk_post_full_a`, `pk_bell`, `pk_lantern_a` and `pk_wall_garden_my`, and the count of the others. A post should
++   report 6 textures and 2 materials, a lantern 3 and 1. Report the parent material path (Epic's glTF material: it is
++   what makes the pieces lit). A failed piece: copy its error, go on.
++   **The data textures** (from `kit textures pk_post_full_a:`): each `NormalGL_...` should read `compression
++   TC_NORMALMAP, srgb False, flip_green True` and each `ORM_...` `srgb False` with `TC_MASKS` (or `TC_DEFAULT`,
++   acceptable). The setup sets only sRGB; the rest is what Epic's glTF importer chose: report the values as read. If a
++   normal map is not `TC_NORMALMAP`, say so and go on (section 3 judges whether it shows).
 +3. `Sunturn\Derle.bat`. Expected **0 errors, 0 warnings**; report every one (text, file, line). Fix a compile error
 +   only with the smallest change and report it as a diff; do not change a number, a rule or a test.
 +4. **Three** silent starts at the zone-2 start: `-SunturnShot=10 -SunturnShotName=Kit_start_<n> -SunturnShotQuit`,
@@ -1067,6 +1713,13 @@ index 0000000..66b00e1
 +very thin) or its arm points left, stop and report: the glTF-to-Unreal axes are wrong and nothing else can be judged.
 +(Stage 1 wrote: scene (x, y, z) = (glTF x, glTF y, -glTF z); Unreal = 100 (x, -z, y) of the scene.)
 +
++**The normal maps, from the same still.** Crop `Kit_start_1.jpg` at full size around post 1's foot and the lane under
++its lit lamp (keep it as `Kit_normals_crop.jpg`): the rounded stones of the wall and the slabs should be **lit on their
++upper faces** (the lamp above, the dusk sky above). If they read as lit from below (dark tops, bright undersides, the
++relief "inverted"), the GL normal maps' green channel is the wrong way round: one silent commandlet start with
++`-script="import sunturn_setup.cards as c; c.set_kit_normal_flip(<the opposite of the flip_green the log read>)"`
++(it logs `kit normal maps: <n> set to flip_green_channel <True|False>`), then one more start for a new crop. Report both.
++
 +## 4. The four replays against their digests (silent)
 +`-SunturnDemoReplay=<record>`, one start each, never with `-SunturnDemoReplayKeys`. A `687493cdf1204f21` (17 marks,
 +events 137/137), B `e8476e68a6db4556` (19 marks, 95/95), goal `34c1bfed92fb8254` (8 marks, 50/50), the showpiece
@@ -1075,8 +1728,12 @@ index 0000000..66b00e1
 +
 +## 5. Four stills beside stage 1's drafts (silent: the replays' own pictures at their marks)
 +Keep the replays' stills as JPEG q90. The drafts are `previews/feel_lab/kit/frame_<x>_ground.jpg` (stage 1, Cycles over
-+the street's cards: **drafts, not the game**) and `previews/feel_lab/kit_engine/strip_dressed_<x>_full.jpg` (stage 2's
-+draw_street with the pieces' renders). Put each still beside its two drafts in one picture `kit_<x>.jpg` (engine left):
++the street's cards, from the uncut layout: **drafts, not the game**) and `previews/feel_lab/kit_engine/frame_<x>.png`
++(stage 2's draw_street: the iron from stage 1's renders of the pieces; **the ground drawn from the kit's own GLBs**,
++every triangle filled with its colour picture's colour at the dusk response round K2 measured, shaded by a fixed light:
++drawn, not lit; the two cards the ground covers, `bkd_serit_16` and `bkd_serit_26`, hidden as the engine hides them; the
++door lamps behind the lane's back card). `frame_93.png` is the east join; `K5.jpg` and `K7.jpg` are two strikes as
++sheets. Put each still beside its two drafts in one picture `kit_<x>.jpg` (engine left):
 +| draft x | the mark nearest to it (camera x on Linux) | record |
 +|---|---|---|
 +| 54 | `sec14_buffer` (54.4) | A |
@@ -1093,16 +1750,21 @@ index 0000000..66b00e1
 +2. **Do the lamps light the iron and the stones?** Beside a lit lamp, is the post's shaft and the lane's stone under it
 +   warmer and brighter than the same things beside an unlit one? (The lamps' point lights have shadows off, as before.)
 +3. **The ground** (all four): does the wall under the lane read as one rubble wall of stone, or as tiles with seams
-+   (vertical joints every 9.7 m; the tile at x 57.3 begins at 52.4)? Does the lane's top read as worn slabs? Is there a
-+   pale card or a flat dark band showing through the stones anywhere between x 52.4 and 93?
++   (vertical joints every 9.7 m, at x 62.1, 71.8, 81.5 and 91.2; the tile at x 57.3 begins at 52.4)? **The drafts show
++   a narrow gap at each of those joins** (the tiles' own rubble edges do not meet; the strip's block shows through): is
++   there a gap or a dark line there in the engine? Does the lane's top read as worn slabs? Is there a pale card or a flat
++   dark band showing through the stones anywhere between x 52.4 and 93?
 +4. **The strike points in the dark stretch** (`b3_take_younger`, `b4_iron`, `g4_post6`): can you find each post's bar,
 +   crown and bracket and the bollards' tops by eye at the game's size, against the dark stair? (The small pale squares
 +   on them are the lab's polished patches; they stay.)
 +5. **Sparks** (the showpiece's `s1_contact_2`, `s1_contact_8`, `s3_bollard_hit_2`, `s2_bar`): do they draw as short
 +   streaks along their flight, or as dots / pairs of discs?
 +6. **The bell** (x 60: the bell at 62.3; x 72: the high bell at 70): dark old bronze, or green?
-+7. **The joins**: x 52.4 (`sec14_buffer`: the void's east lip; the cards' stone left, the kit's right) and x 93 (east,
-+   not in these stills: if any replay still shows x 90 to 96, look there): a visible step or line?
++7. **The joins**: x 52.4 (`sec14_buffer`: the void's east lip; the cards' stone left, the kit's right) and x 93 (east:
++   the kit's rubble wall, now cut along a straight line at x 93.0, against the card `bkd_serit_17`'s coursed stone and
++   the top card `bkd_serit_27`; the draft `frame_93.png` shows a sharp change of stone there). Not in the replays'
++   stills: if any replay still shows x 90 to 96, look there; otherwise one silent still at the east end if the shell
++   offers one, else list it as not seen. A visible step or line?
 +
 +## 6. A missing mesh falls back (one start, silent)
 +Close the editor. In `Content/Sunturn/Data/gen_manifest.json` rename the key `"pk_post_full_c"` to
@@ -1114,8 +1776,8 @@ index 0000000..66b00e1
 +
 +## 7. The owner's zip, as round S made it (silent)
 +`feel_lab_pc_roundK.md` section 5 (steps 1 to 4, 6, 7): `Gen/Meshes` and the 11 `mus_*` out and back (count both
-+sides), **`Gen/Backdrops` and `Gen/Kit` stay** (count the files in `Gen/Kit`: expect about 50 meshes, about 70 material
-+instances and about 180 textures), `Paketle.bat arkadas`, the proof table with the new rows **`Gen/Kit/pk_` > 0 (report
++sides), **`Gen/Backdrops` and `Gen/Kit` stay** (count the files in `Gen/Kit`: expect 50 meshes, 61 material
++instances and 183 textures), `Paketle.bat arkadas`, the proof table with the new rows **`Gen/Kit/pk_` > 0 (report
 +the count)** and `/InterchangeAssets/gltf` > 0, proved from the container listing; the zip's full path, size (expect
 +about 80 MB more than round O's) and build id; older zips renamed `GONDERME_...`. Smoke test as round S (the lab opens
 +at dusk, the posts are iron, the lane is stone). **The zip is for the owner's own eyes.**
@@ -1158,10 +1820,10 @@ index df617e4..335cf28 100644
     leftover fragment out of `pk_lantern_a`.
 diff --git a/docs/handoff/reports/playkit__engine_PROGRESS.md b/docs/handoff/reports/playkit__engine_PROGRESS.md
 new file mode 100644
-index 0000000..62fd9c8
+index 0000000..77d3265
 --- /dev/null
 +++ b/docs/handoff/reports/playkit__engine_PROGRESS.md
-@@ -0,0 +1,57 @@
+@@ -0,0 +1,78 @@
 +# The play line from generated pieces, stage 2 — progress
 +
 +Brief: `docs/handoff/briefs/play_line_kit_engine.md`. Working copy `/home/user/wt/east` (base dd0b24a).
@@ -1219,6 +1881,175 @@ index 0000000..62fd9c8
 +everything else reuses calls the file already makes (`Library.HasManifestMesh`, `Statics.Add`, `Out.Dynamics.Add`,
 +`DemoGlows.Add`, `FString`, `SunturnFiles::Utf8ToString`, `Diag.Info/Warn`, `FString::Printf`). Editor Python
 +`cards.after_kit_import` uses exactly the helpers of `cards.after_import` (`_parts`, `load`, `getp`, `path_of`, `to_str`).
++
++## Close-out (2026-11-29, ~14:50)
++- `build.sh` end to end: exit 0, 33 min 45 s; 50 kit assets, 0 errors; lab_kit.json 134 pieces.
++- probe_feel.json regenerated (`make -C native/demo probe_feel`): 134 kit pieces, 64 statics (was 116), 44 cards.
++- `make -C native/demo test JOBS=2`: five configurations green; digests 687493cdf1204f21, e8476e68a6db4556,
++  34c1bfed92fb8254, 8425b391d40eb753 unchanged; phase B suite 22 tests / 223 checks.
++- Mock compile green; setup tests 73 OK; gate (worktree mode, HEAD 9501276) all green, 559 s.
++- Drafts: `previews/feel_lab/kit_engine/frame_{54,60,72,79}.png`, `K5`, `K7` (looked at; repair round: now `.jpg`).
++- Final report `playkit__engine_final.md`; PC brief `docs/handoff/briefs/feel_lab_pc_roundKit.md`.
++
++## Repair round (2026-11-29, after two reviews)
++- `sunturn_setup.run_blocking()` (runner `_begin` shared with `start`; loop over the same phases; async strategy
++  refused; fixed last line) + `BlockingRunTests` (3). Kit data textures: sRGB cleared, compression / flip logged;
++  `set_kit_normal_flip`. Fake: `wait_for_completion`, texture props. Setup tests 77 OK.
++- Shell: the sphere fallback of an angled glow turned (`MakeRotation(0, 0, AngleDeg)`). Mock compile green.
++- `st_feel_lab.cpp kit_frame_statics`: ground all or nothing; missing names by whole name. Tests: one tile missing draws
++  no ground mesh; names once; rest depth; posts ring / bollards jolt and settle.
++- `kit.py`: triangle clipping at the limits (10 cut GLBs rebuilt, `python -m cozykit.kit`: 50 assets, 0 errors); tag
++  `moving` for posts / bollards (50 sidecars rewritten).
++- Drafts: ground from GLBs, covers hidden, back-card order; frame_93 (east join); K5/K7 as JPEG (1.7 / 3.0 MB).
++- PC brief §1, §2 (silent commandlet, last line, textures), §3 (normal crop), §5 (what the drafts show, joins); docs/SETUP_SCRIPT.md.
+diff --git a/docs/handoff/reports/playkit__engine_final.md b/docs/handoff/reports/playkit__engine_final.md
+new file mode 100644
+index 0000000..671eabf
+--- /dev/null
++++ b/docs/handoff/reports/playkit__engine_final.md
+@@ -0,0 +1,142 @@
++# The play line from generated pieces, stage 2 — the pieces stand in the game (final report)
++
++**Sahibine (Türkçe):**
++1. Oyun çizgisindeki her demir şey (6 lamba direği ve feneri, 6 babalık, 3 çan ve darağacı, 4 tabela ve direkleri,
++   2 kapı lambası) ve x 52,4 ile 93 arasındaki taş zemin artık oyunun kendi parçaları: 50 dosya, ışık alan malzemelerle.
++   Bir parça eksikse eski soluk şekil yerinde kalır; hiçbir vuruş noktası, hiçbir kural, dört kaydın hiçbiri değişmedi.
++2. Çan yeşil pastan eski koyu bronza boyandı, fenerin içindeki kırık parça kesildi, 8,9 m'lik uzun tabela kolu kalktı;
++   vurulan direk tepesinde birkaç milimetre titrer, babalık sarsılır; kıvılcımlar artık nokta değil, kısa çizgi.
++3. Hiçbiri motorda çalışmadı: PC turu `feel_lab_pc_roundKit.md` önce eksenleri (direk dik mi, kolu sağa mı) tek bir
++   resimle kanıtlayacak, sonra fenerin alevini, taşın ışığını ve zip'i.
++
++From the stage-2 engineer, 2026-11-29. Brief `docs/handoff/briefs/play_line_kit_engine.md`. Progress log
++`playkit__engine_PROGRESS.md`. PC brief `docs/handoff/briefs/feel_lab_pc_roundKit.md`.
++
++## What stands where
++| item | where | state |
++|---|---|---|
++| 1 kit as assets | `pipeline/cozykit/kit.py`, `pipeline/cozykit/profiles/kit.json`; 50 GLB + sidecars in `Sunturn/SourceAssets/meshes/kit/` (83 MB, largest 3.03 MB); previews `previews/assets/kit/`; 50 `pk_*` entries in `assets.json` | built, validated (0 errors) |
++| 1 playkit repairs | `pipeline/playkit/fit.py` (`darken_bell`, the burner's collar cut), `build.sh` (+ the kit step) | `build.sh` ran end to end once: 33 min 45 s, exit 0 (see below) |
++| 1 import | `Sunturn/Content/Python/sunturn_setup/` config (`KIT_ROOT` `/Game/Sunturn/Gen/Kit`, `KIT_SETS`, `KIT_DATA_TEXTURES`, `BLOCKING_*`), importer, manifest, cards (`after_kit_import`, `_kit_data_textures`, `set_kit_normal_flip`), runner + `__init__` (**`run_blocking()`**, repair round) | fake-unreal tests green (77: `KitPieceTests`, new `BlockingRunTests`) |
++| 2 lab data | `st_feel_lab.h/.cpp` (LabKit, reader, frame statics, stand-ins, set_kit), `feel_tool probe-json --kit`, `native/demo/Makefile` (`KIT`), `probe_feel.json` "kit" (134 pieces, covers `bkd_serit_16`, `bkd_serit_26`) | regenerated, identical in five configurations |
++| 3 struck things move | `st_breath_show.*` `iron_answer`; world_view posts (`lab_kit_ring_m` 6 mm at the top) and bollards (`lab_kit_jolt_m` 2 cm) | native only |
++| 4 shell | `SunturnProbeDemo.cpp`, `SunturnProbe.h`, `SunturnDirectorDemo.cpp` | mock compile green |
++| 4 glow angle | `LabGlow.angle_deg`, `FSunturnGlowState.AngleDeg`, `MakeGlowRotation`; a spark with a tail is one quad | native test `glow_angle` |
++| 5 drafts | `draw_street.py` (`Kit`, `draw_kit_statics`, `Kit.draw_ground` from the GLBs, covered cards hidden, pieces behind the back card first), `draw_breath.py` (`--kit` dump, pieces turned by roll, streaks, `--jpg`) ; `previews/feel_lab/kit_engine/frame_{54,60,72,79,93}.png`, `K5.jpg`, `K7.jpg` | looked at |
++| 6 tests | `test_feel_b.cpp`: `kit_assets`, `kit_rule_points`, `kit_fallback`, `glow_angle`; `test_setup.py` `KitPieceTests` | green |
++| 7 PC brief | `docs/handoff/briefs/feel_lab_pc_roundKit.md` | written |
++| TECH_SPEC | §6.1 a bullet for the kit set | written |
++
++## Repair round (two reviewers, 11 findings)
++- **The synchronous import (findings 1, 5).** `sunturn_setup.run_blocking(force=False)` drives the runner's own phases
++  in a loop, in one call, with no tick callback: `wait_for_completion` on the asset registry (VERIFIED in the facts),
++  then scan, the jobs (a waiting job polled every 0.05 s, the timeouts unchanged), discover, manifest, materials, save,
++  finish. `interchange_async` refuses itself in a blocking run (it needs ticks); the two AssetTools strategies are
++  synchronous and come first (round 7 imported this way headless). It ends with the fixed line
++  `SunturnSetup: blocking run done, N imported, M failed` and returns M + setup errors (0 clean, -1 not started).
++  `run()` is unchanged. Tests: three new cases under the strict fake (no tick used, the registry still loading, the
++  async strategy skipped, refused while a ticked run runs). The PC brief's step 2 now uses the hidden commandlet and
++  names the last line; `docs/SETUP_SCRIPT.md` has the command.
++- **Texture colour spaces (finding 2).** After each piece's import the `NormalGL_*` and `ORM_*` textures get
++  `srgb = False` (a bool, right for data either way) and are saved; compression and `flip_green_channel` are read back
++  and logged beside the wanted values (`TC_NORMALMAP`/flip True, `TC_MASKS`). Not enforced: the compression enum is not
++  in the facts (the cards' precedent), and forcing the flip could flip twice if Epic's glTF translator already flips. A
++  console switch `cards.set_kit_normal_flip(True/False)` and a crop of the lane under a lamp in the PC brief catch it.
++- **Sphere fallback (3):** an angled glow's ellipsoid is turned like the quad (`MakeRotation(0, 0, AngleDeg)`).
++- **Over 8 MB (4):** `K5.png` 8.8 MB and `K7.png` 17 MB replaced by `K5.jpg` 1.7 MB and `K7.jpg` 3.0 MB (regenerated
++  with the new ground, `draw_breath.py --jpg`).
++- **Drafts (6):** the ground is drawn from the kit's own GLBs (per-triangle colour from its picture, the K2 dusk
++  response, a fixed light); when every tile has a GLB the covered cards are hidden, as in the engine; pieces standing
++  behind the lane's back card (the door lamps) are drawn before it, so it covers their feet; `frame_93.png` shows the
++  east join. The drafts show narrow gaps at the wall tiles' joins (x 62.1, 71.8, 81.5, 91.2): the PC brief asks.
++- **Ground all or nothing (7):** `kit_frame_statics` draws no wall or top tile unless all are there (then the cards
++  alone); the log says `incomplete (n of 101 there; none of its tiles drawn, the cards stay)`. Test added.
++- **Cut edges (8):** `kit.py cut` clips each crossing triangle against the plane (position, normal, uv interpolated,
++  winding kept): the 10 cut assets now end exactly at x 52.4 / 93.0 (before: up to 0.128 m past, `pk_wall_garden_mx_en301`).
++- **Nits:** rest depth checked (9a); a struck post rings and a struck bollard jolts, at rest at the end (9b, in
++  `glow_angle`); the missing list compares whole names (10); the sidecar tag is `moving` for posts and bollards (11).
++
++## Decisions
++- **The road**: the cards' road with one new idea, the set's folder `Gen/Kit` (kept by the friends' cook like
++  `Gen/Backdrops`; `DirectoriesToAlwaysCook /Game/Sunturn/Gen` already covers it; `tools/version.py cook-check` reads
++  the manifest, so the kit is checked). **Lit materials** are the glTF importer's own instances (Epic's
++  `/InterchangeAssets/gltf` parents, which the zip already carries for the cards); the files carry base colour,
++  normal and metallic-roughness from the piece, and the importer's existing `instancing_pass` gives them the
++  instanced-mesh usage the statics need. No new material was written.
++- **Mirrors baked**: `_mx`, `_my`, `_mxy`; the reflection flips the winding (odd count), the tangent frame is built by
++  Unreal at import. **Cuts at the ground's limits** (my addition, not in the brief): stage 1's layout ran a wall tile to
++  x 100.8 and treads to 95.1 and over the void to 50.97; a tile more than 0.10 m past x 52.4 or 93.0 is cut there
++  (10 assets `_w000` / `_e070` / `_en065` / `_en301`). **The joins**: west at x 52.4 (the void's east lip; the strip's
++  cards and dark blocks left, kit stone right), east at x 93.0 (the kit's cut rubble edge against `bkd_serit_17` and the
++  top card `bkd_serit_27`). Stage 1's ground frames were rendered from the uncut layout;
++  since the repair round draw_street draws the ground from its GLBs and `frame_93.png` shows the east join (a sharp
++  change from the kit's rubble to the card's coursed stone, a straight cut): the PC brief asks for it in the engine.
++- **Stand-ins**: the pale shapes moved from probe_feel.json "statics" into each piece's `stand_in` (posts, bollards,
++  gallows, the door-lamp posts); a sign post's stand-in is a post and an arm over its boards (the 8.9 m gallows is no
++  longer drawn by `zone2_statics`). Lanterns, bells and boards fall back inside world_view. The polished patches stay
++  always (owner "" in `zone2_statics_owned`). The ground has no stand-in: the blocks stay; the two cards it covers are
++  hidden only when **every** wall and top piece is imported.
++- **Posts and bollards are moving parts now** (to ring / jolt): 12 more world parts, while lanterns, bells and boards
++  drop to one part each. World parts with every mesh: 61 of 96 at most (63 without the kit): **`lab_max_world_parts` stays
++  96**. `LabPart` keeps 36 bytes (the kit index sits in its padding); `LabGlow` 44 -> 48 bytes, `LabWorldView` 15,020 ->
++  16,044 bytes (B-030: the four UPROPERTY containers stay before the plain state; `uht-offset` lint green).
++- **Shadows**: the lamps' point lights keep `bShadows = false`. Six to eight movable point lights with shadows each cost
++  a cube shadow map every frame with Lumen at 118 fps, and the pieces now cast shadows from the moon key
++  (`bCastShadows = true` on every piece), which grounds her feet on real stone; the PC brief asks whether the lamps
++  light the iron and the stone. One lamp with shadows is the next thing to try if the stills look flat.
++- **The ring is small**: 6 mm at the post's top is about 0.7 px at 21 m: as the brief says, a few millimetres; it may
++  not be visible (PC screen item 2).
++
++## What the shell does now, in ten lines
++1. LoadFeelLab reads probe_feel.json "kit" with `read_probe_feel_kit` (points resolved against the lab's world).
++2. PlaceFeelBackdrop asks the manifest for every piece's mesh (`HasManifestMesh`, as for the cards).
++3. `kit_frame_statics` gives the static pieces that are there (unit scale, no tint) and the stand-ins of those that are not.
++4. They are added to `Statics` as placements, exactly like the cards.
++5. `FeelLab.set_kit` tells the lab which moving pieces to draw as meshes; it logs two `feel lab: kit:` lines.
++6. The cards the ground covers are left out when the ground is complete (`cards_not_covered`).
++7. DrawFeelLab: a world part with `kit >= 0` becomes a dynamic with the piece's asset, its base as origin, its roll.
++8. Its tint is empty (the piece keeps its own lit material); its scale is 1.
++9. Every other part is drawn as before.
++10. A glow with an angle is the same plane turned about the view axis (`MakeGlowRotation`), its SizeX along the angle.
++
++## Every Unreal call added
++**None new.** In the shell every added line reuses a call the file already makes: `USunturnAssetLibrary::HasManifestMesh`
++(PlaceFeelBackdrop, pass K), `TArray::Add` on `Statics` / `Out.Dynamics` / `DemoGlows`, `FString`, `FString::Printf`,
++`SunturnFiles::Utf8ToString`, `FSunturnDiagnostics::Info/Warn`, `FSunturnProbe::MakeRotation`; `MakeGlowRotation` is our
++own static, written as `MakeRotation` is (two `FSunturnQuatS` multiplied with the file's `Mul`), and GlowTransform
++passes its result where it passed `MakeRotation`'s. In the editor Python `cards.after_kit_import` is `after_import`'s
++reading (`_parts`, `load`, `getp(... "material_interface" / "parent" / "material_slot_name")`, `path_of`, `to_str`); the
++import itself is the existing `MeshJob` with another destination folder. Repair round: `AssetRegistry.wait_for_completion`
++(VERIFIED in `docs/ue_api_facts.json`; `run_blocking`, beside the existing `is_loading_assets`), texture `srgb` /
++`compression_settings` / `flip_green_channel` through the existing `getp` / `setp`, `EditorAssetLibrary.save_loaded_asset`
++(as `_set_mesh_material`); shell: `FSunturnProbe::MakeRotation` in GlowTransform's sphere branch (as its quad branch).
++
++## Checks run (all on this machine)
++- `make -C native/demo test JOBS=2`: green in gcc17, gcc20, clang17, clang20, asan (2 min 8 s); phase B suite 22 tests
++  223 checks; the four records replay to `687493cdf1204f21`, `e8476e68a6db4556`, `34c1bfed92fb8254`,
++  `8425b391d40eb753` (unchanged); probe_feel.json identical to what feel_tool writes.
++- `bash native/mock_compile.sh`: all passed (uht_lint 0 errors).
++- `pipeline/tests/test_setup.py`: 73 tests OK. `python -m cozykit.kit`: 50 assets, 0 errors; `cozykit.validate` over
++  all meshes: 0 failed (the kit's warnings are V04's id prefix `pk` against the folder `kit`, kept as stage 1 named them).
++- `bash pipeline/playkit/build.sh` from an empty `_cache`: exit 0 in 33 min 45 s. It needed no repair once run as one
++  (the decode step's files were made by the same command a minute before it started, from my own test of the
++  lantern); the only change is the kit step at its end. Blender's exporter warns "more than one shader node tex image"
++  for the joined pieces (as before).
++- The gate (`GATE_JOBS=2 GATE_TMP=/tmp/kitgate_east bash tools/ci/gate.sh`, working-tree mode; the workflow had already snapshotted the tree as HEAD 9501276): all twelve steps green in 559 s (tree, snapshot, core 6 configs, mock, mock-selftest, setup, data, sim-check, sim-clips, solve, assets, toolchain).
++
++## Unverified until the PC round
++Everything in the engine: the import into `Gen/Kit` and its log line, the glTF -> Unreal axes (one still proves it),
++lit materials under the dusk look and the lamps, the pieces' instanced-mesh usage, shadows, the cut ground's edges,
++the ring and jolt, streak glows, the frame rate with about 0.41 M triangles more along the whole line (410,653 in 134 placements) (fewer in view), the zip with the kit.
++
++## What is weak
++- The drafts' ground is flat-shaded triangles in its picture's colour, not lit; stage 1's ground frames are from the
++  uncut layout.
++- The wall tiles' joins leave narrow gaps (the strip's block shows through in the drafts); not repaired here (stage 1's
++  layout); the PC round looks.
++- The normal maps' compression and green flip are Epic's importer's choice, only reported; the blocking import is
++  unverified until the PC runs it.
++- 83 MB more in the zip: every top tile carries its own copy of the stair's three pictures (27 ground files).
++- The treads stand up to 8 cm above the lane (stage 1's fit): her feet may sink into the slabs' tops.
++- The bollards are stone, not cast iron with a brass cap; the high bell's gallows is a bare 5.9 m pole (stage 1).
++- The ring is likely invisible at 21 m; the jolt is 2 cm.
 diff --git a/native/demo/Makefile b/native/demo/Makefile
 index 967d95a..ceb5307 100644
 --- a/native/demo/Makefile
@@ -1252,9 +2083,18 @@ index 967d95a..ceb5307 100644
  
  street_previews: $(BUILD)/gcc20/feel_tool
 diff --git a/native/demo/draw_breath.py b/native/demo/draw_breath.py
-index 12f7a8d..c5b471f 100644
+index 12f7a8d..6f7ea4a 100644
 --- a/native/demo/draw_breath.py
 +++ b/native/demo/draw_breath.py
+@@ -1,7 +1,7 @@
+ """draw_breath.py - pass M stage M-2: the breath's sheets, drawn as the screen over the dusk backdrop (draw_street.py's
+ way), from the showpiece record (feel_playthrough_breath_replay.txt) replayed by the lab itself (`feel_tool dump-breath`).
+ 
+-usage: /opt/sunturn/venv/bin/python native/demo/draw_breath.py <out_dir> [--names Q,P] [--strips 1,2,3,4,5,6] [--clips <dir>]
++usage: /opt/sunturn/venv/bin/python native/demo/draw_breath.py <out_dir> [--names Q,P] [--strips 1,2,3,4,5,6] [--clips <dir>] [--jpg]
+                                                              [--tool <feel_tool>] [--styles on,off]
+ writes <out_dir>/<Q>1.png .. <Q>4.png (the breath's layer and her body's heat ON) and <P>1.png .. <P>4.png (both OFF):
+ the four strips of the brief, S1 the beginner's breath, S2 the vault and the upper route, S3 the long line with its two
 @@ -72,8 +72,10 @@ GLOW_EXPOSURE = 1.1 / GLOW_GAIN
  
  
@@ -1268,24 +2108,39 @@ index 12f7a8d..c5b471f 100644
      d = json.loads(out)
      # pass O round 2: every glow drawn under the lab's one gain (lab_glow_gain 0.12, the director's verdict on PC round
      # N); an older build's dump has no gain in it: it is put on here, so that old and new are drawn alike
-@@ -93,6 +95,7 @@ class Backdrops:
+@@ -92,7 +94,9 @@ class Backdrops:
+         with open(os.path.join(ds.DATA, 'probe_feel.json'), encoding='utf-8') as f:
              self.probe = json.load(f)
          self.files = ds.card_files()
-         self.cards = sorted(self.probe.get('backdrop', []), key=lambda c: (-c['z'], c['x']))
-+        self.kit = ds.Kit(self.probe)      # stage 2: the play line's pieces (stage 1's renders)
+-        self.cards = sorted(self.probe.get('backdrop', []), key=lambda c: (-c['z'], c['x']))
++        self.kit = ds.Kit(self.probe)      # stage 2: the play line's pieces (stage 1's renders, the ground's GLBs)
++        # the engine hides the ground's cards when every tile is there (cards_not_covered)
++        self.cards = sorted(self.kit.cards_shown(self.probe.get('backdrop', [])), key=lambda c: (-c['z'], c['x']))
          self.cache = {}
  
      def cam(self, c):
-@@ -122,6 +125,8 @@ class Backdrops:
+@@ -115,6 +119,9 @@ class Backdrops:
+         statics.sort(key=lambda s: -(s['pos'][2] + s['scale'][2] / 2))
+         for s in statics:
+             ds.draw_box(dr, cam, s['pos'], s['scale'], s.get('tint', '#808080'))
++        still = ('gallows', 'sign_post', 'door_lamp')
++        backs = [q for q in near if q.get('facing', 'front') == 'front' and q['z'] > 0.5]
++        ds.draw_kit_statics(canvas, cam, self.kit, roles=still, backs=backs, behind=True)   # behind the lane's back card
+         for q in near:
+             if q['asset'] in self.files and os.path.exists(self.files[q['asset']]):
+                 ds.draw_card(canvas, cam, q, self.files[q['asset']])
+@@ -122,6 +129,10 @@ class Backdrops:
          for s in statics:
              if s['scale'][0] < 0.5 and s['pos'][1] > -1.0 and abs(s['scale'][1] - 0.01) > 1e-6:
                  ds.draw_box(dr, cam, s['pos'], s['scale'], s.get('tint', '#808080'))
-+        # stage 2: the still pieces (gallows, sign posts, door lamps, the ground); the moving ones come with each frame
-+        ds.draw_kit_statics(canvas, cam, self.kit, roles=('gallows', 'sign_post', 'door_lamp', 'wall', 'top'))
++        # stage 2: the ground's tiles (when complete), the still pieces (gallows, sign posts, door lamps); the moving ones
++        # come with each frame
++        self.kit.draw_ground(canvas, cam)
++        ds.draw_kit_statics(canvas, cam, self.kit, roles=still, backs=backs, behind=False)
          if len(self.cache) > 64:
              self.cache.clear()
          self.cache[key] = canvas
-@@ -132,10 +137,18 @@ def dusk(rgb, k=DUSK_TINT):
+@@ -132,10 +143,18 @@ def dusk(rgb, k=DUSK_TINT):
      return tuple(int(min(255, v * k)) for v in rgb)
  
  
@@ -1305,7 +2160,7 @@ index 12f7a8d..c5b471f 100644
  
          def to_px(x, y, z=z):
              return cam.project((x, y, z))[0]
-@@ -154,7 +167,8 @@ def add_glows(img, cam, glows):
+@@ -154,7 +173,8 @@ def add_glows(img, cam, glows):
      keep = np.ones_like(a)
      for g in glows:
          kind, x, y, z, size, r, gg, b, inten = g[:9]
@@ -1315,7 +2170,7 @@ index 12f7a8d..c5b471f 100644
          if kind == 6:           # dust: a pale puff (drawn over, not added)
              continue
          (sx, sy), zc = cam.project((x, y, z))
-@@ -163,12 +177,16 @@ def add_glows(img, cam, glows):
+@@ -163,12 +183,16 @@ def add_glows(img, cam, glows):
          rx = max(0.8, size / 3.0 * cam.fpx / zc)
          ry = max(0.8, height / 3.0 * cam.fpx / zc)
          bloom = 1.9
@@ -1335,7 +2190,7 @@ index 12f7a8d..c5b471f 100644
          disc = np.clip((1.0 - d) / 0.18 + 0.5, 0.0, 1.0)          # solid, a thin soft rim
          halo = np.exp(-np.maximum(d - 1.0, 0.0) ** 2 / 0.35) * (d > 1.0) * 0.10
          col = np.array([r, gg, b], dtype=np.float32) * inten
-@@ -205,7 +223,7 @@ def draw_dust(img, cam, glows):
+@@ -205,7 +229,7 @@ def draw_dust(img, cam, glows):
  def frame_image(bd, f):
      cam = bd.cam(f['cam'])
      img = bd.render(f['cam'])
@@ -1344,11 +2199,55 @@ index 12f7a8d..c5b471f 100644
      draw_dust(img, cam, f['glows'])
      return add_glows(img, cam, f['glows']), cam
  
+@@ -260,6 +284,7 @@ def main(argv):
+     clips = None
+     tool = None
+     styles = ('on', 'off')
++    jpeg = False
+     i = 1
+     while i < len(argv):
+         if argv[i] == '--names':
+@@ -283,6 +308,9 @@ def main(argv):
+         elif argv[i] == '--record':
+             RECORD_NOW[0] = argv[i + 1]
+             i += 2
++        elif argv[i] == '--jpg':
++            jpeg = True
++            i += 1
+         elif argv[i] == '--styles':
+             styles = tuple(argv[i + 1].split(','))
+             i += 2
+@@ -316,8 +344,11 @@ def main(argv):
+                 cells.append(crop(img, cam, f, wm, hm, mid, cell_w, fixed))
+                 held.append(1)
+                 prev = f
+-            path = os.path.join(out_dir, '%s%d.png' % (name, n))
+-            sheet(cells, font, held).save(path)
++            path = os.path.join(out_dir, '%s%d.%s' % (name, n, 'jpg' if jpeg else 'png'))
++            if jpeg:
++                sheet(cells, font, held).save(path, 'JPEG', quality=90)   # repair round: a sheet stays under 8 MB
++            else:
++                sheet(cells, font, held).save(path)
+             print('wrote %s (%d cells, digest %s)' % (path, len(cells), d['digest']))
+             if clips:
+                 os.makedirs(clips, exist_ok=True)
 diff --git a/native/demo/draw_street.py b/native/demo/draw_street.py
-index 9aa193e..c3ff601 100644
+index 9aa193e..90bbb6c 100644
 --- a/native/demo/draw_street.py
 +++ b/native/demo/draw_street.py
-@@ -42,6 +42,8 @@ STILLS = os.path.join(REPO, 'docs', 'handoff', 'pc_runs', '2026-11-29', 'feel_la
+@@ -23,9 +23,11 @@ lighting prediction: the engine lights them by the dusk sky and the lamps); the
+ box in the body's tint. The cards are shown at the picture's own values (nits tuned so the dusk exposure
+ shows them as authored; feel_lab__K_final.md).
+ """
++import io
+ import json
+ import math
+ import os
++import struct
+ import subprocess
+ import sys
+ 
+@@ -42,6 +44,8 @@ STILLS = os.path.join(REPO, 'docs', 'handoff', 'pc_runs', '2026-11-29', 'feel_la
  # row against these composites (x 28..86 in 0.5 m steps; best normalised correlation, see feel_lab__S_PROGRESS.md)
  STILL_X = {'body_03_l1_run.jpg': 53.0, 'body_04_l2_apex.jpg': 54.5, 'body_07_l5_landing.jpg': 57.5,
             'body_08_b3_take_younger.jpg': 58.0, 'goal_end_plate.jpg': 66.5}
@@ -1357,7 +2256,7 @@ index 9aa193e..c3ff601 100644
  NEAR = 1.5     # cards nearer than this (the strip's own faces) are drawn after the strip's shapes
  OUT = os.path.join(REPO, 'previews', 'feel_lab')
  W, H = 1920, 1080
-@@ -179,6 +181,92 @@ def draw_box(dr, cam, pos, scale, tint, k=DUSK, response=None, sides=False):
+@@ -179,6 +183,237 @@ def draw_box(dr, cam, pos, scale, tint, k=DUSK, response=None, sides=False):
          dr.polygon(pts, fill=c)
  
  
@@ -1365,14 +2264,80 @@ index 9aa193e..c3ff601 100644
 +    """Stage 2 (the kit): probe_feel.json "kit" drawn with stage 1's renders of the pieces (previews/feel_lab/kit/pieces/,
 +    rendered from the game camera at 3x the frame's pixels, cropped to the piece's box plus 1 % of the frame): each render
 +    is laid into the box its sidecar's bounds project to from this camera, turned about the piece's origin by its swing.
-+    A piece with no render (the ground's tiles, a baked variant) is missing: draw() returns False and the caller draws
-+    its outline (the stand-in shapes, as the engine does with a missing mesh)."""
++    A piece with no render (a baked variant) is missing: draw() returns False and the caller draws its outline (the
++    stand-in shapes, as the engine does with a missing mesh).
++    The ground (repair round): its tiles have no render; they are drawn from their own GLB (Sunturn/SourceAssets/meshes/
++    kit/<id>.glb), every triangle projected by this camera and filled with its base-colour picture's colour there, shaded
++    by a fixed dusk light (drawn, not lit). As in the engine the ground is all or nothing: only when every wall and top
++    tile has its GLB are the tiles drawn and the cards they cover (covers) hidden; otherwise the cards alone."""
 +
 +    def __init__(self, probe):
 +        k = probe.get('kit') or {}
 +        self.pieces = k.get('pieces', [])
 +        self.covers = k.get('covers', [])
 +        self.cache = {}
++        self.meshes = {}
++        ground = [p for p in self.pieces if p['role'] in GROUND_ROLES]
++        self.ground_complete = bool(ground) and all(os.path.exists(os.path.join(KIT_MESHES, p['asset'] + '.glb')) for p in ground)
++
++    def cards_shown(self, cards):
++        """The cards the engine draws: less the covered ones when the ground is complete (cards_not_covered)."""
++        if not self.ground_complete:
++            return list(cards)
++        return [c for c in cards if c['asset'] not in self.covers]
++
++    def _mesh(self, asset):
++        """(tris (n,3,3) scene metres about the origin, colour (n,3) 0..255, normals (n,3)) of a kit GLB, or None."""
++        if asset not in self.meshes:
++            path = os.path.join(KIT_MESHES, asset + '.glb')
++            self.meshes[asset] = _read_kit_glb(path) if os.path.exists(path) else None
++        return self.meshes[asset]
++
++    def draw_ground(self, canvas, cam, response=None):
++        """Every wall and top tile, as one painter's list of triangles (far first). Nothing unless the ground is complete.
++        response: per channel, what the dusk engine makes of a surface's colour (default K2_RESPONSE, measured in round
++        K2 on the lane's flat top); the fixed light only models its relief about that."""
++        resp = np.asarray(K2_RESPONSE if response is None else response, dtype=float)
++        if not self.ground_complete:
++            return
++        tris, cols = [], []
++        half_w = (W / 2.0) / cam.fpx
++        for p in self.pieces:
++            if p['role'] not in GROUND_ROLES:
++                continue
++            m = self._mesh(p['asset'])
++            if m is None:
++                continue
++            t, c, n = m
++            o = np.asarray(p['pos'], dtype=float)
++            # a tile wholly out of the camera's width is skipped
++            dx = p['pos'][0] - cam.p[0]
++            if abs(dx) - 6.0 > half_w * (p['pos'][2] - cam.p[2]) + 2.0:
++                continue
++            q = t + o
++            cen = q.mean(1)
++            facing = np.einsum('ij,ij->i', n, cam.p - cen) > 0.0          # single-sided, as the engine draws them
++            light = np.clip(n @ DUSK_LIGHT, 0.0, 1.0)
++            shade = (0.6 + 0.6 * light)[:, None] * resp[None, :]
++            tris.append(q[facing])
++            cols.append(np.clip(c[facing] * shade[facing], 0, 255))
++        if not tris:
++            return
++        q = np.concatenate(tris)
++        col = np.concatenate(cols).astype(np.uint8)
++        d = q - cam.p
++        zc = d @ cam.f
++        ok = (zc > 0.1).all(1)
++        q, col, zc, d = q[ok], col[ok], zc[ok], d[ok]
++        sx = W / 2.0 + (d @ cam.r) / zc * cam.fpx
++        sy = H / 2.0 - (d @ cam.u) / zc * cam.fpx
++        vis = (sx.max(1) >= 0) & (sx.min(1) <= W) & (sy.max(1) >= 0) & (sy.min(1) <= H)
++        order = np.argsort(-zc.mean(1)[vis], kind='stable')
++        sx, sy, col = sx[vis][order], sy[vis][order], col[vis][order]
++        dr = ImageDraw.Draw(canvas)
++        for i in range(len(sx)):
++            c = (int(col[i, 0]), int(col[i, 1]), int(col[i, 2]), 255)
++            dr.polygon([(sx[i, 0], sy[i, 0]), (sx[i, 1], sy[i, 1]), (sx[i, 2], sy[i, 2])], fill=c, outline=c)
 +
 +    def _load(self, asset):
 +        if asset not in self.cache:
@@ -1427,6 +2392,72 @@ index 9aa193e..c3ff601 100644
 +        return True
 +
 +
++GROUND_ROLES = ('wall', 'top')
++# the drafts' fixed light on the ground's tiles: from the lamps' side, above and before the play plane (drawn, not lit)
++DUSK_LIGHT = np.array([-0.25, 0.75, -0.6]) / np.linalg.norm([-0.25, 0.75, -0.6])
++
++
++def _read_kit_glb(path):
++    """A kit GLB (cozykit/kit.py: triangles, POSITION / NORMAL / TEXCOORD_0, one base-colour picture per material) as
++    (tris (n,3,3), colour (n,3), normal (n,3)) in scene metres about the piece's origin: scene = (gx, gy, -gz). Each
++    triangle's colour is its picture's mean over the triangle's corners and centre."""
++    with open(path, 'rb') as f:
++        data = f.read()
++    jl = struct.unpack('<I', data[12:16])[0]
++    js = json.loads(data[20:20 + jl])
++    bin0 = 20 + jl + 8
++    comp = {5126: ('<f4', 4), 5125: ('<u4', 4), 5123: ('<u2', 2), 5121: ('<u1', 1)}
++    width = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3}
++
++    def acc(i):
++        a = js['accessors'][i]
++        bv = js['bufferViews'][a['bufferView']]
++        dt, _ = comp[a['componentType']]
++        n = a['count'] * width[a['type']]
++        off = bin0 + bv.get('byteOffset', 0) + a.get('byteOffset', 0)
++        return np.frombuffer(data, dtype=dt, count=n, offset=off).astype(np.float64).reshape(a['count'], -1)
++
++    pics = {}
++
++    def picture(mat):
++        tex = (js['materials'][mat].get('pbrMetallicRoughness') or {}).get('baseColorTexture')
++        if tex is None:
++            return None
++        src = js['textures'][tex['index']]['source']
++        if src not in pics:
++            bv = js['bufferViews'][js['images'][src]['bufferView']]
++            raw = data[bin0 + bv.get('byteOffset', 0): bin0 + bv.get('byteOffset', 0) + bv['byteLength']]
++            im = Image.open(io.BytesIO(raw)).convert('RGB')
++            im.thumbnail((256, 256))
++            pics[src] = np.asarray(im).astype(np.float64)
++        return pics[src]
++
++    T, C, N = [], [], []
++    for p in js['meshes'][0]['primitives']:
++        a = p['attributes']
++        pos = acc(a['POSITION']) * np.array([1.0, 1.0, -1.0])
++        nrm = acc(a['NORMAL']) * np.array([1.0, 1.0, -1.0])
++        uv = acc(a['TEXCOORD_0'])
++        idx = acc(p['indices']).astype(np.int64).reshape(-1, 3)
++        tri = pos[idx]
++        n = nrm[idx].sum(1)
++        n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)
++        pic = picture(p.get('material', 0))
++        if pic is None:
++            col = np.full((len(idx), 3), 128.0)
++        else:
++            h, w = pic.shape[:2]
++            tuv = uv[idx]
++            samples = np.concatenate([tuv, tuv.mean(1, keepdims=True)], 1)          # corners and centre
++            px = np.clip((samples[..., 0] % 1.0) * w, 0, w - 1).astype(int)
++            py = np.clip((samples[..., 1] % 1.0) * h, 0, h - 1).astype(int)
++            col = pic[py, px].mean(1)
++        T.append(tri)
++        C.append(col)
++        N.append(n)
++    return np.concatenate(T), np.concatenate(C), np.concatenate(N)
++
++
 +def _paste_clipped(canvas, img, x, y):
 +    """alpha_composite that accepts a position partly off the canvas."""
 +    cw, ch = canvas.size
@@ -1437,10 +2468,23 @@ index 9aa193e..c3ff601 100644
 +    canvas.alpha_composite(img.crop((l, t, r, b)), (x + l, y + t))
 +
 +
-+def draw_kit_statics(canvas, cam, kit, roles=('gallows', 'sign_post', 'door_lamp', 'wall', 'top', 'post', 'bollard', 'lantern', 'bell', 'board')):
-+    """Every piece of the given roles at rest (draw_street: the still frame); a missing render draws its stand-in."""
++ALL_ROLES = ('gallows', 'sign_post', 'door_lamp', 'post', 'bollard', 'lantern', 'bell', 'board')
++
++
++def behind_back_card(p, backs):
++    """A piece standing behind one of the lane's back cards (the door lamps at z 1.66 behind bkd_serit_37 at z 1.22):
++    drawn before the near cards, so that card covers it below its top, as the engine's depth test does."""
++    return any(p['pos'][2] > b['z'] and abs(p['pos'][0] - b['x']) < b['width'] / 2 for b in backs)
++
++
++def draw_kit_statics(canvas, cam, kit, roles=ALL_ROLES, backs=None, behind=None):
++    """Every piece of the given roles at rest (draw_street: the still frame); a missing render draws its stand-in.
++    behind: None every piece, True only those behind a back card (backs), False only the others. The ground's tiles
++    are drawn by Kit.draw_ground."""
 +    dr = ImageDraw.Draw(canvas)
 +    for p in sorted((p for p in kit.pieces if p['role'] in roles), key=lambda p: -p['pos'][2]):
++        if behind is not None and behind_back_card(p, backs or []) != behind:
++            continue
 +        if kit.draw(canvas, cam, p['asset'], p['pos']):
 +            continue
 +        for t in p.get('stand_in', []):
@@ -1450,13 +2494,35 @@ index 9aa193e..c3ff601 100644
  def feet_y(blocks, x):
      best = None
      for b in blocks:
-@@ -228,6 +316,10 @@ def render(x, probe, strip, files, cards, fonts, dressed=False, clean=False, fig
+@@ -195,6 +430,9 @@ def render(x, probe, strip, files, cards, fonts, dressed=False, clean=False, fig
+     fy = feet_y(strip['blocks'], x)
+     cam = Cam(x, fy, cam_p)
+     canvas = Image.new('RGBA', (W, H), (20, 22, 30, 255))
++    kit = Kit(probe) if dressed and probe.get('kit') else None
++    if kit is not None:
++        cards = kit.cards_shown(cards)       # the engine hides the ground's cards when every tile is there
+     far = [c for c in cards if c['z'] >= NEAR]
+     near = [c for c in cards if c['z'] < NEAR]
+     for c in far:
+@@ -220,6 +458,9 @@ def render(x, probe, strip, files, cards, fonts, dressed=False, clean=False, fig
+             return (2, 0.0, c['x'])
+         return (3, -c['z'], c['x'])
+     backs = [c for c in near if c.get('facing', 'front') == 'front' and c['z'] > 0.5]
++    if kit is not None:
++        # repair round: the pieces behind the lane's back card first, so that card covers them below its top
++        draw_kit_statics(canvas, cam, kit, backs=backs, behind=True)
+     for c in sorted(near, key=rank):
+         if c['asset'] in files and os.path.exists(files[c['asset']]):
+             draw_card(canvas, cam, c, files[c['asset']])
+@@ -228,6 +469,12 @@ def render(x, probe, strip, files, cards, fonts, dressed=False, clean=False, fig
      # drawn again so a card's flat quad (a sketch has no depth test) never covers them; round 2: a post standing
      # behind the lane's back card shows only above that card's top (its picture's own outline is not looked up:
      # the card's rect top at the post, or the pavement's top 0.14 where the card is cut out lower)
-+    if dressed and probe.get('kit'):
-+        # stage 2: the pieces (stage 1's renders) where the lab's shapes were; a missing render: the stand-in shapes
-+        draw_kit_statics(canvas, cam, Kit(probe))
++    if kit is not None:
++        # stage 2: the ground's tiles from their GLBs (when complete), then the pieces (stage 1's renders) where the lab's
++        # shapes were; a missing render: the stand-in shapes
++        kit.draw_ground(canvas, cam)
++        draw_kit_statics(canvas, cam, kit, backs=backs, behind=False)
 +        dr = ImageDraw.Draw(canvas)
      for s in statics:
          if s['scale'][0] < 0.5 and s['pos'][1] > -1.0 and abs(s['scale'][1] - 0.01) > 1e-6:
@@ -1704,10 +2770,10 @@ index 620a076..3e2a863 100644
      }
      if (cmd == "dump-strip") return cmd_dump_strip();
 diff --git a/native/demo/test_feel_b.cpp b/native/demo/test_feel_b.cpp
-index 60bcf5a..e84dc72 100644
+index 60bcf5a..2856d7f 100644
 --- a/native/demo/test_feel_b.cpp
 +++ b/native/demo/test_feel_b.cpp
-@@ -1366,6 +1366,271 @@ void test_street_look(Suite& s) {
+@@ -1366,6 +1366,322 @@ void test_street_look(Suite& s) {
               "the day without a picture: the dark ink");
  }
  
@@ -1892,8 +2958,30 @@ index 60bcf5a..e84dc72 100644
 +            break;
 +        }
 +    }
++    lines.clear();
 +    stdemo::kit_frame_statics(kit, &one_off, full, ground, lines);
-+    s.expect(!ground, "a wall tile missing: the ground is not complete (the cards stay)");
++    bool ground_mesh = false;
++    for (const stdemo::LabStatic& t : full) ground_mesh = ground_mesh || t.asset.rfind("pk_wall_", 0) == 0 || t.asset.rfind("pk_top_", 0) == 0;
++    s.expect(!ground && !ground_mesh, "a wall tile missing: the ground is not complete, none of its tiles drawn (the cards alone, no double image)");
++    // the missing list names each asset once, by its whole name (pk_top_step3 is not hidden by pk_top_step3_mx)
++    std::vector<bool> two_off = all;
++    std::vector<std::string> want;
++    for (std::size_t i = 0; i < kit.pieces.size() && want.size() < 2; ++i) {
++        const std::string& a = kit.pieces[i].asset;
++        const bool first = want.empty() && a.size() > 3 && a.compare(a.size() - 3, 3, "_mx") == 0;
++        const bool second = want.size() == 1 && a + "_mx" == want[0];
++        if (first || second) want.push_back(a);
++    }
++    for (std::size_t i = 0; i < kit.pieces.size(); ++i) {
++        for (const std::string& a : want) {
++            if (kit.pieces[i].asset == a) two_off[i] = false;
++        }
++    }
++    lines.clear();
++    stdemo::kit_frame_statics(kit, &two_off, full, ground, lines);
++    const std::string named = lines.size() > 1 ? lines[1] : std::string();
++    s.expect(want.size() == 2 && named == "kit: not imported, drawn as the pale shapes: " + want[0] + ", " + want[1],
++             "the missing pieces named once each, by the whole name (" + named + ")");
 +    // the moving parts: with every mesh the lab draws 25 pieces and no lantern glass; without, the shapes of before
 +    FeelLab lab = make_lab(stdemo::default_strip().start_b);
 +    stdemo::LabWorldView before;
@@ -1913,7 +3001,8 @@ index 60bcf5a..e84dc72 100644
 +            const stdemo::LabKitPiece& p = kit.pieces[static_cast<std::size_t>(q.kit)];
 +            unit = unit && q.size.x == 1.0f && q.size.y == 1.0f && q.size.z == 1.0f;
 +            // at rest (nothing struck, nothing swinging at the start) each piece stands at its manifest origin
-+            rest = rest && std::fabs(q.base.x - p.pos.x) < 0.002f && std::fabs(q.base.y - p.pos.y) < 0.002f;
++            rest = rest && std::fabs(q.base.x - p.pos.x) < 0.002f && std::fabs(q.base.y - p.pos.y) < 0.002f &&
++                   std::fabs(q.base.z - p.pos.z) < 0.002f;
 +        }
 +        glass += q.tint == stdemo::LabTint::Glass ? 1 : 0;
 +        polish += q.tint == stdemo::LabTint::Polish ? 1 : 0;
@@ -1953,6 +3042,10 @@ index 60bcf5a..e84dc72 100644
 +    }
 +    FeelLab lab;
 +    lab.init(stdemo::default_strip(), st::feel_defaults(), "");
++    // stage 2: every piece's mesh present, so the struck posts ring and the struck bollards jolt as pieces
++    stdemo::LabKit kit;
++    const bool have_kit = read_committed_kit(s, kit);
++    if (have_kit) lab.set_kit(kit, std::vector<bool>(kit.pieces.size(), true));
 +    stdemo::FeelReplay rp;
 +    std::string why;
 +    if (!rp.begin(rec, lab, 0.0f, why)) {
@@ -1961,6 +3054,10 @@ index 60bcf5a..e84dc72 100644
 +    }
 +    std::int32_t streaks = 0;
 +    bool thin = true;
++    std::int32_t post_rings = 0;
++    std::int32_t bollard_jolts = 0;
++    std::int32_t last_iron = -1;          // the last sampled step with a post or bollard turned
++    stdemo::LabWorldView last;
 +    for (std::int32_t step = 0; !rp.finished() && step < 40000; ++step) {
 +        rp.step(lab, nullptr);
 +        if (step % 4 != 0) continue;
@@ -1972,14 +3069,34 @@ index 60bcf5a..e84dc72 100644
 +            ++streaks;
 +            thin = thin && q.height > 0.0f && q.height < q.size;
 +        }
++        for (std::int32_t i = 0; have_kit && i < v.part_count; ++i) {
++            const stdemo::LabPart& q = v.parts[static_cast<std::size_t>(i)];
++            if (q.kit < 0 || q.roll_deg == 0.0f) continue;
++            const stdemo::LabKitRole r = kit.pieces[static_cast<std::size_t>(q.kit)].role;
++            post_rings += r == stdemo::LabKitRole::Post ? 1 : 0;
++            bollard_jolts += r == stdemo::LabKitRole::Bollard ? 1 : 0;
++            if (r == stdemo::LabKitRole::Post || r == stdemo::LabKitRole::Bollard) last_iron = step;
++        }
++        last = v;
 +    }
 +    s.expect(streaks > 20 && thin, "sparks in flight draw as streaks along their velocity, longer than thick (" + st::fmt_int(streaks) + ")");
++    // a struck post rings and a struck bollard jolts (brief item 3), and each comes to rest after its answer
++    bool settled = true;
++    for (std::int32_t i = 0; have_kit && i < last.part_count; ++i) {
++        const stdemo::LabPart& q = last.parts[static_cast<std::size_t>(i)];
++        if (q.kit < 0) continue;
++        const stdemo::LabKitRole r = kit.pieces[static_cast<std::size_t>(q.kit)].role;
++        if (r == stdemo::LabKitRole::Post || r == stdemo::LabKitRole::Bollard) settled = settled && q.roll_deg == 0.0f;
++    }
++    s.expect(have_kit && post_rings > 0 && bollard_jolts > 0 && settled,
++             "struck posts ring and struck bollards jolt (" + st::fmt_int(post_rings) + " / " + st::fmt_int(bollard_jolts) +
++                 " sampled frames), all at rest again at the end (last turned at step " + st::fmt_int(last_iron) + ")");
 +}
 +
  int main(int argc, char** argv) {
      std::string filter;
      for (int i = 1; i < argc; ++i) {
-@@ -1395,6 +1660,10 @@ int main(int argc, char** argv) {
+@@ -1395,6 +1711,10 @@ int main(int argc, char** argv) {
          {"goal_light_them_all", test_goal_light_them_all},
          {"backdrop_cards", test_backdrop_cards},
          {"street_look", test_street_look},
@@ -1992,10 +3109,10 @@ index 60bcf5a..e84dc72 100644
      std::int32_t run = 0;
 diff --git a/pipeline/cozykit/kit.py b/pipeline/cozykit/kit.py
 new file mode 100644
-index 0000000..8e3209f
+index 0000000..62dd8ba
 --- /dev/null
 +++ b/pipeline/cozykit/kit.py
-@@ -0,0 +1,489 @@
+@@ -0,0 +1,535 @@
 +"""The play line's KIT: stage 1's generated pieces (pipeline/playkit/out/) as assets of the project.
 +
 +usage (from pipeline/, with the venv's python: needs numpy and pillow):
@@ -2045,6 +3162,8 @@ index 0000000..8e3209f
 +PROFILE = 'kit'
 +CATEGORY = 'kit'
 +GROUND_X = (52.4, 93.0)          # stage 1's coverage (playkit/ground.py layout(52.4, 93.0, ...))
++# kinds the lab moves although the manifest's 'moving' is false (they ring / jolt when struck; the sidecar's tag)
++LAB_MOVING_KINDS = ('lamp_post', 'lamp_post_plain', 'bollard')
 +CUT_SLACK = 0.10                 # a tile may overhang a limit by this much uncut
 +DEFAULT_MANIFEST = os.path.join(paths.PIPELINE_DIR, 'playkit', 'out', 'manifest.json')
 +LAB_CARDS = os.path.join(paths.PIPELINE_DIR, 'backdrop', 'serit', 'lab_cards.json')
@@ -2134,12 +3253,54 @@ index 0000000..8e3209f
 +    return out
 +
 +
++def _clip(pos, nrm, uv, idx, x0, keep_ge):
++    """Clip triangles against the plane x = x0 (glTF x), keeping x >= x0 (keep_ge) or x <= x0. A triangle that crosses
++    the plane is cut along it (Sutherland-Hodgman on its three corners; position, normal and uv interpolated, the
++    winding kept), so the cut is a straight edge with nothing past it."""
++    side = (pos[:, 0] - x0) * (1.0 if keep_ge else -1.0)
++    inside = side >= -1e-9
++    n_in = inside[idx].sum(1)
++    out_idx = [idx[n_in == 3]]
++    pos_l, nrm_l, uv_l = [pos], [nrm], [uv]
++    n = len(pos)
++    new_tris = []
++    for tri in idx[(n_in > 0) & (n_in < 3)]:
++        poly = []
++        for k in range(3):
++            a, b = int(tri[k]), int(tri[(k + 1) % 3])
++            if inside[a]:
++                poly.append(a)
++            if inside[a] != inside[b]:
++                t = side[a] / (side[a] - side[b])
++                p = pos[a] + t * (pos[b] - pos[a])
++                p[0] = x0                                   # exactly on the plane
++                pos_l.append(p[None])
++                nrm_l.append((nrm[a] + t * (nrm[b] - nrm[a]))[None])
++                uv_l.append((uv[a] + t * (uv[b] - uv[a]))[None])
++                poly.append(n)
++                n += 1
++        for k in range(1, len(poly) - 1):
++            new_tris.append((poly[0], poly[k], poly[k + 1]))
++    if new_tris:
++        out_idx.append(np.asarray(new_tris, np.int64))
++    return np.concatenate(pos_l), np.concatenate(nrm_l), np.concatenate(uv_l), np.concatenate(out_idx).reshape(-1, 3)
++
++
 +def cut(prims, x_lo, x_hi):
-+    """Drop the triangles whose centre lies outside x_lo .. x_hi (glTF x), then the vertices nobody uses."""
++    """Clip every triangle to x_lo .. x_hi (glTF x; +-1e9 = no limit on that side), then drop the vertices nobody uses.
++    (Stage 2 repair: it used to keep or drop whole triangles by their centre, which left a ragged edge reaching up to
++    half a triangle past the limit.)"""
 +    out = []
 +    for pos, nrm, uv, idx, m in prims:
-+        cx = pos[idx, 0].mean(1)
-+        keep = idx[(cx >= x_lo) & (cx <= x_hi)]
++        if x_lo > -1e8:
++            pos, nrm, uv, idx = _clip(pos, nrm, uv, idx, x_lo, True)
++        if x_hi < 1e8:
++            pos, nrm, uv, idx = _clip(pos, nrm, uv, idx, x_hi, False)
++        if not len(idx):
++            continue
++        # a sliver thinner than a micrometre along the cut adds nothing: dropped (its area is zero)
++        e1, e2 = pos[idx[:, 1]] - pos[idx[:, 0]], pos[idx[:, 2]] - pos[idx[:, 0]]
++        keep = idx[np.linalg.norm(np.cross(e1, e2), axis=1) > 1e-12]
 +        if not len(keep):
 +            continue
 +        used = np.unique(keep)
@@ -2288,6 +3449,8 @@ index 0000000..8e3209f
 +
 +class _Spec:
 +    def __init__(self, aid, origin, notes, size_reason, moving):
++        # 'moving': the lab draws it as a moving part (a swing, a ring or a jolt: kit_role_moving in st_feel_lab.cpp),
++        # so it must never be given static mobility; 'static': it stands still
 +        self.id = aid
 +        self.set = SET
 +        self.profile = PROFILE
@@ -2398,7 +3561,7 @@ index 0000000..8e3209f
 +                                                                                  else ('the nose\'s top edge' if ground else 'the foot')),
 +                                                      a.get('note', ''))
 +        size_reason = 'the piece\'s own 1024 px colour, normal and ORM pictures (one or two pieces)' if len(raw) > P.size_guide_bytes else None
-+        spec = _Spec(aid, origin, notes, size_reason, moving)
++        spec = _Spec(aid, origin, notes, size_reason, moving or a.get('kind') in LAB_MOVING_KINDS)
 +        glb_path = os.path.join(mesh_dir, aid + '.glb')
 +        wrote = write_if_changed(glb_path, raw)
 +        h_src = hashlib.sha1(tool_bytes + json.dumps(r, sort_keys=True).encode() + src_bytes).hexdigest()
@@ -2609,6 +3772,1391 @@ index 056e02d..c144b82 100644
      for t in table['things']:
          if t['kind'] != 'bell':
              continue
+diff --git a/pipeline/playkit/out/lab_kit.json b/pipeline/playkit/out/lab_kit.json
+new file mode 100644
+index 0000000..ec0a4e7
+--- /dev/null
++++ b/pipeline/playkit/out/lab_kit.json
+@@ -0,0 +1,1379 @@
++{
++ "about": "The play line's kit for the lab (cozykit/kit.py from pipeline/playkit/out/manifest.json): every iron thing of the strip and the ground between x 52.4 and 93.0 names its asset (Sunturn/SourceAssets/meshes/kit/) and the origin it is drawn at, scene metres. role post / lantern / bollard / bell / board: drawn by the lab as moving parts at their strike point (\"point\"; a moving part's origin is its pivot, the position given is the rest pose); gallows / sign_post / door_lamp / wall / top: statics at \"pos\", unit scale, no rotation. covers: the strip's cards the ground stands in front of (hidden only when every ground tile is imported). feel_tool probe-json --kit reads this file.",
++ "variants_seed": "sunturn-playkit-1",
++ "ground_x": [
++  52.4,
++  93.0
++ ],
++ "covers": [
++  "bkd_serit_16",
++  "bkd_serit_26"
++ ],
++ "pieces": [
++  {
++   "asset": "pk_post_full_c",
++   "thing": "post_1",
++   "role": "post",
++   "pos": [
++    54.0,
++    -0.46,
++    0.35
++   ],
++   "point": "post_1.bar"
++  },
++  {
++   "asset": "pk_lantern_b",
++   "thing": "post_1",
++   "role": "lantern",
++   "pos": [
++    54.0,
++    1.94,
++    0.35
++   ],
++   "point": "post_1.port"
++  },
++  {
++   "asset": "pk_bollard_a",
++   "thing": "bollard_1",
++   "role": "bollard",
++   "pos": [
++    56.15,
++    -0.46,
++    0.35
++   ],
++   "point": "bollard_1.top"
++  },
++  {
++   "asset": "pk_post_full_b",
++   "thing": "post_2",
++   "role": "post",
++   "pos": [
++    57.3,
++    -0.46,
++    0.35
++   ],
++   "point": "post_2.bar"
++  },
++  {
++   "asset": "pk_lantern_a",
++   "thing": "post_2",
++   "role": "lantern",
++   "pos": [
++    57.3,
++    1.94,
++    0.35
++   ],
++   "point": "post_2.port"
++  },
++  {
++   "asset": "pk_bollard_b",
++   "thing": "bollard_2",
++   "role": "bollard",
++   "pos": [
++    59.45,
++    -0.46,
++    0.35
++   ],
++   "point": "bollard_2.top"
++  },
++  {
++   "asset": "pk_post_full_a",
++   "thing": "post_3",
++   "role": "post",
++   "pos": [
++    60.6,
++    -0.46,
++    0.35
++   ],
++   "point": "post_3.bar"
++  },
++  {
++   "asset": "pk_lantern_b",
++   "thing": "post_3",
++   "role": "lantern",
++   "pos": [
++    60.6,
++    1.94,
++    0.35
++   ],
++   "point": "post_3.port"
++  },
++  {
++   "asset": "pk_gallows_bell",
++   "thing": "bell",
++   "role": "gallows",
++   "pos": [
++    62.9,
++    -0.46,
++    0.35
++   ]
++  },
++  {
++   "asset": "pk_bell",
++   "thing": "bell",
++   "role": "bell",
++   "pos": [
++    62.3,
++    2.32,
++    0.35
++   ],
++   "point": "bell.bell"
++  },
++  {
++   "asset": "pk_post_full_b",
++   "thing": "post_4",
++   "role": "post",
++   "pos": [
++    63.9,
++    -0.46,
++    0.35
++   ],
++   "point": "post_4.bar"
++  },
++  {
++   "asset": "pk_lantern_a",
++   "thing": "post_4",
++   "role": "lantern",
++   "pos": [
++    63.9,
++    1.94,
++    0.35
++   ],
++   "point": "post_4.port"
++  },
++  {
++   "asset": "pk_bollard_c",
++   "thing": "bollard_3",
++   "role": "bollard",
++   "pos": [
++    66.05,
++    -0.46,
++    0.35
++   ],
++   "point": "bollard_3.top"
++  },
++  {
++   "asset": "pk_post_plain_b",
++   "thing": "post_5",
++   "role": "post",
++   "pos": [
++    67.2,
++    -0.46,
++    0.35
++   ],
++   "point": "post_5.bar"
++  },
++  {
++   "asset": "pk_lantern_b",
++   "thing": "post_5",
++   "role": "lantern",
++   "pos": [
++    67.2,
++    1.94,
++    0.35
++   ],
++   "point": "post_5.port"
++  },
++  {
++   "asset": "pk_bollard_b",
++   "thing": "bollard_4",
++   "role": "bollard",
++   "pos": [
++    69.35,
++    -0.46,
++    0.35
++   ],
++   "point": "bollard_4.top"
++  },
++  {
++   "asset": "pk_post_plain_a",
++   "thing": "post_6",
++   "role": "post",
++   "pos": [
++    70.5,
++    -0.46,
++    0.35
++   ],
++   "point": "post_6.bar"
++  },
++  {
++   "asset": "pk_lantern_a",
++   "thing": "post_6",
++   "role": "lantern",
++   "pos": [
++    70.5,
++    1.94,
++    0.35
++   ],
++   "point": "post_6.port"
++  },
++  {
++   "asset": "pk_gallows_high_bell",
++   "thing": "high_bell",
++   "role": "gallows",
++   "pos": [
++    71.2,
++    -0.46,
++    0.35
++   ]
++  },
++  {
++   "asset": "pk_bell",
++   "thing": "high_bell",
++   "role": "bell",
++   "pos": [
++    70.0,
++    5.07,
++    0.35
++   ],
++   "point": "high_bell.bell"
++  },
++  {
++   "asset": "pk_signpost_pair_1_2",
++   "thing": "sign_1",
++   "role": "sign_post",
++   "pos": [
++    72.95,
++    -0.46,
++    0.35
++   ]
++  },
++  {
++   "asset": "pk_board_sign_1",
++   "thing": "sign_1",
++   "role": "board",
++   "pos": [
++    72.2,
++    2.14,
++    0.35
++   ],
++   "point": "sign_1.sign"
++  },
++  {
++   "asset": "pk_board_sign_2",
++   "thing": "sign_2",
++   "role": "board",
++   "pos": [
++    73.7,
++    2.14,
++    0.35
++   ],
++   "point": "sign_2.sign"
++  },
++  {
++   "asset": "pk_bollard_c",
++   "thing": "bollard_5",
++   "role": "bollard",
++   "pos": [
++    76.8,
++    -0.46,
++    0.35
++   ],
++   "point": "bollard_5.top"
++  },
++  {
++   "asset": "pk_signpost_sign_3",
++   "thing": "sign_3",
++   "role": "sign_post",
++   "pos": [
++    77.5,
++    -0.46,
++    0.35
++   ]
++  },
++  {
++   "asset": "pk_board_sign_3",
++   "thing": "sign_3",
++   "role": "board",
++   "pos": [
++    77.9,
++    2.14,
++    0.35
++   ],
++   "point": "sign_3.sign"
++  },
++  {
++   "asset": "pk_bollard_a",
++   "thing": "bollard_6",
++   "role": "bollard",
++   "pos": [
++    78.9,
++    -0.46,
++    0.35
++   ],
++   "point": "bollard_6.top"
++  },
++  {
++   "asset": "pk_gallows_lane_bell",
++   "thing": "lane_bell",
++   "role": "gallows",
++   "pos": [
++    79.4,
++    -0.46,
++    0.35
++   ]
++  },
++  {
++   "asset": "pk_bell",
++   "thing": "lane_bell",
++   "role": "bell",
++   "pos": [
++    80.0,
++    2.27,
++    0.35
++   ],
++   "point": "lane_bell.bell"
++  },
++  {
++   "asset": "pk_signpost_sign_4",
++   "thing": "sign_4",
++   "role": "sign_post",
++   "pos": [
++    81.2,
++    -0.46,
++    0.35
++   ]
++  },
++  {
++   "asset": "pk_board_sign_4",
++   "thing": "sign_4",
++   "role": "board",
++   "pos": [
++    80.8,
++    2.14,
++    0.35
++   ],
++   "point": "sign_4.sign"
++  },
++  {
++   "asset": "pk_door_lamp_a",
++   "thing": "door_lamp_0",
++   "role": "door_lamp",
++   "pos": [
++    81.6,
++    -0.46,
++    1.66
++   ]
++  },
++  {
++   "asset": "pk_door_lamp_b",
++   "thing": "door_lamp_1",
++   "role": "door_lamp",
++   "pos": [
++    89.6,
++    -0.46,
++    1.66
++   ]
++  },
++  {
++   "asset": "pk_wall_garden_my",
++   "thing": "ground",
++   "role": "wall",
++   "pos": [
++    57.263,
++    -1.83,
++    -0.8
++   ]
++  },
++  {
++   "asset": "pk_wall_garden_mxy",
++   "thing": "ground",
++   "role": "wall",
++   "pos": [
++    66.95,
++    -1.83,
++    -0.8
++   ]
++  },
++  {
++   "asset": "pk_wall_garden_my",
++   "thing": "ground",
++   "role": "wall",
++   "pos": [
++    76.636,
++    -1.83,
++    -0.8
++   ]
++  },
++  {
++   "asset": "pk_wall_garden_mxy",
++   "thing": "ground",
++   "role": "wall",
++   "pos": [
++    86.323,
++    -1.83,
++    -0.8
++   ]
++  },
++  {
++   "asset": "pk_wall_garden_mx_en301",
++   "thing": "ground",
++   "role": "wall",
++   "pos": [
++    96.009,
++    -1.83,
++    -0.8
++   ]
++  },
++  {
++   "asset": "pk_top_step2_mx",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    53.75,
++    -0.46,
++    -0.8
++   ]
++  },
++  {
++   "asset": "pk_top_step2",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    56.41,
++    -0.46,
++    -0.8
++   ]
++  },
++  {
++   "asset": "pk_top_step1",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    59.07,
++    -0.46,
++    -0.8
++   ]
++  },
++  {
++   "asset": "pk_top_step3_mx",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    61.73,
++    -0.46,
++    -0.8
++   ]
++  },
++  {
++   "asset": "pk_top_step0_mx",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    64.39,
++    -0.46,
++    -0.8
++   ]
++  },
++  {
++   "asset": "pk_top_step3",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    67.05,
++    -0.46,
++    -0.8
++   ]
++  },
++  {
++   "asset": "pk_top_step3_mx",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    69.71,
++    -0.46,
++    -0.8
++   ]
++  },
++  {
++   "asset": "pk_top_step2_mx",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    72.37,
++    -0.46,
++    -0.8
++   ]
++  },
++  {
++   "asset": "pk_top_step2",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    75.03,
++    -0.46,
++    -0.8
++   ]
++  },
++  {
++   "asset": "pk_top_step0_mx",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    77.69,
++    -0.46,
++    -0.8
++   ]
++  },
++  {
++   "asset": "pk_top_step1",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    80.35,
++    -0.46,
++    -0.8
++   ]
++  },
++  {
++   "asset": "pk_top_step2_mx",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    83.01,
++    -0.46,
++    -0.8
++   ]
++  },
++  {
++   "asset": "pk_top_step3",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    85.67,
++    -0.46,
++    -0.8
++   ]
++  },
++  {
++   "asset": "pk_top_step3_mx",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    88.33,
++    -0.46,
++    -0.8
++   ]
++  },
++  {
++   "asset": "pk_top_step1_mx",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    90.99,
++    -0.46,
++    -0.8
++   ]
++  },
++  {
++   "asset": "pk_top_step3_en065",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    93.65,
++    -0.46,
++    -0.8
++   ]
++  },
++  {
++   "asset": "pk_top_tread2_w000",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    52.4,
++    -0.46,
++    -0.46
++   ]
++  },
++  {
++   "asset": "pk_top_tread1",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    55.06,
++    -0.46,
++    -0.46
++   ]
++  },
++  {
++   "asset": "pk_top_tread0_mx",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    57.72,
++    -0.46,
++    -0.46
++   ]
++  },
++  {
++   "asset": "pk_top_tread2_mx",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    60.38,
++    -0.46,
++    -0.46
++   ]
++  },
++  {
++   "asset": "pk_top_tread0",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    63.04,
++    -0.46,
++    -0.46
++   ]
++  },
++  {
++   "asset": "pk_top_tread3_mx",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    65.7,
++    -0.46,
++    -0.46
++   ]
++  },
++  {
++   "asset": "pk_top_tread2",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    68.36,
++    -0.46,
++    -0.46
++   ]
++  },
++  {
++   "asset": "pk_top_tread2_mx",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    71.02,
++    -0.46,
++    -0.46
++   ]
++  },
++  {
++   "asset": "pk_top_tread3",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    73.68,
++    -0.46,
++    -0.46
++   ]
++  },
++  {
++   "asset": "pk_top_tread2_mx",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    76.34,
++    -0.46,
++    -0.46
++   ]
++  },
++  {
++   "asset": "pk_top_tread1_mx",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    79.0,
++    -0.46,
++    -0.46
++   ]
++  },
++  {
++   "asset": "pk_top_tread0",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    81.66,
++    -0.46,
++    -0.46
++   ]
++  },
++  {
++   "asset": "pk_top_tread1_mx",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    84.32,
++    -0.46,
++    -0.46
++   ]
++  },
++  {
++   "asset": "pk_top_tread0_mx",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    86.98,
++    -0.46,
++    -0.46
++   ]
++  },
++  {
++   "asset": "pk_top_tread0",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    89.64,
++    -0.46,
++    -0.46
++   ]
++  },
++  {
++   "asset": "pk_top_tread3_e070",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    92.3,
++    -0.46,
++    -0.46
++   ]
++  },
++  {
++   "asset": "pk_top_tread2_mx",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    53.75,
++    -0.46,
++    -0.12
++   ]
++  },
++  {
++   "asset": "pk_top_tread3",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    56.41,
++    -0.46,
++    -0.12
++   ]
++  },
++  {
++   "asset": "pk_top_tread1_mx",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    59.07,
++    -0.46,
++    -0.12
++   ]
++  },
++  {
++   "asset": "pk_top_tread1",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    61.73,
++    -0.46,
++    -0.12
++   ]
++  },
++  {
++   "asset": "pk_top_tread3_mx",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    64.39,
++    -0.46,
++    -0.12
++   ]
++  },
++  {
++   "asset": "pk_top_tread0_mx",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    67.05,
++    -0.46,
++    -0.12
++   ]
++  },
++  {
++   "asset": "pk_top_tread3",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    69.71,
++    -0.46,
++    -0.12
++   ]
++  },
++  {
++   "asset": "pk_top_tread1_mx",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    72.37,
++    -0.46,
++    -0.12
++   ]
++  },
++  {
++   "asset": "pk_top_tread1",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    75.03,
++    -0.46,
++    -0.12
++   ]
++  },
++  {
++   "asset": "pk_top_tread1_mx",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    77.69,
++    -0.46,
++    -0.12
++   ]
++  },
++  {
++   "asset": "pk_top_tread3",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    80.35,
++    -0.46,
++    -0.12
++   ]
++  },
++  {
++   "asset": "pk_top_tread2",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    83.01,
++    -0.46,
++    -0.12
++   ]
++  },
++  {
++   "asset": "pk_top_tread0_mx",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    85.67,
++    -0.46,
++    -0.12
++   ]
++  },
++  {
++   "asset": "pk_top_tread1",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    88.33,
++    -0.46,
++    -0.12
++   ]
++  },
++  {
++   "asset": "pk_top_tread3",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    90.99,
++    -0.46,
++    -0.12
++   ]
++  },
++  {
++   "asset": "pk_top_tread0_mx_en065",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    93.65,
++    -0.46,
++    -0.12
++   ]
++  },
++  {
++   "asset": "pk_top_tread3_w000",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    52.4,
++    -0.46,
++    0.22
++   ]
++  },
++  {
++   "asset": "pk_top_tread2_mx",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    55.06,
++    -0.46,
++    0.22
++   ]
++  },
++  {
++   "asset": "pk_top_tread0_mx",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    57.72,
++    -0.46,
++    0.22
++   ]
++  },
++  {
++   "asset": "pk_top_tread0",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    60.38,
++    -0.46,
++    0.22
++   ]
++  },
++  {
++   "asset": "pk_top_tread1_mx",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    63.04,
++    -0.46,
++    0.22
++   ]
++  },
++  {
++   "asset": "pk_top_tread2_mx",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    65.7,
++    -0.46,
++    0.22
++   ]
++  },
++  {
++   "asset": "pk_top_tread1_mx",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    68.36,
++    -0.46,
++    0.22
++   ]
++  },
++  {
++   "asset": "pk_top_tread0_mx",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    71.02,
++    -0.46,
++    0.22
++   ]
++  },
++  {
++   "asset": "pk_top_tread1_mx",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    73.68,
++    -0.46,
++    0.22
++   ]
++  },
++  {
++   "asset": "pk_top_tread2_mx",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    76.34,
++    -0.46,
++    0.22
++   ]
++  },
++  {
++   "asset": "pk_top_tread0_mx",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    79.0,
++    -0.46,
++    0.22
++   ]
++  },
++  {
++   "asset": "pk_top_tread2",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    81.66,
++    -0.46,
++    0.22
++   ]
++  },
++  {
++   "asset": "pk_top_tread2_mx",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    84.32,
++    -0.46,
++    0.22
++   ]
++  },
++  {
++   "asset": "pk_top_tread1",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    86.98,
++    -0.46,
++    0.22
++   ]
++  },
++  {
++   "asset": "pk_top_tread2",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    89.64,
++    -0.46,
++    0.22
++   ]
++  },
++  {
++   "asset": "pk_top_tread2_mx_e070",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    92.3,
++    -0.46,
++    0.22
++   ]
++  },
++  {
++   "asset": "pk_top_tread2",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    53.75,
++    -0.46,
++    0.56
++   ]
++  },
++  {
++   "asset": "pk_top_tread2_mx",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    56.41,
++    -0.46,
++    0.56
++   ]
++  },
++  {
++   "asset": "pk_top_tread1_mx",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    59.07,
++    -0.46,
++    0.56
++   ]
++  },
++  {
++   "asset": "pk_top_tread2_mx",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    61.73,
++    -0.46,
++    0.56
++   ]
++  },
++  {
++   "asset": "pk_top_tread1",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    64.39,
++    -0.46,
++    0.56
++   ]
++  },
++  {
++   "asset": "pk_top_tread3",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    67.05,
++    -0.46,
++    0.56
++   ]
++  },
++  {
++   "asset": "pk_top_tread2_mx",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    69.71,
++    -0.46,
++    0.56
++   ]
++  },
++  {
++   "asset": "pk_top_tread0",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    72.37,
++    -0.46,
++    0.56
++   ]
++  },
++  {
++   "asset": "pk_top_tread3",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    75.03,
++    -0.46,
++    0.56
++   ]
++  },
++  {
++   "asset": "pk_top_tread1_mx",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    77.69,
++    -0.46,
++    0.56
++   ]
++  },
++  {
++   "asset": "pk_top_tread2_mx",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    80.35,
++    -0.46,
++    0.56
++   ]
++  },
++  {
++   "asset": "pk_top_tread3",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    83.01,
++    -0.46,
++    0.56
++   ]
++  },
++  {
++   "asset": "pk_top_tread0_mx",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    85.67,
++    -0.46,
++    0.56
++   ]
++  },
++  {
++   "asset": "pk_top_tread1_mx",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    88.33,
++    -0.46,
++    0.56
++   ]
++  },
++  {
++   "asset": "pk_top_tread1",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    90.99,
++    -0.46,
++    0.56
++   ]
++  },
++  {
++   "asset": "pk_top_tread3_en065",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    93.65,
++    -0.46,
++    0.56
++   ]
++  },
++  {
++   "asset": "pk_top_tread2_mx_w000",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    52.4,
++    -0.46,
++    0.9
++   ]
++  },
++  {
++   "asset": "pk_top_tread3",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    55.06,
++    -0.46,
++    0.9
++   ]
++  },
++  {
++   "asset": "pk_top_tread2",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    57.72,
++    -0.46,
++    0.9
++   ]
++  },
++  {
++   "asset": "pk_top_tread3",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    60.38,
++    -0.46,
++    0.9
++   ]
++  },
++  {
++   "asset": "pk_top_tread1_mx",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    63.04,
++    -0.46,
++    0.9
++   ]
++  },
++  {
++   "asset": "pk_top_tread2_mx",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    65.7,
++    -0.46,
++    0.9
++   ]
++  },
++  {
++   "asset": "pk_top_tread3_mx",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    68.36,
++    -0.46,
++    0.9
++   ]
++  },
++  {
++   "asset": "pk_top_tread3",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    71.02,
++    -0.46,
++    0.9
++   ]
++  },
++  {
++   "asset": "pk_top_tread2_mx",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    73.68,
++    -0.46,
++    0.9
++   ]
++  },
++  {
++   "asset": "pk_top_tread0",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    76.34,
++    -0.46,
++    0.9
++   ]
++  },
++  {
++   "asset": "pk_top_tread1",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    79.0,
++    -0.46,
++    0.9
++   ]
++  },
++  {
++   "asset": "pk_top_tread3",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    81.66,
++    -0.46,
++    0.9
++   ]
++  },
++  {
++   "asset": "pk_top_tread1",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    84.32,
++    -0.46,
++    0.9
++   ]
++  },
++  {
++   "asset": "pk_top_tread2_mx",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    86.98,
++    -0.46,
++    0.9
++   ]
++  },
++  {
++   "asset": "pk_top_tread0_mx",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    89.64,
++    -0.46,
++    0.9
++   ]
++  },
++  {
++   "asset": "pk_top_tread3_mx_e070",
++   "thing": "ground",
++   "role": "top",
++   "pos": [
++    92.3,
++    -0.46,
++    0.9
++   ]
++  }
++ ]
++}
 diff --git a/pipeline/playkit/out/manifest.json b/pipeline/playkit/out/manifest.json
 index 0e165c6..57b1b78 100644
 --- a/pipeline/playkit/out/manifest.json
@@ -2671,8 +5219,45 @@ index 0e165c6..57b1b78 100644
    },
    {
     "asset": "pk_gallows_bell",
+diff --git a/pipeline/tests/fake_unreal/unreal.py b/pipeline/tests/fake_unreal/unreal.py
+index 64969ef..553cf8c 100644
+--- a/pipeline/tests/fake_unreal/unreal.py
++++ b/pipeline/tests/fake_unreal/unreal.py
+@@ -103,6 +103,8 @@ class _Sim(object):
+         self.mi_updates = []              # every MaterialEditingLibrary.update_material_instance path
+         self.fail_mi_update = set()       # object paths whose update_material_instance raises
+         self.engine_content_writes = []   # set_editor_property on a material outside /Game/ (must stay empty)
++        # added by stage 2 of the play line (the blocking run for -run=pythonscript) ------------------
++        self.wait_for_completion_calls = 0
+ 
+     # -- helpers used by tests -------------------------------------------
+     def tick(self, n=1, dt=1.0 / 60.0):
+@@ -491,7 +493,11 @@ _MaterialInstanceConstant = MaterialInstanceConstant
+ class _Texture2D(_Asset):
+     _UNAME = "Texture2D"
+     _CLASS = "Texture2D"
+-    _PROPS = {}
++    # Stage 2 (the kit's lit pieces): the three texture settings the setup reads for its log line and the
++    # data textures' sRGB it clears. Not in the facts' class list (the setup reads them with getp / setp,
++    # which never raise); defaults as a plain colour texture would come in. The enum is a string here.
++    _PROPS = {"srgb": True, "compression_settings": "TextureCompressionSettings.TC_DEFAULT",
++              "flip_green_channel": False}
+ 
+ 
+ class StaticMesh(_Asset):          # facts: unreal.StaticMesh (python) VERIFIED
+@@ -558,6 +564,10 @@ class AssetRegistry(_Object):      # facts: unreal.AssetRegistry VERIFIED
+     def is_loading_assets(self):   # facts: AssetRegistry.is_loading_assets VERIFIED
+         return _sim.registry_loading_ticks > 0
+ 
++    def wait_for_completion(self):   # facts: AssetRegistry.wait_for_completion VERIFIED
++        _sim.wait_for_completion_calls += 1
++        _sim.registry_loading_ticks = 0
++
+     def scan_paths_synchronous(self, paths, force_rescan=False, ignore_deny_list_scan_filters=False):
+         # facts: AssetRegistry.scan_paths_synchronous VERIFIED
+         _sim.scan_calls.append([str(p) for p in paths])
 diff --git a/pipeline/tests/test_setup.py b/pipeline/tests/test_setup.py
-index ebd29ca..28f9f5a 100644
+index ebd29ca..0604ac6 100644
 --- a/pipeline/tests/test_setup.py
 +++ b/pipeline/tests/test_setup.py
 @@ -190,7 +190,8 @@ class SetupTestBase(unittest.TestCase):
@@ -2685,7 +5270,7 @@ index ebd29ca..28f9f5a 100644
              self.assertTrue(e["path"].startswith(root + "%s/" % aid))
          for aid, e in m["audio"].items():
              self.assertEqual(set(e), {"path"})
-@@ -1213,6 +1214,28 @@ def _facts_python_names():
+@@ -1213,6 +1214,126 @@ def _facts_python_names():
      return names
  
  
@@ -2706,9 +5291,107 @@ index ebd29ca..28f9f5a 100644
 +        self.assertValidManifest(m)
 +        self.assertTrue(m["meshes"][aid]["path"].startswith("/Game/Sunturn/Gen/Kit/%s/" % aid))
 +        self.assertEqual(SIM.assets_under("/Game/Sunturn/Gen/Meshes/" + aid), [])
-+        self.assertRegex(self.log_text(), r"kit piece %s: \d+ textures .*materials .*; lit" % aid)
++        log = self.log_text()
++        self.assertRegex(log, r"kit piece %s: \d+ textures .*materials .*; lit" % aid)
 +        for cal in self.mesh_ids:
 +            self.assertTrue(m["meshes"][cal]["path"].startswith("/Game/Sunturn/Gen/Meshes/%s/" % cal))
++        # the data textures: sRGB cleared and saved, compression / flip read and logged beside the wanted values
++        self.assertRegex(log, r"kit textures %s: NormalGL_\S+ \(compression TC_DEFAULT, srgb False, flip_green False "
++                              r"\(srgb set False\); wanted TC_NORMALMAP, srgb False, flip_green True\)" % aid)
++        self.assertRegex(log, r"ORM_\S+ \(compression TC_DEFAULT, srgb False, flip_green False \(srgb set False\); "
++                              r"wanted TC_MASKS, srgb False, flip_green False\)")
++        tex = [p for p in SIM.assets_under("/Game/Sunturn/Gen/Kit/" + aid) if "/Textures/" in p]
++        self.assertTrue(tex)
++        for p in tex:
++            name = p.rsplit("/", 1)[-1]
++            want_srgb = not (name.startswith("NormalGL_") or name.startswith("ORM_"))
++            self.assertEqual(SIM.assets[p].get_editor_property("srgb"), want_srgb, name)
++        cards = importlib.import_module("sunturn_setup.cards")
++        n = sum(1 for p in tex if p.rsplit("/", 1)[-1].startswith("NormalGL_"))
++        self.assertEqual(cards.set_kit_normal_flip(True), n)
++        for p in tex:
++            if p.rsplit("/", 1)[-1].startswith("NormalGL_"):
++                self.assertIs(SIM.assets[p].get_editor_property("flip_green_channel"), True)
++
++    def _add_kit_piece(self):
++        pieces = sorted(f for f in os.listdir(self.KIT) if f.endswith(".glb") and f.startswith("pk_post_full"))
++        dst = self.path("SourceAssets", "meshes", "kit")
++        os.makedirs(dst)
++        shutil.copyfile(os.path.join(self.KIT, pieces[0]), os.path.join(dst, pieces[0]))
++        return pieces[0][:-4]
++
++
++class BlockingRunTests(KitPieceTests):
++    """Stage 2 (after PC round O): run_blocking imports start to end in ONE call with no tick callback, for the
++    commandlet (UnrealEditor-Cmd -run=pythonscript), which never ticks. Its log ends with one fixed line."""
++
++    LAST_RE = re.compile(r"SunturnSetup: blocking run done, (\d+) imported, (\d+) failed")
++
++    def setUp(self):
++        KitPieceTests.setUp(self)
++        self.runner = importlib.import_module("sunturn_setup.runner")
++        self.sleeps = []
++        self._orig_sleep = self.runner._sleep
++        self.runner._sleep = self.sleeps.append
++
++    def tearDown(self):
++        self.runner._sleep = self._orig_sleep
++        KitPieceTests.tearDown(self)
++
++    def _last_line(self):
++        lines = [ln for ln in self.log_text().splitlines() if ln.strip()]
++        self.assertTrue(lines)
++        m = self.LAST_RE.search(lines[-1])
++        self.assertIsNotNone(m, "last log line is not the blocking summary: %r" % lines[-1])
++        return int(m.group(1)), int(m.group(2))
++
++    def test_piece_imports_into_kit(self):
++        pass        # the ticked path's test (KitPieceTests); here only the blocking run
++
++    def test_blocking_run_imports_everything_in_one_call(self):
++        aid = self._add_kit_piece()
++        SIM.registry_loading_ticks = 50          # the commandlet's registry still loading: wait_for_completion
++        ticks_before = SIM.tick_count
++        rc = self.pkg.run_blocking()
++        self.assertEqual(rc, 0)
++        self.assertEqual(SIM.tick_count, ticks_before, "a blocking run must not need an editor tick")
++        self.assertEqual(SIM.callbacks, {}, "a blocking run registers no tick callback")
++        self.assertEqual(SIM.wait_for_completion_calls, 1)
++        self.assertEqual(SIM.dialogs, 0)
++        m = self.manifest()
++        self.assertValidManifest(m)
++        n = len(self.mesh_ids) + 1 + len(self.audio_ids)
++        self.assertEqual(self._last_line(), (n, 0))
++        self.assertTrue(m["meshes"][aid]["path"].startswith("/Game/Sunturn/Gen/Kit/%s/" % aid))
++        self.assertEqual(self.summary(), (len(self.mesh_ids) + 1, len(self.audio_ids), 0))
++        self.assertIn("kit textures %s:" % aid, self.log_text())
++        self.assertEqual(self.pkg.status()["phase"], "done")
++        self.assertFalse(self.pkg.status()["running"])
++        # again: nothing to import, still one call, the same last line
++        self.assertEqual(self.pkg.run_blocking(), 0)
++        self.assertEqual(self._last_line(), (0, 0))
++        # and the ticked run still works after it
++        self.run_setup()
++        self.assertEqual(self.summary()[2], 0)
++
++    def test_blocking_run_skips_the_async_strategy(self):
++        self._add_kit_piece()
++        SIM.never_complete = {"assettools_default": {"cal_board"}, "assettools_override": {"cal_board"}}
++        rc = self.pkg.run_blocking()
++        self.assertGreater(rc, 0)
++        self.assertNotIn(("interchange_async", "cal_board"), SIM.import_calls)
++        self.assertIn("asynchronous import needs editor ticks (blocking run)", self.log_text())
++        self.assertEqual(self._last_line()[1], 1)
++        self.assertTrue(self.sleeps, "a waiting import is polled with a pause")
++        self.assertNotIn("cal_board", self.manifest()["meshes"])
++        self.assertEqual(SIM.callbacks, {})
++
++    def test_blocking_run_refused_while_the_ticked_run_runs(self):
++        self.assertTrue(self.pkg.run())
++        self.assertEqual(self.pkg.run_blocking(), -1)
++        self.assertEqual(self._last_line(), (0, 0))
++        SIM.run_until_idle()
++        self.assertEqual(self.summary()[2], 0)
 +
 +
  class BackdropCardTests(SetupTestBase):
