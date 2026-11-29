@@ -37,12 +37,94 @@ index b7f623a..a6f915d 100644
    ],
    "statics": [
      {"asset": "shape_cube", "pos": [26.3, -6, 0.2], "scale": [0.6, 10, 2], "tint": "#4B4741"},
+diff --git a/docs/handoff/briefs/feel_lab_pc_roundS.md b/docs/handoff/briefs/feel_lab_pc_roundS.md
+new file mode 100644
+index 0000000..ac7c740
+--- /dev/null
++++ b/docs/handoff/briefs/feel_lab_pc_roundS.md
+@@ -0,0 +1,76 @@
++# PC round brief, feel lab pass S (stage 1): the strip wears the street's stone
++
++From the creative director, 2026-11-29. Read first: `docs/handoff/briefs/pc_silent_path.md` (binding: no key, no
++window), `docs/handoff/briefs/feel_lab_pc_roundK.md` (the cards' import and the zip; this round repeats it with more
++cards), `docs/handoff/reports/feel_lab__S1_final.md` (what changed).
++
++## 0. Sahip için (üç satır)
++1. Şeridin ön yüzleri artık kutu değil: sokağın kendi taş duvarı (moloz taş, kesme taş payandalar, eski sıva, su
++   ağızları, demir halkalar, kökler) ve üstünde bordür taşı, evlerle aynı akşam ışığında boyanmış 18 resim kartı olarak.
++2. Yardımcı bunları PC'de içeri alacak, oyunu sessizce açıp beş yerde fotoğraf çekecek, bizim resimlerimizle yan yana
++   koyacak ve kartların parlaklığını evlerin sırasına göre ayarlayacak; sonra arkadaşlar için zip'i yeniden hazırlayacak.
++3. Sizden istenen: yeni zip gelince bir tur oynayın ve tek cümle yazın: "ayağının altındaki taş, arkadaki sokakla bir mi?"
++
++## 1. What changed (all unverified in the engine)
++| file | what |
++|---|---|
++| `Sunturn/SourceAssets/meshes/bkd/bkd_serit_0..17.glb` (+ `.asset.json`) | 18 new cards, same kind as round K's (set `bkd`, profile `backdrop`, slot `emit_card`), **opaque** (emissive texture only, like the far card), single-sided, one JPEG each (12 to 2032 px wide) |
++| `Content/Sunturn/Data/assets.json` | the 18 `bkd_serit_*` entries |
++| `Content/Sunturn/Data/probe_feel.json` | `backdrop` now 22 cards (4 street + 18 strip), far to near; the strip cards stand 1 cm in front of the blocks' front faces (z -0.81), the cut in the lane's back at z 0.59; all nits 1.1; the lane's top tint `#313D44` -> `#49555F` (the kerb's stone seen from above) |
++No C++ and no setup code changed: the cards take round K's path (`PlaceFeelBackdrop`, `Gen/Backdrops`).
++
++## 2. Pull, import, build
++1. Close the editor. Pull.
++2. **The import**, as round K section 2.2. In `Saved/Logs/SunturnSetup.log` expect: `found ... meshes` with **18 more**
++   than last time and `18 to import` (or more if other assets changed); **one line per new card**:
++   `backdrop card bkd_serit_<n>: 1 textures (...), material emit_card (parent ...)` (one texture each: the strip cards
++   are opaque, like `bkd_gurup_far_0`); `bkd_serit_*: imported as /Game/Sunturn/Gen/Backdrops/bkd_serit_*/...`. Copy
++   the 18 lines (or their count and the first and last) and the parent material path. A failed card: copy its error, go on.
++3. The texture setting as round K 2.3 (whatever you settled then, apply to the `bkd_serit_*` textures too; report it).
++4. `Sunturn\Derle.bat`: expected 0 errors, 0 warnings (no C++ changed; a build is only needed if the editor asks).
++
++## 3. The replays (nothing of the game moved)
++As round K section 3: A `digest 687493cdf1204f21 ... RESULT OK`, B `events 95/95 matched, digest e8476e68a6db4556 ...
++RESULT OK`, goal `events 50/50 matched`, `digest 34c1bfed92fb8254 ... RESULT OK`. From `Sunturn.log` copy the line
++`feel lab: 22 backdrop cards behind the strip, 0 skipped (goal end hour 20.60)` and count the `slot emission:
++bkd_serit_* slot 0 'emit_card'` lines (expect 18). A mismatch in a digest is a real fault: report the first bad mark.
++
++## 4. Five stills against the composites (silent: the replays' own pictures at their marks)
++The composites are `previews/feel_lab/strip_dressed_<x>_full.jpg` (x 35, 42, 54, 62, 70; drawn, not lit: the
++strip's shapes are flat, the lane's tops shown with the response the engine gave their old tint in K2). Take the
++stills the silent way (`pc_silent_path.md`, "stills along a play-through", as round L did):
++| composite x | the mark nearest to it | record |
++|---|---|---|
++| 35 | `sec5_gap_fall` (x ~34.3, on the zone-1 step top 1.74) | A |
++| 42 | `sec7_second_pass` (x ~42.4) | A |
++| 54 | `sec14_buffer` (x ~54.4) | A |
++| 62 | `g3_post3` (post 3, x ~60.6) | goal |
++| 70 | `g4_post6` (post 6, x ~70.5) | goal |
++Put each still beside its composite in one picture (`strip_S_<x>.jpg`, engine left). Per still, one line each:
++(a) the seam where the kerb meets the lane's top and the houses' feet behind: one street, or a visible step/line?
++(b) does every card meet its neighbour (no light or dark slit between steps, no card standing off its block)?
++(c) is the wall darker than the house row above it, and quieter (nothing on it pulls the eye off her)?
++(d) the lane's top: does it read as the kerb's stone from above, or still as a flat slab (give its RGB at three points)?
++(e) the cut in the lane at x 51.4-52.4 (stills at 54): stone inside, darker; its side faces stay flat dark (known).
++
++**Tune as data** (one start per value, the house row is the anchor and does not change): if the strip cards are
++brighter or darker than the composite shows them against the houses, change the `nits` of every `bkd_serit_*` entry
++in `probe_feel.json` (all together; start 1.1, try 0.9 or 1.3) and start again; if the tops are off, change the lane
++top tint (`#49555F`, every 0.01 m tall cube just under a top) the same way. Report the values you settled on; the
++director writes them back into `pipeline/backdrop/serit/lab_cards.json` / `feel_tool.cpp`.
++
++## 5. The frame rate (needs the screen: only when `pc_silent_path.md` rule 2 is met)
++F1's frame-rate line at x 35 and x 62 beside round K's numbers (22 cards now, all opaque). If the screen cannot be
++used, write "not measured" and why.
++
++## 6. The friends' zip, as round K section 5
++Unchanged steps; `Gen/Backdrops` stays in (now 22 cards: expect about 22 meshes, 22 material instances, 25 textures).
++Proof table as round K plus the row **`Gen/Backdrops/bkd_serit_` > 0** (report the count). Smoke test: the lab opens
++in zone 2 at dusk, the lane's front is stone. Report the zip's path, size (expect a few MB more than round K's),
++build id; rename older zips to `GONDERME_<old name>`.
++
++## 7. The report
++`docs/handoff/pc_runs/<date>/feel_lab_roundS/REPORT.md`: the three Turkish lines for the owner first (the zip with its
++full path and size; whether the import and the replays were clean; what he should look at: the stone under her),
++then the import lines, the replays, the five pairs with their answers (a)-(e), the nits and the tint you settled on,
++the frame rate (or why not), the zip with the proof table, every deviation from this brief.
 diff --git a/docs/handoff/reports/feel_lab__S_PROGRESS.md b/docs/handoff/reports/feel_lab__S_PROGRESS.md
 new file mode 100644
-index 0000000..8e3c55d
+index 0000000..e99ce41
 --- /dev/null
 +++ b/docs/handoff/reports/feel_lab__S_PROGRESS.md
-@@ -0,0 +1,18 @@
+@@ -0,0 +1,28 @@
 +# Feel lab pass S, stage 1 (the stone) — progress (read first if you continue)
 +Brief: docs/handoff/briefs/feel_lab_passS_strip_stone.md. Working copy /home/user/wt/feel-j. Started 2026-11-29.
 +Render budget ~60 min, one at a time, <=6 small tests first. Cache for new files: pipeline/previz/street/_cache/strip/.
@@ -61,6 +143,34 @@ index 0000000..8e3c55d
 +- cozykit tool: pipeline/cozykit/strip.py: feel_tool dump-strip (gains z0/z1) -> one card per visible front face
 +  (+ the void's back, darker), kerb along each top -> pipeline/backdrop/serit/ tiles + backdrop.json (layer 'strip',
 +  cards.py ids bkd_serit_<n>) + lab_cards.json (probe "backdrop" format) -> feel_tool probe-json --strip <it>.
++- [x] code: previz/street/strip.py (own polygonal rubble, not r3.cobbles: the cobbles read as a pebble mosaic in test 2),
++  cozykit/strip.py, cozykit/cards.py (layer 'strip' -> bkd_serit_<n>), feel_tool (dump-strip z0/z1, probe-json --strip),
++  Makefile (STRIP_CARDS), draw_street.py (--dressed, near cards after the shapes, STILL_X by correlation)
++- [x] tests 1-5 (20/100/100/100/50 ppm, 16 spp; logs _cache/strip/test*.log). Fixed after looking: pebbles -> coursed
++  rubble; wedge facets (inset now affine); ashlar stripes (world coords); kerb too dark (own paler stone, lip, KERB_LIFT);
++  wall gain 2.0 -> 1.4 -> 1.25 (median ~0.06 sRGB vs house ground floors 0.03 median / 0.12-0.16 p75)
++- [x] stills' camera x by correlation: body_03 53.0, body_04 54.5, body_07 57.5, body_08 58.0, goal_end_plate 66.5
++- [ ] FINAL render running: `bash pipeline/previz/street/_cache/strip/final.sh` (wall, pillars, kerb at 100 ppm 64 spp,
++  then --assemble; logs _cache/strip/final.log, assemble.log; prints ALLDONE in final.out). If the machine restarted, run it again.
++- then: cd pipeline && python -m cozykit.strip && make -C ../native/demo probe_feel; draw_street.py --dressed; tests; gate
+diff --git a/docs/quality/GAP_PLAN.md b/docs/quality/GAP_PLAN.md
+index ac5ec0b..d054247 100644
+--- a/docs/quality/GAP_PLAN.md
++++ b/docs/quality/GAP_PLAN.md
+@@ -298,3 +298,13 @@ technology-production §5, with the household count from Q12).
+ | Pigeon | a dark lump on the floor | a pale breast, a head that moves: the check-swing's cause must be seen |
+ | Crowns | taken for decoration by a fresh eye | a crown that can be planted on looks like a seat |
+ | Unlit lamps at dusk | only the lit lamp is found at once | a glint on unlit glass (the street's rule too) |
++
++## Feel lab pass S: what the stone cards do not do yet (brief feel_lab_passS_strip_stone.md, 2026-11-29)
++
++| Row | Seen | Wanted |
++|---|---|---|
++| Tops as cards | the lane's tops, steps and ledge are still one tinted cube each (cards stand upright) | cards that lie flat: the tops painted as cobbles and the kerb's worn upper face |
++| Light on the wall | the stone cards carry their own dusk light and take neither the lab's lamps nor her shadow | the lamps' pools on the wall and on the wet lane |
++| Foreground | nothing between the camera and the lane | an out-of-focus layer at the frame's lower edge (railings, plants, a chain) |
++| The cut's sides | the side faces of the blocks at the cut in the lane (x 51.4, 52.4) stay flat dark | stone there too (a card cannot turn; needs a side card or a real mesh) |
++| The street's middle | a pale cloudy wall in the middle of the street's own picture | street round 4 |
 diff --git a/native/demo/Makefile b/native/demo/Makefile
 index fc49da0..57f0216 100644
 --- a/native/demo/Makefile
@@ -93,7 +203,7 @@ index fc49da0..57f0216 100644
  
  street_previews: $(BUILD)/gcc20/feel_tool
 diff --git a/native/demo/draw_street.py b/native/demo/draw_street.py
-index d2bcde3..caca55c 100644
+index d2bcde3..7085983 100644
 --- a/native/demo/draw_street.py
 +++ b/native/demo/draw_street.py
 @@ -2,6 +2,9 @@
@@ -148,11 +258,33 @@ index d2bcde3..caca55c 100644
      return out
  
  
-@@ -119,44 +135,84 @@ def feet_y(blocks, x):
+@@ -92,13 +108,20 @@ def hexrgb(h, k=1.0):
+     return tuple(int(min(255, int(h[i:i + 2], 16) * k)) for i in (0, 2, 4))
+ 
+ 
+-def draw_box(dr, cam, pos, scale, tint, k=DUSK):
++# Pass S: the lane's top skin (a 1 cm cube) in the composites with the dusk engine's own response, measured in round K2
++# for #313D44 (it came out (27, 27.4, 27.7)): per channel, so the tops can be judged against the kerb card under them.
++K2_RESPONSE = (27.0 / 49.0, 27.4 / 61.0, 27.7 / 68.0)
++
++
++def draw_box(dr, cam, pos, scale, tint, k=DUSK, response=None):
+     cx, y0, cz = pos
+     w, h, d = scale
+     x0, x1, y1 = cx - w / 2, cx + w / 2, y0 + h
+     z0, z1 = cz - d / 2, cz + d / 2
+     col = hexrgb(tint, k)
+     top = hexrgb(tint, k * 1.08)
++    if response is not None:
++        col = top = tuple(int(min(255, c * r)) for c, r in zip(hexrgb(tint), response))
+     front = [(x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0)]
+     lid = [(x0, y1, z0), (x1, y1, z0), (x1, y1, z1), (x0, y1, z1)]
+     for face, c in ((lid, top), (front, col)):
+@@ -119,44 +142,85 @@ def feet_y(blocks, x):
      return -0.46 if best is None else best
  
  
-+def render(x, probe, strip, files, cards, fonts):
++def render(x, probe, strip, files, cards, fonts, dressed=False):
 +    """The engine camera's view at x (PIL RGBA, W x H) and the feet height used."""
 +    font_t, font_u = fonts
 +    cam_p = probe['lab']['camera']
@@ -169,16 +301,17 @@ index d2bcde3..caca55c 100644
 +    statics = [s for s in probe['statics'] if s['asset'] in ('shape_cube', 'shape_cylinder')]
 +    statics.sort(key=lambda s: -(s['pos'][2] + s['scale'][2] / 2))
 +    for s in statics:
-+        draw_box(dr, cam, s['pos'], s['scale'], s.get('tint', '#808080'))
++        skin = dressed and abs(s['scale'][1] - 0.01) < 1e-6
++        draw_box(dr, cam, s['pos'], s['scale'], s.get('tint', '#808080'), response=K2_RESPONSE if skin else None)
 +    # pass S: the strip's faces stand a hair in front of the blocks: drawn over their flat fronts
 +    for c in near:
 +        if c['asset'] in files and os.path.exists(files[c['asset']]):
 +            draw_card(canvas, cam, c, files[c['asset']])
 +    dr = ImageDraw.Draw(canvas)
-+    # the iron and the posts stand on the lane, in front of the faces' plane only where z < -0.8: redraw what
-+    # stands above the lane's top so a face never covers it (posts, bollards, brass)
++    # the posts, bollards and their brass stand on the lane behind the faces' plane, never under a face card:
++    # drawn again so a card's flat quad (a sketch has no depth test) never covers them
 +    for s in statics:
-+        if s['pos'][2] - s['scale'][2] / 2 > -0.79 and s['scale'][0] < 0.5 and s['pos'][1] > -1.0:
++        if s['scale'][0] < 0.5 and s['pos'][1] > -1.0 and abs(s['scale'][1] - 0.01) > 1e-6:
 +            draw_box(dr, cam, s['pos'], s['scale'], s.get('tint', '#808080'))
 +    # the figure: a 0.45 x 1.7 m box in the body's tint, on the play plane
 +    draw_box(dr, cam, (x, fy, 0.0), (0.45, 1.7, 0.3), probe['looks']['body'], k=0.9)
@@ -219,7 +352,7 @@ index d2bcde3..caca55c 100644
 -        for c in cards:
 -            if c['asset'] in files and os.path.exists(files[c['asset']]):
 -                draw_card(canvas, cam, c, files[c['asset']])
-+        canvas, fy = render(x, probe, strip, files, cards, fonts)
++        canvas, fy = render(x, probe, strip, files, cards, fonts, dressed)
          dr = ImageDraw.Draw(canvas)
 -        statics = [s for s in probe['statics'] if s['asset'] in ('shape_cube', 'shape_cylinder')]
 -        statics.sort(key=lambda s: -(s['pos'][2] + s['scale'][2] / 2))
@@ -259,7 +392,7 @@ index d2bcde3..caca55c 100644
  
  
 diff --git a/native/demo/feel_tool.cpp b/native/demo/feel_tool.cpp
-index ea8d0d9..fb5b148 100644
+index ea8d0d9..754a117 100644
 --- a/native/demo/feel_tool.cpp
 +++ b/native/demo/feel_tool.cpp
 @@ -31,10 +31,12 @@
@@ -285,7 +418,20 @@ index ea8d0d9..fb5b148 100644
  #include "Core/st_str.h"
  #include "Core/st_strike.h"
  #include "feel_script.h"
-@@ -672,7 +675,8 @@ int cmd_dump_strip() {
+@@ -135,7 +138,11 @@ const char* look_tint(stdemo::StripLook l) {
+ // still reads against the dark picture, brass and the polished patches as they are.
+ // PC round K2 (2026-11-29): #3A3B3E came out warm under any light (36, 30, 25 in the engine frame); #313D44 reads
+ // neutral there (27.0, 27.4, 27.7). The wall and the blocks keep #4B4741: cooling them over-blues the wall.
+-const char* dusk_lane_top = "#313D44";
++// Pass S (stage 1): the lane's tops are the kerb's own stone seen from above at dusk (the kerb card under them,
++// previews/street/strip/kerb.jpg, ~(44, 40, 44) on screen; its top a little darker, wet: ~(40, 38, 39)). Through the
++// engine's response measured in K2 for #313D44 ((27, 27.4, 27.7) / (49, 61, 68) per channel) that wants #49555F.
++// Unverified until the PC round (the brief: the tops' tint is the knob).
++const char* dusk_lane_top = "#49555F";
+ // Pass K2: the chalk paler (#C2BBAE -> #CFC9BD, albedo ~0.50 -> ~0.58): in the engine (round K) the posts, bars,
+ // bollards and sign plates were dark on the dark house row; the key light (look) does most of the work, the paler
+ // tint gives the margin where a post stands before a lit wall (post 1 before the lantern). Brass stays brass.
+@@ -672,7 +679,8 @@ int cmd_dump_strip() {
      for (std::size_t i = 0; i < strip.blocks.size(); ++i) {
          const stdemo::StripBlock& b = strip.blocks[i];
          s += std::string(i > 0 ? ", " : "") + "{\"x0\": " + num(static_cast<double>(b.x0)) + ", \"x1\": " + num(static_cast<double>(b.x1)) +
@@ -295,7 +441,7 @@ index ea8d0d9..fb5b148 100644
               look_name(b.look) + "\", \"solid\": " + (b.solid ? "true" : "false") + ", \"round\": " + (b.round ? "true" : "false") + "}";
      }
      s += "], \"collision\": " + collision_json(strip.collision, "") + ", \"start\": " + xy(strip.start) + ", \"gap\": [" +
-@@ -1818,6 +1822,36 @@ int main(int argc, char** argv) {
+@@ -1818,6 +1826,36 @@ int main(int argc, char** argv) {
                  source = source.substr(3);
              }
          }
@@ -898,7 +1044,7 @@ index 0000000..d5cafaf
 +    sys.exit(main())
 diff --git a/pipeline/previz/street/strip.py b/pipeline/previz/street/strip.py
 new file mode 100644
-index 0000000..46993ce
+index 0000000..c23db6e
 --- /dev/null
 +++ b/pipeline/previz/street/strip.py
 @@ -0,0 +1,653 @@
@@ -948,7 +1094,7 @@ index 0000000..46993ce
 +# The wall faces only the dusk sky (the street's lamps and windows are behind it): straight from the render it
 +# sits at the dark lane band's level and bluer than the houses' ground floors. Before the shared grade it gets
 +# this exposure and white balance (linear), so it reads as the houses' own masonry at dusk and stays below them.
-+WALL_GAIN = 1.4
++WALL_GAIN = 1.25
 +WALL_WB = (1.08, 1.0, 0.86)
 +KERB_LIFT = 1.15              # the kerb's face a little paler than the wall it crowns (it takes the sky)
 +OUT = os.path.join(C.PIPE, '..', 'previews', 'street', 'strip')
