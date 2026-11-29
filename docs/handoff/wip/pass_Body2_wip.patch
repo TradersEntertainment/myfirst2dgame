@@ -1,9 +1,9 @@
 diff --git a/Sunturn/Content/Python/sunturn_setup/bodies.py b/Sunturn/Content/Python/sunturn_setup/bodies.py
 new file mode 100644
-index 0000000..67ec8db
+index 0000000..d4d0cda
 --- /dev/null
 +++ b/Sunturn/Content/Python/sunturn_setup/bodies.py
-@@ -0,0 +1,107 @@
+@@ -0,0 +1,121 @@
 +# -*- coding: utf-8 -*-
 +"""Body stage 2: the heroine's skinned body (SourceAssets/bodies/<id>.fbx | .glb -> config.BODY_ROOT/<id>/).
 +
@@ -13,12 +13,13 @@ index 0000000..67ec8db
 +gen_manifest.json ("skeletal") and logs the line the PC helper looks for:
 +
 +    body body_r3_e: route fbx made a SkeletalMesh with 81 bones (/Game/Sunturn/Gen/Body/body_r3_e/...); skeleton ...;
-+    3 textures (...), 1 materials (...); lit
++    2 textures (...), 1 materials (...); colour yes, normal yes, ORM no (roughness and metal: the importer's defaults)
 +
 +The bone count is asked of the engine through calls that are NOT in docs/ue_api_facts.json (each in a try; the first
 +that answers is named in the line); when none answers the line says "bones unknown" and the game's log gives the count
 +at start (SunturnBody: "mesh ... N bones", from FReferenceSkeleton::GetNum, verified). Her normal and ORM pictures are
-+data, as the kit's: their sRGB is cleared by the kit's own rule (cards._kit_data_textures).
++data, as the kit's: their sRGB is cleared by the kit's own rule (cards._kit_data_textures), which also logs the normal
++map's flip_green_channel; cards.set_body_normal_flip(True) is the fallback if she looks lit from below.
 +"""
 +from __future__ import annotations
 +
@@ -86,6 +87,19 @@ index 0000000..67ec8db
 +    return entry, {"bones_how": how}, None
 +
 +
++def texture_summary(tex):
++    """What her pictures came with, by the recipe's names (Color_, NormalGL_, ORM_): e.g. "colour yes, normal yes,
++    ORM no (roughness and metal: the importer's defaults)". The FBX route carries no ORM picture (Blender's FBX
++    writer has no channel-packed map), the glTF route all three."""
++    names = [p.rsplit("/", 1)[-1].split(".", 1)[0] for p in tex]
++
++    def has(prefix):
++        return "yes" if any(nm.startswith(prefix) for nm in names) else "no"
++    orm = has("ORM_")
++    return "colour %s, normal %s, ORM %s%s" % (has("Color_"), has(config.KIT_DATA_TEXTURES[0][0]), orm,
++                                              " (roughness and metal: the importer's defaults)" if orm == "no" else "")
++
++
 +def after_body_import(asset_id, folder, route, entry, details):
 +    """The PC helper's line for the body, and her data textures (normal, ORM) as data (sRGB off), as the kit's."""
 +    from . import cards
@@ -94,10 +108,10 @@ index 0000000..67ec8db
 +    tex = [a["object_path"] for a in assets if a["class"] == TEXTURE_CLASS]
 +    mis = [a["object_path"] for a in assets if a["class"] == MI_CLASS]
 +    n = entry.get("bones", -1)
-+    LOG.info("body %s: route %s made a SkeletalMesh with %s (%s); skeleton %s; %d textures (%s), %d materials (%s); lit"
++    LOG.info("body %s: route %s made a SkeletalMesh with %s (%s); skeleton %s; %d textures (%s), %d materials (%s); %s"
 +             % (asset_id, route, ("%d bones" % n) if n > 0 else "bones unknown", entry["path"], entry.get("skeleton") or "?",
 +                len(tex), ", ".join(p.rsplit("/", 1)[-1].split(".", 1)[0] for p in tex) or "none", len(mis),
-+                ", ".join(p.rsplit("/", 1)[-1].split(".", 1)[0] for p in mis) or "none"))
++                ", ".join(p.rsplit("/", 1)[-1].split(".", 1)[0] for p in mis) or "none", texture_summary(tex)))
 +    LOG.info("body %s: bone count %s" % (asset_id, (details or {}).get("bones_how", "?")))
 +    LOG.info("body %s: in the folder: %s" % (asset_id, classes_summary(assets)))
 +    cards._kit_data_textures(asset_id, sorted(tex))
@@ -111,6 +125,48 @@ index 0000000..67ec8db
 +
 +def to_route_text(value):
 +    return to_str(value)
+diff --git a/Sunturn/Content/Python/sunturn_setup/cards.py b/Sunturn/Content/Python/sunturn_setup/cards.py
+index 3cb9ed1..abc085b 100644
+--- a/Sunturn/Content/Python/sunturn_setup/cards.py
++++ b/Sunturn/Content/Python/sunturn_setup/cards.py
+@@ -154,20 +154,34 @@ def set_kit_normal_flip(flip):
+         import sunturn_setup.cards as c; c.set_kit_normal_flip(True)    # or False, to undo
+ 
+     Sets flip_green_channel on every NormalGL_ texture under KIT_ROOT, saves it. Returns the number changed."""
++    return _set_normal_flip(config.KIT_ROOT, "kit", flip)
++
++
++def set_body_normal_flip(flip):
++    """The same fallback for the heroine's body (body stage 2): her NormalGL_ picture is OpenGL-green as the kit's,
++    and the FBX route (tried first) does not flip it on import. If her coat and leather look lit from below:
++
++        import sunturn_setup.cards as c; c.set_body_normal_flip(True)   # or False, to undo
++
++    Sets flip_green_channel on every NormalGL_ texture under BODY_ROOT, saves it. Returns the number changed."""
++    return _set_normal_flip(config.BODY_ROOT, "body", flip)
++
++
++def _set_normal_flip(root, label, flip):
+     done = 0
+-    for a in assets_in(config.KIT_ROOT, recursive=True, rescan=True):
++    for a in assets_in(root, recursive=True, rescan=True):
+         if a["class"] != TEXTURE_CLASS or not a["asset_name"].startswith(config.KIT_DATA_TEXTURES[0][0]):
+             continue
+         t = load(a["object_path"])
+         if t is None or not setp(t, "flip_green_channel", bool(flip)):
+-            LOG.error("kit texture %s: flip_green_channel not set" % a["object_path"])
++            LOG.error("%s texture %s: flip_green_channel not set" % (label, a["object_path"]))
+             continue
+         try:
+             unreal.EditorAssetLibrary.save_loaded_asset(t, False)
+         except Exception as exc:
+             LOG.warn("save_loaded_asset(%s) failed: %s" % (a["object_path"], exc))
+         done += 1
+-    LOG.info("kit normal maps: %d set to flip_green_channel %s" % (done, bool(flip)))
++    LOG.info("%s normal maps: %d set to flip_green_channel %s" % (label, done, bool(flip)))
+     return done
+ 
+ 
 diff --git a/Sunturn/Content/Python/sunturn_setup/config.py b/Sunturn/Content/Python/sunturn_setup/config.py
 index 22dea4b..3090a0c 100644
 --- a/Sunturn/Content/Python/sunturn_setup/config.py
@@ -2756,10 +2812,10 @@ index a755036..1edd2d0 100644
  	int32 Misses = 0;
 diff --git a/Sunturn/Source/Sunturn/Shell/SunturnBody.cpp b/Sunturn/Source/Sunturn/Shell/SunturnBody.cpp
 new file mode 100644
-index 0000000..a4c21d1
+index 0000000..ef4dc90
 --- /dev/null
 +++ b/Sunturn/Source/Sunturn/Shell/SunturnBody.cpp
-@@ -0,0 +1,219 @@
+@@ -0,0 +1,235 @@
 +// SunturnBody.cpp - see SunturnBody.h. Every engine call here follows SunturnSkelTest.cpp (PC rounds 7 and 11).
 +#include "Shell/SunturnBody.h"
 +
@@ -2796,6 +2852,7 @@ index 0000000..a4c21d1
 +		FQuat YawInverse = FQuat::Identity;
 +		bool bRestOnly = false;         // -SunturnBodyRest: every bone at its reference (the PC brief's rest still)
 +		bool bVisible = false;
++		int32 UnsizedFrames = 0;        // frames whose BoneSpaceTransforms did not match the mesh's bones
 +	};
 +	FBodyMap Map;
 +
@@ -2897,6 +2954,9 @@ index 0000000..a4c21d1
 +		Map.bRestOnly = FParse::Param(FCommandLine::Get(), TEXT("SunturnBodyRest"));
 +		Component->SetRelativeRotation(FRotator(0.0, double(YawDeg), 0.0));
 +		Component->RegisterComponent();
++		// The skinned pose is rebuilt in the component's own tick: after the director's, which writes it (and moves the
++		// pole) each frame; otherwise her bones may show the previous frame's pose at this frame's place.
++		Component->AddTickPrerequisiteActor(Host);
 +		Component->SetSkinnedAssetAndUpdate(Mesh, true);
 +		Component->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 +		Component->SetVisibility(false);
@@ -2911,20 +2971,20 @@ index 0000000..a4c21d1
 +		return Component;
 +	}
 +
-+	void Apply(UPoseableMeshComponent* Component, const FSunturnBodyState& Body, FSunturnDiagnostics& Diag)
++	bool Apply(UPoseableMeshComponent* Component, const FSunturnBodyState& Body, FSunturnDiagnostics& Diag)
 +	{
-+		if (Component == nullptr || Component->GetSkinnedAsset() == nullptr)
-+		{
-+			return;
-+		}
 +		if (!Body.bShown)
 +		{
-+			if (Map.bVisible)
++			if (Component != nullptr && Map.bVisible)
 +			{
 +				Component->SetVisibility(false);
 +				Map.bVisible = false;
 +			}
-+			return;
++			return true;
++		}
++		if (Component == nullptr || Component->GetSkinnedAsset() == nullptr)
++		{
++			return false;
 +		}
 +		const FReferenceSkeleton& Ref = Component->GetSkinnedAsset()->GetRefSkeleton();
 +		const TArray<FTransform>& RefPose = Ref.GetRefBonePose();
@@ -2933,10 +2993,21 @@ index 0000000..a4c21d1
 +			PrepareMap(Ref, Body, Diag);
 +		}
 +		const int32 N = Ref.GetNum();
-+		if (!Map.bReady || Component->BoneSpaceTransforms.Num() != N || Map.RefComp.Num() != N)
++		if (!Map.bReady)
 +		{
-+			return;
++			return false;
 +		}
++		if (Component->BoneSpaceTransforms.Num() != N || Map.RefComp.Num() != N)
++		{
++			++Map.UnsizedFrames;
++			if (Map.UnsizedFrames == 60)
++			{
++				Diag.Warn(FString::Printf(TEXT("body: the mesh's bone transforms are %d, its bones %d, for 60 frames: not posed"),
++					Component->BoneSpaceTransforms.Num(), N));
++			}
++			return Map.UnsizedFrames < 60;
++		}
++		Map.UnsizedFrames = 0;
 +		const double Start = FPlatformTime::Seconds();
 +		// Component space, parent first: a listed bone turned by the lab's change (q_U * reference rotation), its place
 +		// carried by its parent; any other bone follows its parent at its reference.
@@ -2977,14 +3048,15 @@ index 0000000..a4c21d1
 +			CostSum = 0.0;
 +			CostFrames = 0;
 +		}
++		return true;
 +	}
 +}
 diff --git a/Sunturn/Source/Sunturn/Shell/SunturnBody.h b/Sunturn/Source/Sunturn/Shell/SunturnBody.h
 new file mode 100644
-index 0000000..d13a044
+index 0000000..9c0654c
 --- /dev/null
 +++ b/Sunturn/Source/Sunturn/Shell/SunturnBody.h
-@@ -0,0 +1,36 @@
+@@ -0,0 +1,40 @@
 +// SunturnBody.h - body stage 2: the heroine's body in the game, one skeletal mesh posed by the feel lab's numbers.
 +//
 +// The lab (Shell/Demo/st_feel_lab.h) solves her bones every step and hands the frame (FSunturnBodyState) her pelvis
@@ -3015,14 +3087,18 @@ index 0000000..d13a044
 +
 +namespace SunturnBody
 +{
-+	// Creates the posed mesh (hidden until the first frame with a body) or returns nullptr and logs why.
++	// Creates the posed mesh (hidden until the first frame with a body) or returns nullptr and logs why. Its tick (where
++	// the engine rebuilds the skinned pose that Apply marks dirty) is ordered after the host's, so the bones of a frame
++	// are shown in that frame, beside her place and the pole the same tick moved.
 +	UPoseableMeshComponent* Spawn(AActor* Host, USceneComponent* Parent, USkeletalMesh* Mesh, const FString& AssetId, FSunturnDiagnostics& Diag);
 +
-+	// Poses it from this frame's body state; hides it when the frame has no body.
-+	void Apply(UPoseableMeshComponent* Component, const FSunturnBodyState& Body, FSunturnDiagnostics& Diag);
++	// Poses it from this frame's body state; hides it when the frame has no body. False when the frame shows her but
++	// the mesh cannot be posed (no component or mesh, no pelvis bone or none of the lab's bones, or its bone transforms
++	// still unsized after 60 frames): the director then hands her back to the capsules (FSunturnProbe::RefuseBody).
++	bool Apply(UPoseableMeshComponent* Component, const FSunturnBodyState& Body, FSunturnDiagnostics& Diag);
 +}
 diff --git a/Sunturn/Source/Sunturn/Shell/SunturnDirector.cpp b/Sunturn/Source/Sunturn/Shell/SunturnDirector.cpp
-index 43b03b6..2a591fe 100644
+index 43b03b6..8742f17 100644
 --- a/Sunturn/Source/Sunturn/Shell/SunturnDirector.cpp
 +++ b/Sunturn/Source/Sunturn/Shell/SunturnDirector.cpp
 @@ -25,6 +25,7 @@
@@ -3041,14 +3117,15 @@ index 43b03b6..2a591fe 100644
  		Scenery->ApplyLights(Frame.Lights);
  		ApplyDemoVisuals();
  		Audio->ApplyAmbience(Frame.Ambience);
-@@ -427,6 +429,28 @@ void ASunturnDirector::Tick(float DeltaSeconds)
+@@ -427,6 +429,31 @@ void ASunturnDirector::Tick(float DeltaSeconds)
  	BuildUi();
  }
  
 +void ASunturnDirector::ApplyBody()
 +{
 +	// Body stage 2: the feel lab wears her body only when the manifest's skeletal mesh loads (the probe decided);
-+	// the mesh is made the first time a frame shows her and posed every frame after (hidden in a frame without her).
++	// the mesh is made the first time a frame shows her and posed every frame after (hidden in a frame without her);
++	// when it cannot be made or posed, the probe takes her body off and the next frame draws the capsule figure.
 +	if (Frame.Body.bShown && !bBodyTried && AssetLibrary != nullptr)
 +	{
 +		bBodyTried = true;
@@ -3061,9 +3138,11 @@ index 43b03b6..2a591fe 100644
 +			*Frame.Body.AssetId, *BodyAssetId));
 +		BodyAssetId = Frame.Body.AssetId;
 +	}
-+	if (Body != nullptr)
++	// A mesh that loads but cannot be posed (or was not made) would leave her invisible: the capsules come back instead.
++	const bool bPosed = (Body != nullptr) && SunturnBody::Apply(Body.Get(), Frame.Body, Diagnostics);
++	if (Frame.Body.bShown && !bPosed)
 +	{
-+		SunturnBody::Apply(Body.Get(), Frame.Body, Diagnostics);
++		Probe.RefuseBody(Diagnostics);   // logs once: "feel lab: body: <asset> not posable, the capsule figure ..."
 +	}
 +}
 +
@@ -3144,7 +3223,7 @@ index f87969f..de981bc 100644
 +	FSunturnBodyState Body;                     // body stage 2 (the feel lab with her body imported)
  };
 diff --git a/Sunturn/Source/Sunturn/Shell/SunturnProbe.h b/Sunturn/Source/Sunturn/Shell/SunturnProbe.h
-index 1b6e25f..c48b623 100644
+index 1b6e25f..05d089a 100644
 --- a/Sunturn/Source/Sunturn/Shell/SunturnProbe.h
 +++ b/Sunturn/Source/Sunturn/Shell/SunturnProbe.h
 @@ -15,6 +15,7 @@
@@ -3167,7 +3246,18 @@ index 1b6e25f..c48b623 100644
  
  	// -SunturnHour=<h> on the command line.
  	void SetHour(float NewHour);
-@@ -332,4 +336,10 @@ private:
+@@ -173,6 +177,10 @@ public:
+ 	// Writes the owner's session record now (the director calls it in EndPlay, so a quit keeps the
+ 	// last seconds and a session shorter than 10 s still leaves its file). Does nothing in a replay.
+ 	void FlushFeelSession() { SaveFeelSession(); }
++	// Body stage 2: the director could not pose her mesh (SunturnBody::Spawn gave nothing, or the mesh has no pelvis or
++	// none of the lab's bones): the lab takes her body off (pass O's measures) and the next frame draws the capsule
++	// figure again, as with her asset missing. Does nothing while the lab wears no body.
++	void RefuseBody(FSunturnDiagnostics& Diag);
+ 
+ 	// q = yaw * pitch * roll in scene space (degrees; TECH_SPEC 3).
+ 	static FSunturnQuatS MakeRotation(float YawDeg, float PitchDeg, float RollDeg);
+@@ -332,4 +340,10 @@ private:
  	TMap<FString, FString> FeelTexts;    // probe_feel.json "texts" (Turkish first, *_en English)
  	TArray<FString> FeelHelp;
  	TMap<FString, FString> FeelLooks;    // probe_feel.json "looks": mannequin tints
@@ -3179,7 +3269,7 @@ index 1b6e25f..c48b623 100644
 +	uint32 FeelBodyRevision = 0;         // bumped at every decision (the frame's bone names are written then)
  };
 diff --git a/Sunturn/Source/Sunturn/Shell/SunturnProbeDemo.cpp b/Sunturn/Source/Sunturn/Shell/SunturnProbeDemo.cpp
-index af64f07..3df8645 100644
+index af64f07..d86620b 100644
 --- a/Sunturn/Source/Sunturn/Shell/SunturnProbeDemo.cpp
 +++ b/Sunturn/Source/Sunturn/Shell/SunturnProbeDemo.cpp
 @@ -32,6 +32,7 @@
@@ -3253,7 +3343,27 @@ index af64f07..3df8645 100644
  	if (FeelCards.empty())
  	{
  		return;
-@@ -1617,11 +1658,18 @@ void FSunturnProbe::DrawFeelLab(FSunturnFrame& Out)
+@@ -1554,6 +1595,19 @@ void FSunturnProbe::SaveFeelSession()
+ 	}
+ }
+ 
++void FSunturnProbe::RefuseBody(FSunturnDiagnostics& Diag)
++{
++	if (FeelBodyAsset.IsEmpty())
++	{
++		return;
++	}
++	std::string Unused;
++	FeelLab.set_body(nullptr, Unused);   // as lab_wear_body does when her mesh is missing: no body, pass O's measures
++	Diag.Warn(FString::Printf(TEXT("feel lab: body: %s not posable, the capsule figure (pass O's measures)"), *FeelBodyAsset));
++	FeelBodyAsset = FString();
++	++FeelBodyRevision;
++}
++
+ void FSunturnProbe::DrawFeelLab(FSunturnFrame& Out)
+ {
+ 	// ---- sky (the probe's own day table at the file's start hour; pass J-2: slid to dusk when every lamp burns) ----
+@@ -1617,11 +1671,18 @@ void FSunturnProbe::DrawFeelLab(FSunturnFrame& Out)
  	}
  
  	// ---- the mannequin: Tier 0 blocked poses and the coat tail, as engine shapes ----
@@ -3272,7 +3382,7 @@ index af64f07..3df8645 100644
  		FSunturnDynamicState State;
  		State.Id = 100 + Part.id;
  		State.AssetId = FeelShapeAsset(Part.shape);
-@@ -1639,8 +1687,7 @@ void FSunturnProbe::DrawFeelLab(FSunturnFrame& Out)
+@@ -1639,8 +1700,7 @@ void FSunturnProbe::DrawFeelLab(FSunturnFrame& Out)
  
  	// ---- phase B: zone 2's moving parts (lanterns, the bell, the signs swing; the pigeon), its light
  	// (flames in their hour's colour, the glints of A9.3, the 2-frame flash of 6.5) and the lamps' lights;
@@ -3282,7 +3392,7 @@ index af64f07..3df8645 100644
  	for (int32 Index = 0; Index < FeelWorld.part_count && Index < stdemo::lab_max_world_parts; ++Index)
  	{
  		const stdemo::LabPart& Part = FeelWorld.parts[std::size_t(Index)];
-@@ -1698,6 +1745,29 @@ void FSunturnProbe::DrawFeelLab(FSunturnFrame& Out)
+@@ -1698,6 +1758,29 @@ void FSunturnProbe::DrawFeelLab(FSunturnFrame& Out)
  		Light.bShadows = false;
  		Out.Lights.Add(Light);
  	}
@@ -3314,10 +3424,10 @@ index af64f07..3df8645 100644
  bool FSunturnProbe::LoadFeelReplay(const FString& DataDir, const FString& FileName, FSunturnDiagnostics& Diag)
 diff --git a/docs/handoff/briefs/feel_lab_pc_roundBody.md b/docs/handoff/briefs/feel_lab_pc_roundBody.md
 new file mode 100644
-index 0000000..f884327
+index 0000000..f2e8fe3
 --- /dev/null
 +++ b/docs/handoff/briefs/feel_lab_pc_roundBody.md
-@@ -0,0 +1,168 @@
+@@ -0,0 +1,185 @@
 +# PC round brief, the heroine's body (stage 2): she stands in the game as one posed skeletal mesh
 +
 +For the helper session on the owner's PC (Windows 11, UE 5.8.4, MSVC 14.44). Written 2026-11-29 for the director by the
@@ -3348,16 +3458,17 @@ index 0000000..f884327
 +| where | what |
 +|---|---|
 +| `Sunturn/SourceAssets/bodies/body_r3_e.fbx`, `.glb`, `.asset.json` | **her body in two routes**: the FBX of her rig written by Blender with round 11's settings (4.1 MB: base colour and normal pictures embedded; no ORM) and the glTF exactly as the recipe exported it (3.2 MB: base colour, normal, ORM); one sidecar (cozykit-body/1). 80 bones (UE mannequin names), 57 026 triangles, 1.66 m, no skirt or braid bones yet (the animator's coat tails and ponytail come with a later export: nothing in the code depends on how many) |
-+| `Content/Python/sunturn_setup/` (`config.py`, `scan.py`, `importer.py`, `bodies.py` new, `manifest.py`, `runner.py`) | `SourceAssets/bodies/<id>.*` imports as a **SkeletalMesh** into **`/Game/Sunturn/Gen/Body/<id>/`**; the routes are tried **in this order: fbx, then glb**, each an `AssetImportTask` with the project's default Interchange stack (no options; how rounds 7 and 11 made a SkeletalMesh from a skinned FBX); the first that leaves a SkeletalMesh wins. `gen_manifest.json` gains `"skeletal": {"body_r3_e": {"path", "route", "bones", "skeleton"}}` (only when a body is imported) |
++| `Content/Python/sunturn_setup/` (`config.py`, `scan.py`, `importer.py`, `bodies.py` new, `manifest.py`, `runner.py`, `cards.py`: `set_body_normal_flip`) | `SourceAssets/bodies/<id>.*` imports as a **SkeletalMesh** into **`/Game/Sunturn/Gen/Body/<id>/`**; the routes are tried **in this order: fbx, then glb**, each an `AssetImportTask` with the project's default Interchange stack (no options; how rounds 7 and 11 made a SkeletalMesh from a skinned FBX); the first that leaves a SkeletalMesh wins. `gen_manifest.json` gains `"skeletal": {"body_r3_e": {"path", "route", "bones", "skeleton"}}` (only when a body is imported) |
 +| `Content/Sunturn/Data/body.json`, `Data/body/rest_r3_e.json` | which figure the game wears (tag `r3_e`, asset `body_r3_e`) and her rest file (a byte copy of the one Blender wrote) |
 +| `Shell/Demo/st_feel_lab.*`, `st_lab_wear.*` (new) | the lab wears her when her mesh is imported: her measures, and every step her solve, coat springs and braid; its world view hands the shell her pelvis and each bone's change from rest |
-+| `Shell/SunturnBody.*` (new), `SunturnDirector.*`, `SunturnProbe.h`, `SunturnProbeDemo.cpp`, `SunturnAssetLibrary.*`, `SunturnFrame.h` | one `UPoseableMeshComponent` posed every frame exactly as SunturnSkelTest's dump mode posed a mesh in round 11 (against the mesh's own parents); with her mesh imported the lab's capsules are not drawn, the pole, its flame and the ribbon are; without it the capsules as before. Two switches for this round only: `-SunturnBodyRest` (the unposed mesh, only her place from the lab) and `-SunturnBodyYaw=<deg>` (a turn of the whole mesh, if the import turned her) |
++| `Shell/SunturnBody.*` (new), `SunturnDirector.*`, `SunturnProbe.h`, `SunturnProbeDemo.cpp`, `SunturnAssetLibrary.*`, `SunturnFrame.h` | one `UPoseableMeshComponent` posed every frame exactly as SunturnSkelTest's dump mode posed a mesh in round 11 (against the mesh's own parents); with her mesh imported the lab's capsules are not drawn, the pole, its flame and the ribbon are; without it the capsules as before, **and also when her mesh loads but cannot be posed** (no `pelvis` bone or none of the lab's names: the log says `not posable, the capsule figure`). The posed mesh ticks after the director (`AddTickPrerequisiteActor`), so the pose of a frame is shown in that frame. Two switches for this round only: `-SunturnBodyRest` (the unposed mesh, only her place from the lab) and `-SunturnBodyYaw=<deg>` (a turn of the whole mesh, if the import turned her) |
 +| `tools/version.py cook-check` | also checks the `"skeletal"` paths are cooked |
 +No rule and no number of `feel.json` changed; `probe_feel.json` is unchanged; the four records' digests are unchanged.
 +
 +## 2. Pull, import, build
 +1. Close the editor. Pull.
-+2. **The import, silent (no editor window)**, as round Kit: hidden, under the watchdog, never `-log`:
++2. **The import, silent (no editor window).** Never open the editor for it while the owner is at the PC (round O: the
++   ticked `run()` writes only its header in a commandlet). Hidden, under the watchdog of `pc_silent_path.md`, never `-log`:
 +   ```
 +   Start-Process -WindowStyle Hidden -Wait -FilePath "<engine>\Engine\Binaries\Win64\UnrealEditor-Cmd.exe" -ArgumentList '"<project>\Sunturn\Sunturn.uproject" -run=pythonscript -script="import sunturn_setup; sunturn_setup.run_blocking()" -unattended -nosplash -nosound'
 +   ```
@@ -3366,24 +3477,30 @@ index 0000000..f884327
 +   Copy, for the body, every line that starts with `body body_r3_e` or names `body_r3_e`. Expect, in this order:
 +   - `body body_r3_e: routes fbx (body_r3_e.fbx), glb (body_r3_e.glb) (tried in this order)`;
 +   - `body body_r3_e (bodies/body_r3_e): strategy fbx (new)`;
-+   - **`body body_r3_e: route fbx made a SkeletalMesh with <n> bones (/Game/Sunturn/Gen/Body/body_r3_e/...); skeleton ...; <k> textures (...), <m> materials (...); lit`**
++   - **`body body_r3_e: route fbx made a SkeletalMesh with <n> bones (/Game/Sunturn/Gen/Body/body_r3_e/...); skeleton ...; <k> textures (...), <m> materials (...); colour <yes|no>, normal <yes|no>, ORM <yes|no>...`**
 +     (`<n>`: 81 expected for the FBX route, her 80 bones plus the armature's own bone `rig`, as round 11 saw `lale_rig`;
 +     if the line says `bones unknown`, the Python call that counts them did not answer: the game's log gives the count,
 +     section 3), then `body body_r3_e: bone count <how>` and `body body_r3_e: in the folder: <classes>` (expect
 +     SkeletalMesh x1, Skeleton x1, PhysicsAsset x1, MaterialInstanceConstant, Texture2D);
-+   - `kit textures body_r3_e: NormalGL_... (compression ..., srgb False, ...)` (her normal picture as data, the kit's rule);
++   - `kit textures body_r3_e: NormalGL_... (compression ..., srgb False, flip_green <v>; wanted ..., flip_green True)` (her
++     normal picture as data, the kit's rule). **Report the `flip_green` value logged for her NormalGL_ picture**: it is
++     OpenGL-green, and for the kit the glTF translator flipped it; the FBX route may not (section 6, question 5);
 +   - `body body_r3_e (bodies/body_r3_e): imported as ... by route fbx`.
 +   **Report which route made the mesh and the bone count** (the brief's question). If the FBX route failed, the log
 +   says `strategy fbx failed: <why>` and the glb route follows: copy both. If neither made one: the setup's error line,
 +   and stop before section 3 (the game then draws the capsules; section 7 still runs).
-+   Report the parent material path of her material instance(s) and whether her textures came in (the FBX route carries
-+   base colour and normal only; the glb route also roughness and metal).
++   Report the parent material path of her material instance(s) and the line's `colour / normal / ORM` words (the FBX
++   route carries base colour and normal only: **`ORM no` is expected for it and is a known weakness**, her roughness
++   and metal then come from the importer's defaults, so her brass may not read as metal; the glb route also carries
++   the ORM picture).
 +3. `Sunturn\Derle.bat`. Expected **0 errors, 0 warnings**; report every one (text, file, line). Fix a compile error
 +   only with the smallest change and report it as a diff; do not change a number, a rule or a test.
 +
 +## 3. The axes, proved with two stills (before anything else is judged)
 +Two silent replays of the showpiece, `-SunturnDemoReplay=feel_playthrough_breath_replay.txt`:
 +1. **The rest still**: with `-SunturnBodyRest` added. Keep its picture at the mark `s0_start` as `body_rest.jpg`.
++   The mark `s0_start` is step 0 (the idle) and the reference `pcref_rest.jpg` is step 1 (`body_pcref --rest-step 1`;
++   its "2.6 cm under the lane" is step 1's): her pelvis and the lab's camera may differ by up to one step's motion.
 +2. **The posed still**: without it (this is also section 4's showpiece replay). Keep its picture at the mark
 +   `s1_contact_2` as `body_128.jpg` (the first strike's contact, held: step 128, two steps after the contact of 126).
 +From each start's `Saved\Logs\Sunturn.log` copy every line beginning `feel lab: body` and `body:`. Expect:
@@ -3391,7 +3508,10 @@ index 0000000..f884327
 +`feel lab: body: the lab wears r3_e (body_r3_e, 80 bones, skirt no, braid bones 0); her measures in the lab`,
 +`body: body_r3_e, mesh /Game/Sunturn/Gen/Body/body_r3_e/..., <n> bones (rig, root, pelvis, ...)`,
 +`body: mesh <n> bones, the lab names 80, 80 found; lab bones not in the mesh: none; mesh bones the lab does not name: rig (...)`,
-+and six reference-pose lines. **The reference pose in component space must read, within 1 cm** (Unreal = 100 (x, -z, y)
++and six reference-pose lines. If instead the log says `feel lab: body: body_r3_e not posable, the capsule figure (pass
++O's measures)` (her mesh loaded but has no `pelvis` bone or none of the lab's names, e.g. a route renamed the joints),
++the game drew the capsules: copy the `body: mesh ... found; lab bones not in the mesh: ...` line, **stop sections 3 and
++6**, run 4, 5 and 7 and report; the director fixes the names. **The reference pose in component space must read, within 1 cm** (Unreal = 100 (x, -z, y)
 +of her rest file; the FBX's armature bone at the origin):
 +| bone | expected X, Y, Z (cm) |
 +|---|---|
@@ -3450,7 +3570,14 @@ index 0000000..f884327
 +3. **Do her hands meet the pole?** At `s1_contact_2` and `s2_bar`: is the right hand on the shaft (within a hand's
 +   width), and where is the left? (Linux: her arms fall short of the lab's grip by up to 5.6 cm in the strips.)
 +4. **Anything torn, flipped or popping**: a limb bent backwards, a hand turned inside out, vertices pulled away, the
-+   figure jumping between frames? Name the still.
++   figure jumping between frames? Name the still. At `s2_bar` (the run's speed) also say whether `hand_r` **leads or
++   trails the shaft** along the run (a frame's travel: the pose shown one frame late). The posed mesh's tick is ordered
++   after the director's (`AddTickPrerequisiteActor`, new on a component), so it should do neither.
++5. **Is her normal map the right way up?** In `s1_contact_2` and `s3_answer_12` (lit from the lamp above): do the coat's
++   folds and the leather's seams look lit from above, or from below (the green channel the wrong way round)? If from
++   below: close the game and run section 2's silent import line once more with the script
++   `import sunturn_setup.cards as c; c.set_body_normal_flip(True)` in place of the setup's (hidden, under the watchdog;
++   it logs `body normal maps: 1 set to flip_green_channel True` and saves), then take that one still again; report both.
 +
 +## 7. A missing body falls back (one start, silent)
 +Close the editor. In `Content/Sunturn/Data/gen_manifest.json` rename the key `"body_r3_e"` **inside `"skeletal"`** to
@@ -3488,10 +3615,10 @@ index 0000000..f884327
 +section 9 was done and what waits; every deviation. Leave nothing running except a waiter you say you left.
 diff --git a/docs/handoff/reports/body__stage2_PROGRESS.md b/docs/handoff/reports/body__stage2_PROGRESS.md
 new file mode 100644
-index 0000000..699ab05
+index 0000000..8a73ee6
 --- /dev/null
 +++ b/docs/handoff/reports/body__stage2_PROGRESS.md
-@@ -0,0 +1,217 @@
+@@ -0,0 +1,239 @@
 +# The heroine's body, stage 2 — progress (she stands in the game: one skeletal mesh posed by the lab's numbers)
 +
 +Brief: `docs/handoff/briefs/body_stage2_in_engine.md`. Working copy: `/home/user/wt/east` (base 5a66de5). Machine rules:
@@ -3706,22 +3833,44 @@ index 0000000..699ab05
 +`GATE_JOBS=2 GATE_TMP=/tmp/sunturn_stage2_gate bash tools/ci/gate.sh` (working-tree mode, HEAD 93c085a): all twelve
 +steps green, 538 s.
 +
++## Repair round (2026-11-29, after the two reviewers' nine findings)
++1. [wrong at run time] invisible when the mesh loads but cannot be posed: REPAIRED. `SunturnBody::Apply` returns bool
++   (false: frame shows her but no component / mesh, no pelvis or none of the lab's names, or BoneSpaceTransforms still
++   unsized after 60 frames); `ASunturnDirector::ApplyBody` calls the new `FSunturnProbe::RefuseBody(Diag)` when the frame
++   shows her and nothing was posed (Spawn null included): `FeelLab.set_body(nullptr)`, FeelBodyAsset emptied, revision
++   bumped, one warning `feel lab: body: <asset> not posable, the capsule figure (pass O's measures)`. Pure C++.
++2. [risk] pose one frame late: REPAIRED. `Component->AddTickPrerequisiteActor(Host)` after RegisterComponent in Spawn;
++   facts: UActorComponent member added as KNOWN (UNSURE members are not declared by the stubs, so the mock would fail;
++   the call form is AActor's VERIFIED one). The PC brief also asks whether hand_r leads or trails the shaft at s2_bar.
++3. [project rule] materials: option (a). FBX stays first (the verified route); `cards.set_body_normal_flip` (shared
++   `_set_normal_flip` with the kit's); `bodies.texture_summary` replaces the constant "lit" (`colour / normal / ORM
++   yes|no`); the missing ORM written as a known weakness in the final report; the PC brief asks for `flip_green` and a
++   look at the normal map (question 5). test_setup BodyTests: the FBX line says ORM no, the glb line ORM yes, the flip
++   helper sets her one NormalGL_. 83 OK.
++4. [project rule] the PC brief's silent import line: now roundKit's text word for word.
++5. [risk] add/add conflicts with feel-j on pipeline/body/{rest_r3_e.json,out/r3_e/*}: not repairable here without
++   touching the animator's copy or breaking `wear_tests` data_file; written in the final report's "weak" with the
++   re-run recipe for after the merge (director decides the owner).
++6. [nit, one line] §3.1 of the PC brief: the reference is step 1, the engine's still step 0. Done.
++7, 8, 9 [nits]: not repaired (not one line: a new test case; a 6-minute re-render; a file feel-j also tracks); noted in
++   the final report.
++
 +## Next (not mine)
 +The two reviewers; then the PC round `feel_lab_pc_roundBody.md`. When the animator's pass is merged: re-run the recipe
 +for r3_e, then `python -m cozykit.body ship --tag r3_e` (same BODY_WORK) and the suite: nothing in the code changes.
 diff --git a/docs/handoff/reports/body__stage2_final.md b/docs/handoff/reports/body__stage2_final.md
 new file mode 100644
-index 0000000..2371e36
+index 0000000..e657184
 --- /dev/null
 +++ b/docs/handoff/reports/body__stage2_final.md
-@@ -0,0 +1,104 @@
+@@ -0,0 +1,144 @@
 +# The heroine's body, stage 2 — she stands in the game as one posed skeletal mesh (final report)
 +
 +**Sahibine (Türkçe):**
 +1. Seçtiğiniz Lale (r3_e) artık oyunun bir varlığı: iskeletiyle birlikte motora iki yoldan (FBX önce, glTF sonra)
 +   girecek; laboratuvar her adımda onun duruşunu hesaplayıp oyuna veriyor, oyun kapsül kuklanın yerine onu çiziyor.
 +   Sırık, alevi ve kurdele olduğu gibi kaldı; hiçbir kural, vuruş noktası ve dört kaydın hiçbiri değişmedi.
-+2. Bedeni motora girmezse oyun eskisi gibi kapsül kuklayı çizer (testle kanıtlandı). Paltonun etekleri ve at kuyruğu
++2. Bedeni motora girmezse, ya da girip de oynatılamazsa, oyun eskisi gibi kapsül kuklayı çizer (testle kanıtlandı). Paltonun etekleri ve at kuyruğu
 +   için henüz kemik yok (animatör öğretiyor); geldiğinde yeniden dışa aktarılınca kod değişmeden çalışır.
 +3. Hiçbiri motorda çalışmadı: PC turu (`feel_lab_pc_roundBody.md`) önce iki fotoğrafla yönleri kanıtlayacak (dik mi,
 +   sağa mı bakıyor, ayakları taşta mı), zip ancak o doğru görünürse hazırlanacak.
@@ -3736,10 +3885,10 @@ index 0000000..2371e36
 +4. Every lab step (a hit-stop included) the lab solves her bones, steps her coat's springs and her braid (none on r3_e yet).
 +5. `DrawFeelLab` fills the world view first; with her body shown it draws, of the lab's pose, only the pole's parts.
 +6. It writes `Frame.Body`: shown, asset id, bone names (only when they change), her pelvis, each bone's change from rest (scene space).
-+7. The director makes one `UPoseableMeshComponent` (SunturnBody::Spawn, SunturnSkelTest's way) the first frame she is shown.
++7. The director makes one `UPoseableMeshComponent` (SunturnBody::Spawn, SunturnSkelTest's way) the first frame she is shown, its tick ordered after the director's.
 +8. Each frame SunturnBody::Apply maps the names once, composes the reference pose parent first, turns each listed bone's reference component rotation by the lab's change (in Unreal's axes), carries every position from its parent.
 +9. It writes every bone against the mesh's own parent (the FBX's armature bone included), marks the pose dirty, and puts the component so her pelvis bone is where the lab's pelvis is.
-+10. Without her mesh, nothing of this runs: the capsules are drawn as before; `-SunturnBodyRest` / `-SunturnBodyYaw=` exist for the PC round's axes stills only.
++10. Without her mesh, nothing of this runs: the capsules are drawn as before; if the mesh is not made or cannot be posed (no `pelvis`, none of the lab's names), `FSunturnProbe::RefuseBody` takes her body off and the next frame draws the capsules; `-SunturnBodyRest` / `-SunturnBodyYaw=` are for the PC round's axes stills only.
 +
 +## What stands where
 +| item | where | state |
@@ -3753,7 +3902,7 @@ index 0000000..2371e36
 +| 5 reference stills | `pipeline/cozykit/body_pcref.py`; `previews/character/body/r3_e/pcref_{rest,126,128}{,_game}.jpg`, `pcref_numbers.json`, drafts `pcref_126_128_draft.jpg`, `pcref_step1_draft.jpg`, `marks/<mark>_draft.jpg` | looked at |
 +| 6 tests | `native/demo/test_wear.cpp` (target `wear_tests` in every configuration); `pipeline/tests/test_setup.py` `BodyTests`; fake `unreal` gains `Skeleton`, `SkeletalMesh`, a skinned import | green |
 +| 7 PC brief | `docs/handoff/briefs/feel_lab_pc_roundBody.md` | written |
-+| facts | `docs/ue_api_facts.json`: `unreal.AnimPoseExtensions` added as UNSURE (editor Python, bone count only, with a fallback) | |
++| facts | `docs/ue_api_facts.json`: `unreal.AnimPoseExtensions` added as UNSURE (editor Python, bone count only, with a fallback); `UActorComponent::AddTickPrerequisiteActor` added as KNOWN (repair round) | |
 +
 +## Every Unreal call this pass adds, with the place whose pattern it follows
 +C++ (compiled by the mock against the facts' stubs; none has run):
@@ -3762,6 +3911,10 @@ index 0000000..2371e36
 +- `SetCollisionEnabled(ECollisionEnabled::NoCollision)` — SunturnScenery.cpp:275 (there on a UStaticMeshComponent; on a
 +  UPoseableMeshComponent it is the same UPrimitiveComponent member, **new on this class**).
 +- `SetVisibility(bool)` — SunturnScenery.cpp:314 (there on a UStaticMeshComponent; **new on this class**).
++- `Component->AddTickPrerequisiteActor(Host)` (repair round) — SunturnDirector.cpp BindPlayerController
++  (`AddTickPrerequisiteActor(Controller)`, there AActor's, VERIFIED); **on UActorComponent new on this project**: in the
++  facts as KNOWN, not UNSURE, because the stubs leave UNSURE members undeclared and the mock compile would then fail;
++  the same name and call form as the actor's, long-stable in the engine. The PC round's first build confirms it.
 +- `GetSkinnedAsset()->GetRefSkeleton()`, `FReferenceSkeleton::GetRefBonePose / GetNum / GetParentIndex / FindBoneIndex(FName(*s)) / GetBoneName`,
 +  `BoneSpaceTransforms[i] = ...`, `MarkRefreshTransformDirty()` — SunturnSkelTest.cpp PrepareDump / ApplyDumpFrame.
 +- `FTransform * FTransform`, `GetRelativeTransform`, `GetLocation`, `GetRotation`, `GetScale3D`, `FTransform(FQuat, FVector, FVector)`,
@@ -3786,6 +3939,18 @@ index 0000000..2371e36
 +(`FigureSkeleton::pole_foot` / `pole_tip`, which the world view could hand over as it hands the pelvis), and
 +`lab_part_drawn_with_body` would then keep nothing of the pole. Nothing of that is built.
 +
++## The repair round (2026-11-29, after the two reviewers)
++- A mesh that loads but cannot be posed no longer leaves her invisible: `SunturnBody::Apply` returns whether it posed
++  her; when it did not (or Spawn made nothing) the director calls `FSunturnProbe::RefuseBody`, which takes the lab's
++  body off (`set_body(nullptr)`, pass O's measures), bumps the revision, logs `feel lab: body: <asset> not posable, the
++  capsule figure (pass O's measures)`; the next frame draws the capsules.
++- Her pose is refreshed after the director writes it: `AddTickPrerequisiteActor(Host)` in Spawn.
++- Materials: FBX kept first; `texture_summary` in the setup's line; `cards.set_body_normal_flip`; the PC brief asks for
++  `flip_green` and her normal map's look (question 5). Two new checks in `BodyTests` (83 tests still: inside the two
++  existing route tests).
++- The PC brief's silent import line is roundKit's word for word; §3.1 says the rest reference is step 1, the engine's
++  still step 0; a "not posable" branch in §3; question 4 asks whether `hand_r` leads or trails the shaft at `s2_bar`.
++
 +## Checks (2026-11-29)
 +- `nice -n 10 make -C native/demo test JOBS=2`: green in gcc17, gcc20, clang17, clang20, asan (2 min 45 s); `wear_tests`
 +  6 tests / 86 checks in each; the four digests 687493cdf1204f21, e8476e68a6db4556, 34c1bfed92fb8254, 8425b391d40eb753
@@ -3807,6 +3972,12 @@ index 0000000..2371e36
 +- The skinned mesh's bounds: the component moves with her pelvis, but a limb far from her reference pose could be
 +  culled at the frame's edge (no bounds scale is set: no verified call for it).
 +- Whether `unreal.AnimPoseExtensions` exists in 5.8.4's Python.
++- `UActorComponent::AddTickPrerequisiteActor` (compiled only by the mock) and whether her hands then stay on the pole at
++  the run's speed (the PC brief asks whether `hand_r` leads or trails the shaft at `s2_bar`).
++- The refusal path (`RefuseBody`): pure C++ over the lab's own `set_body(nullptr)`, whose "worn then gone" case
++  `wear_tests` proves; the shell's call of it has not run.
++- Whether the FBX route flips her OpenGL-green normal picture (the PC brief asks for the logged `flip_green` value; the
++  fallback `cards.set_body_normal_flip(True)` exists).
 +- Her look at the game's size against the dusk (round 11 needed a fill light: the sun is behind the play plane).
 +
 +## What is weak
@@ -3815,15 +3986,49 @@ index 0000000..2371e36
 +- The pops ceilings are exceeded with her measures (stage 1's finding, unchanged): with her body worn the lab's figure
 +  takes her measures, and its single-step pops rise above pass N's ceilings; the animator's motion pass repairs that.
 +- Her arms fall short of the lab's grips by up to 5.6 cm in the strips (13 cm at #1082): hands near, not on, the pole.
-+- The FBX route is first because it is the verified one, but it brings no ORM picture (roughness / metal at the
-+  importer's defaults); the GLB route would bring all three, unverified.
++- **Her materials fall short of brief item 1 ("lit materials from her own textures, as the kit's") on the FBX route,
++  which is first.** Chosen in the repair round (option a of the reviewers): the FBX stays first because it is the only
++  verified skinned import (rounds 7, 11), and a glTF tried first could make a mesh whose joints the lab cannot find. Known
++  weakness: the FBX carries no ORM picture (Blender's FBX writer has no channel-packed map), so her roughness and metal
++  are the importer's defaults and her brass may not read as metal; the setup's line now says what it found
++  (`colour yes, normal yes, ORM no (...)`) instead of a constant "lit". Her NormalGL_ picture is OpenGL-green; the
++  kit's flip came from the glTF translator, the FBX route may not flip it: `cards.set_body_normal_flip(True)` (walks
++  Gen/Body as `set_kit_normal_flip` walks Gen/Kit) is the fallback, and the PC brief asks for the logged value. A later
++  pass can bind the ORM picture to her material instance by hand (the GLB carries it) or try the glTF route first.
++- **Merging with the animator's working copy (`feel-j`) conflicts** on `pipeline/body/rest_r3_e.json`,
++  `pipeline/body/out/r3_e/manifest.json` and `r3_e_body.glb`: both branches add them with different content (feel-j's
++  rest file is 31 067 bytes, this one 21 615). Before merging, the director decides which side owns them (feel-j's,
++  the animator's directory, is the natural owner); then re-run `BODY_WORK=... python -m cozykit.body ship --tag r3_e`
++  (the Data copy, the sidecar, both routes), `body_pcref.py` (the reference stills and their numbers) and the suite
++  (`wear_tests` data_file catches a stale copy). The same 3.2 MB GLB is in git twice (`pipeline/body/out/r3_e/` and
++  `SourceAssets/bodies/`); feel-j tracks the recipe's out/ folder too, so it is kept.
++- The reference stills' number panels are padded to 1300 px and their first line is cut (a reviewer's nit, not repaired:
++  the panel is baked into the render, a fix needs a 6-minute re-render); the PC helper crops them.
++- `wear_tests` view_equals_solve does not exercise a spring restart (E, a void cut): the showpiece has none (a nit, not
++  repaired in this round).
 +- `SunturnBody` keeps its mapping at namespace scope (as SunturnSkelTest does): one body per process.
 +- A change of figure needs a restart of the game (F5 re-decides the lab's body, the mesh is made once).
 diff --git a/docs/ue_api_facts.json b/docs/ue_api_facts.json
-index aa17ff8..b2cd572 100644
+index aa17ff8..369c59f 100644
 --- a/docs/ue_api_facts.json
 +++ b/docs/ue_api_facts.json
-@@ -12507,6 +12507,37 @@
+@@ -2927,6 +2927,15 @@
+      "confidence": "VERIFIED",
+      "note": ""
+     },
++    {
++     "cpp": "void AddTickPrerequisiteActor(AActor* PrerequisiteActor)",
++     "name": "AddTickPrerequisiteActor",
++     "kind": "method",
++     "type": "void",
++     "python": "",
++     "confidence": "KNOWN",
++     "note": "Body stage 2 (SunturnBody.cpp Spawn): the posed mesh's tick after the director's, so the pose the director writes each frame is rebuilt in that frame. The same call form as AActor::AddTickPrerequisiteActor (VERIFIED, SunturnDirector.cpp BindPlayerController); on UActorComponent NOT yet compiled in a real build: PC round Body (feel_lab_pc_roundBody.md) confirms it."
++    },
+     {
+      "cpp": "void SetAutoActivate(bool bNewAutoActivate)",
+      "name": "SetAutoActivate",
+@@ -12507,6 +12516,37 @@
     "class_confidence": "VERIFIED",
     "side": "editor_python"
    },
@@ -4407,6 +4612,20 @@ index 0000000..34a429d
 +        st::fmt_int(s.fails) + " failures\n");
 +    return s.fails == 0 ? 0 : 1;
 +}
+diff --git a/native/ue_stubs/gen_stubs.py b/native/ue_stubs/gen_stubs.py
+index 800c5af..ec6d3a6 100644
+--- a/native/ue_stubs/gen_stubs.py
++++ b/native/ue_stubs/gen_stubs.py
+@@ -130,7 +130,8 @@ HEADERS = {
+     "InputCoreTypes.h": dict(classes=["FKey", "EKeys"]),
+     # ---- Engine: actors / framework ----
+     "Engine/EngineBaseTypes.h": dict(classes=["FActorTickFunction", "FActorComponentTickFunction"]),
+-    "Components/ActorComponent.h": dict(classes=["UActorComponent"], includes=["UObject/Object.h", "Engine/EngineBaseTypes.h"]),
++    "Components/ActorComponent.h": dict(classes=["UActorComponent"], includes=["UObject/Object.h", "Engine/EngineBaseTypes.h"],
++                                        fwd=["class AActor"]),
+     "Components/SceneComponent.h": dict(classes=["USceneComponent"],
+                                         includes=["Components/ActorComponent.h", "Engine/EngineTypes.h"],
+                                         fwd=["struct FHitResult"], pre="enum class ETeleportType : uint8;\n"),
 diff --git a/pipeline/body/out/r3_e/manifest.json b/pipeline/body/out/r3_e/manifest.json
 new file mode 100644
 index 0000000..5a72ad5
@@ -8786,7 +9005,7 @@ index 553cf8c..4b58591 100644
              elif ext in ("wav", "ogg"):
                  fac = v["factory"]
 diff --git a/pipeline/tests/test_setup.py b/pipeline/tests/test_setup.py
-index 0604ac6..1f88d0f 100644
+index 0604ac6..3d7e778 100644
 --- a/pipeline/tests/test_setup.py
 +++ b/pipeline/tests/test_setup.py
 @@ -180,8 +180,12 @@ class SetupTestBase(unittest.TestCase):
@@ -8804,7 +9023,7 @@ index 0604ac6..1f88d0f 100644
          self.assertEqual(m["version"], 1)
          self.assertRegex(m["engine_version"], r"^\d+\.\d+\.\d+$")
          self.assertRegex(m["generated_at"], r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d")
-@@ -1334,6 +1338,100 @@ class BlockingRunTests(KitPieceTests):
+@@ -1334,6 +1338,111 @@ class BlockingRunTests(KitPieceTests):
          self.assertEqual(self.summary()[2], 0)
  
  
@@ -8848,6 +9067,16 @@ index 0604ac6..1f88d0f 100644
 +        self.assertRegex(log, r"body %s: route fbx made a SkeletalMesh with bones unknown \(/Game/Sunturn/Gen/Body/%s/" % (bid, bid))
 +        self.assertIn("body %s: bone count no Python call answered (the game logs the count at start)" % bid, log)
 +        self.assertRegex(log, r"kit textures %s: NormalGL_body \(compression TC_DEFAULT, srgb False" % bid)
++        # what her pictures came with is read, not assumed: the FBX route carries no ORM picture
++        self.assertRegex(log, r"body %s: route fbx made a SkeletalMesh .*; colour yes, normal yes, ORM no \(roughness and metal" % bid)
++        self.assertRegex(log, r"kit textures %s: NormalGL_body \(.*flip_green False" % bid)
++        # her normal map's green-channel fallback walks Gen/Body, as the kit's walks Gen/Kit
++        cards = importlib.import_module("sunturn_setup.cards")
++        self.assertEqual(cards.set_body_normal_flip(True), 1)
++        normal = [p for p in SIM.assets_under("/Game/Sunturn/Gen/Body/" + bid) if p.rsplit("/", 1)[-1].startswith("NormalGL_")]
++        self.assertEqual(len(normal), 1)
++        self.assertIs(SIM.assets[normal[0]].get_editor_property("flip_green_channel"), True)
++        self.assertEqual(cards.set_body_normal_flip(False), 1)
 +        self.assertEqual(self.summary()[2], 0)
 +        self.assertRegex(log, r"Sunturn setup finished: \d+ meshes, \d+ sounds, 0 errors, 1 skeletal \(%s\)" % bid)
 +        # the next start: up to date, nothing imported, the entry carried
@@ -8866,6 +9095,7 @@ index 0604ac6..1f88d0f 100644
 +        log = self.log_text()
 +        self.assertIn("strategy fbx failed: import finished without a SkeletalMesh", log)
 +        self.assertRegex(log, r"body %s: route glb made a SkeletalMesh" % bid)
++        self.assertRegex(log, r"body %s: route glb made a SkeletalMesh .*; colour yes, normal yes, ORM yes\n" % bid)
 +        self.assertIn("by route glb (after fbx: import finished without a SkeletalMesh", log)
 +        self.assertEqual(self.summary()[2], 0)
 +
