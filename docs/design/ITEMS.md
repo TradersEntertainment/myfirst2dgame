@@ -48,7 +48,7 @@ the only question the page ever asks is "what grows next".
 |---|---|---|---|
 | **Baş** (the clock and the cage) | **Çift Fitil** / Twin Wick | The cage holds two flames, so she carries two hours and chooses which one burns. | a second, smaller cage under the first |
 | | **Kurma Kolu** / Winding Stem | She can wind the clock to move the flame she carries one hour forward or back; three windings, refilled at a lamp she lit. | a crown on the clock's side; three pips on the dial |
-| | **Her Saatin Kibriti** / The All-Hours Match | Once, her next flame is taken by any lamp whatever its hour; it returns when a whole street burns. | a white wick beside the flame |
+| | **Her Saatin Kibriti** / The All-Hours Match | Once, a lamp that turned her flame away takes it after all, whatever its hours; the match returns when a whole street burns. | a white match in a clip on the cage; the clip is empty when it is spent |
 | **Gövde** (the shaft) | **Uzun Sap** / Long Shaft | She reaches a little farther. | the shaft a hand longer, a second brass band |
 | | **Yay Sap** / Spring Shaft | A vault throws her higher. | a coiled spring under the grip |
 | | **Geçerken Yakan** / Passing Flame | At a full run with a lit staff, an unlit lamp she passes within reach lights by itself. | a short side wick on the cage that trails sparks at a run |
@@ -59,13 +59,16 @@ the only question the page ever asks is "what grows next".
 **Guards on the two powers the owner named.** *Passing Flame* never overwrites a lamp that burns and never lights
 a lamp that refuses her flame's hour (the lamp says why, as it does to a strike); a lamp lit by passing earns its
 one ember and is not a link of the breath, so it neither pays nor holds a breath open: striking by hand stays the
-better play. *The All-Hours Match* is one use until a street is complete, is spent only when a lamp would have
-refused, and never moves a lamp that is fixed; *the Winding Stem* moves an hour by one, three times: the question
-"which hour does this lamp take, and who holds it" stays a question.
+better play. *The All-Hours Match* is one use until a street is complete, can be struck only at a lamp that
+refuses her flame, and never moves a lamp that is fixed; *the Winding Stem* moves an hour by one, three times: the
+question "which hour does this lamp take, and who holds it" stays a question.
 
 **How the powers are worked (one hand on W A S D):** Q changes which wick burns (an empty wick is an unlit staff,
-so it can take a lamp's hour while the other wick keeps its own); E readies the match and E again puts it back
-(the flame burns white while it is ready); the winding stem is the mouse's wheel, one notch an hour.
+so it can take a lamp's hour while the other wick keeps its own). The match is a standing act, on purpose: she
+stands within reach of a lamp that has turned her flame away and presses E (the key of every standing fire act,
+`ACTION.md` §2.2); the lamp's own line names the key while she has a match ("… · E: kibrit"), so the key is
+taught at the moment it is needed and a match is never spent by accident. The winding stem is the mouse's wheel,
+one notch an hour.
 
 ## Outfits: one worn, each changes one thing
 Found at beats of the story or earned by a street's seal; changed on the outfit's page at a lamp she has lit.
@@ -124,8 +127,10 @@ street fair.
   (the high bell; the round's seal; a place only a vault or a struck bounce reaches; a breath of six links),
   four things that work: **Geçerken Yakan**, **Çift Fitil**, **Her Saatin Kibriti** (staff steps, bought) and
   **Sabah Camı** (a charm, found beside the start: the first thing she picks up); the book as a plain page of
-  text on Tab; a record for each effect; the keys: Q changes the wick, E readies the match. Brief:
-  `docs/handoff/briefs/items_I1_lab.md`.
+  text on Tab; a record for each effect; the keys: Q changes the wick, E strikes the match at a lamp that
+  refused. Brief: `docs/handoff/briefs/items_I1_lab.md`. These are the lab's keys: in the chapters Q, E and Tab
+  have older meanings (Lokum's call, the hands, the astrolabe: `ACTION.md` §2.2), re-homed under the left hand
+  when the chapters take the one-hand layout.
 - **I2, seen on her:** the staff's nine places as parts of the generated staff; the wardrobe from the round 3
   figures; the book as drawn pages.
 - **I3, kept:** saving, the streets' pages, the seals.

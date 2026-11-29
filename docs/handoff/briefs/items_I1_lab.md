@@ -59,10 +59,12 @@ rule lives):
   strike's active steps, at most once in twelve steps. Everything the rules say about "the pole's flame" is said
   about the burning wick (the cap, the put-out, taking a lamp's hour when unlit, both overwrite rules); the kept
   wick is touched by nothing but the swap. An empty burning wick is an unlit pole.
-- **Her Saatin Kibriti.** One charge. One input (E) readies it when the burning wick is lit, and puts it back.
-  While ready, the next strike or passing flame that a lamp's hours would have refused is taken: the lamp lights
-  with her flame's hour and the charge is spent. A lamp that would have taken the flame anyway spends nothing; a
-  fixed lamp stays fixed. The charge returns when the round is done and when the round is started again.
+- **Her Saatin Kibriti.** One charge. A standing act, on purpose: grounded, slower than a walk, the burning wick
+  lit, within 2 m of a lamp that counts for the goal, is unlit and has turned her flame away in this round (by a
+  strike or by a passing flame), one input (E) lights that lamp with her flame's hour and spends the charge. No
+  other lamp can take the match; a fixed lamp stays fixed; with no charge the input does nothing. The lamp's
+  refusal line (A0) ends with "· E: kibrit" while she has a charge. The charge returns when the round is done and
+  when the round is started again.
 - **Sabah Camı** changes no rule: see A6.
 
 **A4. What she earns in the lab** (events of the lab, counted by the model):
@@ -90,21 +92,23 @@ other texts.
 **A6. What the shell is handed to draw** (the lab's world view; presentation, outside every digest; mind
 `docs/BUGS.md` B-030 and the budgets of glows and lines):
 - the kept wick as a small flame under the pole's head in its hour's colour; a two-step glint at a swap;
-- the readied match: her flame's core white;
+- the match: a small white point on the pole's head while she has the charge, gone when it is spent; a white
+  flash on the lamp when it is struck;
 - a lamp lit by passing: a short streak of sparks from the pole's head to the lamp (glows carry an angle);
 - a cog not yet taken: a small warm glint that turns slowly; taken: a brief burst and a line;
 - an ember earned: one spark from the lamp to her pole's head;
 - with Sabah Camı worn: beside every flame in sight its hour as small figures ("07:10"), beside every lamp with
   limited hours the hours it takes ("05–09"), by the pattern of the hint's line (a drawn dial is phase I2);
 - a count line ("Köz 14 · Çark 1") shown for three seconds after it changes, never otherwise;
-- the help lines: `Tab defter` always; `Q fitil` and `E kibrit` once she owns them.
+- the help lines: `Tab defter` always; `Q fitil` once she owns the twin wick (the match is named by the lamp's
+  own line, not by the help).
 A cog's glint and the sparks are light. Nothing in this phase is a new object on the screen.
 
 **A7. Records and the tool.** A record names the items it starts with as it names its tuning, and a purchase, a
 worn charm or a taken cog inside a record is an event of the record, as a retune is. New records, each with its
 digests pinned in the suite: one for each of the three staff steps showing its rule and its guard (the passing
 flame refused by post 5 and leaving a burning lamp alone; the twin wick carrying 18:30 and 07:10 to light all six;
-the match spent on post 5 and not spent on a lamp that takes the flame), and **the loop from nothing**: she
+the match struck at post 5 after its refusal, and doing nothing at a lamp that has not refused), and **the loop from nothing**: she
 lights, rings the high bell, opens the book beside a burning lamp, buys Geçerken Yakan and runs the street with
 it. `feel_tool` gains what the reviewers and the director need to look without the engine: the items' table as
 text, a round played with a named set of items, and for each record the embers and cogs earned by time.
@@ -114,7 +118,7 @@ text, a round played with a named set of items, and for each record the embers a
 change and takes it at the start. Part B writes and reads the file.
 
 **A9. Pictures here.** A new draft script (do not edit the breath's) that draws a still of the lab with the item
-presentation on (kept wick, white core, dials, a cog's glint) and the book's four pages as text images, into
+presentation on (kept wick, the match's white point, dials, a cog's glint) and the book's four pages as text images, into
 `previews/items/`. Look at every picture you make.
 
 **Done for part A:** `make -C native test` green; `make -C native/demo test JOBS=2` green in five configurations
@@ -131,8 +135,8 @@ delete a case). No file-scope name in a shell `.cpp` that the engine is likely t
 
 **B1. Keys** (one hand on W A S D, the other on the mouse; the layout of `docs/handoff/briefs/keys_defaults.md` is
 in the base): **Tab** opens and closes the book in the lab; in the book A / D turn the page, W / S move the mark,
-the left button takes or wears, the right button closes. **Q** swaps the wick, **E** readies the match. The
-mouse's wheel is left free (the winding stem, a later phase). The garden's keys keep their meaning in the garden:
+the left button takes or wears, the right button closes. **Q** swaps the wick, **E** strikes the match (E does
+nothing else in the lab since the keys pass). The mouse's wheel is left free (the winding stem, a later phase). The garden's keys keep their meaning in the garden:
 the lab's and the garden's inputs are separate fields of one controller. The gamepad: the book on the view
 button, the wick and the match on two buttons that are free in the lab; say which.
 
@@ -148,11 +152,11 @@ never reads or writes the file: a record carries its own items.
 **B4. The owner's guide and the PC brief.** `docs/KURULUM.md` gains the three keys and one paragraph on the book.
 `docs/handoff/briefs/feel_lab_pc_roundItems.md`, modelled on `docs/handoff/briefs/feel_lab_pc_roundBody.md` (its
 silent-path lines and its capture-proof rule word for word): the build; the four old replays and the new records
-to their digests; stills from the records' marks (the book's Asa page, the kept wick, the white core, a cog's
-glint, the dials, a lamp lit by passing) each beside its draft; the saved file written, read back at a second
-start and ignored by a replay, proved from the log; the frame rate as the median of three starts; the owner's zip,
-proved from the container listing; and the list of things only a hand can try when the screen is free (every key,
-buying, the book's feel).
+to their digests; stills from the records' marks (the book's Asa page, the kept wick, the match's white point, a cog's
+glint, the dials, a lamp lit by passing, the refusal's line with "E: kibrit") each beside its draft; the saved file written, read back at a second
+start and ignored by a replay, proved from the log; the frame rate as the median of three starts; **the owner's copy by
+`Paketle.bat oyna`** (no zip: `docs/handoff/briefs/pc_play_without_zip.md`), proved from the container listing; and
+the list of things only a hand can try when the screen is free (every key, buying, the book's feel).
 
 ## The reviewers
 Three, reading only: **the rules** (do the old digests hold and why; determinism of the new records; what each

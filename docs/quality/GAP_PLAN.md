@@ -376,3 +376,4 @@ technology-production §5, with the household count from Q12).
 | Growth seen on her: the staff's nine parts, the wardrobe | designed; the staff and four more figures exist as generated pieces | I2, after I1 is in the owner's hand |
 | A book that is the only screen, in her grandfather's hand | designed; in I1 a plain page of text | I2 |
 | What she owns is kept between sittings | no saving in the lab | I3 |
+| The chapters' keys under the one-hand rule | the lab takes Tab (the book), Q (the wick) and E (the match); in the chapters those are the astrolabe, Lokum's call and the hands (`ACTION.md` §2.2) | when the chapters take the layout: the book on Tab everywhere, the astrolabe and Lokum's call re-homed under the left hand |

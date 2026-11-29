@@ -22,7 +22,7 @@ yok. Asa hiç değişmiyor, **büyüyor**: dokuz adımda, her adımı asanın ü
 |---|---|---|
 | **Baş** (saat ve fener kafesi) | **Çift Fitil** | Kafes iki alev taşır; iki ayrı saati yanında götürür, hangisinin yanacağını sen seçersin. |
 | | **Kurma Kolu** | Saati kurarak taşıdığın alevi bir saat ileri ya da geri alırsın; üç kurma hakkı. |
-| | **Her Saatin Kibriti** | Bir kereliğine, alevin saati ne olursa olsun fener onu kabul eder; bütün sokak yanınca geri gelir. |
+| | **Her Saatin Kibriti** | Ateşini geri çeviren bir fener, bir kereliğine onu yine de kabul eder; bütün sokak yanınca kibrit geri gelir. |
 | **Gövde** | **Uzun Sap** | Biraz daha uzağa yetişirsin. |
 | | **Yay Sap** | Sırıkla atlama seni daha yükseğe fırlatır. |
 | | **Geçerken Yakan** | Yanan asayla tam hızda koşarken, yanından geçtiğin sönük fener kendiliğinden yanar. |
@@ -32,10 +32,11 @@ yok. Asa hiç değişmiyor, **büyüyor**: dokuz adımda, her adımı asanın ü
 
 Senin istediğin iki güç burada: **Geçerken Yakan** ve **Her Saatin Kibriti**. İkisine de birer sınır koydum ki
 oyun kendini oynamasın: geçerken yanan fener zincire sayılmaz ve yanan bir feneri bozmaz; kibrit bir kereliktir
-(yalnız fener ateşi geri çevirecekse harcanır).
+(yalnız ateşini geri çeviren bir fenerin yanında, durarak çakılır; yanlışlıkla harcanmaz).
 
 Adımları istediğin sırayla alırsın; bir parçada ne kadar çok adımın varsa sıradaki o kadar pahalıdır (ilki bir çark
-ve on köz). Tuşlar sol elin altında: **Q** yanan fitili değiştirir, **E** kibriti hazırlar, fare tekeri saati kurar.
+ve on köz). Tuşlar sol elin altında: **Q** yanan fitili değiştirir; **E**, seni geri çeviren fenerin yanında
+kibriti çakar (fener o anda "E: kibrit" diye yazar); fare tekeri saati kurar.
 
 ## Kıyafetler: her biri tek bir şeyi değiştirir
 | Kıyafet | Ne yapar |
