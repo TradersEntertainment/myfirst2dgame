@@ -869,3 +869,18 @@ mechanical stages (lint fixes, format conversion, manifest work); never run two 
   PC brief for round M (the director writes it; no verifier agent in this run). After M: pass S stage 2 (the
   iron posts), then one polish pass on the body's named moments.
 
+- **29 Nov, late: PASS M IS MERGED AND NOT SIGNED** (`c41819d`, gate green on that commit; `DIRECTOR_NOTES.md` §50; engineer's report
+  `docs/handoff/reports/feel_lab__M1_rules.md`, progress `feel_lab__M_PROGRESS.md`, the jury's strips
+  `previews/feel_lab/breath/`). The breath (`Core/st_breath`) and the vault (`Core/st_strike`) are rules with
+  820 lines of tests; the ember ribbon, sparks, the exhale and the place's answers are presentation
+  (`Shell/Demo/st_breath_show`). Three blind viewers, two rounds: exciting 7.0 then 6.7, go-on-watching 6.7 (the
+  same play without the layer: 4.0). **The gate is 8: not reached.** Records A, B, goal keep their end digests;
+  the new showpiece record ends `8425b391d40eb753`. **Nothing of it has run in the engine: PC round M is sent**
+  to the second helper (`docs/handoff/briefs/feel_lab_pc_roundM.md`; signal:
+  `docs/handoff/pc_runs/<date>/feel_lab_roundM/REPORT.md`). Round S's screen items: the zip's first start from
+  a fresh folder works (2 s; `feel_lab_roundS/SCREEN.md`); F1 and the hand stills still wait.
+  **Known raw place:** the strip grew 10 m at its east end (the vault gap, x 93 to 103): its blocks are bare,
+  the street's picture ends at x 92, the far card's pink band shows (`previews/feel_lab/strip_dressed_96.jpg`);
+  the east end wall's stone card was moved by hand in `pipeline/backdrop/serit/lab_cards.json` (x 103.3).
+  **Next in the cloud, one agent at a time, every agent on Opus:** pass N (the hit and the flow:
+  `docs/handoff/briefs/feel_lab_passN_hit_and_flow.md`), then pass S stage 2 (the east end, then the iron).

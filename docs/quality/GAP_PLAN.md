@@ -308,3 +308,15 @@ technology-production §5, with the household count from Q12).
 | Foreground | nothing between the camera and the lane | an out-of-focus layer at the frame's lower edge (railings, plants, a chain) |
 | The cut's sides | the side faces of the blocks at the cut in the lane (x 51.4, 52.4) stay flat dark | stone there too (a card cannot turn; needs a side card or a real mesh) |
 | The street's middle | a pale cloudy wall in the middle of the street's own picture | street round 4 |
+
+## Feel lab pass M: what the breath does not have yet (brief feel_lab_passM_breath.md, 2026-11-29; DIRECTOR_NOTES §50)
+
+| Row | Seen | Wanted |
+|---|---|---|
+| The strip's east end | the vault gap (x 93 to 103) stands on bare boxes; the street's picture ends at x 92 and the far card's flat pink band shows; the end wall's stone card was moved by hand | pass S stage 2, first item: the wall picture to the new end, the house row closed, no flat band in any frame |
+| A hit as a picture | a strike answers with hit-stop, rumble and sound; on the thing struck almost nothing is seen | pass N: each kind of point answers visibly; a hit reads with the sound off |
+| The breath's sound | the iron-phrase notes of ACTION A7.8 were not made | every struck thing a note of one phrase per breath, the phrase closing at the exhale (`pipeline/audio/synth`) |
+| Pops | single-step jumps of her parts in every record (99 in the showpiece, the largest 1.15 m) | pass N: none over 6 cm, held by a test |
+| Not in the lab | sockets, awning arms, hush volumes, "his round", the hook (ACTION's later sections) | their own passes after the owner has played the breath |
+| Motion for the owner's eyes | only strips of stills exist outside the build; the PC has no screen recorder | short clips drawn from the lab's own frame dumps, or a recorder he agrees to |
+| The camera in a breath | the dolly and the apex rise exist but no viewer has judged them (the strips keep the camera still) | judged in the engine, PC round M |

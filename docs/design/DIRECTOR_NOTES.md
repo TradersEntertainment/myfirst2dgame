@@ -1544,3 +1544,39 @@ Silent except for the import's editor window (allowed: the PC had been idle for 
   1's lamp ((50.3, 42.0, 34.2)), as computed. It is still a flat smooth top: that is a texture question (cards
   that lie flat), not a tint one. **The owner's zip with all of it: `Gundondu_0.1.0_7888767.zip` (252 MB)**; its
   first start still waits for a screen window.
+
+## 50. Pass M: the breath and the vault are rules, the jury gives their spectacle 7, merged unsigned (2026-11-29)
+- **What exists now.** One breath (ACTION A7): every new thing she strikes without coming to rest is a link;
+  a landing is bridged for 24 steps; her run grows with the links and falls back after the exhale; the place
+  answers at links 4, 8, 12 and 16. The vault (A4): plant, pivot, a release judged at the vertical. A showpiece
+  record strikes sixteen things in one breath (6.4 s). All of it is portable core with its own tests; the three
+  older records end at the digests they had.
+- **What the viewers were shown:** the same play with the presentation on and off (`previews/feel_lab/breath/`).
+  Round 1: exciting 7.0, go on watching 6.7 (off: 4.7 and 4.0). Round 2: 6.7 and 6.7 (off: 4.0 and 4.0).
+  Nobody under 6. **All three viewers in both rounds read the ribbon as "a combo meter you can see" that grows
+  with each new thing she touches**, without a number or a word on the screen: A7's rule that nothing is counted
+  holds. The gate is 8: **not reached; the pass is merged and not signed.**
+- **What holds it at 7, in their words:** every hit should be a hit on the thing struck (a pop, a ring, a flash
+  of its own), not only a longer ribbon; the first single strike leaves almost nothing, so the beginner has no
+  hook; the build-up should rise in steps, not as one slow stretch. Round 2's answer (a flash on the stone at
+  the landing, a wave down the ribbon) gave the best moment of the pass (`on_4` cells 9 to 11) and did not move
+  the mean.
+- **What I saw in the strips.** The chain reads as one performance, which it did not without the ribbon. But
+  the ribbon shows hard corners where her pole hand jumps between poses: the engineer's measure counts 99
+  single-step pops of her body in the showpiece, the largest 1.15 m. In stills nobody sees them; in motion they
+  will flicker, and the ribbon draws them. The vault's plant and pivot are faint. She is 100 pixels tall in a
+  21 m frame; the white posts and the pale cloudy wall behind post 4 take the eye from her.
+- **The instrument's limit, named:** the lab already answers a hit with hit-stop, rumble and sound; strips of
+  stills show none of it. That does not excuse the picture: **a hit must read with the sound off.**
+- **Found at the merge (mine):** the strip grew 10 m east for the vault gap and nobody dressed it. The east end
+  wall's stone card stood free in the lane at its old place (moved by hand with its wall); the new blocks are
+  bare boxes; the street's picture ends at x 92 and the far card's flat pink band shows behind
+  (`previews/feel_lab/strip_dressed_96.jpg`). The owner's complaint was "boxes"; the newest mechanic must not
+  be shown in front of them. **Pass S stage 2 begins with the east end.**
+- **Round S's screen items** (`feel_lab_roundS/SCREEN.md`): the zip, unpacked into a fresh folder, started in
+  2 s and played (jump, strike, Esc). That is the first time a friend's first start has been seen to work.
+- **Order from here:** PC round M (does MSVC take it; four records; how the ribbon looks as glow quads; the
+  owner's zip). In the cloud, pass N, the hit and the flow: each hit's own answer on the thing struck, the first
+  strike's hook, the ribbon's steps, the pops driven to zero by a test, the vault's silhouette, and the body's
+  named weak moments of pass L2. Then pass S stage 2. The gate stays 8 for both the body and the breath; the
+  owner's own eyes on the build are the judge that counts.
