@@ -909,6 +909,19 @@ mechanical stages (lint fixes, format conversion, manifest work); never run two 
   small (`docs/handoff/briefs/feel_lab_passP_hang_or_bounce.md`): hang or bounce after a hit in the air as a
   blind choice on keys 6 and 7 for the owner's hand (§52 ruling 4). The machine has 4 cores: two passes at once
   at most, each told to use 2 jobs.
+- **29 Nov, about 16:50 UTC: THE KIT IS MERGED (`e8d7997`, gate green) AND PC ROUND KIT IS WITH THE SECOND
+  HELPER; THE OWNER APPROVED ROUND 3 AND FOUR FIGURES CAME BACK** (`DIRECTOR_NOTES.md` §59). Waiters here: round
+  Kit's `docs/handoff/pc_runs/<date>/feel_lab_roundKit/REPORT.md`; the first rigged figure or the helper's sheet
+  under `pipeline/_explore/lale_round3/` / `previews/character/lale_r3_adaylar.jpg`. **The owner was shown the four
+  previews numbered 1 to 4 (`previews/character/lale_r3_onizleme_dort.jpg`; 1 = `r3_a` coat with flared skirt,
+  2 = `r3_b` leather jacket, 3 = `r3_c` sash coat, 4 = `r3_d` waistcoat) and asked which; his answer is awaited.**
+  When he answers and that figure's `rigged.glb` is on the branch (if the helper rigged two others, send it one
+  message naming his choice: it is within the approved 16 calls): in `/home/user/wt/feel-j` (reset it to the main
+  head first) run the recipe at the end of `docs/handoff/reports/body__stage1_PROGRESS.md` (rest file, skirt
+  bones, reach table, one strip), LOOK, show him strips of her on the motion, then start
+  `tools/workflows/sunturn-body-motion.js` with args `{wt, tag, rest, who}` (animator rounds and a jury of three;
+  gate 8) and a backup loop (`backup3.sh 1 11 feel-j Body .body1_base`, base file = the head it was reset to).
+  Both working copies under `/home/user/wt/` are free now.
 - **29 Nov, about 16:20 UTC: THE BODY'S FOUNDATIONS ARE MERGED (`86fdda9`); THE KIT PASS RETURNED AND IS ONE
   CLEAN COMMIT `2e79d93`** on the local branch `wt/east` (parent: main at `86fdda9`), its lab tests, mock compile
   and `gate.sh --head` running in the background. **Merge it only if the output says `GATE_EXIT 0`.** A lesson of
