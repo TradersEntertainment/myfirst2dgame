@@ -1,0 +1,909 @@
+diff --git a/Sunturn/Content/Sunturn/Data/feel.json b/Sunturn/Content/Sunturn/Data/feel.json
+index 713bee7..595f3f8 100644
+--- a/Sunturn/Content/Sunturn/Data/feel.json
++++ b/Sunturn/Content/Sunturn/Data/feel.json
+@@ -110,7 +110,24 @@
+     "swing_frequency": 0.9,
+     "swing_decay": 2.5,
+     "edge_strength": 0.7,
+-    "plant_ordinary_strength": 0.75
++    "plant_ordinary_strength": 0.75,
++    "vault_min_speed": 2.6,
++    "vault_plant_steps": 8,
++    "vault_pivot_steps": 24,
++    "vault_vertical_step": 12,
++    "vault_perfect_steps": 5,
++    "vault_apex": 1.6,
++    "vault_apex_perfect": 1.85,
++    "vault_perfect_vx_add": 0.3,
++    "vault_headroom": 2.4,
++    "vault_path_clear": 3.3,
++    "vault_living_clear": 1.0,
++    "breath_step_steps": 24,
++    "breath_roll_keep_steps": 24,
++    "breath_answer_every": 4,
++    "breath_return_steps": 72,
++    "ribbon_per_link": 0.35,
++    "ribbon_max": 2.5
+   },
+   "feedback": {
+     "about": "Geri bildirim (feedback): ACTION.md 6.1 titresim, 6.2 / A8 vurus donmasi, 6.3 kamera, 6.5 klavye yerine gecenler. Read by Core/st_feedback; st_feel.h FeelFeedback defaults equal this section (native test feedback_6_1_defaults_equal_file). Hit-stop durations are steps at 120 Hz: even, 0 or at least hitstop_min (A8.4; anything else is refused at load). Pulse floors are DELIVERED milliseconds (fill them from PC round 0: the shortest pulse the owner feels on each motor); level_floor is the mixer floor. patterns: one per ACTION 6.1 row, {class 0..3, pieces}, a piece = [motor L or H, start step, peak 0..1, attack, hold, release steps]; the arithmetic is the phase 0 rumble page's, so a pattern plays here as it played there. strength_weight 0 = StrikeEvent strength does not scale the patterns (the grade is the pattern). Kicks in metres; trauma 0..1. landing_min_speed / landing_k_from / landing_k_span (pass J): the old 4 / 6 / 3.5 m/s x sqrt(51.2 / 22.5) = 1.5085, so the landing rumble answers the same fall heights under the heavier fall (nothing below a 0.36 m fall, full at a 2.0 m fall).",
+diff --git a/Sunturn/Source/Sunturn/Core/st_breath.cpp b/Sunturn/Source/Sunturn/Core/st_breath.cpp
+new file mode 100644
+index 0000000..286fbba
+--- /dev/null
++++ b/Sunturn/Source/Sunturn/Core/st_breath.cpp
+@@ -0,0 +1,326 @@
++// st_breath.cpp - see st_breath.h. ACTION A7.1-A7.6, A7.10, A7.12; A2.6; A4.3.
++#include "st_breath.h"
++
++#include <array>
++#include <cstddef>
++#include <cstdint>
++#include <cstring>
++#include <string>
++#include <string_view>
++
++#include "st_math.h"
++#include "st_str.h"
++
++namespace st {
++
++namespace breath_detail {
++
++std::size_t idx(std::int32_t i) { return static_cast<std::size_t>(i); }
++
++bool standable_phase(BodyPhase ph) {
++    // A7.1: "anything standable" - ground, and the body's own grounded moves on it (a roll, a mantle's climb)
++    return ph == BodyPhase::Grounded || ph == BodyPhase::Roll || ph == BodyPhase::Mantle;
++}
++
++void push(BreathEvents& out, BreathEventKind kind, std::uint32_t step, std::int32_t links, std::int32_t point, Vec2 at,
++          BreathEnd why = BreathEnd::None) {
++    BreathEvent e;
++    e.kind = kind;
++    e.step = step;
++    e.links = links;
++    e.point = point;
++    e.at = at;
++    e.why = why;
++    out.push(e);
++}
++
++void clear_breath(BreathState& s) {
++    s.alive = false;
++    s.links = 0;
++    s.visited_count = 0;
++    s.visited.fill(0);
++    s.stretch_linked = false;
++    s.window = false;
++    s.window_from = 0;
++    s.window_steps = 0;
++    s.holding = false;
++    s.vaulting = false;
++    s.started = 0;
++    s.answered = 0;
++}
++
++void start_breath(BreathState& s, StrikeState& strike, std::uint32_t step, Vec2 at, BreathEvents& out) {
++    clear_breath(s);
++    s.alive = true;
++    s.started = step;
++    strike_end_breath(strike);   // a fresh breath begins with no hitch memory (A2.6)
++    push(out, BreathEventKind::Start, step, 0, -1, at);
++}
++
++// The thing a link event touched (its key in the visited set), or false when the event links nothing.
++bool link_key(const StrikeEvent& e, const StrikeState& strike, std::int32_t& key) {
++    if (!breath_event_links(e)) return false;
++    if (e.point >= 0) {
++        key = e.point;
++        return true;
++    }
++    if (e.target == StrikeTargetKind::Karalti && strike.last_choice.karalti >= 0) {
++        key = -2 - strike.last_choice.karalti;   // karaltilar never share a key with a point
++        return true;
++    }
++    return false;
++}
++
++struct Fnv {
++    std::uint64_t h = 1469598103934665603ull;
++    void byte(std::uint8_t b) {
++        h ^= b;
++        h *= 1099511628211ull;
++    }
++    void u32(std::uint32_t v) {
++        for (std::int32_t i = 0; i < 4; ++i) byte(static_cast<std::uint8_t>((v >> (8 * i)) & 0xffu));
++    }
++    void i32(std::int32_t v) { u32(static_cast<std::uint32_t>(v)); }
++    void b(bool v) { byte(v ? 1u : 0u); }
++    void f(float v) {
++        std::uint32_t u = 0;
++        std::memcpy(&u, &v, sizeof u);
++        u32(u);
++    }
++};
++
++void put_hex32(std::string& out, float v) {
++    std::uint32_t u = 0;
++    std::memcpy(&u, &v, sizeof u);
++    constexpr char digits[] = "0123456789abcdef";
++    for (std::int32_t i = 7; i >= 0; --i) out += digits[(u >> (4 * i)) & 0xfu];
++}
++
++}  // namespace breath_detail
++
++void init_breath(BreathState& s) { s = BreathState{}; }
++
++bool breath_visited(const BreathState& s, std::int32_t point) {
++    for (std::int32_t i = 0; i < s.visited_count && i < breath_max_visited; ++i) {
++        if (s.visited[breath_detail::idx(i)] == point) return true;
++    }
++    return false;
++}
++
++bool breath_event_links(const StrikeEvent& e) {
++    // A7.2: a sweep on a port (a dry tock and a refusal included), on iron, a bell, a sign, a right-hour lift on a
++    // karalti, a plant resolve. A vault, a cap, a whiff, a check-swing and a wrong-hour pass add nothing.
++    if (e.kind == StrikeEventKind::PlantResolve || e.kind == StrikeEventKind::Refuse) return true;
++    if (e.kind != StrikeEventKind::Contact) return false;
++    return e.contact != StrikeContact::None && e.contact != StrikeContact::KaraltiWrongHour;
++}
++
++float breath_ribbon_length(const FeelStrike& p, std::int32_t links) {
++    if (links <= 0) return 0.0f;
++    return min_of(static_cast<float>(links) * p.ribbon_per_link, p.ribbon_max);
++}
++
++void end_breath(BreathState& s, BodyMotion& body, StrikeState& strike, const FeelStrike& p, BreathEnd why,
++                std::uint32_t step, BreathEvents& out) {
++    if (!s.alive) return;
++    breath_detail::push(out, BreathEventKind::End, step, s.links, -1, body.pos, why);
++    if (s.links > 0) {
++        ++s.breaths;
++        s.last_links = s.links;
++    }
++    breath_detail::clear_breath(s);
++    strike_end_breath(strike);   // A2.6: the hitch memory ends with the breath
++    // A7.6: everything returns over breath_return_steps after the exhale; the ribbon hangs as long
++    s.return_from = s.cap_bonus;
++    s.return_left = p.breath_return_steps;
++    s.ribbon_hang = p.breath_return_steps;
++    if (s.ribbon_hang <= 0) s.ribbon = 0.0f;
++}
++
++void step_breath(BreathState& s, BodyMotion& body, const BodyEvents& body_events, const StrikeEvents& strike_events,
++                 StrikeState& strike, const FeelBody& bp, const FeelStrike& p, BreathEvents& out) {
++    using breath_detail::push;
++    out.clear();
++    const std::uint32_t step = body.step;
++    const bool ground_now = breath_detail::standable_phase(body.phase);
++    bool ended_now = false;
++    auto finish = [&](BreathEnd why) {
++        if (!s.alive) return;
++        end_breath(s, body, strike, p, why, step, out);
++        ended_now = true;
++    };
++
++    // A7.5 / A14.2: a void cut places her again: the breath ends
++    bool cut = body.phase == BodyPhase::VoidCut;
++    for (std::int32_t i = 0; i < body_events.count && i < body_max_events; ++i) {
++        const BodyEventKind k = body_events.items[breath_detail::idx(i)].kind;
++        if (k == BodyEventKind::VoidCut || k == BodyEventKind::Respawned) cut = true;
++    }
++    if (cut) finish(BreathEnd::VoidCut);
++
++    // A7.1 / A7.4: her feet leave standable ground
++    if (!cut && s.on_ground && !ground_now) {
++        if (s.alive) {
++            const bool in_window = s.window && step - s.window_from <= static_cast<std::uint32_t>(max_of(0, s.window_steps));
++            if (in_window || s.holding || s.vaulting) {
++                push(out, BreathEventKind::Kept, step, s.links, -1, body.pos);
++                s.window = false;
++                s.holding = false;
++                s.vaulting = false;
++                s.stretch_linked = false;
++            } else {
++                finish(BreathEnd::Landed);
++            }
++        }
++        if (!s.alive) breath_detail::start_breath(s, strike, step, body.pos, out);
++    }
++
++    // A7.2 / A7.3 links (this step's connects, in order); A7.7 the answer at every completed fourth
++    if (s.alive) {
++        for (std::int32_t i = 0; i < strike_events.count && i < strike_max_events; ++i) {
++            const StrikeEvent& e = strike_events.items[breath_detail::idx(i)];
++            if (e.kind == StrikeEventKind::VaultPlant && s.window && !s.holding &&
++                step - s.window_from <= static_cast<std::uint32_t>(max_of(0, s.window_steps))) {
++                s.vaulting = true;   // A4.3 / A7.4: a vault begun inside the window bridges the landing
++            }
++            std::int32_t key = 0;
++            if (!breath_detail::link_key(e, strike, key)) continue;
++            if (breath_visited(s, key)) {
++                push(out, BreathEventKind::Repeat, step, s.links, key, e.at);
++                continue;
++            }
++            if (s.visited_count < breath_max_visited) {
++                s.visited[breath_detail::idx(s.visited_count)] = key;
++                ++s.visited_count;
++            }
++            ++s.links;
++            if (!ground_now) s.stretch_linked = true;
++            push(out, BreathEventKind::Link, step, s.links, key, e.at);
++            const std::int32_t every = max_of(1, p.breath_answer_every);
++            if (s.links % every == 0 && s.links > s.answered) {
++                s.answered = s.links;
++                push(out, BreathEventKind::Answer, step, s.links, key, e.at);
++            }
++        }
++    }
++
++    // A7.4 landings: kept by a link in the stretch before; a roll (and a mantle's climb) holds it
++    if (s.alive && !s.on_ground && ground_now) {
++        if (body.phase == BodyPhase::Roll) {
++            s.holding = true;   // "a roll keeps the breath alive for its whole length plus 24 steps"
++        } else if (s.stretch_linked) {
++            if (body.phase == BodyPhase::Mantle) {
++                s.holding = true;
++            } else {
++                s.window = true;
++                s.window_from = step;
++                s.window_steps = p.breath_step_steps;
++            }
++        } else {
++            finish(BreathEnd::Landed);   // A7.5: no link before it: it ends at once
++        }
++    }
++    if (s.alive && ground_now && s.holding && body.phase == BodyPhase::Grounded) {
++        s.holding = false;   // the roll or the climb is over: the step's window counts from here
++        s.window = true;
++        s.window_from = step;
++        s.window_steps = p.breath_roll_keep_steps;   // a roll: its whole length plus 24 (a mantle's climb: the same)
++        s.stretch_linked = true;
++    }
++    if (s.vaulting && strike.phase != StrikePhase::Vault && ground_now) s.vaulting = false;   // put away unflown
++    if (s.alive && ground_now && !s.holding && !s.vaulting) {
++        if (!s.window || step - s.window_from > static_cast<std::uint32_t>(max_of(0, s.window_steps))) {
++            finish(BreathEnd::Landed);   // A7.5: lands and does not step
++        }
++    }
++    s.on_ground = ground_now;
++
++    // A7.6 the run cap's growth on top of the body's present cap, and its return after the exhale
++    if (s.return_left > 0 && !ended_now) --s.return_left;
++    const float len = static_cast<float>(max_of(1, p.breath_return_steps));
++    const float returning = s.return_left > 0 ? s.return_from * static_cast<float>(s.return_left) / len : 0.0f;
++    s.cap_bonus = s.alive ? max_of(run_cap_bonus_for_links(bp, s.links), returning) : returning;
++    body.run_cap_bonus = s.cap_bonus;
++
++    // presentation: the ribbon (A7.6)
++    if (s.alive) {
++        s.ribbon = breath_ribbon_length(p, s.links);
++        s.ribbon_hang = 0;
++    } else if (s.ribbon_hang > 0 && !ended_now) {
++        --s.ribbon_hang;
++        if (s.ribbon_hang == 0) s.ribbon = 0.0f;
++    }
++}
++
++std::string_view breath_event_name(BreathEventKind k) {
++    switch (k) {
++        case BreathEventKind::Start: return "start";
++        case BreathEventKind::Link: return "link";
++        case BreathEventKind::Repeat: return "repeat";
++        case BreathEventKind::Answer: return "answer";
++        case BreathEventKind::Kept: return "kept";
++        case BreathEventKind::End: return "end";
++    }
++    return "?";
++}
++
++std::string_view breath_end_name(BreathEnd e) {
++    switch (e) {
++        case BreathEnd::None: return "none";
++        case BreathEnd::Landed: return "landed";
++        case BreathEnd::Hands: return "hands";
++        case BreathEnd::Placed: return "placed";
++        case BreathEnd::VoidCut: return "void_cut";
++    }
++    return "?";
++}
++
++void append_breath_trace(std::string& out, const BreathState& s, const BreathEvents& ev) {
++    out += "breath ";
++    out += s.alive ? 'A' : '-';
++    out += ' ';
++    append_int(out, s.links);
++    out += ' ';
++    out += s.window ? 'w' : '-';
++    out += s.holding ? 'h' : '-';
++    out += s.vaulting ? 'v' : '-';
++    out += ' ';
++    breath_detail::put_hex32(out, s.cap_bonus);
++    for (std::int32_t i = 0; i < ev.count && i < breath_max_events; ++i) {
++        const BreathEvent& e = ev.items[breath_detail::idx(i)];
++        out += ' ';
++        out += breath_event_name(e.kind);
++        out += ':';
++        append_int(out, e.links);
++        out += ':';
++        append_int(out, e.point);
++        if (e.kind == BreathEventKind::End) {
++            out += ':';
++            out += breath_end_name(e.why);
++        }
++    }
++    out += '\n';
++}
++
++std::uint64_t breath_digest(const BreathState& s) {
++    breath_detail::Fnv h;
++    h.b(s.alive);
++    h.i32(s.links);
++    h.i32(s.visited_count);
++    for (std::int32_t i = 0; i < s.visited_count && i < breath_max_visited; ++i) h.i32(s.visited[breath_detail::idx(i)]);
++    h.b(s.on_ground);
++    h.b(s.stretch_linked);
++    h.b(s.window);
++    h.u32(s.window_from);
++    h.i32(s.window_steps);
++    h.b(s.holding);
++    h.b(s.vaulting);
++    h.u32(s.started);
++    h.i32(s.answered);
++    h.f(s.cap_bonus);
++    h.f(s.return_from);
++    h.i32(s.return_left);
++    return h.h;
++}
++
++}  // namespace st
+diff --git a/Sunturn/Source/Sunturn/Core/st_breath.h b/Sunturn/Source/Sunturn/Core/st_breath.h
+new file mode 100644
+index 0000000..9f2f604
+--- /dev/null
++++ b/Sunturn/Source/Sunturn/Core/st_breath.h
+@@ -0,0 +1,131 @@
++// st_breath.h - the breath (*tek nefes*): one unbroken run of touches, counted only to make her body and
++// the place answer, never shown as a number.
++// Owner: feel lab pass M, stage M-1 (docs/handoff/briefs/feel_lab_passM_breath.md). Design: docs/design/
++// ACTION.md A7.1-A7.6, A7.10, A7.12 (and A2.6's "once per fixture per breath", A4.3). Tests: native/tests/
++// test_breath.cpp (named by rule).
++//
++// How to use it (after the body and the strike, with that step's events, every 1/120 s that is not a
++// hit-stop step; a hit-stop step does not call it, so every timer holds, A8.1):
++//   BreathState breath; init_breath(breath);
++//   step_body(...); step_strike(...);
++//   step_breath(breath, body, body_events, strike_events, strike, body_tuning.p, feel.strike, breath_events);
++//   feedback context links = breath.links (6.1's link bonus: this step's links counted)
++//   her hands, a placement (E, a teleport): end_breath(..., BreathEnd::Hands / Placed, ...)
++//
++// Contract:
++// - It reads the step's body events and phase (A7.1 the start, A7.4 the step and the roll, A7.5 the end) and
++//   the step's strike events (A7.2 links: a contact on a port, iron, a bell, a sign, a right-hour lift, a plant
++//   resolve; never a vault, a cap, a whiff or a wrong-hour pass).
++// - It writes exactly two things outside its own state: BodyMotion::run_cap_bonus (A7.6, the body's present
++//   cap + the growth, returned over breath_return_steps after the exhale) and, when a breath ends, the strike's
++//   hitch memory (strike_end_breath: A2.6 "once per fixture per breath"). It writes no flame, no collision, no
++//   trigger, no flag (A7.12, K7). Its link count is read by feedback (6.1's link bonus) and by drawing only.
++// - The visited set is keyed by strike point (each point is its own thing: a post's port, bar, bracket and
++//   crown are four), fixed capacity breath_max_visited (beyond it a new thing still links and is remembered as
++//   long as there is room; the strip has far fewer points).
++// - Deterministic; no allocation. Presentation fields (the ribbon, its hang) are in the state for drawing and are
++//   not part of breath_digest.
++//
++// Portable C++17/20 (TECH_SPEC 4.1).
++#pragma once
++
++#include <array>
++#include <cstddef>
++#include <cstdint>
++#include <string>
++#include <string_view>
++
++#include "st_body.h"
++#include "st_feel.h"
++#include "st_math.h"
++#include "st_strike.h"
++#include "st_strike_events.h"
++
++namespace st {
++
++constexpr std::int32_t breath_max_visited = 64;
++constexpr std::int32_t breath_max_events = 8;
++
++enum class BreathEventKind : std::uint8_t {
++    Start,    // her feet left standable ground with no breath alive (A7.1)
++    Link,     // a different thing connected (A7.2); links = the count with it
++    Repeat,   // the same thing again (A7.3): no link
++    Answer,   // the place answers (A7.7): links is 4, 8, 12, 16 ... (each once)
++    Kept,     // a landing (or a roll, or a mantle) was bridged: she left the ground again in time (A7.4)
++    End,      // the exhale (A7.5); links = the breath's count; why = BreathEnd
++};
++
++enum class BreathEnd : std::uint8_t { None, Landed, Hands, Placed, VoidCut };
++
++struct BreathEvent {
++    BreathEventKind kind = BreathEventKind::Start;
++    std::uint32_t step = 0;        // the body step it happened on
++    std::int32_t links = 0;
++    std::int32_t point = -1;       // Link / Repeat: the strike point
++    BreathEnd why = BreathEnd::None;
++    Vec2 at;                       // Link / Repeat: where; others: her feet
++};
++
++struct BreathEvents {
++    std::array<BreathEvent, breath_max_events> items = {};
++    std::int32_t count = 0;
++    std::int32_t dropped = 0;
++    void clear() { count = 0; dropped = 0; }
++    void push(const BreathEvent& e) {
++        if (count < breath_max_events) {
++            items[static_cast<std::size_t>(count)] = e;
++            ++count;
++        } else {
++            ++dropped;
++        }
++    }
++};
++
++struct BreathState {
++    // --- the rule state (breath_digest) ---
++    bool alive = false;
++    std::int32_t links = 0;
++    std::int32_t visited_count = 0;
++    std::array<std::int32_t, breath_max_visited> visited = {};
++    bool on_ground = true;          // her phase last step: standable (Grounded, Roll, Mantle) or not
++    bool stretch_linked = false;    // the airborne stretch under way (or the one that just landed) added a link
++    bool window = false;            // grounded after a linked stretch (or after a roll / mantle): A7.4's step counts
++    std::uint32_t window_from = 0;  // the step the window counts from (the landing; the roll's or mantle's end)
++    std::int32_t window_steps = 0;  // its length: breath_step_steps after a landing, breath_roll_keep_steps after a roll
++    bool holding = false;           // in a roll or a mantle that keeps the breath (A7.4)
++    bool vaulting = false;          // a vault began inside the window: the breath waits for its flight (A4.3)
++    std::uint32_t started = 0;      // the step the breath began
++    std::int32_t answered = 0;      // the last answered multiple (A7.7: each once)
++    // A7.6 the run cap's growth and its return
++    float cap_bonus = 0.0f;         // what BodyMotion::run_cap_bonus gets
++    float return_from = 0.0f;
++    std::int32_t return_left = 0;   // steps of the return still to run
++    // --- presentation (drawing only; not in breath_digest) ---
++    float ribbon = 0.0f;            // m: the ember ribbon's length (A7.6: per link, capped)
++    std::int32_t ribbon_hang = 0;   // steps the exhaled ribbon still hangs (A7.6: 0.6 s)
++    std::int32_t breaths = 0;       // breaths ended (with any links)
++    std::int32_t last_links = 0;    // the last ended breath's count
++};
++
++void init_breath(BreathState& s);
++bool breath_visited(const BreathState& s, std::int32_t point);
++// A7.2: whether a strike event is a connect that can add a link (its thing: event.point).
++bool breath_event_links(const StrikeEvent& e);
++// A7.6 presentation: the ribbon's length for a count.
++float breath_ribbon_length(const FeelStrike& p, std::int32_t links);
++
++// One step (not a hit-stop step). Clears `out`.
++void step_breath(BreathState& s, BodyMotion& body, const BodyEvents& body_events, const StrikeEvents& strike_events,
++                 StrikeState& strike, const FeelBody& bp, const FeelStrike& p, BreathEvents& out);
++// A7.5 her hands, a placement: ends a breath now (no-op when none is alive). Appends to `out` (does not clear).
++void end_breath(BreathState& s, BodyMotion& body, StrikeState& strike, const FeelStrike& p, BreathEnd why,
++                std::uint32_t step, BreathEvents& out);
++
++std::string_view breath_event_name(BreathEventKind k);
++std::string_view breath_end_name(BreathEnd e);
++// One line per step: <alive> <links> <window> <cap bits> [<event>:<links>:<point> ...]
++void append_breath_trace(std::string& out, const BreathState& s, const BreathEvents& ev);
++// FNV-1a 64 over the rule state (floats as bit patterns); presentation fields left out.
++std::uint64_t breath_digest(const BreathState& s);
++
++}  // namespace st
+diff --git a/Sunturn/Source/Sunturn/Core/st_feedback.cpp b/Sunturn/Source/Sunturn/Core/st_feedback.cpp
+index 44a89d8..e354d95 100644
+--- a/Sunturn/Source/Sunturn/Core/st_feedback.cpp
++++ b/Sunturn/Source/Sunturn/Core/st_feedback.cpp
+@@ -500,8 +500,30 @@ FeedbackRow feedback_row(const StrikeEvent& e, const FeelFeedback& t) {
+         r.pattern = RumblePatternId::Cap;
+         r.category = RumbleCategory::World;
+         return r;
++    } else if (e.kind == StrikeEventKind::VaultPlant) {
++        // 6.1 vault plant L 0.25 hold 8; 6.2 a 4-step hit-stop. A move, not a contact (A4.3): no link bonus
++        r.rumble = true;
++        r.pattern = RumblePatternId::VaultPlant;
++        r.category = RumbleCategory::Strike;
++        r.hitstop = t.hitstop_vault_plant;
++        return r;
++    } else if (e.kind == StrikeEventKind::VaultTick) {
++        // A4.2 the vertical's tick (H 0.15 hold 4)
++        r.rumble = true;
++        r.pattern = RumblePatternId::VaultTick;
++        r.category = RumbleCategory::Strike;
++        return r;
++    } else if (e.kind == StrikeEventKind::VaultRelease) {
++        // 6.3 the release kick (2 cm back); 6.1 a perfect release adds H 0.30 hold 4
++        r.kick = KickKind::VaultRelease;
++        if (e.perfect) {
++            r.rumble = true;
++            r.pattern = RumblePatternId::VaultPerfectRelease;
++            r.category = RumbleCategory::Strike;
++        }
++        return r;
+     } else if (e.kind != StrikeEventKind::Contact) {
+-        return r;  // PlantLatch, Kindle, Hitch, CheckSwing, Whiff: nothing of their own (A2.7, A10.3)
++        return r;  // PlantLatch, Kindle, Hitch, CheckSwing, Whiff, VaultPlainJump: nothing of their own (A2.7, A10.3)
+     }
+     switch (contact) {
+         case StrikeContact::FlameGives: set(RumblePatternId::FlameGives, RumbleCategory::World, t.hitstop_flame_gives, KickKind::Sweep); break;
+diff --git a/Sunturn/Source/Sunturn/Core/st_feel.cpp b/Sunturn/Source/Sunturn/Core/st_feel.cpp
+index 2f501f7..58e8a3f 100644
+--- a/Sunturn/Source/Sunturn/Core/st_feel.cpp
++++ b/Sunturn/Source/Sunturn/Core/st_feel.cpp
+@@ -273,6 +273,23 @@ constexpr StrikeFieldDesc strike_fields[] = {
+     sf("swing_decay", 0.05f, 60.0f, &FeelStrike::swing_decay),
+     sf("edge_strength", 0.0f, 1.0f, &FeelStrike::edge_strength),
+     sf("plant_ordinary_strength", 0.0f, 1.0f, &FeelStrike::plant_ordinary_strength),
++    sf("vault_min_speed", 0.0f, 20.0f, &FeelStrike::vault_min_speed),
++    si("vault_plant_steps", 1.0f, 120.0f, &FeelStrike::vault_plant_steps),
++    si("vault_pivot_steps", 1.0f, 240.0f, &FeelStrike::vault_pivot_steps),
++    si("vault_vertical_step", 1.0f, 240.0f, &FeelStrike::vault_vertical_step),
++    si("vault_perfect_steps", 0.0f, 120.0f, &FeelStrike::vault_perfect_steps),
++    sf("vault_apex", 0.05f, 6.0f, &FeelStrike::vault_apex),
++    sf("vault_apex_perfect", 0.05f, 6.0f, &FeelStrike::vault_apex_perfect),
++    sf("vault_perfect_vx_add", 0.0f, 5.0f, &FeelStrike::vault_perfect_vx_add),
++    sf("vault_headroom", 0.0f, 10.0f, &FeelStrike::vault_headroom),
++    sf("vault_path_clear", 0.0f, 20.0f, &FeelStrike::vault_path_clear),
++    sf("vault_living_clear", 0.0f, 10.0f, &FeelStrike::vault_living_clear),
++    si("breath_step_steps", 0.0f, 600.0f, &FeelStrike::breath_step_steps),
++    si("breath_roll_keep_steps", 0.0f, 600.0f, &FeelStrike::breath_roll_keep_steps),
++    si("breath_answer_every", 1.0f, 64.0f, &FeelStrike::breath_answer_every),
++    si("breath_return_steps", 0.0f, 600.0f, &FeelStrike::breath_return_steps),
++    sf("ribbon_per_link", 0.0f, 5.0f, &FeelStrike::ribbon_per_link),
++    sf("ribbon_max", 0.0f, 20.0f, &FeelStrike::ribbon_max),
+ };
+ 
+ constexpr std::size_t strike_field_count = sizeof(strike_fields) / sizeof(strike_fields[0]);
+@@ -325,6 +342,8 @@ void apply_strike(const json::Value& obj, FeelStrike& s, json::Diag& diag) {
+     if (s.air_lo_deg >= s.air_hi_deg) diag.error(obj, "strike: air_lo_deg must be below air_hi_deg");
+     if (s.sweep_rearm_steps > s.sweep_recovery_steps) diag.error(obj, "strike: sweep_rearm_steps must not exceed sweep_recovery_steps");
+     if (s.plant_apex_perfect < s.plant_apex_ordinary) diag.error(obj, "strike: plant_apex_perfect must not be below plant_apex_ordinary");
++    if (s.vault_apex_perfect < s.vault_apex) diag.error(obj, "strike: vault_apex_perfect must not be below vault_apex");
++    if (s.vault_vertical_step > s.vault_pivot_steps) diag.error(obj, "strike: vault_vertical_step must not exceed vault_pivot_steps");
+ }
+ 
+ }  // namespace feel_strike_detail
+diff --git a/Sunturn/Source/Sunturn/Core/st_feel.h b/Sunturn/Source/Sunturn/Core/st_feel.h
+index 74c966b..45a8f05 100644
+--- a/Sunturn/Source/Sunturn/Core/st_feel.h
++++ b/Sunturn/Source/Sunturn/Core/st_feel.h
+@@ -322,6 +322,26 @@ struct FeelStrike {
+     // StrikeEvent::strength (st_strike_events.h)
+     float edge_strength = 0.7f;           // [lab] a sweep contact at the arc's edge (1.0 at its centre)
+     float plant_ordinary_strength = 0.75f;  // [lab] (perfect 1.0)
++    // 2.5 / A4 the vault (pass M; on the ground: running, down + X)
++    float vault_min_speed = 2.6f;         // m/s: slower, down + X is an ordinary sweep (A4.4)
++    std::int32_t vault_plant_steps = 8;   // the plant ...
++    std::int32_t vault_pivot_steps = 24;  // ... and the pivot; she leaves the ground on step plant + pivot (32)
++    std::int32_t vault_vertical_step = 12;  // the pole's vertical: this pivot step (the tick and the creak)
++    std::int32_t vault_perfect_steps = 5; // A4.2: the held jump within +- this many steps of the vertical
++    float vault_apex = 1.60f;             // m above the ground she planted on (feet)
++    float vault_apex_perfect = 1.85f;
++    float vault_perfect_vx_add = 0.3f;    // m/s added to the kept forward speed by a perfect vault
++    float vault_headroom = 2.4f;          // m of free height over the vault's path
++    float vault_path_clear = 3.3f;        // [lab] m: the path beyond the take-off (the ordinary clear) for the
++                                          // headroom and A4.5's living check
++    float vault_living_clear = 1.0f;      // A4.5: a living thing this near the path makes it a plain jump
++    // A7 the breath (pass M; read by Core/st_breath)
++    std::int32_t breath_step_steps = 24;  // A7.4: a landing survives a take-off within this many steps
++    std::int32_t breath_roll_keep_steps = 24;  // A7.4: a roll keeps the breath its whole length plus this
++    std::int32_t breath_answer_every = 4;      // A7.7: the place answers at every 4th link
++    std::int32_t breath_return_steps = 72;     // A7.6: the run cap (and the ribbon) return over 0.6 s
++    float ribbon_per_link = 0.35f;        // A7.6 presentation: the ember ribbon's length per link (m) ...
++    float ribbon_max = 2.5f;              // ... and its cap
+ };
+ 
+ struct Feel {
+diff --git a/Sunturn/Source/Sunturn/Core/st_strike.cpp b/Sunturn/Source/Sunturn/Core/st_strike.cpp
+index a3f72ab..34ec5e9 100644
+--- a/Sunturn/Source/Sunturn/Core/st_strike.cpp
++++ b/Sunturn/Source/Sunturn/Core/st_strike.cpp
+@@ -1030,6 +1030,111 @@ SweepChoice choose_sweep_target(const SweepArc& a, const StrikeWorld& w, const P
+ // The step
+ // ---------------------------------------------------------------------------------------------
+ 
++// ---------------------------------------------------------------------------------------------
++// The vault (A4, 2.5; pass M)
++// ---------------------------------------------------------------------------------------------
++
++namespace strike_detail {
++
++// The vault's path (A4.5, 2.5's headroom): from her feet along her facing over the ground she covers during
++// the plant and the pivot (at the speed she has) plus vault_path_clear beyond the take-off.
++void vault_path(Vec2 feet, std::int32_t facing, float speed, const FeelStrike& p, float& x0, float& x1) {
++    const float ground = std::fabs(speed) * static_cast<float>(p.vault_plant_steps + p.vault_pivot_steps) * body_step_dt;
++    const float far = feet.x + static_cast<float>(facing < 0 ? -1 : 1) * (ground + p.vault_path_clear);
++    x0 = min_of(feet.x, far);
++    x1 = max_of(feet.x, far);
++}
++
++void end_vault(StrikeState& s) {
++    s.phase = StrikePhase::Idle;
++    s.phase_steps = 0;
++    s.vault_vx = 0.0f;
++    s.vault_ground_y = 0.0f;
++    s.vault_jump = -1;
++}
++
++// A4.1: the vault begins (the press step is vault step 1).
++void begin_vault(StrikeState& s, BodyMotion& body, StrikeEvents& out) {
++    s.phase = StrikePhase::Vault;
++    s.phase_steps = 1;
++    s.vault_vx = body.vel.x;
++    s.vault_ground_y = body.pos.y;
++    s.vault_jump = -1;
++    const float dir = body.vel.x != 0.0f ? sign_of(body.vel.x) : static_cast<float>(body.facing);
++    emit(out, StrikeEventKind::VaultPlant, StrikeTargetKind::None, StrikeContact::None, body.step,
++         Vec2{body.pos.x + dir * 0.9f, body.pos.y}, 1.0f, -1, false, -1);
++}
++
++// One step of a vault under way (vault steps 2 .. plant + pivot). Returns true when it ended on this step.
++bool advance_vault(StrikeState& s, BodyMotion& body, const BodyTuning& bt, const FeelStrike& p, BodyEvents& body_events,
++                   StrikeEvents& out) {
++    ++s.phase_steps;
++    if (body.phase != BodyPhase::Grounded && body.phase != BodyPhase::Airborne) {
++        end_vault(s);   // a roll, a mantle or a void cut took her: the vault is put away with nothing
++        return true;
++    }
++    // 2.5 "forward speed kept": on the ground through the plant and the pivot she keeps the plant's speed
++    if (body.phase == BodyPhase::Grounded) body.vel.x = s.vault_vx;
++    const std::int32_t vertical = p.vault_plant_steps + p.vault_vertical_step;
++    if (s.phase_steps == vertical) {
++        emit(out, StrikeEventKind::VaultTick, StrikeTargetKind::None, StrikeContact::None, body.step, body.pos, 1.0f, -1,
++             !body_grounded(body), -1);
++    }
++    if (s.phase_steps < p.vault_plant_steps + p.vault_pivot_steps) return false;
++    // A4.2: the held jump is judged at the vertical: perfect within +- vault_perfect_steps of it
++    const bool perfect = s.vault_jump >= 0 && std::abs(s.vault_jump - vertical) <= p.vault_perfect_steps;
++    const float apex = s.vault_ground_y + (perfect ? p.vault_apex_perfect : p.vault_apex);
++    const float dir = s.vault_vx != 0.0f ? sign_of(s.vault_vx) : static_cast<float>(body.facing);
++    const float vx = s.vault_vx + (perfect ? dir * p.vault_perfect_vx_add : 0.0f);
++    launch_body(body, bt, max_of(0.0f, apex - body.pos.y), vx, body_events);
++    // at: ahead of her along the vault (the release kick points back from it, 6.3)
++    emit(out, StrikeEventKind::VaultRelease, StrikeTargetKind::None, StrikeContact::None, body.step,
++         Vec2{body.pos.x + dir * 0.9f, body.pos.y},
++         perfect ? 1.0f : p.plant_ordinary_strength, -1, false, -1, perfect);
++    end_vault(s);
++    return true;
++}
++
++}  // namespace strike_detail
++
++bool vault_headroom_clear(const Collision& c, const BodyTuning& bt, Vec2 feet, std::int32_t facing, float speed,
++                          const FeelStrike& p) {
++    float x0 = 0.0f;
++    float x1 = 0.0f;
++    strike_detail::vault_path(feet, facing, speed, p, x0, x1);
++    // what hangs over the path: segments wholly above her head and below the headroom's top
++    const float head = feet.y + bt.p.box_height;
++    const float top = feet.y + p.vault_headroom;
++    for (const CollisionSegment& g : c.segments) {
++        const float lo = min_of(g.a.y, g.b.y);
++        const float sx0 = min_of(g.a.x, g.b.x);
++        const float sx1 = max_of(g.a.x, g.b.x);
++        if (lo > head && lo < top && sx1 > x0 && sx0 < x1) return false;
++    }
++    return true;
++}
++
++bool vault_path_has_living(const StrikeWorld& w, Vec2 feet, std::int32_t facing, float speed, const FeelStrike& p) {
++    float x0 = 0.0f;
++    float x1 = 0.0f;
++    strike_detail::vault_path(feet, facing, speed, p, x0, x1);
++    const float y0 = feet.y;
++    const float y1 = feet.y + p.vault_apex_perfect;
++    for (const StrikeLiving& l : w.living) {
++        if (!l.present) continue;
++        const float dx = l.at.x < x0 ? x0 - l.at.x : (l.at.x > x1 ? l.at.x - x1 : 0.0f);
++        const float dy = l.at.y < y0 ? y0 - l.at.y : (l.at.y > y1 ? l.at.y - y1 : 0.0f);
++        if (std::sqrt(dx * dx + dy * dy) - l.radius <= p.vault_living_clear) return true;
++    }
++    return false;
++}
++
++void strike_filter_input(StrikeState& s, BodyInput& in) {
++    if (s.phase != StrikePhase::Vault) return;
++    if (in.jump_pressed && s.vault_jump < 0) s.vault_jump = s.phase_steps + 1;   // the step this input will run
++    in.jump_pressed = false;
++}
++
+ void init_strike(StrikeState& s, const StrikeWorld& w) {
+     const PoleFlame pole = s.pole;
+     s = StrikeState{};
+@@ -1047,10 +1152,15 @@ void hold_strike(StrikeState& s, const BodyInput& in) {
+ 
+ void step_strike(StrikeState& s, BodyMotion& body, const BodyInput& in, const BodyTuning& bt, const FeelStrike& p,
+                  StrikeWorld& w, BodyEvents& body_events, StrikeEvents& out) {
++    step_strike(s, body, in, bt, p, w, body_events, out, nullptr);
++}
++
++void step_strike(StrikeState& s, BodyMotion& body, const BodyInput& in, const BodyTuning& bt, const FeelStrike& p,
++                 StrikeWorld& w, BodyEvents& body_events, StrikeEvents& out, const Collision* collision) {
+     out.clear();
+     strike_detail::fit(s, w);
+     s.step = body.step;
+-    if (body_grounded(body)) strike_end_breath(s);   // phase B's breath: one airborne stretch (st_breath: phase C)
++    // pass M: the hitch memory ends with the breath (st_breath calls strike_end_breath), not on every grounded step
+     strike_detail::step_swings(s, p);
+     bool cap_press_later = false;   // R3: a lit pole's fresh cap press, decided after this step's strike
+     strike_detail::step_cap(s, body, in, p, w, out, cap_press_later);
+@@ -1076,6 +1186,9 @@ void step_strike(StrikeState& s, BodyMotion& body, const BodyInput& in, const Bo
+         case StrikePhase::Plant:
+             ended = strike_detail::advance_plant(s, body, bt, p, w, body_events, out);
+             break;
++        case StrikePhase::Vault:
++            ended = strike_detail::advance_vault(s, body, bt, p, body_events, out);
++            break;
+     }
+ 
+     // A new strike: from idle (not on the step a plant / gather ended: usable on the next, A3.1), or
+@@ -1100,8 +1213,20 @@ void step_strike(StrikeState& s, BodyMotion& body, const BodyInput& in, const Bo
+             s.latched = -1;
+             s.latch_steps = 0;
+             strike_detail::advance_plant(s, body, bt, p, w, body_events, out);
++        } else if (body.phase == BodyPhase::Grounded && in.down && std::fabs(body.vel.x) >= p.vault_min_speed &&
++                   !body.in_no_vault &&
++                   (collision == nullptr ||
++                    vault_headroom_clear(*collision, bt, body.pos, body.facing, body.vel.x, p))) {
++            if (vault_path_has_living(w, body.pos, body.facing, body.vel.x, p)) {
++                // A4.5: a living thing near the path: a plain jump (the running jump's apex, her speed kept)
++                launch_body(body, bt, bt.p.jump_apex_run, body.vel.x, body_events);
++                strike_detail::emit(out, StrikeEventKind::VaultPlainJump, StrikeTargetKind::None, StrikeContact::None,
++                                    body.step, body.pos, 1.0f, -1, false, -1);
++            } else {
++                strike_detail::begin_vault(s, body, out);   // A4.1
++            }
+         } else {
+-            // A2.1 the sweep (also down + X grounded: A4.4 an ordinary sweep; the vault is phase C)
++            // A2.1 the sweep (also down + X grounded and slower than vault_min_speed: A4.4 an ordinary sweep)
+             s.phase = StrikePhase::Sweep;
+             s.phase_steps = 0;
+             s.sweep_air = body.phase == BodyPhase::Airborne;
+@@ -1148,6 +1273,7 @@ std::string_view strike_phase_name(StrikePhase p) {
+         case StrikePhase::Sweep: return "sweep";
+         case StrikePhase::Gather: return "gather";
+         case StrikePhase::Plant: return "plant";
++        case StrikePhase::Vault: return "vault";
+     }
+     return "?";
+ }
+@@ -1164,6 +1290,10 @@ std::string_view strike_event_name(StrikeEventKind k) {
+         case StrikeEventKind::CheckSwing: return "check_swing";
+         case StrikeEventKind::Whiff: return "whiff";
+         case StrikeEventKind::Hitch: return "hitch";
++        case StrikeEventKind::VaultPlant: return "vault_plant";
++        case StrikeEventKind::VaultTick: return "vault_tick";
++        case StrikeEventKind::VaultRelease: return "vault_release";
++        case StrikeEventKind::VaultPlainJump: return "vault_plain_jump";
+     }
+     return "?";
+ }
+@@ -1260,6 +1390,11 @@ std::uint64_t strike_digest(const StrikeState& s, const StrikeWorld& w) {
+     h.i32(s.cap_anim_left);
+     h.b(s.cap_pending);
+     if (s.cap_after_meeting) h.b(true);   // R3 (a state with no waiting chord hashes as before)
++    if (s.vault_vx != 0.0f || s.vault_ground_y != 0.0f || s.vault_jump != -1) {   // pass M (at rest: as before)
++        h.f(s.vault_vx);
++        h.f(s.vault_ground_y);
++        h.i32(s.vault_jump);
++    }
+     for (std::size_t i = 0; i < s.hitched.size(); ++i) {
+         h.byte(s.hitched[i]);
+         h.byte(s.in_reach[i]);
+diff --git a/Sunturn/Source/Sunturn/Core/st_strike.h b/Sunturn/Source/Sunturn/Core/st_strike.h
+index a3a2a02..ca188d2 100644
+--- a/Sunturn/Source/Sunturn/Core/st_strike.h
++++ b/Sunturn/Source/Sunturn/Core/st_strike.h
+@@ -14,8 +14,9 @@
+ // Contract:
+ // - The strike reads the body's strike buffer (pressed within strike_buffer_steps; A1.4's arc lock and
+ //   the buffer through landing recovery and hit-stop are the body's) and the input's down / cap.
+-// - It writes to the body only through launch_body (the plant's spring, A3.4), the hitch (vy, A2.6) and
+-//   the 85 % run cap of a grounded sweep. It writes the lamps' flames (R2, R1.4) and the pole's.
++// - It writes to the body only through launch_body (the plant's spring, A3.4; the vault's flight, A4), the
++//   hitch (vy, A2.6), the 85 % run cap of a grounded sweep and, during a vault's plant and pivot, her kept
++//   forward speed (pass M). strike_filter_input holds a jump pressed during a vault (A4.2). It writes the lamps' flames (R2, R1.4) and the pole's.
+ // - It never touches collision: strike points never collide with Lale (A1.3, A9.4). It never reads a
+ //   grade, a link or a breath into a rule and feeds no trigger (A7.12, A9.9).
+ // - Deterministic; no allocation in step_strike / hold_strike once init_strike sized the state for the
+@@ -254,6 +255,7 @@ enum class StrikePhase : std::uint8_t {
+     Sweep,      // startup, active (contact), recovery (2.5)
+     Gather,     // the check-swing: the pole to her chest, no contact (A10.3)
+     Plant,      // startup + seeking, then latched until resolve (A3)
++    Vault,      // pass M (A4): plant 8, pivot 24, she leaves the ground on step 32
+ };
+ 
+ struct StrikeState {
+@@ -288,6 +290,12 @@ struct StrikeState {
+     // contact step after the meeting, or when the sweep whiffs or turns into a check-swing.
+     bool cap_after_meeting = false;
+ 
++    // --- the vault (A4; pass M). At rest every field is its default (a state that never vaulted hashes as before) ---
++    float vault_vx = 0.0f;          // the forward speed at the plant (kept through the pivot, A4 / 2.5)
++    float vault_ground_y = 0.0f;    // the ground she planted on: the apex is measured from it
++    std::int32_t vault_jump = -1;   // A4.2: the vault step of the first jump press during it (held, judged at
++                                    // the vertical), -1 none
++
+     // --- per point, sized by init_strike to the world ---
+     std::vector<std::uint8_t> hitched;     // A2.6 once per fixture per breath
+     std::vector<std::uint8_t> in_reach;    // A9.3 inside the current arc last step
+@@ -306,15 +314,30 @@ void init_strike(StrikeState& s, const StrikeWorld& w);
+ // appended to them). Clears `out` and appends this step's strike events.
+ void step_strike(StrikeState& s, BodyMotion& body, const BodyInput& in, const BodyTuning& bt, const FeelStrike& p,
+                  StrikeWorld& w, BodyEvents& body_events, StrikeEvents& out);
++// The same with the collision, which the vault's headroom (2.5: 2.4 m over its path) reads. Without it (the
++// overload above) the headroom is taken as clear.
++void step_strike(StrikeState& s, BodyMotion& body, const BodyInput& in, const BodyTuning& bt, const FeelStrike& p,
++                 StrikeWorld& w, BodyEvents& body_events, StrikeEvents& out, const Collision* collision);
++
++// Pass M, A4.2: called with the step's input BEFORE step_body (and before hold_body in a hit-stop). While a vault
++// is under way a jump press never reaches the body (it never cancels the vault): the first one is held in the
++// state and judged at the pole's vertical. Outside a vault it changes nothing.
++void strike_filter_input(StrikeState& s, BodyInput& in);
++
++// Pass M, A4: whether down + X now would vault (running at vault_min_speed or more, grounded and free, outside
++// a no-vault box, with the headroom), and whether A4.5 would turn it into a plain jump (a living thing within
++// vault_living_clear of the path). collision may be null (headroom clear).
++bool vault_headroom_clear(const Collision& c, const BodyTuning& bt, Vec2 feet, std::int32_t facing, float speed,
++                          const FeelStrike& p);
++bool vault_path_has_living(const StrikeWorld& w, Vec2 feet, std::int32_t facing, float speed, const FeelStrike& p);
+ 
+ // A hit-stop step (A8.1): a cap press is kept for the next step; nothing advances or moves.
+ void hold_strike(StrikeState& s, const BodyInput& in);
+ 
+-// Ends the breath for the hitch memory (A2.6 "once per fixture per breath"). Until st_breath (phase
+-// C) owns the breath, step_strike calls it on every grounded step.
+-// TODO(phase C, st_breath): A7.4 keeps a breath alive across a landing for 24 steps. When st_breath lands,
+-// it must own this call (step_strike stops calling it on grounded steps), and a test must show that a
+-// landing, a re-jump within 24 steps and the same fixture give no second hitch.
++// Ends the breath for the hitch memory (A2.6 "once per fixture per breath"). Pass M: st_breath owns the breath
++// and calls this when a breath ends (A7.4, A7.5); step_strike no longer calls it on grounded steps, so a landing
++// kept by the step and a re-jump give no second hitch on the same fixture (test breath_A2_6_hitch_memory_ends_with
++// _the_breath). init_strike clears it too.
+ void strike_end_breath(StrikeState& s);
+ 
+ // ---------------------------------------------------------------------------------------------
+diff --git a/Sunturn/Source/Sunturn/Core/st_strike_events.h b/Sunturn/Source/Sunturn/Core/st_strike_events.h
+index 7968961..12f48fe 100644
+--- a/Sunturn/Source/Sunturn/Core/st_strike_events.h
++++ b/Sunturn/Source/Sunturn/Core/st_strike_events.h
+@@ -35,6 +35,11 @@ enum class StrikeEventKind : std::uint8_t {
+     CheckSwing,    // a living thing in the arc / capsule: she gathers the pole, no contact (A10.3)
+     Whiff,         // a sweep that met nothing: cloth and air only, no rumble, no hit-stop (A2.7)
+     Hitch,         // an air sweep connected with a fixture: the hitch lift (A2.6, 2.5)
++    // pass M, the vault (A4; a move, not a contact: none of these is a link, A4.3)
++    VaultPlant,    // running, down + X on the ground: the pole's tip goes down ahead (6.1 vault plant, 6.2: 4)
++    VaultTick,     // the pole's vertical (pivot step 12): the tick and the wood creak (A4.2)
++    VaultRelease,  // she leaves the ground (step 32); perfect: the held jump came within +- 5 of the vertical
++    VaultPlainJump,  // A4.5: a living thing near the vault's path: a plain jump instead
+ };
+ 
+ // What was struck (or would have been).
+diff --git a/docs/handoff/reports/feel_lab__M_PROGRESS.md b/docs/handoff/reports/feel_lab__M_PROGRESS.md
+new file mode 100644
+index 0000000..1ef6ecb
+--- /dev/null
++++ b/docs/handoff/reports/feel_lab__M_PROGRESS.md
+@@ -0,0 +1,15 @@
++# Feel lab pass M — progress (stage M-1, the rules)
++
++Read first by whoever continues. Brief: docs/handoff/briefs/feel_lab_passM_breath.md. Stage M-1 only.
++
++## Steps
++- [x] 0. Read brief, ACTION §2.3/§2.5/A1-A4/A7/A8/§6.1/§6.3, feel_lab.md Phase C.
++- [ ] 1. Read the lab code (st_feel_lab, st_body, st_strike, feel_tool, Makefiles).
++- [ ] 2. Core/st_breath.{h,cpp} + tests.
++- [ ] 3. Vault in the lab + tests; vault gap in strip.
++- [ ] 4. Records re-made; digests.
++- [ ] 5. Showpiece record play-breath.
++- [ ] 6. Report feel_lab__M1_rules.md; all tests green; mock_compile.
++
++## Notes
++- ACTION A7.6 says "at most 4.5 m/s"; §2.3 (pass J run 4.8) says +0.9 → 5.7 m/s. Growth +0.9 on top of present cap.
