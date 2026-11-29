@@ -816,4 +816,14 @@ mechanical stages (lint fixes, format conversion, manifest work); never run two 
   blind jury of 8, verifier with a silent-path PC brief). It starts only after pass L is merged, in the same
   working copy. Pass L's workflow (`sunturn-living-body`) was in its second round at this point; the backup
   loop was restarted (snapshots 23 to 34).
+- **29 Nov, early: PASS L IS MERGED AND NOT SIGNED** (`a90c3a8`; `DIRECTOR_NOTES.md` §44; report
+  `docs/handoff/reports/feel_lab__L_final.md`). The jury gave the living body 7.0, 6.7, 7.0 (gate 8). Merged with
+  it: round K2's dusk values in the generator, the dark plate behind the top-left words. **PC round L is sent to
+  the second helper** (`docs/handoff/briefs/feel_lab_pc_roundL.md`, silent path; its zip is for the owner's eyes
+  only); its push of `docs/handoff/pc_runs/<date>/feel_lab_roundL/REPORT.md` is the signal. **Pass L2** (the idle
+  as acts, arms and pole at a run, the turn, the stop; `docs/handoff/briefs/feel_lab_passL2.md`, workflow
+  `tools/workflows/sunturn-living-body-2.js`, two rounds at most, the director closes it) runs in the working
+  copy `/home/user/wt/feel-j` on base `/home/user/wt/.feel_l2_base`. Pass M's workflow
+  (`tools/workflows/sunturn-breath.js`) starts after L2 is merged. The container restarted once in this stretch:
+  files survived, background waiters did not (re-create them).
 
