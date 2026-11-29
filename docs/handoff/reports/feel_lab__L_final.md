@@ -258,3 +258,38 @@ green again; the gate ran again on the commit):
   which lets her arms and the coat's panels be told apart while her whole body still stands out from the street.
 - The motion sheets are stored as 256-colour PNGs (mean difference under 0.31 of 255); `make motion_sheets`
   writes full-colour ones again.
+
+## Pass L2, round 1 (2026-11-29): merged, still 7, not signed
+One animator on the last jury's four faults (`docs/handoff/briefs/feel_lab_passL2.md`; its own log is the
+section "L2" of `feel_lab__L_PROGRESS.md`): the idle as a run of acts (a hand to the scarf with a gust, a look
+back along the street, leaning on the staff with an ankle crossed, the staff across her shoulders, a crouch, the
+staff's wheel, a change of side with a step), the pole in one hand at a run and see-sawing with the stride, the
+turn at a run in three beats with the pole planted as her post, the about-face at rest as a step round, the
+stop's first cells as a brace, a planted foot that keeps its direction. 40 parts, visual only: the three
+records replay to their digests, 52 tests, five configurations, mock compile green; the gate ran on the commit.
+
+**The jury (three fresh blind viewers): alive 7.0, want to go on watching 7.0** (the mannequin 3.0 / 2.0); nobody
+under 7; the gate is 8. Each move by itself (mean of three; the mannequin in brackets):
+
+| move | score | move | score |
+|---|---|---|---|
+| landing from a height | 7.7 (2.7) | turn at a run | 7.0 (3.0) |
+| sprint | 7.3 (3.3) | walk | 6.7 (3.3) |
+| start from standing | 7.3 (3.3) | standing jump | 6.7 (3.0) |
+| pole plant and spring | 7.3 (4.0) | running jump | 6.7 (3.0) |
+| run | 7.0 (3.3) | strike | 6.7 (3.0) |
+| stop | 7.0 (2.7) | idle | 6.3 (1.0) |
+| | | about-face at rest | 5.3 (2.7) |
+
+All three viewers answered "what holds it back" with **"specific moments that look wrong"**, none with "the
+drawing is too simple" and none with "nothing exciting happens". So it is the motion itself: awkward passing
+poses in the stop, the turn and the about-face; holds inside the idle's acts that are stills; a plain walk.
+
+**The director's reading:** four animator rounds (three of pass L, one of L2) have stood at 7.0, 6.7, 7.0, 7.0.
+Each fixed what was named; none moved the score. Hand-building procedural motion from strips has reached its
+ceiling here. The second round of L2 did not run (the model's weekly limit); its unfinished edits broke three
+tests and are kept only as `docs/handoff/wip/feel_L2_round2_partial.patch`, not merged. The next step for the
+body is a different base, not a fifth round of the same (DIRECTOR_NOTES 47).
+
+Also in this commit: the coat `#7F8791` (decided from PC round L's pair of stills). The sheets in
+`previews/feel_lab/motion/` are round 1's; `jumps_old_above_new.png` and `pc_reference_L.png` are older (pass L).

@@ -3,11 +3,11 @@ the living body's measures (pass L)
   strip 2: largest slide of a planted foot 0.0000 m
   strip 3: largest slide of a planted foot 0.0000 m
   strip 4: largest slide of a planted foot 0.0000 m
-  feel_playthrough_A_replay.txt: 5564 steps, replay OK (final digest 687493cdf1204f21); largest slide of a planted foot 0.00000 m over 5232 planted foot-steps (a skid's feet slide by design, 0.244 m at most); 0 aimed steps, largest error 0.00000 m; 40 parts every step: yes
-    single-step pops over 6 cm (a move in one step more than 2.5 x the steps before and after): 20 of her body's parts, 1 of her cloth and hair; the largest 0.232 m (left hand, step 2977)
-  feel_playthrough_B_replay.txt: 4122 steps, replay OK (final digest e8476e68a6db4556); largest slide of a planted foot 0.00000 m over 4298 planted foot-steps (a skid's feet slide by design, 0.396 m at most); 134 aimed steps, largest error 0.00000 m; 40 parts every step: yes
-    single-step pops over 6 cm (a move in one step more than 2.5 x the steps before and after): 44 of her body's parts, 6 of her cloth and hair; the largest 0.449 m (left hand, step 258)
-  feel_playthrough_goal_replay.txt: 2974 steps, replay OK (final digest 34c1bfed92fb8254); largest slide of a planted foot 0.00000 m over 3950 planted foot-steps (a skid's feet slide by design, 0.000 m at most); 60 aimed steps, largest error 0.00000 m; 40 parts every step: yes
-    single-step pops over 6 cm (a move in one step more than 2.5 x the steps before and after): 4 of her body's parts, 0 of her cloth and hair; the largest 0.120 m (right upper arm, step 2488)
-  15 s at rest: in its stillest second a body part still moved 0.0329 m
+  feel_playthrough_A_replay.txt: 5564 steps, replay OK (final digest 687493cdf1204f21); largest slide of a planted foot 0.00000 m over 5270 planted foot-steps (a skid's feet slide by design, 0.244 m at most); 0 aimed steps, largest error 0.00000 m; 40 parts every step: yes
+    single-step pops over 6 cm (a move in one step more than 2.5 x the steps before and after): 18 of her body's parts, 0 of her cloth and hair; the largest 0.223 m (right thigh, step 3748)
+  feel_playthrough_B_replay.txt: 4122 steps, replay OK (final digest e8476e68a6db4556); largest slide of a planted foot 0.00000 m over 4280 planted foot-steps (a skid's feet slide by design, 0.396 m at most); 134 aimed steps, largest error 0.00000 m; 40 parts every step: yes
+    single-step pops over 6 cm (a move in one step more than 2.5 x the steps before and after): 34 of her body's parts, 3 of her cloth and hair; the largest 0.436 m (left hand, step 258)
+  feel_playthrough_goal_replay.txt: 2974 steps, replay OK (final digest 34c1bfed92fb8254); largest slide of a planted foot 0.00000 m over 3959 planted foot-steps (a skid's feet slide by design, 0.000 m at most); 60 aimed steps, largest error 0.00000 m; 40 parts every step: yes
+    single-step pops over 6 cm (a move in one step more than 2.5 x the steps before and after): 2 of her body's parts, 0 of her cloth and hair; the largest 0.097 m (right upper arm, step 680)
+  15 s at rest: in its stillest second a body part still moved 0.0707 m
 largest slide of a planted foot over all of it: 0.00000 m
