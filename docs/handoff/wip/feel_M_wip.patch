@@ -1476,7 +1476,7 @@ index 7968961..12f48fe 100644
  // What was struck (or would have been).
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_breath_show.cpp b/Sunturn/Source/Sunturn/Shell/Demo/st_breath_show.cpp
 new file mode 100644
-index 0000000..42474b6
+index 0000000..70988c7
 --- /dev/null
 +++ b/Sunturn/Source/Sunturn/Shell/Demo/st_breath_show.cpp
 @@ -0,0 +1,445 @@
@@ -1632,7 +1632,7 @@ index 0000000..42474b6
 +                m.size = 0.035f;
 +                m.intensity = 0.30f * (1.0f - 0.6f * u);
 +            } else {
-+                m.size = st::lerp(0.085f, 0.035f, u);
++                m.size = st::lerp(0.11f, 0.045f, u);
 +                m.intensity = st::lerp(7.0f, 2.2f, u) * flick;
 +            }
 +            ++mote_count_;
@@ -1676,7 +1676,7 @@ index 0000000..42474b6
 +            ShowBird& bd = birds_[static_cast<std::size_t>(i)];
 +            const float dx = -3.2f + 6.4f * (static_cast<float>(i) + 0.5f) / static_cast<float>(show_max_birds) +
 +                             0.4f * (show_detail::noise(k, in.step) - 0.5f);
-+            bd.pos = st::Vec3{in.feet.x + dx, in.feet.y + 3.15f + 0.1f * show_detail::noise(k + 5u, in.step), 1.4f};
++            bd.pos = st::Vec3{in.feet.x + dx, in.feet.y + 2.55f + 0.15f * show_detail::noise(k + 5u, in.step), 0.9f};
 +            bd.dir = (i % 3 == 0) ? -1.0f : 1.0f;
 +            bd.wing = show_detail::two_pi * show_detail::noise(k + 9u, in.step);
 +            bd.on = true;
@@ -2112,7 +2112,7 @@ index 0000000..f426681
 +
 +}  // namespace stdemo
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp b/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp
-index 3f146d9..3d49edd 100644
+index 3f146d9..b240b9b 100644
 --- a/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp
 +++ b/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp
 @@ -653,7 +653,7 @@ Strip default_strip() {
@@ -2374,7 +2374,29 @@ index 3f146d9..3d49edd 100644
          }
      }
      // a plant that ended this step (after this step's events: a latch and a resolve may share the step)
-@@ -2903,6 +3005,11 @@ void FeelLab::step_camera(bool snap, bool frozen) {
+@@ -2404,6 +2506,21 @@ void FeelLab::step_figure(const st::BodyEvents& ev, const LabInput& in, bool adv
+         f.kind = pose_.kind;
+         f.move = in.move;
+         f.run = in.move != 0.0f && !in.walk && std::fabs(in.move) >= tuning_.p.walk_stick_below;
++        if (strike_on_ && breath_style_ == LabBreathStyle::On) {
++            // pass M-2: her body takes the breath (the show's state of the last step; the vault's step is this one's)
++            f.heat = show_.heat();
++            f.vault_step = strike_.phase == st::StrikePhase::Vault ? strike_.phase_steps : 0;
++            f.vault_point = show_.vault_point();
++            if (f.vault_step > 0 && f.vault_step <= 1) {
++                const float dir = strike_.vault_vx != 0.0f ? (strike_.vault_vx > 0.0f ? 1.0f : -1.0f) : static_cast<float>(body_.facing < 0 ? -1 : 1);
++                f.vault_point = st::Vec2{body_.pos.x + dir * 0.9f, strike_.vault_ground_y};
++            }
++            f.vault_perfect = show_.vault_perfect();
++            f.pole_bend = show_.pole_bend();
++            f.release_age = show_.release_age();
++            f.exhale_size = show_.exhale_size();
++            f.exhale_age = show_.exhale_age();
++        }
+         figure_.advance(f);
+         // dust the living body asks for (a stop's heel): one of the J-2 layer's puffs (the oldest gives way)
+         FigurePuff puff;
+@@ -2903,6 +3020,11 @@ void FeelLab::step_camera(bool snap, bool frozen) {
      if (b.phase == st::BodyPhase::Grounded || b.phase == st::BodyPhase::Roll) {
          frame_y = b.pos.y;
      }
@@ -2386,7 +2408,7 @@ index 3f146d9..3d49edd 100644
      const float x_target = st::clamp_of(b.pos.x + look_target, strip_.camera_x_lo, strip_.camera_x_hi);
      if (snap) {
          look_ = look_target;
-@@ -2916,7 +3023,8 @@ void FeelLab::step_camera(bool snap, bool frozen) {
+@@ -2916,7 +3038,8 @@ void FeelLab::step_camera(bool snap, bool frozen) {
          lab_detail::smooth_damp(cam_x_, cam_vx_, x_target, cp.smooth_s, lab_step_s);
          lab_detail::smooth_damp(cam_y_, cam_vy_, frame_y, cp.smooth_s, lab_step_s);
      }
@@ -2396,7 +2418,7 @@ index 3f146d9..3d49edd 100644
      LabCameraView& v = camera_;
      // ACTION 6.3: the kicks and the bell's trauma shake (st_feedback, capped), presentation only.
      st::Vec2 kick = strike_on_ ? fb_out_.camera_offset : st::Vec2{0.0f, 0.0f};
-@@ -3279,7 +3387,9 @@ void FeelLab::world_view(LabWorldView& v) const {
+@@ -3279,7 +3402,9 @@ void FeelLab::world_view(LabWorldView& v) const {
                             : 0.0f;
      auto swing_of = [&](std::size_t point) {
          const float own = point < strike_.swing_angle.size() ? strike_.swing_angle[point] : 0.0f;
@@ -2407,7 +2429,7 @@ index 3f146d9..3d49edd 100644
      };
      for (std::size_t i = 0; i < world_.points.size(); ++i) {
          const st::StrikePoint& p = world_.points[i];
-@@ -3317,8 +3427,10 @@ void FeelLab::world_view(LabWorldView& v) const {
+@@ -3317,8 +3442,10 @@ void FeelLab::world_view(LabWorldView& v) const {
                  const float sa = std::sin(a);
                  const float ca = std::cos(a);
                  const st::Vec3 flame{pivot.x + 0.18f * sa, pivot.y - 0.18f * ca, z - 0.13f};
@@ -2420,7 +2442,7 @@ index 3f146d9..3d49edd 100644
                  if (v.light_count < lab_max_lights) {
                      LabLight& L = v.lights[static_cast<std::size_t>(v.light_count)];
                      L.id = v.light_count;
-@@ -3326,7 +3438,7 @@ void FeelLab::world_view(LabWorldView& v) const {
+@@ -3326,7 +3453,7 @@ void FeelLab::world_view(LabWorldView& v) const {
                      L.r = r;
                      L.g = g;
                      L.b = b;
@@ -2429,7 +2451,7 @@ index 3f146d9..3d49edd 100644
                      L.radius = 6.0f;
                      ++v.light_count;
                  }
-@@ -3383,6 +3495,29 @@ void FeelLab::world_view(LabWorldView& v) const {
+@@ -3383,6 +3510,29 @@ void FeelLab::world_view(LabWorldView& v) const {
          lab_detail::hour_colour(strike_.pole.hour_min, r, g, b);
          add_glow(LabGlowKind::PoleFlame, st::Vec3{pole_tip_.x, pole_tip_.y + 0.06f, -0.2f}, 0.14f, r, g, b, 6.0f);
      }
@@ -2459,7 +2481,7 @@ index 3f146d9..3d49edd 100644
      add_dust_glows(v);   // J4: after zone 2's light (its glows keep their ids)
  }
  
-@@ -3569,6 +3704,18 @@ void FeelLab::overlay_lines(std::vector<std::string>& state, std::vector<std::st
+@@ -3569,6 +3719,18 @@ void FeelLab::overlay_lines(std::vector<std::string>& state, std::vector<std::st
              put_i(s, ss.cap_hold_steps);
          }
          state.push_back(s);
@@ -2478,7 +2500,7 @@ index 3f146d9..3d49edd 100644
          s = "donma / hit-stop ";
          s += fb_out_.frozen ? "FROZEN" : "-";
          s += "  ";
-@@ -3766,6 +3913,26 @@ std::uint64_t lab_digest(const FeelLab& lab) {
+@@ -3766,6 +3928,26 @@ std::uint64_t lab_digest(const FeelLab& lab) {
          d.put(m.put_outs);
          d.put(m.freezes);
          d.put(m.frozen_steps);
@@ -2505,7 +2527,7 @@ index 3f146d9..3d49edd 100644
      }
      return d.h;
  }
-@@ -3777,6 +3944,10 @@ std::uint64_t lab_exact_digest(const FeelLab& lab) {
+@@ -3777,6 +3959,10 @@ std::uint64_t lab_exact_digest(const FeelLab& lab) {
      if (lab.strike_layer()) {
          d.put(static_cast<std::int64_t>(st::strike_digest(lab.strike(), lab.world())));
          d.put(static_cast<std::int64_t>(st::feedback_digest(lab.feedback())));
@@ -2516,7 +2538,7 @@ index 3f146d9..3d49edd 100644
          d.put(lab.pigeon_wait());
          d.put(static_cast<std::int64_t>(replay_detail::float_bits(lab.pigeon_dir())));
          d.put(lab.hands_carried() ? 1 : 0);
-@@ -3784,6 +3955,44 @@ std::uint64_t lab_exact_digest(const FeelLab& lab) {
+@@ -3784,6 +3970,44 @@ std::uint64_t lab_exact_digest(const FeelLab& lab) {
      return d.h;
  }
  
@@ -2561,7 +2583,7 @@ index 3f146d9..3d49edd 100644
  std::string lab_strike_event_text(const LabStrikeEvent& le, const st::StrikeWorld& w) {
      using lab_detail::put_fixed;
      const st::StrikeEvent& e = le.e;
-@@ -4182,6 +4391,23 @@ void append_measures(std::string& out, const LabMeasures& m) {
+@@ -4182,6 +4406,23 @@ void append_measures(std::string& out, const LabMeasures& m) {
      out += " high ";
      put_fixed(out, m.frame_high_max, 2);
      out += "\n";
@@ -2585,7 +2607,7 @@ index 3f146d9..3d49edd 100644
  }
  
  // =================================================================================================
-@@ -4858,7 +5084,7 @@ bool parse_feel_record(std::string_view text, FeelRecord& out, ReplayError& err)
+@@ -4858,7 +5099,7 @@ bool parse_feel_record(std::string_view text, FeelRecord& out, ReplayError& err)
              FeelStrikeRecordEvent e;
              std::int32_t perfect = 0;
              if (out.format < 2 || tk.n != 9 || !read_u32(tk.t[1], e.step) ||
@@ -2758,6 +2780,269 @@ index 688c24d..edcf7c3 100644
  // "landed hard 8.42 m/s" etc. for the shell's log.
  std::string lab_event_text(const LabEvent& e);
  // The measures as text lines (feel_tool, the play-through, the overlay).
+diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp
+index 01385a3..c67a55c 100644
+--- a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp
++++ b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp
+@@ -685,6 +685,23 @@ void LabFigure::read_situation(const FigureFrame& f, Situation& s) {
+     } else {
+         contact_k_ = 0;
+     }
++    // pass M-2: the vault's silhouettes (FigureFrame::vault_step; 0 when the breath's layer is off). From the pivot on
++    // she is drawn off the ground, swung up over the planted pole (the body underneath runs on the ground until the
++    // release: the drawing's lift is let down as the real flight takes over)
++    heat_ = f.heat;
++    if (f.vault_step > 0) {
++        s.strike_phase = 4;
++        const float k = static_cast<float>(f.vault_step);
++        vault_lift_ = figure_detail::approach(vault_lift_, 0.36f * st::smoothstep(9.0f, 30.0f, k), 0.03f);
++        if (f.vault_step > 9 && s.grounded) {
++            s.grounded = false;
++            s.air = true;
++            s.mode = 1;
++        }
++    } else {
++        vault_lift_ = figure_detail::approach(vault_lift_, 0.0f, 0.014f);
++    }
++    s.root.y += vault_lift_;
+     if (f.strike_events != nullptr) {
+         for (std::int32_t i = 0; i < f.strike_events->count; ++i) {
+             const st::StrikeEvent& e = f.strike_events->items[static_cast<std::size_t>(i)];
+@@ -754,7 +771,7 @@ void LabFigure::read_situation(const FigureFrame& f, Situation& s) {
+     s.run = st::smoothstep(1.9f, 3.6f, speed_.x);
+     s.sprint = st::clamp01((speed_.x - p.run_speed) / st::max_of(p.run_cap_bonus_max, 0.1f));
+     const float k = st::clamp01(st::inverse_lerp(p.walk_speed, p.run_speed, s.speed));
+-    s.stride = st::max_of(st::lerp(p.footstep_walk_stride, p.footstep_run_stride, k), 0.2f);
++    s.stride = st::max_of(st::lerp(p.footstep_walk_stride, p.footstep_run_stride, k), 0.2f) * (1.0f + 0.08f * f.heat);   // pass M-2: heat lengthens it
+     // how far she travels over a planted foot (walking 0.84 m of a 1.4 m cycle, running 0.775 m of 2.5 m, the
+     // sprint 0.65 m; the first strides push a little longer), and the part of the cycle that is at her speed now
+     s.stance = st::lerp(0.84f, 0.775f, s.run) - 0.125f * s.sprint + 0.06f * drive_.x * s.run;
+@@ -852,7 +869,7 @@ void LabFigure::read_situation(const FigureFrame& f, Situation& s) {
+         }
+         air_u_ = st::clamp_of(u, air_u_, st::min_of(air_u_ + 0.045f, 1.0f));
+         // (a plant or a gather in those first steps takes her off the ground's hold: the pole's pose is its own)
+-        if (s.strike_phase >= 2) launch_ground_ = false;
++        if (s.strike_phase >= 2 || f.release_age < 4) launch_ground_ = false;   // (pass M-2: a vault's release flies from the pole)
+         s.anchored = ready_ && launch_ground_ && air_kind_ == 0 && b.air_steps <= figure_detail::push_blend_to;
+     } else {
+         push_steps_ = 0;
+@@ -1821,6 +1838,9 @@ void LabFigure::pose_targets(const FigureFrame& f, const Situation& s, Rig& t) {
+         }
+     }
+     wheel_ask_ = wheel_ask;
++    // pass M-2: a long exhale's pole round (once)
++    if (f.exhale_age < 24) exhale_wheel_ = false;
++    if (f.exhale_size == 3 && f.exhale_age >= 24 && f.exhale_age < 170 && !exhale_wheel_ && s.grounded) wheel_ask_ = true;
+     // each act's weight in her posture: the one she is moving into, and the one she is leaving
+     act_w_ = {};
+     {
+@@ -1972,6 +1992,9 @@ void LabFigure::pose_targets(const FigureFrame& f, const Situation& s, Rig& t) {
+     at(ch_bend_hi) = (gl * (st::lerp(1.5f, 4.0f, r) + 3.5f * sp) + 5.0f * dr - 4.0f * skt + 7.0f * rk + 5.0f * pv +
+                       still * (7.0f * back - 3.0f * fore - 5.0f * breath * st::min_of(deep, 2.0f) + 7.0f * ak + 4.0f * exert_)) * deg +
+                      spine_cycle + 1.15f * cr + 0.15f * hd;
++    // pass M-2: the breath's heat: she runs further over, her chest low and driving (her head stays on the lane)
++    at(ch_pitch) += 7.0f * deg * heat_ * g * r;
++    at(ch_bend_hi) += 4.0f * deg * heat_ * g * r;
+     // (her hips and her shoulders turn against each other, the more the faster she goes)
+     at(ch_twist) = (-g * (st::lerp(9.0f, 13.0f, r) + 2.0f * sp) * std::cos(ph0) + still * ls * (-5.0f * back + 4.0f * fore) + 8.0f * bs * sk) * deg;
+     at(ch_ctwist) = (g * (st::lerp(13.0f, 20.0f, r) + 6.0f * sp) * std::cos(ph0 - 0.35f) + still * ls * (4.0f * back - 3.0f * fore) - 4.0f * bs * sk) * deg;
+@@ -1998,7 +2021,7 @@ void LabFigure::pose_targets(const FigureFrame& f, const Situation& s, Rig& t) {
+     const float ga = g * (1.0f - st::clamp01(skid_.x));   // the gait's arms let go at once in a stop (the brace takes them)
+     // (pass L2: at a run the free arm pumps fully from the shoulder, its elbow bent: the hand comes up before her
+     // chest and the elbow drives back past her coat, where it shows; the arm that carries the pole pumps with it)
+-    const float swing = (st::lerp(33.0f, 54.0f, r) + 12.0f * sp) * (1.0f + 0.30f * dr) * (1.0f + 0.13f * vary_a);
++    const float swing = (st::lerp(33.0f, 54.0f, r) + 12.0f * sp) * (1.0f + 0.30f * dr) * (1.0f + 0.13f * vary_a) * (1.0f + 0.28f * heat_ * r);
+     const float sw0 = -std::cos(ph0 - 0.45f);
+     const float sw1 = std::cos(ph0 - 0.45f);
+     const float late0 = -std::cos(ph0 - 0.45f - 0.85f);
+@@ -2065,6 +2088,8 @@ void LabFigure::pose_targets(const FigureFrame& f, const Situation& s, Rig& t) {
+     const float seesaw = std::cos(ph0 - 0.45f - 0.75f);
+     const float jolt = std::cos(2.0f * ph0 - 1.2f);
+     at(ch_pole) = (g * (st::lerp(165.0f, 159.0f, r) + 6.0f * sp + 2.5f * vary_b + r * ((11.0f + 5.0f * sp) * seesaw + (2.5f + 4.5f * sp) * jolt)) + still * 95.0f) * deg;
++    // pass M-2: from link 3 the pole trails low behind her, the ribbon streaming off its tip
++    at(ch_pole) = st::lerp(at(ch_pole), 184.0f * deg, st::smoothstep(0.30f, 0.50f, heat_) * g * r);
+     at(ch_pole) = st::lerp(at(ch_pole), 112.0f * deg, st::clamp01(sk));
+     at(ch_pole) = st::lerp(at(ch_pole), 150.0f * deg, st::max_of(pv, pv_brake));   // a pivot: carried, as it comes over the top
+     at(ch_pole) = st::lerp(at(ch_pole), 150.0f * deg, st::clamp01(hd * 1.5f));   // a hard landing: held out behind her
+@@ -2324,6 +2349,21 @@ void LabFigure::pose_targets(const FigureFrame& f, const Situation& s, Rig& t) {
+         at(ch_rot) = two_pi * k;
+     }
+ 
++    // pass M-2, the exhale (A7.9): 3 to 5 links, her shoulders drop and her head and chest come down; 6 and more, she
++    // lifts her head toward what she lit (and the pole comes round, its foot to the stone: the idle's wheel, below)
++    if (f.exhale_size >= 2 && f.exhale_age < 200 && s.grounded) {
++        const float a = static_cast<float>(f.exhale_age);
++        const float e = st::smoothstep(4.0f, 26.0f, a) * (1.0f - st::smoothstep(120.0f, 200.0f, a));
++        if (f.exhale_size == 2) {
++            at(ch_shrug) -= 0.035f * e;
++            at(ch_head_p) += 10.0f * deg * e;
++            at(ch_bend_hi) += 6.0f * deg * e;
++        } else {
++            at(ch_shrug) -= 0.025f * e;
++            at(ch_head_p) -= 20.0f * deg * e;
++            at(ch_bend_hi) -= 8.0f * deg * e;
++        }
++    }
+     // ---- the strike: an upper-body layer over whatever the legs do ----
+     float reach_up = 0.0f;
+     if (f.strike != nullptr && f.strike_numbers != nullptr) {
+@@ -2380,6 +2420,38 @@ void LabFigure::pose_targets(const FigureFrame& f, const Situation& s, Rig& t) {
+             at(ch_bend_hi) -= 6.0f * deg;
+             arm(0, 42.0f, 12.0f, 110.0f);
+             arm(1, 26.0f, 14.0f, 118.0f);
++        } else if (s.strike_phase == 4) {
++            // pass M-2, the vault in four silhouettes that read at the real camera (the fourth, the flight, is the
++            // jump's own air pose after the release)
++            const float k = static_cast<float>(f.vault_step);
++            const float pf = f.vault_perfect ? 1.0f : 0.0f;
++            at(ch_hand2) = 1.0f;
++            if (f.vault_step <= 8) {
++                // 1 the plant: the pole's butt goes down ahead, both hands high over her head, her chest open
++                const float u = st::smoothstep(0.0f, 6.0f, k);
++                arm(0, st::lerp(at(ch_arm + 0) / deg, 160.0f, u), 12.0f, st::lerp(at(ch_arm + 2) / deg, 16.0f, u));
++                arm(1, st::lerp(at(ch_arm + 3) / deg, 150.0f, u), 14.0f, st::lerp(at(ch_arm + 5) / deg, 22.0f, u));
++                at(ch_bend_hi) -= 9.0f * deg * u;
++                at(ch_head_p) -= 10.0f * deg * u;
++            } else {
++                // 2 the pivot: she hangs from her hands and swings up over the bending pole, her knees driving up,
++                // her back toward the stone; 3 the release: the legs shoot forward as the pole whips straight
++                const float pv_k = st::clamp01((k - 8.0f) / 24.0f);
++                const float up = st::smoothstep(0.0f, 0.72f, pv_k);
++                const float shoot = st::smoothstep(0.72f, 1.0f, pv_k);
++                at(ch_pitch) = (-8.0f - (40.0f + 8.0f * pf) * up + 22.0f * shoot) * deg;
++                at(ch_bend_lo) = (14.0f * up - 10.0f * shoot) * deg;
++                at(ch_bend_hi) = (8.0f * up - 12.0f * shoot) * deg;
++                at(ch_neck) = -4.0f * deg;
++                at(ch_head_p) = (18.0f * up - 8.0f * shoot) * deg;
++                at(ch_hip_h) = 0.90f;
++                const float thigh = st::lerp(24.0f, 112.0f + 10.0f * pf, up) - 28.0f * shoot;
++                const float knee = st::lerp(34.0f, 104.0f, up) * (1.0f - shoot) + 10.0f * shoot;
++                leg(lead_, thigh + 8.0f, knee, -10.0f - 22.0f * shoot);
++                leg(1 - lead_, thigh - 12.0f, knee + 12.0f, -22.0f);
++                arm(0, 172.0f - 20.0f * shoot, 10.0f, 12.0f);
++                arm(1, 164.0f - 20.0f * shoot, 14.0f, 18.0f);
++            }
+         }
+     }
+     if (flourish_left_ > 0 && s.strike_phase != 2 && s.strike_phase != 3) {
+@@ -2857,11 +2929,12 @@ void LabFigure::solve(const FigureFrame& f, const Situation& s) {
+         flourish_left_ = flourish_len_;
+         wheel_fs_ = s.facing;
+         wheel_idle_ = true;
++        exhale_wheel_ = true;
+     }
+     if (s.strike_phase != 0) wheel_idle_ = false;
+     if (s.strike_phase == 1 && flourish_left_ <= 0) {
+         mode = pole_sweep;
+-    } else if (s.strike_phase == 3) {
++    } else if (s.strike_phase == 3 || s.strike_phase == 4) {
+         mode = pole_plant;
+     } else if (s.strike_phase == 2) {
+         mode = pole_gather;
+@@ -3238,13 +3311,28 @@ void LabFigure::solve(const FigureFrame& f, const Situation& s) {
+     } else if (mode == pole_plant && f.strike != nullptr) {
+         staff_set_ = false;
+         const st::StrikeState& ss = *f.strike;
+-        const st::Vec3 hold = root + f0 * 0.20f + up * (ch(ch_hip_h) + 0.12f);   // where her hands want the pole
++        st::Vec3 hold = root + f0 * 0.20f + up * (ch(ch_hip_h) + 0.12f);   // where her hands want the pole
+         ang = 91.0f * deg;
+         st::Vec3 dir = f0 * std::cos(ang) + up * std::sin(ang);
+         const float reach_down = st::lerp(0.15f, 0.62f, st::smoothstep(0.0f, 10.0f, static_cast<float>(ss.phase_steps)));
+         foot_target = root + f0 * 0.18f - up * reach_down;
+         foot_target.z = right_z;
+-        if (ss.latched >= 0 && f.world != nullptr && static_cast<std::size_t>(ss.latched) < f.world->points.size()) {
++        if (f.vault_step > 0) {
++            // pass M-2, the vault: the butt goes down to the stone ahead in the plant and stands there through the
++            // pivot; the pole runs from it up to her hands high over her head
++            hold = root + f0 * 0.10f + up * (ch(ch_hip_h) + 0.60f);
++            const float reach = st::smoothstep(0.0f, 6.0f, static_cast<float>(f.vault_step));
++            foot_target = st::lerp(foot_target, st::Vec3{f.vault_point.x, f.vault_point.y + 0.01f, right_z}, reach);
++            const st::Vec2 d2{hold.x - foot_target.x, hold.y - foot_target.y};
++            const float l2 = st::length(d2);
++            if (l2 > 0.05f && std::isfinite(l2)) {
++                dir = st::Vec3{d2.x / l2, d2.y / l2, 0.0f};
++                plane_yaw = s.facing < 0.0f ? pi : 0.0f;
++                ang = std::atan2(dir.y, dir.x * s.facing);
++            }
++            hurry = 1.0f;
++            aimed = f.vault_step >= 6;
++        } else if (ss.latched >= 0 && f.world != nullptr && static_cast<std::size_t>(ss.latched) < f.world->points.size()) {
+             // latched: the pole's butt stands on the iron, exactly, and the pole runs from it to her hands
+             const st::Vec2 iron = f.world->points[static_cast<std::size_t>(ss.latched)].at;
+             const st::Vec2 d2{hold.x - iron.x, hold.y - iron.y};
+@@ -3617,6 +3705,8 @@ void LabFigure::step_chains(const FigureFrame& f, const Situation& s) {
+     const bool bounds = side_on > 0.45f && !s.roll;
+     const float wake = static_cast<float>(age_) * 0.23f;
+     const float wind = st::length(f.body->vel);
++    // pass M-2: the breath's heat streams her coat, braid and scarf out behind her as a gust would (0: as pass L)
++    const float gust_h = st::max_of(gust_, heat_ * st::clamp01(std::fabs(f.body->vel.x) / 3.0f));
+     const float floor_y = ground_at(f.collision, f.body->pos.x, f.body->pos.y) + 0.02f;
+     auto v2 = [](st::Vec3 q) { return st::Vec2{q.x, q.y}; };
+ 
+@@ -3744,7 +3834,7 @@ void LabFigure::step_chains(const FigureFrame& f, const Situation& s) {
+                 bound = which_side(braid_, 6, 44);
+             }
+             step_chain(braid_.p.data(), braid_.prev.data(), 6, anchor, braid_.drift, rest, look, bound != nullptr ? *bound : none, wake, wind,
+-                       floor_y, st::Vec2{-fdir * 11.0f * gust_ + 40.0f * whip, 3.0f * gust_ + 18.0f * std::fabs(whip)});
++                       floor_y, st::Vec2{-fdir * 11.0f * gust_h + 40.0f * whip, 3.0f * gust_h + 18.0f * std::fabs(whip)});
+             braid_.z = st::lerp(braid_.z, a3.z - (braid_.loose > 0 ? 0.16f : 0.03f), 0.25f);
+         }
+     }
+@@ -3773,10 +3863,10 @@ void LabFigure::step_chains(const FigureFrame& f, const Situation& s) {
+             scarf_.free_for = 0;
+             scarf_.held = 1000;
+         } else {
+-            look.hang *= 1.0f - 0.85f * gust_;   // (blown, it does not hang: it streams)
++            look.hang *= 1.0f - 0.85f * gust_h;   // (blown, it does not hang: it streams)
+             const Bound* bound = which_side(scarf_, 4, 36);
+-            step_chain(scarf_.p.data(), scarf_.prev.data(), 4, anchor, scarf_.drift, rest, look, bound != nullptr ? *bound : none, wake * 1.7f, st::max_of(wind, 2.6f * gust_),
+-                       floor_y, st::Vec2{-fdir * 30.0f * gust_ + 52.0f * whip, 10.0f * gust_ + 24.0f * std::fabs(whip)});
++            step_chain(scarf_.p.data(), scarf_.prev.data(), 4, anchor, scarf_.drift, rest, look, bound != nullptr ? *bound : none, wake * 1.7f, st::max_of(wind, 2.6f * gust_h),
++                       floor_y, st::Vec2{-fdir * 30.0f * gust_h + 52.0f * whip, 10.0f * gust_h + 24.0f * std::fabs(whip)});
+             scarf_.z = st::lerp(scarf_.z, a3.z - (scarf_.loose > 0 ? 0.17f : 0.05f), 0.25f);
+         }
+     }
+@@ -3821,9 +3911,9 @@ void LabFigure::step_chains(const FigureFrame& f, const Situation& s) {
+                 ++tail_held_;
+             }
+             legs.most = st::lerp(0.0012f, 0.018f, st::smoothstep(0.0f, 60.0f, static_cast<float>(tail_held_)));
+-            look.hang *= 1.0f - 0.7f * gust_;
++            look.hang *= 1.0f - 0.7f * gust_h;
+             step_chain(tail_.p.data(), tail_.prev.data(), lab_coat_links + 1, anchor, tail_drift_, rest, look, tail_loose_ > 0 ? none : legs, wake * 0.8f,
+-                       st::max_of(wind, 2.4f * gust_), floor_y, st::Vec2{-fdir * 9.0f * gust_, 2.0f * gust_});
++                       st::max_of(wind, 2.4f * gust_h), floor_y, st::Vec2{-fdir * 9.0f * gust_h, 2.0f * gust_h});
+         }
+     }
+     // ---- the coat's front flaps: one over each thigh, pushed by it ----
+@@ -3856,8 +3946,8 @@ void LabFigure::step_chains(const FigureFrame& f, const Situation& s) {
+             c.z = a3.z;
+             c.ready = true;
+         } else {
+-            step_chain(c.p.data(), c.prev.data(), 3, anchor, c.drift, rest, look, thigh, wake + 2.0f * static_cast<float>(i), st::max_of(wind, 2.2f * gust_), floor_y,
+-                       st::Vec2{-fdir * 5.0f * gust_, 0.5f * gust_});
++            step_chain(c.p.data(), c.prev.data(), 3, anchor, c.drift, rest, look, thigh, wake + 2.0f * static_cast<float>(i), st::max_of(wind, 2.2f * gust_h), floor_y,
++                       st::Vec2{-fdir * 5.0f * gust_h, 0.5f * gust_h});
+             c.z = st::lerp(c.z, a3.z, 0.35f);
+         }
+     }
+@@ -4048,6 +4138,17 @@ void LabFigure::emit_parts(const FigureFrame& f, const Situation& s) {
+             const std::int32_t id = figure_part_pole + 2 + i;
+             put_bone(part(id), id, LabShape::Cylinder, LabTint::Brass, c - pole_dir_ * 0.03f, c + pole_dir_ * 0.03f, 0.050f, 0.050f, zb + (zb > 0.0f ? 0.003f : -0.003f));
+         }
++        // pass M-2: the vault bends the pole (its bow toward where she is going) and the release whips it past
++        // straight: drawn as two halves meeting at the bowed middle, the first sleeve carrying the second half
++        if (std::fabs(f.pole_bend) > 0.004f) {
++            st::Vec2 n{-pole_dir_.y, pole_dir_.x};
++            if (n.x * s.facing < 0.0f) n = st::Vec2{-n.x, -n.y};
++            const st::Vec3 mid = (sk.pole_foot + sk.pole_tip) * 0.5f + st::Vec3{n.x * f.pole_bend, n.y * f.pole_bend, 0.0f};
++            put_bone(part(figure_part_pole), figure_part_pole, LabShape::Cylinder, LabTint::Pole, sk.pole_foot, mid, 0.036f, 0.036f, zb);
++            put_bone(part(figure_part_pole + 2), figure_part_pole + 2, LabShape::Cylinder, LabTint::Pole, mid, sk.pole_tip, 0.036f, 0.036f, zb);
++            put_bone(part(figure_part_pole + 3), figure_part_pole + 3, LabShape::Cylinder, LabTint::Brass, mid - pole_dir_ * 0.03f, mid + pole_dir_ * 0.03f, 0.050f, 0.050f,
++                     zb + (zb > 0.0f ? 0.003f : -0.003f));
++        }
+     }
+     part_count_ = figure_part_count;
+ }
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.h b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.h
 index e6639b7..805245e 100644
 --- a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.h
@@ -2961,10 +3246,10 @@ index 0000000..76b794e
 +  GAP_PLAN lines are left to stage M-3 with the pass's close-out.
 diff --git a/docs/handoff/reports/feel_lab__M_PROGRESS.md b/docs/handoff/reports/feel_lab__M_PROGRESS.md
 new file mode 100644
-index 0000000..4e6acd6
+index 0000000..34f81f6
 --- /dev/null
 +++ b/docs/handoff/reports/feel_lab__M_PROGRESS.md
-@@ -0,0 +1,48 @@
+@@ -0,0 +1,54 @@
 +# Feel lab pass M — progress (stage M-1, the rules)
 +
 +Read first by whoever continues. Brief: docs/handoff/briefs/feel_lab_passM_breath.md. Stage M-1 only.
@@ -3013,6 +3298,12 @@ index 0000000..4e6acd6
 +      FigureFrame heat/vault/exhale (all 0 under Off = pass L's body exactly); feel_tool dump-breath; draw_breath.py
 +      (jury strips over the dusk backdrop, same crop both styles: the camera's breath moves are NOT in the strips).
 +      Notes (A7.8 audio) deferred to after the strips in round 1.
++- [x] 1. Written: st_breath_show.{h,cpp}; FeelLab set_breath_style/set_breath_camera, show stepped at the end of step(),
++      world_view (motes, sparks, pigeons, answer swings, lamp swell), camera dolly/apex; figure FigureFrame heat/vault/
++      exhale (lean, stride, arm swing, cloth gust, pole trailing, vault branch strike_phase 4 + pole_plant to the vault
++      point + lift, bend drawn as two halves, exhale poses, long exhale's wheel). feel_tool replay/figure-measures
++      --breath-style off|on. gcc20 feel_tool builds. All four records replay to M-1 digests under BOTH styles.
++- [~] 2. Jury strips rendering: draw_breath.py /tmp/mv_m1 (Q=on, P=off)
 diff --git a/native/demo/Makefile b/native/demo/Makefile
 index 57f0216..17689bb 100644
 --- a/native/demo/Makefile
@@ -3091,6 +3382,255 @@ index 57f0216..17689bb 100644
  
  probe_feel: $(BUILD)/gcc20/feel_tool
  	@$(BUILD)/gcc20/feel_tool probe-json --backdrop $(BACKDROP) --strip $(STRIP_CARDS) > $(FEEL_PROBE)
+diff --git a/native/demo/draw_breath.py b/native/demo/draw_breath.py
+new file mode 100644
+index 0000000..1d6af3f
+--- /dev/null
++++ b/native/demo/draw_breath.py
+@@ -0,0 +1,243 @@
++"""draw_breath.py - pass M stage M-2: the breath's sheets, drawn as the screen over the dusk backdrop (draw_street.py's
++way), from the showpiece record (feel_playthrough_breath_replay.txt) replayed by the lab itself (`feel_tool dump-breath`).
++
++usage: /opt/sunturn/venv/bin/python native/demo/draw_breath.py <out_dir> [--names Q,P] [--strips 1,2,3,4] [--clips <dir>]
++writes <out_dir>/<Q>1.png .. <Q>4.png (the breath's layer and her body's heat ON) and <P>1.png .. <P>4.png (both OFF):
++the four strips of the brief, S1 the beginner's breath, S2 the vault and the upper route, S3 the long line with its two
++answers, S4 the exhale. Consecutive cells 1/15 s apart (every 8th lab step), left to right and row by row; the same
++record, steps, crop, scale and backdrop under both; a small frame index in each cell and no other text. With --clips,
++an MP4 per strip and style at 30 frames a second (every 4th step) for the owner.
++
++Drawn from the lab's own data only: the cards and statics of probe_feel.json and their pictures (draw_street.py), her
++parts and zone 2's moving parts as engine shapes (draw_motion.py's outlines, in their tint darkened for the dusk), every
++glow as an additive light (a sketch of the engine's emissive quads, not a lighting prediction). The camera is the lab's
++(its breath moves off in both, so the crop is the same; 6.3's dolly and apex rise act in the game only).
++"""
++import json
++import math
++import os
++import subprocess
++import sys
++
++import numpy as np
++from PIL import Image, ImageDraw, ImageFont
++
++HERE = os.path.dirname(os.path.abspath(__file__))
++sys.path.insert(0, HERE)
++import draw_street as ds          # noqa: E402
++from draw_motion import part_polygon, TINTS, EDGE   # noqa: E402
++
++REPO = ds.REPO
++RECORD = os.path.join(ds.DATA, 'feel_playthrough_breath_replay.txt')
++TOOL = os.path.join(HERE, 'build', 'gcc20', 'feel_tool')
++EVERY = 8
++# (from step, to step, crop width m, crop height m, how far above the camera's ground the crop's middle is)
++STRIPS = {
++    1: (52, 212, 6.0, 3.6, 1.45),
++    2: (268, 556, 6.4, 6.2, 2.75),
++    3: (1196, 1580, 6.4, 4.8, 2.1),
++    4: (1716, 1996, 6.4, 4.4, 1.85),
++}
++CELL_W = 390
++GAP = 6
++PAD = 12
++PER_ROW = 8
++DUSK_TINT = 0.80
++
++
++def dump(style, a, b, every):
++    out = subprocess.check_output([TOOL, 'dump-breath', RECORD, '--style', style, '--from', str(a), '--to', str(b),
++                                   '--every', str(every)])
++    d = json.loads(out)
++    if not d['replay_ok']:
++        raise SystemExit('the replay under style %s did not end on its digest' % style)
++    return d
++
++
++class Backdrops:
++    def __init__(self):
++        with open(os.path.join(ds.DATA, 'probe_feel.json'), encoding='utf-8') as f:
++            self.probe = json.load(f)
++        self.files = ds.card_files()
++        self.cards = sorted(self.probe.get('backdrop', []), key=lambda c: (-c['z'], c['x']))
++        self.cache = {}
++
++    def cam(self, c):
++        cp = dict(self.probe['lab']['camera'])
++        return ds.Cam(c[0], c[1] - cp['height'], cp)
++
++    def render(self, c):
++        key = (round(c[0], 3), round(c[1], 3))
++        if key in self.cache:
++            return self.cache[key].copy()
++        cam = self.cam(c)
++        canvas = Image.new('RGBA', (ds.W, ds.H), (20, 22, 30, 255))
++        far = [q for q in self.cards if q['z'] >= ds.NEAR]
++        near = [q for q in self.cards if q['z'] < ds.NEAR]
++        for q in far:
++            if q['asset'] in self.files and os.path.exists(self.files[q['asset']]):
++                ds.draw_card(canvas, cam, q, self.files[q['asset']])
++        dr = ImageDraw.Draw(canvas)
++        statics = [s for s in self.probe['statics'] if s['asset'] in ('shape_cube', 'shape_cylinder')]
++        statics.sort(key=lambda s: -(s['pos'][2] + s['scale'][2] / 2))
++        for s in statics:
++            ds.draw_box(dr, cam, s['pos'], s['scale'], s.get('tint', '#808080'))
++        for q in near:
++            if q['asset'] in self.files and os.path.exists(self.files[q['asset']]):
++                ds.draw_card(canvas, cam, q, self.files[q['asset']])
++        dr = ImageDraw.Draw(canvas)
++        for s in statics:
++            if s['scale'][0] < 0.5 and s['pos'][1] > -1.0 and abs(s['scale'][1] - 0.01) > 1e-6:
++                ds.draw_box(dr, cam, s['pos'], s['scale'], s.get('tint', '#808080'))
++        if len(self.cache) > 64:
++            self.cache.clear()
++        self.cache[key] = canvas
++        return canvas.copy()
++
++
++def dusk(rgb, k=DUSK_TINT):
++    return tuple(int(min(255, v * k)) for v in rgb)
++
++
++def draw_shapes(img, cam, parts):
++    dr = ImageDraw.Draw(img)
++    for q in sorted(parts, key=lambda q: -q[4]):
++        z = q[4]
++
++        def to_px(x, y, z=z):
++            return cam.project((x, y, z))[0]
++        pts = part_polygon(q, to_px)
++        tint = q[1]
++        edge = EDGE.get(tint)
++        dr.polygon(pts, fill=dusk(TINTS.get(tint, (200, 200, 200))), outline=dusk(edge, 0.7) if edge else None)
++
++
++def add_glows(img, cam, glows):
++    """Every glow as light added over the picture: a hot core and a soft halo, in its own colour."""
++    a = np.asarray(img.convert('RGB'), dtype=np.float32) / 255.0
++    light = np.zeros_like(a)
++    h, w = a.shape[:2]
++    for g in glows:
++        kind, x, y, z, size, r, gg, b, inten = g
++        if kind == 6:           # dust: a pale puff (drawn over, not added)
++            continue
++        (sx, sy), zc = cam.project((x, y, z))
++        if zc <= 0.1:
++            continue
++        rad = max(1.2, size * 0.5 * cam.fpx / zc)
++        halo = rad * (3.2 if kind in (0, 1) else 2.6)
++        x0, x1 = int(max(0, sx - halo * 2)), int(min(w, sx + halo * 2 + 1))
++        y0, y1 = int(max(0, sy - halo * 2)), int(min(h, sy + halo * 2 + 1))
++        if x1 <= x0 or y1 <= y0:
++            continue
++        yy, xx = np.mgrid[y0:y1, x0:x1]
++        d2 = (xx - sx) ** 2 + (yy - sy) ** 2
++        col = np.array([r, gg, b], dtype=np.float32)
++        k = min(1.0, inten / 6.0)
++        core = np.exp(-d2 / (2.0 * (rad * 0.75) ** 2)) * (0.9 * k + 0.1)
++        soft = np.exp(-d2 / (2.0 * (halo * 0.6) ** 2)) * 0.30 * min(1.5, inten / 6.0)
++        light[y0:y1, x0:x1] += core[..., None] * (0.55 * col + 0.45) + soft[..., None] * col
++    out = 1.0 - (1.0 - a) * np.exp(-light * 1.6)     # a soft screen: bright, never clipped flat
++    return Image.fromarray((np.clip(out, 0, 1) * 255).astype(np.uint8))
++
++
++def draw_dust(img, cam, glows):
++    dr = ImageDraw.Draw(img, 'RGBA')
++    for g in glows:
++        kind, x, y, z, size, r, gg, b, inten = g
++        if kind != 6 or inten < 0.02:
++            continue
++        (sx, sy), zc = cam.project((x, y, z))
++        rad = max(2, size * 0.3 * cam.fpx / zc)
++        dr.ellipse([sx - rad, sy - rad * 0.6, sx + rad, sy + rad * 0.6], fill=(190, 182, 172, int(140 * min(1.0, inten))))
++
++
++def frame_image(bd, f):
++    cam = bd.cam(f['cam'])
++    img = bd.render(f['cam'])
++    draw_shapes(img, cam, f['world'] + f['parts'])
++    draw_dust(img, cam, f['glows'])
++    return add_glows(img, cam, f['glows']), cam
++
++
++def crop(img, cam, f, wm, hm, mid):
++    ground = f['cam'][1] - 2.6
++    cx, cy = cam.project((f['cam'][3], ground + mid, 0.0))[0]
++    ppm = cam.fpx / 21.0
++    wpx, hpx = wm * ppm, hm * ppm
++    box = (int(round(cx - wpx / 2)), int(round(cy - hpx / 2)), int(round(cx + wpx / 2)), int(round(cy + hpx / 2)))
++    cell_h = int(round(CELL_W * hm / wm))
++    return img.crop(box).resize((CELL_W, cell_h), Image.LANCZOS)
++
++
++def sheet(cells, font):
++    n = len(cells)
++    rows = (n + PER_ROW - 1) // PER_ROW
++    ch = cells[0].size[1]
++    cols = min(n, PER_ROW)
++    out = Image.new('RGB', (2 * PAD + cols * CELL_W + (cols - 1) * GAP, 2 * PAD + rows * ch + (rows - 1) * GAP), (14, 14, 16))
++    for i, c in enumerate(cells):
++        x = PAD + (i % PER_ROW) * (CELL_W + GAP)
++        y = PAD + (i // PER_ROW) * (ch + GAP)
++        out.paste(c, (x, y))
++        d = ImageDraw.Draw(out)
++        d.text((x + 5, y + 3), str(i + 1), font=font, fill=(210, 204, 192))
++    return out
++
++
++def main(argv):
++    out_dir = argv[0]
++    names = ('Q', 'P')
++    strips = [1, 2, 3, 4]
++    clips = None
++    i = 1
++    while i < len(argv):
++        if argv[i] == '--names':
++            names = tuple(argv[i + 1].split(','))
++            i += 2
++        elif argv[i] == '--strips':
++            strips = [int(v) for v in argv[i + 1].split(',')]
++            i += 2
++        elif argv[i] == '--clips':
++            clips = argv[i + 1]
++            i += 2
++        else:
++            raise SystemExit('unknown argument %s' % argv[i])
++    os.makedirs(out_dir, exist_ok=True)
++    try:
++        font = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', 13)
++    except OSError:
++        font = ImageFont.load_default()
++    bd = Backdrops()
++    for n in strips:
++        a, b, wm, hm, mid = STRIPS[n]
++        for style, name in (('on', names[0]), ('off', names[1])):
++            d = dump(style, a, b, EVERY)
++            cells = []
++            for f in d['frames']:
++                img, cam = frame_image(bd, f)
++                cells.append(crop(img, cam, f, wm, hm, mid))
++            path = os.path.join(out_dir, '%s%d.png' % (name, n))
++            sheet(cells, font).save(path)
++            print('wrote %s (%d cells, digest %s)' % (path, len(cells), d['digest']))
++            if clips:
++                os.makedirs(clips, exist_ok=True)
++                dc = dump(style, a, b, 4)
++                tmp = os.path.join(clips, '_frames_%s_%d' % (style, n))
++                os.makedirs(tmp, exist_ok=True)
++                for k, f in enumerate(dc['frames']):
++                    img, cam = frame_image(bd, f)
++                    c = crop(img, cam, f, wm, hm, mid).resize((CELL_W * 2, int(round(CELL_W * 2 * hm / wm))) , Image.LANCZOS)
++                    c.save(os.path.join(tmp, '%04d.png' % k))
++                mp4 = os.path.join(clips, 'S%d_%s.mp4' % (n, style))
++                subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', '30', '-i', os.path.join(tmp, '%04d.png'),
++                                '-pix_fmt', 'yuv420p', '-vf', 'scale=trunc(iw/2)*2:trunc(ih/2)*2', mp4], check=False)
++                for fn in os.listdir(tmp):
++                    os.remove(os.path.join(tmp, fn))
++                os.rmdir(tmp)
++                print('wrote %s' % mp4)
++    return 0
++
++
++if __name__ == '__main__':
++    sys.exit(main(sys.argv[1:]))
 diff --git a/native/demo/feel_playthrough_B.txt b/native/demo/feel_playthrough_B.txt
 index 657ca87..3087e20 100644
 --- a/native/demo/feel_playthrough_B.txt
@@ -3939,7 +4479,7 @@ index ceac44a..190cc84 100644
  
  }  // namespace feel_script
 diff --git a/native/demo/feel_tool.cpp b/native/demo/feel_tool.cpp
-index 754a117..9618cde 100644
+index 754a117..4640ba0 100644
 --- a/native/demo/feel_tool.cpp
 +++ b/native/demo/feel_tool.cpp
 @@ -13,6 +13,7 @@
@@ -4001,7 +4541,102 @@ index 754a117..9618cde 100644
  int cmd_play_b(int argc, char** argv, const std::string& data) {
      const std::string record = arg_value(argc, argv, "--record", "");
      const std::string trace = trace_path(argc, argv);
-@@ -1805,6 +1838,7 @@ int main(int argc, char** argv) {
+@@ -599,6 +632,10 @@ int cmd_replay(int argc, char** argv) {
+     std::string trace_text;
+     stdemo::FeelLab lab;
+     lab.init(stdemo::default_strip(), st::feel_defaults(), "");
++    // pass M-2: the breath's layer drawn or not (presentation only: the replay must match under both)
++    const std::string style = arg_value(argc, argv, "--breath-style", "on");
++    lab.set_breath_style(style == "off" ? stdemo::LabBreathStyle::Off : stdemo::LabBreathStyle::On);
++    out("breath style " + std::string(style == "off" ? "off" : "on") + "\n");
+     if (!trace.empty()) {
+         lab.set_trace(&trace_text);
+     }
+@@ -1665,6 +1702,75 @@ int cmd_dump_idle(int argc, char** argv, const std::string& data) {
+     return 0;
+ }
+ 
++// dump-breath <record> --style on|off --from <step> --to <step> [--every <n>] (pass M-2): the jury's frames of a
++// record: every n-th step (8: 1/15 s) her parts, zone 2's moving parts and every glow, the camera (its breath moves
++// off, so that both styles frame alike), as JSON for draw_breath.py. The style is the breath's layer AND the body's
++// heat (presentation only: the replay must still end on the record's digest).
++int cmd_dump_breath(int argc, char** argv) {
++    if (argc < 3) {
++        std::fprintf(stderr, "usage: feel_tool dump-breath <record> --style on|off --from <step> --to <step> [--every <n>]\n");
++        return 2;
++    }
++    std::string rtext;
++    stdemo::FeelRecord record;
++    stdemo::ReplayError err;
++    if (!read_file(argv[2], rtext) || !stdemo::parse_feel_record(rtext, record, err)) {
++        std::fprintf(stderr, "feel_tool: could not read the record %s\n", argv[2]);
++        return 2;
++    }
++    const bool on = arg_value(argc, argv, "--style", "on") != "off";
++    const std::int32_t from = std::atoi(arg_value(argc, argv, "--from", "0").c_str());
++    const std::int32_t to = std::atoi(arg_value(argc, argv, "--to", "0").c_str());
++    const std::int32_t every = st::max_of(std::atoi(arg_value(argc, argv, "--every", "8").c_str()), 1);
++    stdemo::FeelLab lab;
++    lab.init(stdemo::default_strip(), st::feel_defaults(), "");
++    lab.set_breath_style(on ? stdemo::LabBreathStyle::On : stdemo::LabBreathStyle::Off);
++    lab.set_breath_camera(false);
++    stdemo::FeelReplay rp;
++    std::string why;
++    if (!rp.begin(record, lab, 0.0f, why)) {
++        std::fprintf(stderr, "feel_tool: replay refused: %s\n", why.c_str());
++        return 1;
++    }
++    std::string s = std::string("{\"style\": \"") + (on ? "on" : "off") + "\", \"frames\": [";
++    bool first = true;
++    std::int32_t step = 0;
++    stdemo::LabWorldView wv;
++    while (!rp.finished()) {
++        rp.step(lab, nullptr);
++        ++step;
++        if (step < from || step > to || (step - from) % every != 0) continue;
++        lab.world_view(wv);
++        const stdemo::LabPose& pose = lab.pose();
++        const stdemo::LabCameraView& c = lab.camera();
++        s += std::string(first ? "\n" : ",\n") + "{\"step\": " + st::fmt_int(step) + ", \"cam\": [" + num(static_cast<double>(c.pos.x)) + ", " +
++             num(static_cast<double>(c.pos.y)) + ", " + num(static_cast<double>(c.pos.z)) + ", " + num(static_cast<double>(c.target.x)) + ", " +
++             num(static_cast<double>(c.target.y)) + ", " + num(static_cast<double>(c.target.z)) + ", " + num(static_cast<double>(c.fov_v)) + "], \"feet\": [" +
++             num(static_cast<double>(lab.body().pos.x)) + ", " + num(static_cast<double>(lab.body().pos.y)) + "], \"links\": " + st::fmt_int(lab.breath().links) +
++             ", \"ribbon\": " + num(static_cast<double>(lab.breath_show().ribbon_shown())) + ", \"parts\": [";
++        first = false;
++        for (std::int32_t k = 0; k < pose.count; ++k) s += std::string(k > 0 ? ", " : "") + part_json(pose.parts[static_cast<std::size_t>(k)]);
++        s += "], \"world\": [";
++        for (std::int32_t k = 0; k < wv.part_count; ++k) s += std::string(k > 0 ? ", " : "") + part_json(wv.parts[static_cast<std::size_t>(k)]);
++        s += "], \"glows\": [";
++        bool g0 = true;
++        for (std::int32_t k = 0; k < wv.glow_count; ++k) {
++            const stdemo::LabGlow& g = wv.glows[static_cast<std::size_t>(k)];
++            if (g.intensity <= 0.0f) continue;
++            s += std::string(g0 ? "" : ", ") + "[" + st::fmt_int(static_cast<std::int32_t>(g.kind)) + ", " + num(static_cast<double>(g.pos.x)) + ", " +
++                 num(static_cast<double>(g.pos.y)) + ", " + num(static_cast<double>(g.pos.z)) + ", " + num(static_cast<double>(g.size)) + ", " +
++                 num(static_cast<double>(g.r)) + ", " + num(static_cast<double>(g.g)) + ", " + num(static_cast<double>(g.b)) + ", " +
++                 num(static_cast<double>(g.intensity)) + "]";
++            g0 = false;
++        }
++        s += "]}";
++    }
++    const bool ok = rp.finish(lab);
++    s += std::string("\n], \"digest\": \"") + stdemo::replay_hex(stdemo::lab_digest(lab)) + "\", \"replay_ok\": " + (ok ? "true" : "false") + "}\n";
++    out(s);
++    return ok ? 0 : 1;
++}
++
+ // figure-measures [<record>...]: the living body's own measures (pass L): the largest slide of a planted foot
+ // over the four strips' inputs and over every record given (replayed with the living body), the aim's error on
+ // every aimed step, the stillest second of 15 s at rest.
+@@ -1696,6 +1802,7 @@ int cmd_figure_measures(int argc, char** argv, const std::string& data) {
+         }
+         stdemo::FeelLab lab;
+         lab.init(stdemo::default_strip(), st::feel_defaults(), "");
++        lab.set_breath_style(arg_value(argc, argv, "--breath-style", "on") == "off" ? stdemo::LabBreathStyle::Off : stdemo::LabBreathStyle::On);
+         stdemo::FeelReplay rp;
+         std::string why;
+         if (!rp.begin(record, lab, 0.0f, why)) {
+@@ -1805,6 +1912,7 @@ int main(int argc, char** argv) {
      if (cmd == "play") return cmd_play(argc, argv, data);
      if (cmd == "play-b") return cmd_play_b(argc, argv, data);
      if (cmd == "play-goal") return cmd_play_goal(argc, argv, data);
@@ -4009,6 +4644,14 @@ index 754a117..9618cde 100644
      if (cmd == "replay") return cmd_replay(argc, argv);
      if (cmd == "probe-json") {
          std::vector<stdemo::LabCard> cards;
+@@ -1871,6 +1979,7 @@ int main(int argc, char** argv) {
+     if (cmd == "dump-sheets") return cmd_dump_sheets(argc, argv, data);
+     if (cmd == "dump-idle") return cmd_dump_idle(argc, argv, data);
+     if (cmd == "figure-measures") return cmd_figure_measures(argc, argv, data);
++    if (cmd == "dump-breath") return cmd_dump_breath(argc, argv);
+     std::fprintf(stderr, "feel_tool: unknown command %s\n", cmd.c_str());
+     return 2;
+ }
 diff --git a/native/demo/test_feel_b.cpp b/native/demo/test_feel_b.cpp
 index 38008dc..0e350b1 100644
 --- a/native/demo/test_feel_b.cpp
