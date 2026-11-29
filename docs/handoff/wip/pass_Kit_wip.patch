@@ -1,8 +1,39 @@
+diff --git a/Sunturn/Content/Python/sunturn_setup/__init__.py b/Sunturn/Content/Python/sunturn_setup/__init__.py
+index 0d9e7d7..485f251 100644
+--- a/Sunturn/Content/Python/sunturn_setup/__init__.py
++++ b/Sunturn/Content/Python/sunturn_setup/__init__.py
+@@ -10,6 +10,13 @@ In the Unreal Editor's Python console (Output Log -> "Python"):
+ 
+ The work happens over the next editor ticks; the log is
+ <Project>/Saved/Logs/SunturnSetup.log. See docs/SETUP_SCRIPT.md.
++
++With no editor window (the commandlet never ticks, so run() would only write its
++header there), the same import start to end in one call:
++
++    UnrealEditor-Cmd.exe "<project>/Sunturn.uproject" -run=pythonscript -script="import sunturn_setup; sunturn_setup.run_blocking()"
++
++Its log ends with "SunturnSetup: blocking run done, N imported, M failed".
+ """
+ from __future__ import annotations
+ 
+@@ -22,6 +29,12 @@ def run(force=False):
+     return _runner.start(force=force)
+ 
+ 
++def run_blocking(force=False):
++    """The whole setup in one call, no tick callback (for -run=pythonscript, which never
++    ticks). Returns 0 when clean, else the number of failures and errors (-1: not started)."""
++    return _runner.run_blocking(force=force)
++
++
+ def status():
+     """Dict with phase, progress and errors of the current / last run."""
+     return _runner.status()
 diff --git a/Sunturn/Content/Python/sunturn_setup/cards.py b/Sunturn/Content/Python/sunturn_setup/cards.py
-index fc7d553..569b5e8 100644
+index fc7d553..3cb9ed1 100644
 --- a/Sunturn/Content/Python/sunturn_setup/cards.py
 +++ b/Sunturn/Content/Python/sunturn_setup/cards.py
-@@ -84,6 +84,24 @@ def after_import(asset_id, folder):
+@@ -84,6 +84,93 @@ def after_import(asset_id, folder):
                                           ", ".join(mats) or "?", config.BACKDROP_TEXTURE_COMPRESSION))
  
  
@@ -22,16 +53,85 @@ index fc7d553..569b5e8 100644
 +                                        path_of(parent) or "?"))
 +    LOG.info("kit piece %s: %d textures (%s), materials %s; lit (base colour, normal, metallic-roughness)"
 +             % (asset_id, len(tex), ", ".join(p.rsplit("/", 1)[-1] for p in tex) or "none", ", ".join(mats) or "?"))
++    _kit_data_textures(asset_id, tex)
++
++
++def _short(value):
++    """An enum or a value as its member name ("TextureCompressionSettings.TC_NORMALMAP" and
++    "<TextureCompressionSettings.TC_NORMALMAP: 1>" -> "TC_NORMALMAP")."""
++    text = to_str(value).strip().strip("<>").split(":", 1)[0] if value is not None else ""
++    return text.rsplit(".", 1)[-1] if text else "?"
++
++
++def _kit_data_textures(asset_id, tex):
++    """Stage 2: the normal and ORM pictures are data, not colour. Clears their sRGB (saved at once) and logs, per
++    texture, the compression, sRGB and green flip as read back, beside the wanted values (the PC helper confirms):
++
++        kit textures pk_post_full_a: NormalGL_... (compression TC_NORMALMAP, srgb False, flip_green True; wanted
++        TC_NORMALMAP, srgb False, flip_green True), ORM_... (...)
++    """
++    parts = []
++    for path in tex:
++        name = path.rsplit("/", 1)[-1].split(".", 1)[0]
++        want = None
++        for prefix, comp, flip in config.KIT_DATA_TEXTURES:
++            if name.startswith(prefix):
++                want = (comp, flip)
++        if want is None:
++            continue
++        t = load(path)
++        if t is None:
++            parts.append("%s (not loadable)" % name)
++            continue
++        changed = ""
++        if getp(t, "srgb", default=None, quiet=True) is not False:
++            if setp(t, "srgb", False, quiet=True):
++                changed = " (srgb set False)"
++                try:
++                    unreal.EditorAssetLibrary.save_loaded_asset(t, False)
++                except Exception as exc:
++                    LOG.warn("save_loaded_asset(%s) failed: %s" % (path, exc))
++            else:
++                changed = " (srgb could not be set)"
++        parts.append("%s (compression %s, srgb %s, flip_green %s%s; wanted %s, srgb False, flip_green %s)" % (
++            name, _short(getp(t, "compression_settings", default=None, quiet=True)),
++            _short(getp(t, "srgb", default=None, quiet=True)),
++            _short(getp(t, "flip_green_channel", default=None, quiet=True)), changed, want[0], want[1]))
++    LOG.info("kit textures %s: %s" % (asset_id, ", ".join(parts) or "no normal or ORM texture"))
++
++
++def set_kit_normal_flip(flip):
++    """The kit's normal-map fallback (PC helper, editor's Python console, no new build): if a close still shows the
++    stone and the iron lit from below, the green channel of the GL normal maps is the wrong way round:
++
++        import sunturn_setup.cards as c; c.set_kit_normal_flip(True)    # or False, to undo
++
++    Sets flip_green_channel on every NormalGL_ texture under KIT_ROOT, saves it. Returns the number changed."""
++    done = 0
++    for a in assets_in(config.KIT_ROOT, recursive=True, rescan=True):
++        if a["class"] != TEXTURE_CLASS or not a["asset_name"].startswith(config.KIT_DATA_TEXTURES[0][0]):
++            continue
++        t = load(a["object_path"])
++        if t is None or not setp(t, "flip_green_channel", bool(flip)):
++            LOG.error("kit texture %s: flip_green_channel not set" % a["object_path"])
++            continue
++        try:
++            unreal.EditorAssetLibrary.save_loaded_asset(t, False)
++        except Exception as exc:
++            LOG.warn("save_loaded_asset(%s) failed: %s" % (a["object_path"], exc))
++        done += 1
++    LOG.info("kit normal maps: %d set to flip_green_channel %s" % (done, bool(flip)))
++    return done
 +
 +
  def _card_material():
      path = "%s/M_Sunturn_Card.M_Sunturn_Card" % config.MATERIALS_ROOT
      mat = load(path) if asset_exists(path) else None
 diff --git a/Sunturn/Content/Python/sunturn_setup/config.py b/Sunturn/Content/Python/sunturn_setup/config.py
-index 0203ee1..d7e56ed 100644
+index 0203ee1..22dea4b 100644
 --- a/Sunturn/Content/Python/sunturn_setup/config.py
 +++ b/Sunturn/Content/Python/sunturn_setup/config.py
-@@ -36,8 +36,18 @@ CARD_DEFAULT_TEXTURE = "/Engine/EngineResources/DefaultTexture.DefaultTexture"
+@@ -36,8 +36,24 @@ CARD_DEFAULT_TEXTURE = "/Engine/EngineResources/DefaultTexture.DefaultTexture"
  
  
  
@@ -41,6 +141,12 @@ index 0203ee1..d7e56ed 100644
 +# zip carries it. Its materials are the glTF importer's own (lit: base colour, normal, metallic-roughness).
 +KIT_ROOT = GEN_ROOT + "/Kit"
 +KIT_SETS = ("kit",)                       # SourceAssets/meshes/<set>/ folders whose meshes are kit pieces
++# The kit's data textures, by the glTF image name's prefix: (prefix, wanted compression, wanted flip of the green
++# channel). Both are linear data, so the setup clears their sRGB; compression and the flip are read and logged against
++# these wanted values for the PC helper to confirm (the compression enum is not in the facts; the flip is the
++# translator's to make, since a GL normal map flipped twice is as wrong as one not flipped). glTF normal maps are
++# OpenGL (+Y up); Unreal reads DirectX, so the wanted flip is True.
++KIT_DATA_TEXTURES = (("NormalGL_", "TC_NORMALMAP", True), ("ORM_", "TC_MASKS", False))
 +
 +
  def mesh_root_for(category):
@@ -50,8 +156,21 @@ index 0203ee1..d7e56ed 100644
      return BACKDROP_ROOT if category in BACKDROP_SETS else MESH_ROOT
  
  
+@@ -94,6 +110,12 @@ OGG_FAIL_STREAK = 2
+ # the mesh, its materials and textures in several steps).
+ STABLE_POLLS = 2
+ 
++# Blocking run (runner.run_blocking, the commandlet path that never ticks): the pause
++# between two polls of a waiting import (it is also the "tick delta" the timeouts add
++# up), and a guard against a phase that never ends (about 14 hours of polling).
++BLOCKING_POLL_S = 0.05
++BLOCKING_MAX_STEPS = 1000000
++
+ # Mesh import strategies in the order they are tried (names defined in importer.py).
+ MESH_STRATEGIES = ("assettools_default", "assettools_override", "interchange_async")
+ AUDIO_STRATEGIES = ("soundfactory", "assettools_default")
 diff --git a/Sunturn/Content/Python/sunturn_setup/importer.py b/Sunturn/Content/Python/sunturn_setup/importer.py
-index dcea775..6315785 100644
+index dcea775..16e79aa 100644
 --- a/Sunturn/Content/Python/sunturn_setup/importer.py
 +++ b/Sunturn/Content/Python/sunturn_setup/importer.py
 @@ -402,7 +402,7 @@ class MeshJob(_Job):
@@ -63,7 +182,16 @@ index dcea775..6315785 100644
          self.before = set()
          self.replace_mode = False
  
-@@ -504,6 +504,9 @@ class MeshJob(_Job):
+@@ -446,6 +446,8 @@ class MeshJob(_Job):
+         self.hints = run_task(task)
+ 
+     def start_interchange_async(self):
++        if getattr(self, "blocking", False):
++            raise ImportRefused("asynchronous import needs editor ticks (blocking run)")
+         self.sync = False
+         im = unreal.InterchangeManager.get_interchange_manager_scripted()
+         source = unreal.InterchangeManager.create_source_data(self.src.abs_path)
+@@ -504,6 +506,9 @@ class MeshJob(_Job):
          if self.src.category in config.BACKDROP_SETS:
              from . import cards
              cards.after_import(self.src.id, self.dest)
@@ -86,8 +214,172 @@ index dda8c66..cea7e97 100644
          if not isinstance(p, str) or not any(p.startswith(r + "/" + mid + "/") for r in roots) or "." not in p:
              problems.append("meshes.%s.path bad: %r" % (mid, p))
          slots = e.get("slots")
+diff --git a/Sunturn/Content/Python/sunturn_setup/runner.py b/Sunturn/Content/Python/sunturn_setup/runner.py
+index 0e7694b..75fbe65 100644
+--- a/Sunturn/Content/Python/sunturn_setup/runner.py
++++ b/Sunturn/Content/Python/sunturn_setup/runner.py
+@@ -18,8 +18,16 @@ Phases (one or a few steps per editor tick, the editor stays responsive):
+   save           save everything under /Game/Sunturn/Gen, state + details files
+   finish         summary line, unregister the tick callback
+ 
+-Public: start(force=False), status(). Running again is always safe: unchanged
+-files are skipped, the manifest is rebuilt from what really exists.
++Public: start(force=False), run_blocking(force=False), status(). Running again is
++always safe: unchanged files are skipped, the manifest is rebuilt from what really exists.
++
++run_blocking (stage 2 of the play line, after PC round O): the same phases, driven
++start to end in ONE call by a loop instead of the editor's tick, for the command-line
++commandlet (UnrealEditor-Cmd.exe <project> -run=pythonscript -script="..."), which
++never ticks. Asynchronous strategies need ticks, so a blocking run skips them (the
++synchronous AssetTools strategies come first anyway). It ends with one fixed line:
++
++    SunturnSetup: blocking run done, N imported, M failed
+ """
+ from __future__ import annotations
+ 
+@@ -35,6 +43,8 @@ from .ueutil import asset_exists, asset_registry
+ # Wall clock used for the tick time budget and the progress lines (the tests
+ # replace it with a fake clock).
+ _now = time.monotonic
++# Pause between two polls of a waiting import in a blocking run (the tests replace it).
++_sleep = time.sleep
+ 
+ 
+ class _Progress(object):
+@@ -92,6 +102,7 @@ class Runner(object):
+         self.force = False
+         self.tick_no = 0
+         self.summary = ""
++        self.blocking = False
+         self._reset()
+ 
+     def _reset(self):
+@@ -122,7 +133,58 @@ class Runner(object):
+ 
+     # ------------------------------------------------------------------ API
+     def start(self, force=False):
+-        if self.handle is not None or self.phase not in ("idle", "done"):
++        if not self._begin(force, blocking=False):
++            return False
++        try:
++            self.handle = unreal.register_slate_post_tick_callback(self._tick)
++        except Exception as exc:
++            LOG.error("could not register tick callback: %s" % exc)
++            self.phase = "done"
++            return False
++        return True
++
++    def run_blocking(self, force=False):
++        """The whole setup in one call, no tick callback (the commandlet path).
++
++        Returns the number of failed imports plus setup errors (0 = clean), or -1 if it
++        did not start. The last log line is always
++        "SunturnSetup: blocking run done, N imported, M failed"."""
++        if not self._begin(force, blocking=True):
++            LOG.info("SunturnSetup: blocking run done, 0 imported, 0 failed (not started)")
++            return -1
++        LOG.info("blocking run: no editor tick; every phase runs in this call (asynchronous imports skipped)")
++        try:
++            reg = asset_registry()
++            if bool(reg.is_loading_assets()):
++                LOG.info("waiting for the asset registry (wait_for_completion)...")
++                reg.wait_for_completion()
++        except Exception as exc:
++            LOG.warn("asset registry wait failed (%s); continuing" % exc)
++        steps = 0
++        while self.phase != "done" and steps < config.BLOCKING_MAX_STEPS:
++            steps += 1
++            waiting = bool(self.queue) and self.phase == "import" and self.queue[0].phase == "wait"
++            if waiting:
++                _sleep(config.BLOCKING_POLL_S)
++            self._tick(config.BLOCKING_POLL_S)
++        if self.phase != "done":
++            self.errors.append("blocking run stopped after %d steps in phase %s" % (steps, self.phase))
++            LOG.error(self.errors[-1])
++            self.queue = []
++            self.phase = "finish"
++            self._tick(0.0)
++        imported = sum(len(v) for v in self.fresh.values())
++        failed = sum(len(v) for v in self.failed.values())
++        self.blocking = False
++        line = "SunturnSetup: blocking run done, %d imported, %d failed" % (imported, failed)
++        if failed or self.errors:
++            LOG.warn(line + " (%d setup errors)" % len(self.errors))
++        else:
++            LOG.info(line)
++        return failed + len(self.errors)
++
++    def _begin(self, force, blocking):
++        if self.handle is not None or self.blocking or self.phase not in ("idle", "done"):
+             LOG.warn("setup already running (phase %s); not started again" % self.phase)
+             return False
+         if not _running_in_editor():
+@@ -140,19 +202,15 @@ class Runner(object):
+         for key in ("project_dir", "source_dir", "manifest_path", "state_path", "log_path"):
+             LOG.info("  %-13s %s" % (key, getattr(self.paths, key)))
+         importer.reset_caches()
++        self.blocking = bool(blocking)
+         self.phase = "wait_registry"
+-        try:
+-            self.handle = unreal.register_slate_post_tick_callback(self._tick)
+-        except Exception as exc:
+-            LOG.error("could not register tick callback: %s" % exc)
+-            self.phase = "done"
+-            return False
+         return True
+ 
+     def status(self):
+         return {
+             "phase": self.phase,
+-            "running": self.handle is not None,
++            "running": self.handle is not None or self.blocking,
++            "blocking": self.blocking,
+             "force": self.force,
+             "jobs_total": self.jobs_total,
+             "jobs_done": self.jobs_done,
+@@ -165,7 +223,7 @@ class Runner(object):
+     def _tick(self, delta_seconds):
+         # Imports can pump Slate and call us again from inside an import:
+         # the busy flag makes that re-entrant call a no-op.
+-        if self.busy or self.handle is None:
++        if self.busy or (self.handle is None and not self.blocking):
+             return
+         self.busy = True
+         self.tick_no += 1
+@@ -192,6 +250,9 @@ class Runner(object):
+         except Exception as exc:
+             LOG.warn("is_loading_assets failed (%s); continuing" % exc)
+             loading = False
++        if loading and self.blocking:
++            LOG.warn("asset registry still loading after wait_for_completion; continuing (blocking run)")
++            loading = False
+         if loading:
+             if not self.wait_logged:
+                 LOG.info("waiting for the asset registry to finish loading...")
+@@ -233,7 +294,9 @@ class Runner(object):
+             if f.kind == "audio":
+                 rec = self.state["files"].get(f.rel) or {}
+                 prev_path = rec.get("path") or (self.prev["audio"].get(f.id) or {}).get("path") or ""
+-            self.queue.append(importer.make_job(f, prev_path))
++            job = importer.make_job(f, prev_path)
++            job.blocking = self.blocking            # a blocking run skips the asynchronous strategy
++            self.queue.append(job)
+         self.jobs_total = len(self.queue)
+         if not self.queue:
+             LOG.info("nothing to import: everything is up to date")
+@@ -552,5 +615,10 @@ def start(force=False):
+     return RUNNER.start(force)
+ 
+ 
++def run_blocking(force=False):
++    """The whole setup in one call (the commandlet path, no editor tick)."""
++    return RUNNER.run_blocking(force)
++
++
+ def status():
+     return RUNNER.status()
 diff --git a/Sunturn/Content/Sunturn/Data/assets.json b/Sunturn/Content/Sunturn/Data/assets.json
-index 4f198da..4941d93 100644
+index 4f198da..9c2585f 100644
 --- a/Sunturn/Content/Sunturn/Data/assets.json
 +++ b/Sunturn/Content/Sunturn/Data/assets.json
 @@ -103,6 +103,56 @@
@@ -125,25 +417,25 @@ index 4f198da..4941d93 100644
 +    "pk_top_step2": {"bounds": [[-1.4353, -0.225, -0.1126], [1.4317, 0.0499, 0.3989]], "category": "kit", "layer": "play", "tris": 1137, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_step2.jpg"},
 +    "pk_top_step2_mx": {"bounds": [[-1.4317, -0.225, -0.1126], [1.4353, 0.0499, 0.3989]], "category": "kit", "layer": "play", "tris": 1137, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_step2_mx.jpg"},
 +    "pk_top_step3": {"bounds": [[-1.3905, -0.2024, -0.049], [1.3991, 0.0838, 0.3903]], "category": "kit", "layer": "play", "tris": 1096, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_step3.jpg"},
-+    "pk_top_step3_en065": {"bounds": [[-1.3905, -0.1925, -0.049], [-0.5942, 0.0656, 0.3823]], "category": "kit", "layer": "play", "tris": 294, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_step3_en065.jpg"},
++    "pk_top_step3_en065": {"bounds": [[-1.3905, -0.1925, -0.049], [-0.65, 0.0656, 0.3823]], "category": "kit", "layer": "play", "tris": 326, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_step3_en065.jpg"},
 +    "pk_top_step3_mx": {"bounds": [[-1.3991, -0.2024, -0.049], [1.3905, 0.0838, 0.3903]], "category": "kit", "layer": "play", "tris": 1096, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_step3_mx.jpg"},
 +    "pk_top_tread0": {"bounds": [[-1.3813, -0.0738, -0.0567], [1.3896, 0.0784, 0.4123]], "category": "kit", "layer": "play", "tris": 473, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_tread0.jpg"},
 +    "pk_top_tread0_mx": {"bounds": [[-1.3896, -0.0738, -0.0567], [1.3813, 0.0784, 0.4123]], "category": "kit", "layer": "play", "tris": 473, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_tread0_mx.jpg"},
-+    "pk_top_tread0_mx_en065": {"bounds": [[-1.3896, -0.0738, 0.0154], [-0.6458, 0.0784, 0.3739]], "category": "kit", "layer": "play", "tris": 138, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_tread0_mx_en065.jpg"},
++    "pk_top_tread0_mx_en065": {"bounds": [[-1.3896, -0.0738, 0.0154], [-0.65, 0.0784, 0.3739]], "category": "kit", "layer": "play", "tris": 143, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_tread0_mx_en065.jpg"},
 +    "pk_top_tread1": {"bounds": [[-1.3846, -0.0794, -0.0191], [1.4251, 0.0656, 0.4235]], "category": "kit", "layer": "play", "tris": 551, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_tread1.jpg"},
 +    "pk_top_tread1_mx": {"bounds": [[-1.4251, -0.0794, -0.0191], [1.3846, 0.0656, 0.4235]], "category": "kit", "layer": "play", "tris": 551, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_tread1_mx.jpg"},
 +    "pk_top_tread2": {"bounds": [[-1.4135, -0.0633, -0.0624], [1.4317, 0.0499, 0.3989]], "category": "kit", "layer": "play", "tris": 504, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_tread2.jpg"},
 +    "pk_top_tread2_mx": {"bounds": [[-1.4317, -0.0633, -0.0624], [1.4135, 0.0499, 0.3989]], "category": "kit", "layer": "play", "tris": 504, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_tread2_mx.jpg"},
-+    "pk_top_tread2_mx_e070": {"bounds": [[-1.4317, -0.0633, -0.0624], [0.7175, 0.0346, 0.39]], "category": "kit", "layer": "play", "tris": 416, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_tread2_mx_e070.jpg"},
-+    "pk_top_tread2_mx_w000": {"bounds": [[-0.0095, -0.0633, -0.0624], [1.4135, 0.0499, 0.3989]], "category": "kit", "layer": "play", "tris": 270, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_tread2_mx_w000.jpg"},
-+    "pk_top_tread2_w000": {"bounds": [[-0.0092, -0.0605, 0.0542], [1.4317, 0.0215, 0.3822]], "category": "kit", "layer": "play", "tris": 234, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_tread2_w000.jpg"},
++    "pk_top_tread2_mx_e070": {"bounds": [[-1.4317, -0.0633, -0.0624], [0.7, 0.0346, 0.39]], "category": "kit", "layer": "play", "tris": 424, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_tread2_mx_e070.jpg"},
++    "pk_top_tread2_mx_w000": {"bounds": [[0, -0.0633, -0.0624], [1.4135, 0.0499, 0.3989]], "category": "kit", "layer": "play", "tris": 284, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_tread2_mx_w000.jpg"},
++    "pk_top_tread2_w000": {"bounds": [[0, -0.0605, 0.0542], [1.4317, 0.0205, 0.39]], "category": "kit", "layer": "play", "tris": 248, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_tread2_w000.jpg"},
 +    "pk_top_tread3": {"bounds": [[-1.3905, -0.0676, -0.0374], [1.3991, 0.0838, 0.3903]], "category": "kit", "layer": "play", "tris": 441, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_tread3.jpg"},
-+    "pk_top_tread3_e070": {"bounds": [[-1.3905, -0.0676, -0.0374], [0.7294, 0.0838, 0.3903]], "category": "kit", "layer": "play", "tris": 333, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_tread3_e070.jpg"},
-+    "pk_top_tread3_en065": {"bounds": [[-1.3905, -0.0676, -0.0374], [-0.6456, 0.0656, 0.3823]], "category": "kit", "layer": "play", "tris": 119, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_tread3_en065.jpg"},
++    "pk_top_tread3_e070": {"bounds": [[-1.3905, -0.0676, -0.0374], [0.7, 0.0838, 0.3903]], "category": "kit", "layer": "play", "tris": 345, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_tread3_e070.jpg"},
++    "pk_top_tread3_en065": {"bounds": [[-1.3905, -0.0676, -0.0374], [-0.65, 0.0656, 0.3823]], "category": "kit", "layer": "play", "tris": 137, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_tread3_en065.jpg"},
 +    "pk_top_tread3_mx": {"bounds": [[-1.3991, -0.0676, -0.0374], [1.3905, 0.0838, 0.3903]], "category": "kit", "layer": "play", "tris": 441, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_tread3_mx.jpg"},
-+    "pk_top_tread3_mx_e070": {"bounds": [[-1.3991, -0.06, -0.0104], [0.7047, 0.0838, 0.3903]], "category": "kit", "layer": "play", "tris": 344, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_tread3_mx_e070.jpg"},
-+    "pk_top_tread3_w000": {"bounds": [[-0.0789, -0.06, -0.0104], [1.3991, 0.0378, 0.3903]], "category": "kit", "layer": "play", "tris": 206, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_tread3_w000.jpg"},
-+    "pk_wall_garden_mx_en301": {"bounds": [[-4.8894, -1.2023, -0.1395], [-2.8809, 1.2118, 0.5079]], "category": "kit", "layer": "play", "tris": 2320, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_wall_garden_mx_en301.jpg"},
++    "pk_top_tread3_mx_e070": {"bounds": [[-1.3991, -0.06, -0.0104], [0.7, 0.0838, 0.3903]], "category": "kit", "layer": "play", "tris": 353, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_tread3_mx_e070.jpg"},
++    "pk_top_tread3_w000": {"bounds": [[0, -0.06, -0.0104], [1.3991, 0.0378, 0.3903]], "category": "kit", "layer": "play", "tris": 213, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_top_tread3_w000.jpg"},
++    "pk_wall_garden_mx_en301": {"bounds": [[-4.8894, -1.2023, -0.1395], [-3.009, 1.2118, 0.5079]], "category": "kit", "layer": "play", "tris": 2411, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_wall_garden_mx_en301.jpg"},
 +    "pk_wall_garden_mxy": {"bounds": [[-4.8894, -1.2545, -0.3282], [4.8075, 1.2039, 0.5079]], "category": "kit", "layer": "play", "tris": 12000, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_wall_garden_mxy.jpg"},
 +    "pk_wall_garden_my": {"bounds": [[-4.8075, -1.2545, -0.3282], [4.8894, 1.2039, 0.5079]], "category": "kit", "layer": "play", "tris": 12000, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_wall_garden_my.jpg"}
    }
@@ -420,7 +712,7 @@ index f14bd74..eb241e8 100644
      float lamp_swell(std::int32_t lamp) const;
      float heat() const { return heat_; }
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp b/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp
-index a2e37e2..43c94c7 100644
+index a2e37e2..827acf0 100644
 --- a/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp
 +++ b/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp
 @@ -81,6 +81,7 @@ namespace stdemo {
@@ -431,7 +723,7 @@ index a2e37e2..43c94c7 100644
  constexpr std::uint32_t record_reserve_cap = 65536u;   // entries reserved up front when a record is read
  constexpr float two_pi = 6.28318531f;
  
-@@ -1312,6 +1313,202 @@ void backdrop_frame_statics(const std::vector<LabCard>& cards, const std::vector
+@@ -1312,6 +1313,214 @@ void backdrop_frame_statics(const std::vector<LabCard>& cards, const std::vector
      }
  }
  
@@ -563,20 +855,27 @@ index a2e37e2..43c94c7 100644
 +                       std::vector<std::string>& lines) {
 +    out.clear();
 +    ground_complete = false;
-+    std::int32_t there = 0;
++    // The ground is all or nothing: its tiles stand where the covered cards are (the wall tiles 1 cm behind the front
++    // card, the top tiles on the "up" card's plane), so an incomplete ground draws none of its tiles and the cards
++    // alone show the stone (no double image, no z-fighting).
 +    std::int32_t ground = 0;
 +    std::int32_t ground_there = 0;
-+    std::string missing;
++    for (std::size_t i = 0; i < kit.pieces.size(); ++i) {
++        const LabKitPiece& pc = kit.pieces[i];
++        if (pc.role == LabKitRole::Wall || pc.role == LabKitRole::Top) {
++            ++ground;
++            if (present != nullptr && i < present->size() && (*present)[i]) ++ground_there;
++        }
++    }
++    ground_complete = ground > 0 && ground_there == ground;
++    std::int32_t there = 0;
++    std::vector<std::string> missing;
 +    std::int32_t missing_n = 0;
 +    for (std::size_t i = 0; i < kit.pieces.size(); ++i) {
 +        const LabKitPiece& pc = kit.pieces[i];
 +        const bool have = present != nullptr && i < present->size() && (*present)[i];
 +        const bool is_ground = pc.role == LabKitRole::Wall || pc.role == LabKitRole::Top;
-+        if (is_ground) {
-+            ++ground;
-+            if (have) ++ground_there;
-+        }
-+        if (have) {
++        if (have && !(is_ground && !ground_complete)) {
 +            ++there;
 +            if (!kit_role_moving(pc.role)) {
 +                LabStatic item;
@@ -587,20 +886,25 @@ index a2e37e2..43c94c7 100644
 +            }
 +            continue;
 +        }
-+        if (missing.find(pc.asset) == std::string::npos) {
++        if (have) continue;   // a ground tile that is there, left out with the rest of an incomplete ground
++        bool listed = false;
++        for (const std::string& m : missing) listed = listed || m == pc.asset;
++        if (!listed) {
 +            ++missing_n;
-+            if (missing_n <= 12) missing += (missing.empty() ? "" : ", ") + pc.asset;
++            missing.push_back(pc.asset);
 +        }
 +        for (const LabStatic& s : pc.stand_in) out.push_back(s);
 +    }
-+    ground_complete = ground > 0 && ground_there == ground;
 +    std::string line = "kit: " + st::fmt_int(there) + " of " + st::fmt_int(static_cast<std::int64_t>(kit.pieces.size())) +
 +                       " pieces drawn as meshes; the ground " + (ground_complete ? "complete (its cards hidden)" :
-+                       (ground_there > 0 ? "incomplete (" + st::fmt_int(ground_there) + " of " + st::fmt_int(ground) + "; the cards stay)"
++                       (ground_there > 0 ? "incomplete (" + st::fmt_int(ground_there) + " of " + st::fmt_int(ground) +
++                                               " there; none of its tiles drawn, the cards stay)"
 +                                         : "absent (the cards stay)"));
 +    lines.push_back(line);
 +    if (missing_n > 0) {
-+        lines.push_back("kit: not imported, drawn as the pale shapes: " + missing + (missing_n > 12 ? " and " + st::fmt_int(missing_n - 12) + " more" : ""));
++        std::string names;
++        for (std::size_t k = 0; k < missing.size() && k < 12; ++k) names += (k == 0 ? "" : ", ") + missing[k];
++        lines.push_back("kit: not imported, drawn as the pale shapes: " + names + (missing_n > 12 ? " and " + st::fmt_int(missing_n - 12) + " more" : ""));
 +    }
 +}
 +
@@ -634,7 +938,7 @@ index a2e37e2..43c94c7 100644
  // =================================================================================================
  // Pass K2: the street's look (probe_feel.json "look")
  // =================================================================================================
-@@ -3116,35 +3313,47 @@ void hour_colour(std::int32_t hour_min, float& r, float& g, float& b) {
+@@ -3116,35 +3325,47 @@ void hour_colour(std::int32_t hour_min, float& r, float& g, float& b) {
  }  // namespace lab_detail
  
  void zone2_statics(const Strip& s, std::vector<LabPart>& out) {
@@ -689,7 +993,7 @@ index a2e37e2..43c94c7 100644
                  fitting(p.at, 0.14f);
              }
              // the port is on the lantern (world_view: it swings)
-@@ -3153,9 +3362,9 @@ void zone2_statics(const Strip& s, std::vector<LabPart>& out) {
+@@ -3153,9 +3374,9 @@ void zone2_statics(const Strip& s, std::vector<LabPart>& out) {
          switch (p.kind) {
              case st::StrikeKind::Iron: {   // a bollard (its top centre)
                  const float h = 0.6f;
@@ -702,7 +1006,7 @@ index a2e37e2..43c94c7 100644
                  break;
              }
              case st::StrikeKind::Bell: {   // a gallows: its post 0.6 m east, or the nearest place clear of the iron below
-@@ -3173,8 +3382,8 @@ void zone2_statics(const Strip& s, std::vector<LabPart>& out) {
+@@ -3173,8 +3394,8 @@ void zone2_statics(const Strip& s, std::vector<LabPart>& out) {
                          break;
                      }
                  }
@@ -713,7 +1017,7 @@ index a2e37e2..43c94c7 100644
                  break;
              }
              case st::StrikeKind::Sign:
-@@ -3184,22 +3393,9 @@ void zone2_statics(const Strip& s, std::vector<LabPart>& out) {
+@@ -3184,22 +3405,9 @@ void zone2_statics(const Strip& s, std::vector<LabPart>& out) {
                  break;
          }
      }
@@ -739,7 +1043,7 @@ index a2e37e2..43c94c7 100644
      for (std::size_t i = 0; i < out.size(); ++i) {
          out[i].id = static_cast<std::int32_t>(i);
      }
-@@ -3376,6 +3572,46 @@ float FeelLab::goal_sky_hour(float base_hour) const {
+@@ -3376,6 +3584,46 @@ float FeelLab::goal_sky_hour(float base_hour) const {
      return st::lerp(base_hour, goal_end_hour_, k);
  }
  
@@ -786,7 +1090,7 @@ index a2e37e2..43c94c7 100644
  void FeelLab::world_view(LabWorldView& v) const {
      using lab_detail::hang;
      using lab_detail::shape_part;
-@@ -3387,6 +3623,15 @@ void FeelLab::world_view(LabWorldView& v) const {
+@@ -3387,6 +3635,15 @@ void FeelLab::world_view(LabWorldView& v) const {
          return;
      }
      const float z = zone2_z;
@@ -802,7 +1106,7 @@ index a2e37e2..43c94c7 100644
      auto add_part = [&v](const LabPart& p) {
          if (v.part_count < lab_max_world_parts) {
              LabPart& q = v.parts[static_cast<std::size_t>(v.part_count)];
-@@ -3434,12 +3679,16 @@ void FeelLab::world_view(LabWorldView& v) const {
+@@ -3434,12 +3691,16 @@ void FeelLab::world_view(LabWorldView& v) const {
              const st::Vec2 jolt = breath_style_ == LabBreathStyle::On ? show_.point_jolt(pi) : st::Vec2{};
              const st::Vec2 pivot{p.at.x + sh.x + jolt.x, p.at.y + 0.20f + sh.y + jolt.y};
              const float a = swing_of(i);
@@ -825,7 +1129,7 @@ index a2e37e2..43c94c7 100644
              LabPart polish = shape_part(LabShape::Box, LabTint::Polish, 0.0f, 0.0f, z - 0.14f, 0.12f, 0.12f, 0.01f);
              hang(polish, pivot, 0.26f, a, z - 0.14f);
              add_part(polish);
-@@ -3495,9 +3744,13 @@ void FeelLab::world_view(LabWorldView& v) const {
+@@ -3495,9 +3756,13 @@ void FeelLab::world_view(LabWorldView& v) const {
          } else if (p.kind == st::StrikeKind::Bell) {
              const st::Vec2 jolt = breath_style_ == LabBreathStyle::On ? show_.point_jolt(pi) : st::Vec2{};
              const st::Vec2 pivot{p.at.x + sh.x + jolt.x, p.at.y + 0.28f + sh.y + jolt.y};
@@ -842,7 +1146,7 @@ index a2e37e2..43c94c7 100644
              LabPart polish = shape_part(LabShape::Box, LabTint::Polish, 0.0f, 0.0f, z - 0.155f, 0.12f, 0.12f, 0.01f);
              hang(polish, pivot, 0.30f, swing_of(i), z - 0.155f);
              add_part(polish);
-@@ -3512,16 +3765,20 @@ void FeelLab::world_view(LabWorldView& v) const {
+@@ -3512,16 +3777,20 @@ void FeelLab::world_view(LabWorldView& v) const {
              const st::Vec2 jolt = breath_style_ == LabBreathStyle::On ? show_.point_jolt(pi) : st::Vec2{};
              const st::Vec2 pivot{p.at.x + sh.x + jolt.x, -0.46f + 2.6f + sh.y + jolt.y};
              const float drop = pivot.y - p.at.y + 0.17f;
@@ -873,7 +1177,7 @@ index a2e37e2..43c94c7 100644
              LabPart polish = shape_part(LabShape::Box, LabTint::Polish, 0.0f, 0.0f, z - 0.03f, 0.12f, 0.12f, 0.01f);
              hang(polish, pivot, drop - 0.11f, swing_of(i), z - 0.03f);
              add_part(polish);
-@@ -3549,6 +3806,26 @@ void FeelLab::world_view(LabWorldView& v) const {
+@@ -3549,6 +3818,26 @@ void FeelLab::world_view(LabWorldView& v) const {
              if (cap > 0.01f) add_glow(LabGlowKind::Ribbon, st::Vec3{at.x, at.y + 0.02f, at.z - 0.02f}, 0.14f + 0.12f * cap, 1.0f, 0.90f, 0.62f, 8.0f * cap);
          }
      }
@@ -900,7 +1204,7 @@ index a2e37e2..43c94c7 100644
      // the pigeon (a body and a head; it hops when the pole is gathered near it)
      if (!world_.living.empty()) {
          const st::StrikeLiving& L = world_.living[0];
-@@ -3600,8 +3877,24 @@ void FeelLab::world_view(LabWorldView& v) const {
+@@ -3600,8 +3889,24 @@ void FeelLab::world_view(LabWorldView& v) const {
          }
          for (std::int32_t i = 0; i < show_.spark_count(); ++i) {
              const ShowMote m = show_.spark(i);
@@ -927,7 +1231,7 @@ index a2e37e2..43c94c7 100644
          }
          for (std::int32_t j = 0; j < show_streak; ++j) {
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.h b/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.h
-index 1023dd1..6f6aeef 100644
+index 1023dd1..9a831bd 100644
 --- a/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.h
 +++ b/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.h
 @@ -205,10 +205,14 @@ struct LabCard {
@@ -947,7 +1251,7 @@ index 1023dd1..6f6aeef 100644
  };
  
  // The cards' brightness, measured in the engine. PC round K (2026-11-28, before the dusk look): 0.8 (house row 34.3
-@@ -237,6 +241,64 @@ void sort_cards_far_to_near(std::vector<LabCard>& cards);
+@@ -237,6 +241,65 @@ void sort_cards_far_to_near(std::vector<LabCard>& cards);
  void backdrop_frame_statics(const std::vector<LabCard>& cards, const std::vector<bool>* present, std::vector<LabStatic>& out,
                              std::vector<std::string>& skipped);
  
@@ -997,7 +1301,8 @@ index 1023dd1..6f6aeef 100644
 +// The frame's statics for the kit. present (may be null = none imported): one flag per piece. A static piece that is
 +// there: its mesh at pos (scale 1, no tint); missing: its stand-in. A moving piece: nothing when it is there (world_view
 +// draws it), its stand-in when it is missing. ground_complete: every wall and top piece is there (then the cards it
-+// covers are hidden). lines: one summary line, and one naming the missing pieces (if any).
++// covers are hidden). The ground is all or nothing: when it is not complete none of its tiles is drawn (the cards
++// alone show the stone). lines: one summary line, and one naming the missing pieces (if any; each asset once).
 +void kit_frame_statics(const LabKit& kit, const std::vector<bool>* present, std::vector<LabStatic>& out, bool& ground_complete,
 +                       std::vector<std::string>& lines);
 +// The cards still shown: every card, less those the kit's ground covers when the ground is complete.
@@ -1012,7 +1317,7 @@ index 1023dd1..6f6aeef 100644
  // Pass K2: the street's look as data. probe_feel.json's optional top-level "look" object, read only when a
  // backdrop stands behind the strip, overrides (or, for the fog's density, scales) the frame's sky state after
  // the hour's evaluation, so the pictures, which carry their own air, are not tinted twice. Every field is
-@@ -452,13 +514,17 @@ struct LabGlow {
+@@ -452,13 +515,17 @@ struct LabGlow {
      std::int32_t id = 0;
      LabGlowKind kind = LabGlowKind::Flame;
      st::Vec3 pos;                 // centre of the quad (scene metres)
@@ -1031,7 +1336,7 @@ index 1023dd1..6f6aeef 100644
  };
  
  struct LabLight {
-@@ -823,6 +889,11 @@ public:
+@@ -823,6 +890,11 @@ public:
      float goal_end_hour() const { return goal_end_hour_; }
      // Zone 2 as the shell draws it this frame (moving parts, flames, glints, flashes, lights).
      void world_view(LabWorldView& out) const;
@@ -1043,7 +1348,7 @@ index 1023dd1..6f6aeef 100644
      bool page_item_changed() const { return page_item_changed_; }
      bool camera_switched() const { return camera_switched_; }  // in the last update
      bool preset_flash() const { return preset_flash_steps_ > 0; }   // "ayar secildi" shows now
-@@ -890,6 +961,14 @@ private:
+@@ -890,6 +962,14 @@ private:
      LabBreathStyle breath_style_ = LabBreathStyle::On;     // pass M-2
      bool breath_camera_ = true;
      BreathShow show_;                                       // pass M-2: presentation only
@@ -1075,10 +1380,10 @@ index bc46335..498d080 100644
      st::Vec3 size;
      float roll_deg = 0.0f;
 diff --git a/Sunturn/Source/Sunturn/Shell/SunturnDirectorDemo.cpp b/Sunturn/Source/Sunturn/Shell/SunturnDirectorDemo.cpp
-index 2e877fd..3e048d2 100644
+index 2e877fd..e490390 100644
 --- a/Sunturn/Source/Sunturn/Shell/SunturnDirectorDemo.cpp
 +++ b/Sunturn/Source/Sunturn/Shell/SunturnDirectorDemo.cpp
-@@ -43,14 +43,15 @@ namespace
+@@ -43,18 +43,24 @@ namespace
  	const TCHAR* const TintColorParameter = TEXT("BaseColor");
  
  	// The transform of a glow (quad facing the camera, or a small sphere without the glow material).
@@ -1096,7 +1401,16 @@ index 2e877fd..3e048d2 100644
  			X.Scale = FSunturnVecS(SizeX, 1.0f, SizeY);
  		}
  		else
-@@ -204,7 +205,7 @@ void ASunturnDirector::ApplyDemoVisuals()
+ 		{
++			// A glow with an angle (a spark's streak) turns its ellipsoid the same way: +X toward +Y.
++			if (AngleDeg != 0.0f)
++			{
++				X.Rot = FSunturnProbe::MakeRotation(0.0f, 0.0f, AngleDeg);
++			}
+ 			X.Scale = FSunturnVecS(0.6f * SizeX, 0.6f * SizeY, 0.6f * FMath::Min(SizeX, SizeY));
+ 		}
+ 		return SunturnSpace::Transform(X);
+@@ -204,7 +210,7 @@ void ASunturnDirector::ApplyDemoVisuals()
  		{
  			continue;
  		}
@@ -2119,10 +2433,10 @@ index 620a076..3e2a863 100644
      }
      if (cmd == "dump-strip") return cmd_dump_strip();
 diff --git a/native/demo/test_feel_b.cpp b/native/demo/test_feel_b.cpp
-index 60bcf5a..e84dc72 100644
+index 60bcf5a..2856d7f 100644
 --- a/native/demo/test_feel_b.cpp
 +++ b/native/demo/test_feel_b.cpp
-@@ -1366,6 +1366,271 @@ void test_street_look(Suite& s) {
+@@ -1366,6 +1366,322 @@ void test_street_look(Suite& s) {
               "the day without a picture: the dark ink");
  }
  
@@ -2307,8 +2621,30 @@ index 60bcf5a..e84dc72 100644
 +            break;
 +        }
 +    }
++    lines.clear();
 +    stdemo::kit_frame_statics(kit, &one_off, full, ground, lines);
-+    s.expect(!ground, "a wall tile missing: the ground is not complete (the cards stay)");
++    bool ground_mesh = false;
++    for (const stdemo::LabStatic& t : full) ground_mesh = ground_mesh || t.asset.rfind("pk_wall_", 0) == 0 || t.asset.rfind("pk_top_", 0) == 0;
++    s.expect(!ground && !ground_mesh, "a wall tile missing: the ground is not complete, none of its tiles drawn (the cards alone, no double image)");
++    // the missing list names each asset once, by its whole name (pk_top_step3 is not hidden by pk_top_step3_mx)
++    std::vector<bool> two_off = all;
++    std::vector<std::string> want;
++    for (std::size_t i = 0; i < kit.pieces.size() && want.size() < 2; ++i) {
++        const std::string& a = kit.pieces[i].asset;
++        const bool first = want.empty() && a.size() > 3 && a.compare(a.size() - 3, 3, "_mx") == 0;
++        const bool second = want.size() == 1 && a + "_mx" == want[0];
++        if (first || second) want.push_back(a);
++    }
++    for (std::size_t i = 0; i < kit.pieces.size(); ++i) {
++        for (const std::string& a : want) {
++            if (kit.pieces[i].asset == a) two_off[i] = false;
++        }
++    }
++    lines.clear();
++    stdemo::kit_frame_statics(kit, &two_off, full, ground, lines);
++    const std::string named = lines.size() > 1 ? lines[1] : std::string();
++    s.expect(want.size() == 2 && named == "kit: not imported, drawn as the pale shapes: " + want[0] + ", " + want[1],
++             "the missing pieces named once each, by the whole name (" + named + ")");
 +    // the moving parts: with every mesh the lab draws 25 pieces and no lantern glass; without, the shapes of before
 +    FeelLab lab = make_lab(stdemo::default_strip().start_b);
 +    stdemo::LabWorldView before;
@@ -2328,7 +2664,8 @@ index 60bcf5a..e84dc72 100644
 +            const stdemo::LabKitPiece& p = kit.pieces[static_cast<std::size_t>(q.kit)];
 +            unit = unit && q.size.x == 1.0f && q.size.y == 1.0f && q.size.z == 1.0f;
 +            // at rest (nothing struck, nothing swinging at the start) each piece stands at its manifest origin
-+            rest = rest && std::fabs(q.base.x - p.pos.x) < 0.002f && std::fabs(q.base.y - p.pos.y) < 0.002f;
++            rest = rest && std::fabs(q.base.x - p.pos.x) < 0.002f && std::fabs(q.base.y - p.pos.y) < 0.002f &&
++                   std::fabs(q.base.z - p.pos.z) < 0.002f;
 +        }
 +        glass += q.tint == stdemo::LabTint::Glass ? 1 : 0;
 +        polish += q.tint == stdemo::LabTint::Polish ? 1 : 0;
@@ -2368,6 +2705,10 @@ index 60bcf5a..e84dc72 100644
 +    }
 +    FeelLab lab;
 +    lab.init(stdemo::default_strip(), st::feel_defaults(), "");
++    // stage 2: every piece's mesh present, so the struck posts ring and the struck bollards jolt as pieces
++    stdemo::LabKit kit;
++    const bool have_kit = read_committed_kit(s, kit);
++    if (have_kit) lab.set_kit(kit, std::vector<bool>(kit.pieces.size(), true));
 +    stdemo::FeelReplay rp;
 +    std::string why;
 +    if (!rp.begin(rec, lab, 0.0f, why)) {
@@ -2376,6 +2717,10 @@ index 60bcf5a..e84dc72 100644
 +    }
 +    std::int32_t streaks = 0;
 +    bool thin = true;
++    std::int32_t post_rings = 0;
++    std::int32_t bollard_jolts = 0;
++    std::int32_t last_iron = -1;          // the last sampled step with a post or bollard turned
++    stdemo::LabWorldView last;
 +    for (std::int32_t step = 0; !rp.finished() && step < 40000; ++step) {
 +        rp.step(lab, nullptr);
 +        if (step % 4 != 0) continue;
@@ -2387,14 +2732,34 @@ index 60bcf5a..e84dc72 100644
 +            ++streaks;
 +            thin = thin && q.height > 0.0f && q.height < q.size;
 +        }
++        for (std::int32_t i = 0; have_kit && i < v.part_count; ++i) {
++            const stdemo::LabPart& q = v.parts[static_cast<std::size_t>(i)];
++            if (q.kit < 0 || q.roll_deg == 0.0f) continue;
++            const stdemo::LabKitRole r = kit.pieces[static_cast<std::size_t>(q.kit)].role;
++            post_rings += r == stdemo::LabKitRole::Post ? 1 : 0;
++            bollard_jolts += r == stdemo::LabKitRole::Bollard ? 1 : 0;
++            if (r == stdemo::LabKitRole::Post || r == stdemo::LabKitRole::Bollard) last_iron = step;
++        }
++        last = v;
 +    }
 +    s.expect(streaks > 20 && thin, "sparks in flight draw as streaks along their velocity, longer than thick (" + st::fmt_int(streaks) + ")");
++    // a struck post rings and a struck bollard jolts (brief item 3), and each comes to rest after its answer
++    bool settled = true;
++    for (std::int32_t i = 0; have_kit && i < last.part_count; ++i) {
++        const stdemo::LabPart& q = last.parts[static_cast<std::size_t>(i)];
++        if (q.kit < 0) continue;
++        const stdemo::LabKitRole r = kit.pieces[static_cast<std::size_t>(q.kit)].role;
++        if (r == stdemo::LabKitRole::Post || r == stdemo::LabKitRole::Bollard) settled = settled && q.roll_deg == 0.0f;
++    }
++    s.expect(have_kit && post_rings > 0 && bollard_jolts > 0 && settled,
++             "struck posts ring and struck bollards jolt (" + st::fmt_int(post_rings) + " / " + st::fmt_int(bollard_jolts) +
++                 " sampled frames), all at rest again at the end (last turned at step " + st::fmt_int(last_iron) + ")");
 +}
 +
  int main(int argc, char** argv) {
      std::string filter;
      for (int i = 1; i < argc; ++i) {
-@@ -1395,6 +1660,10 @@ int main(int argc, char** argv) {
+@@ -1395,6 +1711,10 @@ int main(int argc, char** argv) {
          {"goal_light_them_all", test_goal_light_them_all},
          {"backdrop_cards", test_backdrop_cards},
          {"street_look", test_street_look},
@@ -2407,10 +2772,10 @@ index 60bcf5a..e84dc72 100644
      std::int32_t run = 0;
 diff --git a/pipeline/cozykit/kit.py b/pipeline/cozykit/kit.py
 new file mode 100644
-index 0000000..8e3209f
+index 0000000..62dd8ba
 --- /dev/null
 +++ b/pipeline/cozykit/kit.py
-@@ -0,0 +1,489 @@
+@@ -0,0 +1,535 @@
 +"""The play line's KIT: stage 1's generated pieces (pipeline/playkit/out/) as assets of the project.
 +
 +usage (from pipeline/, with the venv's python: needs numpy and pillow):
@@ -2460,6 +2825,8 @@ index 0000000..8e3209f
 +PROFILE = 'kit'
 +CATEGORY = 'kit'
 +GROUND_X = (52.4, 93.0)          # stage 1's coverage (playkit/ground.py layout(52.4, 93.0, ...))
++# kinds the lab moves although the manifest's 'moving' is false (they ring / jolt when struck; the sidecar's tag)
++LAB_MOVING_KINDS = ('lamp_post', 'lamp_post_plain', 'bollard')
 +CUT_SLACK = 0.10                 # a tile may overhang a limit by this much uncut
 +DEFAULT_MANIFEST = os.path.join(paths.PIPELINE_DIR, 'playkit', 'out', 'manifest.json')
 +LAB_CARDS = os.path.join(paths.PIPELINE_DIR, 'backdrop', 'serit', 'lab_cards.json')
@@ -2549,12 +2916,54 @@ index 0000000..8e3209f
 +    return out
 +
 +
++def _clip(pos, nrm, uv, idx, x0, keep_ge):
++    """Clip triangles against the plane x = x0 (glTF x), keeping x >= x0 (keep_ge) or x <= x0. A triangle that crosses
++    the plane is cut along it (Sutherland-Hodgman on its three corners; position, normal and uv interpolated, the
++    winding kept), so the cut is a straight edge with nothing past it."""
++    side = (pos[:, 0] - x0) * (1.0 if keep_ge else -1.0)
++    inside = side >= -1e-9
++    n_in = inside[idx].sum(1)
++    out_idx = [idx[n_in == 3]]
++    pos_l, nrm_l, uv_l = [pos], [nrm], [uv]
++    n = len(pos)
++    new_tris = []
++    for tri in idx[(n_in > 0) & (n_in < 3)]:
++        poly = []
++        for k in range(3):
++            a, b = int(tri[k]), int(tri[(k + 1) % 3])
++            if inside[a]:
++                poly.append(a)
++            if inside[a] != inside[b]:
++                t = side[a] / (side[a] - side[b])
++                p = pos[a] + t * (pos[b] - pos[a])
++                p[0] = x0                                   # exactly on the plane
++                pos_l.append(p[None])
++                nrm_l.append((nrm[a] + t * (nrm[b] - nrm[a]))[None])
++                uv_l.append((uv[a] + t * (uv[b] - uv[a]))[None])
++                poly.append(n)
++                n += 1
++        for k in range(1, len(poly) - 1):
++            new_tris.append((poly[0], poly[k], poly[k + 1]))
++    if new_tris:
++        out_idx.append(np.asarray(new_tris, np.int64))
++    return np.concatenate(pos_l), np.concatenate(nrm_l), np.concatenate(uv_l), np.concatenate(out_idx).reshape(-1, 3)
++
++
 +def cut(prims, x_lo, x_hi):
-+    """Drop the triangles whose centre lies outside x_lo .. x_hi (glTF x), then the vertices nobody uses."""
++    """Clip every triangle to x_lo .. x_hi (glTF x; +-1e9 = no limit on that side), then drop the vertices nobody uses.
++    (Stage 2 repair: it used to keep or drop whole triangles by their centre, which left a ragged edge reaching up to
++    half a triangle past the limit.)"""
 +    out = []
 +    for pos, nrm, uv, idx, m in prims:
-+        cx = pos[idx, 0].mean(1)
-+        keep = idx[(cx >= x_lo) & (cx <= x_hi)]
++        if x_lo > -1e8:
++            pos, nrm, uv, idx = _clip(pos, nrm, uv, idx, x_lo, True)
++        if x_hi < 1e8:
++            pos, nrm, uv, idx = _clip(pos, nrm, uv, idx, x_hi, False)
++        if not len(idx):
++            continue
++        # a sliver thinner than a micrometre along the cut adds nothing: dropped (its area is zero)
++        e1, e2 = pos[idx[:, 1]] - pos[idx[:, 0]], pos[idx[:, 2]] - pos[idx[:, 0]]
++        keep = idx[np.linalg.norm(np.cross(e1, e2), axis=1) > 1e-12]
 +        if not len(keep):
 +            continue
 +        used = np.unique(keep)
@@ -2703,6 +3112,8 @@ index 0000000..8e3209f
 +
 +class _Spec:
 +    def __init__(self, aid, origin, notes, size_reason, moving):
++        # 'moving': the lab draws it as a moving part (a swing, a ring or a jolt: kit_role_moving in st_feel_lab.cpp),
++        # so it must never be given static mobility; 'static': it stands still
 +        self.id = aid
 +        self.set = SET
 +        self.profile = PROFILE
@@ -2813,7 +3224,7 @@ index 0000000..8e3209f
 +                                                                                  else ('the nose\'s top edge' if ground else 'the foot')),
 +                                                      a.get('note', ''))
 +        size_reason = 'the piece\'s own 1024 px colour, normal and ORM pictures (one or two pieces)' if len(raw) > P.size_guide_bytes else None
-+        spec = _Spec(aid, origin, notes, size_reason, moving)
++        spec = _Spec(aid, origin, notes, size_reason, moving or a.get('kind') in LAB_MOVING_KINDS)
 +        glb_path = os.path.join(mesh_dir, aid + '.glb')
 +        wrote = write_if_changed(glb_path, raw)
 +        h_src = hashlib.sha1(tool_bytes + json.dumps(r, sort_keys=True).encode() + src_bytes).hexdigest()
@@ -4471,8 +4882,45 @@ index 0e165c6..57b1b78 100644
    },
    {
     "asset": "pk_gallows_bell",
+diff --git a/pipeline/tests/fake_unreal/unreal.py b/pipeline/tests/fake_unreal/unreal.py
+index 64969ef..553cf8c 100644
+--- a/pipeline/tests/fake_unreal/unreal.py
++++ b/pipeline/tests/fake_unreal/unreal.py
+@@ -103,6 +103,8 @@ class _Sim(object):
+         self.mi_updates = []              # every MaterialEditingLibrary.update_material_instance path
+         self.fail_mi_update = set()       # object paths whose update_material_instance raises
+         self.engine_content_writes = []   # set_editor_property on a material outside /Game/ (must stay empty)
++        # added by stage 2 of the play line (the blocking run for -run=pythonscript) ------------------
++        self.wait_for_completion_calls = 0
+ 
+     # -- helpers used by tests -------------------------------------------
+     def tick(self, n=1, dt=1.0 / 60.0):
+@@ -491,7 +493,11 @@ _MaterialInstanceConstant = MaterialInstanceConstant
+ class _Texture2D(_Asset):
+     _UNAME = "Texture2D"
+     _CLASS = "Texture2D"
+-    _PROPS = {}
++    # Stage 2 (the kit's lit pieces): the three texture settings the setup reads for its log line and the
++    # data textures' sRGB it clears. Not in the facts' class list (the setup reads them with getp / setp,
++    # which never raise); defaults as a plain colour texture would come in. The enum is a string here.
++    _PROPS = {"srgb": True, "compression_settings": "TextureCompressionSettings.TC_DEFAULT",
++              "flip_green_channel": False}
+ 
+ 
+ class StaticMesh(_Asset):          # facts: unreal.StaticMesh (python) VERIFIED
+@@ -558,6 +564,10 @@ class AssetRegistry(_Object):      # facts: unreal.AssetRegistry VERIFIED
+     def is_loading_assets(self):   # facts: AssetRegistry.is_loading_assets VERIFIED
+         return _sim.registry_loading_ticks > 0
+ 
++    def wait_for_completion(self):   # facts: AssetRegistry.wait_for_completion VERIFIED
++        _sim.wait_for_completion_calls += 1
++        _sim.registry_loading_ticks = 0
++
+     def scan_paths_synchronous(self, paths, force_rescan=False, ignore_deny_list_scan_filters=False):
+         # facts: AssetRegistry.scan_paths_synchronous VERIFIED
+         _sim.scan_calls.append([str(p) for p in paths])
 diff --git a/pipeline/tests/test_setup.py b/pipeline/tests/test_setup.py
-index ebd29ca..28f9f5a 100644
+index ebd29ca..0604ac6 100644
 --- a/pipeline/tests/test_setup.py
 +++ b/pipeline/tests/test_setup.py
 @@ -190,7 +190,8 @@ class SetupTestBase(unittest.TestCase):
@@ -4485,7 +4933,7 @@ index ebd29ca..28f9f5a 100644
              self.assertTrue(e["path"].startswith(root + "%s/" % aid))
          for aid, e in m["audio"].items():
              self.assertEqual(set(e), {"path"})
-@@ -1213,6 +1214,28 @@ def _facts_python_names():
+@@ -1213,6 +1214,126 @@ def _facts_python_names():
      return names
  
  
@@ -4506,9 +4954,107 @@ index ebd29ca..28f9f5a 100644
 +        self.assertValidManifest(m)
 +        self.assertTrue(m["meshes"][aid]["path"].startswith("/Game/Sunturn/Gen/Kit/%s/" % aid))
 +        self.assertEqual(SIM.assets_under("/Game/Sunturn/Gen/Meshes/" + aid), [])
-+        self.assertRegex(self.log_text(), r"kit piece %s: \d+ textures .*materials .*; lit" % aid)
++        log = self.log_text()
++        self.assertRegex(log, r"kit piece %s: \d+ textures .*materials .*; lit" % aid)
 +        for cal in self.mesh_ids:
 +            self.assertTrue(m["meshes"][cal]["path"].startswith("/Game/Sunturn/Gen/Meshes/%s/" % cal))
++        # the data textures: sRGB cleared and saved, compression / flip read and logged beside the wanted values
++        self.assertRegex(log, r"kit textures %s: NormalGL_\S+ \(compression TC_DEFAULT, srgb False, flip_green False "
++                              r"\(srgb set False\); wanted TC_NORMALMAP, srgb False, flip_green True\)" % aid)
++        self.assertRegex(log, r"ORM_\S+ \(compression TC_DEFAULT, srgb False, flip_green False \(srgb set False\); "
++                              r"wanted TC_MASKS, srgb False, flip_green False\)")
++        tex = [p for p in SIM.assets_under("/Game/Sunturn/Gen/Kit/" + aid) if "/Textures/" in p]
++        self.assertTrue(tex)
++        for p in tex:
++            name = p.rsplit("/", 1)[-1]
++            want_srgb = not (name.startswith("NormalGL_") or name.startswith("ORM_"))
++            self.assertEqual(SIM.assets[p].get_editor_property("srgb"), want_srgb, name)
++        cards = importlib.import_module("sunturn_setup.cards")
++        n = sum(1 for p in tex if p.rsplit("/", 1)[-1].startswith("NormalGL_"))
++        self.assertEqual(cards.set_kit_normal_flip(True), n)
++        for p in tex:
++            if p.rsplit("/", 1)[-1].startswith("NormalGL_"):
++                self.assertIs(SIM.assets[p].get_editor_property("flip_green_channel"), True)
++
++    def _add_kit_piece(self):
++        pieces = sorted(f for f in os.listdir(self.KIT) if f.endswith(".glb") and f.startswith("pk_post_full"))
++        dst = self.path("SourceAssets", "meshes", "kit")
++        os.makedirs(dst)
++        shutil.copyfile(os.path.join(self.KIT, pieces[0]), os.path.join(dst, pieces[0]))
++        return pieces[0][:-4]
++
++
++class BlockingRunTests(KitPieceTests):
++    """Stage 2 (after PC round O): run_blocking imports start to end in ONE call with no tick callback, for the
++    commandlet (UnrealEditor-Cmd -run=pythonscript), which never ticks. Its log ends with one fixed line."""
++
++    LAST_RE = re.compile(r"SunturnSetup: blocking run done, (\d+) imported, (\d+) failed")
++
++    def setUp(self):
++        KitPieceTests.setUp(self)
++        self.runner = importlib.import_module("sunturn_setup.runner")
++        self.sleeps = []
++        self._orig_sleep = self.runner._sleep
++        self.runner._sleep = self.sleeps.append
++
++    def tearDown(self):
++        self.runner._sleep = self._orig_sleep
++        KitPieceTests.tearDown(self)
++
++    def _last_line(self):
++        lines = [ln for ln in self.log_text().splitlines() if ln.strip()]
++        self.assertTrue(lines)
++        m = self.LAST_RE.search(lines[-1])
++        self.assertIsNotNone(m, "last log line is not the blocking summary: %r" % lines[-1])
++        return int(m.group(1)), int(m.group(2))
++
++    def test_piece_imports_into_kit(self):
++        pass        # the ticked path's test (KitPieceTests); here only the blocking run
++
++    def test_blocking_run_imports_everything_in_one_call(self):
++        aid = self._add_kit_piece()
++        SIM.registry_loading_ticks = 50          # the commandlet's registry still loading: wait_for_completion
++        ticks_before = SIM.tick_count
++        rc = self.pkg.run_blocking()
++        self.assertEqual(rc, 0)
++        self.assertEqual(SIM.tick_count, ticks_before, "a blocking run must not need an editor tick")
++        self.assertEqual(SIM.callbacks, {}, "a blocking run registers no tick callback")
++        self.assertEqual(SIM.wait_for_completion_calls, 1)
++        self.assertEqual(SIM.dialogs, 0)
++        m = self.manifest()
++        self.assertValidManifest(m)
++        n = len(self.mesh_ids) + 1 + len(self.audio_ids)
++        self.assertEqual(self._last_line(), (n, 0))
++        self.assertTrue(m["meshes"][aid]["path"].startswith("/Game/Sunturn/Gen/Kit/%s/" % aid))
++        self.assertEqual(self.summary(), (len(self.mesh_ids) + 1, len(self.audio_ids), 0))
++        self.assertIn("kit textures %s:" % aid, self.log_text())
++        self.assertEqual(self.pkg.status()["phase"], "done")
++        self.assertFalse(self.pkg.status()["running"])
++        # again: nothing to import, still one call, the same last line
++        self.assertEqual(self.pkg.run_blocking(), 0)
++        self.assertEqual(self._last_line(), (0, 0))
++        # and the ticked run still works after it
++        self.run_setup()
++        self.assertEqual(self.summary()[2], 0)
++
++    def test_blocking_run_skips_the_async_strategy(self):
++        self._add_kit_piece()
++        SIM.never_complete = {"assettools_default": {"cal_board"}, "assettools_override": {"cal_board"}}
++        rc = self.pkg.run_blocking()
++        self.assertGreater(rc, 0)
++        self.assertNotIn(("interchange_async", "cal_board"), SIM.import_calls)
++        self.assertIn("asynchronous import needs editor ticks (blocking run)", self.log_text())
++        self.assertEqual(self._last_line()[1], 1)
++        self.assertTrue(self.sleeps, "a waiting import is polled with a pause")
++        self.assertNotIn("cal_board", self.manifest()["meshes"])
++        self.assertEqual(SIM.callbacks, {})
++
++    def test_blocking_run_refused_while_the_ticked_run_runs(self):
++        self.assertTrue(self.pkg.run())
++        self.assertEqual(self.pkg.run_blocking(), -1)
++        self.assertEqual(self._last_line(), (0, 0))
++        SIM.run_until_idle()
++        self.assertEqual(self.summary()[2], 0)
 +
 +
  class BackdropCardTests(SetupTestBase):
