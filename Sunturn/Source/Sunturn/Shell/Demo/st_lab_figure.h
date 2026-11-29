@@ -313,6 +313,17 @@ struct FigureSkeleton {
     float hip_height = 0.0f;                    // the hip joints above her feet
 };
 
+// Body stage 1: the figure's torso frames as drawn on the last advance (what the skinned body's solve turns her by,
+// st_lab_body.h). Each is {forward, up, side} as unit vectors in scene space, the side toward HER LEFT (index 0 of
+// the pairs above); the neck's top is the head's base. Presentation only (nothing reads it back).
+struct FigureFrames {
+    std::array<st::Vec3, 3> pelvis = {};
+    std::array<st::Vec3, 3> waist = {};
+    std::array<st::Vec3, 3> chest = {};
+    std::array<st::Vec3, 3> head = {};
+    st::Vec3 neck_top;
+};
+
 // Dust the figure asks for (a heel dug in at a stop): the lab draws it with its own (the J-2 layer's puffs).
 struct FigurePuff {
     st::Vec2 at;
@@ -320,8 +331,37 @@ struct FigurePuff {
     float drift = 0.0f;           // m/s along x
 };
 
+// Body stage 1: the figure's measures (metres). The defaults are pass O's own figure (an adult of 1.70 m, long in the
+// leg: the capsules the juries of passes N and O saw); a generated figure's are read from its rest file
+// (st_lab_body.h: figure_measures_of), so that the lab's joints fall where her skinned body's joints are and her
+// solve neither lowers her pelvis nor loses a limb's reach. Presentation only: no digest reads them.
+struct FigureMeasures {
+    float thigh_len = 0.46f;      // hip joint to knee
+    float shin_len = 0.45f;       // knee to ankle
+    float ankle_h = 0.08f;        // the ankle joint above the sole
+    float hip_half = 0.085f;      // half the spacing of the hip joints
+    float pelvis_up = 0.09f;      // the lumbar joint above the hip joints
+    float waist_len = 0.15f;      // lumbar joint to thoracic joint
+    float chest_len = 0.21f;      // thoracic joint to the neck's base
+    float neck_len = 0.09f;       // the neck's base to its top
+    float shoulder_half = 0.17f;  // half the spacing of the shoulders
+    float shoulder_down = 0.04f;  // the shoulders below the neck's base
+    float shoulder_back = 0.0f;   // ... and behind the chest's axis
+    float upper_arm_len = 0.28f;  // shoulder to elbow
+    float forearm_len = 0.25f;    // elbow to wrist
+    // the straight leg, the sole to the hip joint
+    float leg() const { return thigh_len + shin_len + ankle_h; }
+    // her leg over the leg the lab's poses were authored for (pass O: 0.99 m): the pose channels of hip height and
+    // hip ahead are authored in pass O's metres and are scaled by it as they leave the pose's targets
+    float leg_scale() const { return leg() / 0.99f; }
+};
+
 class LabFigure {
 public:
+    // Body stage 1: the figure's measures. Setting them resets the figure (the next advance starts from her state);
+    // a reset keeps them.
+    void set_measures(const FigureMeasures& m);
+    const FigureMeasures& measures() const { return ms_; }
     // The next advance starts from her state as it is (a start, E, a void cut's return): no blend, the chains hang.
     void reset();
     bool started() const { return ready_; }
@@ -350,6 +390,12 @@ public:
     float breath() const { return breath_now_; }
     float exertion() const { return exert_; }
     const FigureSkeleton& skeleton() const { return sk_; }
+    // Body stage 1: the pelvis, waist, chest and head frames that go with skeleton() (the lab's own bases, no
+    // derivation). Each is turned by the least rotation that lays its up along the segment the lab drew (pelvis to
+    // waist, waist to chest, chest to neck, the neck's top to the head): the move layer (pass O) blends the drawn
+    // segments in the picture's plane and turns the bases about the depth axis only, which leaves a base's up up to
+    // 33 degrees off its drawn segment while a move hands back to the solve; its forward and side are kept otherwise.
+    FigureFrames frames() const;
     const FigureFoot& foot(std::int32_t i) const { return feet_[static_cast<std::size_t>(i == 0 ? 0 : 1)]; }
     const FigureChain& braid() const { return braid_; }
     const FigureChain& scarf() const { return scarf_; }
@@ -658,6 +704,7 @@ private:
     bool last_roll_ = false;
     // ---- the result ----
     FigureSkeleton sk_;
+    FigureMeasures ms_;                      // body stage 1: the figure's measures
     std::array<st::Vec3, 3> pelvis_b_ = {};  // forward, up, side of the pelvis, the waist, the chest, the head
     std::array<st::Vec3, 3> waist_b_ = {};
     std::array<st::Vec3, 3> chest_b_ = {};

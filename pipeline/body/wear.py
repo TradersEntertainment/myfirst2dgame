@@ -2,6 +2,7 @@
 
     nice -n 19 /opt/sunturn/venv/bin/python pipeline/body/wear.py rest   [--source <rigged.glb>] [--tag t] [--weights own|auto]
     nice -n 19 /opt/sunturn/venv/bin/python pipeline/body/wear.py render <poses.json> <out_dir>
+    nice -n 10 /opt/sunturn/venv/bin/python pipeline/body/wear.py sprites <job.json>     (body stage 1: native/demo/draw_body.py)
 
 `rest` imports the generated figure (decoded), brings it to metres (figure.HEIGHT, soles at 0; the generator already
 faces +X with her left on +Y, which is the scene's +X / +Z: no turn is needed), writes the rest pose in scene space
@@ -16,7 +17,7 @@ import os
 import sys
 
 import bpy
-from mathutils import Matrix, Vector
+from mathutils import Matrix, Quaternion, Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import figure  # noqa: E402
@@ -253,11 +254,162 @@ def cmd_render(argv):
         print('[wear] cell', cell['name'], flush=True)
 
 
+# ------------------------------------------------------------------------------------------------- sprites (body stage 1)
+def setup_dusk(js):
+    """The dusk of the lab's strips: cool from the sky (the world and a high cool sun from behind her), a faint cool
+    fill from the camera's side so the dark coat still reads against the dusk; warm from every lit lamp near her (the
+    lights the dump says are lit, as point lights in their colour). Cycles, CPU, at most 2 threads."""
+    sc = bpy.context.scene
+    sc.render.engine = 'CYCLES'
+    sc.cycles.device = 'CPU'
+    sc.cycles.samples = js.get('samples', 24)
+    sc.cycles.use_denoising = True
+    sc.render.threads_mode = 'FIXED'
+    sc.render.threads = 2
+    sc.render.film_transparent = True
+    sc.render.image_settings.file_format = 'PNG'
+    sc.render.image_settings.color_mode = 'RGBA'
+    sc.view_settings.view_transform = 'AgX' if 'AgX' in [i.identifier for i in
+                                                          sc.view_settings.bl_rna.properties['view_transform'].enum_items] else 'Filmic'
+    sc.view_settings.exposure = js.get('exposure', 0.0)
+    world = bpy.data.worlds.new('dusk')
+    sc.world = world
+    world.use_nodes = True
+    bg = world.node_tree.nodes['Background']
+    bg.inputs[0].default_value = tuple(js.get('sky', (0.20, 0.25, 0.38))) + (1.0,)
+    bg.inputs[1].default_value = js.get('sky_strength', 0.9)
+    for name, energy, colr, rot in (('sky_key', js.get('key', 1.1), (0.62, 0.72, 1.0), (math.radians(35), 0, math.radians(200))),
+                                    ('fill', js.get('fill', 0.35), (0.70, 0.78, 1.0), (math.radians(75), 0, math.radians(0)))):
+        l = bpy.data.lights.new(name, 'SUN')
+        l.energy = energy
+        l.color = colr
+        l.angle = math.radians(10)
+        o = bpy.data.objects.new(name, l)
+        sc.collection.objects.link(o)
+        o.rotation_euler = rot
+    cam = bpy.data.cameras.new('cam')
+    co = bpy.data.objects.new('cam', cam)
+    sc.collection.objects.link(co)
+    sc.camera = co
+    mat = bpy.data.materials.new('pole')
+    mat.use_nodes = True
+    mat.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (0.16, 0.11, 0.07, 1)
+    pole = []
+    for k in range(6):
+        bpy.ops.mesh.primitive_cylinder_add(vertices=12, radius=0.016, depth=1.0)
+        o = bpy.context.active_object
+        o.name = 'pole_%d' % k
+        o.data.materials.append(mat)
+        pole.append(o)
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=12, ring_count=8, radius=0.05)
+    hood = bpy.context.active_object
+    hm = bpy.data.materials.new('hood')
+    hm.use_nodes = True
+    hm.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (0.08, 0.07, 0.06, 1)
+    hood.data.materials.append(hm)
+    lamps = []
+    for k in range(8):
+        ld = bpy.data.lights.new('lamp_%d' % k, 'POINT')
+        ld.shadow_soft_size = 0.08
+        o = bpy.data.objects.new('lamp_%d' % k, ld)
+        sc.collection.objects.link(o)
+        lamps.append(o)
+    return sc, co, pole, hood, lamps
+
+
+def pose_named(arm, bones):
+    """Every bone to its world head and rotation (scene space, quaternion w, x, y, z), by name; a bone the dump
+    does not name follows its parent."""
+    world = {}
+    for name, v in bones.items():
+        q = Quaternion((v[3], v[4], v[5], v[6]))
+        r = q.to_matrix()
+        R = m3_blender(tuple(r[i][j] for i in range(3) for j in range(3))).to_4x4()
+        R.translation = Vector(S(v[:3]))
+        world[name] = R
+    for b in order(arm):
+        pb = arm.pose.bones[b.name]
+        if b.name not in world:
+            pb.matrix_basis = Matrix.Identity(4)
+            continue
+        if b.parent is None:
+            pb.matrix_basis = b.matrix_local.inverted() @ world[b.name]
+        else:
+            rel = b.parent.matrix_local.inverted() @ b.matrix_local
+            pw = world.get(b.parent.name)
+            if pw is None:
+                pw = arm.matrix_world.inverted() @ arm.pose.bones[b.parent.name].matrix
+            pb.matrix_basis = rel.inverted() @ pw.inverted() @ world[b.name]
+
+
+def cmd_sprites(argv):
+    """sprites <job.json>: one Blender run renders every cell of the job (one at a time) from the lab's camera to
+    a transparent PNG cropped to the cell's border (pixels of the 1920 x 1080 frame, top-left origin)."""
+    with open(argv[0]) as f:
+        js = json.load(f)
+    bpy.ops.wm.open_mainfile(filepath=js['blend'])
+    arm = bpy.data.objects['rig']
+    sc, co, pole, hood, lamps = setup_dusk(js)
+    for cell in js['cells']:
+        pose_named(arm, cell['bones'])
+        segs = cell['pole']
+        for k, o in enumerate(pole):
+            if k >= len(segs):
+                o.hide_render = True
+                continue
+            o.hide_render = False
+            a = Vector(S(segs[k][0]))
+            b = Vector(S(segs[k][1]))
+            d = b - a
+            o.location = (a + b) * 0.5
+            o.rotation_mode = 'QUATERNION'
+            o.rotation_quaternion = d.to_track_quat('Z', 'Y')
+            o.scale = (1, 1, max(d.length, 1e-4) + 0.01)
+        hood.location = Vector(S(cell['tip']))
+        for k, o in enumerate(lamps):
+            if k < len(cell['lights']):
+                lx, ly, lz, r, g, b, cd, rad = cell['lights'][k]
+                o.location = Vector(S((lx, ly, lz)))
+                o.data.color = (r, g, b)
+                o.data.energy = cd * js.get('lamp_watts_per_cd', 30.0)
+                if hasattr(o.data, 'use_custom_distance'):
+                    o.data.use_custom_distance = True
+                    o.data.cutoff_distance = rad * 1.5
+                o.hide_render = False
+            else:
+                o.hide_render = True
+        cam = cell['cam']
+        p = Vector(S(cam[0]))
+        t = Vector(S(cam[1]))
+        co.location = p
+        co.rotation_mode = 'QUATERNION'
+        co.rotation_quaternion = (t - p).to_track_quat('-Z', 'Y')
+        co.data.sensor_fit = 'VERTICAL'
+        co.data.angle_y = math.radians(cam[2])
+        co.data.clip_start = 0.5
+        co.data.clip_end = 200
+        W, H = js['W'], js['H']
+        sc.render.resolution_x, sc.render.resolution_y = W, H
+        sc.render.resolution_percentage = 100
+        sc.render.use_border = True
+        sc.render.use_crop_to_border = True
+        x0, y0, x1, y1 = cell['border']
+        sc.render.border_min_x = x0 / W
+        sc.render.border_max_x = x1 / W
+        sc.render.border_min_y = 1.0 - y1 / H
+        sc.render.border_max_y = 1.0 - y0 / H
+        sc.render.filepath = cell['out']
+        bpy.ops.render.render(write_still=True)
+        print('[wear] sprite', cell['out'], flush=True)
+
+
 if __name__ == '__main__':
     cmd = sys.argv[1]
     if cmd == 'rest':
         cmd_rest(sys.argv[2:])
     elif cmd == 'render':
         cmd_render(sys.argv[2:])
+    elif cmd == 'sprites':
+        cmd_sprites(sys.argv[2:])
     else:
         raise SystemExit(__doc__)
